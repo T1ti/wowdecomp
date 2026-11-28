@@ -1,6 +1,7 @@
 #include "Engine/Source/ComSat/ComSatNetwork.h"
 #include "Engine/Source/ComSat/ComSatAllocator.h"
 #include <cstring>
+#include "Engine/Source/Storm/H/storm.h"
 #include <new>
 
 // VERIFY: 4e6c6ef0 manual
@@ -18,14 +19,15 @@ void ComSat::Network::HMAC::Init(const uint8_t* key, uint32_t length) {
 
 // VERIFY: 1eaea78a auto
 // OFFSET: 0x008852E0
-uint32_t ComSat::Network::ComputeSignature(const uint8_t (&key)[16], const uint8_t* data, uint32_t size) {
+uint32_t ComSat::Network::ComputeSignature(const uint8_t (&key)[16], const uint8_t* data, uint32_t length) {
+    STORM_ASSERT(length >= OFFSET_TALKER);
     HMAC hmac;
     uint8_t innerDigest[16];
     MD5 outer;
     uint32_t digest[4];
 
     hmac.Init(key, sizeof(key));
-    hmac.m_inner.Process(data + 4, size - 4);
+    hmac.m_inner.Process(data + 4, length - 4);
     hmac.m_inner.Finish(innerDigest);
     outer.Prepare();
     outer.Process(hmac.m_outerPad, sizeof(hmac.m_outerPad));

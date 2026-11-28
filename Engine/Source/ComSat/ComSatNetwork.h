@@ -54,6 +54,9 @@ struct Endpoint {
     /* 0030 */ uint32_t m_refCount;
 };
 
+// 12213 name for the signed packet header size (offsetof(Packet, m_talker)).
+const uint32_t OFFSET_TALKER = 4;
+
 #pragma pack(push, 1)
 struct Packet {
     /* 0000 */ uint32_t m_signature;
@@ -135,7 +138,7 @@ class Manager {
     void Work(uint32_t time);
 };
 
-uint32_t ComputeSignature(const uint8_t (&key)[16], const uint8_t* data, uint32_t size);
+uint32_t ComputeSignature(const uint8_t (&key)[16], const uint8_t* data, uint32_t length);
 
 }
 }
