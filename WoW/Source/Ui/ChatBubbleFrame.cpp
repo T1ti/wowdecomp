@@ -332,6 +332,7 @@ CGChatBubbleFrame::CGChatBubbleFrame(CSimpleFrame* parent) : CSimpleFrame(parent
 // OFFSET: 0x0056CDC0
 void CGChatBubbleFrame::ShutdownGame() {
     s_freeChatBubbles.Clear();
+    STORM_ASSERT(s_chatBubbles.IsEmpty());
     s_cameraPositionValid = 0;
 }
 
