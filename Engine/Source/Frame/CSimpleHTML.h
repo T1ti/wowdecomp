@@ -1,6 +1,8 @@
 #ifndef ENGINE_SOURCE_FRAME_CSIMPLEHTML_H
 #define ENGINE_SOURCE_FRAME_CSIMPLEHTML_H
 
+#include "Engine/Source/Storm/H/storm.h"
+#include <typeinfo>
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Base/CDataAllocator.h"
@@ -29,7 +31,11 @@ struct CONTENTNODE : public TSLinkedNode<CONTENTNODE> {
 
 class CSimpleHTML : public CSimpleHyperlinkedFrame, public CSimpleFontedFrame {
     public:
-    static CDataAllocator s_allocator;
+    static CDataAllocator s_simpleHTMLHeap;
+    static void* Alloc(std::size_t bytes) { // (inferred)
+        STORM_ASSERT(bytes <= s_simpleHTMLHeap.BytesPerData());
+        return s_simpleHTMLHeap.GetData(0, typeid(CSimpleHTML).raw_name(), SLOG_OBJECT);
+    }
     static int32_t s_metatable;
     static int32_t s_objectType;
     static const char* s_objectTypeName;

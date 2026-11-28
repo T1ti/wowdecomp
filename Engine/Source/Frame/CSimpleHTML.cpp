@@ -34,12 +34,12 @@ int32_t CSimpleHTML::s_objectType;
 const char* CSimpleHTML::s_objectTypeName = "SimpleHTML";
 
 // STATIC: 0x00DCE4F0
-CDataAllocator CSimpleHTML::s_allocator(sizeof(CSimpleHTML), 5);
+CDataAllocator CSimpleHTML::s_simpleHTMLHeap(sizeof(CSimpleHTML), 5);
 
 // INLINED
 void CSimpleHTML::operator delete(void* ptr) {
     if (ptr) {
-        CSimpleHTML::s_allocator.PutData(ptr, nullptr, 0);
+        CSimpleHTML::s_simpleHTMLHeap.PutData(ptr, nullptr, 0);
     }
 }
 
@@ -398,7 +398,7 @@ void CSimpleHTML::RefreshHyperlinks() {
             uint32_t count = GxuFontStringHyperLinkInfo(string->m_string ? TextBlockGetStringPtr(string->m_string) : nullptr, info);
 
             for (uint32_t i = 0; i < count; i++) {
-                void* data = CSimpleHyperlinkButton::s_allocator.GetData(0, typeid(CSimpleHyperlinkButton).raw_name(), SLOG_OBJECT);
+                void* data = CSimpleHyperlinkButton::Alloc(sizeof(CSimpleHyperlinkButton));
                 CSimpleHyperlinkButton* link = data ? new (data) CSimpleHyperlinkButton(this) : nullptr;
                 this->m_hyperlinks.LinkToTail(link);
                 link->SetHyperlink(string, &info[i]);

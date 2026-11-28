@@ -41,7 +41,7 @@ class XMLNode {
     /* 0030 */ uint32_t m_offset;
     /* 0034 */ XMLNode* m_next;
 
-    static CDataAllocator s_allocator;
+    static CDataAllocator s_XMLNodeHeap;
 
     static void* operator new(size_t bytes) noexcept;
     static void operator delete(void* ptr);

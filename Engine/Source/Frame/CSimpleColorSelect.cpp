@@ -37,7 +37,7 @@ int32_t CSimpleColorSelect::s_objectType;
 const char* CSimpleColorSelect::s_objectTypeName = "ColorSelect";
 
 // STATIC: 0x00DCE520
-CDataAllocator CSimpleColorSelect::s_allocator(sizeof(CSimpleColorSelect), 5);
+CDataAllocator CSimpleColorSelect::s_simpleColorSelectHeap(sizeof(CSimpleColorSelect), 5);
 
 // VERIFY: 1071f582 manual
 // OFFSET: 0x0096DEC0
@@ -68,7 +68,7 @@ static void ValueTextureUpdate(EGxTexCommand command, uint32_t width, uint32_t h
 // INLINED
 void CSimpleColorSelect::operator delete(void* ptr) {
     if (ptr) {
-        CSimpleColorSelect::s_allocator.PutData(ptr, nullptr, 0);
+        CSimpleColorSelect::s_simpleColorSelectHeap.PutData(ptr, nullptr, 0);
     }
 }
 

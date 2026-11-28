@@ -1,6 +1,8 @@
 #ifndef ENGINE_SOURCE_FRAME_CSIMPLEHYPERLINKEDFRAME_H
 #define ENGINE_SOURCE_FRAME_CSIMPLEHYPERLINKEDFRAME_H
 
+#include "Engine/Source/Storm/H/storm.h"
+#include <typeinfo>
 #include <cstddef>
 #include <cstdint>
 #include <windows.h>
@@ -36,7 +38,11 @@ class CSimpleHyperlinkedFrame : public CSimpleFrame {
 
 class CSimpleHyperlinkButton : public CSimpleButton {
     public:
-    static CDataAllocator s_allocator;
+    static CDataAllocator s_simpleHyperlinkButtonHeap;
+    static void* Alloc(std::size_t bytes) { // (inferred)
+        STORM_ASSERT(bytes <= s_simpleHyperlinkButtonHeap.BytesPerData());
+        return s_simpleHyperlinkButtonHeap.GetData(0, typeid(CSimpleHyperlinkButton).raw_name(), SLOG_OBJECT);
+    }
 
     static void operator delete(void* ptr);
 

@@ -1,6 +1,8 @@
 #ifndef ENGINE_SOURCE_FRAME_CSIMPLEMOVIEFRAME_H
 #define ENGINE_SOURCE_FRAME_CSIMPLEMOVIEFRAME_H
 
+#include "Engine/Source/Storm/H/storm.h"
+#include <typeinfo>
 #include <cstddef>
 #include <cstdint>
 #include <windows.h>
@@ -59,7 +61,11 @@ struct MOVIEUPDATERECT {
 
 class CSimpleMovieFrame : public CSimpleFrame {
     public:
-    static CDataAllocator s_allocator;
+    static CDataAllocator s_simpleMovieHeap;
+    static void* Alloc(std::size_t bytes) { // (inferred)
+        STORM_ASSERT(bytes <= s_simpleMovieHeap.BytesPerData());
+        return s_simpleMovieHeap.GetData(0, typeid(CSimpleMovieFrame).raw_name(), SLOG_OBJECT);
+    }
     static CSimpleMovieFrame* s_currentMovieFrame;
     static int32_t s_decoderCount;
     static int32_t s_metatable;

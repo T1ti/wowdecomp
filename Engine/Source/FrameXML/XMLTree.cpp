@@ -14,7 +14,7 @@ static XML_Parser s_parser;
 static XMLNode* s_freeNodes;
 
 // STATIC: 0x00D3F718
-CDataAllocator XMLNode::s_allocator(sizeof(XMLNode), 1170);
+CDataAllocator XMLNode::s_XMLNodeHeap(sizeof(XMLNode), 1170);
 
 // VERIFY: 5d4cbc21 auto
 // OFFSET: 0x008145B0
@@ -163,13 +163,14 @@ XMLNode::~XMLNode() {
 
 // INLINED
 void* XMLNode::operator new(size_t bytes) noexcept {
-    return XMLNode::s_allocator.GetData(0, typeid(XMLNode).raw_name(), SLOG_OBJECT);
+    STORM_ASSERT(bytes <= XMLNode::s_XMLNodeHeap.BytesPerData());
+    return XMLNode::s_XMLNodeHeap.GetData(0, typeid(XMLNode).raw_name(), SLOG_OBJECT);
 }
 
 // INLINED
 void XMLNode::operator delete(void* ptr) {
     if (ptr) {
-        XMLNode::s_allocator.PutData(ptr, nullptr, 0);
+        XMLNode::s_XMLNodeHeap.PutData(ptr, nullptr, 0);
     }
 }
 

@@ -31,12 +31,12 @@ int32_t CSimpleButton::s_objectType;
 const char* CSimpleButton::s_objectTypeName = "Button";
 
 // STATIC: 0x00DCE654
-CDataAllocator CSimpleButton::s_allocator(sizeof(CSimpleButton), 100);
+CDataAllocator CSimpleButton::s_simpleButtonHeap(sizeof(CSimpleButton), 100);
 
 // INLINED
 void CSimpleButton::operator delete(void* ptr) {
     if (ptr) {
-        CSimpleButton::s_allocator.PutData(ptr, nullptr, 0);
+        CSimpleButton::s_simpleButtonHeap.PutData(ptr, nullptr, 0);
     }
 }
 

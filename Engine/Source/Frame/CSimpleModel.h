@@ -1,6 +1,8 @@
 #ifndef ENGINE_SOURCE_FRAME_CSIMPLEMODEL_H
 #define ENGINE_SOURCE_FRAME_CSIMPLEMODEL_H
 
+#include "Engine/Source/Storm/H/storm.h"
+#include <typeinfo>
 #include <cstddef>
 #include <cstdint>
 #include <windows.h>
@@ -26,7 +28,11 @@ class CSimpleModel : public CSimpleFrame {
         MODEL_FOGGED = 0x1,
     };
 
-    static CDataAllocator s_allocator;
+    static CDataAllocator s_simpleModelHeap;
+    static void* Alloc(std::size_t bytes) { // (inferred)
+        STORM_ASSERT(bytes <= s_simpleModelHeap.BytesPerData());
+        return s_simpleModelHeap.GetData(0, typeid(CSimpleModel).raw_name(), SLOG_OBJECT);
+    }
     static int32_t s_metatable;
     static int32_t s_objectType;
     static const char* s_objectTypeName;

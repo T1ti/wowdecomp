@@ -43,7 +43,7 @@ CSimpleMovieFrame* CSimpleMovieFrame::s_currentMovieFrame;
 int32_t CSimpleMovieFrame::s_decoderCount;
 
 // STATIC: 0x00DCE3E4
-CDataAllocator CSimpleMovieFrame::s_allocator(sizeof(CSimpleMovieFrame), 5);
+CDataAllocator CSimpleMovieFrame::s_simpleMovieHeap(sizeof(CSimpleMovieFrame), 5);
 
 // STATIC: 0x00A9E8B8
 static uint32_t s_textureCount[NUM_MOVIE_LAYOUTS] = { 6, 2, 3, 4, 6, 2 };
@@ -237,7 +237,7 @@ static void MovieTextureUpdate(EGxTexCommand command, uint32_t width, uint32_t h
 // INLINED
 void CSimpleMovieFrame::operator delete(void* ptr) {
     if (ptr) {
-        CSimpleMovieFrame::s_allocator.PutData(ptr, nullptr, 0);
+        CSimpleMovieFrame::s_simpleMovieHeap.PutData(ptr, nullptr, 0);
     }
 }
 

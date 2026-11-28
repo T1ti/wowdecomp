@@ -18,7 +18,7 @@
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 
 // STATIC: 0x00DCE4A8
-CDataAllocator CSimpleMessageScrollFrame::s_allocator(sizeof(CSimpleMessageScrollFrame), 5);
+CDataAllocator CSimpleMessageScrollFrame::s_simpleMessageScrollHeap(sizeof(CSimpleMessageScrollFrame), 5);
 
 // STATIC: 0x00B2D060
 int32_t CSimpleMessageScrollFrame::s_metatable = LUA_NOREF;
@@ -32,7 +32,7 @@ const char* CSimpleMessageScrollFrame::s_objectTypeName = "ScrollingMessageFrame
 // INLINED
 void CSimpleMessageScrollFrame::operator delete(void* ptr) {
     if (ptr) {
-        CSimpleMessageScrollFrame::s_allocator.PutData(ptr, nullptr, 0);
+        CSimpleMessageScrollFrame::s_simpleMessageScrollHeap.PutData(ptr, nullptr, 0);
     }
 }
 
@@ -345,7 +345,7 @@ void CSimpleMessageScrollFrame::RefreshHyperlinks() {
         uint32_t count = GxuFontStringHyperLinkInfo(node.m_string->m_string ? TextBlockGetStringPtr(node.m_string->m_string) : nullptr, info);
 
         for (uint32_t j = 0; j < count; j++) {
-            void* data = CSimpleHyperlinkButton::s_allocator.GetData(0, typeid(CSimpleHyperlinkButton).raw_name(), SLOG_OBJECT);
+            void* data = CSimpleHyperlinkButton::Alloc(sizeof(CSimpleHyperlinkButton));
             CSimpleHyperlinkButton* link = data ? new (data) CSimpleHyperlinkButton(this) : nullptr;
             this->m_hyperlinks.LinkToTail(link);
             link->SetHyperlink(node.m_string, &info[j]);

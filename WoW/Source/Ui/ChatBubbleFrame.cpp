@@ -354,7 +354,7 @@ CGChatBubbleFrame* CGChatBubbleFrame::GetNewChatBubble(CSimpleFrame* parent) {
     CGChatBubbleFrame* bubble = s_freeChatBubbles.Head();
 
     if (!bubble) {
-        void* data = CGChatBubbleFrame::s_chatBubbleHeap.GetData(0, typeid(CGChatBubbleFrame).raw_name(), SLOG_OBJECT);
+        void* data = CGChatBubbleFrame::Alloc(sizeof(CGChatBubbleFrame));
         bubble = data ? new (data) CGChatBubbleFrame(parent) : nullptr;
     }
 

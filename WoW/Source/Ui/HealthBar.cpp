@@ -8,12 +8,12 @@
 static const float HPBAR_RED_THRESHOLD = 0.2f;
 
 // STATIC: 0x00DCEC58
-CDataAllocator CGSimpleHealthBar::s_simpleHealthBarHeap(sizeof(CGSimpleHealthBar), 5);
+CDataAllocator CGSimpleHealthBar::s_healthBarHeap(sizeof(CGSimpleHealthBar), 5);
 
 // INLINED
 void CGSimpleHealthBar::operator delete(void* ptr) {
     if (ptr) {
-        CGSimpleHealthBar::s_simpleHealthBarHeap.PutData(ptr, nullptr, 0);
+        CGSimpleHealthBar::s_healthBarHeap.PutData(ptr, nullptr, 0);
     }
 }
 

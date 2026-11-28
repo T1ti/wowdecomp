@@ -1,6 +1,8 @@
 #ifndef WOW_SOURCE_GLUE_CSIMPLEMODELFFX_H
 #define WOW_SOURCE_GLUE_CSIMPLEMODELFFX_H
 
+#include "Engine/Source/Storm/H/storm.h"
+#include <typeinfo>
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Base/CDataAllocator.h"
@@ -38,6 +40,10 @@ class CSimpleModelFFX : public CSimpleModel {
     /* 0DE8 */ float m_glow;
 
     static CDataAllocator s_simpleModelFFXHeap;
+    static void* Alloc(std::size_t bytes) { // (inferred)
+        STORM_ASSERT(bytes <= s_simpleModelFFXHeap.BytesPerData());
+        return s_simpleModelFFXHeap.GetData(0, typeid(CSimpleModelFFX).raw_name(), SLOG_OBJECT);
+    }
     static int32_t s_metatable;
 
     static void operator delete(void* ptr);

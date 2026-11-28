@@ -50,7 +50,7 @@ const char* const CSimpleEditBox::s_objectTypeName = "EditBox";
 const char* const CSimpleEditBox::s_inputLanguageNames[4] = { "ROMAN", "KOREAN", "CHINESE", "JAPANESE" };
 
 // STATIC: 0x00DCE478
-CDataAllocator CSimpleEditBox::s_allocator(sizeof(CSimpleEditBox), 100);
+CDataAllocator CSimpleEditBox::s_simpleEditBoxHeap(sizeof(CSimpleEditBox), 100);
 
 // VERIFY: a90b971d auto
 // OFFSET: 0x009634E0
@@ -103,7 +103,7 @@ void CSimpleFontedFrameFont::UpdateObjects() {
 // INLINED
 void CSimpleEditBox::operator delete(void* ptr) {
     if (ptr) {
-        CSimpleEditBox::s_allocator.PutData(ptr, nullptr, 0);
+        CSimpleEditBox::s_simpleEditBoxHeap.PutData(ptr, nullptr, 0);
     }
 }
 
@@ -1985,7 +1985,7 @@ void CSimpleEditBox::CreateCandidatesFrame() {
 
     float fontHeight = this->m_string->GetFontHeight(true);
 
-    void* data = CSimpleMessageFrame::s_allocator.GetData(0, typeid(CSimpleMessageFrame).raw_name(), SLOG_OBJECT);
+    void* data = CSimpleMessageFrame::Alloc(sizeof(CSimpleMessageFrame));
     this->m_candidatesFrame = data ? new (data) CSimpleMessageFrame(nullptr) : nullptr;
     this->m_candidatesFrame->SetFrameStrata(FRAME_STRATA_TOOLTIP);
     this->m_candidatesFrame->m_font->SetFontObject(this->m_font);

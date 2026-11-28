@@ -37,7 +37,7 @@ const char* CSimpleModel::s_objectTypeName = "Model";
 int32_t CSimpleModel::s_objectType;
 
 // STATIC: 0x00DCE42C
-CDataAllocator CSimpleModel::s_allocator(sizeof(CSimpleModel), 3);
+CDataAllocator CSimpleModel::s_simpleModelHeap(sizeof(CSimpleModel), 3);
 
 // VERIFY: e99a2a7c auto
 // OFFSET: 0x0095F370
@@ -63,7 +63,7 @@ int32_t CSimpleModel::GetObjectType() {
 // INLINED
 void CSimpleModel::operator delete(void* ptr) {
     if (ptr) {
-        CSimpleModel::s_allocator.PutData(ptr, nullptr, 0);
+        CSimpleModel::s_simpleModelHeap.PutData(ptr, nullptr, 0);
     }
 }
 

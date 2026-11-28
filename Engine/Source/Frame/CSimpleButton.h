@@ -1,6 +1,8 @@
 #ifndef ENGINE_SOURCE_FRAME_CSIMPLEBUTTON_H
 #define ENGINE_SOURCE_FRAME_CSIMPLEBUTTON_H
 
+#include "Engine/Source/Storm/H/storm.h"
+#include <typeinfo>
 #include <cstddef>
 #include <cstdint>
 #include <windows.h>
@@ -91,7 +93,11 @@ enum CLICK_ACTION_FLAGS : uint64_t {
 
 class CSimpleButton : public CSimpleFrame {
     public:
-    static CDataAllocator s_allocator;
+    static CDataAllocator s_simpleButtonHeap;
+    static void* Alloc(std::size_t bytes) { // (inferred)
+        STORM_ASSERT(bytes <= s_simpleButtonHeap.BytesPerData());
+        return s_simpleButtonHeap.GetData(0, typeid(CSimpleButton).raw_name(), SLOG_OBJECT);
+    }
     static int32_t s_metatable;
     static int32_t s_objectType;
     static const char* s_objectTypeName;

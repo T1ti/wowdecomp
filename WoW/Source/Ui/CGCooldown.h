@@ -1,6 +1,8 @@
 #ifndef WOW_SOURCE_UI_CGCOOLDOWN_H
 #define WOW_SOURCE_UI_CGCOOLDOWN_H
 
+#include "Engine/Source/Storm/H/storm.h"
+#include <typeinfo>
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Base/CDataAllocator.h"
@@ -19,6 +21,10 @@ struct lua_State;
 class CGCooldown : public CSimpleFrame {
     public:
     static CDataAllocator s_cooldownHeap;
+    static void* Alloc(std::size_t bytes) { // (inferred)
+        STORM_ASSERT(bytes <= s_cooldownHeap.BytesPerData());
+        return s_cooldownHeap.GetData(0, typeid(CGCooldown).raw_name(), SLOG_OBJECT);
+    }
     static int32_t s_metatable;
     static int32_t s_objectType;
     static const char* s_objectTypeName;

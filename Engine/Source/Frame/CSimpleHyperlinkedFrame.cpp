@@ -8,12 +8,12 @@
 #include "Engine/Source/lua-5.1/src/lua.h"
 
 // STATIC: 0x00DCE668
-CDataAllocator CSimpleHyperlinkButton::s_allocator(sizeof(CSimpleHyperlinkButton), 10);
+CDataAllocator CSimpleHyperlinkButton::s_simpleHyperlinkButtonHeap(sizeof(CSimpleHyperlinkButton), 10);
 
 // INLINED
 void CSimpleHyperlinkButton::operator delete(void* ptr) {
     if (ptr) {
-        CSimpleHyperlinkButton::s_allocator.PutData(ptr, nullptr, 0);
+        CSimpleHyperlinkButton::s_simpleHyperlinkButtonHeap.PutData(ptr, nullptr, 0);
     }
 }
 

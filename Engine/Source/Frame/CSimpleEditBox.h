@@ -1,6 +1,8 @@
 #ifndef ENGINE_SOURCE_FRAME_CSIMPLEEDITBOX_H
 #define ENGINE_SOURCE_FRAME_CSIMPLEEDITBOX_H
 
+#include "Engine/Source/Storm/H/storm.h"
+#include <typeinfo>
 #include <cstddef>
 #include <cstdint>
 #include <windows.h>
@@ -61,7 +63,11 @@ class CSimpleEditBox : public CSimpleFrame, public CSimpleFontedFrame {
         /* 0004 */ CSimpleEditBox::EventHandler* m_handler;
     };
 
-    static CDataAllocator s_allocator;
+    static CDataAllocator s_simpleEditBoxHeap;
+    static void* Alloc(std::size_t bytes) { // (inferred)
+        STORM_ASSERT(bytes <= s_simpleEditBoxHeap.BytesPerData());
+        return s_simpleEditBoxHeap.GetData(0, typeid(CSimpleEditBox).raw_name(), SLOG_OBJECT);
+    }
     private:
     static CSimpleEditBox* s_currentFocus;
     static int32_t s_metatable;

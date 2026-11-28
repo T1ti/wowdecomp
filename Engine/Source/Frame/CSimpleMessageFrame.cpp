@@ -17,7 +17,7 @@
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 
 // STATIC: 0x00DCE490
-CDataAllocator CSimpleMessageFrame::s_allocator(sizeof(CSimpleMessageFrame), 5);
+CDataAllocator CSimpleMessageFrame::s_simpleMessageHeap(sizeof(CSimpleMessageFrame), 5);
 
 // STATIC: 0x00B2D148
 int32_t CSimpleMessageFrame::s_metatable = LUA_NOREF;
@@ -31,7 +31,7 @@ const char* CSimpleMessageFrame::s_objectTypeName = "MessageFrame";
 // INLINED
 void CSimpleMessageFrame::operator delete(void* ptr) {
     if (ptr) {
-        CSimpleMessageFrame::s_allocator.PutData(ptr, nullptr, 0);
+        CSimpleMessageFrame::s_simpleMessageHeap.PutData(ptr, nullptr, 0);
     }
 }
 

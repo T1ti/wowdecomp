@@ -30,12 +30,12 @@ int32_t CSimpleScrollFrame::s_objectType;
 const char* CSimpleScrollFrame::s_objectTypeName = "ScrollFrame";
 
 // STATIC: 0x00DCE4C0
-CDataAllocator CSimpleScrollFrame::s_allocator(sizeof(CSimpleScrollFrame), 5);
+CDataAllocator CSimpleScrollFrame::s_simpleScrollHeap(sizeof(CSimpleScrollFrame), 5);
 
 // INLINED
 void CSimpleScrollFrame::operator delete(void* ptr) {
     if (ptr) {
-        CSimpleScrollFrame::s_allocator.PutData(ptr, nullptr, 0);
+        CSimpleScrollFrame::s_simpleScrollHeap.PutData(ptr, nullptr, 0);
     }
 }
 

@@ -31,12 +31,12 @@ int32_t CSimpleSlider::s_objectType;
 const char* CSimpleSlider::s_objectTypeName = "Slider";
 
 // STATIC: 0x00DCE4D8
-CDataAllocator CSimpleSlider::s_allocator(sizeof(CSimpleSlider), 5);
+CDataAllocator CSimpleSlider::s_simpleSliderHeap(sizeof(CSimpleSlider), 5);
 
 // INLINED
 void CSimpleSlider::operator delete(void* ptr) {
     if (ptr) {
-        CSimpleSlider::s_allocator.PutData(ptr, nullptr, 0);
+        CSimpleSlider::s_simpleSliderHeap.PutData(ptr, nullptr, 0);
     }
 }
 

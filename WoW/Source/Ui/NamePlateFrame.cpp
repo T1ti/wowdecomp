@@ -573,7 +573,7 @@ CGNamePlateFrame::CGNamePlateFrame(CSimpleFrame* parent) : CSimpleFrame(parent),
     healthBorder->SetTexture("Interface\\Tooltips\\Nameplate-Border", 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
     healthBorder->SetBlendMode(GxBlend_Alpha);
 
-    void* healthData = CGSimpleHealthBar::s_simpleHealthBarHeap.GetData(0, typeid(CGSimpleHealthBar).raw_name(), SLOG_OBJECT);
+    void* healthData = CGSimpleHealthBar::Alloc(sizeof(CGSimpleHealthBar));
     this->m_healthBar = healthData ? new (healthData) CGSimpleHealthBar(this) : nullptr;
     this->m_healthBar->SetBarTexture("Interface\\TargetingFrame\\UI-TargetingFrame-BarFill", 2);
     this->m_healthBar->SetFrameFlag(CSimpleFrame::FrameFlags::FRAME_HIDE_SCRIPT_DEPTH, 1);
@@ -594,7 +594,7 @@ CGNamePlateFrame::CGNamePlateFrame(CSimpleFrame* parent) : CSimpleFrame(parent),
     this->m_castBarShield->SetTexture("Interface\\Tooltips\\Nameplate-CastBar-Shield", 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
     this->m_castBarShield->SetBlendMode(GxBlend_Alpha);
 
-    void* castBarData = CSimpleStatusBar::s_allocator.GetData(0, typeid(CSimpleStatusBar).raw_name(), SLOG_OBJECT);
+    void* castBarData = CSimpleStatusBar::Alloc(sizeof(CSimpleStatusBar));
     this->m_castBar = castBarData ? new (castBarData) CSimpleStatusBar(this) : nullptr;
     this->m_castBar->SetBarTexture("Interface\\TargetingFrame\\UI-TargetingFrame-BarFill", 2);
     this->m_castBar->SetFrameFlag(CSimpleFrame::FrameFlags::FRAME_HIDE_SCRIPT_DEPTH, 1);

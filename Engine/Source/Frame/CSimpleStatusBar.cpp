@@ -28,12 +28,12 @@ int32_t CSimpleStatusBar::s_objectType;
 const char* CSimpleStatusBar::s_objectTypeName = "StatusBar";
 
 // STATIC: 0x00DCE444
-CDataAllocator CSimpleStatusBar::s_allocator(sizeof(CSimpleStatusBar), 5);
+CDataAllocator CSimpleStatusBar::s_simpleStatusBarHeap(sizeof(CSimpleStatusBar), 5);
 
 // INLINED
 void CSimpleStatusBar::operator delete(void* ptr) {
     if (ptr) {
-        CSimpleStatusBar::s_allocator.PutData(ptr, nullptr, 0);
+        CSimpleStatusBar::s_simpleStatusBarHeap.PutData(ptr, nullptr, 0);
     }
 }
 

@@ -1,6 +1,8 @@
 #ifndef ENGINE_SOURCE_FRAME_CSIMPLESTATUSBAR_H
 #define ENGINE_SOURCE_FRAME_CSIMPLESTATUSBAR_H
 
+#include "Engine/Source/Storm/H/storm.h"
+#include <typeinfo>
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Base/CDataAllocator.h"
@@ -17,7 +19,11 @@ struct lua_State;
 
 class CSimpleStatusBar : public CSimpleFrame {
     public:
-    static CDataAllocator s_allocator;
+    static CDataAllocator s_simpleStatusBarHeap;
+    static void* Alloc(std::size_t bytes) { // (inferred)
+        STORM_ASSERT(bytes <= s_simpleStatusBarHeap.BytesPerData());
+        return s_simpleStatusBarHeap.GetData(0, typeid(CSimpleStatusBar).raw_name(), SLOG_OBJECT);
+    }
 
     static void operator delete(void* ptr);
     static void CreateScriptMetaTable();

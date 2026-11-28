@@ -1,6 +1,8 @@
 #ifndef ENGINE_SOURCE_FRAME_CSIMPLESLIDER_H
 #define ENGINE_SOURCE_FRAME_CSIMPLESLIDER_H
 
+#include "Engine/Source/Storm/H/storm.h"
+#include <typeinfo>
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Base/CDataAllocator.h"
@@ -18,7 +20,11 @@ struct lua_State;
 
 class CSimpleSlider : public CSimpleFrame {
     public:
-    static CDataAllocator s_allocator;
+    static CDataAllocator s_simpleSliderHeap;
+    static void* Alloc(std::size_t bytes) { // (inferred)
+        STORM_ASSERT(bytes <= s_simpleSliderHeap.BytesPerData());
+        return s_simpleSliderHeap.GetData(0, typeid(CSimpleSlider).raw_name(), SLOG_OBJECT);
+    }
     static int32_t s_metatable;
     static int32_t s_objectType;
     static const char* s_objectTypeName;

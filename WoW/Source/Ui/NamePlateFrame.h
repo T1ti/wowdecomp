@@ -1,6 +1,8 @@
 #ifndef WOW_SOURCE_UI_NAMEPLATEFRAME_H
 #define WOW_SOURCE_UI_NAMEPLATEFRAME_H
 
+#include "Engine/Source/Storm/H/storm.h"
+#include <typeinfo>
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Base/CDataAllocator.h"
@@ -19,6 +21,10 @@ class CSimpleTexture;
 class CGNamePlateFrame : public TSLinkedNode<CGNamePlateFrame>, public CSimpleFrame {
     public:
     static CDataAllocator s_namePlateHeap;
+    static void* Alloc(std::size_t bytes) { // (inferred)
+        STORM_ASSERT(bytes <= s_namePlateHeap.BytesPerData());
+        return s_namePlateHeap.GetData(0, typeid(CGNamePlateFrame).raw_name(), SLOG_OBJECT);
+    }
 
     static void operator delete(void* ptr);
     static CGNamePlateFrame* GetNamePlateFocus();

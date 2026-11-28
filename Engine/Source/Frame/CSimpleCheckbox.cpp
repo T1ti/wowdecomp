@@ -23,12 +23,12 @@ int32_t CSimpleCheckbox::s_objectType;
 const char* CSimpleCheckbox::s_objectTypeName = "CheckButton";
 
 // STATIC: 0x00DCE45C
-CDataAllocator CSimpleCheckbox::s_allocator(sizeof(CSimpleCheckbox), 50);
+CDataAllocator CSimpleCheckbox::s_simpleCheckboxHeap(sizeof(CSimpleCheckbox), 50);
 
 // INLINED
 void CSimpleCheckbox::operator delete(void* ptr) {
     if (ptr) {
-        CSimpleCheckbox::s_allocator.PutData(ptr, nullptr, 0);
+        CSimpleCheckbox::s_simpleCheckboxHeap.PutData(ptr, nullptr, 0);
     }
 }
 

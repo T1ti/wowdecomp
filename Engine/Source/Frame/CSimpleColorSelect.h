@@ -1,6 +1,8 @@
 #ifndef ENGINE_SOURCE_FRAME_CSIMPLECOLORSELECT_H
 #define ENGINE_SOURCE_FRAME_CSIMPLECOLORSELECT_H
 
+#include "Engine/Source/Storm/H/storm.h"
+#include <typeinfo>
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Base/CDataAllocator.h"
@@ -18,7 +20,11 @@ struct lua_State;
 
 class CSimpleColorSelect : public CSimpleFrame {
     public:
-    static CDataAllocator s_allocator;
+    static CDataAllocator s_simpleColorSelectHeap;
+    static void* Alloc(std::size_t bytes) { // (inferred)
+        STORM_ASSERT(bytes <= s_simpleColorSelectHeap.BytesPerData());
+        return s_simpleColorSelectHeap.GetData(0, typeid(CSimpleColorSelect).raw_name(), SLOG_OBJECT);
+    }
     static int32_t s_metatable;
     static int32_t s_objectType;
     static const char* s_objectTypeName;

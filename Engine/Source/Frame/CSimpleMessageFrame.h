@@ -1,6 +1,8 @@
 #ifndef ENGINE_SOURCE_FRAME_CSIMPLEMESSAGEFRAME_H
 #define ENGINE_SOURCE_FRAME_CSIMPLEMESSAGEFRAME_H
 
+#include "Engine/Source/Storm/H/storm.h"
+#include <typeinfo>
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Base/CDataAllocator.h"
@@ -47,7 +49,11 @@ class CSimpleMessageFrameLine {
 
 class CSimpleMessageFrame : public CSimpleFrame, public CSimpleFontedFrame {
     public:
-    static CDataAllocator s_allocator;
+    static CDataAllocator s_simpleMessageHeap;
+    static void* Alloc(std::size_t bytes) { // (inferred)
+        STORM_ASSERT(bytes <= s_simpleMessageHeap.BytesPerData());
+        return s_simpleMessageHeap.GetData(0, typeid(CSimpleMessageFrame).raw_name(), SLOG_OBJECT);
+    }
     static int32_t s_metatable;
     static int32_t s_objectType;
     static const char* s_objectTypeName;

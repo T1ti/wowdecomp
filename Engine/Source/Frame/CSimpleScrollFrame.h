@@ -1,6 +1,8 @@
 #ifndef ENGINE_SOURCE_FRAME_CSIMPLESCROLLFRAME_H
 #define ENGINE_SOURCE_FRAME_CSIMPLESCROLLFRAME_H
 
+#include "Engine/Source/Storm/H/storm.h"
+#include <typeinfo>
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Base/CDataAllocator.h"
@@ -16,7 +18,11 @@ struct lua_State;
 
 class CSimpleScrollFrame : public CSimpleFrame {
     public:
-    static CDataAllocator s_allocator;
+    static CDataAllocator s_simpleScrollHeap;
+    static void* Alloc(std::size_t bytes) { // (inferred)
+        STORM_ASSERT(bytes <= s_simpleScrollHeap.BytesPerData());
+        return s_simpleScrollHeap.GetData(0, typeid(CSimpleScrollFrame).raw_name(), SLOG_OBJECT);
+    }
     static int32_t s_metatable;
     static int32_t s_objectType;
     static const char* s_objectTypeName;
