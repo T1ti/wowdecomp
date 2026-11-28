@@ -138,7 +138,6 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     static void CreateRefs(CMapObj* mapObj, CMapObjGroup* mapObjGroup, CMapObjDef* mapObjDef, CMapObjDefGroup* mapObjDefGroup);
     static void InitDefGroup(CMapObj* mapObj, CMapObjGroup* mapObjGroup, CMapObjDef* mapObjDef, CMapObjDefGroup* mapObjDefGroup);
     static void SetEmissiveAmbient(CImVector color);
-    static bool CullBatch(SMOBatch* batch);
     static void __stdcall RenderNormals(CMapObjGroup* group);
     static void InvokeGroupRenderCallback(CMapObj* mapObj, uint32_t groupNum);
     static void SetGroupRenderCallback(RENDER_CALLBACK callback, void* param);
@@ -203,13 +202,10 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     CMapObj();
     ~CMapObj();
     void Clear();
-    void UpdateMaterials();
     float DistFromClosestExtPortal(CMapObjGroup* group, const C3Vector& pos, int32_t exteriorLit);
     void DistFromClosestExtPortal(uint32_t depth, uint32_t flags, CMapObjGroup* group, CMapObjGroup* fromGroup, const C3Vector& pos, float* dist);
     void ExteriorRender(CMapObjGroup* group, uint32_t index);
     void InteriorRender(CMapObjGroup* group, uint32_t index);
-    void RenderGroupLightmapTex(CMapObjGroup* group, uint32_t index);
-    void RenderGroupColorTex(CMapObjGroup* group, uint32_t index);
     void RenderGroupCollisionFaces(CMapObjGroup* group, uint32_t index);
     void RenderGroupDetailFaces(CMapObjGroup* group, uint32_t index);
     void RenderGroupRenderFaces(CMapObjGroup* group, uint32_t index);
@@ -217,7 +213,6 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     void RenderGroupCollidable(CMapObjGroup* group, uint32_t index);
     void Init();
     void InitPtrs();
-    bool Read(char* fileName);
     void ReadGroup(uint32_t index);
     void ReadGroup(uint32_t index, bool preLoad);
     void Load();
@@ -231,7 +226,6 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     uint32_t GetGroupFlags(int32_t index);
     static uint32_t sMinimapTag;
     bool QueryMapObjMinimap(int32_t groupNum, CAaBox* box, TSStackArray<MINIMAPQUADINFO>* quads, uint32_t maxQuads, int32_t inside, uint8_t indoorArea);
-    void QueryMapObjMinimapGroup(int32_t groupNum, int32_t fromGroup, CAaBox* box, TSStackArray<MINIMAPQUADINFO>* quads, uint32_t maxQuads, int32_t inside, uint32_t flagsMask, uint32_t depth);
     void GetMinimapQuads(CAaBox* box, TSStackArray<MINIMAPQUADINFO>* quads, uint32_t maxQuads);
     SMOGroupInfo* GetGroupInfo(int32_t index);
     BOOL IsGroupLoaded(int32_t index) const;
@@ -242,7 +236,6 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     BOOL IsGroupLoading(int32_t index) const;
     void RenderGroup(int32_t groupIndex, C44Matrix& matrix, TSExplicitList<CWFrustum, offsetof(CWFrustum, link)>* frustumList);
     void CreateMaterial(uint8_t texture);
-    void CreateMaterials();
     bool TestBounds(CAaBox& box);
     bool TestBounds(C3Vector& start, C3Vector& end);
     bool VectorIntersect(C3Vector& start, C3Vector& end, uint32_t flags, uint32_t groupIgnoreFlags, float* t, uint16_t* hitFace, CMapObjDef* mapObjDef, float* normalDot, uint32_t* hitGroup);
@@ -292,6 +285,13 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
 
     void ClassifyPortalPlane(const SMOPortal* portal, SPortalExt* portalExt);
     void TransformPortal(const SMOPortal* portal, SPortalExt* portalExt);
+    static bool CullBatch(SMOBatch* batch);
+    void UpdateMaterials();
+    void RenderGroupLightmapTex(CMapObjGroup* group, uint32_t index);
+    void RenderGroupColorTex(CMapObjGroup* group, uint32_t index);
+    bool Read(char* fileName);
+    void QueryMapObjMinimapGroup(int32_t groupNum, int32_t fromGroup, CAaBox* box, TSStackArray<MINIMAPQUADINFO>* quads, uint32_t maxQuads, int32_t inside, uint32_t flagsMask, uint32_t depth);
+    void CreateMaterials();
 };
 
 struct SMOBatch {

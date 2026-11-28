@@ -89,16 +89,18 @@ class CSimpleMessageFrame : public CSimpleFrame, public CSimpleFontedFrame {
     virtual void FontUpdated(CSimpleFontedFrameFont* font, int32_t flags);
 
     CSimpleMessageFrame(CSimpleFrame* parent);
-    void AddPendingMessage(const char* text, const CImVector& color);
     void Clear();
     void ClearPending();
-    void HideLineNode(CSimpleMessageFrameLineNode* node);
-    void ScrollMessages(uint32_t index);
     void SetFadeDuration(float duration);
     void SetInsertMode(SimpleMessageFrameInsertMode mode);
     void SetTimeVisible(float seconds);
-    void ShowLineNode(CSimpleMessageFrameLineNode* node, float timeVisible, float fadeDuration);
     void UpdateRect();
+
+    protected:
+    void AddPendingMessage(const char* text, const CImVector& color);
+    void HideLineNode(CSimpleMessageFrameLineNode* node);
+    void ScrollMessages(uint32_t index);
+    void ShowLineNode(CSimpleMessageFrameLineNode* node, float timeVisible, float fadeDuration);
 };
 
 #endif

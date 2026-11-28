@@ -6,16 +6,15 @@
 #include "Engine/Source/Base/RCString.h"
 #include "Engine/Source/Storm/H/stpl.h"
 
-struct HASHKEY_STRI;
-class KEYBINDING;
+class HASHKEY_STRI;
+struct KEYBINDING;
 
 struct KEYBINDINGDATA {
     /* 0000 */ int32_t m_index;
     /* 0004 */ RCString m_command;
 };
 
-class KEYBINDING : public TSHashObject<KEYBINDING, HASHKEY_STRI> {
-    public:
+struct KEYBINDING : public TSHashObject<KEYBINDING, HASHKEY_STRI> {
     // Reconstructed name.
     enum FLAGS : uint32_t {
         NONE = 0x0,

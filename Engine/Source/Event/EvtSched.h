@@ -9,7 +9,7 @@
 #include "Engine/Source/Storm/Source/SLock.h"
 #include "Engine/Source/Storm/Source/SThread.h"
 
-class EvtContext;
+struct EvtContext;
 
 HEVENTCONTEXT AttachContextToThread(EvtContext* context);
 void CloseContext(EvtContext* context);

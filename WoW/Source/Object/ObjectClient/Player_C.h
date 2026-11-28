@@ -16,7 +16,7 @@
 #include "WoW/Source/Ui/TradeSkillFrame.h"
 
 class CGPartyMemberState;
-class CClientObjCreate;
+struct CClientObjCreate;
 class CDataStore;
 class CGItem_C;
 class CGPetition;
@@ -374,7 +374,9 @@ class CGPlayer_C : public CGUnit_C, public CGPlayer {
     void GetDNDText(char* buffer, uint32_t size) const override;
     void GetGMText(char* buffer, uint32_t size) const override;
     void GetDevText(char* buffer, uint32_t size) const override;
+    protected:
     uint32_t GetImpactType() const override;
+    public:
     const CGUnitVirtualItem* GetDefendingItem() const override;
     bool IsDeadOrGhost() const override;
     UNITSTANDSTATE GetClientStandState() const override;
@@ -556,13 +558,15 @@ class CGPlayer_C : public CGUnit_C, public CGPlayer {
     void PostInitActivePlayer();
     void UpdatePartyMemberState();
     void SetActiveMirrorHandlers();
-    void UnsetActiveMirrorHandlers();
     void MeleeModeLeave();
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
     // Debug feature (Unit_C_Debug.cpp), stripped from the 3.3.5 release build.
     static void TogglePlayerBounds();
 #endif
+
+    private:
+    void UnsetActiveMirrorHandlers();
 };
 
 class PlaySpellVisuaKitData {

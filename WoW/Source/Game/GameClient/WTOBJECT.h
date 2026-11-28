@@ -7,7 +7,7 @@
 #include "Engine/Source/Tempest/CImVector.h"
 
 class CM2Model;
-class CGxVertexPC;
+struct CGxVertexPC;
 
 struct SWING {
     /* 0000 */ int32_t m_head;

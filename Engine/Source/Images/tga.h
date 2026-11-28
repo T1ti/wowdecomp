@@ -76,26 +76,28 @@ class CTgaFile {
     uint32_t ColorMapBytes();
     uint32_t ColorMapEntryBytes();
     int32_t Compress();
-    void ConvertColorMapped(uint32_t flags);
-    int32_t CountRun(const uint8_t* source, int32_t count);
     uint32_t Height() const;
     uint8_t* Image();
     TGA32Pixel* ImageTGA32Pixel();
     BOOL IsTopDown() const;
     int32_t LoadImageData(uint32_t flags);
     int32_t Open(const char* fileName, int32_t flags);
+    int32_t RemoveAlphaChannels();
+    int32_t SetImage(const void* bits, uint16_t width, uint16_t height, uint8_t pixelDepth, uint8_t alphaBits, int32_t topBottomOrder, int32_t leftRightOrder);
+    int32_t SetTopDown(int32_t topDown);
+    uint32_t Width() const;
+    int32_t Write(const char* fileName);
+
+    private:
+    void ConvertColorMapped(uint32_t flags);
+    int32_t CountRun(const uint8_t* source, int32_t count);
     uint32_t PreImageBytes();
     int32_t ReadColorMappedImage(uint32_t flags);
     int32_t ReadRawImage(uint32_t flags);
     int32_t ReadRleImage(uint32_t flags);
-    int32_t RemoveAlphaChannels();
     int32_t RleCompressLine(uint8_t** source, uint8_t** dest);
     int32_t RLEDecompressImage(uint8_t* rleData, uint8_t* data);
-    int32_t SetImage(const void* bits, uint16_t width, uint16_t height, uint8_t pixelDepth, uint8_t alphaBits, int32_t topBottomOrder, int32_t leftRightOrder);
-    int32_t SetTopDown(int32_t topDown);
     int32_t ValidateColorDepth();
-    uint32_t Width() const;
-    int32_t Write(const char* fileName);
 };
 
 #endif

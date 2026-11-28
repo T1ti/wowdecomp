@@ -27,7 +27,7 @@ struct lua_State;
 class AreaPOIRec;
 class CGMinimapFrame;
 class CGPlayer_C;
-class CMapEntity;
+struct CMapEntity;
 class CTexture;
 class C44Matrix;
 
@@ -171,7 +171,6 @@ class CGMinimapFrame : public CSimpleFrame {
     static void LeaveWorld();
     static CDataAllocator s_simpleMinimapHeap;
     static void SetPingPosition(const WOWGUID& guid, const C2Vector& position);
-    static void MinimapTextureCallback(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t depth, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
     static void SetTrackingSpell(int32_t spellId);
     static void LoadTrackingInfo(const TrackingTypeInfo* info);
     static int32_t s_metatable;
@@ -228,21 +227,24 @@ class CGMinimapFrame : public CSimpleFrame {
 
     CGMinimapFrame(CSimpleFrame* parent);
     void Render();
-    void RenderInside(float scale, const C2Vector* center, const CImVector* color);
-    static void RenderInsideTexture(const CImVector* color);
-    static void RenderInsideSortQuads(MINIMAPTILE** head);
-    static void RenderInsideQuad(MINIMAPTILE* tile, const CImVector* color);
     void SetCompassRotation(float rotation);
     void UpdateQuads(const C2Vector& center, float scale);
     void RenderGroupBlips(const C44Matrix& rotation);
     void RenderVehicleBlips(const C44Matrix& rotation);
-    static C2Vector WorldPosToMinimapFrameCoords(C3Vector center, float radius, float x, float y, float scale, float width);
-    void RenderObjectBlips(const C44Matrix& rotation, bool tracked);
     void RenderOverlay(const C44Matrix& rotation);
     void RenderPartyBlips(const C44Matrix& rotation);
     void RenderRaidArrows(const C44Matrix& rotation);
-    static int32_t ObjectEnumProc(WOWGUID guid, void* param);
     void UpdateRotation(float facing);
+
+    private:
+    static void MinimapTextureCallback(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t depth, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
+    void RenderInside(float scale, const C2Vector* center, const CImVector* color);
+    static void RenderInsideTexture(const CImVector* color);
+    static void RenderInsideSortQuads(MINIMAPTILE** head);
+    static void RenderInsideQuad(MINIMAPTILE* tile, const CImVector* color);
+    static C2Vector WorldPosToMinimapFrameCoords(C3Vector center, float radius, float x, float y, float scale, float width);
+    void RenderObjectBlips(const C44Matrix& rotation, bool tracked);
+    static int32_t ObjectEnumProc(WOWGUID guid, void* param);
 };
 
 void MinimapRegisterScriptFunctions();

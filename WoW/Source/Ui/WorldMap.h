@@ -110,12 +110,14 @@ class CGWorldMap {
     static void GetPOIPosition(const AreaPOIRec* poi, float* x, float* y);
     static int32_t GetNumDungeonLevels();
     static const char* GetZoneName(uint32_t continent, uint32_t zone);
-    static int32_t GetMapAreaFromPos(float x, float y);
     static int32_t GetMapHighlight(float x, float y);
     static const char* GetCurrentMapName();
     static int32_t GetCurrentMapHeight();
     static bool GetPlayerPosition(WOWGUID guid, float* x, float* y);
     static int32_t GetCurrentAreaID();
+
+    private:
+    static int32_t GetMapAreaFromPos(float x, float y);
 };
 
 void WorldMapRegisterScriptFunctions();

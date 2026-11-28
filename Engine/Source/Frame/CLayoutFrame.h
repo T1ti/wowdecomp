@@ -97,8 +97,10 @@ class CLayoutFrame {
     virtual BOOL CanBeAnchorFor(CLayoutFrame* frame);
     virtual CLayoutFrame* GetLayoutFrameByName(const char* name);
     virtual BOOL IsObjectLoaded();
+    protected:
     virtual void OnFrameSizeChanged(const CRect& rect);
 
+    public:
     CLayoutFrame();
     void AddToResizeList();
     int32_t AreDependentsProtected(int32_t& deferred);
@@ -106,7 +108,6 @@ class CLayoutFrame {
     int32_t CalculateRect(CRect* rect);
     float CenterX();
     float CenterY();
-    void DestroyLayout();
     int32_t DragBy(CLayoutFrame* top, float offsetX, float offsetY, FRAMEPOINT point);
     int32_t FlattenFrame(CLayoutFrame* relative, float width, float height, float offsetX, float offsetY);
     CFramePoint* GetFramePoint(FRAMEPOINT point);
@@ -127,7 +128,6 @@ class CLayoutFrame {
     uint32_t IsResizePending();
     float Left();
     void MarkFramePointsUnused();
-    int32_t OnFrameResize();
     void OnProtectedAttach(CLayoutFrame* frame);
     void OnProtectedDetach(CLayoutFrame* frame);
     void ProtectFramepoints(uint32_t flag);
@@ -144,6 +144,10 @@ class CLayoutFrame {
     float Top();
     int32_t UnflattenFrame(CLayoutFrame* relative);
     void UnregisterResize(CLayoutFrame* frame, uint32_t dependency);
+
+    protected:
+    void DestroyLayout();
+    int32_t OnFrameResize();
 };
 
 void GetRectFramePoints(const CRect& rect, C2Vector* points);

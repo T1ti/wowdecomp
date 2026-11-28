@@ -14,7 +14,8 @@ struct MINIMAPQUADINFO;
 class CMapObjDef;
 namespace World { struct LiquidQueryResult; }
 
-struct FogQ {
+class FogQ {
+    public:
     /* 0000 */ float distance;
     /* 0004 */ uint32_t fogIndex;
 };
@@ -28,8 +29,7 @@ class FogQueue : public CPriorityQ<FogQ> {
 
 class WMOAreaTableRec;
 
-class CMapEntity : public CMapStaticEntity {
-    public:
+struct CMapEntity : public CMapStaticEntity {
     ~CMapEntity() override;
     void Tick();
     /* 0090 */ int32_t (*m_func)(void*, uint32_t, uint64_t, uintptr_t);

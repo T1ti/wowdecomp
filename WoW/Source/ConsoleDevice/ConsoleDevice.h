@@ -5,7 +5,7 @@
 #include <windows.h>
 #include "WoW/Source/Types.h"
 
-class CGxFormat;
+struct CGxFormat;
 struct CVar;
 
 enum CONSOLE_PIXEL_SHADER_PROFILE : uint32_t {

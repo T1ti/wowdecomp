@@ -13,7 +13,7 @@
 
 class C44Matrix;
 class CMoveSpline;
-class CMovementStatus;
+struct CMovementStatus;
 
 class CMovementShared : public CPassenger {
     public:

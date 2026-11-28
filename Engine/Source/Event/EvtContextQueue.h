@@ -5,7 +5,7 @@
 #include <cstdint>
 #include "Engine/Source/Event/EvtContext.h"
 
-class EvtContext;
+struct EvtContext;
 
 class EvtContextQueue : public TSPriorityQueue<EvtContext> {
     public:

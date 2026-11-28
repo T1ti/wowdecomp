@@ -41,7 +41,8 @@ class CGxTexCache {
     ~CGxTexCache();
 };
 
-struct HASHKEY_TEXTUREFILE {
+class HASHKEY_TEXTUREFILE {
+    public:
     /* 0000 */ char* m_filename;
     /* 0004 */ CGxTexFlags m_texFlags;
     /* 0008 */ uint32_t m_anyTexFlags : 1;

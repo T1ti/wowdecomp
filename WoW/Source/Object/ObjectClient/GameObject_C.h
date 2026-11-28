@@ -34,7 +34,7 @@ class CDataStore;
 class CGGameObject_C;
 class CGTooltip;
 class CM2Model;
-class CMapEntity;
+struct CMapEntity;
 class DestructibleModelDataRec;
 class GameObjectStats;
 class GameObjectStats_C;
@@ -134,8 +134,6 @@ enum : int32_t {
 };
 
 class CGGameObject_C_TypeAnimated : public CGGameObject_C_TypeBase {
-    public:
-    private:
     static const char* const s_statusString[NUM_GAMEOBJ_ANIMSTATES];
 
     protected:
@@ -166,8 +164,10 @@ class CGGameObject_C_TypeAnimated : public CGGameObject_C_TypeBase {
     virtual void UpdateAnimState(uint32_t newState);
 
     CGGameObject_C_TypeAnimated(CGGameObject_C* owner);
-    void SetSequence(CM2Model* model);
     void ResetAnimState();
+
+    protected:
+    void SetSequence(CM2Model* model);
 };
 
 class CGGameObject_C_Type_Null : public CGGameObject_C_TypeBase {
@@ -420,7 +420,6 @@ class CGGameObject_C : public CGObject_C, public CGGameObject {
     const char* GetCloseText() const;
     void GetCursorFile(char* buffer, uint32_t size) const;
     float GetInteractDistanceSquared() const;
-    const char* GetModelFileNameInternal() const;
     const char* GetOpenText() const;
     uint32_t GetPropertyValue(uint32_t propertyIndex) const;
     int32_t GetPageTextMaterial() const;
@@ -452,6 +451,9 @@ class CGGameObject_C : public CGObject_C, public CGGameObject {
     // Debug feature (Unit_C_Debug.cpp), stripped from the 3.3.5 release build.
     const char* GetDebugStatus() const;
 #endif
+
+    private:
+    const char* GetModelFileNameInternal() const;
 };
 
 void ApplyGameObjectArtKit(CM2Model* model, int32_t artKit);

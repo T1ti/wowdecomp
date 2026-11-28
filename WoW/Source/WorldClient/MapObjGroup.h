@@ -19,7 +19,7 @@ class CFrustum;
 class CWFrustum;
 struct SIffChunk;
 
-struct BspQuery_Segment;
+class BspQuery_Segment;
 class C2Vector;
 class C3Vector;
 class C44Matrix;
@@ -57,7 +57,8 @@ enum WORLD_TRI_POOL_LIMITS : int32_t {
     TRI_QUERY_FACE_INDEX_CAPACITY = 0x4000,
 };
 
-struct BspQuery {
+class BspQuery {
+    public:
     enum QueryLimits : int32_t {
         MAX_FACES = 8192,
     };
@@ -75,7 +76,8 @@ struct BspQuery {
     ~BspQuery();
 };
 
-struct BspQuery_Segment : public BspQuery {
+class BspQuery_Segment : public BspQuery {
+    public:
     /* 0010 */ float* hitT; // Caller-owned hit parameter as a segment fraction.
     /* 0014 */ float origHitT; // Initial caller limit before conversion to ray distance.
     /* 0018 */ C3Segment seg;
@@ -354,7 +356,6 @@ class CMapObjGroup {
     static TSExplicitList<VertArray, offsetof(VertArray, m_link)> s_freeVertArrays;
     static void AllocVertArray(CMapObjGroup::VertArray** vertArray, uint32_t count);
     static void AsyncFailedCallback(CAsyncObject* object);
-    void InitPtrs();
     void CreateDataPointers(SIffChunk* dataChunk);
     void CreateOptionalDataPointers(SIffChunk* dataChunk);
     void UploadIndexBuffer(CGxBuf* buf);
@@ -370,6 +371,9 @@ class CMapObjGroup {
     void VectorIntersectLiquidSY(const C3Vector& startPoint, const C3Vector& endPoint, uint32_t& numTiles, uint8_t* tiles, uint32_t maxTiles);
     void VectorIntersectLiquidDX(const C3Vector& startPoint, const C3Vector& endPoint, uint32_t& numTiles, uint8_t* tiles, uint32_t maxTiles);
     void VectorIntersectLiquidDY(const C3Vector& startPoint, const C3Vector& endPoint, uint32_t& numTiles, uint8_t* tiles, uint32_t maxTiles);
+
+    public:
+    void InitPtrs();
 };
 
 struct SMOGroupHeader {

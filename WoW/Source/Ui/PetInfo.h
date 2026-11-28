@@ -143,6 +143,8 @@ class CGPetInfo {
     static WOWGUID m_pet;
     static uint32_t m_petBarState;
     static uint32_t m_expirationTime;
+
+    public:
     static void SetPetMode(uint32_t mode);
     static void SetPetOrders(uint32_t orders);
 };

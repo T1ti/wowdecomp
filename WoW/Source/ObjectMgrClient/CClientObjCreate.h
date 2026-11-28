@@ -25,8 +25,7 @@ enum OBJECT_UPDATE_FLAGS : uint32_t {
     UPDATEFLAG_NO_BIRTH_ANIM        = 0x0400,
 };
 
-class CClientObjCreate {
-    public:
+struct CClientObjCreate {
     /* 0000 */ CClientMoveUpdate move;
     /* 02A8 */ uint32_t updateFlags;
     /* 02AC */ uint32_t lowGuid;

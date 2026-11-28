@@ -31,10 +31,12 @@ class CGPetitionInfo {
     static void LeaveWorld();
     static void InitializeGame();
     static void SetPetitionStats(int32_t id);
-    static void ClearSignatures();
     static void SetPetition(WOWGUID petition, int32_t id, WOWGUID item);
     static void SetSignatures(uint8_t count, const WOWGUID* guids, const uint32_t* choices);
     static void AddSignature(WOWGUID petition, WOWGUID signer);
+
+    private:
+    static void ClearSignatures();
 };
 
 void PetitionInfoRegisterScriptFunctions();

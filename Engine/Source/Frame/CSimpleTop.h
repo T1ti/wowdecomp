@@ -63,18 +63,7 @@ class CSimpleTop : public CLayoutFrame {
 
     static CSimpleTop* GetInstance();
     static uint32_t GetEventTime() { return s_eventTime; } // (inferred)
-    static int32_t OnChar(const void* data, void* param);
-    static int32_t OnDisplaySizeChanged(const void* data, void* param);
     static int32_t OnFocusChanged(const void* data, void* param);
-    static int32_t OnIme(const void* data, void* param);
-    static int32_t OnKeyDown(const void* data, void* param);
-    static int32_t OnKeyDownRepeat(const void* data, void* param);
-    static int32_t OnKeyUp(const void* data, void* param);
-    static int32_t OnMouseDown(const void* data, void* param);
-    static int32_t OnMouseMove(const void* data, void* param);
-    static int32_t OnMouseMoveRelative(const void* data, void* param);
-    static int32_t OnMouseUp(const void* data, void* param);
-    static int32_t OnMouseWheel(const void* data, void* param);
     static float RoundToPixelHeight(float ddcHeight);
     static float RoundToPixelWidth(float ddcWidth);
 
@@ -114,8 +103,6 @@ class CSimpleTop : public CLayoutFrame {
     }
 
     void CompressStrata(int32_t strata);
-    void DisableEvents();
-    void EnableEvents();
     void GetCursorPosition(C2Vector& position);
     void HideFrame(CSimpleFrame* frame, BOOL reregister);
     int32_t LowerFrame(CSimpleFrame* frame);
@@ -142,6 +129,19 @@ class CSimpleTop : public CLayoutFrame {
 
     private:
     static uint32_t s_eventTime;
+    static int32_t OnChar(const void* data, void* param);
+    static int32_t OnDisplaySizeChanged(const void* data, void* param);
+    static int32_t OnIme(const void* data, void* param);
+    static int32_t OnKeyDown(const void* data, void* param);
+    static int32_t OnKeyDownRepeat(const void* data, void* param);
+    static int32_t OnKeyUp(const void* data, void* param);
+    static int32_t OnMouseDown(const void* data, void* param);
+    static int32_t OnMouseMove(const void* data, void* param);
+    static int32_t OnMouseMoveRelative(const void* data, void* param);
+    static int32_t OnMouseUp(const void* data, void* param);
+    static int32_t OnMouseWheel(const void* data, void* param);
+    void DisableEvents();
+    void EnableEvents();
 };
 
 // INLINED

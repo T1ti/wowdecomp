@@ -176,8 +176,7 @@ struct PENDINGUSERLIST : public TSLinkedNode<PENDINGUSERLIST> {
     /* 0014 */ uint32_t unused_0014;
 };
 
-class ChatChannel {
-    public:
+struct ChatChannel {
     // Channel flags from the join/update packets; only this bit is tested by the client.
     enum FLAGS : uint8_t {
         NONE = 0x00,
@@ -252,7 +251,8 @@ struct PENDINGTEXTEMOTE {
     ~PENDINGTEXTEMOTE();
 };
 
-struct HASHKEY_LANGUAGE {
+class HASHKEY_LANGUAGE {
+    public:
     /* 0000 */ uint32_t m_length;
     /* 0004 */ uint32_t m_unk04;
 

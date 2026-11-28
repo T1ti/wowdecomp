@@ -39,13 +39,11 @@ class CWorldParam {
     static CVar* cvar_projectedTextures;
     static CVar* cvar_gxTextureCacheSize;
 
-    static bool BaseMipCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool BspCacheCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool CloudLODCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static void Destroy();
     static bool EnvironmentDetailCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool ExtShadowQualityCallback(CVar* var, const char* oldValue, const char* value, void* arg);
-    static bool FarClipCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool FarClipOverrideCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool FootstepBiasCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool GroundEffectDensityCallback(CVar* var, const char* oldValue, const char* value, void* arg);
@@ -56,26 +54,30 @@ class CWorldParam {
     static bool HorizonNearClipScaleCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool HWPCFCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static void Initialize();
-    static bool LodCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool MapObjLightLODCallback(CVar* var, const char* oldValue, const char* value, void* arg);
-    static bool MapShadowsCallback(CVar* var, const char* oldValue, const char* value, void* arg);
-    static bool MaxLightsCallback(CVar* var, const char* oldValue, const char* value, void* arg);
-    static bool NearClipCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool ObjectFadeCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool ObjectFadeZFillCallback(CVar* var, const char* oldValue, const char* value, void* arg);
-    static bool ParticleDensityCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool ProjectedTexturesCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static void SetDefaultParticleDensity();
     static void SetDefaultProjectedTextures();
     static void SetDefaults(OPTION_PAGE page);
-    static bool ShadowLevelCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool ShowFootprintsCallback(CVar* var, const char* oldValue, const char* value, void* arg);
-    static bool SpecularCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool TerrainAlphaBitDepthCallback(CVar* var, const char* oldValue, const char* value, void* arg);
-    static bool TexLodBiasCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool TextureFilteringCallback(CVar* var, const char* oldValue, const char* value, void* arg);
-    static bool WaterLodCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool WorldPoolUsageCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+
+    private:
+    static bool BaseMipCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+    static bool FarClipCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+    static bool LodCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+    static bool MapShadowsCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+    static bool MaxLightsCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+    static bool NearClipCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+    static bool ParticleDensityCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+    static bool ShadowLevelCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+    static bool SpecularCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+    static bool TexLodBiasCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+    static bool WaterLodCallback(CVar* var, const char* oldValue, const char* value, void* arg);
 };
 
 #endif

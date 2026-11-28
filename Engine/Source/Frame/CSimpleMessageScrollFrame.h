@@ -119,10 +119,8 @@ class CSimpleMessageScrollFrame : public CSimpleHyperlinkedFrame, public CSimple
     void PageDown();
     void PageUp();
     void RefreshHyperlinks();
-    void RefreshMessages();
     void RemoveLinesByAccessID(int32_t accessID);
     int32_t ScrollDown();
-    void ScrollMessages(int32_t scroll);
     void ScrollToBottom();
     void ScrollToTop();
     int32_t ScrollUp();
@@ -132,8 +130,12 @@ class CSimpleMessageScrollFrame : public CSimpleHyperlinkedFrame, public CSimple
     void SetScrollOffset(int32_t offset);
     void SetTimeVisible(float seconds);
     void UpdateColorByID(int32_t typeID, const CImVector& color);
-    void UpdateNode(CSimpleMessageScrollFrameDisplayNode* node, CSimpleMessageScrollFrameLine* line, int32_t reset);
     void UpdateRect();
+
+    protected:
+    void RefreshMessages();
+    void ScrollMessages(int32_t scroll);
+    void UpdateNode(CSimpleMessageScrollFrameDisplayNode* node, CSimpleMessageScrollFrameLine* line, int32_t reset);
 };
 
 #endif

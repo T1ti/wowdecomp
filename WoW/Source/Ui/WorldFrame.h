@@ -70,8 +70,7 @@ class CGWorldFrameUnkObj {
     CGWorldFrameUnkObj();
 };
 
-class CModelRecord : public TSLinkedNode<CModelRecord> {
-    public:
+struct CModelRecord : public TSLinkedNode<CModelRecord> {
     /* 0008 */ CM2Model* model;
     /* 000C */ float distance;
     /* 0010 */ WOWGUID guid;
@@ -205,21 +204,26 @@ class CGWorldFrame : public CSimpleFrame {
 
     CGWorldFrame(CSimpleFrame* parent);
     ~CGWorldFrame() override;
+    protected:
     void OnLayerUpdate(float elapsedSec) override;
     int32_t OnLayerTrackUpdate(const CMouseEvent& evt) override;
     void OnFrameRender(CRenderBatch* batch, uint32_t layer) override;
+    public:
     void OnFrameSizeChanged(const CRect& rect) override;
+    protected:
     void OnLayerCursorExit(int32_t motion, BOOL releaseMouse) override;
     int32_t OnLayerKeyDown(const CKeyEvent& evt) override;
     int32_t OnLayerKeyUp(const CKeyEvent& evt) override;
+    public:
     int32_t OnLayerMouseDown(const CMouseEvent& evt, const char* btn) override;
     int32_t OnLayerMouseUp(const CMouseEvent& evt, const char* btn) override;
+    protected:
     int32_t OnLayerMouseWheel(const CMouseEvent& evt) override;
+    public:
     void operator delete(void* ptr);
     void AddObjectToHitTestList(CModelRecord* record, uint32_t flags);
     void UpdateObject(CGObject_C* object, uint32_t flags);
     void ClearTrackedObjects();
-    int32_t GetLineSegment(float mouseX, float mouseY, C3Vector* start, C3Vector* end);
     // GetScreenCoordinates result bits: which frame edges the point is inside of (names inferred).
     enum SCREEN_BOUNDS : uint32_t {
         SCREEN_BOUNDS_LEFT = 0x1,
@@ -231,26 +235,13 @@ class CGWorldFrame : public CSimpleFrame {
 
     bool GetScreenCoordinates(const C3Vector& world, C3Vector* screen, uint32_t* result);
     bool HitTestModelList(const C3Vector& start, const C3Vector& end);
-    void MoveToFreeList(TSList<CModelRecord, TSGetLink<CModelRecord> >* list);
     void OnMouseModeNormal();
     void OnMouseModeRelative();
     void PerformDefaultAction(MOUSEBUTTON button);
-    void OnWorldRender();
-    void OnWorldUpdate();
     void UpdateDayNight(float deltaSec);
     int32_t HandleSpriteTrack(WOWGUID guid);
-    int32_t HitTestPoint(float x, float y, int32_t unknown3, HITTESTRESULT* result);
     BOOL CanTargetCorpseSelection(const CGCorpse_C* corpse, uint32_t flags);
-    static void __stdcall CursorTrackObject(CGGameObject_C* object);
-    static void __stdcall CursorTrackUnit(CGUnit_C* unit);
     static void __stdcall CursorTrackCorpse(CGCorpse_C* corpse);
-    BOOL IsUnitLegalSelection(CGUnit_C* unit, uint32_t flags);
-    BOOL IsLegalSelection(CGObject_C* object, uint32_t flags);
-    uint32_t GetHitTestFilterFlags(int32_t unknown1) const;
-    uint64_t FindClosestModel(const C3Vector& start, const C3Vector& end, uint32_t flags, float* distance);
-    int32_t HitTest(const C3Vector& start, const C3Vector& end, uint32_t flags, HITTESTRESULT* result);
-    void OnLayerTrackObject(const HITTESTRESULT& result);
-    void OnLayerTrackTerrain(const HITTESTRESULT& result);
     void SetNamePlateUpdate();
     void SetPlayerFadeCameraValue(uint8_t value);
     void UnitClear();
@@ -262,10 +253,27 @@ class CGWorldFrame : public CSimpleFrame {
 #endif
     private:
     static CGWorldFrame* s_currentWorldFrame;
+
+    protected:
+    void OnWorldRender();
+    void OnWorldUpdate();
+    uint64_t FindClosestModel(const C3Vector& start, const C3Vector& end, uint32_t flags, float* distance);
+
+    private:
+    int32_t GetLineSegment(float mouseX, float mouseY, C3Vector* start, C3Vector* end);
+    void MoveToFreeList(TSList<CModelRecord, TSGetLink<CModelRecord> >* list);
+    int32_t HitTestPoint(float x, float y, int32_t unknown3, HITTESTRESULT* result);
+    static void __stdcall CursorTrackObject(CGGameObject_C* object);
+    static void __stdcall CursorTrackUnit(CGUnit_C* unit);
+    BOOL IsUnitLegalSelection(CGUnit_C* unit, uint32_t flags);
+    BOOL IsLegalSelection(CGObject_C* object, uint32_t flags);
+    uint32_t GetHitTestFilterFlags(int32_t unknown1) const;
+    int32_t HitTest(const C3Vector& start, const C3Vector& end, uint32_t flags, HITTESTRESULT* result);
+    void OnLayerTrackObject(const HITTESTRESULT& result);
+    void OnLayerTrackTerrain(const HITTESTRESULT& result);
 };
 
-class CWorldClickEvent {
-    public:
+struct CWorldClickEvent {
     /* 0000 */ C3Segment segment; // Picking segment carried into world-click handling.
     /* 0018 */ MOUSEBUTTON button;
 };

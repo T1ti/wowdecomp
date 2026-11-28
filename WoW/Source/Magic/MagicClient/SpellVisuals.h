@@ -12,13 +12,13 @@
 
 struct CVar;
 class CEffect;
-class LightningObject;
+struct LightningObject;
 class SpellChainEffectsRec;
 class CTexture;
 class CGObject_C;
 class SpellVisualKitModelAttachRec;
 class CM2Model;
-class CMapEntity;
+struct CMapEntity;
 class SpellRec;
 class CGUnit_C;
 
@@ -33,8 +33,7 @@ class Shard : public TSLinkedNode<Shard> {
     ~Shard();
 };
 
-class BlizzardObject : public TSLinkedNode<BlizzardObject> {
-    public:
+struct BlizzardObject : public TSLinkedNode<BlizzardObject> {
     static int32_t WorldObjectRender(void* param, uint32_t flags, uint64_t param64, uintptr_t param32);
 
     /* 0008 */ char modelName[260];
@@ -68,8 +67,7 @@ class EclipseState {
     void Update(uint32_t time);
 };
 
-class LightningObject : public TSLinkedNode<LightningObject> {
-    public:
+struct LightningObject : public TSLinkedNode<LightningObject> {
     // Reconstructed runtime masks; distinct from CLightning and DBC flag words.
     enum LIGHTNING_FLAGS : int32_t {
         FLAG_NONE = 0,
@@ -113,6 +111,8 @@ class LightningObject : public TSLinkedNode<LightningObject> {
 
     void Release();
     void InitializeBolts(CGObject_C* caster, const WOWGUID* targets, uint32_t count, bool reverse, int32_t attachment);
+
+    public:
     bool Tick(uint32_t time);
 };
 

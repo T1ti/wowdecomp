@@ -116,7 +116,6 @@ class CMapChunk : public CMapBaseObj {
     CMapChunk();
     ~CMapChunk() override;
     void Create(SIffChunk* data, bool firstUse);
-    void CreateRefs(CMapArea* area, uint32_t* ref, uint32_t doodadRefs, uint32_t mapObjRefs);
     void ProcessIffChunks(bool firstUse);
     void CreateBounds();
     int32_t Intersect(int32_t subX, int32_t subY, const C3Ray& ray, float* t);
@@ -143,6 +142,9 @@ class CMapChunk : public CMapBaseObj {
     void CreateVerticesWorld(CGxVertexPNC* buf, const C3Vector& offset);
     void Intersect(CiRect* rect, CAaBox* box, TSGrowableArray<CFacet>* facets);
     void Intersect(CiRect* rect, const CFrustum* frustum, TSGrowableArray<CFacet>* facets);
+
+    private:
+    void CreateRefs(CMapArea* area, uint32_t* ref, uint32_t doodadRefs, uint32_t mapObjRefs);
 };
 
 class CWSoundEmitter {

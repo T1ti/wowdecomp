@@ -8,7 +8,7 @@ int32_t AreaListGetName(uint32_t areaId, char* buffer, uint32_t size, int32_t in
 void AreaListShutdown();
 
 class AreaTableRec;
-class CMapEntity;
+struct CMapEntity;
 class WMOAreaTableRec;
 
 bool AreaListZoneHasBreathParticles(CMapEntity* entity);

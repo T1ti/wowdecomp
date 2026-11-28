@@ -48,7 +48,8 @@ struct SOVERLAPPED {
     /* 0004 */ SEvent* hEvent;
 };
 
-struct SArchive {
+class SArchive {
+    public:
     /* 0000 */ SARCHIVE_TYPE m_type;
     /* 0004 */ System_SFile::ARCHIVEREC* m_archive;
 };

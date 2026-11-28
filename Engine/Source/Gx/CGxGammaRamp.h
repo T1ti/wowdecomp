@@ -4,8 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
-class CGxGammaRamp {
-    public:
+struct CGxGammaRamp {
     /* 0000 */ uint16_t red [256];
     /* 0200 */ uint16_t green [256];
     /* 0400 */ uint16_t blue [256];

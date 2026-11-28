@@ -19,7 +19,8 @@ struct EVENTLISTENERNODE : public TSLinkedNode<EVENTLISTENERNODE> {
     /* 0008 */ FrameScript_Object* object;
 };
 
-struct FrameScript_EventObject : public TSHashObject<FrameScript_EventObject, HASHKEY_CONSTSTRI> {
+class FrameScript_EventObject : public TSHashObject<FrameScript_EventObject, HASHKEY_CONSTSTRI> {
+    public:
     /* 0018 */ TSList<EVENTLISTENERNODE> m_listeners;
     /* 0024 */ TSList<EVENTLISTENERNODE> m_unregisterListeners;
     /* 0030 */ TSList<EVENTLISTENERNODE> m_registerListeners;

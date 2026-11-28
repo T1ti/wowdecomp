@@ -26,7 +26,7 @@ class CTexture;
 class CGxQuery;
 class C44Matrix;
 class CPortalView;
-namespace DayNight { struct DNPlanet; }
+namespace DayNight { class DNPlanet; }
 class LightRec;
 
 struct DNKeyframe {
@@ -35,8 +35,7 @@ struct DNKeyframe {
 };
 
 namespace DayNight {
-class CurrentLight {
-    public:
+struct CurrentLight {
     // Interpolated color slot counts (inferred names).
     static const uint32_t NUM_SKY_COLORS = 6;
     static const uint32_t NUM_SUN_CLOUD_COLORS = 5;
@@ -118,7 +117,6 @@ struct DNClouds {
     /* 0090 */ CTexture* m_textures [2];
 
     static void __stdcall Collide(const C3Vector& origin, const C3Vector* dir, C3Vector* out);
-    static void Callback_GxTex(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
     static void Update();
 
     DNClouds();
@@ -128,8 +126,11 @@ struct DNClouds {
     void SetSharpness(float sharpness);
     void SetupBumpMap(C3Vector* shadeColor, C3Vector* sunColor, C3Vector* baseColor, C3Vector* sunPos, float* intensity);
     void UpdateTextureAnimation();
-    void WorldToTexture(const C3Vector* world, C2Vector* uv);
     float GetDensity(const C3Vector* position, float scale);
+
+    private:
+    static void Callback_GxTex(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
+    void WorldToTexture(const C3Vector* world, C2Vector* uv);
 };
 }
 
@@ -170,11 +171,13 @@ struct DNGlare {
     float GetPointOcclusion();
 };
 
-struct DNSunGlare : public DNGlare {
+class DNSunGlare : public DNGlare {
+    protected:
     float GetCloudDensityFade() override;
 };
 
-struct DNMoonGlare : public DNGlare {
+class DNMoonGlare : public DNGlare {
+    public:
     float GetCloudDensityFade() override;
 };
 
@@ -182,7 +185,8 @@ void Billboard(C44Matrix& matrix, const C3Vector& direction);
 }
 
 namespace DayNight {
-struct DNPlanet {
+class DNPlanet {
+    public:
     /* 0000 */ C3Vector m_position;
     /* 000C */ CImVector m_color;
     /* 0010 */ CTexture* m_texture;
@@ -227,7 +231,8 @@ struct DNSky {
 }
 
 namespace DayNight {
-struct DNStars {
+class DNStars {
+    public:
     /* 0000 */ CM2Scene* m_scene;
     /* 0004 */ CM2Model* m_model;
     /* 0008 */ CImVector m_color;

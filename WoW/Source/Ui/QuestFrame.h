@@ -38,7 +38,8 @@ enum QUEST_STATE : int32_t {
     QUEST_STATE_NUM_TYPES = 4,
 };
 
-struct QuestItemInfo {
+class QuestItemInfo {
+    public:
     /* 0000 */ int32_t itemID;
     /* 0004 */ int32_t displayID;
     /* 0008 */ int32_t count;

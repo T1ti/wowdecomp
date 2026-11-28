@@ -91,7 +91,6 @@ class WowConnection {
     /* 00F8 */ int32_t m_serviceFlags;
     /* 00FC */ TSList<WowConnection::SENDNODE> m_lagTestRecvList;
     /* 0108 */ SCritSect m_lock;
-    private:
     friend class WowConnectionNet; // (inferred)
     /* 0130 */ int32_t m_serviceCount;
 
@@ -111,7 +110,6 @@ class WowConnection {
     /* 0376 */ uint8_t m_receiveEncryptedOpcodeSize; // (inferred)
     /* 0377 */ uint8_t unused_0377[1];
 
-    public:
     static void DestroyOsNet();
     static int32_t InitOsNet(bool (*netAddrFilter)(const NETADDR* addr), void (*threadInit)(), int32_t numThreads, bool useEngine);
     static void MarkSocketId(int32_t sock);
@@ -123,7 +121,6 @@ class WowConnection {
     void AddRef();
     void CheckAccept();
     void CheckConnect();
-    void CloseSocket(int32_t sock);
     bool Connect(const char* address, int32_t timeout);
     bool Connect(const char* host, uint16_t port, int32_t timeout);
     bool Connect(uint32_t address, uint16_t port, int32_t timeout);
@@ -136,9 +133,7 @@ class WowConnection {
     void DoWrites();
     void Encrypt(uint8_t* data, uint32_t length);
     void FreeSendList();
-    void FreeSendNode(WowConnection::SENDNODE* node);
     uint32_t GetConnectAddress() const { return this->m_connectAddress; } // (inferred)
-    void Init(WowConnectionResponse* response, void (*threadInit)());
     bool IsEncrypted() const { return this->m_encrypt; } // (inferred)
     WowConnection::SENDNODE* NewSendNodeCopy(const WowConnection::SENDNODE* source, int32_t size);
     WowConnection::SENDNODE* NewSendNodePacket(const void* data, int32_t size, bool raw);
@@ -156,9 +151,14 @@ class WowConnection {
     void SetResponse(WowConnectionResponse* response, bool deferred);
     void SetSendTime(WowConnection::SENDNODE* node);
     WOW_CONN_STATE GetState() const { return this->m_connState; }
-    void SetState(WOW_CONN_STATE state);
     void SetType(WOWC_TYPE type);
     void StartConnect();
+
+    private:
+    void CloseSocket(int32_t sock);
+    void FreeSendNode(WowConnection::SENDNODE* node);
+    void Init(WowConnectionResponse* response, void (*threadInit)());
+    void SetState(WOW_CONN_STATE state);
 };
 
 class WowConnectionResponse {

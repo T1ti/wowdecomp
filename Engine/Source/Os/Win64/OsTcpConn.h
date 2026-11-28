@@ -153,10 +153,14 @@ struct TCPCONN : public NETCONNFULL {
     /* 0078 */ uint8_t m_data[1460];
 
     TCPCONN(TCPNET* net, SOCKET sock, NETEVENTPROC eventProc, void* user, const NETCONNADDR* connAddr);
+    protected:
     virtual void CloseAndUnlock();
+    public:
     virtual ~TCPCONN();
+    protected:
     virtual void CompleteWrite(NETOVERLAP* overlap, uint32_t bytes);
     virtual void CompleteRead(NETOVERLAP* overlap, uint32_t bytes);
+    public:
     virtual void Send(const void* data, uint32_t bytes);
     virtual OS_SEND SendSync(const void* data, uint32_t bytes, uint32_t* bytesSent, uint32_t timeout);
     virtual void SetNagle(BOOL enable);
@@ -164,6 +168,8 @@ struct TCPCONN : public NETCONNFULL {
     virtual void SetRecvTimeout(uint32_t timeout);
     virtual void StartWriteAndLeaveLock(OUTPUT* output) = 0;
     virtual void StartRead() = 0;
+
+    private:
     OUTPUT* LockedEnqueue(const void* data, uint32_t bytes);
 };
 
@@ -172,6 +178,7 @@ struct IOTCPCONN : public TCPCONN {
     /* 0634 */ NETOVERLAP m_readOverlap;
 
     IOTCPCONN(TCPNET* net, HANDLE port, SOCKET sock, NETEVENTPROC eventProc, void* user, const NETCONNADDR* connAddr, const void* data, uint32_t bytes);
+    private:
     virtual void Selected(TCPNET* net, SELECTSET selectSet);
     virtual void AddToSelectSets(NETSELECTSETS* selectSets);
     virtual void IncIo();
@@ -182,6 +189,7 @@ struct IOTCPCONN : public TCPCONN {
 
 struct SLTCPCONN : public TCPCONN {
     SLTCPCONN(TCPNET* net, SOCKET sock, NETEVENTPROC eventProc, void* user, const NETCONNADDR* connAddr, const void* data, uint32_t bytes);
+    private:
     virtual void Selected(TCPNET* net, SELECTSET selectSet);
     virtual void AddToSelectSets(NETSELECTSETS* selectSets);
     virtual void StartWriteAndLeaveLock(OUTPUT* output);
@@ -264,9 +272,11 @@ struct TCPNET {
     /* 0620 */ uint8_t m_hostAddrInfoList[0xC];
 
     void CompleteAcceptEx(TCPACCEPT* accept, int32_t makeConn);
-    void IoPump(uint32_t timeout);
     void LinkConn(NETCONN* conn, CONNLIST toList);
     void Pump(uint32_t timeout);
+
+    private:
+    void IoPump(uint32_t timeout);
     void TcpMakeConn(SOCKET sock, NETEVENTPROC eventProc, void* user, const NETCONNADDR* connAddr, const void* data, uint32_t bytes);
 };
 }

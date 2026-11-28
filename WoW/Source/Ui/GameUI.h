@@ -44,7 +44,7 @@ class CGItem_C;
 class AreaTableRec;
 class CImVector;
 class CDataStore;
-class ATTACKROUNDINFO;
+struct ATTACKROUNDINFO;
 class CFocusEvent;
 struct MirrorTimerInfo;
 class CGGameObject_C;
@@ -55,10 +55,10 @@ class CSimpleFrame;
 class CSizeEvent;
 class CStatus;
 class CSimpleTop;
-class CObjectTrackEvent;
-class CSpriteClickEvent;
-class CTerrainClickEvent;
-class CWorldClickEvent;
+struct CObjectTrackEvent;
+struct CSpriteClickEvent;
+struct CTerrainClickEvent;
+struct CWorldClickEvent;
 struct CVar;
 class FrameScript_Object;
 class PetAction;
@@ -200,7 +200,6 @@ class CGGameUI {
     static int32_t OnSpriteLeftClick(WOWGUID guid);
     static int32_t OnSpriteRightClick(WOWGUID guid);
     static void HandleObjectTrackChange(WOWGUID guid, WOWGUID prevGuid);
-    static int32_t OnTerrainClick(const CTerrainClickEvent& evt);
     static void Target(WOWGUID guid);
     static void DeleteCursorItem();
     static UICURSORTYPE m_cursorItemType;
@@ -288,7 +287,6 @@ class CGGameUI {
     static void SignalUnitCombat(const WOWGUID& guid, const char* action, int32_t amount, uint32_t schoolMask, uint32_t hitInfo);
     static void ShowCombatFeedbackAttackRoundInfo(const ATTACKROUNDINFO* info);
     static void HandleFocusChanged(const CFocusEvent& evt);
-    static int32_t Idle(const void* data, void* param);
     static int32_t MessageHandler(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
     static int32_t OnMirrorTimerEvent(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
     static void Initialize();
@@ -462,25 +460,26 @@ class CGGameUI {
     static void NextCinematicInternal(void* param);
     static void NextCinematic(CM2Model* model, uint32_t boneId, uint32_t sequenceId, int32_t interrupted, uint32_t time, uint64_t param);
     static int32_t StartCinematicCamera();
+
+    private:
+    static int32_t OnTerrainClick(const CTerrainClickEvent& evt);
+    static int32_t Idle(const void* data, void* param);
 };
 
 void EnableFadingScreen(float duration, void (*callback)(void*), void* param);
 void SendRequestPetInfo();
 
-class CObjectTrackEvent {
-    public:
+struct CObjectTrackEvent {
     /* 0000 */ WOWGUID guid;
     /* 0008 */ WOWGUID prevGuid;
 };
 
-class CSpriteClickEvent {
-    public:
+struct CSpriteClickEvent {
     /* 0000 */ WOWGUID guid;
     /* 0008 */ MOUSEBUTTON button;
 };
 
-class CTerrainClickEvent {
-    public:
+struct CTerrainClickEvent {
     /* 0000 */ WOWGUID guid;
     /* 0008 */ C3Vector point;
     /* 0014 */ MOUSEBUTTON button;

@@ -6,8 +6,7 @@
 #include "WoW/Source/Object/CMovementStatus.h"
 #include "WoW/Source/Object/CMoveSpline.h"
 
-class CClientMoveUpdate {
-    public:
+struct CClientMoveUpdate {
     /* 0000 */ CMovementStatus status;
     /* 0060 */ float walkSpeed;
     /* 0064 */ float runSpeed;

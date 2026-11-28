@@ -10,7 +10,7 @@
 #include "Engine/Source/Base/RCString.h"
 #include "Engine/Source/Storm/H/stpl.h"
 
-class ATTACKROUNDINFO;
+struct ATTACKROUNDINFO;
 class CGUnit_C;
 class CDataStore;
 class SpellRec;

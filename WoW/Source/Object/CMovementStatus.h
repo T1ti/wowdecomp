@@ -8,8 +8,7 @@
 
 class CDataStore;
 
-class CMovementStatus {
-    public:
+struct CMovementStatus {
     /* 0000 */ uint32_t gameTime;
     /* 0004 */ uint32_t unknown_0004;
     /* 0008 */ WOWGUID transportGuid;

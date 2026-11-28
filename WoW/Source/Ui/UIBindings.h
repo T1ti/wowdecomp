@@ -15,9 +15,9 @@
 class CKeyEvent;
 class CMouseEvent;
 class CSimpleFrame;
-struct HASHKEY_STR;
-struct HASHKEY_STRI;
-class KEYBINDING;
+class HASHKEY_STR;
+class HASHKEY_STRI;
+struct KEYBINDING;
 struct KEYCOMMAND;
 class MODIFIEDCLICK;
 struct MD5_CTX;

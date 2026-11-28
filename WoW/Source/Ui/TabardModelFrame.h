@@ -43,8 +43,10 @@ class CGTabardModelFrame : public CGCharacterModelBase {
     /* 0380 */ int32_t m_variations [5];
     /* 0394 */ uint32_t unused_0394;
 
-    static void RegisterScriptMethods(lua_State* L);
     void ApplyGuildColorFromPlayer();
+
+    public:
+    static void RegisterScriptMethods(lua_State* L);
 };
 
 void EmblemTextureUpdate(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t depth, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);

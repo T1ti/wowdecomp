@@ -277,7 +277,8 @@ struct FriendInviteContainer {
     /* 0000 */ BSN::Array<FriendInvite, 100> m_invites;
 };
 
-struct FriendList {
+class FriendList {
+    public:
     /* 0000 */ BSN::Array<uint32_t, 100> m_friends;
     /* 0194 */ BSN::Array<uint32_t, 100> unused_0194;
 };

@@ -8,10 +8,9 @@
 #include "WoW/Source/Object/Types.h"
 #include "WoW/Source/Object/WGUID.h"
 
-class CMovementStatus;
+struct CMovementStatus;
 
-class CPlayerMoveEvent {
-    public:
+struct CPlayerMoveEvent {
     /* 0000 */ TSLink<CPlayerMoveEvent> link;
     /* 0008 */ uint32_t eventTime;
     /* 000C */ PLAYER_MOVE_EVT eventId;

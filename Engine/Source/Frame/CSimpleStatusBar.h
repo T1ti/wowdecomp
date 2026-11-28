@@ -63,7 +63,6 @@ class CSimpleStatusBar : public CSimpleFrame {
     static int32_t s_metatable;
     static int32_t s_objectType;
     static const char* s_objectTypeName;
-    static void RegisterScriptMethods(lua_State* L);
     void RunOnMinMaxChangedScript();
 
     /* 029C */ uint32_t m_changed : 1;
@@ -77,6 +76,9 @@ class CSimpleStatusBar : public CSimpleFrame {
     /* 02B0 */ ORIENTATION m_orientation;
     /* 02B4 */ FrameScript_Object::ScriptIx m_onValueChanged;
     /* 02BC */ FrameScript_Object::ScriptIx m_onMinMaxChanged;
+
+    public:
+    static void RegisterScriptMethods(lua_State* L);
 };
 
 #endif

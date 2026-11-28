@@ -10,13 +10,12 @@
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/WowServices/Types.h"
 
-class CHARACTER_INFO;
+struct CHARACTER_INFO;
 class RealmConnection;
 class RealmResponse;
 struct REALM_INFO;
 
-class CHARACTER_INFO {
-    public:
+struct CHARACTER_INFO {
     enum RecordLimits : int32_t {
         NAME_BYTE_CAPACITY = 48,
         INVENTORY_DISPLAY_SLOT_COUNT = 23,

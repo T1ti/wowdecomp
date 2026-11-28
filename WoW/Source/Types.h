@@ -5,7 +5,7 @@
 #include <cstdint>
 #include "Engine/Source/Gx/Types.h"
 
-class CGxFormat;
+struct CGxFormat;
 struct CpuHardware;
 struct SoundHardware;
 class VideoHardwareRec;

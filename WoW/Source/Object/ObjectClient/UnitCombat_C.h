@@ -54,8 +54,7 @@ enum HIT_INFO_FLAGS : uint32_t {
 
 // Flat, non-virtual 3.3.5 record. Keep the parallel arrays and all trailing
 // storage: CGUnit_C embeds this record and assignment copies all 0xA0 bytes.
-class ATTACKROUNDINFO {
-    public:
+struct ATTACKROUNDINFO {
     static constexpr uint32_t MAX_DAMAGE_TYPES = 2;
 
     /* 0000 */ WOWGUID attacker;

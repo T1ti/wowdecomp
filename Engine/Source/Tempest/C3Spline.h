@@ -42,32 +42,38 @@ class C3Spline {
 
     public:
     C3Spline();
-    void ArclengthSegT(float t, const C44Matrix& basis, uint32_t segCount, uint32_t& seg, float& segT) const;
-    void Evaluate(uint32_t seg, float t, const C44Matrix& basis, C3Vector& pos);
-    void EvaluateDer1(uint32_t seg, float t, const C44Matrix& basis, C3Vector& vel);
     void Frame(float t, C44Matrix& frame, EvalType type);
     float GetCachedSegLength(uint32_t index) const;
     void GetPoints(C3Vector* points, uint32_t count);
-    float ILength(uint32_t segCount);
     float LengthBeforePoint(uint32_t index);
     const C3Vector& Point(uint32_t pointSub) const;
     void Pos(float t, C3Vector& pos, EvalType type);
-    float SegLength(uint32_t seg, const C44Matrix& basis);
     void SetCachedSegLength(float length, uint32_t index) const;
     void SetPoints(const C3Vector* points, uint32_t count);
     void Vel(float t, C3Vector& vel, EvalType type);
     C3Spline& operator=(const C3Spline& source);
 
+    protected:
     virtual float ILength() = 0;
+    public:
     virtual void IValidateCache() = 0;
     virtual void IPosArclength(float t, C3Vector& pos) = 0;
     virtual void IPosParametric(float t, C3Vector& pos) = 0;
     virtual void IVelArclength(float t, C3Vector& vel) = 0;
     virtual void IVelParametric(float t, C3Vector& vel) = 0;
     virtual void IFrameArclength(float t, C44Matrix& frame) = 0;
+    protected:
     virtual void ISetPoints(const C3Vector* points, uint32_t count);
+    public:
     virtual uint32_t IGetPoints(float t, C3Vector* points, uint32_t count);
     virtual SPLINE_MODE GetSplineMode();
+
+    protected:
+    void ArclengthSegT(float t, const C44Matrix& basis, uint32_t segCount, uint32_t& seg, float& segT) const;
+    void Evaluate(uint32_t seg, float t, const C44Matrix& basis, C3Vector& pos);
+    void EvaluateDer1(uint32_t seg, float t, const C44Matrix& basis, C3Vector& vel);
+    float ILength(uint32_t segCount);
+    float SegLength(uint32_t seg, const C44Matrix& basis);
 };
 
 #endif

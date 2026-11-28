@@ -162,7 +162,9 @@ class CGxDevice {
     /* 3960 */ CGxTex* m_cursorTexture;
     /* 3964 */ float m_cursorDepth;
 
+    protected:
     virtual void ITexMarkAsUpdated(CGxTex* texId);
+    public:
     virtual void IRsSendToHw(EGxRenderState which) = 0;
     virtual void ICursorCreate(const CGxFormat& format);
     virtual void ICursorDestroy();
@@ -298,14 +300,9 @@ class CGxDevice {
     int32_t CapsHasContext(int32_t context);
     int32_t CapsIsWindowVisible(BOOL visible);
     int32_t CapsWindowHasFocus(int32_t focus);
-    void ClampRectToWindow(CiRect& rect);
     void Log(const CGxCaps& caps) const;
     void Log(const CGxFormat& format) const;
     void IRsDirty(EGxRenderState which);
-    void IRsForceUpdate();
-    void IRsForceUpdate(EGxRenderState which);
-    void IRsInit();
-    void IRsSync(BOOL force);
     void RsPop();
     void RsInit();
     void RsPush();
@@ -321,15 +318,9 @@ class CGxDevice {
     EGxApi DeviceApi();
     uint32_t DeviceBaseMipLevel();
     void DeviceClearScreenShot();
-    const CRect& DeviceCurWindow();
-    const CRect& DeviceDefWindow();
     void DeviceGamma(CGxGammaRamp& ramp);
     void DeviceGetRenderTarget(EGxBuffer buffer, CGxTex*& texture);
-    void DeviceScreenShot();
-    void DeviceSetCurWindow(const CRect& rect);
-    void DeviceSetDefWindow(const CRect& rect);
     void GetSurveyModeInfo(uint32_t& desktopWidth, uint32_t& desktopHeight, uint32_t& desktopBpp, uint32_t& width, uint32_t& height, uint32_t& bpp);
-    int32_t IDevIsWindowed();
     void InitLights();
     uint32_t ITexBitsSize(CGxTex* texId, uint32_t width, uint32_t height);
     void ITexWHDStartEnd(CGxTex* texId, uint32_t& width, uint32_t& height, uint32_t& baseMip, uint32_t& mipCount);
@@ -337,7 +328,6 @@ class CGxDevice {
     void LightEnable(uint32_t index, BOOL enable);
     void LightSet(uint32_t index, const CGxLight& light, const C3Vector& pos);
     int32_t MasterEnable(EGxMasterEnables state);
-    BOOL NeedsUpdate(uint32_t app, uint32_t hw, uint32_t appDisables, uint32_t hwDisables, uint32_t flagPos, int32_t& enable);
     uint32_t PrimCalcCount(EGxPrim primType, uint32_t indexCount);
     void PrimIndexPtr(CGxBuf* buf);
     void PrimVertexFormat(CGxBuf* buf, const CGxVertexAttrib* attribs, uint32_t count);
@@ -358,6 +348,22 @@ class CGxDevice {
     void XformPush(EGxXform xf);
     void XformPushAndSet(EGxXform xf, const C44Matrix& matrix);
     void XformSetViewport(float minX, float maxX, float minY, float maxY, float minZ, float maxZ);
+
+    protected:
+    void ClampRectToWindow(CiRect& rect);
+    void IRsForceUpdate();
+    void IRsForceUpdate(EGxRenderState which);
+    void IRsSync(BOOL force);
+    const CRect& DeviceCurWindow();
+    const CRect& DeviceDefWindow();
+    void DeviceScreenShot();
+    void DeviceSetCurWindow(const CRect& rect);
+    void DeviceSetDefWindow(const CRect& rect);
+    int32_t IDevIsWindowed();
+    BOOL NeedsUpdate(uint32_t app, uint32_t hw, uint32_t appDisables, uint32_t hwDisables, uint32_t flagPos, int32_t& enable);
+
+    private:
+    void IRsInit();
 };
 
 extern CGxDevice* g_theGxDevicePtr;

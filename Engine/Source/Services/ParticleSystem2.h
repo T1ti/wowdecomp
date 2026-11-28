@@ -45,8 +45,7 @@ class CParticle2_Model : public CParticle2 {
     ~CParticle2_Model();
 };
 
-class CParticleMat {
-    public:
+struct CParticleMat {
     // Positive particle material enables; M2Material uses separate inverted flags.
     enum FLAGS : uint32_t {
         NONE = 0,
@@ -251,12 +250,12 @@ class CParticleEmitter2 {
     private:
     /* 0230 */ uint32_t m_worldEmitter; // (inferred) Windows only clears this slot.
 
-    public:
-
+    protected:
     virtual void Sync();
     virtual void CreateParticle(CParticle2& particle, float time, const C44Matrix& transform);
     virtual void CreateParticle(CParticle2_Model& particle, float time, const C44Matrix& transform);
     virtual void DestroyParticle(CParticle2& particle);
+    public:
     virtual CParticleEmitter2* Clone(int32_t copyParticles) = 0;
     virtual ~CParticleEmitter2();
     virtual void SetWidth(float width) = 0;
@@ -270,12 +269,10 @@ class CParticleEmitter2 {
     CParticleEmitter2* AddRef();
     void BuildParticleVertices(ParticleVertex& vertex, uint32_t count, const C44Matrix& transform);
     int32_t BuildVertex(const CParticle2& particle, ParticleVertex& vertex);
-    float CalcVelocity();
     void ChangeFrameOfReference(const C44Matrix* matrix);
     void CreateChildEmittersFromModel(CM2Scene* scene, const char* name);
     void DecRef();
     void DetermineIfSimple();
-    void EmitNewParticles(float deltaTime, const C44Matrix& transform);
     void EmitParticle(float time, const C44Matrix& transform);
     void FillOutParticleVertex(void* buffer, EGxVertexBufferFormat format, ParticleVertex* vertex);
     uint32_t GetNumBatches();
@@ -287,18 +284,12 @@ class CParticleEmitter2 {
         return this->m_particle.particleType == PT_MODEL;
     }
     BOOL HasLiveParticles();
-    void InternalUpdate(float deltaTime, int32_t child);
     void InterpolateAllTracks(const CParticle2& particle, CImVector* color, C2Vector* scale, int32_t* headCell, int32_t* tailCell);
     void InterpolateAllTracksSimple(const CParticle2& particle, CImVector* color, C2Vector* scale, int32_t* headCell, int32_t* tailCell);
     CImVector InterpolateColorTrack(float t);
-    int32_t MoveParticle(CParticle2& particle, float deltaTime);
-    int32_t MoveParticle(CParticle2_Model& particle, float deltaTime);
     void PlaceParticleModels(const C44Matrix* frameOfReference);
-    void ProjectParticle(CParticle2& particle);
     void RandomizeSpin(const CParticle2& particle, float* spin, float* spinRate);
     void Render(const C44Matrix* frameOfReference, void* buffer, uint32_t first);
-    int32_t RenderParticle(CParticle2_Model& particle, const C44Matrix* frameOfReference);
-    void RenderParticles(const C44Matrix* frameOfReference, void* buffer);
     void RenderParticlesPrep(const C44Matrix* frameOfReference, const C44Matrix& view);
     void SetChooseRandomTexture(int32_t choose);
     void SetFollowParams(float speed1, float scale1, float speed2, float scale2);
@@ -315,12 +306,8 @@ class CParticleEmitter2 {
     void SetTextureDimensions(uint32_t rows, uint32_t cols);
     void SetTwinkleScale(const CRange& scale);
     void SetZsource(float zsource);
-    void StepUpdate(float deltaTime, int32_t child);
-    void SyncAllocation(uint32_t count);
-    void SyncReserve(uint32_t count, uint32_t used, uint32_t spare);
     void Update(float deltaTime, const C44Matrix& transform, const C3Vector& viewPos, const C44Matrix* frameOfReference);
     int32_t UpdateLiveParticle(float deltaTime, CParticle2* particle, uint32_t index);
-    void UpdateXform(const C44Matrix& transform, const C3Vector& viewPos, const C44Matrix* frameOfReference);
     CAaBox& WorldBounds();
 
     // Runtime m_flags only; distinct from material, batch and M2 file flags.
@@ -356,6 +343,22 @@ class CParticleEmitter2 {
         EMISSION_ENABLED_MASK = 0x3,
         INITIAL_FLAGS = 0x6,
     };
+
+    protected:
+    float CalcVelocity();
+    void InternalUpdate(float deltaTime, int32_t child);
+    int32_t MoveParticle(CParticle2& particle, float deltaTime);
+    int32_t MoveParticle(CParticle2_Model& particle, float deltaTime);
+    void ProjectParticle(CParticle2& particle);
+    int32_t RenderParticle(CParticle2_Model& particle, const C44Matrix* frameOfReference);
+    void RenderParticles(const C44Matrix* frameOfReference, void* buffer);
+    void StepUpdate(float deltaTime, int32_t child);
+    void UpdateXform(const C44Matrix& transform, const C3Vector& viewPos, const C44Matrix* frameOfReference);
+
+    private:
+    void EmitNewParticles(float deltaTime, const C44Matrix& transform);
+    void SyncAllocation(uint32_t count);
+    void SyncReserve(uint32_t count, uint32_t used, uint32_t spare);
 };
 
 class CPlaneParticleEmitter : public CParticleEmitter2 {
@@ -367,8 +370,10 @@ class CPlaneParticleEmitter : public CParticleEmitter2 {
 
     CPlaneParticleEmitter();
     CPlaneParticleEmitter(const CPlaneParticleEmitter& source, int32_t copyParticles);
+    protected:
     void CreateParticle(CParticle2& particle, float time, const C44Matrix& transform) override;
     CParticleEmitter2* Clone(int32_t copyParticles) override;
+    public:
     ~CPlaneParticleEmitter() override;
     void SetWidth(float width) override;
     void SetHeight(float height) override;
@@ -386,8 +391,10 @@ class CSphereParticleEmitter : public CParticleEmitter2 {
 
     CSphereParticleEmitter();
     CSphereParticleEmitter(const CSphereParticleEmitter& source, int32_t copyParticles);
+    protected:
     void CreateParticle(CParticle2& particle, float time, const C44Matrix& transform) override;
     CParticleEmitter2* Clone(int32_t copyParticles) override;
+    public:
     ~CSphereParticleEmitter() override;
     void SetWidth(float width) override;
     void SetHeight(float height) override;
@@ -407,8 +414,10 @@ class CSplineParticleEmitter : public CParticleEmitter2 {
 
     CSplineParticleEmitter();
     CSplineParticleEmitter(const CSplineParticleEmitter& source, int32_t copyParticles);
+    protected:
     void CreateParticle(CParticle2& particle, float time, const C44Matrix& transform) override;
     CParticleEmitter2* Clone(int32_t copyParticles) override;
+    public:
     ~CSplineParticleEmitter() override;
     void SetWidth(float width) override;
     void SetHeight(float height) override;

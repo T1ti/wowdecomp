@@ -12,7 +12,7 @@
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"
 
-class CClientObjCreate;
+struct CClientObjCreate;
 class CImVector;
 class ItemStats_C;
 class ItemGroupSoundsRec;

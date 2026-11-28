@@ -31,9 +31,11 @@ class CGSimpleHealthBar : public CSimpleStatusBar {
     void SetStatusBarColor(const CImVector& color) override;
 
     CGSimpleHealthBar(CSimpleFrame* parent);
+    void SetUnit(CGUnit_C* unit);
+
+    private:
     void InstallMirrorHandlers();
     void RemoveMirrorHandlers();
-    void SetUnit(CGUnit_C* unit);
 };
 
 #endif

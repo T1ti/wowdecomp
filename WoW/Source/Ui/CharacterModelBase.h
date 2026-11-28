@@ -47,12 +47,14 @@ class CGCharacterModelBase : public CSimpleModel {
     virtual CM2Model* GetDuplicateUnitCharacterModel(CGUnit_C* unit);
 
     CGCharacterModelBase(CSimpleFrame* parent);
-    void ConfigureCamera();
     void RefreshUnit(WOWGUID guid);
     void SetUpModel(CGUnit_C* unit);
     void SetUpModel(const CreatureStats_C* stats);
     void SetCreature(const CreatureStats_C* stats);
     void RotateModel(float facing);
+
+    protected:
+    void ConfigureCamera();
 };
 
 #endif

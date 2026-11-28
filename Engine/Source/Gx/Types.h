@@ -209,8 +209,7 @@ enum BlitFormat {
     BlitFormats_Last = 13,
 };
 
-class CGxBatch {
-    public:
+struct CGxBatch {
     /* 0000 */ EGxPrim m_primType;
     /* 0004 */ uint32_t m_start;
     /* 0008 */ uint32_t m_count;

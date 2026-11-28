@@ -16,10 +16,12 @@ class CDataStore {
     /* 0010 */ uint32_t m_size;
     /* 0014 */ uint32_t m_read;
 
+    protected:
     virtual void InternalInitialize(uint8_t*& data, uint32_t& base, uint32_t& alloc);
     virtual void InternalDestroy(uint8_t*& data, uint32_t& base, uint32_t& alloc);
     virtual int32_t InternalFetchRead(uint32_t pos, uint32_t bytes, uint8_t*& data, uint32_t& base, uint32_t& alloc);
     virtual int32_t InternalFetchWrite(uint32_t pos, uint32_t bytes, uint8_t*& data, uint32_t& base, uint32_t& alloc, const char* fileName, int32_t lineNumber);
+    public:
     virtual ~CDataStore();
     virtual int32_t IsRead();
     virtual void Reset();
@@ -36,7 +38,6 @@ class CDataStore {
     uint32_t Size() const;
     uint32_t Tell() const;
     int32_t FetchRead(uint32_t pos, uint32_t bytes);
-    int32_t FetchWrite(uint32_t pos, uint32_t bytes, const char* fileName, int32_t lineNumber);
     CDataStore& Get(uint8_t& val);
     CDataStore& Get(uint16_t& val);
     CDataStore& Get(uint32_t& val);
@@ -61,6 +62,9 @@ class CDataStore {
     CDataStore& Set(uint32_t pos, uint8_t val);
     CDataStore& Set(uint32_t pos, uint16_t val);
     CDataStore& Set(uint32_t pos, uint32_t val);
+
+    protected:
+    int32_t FetchWrite(uint32_t pos, uint32_t bytes, const char* fileName, int32_t lineNumber);
 };
 
 // INLINED

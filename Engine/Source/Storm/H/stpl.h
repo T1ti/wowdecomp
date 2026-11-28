@@ -249,28 +249,33 @@ struct HASHKEY_CONSTSTR {
     bool operator==(const char* str);
 };
 
-struct HASHKEY_CONSTSTRI : public HASHKEY_CONSTSTR {
+class HASHKEY_CONSTSTRI : public HASHKEY_CONSTSTR {
+    public:
     HASHKEY_CONSTSTRI& operator=(const char* str);
     bool operator==(const char* str);
 };
 
-struct HASHKEY_DWORD {
+class HASHKEY_DWORD {
+    public:
     /* 0000 */ uint32_t m_key;
 
     bool operator==(const HASHKEY_DWORD& key);
 };
 
-struct HASHKEY_NONE {
+class HASHKEY_NONE {
+    public:
     bool operator==(const HASHKEY_NONE& key);
 };
 
-struct HASHKEY_PTR {
+class HASHKEY_PTR {
+    public:
     /* 0000 */ void* m_key;
 
     bool operator==(const HASHKEY_PTR& key);
 };
 
-struct HASHKEY_STR {
+class HASHKEY_STR {
+    public:
     /* 0000 */ char* m_str;
 
     HASHKEY_STR();
@@ -279,7 +284,8 @@ struct HASHKEY_STR {
     bool operator==(const char* str);
 };
 
-struct HASHKEY_STRI : public HASHKEY_STR {
+class HASHKEY_STRI : public HASHKEY_STR {
+    public:
     HASHKEY_STRI& operator=(const char* str);
     bool operator==(const char* str);
 };

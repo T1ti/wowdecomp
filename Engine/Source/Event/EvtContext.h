@@ -81,8 +81,7 @@ class TSingletonInstanceId : public TInstanceId<T> {
     static TInstanceIdTable<T, bucketCount> s_idTable;
 };
 
-class EvtContext : public TSingletonInstanceId<EvtContext, 8> {
-    public:
+struct EvtContext : public TSingletonInstanceId<EvtContext, 8> {
     // Runtime scheduler state, separate from context-creation debug flags.
     enum : uint32_t {
         SCHED_NONE = 0,

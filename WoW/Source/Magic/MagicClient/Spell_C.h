@@ -23,7 +23,7 @@ class SpellVisualRec;
 class SpellVisualKitRec;
 class ItemSubClassRec;
 
-class CMapEntity;
+struct CMapEntity;
 class ItemStats_C;
 class OverrideSpellDataRec;
 class CGItem_C;
@@ -31,7 +31,7 @@ class CGObject_C;
 class CGPlayer_C;
 class CGUnit_C;
 class CM2Model;
-class CTerrainClickEvent;
+struct CTerrainClickEvent;
 class PendingSpellCast : public TSLinkedNode<PendingSpellCast> {
     public:
     /* 0008 */ PendingSpellCastData m_data;

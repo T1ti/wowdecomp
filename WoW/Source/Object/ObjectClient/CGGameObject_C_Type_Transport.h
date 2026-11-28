@@ -17,7 +17,6 @@ struct TransportFrame {
 };
 
 class CGGameObject_C_Type_Transport : public CGGameObject_C_Type_TransportBase {
-    private:
     bool Is2State() const;
 
     /* 0040 */ const TransportFrame* m_posKeys;
@@ -46,9 +45,11 @@ class CGGameObject_C_Type_Transport : public CGGameObject_C_Type_TransportBase {
     uint32_t GetStateDuration(int32_t state);
     float GetStateProgress(uint32_t time, int32_t state);
     uint32_t ResetStateChange(uint32_t time);
-    C3Vector GetMovement(uint32_t time);
     C4Quaternion GetRotation(uint32_t time);
     C44Matrix& UpdateOwnerMatrix();
+
+    protected:
+    C3Vector GetMovement(uint32_t time);
 };
 
 #endif

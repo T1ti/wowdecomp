@@ -66,14 +66,16 @@ class CSimpleHTML : public CSimpleHyperlinkedFrame, public CSimpleFontedFrame {
     virtual void FontUpdated(CSimpleFontedFrameFont* font, int32_t flags);
 
     CSimpleHTML(CSimpleFrame* parent);
+    void RefreshHyperlinks();
+    void SetHyperlinkFormat(const char* format);
+    bool SetText(const char* text, CStatus* status);
+
+    protected:
     void AddText(const char* text, HTML_TEXT_TYPE type, uint32_t justify);
     void ClearContent();
     void ParseBODY(XMLNode* node, CStatus* status);
     void ParseIMG(XMLNode* node, CStatus* status);
     void ParseP(XMLNode* node, HTML_TEXT_TYPE type, CStatus* status);
-    void RefreshHyperlinks();
-    void SetHyperlinkFormat(const char* format);
-    bool SetText(const char* text, CStatus* status);
 };
 
 #endif

@@ -50,7 +50,7 @@ class CChunkLiquid;
 class CMapArea;
 class FVBBList;
 class CMapAreaMed;
-class CMapEntity;
+struct CMapEntity;
 class LiquidTypeRec;
 class CTexture;
 struct SMMapHeader;
@@ -323,8 +323,6 @@ class CMap {
     static CMapChunk* GetChunkAtPosition(const C2Vector* pos);
     static CMapAreaLow* AllocAreaLow();
     static bool QueryTris(const CAaBox& box, World::TriData* triData, uint32_t flags);
-    static bool GetTrisTerrain(const CAaBox& box, World::TriData* triData, uint32_t flags);
-    static bool GetTrisChunk(int32_t chunkX, int32_t chunkY, const CiRect& cellRect, const CAaBox& box, World::TriData* triData, uint32_t flags);
     static bool GetTriSubchunk(CMapChunk* chunk, const CiRect* rect, const CAaBox* box);
     static bool QueryTrisMapObjDefs(const CAaBox& box, World::TriData* triData, uint32_t flags);
     static uint32_t QueryIntersectingModels(CM2Model** doodads, uint32_t maxDoodadsToReturn, const CAaBox& box, uint32_t flags);
@@ -369,7 +367,6 @@ class CMap {
     static void FreeBaseObjLink(CMapBaseObjLink* link);
     static void LinkDoodadDefToMapObjDefs(CMapDoodadDef* doodadDef, CMapObjDef* skip);
     static void Preload();
-    static CMapArea* PrepareArea(int32_t areaIndexX, int32_t areaIndexY);
     static void LoadArea(CMapArea* area);
     static void PrepareUpdate(bool addToScene);
     static uint32_t ComputeDoodadLoadProgress(CMapChunk* chunk, float* progress, uint32_t total);
@@ -379,9 +376,6 @@ class CMap {
     static void RenderFootprints();
     static void PreUpdateAreas(bool addToScene);
     static void UpdateArea(int32_t addToScene, CMapArea* area, CiRect* chunkRect, int32_t depth);
-    static void PrepareMapObjDefs(bool addToScene);
-    static void PrepareMapObjDef(CMapObjDef* mapObjDef, CMapObj* mapObj);
-    static void CreateMapObjDefGroups(CMapObj* mapObj, CMapObjDef* mapObjDef);
     static bool QueryShadow(C3Vector* pos);
     static const DepthCoordTable* GetDepthCoordTable(uint32_t liquidType);
     static CChunkLiquid* AllocChunkLiquid();
@@ -423,18 +417,12 @@ class CMap {
     static void EnableLight(CMapLight* light);
     static void UpdateLight(CMapLight* light);
     static void UpdateLightBounds(CMapLight* light);
-    static void LinkLightToMapObjDefs(CMapLight* light);
-    static void LinkLightToChunks(CMapLight* light);
     static bool Intersect(C3Vector* start, C3Vector* end, C3Vector* hitPoint, float* dist, uint32_t flags, World::HitTestDebug* hitInfo);
     static bool VectorIntersect(C3Vector* start, C3Vector* end, uint32_t flags, uint32_t defIgnoreFlags, float* distance, uint16_t* hitIndex, CMapObj** outMapObj, CMapObjDef** outMapObjDef, CMapObjDefGroup** outMapObjDefGroup);
     static bool VectorIntersectTerrain(C3Vector* start, C3Vector* end, float* distance, uint32_t flags, CMapChunk** hitChunk);
     static void VectorIntersectDoodadDefs(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> >* list, uint32_t flags);
     static void VectorIntersectEntitys(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> >* list, uint32_t flags);
     static void VectorIntersectDoodadDefs(TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, refLink)>* list, uint32_t flags);
-    static void VectorIntersectSY(CiRect& rect);
-    static void VectorIntersectSX(CiRect& rect);
-    static void VectorIntersectDY(C3Vector& start, C3Vector& end, CiRect& cells);
-    static void VectorIntersectDX(C3Vector& start, C3Vector& end, CiRect& cells);
     static bool LocateViewerMapObjs(C3Vector& start, C3Vector& end, float dist, CMapObjDef** outDefs, uint32_t* outGroups);
     static void TestQueryAdd(const CFacet& facet, CImVector color, const C44Matrix* mat);
     static bool QueryLiquidStatusMapObjsExt(C3Vector* pos, int32_t* liquidType, float* height);
@@ -467,10 +455,26 @@ class CMap {
     static void AppendMapObjFacets(CMapDoodadDef* def, CAaBox* box, World::FacetData* facets);
     static bool GetDoodadDefFacets(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> >* linkList, CAaBox* box, World::FacetData* facets, uint32_t flags);
 
-    static void PurgeArea(CMapArea* area);
     static void RemoveAreaFromTable(const CMapArea* area); // (inferred)
     static bool VectorIntersectSubChunkList(C3Vector* start, C3Vector* end, float* distance, uint32_t queryFlags, CMapChunk** hitChunk);
     static void SetHitTestDebug(World::HitTestDebug* hitInfo, CMapBaseObj* hitObject);
+
+    public:
+    static void PurgeArea(CMapArea* area);
+
+    private:
+    static bool GetTrisTerrain(const CAaBox& box, World::TriData* triData, uint32_t flags);
+    static bool GetTrisChunk(int32_t chunkX, int32_t chunkY, const CiRect& cellRect, const CAaBox& box, World::TriData* triData, uint32_t flags);
+    static CMapArea* PrepareArea(int32_t areaIndexX, int32_t areaIndexY);
+    static void PrepareMapObjDefs(bool addToScene);
+    static void PrepareMapObjDef(CMapObjDef* mapObjDef, CMapObj* mapObj);
+    static void CreateMapObjDefGroups(CMapObj* mapObj, CMapObjDef* mapObjDef);
+    static void LinkLightToMapObjDefs(CMapLight* light);
+    static void LinkLightToChunks(CMapLight* light);
+    static void VectorIntersectSY(CiRect& rect);
+    static void VectorIntersectSX(CiRect& rect);
+    static void VectorIntersectDY(C3Vector& start, C3Vector& end, CiRect& cells);
+    static void VectorIntersectDX(C3Vector& start, C3Vector& end, CiRect& cells);
 };
 
 extern int32_t s_mapId;

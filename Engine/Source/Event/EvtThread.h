@@ -7,10 +7,9 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Storm/Source/SLock.h"
 
-class EvtThread;
+struct EvtThread;
 
-class EvtThread : public TSLinkedNode<EvtThread> {
-    public:
+struct EvtThread : public TSLinkedNode<EvtThread> {
     /* 0008 */ uint32_t m_threadSlot;
     /* 000C */ uint32_t m_threadCount;
     /* 0010 */ uint32_t m_weightTotal;

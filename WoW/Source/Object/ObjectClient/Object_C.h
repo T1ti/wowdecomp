@@ -16,7 +16,7 @@ struct CVar;
 class C3Vector;
 class C44Matrix;
 class C4Quaternion;
-class CClientObjCreate;
+struct CClientObjCreate;
 class CEffect;
 class CGBag_C;
 class CGObject_C;
@@ -24,7 +24,7 @@ class CGWorldFrame;
 class CHashKeyGUID;
 class CImVector;
 class CM2Model;
-class CMapEntity;
+struct CMapEntity;
 class PlaySpellVisuaKitData;
 class CPassenger;
 class PLAYERNAMEDESC;
@@ -287,7 +287,9 @@ class CGObject_C : public CGObject, public TSHashObject<CGObject_C, CHashKeyGUID
     virtual const char* GetObjectName() const;
     virtual int32_t GetPageTextID(void (*callback)(int32_t, const WOWGUID&, void*, bool)) const;
     virtual void CleanUpVehicleBoneAnimsBeforeObjectModelChange();
+    protected:
     virtual BOOL ShouldFadeIn() const;
+    public:
     virtual float GetBaseAlpha() const;
     virtual bool IsTransport() const;
     virtual BOOL IsPointInside(const C3Vector& point) const;

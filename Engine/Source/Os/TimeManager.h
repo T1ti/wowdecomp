@@ -35,8 +35,10 @@ class OsTimeManager {
     /* 0018 */ double timeBegin;
 
     OsTimeManager(OsTimeManager::TimingMethod method);
-    OsTimeManager::TimingMethod Calibrate();
     uint64_t Snapshot();
+
+    private:
+    OsTimeManager::TimingMethod Calibrate();
 };
 
 uint32_t OsTimeGetTestError();

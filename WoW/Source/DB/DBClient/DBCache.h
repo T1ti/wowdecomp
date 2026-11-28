@@ -19,7 +19,8 @@
 class CHashKeyGUID;
 class CWardenKey;
 
-struct HASHKEY_INT {
+class HASHKEY_INT {
+    public:
     HASHKEY_INT();
     HASHKEY_INT(int32_t key);
     bool operator==(const HASHKEY_INT& key);

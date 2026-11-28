@@ -4,8 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 
-class DNInfo {
-    public:
+struct DNInfo {
     /* 0000 */ uint32_t unused_0000;
     /* 0004 */ uint32_t unused_0004;
     /* 0008 */ uint32_t unused_0008;

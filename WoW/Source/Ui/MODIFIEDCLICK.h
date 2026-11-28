@@ -7,7 +7,7 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "WoW/Source/Ui/Types.h"
 
-struct HASHKEY_STRI;
+class HASHKEY_STRI;
 class MODIFIEDCLICK;
 
 struct MODIFIEDCLICK_DATA {

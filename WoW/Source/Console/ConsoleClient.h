@@ -10,10 +10,9 @@
 #include "Engine/Source/Storm/H/stpl.h"
 
 struct CGxString;
-class CONSOLELINE;
+struct CONSOLELINE;
 
-class CONSOLELINE : public TSLinkedNode<CONSOLELINE> {
-    public:
+struct CONSOLELINE : public TSLinkedNode<CONSOLELINE> {
     /* 0008 */ uint8_t* buffer;
     /* 000C */ uint32_t chars;
     /* 0010 */ uint32_t charsalloc;

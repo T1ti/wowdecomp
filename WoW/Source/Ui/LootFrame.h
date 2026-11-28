@@ -56,7 +56,6 @@ class CGLootInfo {
     static void LootSlot(uint32_t slot);
     static void ConfirmLootSlot(uint32_t slot);
     static void GiveMasterLoot(uint32_t slot, WOWGUID target);
-    static void LootButtonItemStatsCallback(int32_t id, const WOWGUID& guid, void* param, bool success);
     static void SetObject(CGObject_C* object, int32_t coins, LOOT_ACQUIRE lootAcquire);
     static void ClearSlot(uint8_t slot);
     static void OnLootSlotChanged(uint8_t slot);
@@ -67,6 +66,9 @@ class CGLootInfo {
     static const char* GetLootSlotTexture(uint32_t slot);
     static void GetLootSlotText(char* buffer, uint32_t size, uint32_t slot);
     static char* GetLootSlotLink(uint32_t slot, char* buffer, uint32_t size);
+
+    protected:
+    static void LootButtonItemStatsCallback(int32_t id, const WOWGUID& guid, void* param, bool success);
 };
 
 class CGLootWindow {

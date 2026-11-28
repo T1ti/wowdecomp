@@ -50,8 +50,7 @@ class CGxVertexAttrib {
     /* 000C */ uint32_t m_bufSize;
 };
 
-class CGxMonitorMode {
-    public:
+struct CGxMonitorMode {
     /* 0000 */ C2iVector size;
     /* 0008 */ uint32_t bpp;
     /* 000C */ uint32_t refreshRate;

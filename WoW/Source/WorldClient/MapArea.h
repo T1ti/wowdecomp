@@ -47,9 +47,6 @@ class CMapArea : public CMapBaseObj {
     void QueryLiquidSounds(C3Vector* pos, float radius, TSGrowableArray<World::LiquidQueryResult>& results);
     static void Destroy();
     static void Initialize();
-    static void* AllocAsyncLoadBuffer(int32_t fileSize);
-    static void AsyncCallback(void* param);
-    static void FreeAsyncLoadBuffer(void* buffer, int32_t size);
     static void FreeAsyncObject(CAsyncObject* object);
 
     /* 0024 */ CAaBox bounds;
@@ -105,6 +102,11 @@ class CMapArea : public CMapBaseObj {
     void Purge();
     void Update(int32_t addToScene, CiRect* chunkRect);
     void BatchChunks(const C2iVector& pos);
+
+    private:
+    static void* AllocAsyncLoadBuffer(int32_t fileSize);
+    static void AsyncCallback(void* param);
+    static void FreeAsyncLoadBuffer(void* buffer, int32_t size);
 };
 
 struct SMAreaHeader {

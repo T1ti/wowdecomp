@@ -6,7 +6,7 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "WoW/Source/Glue/CharacterSelectionDisplay.h"
 
-class CHARACTER_INFO;
+struct CHARACTER_INFO;
 class CM2Lighting;
 class CM2Model;
 class CSimpleModelFFX;

@@ -32,7 +32,6 @@ class CSimpleScrollFrame : public CSimpleFrame {
     static void DestroyScriptMetaTable();
     static int32_t GetObjectType();
     static void RegisterScriptMethods(lua_State* L);
-    static void RenderScrollChild(void* param);
 
     /* 029C */ uint32_t m_scrollChildUpdate;
     /* 02A0 */ CSimpleFrame* m_scrollChild;
@@ -63,6 +62,9 @@ class CSimpleScrollFrame : public CSimpleFrame {
     void SetHorizontalScroll(float offset);
     void SetScrollChild(CSimpleFrame* child);
     void SetVerticalScroll(float offset);
+
+    protected:
+    static void RenderScrollChild(void* param);
     void UpdateScrollChild();
     void UpdateScrollChildRect(float width, float height);
 };

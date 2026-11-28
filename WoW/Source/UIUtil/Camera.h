@@ -180,21 +180,16 @@ class CGCamera : public CSimpleCamera {
         // The reviewed runtime uses only the low eight bits.
     };
 
-    int32_t GetCameraDistance(float& distance, const C3Vector& position, const C3Vector& target, uint32_t flags);
     void ResetView(int32_t view);
     void SetView(int32_t newView, int32_t blendStyle, int32_t transition);
     C3Vector BumpCameraPositionFromLiquid(const C3Vector& target, float distance, const C3Vector& position);
     BOOL CanSmoothTarget();
     BOOL CanSmoothYaw(float yawMin, float yawMax);
-    uint32_t CollideCameraWithWorld(const C3Vector& target, float& distance, float& height, const C3Vector& offset, float liquid, float& extent);
     void RunBobs(C3Vector& offset);
-    void RunShakes(const C3Vector& position, C3Vector& offset);
-    void UpdateMotion(uint32_t time);
     void UpdateTargetSmoothing(CGObject_C* target, uint32_t time);
     void UpdateUncontrolledState(int32_t uncontrolled);
     void UpdateVehiclePitchOffset(uint32_t time);
     void UpdateVehicleYawOffset(uint32_t time);
-    void CalcModelCamera(uint32_t time);
     void CalcTargetCamera(CGObject_C* target, uint32_t time);
     void FaceTarget(CGObject_C* target, uint32_t time);
     void SyncFreeLookFacing();
@@ -209,7 +204,6 @@ class CGCamera : public CSimpleCamera {
     void SetPositionAndTargetWithRoll(const C3Vector& position, const C3Vector& target, float roll);
     void CommentatorSetViewAndPosition(const C3Vector& position, float facing, float pitch);
     void BarberShopSetView(float distance, float facing, float pitch);
-    int32_t FinishLoadingModel();
 
     /* 0048 */ CM2Model* m_model;
     /* 004C */ uint32_t m_someTime;
@@ -315,7 +309,6 @@ class CGCamera : public CSimpleCamera {
     void CancelSmoothPitch();
     void CancelSmoothTargetOffset();
     void CancelSmoothYaw();
-    void CheckUnderwater();
     void ClampPitchAndNormalize();
     void ClampPitchToLimits(float delta);
     void ClearModelCamera();
@@ -325,7 +318,6 @@ class CGCamera : public CSimpleCamera {
     void DecIgnoreFacing();
     void DisableFreeLook(BOOL keepSmoothing);
     void EnableFreeLook();
-    int32_t FinishLoadingTarget(CGObject_C* target);
     C3Vector GetCameraPosition(const C3Vector& target, float distance, const C3Vector& offset);
     float GetChaseFacing(CGUnit_C* unit) const;
     C3Vector GetSafeWorldPos(CGObject_C* target) const;
@@ -340,8 +332,6 @@ class CGCamera : public CSimpleCamera {
     BOOL IsViewDefault(uint32_t view);
     void LoadCameraSettings();
     void MakeRelativeTo(WOWGUID guid);
-    C33Matrix ParentToWorld() const;
-    void PerformTerrainTilt(CGObject_C* target, uint32_t time, BOOL immediate);
     void PickVehicleCamera();
     void OnVehicleCameraDestroyed();
     void ResetModelCamera();
@@ -350,13 +340,9 @@ class CGCamera : public CSimpleCamera {
     void SaveViewToCVars(uint32_t view, float distance, float pitch, float yaw);
     int32_t SetDesiredFoVOffset(float offset, float delay, float scale, uint32_t time);
     int32_t SetDesiredGroundOffset(float offset, float delay, float scale, uint32_t time);
-    int32_t SetDesiredPitchAngle(float pitch, float delay, float scale, uint32_t time);
     int32_t SetDesiredTargetOffset(float offset, float delay, float scale, uint32_t time);
     void SetDesiredVehiclePitchOffset(float offset, uint32_t startTime, uint32_t endTime);
     void SetDesiredVehicleYawOffset(float offset, uint32_t startTime, uint32_t endTime);
-    int32_t SetDesiredYawAngle(float yaw, float delay, float scale, uint32_t time);
-    void SetModeFreeLook();
-    void SetModeNormal();
     void SetTarget(CGObject_C* target, int32_t freeLook);
     void SetupWorldProjection(const CRect& rect);
     void SetVehicleExitZoomDistance(float distance);
@@ -403,6 +389,22 @@ class CGCamera : public CSimpleCamera {
     void ZoomIn(float distance, uint32_t time, float duration);
     void ZoomOut(float distance, uint32_t time, float duration);
     void ZoomToDistance(float distance, uint32_t time, float duration, int32_t lock);
+
+    private:
+    int32_t GetCameraDistance(float& distance, const C3Vector& position, const C3Vector& target, uint32_t flags);
+    uint32_t CollideCameraWithWorld(const C3Vector& target, float& distance, float& height, const C3Vector& offset, float liquid, float& extent);
+    void RunShakes(const C3Vector& position, C3Vector& offset);
+    void UpdateMotion(uint32_t time);
+    void CalcModelCamera(uint32_t time);
+    int32_t FinishLoadingModel();
+    void CheckUnderwater();
+    int32_t FinishLoadingTarget(CGObject_C* target);
+    C33Matrix ParentToWorld() const;
+    void PerformTerrainTilt(CGObject_C* target, uint32_t time, BOOL immediate);
+    int32_t SetDesiredPitchAngle(float pitch, float delay, float scale, uint32_t time);
+    int32_t SetDesiredYawAngle(float yaw, float delay, float scale, uint32_t time);
+    void SetModeFreeLook();
+    void SetModeNormal();
 };
 
 extern float MAX_PITCH_ANGLE;

@@ -15,9 +15,9 @@
 class CAaBox;
 class C4Plane;
 class CGUnit_C;
-class CClientMoveUpdate;
+struct CClientMoveUpdate;
 class CDataStore;
-class CClientObjCreate;
+struct CClientObjCreate;
 namespace World { class FacetData; }
 
 struct MoveState {

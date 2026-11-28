@@ -11,7 +11,7 @@
 #include "WoW/Source/Object/Passenger.h"
 
 class CCharacterComponent;
-class CClientObjCreate;
+struct CClientObjCreate;
 class CM2Model;
 
 class CGCorpse_C : public CGObject_C, public CGCorpse {

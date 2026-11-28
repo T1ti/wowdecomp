@@ -42,7 +42,7 @@ namespace Liquid {
 }
 class CImVector;
 class CM2Scene;
-class CMapEntity;
+struct CMapEntity;
 struct MINIMAPQUADINFO;
 class CTexture;
 class Particulate;
@@ -290,7 +290,6 @@ class CWorldScene {
     static uint32_t s_unused_CD8774;
 
     static void BuildViewMatrices(const C3Vector& position);
-    static void RenderHorizon();
     static void UpdateSortedModels();
     static void RenderEntitys();
     static void CullModelSplitBody(CM2Model* model, uint32_t boneId, int32_t skip);
@@ -326,12 +325,8 @@ class CWorldScene {
     static C3Vector* GetCamTarget();
     static void ApplyFogState();
     static void RenderLiquidPass();
-    static void CullDoodads(CSortEntry* sortEntry, uint16_t fadeLevel);
     static void CullLiquid(CSortEntry* entry);
-    static void CullChunks(CSortEntry* sortEntry, uint32_t index);
     static void UpdateOcclusion(CSortEntry* entry);
-    static void CullSortTable(CRect* rect);
-    static void CullHorizon(CRect* rect);
     static void BuildHorizonProjection(C44Matrix* projection);
     static void AddHorizonChunk(CMapAreaLow* area);
     static void AddHorizonMapObjDef(CMapObjDef* def);
@@ -343,23 +338,18 @@ class CWorldScene {
     static void AddDoodadDefModelToModelScene(CMapDoodadDef* doodadDef);
     static void AddDoodadDefs(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> >* linkList, uint32_t index);
     static void CullDoodadsExterior(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> >* linkList, uint8_t fadeLevel);
-    static void CullMapObjDefGroup();
     static void CullMapObjDefGroups(CSortEntry* sortEntry, CRect* rect, uint32_t index);
-    static void CullEntitys(CSortEntry* sortEntry);
     static void CullThroughPortal(CRect* rect);
     static void CreateInversePortalList();
     static void RenderPortalList(TSGrowableArray<CPortalView>* views, int32_t interior);
     static void UpdateViewerLiquid();
     static void CullDoodadsInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> >* linkList, CWFrustum* frustum, uint16_t fadeLevel, int32_t interior);
     static void CullEntitysInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> >* linkList, CWFrustum* frustum, BOOL force, int32_t interior);
-    static void CullChunks(CSortEntry* entry, int32_t index);
     static void Render(const C3Vector& cameraPos, float time
 #ifdef WOWDECOMP_TOOL_FEATURES
     , CGCamera* toolCamera = nullptr
 #endif
 );
-    static void RenderChunks();
-    static void RenderMapObjDefGroups();
     static void RenderDetailDoodads();
     static void RenderOccluders();
     static void RenderDebugFrustum();
@@ -407,6 +397,18 @@ class CWorldScene {
     /* 01C4 */ uint32_t unused_01C4;
     /* 01C8 */ uint8_t unused_01C8[28];
     /* 01E4 */ uint32_t unused_01E4;
+
+    private:
+    static void RenderHorizon();
+    static void CullDoodads(CSortEntry* sortEntry, uint16_t fadeLevel);
+    static void CullChunks(CSortEntry* sortEntry, uint32_t index);
+    static void CullSortTable(CRect* rect);
+    static void CullHorizon(CRect* rect);
+    static void CullMapObjDefGroup();
+    static void CullEntitys(CSortEntry* sortEntry);
+    static void CullChunks(CSortEntry* entry, int32_t index);
+    static void RenderChunks();
+    static void RenderMapObjDefGroups();
 };
 
 extern C3Vector s_camPosLocal;
@@ -656,16 +658,6 @@ class CWorld {
     static void UpdateTextureCacheBudget();
     static void SetShadowColor(const CImVector& color);
     static int32_t ConsoleCommand_CharacterAmbient(const char* command, const char* arguments);
-    static int32_t ConsoleCommand_DetailDoodadAlpha(const char* command, const char* arguments);
-    static int32_t ConsoleCommand_MaxLOD(const char* command, const char* arguments);
-    static int32_t ConsoleCommand_SetShadow(const char* command, const char* arguments);
-    static int32_t ConsoleCommand_ShowCull(const char* command, const char* arguments);
-    static int32_t ConsoleCommand_ShowDetailDoodads(const char* command, const char* arguments);
-    static int32_t ConsoleCommand_ShowLowDetail(const char* command, const char* arguments);
-    static int32_t ConsoleCommand_ShowShadow(const char* command, const char* arguments);
-    static int32_t ConsoleCommand_ShowSimpleDoodads(const char* command, const char* arguments);
-    static int32_t ConsoleCommand_WaterParticulates(const char* command, const char* arguments);
-    static int32_t ConsoleCommand_WaterRipples(const char* command, const char* arguments);
     static void Destroy();
     static void Initialize();
     static void LoadMap(const char* mapName, C3Vector* position, int32_t zoneID, int32_t unused4
@@ -711,6 +703,18 @@ class CWorld {
     static int32_t ConsoleCommand_WaterSpecular(const char* command, const char* arguments);
     static int32_t ConsoleCommand_WaterWaves(const char* command, const char* arguments);
 #endif
+
+    private:
+    static int32_t ConsoleCommand_DetailDoodadAlpha(const char* command, const char* arguments);
+    static int32_t ConsoleCommand_MaxLOD(const char* command, const char* arguments);
+    static int32_t ConsoleCommand_SetShadow(const char* command, const char* arguments);
+    static int32_t ConsoleCommand_ShowCull(const char* command, const char* arguments);
+    static int32_t ConsoleCommand_ShowDetailDoodads(const char* command, const char* arguments);
+    static int32_t ConsoleCommand_ShowLowDetail(const char* command, const char* arguments);
+    static int32_t ConsoleCommand_ShowShadow(const char* command, const char* arguments);
+    static int32_t ConsoleCommand_ShowSimpleDoodads(const char* command, const char* arguments);
+    static int32_t ConsoleCommand_WaterParticulates(const char* command, const char* arguments);
+    static int32_t ConsoleCommand_WaterRipples(const char* command, const char* arguments);
 };
 
 extern float s_viewerLiquidDepth;

@@ -13,8 +13,7 @@ struct TIMESTAMPCALLBACK : public TSLinkedNode<TIMESTAMPCALLBACK> {
     /* 000C */ void (__stdcall* m_callback)(CGameTime* time, void* param);
 };
 
-class TIMESTAMPSTRUCT : public TSHashObject<TIMESTAMPSTRUCT, HASHKEY_NONE> {
-    public:
+struct TIMESTAMPSTRUCT : public TSHashObject<TIMESTAMPSTRUCT, HASHKEY_NONE> {
     /* 0018 */ TSList<TIMESTAMPCALLBACK, TSGetLink<TIMESTAMPCALLBACK>> callbacks;
     /* 0024 */ uint32_t unused_0024[3];
 
@@ -48,8 +47,10 @@ class CGameTime : public WowTime {
     void GameTimeSync(const WowTime& time, bool force);
     void GameTimeUpdate(float elapsed);
     bool IsDaytime();
-    void TickMinute();
     void UpdateTimeStamps(int32_t minutes);
+
+    private:
+    void TickMinute();
 };
 
 extern CGameTime g_clientGameTime;

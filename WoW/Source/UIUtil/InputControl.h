@@ -9,7 +9,7 @@
 
 struct CVar;
 class XMLNode;
-struct HASHKEY_STRI;
+class HASHKEY_STRI;
 struct MOUSELOOKBINDING;
 struct XMLTree;
 class WowMouse;
@@ -100,13 +100,15 @@ class CGInputControl {
     int32_t UnsetControlBit(uint32_t bit, uint32_t time, BOOL keepSmoothing);
     void OnTurnToAngleStop();
     void Reset();
+    void AscendDescendPlayer(uint32_t time, CGUnit_C* unit);
+    void StopMovementAndTurning(uint32_t time);
+    void OnUpdate(float elapsed);
+
+    private:
     void MovePlayer(uint32_t time, CGUnit_C* unit);
     void StrafePlayer(uint32_t time, CGUnit_C* unit);
     void TurnPlayer(uint32_t time, CGUnit_C* unit);
     void PitchPlayer(uint32_t time, CGUnit_C* unit);
-    void AscendDescendPlayer(uint32_t time, CGUnit_C* unit);
-    void StopMovementAndTurning(uint32_t time);
-    void OnUpdate(float elapsed);
 };
 
 extern CVar* s_cvCinematicJoystick;

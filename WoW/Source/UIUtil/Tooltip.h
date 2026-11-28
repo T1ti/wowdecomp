@@ -203,9 +203,11 @@ class CGTooltip : public CSimpleFrame {
     void GetScriptTime(lua_State* L, double* time, uint32_t* count, int32_t recurse) override;
     void PostLoadXML(XMLNode* node, CStatus* status) override;
     void OnLayerUpdate(float elapsedSec) override;
+    protected:
     int32_t HideThis() override;
     int32_t ShowThis() override;
 
+    public:
     CGTooltip(CSimpleFrame* parent);
     void CalculateSize();
     void AppendText(const char* text);

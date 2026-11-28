@@ -5,8 +5,7 @@
 #include <cstdint>
 #include "Engine/Source/Gx/Types.h"
 
-class CGxTexFlags {
-    public:
+struct CGxTexFlags {
     uint32_t m_filter : 3;
     uint32_t m_wrapU : 1;
     uint32_t m_wrapV : 1;

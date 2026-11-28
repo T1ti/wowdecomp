@@ -5,7 +5,7 @@
 #include <cstdint>
 #include "Engine/Source/Event/Types.h"
 
-class EvtContext;
+struct EvtContext;
 
 int32_t IEvtQueueCheckSyncKeyState(EvtContext* context, KEY key);
 int32_t IEvtQueueCheckSyncMouseState(EvtContext* context, MOUSEBUTTON button);

@@ -19,8 +19,8 @@ class WowConnectionNet {
         SERVICE_DISCONNECT = 0x8,
     };
 
-    private:
 #pragma pack(push, 1)
+    private:
     struct WORKER {
         /* 0000 */ WowConnectionNet* owner;
         /* 0004 */ SThread thread;
@@ -70,9 +70,11 @@ class WowConnectionNet {
     private:
     static uint32_t STORMAPI NetworkThreadProc(void* param);
     static uint32_t STORMAPI WorkerThreadProc(void* param);
+    void PlatformStop();
+
+    public:
     void PlatformAdd(WowConnection* connection);
     void PlatformRun();
-    void PlatformStop();
     void PlatformRemove(WowConnection* connection);
     void PlatformWorkerReady();
     void RunWorker(int32_t id);

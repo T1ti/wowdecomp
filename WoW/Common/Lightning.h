@@ -73,9 +73,7 @@ class CLightning {
     void Init(const SpellChainEffectsRec* chainEffects);
     void PrecomputeBeamValues();
     void RandomizeJoint(LightningJoint& joint, float radius);
-    void Render(uint32_t index, const C3Vector& cameraPos);
     void Reset();
-    void Update(float elapsed);
     void UpdateJointCount(float length, float radius);
 
     public:
@@ -83,6 +81,8 @@ class CLightning {
     void SetDstPos(const C3Vector& pos);
     void SetSrcPos(const C3Vector& pos);
     void SetTexture(CTexture* texture);
+    void Render(uint32_t index, const C3Vector& cameraPos);
+    void Update(float elapsed);
 };
 
 class CLightningManager {
@@ -107,6 +107,7 @@ class CLightningManager {
     /* 0000 */ TSGrowableArray<CLightning*> mLiveBolts;
     /* 0010 */ TSGrowableArray<uint32_t> mFreeList;
 
+    public:
     void SetCoordUpdate(uint32_t boltId, void (*coordUpdate)(void*, uint32_t, C3Vector*, C3Vector*), void* param); // (inferred)
 };
 

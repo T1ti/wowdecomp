@@ -10,7 +10,7 @@
 #include "WoW/Source/Object/Passenger.h"
 
 class CM2Model;
-class CClientObjCreate;
+struct CClientObjCreate;
 class CGUnit_C;
 class CVehiclePassenger_C;
 class VehicleRec;

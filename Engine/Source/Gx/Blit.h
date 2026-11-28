@@ -55,8 +55,7 @@ class CArgb4444 {
     CArgb4444();
 };
 
-class DxtColorBlock {
-    public:
+struct DxtColorBlock {
     enum : uint32_t {
         BPP = 2,
         PIXEL_LSB_MASK = 3,
@@ -79,8 +78,7 @@ class DxtColorBlock {
     /* 0004 */ uint8_t row[4]; // Four rows of four packed 2-bit color-table indices.
 };
 
-class Dxt1Block {
-    public:
+struct Dxt1Block {
     /* 0000 */ DxtColorBlock color;
 };
 
@@ -89,8 +87,7 @@ class Dxt3AlphaBlock {
     /* 0000 */ uint16_t row[4]; // Four rows of four packed 4-bit alpha values.
 };
 
-class Dxt3Block {
-    public:
+struct Dxt3Block {
     /* 0000 */ Dxt3AlphaBlock alpha;
     /* 0008 */ DxtColorBlock color;
 };

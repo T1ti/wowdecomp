@@ -16,9 +16,10 @@
 class CGObject_C;
 class CHashKeyGUID;
 class ClientConnection;
-struct ClntObjMgr;
+class ClntObjMgr;
 
-struct ClntObjMgr {
+class ClntObjMgr {
+    public:
     /* 0000 */ TSHashTable<CGObject_C, CHashKeyGUID> m_objects;
     /* 0028 */ TSHashTable<CGObject_C, CHashKeyGUID> m_lazyCleanupObjects;
     /* 0050 */ TSList<CGObject_C> m_lazyCleanupFifo [7];
@@ -74,7 +75,6 @@ class NETEVENTQUEUE {
 };
 
 class NetClient : public WowConnectionResponse {
-    private:
     friend class NETEVENTQUEUE;
 
     // INLINED
@@ -129,10 +129,12 @@ class NetClient : public WowConnectionResponse {
 
     public:
     ~NetClient() override;
+    private:
     void WCMessageReady(WowConnection* connection, uint32_t timeStamp, CDataStore* msg) override;
     void WCConnected(WowConnection* connection, WowConnection* inbound, uint32_t timeStamp, const NETCONNADDR* addr) override;
     void WCCantConnect(WowConnection* connection, uint32_t timeStamp, const NETCONNADDR* addr) override;
     void WCDisconnected(WowConnection* connection, uint32_t timeStamp, const NETCONNADDR* addr) override;
+    public:
     virtual int32_t Initialize();
     virtual void Destroy();
     virtual int32_t DelayedDelete();
@@ -142,9 +144,6 @@ class NetClient : public WowConnectionResponse {
     virtual int32_t HandleDisconnect();
     virtual int32_t HandleCantConnect();
     virtual void ValidateMessageId(uint32_t msgId);
-
-    static void PopObjMgr();
-    static void PushObjMgr(ClntObjMgr* mgr);
 
     NetClient();
     int32_t Connect(const char* address);
@@ -160,7 +159,6 @@ class NetClient : public WowConnectionResponse {
     void HandleResumeComms(WowConnection* connection, CDataStore* msg);
     void HandleSuspendComms(WowConnection* connection, CDataStore* msg);
     int32_t ProcessMessage(uint32_t timeReceived, CDataStore* msg, int32_t unused4);
-    void Ping();
     void PollEventQueue();
     void Disconnect();
     void ResetHandler(NETMESSAGE msgId);
@@ -168,6 +166,11 @@ class NetClient : public WowConnectionResponse {
     void SetMessageHandler(NETMESSAGE msgId, MESSAGE_HANDLER handler, void* param);
     void SetLoginData(LoginData* loginData);
     void SetObjectManager(ClntObjMgr* mgr) { this->m_objMgr = mgr; } // (inferred)
+
+    private:
+    static void PopObjMgr();
+    static void PushObjMgr(ClntObjMgr* mgr);
+    void Ping();
 };
 
 class CNetClient {

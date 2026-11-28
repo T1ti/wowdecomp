@@ -8,15 +8,13 @@
 class CDataStore;
 
 class C3Spline_CatmullRom : public C3Spline {
-    public:
 
+    public:
     /* 01C0 */ SPLINE_MODE splineMode;
 
     C3Spline_CatmullRom();
-    void Evaluate(uint32_t seg, float t, C3Vector& pos);
-    void ParametricSegT(float t, uint32_t& seg, float& segT);
-    float SegLength(uint32_t seg);
 
+    protected:
     float ILength() override;
     void IValidateCache() override;
     void IPosArclength(float t, C3Vector& pos) override;
@@ -25,8 +23,14 @@ class C3Spline_CatmullRom : public C3Spline {
     void IVelParametric(float t, C3Vector& vel) override;
     void IFrameArclength(float t, C44Matrix& frame) override;
     void ISetPoints(const C3Vector* points, uint32_t count) override;
+    public:
     uint32_t IGetPoints(float t, C3Vector* points, uint32_t count) override;
     SPLINE_MODE GetSplineMode() override;
+
+    private:
+    void Evaluate(uint32_t seg, float t, C3Vector& pos);
+    void ParametricSegT(float t, uint32_t& seg, float& segT);
+    float SegLength(uint32_t seg);
 };
 
 CDataStore& operator>>(CDataStore& msg, C3Spline_CatmullRom& spline);

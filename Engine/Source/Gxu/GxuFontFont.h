@@ -9,7 +9,8 @@
 #include "Engine/Source/Gxu/Types.h"
 #include "Engine/Source/Storm/H/stpl.h"
 
-struct KERNINGHASHKEY {
+class KERNINGHASHKEY {
+    public:
     /* 0000 */ uint32_t code;
 
     KERNINGHASHKEY& operator=(const KERNINGHASHKEY& key);
@@ -58,9 +59,6 @@ struct CGxFont : public TSLinkedNode<CGxFont> {
     /* 024C */ uint32_t m_pixSize;
 
     static float FindNearestFixedSize(FT_Face face, float height);
-    bool GetGlyphData(GLYPHBITMAPDATA* data, uint32_t code) const;
-    void RegisterEvictNotice(uint32_t pageNumber);
-    int32_t UpdateDimensions();
 
     public:
     uint32_t GetFontFlags() const { return this->m_fontFlags; } // (inferred)
@@ -77,6 +75,9 @@ struct CGxFont : public TSLinkedNode<CGxFont> {
     void HandleScreenSizeChange();
     int32_t Initialize(const char* name, uint32_t fontFlags, float fontHeight);
     CHARCODEDESC* NewCodeDesc(uint32_t code);
+    bool GetGlyphData(GLYPHBITMAPDATA* data, uint32_t code) const;
+    void RegisterEvictNotice(uint32_t pageNumber);
+    int32_t UpdateDimensions();
 };
 
 #endif

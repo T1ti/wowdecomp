@@ -76,26 +76,30 @@ class CAngle : public TManaged<float> {
     /* 0024 */ float m_sin;
 
     CAngle(float angle);
-    float ClampTo2Pi(float angle);
     virtual void Set_(const float& value);
+
+    private:
+    float ClampTo2Pi(float angle);
 };
 
 class CDataMgr : public CHandleObject {
     public:
     CDataMgr(uint32_t count);
     virtual ~CDataMgr();
-    void AddManaged(TManaged<C3Vector>* manage, uint32_t fieldId, uint8_t flags);
-    void AddManaged(TManaged<float>* manage, uint32_t fieldId, uint8_t flags);
     CBaseManaged* GetManagedField(uint32_t fieldId) const { // (inferred)
         return fieldId < this->m_managedArray.Count() ? this->m_managedArray.m_data[fieldId] : nullptr;
     }
 
     private:
-    void AddManaged(CBaseManaged* manage, uint32_t fieldId, uint8_t flags, CBaseManaged::DATA_TYPE dataTypeId);
     void InsertByPriority(CBaseManaged* data);
 
     /* 0008 */ TSFixedArray<CBaseManaged*> m_managedArray;
     /* 0014 */ TSExplicitList<CBaseManaged, offsetof(CBaseManaged, m_link)> m_updateList;
+
+    protected:
+    void AddManaged(TManaged<C3Vector>* manage, uint32_t fieldId, uint8_t flags);
+    void AddManaged(TManaged<float>* manage, uint32_t fieldId, uint8_t flags);
+    void AddManaged(CBaseManaged* manage, uint32_t fieldId, uint8_t flags, CBaseManaged::DATA_TYPE dataTypeId);
 };
 
 class CCamera : public CDataMgr {

@@ -212,13 +212,17 @@ class CSimpleFrame : public CScriptRegion {
     virtual void OnDragStop(const CMouseEvent& evt);
     virtual void OnReceiveDrag(const CMouseEvent& evt);
     virtual void LockHighlight(int32_t lock);
+    protected:
     virtual int32_t HideThis();
     virtual int32_t ShowThis();
+    public:
     virtual bool UpdateScale(bool force);
     virtual void UpdateAlpha();
     virtual bool UpdateDepth(bool force);
+    protected:
     virtual void ParentFrame(CSimpleFrame* child);
     virtual void UnparentFrame(CSimpleFrame* child);
+    public:
     virtual void LoadXML(XMLNode* node, CStatus* status);
     virtual void PropagateProtectFlagToParent(uint32_t flag);
     virtual int32_t AreChildrenProtected(int32_t& deferred);

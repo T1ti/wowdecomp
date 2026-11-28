@@ -165,8 +165,6 @@ class COsControl {
     virtual void SetValue(int32_t value);
     virtual int32_t GetValue();
 
-    int32_t SendEvent(int32_t event, int32_t code);
-
 #ifdef WOWDECOMP_TOOL_FEATURES
     // Tool features: the rest of the 0.5.3 OsGui.cpp interface (ported in Os/GuiToolkit.inl).
     COsControl(COsDialog* dialog, int32_t type, int16_t id, uint32_t flags); // 0.5.3 00454C70
@@ -195,6 +193,9 @@ class COsControl {
     void SetTooltip(const char*); // 0.5.3 00455510
     void Show(int32_t); // 0.5.3 00455380
 #endif
+
+    protected:
+    int32_t SendEvent(int32_t event, int32_t code);
 };
 
 class COsEditBox : public COsControl {
@@ -240,7 +241,6 @@ class COsTreeView : public COsControl {
     /* 0080 */ uint32_t mFilters;
     /* 0084 */ TSGrowableArray<OsGuiTreeItemParams> mItemParams;
 
-    OsGuiHandle GetEditControl();
     BOOL IsCharacterAllowed(char c);
 
 #ifdef WOWDECOMP_TOOL_FEATURES
@@ -310,6 +310,9 @@ class COsTreeView : public COsControl {
     void SetTextLimit(int32_t); // 0.5.3 00458280
     ~COsTreeView() override; // 0.5.3 00456E50
 #endif
+
+    protected:
+    OsGuiHandle GetEditControl();
 };
 
 class COsTabControl : public COsControl {
@@ -432,8 +435,6 @@ class COsMenu {
     /* 0008 */ char mTitle[32];
     /* 0028 */ TSGrowableArray<OsGuiMenuHotkey> mHotkeys;
 
-    void AddHotkey(int32_t); // 0.5.3 00452310
-    void RemoveHotkey(int32_t); // 0.5.3 00452430
     void AddSeparator(int32_t); // 0.5.3 004528D0
     void AddSubMenu(int32_t, const char*, COsMenu*); // 0.5.3 00452870
     void AddTextItem(int32_t, const char*, OsGuiMenuHotkey*); // 0.5.3 00452780
@@ -448,6 +449,10 @@ class COsMenu {
     void RemoveItem(int32_t); // 0.5.3 00452210
     void SetItemText(int32_t, const char*); // 0.5.3 004529E0
     ~COsMenu(); // 0.5.3 004521C0
+
+    protected:
+    void AddHotkey(int32_t); // 0.5.3 00452310
+    void RemoveHotkey(int32_t); // 0.5.3 00452430
 };
 
 class COsWindow {
@@ -536,12 +541,14 @@ class COsStaticText : public COsControl {
     public:
     /* 002C */ CImVector mTextColor;
 
-    void Initialize(); // 0.5.3 00455AE0
     COsStaticText(COsDialog*, int16_t, uint32_t); // 0.5.3 00455A30
     COsStaticText(void*, int16_t, uint32_t); // 0.5.3 00455AA0
     void* OnSetColors(void*) override; // 0.5.3 00455B70
     void SetJustification(int32_t); // 0.5.3 00455AF0
     void SetTextColor(const CImVector&); // 0.5.3 00455B40
+
+    protected:
+    void Initialize(); // 0.5.3 00455AE0
 };
 
 class COsStaticImage : public COsControl {
@@ -567,7 +574,6 @@ class COsPopupMenu : public COsControl {
     /* 002C */ int32_t mBaseHeight;
     /* 0030 */ int32_t mMaxHeight;
 
-    void AdjustHeight(); // 0.5.3 00456320
     COsPopupMenu(COsDialog*, int16_t); // 0.5.3 00456140
     void ClearItems(); // 0.5.3 00456240
     void DeleteItem(int32_t); // 0.5.3 00456390
@@ -581,6 +587,9 @@ class COsPopupMenu : public COsControl {
     void SetSize(int32_t, int32_t); // 0.5.3 004561D0
     void SetValue(int32_t) override; // 0.5.3 00456200
     ~COsPopupMenu() override; // 0.5.3 004561C0
+
+    protected:
+    void AdjustHeight(); // 0.5.3 00456320
 };
 
 class COsListBox : public COsControl {
@@ -648,13 +657,15 @@ class COsSlider : public COsControl {
 
 class COsSpinButton : public COsControl {
     public:
-    void Initialize(); // 0.5.3 00458BD0
     COsSpinButton(COsDialog*, int16_t, uint32_t); // 0.5.3 00458B40
     COsSpinButton(void*, int16_t, uint32_t); // 0.5.3 00458BA0
     int32_t GetValue() override; // 0.5.3 00458C90
     void OnSpinMouseUp(); // 0.5.3 00458C40
     void SetValue(int32_t) override; // 0.5.3 00458C70
     void SetValueRange(int32_t, int32_t); // 0.5.3 00458C50
+
+    protected:
+    void Initialize(); // 0.5.3 00458BD0
 };
 
 class COsScrollBar : public COsControl {
@@ -663,8 +674,6 @@ class COsScrollBar : public COsControl {
     /* 0030 */ int32_t mRealMax;
     /* 0034 */ int32_t mPageSize;
 
-    void Initialize(); // 0.5.3 004599C0
-    void UpdateRangeValues(); // 0.5.3 00459A40
     COsScrollBar(COsDialog*, int16_t, uint32_t); // 0.5.3 00459930
     COsScrollBar(void*, int16_t, uint32_t); // 0.5.3 00459990
     int32_t GetValue() override; // 0.5.3 00459AF0
@@ -673,6 +682,10 @@ class COsScrollBar : public COsControl {
     void SetPageSize(int32_t); // 0.5.3 00459A00
     void SetRange(int32_t, int32_t); // 0.5.3 004599E0
     void SetValue(int32_t) override; // 0.5.3 00459AA0
+
+    protected:
+    void Initialize(); // 0.5.3 004599C0
+    void UpdateRangeValues(); // 0.5.3 00459A40
 };
 
 class COsProgressBar : public COsControl {
@@ -686,7 +699,6 @@ class COsToolBar : public COsControl {
     public:
     /* 002C */ void* mImageList;
 
-    void InitializeToolBar(); // 0.5.3 00459560
     void AddButton(int32_t); // 0.5.3 00459620
     void AddSeparator(int32_t); // 0.5.3 00459670
     COsToolBar(COsDialog*, int16_t, uint32_t); // 0.5.3 004594B0
@@ -703,6 +715,9 @@ class COsToolBar : public COsControl {
     void SetButtonSize(int32_t, int32_t); // 0.5.3 004595A0
     void SetButtonText(int32_t, const char*); // 0.5.3 004597D0
     ~COsToolBar() override; // 0.5.3 00459540
+
+    protected:
+    void InitializeToolBar(); // 0.5.3 00459560
 };
 
 class COsDivider : public COsControl {
@@ -715,8 +730,6 @@ class COsDivider : public COsControl {
     /* 0040 */ int32_t mDragStartMouseY;
     /* 0044 */ CiRect mDragStartPos;
 
-    void Initialize(); // 0.5.3 00459D90
-    void UpdateCursor(); // 0.5.3 00459F00
     COsDivider(COsDialog*, int16_t, uint32_t); // 0.5.3 00459CD0
     COsDivider(void*, int16_t, uint32_t); // 0.5.3 00459D40
     void OnDivMouseDown(); // 0.5.3 00459F20
@@ -725,6 +738,10 @@ class COsDivider : public COsControl {
     void OnDivMouseUp(); // 0.5.3 0045A0C0
     void SetPositionRange(int32_t, int32_t); // 0.5.3 0045A100
     ~COsDivider() override; // 0.5.3 00459D80
+
+    protected:
+    void Initialize(); // 0.5.3 00459D90
+    void UpdateCursor(); // 0.5.3 00459F00
 };
 
 void OsGuiBringWindowToFront(void*); // 0.5.3 0045A340

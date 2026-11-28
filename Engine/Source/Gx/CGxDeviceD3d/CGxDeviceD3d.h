@@ -244,7 +244,9 @@ class CGxDeviceD3d : public CGxDevice {
     /* 3BC4 */ uint32_t m_deviceStates [DeviceStates_Last];
     /* 3E9C */ bool m_texEnabled [8];
 
+    private:
     virtual void ITexMarkAsUpdated(CGxTex* texId);
+    public:
     virtual void IRsSendToHw(EGxRenderState which);
     virtual void ICursorCreate(const CGxFormat& format);
     virtual void ICursorDestroy();
@@ -327,58 +329,60 @@ class CGxDeviceD3d : public CGxDevice {
 
     CGxDeviceD3d();
     virtual ~CGxDeviceD3d();
-    void DsSet(EDeviceState state, uint32_t value);
     int32_t ICheckDepthStencilFormat(D3DFORMAT format);
     void ICreateDepthStencilSurface(uint32_t width, uint32_t height);
     void ICreateReadbackSurface();
-    void IBindPixelShader(CGxShader* shader);
-    void IBindVertexShader(CGxShader* shader);
     char* IBufLock(CGxBuf* buf);
     void IBufUnlock(CGxBuf* buf);
     LPDIRECT3DVERTEXDECLARATION9 ICreateD3dVertexDecl(const D3DVERTEXELEMENT9* elements, uint32_t count);
     int32_t CreatePoolAPI(CGxPool* pool);
-    int32_t ICreateD3d();
-    int32_t ICreateD3dDevice(const CGxFormat& format);
-    LPDIRECT3DINDEXBUFFER9 ICreateD3dIB(EGxPoolUsage usage, uint32_t size);
-    LPDIRECT3DVERTEXBUFFER9 ICreateD3dVB(EGxPoolUsage usage, uint32_t size);
     int32_t ICreateWindow(CGxFormat& format);
-    void IDestroyD3d();
     void IReleaseD3dPool(CGxPool* pool);
     void IReleaseD3dPools(int32_t freePools);
     void IReleaseD3dQueries();
-    void IReleaseD3dResources(int32_t freeTextures);
     void IReleaseD3dShaders(int32_t freeShaders);
     void IReleaseD3dVertexDecl();
-    void ISceneBegin();
-    void ISceneEnd();
     void ISetAlphaOp(uint32_t tmu, uint32_t op);
-    void ISetCaps(const CGxFormat& format);
     void ISetColorOp(uint32_t tmu, uint32_t op);
-    void ISetPresentParms(D3DPRESENT_PARAMETERS& d3dpp, const CGxFormat& format);
     void ISetMaterial(CImVector diffuse, CImVector emissive, CImVector specular, float specularExp);
     void ISetTexCoord(uint32_t tmu, uint32_t coord);
     void ISetTexCoordIndex(uint32_t tmu, int32_t texGen, uint32_t coord);
-    void ISetTexGen(uint32_t tmu, int32_t texGen);
-    void ISetTexture(uint32_t tmu, CGxTex* texId);
     void ISetVertexBuffer(uint32_t stream, LPDIRECT3DVERTEXBUFFER9 buffer, uint32_t offset, uint32_t stride);
     void ISetWindowFocus(int32_t focus);
     void IShaderCreatePixel(CGxShader* shader);
     void IShaderConstantsFlush();
     void IShaderCreateVertex(CGxShader* shader);
-    void IStateSetD3DDefaults();
-    void IStateSync();
     void IStateSyncClipPlanes();
-    void IStateSyncEnables();
-    void IStateSyncLights();
-    void IStateSyncMaterial();
     void IStateSyncScissorRect();
     void IStateSyncVertexPtrs();
     void IStateSyncXforms();
+    void IXformSetViewport();
+
+    private:
+    void DsSet(EDeviceState state, uint32_t value);
+    void IBindPixelShader(CGxShader* shader);
+    void IBindVertexShader(CGxShader* shader);
+    int32_t ICreateD3d();
+    int32_t ICreateD3dDevice(const CGxFormat& format);
+    LPDIRECT3DINDEXBUFFER9 ICreateD3dIB(EGxPoolUsage usage, uint32_t size);
+    LPDIRECT3DVERTEXBUFFER9 ICreateD3dVB(EGxPoolUsage usage, uint32_t size);
+    void IDestroyD3d();
+    void IReleaseD3dResources(int32_t freeTextures);
+    void ISceneBegin();
+    void ISceneEnd();
+    void ISetCaps(const CGxFormat& format);
+    void ISetPresentParms(D3DPRESENT_PARAMETERS& d3dpp, const CGxFormat& format);
+    void ISetTexGen(uint32_t tmu, int32_t texGen);
+    void ISetTexture(uint32_t tmu, CGxTex* texId);
+    void IStateSetD3DDefaults();
+    void IStateSync();
+    void IStateSyncEnables();
+    void IStateSyncLights();
+    void IStateSyncMaterial();
     void ITexCreate(CGxTex* texId);
     void ITexForceRecreation(int32_t all);
     void ITexUpload(CGxTex* texId);
     void IXformSetTex(uint32_t tmu);
-    void IXformSetViewport();
     void IXformSetWorld();
 };
 

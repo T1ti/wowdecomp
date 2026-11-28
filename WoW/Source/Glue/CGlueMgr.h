@@ -13,10 +13,10 @@
 
 struct CVar;
 class SFileImpl;
-struct SArchive;
+class SArchive;
 class CDataStore;
 struct CHARACTER_CREATE_INFO;
-class CHARACTER_INFO;
+struct CHARACTER_INFO;
 class CM2Model;
 class CharacterSelectionDisplay;
 class CSimpleTop;
@@ -158,7 +158,6 @@ class CGlueMgr {
     static int32_t HandleBattlenetDisconnect();
     static int32_t NetDisconnectHandler(NetClient* client);
     static void HandleDisplaySizeChanged(const CSizeEvent& event);
-    static int32_t Idle(const void* data, void* param);
     static void Initialize();
     static void SurveyDownloadCancel();
     static void StatusDialogClick();
@@ -184,7 +183,6 @@ class CGlueMgr {
     static void ResetQueueState();
     static void SetCurrentAccount(const char* accountName);
     static void SetLoginStateAndResult(LOGIN_STATE state, LOGIN_RESULT result, const char* addressString, const char* stateString, const char* resultString, uint16_t flags);
-    static inline void InitCursor();
     static void Resume();
     static void Shutdown();
     static void ScanDLLContinueAnyway();
@@ -202,6 +200,12 @@ class CGlueMgr {
     static void SurveySendResults();
     static void UpdateCurrentScreen(const char* screen);
     static void UpdateWaitQueue(int32_t position);
+
+    protected:
+    static inline void InitCursor();
+
+    private:
+    static int32_t Idle(const void* data, void* param);
 };
 
 extern const uint8_t InterfaceKey[256];

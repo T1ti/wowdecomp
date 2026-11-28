@@ -117,18 +117,11 @@ struct TEXTURECACHE {
     private:
     friend struct CGxFont;
 
-    static void TextureCallback(EGxTexCommand command, uint32_t w, uint32_t h, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
-
     /* 0000 */ CTexture* m_texture;
     /* 0004 */ CGxFont* m_theFace;
     /* 0008 */ uint8_t m_anyDirtyGlyphs;
     /* 000C */ TSFixedArray<TEXTURECACHEROW> m_textureRows;
 
-    void PasteGlyphNonOutlinedAA(const GLYPHBITMAPDATA& data, uint16_t* dest);
-    void PasteGlyphNonOutlinedMonochrome(const GLYPHBITMAPDATA& data, uint16_t* dest);
-    void PasteGlyphOutlinedAA(const GLYPHBITMAPDATA& data, uint16_t* dest);
-    void PasteGlyphOutlinedMonochrome(const GLYPHBITMAPDATA& data, uint16_t* dest);
-    void PasteGlyph(const GLYPHBITMAPDATA& bitmapData, uint16_t* dest);
     void WriteGlyphToTexture(CHARCODEDESC* glyph);
 
     public:
@@ -142,6 +135,12 @@ struct TEXTURECACHE {
         return this->m_texture ? TextureGetGxTex(this->m_texture, 1, nullptr) : nullptr;
     }
     void UpdateDirty();
+    static void TextureCallback(EGxTexCommand command, uint32_t w, uint32_t h, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
+    void PasteGlyphNonOutlinedAA(const GLYPHBITMAPDATA& data, uint16_t* dest);
+    void PasteGlyphNonOutlinedMonochrome(const GLYPHBITMAPDATA& data, uint16_t* dest);
+    void PasteGlyphOutlinedAA(const GLYPHBITMAPDATA& data, uint16_t* dest);
+    void PasteGlyphOutlinedMonochrome(const GLYPHBITMAPDATA& data, uint16_t* dest);
+    void PasteGlyph(const GLYPHBITMAPDATA& bitmapData, uint16_t* dest);
 };
 
 #endif

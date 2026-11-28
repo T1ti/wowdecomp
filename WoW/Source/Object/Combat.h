@@ -5,7 +5,7 @@
 #include <cstdint>
 #include "WoW/Source/Object/WGUID.h"
 
-class CClientObjCreate;
+struct CClientObjCreate;
 
 #pragma pack(push, 4)
 class CCombat {

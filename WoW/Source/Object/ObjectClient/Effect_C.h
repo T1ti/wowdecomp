@@ -12,8 +12,8 @@
 class C44Matrix;
 class CGObject_C;
 class CGUnit_C;
-class CMapEntity;
-class LightningObject;
+struct CMapEntity;
+struct LightningObject;
 class MountTransitionObject;
 class CM2Lighting;
 class CM2Model;

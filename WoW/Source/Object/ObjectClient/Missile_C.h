@@ -19,7 +19,7 @@ constexpr float MISSILE_MIN_GROUND_DROP_SPEED = 0.01f;
 class C44Matrix;
 class CGObject_C;
 class CGUnit_C;
-class CMapEntity;
+struct CMapEntity;
 class CMissileCollision;
 class CM2Model;
 struct SimpleScriptIO;

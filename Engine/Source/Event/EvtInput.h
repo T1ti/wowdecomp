@@ -6,7 +6,7 @@
 #include "Engine/Source/Os/Input.h"
 #include "Engine/Source/Tempest/CRect.h"
 
-class EvtContext;
+struct EvtContext;
 
 namespace Input {
     extern MOUSEMODE s_mouseMode;

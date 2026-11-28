@@ -96,7 +96,9 @@ class CGxDeviceOpenGl : public CGxDevice {
     /* 3B98 */ GLuint m_boundFbo;
     /* 3B9C */ int32_t m_ambientOnlyMode;
 
+    protected:
     virtual void ITexMarkAsUpdated(CGxTex* texId);
+    public:
     virtual void IRsSendToHw(EGxRenderState which);
     virtual ~CGxDeviceOpenGl();
     virtual int32_t DeviceCreate(GxWindowProc windowProc, const CGxFormat& format);
@@ -154,18 +156,13 @@ class CGxDeviceOpenGl : public CGxDevice {
 
     CGxDeviceOpenGl();
 
-    void BindTexture(CGxTex* texId, uint32_t tmu);
     void CreatePoolAPI(CGxPool* pool);
     void DestroyPoolAPI(CGxPool* pool);
     void DeviceCreatePbuffer();
     void DeviceDestroyPbuffer();
     void DeviceDestroyPoolAPI();
     void DeviceQueryPbuffer();
-    void DsInit();
     void DsSet(EDeviceState state, uint32_t value, BOOL force);
-    int32_t IDevAttachGlContext(const CGxFormat& format);
-    void IDevRemoveGlContext();
-    void IDevSetFocus(int32_t focus, const CGxFormat& format);
     void IDeviceSetRenderTargetCopy(EGxBuffer buffer, CGxTex* texture, uint32_t plane);
     void IDeviceSetRenderTargetFBO(EGxBuffer buffer, CGxTex* texture, uint32_t plane);
     void IBindPixelShader(CGxShader* shader);
@@ -179,30 +176,39 @@ class CGxDeviceOpenGl : public CGxDevice {
     void IShaderDeletePixel(CGxShader*& shader);
     void IShaderDeleteVertex(CGxShader*& shader);
     void IShaderConstantsFlush();
-    void IShaderForceRecreation();
     void ISetAlphaOp(uint32_t tmu, uint32_t op);
     void ISetCaps(const CGxFormat& format);
     void ISetColorOp(uint32_t tmu, uint32_t op);
-    void ISetTexGen(uint32_t tmu, int32_t texGen);
-    void ISetTexture(uint32_t tmu, CGxTex* texId);
-    void IStateSetContextDefaults();
-    int32_t SetFormatMode(CGxFormat& format);
-    void IStateSync();
     void IStateSyncClipPlanes();
-    void IStateSyncEnables();
     void IStateSyncIndexPtr();
-    void IStateSyncLights();
     void IStateSyncMaterial();
     void IStateSyncScissorRect();
     void IStateSyncVertexPtrs();
     void IStateSyncViewport();
     void IStateSyncXforms();
+    void IVertexShaderPatch(CGxShader* shader);
+
+    protected:
     void ITexDownload(CGxTex* texId, uint32_t width, uint32_t height, uint32_t face, uint32_t mip, uint32_t baseMip, uint32_t stride, const void* texels);
-    void ITexForceRecreation();
     void ITexMarkAsUpdated(CGxTex* texId, uint32_t tmu);
     void ITexSetFlags(CGxTex* texId);
+
+    private:
+    void BindTexture(CGxTex* texId, uint32_t tmu);
+    void DsInit();
+    int32_t IDevAttachGlContext(const CGxFormat& format);
+    void IDevRemoveGlContext();
+    void IDevSetFocus(int32_t focus, const CGxFormat& format);
+    void IShaderForceRecreation();
+    void ISetTexGen(uint32_t tmu, int32_t texGen);
+    void ISetTexture(uint32_t tmu, CGxTex* texId);
+    void IStateSetContextDefaults();
+    int32_t SetFormatMode(CGxFormat& format);
+    void IStateSync();
+    void IStateSyncEnables();
+    void IStateSyncLights();
+    void ITexForceRecreation();
     void IXformGLModelView(const C44Matrix& view, C44Matrix& world);
-    void IVertexShaderPatch(CGxShader* shader);
     void IXformSetModelView(const C44Matrix& matrix);
     void IXformSetProjection(const C44Matrix& matrix);
 };

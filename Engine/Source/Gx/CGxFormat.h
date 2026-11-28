@@ -5,8 +5,7 @@
 #include <cstdint>
 #include "Engine/Source/Tempest/C2iVector.h"
 
-class CGxFormat {
-    public:
+struct CGxFormat {
     enum Format {
         Fmt_Rgb565 = 0,
         Fmt_ArgbX888 = 1,

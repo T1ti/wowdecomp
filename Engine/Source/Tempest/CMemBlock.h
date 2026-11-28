@@ -23,12 +23,13 @@ class CMemBlock {
     private:
     /* 0010 */ uint32_t size;
 
+    void Free(); // (inferred)
+
+    protected:
     static void Set32b_(uint32_t* dest, uint32_t value, uint32_t bytes);
     static void Set32b_(uint8_t* dest, uint8_t value, uint32_t bytes);
     static void SetM_(uint8_t* dest, uint8_t value, uint32_t bytes);
-
     void Constructor_(uint32_t size, uint32_t offset, const char* name, int32_t line);
-    void Free(); // (inferred)
 };
 
 #endif

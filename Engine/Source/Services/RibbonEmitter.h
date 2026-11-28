@@ -14,8 +14,7 @@
 class C44Matrix;
 class CTexture;
 
-class CRibbonMat {
-    public:
+struct CRibbonMat {
     /* 0000 */ uint32_t lit : 1;
     uint32_t m_fogged : 1;
     uint32_t m_depthTest : 1;
@@ -85,10 +84,6 @@ class CRibbonEmitter {
     /* 0178 */ float m_below;
     /* 017C */ float m_gravity;
 
-    void CloseTextureHandles();
-    void ConvertTexSlotToTexCoords();
-    void InitInterpDeltas();
-    void InterpEdge(float age, float t, uint32_t advance);
     void AdvanceEdge(uint32_t& edge, uint32_t amount) const; // (inferred)
 
     public:
@@ -117,6 +112,12 @@ class CRibbonEmitter {
     void SetTexSlot(uint32_t slot);
     void SetUserEnabled(uint32_t enabled);
     void Update(float deltaTime, int32_t suppressNewEdges);
+
+    protected:
+    void CloseTextureHandles();
+    void ConvertTexSlotToTexCoords();
+    void InitInterpDeltas();
+    void InterpEdge(float age, float t, uint32_t advance);
 };
 
 #endif

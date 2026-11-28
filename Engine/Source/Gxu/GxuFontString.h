@@ -100,12 +100,14 @@ struct CGxString : public TSLinkedNode<CGxString> {
     private:
     void AddEmbeddedTextureParseInfo(GXUEMBEDDEDTEXTUREINFO info);
     void AddHyperlinkParseInfo(GXUFONTHYPERLINKINFO info);
-    void ClearInstanceData();
-    void CreateGeometry();
     uint8_t GetGradientAlpha(const GRADIENTINFO& info);
-    void InitializeTextLine(const char* currentText, uint32_t numBytes, CImVector& color, const C3Vector& position, uint32_t* texturePagesUsedFlag, EMBEDDEDPARSEINFO& parseInfo);
     void InitializeViewTranslation();
     void SetGradientAlpha(const GRADIENTINFO& info, uint8_t alpha);
+
+    public:
+    void ClearInstanceData();
+    void CreateGeometry();
+    void InitializeTextLine(const char* currentText, uint32_t numBytes, CImVector& color, const C3Vector& position, uint32_t* texturePagesUsedFlag, EMBEDDEDPARSEINFO& parseInfo);
 };
 
 struct VERT {

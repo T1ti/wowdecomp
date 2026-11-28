@@ -100,7 +100,6 @@ class CGReputationInfo {
     static int QSortFactions(const void* a, const void* b); // (inferred)
     static int QSortFactionHeaders(const void* a, const void* b); // (inferred)
     static bool IsChildFaction(int32_t faction); // (inferred)
-    static int32_t OnInitializeFactions(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
     static int32_t Packet_SMSG_SET_FACTION_ATWAR(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg); // (inferred)
     static int32_t Packet_SMSG_SET_FACTION_VISIBLE(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg); // (inferred)
     static int32_t Packet_SMSG_SET_FACTION_STANDING(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg); // (inferred)
@@ -114,6 +113,9 @@ class CGReputationInfo {
     static int32_t m_selectedFaction;
     static uint32_t m_numFactions;
     static uint32_t m_numShownFactions;
+
+    public:
+    static int32_t OnInitializeFactions(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
 };
 
 void ReputationInfoRegisterScriptFunctions();

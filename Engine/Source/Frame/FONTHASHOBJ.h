@@ -8,7 +8,7 @@
 
 struct CGxFont;
 struct FONTHASHOBJ;
-struct HASHKEY_STR;
+class HASHKEY_STR;
 
 struct FONTHASHOBJ : public CHandleObject {
     /* 0008 */ TSHashObject<FONTHASHOBJ, HASHKEY_STR> hashObject;

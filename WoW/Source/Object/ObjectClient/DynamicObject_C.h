@@ -11,8 +11,8 @@
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
 
-class BlizzardObject;
-class CClientObjCreate;
+struct BlizzardObject;
+struct CClientObjCreate;
 class SpellRec;
 class SpellVisualEffectNameRec;
 

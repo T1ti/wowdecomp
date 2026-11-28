@@ -24,8 +24,7 @@ enum HANDLER_PRIORITY : int32_t {
 typedef int32_t (*MIRRORHANDLERFUNC)(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize, const void* oldValue, void* param);
 typedef int32_t (*OBJECTENUMFUNC)(WOWGUID guid, void* param);
 
-class CMirrorHandler : public TSLinkedNode<CMirrorHandler> {
-    public:
+struct CMirrorHandler : public TSLinkedNode<CMirrorHandler> {
     /* 0008 */ TSLink<CMirrorHandler> link2;
     /* 0010 */ MIRRORHANDLERFUNC handler;
     /* 0014 */ void* functionParam;

@@ -13,8 +13,7 @@ class CGxTex;
 
 typedef void (*GxTexUserFunc)(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t depth, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
 
-class CGxTexParms {
-    public:
+struct CGxTexParms {
     /* 0000 */ EGxTexTarget target;
     /* 0004 */ uint32_t width;
     /* 0008 */ uint32_t height;
