@@ -324,15 +324,15 @@ inline void CDetailDoodadData::CheckGeometry() {
     this->model->EnsureInitialized();
 
     const M2Data* data = this->model->m_shared->m_data;
-    STORM_ASSERT(data->textures.count == 1); // 12213: "data->textures.count == 1"
+    STORM_ASSERT(data->textures.count == 1);
     this->texture = CMap::LoadTexture(data->textures[0].m_filename.Data());
     STORM_ASSERT(texture);
 
 #if defined(WOWDECOMP_ASSERTIONS)
     const M2SkinProfile* skinProfile = this->model->m_shared->m_skinData;
     STORM_ASSERT(skinProfile);
-    STORM_ASSERT(skinProfile->batches.count == 1); // 12213: "skinProfile->batches.count == 1"
-    STORM_ASSERT(data->bones.count == 1); // 12213: "data->bones.count == 1"
+    STORM_ASSERT(skinProfile->batches.count == 1);
+    STORM_ASSERT(data->bones.count == 1);
 #endif
 }
 

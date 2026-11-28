@@ -245,7 +245,7 @@ void CM2Model::SetEventCallback(M2EventCallback callback, uint64_t param) {
 // OFFSET: 0x008240F0
 void CM2Model::SetLightEnabled(uint32_t lightIndex, uint32_t enabled) {
     if (this->m_runtimeFlags & M2_FLAGS::M2_INITIALIZED) {
-        STORM_ASSERT(lightIndex < m_shared->m_data->lights.count); // 12213: "lightIndex < m_shared->m_data->lights.count"
+        STORM_ASSERT(lightIndex < m_shared->m_data->lights.count);
         this->m_lights[lightIndex].m_enabled = enabled;
         return;
     }
@@ -268,7 +268,7 @@ void CM2Model::SetLightEnabled(uint32_t lightIndex, uint32_t enabled) {
 CCamera* CM2Model::GetCameraByIndex(uint32_t cameraIndex) {
     this->EnsureInitialized();
 
-    STORM_ASSERT(cameraIndex < m_shared->m_data->cameras.count); // 12213: "cameraIndex < m_shared->m_data->cameras.count"
+    STORM_ASSERT(cameraIndex < m_shared->m_data->cameras.count);
     return this->m_cameras[cameraIndex].m_camera;
 }
 
@@ -1309,7 +1309,7 @@ BOOL CM2Model::HasBone(uint32_t boneId) {
     if (data->bones.count && boneId < data->m_boneIndicesById.count) {
         uint16_t boneIndex = data->m_boneIndicesById[boneId];
         if (boneIndex != 0xFFFF) {
-            STORM_ASSERT(boneIndex < data->bones.count); // 12213: "boneIndex < data->bones.count"
+            STORM_ASSERT(boneIndex < data->bones.count);
         }
     }
 #endif
@@ -1333,7 +1333,7 @@ C3Vector CM2Model::GetBonePivot(uint32_t boneId) {
         boneIndex = 0xFFFFFFFF;
     }
 
-    STORM_ASSERT(boneIndex < data->bones.count); // 12213: "boneIndex < data->bones.count"
+    STORM_ASSERT(boneIndex < data->bones.count);
 
     if (boneIndex < data->bones.count) {
         return data->bones[boneIndex].m_pivot;
@@ -1394,7 +1394,7 @@ int32_t CM2Model::GetBoneSequenceInfo(uint32_t boneId, M2BoneSequenceInfo& info)
         boneIndex = 0xFFFFFFFF;
     }
 
-    STORM_ASSERT(boneIndex < data->bones.count); // 12213: "boneIndex < data->bones.count"
+    STORM_ASSERT(boneIndex < data->bones.count);
 
     if (boneIndex >= data->bones.count) {
         return 0;
@@ -1436,7 +1436,7 @@ uint32_t CM2Model::GetBoneSequenceId(uint32_t boneId) {
         boneIndex = 0xFFFFFFFF;
     }
 
-    STORM_ASSERT(boneIndex < data->bones.count); // 12213: "boneIndex < data->bones.count"
+    STORM_ASSERT(boneIndex < data->bones.count);
 
     if (boneIndex < data->bones.count) {
         return this->m_bones[boneIndex].m_sequenceId;
@@ -1465,7 +1465,7 @@ uint32_t CM2Model::GetBoneSequenceAnimId(uint32_t boneId, uint32_t* variation) {
         boneIndex = 0xFFFFFFFF;
     }
 
-    STORM_ASSERT(boneIndex < data->bones.count); // 12213: "boneIndex < data->bones.count"
+    STORM_ASSERT(boneIndex < data->bones.count);
 
     if (boneIndex >= data->bones.count) {
         return INVALID_ANIMATION;
@@ -1500,7 +1500,7 @@ float CM2Model::GetBoneSequenceSpeed(uint32_t boneId) {
         boneIndex = 0xFFFFFFFF;
     }
 
-    STORM_ASSERT(boneIndex < data->bones.count); // 12213: "boneIndex < data->bones.count"
+    STORM_ASSERT(boneIndex < data->bones.count);
 
     if (boneIndex < data->bones.count) {
         return this->m_bones[boneIndex].m_sequence.m_speed;
@@ -1553,7 +1553,7 @@ int32_t CM2Model::BoneHasParent(uint32_t boneId) {
 #if defined(WOWDECOMP_ASSERTIONS)
     if (boneIndex < data->bones.count) {
         STORM_ASSERT(m_runtimeFlags & M2_FLAGS::M2_INITIALIZED); // 12213: "m_loaded"
-        STORM_ASSERT(boneIndex < m_shared->m_data->bones.count); // 12213: "boneIndex < m_shared->m_data->bones.count"
+        STORM_ASSERT(boneIndex < m_shared->m_data->bones.count);
     }
 #endif
 
@@ -2097,7 +2097,7 @@ BOOL CM2Model::HasCamera(uint32_t id) {
     if (id < data->m_cameraIndicesById.count) {
         uint16_t cameraIndex = data->m_cameraIndicesById[id];
         if (cameraIndex != 0xFFFF) {
-            STORM_ASSERT(cameraIndex < data->cameras.count); // 12213: "cameraIndex < data->cameras.count"
+            STORM_ASSERT(cameraIndex < data->cameras.count);
         }
     }
 #endif
@@ -2122,7 +2122,7 @@ CCamera* CM2Model::GetCameraById(uint32_t id) {
         return nullptr;
     }
 
-    STORM_ASSERT(cameraIndex < data->cameras.count); // 12213: "cameraIndex < data->cameras.count"
+    STORM_ASSERT(cameraIndex < data->cameras.count);
     return this->m_cameras[cameraIndex].m_camera;
 }
 
@@ -5105,7 +5105,7 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
         this->m_lastAnimTime = time;
     }
 
-    STORM_ASSERT(data->bones.count > 0); // 12213: "data->bones.count > 0"
+    STORM_ASSERT(data->bones.count > 0);
 
     for (uint32_t boneIndex = 0; boneIndex < data->bones.count; boneIndex++) {
         M2ModelBone* bone = &this->m_bones[boneIndex];
@@ -5982,7 +5982,7 @@ C3Vector CM2Model::GetAttachmentPosition(uint32_t id) {
     this->Animate();
 
     const M2Attachment* attachment = &data->attachments[index];
-    STORM_ASSERT(attachment->boneIndex < data->bones.count); // 12213: "attachment->boneIndex < data->bones.count"
+    STORM_ASSERT(attachment->boneIndex < data->bones.count);
     STORM_ASSERT(m_scene);
 
     return attachment->m_position * this->m_boneMatrices[boneIdx] * this->m_scene->m_viewInv;
@@ -6009,7 +6009,7 @@ C44Matrix CM2Model::GetAttachmentWorldTransform(uint32_t id) {
         transform = *this->m_boneMatrices;
     } else {
         M2Attachment* attachment = &data->attachments[attachmentIndex];
-        STORM_ASSERT(attachmentIndex < data->attachments.count); // 12213: "attachmentIndex < data->attachments.count"
+        STORM_ASSERT(attachmentIndex < data->attachments.count);
         transform = this->m_boneMatrices[bone];
         transform.Translate(attachment->m_position);
     }
@@ -6038,7 +6038,7 @@ float CM2Model::GetAttachmentWorldScale(uint32_t id) {
     if (attachmentIndex == 0xFFFF) {
         transform = *this->m_boneMatrices;
     } else {
-        STORM_ASSERT(attachmentIndex < data->attachments.count); // 12213: "attachmentIndex < data->attachments.count"
+        STORM_ASSERT(attachmentIndex < data->attachments.count);
         transform = this->m_boneMatrices[bone];
     }
 

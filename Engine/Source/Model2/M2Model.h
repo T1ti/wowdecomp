@@ -464,7 +464,7 @@ class CM2Model {
     // INLINED (name inferred): 12213 M2Model.inl emitter accessor.
     CParticleEmitter2* GetParticleEmitter(uint32_t particleIndex) {
         this->EnsureInitialized();
-        STORM_ASSERT(particleIndex < m_shared->m_data->particles.count); // 12213: "particleIndex < m_shared->m_data->particles.count"
+        STORM_ASSERT(particleIndex < m_shared->m_data->particles.count);
         return this->m_particleEmitters[particleIndex];
     }
     void AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C3Vector& emissive, float parentEffectiveAlpha, float parentAlpha);

@@ -1609,7 +1609,7 @@ int32_t CM2Shared::FinishLoadingLowPrioritySequence(uint32_t sequenceIndex, CAsy
 
     M2Sequence* sequence = &this->m_data->m_sequences[sequenceIndex];
 
-    STORM_ASSERT(sequence->flags & 0x00000010); // 12213: "sequence->flags & 0x00000010"
+    STORM_ASSERT(sequence->flags & 0x00000010);
 
     if (!this->FinishLoadingLowPrioritySequence(sequenceIndex, static_cast<uint8_t*>(object->buffer), object->size)) {
         return 0;
