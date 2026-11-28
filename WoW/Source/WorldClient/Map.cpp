@@ -1191,11 +1191,11 @@ static void AddHitDebugModel(World::HitTestDebug* hitInfo, int32_t depth, CM2Mod
         entry->m_numGeometryBatches = model->GetNumGeometryBatches();
         entry->m_numPrimitives = model->GetNumPrimitives();
         entry->m_numOtherBatches = model->GetNumBatches() - entry->m_numGeometryBatches;
-        entry->m_numBones = (model->m_runtimeFlags & M2_FLAGS::M2_INITIALIZED) ? model->m_shared->m_data->m_bones.m_count : 0;
+        entry->m_numBones = (model->m_runtimeFlags & M2_FLAGS::M2_INITIALIZED) ? model->m_shared->m_data->bones.count : 0;
 
         model->EnsureInitialized();
 
-        entry->m_numLights = model->m_shared->m_data->m_lights.m_count;
+        entry->m_numLights = model->m_shared->m_data->lights.count;
         entry->m_numCurrentLights = model->GetCurrentLightCount();
         entry->m_attachmentId = model->m_attachmentId;
         entry->m_attachmentScale = 1.0f;

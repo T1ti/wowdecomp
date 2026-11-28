@@ -1833,7 +1833,7 @@ void CMissile::CalcPosition(int32_t advance) {
 
                     emitterModel->EnsureInitialized();
 
-                    if (i >= emitterModel->m_shared->m_data->m_particles.m_count) {
+                    if (i >= emitterModel->m_shared->m_data->particles.count) {
                         break;
                     }
 

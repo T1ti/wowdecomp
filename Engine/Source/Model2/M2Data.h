@@ -13,8 +13,8 @@
 template <class T>
 class M2Array {
     public:
-    /* 0000 */ uint32_t m_count;
-    /* 0004 */ uint32_t m_offset;
+    /* 0000 */ uint32_t count;
+    /* 0004 */ uint32_t offset;
 
     T& operator[](uint32_t index) const;
     T* Data() const;
@@ -103,7 +103,7 @@ class M2Sequence {
     /* 0002 */ uint16_t m_variationIndex;
     /* 0004 */ uint32_t m_duration;
     /* 0008 */ float m_moveSpeed;
-    /* 000C */ uint32_t m_flags;
+    /* 000C */ uint32_t flags;
     /* 0010 */ uint32_t m_frequency;
     /* 0014 */ CiRange m_replay;
     /* 001C */ uint32_t m_blendTime;
@@ -448,12 +448,12 @@ class M2Data {
     /* 0014 */ M2Array<M2Loop> m_loops;
     /* 001C */ M2Array<M2Sequence> m_sequences;
     /* 0024 */ M2Array<uint16_t> m_sequenceIdxHashById;
-    /* 002C */ M2Array<M2CompBone> m_bones;
+    /* 002C */ M2Array<M2CompBone> bones;
     /* 0034 */ M2Array<uint16_t> m_boneIndicesById;
     /* 003C */ M2Array<M2Vertex> m_vertices;
     /* 0044 */ uint32_t m_numSkinProfiles;
     /* 0048 */ M2Array<M2Color> m_colors;
-    /* 0050 */ M2Array<M2Texture> m_textures;
+    /* 0050 */ M2Array<M2Texture> textures;
     /* 0058 */ M2Array<M2TextureWeight> m_textureWeights;
     /* 0060 */ M2Array<M2TextureTransform> m_textureTransforms;
     /* 0068 */ M2Array<uint16_t> m_textureIndicesById;
@@ -468,14 +468,14 @@ class M2Data {
     /* 00D8 */ M2Array<uint16_t> m_collisionIndices;
     /* 00E0 */ M2Array<C3Vector> m_collisionPositions;
     /* 00E8 */ M2Array<C3Vector> m_collisionFaceNormals;
-    /* 00F0 */ M2Array<M2Attachment> m_attachments;
+    /* 00F0 */ M2Array<M2Attachment> attachments;
     /* 00F8 */ M2Array<uint16_t> m_attachmentIndicesById;
     /* 0100 */ M2Array<M2Event> m_events;
-    /* 0108 */ M2Array<M2Light> m_lights;
-    /* 0110 */ M2Array<M2Camera> m_cameras;
+    /* 0108 */ M2Array<M2Light> lights;
+    /* 0110 */ M2Array<M2Camera> cameras;
     /* 0118 */ M2Array<uint16_t> m_cameraIndicesById;
     /* 0120 */ M2Array<M2Ribbon> m_ribbons;
-    /* 0128 */ M2Array<M2Particle> m_particles;
+    /* 0128 */ M2Array<M2Particle> particles;
     /* 0130 */ M2Array<uint16_t> m_textureCombinerCombos;
 };
 
@@ -486,7 +486,7 @@ class M2SkinProfile {
     /* 000C */ M2Array<uint16_t> m_indices;
     /* 0014 */ M2Array<ubyte4> m_bones;
     /* 001C */ M2Array<M2SkinSection> m_skinSections;
-    /* 0024 */ M2Array<M2Batch> m_batches;
+    /* 0024 */ M2Array<M2Batch> batches;
     /* 002C */ uint32_t m_boneCountMax;
 };
 
@@ -498,17 +498,17 @@ inline T& M2Array<T>::operator[](uint32_t index) const {
 
 template <class T>
 inline T* M2Array<T>::Data() const {
-    return reinterpret_cast<T*>(reinterpret_cast<uintptr_t>(this) + static_cast<intptr_t>(static_cast<int32_t>(this->m_offset)));
+    return reinterpret_cast<T*>(reinterpret_cast<uintptr_t>(this) + static_cast<intptr_t>(static_cast<int32_t>(this->offset)));
 }
 
 template <class T>
 inline void M2Array<T>::Relocate(const void* base) {
-    this->Set(this->m_count ? reinterpret_cast<const T*>(static_cast<const uint8_t*>(base) + this->m_offset) : nullptr);
+    this->Set(this->count ? reinterpret_cast<const T*>(static_cast<const uint8_t*>(base) + this->offset) : nullptr);
 }
 
 template <class T>
 inline void M2Array<T>::Set(const T* data) {
-    this->m_offset = data ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(data) - reinterpret_cast<uintptr_t>(this)) : 0;
+    this->offset = data ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(data) - reinterpret_cast<uintptr_t>(this)) : 0;
 }
 
 #endif

@@ -361,7 +361,7 @@ void CBarrier::Render(const C3Vector& viewerPos, float elapsedSec) {
 
             loaded->EnsureInitialized();
 
-            if (j >= loaded->m_shared->m_data->m_particles.m_count) {
+            if (j >= loaded->m_shared->m_data->particles.count) {
                 break;
             }
 

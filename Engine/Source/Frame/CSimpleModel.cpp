@@ -338,7 +338,7 @@ void CSimpleModel::SetCameraByIndex(uint32_t index) {
 
     model->EnsureInitialized();
 
-    if (index < model->m_shared->m_data->m_cameras.m_count) {
+    if (index < model->m_shared->m_data->cameras.count) {
         this->SetCamera(this->m_model->GetCameraByIndex(index));
         return;
     }

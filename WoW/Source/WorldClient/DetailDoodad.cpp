@@ -217,11 +217,11 @@ void CDetailDoodadInstBatch::FillIndices() {
 
         M2SkinProfile* skin = model->m_shared->m_skinData;
 
-        for (uint32_t j = 0; j < skin->m_indices.m_count; j++) {
+        for (uint32_t j = 0; j < skin->m_indices.count; j++) {
             indices[index++] = static_cast<uint16_t>(base + skin->m_indices[j]);
         }
 
-        base += skin->m_vertices.m_count;
+        base += skin->m_vertices.count;
     }
 
     CGxBuf* buf = this->m_indexBuf;
@@ -324,15 +324,15 @@ inline void CDetailDoodadData::CheckGeometry() {
     this->model->EnsureInitialized();
 
     const M2Data* data = this->model->m_shared->m_data;
-    STORM_ASSERT(data->m_textures.m_count == 1); // 12213: "data->textures.count == 1"
-    this->texture = CMap::LoadTexture(data->m_textures[0].m_filename.Data());
+    STORM_ASSERT(data->textures.count == 1); // 12213: "data->textures.count == 1"
+    this->texture = CMap::LoadTexture(data->textures[0].m_filename.Data());
     STORM_ASSERT(texture);
 
 #if defined(WOWDECOMP_ASSERTIONS)
     const M2SkinProfile* skinProfile = this->model->m_shared->m_skinData;
     STORM_ASSERT(skinProfile);
-    STORM_ASSERT(skinProfile->m_batches.m_count == 1); // 12213: "skinProfile->batches.count == 1"
-    STORM_ASSERT(data->m_bones.m_count == 1); // 12213: "data->bones.count == 1"
+    STORM_ASSERT(skinProfile->batches.count == 1); // 12213: "skinProfile->batches.count == 1"
+    STORM_ASSERT(data->bones.count == 1); // 12213: "data->bones.count == 1"
 #endif
 }
 
@@ -372,7 +372,7 @@ void CDetailDoodadInstBatch::FillVertices() {
         model->EnsureInitialized();
 
         M2SkinProfile* skin = model->m_shared->m_skinData;
-        uint32_t vertexCount = skin->m_vertices.m_count;
+        uint32_t vertexCount = skin->m_vertices.count;
         CImVector color = add.m_color;
 
         if (!CDetailDoodad::s_bUseShaders) {
@@ -683,8 +683,8 @@ void CDetailDoodadInst::AddDoodad(uint32_t id, const C3Vector& position, float r
     model->EnsureInitialized();
 
     M2SkinProfile* skin = model->m_shared->m_skinData;
-    uint32_t vertexCount = skin->m_vertices.m_count;
-    uint32_t indexCount = skin->m_indices.m_count;
+    uint32_t vertexCount = skin->m_vertices.count;
+    uint32_t indexCount = skin->m_indices.count;
 
     uint32_t i;
 

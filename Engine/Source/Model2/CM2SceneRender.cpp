@@ -105,11 +105,11 @@ void CM2SceneRender::SetupTextures() {
             CGxTex* gxTex = nullptr;
             CTexture* texture;
 
-            if (combo < this->m_data->m_textures.m_count && (texture = this->m_curModel->m_textures[combo]) != nullptr) {
+            if (combo < this->m_data->textures.count && (texture = this->m_curModel->m_textures[combo]) != nullptr) {
                 gxTex = TextureGetGxTex(texture, 1, nullptr);
 
                 if (gxTex) {
-                    uint32_t flags = this->m_data->m_textures[combo].m_flags;
+                    uint32_t flags = this->m_data->textures[combo].m_flags;
                     GxTexSetWrap(gxTex, static_cast<EGxTexWrapMode>(flags & 1), static_cast<EGxTexWrapMode>((flags >> 1) & 1));
                 }
             }
@@ -121,7 +121,7 @@ void CM2SceneRender::SetupTextures() {
             uint16_t shader = this->m_curBatch->m_shader;
 
             if ((shader & M2Batch::SHADER_ID::SPECIAL) || !((shader >> shift) & M2COMBINER_ENVMAP)) {
-                if (transform >= this->m_data->m_textureTransforms.m_count) {
+                if (transform >= this->m_data->m_textureTransforms.count) {
                     CShaderEffect::SetTexMtx_Identity(stage);
                 } else {
                     CShaderEffect::SetTexMtx(this->m_curModel->m_textureMatrices[transform], stage);
@@ -381,7 +381,7 @@ void CM2SceneRender::SetupMaterial() {
     } else {
         uint32_t colorIndex = this->m_curBatch->m_colorIndex;
 
-        if (colorIndex < this->m_data->m_colors.m_count) {
+        if (colorIndex < this->m_data->m_colors.count) {
             const C3Vector& color = this->m_curModel->m_colors[colorIndex].m_colorTrack.m_currentValue;
             diffuse.x = color.x * diffuse.x;
             diffuse.y = color.y * diffuse.y;
@@ -458,7 +458,7 @@ void CM2SceneRender::DrawBatch() {
         this->m_curShared->SetIndices();
     }
 
-    int32_t sharedVertices = this->m_curModel->m_shared->m_data->m_bones.m_count == 1 && (this->m_cache->m_flags & CM2Cache::CACHE_FLAGS::CACHE_SINGLE_BONE_SHARED_VERTICES);
+    int32_t sharedVertices = this->m_curModel->m_shared->m_data->bones.count == 1 && (this->m_cache->m_flags & CM2Cache::CACHE_FLAGS::CACHE_SINGLE_BONE_SHARED_VERTICES);
     this->SetBatchVertices(sharedVertices);
     CShaderEffect::SetShaders(this->m_curElement->m_vertexPermute, this->m_curElement->m_pixelPermute);
 
@@ -534,7 +534,7 @@ void CM2SceneRender::DrawBatchProj() {
     C3Vector color = this->m_curModel->m_diffuseColor;
     uint32_t colorIndex = this->m_curBatch->m_colorIndex;
 
-    if (colorIndex < this->m_data->m_colors.m_count) {
+    if (colorIndex < this->m_data->m_colors.count) {
         const C3Vector& modelColor = this->m_curModel->m_colors[colorIndex].m_colorTrack.m_currentValue;
         color.x = modelColor.x * color.x;
         color.y = modelColor.y * color.y;
@@ -645,7 +645,7 @@ void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
             CShaderEffect::SetShaders(this->m_curElement->m_vertexPermute, this->m_curElement->m_pixelPermute);
 
             batch.m_count = instances * this->m_skinSection->m_indexCount;
-            batch.m_maxIndex = static_cast<uint16_t>(instances * this->m_curShared->m_skinData->m_vertices.m_count - 1);
+            batch.m_maxIndex = static_cast<uint16_t>(instances * this->m_curShared->m_skinData->m_vertices.count - 1);
             g_theGxDevicePtr->Draw(&batch, 1);
         }
     } else {

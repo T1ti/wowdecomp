@@ -92,8 +92,8 @@ static void DrawHitTestGeometry(const CM2Model* model, const C44Matrix& viewInv,
     CImVector color = MakeColor(argb);
     static TSGrowableArray<C3Vector> s_vertices;
 
-    for (uint32_t i = 0; i < skinData->m_batches.m_count; i++) {
-        M2Batch* batch = &skinData->m_batches[i];
+    for (uint32_t i = 0; i < skinData->batches.count; i++) {
+        M2Batch* batch = &skinData->batches[i];
 
         if (batch->m_materialLayer || ((batch->m_flags & M2Batch::FLAGS::NO_HIT_TEST) != 0) != unselectable) {
             continue;
@@ -105,7 +105,7 @@ static void DrawHitTestGeometry(const CM2Model* model, const C44Matrix& viewInv,
 
         float alpha = model->m_alpha;
 
-        if (batch->m_colorIndex < data->m_colors.m_count) {
+        if (batch->m_colorIndex < data->m_colors.count) {
             alpha *= model->m_colors[batch->m_colorIndex].m_alphaTrack.m_currentValue;
         }
 
@@ -172,8 +172,8 @@ static const uint32_t COLLISION_FACE_COLOR = 0x60FFFFFF;
 static const uint32_t COLLISION_NORMAL_COLOR = 0xFFFF0000;
 
 static void DrawCollisionMesh(const M2Data* data, const C44Matrix& world) {
-    uint32_t indexCount = data->m_collisionIndices.m_count;
-    uint32_t positionCount = data->m_collisionPositions.m_count;
+    uint32_t indexCount = data->m_collisionIndices.count;
+    uint32_t positionCount = data->m_collisionPositions.count;
 
     if (indexCount < 3 || !positionCount) {
         return;
@@ -181,7 +181,7 @@ static void DrawCollisionMesh(const M2Data* data, const C44Matrix& world) {
 
     const uint16_t* indices = data->m_collisionIndices.Data();
     const C3Vector* positions = data->m_collisionPositions.Data();
-    const C3Vector* normals = data->m_collisionFaceNormals.m_count ? data->m_collisionFaceNormals.Data() : nullptr;
+    const C3Vector* normals = data->m_collisionFaceNormals.count ? data->m_collisionFaceNormals.Data() : nullptr;
     uint32_t faceCount = indexCount / 3;
 
     const CAaBox& box = data->m_collisionBounds.m_extent;
@@ -208,7 +208,7 @@ static void DrawCollisionMesh(const M2Data* data, const C44Matrix& world) {
         const C3Vector& c = positions[i2];
         GxuDebugDrawTriangle(a * world, b * world, c * world, faceColor, GXUDEBUGSTYLE_SOLID);
 
-        if (normals && face < data->m_collisionFaceNormals.m_count) {
+        if (normals && face < data->m_collisionFaceNormals.count) {
             C3Vector center((a.x + b.x + c.x) * (1.0f / 3.0f), (a.y + b.y + c.y) * (1.0f / 3.0f), (a.z + b.z + c.z) * (1.0f / 3.0f));
             const C3Vector& n = normals[face];
             C3Vector tip(center.x + n.x * normalScale, center.y + n.y * normalScale, center.z + n.z * normalScale);
@@ -255,7 +255,7 @@ void CM2Model::DebugDraw(const C44Matrix& viewInv) const {
         DrawCollisionMesh(data, world);
     }
 
-    if ((collision & DEBUG_COLLISION_AABOX) && data->m_collisionIndices.m_count) {
+    if ((collision & DEBUG_COLLISION_AABOX) && data->m_collisionIndices.count) {
         DrawCollisionAaBox(data, world);
     }
 

@@ -86,9 +86,9 @@ int32_t (*ParticleSystemManager::sm_projectCallback)(const C3Vector&, float&, vo
 // OFFSET: 0x00979330
 static uint32_t PartTrackSearch(const M2Array<fixed16>& times, float t) {
     uint32_t lo = 0;
-    uint32_t hi = times.m_count - 1;
+    uint32_t hi = times.count - 1;
 
-    if (times.m_count == 1) {
+    if (times.count == 1) {
         return 0;
     }
 
@@ -98,7 +98,7 @@ static uint32_t PartTrackSearch(const M2Array<fixed16>& times, float t) {
         if (times[mid].m_value * 0.000030518509f <= t) {
             lo = mid + 1;
 
-            if (mid + 1 >= times.m_count - 1 || times[mid + 1].m_value * 0.000030518509f > t) {
+            if (mid + 1 >= times.count - 1 || times[mid + 1].m_value * 0.000030518509f > t) {
                 return mid;
             }
         } else {
@@ -114,13 +114,13 @@ static uint32_t PartTrackSearch(const M2Array<fixed16>& times, float t) {
 // VERIFY: e650aa30 manual
 // OFFSET: 0x009793B0
 static float PartTrackKeys(const M2Array<fixed16>& times, float t, uint32_t& key0, uint32_t& key1) {
-    if (times.m_count == 2) {
+    if (times.count == 2) {
         key0 = 0;
         key1 = 1;
         return t;
     }
 
-    if (times.m_count == 3) {
+    if (times.count == 3) {
         float mid = times[1].m_value * 0.000030518509f;
 
         if (t >= mid) {
@@ -145,7 +145,7 @@ static float PartTrackKeys(const M2Array<fixed16>& times, float t, uint32_t& key
 static C2Vector __stdcall PartTrackSample(const M2PartTrack<C2Vector>& track, float t) {
     C2Vector result;
 
-    if (track.m_values.m_count == 1) {
+    if (track.m_values.count == 1) {
         result = track.m_values[0];
         return result;
     }
@@ -163,7 +163,7 @@ static C2Vector __stdcall PartTrackSample(const M2PartTrack<C2Vector>& track, fl
 // VERIFY: bae87e8d auto
 // OFFSET: 0x009794F0
 static float __stdcall PartTrackSample(const M2PartTrack<fixed16>& track, float t) {
-    if (track.m_values.m_count == 1) {
+    if (track.m_values.count == 1) {
         return track.m_values[0].m_value * 0.000030518509f;
     }
 
@@ -177,7 +177,7 @@ static float __stdcall PartTrackSample(const M2PartTrack<fixed16>& track, float 
 // VERIFY: 3e432a29 auto
 // OFFSET: 0x00979560
 static int32_t __stdcall PartTrackSample(const M2PartTrack<uint16_t>& track, float t) {
-    if (track.m_values.m_count == 1) {
+    if (track.m_values.count == 1) {
         return track.m_values[0];
     }
 
@@ -436,7 +436,7 @@ CImVector CParticleEmitter2::InterpolateColorTrack(float t) {
     const M2PartTrack<C3Vector>* track = this->m_particle.colorTrack;
     CImVector color;
 
-    if (track->m_values.m_count == 1) {
+    if (track->m_values.count == 1) {
         color.b = static_cast<uint8_t>(CMath::fint_(track->m_values[0].z));
         color.g = static_cast<uint8_t>(CMath::fint_(track->m_values[0].y));
         color.r = static_cast<uint8_t>(CMath::fint_(track->m_values[0].x));
@@ -690,13 +690,13 @@ void CParticleEmitter2::InterpolateAllTracks(const CParticle2& particle, CImVect
     *headCell = 0;
     *tailCell = 0;
 
-    if (this->m_particle.m_headCellTrack->m_times.m_count) {
+    if (this->m_particle.m_headCellTrack->m_times.count) {
         *headCell = PartTrackSample(*this->m_particle.m_headCellTrack, t);
     } else if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::RANDOM_TEXTURE) {
         *headCell = CRandom::dice_(this->m_textureRows * this->m_textureCols, seed);
     }
 
-    if (this->m_particle.m_tailCellTrack->m_times.m_count) {
+    if (this->m_particle.m_tailCellTrack->m_times.count) {
         *tailCell = PartTrackSample(*this->m_particle.m_tailCellTrack, t);
     }
 
@@ -1088,10 +1088,10 @@ void CParticleEmitter2::RecursiveEmitterModelLoaded(CM2Model* model, void* arg) 
 
     uint32_t count = CParticleEmitter2::MAX_CHILD_EMITTERS;
 
-    if (model->m_shared->m_data->m_particles.m_count < CParticleEmitter2::MAX_CHILD_EMITTERS) {
+    if (model->m_shared->m_data->particles.count < CParticleEmitter2::MAX_CHILD_EMITTERS) {
         model->EnsureInitialized();
 
-        count = model->m_shared->m_data->m_particles.m_count;
+        count = model->m_shared->m_data->particles.count;
     }
 
     for (uint32_t i = 0; i < count; i++) {
@@ -1172,7 +1172,7 @@ void CParticleEmitter2::SetSimpleColorKeys() {
     keys[0].m_color.g = static_cast<uint8_t>(CMath::fint_(track->m_values[0].y));
     keys[0].m_color.b = static_cast<uint8_t>(CMath::fint_(track->m_values[0].z));
 
-    switch (this->m_particle.colorTrack->m_values.m_count) {
+    switch (this->m_particle.colorTrack->m_values.count) {
         case 1:
             this->m_particle.m_simpleKeys[0].m_deltaR = 0;
             this->m_particle.m_simpleKeys[0].m_deltaG = 0;
@@ -1196,15 +1196,15 @@ void CParticleEmitter2::SetSimpleColorKeys() {
     this->m_particle.m_simpleKeys[1].m_color.g = this->m_particle.m_simpleKeys[0].m_color.g + this->m_particle.m_simpleKeys[0].m_deltaG;
     this->m_particle.m_simpleKeys[1].m_color.b = this->m_particle.m_simpleKeys[0].m_color.b + this->m_particle.m_simpleKeys[0].m_deltaB;
 
-    if (this->m_particle.colorTrack->m_values.m_count == 1) {
+    if (this->m_particle.colorTrack->m_values.count == 1) {
         this->m_particle.m_simpleKeys[1].m_deltaR = 0;
         this->m_particle.m_simpleKeys[1].m_deltaG = 0;
         this->m_particle.m_simpleKeys[1].m_deltaB = 0;
-    } else if (this->m_particle.colorTrack->m_values.m_count == 2) {
+    } else if (this->m_particle.colorTrack->m_values.count == 2) {
         this->m_particle.m_simpleKeys[1].m_deltaR = static_cast<int32_t>(CMath::fint_((this->m_particle.colorTrack->m_values[1].x - this->m_particle.colorTrack->m_values[0].x) * (1.0f - this->m_particle.m_simpleMidTime)));
         this->m_particle.m_simpleKeys[1].m_deltaG = static_cast<int32_t>(CMath::fint_((this->m_particle.colorTrack->m_values[1].y - this->m_particle.colorTrack->m_values[0].y) * (1.0f - this->m_particle.m_simpleMidTime)));
         this->m_particle.m_simpleKeys[1].m_deltaB = static_cast<int32_t>(CMath::fint_((this->m_particle.colorTrack->m_values[1].z - this->m_particle.colorTrack->m_values[0].z) * (1.0f - this->m_particle.m_simpleMidTime)));
-    } else if (this->m_particle.colorTrack->m_values.m_count == 3) {
+    } else if (this->m_particle.colorTrack->m_values.count == 3) {
         this->m_particle.m_simpleKeys[1].m_deltaR = static_cast<int32_t>(CMath::fint_(this->m_particle.colorTrack->m_values[2].x - this->m_particle.colorTrack->m_values[1].x));
         this->m_particle.m_simpleKeys[1].m_deltaG = static_cast<int32_t>(CMath::fint_(this->m_particle.colorTrack->m_values[2].y - this->m_particle.colorTrack->m_values[1].y));
         this->m_particle.m_simpleKeys[1].m_deltaB = static_cast<int32_t>(CMath::fint_(this->m_particle.colorTrack->m_values[2].z - this->m_particle.colorTrack->m_values[1].z));
@@ -1218,7 +1218,7 @@ void CParticleEmitter2::SetSimpleAlphaKeys() {
 
     const M2PartTrack<fixed16>* track = this->m_particle.m_alphaTrack;
 
-    switch (track->m_values.m_count) {
+    switch (track->m_values.count) {
         case 1:
             this->m_particle.m_simpleKeys[0].m_deltaA = 0;
             break;
@@ -1234,12 +1234,12 @@ void CParticleEmitter2::SetSimpleAlphaKeys() {
 
     this->m_particle.m_simpleKeys[1].m_color.a = this->m_particle.m_simpleKeys[0].m_color.a + this->m_particle.m_simpleKeys[0].m_deltaA;
 
-    if (this->m_particle.m_alphaTrack->m_values.m_count == 1) {
+    if (this->m_particle.m_alphaTrack->m_values.count == 1) {
         this->m_particle.m_simpleKeys[1].m_deltaA = 0;
-    } else if (this->m_particle.m_alphaTrack->m_values.m_count == 2) {
+    } else if (this->m_particle.m_alphaTrack->m_values.count == 2) {
         int32_t delta = this->m_particle.m_alphaTrack->m_values[1].m_value - this->m_particle.m_alphaTrack->m_values[0].m_value;
         this->m_particle.m_simpleKeys[1].m_deltaA = static_cast<int32_t>(CMath::fint_((1.0f - this->m_particle.m_simpleMidTime) * (delta * 0.000030518509f) * 255.0f));
-    } else if (this->m_particle.m_alphaTrack->m_values.m_count == 3) {
+    } else if (this->m_particle.m_alphaTrack->m_values.count == 3) {
         int32_t delta = this->m_particle.m_alphaTrack->m_values[2].m_value - this->m_particle.m_alphaTrack->m_values[1].m_value;
         this->m_particle.m_simpleKeys[1].m_deltaA = static_cast<int32_t>(CMath::fint_(delta * 0.000030518509f * 255.0f));
     }
@@ -1253,7 +1253,7 @@ void CParticleEmitter2::SetSimpleScaleKeys() {
     const M2PartTrack<C2Vector>* track = this->m_particle.m_scaleTrack;
     float delta = 0.0f;
 
-    switch (track->m_values.m_count) {
+    switch (track->m_values.count) {
         case 1:
             this->m_particle.m_simpleKeys[0].m_deltaScale = 0.0f;
             break;
@@ -1271,11 +1271,11 @@ void CParticleEmitter2::SetSimpleScaleKeys() {
 
     track = this->m_particle.m_scaleTrack;
 
-    if (track->m_values.m_count == 1) {
+    if (track->m_values.count == 1) {
         this->m_particle.m_simpleKeys[1].m_deltaScale = delta;
-    } else if (track->m_values.m_count == 2) {
+    } else if (track->m_values.count == 2) {
         this->m_particle.m_simpleKeys[1].m_deltaScale = (1.0f - this->m_particle.m_simpleMidTime) * (track->m_values[1].x - track->m_values[0].x);
-    } else if (track->m_values.m_count == 3) {
+    } else if (track->m_values.count == 3) {
         delta = track->m_values[2].x - track->m_values[1].x;
         this->m_particle.m_simpleKeys[1].m_deltaScale = delta;
     }
@@ -1286,7 +1286,7 @@ void CParticleEmitter2::SetSimpleScaleKeys() {
 void CParticleEmitter2::SetSimpleHeadCellKeys() {
     const M2PartTrack<uint16_t>* track = this->m_particle.m_headCellTrack;
 
-    if (!track->m_values.m_count) {
+    if (!track->m_values.count) {
         this->m_particle.m_simpleKeys[0].m_headCell = 0;
         this->m_particle.m_simpleKeys[0].m_deltaHeadCell = 0;
         this->m_particle.m_simpleKeys[1].m_headCell = 0;
@@ -1296,7 +1296,7 @@ void CParticleEmitter2::SetSimpleHeadCellKeys() {
 
     this->m_particle.m_simpleKeys[0].m_headCell = track->m_values[0];
 
-    switch (this->m_particle.m_headCellTrack->m_values.m_count) {
+    switch (this->m_particle.m_headCellTrack->m_values.count) {
         case 1:
             this->m_particle.m_simpleKeys[0].m_deltaHeadCell = 0;
             break;
@@ -1313,7 +1313,7 @@ void CParticleEmitter2::SetSimpleHeadCellKeys() {
 
     this->m_particle.m_simpleKeys[1].m_headCell = this->m_particle.m_simpleKeys[0].m_headCell + this->m_particle.m_simpleKeys[0].m_deltaHeadCell;
 
-    switch (this->m_particle.m_headCellTrack->m_values.m_count) {
+    switch (this->m_particle.m_headCellTrack->m_values.count) {
         case 1:
             this->m_particle.m_simpleKeys[1].m_deltaHeadCell = 0;
             break;
@@ -1337,7 +1337,7 @@ void CParticleEmitter2::SetSimpleHeadCellKeys() {
 void CParticleEmitter2::SetSimpleTailCellKeys() {
     const M2PartTrack<uint16_t>* track = this->m_particle.m_tailCellTrack;
 
-    if (!track->m_values.m_count) {
+    if (!track->m_values.count) {
         this->m_particle.m_simpleKeys[0].m_tailCell = 0;
         this->m_particle.m_simpleKeys[0].m_deltaTailCell = 0;
         this->m_particle.m_simpleKeys[1].m_tailCell = 0;
@@ -1347,7 +1347,7 @@ void CParticleEmitter2::SetSimpleTailCellKeys() {
 
     this->m_particle.m_simpleKeys[0].m_tailCell = track->m_values[0];
 
-    switch (this->m_particle.m_tailCellTrack->m_values.m_count) {
+    switch (this->m_particle.m_tailCellTrack->m_values.count) {
         case 1:
             this->m_particle.m_simpleKeys[0].m_deltaTailCell = 0;
             break;
@@ -1364,7 +1364,7 @@ void CParticleEmitter2::SetSimpleTailCellKeys() {
 
     this->m_particle.m_simpleKeys[1].m_tailCell = this->m_particle.m_simpleKeys[0].m_tailCell + this->m_particle.m_simpleKeys[0].m_deltaTailCell;
 
-    switch (this->m_particle.m_tailCellTrack->m_values.m_count) {
+    switch (this->m_particle.m_tailCellTrack->m_values.count) {
         case 1:
             this->m_particle.m_simpleKeys[1].m_deltaTailCell = 0;
             break;
@@ -1758,32 +1758,32 @@ int32_t CParticleEmitter2::BuildVertex(const CParticle2& particle, ParticleVerte
 // VERIFY: fe641edb manual
 // OFFSET: 0x0097D370
 void CParticleEmitter2::DetermineIfSimple() {
-    uint32_t colorKeys = this->m_particle.colorTrack->m_times.m_count;
+    uint32_t colorKeys = this->m_particle.colorTrack->m_times.count;
 
     if (colorKeys > 3 || !colorKeys) {
         return;
     }
 
-    uint32_t alphaKeys = this->m_particle.m_alphaTrack->m_times.m_count;
+    uint32_t alphaKeys = this->m_particle.m_alphaTrack->m_times.count;
 
     if (alphaKeys > 3 || !alphaKeys) {
         return;
     }
 
     const M2PartTrack<C2Vector>* scaleTrack = this->m_particle.m_scaleTrack;
-    uint32_t scaleKeys = scaleTrack->m_times.m_count;
+    uint32_t scaleKeys = scaleTrack->m_times.count;
 
     if (scaleKeys > 3 || !scaleKeys) {
         return;
     }
 
-    uint32_t headKeys = this->m_particle.m_headCellTrack->m_times.m_count;
+    uint32_t headKeys = this->m_particle.m_headCellTrack->m_times.count;
 
     if (headKeys > 4 || (headKeys == 4 && this->m_particle.m_headCellTrack->m_times[1].m_value != this->m_particle.m_headCellTrack->m_times[2].m_value)) {
         return;
     }
 
-    uint32_t tailKeys = this->m_particle.m_tailCellTrack->m_times.m_count;
+    uint32_t tailKeys = this->m_particle.m_tailCellTrack->m_times.count;
 
     if (tailKeys > 4 || (tailKeys == 4 && this->m_particle.m_tailCellTrack->m_times[1].m_value != this->m_particle.m_tailCellTrack->m_times[2].m_value)) {
         return;
@@ -1797,7 +1797,7 @@ void CParticleEmitter2::DetermineIfSimple() {
         return;
     }
 
-    for (uint32_t i = 0; i < scaleTrack->m_values.m_count; i++) {
+    for (uint32_t i = 0; i < scaleTrack->m_values.count; i++) {
         if (CMath::fnotequal(scaleTrack->m_values[i].x, scaleTrack->m_values[i].y)) {
             return;
         }

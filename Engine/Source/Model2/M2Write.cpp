@@ -155,15 +155,15 @@ uint32_t CM2Writer::Append(const void* data, uint32_t size) {
 // fileArray must not live inside m_out (Append can move it); pass the local header or an element copy.
 template <class T>
 void CM2Writer::WriteArray(M2Array<T>& fileArray, const M2Array<T>& source) {
-    fileArray.m_count = source.m_count;
-    fileArray.m_offset = 0;
+    fileArray.count = source.count;
+    fileArray.offset = 0;
 
-    if (!source.m_count) {
+    if (!source.count) {
         return;
     }
 
     this->Align(M2_ARRAY_ALIGNMENT);
-    fileArray.m_offset = this->Append(source.Data(), source.m_count * sizeof(T));
+    fileArray.offset = this->Append(source.Data(), source.count * sizeof(T));
 }
 
 void CM2Writer::WriteTrackBase(M2TrackBase& fileTrack, const M2TrackBase& source) {
@@ -171,8 +171,8 @@ void CM2Writer::WriteTrackBase(M2TrackBase& fileTrack, const M2TrackBase& source
     // timestamp array, patching the written outer entries to the inner offsets. Sequences flagged as external
     // (.anim files, M2Sequence flag 0x20 clear) keep their inner arrays out of the .m2.
     fileTrack = source;
-    fileTrack.m_sequenceTimes.m_count = 0;
-    fileTrack.m_sequenceTimes.m_offset = 0;
+    fileTrack.m_sequenceTimes.count = 0;
+    fileTrack.m_sequenceTimes.offset = 0;
 }
 
 template <class T>
@@ -214,8 +214,8 @@ void CM2Writer::WriteSequences(M2Data& header, const M2Data& data) {
 void CM2Writer::WriteBones(M2Data& header, const M2Data& data) {
     // TODO: M2CompBone holds m_translation/m_rotation/m_scale tracks: write the bone array from element copies whose
     // tracks went through WriteTrack first (tracks before elements, so the copies carry final offsets).
-    header.m_bones.m_count = 0;
-    header.m_bones.m_offset = 0;
+    header.bones.count = 0;
+    header.bones.offset = 0;
     this->WriteArray(header.m_boneIndicesById, data.m_boneIndicesById);
 }
 
@@ -225,27 +225,27 @@ void CM2Writer::WriteVertices(M2Data& header, const M2Data& data) {
 
 void CM2Writer::WriteColors(M2Data& header, const M2Data& data) {
     // TODO: M2Color is two tracks (color, alpha); same element-copy scheme as WriteBones.
-    header.m_colors.m_count = 0;
-    header.m_colors.m_offset = 0;
+    header.m_colors.count = 0;
+    header.m_colors.offset = 0;
 }
 
 void CM2Writer::WriteTextures(M2Data& header, const M2Data& data) {
     // TODO: M2Texture carries its file name as an M2Array<char>; write the names, then the texture array.
-    header.m_textures.m_count = 0;
-    header.m_textures.m_offset = 0;
+    header.textures.count = 0;
+    header.textures.offset = 0;
     this->WriteArray(header.m_textureIndicesById, data.m_textureIndicesById);
 }
 
 void CM2Writer::WriteTextureWeights(M2Data& header, const M2Data& data) {
     // TODO: M2TextureWeight is one fixed16 track.
-    header.m_textureWeights.m_count = 0;
-    header.m_textureWeights.m_offset = 0;
+    header.m_textureWeights.count = 0;
+    header.m_textureWeights.offset = 0;
 }
 
 void CM2Writer::WriteTextureTransforms(M2Data& header, const M2Data& data) {
     // TODO: M2TextureTransform is three tracks (translation, rotation, scale).
-    header.m_textureTransforms.m_count = 0;
-    header.m_textureTransforms.m_offset = 0;
+    header.m_textureTransforms.count = 0;
+    header.m_textureTransforms.offset = 0;
 }
 
 void CM2Writer::WriteMaterials(M2Data& header, const M2Data& data) {
@@ -272,42 +272,42 @@ void CM2Writer::WriteCollision(M2Data& header, const M2Data& data) {
 
 void CM2Writer::WriteAttachments(M2Data& header, const M2Data& data) {
     // TODO: M2Attachment holds a visibility track.
-    header.m_attachments.m_count = 0;
-    header.m_attachments.m_offset = 0;
+    header.attachments.count = 0;
+    header.attachments.offset = 0;
     this->WriteArray(header.m_attachmentIndicesById, data.m_attachmentIndicesById);
 }
 
 void CM2Writer::WriteEvents(M2Data& header, const M2Data& data) {
     // TODO: M2Event holds a timestamp-only track (M2TrackBase), MDL::WriteBinEventObjects counterpart.
-    header.m_events.m_count = 0;
-    header.m_events.m_offset = 0;
+    header.m_events.count = 0;
+    header.m_events.offset = 0;
 }
 
 void CM2Writer::WriteLights(M2Data& header, const M2Data& data) {
     // TODO: M2Light holds color/intensity/attenuation/visibility tracks, MDL::WriteBinLights counterpart.
-    header.m_lights.m_count = 0;
-    header.m_lights.m_offset = 0;
+    header.lights.count = 0;
+    header.lights.offset = 0;
 }
 
 void CM2Writer::WriteCameras(M2Data& header, const M2Data& data) {
     // TODO: M2Camera holds position/target spline tracks and a roll track, MDL::WriteBinCameras counterpart.
-    header.m_cameras.m_count = 0;
-    header.m_cameras.m_offset = 0;
+    header.cameras.count = 0;
+    header.cameras.offset = 0;
     this->WriteArray(header.m_cameraIndicesById, data.m_cameraIndicesById);
 }
 
 void CM2Writer::WriteRibbons(M2Data& header, const M2Data& data) {
     // TODO: M2Ribbon holds texture/material index arrays and color/alpha/height/visibility tracks,
     // MDL::WriteBinRibbonEmitters counterpart.
-    header.m_ribbons.m_count = 0;
-    header.m_ribbons.m_offset = 0;
+    header.m_ribbons.count = 0;
+    header.m_ribbons.offset = 0;
 }
 
 void CM2Writer::WriteParticles(M2Data& header, const M2Data& data) {
     // TODO: M2Particle holds the emitter tracks plus the WritePartTrack color/alpha/scale/head/tail tracks,
     // MDL::WriteBinParticleEmitters2 counterpart.
-    header.m_particles.m_count = 0;
-    header.m_particles.m_offset = 0;
+    header.particles.count = 0;
+    header.particles.offset = 0;
 }
 
 void CM2Writer::WriteSkinProfile(const M2SkinProfile& skin) {
@@ -319,7 +319,7 @@ void CM2Writer::WriteSkinProfile(const M2SkinProfile& skin) {
     this->WriteArray(header.m_indices, skin.m_indices);
     this->WriteArray(header.m_bones, skin.m_bones);
     this->WriteArray(header.m_skinSections, skin.m_skinSections);
-    this->WriteArray(header.m_batches, skin.m_batches);
+    this->WriteArray(header.batches, skin.batches);
 
     memcpy(&this->m_out.m_data[headerOffset], &header, sizeof(header));
 }

@@ -211,7 +211,7 @@ static uint32_t __stdcall HashDoodadElement(const M2Element* element) {
     const uint32_t* light = reinterpret_cast<const uint32_t*>(lighting);
     uint32_t hash = light[23] + 19 * (light[22] + 19 * (light[21] + 19 * (light[26] + 19 * (light[25] + 19 * (19 * (light[48] + 19 * (light[47] + 19 * (19 * (light[43] + 19 * (light[42] + 19 * (element->m_index + 19 * static_cast<uint32_t>(reinterpret_cast<uintptr_t>(model->m_shared))))) + light[46]))) + light[24])))));
 
-    if (colorIndex < model->m_shared->m_data->m_colors.m_count) {
+    if (colorIndex < model->m_shared->m_data->m_colors.count) {
         const uint32_t* color = reinterpret_cast<const uint32_t*>(&model->m_colors[colorIndex].m_colorTrack.m_currentValue);
         hash = color[2] + 19 * (color[1] + 19 * (19 * hash + color[0]));
     }
@@ -603,8 +603,8 @@ M2HitRec* CM2Scene::HitTestGeometry(const CM2Model* model, uint32_t pass, const 
     M2SkinProfile* skinData = model->m_shared->m_skinData;
     M2Data* data = model->m_shared->m_data;
 
-    for (uint32_t i = 0; i < skinData->m_batches.m_count; i++) {
-        M2Batch* batch = &skinData->m_batches[i];
+    for (uint32_t i = 0; i < skinData->batches.count; i++) {
+        M2Batch* batch = &skinData->batches[i];
 
         if (batch->m_materialLayer || (batch->m_flags & M2Batch::FLAGS::NO_HIT_TEST)) {
             continue;
@@ -626,7 +626,7 @@ M2HitRec* CM2Scene::HitTestGeometry(const CM2Model* model, uint32_t pass, const 
 
         float alpha = model->m_alpha;
 
-        if (batch->m_colorIndex < data->m_colors.m_count) {
+        if (batch->m_colorIndex < data->m_colors.count) {
             alpha *= model->m_colors[batch->m_colorIndex].m_alphaTrack.m_currentValue;
         }
 
@@ -674,21 +674,21 @@ M2HitRec* CM2Scene::HitTestGeometry(const CM2Model* model, uint32_t pass, const 
 M2HitRec* CM2Scene::HitTestCollision(const CM2Model* model, uint32_t pass, const C3Vector& dir, float d, const C3Vector& start, M2HitRec* rec, float& t, M2HitRec* best) {
     M2Data* data = model->m_shared->m_data;
 
-    if (data->m_collisionPositions.m_count > this->m_hitVertCapacity) {
+    if (data->m_collisionPositions.count > this->m_hitVertCapacity) {
         delete[] this->m_hitVerts;
 
         if (!this->m_hitVertCapacity) {
             this->m_hitVertCapacity = 1;
         }
 
-        while (this->m_hitVertCapacity < data->m_collisionPositions.m_count) {
+        while (this->m_hitVertCapacity < data->m_collisionPositions.count) {
             this->m_hitVertCapacity *= 2;
         }
 
         this->m_hitVerts = new (__FILE__, __LINE__) C3Vector[this->m_hitVertCapacity];
     }
 
-    for (uint32_t i = 0; i < data->m_collisionPositions.m_count; i++) {
+    for (uint32_t i = 0; i < data->m_collisionPositions.count; i++) {
         C3Vector p = data->m_collisionPositions[i] * model->m_matrixF4;
         C3Vector* out = &this->m_hitVerts[i];
         float dist = dir.y * p.y + dir.x * p.x + dir.z * p.z - d;
@@ -699,7 +699,7 @@ M2HitRec* CM2Scene::HitTestCollision(const CM2Model* model, uint32_t pass, const
 
     const uint16_t* indices = data->m_collisionIndices.Data();
 
-    return this->IntersectHitTestTriangles(indices, indices + data->m_collisionIndices.m_count, 0, start, pass, rec, t, best);
+    return this->IntersectHitTestTriangles(indices, indices + data->m_collisionIndices.count, 0, start, pass, rec, t, best);
 }
 
 // VERIFY: eaeb7d7b manual
@@ -836,7 +836,7 @@ void* CM2Scene::EndHitTestCollisionWorld(const C3Vector& start, const C3Vector& 
         ray.dir.z = invLength * dz;
 
         const uint16_t* indices = data->m_collisionIndices.Data();
-        const uint16_t* indicesEnd = indices + data->m_collisionIndices.m_count;
+        const uint16_t* indicesEnd = indices + data->m_collisionIndices.count;
 
         for (; indices < indicesEnd; indices += 3) {
             float hitT;
@@ -994,7 +994,7 @@ int32_t CM2Scene::SortDoodad(uint32_t a, uint32_t b, const void* param) {
 
     uint32_t colorIndex = elementA->m_batch->m_colorIndex;
 
-    if (colorIndex < modelA->m_shared->m_data->m_colors.m_count) {
+    if (colorIndex < modelA->m_shared->m_data->m_colors.count) {
         int32_t result = memcmp(&modelA->m_colors[colorIndex].m_colorTrack.m_currentValue, &modelB->m_colors[colorIndex].m_colorTrack.m_currentValue, sizeof(C3Vector));
 
         if (result < 0) {
@@ -1150,8 +1150,8 @@ int32_t CM2Scene::SortOpaqueGeoBatches(M2Element* a, M2Element* b) {
     for (uint32_t i = 0; i < count; i++) {
         uint32_t comboA = dataA->m_textureCombos[batchA->m_textureComboIndex + i];
         uint32_t comboB = dataB->m_textureCombos[batchB->m_textureComboIndex + i];
-        CTexture* textureA = comboA >= dataA->m_textures.m_count ? nullptr : a->m_model->m_textures[comboA];
-        CTexture* textureB = comboB >= dataB->m_textures.m_count ? nullptr : b->m_model->m_textures[comboB];
+        CTexture* textureA = comboA >= dataA->textures.count ? nullptr : a->m_model->m_textures[comboA];
+        CTexture* textureB = comboB >= dataB->textures.count ? nullptr : b->m_model->m_textures[comboB];
         intptr_t result = (reinterpret_cast<intptr_t>(textureA) - reinterpret_cast<intptr_t>(textureB)) >> 2;
 
         if (result < 0) {
@@ -1183,7 +1183,7 @@ int32_t CM2Scene::SortOpaqueGeoBatches(M2Element* a, M2Element* b) {
 int32_t CM2Scene::SortOpaqueRibbons(M2Element* a, M2Element* b) {
     M2Ribbon* ribbonA = &a->m_model->m_shared->m_data->m_ribbons[a->m_index];
     M2Ribbon* ribbonB = &b->m_model->m_shared->m_data->m_ribbons[b->m_index];
-    uint32_t count = ribbonA->m_textureIndices.m_count < ribbonB->m_textureIndices.m_count ? ribbonA->m_textureIndices.m_count : ribbonB->m_textureIndices.m_count;
+    uint32_t count = ribbonA->m_textureIndices.count < ribbonB->m_textureIndices.count ? ribbonA->m_textureIndices.count : ribbonB->m_textureIndices.count;
 
     for (uint32_t i = 0; i < count; i++) {
         CTexture* textureA = a->m_model->m_textures[ribbonA->m_textureIndices[i]];
@@ -1199,11 +1199,11 @@ int32_t CM2Scene::SortOpaqueRibbons(M2Element* a, M2Element* b) {
         }
     }
 
-    if (ribbonA->m_textureIndices.m_count < ribbonB->m_textureIndices.m_count) {
+    if (ribbonA->m_textureIndices.count < ribbonB->m_textureIndices.count) {
         return -1;
     }
 
-    if (ribbonA->m_textureIndices.m_count > ribbonB->m_textureIndices.m_count) {
+    if (ribbonA->m_textureIndices.count > ribbonB->m_textureIndices.count) {
         return 1;
     }
 
@@ -1829,7 +1829,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
         M2SkinProfile* skinData = model->m_shared->m_skinData;
         int32_t optimized = optGeo != nullptr;
         int32_t depthSort = (this->m_cache->m_flags & CM2Cache::CACHE_FLAGS::CACHE_Z_FILL) && !(model->m_creationFlags & CM2Model::INSTANCE_FLAGS::INSTANCE_DISABLE_DEPTH_SORT_AND_CHILD_INHERITANCE) && (model->m_runtimeFlags & M2_FLAGS::M2_DEPTH_SORT_ALLOWED);
-        uint32_t batchCount = optGeo ? optGeo->m_batchCount : skinData->m_batches.m_count;
+        uint32_t batchCount = optGeo ? optGeo->m_batchCount : skinData->batches.count;
 
         for (uint32_t i = 0; i < batchCount; i++) {
             M2Batch* batch;
@@ -1839,7 +1839,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
                 batch = &optGeo->m_batches[i];
                 section = &optGeo->m_skinSections[batch->m_skinSectionIndex];
             } else {
-                batch = &skinData->m_batches[i];
+                batch = &skinData->batches[i];
                 section = &model->m_shared->m_skinSections[batch->m_skinSectionIndex];
 
                 if (!model->m_skinSections[batch->m_skinSectionIndex]) {
@@ -1853,7 +1853,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
 
             float alpha = model->m_alpha;
 
-            if (batch->m_colorIndex < data->m_colors.m_count) {
+            if (batch->m_colorIndex < data->m_colors.count) {
                 alpha *= model->m_colors[batch->m_colorIndex].m_alphaTrack.m_currentValue;
             }
 
@@ -2014,7 +2014,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
             }
         }
 
-        for (uint32_t i = 0; i < data->m_ribbons.m_count; i++) {
+        for (uint32_t i = 0; i < data->m_ribbons.count; i++) {
             if (model->m_ribbonEmitters[i]->IsDead()) {
                 continue;
             }
@@ -2022,7 +2022,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
             float alpha = model->m_effectiveAlpha;
             M2Ribbon* ribbon = &data->m_ribbons[i];
 
-            if (ribbon->m_alphaTrack.m_sequenceTimes.m_count) {
+            if (ribbon->m_alphaTrack.m_sequenceTimes.count) {
                 alpha *= model->m_ribbons[i].m_alphaTrack.m_currentValue;
             }
 
@@ -2114,7 +2114,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
             split = -radius <= plane.n.y * position.y + plane.n.z * position.z + plane.n.x * position.x + plane.d;
         }
 
-        for (uint32_t i = 0; i < data->m_particles.m_count; i++) {
+        for (uint32_t i = 0; i < data->particles.count; i++) {
             CParticleEmitter2* emitter = model->m_particleEmitters[i];
 
             if ((model->m_runtimeFlags & M2_FLAGS::M2_CULLED) && (emitter->m_flags & CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE)) {
@@ -2135,7 +2135,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
                 continue;
             }
 
-            M2Particle* particle = &data->m_particles[i];
+            M2Particle* particle = &data->particles[i];
             C3Vector position = particle->m_position * model->m_boneMatrices[particle->m_boneIndex];
             float depth = position.z * position.z + position.y * position.y + position.x * position.x;
 
