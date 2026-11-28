@@ -261,7 +261,7 @@ void CMapRenderChunk::FreeLayers() {
         CMapRenderChunkLayer& layer = this->m_layers[i];
         layer.diffuseTexture = nullptr;
         layer.textureId = -1;
-        layer.m_flags = SMLayer::LAYER_FLAGS::NONE;
+        layer.flags = SMLayer::LAYER_FLAGS::NONE;
 
         if (layer.blendTexture) {
             HandleClose(reinterpret_cast<HOBJECT>(layer.blendTexture));
@@ -361,8 +361,8 @@ void CMapRenderChunk::CreateLayer(CMapArea* area, SMLayer* layer, int32_t checkD
     STORM_ASSERT(m_nLayers <= 3);
 
     CMapRenderChunkLayer* renderLayer = &this->m_layers[this->m_nLayers];
-    renderLayer->m_flags = layer->flags;
-    renderLayer->m_layerIndex = this->m_nLayers;
+    renderLayer->flags = layer->flags;
+    renderLayer->layerIndex = this->m_nLayers;
 
     CMapAreaTexture* areaTexture = &area->m_textures[layer->textureId];
 
@@ -373,13 +373,13 @@ void CMapRenderChunk::CreateLayer(CMapArea* area, SMLayer* layer, int32_t checkD
     renderLayer->diffuseTexture = areaTexture->m_texture;
     renderLayer->textureId = layer->textureId;
     renderLayer->blendTexture = nullptr;
-    renderLayer->m_owner = this;
+    renderLayer->owner = this;
 
-    if (renderLayer->m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+    if (renderLayer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
         this->m_layerFlags |= RENDER_FLAGS::FLAG_UNLIT_LAYERS;
     }
 
-    if (g_theGxDevicePtr->Caps().m_texTarget[1] && g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Vertex] && g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] && (renderLayer->m_flags & SMLayer::LAYER_FLAGS::USE_CUBE_MAP_REFLECTION)) {
+    if (g_theGxDevicePtr->Caps().m_texTarget[1] && g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Vertex] && g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] && (renderLayer->flags & SMLayer::LAYER_FLAGS::USE_CUBE_MAP_REFLECTION)) {
         this->m_layerFlags |= RENDER_FLAGS::FLAG_SPECULAR;
     }
 
@@ -889,12 +889,12 @@ void CMapRenderChunk::RenderSinglePass() {
 
 // INLINED
 CMapRenderChunkLayer::CMapRenderChunkLayer() {
-    this->m_flags = SMLayer::LAYER_FLAGS::NONE;
-    this->m_layerIndex = 0;
+    this->flags = SMLayer::LAYER_FLAGS::NONE;
+    this->layerIndex = 0;
     this->diffuseTexture = nullptr;
     this->textureId = -1;
     this->blendTexture = nullptr;
-    this->m_owner = nullptr;
+    this->owner = nullptr;
 }
 
 #if defined(WOWDECOMP_ASSERTIONS)
@@ -1672,7 +1672,7 @@ void CMapRenderChunk::CreateChunkLayerTex(CMapRenderChunkLayer* layer) {
     }
 
     CMapChunk* chunk = this->m_chunks[0];
-    SMLayer* chunkLayer = &chunk->layers[static_cast<uint16_t>(layer->m_layerIndex)];
+    SMLayer* chunkLayer = &chunk->layers[static_cast<uint16_t>(layer->layerIndex)];
     uint32_t layerFlags = chunkLayer->flags;
     uint8_t* alphaData = nullptr;
 
@@ -1844,7 +1844,7 @@ void CMapRenderChunk::UpdateLayerGxTexture(EGxTexCommand cmd, uint32_t w, uint32
         return;
     }
 
-    CMapRenderChunk* renderChunk = layer->m_owner;
+    CMapRenderChunk* renderChunk = layer->owner;
     STORM_ASSERT(renderChunk);
     renderChunk->CreateChunkLayerTex(layer);
 
@@ -1907,9 +1907,9 @@ void CMapRenderChunk::AllocLayerTexture(CMapRenderChunkLayer* layer) {
     layer->blendTexture = nullptr;
 
     uint32_t bigAlpha = (CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) != 0;
-    int32_t baseLayer = bigAlpha && layer->m_layerIndex == 0;
+    int32_t baseLayer = bigAlpha && layer->layerIndex == 0;
 
-    if (!(layer->m_flags & SMLayer::LAYER_FLAGS::USE_ALPHA_MAP) && !baseLayer) {
+    if (!(layer->flags & SMLayer::LAYER_FLAGS::USE_ALPHA_MAP) && !baseLayer) {
         return;
     }
 
@@ -2258,13 +2258,13 @@ void CMapRenderChunk::RenderMultiPassAdditive(CMapRenderChunk* renderChunk) {
             GxRsSet(GxRs_TextureShader0, 0);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
             GxRsSet(GxRs_Lighting, 0);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
-            C3Vector move(World::texVect[layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK]);
-            float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->m_flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
+        if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+            C3Vector move(World::texVect[layer->flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK]);
+            float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
             move.x *= moveScale;
             move.y *= moveScale;
             move.z *= moveScale;
@@ -2296,11 +2296,11 @@ void CMapRenderChunk::RenderMultiPassAdditive(CMapRenderChunk* renderChunk) {
             GxRsSet(GxRs_TextureShader0, 1);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
             GxRsSet(GxRs_Lighting, 1);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
             GxXformSet(GxXform_Tex0, layerMatrix);
         }
     }
@@ -2336,13 +2336,13 @@ void CMapRenderChunk::RenderMultiPassAlpha(CMapRenderChunk* renderChunk) {
             GxRsSet(GxRs_TextureShader0, 0);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
             GxRsSet(GxRs_Lighting, 0);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
-            C3Vector move(World::texVect[layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK]);
-            float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->m_flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
+        if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+            C3Vector move(World::texVect[layer->flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK]);
+            float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
             move.x *= moveScale;
             move.y *= moveScale;
             move.z *= moveScale;
@@ -2367,11 +2367,11 @@ void CMapRenderChunk::RenderMultiPassAlpha(CMapRenderChunk* renderChunk) {
             GxRsSet(GxRs_TextureShader0, 1);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
             GxRsSet(GxRs_Lighting, 1);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
             GxXformSet(GxXform_Tex0, layerMatrix);
         }
     }
@@ -2417,13 +2417,13 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
             GxRsSet(GxRs_TextureShader0, 0);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
             GxRsSet(GxRs_Lighting, 0);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
-            C3Vector move(World::texVect[layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK]);
-            float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->m_flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
+        if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+            C3Vector move(World::texVect[layer->flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK]);
+            float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
             move.x *= moveScale;
             move.y *= moveScale;
             move.z *= moveScale;
@@ -2461,11 +2461,11 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
             GxRsSet(GxRs_TextureShader0, 1);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
             GxRsSet(GxRs_Lighting, 1);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
             GxXformSet(GxXform_Tex0, layerMatrix);
         }
     }
@@ -2512,13 +2512,13 @@ void CMapRenderChunk::RenderMultiPassPixelShader(CMapRenderChunk* renderChunk) {
             GxRsSet(GxRs_TextureShader0, 0);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
             GxRsSet(GxRs_Lighting, 0);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
-            C3Vector move(World::texVect[layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK]);
-            float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->m_flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
+        if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+            C3Vector move(World::texVect[layer->flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK]);
+            float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
             move.x *= moveScale;
             move.y *= moveScale;
             move.z *= moveScale;
@@ -2539,11 +2539,11 @@ void CMapRenderChunk::RenderMultiPassPixelShader(CMapRenderChunk* renderChunk) {
             GxRsSet(GxRs_TextureShader0, 1);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
             GxRsSet(GxRs_Lighting, 1);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
             GxXformSet(GxXform_Tex0, layerMatrix);
         }
     }
@@ -2580,13 +2580,13 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
         g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
             GxShaderConstantsSet(GxSh_Vertex, 25, &white.x, 1);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
-            C4Vector dir = World::texVect[layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK];
-            float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->m_flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
+        if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+            C4Vector dir = World::texVect[layer->flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK];
+            float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
             consts.m_texOffset[0].x = -(dir.x * moveScale * 0.125f);
             consts.m_texOffset[0].y = -(dir.y * moveScale * 0.125f);
             GxShaderConstantsSet(GxSh_Vertex, 13, &consts.m_texOffset[0].x, 1);
@@ -2622,11 +2622,11 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
         GxShaderConstantsSet(GxSh_Pixel, 0, s_layerChannel[i], 1);
         g_theGxDevicePtr->Draw(&renderChunk->m_batch, 1);
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
             GxShaderConstantsSet(GxSh_Vertex, 25, &consts.m_sunAmbient.x, 1);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
             consts.m_texOffset[0].x = 0.0f;
             consts.m_texOffset[0].y = 0.0f;
             GxShaderConstantsSet(GxSh_Vertex, 13, &consts.m_texOffset[0].x, 1);
@@ -2672,13 +2672,13 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShader(CMapRenderChunk* renderCh
         g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
             GxShaderConstantsSet(GxSh_Vertex, 25, &white.x, 1);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
-            C4Vector dir = World::texVect[layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK];
-            float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->m_flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
+        if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+            C4Vector dir = World::texVect[layer->flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK];
+            float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
             consts.m_texOffset[0].x = -(dir.x * moveScale * 0.125f);
             consts.m_texOffset[0].y = -(dir.y * moveScale * 0.125f);
             GxShaderConstantsSet(GxSh_Vertex, 13, &consts.m_texOffset[0].x, 1);
@@ -2697,11 +2697,11 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShader(CMapRenderChunk* renderCh
         GxShaderConstantsSet(GxSh_Pixel, 0, s_layerChannel[i], 1);
         g_theGxDevicePtr->Draw(&renderChunk->m_batch, 1);
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
             GxShaderConstantsSet(GxSh_Vertex, 25, &consts.m_sunAmbient.x, 1);
         }
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+        if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
             consts.m_texOffset[0].x = 0.0f;
             consts.m_texOffset[0].y = 0.0f;
             GxShaderConstantsSet(GxSh_Vertex, 13, &consts.m_texOffset[0].x, 1);
@@ -2729,7 +2729,7 @@ void CMapRenderChunk::RenderSinglePassPixelShader() {
         float lighting[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
 
         for (uint32_t i = 0; i < this->m_nLayers; i++) {
-            if (this->m_layers[i].m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+            if (this->m_layers[i].flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
                 lighting[i] = 0.0f;
             }
         }
@@ -2752,9 +2752,9 @@ void CMapRenderChunk::RenderSinglePassPixelShader() {
         } else {
             GxXformSet(static_cast<EGxXform>(GxXform_Tex0 + i), layerMatrix);
 
-            if (layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
-                C4Vector move = World::texVect[layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK];
-                float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->m_flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
+            if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+                C4Vector move = World::texVect[layer->flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK];
+                float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
                 move.x *= moveScale;
                 move.y *= moveScale;
                 move.z *= moveScale;
@@ -2793,7 +2793,7 @@ void CMapRenderChunk::RenderSinglePassVertexPixelShader() {
         float lighting[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
 
         for (uint32_t i = 0; i < this->m_nLayers; i++) {
-            if (this->m_layers[i].m_flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
+            if (this->m_layers[i].flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
                 lighting[i] = 0.0f;
             }
         }
@@ -2810,9 +2810,9 @@ void CMapRenderChunk::RenderSinglePassVertexPixelShader() {
         g_theGxDevicePtr->RsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
-        if (layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
-            C4Vector dir = World::texVect[layer->m_flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK];
-            float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->m_flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
+        if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+            C4Vector dir = World::texVect[layer->flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK];
+            float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
             SetTerrainTextureOffset(consts, i, -(dir.x * moveScale * 0.125f), -(dir.y * moveScale * 0.125f));
         }
     }
@@ -2824,7 +2824,7 @@ void CMapRenderChunk::RenderSinglePassVertexPixelShader() {
     g_theGxDevicePtr->Draw(&this->m_batch, 1);
 
     for (uint32_t j = 0; j < this->m_nLayers; j++) {
-        if (this->m_layers[j].m_flags & SMLayer::LAYER_FLAGS::ANIMATED) {
+        if (this->m_layers[j].flags & SMLayer::LAYER_FLAGS::ANIMATED) {
             SetTerrainTextureOffset(consts, j, 0.0f, 0.0f);
             GxShaderConstantsSet(GxSh_Vertex, 13 + j, &consts.m_texOffset[j].x, 1);
         }

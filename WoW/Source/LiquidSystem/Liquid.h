@@ -185,7 +185,7 @@ namespace Liquid {
     class CChunkVertexData : public IVertexData {
         public:
         /* 0008 */ const uint8_t* vtxData;
-        /* 000C */ uint32_t m_format; // LIQUID_VERTEX_FORMAT values in the native unsigned DWORD carrier.
+        /* 000C */ uint32_t format; // LIQUID_VERTEX_FORMAT values in the native unsigned DWORD carrier.
 
         virtual float GetHeight(uint32_t index);
         virtual uint8_t GetDepth(uint32_t index);
@@ -200,7 +200,7 @@ namespace Liquid {
         public:
         /* 0008 */ const uint8_t* dataPtr;
         /* 000C */ const SMLiquidInstance* instDesc;
-        /* 0010 */ uint32_t m_vertexCount;
+        /* 0010 */ uint32_t vertexCount;
 
         virtual float GetHeight(uint32_t index);
         virtual uint8_t GetDepth(uint32_t index);

@@ -26,23 +26,23 @@ class Protocol {
     const uint8_t* TypeInfo(uint32_t t) const;
     const uint8_t* DumpInfo(uint32_t t) const;
     const char* DumpString(const uint8_t* dumpInfo, uint32_t index) const;
-    bool HasDumpInfo() const { return m_dumpInfoSize != 0; } // (inferred)
+    bool HasDumpInfo() const { return dumpInfoSize != 0; } // (inferred)
 
     private:
     friend class Meta::Base; // Access inferred from its direct code table lookup.
     /* 0000 */ uint32_t bytecodeSize;
-    /* 0004 */ const uint8_t* m_bytecode;
-    /* 0008 */ uint32_t m_codeInfoCount;
-    /* 000C */ const void* const* m_codeInfo;
-    /* 0010 */ uint32_t m_version;
+    /* 0004 */ const uint8_t* bytecode;
+    /* 0008 */ uint32_t codeInfoCount;
+    /* 000C */ const void* const* codeInfo;
+    /* 0010 */ uint32_t version;
     /* 0014 */ uint32_t unk_0014;
     /* 0018 */ uint32_t typeIdCount;
-    /* 001C */ uint32_t m_typeInfoSize;
-    /* 0020 */ uint32_t m_dumpInfoSize;
-    /* 0024 */ const uint8_t* m_typeOffsets;
-    /* 0028 */ const uint8_t* m_typeInfo;
-    /* 002C */ const uint8_t* m_dumpOffsets;
-    /* 0030 */ const uint8_t* m_dumpInfo;
+    /* 001C */ uint32_t typeInfoSize;
+    /* 0020 */ uint32_t dumpInfoSize;
+    /* 0024 */ const uint8_t* typeOffsets;
+    /* 0028 */ const uint8_t* typeInfo;
+    /* 002C */ const uint8_t* dumpOffsets;
+    /* 0030 */ const uint8_t* dumpInfo;
 };
 
 uint32_t GetUInt32(const uint8_t*& cursor);

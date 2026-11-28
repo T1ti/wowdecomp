@@ -106,11 +106,11 @@ void CPlayerMoveQueue::FreeAll() {
 
 // INLINED
 CMovementGlobals::CMovementGlobals() {
-    this->m_movementLog = nullptr;
-    this->m_fallingLog = nullptr;
+    this->movementLog = nullptr;
+    this->fallingLog = nullptr;
     this->unknown_0110 = 0;
     this->unknown_0114 = 0;
-    this->m_movers.SetLinkOffset(offsetof(CMovementShared, m_globalUnitsLink));
+    this->movers.SetLinkOffset(offsetof(CMovementShared, m_globalUnitsLink));
     this->m_flags &= ~FLAG_INITIALIZED;
     this->m_hasTransportTime2 = 0;
 }
@@ -124,7 +124,7 @@ void MovementInitialize(const char* logFile) {
 
     CMovementGlobals* globals = MovementGetGlobals();
     STORM_ASSERT(globals);
-    SStrCopy(globals->m_logFileName, logFile, sizeof(globals->m_logFileName));
+    SStrCopy(globals->logFileName, logFile, sizeof(globals->logFileName));
 
     uint32_t now = OsGetAsyncTimeMs();
     // 12213 checks the update time before marking the globals initialized.
@@ -4488,7 +4488,7 @@ void CMovement_C::AddToMoversList() {
         CMovementGlobals* globals = MovementGetGlobals();
 
         if (globals) {
-            globals->m_movers.LinkToHead(this);
+            globals->movers.LinkToHead(this);
         }
     }
 }
@@ -5296,10 +5296,10 @@ void CMovement_C::MoveUnits(uint32_t time, uint32_t lastUpdateTime) {
         return;
     }
 
-    CMovement_C* mover = globals->m_movers.Head();
+    CMovement_C* mover = globals->movers.Head();
 
     while (mover) {
-        CMovement_C* next = globals->m_movers.Next(mover);
+        CMovement_C* next = globals->movers.Next(mover);
 
         if (mover->m_flags & MOVEMENTFLAG_SPLINE_ENABLED) {
             mover->SkipTime(time - lastUpdateTime);

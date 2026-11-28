@@ -28,20 +28,20 @@ struct MacroCommand {
 
 class MACRONODE : public TSHashObject<MACRONODE, HASHKEY_NONE> {
     public:
-    /* 0018 */ uint32_t m_id;
-    /* 001C */ uint32_t m_type; // MACRO_SET_*
-    /* 0020 */ char m_name[64];
-    /* 0060 */ char m_icon[256];
-    /* 0160 */ char m_body[1024];
+    /* 0018 */ uint32_t id;
+    /* 001C */ uint32_t type; // MACRO_SET_*
+    /* 0020 */ char name[64];
+    /* 0060 */ char icon[256];
+    /* 0160 */ char body[1024];
     /* 0560 */ uint32_t actionBarCount;
-    /* 0564 */ int32_t m_spellID;
-    /* 0568 */ int32_t m_itemID;
-    /* 056C */ int32_t m_spellFlags;
-    /* 0570 */ uint32_t m_showTooltip;
-    /* 0574 */ uint32_t m_dynamic;
-    /* 0578 */ WOWGUID m_target;
-    /* 0580 */ TSGrowableArray<MacroCommand> m_commands;
-    /* 0590 */ TSLink<MACRONODE> m_dynamicLink;
+    /* 0564 */ int32_t spellID;
+    /* 0568 */ int32_t itemID;
+    /* 056C */ int32_t spellFlags;
+    /* 0570 */ uint32_t showTooltip;
+    /* 0574 */ uint32_t dynamic;
+    /* 0578 */ WOWGUID target;
+    /* 0580 */ TSGrowableArray<MacroCommand> commands;
+    /* 0590 */ TSLink<MACRONODE> dynamicLink;
 
     MACRONODE();
     ~MACRONODE();

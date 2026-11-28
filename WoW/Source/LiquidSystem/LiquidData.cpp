@@ -119,7 +119,7 @@ uint8_t Liquid::CInstanceVertexData::GetDepth(uint32_t index) {
 
     if (instDesc->vertexFormat == LIQUID_VERTEX_HEIGHT_DEPTH) {
         STORM_ASSERT(instDesc->vtxOffset);
-        return (this->dataPtr + instDesc->vtxOffset + 4 * this->m_vertexCount)[index];
+        return (this->dataPtr + instDesc->vtxOffset + 4 * this->vertexCount)[index];
     }
 
     if (instDesc->vertexFormat != LIQUID_VERTEX_DEPTH_ONLY) {
@@ -141,7 +141,7 @@ const uint16_t* Liquid::CInstanceVertexData::GetTexCoord(uint32_t index) {
 
     if (this->instDesc->vertexFormat == LIQUID_VERTEX_HEIGHT_TEXCOORD) {
         STORM_ASSERT(instDesc->vtxOffset);
-        return reinterpret_cast<const uint16_t*>(this->dataPtr + this->instDesc->vtxOffset + 4 * (index + this->m_vertexCount));
+        return reinterpret_cast<const uint16_t*>(this->dataPtr + this->instDesc->vtxOffset + 4 * (index + this->vertexCount));
     }
 
     return Liquid::CAreaData::s_defaultTexCoord;
@@ -151,7 +151,7 @@ const uint16_t* Liquid::CInstanceVertexData::GetTexCoord(uint32_t index) {
 // OFFSET: 0x008A31E0
 Liquid::CChunkVertexData::CChunkVertexData(const uint8_t* data, uint32_t format) {
     this->vtxData = data;
-    this->m_format = format;
+    this->format = format;
 }
 
 // VERIFY: 9dcee70a manual
@@ -159,7 +159,7 @@ Liquid::CChunkVertexData::CChunkVertexData(const uint8_t* data, uint32_t format)
 float Liquid::CChunkVertexData::GetHeight(uint32_t index) {
     STORM_ASSERT(vtxData);
 
-    if (this->m_format > LIQUID_VERTEX_HEIGHT_TEXCOORD) {
+    if (this->format > LIQUID_VERTEX_HEIGHT_TEXCOORD) {
         return 0.0f;
     }
 
@@ -171,7 +171,7 @@ float Liquid::CChunkVertexData::GetHeight(uint32_t index) {
 uint8_t Liquid::CChunkVertexData::GetDepth(uint32_t index) {
     STORM_ASSERT(vtxData);
 
-    uint32_t format = this->m_format;
+    uint32_t format = this->format;
 
     if (format == LIQUID_VERTEX_HEIGHT_DEPTH || format == LIQUID_VERTEX_DEPTH_ONLY) {
         return reinterpret_cast<const SLVert*>(this->vtxData + 8 * index)->m_waterVert.depth;
@@ -185,7 +185,7 @@ uint8_t Liquid::CChunkVertexData::GetDepth(uint32_t index) {
 const uint16_t* Liquid::CChunkVertexData::GetTexCoord(uint32_t index) {
     STORM_ASSERT(vtxData);
 
-    if (this->m_format == LIQUID_VERTEX_HEIGHT_TEXCOORD) {
+    if (this->format == LIQUID_VERTEX_HEIGHT_TEXCOORD) {
         return &reinterpret_cast<const SLVert*>(this->vtxData + 8 * index)->m_magmaVert.s;
     }
 
@@ -197,5 +197,5 @@ const uint16_t* Liquid::CChunkVertexData::GetTexCoord(uint32_t index) {
 Liquid::CInstanceVertexData::CInstanceVertexData(const Liquid::CAreaData* areaData, const SMLiquidInstance* instance) {
     this->dataPtr = areaData->dataPtr;
     this->instDesc = instance;
-    this->m_vertexCount = (instance->width + 1) * (instance->height + 1);
+    this->vertexCount = (instance->width + 1) * (instance->height + 1);
 }

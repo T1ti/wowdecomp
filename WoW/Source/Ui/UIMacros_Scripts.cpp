@@ -51,7 +51,7 @@ static int32_t Script_GetNumMacros(lua_State* L) {
 static int32_t Script_GetRunningMacro(lua_State* L) {
     uint32_t id;
 
-    if (CGUIMacros::m_macroButton && (id = CGUIMacros::m_macroButton->m_id)) {
+    if (CGUIMacros::m_macroButton && (id = CGUIMacros::m_macroButton->id)) {
         lua_pushnumber(L, CGUIMacros::GetMacroIndexByID(id) + 1);
         return 1;
     }
@@ -90,7 +90,7 @@ static int32_t Script_SetMacroSpell(lua_State* L) {
         return 0;
     }
 
-    int32_t spellId = GetSpellIdByName(lua_tolstring(L, 2, nullptr), &macro->m_spellFlags);
+    int32_t spellId = GetSpellIdByName(lua_tolstring(L, 2, nullptr), &macro->spellFlags);
 
     if (!spellId) {
         spellId = -1;
@@ -99,15 +99,15 @@ static int32_t Script_SetMacroSpell(lua_State* L) {
     WOWGUID target = { 0 };
     Script_GetGUIDFromToken(lua_tolstring(L, 3, nullptr), target, false);
 
-    if (macro->m_itemID > 0 || spellId != macro->m_spellID || target != macro->m_target) {
-        macro->m_target = target;
-        macro->m_itemID = 0;
-        macro->m_spellID = spellId;
-        CGActionBar::UpdateMacro(macro->m_id);
+    if (macro->itemID > 0 || spellId != macro->spellID || target != macro->target) {
+        macro->target = target;
+        macro->itemID = 0;
+        macro->spellID = spellId;
+        CGActionBar::UpdateMacro(macro->id);
     }
 
-    if (macro->m_dynamic) {
-        macro->m_dynamic = 0;
+    if (macro->dynamic) {
+        macro->dynamic = 0;
         CGUIMacros::RemoveDynamicMacro(macro);
     }
 
@@ -131,7 +131,7 @@ static int32_t Script_GetMacroSpell(lua_State* L) {
 
     SpellRec spell;
 
-    if (g_spellDB.GetRecord(macro->m_spellID, &spell)) {
+    if (g_spellDB.GetRecord(macro->spellID, &spell)) {
         lua_pushstring(L, spell.m_name);
         lua_pushstring(L, spell.m_nameSubtext);
     } else {
@@ -223,7 +223,7 @@ static int32_t Script_RunMacroText(lua_State* L) {
     }
 
     MACRONODE macro;
-    SStrCopy(macro.m_body, lua_tolstring(L, 1, nullptr), sizeof(macro.m_body));
+    SStrCopy(macro.body, lua_tolstring(L, 1, nullptr), sizeof(macro.body));
     CGUIMacros::RunMacro(&macro, lua_tolstring(L, 2, nullptr));
     return 0;
 }
@@ -283,9 +283,9 @@ static int32_t Script_GetMacroInfo(lua_State* L) {
         return 0;
     }
 
-    lua_pushstring(L, macro->m_name);
+    lua_pushstring(L, macro->name);
     char texture[260];
-    CGUIMacros::GetFullIconPath(macro->m_id, texture, sizeof(texture));
+    CGUIMacros::GetFullIconPath(macro->id, texture, sizeof(texture));
 
     if (texture[0]) {
         lua_pushstring(L, texture);
@@ -293,7 +293,7 @@ static int32_t Script_GetMacroInfo(lua_State* L) {
         lua_pushnil(L);
     }
 
-    lua_pushstring(L, macro->m_body);
+    lua_pushstring(L, macro->body);
     return 3;
 }
 
@@ -306,7 +306,7 @@ static int32_t Script_GetMacroBody(lua_State* L) {
         return 0;
     }
 
-    lua_pushstring(L, macro->m_body);
+    lua_pushstring(L, macro->body);
     return 1;
 }
 
@@ -317,7 +317,7 @@ static int32_t Script_DeleteMacro(lua_State* L) {
         MACRONODE* macro = GetMacroFromLua(L);
 
         if (macro) {
-            CGUIMacros::DeleteMacro(macro->m_id);
+            CGUIMacros::DeleteMacro(macro->id);
         }
     }
 
@@ -335,7 +335,7 @@ static int32_t Script_EditMacro(lua_State* L) {
     MACRONODE* macro = GetMacroFromLua(L);
 
     if (macro) {
-        id = macro->m_id;
+        id = macro->id;
 
         if (id) {
             const char* name = nullptr;
@@ -399,15 +399,15 @@ static int32_t Script_SetMacroItem(lua_State* L) {
     WOWGUID target = { 0 };
     Script_GetGUIDFromToken(lua_tolstring(L, 3, nullptr), target, false);
 
-    if (macro->m_spellID > 0 || itemId != macro->m_itemID || target != macro->m_target) {
-        macro->m_target = target;
-        macro->m_itemID = itemId;
-        macro->m_spellID = (itemId != 0) - 1;
-        CGActionBar::UpdateMacro(macro->m_id);
+    if (macro->spellID > 0 || itemId != macro->itemID || target != macro->target) {
+        macro->target = target;
+        macro->itemID = itemId;
+        macro->spellID = (itemId != 0) - 1;
+        CGActionBar::UpdateMacro(macro->id);
     }
 
-    if (macro->m_dynamic) {
-        macro->m_dynamic = 0;
+    if (macro->dynamic) {
+        macro->dynamic = 0;
         CGUIMacros::RemoveDynamicMacro(macro);
     }
 
@@ -430,7 +430,7 @@ static int32_t Script_GetMacroItem(lua_State* L) {
     }
 
     WOWGUID none = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(macro->m_itemID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = g_itemDBCache.GetRecord(macro->itemID, none, nullptr, nullptr, false);
 
     if (!stats) {
         return 0;
@@ -440,7 +440,7 @@ static int32_t Script_GetMacroItem(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
     if (player) {
-        CGItem_C* item = player->m_bag.FindItemOfType(macro->m_itemID, BAG_SEARCH_NONE);
+        CGItem_C* item = player->m_bag.FindItemOfType(macro->itemID, BAG_SEARCH_NONE);
 
         if (item) {
             lua_pushstring(L, item->GetFullItemName(name, sizeof(name)));
@@ -449,8 +449,8 @@ static int32_t Script_GetMacroItem(lua_State* L) {
         }
     }
 
-    lua_pushstring(L, CGItem_C::BuildItemName(name, sizeof(name), macro->m_itemID, 0));
-    lua_pushstring(L, CGTooltip::GetItemHyperlinkString(macro->m_itemID, stats->m_quality, 0, 0, 0));
+    lua_pushstring(L, CGItem_C::BuildItemName(name, sizeof(name), macro->itemID, 0));
+    lua_pushstring(L, CGTooltip::GetItemHyperlinkString(macro->itemID, stats->m_quality, 0, 0, 0));
     return 2;
 }
 
@@ -461,7 +461,7 @@ static int32_t Script_PickupMacro(lua_State* L) {
         MACRONODE* macro = GetMacroFromLua(L);
 
         if (macro) {
-            CGGameUI::SetCursorMacro(macro->m_id);
+            CGGameUI::SetCursorMacro(macro->id);
         }
     }
 

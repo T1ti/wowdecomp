@@ -17,16 +17,16 @@ uint32_t BSN::Protocol::GetUInt32(const uint8_t*& cursor) {
 // OFFSET: 0x00889E80
 BSN::Protocol::Protocol::Protocol(const uint8_t* bytecodeData, uint32_t bytecodeSize, const void* const* codeInfoData, uint32_t codeInfoCount) {
     this->bytecodeSize = bytecodeSize;
-    this->m_codeInfoCount = codeInfoCount;
-    this->m_codeInfo = codeInfoData;
-    this->m_bytecode = bytecodeData;
+    this->codeInfoCount = codeInfoCount;
+    this->codeInfo = codeInfoData;
+    this->bytecode = bytecodeData;
 
     // 12213: "bytecodeSize >= 5 * sizeof(u32)"
     STORM_ASSERT(bytecodeSize >= 5 * sizeof(uint32_t));
     const uint8_t* bytecode = bytecodeData;
 
     uint32_t version = GetUInt32(bytecode);
-    this->m_version = version;
+    this->version = version;
     STORM_ASSERT(version == 7);
 
     this->unk_0014 = GetUInt32(bytecode);
@@ -36,27 +36,27 @@ BSN::Protocol::Protocol::Protocol(const uint8_t* bytecodeData, uint32_t bytecode
     STORM_ASSERT((size_t)codeInfoData[0] == typeIdCount);
 
     uint32_t typeInfoSize = GetUInt32(bytecode);
-    this->m_typeInfoSize = typeInfoSize;
+    this->typeInfoSize = typeInfoSize;
 
     uint32_t dumpInfoSize = GetUInt32(bytecode);
-    this->m_dumpInfoSize = dumpInfoSize;
+    this->dumpInfoSize = dumpInfoSize;
 
-    this->m_typeOffsets = bytecode;
+    this->typeOffsets = bytecode;
     const uint8_t* typeInfo = &bytecode[4 * typeIdCount];
-    this->m_typeInfo = typeInfo;
+    this->typeInfo = typeInfo;
 
     const uint8_t* dumpOffsets = &typeInfo[typeInfoSize];
 
     if (dumpOffsets == &bytecodeData[bytecodeSize]) {
-        this->m_dumpInfoSize = 0;
-        this->m_dumpOffsets = nullptr;
-        this->m_dumpInfo = nullptr;
+        this->dumpInfoSize = 0;
+        this->dumpOffsets = nullptr;
+        this->dumpInfo = nullptr;
     } else {
         STORM_ASSERT(dumpInfoSize != 0);
-        this->m_dumpInfo = &dumpOffsets[4 * typeIdCount];
-        this->m_dumpOffsets = dumpOffsets;
+        this->dumpInfo = &dumpOffsets[4 * typeIdCount];
+        this->dumpOffsets = dumpOffsets;
 #if defined(WOWDECOMP_ASSERTIONS)
-        bytecode = this->m_dumpInfo + dumpInfoSize;
+        bytecode = this->dumpInfo + dumpInfoSize;
         STORM_ASSERT(bytecode == bytecodeData + bytecodeSize);
 #endif
     }
@@ -67,11 +67,11 @@ BSN::Protocol::Protocol::Protocol(const uint8_t* bytecodeData, uint32_t bytecode
 const uint8_t* BSN::Protocol::Protocol::TypeInfo(uint32_t t) const {
     STORM_ASSERT(t < typeIdCount);
 
-    const uint8_t* cursor = &this->m_typeOffsets[4 * t];
+    const uint8_t* cursor = &this->typeOffsets[4 * t];
     uint32_t offset = GetUInt32(cursor);
     STORM_ASSERT(offset < bytecodeSize);
 
-    return &this->m_bytecode[offset];
+    return &this->bytecode[offset];
 }
 
 // VERIFY: de035afd auto
@@ -79,11 +79,11 @@ const uint8_t* BSN::Protocol::Protocol::TypeInfo(uint32_t t) const {
 const uint8_t* BSN::Protocol::Protocol::DumpInfo(uint32_t t) const {
     STORM_ASSERT(t < typeIdCount);
 
-    if (!this->m_dumpInfoSize) {
+    if (!this->dumpInfoSize) {
         return nullptr;
     }
 
-    const uint8_t* cursor = &this->m_dumpOffsets[4 * t];
+    const uint8_t* cursor = &this->dumpOffsets[4 * t];
     uint32_t offset = GetUInt32(cursor);
     STORM_ASSERT(offset < bytecodeSize);
 
@@ -91,13 +91,13 @@ const uint8_t* BSN::Protocol::Protocol::DumpInfo(uint32_t t) const {
         return nullptr;
     }
 
-    return &this->m_bytecode[offset];
+    return &this->bytecode[offset];
 }
 
 // VERIFY: 0f8cdc61 auto
 // OFFSET: 0x0088A000
 const char* BSN::Protocol::Protocol::DumpString(const uint8_t* dumpInfo, uint32_t index) const {
-    if (!this->m_dumpInfoSize || !dumpInfo) {
+    if (!this->dumpInfoSize || !dumpInfo) {
         return "";
     }
 
@@ -109,5 +109,5 @@ const char* BSN::Protocol::Protocol::DumpString(const uint8_t* dumpInfo, uint32_
         return nullptr;
     }
 
-    return reinterpret_cast<const char*>(&this->m_bytecode[offset]);
+    return reinterpret_cast<const char*>(&this->bytecode[offset]);
 }

@@ -15,13 +15,13 @@ class CMovementGlobals {
         FLAG_INITIALIZED = 0x1, // Set by MovementInitialize; lastUpdateTime is valid.
     };
 
-    /* 0000 */ char m_logFileName [260];
-    /* 0104 */ FILE* m_movementLog;
-    /* 0108 */ FILE* m_fallingLog;
+    /* 0000 */ char logFileName [260];
+    /* 0104 */ FILE* movementLog;
+    /* 0108 */ FILE* fallingLog;
     /* 010C */ uint32_t unknown_010C;
     /* 0110 */ uint32_t unknown_0110;
     /* 0114 */ uint32_t unknown_0114;
-    /* 0118 */ TSList<CMovement_C, TSGetExplicitLink<CMovement_C> > m_movers;
+    /* 0118 */ TSList<CMovement_C, TSGetExplicitLink<CMovement_C> > movers;
     /* 0124 */ uint32_t m_flags; // FLAGS
     private:
     /* 0128 */ uint32_t lastUpdateTime;

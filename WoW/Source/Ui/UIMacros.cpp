@@ -29,7 +29,7 @@
 #include "WoW/Source/Ui/MacroConditions.h"
 
 // STATIC: 0x00ACE2A0
-static TSExplicitList<MACRONODE, offsetof(MACRONODE, m_dynamicLink)> s_dynamicMacros;
+static TSExplicitList<MACRONODE, offsetof(MACRONODE, dynamicLink)> s_dynamicMacros;
 
 // STATIC: 0x00BEAE20
 uint32_t CGUIMacros::m_sortedMacros[NUM_SORTED_MACRO_SLOTS];
@@ -91,7 +91,7 @@ int32_t CGUIMacros::GetMacroIndexByID(uint32_t id) {
 // VERIFY: 3cc88c82 auto
 // OFFSET: 0x005660E0
 void MACRONODE::IncrementActionBarCount() {
-    if (this->m_dynamic && !this->actionBarCount) {
+    if (this->dynamic && !this->actionBarCount) {
         s_dynamicMacros.LinkToTail(this);
     }
 
@@ -105,7 +105,7 @@ void MACRONODE::DecrementActionBarCount() {
 
     this->actionBarCount--;
 
-    if (this->m_dynamic && !this->actionBarCount) {
+    if (this->dynamic && !this->actionBarCount) {
         s_dynamicMacros.UnlinkNode(this);
     }
 }
@@ -114,8 +114,8 @@ void MACRONODE::DecrementActionBarCount() {
 // OFFSET: 0x00566160
 void CGUIMacros::UpdateMacroSpells() {
     for (MACRONODE* macro = s_macros.m_fulllist.Head(); macro; macro = s_macros.m_fulllist.Next(macro)) {
-        if (macro->m_spellID < 0 && macro->FindSpellID()) {
-            CGActionBar::UpdateMacro(macro->m_id);
+        if (macro->spellID < 0 && macro->FindSpellID()) {
+            CGActionBar::UpdateMacro(macro->id);
         }
     }
 }
@@ -130,7 +130,7 @@ int32_t CGUIMacros::GetSortedIndexByName(const char* name) {
     }
 
     for (int32_t i = 0; i < NUM_SORTED_MACRO_SLOTS; i++) {
-        if (CGUIMacros::m_sortedMacros[i] == macro->m_id) {
+        if (CGUIMacros::m_sortedMacros[i] == macro->id) {
             return i;
         }
     }
@@ -143,7 +143,7 @@ int32_t CGUIMacros::GetSortedIndexByName(const char* name) {
 void CGUIMacros::UpdateDynamicMacros() {
     for (MACRONODE* macro = s_dynamicMacros.Head(); macro; macro = s_dynamicMacros.Next(macro)) {
         if (macro->FindSpellID()) {
-            CGActionBar::UpdateMacro(macro->m_id);
+            CGActionBar::UpdateMacro(macro->id);
         }
     }
 }
@@ -180,27 +180,27 @@ void CGUIMacros::GetFullIconPath(uint32_t id, char* buffer, uint32_t size) {
         return;
     }
 
-    if (macro->m_dynamic && !macro->actionBarCount) {
+    if (macro->dynamic && !macro->actionBarCount) {
         macro->FindSpellID();
     }
 
-    if (!SStrCmp(macro->m_icon, "INV_Misc_QuestionMark", STORM_MAX_STR)) {
-        if (macro->m_itemID) {
+    if (!SStrCmp(macro->icon, "INV_Misc_QuestionMark", STORM_MAX_STR)) {
+        if (macro->itemID) {
             WOWGUID none = WOWGUID();
-            ItemStats_C* stats = g_itemDBCache.GetRecord(macro->m_itemID, none, nullptr, nullptr, false);
+            ItemStats_C* stats = g_itemDBCache.GetRecord(macro->itemID, none, nullptr, nullptr, false);
             int32_t displayId = stats ? stats->m_displayId : 0;
             CGItem_C::GetInventoryArtPath(buffer, size, displayId);
             return;
         }
 
-        if (macro->m_spellID) {
+        if (macro->spellID) {
             SpellRec spell;
 
-            if (g_spellDB.GetRecord(macro->m_spellID, &spell)) {
+            if (g_spellDB.GetRecord(macro->spellID, &spell)) {
                 int32_t iconId = spell.m_spellIconID;
 
                 if (spell.m_activeIconID) {
-                    CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(macro->m_spellFlags ? CGPetInfo::GetPet(0) : ClntObjMgrGetActivePlayer(), TYPE_UNIT, __FILE__, __LINE__));
+                    CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(macro->spellFlags ? CGPetInfo::GetPet(0) : ClntObjMgrGetActivePlayer(), TYPE_UNIT, __FILE__, __LINE__));
 
                     if (unit) {
                         uint32_t count = unit->GetAuraCount();
@@ -224,7 +224,7 @@ void CGUIMacros::GetFullIconPath(uint32_t id, char* buffer, uint32_t size) {
         }
     }
 
-    SStrPrintf(buffer, size, "%s%s", s_macroIconPath, macro->m_icon);
+    SStrPrintf(buffer, size, "%s%s", s_macroIconPath, macro->icon);
 }
 
 // VERIFY: ee9d285c manual
@@ -235,7 +235,7 @@ MACRONODE* CGUIMacros::FindMacro(const char* name) {
     }
 
     for (MACRONODE* macro = s_macros.m_fulllist.Head(); macro; macro = s_macros.m_fulllist.Next(macro)) {
-        if (!SStrCmpI(name, macro->m_name, STORM_MAX_STR)) {
+        if (!SStrCmpI(name, macro->name, STORM_MAX_STR)) {
             return macro;
         }
     }
@@ -296,7 +296,7 @@ static int32_t QSortIcons(const void* a, const void* b) {
 // VERIFY: 2e63df8f auto
 // OFFSET: 0x00564A80
 static int32_t QSortMacrosByName(const void* a, const void* b) {
-    return SStrCmpI((*static_cast<MACRONODE* const*>(a))->m_name, (*static_cast<MACRONODE* const*>(b))->m_name, STORM_MAX_STR);
+    return SStrCmpI((*static_cast<MACRONODE* const*>(a))->name, (*static_cast<MACRONODE* const*>(b))->name, STORM_MAX_STR);
 }
 
 // VERIFY: b423fecf manual
@@ -475,16 +475,16 @@ MACRONODE::~MACRONODE() {
 // VERIFY: 3c4c57e8 auto
 // OFFSET: 0x00565BA0
 MACRONODE::MACRONODE() {
-    this->m_name[0] = '\0';
-    this->m_icon[0] = '\0';
-    this->m_body[0] = '\0';
+    this->name[0] = '\0';
+    this->icon[0] = '\0';
+    this->body[0] = '\0';
     this->actionBarCount = 0;
-    this->m_spellID = 0;
-    this->m_itemID = 0;
-    this->m_spellFlags = 0;
-    this->m_showTooltip = 0;
-    this->m_dynamic = 0;
-    this->m_target = WOWGUID();
+    this->spellID = 0;
+    this->itemID = 0;
+    this->spellFlags = 0;
+    this->showTooltip = 0;
+    this->dynamic = 0;
+    this->target = WOWGUID();
 }
 
 // VERIFY: 31c32426 auto
@@ -501,12 +501,12 @@ uint32_t GetNumMacroIcons() {
 // OFFSET: 0x00565C40
 int32_t MACRONODE::Parse() {
     lua_State* L = FrameScript_GetContext();
-    this->m_showTooltip = 0;
-    this->m_dynamic = 0;
-    this->m_commands.SetCount(0);
+    this->showTooltip = 0;
+    this->dynamic = 0;
+    this->commands.SetCount(0);
 
-    const char* cursor = this->m_body;
-    const char* end = this->m_body + SStrLen(this->m_body);
+    const char* cursor = this->body;
+    const char* end = this->body + SStrLen(this->body);
     MacroSubstring line = { nullptr, nullptr };
     MacroSubstring command = { nullptr, nullptr };
     MacroSubstring args = { nullptr, nullptr };
@@ -563,7 +563,7 @@ int32_t MACRONODE::Parse() {
             }
 
             if (static_cast<size_t>(command.m_end - command.m_start) >= 12 && !SStrCmp(command.m_start + 5, "tooltip", 7)) {
-                this->m_showTooltip = 1;
+                this->showTooltip = 1;
             }
 
             type = MacroCommand::SHOW;
@@ -582,7 +582,7 @@ int32_t MACRONODE::Parse() {
         const char* c = args.m_start;
 
         if (type == MacroCommand::CAST_SEQUENCE || *c == '[') {
-            this->m_dynamic = 1;
+            this->dynamic = 1;
         } else {
             if (type == MacroCommand::EQUIP_TO_SLOT && c < args.m_end) {
                 while (*c >= '0' && *c <= '9') {
@@ -597,20 +597,20 @@ int32_t MACRONODE::Parse() {
             }
 
             if (*c >= '0' && *c <= '9') {
-                this->m_dynamic = 1;
+                this->dynamic = 1;
             }
         }
 
-        MacroCommand* entry = this->m_commands.New();
+        MacroCommand* entry = this->commands.New();
         entry->m_type = type;
         entry->m_text = args;
 
-        if (type == MacroCommand::SHOW || !this->m_dynamic) {
+        if (type == MacroCommand::SHOW || !this->dynamic) {
             break;
         }
     }
 
-    if (this->m_dynamic && static_cast<int32_t>(this->actionBarCount) > 0) {
+    if (this->dynamic && static_cast<int32_t>(this->actionBarCount) > 0) {
         s_dynamicMacros.LinkToTail(this);
     } else {
         s_dynamicMacros.UnlinkNode(this);
@@ -629,8 +629,8 @@ void CGUIMacros::CountActionBarSlots(MACRONODE* macro) {
         uint32_t action = CGActionBar::m_slotActions[slot];
         uint32_t id = action && (action & CGActionBar::ACTION_MASK::ACTION_MASK_TAG) == CGActionBar::ACTION_TAG::ACTION_TAG_MACRO ? action & CGActionBar::ACTION_MASK::ACTION_MASK_MACRO_ID : 0;
 
-        if (id == macro->m_id) {
-            if (macro->m_dynamic && !macro->actionBarCount) {
+        if (id == macro->id) {
+            if (macro->dynamic && !macro->actionBarCount) {
                 s_dynamicMacros.LinkToTail(macro);
             }
 
@@ -649,7 +649,7 @@ void CGUIMacros::SortMacros() {
         MACRONODE** out = sorted;
 
         for (MACRONODE* macro = s_macros.m_fulllist.Head(); macro; macro = s_macros.m_fulllist.Next(macro)) {
-            if (macro->m_type == type) {
+            if (macro->type == type) {
                 *out++ = macro;
             }
         }
@@ -657,7 +657,7 @@ void CGUIMacros::SortMacros() {
         qsort(sorted, CGUIMacros::m_numMacros[type], sizeof(MACRONODE*), QSortMacrosByName);
 
         for (uint32_t i = 0; i < CGUIMacros::m_numMacros[type]; i++) {
-            CGUIMacros::m_sortedMacros[type * MAX_ACCOUNT_MACROS + i] = sorted[i]->m_id;
+            CGUIMacros::m_sortedMacros[type * MAX_ACCOUNT_MACROS + i] = sorted[i]->id;
         }
     }
 
@@ -667,8 +667,8 @@ void CGUIMacros::SortMacros() {
 // VERIFY: 18506b38 auto
 // OFFSET: 0x005663A0
 int32_t CGUIMacros::SetMacroBody(MACRONODE* macro, const char* body) {
-    SStrCopy(macro->m_body, body, sizeof(macro->m_body));
-    char* cursor = macro->m_body;
+    SStrCopy(macro->body, body, sizeof(macro->body));
+    char* cursor = macro->body;
     int32_t chars;
 
     for (uint32_t i = 0; sgetu8(reinterpret_cast<const uint8_t*>(cursor), &chars) != 0xFFFFFFFF && i < 256; i++) {
@@ -691,11 +691,11 @@ void CGUIMacros::EditMacro(uint32_t id, const char* name, const char* icon, cons
     }
 
     if (name) {
-        SStrCopy(macro->m_name, name, sizeof(macro->m_name));
+        SStrCopy(macro->name, name, sizeof(macro->name));
     }
 
     if (icon) {
-        SStrCopy(macro->m_icon, icon, sizeof(macro->m_icon));
+        SStrCopy(macro->icon, icon, sizeof(macro->icon));
     }
 
     if (body) {
@@ -717,7 +717,7 @@ void CGUIMacros::DeleteMacro(uint32_t id) {
         return;
     }
 
-    CGUIMacros::m_numMacros[macro->m_type]--;
+    CGUIMacros::m_numMacros[macro->type]--;
     s_macros.Delete(macro);
     CGUIMacros::m_saveMacros = 1;
     CGActionBar::RemoveMacroActions(id);
@@ -768,7 +768,7 @@ void CGUIMacros::LoadMacrosCallback(HOSFILE localFile, HOSFILE cacheFile, void* 
     uint32_t type = (flag >> 16) - 1;
 
     for (MACRONODE* macro = s_macros.m_fulllist.Head(); macro; ) {
-        if (macro->m_type == type) {
+        if (macro->type == type) {
             macro = s_macros.DeleteNode(macro);
         } else {
             macro = s_macros.m_fulllist.Next(macro);
@@ -849,16 +849,16 @@ void CGUIMacros::LoadMacrosCallback(HOSFILE localFile, HOSFILE cacheFile, void* 
                     token[63] = '\0';
 
                     current = s_macros.New(id, HASHKEY_NONE(), 0, 0);
-                    current->m_id = id;
-                    current->m_type = type;
-                    SStrCopy(current->m_name, token, sizeof(current->m_name));
+                    current->id = id;
+                    current->type = type;
+                    SStrCopy(current->name, token, sizeof(current->name));
                     body[0] = '\0';
 
                     SStrTokenize(&tokens, token, sizeof(token), " \"\r\n", nullptr);
 
                     if (token[0]) {
                         token[255] = '\0';
-                        SStrCopy(current->m_icon, token, sizeof(current->m_icon));
+                        SStrCopy(current->icon, token, sizeof(current->icon));
                     }
                 } while (cursor && *cursor);
             }
@@ -910,7 +910,7 @@ void CGUIMacros::RunMacro(MACRONODE* macro, const char* button) {
 
     CGUIMacros::m_macroButton = macro;
     CGUIMacros::m_macroRunning = button;
-    const char* text = macro->m_body;
+    const char* text = macro->body;
 
     if (text) {
         do {
@@ -940,13 +940,13 @@ int32_t MACRONODE::FindSpellID() {
     MacroSubstring target = { nullptr, nullptr };
     int32_t itemId = 0;
     int32_t spellId = 0;
-    uint32_t count = this->m_commands.Count();
+    uint32_t count = this->commands.Count();
 
     if (count) {
         uint32_t index;
 
         for (index = 0; index < count; index++) {
-            MacroCommand& command = this->m_commands.m_data[index];
+            MacroCommand& command = this->commands.m_data[index];
             text.m_start = command.m_text.m_start;
             text.m_end = command.m_text.m_end;
 
@@ -960,7 +960,7 @@ int32_t MACRONODE::FindSpellID() {
         }
 
         if (index < count) {
-            MacroCommand::TYPE type = this->m_commands.m_data[index].m_type;
+            MacroCommand::TYPE type = this->commands.m_data[index].m_type;
 
             if (type == MacroCommand::CAST_OR_USE_RANDOM) {
                 text.SetText(text.m_start, text.m_end, ',', nullptr);
@@ -986,10 +986,10 @@ int32_t MACRONODE::FindSpellID() {
                 if (itemId) {
                     spellId = 0;
                 } else {
-                    MacroCommand::TYPE commandType = this->m_commands.m_data[index].m_type;
+                    MacroCommand::TYPE commandType = this->commands.m_data[index].m_type;
 
                     if (commandType != MacroCommand::EQUIP && commandType != MacroCommand::EQUIP_TO_SLOT) {
-                        spellId = GetSpellIdByName(name, &this->m_spellFlags);
+                        spellId = GetSpellIdByName(name, &this->spellFlags);
                     }
                 }
 
@@ -1058,10 +1058,10 @@ int32_t MACRONODE::FindSpellID() {
         Script_GetGUIDFromToken(token, guid, false);
     }
 
-    if (itemId != this->m_itemID || spellId != this->m_spellID || guid != this->m_target) {
-        this->m_spellID = spellId;
-        this->m_itemID = itemId;
-        this->m_target = guid;
+    if (itemId != this->itemID || spellId != this->spellID || guid != this->target) {
+        this->spellID = spellId;
+        this->itemID = itemId;
+        this->target = guid;
         return 1;
     }
 
@@ -1106,8 +1106,8 @@ void CGUIMacros::SaveMacrosCallback(HOSFILE localFile, HOSFILE cacheFile, void* 
     for (uint32_t i = 0; i < CGUIMacros::m_numMacros[set]; i++) {
         MACRONODE* macro = s_macros.Ptr(CGUIMacros::m_sortedMacros[MAX_ACCOUNT_MACROS * set + i], HASHKEY_NONE());
         char text[1536];
-        SStrPrintf(text, sizeof(text), "MACRO %d \"%s\" %s\r\n", macro->m_id, macro->m_name, macro->m_icon);
-        const char* body = macro->m_body;
+        SStrPrintf(text, sizeof(text), "MACRO %d \"%s\" %s\r\n", macro->id, macro->name, macro->icon);
+        const char* body = macro->body;
 
         while (body && *body) {
             char line[1024];
@@ -1153,12 +1153,12 @@ uint32_t CGUIMacros::CreateMacro(const char* name, const char* icon, const char*
     STORM_ASSERT(!s_macros.Ptr(id, HASHKEY_NONE())); // 12213: "!m_macros.Ptr(id, HASHKEY_NONE())"
     HASHKEY_NONE key;
     MACRONODE* macro = s_macros.New(id, key, 0, 0);
-    macro->m_id = id;
-    macro->m_type = type;
-    SStrCopy(macro->m_name, name, sizeof(macro->m_name));
+    macro->id = id;
+    macro->type = type;
+    SStrCopy(macro->name, name, sizeof(macro->name));
 
     if (icon) {
-        SStrCopy(macro->m_icon, icon, sizeof(macro->m_icon));
+        SStrCopy(macro->icon, icon, sizeof(macro->icon));
     }
 
     if (body) {
@@ -1170,8 +1170,8 @@ uint32_t CGUIMacros::CreateMacro(const char* name, const char* icon, const char*
     CGUIMacros::SortMacros();
     CGUIMacros::CountActionBarSlots(macro);
 
-    if (macro->m_itemID > 0 || macro->m_spellID > 0) {
-        CGActionBar::UpdateMacro(macro->m_id);
+    if (macro->itemID > 0 || macro->spellID > 0) {
+        CGActionBar::UpdateMacro(macro->id);
     }
 
     return id;

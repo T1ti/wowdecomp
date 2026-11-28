@@ -231,8 +231,8 @@ CSimpleFrame* Create_SimpleFrame(CSimpleFrame* parent) {
 HashedNode::~HashedNode() {
     STORM_ASSERT(!this->busy);
 
-    if (this->m_node) {
-        delete this->m_node;
+    if (this->node) {
+        delete this->node;
     }
 }
 
@@ -259,10 +259,10 @@ XMLNode* FrameXML_AcquireHashNode(const char* name, const char*& taint, bool& lo
     }
 
     locked = hashed->busy;
-    taint = hashed->m_taint;
+    taint = hashed->taint;
     hashed->busy = true;
 
-    return hashed->m_node;
+    return hashed->node;
 }
 
 // VERIFY: e53052f6 auto
@@ -330,7 +330,7 @@ CSimpleFrame* FrameXML_CreateFrame(XMLNode* node, CSimpleFrame* parent, CStatus*
                 HashedNode* hashed = s_virtualNodes.Ptr(inheritName);
 
                 if (hashed) {
-                    current = hashed->m_node;
+                    current = hashed->node;
                     bool locked = hashed->busy;
                     hashed->busy = true;
 
@@ -385,20 +385,20 @@ void FrameXML_StoreHashNode(XMLNode* node, const char* name, const char* taint, 
     HashedNode* hashed = s_virtualNodes.Ptr(name);
 
     if (hashed) {
-        if (!hashed->m_taint || taint) {
+        if (!hashed->taint || taint) {
             status->Add(STATUS_WARNING, "Virtual object named %s already exists", name);
             return;
         }
 
-        if (hashed->m_node) {
-            delete hashed->m_node;
+        if (hashed->node) {
+            delete hashed->node;
         }
     } else {
         hashed = s_virtualNodes.New(name, 0, 0);
     }
 
-    hashed->m_node = node;
-    hashed->m_taint = taint;
+    hashed->node = node;
+    hashed->taint = taint;
     node->Detach();
 
     if (s_debugLevel > 0) {

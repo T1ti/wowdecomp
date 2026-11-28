@@ -46,9 +46,9 @@ float __stdcall CMovementShared::CalcFallDistance(float time, int32_t safeFall, 
 void CMovementShared::StopAllLogging() {
     CMovementGlobals* globals = MovementGetGlobals();
 
-    if (globals && globals->m_movementLog) {
-        fclose(globals->m_movementLog);
-        globals->m_movementLog = nullptr;
+    if (globals && globals->movementLog) {
+        fclose(globals->movementLog);
+        globals->movementLog = nullptr;
     }
 }
 

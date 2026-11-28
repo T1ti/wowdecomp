@@ -11,7 +11,7 @@ class CDynTable : protected CMemBlock {
     protected:
     CDynTable(uint32_t capacity, uint32_t chunk, const char* name)
         : CMemBlock(sizeof(T) * capacity, 0, name, SLOG_OBJECT),
-          m_chunk(chunk), m_capacity(capacity), iused(0) {
+          chunk(chunk), capacity(capacity), iused(0) {
     }
 
     uint32_t Used() const {
@@ -32,23 +32,23 @@ class CDynTable : protected CMemBlock {
     bool Grow() {
         STORM_ASSERT(this->IsValid());
 
-        if (this->iused + 1 > this->m_capacity) {
-            uint32_t grow = this->m_chunk;
+        if (this->iused + 1 > this->capacity) {
+            uint32_t grow = this->chunk;
 
             if (!grow) {
                 return false;
             }
 
-            uint32_t needed = this->iused - this->m_capacity + 1;
+            uint32_t needed = this->iused - this->capacity + 1;
             if (grow <= needed) {
                 grow = needed;
             }
 
-            if (!this->Resize(sizeof(T) * (grow + this->m_capacity), true)) {
+            if (!this->Resize(sizeof(T) * (grow + this->capacity), true)) {
                 return false;
             }
 
-            this->m_capacity += grow;
+            this->capacity += grow;
         }
 
         this->iused++;
@@ -76,8 +76,8 @@ class CDynTable : protected CMemBlock {
     }
 
     private:
-    /* 0014 */ uint32_t m_chunk;
-    /* 0018 */ uint32_t m_capacity;
+    /* 0014 */ uint32_t chunk;
+    /* 0018 */ uint32_t capacity;
     /* 001C */ uint32_t iused;
 };
 

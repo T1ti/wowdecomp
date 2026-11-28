@@ -7078,32 +7078,32 @@ int32_t CGTooltip::SetMacro(uint32_t macroId) {
         return 0;
     }
 
-    uint32_t dynamic = macro->m_dynamic;
+    uint32_t dynamic = macro->dynamic;
 
-    if (macro->m_showTooltip) {
-        if (macro->m_itemID) {
+    if (macro->showTooltip) {
+        if (macro->itemID) {
             uint32_t duration = 0;
             uint32_t start = 0;
             uint32_t enable = 0;
-            CGItem_C* enchantItem = CGActionBar::FindUseEnchantItemPtr(macro->m_itemID);
+            CGItem_C* enchantItem = CGActionBar::FindUseEnchantItemPtr(macro->itemID);
 
             if (enchantItem) {
                 Spell_C_GetItemCooldown(enchantItem, &duration, &start, &enable);
             } else {
-                Spell_C_GetItemCooldown(macro->m_itemID, &duration, &start, &enable);
+                Spell_C_GetItemCooldown(macro->itemID, &duration, &start, &enable);
             }
 
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
             CGItem_C* item;
 
-            if (player && (item = player->m_bag.FindItemOfType(macro->m_itemID, BAG_SEARCH_NONE))) {
+            if (player && (item = player->m_bag.FindItemOfType(macro->itemID, BAG_SEARCH_NONE))) {
                 this->m_itemLinkInfo.Clear();
                 this->m_itemLinkInfo.m_cooldown = enable && start && duration ? duration + start - OsGetAsyncTimeMs() : 0;
                 WOWGUID none = { 0 };
-                ItemStats_C* stats = g_itemDBCache.GetRecord(macro->m_itemID, none, nullptr, nullptr, false);
+                ItemStats_C* stats = g_itemDBCache.GetRecord(macro->itemID, none, nullptr, nullptr, false);
 
                 if (stats && stats->m_spellCharges[0] != -1 && stats->m_spellCharges[0]) {
-                    this->m_itemLinkInfo.m_spellCharges = player->m_bag.GetItemTypeCharges(macro->m_itemID, BAG_SEARCH_NONE);
+                    this->m_itemLinkInfo.m_spellCharges = player->m_bag.GetItemTypeCharges(macro->itemID, BAG_SEARCH_NONE);
                 }
 
                 WOWGUID guid = item->m_obj->m_guid;
@@ -7111,14 +7111,14 @@ int32_t CGTooltip::SetMacro(uint32_t macroId) {
             }
 
             WOWGUID none = { 0 };
-            return this->SetItem(macro->m_itemID, &none, &none, 0, 0, 0, 0, WOWGUID(), 0, nullptr, 0, nullptr, 0, 0, 0) | dynamic;
+            return this->SetItem(macro->itemID, &none, &none, 0, 0, 0, 0, WOWGUID(), 0, nullptr, 0, nullptr, 0, 0, 0) | dynamic;
         }
 
-        if (macro->m_spellID) {
+        if (macro->spellID) {
             uint32_t duration = 0;
             uint32_t start = 0;
             uint32_t enable = 0;
-            Spell_C_GetSpellCooldown(macro->m_spellID, macro->m_spellFlags, &duration, &start, &enable);
+            Spell_C_GetSpellCooldown(macro->spellID, macro->spellFlags, &duration, &start, &enable);
             int32_t brief = 1;
             CVar* uber = CVar::Lookup("UberTooltips");
 
@@ -7127,14 +7127,14 @@ int32_t CGTooltip::SetMacro(uint32_t macroId) {
             }
 
             if (!enable || !start || !duration) {
-                return this->SetSpell(macro->m_spellID, brief, 0, 0, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0) | dynamic;
+                return this->SetSpell(macro->spellID, brief, 0, 0, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0) | dynamic;
             }
 
-            return this->SetSpell(macro->m_spellID, brief, start + duration - OsGetAsyncTimeMs(), 0, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0) | dynamic;
+            return this->SetSpell(macro->spellID, brief, start + duration - OsGetAsyncTimeMs(), 0, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0) | dynamic;
         }
     }
 
-    this->AddLine(macro->m_name, nullptr, textColor, textColor, 0);
+    this->AddLine(macro->name, nullptr, textColor, textColor, 0);
     this->Show();
     return 0;
 }

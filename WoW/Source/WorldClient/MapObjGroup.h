@@ -153,10 +153,10 @@ class VBBList {
     public:
     class Block {
         public:
-        /* 0000 */ TSLink<VBBList::Block> m_link;
+        /* 0000 */ TSLink<VBBList::Block> link;
         /* 0008 */ float unused_0008;
-        /* 000C */ uint32_t m_offset;
-        /* 0010 */ uint32_t m_capacity;
+        /* 000C */ uint32_t offset;
+        /* 0010 */ uint32_t capacity;
         /* 0014 */ CGxPool* bufPool;
         /* 0018 */ CGxBuf* buf;
         /* 001C */ VBBList::Block** clientPtr;
@@ -165,11 +165,11 @@ class VBBList {
     };
 
     /* 0000 */ int32_t singlePool;
-    /* 0004 */ EGxPoolTarget m_target;
-    /* 0008 */ EGxPoolUsage m_usage;
+    /* 0004 */ EGxPoolTarget target;
+    /* 0008 */ EGxPoolUsage usage;
     /* 000C */ CGxPool* pool;
-    /* 0010 */ TSExplicitList<VBBList::Block, offsetof(VBBList::Block, m_link)> unk_0010;
-    /* 001C */ TSExplicitList<VBBList::Block, offsetof(VBBList::Block, m_link)> unk_001C;
+    /* 0010 */ TSExplicitList<VBBList::Block, offsetof(VBBList::Block, link)> unk_0010;
+    /* 001C */ TSExplicitList<VBBList::Block, offsetof(VBBList::Block, link)> unk_001C;
 
     void Destroy();
     VBBList::Block* AllocBlock();

@@ -189,7 +189,7 @@ int32_t MovementIdleMoveUnits(const void* data, void* param) {
     if (elapsed > 0) {
         MovementMoveTransports(now, elapsed);
 
-        if (globals->m_movers.Head()) {
+        if (globals->movers.Head()) {
             CMovement_C::MoveUnits(now, globals->GetLastUpdateTime());
         }
 

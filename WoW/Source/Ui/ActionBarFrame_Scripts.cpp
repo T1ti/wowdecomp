@@ -257,7 +257,7 @@ static int32_t Script_GetActionText(lua_State* L) {
             MACRONODE* macro = CGUIMacros::GetMacroByID(action & CGActionBar::ACTION_MASK::ACTION_MASK_MACRO_ID);
 
             if (macro) {
-                lua_pushstring(L, macro->m_name);
+                lua_pushstring(L, macro->name);
                 return 1;
             }
         } else if ((action & CGActionBar::ACTION_MASK::ACTION_MASK_TAG) == CGActionBar::ACTION_TAG::ACTION_TAG_EQUIPMENT_SET) {

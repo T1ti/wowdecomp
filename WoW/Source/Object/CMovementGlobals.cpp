@@ -4,15 +4,15 @@
 // VERIFY: 9f9d453f manual
 // OFFSET: 0x006EC000
 CMovementGlobals::~CMovementGlobals() {
-    if (this->m_movementLog) {
-        fclose(this->m_movementLog);
+    if (this->movementLog) {
+        fclose(this->movementLog);
     }
 
-    this->m_movementLog = nullptr;
+    this->movementLog = nullptr;
 
-    if (this->m_fallingLog) {
-        fclose(this->m_fallingLog);
+    if (this->fallingLog) {
+        fclose(this->fallingLog);
     }
 
-    this->m_fallingLog = nullptr;
+    this->fallingLog = nullptr;
 }

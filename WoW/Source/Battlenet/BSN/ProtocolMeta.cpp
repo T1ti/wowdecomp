@@ -14,7 +14,7 @@ BSN::Protocol::Meta::Base::Base(const Protocol* protocol, uint32_t typeId) {
     this->m_typeInfo = protocol->TypeInfo(typeId);
     this->m_dumpInfo = protocol->DumpInfo(typeId);
 
-    const void* const* codeInfo = protocol->m_codeInfo;
+    const void* const* codeInfo = protocol->codeInfo;
     uintptr_t index = reinterpret_cast<uintptr_t>(codeInfo[typeId + 1]);
     this->m_codeInfo = index ? &codeInfo[index] : nullptr;
 

@@ -379,7 +379,7 @@ int32_t CGActionBar::UpdateUsableAction(uint32_t slot, int32_t& noMana) {
             MACRONODE* macro = CGUIMacros::GetMacroByID(CGActionBar::GetMacroID(slot));
 
             if (macro) {
-                target = macro->m_target;
+                target = macro->target;
             }
         }
 
@@ -499,12 +499,12 @@ int32_t CGActionBar::GetMacroSpell(uint32_t slot, int32_t& petSpell) {
         return 0;
     }
 
-    if (macro->m_itemID) {
+    if (macro->itemID) {
         return CGActionBar::GetItemSpell(slot);
     }
 
-    petSpell = macro->m_spellFlags;
-    return macro->m_spellID;
+    petSpell = macro->spellFlags;
+    return macro->spellID;
 }
 
 // VERIFY: 3cf4ef31 auto
@@ -1854,7 +1854,7 @@ BOOL CGActionBar::HasValidTarget(uint32_t slot, WOWGUID target, int32_t* inRange
         MACRONODE* macro = CGUIMacros::GetMacroByID(CGActionBar::GetMacroID(slot));
 
         if (macro) {
-            target = macro->m_target;
+            target = macro->target;
         }
     }
 
@@ -1884,7 +1884,7 @@ void CGActionBar::UpdateItem(int32_t itemId) {
         if (action && (action & ACTION_MASK::ACTION_MASK_TAG) == ACTION_TAG::ACTION_TAG_MACRO) {
             MACRONODE* macro = CGUIMacros::GetMacroByID(action & ACTION_MASK::ACTION_MASK_MACRO_ID);
 
-            if (macro && macro->m_spellID < 0) {
+            if (macro && macro->spellID < 0) {
                 macro->FindSpellID();
             }
         }
@@ -2052,7 +2052,7 @@ int32_t CGActionBar::GetMacroItem(uint32_t slot) {
     MACRONODE* macro = CGUIMacros::GetMacroByID(macroId);
 
     if (macro) {
-        return macro->m_itemID;
+        return macro->itemID;
     }
 
     return 0;
@@ -2096,7 +2096,7 @@ void CGActionBar::ReplaceSpell(int32_t oldSpell, int32_t newSpell) {
             STORM_ASSERT(!petSpell);
             CGActionBar::SetAction(slot, newSpell, 1, 0);
         } else if ((action & ACTION_MASK::ACTION_MASK_TAG) == ACTION_TAG::ACTION_TAG_MACRO) {
-            CGUIMacros::GetMacroByID(action & ACTION_MASK::ACTION_MASK_MACRO_ID)->m_spellID = newSpell;
+            CGUIMacros::GetMacroByID(action & ACTION_MASK::ACTION_MASK_MACRO_ID)->spellID = newSpell;
         }
     }
 }

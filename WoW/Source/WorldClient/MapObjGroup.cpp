@@ -733,8 +733,8 @@ void CMapObjGroup::InitPtrs() {
 void VBBList::Block::Set(uint32_t itemSize, uint32_t itemCount, uint32_t offset) {
     STORM_ASSERT(this->bufPool==NULL);
 
-    this->m_capacity = itemCount * itemSize;
-    this->m_offset = offset;
+    this->capacity = itemCount * itemSize;
+    this->offset = offset;
 
     uint32_t index = offset;
     uint32_t remainder = offset - offset / itemSize * itemSize;
@@ -1088,7 +1088,7 @@ VBBList::Block* VBBList::AllocBlock() {
             block->buf = g_theGxDevicePtr->BufCreate(this->pool, 0, 0, 0);
         }
 
-        block->m_link.Unlink();
+        block->link.Unlink();
         block->clientPtr = nullptr;
         block->unused_0008 = 0.0f;
         block->bufPool = nullptr;
@@ -1099,8 +1099,8 @@ VBBList::Block* VBBList::AllocBlock() {
     VBBList::Block* block = mem ? new (mem) VBBList::Block : nullptr;
     this->unk_001C.LinkToTail(block);
     block->unused_0008 = 0.0f;
-    block->m_offset = 0;
-    block->m_capacity = 0;
+    block->offset = 0;
+    block->capacity = 0;
     block->clientPtr = nullptr;
     block->buf = nullptr;
     block->bufPool = nullptr;
@@ -1147,12 +1147,12 @@ CMapObjGroup::CMapObjGroup() {
 // OFFSET: 0x007CB990
 void CMapObjGroup::Initialize() {
     CMapObjGroup::vertexVBList.singlePool = 0;
-    CMapObjGroup::vertexVBList.m_target = GxPoolTarget_Vertex;
-    CMapObjGroup::vertexVBList.m_usage = static_cast<EGxPoolUsage>(CWorld::s_worldPoolUsage);
+    CMapObjGroup::vertexVBList.target = GxPoolTarget_Vertex;
+    CMapObjGroup::vertexVBList.usage = static_cast<EGxPoolUsage>(CWorld::s_worldPoolUsage);
     CMapObjGroup::vertexVBList.pool = nullptr;
     CMapObjGroup::indexVBList.singlePool = 0;
-    CMapObjGroup::indexVBList.m_target = GxPoolTarget_Index;
-    CMapObjGroup::indexVBList.m_usage = static_cast<EGxPoolUsage>(CWorld::s_worldPoolUsage);
+    CMapObjGroup::indexVBList.target = GxPoolTarget_Index;
+    CMapObjGroup::indexVBList.usage = static_cast<EGxPoolUsage>(CWorld::s_worldPoolUsage);
     CMapObjGroup::indexVBList.pool = nullptr;
 }
 
@@ -1353,31 +1353,31 @@ void VBBList::FreeVBB(VBBList::Block* block) {
     }
 
     if (this->singlePool) {
-        VBBList::Block* prev = block->m_link.Prev();
+        VBBList::Block* prev = block->link.Prev();
 
         if (prev && prev->clientPtr) {
             prev = nullptr;
         }
 
-        VBBList::Block* next = block->m_link.Next();
+        VBBList::Block* next = block->link.Next();
 
         if (next && next->clientPtr) {
             next = nullptr;
         }
 
-        uint32_t offset = block->m_offset;
-        uint32_t capacity = block->m_capacity;
+        uint32_t offset = block->offset;
+        uint32_t capacity = block->capacity;
 
         if (prev) {
-            offset = prev->m_offset;
-            capacity += prev->m_capacity;
-            prev->m_link.Unlink();
+            offset = prev->offset;
+            capacity += prev->capacity;
+            prev->link.Unlink();
             this->unk_0010.LinkToTail(prev);
         }
 
         if (next) {
-            capacity += next->m_capacity;
-            next->m_link.Unlink();
+            capacity += next->capacity;
+            next->link.Unlink();
             this->unk_0010.LinkToTail(next);
         }
 
@@ -1404,9 +1404,9 @@ void VBBList::FreeVBB(VBBList::Block* block) {
         uint32_t used = 0;
         uint32_t total = 0;
 
-        for (VBBList::Block* node = this->unk_001C.Head(); node; node = node->m_link.Next()) {
-            used += node->m_capacity;
-            total += node->m_capacity;
+        for (VBBList::Block* node = this->unk_001C.Head(); node; node = node->link.Next()) {
+            used += node->capacity;
+            total += node->capacity;
         }
     }
 }
@@ -1418,8 +1418,8 @@ void VBBList::AssignBlock(VBBList::Block* block, VBBList::Block** slot, uint32_t
 
     VBBList::Block* rest = this->AllocBlock();
     this->unk_001C.LinkNode(rest, TSLIST_LINK_AFTER, block);
-    rest->Set(1, block->m_capacity - itemSize * (itemCount + 1), itemSize * (itemCount + 1) + block->m_offset);
-    block->Set(itemSize, itemCount + 1, block->m_offset);
+    rest->Set(1, block->capacity - itemSize * (itemCount + 1), itemSize * (itemCount + 1) + block->offset);
+    block->Set(itemSize, itemCount + 1, block->offset);
     block->clientPtr = slot;
     *slot = block;
 }
@@ -1437,14 +1437,14 @@ void VBBList::AllocVBB(VBBList::Block** slot, uint32_t itemSize, uint32_t itemCo
 
             for (VBBList::Block* block = this->unk_001C.Head(); block; block = this->unk_001C.Next(block)) {
                 if (block->clientPtr) {
-                    if (!smallest || block->m_capacity < smallest->m_capacity) {
+                    if (!smallest || block->capacity < smallest->capacity) {
                         smallest = block;
                     }
 
                     continue;
                 }
 
-                if (size < block->m_capacity) {
+                if (size < block->capacity) {
                     this->AssignBlock(block, slot, itemSize, itemCount);
                     return;
                 }
@@ -1452,7 +1452,7 @@ void VBBList::AllocVBB(VBBList::Block** slot, uint32_t itemSize, uint32_t itemCo
 
             STORM_ASSERT(smallest);
 
-            if (size < smallest->m_capacity) {
+            if (size < smallest->capacity) {
                 return;
             }
 
@@ -1461,14 +1461,14 @@ void VBBList::AllocVBB(VBBList::Block** slot, uint32_t itemSize, uint32_t itemCo
     }
 
     VBBList::Block* nbb = this->AllocBlock();
-    const char* name = this->m_target ? "VBBList_idx" : "VBBList_vtx";
+    const char* name = this->target ? "VBBList_idx" : "VBBList_vtx";
     uint32_t size = itemSize * (itemCount + 1);
-    nbb->bufPool = g_theGxDevicePtr->PoolCreate(this->m_target, this->m_usage, size + 4096, GxPoolHintBit_Unk3, name);
+    nbb->bufPool = g_theGxDevicePtr->PoolCreate(this->target, this->usage, size + 4096, GxPoolHintBit_Unk3, name);
     STORM_ASSERT(nbb->bufPool != NULL);
     nbb->buf = GxBufCreate(nbb->bufPool, itemSize, itemCount, 0);
     STORM_ASSERT(nbb->buf != NULL);
-    nbb->m_offset = 0;
-    nbb->m_capacity = size;
+    nbb->offset = 0;
+    nbb->capacity = size;
     nbb->clientPtr = slot;
     *slot = nbb;
 }
