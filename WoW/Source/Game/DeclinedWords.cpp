@@ -54,6 +54,8 @@ void DeclinedWordsInitialize() {
 // VERIFY: a1a88ad6 manual
 // OFFSET: 0x007E0A50
 int32_t GetDeclinedWord(const char* word, int32_t declension, char* buffer, uint32_t bufferSize) {
+    STORM_ASSERT(word);
+
     if (!s_declinedWords.m_fulllist.Head()) {
         DeclinedWordsInitialize();
     }
