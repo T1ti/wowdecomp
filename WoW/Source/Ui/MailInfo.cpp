@@ -1254,6 +1254,8 @@ void CGMailInfo::ReceivedMail(float delay) {
 // VERIFY: a66c7d69 auto
 // OFFSET: 0x00571520
 void StationeryItemCallback(int32_t id, const WOWGUID& guid, void* param, bool success) {
+    STORM_ASSERT(CGMailInfo::m_pendingStationeryCallbacks); // 12213: "m_pendingStationeryCallbacks"
+
     if (!--CGMailInfo::m_pendingStationeryCallbacks) {
         CGMailInfo::UpdateStationeryList();
     }
