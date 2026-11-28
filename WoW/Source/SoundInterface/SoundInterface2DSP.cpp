@@ -188,7 +188,10 @@ void SI2::DSP_Init() {
         SoundFilterRec* pRec = (i < 0 || i >= g_soundFilterDB.GetNumRecords()) ? nullptr : &g_soundFilterDB.m_records[i];
         STORM_ASSERT(pRec);
 
-        if (s_dspChains.Ptr(pRec->m_name)) {
+        DSP_CHAIN_HEAD_LOOKUP* pDSPChainHeadLookup = s_dspChains.Ptr(pRec->m_name);
+
+        if (pDSPChainHeadLookup) {
+            STORM_ASSERT(pDSPChainHeadLookup == nullptr);
             continue;
         }
 
