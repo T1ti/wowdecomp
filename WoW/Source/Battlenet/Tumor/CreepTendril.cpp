@@ -205,14 +205,16 @@ bool Battlenet::CreepTendril::Instance::Recv(uint32_t connection, void* data, ui
 // OFFSET: 0x009C1E40
 bool Battlenet::CreepTendril::Instance::RecvDatagram(uint32_t connection, void* data, uint32_t size, const IP4::AddressPort& address) {
     BSN::Hard::SizeEncoder sizeEncoder;
-    ProtocolHard::TypeInfoOf<IP4::AddressPort>::Encode(address, sizeEncoder);
+    int32_t r = ProtocolHard::TypeInfoOf<IP4::AddressPort>::Encode(address, sizeEncoder);
+    STORM_ASSERT(r == BSN::CODEC_VALID); // 12213: "r == VALID"
 
     uint32_t addressSize = sizeEncoder.m_size;
     uint8_t* buffer = static_cast<uint8_t*>(_alloca(addressSize));
 
     BSN::Hard::Encoder encoder;
     encoder.SetData(buffer, addressSize);
-    ProtocolHard::TypeInfoOf<IP4::AddressPort>::Encode(address, encoder);
+    r = ProtocolHard::TypeInfoOf<IP4::AddressPort>::Encode(address, encoder);
+    STORM_ASSERT(r == BSN::CODEC_VALID); // 12213: "r == VALID"
 
     return this->m_creep->RecvDatagram(connection, data, size, buffer, addressSize);
 }
