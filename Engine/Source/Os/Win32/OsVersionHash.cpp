@@ -204,6 +204,7 @@ static int32_t HashEntry(IOsVersionHashCallback& callback, const OsVersionHashEn
                 }
 
                 default:
+                    STORM_ASSERT(false); // 3.0: "false"
                     return 0;
             }
         }
@@ -214,13 +215,22 @@ static int32_t HashEntry(IOsVersionHashCallback& callback, const OsVersionHashEn
         }
 
         default:
+            STORM_ASSERT(false); // 3.0: "false"
             return 0;
     }
 }
 
 // VERIFY: c00ddcdc manual
+// INLINED (name inferred): 3.0 asserts "index < m_count" (W32/OsVersionHash.cpp:244) at each entry read in HashSection.
+const OsVersionHashEntry& OsVersionHash::Entry(uint32_t index) const {
+    STORM_ASSERT(index < this->m_count); // 3.0: "index < m_count"
+    return this->m_entries[index];
+}
+
 // OFFSET: 0x00871980
 static int32_t HashSection(IOsVersionHashCallback& callback, OsVersionHash& hash, const uint8_t* image, uint64_t imageBase, const IMAGE_SECTION_HEADER* section, uint32_t alignment, int32_t unrelocate, bool is32Bit) {
+    STORM_ASSERT(alignment && !(alignment & (alignment - 1))); // 3.0: "alignment && !(alignment & (alignment - 1))"
+
     uint32_t size = section->Misc.VirtualSize;
     uint32_t address = section->VirtualAddress;
     uint32_t padding = ((size + alignment - 1) & ~(alignment - 1)) - size;
@@ -231,7 +241,7 @@ static int32_t HashSection(IOsVersionHashCallback& callback, OsVersionHash& hash
     }
 
     uint32_t index = 0;
-    while (index < hash.m_count && hash.m_entries[index].m_offset < address) {
+    while (index < hash.m_count && hash.Entry(index).m_offset < address) {
         index++;
     }
 
@@ -240,7 +250,7 @@ static int32_t HashSection(IOsVersionHashCallback& callback, OsVersionHash& hash
         const uint8_t* data = start;
 
         do {
-            const uint8_t* next = index < hash.m_count ? start + (hash.m_entries[index].m_offset - address) : nullptr;
+            const uint8_t* next = index < hash.m_count ? start + (hash.Entry(index).m_offset - address) : nullptr;
             uint32_t chunk = static_cast<uint32_t>(start - data) + size;
 
             if (next && static_cast<uint32_t>(next - data) < chunk) {
@@ -251,7 +261,7 @@ static int32_t HashSection(IOsVersionHashCallback& callback, OsVersionHash& hash
                 callback.Process(data, chunk);
                 data += chunk;
             } else {
-                OsVersionHashEntry entry = hash.m_entries[index];
+                OsVersionHashEntry entry = hash.Entry(index);
 
                 if (!HashEntry(callback, entry, image, imageBase, data, unrelocate, is32Bit)) {
                     return 0;
@@ -277,7 +287,7 @@ static int32_t HashSection(IOsVersionHashCallback& callback, OsVersionHash& hash
     const uint8_t* data = zeroes;
 
     do {
-        const uint8_t* next = index < hash.m_count ? zeroes + (hash.m_entries[index].m_offset - size - address) : nullptr;
+        const uint8_t* next = index < hash.m_count ? zeroes + (hash.Entry(index).m_offset - size - address) : nullptr;
         uint32_t chunk = static_cast<uint32_t>(zeroes - data) + padding;
 
         if (next && static_cast<uint32_t>(next - data) < chunk) {
@@ -288,7 +298,7 @@ static int32_t HashSection(IOsVersionHashCallback& callback, OsVersionHash& hash
             callback.Process(data, chunk);
             data += chunk;
         } else {
-            OsVersionHashEntry entry = hash.m_entries[index];
+            OsVersionHashEntry entry = hash.Entry(index);
 
             if (!HashEntry(callback, entry, image, imageBase, data, unrelocate, is32Bit)) {
                 return 0;
@@ -478,22 +488,23 @@ static int32_t ComputeChecksum(IOsVersionHashCallback& callback, const uint8_t* 
 
 // VERIFY: eb969e5d manual
 // OFFSET: 0x00871F90
-int32_t IOsVersionChecksum(IOsVersionHashCallback& callback, const char* path, int32_t loaded) {
-    if (!path && !loaded) {
+int32_t IOsVersionChecksum(IOsVersionHashCallback& callback, const char* name, int32_t isExecutable) {
+    if (!name && !isExecutable) {
+        STORM_ASSERT((name != 0) || isExecutable); // 3.0: "(name != 0) || isExecutable"
         return 0;
     }
 
-    if (loaded) {
+    if (isExecutable) {
         uint16_t* widePath = nullptr;
 
-        if (path) {
-            uint32_t length = SUniConvertUTF8to16Len(path, STORM_MAX_STR, nullptr) + 1;
+        if (name) {
+            uint32_t length = SUniConvertUTF8to16Len(name, STORM_MAX_STR, nullptr) + 1;
             widePath = static_cast<uint16_t*>(SMemAlloc(length * sizeof(uint16_t), __FILE__, __LINE__, 0));
             if (!widePath) {
                 return 0;
             }
 
-            SUniConvertUTF8to16(widePath, length, path, STORM_MAX_STR, nullptr, nullptr);
+            SUniConvertUTF8to16(widePath, length, name, STORM_MAX_STR, nullptr, nullptr);
         }
 
         HMODULE module = GetModuleHandleW(reinterpret_cast<LPCWSTR>(widePath));
@@ -516,7 +527,7 @@ int32_t IOsVersionChecksum(IOsVersionHashCallback& callback, const char* path, i
     int32_t result = 0;
     void* buffer = nullptr;
 
-    HOSFILE file = OsCreateFile(path, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0x3F3F3F3F);
+    HOSFILE file = OsCreateFile(name, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0x3F3F3F3F);
 
     if (file != reinterpret_cast<HOSFILE>(INVALID_HANDLE_VALUE)) {
         uint64_t size = OsGetFileSize(file);

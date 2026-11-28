@@ -50,9 +50,10 @@ class OsVersionHash {
     OsVersionHash();
     ~OsVersionHash();
     bool AddEntry(const OsVersionHashEntry& entry);
+    const OsVersionHashEntry& Entry(uint32_t index) const; // INLINED (name inferred)
 };
 
-int32_t IOsVersionChecksum(IOsVersionHashCallback& callback, const char* path, int32_t loaded);
+int32_t IOsVersionChecksum(IOsVersionHashCallback& callback, const char* name, int32_t isExecutable);
 
 // INLINED
 template <class T>
