@@ -307,7 +307,7 @@ void CSimpleSlider::OnLayerUpdate(float elapsedSec) {
     float range = this->m_range + this->m_baseValue - this->m_baseValue;
     float position = fequal(range, 0.0f) ? 0.0f : (this->m_value - this->m_baseValue) / range;
 
-    STORM_ASSERT(CMath::fnotequal_(this->m_layoutScale, 0.0f)); // 12213: "CMath::fnotequal_(GetLayoutScale(),0.0f)"
+    STORM_ASSERT(CMath::fnotequal_(this->GetLayoutScale(), 0.0f));
 
     if (this->m_orientation != ORIENTATION_HORIZONTAL) {
         float height = (this->m_rect.maxY - this->m_rect.minY) / this->m_layoutScale;

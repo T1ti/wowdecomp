@@ -112,6 +112,7 @@ class CLayoutFrame {
     int32_t GetFramePointX(const FRAMEPOINT* points, int32_t count, float& x);
     int32_t GetFramePointY(const FRAMEPOINT* points, int32_t count, float& y);
     void GetHorizontalFramePoint(const FRAMEPOINT* points, int32_t count, float& x);
+    float GetLayoutScale() const { return this->m_layoutScale; }
     int32_t GetRect(CRect* rect);
     BOOL HasAnyFramepoints();
     void GetVerticalFramePoint(const FRAMEPOINT* points, int32_t count, float& y);
