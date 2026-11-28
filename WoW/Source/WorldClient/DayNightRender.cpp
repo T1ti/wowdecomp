@@ -491,7 +491,7 @@ void DayNight::DNClouds::Render() {
         glow.b = 0xFF;
         glow.g = 0xFF;
         glow.r = 0xFF;
-        glow.a = static_cast<uint8_t>(CMath::fint_(DayNight::s_glowBlend * 255.0f));
+        glow.a = static_cast<uint8_t>(CMath::ftol_round_0_255_(DayNight::s_glowBlend * 255.0f));
         GxPrimVertexPtr(this->m_nVerts, this->m_verts.m_data, sizeof(C3Vector), nullptr, 0, &glow, 0, this->m_texCoords.m_data, sizeof(C2Vector), nullptr, 0);
     } else {
         GxPrimVertexPtr(this->m_nVerts, this->m_verts.m_data, sizeof(C3Vector), nullptr, 0, this->m_colors.m_data, sizeof(CImVector), this->m_texCoords.m_data, sizeof(C2Vector), nullptr, 0);

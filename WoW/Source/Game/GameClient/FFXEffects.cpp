@@ -744,7 +744,7 @@ void PassDeath::Execute() {
     color.b = 0xA8;
     color.g = 0x93;
     color.r = 0x53;
-    color.a = static_cast<uint8_t>(CMath::fint_(DayNight::GetInfo()->bands.glow * 255.0f));
+    color.a = static_cast<uint8_t>(CMath::ftol_round_0_255_(DayNight::GetInfo()->bands.glow * 255.0f));
 
     GxPrimVertexPtr(4, FFX::s_gridPos, sizeof(C3Vector), nullptr, 0, &color, 0, texCoords0, sizeof(C2Vector), texCoords1, sizeof(C2Vector));
     GxPrimIndexPtr(4, FFX::s_quadIndices);

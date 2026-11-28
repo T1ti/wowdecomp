@@ -1170,7 +1170,7 @@ static void ApplyFogColorBlend(DNFogInfo* fog) {
 // VERIFY: 75393bb8 manual
 // OFFSET: 0x007EEA10
 static void ApplyFogEclipse(DNFogInfo* fog) {
-    uint8_t scale = CMath::fint_((1.0f - s_eclipseAmount) * 255.0f);
+    uint8_t scale = CMath::ftol_round_0_255_((1.0f - s_eclipseAmount) * 255.0f);
     fog->color.r = static_cast<uint8_t>((fog->color.r * scale + 255) >> 8);
     fog->color.g = static_cast<uint8_t>((fog->color.g * scale + 255) >> 8);
     fog->color.b = static_cast<uint8_t>((fog->color.b * scale + 255) >> 8);
@@ -1601,9 +1601,9 @@ void DayNight::DNClouds::UpdateTextureAnimation() {
                     blue = 1.0f;
                 }
 
-                texels[col].r = static_cast<uint8_t>(CMath::fint_(red * 255.0f));
-                texels[col].g = static_cast<uint8_t>(CMath::fint_(green * 255.0f));
-                texels[col].b = static_cast<uint8_t>(CMath::fint_(blue * 255.0f));
+                texels[col].r = static_cast<uint8_t>(CMath::ftol_round_0_255_(red * 255.0f));
+                texels[col].g = static_cast<uint8_t>(CMath::ftol_round_0_255_(green * 255.0f));
+                texels[col].b = static_cast<uint8_t>(CMath::ftol_round_0_255_(blue * 255.0f));
                 texels[col].a = densities[col];
             }
 
@@ -1665,7 +1665,7 @@ void DayNight::DNSky::SetColors() {
 
     if (DayNight::s_lightFlags & DayNight::LIGHT_FLAG_GLOW) {
         for (int32_t i = 0; i < 6; i++) {
-            uint8_t fraction = CMath::fint_((1.0f - DayNight::s_glowBlend) * 255.0f);
+            uint8_t fraction = CMath::ftol_round_0_255_((1.0f - DayNight::s_glowBlend) * 255.0f);
             CImVector glow = s_glowColor;
 
             if (fraction) {
@@ -2720,7 +2720,7 @@ void DayNight::SetColors() {
     }
 
     if (info.stormBlend != 0.0f) {
-        uint8_t alpha = CMath::fint_((1.0f - info.stormBlend) * 255.0f);
+        uint8_t alpha = CMath::ftol_round_0_255_((1.0f - info.stormBlend) * 255.0f);
         DayNight::g_planets.m_sun.m_color.a = alpha;
         DayNight::g_sunGlare.m_color.a = alpha;
         DayNight::g_planets.m_moon.m_color.a = alpha;

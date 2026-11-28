@@ -126,7 +126,7 @@ static void FadingScreenPaint(void* param, const RECTF* rect, const RECTF* visib
         }
 
         if (s_fadeDuration > elapsed) {
-            uint8_t alpha = CMath::fint_(elapsed / s_fadeDuration * 255.0f);
+            uint8_t alpha = CMath::ftol_round_0_255_(elapsed / s_fadeDuration * 255.0f);
             color.a = s_fadeDirection == 2 ? alpha : 0xFF - alpha;
         } else {
             finished = 1;

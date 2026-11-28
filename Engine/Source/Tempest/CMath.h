@@ -116,11 +116,12 @@ inline int32_t CMath::fint_(float f) {
     return static_cast<int32_t>(lrintf(f));
 }
 
-// INLINED: asserted at cmath.h:169/170 in 12213; callers scale to 0..255 first (CImVector::Set).
+// INLINED: asserted at cmath.h:169/170 in 12213; callers scale to 0..255 first. 4.1 inlines it in
+// CImVector::operator=(const C3Vector&), which 3.3.5a compiles to a rounding fistp.
 inline int32_t CMath::ftol_round_0_255_(float x) {
     STORM_ASSERT(x > -0.5f);
     STORM_ASSERT(x < 255.5f);
-    return static_cast<int32_t>(x + 0.5f);
+    return CMath::fint_(x);
 }
 
 // INLINED: asserted at cmath.h:153/154 in 12213; 0.5.3 names it and returns unsigned char.

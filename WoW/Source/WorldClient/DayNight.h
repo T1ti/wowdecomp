@@ -399,7 +399,7 @@ namespace DayNight {
 // INLINED
 inline CImVector InterpColor(const CImVector& a, const CImVector& b, float t) {
     CImVector color = a;
-    uint8_t fraction = CMath::fint_(t * 255.0f);
+    uint8_t fraction = CMath::ftol_round_0_255_(t * 255.0f);
 
     if (fraction) {
         color.InterpColor(fraction, &b);

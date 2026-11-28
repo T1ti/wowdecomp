@@ -7934,10 +7934,10 @@ void CGUnit_C::SetMaxAlpha(float alpha) {
         if (model && model->m_attachParent == transport->GetObjectModel()) {
             this->m_alphaScale = static_cast<uint8_t>(CMath::fint_(255.0f));
         } else {
-            this->m_alphaScale = static_cast<uint8_t>(CMath::fint_(alpha * 255.0f));
+            this->m_alphaScale = static_cast<uint8_t>(CMath::ftol_round_0_255_(alpha * 255.0f));
         }
     } else {
-        this->m_alphaScale = static_cast<uint8_t>(CMath::fint_(alpha * 255.0f));
+        this->m_alphaScale = static_cast<uint8_t>(CMath::ftol_round_0_255_(alpha * 255.0f));
     }
 
     CVehicle_C* vehicle = this->m_vehicle;

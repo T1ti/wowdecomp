@@ -1605,7 +1605,7 @@ void DayNight::Update(int32_t reset, const C3Vector* cameraPos) {
     DayNight::UpdateFog();
     CWorld::SetShadowColor(info->shadowColor);
 
-    uint8_t scale = CMath::fint_((1.0f - glare) * 255.0f);
+    uint8_t scale = CMath::ftol_round_0_255_((1.0f - glare) * 255.0f);
     CImVector& ambient = info->light1.ambient;
     ambient.r = static_cast<uint8_t>((scale * ambient.r + 255) >> 8);
     ambient.g = static_cast<uint8_t>((scale * ambient.g + 255) >> 8);

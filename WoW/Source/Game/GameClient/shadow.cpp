@@ -184,7 +184,7 @@ static void ShadowModCallback(EGxTexCommand command, uint32_t width, uint32_t he
                         }
                     }
 
-                    uint8_t value = static_cast<uint8_t>(CMath::fint_((1.0f - alpha) * 255.0f));
+                    uint8_t value = static_cast<uint8_t>(CMath::ftol_round_0_255_((1.0f - alpha) * 255.0f));
 
                     CImVector color;
                     color.b = value;

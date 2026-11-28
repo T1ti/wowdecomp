@@ -206,8 +206,8 @@ static void WmoWaterTexCallback(EGxTexCommand command, uint32_t w, uint32_t h, u
 
     DayNight::DNInfo* info = DayNight::GetInfo();
     CImVector band = info->bands.waterColors[3];
-    uint8_t shallowAlpha = CMath::fint_(info->bands.waterShallowAlpha * 255.0f);
-    uint8_t deepAlpha = CMath::fint_(info->bands.waterDeepAlpha * 255.0f);
+    uint8_t shallowAlpha = CMath::ftol_round_0_255_(info->bands.waterShallowAlpha * 255.0f);
+    uint8_t deepAlpha = CMath::ftol_round_0_255_(info->bands.waterDeepAlpha * 255.0f);
     int32_t alphaStep = ((deepAlpha - shallowAlpha) << 8) >> 6;
     int32_t alpha = shallowAlpha << 8;
 
@@ -257,12 +257,12 @@ static void ExtWaterDepthTexCallback(EGxTexCommand command, uint32_t w, uint32_t
     DayNight::DNInfo* info = DayNight::GetInfo();
 
     uint8_t shallowAlpha[2];
-    shallowAlpha[0] = CMath::fint_(info->bands.oceanShallowAlpha * 255.0f);
-    shallowAlpha[1] = CMath::fint_(info->bands.waterShallowAlpha * 255.0f);
+    shallowAlpha[0] = CMath::ftol_round_0_255_(info->bands.oceanShallowAlpha * 255.0f);
+    shallowAlpha[1] = CMath::ftol_round_0_255_(info->bands.waterShallowAlpha * 255.0f);
 
     uint8_t deepAlpha[2];
-    deepAlpha[0] = CMath::fint_(info->bands.oceanDeepAlpha * 255.0f);
-    deepAlpha[1] = CMath::fint_(info->bands.waterDeepAlpha * 255.0f);
+    deepAlpha[0] = CMath::ftol_round_0_255_(info->bands.oceanDeepAlpha * 255.0f);
+    deepAlpha[1] = CMath::ftol_round_0_255_(info->bands.waterDeepAlpha * 255.0f);
 
     uintptr_t type = reinterpret_cast<uintptr_t>(userArg);
     CImVector shallowColor = info->bands.waterColors[type * 2];

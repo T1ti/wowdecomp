@@ -684,7 +684,7 @@ void CParticleEmitter2::InterpolateAllTracks(const CParticle2& particle, CImVect
     CRndSeed seed(particle.m_randomSeed);
 
     *color = this->InterpolateColorTrack(t);
-    color->a = static_cast<uint8_t>(CMath::fint_(PartTrackSample(*this->m_particle.alphaTrack, t) * this->m_alphaScale * 255.0f));
+    color->a = static_cast<uint8_t>(CMath::ftol_round_0_255_(PartTrackSample(*this->m_particle.alphaTrack, t) * this->m_alphaScale * 255.0f));
     *scale = PartTrackSample(*this->m_particle.scaleTrack, t);
 
     *headCell = 0;
@@ -1212,7 +1212,7 @@ void CParticleEmitter2::SetSimpleColorKeys() {
 // VERIFY: 0d763968 manual
 // OFFSET: 0x0097B440
 void CParticleEmitter2::SetSimpleAlphaKeys() {
-    this->m_particle.simpleKeys[0].m_color.a = static_cast<uint8_t>(CMath::fint_(this->m_particle.alphaTrack->m_values[0].m_value * 0.000030518509f * 255.0f));
+    this->m_particle.simpleKeys[0].m_color.a = static_cast<uint8_t>(CMath::ftol_round_0_255_(this->m_particle.alphaTrack->m_values[0].m_value * 0.000030518509f * 255.0f));
 
     const M2PartTrack<fixed16>* track = this->m_particle.alphaTrack;
 
