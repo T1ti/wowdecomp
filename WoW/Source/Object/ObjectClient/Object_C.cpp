@@ -1305,9 +1305,9 @@ void CGObject_C::ShowHighlightType(HIGHLIGHTTYPE type) {
 
     DayNight::DNInfo* info = DayNight::GetInfo();
     STORM_ASSERT(info);
-    model->m_emissiveTintR = info->m_light1.m_ambient.r * (1.0f / 255.0f);
-    model->m_emissiveTintG = info->m_light1.m_ambient.g * (1.0f / 255.0f);
-    model->m_emissiveTintB = info->m_light1.m_ambient.b * (1.0f / 255.0f);
+    model->m_emissiveTintR = info->light1.ambient.r * (1.0f / 255.0f);
+    model->m_emissiveTintG = info->light1.ambient.g * (1.0f / 255.0f);
+    model->m_emissiveTintB = info->light1.ambient.b * (1.0f / 255.0f);
 
     if ((this->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_HIGHLIGHT_MASK) != OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_UNKNOWN_26) {
         model->unk_01B8 = 1.0f;

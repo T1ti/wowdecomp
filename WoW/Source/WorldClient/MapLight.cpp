@@ -15,34 +15,34 @@
 // VERIFY: e1002a60 manual
 // OFFSET: 0x007D9B10
 CMapLight::CMapLight() {
-    this->m_sphere.r = 0.0f;
+    this->sphere.r = 0.0f;
     this->AddType(CMapBaseObj::Type_Light);
-    this->m_attenDenom = 0.0f;
-    this->m_attenEnd = 0.0f;
-    this->m_dynamic = 0;
-    this->m_attenStart = 0.0f;
+    this->attenDenom = 0.0f;
+    this->attenEnd = 0.0f;
+    this->dynamic = 0;
+    this->attenStart = 0.0f;
 }
 
 // INLINED
 CMapLight::~CMapLight() {
-    STORM_ASSERT(this->m_refCount == 0);
+    STORM_ASSERT(this->refCount == 0);
 }
 
 // VERIFY: 0aba9189 manual
 // OFFSET: 0x007D9BD0
 CMapLight* CMap::CreateLight(uint8_t dynamic, uint8_t excludeFromMapObjLighting) {
     CMapLight* light = CMap::AllocLight();
-    light->m_flags = MAPOBJ_FLAG_NONE;
-    light->m_position = C3Vector(0.0f, 0.0f, 0.0f);
-    light->m_sphere.r = 0.0f;
-    light->m_sphere.c = C3Vector(0.0f, 0.0f, 0.0f);
-    light->m_bbox.b = C3Vector(0.0f, 0.0f, 0.0f);
-    light->m_attenDenom = 0.0f;
-    light->m_attenEnd = 0.0f;
-    light->m_bbox.t = C3Vector(0.0f, 0.0f, 0.0f);
-    light->m_attenStart = 0.0f;
-    light->m_dynamic = dynamic;
-    light->m_excludeFromMapObjLighting = excludeFromMapObjLighting;
+    light->flags = MAPOBJ_FLAG_NONE;
+    light->position = C3Vector(0.0f, 0.0f, 0.0f);
+    light->sphere.r = 0.0f;
+    light->sphere.c = C3Vector(0.0f, 0.0f, 0.0f);
+    light->bbox.b = C3Vector(0.0f, 0.0f, 0.0f);
+    light->attenDenom = 0.0f;
+    light->attenEnd = 0.0f;
+    light->bbox.t = C3Vector(0.0f, 0.0f, 0.0f);
+    light->attenStart = 0.0f;
+    light->dynamic = dynamic;
+    light->excludeFromMapObjLighting = excludeFromMapObjLighting;
 
     return light;
 }
@@ -50,28 +50,28 @@ CMapLight* CMap::CreateLight(uint8_t dynamic, uint8_t excludeFromMapObjLighting)
 // VERIFY: e4a742da manual
 // OFFSET: 0x007D9C80
 void CMap::UpdateLightBounds(CMapLight* light) {
-    float radius = light->m_attenEnd;
+    float radius = light->attenEnd;
 
-    if (light->m_attenDenom == 0.0f) {
+    if (light->attenDenom == 0.0f) {
         radius = 5.0f;
     }
 
-    light->m_attenEnd = radius;
+    light->attenEnd = radius;
 
-    C3Vector& pos = light->m_light.m_pos;
-    light->m_position = pos;
-    light->m_bbox.b = C3Vector(pos.x - radius, pos.y - radius, pos.z - radius);
-    light->m_bbox.t = C3Vector(pos.x + radius, pos.y + radius, pos.z + radius);
-    light->m_sphere.c = pos;
-    light->m_sphere.r = radius;
+    C3Vector& pos = light->light.m_pos;
+    light->position = pos;
+    light->bbox.b = C3Vector(pos.x - radius, pos.y - radius, pos.z - radius);
+    light->bbox.t = C3Vector(pos.x + radius, pos.y + radius, pos.z + radius);
+    light->sphere.c = pos;
+    light->sphere.r = radius;
 }
 
 // VERIFY: 66f3244f auto
 // OFFSET: 0x007D9D50
 void CMap::EnableLight(CMapLight* light) {
     STORM_ASSERT(light);
-    light->m_flags = static_cast<MapObjFlag>(light->m_flags & ~MAPOBJ_FLAG_DISABLED);
-    light->m_light.SetVisible(1);
+    light->flags = static_cast<MapObjFlag>(light->flags & ~MAPOBJ_FLAG_DISABLED);
+    light->light.SetVisible(1);
 }
 
 // VERIFY: c0ee5cb9 manual
@@ -113,10 +113,10 @@ void CMap::LinkLightToChunks(CMapLight* light) {
         float maxy;
     } tLocation;
 
-    tLocation.maxx = -(light->m_bbox.b.y - HALF_WORLD_SIZE);
-    tLocation.maxy = -(light->m_bbox.b.x - HALF_WORLD_SIZE);
-    tLocation.minx = -(light->m_bbox.t.y - HALF_WORLD_SIZE);
-    tLocation.miny = -(light->m_bbox.t.x - HALF_WORLD_SIZE);
+    tLocation.maxx = -(light->bbox.b.y - HALF_WORLD_SIZE);
+    tLocation.maxy = -(light->bbox.b.x - HALF_WORLD_SIZE);
+    tLocation.minx = -(light->bbox.t.y - HALF_WORLD_SIZE);
+    tLocation.miny = -(light->bbox.t.x - HALF_WORLD_SIZE);
     STORM_ASSERT(tLocation.minx >= 0.0f && tLocation.miny >= 0.0f);
     STORM_ASSERT(tLocation.maxx < ((64*16)*((150.0f/36.0f)*8)) && tLocation.maxy < ((64*16)*((150.0f/36.0f)*8)));
 
@@ -155,19 +155,19 @@ void CMap::LinkLightToMapObjDefs(CMapLight* light) {
     CAaBox box;
 
     for (CMapObjDef* mapObjDef = CMap::mapObjDefHash.m_fulllist.Head(); mapObjDef; mapObjDef = CMap::mapObjDefHash.Next(mapObjDef)) {
-        if (mapObjDef->m_flags & MAPOBJ_FLAG_DISABLED) {
+        if (mapObjDef->flags & MAPOBJ_FLAG_DISABLED) {
             continue;
         }
 
-        if (light->m_bbox.t.x >= mapObjDef->m_bbox.b.x && light->m_bbox.t.y >= mapObjDef->m_bbox.b.y && light->m_bbox.t.z >= mapObjDef->m_bbox.b.z
-            && light->m_bbox.b.x <= mapObjDef->m_bbox.t.x && light->m_bbox.b.y <= mapObjDef->m_bbox.t.y && light->m_bbox.b.z <= mapObjDef->m_bbox.t.z) {
+        if (light->bbox.t.x >= mapObjDef->bbox.b.x && light->bbox.t.y >= mapObjDef->bbox.b.y && light->bbox.t.z >= mapObjDef->bbox.b.z
+            && light->bbox.b.x <= mapObjDef->bbox.t.x && light->bbox.b.y <= mapObjDef->bbox.t.y && light->bbox.b.z <= mapObjDef->bbox.t.z) {
             CMapObj* mapObj = mapObjDef->mapObj;
 
             if (mapObj && mapObj->TestBounds(box)) {
                 for (CMapBaseObjLink* link = mapObjDef->groupLinkList.Head(); link; link = mapObjDef->groupLinkList.Next(link)) {
                     CMapObjDefGroup* group = static_cast<CMapObjDefGroup*>(link->owner);
 
-                    if (!(group->m_flags & MAPOBJ_FLAG_INTERIOR) && light->m_bbox.Intersects(group->aaBox)) {
+                    if (!(group->flags & MAPOBJ_FLAG_INTERIOR) && light->bbox.Intersects(group->aaBox)) {
                         CMapBaseObjLink* lightLink = CMap::AllocBaseObjLink(light);
                         lightLink->ref = group;
                         group->lightLinkList.LinkToTail(lightLink);
@@ -184,13 +184,13 @@ void CMap::LinkLightToMapObjDefs(CMapLight* light) {
 void CMap::UpdateLight(CMapLight* light) {
     STORM_ASSERT(light);
 
-    if (!light->m_parentLinkList.Head() && !light->m_light.m_type) {
+    if (!light->m_parentLinkList.Head() && !light->light.m_type) {
         CMapBaseObjLink* link = CMap::AllocBaseObjLink(light);
         link->ref = nullptr;
         CMap::s_globalLightList.LinkToTail(link);
     }
 
-    if (CMap::bActive && light->m_light.m_type) {
+    if (CMap::bActive && light->light.m_type) {
         CMapBaseObjLink* link = light->m_parentLinkList.Head();
 
         while (link) {

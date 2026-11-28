@@ -300,7 +300,7 @@ void CMapRenderChunk::UpdateLoaded() {
 CTexture* CMapRenderChunk::AllocTexture(uint32_t width, uint32_t height, void* userArg, GxTexUserFunc userFunc, EGxTexFormat format, EGxTexFormat dataFormat) {
     EGxTexFormat texFormat;
 
-    if (CMap::header.m_flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
+    if (CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
         texFormat = static_cast<EGxTexFormat>((CWorld::terrainAlphaBitDepth != 8) + 2);
     } else {
         texFormat = format;
@@ -320,10 +320,10 @@ void CMapRenderChunk::AddBatch(CMapChunk* chunk1, CMapChunk* chunk2, C3Vector* p
     this->m_vec1 = *position;
     this->m_batchFlags = flags;
 
-    CAaBox box = chunk1->m_bbox;
+    CAaBox box = chunk1->bbox;
 
     if (chunk2) {
-        box |= chunk2->m_bbox;
+        box |= chunk2->bbox;
     }
 
     C3Vector diagonal = box.t - box.b;
@@ -336,12 +336,12 @@ void CMapRenderChunk::AddBatch(CMapChunk* chunk1, CMapChunk* chunk2, C3Vector* p
 // VERIFY: c9761f91 auto
 // OFFSET: 0x007B7BD0
 void CMapRenderChunk::SelectLights(CM2Lighting* lighting) {
-    lighting->AddLight(&CMap::s_mapLight->m_light);
+    lighting->AddLight(&CMap::s_mapLight->light);
 
     DayNight::DNInfo* info = DayNight::GetInfo();
-    C3Vector fogColor(info->m_fog.m_color);
+    C3Vector fogColor(info->fog.color);
 
-    lighting->SetFog(fogColor, info->m_fog.m_start, info->m_fog.m_end, info->m_fog.m_density);
+    lighting->SetFog(fogColor, info->fog.start, info->fog.end, info->fog.density);
 }
 
 // VERIFY: bc2de872 manual
@@ -352,7 +352,7 @@ void CMapRenderChunk::CreateLayer(CMapArea* area, SMLayer* layer, int32_t checkD
 
     if (checkDuplicate) {
         for (int32_t i = 0; i < this->m_nLayers; i++) {
-            if (this->m_layers[i].textureId == layer->m_textureId) {
+            if (this->m_layers[i].textureId == layer->textureId) {
                 return;
             }
         }
@@ -361,17 +361,17 @@ void CMapRenderChunk::CreateLayer(CMapArea* area, SMLayer* layer, int32_t checkD
     STORM_ASSERT(m_nLayers <= 3);
 
     CMapRenderChunkLayer* renderLayer = &this->m_layers[this->m_nLayers];
-    renderLayer->m_flags = layer->m_flags;
+    renderLayer->m_flags = layer->flags;
     renderLayer->m_layerIndex = this->m_nLayers;
 
-    CMapAreaTexture* areaTexture = &area->m_textures[layer->m_textureId];
+    CMapAreaTexture* areaTexture = &area->textures[layer->textureId];
 
     if (!areaTexture->m_texture) {
-        area->LoadTerrainTexture(*areaTexture, layer->m_textureId);
+        area->LoadTerrainTexture(*areaTexture, layer->textureId);
     }
 
     renderLayer->diffuseTexture = areaTexture->m_texture;
-    renderLayer->textureId = layer->m_textureId;
+    renderLayer->textureId = layer->textureId;
     renderLayer->blendTexture = nullptr;
     renderLayer->m_owner = this;
 
@@ -530,7 +530,7 @@ CMapRenderChunk::CMapRenderChunk() {
 void CMapRenderChunk::CreateLayers() {
     int32_t chunkCount = 1;
 
-    if (CMap::header.m_flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
+    if (CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
         chunkCount = 2;
     }
 
@@ -542,15 +542,15 @@ void CMapRenderChunk::CreateLayers() {
         }
 
         CMapArea* area = static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref);
-        SMChunk* header = chunk->m_header;
+        SMChunk* header = chunk->header;
 
-        if (!header->m_nLayers) {
+        if (!header->nLayers) {
             continue;
         }
 
-        SMLayer* layer = chunk->m_layers;
+        SMLayer* layer = chunk->layers;
 
-        for (uint32_t j = 0; j < header->m_nLayers; j++) {
+        for (uint32_t j = 0; j < header->nLayers; j++) {
             this->CreateLayer(area, layer, i != 0);
             layer++;
         }
@@ -601,14 +601,14 @@ CMapRenderChunk::~CMapRenderChunk() {
     this->FreeLayers();
 
     if (this->m_chunks[0]) {
-        this->m_chunks[0]->m_renderChunk = nullptr;
-        this->m_chunks[0]->m_bLoaded = 0;
+        this->m_chunks[0]->renderChunk = nullptr;
+        this->m_chunks[0]->bLoaded = 0;
         this->m_chunks[0] = nullptr;
     }
 
     if (this->m_chunks[1]) {
-        this->m_chunks[1]->m_renderChunk = nullptr;
-        this->m_chunks[1]->m_bLoaded = 0;
+        this->m_chunks[1]->renderChunk = nullptr;
+        this->m_chunks[1]->bLoaded = 0;
         this->m_chunks[1] = nullptr;
     }
 
@@ -670,7 +670,7 @@ void CMapRenderChunk::RenderPrepBufs(CGxBuf* vertexBuf, CGxBuf* indexBuf) {
         }
 
         if (this->m_chunks[1]) {
-            offset.z = this->m_chunks[1]->m_topLeftCoords.z - this->m_chunks[0]->m_topLeftCoords.z;
+            offset.z = this->m_chunks[1]->topLeftCoords.z - this->m_chunks[0]->topLeftCoords.z;
 
             if (this->m_batchFlags & BATCH_FLAGS::BATCH_PAIR_HORIZONTAL) {
                 offset.y = -33.333332f;
@@ -856,11 +856,11 @@ void CMapRenderChunk::RenderSinglePass() {
         chunk->CreateVerticesWorld(source, C3Vector(0.0f, 0.0f, 0.0f));
 
         for (uint32_t j = 0; j < TERRAIN_CHUNK_VERTEX_COUNT; j++) {
-            vertices[0].p = source[j].m_position;
+            vertices[0].p = source[j].position;
             vertices[0].c = CImVector(COLOR_YELLOW_BGRA);
-            vertices[1].p.x = source[j].m_normal.x * 0.75f + source[j].m_position.x;
-            vertices[1].p.y = source[j].m_normal.y * 0.75f + source[j].m_position.y;
-            vertices[1].p.z = source[j].m_normal.z * 0.75f + source[j].m_position.z;
+            vertices[1].p.x = source[j].normal.x * 0.75f + source[j].position.x;
+            vertices[1].p.y = source[j].normal.y * 0.75f + source[j].position.y;
+            vertices[1].p.z = source[j].normal.z * 0.75f + source[j].position.z;
             vertices[1].c = CImVector(COLOR_YELLOW_BGRA);
             vertices += 2;
             indices[0] = index;
@@ -1077,13 +1077,13 @@ void CMapRenderChunk::CollectLayerAlphaPtrs(CMapChunk* chunk, SLayerAlpha* layer
         layers[i].m_alpha = nullptr;
 
         if (this->m_nLayers > i) {
-            SMLayer* layer = &chunk->m_layers[i];
+            SMLayer* layer = &chunk->layers[i];
 
-            if (layer->m_flags & SMLayer::LAYER_FLAGS::USE_ALPHA_MAP) {
-                layers[i].m_alpha = &chunk->m_additionalShadowmap[layer->m_offsetInMCAL];
+            if (layer->flags & SMLayer::LAYER_FLAGS::USE_ALPHA_MAP) {
+                layers[i].m_alpha = &chunk->additionalShadowmap[layer->offsetInMCAL];
             }
 
-            layers[i].m_flags = layer->m_flags;
+            layers[i].m_flags = layer->flags;
         }
     }
 }
@@ -1667,24 +1667,24 @@ void CMapRenderChunk::CreateChunkLayerTex(CMapRenderChunkLayer* layer) {
 
     int32_t genFormat = 3;
 
-    if (CMap::header.m_flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
+    if (CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
         genFormat = 2;
     }
 
     CMapChunk* chunk = this->m_chunks[0];
-    SMLayer* chunkLayer = &chunk->m_layers[static_cast<uint16_t>(layer->m_layerIndex)];
-    uint32_t layerFlags = chunkLayer->m_flags;
+    SMLayer* chunkLayer = &chunk->layers[static_cast<uint16_t>(layer->m_layerIndex)];
+    uint32_t layerFlags = chunkLayer->flags;
     uint8_t* alphaData = nullptr;
 
     if (layerFlags & SMLayer::LAYER_FLAGS::USE_ALPHA_MAP) {
-        alphaData = &chunk->m_additionalShadowmap[chunkLayer->m_offsetInMCAL];
+        alphaData = &chunk->additionalShadowmap[chunkLayer->offsetInMCAL];
     }
 
-    uint32_t chunkFlags = chunk->m_header->m_flags;
+    uint32_t chunkFlags = chunk->header->flags;
     uint8_t* shadowMap = nullptr;
 
     if ((chunkFlags & SMChunk::FLAGS::HAS_SHADOW_MAP) && (CWorld::enables & Enables::Enable_Shadow)) {
-        shadowMap = chunk->m_shadowMap;
+        shadowMap = chunk->shadowMap;
     }
 
     SLayerAlpha layerAlpha;
@@ -1692,7 +1692,7 @@ void CMapRenderChunk::CreateChunkLayerTex(CMapRenderChunkLayer* layer) {
     layerAlpha.m_alpha = alphaData;
 
     CMapArea* area = static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref);
-    this->UnpackAlphaBits(CMapRenderChunk::s_defaultTex, 64 >> area->m_header->m_mampValue, &layerAlpha, shadowMap, genFormat, chunkFlags & SMChunk::FLAGS::DO_NOT_FIX_ALPHA_MAP);
+    this->UnpackAlphaBits(CMapRenderChunk::s_defaultTex, 64 >> area->header->mampValue, &layerAlpha, shadowMap, genFormat, chunkFlags & SMChunk::FLAGS::DO_NOT_FIX_ALPHA_MAP);
 }
 
 // INLINED
@@ -1713,12 +1713,12 @@ void CMapRenderChunk::CreateShadowTex() {
     CMapChunk* chunk = this->m_chunks[0];
     uint8_t* shadowMap = nullptr;
 
-    if (chunk->m_header->m_flags & SMChunk::FLAGS::HAS_SHADOW_MAP) {
-        shadowMap = chunk->m_shadowMap;
+    if (chunk->header->flags & SMChunk::FLAGS::HAS_SHADOW_MAP) {
+        shadowMap = chunk->shadowMap;
     }
 
     CMapArea* area = static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref);
-    uint32_t size = 64 >> area->m_header->m_mampValue;
+    uint32_t size = 64 >> area->header->mampValue;
 
     UnpackShadowBits(this, reinterpret_cast<uint16_t*>(CMapRenderChunk::s_defaultTex), size, shadowMap);
 }
@@ -1728,12 +1728,12 @@ void CMapRenderChunk::CreateShadowTex() {
 void CMapRenderChunk::CreateShaderTexture() {
     int32_t genFormat = 3;
 
-    if (CMap::header.m_flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
+    if (CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
         genFormat = 2;
     }
 
     CMapChunk* chunk = this->m_chunks[0];
-    uint32_t layerCount = chunk->m_header->m_nLayers;
+    uint32_t layerCount = chunk->header->nLayers;
     uint8_t* shadowMap = nullptr;
     SLayerAlpha layerAlphas[4];
     layerAlphas[0].m_alpha = nullptr;
@@ -1742,23 +1742,23 @@ void CMapRenderChunk::CreateShaderTexture() {
     layerAlphas[3].m_alpha = nullptr;
 
     for (uint32_t i = 0; i < layerCount; i++) {
-        uint32_t layerFlags = chunk->m_layers[i].m_flags;
+        uint32_t layerFlags = chunk->layers[i].flags;
 
         if (layerFlags & SMLayer::LAYER_FLAGS::USE_ALPHA_MAP) {
-            layerAlphas[i].m_alpha = &chunk->m_additionalShadowmap[chunk->m_layers[i].m_offsetInMCAL];
+            layerAlphas[i].m_alpha = &chunk->additionalShadowmap[chunk->layers[i].offsetInMCAL];
         }
 
         layerAlphas[i].m_flags = layerFlags;
     }
 
-    uint32_t chunkFlags = chunk->m_header->m_flags;
+    uint32_t chunkFlags = chunk->header->flags;
 
     if ((chunkFlags & SMChunk::FLAGS::HAS_SHADOW_MAP) && (CWorld::enables & Enables::Enable_Shadow)) {
-        shadowMap = chunk->m_shadowMap;
+        shadowMap = chunk->shadowMap;
     }
 
     CMapArea* area = static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref);
-    int32_t size = 64 >> area->m_header->m_mampValue;
+    int32_t size = 64 >> area->header->mampValue;
     int32_t pitch = size;
 
     if (this->m_batchFlags & BATCH_FLAGS::BATCH_PAIR_HORIZONTAL) {
@@ -1775,26 +1775,26 @@ void CMapRenderChunk::CreateShaderTexture() {
         return;
     }
 
-    SMChunk* header = this->m_chunks[1]->m_header;
+    SMChunk* header = this->m_chunks[1]->header;
     int32_t alphaSlot = 0;
     layerAlphas[0].m_alpha = nullptr;
     layerAlphas[1].m_alpha = nullptr;
     layerAlphas[2].m_alpha = nullptr;
     layerAlphas[3].m_alpha = nullptr;
-    uint32_t chunkLayerCount = header->m_nLayers;
+    uint32_t chunkLayerCount = header->nLayers;
 
     for (uint32_t chunkLayerIndex = 0; chunkLayerIndex < chunkLayerCount; chunkLayerIndex++) {
-        SMLayer* chunkLayer = &this->m_chunks[1]->m_layers[chunkLayerIndex];
+        SMLayer* chunkLayer = &this->m_chunks[1]->layers[chunkLayerIndex];
 
         for (uint32_t j = 0; j < this->m_nLayers; j++) {
-            if (this->m_layers[j].textureId != chunkLayer->m_textureId) {
+            if (this->m_layers[j].textureId != chunkLayer->textureId) {
                 continue;
             }
 
-            uint32_t layerFlags = chunkLayer->m_flags;
+            uint32_t layerFlags = chunkLayer->flags;
 
             if (layerFlags & SMLayer::LAYER_FLAGS::USE_ALPHA_MAP) {
-                layerAlphas[j].m_alpha = &this->m_chunks[1]->m_additionalShadowmap[chunkLayer->m_offsetInMCAL];
+                layerAlphas[j].m_alpha = &this->m_chunks[1]->additionalShadowmap[chunkLayer->offsetInMCAL];
             }
 
             layerAlphas[j].m_flags = layerFlags;
@@ -1808,11 +1808,11 @@ void CMapRenderChunk::CreateShaderTexture() {
         }
     }
 
-    uint32_t chunk2Flags = header->m_flags;
+    uint32_t chunk2Flags = header->flags;
     uint8_t* shadowMap2 = nullptr;
 
     if ((chunk2Flags & SMChunk::FLAGS::HAS_SHADOW_MAP) && (CWorld::enables & Enables::Enable_Shadow)) {
-        shadowMap2 = this->m_chunks[1]->m_shadowMap;
+        shadowMap2 = this->m_chunks[1]->shadowMap;
     }
 
     int32_t offset = 0;
@@ -1850,7 +1850,7 @@ void CMapRenderChunk::UpdateLayerGxTexture(EGxTexCommand cmd, uint32_t w, uint32
 
     uint32_t stride = 4 * w;
 
-    if (!(CMap::header.m_flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA)) {
+    if (!(CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA)) {
         stride = 2 * w;
     }
 
@@ -1888,7 +1888,7 @@ void CMapRenderChunk::UpdateShaderGxTexture(EGxTexCommand cmd, uint32_t w, uint3
 
     uint32_t stride = 4 * w;
 
-    if (!(CMap::header.m_flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA)) {
+    if (!(CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA)) {
         stride = 2 * w;
     }
 
@@ -1906,7 +1906,7 @@ void CMapRenderChunk::AllocLayerTexture(CMapRenderChunkLayer* layer) {
 
     layer->blendTexture = nullptr;
 
-    uint32_t bigAlpha = (CMap::header.m_flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) != 0;
+    uint32_t bigAlpha = (CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) != 0;
     int32_t baseLayer = bigAlpha && layer->m_layerIndex == 0;
 
     if (!(layer->m_flags & SMLayer::LAYER_FLAGS::USE_ALPHA_MAP) && !baseLayer) {
@@ -1914,8 +1914,8 @@ void CMapRenderChunk::AllocLayerTexture(CMapRenderChunkLayer* layer) {
     }
 
     CMapChunk* chunk = this->m_chunks[0];
-    int32_t width = 64 >> static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref)->m_header->m_mampValue;
-    int32_t height = 64 >> static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref)->m_header->m_mampValue;
+    int32_t width = 64 >> static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref)->header->mampValue;
+    int32_t height = 64 >> static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref)->header->mampValue;
 
     if (this->m_layerFlags & RENDER_FLAGS::FLAG_BLEND_MIP1) {
         width /= 2;
@@ -1951,11 +1951,11 @@ void CMapRenderChunk::AllocShadowTexture() {
 
     CMapChunk* chunk = this->m_chunks[0];
 
-    if (!(chunk->m_header->m_flags & SMChunk::FLAGS::HAS_SHADOW_MAP)) {
+    if (!(chunk->header->flags & SMChunk::FLAGS::HAS_SHADOW_MAP)) {
         return;
     }
 
-    int32_t width = 64 >> static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref)->m_header->m_mampValue;
+    int32_t width = 64 >> static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref)->header->mampValue;
     int32_t height = width;
 
     if (this->m_layerFlags & RENDER_FLAGS::FLAG_BLEND_MIP1) {
@@ -1977,7 +1977,7 @@ void CMapRenderChunk::AllocShaderTexture() {
 
     this->m_shaderTexture = nullptr;
 
-    int32_t width = 64 >> static_cast<CMapArea*>(this->m_chunks[0]->m_parentLinkList.Head()->ref)->m_header->m_mampValue;
+    int32_t width = 64 >> static_cast<CMapArea*>(this->m_chunks[0]->m_parentLinkList.Head()->ref)->header->mampValue;
     int32_t height = width;
 
     if (this->m_layerFlags & RENDER_FLAGS::FLAG_BLEND_MIP1) {
@@ -1993,7 +1993,7 @@ void CMapRenderChunk::AllocShaderTexture() {
 
     CTexture* texture;
 
-    if (CMap::header.m_flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
+    if (CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
         texture = CMapRenderChunk::AllocTexture(width, height, this, CMapRenderChunk::UpdateShaderGxTexture, GxTex_Argb8888, GxTex_Argb8888);
     } else {
         texture = CMapRenderChunk::AllocTexture(width, height, this, CMapRenderChunk::UpdateShaderGxTexture, GxTex_Argb4444, GxTex_Argb4444);
@@ -2025,7 +2025,7 @@ void CMapRenderChunk::AllocLayerTextures() {
                     this->AllocLayerTexture(&this->m_layers[i]);
                 }
 
-                if (!(CMap::header.m_flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA)) {
+                if (!(CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA)) {
                     this->AllocShadowTexture();
                 }
             }
@@ -2087,7 +2087,7 @@ void CMapRenderChunk::InitializeVertexShaderConstants(const C44Matrix& world, co
 
     C3Vector sunDir(0.0f, 0.0f, 0.0f);
     CM2Lighting lighting(sunDir);
-    lighting.AddLight(&CMap::s_mapLight->m_light);
+    lighting.AddLight(&CMap::s_mapLight->light);
 
     if (lighting.GetSunLight(sunDir, consts.m_sunAmbient, consts.m_sunDiffuse, consts.m_sunSpecular)) {
         C33Matrix rotation(consts.m_worldView);
@@ -2116,11 +2116,11 @@ void CMapRenderChunk::InitializeVertexShaderConstants(const C44Matrix& world, co
 
     if (g_theGxDevicePtr->MasterEnable(GxMasterEnable_Fog)) {
         DayNight::DNInfo* info = DayNight::GetInfo();
-        float end = info->m_fog.m_end;
-        float range = 1.0f / (end - info->m_fog.m_start);
+        float end = info->fog.end;
+        float range = 1.0f / (end - info->fog.start);
         consts.m_fog.x = -(CShaderEffect::s_fogMul * range);
         consts.m_fog.y = end * range;
-        consts.m_fog.z = info->m_fog.m_density;
+        consts.m_fog.z = info->fog.density;
         consts.m_fog.w = 0.0f;
     } else {
         consts.m_fog.x = 0.0f;
@@ -2848,7 +2848,7 @@ void CMapRenderChunk::SetShaders(int32_t specular, int32_t unlitLayers) {
     }
 
     if (!CMap::gTerrainPixelShadersValid) {
-        if (CMap::header.m_flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
+        if (CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
             CMapRenderChunk::s_renderLayersFunc = CMapRenderChunk::RenderMultiPassAdditive;
         } else {
             CMapRenderChunk::s_renderLayersFunc = CMapRenderChunk::RenderMultiPassAlpha;
@@ -2857,7 +2857,7 @@ void CMapRenderChunk::SetShaders(int32_t specular, int32_t unlitLayers) {
         return;
     }
 
-    int32_t bigAlpha = (CMap::header.m_flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) != 0;
+    int32_t bigAlpha = (CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) != 0;
     int32_t shadowMode = CShadowCache::GetShadowValue();
     CMapRenderChunk::s_pixelShader[1] = CMap::GetPixelShader(bigAlpha, true, specular);
     CMapRenderChunk::s_pixelShader[0] = CMap::GetPixelShader(bigAlpha, false, specular);
@@ -2870,7 +2870,7 @@ void CMapRenderChunk::SetShaders(int32_t specular, int32_t unlitLayers) {
         }
     }
 
-    if (CMap::header.m_flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
+    if (CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
         if (CMap::enableTerrainShaderVertex) {
             CMapRenderChunk::s_renderLayersFunc = CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha;
         } else {

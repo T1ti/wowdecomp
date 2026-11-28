@@ -78,37 +78,37 @@ static void DrawBspFaces(CMapObjGroup* group, uint8_t require, uint8_t exclude) 
     CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), BSP_INDEX_BATCH);
     uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
     uint32_t count = 0;
-    const SMOPoly* poly = group->m_polyList;
+    const SMOPoly* poly = group->polyList;
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_polyListSize); i++, poly++) {
-        if (!(poly->m_flags & require) || (poly->m_flags & exclude)) {
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->polyListSize); i++, poly++) {
+        if (!(poly->flags & require) || (poly->flags & exclude)) {
             continue;
         }
 
-        indices[count] = group->m_indices[i * 3];
-        indices[count + 1] = group->m_indices[i * 3 + 1];
-        indices[count + 2] = group->m_indices[i * 3 + 2];
+        indices[count] = group->indices[i * 3];
+        indices[count + 1] = group->indices[i * 3 + 1];
+        indices[count + 2] = group->indices[i * 3 + 2];
         count += 3;
 
         if (count == BSP_INDEX_BATCH) {
-            DrawBspBatch(indexBuf, count, group->m_vertexListCount);
+            DrawBspBatch(indexBuf, count, group->vertexListCount);
             indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), BSP_INDEX_BATCH);
             indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
             count = 0;
         }
     }
 
-    DrawBspBatch(indexBuf, count, group->m_vertexListCount);
+    DrawBspBatch(indexBuf, count, group->vertexListCount);
 }
 
 void CMapObj::RenderGroupBsp(CMapObjGroup* group, uint32_t index) {
-    if (index || !group->m_vertexListCount || !group->m_polyList || !group->m_indices) {
+    if (index || !group->vertexListCount || !group->polyList || !group->indices) {
         return;
     }
 
     // Port: the group counts as drawn, as in the normal renderers (ExteriorRender, InteriorRender), so that
     // CMapObj::PrepareUpdate does not free its vertex and index buffers after 5 seconds.
-    group->m_timer = 0.0f;
+    group->timer = 0.0f;
 
     g_theGxDevicePtr->RsPush();
     GxRsSet(GxRs_Fog, 0);
@@ -118,12 +118,12 @@ void CMapObj::RenderGroupBsp(CMapObjGroup* group, uint32_t index) {
     g_theGxDevicePtr->RsSet(GxRs_Texture0, static_cast<void*>(nullptr));
 
     // The group's positions and normals, once for the three passes (as RenderGroupCollisionFaces streams them).
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->m_vertexListCount);
+    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->vertexListCount);
     CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_vertexListCount); i++) {
-        vertices[i].m_position = group->m_vertexList[i];
-        vertices[i].m_normal = group->m_normalList[i];
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
+        vertices[i].position = group->vertexList[i];
+        vertices[i].normal = group->normalList[i];
     }
 
     GxBufUnlock(vertexBuf, 0);

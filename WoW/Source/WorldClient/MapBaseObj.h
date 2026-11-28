@@ -26,27 +26,27 @@ class CMapBaseObj {
 
     // Caller-created entities survive map unload; StaticEntityEx is a combined factory tag.
     // Historical Type_Area = 0x2 is not set by the current area factory.
-    /* 0004 */ int32_t m_objectIndex;
+    /* 0004 */ int32_t objectIndex;
     private:
     friend class CMap;
-    /* 0008 */ uint16_t m_type;
+    /* 0008 */ uint16_t type;
 
     protected:
-    /* 000A */ uint16_t m_refCount;
+    /* 000A */ uint16_t refCount;
 
     public:
-    /* 000C */ MapObjFlag m_flags;
-    /* 0010 */ TSLink<CMapBaseObj> m_lameAssLink;
-    /* 0018 */ TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, m_ownerLink)> m_parentLinkList;
+    /* 000C */ MapObjFlag flags;
+    /* 0010 */ TSLink<CMapBaseObj> lameAssLink;
+    /* 0018 */ TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, ownerLink)> m_parentLinkList;
 
     // INLINED
     uint16_t GetType() const {
-        return this->m_type;
+        return this->type;
     }
 
-    int16_t GetRefCount() const { return static_cast<int16_t>(m_refCount); }
-    void AddRef() { ++m_refCount; } // (inferred)
-    void ReleaseRef() { --m_refCount; } // (inferred)
+    int16_t GetRefCount() const { return static_cast<int16_t>(refCount); }
+    void AddRef() { ++refCount; } // (inferred)
+    void ReleaseRef() { --refCount; } // (inferred)
 
     virtual ~CMapBaseObj();
     virtual void SelectLights(CM2Lighting* lighting);
@@ -55,7 +55,7 @@ class CMapBaseObj {
     CMapBaseObj();
 
     protected:
-    void AddType(uint16_t type) { this->m_type |= type; } // (inferred)
+    void AddType(uint16_t type) { this->type |= type; } // (inferred)
 };
 
 #endif

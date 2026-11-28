@@ -121,22 +121,22 @@ TSExplicitList<CMapRenderChunk, offsetof(CMapRenderChunk, m_renderChunkLink)> CM
 TSExplicitList<CMapChunkBuf, offsetof(CMapChunkBuf, m_link)> CMap::s_chunkBufFreeList;
 
 // STATIC: 0x00AEED8C
-TSList<CMapArea, TSGetExplicitLink<CMapArea> > CMap::areaList = TSExplicitList<CMapArea, offsetof(CMapArea, m_lameAssLink)>();
+TSList<CMapArea, TSGetExplicitLink<CMapArea> > CMap::areaList = TSExplicitList<CMapArea, offsetof(CMapArea, lameAssLink)>();
 
 // STATIC: 0x00AEEDA4
-TSList<CMapChunk, TSGetExplicitLink<CMapChunk> > CMap::chunkList = TSExplicitList<CMapChunk, offsetof(CMapChunk, m_lameAssLink)>();
+TSList<CMapChunk, TSGetExplicitLink<CMapChunk> > CMap::chunkList = TSExplicitList<CMapChunk, offsetof(CMapChunk, lameAssLink)>();
 
 // STATIC: 0x00AEEDBC
-TSList<CMapObjDefGroup, TSGetExplicitLink<CMapObjDefGroup> > CMap::mapObjDefGroupList = TSExplicitList<CMapObjDefGroup, offsetof(CMapObjDefGroup, m_lameAssLink)>();
+TSList<CMapObjDefGroup, TSGetExplicitLink<CMapObjDefGroup> > CMap::mapObjDefGroupList = TSExplicitList<CMapObjDefGroup, offsetof(CMapObjDefGroup, lameAssLink)>();
 
 // STATIC: 0x00AEEDC8
-TSList<CMapEntity, TSGetExplicitLink<CMapEntity> > CMap::entityList = TSExplicitList<CMapEntity, offsetof(CMapEntity, m_lameAssLink)>();
+TSList<CMapEntity, TSGetExplicitLink<CMapEntity> > CMap::entityList = TSExplicitList<CMapEntity, offsetof(CMapEntity, lameAssLink)>();
 
 // STATIC: 0x00AEEDD4
-TSList<CMapLight, TSGetExplicitLink<CMapLight> > CMap::lightList = TSExplicitList<CMapLight, offsetof(CMapLight, m_lameAssLink)>();
+TSList<CMapLight, TSGetExplicitLink<CMapLight> > CMap::lightList = TSExplicitList<CMapLight, offsetof(CMapLight, lameAssLink)>();
 
 // STATIC: 0x00ADFBEC
-TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > CMap::areaLinkList = TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, m_refLink)>();
+TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > CMap::areaLinkList = TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, refLink)>();
 
 // STATIC: 0x00ADFC28
 TSExplicitList<CMapRenderChunk, offsetof(CMapRenderChunk, m_renderChunkLink)> CMap::mapRenderChunkUpdateList;
@@ -289,7 +289,7 @@ uint32_t* CMap::mapObjDefHeap;
 uint32_t* CMap::chunkLiquidHeap;
 
 // STATIC: 0x00ADFC10
-TSList<CMapDoodadDef, TSGetExplicitLink<CMapDoodadDef> > CMap::doodadDefList = TSExplicitList<CMapDoodadDef, offsetof(CMapDoodadDef, m_doodadDefLink)>();
+TSList<CMapDoodadDef, TSGetExplicitLink<CMapDoodadDef> > CMap::doodadDefList = TSExplicitList<CMapDoodadDef, offsetof(CMapDoodadDef, doodadDefLink)>();
 
 // STATIC: 0x00ADFC64
 C3Vector CMap::s_subchunkCoords[5] = { C3Vector(0.0f, 0.0f, 0.0f), C3Vector(0.0f, -SMOLTILE_SIZE, 0.0f), C3Vector(-SMOLTILE_SIZE, -SMOLTILE_SIZE, 0.0f), C3Vector(-SMOLTILE_SIZE, 0.0f, 0.0f), C3Vector(-HALF_SMOLTILE_SIZE, -HALF_SMOLTILE_SIZE, 0.0f) };
@@ -319,10 +319,10 @@ int32_t CMap::enableChunkBatching;
 const DepthCoordTable* const CMap::s_depthCoordTables[DEPTH_TABLE_CNT] = { &CMap::s_depthCoordTable0, &CMap::s_depthCoordTable1 };
 
 // STATIC: 0x00AEEDB0
-TSList<CChunkLiquid, TSGetExplicitLink<CChunkLiquid> > CMap::chunkLiquidList = TSExplicitList<CChunkLiquid, offsetof(CChunkLiquid, m_link)>();
+TSList<CChunkLiquid, TSGetExplicitLink<CChunkLiquid> > CMap::chunkLiquidList = TSExplicitList<CChunkLiquid, offsetof(CChunkLiquid, link)>();
 
 // STATIC: 0x00ADFC34
-TSList<CChunkLiquid, TSGetExplicitLink<CChunkLiquid> > CMap::mapChunkLiquidUpdateList = TSExplicitList<CChunkLiquid, offsetof(CChunkLiquid, m_updateLink)>();
+TSList<CChunkLiquid, TSGetExplicitLink<CChunkLiquid> > CMap::mapChunkLiquidUpdateList = TSExplicitList<CChunkLiquid, offsetof(CChunkLiquid, updateLink)>();
 
 // STATIC: 0x00CF0900
 CMapLowDetail CMap::s_lowDetail;
@@ -361,16 +361,16 @@ bool CMap::enableTerrainShaderVertex;
 HASHKEY_NONE CMap::s_mapObjDefHashKey;
 
 // STATIC: 0x00ADFBF8
-TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > CMap::doodadDefLinkList = TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, m_refLink)>();
+TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > CMap::doodadDefLinkList = TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, refLink)>();
 
 // STATIC: 0x00ADFC04
-TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > CMap::mapObjDefLinkList = TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, m_refLink)>();
+TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > CMap::mapObjDefLinkList = TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, refLink)>();
 
 // STATIC: 0x00AF16CC
-TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > CMap::s_globalLightList = TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, m_refLink)>();
+TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > CMap::s_globalLightList = TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, refLink)>();
 
 // STATIC: 0x00ADFC1C
-TSList<CMapChunk, TSGetExplicitLink<CMapChunk> > CMap::mapChunkUpdateList = TSExplicitList<CMapChunk, offsetof(CMapChunk, m_sortListLink)>();
+TSList<CMapChunk, TSGetExplicitLink<CMapChunk> > CMap::mapChunkUpdateList = TSExplicitList<CMapChunk, offsetof(CMapChunk, sortListLink)>();
 
 // STATIC: 0x00D2545C
 TSHashTable<CMapDoodadDef, HASHKEY_DWORD> CMap::doodadDefHash;
@@ -385,7 +385,7 @@ int32_t CMap::mapGetFacetsCount;
 int32_t CMap::bspRecurseCount;
 
 // STATIC: 0x00ADFC40
-TSList<CDetailDoodadInst, TSGetExplicitLink<CDetailDoodadInst> > CMap::mapDetailDoodadUpdateList = TSExplicitList<CDetailDoodadInst, offsetof(CDetailDoodadInst, m_link)>();
+TSList<CDetailDoodadInst, TSGetExplicitLink<CDetailDoodadInst> > CMap::mapDetailDoodadUpdateList = TSExplicitList<CDetailDoodadInst, offsetof(CDetailDoodadInst, link)>();
 
 // STATIC: 0x00ADFD90
 static const int32_t s_flightBoundsTriangles[24] = { 3, 0, 4, 0, 1, 4, 1, 2, 4, 2, 5, 4, 5, 8, 4, 8, 7, 4, 7, 6, 4, 6, 3, 4 };
@@ -482,8 +482,8 @@ void CMap::ClearChunkDetailDoodads() {
 // OFFSET: 0x0079E780
 void CMap::ClearAllRenderChunks() {
     for (CMapChunk* chunk = CMap::chunkList.Head(); chunk; chunk = CMap::chunkList.Next(chunk)) {
-        if (chunk->m_renderChunk) {
-            chunk->m_renderChunk->FreeBuf();
+        if (chunk->renderChunk) {
+            chunk->renderChunk->FreeBuf();
         }
     }
 }
@@ -722,7 +722,7 @@ void CMap::Initialize() {
     memset(CMap::m_areaTable, 0, sizeof(CMap::m_areaTable));
 
     for (uint32_t i = 0; i < sizeof(CMap::m_areaInfo) / sizeof(CMap::m_areaInfo[0]); i++) {
-        CMap::m_areaInfo[i].m_flags = 0;
+        CMap::m_areaInfo[i].flags = 0;
     }
 
     CMap::scCollideList.SetCount(CMap::COLLIDE_LIST_SIZE);
@@ -913,16 +913,16 @@ bool CMap::QueryShadow(C3Vector* pos) {
 
     CMapChunk* chunk = area->GetChunk(cellX, cellY);
 
-    if (!chunk || !chunk->m_shadowMap) {
+    if (!chunk || !chunk->shadowMap) {
         return false;
     }
 
     int32_t shadowX = CMath::fint_(y * OO_COORD_TO_SHADOW - 0.5f) & 0x3F;
     int32_t shadowY = CMath::fint_(x * OO_COORD_TO_SHADOW - 0.5f) & 0x3F;
-    uint8_t mamp = area->m_header->m_mampValue;
+    uint8_t mamp = area->header->mampValue;
     int32_t bitX = shadowX >> mamp;
 
-    return (chunk->m_shadowMap[(bitX >> 3) + (shadowY >> mamp) * (8 >> mamp)] & (1 << (bitX & 7))) != 0;
+    return (chunk->shadowMap[(bitX >> 3) + (shadowY >> mamp) * (8 >> mamp)] & (1 << (bitX & 7))) != 0;
 }
 
 // VERIFY: cdb37c44 manual
@@ -954,7 +954,7 @@ bool CMap::QueryLiquidTerrain(const C3Vector* pos, int32_t* liquidType, float* h
     for (CChunkLiquid* liquid = chunk->liquidsList.Head(); liquid; liquid = chunk->liquidsList.Next(liquid)) {
         if (liquid->TileExists(tile.x, tile.y) && liquid->GetHeight(frac, tile, *height) && *height + 0.01f > pos->z) {
             if (!checkGround) {
-                *liquidType = liquid->m_type;
+                *liquidType = liquid->type;
                 return true;
             }
 
@@ -962,7 +962,7 @@ bool CMap::QueryLiquidTerrain(const C3Vector* pos, int32_t* liquidType, float* h
             CMap::GetHeightTerrain(chunk, *const_cast<C3Vector*>(pos), cellX, cellY, &ground);
 
             if (pos->z + 0.01f > ground) {
-                *liquidType = liquid->m_type;
+                *liquidType = liquid->type;
                 return true;
             }
         }
@@ -975,22 +975,22 @@ bool CMap::QueryLiquidTerrain(const C3Vector* pos, int32_t* liquidType, float* h
 // OFFSET: 0x007A09D0
 bool CMap::QueryLiquidStatusMapObjsExt(C3Vector* pos, int32_t* liquidType, float* height) {
     for (CMapObjDef* mapObjDef = CMap::mapObjDefHash.m_fulllist.Head(); mapObjDef; mapObjDef = CMap::mapObjDefHash.m_fulllist.Next(mapObjDef)) {
-        if (mapObjDef->m_flags & MAPOBJ_FLAG_NO_HITTEST) {
+        if (mapObjDef->flags & MAPOBJ_FLAG_NO_HITTEST) {
             continue;
         }
 
-        const CAaBox& box = mapObjDef->m_bbox;
+        const CAaBox& box = mapObjDef->bbox;
 
         if (box.b.x > pos->x || box.b.y > pos->y || box.b.z > pos->z || box.t.x < pos->x || box.t.y < pos->y || box.t.z < pos->z) {
             continue;
         }
 
-        C3Vector local = *pos * mapObjDef->m_invMat;
+        C3Vector local = *pos * mapObjDef->invMat;
         CMapObj* mapObj = mapObjDef->mapObj;
 
         if (mapObj->ContainsPointInBounds(local) && mapObj->QueryLiquidStatus(CMapObjGroup::MOGP_FLAGS::F_UNKNOWN_0x2000, local, liquidType, height)) {
             C3Vector level(local.x, local.y, *height);
-            level *= mapObjDef->m_mat;
+            level *= mapObjDef->mat;
             *height = level.z;
             return true;
         }
@@ -1220,11 +1220,11 @@ void CMap::VectorIntersectDoodadDefs(TSList<CMapBaseObjLink, TSGetExplicitLink<C
     for (CMapBaseObjLink* link = list->Head(); link; link = list->Next(link)) {
         CMapDoodadDef* doodadDef = static_cast<CMapDoodadDef*>(link->owner);
 
-        if ((flags & WORLD_QUERY_VISIBLE_OPAQUE) && doodadDef->m_culled != CMapStaticEntity::CULL_VISIBLE) {
+        if ((flags & WORLD_QUERY_VISIBLE_OPAQUE) && doodadDef->culled != CMapStaticEntity::CULL_VISIBLE) {
             continue;
         }
 
-        if ((doodadDef->m_flags & MAPOBJ_FLAG_NO_HITTEST) || !(doodadDef->m_flags & MAPOBJ_FLAG_PREPARED) || doodadDef->m_queryTag == CMap::s_queryTag) {
+        if ((doodadDef->flags & MAPOBJ_FLAG_NO_HITTEST) || !(doodadDef->flags & MAPOBJ_FLAG_PREPARED) || doodadDef->queryTag == CMap::s_queryTag) {
             continue;
         }
 
@@ -1236,7 +1236,7 @@ void CMap::VectorIntersectDoodadDefs(TSList<CMapBaseObjLink, TSGetExplicitLink<C
 
         int32_t mode = -1;
 
-        if (doodadDef->m_collisionGuid) {
+        if (doodadDef->collisionGuid) {
             if (flags & WORLD_QUERY_OBJECT_COLLISION) {
                 mode = CM2Model::HIT_TEST_COLLISION;
             } else if (flags & (WORLD_QUERY_OBJECT_RENDER | WORLD_QUERY_OBJECT_UNKNOWN_0x400000)) {
@@ -1270,7 +1270,7 @@ void CMap::VectorIntersectDoodadDefs(TSList<CMapBaseObjLink, TSGetExplicitLink<C
             model->m_hitTestGroup = 0;
         }
 
-        doodadDef->m_queryTag = CMap::s_queryTag;
+        doodadDef->queryTag = CMap::s_queryTag;
     }
 }
 
@@ -1284,22 +1284,22 @@ void CMap::VectorIntersectEntitys(TSList<CMapBaseObjLink, TSGetExplicitLink<CMap
     for (CMapBaseObjLink* link = list->Head(); link; link = list->Next(link)) {
         CMapEntity* entity = static_cast<CMapEntity*>(link->owner);
 
-        if ((flags & WORLD_QUERY_VISIBLE_OPAQUE) && entity->m_culled != CMapStaticEntity::CULL_VISIBLE) {
+        if ((flags & WORLD_QUERY_VISIBLE_OPAQUE) && entity->culled != CMapStaticEntity::CULL_VISIBLE) {
             continue;
         }
 
-        if (!(entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_COLLIDABLE)) {
+        if (!(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_COLLIDABLE)) {
             return;
         }
 
-        if (entity->m_queryTag == CMap::s_queryTag || (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN)) {
+        if (entity->queryTag == CMap::s_queryTag || (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN)) {
             continue;
         }
 
         World::ObjectCollisionData data;
-        WOWGUID guid = { entity->m_funcParam64 };
+        WOWGUID guid = { entity->funcParam64 };
 
-        if (!World::s_objectCollisionCallback(&guid, entity->m_funcParam32, &data, flags)) {
+        if (!World::s_objectCollisionCallback(&guid, entity->funcParam32, &data, flags)) {
             continue;
         }
 
@@ -1327,7 +1327,7 @@ void CMap::VectorIntersectEntitys(TSList<CMapBaseObjLink, TSGetExplicitLink<CMap
             model->m_hitTestOwner = entity;
         }
 
-        entity->m_queryTag = CMap::s_queryTag;
+        entity->queryTag = CMap::s_queryTag;
     }
 }
 
@@ -1387,9 +1387,9 @@ bool CMap::VectorIntersectSubChunkList(C3Vector* start, C3Vector* end, float* di
 
             lastChunkCellX = chunkCellX;
             lastChunkCellY = chunkCellY;
-            origin.x = start->x - chunk->m_topLeftCoords.x;
-            origin.y = start->y - chunk->m_topLeftCoords.y;
-            origin.z = start->z - chunk->m_topLeftCoords.z;
+            origin.x = start->x - chunk->topLeftCoords.x;
+            origin.y = start->y - chunk->topLeftCoords.y;
+            origin.z = start->z - chunk->topLeftCoords.z;
 
             if (modelFlags) {
                 CMap::VectorIntersectDoodadDefs(&chunk->doodadDefLinkList, queryFlags);
@@ -1423,7 +1423,7 @@ bool CMap::VectorIntersectSubChunkList(C3Vector* start, C3Vector* end, float* di
             int32_t checkType = (queryFlags & WORLD_QUERY_WATER_WALK_LIQUID) && !(queryFlags & WORLD_QUERY_LIQUID);
 
             for (CChunkLiquid* liquid = chunk->liquidsList.Head(); liquid; liquid = chunk->liquidsList.Next(liquid)) {
-                if (checkType && !(g_liquidTypeDB.GetRecord(liquid->m_type)->m_flags & LIQUID_TYPE_FLAG_WATER_WALKING)) {
+                if (checkType && !(g_liquidTypeDB.GetRecord(liquid->type)->m_flags & LIQUID_TYPE_FLAG_WATER_WALKING)) {
                     continue;
                 }
 
@@ -1431,16 +1431,16 @@ bool CMap::VectorIntersectSubChunkList(C3Vector* start, C3Vector* end, float* di
                     continue;
                 }
 
-                uint32_t tilesY = liquid->m_tileEnd.y - liquid->m_tileBegin.y + 1;
-                uint32_t vertsY = liquid->m_tileEnd.y - liquid->m_tileBegin.y + 2;
-                uint32_t base = subX + tilesY * (subY - liquid->m_tileBegin.x) - liquid->m_tileBegin.y;
+                uint32_t tilesY = liquid->tileEnd.y - liquid->tileBegin.y + 1;
+                uint32_t vertsY = liquid->tileEnd.y - liquid->tileBegin.y + 2;
+                uint32_t base = subX + tilesY * (subY - liquid->tileBegin.x) - liquid->tileBegin.y;
                 uint32_t pattern[6] = { 0, vertsY, tilesY, 0, 1, vertsY };
 
                 for (uint32_t i = 0; i < 2; i++) {
                     float t = 0.0f;
                     uint32_t tri[3] = { base + pattern[3 * i], base + pattern[3 * i + 1], base + pattern[3 * i + 2] };
 
-                    if (NTempest::Intersect(ray, liquid->m_verts, tri, &t, nullptr, 0.01f)) {
+                    if (NTempest::Intersect(ray, liquid->verts, tri, &t, nullptr, 0.01f)) {
                         float dist = t * invLength;
 
                         if (bestDist > dist && dist >= 0.0f) {
@@ -1544,31 +1544,31 @@ void CMap::CreateImpassableFacets(CMapChunk* chunk, CAaBox* box, World::FacetDat
     C3Vector normal = { 0.0f, 0.0f, 0.0f };
     C3Vector edge = { 0.0f, 0.0f, 0.0f };
 
-    if (chunk->m_bbox.b.y > box->b.y) {
-        origin = { chunk->m_bbox.b.x, chunk->m_bbox.b.y, chunk->m_bbox.b.z };
+    if (chunk->bbox.b.y > box->b.y) {
+        origin = { chunk->bbox.b.x, chunk->bbox.b.y, chunk->bbox.b.z };
         normal = { 0.0f, -1.0f, 0.0f };
-        edge = { chunk->m_bbox.t.x - chunk->m_bbox.b.x, 0.0f, 0.0f };
+        edge = { chunk->bbox.t.x - chunk->bbox.b.x, 0.0f, 0.0f };
         CMap::BuildImpassableFacets(facets, &up, &edge, &normal, &origin);
     }
 
-    if (chunk->m_bbox.t.y < box->t.y) {
-        origin = { chunk->m_bbox.t.x, chunk->m_bbox.t.y, chunk->m_bbox.b.z };
+    if (chunk->bbox.t.y < box->t.y) {
+        origin = { chunk->bbox.t.x, chunk->bbox.t.y, chunk->bbox.b.z };
         normal = { 0.0f, 1.0f, 0.0f };
-        edge = { chunk->m_bbox.b.x - chunk->m_bbox.t.x, 0.0f, 0.0f };
+        edge = { chunk->bbox.b.x - chunk->bbox.t.x, 0.0f, 0.0f };
         CMap::BuildImpassableFacets(facets, &up, &edge, &normal, &origin);
     }
 
-    if (chunk->m_bbox.b.x > box->b.x) {
-        origin = { chunk->m_bbox.b.x, chunk->m_bbox.t.y, chunk->m_bbox.b.z };
+    if (chunk->bbox.b.x > box->b.x) {
+        origin = { chunk->bbox.b.x, chunk->bbox.t.y, chunk->bbox.b.z };
         normal = { -1.0f, 0.0f, 0.0f };
-        edge = { 0.0f, chunk->m_bbox.b.y - chunk->m_bbox.t.y, 0.0f };
+        edge = { 0.0f, chunk->bbox.b.y - chunk->bbox.t.y, 0.0f };
         CMap::BuildImpassableFacets(facets, &up, &edge, &normal, &origin);
     }
 
-    if (chunk->m_bbox.t.x < box->t.x) {
-        origin = { chunk->m_bbox.t.x, chunk->m_bbox.b.y, chunk->m_bbox.b.z };
+    if (chunk->bbox.t.x < box->t.x) {
+        origin = { chunk->bbox.t.x, chunk->bbox.b.y, chunk->bbox.b.z };
         normal = { 1.0f, 0.0f, 0.0f };
-        edge = { 0.0f, chunk->m_bbox.t.y - chunk->m_bbox.b.y, 0.0f };
+        edge = { 0.0f, chunk->bbox.t.y - chunk->bbox.b.y, 0.0f };
         CMap::BuildImpassableFacets(facets, &up, &edge, &normal, &origin);
     }
 }
@@ -1579,13 +1579,13 @@ void CMap::CreateImpassableFacets(CMapChunk* chunk, CAaBox* box, World::FacetDat
 void CMap::AppendMapObjFacets(CMapDoodadDef* def, CAaBox* box, World::FacetData* facets) {
     uint32_t first = facets->facets.Count();
 
-    def->model->GetCollisionFacets(*box, def->m_mat, facets->facets);
+    def->model->GetCollisionFacets(*box, def->mat, facets->facets);
 
     uint32_t count = facets->facets.Count();
     facets->facetIds.SetCount(count);
 
     for (uint32_t i = first; i < count; i++) {
-        facets->facetIds.m_data[i] = def->m_collisionGuid.m_guid;
+        facets->facetIds.m_data[i] = def->collisionGuid.m_guid;
     }
 }
 
@@ -1616,15 +1616,15 @@ bool CMap::GetHeightTerrain(CMapChunk* chunk, C3Vector& pos, int32_t cellX, int3
     int32_t col = cellX & MAP_CELL_INDEX_MASK;
     int32_t row = cellY & MAP_CELL_INDEX_MASK;
 
-    if (chunk->m_header->m_holes & CMap::s_holeMask[4 * (row >> 1) + (col >> 1)]) {
+    if (chunk->header->holes & CMap::s_holeMask[4 * (row >> 1) + (col >> 1)]) {
         return false;
     }
 
     float originX = row * -SMOLTILE_SIZE;
     float originY = -SMOLTILE_SIZE * col;
 
-    float dx = pos.x - chunk->m_topLeftCoords.x;
-    float dy = pos.y - chunk->m_topLeftCoords.y;
+    float dx = pos.x - chunk->topLeftCoords.x;
+    float dy = pos.y - chunk->topLeftCoords.y;
 
     int32_t fan = 0;
 
@@ -1636,7 +1636,7 @@ bool CMap::GetHeightTerrain(CMapChunk* chunk, C3Vector& pos, int32_t cellX, int3
         fan += 2;
     }
 
-    float* height = &chunk->m_height[TERRAIN_CHUNK_VERTEX_ROW_STRIDE * row + col];
+    float* height = &chunk->height[TERRAIN_CHUNK_VERTEX_ROW_STRIDE * row + col];
 
     C3Vector a(originX + CMap::s_subchunkCoords[CMap::s_subchunkIndices[2 * fan]].x, originY + CMap::s_subchunkCoords[CMap::s_subchunkIndices[2 * fan]].y, height[CMap::s_fanIndices[2 * fan]]);
     C3Vector b(originX + CMap::s_subchunkCoords[CMap::s_subchunkIndices[2 * fan + 1]].x, originY + CMap::s_subchunkCoords[CMap::s_subchunkIndices[2 * fan + 1]].y, height[CMap::s_fanIndices[2 * fan + 1]]);
@@ -1656,7 +1656,7 @@ bool CMap::GetHeightTerrain(CMapChunk* chunk, C3Vector& pos, int32_t cellX, int3
 
         float scale = 1.0f / sqrtf(ny * ny + nz * nz + 0.0f * 0.0f + nx * nx);
 
-        *outHeight = chunk->m_topLeftCoords.z - (ny * scale * dy + nx * scale * dx - (c.z * (nz * scale) + c.y * (ny * scale) + c.x * (nx * scale))) / (nz * scale);
+        *outHeight = chunk->topLeftCoords.z - (ny * scale * dy + nx * scale * dx - (c.z * (nz * scale) + c.y * (ny * scale) + c.x * (nx * scale))) / (nz * scale);
 
         return true;
     }
@@ -1664,7 +1664,7 @@ bool CMap::GetHeightTerrain(CMapChunk* chunk, C3Vector& pos, int32_t cellX, int3
     C4Plane plane;
     plane.From3Pos(c, a, b);
 
-    *outHeight = chunk->m_topLeftCoords.z - (plane.n.y * dy + plane.n.x * dx + plane.d) / plane.n.z;
+    *outHeight = chunk->topLeftCoords.z - (plane.n.y * dy + plane.n.x * dx + plane.d) / plane.n.z;
 
     return true;
 }
@@ -1673,11 +1673,11 @@ bool CMap::GetHeightTerrain(CMapChunk* chunk, C3Vector& pos, int32_t cellX, int3
 // OFFSET: 0x007B4090
 void CMapObjDefGroup::UpdateLights() {
     for (CMapBaseObjLink* link = this->doodadDefLinkList.Head(); link; link = this->doodadDefLinkList.Next(link)) {
-        link->owner->m_flags = static_cast<MapObjFlag>(link->owner->m_flags | MAPOBJ_FLAG_UNPLACED);
+        link->owner->flags = static_cast<MapObjFlag>(link->owner->flags | MAPOBJ_FLAG_UNPLACED);
     }
 
     for (CMapBaseObjLink* link = this->entityLinkList.Head(); link; link = this->entityLinkList.Next(link)) {
-        link->owner->m_flags = static_cast<MapObjFlag>(link->owner->m_flags | MAPOBJ_FLAG_UNPLACED);
+        link->owner->flags = static_cast<MapObjFlag>(link->owner->flags | MAPOBJ_FLAG_UNPLACED);
     }
 }
 
@@ -1745,7 +1745,7 @@ void CMap::UpdateBarriers() {
         for (int32_t x = minX; x <= maxX; x++) {
             int32_t index = CMap::GetAreaIndex(x, y);
 
-            if (!(CMap::m_areaInfo[index].m_flags & SMAreaInfo::FLAG_EXISTS)) {
+            if (!(CMap::m_areaInfo[index].flags & SMAreaInfo::FLAG_EXISTS)) {
                 continue;
             }
 
@@ -1758,8 +1758,8 @@ void CMap::UpdateBarriers() {
             CMapArea* neighbor = CMap::m_areaTable[index - 1];
 
             if (!neighbor || neighbor->asyncObject || mode == 2) {
-                C2Vector start(area->m_bounds.b.x, area->m_bounds.t.y);
-                C2Vector end(area->m_bounds.t.x, area->m_bounds.t.y);
+                C2Vector start(area->bounds.b.x, area->bounds.t.y);
+                C2Vector end(area->bounds.t.x, area->bounds.t.y);
                 CWorldScene::s_barrier.AddAxisAlignedWall(start, end, 40.0f);
                 mode = CWorldScene::s_barrier.m_mode;
             }
@@ -1767,8 +1767,8 @@ void CMap::UpdateBarriers() {
             neighbor = CMap::m_areaTable[index - MAP_AREAS_PER_AXIS];
 
             if (!neighbor || neighbor->asyncObject || mode == 2) {
-                C2Vector start(area->m_bounds.t.x, area->m_bounds.t.y);
-                C2Vector end(area->m_bounds.t.x, area->m_bounds.b.y);
+                C2Vector start(area->bounds.t.x, area->bounds.t.y);
+                C2Vector end(area->bounds.t.x, area->bounds.b.y);
                 CWorldScene::s_barrier.AddAxisAlignedWall(start, end, 40.0f);
                 mode = CWorldScene::s_barrier.m_mode;
             }
@@ -1776,8 +1776,8 @@ void CMap::UpdateBarriers() {
             neighbor = CMap::m_areaTable[index + 1];
 
             if (!neighbor || neighbor->asyncObject || mode == 2) {
-                C2Vector start(area->m_bounds.t.x, area->m_bounds.b.y);
-                C2Vector end(area->m_bounds.b.x, area->m_bounds.b.y);
+                C2Vector start(area->bounds.t.x, area->bounds.b.y);
+                C2Vector end(area->bounds.b.x, area->bounds.b.y);
                 CWorldScene::s_barrier.AddAxisAlignedWall(start, end, 40.0f);
                 mode = CWorldScene::s_barrier.m_mode;
             }
@@ -1785,8 +1785,8 @@ void CMap::UpdateBarriers() {
             neighbor = CMap::m_areaTable[index + MAP_AREAS_PER_AXIS];
 
             if (!neighbor || neighbor->asyncObject || mode == 2) {
-                C2Vector start(area->m_bounds.b.x, area->m_bounds.b.y);
-                C2Vector end(area->m_bounds.b.x, area->m_bounds.t.y);
+                C2Vector start(area->bounds.b.x, area->bounds.b.y);
+                C2Vector end(area->bounds.b.x, area->bounds.t.y);
                 CWorldScene::s_barrier.AddAxisAlignedWall(start, end, 40.0f);
                 mode = CWorldScene::s_barrier.m_mode;
             }
@@ -1855,7 +1855,7 @@ uint32_t CMap::ComputeMapObjLoadProgress(CMapChunk* chunk, float* progress, uint
             return 0;
         }
 
-        box = chunk->m_bbox;
+        box = chunk->bbox;
         box.b.z = World::s_currentWorldPos.z - 16.666666f;
         box.t.z = World::s_currentWorldPos.z + 16.666666f;
         list = &chunk->mapObjDefLinkList;
@@ -1866,7 +1866,7 @@ uint32_t CMap::ComputeMapObjLoadProgress(CMapChunk* chunk, float* progress, uint
     for (CMapBaseObjLink* link = list->Head(); link; link = list->Next(link)) {
         CMapObjDef* mapObjDef = static_cast<CMapObjDef*>(link->owner);
 
-        if (!(mapObjDef->m_flags & MAPOBJ_FLAG_PREPARED) || !box.Intersects(mapObjDef->m_bbox)) {
+        if (!(mapObjDef->flags & MAPOBJ_FLAG_PREPARED) || !box.Intersects(mapObjDef->bbox)) {
             continue;
         }
 
@@ -1877,15 +1877,15 @@ uint32_t CMap::ComputeMapObjLoadProgress(CMapChunk* chunk, float* progress, uint
                 continue;
             }
 
-            if (!(defGroup->m_flags & MAPOBJ_FLAG_PREPARED)) {
+            if (!(defGroup->flags & MAPOBJ_FLAG_PREPARED)) {
                 if (!mapObjDef->mapObj->IsGroupLoading(defGroup->groupNum)) {
                     continue;
                 }
 
                 CMapObjGroup* group = mapObjDef->mapObj->GetGroup(defGroup->groupNum, 0);
 
-                if (group && group->m_distToCamera > 0.0f) {
-                    group->m_distToCamera = 0.0f;
+                if (group && group->distToCamera > 0.0f) {
+                    group->distToCamera = 0.0f;
                 }
 
                 remaining++;
@@ -1897,8 +1897,8 @@ uint32_t CMap::ComputeMapObjLoadProgress(CMapChunk* chunk, float* progress, uint
             for (CMapBaseObjLink* doodadLink = defGroup->doodadDefLinkList.Head(); doodadLink; doodadLink = defGroup->doodadDefLinkList.Next(doodadLink)) {
                 CMapDoodadDef* doodadDef = static_cast<CMapDoodadDef*>(doodadLink->owner);
 
-                if ((!doodadDef->model || !(doodadDef->m_flags & MAPOBJ_FLAG_PREPARED)) && !(doodadDef->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING)) {
-                    doodadDef->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING;
+                if ((!doodadDef->model || !(doodadDef->flags & MAPOBJ_FLAG_PREPARED)) && !(doodadDef->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING)) {
+                    doodadDef->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING;
 
                     if (!pending) {
                         pending = 1;
@@ -1923,7 +1923,7 @@ void CMap::ClearChunkSortList() {
 
     while (chunk) {
         CMapChunk* next = CMap::mapChunkUpdateList.Next(chunk);
-        chunk->m_sortListLink.Unlink();
+        chunk->sortListLink.Unlink();
         chunk = next;
     }
 }
@@ -1937,8 +1937,8 @@ void CMap::ProcessChunkLiquidUpdateList() {
         CChunkLiquid* next = CMap::mapChunkLiquidUpdateList.Next(liquid);
         liquid->UpdateResourcePurging();
 
-        if (liquid->m_resPurgeTimer < 0.0f) {
-            liquid->m_updateLink.Unlink();
+        if (liquid->resPurgeTimer < 0.0f) {
+            liquid->updateLink.Unlink();
         }
 
         liquid = next;
@@ -1953,12 +1953,12 @@ void CMap::ProcessDetailDoodadUpdateList() {
     while (inst) {
         CDetailDoodadInst* next = CMap::mapDetailDoodadUpdateList.Next(inst);
 
-        if (++inst->m_age > 10) {
+        if (++inst->age > 10) {
             if (inst->HasBatches()) {
                 inst->FreeBuffers();
             }
 
-            if (inst->m_age > 20) {
+            if (inst->age > 20) {
                 CDetailDoodad::FreeInst(inst);
             }
         }
@@ -1984,8 +1984,8 @@ void CMap::ProcessRenderChunkUpdateList() {
         if (!expired && editorView) {
             const CMapChunk* first = renderChunk->m_chunks[0];
             const CMapChunk* second = renderChunk->m_chunks[1];
-            expired = (!first || !editorView->IncludesTerrain(first->m_bbox2)) &&
-                      (!second || !editorView->IncludesTerrain(second->m_bbox2));
+            expired = (!first || !editorView->IncludesTerrain(first->bbox2)) &&
+                      (!second || !editorView->IncludesTerrain(second->bbox2));
         }
         if (expired) {
 #else
@@ -2010,7 +2010,7 @@ void CMap::PrepareEntitys(int32_t addToScene) {
     }
 
     for (CMapEntity* entity = CMap::entityList.Head(); entity; entity = CMap::entityList.Next(entity)) {
-        if (!(entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN)) {
+        if (!(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN)) {
             CWorldScene::AddEntityToSortTable(entity);
         }
     }
@@ -2027,21 +2027,21 @@ void CMap::PrepareMapDoodadDefs() {
         CMapDoodadDef* next = CMap::doodadDefList.Next(doodadDef);
 
         if (!model || model->IsLoaded(0, 0)) {
-            if (!(doodadDef->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_EXTERNAL)) {
+            if (!(doodadDef->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_EXTERNAL)) {
                 doodadDef->UpdateBounds();
 
-                if (!(doodadDef->m_flags & MAPOBJ_FLAG_INTERIOR) && CMap::QueryShadow(&doodadDef->m_position)) {
-                    doodadDef->m_diffuseLightScale = 0.5f;
+                if (!(doodadDef->flags & MAPOBJ_FLAG_INTERIOR) && CMap::QueryShadow(&doodadDef->position)) {
+                    doodadDef->diffuseLightScale = 0.5f;
                 }
 
                 doodadDef->ExtendChunkBounds();
-                doodadDef->m_flags = static_cast<MapObjFlag>(doodadDef->m_flags | MAPOBJ_FLAG_PREPARED | MAPOBJ_FLAG_UNPLACED);
+                doodadDef->flags = static_cast<MapObjFlag>(doodadDef->flags | MAPOBJ_FLAG_PREPARED | MAPOBJ_FLAG_UNPLACED);
             }
 
-            doodadDef->m_doodadDefLink.Unlink();
-        } else if (streaming && (doodadDef->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING)) {
+            doodadDef->doodadDefLink.Unlink();
+        } else if (streaming && (doodadDef->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING)) {
             doodadDef->model->LinkToAsyncHead(1);
-            doodadDef->m_staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING;
+            doodadDef->staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING;
         }
 
         doodadDef = next;
@@ -2053,7 +2053,7 @@ static void AddAreaToSortList(CMapAreaEntry* entries, int32_t& sortCount, int32_
     STORM_ASSERT(area);
     const C2Vector pos(World::s_currentWorldPos.x, World::s_currentWorldPos.y);
     entries[sortCount].m_area = area;
-    entries[sortCount].m_dist = NTempest::DistanceSquared(area->m_bounds, pos);
+    entries[sortCount].m_dist = NTempest::DistanceSquared(area->bounds, pos);
     ++sortCount;
     STORM_ASSERT(sortCount < maxCount);
 }
@@ -2086,7 +2086,7 @@ void CMap::PreUpdateAreas(bool addToScene) {
         CMapArea* area = static_cast<CMapArea*>(link->owner);
         CMapBaseObjLink* next = CMap::areaLinkList.Next(link);
 
-        if (area->m_index.x >= minX && area->m_index.x <= maxX && area->m_index.y >= minY && area->m_index.y <= maxY) {
+        if (area->index.x >= minX && area->index.x <= maxX && area->index.y >= minY && area->index.y <= maxY) {
             AddAreaToSortList(entries, sortCount, maxCount, area);
         } else if (!area->asyncObject || !area->asyncObject->isCurrent) {
             CMap::FreeBaseObjLink(link);
@@ -2100,7 +2100,7 @@ void CMap::PreUpdateAreas(bool addToScene) {
         for (int32_t x = minX; x <= maxX; x++) {
             int32_t index = CMap::GetAreaIndex(x, y);
 
-            if ((CMap::m_areaInfo[index].m_flags & SMAreaInfo::FLAG_EXISTS) && !CMap::m_areaTable[index]) {
+            if ((CMap::m_areaInfo[index].flags & SMAreaInfo::FLAG_EXISTS) && !CMap::m_areaTable[index]) {
                 CMapArea* area = CMap::PrepareArea(x, y);
                 AddAreaToSortList(entries, sortCount, maxCount, area);
             }
@@ -2122,14 +2122,14 @@ void CMap::PreUpdateAreas(bool addToScene) {
             CMap::LoadArea(area);
         }
 
-        if (area->m_index.x < minX || area->m_index.x > maxX || area->m_index.y < minY || area->m_index.y > maxY) {
+        if (area->index.x < minX || area->index.x > maxX || area->index.y < minY || area->index.y > maxY) {
             continue;
         }
 
-        rect.minX = MAP_CHUNKS_PER_AREA_AXIS * area->m_index.x;
-        rect.minY = MAP_CHUNKS_PER_AREA_AXIS * area->m_index.y;
-        rect.maxX = MAP_CHUNKS_PER_AREA_AXIS * area->m_index.x + MAP_CHUNKS_PER_AREA_AXIS - 1;
-        rect.maxY = MAP_CHUNKS_PER_AREA_AXIS * area->m_index.y + MAP_CHUNKS_PER_AREA_AXIS - 1;
+        rect.minX = MAP_CHUNKS_PER_AREA_AXIS * area->index.x;
+        rect.minY = MAP_CHUNKS_PER_AREA_AXIS * area->index.y;
+        rect.maxX = MAP_CHUNKS_PER_AREA_AXIS * area->index.x + MAP_CHUNKS_PER_AREA_AXIS - 1;
+        rect.maxY = MAP_CHUNKS_PER_AREA_AXIS * area->index.y + MAP_CHUNKS_PER_AREA_AXIS - 1;
 
         if (rect.minX <= CWorld::chunkRect.maxX && rect.minY <= CWorld::chunkRect.maxY && rect.maxX >= CWorld::chunkRect.minX && rect.maxY >= CWorld::chunkRect.minY && waitForLoad && area->asyncObject) {
             AsyncFileReadWait(area->asyncObject);
@@ -2140,10 +2140,10 @@ void CMap::PreUpdateAreas(bool addToScene) {
                 lastPending = i;
             }
         } else {
-            rect.minX = area->m_tileChunkIndex.x;
-            rect.minY = area->m_tileChunkIndex.y;
-            rect.maxX = area->m_tileChunkIndex.x + 15;
-            rect.maxY = area->m_tileChunkIndex.y + 15;
+            rect.minX = area->tileChunkIndex.x;
+            rect.minY = area->tileChunkIndex.y;
+            rect.maxX = area->tileChunkIndex.x + 15;
+            rect.maxY = area->tileChunkIndex.y + 15;
             CMap::UpdateArea(addToScene, area, &rect, 0);
         }
     }
@@ -2154,7 +2154,7 @@ void CMap::PreUpdateAreas(bool addToScene) {
         for (int32_t i = lastPending; i >= 0; i--) {
             CMapArea* area = entries[i].m_area;
 
-            if (area->asyncObject && (entries[i].m_dist < 1111.1111f || (entries[i].m_dist < 71111.109f && !CWorldScene::FrustumCull(&area->m_bounds)))) {
+            if (area->asyncObject && (entries[i].m_dist < 1111.1111f || (entries[i].m_dist < 71111.109f && !CWorldScene::FrustumCull(&area->bounds)))) {
                 AsyncFileReadLinkObject(area->asyncObject, 1);
             }
         }
@@ -2171,16 +2171,16 @@ void CMap::PreUpdateAreas(bool addToScene) {
 // OFFSET: 0x007B5D00
 void CMap::PrepareMapObjDef(CMapObjDef* mapObjDef, CMapObj* mapObj) {
     CAaBox bounds;
-    mapObjDef->m_flags = static_cast<MapObjFlag>(mapObjDef->m_flags | MAPOBJ_FLAG_PREPARED);
-    mapObj->GetBounds(mapObjDef->m_sphere);
-    mapObjDef->m_sphere.c *= mapObjDef->m_mat;
+    mapObjDef->flags = static_cast<MapObjFlag>(mapObjDef->flags | MAPOBJ_FLAG_PREPARED);
+    mapObj->GetBounds(mapObjDef->sphere);
+    mapObjDef->sphere.c *= mapObjDef->mat;
     mapObj->GetBounds(&bounds);
-    CWorldMath::TransformAABox(mapObjDef->m_mat, bounds, mapObjDef->m_bbox);
-    mapObjDef->m_argbColor = *reinterpret_cast<uint32_t*>(&mapObj->m_argbColor);
-    mapObjDef->m_lightsArray.SetCount(mapObj->m_ligtsCount);
+    CWorldMath::TransformAABox(mapObjDef->mat, bounds, mapObjDef->bbox);
+    mapObjDef->argbColor = *reinterpret_cast<uint32_t*>(&mapObj->argbColor);
+    mapObjDef->lightsArray.SetCount(mapObj->ligtsCount);
 
-    for (uint32_t i = 0; i < mapObjDef->m_lightsArray.Count(); i++) {
-        mapObjDef->m_lightsArray[i] = nullptr;
+    for (uint32_t i = 0; i < mapObjDef->lightsArray.Count(); i++) {
+        mapObjDef->lightsArray[i] = nullptr;
     }
 
     CMap::CreateMapObjDefGroups(mapObj, mapObjDef);
@@ -2212,7 +2212,7 @@ uint32_t CMap::ComputeDoodadLoadProgress(CMapChunk* chunk, float* progress, uint
             return 0;
         }
 
-        box = chunk->m_bbox;
+        box = chunk->bbox;
         box.b.z = World::s_currentWorldPos.z - 16.666666f;
         box.t.z = World::s_currentWorldPos.z + 16.666666f;
         list = &chunk->doodadDefLinkList;
@@ -2223,7 +2223,7 @@ uint32_t CMap::ComputeDoodadLoadProgress(CMapChunk* chunk, float* progress, uint
     for (CMapBaseObjLink* link = list->Head(); link; link = list->Next(link)) {
         CMapDoodadDef* doodadDef = static_cast<CMapDoodadDef*>(link->owner);
 
-        if ((doodadDef->model && (doodadDef->m_flags & MAPOBJ_FLAG_PREPARED)) || (doodadDef->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING)) {
+        if ((doodadDef->model && (doodadDef->flags & MAPOBJ_FLAG_PREPARED)) || (doodadDef->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING)) {
             continue;
         }
 
@@ -2234,26 +2234,26 @@ uint32_t CMap::ComputeDoodadLoadProgress(CMapChunk* chunk, float* progress, uint
             *progress += static_cast<float>(loaded) / static_cast<float>(size) * scale;
         }
 
-        doodadDef->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING;
+        doodadDef->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING;
         remaining++;
     }
 
     for (CMapObjDef* mapObjDef = CMap::mapObjDefHash.m_fulllist.Head(); mapObjDef; mapObjDef = CMap::mapObjDefHash.m_fulllist.Next(mapObjDef)) {
-        if (mapObjDef->m_flags & MAPOBJ_FLAG_PREPARED) {
+        if (mapObjDef->flags & MAPOBJ_FLAG_PREPARED) {
             continue;
         }
 
         CMapObj* mapObj = mapObjDef->mapObj;
 
-        if (!mapObj->m_asyncObject) {
+        if (!mapObj->asyncObject) {
             continue;
         }
 
-        if (box.Intersects(mapObjDef->m_bbox)) {
+        if (box.Intersects(mapObjDef->bbox)) {
             remaining++;
 
-            if (mapObj->m_distToCamera > 0.0f) {
-                mapObj->m_distToCamera = 0.0f;
+            if (mapObj->distToCamera > 0.0f) {
+                mapObj->distToCamera = 0.0f;
             }
         }
     }
@@ -2281,22 +2281,22 @@ void CMap::PrepareMapObjDefs(bool addToScene) {
 
     while (mapObjDef) {
         CMapObj* mapObj = mapObjDef->mapObj;
-        CAaBox& defBox = mapObjDef->m_bbox;
+        CAaBox& defBox = mapObjDef->bbox;
 
         if (CWorld::s_objectAreaOfInterest.b.x <= defBox.t.x && CWorld::s_objectAreaOfInterest.b.y <= defBox.t.y && CWorld::s_objectAreaOfInterest.b.z <= defBox.t.z && CWorld::s_objectAreaOfInterest.t.x >= defBox.b.x && CWorld::s_objectAreaOfInterest.t.y >= defBox.b.y && CWorld::s_objectAreaOfInterest.t.z >= defBox.b.z) {
-            if (waitLoad && !mapObj->m_isGroupLoaded) {
+            if (waitLoad && !mapObj->isGroupLoaded) {
                 mapObj->WaitLoad();
             }
 
-            if (!(mapObjDef->m_flags & MAPOBJ_FLAG_PREPARED) && mapObj->m_isGroupLoaded) {
+            if (!(mapObjDef->flags & MAPOBJ_FLAG_PREPARED) && mapObj->isGroupLoaded) {
                 CMap::PrepareMapObjDef(mapObjDef, mapObj);
             }
         }
 
         float dist = NTempest::DistanceSquared(defBox, World::s_currentWorldPos);
 
-        if (dist < mapObj->m_distToCamera) {
-            mapObj->m_distToCamera = dist;
+        if (dist < mapObj->distToCamera) {
+            mapObj->distToCamera = dist;
         }
 
         for (CMapBaseObjLink* link = mapObjDef->groupLinkList.Head(); link; link = mapObjDef->groupLinkList.Next(link)) {
@@ -2318,11 +2318,11 @@ void CMap::PrepareMapObjDefs(bool addToScene) {
                 group->unused_0190 = 0.0f;
 
                 if (group->IsLoaded()) {
-                    if (!(defGroup->m_flags & MAPOBJ_FLAG_GROUP_INIT)) {
+                    if (!(defGroup->flags & MAPOBJ_FLAG_GROUP_INIT)) {
                         CMapObj::InitDefGroup(mapObj, group, mapObjDef, defGroup);
                     }
 
-                    if (!(defGroup->m_flags & MAPOBJ_FLAG_REFS_CREATED)) {
+                    if (!(defGroup->flags & MAPOBJ_FLAG_REFS_CREATED)) {
                         CMapObj::CreateRefs(mapObj, group, mapObjDef, defGroup);
                         CMap::FreeBaseObjLinksInBounds(&box);
                     }
@@ -2331,11 +2331,11 @@ void CMap::PrepareMapObjDefs(bool addToScene) {
 
             float groupDist = NTempest::DistanceSquared(box, World::s_currentWorldPos);
 
-            if (groupDist < group->m_distToCamera) {
-                group->m_distToCamera = groupDist;
+            if (groupDist < group->distToCamera) {
+                group->distToCamera = groupDist;
             }
 
-            if (!addToScene || !(mapObjDef->m_flags & MAPOBJ_FLAG_PREPARED)) {
+            if (!addToScene || !(mapObjDef->flags & MAPOBJ_FLAG_PREPARED)) {
                 continue;
             }
 
@@ -2344,7 +2344,7 @@ void CMap::PrepareMapObjDefs(bool addToScene) {
                 continue;
             }
 
-            if (mapObjDef->m_flags & MAPOBJ_FLAG_DISABLED) {
+            if (mapObjDef->flags & MAPOBJ_FLAG_DISABLED) {
                 continue;
             }
 
@@ -2353,13 +2353,13 @@ void CMap::PrepareMapObjDefs(bool addToScene) {
             }
 
             for (CMapObjOccluder* occluder = group->m_occluderList.Head(); occluder; occluder = group->m_occluderList.Next(occluder)) {
-                C3Vector a = occluder->m_start * mapObjDef->m_mat;
-                C3Vector b = occluder->m_end * mapObjDef->m_mat;
+                C3Vector a = occluder->m_start * mapObjDef->mat;
+                C3Vector b = occluder->m_end * mapObjDef->mat;
                 CWorldView::AddOccluder(a, b);
             }
         }
 
-        if (!(mapObjDef->m_flags & MAPOBJ_FLAG_PREPARED)) {
+        if (!(mapObjDef->flags & MAPOBJ_FLAG_PREPARED)) {
             CWorldScene::s_barrier.AddBarrier(defBox, 50.0f);
         }
 
@@ -2574,7 +2574,7 @@ void CMap::ValidateShaders() {
     CMap::enableSpecular = (CWorld::enables & Enables::Enable_Specular) && (CWorld::enables & Enables::Enable_PixelShaders);
 
     bool valid = false;
-    bool bigAlpha = (CMap::header.m_flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) != 0;
+    bool bigAlpha = (CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) != 0;
     CMap::gTerrainPixelShadersValid = false;
     CMap::enableSpecularTerrain = false;
 
@@ -2628,7 +2628,7 @@ void CMap::Preload() {
 // VERIFY: 4426576e auto
 // OFFSET: 0x007BDD70
 void CMapObj::InitDefGroup(CMapObj* mapObj, CMapObjGroup* mapObjGroup, CMapObjDef* mapObjDef, CMapObjDefGroup* mapObjDefGroup) {
-    mapObjDefGroup->m_flags = static_cast<MapObjFlag>(mapObjDefGroup->m_flags | MAPOBJ_FLAG_GROUP_INIT);
+    mapObjDefGroup->flags = static_cast<MapObjFlag>(mapObjDefGroup->flags | MAPOBJ_FLAG_GROUP_INIT);
 }
 
 // VERIFY: 5b940caf manual
@@ -2637,27 +2637,27 @@ void CMap::CreateMapObjDefGroups(CMapObj* mapObj, CMapObjDef* mapObjDef) {
     STORM_ASSERT(mapObj);
     STORM_ASSERT(mapObjDef);
 
-    mapObjDef->m_defGroups.SetCount(mapObj->m_groupInfoCount);
+    mapObjDef->defGroups.SetCount(mapObj->groupInfoCount);
 
-    for (int32_t i = 0; i < mapObj->m_groupInfoCount; i++) {
+    for (int32_t i = 0; i < mapObj->groupInfoCount; i++) {
         CMapObjDefGroup* mapObjDefGroup = CMap::AllocMapObjDefGroup();
         CMapBaseObjLink* link = CMap::AllocBaseObjLink(mapObjDefGroup);
         link->ref = mapObjDef;
         mapObjDef->groupLinkList.LinkToTail(link);
-        mapObjDef->m_defGroups[i] = mapObjDefGroup;
+        mapObjDef->defGroups[i] = mapObjDefGroup;
 
         CAaBox box;
-        mapObj->GetGroupBounds(&mapObjDefGroup->m_sphere, i);
-        mapObjDefGroup->m_sphere.c *= mapObjDef->m_mat;
+        mapObj->GetGroupBounds(&mapObjDefGroup->sphere, i);
+        mapObjDefGroup->sphere.c *= mapObjDef->mat;
         mapObj->GetGroupBounds(&box, i);
-        CWorldMath::TransformAABox(mapObjDef->m_mat, box, mapObjDefGroup->aaBox);
+        CWorldMath::TransformAABox(mapObjDef->mat, box, mapObjDefGroup->aaBox);
 
         STORM_ASSERT(mapObjDefGroup->aaBox.b != mapObjDefGroup->aaBox.t);
 
         mapObjDefGroup->groupNum = i;
-        mapObjDefGroup->m_ambientColor = mapObjDef->m_argbColor;
-        mapObjDefGroup->m_flags = MAPOBJ_FLAG_NONE;
-        mapObjDefGroup->m_flags = static_cast<MapObjFlag>(mapObjDefGroup->m_flags | ((mapObj->GetGroupFlags(i) & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK) ? MAPOBJ_FLAG_EXTERIOR : MAPOBJ_FLAG_INTERIOR));
+        mapObjDefGroup->ambientColor = mapObjDef->argbColor;
+        mapObjDefGroup->flags = MAPOBJ_FLAG_NONE;
+        mapObjDefGroup->flags = static_cast<MapObjFlag>(mapObjDefGroup->flags | ((mapObj->GetGroupFlags(i) & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK) ? MAPOBJ_FLAG_EXTERIOR : MAPOBJ_FLAG_INTERIOR));
     }
 }
 
@@ -2667,7 +2667,7 @@ CMapDoodadDef* CMap::CreateDoodadDef(const char* fileName, SMDoodadDef* def, C3V
     STORM_ASSERT(bActive);
 
     HASHKEY_DWORD key = { 0 };
-    CMapDoodadDef* doodadDef = CMap::doodadDefHash.Ptr(def->m_uniqueId, key);
+    CMapDoodadDef* doodadDef = CMap::doodadDefHash.Ptr(def->uniqueId, key);
 
     if (doodadDef) {
         return doodadDef;
@@ -2676,48 +2676,48 @@ CMapDoodadDef* CMap::CreateDoodadDef(const char* fileName, SMDoodadDef* def, C3V
     doodadDef = CMap::AllocDoodadDef();
     STORM_ASSERT(doodadDef);
     HASHKEY_DWORD insertKey = { 0 };
-    CMap::doodadDefHash.Insert(doodadDef, def->m_uniqueId, insertKey);
+    CMap::doodadDefHash.Insert(doodadDef, def->uniqueId, insertKey);
     CMap::doodadDefList.LinkToTail(doodadDef);
 
-    doodadDef->m_position.x = -def->m_position.z;
-    doodadDef->m_position.y = -def->m_position.x;
-    doodadDef->m_position.z = def->m_position.y;
-    doodadDef->m_position.x = doodadDef->m_position.x + center->x;
-    doodadDef->m_position.y = center->y + doodadDef->m_position.y;
-    doodadDef->m_position.z = center->z + doodadDef->m_position.z;
+    doodadDef->position.x = -def->position.z;
+    doodadDef->position.y = -def->position.x;
+    doodadDef->position.z = def->position.y;
+    doodadDef->position.x = doodadDef->position.x + center->x;
+    doodadDef->position.y = center->y + doodadDef->position.y;
+    doodadDef->position.z = center->z + doodadDef->position.z;
 
-    doodadDef->m_sphere.c = doodadDef->m_position;
-    doodadDef->m_bbox.b = doodadDef->m_position;
-    doodadDef->m_bbox.t = doodadDef->m_position;
-    doodadDef->m_scale = def->m_scale * 0.0009765625f;
-    doodadDef->m_sphere.r = 0.0f;
-    doodadDef->m_flags = MAPOBJ_FLAG_UNPLACED;
+    doodadDef->sphere.c = doodadDef->position;
+    doodadDef->bbox.b = doodadDef->position;
+    doodadDef->bbox.t = doodadDef->position;
+    doodadDef->scale = def->scale * 0.0009765625f;
+    doodadDef->sphere.r = 0.0f;
+    doodadDef->flags = MAPOBJ_FLAG_UNPLACED;
 
-    if (def->m_flags & SMDoodadDef::F_BIODOME) {
-        doodadDef->m_flags = static_cast<MapObjFlag>(MAPOBJ_FLAG_BIODOME | MAPOBJ_FLAG_UNPLACED);
+    if (def->flags & SMDoodadDef::F_BIODOME) {
+        doodadDef->flags = static_cast<MapObjFlag>(MAPOBJ_FLAG_BIODOME | MAPOBJ_FLAG_UNPLACED);
     }
 
     doodadDef->model = nullptr;
 
-    float rotX = def->m_rotation.z * DEG_TO_RAD;
-    float rotY = def->m_rotation.x * DEG_TO_RAD;
-    float rotZ = DEG_TO_RAD * def->m_rotation.y;
+    float rotX = def->rotation.z * DEG_TO_RAD;
+    float rotY = def->rotation.x * DEG_TO_RAD;
+    float rotZ = DEG_TO_RAD * def->rotation.y;
 
-    doodadDef->m_mat = C44Matrix();
-    doodadDef->m_mat.d0 = doodadDef->m_position.x;
-    doodadDef->m_mat.d1 = doodadDef->m_position.y;
-    doodadDef->m_mat.d2 = doodadDef->m_position.z;
-    doodadDef->m_mat.RotateAroundZ(rotZ + PI);
-    doodadDef->m_mat.RotateAroundY(rotY);
-    doodadDef->m_mat.RotateAroundX(rotX);
-    doodadDef->m_mat.Scale(doodadDef->m_scale);
-    doodadDef->m_lMat = C44Matrix();
+    doodadDef->mat = C44Matrix();
+    doodadDef->mat.d0 = doodadDef->position.x;
+    doodadDef->mat.d1 = doodadDef->position.y;
+    doodadDef->mat.d2 = doodadDef->position.z;
+    doodadDef->mat.RotateAroundZ(rotZ + PI);
+    doodadDef->mat.RotateAroundY(rotY);
+    doodadDef->mat.RotateAroundX(rotX);
+    doodadDef->mat.Scale(doodadDef->scale);
+    doodadDef->lMat = C44Matrix();
 
     CM2Model* model = World::s_m2Scene->CreateModel(fileName, CM2Model::INSTANCE_INITIALIZE_ON_DEMAND);
     doodadDef->model = model;
 
     if (model) {
-        model->SetWorldTransform(doodadDef->m_mat);
+        model->SetWorldTransform(doodadDef->mat);
         doodadDef->model->SetEventCallback(CMapStaticEntity::ModelEventCallback, reinterpret_cast<uintptr_t>(doodadDef));
         doodadDef->model->m_lightingCallback = CMapStaticEntity::ModelLightingCallback;
         doodadDef->model->m_lightingArg = doodadDef;
@@ -2741,19 +2741,19 @@ CMapDoodadDef* CMap::CreateDoodadDef(const char* fileName, const C3Vector* posit
     STORM_ASSERT(doodadDef);
     HASHKEY_DWORD insertKey = { 0 };
     CMap::doodadDefHash.Insert(doodadDef, id, insertKey);
-    doodadDef->m_position = *position;
-    doodadDef->m_scale = 1.0f;
-    doodadDef->m_sphere.r = 0.0f;
-    doodadDef->m_sphere.c = doodadDef->m_position;
-    doodadDef->m_bbox.b = doodadDef->m_position;
-    doodadDef->m_bbox.t = doodadDef->m_position;
-    doodadDef->m_mat = C44Matrix();
-    doodadDef->m_mat.d0 = position->x;
-    doodadDef->m_mat.d1 = position->y;
-    doodadDef->m_mat.d2 = position->z;
-    doodadDef->m_mat.RotateAroundZ(facing);
-    doodadDef->m_lMat = C44Matrix();
-    doodadDef->m_flags = MAPOBJ_FLAG_UNPLACED;
+    doodadDef->position = *position;
+    doodadDef->scale = 1.0f;
+    doodadDef->sphere.r = 0.0f;
+    doodadDef->sphere.c = doodadDef->position;
+    doodadDef->bbox.b = doodadDef->position;
+    doodadDef->bbox.t = doodadDef->position;
+    doodadDef->mat = C44Matrix();
+    doodadDef->mat.d0 = position->x;
+    doodadDef->mat.d1 = position->y;
+    doodadDef->mat.d2 = position->z;
+    doodadDef->mat.RotateAroundZ(facing);
+    doodadDef->lMat = C44Matrix();
+    doodadDef->flags = MAPOBJ_FLAG_UNPLACED;
     doodadDef->model = nullptr;
     CMapDoodadDef::CreateModel(fileName, doodadDef, waitForLoad, 0);
 
@@ -2777,37 +2777,37 @@ CMapDoodadDef* CMap::CreateDoodadDef(uint32_t doodadRef, SMODoodadDef* def, char
     CMap::doodadDefHash.Insert(doodadDef, doodadRef, hashKey);
     CMap::doodadDefList.LinkToTail(doodadDef);
 
-    doodadDef->m_position = def->m_position;
-    doodadDef->m_position *= *mat;
-    doodadDef->m_scale = def->m_scale;
-    doodadDef->m_sphere.c = doodadDef->m_position;
-    doodadDef->m_sphere.r = 0.0f;
-    doodadDef->m_bbox.b = doodadDef->m_position;
-    doodadDef->m_bbox.t = doodadDef->m_position;
+    doodadDef->position = def->position;
+    doodadDef->position *= *mat;
+    doodadDef->scale = def->scale;
+    doodadDef->sphere.c = doodadDef->position;
+    doodadDef->sphere.r = 0.0f;
+    doodadDef->bbox.b = doodadDef->position;
+    doodadDef->bbox.t = doodadDef->position;
     doodadDef->wmoSpecialDoodadSet = doodadSet;
-    doodadDef->m_flags = MAPOBJ_FLAG_UNPLACED;
+    doodadDef->flags = MAPOBJ_FLAG_UNPLACED;
 
-    if (def->m_flags & SMODoodadDef::F_ACCEPT_PROJ_TEX) {
-        doodadDef->m_flags = static_cast<MapObjFlag>(MAPOBJ_FLAG_PROJ_TEX | MAPOBJ_FLAG_UNPLACED);
+    if (def->flags & SMODoodadDef::F_ACCEPT_PROJ_TEX) {
+        doodadDef->flags = static_cast<MapObjFlag>(MAPOBJ_FLAG_PROJ_TEX | MAPOBJ_FLAG_UNPLACED);
     }
 
     doodadDef->model = nullptr;
-    doodadDef->m_mat = C44Matrix();
-    doodadDef->m_mat.Translate(def->m_position);
-    doodadDef->m_mat.Rotate(def->m_orientation);
-    doodadDef->m_mat.Scale(doodadDef->m_scale);
-    doodadDef->m_lMat = doodadDef->m_mat;
-    doodadDef->m_mat *= *mat;
+    doodadDef->mat = C44Matrix();
+    doodadDef->mat.Translate(def->position);
+    doodadDef->mat.Rotate(def->orientation);
+    doodadDef->mat.Scale(doodadDef->scale);
+    doodadDef->lMat = doodadDef->mat;
+    doodadDef->mat *= *mat;
 
     CImVector limit;
     *reinterpret_cast<uint32_t*>(&limit) = MIN_DOODAD_DIRCOLOR;
-    doodadDef->AdjustLightmap(&def->m_color, &doodadDef->m_m2DiffuseColor, limit, &doodadDef->m_m2AmbientColor, MAX_AMBIENT);
+    doodadDef->AdjustLightmap(&def->color, &doodadDef->m2DiffuseColor, limit, &doodadDef->m2AmbientColor, MAX_AMBIENT);
 
     CM2Model* model = World::s_m2Scene->CreateModel(name, CM2Model::INSTANCE_INITIALIZE_ON_DEMAND);
     doodadDef->model = model;
 
     if (model) {
-        model->SetWorldTransform(doodadDef->m_mat);
+        model->SetWorldTransform(doodadDef->mat);
         doodadDef->model->SetEventCallback(CMapStaticEntity::ModelEventCallback, reinterpret_cast<uintptr_t>(doodadDef));
         doodadDef->model->m_lightingCallback = CMapStaticEntity::ModelLightingCallback;
         doodadDef->model->m_lightingArg = doodadDef;
@@ -2822,7 +2822,7 @@ CMapDoodadDef* CMap::CreateDoodadDef(uint32_t doodadRef, SMODoodadDef* def, char
 CMapObjDef* CMap::CreateMapObjDef(char* fileName, SMMapObjDef* mapObjectDef, C3Vector* center, bool cached) {
     CMapObjDef* mapObjDef;
 
-    if (cached && (mapObjDef = CMap::mapObjDefHash.Ptr(mapObjectDef->m_uniqueId, CMap::s_mapObjDefHashKey)) != nullptr) {
+    if (cached && (mapObjDef = CMap::mapObjDefHash.Ptr(mapObjectDef->uniqueId, CMap::s_mapObjDefHashKey)) != nullptr) {
         return mapObjDef;
     }
 
@@ -2831,60 +2831,60 @@ CMapObjDef* CMap::CreateMapObjDef(char* fileName, SMMapObjDef* mapObjectDef, C3V
     STORM_ASSERT(mapObjDef);
 
     if (cached) {
-        CMap::mapObjDefHash.Insert(mapObjDef, mapObjectDef->m_uniqueId, CMap::s_mapObjDefHashKey);
+        CMap::mapObjDefHash.Insert(mapObjDef, mapObjectDef->uniqueId, CMap::s_mapObjDefHashKey);
     }
 
-    mapObjDef->m_position.x = -mapObjectDef->m_position.z;
-    mapObjDef->m_position.y = -mapObjectDef->m_position.x;
-    mapObjDef->m_position.z = mapObjectDef->m_position.y;
-    mapObjDef->m_position.x = center->x + mapObjDef->m_position.x;
-    mapObjDef->m_position.y = mapObjDef->m_position.y + center->y;
-    mapObjDef->m_position.z = center->z + mapObjDef->m_position.z;
+    mapObjDef->position.x = -mapObjectDef->position.z;
+    mapObjDef->position.y = -mapObjectDef->position.x;
+    mapObjDef->position.z = mapObjectDef->position.y;
+    mapObjDef->position.x = center->x + mapObjDef->position.x;
+    mapObjDef->position.y = mapObjDef->position.y + center->y;
+    mapObjDef->position.z = center->z + mapObjDef->position.z;
 
-    float rotX = mapObjectDef->m_rotation.z * DEG_TO_RAD;
-    float rotY = mapObjectDef->m_rotation.x * DEG_TO_RAD;
-    float rotZ = DEG_TO_RAD * mapObjectDef->m_rotation.y;
+    float rotX = mapObjectDef->rotation.z * DEG_TO_RAD;
+    float rotY = mapObjectDef->rotation.x * DEG_TO_RAD;
+    float rotZ = DEG_TO_RAD * mapObjectDef->rotation.y;
 
-    mapObjDef->m_flags = MAPOBJ_FLAG_NONE;
-    mapObjDef->m_nameId = mapObjectDef->m_nameId;
-    mapObjDef->m_doodadSet = mapObjectDef->m_doodadSet;
-    mapObjDef->m_nameSet = mapObjectDef->m_nameSet;
-    mapObjDef->m_objectGuid = WOWGUID();
-    mapObjDef->m_doodadSetOverrides[0] = 0;
-    mapObjDef->m_doodadSetOverrides[1] = 0;
-    mapObjDef->m_doodadSetOverrides[2] = 0;
+    mapObjDef->flags = MAPOBJ_FLAG_NONE;
+    mapObjDef->nameId = mapObjectDef->nameId;
+    mapObjDef->doodadSet = mapObjectDef->doodadSet;
+    mapObjDef->nameSet = mapObjectDef->nameSet;
+    mapObjDef->objectGuid = WOWGUID();
+    mapObjDef->doodadSetOverrides[0] = 0;
+    mapObjDef->doodadSetOverrides[1] = 0;
+    mapObjDef->doodadSetOverrides[2] = 0;
 
-    mapObjDef->m_mat.Identity();
-    mapObjDef->m_mat.d0 = mapObjDef->m_position.x;
-    mapObjDef->m_mat.d1 = mapObjDef->m_position.y;
-    mapObjDef->m_mat.d2 = mapObjDef->m_position.z;
-    mapObjDef->m_mat.RotateAroundZ(rotZ + PI);
-    mapObjDef->m_mat.RotateAroundY(rotY);
-    mapObjDef->m_mat.RotateAroundX(rotX);
-    mapObjDef->m_invMat = mapObjDef->m_mat.AffineInverse();
+    mapObjDef->mat.Identity();
+    mapObjDef->mat.d0 = mapObjDef->position.x;
+    mapObjDef->mat.d1 = mapObjDef->position.y;
+    mapObjDef->mat.d2 = mapObjDef->position.z;
+    mapObjDef->mat.RotateAroundZ(rotZ + PI);
+    mapObjDef->mat.RotateAroundY(rotY);
+    mapObjDef->mat.RotateAroundX(rotX);
+    mapObjDef->invMat = mapObjDef->mat.AffineInverse();
 
-    mapObjDef->m_bbox.b.x = -mapObjectDef->m_extents.t.z;
-    mapObjDef->m_bbox.b.y = -mapObjectDef->m_extents.t.x;
-    mapObjDef->m_bbox.b.z = mapObjectDef->m_extents.b.y;
-    mapObjDef->m_bbox.b.x = center->x + mapObjDef->m_bbox.b.x;
-    mapObjDef->m_bbox.b.y = mapObjDef->m_bbox.b.y + center->y;
-    mapObjDef->m_bbox.b.z = center->z + mapObjDef->m_bbox.b.z;
-    mapObjDef->m_bbox.t.x = -mapObjectDef->m_extents.b.z;
-    mapObjDef->m_bbox.t.y = -mapObjectDef->m_extents.b.x;
-    mapObjDef->m_bbox.t.z = mapObjectDef->m_extents.t.y;
-    mapObjDef->m_bbox.t.x = center->x + mapObjDef->m_bbox.t.x;
-    mapObjDef->m_bbox.t.y = mapObjDef->m_bbox.t.y + center->y;
-    mapObjDef->m_bbox.t.z = mapObjDef->m_bbox.t.z + center->z;
+    mapObjDef->bbox.b.x = -mapObjectDef->extents.t.z;
+    mapObjDef->bbox.b.y = -mapObjectDef->extents.t.x;
+    mapObjDef->bbox.b.z = mapObjectDef->extents.b.y;
+    mapObjDef->bbox.b.x = center->x + mapObjDef->bbox.b.x;
+    mapObjDef->bbox.b.y = mapObjDef->bbox.b.y + center->y;
+    mapObjDef->bbox.b.z = center->z + mapObjDef->bbox.b.z;
+    mapObjDef->bbox.t.x = -mapObjectDef->extents.b.z;
+    mapObjDef->bbox.t.y = -mapObjectDef->extents.b.x;
+    mapObjDef->bbox.t.z = mapObjectDef->extents.t.y;
+    mapObjDef->bbox.t.x = center->x + mapObjDef->bbox.t.x;
+    mapObjDef->bbox.t.y = mapObjDef->bbox.t.y + center->y;
+    mapObjDef->bbox.t.z = mapObjDef->bbox.t.z + center->z;
 
-    mapObjDef->m_sphere.c.x = (mapObjDef->m_bbox.b.x + mapObjDef->m_bbox.t.x) * 0.5f;
-    mapObjDef->m_sphere.c.y = (mapObjDef->m_bbox.t.y + mapObjDef->m_bbox.b.y) * 0.5f;
-    mapObjDef->m_sphere.c.z = 0.5f * (mapObjDef->m_bbox.t.z + mapObjDef->m_bbox.b.z);
-    float dz = mapObjDef->m_bbox.t.z - mapObjDef->m_sphere.c.z;
-    float dy = mapObjDef->m_bbox.t.y - mapObjDef->m_sphere.c.y;
-    float dx = mapObjDef->m_bbox.t.x - mapObjDef->m_sphere.c.x;
-    mapObjDef->m_sphere.r = sqrtf(dx * dx + dy * dy + dz * dz);
+    mapObjDef->sphere.c.x = (mapObjDef->bbox.b.x + mapObjDef->bbox.t.x) * 0.5f;
+    mapObjDef->sphere.c.y = (mapObjDef->bbox.t.y + mapObjDef->bbox.b.y) * 0.5f;
+    mapObjDef->sphere.c.z = 0.5f * (mapObjDef->bbox.t.z + mapObjDef->bbox.b.z);
+    float dz = mapObjDef->bbox.t.z - mapObjDef->sphere.c.z;
+    float dy = mapObjDef->bbox.t.y - mapObjDef->sphere.c.y;
+    float dx = mapObjDef->bbox.t.x - mapObjDef->sphere.c.x;
+    mapObjDef->sphere.r = sqrtf(dx * dx + dy * dy + dz * dz);
 
-    mapObjDef->m_lightsArray.m_count = 0;
+    mapObjDef->lightsArray.m_count = 0;
     mapObjDef->mapObj = CMapObj::Create(fileName);
 
     return mapObjDef;
@@ -2910,40 +2910,40 @@ CMapObjDef* CMap::CreateMapObjDef(const char* fileName, const C3Vector* position
     STORM_ASSERT(mapObj);
     mapObjDef->mapObj = mapObj;
 
-    if (waitLoad && !mapObj->m_isGroupLoaded) {
+    if (waitLoad && !mapObj->isGroupLoaded) {
         mapObj->WaitLoad();
     }
 
-    mapObjDef->m_flags = MAPOBJ_FLAG_NONE;
+    mapObjDef->flags = MAPOBJ_FLAG_NONE;
 
     if (doodadSetCount) {
-        mapObjDef->m_flags = MAPOBJ_FLAG_MAPOBJDEF;
+        mapObjDef->flags = MAPOBJ_FLAG_MAPOBJDEF;
     }
 
-    mapObjDef->m_nameId = 0;
-    mapObjDef->m_doodadSet = 0;
-    mapObjDef->m_nameSet = 0;
-    mapObjDef->m_position = *position;
-    mapObjDef->m_objectGuid = WOWGUID();
+    mapObjDef->nameId = 0;
+    mapObjDef->doodadSet = 0;
+    mapObjDef->nameSet = 0;
+    mapObjDef->position = *position;
+    mapObjDef->objectGuid = WOWGUID();
 
     for (int32_t i = 0; i < 3; i++) {
-        mapObjDef->m_doodadSetOverrides[i] = i < static_cast<int32_t>(doodadSetCount) ? doodadSets[i] : 0;
+        mapObjDef->doodadSetOverrides[i] = i < static_cast<int32_t>(doodadSetCount) ? doodadSets[i] : 0;
     }
 
-    mapObjDef->m_mat = C44Matrix();
-    mapObjDef->m_mat.d0 = position->x;
-    mapObjDef->m_mat.d1 = position->y;
-    mapObjDef->m_mat.d2 = position->z;
-    mapObjDef->m_mat.RotateAroundZ(facing);
-    mapObjDef->m_invMat = mapObjDef->m_mat.AffineInverse();
+    mapObjDef->mat = C44Matrix();
+    mapObjDef->mat.d0 = position->x;
+    mapObjDef->mat.d1 = position->y;
+    mapObjDef->mat.d2 = position->z;
+    mapObjDef->mat.RotateAroundZ(facing);
+    mapObjDef->invMat = mapObjDef->mat.AffineInverse();
 
-    if (mapObj->m_isGroupLoaded) {
+    if (mapObj->isGroupLoaded) {
         CAaBox bounds(C3Vector(0.0f, 0.0f, 0.0f), C3Vector(0.0f, 0.0f, 0.0f));
-        mapObj->GetBounds(mapObjDef->m_sphere);
-        mapObjDef->m_sphere.c *= mapObjDef->m_mat;
+        mapObj->GetBounds(mapObjDef->sphere);
+        mapObjDef->sphere.c *= mapObjDef->mat;
         mapObj->GetBounds(&bounds);
-        CWorldMath::TransformAABox(mapObjDef->m_mat, bounds, mapObjDef->m_bbox);
-        mapObjDef->m_lightsArray.m_count = 0;
+        CWorldMath::TransformAABox(mapObjDef->mat, bounds, mapObjDef->bbox);
+        mapObjDef->lightsArray.m_count = 0;
         return mapObjDef;
     }
 
@@ -2957,17 +2957,17 @@ CMapObjDef* CMap::CreateMapObjDef(const char* fileName, const C3Vector* position
         extents.t.x = *radius;
         extents.t.y = *radius;
         extents.t.z = *radius;
-        CWorldMath::TransformAABox(mapObjDef->m_mat, extents, mapObjDef->m_bbox);
+        CWorldMath::TransformAABox(mapObjDef->mat, extents, mapObjDef->bbox);
         sphereRadius = *radius;
     } else {
         sphereRadius = 0.0f;
-        mapObjDef->m_bbox.b = *position;
-        mapObjDef->m_bbox.t = *position;
+        mapObjDef->bbox.b = *position;
+        mapObjDef->bbox.t = *position;
     }
 
-    mapObjDef->m_sphere.c = *position;
-    mapObjDef->m_sphere.r = sphereRadius;
-    mapObjDef->m_lightsArray.m_count = 0;
+    mapObjDef->sphere.c = *position;
+    mapObjDef->sphere.r = sphereRadius;
+    mapObjDef->lightsArray.m_count = 0;
 
     return mapObjDef;
 }
@@ -2984,79 +2984,79 @@ void CMap::LoadWdt() {
 
     SIffChunk iffChunk;
     iffChunk.token = 0;
-    iffChunk.m_size = 0;
+    iffChunk.size = 0;
 
-    SFileReadFile(file, &iffChunk, offsetof(SIffChunk, m_data), nullptr, nullptr, 0);
+    SFileReadFile(file, &iffChunk, offsetof(SIffChunk, data), nullptr, nullptr, 0);
     STORM_ASSERT(iffChunk.token == SIffChunk::TOKEN_MVER); // 12213: "iffChunk.token=='MVER'"
     SFileReadFile(file, &CMap::version, sizeof(CMap::version), nullptr, nullptr, 0);
-    SFileReadFile(file, &iffChunk, offsetof(SIffChunk, m_data), nullptr, nullptr, 0);
+    SFileReadFile(file, &iffChunk, offsetof(SIffChunk, data), nullptr, nullptr, 0);
     STORM_ASSERT(iffChunk.token == SIffChunk::TOKEN_MPHD); // 12213: "iffChunk.token=='MPHD'"
     SFileReadFile(file, &CMap::header, sizeof(CMap::header), nullptr, nullptr, 0);
-    SFileReadFile(file, &iffChunk, offsetof(SIffChunk, m_data), nullptr, nullptr, 0);
+    SFileReadFile(file, &iffChunk, offsetof(SIffChunk, data), nullptr, nullptr, 0);
     STORM_ASSERT(iffChunk.token == SIffChunk::TOKEN_MAIN); // 12213: "iffChunk.token=='MAIN'"
     SFileReadFile(file, CMap::m_areaInfo, sizeof(CMap::m_areaInfo), nullptr, nullptr, 0);
 
-    if (CMap::header.m_flags & SMMapHeader::MAP_FLAGS::HAS_GLOBAL_WMO) {
+    if (CMap::header.flags & SMMapHeader::MAP_FLAGS::HAS_GLOBAL_WMO) {
         char fileName[256];
-        SFileReadFile(file, &iffChunk, offsetof(SIffChunk, m_data), nullptr, nullptr, 0);
+        SFileReadFile(file, &iffChunk, offsetof(SIffChunk, data), nullptr, nullptr, 0);
         STORM_ASSERT(iffChunk.token == SIffChunk::TOKEN_MWMO); // 12213: "iffChunk.token == 'MWMO'"
-        SFileReadFile(file, fileName, iffChunk.m_size, nullptr, nullptr, 0);
-        SFileReadFile(file, &iffChunk, offsetof(SIffChunk, m_data), nullptr, nullptr, 0);
+        SFileReadFile(file, fileName, iffChunk.size, nullptr, nullptr, 0);
+        SFileReadFile(file, &iffChunk, offsetof(SIffChunk, data), nullptr, nullptr, 0);
 
         STORM_ASSERT(iffChunk.token == SIffChunk::TOKEN_MODF); // 12213: "iffChunk.token == 'MODF'"
 
         SMMapObjDef def;
         SFileReadFile(file, &def, sizeof(def), nullptr, nullptr, 0);
-        def.m_uniqueId = CMap::uniqueId--;
+        def.uniqueId = CMap::uniqueId--;
 
-        CMapObjDef* mapObjDef = CMap::mapObjDefHash.Ptr(def.m_uniqueId, CMap::s_mapObjDefHashKey);
+        CMapObjDef* mapObjDef = CMap::mapObjDefHash.Ptr(def.uniqueId, CMap::s_mapObjDefHashKey);
 
         if (!mapObjDef) {
             mapObjDef = CMap::AllocMapObjDef();
-            CMap::mapObjDefHash.Insert(mapObjDef, def.m_uniqueId, CMap::s_mapObjDefHashKey);
+            CMap::mapObjDefHash.Insert(mapObjDef, def.uniqueId, CMap::s_mapObjDefHashKey);
 
-            mapObjDef->m_position.x = -def.m_position.z;
-            mapObjDef->m_position.y = -def.m_position.x;
-            mapObjDef->m_position.z = def.m_position.y;
+            mapObjDef->position.x = -def.position.z;
+            mapObjDef->position.y = -def.position.x;
+            mapObjDef->position.z = def.position.y;
 
-            float rotX = def.m_rotation.z * DEG_TO_RAD;
-            float rotY = def.m_rotation.x * DEG_TO_RAD;
-            float rotZ = DEG_TO_RAD * def.m_rotation.y;
+            float rotX = def.rotation.z * DEG_TO_RAD;
+            float rotY = def.rotation.x * DEG_TO_RAD;
+            float rotZ = DEG_TO_RAD * def.rotation.y;
 
-            mapObjDef->m_flags = MAPOBJ_FLAG_NONE;
-            mapObjDef->m_nameId = def.m_nameId;
-            mapObjDef->m_doodadSet = def.m_doodadSet;
-            mapObjDef->m_nameSet = def.m_nameSet;
-            mapObjDef->m_objectGuid = WOWGUID();
-            mapObjDef->m_doodadSetOverrides[0] = 0;
-            mapObjDef->m_doodadSetOverrides[1] = 0;
-            mapObjDef->m_doodadSetOverrides[2] = 0;
+            mapObjDef->flags = MAPOBJ_FLAG_NONE;
+            mapObjDef->nameId = def.nameId;
+            mapObjDef->doodadSet = def.doodadSet;
+            mapObjDef->nameSet = def.nameSet;
+            mapObjDef->objectGuid = WOWGUID();
+            mapObjDef->doodadSetOverrides[0] = 0;
+            mapObjDef->doodadSetOverrides[1] = 0;
+            mapObjDef->doodadSetOverrides[2] = 0;
 
-            mapObjDef->m_mat.Identity();
-            mapObjDef->m_mat.d0 = mapObjDef->m_position.x;
-            mapObjDef->m_mat.d1 = mapObjDef->m_position.y;
-            mapObjDef->m_mat.d2 = mapObjDef->m_position.z;
-            mapObjDef->m_mat.RotateAroundZ(rotZ + PI);
-            mapObjDef->m_mat.RotateAroundY(rotY);
-            mapObjDef->m_mat.RotateAroundX(rotX);
-            mapObjDef->m_invMat = mapObjDef->m_mat.AffineInverse();
+            mapObjDef->mat.Identity();
+            mapObjDef->mat.d0 = mapObjDef->position.x;
+            mapObjDef->mat.d1 = mapObjDef->position.y;
+            mapObjDef->mat.d2 = mapObjDef->position.z;
+            mapObjDef->mat.RotateAroundZ(rotZ + PI);
+            mapObjDef->mat.RotateAroundY(rotY);
+            mapObjDef->mat.RotateAroundX(rotX);
+            mapObjDef->invMat = mapObjDef->mat.AffineInverse();
 
-            mapObjDef->m_bbox.b.x = -def.m_extents.t.z;
-            mapObjDef->m_bbox.b.y = -def.m_extents.t.x;
-            mapObjDef->m_bbox.b.z = def.m_extents.b.y;
-            mapObjDef->m_bbox.t.x = -def.m_extents.b.z;
-            mapObjDef->m_bbox.t.y = -def.m_extents.b.x;
-            mapObjDef->m_bbox.t.z = def.m_extents.t.y;
+            mapObjDef->bbox.b.x = -def.extents.t.z;
+            mapObjDef->bbox.b.y = -def.extents.t.x;
+            mapObjDef->bbox.b.z = def.extents.b.y;
+            mapObjDef->bbox.t.x = -def.extents.b.z;
+            mapObjDef->bbox.t.y = -def.extents.b.x;
+            mapObjDef->bbox.t.z = def.extents.t.y;
 
-            mapObjDef->m_sphere.c.x = (mapObjDef->m_bbox.b.x + mapObjDef->m_bbox.t.x) * 0.5f;
-            mapObjDef->m_sphere.c.y = (mapObjDef->m_bbox.t.y + mapObjDef->m_bbox.b.y) * 0.5f;
-            mapObjDef->m_sphere.c.z = 0.5f * (mapObjDef->m_bbox.t.z + mapObjDef->m_bbox.b.z);
-            float dz = mapObjDef->m_bbox.t.z - mapObjDef->m_sphere.c.z;
-            float dy = mapObjDef->m_bbox.t.y - mapObjDef->m_sphere.c.y;
-            float dx = mapObjDef->m_bbox.t.x - mapObjDef->m_sphere.c.x;
-            mapObjDef->m_sphere.r = sqrtf(dx * dx + dy * dy + dz * dz);
+            mapObjDef->sphere.c.x = (mapObjDef->bbox.b.x + mapObjDef->bbox.t.x) * 0.5f;
+            mapObjDef->sphere.c.y = (mapObjDef->bbox.t.y + mapObjDef->bbox.b.y) * 0.5f;
+            mapObjDef->sphere.c.z = 0.5f * (mapObjDef->bbox.t.z + mapObjDef->bbox.b.z);
+            float dz = mapObjDef->bbox.t.z - mapObjDef->sphere.c.z;
+            float dy = mapObjDef->bbox.t.y - mapObjDef->sphere.c.y;
+            float dx = mapObjDef->bbox.t.x - mapObjDef->sphere.c.x;
+            mapObjDef->sphere.r = sqrtf(dx * dx + dy * dy + dz * dz);
 
-            mapObjDef->m_lightsArray.m_count = 0;
+            mapObjDef->lightsArray.m_count = 0;
             mapObjDef->mapObj = CMapObj::Create(fileName);
         }
 
@@ -3066,7 +3066,7 @@ void CMap::LoadWdt() {
         CMap::bDungeon = 1;
     }
 
-    if (CMap::header.m_flags & SMMapHeader::MAP_FLAGS::VERTEX_COLORS) {
+    if (CMap::header.flags & SMMapHeader::MAP_FLAGS::VERTEX_COLORS) {
         CMapRenderChunk::SetVertexFormat(GxVBF_PNC);
     } else {
         CMapRenderChunk::SetVertexFormat(GxVBF_PN);
@@ -3087,7 +3087,7 @@ void CMap::Load(const char* mapName, int32_t zoneID) {
     SStrPrintf(CMap::wdtFilename, sizeof(CMap::wdtFilename), "%s\\%s.wdt", CMap::mapPath, CMap::mapName);
 
     CMap::s_mapLight = CMap::CreateLight(1, 0);
-    CMap::s_mapLight->m_light.SetLightType(M2LIGHT_DIRECT);
+    CMap::s_mapLight->light.SetLightType(M2LIGHT_DIRECT);
     CMap::EnableLight(CMap::s_mapLight);
     CMap::UpdateLight(CMap::s_mapLight);
     CMap::PurgeMaps();
@@ -3146,7 +3146,7 @@ CMapObj* CMap::AllocMapObj() {
 void CMap::FreeMapObj(CMapObj* mapObj) {
     STORM_ASSERT(mapObj);
 
-    mapObj->m_asyncLoadLink.Unlink();
+    mapObj->asyncLoadLink.Unlink();
     mapObj->~CMapObj();
     ObjectFree(*CMap::mapObjHeap, mapObj->m_objectIndex);
 }
@@ -3162,7 +3162,7 @@ CMapObjGroup* CMap::AllocMapObjGroup() {
     }
 
     CMapObjGroup* mapObjGroup = new (object) CMapObjGroup();
-    mapObjGroup->m_objectIndex = memHandle;
+    mapObjGroup->objectIndex = memHandle;
 
     return mapObjGroup;
 }
@@ -3172,9 +3172,9 @@ CMapObjGroup* CMap::AllocMapObjGroup() {
 void CMap::FreeMapObjGroup(CMapObjGroup* group) {
     STORM_ASSERT(group);
 
-    group->m_asyncLoadLink.Unlink();
+    group->asyncLoadLink.Unlink();
     group->~CMapObjGroup();
-    ObjectFree(*CMap::mapObjGroupHeap, group->m_objectIndex);
+    ObjectFree(*CMap::mapObjGroupHeap, group->objectIndex);
 }
 
 // VERIFY: 8cfa8101 manual
@@ -3184,11 +3184,11 @@ void CMap::FreeArea(CMapArea* area) {
 
     STORM_ASSERT(area->m_parentLinkList.Head() == NULL);
     STORM_ASSERT(area->chunkLinkList.Head() == NULL);
-    STORM_ASSERT(area->m_textures.Count() == 0);
+    STORM_ASSERT(area->textures.Count() == 0);
 
-    area->m_lameAssLink.Unlink();
+    area->lameAssLink.Unlink();
     area->~CMapArea();
-    ObjectFree(*CMap::areaHeap, area->m_objectIndex);
+    ObjectFree(*CMap::areaHeap, area->objectIndex);
 }
 
 // VERIFY: 53440967 manual
@@ -3196,9 +3196,9 @@ void CMap::FreeArea(CMapArea* area) {
 void CMap::FreeAreaMed(CMapAreaMed* areaMed) {
     STORM_ASSERT(areaMed);
 
-    areaMed->m_lameAssLink.Unlink();
+    areaMed->lameAssLink.Unlink();
     areaMed->~CMapAreaMed();
-    ObjectFree(*CMap::areaMedHeap, areaMed->m_objectIndex);
+    ObjectFree(*CMap::areaMedHeap, areaMed->objectIndex);
 }
 
 // VERIFY: 27b1c9a8 manual
@@ -3211,11 +3211,11 @@ void CMap::FreeChunk(CMapChunk* chunk) {
     STORM_ASSERT(chunk->mapObjDefLinkList.Head() == NULL);
     STORM_ASSERT(chunk->entityLinkList.Head() == NULL);
     STORM_ASSERT(chunk->detailDoodadInst == NULL);
-    STORM_ASSERT(chunk->m_renderChunk == NULL);
+    STORM_ASSERT(chunk->renderChunk == NULL);
 
-    chunk->m_lameAssLink.Unlink();
+    chunk->lameAssLink.Unlink();
     chunk->~CMapChunk();
-    ObjectFree(*CMap::chunkHeap, chunk->m_objectIndex);
+    ObjectFree(*CMap::chunkHeap, chunk->objectIndex);
 }
 
 // VERIFY: d1b91d2a auto
@@ -3229,7 +3229,7 @@ CMapDoodadDef* CMap::AllocDoodadDef() {
     }
 
     CMapDoodadDef* doodadDef = new (object) CMapDoodadDef();
-    doodadDef->m_objectIndex = memHandle;
+    doodadDef->objectIndex = memHandle;
 
     return doodadDef;
 }
@@ -3239,15 +3239,15 @@ CMapDoodadDef* CMap::AllocDoodadDef() {
 void CMap::FreeDoodadDef(CMapDoodadDef* doodadDef) {
     STORM_ASSERT(doodadDef);
 
-    SI2::StopSound(&doodadDef->m_soundKitObject, 0, -1.0f, 1);
+    SI2::StopSound(&doodadDef->soundKitObject, 0, -1.0f, 1);
     STORM_ASSERT(doodadDef->m_parentLinkList.Head() == NULL);
     STORM_ASSERT(doodadDef->model == NULL);
 
-    doodadDef->m_lameAssLink.Unlink();
+    doodadDef->lameAssLink.Unlink();
     CMap::doodadDefHash.Unlink(doodadDef);
     uint32_t* heap = CMap::doodadDefHeap;
     doodadDef->~CMapDoodadDef();
-    ObjectFree(*heap, doodadDef->m_objectIndex);
+    ObjectFree(*heap, doodadDef->objectIndex);
 }
 
 // VERIFY: d7c82155 manual
@@ -3257,9 +3257,9 @@ void CMap::FreeEntity(CMapEntity* entity) {
 
     STORM_ASSERT(entity->m_parentLinkList.Head() == NULL);
 
-    entity->m_lameAssLink.Unlink();
+    entity->lameAssLink.Unlink();
     entity->~CMapEntity();
-    ObjectFree(*CMap::entityHeap, entity->m_objectIndex);
+    ObjectFree(*CMap::entityHeap, entity->objectIndex);
 }
 
 // VERIFY: 56cb0afe auto
@@ -3269,7 +3269,7 @@ void CMap::FreeLight(CMapLight* light) {
     STORM_ASSERT(light->m_parentLinkList.Head() == NULL);
 
     light->~CMapLight();
-    ObjectFree(*CMap::lightHeap, light->m_objectIndex);
+    ObjectFree(*CMap::lightHeap, light->objectIndex);
 }
 
 // VERIFY: eeef95f1 manual
@@ -3283,9 +3283,9 @@ void CMap::FreeMapObjDefGroup(CMapObjDefGroup* mapObjDefGroup) {
     STORM_ASSERT(mapObjDefGroup->entityLinkList.Head() == NULL);
     STORM_ASSERT(mapObjDefGroup->lightLinkList.Head() == NULL);
 
-    mapObjDefGroup->m_lameAssLink.Unlink();
+    mapObjDefGroup->lameAssLink.Unlink();
     mapObjDefGroup->~CMapObjDefGroup();
-    ObjectFree(*CMap::mapObjDefGroupHeap, mapObjDefGroup->m_objectIndex);
+    ObjectFree(*CMap::mapObjDefGroupHeap, mapObjDefGroup->objectIndex);
 }
 
 // VERIFY: fe23a5b5 auto
@@ -3299,7 +3299,7 @@ CMapObjDef* CMap::AllocMapObjDef() {
     }
 
     CMapObjDef* mapObjDef = new (object) CMapObjDef();
-    mapObjDef->m_objectIndex = memHandle;
+    mapObjDef->objectIndex = memHandle;
 
     return mapObjDef;
 }
@@ -3312,11 +3312,11 @@ void CMap::FreeMapObjDef(CMapObjDef* mapObjDef) {
     STORM_ASSERT(mapObjDef->m_parentLinkList.Head() == NULL);
     STORM_ASSERT(mapObjDef->groupLinkList.Head() == NULL);
 
-    mapObjDef->m_lameAssLink.Unlink();
+    mapObjDef->lameAssLink.Unlink();
     CMap::mapObjDefHash.Unlink(mapObjDef);
     uint32_t* heap = CMap::mapObjDefHeap;
     mapObjDef->~CMapObjDef();
-    ObjectFree(*heap, mapObjDef->m_objectIndex);
+    ObjectFree(*heap, mapObjDef->objectIndex);
 }
 
 // VERIFY: 37cad926 manual
@@ -3324,9 +3324,9 @@ void CMap::FreeMapObjDef(CMapObjDef* mapObjDef) {
 void CMap::FreeChunkLiquid(CChunkLiquid* chunkLiquid) {
     STORM_ASSERT(chunkLiquid);
 
-    chunkLiquid->m_link.Unlink();
+    chunkLiquid->link.Unlink();
     chunkLiquid->~CChunkLiquid();
-    ObjectFree(*CMap::chunkLiquidHeap, chunkLiquid->m_objectIndex);
+    ObjectFree(*CMap::chunkLiquidHeap, chunkLiquid->objectIndex);
 }
 
 // VERIFY: 03529b4c manual
@@ -3365,7 +3365,7 @@ CMapEntity* CMap::AllocEntity(int32_t linkToHead) {
 
     if (ObjectAlloc(*CMap::entityHeap, &memHandle, &object, false)) {
         entity = new (object) CMapEntity();
-        entity->m_objectIndex = memHandle;
+        entity->objectIndex = memHandle;
     } else {
         entity = nullptr;
     }
@@ -3390,12 +3390,12 @@ CMapBaseObjLink* CMap::AllocBaseObjLink(CMapBaseObj* owner) {
 
     if (ObjectAlloc(*CMap::baseObjLinkHeap, &memHandle, &object, false)) {
         link = new (object) CMapBaseObjLink;
-        link->m_objectIndex = memHandle;
+        link->objectIndex = memHandle;
     } else {
         link = nullptr;
     }
 
-    owner->m_refCount++;
+    owner->refCount++;
     link->owner = owner;
     link->ref = nullptr;
     owner->m_parentLinkList.LinkToTail(link);
@@ -3415,7 +3415,7 @@ CMapArea* CMap::AllocArea() {
     }
 
     CMapArea* area = new (object) CMapArea();
-    area->m_objectIndex = memHandle;
+    area->objectIndex = memHandle;
     CMap::areaList.LinkToTail(area);
 
     return area;
@@ -3433,7 +3433,7 @@ CMapChunk* CMap::AllocMapChunk() {
     }
 
     CMapChunk* chunk = new (object) CMapChunk();
-    chunk->m_objectIndex = memHandle;
+    chunk->objectIndex = memHandle;
     CMap::chunkList.LinkToTail(chunk);
 
     return chunk;
@@ -3451,7 +3451,7 @@ CMapLight* CMap::AllocLight() {
     }
 
     CMapLight* light = new (object) CMapLight();
-    light->m_objectIndex = memHandle;
+    light->objectIndex = memHandle;
     CMap::lightList.LinkToTail(light);
 
     return light;
@@ -3469,7 +3469,7 @@ CMapObjDefGroup* CMap::AllocMapObjDefGroup() {
     }
 
     CMapObjDefGroup* group = new (object) CMapObjDefGroup();
-    group->m_objectIndex = memHandle;
+    group->objectIndex = memHandle;
     CMap::mapObjDefGroupList.LinkToTail(group);
 
     return group;
@@ -3487,7 +3487,7 @@ CChunkLiquid* CMap::AllocChunkLiquid() {
     }
 
     CChunkLiquid* liquid = new (object) CChunkLiquid();
-    liquid->m_objectIndex = memHandle;
+    liquid->objectIndex = memHandle;
     CMap::chunkLiquidList.LinkToTail(liquid);
 
     return liquid;
@@ -3498,15 +3498,15 @@ CChunkLiquid* CMap::AllocChunkLiquid() {
 void CMap::FreeBaseObjLink(CMapBaseObjLink* link) {
     STORM_ASSERT(link);
 
-    link->m_ownerLink.Unlink();
-    link->m_refLink.Unlink();
+    link->ownerLink.Unlink();
+    link->refLink.Unlink();
     CMapBaseObj* owner = link->owner;
     STORM_ASSERT(owner);
-    owner->m_refCount--;
+    owner->refCount--;
     link->ref = nullptr;
     link->owner = nullptr;
     link->~CMapBaseObjLink();
-    ObjectFree(*CMap::baseObjLinkHeap, link->m_objectIndex);
+    ObjectFree(*CMap::baseObjLinkHeap, link->objectIndex);
 }
 
 // VERIFY: f22f4d25 auto
@@ -3520,7 +3520,7 @@ CMapAreaLow* CMap::AllocAreaLow() {
     }
 
     CMapAreaLow* areaLow = new (object) CMapAreaLow();
-    areaLow->m_objectIndex = memHandle;
+    areaLow->objectIndex = memHandle;
 
     return areaLow;
 }
@@ -3528,15 +3528,15 @@ CMapAreaLow* CMap::AllocAreaLow() {
 // VERIFY: 41bd42d1 manual
 // OFFSET: 0x007C0AE0
 void CMapAreaLowHeap::Delete(CMapAreaLow* areaLow) {
-    areaLow->m_horizonLink.Unlink();
-    ObjectFree(this->m_heapId, areaLow->m_objectIndex);
+    areaLow->horizonLink.Unlink();
+    ObjectFree(this->m_heapId, areaLow->objectIndex);
 }
 
 // VERIFY: 51f512f8 auto
 // OFFSET: 0x007C0C60
 void CMap::FreeAreaLow(CMapAreaLow* areaLow) {
     STORM_ASSERT(areaLow);
-    STORM_ASSERT(areaLow->m_block == NULL); // 12213: "vbb == __null"
+    STORM_ASSERT(areaLow->block == NULL); // 12213: "vbb == __null"
 
     CMap::areaLowHeap->Delete(areaLow);
 }
@@ -3547,16 +3547,16 @@ void CMap::ClassifyStaticEntityLink(CMapStaticEntity* entity, CMapObjDef* mapObj
     CMapObjGroup* group = mapObjDef->mapObj->GetGroup(mapObjDefGroup->groupNum, 0);
 
     if (!group) {
-        entity->m_flags = static_cast<MapObjFlag>(entity->m_flags | MAPOBJ_FLAG_EXTERIOR);
-    } else if (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) {
-        entity->m_flags = static_cast<MapObjFlag>(entity->m_flags | MAPOBJ_FLAG_EXTERIOR);
-    } else if (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_LIT) {
-        entity->m_flags = static_cast<MapObjFlag>(entity->m_flags | MAPOBJ_FLAG_EXTERIOR);
+        entity->flags = static_cast<MapObjFlag>(entity->flags | MAPOBJ_FLAG_EXTERIOR);
+    } else if (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) {
+        entity->flags = static_cast<MapObjFlag>(entity->flags | MAPOBJ_FLAG_EXTERIOR);
+    } else if (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_LIT) {
+        entity->flags = static_cast<MapObjFlag>(entity->flags | MAPOBJ_FLAG_EXTERIOR);
     } else {
-        entity->m_flags = static_cast<MapObjFlag>(entity->m_flags | MAPOBJ_FLAG_INTERIOR);
+        entity->flags = static_cast<MapObjFlag>(entity->flags | MAPOBJ_FLAG_INTERIOR);
     }
 
-    if (entity->m_flags & MAPOBJ_FLAG_INTERIOR) {
+    if (entity->flags & MAPOBJ_FLAG_INTERIOR) {
         entity->QueryInteriorLighting(mapObjDef, mapObjDefGroup->groupNum, reinterpret_cast<uint16_t*>(&faceInfo), pos);
     }
 }
@@ -3609,7 +3609,7 @@ void CMap::LinkIntersectMapObjDefGroup(CMapObjDef* mapObjDef, CMapObjDefGroup* m
     seg.start = start;
     seg.end = end;
 
-    int16_t interior = !(group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR);
+    int16_t interior = !(group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR);
 
     if (group->GetFacesForLinking(seg, &interiorHit->t, &interiorFace, &groundHit->t, &groundFace)) {
         if (interiorFace != -1) {
@@ -3636,11 +3636,11 @@ void CMap::LinkIntersectMapObjDefGroup(CMapObjDef* mapObjDef, CMapObjDefGroup* m
 
     if (mapObj->VectorIntersectPortals(mapObjDefGroup->groupNum, seg, &t, groups) && t - interiorHit->t < 0.0001f) {
         interiorHit->mapObjDef = mapObjDef;
-        CMapObjDefGroup* portalGroup = mapObjDef->m_defGroups[groups[0]];
+        CMapObjDefGroup* portalGroup = mapObjDef->defGroups[groups[0]];
         interiorHit->t = t;
         interiorHit->group = portalGroup;
         interiorHit->faceIndex = -1;
-        interiorHit->interior = !(mapObj->GetGroup(portalGroup->groupNum, 0)->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR);
+        interiorHit->interior = !(mapObj->GetGroup(portalGroup->groupNum, 0)->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR);
     }
 }
 
@@ -3648,7 +3648,7 @@ void CMap::LinkIntersectMapObjDefGroup(CMapObjDef* mapObjDef, CMapObjDefGroup* m
 // OFFSET: 0x007C1F20
 void CMap::FreeBaseObjLinksInBounds(CAaBox* box) {
     for (CMapEntity* entity = CMap::entityList.Head(); entity; entity = CMap::entityList.Next(entity)) {
-        if (box->t.x >= entity->m_bbox.b.x && box->t.y >= entity->m_bbox.b.y && box->t.z >= entity->m_bbox.b.z && box->b.x <= entity->m_bbox.t.x && box->b.y <= entity->m_bbox.t.y && box->b.z <= entity->m_bbox.t.z) {
+        if (box->t.x >= entity->bbox.b.x && box->t.y >= entity->bbox.b.y && box->t.z >= entity->bbox.b.z && box->b.x <= entity->bbox.t.x && box->b.y <= entity->bbox.t.y && box->b.z <= entity->bbox.t.z) {
             CMapBaseObjLink* link = entity->m_parentLinkList.Head();
 
             while (link) {
@@ -3667,7 +3667,7 @@ void CMap::LinkObjectToMapObjDefGroup(CMapStaticEntity* object, CMapObjDefGroup*
     link->ref = mapObjDefGroup;
 
     if (object->GetType() & CMapBaseObj::Type_Entity) {
-        if (object->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_COLLIDABLE) {
+        if (object->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_COLLIDABLE) {
             mapObjDefGroup->entityLinkList.LinkToHead(link);
             return;
         }
@@ -3689,11 +3689,11 @@ bool CMap::LinkObjectToMapExterior(CMapStaticEntity* object) {
         return false;
     }
 
-    float maxX = -(object->m_bbox.t.x - HALF_WORLD_SIZE);
-    float maxY = -(object->m_bbox.t.y - HALF_WORLD_SIZE);
-    float minX = -(object->m_bbox.b.x - HALF_WORLD_SIZE);
+    float maxX = -(object->bbox.t.x - HALF_WORLD_SIZE);
+    float maxY = -(object->bbox.t.y - HALF_WORLD_SIZE);
+    float minX = -(object->bbox.b.x - HALF_WORLD_SIZE);
 
-    int32_t lastCol = CMath::fint_(-(object->m_bbox.b.y - HALF_WORLD_SIZE) * OO_COORD_TO_CHUNK - 0.5f);
+    int32_t lastCol = CMath::fint_(-(object->bbox.b.y - HALF_WORLD_SIZE) * OO_COORD_TO_CHUNK - 0.5f);
     int32_t lastRow = CMath::fint_(minX * OO_COORD_TO_CHUNK - 0.5f);
     int32_t firstCol = CMath::fint_(maxY * OO_COORD_TO_CHUNK - 0.5f);
     int32_t firstRow = CMath::fint_(maxX * OO_COORD_TO_CHUNK - 0.5f);
@@ -3708,7 +3708,7 @@ bool CMap::LinkObjectToMapExterior(CMapStaticEntity* object) {
 
             CMapChunk* chunk = area->GetChunk(col, row);
 
-            if (!chunk || chunk->m_bbox.b.z > object->m_bbox.t.z) {
+            if (!chunk || chunk->bbox.b.z > object->bbox.t.z) {
                 continue;
             }
 
@@ -3716,7 +3716,7 @@ bool CMap::LinkObjectToMapExterior(CMapStaticEntity* object) {
             link->ref = chunk;
 
             if (object->GetType() & CMapBaseObj::Type_Entity) {
-                if (object->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_COLLIDABLE) {
+                if (object->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_COLLIDABLE) {
                     chunk->entityLinkList.LinkToHead(link);
                 } else {
                     chunk->entityLinkList.LinkToTail(link);
@@ -3727,7 +3727,7 @@ bool CMap::LinkObjectToMapExterior(CMapStaticEntity* object) {
                 STORM_ASSERT(0);
             }
 
-            object->m_flags = static_cast<MapObjFlag>(object->m_flags | MAPOBJ_FLAG_EXTERIOR);
+            object->flags = static_cast<MapObjFlag>(object->flags | MAPOBJ_FLAG_EXTERIOR);
             linked = true;
         }
     }
@@ -3744,11 +3744,11 @@ bool CMap::LinkIntersectMapObjDef(CMapObjDef* mapObjDef, C3Vector& start, C3Vect
         return false;
     }
 
-    C3Vector localStart = start * mapObjDef->m_invMat;
-    C3Vector localEnd = end * mapObjDef->m_invMat;
-    C3Vector localMid = mid * mapObjDef->m_invMat;
+    C3Vector localStart = start * mapObjDef->invMat;
+    C3Vector localEnd = end * mapObjDef->invMat;
+    C3Vector localMid = mid * mapObjDef->invMat;
 
-    uint32_t noDepthSort = mapObjDef->m_flags & MAPOBJ_FLAG_NO_DEPTH_SORT;
+    uint32_t noDepthSort = mapObjDef->flags & MAPOBJ_FLAG_NO_DEPTH_SORT;
 
     for (CMapBaseObjLink* link = mapObjDef->groupLinkList.Head(); link; link = mapObjDef->groupLinkList.Next(link)) {
         CMapObjDefGroup* group = static_cast<CMapObjDefGroup*>(link->owner);
@@ -3778,13 +3778,13 @@ bool CMap::LinkIntersectMapObjDefs(C3Vector& start, C3Vector& end, C3Vector& mid
         for (CMapBaseObjLink* link = chunk->mapObjDefLinkList.Head(); link; link = chunk->mapObjDefLinkList.Next(link)) {
             CMapObjDef* mapObjDef = static_cast<CMapObjDef*>(link->owner);
 
-            if (!(mapObjDef->m_flags & MAPOBJ_FLAG_DISABLED) && mapObjDef->TestAABox(start, end)) {
+            if (!(mapObjDef->flags & MAPOBJ_FLAG_DISABLED) && mapObjDef->TestAABox(start, end)) {
                 CMap::LinkIntersectMapObjDef(mapObjDef, start, end, mid, interiorHit, groundHit);
             }
         }
     } else {
         for (CMapObjDef* mapObjDef = CMap::mapObjDefHash.m_fulllist.Head(); mapObjDef; mapObjDef = CMap::mapObjDefHash.Next(mapObjDef)) {
-            if (!(mapObjDef->m_flags & MAPOBJ_FLAG_DISABLED) && mapObjDef->TestAABox(start, end)) {
+            if (!(mapObjDef->flags & MAPOBJ_FLAG_DISABLED) && mapObjDef->TestAABox(start, end)) {
                 CMap::LinkIntersectMapObjDef(mapObjDef, start, end, mid, interiorHit, groundHit);
             }
         }
@@ -3847,7 +3847,7 @@ void CMap::LinkStaticEntity(CMapStaticEntity* entity, C3Vector& top, C3Vector& b
 
     bool hit;
 
-    if (entity->m_flags & MAPOBJ_FLAG_NO_MAPOBJ_LINK) {
+    if (entity->flags & MAPOBJ_FLAG_NO_MAPOBJ_LINK) {
         hit = false;
     } else {
         hit = CMap::LinkIntersectMapObjDefs(top, bottom, mid, interiorHit, groundHit, nullptr);
@@ -3860,7 +3860,7 @@ void CMap::LinkStaticEntity(CMapStaticEntity* entity, C3Vector& top, C3Vector& b
         CMap::LinkIntersectMapObjDefs(top, bottom, mid, interiorHit, groundHit, nullptr);
     }
 
-    if (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS) {
+    if (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS) {
         interiorHit[1].mapObjDef = nullptr;
         groundHit[1].mapObjDef = nullptr;
     }
@@ -3920,10 +3920,10 @@ void CMap::LinkStaticEntitySingle2(CMapStaticEntity* entity) {
         CMap::LinkObjectToMapExterior(entity);
 
         if (isEntity) {
-            static_cast<CMapEntity*>(entity)->m_groundType = CMap::QueryGroundTypeTerrain(&entity->m_position, &groundType) ? groundType : -1;
+            static_cast<CMapEntity*>(entity)->groundType = CMap::QueryGroundTypeTerrain(&entity->position, &groundType) ? groundType : -1;
         }
 
-        entity->m_flags = static_cast<MapObjFlag>((entity->m_flags & ~MAPOBJ_FLAG_IN_MAPOBJ) | MAPOBJ_FLAG_EXTERIOR);
+        entity->flags = static_cast<MapObjFlag>((entity->flags & ~MAPOBJ_FLAG_IN_MAPOBJ) | MAPOBJ_FLAG_EXTERIOR);
         return;
     }
 
@@ -3942,17 +3942,17 @@ void CMap::LinkStaticEntitySingle2(CMapStaticEntity* entity) {
     }
 
     if (isEntity) {
-        static_cast<CMapEntity*>(entity)->m_groundType = lighting[lightingIndex].mapObjDef->GetGroundType(lighting[lightingIndex].group->groupNum, lighting[lightingIndex].faceIndex);
+        static_cast<CMapEntity*>(entity)->groundType = lighting[lightingIndex].mapObjDef->GetGroundType(lighting[lightingIndex].group->groupNum, lighting[lightingIndex].faceIndex);
     }
 
-    entity->m_flags = static_cast<MapObjFlag>(entity->m_flags | MAPOBJ_FLAG_IN_MAPOBJ);
+    entity->flags = static_cast<MapObjFlag>(entity->flags | MAPOBJ_FLAG_IN_MAPOBJ);
 
     if (!interior) {
-        entity->m_flags = static_cast<MapObjFlag>(entity->m_flags | MAPOBJ_FLAG_EXTERIOR);
+        entity->flags = static_cast<MapObjFlag>(entity->flags | MAPOBJ_FLAG_EXTERIOR);
         return;
     }
 
-    entity->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE;
+    entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE;
 
     C3Vector pos(entity->visCenter.x, entity->visCenter.y, entity->visCenter.z - (bottom.z - top.z) * lighting[lightingIndex].t);
     CMap::ClassifyStaticEntityLink(entity, lighting[lightingIndex].mapObjDef, lighting[lightingIndex].group, lighting[lightingIndex].faceIndex, &pos);
@@ -3962,18 +3962,18 @@ void CMap::LinkStaticEntitySingle2(CMapStaticEntity* entity) {
 // OFFSET: 0x007C2BF0
 void CMap::LinkStaticEntityMultiple2ToMapObjDefExterior(CMapStaticEntity* entity) {
     for (CMapObjDef* mapObjDef = CMap::mapObjDefHash.m_fulllist.Head(); mapObjDef; mapObjDef = CMap::mapObjDefHash.Next(mapObjDef)) {
-        if (mapObjDef->m_flags & MAPOBJ_FLAG_DISABLED) {
+        if (mapObjDef->flags & MAPOBJ_FLAG_DISABLED) {
             continue;
         }
 
         CMapObj* mapObj = mapObjDef->mapObj;
 
-        if (!mapObj || !mapObj->m_isGroupLoaded) {
+        if (!mapObj || !mapObj->isGroupLoaded) {
             continue;
         }
 
         CAaBox box;
-        CWorldMath::TransformAABox(mapObjDef->m_invMat, entity->m_bbox, box);
+        CWorldMath::TransformAABox(mapObjDef->invMat, entity->bbox, box);
 
         if (!mapObj->TestBounds(box)) {
             continue;
@@ -3995,12 +3995,12 @@ void CMap::LinkStaticEntityMultiple2ToMapObjDefExterior(CMapStaticEntity* entity
 void CMap::LinkStaticEntityMultiple2ToMapObjDefInterior(CMapStaticEntity* entity, CMapObjDef* mapObjDef, CMapObjDefGroup* mapObjDefGroup) {
     CMapObj* mapObj = mapObjDef->mapObj;
 
-    if (!mapObj || !mapObj->m_isGroupLoaded) {
+    if (!mapObj || !mapObj->isGroupLoaded) {
         return;
     }
 
     CAaBox box;
-    CWorldMath::TransformAABox(mapObjDef->m_invMat, entity->m_bbox, box);
+    CWorldMath::TransformAABox(mapObjDef->invMat, entity->bbox, box);
 
     if (!mapObj->TestBounds(box)) {
         return;
@@ -4024,7 +4024,7 @@ void CMap::LinkStaticEntityMultiple2(CMapStaticEntity* entity) {
     C3Vector bottom(entity->visCenter.x, entity->visCenter.y, entity->visCenter.z - 1000.0f);
     C3Vector mid(entity->visCenter.x, entity->visCenter.y, entity->visCenter.z + 0.15f);
 
-    float boxTop = entity->m_bbox.t.z + 0.1f;
+    float boxTop = entity->bbox.t.z + 0.1f;
 
     if (boxTop < top.z) {
         top.z = boxTop;
@@ -4041,14 +4041,14 @@ void CMap::LinkStaticEntityMultiple2(CMapStaticEntity* entity) {
         STORM_ASSERT(placement[0].mapObjDef);
         STORM_ASSERT(lighting[0].mapObjDef);
         CMap::LinkStaticEntityMultiple2ToMapObjDefInterior(entity, placement[0].mapObjDef, placement[0].group);
-        entity->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE;
+        entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE;
 
         C3Vector pos(entity->visCenter.x, entity->visCenter.y, entity->visCenter.z - (bottom.z - top.z) * lighting[0].t);
         CMap::ClassifyStaticEntityLink(entity, lighting[0].mapObjDef, lighting[0].group, lighting[0].faceIndex, &pos);
     } else {
         CMap::LinkStaticEntityMultiple2ToMapObjDefExterior(entity);
         CMap::LinkObjectToMapExterior(entity);
-        entity->m_flags = static_cast<MapObjFlag>(entity->m_flags | MAPOBJ_FLAG_EXTERIOR);
+        entity->flags = static_cast<MapObjFlag>(entity->flags | MAPOBJ_FLAG_EXTERIOR);
     }
 }
 
@@ -4064,10 +4064,10 @@ void CMap::LinkStaticEntity(CMapStaticEntity* entity) {
     }
 
     if (entity->GetType() & CMapBaseObj::Type_Entity) {
-        static_cast<CMapEntity*>(entity)->m_groundType = -1;
+        static_cast<CMapEntity*>(entity)->groundType = -1;
     }
 
-    if (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS) {
+    if (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS) {
         CMap::LinkStaticEntityMultiple2(entity);
     } else {
         CMap::LinkStaticEntitySingle2(entity);
@@ -4082,7 +4082,7 @@ void CMap::PurgeMapObjDefGroup(CMapObjDefGroup* mapObjDefGroup) {
         CMapDoodadDef* doodadDef = static_cast<CMapDoodadDef*>(link->owner);
         CMap::FreeBaseObjLink(link);
 
-        if (!(doodadDef->m_flags & MAPOBJ_FLAG_IN_MAPOBJ)) {
+        if (!(doodadDef->flags & MAPOBJ_FLAG_IN_MAPOBJ)) {
             CMapDoodadDef::Purge(doodadDef);
         }
 
@@ -4101,8 +4101,8 @@ void CMap::PurgeMapObjDefGroup(CMapObjDefGroup* mapObjDefGroup) {
         link = next;
     }
 
-    for (CMapBaseObjLink* link = mapObjDefGroup->m_unkLinkList.Head(); link;) {
-        CMapBaseObjLink* next = mapObjDefGroup->m_unkLinkList.Next(link);
+    for (CMapBaseObjLink* link = mapObjDefGroup->unkLinkList.Head(); link;) {
+        CMapBaseObjLink* next = mapObjDefGroup->unkLinkList.Next(link);
         CMap::FreeBaseObjLink(link);
         link = next;
     }
@@ -4113,7 +4113,7 @@ void CMap::PurgeMapObjDefGroup(CMapObjDefGroup* mapObjDefGroup) {
 // VERIFY: e0cd9ea4 manual
 // OFFSET: 0x007C3250
 void CMap::PurgeMapObjDef(CMapObjDef* mapObjDef) {
-    if (mapObjDef->m_refCount) {
+    if (mapObjDef->refCount) {
         return;
     }
 
@@ -4125,35 +4125,35 @@ void CMap::PurgeMapObjDef(CMapObjDef* mapObjDef) {
         link = next;
     }
 
-    if (mapObjDef->m_defGroups.m_count == 0xFFFFFFFF) {
-        mapObjDef->m_defGroups.m_dynamic.m_count = 0;
+    if (mapObjDef->defGroups.m_count == 0xFFFFFFFF) {
+        mapObjDef->defGroups.m_dynamic.m_count = 0;
     } else {
-        mapObjDef->m_defGroups.m_count = 0;
+        mapObjDef->defGroups.m_count = 0;
     }
 
-    for (uint32_t i = 0; i < mapObjDef->m_lightsArray.m_count; i++) {
-        if (mapObjDef->m_lightsArray.m_data[i]) {
-            CMap::DestroyLight(mapObjDef->m_lightsArray.m_data[i]);
+    for (uint32_t i = 0; i < mapObjDef->lightsArray.m_count; i++) {
+        if (mapObjDef->lightsArray.m_data[i]) {
+            CMap::DestroyLight(mapObjDef->lightsArray.m_data[i]);
         }
     }
 
-    mapObjDef->m_lightsArray.m_count = 0;
+    mapObjDef->lightsArray.m_count = 0;
     CMapObj::Delete(mapObjDef->mapObj);
     mapObjDef->mapObj = nullptr;
     CMap::FreeMapObjDef(mapObjDef);
 
     DayNight::DNInfo* info = DayNight::GetInfo();
 
-    if (info->m_interiorMapObjDef == mapObjDef) {
-        info->m_interiorMapObjDef = nullptr;
-        info->m_interiorFogBlend = 0.0f;
-        info->m_interiorGroups.m_count = 0;
+    if (info->interiorMapObjDef == mapObjDef) {
+        info->interiorMapObjDef = nullptr;
+        info->interiorFogBlend = 0.0f;
+        info->interiorGroups.m_count = 0;
     }
 }
 
 // INLINED
 void CMap::RemoveAreaFromTable(const CMapArea* area) {
-    int32_t index = CMap::GetAreaIndex(area->m_index.x, area->m_index.y);
+    int32_t index = CMap::GetAreaIndex(area->index.x, area->index.y);
     STORM_ASSERT(CMap::m_areaTable[index] == area);
     CMap::m_areaTable[index] = nullptr;
 }
@@ -4205,11 +4205,11 @@ bool CMap::LocateViewerMapObjs(C3Vector& start, C3Vector& end, float dist, CMapO
     outGroups[2] = 0xFFFF;
 
     for (CMapObjDef* mapObjDef = CMap::mapObjDefHash.m_fulllist.Head(); mapObjDef; mapObjDef = CMap::mapObjDefHash.m_fulllist.Next(mapObjDef)) {
-        if (mapObjDef->m_flags & MAPOBJ_FLAG_DISABLED) {
+        if (mapObjDef->flags & MAPOBJ_FLAG_DISABLED) {
             continue;
         }
 
-        if (mapObjDef->m_flags & MAPOBJ_FLAG_NO_DEPTH_SORT) {
+        if (mapObjDef->flags & MAPOBJ_FLAG_NO_DEPTH_SORT) {
             slot = 1;
         }
 
@@ -4220,8 +4220,8 @@ bool CMap::LocateViewerMapObjs(C3Vector& start, C3Vector& end, float dist, CMapO
             continue;
         }
 
-        C3Vector localStart = start * mapObjDef->m_invMat;
-        C3Vector localEnd = end * mapObjDef->m_invMat;
+        C3Vector localStart = start * mapObjDef->invMat;
+        C3Vector localEnd = end * mapObjDef->invMat;
 
         if (!mapObj->TestBounds(localStart, localEnd)) {
             slot = 0;
@@ -4234,7 +4234,7 @@ bool CMap::LocateViewerMapObjs(C3Vector& start, C3Vector& end, float dist, CMapO
             CMapObjDefGroup* defGroup = static_cast<CMapObjDefGroup*>(link->owner);
             CMapObjGroup* group = mapObj->GetGroup(defGroup->groupNum, 0);
 
-            if (!group || (group->m_flags & (CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW | CMapObjGroup::MOGP_FLAGS::F_UNKNOWN_0x400000 | CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE)) || !mapObj->TestGroupBounds(localStart, localEnd, defGroup->groupNum)) {
+            if (!group || (group->flags & (CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW | CMapObjGroup::MOGP_FLAGS::F_UNKNOWN_0x400000 | CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE)) || !mapObj->TestGroupBounds(localStart, localEnd, defGroup->groupNum)) {
                 continue;
             }
 
@@ -4246,7 +4246,7 @@ bool CMap::LocateViewerMapObjs(C3Vector& start, C3Vector& end, float dist, CMapO
             World::TriData triData;
 
             if (group->GetTris(seg, &dists[slot], 0, 0, &triData, mapObjDef)) {
-                exterior = (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) >> 3;
+                exterior = (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) >> 3;
                 outDefs[slot] = mapObjDef;
                 outGroups[2 * slot] = defGroup->groupNum;
                 outGroups[2 * slot + 1] = 0xFFFF;
@@ -4260,12 +4260,12 @@ bool CMap::LocateViewerMapObjs(C3Vector& start, C3Vector& end, float dist, CMapO
         uint32_t portalGroups[2];
 
         if (mapObj->VectorIntersectPortal(seg, &portalT, portalGroups, 0) && portalT - dists[slot] < 0.0001f) {
-            exterior = (mapObj->GetGroupInfo(portalGroups[0])->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) >> 3;
+            exterior = (mapObj->GetGroupInfo(portalGroups[0])->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) >> 3;
             dists[slot] = portalT;
             outDefs[slot] = mapObjDef;
             outGroups[2 * slot] = portalGroups[0];
 
-            if (mapObj->GetGroupInfo(portalGroups[1])->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) {
+            if (mapObj->GetGroupInfo(portalGroups[1])->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) {
                 outGroups[2 * slot + 1] = 0xFFFF;
             } else {
                 outGroups[2 * slot + 1] = portalGroups[1];
@@ -4315,31 +4315,31 @@ CTexture* CMap::LoadTexture(const char* fileName) {
 // OFFSET: 0x007D9A20
 void CMap::LoadArea(CMapArea* area) {
     char fileName[256];
-    SStrPrintf(fileName, sizeof(fileName), "%s\\%s_%d_%d.adt", CMap::mapPath, CMap::mapName, area->m_index.x, area->m_index.y);
+    SStrPrintf(fileName, sizeof(fileName), "%s\\%s_%d_%d.adt", CMap::mapPath, CMap::mapName, area->index.x, area->index.y);
     area->Load(fileName);
 }
 
 // VERIFY: a0b22da5 auto
 // OFFSET: 0x007D9A70
 CMapArea* CMap::PrepareArea(int32_t areaIndexX, int32_t areaIndexY) {
-    STORM_ASSERT(CMap::m_areaInfo[areaIndexY * 64 + areaIndexX].m_flags & SMAreaInfo::FLAG_EXISTS); // 12213: "areaInfo[index].flags & SMAreaInfo::FLAG_EXISTS"
+    STORM_ASSERT(CMap::m_areaInfo[areaIndexY * 64 + areaIndexX].flags & SMAreaInfo::FLAG_EXISTS); // 12213: "areaInfo[index].flags & SMAreaInfo::FLAG_EXISTS"
 
     CMapArea* area = CMap::AllocArea();
     CMapBaseObjLink* link = CMap::AllocBaseObjLink(area);
     CMap::areaLinkList.LinkToTail(link);
 
-    area->m_tileChunkIndex.x = MAP_CHUNKS_PER_AREA_AXIS * areaIndexX;
-    area->m_index.y = areaIndexY;
-    area->m_flags = MAPOBJ_FLAG_NONE;
-    area->m_index.x = areaIndexX;
-    area->m_tileChunkIndex.y = MAP_CHUNKS_PER_AREA_AXIS * areaIndexY;
+    area->tileChunkIndex.x = MAP_CHUNKS_PER_AREA_AXIS * areaIndexX;
+    area->index.y = areaIndexY;
+    area->flags = MAPOBJ_FLAG_NONE;
+    area->index.x = areaIndexX;
+    area->tileChunkIndex.y = MAP_CHUNKS_PER_AREA_AXIS * areaIndexY;
 
-    area->m_topLeft2.x = HALF_WORLD_SIZE - area->m_tileChunkIndex.y * 33.333332f;
-    area->m_bounds.t.x = area->m_topLeft2.x;
-    area->m_topLeft2.y = area->m_tileChunkIndex.x * -33.333332f + HALF_WORLD_SIZE;
-    area->m_bounds.t.y = area->m_topLeft2.y;
-    area->m_bounds.b.x = area->m_topLeft2.x - MD_AREA_POLY_SIZE;
-    area->m_bounds.b.y = area->m_topLeft2.y - MD_AREA_POLY_SIZE;
+    area->topLeft2.x = HALF_WORLD_SIZE - area->tileChunkIndex.y * 33.333332f;
+    area->bounds.t.x = area->topLeft2.x;
+    area->topLeft2.y = area->tileChunkIndex.x * -33.333332f + HALF_WORLD_SIZE;
+    area->bounds.t.y = area->topLeft2.y;
+    area->bounds.b.x = area->topLeft2.x - MD_AREA_POLY_SIZE;
+    area->bounds.b.y = area->topLeft2.y - MD_AREA_POLY_SIZE;
 
     int32_t index = CMap::GetAreaIndex(areaIndexX, areaIndexY);
     // 12213: "CMap::m_areaTable[index] == __null"
@@ -4359,31 +4359,31 @@ bool CMap::GetDoodadDefFacets(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBase
     for (CMapBaseObjLink* link = linkList->Head(); link; link = linkList->Next(link)) {
         CMapDoodadDef* def = static_cast<CMapDoodadDef*>(link->owner);
 
-        if ((def->m_flags & MAPOBJ_FLAG_NO_HITTEST) || def->m_queryTag == CMap::s_queryTag || !def->model) {
+        if ((def->flags & MAPOBJ_FLAG_NO_HITTEST) || def->queryTag == CMap::s_queryTag || !def->model) {
             continue;
         }
 
-        if (def->m_collisionGuid.m_guid ? !(flags & WORLD_QUERY_OBJECT_MASK) : !(flags & WORLD_QUERY_M2_MASK)) {
+        if (def->collisionGuid.m_guid ? !(flags & WORLD_QUERY_OBJECT_MASK) : !(flags & WORLD_QUERY_M2_MASK)) {
             continue;
         }
 
-        CAaBox bbox = def->m_collideExt;
+        CAaBox bbox = def->collideExt;
 
-        if (!(def->m_flags & MAPOBJ_FLAG_PREPARED)) {
-            def->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING;
+        if (!(def->flags & MAPOBJ_FLAG_PREPARED)) {
+            def->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING;
             CAaBox modelBox = def->model->m_shared->m_boundingBox;
-            CWorldMath::TransformAABox(def->m_mat, modelBox, bbox);
+            CWorldMath::TransformAABox(def->mat, modelBox, bbox);
         }
 
         if (box->Intersects(bbox)) {
-            if (def->m_flags & MAPOBJ_FLAG_PREPARED) {
+            if (def->flags & MAPOBJ_FLAG_PREPARED) {
                 CMap::AppendMapObjFacets(def, box, facets);
             } else {
                 World::AddAaBoxFacets(&bbox, facets);
             }
         }
 
-        def->m_queryTag = CMap::s_queryTag;
+        def->queryTag = CMap::s_queryTag;
     }
 
     return true;
@@ -4412,22 +4412,22 @@ void CMap::QueryDestructibleFacets(TSList<CMapBaseObjLink, TSGetExplicitLink<CMa
     for (CMapBaseObjLink* link = list->Head(); link; link = list->Next(link)) {
         CMapEntity* entity = static_cast<CMapEntity*>(link->owner);
 
-        if (!(entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_COLLIDABLE)) {
+        if (!(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_COLLIDABLE)) {
             break;
         }
 
-        if (entity->m_queryTag == CMap::s_queryTag || (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN)) {
+        if (entity->queryTag == CMap::s_queryTag || (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN)) {
             continue;
         }
 
         World::ObjectCollisionData data;
-        WOWGUID guid = WOWGUID{ entity->m_funcParam64 };
+        WOWGUID guid = WOWGUID{ entity->funcParam64 };
 
-        if (World::s_objectCollisionCallback(&guid, entity->m_funcParam32, &data, flags) && box->Intersects(data.m_bounds)) {
+        if (World::s_objectCollisionCallback(&guid, entity->funcParam32, &data, flags) && box->Intersects(data.m_bounds)) {
             CMap::AppendDestructibleFacets(&data, box, facets, guid);
         }
 
-        entity->m_queryTag = CMap::s_queryTag;
+        entity->queryTag = CMap::s_queryTag;
     }
 }
 
@@ -4460,7 +4460,7 @@ bool CMap::GetChunkFacets(int32_t chunkX, int32_t chunkY, CiRect* subRect, CAaBo
             return false;
         }
 
-        if (chunk->m_flags & MAPOBJ_FLAG_IMPASSABLE) {
+        if (chunk->flags & MAPOBJ_FLAG_IMPASSABLE) {
             CMap::CreateImpassableFacets(chunk, box, facetData);
         }
 
@@ -4487,8 +4487,8 @@ bool CMap::GetChunkFacets(int32_t chunkX, int32_t chunkY, CiRect* subRect, CAaBo
         }
 
         CAaBox localBox;
-        localBox.b = box->b - chunk->m_topLeftCoords;
-        localBox.t = box->t - chunk->m_topLeftCoords;
+        localBox.b = box->b - chunk->topLeftCoords;
+        localBox.t = box->t - chunk->topLeftCoords;
 
         if (flags & WORLD_QUERY_TERRAIN) {
             chunk->Intersect(&rect, &localBox, &facetData->facets);
@@ -4498,7 +4498,7 @@ bool CMap::GetChunkFacets(int32_t chunkX, int32_t chunkY, CiRect* subRect, CAaBo
             bool walkableOnly = (flags & WORLD_QUERY_WATER_WALK_LIQUID) && !(flags & WORLD_QUERY_LIQUID);
 
             for (CChunkLiquid* liquid = chunk->liquidsList.Head(); liquid; liquid = chunk->liquidsList.Next(liquid)) {
-                if (!walkableOnly || (g_liquidTypeDB.GetRecord(liquid->m_type)->m_flags & LIQUID_TYPE_FLAG_WATER_WALKING)) {
+                if (!walkableOnly || (g_liquidTypeDB.GetRecord(liquid->type)->m_flags & LIQUID_TYPE_FLAG_WATER_WALKING)) {
                     CMap::GetChunkLiquidFacets(chunk, &localBox, &rect, liquid, facetData);
                 }
             }
@@ -4522,7 +4522,7 @@ bool CMap::GetChunkFacets(int32_t chunkX, int32_t chunkY, CiRect* subRect, CAaBo
         return true;
     }
 
-    if (!(CMap::m_areaInfo[areaIndex].m_flags & SMAreaInfo::FLAG_EXISTS)) {
+    if (!(CMap::m_areaInfo[areaIndex].flags & SMAreaInfo::FLAG_EXISTS)) {
         return true;
     }
 
@@ -4571,7 +4571,7 @@ bool CMap::GetMapObjFacets(CAaBox* queryBox, CAaBox* box, World::FacetData* face
     }
 
     for (CMapObjDef* def = CMap::mapObjDefHash.m_fulllist.Head(); def; def = CMap::mapObjDefHash.m_fulllist.Next(def)) {
-        if (def->m_flags & MAPOBJ_FLAG_NO_HITTEST) {
+        if (def->flags & MAPOBJ_FLAG_NO_HITTEST) {
             continue;
         }
 
@@ -4581,21 +4581,21 @@ bool CMap::GetMapObjFacets(CAaBox* queryBox, CAaBox* box, World::FacetData* face
             continue;
         }
 
-        if (box->t.x < def->m_bbox.b.x || box->t.y < def->m_bbox.b.y || box->t.z < def->m_bbox.b.z || box->b.x > def->m_bbox.t.x || box->b.y > def->m_bbox.t.y || box->b.z > def->m_bbox.t.z) {
+        if (box->t.x < def->bbox.b.x || box->t.y < def->bbox.b.y || box->t.z < def->bbox.b.z || box->b.x > def->bbox.t.x || box->b.y > def->bbox.t.y || box->b.z > def->bbox.t.z) {
             continue;
         }
 
-        if (!owner->m_isGroupLoaded || !def->groupLinkList.Head()) {
-            if (!(flags & WORLD_QUERY_UNLOADED_AS_BOUNDS) || def->m_bbox.Intersects(*queryBox)) {
+        if (!owner->isGroupLoaded || !def->groupLinkList.Head()) {
+            if (!(flags & WORLD_QUERY_UNLOADED_AS_BOUNDS) || def->bbox.Intersects(*queryBox)) {
                 return false;
             }
 
-            World::AddAaBoxFacets(&def->m_bbox, facets);
+            World::AddAaBoxFacets(&def->bbox, facets);
             continue;
         }
 
-        C3Vector localCenter = center * def->m_invMat;
-        C33Matrix rotation(def->m_invMat);
+        C3Vector localCenter = center * def->invMat;
+        C33Matrix rotation(def->invMat);
         CWorldMath::TransformAABox(rotation, centered, localBox);
         localBox.b += localCenter;
         localBox.t += localCenter;
@@ -4605,7 +4605,7 @@ bool CMap::GetMapObjFacets(CAaBox* queryBox, CAaBox* box, World::FacetData* face
                 World::TriData::ResetPools();
                 World::TriData triData;
                 owner->GetTris(localBox, flags, &triData, def);
-                World::TriDataToFacetData(&triData, facets, def->m_objectGuid);
+                World::TriDataToFacetData(&triData, facets, def->objectGuid);
 
                 if (status) {
                     *status |= World::TriData::statusFlags;
@@ -4654,7 +4654,7 @@ bool CMap::CreateFlightBoundsFacets(int32_t areaX, int32_t areaY, CAaBox* box, W
         return false;
     }
 
-    const int16_t* heights = area->m_flyingBbox;
+    const int16_t* heights = area->flyingBbox;
 
     if (!heights) {
         return true;
@@ -4677,9 +4677,9 @@ bool CMap::CreateFlightBoundsFacets(int32_t areaX, int32_t areaY, CAaBox* box, W
             continue;
         }
 
-        C3Vector v0(s_flightBoundsOffsets[i0][0] + area->m_topLeft2.x, s_flightBoundsOffsets[i0][1] + area->m_topLeft2.y, static_cast<float>(heights[i0]));
-        C3Vector v1(s_flightBoundsOffsets[i1][0] + area->m_topLeft2.x, s_flightBoundsOffsets[i1][1] + area->m_topLeft2.y, static_cast<float>(heights[i1]));
-        C3Vector v2(s_flightBoundsOffsets[i2][0] + area->m_topLeft2.x, s_flightBoundsOffsets[i2][1] + area->m_topLeft2.y, static_cast<float>(heights[i2]));
+        C3Vector v0(s_flightBoundsOffsets[i0][0] + area->topLeft2.x, s_flightBoundsOffsets[i0][1] + area->topLeft2.y, static_cast<float>(heights[i0]));
+        C3Vector v1(s_flightBoundsOffsets[i1][0] + area->topLeft2.x, s_flightBoundsOffsets[i1][1] + area->topLeft2.y, static_cast<float>(heights[i1]));
+        C3Vector v2(s_flightBoundsOffsets[i2][0] + area->topLeft2.x, s_flightBoundsOffsets[i2][1] + area->topLeft2.y, static_cast<float>(heights[i2]));
         CFacet* facet = facets->facets.New();
         facet->plane.From3Pos(v0, v1, v2);
         facet->v[0] = v0;
@@ -4703,9 +4703,9 @@ bool CMap::CreateFlightBoundsFacets(int32_t areaX, int32_t areaY, CAaBox* box, W
             continue;
         }
 
-        C3Vector v0(s_flightBoundsOffsets[i0][0] + area->m_topLeft2.x, s_flightBoundsOffsets[i0][1] + area->m_topLeft2.y, static_cast<float>(heights[9 + i0]));
-        C3Vector v1(s_flightBoundsOffsets[i1][0] + area->m_topLeft2.x, s_flightBoundsOffsets[i1][1] + area->m_topLeft2.y, static_cast<float>(heights[9 + i1]));
-        C3Vector v2(s_flightBoundsOffsets[i2][0] + area->m_topLeft2.x, s_flightBoundsOffsets[i2][1] + area->m_topLeft2.y, static_cast<float>(heights[9 + i2]));
+        C3Vector v0(s_flightBoundsOffsets[i0][0] + area->topLeft2.x, s_flightBoundsOffsets[i0][1] + area->topLeft2.y, static_cast<float>(heights[9 + i0]));
+        C3Vector v1(s_flightBoundsOffsets[i1][0] + area->topLeft2.x, s_flightBoundsOffsets[i1][1] + area->topLeft2.y, static_cast<float>(heights[9 + i1]));
+        C3Vector v2(s_flightBoundsOffsets[i2][0] + area->topLeft2.x, s_flightBoundsOffsets[i2][1] + area->topLeft2.y, static_cast<float>(heights[9 + i2]));
         CFacet* facet = facets->facets.New();
         facet->plane.From3Pos(v0, v2, v1);
         facet->v[0] = v0;
@@ -4811,21 +4811,21 @@ void CMap::SetHitTestDebug(World::HitTestDebug* hitInfo, CMapBaseObj* hitObject)
     if (hitObject->GetType() & CMapBaseObj::Type_DoodadDef) {
         CMapStaticEntity* entity = static_cast<CMapStaticEntity*>(hitObject);
         hitInfo->m_type = World::HitTestDebug::TYPE_DOODAD;
-        hitInfo->m_bbox = entity->m_bbox;
-        hitInfo->m_sphere = entity->m_sphere;
+        hitInfo->m_bbox = entity->bbox;
+        hitInfo->m_sphere = entity->sphere;
         hitInfo->m_labelPos = entity->visCenter;
         hitInfo->m_labelPos.z += 0.1f;
         model = entity->model;
     } else if (hitObject->GetType() & CMapBaseObj::Type_Entity) {
         CMapStaticEntity* entity = static_cast<CMapStaticEntity*>(hitObject);
         hitInfo->m_type = World::HitTestDebug::TYPE_ENTITY;
-        hitInfo->m_bbox = entity->m_bbox;
-        hitInfo->m_sphere = entity->m_sphere;
+        hitInfo->m_bbox = entity->bbox;
+        hitInfo->m_sphere = entity->sphere;
         hitInfo->m_labelPos = entity->visCenter;
 
-        if (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS) {
+        if (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS) {
             float raised = hitInfo->m_labelPos.z + 4.0f;
-            float top = entity->m_bbox.t.z + 0.1f;
+            float top = entity->bbox.t.z + 0.1f;
             hitInfo->m_labelPos.z = top > raised ? raised : top;
         }
 
@@ -4839,12 +4839,12 @@ void CMap::SetHitTestDebug(World::HitTestDebug* hitInfo, CMapBaseObj* hitObject)
         CMapObjGroup* group = mapObj->GetGroup(defGroup->groupNum, 0);
         World::HitTestDebug::Model* entry = &hitInfo->m_models[hitInfo->m_numModels++];
         hitInfo->m_type = World::HitTestDebug::TYPE_MAP_OBJ_GROUP;
-        entry->m_name = PathFileName(mapObj->m_wmoName);
+        entry->m_name = PathFileName(mapObj->wmoName);
         entry->m_depth = 0;
         entry->m_bbox = defGroup->aaBox;
-        entry->m_sphere = defGroup->m_sphere;
-        entry->m_numGeometryBatches = group->m_batchListCount;
-        entry->m_numPrimitives = group->m_polyListSize;
+        entry->m_sphere = defGroup->sphere;
+        entry->m_numGeometryBatches = group->batchListCount;
+        entry->m_numPrimitives = group->polyListSize;
         entry->m_model = nullptr;
         entry->m_attachmentScale = 1.0f;
         entry->m_numOtherBatches = 0;
@@ -4854,10 +4854,10 @@ void CMap::SetHitTestDebug(World::HitTestDebug* hitInfo, CMapBaseObj* hitObject)
         entry->m_attachmentId = MODEL_ATTACHMENT_ID::ATTACH_SHIELD;
         entry->m_numCombinableBatches = 0;
         entry->m_instanceCountMax = 0;
-        entry->m_groupName = group->m_groupName;
+        entry->m_groupName = group->groupName;
         entry->m_groupNum = defGroup->groupNum;
-        entry->m_groupFlags = group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR;
-        entry->m_doodadSet = mapObjDef->m_doodadSet;
+        entry->m_groupFlags = group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR;
+        entry->m_doodadSet = mapObjDef->doodadSet;
     }
 
     CMapBaseObj* object = hitObject;
@@ -4878,7 +4878,7 @@ void CMap::SetHitTestDebug(World::HitTestDebug* hitInfo, CMapBaseObj* hitObject)
                 World::HitTestDebug::Parent* entry = &hitInfo->m_parents[hitInfo->m_numParents++];
                 entry->m_name = "Terrain";
                 entry->m_groupName = nullptr;
-                entry->m_chunkOffset = static_cast<CMapChunk*>(parent)->m_cOffset;
+                entry->m_chunkOffset = static_cast<CMapChunk*>(parent)->cOffset;
             }
         } else if (parent->GetType() & CMapBaseObj::Type_MapObjDefGroup) {
             CMapObjDefGroup* defGroup = static_cast<CMapObjDefGroup*>(parent);
@@ -4890,8 +4890,8 @@ void CMap::SetHitTestDebug(World::HitTestDebug* hitInfo, CMapBaseObj* hitObject)
 
             if (hitInfo->m_numParents < 8) {
                 World::HitTestDebug::Parent* entry = &hitInfo->m_parents[hitInfo->m_numParents++];
-                entry->m_name = PathFileName(mapObj->m_wmoName);
-                entry->m_groupName = group->m_groupName;
+                entry->m_name = PathFileName(mapObj->wmoName);
+                entry->m_groupName = group->groupName;
                 entry->m_chunkOffset.x = 0;
                 entry->m_chunkOffset.y = 0;
             }
@@ -4925,20 +4925,20 @@ bool CMap::VectorIntersect(C3Vector* start, C3Vector* end, uint32_t flags, uint3
     uint32_t testListCount = 0;
 
     for (CMapObjDef* def = CMap::mapObjDefHash.m_fulllist.Head(); def; def = CMap::mapObjDefHash.m_fulllist.Next(def)) {
-        if (defIgnoreFlags & def->m_flags) {
+        if (defIgnoreFlags & def->flags) {
             continue;
         }
 
         CMapObj* owner = def->mapObj;
 
-        if (!owner || !owner->m_isGroupLoaded || !CWorldMath::VectorIntersectAABox2(def->m_bbox, *start, *end)) {
+        if (!owner || !owner->isGroupLoaded || !CWorldMath::VectorIntersectAABox2(def->bbox, *start, *end)) {
             continue;
         }
 
-        uint32_t groupCount = def->m_defGroups.m_count == 0xFFFFFFFF ? def->m_defGroups.m_dynamic.m_count : def->m_defGroups.m_count;
+        uint32_t groupCount = def->defGroups.m_count == 0xFFFFFFFF ? def->defGroups.m_dynamic.m_count : def->defGroups.m_count;
 
         for (uint32_t i = 0; i < groupCount; i++) {
-            CMapObjDefGroup* group = def->m_defGroups[i];
+            CMapObjDefGroup* group = def->defGroups[i];
 
             if (!owner->IsGroupLoaded(i) || !CWorldMath::VectorIntersectAABox2(group->aaBox, *start, *end)) {
                 continue;
@@ -4948,7 +4948,7 @@ bool CMap::VectorIntersect(C3Vector* start, C3Vector* end, uint32_t flags, uint3
             candidate.def = def;
             candidate.group = group;
             STORM_ASSERT(testListCount < 500);
-            C3Vector localStart = *start * def->m_invMat;
+            C3Vector localStart = *start * def->invMat;
 
             if (owner->TestGroupBounds(localStart, i)) {
                 candidate.t = 0.0f;
@@ -4973,8 +4973,8 @@ bool CMap::VectorIntersect(C3Vector* start, C3Vector* end, uint32_t flags, uint3
         CMapObjDef* def = candidates[i].def;
         CMapObjDefGroup* group = candidates[i].group;
         CMapObj* mapObj = def->mapObj;
-        C3Vector localStart = *start * def->m_invMat;
-        C3Vector localEnd = *end * def->m_invMat;
+        C3Vector localStart = *start * def->invMat;
+        C3Vector localEnd = *end * def->invMat;
 
         if (candidates[i].t <= bestT && mapObj->TestGroupBounds(localStart, localEnd, group->groupNum) && mapObj->Intersect(localStart, localEnd, &bestT, flags, ignoreFlags, group->groupNum, &bestFace)) {
             hit = true;
@@ -5016,8 +5016,8 @@ bool CMap::VectorIntersect(C3Vector* start, C3Vector* end, uint32_t flags, uint3
         CMapBaseObj* owner = static_cast<CMapBaseObj*>(World::s_m2Scene->EndHitTest(localStart, localEnd, t, 0));
 
         if (t < *distance) {
-            if ((owner->GetType() & CMapBaseObj::Type_DoodadDef) && static_cast<CMapDoodadDef*>(owner)->m_collisionGuid.m_guid) {
-                s_lastCollisionGUID = static_cast<CMapDoodadDef*>(owner)->m_collisionGuid;
+            if ((owner->GetType() & CMapBaseObj::Type_DoodadDef) && static_cast<CMapDoodadDef*>(owner)->collisionGuid.m_guid) {
+                s_lastCollisionGUID = static_cast<CMapDoodadDef*>(owner)->collisionGuid;
             }
 
             *distance = t;
@@ -5053,8 +5053,8 @@ bool CMap::Intersect(C3Vector* start, C3Vector* end, C3Vector* hitPoint, float* 
         CMapObj* mapObj;
 
         if (CMap::VectorIntersect(start, end, flags, MAPOBJ_FLAG_NO_HITTEST, dist, nullptr, &mapObj, &mapObjDef, &mapObjDefGroup)) {
-            if (mapObjDef && mapObjDef->m_objectGuid.m_guid) {
-                s_lastCollisionGUID = mapObjDef->m_objectGuid;
+            if (mapObjDef && mapObjDef->objectGuid.m_guid) {
+                s_lastCollisionGUID = mapObjDef->objectGuid;
             }
 
             if (hitInfo) {
@@ -5119,7 +5119,7 @@ int32_t CMap::QueryAreaIdTerrain(const C3Vector* pos) {
         return 0;
     }
 
-    return chunk->m_areaId;
+    return chunk->areaId;
 }
 
 // VERIFY: 0a8e296f manual
@@ -5147,7 +5147,7 @@ bool CMap::QueryAreaId(CMapEntity* entity, uint32_t& areaId) {
 
     if (parentLink) {
         if (parentLink->ref->GetType() & CMapBaseObj::Type_Chunk) {
-            areaId = static_cast<CMapChunk*>(parentLink->ref)->m_areaId;
+            areaId = static_cast<CMapChunk*>(parentLink->ref)->areaId;
             return true;
         }
 
@@ -5158,14 +5158,14 @@ bool CMap::QueryAreaId(CMapEntity* entity, uint32_t& areaId) {
             CMapBaseObj* ref = parentLink->ref;
             mapObjDef = static_cast<CMapObjDef*>(ref->m_parentLinkList.Head()->ref);
 
-            if (!(mapObjDef->m_flags & MAPOBJ_FLAG_NO_DEPTH_SORT)) {
+            if (!(mapObjDef->flags & MAPOBJ_FLAG_NO_DEPTH_SORT)) {
                 break;
             }
 
             parentLink = entity->m_parentLinkList.Next(parentLink);
 
             if (!parentLink) {
-                areaId = CMap::QueryAreaIdTerrain(&entity->m_position);
+                areaId = CMap::QueryAreaIdTerrain(&entity->position);
                 return true;
             }
         }
@@ -5173,7 +5173,7 @@ bool CMap::QueryAreaId(CMapEntity* entity, uint32_t& areaId) {
         CMapObjDefGroup* mapObjDefGroup = static_cast<CMapObjDefGroup*>(parentLink->ref);
         STORM_ASSERT(mapObjDefGroup);
         CMapObjGroup* group = mapObjDef->mapObj->GetGroup(mapObjDefGroup->groupNum, 0);
-        WMOAreaTableRec* rec = GetWMOAreaRec(mapObjDef->mapObj->m_header->m_wmoID, mapObjDef->m_nameSet, group->m_wmoGroupId);
+        WMOAreaTableRec* rec = GetWMOAreaRec(mapObjDef->mapObj->header->wmoID, mapObjDef->nameSet, group->wmoGroupId);
 
         if (rec && rec->m_areaTableID) {
             areaId = rec->m_areaTableID;
@@ -5181,7 +5181,7 @@ bool CMap::QueryAreaId(CMapEntity* entity, uint32_t& areaId) {
         }
     }
 
-    areaId = CMap::QueryAreaIdTerrain(&entity->m_position);
+    areaId = CMap::QueryAreaIdTerrain(&entity->position);
     return true;
 }
 
@@ -5292,7 +5292,7 @@ bool CMap::GetChunkFacets(int32_t chunkX, int32_t chunkY, CiRect* subRect, CFrus
     }
 
     CWFrustum localFrustum(*frustum);
-    localFrustum.Translate(C3Vector(-chunk->m_topLeftCoords.x, -chunk->m_topLeftCoords.y, -chunk->m_topLeftCoords.z));
+    localFrustum.Translate(C3Vector(-chunk->topLeftCoords.x, -chunk->topLeftCoords.y, -chunk->topLeftCoords.z));
 
     if (flags & WORLD_QUERY_TERRAIN) {
         chunk->Intersect(&rect, &localFrustum, &facetData->facets);
@@ -5302,7 +5302,7 @@ bool CMap::GetChunkFacets(int32_t chunkX, int32_t chunkY, CiRect* subRect, CFrus
         bool walkableOnly = (flags & WORLD_QUERY_WATER_WALK_LIQUID) && !(flags & WORLD_QUERY_LIQUID);
 
         for (CChunkLiquid* liquid = chunk->liquidsList.Head(); liquid; liquid = chunk->liquidsList.Next(liquid)) {
-            if (!walkableOnly || (g_liquidTypeDB.GetRecord(liquid->m_type)->m_flags & LIQUID_TYPE_FLAG_WATER_WALKING)) {
+            if (!walkableOnly || (g_liquidTypeDB.GetRecord(liquid->type)->m_flags & LIQUID_TYPE_FLAG_WATER_WALKING)) {
                 CMap::GetChunkLiquidFacets(chunk, &localFrustum, &rect, liquid, facetData);
             }
         }
@@ -5315,15 +5315,15 @@ bool CMap::GetChunkFacets(int32_t chunkX, int32_t chunkY, CiRect* subRect, CFrus
             CMapDoodadDef* doodadDef = static_cast<CMapDoodadDef*>(link->owner);
             STORM_ASSERT(doodadDef);
 
-            if ((doodadDef->m_flags & MAPOBJ_FLAG_NO_HITTEST) || !(doodadDef->m_flags & MAPOBJ_FLAG_PREPARED) || doodadDef->m_queryTag == CMap::s_queryTag) {
+            if ((doodadDef->flags & MAPOBJ_FLAG_NO_HITTEST) || !(doodadDef->flags & MAPOBJ_FLAG_PREPARED) || doodadDef->queryTag == CMap::s_queryTag) {
                 continue;
             }
 
             CM2Model* model = doodadDef->model;
 
-            if (model && box.Intersects(doodadDef->m_collideExt)) {
-                model->GetCollisionFacets(box, doodadDef->m_mat, facetData->facets);
-                doodadDef->m_queryTag = CMap::s_queryTag;
+            if (model && box.Intersects(doodadDef->collideExt)) {
+                model->GetCollisionFacets(box, doodadDef->mat, facetData->facets);
+                doodadDef->queryTag = CMap::s_queryTag;
             }
         }
     }
@@ -5337,14 +5337,14 @@ bool CMap::GetMapObjFacets(CFrustum* frustum, World::FacetData* facets, uint32_t
     bool result = false;
 
     for (CMapObjDef* def = CMap::mapObjDefHash.m_fulllist.Head(); def; def = CMap::mapObjDefHash.m_fulllist.Next(def)) {
-        if ((def->m_flags & MAPOBJ_FLAG_NO_HITTEST) || !frustum->Cull(def->m_bbox)) {
+        if ((def->flags & MAPOBJ_FLAG_NO_HITTEST) || !frustum->Cull(def->bbox)) {
             continue;
         }
 
         C3Vector corners[8];
 
         for (uint32_t i = 0; i < 8; i++) {
-            corners[i] = frustum->corners[i] * def->m_invMat;
+            corners[i] = frustum->corners[i] * def->invMat;
         }
 
         CWFrustum localFrustum(corners);
@@ -5434,12 +5434,12 @@ bool CMap::QueryGroundTypeTerrain(C3Vector* pos, uint32_t* groundType) {
     int32_t col = cellX & MAP_CELL_INDEX_MASK;
     int32_t row = cellY & MAP_CELL_INDEX_MASK;
 
-    if (chunk->m_header->m_holes & CMap::s_holeMask[4 * (row >> 1) + (col >> 1)]) {
+    if (chunk->header->holes & CMap::s_holeMask[4 * (row >> 1) + (col >> 1)]) {
         return false;
     }
 
-    uint32_t layer = (CMap::s_2bitSplatMask[col] & chunk->m_predTex[row]) >> CMap::s_2bitSplatShft[col];
-    GroundEffectTextureRec* rec = g_groundEffectTextureDB.GetRecord(chunk->m_layers[layer].m_effectId);
+    uint32_t layer = (CMap::s_2bitSplatMask[col] & chunk->predTex[row]) >> CMap::s_2bitSplatShft[col];
+    GroundEffectTextureRec* rec = g_groundEffectTextureDB.GetRecord(chunk->layers[layer].effectId);
 
     if (!rec) {
         return false;
@@ -5483,11 +5483,11 @@ void CMap::QueryLiquidSounds(C3Vector* pos, float radius, TSGrowableArray<World:
             }
 
             CAaBox box;
-            box.b.x = area->m_topLeft2.x - MD_AREA_POLY_SIZE;
-            box.b.y = area->m_topLeft2.y - MD_AREA_POLY_SIZE;
+            box.b.x = area->topLeft2.x - MD_AREA_POLY_SIZE;
+            box.b.y = area->topLeft2.y - MD_AREA_POLY_SIZE;
             box.b.z = 0.0f;
-            box.t.x = area->m_topLeft2.x;
-            box.t.y = area->m_topLeft2.y;
+            box.t.x = area->topLeft2.x;
+            box.t.y = area->topLeft2.y;
             box.t.z = 0.0f;
 
             if (NTempest::Intersect2d(box, sphere, NTempest::SOLID_BOTH)) {
@@ -5538,13 +5538,13 @@ int32_t CMap::GetFlightBounds(const C3Vector& pos, float* height, int32_t which)
 
     CMapArea* area = CMap::GetArea(cellY >> 1, cellX >> 1);
 
-    if (!area || area->asyncObject || !area->m_flyingBbox) {
+    if (!area || area->asyncObject || !area->flyingBbox) {
         return 0;
     }
 
-    int16_t* bounds = area->m_flyingBbox;
-    float dx = pos.x - area->m_topLeft2.x;
-    float dy = pos.y - area->m_topLeft2.y;
+    int16_t* bounds = area->flyingBbox;
+    float dx = pos.x - area->topLeft2.x;
+    float dy = pos.y - area->topLeft2.y;
     uint32_t triangle;
 
     if (cellY & 1) {
@@ -5595,11 +5595,11 @@ void CMap::QueryDoodadDefHitTests(TSList<CMapBaseObjLink, TSGetExplicitLink<CMap
     for (CMapBaseObjLink* link = list->Head(); link; link = list->Next(link)) {
         CMapDoodadDef* doodadDef = static_cast<CMapDoodadDef*>(link->owner);
 
-        if (doodadDef->m_queryTag == CMap::s_queryTag || doodadDef->m_collisionGuid) {
+        if (doodadDef->queryTag == CMap::s_queryTag || doodadDef->collisionGuid) {
             continue;
         }
 
-        if ((doodadDef->m_flags & MAPOBJ_FLAG_NO_HITTEST) || !(doodadDef->m_flags & MAPOBJ_FLAG_PREPARED)) {
+        if ((doodadDef->flags & MAPOBJ_FLAG_NO_HITTEST) || !(doodadDef->flags & MAPOBJ_FLAG_PREPARED)) {
             continue;
         }
 
@@ -5609,7 +5609,7 @@ void CMap::QueryDoodadDefHitTests(TSList<CMapBaseObjLink, TSGetExplicitLink<CMap
             continue;
         }
 
-        if (start.x > doodadDef->m_bbox.t.x || start.x < doodadDef->m_bbox.b.x || start.y > doodadDef->m_bbox.t.y || start.y < doodadDef->m_bbox.b.y || end.z > doodadDef->m_bbox.t.z || start.z < doodadDef->m_bbox.b.z) {
+        if (start.x > doodadDef->bbox.t.x || start.x < doodadDef->bbox.b.x || start.y > doodadDef->bbox.t.y || start.y < doodadDef->bbox.b.y || end.z > doodadDef->bbox.t.z || start.z < doodadDef->bbox.b.z) {
             continue;
         }
 
@@ -5631,7 +5631,7 @@ void CMap::QueryDoodadDefHitTests(TSList<CMapBaseObjLink, TSGetExplicitLink<CMap
             model->m_hitTestOwner = doodadDef;
         }
 
-        doodadDef->m_queryTag = CMap::s_queryTag;
+        doodadDef->queryTag = CMap::s_queryTag;
     }
 }
 
@@ -5646,7 +5646,7 @@ void CMap::VectorIntersectMapObjs(CMapChunk* chunk, const C3Vector& start, const
         for (CMapBaseObjLink* link = chunk->mapObjDefLinkList.Head(); link; link = chunk->mapObjDefLinkList.Next(link)) {
             CMapObjDef* mapObjDef = static_cast<CMapObjDef*>(link->owner);
 
-            if (mapObjDef->m_flags & (MAPOBJ_FLAG_NO_HITTEST | MAPOBJ_FLAG_NO_DEPTH_SORT)) {
+            if (mapObjDef->flags & (MAPOBJ_FLAG_NO_HITTEST | MAPOBJ_FLAG_NO_DEPTH_SORT)) {
                 continue;
             }
 
@@ -5656,8 +5656,8 @@ void CMap::VectorIntersectMapObjs(CMapChunk* chunk, const C3Vector& start, const
                 continue;
             }
 
-            C3Vector localStart = start * mapObjDef->m_invMat;
-            C3Vector localEnd = end * mapObjDef->m_invMat;
+            C3Vector localStart = start * mapObjDef->invMat;
+            C3Vector localEnd = end * mapObjDef->invMat;
 
             if (mapObj->TestBounds(localStart, localEnd)) {
                 float normalDot = 0.0f;
@@ -5692,7 +5692,7 @@ void CMap::VectorIntersectMapObjs(CMapChunk* chunk, const C3Vector& start, const
     for (CMapBaseObjLink* link = CMap::mapObjDefLinkList.Head(); link; link = CMap::mapObjDefLinkList.Next(link)) {
         CMapObjDef* mapObjDef = static_cast<CMapObjDef*>(link->owner);
 
-        if (mapObjDef->m_flags & MAPOBJ_FLAG_NO_HITTEST) {
+        if (mapObjDef->flags & MAPOBJ_FLAG_NO_HITTEST) {
             continue;
         }
 
@@ -5702,8 +5702,8 @@ void CMap::VectorIntersectMapObjs(CMapChunk* chunk, const C3Vector& start, const
             continue;
         }
 
-        C3Vector localStart = start * mapObjDef->m_invMat;
-        C3Vector localEnd = end * mapObjDef->m_invMat;
+        C3Vector localStart = start * mapObjDef->invMat;
+        C3Vector localEnd = end * mapObjDef->invMat;
 
         if (mapObj->TestBounds(localStart, localEnd)) {
             float normalDot = 0.0f;
@@ -6033,24 +6033,24 @@ void CMap::SnapBaseObjToSubChunk(CMapBaseObj* baseObj, const C3Vector* position,
 // VERIFY: 153db93c manual
 // OFFSET: 0x007B58C0
 void CMap::UpdateDoodadDef(CMapDoodadDef* doodadDef, const C3Vector* position, float facing) {
-    doodadDef->m_position = *position;
-    doodadDef->m_scale = 1.0f;
-    doodadDef->m_mat = C44Matrix();
-    doodadDef->m_mat.d0 = position->x;
-    doodadDef->m_mat.d1 = position->y;
-    doodadDef->m_mat.d2 = position->z;
-    doodadDef->m_mat.RotateAroundZ(facing);
+    doodadDef->position = *position;
+    doodadDef->scale = 1.0f;
+    doodadDef->mat = C44Matrix();
+    doodadDef->mat.d0 = position->x;
+    doodadDef->mat.d1 = position->y;
+    doodadDef->mat.d2 = position->z;
+    doodadDef->mat.RotateAroundZ(facing);
     CMap::UpdateDoodadDefBounds(doodadDef);
 }
 
 // VERIFY: 05946402 manual
 // OFFSET: 0x007B5870
 void CMap::UpdateDoodadDefTransform(CMapDoodadDef* doodadDef, const C44Matrix& matrix) {
-    doodadDef->m_position.x = matrix.d0;
-    doodadDef->m_position.y = matrix.d1;
-    doodadDef->m_position.z = matrix.d2;
-    doodadDef->m_scale = sqrtf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
-    doodadDef->m_mat = matrix;
+    doodadDef->position.x = matrix.d0;
+    doodadDef->position.y = matrix.d1;
+    doodadDef->position.z = matrix.d2;
+    doodadDef->scale = sqrtf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
+    doodadDef->mat = matrix;
     CMap::UpdateDoodadDefBounds(doodadDef);
 }
 
@@ -6141,7 +6141,7 @@ bool CMap::GetTriSubchunk(CMapChunk* chunk, const CiRect* rect, const CAaBox* bo
 
     int32_t base = TERRAIN_CHUNK_VERTEX_ROW_STRIDE * rect->minY + rect->minX;
     C3Vector* vertices = &CMapChunk::vertexList[base];
-    float* height = &chunk->m_height[base];
+    float* height = &chunk->height[base];
     int32_t rowSkip = TERRAIN_CHUNK_VERTEX_ROW_STRIDE - (rect->maxX - rect->minX + 1);
     World::TriData::Batch* batch = nullptr;
     uint16_t* indices = nullptr;
@@ -6149,7 +6149,7 @@ bool CMap::GetTriSubchunk(CMapChunk* chunk, const CiRect* rect, const CAaBox* bo
 
     for (int32_t y = rect->minY; y <= rect->maxY; y++, vertices += rowSkip, height += rowSkip) {
         for (int32_t x = rect->minX; x <= rect->maxX; x++, vertices++, height++) {
-            if (chunk->m_header->m_holes & CMap::s_holeMask[4 * (y >> 1) + (x >> 1)]) {
+            if (chunk->header->holes & CMap::s_holeMask[4 * (y >> 1) + (x >> 1)]) {
                 continue;
             }
 
@@ -6174,7 +6174,7 @@ bool CMap::GetTriSubchunk(CMapChunk* chunk, const CiRect* rect, const CAaBox* bo
                     batch = World::TriData::AllocBatch();
 
                     if (batch) {
-                        batch->m_def = reinterpret_cast<CMapObjDef*>(chunk);
+                        batch->def = reinterpret_cast<CMapObjDef*>(chunk);
                         C44Matrix* matrix;
 
                         if (World::TriData::matrixPoolCount + 1 < 32) {
@@ -6196,14 +6196,14 @@ bool CMap::GetTriSubchunk(CMapChunk* chunk, const CiRect* rect, const CAaBox* bo
                         matrix->c1 = 0.0f;
                         matrix->c2 = 1.0f;
                         matrix->c3 = 0.0f;
-                        matrix->d0 = chunk->m_topLeftCoords.x;
-                        matrix->d1 = chunk->m_topLeftCoords.y;
-                        matrix->d2 = chunk->m_topLeftCoords.z;
+                        matrix->d0 = chunk->topLeftCoords.x;
+                        matrix->d1 = chunk->topLeftCoords.y;
+                        matrix->d2 = chunk->topLeftCoords.z;
                         matrix->d3 = 1.0f;
-                        batch->m_matrix = matrix;
+                        batch->matrix = matrix;
                         batch->vertices = CMapChunk::vertexList;
-                        batch->heights = chunk->m_height;
-                        batch->m_normalList = nullptr;
+                        batch->heights = chunk->height;
+                        batch->normalList = nullptr;
                         indices = World::TriData::AllocIndices(12 * (rect->maxX - rect->minX + 1) * (rect->maxY - rect->minY + 1));
                         batch->vertexIndices = indices;
                     }
@@ -6219,17 +6219,17 @@ bool CMap::GetTriSubchunk(CMapChunk* chunk, const CiRect* rect, const CAaBox* bo
                     uint16_t index = vertexIndex + static_cast<uint16_t>(triangle[i]);
                     *indices++ = index;
 
-                    if (batch->m_minVertexIndex >= index) {
-                        batch->m_minVertexIndex = index;
+                    if (batch->minVertexIndex >= index) {
+                        batch->minVertexIndex = index;
                     }
 
-                    if (batch->m_maxVertexIndex <= index) {
-                        batch->m_maxVertexIndex = index;
+                    if (batch->maxVertexIndex <= index) {
+                        batch->maxVertexIndex = index;
                     }
                 }
 
                 batch->indexCount += 3;
-                batch->m_faceCount++;
+                batch->faceCount++;
             }
         }
     }
@@ -6253,12 +6253,12 @@ bool CMap::GetTrisChunk(int32_t chunkX, int32_t chunkY, const CiRect& cellRect, 
     }
 
     CAaBox localBox = box;
-    localBox.b.x = localBox.b.x - chunk->m_topLeftCoords.x;
-    localBox.b.y = localBox.b.y - chunk->m_topLeftCoords.y;
-    localBox.b.z = localBox.b.z - chunk->m_topLeftCoords.z;
-    localBox.t.x = localBox.t.x - chunk->m_topLeftCoords.x;
-    localBox.t.y = localBox.t.y - chunk->m_topLeftCoords.y;
-    localBox.t.z = localBox.t.z - chunk->m_topLeftCoords.z;
+    localBox.b.x = localBox.b.x - chunk->topLeftCoords.x;
+    localBox.b.y = localBox.b.y - chunk->topLeftCoords.y;
+    localBox.b.z = localBox.b.z - chunk->topLeftCoords.z;
+    localBox.t.x = localBox.t.x - chunk->topLeftCoords.x;
+    localBox.t.y = localBox.t.y - chunk->topLeftCoords.y;
+    localBox.t.z = localBox.t.z - chunk->topLeftCoords.z;
     bool result = false;
     static CiRect s_chunkRect(0, 0, 7, 7);
     CiRect rect;
@@ -6276,7 +6276,7 @@ bool CMap::GetTrisChunk(int32_t chunkX, int32_t chunkY, const CiRect& cellRect, 
         bool walkableOnly = (flags & WORLD_QUERY_WATER_WALK_LIQUID) && !(flags & WORLD_QUERY_LIQUID);
 
         for (CChunkLiquid* liquid = chunk->liquidsList.Head(); liquid; liquid = chunk->liquidsList.Next(liquid)) {
-            if (walkableOnly && !(g_liquidTypeDB.GetRecord(liquid->m_type)->m_flags & LIQUID_TYPE_FLAG_WATER_WALKING)) {
+            if (walkableOnly && !(g_liquidTypeDB.GetRecord(liquid->type)->m_flags & LIQUID_TYPE_FLAG_WATER_WALKING)) {
                 continue;
             }
 
@@ -6324,7 +6324,7 @@ bool CMap::QueryTrisMapObjDefs(const CAaBox& box, World::TriData* triData, uint3
     bool result = false;
 
     for (CMapObjDef* mapObjDef = CMap::mapObjDefHash.m_fulllist.Head(); mapObjDef; mapObjDef = CMap::mapObjDefHash.Next(mapObjDef)) {
-        if (mapObjDef->m_flags & MAPOBJ_FLAG_DISABLED) {
+        if (mapObjDef->flags & MAPOBJ_FLAG_DISABLED) {
             continue;
         }
 
@@ -6334,8 +6334,8 @@ bool CMap::QueryTrisMapObjDefs(const CAaBox& box, World::TriData* triData, uint3
             continue;
         }
 
-        C3Vector localCenter = center * mapObjDef->m_invMat;
-        C33Matrix rotation(mapObjDef->m_invMat);
+        C3Vector localCenter = center * mapObjDef->invMat;
+        C33Matrix rotation(mapObjDef->invMat);
         CWorldMath::TransformAABox(rotation, extents, localBox);
         localBox.b += localCenter;
         localBox.t += localCenter;
@@ -6374,7 +6374,7 @@ uint32_t CMap::QueryIntersectingModels(CM2Model** doodads, uint32_t maxDoodadsTo
     uint32_t numFound = 0;
 
     for (CMapObjDef* mapObjDef = CMap::mapObjDefHash.m_fulllist.Head(); mapObjDef; mapObjDef = CMap::mapObjDefHash.Next(mapObjDef)) {
-        if ((mapObjDef->m_flags & MAPOBJ_FLAG_NO_HITTEST) || !mapObjDef->m_bbox.Intersects(box)) {
+        if ((mapObjDef->flags & MAPOBJ_FLAG_NO_HITTEST) || !mapObjDef->bbox.Intersects(box)) {
             continue;
         }
 
@@ -6395,9 +6395,9 @@ uint32_t CMap::QueryIntersectingModels(CM2Model** doodads, uint32_t maxDoodadsTo
                     continue;
                 }
 
-                uint32_t doodadFlags = doodadDef->m_flags;
+                uint32_t doodadFlags = doodadDef->flags;
 
-                if (!(doodadFlags & MAPOBJ_FLAG_PREPARED) || !doodadDef->m_bbox.Intersects(box)) {
+                if (!(doodadFlags & MAPOBJ_FLAG_PREPARED) || !doodadDef->bbox.Intersects(box)) {
                     continue;
                 }
 
@@ -6432,36 +6432,36 @@ void CMap::UpdateDoodadDefBounds(CMapDoodadDef* doodadDef) {
     STORM_ASSERT(doodadDef);
 
     CM2Model* model = doodadDef->model;
-    doodadDef->m_flags = static_cast<MapObjFlag>(doodadDef->m_flags | MAPOBJ_FLAG_UNPLACED);
+    doodadDef->flags = static_cast<MapObjFlag>(doodadDef->flags | MAPOBJ_FLAG_UNPLACED);
 
     if (model) {
         if (model->IsLoaded(0, 0)) {
             doodadDef->UpdateBounds();
-            doodadDef->m_flags = static_cast<MapObjFlag>(doodadDef->m_flags | MAPOBJ_FLAG_PREPARED);
+            doodadDef->flags = static_cast<MapObjFlag>(doodadDef->flags | MAPOBJ_FLAG_PREPARED);
         } else {
-            doodadDef->m_bbox = doodadDef->model->m_shared->m_boundingBox;
-            doodadDef->m_bbox.b.x = doodadDef->m_position.x + doodadDef->m_bbox.b.x;
-            doodadDef->m_bbox.b.y = doodadDef->m_bbox.b.y + doodadDef->m_position.y;
-            doodadDef->m_bbox.b.z = doodadDef->m_position.z + doodadDef->m_bbox.b.z;
-            doodadDef->m_bbox.t.x = doodadDef->m_position.x + doodadDef->m_bbox.t.x;
-            doodadDef->m_bbox.t.y = doodadDef->m_bbox.t.y + doodadDef->m_position.y;
-            doodadDef->m_bbox.t.z = doodadDef->m_position.z + doodadDef->m_bbox.t.z;
-            doodadDef->m_sphere.c = doodadDef->m_position;
-            float dz = doodadDef->m_bbox.t.z - doodadDef->m_bbox.b.z;
-            float dy = doodadDef->m_bbox.t.y - doodadDef->m_bbox.b.y;
-            float dx = doodadDef->m_bbox.t.x - doodadDef->m_bbox.b.x;
-            doodadDef->m_sphere.r = sqrtf(dx * dx + (dy * dy + dz * dz));
+            doodadDef->bbox = doodadDef->model->m_shared->m_boundingBox;
+            doodadDef->bbox.b.x = doodadDef->position.x + doodadDef->bbox.b.x;
+            doodadDef->bbox.b.y = doodadDef->bbox.b.y + doodadDef->position.y;
+            doodadDef->bbox.b.z = doodadDef->position.z + doodadDef->bbox.b.z;
+            doodadDef->bbox.t.x = doodadDef->position.x + doodadDef->bbox.t.x;
+            doodadDef->bbox.t.y = doodadDef->bbox.t.y + doodadDef->position.y;
+            doodadDef->bbox.t.z = doodadDef->position.z + doodadDef->bbox.t.z;
+            doodadDef->sphere.c = doodadDef->position;
+            float dz = doodadDef->bbox.t.z - doodadDef->bbox.b.z;
+            float dy = doodadDef->bbox.t.y - doodadDef->bbox.b.y;
+            float dx = doodadDef->bbox.t.x - doodadDef->bbox.b.x;
+            doodadDef->sphere.r = sqrtf(dx * dx + (dy * dy + dz * dz));
         }
 
         CM2Model* current = doodadDef->model;
-        current->SetWorldTransform(doodadDef->m_mat);
+        current->SetWorldTransform(doodadDef->mat);
     }
 
-    doodadDef->m_staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE;
-    doodadDef->m_flags = static_cast<MapObjFlag>((doodadDef->m_flags & ~(MAPOBJ_FLAG_UNPLACED | MAPOBJ_FLAG_INTERIOR | MAPOBJ_FLAG_EXTERIOR)) | MAPOBJ_FLAG_UNPLACED);
+    doodadDef->staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE;
+    doodadDef->flags = static_cast<MapObjFlag>((doodadDef->flags & ~(MAPOBJ_FLAG_UNPLACED | MAPOBJ_FLAG_INTERIOR | MAPOBJ_FLAG_EXTERIOR)) | MAPOBJ_FLAG_UNPLACED);
     CMap::LinkStaticEntity(doodadDef);
     doodadDef->ExtendChunkBounds();
     // 12213: "doodadDef->flagExternal"
-    STORM_ASSERT(doodadDef->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_EXTERNAL);
+    STORM_ASSERT(doodadDef->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_EXTERNAL);
     CMap::doodadDefList.LinkToTail(doodadDef);
 }

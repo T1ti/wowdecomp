@@ -94,7 +94,7 @@ void CWorldView::AddOccluder(const C3Vector& a, const C3Vector& b) {
 
         if (first < last) {
             for (int32_t i = first; i < last; i++) {
-                const C4Vector& split = CWorldScene::sortTable.m_bucketPlanes[i + 1];
+                const C4Vector& split = CWorldScene::sortTable.bucketPlanes[i + 1];
                 float farDist = split.y * farPoint.y + split.z * farPoint.z + split.x * farPoint.x + split.w;
                 float delta = farDist - (split.x * nearPoint.x + split.y * nearPoint.y + split.z * nearPoint.z + split.w);
                 C3Vector point;
@@ -111,7 +111,7 @@ void CWorldView::AddOccluder(const C3Vector& a, const C3Vector& b) {
                 CWorldOccluder* piece = CWorldOccluder::Alloc();
                 piece->m_points[0] = nearPoint;
                 piece->m_points[1] = point;
-                CWorldScene::sortTable.m_table[i].occluderList.LinkToTail(piece);
+                CWorldScene::sortTable.table[i].occluderList.LinkToTail(piece);
                 nearPoint = point;
             }
 
@@ -123,5 +123,5 @@ void CWorldView::AddOccluder(const C3Vector& a, const C3Vector& b) {
         bucket = first;
     }
 
-    CWorldScene::sortTable.m_table[bucket].occluderList.LinkToTail(occluder);
+    CWorldScene::sortTable.table[bucket].occluderList.LinkToTail(occluder);
 }

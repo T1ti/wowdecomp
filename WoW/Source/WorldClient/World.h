@@ -188,11 +188,11 @@ struct SPortalExt {
         F_NO_OCCLUSION = 0x10, // Forwarded to TransformAndClipVerts.
     };
 
-    /* 0000 */ uint16_t m_flags;
+    /* 0000 */ uint16_t flags;
     /* 0002 */ uint16_t unused_0002;
-    /* 0004 */ CRect m_rect;
-    /* 0014 */ uint32_t m_stamp;
-    /* 0018 */ uint32_t m_pad;
+    /* 0004 */ CRect rect;
+    /* 0014 */ uint32_t stamp;
+    /* 0018 */ uint32_t pad;
 };
 
 struct WorldStatus {

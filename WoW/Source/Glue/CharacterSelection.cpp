@@ -599,10 +599,10 @@ void CCharacterSelection::ShowCharacter() {
 
     if (CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.m_flags & CharEnumFlags::CHARACTER_FLAG_GHOST) {
         FFX::SetEffect(CGlueMgr::m_deathEffect);
-        info->m_bands.m_glow = s_ghostGlow;
+        info->bands.glow = s_ghostGlow;
     } else {
         FFX::SetEffect(CGlueMgr::m_glowEffect);
-        info->m_bands.m_glow = s_characterGlow;
+        info->bands.glow = s_characterGlow;
     }
 
     if (CCharacterSelection::m_modelFrame->m_model) {

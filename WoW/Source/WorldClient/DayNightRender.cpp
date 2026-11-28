@@ -123,9 +123,9 @@ void DayNight::DNPlanet::Render() {
 
     C44Matrix billboard;
     DayNight::Billboard(billboard, forward);
-    billboard.d0 = this->m_position.x - info->m_cameraPos.x;
-    billboard.d1 = this->m_position.y - info->m_cameraPos.y;
-    billboard.d2 = this->m_position.z - info->m_cameraPos.z;
+    billboard.d0 = this->m_position.x - info->cameraPos.x;
+    billboard.d1 = this->m_position.y - info->cameraPos.y;
+    billboard.d2 = this->m_position.z - info->cameraPos.z;
 
     g_theGxDevicePtr->XformPush(GxXform_World);
     g_theGxDevicePtr->m_xforms[GxXform_World].Identity();

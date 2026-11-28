@@ -14,10 +14,10 @@
 static int32_t ConsoleCommand_SkyShow(const char* command, const char* arguments) {
     if (arguments && SStrToInt(arguments)) {
         ConsoleWrite("Sky enabled", DEFAULT_COLOR);
-        DayNight::g_dnInfo.m_showSky = 1;
+        DayNight::g_dnInfo.showSky = 1;
     } else {
         ConsoleWrite("The sky is falling.", DEFAULT_COLOR);
-        DayNight::g_dnInfo.m_showSky = 0;
+        DayNight::g_dnInfo.showSky = 0;
     }
 
     return 1;

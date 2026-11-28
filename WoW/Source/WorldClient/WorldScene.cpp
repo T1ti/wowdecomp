@@ -177,5 +177,5 @@ void CMapObjDef::RenderWithCallback(const TSGrowableArray<uint32_t>& inGroups) {
 
     CMapObj::SetGroupRenderCallback(reinterpret_cast<RENDER_CALLBACK>(CWorldScene::AddMapObjDefGroupToSortTable), this);
     CWorldScene::s_curMapObjDef = this;
-    this->mapObj->RenderInterior(this->m_mat, this->m_invMat, CWorldScene::s_activeWorldView, CWorldScene::camTarget, inGroups);
+    this->mapObj->RenderInterior(this->mat, this->invMat, CWorldScene::s_activeWorldView, CWorldScene::camTarget, inGroups);
 }

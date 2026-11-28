@@ -28,23 +28,23 @@ class CMapObjDefGroup : public CMapBaseObj {
     void Update(const C44Matrix& matrix);
     void SetSequence(uint32_t sequence, int32_t unknown3, uint16_t doodadSet);
     /* 0024 */ CAaBox aaBox;
-    /* 003C */ CAaSphere m_sphere;
-    /* 004C */ float m_distanceToCamera;
+    /* 003C */ CAaSphere sphere;
+    /* 004C */ float distanceToCamera;
     /* 0050 */ uint32_t groupNum;
-    /* 0054 */ uint32_t m_unkFlags;
+    /* 0054 */ uint32_t unkFlags;
     /* 0058 */ int32_t unused_0058;
-    /* 005C */ uint32_t m_ambientColor;
-    /* 0060 */ const char* m_subzoneName;
+    /* 005C */ uint32_t ambientColor;
+    /* 0060 */ const char* subzoneName;
     /* 0064 */ int32_t unused_0064;
-    /* 0068 */ Liquid::CInstance* m_liquidInstance;
+    /* 0068 */ Liquid::CInstance* liquidInstance;
     /* 006C */ TSExplicitList<CWFrustum, offsetof(CWFrustum, link)> frustumList;
     /* 0078 */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > doodadDefLinkList;
     /* 0084 */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > entityLinkList;
     /* 0090 */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > lightLinkList;
-    /* 009C */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > m_unkLinkList;
+    /* 009C */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > unkLinkList;
     /* 00A8 */ TSLink<CMapObjDefGroup> tableLink;
     /* 00B0 */ TSLink<CMapObjDefGroup> visLink;
-    /* 00B8 */ TSLink<CMapObjDefGroup> m_liquidLink;
+    /* 00B8 */ TSLink<CMapObjDefGroup> liquidLink;
 
     virtual void SelectLights(CM2Lighting* lighting);
 
@@ -67,30 +67,30 @@ class CMapObjDef : public CMapBaseObj, public TSHashObject<CMapObjDef, HASHKEY_N
     static void SetDoodadEmittersIgnoresDistance(CMapObjDef* mapObjDef, BOOL ignore, uint16_t doodadSet);
     static void SetDoodadsEnabled(CMapObjDef* mapObjDef, BOOL enable, uint16_t doodadSet);
     void SetEventCallback(M2EventCallback callback, uint64_t param, uint16_t doodadSet);
-    /* 003C */ C3Vector m_position;
-    /* 0048 */ CAaBox m_bbox;
-    /* 0060 */ CAaSphere m_sphere;
-    /* 0070 */ C44Matrix m_mat;
-    /* 00B0 */ C44Matrix m_invMat;
-    /* 00F0 */ int32_t m_nameId;
+    /* 003C */ C3Vector position;
+    /* 0048 */ CAaBox bbox;
+    /* 0060 */ CAaSphere sphere;
+    /* 0070 */ C44Matrix mat;
+    /* 00B0 */ C44Matrix invMat;
+    /* 00F0 */ int32_t nameId;
     /* 00F4 */ CMapObj* mapObj;
     /* 00F8 */ int32_t unused_00F8;
-    /* 00FC */ uint32_t m_unkFlags;
-    /* 0100 */ int32_t m_doodadSet;
-    /* 0104 */ int32_t m_nameSet;
+    /* 00FC */ uint32_t unkFlags;
+    /* 0100 */ int32_t doodadSet;
+    /* 0104 */ int32_t nameSet;
     /* 0108 */ int32_t unused_0108;
     private:
     friend class CWorldScene; // (inferred)
     friend class CSortTable; // (inferred)
-    /* 010C */ TSLink<CMapObjDef> m_visLink;
+    /* 010C */ TSLink<CMapObjDef> visLink;
 
     public:
-    /* 0114 */ TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, m_refLink)> groupLinkList;
-    /* 0120 */ TSCGrowableArray<CMapObjDefGroup*, 4> m_defGroups;
-    /* 0134 */ TSGrowableArray<CMapLight*> m_lightsArray;
-    /* 0144 */ uint32_t m_argbColor;
-    /* 0148 */ WOWGUID m_objectGuid;
-    /* 0150 */ uint16_t m_doodadSetOverrides[3];
+    /* 0114 */ TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, refLink)> groupLinkList;
+    /* 0120 */ TSCGrowableArray<CMapObjDefGroup*, 4> defGroups;
+    /* 0134 */ TSGrowableArray<CMapLight*> lightsArray;
+    /* 0144 */ uint32_t argbColor;
+    /* 0148 */ WOWGUID objectGuid;
+    /* 0150 */ uint16_t doodadSetOverrides[3];
     /* 0156 */ uint8_t unused_0156[2];
 
     virtual ~CMapObjDef();

@@ -165,7 +165,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
 
 #if defined(WOWDECOMP_ASSERTIONS)
     for (uint32_t i = 0; i < 64; i++) {
-        CSortEntry& sortEntry = CWorldScene::sortTable.m_table[i];
+        CSortEntry& sortEntry = CWorldScene::sortTable.table[i];
         STORM_ASSERT(sortEntry.chunkList.Head() == NULL);
         STORM_ASSERT(sortEntry.liquidList.Head() == NULL);
         STORM_ASSERT(sortEntry.mapObjDefGroupList.Head() == NULL);
@@ -189,9 +189,9 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
         clearColor.r = 0x00;
         clearColor.a = 0xFF;
     } else if (CWorldScene::s_worldPortalView.m_maxViewDepth < 0.0f) {
-        clearColor = info->m_fogInterior.m_color;
-    } else if (s_liquidTypeId || (!info->m_showSky && DayNight::GetFogOverride())) {
-        clearColor = info->m_fog.m_color;
+        clearColor = info->fogInterior.color;
+    } else if (s_liquidTypeId || (!info->showSky && DayNight::GetFogOverride())) {
+        clearColor = info->fog.color;
     } else {
         clearColor.b = 0x00;
         clearColor.g = 0x00;
@@ -203,7 +203,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
     CWorldScene::s_unk_B2EB68.Render();
 
     if (CWorldScene::camTargetEntity) {
-        C3Vector position = C3Vector(CWorldScene::camTargetEntity->m_position.x, CWorldScene::camTargetEntity->m_position.y, CWorldScene::camTargetEntity->m_position.z + 2.0f);
+        C3Vector position = C3Vector(CWorldScene::camTargetEntity->position.x, CWorldScene::camTargetEntity->position.y, CWorldScene::camTargetEntity->position.z + 2.0f);
         CWorldScene::BuildViewMatrices(position);
     } else {
         CWorldScene::BuildViewMatrices(CWorldScene::s_activeWorldView);
@@ -243,7 +243,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
         }
 
         if (CWorldScene::s_interiorSkybox) {
-            DayNight::SetBlendSky(0, CWorldScene::s_interiorSkybox, 0, info->m_interiorFogBlend);
+            DayNight::SetBlendSky(0, CWorldScene::s_interiorSkybox, 0, info->interiorFogBlend);
             DayNight::SetBlendSky(1, nullptr, 0, 0.0f);
         }
 

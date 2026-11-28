@@ -76,15 +76,15 @@ struct BspQuery {
 };
 
 struct BspQuery_Segment : public BspQuery {
-    /* 0010 */ float* m_hitT; // Caller-owned hit parameter as a segment fraction.
-    /* 0014 */ float m_origHitT; // Initial caller limit before conversion to ray distance.
-    /* 0018 */ C3Segment m_seg;
-    /* 0030 */ C3Ray m_ray;
-    /* 0048 */ float m_oosegMag; // Reciprocal segment length; converts normalized-ray hit distance to a segment fraction.
-    /* 004C */ float m_maxT; // Current hit limit in distance units along the normalized ray.
-    /* 0050 */ SMOMaterial* m_materials;
+    /* 0010 */ float* hitT; // Caller-owned hit parameter as a segment fraction.
+    /* 0014 */ float origHitT; // Initial caller limit before conversion to ray distance.
+    /* 0018 */ C3Segment seg;
+    /* 0030 */ C3Ray ray;
+    /* 0048 */ float oosegMag; // Reciprocal segment length; converts normalized-ray hit distance to a segment fraction.
+    /* 004C */ float maxT; // Current hit limit in distance units along the normalized ray.
+    /* 0050 */ SMOMaterial* materials;
     /* 0054 */ int32_t unused_0054;
-    /* 0058 */ uint16_t m_faceIgnoreFlags;
+    /* 0058 */ uint16_t faceIgnoreFlags;
     /* 005A */ uint8_t unused_005A[2];
 
     BspQuery_Segment(SMOPoly* faces, C3Vector* vertexList, uint16_t* indices, const C3Segment& seg, float* hitT, uint16_t faceIgnoreFlags, SMOMaterial* materials);
@@ -221,7 +221,7 @@ class CMapObjGroup {
     };
 
     bool IsLoaded() const { // (inferred)
-        const bool loaded = (this->m_runtimeFlags & RUNTIME_FLAGS::LOADED) != 0;
+        const bool loaded = (this->runtimeFlags & RUNTIME_FLAGS::LOADED) != 0;
         if (loaded) {
             STORM_ASSERT(rawData);
         }
@@ -242,85 +242,85 @@ class CMapObjGroup {
     static void Initialize();
     static void AsyncPostloadCallback(void* arg);
 
-    /* 0000 */ int32_t m_objectIndex;
-    /* 0004 */ VBBList::Block* m_vertsBlock;
-    /* 0008 */ VBBList::Block* m_transparencyVertsBlock;
-    /* 000C */ VBBList::Block* m_indicesBlock;
-    /* 0010 */ VBBList::Block* m_liquidVertsBlock;
-    /* 0014 */ VBBList::Block* m_liquidIndicesBlock;
-    /* 0018 */ float m_timer;
-    /* 001C */ CMapObjGroup::VertArray* m_liquidVertArray;
-    /* 0020 */ CGxBatch m_liquidBatch;
-    /* 0030 */ uint32_t m_flags;
-    /* 0034 */ CAaBox m_bbox;
-    /* 004C */ float m_distToCamera;
-    /* 0050 */ int32_t m_portalStart;
-    /* 0054 */ int32_t m_portalCount;
-    /* 0058 */ uint8_t m_fogs [4];
+    /* 0000 */ int32_t objectIndex;
+    /* 0004 */ VBBList::Block* vertsBlock;
+    /* 0008 */ VBBList::Block* transparencyVertsBlock;
+    /* 000C */ VBBList::Block* indicesBlock;
+    /* 0010 */ VBBList::Block* liquidVertsBlock;
+    /* 0014 */ VBBList::Block* liquidIndicesBlock;
+    /* 0018 */ float timer;
+    /* 001C */ CMapObjGroup::VertArray* liquidVertArray;
+    /* 0020 */ CGxBatch liquidBatch;
+    /* 0030 */ uint32_t flags;
+    /* 0034 */ CAaBox bbox;
+    /* 004C */ float distToCamera;
+    /* 0050 */ int32_t portalStart;
+    /* 0054 */ int32_t portalCount;
+    /* 0058 */ uint8_t fogs [4];
     /* 005C */ uint16_t transBatchCount;
     /* 005E */ uint16_t intBatchCount;
-    /* 0060 */ uint16_t m_extBatchCount;
+    /* 0060 */ uint16_t extBatchCount;
     /* 0062 */ uint8_t unused_0062[2];
-    /* 0064 */ CAaBsp m_aaBsp;
-    /* 00CC */ int32_t m_unkFlags;
+    /* 0064 */ CAaBsp aaBsp;
+    /* 00CC */ int32_t unkFlags;
     /* 00D0 */ int32_t unused_00D0;
-    /* 00D4 */ int32_t m_minimapTag;
-    /* 00D8 */ char* m_groupName;
-    /* 00DC */ SMOPoly* m_polyList;
-    /* 00E0 */ uint16_t* m_indices;
-    /* 00E4 */ uint16_t* m_stripIndices;
-    /* 00E8 */ C3Vector* m_vertexList;
-    /* 00EC */ C3Vector* m_normalList;
-    /* 00F0 */ C2Vector* m_textureVertexList;
-    /* 00F4 */ C2Vector* m_textureVertexList2;
-    /* 00F8 */ SMOBatch* m_batchList;
-    /* 00FC */ uint8_t* m_stripBatches;
-    /* 0100 */ uint16_t* m_lightRefList;
-    /* 0104 */ uint16_t* m_doodadRefList;
+    /* 00D4 */ int32_t minimapTag;
+    /* 00D8 */ char* groupName;
+    /* 00DC */ SMOPoly* polyList;
+    /* 00E0 */ uint16_t* indices;
+    /* 00E4 */ uint16_t* stripIndices;
+    /* 00E8 */ C3Vector* vertexList;
+    /* 00EC */ C3Vector* normalList;
+    /* 00F0 */ C2Vector* textureVertexList;
+    /* 00F4 */ C2Vector* textureVertexList2;
+    /* 00F8 */ SMOBatch* batchList;
+    /* 00FC */ uint8_t* stripBatches;
+    /* 0100 */ uint16_t* lightRefList;
+    /* 0104 */ uint16_t* doodadRefList;
     /* 0108 */ CImVector* cvertexList;
-    /* 010C */ CImVector* m_colorVertexListExtra;
-    /* 0110 */ int32_t m_liquidVBRefCount;
-    /* 0114 */ C2iVector m_liquidVerts;
+    /* 010C */ CImVector* colorVertexListExtra;
+    /* 0110 */ int32_t liquidVBRefCount;
+    /* 0114 */ C2iVector liquidVerts;
     /* 011C */ C2iVector liquidTiles;
-    /* 0124 */ C3Vector m_liquidCorner;
-    /* 0130 */ uint16_t m_liquidMaterialId;
+    /* 0124 */ C3Vector liquidCorner;
+    /* 0130 */ uint16_t liquidMaterialId;
     /* 0132 */ uint8_t unused_0132[2];
-    /* 0134 */ SMOLVert* m_liquidVertexList;
-    /* 0138 */ SMOLTile* m_liquidTileList;
-    /* 013C */ float m_liquidHeight;
-    /* 0140 */ float m_liquidMaxHeight;
+    /* 0134 */ SMOLVert* liquidVertexList;
+    /* 0138 */ SMOLTile* liquidTileList;
+    /* 013C */ float liquidHeight;
+    /* 0140 */ float liquidMaxHeight;
 
     private:
-    /* 0144 */ int32_t m_liquidType;
-    /* 0148 */ int32_t m_numSharedTiles;
+    /* 0144 */ int32_t liquidType;
+    /* 0148 */ int32_t numSharedTiles;
 
     public:
     /* 014C */ int32_t unused_014C;
-    /* 0150 */ int32_t m_polyListSize;
-    /* 0154 */ int32_t m_indicesCount;
-    /* 0158 */ int32_t m_stripIndexCount;
-    /* 015C */ int32_t m_vertexListCount;
-    /* 0160 */ int32_t m_normalListCount;
-    /* 0164 */ int32_t m_textureVertexListCount;
-    /* 0168 */ int32_t m_textureVertexList2Count;
-    /* 016C */ int32_t m_batchListCount;
-    /* 0170 */ int32_t m_lightRefListCount;
-    /* 0174 */ int32_t m_doodadRefListCount;
-    /* 0178 */ int32_t m_colorVertexListSize;
-    /* 017C */ int32_t m_colorVertexListExtraSize;
-    /* 0180 */ int32_t m_wmoGroupId;
+    /* 0150 */ int32_t polyListSize;
+    /* 0154 */ int32_t indicesCount;
+    /* 0158 */ int32_t stripIndexCount;
+    /* 015C */ int32_t vertexListCount;
+    /* 0160 */ int32_t normalListCount;
+    /* 0164 */ int32_t textureVertexListCount;
+    /* 0168 */ int32_t textureVertexList2Count;
+    /* 016C */ int32_t batchListCount;
+    /* 0170 */ int32_t lightRefListCount;
+    /* 0174 */ int32_t doodadRefListCount;
+    /* 0178 */ int32_t colorVertexListSize;
+    /* 017C */ int32_t colorVertexListExtraSize;
+    /* 0180 */ int32_t wmoGroupId;
     /* 0184 */ void* rawData;
-    /* 0188 */ int32_t m_fileSize;
-    /* 018C */ CMapObj* m_parent;
+    /* 0188 */ int32_t fileSize;
+    /* 018C */ CMapObj* parent;
     /* 0190 */ float unused_0190;
     /* 0194 */ CAsyncObject* asyncObject;
-    /* 0198 */ uint32_t m_runtimeFlags; // RUNTIME_FLAGS
-    /* 019C */ uint32_t m_indexMin;
-    /* 01A0 */ uint32_t m_indexMax;
-    /* 01A4 */ uint16_t m_vertexMin;
-    /* 01A6 */ uint16_t m_vertexMax;
+    /* 0198 */ uint32_t runtimeFlags; // RUNTIME_FLAGS
+    /* 019C */ uint32_t indexMin;
+    /* 01A0 */ uint32_t indexMax;
+    /* 01A4 */ uint16_t vertexMin;
+    /* 01A6 */ uint16_t vertexMax;
     /* 01A8 */ TSExplicitList<CMapObjOccluder, offsetof(CMapObjOccluder, m_link)> m_occluderList;
-    /* 01B4 */ TSLink<CMapObjGroup> m_asyncLoadLink;
+    /* 01B4 */ TSLink<CMapObjGroup> asyncLoadLink;
 
     CMapObjGroup();
     ~CMapObjGroup();
@@ -373,19 +373,19 @@ class CMapObjGroup {
 };
 
 struct SMOGroupHeader {
-    /* 0000 */ uint32_t m_groupName;
-    /* 0004 */ uint32_t m_descriptiveGroupName;
+    /* 0000 */ uint32_t groupName;
+    /* 0004 */ uint32_t descriptiveGroupName;
     /* 0008 */ uint32_t flags;
-    /* 000C */ CAaBox m_boundingBox;
-    /* 0024 */ uint16_t m_portalStart;
-    /* 0026 */ uint16_t m_portalCount;
-    /* 0028 */ uint16_t m_transBatchCount;
-    /* 002A */ uint16_t m_intBatchCount;
-    /* 002C */ uint16_t m_extBatchCount;
-    /* 002E */ uint16_t m_paddingOrBatchTypeD;
-    /* 0030 */ uint8_t m_fogIds [4];
-    /* 0034 */ uint32_t m_groupLiquid;
-    /* 0038 */ uint32_t m_uniqueID;
+    /* 000C */ CAaBox boundingBox;
+    /* 0024 */ uint16_t portalStart;
+    /* 0026 */ uint16_t portalCount;
+    /* 0028 */ uint16_t transBatchCount;
+    /* 002A */ uint16_t intBatchCount;
+    /* 002C */ uint16_t extBatchCount;
+    /* 002E */ uint16_t paddingOrBatchTypeD;
+    /* 0030 */ uint8_t fogIds [4];
+    /* 0034 */ uint32_t groupLiquid;
+    /* 0038 */ uint32_t uniqueID;
     /* 003C */ uint32_t unused_003C;
     /* 0040 */ uint32_t unused_0040;
 };
@@ -401,21 +401,21 @@ struct SMOLTile {
         // FATIGUE = 0x80, // server
     };
 
-    /* 0000 */ uint8_t m_flags;
+    /* 0000 */ uint8_t flags;
 };
 
 struct SMOMVert {
-    /* 0000 */ int16_t m_s;
-    /* 0002 */ int16_t m_t;
-    /* 0004 */ float m_height;
+    /* 0000 */ int16_t s;
+    /* 0002 */ int16_t t;
+    /* 0004 */ float height;
 };
 
 struct SMOWVert {
-    /* 0000 */ uint8_t m_flow1;
-    /* 0001 */ uint8_t m_flow2;
-    /* 0002 */ uint8_t m_flow1Pct;
-    /* 0003 */ uint8_t m_filler;
-    /* 0004 */ float m_height;
+    /* 0000 */ uint8_t flow1;
+    /* 0001 */ uint8_t flow2;
+    /* 0002 */ uint8_t flow1Pct;
+    /* 0003 */ uint8_t filler;
+    /* 0004 */ float height;
 };
 
 // 0.5.3 symbol name; the two eight-byte views also match the 3.3.5 WMO reader.
@@ -430,17 +430,17 @@ namespace World {
     class TriData {
         public:
         struct Batch {
-            /* 0000 */ const C44Matrix* m_matrix;
+            /* 0000 */ const C44Matrix* matrix;
             /* 0004 */ const C3Vector* vertices;
-            /* 0008 */ C3Vector* m_normalList;
+            /* 0008 */ C3Vector* normalList;
             /* 000C */ const float* heights;
             /* 0010 */ const uint16_t* vertexIndices;
-            /* 0014 */ uint16_t* m_faceIndices;
+            /* 0014 */ uint16_t* faceIndices;
             /* 0018 */ uint16_t indexCount;
-            /* 001A */ uint16_t m_faceCount;
-            /* 001C */ uint16_t m_minVertexIndex;
-            /* 001E */ uint16_t m_maxVertexIndex;
-            /* 0020 */ CMapObjDef* m_def;
+            /* 001A */ uint16_t faceCount;
+            /* 001C */ uint16_t minVertexIndex;
+            /* 001E */ uint16_t maxVertexIndex;
+            /* 0020 */ CMapObjDef* def;
 
             uint16_t GetVertexIndex(uint32_t i) const { // (inferred)
                 STORM_ASSERT(vertexIndices);

@@ -11,16 +11,16 @@
 
 class CMapLight : public CMapBaseObj {
     public:
-    /* 0024 */ C3Vector m_position;
-    /* 0030 */ CAaBox m_bbox;
-    /* 0048 */ CAaSphere m_sphere;
-    /* 0058 */ CM2Light m_light;
+    /* 0024 */ C3Vector position;
+    /* 0030 */ CAaBox bbox;
+    /* 0048 */ CAaSphere sphere;
+    /* 0058 */ CM2Light light;
     // 0.5.3 names match the 3.3.5 creation and bounds paths; retain the CM2Light layout.
-    /* 00C4 */ float m_attenStart;
-    /* 00C8 */ float m_attenEnd;
-    /* 00CC */ float m_attenDenom;
-    /* 00D0 */ uint8_t m_dynamic;
-    /* 00D1 */ uint8_t m_excludeFromMapObjLighting;
+    /* 00C4 */ float attenStart;
+    /* 00C8 */ float attenEnd;
+    /* 00CC */ float attenDenom;
+    /* 00D0 */ uint8_t dynamic;
+    /* 00D1 */ uint8_t excludeFromMapObjLighting;
     /* 00D2 */ uint8_t unused_00D2;
     /* 00D3 */ uint8_t unused_00D3;
 

@@ -420,7 +420,7 @@ void Weather::SetStormIntensity(float target, float current) {
     }
 
     this->m_densityBlend = blend * (this->m_targetDensityBlend - this->m_startDensityBlend) + this->m_startDensityBlend;
-    DayNight::GetInfo()->m_weatherIntensity = this->m_fogIntensity * this->m_densityBlend;
+    DayNight::GetInfo()->weatherIntensity = this->m_fogIntensity * this->m_densityBlend;
     DayNight::ResetFogAccumulators(false);
     this->m_densityChanged = 0;
 }

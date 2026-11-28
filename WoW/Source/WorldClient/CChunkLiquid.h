@@ -38,30 +38,30 @@ class CChunkLiquid {
     static int32_t s_waveManagerRefs;
 
     public:
-    /* 0000 */ int32_t m_objectIndex;
-    /* 0004 */ int32_t m_type;
-    /* 0008 */ int32_t m_vertexFormat; // LIQUID_VERTEX_FORMAT values in the native signed DWORD carrier.
-    /* 000C */ C3Vector m_topLeftCoords;
-    /* 0018 */ CAaSphere m_sphere;
+    /* 0000 */ int32_t objectIndex;
+    /* 0004 */ int32_t type;
+    /* 0008 */ int32_t vertexFormat; // LIQUID_VERTEX_FORMAT values in the native signed DWORD carrier.
+    /* 000C */ C3Vector topLeftCoords;
+    /* 0018 */ CAaSphere sphere;
     /* 0028 */ CRange m_height{}; // Preserve the native constructor's zeroed endpoints.
-    /* 0030 */ float m_resPurgeTimer;
-    /* 0034 */ C2iVector m_tileBegin;
-    /* 003C */ C2iVector m_tileEnd;
+    /* 0030 */ float resPurgeTimer;
+    /* 0034 */ C2iVector tileBegin;
+    /* 003C */ C2iVector tileEnd;
     private:
-    /* 0044 */ Liquid::IVertexData* m_vtxData;
+    /* 0044 */ Liquid::IVertexData* vtxData;
 
     public:
-    /* 0048 */ CBitArray m_tileBits;
-    /* 0054 */ SLTiles* m_tiles;
+    /* 0048 */ CBitArray tileBits;
+    /* 0054 */ SLTiles* tiles;
     private:
-    /* 0058 */ Liquid::CInstance* m_instance;
+    /* 0058 */ Liquid::CInstance* instance;
 
     public:
-    /* 005C */ CMapChunk* m_owner;
-    /* 0060 */ TSLink<CChunkLiquid> m_link;
-    /* 0068 */ TSLink<CChunkLiquid> m_updateLink;
-    /* 0070 */ TSLink<CChunkLiquid> m_chunkLink;
-    /* 0078 */ C3Vector m_verts[LIQUID_VERTEX_COUNT_PER_CHUNK];
+    /* 005C */ CMapChunk* owner;
+    /* 0060 */ TSLink<CChunkLiquid> link;
+    /* 0068 */ TSLink<CChunkLiquid> updateLink;
+    /* 0070 */ TSLink<CChunkLiquid> chunkLink;
+    /* 0078 */ C3Vector verts[LIQUID_VERTEX_COUNT_PER_CHUNK];
 
     CChunkLiquid();
     ~CChunkLiquid();
@@ -75,7 +75,7 @@ class CChunkLiquid {
     bool GetTileInfo(const C2iVector& pos, int32_t* type, int32_t* flag6, int32_t* flag7) const;
     void Purge();
     void RenderPrep();
-    Liquid::CInstance* GetInstance() const { return this->m_instance; } // (inferred)
+    Liquid::CInstance* GetInstance() const { return this->instance; } // (inferred)
     bool TileExists(uint32_t x, uint32_t y) const;
     bool GetTris(World::TriData* triData, const CAaBox& box, const CiRect& rect);
     bool GetTris(World::TriData* triData, uint8_t* codes, const C2iVector& start, const C2iVector& size) const;

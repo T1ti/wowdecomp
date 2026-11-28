@@ -29,14 +29,14 @@
 void CMapDoodadDef::ExtendBounds(CMapDoodadDef* doodadDef, CMapBaseObj* parent) {
     if (parent->GetType() & CMapBaseObj::Type_Chunk) {
         CMapChunk* chunk = static_cast<CMapChunk*>(parent);
-        chunk->m_bbox.t.z = doodadDef->m_bbox.t.z < chunk->m_bbox.t.z ? chunk->m_bbox.t.z : doodadDef->m_bbox.t.z;
+        chunk->bbox.t.z = doodadDef->bbox.t.z < chunk->bbox.t.z ? chunk->bbox.t.z : doodadDef->bbox.t.z;
     } else if (parent->GetType() & CMapBaseObj::Type_MapObjDefGroup) {
         CMapObjDefGroup* mapObjDefGroup = static_cast<CMapObjDefGroup*>(parent);
-        mapObjDefGroup->aaBox |= doodadDef->m_bbox;
+        mapObjDefGroup->aaBox |= doodadDef->bbox;
 
         STORM_ASSERT(mapObjDefGroup->m_parentLinkList.Head()->ref->GetType() & CMapBaseObj::Type_MapObjDef);
         CMapBaseObjLink* link = mapObjDefGroup->m_parentLinkList.Head();
-        static_cast<CMapObjDef*>(link->ref)->m_bbox |= doodadDef->m_bbox;
+        static_cast<CMapObjDef*>(link->ref)->bbox |= doodadDef->bbox;
     }
 }
 
@@ -69,32 +69,32 @@ void CMapDoodadDef::UpdateBounds() {
         collisionBox = model->m_shared->m_data->collisionBounds.m_extent;
     }
 
-    this->m_sphere.c = sphere.c * this->m_mat;
-    this->m_sphere.r = this->m_scale * sphere.r;
+    this->sphere.c = sphere.c * this->mat;
+    this->sphere.r = this->scale * sphere.r;
 
     if (box.b.x <= box.t.x || box.b.y <= box.t.y || box.b.z <= box.t.z) {
-        CWorldMath::TransformAABox(this->m_mat, box, this->m_bbox);
+        CWorldMath::TransformAABox(this->mat, box, this->bbox);
     } else {
-        this->m_bbox.b = this->m_position;
-        this->m_bbox.t = this->m_position;
+        this->bbox.b = this->position;
+        this->bbox.t = this->position;
     }
 
-    CWorldMath::TransformAABox(this->m_mat, collisionBox, this->m_collideExt);
+    CWorldMath::TransformAABox(this->mat, collisionBox, this->collideExt);
 
     C3Vector center;
     center.x = (collisionBox.t.x + collisionBox.b.x) * 0.5f;
     center.y = (collisionBox.t.y + collisionBox.b.y) * 0.5f;
     center.z = 0.5f * (collisionBox.t.z + collisionBox.b.z);
-    this->visCenter = center * this->m_mat;
+    this->visCenter = center * this->mat;
 
-    float size = this->m_bbox.t.x - this->m_bbox.b.x;
+    float size = this->bbox.t.x - this->bbox.b.x;
 
-    if (this->m_bbox.t.y - this->m_bbox.b.y >= size) {
-        size = this->m_bbox.t.y - this->m_bbox.b.y;
+    if (this->bbox.t.y - this->bbox.b.y >= size) {
+        size = this->bbox.t.y - this->bbox.b.y;
     }
 
-    if (this->m_bbox.t.z - this->m_bbox.b.z >= size) {
-        size = this->m_bbox.t.z - this->m_bbox.b.z;
+    if (this->bbox.t.z - this->bbox.b.z >= size) {
+        size = this->bbox.t.z - this->bbox.b.z;
     }
 
     uint8_t fadeLevel;
@@ -105,7 +105,7 @@ void CMapDoodadDef::UpdateBounds() {
         }
     }
 
-    this->m_fadeLevel = fadeLevel;
+    this->fadeLevel = fadeLevel;
 
     if (!(CWorld::enables & Enables::Enable_ObjectFadeZFill) && fadeLevel < 3) {
         this->model->m_runtimeFlags &= ~M2_FLAGS::M2_DEPTH_SORT_ALLOWED;
@@ -115,27 +115,27 @@ void CMapDoodadDef::UpdateBounds() {
 // VERIFY: f560b093 manual
 // OFFSET: 0x007C1150
 void CMapDoodadDef::SelectLights(CM2Lighting* lighting) {
-    if (this->m_flags & MAPOBJ_FLAG_INTERIOR) {
-        lighting->AddAmbient(C3Vector(this->m_m2AmbientColor));
-        lighting->AddDiffuse(C3Vector(this->m_m2DiffuseColor), CMapStaticEntity::s_interiorSunDir);
+    if (this->flags & MAPOBJ_FLAG_INTERIOR) {
+        lighting->AddAmbient(C3Vector(this->m2AmbientColor));
+        lighting->AddDiffuse(C3Vector(this->m2DiffuseColor), CMapStaticEntity::s_interiorSunDir);
     } else {
-        CM2Light* light = &CMap::s_mapLight->m_light;
+        CM2Light* light = &CMap::s_mapLight->light;
         lighting->AddAmbient(light->m_ambColor);
 
-        float scale = this->m_diffuseLightScale;
+        float scale = this->diffuseLightScale;
         C3Vector dir = light->m_dir;
         lighting->AddDiffuse(C3Vector(light->m_dirColor.x * scale, light->m_dirColor.y * scale, scale * light->m_dirColor.z), dir);
     }
 
     DayNight::DNInfo* dayNight = DayNight::GetInfo();
 
-    if (this->m_flags & MAPOBJ_FLAG_INT_FOG) {
-        lighting->SetFog(C3Vector(dayNight->m_fogInterior.m_color), dayNight->m_fogInterior.m_start, dayNight->m_fogInterior.m_end, dayNight->m_fogInterior.m_density);
+    if (this->flags & MAPOBJ_FLAG_INT_FOG) {
+        lighting->SetFog(C3Vector(dayNight->fogInterior.color), dayNight->fogInterior.start, dayNight->fogInterior.end, dayNight->fogInterior.density);
     } else {
-        lighting->SetFog(C3Vector(dayNight->m_fog.m_color), dayNight->m_fog.m_start, dayNight->m_fog.m_end, dayNight->m_fog.m_density);
+        lighting->SetFog(C3Vector(dayNight->fog.color), dayNight->fog.start, dayNight->fog.end, dayNight->fog.density);
     }
 
-    if (this->m_flags & MAPOBJ_FLAG_INTERIOR) {
+    if (this->flags & MAPOBJ_FLAG_INTERIOR) {
         lighting->m_flags |= CM2Lighting::INTERIOR;
     } else {
         lighting->m_flags &= ~CM2Lighting::INTERIOR;
@@ -147,32 +147,32 @@ void CMapDoodadDef::SelectLights(CM2Lighting* lighting) {
 CMapDoodadDef::CMapDoodadDef() {
     this->AddType(CMapBaseObj::Type_DoodadDef);
     this->model = nullptr;
-    this->m_collisionGuid = WOWGUID();
+    this->collisionGuid = WOWGUID();
     this->wmoSpecialDoodadSet = 0;
 }
 
 // VERIFY: cf40d12f manual
 // OFFSET: 0x007C23F0
 void CMapDoodadDef::SelectUnderwater(CM2Lighting* lighting) {
-    if (!(this->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_QUERY_CACHED)) {
-        this->m_staticFlags = (this->m_staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_CACHE_MASK) | MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_QUERY_CACHED;
+    if (!(this->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_QUERY_CACHED)) {
+        this->staticFlags = (this->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_CACHE_MASK) | MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_QUERY_CACHED;
 
         for (CMapBaseObjLink* link = this->m_parentLinkList.Head(); link; link = this->m_parentLinkList.Next(link)) {
             CMapBaseObj* parent = link->ref;
 
             if (!(parent->GetType() & CMapBaseObj::Type_MapObjDefGroup)) {
-                this->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_QUERY_CACHED;
-                C3Vector pos(this->m_position.x, this->m_position.y, this->m_bbox.b.z);
+                this->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_QUERY_CACHED;
+                C3Vector pos(this->position.x, this->position.y, this->bbox.b.z);
                 int32_t liquidType;
 
-                if (CMap::QueryLiquidTerrain(&pos, &liquidType, &this->m_liquidHeight, 0)) {
-                    this->m_diffuseLightScale = 1.0f;
-                    this->m_staticFlags = (this->m_staticFlags & ~(MAP_STATIC_FLAGS::MAP_STATIC_FLAG_SHADOWED | MAP_STATIC_FLAGS::MAP_STATIC_FLAG_IN_LIQUID)) | MAP_STATIC_FLAGS::MAP_STATIC_FLAG_IN_LIQUID;
+                if (CMap::QueryLiquidTerrain(&pos, &liquidType, &this->liquidHeight, 0)) {
+                    this->diffuseLightScale = 1.0f;
+                    this->staticFlags = (this->staticFlags & ~(MAP_STATIC_FLAGS::MAP_STATIC_FLAG_SHADOWED | MAP_STATIC_FLAGS::MAP_STATIC_FLAG_IN_LIQUID)) | MAP_STATIC_FLAGS::MAP_STATIC_FLAG_IN_LIQUID;
 
-                    if (this->m_liquidHeight <= this->m_bbox.t.z) {
-                        this->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP;
+                    if (this->liquidHeight <= this->bbox.t.z) {
+                        this->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP;
                     } else {
-                        this->m_staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP;
+                        this->staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP;
                     }
                 }
 
@@ -184,26 +184,26 @@ void CMapDoodadDef::SelectUnderwater(CM2Lighting* lighting) {
             CMapObjGroup* group = mapObjDef->mapObj->GetGroup(defGroup->groupNum, 0);
 
             if (!group) {
-                this->m_staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_QUERY_CACHED;
+                this->staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_QUERY_CACHED;
                 continue;
             }
 
-            C3Vector localPos = C3Vector(this->m_position.x, this->m_position.y, this->m_bbox.b.z) * mapObjDef->m_invMat;
+            C3Vector localPos = C3Vector(this->position.x, this->position.y, this->bbox.b.z) * mapObjDef->invMat;
             int32_t liquidType;
             float level;
 
             if (group->QueryLiquid(localPos, &liquidType, &level)) {
-                this->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_IN_LIQUID;
-                C3Vector surface = C3Vector(localPos.x, localPos.y, level) * mapObjDef->m_mat;
-                this->m_liquidHeight = surface.z;
+                this->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_IN_LIQUID;
+                C3Vector surface = C3Vector(localPos.x, localPos.y, level) * mapObjDef->mat;
+                this->liquidHeight = surface.z;
 
-                if (this->m_liquidHeight <= this->m_bbox.t.z) {
-                    this->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP;
+                if (this->liquidHeight <= this->bbox.t.z) {
+                    this->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP;
                 } else {
-                    this->m_staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP;
+                    this->staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP;
                 }
 
-                this->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_QUERY_CACHED;
+                this->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_QUERY_CACHED;
                 break;
             }
         }
@@ -215,7 +215,7 @@ void CMapDoodadDef::SelectUnderwater(CM2Lighting* lighting) {
 // VERIFY: 5d30506f manual
 // OFFSET: 0x007C3020
 void CMapDoodadDef::Purge(CMapDoodadDef* doodadDef) {
-    if (doodadDef->m_refCount) {
+    if (doodadDef->refCount) {
         return;
     }
 
@@ -228,7 +228,7 @@ void CMapDoodadDef::Purge(CMapDoodadDef* doodadDef) {
         doodadDef->model = nullptr;
     }
 
-    doodadDef->m_doodadDefLink.Unlink();
+    doodadDef->doodadDefLink.Unlink();
     CMap::FreeDoodadDef(doodadDef);
 }
 
@@ -242,7 +242,7 @@ void CMapDoodadDef::CreateModel(const char* fileName, CMapDoodadDef* doodadDef, 
         return;
     }
 
-    model->SetWorldTransform(doodadDef->m_mat);
+    model->SetWorldTransform(doodadDef->mat);
     doodadDef->model->SetEventCallback(CMapStaticEntity::ModelEventCallback, reinterpret_cast<uintptr_t>(doodadDef));
     doodadDef->model->m_lightingCallback = CMapStaticEntity::ModelLightingCallback;
     doodadDef->model->m_lightingArg = doodadDef;
@@ -260,12 +260,12 @@ void CMapDoodadDef::Update(const C44Matrix& matrix) {
         return;
     }
 
-    this->m_flags = static_cast<MapObjFlag>(this->m_flags | MAPOBJ_FLAG_UNPLACED);
-    this->m_position.x = this->m_lMat.d0;
-    this->m_position.y = this->m_lMat.d1;
-    this->m_position.z = this->m_lMat.d2;
-    this->m_position *= matrix;
-    this->m_mat = this->m_lMat * matrix;
+    this->flags = static_cast<MapObjFlag>(this->flags | MAPOBJ_FLAG_UNPLACED);
+    this->position.x = this->lMat.d0;
+    this->position.y = this->lMat.d1;
+    this->position.z = this->lMat.d2;
+    this->position *= matrix;
+    this->mat = this->lMat * matrix;
     CAaBox box;
     box.b = C3Vector(0.0f, 0.0f, 0.0f);
     box.t = C3Vector(0.0f, 0.0f, 0.0f);
@@ -290,13 +290,13 @@ void CMapDoodadDef::Update(const C44Matrix& matrix) {
         collisionBox = this->model->m_shared->m_boundingBox;
     }
 
-    this->m_sphere.c = sphere.c * this->m_mat;
-    this->m_sphere.r = this->m_scale * sphere.r;
-    CWorldMath::TransformAABox(this->m_mat, box, this->m_bbox);
-    CWorldMath::TransformAABox(this->m_mat, collisionBox, this->m_collideExt);
+    this->sphere.c = sphere.c * this->mat;
+    this->sphere.r = this->scale * sphere.r;
+    CWorldMath::TransformAABox(this->mat, box, this->bbox);
+    CWorldMath::TransformAABox(this->mat, collisionBox, this->collideExt);
     CM2Model* model = this->model;
-    model->SetWorldTransform(this->m_mat);
-    SI2::Set3DPosition(&this->m_soundKitObject, &this->m_position);
+    model->SetWorldTransform(this->mat);
+    SI2::Set3DPosition(&this->soundKitObject, &this->position);
 }
 
 // VERIFY: 33a4955f manual
@@ -308,13 +308,13 @@ bool CMapDoodadDef::QueryInteriorLighting(CMapObjDef* mapObjDef, int32_t groupNu
     bool result;
 
     if (faceIndex) {
-        C3Vector local = *pos * mapObjDef->m_invMat;
+        C3Vector local = *pos * mapObjDef->invMat;
         result = mapObjDef->mapObj->QueryLighting(groupNum, local, *faceIndex, &color, &flag);
     } else {
-        C3Vector top(this->m_position.x, this->m_position.y, this->m_position.z + 1.5f);
-        C3Vector start = top * mapObjDef->m_invMat;
-        C3Vector bottom(this->m_position.x, this->m_position.y, this->m_position.z - 1760.0f);
-        C3Vector end = bottom * mapObjDef->m_invMat;
+        C3Vector top(this->position.x, this->position.y, this->position.z + 1.5f);
+        C3Vector start = top * mapObjDef->invMat;
+        C3Vector bottom(this->position.x, this->position.y, this->position.z - 1760.0f);
+        C3Vector end = bottom * mapObjDef->invMat;
         C3Segment seg;
         seg.start = start;
         seg.end = end;
@@ -327,10 +327,10 @@ bool CMapDoodadDef::QueryInteriorLighting(CMapObjDef* mapObjDef, int32_t groupNu
 
     CImVector limit;
     *reinterpret_cast<uint32_t*>(&limit) = MIN_INTERIOR_DIRCOLOR;
-    this->AdjustLightmap(&color, &this->m_m2DiffuseColor, limit, &this->m_m2AmbientColor, MAX_AMBIENT);
+    this->AdjustLightmap(&color, &this->m2DiffuseColor, limit, &this->m2AmbientColor, MAX_AMBIENT);
 
     if (!flag) {
-        this->m_staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_BLEND_OUTDOOR_LIGHT;
+        this->staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_BLEND_OUTDOOR_LIGHT;
         return result;
     }
 
@@ -338,12 +338,12 @@ bool CMapDoodadDef::QueryInteriorLighting(CMapObjDef* mapObjDef, int32_t groupNu
     uint8_t alpha = color.a;
 
     if (alpha) {
-        this->m_m2DiffuseColor.InterpColor(alpha, &info->m_light1.m_diffuse);
-        this->m_m2AmbientColor.InterpColor(alpha, &info->m_light1.m_ambient);
+        this->m2DiffuseColor.InterpColor(alpha, &info->light1.diffuse);
+        this->m2AmbientColor.InterpColor(alpha, &info->light1.ambient);
     }
 
-    this->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_BLEND_OUTDOOR_LIGHT;
-    this->m_m2DiffuseColor.a = color.a;
+    this->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_BLEND_OUTDOOR_LIGHT;
+    this->m2DiffuseColor.a = color.a;
     return result;
 }
 

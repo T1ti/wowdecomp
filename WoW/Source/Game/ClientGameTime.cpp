@@ -15,9 +15,9 @@ static void (*s_timeCallbacks[4])(int32_t hour, int32_t minute);
 // OFFSET: 0x007E2730
 static void UpdateTime() {
     DayNight::DNInfo* info = DayNight::GetInfo();
-    info->m_timeOfDay = g_clientGameTime.GetHourAndMinutes();
-    info->m_dayProgression = g_clientGameTime.GameTimeGetDayProgression();
-    info->m_day = static_cast<float>(g_clientGameTime.GetDaysSinceEpoch());
+    info->timeOfDay = g_clientGameTime.GetHourAndMinutes();
+    info->dayProgression = g_clientGameTime.GameTimeGetDayProgression();
+    info->day = static_cast<float>(g_clientGameTime.GetDaysSinceEpoch());
     DayNight::Update(1, nullptr);
 
     for (uint32_t i = 0; i < sizeof(s_timeCallbacks) / sizeof(s_timeCallbacks[0]); i++) {

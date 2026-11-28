@@ -15,66 +15,66 @@ class LightParamsRec;
 class LightRec;
 
 struct DNFogInfo {
-    /* 0000 */ CImVector m_color;
-    /* 0004 */ float m_start;
-    /* 0008 */ float m_end;
-    /* 000C */ float m_density;
+    /* 0000 */ CImVector color;
+    /* 0004 */ float start;
+    /* 0008 */ float end;
+    /* 000C */ float density;
 };
 
 struct DNLightInfo {
-    /* 0000 */ C3Vector m_dir;
-    /* 000C */ CImVector m_diffuse;
-    /* 0010 */ CImVector m_ambient;
-    /* 0014 */ CImVector m_mid0; // Alternate diffuse color for the WMO DAY_NIGHT_MID lighting mode.
-    /* 0018 */ CImVector m_mid1; // Alternate ambient color for the same lighting mode.
-    /* 001C */ C4Vector m_desaturatedAmbient; // Ambient R/G/B after HSV adjustment; w is 1 when computed, 0 on construction.
+    /* 0000 */ C3Vector dir;
+    /* 000C */ CImVector diffuse;
+    /* 0010 */ CImVector ambient;
+    /* 0014 */ CImVector mid0; // Alternate diffuse color for the WMO DAY_NIGHT_MID lighting mode.
+    /* 0018 */ CImVector mid1; // Alternate ambient color for the same lighting mode.
+    /* 001C */ C4Vector desaturatedAmbient; // Ambient R/G/B after HSV adjustment; w is 1 when computed, 0 on construction.
 
     DNLightInfo();
 };
 
 namespace DayNight {
 struct DNInfo {
-    /* 0000 */ uint32_t m_timeOfDay;
-    /* 0004 */ float m_dayProgression;
-    /* 0008 */ float m_day;
-    /* 000C */ C3Vector m_playerPos;
-    /* 0018 */ C3Vector m_cameraPos;
-    /* 0024 */ C3Vector m_lightRefPos;
-    /* 0030 */ C3Vector m_cameraDir;
-    /* 003C */ float m_faceAngle;
-    /* 0040 */ float m_farClip;
-    /* 0044 */ float m_timeSec;
-    /* 0048 */ float m_deltaSec;
-    /* 004C */ float m_weatherIntensity;
-    /* 0050 */ uint8_t m_flashBlend;
-    /* 0051 */ CImVector m_flashColor;
+    /* 0000 */ uint32_t timeOfDay;
+    /* 0004 */ float dayProgression;
+    /* 0008 */ float day;
+    /* 000C */ C3Vector playerPos;
+    /* 0018 */ C3Vector cameraPos;
+    /* 0024 */ C3Vector lightRefPos;
+    /* 0030 */ C3Vector cameraDir;
+    /* 003C */ float faceAngle;
+    /* 0040 */ float farClip;
+    /* 0044 */ float timeSec;
+    /* 0048 */ float deltaSec;
+    /* 004C */ float weatherIntensity;
+    /* 0050 */ uint8_t flashBlend;
+    /* 0051 */ CImVector flashColor;
     /* 0055 */ uint8_t unused_0055 [3];
-    /* 0058 */ uint32_t m_overrideLightParamsId;
-    /* 005C */ DNOverrideSky* m_skybox;
-    /* 0060 */ float m_skyboxWeight;
-    /* 0064 */ DNOverrideSky* m_blendSkybox [3];
-    /* 0070 */ float m_blendSkyboxWeight [3];
-    /* 007C */ uint32_t m_blendSkyboxFlags [3];
-    /* 0088 */ float m_stormBlend;
-    /* 008C */ DNFogInfo m_fog;
-    /* 009C */ float m_interiorFogBlend;
-    /* 00A0 */ DNFogInfo m_fogInterior;
-    /* 00B0 */ DNFogInfo m_fogGroup;
-    /* 00C0 */ CMapObjDef* m_interiorMapObjDef;
-    /* 00C4 */ TSGrowableArray<uint32_t> m_interiorGroups;
-    /* 00D4 */ CurrentLight m_bands;
-    /* 0170 */ DNLightInfo m_light0;
-    /* 019C */ DNLightInfo m_light1;
-    /* 01C8 */ CImVector m_shadowColor;
-    /* 01CC */ uint32_t m_showSky;
-    /* 01D0 */ C2Vector m_cloudSun;
-    /* 01D8 */ float m_sunMoonPath;
-    /* 01DC */ float m_curve0;
-    /* 01E0 */ float m_curve1;
-    /* 01E4 */ uint32_t m_nearLightCount;
+    /* 0058 */ uint32_t overrideLightParamsId;
+    /* 005C */ DNOverrideSky* skybox;
+    /* 0060 */ float skyboxWeight;
+    /* 0064 */ DNOverrideSky* blendSkybox [3];
+    /* 0070 */ float blendSkyboxWeight [3];
+    /* 007C */ uint32_t blendSkyboxFlags [3];
+    /* 0088 */ float stormBlend;
+    /* 008C */ DNFogInfo fog;
+    /* 009C */ float interiorFogBlend;
+    /* 00A0 */ DNFogInfo fogInterior;
+    /* 00B0 */ DNFogInfo fogGroup;
+    /* 00C0 */ CMapObjDef* interiorMapObjDef;
+    /* 00C4 */ TSGrowableArray<uint32_t> interiorGroups;
+    /* 00D4 */ CurrentLight bands;
+    /* 0170 */ DNLightInfo light0;
+    /* 019C */ DNLightInfo light1;
+    /* 01C8 */ CImVector shadowColor;
+    /* 01CC */ uint32_t showSky;
+    /* 01D0 */ C2Vector cloudSun;
+    /* 01D8 */ float sunMoonPath;
+    /* 01DC */ float curve0;
+    /* 01E0 */ float curve1;
+    /* 01E4 */ uint32_t nearLightCount;
     /* 01E8 */ uint32_t unused_01E8;
-    /* 01EC */ LightRec* m_nearLight [5];
-    /* 0200 */ float m_nearLightBlend [5];
+    /* 01EC */ LightRec* nearLight [5];
+    /* 0200 */ float nearLightBlend [5];
 
     DNInfo();
     void AddZoneLight(int32_t lightId, float blend);
@@ -90,10 +90,10 @@ void SetFlashColor(CImVector color, float blend);
 
 // INLINED
 inline DNLightInfo::DNLightInfo() {
-    this->m_desaturatedAmbient.x = 0.0f;
-    this->m_desaturatedAmbient.y = 0.0f;
-    this->m_desaturatedAmbient.z = 0.0f;
-    this->m_desaturatedAmbient.w = 0.0f;
+    this->desaturatedAmbient.x = 0.0f;
+    this->desaturatedAmbient.y = 0.0f;
+    this->desaturatedAmbient.z = 0.0f;
+    this->desaturatedAmbient.w = 0.0f;
 }
 
 #endif

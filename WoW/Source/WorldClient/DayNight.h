@@ -47,28 +47,28 @@ class CurrentLight {
         /* 0004 */ float m_weight;
     };
 
-    /* 0000 */ CImVector m_ambient;
-    /* 0004 */ CImVector m_diffuse;
-    /* 0008 */ CImVector m_shadowOpacity;
-    /* 000C */ CImVector m_skyColors [NUM_SKY_COLORS];
-    /* 0024 */ CImVector m_sunCloudColors [NUM_SUN_CLOUD_COLORS];
-    /* 0038 */ CImVector m_waterColors [NUM_WATER_COLORS];
-    /* 0048 */ float m_fogEnd;
-    /* 004C */ float m_fogStartMul;
-    /* 0050 */ float m_fogRate;
-    /* 0054 */ float m_highlightSky;
-    /* 0058 */ float m_glow;
-    /* 005C */ float m_floatBand2;
-    /* 0060 */ float m_cloudDensity;
-    /* 0064 */ float m_floatBand4;
-    /* 0068 */ float m_floatBand5;
-    /* 006C */ float m_waterShallowAlpha;
-    /* 0070 */ float m_waterDeepAlpha;
-    /* 0074 */ float m_oceanShallowAlpha;
-    /* 0078 */ float m_oceanDeepAlpha;
-    /* 007C */ SkyboxBlend m_skyboxes [3];
-    /* 0094 */ uint32_t m_cloudTypeId;
-    /* 0098 */ float m_cloudWeight;
+    /* 0000 */ CImVector ambient;
+    /* 0004 */ CImVector diffuse;
+    /* 0008 */ CImVector ShadowOpacity;
+    /* 000C */ CImVector skyColors [NUM_SKY_COLORS];
+    /* 0024 */ CImVector sunCloudColors [NUM_SUN_CLOUD_COLORS];
+    /* 0038 */ CImVector waterColors [NUM_WATER_COLORS];
+    /* 0048 */ float FogEnd;
+    /* 004C */ float fogStartMul;
+    /* 0050 */ float fogRate;
+    /* 0054 */ float highlightSky;
+    /* 0058 */ float glow;
+    /* 005C */ float floatBand2;
+    /* 0060 */ float cloudDensity;
+    /* 0064 */ float floatBand4;
+    /* 0068 */ float floatBand5;
+    /* 006C */ float waterShallowAlpha;
+    /* 0070 */ float waterDeepAlpha;
+    /* 0074 */ float oceanShallowAlpha;
+    /* 0078 */ float oceanDeepAlpha;
+    /* 007C */ SkyboxBlend skyboxes [3];
+    /* 0094 */ uint32_t cloudTypeId;
+    /* 0098 */ float cloudWeight;
 
     CurrentLight();
     CurrentLight& operator=(const CurrentLight& source);
@@ -305,23 +305,23 @@ struct SMOFog {
     };
 
     struct Fog {
-        /* 0000 */ float m_end;
-        /* 0004 */ float m_startScalar;
-        /* 0008 */ CImVector m_color;
+        /* 0000 */ float end;
+        /* 0004 */ float startScalar;
+        /* 0008 */ CImVector color;
     };
 
     class Fogs {
         public:
-        /* 0000 */ Fog m_fog[NUM_FOGS];
+        /* 0000 */ Fog fog[NUM_FOGS];
 
         void Blend(const Fogs& fogs, float t);
     };
 
-    /* 0000 */ uint32_t m_flags;
-    /* 0004 */ C3Vector m_position;
-    /* 0010 */ float m_smallerRadius;
-    /* 0014 */ float m_largerRadius;
-    /* 0018 */ Fogs m_fogs;
+    /* 0000 */ uint32_t flags;
+    /* 0004 */ C3Vector position;
+    /* 0010 */ float smallerRadius;
+    /* 0014 */ float largerRadius;
+    /* 0018 */ Fogs fogs;
 };
 
 namespace DayNight {
@@ -349,8 +349,8 @@ class LightQE {
 
     static bool HasHigherPriority(const LightQE& a, const LightQE& b);
 
-    /* 0000 */ float m_key;
-    /* 0004 */ const LightRec** m_light;
+    /* 0000 */ float key;
+    /* 0004 */ const LightRec** light;
 };
 
 class LightQueue : public CPriorityQ<LightQE> {

@@ -150,54 +150,54 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     static void SetEmissiveColor(CImVector color);
     static void SelectWorldShaders();
 
-    /* 001C */ char m_wmoName [260];
-    /* 0120 */ SMOHeader* m_header;
-    /* 0124 */ char* m_textureNameList;
-    /* 0128 */ char* m_groupNameList;
-    /* 012C */ char* m_skybox;
-    /* 0130 */ SMOGroupInfo* m_groupInfo;
-    /* 0134 */ C3Vector* m_portalVertexList;
-    /* 0138 */ SMOPortal* m_portalList;
-    /* 013C */ SMOPortalRef* m_portalRefList;
-    /* 0140 */ C3Vector* m_visBlockVertList;
-    /* 0144 */ SMOVisibleBlock* m_visBlockList;
-    /* 0148 */ SMOLight* m_lightList;
-    /* 014C */ SMODoodadSet* m_doodadSetList;
-    /* 0150 */ char* m_doodadNameList;
-    /* 0154 */ SMODoodadDef* m_doodadDefList;
+    /* 001C */ char wmoName [260];
+    /* 0120 */ SMOHeader* header;
+    /* 0124 */ char* textureNameList;
+    /* 0128 */ char* groupNameList;
+    /* 012C */ char* skybox;
+    /* 0130 */ SMOGroupInfo* groupInfo;
+    /* 0134 */ C3Vector* portalVertexList;
+    /* 0138 */ SMOPortal* portalList;
+    /* 013C */ SMOPortalRef* portalRefList;
+    /* 0140 */ C3Vector* visBlockVertList;
+    /* 0144 */ SMOVisibleBlock* visBlockList;
+    /* 0148 */ SMOLight* lightList;
+    /* 014C */ SMODoodadSet* doodadSetList;
+    /* 0150 */ char* doodadNameList;
+    /* 0154 */ SMODoodadDef* doodadDefList;
     /* 0158 */ SMOFog* fogList;
-    /* 015C */ C4Plane* m_convexVolumePlanes;
+    /* 015C */ C4Plane* convexVolumePlanes;
     /* 0160 */ SMOMaterial* materialList;
-    /* 0164 */ int32_t m_texturesSize;
-    /* 0168 */ int32_t m_groupNameSize;
-    /* 016C */ int32_t m_groupInfoCount;
-    /* 0170 */ int32_t m_planeVertCount;
-    /* 0174 */ int32_t m_portalsCount;
-    /* 0178 */ int32_t m_portalRefCount;
-    /* 017C */ int32_t m_visBlockVertCount;
-    /* 0180 */ int32_t m_visBlockCount;
-    /* 0184 */ int32_t m_ligtsCount;
-    /* 0188 */ uint32_t m_doodadSetCount;
-    /* 018C */ int32_t m_doodadNameSize;
-    /* 0190 */ int32_t m_doodadDefCount;
+    /* 0164 */ int32_t texturesSize;
+    /* 0168 */ int32_t groupNameSize;
+    /* 016C */ int32_t groupInfoCount;
+    /* 0170 */ int32_t planeVertCount;
+    /* 0174 */ int32_t portalsCount;
+    /* 0178 */ int32_t portalRefCount;
+    /* 017C */ int32_t visBlockVertCount;
+    /* 0180 */ int32_t visBlockCount;
+    /* 0184 */ int32_t ligtsCount;
+    /* 0188 */ uint32_t doodadSetCount;
+    /* 018C */ int32_t doodadNameSize;
+    /* 0190 */ int32_t doodadDefCount;
     /* 0194 */ int32_t fogCount;
-    /* 0198 */ int32_t m_convexVolumePlaneCount;
+    /* 0198 */ int32_t convexVolumePlaneCount;
     /* 019C */ int32_t materialCount;
-    /* 01A0 */ CImVector m_argbColor;
+    /* 01A0 */ CImVector argbColor;
     /* 01A4 */ int32_t unused_01A4;
-    /* 01A8 */ CAaBox m_bbox;
-    /* 01C0 */ float m_distToCamera;
-    /* 01C4 */ TSLink<CMapObj> m_asyncLoadLink;
-    /* 01CC */ void* m_pWmoData;
-    /* 01D0 */ int32_t m_wmoFileSize;
-    /* 01D4 */ int32_t m_refCount;
-    /* 01D8 */ float m_flushTimer;
-    /* 01DC */ CAsyncObject* m_asyncObject;
-    /* 01E0 */ BOOL m_isGroupLoaded;
-    /* 01E4 */ uint16_t m_interiorGroupCount;
+    /* 01A8 */ CAaBox bbox;
+    /* 01C0 */ float distToCamera;
+    /* 01C4 */ TSLink<CMapObj> asyncLoadLink;
+    /* 01CC */ void* pWmoData;
+    /* 01D0 */ int32_t wmoFileSize;
+    /* 01D4 */ int32_t refCount;
+    /* 01D8 */ float flushTimer;
+    /* 01DC */ CAsyncObject* asyncObject;
+    /* 01E0 */ BOOL isGroupLoaded;
+    /* 01E4 */ uint16_t interiorGroupCount;
     /* 01E6 */ uint8_t unused_01E6[2];
-    /* 01E8 */ TSExplicitList<CMapObjGroup, offsetof(CMapObjGroup, m_asyncLoadLink)> m_mapObjGroupList;
-    /* 01F4 */ int32_t m_mapObjGroupCount;
+    /* 01E8 */ TSExplicitList<CMapObjGroup, offsetof(CMapObjGroup, asyncLoadLink)> m_mapObjGroupList;
+    /* 01F4 */ int32_t mapObjGroupCount;
     /* 01F8 */ CMapObjGroup* groupPtrList [512];
 
     CMapObj();
@@ -299,31 +299,31 @@ struct SMOBatch {
         F_RENDERED = 0xF0,
     };
 
-    /* 0000 */ int16_t m_bx;
-    /* 0002 */ int16_t m_by;
-    /* 0004 */ int16_t m_bz;
-    /* 0006 */ int16_t m_tx;
-    /* 0008 */ int16_t m_ty;
-    /* 000A */ int16_t m_tz;
-    /* 000C */ uint32_t m_indexStart;
+    /* 0000 */ int16_t bx;
+    /* 0002 */ int16_t by;
+    /* 0004 */ int16_t bz;
+    /* 0006 */ int16_t tx;
+    /* 0008 */ int16_t ty;
+    /* 000A */ int16_t tz;
+    /* 000C */ uint32_t indexStart;
     /* 0010 */ uint16_t count;
-    /* 0012 */ uint16_t m_vertexStart;
-    /* 0014 */ uint16_t m_vertexEnd;
-    /* 0016 */ uint8_t m_flags;
-    /* 0017 */ uint8_t m_texture;
+    /* 0012 */ uint16_t vertexStart;
+    /* 0014 */ uint16_t vertexEnd;
+    /* 0016 */ uint8_t flags;
+    /* 0017 */ uint8_t texture;
 };
 
 struct SMODoodadSet {
-    /* 0000 */ char m_name [20];
-    /* 0014 */ uint32_t m_startIdx;
-    /* 0018 */ uint32_t m_count;
-    /* 001C */ uint32_t m_pad;
+    /* 0000 */ char name [20];
+    /* 0014 */ uint32_t startIdx;
+    /* 0018 */ uint32_t count;
+    /* 001C */ uint32_t pad;
 };
 
 struct SMOGroupInfo {
-    /* 0000 */ uint32_t m_flags;
-    /* 0004 */ CAaBox m_boundingBox;
-    /* 001C */ uint32_t m_nameoffset;
+    /* 0000 */ uint32_t flags;
+    /* 0004 */ CAaBox boundingBox;
+    /* 001C */ uint32_t nameoffset;
 };
 
 struct SMOHeader {
@@ -340,18 +340,18 @@ struct SMOHeader {
         NO_VERTEX_ALPHA_FIX = 0x8,
     };
 
-    /* 0000 */ uint32_t m_nTextures;
-    /* 0004 */ uint32_t m_nGroups;
-    /* 0008 */ uint32_t m_nPortals;
-    /* 000C */ uint32_t m_nLights;
-    /* 0010 */ uint32_t m_nDoodadNames;
-    /* 0014 */ uint32_t m_nDoodadDefs;
-    /* 0018 */ uint32_t m_nDoodadSets;
-    /* 001C */ CImVector m_ambColor;
-    /* 0020 */ uint32_t m_wmoID;
-    /* 0024 */ CAaBox m_boundingBox;
-    /* 003C */ uint16_t m_flags; // FLAGS
-    /* 003E */ uint16_t m_numLod;
+    /* 0000 */ uint32_t nTextures;
+    /* 0004 */ uint32_t nGroups;
+    /* 0008 */ uint32_t nPortals;
+    /* 000C */ uint32_t nLights;
+    /* 0010 */ uint32_t nDoodadNames;
+    /* 0014 */ uint32_t nDoodadDefs;
+    /* 0018 */ uint32_t nDoodadSets;
+    /* 001C */ CImVector ambColor;
+    /* 0020 */ uint32_t wmoID;
+    /* 0024 */ CAaBox boundingBox;
+    /* 003C */ uint16_t flags; // FLAGS
+    /* 003E */ uint16_t numLod;
 };
 
 struct SMOLight {
@@ -362,15 +362,15 @@ struct SMOLight {
         AMBIENT_LGT = 0x3,
     };
 
-    /* 0000 */ LightType m_type;
-    /* 0001 */ uint8_t m_atten;
-    /* 0002 */ uint8_t m_pad [2];
-    /* 0004 */ CImVector m_color;
-    /* 0008 */ C3Vector m_position;
-    /* 0014 */ float m_intensity;
-    /* 0018 */ C4Quaternion m_rotation;
-    /* 0028 */ float m_attenStart;
-    /* 002C */ float m_attenEnd;
+    /* 0000 */ LightType type;
+    /* 0001 */ uint8_t atten;
+    /* 0002 */ uint8_t pad [2];
+    /* 0004 */ CImVector color;
+    /* 0008 */ C3Vector position;
+    /* 0014 */ float intensity;
+    /* 0018 */ C4Quaternion rotation;
+    /* 0028 */ float attenStart;
+    /* 002C */ float attenEnd;
 };
 
 struct SMOMaterial {
@@ -392,19 +392,19 @@ struct SMOMaterial {
         MAPID_COUNT = 0x2,
     };
 
-    /* 0000 */ uint32_t m_flags;
-    /* 0004 */ uint32_t m_shader;
-    /* 0008 */ uint32_t m_blendMode;
-    /* 000C */ uint32_t m_texture1;
-    /* 0010 */ CImVector m_sidnColor;
-    /* 0014 */ CImVector m_frameSidnColor;
-    /* 0018 */ uint32_t m_texture2;
-    /* 001C */ CImVector m_diffColor;
-    /* 0020 */ uint32_t m_groundType;
-    /* 0024 */ uint32_t m_texture3;
-    /* 0028 */ uint32_t m_color2;
-    /* 002C */ uint32_t m_flags2;
-    /* 0030 */ uint32_t m_runTimeData [4];
+    /* 0000 */ uint32_t flags;
+    /* 0004 */ uint32_t shader;
+    /* 0008 */ uint32_t blendMode;
+    /* 000C */ uint32_t texture1;
+    /* 0010 */ CImVector sidnColor;
+    /* 0014 */ CImVector frameSidnColor;
+    /* 0018 */ uint32_t texture2;
+    /* 001C */ CImVector diffColor;
+    /* 0020 */ uint32_t groundType;
+    /* 0024 */ uint32_t texture3;
+    /* 0028 */ uint32_t color2;
+    /* 002C */ uint32_t flags2;
+    /* 0030 */ uint32_t runTimeData [4];
 
     CTexture** Textures();
 };
@@ -421,13 +421,13 @@ inline const SMOFog& CMapObj::GetFog(uint32_t index) const {
 }
 
 inline CTexture** SMOMaterial::Textures() {
-    return reinterpret_cast<CTexture**>(&this->m_runTimeData[4 - SMOMaterial::MAPID_COUNT * sizeof(CTexture*) / sizeof(uint32_t)]);
+    return reinterpret_cast<CTexture**>(&this->runTimeData[4 - SMOMaterial::MAPID_COUNT * sizeof(CTexture*) / sizeof(uint32_t)]);
 }
 
 struct SMOPortal {
-    /* 0000 */ uint16_t m_startVertex;
-    /* 0002 */ uint16_t m_count;
-    /* 0004 */ C4Plane m_plane;
+    /* 0000 */ uint16_t startVertex;
+    /* 0002 */ uint16_t count;
+    /* 0004 */ C4Plane plane;
 };
 
 struct SMOVisibleBlock {

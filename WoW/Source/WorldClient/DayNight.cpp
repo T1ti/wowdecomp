@@ -284,48 +284,48 @@ float DayNight::CalcIndividualColorFromDBRec(int32_t time, const LightParamsRec*
 // VERIFY: bab367f3 auto
 // OFFSET: 0x007EBFF0
 void DayNight::LoadLightingBands(int32_t time, CurrentLight* light, const LightParamsRec* params) {
-    light->m_diffuse = DayNight::LoadLightIntBand(time, params, 0);
-    light->m_ambient = DayNight::LoadLightIntBand(time, params, 1);
-    light->m_skyColors[0] = DayNight::LoadLightIntBand(time, params, 2);
-    light->m_skyColors[1] = DayNight::LoadLightIntBand(time, params, 3);
-    light->m_skyColors[2] = DayNight::LoadLightIntBand(time, params, 4);
-    light->m_skyColors[3] = DayNight::LoadLightIntBand(time, params, 5);
-    light->m_skyColors[4] = DayNight::LoadLightIntBand(time, params, 6);
-    light->m_skyColors[5] = DayNight::LoadLightIntBand(time, params, 7);
-    light->m_shadowOpacity = DayNight::LoadLightIntBand(time, params, 8);
-    light->m_sunCloudColors[0] = DayNight::LoadLightIntBand(time, params, 9);
-    light->m_sunCloudColors[1] = DayNight::LoadLightIntBand(time, params, 10);
-    light->m_sunCloudColors[2] = DayNight::LoadLightIntBand(time, params, 11);
-    light->m_sunCloudColors[3] = DayNight::LoadLightIntBand(time, params, 12);
-    light->m_sunCloudColors[4] = DayNight::LoadLightIntBand(time, params, 13);
-    light->m_waterColors[0] = DayNight::LoadLightIntBand(time, params, 14);
-    light->m_waterColors[1] = DayNight::LoadLightIntBand(time, params, 15);
-    light->m_waterColors[2] = DayNight::LoadLightIntBand(time, params, 16);
-    light->m_waterColors[3] = DayNight::LoadLightIntBand(time, params, 17);
-    light->m_fogEnd = DayNight::CalcIndividualColorFromDBRec(time, params, 0);
-    light->m_fogStartMul = DayNight::CalcIndividualColorFromDBRec(time, params, 1);
+    light->diffuse = DayNight::LoadLightIntBand(time, params, 0);
+    light->ambient = DayNight::LoadLightIntBand(time, params, 1);
+    light->skyColors[0] = DayNight::LoadLightIntBand(time, params, 2);
+    light->skyColors[1] = DayNight::LoadLightIntBand(time, params, 3);
+    light->skyColors[2] = DayNight::LoadLightIntBand(time, params, 4);
+    light->skyColors[3] = DayNight::LoadLightIntBand(time, params, 5);
+    light->skyColors[4] = DayNight::LoadLightIntBand(time, params, 6);
+    light->skyColors[5] = DayNight::LoadLightIntBand(time, params, 7);
+    light->ShadowOpacity = DayNight::LoadLightIntBand(time, params, 8);
+    light->sunCloudColors[0] = DayNight::LoadLightIntBand(time, params, 9);
+    light->sunCloudColors[1] = DayNight::LoadLightIntBand(time, params, 10);
+    light->sunCloudColors[2] = DayNight::LoadLightIntBand(time, params, 11);
+    light->sunCloudColors[3] = DayNight::LoadLightIntBand(time, params, 12);
+    light->sunCloudColors[4] = DayNight::LoadLightIntBand(time, params, 13);
+    light->waterColors[0] = DayNight::LoadLightIntBand(time, params, 14);
+    light->waterColors[1] = DayNight::LoadLightIntBand(time, params, 15);
+    light->waterColors[2] = DayNight::LoadLightIntBand(time, params, 16);
+    light->waterColors[3] = DayNight::LoadLightIntBand(time, params, 17);
+    light->FogEnd = DayNight::CalcIndividualColorFromDBRec(time, params, 0);
+    light->fogStartMul = DayNight::CalcIndividualColorFromDBRec(time, params, 1);
 
-    if (light->m_fogStartMul < -1.0f) {
-        light->m_fogStartMul = -1.0f;
-    } else if (light->m_fogStartMul > 1.0f) {
-        light->m_fogStartMul = 1.0f;
+    if (light->fogStartMul < -1.0f) {
+        light->fogStartMul = -1.0f;
+    } else if (light->fogStartMul > 1.0f) {
+        light->fogStartMul = 1.0f;
     }
 
-    light->m_fogRate = 1.0f;
-    light->m_floatBand2 = DayNight::CalcIndividualColorFromDBRec(time, params, 2);
-    light->m_cloudDensity = DayNight::CalcIndividualColorFromDBRec(time, params, 3);
-    light->m_floatBand4 = DayNight::CalcIndividualColorFromDBRec(time, params, 4);
-    light->m_floatBand5 = DayNight::CalcIndividualColorFromDBRec(time, params, 5);
-    light->m_highlightSky = static_cast<float>(params->m_highlightSky);
-    light->m_glow = params->m_glow;
-    light->m_waterShallowAlpha = params->m_waterShallowAlpha;
-    light->m_waterDeepAlpha = params->m_waterDeepAlpha;
-    light->m_oceanShallowAlpha = params->m_oceanShallowAlpha;
-    light->m_oceanDeepAlpha = params->m_oceanDeepAlpha;
-    light->m_skyboxes[0].m_id = params->m_lightSkyboxID;
-    light->m_skyboxes[0].m_weight = 1.0f;
-    light->m_cloudTypeId = params->m_cloudTypeID;
-    light->m_cloudWeight = 1.0f;
+    light->fogRate = 1.0f;
+    light->floatBand2 = DayNight::CalcIndividualColorFromDBRec(time, params, 2);
+    light->cloudDensity = DayNight::CalcIndividualColorFromDBRec(time, params, 3);
+    light->floatBand4 = DayNight::CalcIndividualColorFromDBRec(time, params, 4);
+    light->floatBand5 = DayNight::CalcIndividualColorFromDBRec(time, params, 5);
+    light->highlightSky = static_cast<float>(params->m_highlightSky);
+    light->glow = params->m_glow;
+    light->waterShallowAlpha = params->m_waterShallowAlpha;
+    light->waterDeepAlpha = params->m_waterDeepAlpha;
+    light->oceanShallowAlpha = params->m_oceanShallowAlpha;
+    light->oceanDeepAlpha = params->m_oceanDeepAlpha;
+    light->skyboxes[0].m_id = params->m_lightSkyboxID;
+    light->skyboxes[0].m_weight = 1.0f;
+    light->cloudTypeId = params->m_cloudTypeID;
+    light->cloudWeight = 1.0f;
 }
 
 // VERIFY: dc45f41c manual
@@ -337,30 +337,30 @@ void DayNight::BlendColors(CurrentLight* dst, const CurrentLight* src, float t) 
         t = 1.0f;
     }
 
-    dst->m_diffuse = DayNight::InterpColor(dst->m_diffuse, src->m_diffuse, t);
-    dst->m_ambient = DayNight::InterpColor(dst->m_ambient, src->m_ambient, t);
+    dst->diffuse = DayNight::InterpColor(dst->diffuse, src->diffuse, t);
+    dst->ambient = DayNight::InterpColor(dst->ambient, src->ambient, t);
     for (uint32_t i = 0; i < CurrentLight::NUM_SKY_COLORS; i++) {
-        dst->m_skyColors[i] = DayNight::InterpColor(dst->m_skyColors[i], src->m_skyColors[i], t);
+        dst->skyColors[i] = DayNight::InterpColor(dst->skyColors[i], src->skyColors[i], t);
     }
 
     for (uint32_t i = 0; i < CurrentLight::NUM_SUN_CLOUD_COLORS; i++) {
-        dst->m_sunCloudColors[i] = DayNight::InterpColor(dst->m_sunCloudColors[i], src->m_sunCloudColors[i], t);
+        dst->sunCloudColors[i] = DayNight::InterpColor(dst->sunCloudColors[i], src->sunCloudColors[i], t);
     }
 
     for (uint32_t i = 0; i < CurrentLight::NUM_WATER_COLORS; i++) {
-        dst->m_waterColors[i] = DayNight::InterpColor(dst->m_waterColors[i], src->m_waterColors[i], t);
+        dst->waterColors[i] = DayNight::InterpColor(dst->waterColors[i], src->waterColors[i], t);
     }
 
-    dst->m_fogEnd = (src->m_fogEnd - dst->m_fogEnd) * t + dst->m_fogEnd;
-    dst->m_fogStartMul = (src->m_fogStartMul - dst->m_fogStartMul) * t + dst->m_fogStartMul;
-    dst->m_fogRate = (src->m_fogRate - dst->m_fogRate) * t + dst->m_fogRate;
-    dst->m_shadowOpacity = DayNight::InterpColor(dst->m_shadowOpacity, src->m_shadowOpacity, t);
-    dst->m_cloudDensity = dst->m_cloudDensity + (src->m_cloudDensity - dst->m_cloudDensity) * t;
-    dst->m_glow = dst->m_glow + (src->m_glow - dst->m_glow) * t;
-    dst->m_waterShallowAlpha = dst->m_waterShallowAlpha + (src->m_waterShallowAlpha - dst->m_waterShallowAlpha) * t;
-    dst->m_waterDeepAlpha = dst->m_waterDeepAlpha + (src->m_waterDeepAlpha - dst->m_waterDeepAlpha) * t;
-    dst->m_oceanShallowAlpha = dst->m_oceanShallowAlpha + (src->m_oceanShallowAlpha - dst->m_oceanShallowAlpha) * t;
-    dst->m_oceanDeepAlpha = t * (src->m_oceanDeepAlpha - dst->m_oceanDeepAlpha) + dst->m_oceanDeepAlpha;
+    dst->FogEnd = (src->FogEnd - dst->FogEnd) * t + dst->FogEnd;
+    dst->fogStartMul = (src->fogStartMul - dst->fogStartMul) * t + dst->fogStartMul;
+    dst->fogRate = (src->fogRate - dst->fogRate) * t + dst->fogRate;
+    dst->ShadowOpacity = DayNight::InterpColor(dst->ShadowOpacity, src->ShadowOpacity, t);
+    dst->cloudDensity = dst->cloudDensity + (src->cloudDensity - dst->cloudDensity) * t;
+    dst->glow = dst->glow + (src->glow - dst->glow) * t;
+    dst->waterShallowAlpha = dst->waterShallowAlpha + (src->waterShallowAlpha - dst->waterShallowAlpha) * t;
+    dst->waterDeepAlpha = dst->waterDeepAlpha + (src->waterDeepAlpha - dst->waterDeepAlpha) * t;
+    dst->oceanShallowAlpha = dst->oceanShallowAlpha + (src->oceanShallowAlpha - dst->oceanShallowAlpha) * t;
+    dst->oceanDeepAlpha = t * (src->oceanDeepAlpha - dst->oceanDeepAlpha) + dst->oceanDeepAlpha;
 }
 
 // VERIFY: 14c1a79f manual
@@ -412,11 +412,11 @@ void DayNight::SetFogMode(int32_t mode) {
 // OFFSET: 0x007ECCB0
 void DayNight::DNInfo::ClearZoneLights() {
     for (int32_t i = 0; i < 5; i++) {
-        this->m_nearLightBlend[i] = 0.0f;
-        this->m_nearLight[i] = nullptr;
+        this->nearLightBlend[i] = 0.0f;
+        this->nearLight[i] = nullptr;
     }
 
-    this->m_nearLightCount = 0;
+    this->nearLightCount = 0;
 }
 
 // VERIFY: 8e2d6417 manual
@@ -424,7 +424,7 @@ void DayNight::DNInfo::ClearZoneLights() {
 float DayNight::CalcFogRate(float fogStart, float fogEnd) {
     static float s_rateRange = 7.0f - 1.5f;
 
-    float farClip = DayNight::g_dnInfo.m_farClip;
+    float farClip = DayNight::g_dnInfo.farClip;
 
     if (farClip >= 700.0f) {
         farClip = 700.0f;
@@ -445,18 +445,18 @@ float DayNight::CalcFogRate(float fogStart, float fogEnd) {
 void DayNight::CalcColors(int32_t time, CurrentLight* light, const LightParamsRec* params) {
     DayNight::LoadLightingBands(time, light, params);
 
-    if (light->m_fogEnd < 10.0f) {
-        light->m_fogEnd = 10.0f;
+    if (light->FogEnd < 10.0f) {
+        light->FogEnd = 10.0f;
     }
 
     if (s_fogMode == 1) {
-        if (light->m_fogEnd >= 27.777779f) {
-            light->m_fogRate = DayNight::CalcFogRate(light->m_fogStartMul * light->m_fogEnd, light->m_fogEnd);
-            light->m_fogEnd = DayNight::g_dnInfo.m_farClip;
+        if (light->FogEnd >= 27.777779f) {
+            light->fogRate = DayNight::CalcFogRate(light->fogStartMul * light->FogEnd, light->FogEnd);
+            light->FogEnd = DayNight::g_dnInfo.farClip;
         }
 
-        if (light->m_fogStartMul < 0.0f) {
-            light->m_fogStartMul = 0.0f;
+        if (light->fogStartMul < 0.0f) {
+            light->fogStartMul = 0.0f;
         }
     }
 }
@@ -491,17 +491,17 @@ static int32_t SkySunGlare(const char* command, const char* arguments) {
 // VERIFY: f0fe4721 auto
 // OFFSET: 0x007ECEC0
 void DayNight::SetOverrideLightParamsID(uint32_t id) {
-    DayNight::g_dnInfo.m_overrideLightParamsId = id;
+    DayNight::g_dnInfo.overrideLightParamsId = id;
 
     if (id > 7) {
-        DayNight::g_dnInfo.m_overrideLightParamsId = -1;
+        DayNight::g_dnInfo.overrideLightParamsId = -1;
     }
 }
 
 // VERIFY: c1570062 auto
 // OFFSET: 0x007ECEE0
 void DayNight::ClearOverrideLightParamsID() {
-    DayNight::g_dnInfo.m_overrideLightParamsId = -1;
+    DayNight::g_dnInfo.overrideLightParamsId = -1;
 }
 
 // VERIFY: 900bfd47 auto
@@ -548,26 +548,26 @@ void DayNight::SyncSkyAnimWithTime(DNOverrideSky* sky, int32_t minutes) {
 // OFFSET: 0x007ED0A0
 bool DayNight::LightQE::HasHigherPriority(const LightQE& a, const LightQE& b) {
     if (DayNight::LightQE::s_localSort) {
-        return b.m_key >= a.m_key;
+        return b.key >= a.key;
     }
 
-    C3Vector positionB = GetLightPosition(b.m_light);
-    C3Vector positionA = GetLightPosition(a.m_light);
+    C3Vector positionB = GetLightPosition(b.light);
+    C3Vector positionA = GetLightPosition(a.light);
     float dx = positionA.x - positionB.x;
     float dy = positionA.y - positionB.y;
     float dz = positionA.z - positionB.z;
 
     if (sqrt(dx * dx + dz * dz + dy * dy) > s_lightMergeDistance) {
-        return b.m_key <= a.m_key;
+        return b.key <= a.key;
     }
 
-    return (*b.m_light)->m_gameFalloff.l <= (*a.m_light)->m_gameFalloff.l;
+    return (*b.light)->m_gameFalloff.l <= (*a.light)->m_gameFalloff.l;
 }
 
 // VERIFY: 464db582 auto
 // OFFSET: 0x007ED150
 void DayNight::DNInfo::AddZoneLight(int32_t lightId, float blend) {
-    if (this->m_nearLightCount >= 5) {
+    if (this->nearLightCount >= 5) {
         return;
     }
 
@@ -577,36 +577,36 @@ void DayNight::DNInfo::AddZoneLight(int32_t lightId, float blend) {
         return;
     }
 
-    this->m_nearLight[this->m_nearLightCount] = light;
-    this->m_nearLightBlend[this->m_nearLightCount++] = blend;
+    this->nearLight[this->nearLightCount] = light;
+    this->nearLightBlend[this->nearLightCount++] = blend;
 }
 
 // VERIFY: 11554f6f manual
 // OFFSET: 0x007ED1B0
 void DayNight::ApplyFogSettings(const SMOFog::Fog* fog) {
-    float end = DayNight::g_dnInfo.m_farClip;
+    float end = DayNight::g_dnInfo.farClip;
 
-    if (end > fog->m_end) {
-        end = fog->m_end;
+    if (end > fog->end) {
+        end = fog->end;
     }
 
-    DayNight::g_dnInfo.m_fogGroup.m_end = end;
-    float start = fog->m_startScalar * end;
-    DayNight::g_dnInfo.m_fogGroup.m_start = start;
-    DayNight::g_dnInfo.m_fogGroup.m_color = fog->m_color;
-    DayNight::g_dnInfo.m_fogGroup.m_density = 1.0f;
+    DayNight::g_dnInfo.fogGroup.end = end;
+    float start = fog->startScalar * end;
+    DayNight::g_dnInfo.fogGroup.start = start;
+    DayNight::g_dnInfo.fogGroup.color = fog->color;
+    DayNight::g_dnInfo.fogGroup.density = 1.0f;
 
     if (end < 30.0f) {
         end = 30.0f;
-        DayNight::g_dnInfo.m_fogGroup.m_end = end;
+        DayNight::g_dnInfo.fogGroup.end = end;
     }
 
     if (s_fogMode == 1) {
-        DayNight::g_dnInfo.m_fogGroup.m_density = DayNight::CalcFogRate(start, end);
-        DayNight::g_dnInfo.m_fogGroup.m_end = DayNight::g_dnInfo.m_farClip;
+        DayNight::g_dnInfo.fogGroup.density = DayNight::CalcFogRate(start, end);
+        DayNight::g_dnInfo.fogGroup.end = DayNight::g_dnInfo.farClip;
 
-        if (DayNight::g_dnInfo.m_fogGroup.m_start < 0.0f) {
-            DayNight::g_dnInfo.m_fogGroup.m_start = 0.0f;
+        if (DayNight::g_dnInfo.fogGroup.start < 0.0f) {
+            DayNight::g_dnInfo.fogGroup.start = 0.0f;
         }
     }
 }
@@ -684,45 +684,45 @@ float DayNight::InterpTable(const C2Vector* table, uint32_t count, float t) {
 void DayNight::BlendOutputs(CurrentLight* dst, const CurrentLight* src, float t) {
     CImVector color;
 
-    DayNight::ColorLerpBytes(&color, &dst->m_ambient, &src->m_ambient, t);
-    dst->m_ambient = color;
-    DayNight::ColorLerpBytes(&color, &dst->m_diffuse, &src->m_diffuse, t);
-    dst->m_diffuse = color;
-    DayNight::ColorLerpBytes(&color, &dst->m_shadowOpacity, &src->m_shadowOpacity, t);
-    dst->m_shadowOpacity = color;
+    DayNight::ColorLerpBytes(&color, &dst->ambient, &src->ambient, t);
+    dst->ambient = color;
+    DayNight::ColorLerpBytes(&color, &dst->diffuse, &src->diffuse, t);
+    dst->diffuse = color;
+    DayNight::ColorLerpBytes(&color, &dst->ShadowOpacity, &src->ShadowOpacity, t);
+    dst->ShadowOpacity = color;
 
     for (int32_t i = 0; i < 6; i++) {
-        DayNight::ColorLerpBytes(&color, &dst->m_skyColors[i], &src->m_skyColors[i], t);
-        dst->m_skyColors[i] = color;
+        DayNight::ColorLerpBytes(&color, &dst->skyColors[i], &src->skyColors[i], t);
+        dst->skyColors[i] = color;
     }
 
-    dst->m_fogEnd = src->m_fogEnd < dst->m_fogEnd ? dst->m_fogEnd - (dst->m_fogEnd - src->m_fogEnd) * t : dst->m_fogEnd + (src->m_fogEnd - dst->m_fogEnd) * t;
-    dst->m_fogStartMul = src->m_fogStartMul < dst->m_fogStartMul ? dst->m_fogStartMul - (dst->m_fogStartMul - src->m_fogStartMul) * t : dst->m_fogStartMul + (src->m_fogStartMul - dst->m_fogStartMul) * t;
-    dst->m_fogRate = src->m_fogRate < dst->m_fogRate ? dst->m_fogRate - (dst->m_fogRate - src->m_fogRate) * t : dst->m_fogRate + (src->m_fogRate - dst->m_fogRate) * t;
-    dst->m_highlightSky = src->m_highlightSky < dst->m_highlightSky ? dst->m_highlightSky - (dst->m_highlightSky - src->m_highlightSky) * t : dst->m_highlightSky + (src->m_highlightSky - dst->m_highlightSky) * t;
+    dst->FogEnd = src->FogEnd < dst->FogEnd ? dst->FogEnd - (dst->FogEnd - src->FogEnd) * t : dst->FogEnd + (src->FogEnd - dst->FogEnd) * t;
+    dst->fogStartMul = src->fogStartMul < dst->fogStartMul ? dst->fogStartMul - (dst->fogStartMul - src->fogStartMul) * t : dst->fogStartMul + (src->fogStartMul - dst->fogStartMul) * t;
+    dst->fogRate = src->fogRate < dst->fogRate ? dst->fogRate - (dst->fogRate - src->fogRate) * t : dst->fogRate + (src->fogRate - dst->fogRate) * t;
+    dst->highlightSky = src->highlightSky < dst->highlightSky ? dst->highlightSky - (dst->highlightSky - src->highlightSky) * t : dst->highlightSky + (src->highlightSky - dst->highlightSky) * t;
 
     for (int32_t i = 0; i < 5; i++) {
-        DayNight::ColorLerpBytes(&color, &dst->m_sunCloudColors[i], &src->m_sunCloudColors[i], t);
-        dst->m_sunCloudColors[i] = color;
+        DayNight::ColorLerpBytes(&color, &dst->sunCloudColors[i], &src->sunCloudColors[i], t);
+        dst->sunCloudColors[i] = color;
     }
 
     for (int32_t i = 0; i < 4; i++) {
-        DayNight::ColorLerpBytes(&color, &dst->m_waterColors[i], &src->m_waterColors[i], t);
-        dst->m_waterColors[i] = color;
+        DayNight::ColorLerpBytes(&color, &dst->waterColors[i], &src->waterColors[i], t);
+        dst->waterColors[i] = color;
     }
 
-    dst->m_cloudDensity = src->m_cloudDensity < dst->m_cloudDensity ? dst->m_cloudDensity - (dst->m_cloudDensity - src->m_cloudDensity) * t : dst->m_cloudDensity + (src->m_cloudDensity - dst->m_cloudDensity) * t;
-    dst->m_glow = src->m_glow < dst->m_glow ? dst->m_glow - (dst->m_glow - src->m_glow) * t : dst->m_glow + (src->m_glow - dst->m_glow) * t;
-    dst->m_waterShallowAlpha = src->m_waterShallowAlpha < dst->m_waterShallowAlpha ? dst->m_waterShallowAlpha - (dst->m_waterShallowAlpha - src->m_waterShallowAlpha) * t : dst->m_waterShallowAlpha + (src->m_waterShallowAlpha - dst->m_waterShallowAlpha) * t;
-    dst->m_waterDeepAlpha = src->m_waterDeepAlpha < dst->m_waterDeepAlpha ? dst->m_waterDeepAlpha - (dst->m_waterDeepAlpha - src->m_waterDeepAlpha) * t : dst->m_waterDeepAlpha + (src->m_waterDeepAlpha - dst->m_waterDeepAlpha) * t;
-    dst->m_oceanShallowAlpha = src->m_oceanShallowAlpha < dst->m_oceanShallowAlpha ? dst->m_oceanShallowAlpha - (dst->m_oceanShallowAlpha - src->m_oceanShallowAlpha) * t : dst->m_oceanShallowAlpha + (src->m_oceanShallowAlpha - dst->m_oceanShallowAlpha) * t;
-    dst->m_oceanDeepAlpha = src->m_oceanDeepAlpha < dst->m_oceanDeepAlpha ? dst->m_oceanDeepAlpha - (dst->m_oceanDeepAlpha - src->m_oceanDeepAlpha) * t : dst->m_oceanDeepAlpha + (src->m_oceanDeepAlpha - dst->m_oceanDeepAlpha) * t;
+    dst->cloudDensity = src->cloudDensity < dst->cloudDensity ? dst->cloudDensity - (dst->cloudDensity - src->cloudDensity) * t : dst->cloudDensity + (src->cloudDensity - dst->cloudDensity) * t;
+    dst->glow = src->glow < dst->glow ? dst->glow - (dst->glow - src->glow) * t : dst->glow + (src->glow - dst->glow) * t;
+    dst->waterShallowAlpha = src->waterShallowAlpha < dst->waterShallowAlpha ? dst->waterShallowAlpha - (dst->waterShallowAlpha - src->waterShallowAlpha) * t : dst->waterShallowAlpha + (src->waterShallowAlpha - dst->waterShallowAlpha) * t;
+    dst->waterDeepAlpha = src->waterDeepAlpha < dst->waterDeepAlpha ? dst->waterDeepAlpha - (dst->waterDeepAlpha - src->waterDeepAlpha) * t : dst->waterDeepAlpha + (src->waterDeepAlpha - dst->waterDeepAlpha) * t;
+    dst->oceanShallowAlpha = src->oceanShallowAlpha < dst->oceanShallowAlpha ? dst->oceanShallowAlpha - (dst->oceanShallowAlpha - src->oceanShallowAlpha) * t : dst->oceanShallowAlpha + (src->oceanShallowAlpha - dst->oceanShallowAlpha) * t;
+    dst->oceanDeepAlpha = src->oceanDeepAlpha < dst->oceanDeepAlpha ? dst->oceanDeepAlpha - (dst->oceanDeepAlpha - src->oceanDeepAlpha) * t : dst->oceanDeepAlpha + (src->oceanDeepAlpha - dst->oceanDeepAlpha) * t;
 
-    uint32_t skyboxId = src->m_skyboxes[0].m_id;
+    uint32_t skyboxId = src->skyboxes[0].m_id;
 
     if (skyboxId && t > 0.0f) {
         for (int32_t i = 0; i < 3; i++) {
-            CurrentLight::SkyboxBlend& skybox = dst->m_skyboxes[i];
+            CurrentLight::SkyboxBlend& skybox = dst->skyboxes[i];
 
             if (skybox.m_id == skyboxId) {
                 skybox.m_weight += t;
@@ -742,8 +742,8 @@ void DayNight::BlendOutputs(CurrentLight* dst, const CurrentLight* src, float t)
         }
     }
 
-    dst->m_cloudWeight = t;
-    dst->m_cloudTypeId = src->m_cloudTypeId;
+    dst->cloudWeight = t;
+    dst->cloudTypeId = src->cloudTypeId;
 }
 
 // VERIFY: 41c99b68 auto
@@ -764,12 +764,12 @@ CImVector DayNight::DarkenColor(CImVector color, float scale) {
 // OFFSET: 0x007ED820
 void DayNight::ClearOverrideFog() {
     if (s_fogOverride) {
-        DayNight::g_dnInfo.m_bands.m_fogEnd = s_savedFogEnd;
-        DayNight::g_dnInfo.m_bands.m_skyColors[5] = s_savedSkyFog;
-        DayNight::g_dnInfo.m_bands.m_fogStartMul = s_savedFogStartMul;
-        DayNight::g_dnInfo.m_showSky = s_savedShowSky;
+        DayNight::g_dnInfo.bands.FogEnd = s_savedFogEnd;
+        DayNight::g_dnInfo.bands.skyColors[5] = s_savedSkyFog;
+        DayNight::g_dnInfo.bands.fogStartMul = s_savedFogStartMul;
+        DayNight::g_dnInfo.showSky = s_savedShowSky;
         s_fogOverride = 0;
-        DayNight::g_dnInfo.m_bands.m_fogRate = s_savedFogRate;
+        DayNight::g_dnInfo.bands.fogRate = s_savedFogRate;
     }
 }
 
@@ -777,60 +777,60 @@ void DayNight::ClearOverrideFog() {
 // OFFSET: 0x007ED870
 void DayNight::SetOverrideFog(float startScalar, float end, CImVector color, BOOL showSky) {
     if (!s_fogOverride) {
-        s_savedFogEnd = DayNight::g_dnInfo.m_bands.m_fogEnd;
-        s_savedSkyFog = DayNight::g_dnInfo.m_bands.m_skyColors[5];
-        s_savedFogStartMul = DayNight::g_dnInfo.m_bands.m_fogStartMul;
-        s_savedShowSky = DayNight::g_dnInfo.m_showSky;
-        s_savedFogRate = DayNight::g_dnInfo.m_bands.m_fogRate;
+        s_savedFogEnd = DayNight::g_dnInfo.bands.FogEnd;
+        s_savedSkyFog = DayNight::g_dnInfo.bands.skyColors[5];
+        s_savedFogStartMul = DayNight::g_dnInfo.bands.fogStartMul;
+        s_savedShowSky = DayNight::g_dnInfo.showSky;
+        s_savedFogRate = DayNight::g_dnInfo.bands.fogRate;
     }
 
     s_overrideFogEnd = end;
     s_overrideFogStart = startScalar;
     s_overrideFogRate = DayNight::CalcFogRate(startScalar * end, end);
     s_overrideFogColor = color;
-    DayNight::g_dnInfo.m_showSky = showSky;
+    DayNight::g_dnInfo.showSky = showSky;
     s_fogOverride = 1;
 }
 
 // VERIFY: 57002cbf auto
 // OFFSET: 0x007ED910
 DayNight::CurrentLight& DayNight::CurrentLight::operator=(const CurrentLight& source) {
-    this->m_ambient = source.m_ambient;
-    this->m_diffuse = source.m_diffuse;
-    this->m_shadowOpacity = source.m_shadowOpacity;
+    this->ambient = source.ambient;
+    this->diffuse = source.diffuse;
+    this->ShadowOpacity = source.ShadowOpacity;
     for (uint32_t i = 0; i < NUM_SKY_COLORS; i++) {
-        this->m_skyColors[i] = source.m_skyColors[i];
+        this->skyColors[i] = source.skyColors[i];
     }
 
     for (uint32_t i = 0; i < NUM_SUN_CLOUD_COLORS; i++) {
-        this->m_sunCloudColors[i] = source.m_sunCloudColors[i];
+        this->sunCloudColors[i] = source.sunCloudColors[i];
     }
 
     for (uint32_t i = 0; i < NUM_WATER_COLORS; i++) {
-        this->m_waterColors[i] = source.m_waterColors[i];
+        this->waterColors[i] = source.waterColors[i];
     }
 
-    this->m_fogEnd = source.m_fogEnd;
-    this->m_fogStartMul = source.m_fogStartMul;
-    this->m_fogRate = source.m_fogRate;
-    this->m_highlightSky = source.m_highlightSky;
-    this->m_glow = source.m_glow;
-    this->m_floatBand2 = source.m_floatBand2;
-    this->m_cloudDensity = source.m_cloudDensity;
-    this->m_floatBand4 = source.m_floatBand4;
-    this->m_floatBand5 = source.m_floatBand5;
-    this->m_waterShallowAlpha = source.m_waterShallowAlpha;
-    this->m_waterDeepAlpha = source.m_waterDeepAlpha;
-    this->m_oceanShallowAlpha = source.m_oceanShallowAlpha;
-    this->m_oceanDeepAlpha = source.m_oceanDeepAlpha;
-    this->m_skyboxes[0].m_id = source.m_skyboxes[0].m_id;
-    this->m_skyboxes[0].m_weight = source.m_skyboxes[0].m_weight;
-    this->m_skyboxes[1].m_id = source.m_skyboxes[1].m_id;
-    this->m_skyboxes[1].m_weight = source.m_skyboxes[1].m_weight;
-    this->m_skyboxes[2].m_id = source.m_skyboxes[2].m_id;
-    this->m_skyboxes[2].m_weight = source.m_skyboxes[2].m_weight;
-    this->m_cloudTypeId = source.m_cloudTypeId;
-    this->m_cloudWeight = source.m_cloudWeight;
+    this->FogEnd = source.FogEnd;
+    this->fogStartMul = source.fogStartMul;
+    this->fogRate = source.fogRate;
+    this->highlightSky = source.highlightSky;
+    this->glow = source.glow;
+    this->floatBand2 = source.floatBand2;
+    this->cloudDensity = source.cloudDensity;
+    this->floatBand4 = source.floatBand4;
+    this->floatBand5 = source.floatBand5;
+    this->waterShallowAlpha = source.waterShallowAlpha;
+    this->waterDeepAlpha = source.waterDeepAlpha;
+    this->oceanShallowAlpha = source.oceanShallowAlpha;
+    this->oceanDeepAlpha = source.oceanDeepAlpha;
+    this->skyboxes[0].m_id = source.skyboxes[0].m_id;
+    this->skyboxes[0].m_weight = source.skyboxes[0].m_weight;
+    this->skyboxes[1].m_id = source.skyboxes[1].m_id;
+    this->skyboxes[1].m_weight = source.skyboxes[1].m_weight;
+    this->skyboxes[2].m_id = source.skyboxes[2].m_id;
+    this->skyboxes[2].m_weight = source.skyboxes[2].m_weight;
+    this->cloudTypeId = source.cloudTypeId;
+    this->cloudWeight = source.cloudWeight;
     return *this;
 }
 
@@ -844,9 +844,9 @@ void __stdcall DayNight::DNClouds::Collide(const C3Vector& origin, const C3Vecto
     float r1;
     CMath::solvequad_(dir->x * dir->x + dir->y * dir->y + dir->z * dir->z, -offset * dir->z + -offset * dir->z, offset * offset - 1.0f, r0, r1);
 
-    float x = dir->x * r1 + origin.x + DayNight::g_dnInfo.m_cameraPos.x;
-    float y = dir->y * r1 + origin.y + DayNight::g_dnInfo.m_cameraPos.y;
-    float z = r1 * dir->z + origin.z + DayNight::g_dnInfo.m_cameraPos.z;
+    float x = dir->x * r1 + origin.x + DayNight::g_dnInfo.cameraPos.x;
+    float y = dir->y * r1 + origin.y + DayNight::g_dnInfo.cameraPos.y;
+    float z = r1 * dir->z + origin.z + DayNight::g_dnInfo.cameraPos.z;
     out->x = x;
     out->y = y;
     out->z = z;
@@ -889,7 +889,7 @@ void DayNight::DNPlanet::GenGeometry(C3Vector* verts, C2Vector* texCoords, CImVe
 void DayNight::DNPlanet::ClipGeometry(C3Vector* verts, C2Vector* texCoords, CImVector* colors, uint16_t* indices, uint32_t* vertCount, uint32_t* indexCount) {
     *vertCount = 0;
 
-    float dz = this->m_position.z - DayNight::g_dnInfo.m_cameraPos.z;
+    float dz = this->m_position.z - DayNight::g_dnInfo.cameraPos.z;
     float top = verts[0].z + dz;
     float bottom = verts[2].z + dz;
 
@@ -946,8 +946,8 @@ void DayNight::DNPlanet::ClipGeometry(C3Vector* verts, C2Vector* texCoords, CImV
 // VERIFY: 04178186 manual
 // OFFSET: 0x007EE0D0
 void DayNight::DNStars::Update() {
-    this->m_position = DayNight::g_dnInfo.m_cameraPos;
-    this->m_color.a = static_cast<uint8_t>(DayNight::InterpTable(s_starFadeTable, 4, DayNight::g_dnInfo.m_dayProgression) * 254.0f + 1.0f);
+    this->m_position = DayNight::g_dnInfo.cameraPos;
+    this->m_color.a = static_cast<uint8_t>(DayNight::InterpTable(s_starFadeTable, 4, DayNight::g_dnInfo.dayProgression) * 254.0f + 1.0f);
 }
 
 // VERIFY: ece2840b auto
@@ -1005,44 +1005,44 @@ void DayNight::InitMoonGlare() {
 // VERIFY: 38c6efb3 manual
 // OFFSET: 0x007EE360
 DayNight::CurrentLight::CurrentLight() {
-    this->m_skyboxes[0].m_weight = 0.0f;
-    this->m_skyboxes[1].m_weight = 0.0f;
-    this->m_skyboxes[0].m_id = 0;
-    this->m_skyboxes[2].m_weight = 0.0f;
-    this->m_skyboxes[1].m_id = 0;
-    this->m_skyboxes[2].m_id = 0;
-    this->m_cloudWeight = 0.0f;
-    this->m_cloudTypeId = 0;
-    this->m_fogEnd = 0.0f;
-    this->m_fogStartMul = 0.0f;
-    this->m_fogRate = 0.0f;
-    this->m_highlightSky = 0.0f;
-    this->m_glow = 0.0f;
-    this->m_floatBand2 = 0.0f;
-    this->m_cloudDensity = 0.0f;
-    this->m_floatBand4 = 0.0f;
-    this->m_floatBand5 = 0.0f;
-    this->m_waterShallowAlpha = 0.0f;
-    this->m_waterDeepAlpha = 0.0f;
-    this->m_oceanShallowAlpha = 0.0f;
-    this->m_oceanDeepAlpha = 0.0f;
+    this->skyboxes[0].m_weight = 0.0f;
+    this->skyboxes[1].m_weight = 0.0f;
+    this->skyboxes[0].m_id = 0;
+    this->skyboxes[2].m_weight = 0.0f;
+    this->skyboxes[1].m_id = 0;
+    this->skyboxes[2].m_id = 0;
+    this->cloudWeight = 0.0f;
+    this->cloudTypeId = 0;
+    this->FogEnd = 0.0f;
+    this->fogStartMul = 0.0f;
+    this->fogRate = 0.0f;
+    this->highlightSky = 0.0f;
+    this->glow = 0.0f;
+    this->floatBand2 = 0.0f;
+    this->cloudDensity = 0.0f;
+    this->floatBand4 = 0.0f;
+    this->floatBand5 = 0.0f;
+    this->waterShallowAlpha = 0.0f;
+    this->waterDeepAlpha = 0.0f;
+    this->oceanShallowAlpha = 0.0f;
+    this->oceanDeepAlpha = 0.0f;
 }
 
 // VERIFY: bc27af6c manual
 // OFFSET: 0x007EE510
 void DayNight::BlendAreaLightColors(CurrentLight* dst, const LightRec* light, int32_t underwater) {
-    float progression = DayNight::g_dnInfo.m_dayProgression * 2880.0f;
+    float progression = DayNight::g_dnInfo.dayProgression * 2880.0f;
     int32_t time = CMath::fint_(progression - 0.5f);
     const LightParamsRec* params = DayNight::GetLightParams(light, underwater != 0);
     DayNight::CalcColors(time, dst, params);
 
-    if (DayNight::g_dnInfo.m_stormBlend > 0.0f) {
+    if (DayNight::g_dnInfo.stormBlend > 0.0f) {
         CurrentLight storm;
-        progression = DayNight::g_dnInfo.m_dayProgression * 2880.0f;
+        progression = DayNight::g_dnInfo.dayProgression * 2880.0f;
         time = CMath::fint_(progression - 0.5f);
         params = DayNight::GetLightParams(light, (underwater != 0) + 2);
         DayNight::CalcColors(time, &storm, params);
-        DayNight::BlendColors(dst, &storm, DayNight::g_dnInfo.m_stormBlend);
+        DayNight::BlendColors(dst, &storm, DayNight::g_dnInfo.stormBlend);
     }
 }
 
@@ -1052,9 +1052,9 @@ void DayNight::BlendAreaLight(CurrentLight* dst, const LightRec* light, int32_t 
     CurrentLight blend;
     DayNight::BlendAreaLightColors(&blend, light, underwater);
 
-    float dx = DayNight::g_dnInfo.m_lightRefPos.x - light->m_gameCoords[0];
-    float dy = DayNight::g_dnInfo.m_lightRefPos.y - light->m_gameCoords[1];
-    float dz = DayNight::g_dnInfo.m_lightRefPos.z - light->m_gameCoords[2];
+    float dx = DayNight::g_dnInfo.lightRefPos.x - light->m_gameCoords[0];
+    float dy = DayNight::g_dnInfo.lightRefPos.y - light->m_gameCoords[1];
+    float dz = DayNight::g_dnInfo.lightRefPos.z - light->m_gameCoords[2];
     float distance = sqrt(dx * dx + dz * dz + dy * dy);
     float weight = 1.0f;
 
@@ -1092,73 +1092,73 @@ void DayNight::BlendZoneLight(CurrentLight* dst, const LightRec* light, int32_t 
 // OFFSET: 0x007EE750
 void DayNight::SetLightColors() {
     DNInfo& info = DayNight::g_dnInfo;
-    const CurrentLight& bands = info.m_bands;
+    const CurrentLight& bands = info.bands;
 
-    info.m_light1.m_diffuse = bands.m_diffuse;
+    info.light1.diffuse = bands.diffuse;
 
     CImVector toDiffuse;
-    toDiffuse.b = static_cast<uint8_t>(bands.m_ambient.b + ((static_cast<uint32_t>(bands.m_diffuse.b - bands.m_ambient.b) << 7) >> 8));
-    toDiffuse.g = static_cast<uint8_t>(bands.m_ambient.g + ((static_cast<uint32_t>(bands.m_diffuse.g - bands.m_ambient.g) << 7) >> 8));
-    toDiffuse.r = static_cast<uint8_t>(bands.m_ambient.r + ((static_cast<uint32_t>(bands.m_diffuse.r - bands.m_ambient.r) << 7) >> 8));
+    toDiffuse.b = static_cast<uint8_t>(bands.ambient.b + ((static_cast<uint32_t>(bands.diffuse.b - bands.ambient.b) << 7) >> 8));
+    toDiffuse.g = static_cast<uint8_t>(bands.ambient.g + ((static_cast<uint32_t>(bands.diffuse.g - bands.ambient.g) << 7) >> 8));
+    toDiffuse.r = static_cast<uint8_t>(bands.ambient.r + ((static_cast<uint32_t>(bands.diffuse.r - bands.ambient.r) << 7) >> 8));
     uint32_t mid = *reinterpret_cast<uint32_t*>(&toDiffuse);
     uint32_t sum = mid + 0xFF101010;
     uint32_t carry = (mid ^ 0xFF101010 ^ sum) & 0x01010100;
     uint32_t bright = (sum - carry) | (carry - (carry >> 8));
 
     CImVector toAmbient;
-    toAmbient.b = static_cast<uint8_t>(bands.m_diffuse.b + ((static_cast<uint32_t>(bands.m_ambient.b - bands.m_diffuse.b) << 7) >> 8));
-    toAmbient.g = static_cast<uint8_t>(bands.m_diffuse.g + ((static_cast<uint32_t>(bands.m_ambient.g - bands.m_diffuse.g) << 7) >> 8));
-    toAmbient.r = static_cast<uint8_t>(bands.m_diffuse.r + ((static_cast<uint32_t>(bands.m_ambient.r - bands.m_diffuse.r) << 7) >> 8));
+    toAmbient.b = static_cast<uint8_t>(bands.diffuse.b + ((static_cast<uint32_t>(bands.ambient.b - bands.diffuse.b) << 7) >> 8));
+    toAmbient.g = static_cast<uint8_t>(bands.diffuse.g + ((static_cast<uint32_t>(bands.ambient.g - bands.diffuse.g) << 7) >> 8));
+    toAmbient.r = static_cast<uint8_t>(bands.diffuse.r + ((static_cast<uint32_t>(bands.ambient.r - bands.diffuse.r) << 7) >> 8));
 
-    info.m_light0.m_dir = info.m_light1.m_dir;
-    info.m_light1.m_ambient = bands.m_ambient;
-    *reinterpret_cast<uint32_t*>(&info.m_light1.m_mid1) = bright;
-    info.m_light1.m_mid0 = toAmbient;
-    info.m_light0.m_mid0 = info.m_light1.m_mid0;
-    info.m_light0.m_desaturatedAmbient.x = info.m_light1.m_desaturatedAmbient.x;
-    info.m_light0.m_desaturatedAmbient.y = info.m_light1.m_desaturatedAmbient.y;
-    info.m_light0.m_desaturatedAmbient.z = info.m_light1.m_desaturatedAmbient.z;
-    info.m_light0.m_desaturatedAmbient.w = info.m_light1.m_desaturatedAmbient.w;
-    info.m_light0.m_diffuse = bands.m_diffuse;
-    info.m_light0.m_ambient = bands.m_ambient;
+    info.light0.dir = info.light1.dir;
+    info.light1.ambient = bands.ambient;
+    *reinterpret_cast<uint32_t*>(&info.light1.mid1) = bright;
+    info.light1.mid0 = toAmbient;
+    info.light0.mid0 = info.light1.mid0;
+    info.light0.desaturatedAmbient.x = info.light1.desaturatedAmbient.x;
+    info.light0.desaturatedAmbient.y = info.light1.desaturatedAmbient.y;
+    info.light0.desaturatedAmbient.z = info.light1.desaturatedAmbient.z;
+    info.light0.desaturatedAmbient.w = info.light1.desaturatedAmbient.w;
+    info.light0.diffuse = bands.diffuse;
+    info.light0.ambient = bands.ambient;
 
     CImVector shadow;
-    shadow.b = static_cast<uint8_t>((85 * (bands.m_ambient.b + 3)) >> 8);
-    shadow.g = static_cast<uint8_t>((85 * (bands.m_ambient.g + 3)) >> 8);
-    shadow.r = static_cast<uint8_t>((85 * (bands.m_ambient.r + 3)) >> 8);
-    shadow.a = bands.m_ambient.a;
-    info.m_shadowColor = shadow;
-    info.m_shadowColor.a = bands.m_shadowOpacity.r;
-    info.m_light0.m_mid1 = info.m_light1.m_mid1;
+    shadow.b = static_cast<uint8_t>((85 * (bands.ambient.b + 3)) >> 8);
+    shadow.g = static_cast<uint8_t>((85 * (bands.ambient.g + 3)) >> 8);
+    shadow.r = static_cast<uint8_t>((85 * (bands.ambient.r + 3)) >> 8);
+    shadow.a = bands.ambient.a;
+    info.shadowColor = shadow;
+    info.shadowColor.a = bands.ShadowOpacity.r;
+    info.light0.mid1 = info.light1.mid1;
 
-    C3Vector rgb(bands.m_ambient.r * (1.0f / 255.0f), bands.m_ambient.g * (1.0f / 255.0f), (1.0f / 255.0f) * bands.m_ambient.b);
+    C3Vector rgb(bands.ambient.r * (1.0f / 255.0f), bands.ambient.g * (1.0f / 255.0f), (1.0f / 255.0f) * bands.ambient.b);
     C3Vector hsv(0.0f, 0.0f, 0.0f);
     RGBtoHSV(rgb, hsv);
     hsv.y = hsv.y * SATURATION_SCALE;
     hsv.z = hsv.z * VALUE_SCALE;
     HSVtoRGB(hsv, rgb);
-    info.m_light1.m_desaturatedAmbient.x = rgb.x;
-    info.m_light1.m_desaturatedAmbient.y = rgb.y;
-    info.m_light1.m_desaturatedAmbient.z = rgb.z;
-    info.m_light1.m_desaturatedAmbient.w = 1.0f;
+    info.light1.desaturatedAmbient.x = rgb.x;
+    info.light1.desaturatedAmbient.y = rgb.y;
+    info.light1.desaturatedAmbient.z = rgb.z;
+    info.light1.desaturatedAmbient.w = 1.0f;
 }
 
 // VERIFY: 8ddbd15b manual
 // OFFSET: 0x007EE9B0
 static void ApplyFogColorBlend(DNFogInfo* fog) {
-    fog->m_start = DayNight::s_glowBlend * fog->m_start;
-    fog->m_end = fog->m_end * DayNight::s_glowBlend;
-    fog->m_density = fog->m_density * DayNight::s_glowBlend;
-    fog->m_color = DayNight::InterpColor(fog->m_color, s_glowColor, 1.0f - DayNight::s_glowBlend);
+    fog->start = DayNight::s_glowBlend * fog->start;
+    fog->end = fog->end * DayNight::s_glowBlend;
+    fog->density = fog->density * DayNight::s_glowBlend;
+    fog->color = DayNight::InterpColor(fog->color, s_glowColor, 1.0f - DayNight::s_glowBlend);
 }
 
 // VERIFY: 75393bb8 manual
 // OFFSET: 0x007EEA10
 static void ApplyFogEclipse(DNFogInfo* fog) {
     uint8_t scale = CMath::fint_((1.0f - s_eclipseAmount) * 255.0f);
-    fog->m_color.r = static_cast<uint8_t>((fog->m_color.r * scale + 255) >> 8);
-    fog->m_color.g = static_cast<uint8_t>((fog->m_color.g * scale + 255) >> 8);
-    fog->m_color.b = static_cast<uint8_t>((fog->m_color.b * scale + 255) >> 8);
+    fog->color.r = static_cast<uint8_t>((fog->color.r * scale + 255) >> 8);
+    fog->color.g = static_cast<uint8_t>((fog->color.g * scale + 255) >> 8);
+    fog->color.b = static_cast<uint8_t>((fog->color.b * scale + 255) >> 8);
 }
 
 // VERIFY: 2bd27675 manual
@@ -1167,16 +1167,16 @@ void DayNight::SetDirection() {
     static C2Vector s_elevationTable[4] = { C2Vector(0.0f, 2.2165682f), C2Vector(0.25f, 1.9198623f), C2Vector(0.5f, 2.2165682f), C2Vector(0.75f, 1.9198623f) };
     static C2Vector s_azimuthTable[4] = { C2Vector(0.0f, 3.926991f), C2Vector(0.25f, 3.926991f), C2Vector(0.5f, 3.926991f), C2Vector(0.75f, 3.926991f) };
 
-    float elevation = DayNight::InterpTable(s_elevationTable, 4, DayNight::g_dnInfo.m_dayProgression);
-    float azimuth = DayNight::InterpTable(s_azimuthTable, 4, DayNight::g_dnInfo.m_dayProgression);
+    float elevation = DayNight::InterpTable(s_elevationTable, 4, DayNight::g_dnInfo.dayProgression);
+    float azimuth = DayNight::InterpTable(s_azimuthTable, 4, DayNight::g_dnInfo.dayProgression);
     float sinElevation = CMath::sin_(elevation);
     float cosElevation = CMath::cos_(elevation);
     float sinAzimuth = CMath::sin_(azimuth);
     float cosAzimuth = CMath::cos_(azimuth);
 
-    DayNight::g_dnInfo.m_light1.m_dir.x = cosAzimuth * sinElevation;
-    DayNight::g_dnInfo.m_light1.m_dir.y = sinElevation * sinAzimuth;
-    DayNight::g_dnInfo.m_light1.m_dir.z = cosElevation;
+    DayNight::g_dnInfo.light1.dir.x = cosAzimuth * sinElevation;
+    DayNight::g_dnInfo.light1.dir.y = sinElevation * sinAzimuth;
+    DayNight::g_dnInfo.light1.dir.z = cosElevation;
 }
 
 // VERIFY: 3766e44c manual
@@ -1194,8 +1194,8 @@ void DayNight::SetPlanets() {
     DNInfo& info = DayNight::g_dnInfo;
     DNPlanets& planets = DayNight::g_planets;
 
-    float theta = DayNight::InterpTable(s_sunTheta, 5, info.m_dayProgression);
-    float phi = DayNight::InterpTable(s_sunPhi, 3, info.m_dayProgression);
+    float theta = DayNight::InterpTable(s_sunTheta, 5, info.dayProgression);
+    float phi = DayNight::InterpTable(s_sunPhi, 3, info.dayProgression);
     float sinTheta = CMath::sin_(theta);
     float cosTheta = CMath::cos_(theta);
     float sinPhi = CMath::sin_(phi);
@@ -1203,14 +1203,14 @@ void DayNight::SetPlanets() {
     float x = cosPhi * sinTheta;
     float y = sinTheta * sinPhi;
     float scale = 12.0f / sqrtf(x * x + cosTheta * cosTheta + y * y);
-    planets.m_sun.m_position.x = x * scale + info.m_cameraPos.x;
-    planets.m_sun.m_position.y = y * scale + info.m_cameraPos.y;
-    planets.m_sun.m_position.z = cosTheta * scale + info.m_cameraPos.z;
-    planets.m_sun.m_scale = DayNight::InterpTable(s_sunScale, 4, info.m_dayProgression) * planets.m_sun.m_baseScale;
+    planets.m_sun.m_position.x = x * scale + info.cameraPos.x;
+    planets.m_sun.m_position.y = y * scale + info.cameraPos.y;
+    planets.m_sun.m_position.z = cosTheta * scale + info.cameraPos.z;
+    planets.m_sun.m_scale = DayNight::InterpTable(s_sunScale, 4, info.dayProgression) * planets.m_sun.m_baseScale;
     DayNight::g_sunGlare.m_position = planets.m_sun.m_position;
 
-    theta = DayNight::InterpTable(s_moonTheta, 5, info.m_dayProgression);
-    phi = DayNight::InterpTable(s_moonPhi, 3, info.m_dayProgression);
+    theta = DayNight::InterpTable(s_moonTheta, 5, info.dayProgression);
+    phi = DayNight::InterpTable(s_moonPhi, 3, info.dayProgression);
     sinTheta = CMath::sin_(theta);
     cosTheta = CMath::cos_(theta);
     sinPhi = CMath::sin_(phi);
@@ -1218,18 +1218,18 @@ void DayNight::SetPlanets() {
     x = cosPhi * sinTheta;
     y = sinTheta * sinPhi;
     scale = 12.0f / sqrtf(cosTheta * cosTheta + y * y + x * x);
-    planets.m_moon.m_position.x = x * scale + info.m_cameraPos.x;
-    planets.m_moon.m_position.y = y * scale + info.m_cameraPos.y;
-    planets.m_moon.m_position.z = cosTheta * scale + info.m_cameraPos.z;
-    planets.m_moon.m_scale = DayNight::InterpTable(s_moonScale, 4, info.m_dayProgression) * planets.m_moon.m_baseScale;
+    planets.m_moon.m_position.x = x * scale + info.cameraPos.x;
+    planets.m_moon.m_position.y = y * scale + info.cameraPos.y;
+    planets.m_moon.m_position.z = cosTheta * scale + info.cameraPos.z;
+    planets.m_moon.m_scale = DayNight::InterpTable(s_moonScale, 4, info.dayProgression) * planets.m_moon.m_baseScale;
     DayNight::g_moonGlare.m_scaleRange.l = planets.m_moon.m_scale;
     DayNight::g_moonGlare.m_position = planets.m_moon.m_position;
     DayNight::g_moonGlare.m_scaleRange.h = planets.m_moon.m_scale;
 
-    int32_t day = CMath::fint_(info.m_day * 65536.0f - 0.5f);
-    int32_t progression = CMath::fint_(info.m_dayProgression * 65536.0f - 0.5f);
+    int32_t day = CMath::fint_(info.day * 65536.0f - 0.5f);
+    int32_t progression = CMath::fint_(info.dayProgression * 65536.0f - 0.5f);
     int32_t total = progression + day;
-    int32_t cycleStart = CMath::fint_(floorf((info.m_day + info.m_dayProgression) / planets.m_moon2.m_period) * planets.m_moon2.m_period * 65536.0f - 0.5f);
+    int32_t cycleStart = CMath::fint_(floorf((info.day + info.dayProgression) / planets.m_moon2.m_period) * planets.m_moon2.m_period * 65536.0f - 0.5f);
 
     if (cycleStart >= total) {
         cycleStart = total;
@@ -1245,26 +1245,26 @@ void DayNight::SetPlanets() {
     x = cosPhi * sinTheta;
     y = sinTheta * sinPhi;
     scale = 12.0f / sqrtf(y * y + x * x + cosTheta * cosTheta);
-    planets.m_moon2.m_position.x = x * scale + info.m_cameraPos.x;
-    planets.m_moon2.m_position.y = y * scale + info.m_cameraPos.y;
-    planets.m_moon2.m_position.z = cosTheta * scale + info.m_cameraPos.z;
+    planets.m_moon2.m_position.x = x * scale + info.cameraPos.x;
+    planets.m_moon2.m_position.y = y * scale + info.cameraPos.y;
+    planets.m_moon2.m_position.z = cosTheta * scale + info.cameraPos.z;
     planets.m_moon2.m_scale = DayNight::InterpTable(s_moonScale, 4, cycle) * planets.m_moon2.m_baseScale;
 
-    float time = info.m_dayProgression;
+    float time = info.dayProgression;
 
     if (time >= SUNRISE && time < NOON) {
-        info.m_sunMoonPath = (time - SUNRISE) * 3.6923077f;
+        info.sunMoonPath = (time - SUNRISE) * 3.6923077f;
         return;
     }
 
     if (time >= NOON && time < SUNSET) {
-        info.m_sunMoonPath = 1.0f - (time - NOON) * 2.5263159f;
+        info.sunMoonPath = 1.0f - (time - NOON) * 2.5263159f;
     } else if (time >= MOONRISE && time < DAYEND) {
-        info.m_sunMoonPath = (time - MOONRISE) * 12.000003f;
+        info.sunMoonPath = (time - MOONRISE) * 12.000003f;
     } else if (time >= MIDNIGHT && time < MOONSET) {
-        info.m_sunMoonPath = 1.0f - time * 6.0f;
+        info.sunMoonPath = 1.0f - time * 6.0f;
     } else {
-        info.m_sunMoonPath = 0.0f;
+        info.sunMoonPath = 0.0f;
     }
 }
 
@@ -1272,9 +1272,9 @@ void DayNight::SetPlanets() {
 // OFFSET: 0x007EF920
 void DayNight::DNClouds::WorldToTexture(const C3Vector* world, C2Vector* uv) {
     C3Vector dir;
-    dir.x = world->x - DayNight::g_dnInfo.m_cameraPos.x;
-    dir.y = world->y - DayNight::g_dnInfo.m_cameraPos.y;
-    dir.z = static_cast<float>(world->z - DayNight::g_dnInfo.m_cameraPos.z - -cos(0.7853981852531433));
+    dir.x = world->x - DayNight::g_dnInfo.cameraPos.x;
+    dir.y = world->y - DayNight::g_dnInfo.cameraPos.y;
+    dir.z = static_cast<float>(world->z - DayNight::g_dnInfo.cameraPos.z - -cos(0.7853981852531433));
 
     C3Vector up(0.0f, 0.0f, 1.0f);
     float angle = static_cast<float>(acos((dir.x * up.x + dir.y * up.y + dir.z * up.z) / (sqrt(dir.SquaredMag()) * sqrt(up.SquaredMag()))));
@@ -1333,13 +1333,13 @@ void DayNight::DNClouds::SetupBumpMap(C3Vector* shadeColor, C3Vector* sunColor, 
     DNInfo& info = DayNight::g_dnInfo;
     C3Vector light;
 
-    if (info.m_dayProgression < 0.2013889f || info.m_dayProgression > 0.9236111f) {
+    if (info.dayProgression < 0.2013889f || info.dayProgression > 0.9236111f) {
         light = DayNight::g_planets.m_moon.m_position;
     } else {
         light = DayNight::g_planets.m_sun.m_position;
     }
 
-    C3Vector dir(light.x - info.m_cameraPos.x, light.y - info.m_cameraPos.y, light.z - info.m_cameraPos.z);
+    C3Vector dir(light.x - info.cameraPos.x, light.y - info.cameraPos.y, light.z - info.cameraPos.z);
     C3Vector origin(0.0f, 0.0f, 0.0f);
     C3Vector hit(0.0f, 0.0f, 0.0f);
     C2Vector uv(0.0f, 0.0f);
@@ -1347,22 +1347,22 @@ void DayNight::DNClouds::SetupBumpMap(C3Vector* shadeColor, C3Vector* sunColor, 
     DayNight::DNClouds::Collide(origin, &dir, &hit);
     this->WorldToTexture(&hit, &uv);
 
-    info.m_cloudSun = uv;
+    info.cloudSun = uv;
     float inv = 1.0f / this->m_size;
-    info.m_cloudSun.x = inv * uv.x;
-    info.m_cloudSun.y = inv * info.m_cloudSun.y;
+    info.cloudSun.x = inv * uv.x;
+    info.cloudSun.y = inv * info.cloudSun.y;
 
     sunPos->x = uv.x;
     sunPos->y = uv.y;
     sunPos->z = 64.0f;
 
-    *shadeColor = C3Vector(info.m_bands.m_sunCloudColors[2]);
-    *sunColor = C3Vector(info.m_bands.m_sunCloudColors[1]);
-    *baseColor = C3Vector(info.m_bands.m_sunCloudColors[3]);
+    *shadeColor = C3Vector(info.bands.sunCloudColors[2]);
+    *sunColor = C3Vector(info.bands.sunCloudColors[1]);
+    *baseColor = C3Vector(info.bands.sunCloudColors[3]);
 
-    *intensity = DayNight::InterpTable(s_cloudLightCurve, 8, info.m_dayProgression) * *intensity;
-    sunPos->z = info.m_stormBlend * 192.0f + sunPos->z;
-    *intensity = (1.0f - info.m_stormBlend * 0.75f) * *intensity;
+    *intensity = DayNight::InterpTable(s_cloudLightCurve, 8, info.dayProgression) * *intensity;
+    sunPos->z = info.stormBlend * 192.0f + sunPos->z;
+    *intensity = (1.0f - info.stormBlend * 0.75f) * *intensity;
 }
 
 // VERIFY: 7ce3f2fa manual
@@ -1400,13 +1400,13 @@ void DayNight::DNClouds::UpdateTextureAnimation() {
         return;
     }
 
-    if (info.m_skybox && info.m_skyboxWeight > 0.99f) {
+    if (info.skybox && info.skyboxWeight > 0.99f) {
         this->m_fullUpdate = 0;
         return;
     }
 
     for (int32_t i = 0; i < 3; i++) {
-        if (info.m_blendSkybox[i] && info.m_blendSkyboxWeight[i] > 0.99f && !info.m_blendSkyboxFlags[i]) {
+        if (info.blendSkybox[i] && info.blendSkyboxWeight[i] > 0.99f && !info.blendSkyboxFlags[i]) {
             this->m_fullUpdate = 0;
             return;
         }
@@ -1419,9 +1419,9 @@ void DayNight::DNClouds::UpdateTextureAnimation() {
         this->m_rowsPerUpdate = this->m_size;
     }
 
-    this->m_animTime += info.m_deltaSec;
+    this->m_animTime += info.deltaSec;
 
-    float density = info.m_bands.m_cloudDensity;
+    float density = info.bands.cloudDensity;
 
     if (this->m_densityOverride != 0.0f) {
         density = this->m_densityOverride;
@@ -1646,7 +1646,7 @@ void DayNight::DNSky::SetColors() {
     DNInfo& info = DayNight::g_dnInfo;
     CImVector* colors = this->m_clrVerts.m_data;
     CImVector ramp[6] = {};
-    float highlight = DayNight::InterpTable(s_highlightCurve, 6, info.m_dayProgression) * info.m_bands.m_highlightSky;
+    float highlight = DayNight::InterpTable(s_highlightCurve, 6, info.dayProgression) * info.bands.highlightSky;
 
     if (DayNight::s_lightFlags & DayNight::LIGHT_FLAG_GLOW) {
         for (int32_t i = 0; i < 6; i++) {
@@ -1654,23 +1654,23 @@ void DayNight::DNSky::SetColors() {
             CImVector glow = s_glowColor;
 
             if (fraction) {
-                info.m_bands.m_skyColors[i].InterpColor(fraction, &glow);
+                info.bands.skyColors[i].InterpColor(fraction, &glow);
             }
         }
     }
 
     for (int32_t i = 0; i < 5; i++) {
         CImVector color;
-        DayNight::ColorLerpBytes(&color, &info.m_bands.m_skyColors[1 + i], &info.m_bands.m_skyColors[1], highlight);
+        DayNight::ColorLerpBytes(&color, &info.bands.skyColors[1 + i], &info.bands.skyColors[1], highlight);
         ramp[1 + i] = color;
     }
 
-    *colors++ = DayNight::DarkenColor(info.m_bands.m_skyColors[0], 1.0f);
+    *colors++ = DayNight::DarkenColor(info.bands.skyColors[0], 1.0f);
 
     float step = -1.0f / static_cast<int32_t>(this->m_sphThetaTess);
 
     for (int32_t row = 1; row <= 4; row++) {
-        float angle = info.m_faceAngle * 0.15915494f + 0.25f;
+        float angle = info.faceAngle * 0.15915494f + 0.25f;
 
         if (angle > 1.0f) {
             angle -= 1.0f;
@@ -1685,16 +1685,16 @@ void DayNight::DNSky::SetColors() {
             CImVector color;
 
             if (face >= 0.0f) {
-                DayNight::ColorLerpBytes(&color, &info.m_bands.m_skyColors[row], &ramp[row], (1.0f - face) * highlight);
+                DayNight::ColorLerpBytes(&color, &info.bands.skyColors[row], &ramp[row], (1.0f - face) * highlight);
             } else {
                 CImVector dark;
-                DayNight::ColorLerpBytes(&dark, &ramp[row], &info.m_bands.m_skyColors[0], highlight * 0.7f);
+                DayNight::ColorLerpBytes(&dark, &ramp[row], &info.bands.skyColors[0], highlight * 0.7f);
                 DayNight::ColorLerpBytes(&color, &ramp[row], &dark, -face * highlight);
             }
 
-            if (info.m_flashBlend) {
-                CImVector flash = info.m_flashColor;
-                color.InterpColor(info.m_flashBlend, &flash);
+            if (info.flashBlend) {
+                CImVector flash = info.flashColor;
+                color.InterpColor(info.flashBlend, &flash);
             }
 
             *colors++ = color;
@@ -1702,22 +1702,22 @@ void DayNight::DNSky::SetColors() {
         }
     }
 
-    CImVector fog = info.m_bands.m_skyColors[5];
+    CImVector fog = info.bands.skyColors[5];
 
-    if (info.m_flashBlend) {
-        CImVector flash = info.m_flashColor;
-        fog.InterpColor(info.m_flashBlend, &flash);
+    if (info.flashBlend) {
+        CImVector flash = info.flashColor;
+        fog.InterpColor(info.flashBlend, &flash);
     }
 
     for (int32_t i = 0; i < static_cast<int32_t>(this->m_sphThetaTess); i++) {
         *colors++ = fog;
     }
 
-    fog = info.m_bands.m_skyColors[5];
+    fog = info.bands.skyColors[5];
 
-    if (info.m_flashBlend) {
-        CImVector flash = info.m_flashColor;
-        fog.InterpColor(info.m_flashBlend, &flash);
+    if (info.flashBlend) {
+        CImVector flash = info.flashColor;
+        fog.InterpColor(info.flashBlend, &flash);
     }
 
     *colors = fog;
@@ -1774,7 +1774,7 @@ void DayNight::DrawSky(DNOverrideSky* sky, float weight) {
 void DayNight::RenderSky(CPortalView* view) {
     DNInfo& info = DayNight::g_dnInfo;
 
-    if (!info.m_showSky) {
+    if (!info.showSky) {
         return;
     }
 
@@ -1803,14 +1803,14 @@ void DayNight::RenderSky(CPortalView* view) {
 
     bool drawObjects = true;
 
-    if (info.m_skybox && info.m_skybox->m_model && info.m_skybox->m_model->IsDrawable(0, 0) && info.m_skyboxWeight > 0.99f) {
+    if (info.skybox && info.skybox->m_model && info.skybox->m_model->IsDrawable(0, 0) && info.skyboxWeight > 0.99f) {
         drawObjects = false;
     }
 
     for (int32_t i = 0; i < 3; i++) {
-        DNOverrideSky* sky = info.m_blendSkybox[i];
+        DNOverrideSky* sky = info.blendSkybox[i];
 
-        if (sky && sky->m_model && sky->m_model->IsDrawable(0, 0) && info.m_blendSkyboxWeight[i] > 0.99f && !info.m_blendSkyboxFlags[i]) {
+        if (sky && sky->m_model && sky->m_model->IsDrawable(0, 0) && info.blendSkyboxWeight[i] > 0.99f && !info.blendSkyboxFlags[i]) {
             drawObjects = false;
         }
     }
@@ -1832,19 +1832,19 @@ void DayNight::RenderSky(CPortalView* view) {
         int32_t minutes = g_clientGameTime.GetHourAndMinutes();
 
         for (int32_t i = 0; i < 3; i++) {
-            DayNight::SyncSkyAnimWithTime(info.m_blendSkybox[i], minutes);
+            DayNight::SyncSkyAnimWithTime(info.blendSkybox[i], minutes);
         }
 
-        DayNight::SyncSkyAnimWithTime(info.m_skybox, minutes);
+        DayNight::SyncSkyAnimWithTime(info.skybox, minutes);
 
-        if (!info.m_skybox || info.m_skyboxWeight < 1.0f) {
+        if (!info.skybox || info.skyboxWeight < 1.0f) {
             for (int32_t i = 0; i < 3; i++) {
-                DayNight::DrawSky(info.m_blendSkybox[i], info.m_blendSkyboxWeight[i]);
+                DayNight::DrawSky(info.blendSkybox[i], info.blendSkyboxWeight[i]);
             }
         }
 
-        if (info.m_skybox && info.m_skyboxWeight > 0.0f) {
-            DayNight::DrawSky(info.m_skybox, info.m_skyboxWeight);
+        if (info.skybox && info.skyboxWeight > 0.0f) {
+            DayNight::DrawSky(info.skybox, info.skyboxWeight);
         }
     }
 
@@ -1881,36 +1881,36 @@ void DayNight::LightQueue::Push(LightQE entry) {
 // VERIFY: e8928dc7 auto
 // OFFSET: 0x007F0E70
 DayNight::DNInfo::DNInfo() {
-    this->m_timeOfDay = 0;
-    this->m_dayProgression = 0.0f;
-    this->m_day = 0.0f;
-    this->m_faceAngle = 0.0f;
-    this->m_farClip = 0.0f;
-    this->m_timeSec = 0.0f;
-    this->m_deltaSec = 0.0f;
-    this->m_weatherIntensity = 0.0f;
-    this->m_flashBlend = 0;
-    this->m_overrideLightParamsId = 0;
-    this->m_skybox = nullptr;
-    this->m_skyboxWeight = 0.0f;
+    this->timeOfDay = 0;
+    this->dayProgression = 0.0f;
+    this->day = 0.0f;
+    this->faceAngle = 0.0f;
+    this->farClip = 0.0f;
+    this->timeSec = 0.0f;
+    this->deltaSec = 0.0f;
+    this->weatherIntensity = 0.0f;
+    this->flashBlend = 0;
+    this->overrideLightParamsId = 0;
+    this->skybox = nullptr;
+    this->skyboxWeight = 0.0f;
 
     for (int32_t i = 0; i < 3; i++) {
-        this->m_blendSkybox[i] = nullptr;
-        this->m_blendSkyboxWeight[i] = 0.0f;
-        this->m_blendSkyboxFlags[i] = 0;
+        this->blendSkybox[i] = nullptr;
+        this->blendSkyboxWeight[i] = 0.0f;
+        this->blendSkyboxFlags[i] = 0;
     }
 
-    this->m_stormBlend = 0.0f;
-    this->m_interiorFogBlend = 0.0f;
-    this->m_interiorMapObjDef = nullptr;
-    this->m_showSky = 0;
-    this->m_sunMoonPath = 0.0f;
-    this->m_curve0 = 0.0f;
-    this->m_curve1 = 0.0f;
-    this->m_nearLightCount = 0;
+    this->stormBlend = 0.0f;
+    this->interiorFogBlend = 0.0f;
+    this->interiorMapObjDef = nullptr;
+    this->showSky = 0;
+    this->sunMoonPath = 0.0f;
+    this->curve0 = 0.0f;
+    this->curve1 = 0.0f;
+    this->nearLightCount = 0;
 
     for (int32_t i = 0; i < 5; i++) {
-        this->m_nearLightBlend[i] = 0.0f;
+        this->nearLightBlend[i] = 0.0f;
     }
 }
 
@@ -1923,9 +1923,9 @@ void DayNight::DNClouds::Update() {
 // VERIFY: d35f80ed manual
 // OFFSET: 0x007F1070
 void DayNight::ResetFogAccumulators(bool updateClouds) {
-    DayNight::g_dnInfo.m_interiorFogBlend = 0.0f;
-    DayNight::g_dnInfo.m_interiorMapObjDef = nullptr;
-    DayNight::g_dnInfo.m_interiorGroups.m_count = 0;
+    DayNight::g_dnInfo.interiorFogBlend = 0.0f;
+    DayNight::g_dnInfo.interiorMapObjDef = nullptr;
+    DayNight::g_dnInfo.interiorGroups.m_count = 0;
 
     if (updateClouds) {
         DayNight::g_clouds.m_fullUpdate = 1;
@@ -1976,19 +1976,19 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
     uint32_t params[2] = { 32, 32 };
     LightQueue queue(params);
 
-    if (DayNight::g_dnInfo.m_nearLightCount) {
+    if (DayNight::g_dnInfo.nearLightCount) {
         if (s_useZoneLights) {
-            for (int32_t i = 0; i < static_cast<int32_t>(DayNight::g_dnInfo.m_nearLightCount); i++) {
-                DayNight::BlendZoneLight(light, DayNight::g_dnInfo.m_nearLight[i], underwater, 1.0f, DayNight::g_dnInfo.m_nearLightBlend[i]);
+            for (int32_t i = 0; i < static_cast<int32_t>(DayNight::g_dnInfo.nearLightCount); i++) {
+                DayNight::BlendZoneLight(light, DayNight::g_dnInfo.nearLight[i], underwater, 1.0f, DayNight::g_dnInfo.nearLightBlend[i]);
             }
         }
 
         for (int32_t i = 0; i < 5; i++) {
-            DayNight::g_dnInfo.m_nearLight[i] = nullptr;
-            DayNight::g_dnInfo.m_nearLightBlend[i] = 0.0f;
+            DayNight::g_dnInfo.nearLight[i] = nullptr;
+            DayNight::g_dnInfo.nearLightBlend[i] = 0.0f;
         }
 
-        DayNight::g_dnInfo.m_nearLightCount = 0;
+        DayNight::g_dnInfo.nearLightCount = 0;
     }
 
     if (s_useAreaLights) {
@@ -2000,15 +2000,15 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
             }
 
             C3Vector position = GetLightPosition(areaLight);
-            float dx = DayNight::g_dnInfo.m_lightRefPos.x - position.x;
-            float dy = DayNight::g_dnInfo.m_lightRefPos.y - position.y;
-            float dz = DayNight::g_dnInfo.m_lightRefPos.z - position.z;
+            float dx = DayNight::g_dnInfo.lightRefPos.x - position.x;
+            float dy = DayNight::g_dnInfo.lightRefPos.y - position.y;
+            float dz = DayNight::g_dnInfo.lightRefPos.z - position.z;
             float distanceSq = dx * dx + dz * dz + dy * dy;
 
             if ((*areaLight)->m_gameFalloff.h * (*areaLight)->m_gameFalloff.h > distanceSq) {
                 LightQE entry;
-                entry.m_key = distanceSq;
-                entry.m_light = areaLight;
+                entry.key = distanceSq;
+                entry.light = areaLight;
                 queue.Push(entry);
             }
         }
@@ -2016,7 +2016,7 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
 
     while (!queue.Empty()) {
         LightQE entry = queue.Pop();
-        DayNight::BlendAreaLight(light, *entry.m_light, underwater, 1.0f);
+        DayNight::BlendAreaLight(light, *entry.light, underwater, 1.0f);
     }
 
     uint32_t count = s_areaLightOverrides.m_count;
@@ -2038,9 +2038,9 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
         const LightRec* overrideLight = override->m_light;
 
         if (override->m_fade > 0.0f) {
-            float dx = DayNight::g_dnInfo.m_lightRefPos.x - overrideLight->m_gameCoords[0];
-            float dy = DayNight::g_dnInfo.m_lightRefPos.y - overrideLight->m_gameCoords[1];
-            float dz = DayNight::g_dnInfo.m_lightRefPos.z - overrideLight->m_gameCoords[2];
+            float dx = DayNight::g_dnInfo.lightRefPos.x - overrideLight->m_gameCoords[0];
+            float dy = DayNight::g_dnInfo.lightRefPos.y - overrideLight->m_gameCoords[1];
+            float dz = DayNight::g_dnInfo.lightRefPos.z - overrideLight->m_gameCoords[2];
 
             if (overrideLight->m_gameFalloff.h * overrideLight->m_gameFalloff.h > dx * dx + dy * dy + dz * dz) {
                 DayNight::BlendAreaLight(light, overrideLight, underwater, override->m_fade);
@@ -2063,26 +2063,26 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
 // OFFSET: 0x007F16F0
 void DayNight::UpdateFog() {
     DNInfo& info = DayNight::g_dnInfo;
-    float end = info.m_farClip;
+    float end = info.farClip;
 
     if (s_fogOverride) {
         if (s_overrideFogEnd < end) {
             end = s_overrideFogEnd;
         }
 
-        info.m_fog.m_end = end;
-        info.m_fog.m_color = s_overrideFogColor;
-        info.m_fog.m_start = end * s_overrideFogStart;
-        info.m_fog.m_density = s_overrideFogRate;
+        info.fog.end = end;
+        info.fog.color = s_overrideFogColor;
+        info.fog.start = end * s_overrideFogStart;
+        info.fog.density = s_overrideFogRate;
     } else {
-        if (info.m_bands.m_fogEnd < end) {
-            end = info.m_bands.m_fogEnd;
+        if (info.bands.FogEnd < end) {
+            end = info.bands.FogEnd;
         }
 
-        info.m_fog.m_end = end;
-        info.m_fog.m_color = info.m_bands.m_skyColors[5];
-        info.m_fog.m_start = end * info.m_bands.m_fogStartMul;
-        info.m_fog.m_density = info.m_bands.m_fogRate;
+        info.fog.end = end;
+        info.fog.color = info.bands.skyColors[5];
+        info.fog.start = end * info.bands.fogStartMul;
+        info.fog.density = info.bands.fogRate;
     }
 
     SMOFog fog;
@@ -2108,44 +2108,44 @@ void DayNight::UpdateFog() {
             int32_t flags = liquid->m_flags;
             underwater = 1;
 
-            if ((flags & LIQUID_TYPE_FLAG_WMO_FOG_CONTROL) && !(fog.m_flags & SMOFog::F_ALLOW_UNDERWATER_FOG)) {
+            if ((flags & LIQUID_TYPE_FLAG_WMO_FOG_CONTROL) && !(fog.flags & SMOFog::F_ALLOW_UNDERWATER_FOG)) {
                 underwater = 0;
             }
 
-            if (((flags & LIQUID_TYPE_FLAG_WMO_FOG_CONTROL_SLIME) && !(fog.m_flags & SMOFog::F_ALLOW_SLIME_FOG)) || !underwater) {
+            if (((flags & LIQUID_TYPE_FLAG_WMO_FOG_CONTROL_SLIME) && !(fog.flags & SMOFog::F_ALLOW_SLIME_FOG)) || !underwater) {
                 apply = false;
             }
         }
 
         if (apply) {
-            DayNight::ApplyFogSettings(underwater ? &fog.m_fogs.m_fog[SMOFog::UWFOG] : &fog.m_fogs.m_fog[SMOFog::FOG]);
+            DayNight::ApplyFogSettings(underwater ? &fog.fogs.fog[SMOFog::UWFOG] : &fog.fogs.fog[SMOFog::FOG]);
 
             if (underwater && liquid && (liquid->m_flags & LIQUID_TYPE_FLAG_NO_INTERIOR_FOG_BLEND)) {
-                info.m_fog.m_end = info.m_fogGroup.m_end;
-                info.m_fog.m_color = info.m_fogGroup.m_color;
-                info.m_fog.m_start = info.m_fogGroup.m_start;
-                info.m_fog.m_density = info.m_fogGroup.m_density;
+                info.fog.end = info.fogGroup.end;
+                info.fog.color = info.fogGroup.color;
+                info.fog.start = info.fogGroup.start;
+                info.fog.density = info.fogGroup.density;
             }
         } else {
-            info.m_fogGroup.m_start = info.m_fog.m_start;
-            info.m_fogGroup.m_color = info.m_fog.m_color;
-            info.m_fogGroup.m_end = info.m_fog.m_end;
-            info.m_fogGroup.m_density = info.m_fog.m_density;
+            info.fogGroup.start = info.fog.start;
+            info.fogGroup.color = info.fog.color;
+            info.fogGroup.end = info.fog.end;
+            info.fogGroup.density = info.fog.density;
         }
 
-        density = info.m_fog.m_density;
+        density = info.fog.density;
 
         if (found) {
-            info.m_interiorMapObjDef = mapObjDef;
+            info.interiorMapObjDef = mapObjDef;
 
-            if (ids != &info.m_interiorGroups) {
-                info.m_interiorGroups.Set(ids->m_count, ids->m_data);
+            if (ids != &info.interiorGroups) {
+                info.interiorGroups.Set(ids->m_count, ids->m_data);
             }
 
-            info.m_interiorGroups.m_chunk = ids->m_chunk;
+            info.interiorGroups.m_chunk = ids->m_chunk;
         }
     } else {
-        density = info.m_fog.m_density;
+        density = info.fog.density;
     }
 
     float blend = distance * 0.04f;
@@ -2156,43 +2156,43 @@ void DayNight::UpdateFog() {
         blend = 1.0f;
     }
 
-    info.m_interiorFogBlend = blend;
-    info.m_interiorMapObjDef = nullptr;
-    info.m_interiorGroups.m_count = 0;
+    info.interiorFogBlend = blend;
+    info.interiorMapObjDef = nullptr;
+    info.interiorGroups.m_count = 0;
 
     float interiorDensity;
 
     if (inside && found) {
-        info.m_fogInterior.m_end = info.m_fog.m_end + (info.m_fogGroup.m_end - info.m_fog.m_end) * blend;
-        info.m_fogInterior.m_start = info.m_fog.m_start + (info.m_fogGroup.m_start - info.m_fog.m_start) * blend;
-        info.m_fogInterior.m_density = density + (info.m_fogGroup.m_density - density) * blend;
-        info.m_fogInterior.m_color = DayNight::InterpColor(info.m_fog.m_color, info.m_fogGroup.m_color, blend);
-        info.m_fog.m_end = info.m_fogInterior.m_end;
-        info.m_fog.m_start = info.m_fogInterior.m_start;
-        density = info.m_fogInterior.m_density;
-        info.m_fog.m_density = density;
+        info.fogInterior.end = info.fog.end + (info.fogGroup.end - info.fog.end) * blend;
+        info.fogInterior.start = info.fog.start + (info.fogGroup.start - info.fog.start) * blend;
+        info.fogInterior.density = density + (info.fogGroup.density - density) * blend;
+        info.fogInterior.color = DayNight::InterpColor(info.fog.color, info.fogGroup.color, blend);
+        info.fog.end = info.fogInterior.end;
+        info.fog.start = info.fogInterior.start;
+        density = info.fogInterior.density;
+        info.fog.density = density;
         interiorDensity = density;
     } else {
-        info.m_fogInterior.m_color = info.m_fog.m_color;
-        info.m_fogInterior.m_start = info.m_fog.m_start;
-        info.m_fogInterior.m_end = info.m_fog.m_end;
-        info.m_fogInterior.m_density = density;
+        info.fogInterior.color = info.fog.color;
+        info.fogInterior.start = info.fog.start;
+        info.fogInterior.end = info.fog.end;
+        info.fogInterior.density = density;
         interiorDensity = density;
     }
 
     if (s_fogMode == 1 && liquidStatus) {
-        info.m_fog.m_density = density * 2.0f;
-        info.m_fogInterior.m_density = 2.0f * interiorDensity;
+        info.fog.density = density * 2.0f;
+        info.fogInterior.density = 2.0f * interiorDensity;
     }
 
     if (DayNight::s_lightFlags & DayNight::LIGHT_FLAG_ECLIPSE) {
-        ApplyFogEclipse(&info.m_fog);
-        ApplyFogEclipse(&info.m_fogInterior);
+        ApplyFogEclipse(&info.fog);
+        ApplyFogEclipse(&info.fogInterior);
     }
 
     if (DayNight::s_lightFlags & DayNight::LIGHT_FLAG_GLOW) {
-        if (info.m_timeSec <= s_glowEndTime) {
-            float fade = 1.0f / static_cast<float>(CMath::exp2_((info.m_timeSec - s_glowStartTime) / s_glowDuration * 7.2134752f));
+        if (info.timeSec <= s_glowEndTime) {
+            float fade = 1.0f / static_cast<float>(CMath::exp2_((info.timeSec - s_glowStartTime) / s_glowDuration * 7.2134752f));
 
             if (fade < 0.0f) {
                 fade = 0.0f;
@@ -2201,8 +2201,8 @@ void DayNight::UpdateFog() {
             }
 
             DayNight::s_glowBlend = 1.0f - fade;
-            ApplyFogColorBlend(&info.m_fog);
-            ApplyFogColorBlend(&info.m_fogInterior);
+            ApplyFogColorBlend(&info.fog);
+            ApplyFogColorBlend(&info.fogInterior);
         } else {
             DayNight::s_lightFlags &= ~DayNight::LIGHT_FLAG_GLOW;
         }
@@ -2290,10 +2290,10 @@ void DayNight::UnloadMap() {
     }
 
     s_skyScene = nullptr;
-    DayNight::g_dnInfo.m_skybox = nullptr;
-    DayNight::g_dnInfo.m_blendSkybox[0] = nullptr;
-    DayNight::g_dnInfo.m_blendSkybox[1] = nullptr;
-    DayNight::g_dnInfo.m_blendSkybox[2] = nullptr;
+    DayNight::g_dnInfo.skybox = nullptr;
+    DayNight::g_dnInfo.blendSkybox[0] = nullptr;
+    DayNight::g_dnInfo.blendSkybox[1] = nullptr;
+    DayNight::g_dnInfo.blendSkybox[2] = nullptr;
 
     for (uint32_t i = 0; i < s_areaLightOverrides.m_count; i++) {
         LightRec* light = s_areaLightOverrides.m_data[i].m_light;
@@ -2456,33 +2456,33 @@ void DayNight::LoadMap(int32_t mapId) {
     STORM_ASSERT(s_areaLightOverrides.Count() == 0);
 
     DNInfo& info = DayNight::g_dnInfo;
-    info.m_dayProgression = 0.0f;
-    info.m_day = 0.0f;
-    info.m_timeOfDay = 0;
-    info.m_playerPos = C3Vector();
-    info.m_cameraPos = C3Vector();
-    info.m_faceAngle = 0.0f;
-    info.m_lightRefPos = C3Vector();
-    info.m_farClip = 0.0f;
-    info.m_timeSec = 0.0f;
-    info.m_deltaSec = 0.0f;
-    info.m_weatherIntensity = 0.0f;
-    info.m_skyboxWeight = 0.0f;
-    info.m_cameraDir = C3Vector();
-    info.m_flashBlend = 0;
-    info.m_flashColor = CImVector();
-    info.m_overrideLightParamsId = -1;
-    info.m_skybox = nullptr;
+    info.dayProgression = 0.0f;
+    info.day = 0.0f;
+    info.timeOfDay = 0;
+    info.playerPos = C3Vector();
+    info.cameraPos = C3Vector();
+    info.faceAngle = 0.0f;
+    info.lightRefPos = C3Vector();
+    info.farClip = 0.0f;
+    info.timeSec = 0.0f;
+    info.deltaSec = 0.0f;
+    info.weatherIntensity = 0.0f;
+    info.skyboxWeight = 0.0f;
+    info.cameraDir = C3Vector();
+    info.flashBlend = 0;
+    info.flashColor = CImVector();
+    info.overrideLightParamsId = -1;
+    info.skybox = nullptr;
 
     for (int32_t i = 0; i < 3; i++) {
-        info.m_blendSkybox[i] = nullptr;
-        info.m_blendSkyboxWeight[i] = 0.0f;
-        info.m_blendSkyboxFlags[i] = 0;
+        info.blendSkybox[i] = nullptr;
+        info.blendSkyboxWeight[i] = 0.0f;
+        info.blendSkyboxFlags[i] = 0;
     }
 
-    info.m_interiorFogBlend = 0.0f;
-    info.m_interiorMapObjDef = nullptr;
-    info.m_interiorGroups.m_count = 0;
+    info.interiorFogBlend = 0.0f;
+    info.interiorMapObjDef = nullptr;
+    info.interiorGroups.m_count = 0;
 
     DayNight::g_sky.GenSphere(1.0f);
     DayNight::g_clouds.SetLOD(0, 0);
@@ -2510,8 +2510,8 @@ void DayNight::LoadMap(int32_t mapId) {
     DayNight::g_planets.m_moon2.m_baseScale = 1.0f;
     DayNight::g_planets.m_moon2.m_period = 1.7f;
     DayNight::g_stars.Initialize();
-    info.m_showSky = 1;
-    info.m_flashBlend = 0;
+    info.showSky = 1;
+    info.flashBlend = 0;
     DayNight::s_lightFlags = 0;
     s_cvSkyCloudLOD = CVar::Register("SkyCloudLOD", nullptr, CVAR_FLAGS::CVAR_NONE, "0", CWorldParam::CloudLODCallback, 1, false, nullptr, false);
     ConsoleCommandRegister("SkySunGlare", SkySunGlare, CATEGORY_GRAPHICS, "0, 1");
@@ -2561,89 +2561,89 @@ void DayNight::SetColors() {
     bool liquidLight = rec && rec->m_lightID != 0;
 
     for (int32_t i = 0; i < 3; i++) {
-        info.m_blendSkyboxWeight[i] = 0.0f;
-        info.m_blendSkybox[i] = nullptr;
-        info.m_blendSkyboxFlags[i] = 0;
+        info.blendSkyboxWeight[i] = 0.0f;
+        info.blendSkybox[i] = nullptr;
+        info.blendSkyboxFlags[i] = 0;
     }
 
-    info.m_skyboxWeight = 0.0f;
-    info.m_skybox = nullptr;
+    info.skyboxWeight = 0.0f;
+    info.skybox = nullptr;
 
     if (DayNight::g_areaLights.m_count) {
         if (liquidStatus && liquidLight) {
             if (rec) {
                 STORM_ASSERT(rec->m_lightID);
                 const LightParamsRec* params = g_lightParamsDB.GetRecord(rec->m_lightID);
-                float progression = info.m_dayProgression * 2880.0f;
-                DayNight::CalcColors(CMath::fint_(progression - 0.5f), &info.m_bands, params);
+                float progression = info.dayProgression * 2880.0f;
+                DayNight::CalcColors(CMath::fint_(progression - 0.5f), &info.bands, params);
             }
         } else {
             CurrentLight light;
-            float progression = info.m_dayProgression * 2880.0f;
+            float progression = info.dayProgression * 2880.0f;
             int32_t time = CMath::fint_(progression - 0.5f);
             const LightParamsRec* params = DayNight::GetLightParams(DayNight::g_areaLights.m_data[0], liquidStatus != 0);
             DayNight::CalcColors(time, &light, params);
 
-            if (info.m_stormBlend > 0.0f) {
+            if (info.stormBlend > 0.0f) {
                 CurrentLight storm;
-                progression = info.m_dayProgression * 2880.0f;
+                progression = info.dayProgression * 2880.0f;
                 time = CMath::fint_(progression - 0.5f);
                 params = DayNight::GetLightParams(DayNight::g_areaLights.m_data[0], (liquidStatus != 0) + 2);
                 DayNight::CalcColors(time, &storm, params);
-                DayNight::BlendColors(&light, &storm, info.m_stormBlend);
+                DayNight::BlendColors(&light, &storm, info.stormBlend);
             }
 
             DayNight::DoAreaLights(&light, liquidStatus);
 
             const LightParamsRec* override;
 
-            if (info.m_overrideLightParamsId == -1 || !(override = DayNight::GetLightParams(DayNight::g_areaLights.m_data[0], info.m_overrideLightParamsId))) {
-                info.m_bands = light;
+            if (info.overrideLightParamsId == -1 || !(override = DayNight::GetLightParams(DayNight::g_areaLights.m_data[0], info.overrideLightParamsId))) {
+                info.bands = light;
             } else {
-                progression = info.m_dayProgression * 2880.0f;
-                DayNight::CalcColors(CMath::fint_(progression - 0.5f), &info.m_bands, override);
-                info.m_bands.m_glow = light.m_glow;
-                info.m_bands.m_waterShallowAlpha = light.m_waterShallowAlpha;
-                info.m_bands.m_cloudTypeId = light.m_cloudTypeId;
-                info.m_bands.m_waterDeepAlpha = light.m_waterDeepAlpha;
-                info.m_bands.m_cloudWeight = light.m_cloudWeight;
-                info.m_bands.m_oceanShallowAlpha = light.m_oceanShallowAlpha;
-                info.m_bands.m_skyboxes[0].m_weight = light.m_skyboxes[0].m_weight;
-                info.m_bands.m_oceanDeepAlpha = light.m_oceanDeepAlpha;
-                info.m_bands.m_skyboxes[0].m_id = light.m_skyboxes[0].m_id;
-                info.m_bands.m_skyboxes[1].m_id = light.m_skyboxes[1].m_id;
-                info.m_bands.m_skyboxes[2].m_id = light.m_skyboxes[2].m_id;
-                info.m_bands.m_skyboxes[1].m_weight = light.m_skyboxes[1].m_weight;
-                info.m_bands.m_skyboxes[2].m_weight = light.m_skyboxes[2].m_weight;
+                progression = info.dayProgression * 2880.0f;
+                DayNight::CalcColors(CMath::fint_(progression - 0.5f), &info.bands, override);
+                info.bands.glow = light.glow;
+                info.bands.waterShallowAlpha = light.waterShallowAlpha;
+                info.bands.cloudTypeId = light.cloudTypeId;
+                info.bands.waterDeepAlpha = light.waterDeepAlpha;
+                info.bands.cloudWeight = light.cloudWeight;
+                info.bands.oceanShallowAlpha = light.oceanShallowAlpha;
+                info.bands.skyboxes[0].m_weight = light.skyboxes[0].m_weight;
+                info.bands.oceanDeepAlpha = light.oceanDeepAlpha;
+                info.bands.skyboxes[0].m_id = light.skyboxes[0].m_id;
+                info.bands.skyboxes[1].m_id = light.skyboxes[1].m_id;
+                info.bands.skyboxes[2].m_id = light.skyboxes[2].m_id;
+                info.bands.skyboxes[1].m_weight = light.skyboxes[1].m_weight;
+                info.bands.skyboxes[2].m_weight = light.skyboxes[2].m_weight;
 
                 const LightSkyboxRec* skybox = g_lightSkyboxDB.GetRecord(override->m_lightSkyboxID);
 
                 if (skybox) {
-                    info.m_skybox = DayNight::GetOverrideSky(skybox->m_name, skybox->m_flags);
-                    info.m_skyboxWeight = 1.0f;
+                    info.skybox = DayNight::GetOverrideSky(skybox->m_name, skybox->m_flags);
+                    info.skyboxWeight = 1.0f;
                 }
             }
         }
     } else {
-        memset(&info.m_bands, 0xFF, sizeof(info.m_bands));
-        info.m_bands.m_fogEnd = 1.0e10f;
-        *reinterpret_cast<uint32_t*>(&info.m_bands.m_ambient) = 0xFF404040;
-        info.m_bands.m_fogStartMul = DEFAULT_FOG_SCALER;
-        info.m_bands.m_cloudTypeId = 0;
-        info.m_bands.m_skyboxes[0].m_id = 0;
-        info.m_bands.m_fogRate = 4.0f;
-        info.m_bands.m_skyboxes[1].m_id = 0;
-        info.m_bands.m_skyboxes[2].m_id = 0;
-        info.m_bands.m_highlightSky = 0.0f;
-        info.m_bands.m_floatBand2 = 0.0f;
-        info.m_bands.m_cloudDensity = 0.0f;
-        info.m_bands.m_floatBand4 = 0.0f;
-        info.m_bands.m_floatBand5 = 0.0f;
-        info.m_bands.m_glow = 0.5f;
-        info.m_bands.m_oceanShallowAlpha = 0.75f;
-        info.m_bands.m_oceanDeepAlpha = 1.0f;
-        info.m_bands.m_waterDeepAlpha = 1.0f;
-        info.m_bands.m_waterShallowAlpha = 0.5f;
+        memset(&info.bands, 0xFF, sizeof(info.bands));
+        info.bands.FogEnd = 1.0e10f;
+        *reinterpret_cast<uint32_t*>(&info.bands.ambient) = 0xFF404040;
+        info.bands.fogStartMul = DEFAULT_FOG_SCALER;
+        info.bands.cloudTypeId = 0;
+        info.bands.skyboxes[0].m_id = 0;
+        info.bands.fogRate = 4.0f;
+        info.bands.skyboxes[1].m_id = 0;
+        info.bands.skyboxes[2].m_id = 0;
+        info.bands.highlightSky = 0.0f;
+        info.bands.floatBand2 = 0.0f;
+        info.bands.cloudDensity = 0.0f;
+        info.bands.floatBand4 = 0.0f;
+        info.bands.floatBand5 = 0.0f;
+        info.bands.glow = 0.5f;
+        info.bands.oceanShallowAlpha = 0.75f;
+        info.bands.oceanDeepAlpha = 1.0f;
+        info.bands.waterDeepAlpha = 1.0f;
+        info.bands.waterShallowAlpha = 0.5f;
     }
 
     DayNight::SetLightColors();
@@ -2660,40 +2660,40 @@ void DayNight::SetColors() {
         float ambientScale = rec->m_ambDarkenIntensity;
         float directScale = rec->m_dirDarkenIntensity;
         float darken = 1.0f - depth / maxDepth - 1.0f;
-        info.m_fog.m_color = DayNight::DarkenColor(info.m_fog.m_color, fogScale * darken + 1.0f);
-        info.m_light1.m_ambient = DayNight::DarkenColor(info.m_light1.m_ambient, darken * ambientScale + 1.0f);
-        info.m_light1.m_diffuse = DayNight::DarkenColor(info.m_light1.m_diffuse, darken * directScale + 1.0f);
+        info.fog.color = DayNight::DarkenColor(info.fog.color, fogScale * darken + 1.0f);
+        info.light1.ambient = DayNight::DarkenColor(info.light1.ambient, darken * ambientScale + 1.0f);
+        info.light1.diffuse = DayNight::DarkenColor(info.light1.diffuse, darken * directScale + 1.0f);
     }
 
     DayNight::g_sky.SetColors();
 
-    CImVector sunColor = info.m_bands.m_sunCloudColors[0];
+    CImVector sunColor = info.bands.sunCloudColors[0];
     DayNight::g_planets.m_sun.m_color = sunColor;
     DayNight::g_sunGlare.m_color = sunColor;
     DayNight::g_planets.m_moon.m_color = sunColor;
     DayNight::g_moonGlare.m_color = sunColor;
 
-    if (info.m_flashBlend != 0.0f) {
-        CImVector flash = info.m_flashColor;
+    if (info.flashBlend != 0.0f) {
+        CImVector flash = info.flashColor;
 
-        if (info.m_flashBlend) {
-            info.m_fog.m_color.InterpColor(info.m_flashBlend, &flash);
+        if (info.flashBlend) {
+            info.fog.color.InterpColor(info.flashBlend, &flash);
         }
 
-        flash = info.m_flashColor;
+        flash = info.flashColor;
 
-        if (info.m_flashBlend) {
-            info.m_light1.m_ambient.InterpColor(info.m_flashBlend, &flash);
+        if (info.flashBlend) {
+            info.light1.ambient.InterpColor(info.flashBlend, &flash);
         }
 
-        flash = info.m_flashColor;
+        flash = info.flashColor;
 
-        if (info.m_flashBlend) {
-            info.m_light1.m_diffuse.InterpColor(info.m_flashBlend, &flash);
+        if (info.flashBlend) {
+            info.light1.diffuse.InterpColor(info.flashBlend, &flash);
         }
 
-        flash = info.m_flashColor;
-        uint8_t blend = info.m_flashBlend;
+        flash = info.flashColor;
+        uint8_t blend = info.flashBlend;
 
         if (blend) {
             DayNight::g_planets.m_sun.m_color.InterpColor(blend, &flash);
@@ -2704,8 +2704,8 @@ void DayNight::SetColors() {
         }
     }
 
-    if (info.m_stormBlend != 0.0f) {
-        uint8_t alpha = CMath::fint_((1.0f - info.m_stormBlend) * 255.0f);
+    if (info.stormBlend != 0.0f) {
+        uint8_t alpha = CMath::fint_((1.0f - info.stormBlend) * 255.0f);
         DayNight::g_planets.m_sun.m_color.a = alpha;
         DayNight::g_sunGlare.m_color.a = alpha;
         DayNight::g_planets.m_moon.m_color.a = alpha;
@@ -2715,7 +2715,7 @@ void DayNight::SetColors() {
 
     uint32_t count = 0;
 
-    for (CurrentLight::SkyboxBlend* blend = info.m_bands.m_skyboxes; blend < info.m_bands.m_skyboxes + 3; blend++) {
+    for (CurrentLight::SkyboxBlend* blend = info.bands.skyboxes; blend < info.bands.skyboxes + 3; blend++) {
         if (count >= 3) {
             break;
         }
@@ -2738,47 +2738,47 @@ void DayNight::SetColors() {
             count = 0;
         }
 
-        info.m_blendSkybox[count] = sky;
-        info.m_blendSkyboxWeight[count] = weight;
-        info.m_blendSkyboxFlags[count] = flags;
+        info.blendSkybox[count] = sky;
+        info.blendSkyboxWeight[count] = weight;
+        info.blendSkyboxFlags[count] = flags;
         count++;
     }
 
     if (count < 3) {
-        info.m_blendSkyboxWeight[count] = 0.0f;
+        info.blendSkyboxWeight[count] = 0.0f;
     }
 
-    info.m_curve0 = DayNight::InterpTable(s_curveTable0, 4, info.m_dayProgression);
-    info.m_curve1 = DayNight::InterpTable(s_curveTable1, 2, info.m_dayProgression);
+    info.curve0 = DayNight::InterpTable(s_curveTable0, 4, info.dayProgression);
+    info.curve1 = DayNight::InterpTable(s_curveTable1, 2, info.dayProgression);
 }
 
 // VERIFY: d95f0d18 auto
 // OFFSET: 0x007F3920
 void DayNight::UpdateLighting() {
     DNInfo& info = DayNight::g_dnInfo;
-    float x = info.m_cameraDir.x;
-    float y = info.m_cameraDir.y;
+    float x = info.cameraDir.x;
+    float y = info.cameraDir.y;
     float angle;
 
     if (x * x + y * y <= 0.0001) {
-        angle = atan2(info.m_cameraDir.z, x);
+        angle = atan2(info.cameraDir.z, x);
     } else {
         angle = atan2(y, x);
     }
 
-    info.m_faceAngle = angle;
+    info.faceAngle = angle;
 
     if (angle < 0.0f) {
-        info.m_faceAngle = angle + TWO_PI;
+        info.faceAngle = angle + TWO_PI;
     }
 
-    float storm = info.m_weatherIntensity * 4.0f;
+    float storm = info.weatherIntensity * 4.0f;
 
     if (storm > 1.0f) {
         storm = 1.0f;
     }
 
-    info.m_stormBlend = storm;
+    info.stormBlend = storm;
     DayNight::SetColors();
     DayNight::SetDirection();
     DayNight::SetPlanets();
@@ -2828,20 +2828,20 @@ void DayNight::DNStars::Destroy() {
 // VERIFY: cfbe1734 manual
 // OFFSET: 0x007EE300
 void DayNight::SetFlashColor(CImVector color, float blend) {
-    DayNight::g_dnInfo.m_flashColor = color;
-    DayNight::g_dnInfo.m_flashBlend = static_cast<uint8_t>(blend * 255.0f);
+    DayNight::g_dnInfo.flashColor = color;
+    DayNight::g_dnInfo.flashBlend = static_cast<uint8_t>(blend * 255.0f);
 }
 
 // VERIFY: 8f429e9d auto
 // OFFSET: 0x007F0870
 void DayNight::RenderGlares() {
-    if (!DayNight::g_dnInfo.m_showSky) {
+    if (!DayNight::g_dnInfo.showSky) {
         return;
     }
 
-    DayNight::g_sunGlare.Update(DayNight::g_dnInfo.m_deltaSec);
+    DayNight::g_sunGlare.Update(DayNight::g_dnInfo.deltaSec);
     DayNight::g_sunGlare.Render();
-    DayNight::g_moonGlare.Update(DayNight::g_dnInfo.m_deltaSec);
+    DayNight::g_moonGlare.Update(DayNight::g_dnInfo.deltaSec);
     DayNight::g_moonGlare.Render();
 }
 
@@ -2880,9 +2880,9 @@ DayNight::DNGlare::DNGlare() {
 // OFFSET: 0x007EF6E0
 void DayNight::DNGlare::Update(float deltaSec) {
     this->m_fadeTarget = 1.0f;
-    float dx = this->m_position.x - DayNight::g_dnInfo.m_cameraPos.x;
-    float dy = this->m_position.y - DayNight::g_dnInfo.m_cameraPos.y;
-    float dz = this->m_position.z - DayNight::g_dnInfo.m_cameraPos.z;
+    float dx = this->m_position.x - DayNight::g_dnInfo.cameraPos.x;
+    float dy = this->m_position.y - DayNight::g_dnInfo.cameraPos.y;
+    float dz = this->m_position.z - DayNight::g_dnInfo.cameraPos.z;
     float length = sqrt(dy * dy + dz * dz + dx * dx);
     float dirX = dx * (1.0f / length);
     float dirY = dy * (1.0f / length);
@@ -2891,27 +2891,27 @@ void DayNight::DNGlare::Update(float deltaSec) {
     this->m_fadeTarget = this->GetLiquidDepthFade() * this->m_fadeTarget;
     float skyboxWeight;
 
-    if (DayNight::g_dnInfo.m_skybox && DayNight::g_dnInfo.m_skyboxWeight > 0.0f) {
-        skyboxWeight = DayNight::g_dnInfo.m_skyboxWeight;
+    if (DayNight::g_dnInfo.skybox && DayNight::g_dnInfo.skyboxWeight > 0.0f) {
+        skyboxWeight = DayNight::g_dnInfo.skyboxWeight;
     } else {
         skyboxWeight = 0.0f;
 
-        if (DayNight::g_dnInfo.m_blendSkybox[0] && DayNight::g_dnInfo.m_blendSkyboxWeight[0] > 0.0f) {
-            skyboxWeight = DayNight::g_dnInfo.m_blendSkyboxWeight[0];
+        if (DayNight::g_dnInfo.blendSkybox[0] && DayNight::g_dnInfo.blendSkyboxWeight[0] > 0.0f) {
+            skyboxWeight = DayNight::g_dnInfo.blendSkyboxWeight[0];
         }
 
-        if (DayNight::g_dnInfo.m_blendSkybox[1] && DayNight::g_dnInfo.m_blendSkyboxWeight[1] > skyboxWeight) {
-            skyboxWeight = DayNight::g_dnInfo.m_blendSkyboxWeight[1];
+        if (DayNight::g_dnInfo.blendSkybox[1] && DayNight::g_dnInfo.blendSkyboxWeight[1] > skyboxWeight) {
+            skyboxWeight = DayNight::g_dnInfo.blendSkyboxWeight[1];
         }
 
-        if (DayNight::g_dnInfo.m_blendSkybox[2] && DayNight::g_dnInfo.m_blendSkyboxWeight[2] > skyboxWeight) {
-            skyboxWeight = DayNight::g_dnInfo.m_blendSkyboxWeight[2];
+        if (DayNight::g_dnInfo.blendSkybox[2] && DayNight::g_dnInfo.blendSkyboxWeight[2] > skyboxWeight) {
+            skyboxWeight = DayNight::g_dnInfo.blendSkyboxWeight[2];
         }
     }
 
     float target = (1.0f - skyboxWeight) * this->m_fadeTarget;
     this->m_fadeTarget = target;
-    this->m_fadeTarget = DayNight::InterpTable(reinterpret_cast<const C2Vector*>(this->m_alphaCurve), 4, DayNight::g_dnInfo.m_dayProgression) * target;
+    this->m_fadeTarget = DayNight::InterpTable(reinterpret_cast<const C2Vector*>(this->m_alphaCurve), 4, DayNight::g_dnInfo.dayProgression) * target;
 
     if (this->m_fadeTarget != 0.0f) {
         this->m_fadeTarget = this->GetOcclusionFade() * this->m_fadeTarget;
@@ -2925,7 +2925,7 @@ void DayNight::DNGlare::Update(float deltaSec) {
         this->m_fade = fade <= this->m_fadeTarget ? this->m_fadeTarget : fade;
     }
 
-    float dot = DayNight::g_dnInfo.m_cameraDir.y * dirY + DayNight::g_dnInfo.m_cameraDir.z * dirZ + DayNight::g_dnInfo.m_cameraDir.x * dirX;
+    float dot = DayNight::g_dnInfo.cameraDir.y * dirY + DayNight::g_dnInfo.cameraDir.z * dirZ + DayNight::g_dnInfo.cameraDir.x * dirX;
 
     if (dot < this->m_minDot) {
         dot = this->m_minDot;
@@ -2956,9 +2956,9 @@ void DayNight::DNGlare::Render() {
     C3Vector direction(view.a2, view.b2, view.c2);
     C44Matrix world;
     DayNight::Billboard(world, direction);
-    world.d0 = this->m_position.x - info->m_cameraPos.x;
-    world.d1 = this->m_position.y - info->m_cameraPos.y;
-    world.d2 = this->m_position.z - info->m_cameraPos.z;
+    world.d0 = this->m_position.x - info->cameraPos.x;
+    world.d1 = this->m_position.y - info->cameraPos.y;
+    world.d2 = this->m_position.z - info->cameraPos.z;
     world.Scale(C3Vector(this->m_scale, this->m_scale, this->m_scale));
     g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
     float minX = 0.0f;
@@ -2998,22 +2998,22 @@ void DayNight::DNGlare::Render() {
 // OFFSET: 0x009ABC60
 float DayNight::DNGlare::GetPointOcclusion() {
     DayNight::DNInfo* info = DayNight::GetInfo();
-    float dx = this->m_position.x - info->m_cameraPos.x;
-    float dy = this->m_position.y - info->m_cameraPos.y;
-    float dz = this->m_position.z - info->m_cameraPos.z;
+    float dx = this->m_position.x - info->cameraPos.x;
+    float dy = this->m_position.y - info->cameraPos.y;
+    float dz = this->m_position.z - info->cameraPos.z;
     float inverse = 1.0f / sqrt(dz * dz + dy * dy + dx * dx);
     float nx = dx * inverse;
     float ny = dy * inverse;
     float nz = inverse * dz;
     C3Vector start;
-    start.x = nx * 0.5f + info->m_cameraPos.x;
-    start.y = ny * 0.5f + info->m_cameraPos.y;
-    start.z = 0.5f * nz + info->m_cameraPos.z;
+    start.x = nx * 0.5f + info->cameraPos.x;
+    start.y = ny * 0.5f + info->cameraPos.y;
+    start.z = 0.5f * nz + info->cameraPos.z;
     C3Vector hit;
     C3Vector end;
-    end.x = nx * info->m_farClip + info->m_cameraPos.x;
-    end.y = ny * info->m_farClip + info->m_cameraPos.y;
-    end.z = nz * info->m_farClip + info->m_cameraPos.z;
+    end.x = nx * info->farClip + info->cameraPos.x;
+    end.y = ny * info->farClip + info->cameraPos.y;
+    end.z = nz * info->farClip + info->cameraPos.z;
     float distance = 1.0f;
 
     if (World::Intersect(start, end, &hit, &distance, WORLD_QUERY_M2_RENDER | WORLD_QUERY_WMO_COLLISION | WORLD_QUERY_OBJECT_RENDER, nullptr)) {
@@ -3073,9 +3073,9 @@ float DayNight::DNGlare::GetQueryOcclusion() {
     C3Vector direction(view.a2, view.b2, view.c2);
     C44Matrix world;
     DayNight::Billboard(world, direction);
-    world.d0 = this->m_position.x - info->m_cameraPos.x;
-    world.d1 = this->m_position.y - info->m_cameraPos.y;
-    world.d2 = this->m_position.z - info->m_cameraPos.z;
+    world.d0 = this->m_position.x - info->cameraPos.x;
+    world.d1 = this->m_position.y - info->cameraPos.y;
+    world.d2 = this->m_position.z - info->cameraPos.z;
     g_theGxDevicePtr->XformPush(GxXform_World);
     g_theGxDevicePtr->m_xforms[GxXform_World].Identity();
     g_theGxDevicePtr->XformSetView(world * view);
@@ -3240,12 +3240,12 @@ void DayNight::SetBlendSky(uint32_t index, const char* sky, int32_t flags, float
     }
 
     if (sky) {
-        DayNight::g_dnInfo.m_blendSkybox[index] = DayNight::GetOverrideSky(sky, flags);
-        DayNight::g_dnInfo.m_blendSkyboxWeight[index] = alpha;
-        DayNight::g_dnInfo.m_blendSkyboxFlags[index] = 0;
+        DayNight::g_dnInfo.blendSkybox[index] = DayNight::GetOverrideSky(sky, flags);
+        DayNight::g_dnInfo.blendSkyboxWeight[index] = alpha;
+        DayNight::g_dnInfo.blendSkyboxFlags[index] = 0;
     } else {
-        DayNight::g_dnInfo.m_blendSkybox[index] = nullptr;
-        DayNight::g_dnInfo.m_blendSkyboxWeight[index] = 0.0f;
-        DayNight::g_dnInfo.m_blendSkyboxFlags[index] = 0;
+        DayNight::g_dnInfo.blendSkybox[index] = nullptr;
+        DayNight::g_dnInfo.blendSkyboxWeight[index] = 0.0f;
+        DayNight::g_dnInfo.blendSkyboxFlags[index] = 0;
     }
 }

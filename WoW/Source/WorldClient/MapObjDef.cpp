@@ -18,78 +18,78 @@
 // VERIFY: 18be6c93 auto
 // OFFSET: 0x007B3990
 bool CMapObjDef::TestAABox(C3Vector& start, C3Vector& end) {
-    return CWorldMath::VectorIntersectAABox2(this->m_bbox, start, end);
+    return CWorldMath::VectorIntersectAABox2(this->bbox, start, end);
 }
 
 // VERIFY: 62f4837e auto
 // OFFSET: 0x007B3DE0
 CMapObjDefGroup::CMapObjDefGroup() {
-    this->m_sphere.r = 0.0f;
-    this->m_ambientColor = 0;
-    this->doodadDefLinkList.SetLinkOffset(offsetof(CMapBaseObjLink, m_refLink));
-    this->entityLinkList.SetLinkOffset(offsetof(CMapBaseObjLink, m_refLink));
-    this->lightLinkList.SetLinkOffset(offsetof(CMapBaseObjLink, m_refLink));
-    this->m_unkLinkList.SetLinkOffset(offsetof(CMapBaseObjLink, m_refLink));
+    this->sphere.r = 0.0f;
+    this->ambientColor = 0;
+    this->doodadDefLinkList.SetLinkOffset(offsetof(CMapBaseObjLink, refLink));
+    this->entityLinkList.SetLinkOffset(offsetof(CMapBaseObjLink, refLink));
+    this->lightLinkList.SetLinkOffset(offsetof(CMapBaseObjLink, refLink));
+    this->unkLinkList.SetLinkOffset(offsetof(CMapBaseObjLink, refLink));
     this->AddType(CMapBaseObj::Type_MapObjDefGroup);
-    this->m_flags = static_cast<MapObjFlag>(this->m_flags | MAPOBJ_FLAG_UNPLACED);
+    this->flags = static_cast<MapObjFlag>(this->flags | MAPOBJ_FLAG_UNPLACED);
     this->groupNum = -1;
-    this->m_unkFlags = -1;
+    this->unkFlags = -1;
     this->unused_0058 = 0;
     this->unused_0064 = 0;
-    this->m_subzoneName = nullptr;
-    this->m_liquidInstance = nullptr;
+    this->subzoneName = nullptr;
+    this->liquidInstance = nullptr;
 }
 
 // VERIFY: 7ed1c1b6 manual
 // OFFSET: 0x007B3F30
 void CMapObjDefGroup::SelectLights(CM2Lighting* lighting) {
-    lighting->AddLight(&CMap::s_mapLight->m_light);
+    lighting->AddLight(&CMap::s_mapLight->light);
 
-    if (CWorld::farFog > this->m_distanceToCamera) {
-        if (this->m_flags & MAPOBJ_FLAG_UNPLACED) {
-            this->m_flags = static_cast<MapObjFlag>(this->m_flags & ~MAPOBJ_FLAG_UNPLACED);
+    if (CWorld::farFog > this->distanceToCamera) {
+        if (this->flags & MAPOBJ_FLAG_UNPLACED) {
+            this->flags = static_cast<MapObjFlag>(this->flags & ~MAPOBJ_FLAG_UNPLACED);
         }
 
         for (CMapBaseObjLink* link = this->lightLinkList.Head(); link; link = this->lightLinkList.Next(link)) {
             CMapLight* light = static_cast<CMapLight*>(link->owner);
 
-            if (light->m_light.m_visible && !light->m_excludeFromMapObjLighting) {
-                lighting->AddLight(&light->m_light);
+            if (light->light.m_visible && !light->excludeFromMapObjLighting) {
+                lighting->AddLight(&light->light);
             }
         }
     }
 
     DayNight::DNInfo* dayNight = DayNight::GetInfo();
 
-    if (this->m_flags & MAPOBJ_FLAG_INT_FOG) {
-        lighting->SetFog(C3Vector(dayNight->m_fogInterior.m_color), dayNight->m_fogInterior.m_start, dayNight->m_fogInterior.m_end, dayNight->m_fogInterior.m_density);
+    if (this->flags & MAPOBJ_FLAG_INT_FOG) {
+        lighting->SetFog(C3Vector(dayNight->fogInterior.color), dayNight->fogInterior.start, dayNight->fogInterior.end, dayNight->fogInterior.density);
     } else {
-        lighting->SetFog(C3Vector(dayNight->m_fog.m_color), dayNight->m_fog.m_start, dayNight->m_fog.m_end, dayNight->m_fog.m_density);
+        lighting->SetFog(C3Vector(dayNight->fog.color), dayNight->fog.start, dayNight->fog.end, dayNight->fog.density);
     }
 }
 
 // VERIFY: 05a4df33 manual
 // OFFSET: 0x007B4350
 CMapObjDef::CMapObjDef() {
-    this->m_sphere.c = C3Vector();
-    this->m_sphere.r = 0.0f;
-    this->m_argbColor = 0;
-    this->m_nameId = 0;
+    this->sphere.c = C3Vector();
+    this->sphere.r = 0.0f;
+    this->argbColor = 0;
+    this->nameId = 0;
     this->mapObj = nullptr;
     this->unused_00F8 = 0;
     this->AddType(CMapBaseObj::Type_MapObjDef);
-    this->m_doodadSet = 0;
-    this->m_nameSet = 0;
+    this->doodadSet = 0;
+    this->nameSet = 0;
     this->unused_0108 = 0;
-    this->m_objectGuid = WOWGUID();
-    this->m_unkFlags = 0xFFFF;
+    this->objectGuid = WOWGUID();
+    this->unkFlags = 0xFFFF;
 }
 
 // VERIFY: 3855c196 manual
 // OFFSET: [0x007B4500, 0x007B47C0]
 CMapObjDef::~CMapObjDef() {
-    STORM_ASSERT(m_refCount == 0);
-    STORM_ASSERT(m_visLink.IsLinked() == 0);
+    STORM_ASSERT(refCount == 0);
+    STORM_ASSERT(visLink.IsLinked() == 0);
 }
 
 // VERIFY: 3113f3c8 manual
@@ -97,11 +97,11 @@ CMapObjDef::~CMapObjDef() {
 int32_t CMapObjDef::GetGroundType(uint32_t groupNum, uint16_t faceIndex) {
     CMapObjGroup* group = this->mapObj->GetGroup(groupNum, 0);
 
-    if (group && faceIndex < group->m_polyListSize) {
-        SMOPoly* poly = &group->m_polyList[faceIndex];
+    if (group && faceIndex < group->polyListSize) {
+        SMOPoly* poly = &group->polyList[faceIndex];
 
         if (poly) {
-            return this->mapObj->GetMaterial(poly->m_materialId)->m_groundType;
+            return this->mapObj->GetMaterial(poly->materialId)->groundType;
         }
     }
 
@@ -111,15 +111,15 @@ int32_t CMapObjDef::GetGroundType(uint32_t groupNum, uint16_t faceIndex) {
 // VERIFY: 14be0e9a manual
 // OFFSET: 0x007B66E0
 void CMapObjDef::UpdatePos(CMapObjDef* mapObjDef, const C3Vector* position, float facing, float pitch, float roll) {
-    mapObjDef->m_position = *position;
-    mapObjDef->m_mat = C44Matrix();
-    mapObjDef->m_mat.d0 = position->x;
-    mapObjDef->m_mat.d1 = position->y;
-    mapObjDef->m_mat.d2 = position->z;
-    mapObjDef->m_mat.RotateAroundZ(facing);
-    mapObjDef->m_mat.RotateAroundY(pitch);
-    mapObjDef->m_mat.RotateAroundX(roll);
-    mapObjDef->m_invMat = mapObjDef->m_mat.AffineInverse();
+    mapObjDef->position = *position;
+    mapObjDef->mat = C44Matrix();
+    mapObjDef->mat.d0 = position->x;
+    mapObjDef->mat.d1 = position->y;
+    mapObjDef->mat.d2 = position->z;
+    mapObjDef->mat.RotateAroundZ(facing);
+    mapObjDef->mat.RotateAroundY(pitch);
+    mapObjDef->mat.RotateAroundX(roll);
+    mapObjDef->invMat = mapObjDef->mat.AffineInverse();
     CMapObjDef::UpdateMoved(mapObjDef);
 }
 
@@ -150,11 +150,11 @@ void CMapObjDef::SetSequenceFinishedCallback(M2SequenceCallback callback, uint64
 // VERIFY: a5601f23 manual
 // OFFSET: 0x007B67B0
 void CMapObjDef::UpdateMatrix(CMapObjDef* mapObjDef, const C44Matrix& matrix) {
-    mapObjDef->m_position.x = matrix.d0;
-    mapObjDef->m_position.y = matrix.d1;
-    mapObjDef->m_position.z = matrix.d2;
-    mapObjDef->m_mat = matrix;
-    mapObjDef->m_invMat = matrix.AffineInverse();
+    mapObjDef->position.x = matrix.d0;
+    mapObjDef->position.y = matrix.d1;
+    mapObjDef->position.z = matrix.d2;
+    mapObjDef->mat = matrix;
+    mapObjDef->invMat = matrix.AffineInverse();
     CMapObjDef::UpdateMoved(mapObjDef);
 }
 
@@ -177,14 +177,14 @@ void CMapObjDefGroup::SetEventCallback(M2EventCallback callback, uint64_t param,
 // VERIFY: 04ab0ef9 manual
 // OFFSET: 0x007B42F0
 bool CMapObjDefGroup::IsAllLoaded() {
-    if (!(this->m_flags & MAPOBJ_FLAG_REFS_CREATED)) {
+    if (!(this->flags & MAPOBJ_FLAG_REFS_CREATED)) {
         return false;
     }
 
     for (CMapBaseObjLink* link = this->doodadDefLinkList.Head(); link; link = this->doodadDefLinkList.Next(link)) {
         CMapStaticEntity* doodadDef = static_cast<CMapStaticEntity*>(link->owner);
 
-        if (doodadDef->model && !(doodadDef->m_flags & MAPOBJ_FLAG_PREPARED)) {
+        if (doodadDef->model && !(doodadDef->flags & MAPOBJ_FLAG_PREPARED)) {
             if (SFile::IsStreamingMode()) {
                 doodadDef->model->LinkToAsyncHead(1);
             }
@@ -207,18 +207,18 @@ void CMapObjDef::SetEventCallback(M2EventCallback callback, uint64_t param, uint
 // VERIFY: c4f26801 manual
 // OFFSET: 0x007B4760
 bool CMapObjDef::IsAllLoaded() {
-    if (!(this->m_flags & MAPOBJ_FLAG_PREPARED)) {
+    if (!(this->flags & MAPOBJ_FLAG_PREPARED)) {
         return false;
     }
 
-    if (!(this->m_flags & MAPOBJ_FLAG_ALL_LOADED)) {
+    if (!(this->flags & MAPOBJ_FLAG_ALL_LOADED)) {
         for (CMapBaseObjLink* link = this->groupLinkList.Head(); link; link = this->groupLinkList.Next(link)) {
             if (!static_cast<CMapObjDefGroup*>(link->owner)->IsAllLoaded()) {
                 return false;
             }
         }
 
-        this->m_flags = static_cast<MapObjFlag>(this->m_flags | MAPOBJ_FLAG_ALL_LOADED);
+        this->flags = static_cast<MapObjFlag>(this->flags | MAPOBJ_FLAG_ALL_LOADED);
     }
 
     return true;
@@ -227,14 +227,14 @@ bool CMapObjDef::IsAllLoaded() {
 // VERIFY: 18569df0 manual
 // OFFSET: 0x007B40F0
 void CMapObjDefGroup::Update(const C44Matrix& matrix) {
-    this->m_flags = static_cast<MapObjFlag>(this->m_flags | MAPOBJ_FLAG_UNPLACED);
+    this->flags = static_cast<MapObjFlag>(this->flags | MAPOBJ_FLAG_UNPLACED);
 
     for (CMapBaseObjLink* link = this->doodadDefLinkList.Head(); link; link = this->doodadDefLinkList.Next(link)) {
         static_cast<CMapDoodadDef*>(link->owner)->Update(matrix);
     }
 
     for (CMapBaseObjLink* link = this->entityLinkList.Head(); link; link = this->entityLinkList.Next(link)) {
-        link->owner->m_flags = static_cast<MapObjFlag>(link->owner->m_flags | MAPOBJ_FLAG_UNPLACED);
+        link->owner->flags = static_cast<MapObjFlag>(link->owner->flags | MAPOBJ_FLAG_UNPLACED);
     }
 }
 
@@ -265,38 +265,38 @@ void CMapObjDef::SetSequence(uint32_t sequence, int32_t unknown3, uint16_t dooda
 // VERIFY: c20df2dc manual
 // OFFSET: 0x007B64F0
 void CMapObjDef::UpdateMoved(CMapObjDef* mapObjDef) {
-    mapObjDef->m_flags = static_cast<MapObjFlag>(mapObjDef->m_flags | MAPOBJ_FLAG_NO_DEPTH_SORT);
+    mapObjDef->flags = static_cast<MapObjFlag>(mapObjDef->flags | MAPOBJ_FLAG_NO_DEPTH_SORT);
     CMapObj* owner = mapObjDef->mapObj;
 
-    if (!owner->m_isGroupLoaded) {
-        mapObjDef->m_sphere.r = 0.0f;
-        mapObjDef->m_sphere.c = mapObjDef->m_position;
-        mapObjDef->m_bbox.t = mapObjDef->m_position;
-        mapObjDef->m_bbox.b = mapObjDef->m_position;
+    if (!owner->isGroupLoaded) {
+        mapObjDef->sphere.r = 0.0f;
+        mapObjDef->sphere.c = mapObjDef->position;
+        mapObjDef->bbox.t = mapObjDef->position;
+        mapObjDef->bbox.b = mapObjDef->position;
         return;
     }
 
     CAaBox box;
     box.b = C3Vector(0.0f, 0.0f, 0.0f);
     box.t = C3Vector(0.0f, 0.0f, 0.0f);
-    owner->GetBounds(mapObjDef->m_sphere);
-    mapObjDef->m_sphere.c *= mapObjDef->m_mat;
+    owner->GetBounds(mapObjDef->sphere);
+    mapObjDef->sphere.c *= mapObjDef->mat;
     owner->GetBounds(&box);
-    CWorldMath::TransformAABox(mapObjDef->m_mat, box, mapObjDef->m_bbox);
+    CWorldMath::TransformAABox(mapObjDef->mat, box, mapObjDef->bbox);
 
     for (CMapBaseObjLink* link = mapObjDef->groupLinkList.Head(); link; link = mapObjDef->groupLinkList.Next(link)) {
         CMapObjDefGroup* defGroup = static_cast<CMapObjDefGroup*>(link->owner);
         CMapObjGroup* group = owner->GetGroup(defGroup->groupNum, 0);
 
         if (group) {
-            for (int32_t i = 0; i < group->m_lightRefListCount; i++) {
-                uint16_t lightIndex = group->m_lightRefList[i];
-                CMapLight* light = mapObjDef->m_lightsArray.m_data[lightIndex];
+            for (int32_t i = 0; i < group->lightRefListCount; i++) {
+                uint16_t lightIndex = group->lightRefList[i];
+                CMapLight* light = mapObjDef->lightsArray.m_data[lightIndex];
 
                 if (light) {
-                    light->m_light.SetPosition(owner->m_lightList[lightIndex].m_position * mapObjDef->m_mat);
+                    light->light.SetPosition(owner->lightList[lightIndex].position * mapObjDef->mat);
 
-                    if (!(defGroup->m_flags & MAPOBJ_FLAG_INTERIOR)) {
+                    if (!(defGroup->flags & MAPOBJ_FLAG_INTERIOR)) {
                         CMap::UpdateLight(light);
                     }
                 }
@@ -306,11 +306,11 @@ void CMapObjDef::UpdateMoved(CMapObjDef* mapObjDef) {
         CAaBox groupBox;
         groupBox.b = C3Vector(0.0f, 0.0f, 0.0f);
         groupBox.t = C3Vector(0.0f, 0.0f, 0.0f);
-        owner->GetGroupBounds(&defGroup->m_sphere, defGroup->groupNum);
-        defGroup->m_sphere.c *= mapObjDef->m_mat;
+        owner->GetGroupBounds(&defGroup->sphere, defGroup->groupNum);
+        defGroup->sphere.c *= mapObjDef->mat;
         owner->GetGroupBounds(&groupBox, defGroup->groupNum);
-        CWorldMath::TransformAABox(mapObjDef->m_mat, groupBox, defGroup->aaBox);
-        defGroup->Update(mapObjDef->m_mat);
+        CWorldMath::TransformAABox(mapObjDef->mat, groupBox, defGroup->aaBox);
+        defGroup->Update(mapObjDef->mat);
     }
 }
 
@@ -328,7 +328,7 @@ void CMapObjDef::LinkDoodadDef(CMapDoodadDef* doodadDef, CMapObjDef* mapObjDef, 
             continue;
         }
 
-        if (testBounds && !doodadDef->m_bbox.Intersects(group->aaBox)) {
+        if (testBounds && !doodadDef->bbox.Intersects(group->aaBox)) {
             continue;
         }
 
@@ -344,7 +344,7 @@ void CMapObjDef::LinkDoodadDef(CMapDoodadDef* doodadDef, CMapObjDef* mapObjDef, 
 int32_t CMapObjDef::MoveDoodadDefs(CMapObjDef* fromMapObjDef, uint16_t doodadSet, CMapObjDef* toMapObjDef, uint16_t targetDoodadSet) {
     STORM_ASSERT(fromMapObjDef != toMapObjDef);
 
-    if (!(toMapObjDef->m_flags & MAPOBJ_FLAG_PREPARED) || !toMapObjDef->groupLinkList.Head()) {
+    if (!(toMapObjDef->flags & MAPOBJ_FLAG_PREPARED) || !toMapObjDef->groupLinkList.Head()) {
         return 0;
     }
 
@@ -426,7 +426,7 @@ void CMap::LinkDoodadDefToMapObjDefs(CMapDoodadDef* doodadDef, CMapObjDef* skip)
             continue;
         }
 
-        if (!(mapObjDef->m_flags & MAPOBJ_FLAG_MAPOBJDEF) && (mapObjDef->m_flags & MAPOBJ_FLAG_PREPARED) && mapObjDef->groupLinkList.Head() && doodadDef->m_bbox.Intersects(mapObjDef->m_bbox)) {
+        if (!(mapObjDef->flags & MAPOBJ_FLAG_MAPOBJDEF) && (mapObjDef->flags & MAPOBJ_FLAG_PREPARED) && mapObjDef->groupLinkList.Head() && doodadDef->bbox.Intersects(mapObjDef->bbox)) {
             CMapObjDef::LinkDoodadDef(doodadDef, mapObjDef, 1);
         }
     }
@@ -452,13 +452,13 @@ void CMapObjDef::SetDoodadsEnabled(CMapObjDef* mapObjDef, BOOL enable, uint16_t 
             }
 
             if (enable) {
-                doodadDef->m_flags = static_cast<MapObjFlag>(doodadDef->m_flags & ~(MAPOBJ_FLAG_DISABLED | MAPOBJ_FLAG_NO_HITTEST));
-                doodadDef->m_staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_CACHE_MASK;
+                doodadDef->flags = static_cast<MapObjFlag>(doodadDef->flags & ~(MAPOBJ_FLAG_DISABLED | MAPOBJ_FLAG_NO_HITTEST));
+                doodadDef->staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_CACHE_MASK;
                 CMap::LinkDoodadDefToMapObjDefs(doodadDef, mapObjDef);
                 continue;
             }
 
-            doodadDef->m_flags = static_cast<MapObjFlag>(doodadDef->m_flags | MAPOBJ_FLAG_DISABLED | MAPOBJ_FLAG_NO_HITTEST);
+            doodadDef->flags = static_cast<MapObjFlag>(doodadDef->flags | MAPOBJ_FLAG_DISABLED | MAPOBJ_FLAG_NO_HITTEST);
             CMapBaseObjLink* parentNext;
 
             for (CMapBaseObjLink* parentLink = doodadDef->m_parentLinkList.Head(); parentLink; parentLink = parentNext) {
@@ -489,9 +489,9 @@ CMapObjDefGroup::~CMapObjDefGroup() {
     STORM_ASSERT(tableLink.IsLinked() == 0);
     STORM_ASSERT(visLink.IsLinked() == 0);
 
-    if (this->m_liquidInstance) {
-        this->m_liquidInstance->Release();
-        this->m_liquidInstance = nullptr;
+    if (this->liquidInstance) {
+        this->liquidInstance->Release();
+        this->liquidInstance = nullptr;
     }
 }
 

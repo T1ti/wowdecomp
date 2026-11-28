@@ -1913,8 +1913,8 @@ void CGMinimapFrame::Render() {
     GxRsDefault(GxRs_AlphaRef);
 
     DayNight::DNInfo* info = DayNight::GetInfo();
-    CImVector diffuse = info->m_light0.m_diffuse;
-    CImVector ambient = info->m_light0.m_ambient;
+    CImVector diffuse = info->light0.diffuse;
+    CImVector ambient = info->light0.ambient;
     CImVector white;
     white.b = 0xFF;
     white.g = 0xFF;

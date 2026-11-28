@@ -41,8 +41,8 @@ struct SMLiquidChunk;
 
 class CGxVertexPN { // GxVBF_PN: interleaved position and normal, 24 bytes per vertex.
     public:
-    /* 0000 */ C3Vector m_position;
-    /* 000C */ C3Vector m_normal;
+    /* 0000 */ C3Vector position;
+    /* 000C */ C3Vector normal;
 };
 
 class CGxVertexPNC { // GxVBF_PNC: position/normal followed by packed BGRA color, 28 bytes per vertex.
@@ -75,41 +75,41 @@ class CMapChunk : public CMapBaseObj {
     static bool CanMergeChunkLayers(CMapChunk* chunkA, CMapChunk* chunkB);
 
     /* 0024 */ C2iVector aIndex;
-    /* 002C */ C2iVector m_sOffset;
-    /* 0034 */ C2iVector m_cOffset;
-    /* 003C */ CAaSphere m_sphere;
-    /* 004C */ CAaBox m_bbox;
-    /* 0064 */ CAaBox m_liquidBounds;
-    /* 007C */ C3Vector m_topLeftCoords;
-    /* 0088 */ float m_distToCamera;
-    /* 008C */ CAaBox m_bbox2;
+    /* 002C */ C2iVector sOffset;
+    /* 0034 */ C2iVector cOffset;
+    /* 003C */ CAaSphere sphere;
+    /* 004C */ CAaBox bbox;
+    /* 0064 */ CAaBox liquidBounds;
+    /* 007C */ C3Vector topLeftCoords;
+    /* 0088 */ float distToCamera;
+    /* 008C */ CAaBox bbox2;
     /* 00A4 */ CDetailDoodadInst* detailDoodadInst;
-    /* 00A8 */ CMapRenderChunk* m_renderChunk;
-    /* 00AC */ int32_t m_bLoaded;
-    /* 00B0 */ int32_t m_areaId;
-    /* 00B4 */ TSLink<CMapChunk> m_link;
-    /* 00BC */ TSLink<CMapChunk> m_sortListLink;
+    /* 00A8 */ CMapRenderChunk* renderChunk;
+    /* 00AC */ int32_t bLoaded;
+    /* 00B0 */ int32_t areaId;
+    /* 00B4 */ TSLink<CMapChunk> link;
+    /* 00BC */ TSLink<CMapChunk> sortListLink;
     /* 00C4 */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > doodadDefLinkList;
     /* 00D0 */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > mapObjDefLinkList;
     /* 00DC */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > entityLinkList;
     /* 00E8 */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > lightLinkList;
-    /* 00F4 */ TSList<SE2SoundKitObject, TSGetExplicitLink<SE2SoundKitObject> > m_soundHandleList;
-    /* 0100 */ TSExplicitList<CChunkLiquid, offsetof(CChunkLiquid, m_chunkLink)> liquidsList;
-    /* 010C */ uint8_t* m_chunkInfoBeginPtr;
-    /* 0110 */ SMChunk* m_header;
-    /* 0114 */ uint16_t* m_predTex;
-    /* 0118 */ uint8_t* m_noEffectDoodad;
-    /* 011C */ float* m_height;
-    /* 0120 */ uint32_t* m_vertexShading;
-    /* 0124 */ int8_t* m_normals;
-    /* 0128 */ uint8_t* m_shadowMap;
-    /* 012C */ SMLayer* m_layers;
-    /* 0130 */ uint8_t* m_additionalShadowmap;
-    /* 0134 */ uint8_t* m_mcrfPtr;
-    /* 0138 */ SMLiquidChunk* m_liquid;
-    /* 013C */ CWSoundEmitter* m_soundEmitters;
-    /* 0140 */ CBitArray m_deepBits;
-    /* 014C */ CBitArray m_fishableBits;
+    /* 00F4 */ TSList<SE2SoundKitObject, TSGetExplicitLink<SE2SoundKitObject> > soundHandleList;
+    /* 0100 */ TSExplicitList<CChunkLiquid, offsetof(CChunkLiquid, chunkLink)> liquidsList;
+    /* 010C */ uint8_t* chunkInfoBeginPtr;
+    /* 0110 */ SMChunk* header;
+    /* 0114 */ uint16_t* predTex;
+    /* 0118 */ uint8_t* noEffectDoodad;
+    /* 011C */ float* height;
+    /* 0120 */ uint32_t* vertexShading;
+    /* 0124 */ int8_t* normals;
+    /* 0128 */ uint8_t* shadowMap;
+    /* 012C */ SMLayer* layers;
+    /* 0130 */ uint8_t* additionalShadowmap;
+    /* 0134 */ uint8_t* mcrfPtr;
+    /* 0138 */ SMLiquidChunk* liquid;
+    /* 013C */ CWSoundEmitter* soundEmitters;
+    /* 0140 */ CBitArray deepBits;
+    /* 014C */ CBitArray fishableBits;
 
     virtual void SelectLights(CM2Lighting* lighting);
 
@@ -147,9 +147,9 @@ class CMapChunk : public CMapBaseObj {
 
 class CWSoundEmitter {
     public:
-    /* 0000 */ uint32_t m_entryId;
-    /* 0004 */ C3Vector m_position;
-    /* 0010 */ C3Vector m_size;
+    /* 0000 */ uint32_t entryId;
+    /* 0004 */ C3Vector position;
+    /* 0010 */ C3Vector size;
 };
 
 struct SLTiles {
@@ -157,24 +157,24 @@ struct SLTiles {
 };
 
 struct SWVert {
-    /* 0000 */ uint8_t m_depth;
-    /* 0001 */ uint8_t m_flow0Pct;
-    /* 0002 */ uint8_t m_flow1Pct;
-    /* 0003 */ uint8_t m_filler;
-    /* 0004 */ float m_height;
+    /* 0000 */ uint8_t depth;
+    /* 0001 */ uint8_t flow0Pct;
+    /* 0002 */ uint8_t flow1Pct;
+    /* 0003 */ uint8_t filler;
+    /* 0004 */ float height;
 };
 
 struct SOVert {
-    /* 0000 */ uint8_t m_depth;
-    /* 0001 */ uint8_t m_foam;
-    /* 0002 */ uint8_t m_wet;
-    /* 0003 */ uint8_t m_filler;
+    /* 0000 */ uint8_t depth;
+    /* 0001 */ uint8_t foam;
+    /* 0002 */ uint8_t wet;
+    /* 0003 */ uint8_t filler;
 };
 
 struct SMVert {
-    /* 0000 */ uint16_t m_s;
-    /* 0002 */ uint16_t m_t;
-    /* 0004 */ float m_height;
+    /* 0000 */ uint16_t s;
+    /* 0002 */ uint16_t t;
+    /* 0004 */ float height;
 };
 
 // 0.5.3 symbols describe these overlapping legacy MCLQ vertex views.
@@ -201,42 +201,42 @@ struct SMChunk {
         DO_NOT_FIX_ALPHA_MAP = 0x8000,
     };
 
-    /* 0000 */ uint32_t m_flags; // FLAGS
+    /* 0000 */ uint32_t flags; // FLAGS
     /* 0004 */ uint32_t indexX;
     /* 0008 */ uint32_t indexY;
-    /* 000C */ uint32_t m_nLayers;
-    /* 0010 */ uint32_t m_nDoodadRefs;
-    /* 0014 */ uint32_t m_ofsHeight;
-    /* 0018 */ uint32_t m_ofsNormal;
-    /* 001C */ uint32_t m_ofsLayer;
-    /* 0020 */ uint32_t m_ofsRefs;
-    /* 0024 */ uint32_t m_ofsAlpha;
+    /* 000C */ uint32_t nLayers;
+    /* 0010 */ uint32_t nDoodadRefs;
+    /* 0014 */ uint32_t ofsHeight;
+    /* 0018 */ uint32_t ofsNormal;
+    /* 001C */ uint32_t ofsLayer;
+    /* 0020 */ uint32_t ofsRefs;
+    /* 0024 */ uint32_t ofsAlpha;
     /* 0028 */ uint32_t sizeAlpha;
-    /* 002C */ uint32_t m_ofsShadow;
-    /* 0030 */ uint32_t m_sizeShadow;
-    /* 0034 */ uint32_t m_areaid;
-    /* 0038 */ uint32_t m_nMapObjRefs;
-    /* 003C */ uint16_t m_holes;
+    /* 002C */ uint32_t ofsShadow;
+    /* 0030 */ uint32_t sizeShadow;
+    /* 0034 */ uint32_t areaid;
+    /* 0038 */ uint32_t nMapObjRefs;
+    /* 003C */ uint16_t holes;
     /* 003E */ uint16_t unused_003E;
     // 0.5.3 names; 3.3.5 reads eight WORD selector rows and eight BYTE suppression rows.
-    /* 0040 */ uint16_t m_predTex [8];
-    /* 0050 */ uint8_t m_noEffectDoodad [8];
-    /* 0058 */ uint32_t m_ofsSndEmitters;
-    /* 005C */ uint32_t m_nSndEmitters;
-    /* 0060 */ uint32_t m_ofsLiquid;
-    /* 0064 */ uint32_t m_sizeLiquid;
-    /* 0068 */ C3Vector m_position;
-    /* 0074 */ uint32_t m_ofsMCCV;
-    /* 0078 */ uint32_t m_unused1;
-    /* 007C */ uint32_t m_unused2;
+    /* 0040 */ uint16_t predTex [8];
+    /* 0050 */ uint8_t noEffectDoodad [8];
+    /* 0058 */ uint32_t ofsSndEmitters;
+    /* 005C */ uint32_t nSndEmitters;
+    /* 0060 */ uint32_t ofsLiquid;
+    /* 0064 */ uint32_t sizeLiquid;
+    /* 0068 */ C3Vector position;
+    /* 0074 */ uint32_t ofsMCCV;
+    /* 0078 */ uint32_t unused1;
+    /* 007C */ uint32_t unused2;
 };
 
 struct SWFlowv {
-    /* 0000 */ CAaSphere m_sphere;
-    /* 0010 */ C3Vector m_dir;
-    /* 001C */ float m_velocity;
-    /* 0020 */ float m_amplitude;
-    /* 0024 */ float m_frequency;
+    /* 0000 */ CAaSphere sphere;
+    /* 0010 */ C3Vector dir;
+    /* 001C */ float velocity;
+    /* 0020 */ float amplitude;
+    /* 0024 */ float frequency;
 };
 
 // Legacy MCLQ payload: the data prefix of 0.5.3 CChunkLiquid, without its runtime links.

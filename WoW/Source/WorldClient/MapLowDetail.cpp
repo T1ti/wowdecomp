@@ -21,16 +21,16 @@
 // VERIFY: 3763adce auto
 // OFFSET: 0x007C06E0
 CMapAreaLow::CMapAreaLow() {
-    this->m_sphere.r = 0.0f;
-    this->m_index.x = 0;
-    this->m_index.y = 0;
-    this->m_horizonLink.m_prevLink = nullptr;
-    this->m_horizonLink.m_next = nullptr;
-    this->m_indexCount = 0;
-    this->m_block = nullptr;
-    this->m_flags = CMapAreaLow::FLAGS::NONE;
-    this->m_heights = nullptr;
-    this->m_holes = nullptr;
+    this->sphere.r = 0.0f;
+    this->index.x = 0;
+    this->index.y = 0;
+    this->horizonLink.m_prevLink = nullptr;
+    this->horizonLink.m_next = nullptr;
+    this->indexCount = 0;
+    this->block = nullptr;
+    this->flags = CMapAreaLow::FLAGS::NONE;
+    this->heights = nullptr;
+    this->holes = nullptr;
 }
 
 // VERIFY: 0b659a65 auto
@@ -63,11 +63,11 @@ void CMapLowDetail::Purge() {
         CMapAreaLow* areaLow = this->m_areaTable[i];
 
         if (areaLow) {
-            if (areaLow->m_block) {
-                CMap::s_vbbList.Release(areaLow->m_block);
+            if (areaLow->block) {
+                CMap::s_vbbList.Release(areaLow->block);
             }
 
-            this->m_areaTable[i]->m_block = nullptr;
+            this->m_areaTable[i]->block = nullptr;
         }
     }
 }
@@ -107,11 +107,11 @@ void CMapLowDetail::CullHorizonAreas(const C3Vector* pos) {
         for (int32_t c = minCol; c <= maxCol; c++) {
             CMapAreaLow* area = this->m_areaTable[CMap::GetAreaIndex(c, r)];
 
-            if (!area || CWorldScene::FrustumCull(&area->m_bbox) || CWorldOcclusion::QueryVolumes(&area->m_sphere)) {
+            if (!area || CWorldScene::FrustumCull(&area->bbox) || CWorldOcclusion::QueryVolumes(&area->sphere)) {
                 continue;
             }
 
-            if (World::farClip > 300.0f && CWorldOcclusion::QueryBuffer(&area->m_bbox, CWorldOcclusion::QUERY_FLAG_UNKNOWN_20 | CWorldOcclusion::QUERY_FLAG_TEST_NEAR)) {
+            if (World::farClip > 300.0f && CWorldOcclusion::QueryBuffer(&area->bbox, CWorldOcclusion::QUERY_FLAG_UNKNOWN_20 | CWorldOcclusion::QUERY_FLAG_TEST_NEAR)) {
                 continue;
             }
 
@@ -122,7 +122,7 @@ void CMapLowDetail::CullHorizonAreas(const C3Vector* pos) {
     for (uint32_t i = 0; i < this->m_mapObjDefList.Count(); i++) {
         CMapObjDef* def = this->m_mapObjDefList.m_data[i];
 
-        if (def->mapObj->m_isGroupLoaded && !CWorldScene::FrustumCull(&def->m_bbox) && !CWorldOcclusion::QueryVolumes(&def->m_sphere)) {
+        if (def->mapObj->isGroupLoaded && !CWorldScene::FrustumCull(&def->bbox) && !CWorldOcclusion::QueryVolumes(&def->sphere)) {
             CWorldScene::AddHorizonMapObjDef(def);
         }
     }
@@ -154,25 +154,25 @@ void CMapLowDetail::Load(const char* mapPath, const char* mapName) {
 #endif
     STORM_ASSERT(*adtVersion == 0x0012);
 
-    char* data = this->m_data + iffChunk->m_size + 8;
+    char* data = this->m_data + iffChunk->size + 8;
     iffChunk = reinterpret_cast<const SIffChunk*>(data);
     data += 8;
 
     if (iffChunk->token == SIffChunk::TOKEN_MWMO) {
         this->m_mapObjNames = data;
-        data += iffChunk->m_size;
+        data += iffChunk->size;
         iffChunk = reinterpret_cast<const SIffChunk*>(data);
         STORM_ASSERT(iffChunk->token == SIffChunk::TOKEN_MWID); // 12213: "iffChunk->token == 'MWID'"
         data += 8;
         this->m_mapObjNameOffsets = reinterpret_cast<const uint32_t*>(data);
 
-        data += iffChunk->m_size;
+        data += iffChunk->size;
         iffChunk = reinterpret_cast<const SIffChunk*>(data);
         STORM_ASSERT(iffChunk->token == SIffChunk::TOKEN_MODF); // 12213: "iffChunk->token == 'MODF'"
         data += 8;
         this->m_mapObjDefs = reinterpret_cast<SMMapObjDef*>(data);
-        this->m_mapObjDefCount = iffChunk->m_size >> 6;
-        data += iffChunk->m_size;
+        this->m_mapObjDefCount = iffChunk->size >> 6;
+        data += iffChunk->size;
         iffChunk = reinterpret_cast<const SIffChunk*>(data);
         data += 8;
     }
@@ -191,14 +191,14 @@ void CMapLowDetail::Load(const char* mapPath, const char* mapName) {
                 CMapAreaLow* mapAreaLow = CMap::AllocAreaLow();
                 STORM_ASSERT(mapAreaLow);
                 this->m_areaTable[index] = mapAreaLow;
-                mapAreaLow->m_heights = reinterpret_cast<const int16_t*>(mare + 8);
-                const auto* next = reinterpret_cast<const SIffChunk*>(mare + iffChunk->m_size + 8);
+                mapAreaLow->heights = reinterpret_cast<const int16_t*>(mare + 8);
+                const auto* next = reinterpret_cast<const SIffChunk*>(mare + iffChunk->size + 8);
 
                 int32_t minHeight = 100000;
                 int32_t maxHeight = -100000;
 
                 for (uint32_t i = 0; i < LOW_DETAIL_VERTEX_COUNT; i++) {
-                    int32_t height = mapAreaLow->m_heights[i];
+                    int32_t height = mapAreaLow->heights[i];
 
                     if (height > maxHeight) {
                         maxHeight = height;
@@ -209,44 +209,44 @@ void CMapLowDetail::Load(const char* mapPath, const char* mapName) {
                     }
                 }
 
-                mapAreaLow->m_index.x = x >> 4;
-                mapAreaLow->m_index.y = y >> 4;
+                mapAreaLow->index.x = x >> 4;
+                mapAreaLow->index.y = y >> 4;
 
                 float top = 17066.666f - static_cast<float>(y) * 33.333332f;
-                mapAreaLow->m_topLeft.x = top;
-                mapAreaLow->m_bbox.t.x = top;
+                mapAreaLow->topLeft.x = top;
+                mapAreaLow->bbox.t.x = top;
 
                 float left = static_cast<float>(x) * -33.333332f + 17066.666f;
-                mapAreaLow->m_topLeft.y = left;
-                mapAreaLow->m_bbox.t.y = left;
-                mapAreaLow->m_bbox.t.z = static_cast<float>(maxHeight);
-                mapAreaLow->m_bbox.b.x = top - 533.33331f;
-                mapAreaLow->m_bbox.b.y = left - 533.33331f;
-                mapAreaLow->m_bbox.b.z = static_cast<float>(minHeight);
+                mapAreaLow->topLeft.y = left;
+                mapAreaLow->bbox.t.y = left;
+                mapAreaLow->bbox.t.z = static_cast<float>(maxHeight);
+                mapAreaLow->bbox.b.x = top - 533.33331f;
+                mapAreaLow->bbox.b.y = left - 533.33331f;
+                mapAreaLow->bbox.b.z = static_cast<float>(minHeight);
 
-                mapAreaLow->m_sphere.c.x = (mapAreaLow->m_bbox.t.x + mapAreaLow->m_bbox.b.x) * 0.5f;
-                mapAreaLow->m_sphere.c.y = (mapAreaLow->m_bbox.b.y + mapAreaLow->m_bbox.t.y) * 0.5f;
-                mapAreaLow->m_sphere.c.z = 0.5f * (mapAreaLow->m_bbox.b.z + mapAreaLow->m_bbox.t.z);
-                float dz = mapAreaLow->m_bbox.t.z - mapAreaLow->m_sphere.c.z;
-                float dy = mapAreaLow->m_bbox.t.y - mapAreaLow->m_sphere.c.y;
-                float dx = mapAreaLow->m_bbox.t.x - mapAreaLow->m_sphere.c.x;
-                mapAreaLow->m_sphere.r = sqrtf(dx * dx + dy * dy + dz * dz);
+                mapAreaLow->sphere.c.x = (mapAreaLow->bbox.t.x + mapAreaLow->bbox.b.x) * 0.5f;
+                mapAreaLow->sphere.c.y = (mapAreaLow->bbox.b.y + mapAreaLow->bbox.t.y) * 0.5f;
+                mapAreaLow->sphere.c.z = 0.5f * (mapAreaLow->bbox.b.z + mapAreaLow->bbox.t.z);
+                float dz = mapAreaLow->bbox.t.z - mapAreaLow->sphere.c.z;
+                float dy = mapAreaLow->bbox.t.y - mapAreaLow->sphere.c.y;
+                float dx = mapAreaLow->bbox.t.x - mapAreaLow->sphere.c.x;
+                mapAreaLow->sphere.r = sqrtf(dx * dx + dy * dy + dz * dz);
 
                 if (next->token == SIffChunk::TOKEN_MAHO) {
                     const auto* holes = reinterpret_cast<const uint16_t*>(reinterpret_cast<const char*>(next) + 8);
-                    mapAreaLow->m_holes = holes;
-                    mapAreaLow->m_indexCount = 0;
+                    mapAreaLow->holes = holes;
+                    mapAreaLow->indexCount = 0;
 
                     for (uint32_t row = 0; row < LOW_DETAIL_CELLS_PER_AXIS; row++) {
                         for (uint32_t bit = 0; bit < LOW_DETAIL_CELLS_PER_AXIS; bit++) {
                             if (!((1 << bit) & holes[row])) {
-                                mapAreaLow->m_indexCount += LOW_DETAIL_INDICES_PER_CELL;
+                                mapAreaLow->indexCount += LOW_DETAIL_INDICES_PER_CELL;
                             }
                         }
                     }
                 } else {
-                    mapAreaLow->m_holes = nullptr;
-                    mapAreaLow->m_indexCount = LOW_DETAIL_INDEX_COUNT;
+                    mapAreaLow->holes = nullptr;
+                    mapAreaLow->indexCount = LOW_DETAIL_INDEX_COUNT;
                 }
             }
 
@@ -259,16 +259,16 @@ void CMapLowDetail::Load(const char* mapPath, const char* mapName) {
 
     for (uint32_t i = 0; i < this->m_mapObjDefCount; i++) {
         SMMapObjDef* def = &this->m_mapObjDefs[i];
-        CMapObjDef* mapObjDef = CMap::CreateMapObjDef(this->m_mapObjNames + this->m_mapObjNameOffsets[def->m_nameId], def, &center, false);
+        CMapObjDef* mapObjDef = CMap::CreateMapObjDef(this->m_mapObjNames + this->m_mapObjNameOffsets[def->nameId], def, &center, false);
 
         if (!CMap::s_isStreamingMode) {
             CMapObj* mapObj = mapObjDef->mapObj;
 
-            if (!mapObj->m_isGroupLoaded) {
+            if (!mapObj->isGroupLoaded) {
                 mapObj->WaitLoad();
             }
 
-            uint32_t groupCount = mapObj->m_groupInfoCount;
+            uint32_t groupCount = mapObj->groupInfoCount;
 
             for (uint32_t j = 0; j < groupCount; j++) {
                 if (!mapObj->IsGroupLoaded(j)) {
@@ -287,7 +287,7 @@ void CMapLowDetail::Load(const char* mapPath, const char* mapName) {
 // VERIFY: c20afbce manual
 // OFFSET: 0x007D5E70
 void CMap::RenderLowDetail(CMapAreaLow* area) {
-    if (static_cast<int32_t>(area->m_indexCount) <= 0) {
+    if (static_cast<int32_t>(area->indexCount) <= 0) {
         return;
     }
 
@@ -298,23 +298,23 @@ void CMap::RenderLowDetail(CMapAreaLow* area) {
     DayNight::DNInfo* info = DayNight::GetInfo();
     GxRsSet(GxRs_FogStart, 0.0f);
     GxRsSet(GxRs_FogEnd, 1.0f);
-    CImVector color = info->m_fog.m_color;
+    CImVector color = info->fog.color;
     GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&color));
     GxRsSet(GxRs_Lighting, 0);
 
-    if (!area->m_block) {
-        CMap::s_vbbList.AcquireBlock(&area->m_block);
+    if (!area->block) {
+        CMap::s_vbbList.AcquireBlock(&area->block);
     }
 
-    if (area->m_block) {
-        CGxBuf* buf = area->m_block->m_buf;
+    if (area->block) {
+        CGxBuf* buf = area->block->m_buf;
 
         if (!buf->m_hasData || !buf->m_valid) {
             CMap::BuildLowDetailGridVertices(area, buf);
         }
 
-        area->m_block->m_lastUsedFrame = CWorld::frameCnt;
-        GxPrimVertexPtr(area->m_block->m_buf, GxVBF_PC);
+        area->block->m_lastUsedFrame = CWorld::frameCnt;
+        GxPrimVertexPtr(area->block->m_buf, GxVBF_PC);
     } else {
         CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, 16, LOW_DETAIL_VERTEX_COUNT);
         CMap::BuildLowDetailGridVertices(area, buf);
@@ -323,7 +323,7 @@ void CMap::RenderLowDetail(CMapAreaLow* area) {
 
     uint32_t count;
 
-    if (!(area->m_flags & CMapAreaLow::FLAGS::UNKNOWN_1) && area->m_indexCount == LOW_DETAIL_INDEX_COUNT) {
+    if (!(area->flags & CMapAreaLow::FLAGS::UNKNOWN_1) && area->indexCount == LOW_DETAIL_INDEX_COUNT) {
         GxRsSet(GxRs_Culling, 0);
         CGxBuf* indexBuf = CMap::lowDetailIndexBuf;
 
@@ -336,23 +336,23 @@ void CMap::RenderLowDetail(CMapAreaLow* area) {
         count = LOW_DETAIL_INDEX_COUNT;
     } else {
         GxRsSet(GxRs_Culling, 0);
-        CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, area->m_indexCount);
-        CMap::BuildLowDetailGridIndices(area->m_holes, 0, indexBuf);
+        CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, area->indexCount);
+        CMap::BuildLowDetailGridIndices(area->holes, 0, indexBuf);
         g_theGxDevicePtr->PrimIndexPtr(indexBuf);
 
         CGxBatch batch;
         batch.m_primType = GxPrim_Triangles;
         batch.m_start = 0;
-        batch.m_count = area->m_indexCount;
+        batch.m_count = area->indexCount;
         batch.m_minIndex = 0;
         batch.m_maxIndex = LOW_DETAIL_VERTEX_COUNT - 1;
         g_theGxDevicePtr->Draw(&batch, 1);
 
         GxRsSet(GxRs_Culling, 1);
-        indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, LOW_DETAIL_INDEX_COUNT - area->m_indexCount);
-        CMap::BuildLowDetailGridIndices(area->m_holes, 1, indexBuf);
+        indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, LOW_DETAIL_INDEX_COUNT - area->indexCount);
+        CMap::BuildLowDetailGridIndices(area->holes, 1, indexBuf);
         g_theGxDevicePtr->PrimIndexPtr(indexBuf);
-        count = LOW_DETAIL_INDEX_COUNT - area->m_indexCount;
+        count = LOW_DETAIL_INDEX_COUNT - area->indexCount;
     }
 
     CGxBatch batch;
@@ -372,15 +372,15 @@ void CMap::RenderLowDetail(CMapAreaLow* area) {
 void CMap::BuildLowDetailGridVertices(CMapAreaLow* area, CGxBuf* buf) {
     CGxVertexPC* vertex = reinterpret_cast<CGxVertexPC*>(g_theGxDevicePtr->BufLock(buf));
     uint32_t index = 0;
-    float x = area->m_topLeft.x;
+    float x = area->topLeft.x;
 
     for (int32_t row = 0; row < LOW_DETAIL_OUTER_VERTICES_PER_AXIS; row++) {
-        float y = area->m_topLeft.y;
+        float y = area->topLeft.y;
 
         for (int32_t col = 0; col < LOW_DETAIL_OUTER_VERTICES_PER_AXIS; col++) {
             vertex->p.x = x;
             vertex->p.y = y;
-            vertex->p.z = area->m_heights[index++];
+            vertex->p.z = area->heights[index++];
             vertex->c = CImVector(COLOR_WHITE_BGRA);
             vertex++;
             y -= 33.333332f;
@@ -389,15 +389,15 @@ void CMap::BuildLowDetailGridVertices(CMapAreaLow* area, CGxBuf* buf) {
         x -= 33.333332f;
     }
 
-    x = area->m_topLeft.x - 16.666666f;
+    x = area->topLeft.x - 16.666666f;
 
     for (int32_t row = 0; row < LOW_DETAIL_CELLS_PER_AXIS; row++) {
-        float y = area->m_topLeft.y - 16.666666f;
+        float y = area->topLeft.y - 16.666666f;
 
         for (int32_t col = 0; col < LOW_DETAIL_CELLS_PER_AXIS; col++) {
             vertex->p.x = x;
             vertex->p.y = y;
-            vertex->p.z = area->m_heights[index++];
+            vertex->p.z = area->heights[index++];
             vertex->c = CImVector(COLOR_WHITE_BGRA);
             vertex++;
             y -= 33.333332f;

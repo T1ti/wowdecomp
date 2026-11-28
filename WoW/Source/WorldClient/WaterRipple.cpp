@@ -329,13 +329,13 @@ void CWaterRipple::InitRipple(const C3Vector& pos, float rotation, float size, f
         const World::TriData::Batch& batch = World::TriData::GetBatch(i);
         const uint16_t* indices = batch.vertexIndices;
         uint32_t base = this->m_verts.Count();
-        this->m_verts.SetCount(batch.m_faceCount + base + 2 * batch.m_faceCount);
+        this->m_verts.SetCount(batch.faceCount + base + 2 * batch.faceCount);
         C3Vector* out = &this->m_verts.m_data[base];
 
-        for (uint32_t j = 0; j < batch.m_faceCount; j++) {
-            *out++ = batch.GetVertex(indices[0]) * *batch.m_matrix;
-            *out++ = batch.GetVertex(indices[1]) * *batch.m_matrix;
-            *out++ = batch.GetVertex(indices[2]) * *batch.m_matrix;
+        for (uint32_t j = 0; j < batch.faceCount; j++) {
+            *out++ = batch.GetVertex(indices[0]) * *batch.matrix;
+            *out++ = batch.GetVertex(indices[1]) * *batch.matrix;
+            *out++ = batch.GetVertex(indices[2]) * *batch.matrix;
             indices += 3;
         }
     }

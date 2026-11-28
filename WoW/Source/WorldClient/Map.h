@@ -67,8 +67,8 @@ struct SMAreaInfo {
         FLAG_EXISTS = 0x1, // The area has terrain data to load.
     };
 
-    /* 0000 */ uint32_t m_flags; // FLAGS
-    /* 0004 */ uint32_t m_unused;
+    /* 0000 */ uint32_t flags; // FLAGS
+    /* 0004 */ uint32_t unused;
 };
 
 // ADT MDDF entry.
@@ -77,12 +77,12 @@ struct SMDoodadDef {
         F_BIODOME = 0x1, // Placed with MAPOBJ_FLAG_BIODOME.
     };
 
-    /* 0000 */ uint32_t m_nameId;
-    /* 0004 */ uint32_t m_uniqueId;
-    /* 0008 */ C3Vector m_position;
-    /* 0014 */ C3Vector m_rotation;
-    /* 0020 */ uint16_t m_scale;
-    /* 0022 */ uint16_t m_flags; // FLAGS
+    /* 0000 */ uint32_t nameId;
+    /* 0004 */ uint32_t uniqueId;
+    /* 0008 */ C3Vector position;
+    /* 0014 */ C3Vector rotation;
+    /* 0020 */ uint16_t scale;
+    /* 0022 */ uint16_t flags; // FLAGS
 };
 
 // ADT MODF entry.
@@ -91,15 +91,15 @@ struct SMMapObjDef {
         F_DESTROYABLE = 0x1, // Destructible building: registered as a CDestructibleProxy instead of a CMapObjDef.
     };
 
-    /* 0000 */ uint32_t m_nameId;
-    /* 0004 */ uint32_t m_uniqueId;
-    /* 0008 */ C3Vector m_position;
-    /* 0014 */ C3Vector m_rotation;
-    /* 0020 */ CAaBox m_extents;
-    /* 0038 */ uint16_t m_flags; // FLAGS
-    /* 003A */ uint16_t m_doodadSet;
-    /* 003C */ uint16_t m_nameSet;
-    /* 003E */ uint16_t m_scale;
+    /* 0000 */ uint32_t nameId;
+    /* 0004 */ uint32_t uniqueId;
+    /* 0008 */ C3Vector position;
+    /* 0014 */ C3Vector rotation;
+    /* 0020 */ CAaBox extents;
+    /* 0038 */ uint16_t flags; // FLAGS
+    /* 003A */ uint16_t doodadSet;
+    /* 003C */ uint16_t nameSet;
+    /* 003E */ uint16_t scale;
 };
 
 // WMO MODD entry.
@@ -109,11 +109,11 @@ struct SMODoodadDef {
         F_ACCEPT_PROJ_TEX = 0x01000000, // Placed with MAPOBJ_FLAG_PROJ_TEX.
     };
 
-    /* 0000 */ uint32_t m_flags; // FLAGS
-    /* 0004 */ C3Vector m_position;
-    /* 0010 */ C4Quaternion m_orientation;
-    /* 0020 */ float m_scale;
-    /* 0024 */ CImVector m_color;
+    /* 0000 */ uint32_t flags; // FLAGS
+    /* 0004 */ C3Vector position;
+    /* 0010 */ C4Quaternion orientation;
+    /* 0020 */ float scale;
+    /* 0024 */ CImVector color;
 };
 
 class CGxVertexPT0T1 {
@@ -430,7 +430,7 @@ class CMap {
     static bool VectorIntersectTerrain(C3Vector* start, C3Vector* end, float* distance, uint32_t flags, CMapChunk** hitChunk);
     static void VectorIntersectDoodadDefs(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> >* list, uint32_t flags);
     static void VectorIntersectEntitys(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> >* list, uint32_t flags);
-    static void VectorIntersectDoodadDefs(TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, m_refLink)>* list, uint32_t flags);
+    static void VectorIntersectDoodadDefs(TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, refLink)>* list, uint32_t flags);
     static void VectorIntersectSY(CiRect& rect);
     static void VectorIntersectSX(CiRect& rect);
     static void VectorIntersectDY(C3Vector& start, C3Vector& end, CiRect& cells);

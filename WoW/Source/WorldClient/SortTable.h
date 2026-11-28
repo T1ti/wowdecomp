@@ -18,8 +18,8 @@ static const uint32_t ZONE_DEBUG_RENDER_LIST = 5;
 
 class CSortTable {
     public:
-    /* 0000 */ CSortEntry m_table [64];
-    /* 1B00 */ C4Vector m_bucketPlanes [64];
+    /* 0000 */ CSortEntry table [64];
+    /* 1B00 */ C4Vector bucketPlanes [64];
     /* 1F00 */ TSList<CMapObjDefGroup, TSGetExplicitLink<CMapObjDefGroup> > moveableMapObjDefGroupList;
     /* 1F0C */ TSList<CDetailDoodadInst, TSGetExplicitLink<CDetailDoodadInst> > visDetailDoodadList;
     /* 1F18 */ TSExplicitList<CMapRenderChunk, offsetof(CMapRenderChunk, m_renderChunkLink)> visRenderChunkList [6][4];

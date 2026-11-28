@@ -15,8 +15,8 @@ class CMapObjDef;
 namespace World { struct LiquidQueryResult; }
 
 struct FogQ {
-    /* 0000 */ float m_distance;
-    /* 0004 */ uint32_t m_fogIndex;
+    /* 0000 */ float distance;
+    /* 0004 */ uint32_t fogIndex;
 };
 
 class FogQueue : public CPriorityQ<FogQ> {
@@ -33,18 +33,18 @@ class CMapEntity : public CMapStaticEntity {
     ~CMapEntity() override;
     void Tick();
     /* 0090 */ int32_t (*m_func)(void*, uint32_t, uint64_t, uintptr_t);
-    /* 0094 */ void* m_funcParam;
-    /* 0098 */ uint64_t m_funcParam64;
-    /* 00A0 */ uintptr_t m_funcParam32;
-    /* 00A4 */ uint32_t m_splitBodyBone; // CWorldScene::CullModelSplitBody bone (the unit torso key bone)
+    /* 0094 */ void* funcParam;
+    /* 0098 */ uint64_t funcParam64;
+    /* 00A0 */ uintptr_t funcParam32;
+    /* 00A4 */ uint32_t splitBodyBone; // CWorldScene::CullModelSplitBody bone (the unit torso key bone)
     /* 00A8 */ C3Vector unused_00A8;
     /* 00B4 */ uint32_t unused_00B4;
-    /* 00B8 */ int32_t m_groundType;
-    /* 00BC */ uint16_t m_liquidType;
+    /* 00B8 */ int32_t groundType;
+    /* 00BC */ uint16_t liquidType;
     /* 00BE */ uint16_t unused_00BE;
-    /* 00C0 */ CImVector m_targetAmbientColor;
-    /* 00C4 */ float m_targetDiffuseLightScale;
-    /* 00C8 */ TSLink<CMapEntity> m_sortEntryLink;
+    /* 00C0 */ CImVector targetAmbientColor;
+    /* 00C4 */ float targetDiffuseLightScale;
+    /* 00C8 */ TSLink<CMapEntity> sortEntryLink;
 
     static int32_t QueryCameraFog(SMOFog* fog, CMapObjDef** mapObjDef, uint8_t* found, TSGrowableArray<uint32_t>** groups, float* distance);
 

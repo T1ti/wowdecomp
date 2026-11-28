@@ -247,7 +247,7 @@ void Sand::RenderPackets() {
     GxRsSet(GxRs_Fog, 0);
     C3Vector camera = *World::GetCamPos();
     uint32_t now = CWorld::s_elapsedTicks;
-    CImVector color = DayNight::GetInfo()->m_fog.m_color;
+    CImVector color = DayNight::GetInfo()->fog.color;
 
     for (Packet<SandGrainParticleBuffer>* packet = this->m_sandGrainPacketList.m_activePackets.Head(); packet; packet = this->m_sandGrainPacketList.m_activePackets.Next(packet)) {
         if (packet->m_packetStartTick >= now) {
@@ -370,7 +370,7 @@ void Sand::RenderPacketsShader() {
     g_theGxDevicePtr->CapsWindowSize(window);
     float params[4] = { -0.05f, 1.5f, (window.maxY - window.minY) * 0.0025f, 0.0f };
     g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 9, params, 1);
-    C4Vector fog(DayNight::GetInfo()->m_fog.m_color);
+    C4Vector fog(DayNight::GetInfo()->fog.color);
     g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&fog), 1);
     uint32_t now = CWorld::s_elapsedTicks;
 

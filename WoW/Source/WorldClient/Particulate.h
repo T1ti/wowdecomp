@@ -29,23 +29,23 @@ class Particulate {
     void InitMovement();
 
     struct Movement {
-        /* 0000 */ C3Vector m_dir; // Normalized direction of the sinusoidal displacement.
-        /* 000C */ float m_freq; // Frequency: phase in cycles is elapsed time multiplied by this value.
-        /* 0010 */ float m_time; // Elapsed time since InitMovement last reset the motion.
-        /* 0014 */ float m_amplitude; // Amplitude of the per-update displacement.
+        /* 0000 */ C3Vector dir; // Normalized direction of the sinusoidal displacement.
+        /* 000C */ float freq; // Frequency: phase in cycles is elapsed time multiplied by this value.
+        /* 0010 */ float time; // Elapsed time since InitMovement last reset the motion.
+        /* 0014 */ float amplitude; // Amplitude of the per-update displacement.
     };
 
-    /* 0000 */ LiquidParticle m_particles [4000];
-    /* FA00 */ uint32_t m_maxParticles;
-    /* FA04 */ C3Vector m_prevCameraPos;
-    /* FA10 */ CTexture* m_texture;
-    /* FA14 */ uint8_t m_enabled;
-    /* FA15 */ uint8_t m_padding [3];
-    /* FA18 */ float m_particleSize;
-    /* FA1C */ float m_spawnAreaSize;
-    /* FA20 */ float m_unkFloat1;
-    /* FA24 */ uint32_t m_liquidType;
-    /* FA28 */ Movement m_movement;
+    /* 0000 */ LiquidParticle particles [4000];
+    /* FA00 */ uint32_t maxParticles;
+    /* FA04 */ C3Vector prevCameraPos;
+    /* FA10 */ CTexture* texture;
+    /* FA14 */ uint8_t enabled;
+    /* FA15 */ uint8_t padding [3];
+    /* FA18 */ float particleSize;
+    /* FA1C */ float spawnAreaSize;
+    /* FA20 */ float unkFloat1;
+    /* FA24 */ uint32_t liquidType;
+    /* FA28 */ Movement movement;
 };
 
 #endif

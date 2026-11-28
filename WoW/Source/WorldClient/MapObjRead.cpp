@@ -14,10 +14,10 @@
 #include "WoW/Source/WorldClient/MapObjGroup.h"
 
 // STATIC: 0x00ADFC4C
-TSList<CMapObj, TSGetExplicitLink<CMapObj> > CMapObj::s_asyncLoadQueue = TSExplicitList<CMapObj, offsetof(CMapObj, m_asyncLoadLink)>();
+TSList<CMapObj, TSGetExplicitLink<CMapObj> > CMapObj::s_asyncLoadQueue = TSExplicitList<CMapObj, offsetof(CMapObj, asyncLoadLink)>();
 
 // STATIC: 0x00ADFC58
-TSList<CMapObjGroup, TSGetExplicitLink<CMapObjGroup> > CMapObj::s_loadedGroups = TSExplicitList<CMapObjGroup, offsetof(CMapObjGroup, m_asyncLoadLink)>();
+TSList<CMapObjGroup, TSGetExplicitLink<CMapObjGroup> > CMapObj::s_loadedGroups = TSExplicitList<CMapObjGroup, offsetof(CMapObjGroup, asyncLoadLink)>();
 
 // VERIFY: 477d94a9 manual
 // OFFSET: 0x007D72D0
@@ -31,9 +31,9 @@ void CMapObj::CreateMaterials() {
 // VERIFY: 12bdf795 manual
 // OFFSET: 0x007D7380
 void CMapObjGroup::FixColorVertexAlpha() {
-    uint32_t firstExterior = this->transBatchCount ? this->m_batchList[this->transBatchCount - 1].m_vertexEnd + 1 : 0;
+    uint32_t firstExterior = this->transBatchCount ? this->batchList[this->transBatchCount - 1].vertexEnd + 1 : 0;
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(this->m_colorVertexListSize); i++) {
+    for (uint32_t i = 0; i < static_cast<uint32_t>(this->colorVertexListSize); i++) {
         CImVector& color = this->cvertexList[i];
 
         if (i >= firstExterior) {
@@ -57,101 +57,101 @@ void CMapObjGroup::FixColorVertexAlpha() {
 // OFFSET: 0x007D7470
 void CMapObj::Load() {
 #if defined(WOWDECOMP_ASSERTIONS)
-    const auto* pIffChunk = static_cast<const SIffChunk*>(this->m_pWmoData);
+    const auto* pIffChunk = static_cast<const SIffChunk*>(this->pWmoData);
     STORM_ASSERT(pIffChunk->token == WMOTOKEN_MVER); // 12213: "pIffChunk->token == 'MVER'"
-    const auto* version = reinterpret_cast<const uint32_t*>(&pIffChunk->m_data);
+    const auto* version = reinterpret_cast<const uint32_t*>(&pIffChunk->data);
     STORM_ASSERT(*version == 0x0011);
 #endif
 
-    SIffChunk* chunk = reinterpret_cast<SIffChunk*>(static_cast<uint8_t*>(this->m_pWmoData) + 12);
-    this->m_header = reinterpret_cast<SMOHeader*>(&chunk->m_data);
+    SIffChunk* chunk = reinterpret_cast<SIffChunk*>(static_cast<uint8_t*>(this->pWmoData) + 12);
+    this->header = reinterpret_cast<SMOHeader*>(&chunk->data);
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
-    this->m_textureNameList = reinterpret_cast<char*>(&chunk->m_data);
-    this->m_texturesSize = chunk->m_size;
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    this->textureNameList = reinterpret_cast<char*>(&chunk->data);
+    this->texturesSize = chunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
-    this->materialList = reinterpret_cast<SMOMaterial*>(&chunk->m_data);
-    this->materialCount = chunk->m_size / sizeof(SMOMaterial);
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    this->materialList = reinterpret_cast<SMOMaterial*>(&chunk->data);
+    this->materialCount = chunk->size / sizeof(SMOMaterial);
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
-    this->m_groupNameList = reinterpret_cast<char*>(&chunk->m_data);
-    this->m_groupNameSize = chunk->m_size;
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    this->groupNameList = reinterpret_cast<char*>(&chunk->data);
+    this->groupNameSize = chunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
-    this->m_groupInfo = reinterpret_cast<SMOGroupInfo*>(&chunk->m_data);
-    this->m_groupInfoCount = chunk->m_size / sizeof(SMOGroupInfo);
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    this->groupInfo = reinterpret_cast<SMOGroupInfo*>(&chunk->data);
+    this->groupInfoCount = chunk->size / sizeof(SMOGroupInfo);
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
-    this->m_skybox = reinterpret_cast<char*>(&chunk->m_data);
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    this->skybox = reinterpret_cast<char*>(&chunk->data);
 
-    if (!this->m_skybox[0]) {
-        this->m_skybox = nullptr;
+    if (!this->skybox[0]) {
+        this->skybox = nullptr;
     }
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
 
-    if (!this->m_skybox) {
-        for (uint32_t i = 0; i < static_cast<uint32_t>(this->m_groupInfoCount); i++) {
-            this->m_groupInfo[i].m_flags &= ~CMapObjGroup::MOGP_FLAGS::F_USE_SKYBOX;
+    if (!this->skybox) {
+        for (uint32_t i = 0; i < static_cast<uint32_t>(this->groupInfoCount); i++) {
+            this->groupInfo[i].flags &= ~CMapObjGroup::MOGP_FLAGS::F_USE_SKYBOX;
         }
     }
 
-    this->m_portalVertexList = reinterpret_cast<C3Vector*>(&chunk->m_data);
-    this->m_planeVertCount = chunk->m_size / sizeof(C3Vector);
+    this->portalVertexList = reinterpret_cast<C3Vector*>(&chunk->data);
+    this->planeVertCount = chunk->size / sizeof(C3Vector);
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
-    this->m_portalList = reinterpret_cast<SMOPortal*>(&chunk->m_data);
-    this->m_portalsCount = chunk->m_size / sizeof(SMOPortal);
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    this->portalList = reinterpret_cast<SMOPortal*>(&chunk->data);
+    this->portalsCount = chunk->size / sizeof(SMOPortal);
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
 
-    for (int32_t i = 0; i < this->m_portalsCount; i++) {
-        if (std::isnan(static_cast<double>(this->m_portalList[i].m_plane.d))) {
-            this->m_portalList[i].m_plane.n.x = 0.0f;
-            this->m_portalList[i].m_plane.n.y = 0.0f;
-            this->m_portalList[i].m_plane.n.z = 1.0f;
-            this->m_portalList[i].m_plane.d = 800000.0f;
+    for (int32_t i = 0; i < this->portalsCount; i++) {
+        if (std::isnan(static_cast<double>(this->portalList[i].plane.d))) {
+            this->portalList[i].plane.n.x = 0.0f;
+            this->portalList[i].plane.n.y = 0.0f;
+            this->portalList[i].plane.n.z = 1.0f;
+            this->portalList[i].plane.d = 800000.0f;
         }
     }
 
-    this->m_portalRefList = reinterpret_cast<SMOPortalRef*>(&chunk->m_data);
-    this->m_portalRefCount = chunk->m_size / sizeof(SMOPortalRef);
+    this->portalRefList = reinterpret_cast<SMOPortalRef*>(&chunk->data);
+    this->portalRefCount = chunk->size / sizeof(SMOPortalRef);
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
-    this->m_visBlockVertList = reinterpret_cast<C3Vector*>(&chunk->m_data);
-    this->m_visBlockVertCount = chunk->m_size / sizeof(C3Vector);
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    this->visBlockVertList = reinterpret_cast<C3Vector*>(&chunk->data);
+    this->visBlockVertCount = chunk->size / sizeof(C3Vector);
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
-    this->m_visBlockList = reinterpret_cast<SMOVisibleBlock*>(&chunk->m_data);
-    this->m_visBlockCount = chunk->m_size / sizeof(SMOVisibleBlock);
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    this->visBlockList = reinterpret_cast<SMOVisibleBlock*>(&chunk->data);
+    this->visBlockCount = chunk->size / sizeof(SMOVisibleBlock);
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
-    this->m_lightList = reinterpret_cast<SMOLight*>(&chunk->m_data);
-    this->m_ligtsCount = chunk->m_size / sizeof(SMOLight);
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    this->lightList = reinterpret_cast<SMOLight*>(&chunk->data);
+    this->ligtsCount = chunk->size / sizeof(SMOLight);
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
-    this->m_doodadSetList = reinterpret_cast<SMODoodadSet*>(&chunk->m_data);
-    this->m_doodadSetCount = chunk->m_size / sizeof(SMODoodadSet);
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    this->doodadSetList = reinterpret_cast<SMODoodadSet*>(&chunk->data);
+    this->doodadSetCount = chunk->size / sizeof(SMODoodadSet);
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
-    this->m_doodadNameList = reinterpret_cast<char*>(&chunk->m_data);
-    this->m_doodadNameSize = chunk->m_size;
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    this->doodadNameList = reinterpret_cast<char*>(&chunk->data);
+    this->doodadNameSize = chunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
-    this->m_doodadDefList = reinterpret_cast<SMODoodadDef*>(&chunk->m_data);
-    this->m_doodadDefCount = chunk->m_size / sizeof(SMODoodadDef);
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    this->doodadDefList = reinterpret_cast<SMODoodadDef*>(&chunk->data);
+    this->doodadDefCount = chunk->size / sizeof(SMODoodadDef);
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
-    this->fogList = reinterpret_cast<SMOFog*>(&chunk->m_data);
-    this->fogCount = chunk->m_size / sizeof(SMOFog);
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    this->fogList = reinterpret_cast<SMOFog*>(&chunk->data);
+    this->fogCount = chunk->size / sizeof(SMOFog);
 
-    uint8_t* end = static_cast<uint8_t*>(this->m_pWmoData) + this->m_wmoFileSize;
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->m_data) + chunk->m_size);
+    uint8_t* end = static_cast<uint8_t*>(this->pWmoData) + this->wmoFileSize;
+    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
 
     if (reinterpret_cast<uint8_t*>(chunk) < end && chunk->token == SIffChunk::TOKEN_MCVP) {
-        this->m_convexVolumePlanes = reinterpret_cast<C4Plane*>(&chunk->m_data);
-        this->m_convexVolumePlaneCount = chunk->m_size / sizeof(C4Plane);
+        this->convexVolumePlanes = reinterpret_cast<C4Plane*>(&chunk->data);
+        this->convexVolumePlaneCount = chunk->size / sizeof(C4Plane);
     }
 }
 
@@ -166,8 +166,8 @@ void CMapObj::CreateMaterial(uint8_t materialId) {
         return;
     }
 
-    const char* texture1 = &this->m_textureNameList[material.m_texture1];
-    const char* texture2 = &this->m_textureNameList[material.m_texture2];
+    const char* texture1 = &this->textureNameList[material.texture1];
+    const char* texture2 = &this->textureNameList[material.texture2];
 
     if (!*texture1) {
         texture1 = "createcrappygreentexture.blp";
@@ -177,7 +177,7 @@ void CMapObj::CreateMaterial(uint8_t materialId) {
         texture2 = "";
     }
 
-    switch (material.m_shader) {
+    switch (material.shader) {
         case CMapObj::SHADER_TYPE::ENVIRONMENT:
         case CMapObj::SHADER_TYPE::ENVIRONMENT_METAL:
         case CMapObj::SHADER_TYPE::COMPOSITE:
@@ -185,7 +185,7 @@ void CMapObj::CreateMaterial(uint8_t materialId) {
                 break;
             }
 
-            material.m_shader = CMapObj::SHADER_TYPE::OPAQUE_EFFECT;
+            material.shader = CMapObj::SHADER_TYPE::OPAQUE_EFFECT;
             texture2 = nullptr;
             break;
 
@@ -213,50 +213,50 @@ void CMapObj::CreateMaterial(uint8_t materialId) {
 // VERIFY: 03cc8920 manual
 // OFFSET: 0x007D78C0
 CMapObjGroup* CMapObj::AttenTransVerts(CMapObjGroup* group) {
-    group->m_runtimeFlags |= CMapObjGroup::RUNTIME_FLAGS::TRANS_VERTEX_ATTENUATION_HANDLED;
+    group->runtimeFlags |= CMapObjGroup::RUNTIME_FLAGS::TRANS_VERTEX_ATTENUATION_HANDLED;
 
     if (!group->transBatchCount) {
         return group;
     }
 
-    uint32_t vertexEnd = group->m_batchList[group->transBatchCount - 1].m_vertexEnd;
+    uint32_t vertexEnd = group->batchList[group->transBatchCount - 1].vertexEnd;
 
     for (uint32_t i = 0; i <= vertexEnd; i++) {
-        C3Vector& vert = group->m_vertexList[i];
+        C3Vector& vert = group->vertexList[i];
         CImVector& color = group->cvertexList[i];
         float atten = 0.0f;
 
-        if (group->m_portalCount) {
+        if (group->portalCount) {
             uint32_t p;
 
-            for (p = 0; p < static_cast<uint32_t>(group->m_portalCount); p++) {
-                SMOPortalRef& ref = this->m_portalRefList[p + group->m_portalStart];
-                SMOPortal& portal = this->m_portalList[ref.m_portalIndex];
+            for (p = 0; p < static_cast<uint32_t>(group->portalCount); p++) {
+                SMOPortalRef& ref = this->portalRefList[p + group->portalStart];
+                SMOPortal& portal = this->portalList[ref.portalIndex];
                 C3Vector onPlane = vert;
-                float side = portal.m_plane.n.z * vert.z + portal.m_plane.n.y * vert.y + portal.m_plane.n.x * vert.x + portal.m_plane.d;
+                float side = portal.plane.n.z * vert.z + portal.plane.n.y * vert.y + portal.plane.n.x * vert.x + portal.plane.d;
 
                 if (side > 0.001f) {
-                    C3Vector end(vert.x - portal.m_plane.n.x, vert.y - portal.m_plane.n.y, vert.z - portal.m_plane.n.z);
-                    NTempest::Intersect(C3Ray::FromStartEnd(vert, end, false), portal.m_plane, nullptr, &onPlane, 0.01f);
+                    C3Vector end(vert.x - portal.plane.n.x, vert.y - portal.plane.n.y, vert.z - portal.plane.n.z);
+                    NTempest::Intersect(C3Ray::FromStartEnd(vert, end, false), portal.plane, nullptr, &onPlane, 0.01f);
                 } else if (side < -0.001f) {
-                    C3Vector end(portal.m_plane.n.x + vert.x, portal.m_plane.n.y + vert.y, portal.m_plane.n.z + vert.z);
-                    NTempest::Intersect(C3Ray::FromStartEnd(vert, end, false), portal.m_plane, nullptr, &onPlane, 0.01f);
+                    C3Vector end(portal.plane.n.x + vert.x, portal.plane.n.y + vert.y, portal.plane.n.z + vert.z);
+                    NTempest::Intersect(C3Ray::FromStartEnd(vert, end, false), portal.plane, nullptr, &onPlane, 0.01f);
                 }
 
-                C3Vector* portalVerts = &this->m_portalVertexList[portal.m_startVertex];
+                C3Vector* portalVerts = &this->portalVertexList[portal.startVertex];
                 float dist;
 
-                if (NTempest::Intersect(onPlane, portalVerts, portal.m_count, portal.m_plane.n.MajorAxis())) {
-                    dist = portal.m_plane.n.z * vert.z + portal.m_plane.n.y * vert.y + portal.m_plane.n.x * vert.x + portal.m_plane.d;
+                if (NTempest::Intersect(onPlane, portalVerts, portal.count, portal.plane.n.MajorAxis())) {
+                    dist = portal.plane.n.z * vert.z + portal.plane.n.y * vert.y + portal.plane.n.x * vert.x + portal.plane.d;
 
-                    if (ref.m_side != 1) {
+                    if (ref.side != 1) {
                         dist = dist * -1.0f;
                     }
                 } else {
-                    dist = NTempest::DistanceFromPolygonEdge(vert, portalVerts, portal.m_count);
+                    dist = NTempest::DistanceFromPolygonEdge(vert, portalVerts, portal.count);
                 }
 
-                if (this->m_groupInfo[ref.m_groupIndex].m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK) {
+                if (this->groupInfo[ref.groupIndex].flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK) {
                     if (dist < 0.0f) {
                         dist = 0.0f;
                     }
@@ -272,7 +272,7 @@ CMapObjGroup* CMapObj::AttenTransVerts(CMapObjGroup* group) {
                 }
             }
 
-            if (p == static_cast<uint32_t>(group->m_portalCount)) {
+            if (p == static_cast<uint32_t>(group->portalCount)) {
                 if (atten <= 0.001f) {
                     atten = 0.0f;
                 } else if (atten > 1.0f) {
@@ -294,115 +294,115 @@ CMapObjGroup* CMapObj::AttenTransVerts(CMapObjGroup* group) {
 // OFFSET: 0x007D7C30
 void CMapObjGroup::CreateOptionalDataPointers(SIffChunk* dataChunk) {
     SIffChunk* pIffChunk = dataChunk;
-    uint32_t flags = this->m_flags;
+    uint32_t flags = this->flags;
 
     if (flags & CMapObjGroup::MOGP_FLAGS::F_HAS_LIGHT_REFS) {
         STORM_ASSERT(pIffChunk->token == WMOTOKEN_MOLR); // 12213: "pIffChunk->token=='MOLR'"
-        this->m_lightRefList = reinterpret_cast<uint16_t*>(&pIffChunk->m_data);
-        this->m_lightRefListCount = pIffChunk->m_size >> 1;
-        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size);
+        this->lightRefList = reinterpret_cast<uint16_t*>(&pIffChunk->data);
+        this->lightRefListCount = pIffChunk->size >> 1;
+        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size);
     }
 
     if (flags & CMapObjGroup::MOGP_FLAGS::F_HAS_DOODAD_REFS) {
         STORM_ASSERT(pIffChunk->token == WMOTOKEN_MODR); // 12213: "pIffChunk->token=='MODR'"
-        this->m_doodadRefList = reinterpret_cast<uint16_t*>(&pIffChunk->m_data);
-        this->m_doodadRefListCount = pIffChunk->m_size >> 1;
-        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size);
+        this->doodadRefList = reinterpret_cast<uint16_t*>(&pIffChunk->data);
+        this->doodadRefListCount = pIffChunk->size >> 1;
+        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size);
     }
 
     if (flags & CMapObjGroup::MOGP_FLAGS::F_HAS_BSP_TREE) {
         STORM_ASSERT(pIffChunk->token == WMOTOKEN_MOBN); // 12213: "pIffChunk->token=='MOBN'"
-        uint32_t nodeSize = pIffChunk->m_size;
-        CAaBspNode* nodes = reinterpret_cast<CAaBspNode*>(&pIffChunk->m_data);
-        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + nodeSize);
+        uint32_t nodeSize = pIffChunk->size;
+        CAaBspNode* nodes = reinterpret_cast<CAaBspNode*>(&pIffChunk->data);
+        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + nodeSize);
         STORM_ASSERT(pIffChunk->token == WMOTOKEN_MOBR); // 12213: "pIffChunk->token=='MOBR'"
-        uint32_t faceSize = pIffChunk->m_size;
-        uint16_t* faces = reinterpret_cast<uint16_t*>(&pIffChunk->m_data);
-        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + faceSize);
-        this->m_aaBsp.Set(nodes, nodeSize >> 4, faces, faceSize >> 1, this->m_bbox);
+        uint32_t faceSize = pIffChunk->size;
+        uint16_t* faces = reinterpret_cast<uint16_t*>(&pIffChunk->data);
+        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + faceSize);
+        this->aaBsp.Set(nodes, nodeSize >> 4, faces, faceSize >> 1, this->bbox);
     }
 
-    if (this->m_flags & CMapObjGroup::MOGP_FLAGS::F_UNKNOWN_0x400) {
+    if (this->flags & CMapObjGroup::MOGP_FLAGS::F_UNKNOWN_0x400) {
         STORM_ASSERT(pIffChunk->token == WMOTOKEN_MPBV); // 12213: "pIffChunk->token=='MPBV'"
-        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size);
+        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size);
         STORM_ASSERT(pIffChunk->token == WMOTOKEN_MPBP); // 12213: "pIffChunk->token=='MPBP'"
-        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size);
+        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size);
         STORM_ASSERT(pIffChunk->token == WMOTOKEN_MPBI); // 12213: "pIffChunk->token=='MPBI'"
-        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size);
+        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size);
         STORM_ASSERT(pIffChunk->token == WMOTOKEN_MPBG); // 12213: "pIffChunk->token=='MPBG'"
-        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size);
+        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size);
     }
 
-    if (this->m_flags & CMapObjGroup::MOGP_FLAGS::F_HAS_VERTEX_COLORS) {
+    if (this->flags & CMapObjGroup::MOGP_FLAGS::F_HAS_VERTEX_COLORS) {
         STORM_ASSERT(pIffChunk->token == WMOTOKEN_MOCV); // 12213: "pIffChunk->token=='MOCV'"
-        CMapObj* parent = this->m_parent;
-        this->cvertexList = reinterpret_cast<CImVector*>(&pIffChunk->m_data);
-        this->m_colorVertexListSize = pIffChunk->m_size >> 2;
-        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size);
+        CMapObj* parent = this->parent;
+        this->cvertexList = reinterpret_cast<CImVector*>(&pIffChunk->data);
+        this->colorVertexListSize = pIffChunk->size >> 2;
+        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size);
 
-        if (!(parent->m_header->m_flags & SMOHeader::FLAGS::NO_VERTEX_ALPHA_FIX)) {
+        if (!(parent->header->flags & SMOHeader::FLAGS::NO_VERTEX_ALPHA_FIX)) {
             this->FixColorVertexAlpha();
         }
     }
 
-    if (this->m_flags & CMapObjGroup::MOGP_FLAGS::F_HAS_LIQUID) {
+    if (this->flags & CMapObjGroup::MOGP_FLAGS::F_HAS_LIQUID) {
         STORM_ASSERT(pIffChunk->token == WMOTOKEN_MLIQ); // 12213: "pIffChunk->token == 'MLIQ'"
-        uint32_t* header = reinterpret_cast<uint32_t*>(&pIffChunk->m_data);
-        this->m_liquidVerts.x = header[0];
-        this->m_liquidVerts.y = header[1];
+        uint32_t* header = reinterpret_cast<uint32_t*>(&pIffChunk->data);
+        this->liquidVerts.x = header[0];
+        this->liquidVerts.y = header[1];
         this->liquidTiles.x = header[2];
         this->liquidTiles.y = header[3];
-        this->m_liquidCorner = *reinterpret_cast<C3Vector*>(&header[4]);
+        this->liquidCorner = *reinterpret_cast<C3Vector*>(&header[4]);
 
         uint16_t materialId = *reinterpret_cast<uint16_t*>(&header[7]);
         uint8_t* data = reinterpret_cast<uint8_t*>(&header[7]) + 2;
-        this->m_liquidVertexList = reinterpret_cast<SMOLVert*>(data);
-        data += 8 * this->m_liquidVerts.x * this->m_liquidVerts.y;
-        this->m_liquidTileList = reinterpret_cast<SMOLTile*>(data);
+        this->liquidVertexList = reinterpret_cast<SMOLVert*>(data);
+        data += 8 * this->liquidVerts.x * this->liquidVerts.y;
+        this->liquidTileList = reinterpret_cast<SMOLTile*>(data);
         data += this->liquidTiles.x * this->liquidTiles.y;
         pIffChunk = reinterpret_cast<SIffChunk*>(data);
-        this->m_liquidMaterialId = materialId;
+        this->liquidMaterialId = materialId;
 
-        if (!this->m_liquidType) {
-            this->m_liquidType = this->GetLiquidType(this->FindLiquidType());
+        if (!this->liquidType) {
+            this->liquidType = this->GetLiquidType(this->FindLiquidType());
         }
 
-        CMapObjGroup::AllocVertArray(&this->m_liquidVertArray, this->m_liquidVerts.x * this->m_liquidVerts.y);
+        CMapObjGroup::AllocVertArray(&this->liquidVertArray, this->liquidVerts.x * this->liquidVerts.y);
         this->GenLiquidVerts();
     }
 
-    if (this->m_flags & CMapObjGroup::MOGP_FLAGS::F_HAS_MORI_MORB) {
+    if (this->flags & CMapObjGroup::MOGP_FLAGS::F_HAS_MORI_MORB) {
         STORM_ASSERT(pIffChunk->token == WMOTOKEN_MORI); // 12213: "pIffChunk->token == 'MORI'"
-        this->m_stripIndices = reinterpret_cast<uint16_t*>(&pIffChunk->m_data);
-        this->m_stripIndexCount = pIffChunk->m_size >> 1;
+        this->stripIndices = reinterpret_cast<uint16_t*>(&pIffChunk->data);
+        this->stripIndexCount = pIffChunk->size >> 1;
 #if defined(WOWDECOMP_ASSERTIONS)
-        const auto* stripBatchChunk = reinterpret_cast<const SIffChunk*>(reinterpret_cast<const uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size);
+        const auto* stripBatchChunk = reinterpret_cast<const SIffChunk*>(reinterpret_cast<const uint8_t*>(&pIffChunk->data) + pIffChunk->size);
         STORM_ASSERT(stripBatchChunk->token == WMOTOKEN_MORB); // 12213: "pIffChunk->token == 'MORB'"
 #endif
-        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size + 8);
-        this->m_stripBatches = reinterpret_cast<uint8_t*>(pIffChunk);
+        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size + 8);
+        this->stripBatches = reinterpret_cast<uint8_t*>(pIffChunk);
 
         if (CMap::s_enableTriangleStrips) {
-            for (uint32_t i = 0; i < static_cast<uint32_t>(this->m_batchListCount); i++) {
-                this->m_batchList[i].m_indexStart = *reinterpret_cast<uint32_t*>(&this->m_stripBatches[8 * i]);
-                this->m_batchList[i].count = *reinterpret_cast<uint16_t*>(&this->m_stripBatches[8 * i + 4]);
+            for (uint32_t i = 0; i < static_cast<uint32_t>(this->batchListCount); i++) {
+                this->batchList[i].indexStart = *reinterpret_cast<uint32_t*>(&this->stripBatches[8 * i]);
+                this->batchList[i].count = *reinterpret_cast<uint16_t*>(&this->stripBatches[8 * i + 4]);
             }
         }
     }
 
-    flags = this->m_flags;
+    flags = this->flags;
 
     if (flags & CMapObjGroup::MOGP_FLAGS::F_HAS_SECOND_TEXTURE_COORDS) {
         STORM_ASSERT(pIffChunk->token == WMOTOKEN_MOTV); // 12213: "pIffChunk->token=='MOTV'"
-        this->m_textureVertexList2 = reinterpret_cast<C2Vector*>(&pIffChunk->m_data);
-        this->m_textureVertexList2Count = pIffChunk->m_size >> 3;
-        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size);
+        this->textureVertexList2 = reinterpret_cast<C2Vector*>(&pIffChunk->data);
+        this->textureVertexList2Count = pIffChunk->size >> 3;
+        pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size);
     }
 
     if (flags & CMapObjGroup::MOGP_FLAGS::F_HAS_EXTRA_COLOR_VERTICES) {
         STORM_ASSERT(pIffChunk->token == WMOTOKEN_MOCV); // 12213: "pIffChunk->token=='MOCV'"
-        this->m_colorVertexListExtra = reinterpret_cast<CImVector*>(&pIffChunk->m_data);
-        this->m_colorVertexListExtraSize = pIffChunk->m_size >> 2;
+        this->colorVertexListExtra = reinterpret_cast<CImVector*>(&pIffChunk->data);
+        this->colorVertexListExtraSize = pIffChunk->size >> 2;
     }
 }
 
@@ -411,35 +411,35 @@ void CMapObjGroup::CreateOptionalDataPointers(SIffChunk* dataChunk) {
 void CMapObjGroup::CreateDataPointers(SIffChunk* dataChunk) {
     SIffChunk* pIffChunk = dataChunk;
     STORM_ASSERT(pIffChunk->token == WMOTOKEN_MOPY); // 12213: "pIffChunk->token=='MOPY'"
-    this->m_polyList = reinterpret_cast<SMOPoly*>(&pIffChunk->m_data);
-    this->m_polyListSize = pIffChunk->m_size >> 1;
+    this->polyList = reinterpret_cast<SMOPoly*>(&pIffChunk->data);
+    this->polyListSize = pIffChunk->size >> 1;
 
-    pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size);
+    pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size);
     STORM_ASSERT(pIffChunk->token == WMOTOKEN_MOVI); // 12213: "pIffChunk->token == 'MOVI'"
-    this->m_indices = reinterpret_cast<uint16_t*>(&pIffChunk->m_data);
-    this->m_indicesCount = pIffChunk->m_size >> 1;
+    this->indices = reinterpret_cast<uint16_t*>(&pIffChunk->data);
+    this->indicesCount = pIffChunk->size >> 1;
 
-    pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size);
+    pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size);
     STORM_ASSERT(pIffChunk->token == WMOTOKEN_MOVT); // 12213: "pIffChunk->token=='MOVT'"
-    this->m_vertexList = reinterpret_cast<C3Vector*>(&pIffChunk->m_data);
-    this->m_vertexListCount = pIffChunk->m_size / sizeof(C3Vector);
+    this->vertexList = reinterpret_cast<C3Vector*>(&pIffChunk->data);
+    this->vertexListCount = pIffChunk->size / sizeof(C3Vector);
 
-    pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size);
+    pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size);
     STORM_ASSERT(pIffChunk->token == WMOTOKEN_MONR); // 12213: "pIffChunk->token=='MONR'"
-    this->m_normalList = reinterpret_cast<C3Vector*>(&pIffChunk->m_data);
-    this->m_normalListCount = pIffChunk->m_size / sizeof(C3Vector);
+    this->normalList = reinterpret_cast<C3Vector*>(&pIffChunk->data);
+    this->normalListCount = pIffChunk->size / sizeof(C3Vector);
 
-    pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size);
+    pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size);
     STORM_ASSERT(pIffChunk->token == WMOTOKEN_MOTV); // 12213: "pIffChunk->token=='MOTV'"
-    this->m_textureVertexList = reinterpret_cast<C2Vector*>(&pIffChunk->m_data);
-    this->m_textureVertexListCount = pIffChunk->m_size >> 3;
+    this->textureVertexList = reinterpret_cast<C2Vector*>(&pIffChunk->data);
+    this->textureVertexListCount = pIffChunk->size >> 3;
 
-    pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size);
+    pIffChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size);
     STORM_ASSERT(pIffChunk->token == WMOTOKEN_MOBA); // 12213: "pIffChunk->token=='MOBA'"
-    this->m_batchList = reinterpret_cast<SMOBatch*>(&pIffChunk->m_data);
-    this->m_batchListCount = pIffChunk->m_size / sizeof(SMOBatch);
+    this->batchList = reinterpret_cast<SMOBatch*>(&pIffChunk->data);
+    this->batchListCount = pIffChunk->size / sizeof(SMOBatch);
 
-    this->CreateOptionalDataPointers(reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->m_data) + pIffChunk->m_size));
+    this->CreateOptionalDataPointers(reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&pIffChunk->data) + pIffChunk->size));
 }
 
 // VERIFY: aea1ef5e manual
@@ -449,51 +449,51 @@ void CMapObj::PostloadCallback(void* arg) {
 
     STORM_ASSERT(mapObj);
 
-    AsyncFileReadDestroyObject(mapObj->m_asyncObject);
-    mapObj->m_asyncObject = nullptr;
-    mapObj->m_asyncLoadLink.Unlink();
+    AsyncFileReadDestroyObject(mapObj->asyncObject);
+    mapObj->asyncObject = nullptr;
+    mapObj->asyncLoadLink.Unlink();
     mapObj->Load();
     mapObj->CreateMaterials();
-    mapObj->m_argbColor = mapObj->m_header->m_ambColor;
-    mapObj->m_bbox = mapObj->m_header->m_boundingBox;
-    STORM_ASSERT(mapObj->m_mapObjGroupCount == 0); // 12213: "groupPtrList.Count() == 0"
-    mapObj->m_mapObjGroupCount = mapObj->m_groupInfoCount;
+    mapObj->argbColor = mapObj->header->ambColor;
+    mapObj->bbox = mapObj->header->boundingBox;
+    STORM_ASSERT(mapObj->mapObjGroupCount == 0); // 12213: "groupPtrList.Count() == 0"
+    mapObj->mapObjGroupCount = mapObj->groupInfoCount;
 
-    for (uint32_t n = 0; n < static_cast<uint32_t>(mapObj->m_groupInfoCount); n++) {
+    for (uint32_t n = 0; n < static_cast<uint32_t>(mapObj->groupInfoCount); n++) {
         mapObj->groupPtrList[n] = CMap::AllocMapObjGroup();
         STORM_ASSERT(mapObj->groupPtrList[n]); // 12213: "groupPtrList[n]"
     }
 
-    mapObj->m_isGroupLoaded = 1;
+    mapObj->isGroupLoaded = 1;
 }
 
 // VERIFY: 737e6a62 manual
 // OFFSET: 0x007D80C0
 bool CMapObj::Read(char* fileName) {
-    SStrCopy(this->m_wmoName, fileName, STORM_MAX_STR);
+    SStrCopy(this->wmoName, fileName, STORM_MAX_STR);
 
     SFileImpl* file = nullptr;
 
     if (CMap::SafeOpen(fileName, &file)) {
-        SStrCopy(this->m_wmoName, fileName, STORM_MAX_STR);
+        SStrCopy(this->wmoName, fileName, STORM_MAX_STR);
     } else {
         CMap::SafeOpen("world\\wmo\\Dungeon\\test\\missingwmo.wmo", &file);
-        SStrCopy(this->m_wmoName, "world\\wmo\\Dungeon\\test\\missingwmo.wmo", STORM_MAX_STR);
+        SStrCopy(this->wmoName, "world\\wmo\\Dungeon\\test\\missingwmo.wmo", STORM_MAX_STR);
     }
 
-    this->m_wmoFileSize = SFileGetFileSize(file, nullptr);
-    this->m_pWmoData = SMemAlloc(this->m_wmoFileSize, __FILE__, __LINE__, 0);
+    this->wmoFileSize = SFileGetFileSize(file, nullptr);
+    this->pWmoData = SMemAlloc(this->wmoFileSize, __FILE__, __LINE__, 0);
 
     CAsyncObject* asyncObject = AsyncFileReadAllocObject();
     STORM_ASSERT(asyncObject);
-    this->m_asyncObject = asyncObject;
-    this->m_asyncObject->file = file;
-    this->m_asyncObject->userArg = this;
-    this->m_asyncObject->buffer = this->m_pWmoData;
-    this->m_asyncObject->size = this->m_wmoFileSize;
-    this->m_asyncObject->userPostloadCallback = CMapObj::PostloadCallback;
-    this->m_asyncObject->priority = 124;
-    AsyncFileReadObject(this->m_asyncObject, 0);
+    this->asyncObject = asyncObject;
+    this->asyncObject->file = file;
+    this->asyncObject->userArg = this;
+    this->asyncObject->buffer = this->pWmoData;
+    this->asyncObject->size = this->wmoFileSize;
+    this->asyncObject->userPostloadCallback = CMapObj::PostloadCallback;
+    this->asyncObject->priority = 124;
+    AsyncFileReadObject(this->asyncObject, 0);
 
     CMapObj::s_asyncLoadQueue.LinkToTail(this);
 
@@ -503,11 +503,11 @@ bool CMapObj::Read(char* fileName) {
 // VERIFY: a3a005c2 manual
 // OFFSET: 0x007D81C0
 void CMapObjGroup::HandleAntiportal() {
-    for (uint32_t i = 0; i < static_cast<uint32_t>(this->m_polyListSize); i++) {
+    for (uint32_t i = 0; i < static_cast<uint32_t>(this->polyListSize); i++) {
         C3Vector* verts[3];
-        verts[0] = &this->m_vertexList[this->m_indices[3 * i]];
-        verts[1] = &this->m_vertexList[this->m_indices[3 * i + 1]];
-        verts[2] = &this->m_vertexList[this->m_indices[3 * i + 2]];
+        verts[0] = &this->vertexList[this->indices[3 * i]];
+        verts[1] = &this->vertexList[this->indices[3 * i + 1]];
+        verts[2] = &this->vertexList[this->indices[3 * i + 2]];
 
         float height = (verts[1]->z + verts[2]->z + verts[0]->z) * 0.33333334f;
         uint32_t above[3];
@@ -533,7 +533,7 @@ void CMapObjGroup::HandleAntiportal() {
         }
     }
 
-    this->m_extBatchCount = 0;
+    this->extBatchCount = 0;
     this->intBatchCount = 0;
 }
 
@@ -543,104 +543,104 @@ void CMapObjGroup::Create() {
 #if defined(WOWDECOMP_ASSERTIONS)
     const auto* iffChunk = static_cast<const SIffChunk*>(this->rawData);
     STORM_ASSERT(iffChunk->token == WMOTOKEN_MVER); // 12213: "iffChunk->token == 'MVER'"
-    const auto* version = reinterpret_cast<const uint32_t*>(&iffChunk->m_data);
+    const auto* version = reinterpret_cast<const uint32_t*>(&iffChunk->data);
     STORM_ASSERT(*version == 0x0011);
     iffChunk = reinterpret_cast<const SIffChunk*>(version + 1);
     STORM_ASSERT(iffChunk->token == WMOTOKEN_MOGP); // 12213: "iffChunk->token=='MOGP'"
 #endif
 
     SMOGroupHeader* smoGroup = reinterpret_cast<SMOGroupHeader*>(static_cast<uint8_t*>(this->rawData) + 20);
-    CMapObj* parent = this->m_parent;
+    CMapObj* parent = this->parent;
     STORM_ASSERT(parent);
     parent->m_mapObjGroupList.LinkToTail(this);
 
-    this->m_groupName = &parent->m_groupNameList[smoGroup->m_groupName];
-    this->m_flags = smoGroup->flags;
+    this->groupName = &parent->groupNameList[smoGroup->groupName];
+    this->flags = smoGroup->flags;
 
-    if (!parent->m_skybox) {
-        this->m_flags &= ~CMapObjGroup::MOGP_FLAGS::F_USE_SKYBOX;
+    if (!parent->skybox) {
+        this->flags &= ~CMapObjGroup::MOGP_FLAGS::F_USE_SKYBOX;
     }
 
-    this->m_bbox = smoGroup->m_boundingBox;
-    this->m_portalStart = smoGroup->m_portalStart;
-    this->m_portalCount = smoGroup->m_portalCount;
-    this->transBatchCount = smoGroup->m_transBatchCount;
-    this->intBatchCount = smoGroup->m_intBatchCount;
-    this->m_extBatchCount = smoGroup->m_extBatchCount;
-    memcpy(this->m_fogs, smoGroup->m_fogIds, sizeof(this->m_fogs));
-    this->m_wmoGroupId = smoGroup->m_uniqueID;
+    this->bbox = smoGroup->boundingBox;
+    this->portalStart = smoGroup->portalStart;
+    this->portalCount = smoGroup->portalCount;
+    this->transBatchCount = smoGroup->transBatchCount;
+    this->intBatchCount = smoGroup->intBatchCount;
+    this->extBatchCount = smoGroup->extBatchCount;
+    memcpy(this->fogs, smoGroup->fogIds, sizeof(this->fogs));
+    this->wmoGroupId = smoGroup->uniqueID;
 
-    if (parent->m_header->m_flags & SMOHeader::FLAGS::LIQUID_TYPE_IDS) {
-        this->m_liquidType = this->GetLiquidType(smoGroup->m_groupLiquid);
+    if (parent->header->flags & SMOHeader::FLAGS::LIQUID_TYPE_IDS) {
+        this->liquidType = this->GetLiquidType(smoGroup->groupLiquid);
     } else {
-        int32_t liquidType = this->GetLiquidType(smoGroup->m_groupLiquid == 15 ? 0 : smoGroup->m_groupLiquid + 1);
-        this->m_liquidType = liquidType;
+        int32_t liquidType = this->GetLiquidType(smoGroup->groupLiquid == 15 ? 0 : smoGroup->groupLiquid + 1);
+        this->liquidType = liquidType;
         STORM_ASSERT(!liquidType || !(smoGroup->flags & MOGP_FLAGS::F_HAS_LIQUID)); // 12213: "!liquidType || !(smoGroup->flags&SMOGroup::LIQUIDSURFACE)"
     }
 
     this->CreateDataPointers(reinterpret_cast<SIffChunk*>(smoGroup + 1));
 
-    CMapObj* mapObj = this->m_parent;
+    CMapObj* mapObj = this->parent;
     STORM_ASSERT(mapObj);
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(this->m_batchListCount); i++) {
-        mapObj->CreateMaterial(this->m_batchList[i].m_texture);
+    for (uint32_t i = 0; i < static_cast<uint32_t>(this->batchListCount); i++) {
+        mapObj->CreateMaterial(this->batchList[i].texture);
     }
 
-    this->m_runtimeFlags = (this->m_runtimeFlags & ~CMapObjGroup::RUNTIME_FLAGS::TRANS_VERTEX_ATTENUATION_HANDLED) | CMapObjGroup::RUNTIME_FLAGS::LOADED;
+    this->runtimeFlags = (this->runtimeFlags & ~CMapObjGroup::RUNTIME_FLAGS::TRANS_VERTEX_ATTENUATION_HANDLED) | CMapObjGroup::RUNTIME_FLAGS::LOADED;
 
-    if (mapObj->m_header->m_flags & SMOHeader::FLAGS::NO_VERTEX_ATTENUATION) {
-        this->m_runtimeFlags |= CMapObjGroup::RUNTIME_FLAGS::TRANS_VERTEX_ATTENUATION_HANDLED;
+    if (mapObj->header->flags & SMOHeader::FLAGS::NO_VERTEX_ATTENUATION) {
+        this->runtimeFlags |= CMapObjGroup::RUNTIME_FLAGS::TRANS_VERTEX_ATTENUATION_HANDLED;
     }
 
-    if (!SStrCmp(this->m_groupName, "antiportal", STORM_MAX_STR)) {
+    if (!SStrCmp(this->groupName, "antiportal", STORM_MAX_STR)) {
         this->HandleAntiportal();
     }
 
-    this->m_runtimeFlags |= CMapObjGroup::RUNTIME_FLAGS::ALL_BATCHES_OPAQUE;
+    this->runtimeFlags |= CMapObjGroup::RUNTIME_FLAGS::ALL_BATCHES_OPAQUE;
 
-    uint32_t batchCount = this->m_batchListCount;
+    uint32_t batchCount = this->batchListCount;
 
     if (!batchCount) {
         return;
     }
 
-    this->m_indexMin = 0xFFFFFFFF;
-    this->m_indexMax = 0;
-    this->m_vertexMin = 0xFFFF;
-    this->m_vertexMax = 0;
+    this->indexMin = 0xFFFFFFFF;
+    this->indexMax = 0;
+    this->vertexMin = 0xFFFF;
+    this->vertexMax = 0;
 
     for (uint32_t i = 0; i < batchCount; i++) {
-        SMOBatch& batch = this->m_batchList[i];
+        SMOBatch& batch = this->batchList[i];
 
-        if (mapObj->materialList[batch.m_texture].m_blendMode) {
-            this->m_runtimeFlags &= ~CMapObjGroup::RUNTIME_FLAGS::ALL_BATCHES_OPAQUE;
+        if (mapObj->materialList[batch.texture].blendMode) {
+            this->runtimeFlags &= ~CMapObjGroup::RUNTIME_FLAGS::ALL_BATCHES_OPAQUE;
             break;
         }
 
         STORM_ASSERT(batch.count > 0);
-        uint32_t indexEnd = batch.count + batch.m_indexStart - 1;
+        uint32_t indexEnd = batch.count + batch.indexStart - 1;
 
-        if (this->m_vertexMax < batch.m_vertexEnd) {
-            this->m_vertexMax = batch.m_vertexEnd;
+        if (this->vertexMax < batch.vertexEnd) {
+            this->vertexMax = batch.vertexEnd;
         }
 
-        if (this->m_vertexMin > batch.m_vertexStart) {
-            this->m_vertexMin = batch.m_vertexStart;
+        if (this->vertexMin > batch.vertexStart) {
+            this->vertexMin = batch.vertexStart;
         }
 
-        if (this->m_indexMin > batch.m_indexStart) {
-            this->m_indexMin = batch.m_indexStart;
+        if (this->indexMin > batch.indexStart) {
+            this->indexMin = batch.indexStart;
         }
 
-        if (this->m_indexMax < indexEnd) {
-            this->m_indexMax = indexEnd;
+        if (this->indexMax < indexEnd) {
+            this->indexMax = indexEnd;
         }
     }
 
     for (uint32_t i = 0; i < batchCount; i++) {
-        if (mapObj->materialList[this->m_batchList[i].m_texture].m_shader == CMapObj::SHADER_TYPE::COMPOSITE) {
-            this->m_runtimeFlags |= CMapObjGroup::RUNTIME_FLAGS::EXTENDED_VERTEX_FORMAT;
+        if (mapObj->materialList[this->batchList[i].texture].shader == CMapObj::SHADER_TYPE::COMPOSITE) {
+            this->runtimeFlags |= CMapObjGroup::RUNTIME_FLAGS::EXTENDED_VERTEX_FORMAT;
             return;
         }
     }
@@ -654,7 +654,7 @@ void CMapObjGroup::AsyncPostloadCallback(void* arg) {
 
     AsyncFileReadDestroyObject(mapObjGroup->asyncObject);
     mapObjGroup->asyncObject = nullptr;
-    mapObjGroup->m_asyncLoadLink.Unlink();
+    mapObjGroup->asyncLoadLink.Unlink();
     mapObjGroup->Create();
 }
 
@@ -662,26 +662,26 @@ void CMapObjGroup::AsyncPostloadCallback(void* arg) {
 // OFFSET: 0x007D85E0
 void CMapObj::ReadGroup(uint32_t index, bool preLoad) {
 #if defined(WOWDECOMP_ASSERTIONS)
-    const SMOGroupInfo* groupInfo = this->m_groupInfo ? &this->m_groupInfo[index] : nullptr;
+    const SMOGroupInfo* groupInfo = this->groupInfo ? &this->groupInfo[index] : nullptr;
     STORM_ASSERT(groupInfo);
 #endif
     CMapObjGroup* group = this->groupPtrList[index];
     STORM_ASSERT(group);
 
     char fileName[256];
-    strcpy(fileName, this->m_wmoName);
+    strcpy(fileName, this->wmoName);
     SStrPrintf(strrchr(fileName, '.'), sizeof(fileName), "_%03d", index);
     strcat(fileName, ".wmo");
 
     SFileImpl* file = nullptr;
     CMap::SafeOpen(fileName, &file);
 
-    group->m_fileSize = SFileGetFileSize(file, nullptr);
-    group->rawData = SMemAlloc(group->m_fileSize, __FILE__, __LINE__, 0);
-    group->m_parent = this;
+    group->fileSize = SFileGetFileSize(file, nullptr);
+    group->rawData = SMemAlloc(group->fileSize, __FILE__, __LINE__, 0);
+    group->parent = this;
 
     if (preLoad) {
-        CMap::SafeRead(fileName, file, group->rawData, group->m_fileSize);
+        CMap::SafeRead(fileName, file, group->rawData, group->fileSize);
         group->Create();
         SFileCloseFile(file);
         return;
@@ -691,7 +691,7 @@ void CMapObj::ReadGroup(uint32_t index, bool preLoad) {
     STORM_ASSERT(asyncObject);
     asyncObject->file = file;
     asyncObject->buffer = group->rawData;
-    asyncObject->size = group->m_fileSize;
+    asyncObject->size = group->fileSize;
     asyncObject->userArg = group;
     asyncObject->userPostloadCallback = CMapObjGroup::AsyncPostloadCallback;
     group->asyncObject = asyncObject;

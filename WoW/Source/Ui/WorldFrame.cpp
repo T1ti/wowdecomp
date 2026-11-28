@@ -963,7 +963,7 @@ void CGWorldFrame::UpdateScreenEffectParams() {
         return;
     }
 
-    float glow = DayNight::GetInfo()->m_bands.m_glow * 255.0f + 512.0f;
+    float glow = DayNight::GetInfo()->bands.glow * 255.0f + 512.0f;
     uint8_t glowLevel = *reinterpret_cast<uint32_t*>(&glow) >> 14;
     EffectGlow::PASS_SEQUENCE underwater = EffectGlow::PASS_SEQUENCE::STANDARD_PASSES;
     uint8_t minimum = 0;
@@ -1605,56 +1605,56 @@ static void DrawSpellCursorShadow(uint32_t queryFlags) {
 // OFFSET: 0x004F8410
 void CGWorldFrame::UpdateDayNight(float deltaSec) {
     DayNight::DNInfo* info = DayNight::GetInfo();
-    info->m_farClip = this->m_camera->m_clipRange.h;
-    info->m_deltaSec = deltaSec;
-    info->m_timeSec = OsGetAsyncTimeMs() * 0.001f;
-    info->m_cameraPos = this->m_camera->m_position;
-    info->m_cameraDir = this->m_camera->Forward();
+    info->farClip = this->m_camera->m_clipRange.h;
+    info->deltaSec = deltaSec;
+    info->timeSec = OsGetAsyncTimeMs() * 0.001f;
+    info->cameraPos = this->m_camera->m_position;
+    info->cameraDir = this->m_camera->Forward();
 
-    float scale = 1.0f / sqrtf(info->m_cameraDir.z * info->m_cameraDir.z + info->m_cameraDir.y * info->m_cameraDir.y + info->m_cameraDir.x * info->m_cameraDir.x);
-    info->m_cameraDir.x = info->m_cameraDir.x * scale;
-    info->m_cameraDir.y = info->m_cameraDir.y * scale;
-    info->m_cameraDir.z = scale * info->m_cameraDir.z;
+    float scale = 1.0f / sqrtf(info->cameraDir.z * info->cameraDir.z + info->cameraDir.y * info->cameraDir.y + info->cameraDir.x * info->cameraDir.x);
+    info->cameraDir.x = info->cameraDir.x * scale;
+    info->cameraDir.y = info->cameraDir.y * scale;
+    info->cameraDir.z = scale * info->cameraDir.z;
 
     CGObject_C* target = ClntObjMgrObjectPtr(this->m_camera->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
 
     if (target) {
-        info->m_lightRefPos = target->GetPosition();
+        info->lightRefPos = target->GetPosition();
     } else {
-        info->m_lightRefPos = info->m_cameraPos;
+        info->lightRefPos = info->cameraPos;
     }
 
     WOWGUID activePlayer = ClntObjMgrGetActivePlayer();
     CGPlayer_C* player = activePlayer ? static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(activePlayer, TYPE_PLAYER, __FILE__, __LINE__)) : nullptr;
 
     if (player) {
-        info->m_playerPos = player->GetPosition();
+        info->playerPos = player->GetPosition();
     }
 
     if (player && (player->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
-        info->m_timeOfDay = 0;
-        info->m_dayProgression = 0.5f;
-        info->m_day = 0.0f;
+        info->timeOfDay = 0;
+        info->dayProgression = 0.5f;
+        info->day = 0.0f;
     } else {
-        info->m_timeOfDay = g_clientGameTime.GetHourAndMinutes();
-        info->m_dayProgression = g_clientGameTime.GameTimeGetDayProgression();
-        info->m_day = static_cast<float>(g_clientGameTime.GetDaysSinceEpoch());
+        info->timeOfDay = g_clientGameTime.GetHourAndMinutes();
+        info->dayProgression = g_clientGameTime.GameTimeGetDayProgression();
+        info->day = static_cast<float>(g_clientGameTime.GetDaysSinceEpoch());
     }
 
     MapRec* map = g_mapDB.GetRecord(World::QueryMapId());
 
     if (map->m_timeOfDayOverride != -1) {
-        info->m_timeOfDay = 0;
-        info->m_dayProgression = map->m_timeOfDayOverride * (1.0f / 1440.0f);
-        info->m_day = 0.0f;
+        info->timeOfDay = 0;
+        info->dayProgression = map->m_timeOfDayOverride * (1.0f / 1440.0f);
+        info->day = 0.0f;
 
-        if (info->m_dayProgression < 0.0f || info->m_dayProgression > 1.0f) {
+        if (info->dayProgression < 0.0f || info->dayProgression > 1.0f) {
             SysMsgPrintf(SYSMSG_ERROR, "Invalid time of day override in Map ID %d. TOD = %d.", World::QueryMapId(), map->m_timeOfDayOverride);
-            info->m_dayProgression = 0.5f;
+            info->dayProgression = 0.5f;
         }
     }
 
-    info->m_weatherIntensity = World::s_weather->m_densityBlend * World::s_weather->m_fogIntensity;
+    info->weatherIntensity = World::s_weather->m_densityBlend * World::s_weather->m_fogIntensity;
 }
 
 // VERIFY: 1381402d manual

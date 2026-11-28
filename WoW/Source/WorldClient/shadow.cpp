@@ -359,9 +359,9 @@ static void ProjectTexBuildVertexBuffer(const World::TriData::Batch* triBatch, C
     if (triBatch->heights) {
         for (uint16_t i = 0; i < triBatch->indexCount; i++) {
             uint16_t index = triBatch->GetVertexIndex(i);
-            vertex->m_position = triBatch->GetVertex(index);
-            vertex->m_position.z = triBatch->GetHeight(index);
-            vertex->m_normal = s_projectNormal;
+            vertex->position = triBatch->GetVertex(index);
+            vertex->position.z = triBatch->GetHeight(index);
+            vertex->normal = s_projectNormal;
             vertex++;
         }
     } else {
@@ -372,12 +372,12 @@ static void ProjectTexBuildVertexBuffer(const World::TriData::Batch* triBatch, C
                 const C3Vector& v0 = triBatch->GetVertex(triBatch->GetVertexIndex(i));
                 const C3Vector& v1 = triBatch->GetVertex(triBatch->GetVertexIndex(i + 1));
                 const C3Vector& v2 = triBatch->GetVertex(triBatch->GetVertexIndex(i + 2));
-                vertex[0].m_position = v0;
-                vertex[0].m_normal = s_projectNormal;
-                vertex[1].m_position = v1;
-                vertex[1].m_normal = s_projectNormal;
-                vertex[2].m_position = v2;
-                vertex[2].m_normal = s_projectNormal;
+                vertex[0].position = v0;
+                vertex[0].normal = s_projectNormal;
+                vertex[1].position = v1;
+                vertex[1].normal = s_projectNormal;
+                vertex[2].position = v2;
+                vertex[2].normal = s_projectNormal;
                 batch->m_count += 3;
                 vertex += 3;
             }
@@ -388,12 +388,12 @@ static void ProjectTexBuildVertexBuffer(const World::TriData::Batch* triBatch, C
                 const C3Vector& v2 = triBatch->GetVertex(triBatch->GetVertexIndex(i + 2));
 
                 if ((v2.y - v0.y) * (v1.x - v0.x) - (v1.y - v0.y) * (v2.x - v0.x) >= 0.0f) {
-                    vertex[0].m_position = v0;
-                    vertex[0].m_normal = s_projectNormal;
-                    vertex[1].m_position = v1;
-                    vertex[1].m_normal = s_projectNormal;
-                    vertex[2].m_position = v2;
-                    vertex[2].m_normal = s_projectNormal;
+                    vertex[0].position = v0;
+                    vertex[0].normal = s_projectNormal;
+                    vertex[1].position = v1;
+                    vertex[1].normal = s_projectNormal;
+                    vertex[2].position = v2;
+                    vertex[2].normal = s_projectNormal;
                     vertex += 3;
                     batch->m_count += 3;
                 }
@@ -564,11 +564,11 @@ void ProjectTex2dDrawShaderEffect(const CAaBox& box, const CImVector& color, uin
         for (uint32_t i = 0; i < World::TriData::nBatches; i++) {
             const World::TriData::Batch* triBatch = &World::TriData::GetBatch(i);
 
-            if (3 * triBatch->indexCount > 0x10000 || !triBatch->m_matrix || !triBatch->vertices || !triBatch->vertexIndices) {
+            if (3 * triBatch->indexCount > 0x10000 || !triBatch->matrix || !triBatch->vertices || !triBatch->vertexIndices) {
                 continue;
             }
 
-            GxXformSet(GxXform_World, *triBatch->m_matrix * view);
+            GxXformSet(GxXform_World, *triBatch->matrix * view);
             CGxBatch batch;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = 0;
@@ -679,11 +679,11 @@ static void ProjectTexRender2d(const CAaBox& box, const CImVector& color, uint32
         for (uint32_t i = 0; i < World::TriData::nBatches; i++) {
             const World::TriData::Batch* triBatch = &World::TriData::GetBatch(i);
 
-            if (3 * triBatch->indexCount > 0x10000 || !triBatch->m_matrix || !triBatch->vertices || !triBatch->vertexIndices) {
+            if (3 * triBatch->indexCount > 0x10000 || !triBatch->matrix || !triBatch->vertices || !triBatch->vertexIndices) {
                 continue;
             }
 
-            GxXformSet(GxXform_World, *triBatch->m_matrix * view);
+            GxXformSet(GxXform_World, *triBatch->matrix * view);
             CGxBatch batch;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = 0;

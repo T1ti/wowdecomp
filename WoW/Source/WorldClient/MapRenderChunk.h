@@ -240,9 +240,9 @@ struct SMMapHeader {
         BIG_ALPHA_BIT_INDEX = 2,
     };
 
-    /* 0000 */ uint32_t m_flags;
-    /* 0004 */ uint32_t m_something;
-    /* 0008 */ uint32_t m_unused [6];
+    /* 0000 */ uint32_t flags;
+    /* 0004 */ uint32_t something;
+    /* 0008 */ uint32_t unused [6];
 };
 
 struct CMapRenderChunk::SLayerAlpha {

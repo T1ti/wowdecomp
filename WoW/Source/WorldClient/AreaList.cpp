@@ -205,7 +205,7 @@ void AreaListRegisterLocation(int32_t mapId, CMapEntity* entity) {
 
     int32_t areaId = 0;
 
-    if (!World::QueryAreaIdAtPosition(&entity->m_position, &areaId)) {
+    if (!World::QueryAreaIdAtPosition(&entity->position, &areaId)) {
         return;
     }
 

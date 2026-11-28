@@ -60,20 +60,20 @@ void CMapArea::Purge() {
         CMapChunk* chunk = static_cast<CMapChunk*>(link->owner);
         CMapBaseObjLink* next = this->chunkLinkList.Next(link);
         this->chunkTable[MAP_CHUNKS_PER_AREA_AXIS * chunk->aIndex.y + chunk->aIndex.x] = nullptr;
-        this->m_chunkInfo[MAP_CHUNKS_PER_AREA_AXIS * chunk->aIndex.y + chunk->aIndex.x].m_flags = 0;
+        this->chunkInfo[MAP_CHUNKS_PER_AREA_AXIS * chunk->aIndex.y + chunk->aIndex.x].flags = 0;
         CMap::FreeBaseObjLink(link);
         chunk->Purge();
         CMap::FreeChunk(chunk);
         link = next;
     }
 
-    for (uint32_t i = 0; i < this->m_textures.m_count; i++) {
-        if (this->m_textures.m_data[i].m_texture) {
-            HandleClose(reinterpret_cast<HOBJECT>(this->m_textures.m_data[i].m_texture));
+    for (uint32_t i = 0; i < this->textures.m_count; i++) {
+        if (this->textures.m_data[i].m_texture) {
+            HandleClose(reinterpret_cast<HOBJECT>(this->textures.m_data[i].m_texture));
         }
     }
 
-    this->m_textures.m_count = 0;
+    this->textures.m_count = 0;
 
     for (CMapBaseObjLink* link = this->m_parentLinkList.Head(); link;) {
         CMapBaseObjLink* next = this->m_parentLinkList.Next(link);
@@ -136,24 +136,24 @@ void CMapArea::BatchChunks(const C2iVector& pos) {
         if (firstMerge) {
             CMapRenderChunk* renderChunk = CMap::AllocRenderChunk();
             CMapChunk* partner = chunks[firstPartner];
-            topLeft->m_renderChunk = renderChunk;
-            renderChunk->AddBatch(topLeft, partner, &topLeft->m_topLeftCoords, orientation);
-            partner->m_renderChunk = topLeft->m_renderChunk;
+            topLeft->renderChunk = renderChunk;
+            renderChunk->AddBatch(topLeft, partner, &topLeft->topLeftCoords, orientation);
+            partner->renderChunk = topLeft->renderChunk;
         }
 
         if (secondMerge) {
             CMapRenderChunk* renderChunk = CMap::AllocRenderChunk();
             CMapChunk* first = chunks[secondStart];
-            first->m_renderChunk = renderChunk;
-            renderChunk->AddBatch(first, bottomRight, &first->m_topLeftCoords, orientation);
-            bottomRight->m_renderChunk = first->m_renderChunk;
+            first->renderChunk = renderChunk;
+            renderChunk->AddBatch(first, bottomRight, &first->topLeftCoords, orientation);
+            bottomRight->renderChunk = first->renderChunk;
         }
     }
 
     for (int32_t i = 0; i < 4; i++) {
         CMapChunk* chunk = chunks[i];
 
-        if (!chunk->m_renderChunk) {
+        if (!chunk->renderChunk) {
             chunk->AllocRenderChunkAndBatch();
         }
     }
@@ -168,8 +168,8 @@ void CMapArea::LoadTerrainTexture(CMapAreaTexture& mapAreaTexture, int32_t textu
 
     uint8_t flags = 0;
 
-    if (this->m_textureFlags) {
-        flags = this->m_textureFlags[textureId];
+    if (this->textureFlags) {
+        flags = this->textureFlags[textureId];
     }
 
     if ((flags & TEXTURE_FLAG_NO_SPECULAR) || !CMap::enableSpecularTerrain) {
@@ -197,10 +197,10 @@ void CMapArea::LoadTerrainTexture(CMapAreaTexture& mapAreaTexture, int32_t textu
 // VERIFY: 3fc00f06 manual
 // OFFSET: 0x007D6A90
 void CMapArea::PurgeChunks(CiRect* chunkRect) {
-    int32_t minY = chunkRect->minY - this->m_tileChunkIndex.y;
-    int32_t minX = chunkRect->minX - this->m_tileChunkIndex.x;
-    int32_t maxY = chunkRect->maxY - this->m_tileChunkIndex.y;
-    int32_t maxX = chunkRect->maxX - this->m_tileChunkIndex.x;
+    int32_t minY = chunkRect->minY - this->tileChunkIndex.y;
+    int32_t minX = chunkRect->minX - this->tileChunkIndex.x;
+    int32_t maxY = chunkRect->maxY - this->tileChunkIndex.y;
+    int32_t maxX = chunkRect->maxX - this->tileChunkIndex.x;
 
     for (int32_t y = minY; y <= maxY; y++) {
         for (int32_t x = minX; x <= maxX; x++) {
@@ -224,11 +224,11 @@ CMapChunk* CMapArea::PrepareChunk(int32_t x, int32_t y) {
 
     bool firstUse = true;
 
-    if (this->m_chunkInfo[index].m_flags & SMChunkInfo::F_PREPARED) {
+    if (this->chunkInfo[index].flags & SMChunkInfo::F_PREPARED) {
         firstUse = false;
     }
 
-    this->m_chunkInfo[index].m_flags |= SMChunkInfo::F_PREPARED;
+    this->chunkInfo[index].flags |= SMChunkInfo::F_PREPARED;
 
     CMapChunk* chunk = CMap::AllocMapChunk();
     CMapBaseObjLink* link = CMap::AllocBaseObjLink(chunk);
@@ -236,13 +236,13 @@ CMapChunk* CMapArea::PrepareChunk(int32_t x, int32_t y) {
     this->chunkLinkList.LinkToTail(link);
 
     chunk->aIndex.x = x;
-    chunk->m_flags = MAPOBJ_FLAG_NONE;
+    chunk->flags = MAPOBJ_FLAG_NONE;
     chunk->aIndex.y = y;
-    chunk->m_cOffset.x = x + this->m_tileChunkIndex.x;
-    chunk->m_cOffset.y = y + this->m_tileChunkIndex.y;
-    chunk->m_sOffset.x = 8 * (x + this->m_tileChunkIndex.x);
-    chunk->m_sOffset.y = 8 * (y + this->m_tileChunkIndex.y);
-    chunk->Create(reinterpret_cast<SIffChunk*>(static_cast<uint8_t*>(this->rawAreaData) + this->m_chunkInfo[index].m_offset), firstUse);
+    chunk->cOffset.x = x + this->tileChunkIndex.x;
+    chunk->cOffset.y = y + this->tileChunkIndex.y;
+    chunk->sOffset.x = 8 * (x + this->tileChunkIndex.x);
+    chunk->sOffset.y = 8 * (y + this->tileChunkIndex.y);
+    chunk->Create(reinterpret_cast<SIffChunk*>(static_cast<uint8_t*>(this->rawAreaData) + this->chunkInfo[index].offset), firstUse);
 
     return chunk;
 }
@@ -271,7 +271,7 @@ void CMapArea::Update(int32_t addToScene, CiRect* chunkRect) {
 
                 if (addToScene && CWorldScene::InsideFrustumRect(chunkRect)) {
 #ifdef WOWDECOMP_TOOL_FEATURES
-                    if (editorView && !editorView->IncludesTerrain(chunk->m_bbox2)) {
+                    if (editorView && !editorView->IncludesTerrain(chunk->bbox2)) {
                         continue;
                     }
 #endif
@@ -299,19 +299,19 @@ void CMapArea::LoadTextures(char* texNames, uint32_t fileNamesSize) {
     uint32_t offset = 0;
     int32_t streaming = SFile::IsStreamingMode();
 
-    this->m_textures.m_chunk = 16;
+    this->textures.m_chunk = 16;
 
     if (!fileNamesSize) {
         return;
     }
 
     do {
-        CMapAreaTexture* areaTexture = this->m_textures.New();
+        CMapAreaTexture* areaTexture = this->textures.New();
         areaTexture->m_texName = &texNames[offset];
         areaTexture->m_texture = nullptr;
 
         if (!streaming) {
-            this->LoadTerrainTexture(this->m_textures.m_data[this->m_textures.Count() - 1], this->m_textures.Count() - 1);
+            this->LoadTerrainTexture(this->textures.m_data[this->textures.Count() - 1], this->textures.Count() - 1);
         }
 
         while (texNames[offset]) {
@@ -331,67 +331,67 @@ void CMapArea::ProcessIffChunks() {
     SIffChunk* mIffChunk = static_cast<SIffChunk*>(this->rawAreaData);
     STORM_ASSERT(mIffChunk->token == SIffChunk::TOKEN_MVER); // 12213: "mIffChunk->token == 'MVER'"
 #if defined(WOWDECOMP_ASSERTIONS)
-    const uint32_t adtVersion = *reinterpret_cast<const uint32_t*>(&mIffChunk->m_data);
+    const uint32_t adtVersion = *reinterpret_cast<const uint32_t*>(&mIffChunk->data);
     STORM_ASSERT(adtVersion == 0x0012);
 #endif
 
-    auto* headerChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&mIffChunk->m_data) + mIffChunk->m_size);
+    auto* headerChunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&mIffChunk->data) + mIffChunk->size);
     mIffChunk = headerChunk;
     STORM_ASSERT(mIffChunk->token == SIffChunk::TOKEN_MHDR); // 12213: "mIffChunk->token == 'MHDR'"
-    uint8_t* header = reinterpret_cast<uint8_t*>(&headerChunk->m_data);
-    this->m_header = reinterpret_cast<SMAreaHeader*>(header);
-    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->m_header->m_mcin);
+    uint8_t* header = reinterpret_cast<uint8_t*>(&headerChunk->data);
+    this->header = reinterpret_cast<SMAreaHeader*>(header);
+    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->header->mcin);
     STORM_ASSERT(mIffChunk->token == SIffChunk::TOKEN_MCIN); // 12213: "mIffChunk->token == 'MCIN'"
-    this->m_chunkInfo = reinterpret_cast<SMChunkInfo*>(&mIffChunk->m_data);
-    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->m_header->m_mtex);
+    this->chunkInfo = reinterpret_cast<SMChunkInfo*>(&mIffChunk->data);
+    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->header->mtex);
     STORM_ASSERT(mIffChunk->token == SIffChunk::TOKEN_MTEX); // 12213: "mIffChunk->token == 'MTEX'"
-    char* textureNames = reinterpret_cast<char*>(&mIffChunk->m_data);
-    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->m_header->m_mddf);
+    char* textureNames = reinterpret_cast<char*>(&mIffChunk->data);
+    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->header->mddf);
     STORM_ASSERT(mIffChunk->token == SIffChunk::TOKEN_MDDF); // 12213: "mIffChunk->token == 'MDDF'"
-    this->m_doodadDef = reinterpret_cast<SMDoodadDef*>(&mIffChunk->m_data);
-    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->m_header->m_modf);
+    this->doodadDef = reinterpret_cast<SMDoodadDef*>(&mIffChunk->data);
+    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->header->modf);
     STORM_ASSERT(mIffChunk->token == SIffChunk::TOKEN_MODF); // 12213: "mIffChunk->token == 'MODF'"
-    this->m_mapObjDef = reinterpret_cast<SMMapObjDef*>(&mIffChunk->m_data);
-    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->m_header->m_mmdx);
+    this->mapObjDef = reinterpret_cast<SMMapObjDef*>(&mIffChunk->data);
+    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->header->mmdx);
     STORM_ASSERT(mIffChunk->token == SIffChunk::TOKEN_MMDX); // 12213: "mIffChunk->token == 'MMDX'"
-    this->m_m2FileNames = reinterpret_cast<char*>(&mIffChunk->m_data);
-    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->m_header->m_mwmo);
+    this->m2FileNames = reinterpret_cast<char*>(&mIffChunk->data);
+    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->header->mwmo);
     STORM_ASSERT(mIffChunk->token == SIffChunk::TOKEN_MWMO); // 12213: "mIffChunk->token == 'MWMO'"
-    this->m_wmoFileNames = reinterpret_cast<char*>(&mIffChunk->m_data);
-    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->m_header->m_mmid);
+    this->wmoFileNames = reinterpret_cast<char*>(&mIffChunk->data);
+    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->header->mmid);
     STORM_ASSERT(mIffChunk->token == SIffChunk::TOKEN_MMID); // 12213: "mIffChunk->token == 'MMID'"
-    this->m_modelFilenamesOffsets = reinterpret_cast<uint32_t*>(&mIffChunk->m_data);
-    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->m_header->m_mwid);
+    this->modelFilenamesOffsets = reinterpret_cast<uint32_t*>(&mIffChunk->data);
+    mIffChunk = reinterpret_cast<SIffChunk*>(header + this->header->mwid);
     STORM_ASSERT(mIffChunk->token == SIffChunk::TOKEN_MWID); // 12213: "mIffChunk->token == 'MWID'"
-    this->m_wmoFilenamesOffsets = reinterpret_cast<uint32_t*>(&mIffChunk->m_data);
+    this->wmoFilenamesOffsets = reinterpret_cast<uint32_t*>(&mIffChunk->data);
 
-    if (this->m_header->m_flags & SMAreaHeader::FLAGS::HAS_FLYING_BBOX) {
-        mIffChunk = reinterpret_cast<SIffChunk*>(header + this->m_header->m_mfbo);
+    if (this->header->flags & SMAreaHeader::FLAGS::HAS_FLYING_BBOX) {
+        mIffChunk = reinterpret_cast<SIffChunk*>(header + this->header->mfbo);
         STORM_ASSERT(mIffChunk->token == SIffChunk::TOKEN_MFBO); // 12213: "mIffChunk->token == 'MFBO'"
-        this->m_flyingBbox = reinterpret_cast<int16_t*>(&mIffChunk->m_data);
+        this->flyingBbox = reinterpret_cast<int16_t*>(&mIffChunk->data);
     }
 
-    if (this->m_header->m_mh2o) {
-        mIffChunk = reinterpret_cast<SIffChunk*>(header + this->m_header->m_mh2o);
+    if (this->header->mh2o) {
+        mIffChunk = reinterpret_cast<SIffChunk*>(header + this->header->mh2o);
         STORM_ASSERT(mIffChunk->token == SIffChunk::TOKEN_MH2O); // 12213: "mIffChunk->token == 'MH2O'"
-        if (mIffChunk->m_size) {
+        if (mIffChunk->size) {
             void* mem = SMemAlloc(sizeof(Liquid::CAreaData), __FILE__, __LINE__, 0);
             Liquid::CAreaData* liquid = mem ? new (mem) Liquid::CAreaData(nullptr) : nullptr;
-            this->m_liquid = liquid;
-            liquid->SetData(&mIffChunk->m_data);
+            this->liquid = liquid;
+            liquid->SetData(&mIffChunk->data);
         }
     }
 
-    if (this->m_header->m_mtxf) {
-        mIffChunk = reinterpret_cast<SIffChunk*>(header + this->m_header->m_mtxf);
+    if (this->header->mtxf) {
+        mIffChunk = reinterpret_cast<SIffChunk*>(header + this->header->mtxf);
         STORM_ASSERT(mIffChunk->token == SIffChunk::TOKEN_MTXF); // 12213: "mIffChunk->token == 'MTXF'"
-        this->m_textureFlags = reinterpret_cast<int32_t*>(&mIffChunk->m_data);
+        this->textureFlags = reinterpret_cast<int32_t*>(&mIffChunk->data);
     }
 
-    this->LoadTextures(textureNames, reinterpret_cast<SIffChunk*>(header + this->m_header->m_mtex)->m_size);
+    this->LoadTextures(textureNames, reinterpret_cast<SIffChunk*>(header + this->header->mtex)->size);
 
-    this->m_doodadDefCount = reinterpret_cast<SIffChunk*>(header + this->m_header->m_mddf)->m_size / sizeof(SMDoodadDef);
-    this->m_mapObjDefCount = reinterpret_cast<SIffChunk*>(header + this->m_header->m_modf)->m_size / sizeof(SMMapObjDef);
+    this->doodadDefCount = reinterpret_cast<SIffChunk*>(header + this->header->mddf)->size / sizeof(SMDoodadDef);
+    this->mapObjDefCount = reinterpret_cast<SIffChunk*>(header + this->header->modf)->size / sizeof(SMMapObjDef);
 }
 
 // VERIFY: ff270d7a auto
@@ -408,29 +408,29 @@ void CMapArea::AsyncCallback(void* param) {
 // VERIFY: e0ce6011 manual
 // OFFSET: 0x007D7050
 CMapArea::CMapArea() {
-    this->m_index.x = 0;
-    this->m_index.y = 0;
-    this->m_tileChunkIndex.x = 0;
-    this->m_tileChunkIndex.y = 0;
-    this->chunkLinkList.SetLinkOffset(offsetof(CMapBaseObjLink, m_refLink));
+    this->index.x = 0;
+    this->index.y = 0;
+    this->tileChunkIndex.x = 0;
+    this->tileChunkIndex.y = 0;
+    this->chunkLinkList.SetLinkOffset(offsetof(CMapBaseObjLink, refLink));
     this->adtFile = nullptr;
     this->asyncObject = nullptr;
     memset(this->chunkTable, 0, sizeof(this->chunkTable));
     this->rawAreaData = nullptr;
     this->rawAreaDataSize = 0;
     this->unused_008C = 0;
-    this->m_doodadDef = nullptr;
-    this->m_mapObjDef = nullptr;
-    this->m_chunkInfo = nullptr;
-    this->m_doodadDefCount = 0;
-    this->m_mapObjDefCount = 0;
-    this->m_m2FileNames = nullptr;
-    this->m_wmoFileNames = nullptr;
-    this->m_modelFilenamesOffsets = nullptr;
-    this->m_wmoFilenamesOffsets = nullptr;
-    this->m_flyingBbox = nullptr;
-    this->m_textureFlags = nullptr;
-    this->m_liquid = nullptr;
+    this->doodadDef = nullptr;
+    this->mapObjDef = nullptr;
+    this->chunkInfo = nullptr;
+    this->doodadDefCount = 0;
+    this->mapObjDefCount = 0;
+    this->m2FileNames = nullptr;
+    this->wmoFileNames = nullptr;
+    this->modelFilenamesOffsets = nullptr;
+    this->wmoFilenamesOffsets = nullptr;
+    this->flyingBbox = nullptr;
+    this->textureFlags = nullptr;
+    this->liquid = nullptr;
 }
 
 // VERIFY: 09d8cf56 auto
@@ -515,8 +515,8 @@ static void SortLiquidChunks(LiquidChunkAndDistance* array, uint32_t count) {
 // VERIFY: 11cb6f50 manual
 // OFFSET: 0x0079C360
 void CMapArea::QueryLiquidSounds(C3Vector* pos, float radius, TSGrowableArray<World::LiquidQueryResult>& results) {
-    float relY = -(pos->y - this->m_topLeft2.y);
-    int32_t chunkX = CMath::fint_(-(pos->x - this->m_topLeft2.x) * OO_COORD_TO_CHUNK - 0.5f);
+    float relY = -(pos->y - this->topLeft2.y);
+    int32_t chunkX = CMath::fint_(-(pos->x - this->topLeft2.x) * OO_COORD_TO_CHUNK - 0.5f);
     int32_t chunkY = CMath::fint_(relY * OO_COORD_TO_CHUNK - 0.5f);
     // 12213: "radius / (150.0f/36.0f) < 256.0f"
     STORM_ASSERT(radius / SMOLTILE_SIZE < 256.0f);
@@ -542,8 +542,8 @@ void CMapArea::QueryLiquidSounds(C3Vector* pos, float radius, TSGrowableArray<Wo
                 LiquidChunkAndDistance* entry = chunks.New();
                 entry->m_chunk = chunk;
                 entry->m_liquid = liquid;
-                float dx = chunk->m_topLeftCoords.x - HALF_LIQUID_TILE_GRID_SIZE - pos->x;
-                float dy = chunk->m_topLeftCoords.y - HALF_LIQUID_TILE_GRID_SIZE - pos->y;
+                float dx = chunk->topLeftCoords.x - HALF_LIQUID_TILE_GRID_SIZE - pos->x;
+                float dy = chunk->topLeftCoords.y - HALF_LIQUID_TILE_GRID_SIZE - pos->y;
                 float dz = height - pos->z;
                 entry->m_distance = dx * dx + dz * dz + dy * dy - HALF_LIQUID_TILE_GRID_SIZE_SQ;
             }
@@ -559,21 +559,21 @@ void CMapArea::QueryLiquidSounds(C3Vector* pos, float radius, TSGrowableArray<Wo
     for (LiquidChunkAndDistance* entry = chunks.m_data; entry != chunks.m_data + chunks.Count(); entry++) {
         CChunkLiquid* liquid = entry->m_liquid;
 
-        if (liquid->m_tiles) {
+        if (liquid->tiles) {
             CMapChunk* chunk = entry->m_chunk;
-            float dx = chunk->m_topLeftCoords.x - pos->x;
-            float dy = chunk->m_topLeftCoords.y - pos->y;
+            float dx = chunk->topLeftCoords.x - pos->x;
+            float dy = chunk->topLeftCoords.y - pos->y;
             float dz = (liquid->m_height.h + liquid->m_height.l) * 0.5f - pos->z;
 
             for (uint32_t row = 0; row < LIQUID_TILES_PER_CHUNK_AXIS; row++) {
                 for (uint32_t col = 0; col < LIQUID_TILES_PER_CHUNK_AXIS; col++) {
-                    if ((reinterpret_cast<const uint8_t*>(liquid->m_tiles)[row * LIQUID_TILES_PER_CHUNK_AXIS + col] & 0xF) != 0xF) {
+                    if ((reinterpret_cast<const uint8_t*>(liquid->tiles)[row * LIQUID_TILES_PER_CHUNK_AXIS + col] & 0xF) != 0xF) {
                         if (dx * dx + dy * dy + dz * dz > radiusSq) {
                             continue;
                         }
 
                         World::LiquidQueryResult* result = results.New();
-                        result->m_liquidType = liquid->m_type;
+                        result->m_liquidType = liquid->type;
                         result->m_offset.x = dx;
                         result->m_offset.y = dy;
                         result->m_offset.z = dz;
@@ -587,8 +587,8 @@ void CMapArea::QueryLiquidSounds(C3Vector* pos, float radius, TSGrowableArray<Wo
             }
         } else {
             CMapChunk* chunk = entry->m_chunk;
-            float relTileY = -(pos->y - chunk->m_topLeftCoords.y);
-            float relTileX = -(pos->x - chunk->m_topLeftCoords.x);
+            float relTileY = -(pos->y - chunk->topLeftCoords.y);
+            float relTileX = -(pos->x - chunk->topLeftCoords.x);
             int32_t tileRadius = CMath::fint_(static_cast<float>(ceil(radius * OOSMOLTILE_SIZE)) - 0.5f);
             int32_t tileY = CMath::fint_(relTileY * OO_COORD_TO_SUBCHUNK - 0.5f);
             int32_t tileX = CMath::fint_(relTileX * OO_COORD_TO_SUBCHUNK - 0.5f);
@@ -597,36 +597,36 @@ void CMapArea::QueryLiquidSounds(C3Vector* pos, float radius, TSGrowableArray<Wo
             int32_t tileRowEnd = tileX + tileRadius + 1;
             int32_t tileColEnd = tileY + tileRadius + 1;
 
-            if (tileColEnd >= liquid->m_tileEnd.y) {
-                tileColEnd = liquid->m_tileEnd.y;
+            if (tileColEnd >= liquid->tileEnd.y) {
+                tileColEnd = liquid->tileEnd.y;
             }
 
-            if (tileRowEnd >= liquid->m_tileEnd.x) {
-                tileRowEnd = liquid->m_tileEnd.x;
+            if (tileRowEnd >= liquid->tileEnd.x) {
+                tileRowEnd = liquid->tileEnd.x;
             }
 
-            if (tileColStart <= liquid->m_tileBegin.y) {
-                tileColStart = liquid->m_tileBegin.y;
+            if (tileColStart <= liquid->tileBegin.y) {
+                tileColStart = liquid->tileBegin.y;
             }
 
-            if (tileRowStart <= liquid->m_tileBegin.x) {
-                tileRowStart = liquid->m_tileBegin.x;
+            if (tileRowStart <= liquid->tileBegin.x) {
+                tileRowStart = liquid->tileBegin.x;
             }
 
             if (tileRowStart >= tileRowEnd || tileColStart >= tileColEnd) {
                 continue;
             }
 
-            float dx = chunk->m_topLeftCoords.x - static_cast<float>(tileRowStart) * SMOLTILE_SIZE - HALF_SMOLTILE_SIZE - pos->x;
-            float dy = chunk->m_topLeftCoords.y - static_cast<float>(tileColStart) * SMOLTILE_SIZE - HALF_SMOLTILE_SIZE - pos->y;
+            float dx = chunk->topLeftCoords.x - static_cast<float>(tileRowStart) * SMOLTILE_SIZE - HALF_SMOLTILE_SIZE - pos->x;
+            float dy = chunk->topLeftCoords.y - static_cast<float>(tileColStart) * SMOLTILE_SIZE - HALF_SMOLTILE_SIZE - pos->y;
             float dz = (liquid->m_height.h + liquid->m_height.l) * 0.5f - pos->z;
 
-            int32_t colBegin = tileColStart - liquid->m_tileBegin.y;
-            int32_t colEnd = tileColEnd - liquid->m_tileBegin.y;
+            int32_t colBegin = tileColStart - liquid->tileBegin.y;
+            int32_t colEnd = tileColEnd - liquid->tileBegin.y;
             int32_t colSpan = colEnd - colBegin;
-            int32_t rowLast = tileRowEnd - liquid->m_tileBegin.x;
-            int32_t stride = liquid->m_tileEnd.y - liquid->m_tileBegin.y;
-            int32_t rowFirst = tileRowStart - liquid->m_tileBegin.x;
+            int32_t rowLast = tileRowEnd - liquid->tileBegin.x;
+            int32_t stride = liquid->tileEnd.y - liquid->tileBegin.y;
+            int32_t rowFirst = tileRowStart - liquid->tileBegin.x;
 
             if (rowFirst >= rowLast) {
                 continue;
@@ -637,9 +637,9 @@ void CMapArea::QueryLiquidSounds(C3Vector* pos, float radius, TSGrowableArray<Wo
 
             for (int32_t rows = rowLast - rowFirst; rows; rows--) {
                 for (int32_t col = colBegin; col < colEnd; col++) {
-                    if (liquid->m_tileBits.Get(bitIndex + col) && dy * dy + dx * dx + dz * dz <= radiusSq) {
+                    if (liquid->tileBits.Get(bitIndex + col) && dy * dy + dx * dx + dz * dz <= radiusSq) {
                         World::LiquidQueryResult* result = results.New();
-                        result->m_liquidType = liquid->m_type;
+                        result->m_liquidType = liquid->type;
                         result->m_offset.x = dx;
                         result->m_offset.y = dy;
                         result->m_offset.z = dz;
@@ -662,9 +662,9 @@ CMapArea::~CMapArea() {
     STORM_ASSERT(adtFile == NULL);
     STORM_ASSERT(asyncObject == NULL);
 
-    if (this->m_liquid) {
-        SMemFree(this->m_liquid, __FILE__, __LINE__, 0);
-        this->m_liquid = nullptr;
+    if (this->liquid) {
+        SMemFree(this->liquid, __FILE__, __LINE__, 0);
+        this->liquid = nullptr;
     }
 
     if (this->rawAreaData) {
@@ -672,13 +672,13 @@ CMapArea::~CMapArea() {
     }
 
     this->unused_008C = 0;
-    this->m_doodadDef = nullptr;
-    this->m_mapObjDef = nullptr;
-    this->m_chunkInfo = nullptr;
-    this->m_doodadDefCount = 0;
-    this->m_mapObjDefCount = 0;
-    this->m_m2FileNames = nullptr;
-    this->m_wmoFileNames = nullptr;
-    this->m_modelFilenamesOffsets = nullptr;
-    this->m_wmoFilenamesOffsets = nullptr;
+    this->doodadDef = nullptr;
+    this->mapObjDef = nullptr;
+    this->chunkInfo = nullptr;
+    this->doodadDefCount = 0;
+    this->mapObjDefCount = 0;
+    this->m2FileNames = nullptr;
+    this->wmoFileNames = nullptr;
+    this->modelFilenamesOffsets = nullptr;
+    this->wmoFilenamesOffsets = nullptr;
 }

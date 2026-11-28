@@ -35,7 +35,7 @@ BspQuery_SegmentLink::BspQuery_SegmentLink(SMOPoly* faces, C3Vector* vertexList,
 
 // OFFSET: 0x007C6600
 void BspQuery_SegmentLink::operator()(uint16_t face) {
-    uint8_t flags = this->m_faces[face].m_flags;
+    uint8_t flags = this->m_faces[face].flags;
 
     if (flags & this->m_faceIgnoreFlags) {
         return;
@@ -46,7 +46,7 @@ void BspQuery_SegmentLink::operator()(uint16_t face) {
     }
 
     BspQuery::testFaces[BspQuery::testFaceSub++] = face;
-    this->m_faces[face].m_flags |= SMOPoly::F_COLLIDE_HIT;
+    this->m_faces[face].flags |= SMOPoly::F_COLLIDE_HIT;
 
     float t = 0.0f;
 
@@ -197,7 +197,7 @@ bool BspQuery_SegmentLink::GetFaceIndicesUsingCache(const CAaBsp& aaBsp, const C
 
     for (uint32_t i = 0; i < digest->m_nFaces; i++) {
         uint16_t face = digest->m_faceIndices[i];
-        uint32_t flags = this->m_faces[face].m_flags;
+        uint32_t flags = this->m_faces[face].flags;
 
         if ((this->m_faceIgnoreFlags & digest->m_faceFlags[i]) || (flags & this->m_faceIgnoreFlags)) {
             continue;
@@ -208,7 +208,7 @@ bool BspQuery_SegmentLink::GetFaceIndicesUsingCache(const CAaBsp& aaBsp, const C
         }
 
         BspQuery::testFaces[BspQuery::testFaceSub++] = face;
-        this->m_faces[face].m_flags |= SMOPoly::F_COLLIDE_HIT;
+        this->m_faces[face].flags |= SMOPoly::F_COLLIDE_HIT;
 
         const uint16_t* verts = &digest->m_faceVertexIndices[3 * i];
 

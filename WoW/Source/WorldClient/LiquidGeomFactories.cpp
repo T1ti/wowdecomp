@@ -98,20 +98,20 @@ bool Liquid::CChunkGeomFactory::SetTransform(C44Matrix* transform) {
 // VERIFY: 05f0b938 manual
 // OFFSET: 0x007D43F0
 void Liquid::CMeshGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxBuf** vtxBuffer, CGxBuf** idxBuffer, CGxBatch* batch) {
-    if (static_cast<uint16_t>(this->m_mapObjGroup->m_liquidMaterialId) >= static_cast<uint32_t>(this->m_mapObj->materialCount)) {
-        SErrDisplayAppFatal("Water in chunk \"%s\" of object \"%s\" has no materialId.", this->m_mapObjGroup->m_groupName, this->m_mapObj->m_wmoName);
+    if (static_cast<uint16_t>(this->m_mapObjGroup->liquidMaterialId) >= static_cast<uint32_t>(this->m_mapObj->materialCount)) {
+        SErrDisplayAppFatal("Water in chunk \"%s\" of object \"%s\" has no materialId.", this->m_mapObjGroup->groupName, this->m_mapObj->wmoName);
     }
 
     uint32_t sharedCols = this->m_sharedVerts[0].m_count;
     uint32_t sharedRows = this->m_sharedVerts[1].m_count;
     uint32_t sharedTiles = this->m_mapObjGroup->GetNumSharedTiles();
-    uint32_t vtxBufferSize = (sharedRows + this->m_mapObjGroup->m_liquidVerts.y) * (sharedCols + this->m_mapObjGroup->m_liquidVerts.x) + 6 * sharedTiles;
+    uint32_t vtxBufferSize = (sharedRows + this->m_mapObjGroup->liquidVerts.y) * (sharedCols + this->m_mapObjGroup->liquidVerts.x) + 6 * sharedTiles;
     STORM_ASSERT(vtxBufferSize < 65536);
     STORM_ASSERT(vtxBufferSize * 3 < 131072);
     this->m_mapObjGroup->AllocLiquidVB(vtxFormat, vtxBufferSize, 3 * vtxBufferSize, &this->m_batch);
 
-    *vtxBuffer = this->m_mapObjGroup->m_liquidVertsBlock->buf;
-    *idxBuffer = this->m_mapObjGroup->m_liquidIndicesBlock->buf;
+    *vtxBuffer = this->m_mapObjGroup->liquidVertsBlock->buf;
+    *idxBuffer = this->m_mapObjGroup->liquidIndicesBlock->buf;
     STORM_ASSERT(*vtxBuffer && *idxBuffer); // 12213: "vtxBuffer && idxBuffer"
 
     if (!(*vtxBuffer)->m_hasData || !(*vtxBuffer)->m_valid || !(*idxBuffer)->m_hasData || !(*idxBuffer)->m_valid) {
@@ -267,8 +267,8 @@ void Liquid::CChunkGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxB
 
     for (uint32_t i = 0; i < this->m_chunks.m_count; i++) {
         CChunkLiquid* liquid = this->m_chunks.m_data[i];
-        uint16_t cols = liquid->m_tileEnd.y - liquid->m_tileBegin.y;
-        uint16_t rows = liquid->m_tileEnd.x - liquid->m_tileBegin.x;
+        uint16_t cols = liquid->tileEnd.y - liquid->tileBegin.y;
+        uint16_t rows = liquid->tileEnd.x - liquid->tileBegin.x;
         uint16_t count = (cols + 1) * (rows + 1);
         s_vertexCounts.New(count);
         vertexCount += count;
@@ -321,7 +321,7 @@ void Liquid::CChunkGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxB
             for (uint32_t i = 0; i < this->m_chunks.m_count; i++) {
                 CChunkLiquid* liquid = this->m_chunks.m_data[i];
                 C44Matrix transform = this->m_transform;
-                C3Vector offset(liquid->m_topLeftCoords.x - first->m_topLeftCoords.x, liquid->m_topLeftCoords.y - first->m_topLeftCoords.y, liquid->m_topLeftCoords.z - first->m_topLeftCoords.z);
+                C3Vector offset(liquid->topLeftCoords.x - first->topLeftCoords.x, liquid->topLeftCoords.y - first->topLeftCoords.y, liquid->topLeftCoords.z - first->topLeftCoords.z);
                 transform.Translate(offset);
                 liquid->BuildVertices(&transform, stride, &position, &normal, &color, &texCoord1, &texCoord0);
             }

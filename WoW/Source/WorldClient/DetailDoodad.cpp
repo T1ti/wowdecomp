@@ -139,7 +139,7 @@ static void AcquireBuffers(uint32_t vertexCount, CGxBuf** vtxBufOut, uint32_t in
 // OFFSET: 0x007B0D40
 BOOL CDetailDoodadInst::HasBatches() {
     for (uint32_t i = 0; i < 4; i++) {
-        if (this->m_batches[i].m_vertexBuf) {
+        if (this->batches[i].m_vertexBuf) {
             return 1;
         }
     }
@@ -245,7 +245,7 @@ void CDetailDoodad::InitializeShaderConstants() {
 
     C3Vector sunDir(0.0f, 0.0f, 0.0f);
     CM2Lighting lighting(sunDir);
-    lighting.AddLight(&CMap::s_mapLight->m_light);
+    lighting.AddLight(&CMap::s_mapLight->light);
 
     if (lighting.GetSunLight(sunDir, consts.m_sunAmbient, consts.m_sunDiffuse, consts.m_sunSpecular)) {
         C33Matrix rotation(view);
@@ -280,12 +280,12 @@ void CDetailDoodad::InitializeShaderConstants() {
 
     if (g_theGxDevicePtr->MasterEnable(GxMasterEnable_Fog)) {
         DayNight::DNInfo* info = DayNight::GetInfo();
-        CImVector color = info->m_fog.m_color;
-        float end = info->m_fog.m_end;
-        float range = 1.0f / (end - info->m_fog.m_start);
+        CImVector color = info->fog.color;
+        float end = info->fog.end;
+        float range = 1.0f / (end - info->fog.start);
         consts.m_fog.x = -(CShaderEffect::s_fogMul * range);
         consts.m_fog.y = end * range;
-        consts.m_fog.z = info->m_fog.m_density;
+        consts.m_fog.z = info->fog.density;
         consts.m_fog.w = 0.0f;
 
         if (g_theGxDevicePtr->Caps().unk_0134) {
@@ -668,7 +668,7 @@ int32_t CDetailDoodadData::Load() {
 // OFFSET: 0x007B30D0
 void CDetailDoodadInst::FreeBuffers() {
     for (uint32_t i = 0; i < 4; i++) {
-        this->m_batches[i].FreeBuffers();
+        this->batches[i].FreeBuffers();
     }
 }
 
@@ -689,7 +689,7 @@ void CDetailDoodadInst::AddDoodad(uint32_t id, const C3Vector& position, float r
     uint32_t i;
 
     for (i = 0; i < 4; i++) {
-        CDetailDoodadInstBatch& batch = this->m_batches[i];
+        CDetailDoodadInstBatch& batch = this->batches[i];
 
         if (!HandleCompare(reinterpret_cast<HOBJECT>(batch.m_texture), reinterpret_cast<HOBJECT>(doodadData->texture)) && vertexCount + batch.m_vertexCount < CDetailDoodad::s_vtxBufItems && indexCount + batch.m_indexCount < CDetailDoodad::s_idxBufItems) {
             break;
@@ -698,7 +698,7 @@ void CDetailDoodadInst::AddDoodad(uint32_t id, const C3Vector& position, float r
 
     if (i == 4) {
         for (i = 0; i < 4; i++) {
-            if (!this->m_batches[i].m_texture) {
+            if (!this->batches[i].m_texture) {
                 break;
             }
         }
@@ -707,10 +707,10 @@ void CDetailDoodadInst::AddDoodad(uint32_t id, const C3Vector& position, float r
             return;
         }
 
-        this->m_batches[i].m_texture = doodadData->texture;
+        this->batches[i].m_texture = doodadData->texture;
     }
 
-    CDetailDoodadInstBatch& batch = this->m_batches[i];
+    CDetailDoodadInstBatch& batch = this->batches[i];
     CDetailDoodadInstAdd* add = batch.m_adds.New();
     add->m_doodadId = id;
     add->m_position = position;
@@ -814,13 +814,13 @@ int32_t CDetailDoodad::LoadModel(uint32_t id) {
 // VERIFY: f62a81be manual
 // OFFSET: 0x007B3560
 void CDetailDoodadInst::Free() {
-    if (this->m_chunk) {
-        this->m_chunk->detailDoodadInst = nullptr;
-        this->m_chunk = nullptr;
+    if (this->chunk) {
+        this->chunk->detailDoodadInst = nullptr;
+        this->chunk = nullptr;
     }
 
     for (uint32_t i = 0; i < 4; i++) {
-        this->m_batches[i].Free();
+        this->batches[i].Free();
     }
 }
 
@@ -828,8 +828,8 @@ void CDetailDoodadInst::Free() {
 // OFFSET: 0x007B36B0
 void CDetailDoodadInst::DrawBatches() {
     for (uint32_t i = 0; i < 4; i++) {
-        if (this->m_batches[i].m_texture) {
-            this->m_batches[i].Draw();
+        if (this->batches[i].m_texture) {
+            this->batches[i].Draw();
         }
     }
 }
@@ -846,8 +846,8 @@ CDetailDoodadInstBatch::CDetailDoodadInstBatch() {
 // VERIFY: 9e2e57b8 manual
 // OFFSET: 0x007B36E0
 CDetailDoodadInst::CDetailDoodadInst() {
-    this->m_age = 0;
-    this->m_chunk = nullptr;
+    this->age = 0;
+    this->chunk = nullptr;
 }
 
 // VERIFY: 166795d2 manual
@@ -867,7 +867,7 @@ CDetailDoodadInst* CDetailDoodad::AllocInst() {
     }
 
     CDetailDoodadInst* inst = new (object) CDetailDoodadInst();
-    inst->m_objectIndex = memHandle;
+    inst->objectIndex = memHandle;
 
     return inst;
 }
@@ -879,5 +879,5 @@ void CDetailDoodad::FreeInst(CDetailDoodadInst* inst) {
 
     uint32_t* heap = CDetailDoodad::s_instHeap;
     inst->~CDetailDoodadInst();
-    ObjectFree(*heap, inst->m_objectIndex);
+    ObjectFree(*heap, inst->objectIndex);
 }

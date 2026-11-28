@@ -22,17 +22,17 @@ class CMapAreaLow {
         UNKNOWN_1 = 0x1,
     };
 
-    /* 0000 */ uint32_t m_objectIndex;
-    /* 0004 */ CAaBox m_bbox;
-    /* 001C */ CAaSphere m_sphere;
-    /* 002C */ C3Vector m_topLeft;
-    /* 0038 */ C2iVector m_index;
-    /* 0040 */ uint32_t m_indexCount;
-    /* 0044 */ const int16_t* m_heights;
-    /* 0048 */ const uint16_t* m_holes;
-    /* 004C */ TSLink<CMapAreaLow> m_horizonLink;
-    /* 0054 */ FVBBList::Block* m_block;
-    /* 0058 */ uint32_t m_flags;
+    /* 0000 */ uint32_t objectIndex;
+    /* 0004 */ CAaBox bbox;
+    /* 001C */ CAaSphere sphere;
+    /* 002C */ C3Vector topLeft;
+    /* 0038 */ C2iVector index;
+    /* 0040 */ uint32_t indexCount;
+    /* 0044 */ const int16_t* heights;
+    /* 0048 */ const uint16_t* holes;
+    /* 004C */ TSLink<CMapAreaLow> horizonLink;
+    /* 0054 */ FVBBList::Block* block;
+    /* 0058 */ uint32_t flags;
 
     CMapAreaLow();
 };

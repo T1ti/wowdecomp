@@ -152,8 +152,8 @@ struct SIffChunk {
     };
 
     /* 0000 */ uint32_t token; // TOKEN
-    /* 0004 */ uint32_t m_size;
-    /* 0008 */ void* m_data;
+    /* 0004 */ uint32_t size;
+    /* 0008 */ void* data;
 };
 
 struct SMLayer {
@@ -174,10 +174,10 @@ struct SMLayer {
         ANIMATION_SPEED_SHIFT = 3,
     };
 
-    /* 0000 */ uint32_t m_textureId;
-    /* 0004 */ uint32_t m_flags;
-    /* 0008 */ uint32_t m_offsetInMCAL;
-    /* 000C */ uint32_t m_effectId; // GroundEffectTexture ID; remains 32-bit in 3.3.5.
+    /* 0000 */ uint32_t textureId;
+    /* 0004 */ uint32_t flags;
+    /* 0008 */ uint32_t offsetInMCAL;
+    /* 000C */ uint32_t effectId; // GroundEffectTexture ID; remains 32-bit in 3.3.5.
 };
 
 struct SMOPoly {
@@ -198,15 +198,15 @@ struct SMOPoly {
         IGNORE_OPAQUE = 0x200,
     };
 
-    /* 0000 */ uint8_t m_flags;
-    /* 0001 */ uint8_t m_materialId;
+    /* 0000 */ uint8_t flags;
+    /* 0001 */ uint8_t materialId;
 };
 
 struct SMOPortalRef {
-    /* 0000 */ uint16_t m_portalIndex;
-    /* 0002 */ uint16_t m_groupIndex;
-    /* 0004 */ int16_t m_side;
-    /* 0006 */ uint16_t m_filler;
+    /* 0000 */ uint16_t portalIndex;
+    /* 0002 */ uint16_t groupIndex;
+    /* 0004 */ int16_t side;
+    /* 0006 */ uint16_t filler;
 };
 
 typedef float DepthCoordTable[256];

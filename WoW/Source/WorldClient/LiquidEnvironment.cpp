@@ -41,15 +41,15 @@ void Liquid::CClientEnvironment::SelectLights(CM2Lighting* lighting) {
     float fogDensity;
 
     if (this->m_interiorFog) {
-        fogColor = C3Vector(dayNight->m_fogInterior.m_color);
-        fogDensity = dayNight->m_fogInterior.m_density;
-        fogEnd = dayNight->m_fogInterior.m_end;
-        fogStart = dayNight->m_fogInterior.m_start;
+        fogColor = C3Vector(dayNight->fogInterior.color);
+        fogDensity = dayNight->fogInterior.density;
+        fogEnd = dayNight->fogInterior.end;
+        fogStart = dayNight->fogInterior.start;
     } else {
-        fogColor = C3Vector(dayNight->m_fog.m_color);
-        fogDensity = dayNight->m_fog.m_density;
-        fogEnd = dayNight->m_fog.m_end;
-        fogStart = dayNight->m_fog.m_start;
+        fogColor = C3Vector(dayNight->fog.color);
+        fogDensity = dayNight->fog.density;
+        fogEnd = dayNight->fog.end;
+        fogStart = dayNight->fog.start;
     }
 
     lighting->SetFog(fogColor, fogStart, fogEnd, fogDensity);
@@ -71,7 +71,7 @@ void Liquid::CClientEnvironment::SelectLights(CM2Lighting* lighting) {
 
         lighting->AddLight(&s_light);
     } else {
-        lighting->AddLight(&CMap::s_mapLight->m_light);
+        lighting->AddLight(&CMap::s_mapLight->light);
     }
 
     World::s_m2Scene->SelectLights(lighting);

@@ -221,7 +221,7 @@ void Mists::Render() {
             mist->m_position.z = limit <= rise ? limit + mist->m_position.z : rise + mist->m_position.z;
         }
 
-        CImVector color = info->m_fog.m_color;
+        CImVector color = info->fog.color;
         float age = (now - mist->m_startTick) * 0.0009765625f;
         float fadeIn = this->m_fadeTime * (1.0f / this->m_fadeTime) + 1.0f / this->m_fadeTime * -1.0f * age;
 

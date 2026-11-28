@@ -186,18 +186,18 @@ World::TriData::Batch* World::TriData::AllocBatch() {
     }
 
     Batch* batch = &World::TriData::batches[World::TriData::nBatches++];
-    batch->m_matrix = nullptr;
+    batch->matrix = nullptr;
     batch->vertices = nullptr;
-    batch->m_normalList = nullptr;
+    batch->normalList = nullptr;
     batch->heights = nullptr;
     batch->vertexIndices = nullptr;
-    batch->m_faceIndices = nullptr;
+    batch->faceIndices = nullptr;
     batch->indexCount = 0;
-    batch->m_faceCount = 0;
-    batch->m_minVertexIndex = 0;
-    batch->m_maxVertexIndex = 0;
-    batch->m_def = nullptr;
-    batch->m_minVertexIndex = 0xFFFF;
+    batch->faceCount = 0;
+    batch->minVertexIndex = 0;
+    batch->maxVertexIndex = 0;
+    batch->def = nullptr;
+    batch->minVertexIndex = 0xFFFF;
 
     return batch;
 }
@@ -267,10 +267,10 @@ void CMapObj::SetupMapObjDefCull(C44Matrix& mat, C44Matrix& invMat, C3Vector& wo
     s_modelViewProj = world * s_viewProj;
     s_mapObjToWorld = mat;
 
-    if (this->m_interiorGroupCount == 0xFFFF) {
-        for (uint32_t i = 0; i < static_cast<uint32_t>(this->m_groupInfoCount); i++) {
-            if (!(this->m_groupInfo[i].m_flags & (CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW | CMapObjGroup::MOGP_FLAGS::F_EXTERIOR))) {
-                this->m_interiorGroupCount++;
+    if (this->interiorGroupCount == 0xFFFF) {
+        for (uint32_t i = 0; i < static_cast<uint32_t>(this->groupInfoCount); i++) {
+            if (!(this->groupInfo[i].flags & (CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW | CMapObjGroup::MOGP_FLAGS::F_EXTERIOR))) {
+                this->interiorGroupCount++;
             }
         }
     }
@@ -282,9 +282,9 @@ void CMapObj::SetupMapObjDefCull(C44Matrix& mat, C44Matrix& invMat, C3Vector& wo
 // OFFSET: 0x007A70D0
 float CMapObj::CalcPortalFarthestDistance(SMOPortal* portal) {
     float farthest = 0.0f;
-    C3Vector* verts = &this->m_portalVertexList[portal->m_startVertex];
+    C3Vector* verts = &this->portalVertexList[portal->startVertex];
 
-    for (uint32_t i = 0; i < portal->m_count; i++) {
+    for (uint32_t i = 0; i < portal->count; i++) {
         float dist = verts[i].y * s_camPlaneLocal.n.y + verts[i].z * s_camPlaneLocal.n.z + verts[i].x * s_camPlaneLocal.n.x + s_camPlaneLocal.d;
 
         if (dist > farthest) {
@@ -298,10 +298,10 @@ float CMapObj::CalcPortalFarthestDistance(SMOPortal* portal) {
 // VERIFY: ceb264eb manual
 // OFFSET: 0x007A7210
 void CMapObj::ClassifyPortalPlane(const SMOPortal* portal, SPortalExt* portalExt) {
-    float dist = portal->m_plane.n.y * s_camPosLocal.y + portal->m_plane.n.z * s_camPosLocal.z + portal->m_plane.n.x * s_camPosLocal.x + portal->m_plane.d;
+    float dist = portal->plane.n.y * s_camPosLocal.y + portal->plane.n.z * s_camPosLocal.z + portal->plane.n.x * s_camPosLocal.x + portal->plane.d;
 
-    if (dist > -0.01f && dist < 0.01f && NTempest::Intersect(s_camPosLocal, &this->m_portalVertexList[portal->m_startVertex], portal->m_count, portal->m_plane.n.MajorAxis())) {
-        portalExt->m_flags |= SPortalExt::F_INTERSECT_NEAR;
+    if (dist > -0.01f && dist < 0.01f && NTempest::Intersect(s_camPosLocal, &this->portalVertexList[portal->startVertex], portal->count, portal->plane.n.MajorAxis())) {
+        portalExt->flags |= SPortalExt::F_INTERSECT_NEAR;
     }
 }
 
@@ -389,12 +389,12 @@ void __stdcall CWorldScene::ClipVerts(C3Vector* verts, uint32_t count, C3Vector*
 // VERIFY: 0d20ad08 manual
 // OFFSET: 0x007A7630
 bool CMapObj::CullBatch(SMOBatch* batch) {
-    C3Vector t(batch->m_tx, batch->m_ty, batch->m_tz);
+    C3Vector t(batch->tx, batch->ty, batch->tz);
     CAaBox box;
-    box.b.x = batch->m_bx;
+    box.b.x = batch->bx;
     box.t = t;
-    box.b.y = batch->m_by;
-    box.b.z = batch->m_bz;
+    box.b.y = batch->by;
+    box.b.z = batch->bz;
     return CWorldScene::FrustumCull(&box);
 }
 
@@ -433,8 +433,8 @@ static void __stdcall WriteLiquidVertex(CMapObjGroup* group, const C44Matrix& ma
 
     if (*texCoord0) {
         if (magma) {
-            (*texCoord0)->x = liquidVert->m_magmaVert.m_s * 0.00390625f;
-            (*texCoord0)->y = liquidVert->m_magmaVert.m_t * 0.00390625f;
+            (*texCoord0)->x = liquidVert->m_magmaVert.s * 0.00390625f;
+            (*texCoord0)->y = liquidVert->m_magmaVert.t * 0.00390625f;
         } else {
             C44Matrix rotation = matrix;
             rotation.d0 = 0.0f;
@@ -443,9 +443,9 @@ static void __stdcall WriteLiquidVertex(CMapObjGroup* group, const C44Matrix& ma
             rotation.d3 = 1.0f;
 
             C3Vector local;
-            local.x = vertex.x - group->m_liquidCorner.x;
-            local.y = vertex.y - group->m_liquidCorner.y;
-            local.z = vertex.z - group->m_liquidCorner.z;
+            local.x = vertex.x - group->liquidCorner.x;
+            local.y = vertex.y - group->liquidCorner.y;
+            local.z = vertex.z - group->liquidCorner.z;
 
             C2Vector uv(local * rotation);
             (*texCoord0)->x = uv.x * OO_COORD_TO_SUBCHUNK;
@@ -456,7 +456,7 @@ static void __stdcall WriteLiquidVertex(CMapObjGroup* group, const C44Matrix& ma
     }
 
     if (*texCoord1) {
-        float depth = depthTable ? (*depthTable)[liquidVert->m_waterVert.m_flow1] : 0.0f;
+        float depth = depthTable ? (*depthTable)[liquidVert->m_waterVert.flow1] : 0.0f;
         (*texCoord1)->x = texCoord1U;
         (*texCoord1)->y = depth;
         *texCoord1 = reinterpret_cast<C2Vector*>(reinterpret_cast<uint8_t*>(*texCoord1) + stride);
@@ -496,17 +496,17 @@ uint16_t CMapObj::ClipGroupGeometry(CMapObjGroup* group, const C44Matrix& matrix
     uint16_t nextIndex = baseVertex;
     uint16_t vertexCount = 0;
     void* (*lerp)(const void*, const void*, float) = *texCoord1 ? PolyClipVtxLerpDepth : PolyClipVtxLerpTexCoords;
-    SMOPortalRef* refs = &this->m_portalRefList[group->m_portalStart];
-    SMOLTile* tile = group->m_liquidTileList;
+    SMOPortalRef* refs = &this->portalRefList[group->portalStart];
+    SMOLTile* tile = group->liquidTileList;
 
     for (int32_t y = 0; y < group->liquidTiles.y; y++) {
         for (int32_t x = 0; x < group->liquidTiles.x; x++, tile++) {
-            if ((tile->m_flags & SMOLTile::LIQUID_TYPE_MASK) == SMOLTile::LIQUID_TYPE_NONE || !(tile->m_flags & SMOLTile::SHARED_MASK)) {
+            if ((tile->flags & SMOLTile::LIQUID_TYPE_MASK) == SMOLTile::LIQUID_TYPE_NONE || !(tile->flags & SMOLTile::SHARED_MASK)) {
                 continue;
             }
 
-            int32_t row0 = y * group->m_liquidVerts.x;
-            int32_t row1 = row0 + group->m_liquidVerts.x;
+            int32_t row0 = y * group->liquidVerts.x;
+            int32_t row1 = row0 + group->liquidVerts.x;
             int32_t corners[4] = { x + row0, x + row1, x + row1 + 1, x + row0 + 1 };
             int32_t offsets[4][2] = { { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 } };
 
@@ -514,21 +514,21 @@ uint16_t CMapObj::ClipGroupGeometry(CMapObjGroup* group, const C44Matrix& matrix
             C3Vector points[4];
 
             for (uint32_t i = 0; i < 4; i++) {
-                SMOLVert* liquidVert = &group->m_liquidVertexList[corners[i]];
-                points[i].x = (x + offsets[i][0]) * SMOLTILE_SIZE + group->m_liquidCorner.x;
-                points[i].y = SMOLTILE_SIZE * (y + offsets[i][1]) + group->m_liquidCorner.y;
-                points[i].z = liquidVert->m_waterVert.m_height;
+                SMOLVert* liquidVert = &group->liquidVertexList[corners[i]];
+                points[i].x = (x + offsets[i][0]) * SMOLTILE_SIZE + group->liquidCorner.x;
+                points[i].y = SMOLTILE_SIZE * (y + offsets[i][1]) + group->liquidCorner.y;
+                points[i].z = liquidVert->m_waterVert.height;
                 clipper.AddVertex(points[i], liquidVert);
             }
 
             clipper.Begin();
 
-            for (int32_t p = 0; p < group->m_portalCount; p++) {
+            for (int32_t p = 0; p < group->portalCount; p++) {
                 SMOPortalRef& ref = refs[p];
-                CMapObjGroup* other = this->GetGroup(ref.m_groupIndex, 0);
+                CMapObjGroup* other = this->GetGroup(ref.groupIndex, 0);
 
-                if (other && other->m_liquidCorner.x < points[2].x && other->m_liquidCorner.y < points[2].y && other->liquidTiles.x * SMOLTILE_SIZE + other->m_liquidCorner.x > points[0].x && SMOLTILE_SIZE * other->liquidTiles.y + other->m_liquidCorner.y > points[0].y) {
-                    clipper.Clip(this->m_portalList[ref.m_portalIndex].m_plane, ref.m_side);
+                if (other && other->liquidCorner.x < points[2].x && other->liquidCorner.y < points[2].y && other->liquidTiles.x * SMOLTILE_SIZE + other->liquidCorner.x > points[0].x && SMOLTILE_SIZE * other->liquidTiles.y + other->liquidCorner.y > points[0].y) {
+                    clipper.Clip(this->portalList[ref.portalIndex].plane, ref.side);
                 }
             }
 
@@ -583,11 +583,11 @@ static void SetShaderFogFromDayNight(int32_t mode) {
     }
 
     DayNight::DNInfo* info = DayNight::GetInfo();
-    DNFogInfo* fog = (mode & CMapObj::SHADER_FOG_MODE::EXTERIOR_COLOR) ? &info->m_fog : &info->m_fogInterior;
+    DNFogInfo* fog = (mode & CMapObj::SHADER_FOG_MODE::EXTERIOR_COLOR) ? &info->fog : &info->fogInterior;
     CImVector black;
     *reinterpret_cast<uint32_t*>(&black) = 0xFF000000;
-    CImVector color = (mode & CMapObj::SHADER_FOG_MODE::BLACK_COLOR) ? black : fog->m_color;
-    CShaderEffect::SetFogParams(fog->m_start, fog->m_end, fog->m_density, color);
+    CImVector color = (mode & CMapObj::SHADER_FOG_MODE::BLACK_COLOR) ? black : fog->color;
+    CShaderEffect::SetFogParams(fog->start, fog->end, fog->density, color);
     CShaderEffect::SetFogEnabled(1);
 }
 
@@ -614,11 +614,11 @@ void CMapObj::UpdateMaterials() {
     DayNight::DNInfo* info = DayNight::GetInfo();
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(this->materialCount); i++) {
-        if (this->materialList[i].m_flags & SMOMaterial::F_SIDN) {
-            this->materialList[i].m_frameSidnColor = this->materialList[i].m_sidnColor;
+        if (this->materialList[i].flags & SMOMaterial::F_SIDN) {
+            this->materialList[i].frameSidnColor = this->materialList[i].sidnColor;
 
-            int32_t scale = CMath::fint_(info->m_curve0 * 255.0f - 0.5f);
-            CImVector& color = this->materialList[i].m_frameSidnColor;
+            int32_t scale = CMath::fint_(info->curve0 * 255.0f - 0.5f);
+            CImVector& color = this->materialList[i].frameSidnColor;
             uint8_t r = static_cast<uint8_t>((scale * color.r) >> 8);
             uint8_t g = static_cast<uint8_t>((scale * color.g) >> 8);
             uint8_t b = static_cast<uint8_t>((scale * color.b) >> 8);
@@ -700,7 +700,7 @@ void CMapObj::SetEmissiveColor(CImVector color) {
     *reinterpret_cast<uint32_t*>(&diffuse) = 0xFF7F7F7F;
 
     if (CShaderEffect::s_enableShaders) {
-        C3Vector& specular = CMap::s_mapLight->m_light.m_specColor;
+        C3Vector& specular = CMap::s_mapLight->light.m_specColor;
         C4Vector specularConst;
         specularConst.x = specular.x;
         specularConst.y = specular.y;
@@ -729,17 +729,17 @@ void CMapObjGroup::SetLighting(CMapObjGroup* group, uint32_t mode) {
 
     switch (mode) {
         case CMapObj::LIGHTING_MODE::DAY_NIGHT:
-            diffuse = C3Vector(info->m_light1.m_diffuse.r * ONE_OVER_255, info->m_light1.m_diffuse.g * ONE_OVER_255, info->m_light1.m_diffuse.b * ONE_OVER_255);
-            ambient = C3Vector(info->m_light1.m_ambient.r * ONE_OVER_255, info->m_light1.m_ambient.g * ONE_OVER_255, ONE_OVER_255 * info->m_light1.m_ambient.b);
+            diffuse = C3Vector(info->light1.diffuse.r * ONE_OVER_255, info->light1.diffuse.g * ONE_OVER_255, info->light1.diffuse.b * ONE_OVER_255);
+            ambient = C3Vector(info->light1.ambient.r * ONE_OVER_255, info->light1.ambient.g * ONE_OVER_255, ONE_OVER_255 * info->light1.ambient.b);
             break;
 
         case CMapObj::LIGHTING_MODE::DAY_NIGHT_MID:
-            diffuse = C3Vector(info->m_light1.m_mid0.r * ONE_OVER_255, info->m_light1.m_mid0.g * ONE_OVER_255, info->m_light1.m_mid0.b * ONE_OVER_255);
-            ambient = C3Vector(info->m_light1.m_mid1.r * ONE_OVER_255, info->m_light1.m_mid1.g * ONE_OVER_255, ONE_OVER_255 * info->m_light1.m_mid1.b);
+            diffuse = C3Vector(info->light1.mid0.r * ONE_OVER_255, info->light1.mid0.g * ONE_OVER_255, info->light1.mid0.b * ONE_OVER_255);
+            ambient = C3Vector(info->light1.mid1.r * ONE_OVER_255, info->light1.mid1.g * ONE_OVER_255, ONE_OVER_255 * info->light1.mid1.b);
             break;
 
         case CMapObj::LIGHTING_MODE::PARENT_COLOR: {
-            CImVector& color = group->m_parent->m_argbColor;
+            CImVector& color = group->parent->argbColor;
             ambient = C3Vector(color.r * ONE_OVER_255, color.g * ONE_OVER_255, ONE_OVER_255 * color.b);
             break;
         }
@@ -748,7 +748,7 @@ void CMapObjGroup::SetLighting(CMapObjGroup* group, uint32_t mode) {
             break;
     }
 
-    CM2Light* light = &CMap::s_mapLight->m_light;
+    CM2Light* light = &CMap::s_mapLight->light;
 
     if (CShaderEffect::s_enableShaders) {
         if (mode) {
@@ -802,24 +802,24 @@ void CMapObjGroup::SetLighting(CMapObjGroup* group, uint32_t mode) {
 // VERIFY: 725c9d38 auto
 // OFFSET: 0x007A8F20
 void CMapObj::AddExteriorPortalView(SMOPortal* portal, SMOPortalRef* ref, SPortalExt* ext, uint32_t destIsExterior) {
-    uint16_t flags = ext->m_flags;
+    uint16_t flags = ext->flags;
 
     if (flags & SPortalExt::F_EXTERIOR_VIEW_HANDLED) {
         return;
     }
 
     flags |= SPortalExt::F_EXTERIOR_VIEW_HANDLED;
-    ext->m_flags = flags;
+    ext->flags = flags;
 
-    C3Vector offset(portal->m_plane.n.x * 0.01f, portal->m_plane.n.y * 0.01f, 0.01f * portal->m_plane.n.z);
+    C3Vector offset(portal->plane.n.x * 0.01f, portal->plane.n.y * 0.01f, 0.01f * portal->plane.n.z);
 
-    if (ref->m_side > 0) {
+    if (ref->side > 0) {
         offset = C3Vector(-offset.x, -offset.y, -offset.z);
     }
 
     C3Vector* clipped = nullptr;
     uint32_t clippedCount = 0;
-    ext->m_flags |= this->TransformAndClipVerts((flags & SPortalExt::F_NO_OCCLUSION) != 0, &this->m_portalVertexList[portal->m_startVertex], portal->m_count, offset, clipped, clippedCount);
+    ext->flags |= this->TransformAndClipVerts((flags & SPortalExt::F_NO_OCCLUSION) != 0, &this->portalVertexList[portal->startVertex], portal->count, offset, clipped, clippedCount);
 
     if (clippedCount > 2) {
         CPortalView view;
@@ -848,25 +848,25 @@ void CMapObj::TransformPortal(const SMOPortal* portal, SPortalExt* portalExt) {
 
     C3Vector* clipped = nullptr;
     uint32_t clippedCount = 0;
-    uint16_t flags = portalExt->m_flags;
+    uint16_t flags = portalExt->flags;
 
     if (!(flags & SPortalExt::F_INTERSECT_NEAR)) {
         C3Vector offset(0.0f, 0.0f, 0.0f);
-        portalExt->m_flags |= this->TransformAndClipVerts((flags & SPortalExt::F_NO_OCCLUSION) != 0, &this->m_portalVertexList[portal->m_startVertex], portal->m_count, offset, clipped, clippedCount);
+        portalExt->flags |= this->TransformAndClipVerts((flags & SPortalExt::F_NO_OCCLUSION) != 0, &this->portalVertexList[portal->startVertex], portal->count, offset, clipped, clippedCount);
     }
 
-    if (portalExt->m_flags & SPortalExt::F_INTERSECT_NEAR) {
-        portalExt->m_rect.minX = -1.0f;
-        portalExt->m_rect.maxX = 1.0f;
-        portalExt->m_rect.maxY = 1.0f;
-        portalExt->m_rect.minY = -1.0f;
-    } else if (portalExt->m_flags & SPortalExt::F_SCREEN_CULLED) {
-        portalExt->m_rect.minX = FLT_MAX;
-        portalExt->m_rect.maxX = -FLT_MAX;
-        portalExt->m_rect.maxY = -FLT_MAX;
-        portalExt->m_rect.minY = FLT_MAX;
+    if (portalExt->flags & SPortalExt::F_INTERSECT_NEAR) {
+        portalExt->rect.minX = -1.0f;
+        portalExt->rect.maxX = 1.0f;
+        portalExt->rect.maxY = 1.0f;
+        portalExt->rect.minY = -1.0f;
+    } else if (portalExt->flags & SPortalExt::F_SCREEN_CULLED) {
+        portalExt->rect.minX = FLT_MAX;
+        portalExt->rect.maxX = -FLT_MAX;
+        portalExt->rect.maxY = -FLT_MAX;
+        portalExt->rect.minY = FLT_MAX;
     } else {
-        CWorldScene::CalcScreenRectFromVerts(portalExt->m_rect, clipped, clippedCount);
+        CWorldScene::CalcScreenRectFromVerts(portalExt->rect, clipped, clippedCount);
     }
 }
 
@@ -891,21 +891,21 @@ void CWorldScene::SetupLighting(CM2Lighting* lighting, C3Vector* view) {
 // VERIFY: fbeb8080 auto
 // OFFSET: 0x007A9200
 void CMapObj::AddInteriorPortalView(SMOPortal* portal, SMOPortalRef* ref, SPortalExt* ext, TSGrowableArray<CPortalView>* views) {
-    uint16_t flags = ext->m_flags;
+    uint16_t flags = ext->flags;
 
     if (flags & (SPortalExt::F_EXTERIOR_VIEW_HANDLED | SPortalExt::F_INTERIOR_VIEW_HANDLED)) {
         return;
     }
 
-    C3Vector offset(portal->m_plane.n.x * 0.01f, portal->m_plane.n.y * 0.01f, 0.01f * portal->m_plane.n.z);
+    C3Vector offset(portal->plane.n.x * 0.01f, portal->plane.n.y * 0.01f, 0.01f * portal->plane.n.z);
 
-    if (ref->m_side > 0) {
+    if (ref->side > 0) {
         offset = C3Vector(-offset.x, -offset.y, -offset.z);
     }
 
     C3Vector* clipped = nullptr;
     uint32_t clippedCount = 0;
-    ext->m_flags |= this->TransformAndClipVerts((flags & SPortalExt::F_NO_OCCLUSION) != 0, &this->m_portalVertexList[portal->m_startVertex], portal->m_count, offset, clipped, clippedCount);
+    ext->flags |= this->TransformAndClipVerts((flags & SPortalExt::F_NO_OCCLUSION) != 0, &this->portalVertexList[portal->startVertex], portal->count, offset, clipped, clippedCount);
 
     if (clippedCount > 2) {
         CPortalView view;
@@ -922,13 +922,13 @@ void CMapObj::AddInteriorPortalView(SMOPortal* portal, SMOPortalRef* ref, SPorta
         views->Add(1, &view);
     }
 
-    ext->m_flags |= SPortalExt::F_INTERIOR_VIEW_HANDLED;
+    ext->flags |= SPortalExt::F_INTERIOR_VIEW_HANDLED;
 }
 
 // VERIFY: 8052ccf3 manual
 // OFFSET: 0x007A9380
 void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
-    group->m_timer = 0.0f;
+    group->timer = 0.0f;
     group->AllocVB();
     group->SetIndexVB();
     group->SetVertexVB();
@@ -950,19 +950,19 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
         defaultTex = TextureGetGxTex(CWorldScene::s_defaultTexture, 1, nullptr);
     }
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_batchListCount); i++) {
-        SMOBatch& batch = group->m_batchList[i];
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->batchListCount); i++) {
+        SMOBatch& batch = group->batchList[i];
 
         if (!index) {
-            batch.m_flags &= ~SMOBatch::F_RENDERED;
+            batch.flags &= ~SMOBatch::F_RENDERED;
         }
 
-        if ((batch.m_flags & SMOBatch::F_RENDERED) || CMapObj::CullBatch(&batch)) {
+        if ((batch.flags & SMOBatch::F_RENDERED) || CMapObj::CullBatch(&batch)) {
             continue;
         }
 
-        batch.m_flags |= SMOBatch::F_RENDERED;
-        SMOMaterial& material = this->materialList[batch.m_texture];
+        batch.flags |= SMOBatch::F_RENDERED;
+        SMOMaterial& material = this->materialList[batch.texture];
         CTexture* texture = material.Textures()[SMOMaterial::MAPID_DIFFUSE];
         CGxTex* gxTex0 = TextureGetGxTex(texture, 0, nullptr);
 
@@ -988,15 +988,15 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
             }
         }
 
-        CMapObj::SHADER_TYPE shader = static_cast<CMapObj::SHADER_TYPE>(material.m_shader);
+        CMapObj::SHADER_TYPE shader = static_cast<CMapObj::SHADER_TYPE>(material.shader);
 
-        if (!shader && !material.m_blendMode && !TextureIsOpaque(texture)) {
+        if (!shader && !material.blendMode && !TextureIsOpaque(texture)) {
             shader = CMapObj::SHADER_TYPE::OPAQUE_EFFECT;
         }
 
-        GxRsSet(GxRs_Culling, static_cast<int32_t>((material.m_flags & SMOMaterial::F_UNCULLED) == 0));
+        GxRsSet(GxRs_Culling, static_cast<int32_t>((material.flags & SMOMaterial::F_UNCULLED) == 0));
 
-        uint32_t sidn = (material.m_flags & SMOMaterial::F_SIDN) ? *reinterpret_cast<uint32_t*>(&material.m_frameSidnColor) : 0;
+        uint32_t sidn = (material.flags & SMOMaterial::F_SIDN) ? *reinterpret_cast<uint32_t*>(&material.frameSidnColor) : 0;
         uint32_t sum = s_emissiveAmbient + sidn;
         uint32_t carry = (sum ^ s_emissiveAmbient ^ sidn) & 0x1010100;
         uint32_t saturated = (carry - (carry >> 8)) | (sum - carry);
@@ -1006,15 +1006,15 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
         emissive.r >>= 1;
         CMapObj::SetEmissiveColor(emissive);
 
-        GxTexSetWrap(gxTex0, static_cast<EGxTexWrapMode>((material.m_flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.m_flags & SMOMaterial::F_CLAMP_T) == 0));
+        GxTexSetWrap(gxTex0, static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_T) == 0));
         CShaderEffect* effect = CMapObj::s_unifiedShaders[shader];
         g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex0);
         g_theGxDevicePtr->RsSet(GxRs_Texture1, gxTex1);
         effect->SetCurrent();
 
         if (i >= group->transBatchCount) {
-            if (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK) {
-                CMapObjGroup::SetLighting(group, (material.m_flags & SMOMaterial::F_UNLIT) == 0);
+            if (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK) {
+                CMapObjGroup::SetLighting(group, (material.flags & SMOMaterial::F_UNLIT) == 0);
                 if (s_shadowInterior) {
                     s_shadowInterior = CMapObj::SHADOW_CONTEXT::EXTERIOR;
                     CShadowCache::SetShadowMapGenericInterior(CMapObj::SHADOW_CONTEXT::EXTERIOR);
@@ -1023,7 +1023,7 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
 
                 SetShaderFogFromDayNight(CMapObj::SHADER_FOG_MODE::EXTERIOR_COLOR);
             } else {
-                if (material.m_flags & SMOMaterial::F_WINDOW) {
+                if (material.flags & SMOMaterial::F_WINDOW) {
                     CMapObjGroup::SetLighting(group, CMapObj::LIGHTING_MODE::DAY_NIGHT_MID);
                 } else {
                     CMapObjGroup::SetLighting(group, CMapObj::LIGHTING_MODE::PARENT_COLOR);
@@ -1038,20 +1038,20 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
                 SetShaderFogFromDayNight(fogMode);
             }
 
-            GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(material.m_blendMode));
+            GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(material.blendMode));
             CShaderEffect::SetAlphaRefDefault();
             CMapObj::SelectWorldShaders();
             CGxBatch draw;
             draw.m_primType = GxPrim_Triangles;
-            draw.m_start = batch.m_indexStart;
+            draw.m_start = batch.indexStart;
             draw.m_count = batch.count;
-            draw.m_minIndex = batch.m_vertexStart;
-            draw.m_maxIndex = batch.m_vertexEnd;
+            draw.m_minIndex = batch.vertexStart;
+            draw.m_maxIndex = batch.vertexEnd;
             g_theGxDevicePtr->Draw(&draw, 1);
             continue;
         }
 
-        SetShaderFogFromDayNight((material.m_flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
+        SetShaderFogFromDayNight((material.flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
         if (s_shadowInterior) {
             s_shadowInterior = CMapObj::SHADOW_CONTEXT::EXTERIOR;
             CShadowCache::SetShadowMapGenericInterior(CMapObj::SHADOW_CONTEXT::EXTERIOR);
@@ -1059,21 +1059,21 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
         }
 
         if (CShaderEffect::s_enableShaders) {
-            CMapObjGroup::SetLighting(group, (material.m_flags & SMOMaterial::F_UNLIT) ? CMapObj::LIGHTING_MODE::UNLIT : ((material.m_flags & SMOMaterial::F_WINDOW) != 0) + 1);
-            SetShaderFogFromDayNight(~material.m_flags & SMOMaterial::F_UNFOGGED);
+            CMapObjGroup::SetLighting(group, (material.flags & SMOMaterial::F_UNLIT) ? CMapObj::LIGHTING_MODE::UNLIT : ((material.flags & SMOMaterial::F_WINDOW) != 0) + 1);
+            SetShaderFogFromDayNight(~material.flags & SMOMaterial::F_UNFOGGED);
             GxRsSet(GxRs_BlendingMode, GxBlend_SrcAlphaOpaque);
             CShaderEffect::SetAlphaRefDefault();
             CMapObj::SelectWorldShaders();
             CGxBatch draw;
             draw.m_primType = GxPrim_Triangles;
-            draw.m_start = batch.m_indexStart;
+            draw.m_start = batch.indexStart;
             draw.m_count = batch.count;
-            draw.m_minIndex = batch.m_vertexStart;
-            draw.m_maxIndex = batch.m_vertexEnd;
+            draw.m_minIndex = batch.vertexStart;
+            draw.m_maxIndex = batch.vertexEnd;
             g_theGxDevicePtr->Draw(&draw, 1);
 
             CMapObjGroup::SetLighting(group, CMapObj::LIGHTING_MODE::PARENT_COLOR);
-            SetShaderFogFromDayNight((material.m_flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
+            SetShaderFogFromDayNight((material.flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
             if (s_shadowInterior != CMapObj::SHADOW_CONTEXT::INTERIOR) {
                 s_shadowInterior = CMapObj::SHADOW_CONTEXT::INTERIOR;
                 CShadowCache::SetShadowMapGenericInterior(CMapObj::SHADOW_CONTEXT::INTERIOR);
@@ -1085,51 +1085,51 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
             CMapObj::SelectWorldShaders();
             CGxBatch draw2;
             draw2.m_primType = GxPrim_Triangles;
-            draw2.m_start = batch.m_indexStart;
+            draw2.m_start = batch.indexStart;
             draw2.m_count = batch.count;
-            draw2.m_minIndex = batch.m_vertexStart;
-            draw2.m_maxIndex = batch.m_vertexEnd;
+            draw2.m_minIndex = batch.vertexStart;
+            draw2.m_maxIndex = batch.vertexEnd;
             g_theGxDevicePtr->Draw(&draw2, 1);
             continue;
         }
 
         GxRsSet(GxRs_ColorMaterial, static_cast<int32_t>(0));
         group->SetTransparencyVB();
-        CMapObjGroup::SetLighting(group, (material.m_flags & SMOMaterial::F_UNLIT) ? CMapObj::LIGHTING_MODE::UNLIT : ((material.m_flags & SMOMaterial::F_WINDOW) != 0) + 1);
-        SetShaderFogFromDayNight((material.m_flags & SMOMaterial::F_UNFOGGED) ? CMapObj::SHADER_FOG_MODE::DISABLED : CMapObj::SHADER_FOG_MODE::EXTERIOR_BLACK);
+        CMapObjGroup::SetLighting(group, (material.flags & SMOMaterial::F_UNLIT) ? CMapObj::LIGHTING_MODE::UNLIT : ((material.flags & SMOMaterial::F_WINDOW) != 0) + 1);
+        SetShaderFogFromDayNight((material.flags & SMOMaterial::F_UNFOGGED) ? CMapObj::SHADER_FOG_MODE::DISABLED : CMapObj::SHADER_FOG_MODE::EXTERIOR_BLACK);
         GxRsSet(GxRs_BlendingMode, GxBlend_SrcAlphaOpaque);
         CShaderEffect::SetAlphaRefDefault();
         CGxBatch draw;
         draw.m_primType = GxPrim_Triangles;
-        draw.m_start = batch.m_indexStart;
+        draw.m_start = batch.indexStart;
         draw.m_count = batch.count;
-        draw.m_minIndex = batch.m_vertexStart;
-        draw.m_maxIndex = batch.m_vertexEnd;
+        draw.m_minIndex = batch.vertexStart;
+        draw.m_maxIndex = batch.vertexEnd;
         g_theGxDevicePtr->Draw(&draw, 1);
 
         CMapObjGroup::SetLighting(group, CMapObj::LIGHTING_MODE::PARENT_COLOR);
-        SetShaderFogFromDayNight((material.m_flags & SMOMaterial::F_UNFOGGED) ? CMapObj::SHADER_FOG_MODE::DISABLED : (fogMode | CMapObj::SHADER_FOG_MODE::BLACK_COLOR));
+        SetShaderFogFromDayNight((material.flags & SMOMaterial::F_UNFOGGED) ? CMapObj::SHADER_FOG_MODE::DISABLED : (fogMode | CMapObj::SHADER_FOG_MODE::BLACK_COLOR));
         GxRsSet(GxRs_BlendingMode, GxBlend_InvSrcAlphaAdd);
         CShaderEffect::SetAlphaRefDefault();
         CGxBatch draw2;
         draw2.m_primType = GxPrim_Triangles;
-        draw2.m_start = batch.m_indexStart;
+        draw2.m_start = batch.indexStart;
         draw2.m_count = batch.count;
-        draw2.m_minIndex = batch.m_vertexStart;
-        draw2.m_maxIndex = batch.m_vertexEnd;
+        draw2.m_minIndex = batch.vertexStart;
+        draw2.m_maxIndex = batch.vertexEnd;
         g_theGxDevicePtr->Draw(&draw2, 1);
 
         group->SetVertexVB();
         CMapObjGroup::SetLighting(group, CMapObj::LIGHTING_MODE::UNLIT);
-        SetShaderFogFromDayNight((material.m_flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
+        SetShaderFogFromDayNight((material.flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
         GxRsSet(GxRs_BlendingMode, GxBlend_NoAlphaAdd);
         CShaderEffect::SetAlphaRefDefault();
         CGxBatch draw3;
         draw3.m_primType = GxPrim_Triangles;
-        draw3.m_start = batch.m_indexStart;
+        draw3.m_start = batch.indexStart;
         draw3.m_count = batch.count;
-        draw3.m_minIndex = batch.m_vertexStart;
-        draw3.m_maxIndex = batch.m_vertexEnd;
+        draw3.m_minIndex = batch.vertexStart;
+        draw3.m_maxIndex = batch.vertexEnd;
         g_theGxDevicePtr->Draw(&draw3, 1);
 
         GxRsSet(GxRs_ColorMaterial, static_cast<int32_t>(2));
@@ -1142,13 +1142,13 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
 // OFFSET: 0x007ABF50
 void CMapObj::RenderGroup(int32_t groupIndex, C44Matrix& matrix, TSExplicitList<CWFrustum, offsetof(CWFrustum, link)>* frustumList) {
     CMapObjGroup* group = this->GetGroup(groupIndex, 0);
-    DebugLog("%s %s", this->m_wmoName, group->m_groupName);
+    DebugLog("%s %s", this->wmoName, group->groupName);
 
-    if (!(group->m_runtimeFlags & CMapObjGroup::RUNTIME_FLAGS::TRANS_VERTEX_ATTENUATION_HANDLED)) {
+    if (!(group->runtimeFlags & CMapObjGroup::RUNTIME_FLAGS::TRANS_VERTEX_ATTENUATION_HANDLED)) {
         this->AttenTransVerts(group);
     }
 
-    CShaderEffect::SetGlobalLighting(&CMap::s_mapLight->m_light);
+    CShaderEffect::SetGlobalLighting(&CMap::s_mapLight->light);
     CShaderEffect::UpdateProjMatrix();
 
     uint32_t index = 0;
@@ -1157,7 +1157,7 @@ void CMapObj::RenderGroup(int32_t groupIndex, C44Matrix& matrix, TSExplicitList<
     // Debug feature: the face renderers showMapObjBSP selects (RenderGroupCollisionFaces and the others, unused in the
     // release build) draw from the group's own lists without marking it drawn; the group's vertex and index buffers
     // would then be freed by CMapObj::PrepareUpdate after 5 seconds. The normal renderers set this too.
-    group->m_timer = 0.0f;
+    group->timer = 0.0f;
 #endif
 
     for (CWFrustum* frustum = frustumList->Head(); frustum; frustum = frustumList->Next(frustum)) {
@@ -1196,25 +1196,25 @@ void CMapObj::RenderThruPortals(uint32_t groupNum, uint32_t fromGroup, CRect& nd
 
     CMapObjGroup* group = this->GetGroup(groupNum, 0);
 
-    if (!group || (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW)) {
+    if (!group || (group->flags & CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW)) {
         return;
     }
 
-    if (interior && (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK)) {
+    if (interior && (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK)) {
         interior = 0;
     }
 
     s_curGroupIsInterior = interior;
 
-    if (s_interiorPass && (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_USE_SKYBOX)) {
-        CWorldScene::s_interiorSkybox = this->m_skybox;
+    if (s_interiorPass && (group->flags & CMapObjGroup::MOGP_FLAGS::F_USE_SKYBOX)) {
+        CWorldScene::s_interiorSkybox = this->skybox;
     }
 
     if (CMapObj::gRenderCallback) {
         CMapObj::gRenderCallback(groupNum, CMapObj::gRenderUserParam);
     }
 
-    if (!group->m_portalCount) {
+    if (!group->portalCount) {
         return;
     }
 
@@ -1226,38 +1226,38 @@ void CMapObj::RenderThruPortals(uint32_t groupNum, uint32_t fromGroup, CRect& nd
         s_coveredRects.SetCount(0);
     }
 
-    SMOPortalRef* ref = &this->m_portalRefList[group->m_portalStart];
+    SMOPortalRef* ref = &this->portalRefList[group->portalStart];
 
-    for (uint32_t i = 0; i < group->m_portalCount; i++, ref++) {
-        uint32_t destGroup = ref->m_groupIndex;
+    for (uint32_t i = 0; i < group->portalCount; i++, ref++) {
+        uint32_t destGroup = ref->groupIndex;
 
         if (destGroup == 0xFFFF) {
             continue;
         }
 
-        SMOPortal* portal = &this->m_portalList[ref->m_portalIndex];
+        SMOPortal* portal = &this->portalList[ref->portalIndex];
 
         if (destGroup == fromGroup) {
             continue;
         }
 
         uint32_t destFlags = this->GetGroupFlags(destGroup);
-        SPortalExt* ext = &s_portalExt[ref->m_portalIndex];
+        SPortalExt* ext = &s_portalExt[ref->portalIndex];
 
-        if (ext->m_stamp != s_portalStamp) {
-            ext->m_stamp = s_portalStamp;
-            ext->m_flags = 0;
+        if (ext->stamp != s_portalStamp) {
+            ext->stamp = s_portalStamp;
+            ext->flags = 0;
 
-            if (!(destFlags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) && !(group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR)) {
-                ext->m_flags = SPortalExt::F_NO_OCCLUSION;
+            if (!(destFlags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) && !(group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR)) {
+                ext->flags = SPortalExt::F_NO_OCCLUSION;
             }
 
             this->TransformPortal(portal, ext);
         }
 
-        float side = portal->m_plane.n.y * s_camPosLocal.y + portal->m_plane.n.z * s_camPosLocal.z + portal->m_plane.n.x * s_camPosLocal.x + portal->m_plane.d;
+        float side = portal->plane.n.y * s_camPosLocal.y + portal->plane.n.z * s_camPosLocal.z + portal->plane.n.x * s_camPosLocal.x + portal->plane.d;
 
-        if (ref->m_side < 0) {
+        if (ref->side < 0) {
             side = -side;
         }
 
@@ -1274,11 +1274,11 @@ void CMapObj::RenderThruPortals(uint32_t groupNum, uint32_t fromGroup, CRect& nd
             continue;
         }
 
-        if ((!(ext->m_flags & SPortalExt::F_INTERSECT_NEAR) && (ext->m_flags & SPortalExt::F_SCREEN_CULLED)) || ndcRect.maxX < ext->m_rect.minX || ndcRect.minX > ext->m_rect.maxX || ndcRect.maxY < ext->m_rect.minY || ndcRect.minY > ext->m_rect.maxY) {
+        if ((!(ext->flags & SPortalExt::F_INTERSECT_NEAR) && (ext->flags & SPortalExt::F_SCREEN_CULLED)) || ndcRect.maxX < ext->rect.minX || ndcRect.minX > ext->rect.maxX || ndcRect.maxY < ext->rect.minY || ndcRect.minY > ext->rect.maxY) {
             continue;
         }
 
-        CRect clip = ext->m_rect;
+        CRect clip = ext->rect;
 
         if (clip.minX < ndcRect.minX) {
             clip.minX = ndcRect.minX;
@@ -1364,7 +1364,7 @@ void CMapObj::RenderThruPortals(uint32_t groupNum, uint32_t fromGroup, CRect& nd
 // VERIFY: 687366c6 manual
 // OFFSET: 0x007AC6A0
 void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
-    if (group->m_parent->m_header->m_flags & SMOHeader::FLAGS::UNIFIED_RENDER) {
+    if (group->parent->header->flags & SMOHeader::FLAGS::UNIFIED_RENDER) {
         this->UnifiedRender(group, index);
         return;
     }
@@ -1372,7 +1372,7 @@ void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
     STORM_ASSERT(group->transBatchCount == 0);
     STORM_ASSERT(group->intBatchCount == 0);
 
-    group->m_timer = 0.0f;
+    group->timer = 0.0f;
     group->AllocVB();
     group->SetIndexVB();
     group->SetVertexVB();
@@ -1389,19 +1389,19 @@ void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
         defaultTex = TextureGetGxTex(CWorldScene::s_defaultTexture, 1, nullptr);
     }
 
-    for (uint32_t i = 0; i < group->m_extBatchCount; i++) {
-        SMOBatch& batch = group->m_batchList[i];
+    for (uint32_t i = 0; i < group->extBatchCount; i++) {
+        SMOBatch& batch = group->batchList[i];
 
         if (!index) {
-            batch.m_flags &= ~SMOBatch::F_RENDERED;
+            batch.flags &= ~SMOBatch::F_RENDERED;
         }
 
-        if ((batch.m_flags & SMOBatch::F_RENDERED) || CMapObj::CullBatch(&batch)) {
+        if ((batch.flags & SMOBatch::F_RENDERED) || CMapObj::CullBatch(&batch)) {
             continue;
         }
 
-        batch.m_flags |= SMOBatch::F_RENDERED;
-        SMOMaterial& material = this->materialList[batch.m_texture];
+        batch.flags |= SMOBatch::F_RENDERED;
+        SMOMaterial& material = this->materialList[batch.texture];
         CTexture* texture = material.Textures()[SMOMaterial::MAPID_DIFFUSE];
         CGxTex* gxTex0 = TextureGetGxTex(texture, 0, nullptr);
 
@@ -1427,16 +1427,16 @@ void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
             }
         }
 
-        CMapObj::SHADER_TYPE shader = static_cast<CMapObj::SHADER_TYPE>(material.m_shader);
+        CMapObj::SHADER_TYPE shader = static_cast<CMapObj::SHADER_TYPE>(material.shader);
 
-        if (!shader && !material.m_blendMode && !TextureIsOpaque(texture)) {
+        if (!shader && !material.blendMode && !TextureIsOpaque(texture)) {
             shader = CMapObj::SHADER_TYPE::OPAQUE_EFFECT;
         }
 
-        SetShaderFogFromDayNight(~material.m_flags & SMOMaterial::F_UNFOGGED);
-        CMapObjGroup::SetLighting(group, (material.m_flags & SMOMaterial::F_UNLIT) == 0);
+        SetShaderFogFromDayNight(~material.flags & SMOMaterial::F_UNFOGGED);
+        CMapObjGroup::SetLighting(group, (material.flags & SMOMaterial::F_UNLIT) == 0);
 
-        if (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK) {
+        if (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK) {
             if (s_shadowInterior) {
                 s_shadowInterior = CMapObj::SHADOW_CONTEXT::EXTERIOR;
                 CShadowCache::SetShadowMapGenericInterior(CMapObj::SHADOW_CONTEXT::EXTERIOR);
@@ -1450,9 +1450,9 @@ void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
             }
         }
 
-        GxRsSet(GxRs_Culling, static_cast<int32_t>((material.m_flags & SMOMaterial::F_UNCULLED) == 0));
+        GxRsSet(GxRs_Culling, static_cast<int32_t>((material.flags & SMOMaterial::F_UNCULLED) == 0));
 
-        uint32_t sidn = (material.m_flags & SMOMaterial::F_SIDN) ? *reinterpret_cast<uint32_t*>(&material.m_frameSidnColor) : 0;
+        uint32_t sidn = (material.flags & SMOMaterial::F_SIDN) ? *reinterpret_cast<uint32_t*>(&material.frameSidnColor) : 0;
         uint32_t sum = s_emissiveAmbient + sidn;
         uint32_t carry = (sum ^ s_emissiveAmbient ^ sidn) & 0x1010100;
         uint32_t saturated = (carry - (carry >> 8)) | (sum - carry);
@@ -1462,9 +1462,9 @@ void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
         emissive.r >>= 1;
         CMapObj::SetEmissiveColor(emissive);
 
-        GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(material.m_blendMode));
+        GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(material.blendMode));
         CShaderEffect::SetAlphaRefDefault();
-        GxTexSetWrap(gxTex0, static_cast<EGxTexWrapMode>((material.m_flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.m_flags & SMOMaterial::F_CLAMP_T) == 0));
+        GxTexSetWrap(gxTex0, static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_T) == 0));
         CShaderEffect* effect = CMapObj::s_classicShaders[shader];
         g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex0);
         g_theGxDevicePtr->RsSet(GxRs_Texture1, gxTex1);
@@ -1472,10 +1472,10 @@ void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
         CMapObj::SelectWorldShaders();
         CGxBatch draw;
         draw.m_primType = GxPrim_Triangles;
-        draw.m_start = batch.m_indexStart;
+        draw.m_start = batch.indexStart;
         draw.m_count = batch.count;
-        draw.m_minIndex = batch.m_vertexStart;
-        draw.m_maxIndex = batch.m_vertexEnd;
+        draw.m_minIndex = batch.vertexStart;
+        draw.m_maxIndex = batch.vertexEnd;
         g_theGxDevicePtr->Draw(&draw, 1);
     }
 
@@ -1485,12 +1485,12 @@ void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
 // VERIFY: 8a73759b manual
 // OFFSET: 0x007AC9F0
 void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
-    if (group->m_parent->m_header->m_flags & SMOHeader::FLAGS::UNIFIED_RENDER) {
+    if (group->parent->header->flags & SMOHeader::FLAGS::UNIFIED_RENDER) {
         this->UnifiedRender(group, index);
         return;
     }
 
-    group->m_timer = 0.0f;
+    group->timer = 0.0f;
     group->AllocVB();
     group->SetIndexVB();
     group->SetVertexVB();
@@ -1508,19 +1508,19 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
         defaultTex = TextureGetGxTex(CWorldScene::s_defaultTexture, 1, nullptr);
     }
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_batchListCount); i++) {
-        SMOBatch& batch = group->m_batchList[i];
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->batchListCount); i++) {
+        SMOBatch& batch = group->batchList[i];
 
         if (!index) {
-            batch.m_flags &= ~SMOBatch::F_RENDERED;
+            batch.flags &= ~SMOBatch::F_RENDERED;
         }
 
-        if ((batch.m_flags & SMOBatch::F_RENDERED) || CMapObj::CullBatch(&batch)) {
+        if ((batch.flags & SMOBatch::F_RENDERED) || CMapObj::CullBatch(&batch)) {
             continue;
         }
 
-        batch.m_flags |= SMOBatch::F_RENDERED;
-        SMOMaterial& material = this->materialList[batch.m_texture];
+        batch.flags |= SMOBatch::F_RENDERED;
+        SMOMaterial& material = this->materialList[batch.texture];
         CTexture* texture = material.Textures()[SMOMaterial::MAPID_DIFFUSE];
         CGxTex* gxTex0 = TextureGetGxTex(texture, 0, nullptr);
 
@@ -1546,15 +1546,15 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
             }
         }
 
-        CMapObj::SHADER_TYPE shader = static_cast<CMapObj::SHADER_TYPE>(material.m_shader);
+        CMapObj::SHADER_TYPE shader = static_cast<CMapObj::SHADER_TYPE>(material.shader);
 
-        if (!shader && !material.m_blendMode && !TextureIsOpaque(texture)) {
+        if (!shader && !material.blendMode && !TextureIsOpaque(texture)) {
             shader = CMapObj::SHADER_TYPE::OPAQUE_EFFECT;
         }
 
-        GxRsSet(GxRs_Culling, static_cast<int32_t>((material.m_flags & SMOMaterial::F_UNCULLED) == 0));
+        GxRsSet(GxRs_Culling, static_cast<int32_t>((material.flags & SMOMaterial::F_UNCULLED) == 0));
 
-        uint32_t sidn = (material.m_flags & SMOMaterial::F_SIDN) ? *reinterpret_cast<uint32_t*>(&material.m_frameSidnColor) : 0;
+        uint32_t sidn = (material.flags & SMOMaterial::F_SIDN) ? *reinterpret_cast<uint32_t*>(&material.frameSidnColor) : 0;
         uint32_t sum = s_emissiveAmbient + sidn;
         uint32_t carry = (sum ^ s_emissiveAmbient ^ sidn) & 0x1010100;
         uint32_t saturated = (carry - (carry >> 8)) | (sum - carry);
@@ -1564,7 +1564,7 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
         emissive.r >>= 1;
         CMapObj::SetEmissiveColor(emissive);
 
-        GxTexSetWrap(gxTex0, static_cast<EGxTexWrapMode>((material.m_flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.m_flags & SMOMaterial::F_CLAMP_T) == 0));
+        GxTexSetWrap(gxTex0, static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_T) == 0));
         CShaderEffect* effect = CMapObj::s_classicShaders[shader];
         g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex0);
         g_theGxDevicePtr->RsSet(GxRs_Texture1, gxTex1);
@@ -1572,12 +1572,12 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
 
         if (i >= group->transBatchCount) {
             bool interiorBatch = i < static_cast<uint32_t>(group->transBatchCount + group->intBatchCount);
-            SetShaderFogFromDayNight((material.m_flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
+            SetShaderFogFromDayNight((material.flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
 
             if (interiorBatch) {
                 CMapObjGroup::SetLighting(group, CMapObj::LIGHTING_MODE::UNLIT);
             } else {
-                CMapObjGroup::SetLighting(group, ((material.m_flags & SMOMaterial::F_WINDOW) != 0) + 1);
+                CMapObjGroup::SetLighting(group, ((material.flags & SMOMaterial::F_WINDOW) != 0) + 1);
             }
 
             if (s_shadowInterior != CMapObj::SHADOW_CONTEXT::INTERIOR) {
@@ -1586,15 +1586,15 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
                 CShaderEffect::s_shadowValue = CShadowCache::GetShadowValue() != 0;
             }
 
-            GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(material.m_blendMode));
+            GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(material.blendMode));
             CShaderEffect::SetAlphaRefDefault();
             CMapObj::SelectWorldShaders();
             CGxBatch draw;
             draw.m_primType = GxPrim_Triangles;
-            draw.m_start = batch.m_indexStart;
+            draw.m_start = batch.indexStart;
             draw.m_count = batch.count;
-            draw.m_minIndex = batch.m_vertexStart;
-            draw.m_maxIndex = batch.m_vertexEnd;
+            draw.m_minIndex = batch.vertexStart;
+            draw.m_maxIndex = batch.vertexEnd;
             g_theGxDevicePtr->Draw(&draw, 1);
             continue;
         }
@@ -1605,21 +1605,21 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
             CShaderEffect::s_shadowValue = CShadowCache::GetShadowValue();
         }
 
-        CMapObjGroup::SetLighting(group, ((material.m_flags & SMOMaterial::F_WINDOW) != 0) + 1);
-        SetShaderFogFromDayNight(~material.m_flags & SMOMaterial::F_UNFOGGED);
+        CMapObjGroup::SetLighting(group, ((material.flags & SMOMaterial::F_WINDOW) != 0) + 1);
+        SetShaderFogFromDayNight(~material.flags & SMOMaterial::F_UNFOGGED);
         GxRsSet(GxRs_BlendingMode, GxBlend_SrcAlphaOpaque);
         CShaderEffect::SetAlphaRefDefault();
         CMapObj::SelectWorldShaders();
         CGxBatch draw;
         draw.m_primType = GxPrim_Triangles;
-        draw.m_start = batch.m_indexStart;
+        draw.m_start = batch.indexStart;
         draw.m_count = batch.count;
-        draw.m_minIndex = batch.m_vertexStart;
-        draw.m_maxIndex = batch.m_vertexEnd;
+        draw.m_minIndex = batch.vertexStart;
+        draw.m_maxIndex = batch.vertexEnd;
         g_theGxDevicePtr->Draw(&draw, 1);
 
         CMapObjGroup::SetLighting(group, CMapObj::LIGHTING_MODE::UNLIT);
-        SetShaderFogFromDayNight((material.m_flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
+        SetShaderFogFromDayNight((material.flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
         if (s_shadowInterior != CMapObj::SHADOW_CONTEXT::INTERIOR) {
             s_shadowInterior = CMapObj::SHADOW_CONTEXT::INTERIOR;
             CShadowCache::SetShadowMapGenericInterior(CMapObj::SHADOW_CONTEXT::INTERIOR);
@@ -1631,10 +1631,10 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
         CMapObj::SelectWorldShaders();
         CGxBatch draw2;
         draw2.m_primType = GxPrim_Triangles;
-        draw2.m_start = batch.m_indexStart;
+        draw2.m_start = batch.indexStart;
         draw2.m_count = batch.count;
-        draw2.m_minIndex = batch.m_vertexStart;
-        draw2.m_maxIndex = batch.m_vertexEnd;
+        draw2.m_minIndex = batch.vertexStart;
+        draw2.m_maxIndex = batch.vertexEnd;
         g_theGxDevicePtr->Draw(&draw2, 1);
     }
 
@@ -1717,19 +1717,19 @@ void CMapObj::PrepareUpdate() {
 
         while (group) {
             CMapObjGroup* nextGroup = mapObj->m_mapObjGroupList.Next(group);
-            group->m_timer += FrameTime::s_tickTimeSec;
+            group->timer += FrameTime::s_tickTimeSec;
 
-            if (group->m_timer > 5.0f) {
+            if (group->timer > 5.0f) {
                 group->FreeVB();
             }
 
             group = nextGroup;
         }
 
-        if (!mapObj->m_refCount) {
-            mapObj->m_flushTimer += FrameTime::s_tickTimeSec;
+        if (!mapObj->refCount) {
+            mapObj->flushTimer += FrameTime::s_tickTimeSec;
 
-            if (mapObj->m_flushTimer > 10.0f) {
+            if (mapObj->flushTimer > 10.0f) {
                 CMapObj::mapObjHash.Unlink(mapObj);
                 CMap::FreeMapObj(mapObj);
             }
@@ -1773,9 +1773,9 @@ void CMapObj::RenderInterior(C44Matrix& mat, C44Matrix& invMat, C3Vector& worldP
         }
 
         // 12213: "(group->flags & SMOGroup::EXTERIOR) == 0"
-        STORM_ASSERT((group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) == 0);
+        STORM_ASSERT((group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) == 0);
 
-        if (!(group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK)) {
+        if (!(group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK)) {
             CWorldScene::s_interiorGroupRendered = 1;
         }
 
@@ -1788,14 +1788,14 @@ void CMapObj::RenderInterior(C44Matrix& mat, C44Matrix& invMat, C3Vector& worldP
     box.b = C3Vector(0.0f, 0.0f, 0.0f);
     box.t = C3Vector(0.0f, 0.0f, 0.0f);
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(this->m_groupInfoCount); i++) {
-        SMOGroupInfo& info = this->m_groupInfo[i];
+    for (uint32_t i = 0; i < static_cast<uint32_t>(this->groupInfoCount); i++) {
+        SMOGroupInfo& info = this->groupInfo[i];
 
-        if (!(info.m_flags & CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW)) {
+        if (!(info.flags & CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW)) {
             continue;
         }
 
-        CWorldMath::TransformAABox(mat, info.m_boundingBox, box);
+        CWorldMath::TransformAABox(mat, info.boundingBox, box);
 
         if (CWorldScene::FrustumCull(&box)) {
             continue;
@@ -1822,8 +1822,8 @@ void CMapObj::RenderThruPortalsExterior(C44Matrix& mat, C44Matrix& invMat, C3Vec
 // VERIFY: cf5959ca auto
 // OFFSET: 0x007AE030
 void CMapObj::Delete(CMapObj* mapObj) {
-    if (--mapObj->m_refCount <= 0) {
-        mapObj->m_flushTimer = 0.0f;
+    if (--mapObj->refCount <= 0) {
+        mapObj->flushTimer = 0.0f;
     }
 }
 
@@ -1836,31 +1836,31 @@ void CMapObj::UpdatePools() {
 // VERIFY: 1dd1286b auto
 // OFFSET: 0x007AE070
 void CMapObj::InitPtrs() {
-    this->m_header = nullptr;
-    this->m_textureNameList = nullptr;
-    this->m_groupNameList = nullptr;
-    this->m_groupInfo = nullptr;
-    this->m_portalVertexList = nullptr;
-    this->m_portalList = nullptr;
-    this->m_portalRefList = nullptr;
-    this->m_lightList = nullptr;
-    this->m_doodadSetList = nullptr;
-    this->m_doodadNameList = nullptr;
-    this->m_doodadDefList = nullptr;
+    this->header = nullptr;
+    this->textureNameList = nullptr;
+    this->groupNameList = nullptr;
+    this->groupInfo = nullptr;
+    this->portalVertexList = nullptr;
+    this->portalList = nullptr;
+    this->portalRefList = nullptr;
+    this->lightList = nullptr;
+    this->doodadSetList = nullptr;
+    this->doodadNameList = nullptr;
+    this->doodadDefList = nullptr;
     this->fogList = nullptr;
-    this->m_convexVolumePlanes = nullptr;
-    this->m_texturesSize = 0;
-    this->m_groupNameSize = 0;
-    this->m_groupInfoCount = 0;
-    this->m_planeVertCount = 0;
-    this->m_portalsCount = 0;
-    this->m_portalRefCount = 0;
-    this->m_ligtsCount = 0;
-    this->m_doodadSetCount = 0;
-    this->m_doodadNameSize = 0;
-    this->m_doodadDefCount = 0;
+    this->convexVolumePlanes = nullptr;
+    this->texturesSize = 0;
+    this->groupNameSize = 0;
+    this->groupInfoCount = 0;
+    this->planeVertCount = 0;
+    this->portalsCount = 0;
+    this->portalRefCount = 0;
+    this->ligtsCount = 0;
+    this->doodadSetCount = 0;
+    this->doodadNameSize = 0;
+    this->doodadDefCount = 0;
     this->fogCount = 0;
-    this->m_convexVolumePlaneCount = 0;
+    this->convexVolumePlaneCount = 0;
 }
 
 // VERIFY: 692709d1 manual
@@ -1889,27 +1889,27 @@ void CMapObj::ReadGroup(uint32_t index) {
 // VERIFY: d92cbc0c auto
 // OFFSET: 0x007AE1C0
 void CMapObj::WaitLoad() {
-    while (this->m_asyncObject) {
-        AsyncFileReadWait(this->m_asyncObject);
+    while (this->asyncObject) {
+        AsyncFileReadWait(this->asyncObject);
     }
 }
 
 // VERIFY: edb456aa manual
 // OFFSET: 0x007AE300
 void CMapObj::Init() {
-    this->m_flushTimer = 0.0f;
-    this->m_refCount = 0;
-    this->m_pWmoData = nullptr;
-    this->m_bbox.b = C3Vector(0.0f, 0.0f, 0.0f);
-    this->m_distToCamera = FLT_MAX;
-    this->m_bbox.t = C3Vector(0.0f, 0.0f, 0.0f);
-    this->m_wmoFileSize = 0;
-    this->m_asyncObject = nullptr;
-    this->m_isGroupLoaded = 0;
-    this->m_interiorGroupCount = 0xFFFF;
+    this->flushTimer = 0.0f;
+    this->refCount = 0;
+    this->pWmoData = nullptr;
+    this->bbox.b = C3Vector(0.0f, 0.0f, 0.0f);
+    this->distToCamera = FLT_MAX;
+    this->bbox.t = C3Vector(0.0f, 0.0f, 0.0f);
+    this->wmoFileSize = 0;
+    this->asyncObject = nullptr;
+    this->isGroupLoaded = 0;
+    this->interiorGroupCount = 0xFFFF;
     this->materialList = nullptr;
     this->materialCount = 0;
-    this->m_mapObjGroupCount = 0;
+    this->mapObjGroupCount = 0;
     this->InitPtrs();
 }
 
@@ -1918,9 +1918,9 @@ void CMapObj::Init() {
 void CMapObj::Clear() {
     int32_t freeData = 1;
 
-    if (this->m_asyncObject) {
-        freeData = AsyncFile::Cancel(this->m_asyncObject, CMapObj::AsyncFailedCallback);
-        this->m_asyncObject = nullptr;
+    if (this->asyncObject) {
+        freeData = AsyncFile::Cancel(this->asyncObject, CMapObj::AsyncFailedCallback);
+        this->asyncObject = nullptr;
     }
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(this->materialCount); i++) {
@@ -1932,29 +1932,29 @@ void CMapObj::Clear() {
         }
     }
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(this->m_mapObjGroupCount); i++) {
+    for (uint32_t i = 0; i < static_cast<uint32_t>(this->mapObjGroupCount); i++) {
         CMap::FreeMapObjGroup(this->groupPtrList[i]);
         this->groupPtrList[i] = nullptr;
     }
 
-    this->m_mapObjGroupCount = 0;
+    this->mapObjGroupCount = 0;
     this->InitPtrs();
 
-    if (this->m_pWmoData) {
+    if (this->pWmoData) {
         if (freeData) {
-            SMemFree(this->m_pWmoData, __FILE__, __LINE__, 0);
+            SMemFree(this->pWmoData, __FILE__, __LINE__, 0);
         }
 
-        this->m_pWmoData = nullptr;
+        this->pWmoData = nullptr;
     }
 
-    this->m_wmoFileSize = 0;
+    this->wmoFileSize = 0;
 }
 
 // VERIFY: c6f5dc77 manual
 // OFFSET: 0x007AE4C0
 BOOL CMapObj::IsGroupLoaded(int32_t index) const {
-    if (this->m_isGroupLoaded) {
+    if (this->isGroupLoaded) {
         STORM_ASSERT(groupPtrList[index]);
         return this->groupPtrList[index]->IsLoaded();
     }
@@ -1965,7 +1965,7 @@ BOOL CMapObj::IsGroupLoaded(int32_t index) const {
 // VERIFY: 2a027261 manual
 // OFFSET: 0x007AE4F0
 BOOL CMapObj::IsGroupLoading(int32_t index) const {
-    if (!this->m_isGroupLoaded) {
+    if (!this->isGroupLoaded) {
         return 0;
     }
 
@@ -1976,16 +1976,16 @@ BOOL CMapObj::IsGroupLoading(int32_t index) const {
 // VERIFY: bd150d57 manual
 // OFFSET: 0x007AE520
 void CMapObj::GetBounds(CAaSphere& sphere) {
-    if (this->m_isGroupLoaded) {
-        float sumY = this->m_bbox.t.y + this->m_bbox.b.y;
-        float sumZ = this->m_bbox.t.z + this->m_bbox.b.z;
-        sphere.c.x = (this->m_bbox.t.x + this->m_bbox.b.x) * 0.5f;
+    if (this->isGroupLoaded) {
+        float sumY = this->bbox.t.y + this->bbox.b.y;
+        float sumZ = this->bbox.t.z + this->bbox.b.z;
+        sphere.c.x = (this->bbox.t.x + this->bbox.b.x) * 0.5f;
         sphere.c.y = sumY * 0.5f;
         sphere.c.z = 0.5f * sumZ;
 
-        float dz = this->m_bbox.t.z - sphere.c.z;
-        float dy = this->m_bbox.t.y - sphere.c.y;
-        float dx = this->m_bbox.t.x - sphere.c.x;
+        float dz = this->bbox.t.z - sphere.c.z;
+        float dy = this->bbox.t.y - sphere.c.y;
+        float dx = this->bbox.t.x - sphere.c.x;
         sphere.r = sqrt(dx * dx + (dy * dy + dz * dz));
     } else {
         sphere.c.x = 0.0f;
@@ -1998,8 +1998,8 @@ void CMapObj::GetBounds(CAaSphere& sphere) {
 // VERIFY: ebd0cfad manual
 // OFFSET: 0x007AE5E0
 void CMapObj::GetBounds(CAaBox* box) {
-    if (this->m_isGroupLoaded) {
-        *box = this->m_bbox;
+    if (this->isGroupLoaded) {
+        *box = this->bbox;
     } else {
         box->b = C3Vector(0.0f, 0.0f, 0.0f);
         box->t = C3Vector(0.0f, 0.0f, 0.0f);
@@ -2009,8 +2009,8 @@ void CMapObj::GetBounds(CAaBox* box) {
 // VERIFY: 3ce41eea manual
 // OFFSET: 0x007AE670
 void CMapObj::GetGroupBounds(CAaSphere* sphere, int32_t index) {
-    if (this->m_isGroupLoaded) {
-        CAaBox& box = this->m_groupInfo[index].m_boundingBox;
+    if (this->isGroupLoaded) {
+        CAaBox& box = this->groupInfo[index].boundingBox;
         float sumY = box.t.y + box.b.y;
         float sumZ = box.t.z + box.b.z;
         sphere->c.x = (box.t.x + box.b.x) * 0.5f;
@@ -2032,8 +2032,8 @@ void CMapObj::GetGroupBounds(CAaSphere* sphere, int32_t index) {
 // VERIFY: a237d260 manual
 // OFFSET: 0x007AE720
 void CMapObj::GetGroupBounds(CAaBox* box, int32_t index) {
-    if (this->m_isGroupLoaded) {
-        *box = this->m_groupInfo[index].m_boundingBox;
+    if (this->isGroupLoaded) {
+        *box = this->groupInfo[index].boundingBox;
     } else {
         box->b.x = 0.0f;
         box->b.y = 0.0f;
@@ -2047,8 +2047,8 @@ void CMapObj::GetGroupBounds(CAaBox* box, int32_t index) {
 // VERIFY: edac55fb manual
 // OFFSET: 0x007AE7B0
 uint32_t CMapObj::GetGroupFlags(int32_t index) {
-    if (this->m_isGroupLoaded) {
-        return this->m_groupInfo[index].m_flags;
+    if (this->isGroupLoaded) {
+        return this->groupInfo[index].flags;
     }
 
     return 0;
@@ -2057,35 +2057,35 @@ uint32_t CMapObj::GetGroupFlags(int32_t index) {
 // VERIFY: 8c25cdca manual
 // OFFSET: 0x007AE7E0
 bool CMapObj::TestBounds(CAaBox& box) {
-    return this->m_isGroupLoaded && this->m_bbox.Intersects(box);
+    return this->isGroupLoaded && this->bbox.Intersects(box);
 }
 
 // VERIFY: 1571ed48 manual
 // OFFSET: 0x007AE810
 bool CMapObj::ContainsPointInBounds(C3Vector& point) {
-    return this->m_isGroupLoaded && this->m_bbox.ContainsPoint(point);
+    return this->isGroupLoaded && this->bbox.ContainsPoint(point);
 }
 
 // VERIFY: 8e7e27fe manual
 // OFFSET: 0x007AE840
 bool CMapObj::TestBounds(C3Vector& start, C3Vector& end) {
-    return this->m_isGroupLoaded && CWorldMath::VectorIntersectAABox2(this->m_bbox, start, end);
+    return this->isGroupLoaded && CWorldMath::VectorIntersectAABox2(this->bbox, start, end);
 }
 
 // VERIFY: 735b2379 auto
 // OFFSET: 0x007AE880
 bool CMapObj::TestGroupBounds(C3Vector& start, C3Vector& end, uint32_t groupNum) {
-    return this->m_isGroupLoaded && (this->groupPtrList[groupNum]->IsLoaded()) && CWorldMath::VectorIntersectAABox2(this->m_groupInfo[groupNum].m_boundingBox, start, end);
+    return this->isGroupLoaded && (this->groupPtrList[groupNum]->IsLoaded()) && CWorldMath::VectorIntersectAABox2(this->groupInfo[groupNum].boundingBox, start, end);
 }
 
 // VERIFY: 6fd4dc44 auto
 // OFFSET: 0x007AE970
 bool CMapObj::GroupBoundingBoxIntersectsSphere(C3Vector& pos, uint32_t groupNum, float radius) {
-    if (!this->m_isGroupLoaded || !(this->groupPtrList[groupNum]->IsLoaded())) {
+    if (!this->isGroupLoaded || !(this->groupPtrList[groupNum]->IsLoaded())) {
         return false;
     }
 
-    CAaBox& box = this->m_groupInfo[groupNum].m_boundingBox;
+    CAaBox& box = this->groupInfo[groupNum].boundingBox;
 
     if (pos.x + radius < box.b.x || pos.x - radius > box.t.x || pos.y + radius < box.b.y || pos.y - radius > box.t.y || radius + pos.z < box.b.z || pos.z - radius > box.t.z) {
         return false;
@@ -2097,7 +2097,7 @@ bool CMapObj::GroupBoundingBoxIntersectsSphere(C3Vector& pos, uint32_t groupNum,
 // VERIFY: fa51d8fa manual
 // OFFSET: 0x007AEA80
 CMapObjGroup* CMapObj::GetGroup(int32_t index, BOOL allowUnloaded) {
-    if (!this->m_isGroupLoaded) {
+    if (!this->isGroupLoaded) {
         return nullptr;
     }
 
@@ -2126,11 +2126,11 @@ void CMapObj::WaitLoadGroup(uint32_t index) {
 // VERIFY: ca64417c auto
 // OFFSET: 0x007AEAE0
 char* CMapObj::GetGroupName(int32_t index) {
-    if (this->m_isGroupLoaded) {
+    if (this->isGroupLoaded) {
         CMapObjGroup* group = this->groupPtrList[index];
 
         if (group->IsLoaded()) {
-            return group->m_groupName;
+            return group->groupName;
         }
     }
 
@@ -2140,8 +2140,8 @@ char* CMapObj::GetGroupName(int32_t index) {
 // VERIFY: 5d16452e manual
 // OFFSET: 0x007AEB10
 SMOGroupInfo* CMapObj::GetGroupInfo(int32_t index) {
-    if (this->m_isGroupLoaded) {
-        return &this->m_groupInfo[index];
+    if (this->isGroupLoaded) {
+        return &this->groupInfo[index];
     }
 
     return nullptr;
@@ -2150,14 +2150,14 @@ SMOGroupInfo* CMapObj::GetGroupInfo(int32_t index) {
 // VERIFY: 3afaacbc manual
 // OFFSET: 0x007AEC30
 int32_t CMapObj::GetDoodadSet(uint32_t index) {
-    if (!this->m_isGroupLoaded || index >= this->m_doodadDefCount) {
+    if (!this->isGroupLoaded || index >= this->doodadDefCount) {
         return -1;
     }
 
-    for (uint32_t i = 0; i < this->m_doodadSetCount; i++) {
-        SMODoodadSet& set = this->m_doodadSetList[i];
+    for (uint32_t i = 0; i < this->doodadSetCount; i++) {
+        SMODoodadSet& set = this->doodadSetList[i];
 
-        if (set.m_count && index >= set.m_startIdx && index <= set.m_count + set.m_startIdx - 1) {
+        if (set.count && index >= set.startIdx && index <= set.count + set.startIdx - 1) {
             return i;
         }
     }
@@ -2180,20 +2180,20 @@ bool CMapObj::VectorIntersectPortal(const C3Segment& seg, float* t, uint32_t* gr
     float maxT = length * *t;
     bool found = false;
 
-    for (int32_t g = 0; g < this->m_groupInfoCount; g++) {
+    for (int32_t g = 0; g < this->groupInfoCount; g++) {
         bool hit;
 
         if (useSphere) {
             hit = this->GroupBoundingBoxIntersectsSphere(const_cast<C3Vector&>(seg.start), g, 0.01f);
         } else {
-            if (!this->m_isGroupLoaded || !(this->groupPtrList[g]->IsLoaded())) {
+            if (!this->isGroupLoaded || !(this->groupPtrList[g]->IsLoaded())) {
                 continue;
             }
 
-            hit = CWorldMath::VectorIntersectAABox2(this->m_groupInfo[g].m_boundingBox, const_cast<C3Vector&>(seg.start), const_cast<C3Vector&>(seg.end));
+            hit = CWorldMath::VectorIntersectAABox2(this->groupInfo[g].boundingBox, const_cast<C3Vector&>(seg.start), const_cast<C3Vector&>(seg.end));
         }
 
-        if (!hit || !this->m_isGroupLoaded) {
+        if (!hit || !this->isGroupLoaded) {
             continue;
         }
 
@@ -2203,34 +2203,34 @@ bool CMapObj::VectorIntersectPortal(const C3Segment& seg, float* t, uint32_t* gr
             continue;
         }
 
-        SMOPortalRef* ref = &this->m_portalRefList[group->m_portalStart];
+        SMOPortalRef* ref = &this->portalRefList[group->portalStart];
 
-        for (int32_t i = 0; i < group->m_portalCount; i++, ref++) {
-            SMOPortal& portal = this->m_portalList[ref->m_portalIndex];
+        for (int32_t i = 0; i < group->portalCount; i++, ref++) {
+            SMOPortal& portal = this->portalList[ref->portalIndex];
             C3Vector point(0.0f, 0.0f, 0.0f);
             float portalT;
 
-            if (!NTempest::Intersect(ray, portal.m_plane, &portalT, &point, 0.1f) || portalT < 0.0f || portalT > maxT) {
+            if (!NTempest::Intersect(ray, portal.plane, &portalT, &point, 0.1f) || portalT < 0.0f || portalT > maxT) {
                 continue;
             }
 
-            C3Vector::EAxis axis = portal.m_plane.n.MajorAxis();
+            C3Vector::EAxis axis = portal.plane.n.MajorAxis();
 
-            if (!NTempest::Intersect(point, &this->m_portalVertexList[portal.m_startVertex], portal.m_count, axis)) {
+            if (!NTempest::Intersect(point, &this->portalVertexList[portal.startVertex], portal.count, axis)) {
                 continue;
             }
 
             maxT = portalT;
             found = true;
 
-            float side = portal.m_plane.n.y * seg.start.y + portal.m_plane.n.z * seg.start.z + portal.m_plane.n.x * seg.start.x + portal.m_plane.d;
+            float side = portal.plane.n.y * seg.start.y + portal.plane.n.z * seg.start.z + portal.plane.n.x * seg.start.x + portal.plane.d;
 
-            if ((side >= 0.0f && ref->m_side <= 0) || (side < 0.0f && ref->m_side > 0)) {
-                groups[0] = ref->m_groupIndex;
+            if ((side >= 0.0f && ref->side <= 0) || (side < 0.0f && ref->side > 0)) {
+                groups[0] = ref->groupIndex;
                 groups[1] = g;
             } else {
                 groups[0] = g;
-                groups[1] = ref->m_groupIndex;
+                groups[1] = ref->groupIndex;
             }
         }
     }
@@ -2327,7 +2327,7 @@ void CMapObj::ClearCache(int32_t unused1) {
     while (mapObj) {
         CMapObj* next = CMapObj::mapObjHash.Next(mapObj);
 
-        if (!mapObj->m_refCount) {
+        if (!mapObj->refCount) {
             CMapObj::mapObjHash.Unlink(mapObj);
             CMap::FreeMapObj(mapObj);
         }
@@ -2442,7 +2442,7 @@ void CMapObj::QueryLiquidSounds(uint32_t groupIndex, uint32_t fromGroup, uint32_
         return;
     }
 
-    if (!this->GetGroupInfo(groupIndex)->m_boundingBox.ContainsPoint(pos)) {
+    if (!this->GetGroupInfo(groupIndex)->boundingBox.ContainsPoint(pos)) {
         return;
     }
 
@@ -2452,14 +2452,14 @@ void CMapObj::QueryLiquidSounds(uint32_t groupIndex, uint32_t fromGroup, uint32_
         return;
     }
 
-    if ((group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) && depth < *minDepth) {
+    if ((group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) && depth < *minDepth) {
         *minDepth = depth;
     }
 
     group->QueryLiquidSounds(pos, results);
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_portalCount); i++) {
-        uint32_t neighbor = this->m_portalRefList[group->m_portalStart + i].m_groupIndex;
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->portalCount); i++) {
+        uint32_t neighbor = this->portalRefList[group->portalStart + i].groupIndex;
 
         if (neighbor != 0xFFFF && neighbor != fromGroup) {
             this->QueryLiquidSounds(neighbor, groupIndex, depth + 1, minDepth, pos, results);
@@ -2476,20 +2476,20 @@ SMOMaterial* CMapObj::GetLiquidMaterial(int32_t groupIndex) {
         return nullptr;
     }
 
-    return &this->materialList[static_cast<uint16_t>(group->m_liquidMaterialId)];
+    return &this->materialList[static_cast<uint16_t>(group->liquidMaterialId)];
 }
 
 // VERIFY: 64db3118 auto
 // OFFSET: 0x007AEB90
 bool CMapObj::QueryLiquidStatus(uint32_t ignoreFlags, const C3Vector& pos, int32_t* liquidType, float* level) {
-    for (uint32_t i = 0; i < static_cast<uint32_t>(this->m_groupInfoCount); i++) {
-        if (!this->m_isGroupLoaded) {
+    for (uint32_t i = 0; i < static_cast<uint32_t>(this->groupInfoCount); i++) {
+        if (!this->isGroupLoaded) {
             continue;
         }
 
-        SMOGroupInfo* info = &this->m_groupInfo[i];
+        SMOGroupInfo* info = &this->groupInfo[i];
 
-        if (!info || (ignoreFlags & info->m_flags) || !info->m_boundingBox.ContainsPoint(pos)) {
+        if (!info || (ignoreFlags & info->flags) || !info->boundingBox.ContainsPoint(pos)) {
             continue;
         }
 
@@ -2506,7 +2506,7 @@ bool CMapObj::QueryLiquidStatus(uint32_t ignoreFlags, const C3Vector& pos, int32
 // VERIFY: 928e1617 manual
 // OFFSET: 0x007A7920
 void CMapObj::BuildLiquidIndices(CMapObjGroup* group, const TSGrowableArray<uint8_t>* sharedVerts, uint16_t** indices, uint16_t baseVertex) {
-    int32_t rowStride = group->m_liquidVerts.x + sharedVerts[0].m_count;
+    int32_t rowStride = group->liquidVerts.x + sharedVerts[0].m_count;
     uint16_t lastIndex = 0;
     BOOL inStrip = 0;
     uint32_t sharedRow = 0;
@@ -2528,7 +2528,7 @@ void CMapObj::BuildLiquidIndices(CMapObjGroup* group, const TSGrowableArray<uint
             uint32_t sharedCol = 0;
 
             for (int32_t x = 0; x < group->liquidTiles.x; x++) {
-                uint8_t flags = group->m_liquidTileList[group->liquidTiles.x * y + x].m_flags;
+                uint8_t flags = group->liquidTileList[group->liquidTiles.x * y + x].flags;
                 BOOL visible = (flags & SMOLTile::LIQUID_TYPE_MASK) != SMOLTile::LIQUID_TYPE_NONE && !(flags & SMOLTile::SHARED_MASK) ? 1 : 0;
                 int32_t duplicateCol = 0;
 
@@ -2577,10 +2577,10 @@ void CMapObj::BuildLiquidIndices(CMapObjGroup* group, const TSGrowableArray<uint
 // VERIFY: 5e3b42d7 manual
 // OFFSET: 0x007A7CC0
 uint16_t CMapObj::BuildLiquidVerts(CMapObjGroup* group, const C44Matrix& matrix, const CImVector* color, int32_t magma, float texCoord1U, const TSGrowableArray<uint8_t>* sharedVerts, uint32_t stride, C3Vector** position, C3Vector** normal, CImVector** vertexColor, C2Vector** texCoord0, C2Vector** texCoord1) {
-    float y = group->m_liquidCorner.y;
+    float y = group->liquidCorner.y;
     uint32_t sharedRow = 0;
 
-    for (int32_t row = 0; row < group->m_liquidVerts.y; row++) {
+    for (int32_t row = 0; row < group->liquidVerts.y; row++) {
         int32_t duplicateRow = 0;
 
         if (sharedRow < sharedVerts[1].m_count && sharedVerts[1].m_data[sharedRow] == row) {
@@ -2589,16 +2589,16 @@ uint16_t CMapObj::BuildLiquidVerts(CMapObjGroup* group, const C44Matrix& matrix,
         }
 
         for (int32_t r = duplicateRow + 1; r; r--) {
-            float x = group->m_liquidCorner.x;
+            float x = group->liquidCorner.x;
             uint32_t sharedCol = 0;
 
-            for (int32_t col = 0; col < group->m_liquidVerts.x; col++) {
-                const SMOLVert* liquidVert = &group->m_liquidVertexList[group->m_liquidVerts.x * row + col];
+            for (int32_t col = 0; col < group->liquidVerts.x; col++) {
+                const SMOLVert* liquidVert = &group->liquidVertexList[group->liquidVerts.x * row + col];
 
                 C3Vector vertex;
                 vertex.x = x;
                 vertex.y = y;
-                vertex.z = liquidVert->m_waterVert.m_height;
+                vertex.z = liquidVert->m_waterVert.height;
 
                 int32_t duplicateCol = 0;
 
@@ -2620,7 +2620,7 @@ uint16_t CMapObj::BuildLiquidVerts(CMapObjGroup* group, const C44Matrix& matrix,
         y += SMOLTILE_SIZE;
     }
 
-    return (group->m_liquidVerts.x + sharedVerts[0].m_count) * (sharedVerts[1].m_count + group->m_liquidVerts.y);
+    return (group->liquidVerts.x + sharedVerts[0].m_count) * (sharedVerts[1].m_count + group->liquidVerts.y);
 }
 
 // VERIFY: 44a2f715 manual
@@ -2653,7 +2653,7 @@ void CMapObj::FreeOccluder(CMapObjOccluder* occluder) {
 // VERIFY: 8e1114de manual
 // OFFSET: 0x007B0580
 CMapObj::CMapObj() {
-    this->m_mapObjGroupCount = 512;
+    this->mapObjGroupCount = 512;
     this->Init();
 }
 
@@ -2664,7 +2664,7 @@ CMapObj* CMapObj::Create(char* fileName) {
     CMapObj* mapObj = CMapObj::mapObjHash.Ptr(hashval, s_mapObjHashKey);
 
     if (mapObj) {
-        mapObj->m_refCount++;
+        mapObj->refCount++;
         return mapObj;
     }
 
@@ -2675,7 +2675,7 @@ CMapObj* CMapObj::Create(char* fileName) {
     }
 
     CMapObj::mapObjHash.Insert(mapObj, hashval, s_mapObjHashKey);
-    mapObj->m_refCount = 1;
+    mapObj->refCount = 1;
 
     return mapObj;
 }
@@ -2703,7 +2703,7 @@ void CMapObjDef::CullMapObjDefGroupFromExterior(CMapObjDefGroup* mapObjDefGroup,
             ndcRect.minX = rect->minX * 2.0f - 1.0f;
             ndcRect.maxY = rect->maxY * 2.0f - 1.0f;
             ndcRect.maxX = 2.0f * rect->maxX - 1.0f;
-            this->mapObj->RenderThruPortalsExterior(this->m_mat, this->m_invMat, CWorldScene::s_activeWorldView, CWorldScene::camTarget, ndcRect, mapObjDefGroup->groupNum);
+            this->mapObj->RenderThruPortalsExterior(this->mat, this->invMat, CWorldScene::s_activeWorldView, CWorldScene::camTarget, ndcRect, mapObjDefGroup->groupNum);
         }
     }
 
@@ -2718,15 +2718,15 @@ void CMapObj::CreateRefs(CMapObj* mapObj, CMapObjGroup* mapObjGroup, CMapObjDef*
     STORM_ASSERT(mapObjDef);
     STORM_ASSERT(mapObjDefGroup);
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(mapObjGroup->m_doodadRefListCount); i++) {
-        uint16_t doodadRef = mapObjGroup->m_doodadRefList[i];
+    for (uint32_t i = 0; i < static_cast<uint32_t>(mapObjGroup->doodadRefListCount); i++) {
+        uint16_t doodadRef = mapObjGroup->doodadRefList[i];
         int32_t doodadSet = mapObj->GetDoodadSet(doodadRef);
         int32_t overrideSet = 0;
 
-        if (doodadSet && doodadSet != mapObjDef->m_doodadSet) {
+        if (doodadSet && doodadSet != mapObjDef->doodadSet) {
             uint32_t j = 0;
 
-            while (doodadSet != mapObjDef->m_doodadSetOverrides[j]) {
+            while (doodadSet != mapObjDef->doodadSetOverrides[j]) {
                 if (++j >= 3) {
                     break;
                 }
@@ -2743,8 +2743,8 @@ void CMapObj::CreateRefs(CMapObj* mapObj, CMapObjGroup* mapObjGroup, CMapObjDef*
             }
         }
 
-        SMODoodadDef* def = &mapObj->m_doodadDefList[doodadRef];
-        CMapDoodadDef* doodadDef = CMap::CreateDoodadDef(doodadRef, def, &mapObj->m_doodadNameList[def->m_flags & SMODoodadDef::NAME_INDEX_MASK], mapObjDef->m_hashval + 1, &mapObjDef->m_mat, static_cast<uint16_t>(overrideSet));
+        SMODoodadDef* def = &mapObj->doodadDefList[doodadRef];
+        CMapDoodadDef* doodadDef = CMap::CreateDoodadDef(doodadRef, def, &mapObj->doodadNameList[def->flags & SMODoodadDef::NAME_INDEX_MASK], mapObjDef->m_hashval + 1, &mapObjDef->mat, static_cast<uint16_t>(overrideSet));
         STORM_ASSERT(doodadDef);
         CMapBaseObjLink* link = CMap::AllocBaseObjLink(doodadDef);
         link->ref = mapObjDefGroup;
@@ -2755,15 +2755,15 @@ void CMapObj::CreateRefs(CMapObj* mapObj, CMapObjGroup* mapObjGroup, CMapObjDef*
             mapObjDefGroup->doodadDefLinkList.LinkToTail(link);
         }
 
-        if (!(mapObjDefGroup->m_flags & MAPOBJ_FLAG_INTERIOR) || (doodadDef->m_flags & MAPOBJ_FLAG_EXTERIOR)) {
-            doodadDef->m_diffuseLightScale = 1.0f;
-            doodadDef->m_flags = static_cast<MapObjFlag>((doodadDef->m_flags & ~MAPOBJ_FLAG_INTERIOR) | MAPOBJ_FLAG_EXTERIOR);
+        if (!(mapObjDefGroup->flags & MAPOBJ_FLAG_INTERIOR) || (doodadDef->flags & MAPOBJ_FLAG_EXTERIOR)) {
+            doodadDef->diffuseLightScale = 1.0f;
+            doodadDef->flags = static_cast<MapObjFlag>((doodadDef->flags & ~MAPOBJ_FLAG_INTERIOR) | MAPOBJ_FLAG_EXTERIOR);
         } else {
-            doodadDef->m_flags = static_cast<MapObjFlag>(doodadDef->m_flags | MAPOBJ_FLAG_INTERIOR);
+            doodadDef->flags = static_cast<MapObjFlag>(doodadDef->flags | MAPOBJ_FLAG_INTERIOR);
         }
     }
 
-    mapObjDefGroup->m_flags = static_cast<MapObjFlag>(mapObjDefGroup->m_flags | MAPOBJ_FLAG_REFS_CREATED);
+    mapObjDefGroup->flags = static_cast<MapObjFlag>(mapObjDefGroup->flags | MAPOBJ_FLAG_REFS_CREATED);
 }
 
 // VERIFY: 3943554d auto
@@ -2773,17 +2773,17 @@ void CMapObj::DistFromClosestExtPortal(uint32_t depth, uint32_t flags, CMapObjGr
         return;
     }
 
-    for (int32_t i = 0; i < group->m_portalCount; i++) {
-        SMOPortalRef& ref = this->m_portalRefList[group->m_portalStart + i];
-        CMapObjGroup* other = this->groupPtrList[ref.m_groupIndex];
+    for (int32_t i = 0; i < group->portalCount; i++) {
+        SMOPortalRef& ref = this->portalRefList[group->portalStart + i];
+        CMapObjGroup* other = this->groupPtrList[ref.groupIndex];
 
         if (!other || other == fromGroup) {
             continue;
         }
 
-        if (flags & this->m_groupInfo[ref.m_groupIndex].m_flags) {
-            SMOPortal& portal = this->m_portalList[ref.m_portalIndex];
-            float portalDist = NTempest::DistanceFromPolygon(pos, &this->m_portalVertexList[portal.m_startVertex], portal.m_count, portal.m_plane);
+        if (flags & this->groupInfo[ref.groupIndex].flags) {
+            SMOPortal& portal = this->portalList[ref.portalIndex];
+            float portalDist = NTempest::DistanceFromPolygon(pos, &this->portalVertexList[portal.startVertex], portal.count, portal.plane);
 
             if (portalDist < 25.0f && portalDist < *dist) {
                 *dist = portalDist;
@@ -2810,20 +2810,20 @@ bool CMapObj::GetTris(const CAaBox& box, uint32_t flags, World::TriData* triData
     bool result = false;
     uint16_t ignoreFlags = static_cast<uint16_t>(CMapObj::CreateWmoIgnoreFlags(flags));
 
-    for (int32_t i = 0; i < this->m_groupInfoCount; i++) {
-        const CAaBox& bounds = this->m_groupInfo[i].m_boundingBox;
+    for (int32_t i = 0; i < this->groupInfoCount; i++) {
+        const CAaBox& bounds = this->groupInfo[i].boundingBox;
 
         if (box.t.x < bounds.b.x || box.t.y < bounds.b.y || box.t.z < bounds.b.z || box.b.x > bounds.t.x || box.b.y > bounds.t.y || box.b.z > bounds.t.z) {
             continue;
         }
 
-        if (!this->m_isGroupLoaded) {
+        if (!this->isGroupLoaded) {
             continue;
         }
 
         CMapObjGroup* group = this->groupPtrList[i];
 
-        if ((group->IsLoaded()) && !(group->m_flags & CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE)) {
+        if ((group->IsLoaded()) && !(group->flags & CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE)) {
             result |= group->GetTris(box, flags, ignoreFlags, triData, mapObjDef);
         }
     }
@@ -2836,20 +2836,20 @@ bool CMapObj::GetTris(const CAaBox& box, uint32_t flags, World::TriData* triData
 bool CMapObj::GetLiquidFacets(const CAaBox& box, uint32_t flags, World::FacetData* facets, CMapObjDef* mapObjDef) {
     bool result = false;
 
-    for (int32_t i = 0; i < this->m_groupInfoCount; i++) {
-        const CAaBox& bounds = this->m_groupInfo[i].m_boundingBox;
+    for (int32_t i = 0; i < this->groupInfoCount; i++) {
+        const CAaBox& bounds = this->groupInfo[i].boundingBox;
 
         if (box.t.x < bounds.b.x || box.t.y < bounds.b.y || box.t.z < bounds.b.z || box.b.x > bounds.t.x || box.b.y > bounds.t.y || box.b.z > bounds.t.z) {
             continue;
         }
 
-        if (!this->m_isGroupLoaded) {
+        if (!this->isGroupLoaded) {
             continue;
         }
 
         CMapObjGroup* group = this->groupPtrList[i];
 
-        if ((group->IsLoaded()) && !(group->m_flags & (CMapObjGroup::MOGP_FLAGS::F_UNKNOWN_0x400000 | CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE))) {
+        if ((group->IsLoaded()) && !(group->flags & (CMapObjGroup::MOGP_FLAGS::F_UNKNOWN_0x400000 | CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE))) {
             result |= group->GetLiquidFacets(box, flags, facets, mapObjDef);
         }
     }
@@ -2860,13 +2860,13 @@ bool CMapObj::GetLiquidFacets(const CAaBox& box, uint32_t flags, World::FacetDat
 // VERIFY: d6cd6b2c auto
 // OFFSET: 0x007AE920
 bool CMapObj::TestGroupBounds(const C3Vector& point, uint32_t groupNum) {
-    return this->m_isGroupLoaded && (this->groupPtrList[groupNum]->IsLoaded()) && this->m_groupInfo[groupNum].m_boundingBox.ContainsPoint(point);
+    return this->isGroupLoaded && (this->groupPtrList[groupNum]->IsLoaded()) && this->groupInfo[groupNum].boundingBox.ContainsPoint(point);
 }
 
 // VERIFY: 15693e65 auto
 // OFFSET: 0x007AF200
 bool CMapObj::Intersect(C3Vector& start, C3Vector& end, float* distance, uint32_t flags, uint32_t ignoreFlags, uint32_t groupNum, int32_t* hitIndex) {
-    if (!this->m_isGroupLoaded) {
+    if (!this->isGroupLoaded) {
         return false;
     }
 
@@ -2885,19 +2885,19 @@ bool CMapObj::Intersect(C3Vector& start, C3Vector& end, float* distance, uint32_
 // VERIFY: d090e248 manual
 // OFFSET: 0x007AE8D0
 bool CMapObj::TestGroupBounds(CAaBox& box, uint32_t groupNum, BOOL requireLoaded) {
-    return (!requireLoaded || (this->m_isGroupLoaded && (this->groupPtrList[groupNum]->IsLoaded()))) && this->m_groupInfo[groupNum].m_boundingBox.Intersects(box);
+    return (!requireLoaded || (this->isGroupLoaded && (this->groupPtrList[groupNum]->IsLoaded()))) && this->groupInfo[groupNum].boundingBox.Intersects(box);
 }
 
 // VERIFY: aacb9f67 manual
 // OFFSET: 0x007AEB40
 bool CMapObj::QueryLighting(uint32_t groupNum, const C3Vector& point, uint16_t face, CImVector* color, uint8_t* flag) {
-    if (!this->m_isGroupLoaded) {
+    if (!this->isGroupLoaded) {
         return false;
     }
 
     CMapObjGroup* group = this->groupPtrList[groupNum];
 
-    if (!(group->IsLoaded()) || (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK)) {
+    if (!(group->IsLoaded()) || (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK)) {
         return false;
     }
 
@@ -2909,13 +2909,13 @@ bool CMapObj::QueryLighting(uint32_t groupNum, const C3Vector& point, uint16_t f
 bool CMapObj::QueryLighting(uint32_t groupNum, const C3Segment& seg, CImVector* color, uint8_t* flag) {
     float dist = 1.0f;
 
-    if (!this->m_isGroupLoaded) {
+    if (!this->isGroupLoaded) {
         return false;
     }
 
     CMapObjGroup* group = this->groupPtrList[groupNum];
 
-    if (!(group->IsLoaded()) || (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK)) {
+    if (!(group->IsLoaded()) || (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK)) {
         return false;
     }
 
@@ -2927,7 +2927,7 @@ bool CMapObj::QueryLighting(uint32_t groupNum, const C3Segment& seg, CImVector* 
     }
 
     C3Vector point = C3Vector((seg.end.x - seg.start.x) * dist + seg.start.x, (seg.end.y - seg.start.y) * dist + seg.start.y, (seg.end.z - seg.start.z) * dist + seg.start.z);
-    return group->QueryLighting(point, World::TriData::batches[0].m_faceIndices[0], color, flag);
+    return group->QueryLighting(point, World::TriData::batches[0].faceIndices[0], color, flag);
 }
 
 // VERIFY: dd3ad3a2 manual
@@ -2937,20 +2937,20 @@ bool CMapObj::GetTris(const CWFrustum& frustum, uint32_t flags, World::TriData* 
     uint16_t ignoreFlags = static_cast<uint16_t>(CMapObj::CreateWmoIgnoreFlags(flags));
     CAaBox box = CAaBox::Bounding(frustum.corners, 8);
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(this->m_groupInfoCount); i++) {
-        const CAaBox& bounds = this->m_groupInfo[i].m_boundingBox;
+    for (uint32_t i = 0; i < static_cast<uint32_t>(this->groupInfoCount); i++) {
+        const CAaBox& bounds = this->groupInfo[i].boundingBox;
 
         if (box.t.x < bounds.b.x || box.t.y < bounds.b.y || box.t.z < bounds.b.z || box.b.x > bounds.t.x || box.b.y > bounds.t.y || box.b.z > bounds.t.z) {
             continue;
         }
 
-        if (!this->m_isGroupLoaded) {
+        if (!this->isGroupLoaded) {
             continue;
         }
 
         CMapObjGroup* group = this->groupPtrList[i];
 
-        if ((group->IsLoaded()) && !(group->m_flags & CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE)) {
+        if ((group->IsLoaded()) && !(group->flags & CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE)) {
             result |= group->GetTris(frustum, flags, ignoreFlags, triData, mapObjDef);
         }
     }
@@ -3058,14 +3058,14 @@ static void GetMinimapQuads(const CAaBox* bounds, const CAaBox* box, int32_t gro
 // VERIFY: eae22eb6 auto
 // OFFSET: 0x007AFE70
 void CMapObj::GetMinimapQuads(CAaBox* box, TSStackArray<MINIMAPQUADINFO>* quads, uint32_t maxQuads) {
-    CAaBox bounds = this->m_bbox;
-    ::GetMinimapQuads(&bounds, box, this->m_groupInfoCount, quads, maxQuads);
+    CAaBox bounds = this->bbox;
+    ::GetMinimapQuads(&bounds, box, this->groupInfoCount, quads, maxQuads);
 }
 
 // VERIFY: 905ed32b manual
 // OFFSET: 0x007AFC70
 void CMapObj::QueryMapObjMinimapGroup(int32_t groupNum, int32_t fromGroup, CAaBox* box, TSStackArray<MINIMAPQUADINFO>* quads, uint32_t maxQuads, int32_t inside, uint32_t flagsMask, uint32_t depth) {
-    if (!this->m_isGroupLoaded) {
+    if (!this->isGroupLoaded) {
         return;
     }
 
@@ -3075,41 +3075,41 @@ void CMapObj::QueryMapObjMinimapGroup(int32_t groupNum, int32_t fromGroup, CAaBo
         return;
     }
 
-    if ((inside ? (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK) : (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR)) != flagsMask || group->m_minimapTag == static_cast<int32_t>(CMapObj::sMinimapTag)) {
+    if ((inside ? (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK) : (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR)) != flagsMask || group->minimapTag == static_cast<int32_t>(CMapObj::sMinimapTag)) {
         return;
     }
 
-    group->m_minimapTag = CMapObj::sMinimapTag;
+    group->minimapTag = CMapObj::sMinimapTag;
 
-    if (!group->m_bbox.IntersectsXY(*box)) {
+    if (!group->bbox.IntersectsXY(*box)) {
         return;
     }
 
-    ::GetMinimapQuads(&group->m_bbox, box, groupNum, quads, maxQuads);
-    int32_t wmoGroupId = group->m_wmoGroupId;
+    ::GetMinimapQuads(&group->bbox, box, groupNum, quads, maxQuads);
+    int32_t wmoGroupId = group->wmoGroupId;
 
-    if (wmoGroupId == WMO_GROUP_ID_RAVENS_WATCH || wmoGroupId == WMO_GROUP_ID_EAGLES_EYE || !group->m_portalCount || !g_minimapPortalMaxCVar || depth >= static_cast<uint32_t>(g_minimapPortalMaxCVar->m_intValue)) {
+    if (wmoGroupId == WMO_GROUP_ID_RAVENS_WATCH || wmoGroupId == WMO_GROUP_ID_EAGLES_EYE || !group->portalCount || !g_minimapPortalMaxCVar || depth >= static_cast<uint32_t>(g_minimapPortalMaxCVar->m_intValue)) {
         return;
     }
 
-    for (int32_t i = 0; i < group->m_portalCount; i++) {
-        SMOPortalRef* portalRef = &this->m_portalRefList[group->m_portalStart + i];
-        uint32_t target = portalRef->m_groupIndex;
+    for (int32_t i = 0; i < group->portalCount; i++) {
+        SMOPortalRef* portalRef = &this->portalRefList[group->portalStart + i];
+        uint32_t target = portalRef->groupIndex;
 
         if (target == 0xFFFF || target == static_cast<uint32_t>(fromGroup) || (this->GetGroupFlags(target) & CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE)) {
             continue;
         }
 
-        SMOPortal* portal = &this->m_portalList[portalRef->m_portalIndex];
+        SMOPortal* portal = &this->portalList[portalRef->portalIndex];
 
-        if (!portal->m_count) {
+        if (!portal->count) {
             continue;
         }
 
         uint32_t outcode = 0xFFFFFFFF;
-        C3Vector* vertex = &this->m_portalVertexList[portal->m_startVertex];
+        C3Vector* vertex = &this->portalVertexList[portal->startVertex];
 
-        for (uint32_t j = 0; j < portal->m_count; j++) {
+        for (uint32_t j = 0; j < portal->count; j++) {
             outcode &= ComputeAaBoxOutcodeExact(vertex, box);
             vertex++;
         }
@@ -3120,7 +3120,7 @@ void CMapObj::QueryMapObjMinimapGroup(int32_t groupNum, int32_t fromGroup, CAaBo
 
         CMapObjGroup* targetGroup;
 
-        if (!this->m_isGroupLoaded || !(targetGroup = this->groupPtrList[target])->IsLoaded() || (targetGroup->m_wmoGroupId != WMO_GROUP_ID_RAVENS_WATCH && targetGroup->m_wmoGroupId != WMO_GROUP_ID_EAGLES_EYE)) {
+        if (!this->isGroupLoaded || !(targetGroup = this->groupPtrList[target])->IsLoaded() || (targetGroup->wmoGroupId != WMO_GROUP_ID_RAVENS_WATCH && targetGroup->wmoGroupId != WMO_GROUP_ID_EAGLES_EYE)) {
             this->QueryMapObjMinimapGroup(target, groupNum, box, quads, maxQuads, inside, flagsMask, ++depth);
         }
     }
@@ -3131,7 +3131,7 @@ void CMapObj::QueryMapObjMinimapGroup(int32_t groupNum, int32_t fromGroup, CAaBo
 bool CMapObj::QueryMapObjMinimap(int32_t groupNum, CAaBox* box, TSStackArray<MINIMAPQUADINFO>* quads, uint32_t maxQuads, int32_t inside, uint8_t indoorArea) {
     CMapObj::sMinimapTag++;
 
-    if (!this->m_isGroupLoaded) {
+    if (!this->isGroupLoaded) {
         return false;
     }
 
@@ -3142,14 +3142,14 @@ bool CMapObj::QueryMapObjMinimap(int32_t groupNum, CAaBox* box, TSStackArray<MIN
         return false;
     }
 
-    query.t.z = group->m_bbox.t.z;
+    query.t.z = group->bbox.t.z;
 
     if (indoorArea) {
         this->GetMinimapQuads(&query, quads, maxQuads);
         return true;
     }
 
-    uint32_t flagsMask = inside ? (this->m_groupInfo[groupNum].m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_LIT) : CMapObjGroup::MOGP_FLAGS::F_EXTERIOR;
+    uint32_t flagsMask = inside ? (this->groupInfo[groupNum].flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_LIT) : CMapObjGroup::MOGP_FLAGS::F_EXTERIOR;
     this->QueryMapObjMinimapGroup(groupNum, groupNum, &query, quads, maxQuads, inside, flagsMask, 0);
     return true;
 }
@@ -3157,7 +3157,7 @@ bool CMapObj::QueryMapObjMinimap(int32_t groupNum, CAaBox* box, TSStackArray<MIN
 // VERIFY: 6b25295a manual
 // OFFSET: 0x007AF520
 bool CMapObj::VectorIntersectPortals(uint32_t groupNum, C3Segment& seg, float* t, int32_t* outGroups) {
-    if (!this->m_isGroupLoaded) {
+    if (!this->isGroupLoaded) {
         return false;
     }
 
@@ -3178,38 +3178,38 @@ bool CMapObj::VectorIntersectPortals(uint32_t groupNum, C3Segment& seg, float* t
 
     float maxT = length * *t;
     bool found = false;
-    SMOPortalRef* ref = &this->m_portalRefList[group->m_portalStart];
+    SMOPortalRef* ref = &this->portalRefList[group->portalStart];
 
-    for (int32_t i = 0; i < group->m_portalCount; i++, ref++) {
-        SMOPortal& portal = this->m_portalList[ref->m_portalIndex];
+    for (int32_t i = 0; i < group->portalCount; i++, ref++) {
+        SMOPortal& portal = this->portalList[ref->portalIndex];
 
-        if (!this->m_isGroupLoaded || !(this->groupPtrList[ref->m_groupIndex]->IsLoaded())) {
+        if (!this->isGroupLoaded || !(this->groupPtrList[ref->groupIndex]->IsLoaded())) {
             continue;
         }
 
         C3Vector point(0.0f, 0.0f, 0.0f);
         float portalT;
 
-        if (!NTempest::Intersect(ray, portal.m_plane, &portalT, &point, 0.1f) || portalT < 0.0f || portalT > maxT) {
+        if (!NTempest::Intersect(ray, portal.plane, &portalT, &point, 0.1f) || portalT < 0.0f || portalT > maxT) {
             continue;
         }
 
-        C3Vector::EAxis axis = portal.m_plane.n.MajorAxis();
+        C3Vector::EAxis axis = portal.plane.n.MajorAxis();
 
-        if (!NTempest::Intersect(point, &this->m_portalVertexList[portal.m_startVertex], portal.m_count, axis)) {
+        if (!NTempest::Intersect(point, &this->portalVertexList[portal.startVertex], portal.count, axis)) {
             continue;
         }
 
         found = true;
         maxT = portalT;
 
-        float side = portal.m_plane.n.z * seg.start.z + portal.m_plane.n.y * seg.start.y + seg.start.x * portal.m_plane.n.x + portal.m_plane.d;
+        float side = portal.plane.n.z * seg.start.z + portal.plane.n.y * seg.start.y + seg.start.x * portal.plane.n.x + portal.plane.d;
 
-        if ((side >= 0.0f && ref->m_side > 0) || (side < 0.0f && ref->m_side <= 0)) {
+        if ((side >= 0.0f && ref->side > 0) || (side < 0.0f && ref->side <= 0)) {
             outGroups[0] = groupNum;
-            outGroups[1] = ref->m_groupIndex;
+            outGroups[1] = ref->groupIndex;
         } else {
-            outGroups[0] = ref->m_groupIndex;
+            outGroups[0] = ref->groupIndex;
             outGroups[1] = groupNum;
         }
     }
@@ -3239,22 +3239,22 @@ void CMapObj::RenderMapObjGroupsShadowMap(CMapObjGroup** groups, uint32_t count,
     for (uint32_t i = 0; i < count; i++) {
         C44Matrix* matrix = matrices[i];
         CMapObjGroup* group = groupList[i];
-        CMapObj* mapObj = group->m_parent;
+        CMapObj* mapObj = group->parent;
         C44Matrix world = *matrix * translation;
         GxXformSet(GxXform_World, world);
-        CWorldMath::TransformAABox(*matrix, group->m_bbox, box);
+        CWorldMath::TransformAABox(*matrix, group->bbox, box);
 
-        if (!group->m_batchListCount || !frustum.Cull(box)) {
+        if (!group->batchListCount || !frustum.Cull(box)) {
             continue;
         }
 
-        group->m_timer = 0.0f;
+        group->timer = 0.0f;
         group->AllocVB();
         group->SetIndexVB();
         group->SetVertexVB();
         CShaderEffect::UpdateWorldViewMatrix();
 
-        if (group->m_runtimeFlags & CMapObjGroup::RUNTIME_FLAGS::ALL_BATCHES_OPAQUE) {
+        if (group->runtimeFlags & CMapObjGroup::RUNTIME_FLAGS::ALL_BATCHES_OPAQUE) {
             CShaderEffect::SetAlphaRef(0.0f);
             CShaderEffect::SetDefaultShaders(0);
             GxRsSet(GxRs_Texture0, 0);
@@ -3262,10 +3262,10 @@ void CMapObj::RenderMapObjGroupsShadowMap(CMapObjGroup** groups, uint32_t count,
             g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 2, constants, 1);
             CGxBatch batch;
             batch.m_primType = GxPrim_Triangles;
-            batch.m_start = group->m_indexMin;
-            batch.m_count = group->m_indexMax - group->m_indexMin + 1;
-            batch.m_minIndex = group->m_vertexMin;
-            batch.m_maxIndex = group->m_vertexMax;
+            batch.m_start = group->indexMin;
+            batch.m_count = group->indexMax - group->indexMin + 1;
+            batch.m_minIndex = group->vertexMin;
+            batch.m_maxIndex = group->vertexMax;
             g_theGxDevicePtr->Draw(&batch, 1);
             continue;
         }
@@ -3273,9 +3273,9 @@ void CMapObj::RenderMapObjGroupsShadowMap(CMapObjGroup** groups, uint32_t count,
         CShaderEffect::SetAlphaRef(0.87843138f);
         CShaderEffect::SetDefaultShaders(0);
 
-        for (int32_t j = 0; j < group->m_batchListCount; j++) {
-            SMOBatch& smoBatch = group->m_batchList[j];
-            SMOMaterial& material = mapObj->materialList[smoBatch.m_texture];
+        for (int32_t j = 0; j < group->batchListCount; j++) {
+            SMOBatch& smoBatch = group->batchList[j];
+            SMOMaterial& material = mapObj->materialList[smoBatch.texture];
             CGxTex* gxTex = TextureGetGxTex(material.Textures()[SMOMaterial::MAPID_DIFFUSE], 0, nullptr);
 
             if (!gxTex) {
@@ -3283,14 +3283,14 @@ void CMapObj::RenderMapObjGroupsShadowMap(CMapObjGroup** groups, uint32_t count,
             }
 
             g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
-            constants[3] = material.m_blendMode == GxBlend_AlphaKey ? 0.87843138f : 0.0f;
+            constants[3] = material.blendMode == GxBlend_AlphaKey ? 0.87843138f : 0.0f;
             g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 2, constants, 1);
             CGxBatch batch;
             batch.m_primType = GxPrim_Triangles;
-            batch.m_start = smoBatch.m_indexStart;
+            batch.m_start = smoBatch.indexStart;
             batch.m_count = smoBatch.count;
-            batch.m_minIndex = smoBatch.m_vertexStart;
-            batch.m_maxIndex = smoBatch.m_vertexEnd;
+            batch.m_minIndex = smoBatch.vertexStart;
+            batch.m_maxIndex = smoBatch.vertexEnd;
             g_theGxDevicePtr->Draw(&batch, 1);
         }
     }
@@ -3321,20 +3321,20 @@ void CMapObj::RenderMapObjGroupsColor(CMapObjGroup** groups, uint32_t count, C44
 
     for (uint32_t i = 0; i < count; i++) {
         CMapObjGroup* group = groups[i];
-        CMapObj* mapObj = group->m_parent;
+        CMapObj* mapObj = group->parent;
         C44Matrix transform = *matrices[i] * *world;
         GxXformSet(GxXform_World, transform);
 
-        if (!group->m_batchListCount) {
+        if (!group->batchListCount) {
             continue;
         }
 
-        CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNC), group->m_vertexListCount);
+        CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNC), group->vertexListCount);
         CGxVertexPNC* vertex = reinterpret_cast<CGxVertexPNC*>(g_theGxDevicePtr->BufLock(vertexBuf));
 
-        for (int32_t j = 0; j < group->m_vertexListCount; j++) {
-            vertex->m_position = group->m_vertexList[j];
-            vertex->m_normal = group->m_normalList[j];
+        for (int32_t j = 0; j < group->vertexListCount; j++) {
+            vertex->m_position = group->vertexList[j];
+            vertex->m_normal = group->normalList[j];
             *reinterpret_cast<uint32_t*>(&vertex->m_color) = vertexColor;
             vertex++;
         }
@@ -3342,27 +3342,27 @@ void CMapObj::RenderMapObjGroupsColor(CMapObjGroup** groups, uint32_t count, C44
         g_theGxDevicePtr->BufUnlock(vertexBuf, 0);
         vertexBuf->m_hasData = 1;
         GxPrimVertexPtr(vertexBuf, GxVBF_PNC);
-        CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), group->m_indicesCount);
-        memcpy(g_theGxDevicePtr->BufLock(indexBuf), group->m_indices, sizeof(uint16_t) * group->m_indicesCount);
+        CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), group->indicesCount);
+        memcpy(g_theGxDevicePtr->BufLock(indexBuf), group->indices, sizeof(uint16_t) * group->indicesCount);
         g_theGxDevicePtr->BufUnlock(indexBuf, 0);
         indexBuf->m_hasData = 1;
         g_theGxDevicePtr->PrimIndexPtr(indexBuf);
 
-        if (group->m_runtimeFlags & CMapObjGroup::RUNTIME_FLAGS::ALL_BATCHES_OPAQUE) {
+        if (group->runtimeFlags & CMapObjGroup::RUNTIME_FLAGS::ALL_BATCHES_OPAQUE) {
             GxRsSet(GxRs_Texture0, static_cast<void*>(nullptr));
             CGxBatch batch;
             batch.m_primType = GxPrim_Triangles;
-            batch.m_start = group->m_indexMin;
-            batch.m_count = group->m_indexMax - group->m_indexMin + 1;
-            batch.m_minIndex = group->m_vertexMin;
-            batch.m_maxIndex = group->m_vertexMax;
+            batch.m_start = group->indexMin;
+            batch.m_count = group->indexMax - group->indexMin + 1;
+            batch.m_minIndex = group->vertexMin;
+            batch.m_maxIndex = group->vertexMax;
             g_theGxDevicePtr->Draw(&batch, 1);
             continue;
         }
 
-        for (int32_t j = 0; j < group->m_batchListCount; j++) {
-            SMOBatch& smoBatch = group->m_batchList[j];
-            CGxTex* gxTex = TextureGetGxTex(mapObj->materialList[smoBatch.m_texture].Textures()[SMOMaterial::MAPID_DIFFUSE], 0, nullptr);
+        for (int32_t j = 0; j < group->batchListCount; j++) {
+            SMOBatch& smoBatch = group->batchList[j];
+            CGxTex* gxTex = TextureGetGxTex(mapObj->materialList[smoBatch.texture].Textures()[SMOMaterial::MAPID_DIFFUSE], 0, nullptr);
 
             if (!gxTex) {
                 continue;
@@ -3371,10 +3371,10 @@ void CMapObj::RenderMapObjGroupsColor(CMapObjGroup** groups, uint32_t count, C44
             g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
             CGxBatch batch;
             batch.m_primType = GxPrim_Triangles;
-            batch.m_start = smoBatch.m_indexStart;
+            batch.m_start = smoBatch.indexStart;
             batch.m_count = smoBatch.count;
-            batch.m_minIndex = smoBatch.m_vertexStart;
-            batch.m_maxIndex = smoBatch.m_vertexEnd;
+            batch.m_minIndex = smoBatch.vertexStart;
+            batch.m_maxIndex = smoBatch.vertexEnd;
             g_theGxDevicePtr->Draw(&batch, 1);
         }
     }
@@ -3385,7 +3385,7 @@ void CMapObj::RenderMapObjGroupsColor(CMapObjGroup** groups, uint32_t count, C44
 // VERIFY: 44371f63 auto
 // OFFSET: 0x007AECB0
 bool CMapObj::VectorIntersect(C3Vector& start, C3Vector& end, uint32_t flags, uint32_t groupIgnoreFlags, float* t, uint16_t* hitFace, CMapObjDef* mapObjDef, float* normalDot, uint32_t* hitGroup) {
-    if (!this->m_isGroupLoaded) {
+    if (!this->isGroupLoaded) {
         return false;
     }
 
@@ -3397,18 +3397,18 @@ bool CMapObj::VectorIntersect(C3Vector& start, C3Vector& end, uint32_t flags, ui
     bool hit = false;
     uint16_t ignoreFlags = static_cast<uint16_t>(CMapObj::CreateWmoIgnoreFlags(flags));
 
-    for (int32_t i = 0; i < this->m_groupInfoCount; i++) {
-        if (!this->m_isGroupLoaded) {
+    for (int32_t i = 0; i < this->groupInfoCount; i++) {
+        if (!this->isGroupLoaded) {
             continue;
         }
 
         CMapObjGroup* group = this->groupPtrList[i];
 
-        if (!(group->IsLoaded()) || (groupIgnoreFlags & group->m_flags)) {
+        if (!(group->IsLoaded()) || (groupIgnoreFlags & group->flags)) {
             continue;
         }
 
-        if (!CWorldMath::VectorIntersectAABox2(this->m_groupInfo[i].m_boundingBox, start, end)) {
+        if (!CWorldMath::VectorIntersectAABox2(this->groupInfo[i].boundingBox, start, end)) {
             continue;
         }
 
@@ -3419,8 +3419,8 @@ bool CMapObj::VectorIntersect(C3Vector& start, C3Vector& end, uint32_t flags, ui
             continue;
         }
 
-        if (World::TriData::batches[0].m_faceIndices) {
-            face = *World::TriData::batches[0].m_faceIndices;
+        if (World::TriData::batches[0].faceIndices) {
+            face = *World::TriData::batches[0].faceIndices;
 
             if (normalDot) {
                 const auto& batch = World::TriData::GetBatch(0);
@@ -3463,16 +3463,16 @@ static uint16_t s_portalIndices[65536];
 // VERIFY: 6960856a manual
 // OFFSET: 0x007A76C0
 void __stdcall CMapObj::RenderGroupCollidableFaces(CMapObjGroup* mapObjGroup) {
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), mapObjGroup->m_vertexListCount);
+    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), mapObjGroup->vertexListCount);
     CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(mapObjGroup->m_vertexListCount); i++) {
-        vertices->m_position.x = mapObjGroup->m_vertexList[i].x;
-        vertices->m_position.y = mapObjGroup->m_vertexList[i].y;
-        vertices->m_position.z = mapObjGroup->m_vertexList[i].z;
-        vertices->m_normal.x = mapObjGroup->m_normalList[i].x;
-        vertices->m_normal.y = mapObjGroup->m_normalList[i].y;
-        vertices->m_normal.z = mapObjGroup->m_normalList[i].z;
+    for (uint32_t i = 0; i < static_cast<uint32_t>(mapObjGroup->vertexListCount); i++) {
+        vertices->position.x = mapObjGroup->vertexList[i].x;
+        vertices->position.y = mapObjGroup->vertexList[i].y;
+        vertices->position.z = mapObjGroup->vertexList[i].z;
+        vertices->normal.x = mapObjGroup->normalList[i].x;
+        vertices->normal.y = mapObjGroup->normalList[i].y;
+        vertices->normal.z = mapObjGroup->normalList[i].z;
         vertices++;
     }
 
@@ -3480,19 +3480,19 @@ void __stdcall CMapObj::RenderGroupCollidableFaces(CMapObjGroup* mapObjGroup) {
     GxPrimVertexPtr(vertexBuf, GxVBF_PN);
     CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
     uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
-    SMOPoly* poly = mapObjGroup->m_polyList;
+    SMOPoly* poly = mapObjGroup->polyList;
     uint32_t count = 0;
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(mapObjGroup->m_polyListSize); i++, poly++) {
-        uint8_t flags = poly->m_flags;
+    for (uint32_t i = 0; i < static_cast<uint32_t>(mapObjGroup->polyListSize); i++, poly++) {
+        uint8_t flags = poly->flags;
 
         if (!(flags & SMOPoly::F_COLLISION) && (!(flags & SMOPoly::F_RENDER) || (flags & SMOPoly::F_DETAIL))) {
             continue;
         }
 
-        indices[0] = mapObjGroup->m_indices[i * 3];
-        indices[1] = mapObjGroup->m_indices[i * 3 + 1];
-        indices[2] = mapObjGroup->m_indices[i * 3 + 2];
+        indices[0] = mapObjGroup->indices[i * 3];
+        indices[1] = mapObjGroup->indices[i * 3 + 1];
+        indices[2] = mapObjGroup->indices[i * 3 + 2];
         count += 3;
         indices += 3;
 
@@ -3501,7 +3501,7 @@ void __stdcall CMapObj::RenderGroupCollidableFaces(CMapObjGroup* mapObjGroup) {
             GxBufUnlock(indexBuf, 0);
             g_theGxDevicePtr->PrimIndexPtr(indexBuf);
             CGxBatch batch;
-            batch.m_maxIndex = mapObjGroup->m_vertexListCount;
+            batch.m_maxIndex = mapObjGroup->vertexListCount;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = 0;
             batch.m_count = FACE_DEBUG_INDEX_BATCH;
@@ -3519,7 +3519,7 @@ void __stdcall CMapObj::RenderGroupCollidableFaces(CMapObjGroup* mapObjGroup) {
         CGxBatch batch;
         batch.m_start = 0;
         batch.m_minIndex = 0;
-        batch.m_maxIndex = mapObjGroup->m_vertexListCount;
+        batch.m_maxIndex = mapObjGroup->vertexListCount;
         batch.m_primType = GxPrim_Triangles;
         batch.m_count = count;
         g_theGxDevicePtr->Draw(&batch, 1);
@@ -3531,32 +3531,32 @@ void __stdcall CMapObj::RenderGroupCollidableFaces(CMapObjGroup* mapObjGroup) {
 void CMapObj::RenderGroupLightmapTex(CMapObjGroup* group, uint32_t index) {
     g_theGxDevicePtr->RsPush();
     GxRsSet(GxRs_Lighting, 0);
-    GxPrimVertexPtr(group->m_vertexListCount, group->m_vertexList, 12, nullptr, 0, group->cvertexList, 4, nullptr, 0, nullptr, 0);
+    GxPrimVertexPtr(group->vertexListCount, group->vertexList, 12, nullptr, 0, group->cvertexList, 4, nullptr, 0, nullptr, 0);
 
-    if (group->m_stripIndices && CMap::s_enableTriangleStrips) {
-        GxPrimIndexPtr(group->m_stripIndexCount, group->m_stripIndices);
+    if (group->stripIndices && CMap::s_enableTriangleStrips) {
+        GxPrimIndexPtr(group->stripIndexCount, group->stripIndices);
     } else {
-        GxPrimIndexPtr(group->m_indicesCount, group->m_indices);
+        GxPrimIndexPtr(group->indicesCount, group->indices);
     }
 
-    SMOBatch* batch = group->m_batchList;
+    SMOBatch* batch = group->batchList;
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_batchListCount); i++, batch++) {
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->batchListCount); i++, batch++) {
         if (!index) {
-            batch->m_flags &= ~SMOBatch::F_RENDERED;
+            batch->flags &= ~SMOBatch::F_RENDERED;
         }
 
-        if ((batch->m_flags & SMOBatch::F_RENDERED) || CMapObj::CullBatch(batch)) {
+        if ((batch->flags & SMOBatch::F_RENDERED) || CMapObj::CullBatch(batch)) {
             continue;
         }
 
-        batch->m_flags |= SMOBatch::F_RENDERED;
+        batch->flags |= SMOBatch::F_RENDERED;
         CGxBatch draw;
         draw.m_primType = GxPrim_Triangles;
-        draw.m_start = batch->m_indexStart;
+        draw.m_start = batch->indexStart;
         draw.m_count = batch->count;
-        draw.m_minIndex = batch->m_vertexStart;
-        draw.m_maxIndex = batch->m_vertexEnd;
+        draw.m_minIndex = batch->vertexStart;
+        draw.m_maxIndex = batch->vertexEnd;
         g_theGxDevicePtr->Draw(&draw, 1);
     }
 
@@ -3568,36 +3568,36 @@ void CMapObj::RenderGroupLightmapTex(CMapObjGroup* group, uint32_t index) {
 void CMapObj::RenderGroupColorTex(CMapObjGroup* group, uint32_t index) {
     g_theGxDevicePtr->RsPush();
     GxRsSet(GxRs_Lighting, 0);
-    GxPrimVertexPtr(group->m_vertexListCount, group->m_vertexList, 12, nullptr, 0, nullptr, 0, group->m_textureVertexList, 8, nullptr, 0);
+    GxPrimVertexPtr(group->vertexListCount, group->vertexList, 12, nullptr, 0, nullptr, 0, group->textureVertexList, 8, nullptr, 0);
 
-    if (group->m_stripIndices && CMap::s_enableTriangleStrips) {
-        GxPrimIndexPtr(group->m_stripIndexCount, group->m_stripIndices);
+    if (group->stripIndices && CMap::s_enableTriangleStrips) {
+        GxPrimIndexPtr(group->stripIndexCount, group->stripIndices);
     } else {
-        GxPrimIndexPtr(group->m_indicesCount, group->m_indices);
+        GxPrimIndexPtr(group->indicesCount, group->indices);
     }
 
-    SMOBatch* batch = group->m_batchList;
+    SMOBatch* batch = group->batchList;
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_batchListCount); i++, batch++) {
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->batchListCount); i++, batch++) {
         if (!index) {
-            batch->m_flags &= ~SMOBatch::F_RENDERED;
+            batch->flags &= ~SMOBatch::F_RENDERED;
         }
 
-        if ((batch->m_flags & SMOBatch::F_RENDERED) || CMapObj::CullBatch(batch)) {
+        if ((batch->flags & SMOBatch::F_RENDERED) || CMapObj::CullBatch(batch)) {
             continue;
         }
 
-        batch->m_flags |= SMOBatch::F_RENDERED;
-        SMOMaterial& material = this->materialList[batch->m_texture];
+        batch->flags |= SMOBatch::F_RENDERED;
+        SMOMaterial& material = this->materialList[batch->texture];
         CGxTex* gxTex = TextureGetGxTex(material.Textures()[SMOMaterial::MAPID_DIFFUSE], 1, nullptr);
-        GxTexSetWrap(gxTex, static_cast<EGxTexWrapMode>((material.m_flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.m_flags & SMOMaterial::F_CLAMP_T) == 0));
+        GxTexSetWrap(gxTex, static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_T) == 0));
         g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
         CGxBatch draw;
         draw.m_primType = GxPrim_Triangles;
-        draw.m_start = batch->m_indexStart;
+        draw.m_start = batch->indexStart;
         draw.m_count = batch->count;
-        draw.m_minIndex = batch->m_vertexStart;
-        draw.m_maxIndex = batch->m_vertexEnd;
+        draw.m_minIndex = batch->vertexStart;
+        draw.m_maxIndex = batch->vertexEnd;
         g_theGxDevicePtr->Draw(&draw, 1);
     }
 
@@ -3607,30 +3607,30 @@ void CMapObj::RenderGroupColorTex(CMapObjGroup* group, uint32_t index) {
 // VERIFY: a666e7f7 manual
 // OFFSET: 0x007A9ED0
 void CMapObj::RenderPortals(CMapObjGroup* group) {
-    if (!group->m_portalCount) {
+    if (!group->portalCount) {
         return;
     }
 
-    CImVector* colors = static_cast<CImVector*>(alloca(sizeof(CImVector) * this->m_planeVertCount));
+    CImVector* colors = static_cast<CImVector*>(alloca(sizeof(CImVector) * this->planeVertCount));
 
-    for (int32_t i = 0; i < this->m_planeVertCount; i++) {
+    for (int32_t i = 0; i < this->planeVertCount; i++) {
         new (&colors[i]) CImVector();
     }
 
     uint32_t count = 0;
-    SMOPortalRef* ref = &this->m_portalRefList[group->m_portalStart];
+    SMOPortalRef* ref = &this->portalRefList[group->portalStart];
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_portalCount); i++, ref++) {
-        SMOPortal* portal = &this->m_portalList[ref->m_portalIndex];
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->portalCount); i++, ref++) {
+        SMOPortal* portal = &this->portalList[ref->portalIndex];
 
-        if (portal->m_count == 2) {
+        if (portal->count == 2) {
             continue;
         }
 
-        for (uint32_t j = 0; j < static_cast<uint32_t>(portal->m_count - 2); j++) {
-            s_portalIndices[count] = j + portal->m_startVertex;
-            s_portalIndices[count + 1] = j + portal->m_startVertex + 1;
-            s_portalIndices[count + 2] = portal->m_count + portal->m_startVertex - 1;
+        for (uint32_t j = 0; j < static_cast<uint32_t>(portal->count - 2); j++) {
+            s_portalIndices[count] = j + portal->startVertex;
+            s_portalIndices[count + 1] = j + portal->startVertex + 1;
+            s_portalIndices[count + 2] = portal->count + portal->startVertex - 1;
             *reinterpret_cast<uint32_t*>(&colors[s_portalIndices[count]]) = 0x60FF0000;
             *reinterpret_cast<uint32_t*>(&colors[s_portalIndices[count + 1]]) = 0x60FF0000;
             *reinterpret_cast<uint32_t*>(&colors[s_portalIndices[count + 2]]) = 0x60FF0000;
@@ -3639,7 +3639,7 @@ void CMapObj::RenderPortals(CMapObjGroup* group) {
     }
 
     g_theGxDevicePtr->RsPush();
-    GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>((group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) ? 0xFFFFFFFF : 0x60FF0000));
+    GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>((group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) ? 0xFFFFFFFF : 0x60FF0000));
     GxRsSet(GxRs_BlendingMode, GxBlend_Add);
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_Lighting, 0);
@@ -3648,10 +3648,10 @@ void CMapObj::RenderPortals(CMapObjGroup* group) {
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_VertexShader, 0);
     GxRsSet(GxRs_PixelShader, 0);
-    GxPrimVertexPtr(this->m_planeVertCount, this->m_portalVertexList, 12, nullptr, 0, colors, 4, nullptr, 0, nullptr, 0);
+    GxPrimVertexPtr(this->planeVertCount, this->portalVertexList, 12, nullptr, 0, colors, 4, nullptr, 0, nullptr, 0);
     GxPrimIndexPtr(count, s_portalIndices);
     CGxBatch batch;
-    batch.m_maxIndex = this->m_planeVertCount;
+    batch.m_maxIndex = this->planeVertCount;
     batch.m_start = 0;
     batch.m_minIndex = 0;
     batch.m_primType = GxPrim_Triangles;
@@ -3674,16 +3674,16 @@ void CMapObj::RenderGroupCollisionFaces(CMapObjGroup* group, uint32_t index) {
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
     GxRsSet(GxRs_PixelShader, 0);
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->m_vertexListCount);
+    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->vertexListCount);
     CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_vertexListCount); i++) {
-        vertices->m_position.x = group->m_vertexList[i].x;
-        vertices->m_position.y = group->m_vertexList[i].y;
-        vertices->m_position.z = group->m_vertexList[i].z;
-        vertices->m_normal.x = group->m_normalList[i].x;
-        vertices->m_normal.y = group->m_normalList[i].y;
-        vertices->m_normal.z = group->m_normalList[i].z;
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
+        vertices->position.x = group->vertexList[i].x;
+        vertices->position.y = group->vertexList[i].y;
+        vertices->position.z = group->vertexList[i].z;
+        vertices->normal.x = group->normalList[i].x;
+        vertices->normal.y = group->normalList[i].y;
+        vertices->normal.z = group->normalList[i].z;
         vertices++;
     }
 
@@ -3691,17 +3691,17 @@ void CMapObj::RenderGroupCollisionFaces(CMapObjGroup* group, uint32_t index) {
     GxPrimVertexPtr(vertexBuf, GxVBF_PN);
     CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
     uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
-    SMOPoly* poly = group->m_polyList;
+    SMOPoly* poly = group->polyList;
     uint32_t count = 0;
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_polyListSize); i++, poly++) {
-        if (!(poly->m_flags & SMOPoly::F_COLLISION)) {
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->polyListSize); i++, poly++) {
+        if (!(poly->flags & SMOPoly::F_COLLISION)) {
             continue;
         }
 
-        indices[0] = group->m_indices[i * 3];
-        indices[1] = group->m_indices[i * 3 + 1];
-        indices[2] = group->m_indices[i * 3 + 2];
+        indices[0] = group->indices[i * 3];
+        indices[1] = group->indices[i * 3 + 1];
+        indices[2] = group->indices[i * 3 + 2];
         count += 3;
         indices += 3;
 
@@ -3710,7 +3710,7 @@ void CMapObj::RenderGroupCollisionFaces(CMapObjGroup* group, uint32_t index) {
             GxBufUnlock(indexBuf, 0);
             g_theGxDevicePtr->PrimIndexPtr(indexBuf);
             CGxBatch batch;
-            batch.m_maxIndex = group->m_vertexListCount;
+            batch.m_maxIndex = group->vertexListCount;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = 0;
             batch.m_count = FACE_DEBUG_INDEX_BATCH;
@@ -3728,7 +3728,7 @@ void CMapObj::RenderGroupCollisionFaces(CMapObjGroup* group, uint32_t index) {
         CGxBatch batch;
         batch.m_start = 0;
         batch.m_minIndex = 0;
-        batch.m_maxIndex = group->m_vertexListCount;
+        batch.m_maxIndex = group->vertexListCount;
         batch.m_primType = GxPrim_Triangles;
         batch.m_count = count;
         g_theGxDevicePtr->Draw(&batch, 1);
@@ -3751,16 +3751,16 @@ void CMapObj::RenderGroupDetailFaces(CMapObjGroup* group, uint32_t index) {
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
     GxRsSet(GxRs_PixelShader, 0);
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->m_vertexListCount);
+    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->vertexListCount);
     CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_vertexListCount); i++) {
-        vertices->m_position.x = group->m_vertexList[i].x;
-        vertices->m_position.y = group->m_vertexList[i].y;
-        vertices->m_position.z = group->m_vertexList[i].z;
-        vertices->m_normal.x = group->m_normalList[i].x;
-        vertices->m_normal.y = group->m_normalList[i].y;
-        vertices->m_normal.z = group->m_normalList[i].z;
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
+        vertices->position.x = group->vertexList[i].x;
+        vertices->position.y = group->vertexList[i].y;
+        vertices->position.z = group->vertexList[i].z;
+        vertices->normal.x = group->normalList[i].x;
+        vertices->normal.y = group->normalList[i].y;
+        vertices->normal.z = group->normalList[i].z;
         vertices++;
     }
 
@@ -3768,17 +3768,17 @@ void CMapObj::RenderGroupDetailFaces(CMapObjGroup* group, uint32_t index) {
     GxPrimVertexPtr(vertexBuf, GxVBF_PN);
     CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
     uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
-    SMOPoly* poly = group->m_polyList;
+    SMOPoly* poly = group->polyList;
     uint32_t count = 0;
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_polyListSize); i++, poly++) {
-        if (!(poly->m_flags & SMOPoly::F_DETAIL)) {
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->polyListSize); i++, poly++) {
+        if (!(poly->flags & SMOPoly::F_DETAIL)) {
             continue;
         }
 
-        indices[0] = group->m_indices[i * 3];
-        indices[1] = group->m_indices[i * 3 + 1];
-        indices[2] = group->m_indices[i * 3 + 2];
+        indices[0] = group->indices[i * 3];
+        indices[1] = group->indices[i * 3 + 1];
+        indices[2] = group->indices[i * 3 + 2];
         count += 3;
         indices += 3;
 
@@ -3787,7 +3787,7 @@ void CMapObj::RenderGroupDetailFaces(CMapObjGroup* group, uint32_t index) {
             GxBufUnlock(indexBuf, 0);
             g_theGxDevicePtr->PrimIndexPtr(indexBuf);
             CGxBatch batch;
-            batch.m_maxIndex = group->m_vertexListCount;
+            batch.m_maxIndex = group->vertexListCount;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = 0;
             batch.m_count = FACE_DEBUG_INDEX_BATCH;
@@ -3805,7 +3805,7 @@ void CMapObj::RenderGroupDetailFaces(CMapObjGroup* group, uint32_t index) {
         CGxBatch batch;
         batch.m_start = 0;
         batch.m_minIndex = 0;
-        batch.m_maxIndex = group->m_vertexListCount;
+        batch.m_maxIndex = group->vertexListCount;
         batch.m_primType = GxPrim_Triangles;
         batch.m_count = count;
         g_theGxDevicePtr->Draw(&batch, 1);
@@ -3828,16 +3828,16 @@ void CMapObj::RenderGroupRenderFaces(CMapObjGroup* group, uint32_t index) {
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
     GxRsSet(GxRs_PixelShader, 0);
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->m_vertexListCount);
+    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->vertexListCount);
     CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_vertexListCount); i++) {
-        vertices->m_position.x = group->m_vertexList[i].x;
-        vertices->m_position.y = group->m_vertexList[i].y;
-        vertices->m_position.z = group->m_vertexList[i].z;
-        vertices->m_normal.x = group->m_normalList[i].x;
-        vertices->m_normal.y = group->m_normalList[i].y;
-        vertices->m_normal.z = group->m_normalList[i].z;
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
+        vertices->position.x = group->vertexList[i].x;
+        vertices->position.y = group->vertexList[i].y;
+        vertices->position.z = group->vertexList[i].z;
+        vertices->normal.x = group->normalList[i].x;
+        vertices->normal.y = group->normalList[i].y;
+        vertices->normal.z = group->normalList[i].z;
         vertices++;
     }
 
@@ -3845,17 +3845,17 @@ void CMapObj::RenderGroupRenderFaces(CMapObjGroup* group, uint32_t index) {
     GxPrimVertexPtr(vertexBuf, GxVBF_PN);
     CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
     uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
-    SMOPoly* poly = group->m_polyList;
+    SMOPoly* poly = group->polyList;
     uint32_t count = 0;
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_polyListSize); i++, poly++) {
-        if (!(poly->m_flags & SMOPoly::F_RENDER) || (poly->m_flags & SMOPoly::F_DETAIL)) {
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->polyListSize); i++, poly++) {
+        if (!(poly->flags & SMOPoly::F_RENDER) || (poly->flags & SMOPoly::F_DETAIL)) {
             continue;
         }
 
-        indices[0] = group->m_indices[i * 3];
-        indices[1] = group->m_indices[i * 3 + 1];
-        indices[2] = group->m_indices[i * 3 + 2];
+        indices[0] = group->indices[i * 3];
+        indices[1] = group->indices[i * 3 + 1];
+        indices[2] = group->indices[i * 3 + 2];
         count += 3;
         indices += 3;
 
@@ -3864,7 +3864,7 @@ void CMapObj::RenderGroupRenderFaces(CMapObjGroup* group, uint32_t index) {
             GxBufUnlock(indexBuf, 0);
             g_theGxDevicePtr->PrimIndexPtr(indexBuf);
             CGxBatch batch;
-            batch.m_maxIndex = group->m_vertexListCount;
+            batch.m_maxIndex = group->vertexListCount;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = 0;
             batch.m_count = FACE_DEBUG_INDEX_BATCH;
@@ -3882,7 +3882,7 @@ void CMapObj::RenderGroupRenderFaces(CMapObjGroup* group, uint32_t index) {
         CGxBatch batch;
         batch.m_start = 0;
         batch.m_minIndex = 0;
-        batch.m_maxIndex = group->m_vertexListCount;
+        batch.m_maxIndex = group->vertexListCount;
         batch.m_primType = GxPrim_Triangles;
         batch.m_count = count;
         g_theGxDevicePtr->Draw(&batch, 1);
@@ -3905,18 +3905,18 @@ void CMapObj::RenderGroupTransFaces(CMapObjGroup* group, uint32_t index) {
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
     GxRsSet(GxRs_PixelShader, 0);
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNC), group->m_vertexListCount);
+    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNC), group->vertexListCount);
     CGxVertexPNC* vertices = reinterpret_cast<CGxVertexPNC*>(g_theGxDevicePtr->BufLock(vertexBuf));
     CImVector color;
     color.a = 0xFF;
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_vertexListCount); i++) {
-        vertices->m_position.x = group->m_vertexList[i].x;
-        vertices->m_position.y = group->m_vertexList[i].y;
-        vertices->m_position.z = group->m_vertexList[i].z;
-        vertices->m_normal.x = group->m_normalList[i].x;
-        vertices->m_normal.y = group->m_normalList[i].y;
-        vertices->m_normal.z = group->m_normalList[i].z;
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
+        vertices->m_position.x = group->vertexList[i].x;
+        vertices->m_position.y = group->vertexList[i].y;
+        vertices->m_position.z = group->vertexList[i].z;
+        vertices->m_normal.x = group->normalList[i].x;
+        vertices->m_normal.y = group->normalList[i].y;
+        vertices->m_normal.z = group->normalList[i].z;
         color.b = group->cvertexList[i].a; // Visualize source vertex alpha as opaque grayscale.
         color.g = color.b;
         color.r = color.b;
@@ -3928,17 +3928,17 @@ void CMapObj::RenderGroupTransFaces(CMapObjGroup* group, uint32_t index) {
     GxPrimVertexPtr(vertexBuf, GxVBF_PNC);
     CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
     uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
-    SMOPoly* poly = group->m_polyList;
+    SMOPoly* poly = group->polyList;
     uint32_t count = 0;
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->m_polyListSize); i++, poly++) {
-        if (!(poly->m_flags & SMOPoly::F_TRANSITION) || !(poly->m_flags & (SMOPoly::F_DETAIL | SMOPoly::F_RENDER))) {
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->polyListSize); i++, poly++) {
+        if (!(poly->flags & SMOPoly::F_TRANSITION) || !(poly->flags & (SMOPoly::F_DETAIL | SMOPoly::F_RENDER))) {
             continue;
         }
 
-        indices[0] = group->m_indices[i * 3];
-        indices[1] = group->m_indices[i * 3 + 1];
-        indices[2] = group->m_indices[i * 3 + 2];
+        indices[0] = group->indices[i * 3];
+        indices[1] = group->indices[i * 3 + 1];
+        indices[2] = group->indices[i * 3 + 2];
         count += 3;
         indices += 3;
 
@@ -3947,7 +3947,7 @@ void CMapObj::RenderGroupTransFaces(CMapObjGroup* group, uint32_t index) {
             GxBufUnlock(indexBuf, 0);
             g_theGxDevicePtr->PrimIndexPtr(indexBuf);
             CGxBatch batch;
-            batch.m_maxIndex = group->m_vertexListCount;
+            batch.m_maxIndex = group->vertexListCount;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = 0;
             batch.m_count = FACE_DEBUG_INDEX_BATCH;
@@ -3965,7 +3965,7 @@ void CMapObj::RenderGroupTransFaces(CMapObjGroup* group, uint32_t index) {
         CGxBatch batch;
         batch.m_start = 0;
         batch.m_minIndex = 0;
-        batch.m_maxIndex = group->m_vertexListCount;
+        batch.m_maxIndex = group->vertexListCount;
         batch.m_primType = GxPrim_Triangles;
         batch.m_count = count;
         g_theGxDevicePtr->Draw(&batch, 1);
@@ -4009,7 +4009,7 @@ void __stdcall CMapObj::RenderNormals(CMapObjGroup* group) {
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
     GxRsSet(GxRs_PixelShader, 0);
-    uint32_t remaining = group->m_vertexListCount;
+    uint32_t remaining = group->vertexListCount;
     uint32_t chunk = remaining >= 0x4000 ? 0x4000 : remaining;
     uint32_t maxChunk = chunk;
     uint32_t start = 0;
@@ -4029,8 +4029,8 @@ void __stdcall CMapObj::RenderNormals(CMapObjGroup* group) {
         *reinterpret_cast<uint32_t*>(&color) = COLOR_YELLOW_ARGB;
 
         for (uint32_t i = 0; i < chunk; i++) {
-            const C3Vector& vertex = group->m_vertexList[start + i];
-            const C3Vector& normal = group->m_normalList[start + i];
+            const C3Vector& vertex = group->vertexList[start + i];
+            const C3Vector& normal = group->normalList[start + i];
             vertices[0].p = vertex;
             vertices[0].c = color;
             vertices[1].p = C3Vector(normal.x * 0.75f + vertex.x, normal.y * 0.75f + vertex.y, normal.z * 0.75f + vertex.z);
@@ -4068,17 +4068,17 @@ void __stdcall CMapObj::RenderNormals(CMapObjGroup* group) {
 // VERIFY: 107cc03e manual
 // OFFSET: 0x007AEA10
 bool CMapObj::TestConvexVolume(const C3Vector& point) {
-    if (!this->m_isGroupLoaded) {
+    if (!this->isGroupLoaded) {
         return false;
     }
 
-    int32_t count = this->m_convexVolumePlaneCount;
+    int32_t count = this->convexVolumePlaneCount;
 
     if (!count) {
         return true;
     }
 
-    C4Plane* plane = this->m_convexVolumePlanes;
+    C4Plane* plane = this->convexVolumePlanes;
 
     for (int32_t i = 0; i < count; i++, plane++) {
         if (plane->n.y * point.y + plane->n.z * point.z + plane->n.x * point.x + plane->d > 0.0f) {
@@ -4092,11 +4092,11 @@ bool CMapObj::TestConvexVolume(const C3Vector& point) {
 // VERIFY: c777c00f manual
 // OFFSET: 0x007AF740
 BOOL CMapObj::IsAllLoaded() {
-    if (!this->m_isGroupLoaded) {
+    if (!this->isGroupLoaded) {
         return 0;
     }
 
-    for (int32_t i = 0; i < this->m_groupInfoCount; i++) {
+    for (int32_t i = 0; i < this->groupInfoCount; i++) {
         if (!(this->groupPtrList[i]->IsLoaded())) {
             return 0;
         }
@@ -4134,8 +4134,8 @@ BOOL CMapObj::IsAllDrawable() {
 // VERIFY: 55e33c2a auto
 // OFFSET: 0x007D9780
 static int32_t CompareGroupDistance(const void* a, const void* b) {
-    float distA = (*static_cast<CMapObjGroup* const*>(a))->m_distToCamera;
-    float distB = (*static_cast<CMapObjGroup* const*>(b))->m_distToCamera;
+    float distA = (*static_cast<CMapObjGroup* const*>(a))->distToCamera;
+    float distB = (*static_cast<CMapObjGroup* const*>(b))->distToCamera;
 
     if (distB < distA) {
         return -1;
@@ -4147,8 +4147,8 @@ static int32_t CompareGroupDistance(const void* a, const void* b) {
 // VERIFY: 18154d58 auto
 // OFFSET: 0x007D97C0
 static int32_t CompareMapObjDistance(const void* a, const void* b) {
-    float distA = (*static_cast<CMapObj* const*>(a))->m_distToCamera;
-    float distB = (*static_cast<CMapObj* const*>(b))->m_distToCamera;
+    float distA = (*static_cast<CMapObj* const*>(a))->distToCamera;
+    float distB = (*static_cast<CMapObj* const*>(b))->distToCamera;
 
     if (distB < distA) {
         return -1;
@@ -4177,7 +4177,7 @@ void CMapObj::ProcessAsyncLoadQueue() {
         for (uint32_t i = 0; i < sortCount; i++) {
             CMapObjGroup* group = static_cast<CMapObjGroup*>(pending[i]);
 
-            if (group->m_distToCamera < 40000.0f) {
+            if (group->distToCamera < 40000.0f) {
                 CAsyncObject* object = group->asyncObject;
                 STORM_ASSERT(object); // 12213: "asyncObject"
 
@@ -4188,7 +4188,7 @@ void CMapObj::ProcessAsyncLoadQueue() {
                 AsyncFileReadLinkObject(object, 1);
             }
 
-            group->m_distToCamera = FLT_MAX;
+            group->distToCamera = FLT_MAX;
         }
 
         AsyncFile::LeaveQueueLock();
@@ -4197,7 +4197,7 @@ void CMapObj::ProcessAsyncLoadQueue() {
     sortCount = 0;
 
     for (CMapObj* mapObj = CMapObj::s_asyncLoadQueue.Head(); mapObj; mapObj = CMapObj::s_asyncLoadQueue.Next(mapObj)) {
-        if (mapObj->m_asyncObject) {
+        if (mapObj->asyncObject) {
             pending[sortCount++] = mapObj;
             STORM_ASSERT(sortCount < 1024);
         }
@@ -4210,8 +4210,8 @@ void CMapObj::ProcessAsyncLoadQueue() {
         for (uint32_t i = 0; i < sortCount; i++) {
             CMapObj* mapObj = static_cast<CMapObj*>(pending[i]);
 
-            if (mapObj->m_distToCamera < 40000.0f) {
-                CAsyncObject* object = mapObj->m_asyncObject;
+            if (mapObj->distToCamera < 40000.0f) {
+                CAsyncObject* object = mapObj->asyncObject;
                 STORM_ASSERT(object); // 12213: "asyncObject"
 
                 if (object->isCurrent || object->isRead || object->isProcessed) {
@@ -4221,7 +4221,7 @@ void CMapObj::ProcessAsyncLoadQueue() {
                 AsyncFileReadLinkObject(object, 1);
             }
 
-            mapObj->m_distToCamera = FLT_MAX;
+            mapObj->distToCamera = FLT_MAX;
         }
 
         AsyncFile::LeaveQueueLock();

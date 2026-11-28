@@ -621,12 +621,12 @@ int32_t World::QueryObjectLiquid(CMapEntity* entity, int32_t* liquidType, float*
 
     STORM_ASSERT(entity->GetType() & CMapBaseObj::Type_Entity);
 
-    if (!(entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_IN_LIQUID)) {
+    if (!(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_IN_LIQUID)) {
         return 0;
     }
 
-    *height = entity->m_liquidHeight;
-    *liquidType = entity->m_liquidType;
+    *height = entity->liquidHeight;
+    *liquidType = entity->liquidType;
     *unknown4 = 0;
 
     return 1;
@@ -641,12 +641,12 @@ int32_t World::QueryObjectLiquidFlags(CMapEntity* entity, int32_t* flag8, int32_
 
     STORM_ASSERT(entity->GetType() & CMapBaseObj::Type_Entity);
 
-    if (!(entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_IN_LIQUID)) {
+    if (!(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_IN_LIQUID)) {
         return 0;
     }
 
-    *flag8 = (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_RIPPLES) != 0;
-    *flag9 = (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SPLASHES) != 0;
+    *flag8 = (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_RIPPLES) != 0;
+    *flag9 = (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SPLASHES) != 0;
 
     return 1;
 }
@@ -679,18 +679,18 @@ int32_t World::QueryLiquidStatus(C3Vector* pos, int32_t* liquidType, float* heig
 // VERIFY: 46023465 auto
 // OFFSET: 0x0077F390
 int32_t World::QueryLiquidSounds(CMapEntity* entity, float radius, TSGrowableArray<World::LiquidQueryResult>& results) {
-    if (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE) {
+    if (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE) {
         uint32_t distance = MAX_SOUND_EXT_LEVEL;
         entity->QueryLiquidSounds(results, &distance);
 
         if (distance < MIN_SOUND_EXT_LEVEL) {
-            CMap::QueryLiquidSounds(&entity->m_position, radius, results);
+            CMap::QueryLiquidSounds(&entity->position, radius, results);
         }
 
         return 1;
     }
 
-    CMap::QueryLiquidSounds(&entity->m_position, radius, results);
+    CMap::QueryLiquidSounds(&entity->position, radius, results);
 
     return 1;
 }
@@ -888,16 +888,16 @@ void World::ObjectSetAlwaysExterior(CMapBaseObj* baseObj, BOOL enable) {
     STORM_ASSERT(baseObj);
 
     if (enable) {
-        baseObj->m_flags = static_cast<MapObjFlag>(baseObj->m_flags | MAPOBJ_FLAG_NO_MAPOBJ_LINK);
+        baseObj->flags = static_cast<MapObjFlag>(baseObj->flags | MAPOBJ_FLAG_NO_MAPOBJ_LINK);
     } else {
-        baseObj->m_flags = static_cast<MapObjFlag>(baseObj->m_flags & ~MAPOBJ_FLAG_NO_MAPOBJ_LINK);
+        baseObj->flags = static_cast<MapObjFlag>(baseObj->flags & ~MAPOBJ_FLAG_NO_MAPOBJ_LINK);
     }
 }
 
 // VERIFY: 4870d850 manual
 // OFFSET: 0x0077FE40
 int32_t World::ObjectMoveDoodads(CMapBaseObj* source, uint16_t doodadSet, CMapBaseObj* target, uint16_t targetDoodadSet) {
-    if (!(source->GetType() & CMapBaseObj::Type_MapObjDef) || !(source->m_flags & MAPOBJ_FLAG_PREPARED) || !(target->GetType() & CMapBaseObj::Type_MapObjDef) || !(target->m_flags & MAPOBJ_FLAG_PREPARED)) {
+    if (!(source->GetType() & CMapBaseObj::Type_MapObjDef) || !(source->flags & MAPOBJ_FLAG_PREPARED) || !(target->GetType() & CMapBaseObj::Type_MapObjDef) || !(target->flags & MAPOBJ_FLAG_PREPARED)) {
         return 0;
     }
 
@@ -981,9 +981,9 @@ void World::ObjectEnableCollision(CMapBaseObj* baseObj, BOOL enable) {
     STORM_ASSERT(baseObj);
 
     if (enable) {
-        baseObj->m_flags = static_cast<MapObjFlag>(baseObj->m_flags & ~MAPOBJ_FLAG_NO_HITTEST);
+        baseObj->flags = static_cast<MapObjFlag>(baseObj->flags & ~MAPOBJ_FLAG_NO_HITTEST);
     } else {
-        baseObj->m_flags = static_cast<MapObjFlag>(baseObj->m_flags | MAPOBJ_FLAG_NO_HITTEST);
+        baseObj->flags = static_cast<MapObjFlag>(baseObj->flags | MAPOBJ_FLAG_NO_HITTEST);
     }
 }
 
@@ -994,26 +994,26 @@ void World::ObjectSetShadow(CMapEntity* entity, uint32_t shadow, uint32_t mask) 
     STORM_ASSERT(entity->GetType() & (CMapBaseObj::Type_Entity | CMapBaseObj::Type_DoodadDef));
 
     if (mask & MAP_OBJECT_CREATE_FLAG_COLLIDABLE) {
-        entity->m_staticFlags = (entity->m_staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_COLLIDABLE) | ((shadow & MAP_OBJECT_CREATE_FLAG_COLLIDABLE) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_COLLIDABLE : 0u);
+        entity->staticFlags = (entity->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_COLLIDABLE) | ((shadow & MAP_OBJECT_CREATE_FLAG_COLLIDABLE) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_COLLIDABLE : 0u);
     }
 
     if (mask & MAP_OBJECT_CREATE_FLAG_NO_BLOB_SHADOW) {
-        entity->m_staticFlags = (entity->m_staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_CAST_BLOB_SHADOW) | (!(shadow & MAP_OBJECT_CREATE_FLAG_NO_BLOB_SHADOW) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_CAST_BLOB_SHADOW : 0u);
+        entity->staticFlags = (entity->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_CAST_BLOB_SHADOW) | (!(shadow & MAP_OBJECT_CREATE_FLAG_NO_BLOB_SHADOW) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_CAST_BLOB_SHADOW : 0u);
     }
 
     if (mask & MAP_OBJECT_CREATE_FLAG_ALWAYS_ANIMATE) {
-        entity->m_staticFlags = (entity->m_staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE) | ((shadow & MAP_OBJECT_CREATE_FLAG_ALWAYS_ANIMATE) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE : 0u);
+        entity->staticFlags = (entity->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE) | ((shadow & MAP_OBJECT_CREATE_FLAG_ALWAYS_ANIMATE) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE : 0u);
     }
 
     if (mask & MAP_OBJECT_CREATE_FLAG_LINK_MULTIPLE_WMO_GROUPS) {
-        entity->m_staticFlags = (entity->m_staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS) | ((shadow & MAP_OBJECT_CREATE_FLAG_LINK_MULTIPLE_WMO_GROUPS) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS : 0u);
+        entity->staticFlags = (entity->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS) | ((shadow & MAP_OBJECT_CREATE_FLAG_LINK_MULTIPLE_WMO_GROUPS) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS : 0u);
     }
 
     if (mask & MAP_OBJECT_CREATE_FLAG_UNKNOWN_5) {
         if (shadow & MAP_OBJECT_CREATE_FLAG_UNKNOWN_5) {
-            entity->m_flags = static_cast<MapObjFlag>(entity->m_flags | MAPOBJ_FLAG_SHADOW_20000);
+            entity->flags = static_cast<MapObjFlag>(entity->flags | MAPOBJ_FLAG_SHADOW_20000);
         } else {
-            entity->m_flags = static_cast<MapObjFlag>(entity->m_flags & ~MAPOBJ_FLAG_SHADOW_20000);
+            entity->flags = static_cast<MapObjFlag>(entity->flags & ~MAPOBJ_FLAG_SHADOW_20000);
         }
     }
 }
@@ -1040,20 +1040,20 @@ void CMap::ObjectUpdate(CMapEntity* baseObj, C44Matrix& mat, CAaBox& box, CAaSph
         bbox = CAaBox::Transform(box, mat);
     }
 
-    C3Vector positionDelta = baseObj->m_position - position;
+    C3Vector positionDelta = baseObj->position - position;
     C3Vector vec2Delta = baseObj->visCenter - vec2;
-    C3Vector bottomDelta = baseObj->m_bbox.b - bbox.b;
-    C3Vector topDelta = baseObj->m_bbox.t - bbox.t;
-    C3Vector centerDelta = baseObj->m_sphere.c - center;
-    float radiusDelta = baseObj->m_sphere.r - radius;
+    C3Vector bottomDelta = baseObj->bbox.b - bbox.b;
+    C3Vector topDelta = baseObj->bbox.t - bbox.t;
+    C3Vector centerDelta = baseObj->sphere.c - center;
+    float radiusDelta = baseObj->sphere.r - radius;
 
-    baseObj->m_position = position;
+    baseObj->position = position;
     baseObj->visCenter = vec2;
-    baseObj->m_bbox = bbox;
-    baseObj->m_scale = scale;
-    baseObj->m_sphere.c = center;
-    baseObj->m_sphere.r = radius;
-    baseObj->m_splitBodyBone = splitBodyBone;
+    baseObj->bbox = bbox;
+    baseObj->scale = scale;
+    baseObj->sphere.c = center;
+    baseObj->sphere.r = radius;
+    baseObj->splitBodyBone = splitBodyBone;
 
     if (positionDelta.SquaredMag() > 0.000001f || vec2Delta.SquaredMag() > 0.0001f || bottomDelta.SquaredMag() > 0.0001f || topDelta.SquaredMag() > 0.0001f || centerDelta.SquaredMag() > 0.0001f || radiusDelta > 0.0001f) {
         if (!skipEntityUpdate) {
@@ -1114,7 +1114,7 @@ uint64_t World::QueryObjectParentParam64(CMapBaseObj* entity) {
         return 0;
     }
 
-    return static_cast<CMapObjDef*>(parent->m_parentLinkList.Head()->ref)->m_objectGuid.m_guid;
+    return static_cast<CMapObjDef*>(parent->m_parentLinkList.Head()->ref)->objectGuid.m_guid;
 }
 
 // VERIFY: 75ab3dc4 manual
@@ -1125,34 +1125,34 @@ CMapEntity* CMap::ObjectCreate(CM2Model* model, MAP_OBJECT_FUNC func, void* func
     CMapEntity* entity = CMap::AllocEntity((flags >> MAP_OBJECT_CREATE_MULTIPLE_GROUPS_SHIFT) & 0x1);
     STORM_ASSERT(entity);
     entity->model = model;
-    entity->m_funcParam64 = param64;
-    entity->m_funcParam32 = param32;
-    entity->m_position = C3Vector(10000000.0f, 10000000.0f, 10000000.0f);
-    entity->m_diffuseLightScale = 1.0f;
+    entity->funcParam64 = param64;
+    entity->funcParam32 = param32;
+    entity->position = C3Vector(10000000.0f, 10000000.0f, 10000000.0f);
+    entity->diffuseLightScale = 1.0f;
     entity->visCenter = C3Vector(10000000.0f, 10000000.0f, 10000000.0f);
-    entity->m_targetDiffuseLightScale = 1.0f;
+    entity->targetDiffuseLightScale = 1.0f;
     entity->AddType(CMapBaseObj::Type_UserCreated);
-    entity->m_staticFlags = (entity->m_staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_CREATE_CLEAR_MASK) | MapStaticFlagsFromObjectCreateFlags(flags);
-    entity->m_flags = MAPOBJ_FLAG_NONE;
+    entity->staticFlags = (entity->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_CREATE_CLEAR_MASK) | MapStaticFlagsFromObjectCreateFlags(flags);
+    entity->flags = MAPOBJ_FLAG_NONE;
     entity->m_func = nullptr;
     entity->unused_00B4 = 0;
 
     if (flags & MAP_OBJECT_CREATE_FLAG_UNKNOWN_5) {
-        entity->m_flags = MAPOBJ_FLAG_SHADOW_20000;
+        entity->flags = MAPOBJ_FLAG_SHADOW_20000;
     }
 
-    C3Vector ambient = CMap::s_mapLight->m_light.m_ambColor;
+    C3Vector ambient = CMap::s_mapLight->light.m_ambColor;
     CImVector color;
     color.b = static_cast<uint8_t>(static_cast<int32_t>(ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.g = static_cast<uint8_t>(static_cast<int32_t>(ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.r = static_cast<uint8_t>(static_cast<int32_t>(ambient.x > 0.0f ? (ambient.x < 1.0f ? ambient.x * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.a = 0xFF;
-    entity->m_targetAmbientColor = color;
-    entity->m_m2AmbientColor = color;
+    entity->targetAmbientColor = color;
+    entity->m2AmbientColor = color;
 
     if (entity->model) {
         if (!SStrCmpI(s_invisibleStalkerModel, model->m_shared->m_fileNameWithoutPath, STORM_MAX_STR)) {
-            entity->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER;
+            entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER;
         }
 
         entity->model->m_lightingCallback = CMapStaticEntity::ModelLightingCallback;
@@ -1161,7 +1161,7 @@ CMapEntity* CMap::ObjectCreate(CM2Model* model, MAP_OBJECT_FUNC func, void* func
     }
 
     entity->m_func = func;
-    entity->m_funcParam = funcParam;
+    entity->funcParam = funcParam;
     return entity;
 }
 
@@ -1174,7 +1174,7 @@ void World::ObjectSetModel(CMapEntity* entity, CM2Model* model) {
         entity->model->Release();
     }
 
-    entity->m_staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER;
+    entity->staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER;
     entity->model = model;
 
     if (!model) {
@@ -1182,7 +1182,7 @@ void World::ObjectSetModel(CMapEntity* entity, CM2Model* model) {
     }
 
     if (!SStrCmpI(s_invisibleStalkerModel, model->m_shared->m_fileNameWithoutPath, STORM_MAX_STR)) {
-        entity->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER;
+        entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER;
     }
 
     entity->model->m_lightingCallback = CMapStaticEntity::ModelLightingCallback;
@@ -1496,11 +1496,11 @@ void CWorldScene::ApplyFogState() {
     DayNight::DNInfo* info = DayNight::GetInfo();
 
     if (!g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Vertex]) {
-        GxRsSet(GxRs_FogStart, info->m_fog.m_start);
-        GxRsSet(GxRs_FogEnd, info->m_fog.m_end);
+        GxRsSet(GxRs_FogStart, info->fog.start);
+        GxRsSet(GxRs_FogEnd, info->fog.end);
     }
 
-    GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&info->m_fog.m_color));
+    GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&info->fog.color));
 }
 
 // VERIFY: bc9ebd69 manual
@@ -1523,7 +1523,7 @@ void DayNight::Update(int32_t reset, const C3Vector* cameraPos) {
 
     if (reset) {
         if (cameraPos) {
-            info->m_cameraPos = *cameraPos;
+            info->cameraPos = *cameraPos;
         }
 
         DayNight::ResetFogAccumulators(true);
@@ -1540,23 +1540,23 @@ void DayNight::Update(int32_t reset, const C3Vector* cameraPos) {
     DayNight::g_clouds.Update();
     DayNight::UpdateStars();
     DayNight::UpdateFog();
-    CWorld::SetShadowColor(info->m_shadowColor);
+    CWorld::SetShadowColor(info->shadowColor);
 
     uint8_t scale = CMath::fint_((1.0f - glare) * 255.0f);
-    CImVector& ambient = info->m_light1.m_ambient;
+    CImVector& ambient = info->light1.ambient;
     ambient.r = static_cast<uint8_t>((scale * ambient.r + 255) >> 8);
     ambient.g = static_cast<uint8_t>((scale * ambient.g + 255) >> 8);
     ambient.b = static_cast<uint8_t>((scale * ambient.b + 255) >> 8);
-    CImVector& diffuse = info->m_light1.m_diffuse;
+    CImVector& diffuse = info->light1.diffuse;
     diffuse.r = static_cast<uint8_t>((scale * diffuse.r + 255) >> 8);
     diffuse.g = static_cast<uint8_t>((scale * diffuse.g + 255) >> 8);
     diffuse.b = static_cast<uint8_t>((scale * diffuse.b + 255) >> 8);
 
-    CM2Light& light = CMap::s_mapLight->m_light;
-    light.SetDirection(info->m_light1.m_dir);
+    CM2Light& light = CMap::s_mapLight->light;
+    light.SetDirection(info->light1.dir);
     light.m_ambColor = C3Vector(ambient.r * (1.0f / 255.0f), ambient.g * (1.0f / 255.0f), ambient.b * (1.0f / 255.0f));
     light.m_dirColor = C3Vector(diffuse.r * (1.0f / 255.0f), diffuse.g * (1.0f / 255.0f), diffuse.b * (1.0f / 255.0f));
-    const CImVector& sun = info->m_bands.m_sunCloudColors[0];
+    const CImVector& sun = info->bands.sunCloudColors[0];
     light.m_specColor = C3Vector(sun.r * (1.0f / 255.0f), sun.g * (1.0f / 255.0f), (1.0f / 255.0f) * sun.b);
     DayNight::SetFogMode(0);
 }
@@ -1678,7 +1678,7 @@ void CWorld::Update(C3Vector* camPos, C3Vector* camTarget, C3Vector* position
 
     CWorldScene::LocateViewer3();
     DayNight::Update(CWorld::status.m_chunksChanged | CWorld::status.m_prepareAll, camPos);
-    CWorld::farFog = DayNight::GetInfo()->m_fog.m_end;
+    CWorld::farFog = DayNight::GetInfo()->fog.end;
 
     if (!g_theGxDevicePtr->MasterEnable(GxMasterEnable_Fog)) {
         CWorld::farFog = 100000.0f;
@@ -1997,10 +1997,10 @@ void CSortTable::BuildPlanes(const C3Vector& dir, const C3Vector& origin) {
 
     for (uint32_t i = 0; i < 64; i++) {
         C3Vector point(dir.x * dist + origin.x, dist * dir.y + origin.y, dist * dir.z + origin.z);
-        this->m_bucketPlanes[i].x = dir.x;
-        this->m_bucketPlanes[i].y = dir.y;
-        this->m_bucketPlanes[i].z = dir.z;
-        this->m_bucketPlanes[i].w = -(point.x * dir.x + point.z * dir.z + point.y * dir.y);
+        this->bucketPlanes[i].x = dir.x;
+        this->bucketPlanes[i].y = dir.y;
+        this->bucketPlanes[i].z = dir.z;
+        this->bucketPlanes[i].w = -(point.x * dir.x + point.z * dir.z + point.y * dir.y);
         dist += 33.333332f;
     }
 }
@@ -2019,7 +2019,7 @@ void CWorldScene::UpdateViewerLiquid() {
             s_viewerLiquidDepth = level - CWorldScene::s_activeWorldView.z;
         }
     } else {
-        C3Vector local = CWorldScene::s_activeWorldView * CWorldScene::s_viewerMapObjDef->m_invMat;
+        C3Vector local = CWorldScene::s_activeWorldView * CWorldScene::s_viewerMapObjDef->invMat;
         CMapObjGroup* group = CWorldScene::s_viewerMapObjDef->mapObj->GetGroup(CWorldScene::s_viewerMapObjGroups.m_data[0], 0);
 
         if (group && group->QueryLiquid(local, &liquidType, &level)) {
@@ -2033,7 +2033,7 @@ void CWorldScene::UpdateViewerLiquid() {
         if (liquidType != static_cast<int32_t>(s_liquidTypeId) && (CWorld::enables & Enables::Enable_Particulates)) {
             const LiquidTypeRec* rec = g_liquidTypeDB.GetRecord(liquidType);
             bool particles = (rec->m_flags & LIQUID_TYPE_FLAG_PARTICLES) != 0;
-            CWorld::particulate->m_enabled = particles;
+            CWorld::particulate->enabled = particles;
 
             if (particles) {
                 CWorld::particulate->InitParticles(liquidType);
@@ -2282,31 +2282,31 @@ void CWorldScene::CullHorizon(CRect* rect) {
 void CWorldScene::AddDoodadDefModelToModelScene(CMapDoodadDef* doodadDef) {
     STORM_ASSERT(doodadDef->model);
 
-    doodadDef->m_doodadDefLink.Unlink();
+    doodadDef->doodadDefLink.Unlink();
 
-    uint32_t flags = doodadDef->m_flags;
+    uint32_t flags = doodadDef->flags;
 
     if ((flags & MAPOBJ_FLAG_DISABLED) || !(CWorld::enables & Enables::Enable_Doodads)) {
         return;
     }
 
-    doodadDef->m_distanceToCamera = doodadDef->m_sphere.c.y * CWorldScene::camPlane.n.y + doodadDef->m_sphere.c.z * CWorldScene::camPlane.n.z + doodadDef->m_sphere.c.x * CWorldScene::camPlane.n.x + CWorldScene::camPlane.d - doodadDef->m_sphere.r;
+    doodadDef->distanceToCamera = doodadDef->sphere.c.y * CWorldScene::camPlane.n.y + doodadDef->sphere.c.z * CWorldScene::camPlane.n.z + doodadDef->sphere.c.x * CWorldScene::camPlane.n.x + CWorldScene::camPlane.d - doodadDef->sphere.r;
 
     float alpha = 1.0f;
 
     if ((CWorld::enables & Enables::Enable_ObjectFade) && !(flags & MAPOBJ_FLAG_BIODOME)) {
-        float dx = doodadDef->m_sphere.c.x - CWorldScene::s_activeWorldView.x;
-        float dy = doodadDef->m_sphere.c.y - CWorldScene::s_activeWorldView.y;
-        float dz = doodadDef->m_sphere.c.z - CWorldScene::s_activeWorldView.z;
+        float dx = doodadDef->sphere.c.x - CWorldScene::s_activeWorldView.x;
+        float dy = doodadDef->sphere.c.y - CWorldScene::s_activeWorldView.y;
+        float dz = doodadDef->sphere.c.z - CWorldScene::s_activeWorldView.z;
         float distSq = dz * dz + dy * dy + dx * dx;
 
-        if (distSq > CWorldView::s_fadeDistSqr[doodadDef->m_fadeLevel]) {
+        if (distSq > CWorldView::s_fadeDistSqr[doodadDef->fadeLevel]) {
             return;
         }
 
-        if (distSq > CWorldScene::s_fadeDistMinSqr[doodadDef->m_fadeLevel]) {
+        if (distSq > CWorldScene::s_fadeDistMinSqr[doodadDef->fadeLevel]) {
             float dist = CMap::s_useSSE ? sqrtf(distSq) : sqrt(distSq);
-            alpha = 1.0f - (dist - CWorldScene::s_fadeDistMin[doodadDef->m_fadeLevel]) / CWorldScene::s_fadeRangeDefault[doodadDef->m_fadeLevel];
+            alpha = 1.0f - (dist - CWorldScene::s_fadeDistMin[doodadDef->fadeLevel]) / CWorldScene::s_fadeRangeDefault[doodadDef->fadeLevel];
 
             if (alpha > 0.99f) {
                 alpha = 1.0f;
@@ -2348,14 +2348,14 @@ void CWorldScene::AddMapObjDefGroup(CMapObjDef* mapObjDef, CMapObjDefGroup* mapO
     STORM_ASSERT(mapObjDefGroup->visLink.IsLinked() == 0);
     STORM_ASSERT(mapObjDefGroup->tableLink.IsLinked() == 0);
 
-    if (mapObjDef->m_flags & MAPOBJ_FLAG_NO_DEPTH_SORT) {
+    if (mapObjDef->flags & MAPOBJ_FLAG_NO_DEPTH_SORT) {
         CWorldScene::sortTable.moveableMapObjDefGroupList.LinkToTail(mapObjDefGroup);
         return;
     }
 
     C3Vector nearest(0.0f, 0.0f, 0.0f);
     CWorldScene::GetNearestCornerToCamera(&mapObjDefGroup->aaBox, &nearest);
-    mapObjDefGroup->m_distanceToCamera = CWorldScene::camPlane.n.x * nearest.x + CWorldScene::camPlane.n.y * nearest.y + CWorldScene::camPlane.n.z * nearest.z + CWorldScene::camPlane.d;
+    mapObjDefGroup->distanceToCamera = CWorldScene::camPlane.n.x * nearest.x + CWorldScene::camPlane.n.y * nearest.y + CWorldScene::camPlane.n.z * nearest.z + CWorldScene::camPlane.d;
 
     float dist = nearest.y * CWorldScene::camPlaneXY.n.y + nearest.z * CWorldScene::camPlaneXY.n.z + nearest.x * CWorldScene::camPlaneXY.n.x + CWorldScene::camPlaneXY.d;
     int32_t bucket = 0;
@@ -2368,7 +2368,7 @@ void CWorldScene::AddMapObjDefGroup(CMapObjDef* mapObjDef, CMapObjDefGroup* mapO
         }
     }
 
-    CWorldScene::sortTable.m_table[bucket].mapObjDefGroupList.LinkToTail(mapObjDefGroup);
+    CWorldScene::sortTable.table[bucket].mapObjDefGroupList.LinkToTail(mapObjDefGroup);
 }
 
 // VERIFY: 0086281a manual
@@ -2384,7 +2384,7 @@ void CWorldScene::ComputeExteriorSortDistances() {
         float y = CWorldScene::camTarget.y >= CWorldScene::s_activeWorldView.y ? group->aaBox.b.y : group->aaBox.t.y;
         float z = CWorldScene::camTarget.z >= CWorldScene::s_activeWorldView.z ? group->aaBox.b.z : group->aaBox.t.z;
         int32_t bucket = 0;
-        group->m_distanceToCamera = CWorldScene::camPlane.n.z * z + CWorldScene::camPlane.n.y * y + CWorldScene::camPlane.n.x * x + CWorldScene::camPlane.d;
+        group->distanceToCamera = CWorldScene::camPlane.n.z * z + CWorldScene::camPlane.n.y * y + CWorldScene::camPlane.n.x * x + CWorldScene::camPlane.d;
 
         float dist = x * CWorldScene::camPlaneXY.n.x + y * CWorldScene::camPlaneXY.n.y + z * CWorldScene::camPlaneXY.n.z + CWorldScene::camPlaneXY.d;
 
@@ -2396,7 +2396,7 @@ void CWorldScene::ComputeExteriorSortDistances() {
             }
         }
 
-        CWorldScene::sortTable.m_table[bucket].mapObjDefGroupList.LinkToTail(group);
+        CWorldScene::sortTable.table[bucket].mapObjDefGroupList.LinkToTail(group);
         group = next;
     }
 }
@@ -2410,7 +2410,7 @@ void CWorldScene::AddMapChunkToRenderList(CMapChunk* chunk, C3Vector* pos) {
     float distance = pos->y * CWorldScene::camPlaneXY.n.y + pos->z * CWorldScene::camPlaneXY.n.z + pos->x * CWorldScene::camPlaneXY.n.x + CWorldScene::camPlaneXY.d;
 
     if (distance <= 0.0f || (bucket = CMath::fint_(distance * CBDIVISOR - 0.5f)) < 64) {
-        CWorldScene::sortTable.m_table[bucket].chunkList.LinkToTail(chunk);
+        CWorldScene::sortTable.table[bucket].chunkList.LinkToTail(chunk);
     }
 }
 
@@ -2431,7 +2431,7 @@ void CWorldScene::AddToDistanceBucket(CChunkLiquid* liquid, const C3Vector& pos)
         }
     }
 
-    CWorldScene::sortTable.m_table[bucket].liquidList.LinkToTail(liquid);
+    CWorldScene::sortTable.table[bucket].liquidList.LinkToTail(liquid);
 }
 
 // VERIFY: 82a2066d auto
@@ -2495,24 +2495,24 @@ void CWorldScene::CullEntitys(CSortEntry* sortEntry) {
 
     while (entity) {
         CMapEntity* next = static_cast<CMapEntity*>(sortEntry->entityList.Next(entity));
-        entity->m_sortEntryLink.Unlink();
-        entity->m_culled = CMapStaticEntity::CULL_CULLED;
+        entity->sortEntryLink.Unlink();
+        entity->culled = CMapStaticEntity::CULL_CULLED;
 
-        CAaSphere sphere = entity->m_sphere;
+        CAaSphere sphere = entity->sphere;
 
-        if (!CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(sphere) || CWorldOcclusion::QueryVolumes(&entity->m_sphere) || CWorldOcclusion::QueryBuffer(entity->m_sphere.c, entity->m_sphere.r, CWorldOcclusion::QUERY_FLAG_NONE)) {
+        if (!CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(sphere) || CWorldOcclusion::QueryVolumes(&entity->sphere) || CWorldOcclusion::QueryBuffer(entity->sphere.c, entity->sphere.r, CWorldOcclusion::QUERY_FLAG_NONE)) {
             CWorldScene::sortTable.nonVisEntityList.LinkToTail(entity);
             entity = next;
             continue;
         }
 
-        entity->m_culled = CMapStaticEntity::CULL_VISIBLE;
+        entity->culled = CMapStaticEntity::CULL_VISIBLE;
         CM2Model* model = entity->model;
 
         if (model) {
             model->SetAnimating(1);
 
-            uint32_t modelVisible = !(entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN);
+            uint32_t modelVisible = !(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN);
             uint32_t runtimeFlags = model->m_runtimeFlags;
 
             if (model->m_attachParent) {
@@ -2534,7 +2534,7 @@ void CWorldScene::CullEntitys(CSortEntry* sortEntry) {
             model->m_lightingArg = entity;
         }
 
-        if (!entity->m_func || entity->m_func(entity->m_funcParam, MAP_OBJECT_FUNC_VISIBLE | MAP_OBJECT_FUNC_IN_SCENE, entity->m_funcParam64, entity->m_funcParam32)) {
+        if (!entity->m_func || entity->m_func(entity->funcParam, MAP_OBJECT_FUNC_VISIBLE | MAP_OBJECT_FUNC_IN_SCENE, entity->funcParam64, entity->funcParam32)) {
             CWorldScene::sortTable.visEntityList.LinkToTail(entity);
         }
 
@@ -2554,27 +2554,27 @@ void CWorldScene::CullEntitysInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
     while (link) {
         CMapEntity* entity = static_cast<CMapEntity*>(link->owner);
         CMapBaseObjLink* next = linkList->Next(link);
-        uint32_t entityFlags = entity->m_staticFlags;
+        uint32_t entityFlags = entity->staticFlags;
 
-        if (!(force | (entityFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE)) || entity->m_culled == CMapStaticEntity::CULL_VISIBLE || (entityFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN)) {
+        if (!(force | (entityFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE)) || entity->culled == CMapStaticEntity::CULL_VISIBLE || (entityFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN)) {
             link = next;
             continue;
         }
 
-        entity->m_culled = CMapStaticEntity::CULL_CULLED;
+        entity->culled = CMapStaticEntity::CULL_CULLED;
 
         for (CWFrustum* test = frustum; test; test = test->link.Next()) {
-            if (!test->Cull(entity->m_sphere.c, entity->m_sphere.r)) {
+            if (!test->Cull(entity->sphere.c, entity->sphere.r)) {
                 continue;
             }
 
-            entity->m_sortEntryLink.Unlink();
-            entity->m_culled = CMapStaticEntity::CULL_VISIBLE;
+            entity->sortEntryLink.Unlink();
+            entity->culled = CMapStaticEntity::CULL_VISIBLE;
 
             if (interior) {
-                entity->m_flags = static_cast<MapObjFlag>(entity->m_flags | MAPOBJ_FLAG_INT_FOG);
+                entity->flags = static_cast<MapObjFlag>(entity->flags | MAPOBJ_FLAG_INT_FOG);
             } else {
-                entity->m_flags = static_cast<MapObjFlag>(entity->m_flags & ~MAPOBJ_FLAG_INT_FOG);
+                entity->flags = static_cast<MapObjFlag>(entity->flags & ~MAPOBJ_FLAG_INT_FOG);
             }
 
             CM2Model* model = entity->model;
@@ -2582,7 +2582,7 @@ void CWorldScene::CullEntitysInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
             if (model) {
                 model->SetAnimating(1);
 
-                uint32_t modelVisible = !(entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN);
+                uint32_t modelVisible = !(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN);
                 uint32_t runtimeFlags = model->m_runtimeFlags;
 
                 if (model->m_attachParent) {
@@ -2604,7 +2604,7 @@ void CWorldScene::CullEntitysInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
                 model->m_lightingArg = entity;
             }
 
-            if (!entity->m_func || entity->m_func(entity->m_funcParam, MAP_OBJECT_FUNC_VISIBLE | MAP_OBJECT_FUNC_IN_SCENE, entity->m_funcParam64, entity->m_funcParam32)) {
+            if (!entity->m_func || entity->m_func(entity->funcParam, MAP_OBJECT_FUNC_VISIBLE | MAP_OBJECT_FUNC_IN_SCENE, entity->funcParam64, entity->funcParam32)) {
                 CWorldScene::sortTable.visEntityList.LinkToTail(entity);
             }
 
@@ -2625,19 +2625,19 @@ void CWorldScene::UpdateSortedModels() {
     while (entity) {
         CMapEntity* next = static_cast<CMapEntity*>(CWorldScene::sortTable.nonVisEntityList.Next(entity));
         uint32_t nearFlags = MAP_OBJECT_FUNC_NONE;
-        entity->m_sortEntryLink.Unlink();
+        entity->sortEntryLink.Unlink();
 
         CM2Model* model = entity->model;
 
         if (model) {
             int32_t animating = 0;
 
-            if (!(entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER)) {
-                if (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE) {
+            if (!(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER)) {
+                if (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE) {
                     animating = 1;
                 }
 
-                C3Vector delta = C3Vector(entity->m_sphere.c.x - CWorldScene::s_activeWorldView.x, entity->m_sphere.c.y - CWorldScene::s_activeWorldView.y, entity->m_sphere.c.z - CWorldScene::s_activeWorldView.z);
+                C3Vector delta = C3Vector(entity->sphere.c.x - CWorldScene::s_activeWorldView.x, entity->sphere.c.y - CWorldScene::s_activeWorldView.y, entity->sphere.c.z - CWorldScene::s_activeWorldView.z);
 
                 if (delta.x * delta.x + delta.z * delta.z + delta.y * delta.y < 1111.1111f) {
                     animating = 1;
@@ -2661,8 +2661,8 @@ void CWorldScene::UpdateSortedModels() {
         }
 
         if (entity->m_func) {
-            uint32_t fadeFlags = entity->m_culled < CMapStaticEntity::CULL_UNTESTED ? MAP_OBJECT_FUNC_IN_SCENE : MAP_OBJECT_FUNC_NONE;
-            entity->m_func(entity->m_funcParam, nearFlags | fadeFlags, entity->m_funcParam64, entity->m_funcParam32);
+            uint32_t fadeFlags = entity->culled < CMapStaticEntity::CULL_UNTESTED ? MAP_OBJECT_FUNC_IN_SCENE : MAP_OBJECT_FUNC_NONE;
+            entity->m_func(entity->funcParam, nearFlags | fadeFlags, entity->funcParam64, entity->funcParam32);
         }
 
         entity = next;
@@ -2725,10 +2725,10 @@ void CWorldScene::UpdateOcclusion(CSortEntry* entry) {
     while (chunk) {
         CMapChunk* next = entry->chunkOcclusionList.Next(chunk);
 
-        if (!chunk->m_header->m_holes) {
-            chunk->m_sortListLink.Unlink();
+        if (!chunk->header->holes) {
+            chunk->sortListLink.Unlink();
 
-            if (CWorldScene::s_occlusionFarDepth > chunk->m_distToCamera && CWorldScene::s_occlusionNearDepth < chunk->m_distToCamera) {
+            if (CWorldScene::s_occlusionFarDepth > chunk->distToCamera && CWorldScene::s_occlusionNearDepth < chunk->distToCamera) {
                 chunk->ClipBufferUpdate();
             }
         }
@@ -2740,7 +2740,7 @@ void CWorldScene::UpdateOcclusion(CSortEntry* entry) {
 
     while (chunk) {
         CMapChunk* next = entry->chunkOcclusionList.Next(chunk);
-        chunk->m_sortListLink.Unlink();
+        chunk->sortListLink.Unlink();
         chunk->ClipBufferUpdate();
         chunk = next;
     }
@@ -2828,10 +2828,10 @@ void CWorldScene::PrepareLiquidInstances() {
 
     while (mapObjDefGroup) {
         CMapObjDefGroup* next = CWorldScene::sortTable.visMapObjDefGroupLiquidList.Next(mapObjDefGroup);
-        mapObjDefGroup->m_liquidLink.Unlink();
+        mapObjDefGroup->liquidLink.Unlink();
 
         if ((CWorld::enables & Enables::Enable_MapObjs) && CWorldScene::s_liquidRenderer) {
-            if (!mapObjDefGroup->m_liquidInstance) {
+            if (!mapObjDefGroup->liquidInstance) {
                 CMapBaseObjLink* parentLink = mapObjDefGroup->m_parentLinkList.Head();
                 STORM_ASSERT(parentLink);
                 CMapObjDef* mapObjDef = static_cast<CMapObjDef*>(parentLink->ref);
@@ -2852,7 +2852,7 @@ void CWorldScene::PrepareLiquidInstances() {
 
                 int32_t exterior;
 
-                if (((group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK) && !(mapObjDefGroup->m_flags & MAPOBJ_FLAG_INTERIOR)) || (typeRec->m_flags & LIQUID_TYPE_FLAG_FORCE_EXTERIOR_LIGHTING)) {
+                if (((group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK) && !(mapObjDefGroup->flags & MAPOBJ_FLAG_INTERIOR)) || (typeRec->m_flags & LIQUID_TYPE_FLAG_FORCE_EXTERIOR_LIGHTING)) {
                     exterior = 1;
                 } else {
                     exterior = 0;
@@ -2877,7 +2877,7 @@ void CWorldScene::PrepareLiquidInstances() {
                     STORM_ASSERT(smoMat);
 
                     if (smoMat) {
-                        color = smoMat->m_diffColor;
+                        color = smoMat->diffColor;
                     }
 
                     texCoord1ValueX = 1.0f;
@@ -2886,16 +2886,16 @@ void CWorldScene::PrepareLiquidInstances() {
                 geomFactory->SetDiffuseColor(color);
                 geomFactory->SetTexCoord1ValueX(texCoord1ValueX);
 
-                mapObjDefGroup->m_liquidInstance = Liquid::CInstance::Create();
-                mapObjDefGroup->m_liquidInstance->m_material = Liquid::CMaterialBank::GetMaterial(liquidType);
-                mapObjDefGroup->m_liquidInstance->m_settings = Liquid::CSettingsBank::GetSettings(liquidType);
-                mapObjDefGroup->m_liquidInstance->m_environment = environment;
-                mapObjDefGroup->m_liquidInstance->m_geomFactory = geomFactory;
-                mapObjDefGroup->m_liquidInstance->m_transform = mapObjDef->m_mat;
-                mapObjDefGroup->m_liquidInstance->m_bounds = mapObjDefGroup->m_sphere;
+                mapObjDefGroup->liquidInstance = Liquid::CInstance::Create();
+                mapObjDefGroup->liquidInstance->m_material = Liquid::CMaterialBank::GetMaterial(liquidType);
+                mapObjDefGroup->liquidInstance->m_settings = Liquid::CSettingsBank::GetSettings(liquidType);
+                mapObjDefGroup->liquidInstance->m_environment = environment;
+                mapObjDefGroup->liquidInstance->m_geomFactory = geomFactory;
+                mapObjDefGroup->liquidInstance->m_transform = mapObjDef->mat;
+                mapObjDefGroup->liquidInstance->m_bounds = mapObjDefGroup->sphere;
             }
 
-            CWorldScene::s_liquidRenderer->Draw(mapObjDefGroup->m_liquidInstance);
+            CWorldScene::s_liquidRenderer->Draw(mapObjDefGroup->liquidInstance);
         }
 
         mapObjDefGroup = next;
@@ -2906,7 +2906,7 @@ void CWorldScene::PrepareLiquidInstances() {
 // OFFSET: 0x00794250
 void CSortTable::Clear() {
     for (uint32_t i = 0; i < 64; i++) {
-        CSortEntry& sortEntry = this->m_table[i];
+        CSortEntry& sortEntry = this->table[i];
         sortEntry.chunkList.UnlinkAll();
 
         CChunkLiquid* liquid = sortEntry.liquidList.Head();
@@ -3121,7 +3121,7 @@ void CWorldScene::LocateViewer3() {
     if (!CMap::LocateViewerMapObjs(start, end, dist, defs, groups)) {
         if (hitTerrain) {
             SStrCopy(s_debugMapName, CMap::mapName, sizeof(s_debugMapName));
-            SStrPrintf(s_debugMapChunk, sizeof(s_debugMapChunk), "%i, %i", chunk->m_cOffset.x / 16, chunk->m_cOffset.y / 16);
+            SStrPrintf(s_debugMapChunk, sizeof(s_debugMapChunk), "%i, %i", chunk->cOffset.x / 16, chunk->cOffset.y / 16);
         }
 
         return;
@@ -3131,7 +3131,7 @@ void CWorldScene::LocateViewer3() {
 
     if (defs[0]) {
         CMapObj* mapObj = defs[0]->mapObj;
-        const char* wmoName = mapObj->m_wmoName;
+        const char* wmoName = mapObj->wmoName;
         const char* groupName = mapObj->GetGroupName(groups[0]);
 
         if (wmoName) {
@@ -3207,27 +3207,27 @@ void CWorldScene::RenderMapObjDefGroups() {
             C44Matrix view;
             C3Vector offset(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z);
             view.Translate(offset);
-            C44Matrix world = mapObjDef->m_mat * view;
+            C44Matrix world = mapObjDef->mat * view;
             CWorldScene::SetWorldProjection(world);
 
-            int32_t interior = (group->m_flags >> 15) & 1;
+            int32_t interior = (group->flags >> 15) & 1;
 
-            if (group->m_liquidInstance && group->m_liquidInstance->m_environment) {
-                group->m_liquidInstance->m_environment->SetInteriorFog(interior);
+            if (group->liquidInstance && group->liquidInstance->m_environment) {
+                group->liquidInstance->m_environment->SetInteriorFog(interior);
             }
 
-            CM2Lighting lighting(group->m_sphere);
+            CM2Lighting lighting(group->sphere);
             World::s_m2Scene->SelectLights(&lighting);
             group->SelectLights(&lighting);
             DayNight::DNInfo* info = DayNight::GetInfo();
             CWorldScene::SetupLighting(&lighting, &CWorldScene::s_activeWorldView);
 
-            if (mapObjDef->m_objectGuid.GetLow() && mapObjDef->m_objectGuid == s_highlightedObjectGuid) {
-                CMapObj::SetEmissiveAmbient(info->m_light1.m_ambient);
+            if (mapObjDef->objectGuid.GetLow() && mapObjDef->objectGuid == s_highlightedObjectGuid) {
+                CMapObj::SetEmissiveAmbient(info->light1.ambient);
             }
 
             s_curGroupIsInterior = interior;
-            mapObj->RenderGroup(group->groupNum, mapObjDef->m_invMat, &group->frustumList);
+            mapObj->RenderGroup(group->groupNum, mapObjDef->invMat, &group->frustumList);
         }
 
         CWFrustum* frustum = group->frustumList.Head();
@@ -3371,7 +3371,7 @@ void CWorldScene::RenderPortalList(TSGrowableArray<CPortalView>* views, int32_t 
     GxRsSet(GxRs_DepthTest, 1);
 
     DayNight::DNInfo* info = DayNight::GetInfo();
-    CImVector color = interior ? info->m_fogInterior.m_color : info->m_fog.m_color;
+    CImVector color = interior ? info->fogInterior.color : info->fog.color;
 
     if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
         CImVector swapped = color;
@@ -3523,16 +3523,16 @@ void CWorldScene::RenderOccluders() {
     while (occluder) {
         CWorldOccluder* next = CWorldScene::sortTable.visOccluderList.Next(occluder);
 
-        vertex[0].m_position = occluder->m_points[0];
-        vertex[0].m_normal = normal0;
-        vertex[1].m_position = occluder->m_points[1];
-        vertex[1].m_normal = normal1;
-        vertex[2].m_position = occluder->m_points[0];
-        vertex[2].m_position.z = occluder->m_points[0].z - 100.0f;
-        vertex[2].m_normal = normal2;
-        vertex[3].m_position = occluder->m_points[1];
-        vertex[3].m_position.z = occluder->m_points[1].z - 100.0f;
-        vertex[3].m_normal = normal3;
+        vertex[0].position = occluder->m_points[0];
+        vertex[0].normal = normal0;
+        vertex[1].position = occluder->m_points[1];
+        vertex[1].normal = normal1;
+        vertex[2].position = occluder->m_points[0];
+        vertex[2].position.z = occluder->m_points[0].z - 100.0f;
+        vertex[2].normal = normal2;
+        vertex[3].position = occluder->m_points[1];
+        vertex[3].position.z = occluder->m_points[1].z - 100.0f;
+        vertex[3].normal = normal3;
         vertex += 4;
 
         occluder->Recycle();
@@ -3748,15 +3748,15 @@ void CWorldScene::RenderDetailDoodads() {
 
     for (CDetailDoodadInst* inst = CWorldScene::sortTable.visDetailDoodadList.Head(); inst; inst = next) {
         next = CWorldScene::sortTable.visDetailDoodadList.Next(inst);
-        CMapChunk* chunk = inst->m_chunk;
-        inst->m_age = 0;
+        CMapChunk* chunk = inst->chunk;
+        inst->age = 0;
 
-        CM2Lighting lighting(chunk->m_sphere);
+        CM2Lighting lighting(chunk->sphere);
         World::s_m2Scene->SelectLights(&lighting);
         chunk->SelectLights(&lighting);
 
         world = C44Matrix();
-        world.Translate(chunk->m_topLeftCoords - CWorldScene::s_activeWorldView);
+        world.Translate(chunk->topLeftCoords - CWorldScene::s_activeWorldView);
 
         if (shaders) {
             CDetailDoodad::SetupVertexShader(world, 0);
@@ -3768,7 +3768,7 @@ void CWorldScene::RenderDetailDoodads() {
         }
 
         inst->DrawBatches();
-        inst->m_link.Unlink();
+        inst->link.Unlink();
         CMap::mapDetailDoodadUpdateList.LinkToTail(inst);
     }
 
@@ -3790,36 +3790,36 @@ void CWorldScene::CullDoodads(CSortEntry* sortEntry, uint16_t fadeLevel) {
 
     while (doodadDef) {
         CMapDoodadDef* next = sortEntry->doodadDefList.Next(doodadDef);
-        doodadDef->m_doodadDefLink.Unlink();
+        doodadDef->doodadDefLink.Unlink();
 
-        if (doodadDef->m_fadeLevel < fadeLevel) {
+        if (doodadDef->fadeLevel < fadeLevel) {
             doodadDef = next;
             continue;
         }
 
-        if (!doodadDef->model || !(doodadDef->m_flags & MAPOBJ_FLAG_PREPARED)) {
+        if (!doodadDef->model || !(doodadDef->flags & MAPOBJ_FLAG_PREPARED)) {
             CAaBox box;
             CAaBox bounds = doodadDef->model->m_shared->m_boundingBox;
-            CWorldMath::TransformAABox(doodadDef->m_mat, bounds, box);
+            CWorldMath::TransformAABox(doodadDef->mat, bounds, box);
             CWorldScene::s_barrier.AddBarrier(box, 10.0f);
             doodadDef = next;
             continue;
         }
 
-        doodadDef->m_cullPassStamp = CWorldScene::s_cullPassStamp;
-        doodadDef->m_culled = CMapStaticEntity::CULL_CULLED;
+        doodadDef->cullPassStamp = CWorldScene::s_cullPassStamp;
+        doodadDef->culled = CMapStaticEntity::CULL_CULLED;
 
-        bool visible = CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(doodadDef->m_sphere) && !CWorldOcclusion::QueryVolumes(&doodadDef->m_sphere);
+        bool visible = CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(doodadDef->sphere) && !CWorldOcclusion::QueryVolumes(&doodadDef->sphere);
 
         if (visible) {
-            doodadDef->m_culled = CMapStaticEntity::CULL_VISIBLE;
-            visible = CWorldOcclusion::QueryBuffer(doodadDef->m_sphere.c, doodadDef->m_sphere.r, CWorldOcclusion::QUERY_FLAG_UNKNOWN_10) < 2;
+            doodadDef->culled = CMapStaticEntity::CULL_VISIBLE;
+            visible = CWorldOcclusion::QueryBuffer(doodadDef->sphere.c, doodadDef->sphere.r, CWorldOcclusion::QUERY_FLAG_UNKNOWN_10) < 2;
         }
 
         if (visible) {
             CWorldScene::AddDoodadDefModelToModelScene(doodadDef);
             CWorldScene::nDoodadsRendered++;
-        } else if ((doodadDef->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE) || (doodadDef->m_sphere.c.x - CWorldScene::s_activeWorldView.x) * (doodadDef->m_sphere.c.x - CWorldScene::s_activeWorldView.x) + ((doodadDef->m_sphere.c.y - CWorldScene::s_activeWorldView.y) * (doodadDef->m_sphere.c.y - CWorldScene::s_activeWorldView.y) + (doodadDef->m_sphere.c.z - CWorldScene::s_activeWorldView.z) * (doodadDef->m_sphere.c.z - CWorldScene::s_activeWorldView.z)) < 100.0f) {
+        } else if ((doodadDef->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE) || (doodadDef->sphere.c.x - CWorldScene::s_activeWorldView.x) * (doodadDef->sphere.c.x - CWorldScene::s_activeWorldView.x) + ((doodadDef->sphere.c.y - CWorldScene::s_activeWorldView.y) * (doodadDef->sphere.c.y - CWorldScene::s_activeWorldView.y) + (doodadDef->sphere.c.z - CWorldScene::s_activeWorldView.z) * (doodadDef->sphere.c.z - CWorldScene::s_activeWorldView.z)) < 100.0f) {
             doodadDef->model->SetAnimating(1);
         } else {
             doodadDef->model->SetAnimating(0);
@@ -3937,8 +3937,8 @@ void CWorldScene::RenderChunks() {
         CMapRenderChunk::InitializeVertexShaderConstants(world, view);
     } else {
         DayNight::DNInfo* info = DayNight::GetInfo();
-        GxRsSet(GxRs_FogStart, info->m_fog.m_start);
-        GxRsSet(GxRs_FogEnd, info->m_fog.m_end);
+        GxRsSet(GxRs_FogStart, info->fog.start);
+        GxRsSet(GxRs_FogEnd, info->fog.end);
         GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFF7F7F7F));
 
         if (CMap::enableSpecularTerrain) {
@@ -3957,9 +3957,9 @@ void CWorldScene::RenderChunks() {
         DayNight::DNInfo* info = DayNight::GetInfo();
 
         if (g_theGxDevicePtr->Caps().unk_0134) {
-            GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&info->m_fog.m_color));
+            GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&info->fog.color));
         } else {
-            C4Vector color(info->m_fog.m_color);
+            C4Vector color(info->fog.color);
             g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 2, reinterpret_cast<const float*>(&color), 1);
         }
 
@@ -3970,7 +3970,7 @@ void CWorldScene::RenderChunks() {
         CShadowCache::SetShadowMapTerrain();
     } else {
         DayNight::DNInfo* info = DayNight::GetInfo();
-        GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&info->m_fog.m_color));
+        GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&info->fog.color));
         GxRsSet(GxRs_Fog, 1);
         GxRsSet(GxRs_ColorOp0, GxTexOp_Mod2x);
         GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
@@ -4000,31 +4000,31 @@ void CWorldScene::AddMapObjDefGroupToSortTable(uint32_t groupNum, void* param) {
     CMapObjDef* mapObjDef = static_cast<CMapObjDef*>(param);
     STORM_ASSERT(mapObjDef);
 
-    CMapObjDefGroup* mapObjDefGroup = mapObjDef->m_defGroups[groupNum];
+    CMapObjDefGroup* mapObjDefGroup = mapObjDef->defGroups[groupNum];
     STORM_ASSERT(mapObjDefGroup->groupNum == groupNum);
     CMapObjGroup* group = mapObjDef->mapObj->GetGroup(mapObjDefGroup->groupNum, 0);
 
     if (!mapObjDefGroup->visLink.m_next) {
         CWorldScene::sortTable.visMapObjDefGroupList.LinkToTail(mapObjDefGroup);
 
-        if (group && (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_HAS_LIQUID) && (CWorld::enables & Enables::Enable_Water)) {
+        if (group && (group->flags & CMapObjGroup::MOGP_FLAGS::F_HAS_LIQUID) && (CWorld::enables & Enables::Enable_Water)) {
             CWorldScene::sortTable.visMapObjDefGroupLiquidList.LinkToTail(mapObjDefGroup);
         }
 
         C3Vector nearest(0.0f, 0.0f, 0.0f);
         CWorldScene::GetNearestCornerToCamera(&mapObjDefGroup->aaBox, &nearest);
-        mapObjDefGroup->m_distanceToCamera = CWorldScene::camPlane.n.z * nearest.z + CWorldScene::camPlane.n.y * nearest.y + CWorldScene::camPlane.n.x * nearest.x + CWorldScene::camPlane.d;
+        mapObjDefGroup->distanceToCamera = CWorldScene::camPlane.n.z * nearest.z + CWorldScene::camPlane.n.y * nearest.y + CWorldScene::camPlane.n.x * nearest.x + CWorldScene::camPlane.d;
 
-        if (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_LIT) {
+        if (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_LIT) {
             CWorldScene::s_hasPendingExteriorGroups = 1;
         }
 
         STORM_ASSERT(mapObjDefGroup->frustumList.Head() == NULL);
-        mapObjDefGroup->m_flags = static_cast<MapObjFlag>(mapObjDefGroup->m_flags & ~MAPOBJ_FLAG_INT_FOG);
+        mapObjDefGroup->flags = static_cast<MapObjFlag>(mapObjDefGroup->flags & ~MAPOBJ_FLAG_INT_FOG);
     }
 
     if (s_curGroupIsInterior) {
-        mapObjDefGroup->m_flags = static_cast<MapObjFlag>(mapObjDefGroup->m_flags | MAPOBJ_FLAG_INT_FOG);
+        mapObjDefGroup->flags = static_cast<MapObjFlag>(mapObjDefGroup->flags | MAPOBJ_FLAG_INT_FOG);
     }
 
     CWFrustum* frustum = CWorldScene::AllocFrustum();
@@ -4035,14 +4035,14 @@ void CWorldScene::AddMapObjDefGroupToSortTable(uint32_t groupNum, void* param) {
 // VERIFY: dfda4d02 manual
 // OFFSET: 0x00799430
 CSortEntry::CSortEntry() {
-    this->chunkList.SetLinkOffset(offsetof(CMapChunk, m_sortListLink));
+    this->chunkList.SetLinkOffset(offsetof(CMapChunk, sortListLink));
     this->mapObjDefGroupList.SetLinkOffset(offsetof(CMapObjDefGroup, tableLink));
-    this->entityList.SetLinkOffset(offsetof(CMapEntity, m_sortEntryLink));
-    this->doodadDefList.SetLinkOffset(offsetof(CMapDoodadDef, m_doodadDefLink));
-    this->liquidList.SetLinkOffset(offsetof(CChunkLiquid, m_updateLink));
+    this->entityList.SetLinkOffset(offsetof(CMapEntity, sortEntryLink));
+    this->doodadDefList.SetLinkOffset(offsetof(CMapDoodadDef, doodadDefLink));
+    this->liquidList.SetLinkOffset(offsetof(CChunkLiquid, updateLink));
     this->occluderList.SetLinkOffset(offsetof(CWorldOccluder, m_link));
     this->antiOccluderList.SetLinkOffset(offsetof(CWorldAntiOccluder, m_link));
-    this->chunkOcclusionList.SetLinkOffset(offsetof(CMapChunk, m_sortListLink));
+    this->chunkOcclusionList.SetLinkOffset(offsetof(CMapChunk, sortListLink));
     this->portalList.SetLinkOffset(8);
 }
 
@@ -4056,12 +4056,12 @@ void CWorldScene::AddDoodadDefs(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBa
     for (CMapBaseObjLink* link = linkList->Head(); link; link = linkList->Next(link)) {
         CMapDoodadDef* doodadDef = static_cast<CMapDoodadDef*>(link->owner);
 
-        if (!(doodadDef->m_flags & MAPOBJ_FLAG_PREPARED) || doodadDef->m_doodadDefLink.m_next || !doodadDef->model) {
+        if (!(doodadDef->flags & MAPOBJ_FLAG_PREPARED) || doodadDef->doodadDefLink.m_next || !doodadDef->model) {
             continue;
         }
 
         uint32_t bucket = index;
-        float dist = doodadDef->m_sphere.c.y * CWorldScene::camPlaneXY.n.y + doodadDef->m_sphere.c.z * CWorldScene::camPlaneXY.n.z + doodadDef->m_sphere.c.x * CWorldScene::camPlaneXY.n.x + CWorldScene::camPlaneXY.d;
+        float dist = doodadDef->sphere.c.y * CWorldScene::camPlaneXY.n.y + doodadDef->sphere.c.z * CWorldScene::camPlaneXY.n.z + doodadDef->sphere.c.x * CWorldScene::camPlaneXY.n.x + CWorldScene::camPlaneXY.d;
 
         if (dist > 0.0f) {
             bucket = CMath::fint_(dist * CBDIVISOR - 0.5f);
@@ -4075,7 +4075,7 @@ void CWorldScene::AddDoodadDefs(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBa
             }
         }
 
-        CWorldScene::sortTable.m_table[bucket].doodadDefList.LinkToTail(doodadDef);
+        CWorldScene::sortTable.table[bucket].doodadDefList.LinkToTail(doodadDef);
     }
 }
 
@@ -4087,27 +4087,27 @@ void CWorldScene::CullDoodadsExterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
     while (!linkList->IsEnd(link)) {
         CMapDoodadDef* doodadDef = static_cast<CMapDoodadDef*>(link->owner);
 
-        if (doodadDef->m_fadeLevel < fadeLevel) {
-            if (CMap::header.m_flags & SMMapHeader::MAP_FLAGS::UNKNOWN_8) {
+        if (doodadDef->fadeLevel < fadeLevel) {
+            if (CMap::header.flags & SMMapHeader::MAP_FLAGS::UNKNOWN_8) {
                 return;
             }
-        } else if (doodadDef->model && (doodadDef->m_flags & MAPOBJ_FLAG_PREPARED)) {
-            if (doodadDef->m_cullPassStamp != CWorldScene::s_cullPassStamp) {
-                doodadDef->m_cullPassStamp = CWorldScene::s_cullPassStamp;
-                doodadDef->m_culled = CMapStaticEntity::CULL_CULLED;
-                int32_t culled = CWorldScene::FrustumCull(doodadDef->m_sphere.c, doodadDef->m_sphere.r);
+        } else if (doodadDef->model && (doodadDef->flags & MAPOBJ_FLAG_PREPARED)) {
+            if (doodadDef->cullPassStamp != CWorldScene::s_cullPassStamp) {
+                doodadDef->cullPassStamp = CWorldScene::s_cullPassStamp;
+                doodadDef->culled = CMapStaticEntity::CULL_CULLED;
+                int32_t culled = CWorldScene::FrustumCull(doodadDef->sphere.c, doodadDef->sphere.r);
 
                 if (!culled) {
-                    doodadDef->m_culled = CMapStaticEntity::CULL_VISIBLE;
+                    doodadDef->culled = CMapStaticEntity::CULL_VISIBLE;
                 }
 
-                if (!culled && CWorldOcclusion::QueryBuffer(doodadDef->m_sphere.c, doodadDef->m_sphere.r, CWorldOcclusion::QUERY_FLAG_UNKNOWN_10) < 2) {
+                if (!culled && CWorldOcclusion::QueryBuffer(doodadDef->sphere.c, doodadDef->sphere.r, CWorldOcclusion::QUERY_FLAG_UNKNOWN_10) < 2) {
                     CWorldScene::AddDoodadDefModelToModelScene(doodadDef);
                     CWorldScene::nDoodadsRendered++;
                 } else {
-                    C3Vector delta = doodadDef->m_sphere.c - CWorldScene::s_activeWorldView;
+                    C3Vector delta = doodadDef->sphere.c - CWorldScene::s_activeWorldView;
 
-                    if ((doodadDef->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE) || delta.x * delta.x + delta.z * delta.z + delta.y * delta.y < 100.0f) {
+                    if ((doodadDef->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE) || delta.x * delta.x + delta.z * delta.z + delta.y * delta.y < 100.0f) {
                         doodadDef->model->SetAnimating(1);
                     } else {
                         doodadDef->model->SetAnimating(0);
@@ -4117,7 +4117,7 @@ void CWorldScene::CullDoodadsExterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
         } else {
             CAaBox box;
             CAaBox bounds = doodadDef->model->m_shared->m_boundingBox;
-            CWorldMath::TransformAABox(doodadDef->m_mat, bounds, box);
+            CWorldMath::TransformAABox(doodadDef->mat, bounds, box);
             CWorldScene::s_barrier.AddBarrier(box, 10.0f);
         }
 
@@ -4131,27 +4131,27 @@ void CWorldScene::CullDoodadsInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
     for (CMapBaseObjLink* link = linkList->Head(); link; link = linkList->Next(link)) {
         CMapDoodadDef* doodadDef = static_cast<CMapDoodadDef*>(link->owner);
 
-        if (doodadDef->m_fadeLevel < fadeLevel) {
+        if (doodadDef->fadeLevel < fadeLevel) {
             continue;
         }
 
-        if (!doodadDef->model || !(doodadDef->m_flags & MAPOBJ_FLAG_PREPARED)) {
+        if (!doodadDef->model || !(doodadDef->flags & MAPOBJ_FLAG_PREPARED)) {
             CAaBox box;
             CAaBox bounds = doodadDef->model->m_shared->m_boundingBox;
-            CWorldMath::TransformAABox(doodadDef->m_mat, bounds, box);
+            CWorldMath::TransformAABox(doodadDef->mat, bounds, box);
             CWorldScene::s_barrier.AddBarrier(box, 10.0f);
             continue;
         }
 
-        if (doodadDef->m_cullPassStamp != CWorldScene::s_cullPassStamp) {
-            doodadDef->m_cullPassStamp = CWorldScene::s_cullPassStamp;
-            doodadDef->m_culled = CMapStaticEntity::CULL_CULLED;
+        if (doodadDef->cullPassStamp != CWorldScene::s_cullPassStamp) {
+            doodadDef->cullPassStamp = CWorldScene::s_cullPassStamp;
+            doodadDef->culled = CMapStaticEntity::CULL_CULLED;
             int32_t animate = 1;
 
-            if (!(doodadDef->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE)) {
-                float dz = doodadDef->m_sphere.c.z - CWorldScene::s_activeWorldView.z;
-                float dy = doodadDef->m_sphere.c.y - CWorldScene::s_activeWorldView.y;
-                float dx = doodadDef->m_sphere.c.x - CWorldScene::s_activeWorldView.x;
+            if (!(doodadDef->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE)) {
+                float dz = doodadDef->sphere.c.z - CWorldScene::s_activeWorldView.z;
+                float dy = doodadDef->sphere.c.y - CWorldScene::s_activeWorldView.y;
+                float dx = doodadDef->sphere.c.x - CWorldScene::s_activeWorldView.x;
 
                 if (dx * dx + (dy * dy + dz * dz) >= 100.0f) {
                     animate = 0;
@@ -4161,18 +4161,18 @@ void CWorldScene::CullDoodadsInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
             doodadDef->model->SetAnimating(animate);
         }
 
-        if (doodadDef->m_culled == CMapStaticEntity::CULL_VISIBLE) {
+        if (doodadDef->culled == CMapStaticEntity::CULL_VISIBLE) {
             continue;
         }
 
         for (CWFrustum* test = frustum; test; test = test->link.Next()) {
-            if (test->Cull(doodadDef->m_sphere.c, doodadDef->m_sphere.r)) {
-                doodadDef->m_culled = CMapStaticEntity::CULL_VISIBLE;
+            if (test->Cull(doodadDef->sphere.c, doodadDef->sphere.r)) {
+                doodadDef->culled = CMapStaticEntity::CULL_VISIBLE;
 
                 if (interior) {
-                    doodadDef->m_flags = static_cast<MapObjFlag>(doodadDef->m_flags | MAPOBJ_FLAG_INT_FOG);
+                    doodadDef->flags = static_cast<MapObjFlag>(doodadDef->flags | MAPOBJ_FLAG_INT_FOG);
                 } else {
-                    doodadDef->m_flags = static_cast<MapObjFlag>(doodadDef->m_flags & ~MAPOBJ_FLAG_INT_FOG);
+                    doodadDef->flags = static_cast<MapObjFlag>(doodadDef->flags & ~MAPOBJ_FLAG_INT_FOG);
                 }
 
                 CWorldScene::AddDoodadDefModelToModelScene(doodadDef);
@@ -4200,17 +4200,17 @@ void CWorldScene::CullChunks(CSortEntry* sortEntry, uint32_t index) {
 
     while (chunk) {
         CMapChunk* next = sortEntry->chunkList.Next(chunk);
-        chunk->m_sortListLink.Unlink();
+        chunk->sortListLink.Unlink();
 
-        if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(chunk->m_bbox) && !CWorldOcclusion::QueryVolumes(&chunk->m_sphere) && !CWorldOcclusion::QueryBuffer(&chunk->m_bbox, CWorldOcclusion::QUERY_FLAG_NONE)) {
-            CWorldScene::CullDoodadsExterior(&chunk->doodadDefLinkList, CWorldView::GetFadeLevelForDistance(chunk->m_distToCamera));
+        if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(chunk->bbox) && !CWorldOcclusion::QueryVolumes(&chunk->sphere) && !CWorldOcclusion::QueryBuffer(&chunk->bbox, CWorldOcclusion::QUERY_FLAG_NONE)) {
+            CWorldScene::CullDoodadsExterior(&chunk->doodadDefLinkList, CWorldView::GetFadeLevelForDistance(chunk->distToCamera));
 
-            if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(chunk->m_bbox2) && !CWorldOcclusion::QueryBuffer(&chunk->m_bbox2, CWorldOcclusion::QUERY_FLAG_NONE)) {
-                if (chunk->m_header->m_holes != 0xFFFF) {
+            if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(chunk->bbox2) && !CWorldOcclusion::QueryBuffer(&chunk->bbox2, CWorldOcclusion::QUERY_FLAG_NONE)) {
+                if (chunk->header->holes != 0xFFFF) {
                     CWorldScene::s_chunksRendered++;
                     chunk->RenderPrep();
 
-                    CMapRenderChunk* renderChunk = chunk->m_renderChunk;
+                    CMapRenderChunk* renderChunk = chunk->renderChunk;
 
                     if (renderChunk) {
                         uint32_t layerCount = (renderChunk->m_batchFlags & CMapRenderChunk::BATCH_FLAGS::BATCH_LAYER_TEXTURES_LOADED) ? renderChunk->m_nLayers : 0;
@@ -4226,17 +4226,17 @@ void CWorldScene::CullChunks(CSortEntry* sortEntry, uint32_t index) {
                         // player's zone goes to render list 20, which CWorldScene::RenderChunksZoneDebug draws with
                         // CMapRenderChunk::RenderZoneDebug; the release build keeps that pass but never fills the list.
                         // 0.9.1 made the same test per chunk in CMapChunk::RenderLayers.
-                        if ((CWorld::enables & Enables::Enable_ZoneBounds) && !ZoneDebugIsInCurrentZone(chunk->m_sphere.c.x, chunk->m_sphere.c.y)) {
-                            CWorldScene::sortTable.visRenderChunkList[ZONE_DEBUG_RENDER_LIST][0].LinkToTail(chunk->m_renderChunk);
+                        if ((CWorld::enables & Enables::Enable_ZoneBounds) && !ZoneDebugIsInCurrentZone(chunk->sphere.c.x, chunk->sphere.c.y)) {
+                            CWorldScene::sortTable.visRenderChunkList[ZONE_DEBUG_RENDER_LIST][0].LinkToTail(chunk->renderChunk);
                         } else
 #endif
-                        CWorldScene::sortTable.visRenderChunkList[layerCount][variant].LinkToTail(chunk->m_renderChunk);
+                        CWorldScene::sortTable.visRenderChunkList[layerCount][variant].LinkToTail(chunk->renderChunk);
                     }
                 }
 
                 if (occlude) {
-                    if (chunk->m_header->m_holes) {
-                        CWorldScene::sortTable.m_table[index].chunkOcclusionList.LinkToTail(chunk);
+                    if (chunk->header->holes) {
+                        CWorldScene::sortTable.table[index].chunkOcclusionList.LinkToTail(chunk);
                     } else {
                         chunk->GetVertexPosition(CMapChunk::cornerVertexIndex[CMapChunk::nearCornerIndex], &corner);
 
@@ -4244,7 +4244,7 @@ void CWorldScene::CullChunks(CSortEntry* sortEntry, uint32_t index) {
                         float distance = CWorldScene::DistanceToCamPlaneXY(&corner);
 
                         if (distance <= 0.0f || (bucket = CMath::fint_(distance * CBDIVISOR - 0.5f)) < 64) {
-                            CWorldScene::sortTable.m_table[bucket].chunkOcclusionList.LinkToTail(chunk);
+                            CWorldScene::sortTable.table[bucket].chunkOcclusionList.LinkToTail(chunk);
                         }
                     }
                 }
@@ -4285,8 +4285,8 @@ void CWorldScene::CullThroughPortal(CRect* rect) {
         if ((overlaps || CWorldScene::frustumPortalView.m_maxViewDepth >= 0.0f) && CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(group->aaBox)) {
             def->CullMapObjDefGroupFromExterior(group, rect, 1);
 
-            uint16_t fadeLevel = CWorldView::GetFadeLevelForDistance(group->m_distanceToCamera);
-            int32_t interior = group->m_flags & MAPOBJ_FLAG_INT_FOG;
+            uint16_t fadeLevel = CWorldView::GetFadeLevelForDistance(group->distanceToCamera);
+            int32_t interior = group->flags & MAPOBJ_FLAG_INT_FOG;
             CWorldScene::CullDoodadsInterior(&group->doodadDefLinkList, group->frustumList.Head(), fadeLevel, interior);
             CWorldScene::CullEntitysInterior(&group->entityLinkList, group->frustumList.Head(), 1, interior);
         }
@@ -4312,7 +4312,7 @@ void CWorldScene::CullMapObjDefGroups(CSortEntry* sortEntry, CRect* rect, uint32
 
         CMapObjDef* mapObjDef = static_cast<CMapObjDef*>(group->m_parentLinkList.Head()->ref);
 
-        if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(group->aaBox) && !CWorldOcclusion::QueryVolumes(&group->m_sphere) && !CWorldOcclusion::QueryBuffer(&group->aaBox, CWorldOcclusion::QUERY_FLAG_NONE)) {
+        if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(group->aaBox) && !CWorldOcclusion::QueryVolumes(&group->sphere) && !CWorldOcclusion::QueryBuffer(&group->aaBox, CWorldOcclusion::QUERY_FLAG_NONE)) {
             mapObjDef->CullMapObjDefGroupFromExterior(group, rect, 0);
             CWorldScene::AddDoodadDefs(&group->doodadDefLinkList, index);
         }
@@ -4337,9 +4337,9 @@ void CWorldScene::CullMapObjDefGroup() {
             continue;
         }
 
-        uint16_t fadeLevel = CWorldView::GetFadeLevelForDistance(group->m_distanceToCamera);
-        int32_t interior = group->m_flags & MAPOBJ_FLAG_INT_FOG;
-        CWorldScene::CullDoodadsInterior(&group->doodadDefLinkList, group->frustumList.Head(), fadeLevel, group->m_flags & MAPOBJ_FLAG_INT_FOG);
+        uint16_t fadeLevel = CWorldView::GetFadeLevelForDistance(group->distanceToCamera);
+        int32_t interior = group->flags & MAPOBJ_FLAG_INT_FOG;
+        CWorldScene::CullDoodadsInterior(&group->doodadDefLinkList, group->frustumList.Head(), fadeLevel, group->flags & MAPOBJ_FLAG_INT_FOG);
         CWorldScene::CullEntitysInterior(&group->entityLinkList, group->frustumList.Head(), 0, interior);
     }
 }
@@ -4348,21 +4348,21 @@ void CWorldScene::CullMapObjDefGroup() {
 // OFFSET: 0x0079A320
 CSortTable::CSortTable() {
     for (uint32_t i = 0; i < 64; i++) {
-        this->m_bucketPlanes[i].x = 0.0f;
-        this->m_bucketPlanes[i].w = 0.0f;
-        this->m_bucketPlanes[i].y = 0.0f;
-        this->m_bucketPlanes[i].z = 1.0f;
+        this->bucketPlanes[i].x = 0.0f;
+        this->bucketPlanes[i].w = 0.0f;
+        this->bucketPlanes[i].y = 0.0f;
+        this->bucketPlanes[i].z = 1.0f;
     }
 
     this->moveableMapObjDefGroupList.SetLinkOffset(offsetof(CMapObjDefGroup, tableLink));
-    this->visDetailDoodadList.SetLinkOffset(offsetof(CDetailDoodadInst, m_link));
+    this->visDetailDoodadList.SetLinkOffset(offsetof(CDetailDoodadInst, link));
     this->visMapObjDefGroupList.SetLinkOffset(offsetof(CMapObjDefGroup, visLink));
-    this->visMapObjDefGroupLiquidList.SetLinkOffset(offsetof(CMapObjDefGroup, m_liquidLink));
-    this->visEntityList.SetLinkOffset(offsetof(CMapEntity, m_sortEntryLink));
-    this->nonVisEntityList.SetLinkOffset(offsetof(CMapEntity, m_sortEntryLink));
+    this->visMapObjDefGroupLiquidList.SetLinkOffset(offsetof(CMapObjDefGroup, liquidLink));
+    this->visEntityList.SetLinkOffset(offsetof(CMapEntity, sortEntryLink));
+    this->nonVisEntityList.SetLinkOffset(offsetof(CMapEntity, sortEntryLink));
     this->visOccluderList.SetLinkOffset(offsetof(CWorldOccluder, m_link));
-    this->visLowDetailAreaList.SetLinkOffset(offsetof(CMapAreaLow, m_horizonLink));
-    this->visLowDetailMapObjDefList.SetLinkOffset(offsetof(CMapObjDef, m_visLink));
+    this->visLowDetailAreaList.SetLinkOffset(offsetof(CMapAreaLow, horizonLink));
+    this->visLowDetailMapObjDefList.SetLinkOffset(offsetof(CMapObjDef, visLink));
 }
 
 // VERIFY: 4e2f336e manual
@@ -4374,7 +4374,7 @@ void CWorldScene::CullSortTable(CRect* rect) {
     CWorldScene::frustumStack[CWorldScene::frustumIndex] = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];
     CWorldScene::FrustumSet(rect);
 
-    CSortEntry* entry = CWorldScene::sortTable.m_table;
+    CSortEntry* entry = CWorldScene::sortTable.table;
 
     for (uint32_t i = 0; i < 64; i++) {
         CWorldScene::CullChunks(entry, i);
@@ -4477,7 +4477,7 @@ int32_t World::QueryObjectVisible(CMapEntity* entity) {
     }
 
     STORM_ASSERT(entity->GetType() & CMapBaseObj::Type_Entity);
-    return entity->m_culled == CMapStaticEntity::CULL_VISIBLE;
+    return entity->culled == CMapStaticEntity::CULL_VISIBLE;
 }
 
 // VERIFY: 839ab621 auto
@@ -4489,7 +4489,7 @@ void World::TickObject(CMapEntity* entity) {
 // VERIFY: 8b1b26ac manual
 // OFFSET: 0x0077F2F0
 void World::ObjectSetHidden(CMapEntity* entity, BOOL hidden) {
-    entity->m_staticFlags = (entity->m_staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN) | ((hidden & 1) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN : 0u);
+    entity->staticFlags = (entity->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN) | ((hidden & 1) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN : 0u);
 }
 
 // VERIFY: 8e291dc6 manual
@@ -4503,7 +4503,7 @@ int32_t World::Intersect(const C3Vector& start, const C3Vector& end, C3Vector* h
 // VERIFY: e6c442dd manual
 // OFFSET: 0x00792E60
 void CWorldScene::AddEntityToSortTable(CMapEntity* entity) {
-    uint32_t flags = entity->m_staticFlags;
+    uint32_t flags = entity->staticFlags;
 
     if ((flags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER) && !entity->model->m_attachList) {
         CWorldScene::sortTable.nonVisEntityList.LinkToTail(entity);
@@ -4511,9 +4511,9 @@ void CWorldScene::AddEntityToSortTable(CMapEntity* entity) {
     }
 
     C3Vector corner = C3Vector(0.0f, 0.0f, 0.0f);
-    CWorldScene::GetNearestCornerToCamera(&entity->m_bbox, &corner);
-    entity->m_culled = CMapStaticEntity::CULL_UNTESTED;
-    entity->m_distanceToCamera = CWorldScene::camPlane.n.x * corner.x + CWorldScene::camPlane.n.y * corner.y + CWorldScene::camPlane.n.z * corner.z + CWorldScene::camPlane.d;
+    CWorldScene::GetNearestCornerToCamera(&entity->bbox, &corner);
+    entity->culled = CMapStaticEntity::CULL_UNTESTED;
+    entity->distanceToCamera = CWorldScene::camPlane.n.x * corner.x + CWorldScene::camPlane.n.y * corner.y + CWorldScene::camPlane.n.z * corner.z + CWorldScene::camPlane.d;
 
     if (flags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE) {
         CWorldScene::sortTable.nonVisEntityList.LinkToTail(entity);
@@ -4531,7 +4531,7 @@ void CWorldScene::AddEntityToSortTable(CMapEntity* entity) {
         }
     }
 
-    CWorldScene::sortTable.m_table[bucket].entityList.LinkToHead(entity);
+    CWorldScene::sortTable.table[bucket].entityList.LinkToHead(entity);
 }
 
 // VERIFY: a1012270 manual
@@ -4562,54 +4562,54 @@ void CWorldScene::SetCameraTarget(CMapEntity* entity, WOWGUID transportGuid) {
 void CMap::UpdateEntity(CMapEntity* entity) {
     STORM_ASSERT(s_entityCanLink);
     STORM_ASSERT(entity);
-    entity->m_staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_UPDATE_CLEAR_MASK;
-    entity->m_flags = static_cast<MapObjFlag>((entity->m_flags & ~(MAPOBJ_FLAG_UNPLACED | MAPOBJ_FLAG_INTERIOR | MAPOBJ_FLAG_EXTERIOR)) | MAPOBJ_FLAG_UNPLACED);
+    entity->staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_UPDATE_CLEAR_MASK;
+    entity->flags = static_cast<MapObjFlag>((entity->flags & ~(MAPOBJ_FLAG_UNPLACED | MAPOBJ_FLAG_INTERIOR | MAPOBJ_FLAG_EXTERIOR)) | MAPOBJ_FLAG_UNPLACED);
     CMap::LinkStaticEntity(entity);
 
-    if (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE) {
+    if (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE) {
         entity->UpdateMapObjLiquid();
     } else {
         int32_t lqWhich;
         int32_t unknown4;
 
-        if (CMap::QueryLiquidStatus(&entity->m_position, &lqWhich, &entity->m_liquidHeight, &unknown4, 1)) {
-            entity->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_IN_LIQUID;
+        if (CMap::QueryLiquidStatus(&entity->position, &lqWhich, &entity->liquidHeight, &unknown4, 1)) {
+            entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_IN_LIQUID;
 
-            if (entity->m_liquidHeight <= entity->m_bbox.t.z) {
-                entity->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP;
+            if (entity->liquidHeight <= entity->bbox.t.z) {
+                entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP;
             } else {
-                entity->m_staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP;
+                entity->staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP;
             }
 
             STORM_ASSERT(static_cast<uint32_t>(lqWhich) < 65536); // 12213: "lqWhich < 65536"
-            entity->m_liquidType = static_cast<uint16_t>(lqWhich);
+            entity->liquidType = static_cast<uint16_t>(lqWhich);
         }
     }
 
-    if (!(entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS) && (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP) && entity->m_liquidHeight + 0.01f > entity->m_position.z) {
+    if (!(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS) && (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP) && entity->liquidHeight + 0.01f > entity->position.z) {
         uint32_t areaId;
 
         if (CMap::QueryAreaId(entity, areaId)) {
-            const LiquidTypeRec* liquid = GetLiquidTypeRecForArea(areaId, entity->m_liquidType);
+            const LiquidTypeRec* liquid = GetLiquidTypeRecForArea(areaId, entity->liquidType);
 
-            if (liquid && ((liquid->m_flags & LIQUID_TYPE_FLAG_WATER_WALKING) || entity->m_liquidHeight > entity->m_position.z)) {
-                entity->m_staticFlags = (entity->m_staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_RIPPLES) | ((liquid->m_flags & LIQUID_TYPE_FLAG_RIPPLE) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_RIPPLES : 0u);
-                entity->m_staticFlags = (entity->m_staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SPLASHES) | ((liquid->m_flags & LIQUID_TYPE_FLAG_SPLASH) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SPLASHES : 0u);
+            if (liquid && ((liquid->m_flags & LIQUID_TYPE_FLAG_WATER_WALKING) || entity->liquidHeight > entity->position.z)) {
+                entity->staticFlags = (entity->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_RIPPLES) | ((liquid->m_flags & LIQUID_TYPE_FLAG_RIPPLE) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_RIPPLES : 0u);
+                entity->staticFlags = (entity->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SPLASHES) | ((liquid->m_flags & LIQUID_TYPE_FLAG_SPLASH) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SPLASHES : 0u);
             }
         }
     }
 
-    if (entity->m_flags & MAPOBJ_FLAG_INTERIOR) {
-        if (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_BLEND_OUTDOOR_LIGHT) {
-            entity->m_targetDiffuseLightScale = (2.5f - 1.0f) * (entity->m_m2DiffuseColor.a * ONE_OVER_255) + 1.0f;
+    if (entity->flags & MAPOBJ_FLAG_INTERIOR) {
+        if (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_BLEND_OUTDOOR_LIGHT) {
+            entity->targetDiffuseLightScale = (2.5f - 1.0f) * (entity->m2DiffuseColor.a * ONE_OVER_255) + 1.0f;
         } else {
-            entity->m_targetDiffuseLightScale = 1.0f;
+            entity->targetDiffuseLightScale = 1.0f;
         }
 
         return;
     }
 
-    C3Vector ambient = CMap::s_mapLight->m_light.m_ambColor;
+    C3Vector ambient = CMap::s_mapLight->light.m_ambColor;
     float b = ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f;
     float g = ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f;
     float r = ambient.x > 0.0f ? (ambient.x < 1.0f ? 255.0f * ambient.x + 0.5f : 255.0f) : 0.0f;
@@ -4618,13 +4618,13 @@ void CMap::UpdateEntity(CMapEntity* entity) {
     color.b = static_cast<uint8_t>(static_cast<int32_t>(b));
     color.g = static_cast<uint8_t>(static_cast<int32_t>(g));
     color.r = static_cast<uint8_t>(static_cast<int32_t>(r));
-    entity->m_targetAmbientColor = color;
+    entity->targetAmbientColor = color;
 
-    if (CShadowCache::GetShadowMode() > 1 || (entity->m_flags & MAPOBJ_FLAG_IN_MAPOBJ) || !CMap::QueryShadow(&entity->m_position)) {
-        entity->m_targetDiffuseLightScale = 2.5f;
+    if (CShadowCache::GetShadowMode() > 1 || (entity->flags & MAPOBJ_FLAG_IN_MAPOBJ) || !CMap::QueryShadow(&entity->position)) {
+        entity->targetDiffuseLightScale = 2.5f;
     } else {
-        entity->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_SHADOWED;
-        entity->m_targetDiffuseLightScale = dirLightScaleAmount;
+        entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_SHADOWED;
+        entity->targetDiffuseLightScale = dirLightScaleAmount;
     }
 }
 
@@ -4652,11 +4652,11 @@ void CWorldScene::RenderEntitys() {
 
     while (entity) {
         CMapEntity* next = CWorldScene::sortTable.visEntityList.Next(entity);
-        entity->m_sortEntryLink.Unlink();
+        entity->sortEntryLink.Unlink();
 
         if (entity->model) {
             if (entity->model->IsLoaded(0, 1)) {
-                CWorldScene::CullModelSplitBody(entity->model, entity->m_splitBodyBone, (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER) != 0);
+                CWorldScene::CullModelSplitBody(entity->model, entity->splitBodyBone, (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER) != 0);
             } else if (streaming) {
                 entity->model->LinkToAsyncHead(0);
             }
@@ -4664,18 +4664,18 @@ void CWorldScene::RenderEntitys() {
 
         CM2Model* model = entity->model;
 
-        if (model && model->IsLoaded(0, 0) && !(entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN)) {
-            CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(WOWGUID{ entity->m_funcParam64 }, TYPE_UNIT, __FILE__, __LINE__));
+        if (model && model->IsLoaded(0, 0) && !(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN)) {
+            CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(WOWGUID{ entity->funcParam64 }, TYPE_UNIT, __FILE__, __LINE__));
 
             if (!unit) {
-                if (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_CAST_BLOB_SHADOW) {
+                if (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_CAST_BLOB_SHADOW) {
                     M2SequenceInfo info;
                     info.Clear();
                     model->GetSequenceInfo(ANIM_STAND, 0, info);
                     CWorldScene::RequestModelStreaming(model, &info.m_bounds);
                 }
             } else {
-                if ((entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_CAST_BLOB_SHADOW) && unit->m_unit->m_standState != UNIT_SUBMERGED) {
+                if ((entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_CAST_BLOB_SHADOW) && unit->m_unit->m_standState != UNIT_SUBMERGED) {
                     CAaBox standBox = unit->GetStandBox();
                     CWorldScene::RequestModelStreaming(model, &standBox);
                 }
@@ -4704,7 +4704,7 @@ uint32_t World::TriDataToFacetData(void* unused, FacetData* facets, WOWGUID guid
         const World::TriData::Batch& batch = World::TriData::GetBatch(b);
         const uint16_t* indices = batch.vertexIndices;
 
-        for (uint32_t f = 0; f < batch.m_faceCount; f++, indices += 3) {
+        for (uint32_t f = 0; f < batch.faceCount; f++, indices += 3) {
             CFacet* facet = facets->facets.New();
             const C3Vector& a = batch.GetVertex(indices[0]);
             const C3Vector& b1 = batch.GetVertex(indices[1]);
@@ -4714,7 +4714,7 @@ uint32_t World::TriDataToFacetData(void* unused, FacetData* facets, WOWGUID guid
             float nx = e1.y * e2.z - e1.z * e2.y;
             float ny = e1.z * e2.x - e2.z * e1.x;
             float nz = e1.x * e2.y - e2.x * e1.y;
-            const C44Matrix& m = *batch.m_matrix;
+            const C44Matrix& m = *batch.matrix;
             facet->plane.n.x = m.c0 * nz + m.b0 * ny + m.a0 * nx;
             facet->plane.n.y = m.c1 * nz + m.b1 * ny + m.a1 * nx;
             facet->plane.n.z = nx * m.a2 + (ny * m.b2 + nz * m.c2);
@@ -4973,7 +4973,7 @@ int32_t World::QueryAreaIdAtPosition(const C3Vector* position, int32_t* areaId) 
 
     if ((!hitTerrain || (hitObject && objectDistance <= terrainDistance)) && hitObject) {
         CMapObjGroup* group = mapObjDef->mapObj->GetGroup(mapObjDefGroup->groupNum, 0);
-        WMOAreaTableRec* rec = GetWMOAreaRec(mapObjDef->mapObj->m_header->m_wmoID, mapObjDef->m_nameSet, group->m_wmoGroupId);
+        WMOAreaTableRec* rec = GetWMOAreaRec(mapObjDef->mapObj->header->wmoID, mapObjDef->nameSet, group->wmoGroupId);
 
         if (rec && rec->m_areaTableID) {
             *areaId = rec->m_areaTableID;
@@ -5012,7 +5012,7 @@ double World::GetFramerate() {
 // OFFSET: 0x0077F2C0
 void World::ObjectSetUpdateCallback(CMapEntity* entity, int32_t (*func)(void*, uint32_t, uint64_t, uintptr_t), void* param) {
     entity->m_func = func;
-    entity->m_funcParam = param;
+    entity->funcParam = param;
 }
 
 // VERIFY: e0c34576 manual
@@ -5022,44 +5022,44 @@ CMapEntity* CMap::ObjectCreateStatic(CM2Model* model, const C44Matrix& matrix, M
 
     CMapEntity* entity = CMap::AllocEntity(0);
     entity->AddType(CMapBaseObj::Type_UserCreated);
-    entity->m_staticFlags = (entity->m_staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STATIC_CREATE_CLEAR_MASK) | MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE;
-    entity->m_flags = MAPOBJ_FLAG_UNPLACED;
+    entity->staticFlags = (entity->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STATIC_CREATE_CLEAR_MASK) | MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE;
+    entity->flags = MAPOBJ_FLAG_UNPLACED;
     entity->m_func = nullptr;
     entity->unused_00B4 = 0;
-    C3Vector ambient = CMap::s_mapLight->m_light.m_ambColor;
+    C3Vector ambient = CMap::s_mapLight->light.m_ambColor;
     CImVector color;
     color.b = static_cast<uint8_t>(static_cast<int32_t>(ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.g = static_cast<uint8_t>(static_cast<int32_t>(ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.r = static_cast<uint8_t>(static_cast<int32_t>(ambient.x > 0.0f ? (ambient.x < 1.0f ? ambient.x * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.a = 0xFF;
-    entity->m_targetAmbientColor = color;
-    entity->m_m2AmbientColor = color;
-    entity->m_funcParam32 = param32;
+    entity->targetAmbientColor = color;
+    entity->m2AmbientColor = color;
+    entity->funcParam32 = param32;
     entity->model = model;
-    entity->m_sphere.c.x = matrix.d0;
-    entity->m_sphere.c.y = matrix.d1;
-    entity->m_diffuseLightScale = 1.0f;
-    entity->m_sphere.c.z = matrix.d2;
-    entity->m_targetDiffuseLightScale = 1.0f;
-    entity->m_sphere.r = 0.0f;
-    entity->visCenter = entity->m_sphere.c;
-    ambient = CMap::s_mapLight->m_light.m_ambColor;
+    entity->sphere.c.x = matrix.d0;
+    entity->sphere.c.y = matrix.d1;
+    entity->diffuseLightScale = 1.0f;
+    entity->sphere.c.z = matrix.d2;
+    entity->targetDiffuseLightScale = 1.0f;
+    entity->sphere.r = 0.0f;
+    entity->visCenter = entity->sphere.c;
+    ambient = CMap::s_mapLight->light.m_ambColor;
     color.b = static_cast<uint8_t>(static_cast<int32_t>(ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.g = static_cast<uint8_t>(static_cast<int32_t>(ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.r = static_cast<uint8_t>(static_cast<int32_t>(ambient.x > 0.0f ? (ambient.x < 1.0f ? ambient.x * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.a = 0xFF;
-    entity->m_targetAmbientColor = color;
-    entity->m_m2AmbientColor = color;
-    entity->m_scale = sqrtf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
-    entity->m_position.x = matrix.d0;
-    entity->m_position.y = matrix.d1;
-    entity->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE;
-    entity->m_position.z = matrix.d2;
+    entity->targetAmbientColor = color;
+    entity->m2AmbientColor = color;
+    entity->scale = sqrtf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
+    entity->position.x = matrix.d0;
+    entity->position.y = matrix.d1;
+    entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE;
+    entity->position.z = matrix.d2;
     CMap::LinkStaticEntity(entity);
 
     if (entity->model) {
         if (!SStrCmpI(s_invisibleStalkerModel, model->m_shared->m_fileNameWithoutPath, STORM_MAX_STR)) {
-            entity->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER;
+            entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER;
         }
 
         entity->model->m_lightingCallback = CMapStaticEntity::ModelLightingCallback;
@@ -5068,7 +5068,7 @@ CMapEntity* CMap::ObjectCreateStatic(CM2Model* model, const C44Matrix& matrix, M
     }
 
     entity->m_func = func;
-    entity->m_funcParam = funcParam;
+    entity->funcParam = funcParam;
     return entity;
 }
 
@@ -5079,45 +5079,45 @@ CMapEntity* CMap::ObjectCreateStaticEx(CM2Model* model, const C44Matrix& matrix,
 
     CMapEntity* entity = CMap::AllocEntity(0);
     entity->AddType(CMapBaseObj::Type_StaticEntityEx);
-    entity->m_staticFlags = (entity->m_staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STATIC_EX_CREATE_CLEAR_MASK) | MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE;
+    entity->staticFlags = (entity->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STATIC_EX_CREATE_CLEAR_MASK) | MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE;
     entity->m_func = nullptr;
     entity->unused_00B4 = 0;
-    entity->m_flags = MAPOBJ_FLAG_UNPLACED;
-    C3Vector ambient = CMap::s_mapLight->m_light.m_ambColor;
+    entity->flags = MAPOBJ_FLAG_UNPLACED;
+    C3Vector ambient = CMap::s_mapLight->light.m_ambColor;
     CImVector color;
     color.b = static_cast<uint8_t>(static_cast<int32_t>(ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.g = static_cast<uint8_t>(static_cast<int32_t>(ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.r = static_cast<uint8_t>(static_cast<int32_t>(ambient.x > 0.0f ? (ambient.x < 1.0f ? ambient.x * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.a = 0xFF;
-    entity->m_targetAmbientColor = color;
-    entity->m_m2AmbientColor = color;
-    entity->m_flags = MAPOBJ_FLAG_UNPLACED;
-    entity->m_funcParam32 = param32;
-    entity->m_funcParam64 = param64;
+    entity->targetAmbientColor = color;
+    entity->m2AmbientColor = color;
+    entity->flags = MAPOBJ_FLAG_UNPLACED;
+    entity->funcParam32 = param32;
+    entity->funcParam64 = param64;
     entity->model = model;
-    entity->m_sphere.c.x = matrix.d0;
-    entity->m_sphere.c.y = matrix.d1;
-    entity->m_diffuseLightScale = 1.0f;
-    entity->m_sphere.c.z = matrix.d2;
-    entity->m_targetDiffuseLightScale = 1.0f;
-    entity->m_sphere.r = 0.0f;
-    entity->visCenter = entity->m_sphere.c;
-    ambient = CMap::s_mapLight->m_light.m_ambColor;
+    entity->sphere.c.x = matrix.d0;
+    entity->sphere.c.y = matrix.d1;
+    entity->diffuseLightScale = 1.0f;
+    entity->sphere.c.z = matrix.d2;
+    entity->targetDiffuseLightScale = 1.0f;
+    entity->sphere.r = 0.0f;
+    entity->visCenter = entity->sphere.c;
+    ambient = CMap::s_mapLight->light.m_ambColor;
     color.b = static_cast<uint8_t>(static_cast<int32_t>(ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.g = static_cast<uint8_t>(static_cast<int32_t>(ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.r = static_cast<uint8_t>(static_cast<int32_t>(ambient.x > 0.0f ? (ambient.x < 1.0f ? ambient.x * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.a = 0xFF;
-    entity->m_targetAmbientColor = color;
-    entity->m_m2AmbientColor = color;
-    entity->m_scale = sqrtf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
-    entity->m_position.x = matrix.d0;
-    entity->m_position.y = matrix.d1;
-    entity->m_position.z = matrix.d2;
+    entity->targetAmbientColor = color;
+    entity->m2AmbientColor = color;
+    entity->scale = sqrtf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
+    entity->position.x = matrix.d0;
+    entity->position.y = matrix.d1;
+    entity->position.z = matrix.d2;
     CMap::LinkStaticEntity(entity);
 
     if (entity->model) {
         if (!SStrCmpI(s_invisibleStalkerModel, model->m_shared->m_fileNameWithoutPath, STORM_MAX_STR)) {
-            entity->m_staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER;
+            entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INVISIBLE_STALKER;
         }
 
         entity->model->m_lightingCallback = CMapStaticEntity::ModelLightingCallback;
@@ -5126,7 +5126,7 @@ CMapEntity* CMap::ObjectCreateStaticEx(CM2Model* model, const C44Matrix& matrix,
     }
 
     entity->m_func = func;
-    entity->m_funcParam = funcParam;
+    entity->funcParam = funcParam;
     return entity;
 }
 
@@ -5211,7 +5211,7 @@ void CWorldScene::RenderHorizon() {
     for (CMapAreaLow* area = CWorldScene::sortTable.visLowDetailAreaList.Head(); area; area = nextArea) {
         nextArea = CWorldScene::sortTable.visLowDetailAreaList.Next(area);
         CMap::RenderLowDetail(area);
-        area->m_horizonLink.Unlink();
+        area->horizonLink.Unlink();
     }
 
     uint32_t groupListCount = 0;
@@ -5223,13 +5223,13 @@ void CWorldScene::RenderHorizon() {
         CMapObj* mapObj = def->mapObj;
         nextDef = CWorldScene::sortTable.visLowDetailMapObjDefList.Next(def);
 
-        for (int32_t i = 0; i < mapObj->m_groupInfoCount; i++) {
+        for (int32_t i = 0; i < mapObj->groupInfoCount; i++) {
             if (mapObj->IsGroupLoaded(i)) {
                 CMapObjGroup* group = mapObj->GetGroup(i, 0);
 
-                if (group->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) {
+                if (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) {
                     groups[groupListCount] = group;
-                    matrices[groupListCount] = &def->m_mat;
+                    matrices[groupListCount] = &def->mat;
                     groupListCount++;
                     STORM_ASSERT(groupListCount < 256);
                 }
@@ -5238,14 +5238,14 @@ void CWorldScene::RenderHorizon() {
             }
         }
 
-        def->m_visLink.Unlink();
+        def->visLink.Unlink();
     }
 
     if (groupListCount) {
         DayNight::DNInfo* info = DayNight::GetInfo();
         GxRsSet(GxRs_FogStart, 0.0f);
         GxRsSet(GxRs_FogEnd, 1.0f);
-        GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&info->m_fog.m_color));
+        GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&info->fog.color));
         GxRsSet(GxRs_Fog, 1);
         GxRsSet(GxRs_Lighting, 0);
         int32_t white = -1;
@@ -5264,9 +5264,9 @@ void World::ObjectSetRenderEnabled(CMapBaseObj* baseObj, BOOL enable) {
     STORM_ASSERT(baseObj);
 
     if (enable) {
-        baseObj->m_flags = static_cast<MapObjFlag>(baseObj->m_flags & ~MAPOBJ_FLAG_DISABLED);
+        baseObj->flags = static_cast<MapObjFlag>(baseObj->flags & ~MAPOBJ_FLAG_DISABLED);
     } else {
-        baseObj->m_flags = static_cast<MapObjFlag>(baseObj->m_flags | MAPOBJ_FLAG_DISABLED);
+        baseObj->flags = static_cast<MapObjFlag>(baseObj->flags | MAPOBJ_FLAG_DISABLED);
     }
 
     if (!(baseObj->GetType() & CMapBaseObj::Type_MapObjDef)) {
@@ -5309,11 +5309,11 @@ int32_t World::QueryGroundType(CMapEntity* entity, int32_t* groundType) {
     }
 
     STORM_ASSERT(entity->GetType() & CMapBaseObj::Type_Entity);
-    if (entity->m_groundType == -1) {
+    if (entity->groundType == -1) {
         return 0;
     }
 
-    *groundType = entity->m_groundType;
+    *groundType = entity->groundType;
     return 1;
 }
 
@@ -5362,9 +5362,9 @@ void World::ObjectSetMoveable(CMapEntity* baseObj, int32_t moveable) {
     STORM_ASSERT(baseObj);
 
     if (moveable) {
-        baseObj->m_flags = static_cast<MapObjFlag>(baseObj->m_flags | MAPOBJ_FLAG_PROJ_TEX);
+        baseObj->flags = static_cast<MapObjFlag>(baseObj->flags | MAPOBJ_FLAG_PROJ_TEX);
     } else {
-        baseObj->m_flags = static_cast<MapObjFlag>(baseObj->m_flags & ~MAPOBJ_FLAG_PROJ_TEX);
+        baseObj->flags = static_cast<MapObjFlag>(baseObj->flags & ~MAPOBJ_FLAG_PROJ_TEX);
     }
 }
 
@@ -5429,7 +5429,7 @@ void CGObject_C::PrepareToFadeInt(CMapEntity* entity, float alpha, uint64_t tran
         return;
     }
 
-    if (!entity->model || !entity->model->IsDrawable(0, 0) || alpha < 0.01f || (entity->m_staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN)) {
+    if (!entity->model || !entity->model->IsDrawable(0, 0) || alpha < 0.01f || (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN)) {
         World::ObjectDestroy(entity);
         return;
     }
@@ -5460,7 +5460,7 @@ void CGObject_C::PrepareToFadeInt(CMapEntity* entity, float alpha, uint64_t tran
 
     s_fadeoutList.LinkToTail(fadeout);
     entity->m_func = ObjectFadeoutCallback;
-    entity->m_funcParam = entity;
+    entity->funcParam = entity;
 }
 
 // VERIFY: 9ca78c2b auto
@@ -5483,8 +5483,8 @@ int32_t World::QueryOutdoors(CMapEntity* entity) {
     CMapObjGroup* mapObjGroup = nullptr;
 
     if (entity->GetMapObjAndGroup(mapObjDef, mapObj, mapObjDefGroup, mapObjGroup, 0)) {
-        int32_t outdoors = (mapObjGroup->m_flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) != 0;
-        WMOAreaTableRec* rec = GetWMOAreaRec(mapObj->m_header->m_wmoID, mapObjDef->m_nameSet, mapObjGroup->m_wmoGroupId);
+        int32_t outdoors = (mapObjGroup->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) != 0;
+        WMOAreaTableRec* rec = GetWMOAreaRec(mapObj->header->wmoID, mapObjDef->nameSet, mapObjGroup->wmoGroupId);
 
         if (!rec) {
             return outdoors;
@@ -5497,7 +5497,7 @@ int32_t World::QueryOutdoors(CMapEntity* entity) {
         return (rec->m_flags & WMO_AREA_FLAG_FORCE_INDOORS) ? 0 : outdoors;
     }
 
-    int32_t areaId = CMap::QueryAreaIdTerrain(&entity->m_position);
+    int32_t areaId = CMap::QueryAreaIdTerrain(&entity->position);
     AreaTableRec* area = g_areaTableDB.GetRecord(areaId);
 
     if (!area || (area->m_flags & AREA_FLAG_FORCE_OUTDOORS)) {
@@ -5517,7 +5517,7 @@ CMapBaseObj* CWorld::ObjectCreate(const char* name, const C3Vector& position, fl
     if (extension && !SStrCmpI(extension, ".wmo", STORM_MAX_STR)) {
         CMapObjDef* mapObjDef = CMap::CreateMapObjDef(name, &position, facing, waitLoad, doodadSetCount, doodadSets, radius, id);
         STORM_ASSERT(mapObjDef);
-        mapObjDef->m_objectGuid.m_guid = guid;
+        mapObjDef->objectGuid.m_guid = guid;
         CMapBaseObjLink* link = CMap::AllocBaseObjLink(mapObjDef);
         link->ref = nullptr;
         CMap::mapObjDefLinkList.LinkToTail(link);
@@ -5534,8 +5534,8 @@ CMapBaseObj* CWorld::ObjectCreate(const char* name, const C3Vector& position, fl
 
     CMapDoodadDef* doodadDef = CMap::CreateDoodadDef(name, &position, facing, waitLoad);
     STORM_ASSERT(doodadDef);
-    doodadDef->m_staticFlags |= (MAP_STATIC_FLAGS::MAP_STATIC_FLAG_EXTERNAL | MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS);
-    doodadDef->m_collisionGuid.m_guid = guid;
+    doodadDef->staticFlags |= (MAP_STATIC_FLAGS::MAP_STATIC_FLAG_EXTERNAL | MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS);
+    doodadDef->collisionGuid.m_guid = guid;
 
     if (snap) {
         CMap::SnapBaseObjToSubChunk(doodadDef, &position, facing);
