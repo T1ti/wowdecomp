@@ -626,20 +626,16 @@ class CWorld {
     static float s_unk_CD7758;
 
     static void Render(const C3Vector& cameraPos, float time);
-    static int32_t bShowSimpleDoodads;
-    static int32_t bLoadSimpleDoodads;
     static Particulate* particulate;
     static int32_t s_waterRipples;
     static int32_t shadowMipLevel;
     static int32_t s_worldPoolUsage;
     static uint32_t maxLights;
     static int32_t terrainAlphaBitDepth;
-    static int32_t enableLayerCnt;
     static float farFog;
     static int32_t detailDoodadAlphaRef;
     static int32_t detailDoodadTest;
     static WorldStatus status;
-    static int32_t chunkCnt;
     static int32_t frameCnt;
     static int32_t s_elapsedTicks;
     static float s_elapsedTimeSec;
@@ -651,7 +647,6 @@ class CWorld {
     static CiRect chunkRect;
     static CiRect gbChunkRect;
     static CiRect gbChunkRectOld;
-    static uint32_t shadowColor;
     static float detailDoodadDist;
     static CTexture* shadowModTexture;
 
@@ -715,6 +710,11 @@ class CWorld {
     static int32_t ConsoleCommand_ShowSimpleDoodads(const char* command, const char* arguments);
     static int32_t ConsoleCommand_WaterParticulates(const char* command, const char* arguments);
     static int32_t ConsoleCommand_WaterRipples(const char* command, const char* arguments);
+    static int32_t bShowSimpleDoodads;
+    static int32_t bLoadSimpleDoodads;
+    static int32_t enableLayerCnt;
+    static int32_t chunkCnt;
+    static uint32_t shadowColor;
 };
 
 extern float s_viewerLiquidDepth;

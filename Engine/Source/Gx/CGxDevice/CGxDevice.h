@@ -249,7 +249,6 @@ class CGxDevice {
     virtual void DeviceUnk82() = 0;
     virtual void DeviceUnk83(uint32_t a, uint32_t b) = 0;
 
-    static HSLOG m_log;
     static C2iVector s_clientAdjust;
     static const char* s_pixelShaderTargetNames[GxShPS_Last];
     static const char* s_vertexShaderTargetNames[GxShVS_Last];
@@ -258,7 +257,6 @@ class CGxDevice {
     static CGxShader* s_uiVertexShader[2];
     static ShadowConstants s_shadowConstants[2];
     static uint32_t s_alphaRef[12];
-    static const uint32_t s_texFormatBitDepth[GxTexFormats_Last];
     static const uint32_t s_texFormatBlockSize[GxTexFormats_Last];
     static const uint32_t s_texFormatBytesPerBlock[GxTexFormats_Last];
     static uint32_t m_logBytes;
@@ -364,6 +362,10 @@ class CGxDevice {
 
     private:
     void IRsInit();
+
+    protected:
+    static HSLOG m_log;
+    static const uint32_t s_texFormatBitDepth[GxTexFormats_Last];
 };
 
 extern CGxDevice* g_theGxDevicePtr;

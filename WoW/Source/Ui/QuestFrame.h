@@ -65,9 +65,7 @@ class CGQuestInfo {
     static int32_t m_rewardFactionList[MAX_QUEST_REWARD_FACTIONS];
     static int32_t m_rewardFactionAmounts[MAX_QUEST_REWARD_FACTIONS];
     static BOOL IsLowLevel(int32_t level);
-    static QUEST_STATE m_state;
     static int32_t m_currentQuest;
-    static int32_t m_autoLaunched;
     static int32_t m_lastChosenItem;
     static float m_rewardHonorMultiplier;
     static int32_t m_rewardSpell;
@@ -130,13 +128,17 @@ class CGQuestInfo {
     static const QuestGiverQuest& GetQuestInProgress(uint32_t index) { return m_inProgressQuests[index]; } // (inferred)
 
     private:
-    static int32_t m_numQuests;
-    static int32_t m_numInProgress;
     static QuestGiverQuest m_availableQuests[QUESTGIVER_MAX_QUEST_COUNT];
     static QuestGiverQuest m_inProgressQuests[QUESTGIVER_MAX_QUEST_COUNT];
     static void ClearQuestItems();
     static int32_t m_responseSent;
     static int32_t m_startQuestCheat;
+
+    protected:
+    static QUEST_STATE m_state;
+    static int32_t m_autoLaunched;
+    static int32_t m_numQuests;
+    static int32_t m_numInProgress;
 };
 struct lua_State;
 

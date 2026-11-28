@@ -137,16 +137,18 @@ class CGPetInfo {
     private:
     friend PetAction* GetPetAction(uint32_t index); // Access inferred from the slot lookup.
     friend int32_t Packet_SMSG_PET_SPELLS(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg); // Access inferred from the action table reset.
-    static PetAction m_actions[NUM_PET_ACTION_SLOTS];
     static uint8_t m_comboPoints;
     static WOWGUID m_comboTarget;
-    static WOWGUID m_pet;
     static uint32_t m_petBarState;
-    static uint32_t m_expirationTime;
 
     public:
     static void SetPetMode(uint32_t mode);
     static void SetPetOrders(uint32_t orders);
+
+    protected:
+    static PetAction m_actions[NUM_PET_ACTION_SLOTS];
+    static WOWGUID m_pet;
+    static uint32_t m_expirationTime;
 };
 
 void PetInfoRegisterScriptFunctions();

@@ -41,7 +41,6 @@ struct LootSlot {
 
 class CGLootInfo {
     public:
-    static uint32_t m_itemsPending;
     static LOOT_ACQUIRE m_lootAcquire;
     static LootSlot m_slots[NUM_LOOT_SLOTS];
     static int32_t m_coins;
@@ -69,6 +68,7 @@ class CGLootInfo {
 
     protected:
     static void LootButtonItemStatsCallback(int32_t id, const WOWGUID& guid, void* param, bool success);
+    static uint32_t m_itemsPending;
 };
 
 class CGLootWindow {

@@ -31,13 +31,14 @@ class CStringManager {
     /* 0000 */ char* m_buckets[521];
     /* 0824 */ CStringMemory m_memory;
 
-    static CStringManager* s_stringManager;
-
     static void DestroyManager();
     static CStringManager* Get();
 
     CStringManager();
     const char* Add(const char* str);
+
+    protected:
+    static CStringManager* s_stringManager;
 };
 
 #endif

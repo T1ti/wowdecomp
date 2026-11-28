@@ -21,7 +21,6 @@ class CDetailDoodadInst;
 class CTexture;
 
 class CDetailDoodad {
-    private:
     struct SShaderConstants;
     friend class CDetailDoodadInstBatch;
 
@@ -31,7 +30,6 @@ class CDetailDoodad {
     static void UpdateAlphaRampTexture(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
     static void SetPixelShader(uint32_t shadow);
 
-    static CGxTex* alphaRampTexture;
     static int32_t s_bUseShaders;
     static uint32_t* s_instHeap;
     static CGxShader* s_pixelShader[8];
@@ -56,6 +54,7 @@ class CDetailDoodad {
     static int32_t LoadModel(uint32_t id);
     static void SetupVertexShader(const C44Matrix& world, uint32_t index);
     static void UpdatePools();
+    static CGxTex* alphaRampTexture;
 };
 
 struct CDetailDoodad::SShaderConstants {

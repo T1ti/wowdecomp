@@ -198,7 +198,6 @@ class CMap {
     static BOOL s_isStreamingMode;
     static bool s_enableTriangleStrips;
     static bool enableSpecular;
-    static bool enablePixelShaders;
     static bool enableVertexShaders;
     static TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > mapObjDefLinkList;
     // Global doodad defs of a WMO-only map: hit-tested in dungeons, purged with the map (name inferred).
@@ -213,7 +212,6 @@ class CMap {
     static CGxShader* pixelShader_Terrain2[32];
     static CGxShader* pixelShader_Terrain1[32];
     static CGxShader* pixelShader_Terrain0[3];
-    static int32_t uniqueId;
     static int32_t oldSelectLightParm;
     static int32_t mapGetFacetsCount;
     static int32_t bspRecurseCount;
@@ -238,9 +236,7 @@ class CMap {
     static int32_t bActive;
     static int32_t bDungeon;
     static BOOL s_useSSE;
-    static int32_t freeCounts[11];
     static float s_liquidAlphaScale;
-    static int32_t counts[11];
     static uint32_t* lightHeap;
     static uint32_t* cacheLightHeap;
     static uint32_t* mapObjGroupHeap;
@@ -258,9 +254,7 @@ class CMap {
     static FVBBList s_vbbList;
     static TSExplicitList<CMapRenderChunk, offsetof(CMapRenderChunk, m_renderChunkLink)> s_mapRenderChunkFreeList;
     static TSExplicitList<CMapChunkBuf, offsetof(CMapChunkBuf, m_link)> s_chunkBufFreeList;
-    static TSList<CMapChunk, TSGetExplicitLink<CMapChunk> > chunkList;
     static TSList<CMapChunk, TSGetExplicitLink<CMapChunk> > mapChunkUpdateList;
-    static TSList<CMapObjDefGroup, TSGetExplicitLink<CMapObjDefGroup> > mapObjDefGroupList;
     static TSList<CMapEntity, TSGetExplicitLink<CMapEntity> > entityList;
     static TSList<CMapLight, TSGetExplicitLink<CMapLight> > lightList;
     // Every prepared ADT area (PrepareArea links, PurgeMaps frees).
@@ -278,7 +272,6 @@ class CMap {
     static uint16_t s_2bitSplatMask[8];
     static uint32_t s_2bitSplatShft[8];
     static TSHashTable<CMapObjDef, HASHKEY_NONE> mapObjDefHash;
-    static TSHashTable<CMapDoodadDef, HASHKEY_DWORD> doodadDefHash;
     static TSExplicitList<CDestructibleProxy, offsetof(CDestructibleProxy, m_link)> destructibleProxies;
     static HASHKEY_NONE s_mapObjDefHashKey;
     static int32_t enableChunkBatching;
@@ -475,6 +468,13 @@ class CMap {
     static void VectorIntersectSX(CiRect& rect);
     static void VectorIntersectDY(C3Vector& start, C3Vector& end, CiRect& cells);
     static void VectorIntersectDX(C3Vector& start, C3Vector& end, CiRect& cells);
+    static bool enablePixelShaders;
+    static int32_t uniqueId;
+    static int32_t freeCounts[11];
+    static int32_t counts[11];
+    static TSList<CMapChunk, TSGetExplicitLink<CMapChunk> > chunkList;
+    static TSList<CMapObjDefGroup, TSGetExplicitLink<CMapObjDefGroup> > mapObjDefGroupList;
+    static TSHashTable<CMapDoodadDef, HASHKEY_DWORD> doodadDefHash;
 };
 
 extern int32_t s_mapId;

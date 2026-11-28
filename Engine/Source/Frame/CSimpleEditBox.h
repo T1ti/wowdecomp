@@ -69,7 +69,6 @@ class CSimpleEditBox : public CSimpleFrame, public CSimpleFontedFrame {
         return s_simpleEditBoxHeap.GetData(0, typeid(CSimpleEditBox).raw_name(), SLOG_OBJECT);
     }
     private:
-    static CSimpleEditBox* s_currentFocus;
     static int32_t s_metatable;
     static int32_t s_objectType;
     static const char* const s_objectTypeName;
@@ -248,6 +247,7 @@ class CSimpleEditBox : public CSimpleFrame, public CSimpleFontedFrame {
     void UpdateVisibleCursor();
     void UpdateVisibleHighlight();
     void UpdateVisibleText();
+    static CSimpleEditBox* s_currentFocus;
 };
 
 #endif

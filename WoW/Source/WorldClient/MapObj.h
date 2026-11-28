@@ -105,9 +105,6 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     bool QueryLighting(uint32_t groupNum, const C3Segment& seg, CImVector* color, uint8_t* flag);
     static TSList<CMapObj, TSGetExplicitLink<CMapObj> > s_asyncLoadQueue;
     static TSList<CMapObjGroup, TSGetExplicitLink<CMapObjGroup> > s_loadedGroups;
-    static TSHashTable<CMapObj, HASHKEY_NONE> mapObjHash;
-    static RENDER_CALLBACK gRenderCallback;
-    static void* gRenderUserParam;
     static int32_t bPoolsDirty;
     static RENDER_MODE s_renderMode;
     static void (CMapObj::*s_renderGroupExterior)(CMapObjGroup* group, uint32_t index);
@@ -292,6 +289,9 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     bool Read(char* fileName);
     void QueryMapObjMinimapGroup(int32_t groupNum, int32_t fromGroup, CAaBox* box, TSStackArray<MINIMAPQUADINFO>* quads, uint32_t maxQuads, int32_t inside, uint32_t flagsMask, uint32_t depth);
     void CreateMaterials();
+    static TSHashTable<CMapObj, HASHKEY_NONE> mapObjHash;
+    static RENDER_CALLBACK gRenderCallback;
+    static void* gRenderUserParam;
 };
 
 struct SMOBatch {

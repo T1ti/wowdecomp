@@ -242,7 +242,6 @@ struct TCPNET {
     static HSLOG s_log;
     static int32_t s_qpcexists;
     static float s_qpctoms;
-    static int32_t s_pumpShutdown;
     static WSARECVPROC s_WSARecv;
     static WSASENDPROC s_WSASend;
     static LPFN_GETACCEPTEXSOCKADDRS s_GetAcceptExSockaddrs;
@@ -278,6 +277,7 @@ struct TCPNET {
     private:
     void IoPump(uint32_t timeout);
     void TcpMakeConn(SOCKET sock, NETEVENTPROC eventProc, void* user, const NETCONNADDR* connAddr, const void* data, uint32_t bytes);
+    static int32_t s_pumpShutdown;
 };
 }
 

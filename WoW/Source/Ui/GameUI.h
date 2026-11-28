@@ -206,9 +206,7 @@ class CGGameUI {
     static int32_t m_threatWarningEnabled;
     static char m_lastErrorMessage[3000];
     static int32_t m_cursorEquipmentSet;
-    static int32_t m_cursorHasAction;
     static int32_t m_cursorVirtualSlot;
-    static int32_t m_cursorVirtualDisplay;
     static uint32_t m_cursorItemSlot;
     static WOWGUID m_lastFriendTarget;
     static int32_t m_cursorSpell;
@@ -243,7 +241,6 @@ class CGGameUI {
     static uint8_t m_loggingIn;
     static CGTooltip* m_gameTooltip;
     static CSimpleFrame* m_UISimpleParent;
-    static int32_t m_screenWidth;
     static int32_t m_screenHeight;
     static BOOL m_inCinematic;
     static WOWGUID m_directionalTarget;
@@ -464,6 +461,9 @@ class CGGameUI {
     private:
     static int32_t OnTerrainClick(const CTerrainClickEvent& evt);
     static int32_t Idle(const void* data, void* param);
+    static int32_t m_cursorHasAction;
+    static int32_t m_cursorVirtualDisplay;
+    static int32_t m_screenWidth;
 };
 
 void EnableFadingScreen(float duration, void (*callback)(void*), void* param);

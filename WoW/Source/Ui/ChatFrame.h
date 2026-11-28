@@ -538,7 +538,6 @@ class CGChat {
 
     static int32_t m_guildRecruitmentMode; // GUILD_RECRUITMENT_MODE
     static int32_t m_areaID;
-    static BOOL m_paused;
     static int32_t m_voiceChatSystemStatus;
     static ChatRecord m_chatHistory[60];
     static uint32_t m_currentChatIndex;
@@ -641,6 +640,9 @@ class CGChat {
     static void Resume();
     static int32_t SetActiveVoiceSession(const char* channel, int32_t type, int32_t index);
     static void UpdateGuildStatus();
+
+    private:
+    static BOOL m_paused;
 };
 
 int32_t StringToChatType(const char* string, int32_t* type);

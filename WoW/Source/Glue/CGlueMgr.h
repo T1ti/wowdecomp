@@ -51,16 +51,10 @@ class CGlueMgr {
     };
 
     static char m_serverAlert[2048];
-    static uint32_t m_queueTime[8];
     static int32_t m_queuePosition[8];
     static MipBits* m_cursorMipBits;
-    static char m_currentScreen[64];
-    static CSimpleTop* m_simpleTop;
     static int32_t m_reload;
-    static BOOL m_initialized;
-    static int32_t m_suspended;
     static int32_t m_disconnectPending;
-    static int32_t m_reconnect;
     static GLUE_IDLE_STATE m_idleState;
     static uint32_t m_matrixChallengeCount;
     static char m_accountName[1280];
@@ -206,6 +200,12 @@ class CGlueMgr {
 
     private:
     static int32_t Idle(const void* data, void* param);
+    static uint32_t m_queueTime[8];
+    static char m_currentScreen[64];
+    static CSimpleTop* m_simpleTop;
+    static BOOL m_initialized;
+    static int32_t m_suspended;
+    static int32_t m_reconnect;
 };
 
 extern const uint8_t InterfaceKey[256];

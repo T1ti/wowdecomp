@@ -8,10 +8,8 @@
 #include "Engine/Source/Services/Types.h"
 
 class CBLPFile {
-    public:
-    static uint8_t s_eightBitAlphaLookup[16];
-    static uint8_t s_oneBitAlphaLookup[2];
 
+    public:
     /* 0000 */ MipBits* m_images;
     /* 0004 */ BLPHeader m_header;
     /* 0498 */ void* m_inMemoryImage;
@@ -52,6 +50,10 @@ class CBLPFile {
 
     private:
     int32_t Lock2(const char* fileName, PIXEL_FORMAT format, uint32_t mipLevel, uint8_t* data, uint32_t& stride);
+
+    protected:
+    static uint8_t s_eightBitAlphaLookup[16];
+    static uint8_t s_oneBitAlphaLookup[2];
 };
 
 #endif

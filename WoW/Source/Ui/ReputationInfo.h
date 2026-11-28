@@ -111,11 +111,13 @@ class CGReputationInfo {
     static uint32_t m_collapsedHeaders;
     static TSFixedArray<FactionListEntry*> m_visibleFactions;
     static int32_t m_selectedFaction;
-    static uint32_t m_numFactions;
     static uint32_t m_numShownFactions;
 
     public:
     static int32_t OnInitializeFactions(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
+
+    protected:
+    static uint32_t m_numFactions;
 };
 
 void ReputationInfoRegisterScriptFunctions();
