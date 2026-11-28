@@ -77,6 +77,33 @@ float CRandom::ufloat_(CRndSeed& seed) {
     return *reinterpret_cast<float*>(&bits) - 1.0f;
 }
 
+// Not in the 3.3.5a binary: only dice_'s many-rolls path reaches it, and 3.3.5a never passes more than one roll.
+// Body from 12213 0x00A13480 (Box-Muller, keeps the second sample for the next call); name from 0.5.3.
+float CRandom::realg_(CRndSeed& seed) {
+    static float s_spare = 0.0f; // name inferred
+
+    if (s_spare != 0.0f) {
+        float value = s_spare;
+        s_spare = 0.0f;
+        return value;
+    }
+
+    uint32_t bits = (CRandom::uint32_(seed) & rmant) | rexp;
+    float u = 2.0f - *reinterpret_cast<float*>(&bits);
+    float angle = CRandom::ufloat_(seed) * TWO_PI;
+    float s = sinf(angle);
+    float c = cosf(angle);
+    float r = CMath::sqrt_(static_cast<float>(CMath::log2_(u)) * 0.69314718f * -2.0f);
+
+    s_spare = s * r;
+    return r * c;
+}
+
+// Not in the 3.3.5a binary (see realg_ above). Body from 12213 0x00A13740; name and parameter order from 0.5.3.
+float CRandom::realg_(float mean, float deviation, CRndSeed& seed) {
+    return CRandom::realg_(seed) * deviation + mean;
+}
+
 // VERIFY: 1fb5680e manual
 // OFFSET: 0x004C15C0
 float CRandom::sfloat_(CRndSeed& seed) {

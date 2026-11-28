@@ -1027,7 +1027,7 @@ int32_t SI2::ChaosModeUpdate(const void* data, void* param) {
     position.y = 0.0f;
     position.z = 0.0f;
 
-    uint32_t soundKitId = CRandom::dice_(s_maxSoundKitId, g_rndSeed);
+    uint32_t soundKitId = CRandom::dice_(s_maxSoundKitId, 1, g_rndSeed); // 12213 inlines the rolls form here
 
     static SE2SoundKitObject s_object2D;
     static SE2SoundKitObject s_object3D;

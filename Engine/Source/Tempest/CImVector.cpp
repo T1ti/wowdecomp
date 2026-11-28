@@ -6,10 +6,10 @@
 // VERIFY: 29546a0f manual
 // OFFSET: 0x0048BD20
 void CImVector::Set(float a, float r, float g, float b) {
-    this->a = static_cast<uint8_t>(CMath::ftol_round_0_255_(a));
-    this->r = static_cast<uint8_t>(CMath::ftol_round_0_255_(r));
-    this->g = static_cast<uint8_t>(CMath::ftol_round_0_255_(g));
-    this->b = static_cast<uint8_t>(CMath::ftol_round_0_255_(b));
+    this->a = static_cast<uint8_t>(CMath::ftol_round_0_255_(a * 255.0f));
+    this->r = static_cast<uint8_t>(CMath::ftol_round_0_255_(r * 255.0f));
+    this->g = static_cast<uint8_t>(CMath::ftol_round_0_255_(g * 255.0f));
+    this->b = static_cast<uint8_t>(CMath::ftol_round_0_255_(b * 255.0f));
 }
 
 // VERIFY: abf2e53e auto

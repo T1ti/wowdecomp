@@ -1,9 +1,11 @@
 #ifndef ENGINE_SOURCE_TEMPEST_CMATH_H
 #define ENGINE_SOURCE_TEMPEST_CMATH_H
 
+#include <cfloat>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 static const float PI = 3.1415927f;
 static const float HALF_PI = 1.5707964f;
@@ -31,7 +33,10 @@ class CMath {
     static int32_t fint_(float f);
     static int32_t fint_n(float f);
     static int32_t ftrunc(float f);
-    static int32_t ftol_round_0_255_(float f);
+    static int32_t ftol_round_0_255_(float x);
+    static uint8_t ftol_0_256_(float x);
+    static uint32_t fuint_(float r);
+    static uint32_t fuint_n(float r);
     static double log2_(double x);
     static bool fnotequal(float a, float b);
     static bool fequal_(float a, float b);
@@ -45,7 +50,9 @@ class CMath {
     static void split_(float x, float* frac, int32_t* whole);
     static void sincos_(float x, float* s, float* c);
     static uint32_t fuint_pi(float f);
+    static float sqrt_(float x);
     static uint32_t sqrt_(uint32_t n);
+    static float sqrtinv_(float x);
 };
 
 class CSoftFloat {
@@ -109,9 +116,52 @@ inline int32_t CMath::fint_(float f) {
     return static_cast<int32_t>(lrintf(f));
 }
 
-// INLINED
-inline int32_t CMath::ftol_round_0_255_(float f) {
-    return static_cast<int32_t>(f * 255.0f + 0.5f);
+// INLINED: asserted at cmath.h:169/170 in 12213; callers scale to 0..255 first (CImVector::Set).
+inline int32_t CMath::ftol_round_0_255_(float x) {
+    STORM_ASSERT(x > -0.5f);
+    STORM_ASSERT(x < 255.5f);
+    return static_cast<int32_t>(x + 0.5f);
+}
+
+// INLINED: asserted at cmath.h:153/154 in 12213; 0.5.3 names it and returns unsigned char.
+inline uint8_t CMath::ftol_0_256_(float x) {
+    STORM_ASSERT(x >= -0.5f);
+    STORM_ASSERT(x <= 256.5f);
+
+    float clamped = x >= 0.0f ? x : 0.0f;
+
+    if (clamped > 255.999f) {
+        clamped = 255.999f;
+    }
+
+    // Adding 512 pins the exponent so the integer part lands in the mantissa bits above bit 14.
+    float biased = clamped + 512.0f;
+    return static_cast<uint8_t>(*reinterpret_cast<uint32_t*>(&biased) >> 14);
+}
+
+// INLINED: asserted at cmath.h:257 in 12213 (the truncating fuint_ that fint_ uses on negated input); 0.5.3 names it.
+inline uint32_t CMath::fuint_(float r) {
+    STORM_ASSERT(r >= 0.0f);
+    return static_cast<uint32_t>(r);
+}
+
+// INLINED: asserted at cmath.h:254 in 12213; 0.5.3 names it.
+inline uint32_t CMath::fuint_n(float r) {
+    STORM_ASSERT(r >= 0.0f);
+    return static_cast<uint32_t>(r + 0.5f);
+}
+
+// INLINED: asserted at cmath.h:545 in 12213 (217 functions); 4.1 and 0.5.3 name it.
+inline float CMath::sqrt_(float x) {
+    STORM_ASSERT(x >= 0.0f);
+    return sqrtf(x);
+}
+
+// INLINED (name inferred, after 0.5.3's sqrtinvarray_): asserted at cmath.h:551 in 12213, right after sqrt_.
+inline float CMath::sqrtinv_(float x) {
+    float s = CMath::sqrt_(x);
+    STORM_ASSERT(s > FLT_EPSILON);
+    return 1.0f / s;
 }
 
 float OrganicSmooth(float from, float to, float progress);
