@@ -38,7 +38,7 @@ bool ScanFileForHack(const char* fileName, uint8_t* hackFound, uint8_t* shouldBl
     bool success = false;
     HOSFILE file = OsCreateFile(fileName, OS_GENERIC_READ, 1, OS_OPEN_EXISTING, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-    if (file != OS_INVALID_FILE && CheckExecutableSignature(fileName)) {
+    if (file != HOSFILE_INVALID && CheckExecutableSignature(fileName)) {
         module = OsLoadLibrary(fileName);
 
         if (module) {
@@ -102,7 +102,7 @@ bool ScanFileForHack(const char* fileName, uint8_t* hackFound, uint8_t* shouldBl
         OsFreeLibrary(module);
     }
 
-    if (file != OS_INVALID_FILE) {
+    if (file != HOSFILE_INVALID) {
         OsCloseFile(file);
     }
 
@@ -136,7 +136,7 @@ bool CheckExecutableSignature(const char* fileName) {
     bool valid = false;
     HOSFILE file = OsCreateFile(fileName, OS_GENERIC_READ, 1, OS_OPEN_EXISTING, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         return valid;
     }
 

@@ -167,7 +167,7 @@ void DBCache<T, TKey, THashKey>::Load() {
 
     HOSFILE file = OsCreateFile(path, OS_GENERIC_READ, 1, OS_OPEN_EXISTING, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         return;
     }
 
@@ -446,7 +446,7 @@ void DBCache<T, TKey, THashKey>::Save() {
 
     HOSFILE file = OsCreateFile(path, OS_GENERIC_WRITE, 1, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         DebugLog("OsCreateFile failed for cache file: %s\n", path);
         return;
     }

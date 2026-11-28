@@ -64,7 +64,7 @@ static HOSFILE OpenAccountFile(bool global, const char* fileName, bool write) {
     const char* accountName = ClientServices::GetAccountName();
 
     if (!accountName || !fileName) {
-        return OS_INVALID_FILE;
+        return HOSFILE_INVALID;
     }
 
     if (global) {
@@ -94,7 +94,7 @@ static void MD5AccountFile(const char* fileName, uint8_t* digest, bool global) {
 
     HOSFILE file = OpenAccountFile(global, fileName, false);
 
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         return;
     }
 
@@ -129,7 +129,7 @@ static void LoadCachedChecksums(bool global) {
 
     HOSFILE file = OpenAccountFile(global, "cache.md5", false);
 
-    if (file != OS_INVALID_FILE) {
+    if (file != HOSFILE_INVALID) {
         if (OsGetFileSize(file) == (sizeof(s_accountData[0].md5) + sizeof(s_accountData[0].time)) * count) {
             for (uint32_t i = 0; i < sizeof(s_accountData) / sizeof(s_accountData[0]); i++) {
                 AccountDataInfo& info = s_accountData[i];
@@ -161,7 +161,7 @@ static void LoadCachedChecksums(bool global) {
 static void SaveCachedChecksums(bool global) {
     HOSFILE file = OpenAccountFile(global, "cache.md5", true);
 
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         return;
     }
 
@@ -235,11 +235,11 @@ void LoadAccountData(int32_t type, ACCOUNTDATALOADFUNC func, void* param) {
 
     func(localFile, cacheFile, param);
 
-    if (localFile != OS_INVALID_FILE) {
+    if (localFile != HOSFILE_INVALID) {
         OsCloseFile(localFile);
     }
 
-    if (cacheFile != OS_INVALID_FILE) {
+    if (cacheFile != HOSFILE_INVALID) {
         OsCloseFile(cacheFile);
     }
 }
@@ -257,7 +257,7 @@ void UploadAccountData(int32_t type) {
     STORM_ASSERT(s_accountData[type].initialized);
 
     HOSFILE file = OpenAccountFile(s_accountData[type].accountWide, s_accountData[type].cacheFile, false);
-    uint32_t size = file == OS_INVALID_FILE ? 0 : static_cast<uint32_t>(OsGetFileSize(file));
+    uint32_t size = file == HOSFILE_INVALID ? 0 : static_cast<uint32_t>(OsGetFileSize(file));
 
     uint32_t time = s_accountDataTime++;
 
@@ -316,7 +316,7 @@ void UploadAccountData(int32_t type) {
     msg.Finalize();
     ClientServices::Send2(&msg);
 
-    if (file != OS_INVALID_FILE) {
+    if (file != HOSFILE_INVALID) {
         OsCloseFile(file);
     }
 
@@ -486,7 +486,7 @@ static int32_t Packet_SMSG_UPDATE_ACCOUNT_DATA(void* param, NETMESSAGE msgId, ui
     if (info.changed || info.time < static_cast<int32_t>(serverTime)) {
         HOSFILE file = OpenAccountFile(info.accountWide, info.cacheFile, true);
 
-        if (file != OS_INVALID_FILE) {
+        if (file != HOSFILE_INVALID) {
             uint32_t size;
             msg->Get(size);
 
@@ -597,7 +597,7 @@ void AccountDataInitialize(bool global) {
 
         HOSFILE file = OpenAccountFile(info.accountWide, info.oldFile, false);
 
-        if (file == OS_INVALID_FILE) {
+        if (file == HOSFILE_INVALID) {
             CopyAccountFile(info.accountWide, info.cacheFile, info.oldFile);
         } else {
             OsCloseFile(file);
@@ -610,7 +610,7 @@ void AccountDataInitialize(bool global) {
         if (s_clearGlobalConfig) {
             HOSFILE file = OpenAccountFile(s_accountData[0].accountWide, s_accountData[0].cacheFile, true);
 
-            if (file != OS_INVALID_FILE) {
+            if (file != HOSFILE_INVALID) {
                 OsWriteFile(file, "", 0, &bytesWritten);
                 OsCloseFile(file);
             }
@@ -621,7 +621,7 @@ void AccountDataInitialize(bool global) {
     } else if (s_clearCharacterConfig) {
         HOSFILE file = OpenAccountFile(s_accountData[1].accountWide, s_accountData[1].cacheFile, true);
 
-        if (file != OS_INVALID_FILE) {
+        if (file != HOSFILE_INVALID) {
             OsWriteFile(file, "", 0, &bytesWritten);
             OsCloseFile(file);
         }
@@ -655,11 +655,11 @@ void SaveAccountData(int32_t type, ACCOUNTDATALOADFUNC func, void* param) {
     HOSFILE cacheFile = OpenAccountFile(info.accountWide, info.cacheFile, true);
     func(localFile, cacheFile, param);
 
-    if (localFile != OS_INVALID_FILE) {
+    if (localFile != HOSFILE_INVALID) {
         OsCloseFile(localFile);
     }
 
-    if (cacheFile != OS_INVALID_FILE) {
+    if (cacheFile != HOSFILE_INVALID) {
         OsCloseFile(cacheFile);
     }
 

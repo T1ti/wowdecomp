@@ -4515,7 +4515,7 @@ void CGChat::LoadChatSettingsCallback(HOSFILE localFile, HOSFILE file, void* par
     char* buffer = nullptr;
     uint32_t size = 0;
 
-    if (file != OS_INVALID_FILE) {
+    if (file != HOSFILE_INVALID) {
         size = static_cast<uint32_t>(OsGetFileSize(file));
 
         if (size) {
@@ -5299,7 +5299,7 @@ int32_t CGChat::OnUserListUpdate(void* param, NETMESSAGE msgId, uint32_t time, C
 // VERIFY: e9ce2aa4 manual
 // OFFSET: 0x004FD300
 void CGChat::SaveChatSettingsCallback(HOSFILE localFile, HOSFILE file, void* param) {
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         return;
     }
 

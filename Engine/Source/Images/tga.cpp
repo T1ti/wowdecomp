@@ -435,7 +435,7 @@ int32_t CTgaFile::Write(const char* path) {
 
     HOSFILE file = OsCreateFile(path, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         return 0;
     }
 

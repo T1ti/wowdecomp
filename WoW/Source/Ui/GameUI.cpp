@@ -7641,7 +7641,7 @@ void CGGameUI::SaveSavedVariables() {
 
         HOSFILE file = OsCreateFile(path, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-        if (file == OS_INVALID_FILE) {
+        if (file == HOSFILE_INVALID) {
             return;
         }
 
@@ -7752,7 +7752,7 @@ static void PlacedFrameCallback(HOSFILE file, CSimpleFrame* frame) {
 void SavePlacedFrames(HOSFILE localFile, HOSFILE file, void* param) {
     CSimpleTop* top = static_cast<CSimpleTop*>(param);
 
-    if (!top || localFile == OS_INVALID_FILE) {
+    if (!top || localFile == HOSFILE_INVALID) {
         return;
     }
 
@@ -7769,7 +7769,7 @@ void SavePlacedFrames(HOSFILE localFile, HOSFILE file, void* param) {
 // VERIFY: 07403d53 manual
 // OFFSET: 0x00512890
 void SaveGameCVarsCallback(HOSFILE localFile, HOSFILE file, void* param) {
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         return;
     }
 

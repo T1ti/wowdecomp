@@ -63,7 +63,7 @@ bool CGlueMgr::PatchDownloadExtractCommand(SArchive* archive, const char* name) 
 
     HOSFILE file = OsCreateFile(name, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         SFileUnloadFile(data);
         return false;
     }

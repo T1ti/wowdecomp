@@ -573,7 +573,7 @@ void CGUIBindings::LoadBindingsCallback(HOSFILE localFile, HOSFILE file, void* p
 
     BINDING_SET set = static_cast<BINDING_SET>(value & 0xFFFF);
 
-    if (file != OS_INVALID_FILE) {
+    if (file != HOSFILE_INVALID) {
         uint32_t size = static_cast<uint32_t>(OsGetFileSize(file));
 
         if (size) {
@@ -674,7 +674,7 @@ void CGUIBindings::SaveBindings() {
 void CGUIBindings::SaveBindingsCallback(HOSFILE localFile, HOSFILE file, void* param) {
     BINDING_SET set = static_cast<BINDING_SET>(reinterpret_cast<uintptr_t>(param));
 
-    if (file != OS_INVALID_FILE) {
+    if (file != HOSFILE_INVALID) {
         CGUIBindings* bindings = CGUIBindings::s_bindings;
         STORM_ASSERT(bindings);
 

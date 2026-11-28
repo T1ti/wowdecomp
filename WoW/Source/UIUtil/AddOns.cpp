@@ -202,7 +202,7 @@ static void ReadPublicKey(bool* hasKey, uint8_t* key, const char* path) {
 static void WritePublicKey(bool hasKey, const uint8_t* key, const char* path) {
     HOSFILE file = OsCreateFile(path, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         return;
     }
 
@@ -265,7 +265,7 @@ static void WriteURL(const char* path, const char* url) {
 
     HOSFILE file = OsCreateFile(path, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         return;
     }
 
@@ -1586,7 +1586,7 @@ void UnloadAddOns() {
 
             HOSFILE file = OsCreateFile(path, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-            if (file != OS_INVALID_FILE) {
+            if (file != HOSFILE_INVALID) {
                 FrameScript_GetContext();
                 const char* savedTaint = lua_tainted;
 
@@ -1642,7 +1642,7 @@ void UnloadAddOns() {
 
             HOSFILE file = OsCreateFile(path, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-            if (file != OS_INVALID_FILE) {
+            if (file != HOSFILE_INVALID) {
                 FrameScript_GetContext();
                 const char* savedTaint = lua_tainted;
 
@@ -1740,7 +1740,7 @@ void SaveAddOnEnableState() {
 
         HOSFILE file = OsCreateFile(path, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-        if (file == OS_INVALID_FILE) {
+        if (file == HOSFILE_INVALID) {
             continue;
         }
 

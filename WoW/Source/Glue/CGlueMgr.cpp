@@ -609,7 +609,7 @@ void CGlueMgr::ProcessAgreements(CGlueMgr::Agreements* agreements) {
 
     HOSFILE file = OsCreateFile(path, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         return;
     }
 
@@ -956,7 +956,7 @@ void ProcessAgreement(SFileImpl* file, const char* name, CVar* cvar, bool locali
     if (OsFileExists(path)) {
         HOSFILE input = OsCreateFile(path, OS_GENERIC_READ, 3, OS_OPEN_EXISTING, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-        if (input != OS_INVALID_FILE) {
+        if (input != HOSFILE_INVALID) {
             uint32_t size = static_cast<uint32_t>(OsGetFileSize(input));
             existing = SMemAlloc(size, __FILE__, __LINE__, 0);
 
@@ -1012,7 +1012,7 @@ void ProcessAgreement(SFileImpl* file, const char* name, CVar* cvar, bool locali
 
     HOSFILE output = OsCreateFile(path, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-    if (output == OS_INVALID_FILE) {
+    if (output == HOSFILE_INVALID) {
         SMemFree(data, __FILE__, __LINE__, 0);
         return;
     }

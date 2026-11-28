@@ -160,7 +160,7 @@ bool CGlueMgr::SurveyExecute() {
     OsSetCurrentDirectory(patchFolder);
 
     SArchive* archive = nullptr;
-    HOSFILE file = OS_INVALID_FILE;
+    HOSFILE file = HOSFILE_INVALID;
     uint32_t written = 0;
     void* dll = nullptr;
     uint32_t dllSize = 0;
@@ -176,12 +176,12 @@ bool CGlueMgr::SurveyExecute() {
         if (authResult >= 5) {
             file = OsCreateFile("Cache\\Survey.dll", OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-            if (file != OS_INVALID_FILE && SFileLoadFileEx(archive, "Survey.dll", &dll, &dllSize, 0, 0, nullptr) && dll) {
+            if (file != HOSFILE_INVALID && SFileLoadFileEx(archive, "Survey.dll", &dll, &dllSize, 0, 0, nullptr) && dll) {
                 OsWriteFile(file, dll, dllSize, &written);
 
                 if (written == dllSize) {
                     OsCloseFile(file);
-                    file = OS_INVALID_FILE;
+                    file = HOSFILE_INVALID;
                     DebugLog("Cache\\Survey.dll");
                     library = OsLoadLibrary("Cache\\Survey.dll");
 
@@ -252,7 +252,7 @@ bool CGlueMgr::SurveyExecute() {
         SFileUnloadFile(dll);
     }
 
-    if (file != OS_INVALID_FILE) {
+    if (file != HOSFILE_INVALID) {
         OsCloseFile(file);
     }
 

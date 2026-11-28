@@ -48,7 +48,7 @@ BannedAddOnCache& BannedAddOnCache::operator=(const BannedAddOnCache& source) {
 // OFFSET: 0x005F3560
 static HOSFILE OpenCacheFile(const char* directory, const char* name, int32_t write) {
     if (!name) {
-        return OS_INVALID_FILE;
+        return HOSFILE_INVALID;
     }
 
     char path[260];
@@ -96,13 +96,13 @@ static int32_t DeleteCacheFile(const char* directory, const char* name) {
 // VERIFY: f9298e8e auto
 // OFFSET: 0x005F36D0
 static bool ReadCacheRecord(HOSFILE file, BannedAddOnCache* record, uint32_t* bytes) {
-    return file != OS_INVALID_FILE && OsReadFile(file, &record->m_id, sizeof(record->m_id), bytes) && OsReadFile(file, record->m_nameMd5, sizeof(record->m_nameMd5), bytes) && OsReadFile(file, record->m_versionMd5, sizeof(record->m_versionMd5), bytes) && OsReadFile(file, &record->m_lastModified, sizeof(record->m_lastModified), bytes) && OsReadFile(file, &record->m_flags, sizeof(record->m_flags), bytes);
+    return file != HOSFILE_INVALID && OsReadFile(file, &record->m_id, sizeof(record->m_id), bytes) && OsReadFile(file, record->m_nameMd5, sizeof(record->m_nameMd5), bytes) && OsReadFile(file, record->m_versionMd5, sizeof(record->m_versionMd5), bytes) && OsReadFile(file, &record->m_lastModified, sizeof(record->m_lastModified), bytes) && OsReadFile(file, &record->m_flags, sizeof(record->m_flags), bytes);
 }
 
 // VERIFY: 3f13756e auto
 // OFFSET: 0x005F3750
 static bool WriteCacheRecord(HOSFILE file, const BannedAddOnCache* record, uint32_t* bytes) {
-    return file != OS_INVALID_FILE && OsWriteFile(file, &record->m_id, sizeof(record->m_id), bytes) && OsWriteFile(file, record->m_nameMd5, sizeof(record->m_nameMd5), bytes) && OsWriteFile(file, record->m_versionMd5, sizeof(record->m_versionMd5), bytes) && OsWriteFile(file, &record->m_lastModified, sizeof(record->m_lastModified), bytes) && OsWriteFile(file, &record->m_flags, sizeof(record->m_flags), bytes);
+    return file != HOSFILE_INVALID && OsWriteFile(file, &record->m_id, sizeof(record->m_id), bytes) && OsWriteFile(file, record->m_nameMd5, sizeof(record->m_nameMd5), bytes) && OsWriteFile(file, record->m_versionMd5, sizeof(record->m_versionMd5), bytes) && OsWriteFile(file, &record->m_lastModified, sizeof(record->m_lastModified), bytes) && OsWriteFile(file, &record->m_flags, sizeof(record->m_flags), bytes);
 }
 
 // VERIFY: 064159a5 manual
@@ -118,7 +118,7 @@ static int32_t SaveCache() {
 
     HOSFILE file = OpenCacheFile(directory, "baddons.wcf", 1);
 
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         return 0;
     }
 
@@ -295,7 +295,7 @@ static int32_t LoadCache() {
 
     HOSFILE file = OsCreateFile(path, OS_GENERIC_READ, 0, OS_OPEN_EXISTING, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         return 0;
     }
 

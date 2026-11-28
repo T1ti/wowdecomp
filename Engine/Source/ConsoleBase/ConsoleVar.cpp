@@ -260,12 +260,12 @@ int32_t CVar::Load(HOSFILE file) {
 int32_t CVar::Load(const char* fileName) {
     HOSFILE file = OsCreateFile(fileName, OS_GENERIC_READ, 0, OS_OPEN_EXISTING, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-    if (file == OS_INVALID_FILE) {
+    if (file == HOSFILE_INVALID) {
         char path[260];
         SStrPrintf(path, sizeof(path), "WTF\\%s", fileName);
         file = OsCreateFile(path, OS_GENERIC_READ, 0, OS_OPEN_EXISTING, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-        if (file == OS_INVALID_FILE) {
+        if (file == HOSFILE_INVALID) {
             return 0;
         }
     }
@@ -707,7 +707,7 @@ int32_t CVar::SaveAll() {
 
     HOSFILE file = OsCreateFile(path, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-    if (file != OS_INVALID_FILE) {
+    if (file != HOSFILE_INVALID) {
         result = CVar::IterateForArchive(CVAR_ARCHIVE_SCOPE::CVAR_SCOPE_CONFIG, CVAR_FLAGS::CVAR_NONE, CVar::SaveCvar, file);
         OsCloseFile(file);
     }

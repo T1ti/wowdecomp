@@ -783,7 +783,7 @@ void CGUIMacros::LoadMacrosCallback(HOSFILE localFile, HOSFILE cacheFile, void* 
     CGUIMacros::m_numMacros[type] = 0;
     s_maxMacroID[type] = s_macroIDBase[type];
 
-    if (cacheFile != OS_INVALID_FILE) {
+    if (cacheFile != HOSFILE_INVALID) {
         uint32_t fileSize = static_cast<uint32_t>(OsGetFileSize(cacheFile));
 
         if (fileSize) {
@@ -1101,7 +1101,7 @@ void CGUIMacros::Shutdown() {
 // VERIFY: 55fecf8f auto
 // OFFSET: 0x005668F0
 void CGUIMacros::SaveMacrosCallback(HOSFILE localFile, HOSFILE cacheFile, void* param) {
-    if (cacheFile == OS_INVALID_FILE) {
+    if (cacheFile == HOSFILE_INVALID) {
         return;
     }
 

@@ -216,7 +216,7 @@ static bool VersionDownloadCallback(void* param, const char* data, uint32_t size
                         } else {
                             HOSFILE file = OsCreateFile(".\\Scan.dll.new", OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
-                            if (file != OS_INVALID_FILE) {
+                            if (file != HOSFILE_INVALID) {
                                 if (OsURLDownload(s_dllURL, DownloadDllCallback, file)) {
                                     failed = false;
                                 } else {

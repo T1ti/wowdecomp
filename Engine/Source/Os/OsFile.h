@@ -14,7 +14,7 @@ typedef HOSFILE__* HOSFILE;
 #define OS_GENERIC_READ 0x80000000
 #define OS_GENERIC_WRITE 0x40000000
 #define OS_OPEN_EXISTING 3
-#define OS_INVALID_FILE reinterpret_cast<HOSFILE>(static_cast<intptr_t>(-1))
+#define HOSFILE_INVALID reinterpret_cast<HOSFILE>(static_cast<intptr_t>(-1))
 
 struct OS_FILE_DATA {
     /* 0000 */ uint32_t size;

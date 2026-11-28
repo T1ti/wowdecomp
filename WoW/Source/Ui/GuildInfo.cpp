@@ -588,7 +588,7 @@ void CGGuildInfo::SaveToFile() {
     HOSFILE file = OsCreateFile(s_guildRosterFile, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
     CGPlayer_C* player;
 
-    if (file != OS_INVALID_FILE && (player = ClntObjMgrGetActivePlayerObj()) != nullptr) {
+    if (file != HOSFILE_INVALID && (player = ClntObjMgrGetActivePlayerObj()) != nullptr) {
         WOWGUID guid = player->m_obj->m_guid;
         GuildStats_C* stats = g_guildInfoCache.GetRecord(player->m_player->playerGuildid, guid, GuildInfoCacheCallback, nullptr, false);
 
