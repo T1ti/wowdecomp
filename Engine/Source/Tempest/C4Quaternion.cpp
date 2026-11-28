@@ -14,8 +14,6 @@ static const uint32_t s_nextAxis[3] = { 1, 2, 0 };
 // OFFSET: [0x009826A0, 0x009827B0]
 template <uint32_t N>
 static void FromRotationMatrixImpl(float trace, C4Quaternion& q, const float* m) {
-    float* out = &q.x;
-
     if (trace > 0.0f) {
         float s = sqrt(trace + 1.0f);
         q.w = s * 0.5f;
@@ -36,13 +34,11 @@ static void FromRotationMatrixImpl(float trace, C4Quaternion& q, const float* m)
     uint32_t k = s_nextAxis[j];
 
     float s = sqrt(m[i * N + i] - m[j * N + j] - m[k * N + k] + 1.0f);
-    out[i] = s * 0.5f;
+    q[i] = s * 0.5f;
     s = 0.5f / s;
     q.w = (m[k * N + j] - m[j * N + k]) * s;
-    STORM_ASSERT(j < 4); // 12213: "sub < eComponents"
-    out[j] = (m[i * N + j] + m[j * N + i]) * s;
-    STORM_ASSERT(k < 4); // 12213: "sub < eComponents"
-    out[k] = (m[i * N + k] + m[k * N + i]) * s;
+    q[j] = (m[i * N + j] + m[j * N + i]) * s;
+    q[k] = (m[i * N + k] + m[k * N + i]) * s;
 }
 
 // VERIFY: fc606713 manual
