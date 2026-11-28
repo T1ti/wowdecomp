@@ -221,6 +221,58 @@ static const float REALM_POPULATION_NEW_PLAYERS = 200.0f;
 static const float REALM_POPULATION_FULL = 400.0f;
 static const float REALM_POPULATION_RECOMMENDED = 600.0f;
 
+// INLINED (name inferred): 12213 LoginResponse.h realm name cleanup.
+static void SanitizeRealmName(char* name) {
+    int32_t i = 0;
+
+    while (name[i]) {
+        switch (name[i]) {
+            case '"':
+            case '*':
+            case '/':
+            case ':':
+            case '<':
+            case '>':
+            case '?':
+            case '\\':
+            case '|':
+                name[i] = ' ';
+                break;
+        }
+
+        i++;
+    }
+
+    while (i > 0) {
+        bool trim = false;
+
+        switch (name[i - 1]) {
+            case ' ':
+            case '"':
+            case '*':
+            case '.':
+            case '/':
+            case ':':
+            case '<':
+            case '>':
+            case '?':
+            case '\\':
+            case '|':
+                trim = true;
+                break;
+        }
+
+        if (!trim) {
+            break;
+        }
+
+        i--;
+    }
+
+    STORM_ASSERT(i > 0);
+    name[i] = '\0';
+}
+
 // VERIFY: 829265f4 manual
 // OFFSET: 0x00465B20
 void LoginResponse::HandleRealmData(uint32_t result, CDataStore* msg) {
@@ -291,54 +343,7 @@ void LoginResponse::HandleRealmData(uint32_t result, CDataStore* msg) {
             realm->m_population = 8.0f;
         }
 
-        char* name = realm->m_realmName;
-        int32_t length = 0;
-
-        while (name[length]) {
-            switch (name[length]) {
-                case '"':
-                case '*':
-                case '/':
-                case ':':
-                case '<':
-                case '>':
-                case '?':
-                case '\\':
-                case '|':
-                    name[length] = ' ';
-                    break;
-            }
-
-            length++;
-        }
-
-        while (length > 0) {
-            bool trim = false;
-
-            switch (name[length - 1]) {
-                case ' ':
-                case '"':
-                case '*':
-                case '.':
-                case '/':
-                case ':':
-                case '<':
-                case '>':
-                case '?':
-                case '\\':
-                case '|':
-                    trim = true;
-                    break;
-            }
-
-            if (!trim) {
-                break;
-            }
-
-            length--;
-        }
-
-        name[length] = '\0';
+        SanitizeRealmName(realm->m_realmName);
     }
 
     msg->Get(this->m_realmListTrailer);
