@@ -28,12 +28,15 @@ CMinigameTicTacToe_C::CMinigameTicTacToe_C(uint64_t guid) : CMinigame_C(MINIGAME
 // VERIFY: 3cfba3e7 manual
 // OFFSET: 0x00847C20
 CMinigame_C* CMinigame_C::CreateMinigame(MINIGAME_TYPE type, uint64_t guid) {
-    if (type != MINIGAME_TICTACTOE) {
-        return nullptr;
+    CMinigame_C* game = nullptr;
+
+    if (type == MINIGAME_TICTACTOE) {
+        void* memory = SMemAlloc(sizeof(CMinigameTicTacToe_C), __FILE__, __LINE__, 0);
+        game = memory ? new (memory) CMinigameTicTacToe_C(guid) : nullptr;
     }
 
-    void* memory = SMemAlloc(sizeof(CMinigameTicTacToe_C), __FILE__, __LINE__, 0);
-    return memory ? new (memory) CMinigameTicTacToe_C(guid) : nullptr;
+    STORM_ASSERT(game);
+    return game;
 }
 
 // VERIFY: 34118bc1 auto
