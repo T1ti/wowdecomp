@@ -177,6 +177,8 @@ int32_t GxVertexHasAttrib(EGxVertexBufferFormat format, EGxVertexAttrib attrib) 
 // VERIFY: ca53a8f5 auto
 // OFFSET: 0x00681290
 CGxDevice* CreateGxDevice(EGxApi api, GxWindowProc windowProc, const CGxFormat& format) {
+    STORM_ASSERT(api < GxApis_Last); // 3.0: "api < GxApis_Last"
+
     CGxDevice* device;
 
     switch (api) {
@@ -196,9 +198,12 @@ CGxDevice* CreateGxDevice(EGxApi api, GxWindowProc windowProc, const CGxFormat& 
             break;
 
         default:
+            STORM_ASSERT(0); // 3.0: "0"
             device = g_theGxDevicePtr;
             break;
     }
+
+    STORM_ASSERT(g_theGxDevicePtr); // 3.0: "g_theGxDevicePtr"
 
     if (device->DeviceCreate(windowProc, format)) {
         return g_theGxDevicePtr;
@@ -704,6 +709,8 @@ void GxPrimVertexPtr(uint32_t vertexCount, const C3Vector* pos, uint32_t posStri
                     format = GxVBF_PNCT;
                 } else if (tex0 && tex1) {
                     format = GxVBF_PNCT2;
+                } else {
+                    STORM_ASSERT(!"GxPrimVertexPtr(): unhandled vertex format"); // 3.0: "!\"GxPrimVertexPtr(): unhandled vertex format\""
                 }
             } else {
                 if (!tex0 && !tex1) {
@@ -712,6 +719,8 @@ void GxPrimVertexPtr(uint32_t vertexCount, const C3Vector* pos, uint32_t posStri
                     format = GxVBF_PNT;
                 } else if (tex0 && tex1) {
                     format = GxVBF_PNT2;
+                } else {
+                    STORM_ASSERT(!"GxPrimVertexPtr(): unhandled vertex format"); // 3.0: "!\"GxPrimVertexPtr(): unhandled vertex format\""
                 }
             }
         } else if (color) {
@@ -719,12 +728,18 @@ void GxPrimVertexPtr(uint32_t vertexCount, const C3Vector* pos, uint32_t posStri
                 format = tex1 ? GxVBF_PCT2 : GxVBF_PCT;
             } else if (!tex1) {
                 format = GxVBF_PC;
+            } else {
+                STORM_ASSERT(!"GxPrimVertexPtr(): unhandled vertex format"); // 3.0: "!\"GxPrimVertexPtr(): unhandled vertex format\""
             }
         } else if (tex0) {
             format = tex1 ? GxVBF_PT2 : GxVBF_PT;
         } else if (!tex1) {
             format = GxVBF_P;
+        } else {
+            STORM_ASSERT(!"GxPrimVertexPtr(): unhandled vertex format"); // 3.0: "!\"GxPrimVertexPtr(): unhandled vertex format\""
         }
+    } else {
+        STORM_ASSERT(!"GxPrimVertexPtr(): unhandled vertex format"); // 3.0: "!\"GxPrimVertexPtr(): unhandled vertex format\""
     }
 
     uint32_t vertexSize = s_vertexSize[format];

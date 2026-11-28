@@ -81,7 +81,7 @@ D3DTEXTUREFILTERTYPE CGxDeviceD3d::s_filterModes[GxTexFilters_Last][3] = { { D3D
 static uint32_t s_normalizeNormals = 5;
 
 // STATIC: 0x00C6033C
-static LPDIRECT3DSURFACE9 s_savedDepthSurface;
+static LPDIRECT3DSURFACE9 _pCurDepthBuffer;
 
 // STATIC: 0x00C606B0
 static D3DMATERIAL9 s_d3dMaterial;
@@ -117,6 +117,7 @@ void CGxDeviceD3d::IBufUnlock(CGxBuf* buf) {
             break;
 
         default:
+            STORM_ASSERT(0); // 3.0: "0"
             break;
     }
 
@@ -182,6 +183,7 @@ char* CGxDeviceD3d::IBufLock(CGxBuf* buf) {
             break;
 
         default:
+            STORM_ASSERT(0); // 3.0: "0"
             break;
     }
 
@@ -310,6 +312,7 @@ void CGxDeviceD3d::IReleaseD3dPool(CGxPool* pool) {
                 break;
 
             default:
+                STORM_ASSERT(0); // 3.0: "0"
                 break;
         }
 
@@ -587,6 +590,7 @@ int32_t CGxDeviceD3d::CreatePoolAPI(CGxPool* pool) {
             break;
 
         default:
+            STORM_ASSERT(0); // 3.0: "0"
             break;
     }
 
@@ -1313,6 +1317,7 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t val) {
             break;
 
         default:
+            STORM_ASSERT(0); // 3.0: "0"
             break;
     }
 
@@ -1345,6 +1350,7 @@ void CGxDeviceD3d::ISetTexCoordIndex(uint32_t tmu, int32_t texGen, uint32_t coor
             break;
 
         default:
+            STORM_ASSERT(0); // 3.0: "0"
             break;
     }
 }
@@ -1909,6 +1915,7 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
         }
 
         default:
+            STORM_ASSERT(0); // 3.0: "0"
             break;
     }
 }
@@ -2811,6 +2818,8 @@ void CGxDeviceD3d::IDestroyD3d() {
 // VERIFY: fc602985 manual
 // OFFSET: 0x006904D0
 int32_t CGxDeviceD3d::DeviceSetFormat(const CGxFormat& format) {
+    STORM_ASSERT(this->m_ownhwnd); // 3.0: "m_ownhwnd"
+
     CGxDevice::Log("CGxDeviceD3d::DeviceSetFormat():");
     this->Log(format);
 
@@ -2933,6 +2942,7 @@ int32_t CGxDeviceD3d::DeviceCreate(void* window, const CGxFormat& format) {
     this->m_ownhwnd = 0;
     CGxDevice::DeviceCreate(window, format);
     this->m_hwnd = static_cast<HWND>(window);
+    STORM_ASSERT(!"FIX ME"); // 3.0: "!\"FIX ME\""
 
     if (this->ICreateD3d() && this->ICreateD3dDevice(format) && CGxDevice::DeviceCreate(window, format)) {
         return 1;
@@ -3617,8 +3627,9 @@ void CGxDeviceD3d::DeviceSaveDepthSurface() {
         return;
     }
 
-    this->m_d3dDevice->GetDepthStencilSurface(&s_savedDepthSurface);
-    s_savedDepthSurface->Release();
+    this->m_d3dDevice->GetDepthStencilSurface(&_pCurDepthBuffer);
+    STORM_ASSERT(_pCurDepthBuffer); // 3.0: "_pCurDepthBuffer"
+    _pCurDepthBuffer->Release();
 }
 
 // VERIFY: 50a84e81 auto
@@ -3628,7 +3639,7 @@ void CGxDeviceD3d::DeviceRestoreDepthSurface() {
         return;
     }
 
-    this->m_d3dDevice->SetDepthStencilSurface(s_savedDepthSurface);
+    this->m_d3dDevice->SetDepthStencilSurface(_pCurDepthBuffer);
 }
 
 // VERIFY: c0ba5e6c manual
@@ -3940,6 +3951,7 @@ void CGxDeviceD3d::DeviceReadDepths(CiRect& rect, TSGrowableArray<float>& depths
 
     uint32_t count = (rect.maxY - rect.minY) * (rect.maxX - rect.minX);
     depths.SetCount(count);
+    STORM_ASSERT(!"CGxDeviceD3d::DeviceReadDepth() not coded"); // 3.0: "!\"CGxDeviceD3d::DeviceReadDepth() not coded\""
     memset(depths.Ptr(), 0, sizeof(float) * count);
 }
 

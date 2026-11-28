@@ -32,6 +32,8 @@ static D3DFORMAT s_d3d9ExAdapterFormats[3] = { D3DFMT_R5G6B5, D3DFMT_X8R8G8B8, D
 // VERIFY: dc464371 auto
 // OFFSET: 0x00682B00
 int32_t CGxDevice::AdapterFormats(EGxApi api, TSGrowableArray<CGxFormat>& formats) {
+    STORM_ASSERT(api < GxApis_Last); // 3.0: "api < GxApis_Last"
+
     formats.SetCount(0);
     formats.m_chunk = 64;
     formats.Reserve(256, 0);
@@ -50,6 +52,7 @@ int32_t CGxDevice::AdapterFormats(EGxApi api, TSGrowableArray<CGxFormat>& format
             break;
 
         default:
+            STORM_ASSERT(0); // 3.0: "0"
             break;
     }
 
@@ -274,16 +277,18 @@ static int CGxMonitorModeSort(const void* a, const void* b) {
 
 // VERIFY: 83f66e08 auto
 // OFFSET: 0x00689EA0
-static int32_t FindDisplayDevice(PDISPLAY_DEVICEA device, uint32_t flag) {
-    DWORD i = 0;
-    device->cb = sizeof(DISPLAY_DEVICEA);
+static int32_t FindDisplayDevice(PDISPLAY_DEVICEA dd, uint32_t flag) {
+    STORM_ASSERT(dd); // 3.0: "dd"
 
-    if (!EnumDisplayDevicesA(nullptr, 0, device, 0)) {
+    DWORD i = 0;
+    dd->cb = sizeof(DISPLAY_DEVICEA);
+
+    if (!EnumDisplayDevicesA(nullptr, 0, dd, 0)) {
         return 0;
     }
 
-    while ((flag & device->StateFlags) != flag) {
-        if (!EnumDisplayDevicesA(nullptr, ++i, device, 0)) {
+    while ((flag & dd->StateFlags) != flag) {
+        if (!EnumDisplayDevicesA(nullptr, ++i, dd, 0)) {
             return 0;
         }
     }
