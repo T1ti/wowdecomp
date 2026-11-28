@@ -25,11 +25,7 @@ int32_t HandleCompare(HOBJECT a, HOBJECT b) {
 // VERIFY: 436d38d9 manual
 // OFFSET: 0x0047BF30
 void HandleClose(HOBJECT handle) {
-    CHandleObject* object = HandleDereference(handle);
-
-    if (object->m_refcount-- == 1) {
-        delete object;
-    }
+    HandleDereference(handle)->Release();
 }
 
 // VERIFY: 96ec39c1 auto

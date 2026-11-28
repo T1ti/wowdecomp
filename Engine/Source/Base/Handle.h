@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include "Engine/Source/Base/Types.h"
+#include "Engine/Source/Storm/H/storm.h"
 
 class CHandleObject {
     public:
@@ -12,6 +13,15 @@ class CHandleObject {
     virtual const char* GetObjectName();
 
     CHandleObject();
+
+    // INLINED (name inferred): 12213 Base.h.
+    void Release() {
+        STORM_ASSERT(this->m_refcount > 0);
+
+        if (this->m_refcount-- == 1) {
+            delete this;
+        }
+    }
 };
 
 void HandleClose(HOBJECT handle);
