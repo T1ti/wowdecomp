@@ -9,21 +9,6 @@ Battlenet::Allocator* Battlenet::g_allocator;
 Battlenet::Allocator::~Allocator() {
 }
 
-// VERIFY: 90ab8d30 auto
-// OFFSET: 0x009C0D10
-bool Battlenet::Initialize(Allocator& allocator) {
-    STORM_ASSERT(!g_allocator || g_allocator == &allocator);
-
-    Battlenet::g_allocator = &allocator;
-    return true;
-}
-
-// VERIFY: c34fc70e auto
-// OFFSET: 0x009C0D20
-void Battlenet::Teardown() {
-    Battlenet::g_allocator = nullptr;
-}
-
 // VERIFY: 3576828e auto
 // OFFSET: 0x009BFEA0
 uint32_t Battlenet::StringCopy(void* dest, const char* source, uint32_t size) {

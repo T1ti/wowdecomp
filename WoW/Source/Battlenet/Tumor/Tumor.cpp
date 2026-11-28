@@ -2,6 +2,7 @@
 #include <cstring>
 #include <new>
 #include "Engine/Source/Storm/H/storm.h"
+#include "WoW/Source/Battlenet/Battlenet.h"
 
 // VERIFY: ee519690 manual
 // OFFSET: 0x009BFF90
@@ -50,6 +51,21 @@ Battlenet::Tumor::~Tumor() {
             this->m_eventAdapters[i] = nullptr;
         }
     }
+}
+
+// VERIFY: 90ab8d30 auto
+// OFFSET: 0x009C0D10
+bool Battlenet::Initialize(Allocator& allocator) {
+    STORM_ASSERT(!g_allocator || g_allocator == &allocator);
+
+    Battlenet::g_allocator = &allocator;
+    return true;
+}
+
+// VERIFY: c34fc70e auto
+// OFFSET: 0x009C0D20
+void Battlenet::Teardown() {
+    Battlenet::g_allocator = nullptr;
 }
 
 // VERIFY: cfc39af3 auto

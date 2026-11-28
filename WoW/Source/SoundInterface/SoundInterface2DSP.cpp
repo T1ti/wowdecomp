@@ -7,9 +7,55 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
+#include "WoW/Source/Client.h"
+#include "WoW/Common/Types.h"
+#include "WoW/Source/WorldClient/WorldConstants.h"
+#include <cstdio>
+#include <cstring>
+#include "Engine/Source/Base/CmdLine.h"
+#include "Engine/Source/BlizzardCore/SFile2-Core.h"
+#include "Engine/Source/Event/Event.h"
+#include "Engine/Source/Frame/CSimpleMovieFrame.h"
+#include "Engine/Source/FrameScript/FrameScript.h"
+#include "Engine/Source/Os/TimeManager.h"
+#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/CRandom.h"
+#include "Engine/Source/Tempest/CRange.h"
+#include "WoW/Source/DB/Rec/ResistancesRec.h"
+#include "WoW/Source/DB/Rec/SpellRec.h"
+#include "WoW/Source/Game/GameClient/ComSatClient.h"
+#include "WoW/Source/Object/ObjectClient/Object_C.h"
+#include "WoW/Source/Object/ObjectClient/Unit_C.h"
+#include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
+#include "WoW/Source/SoundInterface/SoundInterface2AdvancedKitProperties.h"
+#include "WoW/Source/SoundInterface/SoundInterface2Internal.h"
+#include "WoW/Source/SoundInterface/SoundInterface2ZoneSounds.h"
+#include "WoW/Source/Ui/ChatFrame.h"
+#include "WoW/Source/Ui/GameUI.h"
+#include "WoW/Source/Ui/Types.h"
+#include "WoW/Source/WorldClient/AreaList.h"
+#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/World.h"
 
 // STATIC: 0x00B4ADB4
 static TSHashTable<DSP_CHAIN_HEAD_LOOKUP, HASHKEY_STRI> s_dspChains;
+
+// STATIC: 0x00B24180
+static const char* s_raceFileNames[NUM_PLAYABLE_RACES] = {
+    nullptr,
+    "Human",    // RACE_HUMAN
+    "Orc",      // RACE_ORC
+    "Dwarf",    // RACE_DWARF
+    "NightElf", // RACE_NIGHT_ELF
+    "Scourge",  // RACE_UNDEAD
+    "Tauren",   // RACE_TAUREN
+    "Gnome",    // RACE_GNOME
+    "Troll",    // RACE_TROLL
+    "Goblin",   // RACE_GOBLIN
+    "BloodElf", // RACE_BLOOD_ELF
+    "Draenei",  // RACE_DRAENEI
+};
+
 
 // VERIFY: 4b244940 auto
 // OFFSET: 0x004CD9D0
@@ -44,6 +90,16 @@ SI2DspNode::SI2DspNode() {
 // INLINED
 SI2DspChainHead::SI2DspChainHead() {
     this->m_expireTime = 0.1f;
+}
+
+// VERIFY: a83589e1 manual
+// OFFSET: 0x004CDA20
+void SI2::DK_GetPlayerFilterName(const CGUnit_C* pUnit, char* pszFilterName, uint32_t size) {
+    STORM_ASSERT(pUnit);
+    STORM_ASSERT(pszFilterName);
+
+    uint8_t race = pUnit->m_unit->raceID;
+    SStrPrintf(pszFilterName, size, "Death Knight %s %s", s_raceFileNames[race], pUnit->m_unit->sex ? "Female" : "Male");
 }
 
 // VERIFY: 3a7e7c8c manual

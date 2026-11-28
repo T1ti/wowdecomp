@@ -36,6 +36,10 @@
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
 #include "WoW/Source/DebugFeatures.h"
+#include "Engine/Source/Tempest/C4Quaternion.h"
+#include "WoW/Source/Object/Movement.h"
+#include "WoW/Source/Ui/WorldFrame.h"
+#include "WoW/Source/UIUtil/Camera.h"
 
 static const float MAX_SHORT_RANGE_TELEPORT_SQUARED = 22500.0f;
 
@@ -381,6 +385,36 @@ void CMovement_C::OnSkipTime(uint32_t time) {
 // OFFSET: 0x006E9240
 void CMovement_C::OnWaterWalk(BOOL enable) {
     this->WalkOnWater(enable);
+}
+
+// VERIFY: a4045d99 manual
+// OFFSET: 0x006F1490
+int32_t MovementIdleMoveUnits(const void* data, void* param) {
+    uint32_t now = OsGetAsyncTimeMs();
+    CMovementGlobals* globals = MovementGetGlobals();
+    STORM_ASSERT(globals);
+    // 12213: "globals->initialized"
+    STORM_ASSERT(globals->m_flags & CMovementGlobals::FLAG_INITIALIZED);
+    int32_t elapsed = now - globals->GetLastUpdateTime();
+
+    if (elapsed > 0) {
+        MovementMoveTransports(now, elapsed);
+
+        if (globals->movers.Head()) {
+            CMovement_C::MoveUnits(now, globals->GetLastUpdateTime());
+        }
+
+        CGUnit_C* mover = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
+
+        if (mover) {
+            mover->UpdateFloodsafeMoveEvents(now);
+        }
+
+        globals->m_idleTime = now;
+        globals->SetLastUpdateTime(now);
+    }
+
+    return 1;
 }
 
 // VERIFY: 061b2da3 auto

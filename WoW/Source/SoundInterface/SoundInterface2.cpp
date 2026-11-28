@@ -35,22 +35,6 @@
 #include "WoW/Source/WorldClient/Map.h"
 #include "WoW/Source/WorldClient/World.h"
 
-// STATIC: 0x00B24180
-static const char* s_raceFileNames[NUM_PLAYABLE_RACES] = {
-    nullptr,
-    "Human",    // RACE_HUMAN
-    "Orc",      // RACE_ORC
-    "Dwarf",    // RACE_DWARF
-    "NightElf", // RACE_NIGHT_ELF
-    "Scourge",  // RACE_UNDEAD
-    "Tauren",   // RACE_TAUREN
-    "Gnome",    // RACE_GNOME
-    "Troll",    // RACE_TROLL
-    "Goblin",   // RACE_GOBLIN
-    "BloodElf", // RACE_BLOOD_ELF
-    "Draenei",  // RACE_DRAENEI
-};
-
 // STATIC: 0x009F2010
 const char SI2::s_channelGroupNames[SI2_SOUND_GROUP_COUNT][32] = {
     "SFX",
@@ -1502,16 +1486,6 @@ int32_t SI2::GetChunkLocation(int32_t* mapId, int32_t* chunkX, int32_t* chunkY, 
     *subchunkX &= 0xF;
     *subchunkY &= 0xF;
     return 1;
-}
-
-// VERIFY: a83589e1 manual
-// OFFSET: 0x004CDA20
-void SI2::DK_GetPlayerFilterName(const CGUnit_C* pUnit, char* pszFilterName, uint32_t size) {
-    STORM_ASSERT(pUnit);
-    STORM_ASSERT(pszFilterName);
-
-    uint8_t race = pUnit->m_unit->raceID;
-    SStrPrintf(pszFilterName, size, "Death Knight %s %s", s_raceFileNames[race], pUnit->m_unit->sex ? "Female" : "Male");
 }
 
 // VERIFY: 8858e33e auto

@@ -4651,25 +4651,6 @@ bool CGGameObject_C_Type_Chair::CanUseNow(GAME_ERROR_TYPE* error, float* distanc
     return false;
 }
 
-// VERIFY: 9259c9d2 manual
-// OFFSET: 0x004F55F0
-void GenerateChairPoints(const C44Matrix& matrix, uint32_t slots, C3Vector* out, float offset) {
-    STORM_ASSERT(out);
-    STORM_ASSERT(slots);
-    STORM_ASSERT(slots <= MAX_CHAIR_SLOTS);
-
-    C3Vector point;
-    point.x = 0.0f;
-    point.y = -((static_cast<float>(slots) - 1.0f) * 0.5f);
-    point.z = offset;
-
-    for (; slots; slots--) {
-        *out = point * matrix;
-        point.y += 1.0f;
-        out++;
-    }
-}
-
 // VERIFY: b502d255 auto
 // OFFSET: 0x00712770
 CGGameObject_C_Type_Chest::CGGameObject_C_Type_Chest(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {

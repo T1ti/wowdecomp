@@ -30,59 +30,6 @@ int32_t CFrameStrataNode::RemoveFrame(CSimpleFrame* frame) {
     return this->batchDirty != 0;
 }
 
-// VERIFY: b23367ca manual
-// OFFSET: 0x00494A10
-void CFrameStrataNode::OnLayerUpdate(float elapsedSec) {
-    for (CSimpleFrame* frame = this->frames.Head(); frame; frame = this->pendingFrame) {
-        this->pendingFrame = frame->m_strataLink.Next();
-        frame->OnLayerUpdate(elapsedSec);
-    }
-
-    this->frames.Combine(&this->m_pendingFrames, 2, nullptr);
-}
-
-// VERIFY: 2564cd95 auto
-// OFFSET: 0x00494AF0
-int32_t CFrameStrataNode::BuildBatches() {
-    int32_t batchDirty = this->batchDirty;
-    this->batchDirty = 0;
-
-    if (!batchDirty) {
-        return 0;
-    }
-
-    for (uint32_t layer = 0; layer < NUM_SIMPLEFRAME_DRAWLAYERS; layer++) {
-        CRenderBatch* batch = &this->batches[layer];
-
-        if (this->renderList.IsLinked(batch)) {
-            this->renderList.UnlinkNode(batch);
-        }
-
-        if (batchDirty & (1 << layer)) {
-            batch->Clear();
-
-            for (CSimpleFrame* frame = this->frames.Head(); frame; frame = this->frames.Next(frame)) {
-                if (!(frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_BEING_SCROLLED)) {
-                    frame->OnFrameRender(batch, layer);
-                    STORM_ASSERT(frames.IsLinked(frame));
-                }
-            }
-
-            batch->Finish();
-        }
-
-        if (batch->m_count) {
-            this->renderList.LinkToTail(batch);
-        }
-    }
-
-    if (this->batchDirty & BATCH_DIRTY_DELAYED_LOAD) {
-        this->batchDirty |= BATCH_DIRTY_ALL_DRAWLAYERS;
-    }
-
-    return 0;
-}
-
 // VERIFY: e04671c7 manual
 // OFFSET: 0x00495C50
 CFrameStrataNode::~CFrameStrataNode() {

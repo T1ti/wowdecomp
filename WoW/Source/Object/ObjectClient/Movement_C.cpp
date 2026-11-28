@@ -176,36 +176,6 @@ int32_t MovementGetLastUpdateTime(uint32_t* time) {
     return 1;
 }
 
-// VERIFY: a4045d99 manual
-// OFFSET: 0x006F1490
-int32_t MovementIdleMoveUnits(const void* data, void* param) {
-    uint32_t now = OsGetAsyncTimeMs();
-    CMovementGlobals* globals = MovementGetGlobals();
-    STORM_ASSERT(globals);
-    // 12213: "globals->initialized"
-    STORM_ASSERT(globals->m_flags & CMovementGlobals::FLAG_INITIALIZED);
-    int32_t elapsed = now - globals->GetLastUpdateTime();
-
-    if (elapsed > 0) {
-        MovementMoveTransports(now, elapsed);
-
-        if (globals->movers.Head()) {
-            CMovement_C::MoveUnits(now, globals->GetLastUpdateTime());
-        }
-
-        CGUnit_C* mover = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
-
-        if (mover) {
-            mover->UpdateFloodsafeMoveEvents(now);
-        }
-
-        globals->m_idleTime = now;
-        globals->SetLastUpdateTime(now);
-    }
-
-    return 1;
-}
-
 // VERIFY: 2485f1d0 manual
 // OFFSET: 0x0074B7E0
 void MovementDelSpline(CMoveSpline* spline) {
