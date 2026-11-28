@@ -63,4 +63,7 @@ struct CMapEntity : public CMapStaticEntity {
     bool UpdateMapObjLiquid();
 };
 
+// Cleared by CWorldScene while it walks the entity lists; CMap::UpdateEntity asserts it (inferred).
+extern int32_t s_entityCanLink;
+
 #endif

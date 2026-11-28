@@ -17,6 +17,96 @@
 #include "WoW/Source/WorldClient/MapObjGroup.h"
 #include "WoW/Source/Ui/MinimapFrame.h"
 #include "WoW/Source/WorldClient/CWorldMath.h"
+#include "World.h"
+#include "WoW/Source/WorldClient/WorldConstants.h"
+#include <cfloat>
+#include <cstdlib>
+#include <new>
+#include <algorithm>
+#include "Engine/Source/BlizzardCore/SFile2-Core.h"
+#include "Engine/Source/BlizzardCore/Source/Packages/Streaming/Streaming.h"
+#include "Engine/Source/Base/Handle.h"
+#include "Engine/Source/Base/RCString.h"
+#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
+#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Gx/CGxMatrixStack.h"
+#include "Engine/Source/Gx/CGxVertexPC.h"
+#include "Engine/Source/Tempest/CWFrustum.h"
+#include "Engine/Source/Gx/Gx.h"
+#include "Engine/Source/Gx/Types.h"
+#include "Engine/Source/Gxu/Gxu.h"
+#include "Engine/Source/Gxu/GxuLight.h"
+#include "Engine/Source/Gxu/GxuScene.h"
+#include "Engine/Source/Model2/M2Cache.h"
+#include "Engine/Source/Model2/M2Light.h"
+#include "Engine/Source/Model2/M2Model.h"
+#include "Engine/Source/Model2/M2Scene.h"
+#include "Engine/Source/Model2/M2Shared.h"
+#include "Engine/Source/Os/System.h"
+#include "Engine/Source/Os/TimeManager.h"
+#include "Engine/Source/Services/AsyncFile.h"
+#include "Engine/Source/Services/SysMessage.h"
+#include "Engine/Source/Services/Texture.h"
+#include "Engine/Source/ShaderEffect/ShaderEffect.h"
+#include "Engine/Source/ShaderEffect/ShaderEffectManager.h"
+#include "Engine/Source/ShaderEffect/ShadowCache.h"
+#include "Engine/Source/Storm/H/storm.h"
+#include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Tempest/C2Vector.h"
+#include "Engine/Source/Tempest/C3Vector.h"
+#include "Engine/Source/Tempest/C44Matrix.h"
+#include "Engine/Source/Tempest/C4Plane.h"
+#include "Engine/Source/Tempest/C4Vector.h"
+#include "Engine/Source/Tempest/CAaBox.h"
+#include "Engine/Source/Tempest/CAaSphere.h"
+#include "Engine/Source/Tempest/CBoundingBox.h"
+#include "Engine/Source/Tempest/CFacet.h"
+#include "Engine/Source/Tempest/CFrustum.h"
+#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/CRect.h"
+#include "Engine/Source/Tempest/CiRect.h"
+#include "WoW/Common/AaBsp.h"
+#include "WoW/Source/Client.h"
+#include "WoW/Source/DB/Rec/LiquidMaterialRec.h"
+#include "WoW/Source/DB/Rec/LiquidTypeRec.h"
+#include "WoW/Source/DB/Rec/MapRec.h"
+#include "WoW/Source/LiquidSystem/Liquid.h"
+#include "WoW/Source/LoadingScreen.h"
+#include "WoW/Source/Object/ObjectClient/Movement_C.h"
+#include "WoW/Source/Object/ObjectClient/Player_C.h"
+#include "WoW/Source/Object/ObjectClient/Unit_C.h"
+#include "WoW/Source/Object/WGUID.h"
+#include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
+#include "WoW/Source/UIUtil/Camera.h"
+#include "WoW/Source/Ui/WorldFrame.h"
+#include "WoW/Source/WorldClient/Barrier.h"
+#include "WoW/Source/WorldClient/CChunkLiquid.h"
+#include "WoW/Source/WorldClient/CMapBaseObjLink.h"
+#include "WoW/Source/WorldClient/CPortalView.h"
+#include "WoW/Source/WorldClient/CWorldOcclusion.h"
+#include "WoW/Source/WorldClient/ClipInfo.h"
+#include "WoW/Source/WorldClient/DetailDoodad.h"
+#include "WoW/Source/WorldClient/LiquidEnvironment.h"
+#include "WoW/Source/WorldClient/LiquidGeomFactories.h"
+#include "WoW/Source/WorldClient/MapChunk.h"
+#include "WoW/Source/WorldClient/MapDoodadDef.h"
+#include "WoW/Source/WorldClient/MapEntity.h"
+#include "WoW/Source/WorldClient/MapLoad.h"
+#include "WoW/Source/WorldClient/MapLowDetail.h"
+#include "WoW/Source/WorldClient/MapRenderChunk.h"
+#include "WoW/Source/WorldClient/MapWeather.h"
+#include "WoW/Source/WorldClient/Particulate.h"
+#include "WoW/Source/WorldClient/ShadowQuery.h"
+#include "WoW/Source/WorldClient/SortTable.h"
+#include "WoW/Source/WorldClient/Types.h"
+#include "WoW/Source/WorldClient/WorldParam.h"
+#include "WoW/Source/WorldClient/WorldView.h"
+#include "WoW/Source/WorldClient/Zones.h"
+#include <malloc.h>
+#include <cstdio>
+#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "Engine/Source/Tempest/CImVector.h"
 
 static const float dirLightScaleRate = 3.3333333f;
 
@@ -25,6 +115,13 @@ float CMapStaticEntity::s_characterAmbient = 1.0f;
 
 // STATIC: 0x00AEEDF0
 C3Vector CMapStaticEntity::s_interiorSunDir = C3Vector(-0.30822f, -0.30822f, -0.9f);
+
+// STATIC: 0x00ADF3F0
+int32_t s_entityCanLink = 1;
+
+static const float dirLightScaleAmount = 0.5f;
+
+
 
 // VERIFY: 4c01a51b manual
 // OFFSET: 0x007A0B50
@@ -197,6 +294,77 @@ int32_t CMapEntity::QueryCameraFog(SMOFog* fog, CMapObjDef** mapObjDef, uint8_t*
     }
 
     return 1;
+}
+
+// VERIFY: c79fbbdc manual
+// OFFSET: 0x007A1BC0
+void CMap::UpdateEntity(CMapEntity* entity) {
+    STORM_ASSERT(s_entityCanLink);
+    STORM_ASSERT(entity);
+    entity->staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_UPDATE_CLEAR_MASK;
+    entity->flags = static_cast<MapObjFlag>((entity->flags & ~(MAPOBJ_FLAG_UNPLACED | MAPOBJ_FLAG_INTERIOR | MAPOBJ_FLAG_EXTERIOR)) | MAPOBJ_FLAG_UNPLACED);
+    CMap::LinkStaticEntity(entity);
+
+    if (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE) {
+        entity->UpdateMapObjLiquid();
+    } else {
+        int32_t lqWhich;
+        int32_t unknown4;
+
+        if (CMap::QueryLiquidStatus(&entity->position, &lqWhich, &entity->liquidHeight, &unknown4, 1)) {
+            entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_IN_LIQUID;
+
+            if (entity->liquidHeight <= entity->bbox.t.z) {
+                entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP;
+            } else {
+                entity->staticFlags &= ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP;
+            }
+
+            STORM_ASSERT(static_cast<uint32_t>(lqWhich) < 65536); // 12213: "lqWhich < 65536"
+            entity->liquidType = static_cast<uint16_t>(lqWhich);
+        }
+    }
+
+    if (!(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LINK_MULTIPLE_WMO_GROUPS) && (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SURFACE_CLIP) && entity->liquidHeight + 0.01f > entity->position.z) {
+        uint32_t areaId;
+
+        if (CMap::QueryAreaId(entity, areaId)) {
+            const LiquidTypeRec* liquid = GetLiquidTypeRecForArea(areaId, entity->liquidType);
+
+            if (liquid && ((liquid->m_flags & LIQUID_TYPE_FLAG_WATER_WALKING) || entity->liquidHeight > entity->position.z)) {
+                entity->staticFlags = (entity->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_RIPPLES) | ((liquid->m_flags & LIQUID_TYPE_FLAG_RIPPLE) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_RIPPLES : 0u);
+                entity->staticFlags = (entity->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SPLASHES) | ((liquid->m_flags & LIQUID_TYPE_FLAG_SPLASH) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_LIQUID_SPLASHES : 0u);
+            }
+        }
+    }
+
+    if (entity->flags & MAPOBJ_FLAG_INTERIOR) {
+        if (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_BLEND_OUTDOOR_LIGHT) {
+            entity->targetDiffuseLightScale = (2.5f - 1.0f) * (entity->m2DiffuseColor.a * ONE_OVER_255) + 1.0f;
+        } else {
+            entity->targetDiffuseLightScale = 1.0f;
+        }
+
+        return;
+    }
+
+    C3Vector ambient = CMap::s_mapLight->light.m_ambColor;
+    float b = ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f;
+    float g = ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f;
+    float r = ambient.x > 0.0f ? (ambient.x < 1.0f ? 255.0f * ambient.x + 0.5f : 255.0f) : 0.0f;
+    CImVector color;
+    color.a = 0xFF;
+    color.b = static_cast<uint8_t>(static_cast<int32_t>(b));
+    color.g = static_cast<uint8_t>(static_cast<int32_t>(g));
+    color.r = static_cast<uint8_t>(static_cast<int32_t>(r));
+    entity->targetAmbientColor = color;
+
+    if (CShadowCache::GetShadowMode() > 1 || (entity->flags & MAPOBJ_FLAG_IN_MAPOBJ) || !CMap::QueryShadow(&entity->position)) {
+        entity->targetDiffuseLightScale = 2.5f;
+    } else {
+        entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_SHADOWED;
+        entity->targetDiffuseLightScale = dirLightScaleAmount;
+    }
 }
 
 // VERIFY: 3d0d7fa9 manual
