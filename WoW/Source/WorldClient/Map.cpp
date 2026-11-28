@@ -482,8 +482,8 @@ void CMap::ClearChunkDetailDoodads() {
 // OFFSET: 0x0079E780
 void CMap::ClearAllRenderChunks() {
     for (CMapChunk* chunk = CMap::chunkList.Head(); chunk; chunk = CMap::chunkList.Next(chunk)) {
-        if (chunk->renderChunk) {
-            chunk->renderChunk->FreeBuf();
+        if (chunk->m_renderChunk) {
+            chunk->m_renderChunk->FreeBuf();
         }
     }
 }
@@ -3184,7 +3184,7 @@ void CMap::FreeArea(CMapArea* area) {
 
     STORM_ASSERT(area->m_parentLinkList.Head() == NULL);
     STORM_ASSERT(area->chunkLinkList.Head() == NULL);
-    STORM_ASSERT(area->textures.Count() == 0);
+    STORM_ASSERT(area->m_textures.Count() == 0);
 
     area->lameAssLink.Unlink();
     area->~CMapArea();
@@ -3211,7 +3211,7 @@ void CMap::FreeChunk(CMapChunk* chunk) {
     STORM_ASSERT(chunk->mapObjDefLinkList.Head() == NULL);
     STORM_ASSERT(chunk->entityLinkList.Head() == NULL);
     STORM_ASSERT(chunk->detailDoodadInst == NULL);
-    STORM_ASSERT(chunk->renderChunk == NULL);
+    STORM_ASSERT(chunk->m_renderChunk == NULL);
 
     chunk->lameAssLink.Unlink();
     chunk->~CMapChunk();
@@ -3395,7 +3395,7 @@ CMapBaseObjLink* CMap::AllocBaseObjLink(CMapBaseObj* owner) {
         link = nullptr;
     }
 
-    owner->refCount++;
+    owner->m_refCount++;
     link->owner = owner;
     link->ref = nullptr;
     owner->m_parentLinkList.LinkToTail(link);
@@ -3502,7 +3502,7 @@ void CMap::FreeBaseObjLink(CMapBaseObjLink* link) {
     link->refLink.Unlink();
     CMapBaseObj* owner = link->owner;
     STORM_ASSERT(owner);
-    owner->refCount--;
+    owner->m_refCount--;
     link->ref = nullptr;
     link->owner = nullptr;
     link->~CMapBaseObjLink();
@@ -4113,7 +4113,7 @@ void CMap::PurgeMapObjDefGroup(CMapObjDefGroup* mapObjDefGroup) {
 // VERIFY: e0cd9ea4 manual
 // OFFSET: 0x007C3250
 void CMap::PurgeMapObjDef(CMapObjDef* mapObjDef) {
-    if (mapObjDef->refCount) {
+    if (mapObjDef->m_refCount) {
         return;
     }
 

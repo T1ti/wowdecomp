@@ -25,7 +25,7 @@ CMapLight::CMapLight() {
 
 // INLINED
 CMapLight::~CMapLight() {
-    STORM_ASSERT(this->refCount == 0);
+    STORM_ASSERT(this->m_refCount == 0);
 }
 
 // VERIFY: 0aba9189 manual

@@ -86,9 +86,9 @@ void CMapChunk::GetVertexPosition(int32_t index, C3Vector* pos) {
 // VERIFY: d0968beb manual
 // OFFSET: 0x007C3370
 void CMapChunk::Purge() {
-    if (this->renderChunk) {
-        CMap::FreeRenderChunk(this->renderChunk);
-        this->renderChunk = nullptr;
+    if (this->m_renderChunk) {
+        CMap::FreeRenderChunk(this->m_renderChunk);
+        this->m_renderChunk = nullptr;
     }
 
     if (this->detailDoodadInst) {
@@ -290,9 +290,9 @@ void CMapChunk::Destroy() {
 // VERIFY: 5994fc04 auto
 // OFFSET: 0x007C3B40
 void CMapChunk::AllocRenderChunkAndBatch() {
-    this->renderChunk = CMap::AllocRenderChunk();
-    STORM_ASSERT(renderChunk);
-    this->renderChunk->AddBatch(this, nullptr, &this->topLeftCoords, CMapRenderChunk::BATCH_FLAGS::BATCH_NONE);
+    this->m_renderChunk = CMap::AllocRenderChunk();
+    STORM_ASSERT(m_renderChunk);
+    this->m_renderChunk->AddBatch(this, nullptr, &this->topLeftCoords, CMapRenderChunk::BATCH_FLAGS::BATCH_NONE);
 }
 
 // VERIFY: b0c09ba2 manual
@@ -705,7 +705,7 @@ void CMapChunk::Batch() {
         return;
     }
 
-    STORM_ASSERT(renderChunk == nullptr); // 12213: "m_renderChunk == __null"
+    STORM_ASSERT(m_renderChunk == nullptr); // 12213: "m_renderChunk == __null"
 
     if (CMap::enableChunkBatching) {
         CMapArea* area = static_cast<CMapArea*>(this->m_parentLinkList.Head()->ref);
@@ -822,7 +822,7 @@ void CMapChunk::CreateLiquids(bool firstUse) {
                 void* mem = SMemAlloc(sizeof(Liquid::CChunkVertexData), __FILE__, __LINE__, 0);
                 Liquid::CChunkVertexData* vertexData = mem ? new (mem) Liquid::CChunkVertexData(verts, chunkLiquid->vertexFormat) : nullptr;
                 chunkLiquid->tiles = &mclq->m_tiles;
-                chunkLiquid->vtxData = vertexData;
+                chunkLiquid->m_vtxData = vertexData;
                 mclq++;
 
                 chunkLiquid->CreateVertXY();
@@ -858,7 +858,7 @@ void CMapChunk::CreateLiquids(bool firstUse) {
             chunkLiquid->tileEnd.y = xOffset + instance->width;
 
             void* mem = SMemAlloc(sizeof(Liquid::CInstanceVertexData), __FILE__, __LINE__, 0);
-            chunkLiquid->vtxData = mem ? new (mem) Liquid::CInstanceVertexData(area->liquid, instance) : nullptr;
+            chunkLiquid->m_vtxData = mem ? new (mem) Liquid::CInstanceVertexData(area->liquid, instance) : nullptr;
 
             uint32_t tileCount = instance->width * instance->height;
             chunkLiquid->tileBits.SetRawData(const_cast<char*>(reinterpret_cast<const char*>(area->liquid->GetExistsTable(instance))), tileCount, false);
@@ -920,7 +920,7 @@ CMapChunk::CMapChunk() {
     this->distToCamera = 0.0f;
     this->flags = static_cast<MapObjFlag>(this->flags | MAPOBJ_FLAG_UNPLACED);
     this->detailDoodadInst = nullptr;
-    this->renderChunk = nullptr;
+    this->m_renderChunk = nullptr;
     this->chunkInfoBeginPtr = nullptr;
     this->header = nullptr;
     this->predTex = nullptr;
@@ -1377,16 +1377,16 @@ void CMapChunk::CreateDetailDoodads() {
 // VERIFY: a8fc9219 auto
 // OFFSET: 0x007D3FE0
 void CMapChunk::RenderPrep() {
-    if (this->renderChunk || (this->Batch(), this->renderChunk)) {
+    if (this->m_renderChunk || (this->Batch(), this->m_renderChunk)) {
         float dy = CWorldScene::s_activeWorldView.y - this->sphere.c.y;
         float dz = CWorldScene::s_activeWorldView.z - this->sphere.c.z;
         float dx = CWorldScene::s_activeWorldView.x - this->sphere.c.x;
 
         if (CWorld::shadowMipLevel || dx * dx + dz * dz + dy * dy > 603729.0f) {
-            this->renderChunk->m_layerFlags |= CMapRenderChunk::LayerFlags_ShouldMip;
+            this->m_renderChunk->m_layerFlags |= CMapRenderChunk::LayerFlags_ShouldMip;
         }
 
-        this->renderChunk->RenderPrep();
+        this->m_renderChunk->RenderPrep();
     }
 
     if ((CWorld::enables & Enables::Enable_DetailDoodads) && CWorld::detailDoodadDist > this->distToCamera) {
@@ -1623,7 +1623,7 @@ void CMapChunk::Intersect(CiRect* rect, const CFrustum* frustum, TSGrowableArray
 // OFFSET: [0x007C5E50, 0x007C6480]
 CMapChunk::~CMapChunk() {
     STORM_ASSERT(detailDoodadInst == nullptr); // 12213: "detailDoodadInst == __null"
-    STORM_ASSERT(refCount == 0);
-    STORM_ASSERT(renderChunk == nullptr); // 12213: "m_renderChunk == __null"
+    STORM_ASSERT(m_refCount == 0);
+    STORM_ASSERT(m_renderChunk == nullptr); // 12213: "m_renderChunk == __null"
     STORM_ASSERT(liquidsList.Head() == nullptr); // 12213: "liquidsList.Head()==__null"
 }

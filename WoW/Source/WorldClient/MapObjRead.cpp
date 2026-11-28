@@ -158,7 +158,7 @@ void CMapObj::Load() {
 // VERIFY: 4e3ee2fd auto
 // OFFSET: 0x007D7710
 void CMapObj::CreateMaterial(uint8_t materialId) {
-    STORM_ASSERT(materialId < this->materialCount); // 12213: "materialId < materialCount"
+    STORM_ASSERT(materialId < this->materialCount);
 
     SMOMaterial& material = this->materialList[materialId];
 

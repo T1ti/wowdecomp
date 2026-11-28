@@ -1853,7 +1853,7 @@ void CMovementShared::OnSpline(uint32_t timePassed, const C3Vector* points, uint
     this->m_spline->timePassed = timePassed;
     this->m_spline->start = 0;
     this->m_spline->duration = duration;
-    STORM_ASSERT(this->m_spline->duration > 0); // 12213: "m_spline->duration > 0"
+    STORM_ASSERT(this->m_spline->duration > 0);
     this->m_spline->spline.splineMode = (this->m_spline->flags & SPLINEFLAG_CATMULLROM_MASK) != 0 ? MODE_CATMULLROM : MODE_LINEAR;
     this->m_spline->spline.SetPoints(points, count);
     this->m_spline->id = splineId;

@@ -40,9 +40,9 @@ int32_t CChunkLiquid::s_waveManagerRefs;
 // VERIFY: da69d24e auto
 // OFFSET: 0x007CDE10
 void CChunkLiquid::Purge() {
-    if (this->instance) {
-        this->instance->Release();
-        this->instance = nullptr;
+    if (this->m_instance) {
+        this->m_instance->Release();
+        this->m_instance = nullptr;
     }
 }
 
@@ -50,8 +50,8 @@ void CChunkLiquid::Purge() {
 // OFFSET: 0x007CDE30
 void CChunkLiquid::UpdateResourcePurging() {
     if (this->resPurgeTimer >= 2.0f) {
-        if (this->instance) {
-            this->instance->Purge();
+        if (this->m_instance) {
+            this->m_instance->Purge();
         }
 
         this->resPurgeTimer = -1.0f;
@@ -79,7 +79,7 @@ bool CMapChunkLiquidBuf::Valid() const {
 // VERIFY: 8f8e7321 manual
 // OFFSET: 0x007CDF80
 void CChunkLiquid::CreateVertXY() {
-    STORM_ASSERT(vtxData);
+    STORM_ASSERT(m_vtxData);
 
     CMapChunk* owner = this->owner;
     int32_t chunkX = owner->cOffset.x;
@@ -101,7 +101,7 @@ void CChunkLiquid::CreateVertXY() {
         for (int32_t col = 0; col < cols; col++) {
             vert->x = x;
             vert->y = (col + beginY) * stepY;
-            vert->z = this->vtxData->GetHeight(index++) - this->owner->topLeftCoords.z;
+            vert->z = this->m_vtxData->GetHeight(index++) - this->owner->topLeftCoords.z;
             vert++;
         }
     }
@@ -118,10 +118,10 @@ bool CChunkLiquid::GetHeight(const C2Vector& frac, const C2iVector& tile, float&
     uint32_t index = (tile.x - this->tileBegin.y) + cols * (tile.y - this->tileBegin.x);
     uint32_t next = index + cols;
 
-    float h00 = this->vtxData->GetHeight(index);
-    float h01 = this->vtxData->GetHeight(index + 1);
-    float h10 = this->vtxData->GetHeight(next);
-    float h11 = this->vtxData->GetHeight(next + 1);
+    float h00 = this->m_vtxData->GetHeight(index);
+    float h01 = this->m_vtxData->GetHeight(index + 1);
+    float h10 = this->m_vtxData->GetHeight(next);
+    float h11 = this->m_vtxData->GetHeight(next + 1);
 
     float top = h00 + (h01 - h00) * frac.x;
     height = top + (h10 + (h11 - h10) * frac.x - top) * frac.y;
@@ -246,7 +246,7 @@ void CChunkLiquid::BuildVertices(const C44Matrix* transform, uint32_t stride, C3
 
             if (*texCoord1) {
                 if (depthCoords) {
-                    uint8_t depth = this->vtxData->GetDepth(index);
+                    uint8_t depth = this->m_vtxData->GetDepth(index);
                     (*texCoord1)->x = 0.0f;
                     (*texCoord1)->y = (*depthCoords)[depth];
                 } else {
@@ -259,7 +259,7 @@ void CChunkLiquid::BuildVertices(const C44Matrix* transform, uint32_t stride, C3
 
             if (*texCoord0) {
                 if (customTexCoords) {
-                    const uint16_t* uv = this->vtxData->GetTexCoord(index);
+                    const uint16_t* uv = this->m_vtxData->GetTexCoord(index);
                     (*texCoord0)->x = 0.01171875f * uv[0];
                     (*texCoord0)->y = uv[1] * 0.01171875f;
                 } else {
@@ -343,9 +343,9 @@ CChunkLiquid::CChunkLiquid() {
     this->resPurgeTimer = 0.0f;
     this->type = 0;
     this->sphere.r = -1.0f;
-    this->vtxData = nullptr;
+    this->m_vtxData = nullptr;
     this->tiles = nullptr;
-    this->instance = nullptr;
+    this->m_instance = nullptr;
     this->owner = nullptr;
 
     if (CChunkLiquid::s_waveManagerRefs == 0) {
@@ -366,11 +366,11 @@ CChunkLiquid::~CChunkLiquid() {
         CChunkLiquid::s_waveManagerRefs--;
     }
 
-    STORM_ASSERT(instance == nullptr); // 12213: "m_instance == __null"
+    STORM_ASSERT(m_instance == nullptr); // 12213: "m_instance == __null"
 
-    if (this->vtxData) {
-        delete this->vtxData;
-        this->vtxData = nullptr;
+    if (this->m_vtxData) {
+        delete this->m_vtxData;
+        this->m_vtxData = nullptr;
     }
 }
 
@@ -433,7 +433,7 @@ CMapChunkLiquidBuf* CMapChunkLiquidBuf::Alloc(uint32_t vertexCount, uint32_t ind
 // VERIFY: e344dd13 manual
 // OFFSET: 0x007CF200
 void CChunkLiquid::Batch() {
-    STORM_ASSERT(!instance);
+    STORM_ASSERT(!m_instance);
 
     static TSGrowableArray<CChunkLiquid*> batchedLiquids;
 
@@ -452,7 +452,7 @@ void CChunkLiquid::Batch() {
 
                 for (CChunkLiquid* liquid = chunk->liquidsList.Head(); liquid; liquid = chunk->liquidsList.Next(liquid)) {
                     if (liquid->type == this->type) {
-                        STORM_ASSERT(!liquid->instance);
+                        STORM_ASSERT(!liquid->m_instance);
                         batchedLiquids.New(liquid);
                     }
                 }
@@ -518,7 +518,7 @@ void CChunkLiquid::Batch() {
     instance->m_bounds.r = 0.5f * sqrtf(dy * dy + dx * dx + dz * dz);
 
     for (uint32_t i = 0; i < batchedLiquids.m_count; i++) {
-        batchedLiquids.m_data[i]->instance = instance;
+        batchedLiquids.m_data[i]->m_instance = instance;
         instance->AddRef();
     }
 
@@ -584,12 +584,12 @@ void CMapChunkLiquidBuf::Update(float elapsed) {
 // VERIFY: 3c1420a2 auto
 // OFFSET: 0x007CF9A0
 void CChunkLiquid::RenderPrep() {
-    if (!this->instance) {
+    if (!this->m_instance) {
         this->Batch();
     }
 
-    if (this->instance && this->instance->m_waveManager) {
-        static_cast<Liquid::CWaveManager*>(this->instance->m_waveManager)->PrepareRenderTransform(World::GetCamPos());
+    if (this->m_instance && this->m_instance->m_waveManager) {
+        static_cast<Liquid::CWaveManager*>(this->m_instance->m_waveManager)->PrepareRenderTransform(World::GetCamPos());
     }
 
     this->resPurgeTimer = 0.0f;

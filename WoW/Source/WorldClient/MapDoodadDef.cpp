@@ -215,7 +215,7 @@ void CMapDoodadDef::SelectUnderwater(CM2Lighting* lighting) {
 // VERIFY: 5d30506f manual
 // OFFSET: 0x007C3020
 void CMapDoodadDef::Purge(CMapDoodadDef* doodadDef) {
-    if (doodadDef->refCount) {
+    if (doodadDef->m_refCount) {
         return;
     }
 

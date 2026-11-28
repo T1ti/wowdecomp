@@ -10,7 +10,7 @@ CMapBaseObj::~CMapBaseObj() {
 // OFFSET: 0x007D7260
 CMapBaseObj::CMapBaseObj() {
     this->type = CMapBaseObj::Type_BaseObj;
-    this->refCount = 0;
+    this->m_refCount = 0;
     this->flags = MAPOBJ_FLAG_NONE;
 }
 

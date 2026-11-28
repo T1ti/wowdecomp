@@ -4210,7 +4210,7 @@ void CWorldScene::CullChunks(CSortEntry* sortEntry, uint32_t index) {
                     CWorldScene::s_chunksRendered++;
                     chunk->RenderPrep();
 
-                    CMapRenderChunk* renderChunk = chunk->renderChunk;
+                    CMapRenderChunk* renderChunk = chunk->m_renderChunk;
 
                     if (renderChunk) {
                         uint32_t layerCount = (renderChunk->m_batchFlags & CMapRenderChunk::BATCH_FLAGS::BATCH_LAYER_TEXTURES_LOADED) ? renderChunk->m_nLayers : 0;
@@ -4227,10 +4227,10 @@ void CWorldScene::CullChunks(CSortEntry* sortEntry, uint32_t index) {
                         // CMapRenderChunk::RenderZoneDebug; the release build keeps that pass but never fills the list.
                         // 0.9.1 made the same test per chunk in CMapChunk::RenderLayers.
                         if ((CWorld::enables & Enables::Enable_ZoneBounds) && !ZoneDebugIsInCurrentZone(chunk->sphere.c.x, chunk->sphere.c.y)) {
-                            CWorldScene::sortTable.visRenderChunkList[ZONE_DEBUG_RENDER_LIST][0].LinkToTail(chunk->renderChunk);
+                            CWorldScene::sortTable.visRenderChunkList[ZONE_DEBUG_RENDER_LIST][0].LinkToTail(chunk->m_renderChunk);
                         } else
 #endif
-                        CWorldScene::sortTable.visRenderChunkList[layerCount][variant].LinkToTail(chunk->renderChunk);
+                        CWorldScene::sortTable.visRenderChunkList[layerCount][variant].LinkToTail(chunk->m_renderChunk);
                     }
                 }
 
@@ -4362,7 +4362,7 @@ CSortTable::CSortTable() {
     this->nonVisEntityList.SetLinkOffset(offsetof(CMapEntity, sortEntryLink));
     this->visOccluderList.SetLinkOffset(offsetof(CWorldOccluder, m_link));
     this->visLowDetailAreaList.SetLinkOffset(offsetof(CMapAreaLow, horizonLink));
-    this->visLowDetailMapObjDefList.SetLinkOffset(offsetof(CMapObjDef, visLink));
+    this->visLowDetailMapObjDefList.SetLinkOffset(offsetof(CMapObjDef, m_visLink));
 }
 
 // VERIFY: 4e2f336e manual
@@ -5238,7 +5238,7 @@ void CWorldScene::RenderHorizon() {
             }
         }
 
-        def->visLink.Unlink();
+        def->m_visLink.Unlink();
     }
 
     if (groupListCount) {

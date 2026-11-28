@@ -101,10 +101,10 @@ static const char* s_pvpRankTextureNames[15] = { "Interface\\PvPRankBadges\\PvPR
 
 // INLINED
 inline WORLDTEXTSTRING::WORLDTEXTSTRING() {
-    this->type = NUM_WORLDTEXTTYPES;
+    this->m_type = NUM_WORLDTEXTTYPES;
     this->halfWidth = 0.0f;
     this->halfHeight = 0.0f;
-    this->string = nullptr;
+    this->m_string = nullptr;
     this->fontHeight = -1.0f;
     this->pvpRank = 0;
     this->text[0] = '\0';
@@ -113,21 +113,21 @@ inline WORLDTEXTSTRING::WORLDTEXTSTRING() {
 // VERIFY: bbed0aa5 manual
 // OFFSET: 0x007E66B0
 WORLDTEXTSTRING::~WORLDTEXTSTRING() {
-    if (this->string) {
-        GxuFontDestroyString(this->string);
+    if (this->m_string) {
+        GxuFontDestroyString(this->m_string);
     }
 }
 
 // VERIFY: 9f87a140 auto
 // OFFSET: 0x0041D190
 uint32_t WorldTextGetType(WORLDTEXTSTRING* text) {
-    return text->type;
+    return text->m_type;
 }
 
 // VERIFY: fa6c65c2 manual
 // OFFSET: 0x007E6590
 float WORLDTEXTSTRING::CalculateAscendOffset(uint32_t elapsed) {
-    return static_cast<float>(elapsed) / static_cast<float>(s_worldTextTypes[this->type].m_duration) * s_worldTextTypes[this->type].m_ascendDistance;
+    return static_cast<float>(elapsed) / static_cast<float>(s_worldTextTypes[this->m_type].m_duration) * s_worldTextTypes[this->m_type].m_ascendDistance;
 }
 
 // VERIFY: 42cc95bb auto
@@ -139,13 +139,13 @@ float WorldTextGetAscendDistance(uint32_t type) {
 // VERIFY: 271233c4 auto
 // OFFSET: 0x007E66F0
 void WORLDTEXTSTRING::RecreateString() {
-    STORM_ASSERT(type < NUM_WORLDTEXTTYPES);
+    STORM_ASSERT(m_type < NUM_WORLDTEXTTYPES);
 
-    if (this->string) {
-        GxuFontDestroyString(this->string);
+    if (this->m_string) {
+        GxuFontDestroyString(this->m_string);
     }
 
-    this->string = nullptr;
+    this->m_string = nullptr;
 
     CGxFont* font = TextBlockGetFontPtr(s_worldTextFont);
     float fontHeight = DDCToNDCHeight(this->fontHeight);
@@ -160,8 +160,8 @@ void WORLDTEXTSTRING::RecreateString() {
     float textHeight = GxuFontGetWrappedTextHeight(font, this->text, fontHeight, extent, shadow, 1.0f, 0.0f, 0);
 
     C3Vector position(0.0f, 0.0f, 1.0f);
-    GxuFontCreateString(font, this->text, fontHeight, position, extent, textHeight, 0.0f, this->string, GxVJ_Bottom, GxHJ_Left, 0, this->color, 0.0f, 1.0f);
-    GxuFontAddToBatch(s_worldTextBatch, this->string);
+    GxuFontCreateString(font, this->text, fontHeight, position, extent, textHeight, 0.0f, this->m_string, GxVJ_Bottom, GxHJ_Left, 0, this->color, 0.0f, 1.0f);
+    GxuFontAddToBatch(s_worldTextBatch, this->m_string);
 
     this->halfWidth = extent * 0.5f;
     this->halfHeight = 0.5f * textHeight;
@@ -170,7 +170,7 @@ void WORLDTEXTSTRING::RecreateString() {
 // VERIFY: d96a0c47 manual
 // OFFSET: 0x007E6850
 void WORLDTEXTSTRING::CalculateNewColor(uint32_t elapsed) {
-    const WORLDTEXTTYPE& type = s_worldTextTypes[this->type];
+    const WORLDTEXTTYPE& type = s_worldTextTypes[this->m_type];
     uint32_t duration = type.m_duration;
     float progress = static_cast<float>(elapsed) / static_cast<float>(duration);
     uint8_t alpha = 0xFF;
@@ -218,8 +218,8 @@ void WORLDTEXTSTRING::CalculateNewColor(uint32_t elapsed) {
     shadowColor.r = 0;
     this->color.a = alpha;
     shadowColor.a = shadowAlpha;
-    GxuFontSetStringColor(this->string, this->color);
-    GxuFontAddShadow(this->string, shadowColor, s_shadowOffset);
+    GxuFontSetStringColor(this->m_string, this->color);
+    GxuFontAddShadow(this->m_string, shadowColor, s_shadowOffset);
 }
 
 // VERIFY: 9b0c9bfd auto
@@ -279,11 +279,11 @@ static void WorldTextSetupOrthoProjection() {
 // VERIFY: d685ec68 manual
 // OFFSET: 0x007E6CC0
 void WORLDTEXTSTRING::CalculateTextHeight(uint32_t elapsed) {
-    const WORLDTEXTTYPE& type = s_worldTextTypes[this->type];
+    const WORLDTEXTTYPE& type = s_worldTextTypes[this->m_type];
     float progress = static_cast<float>(elapsed) / static_cast<float>(type.m_duration);
     float height;
 
-    if (this->type == WT_CRIT || this->type == WT_CRIT_HEAL) {
+    if (this->m_type == WT_CRIT || this->m_type == WT_CRIT_HEAL) {
         float scale = 1.0f;
 
         for (uint32_t i = 0; i < 3; i++) {
@@ -328,7 +328,7 @@ WORLDTEXTSTRING* WorldTextCreate(uint32_t type, const C3Vector& position, const 
     }
 
     string->position = position;
-    string->type = static_cast<WORLDTEXT_STYLE>(type);
+    string->m_type = static_cast<WORLDTEXT_STYLE>(type);
     string->startTime = OsGetAsyncTimeMs();
     SStrCopy(string->text, text, sizeof(string->text));
 
@@ -342,14 +342,14 @@ WORLDTEXTSTRING* WorldTextCreate(uint32_t type, const C3Vector& position, const 
 // VERIFY: cf58c7c8 manual
 // OFFSET: 0x007E70D0
 bool WORLDTEXTSTRING::Update(uint32_t time) {
-    if (static_cast<int32_t>(time - s_worldTextTypes[this->type].m_duration - this->startTime) >= 0) {
+    if (static_cast<int32_t>(time - s_worldTextTypes[this->m_type].m_duration - this->startTime) >= 0) {
         return false;
     }
 
     uint32_t elapsed = time - this->startTime;
     this->CalculateTextHeight(elapsed);
 
-    if (!this->string) {
+    if (!this->m_string) {
         return true;
     }
 
@@ -428,7 +428,7 @@ bool WORLDTEXTSTRING::Update(uint32_t time) {
     stringPosition.y = DDCToNDCHeight((rect.maxY + rect.minY) * 0.5f);
     stringPosition.z = position.z;
     this->screenPosition = stringPosition;
-    GxuFontSetStringPosition(this->string, stringPosition);
+    GxuFontSetStringPosition(this->m_string, stringPosition);
 
     return true;
 }

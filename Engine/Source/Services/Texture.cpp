@@ -312,7 +312,7 @@ void TextureSetUserData(CTexture* texture, GxTexUserFunc userFunc, void* userArg
         return;
     }
 
-    GxTexSetUserData(texture->gxTex, userFunc, userArg);
+    GxTexSetUserData(texture->m_gxTex, userFunc, userArg);
 }
 
 // VERIFY: 2db96900 auto
@@ -529,7 +529,7 @@ void TextureComputeLoadProgress(CTexture* texture, int64_t& loaded, int64_t& tot
 // VERIFY: d1f055eb auto
 // OFFSET: 0x004B5800
 int32_t TextureIsBlob(CTexture* texture) {
-    return texture->asyncObject && texture->gxTex;
+    return texture->asyncObject && texture->m_gxTex;
 }
 
 // VERIFY: 762ce4de manual
@@ -977,21 +977,21 @@ int32_t TextureGetRefCnt(CTexture* texture) {
 // VERIFY: 6b2323f9 auto
 // OFFSET: 0x004B62A0
 int32_t TextureIsReadyNow(CTexture* texture) {
-    if (!texture || !texture->gxTex) {
+    if (!texture || !texture->m_gxTex) {
         return 0;
     }
 
-    return g_theGxDevicePtr->TexIsReadyNow(texture->gxTex);
+    return g_theGxDevicePtr->TexIsReadyNow(texture->m_gxTex);
 }
 
 // VERIFY: ebac48aa auto
 // OFFSET: 0x004B62D0
 int32_t TextureCanUpdate(CTexture* texture) {
-    if (!texture || !texture->gxTex) {
+    if (!texture || !texture->m_gxTex) {
         return 0;
     }
 
-    return g_theGxDevicePtr->TexCanUpdate(texture->gxTex);
+    return g_theGxDevicePtr->TexCanUpdate(texture->m_gxTex);
 }
 
 // VERIFY: 835e236e auto
@@ -1224,10 +1224,10 @@ CGxTex* TextureAllocGxTex(EGxTexTarget target, uint32_t width, uint32_t height, 
 // OFFSET: 0x004B6920
 void FillInSolidTexture(const CImVector& color, CTexture* texture) {
     STORM_ASSERT(texture->atlas == NULL);
-    STORM_ASSERT(texture->gxTex == NULL);
+    STORM_ASSERT(texture->m_gxTex == NULL);
 
-    texture->gxTex = TextureAllocGxTex(GxTex_2d, 8, 8, 0, GxTex_Argb8888, CGxTexFlags(), reinterpret_cast<void*>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t*>(&color))), GxuUpdateSingleColorTexture, GxTex_Argb8888, texture->filename);
-    STORM_ASSERT(texture->gxTex);
+    texture->m_gxTex = TextureAllocGxTex(GxTex_2d, 8, 8, 0, GxTex_Argb8888, CGxTexFlags(), reinterpret_cast<void*>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t*>(&color))), GxuUpdateSingleColorTexture, GxTex_Argb8888, texture->filename);
+    STORM_ASSERT(texture->m_gxTex);
 
     if (color.a < 0xFE) {
         texture->flags &= ~CTexture::FLAGS::IS_OPAQUE;
@@ -1369,7 +1369,7 @@ CGxTex* TextureGetGxTex(CTexture* texture, BOOL wait, CStatus* status) {
         TextureIncreasePriority(texture);
     }
 
-    if (!texture->gxTex) {
+    if (!texture->m_gxTex) {
         if (wait != 1 && (wait != 2 || texture->asyncObject->m_char24)) {
             return nullptr;
         }
@@ -1381,7 +1381,7 @@ CGxTex* TextureGetGxTex(CTexture* texture, BOOL wait, CStatus* status) {
         }
     }
 
-    return texture->gxTex;
+    return texture->m_gxTex;
 }
 
 // VERIFY: 9761fb06 manual
@@ -1835,7 +1835,7 @@ int32_t PumpBlpTextureAsync(CTexture* texture, void* textureBuffer) {
     }
 
     if (texture->flags & CTexture::FLAGS::USE_ATLAS) {
-        STORM_ASSERT(texture->gxTex == NULL);
+        STORM_ASSERT(texture->m_gxTex == NULL);
 
         if (!(image.m_header.hasMips & 0x10)) {
             texture->flags &= ~CTexture::FLAGS::USE_ATLAS;
@@ -1896,20 +1896,20 @@ int32_t PumpBlpTextureAsync(CTexture* texture, void* textureBuffer) {
     }
 
     if (!texture->atlas) {
-        if (texture->gxTex) {
-            TextureFreeGxTex(texture->gxTex, texture->filename);
-            texture->gxTex = nullptr;
+        if (texture->m_gxTex) {
+            TextureFreeGxTex(texture->m_gxTex, texture->filename);
+            texture->m_gxTex = nullptr;
         }
 
-        texture->gxTex = TextureAllocGxTex(texture->gxTexTarget, texture->gxWidth, texture->gxHeight, 0, texture->gxTexFormat, texture->gxTexFlags, texture, UpdateBlpTextureAsync, texture->dataFormat, texture->filename);
+        texture->m_gxTex = TextureAllocGxTex(texture->gxTexTarget, texture->gxWidth, texture->gxHeight, 0, texture->gxTexFormat, texture->gxTexFlags, texture, UpdateBlpTextureAsync, texture->dataFormat, texture->filename);
 
-        if (!texture->gxTex) {
+        if (!texture->m_gxTex) {
             s_pumping = 0;
             texture->status.Add(STATUS_FATAL, "BLP Texture failure: \"%s\" allocating %dx%d texture failed.\n", texture->filename, faceWidth, height);
             return 0;
         }
 
-        GxTexUpdate(texture->gxTex, 0, 0, faceWidth, height, 1);
+        GxTexUpdate(texture->m_gxTex, 0, 0, faceWidth, height, 1);
     }
 
     s_pumping = 0;
@@ -2148,7 +2148,7 @@ CTexture::CTexture() {
     this->bestMip = 0;
     this->alphaBits = 0;
     this->asyncObject = nullptr;
-    this->gxTex = nullptr;
+    this->m_gxTex = nullptr;
     this->gxTexTarget = GxTex_2d;
     this->gxWidth = 0;
     this->gxHeight = 0;
@@ -2169,8 +2169,8 @@ const char* CTexture::GetObjectName() {
 // VERIFY: e23c2bfb manual
 // OFFSET: [0x004B8830, 0x004B91D0]
 CTexture::~CTexture() {
-    if (this->gxTex) {
-        TextureFreeGxTex(this->gxTex, this->filename);
+    if (this->m_gxTex) {
+        TextureFreeGxTex(this->m_gxTex, this->filename);
     }
 
     if (this->atlas) {
@@ -2355,8 +2355,8 @@ CTexture* TextureCreate(EGxTexTarget target, uint32_t width, uint32_t height, ui
     }
 
     texFlags.m_maxAnisotropy = texFlags.m_filter == GxTex_Anisotropic ? s_maxAnisotropy : 1;
-    texture->gxTex = TextureAllocGxTex(target, width, height, depth, format, texFlags, userArg, userFunc, dataFormat, name);
-    STORM_ASSERT(texture->gxTex);
+    texture->m_gxTex = TextureAllocGxTex(target, width, height, depth, format, texFlags, userArg, userFunc, dataFormat, name);
+    STORM_ASSERT(texture->m_gxTex);
     texture->dataFormat = dataFormat;
     texture->gxWidth = width;
     texture->gxTexFormat = format;
@@ -2533,10 +2533,10 @@ CTexture* CreateTgaTexture(const char* fileName, char* extension, int32_t flags,
 
     SStrCopy(texture->filename, fileName, sizeof(texture->filename));
     STORM_ASSERT(texture->atlas == NULL);
-    STORM_ASSERT(texture->gxTex == NULL);
-    texture->gxTex = TextureAllocGxTex(target, width, height, 0, GxTex_Argb8888, texFlags, texture, UpdateTgaTexture, GxTex_Argb8888, texture->filename);
+    STORM_ASSERT(texture->m_gxTex == NULL);
+    texture->m_gxTex = TextureAllocGxTex(target, width, height, 0, GxTex_Argb8888, texFlags, texture, UpdateTgaTexture, GxTex_Argb8888, texture->filename);
 
-    if (!texture->gxTex) {
+    if (!texture->m_gxTex) {
         texture->~CTexture();
         SMemFree(texture, __FILE__, __LINE__, 0);
         return nullptr;

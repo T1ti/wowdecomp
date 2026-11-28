@@ -84,7 +84,7 @@ class CMapChunk : public CMapBaseObj {
     /* 0088 */ float distToCamera;
     /* 008C */ CAaBox bbox2;
     /* 00A4 */ CDetailDoodadInst* detailDoodadInst;
-    /* 00A8 */ CMapRenderChunk* renderChunk;
+    /* 00A8 */ CMapRenderChunk* m_renderChunk;
     /* 00AC */ int32_t bLoaded;
     /* 00B0 */ int32_t areaId;
     /* 00B4 */ TSLink<CMapChunk> link;

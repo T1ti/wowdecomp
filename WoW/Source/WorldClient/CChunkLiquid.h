@@ -48,13 +48,13 @@ class CChunkLiquid {
     /* 0034 */ C2iVector tileBegin;
     /* 003C */ C2iVector tileEnd;
     private:
-    /* 0044 */ Liquid::IVertexData* vtxData;
+    /* 0044 */ Liquid::IVertexData* m_vtxData;
 
     public:
     /* 0048 */ CBitArray tileBits;
     /* 0054 */ SLTiles* tiles;
     private:
-    /* 0058 */ Liquid::CInstance* instance;
+    /* 0058 */ Liquid::CInstance* m_instance;
 
     public:
     /* 005C */ CMapChunk* owner;
@@ -75,7 +75,7 @@ class CChunkLiquid {
     bool GetTileInfo(const C2iVector& pos, int32_t* type, int32_t* flag6, int32_t* flag7) const;
     void Purge();
     void RenderPrep();
-    Liquid::CInstance* GetInstance() const { return this->instance; } // (inferred)
+    Liquid::CInstance* GetInstance() const { return this->m_instance; } // (inferred)
     bool TileExists(uint32_t x, uint32_t y) const;
     bool GetTris(World::TriData* triData, const CAaBox& box, const CiRect& rect);
     bool GetTris(World::TriData* triData, uint8_t* codes, const C2iVector& start, const C2iVector& size) const;

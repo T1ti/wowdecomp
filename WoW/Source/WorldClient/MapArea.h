@@ -53,7 +53,7 @@ class CMapArea : public CMapBaseObj {
     /* 003C */ C3Vector topLeft2;
     /* 0048 */ C2iVector index;
     /* 0050 */ C2iVector tileChunkIndex;
-    /* 0058 */ TSGrowableArray<CMapAreaTexture> textures;
+    /* 0058 */ TSGrowableArray<CMapAreaTexture> m_textures;
     /* 0068 */ SMAreaHeader* header;
     /* 006C */ SFileImpl* adtFile;
     /* 0070 */ CAsyncObject* asyncObject;

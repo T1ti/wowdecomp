@@ -364,7 +364,7 @@ void CMapRenderChunk::CreateLayer(CMapArea* area, SMLayer* layer, int32_t checkD
     renderLayer->m_flags = layer->flags;
     renderLayer->m_layerIndex = this->m_nLayers;
 
-    CMapAreaTexture* areaTexture = &area->textures[layer->textureId];
+    CMapAreaTexture* areaTexture = &area->m_textures[layer->textureId];
 
     if (!areaTexture->m_texture) {
         area->LoadTerrainTexture(*areaTexture, layer->textureId);
@@ -601,13 +601,13 @@ CMapRenderChunk::~CMapRenderChunk() {
     this->FreeLayers();
 
     if (this->m_chunks[0]) {
-        this->m_chunks[0]->renderChunk = nullptr;
+        this->m_chunks[0]->m_renderChunk = nullptr;
         this->m_chunks[0]->bLoaded = 0;
         this->m_chunks[0] = nullptr;
     }
 
     if (this->m_chunks[1]) {
-        this->m_chunks[1]->renderChunk = nullptr;
+        this->m_chunks[1]->m_renderChunk = nullptr;
         this->m_chunks[1]->bLoaded = 0;
         this->m_chunks[1] = nullptr;
     }

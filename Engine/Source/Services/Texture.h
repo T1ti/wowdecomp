@@ -66,7 +66,7 @@ class CTexture : public CHandleObject, public TSHashObject<CTexture, HASHKEY_TEX
     /* 002B */ uint8_t alphaBits;
     /* 002C */ CStatus status;
     /* 0040 */ CAsyncObject* asyncObject;
-    /* 0044 */ CGxTex* gxTex;
+    /* 0044 */ CGxTex* m_gxTex;
     /* 0048 */ EGxTexTarget gxTexTarget;
     /* 004C */ uint16_t gxWidth;
     /* 004E */ uint16_t gxHeight;

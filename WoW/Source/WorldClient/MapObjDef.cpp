@@ -88,8 +88,8 @@ CMapObjDef::CMapObjDef() {
 // VERIFY: 3855c196 manual
 // OFFSET: [0x007B4500, 0x007B47C0]
 CMapObjDef::~CMapObjDef() {
-    STORM_ASSERT(refCount == 0);
-    STORM_ASSERT(visLink.IsLinked() == 0);
+    STORM_ASSERT(m_refCount == 0);
+    STORM_ASSERT(m_visLink.IsLinked() == 0);
 }
 
 // VERIFY: 3113f3c8 manual

@@ -67,13 +67,13 @@ void CMapArea::Purge() {
         link = next;
     }
 
-    for (uint32_t i = 0; i < this->textures.m_count; i++) {
-        if (this->textures.m_data[i].m_texture) {
-            HandleClose(reinterpret_cast<HOBJECT>(this->textures.m_data[i].m_texture));
+    for (uint32_t i = 0; i < this->m_textures.m_count; i++) {
+        if (this->m_textures.m_data[i].m_texture) {
+            HandleClose(reinterpret_cast<HOBJECT>(this->m_textures.m_data[i].m_texture));
         }
     }
 
-    this->textures.m_count = 0;
+    this->m_textures.m_count = 0;
 
     for (CMapBaseObjLink* link = this->m_parentLinkList.Head(); link;) {
         CMapBaseObjLink* next = this->m_parentLinkList.Next(link);
@@ -136,24 +136,24 @@ void CMapArea::BatchChunks(const C2iVector& pos) {
         if (firstMerge) {
             CMapRenderChunk* renderChunk = CMap::AllocRenderChunk();
             CMapChunk* partner = chunks[firstPartner];
-            topLeft->renderChunk = renderChunk;
+            topLeft->m_renderChunk = renderChunk;
             renderChunk->AddBatch(topLeft, partner, &topLeft->topLeftCoords, orientation);
-            partner->renderChunk = topLeft->renderChunk;
+            partner->m_renderChunk = topLeft->m_renderChunk;
         }
 
         if (secondMerge) {
             CMapRenderChunk* renderChunk = CMap::AllocRenderChunk();
             CMapChunk* first = chunks[secondStart];
-            first->renderChunk = renderChunk;
+            first->m_renderChunk = renderChunk;
             renderChunk->AddBatch(first, bottomRight, &first->topLeftCoords, orientation);
-            bottomRight->renderChunk = first->renderChunk;
+            bottomRight->m_renderChunk = first->m_renderChunk;
         }
     }
 
     for (int32_t i = 0; i < 4; i++) {
         CMapChunk* chunk = chunks[i];
 
-        if (!chunk->renderChunk) {
+        if (!chunk->m_renderChunk) {
             chunk->AllocRenderChunkAndBatch();
         }
     }
@@ -299,19 +299,19 @@ void CMapArea::LoadTextures(char* texNames, uint32_t fileNamesSize) {
     uint32_t offset = 0;
     int32_t streaming = SFile::IsStreamingMode();
 
-    this->textures.m_chunk = 16;
+    this->m_textures.m_chunk = 16;
 
     if (!fileNamesSize) {
         return;
     }
 
     do {
-        CMapAreaTexture* areaTexture = this->textures.New();
+        CMapAreaTexture* areaTexture = this->m_textures.New();
         areaTexture->m_texName = &texNames[offset];
         areaTexture->m_texture = nullptr;
 
         if (!streaming) {
-            this->LoadTerrainTexture(this->textures.m_data[this->textures.Count() - 1], this->textures.Count() - 1);
+            this->LoadTerrainTexture(this->m_textures.m_data[this->m_textures.Count() - 1], this->m_textures.Count() - 1);
         }
 
         while (texNames[offset]) {

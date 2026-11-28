@@ -237,14 +237,14 @@ int32_t CTextureBlob::CreateTexture(CTexture* texture, CTextureBlobTexture* blob
         texture->gxTexFlags.m_filter = filter == GxTex_NearestMipNearest ? GxTex_Nearest : GxTex_Linear;
     }
 
-    texture->gxTex = TextureAllocGxTex(target, width, height, 0, gxTexFormat, texture->gxTexFlags, texture, UpdateBlobTexture, dataFormat, texture->filename);
+    texture->m_gxTex = TextureAllocGxTex(target, width, height, 0, gxTexFormat, texture->gxTexFlags, texture, UpdateBlobTexture, dataFormat, texture->filename);
 
-    if (!texture->gxTex) {
+    if (!texture->m_gxTex) {
         texture->status.Add(STATUS_FATAL, "BLP Texture failure: \"%s\" allocating %dx%d texture failed.\n", texture->filename, width, height);
         return 0;
     }
 
-    GxTexUpdate(texture->gxTex, 0, 0, width, height, 1);
+    GxTexUpdate(texture->m_gxTex, 0, 0, width, height, 1);
 
     return 1;
 }

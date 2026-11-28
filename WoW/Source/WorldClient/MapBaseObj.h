@@ -32,7 +32,7 @@ class CMapBaseObj {
     /* 0008 */ uint16_t type;
 
     protected:
-    /* 000A */ uint16_t refCount;
+    /* 000A */ uint16_t m_refCount;
 
     public:
     /* 000C */ MapObjFlag flags;
@@ -44,9 +44,9 @@ class CMapBaseObj {
         return this->type;
     }
 
-    int16_t GetRefCount() const { return static_cast<int16_t>(refCount); }
-    void AddRef() { ++refCount; } // (inferred)
-    void ReleaseRef() { --refCount; } // (inferred)
+    int16_t GetRefCount() const { return static_cast<int16_t>(m_refCount); }
+    void AddRef() { ++m_refCount; } // (inferred)
+    void ReleaseRef() { --m_refCount; } // (inferred)
 
     virtual ~CMapBaseObj();
     virtual void SelectLights(CM2Lighting* lighting);

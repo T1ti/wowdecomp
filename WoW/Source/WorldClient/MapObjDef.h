@@ -82,7 +82,7 @@ class CMapObjDef : public CMapBaseObj, public TSHashObject<CMapObjDef, HASHKEY_N
     private:
     friend class CWorldScene; // (inferred)
     friend class CSortTable; // (inferred)
-    /* 010C */ TSLink<CMapObjDef> visLink;
+    /* 010C */ TSLink<CMapObjDef> m_visLink;
 
     public:
     /* 0114 */ TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, refLink)> groupLinkList;

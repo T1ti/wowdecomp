@@ -829,5 +829,5 @@ bool CMapEntity::QueryMapObjMatrix(C44Matrix* matrix, C44Matrix* invMatrix) {
 // VERIFY: 0284b305 manual
 // OFFSET: [0x007A10A0, 0x007A1120]
 CMapEntity::~CMapEntity() {
-    STORM_ASSERT(refCount == 0);
+    STORM_ASSERT(m_refCount == 0);
 }
