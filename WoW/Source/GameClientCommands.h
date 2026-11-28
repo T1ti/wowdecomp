@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class C3Vector;
 class CDataStore;
@@ -30,12 +31,19 @@ class GameClientCommands {
 
 class CommandManager {
     public:
-    /* 0000 */ GameClientCommands* m_commands[8];
-    /* 0020 */ uint32_t m_count;
+    /* 0000 */ GameClientCommands* m_containers[8];
+    /* 0020 */ uint32_t m_containerCount;
     /* 0024 */ ClientConnection* m_connection;
 
     CommandManager() {
-        this->m_count = 0;
+        this->m_containerCount = 0;
+    }
+
+    // INLINED (name inferred): 12213 ClientCommands.h.
+    void AddContainer(GameClientCommands* container) {
+        STORM_ASSERT(container);
+        STORM_ASSERT(this->m_containerCount <= sizeof(this->m_containers) / sizeof(this->m_containers[0]));
+        this->m_containers[this->m_containerCount++] = container;
     }
 
     ~CommandManager();

@@ -369,9 +369,9 @@ static void ListArchives(const char* prefix, ARCHIVE_INDEX index, int32_t (*call
 // VERIFY: b482037d manual
 // OFFSET: 0x00401220
 CommandManager::~CommandManager() {
-    for (uint32_t i = 0; i < this->m_count; i++) {
-        this->m_commands[i]->Uninstall();
-        delete this->m_commands[i];
+    for (uint32_t i = 0; i < this->m_containerCount; i++) {
+        this->m_containers[i]->Uninstall();
+        delete this->m_containers[i];
     }
 }
 
@@ -1369,7 +1369,7 @@ void ClientInitializeGame(uint32_t mapId, C3Vector position) {
     manager->m_connection = ClientServices::Connection();
     GameClientCommands* commands = new (__FILE__, __LINE__) GameClientCommands;
     manager = StaticSingleton<CommandManager>::Instance();
-    manager->m_commands[manager->m_count++] = commands;
+    manager->AddContainer(commands);
     commands->Install();
 
     ClientServices::SetMessageHandler(SMSG_NOTIFICATION, Packet_SMSG_NOTIFICATION, nullptr);
