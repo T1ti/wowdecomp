@@ -20,6 +20,209 @@
 #include "WoW/Source/Ui/WorldFrame.h"
 #include "WoW/Source/WorldClient/FrameTime.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
+#include "WoW/Source/Magic/Types.h"
+#include "WoW/Common/ComponentCore/Types.h"
+#include "WoW/Common/Types.h"
+#include "Unit_C.h"
+#include <cfloat>
+#include <cmath>
+#include <new>
+#include <typeinfo>
+#include <cstring>
+#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "Engine/Source/Model2/M2Model.h"
+#include "Engine/Source/Model2/M2Scene.h"
+#include "Engine/Source/Model2/M2Shared.h"
+#include "Engine/Source/Os/TimeManager.h"
+#include "Engine/Source/Services/SysMessage.h"
+#include "Engine/Source/Tempest/C33Matrix.h"
+#include "Engine/Source/Tempest/CRandom.h"
+#include "WoW/Common/ComponentCore/CharacterComponent.h"
+#include "WoW/Source/DB/DBClient/CreatureStats_C.h"
+#include "WoW/Source/DB/DBClient/DBCacheInstances.h"
+#include "WoW/Source/DB/DBClient/DBClient.h"
+#include "WoW/Source/DB/Rec/AnimationDataRec.h"
+#include "WoW/Source/DB/Rec/AreaGroupRec.h"
+#include "WoW/Source/DB/Rec/AreaTableRec.h"
+#include "WoW/Source/DB/Rec/ChrClassesRec.h"
+#include "WoW/Source/DB/Rec/ChrRacesRec.h"
+#include "WoW/Source/DB/Rec/CreatureDisplayInfoRec.h"
+#include "WoW/Source/DB/Rec/CreatureModelDataRec.h"
+#include "WoW/Source/DB/Rec/CreatureMovementInfoRec.h"
+#include "WoW/Source/DB/Rec/CreatureSoundDataRec.h"
+#include "WoW/Source/DB/Rec/EmotesRec.h"
+#include "WoW/Source/DB/Rec/FactionRec.h"
+#include "WoW/Source/DB/Rec/FactionTemplateRec.h"
+#include "WoW/Source/DB/Rec/ItemDisplayInfoRec.h"
+#include "WoW/Source/DB/Rec/ItemRec.h"
+#include "WoW/Source/DB/Rec/SpellRec.h"
+#include "WoW/Source/DB/Rec/SpellVisualKitRec.h"
+#include "WoW/Source/DB/Rec/SpellVisualRec.h"
+#include "WoW/Source/DB/Rec/UnitBloodLevelsRec.h"
+#include "WoW/Source/Game/GameClient/CDrawBowString.h"
+#include "WoW/Source/Game/GameClient/PlayerName.h"
+#include "WoW/Source/Game/GameClient/WorldText.h"
+#include "WoW/Source/Magic/MagicClient/Spell_C.h"
+#include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "WoW/Source/Magic/MagicClient/SpellVisuals.h"
+#include "WoW/Source/Net/NetClient/NetClient.h"
+#include "WoW/Source/Net/Types.h"
+#include "WoW/Source/Object/CMoveSpline.h"
+#include "WoW/Source/Object/CreatureStats.h"
+#include "WoW/Source/Object/Object.h"
+#include "WoW/Source/Object/ObjectClient/Corpse_C.h"
+#include "WoW/Source/Object/ObjectClient/Effect_C.h"
+#include "WoW/Source/Object/ObjectClient/GameObject_C.h"
+#include "WoW/Source/Object/ObjectClient/Item_C.h"
+#include "WoW/Source/Object/ObjectClient/Missile_C.h"
+#include "WoW/Source/Object/ObjectClient/Movement_C.h"
+#include "WoW/Source/Object/ObjectClient/ObjectEffect.h"
+#include "WoW/Source/Object/ObjectClient/UnitMissileTrajectory_C.h"
+#include "WoW/Source/ObjectMgrClient/CClientObjCreate.h"
+#include "WoW/Source/SoundInterface/SoundInterface2.h"
+#include "WoW/Source/Ui/ActionBarFrame.h"
+#include "WoW/Source/Ui/BattlefieldInfo.h"
+#include "WoW/Source/Ui/ChatBubbleFrame.h"
+#include "WoW/Source/Ui/GameUI.h"
+#include "WoW/Source/Ui/MinimapFrame.h"
+#include "WoW/Source/Ui/NamePlateFrame.h"
+#include "WoW/Source/Ui/PartyFrame.h"
+#include "WoW/Source/Ui/RaidInfo.h"
+#include "WoW/Source/Ui/SpellBookFrame.h"
+#include "WoW/Source/WorldClient/AreaList.h"
+#include "WoW/Source/WorldClient/MapWeather.h"
+#include "WoW/Source/WorldClient/World.h"
+#if defined(_MSC_VER)
+#include <malloc.h>
+#else
+#include <alloca.h>
+#endif
+#include "Engine/Source/Frame/CLayoutFrame.h"
+#include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Tempest/CAaSphere.h"
+#include "ThirdParty/zlib/zlib.h"
+#include "WoW/Source/DB/DBClient/GameObjectStats_C.h"
+#include "WoW/Source/DB/Rec/CreatureDisplayInfoExtraRec.h"
+#include "WoW/Source/DB/Rec/CreatureFamilyRec.h"
+#include "WoW/Source/DB/Rec/EnvironmentalDamageRec.h"
+#include "WoW/Source/DB/Rec/MapRec.h"
+#include "WoW/Source/DB/Rec/SkillLineAbilityRec.h"
+#include "WoW/Source/DB/Rec/SkillRaceClassInfoRec.h"
+#include "WoW/Source/DB/Rec/SoundEntriesRec.h"
+#include "WoW/Source/DB/Rec/SpellDispelTypeRec.h"
+#include "WoW/Source/DB/Rec/SpellMissileMotionRec.h"
+#include "WoW/Source/DB/Rec/SpellShapeshiftFormRec.h"
+#include "WoW/Source/DB/Rec/SpellVisualEffectNameRec.h"
+#include "WoW/Source/DB/Rec/TerrainTypeRec.h"
+#include "WoW/Source/DB/Rec/UnitBloodRec.h"
+#include "WoW/Source/Game/GameClient/NameCache.h"
+#include "WoW/Source/Game/GameClient/PetNameCache.h"
+#include "WoW/Source/Game/GameClient/ProjectTex.h"
+#include "WoW/Source/Game/GameClient/tables.h"
+#include "WoW/Source/Game/GameClient/WTOBJECT.h"
+#include "WoW/Source/Game/GameTime.h"
+#include "WoW/Source/Game/ViolenceLevels.h"
+#include "WoW/Source/Glue/ComponentData.h"
+#include "WoW/Source/Magic/MagicClient/SpellTable.h"
+#include "WoW/Source/Magic/Spell.h"
+#include "WoW/Source/Object/CMovementStatus.h"
+#include "WoW/Source/Object/MovementShared.h"
+#include "WoW/Source/Object/ObjectClient/UnitCombat_C.h"
+#include "WoW/Source/Object/ObjectClient/UnitCombatLog_C.h"
+#include "WoW/Source/Object/ObjectClient/UnitSound_C.h"
+#include "WoW/Source/Object/WGUID.h"
+#include "WoW/Source/ObjectAlloc/ObjectAlloc.h"
+#include "WoW/Source/Ui/BarberShop.h"
+#include "WoW/Source/Ui/CGBankInfo.h"
+#include "WoW/Source/Ui/ChatFrame.h"
+#include "WoW/Source/Ui/ClassTrainerFrame.h"
+#include "WoW/Source/Ui/DuelInfo.h"
+#include "WoW/Source/Ui/GossipInfo.h"
+#include "WoW/Source/Ui/GuildBankFrame.h"
+#include "WoW/Source/Ui/MailInfo.h"
+#include "WoW/Source/Ui/QuestFrame.h"
+#include "WoW/Source/Ui/ReputationInfo.h"
+#include "WoW/Source/Ui/RuneInfo.h"
+#include "WoW/Source/Ui/StableInfo.h"
+#include "WoW/Source/Ui/TaxiMapFrame.h"
+#include "WoW/Source/Ui/TotemInfo.h"
+#include "WoW/Source/Ui/Tutorial.h"
+#include "WoW/Source/UIUtil/Cursor.h"
+#include "WoW/Source/UIUtil/SmartScreenRect.h"
+#include "WoW/Source/UIUtil/Tooltip.h"
+#include "WoW/Source/WorldClient/Map.h"
+
+// VERIFY: 9da62ce8 auto
+// OFFSET: 0x0074B810
+int32_t CGUnit_C::AddPassenger(CPassenger* passenger, int32_t reason) {
+    STORM_ASSERT(!IsDisabled());
+    STORM_ASSERT(this->m_vehicle);
+
+    if (!this->m_vehicle) {
+        return 0;
+    }
+
+    return this->m_vehicle->AddPassenger(passenger);
+}
+
+// VERIFY: 3204fedf manual
+// OFFSET: 0x0074B830
+void CGUnit_C::CleanUpVehicleBoneAnimsBeforeObjectModelChange() {
+    CVehicle_C* vehicle = this->m_vehicle;
+
+    if (!vehicle || !(vehicle->m_flags & CVehicle_C::FLAGS::BONE_ANIMS_PLAYING)) {
+        return;
+    }
+
+    CM2Model* model = vehicle->m_unit->GetObjectModel();
+
+    if (!model) {
+        return;
+    }
+
+    if (model->IsLoaded(0, 0)) {
+        for (uint32_t bone = 0; bone < NUM_KEY_BONES; bone++) {
+            if (vehicle->TestBoneAnimBit(bone)) {
+                vehicle->PlayBoneAnimOrFallback(model, bone);
+            }
+        }
+    }
+
+    vehicle->ClearBoneAnimBits();
+
+    for (uint32_t i = 0; i < CVehicle_C::MAX_BONE_ANIM_LISTENERS; i++) {
+        vehicle->m_boneAnimListeners[i].m_guid = WOWGUID();
+    }
+
+    vehicle->m_flags &= ~CVehicle_C::FLAGS::BONE_ANIMS_PLAYING;
+    vehicle->m_forceFacingGuid = WOWGUID();
+}
+
+// VERIFY: c0baa56a auto
+// OFFSET: 0x0074B840
+BOOL CGUnit_C::VehiclePassengerIsTransitionAllowed(const VehicleSeatRec* seat, BOOL checkSeat) const {
+    return (this->m_clientFlags & UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_ALLOW_VEHICLE_TRANSITION) || (checkSeat && seat && (seat->m_flagsB & VEHICLE_SEAT_FLAGS_B::VEHICLE_SEAT_FLAG_B_ALLOW_PASSENGER_TRANSITION));
+}
+
+// VERIFY: f98b8e30 auto
+// OFFSET: 0x0074B880
+void CGUnit_C::VehiclePassengerInitWorldCameraState() {
+    CGUnit_C::s_vehiclePassengerCameraActive = 0;
+    CGUnit_C::s_vehiclePassengerCameraVehicle = nullptr;
+    CGUnit_C::s_vehiclePassengerCameraSeat = nullptr;
+}
+
+// VERIFY: 352da6a6 auto
+// OFFSET: 0x0074B8A0
+void CGUnit_C::VehiclePassengerOnUninit() {
+    this->m_vehiclePassenger = nullptr;
+}
+
+// VERIFY: 014f995c auto
+// OFFSET: 0x0074B8B0
+BOOL CGUnit_C::HasVehicleTransport() const {
+    return this->m_movementData.GetTransportGUID().IsVehicle() || this->m_movementData.GetTransportGUID().IsPlayer();
+}
 
 // VERIFY: bc21d620 manual
 // OFFSET: 0x0074C650

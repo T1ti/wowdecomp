@@ -7466,26 +7466,6 @@ uint64_t CGUnit_C::GetAuraCaster(uint32_t index) {
     return creator.m_guid;
 }
 
-// VERIFY: f98b8e30 auto
-// OFFSET: 0x0074B880
-void CGUnit_C::VehiclePassengerInitWorldCameraState() {
-    CGUnit_C::s_vehiclePassengerCameraActive = 0;
-    CGUnit_C::s_vehiclePassengerCameraVehicle = nullptr;
-    CGUnit_C::s_vehiclePassengerCameraSeat = nullptr;
-}
-
-// VERIFY: 352da6a6 auto
-// OFFSET: 0x0074B8A0
-void CGUnit_C::VehiclePassengerOnUninit() {
-    this->m_vehiclePassenger = nullptr;
-}
-
-// VERIFY: 014f995c auto
-// OFFSET: 0x0074B8B0
-BOOL CGUnit_C::HasVehicleTransport() const {
-    return this->m_movementData.GetTransportGUID().IsVehicle() || this->m_movementData.GetTransportGUID().IsPlayer();
-}
-
 // VERIFY: 5a947930 auto
 // OFFSET: 0x0056C220
 bool CGUnit_C::IsInVehicle() const {
@@ -7921,12 +7901,6 @@ void CGUnit_C::SetMaxAlpha(float alpha) {
             }
         }
     }
-}
-
-// VERIFY: c0baa56a auto
-// OFFSET: 0x0074B840
-BOOL CGUnit_C::VehiclePassengerIsTransitionAllowed(const VehicleSeatRec* seat, BOOL checkSeat) const {
-    return (this->m_clientFlags & UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_ALLOW_VEHICLE_TRANSITION) || (checkSeat && seat && (seat->m_flagsB & VEHICLE_SEAT_FLAGS_B::VEHICLE_SEAT_FLAG_B_ALLOW_PASSENGER_TRANSITION));
 }
 
 // VERIFY: 71f105c7 manual
@@ -8542,19 +8516,6 @@ void CGUnit_C::UpdateSelectionRadius() {
 // OFFSET: 0x008A1420
 bool CGUnit_C::IsTransport() const {
     return true;
-}
-
-// VERIFY: 9da62ce8 auto
-// OFFSET: 0x0074B810
-int32_t CGUnit_C::AddPassenger(CPassenger* passenger, int32_t reason) {
-    STORM_ASSERT(!IsDisabled());
-    STORM_ASSERT(this->m_vehicle);
-
-    if (!this->m_vehicle) {
-        return 0;
-    }
-
-    return this->m_vehicle->AddPassenger(passenger);
 }
 
 // VERIFY: 97ef0b7c auto
@@ -24044,37 +24005,4 @@ void CGUnit_C::OnFlag2Changed(uint32_t oldFlags) {
 // OFFSET: 0x00754ED0
 void CGUnit_C::ShowPlayerPVPHonorGained(WOWGUID victim, int32_t rank, int32_t honor) {
     CGChat::LogHonorGain(this, victim, rank, honor);
-}
-
-// VERIFY: 3204fedf manual
-// OFFSET: 0x0074B830
-void CGUnit_C::CleanUpVehicleBoneAnimsBeforeObjectModelChange() {
-    CVehicle_C* vehicle = this->m_vehicle;
-
-    if (!vehicle || !(vehicle->m_flags & CVehicle_C::FLAGS::BONE_ANIMS_PLAYING)) {
-        return;
-    }
-
-    CM2Model* model = vehicle->m_unit->GetObjectModel();
-
-    if (!model) {
-        return;
-    }
-
-    if (model->IsLoaded(0, 0)) {
-        for (uint32_t bone = 0; bone < NUM_KEY_BONES; bone++) {
-            if (vehicle->TestBoneAnimBit(bone)) {
-                vehicle->PlayBoneAnimOrFallback(model, bone);
-            }
-        }
-    }
-
-    vehicle->ClearBoneAnimBits();
-
-    for (uint32_t i = 0; i < CVehicle_C::MAX_BONE_ANIM_LISTENERS; i++) {
-        vehicle->m_boneAnimListeners[i].m_guid = WOWGUID();
-    }
-
-    vehicle->m_flags &= ~CVehicle_C::FLAGS::BONE_ANIMS_PLAYING;
-    vehicle->m_forceFacingGuid = WOWGUID();
 }
