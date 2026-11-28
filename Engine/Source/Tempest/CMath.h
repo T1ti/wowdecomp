@@ -35,6 +35,7 @@ class CMath {
     static double log2_(double x);
     static bool fnotequal(float a, float b);
     static bool fequal_(float a, float b);
+    static bool fequalz_(float a, float b, float z);
     static bool fnotequal_(float a, float b);
     static float normalizeAnglePi(float angle);
     static float normalizeAngleNegPiToPi_(float angle);
@@ -79,6 +80,11 @@ int32_t IsNaN(double value);
 // INLINED
 inline bool CMath::fequal_(float a, float b) {
     return ::fequal(a, b);
+}
+
+// INLINED
+inline bool CMath::fequalz_(float a, float b, float z) {
+    return ::fequalz(a, b, z) != 0;
 }
 
 // INLINED

@@ -1,6 +1,7 @@
 #include "SmartScreenRect.h"
 #include <new>
 #include <typeinfo>
+#include "Engine/Source/Tempest/CMath.h"
 #include "Engine/Source/Base/Coordinate.h"
 #include "Engine/Source/Frame/CLayoutFrame.h"
 #include "Engine/Source/Frame/CSimpleFrame.h"
@@ -350,6 +351,10 @@ static BFSNODE* SmartScreenRectAllocNode() {
 static CRect SmartScreenRectFindFreeRect(SCREENRECTGRIDS grid, const CRect& rect) {
     STORM_ASSERT(grid < NUM_SRECTGRIDS);
     STORM_ASSERT(CheckRect(rect,0));
+#if defined(WOWDECOMP_ASSERTIONS)
+    float width = rect.maxX - rect.minX;
+    float height = rect.minY - rect.maxY;
+#endif
 
     CRect result;
     result.minY = 0.0f;
@@ -409,6 +414,8 @@ static CRect SmartScreenRectFindFreeRect(SCREENRECTGRIDS grid, const CRect& rect
             if (node->m_rect.minY == moved.minY && node->m_rect.minX == moved.minX && node->m_rect.maxY == moved.maxY && node->m_rect.maxX == moved.maxX) {
                 result = moved;
                 SmartScreenRectRecycleNodes();
+                STORM_ASSERT(CMath::fequalz_(result.maxX - result.minX, width, 0.0001f)); // 12213: "CMath::fequalz_(rect.r-rect.l,width,0.0001f)"
+                STORM_ASSERT(CMath::fequalz_(result.minY - result.maxY, height, 0.0001f)); // 12213: "CMath::fequalz_(rect.t-rect.b,height,0.0001f)"
                 return result;
             }
 
@@ -422,6 +429,8 @@ static CRect SmartScreenRectFindFreeRect(SCREENRECTGRIDS grid, const CRect& rect
 
     result = rect;
     SmartScreenRectRecycleNodes();
+    STORM_ASSERT(CMath::fequalz_(result.maxX - result.minX, width, 0.0001f)); // 12213: "CMath::fequalz_(rect.r-rect.l,width,0.0001f)"
+    STORM_ASSERT(CMath::fequalz_(result.minY - result.maxY, height, 0.0001f)); // 12213: "CMath::fequalz_(rect.t-rect.b,height,0.0001f)"
 
     return result;
 }
