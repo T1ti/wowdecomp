@@ -27,7 +27,7 @@ static void RemoveKnownDance(uint32_t danceId) {
     while (dance) {
         KNOWNDANCES* next = s_knownDances.Next(dance);
 
-        if (dance->m_id == danceId) {
+        if (dance->danceID == danceId) {
             s_knownDances.Delete(dance);
         }
 
@@ -42,41 +42,43 @@ int32_t Packet_SMSG_NOTIFY_DANCE(void* param, NETMESSAGE msgId, uint32_t time, C
     msg->Get(flags);
 
     uint32_t error = 0;
-    uint32_t danceId = 0;
+    uint32_t DanceID = 0;
     uint32_t unk = 0;
     char name[128];
 
     if (flags & DANCE_NOTIFY_ERROR) {
         msg->Get(error);
     } else {
-        msg->Get(danceId);
+        msg->Get(DanceID);
         msg->GetString(name, 0x7FFFFFFF);
         msg->Get(unk);
     }
 
     if (flags & DANCE_NOTIFY_ADD) {
-        KNOWNDANCES* dance = s_knownDances.Ptr(name);
+        KNOWNDANCES* knownDance = s_knownDances.Ptr(name);
 
-        if (!dance) {
-            dance = s_knownDances.New(name, 0, 0);
+        if (knownDance) {
+            STORM_ASSERT(knownDance->danceID == DanceID);
+        } else {
+            knownDance = s_knownDances.New(name, 0, 0);
         }
 
-        dance->m_id = danceId;
-        dance->unk_001C = unk;
+        knownDance->danceID = DanceID;
+        knownDance->unk_001C = unk;
     }
 
     if (flags & DANCE_NOTIFY_REPLACE) {
-        RemoveKnownDance(danceId);
+        RemoveKnownDance(DanceID);
 
         KNOWNDANCES* dance = s_knownDances.New(name, 0, 0);
-        dance->m_id = danceId;
+        dance->danceID = DanceID;
         dance->unk_001C = unk;
-        g_danceCache.Invalidate(danceId);
+        g_danceCache.Invalidate(DanceID);
     }
 
     if (flags & DANCE_NOTIFY_DELETE) {
-        RemoveKnownDance(danceId);
-        g_danceCache.Invalidate(danceId);
+        RemoveKnownDance(DanceID);
+        g_danceCache.Invalidate(DanceID);
     }
 
     if (flags & DANCE_NOTIFY_ERROR) {
@@ -320,7 +322,7 @@ void PlayDance(const char* name) {
     KNOWNDANCES* dance = s_knownDances.Ptr(name);
 
     if (dance) {
-        msg.Put(dance->m_id);
+        msg.Put(dance->danceID);
         msg.Put(dance->unk_001C);
         msg.Finalize();
         ClientServices::SendPacket(&msg);
