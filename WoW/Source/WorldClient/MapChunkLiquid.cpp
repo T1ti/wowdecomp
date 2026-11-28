@@ -131,12 +131,13 @@ bool CChunkLiquid::GetHeight(const C2Vector& frac, const C2iVector& tile, float&
 
 // VERIFY: cf242b03 manual
 // OFFSET: 0x007CE180
-bool CChunkLiquid::GetTileInfo(const C2iVector& tile, int32_t* type, int32_t* flag6, int32_t* flag7) const {
+bool CChunkLiquid::GetTileInfo(const C2iVector& pos, int32_t* type, int32_t* flag6, int32_t* flag7) const {
     if (!this->m_tiles) {
         return false;
     }
 
-    const uint8_t* entry = &reinterpret_cast<const uint8_t*>(this->m_tiles)[tile.x + LIQUID_TILES_PER_CHUNK_AXIS * tile.y];
+    STORM_ASSERT(pos.x >= 0 && pos.x < LIQUID_TILES_PER_CHUNK_AXIS && pos.y >= 0 && pos.y < LIQUID_TILES_PER_CHUNK_AXIS); // 12213: "pos.x >= 0 && pos.x < Liquid::CHUNK_TILES_X && pos.y >= 0 && pos.y < Liquid::CHUNK_TILES_Y"
+    const uint8_t* entry = &reinterpret_cast<const uint8_t*>(this->m_tiles)[pos.x + LIQUID_TILES_PER_CHUNK_AXIS * pos.y];
     *type = *entry & 0xF;
     *flag6 = (*entry >> 6) & 1;
     *flag7 = *entry >> 7;

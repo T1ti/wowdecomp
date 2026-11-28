@@ -72,7 +72,7 @@ class CChunkLiquid {
     void GetAaBox(CAaBox& box) const;
     bool GetHeight(const C2Vector& frac, const C2iVector& tile, float& height) const;
     CAaSphere* GetSphere();
-    bool GetTileInfo(const C2iVector& tile, int32_t* type, int32_t* flag6, int32_t* flag7) const;
+    bool GetTileInfo(const C2iVector& pos, int32_t* type, int32_t* flag6, int32_t* flag7) const;
     void Purge();
     void RenderPrep();
     Liquid::CInstance* GetInstance() const { return this->m_instance; } // (inferred)
