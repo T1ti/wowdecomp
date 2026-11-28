@@ -22,33 +22,33 @@ CTgaFile::~CTgaFile() {
 
 // INLINED
 uint32_t CTgaFile::AlphaBits() const {
-    return this->m_header.m_desc.m_bAlphaChannelBits;
+    return this->m_header.desc.m_bAlphaChannelBits;
 }
 
 // INLINED
 int32_t CTgaFile::BytesPerPixel() const {
-    return (this->m_header.m_bPixelDepth + 7) / 8;
+    return (this->m_header.bPixelDepth + 7) / 8;
 }
 
 // INLINED
 uint32_t CTgaFile::Height() const {
-    return this->m_header.m_wHeight;
+    return this->m_header.wHeight;
 }
 
 // INLINED
 BOOL CTgaFile::IsTopDown() const {
-    return this->m_header.m_desc.m_bTopBottomOrder;
+    return this->m_header.desc.m_bTopBottomOrder;
 }
 
 // INLINED
 uint32_t CTgaFile::Width() const {
-    return this->m_header.m_wWidth;
+    return this->m_header.wWidth;
 }
 
 // VERIFY: ebdf4fdf manual
 // OFFSET: 0x006AA350
 uint32_t CTgaFile::ColorMapEntryBytes() {
-    int32_t bits = this->m_header.m_bColorMapEntrySize / 3;
+    int32_t bits = this->m_header.bColorMapEntrySize / 3;
 
     if (bits >= 8) {
         bits = 8;
@@ -60,17 +60,17 @@ uint32_t CTgaFile::ColorMapEntryBytes() {
 // VERIFY: 473a99ae manual
 // OFFSET: 0x006AA380
 uint32_t CTgaFile::ColorMapBytes() {
-    return this->m_header.m_wColorMapEntries * this->ColorMapEntryBytes();
+    return this->m_header.wColorMapEntries * this->ColorMapEntryBytes();
 }
 
 // VERIFY: ff3c9ea4 auto
 // OFFSET: 0x006AA3B0
 int32_t CTgaFile::ValidateColorDepth() {
-    if (this->m_header.m_bPixelDepth - this->AlphaBits() == 24) {
+    if (this->m_header.bPixelDepth - this->AlphaBits() == 24) {
         return 1;
     }
 
-    SErrSetLastError(this->m_header.m_bPixelDepth == 16 ? 0xF720007C : 0xF720007D);
+    SErrSetLastError(this->m_header.bPixelDepth == 16 ? 0xF720007C : 0xF720007D);
 
     return 0;
 }
@@ -78,7 +78,7 @@ int32_t CTgaFile::ValidateColorDepth() {
 // VERIFY: 9527dbf2 manual
 // OFFSET: 0x006AA3E0
 uint32_t CTgaFile::PreImageBytes() {
-    return sizeof(TGAHeader) + this->m_header.m_bIDLength + this->ColorMapBytes();
+    return sizeof(TGAHeader) + this->m_header.bIDLength + this->ColorMapBytes();
 }
 
 // VERIFY: 624d1043 manual
@@ -103,8 +103,8 @@ void CTgaFile::AddAlphaChannel(uint8_t* dest, uint8_t* source, const uint8_t* al
     }
 
     uint32_t alphaBits = this->AlphaBits();
-    this->m_header.m_desc.m_bAlphaChannelBits = 8;
-    this->m_header.m_bPixelDepth += 8 - alphaBits;
+    this->m_header.desc.m_bAlphaChannelBits = 8;
+    this->m_header.bPixelDepth += 8 - alphaBits;
     this->m_imageBytes = this->Width() * this->Height() * this->BytesPerPixel();
 }
 
@@ -167,7 +167,7 @@ int32_t CTgaFile::RLEDecompressImage(uint8_t* pRLEData, uint8_t* data) {
         }
     }
 
-    this->m_header.m_bImageType -= 8;
+    this->m_header.bImageType -= 8;
 
     return 1;
 }
@@ -183,7 +183,7 @@ int32_t CTgaFile::SetTopDown(int32_t topDown) {
         return 1;
     }
 
-    if (this->m_header.m_bImageType >= TGA_RLE_COLOR_MAPPED && this->m_header.m_bImageType <= TGA_RLE_BLACK_N_WHITE) {
+    if (this->m_header.bImageType >= TGA_RLE_COLOR_MAPPED && this->m_header.bImageType <= TGA_RLE_BLACK_N_WHITE) {
         SErrSetLastError(0xF7200083);
         return 0;
     }
@@ -199,7 +199,7 @@ int32_t CTgaFile::SetTopDown(int32_t topDown) {
     }
 
     SMemFree(this->m_image, __FILE__, __LINE__, 0);
-    this->m_header.m_desc.m_bTopBottomOrder = topDown != 0;
+    this->m_header.desc.m_bTopBottomOrder = topDown != 0;
     this->m_image = image;
 
     return 1;
@@ -224,7 +224,7 @@ TGA32Pixel* CTgaFile::ImageTGA32Pixel() {
         return nullptr;
     }
 
-    if (this->m_header.m_bPixelDepth != 32) {
+    if (this->m_header.bPixelDepth != 32) {
         SErrSetLastError(0xF720007D);
         return nullptr;
     }
@@ -241,12 +241,12 @@ int32_t CTgaFile::RemoveAlphaChannels() {
     }
 
     if (!this->AlphaBits()) {
-        if (this->m_header.m_bPixelDepth == 24) {
+        if (this->m_header.bPixelDepth == 24) {
             return 1;
         }
 
         SErrSetLastError(0x8720012D);
-        this->m_header.m_desc.m_bAlphaChannelBits = this->m_header.m_bPixelDepth - 8;
+        this->m_header.desc.m_bAlphaChannelBits = this->m_header.bPixelDepth - 8;
     }
 
     if (this->AlphaBits() != 8) {
@@ -254,8 +254,8 @@ int32_t CTgaFile::RemoveAlphaChannels() {
         return 0;
     }
 
-    this->m_header.m_bPixelDepth -= 8;
-    this->m_header.m_desc.m_bAlphaChannelBits = 0;
+    this->m_header.bPixelDepth -= 8;
+    this->m_header.desc.m_bAlphaChannelBits = 0;
 
     uint32_t pixels = this->Width() * this->Height();
     uint8_t* dest = this->m_image;
@@ -279,14 +279,14 @@ int32_t CTgaFile::SetImage(const void* bits, uint16_t width, uint16_t height, ui
     }
 
     memset(&this->m_header, 0, sizeof(this->m_header));
-    this->m_header.m_wHeight = height;
-    this->m_header.m_desc.m_bAlphaChannelBits = alphaBits;
-    this->m_header.m_desc.m_bLeftRightOrder = leftRightOrder != 0;
-    this->m_header.m_desc.m_bTopBottomOrder = topBottomOrder != 0;
-    this->m_header.m_bPixelDepth = pixelDepth;
-    this->m_header.m_wWidth = width;
+    this->m_header.wHeight = height;
+    this->m_header.desc.m_bAlphaChannelBits = alphaBits;
+    this->m_header.desc.m_bLeftRightOrder = leftRightOrder != 0;
+    this->m_header.desc.m_bTopBottomOrder = topBottomOrder != 0;
+    this->m_header.bPixelDepth = pixelDepth;
+    this->m_header.wWidth = width;
     this->m_imageBytes = width * height * ((pixelDepth + 7) / 8);
-    this->m_header.m_bImageType = TGA_TRUE_COLOR;
+    this->m_header.bImageType = TGA_TRUE_COLOR;
 
     if (this->m_image) {
         SMemFree(this->m_image, __FILE__, __LINE__, 0);
@@ -299,9 +299,9 @@ int32_t CTgaFile::SetImage(const void* bits, uint16_t width, uint16_t height, ui
     }
 
     memcpy(this->m_image, bits, this->m_imageBytes);
-    this->m_footer.m_dwExtensionOffset = 0;
-    this->m_footer.m_dwDeveloperOffset = 0;
-    SStrCopy(this->m_footer.m_szSigniture, "TRUEVISION-XFILE.", sizeof(this->m_footer.m_szSigniture));
+    this->m_footer.dwExtensionOffset = 0;
+    this->m_footer.dwDeveloperOffset = 0;
+    SStrCopy(this->m_footer.szSigniture, "TRUEVISION-XFILE.", sizeof(this->m_footer.szSigniture));
 
     return 1;
 }
@@ -390,7 +390,7 @@ int32_t CTgaFile::Compress() {
         return 0;
     }
 
-    if (this->m_header.m_bImageType >= TGA_RLE_COLOR_MAPPED) {
+    if (this->m_header.bImageType >= TGA_RLE_COLOR_MAPPED) {
         SErrSetLastError(0xF7200083);
         return 0;
     }
@@ -413,7 +413,7 @@ int32_t CTgaFile::Compress() {
         }
     }
 
-    this->m_header.m_bImageType += 8;
+    this->m_header.bImageType += 8;
     SMemFree(this->m_image, __FILE__, __LINE__, 0);
     this->m_image = compressed;
 
@@ -443,8 +443,8 @@ int32_t CTgaFile::Write(const char* fileName) {
     uint32_t written;
 
     if (OsWriteFile(file, &this->m_header, sizeof(this->m_header), &written) && written == sizeof(this->m_header)
-        && (!this->m_header.m_bIDLength || (OsWriteFile(file, this->m_addlHeaderData, this->m_header.m_bIDLength, &written) && written == this->m_header.m_bIDLength))
-        && (!this->m_header.m_bColorMapType || (OsWriteFile(file, this->m_colorMap, this->ColorMapBytes(), &written) && written == this->ColorMapBytes()))
+        && (!this->m_header.bIDLength || (OsWriteFile(file, this->m_addlHeaderData, this->m_header.bIDLength, &written) && written == this->m_header.bIDLength))
+        && (!this->m_header.bColorMapType || (OsWriteFile(file, this->m_colorMap, this->ColorMapBytes(), &written) && written == this->ColorMapBytes()))
         && OsWriteFile(file, this->m_image, this->m_imageBytes, &written) && written == this->m_imageBytes
         && OsWriteFile(file, &this->m_footer, sizeof(this->m_footer), &written) && written == sizeof(this->m_footer)) {
         result = 1;
@@ -479,7 +479,7 @@ void CTgaFile::Close() {
     }
 
     this->m_addlHeaderData = nullptr;
-    this->m_header.m_bIDLength = 0;
+    this->m_header.bIDLength = 0;
 
     if (this->m_colorMap) {
         SMemFree(this->m_colorMap, __FILE__, __LINE__, 0);
@@ -506,17 +506,17 @@ int32_t CTgaFile::Open(const char* fileName, int32_t flags) {
         return 0;
     }
 
-    if (this->m_header.m_bIDLength) {
-        this->m_addlHeaderData = static_cast<uint8_t*>(SMemAlloc(this->m_header.m_bIDLength, __FILE__, __LINE__, 0));
+    if (this->m_header.bIDLength) {
+        this->m_addlHeaderData = static_cast<uint8_t*>(SMemAlloc(this->m_header.bIDLength, __FILE__, __LINE__, 0));
 
-        if (!SFileReadFile(this->m_file, this->m_addlHeaderData, this->m_header.m_bIDLength, nullptr, nullptr, 0)) {
+        if (!SFileReadFile(this->m_file, this->m_addlHeaderData, this->m_header.bIDLength, nullptr, nullptr, 0)) {
             return 0;
         }
     } else {
         this->m_addlHeaderData = nullptr;
     }
 
-    if (this->m_header.m_bColorMapType) {
+    if (this->m_header.bColorMapType) {
         this->m_colorMap = static_cast<uint8_t*>(SMemAlloc(this->ColorMapBytes(), __FILE__, __LINE__, 0));
 
         if (!SFileReadFile(this->m_file, this->m_colorMap, this->ColorMapBytes(), nullptr, nullptr, 0)) {
@@ -526,13 +526,13 @@ int32_t CTgaFile::Open(const char* fileName, int32_t flags) {
         this->m_colorMap = nullptr;
     }
 
-    if (this->m_header.m_bPixelDepth == 24 && this->AlphaBits() == 8) {
-        this->m_header.m_desc.m_bAlphaChannelBits = 0;
+    if (this->m_header.bPixelDepth == 24 && this->AlphaBits() == 8) {
+        this->m_header.desc.m_bAlphaChannelBits = 0;
         SErrSetLastError(0x8720012E);
     }
 
-    if (this->m_header.m_bPixelDepth == 32 && !this->AlphaBits()) {
-        this->m_header.m_desc.m_bAlphaChannelBits = 8;
+    if (this->m_header.bPixelDepth == 32 && !this->AlphaBits()) {
+        this->m_header.desc.m_bAlphaChannelBits = 8;
         SErrSetLastError(0x8720012F);
     }
 
@@ -551,17 +551,17 @@ void CTgaFile::ConvertColorMapped(uint32_t flags) {
     uint8_t* index = indices;
 
     for (uint32_t pixels = this->Width() * this->Height(); pixels; pixels--) {
-        memcpy(dest, &this->m_colorMap[(*index++ - this->m_header.m_wColorMapStartIndex) * this->ColorMapEntryBytes()], this->ColorMapEntryBytes());
+        memcpy(dest, &this->m_colorMap[(*index++ - this->m_header.wColorMapStartIndex) * this->ColorMapEntryBytes()], this->ColorMapEntryBytes());
         dest += this->ColorMapEntryBytes();
     }
 
     SMemFree(indices, __FILE__, __LINE__, 0);
     SMemFree(this->m_colorMap, __FILE__, __LINE__, 0);
     this->m_colorMap = nullptr;
-    this->m_header.m_wColorMapEntries = 0;
-    this->m_header.m_bColorMapType = 0;
-    this->m_header.m_bImageType = TGA_TRUE_COLOR;
-    this->m_header.m_bPixelDepth = pixelDepth;
+    this->m_header.wColorMapEntries = 0;
+    this->m_header.bColorMapType = 0;
+    this->m_header.bImageType = TGA_TRUE_COLOR;
+    this->m_header.bPixelDepth = pixelDepth;
     this->m_imageBytes = this->Width() * this->Height() * ((pixelDepth + 7) / 8);
 
     if (addAlpha) {
@@ -622,7 +622,7 @@ int32_t CTgaFile::AddAlphaChannel(const void* alpha) {
         return 0;
     }
 
-    if (this->m_header.m_bImageType >= TGA_RLE_COLOR_MAPPED && this->m_header.m_bImageType <= TGA_RLE_BLACK_N_WHITE) {
+    if (this->m_header.bImageType >= TGA_RLE_COLOR_MAPPED && this->m_header.bImageType <= TGA_RLE_BLACK_N_WHITE) {
         SErrSetLastError(0xF7200083);
         return 0;
     }
@@ -647,14 +647,14 @@ int32_t CTgaFile::AddAlphaChannel(const void* alpha) {
 // VERIFY: 94d6cd9e auto
 // OFFSET: 0x006AB450
 int32_t CTgaFile::ReadColorMappedImage(uint32_t flags) {
-    if (!this->m_header.m_bColorMapType) {
+    if (!this->m_header.bColorMapType) {
         SErrSetLastError(0xF7200084);
         return 0;
     }
 
-    int32_t result = this->m_header.m_bImageType >= TGA_RLE_COLOR_MAPPED ? this->ReadRleImage(0) : this->ReadRawImage(0);
+    int32_t result = this->m_header.bImageType >= TGA_RLE_COLOR_MAPPED ? this->ReadRleImage(0) : this->ReadRawImage(0);
 
-    if (this->m_header.m_bColorMapType && (flags & 2)) {
+    if (this->m_header.bColorMapType && (flags & 2)) {
         this->ConvertColorMapped(flags);
     }
 
@@ -676,7 +676,7 @@ int32_t CTgaFile::LoadImageData(uint32_t flags) {
 
     this->m_imageBytes = this->Width() * this->Height() * this->BytesPerPixel();
 
-    switch (this->m_header.m_bImageType) {
+    switch (this->m_header.bImageType) {
         case TGA_NO_IMAGE_DATA:
             SErrSetLastError(0xF7200078);
             return 0;

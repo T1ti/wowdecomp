@@ -48,16 +48,16 @@ int32_t CSimpleMessageScrollFrame::GetObjectType() {
 // INLINED
 CSimpleMessageScrollFrameLine::CSimpleMessageScrollFrameLine() {
     this->string = nullptr;
-    this->m_color.b = 0xFF;
-    this->m_color.g = 0xFF;
-    this->m_color.r = 0xFF;
-    this->m_color.a = 0xFF;
-    this->m_timeLeft = 0.0f;
-    this->m_fadeLeft = 0.0f;
-    this->m_isVisible = 0;
-    this->m_typeID = 0;
-    this->m_accessID = 0;
-    this->m_extraData = 0;
+    this->color.b = 0xFF;
+    this->color.g = 0xFF;
+    this->color.r = 0xFF;
+    this->color.a = 0xFF;
+    this->timeLeft = 0.0f;
+    this->fadeLeft = 0.0f;
+    this->isVisible = 0;
+    this->typeID = 0;
+    this->accessID = 0;
+    this->extraData = 0;
 }
 
 // INLINED
@@ -121,10 +121,10 @@ CSimpleFontStringRecord::~CSimpleFontStringRecord() {
 // OFFSET: 0x00969280
 void CSimpleMessageScrollFrame::SetTimeVisible(float seconds) {
     for (int32_t i = 0; i < this->m_numDisplayed; i++) {
-        CSimpleMessageScrollFrameLine* line = this->m_displayNodes[i].m_line;
+        CSimpleMessageScrollFrameLine* line = this->m_displayNodes[i].line;
 
-        if (line->m_isVisible) {
-            line->m_timeLeft = seconds;
+        if (line->isVisible) {
+            line->timeLeft = seconds;
         }
     }
 
@@ -135,10 +135,10 @@ void CSimpleMessageScrollFrame::SetTimeVisible(float seconds) {
 // OFFSET: 0x009692C0
 void CSimpleMessageScrollFrame::SetFadeDuration(float duration) {
     for (int32_t i = 0; i < this->m_numDisplayed; i++) {
-        CSimpleMessageScrollFrameLine* line = this->m_displayNodes[i].m_line;
+        CSimpleMessageScrollFrameLine* line = this->m_displayNodes[i].line;
 
-        if (line->m_isVisible) {
-            line->m_fadeLeft = duration;
+        if (line->isVisible) {
+            line->fadeLeft = duration;
         }
     }
 
@@ -159,7 +159,7 @@ int32_t CSimpleMessageScrollFrame::GetNumMessages(int32_t accessID) {
         STORM_ASSERT(static_cast<uint32_t>(i) < static_cast<uint32_t>(this->m_numMessages)); // 12213: "index < (uint)m_numMessages"
         int32_t line = index < 0 ? index + this->m_maxMessages : index;
 
-        if (this->m_lines[line].m_accessID == accessID) {
+        if (this->m_lines[line].accessID == accessID) {
             count++;
         }
     }
@@ -171,24 +171,24 @@ int32_t CSimpleMessageScrollFrame::GetNumMessages(int32_t accessID) {
 // OFFSET: 0x00969370
 void CSimpleMessageScrollFrame::UpdateNode(CSimpleMessageScrollFrameDisplayNode* node, CSimpleMessageScrollFrameLine* line, int32_t reset) {
     if (reset || !this->m_atBottom) {
-        line->m_color.a = 0xFF;
-        line->m_isVisible = 1;
-        line->m_timeLeft = this->m_timeVisible;
-        line->m_fadeLeft = this->m_fadeDuration;
+        line->color.a = 0xFF;
+        line->isVisible = 1;
+        line->timeLeft = this->m_timeVisible;
+        line->fadeLeft = this->m_fadeDuration;
     }
 
-    float height = node->m_string->GetStringHeight();
+    float height = node->string->GetStringHeight();
 
     if (line->string) {
-        node->m_line = line;
-        node->m_string->SetText(line->string, 1);
-        node->m_string->SetVertexColor(line->m_color);
+        node->line = line;
+        node->string->SetText(line->string, 1);
+        node->string->SetVertexColor(line->color);
     } else {
-        node->m_string->SetText("", 1);
+        node->string->SetText("", 1);
     }
 
-    if (fabs(node->m_string->GetStringHeight() - height) >= 0.001f) {
-        node->m_string->Resize(1);
+    if (fabs(node->string->GetStringHeight() - height) >= 0.001f) {
+        node->string->Resize(1);
     }
 }
 
@@ -197,14 +197,14 @@ void CSimpleMessageScrollFrame::UpdateNode(CSimpleMessageScrollFrameDisplayNode*
 void CSimpleMessageScrollFrame::RefreshMessages() {
     for (int32_t i = this->m_numDisplayed; i; i--) {
         CSimpleMessageScrollFrameDisplayNode& node = this->m_displayNodes[i - 1];
-        CSimpleMessageScrollFrameLine* line = node.m_line;
-        line->m_color.a = 0xFF;
-        line->m_isVisible = 1;
-        line->m_timeLeft = this->m_timeVisible;
-        line->m_fadeLeft = this->m_fadeDuration;
-        node.m_string->SetVertexColor(line->m_color);
+        CSimpleMessageScrollFrameLine* line = node.line;
+        line->color.a = 0xFF;
+        line->isVisible = 1;
+        line->timeLeft = this->m_timeVisible;
+        line->fadeLeft = this->m_fadeDuration;
+        node.string->SetVertexColor(line->color);
 
-        CSimpleFontStringRecord* string = node.m_string;
+        CSimpleFontStringRecord* string = node.string;
         string->m_shown = 1;
         string->ShowThis();
     }
@@ -230,7 +230,7 @@ CSimpleMessageScrollFrameLine* CSimpleMessageScrollFrame::GetMessageInfoByAccess
             CSimpleMessageScrollFrameLine* line = &this->m_lines[lineIndex];
             STORM_ASSERT(line->string); // 12213: "line.string"
 
-            if (line->m_accessID == accessID && !index--) {
+            if (line->accessID == accessID && !index--) {
                 return line;
             }
 
@@ -256,11 +256,11 @@ CSimpleMessageScrollFrameLine* CSimpleMessageScrollFrame::GetMessageInfoByAccess
 // VERIFY: 9d5f48d4 manual
 // OFFSET: 0x00969720
 CSimpleMessageScrollFrameDisplayNode::CSimpleMessageScrollFrameDisplayNode() {
-    this->m_line = nullptr;
-    this->m_string = new (SMemAlloc(sizeof(CSimpleFontStringRecord), __FILE__, __LINE__, 0)) CSimpleFontStringRecord(nullptr, 1, true);
-    this->m_string->m_refcnt++;
+    this->line = nullptr;
+    this->string = new (SMemAlloc(sizeof(CSimpleFontStringRecord), __FILE__, __LINE__, 0)) CSimpleFontStringRecord(nullptr, 1, true);
+    this->string->m_refcnt++;
 
-    CSimpleFontStringRecord* string = this->m_string;
+    CSimpleFontStringRecord* string = this->string;
     uint32_t styleFlags = string->m_styleFlags;
     string->m_settableStyleFlags &= ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_NEWLINE_CODES;
 
@@ -275,16 +275,16 @@ CSimpleMessageScrollFrameDisplayNode::CSimpleMessageScrollFrameDisplayNode() {
 
 // INLINED
 CSimpleMessageScrollFrameDisplayNode::CSimpleMessageScrollFrameDisplayNode(const CSimpleMessageScrollFrameDisplayNode& source) {
-    this->m_line = source.m_line;
-    this->m_string = source.m_string;
-    this->m_string->m_refcnt++;
+    this->line = source.line;
+    this->string = source.string;
+    this->string->m_refcnt++;
 }
 
 // VERIFY: 787c52e6 manual
 // OFFSET: 0x009697B0
 CSimpleMessageScrollFrameDisplayNode::~CSimpleMessageScrollFrameDisplayNode() {
-    if (--this->m_string->m_refcnt == 0) {
-        this->m_string->DeleteSelf();
+    if (--this->string->m_refcnt == 0) {
+        this->string->DeleteSelf();
     }
 }
 
@@ -337,18 +337,18 @@ void CSimpleMessageScrollFrame::RefreshHyperlinks() {
     for (int32_t i = this->m_numDisplayed - 1; i != -1; i--) {
         CSimpleMessageScrollFrameDisplayNode& node = this->m_displayNodes[i];
 
-        if (!node.m_line->m_isVisible) {
+        if (!node.line->isVisible) {
             continue;
         }
 
         const GXUFONTHYPERLINKINFO* info;
-        uint32_t count = GxuFontStringHyperLinkInfo(node.m_string->m_string ? TextBlockGetStringPtr(node.m_string->m_string) : nullptr, info);
+        uint32_t count = GxuFontStringHyperLinkInfo(node.string->m_string ? TextBlockGetStringPtr(node.string->m_string) : nullptr, info);
 
         for (uint32_t j = 0; j < count; j++) {
             void* data = CSimpleHyperlinkButton::Alloc(sizeof(CSimpleHyperlinkButton));
             CSimpleHyperlinkButton* link = data ? new (data) CSimpleHyperlinkButton(this) : nullptr;
             this->m_hyperlinks.LinkToTail(link);
-            link->SetHyperlink(node.m_string, &info[j]);
+            link->SetHyperlink(node.string, &info[j]);
         }
     }
 }
@@ -403,39 +403,39 @@ void CSimpleMessageScrollFrame::OnLayerUpdate(float elapsedSec) {
     if (this->m_fading && this->m_atBottom) {
         for (int32_t i = 0; i < this->m_numDisplayed; i++) {
             CSimpleMessageScrollFrameDisplayNode& node = this->m_displayNodes[i];
-            CSimpleMessageScrollFrameLine* line = node.m_line;
+            CSimpleMessageScrollFrameLine* line = node.line;
 
-            if (!line->m_isVisible) {
+            if (!line->isVisible) {
                 continue;
             }
 
             bool hide = false;
 
-            if (line->m_timeLeft != 0.0f) {
-                line->m_timeLeft -= elapsedSec;
+            if (line->timeLeft != 0.0f) {
+                line->timeLeft -= elapsedSec;
 
-                if (line->m_timeLeft < 0.0f) {
-                    if (line->m_fadeLeft == 0.0f) {
+                if (line->timeLeft < 0.0f) {
+                    if (line->fadeLeft == 0.0f) {
                         hide = true;
                     } else {
-                        line->m_timeLeft = 0.0f;
+                        line->timeLeft = 0.0f;
                     }
                 }
-            } else if (line->m_fadeLeft != 0.0f) {
-                float fadeLeft = line->m_fadeLeft - elapsedSec;
+            } else if (line->fadeLeft != 0.0f) {
+                float fadeLeft = line->fadeLeft - elapsedSec;
 
                 if (fadeLeft < 0.0f) {
                     hide = true;
                 } else {
-                    line->m_fadeLeft = fadeLeft;
-                    line->m_color.a = static_cast<uint8_t>(fadeLeft / this->m_fadeDuration * 255.0f);
-                    node.m_string->SetVertexColor(line->m_color);
+                    line->fadeLeft = fadeLeft;
+                    line->color.a = static_cast<uint8_t>(fadeLeft / this->m_fadeDuration * 255.0f);
+                    node.string->SetVertexColor(line->color);
                 }
             }
 
             if (hide) {
-                line->m_isVisible = 0;
-                CSimpleFontStringRecord* string = node.m_string;
+                line->isVisible = 0;
+                CSimpleFontStringRecord* string = node.string;
                 string->m_shown = 0;
                 string->HideThis();
                 this->m_hyperlinksDirty = 1;
@@ -500,7 +500,7 @@ void CSimpleMessageScrollFrame::ScrollMessages(int32_t scroll) {
 
                 CSimpleMessageScrollFrameLine* line = &this->m_lines[index];
                 this->UpdateNode(&this->m_displayNodes[i], line, reset);
-                CSimpleFontStringRecord* string = this->m_displayNodes[i].m_string;
+                CSimpleFontStringRecord* string = this->m_displayNodes[i].string;
 
                 if (created) {
                     string->SetFrame(this, 2, 1);
@@ -512,13 +512,13 @@ void CSimpleMessageScrollFrame::ScrollMessages(int32_t scroll) {
                         if (i == 0) {
                             string->SetPoint(FRAMEPOINT_BOTTOMLEFT, this, FRAMEPOINT_BOTTOMLEFT, this->m_messageFrameInset.minX, this->m_messageFrameInset.minY, 1);
                         } else {
-                            string->SetPoint(FRAMEPOINT_BOTTOMLEFT, this->m_displayNodes[i - 1].m_string, FRAMEPOINT_TOPLEFT, 0.0f, CSimpleTop::RoundToPixelHeight(string->m_spacing), 1);
+                            string->SetPoint(FRAMEPOINT_BOTTOMLEFT, this->m_displayNodes[i - 1].string, FRAMEPOINT_TOPLEFT, 0.0f, CSimpleTop::RoundToPixelHeight(string->m_spacing), 1);
                         }
                     } else {
                         if (i == 0) {
                             string->SetPoint(FRAMEPOINT_TOPLEFT, this, FRAMEPOINT_TOPLEFT, this->m_messageFrameInset.minX, this->m_messageFrameInset.minY, 1);
                         } else {
-                            string->SetPoint(FRAMEPOINT_TOPLEFT, this->m_displayNodes[i - 1].m_string, FRAMEPOINT_BOTTOMLEFT, 0.0f, -CSimpleTop::RoundToPixelHeight(string->m_spacing), 1);
+                            string->SetPoint(FRAMEPOINT_TOPLEFT, this->m_displayNodes[i - 1].string, FRAMEPOINT_BOTTOMLEFT, 0.0f, -CSimpleTop::RoundToPixelHeight(string->m_spacing), 1);
                         }
                     }
 
@@ -532,7 +532,7 @@ void CSimpleMessageScrollFrame::ScrollMessages(int32_t scroll) {
                     break;
                 }
 
-                if (line->m_isVisible) {
+                if (line->isVisible) {
                     string->m_shown = 1;
                     string->ShowThis();
                 } else {
@@ -557,7 +557,7 @@ void CSimpleMessageScrollFrame::ScrollMessages(int32_t scroll) {
         this->m_atTop = i == count;
 
         for (uint32_t j = i; j < this->m_displayNodes.Count(); j++) {
-            CSimpleFontStringRecord* string = this->m_displayNodes[j].m_string;
+            CSimpleFontStringRecord* string = this->m_displayNodes[j].string;
             string->m_shown = 0;
             string->HideThis();
         }
@@ -604,7 +604,7 @@ CSimpleMessageScrollFrame::CSimpleMessageScrollFrame(CSimpleFrame* parent, int32
 void CSimpleMessageScrollFrame::FontUpdated(CSimpleFontedFrameFont* font, int32_t flags) {
     if (flags & (FLAG_FONT_UPDATE | FLAG_SPACING_UPDATE)) {
         for (uint32_t i = 0; i < this->m_displayNodes.Count(); i++) {
-            this->m_displayNodes[i].m_string->SetFontObject(this->m_font);
+            this->m_displayNodes[i].string->SetFontObject(this->m_font);
         }
 
         this->ScrollMessages(this->m_currentScroll);
@@ -625,7 +625,7 @@ void CSimpleMessageScrollFrame::RemoveLinesByAccessID(int32_t accessID) {
     int32_t kept = 0;
 
     for (int32_t i = 0; i < this->m_numMessages; i++) {
-        if (this->m_lines[src].m_accessID != accessID) {
+        if (this->m_lines[src].accessID != accessID) {
             if (src != dst) {
                 if (this->m_lines[dst].string) {
                     SMemFree(this->m_lines[dst].string, __FILE__, __LINE__, 0);
@@ -672,8 +672,8 @@ void CSimpleMessageScrollFrame::UpdateColorByID(int32_t typeID, const CImVector&
     for (int32_t i = 0; i < this->m_numMessages; i++) {
         CSimpleMessageScrollFrameLine& line = this->m_lines[i];
 
-        if (line.m_typeID == typeID) {
-            line.m_color = color;
+        if (line.typeID == typeID) {
+            line.color = color;
         }
     }
 
@@ -706,7 +706,7 @@ void CSimpleMessageScrollFrame::UpdateRect() {
         float width = (this->m_messageFrameArea.maxX - this->m_messageFrameArea.minX) / this->m_layoutScale;
 
         for (uint32_t i = 0; i < this->m_displayNodes.Count(); i++) {
-            this->m_displayNodes[i].m_string->SetWidth(width);
+            this->m_displayNodes[i].string->SetWidth(width);
         }
 
         this->ScrollMessages(this->m_currentScroll);
@@ -884,13 +884,13 @@ void CSimpleMessageScrollFrame::AddMessage(const char* text, const CImVector& co
     }
 
     line->string = SStrDupA(text, __FILE__, __LINE__);
-    line->m_color = color;
-    line->m_isVisible = 1;
-    line->m_timeLeft = this->m_timeVisible;
-    line->m_typeID = typeID;
-    line->m_fadeLeft = this->m_fadeDuration;
-    line->m_accessID = accessID;
-    line->m_extraData = extraData;
+    line->color = color;
+    line->isVisible = 1;
+    line->timeLeft = this->m_timeVisible;
+    line->typeID = typeID;
+    line->fadeLeft = this->m_fadeDuration;
+    line->accessID = accessID;
+    line->extraData = extraData;
 
     if (this->m_atBottom) {
         this->ScrollMessages(this->m_currentLine);

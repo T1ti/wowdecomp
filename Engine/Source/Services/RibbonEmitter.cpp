@@ -19,12 +19,12 @@ static int32_t s_ribbonRenderEnable = 1;
 
 // INLINED
 CRibbonMat::CRibbonMat() {
-    this->m_lit = 1;
+    this->lit = 1;
     this->m_fogged = 1;
     this->m_depthTest = 1;
     this->m_depthWrite = 1;
     this->m_cull = 1;
-    this->m_blendMode = 0;
+    this->blendMode = 0;
 }
 
 // VERIFY: 68bb48ac manual
@@ -522,7 +522,7 @@ int32_t CRibbonEmitter::Render(const C44Matrix* frameOfReference) {
         const CRibbonMat& material = this->m_materials.m_data[i];
         C4Vector emissive;
 
-        if (material.m_lit) {
+        if (material.lit) {
             emissive.x = 0.0f;
             emissive.y = 0.0f;
             emissive.z = 0.0f;
@@ -536,11 +536,11 @@ int32_t CRibbonEmitter::Render(const C44Matrix* frameOfReference) {
 
         CShaderEffect::SetEmissive(emissive);
         CShaderEffect::SetFogEnabled(material.m_fogged);
-        CShaderEffect::SetLightingEnabled(material.m_lit);
+        CShaderEffect::SetLightingEnabled(material.lit);
         g_theGxDevicePtr->RsSet(GxRs_DepthTest, static_cast<int32_t>(material.m_depthTest));
         g_theGxDevicePtr->RsSet(GxRs_DepthWrite, static_cast<int32_t>(material.m_depthWrite));
         g_theGxDevicePtr->RsSet(GxRs_Culling, static_cast<int32_t>(material.m_cull));
-        g_theGxDevicePtr->RsSet(GxRs_BlendingMode, static_cast<int32_t>(material.m_blendMode));
+        g_theGxDevicePtr->RsSet(GxRs_BlendingMode, static_cast<int32_t>(material.blendMode));
         CShaderEffect::SetAlphaRefDefault();
 
         CGxTex* gxTex = TextureGetGxTex(this->m_textures.m_data[i], 0, nullptr);

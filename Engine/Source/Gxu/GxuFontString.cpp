@@ -54,16 +54,16 @@ GXUEMBEDDEDTEXTUREINFO::GXUEMBEDDEDTEXTUREINFO() {
 // OFFSET: 0x006C60C0
 EMBEDDEDPARSEINFO::EMBEDDEDPARSEINFO() {
     this->m_state = HYPERLINKNONE;
-    this->m_hyperlink.m_lineHeight = 0.0f;
-    this->m_hyperlink.m_indentation = 0.0f;
-    this->m_hyperlink.m_linkData = nullptr;
-    this->m_hyperlink.m_baseLineHeight = 0.0f;
-    this->m_hyperlink.m_linkDataLength = 0;
-    this->m_hyperlink.m_right = 0.0f;
-    this->m_hyperlink.m_linkText = nullptr;
-    this->m_hyperlink.m_linkTextLength = 0;
-    this->m_hyperlink.m_colorCode = nullptr;
-    this->m_hyperlink.m_colorCodeLength = 0;
+    this->m_hyperlink.lineHeight = 0.0f;
+    this->m_hyperlink.indentation = 0.0f;
+    this->m_hyperlink.linkData = nullptr;
+    this->m_hyperlink.baseLineHeight = 0.0f;
+    this->m_hyperlink.linkDataLength = 0;
+    this->m_hyperlink.right = 0.0f;
+    this->m_hyperlink.linkText = nullptr;
+    this->m_hyperlink.linkTextLength = 0;
+    this->m_hyperlink.colorCode = nullptr;
+    this->m_hyperlink.colorCodeLength = 0;
 }
 
 // VERIFY: b6cefdc6 manual
@@ -158,12 +158,12 @@ void CGxString::SetStringPosition(const C3Vector& position) {
 // OFFSET: 0x006C6A70
 void CGxString::AddHyperlinkParseInfo(GXUFONTHYPERLINKINFO info) {
     float heightPixels = g_heightPixels;
-    info.m_lineHeight = info.m_lineHeight / heightPixels;
-    info.m_baseLineHeight = info.m_baseLineHeight / heightPixels;
+    info.lineHeight = info.lineHeight / heightPixels;
+    info.baseLineHeight = info.baseLineHeight / heightPixels;
 
     float widthPixels = g_widthPixels;
-    info.m_indentation = info.m_indentation / widthPixels;
-    info.m_right = info.m_right / widthPixels;
+    info.indentation = info.indentation / widthPixels;
+    info.right = info.right / widthPixels;
 
     this->m_hyperlinkInfo.Add(1, &info);
 }
@@ -269,7 +269,7 @@ void CGxString::InitializeTextLine(const char* currentText, uint32_t numBytes, C
     }
 
     if (parseInfo.m_state == HYPERLINKDISPLAY) {
-        parseInfo.m_hyperlink.m_right = pos.x;
+        parseInfo.m_hyperlink.right = pos.x;
     }
 
     static CRect pixelAdjustments = { 1.0f / 512.0f, 1.0f / 512.0f, -1.0f / 512.0f, -1.0f / 512.0f };
@@ -306,8 +306,8 @@ void CGxString::InitializeTextLine(const char* currentText, uint32_t numBytes, C
                         color = codeColor;
                     }
 
-                    parseInfo.m_hyperlink.m_colorCode = currentText - advance;
-                    parseInfo.m_hyperlink.m_colorCodeLength = advance;
+                    parseInfo.m_hyperlink.colorCode = currentText - advance;
+                    parseInfo.m_hyperlink.colorCodeLength = advance;
                     break;
                 }
 
@@ -327,27 +327,27 @@ void CGxString::InitializeTextLine(const char* currentText, uint32_t numBytes, C
                     }
 
                     parseInfo.m_state = HYPERLINKDISPLAY;
-                    parseInfo.m_hyperlink.m_linkData = currentText - advance + g_quotedCodeLengths[CODE_HYPERLINKSTART];
-                    parseInfo.m_hyperlink.m_linkDataLength = advance - g_quotedCodeLengths[CODE_HYPERLINKSTOP] - g_quotedCodeLengths[CODE_HYPERLINKSTART];
-                    parseInfo.m_hyperlink.m_linkText = currentText - advance;
+                    parseInfo.m_hyperlink.linkData = currentText - advance + g_quotedCodeLengths[CODE_HYPERLINKSTART];
+                    parseInfo.m_hyperlink.linkDataLength = advance - g_quotedCodeLengths[CODE_HYPERLINKSTOP] - g_quotedCodeLengths[CODE_HYPERLINKSTART];
+                    parseInfo.m_hyperlink.linkText = currentText - advance;
 
                     const char* end = SStrStr(currentText, "|h");
 
                     if (end) {
                         end += g_quotedCodeLengths[CODE_HYPERLINKSTOP];
 
-                        if (end && !SStrCmp(end, "|r", 2) && parseInfo.m_hyperlink.m_colorCode) {
+                        if (end && !SStrCmp(end, "|r", 2) && parseInfo.m_hyperlink.colorCode) {
                             end += 2;
-                            parseInfo.m_hyperlink.m_linkText = parseInfo.m_hyperlink.m_colorCode;
-                            parseInfo.m_hyperlink.m_colorCode = nullptr;
-                            parseInfo.m_hyperlink.m_colorCodeLength = 0;
+                            parseInfo.m_hyperlink.linkText = parseInfo.m_hyperlink.colorCode;
+                            parseInfo.m_hyperlink.colorCode = nullptr;
+                            parseInfo.m_hyperlink.colorCodeLength = 0;
                         }
 
-                        parseInfo.m_hyperlink.m_linkTextLength = end - parseInfo.m_hyperlink.m_linkText;
-                        parseInfo.m_hyperlink.m_indentation = x + pos.x;
+                        parseInfo.m_hyperlink.linkTextLength = end - parseInfo.m_hyperlink.linkText;
+                        parseInfo.m_hyperlink.indentation = x + pos.x;
                     } else {
-                        parseInfo.m_hyperlink.m_linkTextLength = 0;
-                        parseInfo.m_hyperlink.m_indentation = x + pos.x;
+                        parseInfo.m_hyperlink.linkTextLength = 0;
+                        parseInfo.m_hyperlink.indentation = x + pos.x;
                     }
 
                     break;
@@ -355,7 +355,7 @@ void CGxString::InitializeTextLine(const char* currentText, uint32_t numBytes, C
 
                 case CODE_HYPERLINKSTOP: {
                     if (parseInfo.m_state == HYPERLINKDISPLAY) {
-                        parseInfo.m_hyperlink.m_right = x + pos.x;
+                        parseInfo.m_hyperlink.right = x + pos.x;
                     } else if (parseInfo.m_state != HYPERLINKTEXTURE) {
                         break;
                     }
@@ -427,10 +427,10 @@ void CGxString::InitializeTextLine(const char* currentText, uint32_t numBytes, C
                     step = 0.0f;
 
                     if (parseInfo.m_state == HYPERLINKDISPLAY) {
-                        parseInfo.m_hyperlink.m_lineHeight = texture.m_lineHeight;
-                        parseInfo.m_hyperlink.m_indentation = texture.m_left;
-                        parseInfo.m_hyperlink.m_baseLineHeight = texture.m_baseLineHeight;
-                        parseInfo.m_hyperlink.m_right = texture.m_right;
+                        parseInfo.m_hyperlink.lineHeight = texture.m_lineHeight;
+                        parseInfo.m_hyperlink.indentation = texture.m_left;
+                        parseInfo.m_hyperlink.baseLineHeight = texture.m_baseLineHeight;
+                        parseInfo.m_hyperlink.right = texture.m_right;
                         parseInfo.m_state = HYPERLINKTEXTURE;
                     }
 
@@ -454,7 +454,7 @@ void CGxString::InitializeTextLine(const char* currentText, uint32_t numBytes, C
                         }
                     }
 
-                    const uint32_t textureNumber = desc->m_textureNumber;
+                    const uint32_t textureNumber = desc->textureNumber;
                     // 12213: "textureNumber < ( 0 * sizeof(reinterpret_cast<const volatile Arrsize_Check::IllegalArrsizeUsage *>(m_currentFace->m_textureCache)) + 0 * sizeof(Arrsize_Check::IllegalArrsizeUsage::CheckType((m_currentFace->m_textureCache), &(m_currentFace->m_textureCache))) + sizeof(m_currentFace->m_textureCache) / sizeof((m_currentFace->m_textureCache)[0]))"
                     STORM_ASSERT(textureNumber < ARRSIZE(m_currentFace->m_textureCache));
                     STORM_ASSERT(m_currentFace->m_textureCache[textureNumber].GetTexturePtr());
@@ -493,12 +493,12 @@ void CGxString::InitializeTextLine(const char* currentText, uint32_t numBytes, C
                     pos.x = x + pos.x;
 
                     VERT vert;
-                    vert.m_vc.x = pos.x;
-                    vert.m_vc.y = pos.y;
-                    vert.m_vc.z = pos.z;
-                    vert.m_tc.x = 0.0f;
-                    vert.m_tc.y = 0.0f;
-                    vert.m_vc.x = this->m_currentFace->GetGlyphBearing(desc, (flags >> 7) & 1, this->m_currentFontHeight) + pos.x;
+                    vert.vc.x = pos.x;
+                    vert.vc.y = pos.y;
+                    vert.vc.z = pos.z;
+                    vert.tc.x = 0.0f;
+                    vert.tc.y = 0.0f;
+                    vert.vc.x = this->m_currentFace->GetGlyphBearing(desc, (flags >> 7) & 1, this->m_currentFontHeight) + pos.x;
 
                     float width = desc->bitmapData.m_glyphCellWidth * scale;
 
@@ -507,26 +507,26 @@ void CGxString::InitializeTextLine(const char* currentText, uint32_t numBytes, C
                     }
 
                     if (this->m_currentFace->GetFontFlags() & CGxFont::FONT_FLAGS::FONT_THICK_OUTLINE) {
-                        vert.m_vc.y = vert.m_vc.y - 2.0;
+                        vert.vc.y = vert.vc.y - 2.0;
                     } else if (this->m_currentFace->GetFontFlags() & CGxFont::FONT_FLAGS::FONT_OUTLINE) {
-                        vert.m_vc.y = vert.m_vc.y - 1.0;
+                        vert.vc.y = vert.vc.y - 1.0;
                     }
 
-                    vert.m_vc.y = desc->bitmapData.m_yOffset * scale + vert.m_vc.y;
+                    vert.vc.y = desc->bitmapData.m_yOffset * scale + vert.vc.y;
 
                     uint32_t vertIndex = textLine->m_verts.Add(4, 0, &vert);
                     VERT* verts = &textLine->m_verts.m_data[vertIndex];
 
-                    verts[0].m_vc.x = verts[1].m_vc.x;
+                    verts[0].vc.x = verts[1].vc.x;
 
-                    width = width + verts[3].m_vc.x;
-                    verts[3].m_vc.x = width;
-                    verts[2].m_vc.x = width;
+                    width = width + verts[3].vc.x;
+                    verts[3].vc.x = width;
+                    verts[2].vc.x = width;
 
-                    float top = (this->m_flags & EGxStringFlags::EGxStringFlags_Unscaled ? fontPixelHeight : cellHeight) + verts[3].m_vc.y;
-                    verts[3].m_vc.y = top;
-                    verts[1].m_vc.y = top;
-                    verts[0].m_vc.y = verts[2].m_vc.y;
+                    float top = (this->m_flags & EGxStringFlags::EGxStringFlags_Unscaled ? fontPixelHeight : cellHeight) + verts[3].vc.y;
+                    verts[3].vc.y = top;
+                    verts[1].vc.y = top;
+                    verts[0].vc.y = verts[2].vc.y;
 
                     CRect coords = desc->bitmapData.m_textureCoords;
 
@@ -537,14 +537,14 @@ void CGxString::InitializeTextLine(const char* currentText, uint32_t numBytes, C
                         coords.maxX = coords.maxX + pixelAdjustments.maxX;
                     }
 
-                    verts[2].m_tc.y = coords.maxY;
-                    verts[0].m_tc.y = coords.maxY;
-                    verts[3].m_tc.y = coords.minY;
-                    verts[1].m_tc.y = coords.minY;
-                    verts[1].m_tc.x = coords.minX;
-                    verts[0].m_tc.x = coords.minX;
-                    verts[3].m_tc.x = coords.maxX;
-                    verts[2].m_tc.x = coords.maxX;
+                    verts[2].tc.y = coords.maxY;
+                    verts[0].tc.y = coords.maxY;
+                    verts[3].tc.y = coords.minY;
+                    verts[1].tc.y = coords.minY;
+                    verts[1].tc.x = coords.minX;
+                    verts[0].tc.x = coords.minX;
+                    verts[3].tc.x = coords.maxX;
+                    verts[2].tc.x = coords.maxX;
 
                     lastCode = wide;
                     break;
@@ -557,7 +557,7 @@ void CGxString::InitializeTextLine(const char* currentText, uint32_t numBytes, C
         }
     }
 
-    parseInfo.m_hyperlink.m_right = x + pos.x;
+    parseInfo.m_hyperlink.right = x + pos.x;
 }
 
 // VERIFY: 3b879ab8 auto
@@ -811,9 +811,9 @@ void CGxString::CreateGeometry() {
 
     bool wordBreak = true;
 
-    parseInfo.m_hyperlink.m_baseLineHeight = position.y;
+    parseInfo.m_hyperlink.baseLineHeight = position.y;
     float lineTop = lineHeight + position.y;
-    parseInfo.m_hyperlink.m_lineHeight = lineTop;
+    parseInfo.m_hyperlink.lineHeight = lineTop;
     parseInfo.m_texture.m_lineHeight = lineTop;
     parseInfo.m_texture.m_baseLineHeight = position.y;
 
@@ -841,8 +841,8 @@ void CGxString::CreateGeometry() {
             text += advance;
             this->m_numLines++;
             position.y = position.y - lineHeight;
-            parseInfo.m_hyperlink.m_baseLineHeight = parseInfo.m_hyperlink.m_baseLineHeight - lineHeight;
-            parseInfo.m_hyperlink.m_lineHeight = parseInfo.m_hyperlink.m_lineHeight - lineHeight;
+            parseInfo.m_hyperlink.baseLineHeight = parseInfo.m_hyperlink.baseLineHeight - lineHeight;
+            parseInfo.m_hyperlink.lineHeight = parseInfo.m_hyperlink.lineHeight - lineHeight;
             parseInfo.m_texture.m_baseLineHeight = parseInfo.m_texture.m_baseLineHeight - lineHeight;
             parseInfo.m_texture.m_lineHeight = parseInfo.m_texture.m_lineHeight - lineHeight;
             continue;
@@ -881,13 +881,13 @@ void CGxString::CreateGeometry() {
         uint32_t texturePagesUsed = 0;
 
         position.y = position.y - offset;
-        parseInfo.m_hyperlink.m_baseLineHeight = parseInfo.m_hyperlink.m_baseLineHeight - offset;
-        parseInfo.m_hyperlink.m_lineHeight = parseInfo.m_hyperlink.m_lineHeight - offset;
+        parseInfo.m_hyperlink.baseLineHeight = parseInfo.m_hyperlink.baseLineHeight - offset;
+        parseInfo.m_hyperlink.lineHeight = parseInfo.m_hyperlink.lineHeight - offset;
         parseInfo.m_texture.m_baseLineHeight = position.y;
         parseInfo.m_texture.m_lineHeight = position.y + lineHeight;
 
         if (parseInfo.m_state) {
-            parseInfo.m_hyperlink.m_indentation = position.x;
+            parseInfo.m_hyperlink.indentation = position.x;
         }
 
         this->InitializeTextLine(text, numBytes, color, position, &texturePagesUsed, parseInfo);
@@ -917,8 +917,8 @@ void CGxString::CreateGeometry() {
             break;
         }
 
-        parseInfo.m_hyperlink.m_baseLineHeight = parseInfo.m_hyperlink.m_baseLineHeight - advanceY;
-        parseInfo.m_hyperlink.m_lineHeight = parseInfo.m_hyperlink.m_lineHeight - advanceY;
+        parseInfo.m_hyperlink.baseLineHeight = parseInfo.m_hyperlink.baseLineHeight - advanceY;
+        parseInfo.m_hyperlink.lineHeight = parseInfo.m_hyperlink.lineHeight - advanceY;
         parseInfo.m_texture.m_baseLineHeight = position.y;
         parseInfo.m_texture.m_lineHeight = lineHeight + position.y;
     }
@@ -964,14 +964,14 @@ uint32_t CGxString::GetEmbeddedTextureInfo(const GXUEMBEDDEDTEXTUREINFO*& info) 
 
 // INLINED
 GXUFONTHYPERLINKINFO::GXUFONTHYPERLINKINFO() {
-    this->m_lineHeight = 0.0f;
-    this->m_indentation = 0.0f;
-    this->m_baseLineHeight = 0.0f;
-    this->m_right = 0.0f;
-    this->m_linkData = nullptr;
-    this->m_linkDataLength = 0;
-    this->m_linkText = nullptr;
-    this->m_linkTextLength = 0;
-    this->m_colorCode = nullptr;
-    this->m_colorCodeLength = 0;
+    this->lineHeight = 0.0f;
+    this->indentation = 0.0f;
+    this->baseLineHeight = 0.0f;
+    this->right = 0.0f;
+    this->linkData = nullptr;
+    this->linkDataLength = 0;
+    this->linkText = nullptr;
+    this->linkTextLength = 0;
+    this->colorCode = nullptr;
+    this->colorCodeLength = 0;
 }

@@ -279,16 +279,16 @@ static int32_t OnMouseMove(const void* data, void* param) {
     }
 
     if (s_consoleResizeState == CS_STRETCH) {
-        s_consoleHeight = 1.0f - mouse->m_y;
+        s_consoleHeight = 1.0f - mouse->y;
 
         if (s_consoleHeight < s_fontHeight) {
             s_consoleHeight = s_fontHeight;
         }
-    } else if (1.0f - s_consoleHeight > mouse->m_y) {
+    } else if (1.0f - s_consoleHeight > mouse->y) {
         return 1;
     }
 
-    s_highlightHEnd = mouse->m_x;
+    s_highlightHEnd = mouse->x;
 
     if (s_highlightState == HS_HIGHLIGHTING) {
         UpdateHighlight();
@@ -387,7 +387,7 @@ static void Down(CONSOLELINE* line) {
 // VERIFY: e9e50349 auto
 // OFFSET: 0x00763BE0
 static int32_t OnKeyUp(const void* data, void* param) {
-    if (static_cast<const EVENT_DATA_KEY*>(data)->m_key == s_consoleHotKey && IsConsoleEnabled()) {
+    if (static_cast<const EVENT_DATA_KEY*>(data)->key == s_consoleHotKey && IsConsoleEnabled()) {
         return 0;
     }
 
@@ -703,7 +703,7 @@ static int32_t OnChar(const void* data, void* param) {
     }
 
     char character[2];
-    character[0] = static_cast<char>(static_cast<const EVENT_DATA_CHAR*>(data)->m_ch);
+    character[0] = static_cast<char>(static_cast<const EVENT_DATA_CHAR*>(data)->ch);
     character[1] = 0;
 
     PasteInInputLine(character);
@@ -721,12 +721,12 @@ static int32_t OnMouseDown(const void* data, void* param) {
         return 1;
     }
 
-    if (1.0f - s_consoleHeight > mouse->m_y) {
+    if (1.0f - s_consoleHeight > mouse->y) {
         return 1;
     }
 
     float height = s_consoleHeight >= 1.0f ? 1.0f : s_consoleHeight;
-    float y = 1.0f - mouse->m_y;
+    float y = 1.0f - mouse->y;
 
     if (y >= height - s_fontHeight * 0.75f && s_consoleHeight >= y) {
         ResetHighlight();
@@ -737,7 +737,7 @@ static int32_t OnMouseDown(const void* data, void* param) {
 
     ResetHighlight();
 
-    CONSOLELINE* line = GetLineAtMousePosition(mouse->m_y);
+    CONSOLELINE* line = GetLineAtMousePosition(mouse->y);
 
     if (!line) {
         s_copyText[0] = 0;
@@ -752,8 +752,8 @@ static int32_t OnMouseDown(const void* data, void* param) {
     s_hRect.top = 1.0f - (s_consoleHeight - s_fontHeight * 0.75f - s_fontHeight - lineIndex * s_fontHeight);
     s_hRect.bottom = s_hRect.top - s_fontHeight;
 
-    s_highlightHStart = mouse->m_x;
-    s_highlightHEnd = mouse->m_x;
+    s_highlightHStart = mouse->x;
+    s_highlightHEnd = mouse->x;
     UpdateHighlight();
 
     return 0;
@@ -764,7 +764,7 @@ static int32_t OnMouseDown(const void* data, void* param) {
 static int32_t OnKeyDownRepeat(const void* data, void* param) {
     const EVENT_DATA_KEY* key = static_cast<const EVENT_DATA_KEY*>(data);
 
-    if (key->m_key == s_consoleHotKey && IsConsoleEnabled()) {
+    if (key->key == s_consoleHotKey && IsConsoleEnabled()) {
         s_active = !s_active;
 
         return 0;
@@ -776,7 +776,7 @@ static int32_t OnKeyDownRepeat(const void* data, void* param) {
 
     CONSOLELINE* line = GetInputLine();
 
-    switch (key->m_key) {
+    switch (key->key) {
         case KEY_BACKSPACE:
             Backspace(line);
             break;
@@ -808,7 +808,7 @@ static int32_t OnKeyDownRepeat(const void* data, void* param) {
             break;
 
         case KEY_PAGEUP:
-            if (key->m_metaKeyState & META_KEY_SHIFT) {
+            if (key->metaKeyState & META_KEY_SHIFT) {
                 CONSOLELINE* ptr = s_currlineptr;
 
                 for (int32_t i = 0; i < 10 && ptr; i++) {
@@ -839,7 +839,7 @@ static int32_t OnKeyDownRepeat(const void* data, void* param) {
             break;
 
         case KEY_PAGEDOWN:
-            if (key->m_metaKeyState & META_KEY_SHIFT) {
+            if (key->metaKeyState & META_KEY_SHIFT) {
                 CONSOLELINE* ptr = s_currlineptr;
 
                 for (int32_t i = 0; i < 10 && ptr; i++) {
@@ -873,7 +873,7 @@ static int32_t OnKeyDownRepeat(const void* data, void* param) {
             break;
     }
 
-    if (key->m_key != KEY_TAB && key->m_key != KEY_LSHIFT && key->m_key != KEY_RSHIFT && key->m_key != KEY_LALT && key->m_key != KEY_RALT && !(key->m_metaKeyState & META_KEY_CONTROL)) {
+    if (key->key != KEY_TAB && key->key != KEY_LSHIFT && key->key != KEY_RSHIFT && key->key != KEY_LALT && key->key != KEY_RALT && !(key->metaKeyState & META_KEY_CONTROL)) {
         s_completionMode = 0;
         ResetHighlight();
     }
@@ -1019,7 +1019,7 @@ static int32_t OnIdle(const void* data, void* param) {
         s_rect.bottom = finalPos;
     } else {
         float direction = s_rect.bottom > finalPos ? -1.0f : 1.0f;
-        float elapsedSec = static_cast<const EVENT_DATA_IDLE*>(data)->m_elapsedSec;
+        float elapsedSec = static_cast<const EVENT_DATA_IDLE*>(data)->elapsedSec;
 
         if (s_active) {
             float bottom = s_rect.bottom + direction * elapsedSec * 5.0f;
@@ -1041,7 +1041,7 @@ static int32_t OnIdle(const void* data, void* param) {
 static int32_t OnKeyDown(const void* data, void* param) {
     const EVENT_DATA_KEY* key = static_cast<const EVENT_DATA_KEY*>(data);
 
-    if (key->m_key == s_consoleHotKey && IsConsoleEnabled()) {
+    if (key->key == s_consoleHotKey && IsConsoleEnabled()) {
         s_active = !s_active;
 
         if (!s_active) {
@@ -1057,7 +1057,7 @@ static int32_t OnKeyDown(const void* data, void* param) {
 
     CONSOLELINE* line = GetInputLine();
 
-    switch (key->m_key) {
+    switch (key->key) {
         case KEY_ESCAPE:
             if (line->m_inputpos > line->m_inputstart) {
                 line->m_inputpos = line->m_inputstart;
@@ -1091,7 +1091,7 @@ static int32_t OnKeyDown(const void* data, void* param) {
                 SStrCopy(s_partial, reinterpret_cast<const char*>(line->m_buffer) + line->m_inputstart, STORM_MAX_STR);
             }
 
-            if (ConsoleCommandComplete(s_partial, &s_completedCmd, (key->m_metaKeyState & META_KEY_SHIFT) != 0)) {
+            if (ConsoleCommandComplete(s_partial, &s_completedCmd, (key->metaKeyState & META_KEY_SHIFT) != 0)) {
                 MakeCommandCurrent(line, s_completedCmd);
             }
 
@@ -1125,7 +1125,7 @@ static int32_t OnKeyDown(const void* data, void* param) {
             break;
 
         case KEY_HOME:
-            if (key->m_metaKeyState & META_KEY_CONTROL) {
+            if (key->metaKeyState & META_KEY_CONTROL) {
                 s_currlineptr = s_linelist.Tail();
             } else if (line->m_inputpos > line->m_inputstart) {
                 line->m_inputpos = line->m_inputstart;
@@ -1134,7 +1134,7 @@ static int32_t OnKeyDown(const void* data, void* param) {
             break;
 
         case KEY_END:
-            if (key->m_metaKeyState & META_KEY_CONTROL) {
+            if (key->metaKeyState & META_KEY_CONTROL) {
                 s_currlineptr = s_linelist.Head();
             } else if (line->m_inputpos < line->m_chars) {
                 line->m_inputpos = line->m_chars;
@@ -1143,7 +1143,7 @@ static int32_t OnKeyDown(const void* data, void* param) {
             break;
 
         case KEY_PAGEUP:
-            if (key->m_metaKeyState & META_KEY_SHIFT) {
+            if (key->metaKeyState & META_KEY_SHIFT) {
                 CONSOLELINE* ptr = s_currlineptr;
 
                 for (int32_t i = 0; i < 10 && ptr; i++) {
@@ -1174,7 +1174,7 @@ static int32_t OnKeyDown(const void* data, void* param) {
             break;
 
         case KEY_PAGEDOWN:
-            if (key->m_metaKeyState & META_KEY_SHIFT) {
+            if (key->metaKeyState & META_KEY_SHIFT) {
                 CONSOLELINE* ptr = s_currlineptr;
 
                 for (int32_t i = 0; i < 10 && ptr; i++) {
@@ -1205,7 +1205,7 @@ static int32_t OnKeyDown(const void* data, void* param) {
             break;
 
         case 'C':
-            if (key->m_metaKeyState & META_KEY_CONTROL) {
+            if (key->metaKeyState & META_KEY_CONTROL) {
                 if (s_copyText[0]) {
                     char buffer[128];
                     uint32_t length = s_highlightRightCharIndex - s_highlightLeftCharIndex;
@@ -1225,7 +1225,7 @@ static int32_t OnKeyDown(const void* data, void* param) {
             break;
 
         case 'V':
-            if (key->m_metaKeyState & META_KEY_CONTROL) {
+            if (key->metaKeyState & META_KEY_CONTROL) {
                 char* text = OsClipboardGetString();
 
                 if (text) {
@@ -1241,7 +1241,7 @@ static int32_t OnKeyDown(const void* data, void* param) {
             break;
     }
 
-    if (key->m_key != KEY_TAB && key->m_key != KEY_LSHIFT && key->m_key != KEY_RSHIFT && key->m_key != KEY_LALT && key->m_key != KEY_RALT && !(key->m_metaKeyState & META_KEY_CONTROL)) {
+    if (key->key != KEY_TAB && key->key != KEY_LSHIFT && key->key != KEY_RSHIFT && key->key != KEY_LALT && key->key != KEY_RALT && !(key->metaKeyState & META_KEY_CONTROL)) {
         s_completionMode = 0;
         ResetHighlight();
     }

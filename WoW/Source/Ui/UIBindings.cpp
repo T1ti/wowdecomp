@@ -450,11 +450,11 @@ void CGUIBindings::Initialize() {
 // VERIFY: d92b1b48 auto
 // OFFSET: 0x0055E2C0
 char* CGUIBindings::KeyEventToString(const CKeyEvent& evt, char* binding, int32_t maxLength) {
-    uint32_t modifiers = evt.m_data.m_metaKeyState;
-    KEY key = evt.m_data.m_key;
+    uint32_t modifiers = evt.m_data.metaKeyState;
+    KEY key = evt.m_data.key;
     char* result = binding;
 
-    if (evt.m_data.m_repeat > 1) {
+    if (evt.m_data.repeat > 1) {
         return nullptr;
     }
 
@@ -603,7 +603,7 @@ char* CGUIBindings::MouseEventToString(const CMouseEvent& evt, char* string, int
         return nullptr;
     }
 
-    if (evt.m_id == EVENT_MOUSE_DOWN || evt.m_id == EVENT_MOUSE_UP) {
+    if (evt.id == EVENT_MOUSE_DOWN || evt.id == EVENT_MOUSE_UP) {
         switch (evt.m_data.m_button) {
             case MOUSE_BUTTON_LEFT:
                 SStrCopy(string, "BUTTON1", maxLength);
@@ -633,7 +633,7 @@ char* CGUIBindings::MouseEventToString(const CMouseEvent& evt, char* string, int
         }
     }
 
-    if (evt.m_id == EVENT_MOUSE_WHEEL) {
+    if (evt.id == EVENT_MOUSE_WHEEL) {
         if (static_cast<int32_t>(evt.m_data.m_wheelAmount) < 0) {
             SStrCopy(string, "MOUSEWHEELDOWN", maxLength);
         } else {

@@ -28,7 +28,7 @@ class C3Spline {
     /* 0004 */ float cachedLength;
     private:
     /* 0008 */ C3Vector points [25];
-    /* 0134 */ TSGrowableArray<C3Vector> m_extraPoints;
+    /* 0134 */ TSGrowableArray<C3Vector> extraPoints;
 
     public:
     /* 0144 */ uint32_t pointCount;
@@ -37,7 +37,7 @@ class C3Spline {
     /* 0148 */ mutable float cachedSegLength [25];
 
     protected:
-    /* 01AC */ TSGrowableArray<float> m_extraSegLength;
+    /* 01AC */ TSGrowableArray<float> extraSegLength;
     /* 01BC */ uint32_t cachedSegLengthCount;
 
     public:

@@ -24,7 +24,7 @@ IOMpqUnit::IOMpqUnit(System_SFile::ARCHIVEREC* archive, const char* name, bool o
     Blizzard::String::Copy(this->m_name.m_data, name, this->m_name.m_count);
 
     if (this->m_archive) {
-        this->m_archive->m_internalRefs.Increment();
+        this->m_archive->internalRefs.Increment();
     }
 }
 
@@ -100,7 +100,7 @@ bool IOMpqArchiveUnit::GetCompressedSize(int64_t* size) {
 // VERIFY: 3f0e5717 auto
 // OFFSET: 0x00431F00
 IOUnit* IOMpqArchiveUnit::GetBaseUnit() {
-    return this->m_archive->m_file;
+    return this->m_archive->file;
 }
 
 // VERIFY: 1be0c5bf auto
@@ -633,8 +633,8 @@ bool IOMpqReadUnit::Read(void* buffer, int64_t offset, uint32_t count, uint32_t*
 
                 if (!worker->m_proc) {
                     worker->m_proc = DecompressSectors;
-                    worker->m_param = job;
-                    Blizzard::Lock::EventSet(worker->m_start.m_event);
+                    worker->param = job;
+                    Blizzard::Lock::EventSet(worker->start.m_event);
                 }
 
                 dispatched[i] = true;
@@ -648,7 +648,7 @@ bool IOMpqReadUnit::Read(void* buffer, int64_t offset, uint32_t count, uint32_t*
 
     for (uint32_t i = 0; i < workerCount; i++) {
         if (dispatched[i]) {
-            Blizzard::Lock::EventWaitForever(workers[i]->m_done.m_event);
+            Blizzard::Lock::EventWaitForever(workers[i]->done.m_event);
         }
     }
 
@@ -1137,9 +1137,9 @@ bool IOMpqWriteUnit::Write(const void* buffer, int64_t offset, uint32_t count) {
             System_MPQGlobals::Worker* worker = workers[i - 1];
 
             if (!worker->m_proc) {
-                worker->m_param = job;
+                worker->param = job;
                 worker->m_proc = CompressBlock;
-                Blizzard::Lock::EventSet(worker->m_start.m_event);
+                Blizzard::Lock::EventSet(worker->start.m_event);
             }
         }
 
@@ -1154,7 +1154,7 @@ bool IOMpqWriteUnit::Write(const void* buffer, int64_t offset, uint32_t count) {
         CompressJob* job = &jobs[i];
 
         if (i) {
-            Blizzard::Lock::EventWaitForever(workers[i - 1]->m_done.m_event);
+            Blizzard::Lock::EventWaitForever(workers[i - 1]->done.m_event);
         }
 
         if (!job->m_success) {

@@ -228,12 +228,12 @@ uint32_t* CGxDevice::CursorLock() {
 int32_t CGxDevice::DeviceSetFormat(const CGxFormat& format) {
     this->m_format = format;
 
-    if (this->m_format.m_size.x < kWinMinSize.x && this->m_format.m_size.y < kWinMinSize.y) {
-        this->m_format.m_size = kWinMinSize;
+    if (this->m_format.size.x < kWinMinSize.x && this->m_format.size.y < kWinMinSize.y) {
+        this->m_format.size = kWinMinSize;
     }
 
-    if (this->m_format.m_aspect) {
-        kWinAspect = static_cast<float>(this->m_format.m_size.x) / static_cast<float>(this->m_format.m_size.y);
+    if (this->m_format.aspect) {
+        kWinAspect = static_cast<float>(this->m_format.size.x) / static_cast<float>(this->m_format.size.y);
     } else {
         kWinAspect = 0.0f;
     }
@@ -696,7 +696,7 @@ uint32_t CGxDevice::DeviceBaseMipLevel() {
 // VERIFY: 9260b546 auto
 // OFFSET: 0x00682D40
 int32_t CGxDevice::IDevIsWindowed() {
-    return this->m_format.m_window;
+    return this->m_format.window;
 }
 
 // VERIFY: f81d278e auto
@@ -815,15 +815,15 @@ void CGxDevice::TexSetDataFormat(CGxTex* texId, EGxTexFormat dataFormat) {
 // VERIFY: 8d0ba344 auto
 // OFFSET: 0x00683350
 void CGxDevice::TexParameters(const CGxTex* texId, CGxTexParms& parms) {
-    parms.m_target = texId->m_target;
+    parms.target = texId->m_target;
     parms.width = texId->m_width;
     parms.height = texId->m_height;
-    parms.m_depth = texId->m_depth;
-    parms.m_format = texId->m_format;
-    parms.m_dataFormat = texId->m_dataFormat;
-    parms.m_flags = texId->m_flags;
-    parms.m_userArg = texId->m_userArg;
-    parms.m_userFunc = texId->m_userFunc;
+    parms.depth = texId->m_depth;
+    parms.format = texId->m_format;
+    parms.dataFormat = texId->m_dataFormat;
+    parms.flags = texId->m_flags;
+    parms.userArg = texId->m_userArg;
+    parms.userFunc = texId->m_userFunc;
 }
 
 // VERIFY: 48e3bca3 auto
@@ -1079,7 +1079,7 @@ void CGxDevice::TexSetUserData(CGxTex* texId, GxTexUserFunc userFunc, void* user
 // VERIFY: 6017c596 manual
 // OFFSET: 0x00684AD0
 void CGxDevice::ICursorCreate(const CGxFormat& format) {
-    this->m_hwCursor = format.m_hwCursor && this->m_caps.m_hwCursor;
+    this->m_hwCursor = format.hwCursor && this->m_caps.m_hwCursor;
 
     if (!this->m_hwCursor && !this->m_cursorTexture) {
         CGxTexFlags flags;
@@ -1123,7 +1123,7 @@ void CGxDevice::TexDestroy(CGxTex* texId) {
 
 #if defined(WOWDECOMP_ASSERTIONS)
     for (uint32_t i = GxRs_Texture0; i <= GxRs_Texture15; i++) {
-        const CGxTex* activeTex = static_cast<const CGxTex*>(this->m_appRenderStates[i].m_value.m_data.p);
+        const CGxTex* activeTex = static_cast<const CGxTex*>(this->m_appRenderStates[i].mValue.m_data.p);
         STORM_ASSERT(activeTex != texId);
     }
 #endif
@@ -1168,17 +1168,17 @@ void CGxDevice::RsPush() {
 void CGxDevice::IRsDirty(EGxRenderState which) {
     CGxAppRenderState& state = this->m_appRenderStates[which];
 
-    if (!state.m_dirty) {
+    if (!state.mDirty) {
         *this->m_dirtyStates.New() = which;
-        state.m_dirty = 1;
+        state.mDirty = 1;
     }
 
-    if (state.m_stackDepth != this->m_stackOffsets.Count()) {
+    if (state.mStackDepth != this->m_stackOffsets.Count()) {
         CGxPushedRenderState* pushed = this->m_pushedStates.New();
-        pushed->m_which = which;
-        pushed->m_value = state.m_value;
-        pushed->m_stackDepth = state.m_stackDepth;
-        state.m_stackDepth = this->m_stackOffsets.Count();
+        pushed->mWhich = which;
+        pushed->mValue = state.mValue;
+        pushed->mStackDepth = state.mStackDepth;
+        state.mStackDepth = this->m_stackOffsets.Count();
     }
 }
 
@@ -1194,13 +1194,13 @@ void CGxDevice::IRsForceUpdate(EGxRenderState which) {
     this->m_dirtyStates[count] = which;
 
     CGxAppRenderState& state = this->m_appRenderStates[which];
-    state.m_dirty = 1;
+    state.mDirty = 1;
 
     CGxStateBom& hw = this->m_hwRenderStates[which];
-    hw.m_data.i[0] = ~state.m_value.m_data.i[0];
-    hw.m_data.i[1] = ~state.m_value.m_data.i[1];
-    hw.m_data.i[2] = ~state.m_value.m_data.i[2];
-    hw.m_filler = ~state.m_value.m_filler;
+    hw.m_data.i[0] = ~state.mValue.m_data.i[0];
+    hw.m_data.i[1] = ~state.mValue.m_data.i[1];
+    hw.m_data.i[2] = ~state.mValue.m_data.i[2];
+    hw.m_filler = ~state.mValue.m_filler;
 }
 
 // VERIFY: a888e50a manual
@@ -1210,13 +1210,13 @@ void CGxDevice::IRsForceUpdate() {
         *this->m_dirtyStates.New() = static_cast<EGxRenderState>(which);
 
         CGxAppRenderState& state = this->m_appRenderStates[which];
-        state.m_dirty = 1;
+        state.mDirty = 1;
 
         CGxStateBom& hw = this->m_hwRenderStates[which];
-        hw.m_data.i[0] = ~state.m_value.m_data.i[0];
-        hw.m_data.i[1] = ~state.m_value.m_data.i[1];
-        hw.m_data.i[2] = ~state.m_value.m_data.i[2];
-        hw.m_filler = ~state.m_value.m_filler;
+        hw.m_data.i[0] = ~state.mValue.m_data.i[0];
+        hw.m_data.i[1] = ~state.mValue.m_data.i[1];
+        hw.m_data.i[2] = ~state.mValue.m_data.i[2];
+        hw.m_filler = ~state.mValue.m_filler;
     }
 }
 
@@ -1232,14 +1232,14 @@ void CGxDevice::IRsSync(BOOL force) {
         CGxAppRenderState& state = this->m_appRenderStates[which];
         CGxStateBom& hw = this->m_hwRenderStates[which];
 
-        if (state.m_dirty) {
-            if ((state.m_value.m_data.i[0] - hw.m_data.i[0]) | (state.m_value.m_data.i[1] - hw.m_data.i[1]) | (state.m_value.m_data.i[2] - hw.m_data.i[2]) | (state.m_value.m_filler - hw.m_filler)) {
+        if (state.mDirty) {
+            if ((state.mValue.m_data.i[0] - hw.m_data.i[0]) | (state.mValue.m_data.i[1] - hw.m_data.i[1]) | (state.mValue.m_data.i[2] - hw.m_data.i[2]) | (state.mValue.m_filler - hw.m_filler)) {
                 this->IRsSendToHw(which);
             }
         }
 
-        hw = state.m_value;
-        state.m_dirty = 0;
+        hw = state.mValue;
+        state.mDirty = 0;
     }
 
     this->m_dirtyStates.SetCount(0);
@@ -1328,12 +1328,12 @@ void CGxDevice::RsSet(EGxRenderState which, void* value) {
 
     CGxAppRenderState& state = this->m_appRenderStates[which];
 
-    if (state.m_value.m_data.p == value) {
+    if (state.mValue.m_data.p == value) {
         return;
     }
 
     this->IRsDirty(which);
-    state.m_value.m_data.p = value;
+    state.mValue.m_data.p = value;
 
     if (value && which >= GxRs_Texture0 && which <= GxRs_Texture15) {
         CGxTex* texId = static_cast<CGxTex*>(value);
@@ -1351,15 +1351,15 @@ void CGxDevice::RsPop() {
 
     for (uint32_t i = this->m_pushedStates.Count(); i > offset; i--) {
         CGxPushedRenderState& pushed = this->m_pushedStates[i - 1];
-        CGxAppRenderState& state = this->m_appRenderStates[pushed.m_which];
+        CGxAppRenderState& state = this->m_appRenderStates[pushed.mWhich];
 
-        if (!state.m_dirty) {
-            *this->m_dirtyStates.New() = pushed.m_which;
-            state.m_dirty = 1;
+        if (!state.mDirty) {
+            *this->m_dirtyStates.New() = pushed.mWhich;
+            state.mDirty = 1;
         }
 
-        state.m_value = pushed.m_value;
-        state.m_stackDepth = pushed.m_stackDepth;
+        state.mValue = pushed.mValue;
+        state.mStackDepth = pushed.mStackDepth;
     }
 
     this->m_pushedStates.SetCount(offset);
@@ -1374,51 +1374,51 @@ void CGxDevice::IRsInit() {
     memset(this->m_appRenderStates.Ptr(), 0, sizeof(CGxAppRenderState) * GxRenderStates_Last);
     memset(this->m_hwRenderStates.Ptr(), 0, sizeof(CGxStateBom) * GxRenderStates_Last);
 
-    this->m_appRenderStates[GxRs_PolygonOffset].m_value.m_data.i[0] = 0;
-    this->m_appRenderStates[GxRs_MatDiffuse].m_value.m_data.i[0] = -1;
-    this->m_appRenderStates[GxRs_MatEmissive].m_value.m_data.i[0] = 0;
-    this->m_appRenderStates[GxRs_MatSpecular].m_value.m_data.i[0] = 0;
-    this->m_appRenderStates[GxRs_MatSpecularExp].m_value.m_data.f[0] = 0.0f;
-    this->m_appRenderStates[GxRs_NormalizeNormals].m_value.m_data.i[0] = 0;
-    this->m_appRenderStates[GxRs_BlendingMode].m_value.m_data.i[0] = 0;
-    this->m_appRenderStates[GxRs_FogStart].m_value.m_data.f[0] = 1.0f;
-    this->m_appRenderStates[GxRs_FogEnd].m_value.m_data.f[0] = 0.0f;
-    this->m_appRenderStates[GxRs_FogColor].m_value.m_data.i[0] = 0xFF808080;
-    this->m_appRenderStates[GxRs_Lighting].m_value.m_data.i[0] = 1;
-    this->m_appRenderStates[GxRs_Fog].m_value.m_data.i[0] = 1;
-    this->m_appRenderStates[GxRs_DepthTest].m_value.m_data.i[0] = 1;
-    this->m_appRenderStates[GxRs_DepthFunc].m_value.m_data.i[0] = GxCmp_LEqual;
-    this->m_appRenderStates[GxRs_DepthWrite].m_value.m_data.i[0] = 1;
-    this->m_appRenderStates[GxRs_ColorWrite].m_value.m_data.i[0] = GxColorWrite_All;
-    this->m_appRenderStates[GxRs_Culling].m_value.m_data.i[0] = 1;
-    this->m_appRenderStates[GxRs_ClipPlaneMask].m_value.m_data.i[0] = 0;
-    this->m_appRenderStates[GxRs_Multisample].m_value.m_data.i[0] = 1;
-    this->m_appRenderStates[GxRs_ScissorTest].m_value.m_data.i[0] = 0;
+    this->m_appRenderStates[GxRs_PolygonOffset].mValue.m_data.i[0] = 0;
+    this->m_appRenderStates[GxRs_MatDiffuse].mValue.m_data.i[0] = -1;
+    this->m_appRenderStates[GxRs_MatEmissive].mValue.m_data.i[0] = 0;
+    this->m_appRenderStates[GxRs_MatSpecular].mValue.m_data.i[0] = 0;
+    this->m_appRenderStates[GxRs_MatSpecularExp].mValue.m_data.f[0] = 0.0f;
+    this->m_appRenderStates[GxRs_NormalizeNormals].mValue.m_data.i[0] = 0;
+    this->m_appRenderStates[GxRs_BlendingMode].mValue.m_data.i[0] = 0;
+    this->m_appRenderStates[GxRs_FogStart].mValue.m_data.f[0] = 1.0f;
+    this->m_appRenderStates[GxRs_FogEnd].mValue.m_data.f[0] = 0.0f;
+    this->m_appRenderStates[GxRs_FogColor].mValue.m_data.i[0] = 0xFF808080;
+    this->m_appRenderStates[GxRs_Lighting].mValue.m_data.i[0] = 1;
+    this->m_appRenderStates[GxRs_Fog].mValue.m_data.i[0] = 1;
+    this->m_appRenderStates[GxRs_DepthTest].mValue.m_data.i[0] = 1;
+    this->m_appRenderStates[GxRs_DepthFunc].mValue.m_data.i[0] = GxCmp_LEqual;
+    this->m_appRenderStates[GxRs_DepthWrite].mValue.m_data.i[0] = 1;
+    this->m_appRenderStates[GxRs_ColorWrite].mValue.m_data.i[0] = GxColorWrite_All;
+    this->m_appRenderStates[GxRs_Culling].mValue.m_data.i[0] = 1;
+    this->m_appRenderStates[GxRs_ClipPlaneMask].mValue.m_data.i[0] = 0;
+    this->m_appRenderStates[GxRs_Multisample].mValue.m_data.i[0] = 1;
+    this->m_appRenderStates[GxRs_ScissorTest].mValue.m_data.i[0] = 0;
 
     for (uint32_t i = 0; i < 8; i++) {
-        this->m_appRenderStates[GxRs_Texture0 + i].m_value.m_data.i[0] = 0;
-        this->m_appRenderStates[GxRs_ColorOp0 + i].m_value.m_data.i[0] = GxTexOp_Mod;
-        this->m_appRenderStates[GxRs_AlphaOp0 + i].m_value.m_data.i[0] = GxTexOp_Mod;
-        this->m_appRenderStates[GxRs_TexGen0 + i].m_value.m_data.i[0] = GxTexGen_Disabled;
-        this->m_appRenderStates[GxRs_TextureShader0 + i].m_value.m_data.i[0] = 0;
-        this->m_appRenderStates[GxRs_TextureCoord0 + i].m_value.m_data.i[0] = i;
+        this->m_appRenderStates[GxRs_Texture0 + i].mValue.m_data.i[0] = 0;
+        this->m_appRenderStates[GxRs_ColorOp0 + i].mValue.m_data.i[0] = GxTexOp_Mod;
+        this->m_appRenderStates[GxRs_AlphaOp0 + i].mValue.m_data.i[0] = GxTexOp_Mod;
+        this->m_appRenderStates[GxRs_TexGen0 + i].mValue.m_data.i[0] = GxTexGen_Disabled;
+        this->m_appRenderStates[GxRs_TextureShader0 + i].mValue.m_data.i[0] = 0;
+        this->m_appRenderStates[GxRs_TextureCoord0 + i].mValue.m_data.i[0] = i;
     }
 
     for (uint32_t i = GxRs_Texture8; i <= GxRs_Texture15; i++) {
-        this->m_appRenderStates[i].m_value.m_data.i[0] = 0;
+        this->m_appRenderStates[i].mValue.m_data.i[0] = 0;
     }
 
-    this->m_appRenderStates[GxRs_PixelShader].m_value.m_data.i[0] = 0;
-    this->m_appRenderStates[GxRs_VertexShader].m_value.m_data.i[0] = 0;
-    this->m_appRenderStates[GxRs_PointScale].m_value.m_data.f[0] = 1.0f;
-    this->m_appRenderStates[GxRs_PointScaleAttenuation].m_value.m_data.f[0] = s_pointScaleAttenuation.x;
-    this->m_appRenderStates[GxRs_PointScaleAttenuation].m_value.m_data.f[1] = s_pointScaleAttenuation.y;
-    this->m_appRenderStates[GxRs_PointScaleAttenuation].m_value.m_data.f[2] = s_pointScaleAttenuation.z;
-    this->m_appRenderStates[GxRs_PointScaleMin].m_value.m_data.f[0] = 0.0f;
-    this->m_appRenderStates[GxRs_PointScaleMax].m_value.m_data.f[0] = 1.0f;
-    this->m_appRenderStates[GxRs_PointSprite].m_value.m_data.i[0] = 0;
-    this->m_appRenderStates[GxRs_BlendFactor].m_value.m_data.f[0] = 0.0f;
-    this->m_appRenderStates[GxRs_ColorMaterial].m_value.m_data.i[0] = 0;
+    this->m_appRenderStates[GxRs_PixelShader].mValue.m_data.i[0] = 0;
+    this->m_appRenderStates[GxRs_VertexShader].mValue.m_data.i[0] = 0;
+    this->m_appRenderStates[GxRs_PointScale].mValue.m_data.f[0] = 1.0f;
+    this->m_appRenderStates[GxRs_PointScaleAttenuation].mValue.m_data.f[0] = s_pointScaleAttenuation.x;
+    this->m_appRenderStates[GxRs_PointScaleAttenuation].mValue.m_data.f[1] = s_pointScaleAttenuation.y;
+    this->m_appRenderStates[GxRs_PointScaleAttenuation].mValue.m_data.f[2] = s_pointScaleAttenuation.z;
+    this->m_appRenderStates[GxRs_PointScaleMin].mValue.m_data.f[0] = 0.0f;
+    this->m_appRenderStates[GxRs_PointScaleMax].mValue.m_data.f[0] = 1.0f;
+    this->m_appRenderStates[GxRs_PointSprite].mValue.m_data.i[0] = 0;
+    this->m_appRenderStates[GxRs_BlendFactor].mValue.m_data.f[0] = 0.0f;
+    this->m_appRenderStates[GxRs_ColorMaterial].mValue.m_data.i[0] = 0;
 }
 
 // VERIFY: 255ba7d0 manual
@@ -1430,7 +1430,7 @@ void CGxDevice::XformSetView(const C44Matrix& matrix) {
     stack.m_mtx[stack.m_level] = matrix;
 
     for (uint32_t i = 0; i < 8; i++) {
-        if (static_cast<uint32_t>(this->m_appRenderStates[GxRs_TexGen0 + i].m_value.m_data.i[0] - 1) <= 1) {
+        if (static_cast<uint32_t>(this->m_appRenderStates[GxRs_TexGen0 + i].mValue.m_data.i[0] - 1) <= 1) {
             this->IRsForceUpdate(static_cast<EGxRenderState>(GxRs_TexGen0 + i));
         }
     }
@@ -1545,10 +1545,10 @@ void CGxDevice::Log(const CGxCaps& caps) const {
 // VERIFY: e3c13afb auto
 // OFFSET: 0x00684D10
 void CGxDevice::Log(const CGxFormat& format) const {
-    if (format.m_window) {
-        CGxDevice::Log("\tFormat: %d x %d Window, %s, multisample %d", format.m_size.x, format.m_size.y, s_formatNames[format.m_depthFormat], format.m_multisampleCount);
+    if (format.window) {
+        CGxDevice::Log("\tFormat: %d x %d Window, %s, multisample %d", format.size.x, format.size.y, s_formatNames[format.depthFormat], format.multisampleCount);
     } else {
-        CGxDevice::Log("\tFormat %d x %d @ %d Fullscreen, %s, %s, multisample %d", format.m_size.x, format.m_size.y, format.m_refreshRate, s_formatNames[format.m_colorFormat], s_formatNames[format.m_depthFormat], format.m_multisampleCount);
+        CGxDevice::Log("\tFormat %d x %d @ %d Fullscreen, %s, %s, multisample %d", format.size.x, format.size.y, format.refreshRate, s_formatNames[format.colorFormat], s_formatNames[format.depthFormat], format.multisampleCount);
     }
 }
 
@@ -1564,12 +1564,12 @@ CGxDevice::CGxDevice() : m_defWindowRect(), m_curWindowRect(), m_viewport(), m_s
     memset(&this->m_caps, 0, sizeof(this->m_caps));
     this->m_baseMipLevel = 0;
     this->m_caps.m_maxTexAnisotropy = 1;
-    this->m_viewport.m_x.m_l = 0.0f;
-    this->m_viewport.m_x.m_h = 1.0f;
-    this->m_viewport.m_y.m_l = 0.0f;
-    this->m_viewport.m_y.m_h = 1.0f;
-    this->m_viewport.m_z.m_l = 0.0f;
-    this->m_viewport.m_z.m_h = 1.0f;
+    this->m_viewport.x.l = 0.0f;
+    this->m_viewport.x.h = 1.0f;
+    this->m_viewport.y.l = 0.0f;
+    this->m_viewport.y.h = 1.0f;
+    this->m_viewport.z.l = 0.0f;
+    this->m_viewport.z.h = 1.0f;
     this->m_viewportDirty = 1;
     this->InitLights();
     this->m_appMasterEnables = ((1 << EGxMasterEnables::GxMasterEnables_Last) - 1);
@@ -1724,7 +1724,7 @@ void CGxDevice::IShaderLoad(CGxShader** shaders, EGxShTarget target, const char*
 
                     for (uint32_t i = 0; i < permutations; i++) {
                         shaders[i]->Load(file);
-                        shaders[i]->m_loaded = 0;
+                        shaders[i]->loaded = 0;
                         shaders[i]->unused_0034 = 0;
                     }
 
@@ -1783,13 +1783,13 @@ void CGxDevice::ShaderCreate(CGxShader** shaders, EGxShTarget target, const char
         shaders[0] = this->m_shaderList[target].Ptr(name);
 
         if (shaders[0]) {
-            shaders[0]->m_refCount++;
+            shaders[0]->refCount++;
             return;
         }
 
         shaders[0] = this->m_shaderList[target].New(name, 0, 0);
-        shaders[0]->m_refCount++;
-        shaders[0]->m_target = target;
+        shaders[0]->refCount++;
+        shaders[0]->target = target;
     } else {
         char buffer[256];
 
@@ -1809,7 +1809,7 @@ void CGxDevice::ShaderCreate(CGxShader** shaders, EGxShTarget target, const char
         if (i >= permutations) {
             for (i = 0; i < permutations; i++) {
                 if (shaders[i]) {
-                    shaders[i]->m_refCount++;
+                    shaders[i]->refCount++;
                 }
             }
 
@@ -1819,8 +1819,8 @@ void CGxDevice::ShaderCreate(CGxShader** shaders, EGxShTarget target, const char
         for (i = 0; i < permutations; i++) {
             sprintf(buffer, "%s:%d", name, i);
             shaders[i] = this->m_shaderList[target].New(buffer, 0, 0);
-            shaders[i]->m_refCount++;
-            shaders[i]->m_target = target;
+            shaders[i]->refCount++;
+            shaders[i]->target = target;
         }
     }
 
@@ -1830,10 +1830,10 @@ void CGxDevice::ShaderCreate(CGxShader** shaders, EGxShTarget target, const char
 // VERIFY: 10cd5175 manual
 // OFFSET: 0x00687820
 void CGxDevice::ShaderDestroy(CGxShader*& shader) {
-    shader->m_refCount--;
+    shader->refCount--;
 
-    if (!shader->m_refCount) {
-        this->m_shaderList[shader->m_target].Delete(shader);
+    if (!shader->refCount) {
+        this->m_shaderList[shader->target].Delete(shader);
     }
 
     shader = nullptr;
@@ -1944,9 +1944,9 @@ void CGxDevice::RsSet(EGxRenderState which, int32_t value) {
 
     CGxAppRenderState& state = this->m_appRenderStates[which];
 
-    if (state.m_value.m_data.p != reinterpret_cast<void*>(static_cast<intptr_t>(value))) {
+    if (state.mValue.m_data.p != reinterpret_cast<void*>(static_cast<intptr_t>(value))) {
         this->IRsDirty(which);
-        state.m_value.m_data.p = reinterpret_cast<void*>(static_cast<intptr_t>(value));
+        state.mValue.m_data.p = reinterpret_cast<void*>(static_cast<intptr_t>(value));
     }
 }
 
@@ -1958,9 +1958,9 @@ void CGxDevice::RsSet(EGxRenderState which, float value) {
 
     CGxAppRenderState& state = this->m_appRenderStates[which];
 
-    if (value != state.m_value.m_data.f[0]) {
+    if (value != state.mValue.m_data.f[0]) {
         this->IRsDirty(which);
-        state.m_value.m_data.f[0] = value;
+        state.mValue.m_data.f[0] = value;
     }
 }
 
@@ -1972,11 +1972,11 @@ void CGxDevice::RsSet(EGxRenderState which, const C3Vector& value) {
 
     CGxAppRenderState& state = this->m_appRenderStates[which];
 
-    if (value.x != state.m_value.m_data.f[0] || value.y != state.m_value.m_data.f[1] || value.z != state.m_value.m_data.f[2]) {
+    if (value.x != state.mValue.m_data.f[0] || value.y != state.mValue.m_data.f[1] || value.z != state.mValue.m_data.f[2]) {
         this->IRsDirty(which);
-        state.m_value.m_data.f[0] = value.x;
-        state.m_value.m_data.f[1] = value.y;
-        state.m_value.m_data.f[2] = value.z;
+        state.mValue.m_data.f[0] = value.x;
+        state.mValue.m_data.f[1] = value.y;
+        state.mValue.m_data.f[2] = value.z;
     }
 }
 
@@ -2050,7 +2050,7 @@ int32_t CGxDevice::FormatExists(TSGrowableArray<CGxFormat>& formats, const CGxFo
     for (uint32_t i = 0; i < formats.Count(); i++) {
         CGxFormat& entry = formats[i];
 
-        if (entry.m_colorFormat == format.m_colorFormat && entry.m_depthFormat == format.m_depthFormat && entry.m_multisampleCount == format.m_multisampleCount) {
+        if (entry.colorFormat == format.colorFormat && entry.depthFormat == format.depthFormat && entry.multisampleCount == format.multisampleCount) {
             return 1;
         }
     }
@@ -2062,22 +2062,22 @@ int32_t CGxDevice::FormatExists(TSGrowableArray<CGxFormat>& formats, const CGxFo
 // OFFSET: 0x00685040
 void CGxDevice::GetSurveyModeInfo(uint32_t& desktopWidth, uint32_t& desktopHeight, uint32_t& desktopBpp, uint32_t& width, uint32_t& height, uint32_t& bpp) {
     CGxMonitorMode mode;
-    mode.m_size.x = 0;
-    mode.m_size.y = 0;
+    mode.size.x = 0;
+    mode.size.y = 0;
 
     if (CGxDevice::AdapterDesktopMode(mode)) {
-        desktopWidth = mode.m_size.x;
-        desktopHeight = mode.m_size.y;
-        desktopBpp = mode.m_bpp;
+        desktopWidth = mode.size.x;
+        desktopHeight = mode.size.y;
+        desktopBpp = mode.bpp;
     }
 
-    width = this->m_format.m_size.x;
-    height = this->m_format.m_size.y;
+    width = this->m_format.size.x;
+    height = this->m_format.size.y;
 
-    if (this->m_format.m_window) {
+    if (this->m_format.window) {
         bpp = desktopBpp;
-    } else if (this->m_format.m_colorFormat >= 0 && this->m_format.m_colorFormat < CGxFormat::Formats_Last && s_formatToInt[this->m_format.m_colorFormat]) {
-        bpp = SStrToUnsigned(s_formatToInt[this->m_format.m_colorFormat]);
+    } else if (this->m_format.colorFormat >= 0 && this->m_format.colorFormat < CGxFormat::Formats_Last && s_formatToInt[this->m_format.colorFormat]) {
+        bpp = SStrToUnsigned(s_formatToInt[this->m_format.colorFormat]);
     }
 }
 
@@ -2129,6 +2129,6 @@ void CGxDevice::RsInit() {
 
 // INLINED
 CGxMonitorMode::CGxMonitorMode() {
-    this->m_size.x = 0;
-    this->m_size.y = 0;
+    this->size.x = 0;
+    this->size.y = 0;
 }

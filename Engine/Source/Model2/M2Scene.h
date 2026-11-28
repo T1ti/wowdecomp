@@ -43,7 +43,7 @@ class M2Element {
     /* 0010 */ float m_sortDepth;
     /* 0014 */ float m_depth;
     union {
-        /* 0018 */ int32_t m_index;
+        /* 0018 */ int32_t index;
         /* 0018 */ CParticleEmitter2* emitter;
     };
     /* 001C */ uint32_t m_count;

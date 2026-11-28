@@ -240,7 +240,7 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     SMOMaterial* GetMaterial(uint32_t mtlId) const; // (inferred)
     const SMOFog& GetFog(uint32_t index) const; // (inferred)
     BOOL IsGroupLoading(int32_t index) const;
-    void RenderGroup(int32_t groupIndex, C44Matrix& matrix, TSExplicitList<CWFrustum, offsetof(CWFrustum, m_link)>* frustumList);
+    void RenderGroup(int32_t groupIndex, C44Matrix& matrix, TSExplicitList<CWFrustum, offsetof(CWFrustum, link)>* frustumList);
     void CreateMaterial(uint8_t texture);
     void CreateMaterials();
     bool TestBounds(CAaBox& box);

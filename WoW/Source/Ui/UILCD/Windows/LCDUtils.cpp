@@ -30,11 +30,11 @@ HBITMAP CLCDUtils::CreateBitmapFromBLPTex(const char* fileName, uint32_t mipLeve
     HBITMAP bitmap;
 
     if (right == left || (height = bottom - top, bottom == top)) {
-        uint32_t mipHeight = image.m_header.m_height >> mipLevel;
-        uint32_t mipWidth = image.m_header.m_width >> mipLevel;
+        uint32_t mipHeight = image.m_header.height >> mipLevel;
+        uint32_t mipWidth = image.m_header.width >> mipLevel;
         bitmap = CreateBitmap(mipWidth <= 1 ? 1 : mipWidth, mipHeight <= 1 ? 1 : mipHeight, 1, 32, data);
-        size->x = (image.m_header.m_width >> mipLevel) <= 1 ? 1 : image.m_header.m_width >> mipLevel;
-        size->y = (image.m_header.m_height >> mipLevel) <= 1 ? 1 : image.m_header.m_height >> mipLevel;
+        size->x = (image.m_header.width >> mipLevel) <= 1 ? 1 : image.m_header.width >> mipLevel;
+        size->y = (image.m_header.height >> mipLevel) <= 1 ? 1 : image.m_header.height >> mipLevel;
     } else {
         uint8_t* bits = static_cast<uint8_t*>(alloca(4 * (top < bottom && left < right ? width * height : 0)));
         memset(bits, 0, 4 * (top < bottom && left < right ? width * height : 0));

@@ -8,16 +8,16 @@ class CRndSeed;
 
 class CRange {
     public:
-    /* 0000 */ float m_l;
-    /* 0004 */ float m_h;
+    /* 0000 */ float l;
+    /* 0004 */ float h;
 
     float Random(CRndSeed& seed);
 };
 
 class CiRange {
     public:
-    /* 0000 */ int32_t m_l;
-    /* 0004 */ int32_t m_h;
+    /* 0000 */ int32_t l;
+    /* 0004 */ int32_t h;
 };
 
 #endif

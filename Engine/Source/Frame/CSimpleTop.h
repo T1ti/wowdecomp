@@ -23,9 +23,9 @@ struct MipBits;
 
 class CFrameStrata {
     public:
-    /* 0000 */ int32_t m_batchDirty;
-    /* 0004 */ int32_t m_levelsDirty;
-    /* 0008 */ uint32_t m_topLevel;
+    /* 0000 */ int32_t batchDirty;
+    /* 0004 */ int32_t levelsDirty;
+    /* 0008 */ uint32_t topLevel;
     /* 000C */ TSFixedArray<CFrameStrataNode*> levels;
 
     CFrameStrata();
@@ -40,8 +40,8 @@ class CFrameStrata {
 
 class FRAMEPRIORITY {
     public:
-    /* 0000 */ CSimpleFrame* m_frame;
-    /* 0004 */ uint32_t m_priority;
+    /* 0000 */ CSimpleFrame* frame;
+    /* 0004 */ uint32_t priority;
 };
 
 template <class T>
@@ -156,7 +156,7 @@ CSimpleSortedArray<T>::CSimpleSortedArray() {
 // OFFSET: 0x00495670
 template <class T>
 uint32_t CSimpleSortedArray<T>::Insert(T element) {
-    uint32_t priority = element->m_priority;
+    uint32_t priority = element->priority;
 
     if (this->m_count == this->m_maxcount) {
         this->m_maxcount += 8;
@@ -166,7 +166,7 @@ uint32_t CSimpleSortedArray<T>::Insert(T element) {
     uint32_t index;
 
     for (index = 0; index < this->m_count; index++) {
-        if (priority > this->m_array[index]->m_priority) {
+        if (priority > this->m_array[index]->priority) {
             for (uint32_t i = this->m_count; i > index; i--) {
                 this->m_array[i] = this->m_array[i - 1];
             }

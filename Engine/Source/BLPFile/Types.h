@@ -29,17 +29,17 @@ enum BLP_ALPHA_BITS : uint8_t {
 };
 
 struct C4Pixel {
-    /* 0000 */ uint8_t m_b;
-    /* 0001 */ uint8_t m_g;
-    /* 0002 */ uint8_t m_r;
-    /* 0003 */ uint8_t m_a;
+    /* 0000 */ uint8_t b;
+    /* 0001 */ uint8_t g;
+    /* 0002 */ uint8_t r;
+    /* 0003 */ uint8_t a;
 };
 
 struct BlpPalPixel {
-    /* 0000 */ uint8_t m_b;
-    /* 0001 */ uint8_t m_g;
-    /* 0002 */ uint8_t m_r;
-    /* 0003 */ uint8_t m_pad;
+    /* 0000 */ uint8_t b;
+    /* 0001 */ uint8_t g;
+    /* 0002 */ uint8_t r;
+    /* 0003 */ uint8_t pad;
 };
 
 struct BLPJPEGHeader {
@@ -48,16 +48,16 @@ struct BLPJPEGHeader {
 };
 
 struct BLPHeader {
-    /* 0000 */ uint32_t m_magic;
-    /* 0004 */ uint32_t m_formatVersion;
-    /* 0008 */ uint8_t m_colorEncoding;
-    /* 0009 */ uint8_t m_alphaSize;
-    /* 000A */ uint8_t m_preferredFormat;
-    /* 000B */ uint8_t m_hasMips;
-    /* 000C */ uint32_t m_width;
-    /* 0010 */ uint32_t m_height;
-    /* 0014 */ uint32_t m_mipOffsets[BLP_MIP_SLOTS];
-    /* 0054 */ uint32_t m_mipSizes[BLP_MIP_SLOTS];
+    /* 0000 */ uint32_t magic;
+    /* 0004 */ uint32_t formatVersion;
+    /* 0008 */ uint8_t colorEncoding;
+    /* 0009 */ uint8_t alphaSize;
+    /* 000A */ uint8_t preferredFormat;
+    /* 000B */ uint8_t hasMips;
+    /* 000C */ uint32_t width;
+    /* 0010 */ uint32_t height;
+    /* 0014 */ uint32_t mipOffsets[BLP_MIP_SLOTS];
+    /* 0054 */ uint32_t mipSizes[BLP_MIP_SLOTS];
     /* 0094 */ union {
         BlpPalPixel m_palette[BLP_PALETTE_ENTRIES];
         BLPJPEGHeader m_jpeg;
@@ -65,7 +65,7 @@ struct BLPHeader {
 };
 
 struct MipBits {
-    /* 0000 */ C4Pixel* m_mip [1];
+    /* 0000 */ C4Pixel* mip [1];
 };
 
 enum MipMapAlgorithm {

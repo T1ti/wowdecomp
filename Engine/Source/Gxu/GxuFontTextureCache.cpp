@@ -388,7 +388,7 @@ inline void TEXTURECACHE::WriteGlyphToTexture(CHARCODEDESC* glyph) {
     STORM_ASSERT(glyph->ValidBlockEndPoints());
     STORM_ASSERT(glyph->bitmapData.m_yStart <= m_theFace->m_cellHeight); // 12213: "glyph->bitmapData.m_yStart <= (int)m_theFace->m_cellHeight"
 
-    uint16_t* dest = &s_textureData[glyph->glyphStartPixel + ((glyph->m_rowNumber * this->m_theFace->m_cellHeight) << 8)];
+    uint16_t* dest = &s_textureData[glyph->glyphStartPixel + ((glyph->rowNumber * this->m_theFace->m_cellHeight) << 8)];
     this->PasteGlyph(glyph->bitmapData, dest);
 }
 
@@ -435,7 +435,7 @@ void TEXTURECACHE::Initialize(CGxFont* face, uint32_t pixelSize) {
     this->m_textureRows.SetCount(rows);
 
     for (uint32_t i = 0; i < rows; i++) {
-        this->m_textureRows.m_data[i].m_widestFreeSlot = 256;
+        this->m_textureRows.m_data[i].widestFreeSlot = 256;
     }
 }
 

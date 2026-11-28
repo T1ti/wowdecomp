@@ -866,8 +866,8 @@ SI2_RESULT SI2::PlaySoundKit(int32_t soundKitId, const C3Vector* position, SE2So
 
         if (def->m_flags & SOUND_ENTRY_FLAG_RANDOM_VOLUME) {
             CRange range;
-            range.m_l = -0.15f;
-            range.m_h = 0.15f;
+            range.l = -0.15f;
+            range.h = 0.15f;
             volume = range.Random(g_rndSeed) + volume;
         }
     } else {
@@ -878,8 +878,8 @@ SI2_RESULT SI2::PlaySoundKit(int32_t soundKitId, const C3Vector* position, SE2So
 
     if (def->m_flags & SOUND_ENTRY_FLAG_RANDOM_PITCH) {
         CRange range;
-        range.m_l = 0.85f;
-        range.m_h = 1.15f;
+        range.l = 0.85f;
+        range.h = 1.15f;
         sound->SetPitch(range.Random(g_rndSeed));
     }
 

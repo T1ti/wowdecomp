@@ -16,12 +16,12 @@ class CTexture;
 
 class CRibbonMat {
     public:
-    /* 0000 */ uint32_t m_lit : 1;
+    /* 0000 */ uint32_t lit : 1;
     uint32_t m_fogged : 1;
     uint32_t m_depthTest : 1;
     uint32_t m_depthWrite : 1;
     uint32_t m_cull : 1;
-    /* 0004 */ uint32_t m_blendMode;
+    /* 0004 */ uint32_t blendMode;
 
     CRibbonMat();
 };

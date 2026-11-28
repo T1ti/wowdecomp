@@ -528,7 +528,7 @@ int32_t CreatureSoundDataGetFidgetSound(const CreatureSoundDataRec* rec, uint32_
 // OFFSET: 0x007462A0
 float CreatureSoundDataGetFidgetDelayMin(const CreatureSoundDataRec* rec) {
     if (rec) {
-        return rec->m_fidgetDelaySeconds.m_l;
+        return rec->m_fidgetDelaySeconds.l;
     }
 
     return 0.0f;
@@ -538,7 +538,7 @@ float CreatureSoundDataGetFidgetDelayMin(const CreatureSoundDataRec* rec) {
 // OFFSET: 0x007462C0
 float CreatureSoundDataGetFidgetDelayMax(const CreatureSoundDataRec* rec) {
     if (rec) {
-        return rec->m_fidgetDelaySeconds.m_h;
+        return rec->m_fidgetDelaySeconds.h;
     }
 
     return 0.0f;

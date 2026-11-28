@@ -14,7 +14,7 @@
 // INLINED
 KERNINGHASHKEY& KERNINGHASHKEY::operator=(const KERNINGHASHKEY& key) {
     if (this != &key) {
-        this->m_code = key.m_code;
+        this->code = key.code;
     }
 
     return *this;
@@ -22,7 +22,7 @@ KERNINGHASHKEY& KERNINGHASHKEY::operator=(const KERNINGHASHKEY& key) {
 
 // INLINED
 bool KERNINGHASHKEY::operator==(const KERNINGHASHKEY& key) {
-    return this == &key || this->m_code == key.m_code;
+    return this == &key || this->code == key.code;
 }
 
 // VERIFY: d974db0f auto
@@ -256,12 +256,12 @@ int32_t CGxFont::Initialize(const char* name, uint32_t fontFlags, float fontHeig
 // OFFSET: 0x006C3D40
 float CGxFont::ComputeStep(uint32_t code, uint32_t nextCode) {
     KERNINGHASHKEY key;
-    key.m_code = (code << 16) | (nextCode & 0xFFFF);
+    key.code = (code << 16) | (nextCode & 0xFFFF);
 
     KERNNODE* node = this->m_kernInfo.Ptr(code, key);
 
-    if (node && (node->m_flags & KERNNODE::KERN_PROPORTIONAL_SPACING)) {
-        return node->m_proportionalSpacing;
+    if (node && (node->flags & KERNNODE::KERN_PROPORTIONAL_SPACING)) {
+        return node->proportionalSpacing;
     }
 
     FT_Face theFace = FontFaceGetFace(this->m_faceHandle);
@@ -287,22 +287,22 @@ float CGxFont::ComputeStep(uint32_t code, uint32_t nextCode) {
         node = this->m_kernInfo.New(code, key, 0, 0);
     }
 
-    node->m_flags |= KERNNODE::KERN_PROPORTIONAL_SPACING;
-    node->m_proportionalSpacing = ceil(step);
+    node->flags |= KERNNODE::KERN_PROPORTIONAL_SPACING;
+    node->proportionalSpacing = ceil(step);
 
-    return node->m_proportionalSpacing;
+    return node->proportionalSpacing;
 }
 
 // VERIFY: 960b7c8a manual
 // OFFSET: 0x006C3E80
 float CGxFont::ComputeStepFixedWidth(uint32_t code, uint32_t nextCode) {
     KERNINGHASHKEY key;
-    key.m_code = (code << 16) | (nextCode & 0xFFFF);
+    key.code = (code << 16) | (nextCode & 0xFFFF);
 
     KERNNODE* node = this->m_kernInfo.Ptr(code, key);
 
-    if (node && (node->m_flags & KERNNODE::KERN_FIXED_WIDTH_SPACING)) {
-        return node->m_fixedWidthSpacing;
+    if (node && (node->flags & KERNNODE::KERN_FIXED_WIDTH_SPACING)) {
+        return node->fixedWidthSpacing;
     }
 
     if (!this->m_activeCharacters.Ptr(code, HASHKEY_NONE())) {
@@ -310,8 +310,8 @@ float CGxFont::ComputeStepFixedWidth(uint32_t code, uint32_t nextCode) {
             node = this->m_kernInfo.New(code, key, 0, 0);
         }
 
-        node->m_flags |= KERNNODE::KERN_FIXED_WIDTH_SPACING;
-        node->m_fixedWidthSpacing = 0.0f;
+        node->flags |= KERNNODE::KERN_FIXED_WIDTH_SPACING;
+        node->fixedWidthSpacing = 0.0f;
 
         return 0.0f;
     }
@@ -384,13 +384,13 @@ CHARCODEDESC* CGxFont::NewCodeDesc(uint32_t code) {
     }
 
     if (desc) {
-        desc->m_textureNumber = textureNumber;
+        desc->textureNumber = textureNumber;
     } else {
         CHARCODEDESC* oldest = this->m_activeCharacterCache.Tail();
 
         if (oldest) {
-            textureNumber = oldest->m_textureNumber;
-            uint32_t rowNumber = oldest->m_rowNumber;
+            textureNumber = oldest->textureNumber;
+            uint32_t rowNumber = oldest->rowNumber;
             STORM_ASSERT(textureNumber < sizeof(m_textureCache) / sizeof(m_textureCache[0])); // 12213: "textureNumber < ARRSIZE(m_textureCache)"
             TEXTURECACHE* newTextureCache = &this->m_textureCache[textureNumber];
             STORM_ASSERT(rowNumber < newTextureCache->m_textureRows.Count());
@@ -403,8 +403,8 @@ CHARCODEDESC* CGxFont::NewCodeDesc(uint32_t code) {
             desc = row->CreateNewDesc(&data, rowNumber, this->m_cellHeight);
 
             if (desc) {
-                desc->m_rowNumber = rowNumber;
-                desc->m_textureNumber = textureNumber;
+                desc->rowNumber = rowNumber;
+                desc->textureNumber = textureNumber;
             }
         }
     }

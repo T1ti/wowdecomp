@@ -128,7 +128,7 @@ void C3Spline_Bezier3::ISetPoints(const C3Vector* points, uint32_t count) {
     this->cachedSegLengthCount = segCount;
 
     if (segCount > 25) {
-        this->m_extraSegLength.SetCount(segCount - 25);
+        this->extraSegLength.SetCount(segCount - 25);
     }
 
     uint32_t nPoints = 3 * segCount - 3 + (segCount ? 4 : 0);

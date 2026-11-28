@@ -93,7 +93,7 @@ MipBits* MippedImgAllocA(uint32_t format, uint32_t width, uint32_t height, const
     uintptr_t offset = ((reinterpret_cast<uintptr_t>(&images[levelCount]) + 15) & ~static_cast<uintptr_t>(15)) - reinterpret_cast<uintptr_t>(images);
 
     for (uint32_t i = 0; i < levelCount; i++) {
-        images[i].m_mip[0] = reinterpret_cast<C4Pixel*>(reinterpret_cast<uint8_t*>(images) + offset);
+        images[i].mip[0] = reinterpret_cast<C4Pixel*>(reinterpret_cast<uint8_t*>(images) + offset);
         offset += CalcLevelSize(i, width, height, format);
     }
 
@@ -115,7 +115,7 @@ void MippedImgSet(uint32_t format, uint32_t width, uint32_t height, MipBits* bit
     uint32_t offset = 0;
 
     for (uint32_t i = 0; i < levelCount; i++) {
-        bits[i].m_mip[0] = reinterpret_cast<C4Pixel*>(reinterpret_cast<uint8_t*>(&bits[levelCount]) + offset);
+        bits[i].mip[0] = reinterpret_cast<C4Pixel*>(reinterpret_cast<uint8_t*>(&bits[levelCount]) + offset);
         offset += CalcLevelSize(i, width, height, format);
     }
 
@@ -150,14 +150,14 @@ void FullShrink(C4Pixel* dest, uint32_t destWidth, uint32_t destHeight, const C4
                 const C4Pixel* pixel = row;
 
                 for (uint32_t i = 0; i < xScale; i++) {
-                    alpha += pixel->m_a;
-                    weightedR += pixel->m_a * pixel->m_r;
-                    weightedG += pixel->m_a * pixel->m_g;
-                    weightedB += pixel->m_a * pixel->m_b;
+                    alpha += pixel->a;
+                    weightedR += pixel->a * pixel->r;
+                    weightedG += pixel->a * pixel->g;
+                    weightedB += pixel->a * pixel->b;
                     count++;
-                    r += pixel->m_r;
-                    g += pixel->m_g;
-                    b += pixel->m_b;
+                    r += pixel->r;
+                    g += pixel->g;
+                    b += pixel->b;
                     pixel++;
                 }
 
@@ -168,16 +168,16 @@ void FullShrink(C4Pixel* dest, uint32_t destWidth, uint32_t destHeight, const C4
 
             if (alpha) {
                 STORM_ASSERT(yScale * xScale);
-                result.m_r = static_cast<uint8_t>(weightedR / alpha);
-                result.m_g = static_cast<uint8_t>(weightedG / alpha);
-                result.m_b = static_cast<uint8_t>(weightedB / alpha);
+                result.r = static_cast<uint8_t>(weightedR / alpha);
+                result.g = static_cast<uint8_t>(weightedG / alpha);
+                result.b = static_cast<uint8_t>(weightedB / alpha);
             } else {
-                result.m_r = static_cast<uint8_t>(r / count);
-                result.m_g = static_cast<uint8_t>(g / count);
-                result.m_b = static_cast<uint8_t>(b / count);
+                result.r = static_cast<uint8_t>(r / count);
+                result.g = static_cast<uint8_t>(g / count);
+                result.b = static_cast<uint8_t>(b / count);
             }
 
-            result.m_a = static_cast<uint8_t>(alpha / (xScale * yScale));
+            result.a = static_cast<uint8_t>(alpha / (xScale * yScale));
             *dest++ = result;
             source += xScale;
         }

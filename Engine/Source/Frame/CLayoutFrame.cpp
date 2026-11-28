@@ -619,9 +619,9 @@ void CLayoutFrame::OnProtectedDetach(CLayoutFrame* frame) {
 // OFFSET: 0x00489B50
 int32_t CLayoutFrame::AreDependentsProtected(int32_t& deferred) {
     for (CLayoutFrame::FRAMENODE* node = this->m_resizeList.Head(); node; node = this->m_resizeList.Next(node)) {
-        if (node->m_frame->m_layoutFlags & LayoutFlags::LAYOUT_PROTECTION_RECURSION) {
+        if (node->frame->m_layoutFlags & LayoutFlags::LAYOUT_PROTECTION_RECURSION) {
             deferred = 1;
-        } else if (node->m_frame->IsProtected()) {
+        } else if (node->frame->IsProtected()) {
             return 1;
         }
     }
@@ -655,15 +655,15 @@ uint32_t CLayoutFrame::IsProtected() {
 // OFFSET: 0x00489C30
 void CLayoutFrame::RegisterResize(CLayoutFrame* frame, uint32_t dependency) {
     for (CLayoutFrame::FRAMENODE* node = this->m_resizeList.Head(); node; node = this->m_resizeList.Next(node)) {
-        if (node->m_frame == frame) {
-            node->m_dependency |= dependency;
+        if (node->frame == frame) {
+            node->dependency |= dependency;
             return;
         }
     }
 
     CLayoutFrame::FRAMENODE* node = this->m_resizeList.NewNode(TSLIST_LINK_BEFORE, 0, 0);
-    node->m_frame = frame;
-    node->m_dependency = dependency;
+    node->frame = frame;
+    node->dependency = dependency;
 
     frame->OnProtectedAttach(this);
 }
@@ -674,14 +674,14 @@ void CLayoutFrame::UnregisterResize(CLayoutFrame* frame, uint32_t dependency) {
     CLayoutFrame::FRAMENODE* node = this->m_resizeList.Head();
 
     while (node) {
-        if (node->m_frame != frame) {
+        if (node->frame != frame) {
             node = this->m_resizeList.Next(node);
             continue;
         }
 
-        node->m_dependency &= ~dependency;
+        node->dependency &= ~dependency;
 
-        if (node->m_dependency) {
+        if (node->dependency) {
             return;
         }
 
@@ -712,7 +712,7 @@ void CLayoutFrame::Resize(BOOL force) {
 
     if (this->m_layoutFlags & LayoutFlags::LAYOUT_DEFERRED_RESIZE) {
         for (CLayoutFrame::FRAMENODE* node = this->m_resizeList.Head(); node; node = this->m_resizeList.Next(node)) {
-            node->m_frame->Resize(0);
+            node->frame->Resize(0);
         }
     } else {
         this->AddToResizeList();
@@ -836,7 +836,7 @@ BOOL CLayoutFrame::CanBeAnchorFor(CLayoutFrame* frame) {
 // OFFSET: 0x0048A1D0
 void CLayoutFrame::OnFrameSizeChanged(const CRect& rect) {
     for (CLayoutFrame::FRAMENODE* node = this->m_resizeList.Head(); node; node = this->m_resizeList.Next(node)) {
-        node->m_frame->Resize(0);
+        node->frame->Resize(0);
     }
 }
 
@@ -1300,7 +1300,7 @@ void CLayoutFrame::DestroyLayout() {
     }
 
     for (CLayoutFrame::FRAMENODE* node = this->m_resizeList.Head(); node; node = this->m_resizeList.Next(node)) {
-        CLayoutFrame* frame = node->m_frame;
+        CLayoutFrame* frame = node->frame;
 
         for (int32_t i = 0; i < FRAMEPOINT_NUMPOINTS; i++) {
             CFramePoint* framePoint = frame->m_points[i];

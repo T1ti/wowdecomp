@@ -75,12 +75,12 @@ static CGxVertexAttrib s_vertexAttribsPCT4[] = {
 // INLINED
 static void ResetTex(FFX::Tex& tex) {
     tex.texture = nullptr;
-    tex.m_texSize.x = 0;
-    tex.m_texSize.y = 0;
-    tex.m_size.x = 0;
-    tex.m_size.y = 0;
-    tex.m_texelSize.x = 0.0f;
-    tex.m_texelSize.y = 0.0f;
+    tex.texSize.x = 0;
+    tex.texSize.y = 0;
+    tex.size.x = 0;
+    tex.size.y = 0;
+    tex.texelSize.x = 0.0f;
+    tex.texelSize.y = 0.0f;
 }
 
 // INLINED
@@ -374,7 +374,7 @@ void FFX::Finish() {
     STORM_ASSERT(s_full[0].texture);
     C2iVector sourcePos = { 0, 0 };
     C2iVector destPos = { 0, 0 };
-    GxTexCopy(TextureGetGxTex(FFX::s_full[0].texture, 1, nullptr), destPos, sourcePos, FFX::s_full[0].m_size, 0, 0);
+    GxTexCopy(TextureGetGxTex(FFX::s_full[0].texture, 1, nullptr), destPos, sourcePos, FFX::s_full[0].size, 0, 0);
 
     FFX::s_effect->Execute();
 
@@ -435,7 +435,7 @@ void FFX::CreateTex(Tex& tex, const C2iVector& size, bool bit8, bool renderTarge
     height = height > 8 ? height : 8;
     width = width > 8 ? width : 8;
 
-    if (width != tex.m_texSize.x || height != tex.m_texSize.y) {
+    if (width != tex.texSize.x || height != tex.texSize.y) {
         if (tex.texture) {
             HandleClose(reinterpret_cast<HOBJECT>(tex.texture));
             tex.texture = nullptr;
@@ -444,12 +444,12 @@ void FFX::CreateTex(Tex& tex, const C2iVector& size, bool bit8, bool renderTarge
         tex.texture = TextureCreate(target, width, height, 0, format, format, flags, nullptr, GxTexNullUserFunc, "FFX::CreateTex", 0);
     }
 
-    tex.m_size.x = size.x;
-    tex.m_texSize.x = width;
-    tex.m_texSize.y = height;
-    tex.m_size.y = size.y;
-    tex.m_texelSize.x = 1.0f / tex.m_texSize.x;
-    tex.m_texelSize.y = 1.0f / tex.m_texSize.y;
+    tex.size.x = size.x;
+    tex.texSize.x = width;
+    tex.texSize.y = height;
+    tex.size.y = size.y;
+    tex.texelSize.x = 1.0f / tex.texSize.x;
+    tex.texelSize.y = 1.0f / tex.texSize.y;
 }
 
 // VERIFY: 3b1c5088 auto
@@ -525,12 +525,12 @@ void FFX::AllocTex() {
     int32_t width = static_cast<int32_t>(rect.maxX - rect.minX);
     int32_t height = static_cast<int32_t>(rect.maxY - rect.minY);
 
-    FFX::s_screen.m_size.x = width;
-    FFX::s_screen.m_size.y = height;
-    FFX::s_screen.m_texSize.x = width;
-    FFX::s_screen.m_texSize.y = height;
-    FFX::s_screen.m_texelSize.x = 1.0f / width;
-    FFX::s_screen.m_texelSize.y = 1.0f / height;
+    FFX::s_screen.size.x = width;
+    FFX::s_screen.size.y = height;
+    FFX::s_screen.texSize.x = width;
+    FFX::s_screen.texSize.y = height;
+    FFX::s_screen.texelSize.x = 1.0f / width;
+    FFX::s_screen.texelSize.y = 1.0f / height;
     STORM_ASSERT(s_screen.texture == NULL);
 
     EGxTexTarget target = FFX::GetTexTarget();
@@ -575,19 +575,19 @@ void FFX::Start() {
     int32_t width = static_cast<int32_t>(rect.maxX - rect.minX);
     int32_t height = static_cast<int32_t>(rect.maxY - rect.minY);
 
-    if (width != FFX::s_screen.m_size.x || height != FFX::s_screen.m_size.y) {
+    if (width != FFX::s_screen.size.x || height != FFX::s_screen.size.y) {
         FFX::AllocTex();
     }
 
     float scaleX = 1.0f;
     float scaleY = 1.0f;
 
-    if (rect.maxX - rect.minX > FFX::s_full[0].m_size.x) {
-        scaleX = FFX::s_full[0].m_size.x / (rect.maxX - rect.minX);
+    if (rect.maxX - rect.minX > FFX::s_full[0].size.x) {
+        scaleX = FFX::s_full[0].size.x / (rect.maxX - rect.minX);
     }
 
-    if (rect.maxY - rect.minY > FFX::s_full[0].m_size.y) {
-        scaleY = FFX::s_full[0].m_size.y / (rect.maxY - rect.minY);
+    if (rect.maxY - rect.minY > FFX::s_full[0].size.y) {
+        scaleY = FFX::s_full[0].size.y / (rect.maxY - rect.minY);
     }
 
     GxXformSetViewport(0.0f, scaleX, 0.0f, scaleY, 0.0f, 1.0f);
@@ -606,7 +606,7 @@ void FFX::SetupGx(Tex* target) {
     GxXformProjection(FFX::s_oldProjMtx);
 
     C44Matrix projection;
-    GxuXformCreateOrtho(0.0f, static_cast<float>(target->m_size.x), 0.0f, static_cast<float>(target->m_size.y), -1.0f, 1.0f, projection);
+    GxuXformCreateOrtho(0.0f, static_cast<float>(target->size.x), 0.0f, static_cast<float>(target->size.y), -1.0f, 1.0f, projection);
     GxXformSetProjection(projection);
 
     GxXformView(FFX::s_oldViewMtx);
@@ -627,7 +627,7 @@ void FFX::SetupGx(Tex* target) {
     CGxTex* gxTex = target->texture ? TextureGetGxTex(target->texture, 1, nullptr) : nullptr;
     GxRenderTargetSet(GxBuffers_Color, gxTex, 0);
 
-    GxXformSetViewport(0.0f, static_cast<float>(target->m_size.x) / target->m_texSize.x, 0.0f, static_cast<float>(target->m_size.y) / target->m_texSize.y, 0.0f, 1.0f);
+    GxXformSetViewport(0.0f, static_cast<float>(target->size.x) / target->texSize.x, 0.0f, static_cast<float>(target->size.y) / target->texSize.y, 0.0f, 1.0f);
 }
 
 // VERIFY: f9c900f3 manual

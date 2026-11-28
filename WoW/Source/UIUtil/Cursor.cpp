@@ -132,11 +132,11 @@ int32_t CopyCursorImage(uint32_t* image, MipBits* mipImages, uint32_t width, uin
     if (mipImages) {
         if (width == 32) {
             if (height == 32) {
-                memcpy(image, mipImages->m_mip[0], 4096);
+                memcpy(image, mipImages->mip[0], 4096);
                 return 1;
             }
         } else if (width == 64 && height == 64) {
-            const uint32_t* source = reinterpret_cast<const uint32_t*>(mipImages->m_mip[0]);
+            const uint32_t* source = reinterpret_cast<const uint32_t*>(mipImages->mip[0]);
 
             for (uint32_t* row = image; row < image + 1024; row += 32) {
                 const uint32_t* top = source;

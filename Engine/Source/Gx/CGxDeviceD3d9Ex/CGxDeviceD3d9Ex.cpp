@@ -510,7 +510,7 @@ void CGxDeviceD3d9Ex::ISetWindowFocus(int32_t focus) {
     if (focus) {
         this->m_hwCursorDirty = 1;
 
-        if (!this->m_format.m_window) {
+        if (!this->m_format.window) {
             RECT rect;
             GetWindowRect(this->m_hwnd, &rect);
             ClipCursor(&rect);
@@ -729,9 +729,9 @@ void CGxDeviceD3d9Ex::CapsWindowSize(CRect& rect) {
 // VERIFY: 1cd998c2 manual
 // OFFSET: 0x006A5E10
 void CGxDeviceD3d9Ex::IShaderCreate(CGxShader* shader) {
-    if (shader->m_target == GxSh_Vertex) {
+    if (shader->target == GxSh_Vertex) {
         this->IShaderCreateVertex(shader);
-    } else if (shader->m_target == GxSh_Pixel) {
+    } else if (shader->target == GxSh_Pixel) {
         this->IShaderCreatePixel(shader);
     }
 }
@@ -801,38 +801,38 @@ void CGxDeviceD3d9Ex::XformSetView(const C44Matrix& matrix) {
 // VERIFY: ad3f6a3b auto
 // OFFSET: 0x006AA070
 void CGxDeviceD3d9Ex::IShaderCreatePixel(CGxShader* shader) {
-    shader->m_valid = 0;
+    shader->valid = 0;
 
     if (!this->m_context) {
         return;
     }
 
-    shader->m_loaded = 1;
+    shader->loaded = 1;
 
     LPDIRECT3DPIXELSHADER9 pixelShader;
 
-    if (shader->m_code.Count() && this->m_d3dDevice->CreatePixelShader(reinterpret_cast<const DWORD*>(shader->m_code.m_data), &pixelShader) == D3D_OK) {
-        shader->m_apiSpecific = pixelShader;
-        shader->m_valid = 1;
+    if (shader->code.Count() && this->m_d3dDevice->CreatePixelShader(reinterpret_cast<const DWORD*>(shader->code.m_data), &pixelShader) == D3D_OK) {
+        shader->apiSpecific = pixelShader;
+        shader->valid = 1;
     }
 }
 
 // VERIFY: d17e64b7 auto
 // OFFSET: 0x006AA0D0
 void CGxDeviceD3d9Ex::IShaderCreateVertex(CGxShader* shader) {
-    shader->m_valid = 0;
+    shader->valid = 0;
 
     if (!this->m_context) {
         return;
     }
 
-    shader->m_loaded = 1;
+    shader->loaded = 1;
 
     LPDIRECT3DVERTEXSHADER9 vertexShader;
 
-    if (shader->m_code.Count() && this->m_d3dDevice->CreateVertexShader(reinterpret_cast<const DWORD*>(shader->m_code.m_data), &vertexShader) == D3D_OK) {
-        shader->m_apiSpecific = vertexShader;
-        shader->m_valid = 1;
+    if (shader->code.Count() && this->m_d3dDevice->CreateVertexShader(reinterpret_cast<const DWORD*>(shader->code.m_data), &vertexShader) == D3D_OK) {
+        shader->apiSpecific = vertexShader;
+        shader->valid = 1;
     }
 }
 
@@ -841,7 +841,7 @@ void CGxDeviceD3d9Ex::IShaderCreateVertex(CGxShader* shader) {
 void CGxDeviceD3d9Ex::ShaderCreate(CGxShader** shaders, EGxShTarget target, const char* path, const char* name, uint32_t permutations) {
     CGxDevice::ShaderCreate(shaders, target, path, name, permutations);
 
-    if (permutations == 1 && !shaders[0]->m_loaded) {
+    if (permutations == 1 && !shaders[0]->loaded) {
         if (target == GxSh_Vertex) {
             this->IShaderCreateVertex(shaders[0]);
         } else if (target == GxSh_Pixel) {
@@ -853,23 +853,23 @@ void CGxDeviceD3d9Ex::ShaderCreate(CGxShader** shaders, EGxShTarget target, cons
 // VERIFY: 36525210 manual
 // OFFSET: 0x006AA190
 void CGxDeviceD3d9Ex::ShaderDestroy(CGxShader*& shader) {
-    if (shader->m_target == GxSh_Vertex) {
-        if (shader->m_refCount == 1) {
-            if (shader->m_apiSpecific) {
-                static_cast<LPDIRECT3DVERTEXSHADER9>(shader->m_apiSpecific)->Release();
-                shader->m_apiSpecific = nullptr;
+    if (shader->target == GxSh_Vertex) {
+        if (shader->refCount == 1) {
+            if (shader->apiSpecific) {
+                static_cast<LPDIRECT3DVERTEXSHADER9>(shader->apiSpecific)->Release();
+                shader->apiSpecific = nullptr;
             }
 
-            shader->m_loaded = 0;
+            shader->loaded = 0;
         }
-    } else if (shader->m_target == GxSh_Pixel) {
-        if (shader->m_refCount == 1) {
-            if (shader->m_apiSpecific) {
-                static_cast<LPDIRECT3DPIXELSHADER9>(shader->m_apiSpecific)->Release();
-                shader->m_apiSpecific = nullptr;
+    } else if (shader->target == GxSh_Pixel) {
+        if (shader->refCount == 1) {
+            if (shader->apiSpecific) {
+                static_cast<LPDIRECT3DPIXELSHADER9>(shader->apiSpecific)->Release();
+                shader->apiSpecific = nullptr;
             }
 
-            shader->m_loaded = 0;
+            shader->loaded = 0;
         }
     }
 
@@ -1382,7 +1382,7 @@ void CGxDeviceD3d9Ex::ISetMaterial(CImVector diffuse, CImVector emissive, CImVec
 // VERIFY: 389a2fef manual
 // OFFSET: 0x006A8340
 void CGxDeviceD3d9Ex::IStateSyncLights() {
-    if (this->m_appRenderStates[GxRs_Lighting].m_value.m_data.i[0]) {
+    if (this->m_appRenderStates[GxRs_Lighting].mValue.m_data.i[0]) {
         if (this->m_ambientOnlyMode) {
             this->m_ambientOnlyMode = 0;
         }
@@ -1446,7 +1446,7 @@ void CGxDeviceD3d9Ex::IStateSyncLights() {
         return;
     }
 
-    if ((this->m_primVertexMask & (1 << GxVA_Color0)) || this->m_appRenderStates[GxRs_MatDiffuse].m_value.m_data.u[0] == 0xFFFFFFFF) {
+    if ((this->m_primVertexMask & (1 << GxVA_Color0)) || this->m_appRenderStates[GxRs_MatDiffuse].mValue.m_data.u[0] == 0xFFFFFFFF) {
         if (this->m_ambientOnlyMode) {
             this->m_ambientOnlyMode = 0;
         }
@@ -1479,7 +1479,7 @@ void CGxDeviceD3d9Ex::IStateSyncMaterial() {
     uint32_t emissiveSource;
 
     if (this->m_primVertexMask & (1 << GxVA_Color0)) {
-        int32_t colorMaterial = this->m_appRenderStates[GxRs_ColorMaterial].m_value.m_data.i[0];
+        int32_t colorMaterial = this->m_appRenderStates[GxRs_ColorMaterial].mValue.m_data.i[0];
         this->DsSet(Ds_AmbientMaterialSource, colorMaterial == 0);
         this->DsSet(Ds_DiffuseMaterialSource, colorMaterial == 0);
         this->DsSet(Ds_SpecularMaterialSource, colorMaterial == 1);
@@ -1552,11 +1552,11 @@ void CGxDeviceD3d9Ex::ISetTexture(uint32_t tmu, CGxTex* texId) {
         this->DsSet(static_cast<EDeviceState>(Ds_TssMaxAnisotropy0 + tmu), texId->m_flags.m_maxAnisotropy);
 
         if (tmu < 8) {
-            if (!this->m_appRenderStates[GxRs_PixelShader].m_value.m_data.i[0] && !this->m_texEnabled[tmu]) {
-                this->ISetColorOp(tmu, this->m_appRenderStates[GxRs_ColorOp0 + tmu].m_value.m_data.i[0]);
-                this->ISetAlphaOp(tmu, this->m_appRenderStates[GxRs_AlphaOp0 + tmu].m_value.m_data.i[0]);
-                this->m_appRenderStates[GxRs_ColorOp0 + tmu].m_dirty = 0;
-                this->m_appRenderStates[GxRs_AlphaOp0 + tmu].m_dirty = 0;
+            if (!this->m_appRenderStates[GxRs_PixelShader].mValue.m_data.i[0] && !this->m_texEnabled[tmu]) {
+                this->ISetColorOp(tmu, this->m_appRenderStates[GxRs_ColorOp0 + tmu].mValue.m_data.i[0]);
+                this->ISetAlphaOp(tmu, this->m_appRenderStates[GxRs_AlphaOp0 + tmu].mValue.m_data.i[0]);
+                this->m_appRenderStates[GxRs_ColorOp0 + tmu].mDirty = 0;
+                this->m_appRenderStates[GxRs_AlphaOp0 + tmu].mDirty = 0;
             }
 
             this->m_texEnabled[tmu] = true;
@@ -1565,7 +1565,7 @@ void CGxDeviceD3d9Ex::ISetTexture(uint32_t tmu, CGxTex* texId) {
         this->m_d3dDevice->SetTexture(tmu, nullptr);
 
         if (tmu < 8) {
-            if (!this->m_appRenderStates[GxRs_PixelShader].m_value.m_data.i[0] && this->m_texEnabled[tmu]) {
+            if (!this->m_appRenderStates[GxRs_PixelShader].mValue.m_data.i[0] && this->m_texEnabled[tmu]) {
                 this->DsSet(static_cast<EDeviceState>(Ds_TssColorOp0 + tmu), D3DTOP_DISABLE);
                 this->DsSet(static_cast<EDeviceState>(Ds_TssAlphaOp0 + tmu), D3DTOP_DISABLE);
             }
@@ -1579,7 +1579,7 @@ void CGxDeviceD3d9Ex::ISetTexture(uint32_t tmu, CGxTex* texId) {
 // OFFSET: 0x006A8A60
 void CGxDeviceD3d9Ex::ISetTexCoord(uint32_t tmu, uint32_t coord) {
     if (tmu < static_cast<uint32_t>(this->m_caps.m_numTmus)) {
-        this->ISetTexCoordIndex(tmu, this->m_appRenderStates[GxRs_TexGen0 + tmu].m_value.m_data.i[0], coord);
+        this->ISetTexCoordIndex(tmu, this->m_appRenderStates[GxRs_TexGen0 + tmu].mValue.m_data.i[0], coord);
     }
 }
 
@@ -1590,7 +1590,7 @@ void CGxDeviceD3d9Ex::ISetTexGen(uint32_t tmu, int32_t texGen) {
         return;
     }
 
-    this->ISetTexCoordIndex(tmu, texGen, this->m_appRenderStates[GxRs_TextureCoord0 + tmu].m_value.m_data.i[0]);
+    this->ISetTexCoordIndex(tmu, texGen, this->m_appRenderStates[GxRs_TextureCoord0 + tmu].mValue.m_data.i[0]);
 
     C44Matrix matrix;
 
@@ -1622,7 +1622,7 @@ void CGxDeviceD3d9Ex::ISetTexGen(uint32_t tmu, int32_t texGen) {
 // VERIFY: 2a15c7ca manual
 // OFFSET: 0x006A8BD0
 void CGxDeviceD3d9Ex::IRsSendToHw(EGxRenderState which) {
-    CGxStateBom& value = this->m_appRenderStates[which].m_value;
+    CGxStateBom& value = this->m_appRenderStates[which].mValue;
 
     switch (which) {
         case GxRs_PolygonOffset:
@@ -1640,19 +1640,19 @@ void CGxDeviceD3d9Ex::IRsSendToHw(EGxRenderState which) {
             CImVector diffuse;
             CImVector emissive;
             CImVector specular;
-            *reinterpret_cast<uint32_t*>(&diffuse) = this->m_appRenderStates[GxRs_MatDiffuse].m_value.m_data.u[0];
-            *reinterpret_cast<uint32_t*>(&emissive) = this->m_appRenderStates[GxRs_MatEmissive].m_value.m_data.u[0];
-            *reinterpret_cast<uint32_t*>(&specular) = this->m_appRenderStates[GxRs_MatSpecular].m_value.m_data.u[0];
-            this->ISetMaterial(diffuse, emissive, specular, this->m_appRenderStates[GxRs_MatSpecularExp].m_value.m_data.f[0]);
+            *reinterpret_cast<uint32_t*>(&diffuse) = this->m_appRenderStates[GxRs_MatDiffuse].mValue.m_data.u[0];
+            *reinterpret_cast<uint32_t*>(&emissive) = this->m_appRenderStates[GxRs_MatEmissive].mValue.m_data.u[0];
+            *reinterpret_cast<uint32_t*>(&specular) = this->m_appRenderStates[GxRs_MatSpecular].mValue.m_data.u[0];
+            this->ISetMaterial(diffuse, emissive, specular, this->m_appRenderStates[GxRs_MatSpecularExp].mValue.m_data.f[0]);
 
-            this->m_appRenderStates[GxRs_MatDiffuse].m_dirty = 0;
-            this->m_appRenderStates[GxRs_MatEmissive].m_dirty = 0;
-            this->m_appRenderStates[GxRs_MatSpecular].m_dirty = 0;
-            this->m_appRenderStates[GxRs_MatSpecularExp].m_dirty = 0;
+            this->m_appRenderStates[GxRs_MatDiffuse].mDirty = 0;
+            this->m_appRenderStates[GxRs_MatEmissive].mDirty = 0;
+            this->m_appRenderStates[GxRs_MatSpecular].mDirty = 0;
+            this->m_appRenderStates[GxRs_MatSpecularExp].mDirty = 0;
 
             uint32_t specularEnable = 0;
 
-            if (this->m_appRenderStates[GxRs_MatSpecularExp].m_value.m_data.f[0] > 0.0f && this->m_appRenderStates[GxRs_MatSpecular].m_value.m_data.i[0]) {
+            if (this->m_appRenderStates[GxRs_MatSpecularExp].mValue.m_data.f[0] > 0.0f && this->m_appRenderStates[GxRs_MatSpecular].mValue.m_data.i[0]) {
                 specularEnable = 1;
             }
 
@@ -1733,15 +1733,15 @@ void CGxDeviceD3d9Ex::IRsSendToHw(EGxRenderState which) {
         case GxRs_DepthFunc: {
             uint32_t func;
 
-            if ((this->m_appMasterEnables & (1 << EGxMasterEnables::GxMasterEnable_DepthTest)) && this->m_appRenderStates[GxRs_DepthTest].m_value.m_data.i[0]) {
-                func = s_cmpFunc[this->m_appRenderStates[GxRs_DepthFunc].m_value.m_data.i[0]];
+            if ((this->m_appMasterEnables & (1 << EGxMasterEnables::GxMasterEnable_DepthTest)) && this->m_appRenderStates[GxRs_DepthTest].mValue.m_data.i[0]) {
+                func = s_cmpFunc[this->m_appRenderStates[GxRs_DepthFunc].mValue.m_data.i[0]];
             } else {
                 func = D3DCMP_ALWAYS;
             }
 
             this->DsSet(Ds_ZFunc, func);
-            this->m_appRenderStates[GxRs_DepthTest].m_dirty = 0;
-            this->m_appRenderStates[GxRs_DepthFunc].m_dirty = 0;
+            this->m_appRenderStates[GxRs_DepthTest].mDirty = 0;
+            this->m_appRenderStates[GxRs_DepthFunc].mDirty = 0;
             break;
         }
 
@@ -1867,11 +1867,11 @@ void CGxDeviceD3d9Ex::IRsSendToHw(EGxRenderState which) {
 
         case GxRs_PointScale: {
             float pointScale = value.m_data.f[0];
-            const C3Vector& attenuation = *reinterpret_cast<const C3Vector*>(this->m_appRenderStates[GxRs_PointScaleAttenuation].m_value.m_data.f);
+            const C3Vector& attenuation = *reinterpret_cast<const C3Vector*>(this->m_appRenderStates[GxRs_PointScaleAttenuation].mValue.m_data.f);
 
             if (attenuation != CGxDevice::s_pointScaleAttenuation) {
                 const CRect& window = this->DeviceCurWindow();
-                pointScale = pointScale / ((1.0f - this->m_viewport.m_y.m_l) * window.maxY - (1.0f - this->m_viewport.m_y.m_h) * window.maxY);
+                pointScale = pointScale / ((1.0f - this->m_viewport.y.l) * window.maxY - (1.0f - this->m_viewport.y.h) * window.maxY);
             }
 
             this->m_d3dDevice->SetRenderState(D3DRS_POINTSIZE, *reinterpret_cast<DWORD*>(&pointScale));
@@ -2021,7 +2021,7 @@ void CGxDeviceD3d9Ex::IStateSync() {
     this->IShaderConstantsFlush();
     this->IRsSync(0);
 
-    if (!hwVertexShader || !this->m_appRenderStates[GxRs_VertexShader].m_value.m_data.i[0]) {
+    if (!hwVertexShader || !this->m_appRenderStates[GxRs_VertexShader].mValue.m_data.i[0]) {
         this->IStateSyncLights();
         this->IStateSyncMaterial();
         this->IStateSyncXforms();
@@ -2070,7 +2070,7 @@ void CGxDeviceD3d9Ex::IXformSetTex(uint32_t tmu) {
     CGxMatrixStack& texGen = this->m_texGen[tmu];
     CGxMatrixStack& xform = this->m_xforms[tmu];
 
-    switch (g_theGxDevicePtr->m_appRenderStates[GxRs_TextureShader0 + tmu].m_value.m_data.i[0]) {
+    switch (g_theGxDevicePtr->m_appRenderStates[GxRs_TextureShader0 + tmu].mValue.m_data.i[0]) {
         case 0:
             if (texGen.m_flags[texGen.m_level] & CGxMatrixStack::F_Identity) {
                 this->m_d3dDevice->SetTransform(state, reinterpret_cast<const D3DMATRIX*>(&texGen.m_mtx[texGen.m_level]));
@@ -2085,7 +2085,7 @@ void CGxDeviceD3d9Ex::IXformSetTex(uint32_t tmu) {
             C44Matrix product = texGen.m_mtx[texGen.m_level] * xform.m_mtx[xform.m_level];
             C44Matrix matrix = product;
 
-            if (this->m_appRenderStates[GxRs_TexGen0 + tmu].m_value.m_data.i[0]) {
+            if (this->m_appRenderStates[GxRs_TexGen0 + tmu].mValue.m_data.i[0]) {
                 flags = D3DTTFF_COUNT3;
             } else {
                 flags = D3DTTFF_COUNT2;
@@ -2117,11 +2117,11 @@ void CGxDeviceD3d9Ex::IXformSetTex(uint32_t tmu) {
 // OFFSET: 0x006AA210
 void CGxDeviceD3d9Ex::IBindPixelShader(CGxShader* shader) {
     if (shader) {
-        if (!shader->m_loaded) {
+        if (!shader->loaded) {
             this->IShaderCreatePixel(shader);
         }
 
-        this->m_d3dDevice->SetPixelShader(static_cast<LPDIRECT3DPIXELSHADER9>(shader->m_apiSpecific));
+        this->m_d3dDevice->SetPixelShader(static_cast<LPDIRECT3DPIXELSHADER9>(shader->apiSpecific));
         return;
     }
 
@@ -2129,15 +2129,15 @@ void CGxDeviceD3d9Ex::IBindPixelShader(CGxShader* shader) {
 
     for (uint32_t i = 0; i < 8; i++) {
         if (this->m_texEnabled[i]) {
-            this->ISetColorOp(i, this->m_appRenderStates[GxRs_ColorOp0 + i].m_value.m_data.u[0]);
-            this->ISetAlphaOp(i, this->m_appRenderStates[GxRs_AlphaOp0 + i].m_value.m_data.u[0]);
+            this->ISetColorOp(i, this->m_appRenderStates[GxRs_ColorOp0 + i].mValue.m_data.u[0]);
+            this->ISetAlphaOp(i, this->m_appRenderStates[GxRs_AlphaOp0 + i].mValue.m_data.u[0]);
         } else {
             this->DsSet(static_cast<EDeviceState>(Ds_TssColorOp0 + i), D3DTOP_DISABLE);
             this->DsSet(static_cast<EDeviceState>(Ds_TssAlphaOp0 + i), D3DTOP_DISABLE);
         }
 
-        this->m_appRenderStates[GxRs_ColorOp0 + i].m_dirty = 0;
-        this->m_appRenderStates[GxRs_AlphaOp0 + i].m_dirty = 0;
+        this->m_appRenderStates[GxRs_ColorOp0 + i].mDirty = 0;
+        this->m_appRenderStates[GxRs_AlphaOp0 + i].mDirty = 0;
     }
 }
 
@@ -2147,15 +2147,15 @@ void CGxDeviceD3d9Ex::IXformSetViewport() {
     const CRect& window = this->DeviceCurWindow();
     D3DVIEWPORT9 viewport;
 
-    viewport.X = static_cast<DWORD>(this->m_viewport.m_x.m_l * window.maxX + 0.5f);
-    viewport.Y = static_cast<DWORD>((1.0f - this->m_viewport.m_y.m_h) * window.maxY + 0.5f);
-    viewport.Width = static_cast<DWORD>(this->m_viewport.m_x.m_h * window.maxX - viewport.X + 0.5f);
-    viewport.Height = static_cast<DWORD>((1.0f - this->m_viewport.m_y.m_l) * window.maxY - viewport.Y + 0.5f);
-    viewport.MinZ = this->m_viewport.m_z.m_l;
-    viewport.MaxZ = this->m_viewport.m_z.m_h;
+    viewport.X = static_cast<DWORD>(this->m_viewport.x.l * window.maxX + 0.5f);
+    viewport.Y = static_cast<DWORD>((1.0f - this->m_viewport.y.h) * window.maxY + 0.5f);
+    viewport.Width = static_cast<DWORD>(this->m_viewport.x.h * window.maxX - viewport.X + 0.5f);
+    viewport.Height = static_cast<DWORD>((1.0f - this->m_viewport.y.l) * window.maxY - viewport.Y + 0.5f);
+    viewport.MinZ = this->m_viewport.z.l;
+    viewport.MaxZ = this->m_viewport.z.h;
 
     if (this->m_textureTarget[0].m_apiSpecific || this->m_textureTarget[1].m_apiSpecific) {
-        viewport.Y = static_cast<DWORD>(window.maxY * this->m_viewport.m_y.m_l);
+        viewport.Y = static_cast<DWORD>(window.maxY * this->m_viewport.y.l);
     }
 
     this->m_d3dDevice->SetViewport(&viewport);
@@ -2188,11 +2188,11 @@ void CGxDeviceD3d9Ex::IShaderConstantsFlush() {
 // OFFSET: 0x006AA2F0
 void CGxDeviceD3d9Ex::IBindVertexShader(CGxShader* shader) {
     if (shader) {
-        if (!shader->m_loaded) {
+        if (!shader->loaded) {
             this->IShaderCreateVertex(shader);
         }
 
-        this->m_d3dDevice->SetVertexShader(static_cast<LPDIRECT3DVERTEXSHADER9>(shader->m_apiSpecific));
+        this->m_d3dDevice->SetVertexShader(static_cast<LPDIRECT3DVERTEXSHADER9>(shader->apiSpecific));
     } else {
         this->m_d3dDevice->SetVertexShader(nullptr);
     }
@@ -2203,7 +2203,7 @@ void CGxDeviceD3d9Ex::IBindVertexShader(CGxShader* shader) {
 void CGxDeviceD3d9Ex::ISetPresentParms(D3DPRESENT_PARAMETERS& d3dpp, const CGxFormat& format) {
     memset(&d3dpp, 0, sizeof(d3dpp));
 
-    if (format.m_window) {
+    if (format.window) {
         D3DDISPLAYMODE displayMode;
 
         if (FAILED(this->m_d3d->GetAdapterDisplayMode(D3DADAPTER_DEFAULT, &displayMode))) {
@@ -2215,36 +2215,36 @@ void CGxDeviceD3d9Ex::ISetPresentParms(D3DPRESENT_PARAMETERS& d3dpp, const CGxFo
         d3dpp.BackBufferWidth = static_cast<UINT>(window.maxX);
         d3dpp.BackBufferFormat = displayMode.Format;
         d3dpp.BackBufferHeight = static_cast<UINT>(window.maxY);
-        d3dpp.BackBufferCount = format.m_vsync ? format.m_backBufferCount : 1;
+        d3dpp.BackBufferCount = format.vsync ? format.backBufferCount : 1;
         d3dpp.FullScreen_RefreshRateInHz = 0;
     } else {
-        d3dpp.BackBufferWidth = format.m_size.x;
-        d3dpp.BackBufferHeight = format.m_size.y;
-        d3dpp.BackBufferFormat = s_GxFormatToD3dFormat[format.m_colorFormat];
-        d3dpp.BackBufferCount = format.m_vsync ? format.m_backBufferCount : 1;
-        d3dpp.FullScreen_RefreshRateInHz = format.m_refreshRate;
+        d3dpp.BackBufferWidth = format.size.x;
+        d3dpp.BackBufferHeight = format.size.y;
+        d3dpp.BackBufferFormat = s_GxFormatToD3dFormat[format.colorFormat];
+        d3dpp.BackBufferCount = format.vsync ? format.backBufferCount : 1;
+        d3dpp.FullScreen_RefreshRateInHz = format.refreshRate;
     }
 
     d3dpp.hDeviceWindow = this->m_hwnd;
     d3dpp.SwapEffect = D3DSWAPEFFECT_DISCARD;
     d3dpp.EnableAutoDepthStencil = TRUE;
-    d3dpp.AutoDepthStencilFormat = s_GxFormatToD3dFormat[format.m_depthFormat];
+    d3dpp.AutoDepthStencilFormat = s_GxFormatToD3dFormat[format.depthFormat];
 
-    switch (format.m_vsync) {
+    switch (format.vsync) {
         case 1:
             d3dpp.PresentationInterval = D3DPRESENT_INTERVAL_ONE;
             break;
 
         case 2:
-            d3dpp.PresentationInterval = format.m_window ? D3DPRESENT_INTERVAL_ONE : D3DPRESENT_INTERVAL_TWO;
+            d3dpp.PresentationInterval = format.window ? D3DPRESENT_INTERVAL_ONE : D3DPRESENT_INTERVAL_TWO;
             break;
 
         case 3:
-            d3dpp.PresentationInterval = format.m_window ? D3DPRESENT_INTERVAL_ONE : D3DPRESENT_INTERVAL_THREE;
+            d3dpp.PresentationInterval = format.window ? D3DPRESENT_INTERVAL_ONE : D3DPRESENT_INTERVAL_THREE;
             break;
 
         case 4:
-            d3dpp.PresentationInterval = format.m_window ? D3DPRESENT_INTERVAL_ONE : D3DPRESENT_INTERVAL_FOUR;
+            d3dpp.PresentationInterval = format.window ? D3DPRESENT_INTERVAL_ONE : D3DPRESENT_INTERVAL_FOUR;
             break;
 
         default:
@@ -2252,20 +2252,20 @@ void CGxDeviceD3d9Ex::ISetPresentParms(D3DPRESENT_PARAMETERS& d3dpp, const CGxFo
             break;
     }
 
-    if (format.m_multisampleCount <= 1) {
+    if (format.multisampleCount <= 1) {
         d3dpp.Flags = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
         return;
     }
 
-    d3dpp.MultiSampleType = static_cast<D3DMULTISAMPLE_TYPE>(format.m_multisampleCount);
+    d3dpp.MultiSampleType = static_cast<D3DMULTISAMPLE_TYPE>(format.multisampleCount);
 
     DWORD qualityLevels;
 
-    if (FAILED(this->m_d3d->CheckDeviceMultiSampleType(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, d3dpp.BackBufferFormat, format.m_window, d3dpp.MultiSampleType, &qualityLevels)) || qualityLevels <= 1) {
+    if (FAILED(this->m_d3d->CheckDeviceMultiSampleType(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, d3dpp.BackBufferFormat, format.window, d3dpp.MultiSampleType, &qualityLevels)) || qualityLevels <= 1) {
         qualityLevels = 1;
     }
 
-    d3dpp.MultiSampleQuality = static_cast<DWORD>((qualityLevels - 1) * format.m_multisampleQuality);
+    d3dpp.MultiSampleQuality = static_cast<DWORD>((qualityLevels - 1) * format.multisampleQuality);
 }
 
 // VERIFY: f15cf58b manual
@@ -2296,11 +2296,11 @@ int32_t CGxDeviceD3d9Ex::ICreateWindow(CGxFormat& format) {
     HINSTANCE instance = GetModuleHandleA(nullptr);
     DWORD style;
 
-    if (!format.m_window) {
+    if (!format.window) {
         style = WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | WS_SYSMENU;
-    } else if (format.m_maximize == CGxFormat::Maximize_Screen) {
+    } else if (format.maximize == CGxFormat::Maximize_Screen) {
         style = WS_POPUP | WS_VISIBLE;
-    } else if (format.m_maximize == CGxFormat::Maximize_Unknown_2) {
+    } else if (format.maximize == CGxFormat::Maximize_Unknown_2) {
         style = WS_POPUP;
     } else {
         style = WS_OVERLAPPEDWINDOW | WS_CLIPSIBLINGS | WS_CLIPCHILDREN;
@@ -2308,11 +2308,11 @@ int32_t CGxDeviceD3d9Ex::ICreateWindow(CGxFormat& format) {
 
     float aspectRatio = 0.0f;
 
-    if (format.m_aspect) {
-        int32_t width = format.m_size.x;
+    if (format.aspect) {
+        int32_t width = format.size.x;
 
         if (width) {
-            int32_t height = format.m_size.y;
+            int32_t height = format.size.y;
 
             if (height) {
                 aspectRatio = static_cast<float>(width) / height;
@@ -2321,42 +2321,42 @@ int32_t CGxDeviceD3d9Ex::ICreateWindow(CGxFormat& format) {
     }
 
     RECT clientRect;
-    clientRect.right = format.m_size.x;
+    clientRect.right = format.size.x;
     clientRect.left = 0;
     clientRect.top = 0;
-    clientRect.bottom = format.m_size.y;
+    clientRect.bottom = format.size.y;
     AdjustWindowRectEx(&clientRect, style, FALSE, 0);
 
-    CGxDevice::s_clientAdjust.x = clientRect.right - format.m_size.x - clientRect.left;
-    CGxDevice::s_clientAdjust.y = clientRect.bottom - format.m_size.y - clientRect.top;
+    CGxDevice::s_clientAdjust.x = clientRect.right - format.size.x - clientRect.left;
+    CGxDevice::s_clientAdjust.y = clientRect.bottom - format.size.y - clientRect.top;
 
-    if (format.m_window) {
-        if (format.m_maximize == CGxFormat::Maximize_Screen) {
-            format.m_pos.x = 0;
-            format.m_pos.y = 0;
-            format.m_size.x = GetSystemMetrics(SM_CXSCREEN);
-            format.m_size.y = GetSystemMetrics(SM_CYSCREEN);
+    if (format.window) {
+        if (format.maximize == CGxFormat::Maximize_Screen) {
+            format.pos.x = 0;
+            format.pos.y = 0;
+            format.size.x = GetSystemMetrics(SM_CXSCREEN);
+            format.size.y = GetSystemMetrics(SM_CYSCREEN);
         } else {
             RECT windowRect;
             windowRect.left = 0;
             windowRect.top = 0;
-            windowRect.right = format.m_size.x;
-            windowRect.bottom = format.m_size.y;
+            windowRect.right = format.size.x;
+            windowRect.bottom = format.size.y;
 
             if (CGxDevice::AdjustWindowRectToWorkArea(aspectRatio, &CGxDevice::s_clientAdjust, &windowRect)) {
-                format.m_pos.x = windowRect.left;
-                format.m_pos.y = windowRect.top;
-                format.m_size.x = windowRect.right - windowRect.left;
-                format.m_size.y = windowRect.bottom - windowRect.top;
+                format.pos.x = windowRect.left;
+                format.pos.y = windowRect.top;
+                format.size.x = windowRect.right - windowRect.left;
+                format.size.y = windowRect.bottom - windowRect.top;
             } else {
-                format.m_pos.x = 0;
-                format.m_pos.y = 0;
+                format.pos.x = 0;
+                format.pos.y = 0;
             }
         }
     }
 
-    int32_t width = format.m_size.x;
-    int32_t height = format.m_size.y;
+    int32_t width = format.size.x;
+    int32_t height = format.size.y;
 
     if (!width) {
         width = CW_USEDEFAULT;
@@ -2366,14 +2366,14 @@ int32_t CGxDeviceD3d9Ex::ICreateWindow(CGxFormat& format) {
         height = CW_USEDEFAULT;
     }
 
-    if (format.m_window && format.m_maximize != CGxFormat::Maximize_Screen && format.m_size.x && format.m_size.y) {
+    if (format.window && format.maximize != CGxFormat::Maximize_Screen && format.size.x && format.size.y) {
         width += CGxDevice::s_clientAdjust.x;
         height += CGxDevice::s_clientAdjust.y;
     }
 
-    this->m_hwnd = CreateWindowExA(WS_EX_APPWINDOW, "GxWindowClassD3d9Ex", CLIENT_NAME, style, format.m_pos.x, format.m_pos.y, width, height, nullptr, nullptr, instance, this);
+    this->m_hwnd = CreateWindowExA(WS_EX_APPWINDOW, "GxWindowClassD3d9Ex", CLIENT_NAME, style, format.pos.x, format.pos.y, width, height, nullptr, nullptr, instance, this);
 
-    if (this->m_hwnd && format.m_maximize != CGxFormat::Maximize_Unknown_2) {
+    if (this->m_hwnd && format.maximize != CGxFormat::Maximize_Unknown_2) {
         ShowWindow(this->m_hwnd, SW_SHOWNORMAL);
     }
 
@@ -2447,12 +2447,12 @@ void CGxDeviceD3d9Ex::ISetCaps(const CGxFormat& format) {
         this->m_caps.m_shaderConstants[GxSh_Vertex] = this->m_d3dCaps.MaxVertexShaderConst;
     }
 
-    if (format.m_fixedFunction[GxSh_Pixel] != -1 && format.m_fixedFunction[GxSh_Pixel] <= this->m_caps.m_shaderTargets[GxSh_Pixel]) {
-        this->m_caps.m_shaderTargets[GxSh_Pixel] = format.m_fixedFunction[GxSh_Pixel];
+    if (format.fixedFunction[GxSh_Pixel] != -1 && format.fixedFunction[GxSh_Pixel] <= this->m_caps.m_shaderTargets[GxSh_Pixel]) {
+        this->m_caps.m_shaderTargets[GxSh_Pixel] = format.fixedFunction[GxSh_Pixel];
     }
 
-    if (format.m_fixedFunction[GxSh_Vertex] != -1 && format.m_fixedFunction[GxSh_Vertex] <= this->m_caps.m_shaderTargets[GxSh_Vertex]) {
-        this->m_caps.m_shaderTargets[GxSh_Vertex] = format.m_fixedFunction[GxSh_Vertex];
+    if (format.fixedFunction[GxSh_Vertex] != -1 && format.fixedFunction[GxSh_Vertex] <= this->m_caps.m_shaderTargets[GxSh_Vertex]) {
+        this->m_caps.m_shaderTargets[GxSh_Vertex] = format.fixedFunction[GxSh_Vertex];
     }
 
     if (this->m_caps.m_shaderTargets[GxSh_Pixel] == GxShPS_ps_3_0 && this->m_caps.m_shaderTargets[GxSh_Vertex] != GxShVS_vs_3_0) {
@@ -2552,7 +2552,7 @@ int32_t CGxDeviceD3d9Ex::ICreateD3dDevice(const CGxFormat& format) {
                 this->m_d3dStereoRestore = this->m_d3dStereoEnabled;
                 this->m_caps.m_stereoAvailable = 1;
 
-                if (format.m_stereoEnabled) {
+                if (format.stereoEnabled) {
                     if (!stereoEnabled) {
                         NvAPI_Status status = NvAPI_Stereo_Enable();
 
@@ -2573,7 +2573,7 @@ int32_t CGxDeviceD3d9Ex::ICreateD3dDevice(const CGxFormat& format) {
         }
     }
 
-    bool hwTnL = format.m_hwTnL;
+    bool hwTnL = format.hwTnL;
 
     if (hwTnL && !(this->m_d3dCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT)) {
         hwTnL = false;
@@ -3033,7 +3033,7 @@ void CGxDeviceD3d9Ex::ScenePresent() {
         this->ISceneEnd();
         this->ICursorDraw();
 
-        if (this->m_format.m_fixLag) {
+        if (this->m_format.fixLag) {
             if (this->m_eventQuery) {
                 this->m_eventQuery->Issue(D3DISSUE_END);
 
@@ -3173,20 +3173,20 @@ void CGxDeviceD3d9Ex::IReleaseD3dShaders(int32_t freeShaders) {
     TSHashTable<CGxShader, HASHKEY_STRI>& pixelShaders = this->m_shaderList[GxSh_Pixel];
 
     for (CGxShader* shader = pixelShaders.m_fulllist.Head(); shader; shader = pixelShaders.m_fulllist.Next(shader)) {
-        if (shader->m_apiSpecific) {
-            static_cast<LPDIRECT3DPIXELSHADER9>(shader->m_apiSpecific)->Release();
-            shader->m_apiSpecific = nullptr;
-            shader->m_loaded = 0;
+        if (shader->apiSpecific) {
+            static_cast<LPDIRECT3DPIXELSHADER9>(shader->apiSpecific)->Release();
+            shader->apiSpecific = nullptr;
+            shader->loaded = 0;
         }
     }
 
     TSHashTable<CGxShader, HASHKEY_STRI>& vertexShaders = this->m_shaderList[GxSh_Vertex];
 
     for (CGxShader* shader = vertexShaders.m_fulllist.Head(); shader; shader = vertexShaders.m_fulllist.Next(shader)) {
-        if (shader->m_apiSpecific) {
-            static_cast<LPDIRECT3DVERTEXSHADER9>(shader->m_apiSpecific)->Release();
-            shader->m_apiSpecific = nullptr;
-            shader->m_loaded = 0;
+        if (shader->apiSpecific) {
+            static_cast<LPDIRECT3DVERTEXSHADER9>(shader->apiSpecific)->Release();
+            shader->apiSpecific = nullptr;
+            shader->loaded = 0;
         }
     }
 }
@@ -3469,7 +3469,7 @@ void CGxDeviceD3d9Ex::ICreateReadbackSurface() {
     const CRect& window = this->DeviceDefWindow();
     D3DFORMAT format;
 
-    if (this->m_format.m_window) {
+    if (this->m_format.window) {
         D3DDISPLAYMODE displayMode;
 
         if (SUCCEEDED(this->m_d3d->GetAdapterDisplayMode(0, &displayMode))) {
@@ -3478,7 +3478,7 @@ void CGxDeviceD3d9Ex::ICreateReadbackSurface() {
             format = this->m_desktopDisplayMode.Format;
         }
     } else {
-        format = s_GxFormatToD3dFormat[this->m_format.m_colorFormat];
+        format = s_GxFormatToD3dFormat[this->m_format.colorFormat];
     }
 
     this->m_d3dDevice->CreateRenderTarget(static_cast<UINT>(window.maxX - window.minX), static_cast<UINT>(window.maxY - window.minY), format, D3DMULTISAMPLE_NONE, 0, TRUE, &this->m_surface3B44, nullptr);
@@ -3540,7 +3540,7 @@ void CGxDeviceD3d9Ex::DeviceSetRenderTarget(EGxBuffer buffer, CGxTex* texture, u
     this->m_d3dDevice->SetRenderTarget(0, colorSurface);
     this->m_d3dDevice->SetDepthStencilSurface(depthSurface);
 
-    GxXformSetViewport(this->m_viewport.m_x.m_l, this->m_viewport.m_x.m_h, this->m_viewport.m_y.m_l, this->m_viewport.m_y.m_h, this->m_viewport.m_z.m_l, this->m_viewport.m_z.m_h);
+    GxXformSetViewport(this->m_viewport.x.l, this->m_viewport.x.h, this->m_viewport.y.l, this->m_viewport.y.h, this->m_viewport.z.l, this->m_viewport.z.h);
 
     this->m_viewportDirty = 1;
     this->m_scissorRectDirty = 1;
@@ -3627,7 +3627,7 @@ void CGxDeviceD3d9Ex::DeviceReadPixels(CiRect& rect, TSGrowableArray<CImVector>&
     LPDIRECT3DSURFACE9 surface = nullptr;
     HRESULT result;
 
-    if (this->m_format.m_multisampleCount < 2) {
+    if (this->m_format.multisampleCount < 2) {
         result = this->m_d3dDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &surface);
     } else {
         RECT sourceRect = { rect.minX, rect.minY, static_cast<LONG>(width), static_cast<LONG>(height) };
@@ -3837,15 +3837,15 @@ int32_t CGxDeviceD3d9Ex::TexStretch(CGxTex* dest, const CiRect* destRect, const 
 // VERIFY: fcffbd1c auto
 // OFFSET: 0x006A5D50
 void CGxDeviceD3d9Ex::IShaderReload(CGxShader* shader, const char* path, const char* name) {
-    switch (shader->m_target) {
+    switch (shader->target) {
         case GxSh_Vertex:
-            if (shader->m_refCount == 1) {
-                if (shader->m_apiSpecific) {
-                    static_cast<LPDIRECT3DVERTEXSHADER9>(shader->m_apiSpecific)->Release();
-                    shader->m_apiSpecific = nullptr;
+            if (shader->refCount == 1) {
+                if (shader->apiSpecific) {
+                    static_cast<LPDIRECT3DVERTEXSHADER9>(shader->apiSpecific)->Release();
+                    shader->apiSpecific = nullptr;
                 }
 
-                shader->m_loaded = 0;
+                shader->loaded = 0;
             }
 
             this->IShaderLoad(&shader, GxSh_Vertex, path, name, 1);
@@ -3853,13 +3853,13 @@ void CGxDeviceD3d9Ex::IShaderReload(CGxShader* shader, const char* path, const c
             break;
 
         case GxSh_Pixel:
-            if (shader->m_refCount == 1) {
-                if (shader->m_apiSpecific) {
-                    static_cast<LPDIRECT3DPIXELSHADER9>(shader->m_apiSpecific)->Release();
-                    shader->m_apiSpecific = nullptr;
+            if (shader->refCount == 1) {
+                if (shader->apiSpecific) {
+                    static_cast<LPDIRECT3DPIXELSHADER9>(shader->apiSpecific)->Release();
+                    shader->apiSpecific = nullptr;
                 }
 
-                shader->m_loaded = 0;
+                shader->loaded = 0;
             }
 
             this->IShaderLoad(&shader, GxSh_Pixel, path, name, 1);
@@ -4239,7 +4239,7 @@ void CGxDeviceD3d9Ex::ITexTakeD3dTexture(CGxTex* dest, CGxTex* source) {
 // OFFSET: 0x006A6730
 void CGxDeviceD3d9Ex::ITexUnlinkBound() {
     for (uint32_t i = GxRs_Texture0; i <= GxRs_Texture15; i++) {
-        CGxTex* texId = static_cast<CGxTex*>(this->m_appRenderStates[i].m_value.m_data.p);
+        CGxTex* texId = static_cast<CGxTex*>(this->m_appRenderStates[i].mValue.m_data.p);
 
         if (texId && !texId->m_flags.m_renderTarget) {
             texId->m_link2.Unlink();
@@ -4336,7 +4336,7 @@ int32_t CGxDeviceD3d9Ex::ITexEvictFor(CGxTex* texId, uint32_t size) {
 // OFFSET: 0x006A6D20
 void CGxDeviceD3d9Ex::ITexLinkBound() {
     for (uint32_t i = GxRs_Texture0; i <= GxRs_Texture15; i++) {
-        CGxTex* texId = static_cast<CGxTex*>(this->m_appRenderStates[i].m_value.m_data.p);
+        CGxTex* texId = static_cast<CGxTex*>(this->m_appRenderStates[i].mValue.m_data.p);
 
         if (texId && !texId->m_flags.m_renderTarget && texId->m_apiSpecificData) {
             texId->m_lastUsedFrame = this->m_frameCount;

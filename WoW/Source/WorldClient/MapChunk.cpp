@@ -745,12 +745,12 @@ void CMapChunk::GetLiquidBounds(CAaBox& box) const {
     CChunkLiquid* liquid = const_cast<CMapChunk*>(this)->liquidsList.Head();
 
     if (liquid) {
-        box.t.z = liquid->m_height.m_h;
-        box.b.z = liquid->m_height.m_l;
+        box.t.z = liquid->m_height.h;
+        box.b.z = liquid->m_height.l;
 
         do {
-            box.t.z = liquid->m_height.m_h >= box.t.z ? liquid->m_height.m_h : box.t.z;
-            box.b.z = liquid->m_height.m_l <= box.b.z ? liquid->m_height.m_l : box.b.z;
+            box.t.z = liquid->m_height.h >= box.t.z ? liquid->m_height.h : box.t.z;
+            box.b.z = liquid->m_height.l <= box.b.z ? liquid->m_height.l : box.b.z;
             liquid = const_cast<CMapChunk*>(this)->liquidsList.Next(liquid);
         } while (liquid);
     }
@@ -890,7 +890,7 @@ void CMapChunk::CullAndBucketChunk() {
         liquid->GetAaBox(box);
 
         if (!CWorldScene::FrustumCull(&box)) {
-            corner.z = (camZ <= liquid->m_height.m_h ? camZ : liquid->m_height.m_h) < liquid->m_height.m_l ? liquid->m_height.m_l : (camZ > liquid->m_height.m_h ? liquid->m_height.m_h : camZ);
+            corner.z = (camZ <= liquid->m_height.h ? camZ : liquid->m_height.h) < liquid->m_height.l ? liquid->m_height.l : (camZ > liquid->m_height.h ? liquid->m_height.h : camZ);
             CWorldScene::AddToDistanceBucket(liquid, corner);
         }
     }

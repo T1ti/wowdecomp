@@ -56,13 +56,13 @@ class CParticleMat {
         DEFAULT = 7,
     };
 
-    /* 0000 */ uint32_t m_blendMode;
-    /* 0004 */ uint32_t m_flags;
+    /* 0000 */ uint32_t blendMode;
+    /* 0004 */ uint32_t flags;
 };
 
 struct CSortableParticleRecord {
-    /* 0000 */ float m_depth;
-    /* 0004 */ CParticle2* m_particle;
+    /* 0000 */ float depth;
+    /* 0004 */ CParticle2* particle;
 };
 
 class CSortableParticleQueue : public CPriorityQ<CSortableParticleRecord> {
@@ -142,31 +142,31 @@ class CParticleEmitter2 {
     };
 
     struct Params {
-        /* 0000 */ PARTICLE_TYPE m_particleType;
-        /* 0004 */ float m_emissionRate;
-        /* 0008 */ float m_emissionRateVariation;
-        /* 000C */ float m_life;
-        /* 0010 */ float m_lifeVariation;
-        /* 0014 */ float m_tailLength;
-        /* 0018 */ float m_speed;
-        /* 001C */ float m_gravity;
-        /* 0020 */ float m_variation;
-        /* 0024 */ float m_zsource;
-        /* 0028 */ float m_initialSpin;
-        /* 002C */ float m_initialSpinVariation;
-        /* 0030 */ float m_spin;
-        /* 0034 */ float m_spinVariation;
-        /* 0038 */ CParticleMat m_material; // Same blend/flag pair accepted by SetMaterial.
+        /* 0000 */ PARTICLE_TYPE particleType;
+        /* 0004 */ float emissionRate;
+        /* 0008 */ float emissionRateVariation;
+        /* 000C */ float life;
+        /* 0010 */ float lifeVariation;
+        /* 0014 */ float tailLength;
+        /* 0018 */ float speed;
+        /* 001C */ float gravity;
+        /* 0020 */ float variation;
+        /* 0024 */ float zsource;
+        /* 0028 */ float initialSpin;
+        /* 002C */ float initialSpinVariation;
+        /* 0030 */ float spin;
+        /* 0034 */ float spinVariation;
+        /* 0038 */ CParticleMat material; // Same blend/flag pair accepted by SetMaterial.
         /* 0040 */ const M2PartTrack<C3Vector>* colorTrack;
-        /* 0044 */ const M2PartTrack<fixed16>* m_alphaTrack;
-        /* 0048 */ const M2PartTrack<C2Vector>* m_scaleTrack;
-        /* 004C */ float m_scaleVariationX;
-        /* 0050 */ float m_scaleVariationY;
-        /* 0054 */ const M2PartTrack<uint16_t>* m_headCellTrack;
-        /* 0058 */ const M2PartTrack<uint16_t>* m_tailCellTrack;
-        /* 005C */ C3Vector m_replacementColors [3];
-        /* 0080 */ float m_simpleMidTime;
-        /* 0084 */ SimpleKey* m_simpleKeys;
+        /* 0044 */ const M2PartTrack<fixed16>* alphaTrack;
+        /* 0048 */ const M2PartTrack<C2Vector>* scaleTrack;
+        /* 004C */ float scaleVariationX;
+        /* 0050 */ float scaleVariationY;
+        /* 0054 */ const M2PartTrack<uint16_t>* headCellTrack;
+        /* 0058 */ const M2PartTrack<uint16_t>* tailCellTrack;
+        /* 005C */ C3Vector replacementColors [3];
+        /* 0080 */ float simpleMidTime;
+        /* 0084 */ SimpleKey* simpleKeys;
 
         Params();
     };
@@ -284,7 +284,7 @@ class CParticleEmitter2 {
     CM2Model* GetParticleModelInternal(uint32_t& index);
     void GetReplacementColors(CImVector& color0, CImVector& color1, CImVector& color2) const;
     bool IsModelEmitter() const {
-        return this->m_particle.m_particleType == PT_MODEL;
+        return this->m_particle.particleType == PT_MODEL;
     }
     BOOL HasLiveParticles();
     void InternalUpdate(float deltaTime, int32_t child);

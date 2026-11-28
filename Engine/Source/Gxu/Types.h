@@ -61,22 +61,22 @@ struct GRADIENTINFO {
 };
 
 struct GXUFONTHYPERLINKINFO {
-    /* 0000 */ float m_lineHeight;
-    /* 0004 */ float m_indentation;
-    /* 0008 */ float m_baseLineHeight;
-    /* 000C */ float m_right;
-    /* 0010 */ const char* m_linkData;
-    /* 0014 */ uint32_t m_linkDataLength;
-    /* 0018 */ const char* m_linkText;
-    /* 001C */ uint32_t m_linkTextLength;
-    /* 0020 */ const char* m_colorCode;
-    /* 0024 */ uint32_t m_colorCodeLength;
+    /* 0000 */ float lineHeight;
+    /* 0004 */ float indentation;
+    /* 0008 */ float baseLineHeight;
+    /* 000C */ float right;
+    /* 0010 */ const char* linkData;
+    /* 0014 */ uint32_t linkDataLength;
+    /* 0018 */ const char* linkText;
+    /* 001C */ uint32_t linkTextLength;
+    /* 0020 */ const char* colorCode;
+    /* 0024 */ uint32_t colorCodeLength;
 
     GXUFONTHYPERLINKINFO();
 };
 
 struct HFACE__ {
-    /* 0000 */ int32_t m_unused;
+    /* 0000 */ int32_t unused;
 };
 
 typedef HFACE__* HFACE;

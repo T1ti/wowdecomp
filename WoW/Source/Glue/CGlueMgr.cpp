@@ -653,12 +653,12 @@ void CGlueMgr::ProcessAgreements(CGlueMgr::Agreements* agreements) {
 // VERIFY: fbc4fd55 auto
 // OFFSET: 0x004D8860
 void CGlueMgr::HandleDisplaySizeChanged(const CSizeEvent& event) {
-    if (CGlueMgr::m_screenWidth > 0 && CGlueMgr::m_screenWidth == event.m_data.m_w && CGlueMgr::m_screenHeight > 0 && CGlueMgr::m_screenHeight == event.m_data.m_h) {
+    if (CGlueMgr::m_screenWidth > 0 && CGlueMgr::m_screenWidth == event.m_data.w && CGlueMgr::m_screenHeight > 0 && CGlueMgr::m_screenHeight == event.m_data.h) {
         return;
     }
 
-    CGlueMgr::m_screenWidth = event.m_data.m_w;
-    CGlueMgr::m_screenHeight = event.m_data.m_h;
+    CGlueMgr::m_screenWidth = event.m_data.w;
+    CGlueMgr::m_screenHeight = event.m_data.h;
 
     float aspect = Screen::GetAspectRatio();
     CSimpleFrame* glueParent = static_cast<CSimpleFrame*>(CScriptObject::GetScriptObjectByName("GlueParent", CSimpleFrame::GetObjectType()));
@@ -1079,8 +1079,8 @@ void CGlueMgr::Initialize() {
     g_theGxDevicePtr->CapsWindowSize(rect);
 
     CSizeEvent event;
-    event.m_data.m_w = static_cast<int32_t>(rect.maxX - rect.minX);
-    event.m_data.m_h = static_cast<int32_t>(rect.maxY - rect.minY);
+    event.m_data.w = static_cast<int32_t>(rect.maxX - rect.minX);
+    event.m_data.h = static_cast<int32_t>(rect.maxY - rect.minY);
     CGlueMgr::HandleDisplaySizeChanged(event);
 
     FrameXML_RegisterFactory("ModelFFX", CSimpleModelFFX::Create, false);

@@ -561,7 +561,7 @@ bool DayNight::LightQE::HasHigherPriority(const LightQE& a, const LightQE& b) {
         return b.m_key <= a.m_key;
     }
 
-    return (*b.m_light)->m_gameFalloff.m_l <= (*a.m_light)->m_gameFalloff.m_l;
+    return (*b.m_light)->m_gameFalloff.l <= (*a.m_light)->m_gameFalloff.l;
 }
 
 // VERIFY: 464db582 auto
@@ -960,10 +960,10 @@ void DayNight::InitSunGlare() {
     DayNight::g_sunGlare.m_enable = 1;
     DayNight::g_sunGlare.m_skipOcclusionOnce = 1;
     DayNight::g_sunGlare.m_fadeInRate = 4.0f;
-    DayNight::g_sunGlare.m_alphaRange.m_l = 0.5f;
-    DayNight::g_sunGlare.m_alphaRange.m_h = 1.0f;
-    DayNight::g_sunGlare.m_scaleRange.m_l = 3.0f;
-    DayNight::g_sunGlare.m_scaleRange.m_h = 20.0f;
+    DayNight::g_sunGlare.m_alphaRange.l = 0.5f;
+    DayNight::g_sunGlare.m_alphaRange.h = 1.0f;
+    DayNight::g_sunGlare.m_scaleRange.l = 3.0f;
+    DayNight::g_sunGlare.m_scaleRange.h = 20.0f;
     DayNight::g_sunGlare.m_minDot = 0.7f;
     DayNight::g_sunGlare.m_screenGlow = 0.0f;
     DayNight::g_sunGlare.m_alphaCurve[0].m_time = 0.27083334f;
@@ -986,10 +986,10 @@ void DayNight::InitMoonGlare() {
     DayNight::g_moonGlare.m_enable = 1;
     DayNight::g_moonGlare.m_skipOcclusionOnce = 1;
     DayNight::g_moonGlare.m_fadeInRate = 3.030303f;
-    DayNight::g_moonGlare.m_alphaRange.m_l = 0.1f;
-    DayNight::g_moonGlare.m_alphaRange.m_h = 1.0f;
-    DayNight::g_moonGlare.m_scaleRange.m_l = 1.0f;
-    DayNight::g_moonGlare.m_scaleRange.m_h = 1.0f;
+    DayNight::g_moonGlare.m_alphaRange.l = 0.1f;
+    DayNight::g_moonGlare.m_alphaRange.h = 1.0f;
+    DayNight::g_moonGlare.m_scaleRange.l = 1.0f;
+    DayNight::g_moonGlare.m_scaleRange.h = 1.0f;
     DayNight::g_moonGlare.m_minDot = 0.7f;
     DayNight::g_moonGlare.m_alphaCurve[0].m_time = 0.083333336f;
     DayNight::g_moonGlare.m_alphaCurve[0].m_value = 1.0f;
@@ -1058,8 +1058,8 @@ void DayNight::BlendAreaLight(CurrentLight* dst, const LightRec* light, int32_t 
     float distance = sqrt(dx * dx + dz * dz + dy * dy);
     float weight = 1.0f;
 
-    if (light->m_gameFalloff.m_l < distance) {
-        float fade = 1.0f - (distance - light->m_gameFalloff.m_l) / (light->m_gameFalloff.m_h - light->m_gameFalloff.m_l);
+    if (light->m_gameFalloff.l < distance) {
+        float fade = 1.0f - (distance - light->m_gameFalloff.l) / (light->m_gameFalloff.h - light->m_gameFalloff.l);
         weight = fade >= 0.0f ? fade : 0.0f;
     }
 
@@ -1222,9 +1222,9 @@ void DayNight::SetPlanets() {
     planets.m_moon.m_position.y = y * scale + info.m_cameraPos.y;
     planets.m_moon.m_position.z = cosTheta * scale + info.m_cameraPos.z;
     planets.m_moon.m_scale = DayNight::InterpTable(s_moonScale, 4, info.m_dayProgression) * planets.m_moon.m_baseScale;
-    DayNight::g_moonGlare.m_scaleRange.m_l = planets.m_moon.m_scale;
+    DayNight::g_moonGlare.m_scaleRange.l = planets.m_moon.m_scale;
     DayNight::g_moonGlare.m_position = planets.m_moon.m_position;
-    DayNight::g_moonGlare.m_scaleRange.m_h = planets.m_moon.m_scale;
+    DayNight::g_moonGlare.m_scaleRange.h = planets.m_moon.m_scale;
 
     int32_t day = CMath::fint_(info.m_day * 65536.0f - 0.5f);
     int32_t progression = CMath::fint_(info.m_dayProgression * 65536.0f - 0.5f);
@@ -1778,12 +1778,12 @@ void DayNight::RenderSky(CPortalView* view) {
         return;
     }
 
-    float minX = g_theGxDevicePtr->m_viewport.m_x.m_l;
-    float maxX = g_theGxDevicePtr->m_viewport.m_x.m_h;
-    float minY = g_theGxDevicePtr->m_viewport.m_y.m_l;
-    float maxY = g_theGxDevicePtr->m_viewport.m_y.m_h;
-    float minZ = g_theGxDevicePtr->m_viewport.m_z.m_l;
-    float maxZ = g_theGxDevicePtr->m_viewport.m_z.m_h;
+    float minX = g_theGxDevicePtr->m_viewport.x.l;
+    float maxX = g_theGxDevicePtr->m_viewport.x.h;
+    float minY = g_theGxDevicePtr->m_viewport.y.l;
+    float maxY = g_theGxDevicePtr->m_viewport.y.h;
+    float minZ = g_theGxDevicePtr->m_viewport.z.l;
+    float maxZ = g_theGxDevicePtr->m_viewport.z.h;
 
     CRect screen;
     screen.minY = minY;
@@ -1995,7 +1995,7 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
         for (uint32_t i = 1; i < DayNight::g_areaLights.m_count; i++) {
             const LightRec** areaLight = &DayNight::g_areaLights.m_data[i];
 
-            if (s_useZoneLights && (*areaLight)->m_gameFalloff.m_h < 3.0f) {
+            if (s_useZoneLights && (*areaLight)->m_gameFalloff.h < 3.0f) {
                 continue;
             }
 
@@ -2005,7 +2005,7 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
             float dz = DayNight::g_dnInfo.m_lightRefPos.z - position.z;
             float distanceSq = dx * dx + dz * dz + dy * dy;
 
-            if ((*areaLight)->m_gameFalloff.m_h * (*areaLight)->m_gameFalloff.m_h > distanceSq) {
+            if ((*areaLight)->m_gameFalloff.h * (*areaLight)->m_gameFalloff.h > distanceSq) {
                 LightQE entry;
                 entry.m_key = distanceSq;
                 entry.m_light = areaLight;
@@ -2042,7 +2042,7 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
             float dy = DayNight::g_dnInfo.m_lightRefPos.y - overrideLight->m_gameCoords[1];
             float dz = DayNight::g_dnInfo.m_lightRefPos.z - overrideLight->m_gameCoords[2];
 
-            if (overrideLight->m_gameFalloff.m_h * overrideLight->m_gameFalloff.m_h > dx * dx + dy * dy + dz * dz) {
+            if (overrideLight->m_gameFalloff.h * overrideLight->m_gameFalloff.h > dx * dx + dy * dy + dz * dz) {
                 DayNight::BlendAreaLight(light, overrideLight, underwater, override->m_fade);
             }
         }
@@ -2932,8 +2932,8 @@ void DayNight::DNGlare::Update(float deltaSec) {
     }
 
     float t = (dot - this->m_minDot) / (1.0f - this->m_minDot);
-    this->m_scale = ((this->m_scaleRange.m_h - this->m_scaleRange.m_l) * t + this->m_scaleRange.m_l) * this->m_baseScale;
-    this->m_color.a = static_cast<uint8_t>((t * (this->m_alphaRange.m_h - this->m_alphaRange.m_l) + this->m_alphaRange.m_l) * this->m_fade * (this->m_color.a * ONE_OVER_255) * 255.0f);
+    this->m_scale = ((this->m_scaleRange.h - this->m_scaleRange.l) * t + this->m_scaleRange.l) * this->m_baseScale;
+    this->m_color.a = static_cast<uint8_t>((t * (this->m_alphaRange.h - this->m_alphaRange.l) + this->m_alphaRange.l) * this->m_fade * (this->m_color.a * ONE_OVER_255) * 255.0f);
     this->m_screenGlow = pow(dot, s_glarePower) * this->m_fade;
 }
 
@@ -3195,8 +3195,8 @@ void DayNight::AddLightOverride(int32_t lightId, int32_t overrideId, uint32_t du
     rec->m_gameCoords[0] = light->m_gameCoords[0];
     rec->m_gameCoords[1] = light->m_gameCoords[1];
     rec->m_gameCoords[2] = light->m_gameCoords[2];
-    rec->m_gameFalloff.m_l = light->m_gameFalloff.m_l;
-    rec->m_gameFalloff.m_h = light->m_gameFalloff.m_h;
+    rec->m_gameFalloff.l = light->m_gameFalloff.l;
+    rec->m_gameFalloff.h = light->m_gameFalloff.h;
 
     AreaLightOverride* entry = s_areaLightOverrides.New();
 

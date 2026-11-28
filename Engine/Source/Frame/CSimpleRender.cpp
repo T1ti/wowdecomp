@@ -846,7 +846,7 @@ void CSimpleRender::DrawBatch(CRenderBatch* batch) {
     }
 
     for (RENDERCALLBACKNODE* node = batch->m_callbacks.Head(); !TSList<RENDERCALLBACKNODE, TSGetLink<RENDERCALLBACKNODE> >::IsEnd(node); node = node->RawNext()) {
-        node->m_callback(node->m_param);
+        node->m_callback(node->param);
     }
 }
 

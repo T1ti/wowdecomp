@@ -74,9 +74,9 @@ int32_t M2SkinFileWrite(const char* filename, const M2SkinProfile& skin, CStatus
 // TOOL: 0.5.3 ModelDataToBin 0x0078B5A0 counterpart. The header is built in a local copy (section writers patch its M2Arrays) and
 // copied over the reserved block at offset 0 once every array is out, since appending may move m_out's storage.
 int32_t M2DataToBin(const M2Data& data, TSGrowableArray<uint8_t>& out, CStatus* status) {
-    if (data.m_magic != M2Data::MAGIC || data.m_version != M2Data::VERSION) {
+    if (data.magic != M2Data::MAGIC || data.version != M2Data::VERSION) {
         if (status) {
-            status->Add(STATUS_ERROR, "M2DataToBin: unsupported model version 0x%X", data.m_version);
+            status->Add(STATUS_ERROR, "M2DataToBin: unsupported model version 0x%X", data.version);
         }
 
         return 0;
@@ -107,7 +107,7 @@ int32_t M2DataToBin(const M2Data& data, TSGrowableArray<uint8_t>& out, CStatus* 
     writer.WriteParticles(header, data);
 
     // Runtime-only flag bits (M2Data::RUNTIME_ALLOCATION_MASK) are set by M2Init when it allocates combos; never write them.
-    header.m_flags &= ~M2Data::RUNTIME_ALLOCATION_MASK;
+    header.flags &= ~M2Data::RUNTIME_ALLOCATION_MASK;
     memcpy(out.m_data, &header, sizeof(header));
 
     return 1;
@@ -198,17 +198,17 @@ void CM2Writer::WriteHeader(const M2Data& data) {
 
 void CM2Writer::WriteName(M2Data& header, const M2Data& data) {
     // The name is a NUL-terminated char array (m_count includes the terminator).
-    this->WriteArray(header.m_name, data.m_name);
+    this->WriteArray(header.name, data.name);
 }
 
 void CM2Writer::WriteLoops(M2Data& header, const M2Data& data) {
-    this->WriteArray(header.m_loops, data.m_loops);
+    this->WriteArray(header.loops, data.loops);
 }
 
 void CM2Writer::WriteSequences(M2Data& header, const M2Data& data) {
     // M2Sequence and the id lookup are flat.
-    this->WriteArray(header.m_sequences, data.m_sequences);
-    this->WriteArray(header.m_sequenceIdxHashById, data.m_sequenceIdxHashById);
+    this->WriteArray(header.sequences, data.sequences);
+    this->WriteArray(header.sequenceIdxHashById, data.sequenceIdxHashById);
 }
 
 void CM2Writer::WriteBones(M2Data& header, const M2Data& data) {
@@ -216,71 +216,71 @@ void CM2Writer::WriteBones(M2Data& header, const M2Data& data) {
     // tracks went through WriteTrack first (tracks before elements, so the copies carry final offsets).
     header.bones.count = 0;
     header.bones.offset = 0;
-    this->WriteArray(header.m_boneIndicesById, data.m_boneIndicesById);
+    this->WriteArray(header.boneIndicesById, data.boneIndicesById);
 }
 
 void CM2Writer::WriteVertices(M2Data& header, const M2Data& data) {
-    this->WriteArray(header.m_vertices, data.m_vertices);
+    this->WriteArray(header.vertices, data.vertices);
 }
 
 void CM2Writer::WriteColors(M2Data& header, const M2Data& data) {
     // TODO: M2Color is two tracks (color, alpha); same element-copy scheme as WriteBones.
-    header.m_colors.count = 0;
-    header.m_colors.offset = 0;
+    header.colors.count = 0;
+    header.colors.offset = 0;
 }
 
 void CM2Writer::WriteTextures(M2Data& header, const M2Data& data) {
     // TODO: M2Texture carries its file name as an M2Array<char>; write the names, then the texture array.
     header.textures.count = 0;
     header.textures.offset = 0;
-    this->WriteArray(header.m_textureIndicesById, data.m_textureIndicesById);
+    this->WriteArray(header.textureIndicesById, data.textureIndicesById);
 }
 
 void CM2Writer::WriteTextureWeights(M2Data& header, const M2Data& data) {
     // TODO: M2TextureWeight is one fixed16 track.
-    header.m_textureWeights.count = 0;
-    header.m_textureWeights.offset = 0;
+    header.textureWeights.count = 0;
+    header.textureWeights.offset = 0;
 }
 
 void CM2Writer::WriteTextureTransforms(M2Data& header, const M2Data& data) {
     // TODO: M2TextureTransform is three tracks (translation, rotation, scale).
-    header.m_textureTransforms.count = 0;
-    header.m_textureTransforms.offset = 0;
+    header.textureTransforms.count = 0;
+    header.textureTransforms.offset = 0;
 }
 
 void CM2Writer::WriteMaterials(M2Data& header, const M2Data& data) {
-    this->WriteArray(header.m_materials, data.m_materials);
+    this->WriteArray(header.materials, data.materials);
 }
 
 void CM2Writer::WriteCombos(M2Data& header, const M2Data& data) {
     // Lookup tables, all flat uint16 arrays. m_textureCombinerCombos is only present with HAS_TEXTURE_COMBINER_COMBOS.
-    this->WriteArray(header.m_boneCombos, data.m_boneCombos);
-    this->WriteArray(header.m_textureCombos, data.m_textureCombos);
-    this->WriteArray(header.m_textureCoordCombos, data.m_textureCoordCombos);
-    this->WriteArray(header.m_textureWeightCombos, data.m_textureWeightCombos);
-    this->WriteArray(header.m_textureTransformCombos, data.m_textureTransformCombos);
-    this->WriteArray(header.m_textureCombinerCombos, data.m_textureCombinerCombos);
+    this->WriteArray(header.boneCombos, data.boneCombos);
+    this->WriteArray(header.textureCombos, data.textureCombos);
+    this->WriteArray(header.textureCoordCombos, data.textureCoordCombos);
+    this->WriteArray(header.textureWeightCombos, data.textureWeightCombos);
+    this->WriteArray(header.textureTransformCombos, data.textureTransformCombos);
+    this->WriteArray(header.textureCombinerCombos, data.textureCombinerCombos);
 }
 
 void CM2Writer::WriteCollision(M2Data& header, const M2Data& data) {
     // Collision mesh (MDL::WriteBinCollision counterpart): triangle indices, positions and per-face normals. The tools
     // also derive m_collisionBounds from the positions; the header copy keeps the source bounds.
-    this->WriteArray(header.m_collisionIndices, data.m_collisionIndices);
-    this->WriteArray(header.m_collisionPositions, data.m_collisionPositions);
-    this->WriteArray(header.m_collisionFaceNormals, data.m_collisionFaceNormals);
+    this->WriteArray(header.collisionIndices, data.collisionIndices);
+    this->WriteArray(header.collisionPositions, data.collisionPositions);
+    this->WriteArray(header.collisionFaceNormals, data.collisionFaceNormals);
 }
 
 void CM2Writer::WriteAttachments(M2Data& header, const M2Data& data) {
     // TODO: M2Attachment holds a visibility track.
     header.attachments.count = 0;
     header.attachments.offset = 0;
-    this->WriteArray(header.m_attachmentIndicesById, data.m_attachmentIndicesById);
+    this->WriteArray(header.attachmentIndicesById, data.attachmentIndicesById);
 }
 
 void CM2Writer::WriteEvents(M2Data& header, const M2Data& data) {
     // TODO: M2Event holds a timestamp-only track (M2TrackBase), MDL::WriteBinEventObjects counterpart.
-    header.m_events.count = 0;
-    header.m_events.offset = 0;
+    header.events.count = 0;
+    header.events.offset = 0;
 }
 
 void CM2Writer::WriteLights(M2Data& header, const M2Data& data) {
@@ -293,14 +293,14 @@ void CM2Writer::WriteCameras(M2Data& header, const M2Data& data) {
     // TODO: M2Camera holds position/target spline tracks and a roll track, MDL::WriteBinCameras counterpart.
     header.cameras.count = 0;
     header.cameras.offset = 0;
-    this->WriteArray(header.m_cameraIndicesById, data.m_cameraIndicesById);
+    this->WriteArray(header.cameraIndicesById, data.cameraIndicesById);
 }
 
 void CM2Writer::WriteRibbons(M2Data& header, const M2Data& data) {
     // TODO: M2Ribbon holds texture/material index arrays and color/alpha/height/visibility tracks,
     // MDL::WriteBinRibbonEmitters counterpart.
-    header.m_ribbons.count = 0;
-    header.m_ribbons.offset = 0;
+    header.ribbons.count = 0;
+    header.ribbons.offset = 0;
 }
 
 void CM2Writer::WriteParticles(M2Data& header, const M2Data& data) {
@@ -315,10 +315,10 @@ void CM2Writer::WriteSkinProfile(const M2SkinProfile& skin) {
     M2SkinProfile header = skin;
     uint32_t headerOffset = this->Append(&header, sizeof(header));
 
-    this->WriteArray(header.m_vertices, skin.m_vertices);
-    this->WriteArray(header.m_indices, skin.m_indices);
-    this->WriteArray(header.m_bones, skin.m_bones);
-    this->WriteArray(header.m_skinSections, skin.m_skinSections);
+    this->WriteArray(header.vertices, skin.vertices);
+    this->WriteArray(header.indices, skin.indices);
+    this->WriteArray(header.bones, skin.bones);
+    this->WriteArray(header.skinSections, skin.skinSections);
     this->WriteArray(header.batches, skin.batches);
 
     memcpy(&this->m_out.m_data[headerOffset], &header, sizeof(header));

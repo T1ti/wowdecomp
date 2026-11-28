@@ -236,12 +236,12 @@ void GxXformSetView(const C44Matrix& matrix) {
 // VERIFY: fb2b6e6c auto
 // OFFSET: 0x00408070
 void GxXformViewport(float& minX, float& maxX, float& minY, float& maxY, float& minZ, float& maxZ) {
-    minX = g_theGxDevicePtr->m_viewport.m_x.m_l;
-    maxX = g_theGxDevicePtr->m_viewport.m_x.m_h;
-    minY = g_theGxDevicePtr->m_viewport.m_y.m_l;
-    maxY = g_theGxDevicePtr->m_viewport.m_y.m_h;
-    minZ = g_theGxDevicePtr->m_viewport.m_z.m_l;
-    maxZ = g_theGxDevicePtr->m_viewport.m_z.m_h;
+    minX = g_theGxDevicePtr->m_viewport.x.l;
+    maxX = g_theGxDevicePtr->m_viewport.x.h;
+    minY = g_theGxDevicePtr->m_viewport.y.l;
+    maxY = g_theGxDevicePtr->m_viewport.y.h;
+    minZ = g_theGxDevicePtr->m_viewport.z.l;
+    maxZ = g_theGxDevicePtr->m_viewport.z.h;
 }
 
 // VERIFY: 346b4596 auto
@@ -399,7 +399,7 @@ int32_t GxTexReusable(CGxTex* texId) {
 // VERIFY: d90f6ed2 auto
 // OFFSET: 0x006815C0
 int32_t GxTexReusable(CGxTexParms& parms) {
-    return parms.m_depth == 0 && !parms.m_flags.m_generateMipMaps && !parms.m_flags.m_renderTarget && parms.m_target == GxTex_2d && parms.m_format <= GxTex_Dxt5;
+    return parms.depth == 0 && !parms.flags.m_generateMipMaps && !parms.flags.m_renderTarget && parms.target == GxTex_2d && parms.format <= GxTex_Dxt5;
 }
 
 // VERIFY: 01ea0eb4 manual
@@ -455,17 +455,17 @@ BlitFormat GxGetBlitFormat(EGxTexFormat format) {
 // VERIFY: 286a063f auto
 // OFFSET: 0x00681890
 void CGxDevice::XformSetViewport(float minX, float maxX, float minY, float maxY, float minZ, float maxZ) {
-    if (minX == this->m_viewport.m_x.m_l && maxX == this->m_viewport.m_x.m_h && minY == this->m_viewport.m_y.m_l && maxY == this->m_viewport.m_y.m_h && minZ == this->m_viewport.m_z.m_l && maxZ == this->m_viewport.m_z.m_h) {
+    if (minX == this->m_viewport.x.l && maxX == this->m_viewport.x.h && minY == this->m_viewport.y.l && maxY == this->m_viewport.y.h && minZ == this->m_viewport.z.l && maxZ == this->m_viewport.z.h) {
         return;
     }
 
     this->m_viewportDirty = 1;
-    this->m_viewport.m_x.m_l = minX;
-    this->m_viewport.m_x.m_h = maxX;
-    this->m_viewport.m_y.m_l = minY;
-    this->m_viewport.m_y.m_h = maxY;
-    this->m_viewport.m_z.m_l = minZ;
-    this->m_viewport.m_z.m_h = maxZ;
+    this->m_viewport.x.l = minX;
+    this->m_viewport.x.h = maxX;
+    this->m_viewport.y.l = minY;
+    this->m_viewport.y.h = maxY;
+    this->m_viewport.z.l = minZ;
+    this->m_viewport.z.h = maxZ;
 }
 
 // VERIFY: 08ab74c6 manual
@@ -678,7 +678,7 @@ int32_t GxTexCreate(EGxTexTarget target, uint32_t width, uint32_t height, uint32
 // VERIFY: 6866ac7c auto
 // OFFSET: 0x00681EE0
 int32_t GxTexCreate(const CGxTexParms& parms, CGxTex*& texId) {
-    return GxTexCreate(parms.m_target, parms.width, parms.height, parms.m_depth, parms.m_format, parms.m_dataFormat, parms.m_flags, parms.m_userArg, parms.m_userFunc, "", texId);
+    return GxTexCreate(parms.target, parms.width, parms.height, parms.depth, parms.format, parms.dataFormat, parms.flags, parms.userArg, parms.userFunc, "", texId);
 }
 
 // VERIFY: 83fc849d auto
@@ -833,9 +833,9 @@ void GxRsSet(EGxRenderState which, int32_t value) {
 
     CGxAppRenderState& state = g_theGxDevicePtr->m_appRenderStates[which];
 
-    if (state.m_value.m_data.p != reinterpret_cast<void*>(static_cast<intptr_t>(value))) {
+    if (state.mValue.m_data.p != reinterpret_cast<void*>(static_cast<intptr_t>(value))) {
         g_theGxDevicePtr->IRsDirty(which);
-        state.m_value.m_data.p = reinterpret_cast<void*>(static_cast<intptr_t>(value));
+        state.mValue.m_data.p = reinterpret_cast<void*>(static_cast<intptr_t>(value));
     }
 }
 
@@ -851,12 +851,12 @@ void GxRsDefault(EGxRenderState which) {
         return;
     }
 
-    int32_t value = CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates[GxRs_BlendingMode].m_value.m_data.i[0]];
+    int32_t value = CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates[GxRs_BlendingMode].mValue.m_data.i[0]];
     CGxAppRenderState& state = g_theGxDevicePtr->m_appRenderStates[GxRs_AlphaRef];
 
-    if (state.m_value.m_data.i[0] != value) {
+    if (state.mValue.m_data.i[0] != value) {
         g_theGxDevicePtr->IRsDirty(GxRs_AlphaRef);
-        state.m_value.m_data.i[0] = value;
+        state.mValue.m_data.i[0] = value;
     }
 }
 
@@ -871,9 +871,9 @@ void GxRsSet(EGxRenderState which, float value) {
 
     CGxAppRenderState& state = g_theGxDevicePtr->m_appRenderStates[which];
 
-    if (value != state.m_value.m_data.f[0]) {
+    if (value != state.mValue.m_data.f[0]) {
         g_theGxDevicePtr->IRsDirty(which);
-        state.m_value.m_data.f[0] = value;
+        state.mValue.m_data.f[0] = value;
     }
 }
 

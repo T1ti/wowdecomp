@@ -203,30 +203,30 @@ void ValidateFormatMonitor(CGxFormat& fmt) {
         { 640, 480 },
     };
 
-    int32_t width = fmt.m_size.x;
-    int32_t height = fmt.m_size.y;
+    int32_t width = fmt.size.x;
+    int32_t height = fmt.size.y;
     int32_t index = -1;
-    STORM_ASSERT(static_cast<uint32_t>(fmt.m_colorFormat) < ARRSIZE(s_formatToBpp)); // 12213: "fmt.colorFormat < ARRSIZE(s_FormatTobpp)"
-    uint32_t bpp = s_formatToBpp[fmt.m_colorFormat];
+    STORM_ASSERT(static_cast<uint32_t>(fmt.colorFormat) < ARRSIZE(s_formatToBpp)); // 12213: "fmt.colorFormat < ARRSIZE(s_FormatTobpp)"
+    uint32_t bpp = s_formatToBpp[fmt.colorFormat];
     uint32_t minRefresh = 9999;
 
     CGxMonitorMode desktop;
-    desktop.m_size.x = 0;
-    desktop.m_size.y = 0;
+    desktop.size.x = 0;
+    desktop.size.y = 0;
 
-    if (!fmt.m_window || !GxAdapterDesktopMode(desktop) || desktop.m_size.x < fmt.m_size.x || desktop.m_size.y < fmt.m_size.y) {
+    if (!fmt.window || !GxAdapterDesktopMode(desktop) || desktop.size.x < fmt.size.x || desktop.size.y < fmt.size.y) {
         while (true) {
             uint32_t i;
 
             for (i = 0; i < s_gxMonitorModes.Count(); i++) {
-                if (width == s_gxMonitorModes[i].m_size.x && height == s_gxMonitorModes[i].m_size.y) {
+                if (width == s_gxMonitorModes[i].size.x && height == s_gxMonitorModes[i].size.y) {
                     break;
                 }
             }
 
             if (i < s_gxMonitorModes.Count()) {
-                fmt.m_size.x = width;
-                fmt.m_size.y = height;
+                fmt.size.x = width;
+                fmt.size.y = height;
                 break;
             }
 
@@ -245,12 +245,12 @@ refresh:
     for (uint32_t i = 0; i < s_gxMonitorModes.Count(); i++) {
         CGxMonitorMode& mode = s_gxMonitorModes[i];
 
-        if (fmt.m_size.x == mode.m_size.x && fmt.m_size.y == mode.m_size.y && bpp == mode.m_bpp) {
-            if (mode.m_refreshRate < minRefresh) {
-                minRefresh = mode.m_refreshRate;
+        if (fmt.size.x == mode.size.x && fmt.size.y == mode.size.y && bpp == mode.bpp) {
+            if (mode.refreshRate < minRefresh) {
+                minRefresh = mode.refreshRate;
             }
 
-            if (fmt.m_refreshRate == mode.m_refreshRate) {
+            if (fmt.refreshRate == mode.refreshRate) {
                 return;
             }
         }
@@ -261,8 +261,8 @@ refresh:
         GxLog("ValidateFormatMonitor(): unable to find monitor refresh");
     }
 
-    GxLog("ValidateFormatMonitor(): invalid refresh rate %d, set to %d", fmt.m_refreshRate, minRefresh);
-    fmt.m_refreshRate = minRefresh;
+    GxLog("ValidateFormatMonitor(): invalid refresh rate %d, set to %d", fmt.refreshRate, minRefresh);
+    fmt.refreshRate = minRefresh;
 }
 
 // VERIFY: 35de767a auto
@@ -338,46 +338,46 @@ void ConsoleDeviceInitialize(const char* title, bool unused2, bool unused3) {
     ValidateFormatMonitor(s_fallbackFormat);
 
     CGxMonitorMode desktop;
-    desktop.m_size.x = 0;
-    desktop.m_size.y = 0;
+    desktop.size.x = 0;
+    desktop.size.y = 0;
 
     if (GxAdapterDesktopMode(desktop)) {
-        s_desktopFormat.m_size.x = desktop.m_size.x;
-        s_desktopFormat.m_size.y = desktop.m_size.y;
-        s_desktopFormat.m_colorFormat = desktop.m_bpp > 16 ? CGxFormat::Fmt_ArgbX888 : CGxFormat::Fmt_Rgb565;
-        s_desktopFormat.m_refreshRate = desktop.m_refreshRate;
+        s_desktopFormat.size.x = desktop.size.x;
+        s_desktopFormat.size.y = desktop.size.y;
+        s_desktopFormat.colorFormat = desktop.bpp > 16 ? CGxFormat::Fmt_ArgbX888 : CGxFormat::Fmt_Rgb565;
+        s_desktopFormat.refreshRate = desktop.refreshRate;
     }
 
     GxLog("ConsoleDeviceInitialize(): hwDetect = %d, hwChanged = %d", s_hwDetect, s_hwChanged);
 
     if (CmdLineGetBool(static_cast<CMDOPT>(CMD_RES_800x600))) {
-        s_requestedFormat.m_size.x = 800;
-        s_requestedFormat.m_size.y = 600;
+        s_requestedFormat.size.x = 800;
+        s_requestedFormat.size.y = 600;
     } else if (CmdLineGetBool(static_cast<CMDOPT>(CMD_RES_1024x768))) {
-        s_requestedFormat.m_size.x = 1024;
-        s_requestedFormat.m_size.y = 768;
+        s_requestedFormat.size.x = 1024;
+        s_requestedFormat.size.y = 768;
     } else if (CmdLineGetBool(static_cast<CMDOPT>(CMD_RES_1280x960))) {
-        s_requestedFormat.m_size.x = 1280;
-        s_requestedFormat.m_size.y = 960;
+        s_requestedFormat.size.x = 1280;
+        s_requestedFormat.size.y = 960;
     } else if (CmdLineGetBool(static_cast<CMDOPT>(CMD_RES_1280x1024))) {
-        s_requestedFormat.m_size.x = 1280;
-        s_requestedFormat.m_size.y = 1024;
+        s_requestedFormat.size.x = 1280;
+        s_requestedFormat.size.y = 1024;
     } else if (CmdLineGetBool(static_cast<CMDOPT>(CMD_RES_1600x1200))) {
-        s_requestedFormat.m_size.x = 1600;
-        s_requestedFormat.m_size.y = 1200;
+        s_requestedFormat.size.x = 1600;
+        s_requestedFormat.size.y = 1200;
     }
 
     if (s_cvFixedFunction->m_intValue) {
-        s_requestedFormat.m_fixedFunction[4] = 0;
-        s_requestedFormat.m_fixedFunction[0] = 0;
+        s_requestedFormat.fixedFunction[4] = 0;
+        s_requestedFormat.fixedFunction[0] = 0;
     }
 
     if (s_hwDetect || s_hwChanged) {
         ConsoleDetectSetDefaults(s_defaults, s_hardware);
         s_cvFixedFunction->Set("0", true, false, false, true);
         s_requestedFormat = *s_defaults.m_format;
-        s_requestedFormat.m_window = s_cvGxWindow->m_intValue != 0;
-        s_requestedFormat.m_maximize = s_cvGxMaximize->m_intValue != 0;
+        s_requestedFormat.window = s_cvGxWindow->m_intValue != 0;
+        s_requestedFormat.maximize = s_cvGxMaximize->m_intValue != 0;
         SetGxCVars(s_requestedFormat);
     }
 
@@ -407,8 +407,8 @@ void ConsoleDeviceInitialize(const char* title, bool unused2, bool unused3) {
         api = GxApi_D3d9Ex;
     }
 
-    s_requestedFormat.m_fixLag = s_cvGxFixLag->m_intValue != 0;
-    s_requestedFormat.m_hwTnL = !CmdLineGetBool(CMD_SW_TNL);
+    s_requestedFormat.fixLag = s_cvGxFixLag->m_intValue != 0;
+    s_requestedFormat.hwTnL = !CmdLineGetBool(CMD_SW_TNL);
 
     bool window = s_cvGxWindow->m_intValue != 0;
 
@@ -418,26 +418,26 @@ void ConsoleDeviceInitialize(const char* title, bool unused2, bool unused3) {
         window = true;
     }
 
-    s_requestedFormat.m_window = window;
-    s_desktopFormat.m_window = window;
+    s_requestedFormat.window = window;
+    s_desktopFormat.window = window;
 
     bool desktopTried = false;
     CGxFormat format = s_requestedFormat;
     ValidateFormatMonitor(format);
 
     for (s_device = CreateGxDevice(api, OsWindowProc, format); !s_device; s_device = CreateGxDevice(api, OsWindowProc, format)) {
-        if (format.m_multisampleCount > 1) {
-            if (format.m_multisampleCount >= 2 && format.m_multisampleCount <= 3) {
-                format.m_multisampleCount = 1;
+        if (format.multisampleCount > 1) {
+            if (format.multisampleCount >= 2 && format.multisampleCount <= 3) {
+                format.multisampleCount = 1;
             } else {
-                format.m_multisampleCount -= 2;
+                format.multisampleCount -= 2;
             }
-        } else if (format.m_colorFormat > CGxFormat::Fmt_Rgb565) {
-            if (format.m_depthFormat <= CGxFormat::Fmt_Ds160) {
-                format.m_depthFormat = format.m_colorFormat == CGxFormat::Fmt_ArgbX888 ? CGxFormat::Fmt_Ds160 : CGxFormat::Fmt_Ds320;
-                format.m_colorFormat = static_cast<CGxFormat::Format>(format.m_colorFormat - 1);
+        } else if (format.colorFormat > CGxFormat::Fmt_Rgb565) {
+            if (format.depthFormat <= CGxFormat::Fmt_Ds160) {
+                format.depthFormat = format.colorFormat == CGxFormat::Fmt_ArgbX888 ? CGxFormat::Fmt_Ds160 : CGxFormat::Fmt_Ds320;
+                format.colorFormat = static_cast<CGxFormat::Format>(format.colorFormat - 1);
             } else {
-                format.m_depthFormat = static_cast<CGxFormat::Format>(format.m_depthFormat - 1);
+                format.depthFormat = static_cast<CGxFormat::Format>(format.depthFormat - 1);
             }
         } else {
             if (desktopTried) {

@@ -954,7 +954,7 @@ void CGTooltip::OnLayerUpdate(float elapsedSec) {
     if (this->m_anchorType == ANCHOR_CURSOR) {
         float x = 0.0f;
         float y = 0.0f;
-        NDCToDDC(this->m_simpleTop->m_mousePosition.m_x, this->m_simpleTop->m_mousePosition.m_y, &x, &y);
+        NDCToDDC(this->m_simpleTop->m_mousePosition.x, this->m_simpleTop->m_mousePosition.y, &x, &y);
         float scale = 1.0f / this->m_layoutScale;
         x *= scale;
         y *= scale;
@@ -962,7 +962,7 @@ void CGTooltip::OnLayerUpdate(float elapsedSec) {
     } else if (this->m_anchorType == ANCHOR_CURSOR_RIGHT) {
         float x = 0.0f;
         float y = 0.0f;
-        NDCToDDC(this->m_simpleTop->m_mousePosition.m_x, this->m_simpleTop->m_mousePosition.m_y, &x, &y);
+        NDCToDDC(this->m_simpleTop->m_mousePosition.x, this->m_simpleTop->m_mousePosition.y, &x, &y);
         float scale = 1.0f / this->m_layoutScale;
         x *= scale;
         y *= scale;
@@ -7780,7 +7780,7 @@ void CGTooltip::SetFrameStack(bool showHidden) {
     CSimpleTop* top = CSimpleTop::s_instance;
     float x = 0.0f;
     float y = 0.0f;
-    NDCToDDC(top->m_mousePosition.m_x, top->m_mousePosition.m_y, &x, &y);
+    NDCToDDC(top->m_mousePosition.x, top->m_mousePosition.y, &x, &y);
 
     CSimpleFrame* frame = top->m_frames.Head();
 

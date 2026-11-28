@@ -930,7 +930,7 @@ void CCharacterComponent::PasteCrappyGreen(MipBits* dstMips, C2iVector& dstPos, 
     uint32_t height = srcSize.y;
 
     for (uint32_t mip = srcMipLevel; mip < srcInfo.m_mipCount; mip++) {
-        uint8_t* dst = reinterpret_cast<uint8_t*>(dstMips->m_mip[mip + dstMipOffset]) + dstStride * dstPos.y + 4 * dstPos.x;
+        uint8_t* dst = reinterpret_cast<uint8_t*>(dstMips->mip[mip + dstMipOffset]) + dstStride * dstPos.y + 4 * dstPos.x;
 
         for (uint8_t* end = dst + dstStride * height; dst < end; dst += dstStride) {
             uint32_t* pixel = reinterpret_cast<uint32_t*>(dst);
@@ -964,14 +964,14 @@ void CCharacterComponent::PasteOpaque(HTEXTURECACHE texture, const BlpPalPixel* 
 
     for (uint32_t mip = srcMipLevel; mip < srcInfo.m_mipCount; mip++) {
         const uint8_t* src = static_cast<const uint8_t*>(TextureCacheGetMip(texture, mip)) + srcPos.x + srcWidth * srcPos.y;
-        uint8_t* dst = reinterpret_cast<uint8_t*>(dstMips->m_mip[mip + dstMipOffset]) + dstStride * dstPos.y + 4 * dstPos.x;
+        uint8_t* dst = reinterpret_cast<uint8_t*>(dstMips->mip[mip + dstMipOffset]) + dstStride * dstPos.y + 4 * dstPos.x;
 
         for (const uint8_t* end = src + srcWidth * height; src < end; src += srcWidth, dst += dstStride) {
             uint32_t* pixel = reinterpret_cast<uint32_t*>(dst);
 
             for (uint32_t x = 0; x < width; x++) {
                 const BlpPalPixel& color = pal[src[x]];
-                pixel[x] = color.m_b | ((color.m_g | ((color.m_r | 0xFFFFFF00) << 8)) << 8);
+                pixel[x] = color.b | ((color.g | ((color.r | 0xFFFFFF00) << 8)) << 8);
             }
         }
 
@@ -1002,7 +1002,7 @@ void CCharacterComponent::PasteTransparent1Bit(HTEXTURECACHE texture, const BlpP
 
     for (uint32_t mip = srcMipLevel; mip < srcInfo.m_mipCount; mip++) {
         const uint8_t* src = static_cast<const uint8_t*>(TextureCacheGetMip(texture, mip));
-        uint8_t* dst = reinterpret_cast<uint8_t*>(dstMips->m_mip[mip + dstMipOffset]) + dstStride * dstPos.y + 4 * dstPos.x;
+        uint8_t* dst = reinterpret_cast<uint8_t*>(dstMips->mip[mip + dstMipOffset]) + dstStride * dstPos.y + 4 * dstPos.x;
         const uint8_t* end = src + srcWidth * height;
         const uint8_t* alpha = end;
 
@@ -1012,7 +1012,7 @@ void CCharacterComponent::PasteTransparent1Bit(HTEXTURECACHE texture, const BlpP
             for (uint32_t x = 0; x < width; x++) {
                 if ((1 << (x & 7)) & alpha[x >> 3]) {
                     const BlpPalPixel& color = pal[src[x]];
-                    pixel[x] = color.m_b | ((color.m_g | ((color.m_r | 0xFFFFFF00) << 8)) << 8);
+                    pixel[x] = color.b | ((color.g | ((color.r | 0xFFFFFF00) << 8)) << 8);
                 }
             }
         }
@@ -1043,7 +1043,7 @@ void CCharacterComponent::PasteTransparent4Bit(HTEXTURECACHE texture, const BlpP
         const uint8_t* src = static_cast<const uint8_t*>(TextureCacheGetMip(texture, mip));
         const uint8_t* end = src + srcWidth * height;
         const uint8_t* alpha = end;
-        uint8_t* dst = reinterpret_cast<uint8_t*>(dstMips->m_mip[mip + dstMipOffset]) + dstStride * dstPos.y + 4 * dstPos.x;
+        uint8_t* dst = reinterpret_cast<uint8_t*>(dstMips->mip[mip + dstMipOffset]) + dstStride * dstPos.y + 4 * dstPos.x;
 
         for (; src < end; src += srcWidth, dst += dstStride, alpha += srcWidth >> 1) {
             uint8_t* pixel = dst;
@@ -1054,9 +1054,9 @@ void CCharacterComponent::PasteTransparent4Bit(HTEXTURECACHE texture, const BlpP
                 uint32_t a = (alpha[x] & (0xF << shift)) >> shift;
                 a |= a << 4;
                 pixel[3] = 0xFF;
-                pixel[2] = ((255 - a) * pixel[2] + a * color.m_r) >> 8;
-                pixel[1] = ((255 - a) * pixel[1] + a * color.m_g) >> 8;
-                pixel[0] = ((255 - a) * pixel[0] + a * color.m_b) >> 8;
+                pixel[2] = ((255 - a) * pixel[2] + a * color.r) >> 8;
+                pixel[1] = ((255 - a) * pixel[1] + a * color.g) >> 8;
+                pixel[0] = ((255 - a) * pixel[0] + a * color.b) >> 8;
             }
         }
 
@@ -1086,7 +1086,7 @@ void CCharacterComponent::PasteTransparent8Bit(HTEXTURECACHE texture, const BlpP
         const uint8_t* src = static_cast<const uint8_t*>(TextureCacheGetMip(texture, mip));
         const uint8_t* end = src + srcWidth * height;
         const uint8_t* alpha = end;
-        uint8_t* dst = reinterpret_cast<uint8_t*>(dstMips->m_mip[mip + dstMipOffset]) + dstStride * dstPos.y + 4 * dstPos.x;
+        uint8_t* dst = reinterpret_cast<uint8_t*>(dstMips->mip[mip + dstMipOffset]) + dstStride * dstPos.y + 4 * dstPos.x;
 
         for (; src < end; src += srcWidth, alpha += srcWidth, dst += dstStride) {
             uint8_t* pixel = dst;
@@ -1095,9 +1095,9 @@ void CCharacterComponent::PasteTransparent8Bit(HTEXTURECACHE texture, const BlpP
                 const BlpPalPixel& color = pal[src[x]];
                 uint32_t a = alpha[x];
                 pixel[3] = 0xFF;
-                pixel[2] = ((255 - a) * pixel[2] + a * color.m_r) >> 8;
-                pixel[1] = ((255 - a) * pixel[1] + a * color.m_g) >> 8;
-                pixel[0] = ((255 - a) * pixel[0] + a * color.m_b) >> 8;
+                pixel[2] = ((255 - a) * pixel[2] + a * color.r) >> 8;
+                pixel[1] = ((255 - a) * pixel[1] + a * color.g) >> 8;
+                pixel[0] = ((255 - a) * pixel[0] + a * color.b) >> 8;
             }
         }
 
@@ -1127,7 +1127,7 @@ void CCharacterComponent::PasteOpaqueScale(HTEXTURECACHE texture, MipBits* dstMi
     srcPos.x >>= 1;
     srcPos.y >>= 1;
     const uint8_t* src = static_cast<const uint8_t*>(TextureCacheGetMip(texture, 0)) + srcPos.x + srcWidth * srcPos.y;
-    uint8_t* row = reinterpret_cast<uint8_t*>(dstMips->m_mip[0]) + dstStride * dstPos.y + 4 * dstPos.x;
+    uint8_t* row = reinterpret_cast<uint8_t*>(dstMips->mip[0]) + dstStride * dstPos.y + 4 * dstPos.x;
 
     for (uint32_t y = 0; y < height; y++, row += dstStride) {
         uint32_t y0 = y >> 1;
@@ -1158,15 +1158,15 @@ void CCharacterComponent::PasteOpaqueScale(HTEXTURECACHE texture, MipBits* dstMi
                     const BlpPalPixel& c10 = pal[line1[x0]];
                     const BlpPalPixel& c11 = pal[line1[x1]];
                     pixel[3] = 0xFF;
-                    pixel[2] = (c00.m_r + c01.m_r + c10.m_r + c11.m_r) >> 2;
-                    pixel[1] = (c00.m_g + c01.m_g + c10.m_g + c11.m_g) >> 2;
-                    pixel[0] = (c01.m_b + c10.m_b + c11.m_b + c00.m_b) >> 2;
+                    pixel[2] = (c00.r + c01.r + c10.r + c11.r) >> 2;
+                    pixel[1] = (c00.g + c01.g + c10.g + c11.g) >> 2;
+                    pixel[0] = (c01.b + c10.b + c11.b + c00.b) >> 2;
                 } else {
                     const BlpPalPixel& c10 = pal[line1[x0]];
                     pixel[3] = 0xFF;
-                    pixel[2] = (c00.m_r + c10.m_r) >> 1;
-                    pixel[1] = (c00.m_g + c10.m_g) >> 1;
-                    pixel[0] = (c00.m_b + c10.m_b) >> 1;
+                    pixel[2] = (c00.r + c10.r) >> 1;
+                    pixel[1] = (c00.g + c10.g) >> 1;
+                    pixel[0] = (c00.b + c10.b) >> 1;
                 }
             }
         } else {
@@ -1184,14 +1184,14 @@ void CCharacterComponent::PasteOpaqueScale(HTEXTURECACHE texture, MipBits* dstMi
                 if (x & 1) {
                     const BlpPalPixel& c01 = pal[line0[x1]];
                     pixel[3] = 0xFF;
-                    pixel[2] = (c00.m_r + c01.m_r) >> 1;
-                    pixel[1] = (c00.m_g + c01.m_g) >> 1;
-                    pixel[0] = (c00.m_b + c01.m_b) >> 1;
+                    pixel[2] = (c00.r + c01.r) >> 1;
+                    pixel[1] = (c00.g + c01.g) >> 1;
+                    pixel[0] = (c00.b + c01.b) >> 1;
                 } else {
                     pixel[3] = 0xFF;
-                    pixel[2] = c00.m_r;
-                    pixel[1] = c00.m_g;
-                    pixel[0] = c00.m_b;
+                    pixel[2] = c00.r;
+                    pixel[1] = c00.g;
+                    pixel[0] = c00.b;
                 }
             }
         }
@@ -1581,14 +1581,14 @@ static void ComputeMipLevels(MipBits* src, MipBits* dst) {
     if ((OsGetProcessorFeatures() & (OS_PROCESSOR_FEATURE_SSE | OS_PROCESSOR_FEATURE_SSE2)) == (OS_PROCESSOR_FEATURE_SSE | OS_PROCESSOR_FEATURE_SSE2)) {
         for (uint32_t level = 0; level < CCharacterComponent::s_mipLevels; level++, size >>= 1) {
             if (size < 4) {
-                CompressBlockSSE(reinterpret_cast<const uint8_t*>(src->m_mip[CCharacterComponent::s_mipLevels - 2]), 16, reinterpret_cast<uint32_t*>(dst->m_mip[level]));
+                CompressBlockSSE(reinterpret_cast<const uint8_t*>(src->mip[CCharacterComponent::s_mipLevels - 2]), 16, reinterpret_cast<uint32_t*>(dst->mip[level]));
                 continue;
             }
 
             int32_t blocks = size / 4;
             uint32_t stride = 4 * size;
-            const uint8_t* in = reinterpret_cast<const uint8_t*>(src->m_mip[level]);
-            uint32_t* out = reinterpret_cast<uint32_t*>(dst->m_mip[level]);
+            const uint8_t* in = reinterpret_cast<const uint8_t*>(src->mip[level]);
+            uint32_t* out = reinterpret_cast<uint32_t*>(dst->mip[level]);
 
             for (int32_t by = 0; by < blocks; by++) {
                 for (int32_t bx = 0; bx < blocks; bx++) {
@@ -1603,14 +1603,14 @@ static void ComputeMipLevels(MipBits* src, MipBits* dst) {
     } else {
         for (uint32_t level = 0; level < CCharacterComponent::s_mipLevels; level++, size >>= 1) {
             if (size < 4) {
-                CompressBlock(reinterpret_cast<const uint8_t*>(src->m_mip[CCharacterComponent::s_mipLevels - 2]), 16, reinterpret_cast<uint8_t*>(dst->m_mip[level]));
+                CompressBlock(reinterpret_cast<const uint8_t*>(src->mip[CCharacterComponent::s_mipLevels - 2]), 16, reinterpret_cast<uint8_t*>(dst->mip[level]));
                 continue;
             }
 
             int32_t blocks = size / 4;
             uint32_t stride = 4 * size;
-            const uint8_t* in = reinterpret_cast<const uint8_t*>(src->m_mip[level]);
-            uint8_t* out = reinterpret_cast<uint8_t*>(dst->m_mip[level]);
+            const uint8_t* in = reinterpret_cast<const uint8_t*>(src->mip[level]);
+            uint8_t* out = reinterpret_cast<uint8_t*>(dst->mip[level]);
 
             for (int32_t by = 0; by < blocks; by++) {
                 for (int32_t bx = 0; bx < blocks; bx++) {
@@ -2957,7 +2957,7 @@ void CCharacterComponent::PasteTransparent1BitScale(HTEXTURECACHE texture, MipBi
     const uint8_t* srcBase = static_cast<const uint8_t*>(TextureCacheGetMip(texture, 0));
     const uint8_t* alphaBase = srcBase + srcRowPitch * srcInfo.height;
 
-    uint8_t* dstRow = reinterpret_cast<uint8_t*>(dstMips->m_mip[0]) + dstStride * dstPos.y + 4 * dstPos.x;
+    uint8_t* dstRow = reinterpret_cast<uint8_t*>(dstMips->mip[0]) + dstStride * dstPos.y + 4 * dstPos.x;
 
     for (uint32_t y = 0; y < copyHeight; y++) {
         uint32_t y0 = y >> 1;
@@ -3003,20 +3003,20 @@ void CCharacterComponent::PasteTransparent1BitScale(HTEXTURECACHE texture, MipBi
                     uint32_t a11 = (alphaBase[(rowOff1 + x1) >> 3] & (1 << (x1 & 7))) ? 255 : 0;
 
                     a = (a00 + a10 + a01 + a11) >> 2;
-                    srcB = (p00.m_b + p01.m_b + p10.m_b + p11.m_b) >> 2;
-                    srcG = (p00.m_g + p01.m_g + p10.m_g + p11.m_g) >> 2;
-                    srcR = (p00.m_r + p01.m_r + p10.m_r + p11.m_r) >> 2;
+                    srcB = (p00.b + p01.b + p10.b + p11.b) >> 2;
+                    srcG = (p00.g + p01.g + p10.g + p11.g) >> 2;
+                    srcR = (p00.r + p01.r + p10.r + p11.r) >> 2;
                 } else {
                     a = (a00 + a10) >> 1;
-                    srcB = (p00.m_b + p10.m_b) >> 1;
-                    srcG = (p00.m_g + p10.m_g) >> 1;
-                    srcR = (p00.m_r + p10.m_r) >> 1;
+                    srcB = (p00.b + p10.b) >> 1;
+                    srcG = (p00.g + p10.g) >> 1;
+                    srcR = (p00.r + p10.r) >> 1;
                 }
 
-                dst[x].m_b = ((255 - a) * dst[x].m_b + a * srcB) >> 8;
-                dst[x].m_g = ((255 - a) * dst[x].m_g + a * srcG) >> 8;
-                dst[x].m_r = ((255 - a) * dst[x].m_r + a * srcR) >> 8;
-                dst[x].m_a = 0xFF;
+                dst[x].b = ((255 - a) * dst[x].b + a * srcB) >> 8;
+                dst[x].g = ((255 - a) * dst[x].g + a * srcG) >> 8;
+                dst[x].r = ((255 - a) * dst[x].r + a * srcR) >> 8;
+                dst[x].a = 0xFF;
             }
         } else {
             const uint8_t* row0 = srcBase + rowOff0;
@@ -3044,20 +3044,20 @@ void CCharacterComponent::PasteTransparent1BitScale(HTEXTURECACHE texture, MipBi
                     uint32_t a01 = (alphaBase[(rowOff0 + x1) >> 3] & (1 << (x1 & 7))) ? 255 : 0;
 
                     a = (a00 + a01) >> 1;
-                    srcB = (p00.m_b + p01.m_b) >> 1;
-                    srcG = (p00.m_g + p01.m_g) >> 1;
-                    srcR = (p00.m_r + p01.m_r) >> 1;
+                    srcB = (p00.b + p01.b) >> 1;
+                    srcG = (p00.g + p01.g) >> 1;
+                    srcR = (p00.r + p01.r) >> 1;
                 } else {
                     a = a00;
-                    srcB = p00.m_b;
-                    srcG = p00.m_g;
-                    srcR = p00.m_r;
+                    srcB = p00.b;
+                    srcG = p00.g;
+                    srcR = p00.r;
                 }
 
-                dst[x].m_b = ((255 - a) * dst[x].m_b + a * srcB) >> 8;
-                dst[x].m_g = ((255 - a) * dst[x].m_g + a * srcG) >> 8;
-                dst[x].m_r = ((255 - a) * dst[x].m_r + a * srcR) >> 8;
-                dst[x].m_a = 0xFF;
+                dst[x].b = ((255 - a) * dst[x].b + a * srcB) >> 8;
+                dst[x].g = ((255 - a) * dst[x].g + a * srcG) >> 8;
+                dst[x].r = ((255 - a) * dst[x].r + a * srcR) >> 8;
+                dst[x].a = 0xFF;
             }
         }
 
@@ -3095,7 +3095,7 @@ void CCharacterComponent::PasteTransparent4BitScale(HTEXTURECACHE texture, MipBi
     const uint8_t* srcBase = static_cast<const uint8_t*>(TextureCacheGetMip(texture, 0));
     const uint8_t* alphaBase = srcBase + srcRowPitch * srcInfo.height;
 
-    uint8_t* dstRow = reinterpret_cast<uint8_t*>(dstMips->m_mip[0]) + dstStride * dstPos.y + 4 * dstPos.x;
+    uint8_t* dstRow = reinterpret_cast<uint8_t*>(dstMips->mip[0]) + dstStride * dstPos.y + 4 * dstPos.x;
 
     for (uint32_t y = 0; y < copyHeight; y++) {
         uint32_t y0 = y >> 1;
@@ -3151,20 +3151,20 @@ void CCharacterComponent::PasteTransparent4BitScale(HTEXTURECACHE texture, MipBi
                     uint32_t a11 = (n11 << 4) | n11;
 
                     a = (a00 + a01 + a10 + a11) >> 2;
-                    srcB = (p00.m_b + p01.m_b + p10.m_b + p11.m_b) >> 2;
-                    srcG = (p00.m_g + p01.m_g + p10.m_g + p11.m_g) >> 2;
-                    srcR = (p00.m_r + p01.m_r + p10.m_r + p11.m_r) >> 2;
+                    srcB = (p00.b + p01.b + p10.b + p11.b) >> 2;
+                    srcG = (p00.g + p01.g + p10.g + p11.g) >> 2;
+                    srcR = (p00.r + p01.r + p10.r + p11.r) >> 2;
                 } else {
                     a = (a00 + a10) >> 1;
-                    srcB = (p00.m_b + p10.m_b) >> 1;
-                    srcG = (p00.m_g + p10.m_g) >> 1;
-                    srcR = (p00.m_r + p10.m_r) >> 1;
+                    srcB = (p00.b + p10.b) >> 1;
+                    srcG = (p00.g + p10.g) >> 1;
+                    srcR = (p00.r + p10.r) >> 1;
                 }
 
-                dst[x].m_b = ((255 - a) * dst[x].m_b + a * srcB) >> 8;
-                dst[x].m_g = ((255 - a) * dst[x].m_g + a * srcG) >> 8;
-                dst[x].m_r = ((255 - a) * dst[x].m_r + a * srcR) >> 8;
-                dst[x].m_a = 0xFF;
+                dst[x].b = ((255 - a) * dst[x].b + a * srcB) >> 8;
+                dst[x].g = ((255 - a) * dst[x].g + a * srcG) >> 8;
+                dst[x].r = ((255 - a) * dst[x].r + a * srcR) >> 8;
+                dst[x].a = 0xFF;
             }
         } else {
             const uint8_t* row0 = srcBase + rowOff0;
@@ -3198,20 +3198,20 @@ void CCharacterComponent::PasteTransparent4BitScale(HTEXTURECACHE texture, MipBi
                     uint32_t a01 = (n01 << 4) | n01;
 
                     a = (a00 + a01) >> 1;
-                    srcB = (p00.m_b + p01.m_b) >> 1;
-                    srcG = (p00.m_g + p01.m_g) >> 1;
-                    srcR = (p00.m_r + p01.m_r) >> 1;
+                    srcB = (p00.b + p01.b) >> 1;
+                    srcG = (p00.g + p01.g) >> 1;
+                    srcR = (p00.r + p01.r) >> 1;
                 } else {
                     a = a00;
-                    srcB = p00.m_b;
-                    srcG = p00.m_g;
-                    srcR = p00.m_r;
+                    srcB = p00.b;
+                    srcG = p00.g;
+                    srcR = p00.r;
                 }
 
-                dst[x].m_b = ((255 - a) * dst[x].m_b + a * srcB) >> 8;
-                dst[x].m_g = ((255 - a) * dst[x].m_g + a * srcG) >> 8;
-                dst[x].m_r = ((255 - a) * dst[x].m_r + a * srcR) >> 8;
-                dst[x].m_a = 0xFF;
+                dst[x].b = ((255 - a) * dst[x].b + a * srcB) >> 8;
+                dst[x].g = ((255 - a) * dst[x].g + a * srcG) >> 8;
+                dst[x].r = ((255 - a) * dst[x].r + a * srcR) >> 8;
+                dst[x].a = 0xFF;
             }
         }
 
@@ -3249,7 +3249,7 @@ void CCharacterComponent::PasteTransparent8BitScale(HTEXTURECACHE texture, MipBi
     const uint8_t* srcBase = static_cast<const uint8_t*>(TextureCacheGetMip(texture, 0));
     const uint8_t* alphaBase = srcBase + srcRowPitch * srcInfo.height;
 
-    uint8_t* dstRow = reinterpret_cast<uint8_t*>(dstMips->m_mip[0]) + dstStride * dstPos.y + 4 * dstPos.x;
+    uint8_t* dstRow = reinterpret_cast<uint8_t*>(dstMips->mip[0]) + dstStride * dstPos.y + 4 * dstPos.x;
 
     for (uint32_t y = 0; y < copyHeight; y++) {
         uint32_t y0 = y >> 1;
@@ -3292,20 +3292,20 @@ void CCharacterComponent::PasteTransparent8BitScale(HTEXTURECACHE texture, MipBi
                     const BlpPalPixel& p11 = pal[row1[x1]];
 
                     a = (alphaRow1[x0] + alphaRow1[x1] + alphaRow0[x0] + alphaRow0[x1]) >> 2;
-                    srcB = (p00.m_b + p01.m_b + p10.m_b + p11.m_b) >> 2;
-                    srcG = (p00.m_g + p01.m_g + p10.m_g + p11.m_g) >> 2;
-                    srcR = (p00.m_r + p01.m_r + p10.m_r + p11.m_r) >> 2;
+                    srcB = (p00.b + p01.b + p10.b + p11.b) >> 2;
+                    srcG = (p00.g + p01.g + p10.g + p11.g) >> 2;
+                    srcR = (p00.r + p01.r + p10.r + p11.r) >> 2;
                 } else {
                     a = (alphaRow1[x0] + alphaRow0[x0]) >> 1;
-                    srcB = (p00.m_b + p10.m_b) >> 1;
-                    srcG = (p00.m_g + p10.m_g) >> 1;
-                    srcR = (p00.m_r + p10.m_r) >> 1;
+                    srcB = (p00.b + p10.b) >> 1;
+                    srcG = (p00.g + p10.g) >> 1;
+                    srcR = (p00.r + p10.r) >> 1;
                 }
 
-                dst[x].m_b = ((255 - a) * dst[x].m_b + a * srcB) >> 8;
-                dst[x].m_g = ((255 - a) * dst[x].m_g + a * srcG) >> 8;
-                dst[x].m_r = ((255 - a) * dst[x].m_r + a * srcR) >> 8;
-                dst[x].m_a = 0xFF;
+                dst[x].b = ((255 - a) * dst[x].b + a * srcB) >> 8;
+                dst[x].g = ((255 - a) * dst[x].g + a * srcG) >> 8;
+                dst[x].r = ((255 - a) * dst[x].r + a * srcR) >> 8;
+                dst[x].a = 0xFF;
             }
         } else {
             const uint8_t* row0 = srcBase + rowOff0;
@@ -3331,20 +3331,20 @@ void CCharacterComponent::PasteTransparent8BitScale(HTEXTURECACHE texture, MipBi
                     const BlpPalPixel& p01 = pal[row0[x1]];
 
                     a = (alphaRow0[x0] + alphaRow0[x1]) >> 1;
-                    srcB = (p00.m_b + p01.m_b) >> 1;
-                    srcG = (p00.m_g + p01.m_g) >> 1;
-                    srcR = (p00.m_r + p01.m_r) >> 1;
+                    srcB = (p00.b + p01.b) >> 1;
+                    srcG = (p00.g + p01.g) >> 1;
+                    srcR = (p00.r + p01.r) >> 1;
                 } else {
                     a = alphaRow0[x0];
-                    srcB = p00.m_b;
-                    srcG = p00.m_g;
-                    srcR = p00.m_r;
+                    srcB = p00.b;
+                    srcG = p00.g;
+                    srcR = p00.r;
                 }
 
-                dst[x].m_b = ((255 - a) * dst[x].m_b + a * srcB) >> 8;
-                dst[x].m_g = ((255 - a) * dst[x].m_g + a * srcG) >> 8;
-                dst[x].m_r = ((255 - a) * dst[x].m_r + a * srcR) >> 8;
-                dst[x].m_a = 0xFF;
+                dst[x].b = ((255 - a) * dst[x].b + a * srcB) >> 8;
+                dst[x].g = ((255 - a) * dst[x].g + a * srcG) >> 8;
+                dst[x].r = ((255 - a) * dst[x].r + a * srcR) >> 8;
+                dst[x].a = 0xFF;
             }
         }
 
@@ -4287,7 +4287,7 @@ void CCharacterComponent::UpdateBaseTexture(EGxTexCommand command, uint32_t widt
 
             if (component->m_componentRequest) {
                 STORM_ASSERT(component->m_componentRequest->m_componentMipBits);
-                texels = component->m_componentRequest->m_componentMipBits->m_mipBits->m_mip[level];
+                texels = component->m_componentRequest->m_componentMipBits->m_mipBits->mip[level];
             } else {
                 MipBits* mipBits = s_compressedTextureBuffer;
 
@@ -4295,7 +4295,7 @@ void CCharacterComponent::UpdateBaseTexture(EGxTexCommand command, uint32_t widt
                     mipBits = CCharacterComponent::s_textureBuffer;
                 }
 
-                texels = mipBits->m_mip[level];
+                texels = mipBits->mip[level];
             }
 
             break;

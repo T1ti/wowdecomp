@@ -130,7 +130,7 @@ enum CSimpleEventType {
 };
 
 struct SIMPLEFRAMENODE : public TSLinkedNode<SIMPLEFRAMENODE> {
-    /* 0008 */ CSimpleFrame* m_frame;
+    /* 0008 */ CSimpleFrame* frame;
 };
 
 #endif

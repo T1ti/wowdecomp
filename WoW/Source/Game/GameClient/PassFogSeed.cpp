@@ -45,18 +45,18 @@ void PassFogSeed::Execute() {
     vertices[5] = 0.0f;
     vertices[6] = 4.0f;
     vertices[7] = 0.0f;
-    vertices[10] = static_cast<float>(this->m_output->m_size.x);
+    vertices[10] = static_cast<float>(this->m_output->size.x);
     vertices[11] = 4.0f;
     vertices[12] = 0.0f;
-    vertices[15] = static_cast<float>(this->m_output->m_size.x);
+    vertices[15] = static_cast<float>(this->m_output->size.x);
     vertices[16] = 3.0f;
     vertices[17] = 0.0f;
 
     FFX::Tex* input = this->m_inputs[0];
-    float invWidth = 1.0f / input->m_texSize.x;
-    float right = (input->m_size.x + 0.5f) * invWidth;
-    float invHeight = 1.0f / input->m_texSize.y;
-    float row = ((input->m_size.y + 0.5f) * invHeight - 0.5f * invHeight) / input->m_size.y * this->m_row + 0.5f * invHeight;
+    float invWidth = 1.0f / input->texSize.x;
+    float right = (input->size.x + 0.5f) * invWidth;
+    float invHeight = 1.0f / input->texSize.y;
+    float row = ((input->size.y + 0.5f) * invHeight - 0.5f * invHeight) / input->size.y * this->m_row + 0.5f * invHeight;
     float left = 0.5f * invWidth;
     vertices[3] = left;
     vertices[4] = row;
@@ -99,10 +99,10 @@ void PassFogSeed::Execute() {
     vertices[3] = 0.0f;
     vertices[4] = 3.0f;
     vertices[5] = 0.0f;
-    vertices[6] = static_cast<float>(this->m_output->m_size.x);
+    vertices[6] = static_cast<float>(this->m_output->size.x);
     vertices[7] = 3.0f;
     vertices[8] = 0.0f;
-    vertices[9] = static_cast<float>(this->m_output->m_size.x);
+    vertices[9] = static_cast<float>(this->m_output->size.x);
     vertices[10] = 0.0f;
     vertices[11] = 0.0f;
     g_theGxDevicePtr->BufUnlock(buf, 0);
@@ -115,7 +115,7 @@ void PassFogSeed::Execute() {
     g_theGxDevicePtr->Draw(&FFX::s_quadBatch, 1);
     FFX::SetupReset();
 
-    if (this->m_row < static_cast<uint32_t>(this->m_inputs[0]->m_texSize.y)) {
+    if (this->m_row < static_cast<uint32_t>(this->m_inputs[0]->texSize.y)) {
         this->m_row++;
     } else {
         this->m_row = 0;

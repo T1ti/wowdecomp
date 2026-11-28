@@ -60,12 +60,12 @@ bool IOChecksumUnit::Write(const void* buffer, int64_t offset, uint32_t count) {
 
         if (!worker->m_proc) {
             worker->m_proc = ChecksumJob;
-            worker->m_param = &job;
-            Blizzard::Lock::EventSet(worker->m_start.m_event);
+            worker->param = &job;
+            Blizzard::Lock::EventSet(worker->start.m_event);
         }
 
         result = this->m_next->Write(buffer, offset, count);
-        Blizzard::Lock::EventWaitForever(worker->m_done.m_event);
+        Blizzard::Lock::EventWaitForever(worker->done.m_event);
         System_MPQGlobals::GetWorkerPool()->Release(1, &worker);
     } else {
         result = this->m_next->Write(buffer, offset, count);

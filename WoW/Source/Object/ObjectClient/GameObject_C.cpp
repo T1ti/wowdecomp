@@ -2045,7 +2045,7 @@ void CGGameObject_C::PostInit(uint32_t time, const CClientObjCreate& create, boo
                 worldModel->WaitForLoad(nullptr);
             }
 
-            CAaBox bounds = worldModel->m_shared->m_data->m_collisionBounds.m_extent;
+            CAaBox bounds = worldModel->m_shared->m_data->collisionBounds.m_extent;
             CWorldMath::TransformAABox(this->m_matrix, bounds, this->m_worldBounds);
 
             if (this->m_baseObj->CanBeSolid()) {
@@ -2651,7 +2651,7 @@ void CGGameObject_C::UpdateWorldObject(int32_t skipEntityUpdate) {
                 model->WaitForLoad(nullptr);
             }
 
-            CAaBox bounds = model->m_shared->m_data->m_collisionBounds.m_extent;
+            CAaBox bounds = model->m_shared->m_data->collisionBounds.m_extent;
             CWorldMath::TransformAABox(this->m_matrix, bounds, this->m_worldBounds);
             box = model->GetBoundingBox();
             sphere = model->GetBoundingSphere();

@@ -500,7 +500,7 @@ void CGObject_C::UpdateWorldObject(int32_t skipEntityUpdate) {
             model->WaitForLoad(nullptr);
         }
 
-        CAaBox bounds = model->m_shared->m_data->m_collisionBounds.m_extent;
+        CAaBox bounds = model->m_shared->m_data->collisionBounds.m_extent;
         vec = C3Vector((bounds.t.x + bounds.b.x) * 0.5f, (bounds.t.y + bounds.b.y) * 0.5f, (bounds.t.z + bounds.b.z) * 0.5f);
         box = this->m_worldModel->GetBoundingBox();
         sphere = this->m_worldModel->GetBoundingSphere();
@@ -2039,7 +2039,7 @@ int32_t CGObject_C::SetCircleRenderStates() {
     }
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Add);
-    GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].m_value.m_data.i[0]]));
+    GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].mValue.m_data.i[0]]));
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_DepthWrite, 0);

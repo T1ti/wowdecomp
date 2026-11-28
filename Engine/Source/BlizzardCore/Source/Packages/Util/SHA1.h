@@ -23,9 +23,9 @@ class SHA1 {
 };
 
 struct SHA1_CONTEXT {
-    /* 0000 */ uint32_t m_state[5];
-    /* 0014 */ uint32_t m_count[2];
-    /* 001C */ uint8_t m_buffer[64];
+    /* 0000 */ uint32_t state[5];
+    /* 0014 */ uint32_t count[2];
+    /* 001C */ uint8_t buffer[64];
 };
 
 void Process(uint32_t* hash, const uint8_t* data);

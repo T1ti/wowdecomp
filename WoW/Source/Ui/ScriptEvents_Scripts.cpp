@@ -4399,7 +4399,7 @@ static FrameScript_Method s_SystemFunctions[] = {
 // OFFSET: 0x0060A120
 void SystemRegisterFunctions() {
     for (uint32_t i = 0; i < sizeof(s_SystemFunctions) / sizeof(s_SystemFunctions[0]); i++) {
-        FrameScript_RegisterFunction(s_SystemFunctions[i].m_name, s_SystemFunctions[i].m_method);
+        FrameScript_RegisterFunction(s_SystemFunctions[i].name, s_SystemFunctions[i].method);
     }
 }
 
@@ -4407,7 +4407,7 @@ void SystemRegisterFunctions() {
 // OFFSET: 0x0060A150
 void SystemUnregisterFunctions() {
     for (uint32_t i = 0; i < sizeof(s_SystemFunctions) / sizeof(s_SystemFunctions[0]); i++) {
-        FrameScript_UnregisterFunction(s_SystemFunctions[i].m_name);
+        FrameScript_UnregisterFunction(s_SystemFunctions[i].name);
     }
 }
 
@@ -4658,7 +4658,7 @@ void ScriptEventsRegisterFunctions() {
     SystemRegisterFunctions();
 
     for (uint32_t i = 0; i < sizeof(s_UnitFunctions) / sizeof(s_UnitFunctions[0]); i++) {
-        FrameScript_RegisterFunction(s_UnitFunctions[i].m_name, s_UnitFunctions[i].m_method);
+        FrameScript_RegisterFunction(s_UnitFunctions[i].name, s_UnitFunctions[i].method);
     }
 }
 
@@ -4668,7 +4668,7 @@ void ScriptEventsUnregisterFunctions() {
     SystemUnregisterFunctions();
 
     for (uint32_t i = 0; i < sizeof(s_UnitFunctions) / sizeof(s_UnitFunctions[0]); i++) {
-        FrameScript_UnregisterFunction(s_UnitFunctions[i].m_name);
+        FrameScript_UnregisterFunction(s_UnitFunctions[i].name);
     }
 
     ClearUniqueSignals();

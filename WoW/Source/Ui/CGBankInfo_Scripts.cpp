@@ -126,7 +126,7 @@ static FrameScript_Method s_ScriptFunctions[] = {
 // OFFSET: 0x0057B9E0
 void BankRegisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_ScriptFunctions) / sizeof(s_ScriptFunctions[0]); i++) {
-        FrameScript_RegisterFunction(s_ScriptFunctions[i].m_name, s_ScriptFunctions[i].m_method);
+        FrameScript_RegisterFunction(s_ScriptFunctions[i].name, s_ScriptFunctions[i].method);
     }
 }
 
@@ -134,6 +134,6 @@ void BankRegisterScriptFunctions() {
 // OFFSET: 0x0057BA10
 void BankUnregisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_ScriptFunctions) / sizeof(s_ScriptFunctions[0]); i++) {
-        FrameScript_UnregisterFunction(s_ScriptFunctions[i].m_name);
+        FrameScript_UnregisterFunction(s_ScriptFunctions[i].name);
     }
 }

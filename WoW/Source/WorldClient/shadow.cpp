@@ -514,16 +514,16 @@ void ProjectTex2dDrawShaderEffect(const CAaBox& box, const CImVector& color, uin
 
     CGxAppRenderState* states = g_theGxDevicePtr->m_appRenderStates.m_data;
 
-    if (states[GxRs_BlendingMode].m_value.m_data.i[0] == GxBlend_Mod) {
+    if (states[GxRs_BlendingMode].mValue.m_data.i[0] == GxBlend_Mod) {
         g_theGxDevicePtr->RsSet(GxRs_Texture1, ProjectTex2dGetModFadeTex());
-    } else if (!states[GxRs_Texture1].m_value.m_data.i[0]) {
+    } else if (!states[GxRs_Texture1].mValue.m_data.i[0]) {
         g_theGxDevicePtr->RsSet(GxRs_Texture1, ProjectTex2dGetAddFadeTex());
     }
 
     float savedOffset = 0.0f;
 
     if (polygonOffset != 0.0f) {
-        savedOffset = g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_PolygonOffset].m_value.m_data.f[0];
+        savedOffset = g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_PolygonOffset].mValue.m_data.f[0];
         GxRsSet(GxRs_PolygonOffset, (polygonOffset + polygonOffset) * 3.0518044e-05f);
     }
 
@@ -623,11 +623,11 @@ static void ProjectTexRender2d(const CAaBox& box, const CImVector& color, uint32
     g_theGxDevicePtr->RsPush();
     CGxAppRenderState* states = g_theGxDevicePtr->m_appRenderStates.m_data;
 
-    if (states[GxRs_BlendingMode].m_value.m_data.i[0] == GxBlend_Mod) {
+    if (states[GxRs_BlendingMode].mValue.m_data.i[0] == GxBlend_Mod) {
         g_theGxDevicePtr->RsSet(GxRs_Texture1, ProjectTex2dGetModFadeTex());
         GxRsSet(GxRs_ColorOp1, GxTexOp_Add);
         GxRsSet(GxRs_AlphaOp1, GxTexOp_Add);
-    } else if (!states[GxRs_Texture1].m_value.m_data.i[0]) {
+    } else if (!states[GxRs_Texture1].mValue.m_data.i[0]) {
         g_theGxDevicePtr->RsSet(GxRs_Texture1, ProjectTex2dGetAddFadeTex());
         GxRsSet(GxRs_ColorOp1, GxTexOp_Mod);
         GxRsSet(GxRs_AlphaOp1, GxTexOp_Mod);

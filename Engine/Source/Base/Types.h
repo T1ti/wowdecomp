@@ -63,13 +63,13 @@ enum STATUS_TYPE {
 using SYSMSG_TYPE = STATUS_TYPE;
 
 struct HOBJECT__ {
-    /* 0000 */ int32_t m_unused;
+    /* 0000 */ int32_t unused;
 };
 
 typedef HOBJECT__* HOBJECT;
 
 struct HPROPCONTEXT__ {
-    /* 0000 */ int32_t m_unused;
+    /* 0000 */ int32_t unused;
 };
 
 typedef HPROPCONTEXT__* HPROPCONTEXT;

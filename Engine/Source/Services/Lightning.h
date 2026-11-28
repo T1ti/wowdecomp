@@ -15,16 +15,16 @@ class SpellChainEffectsRec;
 
 class CLightning {
     public:
-    /* 0000 */ C3Vector m_srcPos;
-    /* 000C */ C3Vector m_dstPos;
-    /* 0018 */ CImVector m_color;
-    /* 001C */ const SpellChainEffectsRec* m_chainEffects;
-    /* 0020 */ TSFixedArray<LightningJoint> m_joints;
-    /* 002C */ TSFixedArray<C3Vector> m_points;
-    /* 0038 */ TSFixedArray<C3Vector> m_positions;
-    /* 0044 */ TSFixedArray<C2Vector> m_texCoords;
-    /* 0050 */ TSFixedArray<CImVector> m_colors;
-    /* 005C */ TSFixedArray<uint16_t> m_indices;
+    /* 0000 */ C3Vector mSrcPos;
+    /* 000C */ C3Vector mDstPos;
+    /* 0018 */ CImVector mColor;
+    /* 001C */ const SpellChainEffectsRec* mChainEffects;
+    /* 0020 */ TSFixedArray<LightningJoint> mJoints;
+    /* 002C */ TSFixedArray<C3Vector> mPoints;
+    /* 0038 */ TSFixedArray<C3Vector> mPositions;
+    /* 0044 */ TSFixedArray<C2Vector> mTexCoords;
+    /* 0050 */ TSFixedArray<CImVector> mColors;
+    /* 005C */ TSFixedArray<uint16_t> mIndices;
     /* 0068 */ uint32_t unused_0068;
     /* 006C */ uint32_t unused_006C;
     /* 0070 */ uint32_t unused_0070;
@@ -32,9 +32,9 @@ class CLightning {
     /* 0078 */ uint32_t unused_0078;
     /* 007C */ uint32_t unused_007C;
     /* 0080 */ uint32_t unused_0080;
-    /* 0084 */ CTexture* m_texture;
-    /* 0088 */ LightningCoordUpdateData m_coordUpdateData;
-    /* 0090 */ uint32_t m_flags;
+    /* 0084 */ CTexture* mTexture;
+    /* 0088 */ LightningCoordUpdateData mCoordUpdateData;
+    /* 0090 */ uint32_t mFlags;
     /* 0094 */ uint32_t unused_0094;
     /* 0098 */ uint32_t unused_0098;
     /* 009C */ uint32_t unused_009C;

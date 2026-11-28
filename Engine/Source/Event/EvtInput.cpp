@@ -48,11 +48,11 @@ int32_t IEvtConfirmClose() {
 // OFFSET: 0x0047F970
 void PostString(EvtContext* context, const uint16_t* string, int32_t length) {
     EVENT_DATA_CHAR data;
-    data.m_metaKeyState = Input::s_metaKeyState;
-    data.m_repeat = 1;
+    data.metaKeyState = Input::s_metaKeyState;
+    data.repeat = 1;
 
     for (int32_t i = 0; i < length; i++) {
-        data.m_ch = string[i];
+        data.ch = string[i];
         IEvtQueueDispatch(context, EVENT_ID_CHAR, &data);
     }
 }
@@ -71,10 +71,10 @@ void IEvtDispatchKeyDown(EvtContext* context, KEY key, uint32_t repeat, uint32_t
     }
 
     EVENT_DATA_KEY data;
-    data.m_key = key;
-    data.m_metaKeyState = Input::s_metaKeyState;
-    data.m_repeat = repeat;
-    data.m_time = time;
+    data.key = key;
+    data.metaKeyState = Input::s_metaKeyState;
+    data.repeat = repeat;
+    data.time = time;
 
     IEvtQueueDispatch(context, EVENT_ID_KEYDOWN, &data);
 }
@@ -93,10 +93,10 @@ void IEvtDispatchKeyUp(EvtContext* context, KEY key, uint32_t repeat, uint32_t t
     }
 
     EVENT_DATA_KEY data;
-    data.m_key = key;
-    data.m_metaKeyState = Input::s_metaKeyState;
-    data.m_repeat = repeat;
-    data.m_time = time;
+    data.key = key;
+    data.metaKeyState = Input::s_metaKeyState;
+    data.repeat = repeat;
+    data.time = time;
 
     IEvtQueueDispatch(context, EVENT_ID_KEYUP, &data);
 }
@@ -105,14 +105,14 @@ void IEvtDispatchKeyUp(EvtContext* context, KEY key, uint32_t repeat, uint32_t t
 // OFFSET: 0x0047FA60
 void IEvtDispatchMouseMoveRelative(EvtContext* context, int32_t x, int32_t y, uint32_t time) {
     EVENT_DATA_MOUSE data;
-    data.m_mode = Input::s_mouseMode;
-    data.m_button = MOUSE_BUTTON_NONE;
-    data.m_buttonState = Input::s_buttonState;
-    data.m_metaKeyState = Input::s_metaKeyState;
-    data.m_flags = Input::s_mouseMode == MOUSE_MODE_RELATIVE ? 2 : 0;
-    data.m_x = static_cast<float>(x);
-    data.m_y = static_cast<float>(y);
-    data.m_time = time;
+    data.mode = Input::s_mouseMode;
+    data.button = MOUSE_BUTTON_NONE;
+    data.buttonState = Input::s_buttonState;
+    data.metaKeyState = Input::s_metaKeyState;
+    data.flags = Input::s_mouseMode == MOUSE_MODE_RELATIVE ? 2 : 0;
+    data.x = static_cast<float>(x);
+    data.y = static_cast<float>(y);
+    data.time = time;
 
     IEvtQueueDispatch(context, EVENT_ID_MOUSEMOVE_RELATIVE, &data);
 }
@@ -121,13 +121,13 @@ void IEvtDispatchMouseMoveRelative(EvtContext* context, int32_t x, int32_t y, ui
 // OFFSET: 0x0047FAC0
 void PostMouseModeChanged(EvtContext* context, MOUSEMODE mode) {
     EVENT_DATA_MOUSE data = {};
-    data.m_buttonState = Input::s_buttonState;
+    data.buttonState = Input::s_buttonState;
 
     Input::s_mouseMode = mode;
 
-    data.m_mode = mode;
-    data.m_metaKeyState = Input::s_metaKeyState;
-    data.m_flags = mode == MOUSE_MODE_RELATIVE ? 2 : 0;
+    data.mode = mode;
+    data.metaKeyState = Input::s_metaKeyState;
+    data.flags = mode == MOUSE_MODE_RELATIVE ? 2 : 0;
 
     IEvtQueueDispatch(context, EVENT_ID_MOUSEMODE_CHANGED, &data);
 }
@@ -226,7 +226,7 @@ void IEvtDispatchFocusChanged(EvtContext* context, int32_t focus) {
     Input::s_metaKeyState = 0;
 
     EVENT_DATA_FOCUS data;
-    data.m_focus = focus;
+    data.focus = focus;
 
     IEvtQueueDispatch(context, EVENT_ID_FOCUS, &data);
 
@@ -241,13 +241,13 @@ void IEvtDispatchMouseDown(EvtContext* context, MOUSEBUTTON button, int32_t x, i
     Input::s_buttonState |= button;
 
     EVENT_DATA_MOUSE data;
-    data.m_mode = Input::s_mouseMode;
-    data.m_button = button;
-    data.m_buttonState = Input::s_buttonState;
-    data.m_metaKeyState = Input::s_metaKeyState;
-    data.m_flags = Input::s_mouseMode == MOUSE_MODE_RELATIVE ? 2 : 0;
-    ConvertPosition(x, y, &data.m_x, &data.m_y);
-    data.m_time = time;
+    data.mode = Input::s_mouseMode;
+    data.button = button;
+    data.buttonState = Input::s_buttonState;
+    data.metaKeyState = Input::s_metaKeyState;
+    data.flags = Input::s_mouseMode == MOUSE_MODE_RELATIVE ? 2 : 0;
+    ConvertPosition(x, y, &data.x, &data.y);
+    data.time = time;
 
     IEvtQueueDispatch(context, EVENT_ID_MOUSEDOWN, &data);
 }
@@ -256,13 +256,13 @@ void IEvtDispatchMouseDown(EvtContext* context, MOUSEBUTTON button, int32_t x, i
 // OFFSET: 0x0047FEA0
 void IEvtDispatchMouseMove(EvtContext* context, int32_t x, int32_t y, uint32_t time) {
     EVENT_DATA_MOUSE data;
-    data.m_mode = Input::s_mouseMode;
-    data.m_button = MOUSE_BUTTON_NONE;
-    data.m_buttonState = Input::s_buttonState;
-    data.m_metaKeyState = Input::s_metaKeyState;
-    data.m_flags = Input::s_mouseMode == MOUSE_MODE_RELATIVE ? 2 : 0;
-    data.m_time = time;
-    ConvertPosition(x, y, &data.m_x, &data.m_y);
+    data.mode = Input::s_mouseMode;
+    data.button = MOUSE_BUTTON_NONE;
+    data.buttonState = Input::s_buttonState;
+    data.metaKeyState = Input::s_metaKeyState;
+    data.flags = Input::s_mouseMode == MOUSE_MODE_RELATIVE ? 2 : 0;
+    data.time = time;
+    ConvertPosition(x, y, &data.x, &data.y);
 
     IEvtQueueDispatch(context, EVENT_ID_MOUSEMOVE, &data);
 }
@@ -273,13 +273,13 @@ void IEvtDispatchMouseEvent(EvtContext* context, MOUSEBUTTON button, int32_t x, 
     Input::s_buttonState &= ~button;
 
     EVENT_DATA_MOUSE data;
-    data.m_mode = Input::s_mouseMode;
-    data.m_button = button;
-    data.m_buttonState = Input::s_buttonState;
-    data.m_metaKeyState = Input::s_metaKeyState;
-    data.m_flags = (Input::s_mouseMode == MOUSE_MODE_RELATIVE ? 2 : 0) | flags;
-    ConvertPosition(x, y, &data.m_x, &data.m_y);
-    data.m_time = time;
+    data.mode = Input::s_mouseMode;
+    data.button = button;
+    data.buttonState = Input::s_buttonState;
+    data.metaKeyState = Input::s_metaKeyState;
+    data.flags = (Input::s_mouseMode == MOUSE_MODE_RELATIVE ? 2 : 0) | flags;
+    ConvertPosition(x, y, &data.x, &data.y);
+    data.time = time;
 
     IEvtQueueDispatch(context, EVENT_ID_MOUSEUP, &data);
 
@@ -292,14 +292,14 @@ void IEvtDispatchMouseEvent(EvtContext* context, MOUSEBUTTON button, int32_t x, 
 // OFFSET: 0x0047FFB0
 void IEvtDispatchMouseWheel(EvtContext* context, int32_t wheelDistance, int32_t x, int32_t y, uint32_t time) {
     EVENT_DATA_MOUSE data;
-    data.m_mode = Input::s_mouseMode;
-    data.m_button = MOUSE_BUTTON_NONE;
-    data.m_buttonState = Input::s_buttonState;
-    data.m_metaKeyState = Input::s_metaKeyState;
-    data.m_flags = Input::s_mouseMode == MOUSE_MODE_RELATIVE ? 2 : 0;
-    data.m_wheelDistance = wheelDistance;
-    ConvertPosition(x, y, &data.m_x, &data.m_y);
-    data.m_time = time;
+    data.mode = Input::s_mouseMode;
+    data.button = MOUSE_BUTTON_NONE;
+    data.buttonState = Input::s_buttonState;
+    data.metaKeyState = Input::s_metaKeyState;
+    data.flags = Input::s_mouseMode == MOUSE_MODE_RELATIVE ? 2 : 0;
+    data.wheelDistance = wheelDistance;
+    ConvertPosition(x, y, &data.x, &data.y);
+    data.time = time;
 
     IEvtQueueDispatch(context, EVENT_ID_MOUSEWHEEL, &data);
 }
@@ -364,9 +364,9 @@ void IEvtDispatchInput(EvtContext* context, OSINPUT id, int32_t* param, int32_t*
 
         case OS_INPUT_CHAR: {
             EVENT_DATA_CHAR data;
-            data.m_ch = param[0];
-            data.m_metaKeyState = Input::s_metaKeyState;
-            data.m_repeat = param[1];
+            data.ch = param[0];
+            data.metaKeyState = Input::s_metaKeyState;
+            data.repeat = param[1];
 
             IEvtQueueDispatch(context, EVENT_ID_CHAR, &data);
             break;
@@ -378,10 +378,10 @@ void IEvtDispatchInput(EvtContext* context, OSINPUT id, int32_t* param, int32_t*
 
         case OS_INPUT_IME: {
             EVENT_DATA_IME data;
-            data.m_action = param[0];
+            data.action = param[0];
             data.unused_0004 = param[1];
-            data.m_param = param[2];
-            data.m_codePage = GetACP();
+            data.param = param[2];
+            data.codepage = GetACP();
 
             IEvtQueueDispatch(context, EVENT_ID_IME, &data);
             break;
@@ -389,8 +389,8 @@ void IEvtDispatchInput(EvtContext* context, OSINPUT id, int32_t* param, int32_t*
 
         case OS_INPUT_SIZE: {
             EVENT_DATA_SIZE data;
-            data.m_w = param[0];
-            data.m_h = param[1];
+            data.w = param[0];
+            data.h = param[1];
 
             IEvtQueueDispatch(context, EVENT_ID_SIZE, &data);
             break;

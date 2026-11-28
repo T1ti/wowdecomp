@@ -305,8 +305,8 @@ CGCamera::CGCamera() : CSimpleCamera(World::s_nearClip, World::farClip, HALF_PI)
 
     this->m_collideExtent = 1.0f;
     this->m_vehicleZoomEnabled = 0;
-    this->m_overrideDistanceRange.m_l = 0.0f;
-    this->m_overrideDistanceRange.m_h = 0.0f;
+    this->m_overrideDistanceRange.l = 0.0f;
+    this->m_overrideDistanceRange.h = 0.0f;
     this->m_vehicleExitZoomDistance = 0.0f;
     this->m_vehicleYawStartTime = 0;
     this->m_vehicleYawEndTime = 0;
@@ -624,7 +624,7 @@ int32_t CGCamera::FinishLoadingTarget(CGObject_C* target) {
                 worldModel->WaitForLoad(nullptr);
             }
 
-            CAaBox bounds = worldModel->m_shared->m_data->m_collisionBounds.m_extent;
+            CAaBox bounds = worldModel->m_shared->m_data->collisionBounds.m_extent;
             height = (bounds.t.z - bounds.b.z) * scale * 0.9f;
         }
 
@@ -1954,7 +1954,7 @@ void CGCamera::SetVehicleExitZoomDistance(float distance) {
 // OFFSET: 0x00600890
 void CGCamera::SetVehicleSeatZoomMaxDistance(float distance) {
     this->m_flags |= FLAGS::FLAG_VEHICLE_ZOOM_MAX;
-    this->m_overrideDistanceRange.m_h = distance;
+    this->m_overrideDistanceRange.h = distance;
 
     if (distance < this->m_smoothDistance.m_target) {
         this->m_state &= ~STATE_FLAGS::STATE_SMOOTH_DISTANCE;
@@ -1981,7 +1981,7 @@ void CGCamera::SetVehicleSeatZoomMaxDistanceToDefault() {
 // OFFSET: 0x00600840
 void CGCamera::SetVehicleSeatZoomMinDistance(float distance) {
     this->m_flags |= FLAGS::FLAG_VEHICLE_ZOOM_MIN;
-    this->m_overrideDistanceRange.m_l = distance;
+    this->m_overrideDistanceRange.l = distance;
 
     if (distance > this->m_smoothDistance.m_target) {
         this->m_state &= ~STATE_FLAGS::STATE_SMOOTH_DISTANCE;
@@ -2611,7 +2611,7 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
             }
         }
 
-        float nearDistance = cameraDist - this->m_clipRange.m_l;
+        float nearDistance = cameraDist - this->m_clipRange.l;
 
         if (nearDistance < fadeStart) {
             if (fadeEnd >= nearDistance) {
@@ -2682,8 +2682,8 @@ int32_t CGCamera::UpdateCallback(const void* data, void* param) {
     }
 
     uint32_t time = OsGetAsyncTimeMs();
-    camera->m_clipRange.m_l = World::s_nearClip;
-    camera->m_clipRange.m_h = World::farClip;
+    camera->m_clipRange.l = World::s_nearClip;
+    camera->m_clipRange.h = World::farClip;
 
     if (camera->m_model) {
         camera->CalcModelCamera(time);
@@ -2864,7 +2864,7 @@ void CGCamera::UpdateMotion(uint32_t time) {
     float minDistance;
 
     if (this->m_flags & FLAGS::FLAG_VEHICLE_ZOOM_MIN) {
-        minDistance = this->m_overrideDistanceRange.m_l;
+        minDistance = this->m_overrideDistanceRange.l;
     } else if (CGBarberShop::IsEnabled()) {
         minDistance = CGBarberShop::GetMinCameraDistance();
     } else {
@@ -2874,7 +2874,7 @@ void CGCamera::UpdateMotion(uint32_t time) {
     float maxDistance;
 
     if (this->m_flags & FLAGS::FLAG_VEHICLE_ZOOM_MAX) {
-        maxDistance = this->m_overrideDistanceRange.m_h;
+        maxDistance = this->m_overrideDistanceRange.h;
     } else if (this->m_vehicleZoomEnabled) {
         maxDistance = MAX_CAMERA_DIST;
     } else {
@@ -3654,7 +3654,7 @@ uint32_t CGCamera::CollideCameraWithWorld(const C3Vector& target, float& distanc
     float minHeight = 0.83333331f;
     float maxHeight = this->m_height;
 
-    if (height - this->m_clipRange.m_l > 0.00000095367432f) {
+    if (height - this->m_clipRange.l > 0.00000095367432f) {
         if (flags & WORLD_QUERY_LIQUID_MASK) {
             if (state & STATE_FLAGS::STATE_LIQUID_SURFACED) {
                 minHeight = liquid + 0.22222222f;
@@ -3723,7 +3723,7 @@ uint32_t CGCamera::CollideCameraWithWorld(const C3Vector& target, float& distanc
     C3Vector base = C3Vector(target.x, target.y, height + target.z);
     float original = distance;
 
-    if (distance - this->m_clipRange.m_l > 0.00000095367432f) {
+    if (distance - this->m_clipRange.l > 0.00000095367432f) {
         C3Vector hit = C3Vector(0.0f, 0.0f, 0.0f);
         C3Vector forward = this->Forward();
         C3Vector end = C3Vector(base.x - forward.x * distance, base.y - forward.y * distance, base.z - forward.z * distance);
@@ -3955,7 +3955,7 @@ static int32_t CollideWithWorld(CWFrustum& frustum, uint32_t flags, float& hit) 
 // VERIFY: a4eee95a manual
 // OFFSET: 0x006059E0
 int32_t CGCamera::GetCameraDistance(float& distance, const C3Vector& position, const C3Vector& target, uint32_t flags) {
-    float range = distance - this->m_clipRange.m_l;
+    float range = distance - this->m_clipRange.l;
 
     if (range < 0.001f) {
         distance = 0.0f;
@@ -3986,7 +3986,7 @@ int32_t CGCamera::GetCameraDistance(float& distance, const C3Vector& position, c
     C44Matrix proj;
     C3Vector at(forward.x + position.x, forward.y + position.y, forward.z + position.z);
     GxuXformCreateLookAtSgCompat(position, at, up, view);
-    GxuXformCreateProjection_SG(this->FOV(), this->m_aspect, this->m_clipRange.m_l, this->m_clipRange.m_h, proj);
+    GxuXformCreateProjection_SG(this->FOV(), this->m_aspect, this->m_clipRange.l, this->m_clipRange.h, proj);
 
     float hit = 0.0f;
     int32_t collided = 0;

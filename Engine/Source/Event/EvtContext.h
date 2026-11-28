@@ -14,34 +14,34 @@
 #include "Engine/Source/Storm/Source/SLock.h"
 
 struct EvtHandler {
-    /* 0000 */ TSLink<EvtHandler> m_link;
-    /* 0008 */ EVENTHANDLERFUNC m_func;
-    /* 000C */ void* m_param;
-    /* 0010 */ float m_priority;
-    /* 0014 */ int32_t m_marker;
+    /* 0000 */ TSLink<EvtHandler> link;
+    /* 0008 */ EVENTHANDLERFUNC func;
+    /* 000C */ void* param;
+    /* 0010 */ float priority;
+    /* 0014 */ int32_t marker;
 };
 
 struct EvtKeyDown {
-    /* 0000 */ TSLink<EvtKeyDown> m_link;
-    /* 0008 */ KEY m_key;
+    /* 0000 */ TSLink<EvtKeyDown> link;
+    /* 0008 */ KEY key;
 };
 
 struct EvtMessage : public TExtraInstanceRecyclable {
-    /* 0004 */ TSLink<EvtMessage> m_link;
-    /* 000C */ EVENTID m_id;
-    /* 0010 */ char m_data[4];
+    /* 0004 */ TSLink<EvtMessage> link;
+    /* 000C */ EVENTID id;
+    /* 0010 */ char data[4];
 };
 
 struct EvtTimer {
-    /* 0000 */ uint32_t m_id;
-    /* 0004 */ TSTimerPriority<uint32_t> m_targetTime;
-    /* 0014 */ float m_timeout;
-    /* 0018 */ EVENTHANDLERFUNC m_handler;
-    /* 001C */ void* m_param;
+    /* 0000 */ uint32_t id;
+    /* 0004 */ TSTimerPriority<uint32_t> targetTime;
+    /* 0014 */ float timeout;
+    /* 0018 */ EVENTHANDLERFUNC handler;
+    /* 001C */ void* param;
     /* 0020 */ EVENTHANDLERGUIDFUNC guidHandler;
     /* 0024 */ uint32_t unused_0024;
-    /* 0028 */ uint64_t m_guidParam;
-    /* 0030 */ void* m_guidParam2;
+    /* 0028 */ uint64_t guidParam;
+    /* 0030 */ void* guidParam2;
     /* 0034 */ uint32_t unused_0034;
 };
 
@@ -114,12 +114,12 @@ class EvtContext : public TSingletonInstanceId<EvtContext, 8> {
     /* 0064 */ uint32_t m_schedSmoothWeight;
     /* 0068 */ int32_t m_schedRebalance;
     private:
-    /* 006C */ TSExplicitList<EvtHandler, offsetof(EvtHandler, m_link)> m_queueHandlerList[EVENTIDS];
+    /* 006C */ TSExplicitList<EvtHandler, offsetof(EvtHandler, link)> m_queueHandlerList[EVENTIDS];
     public:
-    /* 021C */ TSExplicitList<EvtMessage, offsetof(EvtMessage, m_link)> m_queueMessageList;
+    /* 021C */ TSExplicitList<EvtMessage, offsetof(EvtMessage, link)> m_queueMessageList;
     private:
     /* 0228 */ uint32_t m_queueSyncButtonState;
-    /* 022C */ TSExplicitList<EvtKeyDown, offsetof(EvtKeyDown, m_link)> m_queueSyncKeyDownList;
+    /* 022C */ TSExplicitList<EvtKeyDown, offsetof(EvtKeyDown, link)> m_queueSyncKeyDownList;
     public:
     /* 0238 */ EvtIdTable<EvtTimer*> m_timerIdTable;
     /* 0258 */ TSPriorityQueue<EvtTimer> m_timerQueue;
@@ -209,7 +209,7 @@ class EvtContext : public TSingletonInstanceId<EvtContext, 8> {
     }
 
     // INLINED
-    TSExplicitList<EvtHandler, offsetof(EvtHandler, m_link)>& QueueGetHandlerList(EVENTID id) { // (inferred)
+    TSExplicitList<EvtHandler, offsetof(EvtHandler, link)>& QueueGetHandlerList(EVENTID id) { // (inferred)
         STORM_ASSERT(IsCurrentContext());
         STORM_ASSERT(id >= 0 && id < EVENTIDS);
         return this->m_queueHandlerList[id];
@@ -228,7 +228,7 @@ class EvtContext : public TSingletonInstanceId<EvtContext, 8> {
     }
 
     // INLINED
-    TSExplicitList<EvtKeyDown, offsetof(EvtKeyDown, m_link)>& QueueGetSyncKeys() { // (inferred)
+    TSExplicitList<EvtKeyDown, offsetof(EvtKeyDown, link)>& QueueGetSyncKeys() { // (inferred)
         return this->m_queueSyncKeyDownList;
     }
 

@@ -38,17 +38,17 @@ void IEvtQueueRegister(EvtContext* context, EVENTID id, EVENTHANDLERFUNC handler
         return;
     }
 
-    TSExplicitList<EvtHandler, offsetof(EvtHandler, m_link)>& list = context->QueueGetHandlerList(id);
+    TSExplicitList<EvtHandler, offsetof(EvtHandler, link)>& list = context->QueueGetHandlerList(id);
 
     EvtHandler* evtHandler = list.NewNode(TSLIST_NEWNODE_UNLINKED, 0, 0);
-    evtHandler->m_priority = priority;
-    evtHandler->m_param = param;
-    evtHandler->m_func = handler;
-    evtHandler->m_marker = 0;
+    evtHandler->priority = priority;
+    evtHandler->param = param;
+    evtHandler->func = handler;
+    evtHandler->marker = 0;
 
     EvtHandler* existing = list.Head();
 
-    while (existing && (priority < existing->m_priority || existing->m_marker)) {
+    while (existing && (priority < existing->priority || existing->marker)) {
         existing = list.Next(existing);
     }
 
@@ -66,10 +66,10 @@ void IEvtQueuePost(EvtContext* context, EVENTID id, const void* data, uint32_t b
     }
 
     EvtMessage* message = s_messageRecycler.New((bytes > 4 ? bytes : 4) - 4);
-    message->m_id = id;
+    message->id = id;
 
     if (data) {
-        memcpy(message->m_data, data, bytes);
+        memcpy(message->data, data, bytes);
     }
 
     context->m_critsect.Enter();
@@ -84,11 +84,11 @@ static void UpdateSyncKeyState(EvtContext* context, KEY key, EVENTID& id) {
 
     context->QueueLockSyncKeys();
 
-    TSExplicitList<EvtKeyDown, offsetof(EvtKeyDown, m_link)>& list = context->QueueGetSyncKeys();
+    TSExplicitList<EvtKeyDown, offsetof(EvtKeyDown, link)>& list = context->QueueGetSyncKeys();
     EvtKeyDown* keyDown = list.Head();
 
     while (keyDown) {
-        if (keyDown->m_key == key) {
+        if (keyDown->key == key) {
             found = 1;
             keyDown = list.DeleteNode(keyDown);
         } else {
@@ -102,7 +102,7 @@ static void UpdateSyncKeyState(EvtContext* context, KEY key, EVENTID& id) {
         }
 
         EvtKeyDown* newKeyDown = list.NewNode(TSLIST_LINK_BEFORE, 0, 0);
-        newKeyDown->m_key = key;
+        newKeyDown->key = key;
     }
 
     context->QueueUnlockSyncKeys();
@@ -127,12 +127,12 @@ static void UpdateSyncState(EvtContext* context, EVENTID& id, const void* data) 
 
         case EVENT_ID_KEYDOWN:
         case EVENT_ID_KEYUP:
-            UpdateSyncKeyState(context, static_cast<const EVENT_DATA_KEY*>(data)->m_key, id);
+            UpdateSyncKeyState(context, static_cast<const EVENT_DATA_KEY*>(data)->key, id);
             break;
 
         case EVENT_ID_MOUSEDOWN:
         case EVENT_ID_MOUSEUP: {
-            uint32_t button = static_cast<const EVENT_DATA_MOUSE*>(data)->m_button;
+            uint32_t button = static_cast<const EVENT_DATA_MOUSE*>(data)->button;
 
             if (id == EVENT_ID_MOUSEDOWN) {
                 context->QueueSetSyncButtons(button);
@@ -162,7 +162,7 @@ int32_t IEvtQueueCheckSyncKeyState(EvtContext* context, KEY key) {
     context->QueueLockSyncKeys();
 
     for (EvtKeyDown* keyDown = context->QueueGetSyncKeys().Head(); keyDown; keyDown = context->QueueGetSyncKeys().Next(keyDown)) {
-        if (keyDown->m_key == key) {
+        if (keyDown->key == key) {
             found = 1;
             break;
         }
@@ -190,10 +190,10 @@ void IEvtQueueDispatch(EvtContext* context, EVENTID id, const void* data) {
 
     IEvtSchedulerIsContextInteractive(context);
 
-    TSExplicitList<EvtHandler, offsetof(EvtHandler, m_link)>& list = context->QueueGetHandlerList(id);
+    TSExplicitList<EvtHandler, offsetof(EvtHandler, link)>& list = context->QueueGetHandlerList(id);
 
     EvtHandler marker;
-    marker.m_marker = 1;
+    marker.marker = 1;
     list.LinkToHead(&marker);
 
     EvtHandler* handler;
@@ -201,11 +201,11 @@ void IEvtQueueDispatch(EvtContext* context, EVENTID id, const void* data) {
     while ((handler = list.Next(&marker)) != nullptr) {
         list.LinkNode(&marker, TSLIST_LINK_AFTER, handler);
 
-        if (handler->m_marker) {
+        if (handler->marker) {
             continue;
         }
 
-        if (!handler->m_func(data, handler->m_param)) {
+        if (!handler->func(data, handler->param)) {
             break;
         }
     }
@@ -223,7 +223,7 @@ void IEvtQueueDispatchAll(EvtContext* context) {
         return;
     }
 
-    TSExplicitList<EvtMessage, offsetof(EvtMessage, m_link)> messages;
+    TSExplicitList<EvtMessage, offsetof(EvtMessage, link)> messages;
 
     context->m_critsect.Enter();
     messages.Combine(&context->m_queueMessageList, 2, nullptr);
@@ -232,7 +232,7 @@ void IEvtQueueDispatchAll(EvtContext* context) {
     EvtMessage* message;
 
     while ((message = messages.Head()) != nullptr) {
-        IEvtQueueDispatch(context, message->m_id, message->m_data);
+        IEvtQueueDispatch(context, message->id, message->data);
         s_messageRecycler.Delete(message);
     }
 }
@@ -251,11 +251,11 @@ void IEvtQueueUnregister(EvtContext* context, EVENTID id, EVENTHANDLERFUNC handl
             continue;
         }
 
-        TSExplicitList<EvtHandler, offsetof(EvtHandler, m_link)>& list = context->QueueGetHandlerList(static_cast<EVENTID>(i));
+        TSExplicitList<EvtHandler, offsetof(EvtHandler, link)>& list = context->QueueGetHandlerList(static_cast<EVENTID>(i));
         EvtHandler* evtHandler = list.Head();
 
         while (evtHandler) {
-            if ((evtHandler->m_func != handler && (flags & 2)) || (evtHandler->m_param != param && (flags & 4)) || evtHandler->m_marker) {
+            if ((evtHandler->func != handler && (flags & 2)) || (evtHandler->param != param && (flags & 4)) || evtHandler->marker) {
                 evtHandler = list.Next(evtHandler);
             } else {
                 evtHandler = list.DeleteNode(evtHandler);

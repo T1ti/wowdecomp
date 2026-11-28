@@ -110,7 +110,7 @@ bool PassDeathNVRC::Valid() {
 // OFFSET: 0x007E99A0
 void PassDeathNVRC::Execute() {
     FFX::SetupGx(this->m_output);
-    FFX::SetupGeo_Quad(this->m_output->m_size, this->m_inputs[0]->m_size, this->m_inputs[0]->m_texSize, FFX::s_gridPos, FFX::s_gridTex, this->m_flip);
+    FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, FFX::s_gridTex, this->m_flip);
 
     CImVector color;
     color.b = 0xA8;
@@ -333,15 +333,15 @@ static void SeedTextureCallback(EGxTexCommand command, uint32_t width, uint32_t 
 // OFFSET: 0x007EA5F0
 EffectSwirlingFog::EffectSwirlingFog() {
     this->m_fogTex.texture = nullptr;
-    this->m_fogTex.m_texSize.x = 0;
-    this->m_fogTex.m_texSize.y = 0;
-    this->m_fogTex.m_size.x = 0;
-    this->m_fogTex.m_size.y = 0;
+    this->m_fogTex.texSize.x = 0;
+    this->m_fogTex.texSize.y = 0;
+    this->m_fogTex.size.x = 0;
+    this->m_fogTex.size.y = 0;
     this->m_seedTex.texture = nullptr;
-    this->m_seedTex.m_texSize.x = 0;
-    this->m_seedTex.m_texSize.y = 0;
-    this->m_seedTex.m_size.x = 0;
-    this->m_seedTex.m_size.y = 0;
+    this->m_seedTex.texSize.x = 0;
+    this->m_seedTex.texSize.y = 0;
+    this->m_seedTex.size.x = 0;
+    this->m_seedTex.size.y = 0;
 
     C2iVector seedSize;
     seedSize.x = 256;
@@ -406,24 +406,24 @@ EffectSwirlingFog::~EffectSwirlingFog() {
     }
 
     this->m_fogTex.texture = nullptr;
-    this->m_fogTex.m_texSize.x = 0;
-    this->m_fogTex.m_texSize.y = 0;
-    this->m_fogTex.m_size.x = 0;
-    this->m_fogTex.m_size.y = 0;
-    this->m_fogTex.m_texelSize.x = 0.0f;
-    this->m_fogTex.m_texelSize.y = 0.0f;
+    this->m_fogTex.texSize.x = 0;
+    this->m_fogTex.texSize.y = 0;
+    this->m_fogTex.size.x = 0;
+    this->m_fogTex.size.y = 0;
+    this->m_fogTex.texelSize.x = 0.0f;
+    this->m_fogTex.texelSize.y = 0.0f;
 
     if (this->m_seedTex.texture) {
         HandleClose(reinterpret_cast<HOBJECT>(this->m_seedTex.texture));
     }
 
     this->m_seedTex.texture = nullptr;
-    this->m_seedTex.m_texSize.x = 0;
-    this->m_seedTex.m_texSize.y = 0;
-    this->m_seedTex.m_size.x = 0;
-    this->m_seedTex.m_size.y = 0;
-    this->m_seedTex.m_texelSize.x = 0.0f;
-    this->m_seedTex.m_texelSize.y = 0.0f;
+    this->m_seedTex.texSize.x = 0;
+    this->m_seedTex.texSize.y = 0;
+    this->m_seedTex.size.x = 0;
+    this->m_seedTex.size.y = 0;
+    this->m_seedTex.texelSize.x = 0.0f;
+    this->m_seedTex.texelSize.y = 0.0f;
 }
 
 // STATIC: 0x00D38150
@@ -482,7 +482,7 @@ void PassNetherBlur::Execute() {
     FFX::SetupGx(this->m_output);
 
     if (!FFX::s_useRECT) {
-        FFX::SetupGeo_Grid(this->m_output->m_size, this->m_inputs[0]->m_size, this->m_inputs[0]->m_texSize, FFX::s_gridPos, FFX::s_gridTex, 6, this->m_flip);
+        FFX::SetupGeo_Grid(this->m_output->size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, FFX::s_gridTex, 6, this->m_flip);
         FFX::SetupVB_PCT(36, FFX::s_gridPos, FFX::s_gridTex, this->m_blendedNoise);
     }
 
@@ -503,8 +503,8 @@ void PassNetherBlur::Execute() {
         constants[0] = 4.0f;
         constants[1] = 4.0f;
     } else {
-        constants[0] = 8.0f * this->m_inputs[0]->m_texelSize.x;
-        constants[1] = this->m_inputs[0]->m_texelSize.y * 8.0f;
+        constants[0] = 8.0f * this->m_inputs[0]->texelSize.x;
+        constants[1] = this->m_inputs[0]->texelSize.y * 8.0f;
     }
 
     constants[2] = 0.0f;
@@ -517,7 +517,7 @@ void PassNetherBlur::Execute() {
     CGxTex* target = TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr);
     GxRsSet(GxRs_ScissorTest, 0);
     g_theGxDevicePtr->DeviceSetRenderTarget(GxBuffers_Color, target, 0);
-    GxXformSetViewport(0.0f, static_cast<float>(FFX::s_quart[1].m_size.x) / FFX::s_quart[1].m_texSize.x, 0.0f, static_cast<float>(FFX::s_quart[1].m_size.y) / FFX::s_quart[1].m_texSize.y, 0.0f, 1.0f);
+    GxXformSetViewport(0.0f, static_cast<float>(FFX::s_quart[1].size.x) / FFX::s_quart[1].texSize.x, 0.0f, static_cast<float>(FFX::s_quart[1].size.y) / FFX::s_quart[1].texSize.y, 0.0f, 1.0f);
     GxSceneClear(GxBufferBit_Color, CImVector(COLOR_WHITE_BGRA));
 
     g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
@@ -526,7 +526,7 @@ void PassNetherBlur::Execute() {
     g_theGxDevicePtr->RsSet(GxRs_Texture3, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
 
     if (FFX::s_useRECT) {
-        FFX::SetupGeo_Grid(FFX::s_quart[1].m_size, this->m_inputs[0]->m_size, this->m_inputs[0]->m_texSize, FFX::s_gridPos, FFX::s_gridTex, 6, this->m_flip);
+        FFX::SetupGeo_Grid(FFX::s_quart[1].size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, FFX::s_gridTex, 6, this->m_flip);
         FFX::SetupVB_PCT(36, FFX::s_gridPos, FFX::s_gridTex, this->m_blendedNoise);
     }
 
@@ -535,7 +535,7 @@ void PassNetherBlur::Execute() {
     target = TextureGetGxTex(this->m_output->texture, 1, nullptr);
     GxRsSet(GxRs_ScissorTest, 0);
     g_theGxDevicePtr->DeviceSetRenderTarget(GxBuffers_Color, target, 0);
-    GxXformSetViewport(0.0f, static_cast<float>(this->m_output->m_size.x) / this->m_output->m_texSize.x, 0.0f, static_cast<float>(this->m_output->m_size.y) / this->m_output->m_texSize.y, 0.0f, 1.0f);
+    GxXformSetViewport(0.0f, static_cast<float>(this->m_output->size.x) / this->m_output->texSize.x, 0.0f, static_cast<float>(this->m_output->size.y) / this->m_output->texSize.y, 0.0f, 1.0f);
     GxSceneClear(GxBufferBit_Color, CImVector(COLOR_WHITE_BGRA));
 
     g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
@@ -548,12 +548,12 @@ void PassNetherBlur::Execute() {
         constants[1] = 0.0f;
         constants[2] = 0.0f;
         constants[3] = 0.0f;
-        constants[0] = this->m_inputs[0]->m_texelSize.x / FFX::s_quart[1].m_texelSize.x * scale;
-        constants[1] = scale * (this->m_inputs[0]->m_texelSize.y / FFX::s_quart[1].m_texelSize.y);
+        constants[0] = this->m_inputs[0]->texelSize.x / FFX::s_quart[1].texelSize.x * scale;
+        constants[1] = scale * (this->m_inputs[0]->texelSize.y / FFX::s_quart[1].texelSize.y);
         constants[2] = 0.0f;
         constants[3] = 0.0f;
         g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 1, constants, 1);
-        FFX::SetupGeo_Grid(this->m_output->m_size, FFX::s_quart[1].m_size, FFX::s_quart[1].m_texSize, FFX::s_gridPos, FFX::s_gridTex, 6, this->m_flip);
+        FFX::SetupGeo_Grid(this->m_output->size, FFX::s_quart[1].size, FFX::s_quart[1].texSize, FFX::s_gridPos, FFX::s_gridTex, 6, this->m_flip);
         FFX::SetupVB_PCT(36, FFX::s_gridPos, FFX::s_gridTex, this->m_blendedNoise);
     }
 
@@ -572,10 +572,10 @@ bool PassPropagateFog::Valid() {
 // OFFSET: 0x007E9080
 void PassPropagateFog::Execute() {
     FFX::SetupGx(this->m_output);
-    FFX::SetupGeo_Quad(this->m_output->m_size, this->m_inputs[0]->m_size, this->m_inputs[0]->m_texSize, FFX::s_gridPos, FFX::s_gridTex, this->m_flip);
+    FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, FFX::s_gridTex, this->m_flip);
     CImVector white;
     *reinterpret_cast<uint32_t*>(&white) = 0xFFFFFFFF;
-    FFX::SetupVB_PCT4(FFX::s_gridPos, white, FFX::s_gridTex, this->m_params, this->m_inputs[0]->m_texelSize);
+    FFX::SetupVB_PCT4(FFX::s_gridPos, white, FFX::s_gridTex, this->m_params, this->m_inputs[0]->texelSize);
     g_theGxDevicePtr->PrimVertexMask(0x3D1);
     FFX::SetupIB();
     CGxTex* texture = TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr);
@@ -644,16 +644,16 @@ void PassFogCombine::BuildVertices(const C2iVector& size, FFX::Tex* tex0, FFX::T
     CImVector color;
     *reinterpret_cast<uint32_t*>(&color) = COLOR_WHITE_ARGB;
 
-    float halfU0 = 0.5f / tex0->m_size.x;
-    float halfV0 = 0.5f / tex0->m_size.y;
-    float halfU1 = 0.5f / tex1->m_size.x;
-    float halfV1 = 0.5f / tex1->m_size.y;
+    float halfU0 = 0.5f / tex0->size.x;
+    float halfV0 = 0.5f / tex0->size.y;
+    float halfU1 = 0.5f / tex1->size.x;
+    float halfV1 = 0.5f / tex1->size.y;
     float stepX = size.x * 0.03125f;
     float stepY = 0.03125f * size.y;
-    float scaleU0 = tex0->m_size.x * tex0->m_texelSize.x;
-    float scaleV0 = tex0->m_size.y * tex0->m_texelSize.y;
-    float scaleU1 = tex1->m_size.x * tex1->m_texelSize.x;
-    float scaleV1 = tex1->m_size.y * tex1->m_texelSize.y;
+    float scaleU0 = tex0->size.x * tex0->texelSize.x;
+    float scaleV0 = tex0->size.y * tex0->texelSize.y;
+    float scaleU1 = tex1->size.x * tex1->texelSize.x;
+    float scaleV1 = tex1->size.y * tex1->texelSize.y;
 
     bool flip = this->m_flip && !g_theGxDevicePtr->DeviceApi();
 
@@ -733,8 +733,8 @@ void PassDeath::Execute() {
     C2Vector texCoords1[4];
 
     FFX::SetupGx(this->m_output);
-    FFX::SetupGeo_Quad(this->m_output->m_size, this->m_inputs[0]->m_size, this->m_inputs[0]->m_texSize, FFX::s_gridPos, texCoords0, this->m_flip);
-    FFX::SetupGeo_Quad(this->m_output->m_size, this->m_inputs[1]->m_size, this->m_inputs[1]->m_texSize, FFX::s_gridPos, texCoords1, this->m_flip);
+    FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, texCoords0, this->m_flip);
+    FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[1]->size, this->m_inputs[1]->texSize, FFX::s_gridPos, texCoords1, this->m_flip);
 
     g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
     g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[1]->texture, 1, nullptr));
@@ -767,8 +767,8 @@ void PassNetherCombine::Execute() {
     C2Vector texCoords1[4];
 
     FFX::SetupGx(this->m_output);
-    FFX::SetupGeo_Quad(this->m_output->m_size, this->m_inputs[0]->m_size, this->m_inputs[0]->m_texSize, FFX::s_gridPos, texCoords0, this->m_flip);
-    FFX::SetupGeo_Quad(this->m_output->m_size, this->m_inputs[1]->m_size, this->m_inputs[1]->m_texSize, FFX::s_gridPos, texCoords1, this->m_flip);
+    FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, texCoords0, this->m_flip);
+    FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[1]->size, this->m_inputs[1]->texSize, FFX::s_gridPos, texCoords1, this->m_flip);
 
     g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
     g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[1]->texture, 1, nullptr));
@@ -806,7 +806,7 @@ void PassFogCombine::Execute() {
 
     bool rebuildVertices = !(this->m_vertexBuf->m_hasData && this->m_vertexBuf->m_valid);
     bool rebuildIndices = !(this->m_indexBuf->m_hasData && this->m_indexBuf->m_valid);
-    const C2iVector& size = this->m_output->m_size;
+    const C2iVector& size = this->m_output->size;
 
     if (this->m_lastWidth != size.x || this->m_lastHeight != size.y) {
         this->m_lastWidth = size.x;

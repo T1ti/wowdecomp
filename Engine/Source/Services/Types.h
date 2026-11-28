@@ -72,13 +72,13 @@ enum TEXTBLOCK_STYLE_FLAGS : uint32_t {
 };
 
 struct HTEXTBLOCK__ {
-    /* 0000 */ int32_t m_unused;
+    /* 0000 */ int32_t unused;
 };
 
 typedef HTEXTBLOCK__* HTEXTBLOCK;
 
 struct HTEXTFONT__ {
-    /* 0000 */ int32_t m_unused;
+    /* 0000 */ int32_t unused;
 };
 
 typedef HTEXTFONT__* HTEXTFONT;

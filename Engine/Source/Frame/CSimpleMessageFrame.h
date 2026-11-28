@@ -19,16 +19,16 @@ class CStatus;
 class XMLNode;
 
 struct MessageData {
-    /* 0000 */ char* m_text;
-    /* 0004 */ CImVector m_color;
+    /* 0000 */ char* text;
+    /* 0004 */ CImVector color;
 };
 
 class CSimpleMessageFrameLineNode : public TRefCnt {
     public:
-    /* 0008 */ CImVector m_color;
-    /* 000C */ CSimpleFontString* m_string;
-    /* 0010 */ float m_timeLeft;
-    /* 0014 */ float m_fadeLeft;
+    /* 0008 */ CImVector color;
+    /* 000C */ CSimpleFontString* string;
+    /* 0010 */ float timeLeft;
+    /* 0014 */ float fadeLeft;
     /* 0018 */ bool isVisible;
 
     virtual ~CSimpleMessageFrameLineNode();
@@ -38,9 +38,9 @@ class CSimpleMessageFrameLineNode : public TRefCnt {
 
 class CSimpleMessageFrameLine {
     public:
-    /* 0000 */ float m_offsetX;
-    /* 0004 */ float m_offsetY;
-    /* 0008 */ CSimpleMessageFrameLineNode* m_node;
+    /* 0000 */ float offsetX;
+    /* 0004 */ float offsetY;
+    /* 0008 */ CSimpleMessageFrameLineNode* node;
 
     CSimpleMessageFrameLine();
     CSimpleMessageFrameLine(const CSimpleMessageFrameLine& source);

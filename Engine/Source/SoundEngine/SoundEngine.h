@@ -121,11 +121,11 @@ class SEStreamCallbacks {
 class SEWaveDataNode : public TSLinkedNode<SEWaveDataNode> {
     public:
     /* 0008 */ FMOD::Sound* pSound;
-    /* 000C */ BOOL m_loaded;
-    /* 0010 */ char m_name[128];
-    /* 0090 */ uint32_t m_hash;
+    /* 000C */ BOOL loaded;
+    /* 0010 */ char name[128];
+    /* 0090 */ uint32_t hash;
     /* 0094 */ int32_t nRefCount;
-    /* 0098 */ uint32_t m_size;
+    /* 0098 */ uint32_t size;
 
     SEWaveDataNode();
     ~SEWaveDataNode();

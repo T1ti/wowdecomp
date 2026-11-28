@@ -34,13 +34,13 @@ class CSimpleFontStringRecord : public CSimpleFontString, public TRefCnt {
 class CSimpleMessageScrollFrameLine {
     public:
     /* 0000 */ char* string;
-    /* 0004 */ CImVector m_color;
-    /* 0008 */ BOOL m_isVisible;
-    /* 000C */ float m_timeLeft;
-    /* 0010 */ float m_fadeLeft;
-    /* 0014 */ int32_t m_typeID;
-    /* 0018 */ int32_t m_accessID;
-    /* 001C */ int32_t m_extraData;
+    /* 0004 */ CImVector color;
+    /* 0008 */ BOOL isVisible;
+    /* 000C */ float timeLeft;
+    /* 0010 */ float fadeLeft;
+    /* 0014 */ int32_t typeID;
+    /* 0018 */ int32_t accessID;
+    /* 001C */ int32_t extraData;
 
     CSimpleMessageScrollFrameLine();
     ~CSimpleMessageScrollFrameLine();
@@ -48,8 +48,8 @@ class CSimpleMessageScrollFrameLine {
 
 class CSimpleMessageScrollFrameDisplayNode : public TRefCnt {
     public:
-    /* 0008 */ CSimpleFontStringRecord* m_string;
-    /* 000C */ CSimpleMessageScrollFrameLine* m_line;
+    /* 0008 */ CSimpleFontStringRecord* string;
+    /* 000C */ CSimpleMessageScrollFrameLine* line;
 
     virtual ~CSimpleMessageScrollFrameDisplayNode();
 

@@ -732,7 +732,7 @@ void CGxDeviceOpenGl::ISetCaps(const CGxFormat& format) {
 
     DebugLog("\n");
 
-    int32_t pixelTarget = format.m_fixedFunction[GxSh_Pixel];
+    int32_t pixelTarget = format.fixedFunction[GxSh_Pixel];
 
     if (pixelTarget == -1 || !pixelTargets[pixelTarget]) {
         if (pixelTargets[12]) {
@@ -750,7 +750,7 @@ void CGxDeviceOpenGl::ISetCaps(const CGxFormat& format) {
         this->m_caps.m_shaderTargets[GxSh_Pixel] = pixelTarget;
     }
 
-    int32_t vertexTarget = format.m_fixedFunction[GxSh_Vertex];
+    int32_t vertexTarget = format.fixedFunction[GxSh_Vertex];
 
     if (vertexTarget == -1 || !vertexTargets[vertexTarget]) {
         if (this->m_caps.m_shaderTargets[GxSh_Pixel]) {
@@ -995,7 +995,7 @@ bool CGxDeviceOpenGl::QueryGetData(CGxQuery* query, uint32_t& data) {
     GLenum error = glGetError();
 
     if (!error && !query->m_type) {
-        data /= this->m_format.m_multisampleCount;
+        data /= this->m_format.multisampleCount;
     }
 
     return error == GL_NO_ERROR;
@@ -1275,7 +1275,7 @@ void CGxDeviceOpenGl::IDeviceSetRenderTargetFBO(EGxBuffer buffer, CGxTex* textur
         this->m_textureTarget[buffer].m_apiSpecific = nullptr;
     }
 
-    GxXformSetViewport(this->m_viewport.m_x.m_l, this->m_viewport.m_x.m_h, this->m_viewport.m_y.m_l, this->m_viewport.m_y.m_h, this->m_viewport.m_z.m_l, this->m_viewport.m_z.m_h);
+    GxXformSetViewport(this->m_viewport.x.l, this->m_viewport.x.h, this->m_viewport.y.l, this->m_viewport.y.h, this->m_viewport.z.l, this->m_viewport.z.h);
     g_theGxDevicePtr->XformSetProjection(this->m_projection);
 }
 
@@ -1485,7 +1485,7 @@ void CGxDeviceOpenGl::DeviceDestroyPbuffer() {
 void CGxDeviceOpenGl::IDevSetFocus(int32_t focus, const CGxFormat& format) {
     this->m_windowFocus = focus;
 
-    if (!format.m_window || format.m_maximize == CGxFormat::Maximize_Unknown_2) {
+    if (!format.window || format.maximize == CGxFormat::Maximize_Unknown_2) {
         if (focus) {
             DISPLAY_DEVICEA device;
             memset(&device, 0, sizeof(device));
@@ -1496,9 +1496,9 @@ void CGxDeviceOpenGl::IDevSetFocus(int32_t focus, const CGxFormat& format) {
             mode.dmSize = sizeof(mode);
 
             EnumDisplayDevicesA(nullptr, 0, &device, 0);
-            EnumDisplaySettingsA(device.DeviceName, format.m_apiSpecificModeID, &mode);
+            EnumDisplaySettingsA(device.DeviceName, format.apiSpecificModeID, &mode);
             ChangeDisplaySettingsExA(device.DeviceName, &mode, nullptr, CDS_FULLSCREEN, nullptr);
-            SetWindowPos(this->m_hwnd, nullptr, 0, 0, format.m_size.x, format.m_size.y, SWP_NOREDRAW | SWP_NOCOPYBITS | SWP_DEFERERASE);
+            SetWindowPos(this->m_hwnd, nullptr, 0, 0, format.size.x, format.size.y, SWP_NOREDRAW | SWP_NOCOPYBITS | SWP_DEFERERASE);
             ShowWindow(this->m_hwnd, SW_MAXIMIZE);
 
             RECT windowRect;
@@ -1516,8 +1516,8 @@ void CGxDeviceOpenGl::IDevSetFocus(int32_t focus, const CGxFormat& format) {
 // VERIFY: dc5af953 auto
 // OFFSET: 0x0068C9B0
 int32_t CGxDeviceOpenGl::SetFormatMode(CGxFormat& format) {
-    if (format.m_window) {
-        format.m_apiSpecificModeID = 0;
+    if (format.window) {
+        format.apiSpecificModeID = 0;
         return 1;
     }
 
@@ -1526,7 +1526,7 @@ int32_t CGxDeviceOpenGl::SetFormatMode(CGxFormat& format) {
     EnumDisplayDevicesA(nullptr, 0, &device, 0);
 
     uint32_t modeNum = 0;
-    uint32_t bpp = (format.m_colorFormat != CGxFormat::Fmt_Rgb565 ? 16 : 0) + 16;
+    uint32_t bpp = (format.colorFormat != CGxFormat::Fmt_Rgb565 ? 16 : 0) + 16;
 
     DEVMODEA mode;
     mode.dmSize = sizeof(mode);
@@ -1535,13 +1535,13 @@ int32_t CGxDeviceOpenGl::SetFormatMode(CGxFormat& format) {
         return 0;
     }
 
-    while (mode.dmBitsPerPel != bpp || mode.dmDisplayFrequency != format.m_refreshRate || mode.dmPelsWidth != static_cast<DWORD>(format.m_size.x) || mode.dmPelsHeight != static_cast<DWORD>(format.m_size.y)) {
+    while (mode.dmBitsPerPel != bpp || mode.dmDisplayFrequency != format.refreshRate || mode.dmPelsWidth != static_cast<DWORD>(format.size.x) || mode.dmPelsHeight != static_cast<DWORD>(format.size.y)) {
         if (!EnumDisplaySettingsA(device.DeviceName, ++modeNum, &mode)) {
             return 0;
         }
     }
 
-    format.m_apiSpecificModeID = modeNum;
+    format.apiSpecificModeID = modeNum;
     return 1;
 }
 
@@ -1615,7 +1615,7 @@ void CGxDeviceOpenGl::DeviceSetBaseMipLevel(uint32_t level) {
 void CGxDeviceOpenGl::DeviceSetGamma(float gamma) {
     CGxDevice::DeviceSetGamma(gamma);
 
-    if (!this->m_format.m_window) {
+    if (!this->m_format.window) {
         SetDeviceGammaRamp(this->m_hdc, &this->m_gammaRamp);
     }
 }
@@ -1625,7 +1625,7 @@ void CGxDeviceOpenGl::DeviceSetGamma(float gamma) {
 void CGxDeviceOpenGl::DeviceSetGamma(const CGxGammaRamp& ramp) {
     CGxDevice::DeviceSetGamma(ramp);
 
-    if (!this->m_format.m_window) {
+    if (!this->m_format.window) {
         SetDeviceGammaRamp(this->m_hdc, &this->m_gammaRamp);
     }
 }
@@ -1643,11 +1643,11 @@ static HWND CreateGameWindow(CGxFormat& format, void* param) {
 
     DWORD style;
 
-    if (!format.m_window) {
+    if (!format.window) {
         style = WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | WS_MAXIMIZE;
-    } else if (format.m_maximize == CGxFormat::Maximize_Screen) {
+    } else if (format.maximize == CGxFormat::Maximize_Screen) {
         style = WS_POPUP | WS_VISIBLE;
-    } else if (format.m_maximize == CGxFormat::Maximize_Unknown_2) {
+    } else if (format.maximize == CGxFormat::Maximize_Unknown_2) {
         style = WS_POPUP;
     } else {
         style = WS_CLIPSIBLINGS | WS_CLIPCHILDREN | WS_OVERLAPPEDWINDOW;
@@ -1655,47 +1655,47 @@ static HWND CreateGameWindow(CGxFormat& format, void* param) {
 
     float aspectRatio = 0.0f;
 
-    if (format.m_size.x && format.m_size.y) {
-        aspectRatio = static_cast<float>(format.m_size.x) / static_cast<float>(format.m_size.y);
+    if (format.size.x && format.size.y) {
+        aspectRatio = static_cast<float>(format.size.x) / static_cast<float>(format.size.y);
     }
 
     RECT rect;
     rect.left = 0;
     rect.top = 0;
-    rect.right = format.m_size.x;
-    rect.bottom = format.m_size.y;
+    rect.right = format.size.x;
+    rect.bottom = format.size.y;
     AdjustWindowRectEx(&rect, style, FALSE, 0);
 
-    CGxDevice::s_clientAdjust.x = rect.right - format.m_size.x - rect.left;
-    CGxDevice::s_clientAdjust.y = rect.bottom - format.m_size.y - rect.top;
+    CGxDevice::s_clientAdjust.x = rect.right - format.size.x - rect.left;
+    CGxDevice::s_clientAdjust.y = rect.bottom - format.size.y - rect.top;
 
-    if (format.m_window) {
-        if (format.m_maximize == CGxFormat::Maximize_Screen) {
-            format.m_pos.x = 0;
-            format.m_pos.y = 0;
-            format.m_size.x = GetSystemMetrics(SM_CXSCREEN);
-            format.m_size.y = GetSystemMetrics(SM_CYSCREEN);
+    if (format.window) {
+        if (format.maximize == CGxFormat::Maximize_Screen) {
+            format.pos.x = 0;
+            format.pos.y = 0;
+            format.size.x = GetSystemMetrics(SM_CXSCREEN);
+            format.size.y = GetSystemMetrics(SM_CYSCREEN);
         } else {
             RECT workRect;
             workRect.left = 0;
             workRect.top = 0;
-            workRect.right = format.m_size.x;
-            workRect.bottom = format.m_size.y;
+            workRect.right = format.size.x;
+            workRect.bottom = format.size.y;
 
             if (CGxDevice::AdjustWindowRectToWorkArea(aspectRatio, &CGxDevice::s_clientAdjust, &workRect)) {
-                format.m_pos.x = workRect.left;
-                format.m_pos.y = workRect.top;
-                format.m_size.x = workRect.right - workRect.left;
-                format.m_size.y = workRect.bottom - workRect.top;
+                format.pos.x = workRect.left;
+                format.pos.y = workRect.top;
+                format.size.x = workRect.right - workRect.left;
+                format.size.y = workRect.bottom - workRect.top;
             } else {
-                format.m_pos.x = 0;
-                format.m_pos.y = 0;
+                format.pos.x = 0;
+                format.pos.y = 0;
             }
         }
     }
 
-    int32_t width = format.m_size.x;
-    int32_t height = format.m_size.y;
+    int32_t width = format.size.x;
+    int32_t height = format.size.y;
 
     if (!width) {
         width = CW_USEDEFAULT;
@@ -1705,12 +1705,12 @@ static HWND CreateGameWindow(CGxFormat& format, void* param) {
         height = CW_USEDEFAULT;
     }
 
-    if (format.m_window && format.m_maximize != CGxFormat::Maximize_Screen && format.m_size.x && format.m_size.y) {
+    if (format.window && format.maximize != CGxFormat::Maximize_Screen && format.size.x && format.size.y) {
         width += CGxDevice::s_clientAdjust.x;
         height += CGxDevice::s_clientAdjust.y;
     }
 
-    return CreateWindowExA(WS_EX_APPWINDOW, "GxWindowClassOpenGl", CLIENT_NAME, style, format.m_pos.x, format.m_pos.y, width, height, nullptr, nullptr, instance, param);
+    return CreateWindowExA(WS_EX_APPWINDOW, "GxWindowClassOpenGl", CLIENT_NAME, style, format.pos.x, format.pos.y, width, height, nullptr, nullptr, instance, param);
 }
 
 // VERIFY: 23cf22a4 auto
@@ -1763,7 +1763,7 @@ void CGxDeviceOpenGl::DeviceQueryPbuffer() {
 // VERIFY: b30d7051 manual
 // OFFSET: 0x006A2410
 static int32_t SetupPixelFormat(HDC dc, const CGxFormat& format) {
-    if (format.m_multisampleCount > 1) {
+    if (format.multisampleCount > 1) {
         return 0;
     }
 
@@ -1776,7 +1776,7 @@ static int32_t SetupPixelFormat(HDC dc, const CGxFormat& format) {
     uint8_t depthBits = 16;
     uint8_t stencilBits = 0;
 
-    switch (format.m_colorFormat) {
+    switch (format.colorFormat) {
         case CGxFormat::Fmt_Rgb565:
             colorBits = 16;
             blueBits = 5;
@@ -1813,7 +1813,7 @@ static int32_t SetupPixelFormat(HDC dc, const CGxFormat& format) {
             break;
     }
 
-    switch (format.m_depthFormat) {
+    switch (format.depthFormat) {
         case CGxFormat::Fmt_Ds160:
             depthBits = 16;
             stencilBits = 0;
@@ -1872,8 +1872,8 @@ static int32_t SetupPixelFormat(HDC dc, const CGxFormat& format) {
 
     int32_t matches = 1;
 
-    if (!format.m_window) {
-        if (format.m_colorFormat != CGxFormat::Fmt_ArgbX888) {
+    if (!format.window) {
+        if (format.colorFormat != CGxFormat::Fmt_ArgbX888) {
             matches = pfd.cAlphaBits == alphaBits;
         }
 
@@ -1884,7 +1884,7 @@ static int32_t SetupPixelFormat(HDC dc, const CGxFormat& format) {
         matches &= match;
     }
 
-    if (format.m_depthFormat != CGxFormat::Fmt_Ds24X) {
+    if (format.depthFormat != CGxFormat::Fmt_Ds24X) {
         matches &= pfd.cStencilBits == stencilBits;
     }
 
@@ -1919,7 +1919,7 @@ static int32_t SetupPixelFormatWGL(HDC dc, const CGxFormat& format) {
     int32_t greenBits = 0;
     int32_t blueBits = 0;
 
-    switch (format.m_colorFormat) {
+    switch (format.colorFormat) {
         case CGxFormat::Fmt_Rgb565:
             greenBits = 6;
             alphaBits = 0;
@@ -1959,7 +1959,7 @@ static int32_t SetupPixelFormatWGL(HDC dc, const CGxFormat& format) {
     int32_t depthBits = 0;
     int32_t stencilBits = 0;
 
-    switch (format.m_depthFormat) {
+    switch (format.depthFormat) {
         case CGxFormat::Fmt_Ds160:
             depthBits = 16;
             stencilBits = 0;
@@ -1991,15 +1991,15 @@ static int32_t SetupPixelFormatWGL(HDC dc, const CGxFormat& format) {
 
     uint32_t count = 22;
 
-    if (glARBMultisample && format.m_multisampleCount > 1) {
+    if (glARBMultisample && format.multisampleCount > 1) {
         attributes[22] = WGL_SAMPLE_BUFFERS_ARB;
         attributes[23] = 1;
         attributes[24] = WGL_SAMPLES_ARB;
         count = 26;
-        attributes[25] = format.m_multisampleCount;
+        attributes[25] = format.multisampleCount;
 
         if (glNVMultisampleFilterHint) {
-            glHint(GL_MULTISAMPLE_FILTER_HINT_NV, format.m_multisampleQuality <= 0.5f ? GL_FASTEST : GL_NICEST);
+            glHint(GL_MULTISAMPLE_FILTER_HINT_NV, format.multisampleQuality <= 0.5f ? GL_FASTEST : GL_NICEST);
         }
     }
 
@@ -2022,8 +2022,8 @@ static int32_t SetupPixelFormatWGL(HDC dc, const CGxFormat& format) {
     int32_t attribute;
     int32_t value;
 
-    if (!format.m_window) {
-        if (format.m_colorFormat != CGxFormat::Fmt_ArgbX888) {
+    if (!format.window) {
+        if (format.colorFormat != CGxFormat::Fmt_ArgbX888) {
             attribute = WGL_ALPHA_BITS_ARB;
             matches = wglGetPixelFormatAttribivARB(dc, pixelFormat, 0, 1, &attribute, &value) && value == alphaBits;
         }
@@ -2041,7 +2041,7 @@ static int32_t SetupPixelFormatWGL(HDC dc, const CGxFormat& format) {
         matches = blue & matches;
     }
 
-    if (format.m_depthFormat != CGxFormat::Fmt_Ds24X) {
+    if (format.depthFormat != CGxFormat::Fmt_Ds24X) {
         attribute = WGL_STENCIL_BITS_ARB;
         int32_t stencil = wglGetPixelFormatAttribivARB(dc, pixelFormat, 0, 1, &attribute, &value) && value == stencilBits;
         matches &= stencil;
@@ -2051,9 +2051,9 @@ static int32_t SetupPixelFormatWGL(HDC dc, const CGxFormat& format) {
     int32_t depth = wglGetPixelFormatAttribivARB(dc, pixelFormat, 0, 1, &attribute, &value) && value == depthBits;
     matches = depth & matches;
 
-    if (glARBMultisample && format.m_multisampleCount > 1) {
+    if (glARBMultisample && format.multisampleCount > 1) {
         attribute = WGL_SAMPLES_ARB;
-        int32_t samples = wglGetPixelFormatAttribivARB(dc, pixelFormat, 0, 1, &attribute, &value) && value == static_cast<int32_t>(format.m_multisampleCount);
+        int32_t samples = wglGetPixelFormatAttribivARB(dc, pixelFormat, 0, 1, &attribute, &value) && value == static_cast<int32_t>(format.multisampleCount);
         matches &= samples;
     }
 
@@ -2105,7 +2105,7 @@ int32_t CGxDeviceOpenGl::IDevAttachGlContext(const CGxFormat& format) {
         this->m_context = 1;
 
         if (wglExtSwapControl) {
-            wglSwapIntervalEXT(format.m_vsync != 0);
+            wglSwapIntervalEXT(format.vsync != 0);
         }
 
         this->ISetCaps(format);
@@ -2344,7 +2344,7 @@ int32_t CGxDeviceOpenGl::DeviceWM(EGxWM wm, uintptr_t param1, uintptr_t param2) 
             this->IDevRemoveGlContext();
             this->m_windowFocus = 0;
 
-            if (!this->m_format.m_window || this->m_format.m_maximize == CGxFormat::Maximize_Unknown_2) {
+            if (!this->m_format.window || this->m_format.maximize == CGxFormat::Maximize_Unknown_2) {
                 ChangeDisplaySettingsExA(nullptr, nullptr, nullptr, 0, nullptr);
                 ShowWindow(this->m_hwnd, SW_MINIMIZE);
             }
@@ -2362,7 +2362,7 @@ int32_t CGxDeviceOpenGl::DeviceWM(EGxWM wm, uintptr_t param1, uintptr_t param2) 
             if (!s_deviceChanging) {
                 this->m_windowFocus = 0;
 
-                if (!this->m_format.m_window || this->m_format.m_maximize == CGxFormat::Maximize_Unknown_2) {
+                if (!this->m_format.window || this->m_format.maximize == CGxFormat::Maximize_Unknown_2) {
                     ChangeDisplaySettingsExA(nullptr, nullptr, nullptr, 0, nullptr);
                     ShowWindow(this->m_hwnd, SW_MINIMIZE);
                 }
@@ -2491,7 +2491,7 @@ void CGxDeviceOpenGl::IDeviceSetRenderTargetCopy(EGxBuffer buffer, CGxTex* textu
 
     wglMakeCurrent(dc, context);
 
-    GxXformSetViewport(this->m_viewport.m_x.m_l, this->m_viewport.m_x.m_h, this->m_viewport.m_y.m_l, this->m_viewport.m_y.m_h, this->m_viewport.m_z.m_l, this->m_viewport.m_z.m_h);
+    GxXformSetViewport(this->m_viewport.x.l, this->m_viewport.x.h, this->m_viewport.y.l, this->m_viewport.y.h, this->m_viewport.z.l, this->m_viewport.z.h);
     g_theGxDevicePtr->XformSetProjection(this->m_projection);
 }
 
@@ -2633,7 +2633,7 @@ static void WglAdapterFormats(HDC dc, TSGrowableArray<CGxFormat>& formats) {
         }
 
         if (colorBits == 16) {
-            format.m_colorFormat = CGxFormat::Fmt_Rgb565;
+            format.colorFormat = CGxFormat::Fmt_Rgb565;
         } else {
             if (colorBits != 32) {
                 continue;
@@ -2648,9 +2648,9 @@ static void WglAdapterFormats(HDC dc, TSGrowableArray<CGxFormat>& formats) {
                     continue;
                 }
 
-                format.m_colorFormat = CGxFormat::Fmt_Argb8888;
+                format.colorFormat = CGxFormat::Fmt_Argb8888;
             } else {
-                format.m_colorFormat = CGxFormat::Fmt_ArgbX888;
+                format.colorFormat = CGxFormat::Fmt_ArgbX888;
             }
         }
 
@@ -2659,12 +2659,12 @@ static void WglAdapterFormats(HDC dc, TSGrowableArray<CGxFormat>& formats) {
                 continue;
             }
 
-            format.m_depthFormat = CGxFormat::Fmt_Ds160;
+            format.depthFormat = CGxFormat::Fmt_Ds160;
         } else if (depthBits == 24) {
             if (!stencilBits) {
-                format.m_depthFormat = CGxFormat::Fmt_Ds24X;
+                format.depthFormat = CGxFormat::Fmt_Ds24X;
             } else if (stencilBits == 8) {
-                format.m_depthFormat = CGxFormat::Fmt_Ds248;
+                format.depthFormat = CGxFormat::Fmt_Ds248;
             } else {
                 continue;
             }
@@ -2673,10 +2673,10 @@ static void WglAdapterFormats(HDC dc, TSGrowableArray<CGxFormat>& formats) {
                 continue;
             }
 
-            format.m_depthFormat = CGxFormat::Fmt_Ds320;
+            format.depthFormat = CGxFormat::Fmt_Ds320;
         }
 
-        format.m_multisampleCount = samples;
+        format.multisampleCount = samples;
 
         if (!CGxDevice::FormatExists(formats, format)) {
             *formats.New() = format;
@@ -2714,9 +2714,9 @@ static void PfdAdapterFormats(HDC dc, TSGrowableArray<CGxFormat>& formats) {
             }
 
             if (pfd.cAlphaBits == 8) {
-                format.m_colorFormat = CGxFormat::Fmt_Argb8888;
+                format.colorFormat = CGxFormat::Fmt_Argb8888;
             } else if (!pfd.cAlphaBits) {
-                format.m_colorFormat = CGxFormat::Fmt_ArgbX888;
+                format.colorFormat = CGxFormat::Fmt_ArgbX888;
             }
         } else {
             if (pfd.cRedBits != 5) {
@@ -2731,7 +2731,7 @@ static void PfdAdapterFormats(HDC dc, TSGrowableArray<CGxFormat>& formats) {
                 continue;
             }
 
-            format.m_colorFormat = CGxFormat::Fmt_Rgb565;
+            format.colorFormat = CGxFormat::Fmt_Rgb565;
         }
 
         if (pfd.cDepthBits == 16) {
@@ -2739,12 +2739,12 @@ static void PfdAdapterFormats(HDC dc, TSGrowableArray<CGxFormat>& formats) {
                 continue;
             }
 
-            format.m_depthFormat = CGxFormat::Fmt_Ds160;
+            format.depthFormat = CGxFormat::Fmt_Ds160;
         } else if (pfd.cDepthBits == 24) {
             if (!pfd.cStencilBits) {
-                format.m_depthFormat = CGxFormat::Fmt_Ds24X;
+                format.depthFormat = CGxFormat::Fmt_Ds24X;
             } else if (pfd.cStencilBits == 8) {
-                format.m_depthFormat = CGxFormat::Fmt_Ds248;
+                format.depthFormat = CGxFormat::Fmt_Ds248;
             } else {
                 continue;
             }
@@ -2753,10 +2753,10 @@ static void PfdAdapterFormats(HDC dc, TSGrowableArray<CGxFormat>& formats) {
                 continue;
             }
 
-            format.m_depthFormat = CGxFormat::Fmt_Ds320;
+            format.depthFormat = CGxFormat::Fmt_Ds320;
         }
 
-        format.m_multisampleCount = 1;
+        format.multisampleCount = 1;
 
         if (!CGxDevice::FormatExists(formats, format)) {
             *formats.New() = format;
@@ -2921,10 +2921,10 @@ void CGxDeviceOpenGl::IStateSyncViewport() {
         height = window.maxY;
     }
 
-    GLint x = static_cast<GLint>(this->m_viewport.m_x.m_l * width + 0.5f);
-    GLint y = static_cast<GLint>(this->m_viewport.m_y.m_l * height + 0.5f);
-    glViewport(x, y, static_cast<GLint>(width * this->m_viewport.m_x.m_h + 0.5f) - x, static_cast<GLint>(height * this->m_viewport.m_y.m_h + 0.5f) - y);
-    glDepthRange(this->m_viewport.m_z.m_l, this->m_viewport.m_z.m_h);
+    GLint x = static_cast<GLint>(this->m_viewport.x.l * width + 0.5f);
+    GLint y = static_cast<GLint>(this->m_viewport.y.l * height + 0.5f);
+    glViewport(x, y, static_cast<GLint>(width * this->m_viewport.x.h + 0.5f) - x, static_cast<GLint>(height * this->m_viewport.y.h + 0.5f) - y);
+    glDepthRange(this->m_viewport.z.l, this->m_viewport.z.h);
     this->m_viewportDirty = 0;
 }
 
@@ -3134,7 +3134,7 @@ void CGxDeviceOpenGl::IStateSyncVertexPtrs() {
                 case GxVA_TexCoord7: {
                     uint32_t tmu = 0;
 
-                    while (tmu < 8 && this->m_appRenderStates[GxRs_TextureCoord0 + tmu].m_value.m_data.u[0] != attrib - 6) {
+                    while (tmu < 8 && this->m_appRenderStates[GxRs_TextureCoord0 + tmu].mValue.m_data.u[0] != attrib - 6) {
                         tmu++;
                     }
 
@@ -3165,7 +3165,7 @@ void CGxDeviceOpenGl::IStateSyncVertexPtrs() {
                 default: {
                     uint32_t tmu = 0;
 
-                    while (tmu < 8 && this->m_appRenderStates[GxRs_TextureCoord0 + tmu].m_value.m_data.u[0] != attrib - 6) {
+                    while (tmu < 8 && this->m_appRenderStates[GxRs_TextureCoord0 + tmu].mValue.m_data.u[0] != attrib - 6) {
                         tmu++;
                     }
 
@@ -3187,7 +3187,7 @@ void CGxDeviceOpenGl::IStateSyncVertexPtrs() {
 // VERIFY: 9806329f manual
 // OFFSET: 0x00695640
 void CGxDeviceOpenGl::IStateSyncLights() {
-    if (this->m_appRenderStates[GxRs_Lighting].m_value.m_data.i[0]) {
+    if (this->m_appRenderStates[GxRs_Lighting].mValue.m_data.i[0]) {
         if (this->m_ambientOnlyMode) {
             this->m_ambientOnlyMode = 0;
         }
@@ -3202,7 +3202,7 @@ void CGxDeviceOpenGl::IStateSyncLights() {
         glLightModelfv(GL_LIGHT_MODEL_AMBIENT, ambient);
 
         int32_t modelViewSet = 0;
-        uint16_t mask = this->m_appRenderStates[GxRs_MatSpecularExp].m_value.m_data.f[0] == 0.0f ? 0xFFEF : 0xFFFF;
+        uint16_t mask = this->m_appRenderStates[GxRs_MatSpecularExp].mValue.m_data.f[0] == 0.0f ? 0xFFEF : 0xFFFF;
         uint16_t force = this->m_viewDirty ? CGxApiLight::FIELD_MASK::FIELD_DIRECTION_OR_POSITION : 0;
         GLenum glLight = GL_LIGHT0;
 
@@ -3291,7 +3291,7 @@ void CGxDeviceOpenGl::IStateSyncLights() {
         return;
     }
 
-    if ((this->m_primVertexMask & (1 << GxVA_Color0)) || this->m_appRenderStates[GxRs_MatDiffuse].m_value.m_data.u[0] == 0xFFFFFFFF) {
+    if ((this->m_primVertexMask & (1 << GxVA_Color0)) || this->m_appRenderStates[GxRs_MatDiffuse].mValue.m_data.u[0] == 0xFFFFFFFF) {
         if (this->m_ambientOnlyMode) {
             this->m_ambientOnlyMode = 0;
         }
@@ -3325,7 +3325,7 @@ void CGxDeviceOpenGl::IStateSyncLights() {
 // VERIFY: 1c3f3488 manual
 // OFFSET: 0x00695960
 void CGxDeviceOpenGl::IStateSyncMaterial() {
-    int32_t colorMaterial = this->m_appRenderStates[GxRs_ColorMaterial].m_value.m_data.i[0];
+    int32_t colorMaterial = this->m_appRenderStates[GxRs_ColorMaterial].mValue.m_data.i[0];
 
     if (this->m_primVertexDirty & (1 << GxVA_Color0)) {
         this->m_materialDirty |= CGxDeviceOpenGl::MATERIAL_DIRTY_FLAGS::MATERIAL_DIRTY_DIFFUSE << colorMaterial;
@@ -3338,7 +3338,7 @@ void CGxDeviceOpenGl::IStateSyncMaterial() {
     GLfloat color[4];
 
     if (this->m_materialDirty & CGxDeviceOpenGl::MATERIAL_DIRTY_FLAGS::MATERIAL_DIRTY_DIFFUSE) {
-        ColorToFloats(color, reinterpret_cast<const CImVector&>(this->m_appRenderStates[GxRs_MatDiffuse].m_value.m_data.u[0]));
+        ColorToFloats(color, reinterpret_cast<const CImVector&>(this->m_appRenderStates[GxRs_MatDiffuse].mValue.m_data.u[0]));
 
         if (colorMaterial) {
             glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, color);
@@ -3349,7 +3349,7 @@ void CGxDeviceOpenGl::IStateSyncMaterial() {
     }
 
     if (this->m_materialDirty & CGxDeviceOpenGl::MATERIAL_DIRTY_FLAGS::MATERIAL_DIRTY_SPECULAR) {
-        ColorToFloats(color, reinterpret_cast<const CImVector&>(this->m_appRenderStates[GxRs_MatSpecular].m_value.m_data.u[0]));
+        ColorToFloats(color, reinterpret_cast<const CImVector&>(this->m_appRenderStates[GxRs_MatSpecular].mValue.m_data.u[0]));
 
         if (colorMaterial == 1) {
             if (!(this->m_primVertexMask & (1 << GxVA_Color0))) {
@@ -3361,7 +3361,7 @@ void CGxDeviceOpenGl::IStateSyncMaterial() {
     }
 
     if (this->m_materialDirty & CGxDeviceOpenGl::MATERIAL_DIRTY_FLAGS::MATERIAL_DIRTY_EMISSIVE) {
-        ColorToFloats(color, reinterpret_cast<const CImVector&>(this->m_appRenderStates[GxRs_MatEmissive].m_value.m_data.u[0]));
+        ColorToFloats(color, reinterpret_cast<const CImVector&>(this->m_appRenderStates[GxRs_MatEmissive].mValue.m_data.u[0]));
 
         if (colorMaterial == 2) {
             if (!(this->m_primVertexMask & (1 << GxVA_Color0))) {
@@ -3389,7 +3389,7 @@ void CGxDeviceOpenGl::IStateSyncXforms() {
     }
 
     for (uint32_t tmu = 0; tmu < static_cast<uint32_t>(this->m_caps.m_numTmus); tmu++) {
-        CGxTex* texture = static_cast<CGxTex*>(this->m_appRenderStates[GxRs_Texture0 + tmu].m_value.m_data.p);
+        CGxTex* texture = static_cast<CGxTex*>(this->m_appRenderStates[GxRs_Texture0 + tmu].mValue.m_data.p);
         CGxMatrixStack& xform = this->m_xforms[tmu];
         CGxMatrixStack& texGen = this->m_texGen[tmu];
 
@@ -3405,7 +3405,7 @@ void CGxDeviceOpenGl::IStateSyncXforms() {
 
         int32_t identity;
 
-        if (static_cast<uint32_t>(this->m_appRenderStates[GxRs_TextureShader0 + tmu].m_value.m_data.i[0] - 1) > 1) {
+        if (static_cast<uint32_t>(this->m_appRenderStates[GxRs_TextureShader0 + tmu].mValue.m_data.i[0] - 1) > 1) {
             identity = 1;
             s_matrix.Identity();
         } else {
@@ -3561,7 +3561,7 @@ void CGxDeviceOpenGl::ISetTexGen(uint32_t tmu, int32_t texGen) {
 // VERIFY: aa2404af manual
 // OFFSET: 0x0069CDC0
 void CGxDeviceOpenGl::IRsSendToHw(EGxRenderState which) {
-    const CGxStateBom& value = this->m_appRenderStates[which].m_value;
+    const CGxStateBom& value = this->m_appRenderStates[which].mValue;
 
     switch (which) {
         case GxRs_PolygonOffset:
@@ -4474,42 +4474,42 @@ void NvTextureShader::Apply() {
 // VERIFY: 87f0be32 auto
 // OFFSET: 0x0069E8C0
 void CGxDeviceOpenGl::IShaderDeleteVertex(CGxShader*& shader) {
-    if (shader->m_refCount != 1 || !shader->m_apiSpecific) {
+    if (shader->refCount != 1 || !shader->apiSpecific) {
         return;
     }
 
     switch (this->m_caps.m_shaderTargets[GxSh_Vertex]) {
         case GxShVS_arbvp1:
         case GxShVS_arbvp1_cg12:
-            glDeleteProgramsARB(1, reinterpret_cast<GLuint*>(&shader->m_apiSpecific));
+            glDeleteProgramsARB(1, reinterpret_cast<GLuint*>(&shader->apiSpecific));
             break;
 
         case GxShVS_nvvp:
         case GxShVS_nvvp2:
-            glDeleteProgramsNV(1, reinterpret_cast<GLuint*>(&shader->m_apiSpecific));
+            glDeleteProgramsNV(1, reinterpret_cast<GLuint*>(&shader->apiSpecific));
             break;
 
         default:
             break;
     }
 
-    shader->m_apiSpecific = nullptr;
-    shader->m_loaded = 0;
+    shader->apiSpecific = nullptr;
+    shader->loaded = 0;
 }
 
 // VERIFY: 69da2014 auto
 // OFFSET: 0x0069E930
 void CGxDeviceOpenGl::IShaderDeletePixel(CGxShader*& shader) {
-    if (shader->m_refCount != 1 || !shader->m_apiSpecific) {
+    if (shader->refCount != 1 || !shader->apiSpecific) {
         return;
     }
 
     if (this->m_caps.m_shaderTargets[GxSh_Pixel] == GxShPS_arbfp1) {
-        glDeleteProgramsARB(1, reinterpret_cast<GLuint*>(&shader->m_apiSpecific));
+        glDeleteProgramsARB(1, reinterpret_cast<GLuint*>(&shader->apiSpecific));
     }
 
-    shader->m_apiSpecific = nullptr;
-    shader->m_loaded = 0;
+    shader->apiSpecific = nullptr;
+    shader->loaded = 0;
 }
 
 // VERIFY: 91d02dcb manual
@@ -4584,9 +4584,9 @@ void CGxDeviceOpenGl::ShaderConstantsSet(EGxShTarget target, uint32_t index, con
 // VERIFY: de631ae6 auto
 // OFFSET: 0x0069EB10
 void CGxDeviceOpenGl::IShaderCreatePixel(CGxShader* shader) {
-    uint32_t codeSize = shader->m_code.Count();
-    shader->m_loaded = 1;
-    shader->m_valid = 0;
+    uint32_t codeSize = shader->code.Count();
+    shader->loaded = 1;
+    shader->valid = 0;
 
     if (!codeSize) {
         return;
@@ -4599,18 +4599,18 @@ void CGxDeviceOpenGl::IShaderCreatePixel(CGxShader* shader) {
     }
 
     if (target <= GxShPS_nvts3) {
-        shader->m_apiSpecific = reinterpret_cast<void*>(1);
-        shader->m_valid = 1;
+        shader->apiSpecific = reinterpret_cast<void*>(1);
+        shader->valid = 1;
     } else if (target == GxShPS_arbfp1) {
         GLint current;
         glGetProgramivARB(GL_FRAGMENT_PROGRAM_ARB, GL_PROGRAM_BINDING_ARB, &current);
 
-        if (!shader->m_apiSpecific) {
-            glGenProgramsARB(1, reinterpret_cast<GLuint*>(&shader->m_apiSpecific));
+        if (!shader->apiSpecific) {
+            glGenProgramsARB(1, reinterpret_cast<GLuint*>(&shader->apiSpecific));
         }
 
-        glBindProgramARB(GL_FRAGMENT_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->m_apiSpecific)));
-        glProgramStringARB(GL_FRAGMENT_PROGRAM_ARB, GL_PROGRAM_FORMAT_ASCII_ARB, shader->m_code.Count() - 1, shader->m_code.Ptr());
+        glBindProgramARB(GL_FRAGMENT_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->apiSpecific)));
+        glProgramStringARB(GL_FRAGMENT_PROGRAM_ARB, GL_PROGRAM_FORMAT_ASCII_ARB, shader->code.Count() - 1, shader->code.Ptr());
 
         GLint errorPosition;
         glGetIntegerv(GL_PROGRAM_ERROR_POSITION_ARB, &errorPosition);
@@ -4618,7 +4618,7 @@ void CGxDeviceOpenGl::IShaderCreatePixel(CGxShader* shader) {
         GLint underNativeLimits;
         glGetProgramivARB(GL_FRAGMENT_PROGRAM_ARB, GL_PROGRAM_UNDER_NATIVE_LIMITS_ARB, &underNativeLimits);
 
-        shader->m_valid = errorPosition == -1 && underNativeLimits;
+        shader->valid = errorPosition == -1 && underNativeLimits;
         glBindProgramARB(GL_FRAGMENT_PROGRAM_ARB, current);
     }
 }
@@ -4626,9 +4626,9 @@ void CGxDeviceOpenGl::IShaderCreatePixel(CGxShader* shader) {
 // VERIFY: ec0a4edc auto
 // OFFSET: 0x0069EC10
 void CGxDeviceOpenGl::IShaderCreateVertex(CGxShader* shader) {
-    uint32_t codeSize = shader->m_code.Count();
-    shader->m_loaded = 1;
-    shader->m_valid = 0;
+    uint32_t codeSize = shader->code.Count();
+    shader->loaded = 1;
+    shader->valid = 0;
 
     if (!codeSize) {
         return;
@@ -4640,12 +4640,12 @@ void CGxDeviceOpenGl::IShaderCreateVertex(CGxShader* shader) {
             GLint current;
             glGetProgramivARB(GL_VERTEX_PROGRAM_ARB, GL_PROGRAM_BINDING_ARB, &current);
 
-            if (!shader->m_apiSpecific) {
-                glGenProgramsARB(1, reinterpret_cast<GLuint*>(&shader->m_apiSpecific));
+            if (!shader->apiSpecific) {
+                glGenProgramsARB(1, reinterpret_cast<GLuint*>(&shader->apiSpecific));
             }
 
-            glBindProgramARB(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->m_apiSpecific)));
-            glProgramStringARB(GL_VERTEX_PROGRAM_ARB, GL_PROGRAM_FORMAT_ASCII_ARB, shader->m_code.Count() - 1, shader->m_code.Ptr());
+            glBindProgramARB(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->apiSpecific)));
+            glProgramStringARB(GL_VERTEX_PROGRAM_ARB, GL_PROGRAM_FORMAT_ASCII_ARB, shader->code.Count() - 1, shader->code.Ptr());
 
             GLint errorPosition;
             glGetIntegerv(GL_PROGRAM_ERROR_POSITION_ARB, &errorPosition);
@@ -4653,19 +4653,19 @@ void CGxDeviceOpenGl::IShaderCreateVertex(CGxShader* shader) {
             GLint underNativeLimits;
             glGetProgramivARB(GL_VERTEX_PROGRAM_ARB, GL_PROGRAM_UNDER_NATIVE_LIMITS_ARB, &underNativeLimits);
 
-            shader->m_valid = errorPosition == -1 && underNativeLimits;
+            shader->valid = errorPosition == -1 && underNativeLimits;
             glBindProgramARB(GL_VERTEX_PROGRAM_ARB, current);
             break;
         }
 
         case GxShVS_nvvp:
         case GxShVS_nvvp2: {
-            glGenProgramsNV(1, reinterpret_cast<GLuint*>(&shader->m_apiSpecific));
-            glLoadProgramNV(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->m_apiSpecific)), shader->m_code.Count() - 1, shader->m_code.Ptr());
+            glGenProgramsNV(1, reinterpret_cast<GLuint*>(&shader->apiSpecific));
+            glLoadProgramNV(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->apiSpecific)), shader->code.Count() - 1, shader->code.Ptr());
 
             GLint errorPosition;
             glGetIntegerv(GL_PROGRAM_ERROR_POSITION_ARB, &errorPosition);
-            shader->m_valid = errorPosition == -1;
+            shader->valid = errorPosition == -1;
             break;
         }
 
@@ -4677,11 +4677,11 @@ void CGxDeviceOpenGl::IShaderCreateVertex(CGxShader* shader) {
 // VERIFY: da2d444c manual
 // OFFSET: 0x0069ED50
 void CGxDeviceOpenGl::IVertexShaderPatch(CGxShader* shader) {
-    if (shader->m_patched) {
+    if (shader->patched) {
         return;
     }
 
-    shader->m_patched = 1;
+    shader->patched = 1;
 
     uint32_t numConstants = this->m_caps.m_shaderConstants[GxSh_Vertex];
     uint32_t size;
@@ -4692,8 +4692,8 @@ void CGxDeviceOpenGl::IVertexShaderPatch(CGxShader* shader) {
         size = 223;
     }
 
-    char* code = reinterpret_cast<char*>(shader->m_code.Ptr());
-    char* end = code + shader->m_code.Count();
+    char* code = reinterpret_cast<char*>(shader->code.Ptr());
+    char* end = code + shader->code.Count();
 
     switch (this->m_caps.m_shaderTargets[GxSh_Vertex]) {
         case GxShVS_arbvp1: {
@@ -4813,18 +4813,18 @@ void CGxDeviceOpenGl::IVertexShaderPatch(CGxShader* shader) {
 // VERIFY: 61ad2d9a auto
 // OFFSET: 0x0069F270
 void CGxDeviceOpenGl::IPixelShaderPatch(CGxShader* shader) {
-    if (shader->m_patched) {
+    if (shader->patched) {
         return;
     }
 
-    shader->m_patched = 1;
+    shader->patched = 1;
 
     if (this->m_caps.m_shaderTargets[GxSh_Pixel] != GxShPS_arbfp1) {
         return;
     }
 
-    char* code = reinterpret_cast<char*>(shader->m_code.Ptr());
-    char* end = code + shader->m_code.Count();
+    char* code = reinterpret_cast<char*>(shader->code.Ptr());
+    char* end = code + shader->code.Count();
 
     for (char* c = code; c < end; c++) {
         if (!SStrCmp(c, ".local", 6)) {
@@ -4848,7 +4848,7 @@ void CGxDeviceOpenGl::ShaderCreate(CGxShader** shaders, EGxShTarget target, cons
         }
     }
 
-    if (permutations == 1 && !shaders[0]->m_loaded) {
+    if (permutations == 1 && !shaders[0]->loaded) {
         if (target == GxSh_Vertex) {
             this->IShaderCreateVertex(shaders[0]);
         } else if (target == GxSh_Pixel) {
@@ -4860,7 +4860,7 @@ void CGxDeviceOpenGl::ShaderCreate(CGxShader** shaders, EGxShTarget target, cons
 // VERIFY: d3641275 auto
 // OFFSET: 0x0069F370
 void CGxDeviceOpenGl::ShaderDestroy(CGxShader*& shader) {
-    switch (shader->m_target) {
+    switch (shader->target) {
         case GxSh_Vertex:
             this->IShaderDeleteVertex(shader);
             break;
@@ -4928,13 +4928,13 @@ void CGxDeviceOpenGl::IShaderConstantsSend(EGxShTarget target, uint32_t index, c
         case GxShPS_nvts:
         case GxShPS_nvts2:
         case GxShPS_nvts3: {
-            CGxShader* shader = static_cast<CGxShader*>(this->m_appRenderStates[GxRs_PixelShader].m_value.m_data.p);
+            CGxShader* shader = static_cast<CGxShader*>(this->m_appRenderStates[GxRs_PixelShader].mValue.m_data.p);
 
             if (!shader) {
                 break;
             }
 
-            NvPixelShader* program = reinterpret_cast<NvPixelShader*>(shader->m_code.Ptr());
+            NvPixelShader* program = reinterpret_cast<NvPixelShader*>(shader->code.Ptr());
 
             if (!program) {
                 break;
@@ -5001,7 +5001,7 @@ void CGxDeviceOpenGl::IShaderConstantsFlush() {
 // VERIFY: 92b58809 auto
 // OFFSET: 0x0069F6A0
 void CGxDeviceOpenGl::IShaderReload(CGxShader* shader, const char* path, const char* name) {
-    switch (shader->m_target) {
+    switch (shader->target) {
         case GxSh_Vertex:
             this->IShaderDeleteVertex(shader);
             this->IShaderLoad(&shader, GxSh_Vertex, path, name, 1);
@@ -5022,7 +5022,7 @@ void CGxDeviceOpenGl::IShaderReload(CGxShader* shader, const char* path, const c
 // VERIFY: 120ef147 manual
 // OFFSET: 0x0069F730
 void CGxDeviceOpenGl::IShaderCreate(CGxShader* shader) {
-    switch (shader->m_target) {
+    switch (shader->target) {
         case GxSh_Vertex:
             this->IShaderCreateVertex(shader);
             break;
@@ -5040,13 +5040,13 @@ void CGxDeviceOpenGl::IShaderCreate(CGxShader* shader) {
 // OFFSET: 0x0069F760
 void CGxDeviceOpenGl::IBindPixelShader(CGxShader* shader) {
     if (shader) {
-        if (!shader->m_loaded) {
+        if (!shader->loaded) {
             this->IShaderCreatePixel(shader);
         }
 
         switch (this->m_caps.m_shaderTargets[GxSh_Pixel]) {
             case GxShPS_nvrc: {
-                NvPixelShader* program = reinterpret_cast<NvPixelShader*>(shader->m_code.Ptr());
+                NvPixelShader* program = reinterpret_cast<NvPixelShader*>(shader->code.Ptr());
 
                 if (program) {
                     program->SetupRegisterCombiners();
@@ -5060,7 +5060,7 @@ void CGxDeviceOpenGl::IBindPixelShader(CGxShader* shader) {
             case GxShPS_nvts:
             case GxShPS_nvts2:
             case GxShPS_nvts3: {
-                NvPixelShader* program = reinterpret_cast<NvPixelShader*>(shader->m_code.Ptr());
+                NvPixelShader* program = reinterpret_cast<NvPixelShader*>(shader->code.Ptr());
 
                 if (program) {
                     program->SetupRegisterCombiners();
@@ -5074,7 +5074,7 @@ void CGxDeviceOpenGl::IBindPixelShader(CGxShader* shader) {
             }
 
             case GxShPS_arbfp1:
-                glBindProgramARB(GL_FRAGMENT_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->m_apiSpecific)));
+                glBindProgramARB(GL_FRAGMENT_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->apiSpecific)));
                 this->DsSet(Ds_FragmentProgram, 1, 0);
                 break;
 
@@ -5108,20 +5108,20 @@ void CGxDeviceOpenGl::IBindPixelShader(CGxShader* shader) {
 // OFFSET: 0x0069F8D0
 void CGxDeviceOpenGl::IBindVertexShader(CGxShader* shader) {
     if (shader) {
-        if (!shader->m_loaded) {
+        if (!shader->loaded) {
             this->IShaderCreateVertex(shader);
         }
 
         switch (this->m_caps.m_shaderTargets[GxSh_Vertex]) {
             case GxShVS_arbvp1:
             case GxShVS_arbvp1_cg12:
-                glBindProgramARB(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->m_apiSpecific)));
+                glBindProgramARB(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->apiSpecific)));
                 this->DsSet(Ds_VertexProgram, 1, 0);
                 break;
 
             case GxShVS_nvvp:
             case GxShVS_nvvp2:
-                glBindProgramNV(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->m_apiSpecific)));
+                glBindProgramNV(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->apiSpecific)));
                 this->DsSet(Ds_VertexProgramNV, 1, 0);
                 break;
 
@@ -5152,27 +5152,27 @@ void CGxDeviceOpenGl::IShaderForceRecreation() {
     TSExplicitList<CGxShader>& pixelShaders = this->m_shaderList[GxSh_Pixel].m_fulllist;
 
     for (CGxShader* shader = pixelShaders.Head(); !pixelShaders.IsEnd(shader); shader = pixelShaders.RawNext(shader)) {
-        if (shader->m_apiSpecific && this->m_caps.m_shaderTargets[GxSh_Pixel] == GxShPS_arbfp1) {
-            glDeleteProgramsARB(1, reinterpret_cast<GLuint*>(&shader->m_apiSpecific));
+        if (shader->apiSpecific && this->m_caps.m_shaderTargets[GxSh_Pixel] == GxShPS_arbfp1) {
+            glDeleteProgramsARB(1, reinterpret_cast<GLuint*>(&shader->apiSpecific));
         }
 
-        shader->m_apiSpecific = nullptr;
-        shader->m_loaded = 0;
+        shader->apiSpecific = nullptr;
+        shader->loaded = 0;
     }
 
     TSExplicitList<CGxShader>& vertexShaders = this->m_shaderList[GxSh_Vertex].m_fulllist;
 
     for (CGxShader* shader = vertexShaders.Head(); !vertexShaders.IsEnd(shader); shader = vertexShaders.RawNext(shader)) {
-        if (shader->m_apiSpecific) {
+        if (shader->apiSpecific) {
             switch (this->m_caps.m_shaderTargets[GxSh_Vertex]) {
                 case GxShVS_arbvp1:
                 case GxShVS_arbvp1_cg12:
-                    glDeleteProgramsARB(1, reinterpret_cast<GLuint*>(&shader->m_apiSpecific));
+                    glDeleteProgramsARB(1, reinterpret_cast<GLuint*>(&shader->apiSpecific));
                     break;
 
                 case GxShVS_nvvp:
                 case GxShVS_nvvp2:
-                    glDeleteProgramsNV(1, reinterpret_cast<GLuint*>(&shader->m_apiSpecific));
+                    glDeleteProgramsNV(1, reinterpret_cast<GLuint*>(&shader->apiSpecific));
                     break;
 
                 default:
@@ -5180,8 +5180,8 @@ void CGxDeviceOpenGl::IShaderForceRecreation() {
             }
         }
 
-        shader->m_apiSpecific = nullptr;
-        shader->m_loaded = 0;
+        shader->apiSpecific = nullptr;
+        shader->loaded = 0;
     }
 }
 

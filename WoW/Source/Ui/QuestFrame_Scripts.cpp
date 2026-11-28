@@ -756,7 +756,7 @@ static FrameScript_Method s_ScriptFunctions[] = {
 // OFFSET: 0x0058C550
 void QuestInfoRegisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_ScriptFunctions) / sizeof(s_ScriptFunctions[0]); i++) {
-        FrameScript_RegisterFunction(s_ScriptFunctions[i].m_name, s_ScriptFunctions[i].m_method);
+        FrameScript_RegisterFunction(s_ScriptFunctions[i].name, s_ScriptFunctions[i].method);
     }
 }
 
@@ -764,6 +764,6 @@ void QuestInfoRegisterScriptFunctions() {
 // OFFSET: 0x0058C580
 void QuestInfoUnregisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_ScriptFunctions) / sizeof(s_ScriptFunctions[0]); i++) {
-        FrameScript_UnregisterFunction(s_ScriptFunctions[i].m_name);
+        FrameScript_UnregisterFunction(s_ScriptFunctions[i].name);
     }
 }

@@ -8,7 +8,7 @@
 
 class CWFrustum : public CFrustum {
     public:
-    /* 00F4 */ TSLink<CWFrustum> m_link;
+    /* 00F4 */ TSLink<CWFrustum> link;
 
     CWFrustum();
     CWFrustum(const C3Vector* corners);

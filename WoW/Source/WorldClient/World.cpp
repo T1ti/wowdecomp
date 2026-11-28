@@ -1245,8 +1245,8 @@ void World::PrepareAreaOfInterest(const C3Vector& position
 #else
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 #endif
-    float farZ = camera->m_clipRange.m_h;
-    float nearZ = camera->m_clipRange.m_l;
+    float farZ = camera->m_clipRange.h;
+    float nearZ = camera->m_clipRange.l;
     float fov = camera->FOV();
 
     C44Matrix projection;
@@ -2169,7 +2169,7 @@ void CWorldScene::BuildHorizonProjection(C44Matrix* projection) {
 #else
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 #endif
-    float farZ = camera->m_clipRange.m_h;
+    float farZ = camera->m_clipRange.h;
     float fov = camera->FOV();
 #ifdef WOWDECOMP_TOOL_FEATURES
     if (const WorldEditView* editorView = WorldEditGetView()) {
@@ -2563,7 +2563,7 @@ void CWorldScene::CullEntitysInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
 
         entity->m_culled = CMapStaticEntity::CULL_CULLED;
 
-        for (CWFrustum* test = frustum; test; test = test->m_link.Next()) {
+        for (CWFrustum* test = frustum; test; test = test->link.Next()) {
             if (!test->Cull(entity->m_sphere.c, entity->m_sphere.r)) {
                 continue;
             }
@@ -3234,7 +3234,7 @@ void CWorldScene::RenderMapObjDefGroups() {
 
         while (frustum) {
             CWFrustum* nextFrustum = group->frustumList.Next(frustum);
-            frustum->m_link.Unlink();
+            frustum->link.Unlink();
             CWorldScene::frustumFreeList.LinkToTail(frustum);
             frustum = nextFrustum;
         }
@@ -3729,7 +3729,7 @@ CWFrustum* CWorldScene::AllocFrustum() {
         STORM_ASSERT(frustum);
     }
 
-    frustum->m_link.Unlink();
+    frustum->link.Unlink();
 
     return frustum;
 }
@@ -3926,7 +3926,7 @@ void CWorldScene::RenderChunks() {
     WorldEditClearTerrainChunks();
 #endif
     g_theGxDevicePtr->RsPush();
-    CMapRenderChunk::s_fogColor = *reinterpret_cast<CImVector*>(&g_theGxDevicePtr->m_appRenderStates[GxRs_FogColor].m_value.m_data.i[0]);
+    CMapRenderChunk::s_fogColor = *reinterpret_cast<CImVector*>(&g_theGxDevicePtr->m_appRenderStates[GxRs_FogColor].mValue.m_data.i[0]);
 
     if (CMap::enableTerrainShaderVertex) {
         C44Matrix world;
@@ -4165,7 +4165,7 @@ void CWorldScene::CullDoodadsInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
             continue;
         }
 
-        for (CWFrustum* test = frustum; test; test = test->m_link.Next()) {
+        for (CWFrustum* test = frustum; test; test = test->link.Next()) {
             if (test->Cull(doodadDef->m_sphere.c, doodadDef->m_sphere.r)) {
                 doodadDef->m_culled = CMapStaticEntity::CULL_VISIBLE;
 
@@ -5194,12 +5194,12 @@ void CWorldScene::RenderHorizon() {
     CWorldScene::BuildHorizonProjection(&projection);
     savedProjection = g_theGxDevicePtr->m_projection;
     g_theGxDevicePtr->XformSetProjection(projection);
-    float minX = g_theGxDevicePtr->m_viewport.m_x.m_l;
-    float maxX = g_theGxDevicePtr->m_viewport.m_x.m_h;
-    float minY = g_theGxDevicePtr->m_viewport.m_y.m_l;
-    float maxY = g_theGxDevicePtr->m_viewport.m_y.m_h;
-    float minZ = g_theGxDevicePtr->m_viewport.m_z.m_l;
-    float maxZ = g_theGxDevicePtr->m_viewport.m_z.m_h;
+    float minX = g_theGxDevicePtr->m_viewport.x.l;
+    float maxX = g_theGxDevicePtr->m_viewport.x.h;
+    float minY = g_theGxDevicePtr->m_viewport.y.l;
+    float maxY = g_theGxDevicePtr->m_viewport.y.h;
+    float minZ = g_theGxDevicePtr->m_viewport.z.l;
+    float maxZ = g_theGxDevicePtr->m_viewport.z.h;
     GxXformSetViewport(minX, maxX, minY, maxY, s_horizonMinZ, s_horizonMaxZ);
     g_theGxDevicePtr->RsPush();
     C44Matrix world;
@@ -5623,7 +5623,7 @@ bool World::ObjectTestConvexVolume(CMapEntity* baseObj, const C3Vector& point) {
         model->WaitForLoad(nullptr);
     }
 
-    CAaBox bounds = model->m_shared->m_data->m_collisionBounds.m_extent;
+    CAaBox bounds = model->m_shared->m_data->collisionBounds.m_extent;
     C4Plane planes[6];
     planes[0].n = C3Vector(1.0f, 0.0f, 0.0f);
     planes[0].d = -bounds.t.x;

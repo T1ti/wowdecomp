@@ -184,7 +184,7 @@ static void SetupFormats() {
         C2iVector last = { 0, 0 };
 
         for (uint32_t i = 0; i < modes.Count(); i++) {
-            const C2iVector& size = modes[i].m_size;
+            const C2iVector& size = modes[i].size;
 
             if (static_cast<float>(size.x) / size.y >= 1.248f && size.x > 640 && size.y > 480 && (size.x != last.x || size.y != last.y)) {
                 last = size;
@@ -271,9 +271,9 @@ static void SetupMultisampleFormats() {
 
     for (uint32_t i = 0; i < formats.Count(); i++) {
         C3iVector format;
-        format.x = s_formatBits[formats[i].m_colorFormat];
-        format.y = s_formatBits[formats[i].m_depthFormat];
-        format.z = formats[i].m_multisampleCount;
+        format.x = s_formatBits[formats[i].colorFormat];
+        format.y = s_formatBits[formats[i].depthFormat];
+        format.z = formats[i].multisampleCount;
 
         if (format.x != colorBits || format.y != depthBits) {
             continue;
@@ -357,8 +357,8 @@ static int32_t Script_GetRefreshRates(lua_State* L) {
     uint32_t numRates = 0;
 
     for (uint32_t i = 0; i < modes.Count(); i++) {
-        if (s_resolutions[index].x == modes[i].m_size.x && s_resolutions[index].y == modes[i].m_size.y) {
-            rates[numRates++] = modes[i].m_refreshRate;
+        if (s_resolutions[index].x == modes[i].size.x && s_resolutions[index].y == modes[i].size.y) {
+            rates[numRates++] = modes[i].refreshRate;
         }
     }
 
@@ -552,7 +552,7 @@ static FrameScript_Method s_scriptFunctions[] = {
 // OFFSET: 0x0054EC00
 void CGVideoOptions::RegisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_scriptFunctions) / sizeof(s_scriptFunctions[0]); i++) {
-        FrameScript_RegisterFunction(s_scriptFunctions[i].m_name, s_scriptFunctions[i].m_method);
+        FrameScript_RegisterFunction(s_scriptFunctions[i].name, s_scriptFunctions[i].method);
     }
 }
 
@@ -560,6 +560,6 @@ void CGVideoOptions::RegisterScriptFunctions() {
 // OFFSET: 0x0054EC30
 void CGVideoOptions::UnregisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_scriptFunctions) / sizeof(s_scriptFunctions[0]); i++) {
-        FrameScript_UnregisterFunction(s_scriptFunctions[i].m_name);
+        FrameScript_UnregisterFunction(s_scriptFunctions[i].name);
     }
 }

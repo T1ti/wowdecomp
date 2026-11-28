@@ -270,9 +270,9 @@ static int32_t Script_GetMessageInfo(lua_State* L) {
     }
 
     lua_pushstring(L, line->string);
-    lua_pushnumber(L, line->m_accessID);
-    lua_pushnumber(L, line->m_typeID);
-    lua_pushnumber(L, line->m_extraData);
+    lua_pushnumber(L, line->accessID);
+    lua_pushnumber(L, line->typeID);
+    lua_pushnumber(L, line->extraData);
     return 4;
 }
 

@@ -299,21 +299,21 @@ void DxtMakeTable<CImVector>(const DxtColorBlock* block, CImVector* colors) {
     const DxtColorBlock::Tables& t = DxtColorBlock::s_tables;
     uint32_t* out = reinterpret_cast<uint32_t*>(colors);
 
-    out[0] = 0xFF000000 | (static_cast<uint8_t>(block->m_color0.m_value >> 11) << 19) | (((block->m_color0.m_value >> 5) & 0x3F) << 10) | ((block->m_color0.m_value & 0x1F) << 3);
-    out[1] = 0xFF000000 | (static_cast<uint8_t>(block->m_color1.m_value >> 11) << 19) | (((block->m_color1.m_value >> 5) & 0x3F) << 10) | ((block->m_color1.m_value & 0x1F) << 3);
+    out[0] = 0xFF000000 | (static_cast<uint8_t>(block->color0.value >> 11) << 19) | (((block->color0.value >> 5) & 0x3F) << 10) | ((block->color0.value & 0x1F) << 3);
+    out[1] = 0xFF000000 | (static_cast<uint8_t>(block->color1.value >> 11) << 19) | (((block->color1.value >> 5) & 0x3F) << 10) | ((block->color1.value & 0x1F) << 3);
 
-    uint32_t c0 = block->m_color0.m_value;
-    uint32_t c1 = block->m_color1.m_value;
-    uint8_t r = (t.m_oneThird5[c1 >> 11] + t.m_twoThirds5[c0 >> 11]) >> 8;
-    uint8_t g = (t.m_oneThird6[(c1 >> 5) & 0x3F] + t.m_twoThirds6[(c0 >> 5) & 0x3F]) >> 8;
-    uint8_t b = (t.m_oneThird5[c1 & 0x1F] + t.m_twoThirds5[c0 & 0x1F]) >> 8;
+    uint32_t c0 = block->color0.value;
+    uint32_t c1 = block->color1.value;
+    uint8_t r = (t.oneThird5[c1 >> 11] + t.twoThirds5[c0 >> 11]) >> 8;
+    uint8_t g = (t.oneThird6[(c1 >> 5) & 0x3F] + t.twoThirds6[(c0 >> 5) & 0x3F]) >> 8;
+    uint8_t b = (t.oneThird5[c1 & 0x1F] + t.twoThirds5[c0 & 0x1F]) >> 8;
     out[2] = 0xFF000000 | (r << 19) | (g << 10) | (b << 3);
 
-    c0 = block->m_color0.m_value;
-    c1 = block->m_color1.m_value;
-    r = (t.m_oneThird5[c0 >> 11] + t.m_twoThirds5[c1 >> 11]) >> 8;
-    g = (t.m_oneThird6[(c0 >> 5) & 0x3F] + t.m_twoThirds6[(c1 >> 5) & 0x3F]) >> 8;
-    b = (t.m_oneThird5[c0 & 0x1F] + t.m_twoThirds5[c1 & 0x1F]) >> 8;
+    c0 = block->color0.value;
+    c1 = block->color1.value;
+    r = (t.oneThird5[c0 >> 11] + t.twoThirds5[c1 >> 11]) >> 8;
+    g = (t.oneThird6[(c0 >> 5) & 0x3F] + t.twoThirds6[(c1 >> 5) & 0x3F]) >> 8;
+    b = (t.oneThird5[c0 & 0x1F] + t.twoThirds5[c1 & 0x1F]) >> 8;
     out[3] = 0xFF000000 | (r << 19) | (g << 10) | (b << 3);
 }
 
@@ -323,22 +323,22 @@ template <>
 void DxtMakeTable<CArgb4444>(const DxtColorBlock* block, CArgb4444* colors) {
     const DxtColorBlock::Tables& t = DxtColorBlock::s_tables;
 
-    colors[0].m_value = 0xF000 | (((block->m_color0.m_value >> 11) & 0x1E) << 7) | (((block->m_color0.m_value >> 5) & 0x3C) << 2) | ((block->m_color0.m_value >> 1) & 0xF);
-    colors[1].m_value = 0xF000 | (((block->m_color1.m_value >> 11) & 0x1E) << 7) | (((block->m_color1.m_value >> 5) & 0x3C) << 2) | ((block->m_color1.m_value >> 1) & 0xF);
+    colors[0].value = 0xF000 | (((block->color0.value >> 11) & 0x1E) << 7) | (((block->color0.value >> 5) & 0x3C) << 2) | ((block->color0.value >> 1) & 0xF);
+    colors[1].value = 0xF000 | (((block->color1.value >> 11) & 0x1E) << 7) | (((block->color1.value >> 5) & 0x3C) << 2) | ((block->color1.value >> 1) & 0xF);
 
-    uint32_t c0 = block->m_color0.m_value;
-    uint32_t c1 = block->m_color1.m_value;
-    uint32_t r = (t.m_oneThird5[c1 >> 11] + t.m_twoThirds5[c0 >> 11]) >> 8;
-    uint32_t g = (t.m_oneThird6[(c1 >> 5) & 0x3F] + t.m_twoThirds6[(c0 >> 5) & 0x3F]) >> 8;
-    uint32_t b = (t.m_oneThird5[c1 & 0x1F] + t.m_twoThirds5[c0 & 0x1F]) >> 8;
-    colors[2].m_value = 0xF000 | ((r & 0xFE) << 7) | ((g & 0xFC) << 2) | (b >> 1);
+    uint32_t c0 = block->color0.value;
+    uint32_t c1 = block->color1.value;
+    uint32_t r = (t.oneThird5[c1 >> 11] + t.twoThirds5[c0 >> 11]) >> 8;
+    uint32_t g = (t.oneThird6[(c1 >> 5) & 0x3F] + t.twoThirds6[(c0 >> 5) & 0x3F]) >> 8;
+    uint32_t b = (t.oneThird5[c1 & 0x1F] + t.twoThirds5[c0 & 0x1F]) >> 8;
+    colors[2].value = 0xF000 | ((r & 0xFE) << 7) | ((g & 0xFC) << 2) | (b >> 1);
 
-    c0 = block->m_color0.m_value;
-    c1 = block->m_color1.m_value;
-    r = (t.m_oneThird5[c0 >> 11] + t.m_twoThirds5[c1 >> 11]) >> 8;
-    g = (t.m_oneThird6[(c0 >> 5) & 0x3F] + t.m_twoThirds6[(c1 >> 5) & 0x3F]) >> 8;
-    b = (t.m_oneThird5[c0 & 0x1F] + t.m_twoThirds5[c1 & 0x1F]) >> 8;
-    colors[3].m_value = 0xF000 | ((r & 0xFE) << 7) | ((g & 0xFC) << 2) | (b >> 1);
+    c0 = block->color0.value;
+    c1 = block->color1.value;
+    r = (t.oneThird5[c0 >> 11] + t.twoThirds5[c1 >> 11]) >> 8;
+    g = (t.oneThird6[(c0 >> 5) & 0x3F] + t.twoThirds6[(c1 >> 5) & 0x3F]) >> 8;
+    b = (t.oneThird5[c0 & 0x1F] + t.twoThirds5[c1 & 0x1F]) >> 8;
+    colors[3].value = 0xF000 | ((r & 0xFE) << 7) | ((g & 0xFC) << 2) | (b >> 1);
 }
 
 // VERIFY: 5c65b7ef manual
@@ -347,32 +347,32 @@ template <>
 void DxtMakeTableAlpha<CRgb565>(const DxtColorBlock* block, CRgb565* colors) {
     const DxtColorBlock::Tables& t = DxtColorBlock::s_tables;
 
-    if (block->m_color0.m_value <= block->m_color1.m_value) {
-        colors[0].m_value = block->m_color0.m_value;
-        colors[1].m_value = block->m_color1.m_value;
+    if (block->color0.value <= block->color1.value) {
+        colors[0].value = block->color0.value;
+        colors[1].value = block->color1.value;
 
-        int32_t r = ((block->m_color0.m_value >> 11) + (block->m_color1.m_value >> 11)) / 2;
-        int32_t g = (((block->m_color0.m_value >> 5) & 0x3F) + ((block->m_color1.m_value >> 5) & 0x3F)) / 2;
-        int32_t b = ((block->m_color0.m_value & 0x1F) + (block->m_color1.m_value & 0x1F)) / 2;
-        colors[2].m_value = (r << 11) | (g << 5) | b;
-        colors[3].m_value = 0;
+        int32_t r = ((block->color0.value >> 11) + (block->color1.value >> 11)) / 2;
+        int32_t g = (((block->color0.value >> 5) & 0x3F) + ((block->color1.value >> 5) & 0x3F)) / 2;
+        int32_t b = ((block->color0.value & 0x1F) + (block->color1.value & 0x1F)) / 2;
+        colors[2].value = (r << 11) | (g << 5) | b;
+        colors[3].value = 0;
     } else {
-        colors[0].m_value = block->m_color0.m_value;
-        colors[1].m_value = block->m_color1.m_value;
+        colors[0].value = block->color0.value;
+        colors[1].value = block->color1.value;
 
-        uint32_t c0 = block->m_color0.m_value;
-        uint32_t c1 = block->m_color1.m_value;
-        uint32_t r = (t.m_oneThird5[c1 >> 11] + t.m_twoThirds5[c0 >> 11]) >> 8;
-        uint32_t g = (t.m_oneThird6[(c1 >> 5) & 0x3F] + t.m_twoThirds6[(c0 >> 5) & 0x3F]) >> 8;
-        uint32_t b = (t.m_oneThird5[c1 & 0x1F] + t.m_twoThirds5[c0 & 0x1F]) >> 8;
-        colors[2].m_value = (r << 11) | (g << 5) | b;
+        uint32_t c0 = block->color0.value;
+        uint32_t c1 = block->color1.value;
+        uint32_t r = (t.oneThird5[c1 >> 11] + t.twoThirds5[c0 >> 11]) >> 8;
+        uint32_t g = (t.oneThird6[(c1 >> 5) & 0x3F] + t.twoThirds6[(c0 >> 5) & 0x3F]) >> 8;
+        uint32_t b = (t.oneThird5[c1 & 0x1F] + t.twoThirds5[c0 & 0x1F]) >> 8;
+        colors[2].value = (r << 11) | (g << 5) | b;
 
-        c0 = block->m_color0.m_value;
-        c1 = block->m_color1.m_value;
-        r = (t.m_oneThird5[c0 >> 11] + t.m_twoThirds5[c1 >> 11]) >> 8;
-        g = (t.m_oneThird6[(c0 >> 5) & 0x3F] + t.m_twoThirds6[(c1 >> 5) & 0x3F]) >> 8;
-        b = (t.m_oneThird5[c0 & 0x1F] + t.m_twoThirds5[c1 & 0x1F]) >> 8;
-        colors[3].m_value = (r << 11) | (g << 5) | b;
+        c0 = block->color0.value;
+        c1 = block->color1.value;
+        r = (t.oneThird5[c0 >> 11] + t.twoThirds5[c1 >> 11]) >> 8;
+        g = (t.oneThird6[(c0 >> 5) & 0x3F] + t.twoThirds6[(c1 >> 5) & 0x3F]) >> 8;
+        b = (t.oneThird5[c0 & 0x1F] + t.twoThirds5[c1 & 0x1F]) >> 8;
+        colors[3].value = (r << 11) | (g << 5) | b;
     }
 }
 
@@ -382,32 +382,32 @@ template <>
 void DxtMakeTableAlpha<CArgb1555>(const DxtColorBlock* block, CArgb1555* colors) {
     const DxtColorBlock::Tables& t = DxtColorBlock::s_tables;
 
-    if (block->m_color0.m_value <= block->m_color1.m_value) {
-        colors[0].m_value = CArgb1555::eAlphaMask | (((block->m_color0.m_value >> 11) & 0x1F) << CArgb1555::eRedS) | (((block->m_color0.m_value >> 5) & 0x3E) << 4) | (block->m_color0.m_value & 0x1F);
-        colors[1].m_value = CArgb1555::eAlphaMask | (((block->m_color1.m_value >> 11) & 0x1F) << CArgb1555::eRedS) | (((block->m_color1.m_value >> 5) & 0x3E) << 4) | (block->m_color1.m_value & 0x1F);
+    if (block->color0.value <= block->color1.value) {
+        colors[0].value = CArgb1555::eAlphaMask | (((block->color0.value >> 11) & 0x1F) << CArgb1555::eRedS) | (((block->color0.value >> 5) & 0x3E) << 4) | (block->color0.value & 0x1F);
+        colors[1].value = CArgb1555::eAlphaMask | (((block->color1.value >> 11) & 0x1F) << CArgb1555::eRedS) | (((block->color1.value >> 5) & 0x3E) << 4) | (block->color1.value & 0x1F);
 
-        int32_t r = ((block->m_color0.m_value >> 11) + (block->m_color1.m_value >> 11)) / 2;
-        int32_t g = (((block->m_color0.m_value >> 5) & 0x3F) + ((block->m_color1.m_value >> 5) & 0x3F)) / 2;
-        int32_t b = ((block->m_color0.m_value & 0x1F) + (block->m_color1.m_value & 0x1F)) / 2;
-        colors[2].m_value = CArgb1555::eAlphaMask | (r << CArgb1555::eRedS) | ((g & 0xFE) << 4) | b;
-        colors[3].m_value = 0;
+        int32_t r = ((block->color0.value >> 11) + (block->color1.value >> 11)) / 2;
+        int32_t g = (((block->color0.value >> 5) & 0x3F) + ((block->color1.value >> 5) & 0x3F)) / 2;
+        int32_t b = ((block->color0.value & 0x1F) + (block->color1.value & 0x1F)) / 2;
+        colors[2].value = CArgb1555::eAlphaMask | (r << CArgb1555::eRedS) | ((g & 0xFE) << 4) | b;
+        colors[3].value = 0;
     } else {
-        colors[0].m_value = CArgb1555::eAlphaMask | (((block->m_color0.m_value >> 11) & 0x1F) << CArgb1555::eRedS) | (((block->m_color0.m_value >> 5) & 0x3E) << 4) | (block->m_color0.m_value & 0x1F);
-        colors[1].m_value = CArgb1555::eAlphaMask | (((block->m_color1.m_value >> 11) & 0x1F) << CArgb1555::eRedS) | (((block->m_color1.m_value >> 5) & 0x3E) << 4) | (block->m_color1.m_value & 0x1F);
+        colors[0].value = CArgb1555::eAlphaMask | (((block->color0.value >> 11) & 0x1F) << CArgb1555::eRedS) | (((block->color0.value >> 5) & 0x3E) << 4) | (block->color0.value & 0x1F);
+        colors[1].value = CArgb1555::eAlphaMask | (((block->color1.value >> 11) & 0x1F) << CArgb1555::eRedS) | (((block->color1.value >> 5) & 0x3E) << 4) | (block->color1.value & 0x1F);
 
-        uint32_t c0 = block->m_color0.m_value;
-        uint32_t c1 = block->m_color1.m_value;
-        uint32_t r = (t.m_oneThird5[c1 >> 11] + t.m_twoThirds5[c0 >> 11]) >> 8;
-        uint32_t g = (t.m_oneThird6[(c1 >> 5) & 0x3F] + t.m_twoThirds6[(c0 >> 5) & 0x3F]) >> 8;
-        uint32_t b = (t.m_oneThird5[c1 & 0x1F] + t.m_twoThirds5[c0 & 0x1F]) >> 8;
-        colors[2].m_value = CArgb1555::eAlphaMask | (r << CArgb1555::eRedS) | ((g & 0xFE) << 4) | b;
+        uint32_t c0 = block->color0.value;
+        uint32_t c1 = block->color1.value;
+        uint32_t r = (t.oneThird5[c1 >> 11] + t.twoThirds5[c0 >> 11]) >> 8;
+        uint32_t g = (t.oneThird6[(c1 >> 5) & 0x3F] + t.twoThirds6[(c0 >> 5) & 0x3F]) >> 8;
+        uint32_t b = (t.oneThird5[c1 & 0x1F] + t.twoThirds5[c0 & 0x1F]) >> 8;
+        colors[2].value = CArgb1555::eAlphaMask | (r << CArgb1555::eRedS) | ((g & 0xFE) << 4) | b;
 
-        c0 = block->m_color0.m_value;
-        c1 = block->m_color1.m_value;
-        r = (t.m_oneThird5[c0 >> 11] + t.m_twoThirds5[c1 >> 11]) >> 8;
-        g = (t.m_oneThird6[(c0 >> 5) & 0x3F] + t.m_twoThirds6[(c1 >> 5) & 0x3F]) >> 8;
-        b = (t.m_oneThird5[c0 & 0x1F] + t.m_twoThirds5[c1 & 0x1F]) >> 8;
-        colors[3].m_value = CArgb1555::eAlphaMask | (r << CArgb1555::eRedS) | ((g & 0xFE) << 4) | b;
+        c0 = block->color0.value;
+        c1 = block->color1.value;
+        r = (t.oneThird5[c0 >> 11] + t.twoThirds5[c1 >> 11]) >> 8;
+        g = (t.oneThird6[(c0 >> 5) & 0x3F] + t.twoThirds6[(c1 >> 5) & 0x3F]) >> 8;
+        b = (t.oneThird5[c0 & 0x1F] + t.twoThirds5[c1 & 0x1F]) >> 8;
+        colors[3].value = CArgb1555::eAlphaMask | (r << CArgb1555::eRedS) | ((g & 0xFE) << 4) | b;
     }
 }
 
@@ -418,31 +418,31 @@ void DxtMakeTableAlpha<CImVector>(const DxtColorBlock* block, CImVector* colors)
     const DxtColorBlock::Tables& t = DxtColorBlock::s_tables;
     uint32_t* out = reinterpret_cast<uint32_t*>(colors);
 
-    if (block->m_color0.m_value <= block->m_color1.m_value) {
-        out[0] = 0xFF000000 | ((block->m_color0.m_value >> 11) << 19) | (((block->m_color0.m_value >> 5) & 0x3F) << 10) | ((block->m_color0.m_value & 0x1F) << 3);
-        out[1] = 0xFF000000 | ((block->m_color1.m_value >> 11) << 19) | (((block->m_color1.m_value >> 5) & 0x3F) << 10) | ((block->m_color1.m_value & 0x1F) << 3);
+    if (block->color0.value <= block->color1.value) {
+        out[0] = 0xFF000000 | ((block->color0.value >> 11) << 19) | (((block->color0.value >> 5) & 0x3F) << 10) | ((block->color0.value & 0x1F) << 3);
+        out[1] = 0xFF000000 | ((block->color1.value >> 11) << 19) | (((block->color1.value >> 5) & 0x3F) << 10) | ((block->color1.value & 0x1F) << 3);
 
-        int32_t r = ((block->m_color0.m_value >> 11) + (block->m_color1.m_value >> 11)) / 2;
-        int32_t g = (((block->m_color0.m_value >> 5) & 0x3F) + ((block->m_color1.m_value >> 5) & 0x3F)) / 2;
-        int32_t b = ((block->m_color0.m_value & 0x1F) + (block->m_color1.m_value & 0x1F)) / 2;
+        int32_t r = ((block->color0.value >> 11) + (block->color1.value >> 11)) / 2;
+        int32_t g = (((block->color0.value >> 5) & 0x3F) + ((block->color1.value >> 5) & 0x3F)) / 2;
+        int32_t b = ((block->color0.value & 0x1F) + (block->color1.value & 0x1F)) / 2;
         out[2] = 0xFF000000 | (r << 19) | (g << 10) | (b << 3);
         out[3] = 0;
     } else {
-        out[0] = 0xFF000000 | ((block->m_color0.m_value >> 11) << 19) | (((block->m_color0.m_value >> 5) & 0x3F) << 10) | ((block->m_color0.m_value & 0x1F) << 3);
-        out[1] = 0xFF000000 | ((block->m_color1.m_value >> 11) << 19) | (((block->m_color1.m_value >> 5) & 0x3F) << 10) | ((block->m_color1.m_value & 0x1F) << 3);
+        out[0] = 0xFF000000 | ((block->color0.value >> 11) << 19) | (((block->color0.value >> 5) & 0x3F) << 10) | ((block->color0.value & 0x1F) << 3);
+        out[1] = 0xFF000000 | ((block->color1.value >> 11) << 19) | (((block->color1.value >> 5) & 0x3F) << 10) | ((block->color1.value & 0x1F) << 3);
 
-        uint32_t c0 = block->m_color0.m_value;
-        uint32_t c1 = block->m_color1.m_value;
-        uint8_t r = (t.m_oneThird5[c1 >> 11] + t.m_twoThirds5[c0 >> 11]) >> 8;
-        uint8_t g = (t.m_oneThird6[(c1 >> 5) & 0x3F] + t.m_twoThirds6[(c0 >> 5) & 0x3F]) >> 8;
-        uint8_t b = (t.m_oneThird5[c1 & 0x1F] + t.m_twoThirds5[c0 & 0x1F]) >> 8;
+        uint32_t c0 = block->color0.value;
+        uint32_t c1 = block->color1.value;
+        uint8_t r = (t.oneThird5[c1 >> 11] + t.twoThirds5[c0 >> 11]) >> 8;
+        uint8_t g = (t.oneThird6[(c1 >> 5) & 0x3F] + t.twoThirds6[(c0 >> 5) & 0x3F]) >> 8;
+        uint8_t b = (t.oneThird5[c1 & 0x1F] + t.twoThirds5[c0 & 0x1F]) >> 8;
         out[2] = 0xFF000000 | (r << 19) | (g << 10) | (b << 3);
 
-        c0 = block->m_color0.m_value;
-        c1 = block->m_color1.m_value;
-        r = (t.m_oneThird5[c0 >> 11] + t.m_twoThirds5[c1 >> 11]) >> 8;
-        g = (t.m_oneThird6[(c0 >> 5) & 0x3F] + t.m_twoThirds6[(c1 >> 5) & 0x3F]) >> 8;
-        b = (t.m_oneThird5[c0 & 0x1F] + t.m_twoThirds5[c1 & 0x1F]) >> 8;
+        c0 = block->color0.value;
+        c1 = block->color1.value;
+        r = (t.oneThird5[c0 >> 11] + t.twoThirds5[c1 >> 11]) >> 8;
+        g = (t.oneThird6[(c0 >> 5) & 0x3F] + t.twoThirds6[(c1 >> 5) & 0x3F]) >> 8;
+        b = (t.oneThird5[c0 & 0x1F] + t.twoThirds5[c1 & 0x1F]) >> 8;
         out[3] = 0xFF000000 | (r << 19) | (g << 10) | (b << 3);
     }
 }
@@ -486,11 +486,11 @@ void DxtDecodeBlock(const Dxt3Block* block, CImVector** rows, const DxtRect& rec
     // STATIC: 0x00C6082C
     static CImVector colors[4];
 
-    DxtMakeTable(&block->m_color, colors);
+    DxtMakeTable(&block->color, colors);
 
     for (uint32_t y = rect.top; y <= rect.bottom; y++) {
-        uint32_t colorBits = block->m_color.m_row[y] >> (DxtColorBlock::BPP * rect.left);
-        uint32_t alphaBits = block->m_alpha.m_row[y] >> (4 * rect.left);
+        uint32_t colorBits = block->color.row[y] >> (DxtColorBlock::BPP * rect.left);
+        uint32_t alphaBits = block->alpha.row[y] >> (4 * rect.left);
 
         for (uint32_t x = rect.left; x <= rect.right; x++) {
             uint8_t a = alpha(alphaBits & 0xF);
@@ -514,14 +514,14 @@ void DxtDecodeBlock(const Dxt3Block* block, CArgb4444** rows, const DxtRect& rec
     // STATIC: 0x00C60840
     static CArgb4444 colors[4];
 
-    DxtMakeTable(&block->m_color, colors);
+    DxtMakeTable(&block->color, colors);
 
     for (uint32_t y = rect.top; y <= rect.bottom; y++) {
-        uint32_t colorBits = block->m_color.m_row[y] >> (DxtColorBlock::BPP * rect.left);
-        uint32_t alphaBits = block->m_alpha.m_row[y] >> (4 * rect.left);
+        uint32_t colorBits = block->color.row[y] >> (DxtColorBlock::BPP * rect.left);
+        uint32_t alphaBits = block->alpha.row[y] >> (4 * rect.left);
 
         for (uint32_t x = rect.left; x <= rect.right; x++) {
-            rows[y][x].m_value = (alpha(alphaBits & 0xF) << 12) | (colors[colorBits & DxtColorBlock::PIXEL_LSB_MASK].m_value & 0xFFF);
+            rows[y][x].value = (alpha(alphaBits & 0xF) << 12) | (colors[colorBits & DxtColorBlock::PIXEL_LSB_MASK].value & 0xFFF);
             colorBits >>= DxtColorBlock::BPP;
             alphaBits >>= 4;
         }
@@ -547,7 +547,7 @@ void DxtDecodeBlock(const Dxt5Block* block, CImVector** rows, const DxtRect& rec
 
     for (uint32_t y = rect.top; y <= rect.bottom; y++) {
         uint32_t bit = rowBit;
-        uint32_t colorBits = block->m_color.m_row[y] >> (DxtColorBlock::BPP * rect.left);
+        uint32_t colorBits = block->m_color.row[y] >> (DxtColorBlock::BPP * rect.left);
 
         for (uint32_t x = rect.left; x <= rect.right; x++) {
             const CImVector& color = colors[colorBits & DxtColorBlock::PIXEL_LSB_MASK];
@@ -585,11 +585,11 @@ void DxtDecodeBlock(const Dxt5Block* block, CArgb4444** rows, const DxtRect& rec
 
     for (uint32_t y = rect.top; y <= rect.bottom; y++) {
         uint32_t bit = rowBit;
-        uint32_t colorBits = block->m_color.m_row[y] >> (DxtColorBlock::BPP * rect.left);
+        uint32_t colorBits = block->m_color.row[y] >> (DxtColorBlock::BPP * rect.left);
 
         for (uint32_t x = rect.left; x <= rect.right; x++) {
             uint32_t index = ((block->m_alphaIndices[bit >> 3] >> (bit & 7)) | (block->m_alphaIndices[(bit >> 3) + 1] << (8 - (bit & 7)))) & 7;
-            rows[y][x].m_value = (alpha(alphas[index]) << 12) | (colors[colorBits & DxtColorBlock::PIXEL_LSB_MASK].m_value & 0xFFF);
+            rows[y][x].value = (alpha(alphas[index]) << 12) | (colors[colorBits & DxtColorBlock::PIXEL_LSB_MASK].value & 0xFFF);
             colorBits >>= DxtColorBlock::BPP;
             bit += 3;
         }
@@ -605,10 +605,10 @@ void DxtDecodeBlock(const Dxt1Block* block, CRgb565** rows, const DxtRect& rect)
     // STATIC: 0x00C6086C
     static CRgb565 colors[4];
 
-    DxtMakeTableAlpha(&block->m_color, colors);
+    DxtMakeTableAlpha(&block->color, colors);
 
     for (uint32_t y = rect.top; y <= rect.bottom; y++) {
-        uint32_t bits = block->m_color.m_row[y] >> (DxtColorBlock::BPP * rect.left);
+        uint32_t bits = block->color.row[y] >> (DxtColorBlock::BPP * rect.left);
 
         for (uint32_t x = rect.left; x <= rect.right; x++) {
             rows[y][x] = colors[bits & DxtColorBlock::PIXEL_LSB_MASK];
@@ -625,10 +625,10 @@ void DxtDecodeBlock(const Dxt1Block* block, CArgb1555** rows, const DxtRect& rec
     // STATIC: 0x00C60878
     static CArgb1555 colors[4];
 
-    DxtMakeTableAlpha(&block->m_color, colors);
+    DxtMakeTableAlpha(&block->color, colors);
 
     for (uint32_t y = rect.top; y <= rect.bottom; y++) {
-        uint32_t bits = block->m_color.m_row[y] >> (DxtColorBlock::BPP * rect.left);
+        uint32_t bits = block->color.row[y] >> (DxtColorBlock::BPP * rect.left);
 
         for (uint32_t x = rect.left; x <= rect.right; x++) {
             rows[y][x] = colors[bits & DxtColorBlock::PIXEL_LSB_MASK];
@@ -645,10 +645,10 @@ void DxtDecodeBlock(const Dxt1Block* block, CImVector** rows, const DxtRect& rec
     // STATIC: 0x00C60884
     static CImVector colors[4];
 
-    DxtMakeTableAlpha(&block->m_color, colors);
+    DxtMakeTableAlpha(&block->color, colors);
 
     for (uint32_t y = rect.top; y <= rect.bottom; y++) {
-        uint32_t bits = block->m_color.m_row[y] >> (DxtColorBlock::BPP * rect.left);
+        uint32_t bits = block->color.row[y] >> (DxtColorBlock::BPP * rect.left);
 
         for (uint32_t x = rect.left; x <= rect.right; x++) {
             rows[y][x] = colors[bits & DxtColorBlock::PIXEL_LSB_MASK];
@@ -869,12 +869,12 @@ int32_t Blit(const C2iVector& size, BlitAlpha alpha, const void* src, uint32_t s
 // OFFSET: 0x006AE820
 DxtColorBlock::Tables::Tables() {
     for (uint32_t i = 0; i < 32; i++) {
-        this->m_oneThird5[i] = (i << 8) / 3 + 1;
-        this->m_twoThirds5[i] = (i << 9) / 3 + 1;
+        this->oneThird5[i] = (i << 8) / 3 + 1;
+        this->twoThirds5[i] = (i << 9) / 3 + 1;
     }
 
     for (uint32_t i = 0; i < 64; i++) {
-        this->m_oneThird6[i] = (i << 8) / 3 + 1;
-        this->m_twoThirds6[i] = (i << 9) / 3 + 1;
+        this->oneThird6[i] = (i << 8) / 3 + 1;
+        this->twoThirds6[i] = (i << 9) / 3 + 1;
     }
 }

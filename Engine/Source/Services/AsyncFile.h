@@ -18,8 +18,8 @@ class CAsyncQueue : public TSLinkedNode<CAsyncQueue> {
 
 class CAsyncThread : public TSLinkedNode<CAsyncThread> {
     public:
-    /* 0008 */ SThread m_thread;
-    /* 000C */ CAsyncQueue* m_queue;
+    /* 0008 */ SThread thread;
+    /* 000C */ CAsyncQueue* queue;
     /* 0010 */ CAsyncObject* currentObject;
 };
 

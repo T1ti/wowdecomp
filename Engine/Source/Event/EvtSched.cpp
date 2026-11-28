@@ -137,8 +137,8 @@ void SynthesizeIdle(EvtContext* context, uint32_t currTime, float elapsedSec) {
         }
 
         EVENT_DATA_IDLE data;
-        data.m_elapsedSec = elapsedSec;
-        data.m_time = currTime;
+        data.elapsedSec = elapsedSec;
+        data.time = currTime;
 
         IEvtQueueDispatch(context, EVENT_ID_IDLE, &data);
     }

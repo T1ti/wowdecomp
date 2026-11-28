@@ -101,7 +101,7 @@ void CM2SceneRender::SetupTextures() {
         uint32_t shift = 4;
 
         do {
-            uint32_t combo = this->m_data->m_textureCombos[i + this->m_curBatch->m_textureComboIndex];
+            uint32_t combo = this->m_data->textureCombos[i + this->m_curBatch->m_textureComboIndex];
             CGxTex* gxTex = nullptr;
             CTexture* texture;
 
@@ -116,12 +116,12 @@ void CM2SceneRender::SetupTextures() {
 
             g_theGxDevicePtr->RsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), gxTex);
 
-            uint32_t transform = this->m_data->m_textureTransformCombos[i + this->m_curBatch->m_textureTransformComboIndex];
+            uint32_t transform = this->m_data->textureTransformCombos[i + this->m_curBatch->m_textureTransformComboIndex];
             uint32_t stage = envSecond ? 1 : i;
             uint16_t shader = this->m_curBatch->m_shader;
 
             if ((shader & M2Batch::SHADER_ID::SPECIAL) || !((shader >> shift) & M2COMBINER_ENVMAP)) {
-                if (transform >= this->m_data->m_textureTransforms.count) {
+                if (transform >= this->m_data->textureTransforms.count) {
                     CShaderEffect::SetTexMtx_Identity(stage);
                 } else {
                     CShaderEffect::SetTexMtx(this->m_curModel->m_textureMatrices[transform], stage);
@@ -321,10 +321,10 @@ void CM2SceneRender::SetupMaterial() {
             const C44Matrix& matrix = this->m_curModel->m_matrixF4;
             normalize = fabsf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0 - 1.0f) > 0.001f;
             GxRsSet(GxRs_NormalizeNormals, normalize);
-        } else if (this->m_skinSection->m_boneCount != 1) {
+        } else if (this->m_skinSection->boneCount != 1) {
             GxRsSet(GxRs_NormalizeNormals, 1);
         } else {
-            const C44Matrix& bone = this->m_curModel->m_boneMatrices[this->m_data->m_boneCombos[this->m_skinSection->m_boneComboIndex]];
+            const C44Matrix& bone = this->m_curModel->m_boneMatrices[this->m_data->boneCombos[this->m_skinSection->boneComboIndex]];
             normalize = fabsf(bone.a2 * bone.a2 + bone.a1 * bone.a1 + bone.a0 * bone.a0 - 1.0f) > 0.001f;
             GxRsSet(GxRs_NormalizeNormals, normalize);
         }
@@ -381,7 +381,7 @@ void CM2SceneRender::SetupMaterial() {
     } else {
         uint32_t colorIndex = this->m_curBatch->m_colorIndex;
 
-        if (colorIndex < this->m_data->m_colors.count) {
+        if (colorIndex < this->m_data->colors.count) {
             const C3Vector& color = this->m_curModel->m_colors[colorIndex].m_colorTrack.m_currentValue;
             diffuse.x = color.x * diffuse.x;
             diffuse.y = color.y * diffuse.y;
@@ -415,23 +415,23 @@ void CM2SceneRender::SetupMaterial() {
 // VERIFY: aeedaf63 manual
 // OFFSET: 0x008203B0
 void CM2SceneRender::DrawBatch() {
-    DebugLog("Batch: model=%s index=%d", this->m_curModel->m_shared->m_fileNameWithoutPath, this->m_curElement->m_index);
+    DebugLog("Batch: model=%s index=%d", this->m_curModel->m_shared->m_fileNameWithoutPath, this->m_curElement->index);
 
     M2Element* element = this->m_curElement;
     this->m_curBatch = element->m_batch;
     this->m_skinSection = element->m_skinSection;
-    this->m_curMaterial = &this->m_data->m_materials[this->m_curBatch->m_materialIndex];
+    this->m_curMaterial = &this->m_data->materials[this->m_curBatch->m_materialIndex];
     element->m_effect->SetCurrent();
 
     this->SetupLighting();
     this->SetupMaterial();
     this->SetupTextures();
 
-    if (CShaderEffect::s_enableShaders && (this->m_curType != this->m_prevType || this->m_curModel != this->m_prevModel || this->m_skinSection->m_boneComboIndex != this->m_prevSkinSection->m_boneComboIndex)) {
+    if (CShaderEffect::s_enableShaders && (this->m_curType != this->m_prevType || this->m_curModel != this->m_prevModel || this->m_skinSection->boneComboIndex != this->m_prevSkinSection->boneComboIndex)) {
         float* constants = g_theGxDevicePtr->ShaderConstantsLock(GxSh_Vertex) + 31 * 4;
 
-        for (uint32_t i = 0; i < this->m_skinSection->m_boneCount; i++) {
-            const C44Matrix& bone = this->m_curModel->m_boneMatrices[this->m_data->m_boneCombos[i + this->m_skinSection->m_boneComboIndex]];
+        for (uint32_t i = 0; i < this->m_skinSection->boneCount; i++) {
+            const C44Matrix& bone = this->m_curModel->m_boneMatrices[this->m_data->boneCombos[i + this->m_skinSection->boneComboIndex]];
             constants[0] = bone.a0;
             constants[1] = bone.b0;
             constants[2] = bone.c0;
@@ -447,7 +447,7 @@ void CM2SceneRender::DrawBatch() {
             constants += 12;
         }
 
-        g_theGxDevicePtr->ShaderConstantsUnlock(GxSh_Vertex, 31, 3 * this->m_skinSection->m_boneCount);
+        g_theGxDevicePtr->ShaderConstantsUnlock(GxSh_Vertex, 31, 3 * this->m_skinSection->boneCount);
     }
 
     if (this->m_curElement->m_flags & M2Element::FLAGS::OPTIMIZED) {
@@ -464,8 +464,8 @@ void CM2SceneRender::DrawBatch() {
 
     CGxBatch batch;
     batch.m_primType = GxPrim_Triangles;
-    batch.m_start = this->m_skinSection->m_indexStart;
-    batch.m_count = this->m_skinSection->m_indexCount;
+    batch.m_start = this->m_skinSection->indexStart;
+    batch.m_count = this->m_skinSection->indexCount;
 
     if (CShaderEffect::s_enableShaders) {
         batch.m_minIndex = this->m_skinSection->vertexStart;
@@ -489,7 +489,7 @@ void CM2SceneRender::DrawBatch() {
 // VERIFY: eebe62d2 manual
 // OFFSET: 0x00820720
 void CM2SceneRender::DrawBatchProj() {
-    DebugLog("BatchProj: model=%s index=%d", this->m_curModel->m_shared->m_fileNameWithoutPath, this->m_curElement->m_index);
+    DebugLog("BatchProj: model=%s index=%d", this->m_curModel->m_shared->m_fileNameWithoutPath, this->m_curElement->index);
 
     M2Element* element = this->m_curElement;
     this->m_curBatch = element->m_batch;
@@ -502,7 +502,7 @@ void CM2SceneRender::DrawBatchProj() {
     box.t.x = 0.0f;
     box.t.y = 0.0f;
     box.t.z = 0.0f;
-    this->m_curMaterial = &this->m_data->m_materials[this->m_curBatch->m_materialIndex];
+    this->m_curMaterial = &this->m_data->materials[this->m_curBatch->m_materialIndex];
 
     C44Matrix texMatrix;
 
@@ -534,7 +534,7 @@ void CM2SceneRender::DrawBatchProj() {
     C3Vector color = this->m_curModel->m_diffuseColor;
     uint32_t colorIndex = this->m_curBatch->m_colorIndex;
 
-    if (colorIndex < this->m_data->m_colors.count) {
+    if (colorIndex < this->m_data->colors.count) {
         const C3Vector& modelColor = this->m_curModel->m_colors[colorIndex].m_colorTrack.m_currentValue;
         color.x = modelColor.x * color.x;
         color.y = modelColor.y * color.y;
@@ -559,7 +559,7 @@ void CM2SceneRender::DrawBatchProj() {
 
     CShaderEffect* effect;
 
-    if (g_theGxDevicePtr->m_appRenderStates[GxRs_BlendingMode].m_value.m_data.i[0] == GxBlend_Mod) {
+    if (g_theGxDevicePtr->m_appRenderStates[GxRs_BlendingMode].mValue.m_data.i[0] == GxBlend_Mod) {
         effect = this->m_curLocalLighting ? this->m_hProjAddEffect : this->m_hProjAddUnlitEffect;
     } else {
         effect = this->m_curLocalLighting ? this->m_hProjOpaqueEffect : this->m_hProjOpaqueUnlitEffect;
@@ -578,12 +578,12 @@ void CM2SceneRender::DrawBatchProj() {
 // VERIFY: 2ff5e9df manual
 // OFFSET: 0x00820AE0
 void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
-    DebugLog("BatchDoodad: model=%s index=%d", this->m_curModel->m_shared->m_fileNameWithoutPath, this->m_curElement->m_index);
+    DebugLog("BatchDoodad: model=%s index=%d", this->m_curModel->m_shared->m_fileNameWithoutPath, this->m_curElement->index);
 
     M2Element* element = this->m_curElement;
     this->m_curBatch = element->m_batch;
     this->m_skinSection = element->m_skinSection;
-    this->m_curMaterial = &this->m_data->m_materials[this->m_curBatch->m_materialIndex];
+    this->m_curMaterial = &this->m_data->materials[this->m_curBatch->m_materialIndex];
     CShaderEffect* pEffect = element->m_effect;
     STORM_ASSERT(pEffect != nullptr); // 12213: "pEffect != __null"
     pEffect->SetCurrent();
@@ -603,7 +603,7 @@ void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
 
     CGxBatch batch;
     batch.m_primType = GxPrim_Triangles;
-    batch.m_start = this->m_skinSection->m_indexStart;
+    batch.m_start = this->m_skinSection->indexStart;
     batch.m_count = 0;
     batch.m_minIndex = 0;
     batch.m_maxIndex = 0;
@@ -622,8 +622,8 @@ void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
             for (uint32_t n = 0; n < instances; n++) {
                 CM2Model* model = elements[indices[done + n]].m_model;
 
-                for (uint32_t i = 0; i < this->m_skinSection->m_boneCount; i++) {
-                    const C44Matrix& bone = model->m_boneMatrices[this->m_data->m_boneCombos[i + this->m_skinSection->m_boneComboIndex]];
+                for (uint32_t i = 0; i < this->m_skinSection->boneCount; i++) {
+                    const C44Matrix& bone = model->m_boneMatrices[this->m_data->boneCombos[i + this->m_skinSection->boneComboIndex]];
                     constants[0] = bone.a0;
                     constants[1] = bone.b0;
                     constants[2] = bone.c0;
@@ -644,8 +644,8 @@ void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
             g_theGxDevicePtr->ShaderConstantsUnlock(GxSh_Vertex, 31, 3 * registers);
             CShaderEffect::SetShaders(this->m_curElement->m_vertexPermute, this->m_curElement->m_pixelPermute);
 
-            batch.m_count = instances * this->m_skinSection->m_indexCount;
-            batch.m_maxIndex = static_cast<uint16_t>(instances * this->m_curShared->m_skinData->m_vertices.count - 1);
+            batch.m_count = instances * this->m_skinSection->indexCount;
+            batch.m_maxIndex = static_cast<uint16_t>(instances * this->m_curShared->m_skinData->vertices.count - 1);
             g_theGxDevicePtr->Draw(&batch, 1);
         }
     } else {
@@ -662,7 +662,7 @@ void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
             }
 
             M2SkinSection* section = this->m_skinSection;
-            int32_t normalize = section->m_boneCount != 1;
+            int32_t normalize = section->boneCount != 1;
 
             for (uint32_t n = 0; n < instances; n++) {
                 CM2Model* model = elements[indices[done + n]].m_model;
@@ -672,7 +672,7 @@ void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
                 vertices += static_cast<int32_t>(sizeof(CGxVertexPNT0)) * section->vertexCount;
 
                 if (!normalize) {
-                    const C44Matrix& bone = model->m_boneMatrices[this->m_data->m_boneCombos[section->m_boneComboIndex]];
+                    const C44Matrix& bone = model->m_boneMatrices[this->m_data->boneCombos[section->boneComboIndex]];
                     normalize = fabsf(bone.a2 * bone.a2 + bone.a1 * bone.a1 + bone.a0 * bone.a0 - 1.0f) > 0.001f;
                 }
             }
@@ -682,7 +682,7 @@ void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
             GxPrimVertexPtr(buf, GxVBF_PNT);
             GxRsSet(GxRs_NormalizeNormals, normalize);
 
-            batch.m_count = instances * this->m_skinSection->m_indexCount;
+            batch.m_count = instances * this->m_skinSection->indexCount;
             batch.m_maxIndex = static_cast<uint16_t>(instances * this->m_skinSection->vertexCount - 1);
             g_theGxDevicePtr->Draw(&batch, 1);
         }
@@ -692,9 +692,9 @@ void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
 // VERIFY: 96d74aec manual
 // OFFSET: 0x00820F40
 void CM2SceneRender::DrawRibbon() {
-    DebugLog("Ribbon: model=%s index=%d", this->m_curModel->m_shared->m_fileNameWithoutPath, this->m_curElement->m_index);
+    DebugLog("Ribbon: model=%s index=%d", this->m_curModel->m_shared->m_fileNameWithoutPath, this->m_curElement->index);
 
-    this->m_curMaterial = &this->m_data->m_materials[this->m_data->m_ribbons[this->m_curElement->m_index].m_materialIndices[0]];
+    this->m_curMaterial = &this->m_data->materials[this->m_data->ribbons[this->m_curElement->index].m_materialIndices[0]];
     CShaderEffect* pEffect = this->m_hParticleUnlitEffect;
     STORM_ASSERT(pEffect != nullptr); // 12213: "pEffect != __null"
     pEffect->SetCurrent();
@@ -703,7 +703,7 @@ void CM2SceneRender::DrawRibbon() {
     this->SetupMaterial();
     this->SetupBillboardView(C3Vector(0.0f, 0.0f, 0.0f));
     CShaderEffect::SetTexMtx_Identity(0);
-    this->m_curModel->m_ribbonEmitters[this->m_curElement->m_index]->Render(this->m_curModel->m_frameOfReference);
+    this->m_curModel->m_ribbonEmitters[this->m_curElement->index]->Render(this->m_curModel->m_frameOfReference);
     g_theGxDevicePtr->XformSetView(s_identity);
 
     GxXformSet(GxXform_World, s_identity);
@@ -712,7 +712,7 @@ void CM2SceneRender::DrawRibbon() {
 // VERIFY: 693b5e5e manual
 // OFFSET: 0x00821040
 void CM2SceneRender::RenderBatchedParticle(CParticleEmitter2* emitter, CGxBuf* buf, EGxVertexBufferFormat format, uint32_t vertexCount, uint32_t indexCount) {
-    CShaderEffect* effect = (emitter->m_particle.m_material.m_flags & CParticleMat::FLAGS::LIT) ? this->m_hParticleEffect : this->m_hParticleUnlitEffect;
+    CShaderEffect* effect = (emitter->m_particle.material.flags & CParticleMat::FLAGS::LIT) ? this->m_hParticleEffect : this->m_hParticleUnlitEffect;
 
     g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(emitter->m_texture, 0, nullptr));
     GxRsSet(GxRs_Texture1, nullptr);
@@ -729,10 +729,10 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
     M2Element* element = &elements[*first];
     CParticleEmitter2* emitter = element->emitter;
     STORM_ASSERT(!emitter->IsModelEmitter());
-    EGxVertexBufferFormat format = (emitter->m_particle.m_material.m_flags & CParticleMat::FLAGS::LIT) ? GxVBF_PNCT : GxVBF_PCT;
+    EGxVertexBufferFormat format = (emitter->m_particle.material.flags & CParticleMat::FLAGS::LIT) ? GxVBF_PNCT : GxVBF_PCT;
     uint32_t vertexSize = GxVertexSize(format);
-    uint32_t materialFlags = emitter->m_particle.m_material.m_flags;
-    uint32_t materialBlend = emitter->m_particle.m_material.m_blendMode;
+    uint32_t materialFlags = emitter->m_particle.material.flags;
+    uint32_t materialBlend = emitter->m_particle.material.blendMode;
     CM2Lighting* lighting = element->m_model->m_currentLighting;
     uint32_t live = emitter->m_liveList.m_count;
     uint32_t maxVertices = 0x100000 / vertexSize;
@@ -775,13 +775,13 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
 
         uint32_t otherIndices = otherLive * otherEmitter->m_indicesPerParticle;
 
-        if (otherEmitter->m_particle.m_material.m_blendMode != materialBlend) {
+        if (otherEmitter->m_particle.material.blendMode != materialBlend) {
             break;
         }
 
-        BOOL lit = otherEmitter->m_particle.m_material.m_flags & CParticleMat::FLAGS::LIT;
+        BOOL lit = otherEmitter->m_particle.material.flags & CParticleMat::FLAGS::LIT;
 
-        if (lit != (materialFlags & CParticleMat::FLAGS::LIT) || ((otherEmitter->m_particle.m_material.m_flags ^ materialFlags) & CParticleMat::FLAGS::FOGGED) || ((otherEmitter->m_particle.m_material.m_flags ^ materialFlags) & CParticleMat::FLAGS::DEPTH_WRITE)) {
+        if (lit != (materialFlags & CParticleMat::FLAGS::LIT) || ((otherEmitter->m_particle.material.flags ^ materialFlags) & CParticleMat::FLAGS::FOGGED) || ((otherEmitter->m_particle.material.flags ^ materialFlags) & CParticleMat::FLAGS::DEPTH_WRITE)) {
             break;
         }
 
@@ -843,7 +843,7 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
 // OFFSET: 0x008214E0
 uint32_t CM2SceneRender::DrawParticle(uint32_t index, M2Element* elements, uint32_t* indices, uint32_t count) {
     CParticleEmitter2* emitter = this->m_curElement->emitter;
-    uint32_t flags = emitter->m_particle.m_material.m_flags;
+    uint32_t flags = emitter->m_particle.material.flags;
     M2Material material;
     material.m_flags = M2Material::FLAGS::TWO_SIDED;
 
@@ -859,7 +859,7 @@ uint32_t CM2SceneRender::DrawParticle(uint32_t index, M2Element* elements, uint3
         material.m_flags |= M2Material::FLAGS::NO_DEPTH_WRITE;
     }
 
-    material.m_blendMode = static_cast<M2BLEND>(ParticleBlendToM2Blend(emitter->m_particle.m_material.m_blendMode));
+    material.m_blendMode = static_cast<M2BLEND>(ParticleBlendToM2Blend(emitter->m_particle.material.blendMode));
 
     this->m_curMaterial = &material;
     this->m_prevMaterial = nullptr;
@@ -876,7 +876,7 @@ uint32_t CM2SceneRender::DrawParticle(uint32_t index, M2Element* elements, uint3
 
     DebugLog("Particle: model=%s", this->m_curModel->m_shared->m_fileNameWithoutPath);
 
-    CShaderEffect* effect = (emitter->m_particle.m_material.m_flags & CParticleMat::FLAGS::LIT) ? this->m_hParticleEffect : this->m_hParticleUnlitEffect;
+    CShaderEffect* effect = (emitter->m_particle.material.flags & CParticleMat::FLAGS::LIT) ? this->m_hParticleEffect : this->m_hParticleUnlitEffect;
     g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
     GxRsSet(GxRs_Texture1, nullptr);
     effect->SetCurrent();

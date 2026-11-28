@@ -24,9 +24,9 @@ namespace FFX {
 
     struct Tex {
         /* 0000 */ CTexture* texture;
-        /* 0004 */ C2iVector m_texSize;
-        /* 000C */ C2iVector m_size;
-        /* 0014 */ C2Vector m_texelSize;
+        /* 0004 */ C2iVector texSize;
+        /* 000C */ C2iVector size;
+        /* 0014 */ C2Vector texelSize;
     };
 
     struct VertexPCT2 {

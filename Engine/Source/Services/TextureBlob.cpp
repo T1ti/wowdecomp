@@ -140,18 +140,18 @@ void CTextureBlob::RemoveTextures() {
 static void UpdateBlobTexture(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
     CTexture* texture = static_cast<CTexture*>(userArg);
     STORM_ASSERT(texture);
-    CTextureBlobTexture* blobTexture = CTextureBlob::GetTexture(texture->m_filename);
+    CTextureBlobTexture* blobTexture = CTextureBlob::GetTexture(texture->filename);
     STORM_ASSERT(blobTexture);
 
     if (command != GxTex_Latch) {
         return;
     }
 
-    texelStrideInBytes = GxCalcTexelStrideInBytes(texture->m_dataFormat, width);
+    texelStrideInBytes = GxCalcTexelStrideInBytes(texture->dataFormat, width);
     const uint8_t* bits = blobTexture->GetLevel(level);
     texels = bits;
 
-    if (texture->m_gxTexTarget == GxTex_CubeMap) {
+    if (texture->gxTexTarget == GxTex_CubeMap) {
         uint32_t order = face;
 
         switch (face) {
@@ -201,20 +201,20 @@ void CTextureBlob::UnloadAll() {
 // VERIFY: d589605f manual
 // OFFSET: 0x004C0710
 int32_t CTextureBlob::CreateTexture(CTexture* texture, CTextureBlobTexture* blobTexture) {
-    texture->m_alphaBits = blobTexture->m_blobTexture->m_format >> 4;
+    texture->alphaBits = blobTexture->m_blobTexture->m_format >> 4;
 
-    if (!texture->m_alphaBits) {
-        texture->m_flags |= CTexture::FLAGS::IS_OPAQUE;
+    if (!texture->alphaBits) {
+        texture->flags |= CTexture::FLAGS::IS_OPAQUE;
     }
 
     uint32_t width = blobTexture->m_blobTexture->m_width;
     uint32_t height = blobTexture->m_blobTexture->m_height;
-    texture->m_bestMip = 0;
+    texture->bestMip = 0;
 
     PIXEL_FORMAT pixelFormat;
     EGxTexFormat gxTexFormat;
     uint32_t encoding = blobTexture->m_blobTexture->m_format & SBlobTexture::ENCODING_MASK;
-    TextureGetTextureFormats(pixelFormat, gxTexFormat, encoding == SBlobTexture::ENCODING_DXT3 ? PIXEL_DXT3 : encoding == SBlobTexture::ENCODING_DXT5 ? PIXEL_DXT5 : PIXEL_DXT1, texture->m_alphaBits);
+    TextureGetTextureFormats(pixelFormat, gxTexFormat, encoding == SBlobTexture::ENCODING_DXT3 ? PIXEL_DXT3 : encoding == SBlobTexture::ENCODING_DXT5 ? PIXEL_DXT5 : PIXEL_DXT1, texture->alphaBits);
 
     EGxTexTarget target = GxTex_2d;
 
@@ -225,26 +225,26 @@ int32_t CTextureBlob::CreateTexture(CTexture* texture, CTextureBlobTexture* blob
 
     encoding = blobTexture->m_blobTexture->m_format & SBlobTexture::ENCODING_MASK;
     EGxTexFormat dataFormat = TexturePixelFormatToGxTexFormat(encoding == SBlobTexture::ENCODING_DXT3 ? PIXEL_DXT3 : encoding == SBlobTexture::ENCODING_DXT5 ? PIXEL_DXT5 : PIXEL_DXT1);
-    texture->m_gxTexFormat = gxTexFormat;
-    texture->m_dataFormat = dataFormat;
-    texture->m_gxTexTarget = target;
-    texture->m_gxWidth = width;
-    texture->m_gxHeight = height;
+    texture->gxTexFormat = gxTexFormat;
+    texture->dataFormat = dataFormat;
+    texture->gxTexTarget = target;
+    texture->gxWidth = width;
+    texture->gxHeight = height;
 
-    uint32_t filter = texture->m_gxTexFlags.m_filter;
+    uint32_t filter = texture->gxTexFlags.m_filter;
 
     if (filter != GxTex_Nearest && filter != GxTex_Linear && blobTexture->m_blobTexture->m_numLevels == 1) {
-        texture->m_gxTexFlags.m_filter = filter == GxTex_NearestMipNearest ? GxTex_Nearest : GxTex_Linear;
+        texture->gxTexFlags.m_filter = filter == GxTex_NearestMipNearest ? GxTex_Nearest : GxTex_Linear;
     }
 
-    texture->m_gxTex = TextureAllocGxTex(target, width, height, 0, gxTexFormat, texture->m_gxTexFlags, texture, UpdateBlobTexture, dataFormat, texture->m_filename);
+    texture->gxTex = TextureAllocGxTex(target, width, height, 0, gxTexFormat, texture->gxTexFlags, texture, UpdateBlobTexture, dataFormat, texture->filename);
 
-    if (!texture->m_gxTex) {
-        texture->m_status.Add(STATUS_FATAL, "BLP Texture failure: \"%s\" allocating %dx%d texture failed.\n", texture->m_filename, width, height);
+    if (!texture->gxTex) {
+        texture->status.Add(STATUS_FATAL, "BLP Texture failure: \"%s\" allocating %dx%d texture failed.\n", texture->filename, width, height);
         return 0;
     }
 
-    GxTexUpdate(texture->m_gxTex, 0, 0, width, height, 1);
+    GxTexUpdate(texture->gxTex, 0, 0, width, height, 1);
 
     return 1;
 }

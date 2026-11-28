@@ -109,8 +109,8 @@ struct CGxString : public TSLinkedNode<CGxString> {
 };
 
 struct VERT {
-    /* 0000 */ C3Vector m_vc;
-    /* 000C */ C2Vector m_tc;
+    /* 0000 */ C3Vector vc;
+    /* 000C */ C2Vector tc;
 };
 
 #endif

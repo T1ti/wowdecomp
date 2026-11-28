@@ -600,7 +600,7 @@ void CShaderEffect::SetLocalLighting(CM2Lighting* lighting, BOOL enabled, const 
 // VERIFY: fd00dfa0 manual
 // OFFSET: 0x00873EE0
 void CShaderEffect::SetAlphaRefDefault() {
-    float alphaRef = CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates[GxRs_BlendingMode].m_value.m_data.i[0]] * (1.0f / 255.0f);
+    float alphaRef = CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates[GxRs_BlendingMode].mValue.m_data.i[0]] * (1.0f / 255.0f);
     CShaderEffect::SetAlphaRef(alphaRef);
 }
 

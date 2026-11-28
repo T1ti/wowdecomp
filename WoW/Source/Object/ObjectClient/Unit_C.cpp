@@ -14024,7 +14024,7 @@ void CGUnit_C::BowModelLoaded(CM2Model* model, void* arg) {
 
     model->EnsureInitialized();
 
-    SysMsgPrintf(SYSMSG_WARNING, "Bow model '%s' equipped without proper events.  Bowstring won't draw.", model->m_shared->m_data->m_name.Data());
+    SysMsgPrintf(SYSMSG_WARNING, "Bow model '%s' equipped without proper events.  Bowstring won't draw.", model->m_shared->m_data->name.Data());
 }
 
 // VERIFY: 2d7e1e97 manual
@@ -23566,7 +23566,7 @@ void CGUnit_C::MountTransitionSetCharacterTransform(float elapsed) {
 
     mountModel->EnsureInitialized();
 
-    uint32_t modelFlags = mountModel->m_shared->m_data->m_flags;
+    uint32_t modelFlags = mountModel->m_shared->m_data->flags;
     CM2Model* model = this->GetObjectModel();
 
     if (model) {

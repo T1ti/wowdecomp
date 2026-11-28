@@ -37,7 +37,7 @@ float CWorldScene::s_fadeDistMin[5] = { 25.0f, 90.0f, 185.0f, 730.0f, 1200.0f };
 float CWorldScene::s_fadeDistMinSqr[5] = { 625.0f, 8100.0f, 34225.0f, 532900.0f, 1440000.0f };
 
 // STATIC: 0x00ADF6A8
-TSExplicitList<CWFrustum, offsetof(CWFrustum, m_link)> CWorldScene::frustumFreeList;
+TSExplicitList<CWFrustum, offsetof(CWFrustum, link)> CWorldScene::frustumFreeList;
 
 // STATIC: 0x00B2EB68
 GxuScene CWorldScene::s_unk_B2EB68;

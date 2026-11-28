@@ -1826,8 +1826,8 @@ void CSimpleEditBox::RunOnEnterPressedScript() {
 
     if (this->m_enterPressedCallback.m_handler) {
         CEvent evt;
-        evt.m_id = this->m_enterPressedCallback.m_id;
-        evt.m_param = this;
+        evt.id = this->m_enterPressedCallback.m_id;
+        evt.param = this;
         this->m_enterPressedCallback.m_handler->OnEvent(evt);
     }
 }
@@ -1841,8 +1841,8 @@ void CSimpleEditBox::RunOnEscapePressedScript() {
 
     if (this->m_escapePressedCallback.m_handler) {
         CEvent evt;
-        evt.m_id = this->m_escapePressedCallback.m_id;
-        evt.m_param = this;
+        evt.id = this->m_escapePressedCallback.m_id;
+        evt.param = this;
         this->m_escapePressedCallback.m_handler->OnEvent(evt);
     }
 }
@@ -1856,8 +1856,8 @@ void CSimpleEditBox::RunOnSpacePressedScript() {
 
     if (this->m_spacePressedCallback.m_handler) {
         CEvent evt;
-        evt.m_id = this->m_spacePressedCallback.m_id;
-        evt.m_param = this;
+        evt.id = this->m_spacePressedCallback.m_id;
+        evt.param = this;
         this->m_spacePressedCallback.m_handler->OnEvent(evt);
     }
 }
@@ -1871,8 +1871,8 @@ void CSimpleEditBox::RunOnTabPressedScript() {
 
     if (this->m_tabPressedCallback.m_handler) {
         CEvent evt;
-        evt.m_id = this->m_tabPressedCallback.m_id;
-        evt.m_param = this;
+        evt.id = this->m_tabPressedCallback.m_id;
+        evt.param = this;
         this->m_tabPressedCallback.m_handler->OnEvent(evt);
     }
 }
@@ -1888,8 +1888,8 @@ void CSimpleEditBox::RunOnTextChangedScript() {
 
     if (this->m_textChangedCallback.m_handler) {
         CEvent evt;
-        evt.m_id = this->m_textChangedCallback.m_id;
-        evt.m_param = this;
+        evt.id = this->m_textChangedCallback.m_id;
+        evt.param = this;
         this->m_textChangedCallback.m_handler->OnEvent(evt);
     }
 }
@@ -1903,8 +1903,8 @@ void CSimpleEditBox::RunOnTextSetScript(const char* taint) {
 
     if (this->m_textSetCallback.m_handler) {
         CEvent evt;
-        evt.m_id = this->m_textSetCallback.m_id;
-        evt.m_param = this;
+        evt.id = this->m_textSetCallback.m_id;
+        evt.param = this;
         this->m_textSetCallback.m_handler->OnEvent(evt);
     }
 }
@@ -2333,7 +2333,7 @@ int32_t CSimpleEditBox::OnLayerChar(const CCharEvent& evt) {
     }
 
     this->m_imeComposition = 0;
-    this->Insert(static_cast<uint32_t>(evt.m_data.m_ch));
+    this->Insert(static_cast<uint32_t>(evt.m_data.ch));
     return 1;
 }
 
@@ -2372,7 +2372,7 @@ int32_t CSimpleEditBox::PopulateCandidates(uint32_t listMask) {
     this->m_candidatesFrame->AddMessage(buffer, color);
 
     for (uint32_t i = pageSize; i; i--) {
-        const char* candidate = candidates.m_data[i - 1].m_text;
+        const char* candidate = candidates.m_data[i - 1].text;
 
         if (*candidate) {
             SStrPrintf(buffer, sizeof(buffer), "%d: %s", i, candidate);
@@ -2408,7 +2408,7 @@ int32_t CSimpleEditBox::OnLayerIme(const CImeEvent& evt) {
         return 1;
     }
 
-    switch (evt.m_data.m_action) {
+    switch (evt.m_data.action) {
         case OS_INPUT_IME_NOTIFYLANGUAGE:
             this->UpdateLanguageIndicator();
             return 1;
@@ -2421,7 +2421,7 @@ int32_t CSimpleEditBox::OnLayerIme(const CImeEvent& evt) {
         case OS_INPUT_IME_COMPOSITION: {
             char buffer[512];
 
-            if (evt.m_data.m_param & 0x4) {
+            if (evt.m_data.param & 0x4) {
                 OsIMEGetCompositionResult(buffer, sizeof(buffer));
 
                 int32_t chars;
@@ -2431,13 +2431,13 @@ int32_t CSimpleEditBox::OnLayerIme(const CImeEvent& evt) {
                 }
             }
 
-            if (evt.m_data.m_param & 0x2) {
+            if (evt.m_data.param & 0x2) {
                 OsIMEGetCompositionString(buffer, sizeof(buffer));
                 this->Insert(buffer, nullptr, 0, 1, 0);
                 this->RunOnCharCompositionScript(buffer);
             }
 
-            if (evt.m_data.m_param & 0x1) {
+            if (evt.m_data.param & 0x1) {
                 this->UpdateClauseInfo();
             }
 
@@ -2446,7 +2446,7 @@ int32_t CSimpleEditBox::OnLayerIme(const CImeEvent& evt) {
 
         case OS_INPUT_IME_OPENCANDIDATES:
         case OS_INPUT_IME_CHANGECANDIDATES:
-            if (this->PopulateCandidates(evt.m_data.m_param)) {
+            if (this->PopulateCandidates(evt.m_data.param)) {
                 if (this->m_candidatesFrame) {
                     this->m_candidatesFrame->Show();
                 }
@@ -2880,7 +2880,7 @@ int32_t CSimpleEditBox::OnLayerKeyDown(const CKeyEvent& evt) {
         return 0;
     }
 
-    KEY key = evt.m_data.m_key;
+    KEY key = evt.m_data.key;
 
     if (key == KEY_PRINTSCREEN || ((this->m_editBoxFlags & EDITBOX_FLAGS::EDITBOX_ALT_ARROW_KEY_MODE) && (key == KEY_LEFT || key == KEY_RIGHT || key == KEY_UP || key == KEY_DOWN) && !EventIsKeyDown(KEY_LALT) && !EventIsKeyDown(KEY_RALT))) {
         return 0;
@@ -2894,7 +2894,7 @@ int32_t CSimpleEditBox::OnLayerKeyDown(const CKeyEvent& evt) {
 
     this->UpdateDirtyBits();
 
-    switch (evt.m_data.m_key) {
+    switch (evt.m_data.key) {
         case KEY_ESCAPE:
             this->RunOnEscapePressedScript();
             break;
@@ -3025,7 +3025,7 @@ int32_t CSimpleEditBox::OnLayerKeyDown(const CKeyEvent& evt) {
             if (IsControlDown() && this->m_highlightLeft != this->m_highlightRight) {
                 this->CopyToClipboard();
 
-                if (evt.m_data.m_key == KEY_X || evt.m_data.m_key == 'x') {
+                if (evt.m_data.key == KEY_X || evt.m_data.key == 'x') {
                     this->DeleteHighlight(0);
                 }
             }

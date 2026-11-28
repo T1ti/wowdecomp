@@ -35,10 +35,10 @@ uint8_t BATCHEDRENDERFONTDESC::s_billboarded;
 // VERIFY: 9faecdeb manual
 // OFFSET: 0x006C2C40
 CHARCODEDESC::CHARCODEDESC() {
-    this->m_textureNumber = 0xFFFFFFFF;
-    this->m_rowNumber = 0xFFFFFFFF;
+    this->textureNumber = 0xFFFFFFFF;
+    this->rowNumber = 0xFFFFFFFF;
     this->glyphStartPixel = 0xFFFFFFFF;
-    this->m_glyphEndPixel = 0;
+    this->glyphEndPixel = 0;
 }
 
 // VERIFY: 600ff1ab manual
@@ -102,27 +102,27 @@ void CHARCODEDESC::GenerateTextureCoords(uint32_t rowNumber, uint32_t glyphSide)
 uint32_t CHARCODEDESC::GapToPrevious() {
     STORM_ASSERT(ValidBlockEndPoints());
 
-    CHARCODEDESC* prev = this->m_textureRowLink.Prev();
+    CHARCODEDESC* prev = this->textureRowLink.Prev();
 
     if (!prev) {
         return this->glyphStartPixel;
     }
 
     STORM_ASSERT(prev->ValidBlockEndPoints());
-    return this->glyphStartPixel - prev->m_glyphEndPixel - 1;
+    return this->glyphStartPixel - prev->glyphEndPixel - 1;
 }
 
 inline uint32_t CHARCODEDESC::GapToNext() {
     STORM_ASSERT(ValidBlockEndPoints());
 
-    CHARCODEDESC* next = this->m_textureRowLink.Next();
+    CHARCODEDESC* next = this->textureRowLink.Next();
 
     if (!next) {
-        return 255 - this->m_glyphEndPixel;
+        return 255 - this->glyphEndPixel;
     }
 
     STORM_ASSERT(next->ValidBlockEndPoints());
-    return next->glyphStartPixel - this->m_glyphEndPixel - 1;
+    return next->glyphStartPixel - this->glyphEndPixel - 1;
 }
 
 // VERIFY: 6fcf1d8c manual
@@ -165,8 +165,8 @@ void TEXTLINETEXTURE::WriteGeometry(CGxVertexPCT* buf, const CImVector& fontColo
             const VERT* vert = &this->m_verts.m_data[vertIndex];
 
             for (int32_t i = 0; i < count; i++) {
-                buf->p = vert->m_vc + offset;
-                buf->tc = vert->m_tc;
+                buf->p = vert->vc + offset;
+                buf->tc = vert->tc;
 
                 CImVector vertColor = shadowColor;
 
@@ -220,12 +220,12 @@ void TEXTLINETEXTURE::WriteGeometry(CGxVertexPCT* buf, const CImVector& fontColo
 
     for (int32_t i = numVerts; i > 0; i--) {
         if (BATCHEDRENDERFONTDESC::s_billboarded) {
-            buf->p = vert->m_vc * billboard;
+            buf->p = vert->vc * billboard;
         } else {
-            buf->p = viewTranslation + vert->m_vc;
+            buf->p = viewTranslation + vert->vc;
         }
 
-        buf->tc = vert->m_tc;
+        buf->tc = vert->tc;
 
         CImVector vertColor = *color;
         color += colorStride;
@@ -408,7 +408,7 @@ void TEXTURECACHEROW::EvictGlyph(CHARCODEDESC* desc) {
     uint32_t freedPixels = 0;
 
     while (freedPixels < pixelsNeeded) {
-        uint32_t currentCellUsage = desc->m_glyphEndPixel - desc->glyphStartPixel + 1;
+        uint32_t currentCellUsage = desc->glyphEndPixel - desc->glyphStartPixel + 1;
         STORM_ASSERT(currentCellUsage);
         freedPixels += currentCellUsage + desc->GapToNext();
 
@@ -416,7 +416,7 @@ void TEXTURECACHEROW::EvictGlyph(CHARCODEDESC* desc) {
 
         if (!desc) {
             for (CHARCODEDESC* last = this->m_glyphlist.Tail(); last && freedPixels < pixelsNeeded; ) {
-                uint32_t currentCellUsage = last->m_glyphEndPixel - last->glyphStartPixel + 1;
+                uint32_t currentCellUsage = last->glyphEndPixel - last->glyphStartPixel + 1;
                 STORM_ASSERT(currentCellUsage);
                 freedPixels += currentCellUsage + last->GapToPrevious();
                 last = this->m_glyphlist.DeleteNode(last);
@@ -429,13 +429,13 @@ void TEXTURECACHEROW::EvictGlyph(CHARCODEDESC* desc) {
     STORM_ASSERT(freedPixels >= pixelsNeeded);
 
     CHARCODEDESC* head = this->m_glyphlist.Head();
-    this->m_widestFreeSlot = head ? head->GapToPrevious() : 0;
+    this->widestFreeSlot = head ? head->GapToPrevious() : 0;
 
     for (glyph = this->m_glyphlist.Head(); glyph; glyph = this->m_glyphlist.Next(glyph)) {
         uint32_t gap = glyph->GapToNext();
 
-        if (gap > this->m_widestFreeSlot) {
-            this->m_widestFreeSlot = gap;
+        if (gap > this->widestFreeSlot) {
+            this->widestFreeSlot = gap;
         }
     }
 }
@@ -449,7 +449,7 @@ CHARCODEDESC* TEXTURECACHEROW::CreateNewDesc(GLYPHBITMAPDATA* data, uint32_t row
 
     STORM_ASSERT(glyphWidth);
 
-    if (this->m_widestFreeSlot < glyphWidth) {
+    if (this->widestFreeSlot < glyphWidth) {
         return nullptr;
     }
 
@@ -458,36 +458,36 @@ CHARCODEDESC* TEXTURECACHEROW::CreateNewDesc(GLYPHBITMAPDATA* data, uint32_t row
     if (!current) {
         CHARCODEDESC* desc = new (__FILE__, __LINE__) CHARCODEDESC;
         this->m_glyphlist.LinkToTail(desc);
-        this->m_widestFreeSlot -= glyphWidth;
+        this->widestFreeSlot -= glyphWidth;
         desc->glyphStartPixel = 0;
-        desc->m_glyphEndPixel = glyphWidth - 1;
-        desc->m_rowNumber = rowNumber;
+        desc->glyphEndPixel = glyphWidth - 1;
+        desc->rowNumber = rowNumber;
         desc->bitmapData.CopyFrom(data);
         desc->GenerateTextureCoords(rowNumber, glyphSide);
 
         return desc;
     }
 
-    this->m_widestFreeSlot = current->GapToPrevious();
+    this->widestFreeSlot = current->GapToPrevious();
 
-    if (this->m_widestFreeSlot >= glyphWidth) {
+    if (this->widestFreeSlot >= glyphWidth) {
         CHARCODEDESC* desc = new (__FILE__, __LINE__) CHARCODEDESC;
         this->m_glyphlist.LinkNode(desc, TSLIST_LINK_BEFORE, current);
         STORM_ASSERT(current->glyphStartPixel >= 1);
-        desc->m_glyphEndPixel = current->glyphStartPixel - 1;
-        desc->glyphStartPixel = desc->m_glyphEndPixel - glyphWidth + 1;
-        desc->m_rowNumber = rowNumber;
+        desc->glyphEndPixel = current->glyphStartPixel - 1;
+        desc->glyphStartPixel = desc->glyphEndPixel - glyphWidth + 1;
+        desc->rowNumber = rowNumber;
         desc->bitmapData.CopyFrom(data);
         desc->GenerateTextureCoords(rowNumber, glyphSide);
 
         CHARCODEDESC* first = this->m_glyphlist.Head();
-        this->m_widestFreeSlot = first ? first->GapToPrevious() : 0;
+        this->widestFreeSlot = first ? first->GapToPrevious() : 0;
 
         for (CHARCODEDESC* glyph = this->m_glyphlist.Head(); glyph; glyph = this->m_glyphlist.Next(glyph)) {
             uint32_t gap = glyph->GapToNext();
 
-            if (gap > this->m_widestFreeSlot) {
-                this->m_widestFreeSlot = gap;
+            if (gap > this->widestFreeSlot) {
+                this->widestFreeSlot = gap;
             }
         }
 
@@ -502,15 +502,15 @@ CHARCODEDESC* TEXTURECACHEROW::CreateNewDesc(GLYPHBITMAPDATA* data, uint32_t row
         uint32_t gap = glyph->GapToNext();
 
         if (inserted) {
-            if (gap > this->m_widestFreeSlot) {
-                this->m_widestFreeSlot = gap;
+            if (gap > this->widestFreeSlot) {
+                this->widestFreeSlot = gap;
             }
         } else if (gap >= glyphWidth) {
             desc = new (__FILE__, __LINE__) CHARCODEDESC;
             this->m_glyphlist.LinkNode(desc, TSLIST_LINK_AFTER, glyph);
-            desc->glyphStartPixel = glyph->m_glyphEndPixel + 1;
-            desc->m_glyphEndPixel = glyph->m_glyphEndPixel + glyphWidth;
-            desc->m_rowNumber = rowNumber;
+            desc->glyphStartPixel = glyph->glyphEndPixel + 1;
+            desc->glyphEndPixel = glyph->glyphEndPixel + glyphWidth;
+            desc->rowNumber = rowNumber;
             desc->bitmapData.CopyFrom(data);
             desc->GenerateTextureCoords(rowNumber, glyphSide);
             inserted = 1;
@@ -668,5 +668,5 @@ TEXTLINETEXTURE::TEXTLINETEXTURE() {
 
 // INLINED
 TEXTURECACHEROW::TEXTURECACHEROW() {
-    this->m_widestFreeSlot = 0;
+    this->widestFreeSlot = 0;
 }

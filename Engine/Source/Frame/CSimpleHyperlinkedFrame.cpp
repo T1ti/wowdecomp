@@ -43,18 +43,18 @@ void CSimpleHyperlinkButton::SetHyperlink(CSimpleFontString* fontString, const G
         return;
     }
 
-    this->m_linkData = static_cast<char*>(SMemReAlloc(this->m_linkData, info->m_linkDataLength + 1, __FILE__, __LINE__, 0));
-    SStrCopy(this->m_linkData, info->m_linkData, info->m_linkDataLength + 1);
+    this->m_linkData = static_cast<char*>(SMemReAlloc(this->m_linkData, info->linkDataLength + 1, __FILE__, __LINE__, 0));
+    SStrCopy(this->m_linkData, info->linkData, info->linkDataLength + 1);
 
-    this->m_linkText = static_cast<char*>(SMemReAlloc(this->m_linkText, info->m_linkTextLength + 1, __FILE__, __LINE__, 0));
-    SStrCopy(this->m_linkText, info->m_linkText, info->m_linkTextLength + 1);
+    this->m_linkText = static_cast<char*>(SMemReAlloc(this->m_linkText, info->linkTextLength + 1, __FILE__, __LINE__, 0));
+    SStrCopy(this->m_linkText, info->linkText, info->linkTextLength + 1);
 
     float bottom = 0.0f;
     float left = 0.0f;
     float top = 0.0f;
     float right = 0.0f;
-    NDCToDDC(info->m_indentation, info->m_baseLineHeight, &left, &bottom);
-    NDCToDDC(info->m_right, info->m_lineHeight, &right, &top);
+    NDCToDDC(info->indentation, info->baseLineHeight, &left, &bottom);
+    NDCToDDC(info->right, info->lineHeight, &right, &top);
 
     float x = 0.0f;
     FRAMEPOINT point = FRAMEPOINT_TOPLEFT;

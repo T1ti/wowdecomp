@@ -18,10 +18,10 @@ enum TGA_IMAGE_TYPE : uint8_t {
 };
 
 struct TGA32Pixel {
-    /* 0000 */ uint8_t m_b;
-    /* 0001 */ uint8_t m_g;
-    /* 0002 */ uint8_t m_r;
-    /* 0003 */ uint8_t m_a;
+    /* 0000 */ uint8_t b;
+    /* 0001 */ uint8_t g;
+    /* 0002 */ uint8_t r;
+    /* 0003 */ uint8_t a;
 };
 
 struct TGAImageDesc {
@@ -34,24 +34,24 @@ struct TGAImageDesc {
 #pragma pack(push, 1)
 
 struct TGAHeader {
-    /* 0000 */ uint8_t m_bIDLength;
-    /* 0001 */ uint8_t m_bColorMapType;
-    /* 0002 */ uint8_t m_bImageType;
-    /* 0003 */ uint16_t m_wColorMapStartIndex;
-    /* 0005 */ uint16_t m_wColorMapEntries;
-    /* 0007 */ uint8_t m_bColorMapEntrySize;
-    /* 0008 */ uint16_t m_wXOrigin;
-    /* 000A */ uint16_t m_wYOrigin;
-    /* 000C */ uint16_t m_wWidth;
-    /* 000E */ uint16_t m_wHeight;
-    /* 0010 */ uint8_t m_bPixelDepth;
-    /* 0011 */ TGAImageDesc m_desc;
+    /* 0000 */ uint8_t bIDLength;
+    /* 0001 */ uint8_t bColorMapType;
+    /* 0002 */ uint8_t bImageType;
+    /* 0003 */ uint16_t wColorMapStartIndex;
+    /* 0005 */ uint16_t wColorMapEntries;
+    /* 0007 */ uint8_t bColorMapEntrySize;
+    /* 0008 */ uint16_t wXOrigin;
+    /* 000A */ uint16_t wYOrigin;
+    /* 000C */ uint16_t wWidth;
+    /* 000E */ uint16_t wHeight;
+    /* 0010 */ uint8_t bPixelDepth;
+    /* 0011 */ TGAImageDesc desc;
 };
 
 struct TGAFooter {
-    /* 0000 */ uint32_t m_dwExtensionOffset;
-    /* 0004 */ uint32_t m_dwDeveloperOffset;
-    /* 0008 */ char m_szSigniture[18];
+    /* 0000 */ uint32_t dwExtensionOffset;
+    /* 0004 */ uint32_t dwDeveloperOffset;
+    /* 0008 */ char szSigniture[18];
 };
 
 #pragma pack(pop)

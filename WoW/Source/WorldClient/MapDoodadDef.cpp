@@ -66,7 +66,7 @@ void CMapDoodadDef::UpdateBounds() {
             model->WaitForLoad(nullptr);
         }
 
-        collisionBox = model->m_shared->m_data->m_collisionBounds.m_extent;
+        collisionBox = model->m_shared->m_data->collisionBounds.m_extent;
     }
 
     this->m_sphere.c = sphere.c * this->m_mat;
@@ -284,7 +284,7 @@ void CMapDoodadDef::Update(const C44Matrix& matrix) {
             model->WaitForLoad(nullptr);
         }
 
-        collisionBox = model->m_shared->m_data->m_collisionBounds.m_extent;
+        collisionBox = model->m_shared->m_data->collisionBounds.m_extent;
         sphere = this->model->GetBoundingSphere();
     } else {
         collisionBox = this->model->m_shared->m_boundingBox;

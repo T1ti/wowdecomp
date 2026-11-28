@@ -11,8 +11,8 @@ enum : uint32_t {
 
 class CEvent : public TRefCnt {
     public:
-    /* 0008 */ uint32_t m_id;
-    /* 000C */ void* m_param;
+    /* 0008 */ uint32_t id;
+    /* 000C */ void* param;
 
     CEvent();
 };

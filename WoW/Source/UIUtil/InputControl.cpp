@@ -1366,12 +1366,12 @@ void DescendStart() {
 // VERIFY: c131355d auto
 // OFFSET: 0x005FC960
 void CGInputControl::OnFocusChange(const CFocusEvent& event) {
-    if (!event.m_data.m_focus) {
+    if (!event.m_data.focus) {
         this->m_flags &= ~INPUT_DIRECTION_KEYS_MASK;
         this->UpdatePlayer(OsGetAsyncTimeMs(), 1);
     }
 
-    if (event.m_data.m_focus) {
+    if (event.m_data.focus) {
         this->m_mouseModeFlags &= ~INPUT_MOUSE_MODE_FLAGS::INPUT_MOUSE_MODE_FORCE_CURSOR_ON;
     } else {
         this->m_mouseModeFlags |= INPUT_MOUSE_MODE_FLAGS::INPUT_MOUSE_MODE_FORCE_CURSOR_ON;

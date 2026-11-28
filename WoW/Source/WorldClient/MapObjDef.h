@@ -37,7 +37,7 @@ class CMapObjDefGroup : public CMapBaseObj {
     /* 0060 */ const char* m_subzoneName;
     /* 0064 */ int32_t unused_0064;
     /* 0068 */ Liquid::CInstance* m_liquidInstance;
-    /* 006C */ TSExplicitList<CWFrustum, offsetof(CWFrustum, m_link)> frustumList;
+    /* 006C */ TSExplicitList<CWFrustum, offsetof(CWFrustum, link)> frustumList;
     /* 0078 */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > doodadDefLinkList;
     /* 0084 */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > entityLinkList;
     /* 0090 */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > lightLinkList;

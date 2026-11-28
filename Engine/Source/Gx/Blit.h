@@ -18,7 +18,7 @@ typedef void (*BLIT_FUNCTION)(const C2iVector& size, const void* in, uint32_t in
 
 class CRgb565 {
     public:
-    /* 0000 */ uint16_t m_value;
+    /* 0000 */ uint16_t value;
 
     CRgb565();
 };
@@ -43,14 +43,14 @@ class CArgb1555 {
         eBlueS = 0,
     };
 
-    /* 0000 */ uint16_t m_value;
+    /* 0000 */ uint16_t value;
 
     CArgb1555();
 };
 
 class CArgb4444 {
     public:
-    /* 0000 */ uint16_t m_value;
+    /* 0000 */ uint16_t value;
 
     CArgb4444();
 };
@@ -64,35 +64,35 @@ class DxtColorBlock {
 
     class Tables {
         public:
-        /* 0000 */ uint16_t m_oneThird5[32];
-        /* 0040 */ uint16_t m_twoThirds5[32];
-        /* 0080 */ uint16_t m_oneThird6[64];
-        /* 0100 */ uint16_t m_twoThirds6[64];
+        /* 0000 */ uint16_t oneThird5[32];
+        /* 0040 */ uint16_t twoThirds5[32];
+        /* 0080 */ uint16_t oneThird6[64];
+        /* 0100 */ uint16_t twoThirds6[64];
 
         Tables();
     };
 
     static Tables s_tables;
 
-    /* 0000 */ CRgb565 m_color0;
-    /* 0002 */ CRgb565 m_color1;
-    /* 0004 */ uint8_t m_row[4]; // Four rows of four packed 2-bit color-table indices.
+    /* 0000 */ CRgb565 color0;
+    /* 0002 */ CRgb565 color1;
+    /* 0004 */ uint8_t row[4]; // Four rows of four packed 2-bit color-table indices.
 };
 
 class Dxt1Block {
     public:
-    /* 0000 */ DxtColorBlock m_color;
+    /* 0000 */ DxtColorBlock color;
 };
 
 class Dxt3AlphaBlock {
     public:
-    /* 0000 */ uint16_t m_row[4]; // Four rows of four packed 4-bit alpha values.
+    /* 0000 */ uint16_t row[4]; // Four rows of four packed 4-bit alpha values.
 };
 
 class Dxt3Block {
     public:
-    /* 0000 */ Dxt3AlphaBlock m_alpha;
-    /* 0008 */ DxtColorBlock m_color;
+    /* 0000 */ Dxt3AlphaBlock alpha;
+    /* 0008 */ DxtColorBlock color;
 };
 
 class Dxt5Block {

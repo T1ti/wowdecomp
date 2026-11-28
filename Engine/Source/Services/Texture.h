@@ -33,9 +33,9 @@ enum TEXFILETYPE {
 class CGxTexCache {
     public:
     /* 0000 */ CGxTex* gxTex;
-    /* 0004 */ uint32_t m_time;
-    /* 0008 */ uint32_t m_size;
-    /* 000C */ TSLink<CGxTexCache> m_link;
+    /* 0004 */ uint32_t time;
+    /* 0008 */ uint32_t size;
+    /* 000C */ TSLink<CGxTexCache> link;
 
     CGxTexCache();
     ~CGxTexCache();
@@ -60,22 +60,22 @@ class CTexture : public CHandleObject, public TSHashObject<CTexture, HASHKEY_TEX
         STREAMING_ASYNC = 0x20,
     };
 
-    /* 0028 */ uint16_t m_flags;
-    /* 002A */ uint8_t m_bestMip;
-    /* 002B */ uint8_t m_alphaBits;
-    /* 002C */ CStatus m_status;
+    /* 0028 */ uint16_t flags;
+    /* 002A */ uint8_t bestMip;
+    /* 002B */ uint8_t alphaBits;
+    /* 002C */ CStatus status;
     /* 0040 */ CAsyncObject* asyncObject;
-    /* 0044 */ CGxTex* m_gxTex;
-    /* 0048 */ EGxTexTarget m_gxTexTarget;
-    /* 004C */ uint16_t m_gxWidth;
-    /* 004E */ uint16_t m_gxHeight;
-    /* 0050 */ EGxTexFormat m_gxTexFormat;
-    /* 0054 */ EGxTexFormat m_dataFormat;
-    /* 0058 */ CGxTexFlags m_gxTexFlags;
+    /* 0044 */ CGxTex* gxTex;
+    /* 0048 */ EGxTexTarget gxTexTarget;
+    /* 004C */ uint16_t gxWidth;
+    /* 004E */ uint16_t gxHeight;
+    /* 0050 */ EGxTexFormat gxTexFormat;
+    /* 0054 */ EGxTexFormat dataFormat;
+    /* 0058 */ CGxTexFlags gxTexFlags;
     /* 005C */ CTextureAtlas* atlas;
     /* 0060 */ int32_t atlasBlockIndex;
-    /* 0064 */ TSLink<CTexture> m_link;
-    /* 006C */ char m_filename[260];
+    /* 0064 */ TSLink<CTexture> link;
+    /* 006C */ char filename[260];
 
     virtual ~CTexture();
     virtual const char* GetObjectName();

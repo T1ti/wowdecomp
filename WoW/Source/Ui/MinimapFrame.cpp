@@ -3289,12 +3289,12 @@ void CGMinimapFrame::MinimapTextureCallback(EGxTexCommand command, uint32_t widt
         return;
     }
 
-    float minX = g_theGxDevicePtr->m_viewport.m_x.m_l;
-    float maxX = g_theGxDevicePtr->m_viewport.m_x.m_h;
-    float minY = g_theGxDevicePtr->m_viewport.m_y.m_l;
-    float maxY = g_theGxDevicePtr->m_viewport.m_y.m_h;
-    float minZ = g_theGxDevicePtr->m_viewport.m_z.m_l;
-    float maxZ = g_theGxDevicePtr->m_viewport.m_z.m_h;
+    float minX = g_theGxDevicePtr->m_viewport.x.l;
+    float maxX = g_theGxDevicePtr->m_viewport.x.h;
+    float minY = g_theGxDevicePtr->m_viewport.y.l;
+    float maxY = g_theGxDevicePtr->m_viewport.y.h;
+    float minZ = g_theGxDevicePtr->m_viewport.z.l;
+    float maxZ = g_theGxDevicePtr->m_viewport.z.h;
     CGxTex* target = TextureGetGxTex(s_indoor.m_texture, 1, nullptr);
     GxRsSet(GxRs_ScissorTest, 0);
     g_theGxDevicePtr->DeviceSetRenderTarget(GxBuffers_Color, target, 0);

@@ -241,7 +241,7 @@ static int32_t Script_DisableAllAddOns(lua_State* L) {
 static int32_t Script_GetCursorPosition(lua_State* L) {
     float x = 0.0f;
     float y = 0.0f;
-    NDCToDDC(CSimpleTop::s_instance->m_mousePosition.m_x, CSimpleTop::s_instance->m_mousePosition.m_y, &x, &y);
+    NDCToDDC(CSimpleTop::s_instance->m_mousePosition.x, CSimpleTop::s_instance->m_mousePosition.y, &x, &y);
 
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * x));
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * y));
@@ -1719,7 +1719,7 @@ static FrameScript_Method s_scriptFunctions[] = {
 // OFFSET: 0x004DD580
 void GlueScriptEventsRegisterFunctions() {
     for (uint32_t i = 0; i < sizeof(s_scriptFunctions) / sizeof(s_scriptFunctions[0]); i++) {
-        FrameScript_RegisterFunction(s_scriptFunctions[i].m_name, s_scriptFunctions[i].m_method);
+        FrameScript_RegisterFunction(s_scriptFunctions[i].name, s_scriptFunctions[i].method);
     }
 }
 
@@ -1727,6 +1727,6 @@ void GlueScriptEventsRegisterFunctions() {
 // OFFSET: 0x004DD5B0
 void GlueScriptEventsUnregisterFunctions() {
     for (uint32_t i = 0; i < sizeof(s_scriptFunctions) / sizeof(s_scriptFunctions[0]); i++) {
-        FrameScript_UnregisterFunction(s_scriptFunctions[i].m_name);
+        FrameScript_UnregisterFunction(s_scriptFunctions[i].name);
     }
 }

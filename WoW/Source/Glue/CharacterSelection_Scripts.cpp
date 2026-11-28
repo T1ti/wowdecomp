@@ -361,7 +361,7 @@ static FrameScript_Method s_scriptFunctions[] = {
 // OFFSET: 0x004E2570
 void CharSelectRegisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_scriptFunctions) / sizeof(s_scriptFunctions[0]); i++) {
-        FrameScript_RegisterFunction(s_scriptFunctions[i].m_name, s_scriptFunctions[i].m_method);
+        FrameScript_RegisterFunction(s_scriptFunctions[i].name, s_scriptFunctions[i].method);
     }
 }
 
@@ -369,6 +369,6 @@ void CharSelectRegisterScriptFunctions() {
 // OFFSET: 0x004E25A0
 void CharSelectUnregisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_scriptFunctions) / sizeof(s_scriptFunctions[0]); i++) {
-        FrameScript_UnregisterFunction(s_scriptFunctions[i].m_name);
+        FrameScript_UnregisterFunction(s_scriptFunctions[i].name);
     }
 }

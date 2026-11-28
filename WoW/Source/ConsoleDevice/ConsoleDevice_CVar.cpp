@@ -93,17 +93,17 @@ static CVar* s_cvWindowResizeLock;
 static bool CVGxColorBitsCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
     switch (SStrToInt(value)) {
         case 16:
-            s_requestedFormat.m_colorFormat = CGxFormat::Fmt_Rgb565;
+            s_requestedFormat.colorFormat = CGxFormat::Fmt_Rgb565;
             ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
             return true;
 
         case 24:
-            s_requestedFormat.m_colorFormat = CGxFormat::Fmt_ArgbX888;
+            s_requestedFormat.colorFormat = CGxFormat::Fmt_ArgbX888;
             ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
             return true;
 
         case 30:
-            s_requestedFormat.m_colorFormat = CGxFormat::Fmt_Argb2101010;
+            s_requestedFormat.colorFormat = CGxFormat::Fmt_Argb2101010;
             ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
             return true;
 
@@ -118,17 +118,17 @@ static bool CVGxColorBitsCallback(CVar* var, const char* oldValue, const char* v
 static bool CVGxDepthBitsCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
     switch (SStrToInt(value)) {
         case 16:
-            s_requestedFormat.m_depthFormat = CGxFormat::Fmt_Ds160;
+            s_requestedFormat.depthFormat = CGxFormat::Fmt_Ds160;
             ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
             return true;
 
         case 24:
-            s_requestedFormat.m_depthFormat = CGxFormat::Fmt_Ds24X;
+            s_requestedFormat.depthFormat = CGxFormat::Fmt_Ds24X;
             ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
             return true;
 
         case 32:
-            s_requestedFormat.m_depthFormat = CGxFormat::Fmt_Ds320;
+            s_requestedFormat.depthFormat = CGxFormat::Fmt_Ds320;
             ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
             return true;
 
@@ -148,7 +148,7 @@ static bool CVGxTripleBufferCallback(CVar* var, const char* oldValue, const char
         return false;
     }
 
-    s_requestedFormat.m_backBufferCount = (tripleBuffer != 0) + 1;
+    s_requestedFormat.backBufferCount = (tripleBuffer != 0) + 1;
     ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
 
     return true;
@@ -190,7 +190,7 @@ static bool CVGxApiCallback(CVar* var, const char* oldValue, const char* value, 
 // VERIFY: 05847e9e auto
 // OFFSET: 0x00769520
 static bool CVGxVSyncCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    s_requestedFormat.m_vsync = SStrToInt(value);
+    s_requestedFormat.vsync = SStrToInt(value);
     ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
     return true;
 }
@@ -198,7 +198,7 @@ static bool CVGxVSyncCallback(CVar* var, const char* oldValue, const char* value
 // VERIFY: b82579a5 auto
 // OFFSET: 0x00769550
 static bool CVGxWindowCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    s_requestedFormat.m_window = SStrToInt(value) != 0;
+    s_requestedFormat.window = SStrToInt(value) != 0;
     ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
     return true;
 }
@@ -206,7 +206,7 @@ static bool CVGxWindowCallback(CVar* var, const char* oldValue, const char* valu
 // VERIFY: 88a23b6c auto
 // OFFSET: 0x00769580
 static bool CVGxAspectCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    s_requestedFormat.m_aspect = SStrToInt(value) != 0;
+    s_requestedFormat.aspect = SStrToInt(value) != 0;
     ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
     return true;
 }
@@ -214,7 +214,7 @@ static bool CVGxAspectCallback(CVar* var, const char* oldValue, const char* valu
 // VERIFY: f09230be auto
 // OFFSET: 0x007695B0
 static bool CVGxMaximizeCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    s_requestedFormat.m_maximize = SStrToInt(value) != 0;
+    s_requestedFormat.maximize = SStrToInt(value) != 0;
     ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
     return true;
 }
@@ -222,7 +222,7 @@ static bool CVGxMaximizeCallback(CVar* var, const char* oldValue, const char* va
 // VERIFY: 5986dd1d auto
 // OFFSET: 0x007695E0
 static bool CVGxCursorCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    s_requestedFormat.m_hwCursor = SStrToInt(value) != 0;
+    s_requestedFormat.hwCursor = SStrToInt(value) != 0;
     ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
     return true;
 }
@@ -238,7 +238,7 @@ static bool CVGxMultisampleCallback(CVar* var, const char* oldValue, const char*
         multisample = 16;
     }
 
-    s_requestedFormat.m_multisampleCount = multisample;
+    s_requestedFormat.multisampleCount = multisample;
     ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
 
     return true;
@@ -255,7 +255,7 @@ static bool CVGxMultisampleQualityCallback(CVar* var, const char* oldValue, cons
         quality = 1.0f;
     }
 
-    s_requestedFormat.m_multisampleQuality = quality;
+    s_requestedFormat.multisampleQuality = quality;
     ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
 
     return true;
@@ -264,7 +264,7 @@ static bool CVGxMultisampleQualityCallback(CVar* var, const char* oldValue, cons
 // VERIFY: c1f4a85d auto
 // OFFSET: 0x007696A0
 static bool CVGxFixLagCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    s_requestedFormat.m_fixLag = SStrToInt(value) != 0;
+    s_requestedFormat.fixLag = SStrToInt(value) != 0;
     ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
     return true;
 }
@@ -335,39 +335,39 @@ bool UpdateGxCVars() {
 bool SetGxCVars(const CGxFormat& format) {
     char value[1024];
 
-    s_cvGxColorBits->Set(s_formatToInt[format.m_colorFormat], true, false, false, true);
-    s_cvGxDepthBits->Set(s_formatToInt[format.m_depthFormat], true, false, false, true);
+    s_cvGxColorBits->Set(s_formatToInt[format.colorFormat], true, false, false, true);
+    s_cvGxDepthBits->Set(s_formatToInt[format.depthFormat], true, false, false, true);
 
-    SStrPrintf(value, sizeof(value), "%d", format.m_window);
+    SStrPrintf(value, sizeof(value), "%d", format.window);
     s_cvGxWindow->Set(value, true, false, false, true);
 
-    SStrPrintf(value, sizeof(value), "%dx%d", format.m_size.x, format.m_size.y);
+    SStrPrintf(value, sizeof(value), "%dx%d", format.size.x, format.size.y);
     s_cvGxResolution->Set(value, true, false, false, true);
 
-    SStrPrintf(value, sizeof(value), "%d", format.m_refreshRate);
+    SStrPrintf(value, sizeof(value), "%d", format.refreshRate);
     s_cvGxRefresh->Set(value, true, false, false, true);
 
-    s_cvGxTripleBuffer->Set(format.m_backBufferCount > 1 ? "1" : "0", true, false, false, true);
+    s_cvGxTripleBuffer->Set(format.backBufferCount > 1 ? "1" : "0", true, false, false, true);
 
-    SStrPrintf(value, sizeof(value), "%d", format.m_vsync);
+    SStrPrintf(value, sizeof(value), "%d", format.vsync);
     s_cvGxVSync->Set(value, true, false, false, true);
 
-    SStrPrintf(value, sizeof(value), "%d", format.m_aspect);
+    SStrPrintf(value, sizeof(value), "%d", format.aspect);
     s_cvGxAspect->Set(value, true, false, false, true);
 
-    SStrPrintf(value, sizeof(value), "%d", format.m_maximize);
+    SStrPrintf(value, sizeof(value), "%d", format.maximize);
     s_cvGxMaximize->Set(value, true, false, false, true);
 
-    SStrPrintf(value, sizeof(value), "%d", format.m_hwCursor);
+    SStrPrintf(value, sizeof(value), "%d", format.hwCursor);
     s_cvGxCursor->Set(value, true, false, false, true);
 
-    SStrPrintf(value, sizeof(value), "%d", format.m_multisampleCount);
+    SStrPrintf(value, sizeof(value), "%d", format.multisampleCount);
     s_cvGxMultisample->Set(value, true, false, false, true);
 
-    SStrPrintf(value, sizeof(value), "%f", format.m_multisampleQuality);
+    SStrPrintf(value, sizeof(value), "%f", format.multisampleQuality);
     s_cvGxMultisampleQuality->Set(value, true, false, false, true);
 
-    SStrPrintf(value, sizeof(value), "%d", format.m_fixLag);
+    SStrPrintf(value, sizeof(value), "%d", format.fixLag);
     s_cvGxFixLag->Set(value, true, false, false, true);
 
     return UpdateGxCVars();
@@ -376,7 +376,7 @@ bool SetGxCVars(const CGxFormat& format) {
 // VERIFY: a95866c0 auto
 // OFFSET: 0x00769C00
 static bool CVGxStereoEnabledCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    s_requestedFormat.m_stereoEnabled = SStrToInt(value) == 1;
+    s_requestedFormat.stereoEnabled = SStrToInt(value) == 1;
     ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
     return true;
 }
@@ -403,9 +403,9 @@ static bool CVGxResolutionCallback(CVar* var, const char* oldValue, const char* 
     char separator;
     sscanf(value, "%d%c%d", &width, &separator, &height);
 
-    if (s_requestedFormat.m_window) {
-        s_requestedFormat.m_size.x = width;
-        s_requestedFormat.m_size.y = height;
+    if (s_requestedFormat.window) {
+        s_requestedFormat.size.x = width;
+        s_requestedFormat.size.y = height;
         ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
         return true;
     }
@@ -420,7 +420,7 @@ static bool CVGxResolutionCallback(CVar* var, const char* oldValue, const char* 
         C2iVector last = { 0, 0 };
 
         for (uint32_t i = 0; i < modes.Count(); i++) {
-            const C2iVector& size = modes[i].m_size;
+            const C2iVector& size = modes[i].size;
 
             if (static_cast<float>(size.x) / size.y >= 1.248f && size.x >= 640 && size.y >= 480 && (size.x != last.x || size.y != last.y)) {
                 last = size;
@@ -484,8 +484,8 @@ static bool CVGxResolutionCallback(CVar* var, const char* oldValue, const char* 
         return false;
     }
 
-    s_requestedFormat.m_size.x = width;
-    s_requestedFormat.m_size.y = height;
+    s_requestedFormat.size.x = width;
+    s_requestedFormat.size.y = height;
     ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
 
     return true;
@@ -502,7 +502,7 @@ static bool CVGxRefreshCallback(CVar* var, const char* oldValue, const char* val
     uint32_t i;
 
     for (i = 0; i < modes.Count(); i++) {
-        if (refreshRate == modes[i].m_refreshRate) {
+        if (refreshRate == modes[i].refreshRate) {
             break;
         }
     }
@@ -512,7 +512,7 @@ static bool CVGxRefreshCallback(CVar* var, const char* oldValue, const char* val
         return false;
     }
 
-    s_requestedFormat.m_refreshRate = refreshRate;
+    s_requestedFormat.refreshRate = refreshRate;
     ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);
 
     return true;
@@ -543,13 +543,13 @@ void RegisterGxCVars() {
     s_cvGxWindow = CVar::Register("gxWindow", "toggle fullscreen/window", CVAR_FLAGS::CVAR_ARCHIVE_LATCH, window ? "1" : "0", CVGxWindowCallback, CATEGORY_GRAPHICS, false, nullptr, false);
     s_cvGxMaximize = CVar::Register("gxMaximize", "maximize game window", CVAR_FLAGS::CVAR_ARCHIVE_LATCH, window ? "1" : "0", CVGxMaximizeCallback, CATEGORY_GRAPHICS, false, nullptr, false);
 
-    SStrPrintf(value, sizeof(value), "%s", s_formatToInt[format.m_colorFormat]);
+    SStrPrintf(value, sizeof(value), "%s", s_formatToInt[format.colorFormat]);
     s_cvGxColorBits = CVar::Register("gxColorBits", "color bits", CVAR_FLAGS::CVAR_ARCHIVE_LATCH, value, CVGxColorBitsCallback, CATEGORY_GRAPHICS, false, nullptr, false);
 
-    SStrPrintf(value, sizeof(value), "%s", s_formatToInt[format.m_depthFormat]);
+    SStrPrintf(value, sizeof(value), "%s", s_formatToInt[format.depthFormat]);
     s_cvGxDepthBits = CVar::Register("gxDepthBits", "depth bits", CVAR_FLAGS::CVAR_ARCHIVE_LATCH, value, CVGxDepthBitsCallback, CATEGORY_GRAPHICS, false, nullptr, false);
 
-    SStrPrintf(value, sizeof(value), "%dx%d", format.m_size.x, format.m_size.y);
+    SStrPrintf(value, sizeof(value), "%dx%d", format.size.x, format.size.y);
     s_cvGxResolution = CVar::Register("gxResolution", "resolution", CVAR_FLAGS::CVAR_ARCHIVE_LATCH, value, CVGxResolutionCallback, CATEGORY_GRAPHICS, false, nullptr, false);
 
     s_cvGxRefresh = CVar::Register("gxRefresh", "refresh rate", CVAR_FLAGS::CVAR_ARCHIVE_LATCH, "75", CVGxRefreshCallback, CATEGORY_GRAPHICS, false, nullptr, false);

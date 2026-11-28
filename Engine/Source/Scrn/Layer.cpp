@@ -29,7 +29,7 @@ static char s_screenshotFormat[16] = "jpeg";
 static uint32_t s_screenshotQuality = 60;
 
 // STATIC: 0x00AC1B9C
-static TSExplicitList<CILayer, offsetof(CILayer, m_zorderlink)> s_zorderlist;
+static TSExplicitList<CILayer, offsetof(CILayer, zorderlink)> s_zorderlist;
 
 // STATIC: 0x00B49A10
 static float s_elapsedSec;
@@ -61,7 +61,7 @@ static void LAYER_MemFree(void* ptr) {
 // VERIFY: cbcfc981 auto
 // OFFSET: 0x004A8460
 static int32_t OnIdle(const void* data, void* param) {
-    s_elapsedSec += static_cast<const EVENT_DATA_IDLE*>(data)->m_elapsedSec;
+    s_elapsedSec += static_cast<const EVENT_DATA_IDLE*>(data)->elapsedSec;
 
     return 1;
 }
@@ -87,19 +87,19 @@ void ScrnSetScreenshotQuality(uint32_t quality) {
 // VERIFY: 8f3185ff auto
 // OFFSET: 0x004A8500
 void ScrnLayerSetRect(HLAYER layer, const RECTF* rect) {
-    reinterpret_cast<CILayer*>(layer)->m_rect = *rect;
+    reinterpret_cast<CILayer*>(layer)->rect = *rect;
 }
 
 // VERIFY: e30052be auto
 // OFFSET: 0x004A8530
 uint32_t ScrnLayerGetFlags(HLAYER layer) {
-    return reinterpret_cast<CILayer*>(layer)->m_flags;
+    return reinterpret_cast<CILayer*>(layer)->flags;
 }
 
 // VERIFY: 4573bf37 auto
 // OFFSET: 0x004A8540
 void ScrnLayerSetFlags(HLAYER layer, uint32_t flags) {
-    reinterpret_cast<CILayer*>(layer)->m_flags = flags;
+    reinterpret_cast<CILayer*>(layer)->flags = flags;
 }
 
 // VERIFY: 2c71a8fb auto
@@ -162,15 +162,15 @@ static int32_t OnPaint(const void* data, void* param) {
         SRgnCombineRectf(rgn, &screen, nullptr, 2);
 
         for (CILayer* layer = s_zorderlist.Tail(); layer; layer = s_zorderlist.Prev(layer)) {
-            SRgnGetBoundingRectf(rgn, &layer->m_visible);
+            SRgnGetBoundingRectf(rgn, &layer->visible);
 
-            layer->m_visible.left = layer->m_rect.left >= layer->m_visible.left ? layer->m_rect.left : layer->m_visible.left;
-            layer->m_visible.bottom = layer->m_rect.bottom >= layer->m_visible.bottom ? layer->m_rect.bottom : layer->m_visible.bottom;
-            layer->m_visible.right = layer->m_rect.right <= layer->m_visible.right ? layer->m_rect.right : layer->m_visible.right;
-            layer->m_visible.top = layer->m_rect.top <= layer->m_visible.top ? layer->m_rect.top : layer->m_visible.top;
+            layer->visible.left = layer->rect.left >= layer->visible.left ? layer->rect.left : layer->visible.left;
+            layer->visible.bottom = layer->rect.bottom >= layer->visible.bottom ? layer->rect.bottom : layer->visible.bottom;
+            layer->visible.right = layer->rect.right <= layer->visible.right ? layer->rect.right : layer->visible.right;
+            layer->visible.top = layer->rect.top <= layer->visible.top ? layer->rect.top : layer->visible.top;
 
-            if (!(layer->m_flags & SCRN_LAYER_TRANSPARENT)) {
-                SRgnCombineRectf(rgn, &layer->m_rect, nullptr, 4);
+            if (!(layer->flags & SCRN_LAYER_TRANSPARENT)) {
+                SRgnCombineRectf(rgn, &layer->rect, nullptr, 4);
             }
         }
 
@@ -189,22 +189,22 @@ static int32_t OnPaint(const void* data, void* param) {
         for (CILayer* layer = s_zorderlist.Head(); !s_zorderlist.IsEnd(layer); layer = next) {
             next = s_zorderlist.RawNext(layer);
 
-            if (layer->m_visible.left < layer->m_visible.right && layer->m_visible.bottom < layer->m_visible.top) {
-                if (layer->m_flags & SCRN_LAYER_FULLSCREEN_VIEWPORT) {
+            if (layer->visible.left < layer->visible.right && layer->visible.bottom < layer->visible.top) {
+                if (layer->flags & SCRN_LAYER_FULLSCREEN_VIEWPORT) {
                     GxXformSetViewport(0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f);
                 } else {
-                    GxXformSetViewport(layer->m_visible.left, layer->m_visible.right, layer->m_visible.bottom, layer->m_visible.top, 0.0f, 1.0f);
+                    GxXformSetViewport(layer->visible.left, layer->visible.right, layer->visible.bottom, layer->visible.top, 0.0f, 1.0f);
                 }
 
-                if (layer->m_flags & SCRN_LAYER_ORTHO) {
+                if (layer->flags & SCRN_LAYER_ORTHO) {
                     C44Matrix view;
                     C44Matrix proj;
-                    GxuXformCreateOrtho(layer->m_visible.left, layer->m_visible.right, layer->m_visible.bottom, layer->m_visible.top, 0.0f, 500.0f, proj);
+                    GxuXformCreateOrtho(layer->visible.left, layer->visible.right, layer->visible.bottom, layer->visible.top, 0.0f, 500.0f, proj);
                     GxXformSetView(view);
                     GxXformSetProjection(proj);
                 }
 
-                layer->m_paintFunc(layer->m_param, &layer->m_rect, &layer->m_visible, s_elapsedSec);
+                layer->m_paintFunc(layer->param, &layer->rect, &layer->visible, s_elapsedSec);
             }
         }
 
@@ -270,15 +270,15 @@ void ScrnLayerCreate(const RECTF* rect, float zorder, uint32_t flags, void* para
     void* mem = SMemAlloc(sizeof(CILayer), "HLAYER", SLOG_OBJECT, 0);
     CILayer* ilayer = mem ? new (mem) CILayer : nullptr;
 
-    ilayer->m_rect = *layerRect;
-    ilayer->m_zorder = zorder;
-    ilayer->m_flags = flags;
-    ilayer->m_param = param;
+    ilayer->rect = *layerRect;
+    ilayer->zorder = zorder;
+    ilayer->flags = flags;
+    ilayer->param = param;
     ilayer->m_paintFunc = paintFunc;
 
     CILayer* existing;
 
-    for (existing = s_zorderlist.Tail(); existing && zorder < existing->m_zorder; existing = s_zorderlist.Prev(existing)) {
+    for (existing = s_zorderlist.Tail(); existing && zorder < existing->zorder; existing = s_zorderlist.Prev(existing)) {
     }
 
     s_zorderlist.LinkNode(ilayer, TSLIST_LINK_AFTER, existing);

@@ -380,12 +380,12 @@ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band, 
 
     CGxDevice* device = g_theGxDevicePtr;
     projection = device->m_projection;
-    float viewportMinX = device->m_viewport.m_x.m_l;
-    float viewportMaxX = device->m_viewport.m_x.m_h;
-    float viewportMinY = device->m_viewport.m_y.m_l;
-    float viewportMaxY = device->m_viewport.m_y.m_h;
-    float viewportMinZ = device->m_viewport.m_z.m_l;
-    float viewportMaxZ = device->m_viewport.m_z.m_h;
+    float viewportMinX = device->m_viewport.x.l;
+    float viewportMaxX = device->m_viewport.x.h;
+    float viewportMinY = device->m_viewport.y.l;
+    float viewportMaxY = device->m_viewport.y.h;
+    float viewportMinZ = device->m_viewport.z.l;
+    float viewportMaxZ = device->m_viewport.z.h;
     GxXformSetViewport(data.m_texBounds[band][0], data.m_texBounds[band][1], data.m_texBounds[band][2], data.m_texBounds[band][3], 0.0f, 1.0f);
 
     CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[GxXform_View];
@@ -552,12 +552,12 @@ void CShadowQuery::Clear(CGxTex* target, CGxTex* depthTarget, float* rect) {
     CGxTex* oldTarget = nullptr;
     g_theGxDevicePtr->DeviceGetRenderTarget(GxBuffers_Color, oldTarget);
     CGxDevice* device = g_theGxDevicePtr;
-    float viewportMinX = device->m_viewport.m_x.m_l;
-    float viewportMaxX = device->m_viewport.m_x.m_h;
-    float viewportMinY = device->m_viewport.m_y.m_l;
-    float viewportMaxY = device->m_viewport.m_y.m_h;
-    float viewportMinZ = device->m_viewport.m_z.m_l;
-    float viewportMaxZ = device->m_viewport.m_z.m_h;
+    float viewportMinX = device->m_viewport.x.l;
+    float viewportMaxX = device->m_viewport.x.h;
+    float viewportMinY = device->m_viewport.y.l;
+    float viewportMaxY = device->m_viewport.y.h;
+    float viewportMinZ = device->m_viewport.z.l;
+    float viewportMaxZ = device->m_viewport.z.h;
     GxRenderTargetSet(GxBuffers_Depth, depthTarget, 0);
     GxRenderTargetSet(GxBuffers_Color, target, 0);
     GxXformSetViewport(rect[0], rect[1], rect[2], rect[3], 0.0f, 1.0f);

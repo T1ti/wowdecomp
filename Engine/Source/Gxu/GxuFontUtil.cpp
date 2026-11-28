@@ -228,12 +228,12 @@ float ScreenToPixelWidth(int32_t unscaled, float width) {
 // VERIFY: 5c915574 manual
 // OFFSET: 0x006C0BA0
 bool SetProjection() {
-    float minX = g_theGxDevicePtr->m_viewport.m_x.m_l;
-    float maxX = g_theGxDevicePtr->m_viewport.m_x.m_h;
-    float minY = g_theGxDevicePtr->m_viewport.m_y.m_l;
-    float maxY = g_theGxDevicePtr->m_viewport.m_y.m_h;
-    float minZ = g_theGxDevicePtr->m_viewport.m_z.m_l;
-    float maxZ = g_theGxDevicePtr->m_viewport.m_z.m_h;
+    float minX = g_theGxDevicePtr->m_viewport.x.l;
+    float maxX = g_theGxDevicePtr->m_viewport.x.h;
+    float minY = g_theGxDevicePtr->m_viewport.y.l;
+    float maxY = g_theGxDevicePtr->m_viewport.y.h;
+    float minZ = g_theGxDevicePtr->m_viewport.z.l;
+    float maxZ = g_theGxDevicePtr->m_viewport.z.h;
 
     float offsetX = 0.0f;
     float offsetY = 0.0f;

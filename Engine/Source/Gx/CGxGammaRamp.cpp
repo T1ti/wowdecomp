@@ -8,8 +8,8 @@
 void CGxGammaRamp::Set(float gamma) {
     for (uint32_t i = 0; i < 256; i++) {
         uint16_t value = static_cast<uint16_t>(pow(i * ONE_OVER_255, gamma) * 65535.0f);
-        this->m_red[i] = value;
-        this->m_green[i] = value;
-        this->m_blue[i] = value;
+        this->red[i] = value;
+        this->green[i] = value;
+        this->blue[i] = value;
     }
 }

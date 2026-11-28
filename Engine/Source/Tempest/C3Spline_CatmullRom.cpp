@@ -251,11 +251,11 @@ void C3Spline_CatmullRom::ISetPoints(const C3Vector* pts, uint32_t count) {
         this->cachedSegLengthCount = segCount;
 
         if (segCount > 25) {
-            this->m_extraSegLength.SetCount(segCount - 25);
+            this->extraSegLength.SetCount(segCount - 25);
         }
     } else {
         this->cachedSegLengthCount = 0;
-        this->m_extraSegLength.SetCount(0);
+        this->extraSegLength.SetCount(0);
     }
 
     C3Spline::ISetPoints(pts, count);

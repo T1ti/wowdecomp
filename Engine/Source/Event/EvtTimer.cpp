@@ -18,7 +18,7 @@ uint32_t IEvtTimerGetNextTime(EvtContext* context, uint32_t currTime) {
     uint32_t nextTime = static_cast<uint32_t>(-1);
 
     if (context->m_timerQueue.Count()) {
-        int32_t delta = context->m_timerQueue.Head()->m_targetTime.m_val - currTime;
+        int32_t delta = context->m_timerQueue.Head()->targetTime.m_val - currTime;
         nextTime = delta < 0 ? 0 : delta;
     }
 
@@ -42,33 +42,33 @@ int32_t IEvtTimerDispatch(EvtContext* context) {
 
     while (context->m_timerQueue.Count()) {
         EvtTimer* timer = context->m_timerQueue.Head();
-        EVENTHANDLERFUNC handler = timer->m_handler;
+        EVENTHANDLERFUNC handler = timer->handler;
 
         if (!handler && !timer->guidHandler) {
             context->m_timerQueue.Dequeue();
 
-            if (timer->m_id) {
-                context->m_timerIdTable.Free(timer->m_id);
+            if (timer->id) {
+                context->m_timerIdTable.Free(timer->id);
             }
 
             continue;
         }
 
-        if (static_cast<int32_t>(timer->m_targetTime.m_val - currTime) > 0) {
+        if (static_cast<int32_t>(timer->targetTime.m_val - currTime) > 0) {
             break;
         }
 
         EVENT_DATA_TIMER data;
-        data.m_timeout = timer->m_timeout;
-        data.m_time = currTime;
+        data.timeout = timer->timeout;
+        data.time = currTime;
 
         if (handler) {
-            void* param = timer->m_param;
+            void* param = timer->param;
 
             context->m_timerQueue.Dequeue();
 
-            if (timer->m_id) {
-                context->m_timerIdTable.Free(timer->m_id);
+            if (timer->id) {
+                context->m_timerIdTable.Free(timer->id);
             }
 
             context->TimerUnlock();
@@ -76,13 +76,13 @@ int32_t IEvtTimerDispatch(EvtContext* context) {
         } else {
             STORM_ASSERT(timer->guidHandler);
             EVENTHANDLERGUIDFUNC guidHandler = timer->guidHandler;
-            uint64_t guidParam = timer->m_guidParam;
-            void* guidParam2 = timer->m_guidParam2;
+            uint64_t guidParam = timer->guidParam;
+            void* guidParam2 = timer->guidParam2;
 
             context->m_timerQueue.Dequeue();
 
-            if (timer->m_id) {
-                context->m_timerIdTable.Free(timer->m_id);
+            if (timer->id) {
+                context->m_timerIdTable.Free(timer->id);
             }
 
             context->TimerUnlock();
@@ -115,25 +115,25 @@ void IEvtTimerKill(EvtContext* context, uint32_t id, EVENTHANDLERFUNC handler, c
 
     EvtTimer* timer = context->m_timerIdTable[id];
 
-    if (timer && (timer->m_handler || timer->guidHandler)) {
-        if ((timer->m_handler && timer->m_handler != handler) || (timer->guidHandler && reinterpret_cast<EVENTHANDLERFUNC>(timer->guidHandler) != handler)) {
+    if (timer && (timer->handler || timer->guidHandler)) {
+        if ((timer->handler && timer->handler != handler) || (timer->guidHandler && reinterpret_cast<EVENTHANDLERFUNC>(timer->guidHandler) != handler)) {
             DebugLog("Error, attempt to kill eventID %d with mismatching handler (%s)!", id, name ? name : "");
         }
 
-        timer->m_handler = nullptr;
+        timer->handler = nullptr;
         timer->guidHandler = nullptr;
 
         while (context->m_timerQueue.Count()) {
             EvtTimer* head = context->m_timerQueue.Head();
 
-            if (head->m_handler || head->guidHandler) {
+            if (head->handler || head->guidHandler) {
                 break;
             }
 
             context->m_timerQueue.Dequeue();
 
-            if (head->m_id) {
-                context->m_timerIdTable.Free(head->m_id);
+            if (head->id) {
+                context->m_timerIdTable.Free(head->id);
             }
         }
     }
@@ -164,14 +164,14 @@ uint32_t IEvtTimerSet(EvtContext* context, uint32_t delay, EVENTHANDLERFUNC hand
         context->m_timerIdTable[id] = timer;
     }
 
-    timer->m_targetTime.SetVal(OsGetAsyncTimeMs() + delay);
-    timer->m_id = id;
-    timer->m_timeout = static_cast<float>(delay) * 0.001f;
-    timer->m_handler = handler;
-    timer->m_param = param;
+    timer->targetTime.SetVal(OsGetAsyncTimeMs() + delay);
+    timer->id = id;
+    timer->timeout = static_cast<float>(delay) * 0.001f;
+    timer->handler = handler;
+    timer->param = param;
     timer->guidHandler = guidHandler;
-    timer->m_guidParam = guidParam;
-    timer->m_guidParam2 = guidParam2;
+    timer->guidParam = guidParam;
+    timer->guidParam2 = guidParam2;
 
     context->m_timerQueue.Enqueue(timer);
 

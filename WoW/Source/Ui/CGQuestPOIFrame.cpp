@@ -657,9 +657,9 @@ static void GxRsSet(EGxRenderState which, CImVector value) {
     CGxAppRenderState& state = g_theGxDevicePtr->m_appRenderStates[which];
     int32_t color = *reinterpret_cast<int32_t*>(&value);
 
-    if (state.m_value.m_data.p != reinterpret_cast<void*>(static_cast<intptr_t>(color))) {
+    if (state.mValue.m_data.p != reinterpret_cast<void*>(static_cast<intptr_t>(color))) {
         g_theGxDevicePtr->IRsDirty(which);
-        state.m_value.m_data.p = reinterpret_cast<void*>(static_cast<intptr_t>(color));
+        state.mValue.m_data.p = reinterpret_cast<void*>(static_cast<intptr_t>(color));
     }
 }
 

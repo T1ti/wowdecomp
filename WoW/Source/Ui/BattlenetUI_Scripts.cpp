@@ -1629,13 +1629,13 @@ static FrameScript_Method s_ScriptFunctions[] = {
 // OFFSET: 0x00530F60
 void BattlenetUI_RegisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_ScriptFunctions) / sizeof(s_ScriptFunctions[0]); i++) {
-        FrameScript_RegisterFunction(s_ScriptFunctions[i].m_name, s_ScriptFunctions[i].m_method);
+        FrameScript_RegisterFunction(s_ScriptFunctions[i].name, s_ScriptFunctions[i].method);
     }
 }
 
 // INLINED
 void BattlenetUI_UnregisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_ScriptFunctions) / sizeof(s_ScriptFunctions[0]); i++) {
-        FrameScript_UnregisterFunction(s_ScriptFunctions[i].m_name);
+        FrameScript_UnregisterFunction(s_ScriptFunctions[i].name);
     }
 }

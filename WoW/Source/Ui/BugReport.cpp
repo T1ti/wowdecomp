@@ -222,11 +222,11 @@ static void ReportArchives(FILE* file) {
     fprintf(file, "[opened archives, highest priority first]\n");
 
     for (System_SFile::ARCHIVEREC* archive : GetArchives()) {
-        if (archive->m_parent || !archive->m_name[0]) {
+        if (archive->parent || !archive->name[0]) {
             continue;
         }
 
-        fprintf(file, "  %4d  %s\n", archive->m_priority, archive->m_name);
+        fprintf(file, "  %4d  %s\n", archive->priority, archive->name);
     }
 
     fprintf(file, "\n");
@@ -341,11 +341,11 @@ static void ReportFile(FILE* file, const char* name, const char* stockMd5 = null
     if (type == SFILE_PLAIN) {
         fprintf(file, "    used: LOOSE FILE %s  md5 %s%s\n", path, usedMd5.c_str(), state);
     } else {
-        fprintf(file, "    used: %s  md5 %s%s\n", winner ? winner->m_name : "(archive)", usedMd5.c_str(), state);
+        fprintf(file, "    used: %s  md5 %s%s\n", winner ? winner->name : "(archive)", usedMd5.c_str(), state);
     }
 
     for (System_SFile::ARCHIVEREC* archive : GetArchives()) {
-        if (archive->m_parent || !archive->m_name[0]) {
+        if (archive->parent || !archive->name[0]) {
             continue;
         }
 
@@ -356,7 +356,7 @@ static void ReportFile(FILE* file, const char* name, const char* stockMd5 = null
             continue;
         }
 
-        fprintf(file, "    in %-48s size %10u  md5 %s\n", archive->m_name, size, Md5Hex(data, size).c_str());
+        fprintf(file, "    in %-48s size %10u  md5 %s\n", archive->name, size, Md5Hex(data, size).c_str());
         Blizzard::Mopaq::SFileUnloadFile(data);
     }
 }

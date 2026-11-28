@@ -55,10 +55,10 @@ CBLPFile::CBLPFile() {
     this->m_images = nullptr;
     this->m_quality = 100;
     memset(&this->m_header, 0, sizeof(this->m_header));
-    this->m_header.m_hasMips &= ~0x10;
-    this->m_header.m_magic = BLP_MAGIC_BLP2;
-    this->m_header.m_formatVersion = 1;
-    this->m_header.m_preferredFormat = PIXEL_ARGB8888;
+    this->m_header.hasMips &= ~0x10;
+    this->m_header.magic = BLP_MAGIC_BLP2;
+    this->m_header.formatVersion = 1;
+    this->m_header.preferredFormat = PIXEL_ARGB8888;
     this->m_inMemoryImage = nullptr;
     this->m_mipMapAlgorithm = MMA_BOX;
 }
@@ -70,7 +70,7 @@ CBLPFile::~CBLPFile() {
 
 // INLINED
 uint32_t CBLPFile::HasMips() const {
-    return this->m_header.m_hasMips & 0xF;
+    return this->m_header.hasMips & 0xF;
 }
 
 // INLINED
@@ -93,7 +93,7 @@ void CBLPFile::Close() {
 // VERIFY: 507be47e auto
 // OFFSET: 0x006AE8E0
 int32_t CBLPFile::ValidateHeader(const BLPHeader& header) {
-    return header.m_magic == BLP_MAGIC_BLP2 && header.m_formatVersion == 1;
+    return header.magic == BLP_MAGIC_BLP2 && header.formatVersion == 1;
 }
 
 // VERIFY: ec3a562c manual
@@ -112,7 +112,7 @@ int32_t CBLPFile::Source(void* fileBits) {
     }
 
     if (this->HasMips()) {
-        this->m_numLevels = CalcLevelCount(this->m_header.m_width, this->m_header.m_height);
+        this->m_numLevels = CalcLevelCount(this->m_header.width, this->m_header.height);
     } else {
         this->m_numLevels = 1;
     }
@@ -128,7 +128,7 @@ void CBLPFile::DecompPalFastPath(uint8_t* out, const void* in, uint32_t count) {
 
     for (uint32_t i = count; i; i--) {
         *pixels = this->m_header.m_extended.m_palette[*indices];
-        pixels->m_pad = indices[count];
+        pixels->pad = indices[count];
         pixels++;
         indices++;
     }
@@ -142,13 +142,13 @@ void CBLPFile::DecompPalARGB8888(uint8_t* out, const void* in, uint32_t count) {
 
     for (uint32_t i = 0; i < count; i++) {
         pixels[i] = this->m_header.m_extended.m_palette[*indices];
-        pixels[i].m_pad = 0xFF;
+        pixels[i].pad = 0xFF;
         indices++;
     }
 
     const uint8_t* alpha = indices;
 
-    switch (this->m_header.m_alphaSize) {
+    switch (this->m_header.alphaSize) {
         case ALPHA_1: {
             uint32_t bytes = count >> 3;
 
@@ -156,7 +156,7 @@ void CBLPFile::DecompPalARGB8888(uint8_t* out, const void* in, uint32_t count) {
                 uint8_t bits = alpha[i];
 
                 for (uint32_t bit = 0; bit < 8; bit++) {
-                    pixels->m_pad = CBLPFile::s_oneBitAlphaLookup[bits & 1];
+                    pixels->pad = CBLPFile::s_oneBitAlphaLookup[bits & 1];
                     bits >>= 1;
                     pixels++;
                 }
@@ -166,7 +166,7 @@ void CBLPFile::DecompPalARGB8888(uint8_t* out, const void* in, uint32_t count) {
                 uint8_t bits = alpha[bytes];
 
                 for (uint32_t bit = count & 7; bit; bit--) {
-                    pixels->m_pad = CBLPFile::s_oneBitAlphaLookup[bits & 1];
+                    pixels->pad = CBLPFile::s_oneBitAlphaLookup[bits & 1];
                     bits >>= 1;
                     pixels++;
                 }
@@ -177,14 +177,14 @@ void CBLPFile::DecompPalARGB8888(uint8_t* out, const void* in, uint32_t count) {
 
         case ALPHA_4: {
             for (uint32_t i = count >> 1; i; i--) {
-                pixels[0].m_pad = CBLPFile::s_eightBitAlphaLookup[*alpha & 0xF];
-                pixels[1].m_pad = CBLPFile::s_eightBitAlphaLookup[*alpha >> 4];
+                pixels[0].pad = CBLPFile::s_eightBitAlphaLookup[*alpha & 0xF];
+                pixels[1].pad = CBLPFile::s_eightBitAlphaLookup[*alpha >> 4];
                 pixels += 2;
                 alpha++;
             }
 
             if (count & 1) {
-                pixels->m_pad = CBLPFile::s_eightBitAlphaLookup[*alpha & 0xF];
+                pixels->pad = CBLPFile::s_eightBitAlphaLookup[*alpha & 0xF];
             }
 
             break;
@@ -192,7 +192,7 @@ void CBLPFile::DecompPalARGB8888(uint8_t* out, const void* in, uint32_t count) {
 
         case ALPHA_8: {
             for (uint32_t i = 0; i < count; i++) {
-                pixels[i].m_pad = *alpha;
+                pixels[i].pad = *alpha;
                 alpha++;
             }
 
@@ -226,9 +226,9 @@ void CBLPFile::DecompPalARGB4444DitherFloydSteinberg(uint8_t* out, const void* i
         for (uint32_t x = 0; x < width; x++) {
             const BlpPalPixel& color = this->m_header.m_extended.m_palette[indices[x]];
 
-            int32_t r = (current[x][0] >> 4) + (color.m_r << 16);
-            int32_t g = (current[x][1] >> 4) + (color.m_g << 16);
-            int32_t b = (current[x][2] >> 4) + (color.m_b << 16);
+            int32_t r = (current[x][0] >> 4) + (color.r << 16);
+            int32_t g = (current[x][1] >> 4) + (color.g << 16);
+            int32_t b = (current[x][2] >> 4) + (color.b << 16);
 
             int32_t quantB = (b + 0x80000) & 0xFFF00000;
             int32_t quantG = (g + 0x80000) & 0xFFF00000;
@@ -270,7 +270,7 @@ void CBLPFile::DecompPalARGB4444DitherFloydSteinberg(uint8_t* out, const void* i
     uint16_t* pixel = reinterpret_cast<uint16_t*>(out);
     const uint8_t* alpha = indices;
 
-    switch (this->m_header.m_alphaSize) {
+    switch (this->m_header.alphaSize) {
         case ALPHA_1: {
             uint32_t mask = 1;
 
@@ -340,9 +340,9 @@ void CBLPFile::DecompPalARGB1555DitherFloydSteinberg(uint8_t* out, const void* i
         for (uint32_t x = 0; x < width; x++) {
             const BlpPalPixel& color = this->m_header.m_extended.m_palette[indices[x]];
 
-            int32_t r = (current[x][0] >> 4) + (color.m_r << 16);
-            int32_t g = (current[x][1] >> 4) + (color.m_g << 16);
-            int32_t b = (current[x][2] >> 4) + (color.m_b << 16);
+            int32_t r = (current[x][0] >> 4) + (color.r << 16);
+            int32_t g = (current[x][1] >> 4) + (color.g << 16);
+            int32_t b = (current[x][2] >> 4) + (color.b << 16);
 
             int32_t quantB = (b + 0x40000) & 0xFFF80000;
             int32_t quantG = (g + 0x40000) & 0xFFF80000;
@@ -385,7 +385,7 @@ void CBLPFile::DecompPalARGB1555DitherFloydSteinberg(uint8_t* out, const void* i
     const uint8_t* alpha = indices;
     uint32_t shift = 0;
 
-    switch (this->m_header.m_alphaSize) {
+    switch (this->m_header.alphaSize) {
         case ALPHA_1: {
             for (; count; count--) {
                 *pixel |= static_cast<uint16_t>((*alpha & (1 << shift)) << (15 - shift));
@@ -409,7 +409,7 @@ void CBLPFile::DecompPalARGB1555DitherFloydSteinberg(uint8_t* out, const void* i
                     alpha++;
                 } else {
                     *pixel |= static_cast<uint16_t>((*alpha & 0xFFF8) << 12);
-                    shift = this->m_header.m_alphaSize;
+                    shift = this->m_header.alphaSize;
                 }
 
                 pixel++;
@@ -457,9 +457,9 @@ void CBLPFile::DecompPalARGB565DitherFloydSteinberg(uint8_t* out, const void* in
         for (uint32_t x = 0; x < width; x++) {
             const BlpPalPixel& color = this->m_header.m_extended.m_palette[indices[x]];
 
-            int32_t r = (current[x][0] >> 4) + (color.m_r << 16);
-            int32_t g = (current[x][1] >> 4) + (color.m_g << 16);
-            int32_t b = (current[x][2] >> 4) + (color.m_b << 16);
+            int32_t r = (current[x][0] >> 4) + (color.r << 16);
+            int32_t g = (current[x][1] >> 4) + (color.g << 16);
+            int32_t b = (current[x][2] >> 4) + (color.b << 16);
 
             int32_t quantB = (b + 0x40000) & 0xFFF80000;
             int32_t quantG = (g + 0x20000) & 0xFFFC0000;
@@ -525,9 +525,9 @@ void CBLPFile::DecompPalARGB2565DitherFloydSteinberg(uint8_t* out, const void* i
         for (uint32_t x = 0; x < width; x++) {
             const BlpPalPixel& color = this->m_header.m_extended.m_palette[indices[x]];
 
-            int32_t r = (current[x][0] >> 4) + (color.m_r << 16);
-            int32_t g = (current[x][1] >> 4) + (color.m_g << 16);
-            int32_t b = (current[x][2] >> 4) + (color.m_b << 16);
+            int32_t r = (current[x][0] >> 4) + (color.r << 16);
+            int32_t g = (current[x][1] >> 4) + (color.g << 16);
+            int32_t b = (current[x][2] >> 4) + (color.b << 16);
 
             int32_t quantB = (b + 0x40000) & 0xFFF80000;
             int32_t quantG = (g + 0x20000) & 0xFFFC0000;
@@ -569,7 +569,7 @@ void CBLPFile::DecompPalARGB2565DitherFloydSteinberg(uint8_t* out, const void* i
     uint8_t* alphaOut = reinterpret_cast<uint8_t*>(pixels);
     const uint8_t* alpha = indices;
 
-    switch (this->m_header.m_alphaSize) {
+    switch (this->m_header.alphaSize) {
         case ALPHA_1: {
             for (uint32_t i = 0; i < count; i++) {
                 uint8_t* dest = alphaOut + (i >> 2);
@@ -605,14 +605,14 @@ void CBLPFile::DecompPalARGB2565DitherFloydSteinberg(uint8_t* out, const void* i
 // VERIFY: 083826a8 auto
 // OFFSET: 0x006AF660
 uint32_t CBLPFile::Width(uint32_t mipLevel) const {
-    uint32_t width = this->m_header.m_width >> mipLevel;
+    uint32_t width = this->m_header.width >> mipLevel;
     return width > 1 ? width : 1;
 }
 
 // VERIFY: 2983056f auto
 // OFFSET: 0x006AF680
 uint32_t CBLPFile::Height(uint32_t mipLevel) const {
-    uint32_t height = this->m_header.m_height >> mipLevel;
+    uint32_t height = this->m_header.height >> mipLevel;
     return height > 1 ? height : 1;
 }
 
@@ -672,7 +672,7 @@ int32_t CBLPFile::DecompPalDither(PIXEL_FORMAT format, uint32_t mipLevel, uint8_
         case PIXEL_ARGB8888: {
             uint32_t pixels = this->Pixels(mipLevel);
 
-            if (this->m_header.m_alphaSize == ALPHA_8) {
+            if (this->m_header.alphaSize == ALPHA_8) {
                 this->DecompPalFastPath(out, in, pixels);
             } else {
                 this->DecompPalARGB8888(out, in, pixels);
@@ -716,13 +716,13 @@ int32_t CBLPFile::Lock(PIXEL_FORMAT format, uint32_t mipLevel, uint8_t*& data, u
         return 0;
     }
 
-    uint8_t* image = static_cast<uint8_t*>(this->m_inMemoryImage) + this->m_header.m_mipOffsets[mipLevel];
+    uint8_t* image = static_cast<uint8_t*>(this->m_inMemoryImage) + this->m_header.mipOffsets[mipLevel];
 
-    if (!this->m_header.m_mipSizes[mipLevel]) {
+    if (!this->m_header.mipSizes[mipLevel]) {
         return 0;
     }
 
-    switch (this->m_header.m_colorEncoding) {
+    switch (this->m_header.colorEncoding) {
         case COLOR_PAL: {
             uint32_t size;
             if (!this->GetFormatSize(format, mipLevel, &size, &stride)) {
@@ -753,14 +753,14 @@ int32_t CBLPFile::Lock(PIXEL_FORMAT format, uint32_t mipLevel, uint8_t*& data, u
                         return 0;
                     }
 
-                    BlitFormat inFormat = GetBlitFormat(static_cast<PIXEL_FORMAT>(this->m_header.m_preferredFormat));
+                    BlitFormat inFormat = GetBlitFormat(static_cast<PIXEL_FORMAT>(this->m_header.preferredFormat));
                     BlitFormat outFormat = GetBlitFormat(format);
 
                     data = static_cast<uint8_t*>(SMemAlloc(size, __FILE__, __LINE__, 0));
                     this->m_lockDecompMem = data;
 
-                    uint32_t width = this->m_header.m_width >> mipLevel;
-                    uint32_t height = this->m_header.m_height >> mipLevel;
+                    uint32_t width = this->m_header.width >> mipLevel;
+                    uint32_t height = this->m_header.height >> mipLevel;
                     C2iVector blitSize = { static_cast<int32_t>(width), static_cast<int32_t>(height) };
 
                     if (Blit(blitSize, BlitAlpha_0, image, CalcRowStride(inFormat, width, height), inFormat, data, stride, outFormat)) {
@@ -818,7 +818,7 @@ int32_t CBLPFile::LockChain(PIXEL_FORMAT format, MipBits*& images, uint32_t mipL
             return 0;
         }
 
-        memcpy(images[i].m_mip[0], data, CalcLevelSize(mipLevel, this->m_header.m_width, this->m_header.m_height, format));
+        memcpy(images[i].mip[0], data, CalcLevelSize(mipLevel, this->m_header.width, this->m_header.height, format));
         this->Unlock(mipLevel);
     }
 
@@ -838,14 +838,14 @@ int32_t CBLPFile::Lock2(const char* fileName, PIXEL_FORMAT format, uint32_t mipL
         return 0;
     }
 
-    uint8_t* image = static_cast<uint8_t*>(this->m_inMemoryImage) + this->m_header.m_mipOffsets[mipLevel];
-    uint32_t imageSize = this->m_header.m_mipSizes[mipLevel];
+    uint8_t* image = static_cast<uint8_t*>(this->m_inMemoryImage) + this->m_header.mipOffsets[mipLevel];
+    uint32_t imageSize = this->m_header.mipSizes[mipLevel];
 
     if (!imageSize) {
         return 0;
     }
 
-    switch (this->m_header.m_colorEncoding) {
+    switch (this->m_header.colorEncoding) {
         case COLOR_JPEG:
             DebugLog("%s: JPEG decompresion not enabled", fileName);
             return 0;
@@ -876,7 +876,7 @@ int32_t CBLPFile::Lock2(const char* fileName, PIXEL_FORMAT format, uint32_t mipL
                 case PIXEL_RGB565: {
                     uint32_t width = this->Width(mipLevel);
                     uint32_t height = this->Height(mipLevel);
-                    BlitFormat inFormat = GetBlitFormat(static_cast<PIXEL_FORMAT>(this->m_header.m_preferredFormat));
+                    BlitFormat inFormat = GetBlitFormat(static_cast<PIXEL_FORMAT>(this->m_header.preferredFormat));
                     BlitFormat outFormat = GetBlitFormat(format);
                     C2iVector blitSize = { static_cast<int32_t>(width), static_cast<int32_t>(this->Height(mipLevel)) };
 
@@ -944,15 +944,15 @@ int32_t CBLPFile::LockChain2(const char* fileName, PIXEL_FORMAT format, MipBits*
     } else {
         bool setImages = true;
 
-        if (this->m_header.m_colorEncoding == COLOR_DXT) {
+        if (this->m_header.colorEncoding == COLOR_DXT) {
             setImages = format == PIXEL_ARGB4444 || format == PIXEL_RGB565 || format == PIXEL_ARGB1555 || format == PIXEL_ARGB8888 || !inPlace;
-        } else if (this->m_header.m_colorEncoding == COLOR_RAW) {
+        } else if (this->m_header.colorEncoding == COLOR_RAW) {
             setImages = !inPlace;
         }
 
         if (!setImages) {
-            for (uint32_t i = 0; this->m_header.m_mipSizes[i]; i++) {
-                images[i].m_mip[0] = reinterpret_cast<C4Pixel*>(static_cast<uint8_t*>(this->m_inMemoryImage) + this->m_header.m_mipOffsets[i]);
+            for (uint32_t i = 0; this->m_header.mipSizes[i]; i++) {
+                images[i].mip[0] = reinterpret_cast<C4Pixel*>(static_cast<uint8_t*>(this->m_inMemoryImage) + this->m_header.mipOffsets[i]);
             }
 
             this->m_inMemoryImage = nullptr;
@@ -965,7 +965,7 @@ int32_t CBLPFile::LockChain2(const char* fileName, PIXEL_FORMAT format, MipBits*
     for (uint32_t i = 0; mipLevel < this->m_numLevels; i++, mipLevel++) {
         uint32_t stride;
 
-        if (!this->Lock2(fileName, format, mipLevel, reinterpret_cast<uint8_t*>(images[i].m_mip[0]), stride)) {
+        if (!this->Lock2(fileName, format, mipLevel, reinterpret_cast<uint8_t*>(images[i].mip[0]), stride)) {
             return 0;
         }
     }

@@ -56,15 +56,15 @@ class CGxStateBom {
 };
 
 struct CGxPushedRenderState {
-    /* 0000 */ EGxRenderState m_which;
-    /* 0004 */ CGxStateBom m_value;
-    /* 0014 */ uint32_t m_stackDepth;
+    /* 0000 */ EGxRenderState mWhich;
+    /* 0004 */ CGxStateBom mValue;
+    /* 0014 */ uint32_t mStackDepth;
 };
 
 struct CGxAppRenderState {
-    /* 0000 */ CGxStateBom m_value;
-    /* 0010 */ uint32_t m_stackDepth;
-    /* 0014 */ BOOL m_dirty;
+    /* 0000 */ CGxStateBom mValue;
+    /* 0010 */ uint32_t mStackDepth;
+    /* 0014 */ BOOL mDirty;
 };
 
 typedef void (__fastcall* GxDeviceCallback)();

@@ -283,7 +283,7 @@ static int32_t Script_GetChildren(lua_State* L) {
     }
 
     for (SIMPLEFRAMENODE* node = frame->m_children.Head(); node; node = node->m_link.Next()) {
-        CSimpleFrame* child = node->m_frame;
+        CSimpleFrame* child = node->frame;
 
         lua_rawgeti(L, LUA_REGISTRYINDEX, child->GetLuaObjectRef());
     }

@@ -42,8 +42,8 @@ int32_t FrameScript_Object::CreateScriptMetaTable(lua_State* L, void (*registerF
 // OFFSET: 0x008167E0
 void FrameScript_Object::FillScriptMethodTable(lua_State* L, FrameScript_Method* methods, int32_t count) {
     for (int32_t i = 0; i < count; i++) {
-        lua_pushstring(L, methods[i].m_name);
-        lua_pushcfunction(L, methods[i].m_method);
+        lua_pushstring(L, methods[i].name);
+        lua_pushcfunction(L, methods[i].method);
         lua_settable(L, -3);
     }
 }

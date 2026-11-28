@@ -420,7 +420,7 @@ bool CGWorldFrame::GetScreenCoordinates(const C3Vector& world, C3Vector* screen,
 
     C4Vector projected = relative * this->m_viewProjection;
 
-    if (projected.z < this->m_camera->m_clipRange.m_l) {
+    if (projected.z < this->m_camera->m_clipRange.l) {
         return false;
     }
 
@@ -1605,7 +1605,7 @@ static void DrawSpellCursorShadow(uint32_t queryFlags) {
 // OFFSET: 0x004F8410
 void CGWorldFrame::UpdateDayNight(float deltaSec) {
     DayNight::DNInfo* info = DayNight::GetInfo();
-    info->m_farClip = this->m_camera->m_clipRange.m_h;
+    info->m_farClip = this->m_camera->m_clipRange.h;
     info->m_deltaSec = deltaSec;
     info->m_timeSec = OsGetAsyncTimeMs() * 0.001f;
     info->m_cameraPos = this->m_camera->m_position;
@@ -1939,7 +1939,7 @@ void CGWorldFrame::OnLayerUpdate(float elapsedSec) {
 
     if (focus == this) {
         C2Vector ddc = { 0.0f, 0.0f };
-        NDCToDDC(top->m_mousePosition.m_x, top->m_mousePosition.m_y, &ddc.x, &ddc.y);
+        NDCToDDC(top->m_mousePosition.x, top->m_mousePosition.y, &ddc.x, &ddc.y);
 
         if (Spell_C_IsTargeting() && Spell_C_CanTargetTerrain() && !Spell_C_CanTargetUnits()) {
             CGUnit_C::ClearNamePlateFocus();
@@ -2429,7 +2429,7 @@ int32_t CGWorldFrame::OnLayerKeyDown(const CKeyEvent& evt) {
         return 1;
     }
 
-    KEY key = evt.m_data.m_key;
+    KEY key = evt.m_data.key;
 
     if (key >= KEY_LAST) {
         return 0;
@@ -2446,7 +2446,7 @@ int32_t CGWorldFrame::OnLayerKeyDown(const CKeyEvent& evt) {
         return 0;
     }
 
-    state.m_modifiers = evt.m_data.m_metaKeyState;
+    state.m_modifiers = evt.m_data.metaKeyState;
     return CGUIBindings::s_bindings->ExecKey(state.m_modifiers, state.m_keyString, 1, 1, BINDING_MODE_ACTIVE);
 }
 
@@ -2457,7 +2457,7 @@ int32_t CGWorldFrame::OnLayerKeyUp(const CKeyEvent& evt) {
         return 1;
     }
 
-    KEY key = evt.m_data.m_key;
+    KEY key = evt.m_data.key;
 
     if (key >= KEY_LAST) {
         return 0;
@@ -2477,7 +2477,7 @@ int32_t CGWorldFrame::OnLayerKeyUp(const CKeyEvent& evt) {
     }
 
     if (state.m_keyString[0]) {
-        state.m_modifiers |= evt.m_data.m_metaKeyState;
+        state.m_modifiers |= evt.m_data.metaKeyState;
         result = CGUIBindings::s_bindings->ExecKey(state.m_modifiers, state.m_keyString, 0, 1, BINDING_MODE_ACTIVE);
         state.m_keyString[0] = 0;
     }
@@ -2529,7 +2529,7 @@ int32_t CGWorldFrame::OnLayerMouseUp(const CMouseEvent& evt, const char* btn) {
 // VERIFY: 14a0e78a manual
 // OFFSET: 0x004FA570
 int32_t CGWorldFrame::SetupDefaultAction() {
-    NDCToDDC(this->m_simpleTop->m_mousePosition.m_x, this->m_simpleTop->m_mousePosition.m_y, &this->m_defaultActionPointDDC.x, &this->m_defaultActionPointDDC.y);
+    NDCToDDC(this->m_simpleTop->m_mousePosition.x, this->m_simpleTop->m_mousePosition.y, &this->m_defaultActionPointDDC.x, &this->m_defaultActionPointDDC.y);
     this->m_defaultActionHitKind = this->HitTestPoint(this->m_defaultActionPointDDC.x, this->m_defaultActionPointDDC.y, 0, &this->m_defaultActionHit);
     return this->m_defaultActionHitKind;
 }

@@ -18,7 +18,7 @@ class CTexture;
 
 struct RENDERCALLBACKNODE : public TSLinkedNode<RENDERCALLBACKNODE> {
     /* 0008 */ void (*m_callback)(void* param);
-    /* 000C */ void* m_param;
+    /* 000C */ void* param;
 };
 
 class CRenderBatch {

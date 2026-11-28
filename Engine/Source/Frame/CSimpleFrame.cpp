@@ -263,7 +263,7 @@ CSimpleFrame::~CSimpleFrame() {
     this->m_renderList.UnlinkAll();
 
     while (this->m_children.Head()) {
-        CSimpleFrame* child = this->m_children.Head()->m_frame;
+        CSimpleFrame* child = this->m_children.Head()->frame;
 
         if (child) {
             delete child;
@@ -993,7 +993,7 @@ int32_t CSimpleFrame::OnLayerChar(const CCharEvent& evt) {
     }
 
     char text[8];
-    sputu8(evt.m_data.m_ch, text);
+    sputu8(evt.m_data.ch, text);
 
     this->RunOnCharScript(text);
 
@@ -1007,7 +1007,7 @@ int32_t CSimpleFrame::OnLayerKeyDown(const CKeyEvent& evt) {
         return 0;
     }
 
-    const char* key = KeyCodeToString(evt.m_data.m_key);
+    const char* key = KeyCodeToString(evt.m_data.key);
 
     STORM_ASSERT(!m_loading);
     if (this->m_onKeyDown.m_luaRef) {
@@ -1026,7 +1026,7 @@ int32_t CSimpleFrame::OnLayerKeyUp(const CKeyEvent& evt) {
         return 0;
     }
 
-    this->RunOnKeyUpScript(KeyCodeToString(evt.m_data.m_key));
+    this->RunOnKeyUpScript(KeyCodeToString(evt.m_data.key));
     return 1;
 }
 
@@ -1541,7 +1541,7 @@ void CSimpleFrame::LockHighlight(int32_t lock) {
 // OFFSET: 0x00490C70
 void CSimpleFrame::ParentFrame(CSimpleFrame* child) {
     SIMPLEFRAMENODE* node = this->m_children.NewNode(TSLIST_LINK_BEFORE, 0, 0);
-    node->m_frame = child;
+    node->frame = child;
 }
 
 // VERIFY: c03a9cc6 auto
@@ -1569,7 +1569,7 @@ void CSimpleFrame::GetScriptTime(lua_State* L, double* time, uint32_t* count, in
 
     if (recurse) {
         for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-            node->m_frame->GetScriptTime(L, time, count, 1);
+            node->frame->GetScriptTime(L, time, count, 1);
         }
     }
 }
@@ -1602,8 +1602,8 @@ void CSimpleFrame::SetBeingScrolled(int32_t scrolled, int32_t scrollChild) {
     }
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        if (!(node->m_frame->m_frameFlags & FrameFlags::FRAME_SCROLL_CHILD)) {
-            node->m_frame->SetBeingScrolled(scrolled, -1);
+        if (!(node->frame->m_frameFlags & FrameFlags::FRAME_SCROLL_CHILD)) {
+            node->frame->SetBeingScrolled(scrolled, -1);
         }
     }
 
@@ -1630,7 +1630,7 @@ void CSimpleFrame::SetFrameStrata(FRAME_STRATA strata) {
     }
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        node->m_frame->SetFrameStrata(strata);
+        node->frame->SetFrameStrata(strata);
     }
 }
 
@@ -1663,7 +1663,7 @@ void CSimpleFrame::SetFrameLevel(int32_t level, int32_t shiftChildren) {
 
     if (shiftChildren) {
         for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-            CSimpleFrame* child = node->m_frame;
+            CSimpleFrame* child = node->frame;
 
             if (child->m_strata == this->m_strata) {
                 child->SetFrameLevel(delta + child->m_level, 1);
@@ -1676,7 +1676,7 @@ void CSimpleFrame::SetFrameLevel(int32_t level, int32_t shiftChildren) {
 // OFFSET: 0x00491160
 void CSimpleFrame::UnparentFrame(CSimpleFrame* child) {
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        if (node->m_frame == child) {
+        if (node->frame == child) {
             this->m_children.DeleteNode(node);
             break;
         }
@@ -1744,9 +1744,9 @@ void CSimpleFrame::SetParent(CSimpleFrame* parent) {
 // OFFSET: 0x00491350
 int32_t CSimpleFrame::AreChildrenProtected(int32_t& deferred) {
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        if (node->m_frame->m_frameFlags & FrameFlags::FRAME_DEFER_PROTECTION_QUERY) {
+        if (node->frame->m_frameFlags & FrameFlags::FRAME_DEFER_PROTECTION_QUERY) {
             deferred = 1;
-        } else if (node->m_frame->IsProtected()) {
+        } else if (node->frame->IsProtected()) {
             return 1;
         }
     }
@@ -1788,8 +1788,8 @@ bool CSimpleFrame::GetBoundsRect(CRect& rect) {
     }
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        if (node->m_frame->m_isShown) {
-            node->m_frame->GetBoundsRect(rect);
+        if (node->frame->m_isShown) {
+            node->frame->GetBoundsRect(rect);
         }
     }
 
@@ -1816,7 +1816,7 @@ bool CSimpleFrame::UpdateScale(bool force) {
     }
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        node->m_frame->UpdateScale(false);
+        node->frame->UpdateScale(false);
     }
 
     return true;
@@ -1832,7 +1832,7 @@ void CSimpleFrame::UpdateAlpha() {
     uint8_t alpha = this->m_alpha * this->m_parentAlpha / 255;
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        CSimpleFrame* child = node->m_frame;
+        CSimpleFrame* child = node->frame;
 
         if (alpha != child->m_parentAlpha) {
             child->m_parentAlpha = alpha;
@@ -1857,7 +1857,7 @@ bool CSimpleFrame::UpdateDepth(bool force) {
     }
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        CSimpleFrame* child = node->m_frame;
+        CSimpleFrame* child = node->frame;
 
         if (force || fabs(depth - child->m_parentDepth) >= 0.00000023841858f) {
             child->m_parentDepth = depth;
@@ -1891,7 +1891,7 @@ int32_t CSimpleFrame::HideThis() {
     }
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        node->m_frame->HideThis();
+        node->frame->HideThis();
     }
 
     this->OnLayerHide();
@@ -1925,7 +1925,7 @@ int32_t CSimpleFrame::ShowThis() {
     }
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        node->m_frame->ShowThis();
+        node->frame->ShowThis();
     }
 
     if (this->m_frameFlags & FrameFlags::FRAME_TOPLEVEL) {
@@ -1942,7 +1942,7 @@ void CSimpleFrame::StopAnimating() {
     CScriptRegion::StopAnimating();
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        node->m_frame->StopAnimating();
+        node->frame->StopAnimating();
     }
 
     for (CSimpleRegion* region = this->m_regions.Head(); region; region = this->m_regions.Next(region)) {
@@ -1963,7 +1963,7 @@ void CSimpleFrame::AnimActivated(CSimpleAnimGroup* group, int32_t first, BOOL ha
     }
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        node->m_frame->AnimActivated(group, first, hasAlpha);
+        node->frame->AnimActivated(group, first, hasAlpha);
     }
 
     for (CSimpleRegion* region = this->m_regions.Head(); region; region = this->m_regions.Next(region)) {
@@ -1988,7 +1988,7 @@ void CSimpleFrame::AnimDeactivated(CSimpleAnimGroup* group, int32_t last) {
     }
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        node->m_frame->AnimDeactivated(group, last);
+        node->frame->AnimDeactivated(group, last);
     }
 
     for (CSimpleRegion* region = this->m_regions.Head(); region; region = this->m_regions.Next(region)) {
@@ -2000,7 +2000,7 @@ void CSimpleFrame::AnimDeactivated(CSimpleAnimGroup* group, int32_t last) {
 // OFFSET: 0x00491C60
 void CSimpleFrame::AddAnimTranslation(const C2Vector& translation) {
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        node->m_frame->AddAnimTranslation(translation);
+        node->frame->AddAnimTranslation(translation);
     }
 
     for (CSimpleRegion* region = this->m_regions.Head(); region; region = this->m_regions.Next(region)) {
@@ -2012,7 +2012,7 @@ void CSimpleFrame::AddAnimTranslation(const C2Vector& translation) {
 // OFFSET: 0x00491CE0
 void CSimpleFrame::AddAnimRotation(FRAMEPOINT origin, const C2Vector& offset, float radians) {
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        node->m_frame->AddAnimRotation(origin, offset, radians);
+        node->frame->AddAnimRotation(origin, offset, radians);
     }
 
     for (CSimpleRegion* region = this->m_regions.Head(); region; region = this->m_regions.Next(region)) {
@@ -2024,7 +2024,7 @@ void CSimpleFrame::AddAnimRotation(FRAMEPOINT origin, const C2Vector& offset, fl
 // OFFSET: 0x00491D70
 void CSimpleFrame::AddAnimScale(FRAMEPOINT origin, const C2Vector& offset, const C2Vector& scale) {
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        node->m_frame->AddAnimScale(origin, offset, scale);
+        node->frame->AddAnimScale(origin, offset, scale);
     }
 
     for (CSimpleRegion* region = this->m_regions.Head(); region; region = this->m_regions.Next(region)) {
@@ -2076,7 +2076,7 @@ void CSimpleFrame::OnFrameRender() {
     }
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        CSimpleFrame* child = node->m_frame;
+        CSimpleFrame* child = node->frame;
 
         if (child->m_isVisible && !(child->m_frameFlags & FrameFlags::FRAME_SCROLL_CHILD)) {
             child->OnFrameRender();

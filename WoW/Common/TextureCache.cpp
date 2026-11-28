@@ -57,10 +57,10 @@ static void LoadSuccessCallback(void* param) {
     entry->m_asyncObject = nullptr;
     CBLPFile::ValidateHeader(*header);
 
-    entry->m_info.m_alphaSize = header->m_alphaSize;
-    entry->m_info.m_opaque = header->m_alphaSize == 0;
-    entry->m_info.width = header->m_width;
-    entry->m_info.height = header->m_height;
+    entry->m_info.m_alphaSize = header->alphaSize;
+    entry->m_info.m_opaque = header->alphaSize == 0;
+    entry->m_info.width = header->width;
+    entry->m_info.height = header->height;
     entry->m_info.m_mipCount = TextureCalcMipCount(entry->m_info.width, entry->m_info.height);
 }
 
@@ -118,7 +118,7 @@ void* TextureCacheGetMip(HTEXTURECACHE handle, uint32_t mipLevel) {
         return nullptr;
     }
 
-    return reinterpret_cast<uint8_t*>(entry->m_data) + entry->m_data->m_mipOffsets[mipLevel];
+    return reinterpret_cast<uint8_t*>(entry->m_data) + entry->m_data->mipOffsets[mipLevel];
 }
 
 // VERIFY: 0bb1b277 manual
@@ -126,7 +126,7 @@ void* TextureCacheGetMip(HTEXTURECACHE handle, uint32_t mipLevel) {
 BlpPalPixel* TextureCacheGetPal(HTEXTURECACHE handle) {
     CACHEENTRY* entry = handle;
 
-    if (!entry || entry->m_loadFailed || !entry->m_data || entry->m_data->m_colorEncoding != COLOR_PAL) {
+    if (!entry || entry->m_loadFailed || !entry->m_data || entry->m_data->colorEncoding != COLOR_PAL) {
         return nullptr;
     }
 

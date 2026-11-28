@@ -12,11 +12,11 @@ static System_MPQGlobals::RegisterGlobalStorage s_registerGlobalStorage;
 
 // INLINED
 bool System_MPQGlobals::ArchiveLess::operator()(const System_SFile::ARCHIVEREC* a, const System_SFile::ARCHIVEREC* b) const {
-    if (a->m_priority == b->m_priority) {
-        return a->m_id > b->m_id;
+    if (a->priority == b->priority) {
+        return a->id > b->id;
     }
 
-    return a->m_priority > b->m_priority;
+    return a->priority > b->priority;
 }
 
 // VERIFY: 4886183c manual
@@ -68,14 +68,14 @@ System_MPQGlobals::WorkerPool* System_MPQGlobals::GetWorkerPool() {
 uint32_t System_MPQGlobals::Worker::ThreadProc(void* param) {
     Worker* worker = static_cast<Worker*>(param);
 
-    Blizzard::Lock::EventWaitForever(worker->m_start.m_event);
+    Blizzard::Lock::EventWaitForever(worker->start.m_event);
 
     while (worker->m_proc) {
-        worker->m_proc(worker->m_param);
+        worker->m_proc(worker->param);
         worker->m_proc = nullptr;
-        worker->m_param = nullptr;
-        Blizzard::Lock::EventSet(worker->m_done.m_event);
-        Blizzard::Lock::EventWaitForever(worker->m_start.m_event);
+        worker->param = nullptr;
+        Blizzard::Lock::EventSet(worker->done.m_event);
+        Blizzard::Lock::EventWaitForever(worker->start.m_event);
     }
 
     return 0;
@@ -85,8 +85,8 @@ uint32_t System_MPQGlobals::Worker::ThreadProc(void* param) {
 // OFFSET: 0x00451200
 System_MPQGlobals::Worker::Worker() {
     this->m_proc = nullptr;
-    this->m_param = nullptr;
-    Blizzard::Thread::Create(ThreadProc, this, &this->m_thread, "", 0, 0x40000);
+    this->param = nullptr;
+    Blizzard::Thread::Create(ThreadProc, this, &this->thread, "", 0, 0x40000);
 }
 
 // VERIFY: 7d61b910 manual
@@ -134,7 +134,7 @@ System_SFile::ARCHIVEREC* System_MPQGlobals::FindArchiveByName(const char* name)
     ArchiveList* archives = GetArchiveList();
 
     for (ArchiveList::iterator it = archives->begin(); it != archives->end(); ++it) {
-        if (name && *it && !_stricmp(name, (*it)->m_name)) {
+        if (name && *it && !_stricmp(name, (*it)->name)) {
             return *it;
         }
     }
@@ -159,9 +159,9 @@ System_MPQGlobals::WorkerPool::~WorkerPool() {
 // OFFSET: 0x0044C4D0
 System_MPQGlobals::Worker::~Worker() {
     this->m_proc = nullptr;
-    Blizzard::Lock::EventSet(this->m_start.m_event);
-    Blizzard::Thread::WaitForever(this->m_thread);
-    Blizzard::Thread::Close(this->m_thread);
+    Blizzard::Lock::EventSet(this->start.m_event);
+    Blizzard::Thread::WaitForever(this->thread);
+    Blizzard::Thread::Close(this->thread);
 }
 
 // VERIFY: 599afcc5 auto

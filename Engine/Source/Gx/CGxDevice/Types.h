@@ -52,9 +52,9 @@ class CGxVertexAttrib {
 
 class CGxMonitorMode {
     public:
-    /* 0000 */ C2iVector m_size;
-    /* 0008 */ uint32_t m_bpp;
-    /* 000C */ uint32_t m_refreshRate;
+    /* 0000 */ C2iVector size;
+    /* 0008 */ uint32_t bpp;
+    /* 000C */ uint32_t refreshRate;
 
     CGxMonitorMode();
 };

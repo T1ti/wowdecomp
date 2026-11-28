@@ -28,11 +28,11 @@ class OsTimeManager {
         TimingTestError_MethodForced = 5, // SystemMethod2 requested after calibration chose SystemMethod1
     };
 
-    /* 0000 */ double m_scaleToMs;
-    /* 0008 */ OsTimeManager::TimingMethod m_timingMethod;
-    /* 000C */ uint32_t m_timingTestError; // TimingTestError
-    /* 0010 */ int64_t m_performanceFrequency;
-    /* 0018 */ double m_timeBegin;
+    /* 0000 */ double scaleToMs;
+    /* 0008 */ OsTimeManager::TimingMethod timingMethod;
+    /* 000C */ uint32_t timingTestError; // TimingTestError
+    /* 0010 */ int64_t performanceFrequency;
+    /* 0018 */ double timeBegin;
 
     OsTimeManager(OsTimeManager::TimingMethod method);
     OsTimeManager::TimingMethod Calibrate();

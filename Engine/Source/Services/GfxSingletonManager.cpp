@@ -39,29 +39,29 @@ void ParticleSystemManager::SetScaler(float scaler) {
 // VERIFY: d3a1f51e manual
 // OFFSET: 0x00981000
 void ParticleSystemManager::Flush() {
-    for (uint32_t i = this->m_emitters.Count(); i; i--) {
-        this->m_emitters[i - 1]->DecRef();
+    for (uint32_t i = this->emitters.Count(); i; i--) {
+        this->emitters[i - 1]->DecRef();
     }
 
-    this->m_emitters.m_count = 0;
+    this->emitters.m_count = 0;
 
-    for (uint32_t i = this->m_emitters2.Count(); i; i--) {
-        this->m_emitters2[i - 1]->DecRef();
+    for (uint32_t i = this->emitters2.Count(); i; i--) {
+        this->emitters2[i - 1]->DecRef();
     }
 
-    this->m_emitters2.m_count = 0;
+    this->emitters2.m_count = 0;
 
-    for (uint32_t i = this->m_pendingEmitters.Count(); i; i--) {
-        this->m_pendingEmitters[i - 1]->DecRef();
+    for (uint32_t i = this->pendingEmitters.Count(); i; i--) {
+        this->pendingEmitters[i - 1]->DecRef();
     }
 
-    this->m_pendingEmitters.m_count = 0;
+    this->pendingEmitters.m_count = 0;
 
-    for (uint32_t i = this->m_pendingEmitters2.Count(); i; i--) {
-        this->m_pendingEmitters2[i - 1]->DecRef();
+    for (uint32_t i = this->pendingEmitters2.Count(); i; i--) {
+        this->pendingEmitters2[i - 1]->DecRef();
     }
 
-    this->m_pendingEmitters2.m_count = 0;
+    this->pendingEmitters2.m_count = 0;
 }
 
 // VERIFY: 2e8d51c6 auto
@@ -74,7 +74,7 @@ CParticleEmitter2* ParticleSystemManager::DuplicateEmitter(const CParticleEmitte
 
     CParticleEmitter2* duplicate = const_cast<CParticleEmitter2*>(emitter)->Clone(copyParticles);
     duplicate->AddRef();
-    *this->m_emitters2.New() = duplicate;
+    *this->emitters2.New() = duplicate;
 
     return duplicate;
 }
@@ -82,17 +82,17 @@ CParticleEmitter2* ParticleSystemManager::DuplicateEmitter(const CParticleEmitte
 // VERIFY: 9ed5c945 auto
 // OFFSET: 0x009810E0
 void RibbonManager::Flush() {
-    for (uint32_t i = this->m_emitters.Count(); i; i--) {
-        this->m_emitters[i - 1]->DecRef();
+    for (uint32_t i = this->emitters.Count(); i; i--) {
+        this->emitters[i - 1]->DecRef();
     }
 
-    this->m_emitters.m_count = 0;
+    this->emitters.m_count = 0;
 
-    for (uint32_t i = this->m_pendingEmitters.Count(); i; i--) {
-        this->m_pendingEmitters[i - 1]->DecRef();
+    for (uint32_t i = this->pendingEmitters.Count(); i; i--) {
+        this->pendingEmitters[i - 1]->DecRef();
     }
 
-    this->m_pendingEmitters.m_count = 0;
+    this->pendingEmitters.m_count = 0;
 }
 
 // VERIFY: 61e3c1a1 manual

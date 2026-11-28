@@ -44,14 +44,14 @@ void PassBox4::Execute() {
     };
 
     FFX::SetupGx(this->m_output);
-    FFX::SetupGeo_Quad(this->m_output->m_size, this->m_inputs[0]->m_size, this->m_inputs[0]->m_texSize, FFX::s_gridPos, FFX::s_gridTex, this->m_flip);
+    FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, FFX::s_gridTex, this->m_flip);
 
     CImVector white;
     white.b = 0xFF;
     white.g = 0xFF;
     white.r = 0xFF;
     white.a = 0xFF;
-    FFX::SetupVB_PCT4(FFX::s_gridPos, white, FFX::s_gridTex, s_offsets, this->m_inputs[0]->m_texelSize);
+    FFX::SetupVB_PCT4(FFX::s_gridPos, white, FFX::s_gridTex, s_offsets, this->m_inputs[0]->texelSize);
 
     g_theGxDevicePtr->PrimVertexMask(0x3D1);
     FFX::SetupIB();

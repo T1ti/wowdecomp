@@ -143,8 +143,8 @@ void PassGlow::Execute() {
     C2Vector tex1[4];
 
     FFX::SetupGx(this->m_output);
-    FFX::SetupGeo_Quad(this->m_output->m_size, this->m_inputs[0]->m_size, this->m_inputs[0]->m_texSize, FFX::s_gridPos, tex0, this->m_flip);
-    FFX::SetupGeo_Quad(this->m_output->m_size, this->m_inputs[1]->m_size, this->m_inputs[1]->m_texSize, FFX::s_gridPos, tex1, this->m_flip);
+    FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, tex0, this->m_flip);
+    FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[1]->size, this->m_inputs[1]->texSize, FFX::s_gridPos, tex1, this->m_flip);
 
     g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
     g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[1]->texture, 1, nullptr));
@@ -172,12 +172,12 @@ PassGlowWave::~PassGlowWave() {
         }
 
         PassGlowWave::ffxtexWave.texture = nullptr;
-        PassGlowWave::ffxtexWave.m_texSize.x = 0;
-        PassGlowWave::ffxtexWave.m_texSize.y = 0;
-        PassGlowWave::ffxtexWave.m_size.x = 0;
-        PassGlowWave::ffxtexWave.m_size.y = 0;
-        PassGlowWave::ffxtexWave.m_texelSize.x = 0.0f;
-        PassGlowWave::ffxtexWave.m_texelSize.y = 0.0f;
+        PassGlowWave::ffxtexWave.texSize.x = 0;
+        PassGlowWave::ffxtexWave.texSize.y = 0;
+        PassGlowWave::ffxtexWave.size.x = 0;
+        PassGlowWave::ffxtexWave.size.y = 0;
+        PassGlowWave::ffxtexWave.texelSize.x = 0.0f;
+        PassGlowWave::ffxtexWave.texelSize.y = 0.0f;
     }
 }
 
@@ -195,7 +195,7 @@ void PassGlowWave::Execute() {
 
     FFX::SetupGx(this->m_output);
     FFX::SetupIB();
-    FFX::SetupGeo_Quad(this->m_output->m_size, this->m_inputs[0]->m_size, this->m_inputs[0]->m_texSize, FFX::s_gridPos, tex0, this->m_flip);
+    FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, tex0, this->m_flip);
     g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
 
     C44Matrix waveMtx;
@@ -207,15 +207,15 @@ void PassGlowWave::Execute() {
     waveMtx.Translate(move);
 
     C3Vector scale;
-    scale.x = this->m_output->m_size.x * s_waveScaleX / 128.0f;
-    scale.y = this->m_output->m_size.y * s_waveScaleY / 128.0f;
+    scale.x = this->m_output->size.x * s_waveScaleX / 128.0f;
+    scale.y = this->m_output->size.y * s_waveScaleY / 128.0f;
     scale.z = 1.0f;
     waveMtx.Scale(scale);
     waveMtx.RotateAroundZ(0.17453294f);
 
-    FFX::SetupGeo_Quad(this->m_output->m_size, this->m_inputs[1]->m_size, this->m_inputs[1]->m_texSize, FFX::s_gridPos, tex1, this->m_flip);
+    FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[1]->size, this->m_inputs[1]->texSize, FFX::s_gridPos, tex1, this->m_flip);
     g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[1]->texture, 1, nullptr));
-    FFX::SetupGeo_Quad(this->m_output->m_size, this->m_inputs[2]->m_size, this->m_inputs[2]->m_texSize, FFX::s_gridPos, tex2, this->m_flip);
+    FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[2]->size, this->m_inputs[2]->texSize, FFX::s_gridPos, tex2, this->m_flip);
     g_theGxDevicePtr->RsSet(GxRs_Texture2, TextureGetGxTex(this->m_inputs[2]->texture, 1, nullptr));
 
     CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(FFX::VertexPCT3), 4);
@@ -254,14 +254,14 @@ void PassGlowWave::Execute() {
         scale1[2] = 0.0f;
         scale1[3] = 0.75f;
     } else {
-        scale0[0] = 3.0f * this->m_inputs[1]->m_texelSize.x;
+        scale0[0] = 3.0f * this->m_inputs[1]->texelSize.x;
         scale0[1] = 0.0f;
         scale0[2] = 0.0f;
-        scale0[3] = 3.0f * this->m_inputs[1]->m_texelSize.y;
-        scale1[0] = 0.75f * this->m_inputs[2]->m_texelSize.x;
+        scale0[3] = 3.0f * this->m_inputs[1]->texelSize.y;
+        scale1[0] = 0.75f * this->m_inputs[2]->texelSize.x;
         scale1[1] = 0.0f;
         scale1[2] = 0.0f;
-        scale1[3] = 0.75f * this->m_inputs[2]->m_texelSize.y;
+        scale1[3] = 0.75f * this->m_inputs[2]->texelSize.y;
     }
 
     g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, scale0, 1);
@@ -276,12 +276,12 @@ void PassGlowWave::Execute() {
 PassGlowWave::PassGlowWave(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool unk) : PassGlowBase(inputs, count, output, blend, unk) {
     if (!s_waveTexRefCount) {
         PassGlowWave::ffxtexWave.texture = nullptr;
-        PassGlowWave::ffxtexWave.m_texSize.x = 128;
-        PassGlowWave::ffxtexWave.m_texSize.y = 128;
-        PassGlowWave::ffxtexWave.m_size.x = 128;
-        PassGlowWave::ffxtexWave.m_size.y = 128;
-        PassGlowWave::ffxtexWave.m_texelSize.x = 1.0f / 128.0f;
-        PassGlowWave::ffxtexWave.m_texelSize.y = 1.0f / 128.0f;
+        PassGlowWave::ffxtexWave.texSize.x = 128;
+        PassGlowWave::ffxtexWave.texSize.y = 128;
+        PassGlowWave::ffxtexWave.size.x = 128;
+        PassGlowWave::ffxtexWave.size.y = 128;
+        PassGlowWave::ffxtexWave.texelSize.x = 1.0f / 128.0f;
+        PassGlowWave::ffxtexWave.texelSize.y = 1.0f / 128.0f;
 
         CGxTexFlags flags(GxTex_Linear, 1, 1, 0, 0, 0, 1, 0, 0, 0);
 

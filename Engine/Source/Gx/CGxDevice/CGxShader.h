@@ -9,19 +9,19 @@
 
 class CGxShader : public TSHashObject<CGxShader, HASHKEY_STRI> {
     public:
-    /* 001C */ uint32_t m_refCount;
-    /* 0020 */ void* m_apiSpecific;
-    /* 0024 */ int32_t m_target;
+    /* 001C */ uint32_t refCount;
+    /* 0020 */ void* apiSpecific;
+    /* 0024 */ int32_t target;
     /* 0028 */ int32_t unused_0028;
-    /* 002C */ BOOL m_valid;
-    /* 0030 */ BOOL m_loaded;
+    /* 002C */ BOOL valid;
+    /* 0030 */ BOOL loaded;
     /* 0034 */ int32_t unused_0034;
-    /* 0038 */ int32_t m_patched;
+    /* 0038 */ int32_t patched;
     /* 003C */ int32_t unk_003C;
     /* 0040 */ int32_t unk_0040;
     /* 0044 */ int16_t unk_0044;
     /* 0046 */ int16_t unk_0046;
-    /* 0048 */ TSGrowableArray<uint8_t> m_code;
+    /* 0048 */ TSGrowableArray<uint8_t> code;
 
     virtual void Load(SFileImpl* file);
 

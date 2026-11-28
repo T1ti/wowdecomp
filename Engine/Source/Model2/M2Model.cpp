@@ -190,7 +190,7 @@ unlink:
 // VERIFY: 716d467d auto
 // OFFSET: 0x00823F90
 static int32_t BatchesMatch(const M2Batch* a, const M2Batch* b, const M2SkinSection* sectionA, const M2SkinSection* sectionB) {
-    return a->m_colorIndex == b->m_colorIndex && a->m_materialIndex == b->m_materialIndex && a->m_textureComboIndex == b->m_textureComboIndex && a->m_textureWeightComboIndex == b->m_textureWeightComboIndex && a->m_textureTransformComboIndex == b->m_textureTransformComboIndex && sectionA->m_boneComboIndex == sectionB->m_boneComboIndex;
+    return a->m_colorIndex == b->m_colorIndex && a->m_materialIndex == b->m_materialIndex && a->m_textureComboIndex == b->m_textureComboIndex && a->m_textureWeightComboIndex == b->m_textureWeightComboIndex && a->m_textureTransformComboIndex == b->m_textureTransformComboIndex && sectionA->boneComboIndex == sectionB->boneComboIndex;
 }
 
 // VERIFY: bf4ba22e auto
@@ -211,7 +211,7 @@ void CM2Model::SetSequenceCallback(M2SequenceCallback callback, uint64_t param) 
 
     if (callback) {
         this->m_runtimeFlags |= M2_FLAGS::M2_UNKNOWN_400000;
-    } else if (data->m_sequences.count <= 1 && (!this->m_eventCallback || !data->m_events.count)) {
+    } else if (data->sequences.count <= 1 && (!this->m_eventCallback || !data->events.count)) {
         this->m_runtimeFlags &= ~M2_FLAGS::M2_UNKNOWN_400000;
     }
 }
@@ -232,8 +232,8 @@ void CM2Model::SetEventCallback(M2EventCallback callback, uint64_t param) {
 
     M2Data* data = this->m_shared->m_data;
 
-    if (!callback || !data->m_events.count) {
-        if (!this->m_sequenceCallback && data->m_sequences.count <= 1) {
+    if (!callback || !data->events.count) {
+        if (!this->m_sequenceCallback && data->sequences.count <= 1) {
             this->m_runtimeFlags &= ~M2_FLAGS::M2_UNKNOWN_400000;
         }
     } else {
@@ -279,7 +279,7 @@ BOOL CM2Model::HasLiveRibbons() {
         return 0;
     }
 
-    int32_t count = this->m_shared->m_data->m_ribbons.count;
+    int32_t count = this->m_shared->m_data->ribbons.count;
 
     for (int32_t i = 0; i < count; i++) {
         if (!this->m_ribbonEmitters[i]->IsDead()) {
@@ -294,7 +294,7 @@ BOOL CM2Model::HasLiveRibbons() {
 // OFFSET: 0x00824230
 void CM2Model::SetRibbonsEnabled(uint32_t enabled) {
     if (this->m_runtimeFlags & M2_FLAGS::M2_INITIALIZED) {
-        int32_t count = this->m_shared->m_data->m_ribbons.count;
+        int32_t count = this->m_shared->m_data->ribbons.count;
 
         for (int32_t i = 0; i < count; i++) {
             this->m_ribbonEmitters[i]->SetUserEnabled(enabled);
@@ -360,7 +360,7 @@ void CM2Model::ChangeEmittersFrameOfReference(const C44Matrix* matrix) {
         this->m_particleEmitters[i]->ChangeFrameOfReference(matrix);
     }
 
-    for (uint32_t i = 0; i < data->m_ribbons.count; i++) {
+    for (uint32_t i = 0; i < data->ribbons.count; i++) {
         this->m_ribbonEmitters[i]->ChangeFrameOfReference(matrix);
     }
 }
@@ -539,7 +539,7 @@ void CM2Model::FreeExternalResources() {
 
     if (this->m_bones) {
         for (uint32_t i = 0; i < data->bones.count; i++) {
-            SIMD::FreeA16(this->m_bones[i].m_proceduralTransform);
+            SIMD::FreeA16(this->m_bones[i].proceduralTransform);
         }
     }
 
@@ -567,7 +567,7 @@ void CM2Model::FreeExternalResources() {
         }
     }
 
-    for (uint32_t i = 0; i < data->m_ribbons.count; i++) {
+    for (uint32_t i = 0; i < data->ribbons.count; i++) {
         this->m_ribbonEmitters[i]->~CRibbonEmitter();
         this->m_ribbonEmitters[i] = nullptr;
     }
@@ -779,7 +779,7 @@ void CM2Model::ReplaceTexture(uint32_t type, CTexture* texture) {
         }
     }
 
-    for (uint32_t i = 0; i < data->m_ribbons.count; i++) {
+    for (uint32_t i = 0; i < data->ribbons.count; i++) {
         this->m_ribbonEmitters[i]->ReplaceTexture(type, texture);
     }
 
@@ -827,7 +827,7 @@ void CM2Model::ReplaceParticleColor(uint32_t id, CImVector color0, CImVector col
 CAaBox CM2Model::GetMaxBoundingBoxPlusAttachments() {
     this->EnsureInitialized();
 
-    CAaBox box = this->m_shared->m_data->m_bounds.m_extent;
+    CAaBox box = this->m_shared->m_data->bounds.m_extent;
 
     for (CM2Model* model = this->m_attachList; model; model = model->m_attachNext) {
         CAaBox child = model->GetMaxBoundingBoxPlusAttachments();
@@ -836,7 +836,7 @@ CAaBox CM2Model::GetMaxBoundingBoxPlusAttachments() {
             continue;
         }
 
-        const CAaBox& extent = this->m_shared->m_data->m_bounds.m_extent;
+        const CAaBox& extent = this->m_shared->m_data->bounds.m_extent;
         float sizeX = child.t.x - child.b.x;
         float sizeY = child.t.y - child.b.y;
         float sizeZ = child.t.z - child.b.z;
@@ -858,7 +858,7 @@ CAaBox CM2Model::GetMaxBoundingBoxPlusAttachments() {
 CAaSphere CM2Model::GetMaxBoundingSpherePlusAttachments() {
     this->EnsureInitialized();
 
-    const M2Bounds& bounds = this->m_shared->m_data->m_bounds;
+    const M2Bounds& bounds = this->m_shared->m_data->bounds;
     CAaSphere sphere;
     sphere.c.x = (bounds.m_extent.b.x + bounds.m_extent.t.x) * 0.5f;
     sphere.c.y = (bounds.m_extent.t.y + bounds.m_extent.b.y) * 0.5f;
@@ -905,10 +905,10 @@ CAaBox CM2Model::GetCurrentBoundingBox() {
             world = &matrix;
         }
 
-        return CAaBox::Transform(this->m_shared->m_data->m_bounds.m_extent, *world);
+        return CAaBox::Transform(this->m_shared->m_data->bounds.m_extent, *world);
     }
 
-    const CAaBox& extent = data->m_sequences[this->m_bones->m_sequence.m_sequenceIndex].m_bounds.m_extent;
+    const CAaBox& extent = data->sequences[this->m_bones->sequence.m_sequenceIndex].bounds.m_extent;
     CAaBox box;
 
     if (extent.IsInverted()) {
@@ -932,7 +932,7 @@ CAaBox CM2Model::GetCurrentBoundingBox() {
         }
     }
 
-    for (uint32_t i = 0; i < this->m_shared->m_data->m_ribbons.count; i++) {
+    for (uint32_t i = 0; i < this->m_shared->m_data->ribbons.count; i++) {
         box = box | this->m_ribbonEmitters[i]->GetWorldBounds();
     }
 
@@ -964,23 +964,23 @@ CAaBox CM2Model::GetSplitBodyBoundingBox(uint32_t boneId) {
             world = &matrix;
         }
 
-        return CAaBox::Transform(this->m_shared->m_data->m_bounds.m_extent, *world);
+        return CAaBox::Transform(this->m_shared->m_data->bounds.m_extent, *world);
     }
 
-    uint32_t count = data->m_sequences.count;
+    uint32_t count = data->sequences.count;
 
-    if (count <= 1 || boneId == M2_KEY_BONE_NONE || boneId >= data->m_boneIndicesById.count) {
+    if (count <= 1 || boneId == M2_KEY_BONE_NONE || boneId >= data->boneIndicesById.count) {
         return this->GetCurrentBoundingBox();
     }
 
-    uint16_t boneIndex = data->m_boneIndicesById[boneId];
+    uint16_t boneIndex = data->boneIndicesById[boneId];
 
-    if (!boneIndex || boneIndex == 0xFFFF || this->m_bones[boneIndex].m_sequence.m_sequenceIndex >= count) {
+    if (!boneIndex || boneIndex == 0xFFFF || this->m_bones[boneIndex].sequence.m_sequenceIndex >= count) {
         return this->GetCurrentBoundingBox();
     }
 
-    CAaBox box = data->m_sequences[this->m_bones->m_sequence.m_sequenceIndex].m_bounds.m_extent;
-    box |= this->m_shared->m_data->m_sequences[this->m_bones[boneIndex].m_sequence.m_sequenceIndex].m_bounds.m_extent;
+    CAaBox box = data->sequences[this->m_bones->sequence.m_sequenceIndex].bounds.m_extent;
+    box |= this->m_shared->m_data->sequences[this->m_bones[boneIndex].sequence.m_sequenceIndex].bounds.m_extent;
 
     if (box.IsValid()) {
         const C44Matrix* world = &this->m_worldTransform;
@@ -1001,7 +1001,7 @@ CAaBox CM2Model::GetSplitBodyBoundingBox(uint32_t boneId) {
         }
     }
 
-    for (uint32_t i = 0; i < this->m_shared->m_data->m_ribbons.count; i++) {
+    for (uint32_t i = 0; i < this->m_shared->m_data->ribbons.count; i++) {
         box |= this->m_ribbonEmitters[i]->GetWorldBounds();
     }
 
@@ -1036,36 +1036,36 @@ void CM2Model::UnoptimizeVisibleGeometry() {
 // VERIFY: 8a7a94e4 manual
 // OFFSET: 0x00825E00
 BOOL CM2Model::HasSequence(const M2Data* data, uint32_t id) {
-    uint32_t hashCount = data->m_sequenceIdxHashById.count;
+    uint32_t hashCount = data->sequenceIdxHashById.count;
     uint32_t index;
 
     if (!hashCount) {
-        for (index = 0; index < data->m_sequences.count; index++) {
-            if (data->m_sequences[index].m_id == id) {
-                return index < data->m_sequences.count;
+        for (index = 0; index < data->sequences.count; index++) {
+            if (data->sequences[index].id == id) {
+                return index < data->sequences.count;
             }
         }
 
-        return data->m_sequences.count > 0xFFFF;
+        return data->sequences.count > 0xFFFF;
     }
 
     uint32_t slot = id % hashCount;
-    index = data->m_sequenceIdxHashById[slot];
+    index = data->sequenceIdxHashById[slot];
 
     if (index == 0xFFFF) {
-        return data->m_sequences.count > 0xFFFF;
+        return data->sequences.count > 0xFFFF;
     }
 
-    for (uint32_t step = 1; data->m_sequences[index].m_id != id; step++) {
-        slot = (slot + step * step) % data->m_sequenceIdxHashById.count;
-        index = data->m_sequenceIdxHashById[slot];
+    for (uint32_t step = 1; data->sequences[index].id != id; step++) {
+        slot = (slot + step * step) % data->sequenceIdxHashById.count;
+        index = data->sequenceIdxHashById[slot];
 
         if (index == 0xFFFF) {
-            return data->m_sequences.count > 0xFFFF;
+            return data->sequences.count > 0xFFFF;
         }
     }
 
-    return index < data->m_sequences.count;
+    return index < data->sequences.count;
 }
 
 // VERIFY: 73b3e0d6 auto
@@ -1133,17 +1133,17 @@ BOOL CM2Model::IsSequenceLoaded(uint32_t id) {
 // VERIFY: 89cf9cd8 manual
 // OFFSET: 0x008260C0
 uint16_t CM2Model::FindSequenceIndex(const M2Data* data, uint32_t id, int32_t variation) {
-    uint32_t hashCount = data->m_sequenceIdxHashById.count;
+    uint32_t hashCount = data->sequenceIdxHashById.count;
     uint32_t index = 0xFFFF;
 
     if (hashCount) {
         uint32_t slot = id % hashCount;
-        index = data->m_sequenceIdxHashById[slot];
+        index = data->sequenceIdxHashById[slot];
 
         if (index != 0xFFFF) {
-            for (uint32_t step = 1; data->m_sequences[index].m_id != id; step++) {
+            for (uint32_t step = 1; data->sequences[index].id != id; step++) {
                 slot = (slot + step * step) % hashCount;
-                index = data->m_sequenceIdxHashById[slot];
+                index = data->sequenceIdxHashById[slot];
 
                 if (index == 0xFFFF) {
                     break;
@@ -1151,21 +1151,21 @@ uint16_t CM2Model::FindSequenceIndex(const M2Data* data, uint32_t id, int32_t va
             }
         }
     } else {
-        for (index = 0; index < data->m_sequences.count; index++) {
-            if (data->m_sequences[index].m_id == id) {
+        for (index = 0; index < data->sequences.count; index++) {
+            if (data->sequences[index].id == id) {
                 break;
             }
         }
 
-        if (index >= data->m_sequences.count) {
+        if (index >= data->sequences.count) {
             index = 0xFFFF;
         }
     }
 
-    uint32_t count = data->m_sequences.count;
+    uint32_t count = data->sequences.count;
 
     while (index < count && variation) {
-        index = data->m_sequences[index].m_variationNext;
+        index = data->sequences[index].variationNext;
         variation--;
     }
 
@@ -1181,17 +1181,17 @@ uint16_t CM2Model::FindSequenceIndex(const M2Data* data, uint32_t id, int32_t va
 uint32_t CM2Model::FindSequenceVariationCount(const M2Data* data, uint32_t id) {
     this->EnsureInitialized();
 
-    uint32_t hashCount = data->m_sequenceIdxHashById.count;
+    uint32_t hashCount = data->sequenceIdxHashById.count;
     uint32_t index = 0xFFFF;
 
     if (hashCount) {
         uint32_t slot = id % hashCount;
-        index = data->m_sequenceIdxHashById[slot];
+        index = data->sequenceIdxHashById[slot];
 
         if (index != 0xFFFF) {
-            for (uint32_t step = 1; data->m_sequences[index].m_id != id; step++) {
+            for (uint32_t step = 1; data->sequences[index].id != id; step++) {
                 slot = (slot + step * step) % hashCount;
-                index = data->m_sequenceIdxHashById[slot];
+                index = data->sequenceIdxHashById[slot];
 
                 if (index == 0xFFFF) {
                     break;
@@ -1199,24 +1199,24 @@ uint32_t CM2Model::FindSequenceVariationCount(const M2Data* data, uint32_t id) {
             }
         }
     } else {
-        for (index = 0; index < data->m_sequences.count; index++) {
-            if (data->m_sequences[index].m_id == id) {
+        for (index = 0; index < data->sequences.count; index++) {
+            if (data->sequences[index].id == id) {
                 break;
             }
         }
 
-        if (index >= data->m_sequences.count) {
+        if (index >= data->sequences.count) {
             index = 0xFFFF;
         }
     }
 
-    if (index >= data->m_sequences.count) {
+    if (index >= data->sequences.count) {
         return 0;
     }
 
     uint32_t count = 1;
 
-    for (uint16_t next = data->m_sequences[index].m_variationNext; next != 0xFFFF; next = data->m_sequences[next].m_variationNext) {
+    for (uint16_t next = data->sequences[index].variationNext; next != 0xFFFF; next = data->sequences[next].variationNext) {
         count++;
     }
 
@@ -1244,7 +1244,7 @@ M2SequenceFallback* CM2Model::SequenceFallbackById(M2SequenceFallback* result, u
     } else if (this->HasSequence(data, ANIM_CLOSED)) {
         defaultId = ANIM_CLOSED;
     } else {
-        defaultId = data->m_sequences[0].m_id;
+        defaultId = data->sequences[0].id;
     }
 
     int32_t visited[ANIM_COUNT];
@@ -1306,15 +1306,15 @@ BOOL CM2Model::HasBone(uint32_t boneId) {
     M2Data* data = this->m_shared->m_data;
 
 #if defined(WOWDECOMP_ASSERTIONS)
-    if (data->bones.count && boneId < data->m_boneIndicesById.count) {
-        uint16_t boneIndex = data->m_boneIndicesById[boneId];
+    if (data->bones.count && boneId < data->boneIndicesById.count) {
+        uint16_t boneIndex = data->boneIndicesById[boneId];
         if (boneIndex != 0xFFFF) {
             STORM_ASSERT(boneIndex < data->bones.count);
         }
     }
 #endif
 
-    return data->bones.count && (boneId == M2_KEY_BONE_NONE || (boneId < data->m_boneIndicesById.count && data->m_boneIndicesById[boneId] != 0xFFFF));
+    return data->bones.count && (boneId == M2_KEY_BONE_NONE || (boneId < data->boneIndicesById.count && data->boneIndicesById[boneId] != 0xFFFF));
 }
 
 // VERIFY: addba282 manual
@@ -1327,8 +1327,8 @@ C3Vector CM2Model::GetBonePivot(uint32_t boneId) {
 
     if (boneId == M2_KEY_BONE_NONE) {
         boneIndex = 0;
-    } else if (boneId < data->m_boneIndicesById.count) {
-        boneIndex = data->m_boneIndicesById[boneId];
+    } else if (boneId < data->boneIndicesById.count) {
+        boneIndex = data->boneIndicesById[boneId];
     } else {
         boneIndex = 0xFFFFFFFF;
     }
@@ -1336,7 +1336,7 @@ C3Vector CM2Model::GetBonePivot(uint32_t boneId) {
     STORM_ASSERT(boneIndex < data->bones.count);
 
     if (boneIndex < data->bones.count) {
-        return data->bones[boneIndex].m_pivot;
+        return data->bones[boneIndex].pivot;
     }
 
     return C3Vector(0.0f, 0.0f, 0.0f);
@@ -1367,14 +1367,14 @@ void CM2Model::SetBoneFlags(uint32_t boneId, uint32_t flags, uint32_t mask) {
 
     if (boneId == M2_KEY_BONE_NONE) {
         index = 0;
-    } else if (boneId < data->m_boneIndicesById.count) {
-        index = data->m_boneIndicesById[boneId];
+    } else if (boneId < data->boneIndicesById.count) {
+        index = data->boneIndicesById[boneId];
     } else {
         index = 0xFFFFFFFF;
     }
 
     if (index < data->bones.count) {
-        this->m_bones[index].m_flags = (mask & flags) | (static_cast<uint16_t>(this->m_bones[index].m_flags) & ~mask);
+        this->m_bones[index].flags = (mask & flags) | (static_cast<uint16_t>(this->m_bones[index].flags) & ~mask);
     }
 }
 
@@ -1388,8 +1388,8 @@ int32_t CM2Model::GetBoneSequenceInfo(uint32_t boneId, M2BoneSequenceInfo& info)
 
     if (boneId == M2_KEY_BONE_NONE) {
         boneIndex = 0;
-    } else if (boneId < data->m_boneIndicesById.count) {
-        boneIndex = data->m_boneIndicesById[boneId];
+    } else if (boneId < data->boneIndicesById.count) {
+        boneIndex = data->boneIndicesById[boneId];
     } else {
         boneIndex = 0xFFFFFFFF;
     }
@@ -1401,17 +1401,17 @@ int32_t CM2Model::GetBoneSequenceInfo(uint32_t boneId, M2BoneSequenceInfo& info)
     }
 
     M2ModelBone* bone = &this->m_bones[boneIndex];
-    info.m_sequenceId = bone->m_sequenceId;
-    info.m_variationIndex = bone->m_variationIndex;
-    info.m_time = bone->m_sequence.m_startOffset + static_cast<uint32_t>((this->m_scene->m_time - bone->m_sequence.m_startTime) * bone->m_sequence.m_speed);
-    info.m_speed = bone->m_sequence.m_speed;
-    info.m_startTime = bone->m_sequence.m_startTime;
-    info.m_endTime = bone->m_sequence.m_endTime;
-    info.m_finished = bone->m_sequence.m_finished;
+    info.m_sequenceId = bone->sequenceId;
+    info.m_variationIndex = bone->variationIndex;
+    info.m_time = bone->sequence.m_startOffset + static_cast<uint32_t>((this->m_scene->m_time - bone->sequence.m_startTime) * bone->sequence.m_speed);
+    info.m_speed = bone->sequence.m_speed;
+    info.m_startTime = bone->sequence.m_startTime;
+    info.m_endTime = bone->sequence.m_endTime;
+    info.m_finished = bone->sequence.m_finished;
 
-    uint16_t sequenceIndex = bone->m_sequence.m_sequenceIndex;
+    uint16_t sequenceIndex = bone->sequence.m_sequenceIndex;
 
-    if (sequenceIndex == 0xFFFF || info.m_time < data->m_sequences[sequenceIndex].m_duration) {
+    if (sequenceIndex == 0xFFFF || info.m_time < data->sequences[sequenceIndex].duration) {
         info.m_complete = 0;
     } else {
         info.m_complete = 1;
@@ -1430,8 +1430,8 @@ uint32_t CM2Model::GetBoneSequenceId(uint32_t boneId) {
 
     if (boneId == M2_KEY_BONE_NONE) {
         boneIndex = 0;
-    } else if (boneId < data->m_boneIndicesById.count) {
-        boneIndex = data->m_boneIndicesById[boneId];
+    } else if (boneId < data->boneIndicesById.count) {
+        boneIndex = data->boneIndicesById[boneId];
     } else {
         boneIndex = 0xFFFFFFFF;
     }
@@ -1439,7 +1439,7 @@ uint32_t CM2Model::GetBoneSequenceId(uint32_t boneId) {
     STORM_ASSERT(boneIndex < data->bones.count);
 
     if (boneIndex < data->bones.count) {
-        return this->m_bones[boneIndex].m_sequenceId;
+        return this->m_bones[boneIndex].sequenceId;
     }
 
     return 0;
@@ -1459,8 +1459,8 @@ uint32_t CM2Model::GetBoneSequenceAnimId(uint32_t boneId, uint32_t* variation) {
 
     if (boneId == M2_KEY_BONE_NONE) {
         boneIndex = 0;
-    } else if (boneId < data->m_boneIndicesById.count) {
-        boneIndex = data->m_boneIndicesById[boneId];
+    } else if (boneId < data->boneIndicesById.count) {
+        boneIndex = data->boneIndicesById[boneId];
     } else {
         boneIndex = 0xFFFFFFFF;
     }
@@ -1471,17 +1471,17 @@ uint32_t CM2Model::GetBoneSequenceAnimId(uint32_t boneId, uint32_t* variation) {
         return INVALID_ANIMATION;
     }
 
-    uint16_t sequenceIndex = this->m_bones[boneIndex].m_sequence.m_sequenceIndex;
+    uint16_t sequenceIndex = this->m_bones[boneIndex].sequence.m_sequenceIndex;
 
-    if (sequenceIndex >= data->m_sequences.count) {
+    if (sequenceIndex >= data->sequences.count) {
         return INVALID_ANIMATION;
     }
 
     if (variation) {
-        *variation = data->m_sequences[sequenceIndex].m_variationIndex;
+        *variation = data->sequences[sequenceIndex].variationIndex;
     }
 
-    return data->m_sequences[sequenceIndex].m_id;
+    return data->sequences[sequenceIndex].id;
 }
 
 // VERIFY: a5462ec6 manual
@@ -1494,8 +1494,8 @@ float CM2Model::GetBoneSequenceSpeed(uint32_t boneId) {
 
     if (boneId == M2_KEY_BONE_NONE) {
         boneIndex = 0;
-    } else if (boneId < data->m_boneIndicesById.count) {
-        boneIndex = data->m_boneIndicesById[boneId];
+    } else if (boneId < data->boneIndicesById.count) {
+        boneIndex = data->boneIndicesById[boneId];
     } else {
         boneIndex = 0xFFFFFFFF;
     }
@@ -1503,7 +1503,7 @@ float CM2Model::GetBoneSequenceSpeed(uint32_t boneId) {
     STORM_ASSERT(boneIndex < data->bones.count);
 
     if (boneIndex < data->bones.count) {
-        return this->m_bones[boneIndex].m_sequence.m_speed;
+        return this->m_bones[boneIndex].sequence.m_speed;
     }
 
     return 1.0f;
@@ -1515,19 +1515,19 @@ int32_t CM2Model::OnSequenceInterrupted(uint32_t boneId, uint16_t boneIndex) {
     M2SequenceCallback callback = this->m_sequenceCallback;
     M2ModelBone* bone = &this->m_bones[boneIndex];
 
-    if (!callback || bone->m_sequence.m_sequenceIndex == 0xFFFF || bone->m_sequence.m_finished) {
+    if (!callback || bone->sequence.m_sequenceIndex == 0xFFFF || bone->sequence.m_finished) {
         return 1;
     }
 
     M2CompBone* compBone = &this->m_shared->m_data->bones[boneIndex];
 
-    if (compBone->m_boneId == M2_KEY_BONE_NONE && boneIndex) {
+    if (compBone->boneId == M2_KEY_BONE_NONE && boneIndex) {
         return 1;
     }
 
     uint32_t id = compBone->parentIndex == 0xFFFF ? 0xFFFFFFFF : boneId;
     this->m_refCount++;
-    callback(this, id, bone->m_sequenceId, 1, 0, this->m_sequenceCallbackParam);
+    callback(this, id, bone->sequenceId, 1, 0, this->m_sequenceCallbackParam);
 
     int32_t result = this->Release();
 
@@ -1544,8 +1544,8 @@ int32_t CM2Model::BoneHasParent(uint32_t boneId) {
 
     if (boneId == M2_KEY_BONE_NONE) {
         boneIndex = 0;
-    } else if (boneId < data->m_boneIndicesById.count) {
-        boneIndex = data->m_boneIndicesById[boneId];
+    } else if (boneId < data->boneIndicesById.count) {
+        boneIndex = data->boneIndicesById[boneId];
     } else {
         boneIndex = 0xFFFFFFFF;
     }
@@ -1563,13 +1563,13 @@ int32_t CM2Model::BoneHasParent(uint32_t boneId) {
 // VERIFY: 781d6a98 manual
 // OFFSET: 0x00826B00
 void CM2Model::SetupBoneSequence(uint16_t sequenceIndex, M2SequenceFallback fallback, uint32_t time, float speed, M2ModelBoneSeq* boneSequence) {
-    M2Sequence* sequence = &this->m_shared->m_data->m_sequences[sequenceIndex];
-    int32_t minRepeat = sequence->m_replay.m_l;
+    M2Sequence* sequence = &this->m_shared->m_data->sequences[sequenceIndex];
+    int32_t minRepeat = sequence->replay.l;
     int32_t random = rand();
     uint32_t startOffset = 0;
-    uint32_t repeats = minRepeat + (sequence->m_replay.m_h - minRepeat) * random / 0x8000;
+    uint32_t repeats = minRepeat + (sequence->replay.h - minRepeat) * random / 0x8000;
     repeats += repeats == 0;
-    uint32_t duration = repeats * sequence->m_duration;
+    uint32_t duration = repeats * sequence->duration;
 
     if (fallback.m_mode == M2SequenceFallback::MODE_REVERSE || fallback.m_mode == M2SequenceFallback::MODE_REVERSE_FREEZE) {
         speed = -speed;
@@ -1611,43 +1611,43 @@ void CM2Model::SetupBoneSequence(uint16_t sequenceIndex, M2SequenceFallback fall
 // OFFSET: 0x00826C40
 void CM2Model::SetPrimaryBoneSequence(uint16_t sequenceIndex, uint16_t boneIndex, M2SequenceFallback fallback, uint32_t time, float speed, int32_t blend) {
     M2ModelBone* bone = &this->m_bones[boneIndex];
-    M2Sequence* sequence = &this->m_shared->m_data->m_sequences[sequenceIndex];
+    M2Sequence* sequence = &this->m_shared->m_data->sequences[sequenceIndex];
 
     if (blend) {
-        if (!bone->m_sequence.m_finished || sequenceIndex != bone->m_sequence.m_sequenceIndex) {
+        if (!bone->sequence.m_finished || sequenceIndex != bone->sequence.m_sequenceIndex) {
             float weight = 0.0f;
 
-            if (bone->m_secondarySequence.m_sequenceIndex != 0xFFFF) {
-                float t = (bone->m_blendEndTime - this->m_scene->m_time) * bone->m_invBlendDuration;
+            if (bone->secondarySequence.m_sequenceIndex != 0xFFFF) {
+                float t = (bone->blendEndTime - this->m_scene->m_time) * bone->invBlendDuration;
 
                 if (t >= 0.0f) {
                     weight = t <= 1.0f ? t * ((3.0f - (t + t)) * t) : 1.0f;
                 }
             }
 
-            if (bone->m_secondarySequence.m_sequenceIndex == 0xFFFF || weight * bone->m_blendWeightMax <= 0.5f) {
-                bone->m_secondarySequence = bone->m_sequence;
-                bone->m_blendEndTime = sequence->m_blendTime + this->m_scene->m_time;
-                bone->m_invBlendDuration = sequence->m_blendTime ? 1.0f / sequence->m_blendTime : 1.0f;
-                bone->m_blendWeightMax = 1.0f;
+            if (bone->secondarySequence.m_sequenceIndex == 0xFFFF || weight * bone->blendWeightMax <= 0.5f) {
+                bone->secondarySequence = bone->sequence;
+                bone->blendEndTime = sequence->blendTime + this->m_scene->m_time;
+                bone->invBlendDuration = sequence->blendTime ? 1.0f / sequence->blendTime : 1.0f;
+                bone->blendWeightMax = 1.0f;
             }
         }
     } else {
-        bone->m_secondarySequence.m_sequenceIndex = 0xFFFF;
+        bone->secondarySequence.m_sequenceIndex = 0xFFFF;
     }
 
-    this->SetupBoneSequence(sequenceIndex, fallback, time, speed, &bone->m_sequence);
+    this->SetupBoneSequence(sequenceIndex, fallback, time, speed, &bone->sequence);
 
-    if (bone->m_sequence.m_startTime == bone->m_sequence.m_endTime || ((sequence->flags & M2Sequence::FLAGS::NON_LOOPING) && static_cast<int32_t>(bone->m_sequence.m_endTime - this->m_scene->m_time) <= 0)) {
-        bone->m_sequence.m_finished = 1;
+    if (bone->sequence.m_startTime == bone->sequence.m_endTime || ((sequence->flags & M2Sequence::FLAGS::NON_LOOPING) && static_cast<int32_t>(bone->sequence.m_endTime - this->m_scene->m_time) <= 0)) {
+        bone->sequence.m_finished = 1;
     }
 
-    if (!bone->m_animListPrev) {
-        bone->m_animListPrev = &this->m_animListHead;
+    if (!bone->animListPrev) {
+        bone->animListPrev = &this->m_animListHead;
         bone->activeNext = this->m_animListHead;
 
         if (this->m_animListHead != 0xFFFF) {
-            this->m_bones[this->m_animListHead].m_animListPrev = &bone->activeNext;
+            this->m_bones[this->m_animListHead].animListPrev = &bone->activeNext;
         }
 
         this->m_animListHead = boneIndex;
@@ -1658,12 +1658,12 @@ void CM2Model::SetPrimaryBoneSequence(uint16_t sequenceIndex, uint16_t boneIndex
 // OFFSET: 0x00826DD0
 void CM2Model::SetSecondaryBoneSequence(uint16_t sequenceIndex, uint16_t boneIndex, M2SequenceFallback fallback, uint32_t time, float speed) {
     M2ModelBone* bone = &this->m_bones[boneIndex];
-    uint32_t duration = this->m_shared->m_data->m_sequences[sequenceIndex].m_duration;
+    uint32_t duration = this->m_shared->m_data->sequences[sequenceIndex].duration;
 
-    bone->m_blendEndTime = duration + this->m_scene->m_time;
-    bone->m_invBlendDuration = duration ? 1.0f / duration : 1.0f;
-    bone->m_blendWeightMax = 0.75f;
-    this->SetupBoneSequence(sequenceIndex, fallback, time, speed, &bone->m_secondarySequence);
+    bone->blendEndTime = duration + this->m_scene->m_time;
+    bone->invBlendDuration = duration ? 1.0f / duration : 1.0f;
+    bone->blendWeightMax = 0.75f;
+    this->SetupBoneSequence(sequenceIndex, fallback, time, speed, &bone->secondarySequence);
 }
 
 // VERIFY: ddf01210 manual
@@ -1676,16 +1676,16 @@ void CM2Model::PickRandomSequenceVariation(uint32_t* variation, uint16_t* sequen
     uint16_t index = *sequenceIndex;
 
     while (index != 0xFFFF) {
-        M2Sequence* sequence = &this->m_shared->m_data->m_sequences[index];
+        M2Sequence* sequence = &this->m_shared->m_data->sequences[index];
 
-        if (static_cast<uint32_t>(random) < sequence->m_frequency) {
+        if (static_cast<uint32_t>(random) < sequence->frequency) {
             *sequenceIndex = index;
             *variation = count;
             return;
         }
 
-        index = sequence->m_variationNext;
-        random -= sequence->m_frequency;
+        index = sequence->variationNext;
+        random -= sequence->frequency;
         count++;
     }
 }
@@ -1714,8 +1714,8 @@ void CM2Model::SetBoneSequenceTime(uint32_t boneId, uint32_t time) {
 
     if (boneId == M2_KEY_BONE_NONE) {
         index = 0;
-    } else if (boneId < data->m_boneIndicesById.count) {
-        index = data->m_boneIndicesById[boneId];
+    } else if (boneId < data->boneIndicesById.count) {
+        index = data->boneIndicesById[boneId];
     } else {
         index = 0xFFFF;
     }
@@ -1725,17 +1725,17 @@ void CM2Model::SetBoneSequenceTime(uint32_t boneId, uint32_t time) {
     }
 
     M2ModelBone* bone = &this->m_bones[index];
-    uint16_t sequenceIndex = bone->m_sequence.m_sequenceIndex;
+    uint16_t sequenceIndex = bone->sequence.m_sequenceIndex;
 
     if (sequenceIndex == 0xFFFF) {
         return;
     }
 
-    float absInvSpeed = fabsf(bone->m_sequence.m_invSpeed);
-    uint32_t duration = bone->m_sequence.m_repeatCount * data->m_sequences[sequenceIndex].m_duration;
+    float absInvSpeed = fabsf(bone->sequence.m_invSpeed);
+    uint32_t duration = bone->sequence.m_repeatCount * data->sequences[sequenceIndex].duration;
     uint32_t startTime = this->m_scene->m_time - static_cast<uint32_t>(time * absInvSpeed);
-    bone->m_sequence.m_startTime = startTime;
-    bone->m_sequence.m_endTime = startTime + static_cast<uint32_t>(absInvSpeed * duration);
+    bone->sequence.m_startTime = startTime;
+    bone->sequence.m_endTime = startTime + static_cast<uint32_t>(absInvSpeed * duration);
 }
 
 // VERIFY: 1344bdcc manual
@@ -1762,8 +1762,8 @@ void CM2Model::SetBoneSequenceSpeed(uint32_t boneId, float speed) {
 
     if (boneId == M2_KEY_BONE_NONE) {
         index = 0;
-    } else if (boneId < data->m_boneIndicesById.count) {
-        index = data->m_boneIndicesById[boneId];
+    } else if (boneId < data->boneIndicesById.count) {
+        index = data->boneIndicesById[boneId];
     } else {
         index = 0xFFFF;
     }
@@ -1773,21 +1773,21 @@ void CM2Model::SetBoneSequenceSpeed(uint32_t boneId, float speed) {
     }
 
     M2ModelBone* bone = &this->m_bones[index];
-    uint16_t sequenceIndex = bone->m_sequence.m_sequenceIndex;
+    uint16_t sequenceIndex = bone->sequence.m_sequenceIndex;
 
     if (sequenceIndex == 0xFFFF) {
         return;
     }
 
     uint32_t now = this->m_scene->m_time;
-    uint32_t duration = bone->m_sequence.m_repeatCount * data->m_sequences[sequenceIndex].m_duration;
+    uint32_t duration = bone->sequence.m_repeatCount * data->sequences[sequenceIndex].duration;
     float invSpeed = fabsf(speed) <= 0.0000099999997f ? 0.0f : 1.0f / speed;
     float absInvSpeed = fabsf(invSpeed);
-    uint32_t startTime = static_cast<uint32_t>(now - (bone->m_sequence.m_startOffset + (now - bone->m_sequence.m_startTime) * bone->m_sequence.m_speed) * absInvSpeed);
-    bone->m_sequence.m_startTime = startTime;
-    bone->m_sequence.m_endTime = static_cast<uint32_t>(startTime + absInvSpeed * duration);
-    bone->m_sequence.m_speed = speed;
-    bone->m_sequence.m_invSpeed = invSpeed;
+    uint32_t startTime = static_cast<uint32_t>(now - (bone->sequence.m_startOffset + (now - bone->sequence.m_startTime) * bone->sequence.m_speed) * absInvSpeed);
+    bone->sequence.m_startTime = startTime;
+    bone->sequence.m_endTime = static_cast<uint32_t>(startTime + absInvSpeed * duration);
+    bone->sequence.m_speed = speed;
+    bone->sequence.m_invSpeed = invSpeed;
 }
 
 // VERIFY: 13ebc48b manual
@@ -1813,17 +1813,17 @@ void CM2Model::LoadSequence(uint32_t id) {
 
     uint32_t key = fallback.m_id | (fallback.m_mode << M2SequenceFallback::MODE_KEY_SHIFT);
     M2Data* data = this->m_shared->m_data;
-    uint32_t hashCount = data->m_sequenceIdxHashById.count;
+    uint32_t hashCount = data->sequenceIdxHashById.count;
     uint32_t index = 0xFFFFFFFF;
 
     if (hashCount) {
         uint32_t slot = key % hashCount;
-        uint32_t entry = data->m_sequenceIdxHashById[slot];
+        uint32_t entry = data->sequenceIdxHashById[slot];
 
         if (entry != 0xFFFF) {
-            for (uint32_t step = 1; data->m_sequences[entry].m_id != key; step++) {
-                slot = (slot + step * step) % data->m_sequenceIdxHashById.count;
-                entry = data->m_sequenceIdxHashById[slot];
+            for (uint32_t step = 1; data->sequences[entry].id != key; step++) {
+                slot = (slot + step * step) % data->sequenceIdxHashById.count;
+                entry = data->sequenceIdxHashById[slot];
 
                 if (entry == 0xFFFF) {
                     break;
@@ -1835,22 +1835,22 @@ void CM2Model::LoadSequence(uint32_t id) {
             }
         }
     } else {
-        for (uint32_t i = 0; i < data->m_sequences.count; i++) {
-            if (data->m_sequences[i].m_id == key) {
+        for (uint32_t i = 0; i < data->sequences.count; i++) {
+            if (data->sequences[i].id == key) {
                 index = i;
                 break;
             }
         }
     }
 
-    while (index < data->m_sequences.count) {
-        M2Sequence* sequence = &data->m_sequences[index];
+    while (index < data->sequences.count) {
+        M2Sequence* sequence = &data->sequences[index];
 
         if (!(sequence->flags & M2Sequence::FLAGS::LOAD_STATE_MASK)) {
             this->m_shared->LoadLowPrioritySequence(static_cast<uint16_t>(index));
         }
 
-        index = sequence->m_variationNext;
+        index = sequence->variationNext;
     }
 }
 
@@ -1878,8 +1878,8 @@ void CM2Model::SetBoneProceduralTransform(uint32_t boneId, const C44Matrix& matr
 
     if (boneId == M2_KEY_BONE_NONE) {
         index = 0;
-    } else if (boneId < data->m_boneIndicesById.count) {
-        index = data->m_boneIndicesById[boneId];
+    } else if (boneId < data->boneIndicesById.count) {
+        index = data->boneIndicesById[boneId];
     } else {
         index = 0xFFFFFFFF;
     }
@@ -1890,11 +1890,11 @@ void CM2Model::SetBoneProceduralTransform(uint32_t boneId, const C44Matrix& matr
 
     M2ModelBone* bone = &this->m_bones[index];
 
-    if (!bone->m_proceduralTransform) {
-        bone->m_proceduralTransform = static_cast<C44Matrix*>(SIMD::AllocA16(sizeof(C44Matrix), __FILE__, __LINE__));
+    if (!bone->proceduralTransform) {
+        bone->proceduralTransform = static_cast<C44Matrix*>(SIMD::AllocA16(sizeof(C44Matrix), __FILE__, __LINE__));
     }
 
-    *bone->m_proceduralTransform = matrix;
+    *bone->proceduralTransform = matrix;
 }
 
 // VERIFY: 9445f766 auto
@@ -1904,8 +1904,8 @@ BOOL CM2Model::HasAttachment(uint32_t id) {
 
     M2Data* data = this->m_shared->m_data;
 
-    if (id < data->m_attachmentIndicesById.count) {
-        return data->m_attachmentIndicesById[id] < data->attachments.count;
+    if (id < data->attachmentIndicesById.count) {
+        return data->attachmentIndicesById[id] < data->attachments.count;
     }
 
     return data->attachments.count > 0xFFFF;
@@ -1917,9 +1917,9 @@ C3Vector CM2Model::GetAttachmentPivot(uint32_t id) {
     this->EnsureInitialized();
 
     M2Data* data = this->m_shared->m_data;
-    uint32_t index = id < data->m_attachmentIndicesById.count ? data->m_attachmentIndicesById[id] : 0xFFFFFFFF;
+    uint32_t index = id < data->attachmentIndicesById.count ? data->attachmentIndicesById[id] : 0xFFFFFFFF;
 
-    return data->attachments[index].m_position;
+    return data->attachments[index].position;
 }
 
 // VERIFY: dca38176 manual
@@ -1997,8 +1997,8 @@ BOOL CM2Model::HasEvent(uint32_t id) {
 
     M2Data* data = this->m_shared->m_data;
 
-    for (uint32_t i = 0; i < data->m_events.count; i++) {
-        if (data->m_events[i].m_eventId == id) {
+    for (uint32_t i = 0; i < data->events.count; i++) {
+        if (data->events[i].m_eventId == id) {
             return 1;
         }
     }
@@ -2011,10 +2011,10 @@ BOOL CM2Model::HasEvent(uint32_t id) {
 int32_t CM2Model::FindEvent(uint32_t id, C3Vector** position, uint16_t* bone) {
     M2Data* data = this->m_shared->m_data;
 
-    for (uint32_t i = 0; i < data->m_events.count; i++) {
-        if (data->m_events[i].m_eventId == id) {
-            *position = &this->m_shared->m_data->m_events[i].m_position;
-            *bone = this->m_shared->m_data->m_events[i].m_bone;
+    for (uint32_t i = 0; i < data->events.count; i++) {
+        if (data->events[i].m_eventId == id) {
+            *position = &this->m_shared->m_data->events[i].m_position;
+            *bone = this->m_shared->m_data->events[i].m_bone;
             return 1;
         }
     }
@@ -2043,17 +2043,17 @@ uint32_t CM2Model::GetEventSequenceTime(uint32_t sequenceId, uint32_t eventId) {
     this->EnsureInitialized();
 
     M2Data* data = this->m_shared->m_data;
-    uint32_t hashCount = data->m_sequenceIdxHashById.count;
+    uint32_t hashCount = data->sequenceIdxHashById.count;
     uint32_t index = 0xFFFF;
 
     if (hashCount) {
         uint32_t slot = sequenceId % hashCount;
-        index = data->m_sequenceIdxHashById[slot];
+        index = data->sequenceIdxHashById[slot];
 
         if (index != 0xFFFF) {
-            for (uint32_t step = 1; data->m_sequences[index].m_id != sequenceId; step++) {
+            for (uint32_t step = 1; data->sequences[index].id != sequenceId; step++) {
                 slot = (slot + step * step) % hashCount;
-                index = data->m_sequenceIdxHashById[slot];
+                index = data->sequenceIdxHashById[slot];
 
                 if (index == 0xFFFF) {
                     break;
@@ -2061,23 +2061,23 @@ uint32_t CM2Model::GetEventSequenceTime(uint32_t sequenceId, uint32_t eventId) {
             }
         }
     } else {
-        for (index = 0; index < data->m_sequences.count; index++) {
-            if (data->m_sequences[index].m_id == sequenceId) {
+        for (index = 0; index < data->sequences.count; index++) {
+            if (data->sequences[index].id == sequenceId) {
                 break;
             }
         }
 
-        if (index >= data->m_sequences.count) {
+        if (index >= data->sequences.count) {
             index = 0xFFFF;
         }
     }
 
-    if (index >= data->m_sequences.count) {
+    if (index >= data->sequences.count) {
         return 0;
     }
 
-    for (uint32_t i = 0; i < data->m_events.count; i++) {
-        M2Event* event = &data->m_events[i];
+    for (uint32_t i = 0; i < data->events.count; i++) {
+        M2Event* event = &data->events[i];
 
         if (event->m_eventId == eventId) {
             return event ? event->m_enabled.m_sequenceTimes[index][0] : 0;
@@ -2094,15 +2094,15 @@ BOOL CM2Model::HasCamera(uint32_t id) {
 
     M2Data* data = this->m_shared->m_data;
 #if defined(WOWDECOMP_ASSERTIONS)
-    if (id < data->m_cameraIndicesById.count) {
-        uint16_t cameraIndex = data->m_cameraIndicesById[id];
+    if (id < data->cameraIndicesById.count) {
+        uint16_t cameraIndex = data->cameraIndicesById[id];
         if (cameraIndex != 0xFFFF) {
             STORM_ASSERT(cameraIndex < data->cameras.count);
         }
     }
 #endif
 
-    return id < data->m_cameraIndicesById.count && data->m_cameraIndicesById[id] != 0xFFFF;
+    return id < data->cameraIndicesById.count && data->cameraIndicesById[id] != 0xFFFF;
 }
 
 // VERIFY: 37987c84 manual
@@ -2112,11 +2112,11 @@ CCamera* CM2Model::GetCameraById(uint32_t id) {
 
     M2Data* data = this->m_shared->m_data;
 
-    if (id >= data->m_cameraIndicesById.count) {
+    if (id >= data->cameraIndicesById.count) {
         return nullptr;
     }
 
-    uint16_t cameraIndex = data->m_cameraIndicesById[id];
+    uint16_t cameraIndex = data->cameraIndicesById[id];
 
     if (cameraIndex == 0xFFFF) {
         return nullptr;
@@ -2186,12 +2186,12 @@ uint32_t CM2Model::GetNumGeometryBatches() {
         float alpha = this->m_alpha;
         M2Data* data = this->m_shared->m_data;
 
-        if (batch->m_colorIndex < data->m_colors.count) {
+        if (batch->m_colorIndex < data->colors.count) {
             alpha *= this->m_colors[batch->m_colorIndex].m_alphaTrack.m_currentValue;
         }
 
         if (batch->m_textureCount) {
-            alpha *= this->m_textureWeights[data->m_textureWeightCombos[batch->m_textureWeightComboIndex]].m_currentValue;
+            alpha *= this->m_textureWeights[data->textureWeightCombos[batch->m_textureWeightComboIndex]].m_currentValue;
         }
 
         if (alpha >= 0.0001f) {
@@ -2237,12 +2237,12 @@ uint32_t CM2Model::GetNumCombinableDoodadBatches() {
         float alpha = this->m_alpha;
         M2Data* data = this->m_shared->m_data;
 
-        if (batch->m_colorIndex < data->m_colors.count) {
+        if (batch->m_colorIndex < data->colors.count) {
             alpha *= this->m_colors[batch->m_colorIndex].m_alphaTrack.m_currentValue;
         }
 
         if (batch->m_textureCount) {
-            alpha *= this->m_textureWeights[data->m_textureWeightCombos[batch->m_textureWeightComboIndex]].m_currentValue;
+            alpha *= this->m_textureWeights[data->textureWeightCombos[batch->m_textureWeightComboIndex]].m_currentValue;
         }
 
         if (alpha >= 0.0001f && this->IsBatchDoodadCompatible(batch)) {
@@ -2287,20 +2287,20 @@ uint32_t CM2Model::GetNumPrimitives() {
         float alpha = this->m_alpha;
         M2Data* data = this->m_shared->m_data;
 
-        if (batch->m_colorIndex < data->m_colors.count) {
+        if (batch->m_colorIndex < data->colors.count) {
             alpha *= this->m_colors[batch->m_colorIndex].m_alphaTrack.m_currentValue;
         }
 
         if (batch->m_textureCount) {
-            alpha *= this->m_textureWeights[this->m_shared->m_data->m_textureWeightCombos[batch->m_textureWeightComboIndex]].m_currentValue;
+            alpha *= this->m_textureWeights[this->m_shared->m_data->textureWeightCombos[batch->m_textureWeightComboIndex]].m_currentValue;
         }
 
         if (alpha >= 0.0001f) {
-            primitives += section->m_indexCount / 3;
+            primitives += section->indexCount / 3;
         }
     }
 
-    for (uint32_t i = 0; i < this->m_shared->m_data->m_ribbons.count; i++) {
+    for (uint32_t i = 0; i < this->m_shared->m_data->ribbons.count; i++) {
         if (this->m_ribbons[i].m_visibilityTrack.m_currentValue) {
             primitives += this->m_ribbonEmitters[i]->GetNumPrimitives();
         }
@@ -2405,13 +2405,13 @@ void CM2Model::FindKey(M2ModelBoneSeq* sequence, const M2TrackBase& track, uint3
 // OFFSET: 0x00828680
 template <>
 void M2AnimateTrack<M2CompQuat, C4Quaternion>(CM2Model* model, M2ModelBone* bone, const M2Track<M2CompQuat>& track, M2ModelTrack<C4Quaternion>& modelTrack, const C4Quaternion& defaultValue) {
-    uint32_t animIndex = bone->m_sequence.m_animIndex;
+    uint32_t animIndex = bone->sequence.m_animIndex;
     M2Array<M2CompQuat>& keys = track.m_sequenceKeys[animIndex < track.m_sequenceKeys.count ? animIndex : 0];
 
     if (keys.count) {
         uint32_t key1;
         float ratio;
-        model->FindKey(&bone->m_sequence, track, modelTrack.m_currentKey, key1, ratio);
+        model->FindKey(&bone->sequence, track, modelTrack.m_currentKey, key1, ratio);
 
         if (track.m_trackType == M2TRACK_NONE) {
             M2CompQuat& key = keys[modelTrack.m_currentKey];
@@ -2443,15 +2443,15 @@ void M2AnimateTrack<M2CompQuat, C4Quaternion>(CM2Model* model, M2ModelBone* bone
         }
     }
 
-    if (bone->m_blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
-        uint32_t blendIndex = bone->m_secondarySequence.m_animIndex;
+    if (bone->blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
+        uint32_t blendIndex = bone->secondarySequence.m_animIndex;
         M2Array<M2CompQuat>& blendKeys = track.m_sequenceKeys[blendIndex < track.m_sequenceKeys.count ? blendIndex : 0];
         C4Quaternion blend;
 
         if (blendKeys.count) {
             uint32_t key1;
             float ratio;
-            model->FindKey(&bone->m_secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
+            model->FindKey(&bone->secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
             M2CompQuat& k0 = blendKeys[modelTrack.m_secondaryKey];
             M2CompQuat& k1 = blendKeys[key1];
             C4Quaternion q0;
@@ -2469,7 +2469,7 @@ void M2AnimateTrack<M2CompQuat, C4Quaternion>(CM2Model* model, M2ModelBone* bone
             blend = defaultValue;
         }
 
-        modelTrack.m_currentValue = C4Quaternion::Slerp(bone->m_blendFactor, modelTrack.m_currentValue, blend);
+        modelTrack.m_currentValue = C4Quaternion::Slerp(bone->blendFactor, modelTrack.m_currentValue, blend);
     }
 }
 
@@ -2546,8 +2546,8 @@ void CM2Model::AnimateST() {
     float deltaTime = elapsed * 0.001f;
     this->m_lastEmitterTime = time;
 
-    for (uint32_t i = 0; i < data->m_ribbons.count; i++) {
-        M2Ribbon* ribbonData = &data->m_ribbons[i];
+    for (uint32_t i = 0; i < data->ribbons.count; i++) {
+        M2Ribbon* ribbonData = &data->ribbons[i];
         CRibbonEmitter* emitter = this->m_ribbonEmitters[i];
         M2ModelRibbon* ribbon = &this->m_ribbons[i];
 
@@ -2648,7 +2648,7 @@ int32_t CM2Model::SetIndices() {
         }
 
         for (uint32_t i = 0; i < this->m_optGeo->m_skinSectionCount; i++) {
-            M2BatchRange* range = &this->m_optGeo->m_batchRanges[this->m_optGeo->m_skinSections[i].m_skinSectionId];
+            M2BatchRange* range = &this->m_optGeo->m_batchRanges[this->m_optGeo->m_skinSections[i].skinSectionId];
             uint16_t vertexBase = 0;
 
             for (uint32_t b = range->m_first; b <= range->m_last; b++) {
@@ -2658,18 +2658,18 @@ int32_t CM2Model::SetIndices() {
                     continue;
                 }
 
-                M2SkinSection* section = &skin->m_skinSections[sectionIndex];
+                M2SkinSection* section = &skin->skinSections[sectionIndex];
 
                 if (copyIndices || singleBone) {
-                    memcpy(indices, &skin->m_indices[section->m_indexStart], section->m_indexCount * sizeof(uint16_t));
+                    memcpy(indices, &skin->indices[section->indexStart], section->indexCount * sizeof(uint16_t));
                 } else {
-                    for (uint32_t j = 0; j < section->m_indexCount; j++) {
-                        indices[j] = vertexBase + skin->m_indices[j + section->m_indexStart] - section->vertexStart;
+                    for (uint32_t j = 0; j < section->indexCount; j++) {
+                        indices[j] = vertexBase + skin->indices[j + section->indexStart] - section->vertexStart;
                     }
                 }
 
                 vertexBase += section->vertexCount;
-                indices += section->m_indexCount;
+                indices += section->indexCount;
             }
         }
 
@@ -2696,13 +2696,13 @@ int32_t CM2Model::SetVertices(int32_t optimized, M2SkinSection* skinSection, int
 
     if (optimized) {
         M2SkinProfile* skin = this->m_shared->m_skinData;
-        M2BatchRange* range = &this->m_optGeo->m_batchRanges[skinSection->m_skinSectionId];
+        M2BatchRange* range = &this->m_optGeo->m_batchRanges[skinSection->skinSectionId];
 
         for (uint32_t b = range->m_first; b <= range->m_last; b++) {
             uint16_t sectionIndex = skin->batches[b].m_skinSectionIndex;
 
             if (this->m_skinSections[sectionIndex]) {
-                M2SkinSection* subRegion = &skin->m_skinSections[sectionIndex];
+                M2SkinSection* subRegion = &skin->skinSections[sectionIndex];
                 STORM_ASSERT(subRegion->boneInfluences <= 4);
                 CM2Model::s_transformVertices[subRegion->boneInfluences](this, subRegion, vertices, texCoord);
                 vertices += static_cast<int32_t>(sizeof(CGxVertexPNT0)) * subRegion->vertexCount;
@@ -2738,7 +2738,7 @@ int32_t CM2Model::GetRegionBounds(M2SkinSection* section, CAaBox& box, C44Matrix
     box.t = C3Vector(-FLT_MAX, -FLT_MAX, -FLT_MAX);
 
     for (uint32_t i = 0; i < section->vertexCount; i++) {
-        M2Vertex* vertex = &data->m_vertices[skin->m_vertices[i + section->vertexStart]];
+        M2Vertex* vertex = &data->vertices[skin->vertices[i + section->vertexStart]];
 
         if (*reinterpret_cast<uint32_t*>(&vertex->m_weights) != weights || *reinterpret_cast<uint32_t*>(&vertex->m_indices) != indices) {
             weights = *reinterpret_cast<uint32_t*>(&vertex->m_weights);
@@ -2882,10 +2882,10 @@ void CM2Model::RenderModelBatchesForProjectedTexture() {
 
             CGxBatch gxBatch;
             gxBatch.m_primType = GxPrim_Triangles;
-            gxBatch.m_start = section->m_indexStart;
-            gxBatch.m_count = section->m_indexCount;
+            gxBatch.m_start = section->indexStart;
+            gxBatch.m_count = section->indexCount;
             gxBatch.m_minIndex = 0;
-            gxBatch.m_maxIndex = this->m_shared->m_skinData->m_vertices.count - 1;
+            gxBatch.m_maxIndex = this->m_shared->m_skinData->vertices.count - 1;
             g_theGxDevicePtr->Draw(&gxBatch, 1);
         }
     }
@@ -2896,7 +2896,7 @@ void CM2Model::RenderModelBatchesForProjectedTexture() {
 void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CModelBatchList& list, uint32_t index, M2SkinSection* section, M2SkinSection* prevSection) {
     if (!untextured) {
         M2Data* data = this->m_shared->m_data;
-        uint16_t textureIndex = data->m_textureCombos[batch->m_textureComboIndex];
+        uint16_t textureIndex = data->textureCombos[batch->m_textureComboIndex];
 
         if (textureIndex >= data->textures.count) {
             return;
@@ -2931,7 +2931,7 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
 
     CGxBatch gxBatch;
     gxBatch.m_primType = GxPrim_Triangles;
-    gxBatch.m_start = section->m_indexStart;
+    gxBatch.m_start = section->indexStart;
     gxBatch.m_count = 0;
     gxBatch.m_minIndex = 0;
     gxBatch.m_maxIndex = 0;
@@ -2941,15 +2941,15 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
             instances = total - done;
         }
 
-        if (total > 1 || !prevSection || section->m_boneComboIndex != prevSection->m_boneComboIndex) {
+        if (total > 1 || !prevSection || section->boneComboIndex != prevSection->boneComboIndex) {
             float* constants = g_theGxDevicePtr->ShaderConstantsLock(GxSh_Vertex) + 31 * 4;
             uint32_t registers = 0;
 
             for (uint32_t n = 0; n < instances; n++) {
                 CM2Model* model = list.m_batches[done + index + n].m_model;
 
-                for (uint32_t i = 0; i < section->m_boneCount; i++) {
-                    const C44Matrix& bone = model->m_boneMatrices[this->m_shared->m_data->m_boneCombos[i + section->m_boneComboIndex]];
+                for (uint32_t i = 0; i < section->boneCount; i++) {
+                    const C44Matrix& bone = model->m_boneMatrices[this->m_shared->m_data->boneCombos[i + section->boneComboIndex]];
                     constants[0] = bone.a0;
                     constants[1] = bone.b0;
                     constants[2] = bone.c0;
@@ -2974,8 +2974,8 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
             CShaderEffect::SetDefaultShaders(section->boneInfluences);
         }
 
-        gxBatch.m_count = instances * section->m_indexCount;
-        gxBatch.m_maxIndex = static_cast<uint16_t>(instances * this->m_shared->m_skinData->m_vertices.count - 1);
+        gxBatch.m_count = instances * section->indexCount;
+        gxBatch.m_maxIndex = static_cast<uint16_t>(instances * this->m_shared->m_skinData->vertices.count - 1);
         g_theGxDevicePtr->Draw(&gxBatch, 1);
     }
 }
@@ -3032,7 +3032,7 @@ void CM2Model::TransformVerticesNoUVSelect_cpp(const CM2Model* model, const M2Sk
     uint32_t weights = 0;
     uint32_t indices = 0;
     const C44Matrix* bones = model->m_boneMatrices;
-    M2Vertex* vertex = &model->m_shared->m_data->m_vertices[section->vertexStart];
+    M2Vertex* vertex = &model->m_shared->m_data->vertices[section->vertexStart];
     M2Vertex* end = vertex + section->vertexCount;
 
     for (; vertex < end; vertex++, out++) {
@@ -3091,7 +3091,7 @@ void CM2Model::TransformVertices_cpp(CM2Model* model, M2SkinSection* section, ui
     uint32_t weights = 0;
     uint32_t indices = 0;
     const C44Matrix* bones = model->m_boneMatrices;
-    M2Vertex* vertex = &model->m_shared->m_data->m_vertices[section->vertexStart];
+    M2Vertex* vertex = &model->m_shared->m_data->vertices[section->vertexStart];
     M2Vertex* end = vertex + section->vertexCount;
     CGxVertexPNT0* out = reinterpret_cast<CGxVertexPNT0*>(vertices);
 
@@ -3151,7 +3151,7 @@ void CM2Model::TransformVerticesOneBone_cpp(CM2Model* model, M2SkinSection* sect
     STORM_ASSERT(model->m_runtimeFlags & M2_FLAGS::M2_INITIALIZED); // 12213: "model->m_loaded"
 
     const C44Matrix* bones = model->m_boneMatrices;
-    M2Vertex* vertex = &model->m_shared->m_data->m_vertices[section->vertexStart];
+    M2Vertex* vertex = &model->m_shared->m_data->vertices[section->vertexStart];
     M2Vertex* end = vertex + section->vertexCount;
     CGxVertexPNT0* out = reinterpret_cast<CGxVertexPNT0*>(vertices);
 
@@ -3182,7 +3182,7 @@ void CM2Model::TransformVertices_sse(CM2Model* model, M2SkinSection* section, ui
     uint32_t indices = 0;
     const C44Matrix* boneMatrices = model->m_boneMatrices;
     STORM_ASSERT(!(reinterpret_cast<uintptr_t>(boneMatrices) & 0xf)); // 12213: "!((uint) boneMatrices & 0xf)"
-    M2Vertex* vertex = &model->m_shared->m_data->m_vertices[section->vertexStart];
+    M2Vertex* vertex = &model->m_shared->m_data->vertices[section->vertexStart];
     M2Vertex* end = vertex + section->vertexCount;
     CGxVertexPNT0* out = reinterpret_cast<CGxVertexPNT0*>(vertices);
     __m128 row0;
@@ -3235,7 +3235,7 @@ void CM2Model::TransformVerticesOneBone_sse(CM2Model* model, M2SkinSection* sect
 
     STORM_ASSERT(!(reinterpret_cast<uintptr_t>(model->m_boneMatrices) & 0xf)); // 12213: "!((uint) model->m_boneMatrices & 0xf)"
     const C44Matrix* bones = model->m_boneMatrices;
-    M2Vertex* vertex = &model->m_shared->m_data->m_vertices[section->vertexStart];
+    M2Vertex* vertex = &model->m_shared->m_data->vertices[section->vertexStart];
     M2Vertex* end = vertex + section->vertexCount;
     CGxVertexPNT0* out = reinterpret_cast<CGxVertexPNT0*>(vertices);
 
@@ -3257,13 +3257,13 @@ void CM2Model::TransformVerticesOneBone_sse(CM2Model* model, M2SkinSection* sect
 // OFFSET: 0x0082AD50
 template <>
 void M2AnimateTrack<C4Quaternion, C4Quaternion>(CM2Model* model, M2ModelBone* bone, const M2Track<C4Quaternion>& track, M2ModelTrack<C4Quaternion>& modelTrack, const C4Quaternion& defaultValue) {
-    uint32_t animIndex = bone->m_sequence.m_animIndex;
+    uint32_t animIndex = bone->sequence.m_animIndex;
     M2Array<C4Quaternion>& keys = track.m_sequenceKeys[animIndex < track.m_sequenceKeys.count ? animIndex : 0];
 
     if (keys.count) {
         uint32_t key1;
         float ratio;
-        model->FindKey(&bone->m_sequence, track, modelTrack.m_currentKey, key1, ratio);
+        model->FindKey(&bone->sequence, track, modelTrack.m_currentKey, key1, ratio);
 
         if (track.m_trackType == M2TRACK_NONE) {
             modelTrack.m_currentValue = keys[modelTrack.m_currentKey];
@@ -3279,21 +3279,21 @@ void M2AnimateTrack<C4Quaternion, C4Quaternion>(CM2Model* model, M2ModelBone* bo
         }
     }
 
-    if (bone->m_blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
-        uint32_t blendIndex = bone->m_secondarySequence.m_animIndex;
+    if (bone->blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
+        uint32_t blendIndex = bone->secondarySequence.m_animIndex;
         M2Array<C4Quaternion>& blendKeys = track.m_sequenceKeys[blendIndex < track.m_sequenceKeys.count ? blendIndex : 0];
         C4Quaternion blend;
 
         if (blendKeys.count) {
             uint32_t key1;
             float ratio;
-            model->FindKey(&bone->m_secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
+            model->FindKey(&bone->secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
             blend = C4Quaternion::Nlerp(ratio, blendKeys[modelTrack.m_secondaryKey], blendKeys[key1]);
         } else {
             blend = defaultValue;
         }
 
-        modelTrack.m_currentValue = C4Quaternion::Slerp(bone->m_blendFactor, modelTrack.m_currentValue, blend);
+        modelTrack.m_currentValue = C4Quaternion::Slerp(bone->blendFactor, modelTrack.m_currentValue, blend);
     }
 }
 
@@ -3301,13 +3301,13 @@ void M2AnimateTrack<C4Quaternion, C4Quaternion>(CM2Model* model, M2ModelBone* bo
 // OFFSET: 0x0082AF40
 template <>
 void M2AnimateTrack<fixed16, float>(CM2Model* model, M2ModelBone* bone, const M2Track<fixed16>& track, M2ModelTrack<float>& modelTrack, const float& defaultValue) {
-    uint32_t animIndex = bone->m_sequence.m_animIndex;
+    uint32_t animIndex = bone->sequence.m_animIndex;
     M2Array<fixed16>& keys = track.m_sequenceKeys[animIndex < track.m_sequenceKeys.count ? animIndex : 0];
 
     if (keys.count) {
         uint32_t key1;
         float ratio;
-        model->FindKey(&bone->m_sequence, track, modelTrack.m_currentKey, key1, ratio);
+        model->FindKey(&bone->sequence, track, modelTrack.m_currentKey, key1, ratio);
 
         if (track.m_trackType == M2TRACK_NONE) {
             modelTrack.m_currentValue = keys[modelTrack.m_currentKey].m_value * 0.000030518509f;
@@ -3324,22 +3324,22 @@ void M2AnimateTrack<fixed16, float>(CM2Model* model, M2ModelBone* bone, const M2
         }
     }
 
-    if (bone->m_blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
-        uint32_t blendIndex = bone->m_secondarySequence.m_animIndex;
+    if (bone->blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
+        uint32_t blendIndex = bone->secondarySequence.m_animIndex;
         M2Array<fixed16>& blendKeys = track.m_sequenceKeys[blendIndex < track.m_sequenceKeys.count ? blendIndex : 0];
         float blend;
 
         if (blendKeys.count) {
             uint32_t key1;
             float ratio;
-            model->FindKey(&bone->m_secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
+            model->FindKey(&bone->secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
             float value0 = blendKeys[modelTrack.m_secondaryKey].m_value * 0.000030518509f;
             blend = value0 + (blendKeys[key1].m_value * 0.000030518509f - value0) * ratio;
         } else {
             blend = defaultValue;
         }
 
-        modelTrack.m_currentValue = modelTrack.m_currentValue + (blend - modelTrack.m_currentValue) * bone->m_blendFactor;
+        modelTrack.m_currentValue = modelTrack.m_currentValue + (blend - modelTrack.m_currentValue) * bone->blendFactor;
     }
 }
 
@@ -3347,13 +3347,13 @@ void M2AnimateTrack<fixed16, float>(CM2Model* model, M2ModelBone* bone, const M2
 // OFFSET: 0x0082B0A0
 template <>
 void M2AnimateTrack<C3Vector, C3Vector>(CM2Model* model, M2ModelBone* bone, const M2Track<C3Vector>& track, M2ModelTrack<C3Vector>& modelTrack, const C3Vector& defaultValue) {
-    uint32_t animIndex = bone->m_sequence.m_animIndex;
+    uint32_t animIndex = bone->sequence.m_animIndex;
     M2Array<C3Vector>& keys = track.m_sequenceKeys[animIndex < track.m_sequenceKeys.count ? animIndex : 0];
 
     if (keys.count) {
         uint32_t key1;
         float ratio;
-        model->FindKey(&bone->m_sequence, track, modelTrack.m_currentKey, key1, ratio);
+        model->FindKey(&bone->sequence, track, modelTrack.m_currentKey, key1, ratio);
 
         if (track.m_trackType == M2TRACK_NONE) {
             modelTrack.m_currentValue = keys[modelTrack.m_currentKey];
@@ -3373,15 +3373,15 @@ void M2AnimateTrack<C3Vector, C3Vector>(CM2Model* model, M2ModelBone* bone, cons
         }
     }
 
-    if (bone->m_blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
-        uint32_t blendIndex = bone->m_secondarySequence.m_animIndex;
+    if (bone->blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
+        uint32_t blendIndex = bone->secondarySequence.m_animIndex;
         M2Array<C3Vector>& blendKeys = track.m_sequenceKeys[blendIndex < track.m_sequenceKeys.count ? blendIndex : 0];
         C3Vector blend;
 
         if (blendKeys.count) {
             uint32_t key1;
             float ratio;
-            model->FindKey(&bone->m_secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
+            model->FindKey(&bone->secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
             C3Vector& value0 = blendKeys[modelTrack.m_secondaryKey];
             C3Vector& value1 = blendKeys[key1];
             blend.x = (value1.x - value0.x) * ratio + value0.x;
@@ -3391,7 +3391,7 @@ void M2AnimateTrack<C3Vector, C3Vector>(CM2Model* model, M2ModelBone* bone, cons
             blend = defaultValue;
         }
 
-        float factor = bone->m_blendFactor;
+        float factor = bone->blendFactor;
         modelTrack.m_currentValue.x = (blend.x - modelTrack.m_currentValue.x) * factor + modelTrack.m_currentValue.x;
         modelTrack.m_currentValue.y = (blend.y - modelTrack.m_currentValue.y) * factor + modelTrack.m_currentValue.y;
         modelTrack.m_currentValue.z = factor * (blend.z - modelTrack.m_currentValue.z) + modelTrack.m_currentValue.z;
@@ -3402,13 +3402,13 @@ void M2AnimateTrack<C3Vector, C3Vector>(CM2Model* model, M2ModelBone* bone, cons
 // OFFSET: 0x0082B270
 template <>
 void M2AnimateTrack<uint8_t, uint8_t>(CM2Model* model, M2ModelBone* bone, const M2Track<uint8_t>& track, M2ModelTrack<uint8_t>& modelTrack, const uint8_t& defaultValue) {
-    uint32_t animIndex = bone->m_sequence.m_animIndex;
+    uint32_t animIndex = bone->sequence.m_animIndex;
     M2Array<uint8_t>& keys = track.m_sequenceKeys[animIndex < track.m_sequenceKeys.count ? animIndex : 0];
     uint32_t key1;
     float ratio;
 
     if (keys.count) {
-        model->FindKey(&bone->m_sequence, track, modelTrack.m_currentKey, key1, ratio);
+        model->FindKey(&bone->sequence, track, modelTrack.m_currentKey, key1, ratio);
 
         if (track.m_trackType == M2TRACK_NONE) {
             modelTrack.m_currentValue = keys[modelTrack.m_currentKey];
@@ -3424,11 +3424,11 @@ void M2AnimateTrack<uint8_t, uint8_t>(CM2Model* model, M2ModelBone* bone, const 
         }
     }
 
-    if (bone->m_blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
-        uint32_t blendIndex = bone->m_secondarySequence.m_animIndex;
+    if (bone->blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
+        uint32_t blendIndex = bone->secondarySequence.m_animIndex;
 
         if (track.m_sequenceKeys[blendIndex < track.m_sequenceKeys.count ? blendIndex : 0].count) {
-            model->FindKey(&bone->m_secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
+            model->FindKey(&bone->secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
         }
     }
 }
@@ -3437,13 +3437,13 @@ void M2AnimateTrack<uint8_t, uint8_t>(CM2Model* model, M2ModelBone* bone, const 
 // OFFSET: 0x0082B340
 template <>
 void M2AnimateTrack<float, float>(CM2Model* model, M2ModelBone* bone, const M2Track<float>& track, M2ModelTrack<float>& modelTrack, const float& defaultValue) {
-    uint32_t animIndex = bone->m_sequence.m_animIndex;
+    uint32_t animIndex = bone->sequence.m_animIndex;
     M2Array<float>& keys = track.m_sequenceKeys[animIndex < track.m_sequenceKeys.count ? animIndex : 0];
     uint32_t key1;
     float ratio;
 
     if (keys.count) {
-        model->FindKey(&bone->m_sequence, track, modelTrack.m_currentKey, key1, ratio);
+        model->FindKey(&bone->sequence, track, modelTrack.m_currentKey, key1, ratio);
 
         if (track.m_trackType == M2TRACK_NONE) {
             modelTrack.m_currentValue = keys[modelTrack.m_currentKey];
@@ -3460,20 +3460,20 @@ void M2AnimateTrack<float, float>(CM2Model* model, M2ModelBone* bone, const M2Tr
         }
     }
 
-    if (bone->m_blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
-        uint32_t blendIndex = bone->m_secondarySequence.m_animIndex;
+    if (bone->blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
+        uint32_t blendIndex = bone->secondarySequence.m_animIndex;
         M2Array<float>& blendKeys = track.m_sequenceKeys[blendIndex < track.m_sequenceKeys.count ? blendIndex : 0];
         float blend;
 
         if (blendKeys.count) {
-            model->FindKey(&bone->m_secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
+            model->FindKey(&bone->secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
             float value0 = blendKeys[modelTrack.m_secondaryKey];
             blend = value0 + (blendKeys[key1] - value0) * ratio;
         } else {
             blend = defaultValue;
         }
 
-        modelTrack.m_currentValue = modelTrack.m_currentValue + (blend - modelTrack.m_currentValue) * bone->m_blendFactor;
+        modelTrack.m_currentValue = modelTrack.m_currentValue + (blend - modelTrack.m_currentValue) * bone->blendFactor;
     }
 }
 
@@ -3481,13 +3481,13 @@ void M2AnimateTrack<float, float>(CM2Model* model, M2ModelBone* bone, const M2Tr
 // OFFSET: 0x0082B460
 template <>
 void M2AnimateSplineTrack<M2SplineKey<C3Vector>, C3Vector>(CM2Model* model, M2ModelBone* bone, const M2Track<M2SplineKey<C3Vector> >& track, M2ModelTrack<C3Vector>& modelTrack, const C3Vector& defaultValue) {
-    uint32_t animIndex = bone->m_sequence.m_animIndex;
+    uint32_t animIndex = bone->sequence.m_animIndex;
     M2Array<M2SplineKey<C3Vector> >& keys = track.m_sequenceKeys[animIndex < track.m_sequenceKeys.count ? animIndex : 0];
     uint32_t key1;
     float ratio;
 
     if (keys.count) {
-        model->FindKey(&bone->m_sequence, track, modelTrack.m_currentKey, key1, ratio);
+        model->FindKey(&bone->sequence, track, modelTrack.m_currentKey, key1, ratio);
 
         if (track.m_trackType == M2TRACK_NONE) {
             modelTrack.m_currentValue = keys[modelTrack.m_currentKey].m_value;
@@ -3539,13 +3539,13 @@ void M2AnimateSplineTrack<M2SplineKey<C3Vector>, C3Vector>(CM2Model* model, M2Mo
         }
     }
 
-    if (bone->m_blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
-        uint32_t blendIndex = bone->m_secondarySequence.m_animIndex;
+    if (bone->blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
+        uint32_t blendIndex = bone->secondarySequence.m_animIndex;
         M2Array<M2SplineKey<C3Vector> >& blendKeys = track.m_sequenceKeys[blendIndex < track.m_sequenceKeys.count ? blendIndex : 0];
         C3Vector blend;
 
         if (blendKeys.count) {
-            model->FindKey(&bone->m_secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
+            model->FindKey(&bone->secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
             M2SplineKey<C3Vector>& k0 = blendKeys[modelTrack.m_secondaryKey];
             M2SplineKey<C3Vector>& k1 = blendKeys[key1];
 
@@ -3578,7 +3578,7 @@ void M2AnimateSplineTrack<M2SplineKey<C3Vector>, C3Vector>(CM2Model* model, M2Mo
             blend = defaultValue;
         }
 
-        float factor = bone->m_blendFactor;
+        float factor = bone->blendFactor;
         modelTrack.m_currentValue.x = (blend.x - modelTrack.m_currentValue.x) * factor + modelTrack.m_currentValue.x;
         modelTrack.m_currentValue.y = (blend.y - modelTrack.m_currentValue.y) * factor + modelTrack.m_currentValue.y;
         modelTrack.m_currentValue.z = factor * (blend.z - modelTrack.m_currentValue.z) + modelTrack.m_currentValue.z;
@@ -3589,13 +3589,13 @@ void M2AnimateSplineTrack<M2SplineKey<C3Vector>, C3Vector>(CM2Model* model, M2Mo
 // OFFSET: 0x0082B8A0
 template <>
 void M2AnimateSplineTrack<M2SplineKey<float>, float>(CM2Model* model, M2ModelBone* bone, const M2Track<M2SplineKey<float> >& track, M2ModelTrack<float>& modelTrack, const float& defaultValue) {
-    uint32_t animIndex = bone->m_sequence.m_animIndex;
+    uint32_t animIndex = bone->sequence.m_animIndex;
     M2Array<M2SplineKey<float> >& keys = track.m_sequenceKeys[animIndex < track.m_sequenceKeys.count ? animIndex : 0];
     uint32_t key1;
     float ratio;
 
     if (keys.count) {
-        model->FindKey(&bone->m_sequence, track, modelTrack.m_currentKey, key1, ratio);
+        model->FindKey(&bone->sequence, track, modelTrack.m_currentKey, key1, ratio);
 
         if (track.m_trackType == M2TRACK_NONE) {
             modelTrack.m_currentValue = keys[modelTrack.m_currentKey].m_value;
@@ -3631,13 +3631,13 @@ void M2AnimateSplineTrack<M2SplineKey<float>, float>(CM2Model* model, M2ModelBon
         }
     }
 
-    if (bone->m_blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
-        uint32_t blendIndex = bone->m_secondarySequence.m_animIndex;
+    if (bone->blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
+        uint32_t blendIndex = bone->secondarySequence.m_animIndex;
         M2Array<M2SplineKey<float> >& blendKeys = track.m_sequenceKeys[blendIndex < track.m_sequenceKeys.count ? blendIndex : 0];
         float blend;
 
         if (blendKeys.count) {
-            model->FindKey(&bone->m_secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
+            model->FindKey(&bone->secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
             M2SplineKey<float>& k0 = blendKeys[modelTrack.m_secondaryKey];
             M2SplineKey<float>& k1 = blendKeys[key1];
 
@@ -3654,7 +3654,7 @@ void M2AnimateSplineTrack<M2SplineKey<float>, float>(CM2Model* model, M2ModelBon
             blend = defaultValue;
         }
 
-        modelTrack.m_currentValue = modelTrack.m_currentValue + (blend - modelTrack.m_currentValue) * bone->m_blendFactor;
+        modelTrack.m_currentValue = modelTrack.m_currentValue + (blend - modelTrack.m_currentValue) * bone->blendFactor;
     }
 }
 
@@ -3662,13 +3662,13 @@ void M2AnimateSplineTrack<M2SplineKey<float>, float>(CM2Model* model, M2ModelBon
 // OFFSET: 0x0082BB50
 template <>
 void M2AnimateTrack<uint16_t, uint16_t>(CM2Model* model, M2ModelBone* bone, const M2Track<uint16_t>& track, M2ModelTrack<uint16_t>& modelTrack, const uint16_t& defaultValue) {
-    uint32_t animIndex = bone->m_sequence.m_animIndex;
+    uint32_t animIndex = bone->sequence.m_animIndex;
     M2Array<uint16_t>& keys = track.m_sequenceKeys[animIndex < track.m_sequenceKeys.count ? animIndex : 0];
     uint32_t key1;
     float ratio;
 
     if (keys.count) {
-        model->FindKey(&bone->m_sequence, track, modelTrack.m_currentKey, key1, ratio);
+        model->FindKey(&bone->sequence, track, modelTrack.m_currentKey, key1, ratio);
 
         if (track.m_trackType == M2TRACK_NONE) {
             modelTrack.m_currentValue = keys[modelTrack.m_currentKey];
@@ -3684,11 +3684,11 @@ void M2AnimateTrack<uint16_t, uint16_t>(CM2Model* model, M2ModelBone* bone, cons
         }
     }
 
-    if (bone->m_blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
-        uint32_t blendIndex = bone->m_secondarySequence.m_animIndex;
+    if (bone->blendFactor != 0.0f && track.m_loopIndex == 0xFFFF) {
+        uint32_t blendIndex = bone->secondarySequence.m_animIndex;
 
         if (track.m_sequenceKeys[blendIndex < track.m_sequenceKeys.count ? blendIndex : 0].count) {
-            model->FindKey(&bone->m_secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
+            model->FindKey(&bone->secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
         }
     }
 }
@@ -3712,15 +3712,15 @@ M2ModelBoneSeq::M2ModelBoneSeq() {
 // VERIFY: 305d932d manual
 // OFFSET: 0x0082BD60
 M2ModelBone::M2ModelBone() {
-    this->m_invBlendDuration = 0.0f;
-    this->m_blendFactor = 0.0f;
-    this->m_proceduralTransform = nullptr;
-    this->m_flags = M2CompBone::FLAGS::NONE;
-    this->m_blendWeightMax = 1.0f;
-    this->m_sequenceId = INVALID_ANIMATION;
-    this->m_variationIndex = 0;
-    this->m_blendEndTime = 0;
-    this->m_animListPrev = nullptr;
+    this->invBlendDuration = 0.0f;
+    this->blendFactor = 0.0f;
+    this->proceduralTransform = nullptr;
+    this->flags = M2CompBone::FLAGS::NONE;
+    this->blendWeightMax = 1.0f;
+    this->sequenceId = INVALID_ANIMATION;
+    this->variationIndex = 0;
+    this->blendEndTime = 0;
+    this->animListPrev = nullptr;
     this->activeNext = 0xFFFF;
 }
 
@@ -3967,15 +3967,15 @@ CAaSphere CM2Model::GetCurrentBoundingSphere() {
 
     if (data->particles.count) {
         C44Matrix matrix = this->m_attachParent ? this->m_matrixF4 * this->m_scene->m_viewInv : this->m_worldTransform;
-        CAaBox& extent = this->m_shared->m_data->m_bounds.m_extent;
+        CAaBox& extent = this->m_shared->m_data->bounds.m_extent;
         C3Vector center((extent.b.x + extent.t.x) * 0.5f, (extent.t.y + extent.b.y) * 0.5f, 0.5f * (extent.t.z + extent.b.z));
-        float radius = sqrtf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0) * this->m_shared->m_data->m_bounds.m_radius;
+        float radius = sqrtf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0) * this->m_shared->m_data->bounds.m_radius;
         result.c = center * matrix;
         result.r = radius;
         return result;
     }
 
-    M2Bounds* bounds = &data->m_sequences[this->m_bones->m_sequence.m_sequenceIndex].m_bounds;
+    M2Bounds* bounds = &data->sequences[this->m_bones->sequence.m_sequenceIndex].bounds;
     CAaSphere spheres[2];
     spheres[0].r = 0.0f;
     spheres[1].r = 0.0f;
@@ -3992,7 +3992,7 @@ CAaSphere CM2Model::GetCurrentBoundingSphere() {
     M2Data* current = this->m_shared->m_data;
     uint32_t particleCount = current->particles.count;
 
-    if (!particleCount && !current->m_ribbons.count) {
+    if (!particleCount && !current->ribbons.count) {
         return spheres[0];
     }
 
@@ -4010,7 +4010,7 @@ CAaSphere CM2Model::GetCurrentBoundingSphere() {
         particleCount = this->m_shared->m_data->particles.count;
     }
 
-    uint32_t ribbonCount = this->m_shared->m_data->m_ribbons.count;
+    uint32_t ribbonCount = this->m_shared->m_data->ribbons.count;
 
     for (uint32_t i = 0; i < ribbonCount; i++) {
         const CAaBox& ribbonBox = this->m_ribbonEmitters[i]->GetWorldBounds();
@@ -4049,8 +4049,8 @@ void CM2Model::SetGeometryVisible(uint32_t first, uint32_t last, BOOL visible) {
         M2SkinProfile* skin = this->m_shared->m_skinData;
         BOOL changed = 0;
 
-        for (uint32_t i = 0; i < skin->m_skinSections.count; i++) {
-            uint32_t id = skin->m_skinSections[i].m_skinSectionId;
+        for (uint32_t i = 0; i < skin->skinSections.count; i++) {
+            uint32_t id = skin->skinSections[i].skinSectionId;
 
             if (first <= id && id <= last) {
                 uint32_t* section = &this->m_skinSections[i];
@@ -4088,7 +4088,7 @@ void CM2Model::SetGeosetVisibilityRange(uint32_t first, uint32_t last, BOOL visi
         M2SkinProfile* skin = this->m_shared->m_skinData;
         BOOL changed = 0;
 
-        for (uint32_t i = 0; i < skin->m_skinSections.count; i++) {
+        for (uint32_t i = 0; i < skin->skinSections.count; i++) {
             if (first <= i && i <= last) {
                 uint32_t* section = &this->m_skinSections[i];
 
@@ -4154,7 +4154,7 @@ void CM2Model::OptimizeVisibleGeometry() {
 
         if (this->m_skinSections[sectionIndex]) {
             visibleCount++;
-            M2SkinSection* skinSectionA = &skin->m_skinSections[sectionIndex];
+            M2SkinSection* skinSectionA = &skin->skinSections[sectionIndex];
 
             if (!prevBatch || !BatchesMatch(batch, prevBatch, skinSectionA, prevSection)) {
                 batchCount++;
@@ -4205,10 +4205,10 @@ void CM2Model::OptimizeVisibleGeometry() {
     batchCount = 0;
     sectionCount = 0;
 
-    int32_t* indexStarts = static_cast<int32_t*>(alloca(sizeof(int32_t) * skin->m_skinSections.count));
+    int32_t* indexStarts = static_cast<int32_t*>(alloca(sizeof(int32_t) * skin->skinSections.count));
 
-    if (skin->m_skinSections.count) {
-        memset(indexStarts, 0xFF, sizeof(int32_t) * skin->m_skinSections.count);
+    if (skin->skinSections.count) {
+        memset(indexStarts, 0xFF, sizeof(int32_t) * skin->skinSections.count);
     }
 
     for (uint32_t i = 0; i < skin->batches.count; i++) {
@@ -4219,7 +4219,7 @@ void CM2Model::OptimizeVisibleGeometry() {
             continue;
         }
 
-        M2SkinSection* skinSectionA = &skin->m_skinSections[sectionIndex];
+        M2SkinSection* skinSectionA = &skin->skinSections[sectionIndex];
 
         if (lastBatch && BatchesMatch(batch, lastBatch, skinSectionA, lastSection)) {
             if (keepVertices) {
@@ -4237,10 +4237,10 @@ void CM2Model::OptimizeVisibleGeometry() {
                 optRegion->vertexCount += skinSectionA->vertexCount;
             }
 
-            optRegion->m_indexCount += skinSectionA->m_indexCount;
+            optRegion->indexCount += skinSectionA->indexCount;
 
-            if (optRegion->m_boneCount < skinSectionA->m_boneCount) {
-                optRegion->m_boneCount = skinSectionA->m_boneCount;
+            if (optRegion->boneCount < skinSectionA->boneCount) {
+                optRegion->boneCount = skinSectionA->boneCount;
             }
 
             if (optRegion->boneInfluences < skinSectionA->boneInfluences) {
@@ -4256,7 +4256,7 @@ void CM2Model::OptimizeVisibleGeometry() {
             newBatch->m_skinSectionIndex = sectionCount;
             lastSection = skinSectionA;
             *optRegion = *skinSectionA;
-            optRegion->m_skinSectionId = sectionCount;
+            optRegion->skinSectionId = sectionCount;
             lastBatch = batch;
 
             int32_t indexStart = indexStarts[batch->m_skinSectionIndex];
@@ -4266,7 +4266,7 @@ void CM2Model::OptimizeVisibleGeometry() {
                 indexStarts[batch->m_skinSectionIndex] = indexCount;
             }
 
-            optRegion->m_indexStart = indexStart;
+            optRegion->indexStart = indexStart;
 
             if (!keepVertices) {
                 optRegion->vertexStart = 0;
@@ -4278,7 +4278,7 @@ void CM2Model::OptimizeVisibleGeometry() {
             sectionCount++;
         }
 
-        indexCount += skinSectionA->m_indexCount;
+        indexCount += skinSectionA->indexCount;
     }
 
     optGeo->m_batchCount = batchCount;
@@ -4320,10 +4320,10 @@ void CM2Model::GetSequenceInfo(uint32_t id, uint32_t variation, M2SequenceInfo& 
         return;
     }
 
-    M2Sequence* sequence = &data->m_sequences[index];
+    M2Sequence* sequence = &data->sequences[index];
     info.m_flags = sequence->flags;
-    info.m_duration = sequence->m_duration;
-    float moveSpeed = sequence->m_moveSpeed;
+    info.m_duration = sequence->duration;
+    float moveSpeed = sequence->moveSpeed;
     info.m_moveSpeed = moveSpeed;
 
     if (this->m_runtimeFlags & M2_FLAGS::M2_WORLD_TRANSFORM_VALID) {
@@ -4340,11 +4340,11 @@ void CM2Model::GetSequenceInfo(uint32_t id, uint32_t variation, M2SequenceInfo& 
         }
     }
 
-    info.m_bounds = sequence->m_bounds.m_extent;
-    info.m_center.x = (sequence->m_bounds.m_extent.b.x + sequence->m_bounds.m_extent.t.x) * 0.5f;
-    info.m_center.y = (sequence->m_bounds.m_extent.t.y + sequence->m_bounds.m_extent.b.y) * 0.5f;
-    info.m_center.z = 0.5f * (sequence->m_bounds.m_extent.t.z + sequence->m_bounds.m_extent.b.z);
-    info.m_radius = sequence->m_bounds.m_radius;
+    info.m_bounds = sequence->bounds.m_extent;
+    info.m_center.x = (sequence->bounds.m_extent.b.x + sequence->bounds.m_extent.t.x) * 0.5f;
+    info.m_center.y = (sequence->bounds.m_extent.t.y + sequence->bounds.m_extent.b.y) * 0.5f;
+    info.m_center.z = 0.5f * (sequence->bounds.m_extent.t.z + sequence->bounds.m_extent.b.z);
+    info.m_radius = sequence->bounds.m_radius;
 }
 
 // VERIFY: 349f9473 manual
@@ -4355,13 +4355,13 @@ uint32_t CM2Model::GetNumBatches() {
     uint32_t batches = this->GetNumGeometryBatches();
     M2Data* data = this->m_shared->m_data;
 
-    for (uint32_t i = 0; i < data->m_ribbons.count; i++) {
+    for (uint32_t i = 0; i < data->ribbons.count; i++) {
         M2ModelRibbon* ribbon = &this->m_ribbons[i];
 
         if (ribbon->m_visibilityTrack.m_currentValue) {
             float alpha = this->m_effectiveAlpha;
 
-            if (data->m_ribbons[i].m_alphaTrack.m_sequenceTimes.count) {
+            if (data->ribbons[i].m_alphaTrack.m_sequenceTimes.count) {
                 alpha *= ribbon->m_alphaTrack.m_currentValue;
             }
 
@@ -4461,9 +4461,9 @@ void CM2Model::AnimateParticlesMT() {
 void CM2Model::AnimateTextureTransformsMT() {
     static C3Vector center(0.5f, 0.5f, 0.0f);
 
-    for (uint32_t i = 0; i < this->m_shared->m_data->m_textureTransforms.count; i++) {
+    for (uint32_t i = 0; i < this->m_shared->m_data->textureTransforms.count; i++) {
         C44Matrix* matrix = &this->m_textureMatrices[i];
-        M2TextureTransform* transformData = &this->m_shared->m_data->m_textureTransforms[i];
+        M2TextureTransform* transformData = &this->m_shared->m_data->textureTransforms[i];
         M2ModelTextureTransform* transform = &this->m_textureTransforms[i];
 
         matrix->Identity();
@@ -4510,13 +4510,13 @@ int32_t CM2Model::SetVerticesMultiSample(int32_t optimized, M2SkinSection* skinS
 
     if (optimized) {
         M2SkinProfile* skin = this->m_shared->m_skinData;
-        M2BatchRange* range = &this->m_optGeo->m_batchRanges[skinSection->m_skinSectionId];
+        M2BatchRange* range = &this->m_optGeo->m_batchRanges[skinSection->skinSectionId];
 
         for (uint32_t b = range->m_first; b <= range->m_last; b++) {
             uint16_t sectionIndex = skin->batches[b].m_skinSectionIndex;
 
             if (this->m_skinSections[sectionIndex]) {
-                M2SkinSection* subRegion = &skin->m_skinSections[sectionIndex];
+                M2SkinSection* subRegion = &skin->skinSections[sectionIndex];
                 STORM_ASSERT(subRegion->boneInfluences <= 4);
                 CM2Model::TransformVerticesNoUVSelect_cpp(this, subRegion, vertices);
                 vertices += subRegion->vertexCount;
@@ -4558,7 +4558,7 @@ void CM2Model::SetWorldTransform(const C3Vector& position, float rotation, float
     C44Matrix original = transform;
 
     if (modelFlags == CM2Model::USE_MODEL_ALIGNMENT) {
-        modelFlags = this->m_shared->m_data->m_flags;
+        modelFlags = this->m_shared->m_data->flags;
     }
 
     C3Vector& rowA = *reinterpret_cast<C3Vector*>(&transform.a0);
@@ -4683,7 +4683,7 @@ void CM2Model::AnimateMTSimple(const C44Matrix* view, const C3Vector& diffuse, c
         this->m_frameOfReference = parent->m_frameOfReference;
     }
 
-    if (data->m_flags & M2Data::FLAGS::LOCAL_TINT_ONLY) {
+    if (data->flags & M2Data::FLAGS::LOCAL_TINT_ONLY) {
         this->m_effectiveAlpha = this->m_fadeAlpha;
         this->m_diffuseColor.x = this->m_diffuseTintR;
         this->m_diffuseColor.y = this->m_diffuseTintG;
@@ -4717,8 +4717,8 @@ void CM2Model::AnimateMTSimple(const C44Matrix* view, const C3Vector& diffuse, c
         }
     }
 
-    for (uint32_t i = 0; i < data->m_loops.count; i++) {
-        uint32_t length = data->m_loops[i].m_length;
+    for (uint32_t i = 0; i < data->loops.count; i++) {
+        uint32_t length = data->loops[i].m_length;
         uint32_t time = 0;
 
         if (length) {
@@ -4747,52 +4747,52 @@ void CM2Model::AnimateMTSimple(const C44Matrix* view, const C3Vector& diffuse, c
     }
 
     M2ModelBone* bone = this->m_bones;
-    uint16_t sequenceIndex = bone->m_sequence.m_sequenceIndex;
+    uint16_t sequenceIndex = bone->sequence.m_sequenceIndex;
 
     if (sequenceIndex != 0xFFFF) {
         if (this->m_lastAnimTime) {
-            bone->m_sequence.m_startTime += delta;
-            bone->m_sequence.m_endTime += delta;
+            bone->sequence.m_startTime += delta;
+            bone->sequence.m_endTime += delta;
         }
 
         uint32_t now = this->m_scene->m_time;
-        M2Sequence* sequence = &data->m_sequences[sequenceIndex];
+        M2Sequence* sequence = &data->sequences[sequenceIndex];
         uint32_t time;
 
-        if ((sequence->flags & M2Sequence::FLAGS::NON_LOOPING) && static_cast<int32_t>(bone->m_sequence.m_endTime - now) <= 0) {
-            int32_t elapsed = bone->m_sequence.m_endTime - bone->m_sequence.m_startTime;
-            int32_t current = static_cast<int32_t>(elapsed * bone->m_sequence.m_speed) + bone->m_sequence.m_startOffset;
+        if ((sequence->flags & M2Sequence::FLAGS::NON_LOOPING) && static_cast<int32_t>(bone->sequence.m_endTime - now) <= 0) {
+            int32_t elapsed = bone->sequence.m_endTime - bone->sequence.m_startTime;
+            int32_t current = static_cast<int32_t>(elapsed * bone->sequence.m_speed) + bone->sequence.m_startOffset;
 
             if (current < 0) {
                 time = 0;
-            } else if (static_cast<uint32_t>(current) > sequence->m_duration) {
-                time = sequence->m_duration;
+            } else if (static_cast<uint32_t>(current) > sequence->duration) {
+                time = sequence->duration;
             } else {
                 time = current;
             }
         } else {
-            if ((sequence->flags & M2Sequence::FLAGS::NON_LOOPING) && static_cast<int32_t>(bone->m_sequence.m_startTime - now) > 0) {
-                now = bone->m_sequence.m_startTime;
+            if ((sequence->flags & M2Sequence::FLAGS::NON_LOOPING) && static_cast<int32_t>(bone->sequence.m_startTime - now) > 0) {
+                now = bone->sequence.m_startTime;
             }
 
-            uint32_t duration = sequence->m_duration;
+            uint32_t duration = sequence->duration;
             time = 0;
 
             if (duration) {
-                int32_t elapsed = now - bone->m_sequence.m_startTime;
-                time = static_cast<uint32_t>(static_cast<int32_t>(elapsed * bone->m_sequence.m_speed) + bone->m_sequence.m_startOffset) % duration;
+                int32_t elapsed = now - bone->sequence.m_startTime;
+                time = static_cast<uint32_t>(static_cast<int32_t>(elapsed * bone->sequence.m_speed) + bone->sequence.m_startOffset) % duration;
             }
         }
 
-        bone->m_sequence.m_currentTime = time;
-        bone->m_sequence.m_animIndex = bone->m_sequence.m_sequenceIndex;
-        bone->m_sequence.m_sourceBoneIndex = 0;
+        bone->sequence.m_currentTime = time;
+        bone->sequence.m_animIndex = bone->sequence.m_sequenceIndex;
+        bone->sequence.m_sourceBoneIndex = 0;
     }
 
     *this->m_boneMatrices = this->m_matrixF4;
 
-    for (uint32_t i = 0; i < data->m_textureWeights.count; i++) {
-        M2TextureWeight* weight = &data->m_textureWeights[i];
+    for (uint32_t i = 0; i < data->textureWeights.count; i++) {
+        M2TextureWeight* weight = &data->textureWeights[i];
         uint32_t count = weight->m_weight.m_sequenceTimes.count;
 
         if (count > 1 || (count == 1 && weight->m_weight.m_sequenceTimes[0].count > this->m_uint90)) {
@@ -4801,7 +4801,7 @@ void CM2Model::AnimateMTSimple(const C44Matrix* view, const C3Vector& diffuse, c
         }
     }
 
-    if (data->m_textureTransforms.count) {
+    if (data->textureTransforms.count) {
         this->AnimateTextureTransformsMT();
     }
 
@@ -4821,11 +4821,11 @@ void CM2Model::AnimateAttachmentsMT() {
 
     for (uint32_t i = 0; i < data->attachments.count; i++) {
         M2Attachment* attachment = &data->attachments[i];
-        uint32_t count = attachment->m_animateAttached.m_sequenceTimes.count;
+        uint32_t count = attachment->animateAttached.m_sequenceTimes.count;
 
-        if (count > 1 || (count == 1 && attachment->m_animateAttached.m_sequenceTimes[0].count > this->m_uint90)) {
+        if (count > 1 || (count == 1 && attachment->animateAttached.m_sequenceTimes[0].count > this->m_uint90)) {
             uint8_t visible = 1;
-            M2AnimateTrack<uint8_t, uint8_t>(this, &this->m_bones[attachment->boneIndex], attachment->m_animateAttached, this->m_attachments[i], visible);
+            M2AnimateTrack<uint8_t, uint8_t>(this, &this->m_bones[attachment->boneIndex], attachment->animateAttached, this->m_attachments[i], visible);
         }
 
         data = this->m_shared->m_data;
@@ -4847,7 +4847,7 @@ void CM2Model::AnimateAttachmentsMT() {
 
             M2Attachment* attachment = &this->m_shared->m_data->attachments[child->m_attachmentIndex];
             matrix = this->m_boneMatrices[attachment->boneIndex];
-            matrix.Translate(attachment->m_position);
+            matrix.Translate(attachment->position);
         }
 
         if (child->m_runtimeFlags & M2_FLAGS::M2_STATIC_SINGLE_BONE_OPTIMIZED) {
@@ -4893,15 +4893,15 @@ uint32_t CM2Model::ProcessSequenceCallback(uint32_t boneIndex, uint32_t frame, u
     M2Data* data = this->m_shared->m_data;
     M2ModelBone* bone = &this->m_bones[boneIndex];
 
-    if (data->bones[boneIndex].m_boneId != M2_KEY_BONE_NONE || !boneIndex) {
+    if (data->bones[boneIndex].boneId != M2_KEY_BONE_NONE || !boneIndex) {
         if (frame - time != lastFrame) {
             CM2Model::s_callbacks.SetCount(0);
             lastFrame = frame - time;
         }
 
         M2CompBone* compBone = &data->bones[boneIndex];
-        uint32_t boneId = compBone->parentIndex == 0xFFFF ? 0xFFFFFFFF : compBone->m_boneId;
-        CM2Model::SequenceCallback(this->m_sequenceCallback, this, boneId, bone->m_sequenceId, 0, time, bone->m_sequence.m_sequenceIndex, bone->m_sequence.m_startTime, this->m_sequenceCallbackParam);
+        uint32_t boneId = compBone->parentIndex == 0xFFFF ? 0xFFFFFFFF : compBone->boneId;
+        CM2Model::SequenceCallback(this->m_sequenceCallback, this, boneId, bone->sequenceId, 0, time, bone->sequence.m_sequenceIndex, bone->sequence.m_startTime, this->m_sequenceCallbackParam);
     }
 
     return lastFrame;
@@ -4914,16 +4914,16 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
 
     M2Data* data = this->m_shared->m_data;
 
-    if (CM2Model::s_collisionPositions.Count() < data->m_collisionPositions.count) {
-        CM2Model::s_collisionPositions.SetCount(data->m_collisionPositions.count);
+    if (CM2Model::s_collisionPositions.Count() < data->collisionPositions.count) {
+        CM2Model::s_collisionPositions.SetCount(data->collisionPositions.count);
     }
 
-    if (CM2Model::s_collisionCodes.Count() < data->m_collisionPositions.count) {
-        CM2Model::s_collisionCodes.SetCount(data->m_collisionPositions.count);
+    if (CM2Model::s_collisionCodes.Count() < data->collisionPositions.count) {
+        CM2Model::s_collisionCodes.SetCount(data->collisionPositions.count);
     }
 
-    C3Vector* sourcePositions = data->m_collisionPositions.Data();
-    uint32_t positionCount = data->m_collisionPositions.count;
+    C3Vector* sourcePositions = data->collisionPositions.Data();
+    uint32_t positionCount = data->collisionPositions.count;
 
     for (uint32_t i = 0; i < positionCount; i++) {
         C3Vector* position = &CM2Model::s_collisionPositions.m_data[i];
@@ -4987,8 +4987,8 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
     uint32_t* codes = CM2Model::s_collisionCodes.m_data;
     uint32_t count = facets.Count();
 
-    for (uint32_t i = 0; i < data->m_collisionFaceNormals.count; i++) {
-        uint16_t* indices = &data->m_collisionIndices[i * 3];
+    for (uint32_t i = 0; i < data->collisionFaceNormals.count; i++) {
+        uint16_t* indices = &data->collisionIndices[i * 3];
 
         if (!(codes[indices[1]] & codes[indices[2]] & codes[indices[0]])) {
             count++;
@@ -4998,8 +4998,8 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
     facets.Reserve(count, 0);
     codes = CM2Model::s_collisionCodes.m_data;
 
-    for (uint32_t i = 0; i < data->m_collisionFaceNormals.count; i++) {
-        uint16_t* indices = &data->m_collisionIndices[i * 3];
+    for (uint32_t i = 0; i < data->collisionFaceNormals.count; i++) {
+        uint16_t* indices = &data->collisionIndices[i * 3];
 
         if (codes[indices[1]] & codes[indices[2]] & codes[indices[0]]) {
             continue;
@@ -5010,7 +5010,7 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
         facet->v[1] = CM2Model::s_collisionPositions.m_data[indices[1]];
         facet->v[2] = CM2Model::s_collisionPositions.m_data[indices[2]];
 
-        C3Vector& normal = data->m_collisionFaceNormals[i];
+        C3Vector& normal = data->collisionFaceNormals[i];
         facet->plane.n.x = normal.y * rotation.b0 + normal.z * rotation.c0 + normal.x * rotation.a0;
         facet->plane.n.y = normal.z * rotation.c1 + normal.x * rotation.a1 + normal.y * rotation.b1;
         facet->plane.n.z = normal.x * rotation.a2 + normal.y * rotation.b2 + normal.z * rotation.c2;
@@ -5039,7 +5039,7 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
         this->m_frameOfReference = parent->m_frameOfReference;
     }
 
-    if (data->m_flags & M2Data::FLAGS::LOCAL_TINT_ONLY) {
+    if (data->flags & M2Data::FLAGS::LOCAL_TINT_ONLY) {
         this->m_effectiveAlpha = this->m_fadeAlpha;
         this->m_diffuseColor.x = this->m_diffuseTintR;
         this->m_diffuseColor.y = this->m_diffuseTintG;
@@ -5073,8 +5073,8 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
         }
     }
 
-    for (uint32_t i = 0; i < data->m_loops.count; i++) {
-        uint32_t length = data->m_loops[i].m_length;
+    for (uint32_t i = 0; i < data->loops.count; i++) {
+        uint32_t length = data->loops[i].m_length;
         uint32_t time = 0;
 
         if (length) {
@@ -5111,152 +5111,152 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
         M2ModelBone* bone = &this->m_bones[boneIndex];
         M2CompBone* shared = &data->bones[boneIndex];
 
-        if (bone->m_sequence.m_sequenceIndex != 0xFFFF) {
+        if (bone->sequence.m_sequenceIndex != 0xFFFF) {
             if (this->m_lastAnimTime) {
-                bone->m_sequence.m_startTime += delta;
-                bone->m_sequence.m_endTime += delta;
+                bone->sequence.m_startTime += delta;
+                bone->sequence.m_endTime += delta;
             }
 
             uint32_t now = this->m_scene->m_time;
-            M2Sequence* sequence = &data->m_sequences[bone->m_sequence.m_sequenceIndex];
+            M2Sequence* sequence = &data->sequences[bone->sequence.m_sequenceIndex];
             uint32_t time;
 
-            if ((sequence->flags & M2Sequence::FLAGS::NON_LOOPING) && static_cast<int32_t>(bone->m_sequence.m_endTime - now) <= 0) {
-                int32_t elapsed = bone->m_sequence.m_endTime - bone->m_sequence.m_startTime;
-                int32_t current = static_cast<int32_t>(elapsed * bone->m_sequence.m_speed) + bone->m_sequence.m_startOffset;
+            if ((sequence->flags & M2Sequence::FLAGS::NON_LOOPING) && static_cast<int32_t>(bone->sequence.m_endTime - now) <= 0) {
+                int32_t elapsed = bone->sequence.m_endTime - bone->sequence.m_startTime;
+                int32_t current = static_cast<int32_t>(elapsed * bone->sequence.m_speed) + bone->sequence.m_startOffset;
 
                 if (current < 0) {
                     time = 0;
-                } else if (static_cast<uint32_t>(current) > sequence->m_duration) {
-                    time = sequence->m_duration;
+                } else if (static_cast<uint32_t>(current) > sequence->duration) {
+                    time = sequence->duration;
                 } else {
                     time = current;
                 }
             } else {
-                if ((sequence->flags & M2Sequence::FLAGS::NON_LOOPING) && static_cast<int32_t>(bone->m_sequence.m_startTime - now) > 0) {
-                    now = bone->m_sequence.m_startTime;
+                if ((sequence->flags & M2Sequence::FLAGS::NON_LOOPING) && static_cast<int32_t>(bone->sequence.m_startTime - now) > 0) {
+                    now = bone->sequence.m_startTime;
                 }
 
-                uint32_t duration = sequence->m_duration;
+                uint32_t duration = sequence->duration;
                 time = 0;
 
                 if (duration) {
-                    int32_t elapsed = now - bone->m_sequence.m_startTime;
-                    time = static_cast<uint32_t>(static_cast<int32_t>(elapsed * bone->m_sequence.m_speed) + bone->m_sequence.m_startOffset) % duration;
+                    int32_t elapsed = now - bone->sequence.m_startTime;
+                    time = static_cast<uint32_t>(static_cast<int32_t>(elapsed * bone->sequence.m_speed) + bone->sequence.m_startOffset) % duration;
                 }
             }
 
-            bone->m_sequence.m_currentTime = time;
-            bone->m_sequence.m_animIndex = bone->m_sequence.m_sequenceIndex;
-            bone->m_sequence.m_sourceBoneIndex = boneIndex;
+            bone->sequence.m_currentTime = time;
+            bone->sequence.m_animIndex = bone->sequence.m_sequenceIndex;
+            bone->sequence.m_sourceBoneIndex = boneIndex;
         } else {
             uint16_t parentIndex = shared->parentIndex;
 
             if (parentIndex >= data->bones.count) {
                 if (boneIndex) {
-                    bone->m_sequence.m_currentTime = this->m_bones->m_sequence.m_currentTime;
-                    bone->m_sequence.m_animIndex = this->m_bones->m_sequence.m_animIndex;
-                    bone->m_sequence.m_sourceBoneIndex = this->m_bones->m_sequence.m_sourceBoneIndex;
+                    bone->sequence.m_currentTime = this->m_bones->sequence.m_currentTime;
+                    bone->sequence.m_animIndex = this->m_bones->sequence.m_animIndex;
+                    bone->sequence.m_sourceBoneIndex = this->m_bones->sequence.m_sourceBoneIndex;
                 } else {
                     STORM_ASSERT(0);
                 }
             } else {
                 M2ModelBone* parentBone = &this->m_bones[parentIndex];
-                bone->m_sequence.m_currentTime = parentBone->m_sequence.m_currentTime;
-                bone->m_sequence.m_animIndex = parentBone->m_sequence.m_animIndex;
-                bone->m_sequence.m_sourceBoneIndex = parentBone->m_sequence.m_sourceBoneIndex;
+                bone->sequence.m_currentTime = parentBone->sequence.m_currentTime;
+                bone->sequence.m_animIndex = parentBone->sequence.m_animIndex;
+                bone->sequence.m_sourceBoneIndex = parentBone->sequence.m_sourceBoneIndex;
             }
         }
 
-        if (bone->m_secondarySequence.m_sequenceIndex == 0xFFFF) {
+        if (bone->secondarySequence.m_sequenceIndex == 0xFFFF) {
             uint16_t parentIndex = shared->parentIndex;
 
             if (parentIndex >= data->bones.count) {
                 if (!boneIndex) {
-                    bone->m_secondarySequence.m_currentTime = bone->m_sequence.m_currentTime;
-                    bone->m_secondarySequence.m_animIndex = bone->m_sequence.m_animIndex;
+                    bone->secondarySequence.m_currentTime = bone->sequence.m_currentTime;
+                    bone->secondarySequence.m_animIndex = bone->sequence.m_animIndex;
                 } else {
-                    bone->m_secondarySequence.m_currentTime = this->m_bones->m_secondarySequence.m_currentTime;
-                    bone->m_secondarySequence.m_animIndex = this->m_bones->m_secondarySequence.m_animIndex;
+                    bone->secondarySequence.m_currentTime = this->m_bones->secondarySequence.m_currentTime;
+                    bone->secondarySequence.m_animIndex = this->m_bones->secondarySequence.m_animIndex;
                 }
             } else {
                 M2ModelBone* parentBone = &this->m_bones[parentIndex];
-                bone->m_secondarySequence.m_currentTime = parentBone->m_secondarySequence.m_currentTime;
-                bone->m_secondarySequence.m_animIndex = parentBone->m_secondarySequence.m_animIndex;
+                bone->secondarySequence.m_currentTime = parentBone->secondarySequence.m_currentTime;
+                bone->secondarySequence.m_animIndex = parentBone->secondarySequence.m_animIndex;
             }
         } else {
             if (this->m_lastAnimTime) {
-                bone->m_secondarySequence.m_startTime += delta;
-                bone->m_secondarySequence.m_endTime += delta;
+                bone->secondarySequence.m_startTime += delta;
+                bone->secondarySequence.m_endTime += delta;
             }
 
-            M2Sequence* sequence = &data->m_sequences[bone->m_secondarySequence.m_sequenceIndex];
+            M2Sequence* sequence = &data->sequences[bone->secondarySequence.m_sequenceIndex];
             uint32_t now = this->m_scene->m_time;
             uint32_t time;
 
-            if ((sequence->flags & M2Sequence::FLAGS::SECONDARY_NON_LOOPING) && static_cast<int32_t>(bone->m_secondarySequence.m_endTime - now) <= 0) {
-                int32_t elapsed = bone->m_secondarySequence.m_endTime - bone->m_secondarySequence.m_startTime;
-                int32_t current = static_cast<int32_t>(elapsed * bone->m_secondarySequence.m_speed) + bone->m_secondarySequence.m_startOffset;
+            if ((sequence->flags & M2Sequence::FLAGS::SECONDARY_NON_LOOPING) && static_cast<int32_t>(bone->secondarySequence.m_endTime - now) <= 0) {
+                int32_t elapsed = bone->secondarySequence.m_endTime - bone->secondarySequence.m_startTime;
+                int32_t current = static_cast<int32_t>(elapsed * bone->secondarySequence.m_speed) + bone->secondarySequence.m_startOffset;
 
                 if (current < 0) {
                     time = 0;
-                } else if (static_cast<uint32_t>(current) > sequence->m_duration) {
-                    time = sequence->m_duration;
+                } else if (static_cast<uint32_t>(current) > sequence->duration) {
+                    time = sequence->duration;
                 } else {
                     time = current;
                 }
             } else {
-                if ((sequence->flags & M2Sequence::FLAGS::SECONDARY_NON_LOOPING) && static_cast<int32_t>(bone->m_secondarySequence.m_startTime - now) > 0) {
-                    now = bone->m_secondarySequence.m_startTime;
+                if ((sequence->flags & M2Sequence::FLAGS::SECONDARY_NON_LOOPING) && static_cast<int32_t>(bone->secondarySequence.m_startTime - now) > 0) {
+                    now = bone->secondarySequence.m_startTime;
                 }
 
-                uint32_t duration = sequence->m_duration;
+                uint32_t duration = sequence->duration;
                 time = 0;
 
                 if (duration) {
-                    int32_t elapsed = now - bone->m_secondarySequence.m_startTime;
-                    time = static_cast<uint32_t>(static_cast<int32_t>(elapsed * bone->m_secondarySequence.m_speed) + bone->m_secondarySequence.m_startOffset) % duration;
+                    int32_t elapsed = now - bone->secondarySequence.m_startTime;
+                    time = static_cast<uint32_t>(static_cast<int32_t>(elapsed * bone->secondarySequence.m_speed) + bone->secondarySequence.m_startOffset) % duration;
                 }
             }
 
-            bone->m_secondarySequence.m_currentTime = time;
-            bone->m_secondarySequence.m_animIndex = bone->m_secondarySequence.m_sequenceIndex;
+            bone->secondarySequence.m_currentTime = time;
+            bone->secondarySequence.m_animIndex = bone->secondarySequence.m_sequenceIndex;
 
-            if (static_cast<int32_t>(this->m_scene->m_time - bone->m_blendEndTime) >= 0) {
-                bone->m_secondarySequence.m_sequenceIndex = 0xFFFF;
+            if (static_cast<int32_t>(this->m_scene->m_time - bone->blendEndTime) >= 0) {
+                bone->secondarySequence.m_sequenceIndex = 0xFFFF;
             }
         }
 
-        if (bone->m_sequence.m_sequenceIndex == 0xFFFF && bone->m_secondarySequence.m_sequenceIndex == 0xFFFF) {
+        if (bone->sequence.m_sequenceIndex == 0xFFFF && bone->secondarySequence.m_sequenceIndex == 0xFFFF) {
             uint16_t parentIndex = shared->parentIndex;
 
             if (parentIndex < data->bones.count) {
-                bone->m_blendFactor = this->m_bones[parentIndex].m_blendFactor;
+                bone->blendFactor = this->m_bones[parentIndex].blendFactor;
             } else if (boneIndex) {
-                bone->m_blendFactor = this->m_bones->m_blendFactor;
+                bone->blendFactor = this->m_bones->blendFactor;
             } else {
-                bone->m_blendFactor = 0.0f;
+                bone->blendFactor = 0.0f;
             }
         } else {
-            int32_t remaining = bone->m_blendEndTime - this->m_scene->m_time;
+            int32_t remaining = bone->blendEndTime - this->m_scene->m_time;
 
-            if (remaining <= 0 || (bone->m_sequence.m_currentTime == bone->m_secondarySequence.m_currentTime && bone->m_sequence.m_animIndex == bone->m_secondarySequence.m_animIndex)) {
-                bone->m_blendFactor = 0.0f;
+            if (remaining <= 0 || (bone->sequence.m_currentTime == bone->secondarySequence.m_currentTime && bone->sequence.m_animIndex == bone->secondarySequence.m_animIndex)) {
+                bone->blendFactor = 0.0f;
             } else {
-                float t = remaining * bone->m_invBlendDuration;
+                float t = remaining * bone->invBlendDuration;
 
                 if (t < 0.0f) {
-                    bone->m_blendFactor = 0.0f * bone->m_blendWeightMax;
+                    bone->blendFactor = 0.0f * bone->blendWeightMax;
                 } else if (t <= 1.0f) {
-                    bone->m_blendFactor = t * ((3.0f - (t + t)) * t) * bone->m_blendWeightMax;
+                    bone->blendFactor = t * ((3.0f - (t + t)) * t) * bone->blendWeightMax;
                 } else {
-                    bone->m_blendFactor = 1.0f * bone->m_blendWeightMax;
+                    bone->blendFactor = 1.0f * bone->blendWeightMax;
                 }
             }
         }
 
         uint16_t parentIndex = shared->parentIndex;
-        uint32_t boneFlags = shared->m_flags | bone->m_flags;
+        uint32_t boneFlags = shared->flags | bone->flags;
         const C44Matrix* parentMatrix;
 
         if (parentIndex == 0xFFFF) {
@@ -5268,7 +5268,7 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
             if (boneFlags & M2CompBone::FLAGS::PARENT_OVERRIDE_MASK) {
                 parentTransform = this->m_boneMatrices[parentIndex];
                 parentMatrix = &parentTransform;
-                C3Vector pivot = shared->m_pivot * parentTransform;
+                C3Vector pivot = shared->pivot * parentTransform;
                 C3Vector& rowA = *reinterpret_cast<C3Vector*>(&parentTransform.a0);
                 C3Vector& rowB = *reinterpret_cast<C3Vector*>(&parentTransform.b0);
                 C3Vector& rowC = *reinterpret_cast<C3Vector*>(&parentTransform.c0);
@@ -5332,7 +5332,7 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                     parentTransform.d1 = world.d1;
                     parentTransform.d2 = world.d2;
                 } else {
-                    const C3Vector& p = shared->m_pivot;
+                    const C3Vector& p = shared->pivot;
                     float y = p.y * parentTransform.b1 + p.x * parentTransform.a1 + p.z * parentTransform.c1;
                     float z = p.y * parentTransform.b2 + p.x * parentTransform.a2 + p.z * parentTransform.c2;
                     parentTransform.d0 = pivot.x - (p.y * parentTransform.b0 + p.z * parentTransform.c0 + parentTransform.a0 * p.x);
@@ -5346,57 +5346,57 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
         C44Matrix& boneMatrix = this->m_boneMatrices[boneIndex];
 
         if (animated) {
-            if (shared->m_rotationTrack.m_sequenceTimes.count) {
-                uint32_t count = shared->m_rotationTrack.m_sequenceTimes.count;
+            if (shared->rotationTrack.m_sequenceTimes.count) {
+                uint32_t count = shared->rotationTrack.m_sequenceTimes.count;
 
-                if (count > 1 || (count == 1 && shared->m_rotationTrack.m_sequenceTimes[0].count > this->m_uint90)) {
+                if (count > 1 || (count == 1 && shared->rotationTrack.m_sequenceTimes[0].count > this->m_uint90)) {
                     C4Quaternion rotation;
                     rotation.x = 0.0f;
                     rotation.y = 0.0f;
                     rotation.z = 0.0f;
                     rotation.w = 1.0f;
-                    M2AnimateTrack<M2CompQuat, C4Quaternion>(this, bone, shared->m_rotationTrack, bone->m_rotation, rotation);
+                    M2AnimateTrack<M2CompQuat, C4Quaternion>(this, bone, shared->rotationTrack, bone->rotation, rotation);
                 }
 
-                local = C44Matrix(bone->m_rotation.m_currentValue);
+                local = C44Matrix(bone->rotation.m_currentValue);
             } else {
                 local.Identity();
             }
 
-            if (shared->m_scaleTrack.m_sequenceTimes.count) {
-                uint32_t count = shared->m_scaleTrack.m_sequenceTimes.count;
+            if (shared->scaleTrack.m_sequenceTimes.count) {
+                uint32_t count = shared->scaleTrack.m_sequenceTimes.count;
 
-                if (count > 1 || (count == 1 && shared->m_scaleTrack.m_sequenceTimes[0].count > this->m_uint90)) {
+                if (count > 1 || (count == 1 && shared->scaleTrack.m_sequenceTimes[0].count > this->m_uint90)) {
                     C3Vector one(1.0f, 1.0f, 1.0f);
-                    M2AnimateTrack<C3Vector, C3Vector>(this, bone, shared->m_scaleTrack, bone->m_scale, one);
+                    M2AnimateTrack<C3Vector, C3Vector>(this, bone, shared->scaleTrack, bone->scale, one);
                 }
 
-                local.Scale(bone->m_scale.m_currentValue);
+                local.Scale(bone->scale.m_currentValue);
             }
 
-            if ((boneFlags & M2CompBone::FLAGS::PROCEDURAL_TRANSFORM) && bone->m_proceduralTransform) {
-                local *= *bone->m_proceduralTransform;
+            if ((boneFlags & M2CompBone::FLAGS::PROCEDURAL_TRANSFORM) && bone->proceduralTransform) {
+                local *= *bone->proceduralTransform;
             }
 
-            C3Vector offset = shared->m_pivot;
+            C3Vector offset = shared->pivot;
 
-            if (shared->m_translationTrack.m_sequenceTimes.count) {
-                uint32_t count = shared->m_translationTrack.m_sequenceTimes.count;
+            if (shared->translationTrack.m_sequenceTimes.count) {
+                uint32_t count = shared->translationTrack.m_sequenceTimes.count;
 
-                if (count > 1 || (count == 1 && shared->m_translationTrack.m_sequenceTimes[0].count > this->m_uint90)) {
+                if (count > 1 || (count == 1 && shared->translationTrack.m_sequenceTimes[0].count > this->m_uint90)) {
                     C3Vector zero(0.0f, 0.0f, 0.0f);
-                    M2AnimateTrack<C3Vector, C3Vector>(this, bone, shared->m_translationTrack, bone->m_translation, zero);
+                    M2AnimateTrack<C3Vector, C3Vector>(this, bone, shared->translationTrack, bone->translation, zero);
                 }
 
-                offset.x = offset.x + bone->m_translation.m_currentValue.x;
-                offset.y = bone->m_translation.m_currentValue.y + offset.y;
-                offset.z = bone->m_translation.m_currentValue.z + offset.z;
+                offset.x = offset.x + bone->translation.m_currentValue.x;
+                offset.y = bone->translation.m_currentValue.y + offset.y;
+                offset.z = bone->translation.m_currentValue.z + offset.z;
             }
 
             local.d0 = offset.x + local.d0;
             local.d1 = offset.y + local.d1;
             local.d2 = offset.z + local.d2;
-            local.Translate(C3Vector(-shared->m_pivot.x, -shared->m_pivot.y, -shared->m_pivot.z));
+            local.Translate(C3Vector(-shared->pivot.x, -shared->pivot.y, -shared->pivot.z));
             boneMatrix = local * *parentMatrix;
         } else {
             boneMatrix = *parentMatrix;
@@ -5411,7 +5411,7 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
             scale.x = sqrtf(boneMatrix.a0 * boneMatrix.a0 + boneMatrix.a1 * boneMatrix.a1 + boneMatrix.a2 * boneMatrix.a2);
             scale.y = sqrtf(boneMatrix.b2 * boneMatrix.b2 + boneMatrix.b1 * boneMatrix.b1 + boneMatrix.b0 * boneMatrix.b0);
             scale.z = sqrtf(boneMatrix.c2 * boneMatrix.c2 + boneMatrix.c1 * boneMatrix.c1 + boneMatrix.c0 * boneMatrix.c0);
-            const C3Vector& p = shared->m_pivot;
+            const C3Vector& p = shared->pivot;
             C3Vector pivot = p * boneMatrix;
 
             switch (billboard) {
@@ -5503,8 +5503,8 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
         }
     }
 
-    for (uint32_t i = 0; i < data->m_colors.count; i++) {
-        M2Color* colorData = &data->m_colors[i];
+    for (uint32_t i = 0; i < data->colors.count; i++) {
+        M2Color* colorData = &data->colors[i];
         M2ModelColor* color = &this->m_colors[i];
         uint32_t count = colorData->m_color.m_sequenceTimes.count;
 
@@ -5521,8 +5521,8 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
         }
     }
 
-    for (uint32_t i = 0; i < data->m_textureWeights.count; i++) {
-        M2TextureWeight* weight = &data->m_textureWeights[i];
+    for (uint32_t i = 0; i < data->textureWeights.count; i++) {
+        M2TextureWeight* weight = &data->textureWeights[i];
         uint32_t count = weight->m_weight.m_sequenceTimes.count;
 
         if (count > 1 || (count == 1 && weight->m_weight.m_sequenceTimes[0].count > this->m_uint90)) {
@@ -5531,7 +5531,7 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
         }
     }
 
-    if (data->m_textureTransforms.count) {
+    if (data->textureTransforms.count) {
         this->AnimateTextureTransformsMT();
     }
 
@@ -5612,8 +5612,8 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
         }
     }
 
-    for (uint32_t i = 0; i < data->m_ribbons.count; i++) {
-        M2Ribbon* ribbonData = &data->m_ribbons[i];
+    for (uint32_t i = 0; i < data->ribbons.count; i++) {
+        M2Ribbon* ribbonData = &data->ribbons[i];
         M2ModelRibbon* ribbon = &this->m_ribbons[i];
         uint32_t count = ribbonData->m_visibilityTrack.m_sequenceTimes.count;
 
@@ -5709,13 +5709,13 @@ void CM2Model::AnimateParticleST(float deltaTime, uint32_t index) {
         uint32_t count = particleData->m_speedTrack.m_sequenceTimes.count;
 
         if (count > 1 || (count == 1 && particleData->m_speedTrack.m_sequenceTimes[0].count > this->m_uint90)) {
-            emitter->m_particle.m_speed = particle->m_speedTrack.m_currentValue;
+            emitter->m_particle.speed = particle->m_speedTrack.m_currentValue;
         }
 
         count = particleData->m_variationTrack.m_sequenceTimes.count;
 
         if (count > 1 || (count == 1 && particleData->m_variationTrack.m_sequenceTimes[0].count > this->m_uint90)) {
-            emitter->m_particle.m_variation = particle->m_variationTrack.m_currentValue;
+            emitter->m_particle.variation = particle->m_variationTrack.m_currentValue;
         }
 
         count = particleData->m_latitudeTrack.m_sequenceTimes.count;
@@ -5733,13 +5733,13 @@ void CM2Model::AnimateParticleST(float deltaTime, uint32_t index) {
         count = particleData->m_gravityTrack.m_sequenceTimes.count;
 
         if (count > 1 || (count == 1 && particleData->m_gravityTrack.m_sequenceTimes[0].count > this->m_uint90)) {
-            emitter->m_particle.m_gravity = particle->m_gravityTrack.m_currentValue;
+            emitter->m_particle.gravity = particle->m_gravityTrack.m_currentValue;
         }
 
         count = particleData->m_lifeTrack.m_sequenceTimes.count;
 
         if (count > 1 || (count == 1 && particleData->m_lifeTrack.m_sequenceTimes[0].count > this->m_uint90)) {
-            emitter->m_particle.m_life = particle->m_lifeTrack.m_currentValue;
+            emitter->m_particle.life = particle->m_lifeTrack.m_currentValue;
         }
 
         count = particleData->m_widthTrack.m_sequenceTimes.count;
@@ -5838,7 +5838,7 @@ void CM2Model::Animate() {
         if ((parent->m_runtimeFlags & M2_FLAGS::M2_INITIALIZED) && parent->m_frameStamp == scene->m_frameStamp && this->m_attachmentIndex != 0xFFFF) {
             M2Attachment* attachment = &parent->m_shared->m_data->attachments[this->m_attachmentIndex];
             matrix = parent->m_boneMatrices[attachment->boneIndex];
-            C3Vector position = attachment->m_position;
+            C3Vector position = attachment->position;
             matrix.Translate(position);
             transform = &matrix;
         }
@@ -5884,12 +5884,12 @@ uint32_t CM2Model::ProcessEventCallbacks(uint32_t boneIndex, uint32_t sequenceIn
     M2Data* data = this->m_shared->m_data;
     M2ModelBone* bone = &this->m_bones[boneIndex];
 
-    if (data->m_sequences[sequenceIndex].flags & M2Sequence::FLAGS::NON_LOOPING) {
+    if (data->sequences[sequenceIndex].flags & M2Sequence::FLAGS::NON_LOOPING) {
         period = 0;
     }
 
-    for (uint32_t i = 0; i < data->m_events.count; i++) {
-        M2Event* event = &data->m_events[i];
+    for (uint32_t i = 0; i < data->events.count; i++) {
+        M2Event* event = &data->events[i];
 
         if (!event->m_enabled.m_sequenceTimes.count) {
             continue;
@@ -5924,8 +5924,8 @@ uint32_t CM2Model::ProcessEventCallbacks(uint32_t boneIndex, uint32_t sequenceIn
 
         do {
             for (uint32_t k = 0; k < count; k++) {
-                int32_t key = (*times)[k] - bone->m_sequence.m_startOffset;
-                uint32_t time = offset + bone->m_sequence.m_startTime + static_cast<int32_t>(key * bone->m_sequence.m_invSpeed);
+                int32_t key = (*times)[k] - bone->sequence.m_startOffset;
+                uint32_t time = offset + bone->sequence.m_startTime + static_cast<int32_t>(key * bone->sequence.m_invSpeed);
 
                 if (static_cast<int32_t>(time - startTime) > 0 && static_cast<int32_t>(time - endTime) <= 0) {
                     if (time != endTime) {
@@ -5942,7 +5942,7 @@ uint32_t CM2Model::ProcessEventCallbacks(uint32_t boneIndex, uint32_t sequenceIn
 
                         if (entry) {
                             STORM_ASSERT(event->m_eventId != static_cast<uint32_t>(0xffffffff)); // 12213: "eventId != ((uint32) 0xffffffff)"
-                            entry->m_boneId = data->bones[event->m_bone].m_boneId;
+                            entry->m_boneId = data->bones[event->m_bone].boneId;
                             entry->m_callback = reinterpret_cast<void*>(this->m_eventCallback);
                             entry->m_value = event->m_data;
                             entry->m_id = event->m_eventId;
@@ -5959,7 +5959,7 @@ uint32_t CM2Model::ProcessEventCallbacks(uint32_t boneIndex, uint32_t sequenceIn
             }
 
             offset += period;
-        } while (period && static_cast<int32_t>(offset + bone->m_sequence.m_startTime - endTime) <= 0);
+        } while (period && static_cast<int32_t>(offset + bone->sequence.m_startTime - endTime) <= 0);
     }
 
     return endTime;
@@ -5972,7 +5972,7 @@ C3Vector CM2Model::GetAttachmentPosition(uint32_t id) {
 
     M2Data* data = this->m_shared->m_data;
     uint16_t boneIdx = 0xFFFF;
-    uint16_t index = id < data->m_attachmentIndicesById.count ? data->m_attachmentIndicesById[id] : 0xFFFF;
+    uint16_t index = id < data->attachmentIndicesById.count ? data->attachmentIndicesById[id] : 0xFFFF;
 
     if (index < data->attachments.count) {
         boneIdx = data->attachments[index].boneIndex;
@@ -5985,7 +5985,7 @@ C3Vector CM2Model::GetAttachmentPosition(uint32_t id) {
     STORM_ASSERT(attachment->boneIndex < data->bones.count);
     STORM_ASSERT(m_scene);
 
-    return attachment->m_position * this->m_boneMatrices[boneIdx] * this->m_scene->m_viewInv;
+    return attachment->position * this->m_boneMatrices[boneIdx] * this->m_scene->m_viewInv;
 }
 
 // VERIFY: 726b46b5 manual
@@ -5995,7 +5995,7 @@ C44Matrix CM2Model::GetAttachmentWorldTransform(uint32_t id) {
 
     M2Data* data = this->m_shared->m_data;
     uint16_t bone = 0xFFFF;
-    uint16_t attachmentIndex = id < data->m_attachmentIndicesById.count ? data->m_attachmentIndicesById[id] : 0xFFFF;
+    uint16_t attachmentIndex = id < data->attachmentIndicesById.count ? data->attachmentIndicesById[id] : 0xFFFF;
 
     if (attachmentIndex < data->attachments.count) {
         bone = data->attachments[attachmentIndex].boneIndex;
@@ -6011,7 +6011,7 @@ C44Matrix CM2Model::GetAttachmentWorldTransform(uint32_t id) {
         M2Attachment* attachment = &data->attachments[attachmentIndex];
         STORM_ASSERT(attachmentIndex < data->attachments.count);
         transform = this->m_boneMatrices[bone];
-        transform.Translate(attachment->m_position);
+        transform.Translate(attachment->position);
     }
 
     transform *= this->m_scene->m_viewInv;
@@ -6025,7 +6025,7 @@ float CM2Model::GetAttachmentWorldScale(uint32_t id) {
 
     M2Data* data = this->m_shared->m_data;
     uint16_t bone = 0xFFFF;
-    uint16_t attachmentIndex = id < data->m_attachmentIndicesById.count ? data->m_attachmentIndicesById[id] : 0xFFFF;
+    uint16_t attachmentIndex = id < data->attachmentIndicesById.count ? data->attachmentIndicesById[id] : 0xFFFF;
 
     if (attachmentIndex < data->attachments.count) {
         bone = data->attachments[attachmentIndex].boneIndex;
@@ -6069,7 +6069,7 @@ void CM2Model::AttachToParent(CM2Model* parent, uint32_t id, const C3Vector* pos
 
     if (parent->m_runtimeFlags & M2_FLAGS::M2_INITIALIZED) {
         M2Data* data = parent->m_shared->m_data;
-        index = id < data->m_attachmentIndicesById.count ? data->m_attachmentIndicesById[id] : 0xFFFF;
+        index = id < data->attachmentIndicesById.count ? data->attachmentIndicesById[id] : 0xFFFF;
 
         if (index == 0xFFFF && !attachToRoot) {
             return;
@@ -6178,8 +6178,8 @@ void CM2Model::AnimateSM() {
 
     M2Data* data = this->m_shared->m_data;
 
-    for (uint32_t i = 0; i < data->m_colors.count; i++) {
-        M2Color* colorData = &data->m_colors[i];
+    for (uint32_t i = 0; i < data->colors.count; i++) {
+        M2Color* colorData = &data->colors[i];
         uint32_t count = colorData->m_alpha.m_sequenceTimes.count;
 
         if (count > 1 || (count == 1 && colorData->m_alpha.m_sequenceTimes[0].count > this->m_uint90)) {
@@ -6188,8 +6188,8 @@ void CM2Model::AnimateSM() {
         }
     }
 
-    for (uint32_t i = 0; i < data->m_textureWeights.count; i++) {
-        M2TextureWeight* weight = &data->m_textureWeights[i];
+    for (uint32_t i = 0; i < data->textureWeights.count; i++) {
+        M2TextureWeight* weight = &data->textureWeights[i];
         uint32_t count = weight->m_weight.m_sequenceTimes.count;
 
         if (count > 1 || (count == 1 && weight->m_weight.m_sequenceTimes[0].count > this->m_uint90)) {
@@ -6233,7 +6233,7 @@ void CM2Model::SetupLighting() {
 void CM2Model::SetBoneSequenceDeferred(uint16_t sequenceIndex, M2Data* data, uint16_t boneIndex, uint32_t time, float speed, M2SequenceFallback fallback, int32_t blend, int32_t primary, int32_t pickRandom) {
     CM2SequencePlayBack* playback;
 
-    if (data->m_sequences[sequenceIndex].flags & M2Sequence::FLAGS::LOAD_PENDING) {
+    if (data->sequences[sequenceIndex].flags & M2Sequence::FLAGS::LOAD_PENDING) {
         uint16_t index = sequenceIndex;
 
         while (true) {
@@ -6255,7 +6255,7 @@ void CM2Model::SetBoneSequenceDeferred(uint16_t sequenceIndex, M2Data* data, uin
                 goto found;
             }
 
-            index = data->m_sequences[index].aliasNext;
+            index = data->sequences[index].aliasNext;
 
             if (index == sequenceIndex) {
                 return;
@@ -6357,15 +6357,15 @@ void CM2Model::CallSequenceCallback(M2ModelCallback* entry) {
 
     if (boneId == M2_KEY_BONE_NONE) {
         boneIndex = 0;
-    } else if (boneId < data->m_boneIndicesById.count) {
-        boneIndex = data->m_boneIndicesById[boneId];
+    } else if (boneId < data->boneIndicesById.count) {
+        boneIndex = data->boneIndicesById[boneId];
     } else {
         boneIndex = 0xFFFF;
     }
 
     M2ModelBone* bone = &this->m_bones[boneIndex];
-    uint16_t sequenceIdx = bone->m_sequence.m_sequenceIndex;
-    uint32_t startTime = bone->m_sequence.m_startTime;
+    uint16_t sequenceIdx = bone->sequence.m_sequenceIndex;
+    uint32_t startTime = bone->sequence.m_startTime;
 
     if (entry->m_args[1] != startTime || entry->m_args[0] != sequenceIdx) {
         return;
@@ -6377,10 +6377,10 @@ void CM2Model::CallSequenceCallback(M2ModelCallback* entry) {
         return;
     }
 
-    M2Sequence* sequence = &data->m_sequences[sequenceIdx];
+    M2Sequence* sequence = &data->sequences[sequenceIdx];
 
     if (sequence->flags & M2Sequence::FLAGS::NON_LOOPING) {
-        bone->m_sequence.m_finished = 1;
+        bone->sequence.m_finished = 1;
     }
 
     M2SequenceCallback callback = reinterpret_cast<M2SequenceCallback>(entry->m_callback);
@@ -6388,16 +6388,16 @@ void CM2Model::CallSequenceCallback(M2ModelCallback* entry) {
     if (callback) {
         callback(entry->m_model, entry->m_boneId, entry->m_id, entry->m_value, entry->m_time, entry->m_param);
 
-        if (startTime != bone->m_sequence.m_startTime || sequenceIdx != bone->m_sequence.m_sequenceIndex) {
+        if (startTime != bone->sequence.m_startTime || sequenceIdx != bone->sequence.m_sequenceIndex) {
             return;
         }
     }
 
-    if ((sequence->flags & M2Sequence::FLAGS::NON_LOOPING) || !bone->m_sequence.m_pickRandomVariation || (!sequence->m_variationIndex && sequence->m_variationNext == 0xFFFF)) {
+    if ((sequence->flags & M2Sequence::FLAGS::NON_LOOPING) || !bone->sequence.m_pickRandomVariation || (!sequence->variationIndex && sequence->variationNext == 0xFFFF)) {
         return;
     }
 
-    float speed = bone->m_sequence.m_speed;
+    float speed = bone->sequence.m_speed;
     M2SequenceFallback fallback;
     this->SequenceFallbackById(&fallback, entry->m_id);
     uint16_t sequenceIndex = this->FindSequenceIndex(data, fallback.m_id, 0);
@@ -6411,16 +6411,16 @@ void CM2Model::CallSequenceCallback(M2ModelCallback* entry) {
     if (fequal(speed, 1.0f)) {
         time = entry->m_time;
     } else {
-        time = static_cast<uint32_t>(entry->m_time * bone->m_sequence.m_invSpeed);
+        time = static_cast<uint32_t>(entry->m_time * bone->sequence.m_invSpeed);
     }
 
-    if (data->m_sequences[sequenceIndex].flags & M2Sequence::FLAGS::LOADED) {
-        float currentSpeed = bone->m_sequence.m_speed;
-        bone->m_sequenceId = entry->m_id;
-        bone->m_variationIndex = variation;
+    if (data->sequences[sequenceIndex].flags & M2Sequence::FLAGS::LOADED) {
+        float currentSpeed = bone->sequence.m_speed;
+        bone->sequenceId = entry->m_id;
+        bone->variationIndex = variation;
         this->SetPrimaryBoneSequence(sequenceIndex, boneIndex, fallback, time, currentSpeed, 1);
     } else if (!this->HasDeferredSequence(boneIndex, true)) {
-        this->SetBoneSequenceDeferred(sequenceIndex, data, boneIndex, time, bone->m_sequence.m_speed, fallback, 1, 1, 1);
+        this->SetBoneSequenceDeferred(sequenceIndex, data, boneIndex, time, bone->sequence.m_speed, fallback, 1, 1, 1);
     }
 }
 
@@ -6470,17 +6470,17 @@ int32_t CM2Model::ProcessCallbacks() {
         while (boneIndex != 0xFFFF) {
             M2ModelBone* bone = &this->m_bones[boneIndex];
 
-            if (!bone->m_sequence.m_finished) {
-                float speed = fabsf(bone->m_sequence.m_invSpeed);
-                uint16_t sequenceIndex = bone->m_sequence.m_sequenceIndex;
+            if (!bone->sequence.m_finished) {
+                float speed = fabsf(bone->sequence.m_invSpeed);
+                uint16_t sequenceIndex = bone->sequence.m_sequenceIndex;
                 STORM_ASSERT(static_cast<uint16_t>(0xffff) != sequenceIndex); // 12213: "((uint16) 0xffff) != sequenceIndex"
-                M2Sequence* sequence = &data->m_sequences[sequenceIndex];
+                M2Sequence* sequence = &data->sequences[sequenceIndex];
                 uint32_t duration;
 
                 if (fabsf(speed - 1.0f) >= 0.00000023841858f) {
-                    duration = static_cast<uint32_t>(speed * sequence->m_duration);
+                    duration = static_cast<uint32_t>(speed * sequence->duration);
                 } else {
-                    duration = sequence->m_duration;
+                    duration = sequence->duration;
                 }
 
                 if (duration) {
@@ -6489,19 +6489,19 @@ int32_t CM2Model::ProcessCallbacks() {
                     int32_t finished;
 
                     if (sequence->flags & M2Sequence::FLAGS::NON_LOOPING) {
-                        loopEnd = bone->m_sequence.m_endTime;
+                        loopEnd = bone->sequence.m_endTime;
                         loopStart = 0;
                         finished = static_cast<int32_t>(loopEnd - current) <= 0;
                     } else {
-                        uint32_t from = bone->m_sequence.m_startTime;
+                        uint32_t from = bone->sequence.m_startTime;
 
                         if (static_cast<int32_t>(start - from) >= 0) {
                             from = start;
                         }
 
-                        uint32_t loops = (from - bone->m_sequence.m_startTime) / duration;
+                        uint32_t loops = (from - bone->sequence.m_startTime) / duration;
                         loopStart = duration * loops;
-                        loopEnd = duration * (loops + 1) + bone->m_sequence.m_startTime - 1;
+                        loopEnd = duration * (loops + 1) + bone->sequence.m_startTime - 1;
                         finished = static_cast<int32_t>(loopEnd - start) > 0 && static_cast<int32_t>(loopEnd - current) <= 0;
                     }
 
@@ -6717,8 +6717,8 @@ void CM2Model::UnsetBoneSequence(uint32_t boneId, int32_t blend, int32_t primary
 
     if (boneId == M2_KEY_BONE_NONE) {
         boneIndex = 0;
-    } else if (boneId < data->m_boneIndicesById.count) {
-        boneIndex = data->m_boneIndicesById[boneId];
+    } else if (boneId < data->boneIndicesById.count) {
+        boneIndex = data->boneIndicesById[boneId];
     } else {
         boneIndex = 0xFFFF;
     }
@@ -6731,8 +6731,8 @@ void CM2Model::UnsetBoneSequence(uint32_t boneId, int32_t blend, int32_t primary
     M2ModelBone* bone = &this->m_bones[boneIndex];
 
     if (primary) {
-        if (bone->m_animListPrev) {
-            *bone->m_animListPrev = bone->activeNext;
+        if (bone->animListPrev) {
+            *bone->animListPrev = bone->activeNext;
         }
 
         if (bone->activeNext != 0xFFFF) {
@@ -6740,17 +6740,17 @@ void CM2Model::UnsetBoneSequence(uint32_t boneId, int32_t blend, int32_t primary
             uint32_t numBones = data->bones.count;
             STORM_ASSERT(bone->activeNext < numBones);
 #endif
-            this->m_bones[bone->activeNext].m_animListPrev = bone->m_animListPrev;
+            this->m_bones[bone->activeNext].animListPrev = bone->animListPrev;
         }
 
-        bone->m_animListPrev = nullptr;
+        bone->animListPrev = nullptr;
         bone->activeNext = 0xFFFF;
 
         if (blend) {
             float weight;
 
-            if (bone->m_secondarySequence.m_sequenceIndex != 0xFFFF) {
-                float t = (bone->m_blendEndTime - this->m_scene->m_time) * bone->m_invBlendDuration;
+            if (bone->secondarySequence.m_sequenceIndex != 0xFFFF) {
+                float t = (bone->blendEndTime - this->m_scene->m_time) * bone->invBlendDuration;
 
                 if (t < 0.0f) {
                     weight = 0.0f;
@@ -6761,31 +6761,31 @@ void CM2Model::UnsetBoneSequence(uint32_t boneId, int32_t blend, int32_t primary
                 }
             }
 
-            if (bone->m_secondarySequence.m_sequenceIndex == 0xFFFF || weight * bone->m_blendWeightMax <= 0.5f) {
-                bone->m_secondarySequence = bone->m_sequence;
-                bone->m_invBlendDuration = 0.0066666668f;
-                bone->m_blendEndTime = this->m_scene->m_time + 150;
-                bone->m_blendWeightMax = 1.0f;
+            if (bone->secondarySequence.m_sequenceIndex == 0xFFFF || weight * bone->blendWeightMax <= 0.5f) {
+                bone->secondarySequence = bone->sequence;
+                bone->invBlendDuration = 0.0066666668f;
+                bone->blendEndTime = this->m_scene->m_time + 150;
+                bone->blendWeightMax = 1.0f;
             }
         } else {
-            bone->m_secondarySequence.m_sequenceIndex = 0xFFFF;
+            bone->secondarySequence.m_sequenceIndex = 0xFFFF;
         }
 
-        bone->m_sequence.m_speed = 0.0f;
-        bone->m_sequence.m_sequenceIndex = 0xFFFF;
-        bone->m_sequence.m_invSpeed = 0.0f;
-        bone->m_sequenceId = INVALID_ANIMATION;
-        bone->m_variationIndex = 0;
-        bone->m_sequence.m_startTime = 0;
-        bone->m_sequence.m_endTime = 0;
-        bone->m_sequence.m_startOffset = 0;
+        bone->sequence.m_speed = 0.0f;
+        bone->sequence.m_sequenceIndex = 0xFFFF;
+        bone->sequence.m_invSpeed = 0.0f;
+        bone->sequenceId = INVALID_ANIMATION;
+        bone->variationIndex = 0;
+        bone->sequence.m_startTime = 0;
+        bone->sequence.m_endTime = 0;
+        bone->sequence.m_startOffset = 0;
     } else {
-        bone->m_secondarySequence.m_sequenceIndex = 0xFFFF;
-        bone->m_secondarySequence.m_speed = 0.0f;
-        bone->m_secondarySequence.m_startTime = 0;
-        bone->m_secondarySequence.m_invSpeed = 0.0f;
-        bone->m_secondarySequence.m_endTime = 0;
-        bone->m_secondarySequence.m_startOffset = 0;
+        bone->secondarySequence.m_sequenceIndex = 0xFFFF;
+        bone->secondarySequence.m_speed = 0.0f;
+        bone->secondarySequence.m_startTime = 0;
+        bone->secondarySequence.m_invSpeed = 0.0f;
+        bone->secondarySequence.m_endTime = 0;
+        bone->secondarySequence.m_startOffset = 0;
     }
 }
 
@@ -6827,8 +6827,8 @@ void CM2Model::SetBoneSequence(uint32_t boneId, uint32_t sequenceId, uint32_t va
 
     if (boneId == M2_KEY_BONE_NONE) {
         boneIndex = 0;
-    } else if (boneId < data->m_boneIndicesById.count) {
-        boneIndex = data->m_boneIndicesById[boneId];
+    } else if (boneId < data->boneIndicesById.count) {
+        boneIndex = data->boneIndicesById[boneId];
     } else {
         boneIndex = 0xFFFF;
     }
@@ -6852,16 +6852,16 @@ void CM2Model::SetBoneSequence(uint32_t boneId, uint32_t sequenceId, uint32_t va
 
     if (index == 0xFFFF) {
         pickRandom = 1;
-        uint32_t hashCount = data->m_sequenceIdxHashById.count;
+        uint32_t hashCount = data->sequenceIdxHashById.count;
 
         if (hashCount) {
             uint32_t slot = fallback.m_id % hashCount;
-            index = data->m_sequenceIdxHashById[slot];
+            index = data->sequenceIdxHashById[slot];
 
             if (index != 0xFFFF) {
-                for (uint32_t step = 1; data->m_sequences[index].m_id != fallback.m_id; step++) {
+                for (uint32_t step = 1; data->sequences[index].id != fallback.m_id; step++) {
                     slot = (slot + step * step) % hashCount;
-                    index = data->m_sequenceIdxHashById[slot];
+                    index = data->sequenceIdxHashById[slot];
 
                     if (index == 0xFFFF) {
                         break;
@@ -6869,13 +6869,13 @@ void CM2Model::SetBoneSequence(uint32_t boneId, uint32_t sequenceId, uint32_t va
                 }
             }
         } else {
-            for (index = 0; index < data->m_sequences.count; index++) {
-                if (data->m_sequences[index].m_id == fallback.m_id) {
+            for (index = 0; index < data->sequences.count; index++) {
+                if (data->sequences[index].id == fallback.m_id) {
                     break;
                 }
             }
 
-            if (index >= data->m_sequences.count) {
+            if (index >= data->sequences.count) {
                 index = 0xFFFF;
             }
         }
@@ -6885,7 +6885,7 @@ void CM2Model::SetBoneSequence(uint32_t boneId, uint32_t sequenceId, uint32_t va
         this->PickRandomSequenceVariation(&variation, &index);
     }
 
-    if (!(data->m_sequences[index].flags & M2Sequence::FLAGS::LOADED)) {
+    if (!(data->sequences[index].flags & M2Sequence::FLAGS::LOADED)) {
         this->SetBoneSequenceDeferred(index, data, boneIndex, time, speed, fallback, blend, primary, pickRandom);
         return;
     }
@@ -6898,13 +6898,13 @@ void CM2Model::SetBoneSequence(uint32_t boneId, uint32_t sequenceId, uint32_t va
     M2ModelBone* bone = &this->m_bones[boneIndex];
 
     if (primary) {
-        bone->m_sequenceId = sequenceId;
-        bone->m_variationIndex = variation;
+        bone->sequenceId = sequenceId;
+        bone->variationIndex = variation;
         this->SetPrimaryBoneSequence(index, boneIndex, fallback, time, speed, blend);
-        bone->m_sequence.m_pickRandomVariation = pickRandom;
+        bone->sequence.m_pickRandomVariation = pickRandom;
     } else {
         this->SetSecondaryBoneSequence(index, boneIndex, fallback, time, speed);
-        bone->m_secondarySequence.m_pickRandomVariation = pickRandom;
+        bone->secondarySequence.m_pickRandomVariation = pickRandom;
     }
 }
 
@@ -7046,18 +7046,18 @@ int32_t CM2Model::InitializeLoaded() {
         }
     }
 
-    uint32_t ribbonCount = data->m_ribbons.count;
-    uint32_t ribbonOffset = skin->m_skinSections.count * sizeof(uint32_t)
+    uint32_t ribbonCount = data->ribbons.count;
+    uint32_t ribbonOffset = skin->skinSections.count * sizeof(uint32_t)
         + data->textures.count * sizeof(CTexture*)
-        + data->m_loops.count * sizeof(int32_t)
+        + data->loops.count * sizeof(int32_t)
         + data->bones.count * sizeof(M2ModelBone)
         + data->particles.count * (sizeof(M2ModelParticle) + sizeof(CParticleEmitter2*))
         + data->lights.count * sizeof(M2ModelLight)
-        + data->m_textureWeights.count * sizeof(M2ModelTrack<float>)
+        + data->textureWeights.count * sizeof(M2ModelTrack<float>)
         + data->attachments.count * sizeof(M2ModelTrack<uint8_t>)
         + ribbonCount * (sizeof(M2ModelRibbon) + sizeof(CRibbonEmitter*))
-        + data->m_colors.count * sizeof(M2ModelColor)
-        + data->m_textureTransforms.count * sizeof(M2ModelTextureTransform)
+        + data->colors.count * sizeof(M2ModelColor)
+        + data->textureTransforms.count * sizeof(M2ModelTextureTransform)
         + data->cameras.count * sizeof(M2ModelCamera);
     uint32_t emitterOffset = ribbonOffset + ribbonCount * sizeof(CRibbonEmitter);
 
@@ -7078,7 +7078,7 @@ int32_t CM2Model::InitializeLoaded() {
         }
 
         for (uint32_t i = 0; i < data->bones.count; i++) {
-            this->m_bones[i].m_flags = data->bones[i].m_flags;
+            this->m_bones[i].flags = data->bones[i].flags;
         }
 
         this->m_boneMatrices = static_cast<C44Matrix*>(SIMD::AllocA16(data->bones.count * sizeof(C44Matrix), __FILE__, __LINE__));
@@ -7092,34 +7092,34 @@ int32_t CM2Model::InitializeLoaded() {
         }
     }
 
-    if (data->m_loops.count) {
+    if (data->loops.count) {
         this->m_loops = reinterpret_cast<int32_t*>(cursor);
-        cursor += data->m_loops.count * sizeof(int32_t);
+        cursor += data->loops.count * sizeof(int32_t);
 
-        for (uint32_t i = 0; i < data->m_loops.count; i++) {
+        for (uint32_t i = 0; i < data->loops.count; i++) {
             new (&this->m_loops[i]) int32_t(0);
         }
     }
 
-    if (skin->m_skinSections.count) {
+    if (skin->skinSections.count) {
         CM2Model* source = this->m_model30;
         this->m_skinSections = reinterpret_cast<uint32_t*>(cursor);
-        cursor += skin->m_skinSections.count * sizeof(uint32_t);
+        cursor += skin->skinSections.count * sizeof(uint32_t);
 
         if (source) {
-            memcpy(this->m_skinSections, source->m_skinSections, skin->m_skinSections.count * sizeof(uint32_t));
+            memcpy(this->m_skinSections, source->m_skinSections, skin->skinSections.count * sizeof(uint32_t));
         } else {
-            for (uint32_t i = 0; i < skin->m_skinSections.count; i++) {
+            for (uint32_t i = 0; i < skin->skinSections.count; i++) {
                 new (&this->m_skinSections[i]) uint32_t(1);
             }
         }
     }
 
-    if (data->m_colors.count) {
+    if (data->colors.count) {
         this->m_colors = reinterpret_cast<M2ModelColor*>(cursor);
-        cursor += data->m_colors.count * sizeof(M2ModelColor);
+        cursor += data->colors.count * sizeof(M2ModelColor);
 
-        for (uint32_t i = 0; i < data->m_colors.count; i++) {
+        for (uint32_t i = 0; i < data->colors.count; i++) {
             new (&this->m_colors[i]) M2ModelColor();
         }
     }
@@ -7134,24 +7134,24 @@ int32_t CM2Model::InitializeLoaded() {
         }
     }
 
-    if (data->m_textureWeights.count) {
+    if (data->textureWeights.count) {
         this->m_textureWeights = reinterpret_cast<M2ModelTrack<float>*>(cursor);
-        cursor += data->m_textureWeights.count * sizeof(M2ModelTrack<float>);
+        cursor += data->textureWeights.count * sizeof(M2ModelTrack<float>);
 
-        for (uint32_t i = 0; i < data->m_textureWeights.count; i++) {
+        for (uint32_t i = 0; i < data->textureWeights.count; i++) {
             new (&this->m_textureWeights[i]) M2ModelTrack<float>();
         }
     }
 
-    if (data->m_textureTransforms.count) {
+    if (data->textureTransforms.count) {
         this->m_textureTransforms = reinterpret_cast<M2ModelTextureTransform*>(cursor);
-        cursor += data->m_textureTransforms.count * sizeof(M2ModelTextureTransform);
+        cursor += data->textureTransforms.count * sizeof(M2ModelTextureTransform);
 
-        for (uint32_t i = 0; i < data->m_textureTransforms.count; i++) {
+        for (uint32_t i = 0; i < data->textureTransforms.count; i++) {
             new (&this->m_textureTransforms[i]) M2ModelTextureTransform();
         }
 
-        this->m_textureMatrices = static_cast<C44Matrix*>(SIMD::AllocA16(data->m_textureTransforms.count * sizeof(C44Matrix), __FILE__, __LINE__));
+        this->m_textureMatrices = static_cast<C44Matrix*>(SIMD::AllocA16(data->textureTransforms.count * sizeof(C44Matrix), __FILE__, __LINE__));
 
         if (!this->m_textureMatrices) {
             return 0;
@@ -7215,22 +7215,22 @@ int32_t CM2Model::InitializeLoaded() {
         }
     }
 
-    if (data->m_ribbons.count) {
+    if (data->ribbons.count) {
         this->m_ribbons = reinterpret_cast<M2ModelRibbon*>(cursor);
-        cursor += data->m_ribbons.count * sizeof(M2ModelRibbon);
+        cursor += data->ribbons.count * sizeof(M2ModelRibbon);
 
-        for (uint32_t i = 0; i < data->m_ribbons.count; i++) {
+        for (uint32_t i = 0; i < data->ribbons.count; i++) {
             new (&this->m_ribbons[i]) M2ModelRibbon();
         }
 
         this->m_ribbonEmitters = reinterpret_cast<CRibbonEmitter**>(cursor);
-        cursor += data->m_ribbons.count * sizeof(CRibbonEmitter*);
-        memset(this->m_ribbonEmitters, 0, data->m_ribbons.count * sizeof(CRibbonEmitter*));
+        cursor += data->ribbons.count * sizeof(CRibbonEmitter*);
+        memset(this->m_ribbonEmitters, 0, data->ribbons.count * sizeof(CRibbonEmitter*));
 
         uint8_t* emitterMemory = memory + ribbonOffset;
 
-        for (uint32_t i = 0; i < data->m_ribbons.count; i++) {
-            M2Ribbon* ribbonData = &data->m_ribbons[i];
+        for (uint32_t i = 0; i < data->ribbons.count; i++) {
+            M2Ribbon* ribbonData = &data->ribbons[i];
             CRibbonEmitter* emitter = new (emitterMemory) CRibbonEmitter();
             emitterMemory += sizeof(CRibbonEmitter);
             this->m_ribbonEmitters[i] = emitter;
@@ -7248,14 +7248,14 @@ int32_t CM2Model::InitializeLoaded() {
                 s_ribbonTextures.m_data[j] = this->m_shared->m_textures[textureIndex];
                 s_ribbonTextureTypes.m_data[j] = this->m_shared->m_data->textures[textureIndex].m_type;
 
-                M2Material* material = &this->m_shared->m_data->m_materials[ribbonData->m_materialIndices[j]];
+                M2Material* material = &this->m_shared->m_data->materials[ribbonData->m_materialIndices[j]];
                 CRibbonMat* ribbonMaterial = &s_ribbonMaterials.m_data[j];
-                ribbonMaterial->m_lit = !(material->m_flags & M2Material::FLAGS::UNLIT);
+                ribbonMaterial->lit = !(material->m_flags & M2Material::FLAGS::UNLIT);
                 ribbonMaterial->m_fogged = !(material->m_flags & M2Material::FLAGS::UNFOGGED);
                 ribbonMaterial->m_depthTest = !(material->m_flags & M2Material::FLAGS::NO_DEPTH_TEST);
                 ribbonMaterial->m_depthWrite = !(material->m_flags & M2Material::FLAGS::NO_DEPTH_WRITE);
                 ribbonMaterial->m_cull = !(material->m_flags & M2Material::FLAGS::TWO_SIDED);
-                ribbonMaterial->m_blendMode = s_ribbonBlendModes[material->m_blendMode];
+                ribbonMaterial->blendMode = s_ribbonBlendModes[material->m_blendMode];
             }
 
             CAaRect texCoords;
@@ -7313,14 +7313,14 @@ int32_t CM2Model::InitializeLoaded() {
                 emitter->SetEmissionRate(particleData->m_emissionRateTrack.m_sequenceKeys[0][0]);
             }
 
-            emitter->m_particle.m_emissionRateVariation = particleData->m_emissionRateVariation;
+            emitter->m_particle.emissionRateVariation = particleData->m_emissionRateVariation;
 
             if (particleData->m_speedTrack.m_sequenceKeys[0].count) {
-                emitter->m_particle.m_speed = particleData->m_speedTrack.m_sequenceKeys[0][0];
+                emitter->m_particle.speed = particleData->m_speedTrack.m_sequenceKeys[0][0];
             }
 
             if (particleData->m_variationTrack.m_sequenceKeys[0].count) {
-                emitter->m_particle.m_variation = particleData->m_variationTrack.m_sequenceKeys[0][0];
+                emitter->m_particle.variation = particleData->m_variationTrack.m_sequenceKeys[0][0];
             }
 
             if (particleData->m_latitudeTrack.m_sequenceKeys[0].count) {
@@ -7332,14 +7332,14 @@ int32_t CM2Model::InitializeLoaded() {
             }
 
             if (particleData->m_gravityTrack.m_sequenceKeys[0].count) {
-                emitter->m_particle.m_gravity = particleData->m_gravityTrack.m_sequenceKeys[0][0];
+                emitter->m_particle.gravity = particleData->m_gravityTrack.m_sequenceKeys[0][0];
             }
 
             if (particleData->m_lifeTrack.m_sequenceKeys[0].count) {
-                emitter->m_particle.m_life = particleData->m_lifeTrack.m_sequenceKeys[0][0];
+                emitter->m_particle.life = particleData->m_lifeTrack.m_sequenceKeys[0][0];
             }
 
-            emitter->m_particle.m_lifeVariation = particleData->m_lifeVariation;
+            emitter->m_particle.lifeVariation = particleData->m_lifeVariation;
 
             if (particleData->m_widthTrack.m_sequenceKeys[0].count) {
                 emitter->SetWidth(particleData->m_widthTrack.m_sequenceKeys[0][0]);
@@ -7410,48 +7410,48 @@ int32_t CM2Model::InitializeLoaded() {
             emitter->SetParticleStyle(particleFlags & M2Particle::FLAGS::HEAD, particleFlags & M2Particle::FLAGS::TAIL, particleData->m_tailLength, particleFlags & M2Particle::FLAGS::CLAMP_TAIL);
 
             CParticleMat material;
-            material.m_flags = CParticleMat::FLAGS::DEFAULT;
-            material.m_blendMode = GxBlend_Opaque;
+            material.flags = CParticleMat::FLAGS::DEFAULT;
+            material.blendMode = GxBlend_Opaque;
 
             switch (particleData->m_blendMode) {
                 case M2PARTICLEBLEND_OPAQUE:
-                    material.m_blendMode = GxBlend_Opaque;
-                    material.m_flags |= CParticleMat::FLAGS::DEPTH_WRITE;
+                    material.blendMode = GxBlend_Opaque;
+                    material.flags |= CParticleMat::FLAGS::DEPTH_WRITE;
                     break;
 
                 case M2PARTICLEBLEND_ALPHA_KEY:
-                    material.m_blendMode = GxBlend_AlphaKey;
-                    material.m_flags |= CParticleMat::FLAGS::DEPTH_WRITE;
+                    material.blendMode = GxBlend_AlphaKey;
+                    material.flags |= CParticleMat::FLAGS::DEPTH_WRITE;
                     break;
 
                 case M2PARTICLEBLEND_ALPHA:
-                    material.m_blendMode = GxBlend_Alpha;
-                    material.m_flags &= ~CParticleMat::FLAGS::DEPTH_WRITE;
+                    material.blendMode = GxBlend_Alpha;
+                    material.flags &= ~CParticleMat::FLAGS::DEPTH_WRITE;
                     break;
 
                 case M2PARTICLEBLEND_NO_ALPHA_ADD:
-                    material.m_blendMode = GxBlend_NoAlphaAdd;
-                    material.m_flags &= ~CParticleMat::FLAGS::DEPTH_WRITE;
+                    material.blendMode = GxBlend_NoAlphaAdd;
+                    material.flags &= ~CParticleMat::FLAGS::DEPTH_WRITE;
                     break;
 
                 case M2PARTICLEBLEND_ADD:
-                    material.m_blendMode = GxBlend_Add;
-                    material.m_flags &= ~CParticleMat::FLAGS::DEPTH_WRITE;
+                    material.blendMode = GxBlend_Add;
+                    material.flags &= ~CParticleMat::FLAGS::DEPTH_WRITE;
                     break;
 
                 case M2PARTICLEBLEND_MOD:
-                    material.m_blendMode = GxBlend_Mod;
-                    material.m_flags &= ~CParticleMat::FLAGS::DEPTH_WRITE;
+                    material.blendMode = GxBlend_Mod;
+                    material.flags &= ~CParticleMat::FLAGS::DEPTH_WRITE;
                     break;
 
                 case M2PARTICLEBLEND_MOD2X:
-                    material.m_blendMode = GxBlend_Mod2x;
-                    material.m_flags &= ~CParticleMat::FLAGS::DEPTH_WRITE;
+                    material.blendMode = GxBlend_Mod2x;
+                    material.flags &= ~CParticleMat::FLAGS::DEPTH_WRITE;
                     break;
             }
 
-            material.m_flags = (material.m_flags & ~CParticleMat::FLAGS::LIT) | ((particleFlags & M2Particle::FLAGS::UNLIT) ? CParticleMat::FLAGS::NONE : CParticleMat::FLAGS::LIT);
-            material.m_flags = (material.m_flags & ~CParticleMat::FLAGS::FOGGED) | ((particleFlags & M2Particle::FLAGS::UNFOGGED) ? CParticleMat::FLAGS::NONE : CParticleMat::FLAGS::FOGGED);
+            material.flags = (material.flags & ~CParticleMat::FLAGS::LIT) | ((particleFlags & M2Particle::FLAGS::UNLIT) ? CParticleMat::FLAGS::NONE : CParticleMat::FLAGS::LIT);
+            material.flags = (material.flags & ~CParticleMat::FLAGS::FOGGED) | ((particleFlags & M2Particle::FLAGS::UNFOGGED) ? CParticleMat::FLAGS::NONE : CParticleMat::FLAGS::FOGGED);
 
             if (particleFlags & M2Particle::FLAGS::SORT_PARTICLES) {
                 emitter->m_flags |= CParticleEmitter2::RUNTIME_FLAGS::SORT_PARTICLES;
@@ -7469,12 +7469,12 @@ int32_t CM2Model::InitializeLoaded() {
 
             emitter->SetMaterial(material, this->m_shared->m_textures[particleData->m_textureIndex]);
             emitter->m_particle.colorTrack = &particleData->m_colorTrack;
-            emitter->m_particle.m_scaleTrack = &particleData->m_scaleTrack;
-            emitter->m_particle.m_alphaTrack = &particleData->m_alphaTrack;
-            emitter->m_particle.m_scaleVariationX = particleData->m_scaleVariation.x;
-            emitter->m_particle.m_scaleVariationY = particleData->m_scaleVariation.y;
-            emitter->m_particle.m_headCellTrack = &particleData->m_headCellTrack;
-            emitter->m_particle.m_tailCellTrack = &particleData->m_tailCellTrack;
+            emitter->m_particle.scaleTrack = &particleData->m_scaleTrack;
+            emitter->m_particle.alphaTrack = &particleData->m_alphaTrack;
+            emitter->m_particle.scaleVariationX = particleData->m_scaleVariation.x;
+            emitter->m_particle.scaleVariationY = particleData->m_scaleVariation.y;
+            emitter->m_particle.headCellTrack = &particleData->m_headCellTrack;
+            emitter->m_particle.tailCellTrack = &particleData->m_tailCellTrack;
 
             CM2Model* source = this->m_model30;
 
@@ -7497,10 +7497,10 @@ int32_t CM2Model::InitializeLoaded() {
             emitter->m_tumbleBaseZ = particleData->m_tumble.b.z;
             emitter->m_tumbleSpanZ = particleData->m_tumble.t.z - particleData->m_tumble.b.z;
             emitter->m_drag = particleData->m_drag;
-            emitter->m_particle.m_initialSpin = particleData->m_initialSpin;
-            emitter->m_particle.m_initialSpinVariation = particleData->m_initialSpinVariation;
-            emitter->m_particle.m_spin = particleData->m_spinVariation;
-            emitter->m_particle.m_spinVariation = particleData->m_spin;
+            emitter->m_particle.initialSpin = particleData->m_initialSpin;
+            emitter->m_particle.initialSpinVariation = particleData->m_initialSpinVariation;
+            emitter->m_particle.spin = particleData->m_spinVariation;
+            emitter->m_particle.spinVariation = particleData->m_spin;
             emitter->m_windVectorX = particleData->m_windVector.x;
             emitter->m_windVectorY = particleData->m_windVector.y;
             emitter->m_windTime = particleData->m_windTime;
@@ -7550,7 +7550,7 @@ int32_t CM2Model::InitializeLoaded() {
         CM2Model* child = *link;
         uint32_t id = child->m_attachmentId;
         M2Data* current = this->m_shared->m_data;
-        uint16_t index = id < current->m_attachmentIndicesById.count ? current->m_attachmentIndicesById[id] : 0xFFFF;
+        uint16_t index = id < current->attachmentIndicesById.count ? current->attachmentIndicesById[id] : 0xFFFF;
 
         if (index != 0xFFFF || (child->m_runtimeFlags & M2_FLAGS::M2_ATTACHED_TO_ROOT)) {
             child->m_attachmentIndex = index;
@@ -7563,10 +7563,10 @@ int32_t CM2Model::InitializeLoaded() {
     CM2Shared* currentShared = this->m_shared;
     M2Data* currentData = currentShared->m_data;
 
-    if (currentData->bones.count == 1 && currentData->m_sequences.count == 1) {
-        M2CompBone::FLAGS boneFlags = currentData->bones[0].m_flags;
+    if (currentData->bones.count == 1 && currentData->sequences.count == 1) {
+        M2CompBone::FLAGS boneFlags = currentData->bones[0].flags;
 
-        if (!(boneFlags & M2CompBone::FLAGS::LOCAL_TRANSFORM_MASK) && !(boneFlags & M2CompBone::FLAGS::BILLBOARD_MASK) && !currentData->lights.count && !currentData->cameras.count && !currentData->m_ribbons.count && !currentData->particles.count && !currentData->m_colors.count) {
+        if (!(boneFlags & M2CompBone::FLAGS::LOCAL_TRANSFORM_MASK) && !(boneFlags & M2CompBone::FLAGS::BILLBOARD_MASK) && !currentData->lights.count && !currentData->cameras.count && !currentData->ribbons.count && !currentData->particles.count && !currentData->colors.count) {
             this->m_runtimeFlags |= M2_FLAGS::M2_STATIC_SINGLE_BONE_OPTIMIZED;
         }
     }
@@ -7579,10 +7579,10 @@ int32_t CM2Model::InitializeLoaded() {
 
     this->EnsureInitialized();
 
-    uint32_t sequenceId = this->HasSequence(this->m_shared->m_data, standId) ? ANIM_STAND : data->m_sequences[0].m_id;
+    uint32_t sequenceId = this->HasSequence(this->m_shared->m_data, standId) ? ANIM_STAND : data->sequences[0].id;
     this->SetBoneSequence(M2_KEY_BONE_NONE, sequenceId, M2_RANDOM_VARIATION, 0, 1.0f, 0, 1);
 
-    if (this->m_sequenceCallback || data->m_sequences.count > 1 || (this->m_eventCallback && data->m_events.count)) {
+    if (this->m_sequenceCallback || data->sequences.count > 1 || (this->m_eventCallback && data->events.count)) {
         this->m_runtimeFlags |= M2_FLAGS::M2_UNKNOWN_400000;
     }
 
@@ -7693,7 +7693,7 @@ void CM2Model::AttachToScene(CM2Scene* scene) {
         }
 
         M2SequenceFallback fallback;
-        uint32_t sequenceId = this->HasSequence(data, this->SequenceFallbackById(&fallback, ANIM_STAND)->m_id) ? ANIM_STAND : data->m_sequences[0].m_id;
+        uint32_t sequenceId = this->HasSequence(data, this->SequenceFallbackById(&fallback, ANIM_STAND)->m_id) ? ANIM_STAND : data->sequences[0].id;
         this->SetBoneSequence(M2_KEY_BONE_NONE, sequenceId, M2_RANDOM_VARIATION, 0, 1.0f, 0, 1);
     } else {
         for (CM2ModelCall* call = this->m_modelCallList; call; call = call->m_next) {
@@ -7753,7 +7753,7 @@ void CM2Model::GatherModelBatchesShadowMap(CModelBatchList& untextured, CModelBa
         }
 
         M2Data* data = this->m_shared->m_data;
-        M2Material* material = &data->m_materials[batch->m_materialIndex];
+        M2Material* material = &data->materials[batch->m_materialIndex];
 
         if ((material->m_flags & M2Material::FLAGS::NO_SHADOW_CAST) || (!(material->m_flags & M2Material::FLAGS::ALLOW_BLENDED_SHADOW_CAST) && material->m_blendMode > M2BLEND_ALPHA_KEY)) {
             continue;
@@ -7761,12 +7761,12 @@ void CM2Model::GatherModelBatchesShadowMap(CModelBatchList& untextured, CModelBa
 
         float alpha = this->m_alpha;
 
-        if (batch->m_colorIndex < data->m_colors.count) {
+        if (batch->m_colorIndex < data->colors.count) {
             alpha *= this->m_colors[batch->m_colorIndex].m_alphaTrack.m_currentValue;
         }
 
         if (batch->m_textureCount) {
-            alpha *= this->m_textureWeights[data->m_textureWeightCombos[batch->m_textureWeightComboIndex]].m_currentValue;
+            alpha *= this->m_textureWeights[data->textureWeightCombos[batch->m_textureWeightComboIndex]].m_currentValue;
         }
 
         if (alpha >= 0.55f) {
@@ -7844,7 +7844,7 @@ CAaBox CM2Model::GetBoundingBox() {
         this->WaitForLoad(nullptr);
     }
 
-    return this->m_shared->m_data->m_bounds.m_extent;
+    return this->m_shared->m_data->bounds.m_extent;
 }
 
 // VERIFY: 542067ba manual
@@ -7854,7 +7854,7 @@ CAaSphere CM2Model::GetBoundingSphere() {
         this->WaitForLoad(nullptr);
     }
 
-    const M2Bounds& bounds = this->m_shared->m_data->m_bounds;
+    const M2Bounds& bounds = this->m_shared->m_data->bounds;
     CAaSphere sphere;
     sphere.c = C3Vector((bounds.m_extent.b.x + bounds.m_extent.t.x) * 0.5f, (bounds.m_extent.b.y + bounds.m_extent.t.y) * 0.5f, (bounds.m_extent.b.z + bounds.m_extent.t.z) * 0.5f);
     sphere.r = bounds.m_radius;

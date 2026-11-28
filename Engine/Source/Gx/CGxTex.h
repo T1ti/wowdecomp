@@ -15,15 +15,15 @@ typedef void (*GxTexUserFunc)(EGxTexCommand command, uint32_t width, uint32_t he
 
 class CGxTexParms {
     public:
-    /* 0000 */ EGxTexTarget m_target;
+    /* 0000 */ EGxTexTarget target;
     /* 0004 */ uint32_t width;
     /* 0008 */ uint32_t height;
-    /* 000C */ uint32_t m_depth;
-    /* 0010 */ EGxTexFormat m_format;
-    /* 0014 */ EGxTexFormat m_dataFormat;
-    /* 0018 */ CGxTexFlags m_flags;
-    /* 001C */ void* m_userArg;
-    /* 0020 */ GxTexUserFunc m_userFunc;
+    /* 000C */ uint32_t depth;
+    /* 0010 */ EGxTexFormat format;
+    /* 0014 */ EGxTexFormat dataFormat;
+    /* 0018 */ CGxTexFlags flags;
+    /* 001C */ void* userArg;
+    /* 0020 */ GxTexUserFunc userFunc;
 };
 
 class CGxTex {

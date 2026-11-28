@@ -11,8 +11,8 @@ struct FONTHASHOBJ;
 struct HASHKEY_STR;
 
 struct FONTHASHOBJ : public CHandleObject {
-    /* 0008 */ TSHashObject<FONTHASHOBJ, HASHKEY_STR> m_hashObject;
-    /* 0020 */ CGxFont* m_font;
+    /* 0008 */ TSHashObject<FONTHASHOBJ, HASHKEY_STR> hashObject;
+    /* 0020 */ CGxFont* font;
 };
 
 #endif

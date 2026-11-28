@@ -420,8 +420,8 @@ bool CSimpleScrollFrame::GetBoundsRect(CRect& rect) {
     }
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
-        if (node->m_frame != this->m_scrollChild && node->m_frame->m_isShown) {
-            node->m_frame->GetBoundsRect(rect);
+        if (node->frame != this->m_scrollChild && node->frame->m_isShown) {
+            node->frame->GetBoundsRect(rect);
         }
     }
 

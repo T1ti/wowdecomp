@@ -223,7 +223,7 @@ class CWorldScene {
 
     static bool IsBeyondFadeDistance(const C3Vector& position, uint32_t fadeLevel);
     static Liquid::CRenderer* s_liquidRenderer;
-    static TSExplicitList<CWFrustum, offsetof(CWFrustum, m_link)> frustumFreeList;
+    static TSExplicitList<CWFrustum, offsetof(CWFrustum, link)> frustumFreeList;
     static int32_t frustumIndex;
     static C3Vector s_frustumCorners[8];
 

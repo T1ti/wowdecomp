@@ -171,47 +171,47 @@ class ARCHIVEREC {
     public:
     static bool WriteArchiveChanges(ARCHIVEREC* archive);
 
-    /* 0000 */ Blizzard::Lock::RMutex m_mutex;
-    /* 0018 */ IOUnit* m_file;
-    /* 001C */ int32_t m_priority;
-    /* 0020 */ int32_t m_id;
-    /* 0024 */ ARCHIVEREC* m_parent;
-    /* 0028 */ MPQHEADER m_header;
+    /* 0000 */ Blizzard::Lock::RMutex mutex;
+    /* 0018 */ IOUnit* file;
+    /* 001C */ int32_t priority;
+    /* 0020 */ int32_t id;
+    /* 0024 */ ARCHIVEREC* parent;
+    /* 0028 */ MPQHEADER header;
     /* 0054 */ uint32_t unused_0054;
-    /* 0058 */ int64_t m_archiveOffset;
-    /* 0060 */ int64_t m_archiveEnd;
-    /* 0068 */ int64_t m_userDataOffset;
-    /* 0070 */ uint32_t m_userDataSize;
-    /* 0074 */ uint32_t m_flags;
-    /* 0078 */ uint32_t m_sectorSize;
+    /* 0058 */ int64_t archiveOffset;
+    /* 0060 */ int64_t archiveEnd;
+    /* 0068 */ int64_t userDataOffset;
+    /* 0070 */ uint32_t userDataSize;
+    /* 0074 */ uint32_t flags;
+    /* 0078 */ uint32_t sectorsize;
     /* 007C */ uint32_t unk_007C;
-    /* 0080 */ bool m_compressedTables;
+    /* 0080 */ bool compressedTables;
     /* 0081 */ uint8_t unused_0081[3];
-    /* 0084 */ char m_name[260];
-    /* 0188 */ std::string m_directPath;
-    /* 01A4 */ BlockEntryTable* m_blockEntryTable;
-    /* 01A8 */ HashEntryTable* m_hashEntryTable;
-    /* 01AC */ std::vector<BLOCKENTRY> m_blockTable;
-    /* 01BC */ std::vector<HASHENTRY> m_hashTable;
-    /* 01CC */ std::map<Blizzard::Util::Digest<16>, uint32_t> m_blockKeys;
-    /* 01D8 */ bool m_blockKeysBuilt;
-    /* 01D9 */ bool m_tablesInitialized;
-    /* 01DA */ uint16_t m_locale;
-    /* 01DC */ uint8_t m_platform;
+    /* 0084 */ char name[260];
+    /* 0188 */ std::string directPath;
+    /* 01A4 */ BlockEntryTable* blockEntryTable;
+    /* 01A8 */ HashEntryTable* hashEntryTable;
+    /* 01AC */ std::vector<BLOCKENTRY> blocktable;
+    /* 01BC */ std::vector<HASHENTRY> hashtable;
+    /* 01CC */ std::map<Blizzard::Util::Digest<16>, uint32_t> blockKeys;
+    /* 01D8 */ bool blockKeysBuilt;
+    /* 01D9 */ bool tablesInitialized;
+    /* 01DA */ uint16_t locale;
+    /* 01DC */ uint8_t platform;
     /* 01DD */ uint8_t unused_01DD[3];
-    /* 01E0 */ uint32_t m_attributeFlags;
-    /* 01E4 */ std::vector<Blizzard::Mopaq::CompressionAlgorithm> m_compression;
+    /* 01E0 */ uint32_t attributeFlags;
+    /* 01E4 */ std::vector<Blizzard::Mopaq::CompressionAlgorithm> compression;
     /* 01F4 */ uint32_t unused_01F4;
-    /* 01F8 */ ArchiveBuffers* m_buffers;
+    /* 01F8 */ ArchiveBuffers* buffers;
     /* 01FC */ bool (*m_closeCallback)(ARCHIVEREC* archive);
     /* 0200 */ uint32_t unk_0200;
-    /* 0204 */ std::map<std::string, bool> m_listfile;
-    /* 0210 */ bool m_listfileLoaded;
+    /* 0204 */ std::map<std::string, bool> listfile;
+    /* 0210 */ bool listfileLoaded;
     /* 0211 */ uint8_t unused_0211[3];
-    /* 0214 */ int32_t m_listfileRefcount;
-    /* 0218 */ int64_t m_dataEnd;
-    /* 0220 */ Blizzard::Lock::Atomic m_internalRefs;
-    /* 0224 */ Blizzard::Lock::Atomic m_externalRefs;
+    /* 0214 */ int32_t listfileRefcount;
+    /* 0218 */ int64_t dataEnd;
+    /* 0220 */ Blizzard::Lock::Atomic internalRefs;
+    /* 0224 */ Blizzard::Lock::Atomic externalRefs;
 
     ARCHIVEREC();
     ~ARCHIVEREC();
@@ -245,8 +245,8 @@ struct FileLookup {
 
 class ArchivePtr {
     public:
-    /* 0000 */ ARCHIVEREC* m_archive;
-    /* 0004 */ bool m_locked;
+    /* 0000 */ ARCHIVEREC* archive;
+    /* 0004 */ bool locked;
     /* 0005 */ uint8_t unused_0005[3];
 
     ArchivePtr(ARCHIVEREC* archive);

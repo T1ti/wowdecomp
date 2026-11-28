@@ -61,8 +61,8 @@ class CLayoutFrame {
     };
 
     struct FRAMENODE : public TSLinkedNode<FRAMENODE> {
-        /* 0008 */ CLayoutFrame* m_frame;
-        /* 000C */ uint32_t m_dependency;
+        /* 0008 */ CLayoutFrame* frame;
+        /* 000C */ uint32_t dependency;
     };
 
     static void ResizePending();

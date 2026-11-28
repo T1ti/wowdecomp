@@ -1172,7 +1172,7 @@ int32_t CGUnit_C::ComputeMissileTrajectory(const SpellRec* spell, float* pitch, 
             rootModel->WaitForLoad(nullptr);
         }
 
-        center = rootModel->m_shared->m_data->m_collisionBounds.m_extent.Center();
+        center = rootModel->m_shared->m_data->collisionBounds.m_extent.Center();
     } else {
         center.x = 0.0f;
         center.y = 0.0f;

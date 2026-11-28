@@ -9,8 +9,8 @@ static CStatus s_errorList;
 
 // INLINED
 CStatus::STATUSENTRY::~STATUSENTRY() {
-    if (this->m_text) {
-        SMemFree(this->m_text, __FILE__, __LINE__, 0);
+    if (this->text) {
+        SMemFree(this->text, __FILE__, __LINE__, 0);
     }
 }
 
@@ -37,7 +37,7 @@ void CStatus::Add(const CStatus& source) {
     CStatus& src = const_cast<CStatus&>(source);
 
     for (STATUSENTRY* entry = src.m_statusList.Head(); entry; entry = src.m_statusList.Next(entry)) {
-        this->Add(entry->m_severity, entry->m_text);
+        this->Add(entry->severity, entry->text);
     }
 }
 
@@ -58,17 +58,17 @@ char* CStatus::GetErrorStr(char* buffer, size_t bufchars, STATUS_TYPE minSeverit
     size_t separatorchars = separator && *separator ? SStrLen(separator) : 0;
 
     for (STATUSENTRY* entry = this->m_statusList.Head(); entry; entry = this->m_statusList.Next(entry)) {
-        if (entry->m_severity < minSeverity) {
+        if (entry->severity < minSeverity) {
             continue;
         }
 
-        size_t textchars = SStrLen(entry->m_text);
+        size_t textchars = SStrLen(entry->text);
 
         if (textchars + separatorchars >= bufchars) {
             return buffer;
         }
 
-        SStrCopy(curr, entry->m_text, bufchars);
+        SStrCopy(curr, entry->text, bufchars);
         curr += textchars;
         bufchars -= textchars;
 
@@ -93,8 +93,8 @@ uint32_t CStatus::GetErrorStrLen(STATUS_TYPE minSeverity, const char* separator)
     }
 
     for (STATUSENTRY* entry = this->m_statusList.Head(); entry; entry = this->m_statusList.Next(entry)) {
-        if (entry->m_severity >= minSeverity) {
-            length += SStrLen(entry->m_text) + separatorchars;
+        if (entry->severity >= minSeverity) {
+            length += SStrLen(entry->text) + separatorchars;
         }
     }
 
@@ -135,8 +135,8 @@ void CStatus::Prepend(STATUS_TYPE severity, const char* format, ...) {
     }
 
     STATUSENTRY* entry = this->m_statusList.NewNode(TSLIST_LINK_AFTER, 0, 0);
-    entry->m_text = SStrDupA(buffer, __FILE__, __LINE__);
-    entry->m_severity = severity;
+    entry->text = SStrDupA(buffer, __FILE__, __LINE__);
+    entry->severity = severity;
 
     if (severity > this->m_highestSeverity) {
         this->m_highestSeverity = severity;
@@ -164,8 +164,8 @@ void CStatus::Add(STATUS_TYPE severity, const char* format, ...) {
     }
 
     STATUSENTRY* entry = this->m_statusList.NewNode(TSLIST_LINK_BEFORE, 0, 0);
-    entry->m_text = SStrDupA(buffer, __FILE__, __LINE__);
-    entry->m_severity = severity;
+    entry->text = SStrDupA(buffer, __FILE__, __LINE__);
+    entry->severity = severity;
 
     if (severity > this->m_highestSeverity) {
         this->m_highestSeverity = severity;

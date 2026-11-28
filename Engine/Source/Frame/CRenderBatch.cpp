@@ -92,7 +92,7 @@ CRenderBatch::CRenderBatch() {
 void CRenderBatch::QueueCallback(void (*callback)(void*), void* param) {
     RENDERCALLBACKNODE* node = this->m_callbacks.NewNode(TSLIST_LINK_BEFORE, 0, 0);
     node->m_callback = callback;
-    node->m_param = param;
+    node->param = param;
     this->m_count++;
 }
 

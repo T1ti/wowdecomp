@@ -37,18 +37,18 @@ struct GLYPHBITMAPDATA {
 };
 
 struct CHARCODEDESC : public TSHashObject<CHARCODEDESC, HASHKEY_NONE> {
-    /* 0018 */ TSLink<CHARCODEDESC> m_textureRowLink;
-    /* 0020 */ TSLink<CHARCODEDESC> m_fontGlyphLink;
-    /* 0028 */ uint32_t m_textureNumber;
-    /* 002C */ uint32_t m_rowNumber;
+    /* 0018 */ TSLink<CHARCODEDESC> textureRowLink;
+    /* 0020 */ TSLink<CHARCODEDESC> fontGlyphLink;
+    /* 0028 */ uint32_t textureNumber;
+    /* 002C */ uint32_t rowNumber;
     /* 0030 */ uint32_t glyphStartPixel;
-    /* 0034 */ uint32_t m_glyphEndPixel;
+    /* 0034 */ uint32_t glyphEndPixel;
     /* 0038 */ GLYPHBITMAPDATA bitmapData;
 
     CHARCODEDESC();
     void GenerateTextureCoords(uint32_t rowNumber, uint32_t glyphSide);
     bool ValidBlockEndPoints() const {
-        return this->glyphStartPixel <= this->m_glyphEndPixel;
+        return this->glyphStartPixel <= this->glyphEndPixel;
     }
 
     uint32_t GapToPrevious();
@@ -105,8 +105,8 @@ struct CGxStringBatch : public TSLinkedNode<CGxStringBatch> {
 };
 
 struct TEXTURECACHEROW {
-    /* 0000 */ uint32_t m_widestFreeSlot;
-    /* 0004 */ TSExplicitList<CHARCODEDESC, offsetof(CHARCODEDESC, m_textureRowLink)> m_glyphlist;
+    /* 0000 */ uint32_t widestFreeSlot;
+    /* 0004 */ TSExplicitList<CHARCODEDESC, offsetof(CHARCODEDESC, textureRowLink)> m_glyphlist;
 
     TEXTURECACHEROW();
     CHARCODEDESC* CreateNewDesc(GLYPHBITMAPDATA* data, uint32_t rowNumber, uint32_t glyphSide);

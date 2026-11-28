@@ -140,14 +140,14 @@ void ProfileInternal::STRINGBLOCK::FreeString(TSList<STRINGBLOCK, TSGetLink<STRI
 
 // INLINED
 ProfileInternal::SECTION::~SECTION() {
-    this->m_keys.Clear();
+    this->keys.Clear();
 }
 
 // VERIFY: 2d27ed1d manual
 // OFFSET: [0x004BCF60, 0x004BCFE0]
 ProfileInternal::PROFILE::~PROFILE() {
-    this->m_sections.Clear();
-    this->m_strings.Clear();
+    this->sections.Clear();
+    this->strings.Clear();
 }
 
 // VERIFY: e55d3f97 manual
@@ -179,19 +179,19 @@ int32_t ProfileGetValue(void* profile, const char* section, const char* key, int
 
     *value = 0;
 
-    ProfileInternal::SECTION* sect = static_cast<ProfileInternal::PROFILE*>(profile)->m_sections.Ptr(section);
+    ProfileInternal::SECTION* sect = static_cast<ProfileInternal::PROFILE*>(profile)->sections.Ptr(section);
 
     if (!sect) {
         return 0;
     }
 
-    ProfileInternal::KEYVALUE* keyValue = sect->m_keys.Ptr(key);
+    ProfileInternal::KEYVALUE* keyValue = sect->keys.Ptr(key);
 
-    if (!keyValue || index >= keyValue->m_values.Count()) {
+    if (!keyValue || index >= keyValue->values.Count()) {
         return 0;
     }
 
-    char* str = keyValue->m_values[index];
+    char* str = keyValue->values[index];
 
     if (!str) {
         return 0;
@@ -225,19 +225,19 @@ int32_t ProfileGetValue(void* profile, const char* section, const char* key, cha
 
     *buffer = '\0';
 
-    ProfileInternal::SECTION* sect = static_cast<ProfileInternal::PROFILE*>(profile)->m_sections.Ptr(section);
+    ProfileInternal::SECTION* sect = static_cast<ProfileInternal::PROFILE*>(profile)->sections.Ptr(section);
 
     if (!sect) {
         return 0;
     }
 
-    ProfileInternal::KEYVALUE* keyValue = sect->m_keys.Ptr(key);
+    ProfileInternal::KEYVALUE* keyValue = sect->keys.Ptr(key);
 
-    if (!keyValue || index >= keyValue->m_values.Count()) {
+    if (!keyValue || index >= keyValue->values.Count()) {
         return 0;
     }
 
-    char* str = keyValue->m_values[index];
+    char* str = keyValue->values[index];
 
     if (!str) {
         return 0;
@@ -251,30 +251,30 @@ int32_t ProfileGetValue(void* profile, const char* section, const char* key, cha
 // VERIFY: 9c09dbf0 manual
 // OFFSET: 0x004BD440
 char* ProfileInternal::AddValue(PROFILE* profile, const char* section, const char* key, const char* value, int32_t replace, int32_t reuse) {
-    SECTION* sect = profile->m_sections.Ptr(section);
+    SECTION* sect = profile->sections.Ptr(section);
 
     if (!sect) {
-        char* name = STRINGBLOCK::AllocString(profile->m_strings, section, reuse);
-        sect = profile->m_sections.New(SStrHashHT(name), name, 0, 0);
+        char* name = STRINGBLOCK::AllocString(profile->strings, section, reuse);
+        sect = profile->sections.New(SStrHashHT(name), name, 0, 0);
     }
 
-    KEYVALUE* keyValue = sect->m_keys.Ptr(key);
+    KEYVALUE* keyValue = sect->keys.Ptr(key);
 
     if (!keyValue) {
-        char* name = STRINGBLOCK::AllocString(profile->m_strings, key, reuse);
-        keyValue = sect->m_keys.New(SStrHashHT(name), name, 0, 0);
+        char* name = STRINGBLOCK::AllocString(profile->strings, key, reuse);
+        keyValue = sect->keys.New(SStrHashHT(name), name, 0, 0);
     }
 
     if (replace) {
-        for (uint32_t i = keyValue->m_values.Count(); i; i--) {
-            STRINGBLOCK::FreeString(profile->m_strings, keyValue->m_values[i - 1]);
+        for (uint32_t i = keyValue->values.Count(); i; i--) {
+            STRINGBLOCK::FreeString(profile->strings, keyValue->values[i - 1]);
         }
 
-        keyValue->m_values.Clear();
+        keyValue->values.Clear();
     }
 
-    char** slot = keyValue->m_values.New();
-    *slot = STRINGBLOCK::AllocString(profile->m_strings, value, reuse);
+    char** slot = keyValue->values.New();
+    *slot = STRINGBLOCK::AllocString(profile->strings, value, reuse);
 
     return *slot;
 }
@@ -333,7 +333,7 @@ int32_t ProfileInternal::IReadBuffer(PROFILE* profile, const void* data, uint32_
     memcpy(text, data, size);
     text[size] = '\0';
     block->m_used = block->m_size;
-    profile->m_strings.LinkToTail(block);
+    profile->strings.LinkToTail(block);
 
     const char* section = nullptr;
     const char* lastSection = nullptr;

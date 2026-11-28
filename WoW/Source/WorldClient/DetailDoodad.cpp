@@ -217,11 +217,11 @@ void CDetailDoodadInstBatch::FillIndices() {
 
         M2SkinProfile* skin = model->m_shared->m_skinData;
 
-        for (uint32_t j = 0; j < skin->m_indices.count; j++) {
-            indices[index++] = static_cast<uint16_t>(base + skin->m_indices[j]);
+        for (uint32_t j = 0; j < skin->indices.count; j++) {
+            indices[index++] = static_cast<uint16_t>(base + skin->indices[j]);
         }
 
-        base += skin->m_vertices.count;
+        base += skin->vertices.count;
     }
 
     CGxBuf* buf = this->m_indexBuf;
@@ -372,7 +372,7 @@ void CDetailDoodadInstBatch::FillVertices() {
         model->EnsureInitialized();
 
         M2SkinProfile* skin = model->m_shared->m_skinData;
-        uint32_t vertexCount = skin->m_vertices.count;
+        uint32_t vertexCount = skin->vertices.count;
         CImVector color = add.m_color;
 
         if (!CDetailDoodad::s_bUseShaders) {
@@ -413,7 +413,7 @@ void CDetailDoodadInstBatch::FillVertices() {
             const C33Matrix& matrix = matrices[fan];
 
             for (uint32_t j = 0; j < vertexCount; j++) {
-                const M2Vertex& source = m2Data->m_vertices[skin->m_vertices[j]];
+                const M2Vertex& source = m2Data->vertices[skin->vertices[j]];
                 C3Vector position = source.m_position * matrix;
                 vertex->m_position.x = position.x * add.m_scale + add.m_position.x;
                 vertex->m_position.y = position.y * add.m_scale + add.m_position.y;
@@ -428,7 +428,7 @@ void CDetailDoodadInstBatch::FillVertices() {
             float s = sin(add.m_rotation);
 
             for (uint32_t j = 0; j < vertexCount; j++) {
-                const M2Vertex& source = m2Data->m_vertices[skin->m_vertices[j]];
+                const M2Vertex& source = m2Data->vertices[skin->vertices[j]];
                 vertex->m_position.x = (source.m_position.x * c - source.m_position.y * s) * add.m_scale + add.m_position.x;
                 vertex->m_position.y = (source.m_position.y * c + source.m_position.x * s) * add.m_scale + add.m_position.y;
                 vertex->m_position.z = source.m_position.z * add.m_scale + add.m_position.z;
@@ -683,8 +683,8 @@ void CDetailDoodadInst::AddDoodad(uint32_t id, const C3Vector& position, float r
     model->EnsureInitialized();
 
     M2SkinProfile* skin = model->m_shared->m_skinData;
-    uint32_t vertexCount = skin->m_vertices.count;
-    uint32_t indexCount = skin->m_indices.count;
+    uint32_t vertexCount = skin->vertices.count;
+    uint32_t indexCount = skin->indices.count;
 
     uint32_t i;
 

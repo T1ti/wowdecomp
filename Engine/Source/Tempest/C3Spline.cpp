@@ -18,7 +18,7 @@ float C3Spline::GetCachedSegLength(uint32_t index) const {
     STORM_ASSERT(index < cachedSegLengthCount);
 
     if (index >= 25) {
-        return this->m_extraSegLength.m_data[index - 25];
+        return this->extraSegLength.m_data[index - 25];
     }
 
     return this->cachedSegLength[index];
@@ -29,7 +29,7 @@ void C3Spline::SetCachedSegLength(float length, uint32_t index) const {
     STORM_ASSERT(index < cachedSegLengthCount);
 
     if (index >= 25) {
-        this->m_extraSegLength.m_data[index - 25] = length;
+        this->extraSegLength.m_data[index - 25] = length;
     } else {
         this->cachedSegLength[index] = length;
     }
@@ -41,7 +41,7 @@ const C3Vector& C3Spline::Point(uint32_t pointSub) const {
     STORM_ASSERT(pointSub < pointCount);
 
     if (pointSub >= 25) {
-        return this->m_extraPoints.m_data[pointSub - 25];
+        return this->extraPoints.m_data[pointSub - 25];
     }
 
     return this->points[pointSub];
@@ -251,7 +251,7 @@ void C3Spline::GetPoints(C3Vector* points, uint32_t count) {
     }
 
     if (n > 25) {
-        memcpy(&points[25], this->m_extraPoints.m_data, sizeof(C3Vector) * (n - 25));
+        memcpy(&points[25], this->extraPoints.m_data, sizeof(C3Vector) * (n - 25));
     }
 }
 
@@ -269,9 +269,9 @@ void C3Spline::ISetPoints(const C3Vector* points, uint32_t count) {
     }
 
     if (count <= 25) {
-        this->m_extraPoints.SetCount(0);
+        this->extraPoints.SetCount(0);
     } else {
-        this->m_extraPoints.Set(count - 25, &points[25]);
+        this->extraPoints.Set(count - 25, &points[25]);
     }
 }
 
@@ -284,14 +284,14 @@ C3Spline& C3Spline::operator=(const C3Spline& source) {
         this->points[i] = source.points[i];
     }
 
-    this->m_extraPoints = source.m_extraPoints;
+    this->extraPoints = source.extraPoints;
     this->pointCount = source.pointCount;
 
     for (uint32_t i = 0; i < 25; i++) {
         this->cachedSegLength[i] = source.cachedSegLength[i];
     }
 
-    this->m_extraSegLength = source.m_extraSegLength;
+    this->extraSegLength = source.extraSegLength;
     this->cachedSegLengthCount = source.cachedSegLengthCount;
 
     return *this;

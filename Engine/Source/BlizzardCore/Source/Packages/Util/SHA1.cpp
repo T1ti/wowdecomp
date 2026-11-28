@@ -90,33 +90,33 @@ void SHA1_Transform(uint32_t* state, uint8_t* buffer) {
 // VERIFY: 96d20fb3 auto
 // OFFSET: 0x006CB5F0
 void SHA1_Init(SHA1_CONTEXT* context) {
-    context->m_state[0] = 0x67452301;
-    context->m_state[1] = 0xEFCDAB89;
-    context->m_state[2] = 0x98BADCFE;
-    context->m_state[3] = 0x10325476;
-    context->m_state[4] = 0xC3D2E1F0;
-    context->m_count[0] = context->m_count[1] = 0;
+    context->state[0] = 0x67452301;
+    context->state[1] = 0xEFCDAB89;
+    context->state[2] = 0x98BADCFE;
+    context->state[3] = 0x10325476;
+    context->state[4] = 0xC3D2E1F0;
+    context->count[0] = context->count[1] = 0;
 }
 
 // VERIFY: 7ea85afe auto
 // OFFSET: 0x006CB630
 void SHA1_Update(SHA1_CONTEXT* context, const uint8_t* data, uint32_t length) {
     uint32_t i;
-    uint32_t j = (context->m_count[0] >> 3) & 63;
+    uint32_t j = (context->count[0] >> 3) & 63;
 
-    if ((context->m_count[0] += length << 3) < (length << 3)) {
-        context->m_count[1]++;
+    if ((context->count[0] += length << 3) < (length << 3)) {
+        context->count[1]++;
     }
 
-    context->m_count[1] += length >> 29;
+    context->count[1] += length >> 29;
 
     if (j + length > 63) {
         i = 64 - j;
-        memcpy(&context->m_buffer[j], data, i);
-        SHA1_Transform(context->m_state, context->m_buffer);
+        memcpy(&context->buffer[j], data, i);
+        SHA1_Transform(context->state, context->buffer);
 
         for (; i + 63 < length; i += 64) {
-            SHA1_Transform(context->m_state, const_cast<uint8_t*>(&data[i]));
+            SHA1_Transform(context->state, const_cast<uint8_t*>(&data[i]));
         }
 
         j = 0;
@@ -124,7 +124,7 @@ void SHA1_Update(SHA1_CONTEXT* context, const uint8_t* data, uint32_t length) {
         i = 0;
     }
 
-    memcpy(&context->m_buffer[j], &data[i], length - i);
+    memcpy(&context->buffer[j], &data[i], length - i);
 }
 
 // VERIFY: 91dea06a manual
@@ -133,19 +133,19 @@ void SHA1_Final(uint8_t* digest, SHA1_CONTEXT* context) {
     uint8_t finalcount[8];
 
     for (uint32_t i = 0; i < 8; i++) {
-        finalcount[i] = static_cast<uint8_t>(context->m_count[i >= 4 ? 0 : 1] >> ((3 - (i & 3)) * 8));
+        finalcount[i] = static_cast<uint8_t>(context->count[i >= 4 ? 0 : 1] >> ((3 - (i & 3)) * 8));
     }
 
     SHA1_Update(context, reinterpret_cast<const uint8_t*>("\200"), 1);
 
-    while ((context->m_count[0] & 504) != 448) {
+    while ((context->count[0] & 504) != 448) {
         SHA1_Update(context, reinterpret_cast<const uint8_t*>("\0"), 1);
     }
 
     SHA1_Update(context, finalcount, 8);
 
     for (uint32_t i = 0; i < 20; i++) {
-        digest[i] = static_cast<uint8_t>(context->m_state[i >> 2] >> ((3 - (i & 3)) * 8));
+        digest[i] = static_cast<uint8_t>(context->state[i >> 2] >> ((3 - (i & 3)) * 8));
     }
 }
 

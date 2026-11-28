@@ -7,7 +7,7 @@
 
 // VERIFY: 8a197959 manual
 // OFFSET: 0x0047E680
-EvtContext::EvtContext(uint32_t flags, uint32_t idleTime, uint32_t schedWeight, void* callContext, int32_t startWatchdog) : m_timerQueue(offsetof(EvtTimer, m_targetTime)) {
+EvtContext::EvtContext(uint32_t flags, uint32_t idleTime, uint32_t schedWeight, void* callContext, int32_t startWatchdog) : m_timerQueue(offsetof(EvtTimer, targetTime)) {
     this->m_currTime = 0;
     this->m_schedState = SCHEDSTATE_ACTIVE;
     this->m_schedLastIdle = OsGetAsyncTimeMs();

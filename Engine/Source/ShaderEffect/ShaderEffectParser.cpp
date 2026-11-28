@@ -113,7 +113,7 @@ void CShaderEffectParser::ParseFixedFunc(char* data, uint32_t size, uint32_t& po
 
     while (pos < close) {
         if (CShaderEffectParser::ExtractFuncKeyword(data + pos, "Pass", args, argCount, pos)) {
-            ParsedEffect::FixedFuncPass* pass = &effect->m_fixedFuncPasses[effect->fixedFuncPassCount];
+            ParsedEffect::FixedFuncPass* pass = &effect->fixedFuncPasses[effect->fixedFuncPassCount];
 
             char* end;
             pass->m_pass = strtol(args[0], &end, 10);
@@ -168,7 +168,7 @@ void CShaderEffectParser::ParseShader(char* data, uint32_t size, uint32_t& pos, 
     while (pos < close) {
         if (CShaderEffectParser::ExtractFuncKeyword(data + pos, "Pass", args, argCnt, pos)) {
             STORM_ASSERT(argCnt == 0);
-            ParsedEffect::ShaderPass* pass = &effect->m_shaderPasses[effect->shaderPassCount];
+            ParsedEffect::ShaderPass* pass = &effect->shaderPasses[effect->shaderPassCount];
 
             uint32_t passOpen;
             uint32_t passClose;
@@ -199,7 +199,7 @@ void CShaderEffectParser::ParseShader(char* data, uint32_t size, uint32_t& pos, 
 void CShaderEffectParser::ParseEffect(char* data, uint32_t size, uint32_t& pos, char (*args)[64], uint32_t argCnt, ParsedEffect* effect) {
     STORM_ASSERT(argCnt == 1);
 
-    SStrCopy(effect->m_name, args[0], sizeof(effect->m_name));
+    SStrCopy(effect->name, args[0], sizeof(effect->name));
     effect->fixedFuncPassCount = 0;
     effect->shaderPassCount = 0;
 

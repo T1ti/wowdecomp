@@ -20,18 +20,18 @@ namespace ProfileInternal {
     };
 
     struct KEYVALUE : public TSHashObject<KEYVALUE, HASHKEY_CONSTSTRI> {
-        /* 0018 */ TSGrowableArray<char*> m_values;
+        /* 0018 */ TSGrowableArray<char*> values;
     };
 
     struct SECTION : public TSHashObject<SECTION, HASHKEY_CONSTSTRI> {
-        /* 0018 */ TSHashTable<KEYVALUE, HASHKEY_CONSTSTRI> m_keys;
+        /* 0018 */ TSHashTable<KEYVALUE, HASHKEY_CONSTSTRI> keys;
 
         ~SECTION();
     };
 
     struct PROFILE : public CHandleObject {
-        /* 0008 */ TSHashTable<SECTION, HASHKEY_CONSTSTRI> m_sections;
-        /* 0030 */ TSList<STRINGBLOCK, TSGetLink<STRINGBLOCK> > m_strings;
+        /* 0008 */ TSHashTable<SECTION, HASHKEY_CONSTSTRI> sections;
+        /* 0030 */ TSList<STRINGBLOCK, TSGetLink<STRINGBLOCK> > strings;
 
         virtual ~PROFILE();
     };

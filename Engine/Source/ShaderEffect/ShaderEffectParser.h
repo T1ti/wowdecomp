@@ -19,11 +19,11 @@ class CShaderEffectParser {
             /* 0040 */ char m_pixelShader[64];
         };
 
-        /* 0000 */ char m_name[64];
+        /* 0000 */ char name[64];
         /* 0040 */ uint32_t fixedFuncPassCount;
-        /* 0044 */ FixedFuncPass m_fixedFuncPasses[1];
+        /* 0044 */ FixedFuncPass fixedFuncPasses[1];
         /* 0060 */ uint32_t shaderPassCount;
-        /* 0064 */ ShaderPass m_shaderPasses[1];
+        /* 0064 */ ShaderPass shaderPasses[1];
     };
 
     static const char* s_gxTexOpNames[GxTexOps_Last];

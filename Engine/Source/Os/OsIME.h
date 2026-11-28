@@ -13,7 +13,7 @@ enum OS_IME_LANGUAGEMODE : int32_t {
 };
 
 struct OsIMECandidate {
-    /* 0000 */ char m_text[1024];
+    /* 0000 */ char text[1024];
 };
 
 OS_IME_LANGUAGEMODE OsIMEGetLanguageMode();

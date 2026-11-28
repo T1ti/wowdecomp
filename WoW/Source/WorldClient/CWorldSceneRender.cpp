@@ -249,14 +249,14 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
 
         if (!s_liquidTypeId) {
 #ifdef WOWDECOMP_TOOL_FEATURES
-            const bool useSkyProjection = toolCamera && camera->m_clipRange.m_l > World::s_nearClip;
+            const bool useSkyProjection = toolCamera && camera->m_clipRange.l > World::s_nearClip;
             C44Matrix worldProjection;
             if (useSkyProjection) {
                 // The sky meshes are camera-relative and only a few yards across.
                 worldProjection = g_theGxDevicePtr->m_projection;
                 C44Matrix skyProjection;
                 GxuXformCreateProjection_Exact(camera->FOV() * 0.6f, camera->m_aspect, World::s_nearClip,
-                                               camera->m_clipRange.m_h, skyProjection);
+                                               camera->m_clipRange.h, skyProjection);
                 GxXformSetProjection(skyProjection);
                 CShaderEffect::UpdateProjMatrix();
             }

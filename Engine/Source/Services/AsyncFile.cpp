@@ -417,7 +417,7 @@ static void AsyncFileReadLinkStaleObject(CAsyncObject* object, int32_t urgent) {
 // OFFSET: 0x004BA680
 static uint32_t STORMAPI AsyncFileReadThread(void* param) {
     CAsyncThread* thread = static_cast<CAsyncThread*>(param);
-    CAsyncQueue* queue = thread->m_queue;
+    CAsyncQueue* queue = thread->queue;
     PropSelectContext(s_propContext);
 
     while (AsyncFileRead::s_shutdownEvent.Wait(0)) {
@@ -506,9 +506,9 @@ static CAsyncQueue* AsyncFileReadCreateQueue() {
 // OFFSET: 0x004BA980
 static void AsyncFileReadCreateThread(CAsyncQueue* queue, const char* name) {
     CAsyncThread* thread = s_asyncThreadList.NewNode(TSLIST_LINK_BEFORE, 0, 0);
-    thread->m_queue = queue;
+    thread->queue = queue;
     thread->currentObject = nullptr;
-    SThread::Create(AsyncFileReadThread, thread, thread->m_thread, const_cast<char*>(name), 0);
+    SThread::Create(AsyncFileReadThread, thread, thread->thread, const_cast<char*>(name), 0);
 }
 
 // VERIFY: e94485f6 auto
@@ -615,7 +615,7 @@ void AsyncFileReadIncreasePriority(CAsyncObject* object) {
 void AsyncFileReadDestroy() {
     for (CAsyncThread* thread = s_asyncThreadList.Head(); !s_asyncThreadList.IsEnd(thread); thread = s_asyncThreadList.RawNext(thread)) {
         AsyncFileRead::s_shutdownEvent.Set();
-        thread->m_thread.Wait(0xFFFFFFFF);
+        thread->thread.Wait(0xFFFFFFFF);
     }
 
     AsyncFileReadUnloadPostList();

@@ -1647,7 +1647,7 @@ static int32_t Script_GetCursorPosition(lua_State* L) {
         SErrDisplayAppFatalMessage("", "", 0);
     }
 
-    NDCToDDC(CSimpleTop::s_instance->m_mousePosition.m_x, CSimpleTop::s_instance->m_mousePosition.m_y, &x, &y);
+    NDCToDDC(CSimpleTop::s_instance->m_mousePosition.x, CSimpleTop::s_instance->m_mousePosition.y, &x, &y);
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * x));
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * y));
     return 2;
@@ -6514,7 +6514,7 @@ void LoadScriptFunctions() {
     CGQuestPOIFrame::CreateScriptMetaTable();
 
     for (uint32_t i = 0; i < sizeof(s_ScriptFunctions) / sizeof(s_ScriptFunctions[0]); i++) {
-        FrameScript_RegisterFunction(s_ScriptFunctions[i].m_name, s_ScriptFunctions[i].m_method);
+        FrameScript_RegisterFunction(s_ScriptFunctions[i].name, s_ScriptFunctions[i].method);
     }
 
     UIBindingsRegisterScriptFunctions();
@@ -6596,7 +6596,7 @@ void UnloadScriptFunctions() {
     CGQuestPOIFrame::DestroyScriptMetaTable();
 
     for (uint32_t i = 0; i < sizeof(s_ScriptFunctions) / sizeof(s_ScriptFunctions[0]); i++) {
-        FrameScript_UnregisterFunction(s_ScriptFunctions[i].m_name);
+        FrameScript_UnregisterFunction(s_ScriptFunctions[i].name);
     }
 
     UIBindingsUnegisterScriptFunctions();

@@ -136,7 +136,7 @@ bool CScriptRegion::IsMouseOver(float top, float bottom, float left, float right
 
     float ddcX = 0.0f;
     float ddcY = 0.0f;
-    NDCToDDC(simpleTop->m_mousePosition.m_x, simpleTop->m_mousePosition.m_y, &ddcX, &ddcY);
+    NDCToDDC(simpleTop->m_mousePosition.x, simpleTop->m_mousePosition.y, &ddcX, &ddcY);
 
     float x = 1.0f / this->m_layoutScale * ddcX;
     float y = 1.0f / this->m_layoutScale * ddcY;

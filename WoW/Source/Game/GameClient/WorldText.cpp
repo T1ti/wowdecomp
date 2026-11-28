@@ -272,7 +272,7 @@ static void WorldTextSetupOrthoProjection() {
     C44Matrix ortho;
     float h = static_cast<float>(height);
     float w = static_cast<float>(width);
-    GxuXformCreateOrtho(floor(w * viewport.m_x.m_l) + offsetX, floor(w * viewport.m_x.m_h) + offsetX, floor(h * viewport.m_y.m_l) + offsetY, floor(h * viewport.m_y.m_h) + offsetY, -1.0f, 1.0f, ortho);
+    GxuXformCreateOrtho(floor(w * viewport.x.l) + offsetX, floor(w * viewport.x.h) + offsetX, floor(h * viewport.y.l) + offsetY, floor(h * viewport.y.h) + offsetY, -1.0f, 1.0f, ortho);
     g_theGxDevicePtr->XformSetProjection(ortho);
 }
 

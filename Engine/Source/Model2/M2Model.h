@@ -579,21 +579,21 @@ class M2ModelTrack {
 
 class M2ModelBone {
     public:
-    /* 0000 */ M2ModelTrack<C3Vector> m_translation;
-    /* 0014 */ M2ModelTrack<C4Quaternion> m_rotation;
-    /* 002C */ M2ModelTrack<C3Vector> m_scale;
-    /* 0040 */ M2ModelBoneSeq m_sequence;
-    /* 0064 */ M2ModelBoneSeq m_secondarySequence;
-    /* 0088 */ C44Matrix* m_proceduralTransform;
-    /* 008C */ uint32_t m_flags;
-    /* 0090 */ uint32_t m_sequenceId;
-    /* 0094 */ uint16_t m_variationIndex;
+    /* 0000 */ M2ModelTrack<C3Vector> translation;
+    /* 0014 */ M2ModelTrack<C4Quaternion> rotation;
+    /* 002C */ M2ModelTrack<C3Vector> scale;
+    /* 0040 */ M2ModelBoneSeq sequence;
+    /* 0064 */ M2ModelBoneSeq secondarySequence;
+    /* 0088 */ C44Matrix* proceduralTransform;
+    /* 008C */ uint32_t flags;
+    /* 0090 */ uint32_t sequenceId;
+    /* 0094 */ uint16_t variationIndex;
     /* 0096 */ uint16_t activeNext;
-    /* 0098 */ uint16_t* m_animListPrev;
-    /* 009C */ uint32_t m_blendEndTime;
-    /* 00A0 */ float m_invBlendDuration;
-    /* 00A4 */ float m_blendWeightMax;
-    /* 00A8 */ float m_blendFactor;
+    /* 0098 */ uint16_t* animListPrev;
+    /* 009C */ uint32_t blendEndTime;
+    /* 00A0 */ float invBlendDuration;
+    /* 00A4 */ float blendWeightMax;
+    /* 00A8 */ float blendFactor;
 
     M2ModelBone();
 };

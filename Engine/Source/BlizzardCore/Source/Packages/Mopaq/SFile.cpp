@@ -131,15 +131,15 @@ int32_t Blizzard::Mopaq::SFileOpenFileEx(System_SFile::ARCHIVEREC* handle, const
                     key = System_MPQEncrypt::Hash(Blizzard::String::FindFilename(name), 3);
 
                     if (entry.m_flags & System_SFile::MPQ_FILE_FIX_KEY) {
-                        key = fileSize ^ (key + static_cast<uint32_t>(entry.m_offset) - static_cast<uint32_t>(archive->m_archiveOffset));
+                        key = fileSize ^ (key + static_cast<uint32_t>(entry.m_offset) - static_cast<uint32_t>(archive->archiveOffset));
                     }
                 }
 
-                archive->m_file->m_refCount.Increment();
+                archive->file->m_refCount.Increment();
 
                 if (entry.m_flags & System_SFile::MPQ_FILE_SINGLE_UNIT) {
                     IOUnitContainer container(sizeof(IOMpqArchiveReadUnit), sizeof(IOCrcUnit), sizeof(IOAlignUnit), sizeof(IOLockUnit), sizeof(IOMpqReadUnit), sizeof(IORangeUnit), 0);
-                    IOUnit* range = System_SFile::CreateRangeUnit(&container, entry.m_offset, entry.m_offset + entry.m_compressedSize, archive->m_file);
+                    IOUnit* range = System_SFile::CreateRangeUnit(&container, entry.m_offset, entry.m_offset + entry.m_compressedSize, archive->file);
                     IOUnit* read = IOMpqReadUnit::CreateSingle(&container, fileSize, entry.m_compressedSize, entry.m_flags, key, range);
                     IOUnit* crc = IOCrcUnit::Create(&container, fileSize, entry.m_crc ? System_SFile::CheckCrc : nullptr, false, &checksum, read);
                     IOUnit* align = IOAlignUnit::Create(&container, 0, fileSize, 1, false, false, 1, crc);
@@ -148,10 +148,10 @@ int32_t Blizzard::Mopaq::SFileOpenFileEx(System_SFile::ARCHIVEREC* handle, const
                 } else {
                     bool checkCrc = !(entry.m_flags & System_SFile::MPQ_FILE_SECTOR_CRC) && entry.m_crc;
                     IOUnitContainer container(sizeof(IOMpqArchiveReadUnit), sizeof(IOCrcUnit), sizeof(IOAlignUnit), sizeof(IOLockUnit), sizeof(IOMpqReadUnit), sizeof(IORangeUnit), 0);
-                    IOUnit* range = System_SFile::CreateRangeUnit(&container, entry.m_offset, entry.m_offset + entry.m_compressedSize, archive->m_file);
-                    IOUnit* read = IOMpqReadUnit::Create(&container, fileSize, entry.m_compressedSize, archive->m_sectorSize, entry.m_flags, key, range);
+                    IOUnit* range = System_SFile::CreateRangeUnit(&container, entry.m_offset, entry.m_offset + entry.m_compressedSize, archive->file);
+                    IOUnit* read = IOMpqReadUnit::Create(&container, fileSize, entry.m_compressedSize, archive->sectorsize, entry.m_flags, key, range);
                     IOUnit* crc = IOCrcUnit::Create(&container, fileSize, checkCrc ? System_SFile::CheckCrc : nullptr, false, &checksum, read);
-                    IOUnit* align = IOAlignUnit::Create(&container, 0, archive->m_sectorSize, 1, true, true, 1, crc);
+                    IOUnit* align = IOAlignUnit::Create(&container, 0, archive->sectorsize, 1, true, true, 1, crc);
                     IOUnit* lock = IOLockUnit::Create(&container, align);
                     file = IOMpqArchiveReadUnit::Create(&container, archive, name, blockIndex, lock);
                 }
@@ -161,10 +161,10 @@ int32_t Blizzard::Mopaq::SFileOpenFileEx(System_SFile::ARCHIVEREC* handle, const
                     goto fail;
                 }
 
-                archive->m_file->m_refCount.Increment();
+                archive->file->m_refCount.Increment();
 
                 IOUnitContainer container(sizeof(IOMpqArchiveReadUnit), sizeof(IOCrcUnit), sizeof(IOLockUnit), sizeof(IORangeUnit), 0);
-                IOUnit* range = System_SFile::CreateRangeUnit(&container, entry.m_offset, entry.m_offset + entry.m_fileSize, archive->m_file);
+                IOUnit* range = System_SFile::CreateRangeUnit(&container, entry.m_offset, entry.m_offset + entry.m_fileSize, archive->file);
                 IOUnit* crc = IOCrcUnit::Create(&container, entry.m_fileSize, entry.m_crc ? System_SFile::CheckCrc : nullptr, false, &checksum, range);
                 IOUnit* lock = IOLockUnit::Create(&container, crc);
                 file = IOMpqArchiveReadUnit::Create(&container, archive, name, blockIndex, lock);
@@ -292,7 +292,7 @@ bool Blizzard::Mopaq::SFileGetArchiveName(System_SFile::ARCHIVEREC* handle, char
         return false;
     }
 
-    Blizzard::String::Copy(name, archive->m_name, size);
+    Blizzard::String::Copy(name, archive->name, size);
     archive->RemoveInternalArchiveRef();
 
     return true;
@@ -477,7 +477,7 @@ bool System_SFile::ARCHIVEREC::FillNewHashTable(int32_t hashBits) {
             return false;
         }
 
-        if (!this->m_hashEntryTable->AddEntry(name, this->m_hashTable[hashIndex].m_blockIndex, this->m_blockEntryTable)) {
+        if (!this->hashEntryTable->AddEntry(name, this->hashtable[hashIndex].m_blockIndex, this->blockEntryTable)) {
             if (!this->IncreaseHashBits(&hashBits)) {
                 return false;
             }

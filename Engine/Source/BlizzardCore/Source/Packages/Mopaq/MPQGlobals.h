@@ -32,11 +32,11 @@ class Worker {
     public:
     static uint32_t ThreadProc(void* param);
 
-    /* 0000 */ Blizzard::Thread::ThreadRecord* m_thread;
-    /* 0004 */ Blizzard::Lock::EventObject m_start;
-    /* 0008 */ Blizzard::Lock::EventObject m_done;
+    /* 0000 */ Blizzard::Thread::ThreadRecord* thread;
+    /* 0004 */ Blizzard::Lock::EventObject start;
+    /* 0008 */ Blizzard::Lock::EventObject done;
     /* 000C */ void (*m_proc)(void* param);
-    /* 0010 */ void* m_param;
+    /* 0010 */ void* param;
 
     Worker();
     ~Worker();

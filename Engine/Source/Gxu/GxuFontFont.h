@@ -10,7 +10,7 @@
 #include "Engine/Source/Storm/H/stpl.h"
 
 struct KERNINGHASHKEY {
-    /* 0000 */ uint32_t m_code;
+    /* 0000 */ uint32_t code;
 
     KERNINGHASHKEY& operator=(const KERNINGHASHKEY& key);
     bool operator==(const KERNINGHASHKEY& key);
@@ -23,9 +23,9 @@ struct KERNNODE : public TSHashObject<KERNNODE, KERNINGHASHKEY> {
         KERN_PROPORTIONAL_SPACING = 0x2,
     };
 
-    /* 0018 */ uint32_t m_flags;
-    /* 001C */ float m_proportionalSpacing;
-    /* 0020 */ float m_fixedWidthSpacing;
+    /* 0018 */ uint32_t flags;
+    /* 001C */ float proportionalSpacing;
+    /* 0020 */ float fixedWidthSpacing;
 };
 
 struct CGxFont : public TSLinkedNode<CGxFont> {
@@ -46,7 +46,7 @@ struct CGxFont : public TSLinkedNode<CGxFont> {
     /* 0008 */ TSExplicitList<CGxString, offsetof(CGxString, m_fontStringLink)> m_strings;
     /* 0014 */ TSHashTable<CHARCODEDESC, HASHKEY_NONE> m_activeCharacters;
     /* 003C */ TSHashTable<KERNNODE, KERNINGHASHKEY> m_kernInfo;
-    /* 0064 */ TSExplicitList<CHARCODEDESC, offsetof(CHARCODEDESC, m_fontGlyphLink)> m_activeCharacterCache;
+    /* 0064 */ TSExplicitList<CHARCODEDESC, offsetof(CHARCODEDESC, fontGlyphLink)> m_activeCharacterCache;
     /* 0070 */ HFACE m_faceHandle;
     /* 0074 */ char m_fontName[260];
     /* 0178 */ uint32_t m_cellHeight;

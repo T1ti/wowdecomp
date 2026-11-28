@@ -424,7 +424,7 @@ static FMOD_RESULT F_CALLBACK SENonBlockCallback(FMOD_SOUND* fmodSound, FMOD_RES
 
     if (self->m_cached) {
         STORM_ASSERT(self->m_pSoundCacheNode);
-        self->m_pSoundCacheNode->m_loaded = 1;
+        self->m_pSoundCacheNode->loaded = 1;
     }
 
     s_createCritSect.Leave();
@@ -1398,9 +1398,9 @@ void SE2::ShutDownCapture() {
 // OFFSET: 0x0087AD40
 SEWaveDataNode::SEWaveDataNode() {
     this->pSound = nullptr;
-    this->m_hash = 0;
+    this->hash = 0;
     this->nRefCount = 0;
-    this->m_loaded = 0;
+    this->loaded = 0;
     s_waveDataList.LinkToTail(this);
 }
 
@@ -1408,7 +1408,7 @@ SEWaveDataNode::SEWaveDataNode() {
 // OFFSET: 0x0087ACE0
 SEWaveDataNode::~SEWaveDataNode() {
     this->pSound = nullptr;
-    this->m_hash = 0;
+    this->hash = 0;
     this->nRefCount = 0;
 }
 
@@ -1418,8 +1418,8 @@ SESoundInternal::SESoundInternal() {
     this->m_position.x = s_invalid;
     this->m_position.y = s_invalid;
     this->m_position.z = s_invalid;
-    this->m_distanceRange.m_l = s_invalid;
-    this->m_distanceRange.m_h = s_invalid;
+    this->m_distanceRange.l = s_invalid;
+    this->m_distanceRange.h = s_invalid;
     this->m_channelGroup = 0;
     this->m_mode = 0;
     this->m_frequency = 0.0f;
@@ -1507,8 +1507,8 @@ BOOL SESoundInternal::IsReadyForRelease() {
 // VERIFY: 3135d777 auto
 // OFFSET: 0x008785A0
 int32_t SESoundInternal::Set3DMinMaxDistance(float minDistance, float maxDistance) {
-    this->m_distanceRange.m_l = minDistance;
-    this->m_distanceRange.m_h = maxDistance;
+    this->m_distanceRange.l = minDistance;
+    this->m_distanceRange.h = maxDistance;
 
     FMOD_RESULT result = FMOD_ERR_INTERNAL;
 
@@ -1769,7 +1769,7 @@ void SEFileSound::CompleteNonBlockingLoad() {
         }
     }
 
-    if (!IsNaN(this->m_distanceRange.m_l) && !IsNaN(this->m_distanceRange.m_h) && !this->Set3DMinMaxDistance(this->m_distanceRange.m_l, this->m_distanceRange.m_h)) {
+    if (!IsNaN(this->m_distanceRange.l) && !IsNaN(this->m_distanceRange.h) && !this->Set3DMinMaxDistance(this->m_distanceRange.l, this->m_distanceRange.h)) {
         SE2::Log_Write(__LINE__, __FILE__, FMOD_ERR_INTERNAL, "");
         this->AbortNonBlockingLoad(result);
         return;
@@ -2335,12 +2335,12 @@ int32_t SE2::GetChannelInfo(bool fadingOnly, SEChannelInfo* info, int32_t maxCou
                 float dx = listener.x - info->m_position.x;
                 info->m_distanceSquared = dx * dx + dy * dy + dz * dz;
 
-                result = sound->m_pFMODChannel->get3DMinMaxDistance(&info->m_distanceRange.m_l, &info->m_distanceRange.m_h);
+                result = sound->m_pFMODChannel->get3DMinMaxDistance(&info->m_distanceRange.l, &info->m_distanceRange.h);
                 SE_ERRCHECK(result);
             } else {
                 info->m_distanceSquared = 0.0f;
-                info->m_distanceRange.m_l = 0.0f;
-                info->m_distanceRange.m_h = 0.0f;
+                info->m_distanceRange.l = 0.0f;
+                info->m_distanceRange.h = 0.0f;
             }
 
             bool virt;
@@ -2691,7 +2691,7 @@ static void ProcessWaveDataDeleteList(BOOL force) {
             pSoundCacheNode->pSound->release();
             s_nNumCachedSounds--;
             STORM_ASSERT(s_nNumCachedSounds >= 0);
-            s_nSoundCacheSizeInBytes -= pSoundCacheNode->m_size;
+            s_nSoundCacheSizeInBytes -= pSoundCacheNode->size;
             STORM_ASSERT(s_nSoundCacheSizeInBytes >= 0);
             pSoundCacheNode->pSound = reinterpret_cast<FMOD::Sound*>(0xBEEFEE);
             delete pSoundCacheNode;
@@ -2943,7 +2943,7 @@ int32_t SE2::CreateWaveData(FMOD::System* pSystem, const char* filename, FMOD_MO
 
     if (cacheable) {
         for (SEWaveDataNode* pSoundCacheNode = s_waveDataList.Head(); pSoundCacheNode; pSoundCacheNode = s_waveDataList.Next(pSoundCacheNode)) {
-            if (hash == pSoundCacheNode->m_hash) {
+            if (hash == pSoundCacheNode->hash) {
                 pNewSESound->m_pFMODSound = pSoundCacheNode->pSound;
                 pNewSESound->m_cached = 1;
                 pNewSESound->m_pSoundCacheNode = pSoundCacheNode;
@@ -2952,7 +2952,7 @@ int32_t SE2::CreateWaveData(FMOD::System* pSystem, const char* filename, FMOD_MO
 
                 loaded = 0;
 
-                if (pSoundCacheNode->m_loaded) {
+                if (pSoundCacheNode->loaded) {
                     s_cacheHitsLoaded++;
                     loaded = 1;
                 } else {
@@ -3016,11 +3016,11 @@ int32_t SE2::CreateWaveData(FMOD::System* pSystem, const char* filename, FMOD_MO
             STORM_ASSERT(pNewSESound->m_pFMODSound);
             waveData = new (SMemAlloc(sizeof(SEWaveDataNode), __FILE__, __LINE__, 0)) SEWaveDataNode();
             waveData->pSound = pNewSESound->m_pFMODSound;
-            waveData->m_hash = hash;
-            SStrCopy(waveData->m_name, filename, sizeof(waveData->m_name));
+            waveData->hash = hash;
+            SStrCopy(waveData->name, filename, sizeof(waveData->name));
 
             pNewSESound->m_cached = 1;
-            waveData->m_size = fileSize;
+            waveData->size = fileSize;
 
             s_nSoundCacheSizeInBytes += fileSize;
 

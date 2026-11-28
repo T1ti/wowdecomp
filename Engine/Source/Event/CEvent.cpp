@@ -2,6 +2,6 @@
 
 // INLINED
 CEvent::CEvent() {
-    this->m_id = -1;
-    this->m_param = nullptr;
+    this->id = -1;
+    this->param = nullptr;
 }

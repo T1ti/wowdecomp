@@ -1824,8 +1824,8 @@ void CGGameUI::InitializeFrameXML() {
     CSimpleScriptManager::Create();
 
     CSizeEvent sizeEvent;
-    sizeEvent.m_data.m_w = static_cast<int32_t>(windowRect.maxX - windowRect.minX);
-    sizeEvent.m_data.m_h = static_cast<int32_t>(windowRect.maxY - windowRect.minY);
+    sizeEvent.m_data.w = static_cast<int32_t>(windowRect.maxX - windowRect.minX);
+    sizeEvent.m_data.h = static_cast<int32_t>(windowRect.maxY - windowRect.minY);
     CGGameUI::HandleDisplaySizeChanged(sizeEvent);
 
     CGGameUI::m_initialized = 1;
@@ -2121,7 +2121,7 @@ void CGGameUI::GetDeathReleaseLocation(int32_t& mapID, C3Vector& position) {
 // VERIFY: 53c66aae manual
 // OFFSET: 0x00512CD0
 int32_t CGGameUI::FilterMouseMotion(CMouseEvent* evt) {
-    if (evt->m_id != EVENT_MOUSE_MOVE_RELATIVE) {
+    if (evt->id != EVENT_MOUSE_MOVE_RELATIVE) {
         return 0;
     }
 
@@ -2261,7 +2261,7 @@ void CGGameUI::HandleDisplaySizeChanged(const CSizeEvent& evt) {
         }
     }
 
-    CGGameUI::ScaleToScreenSize(evt.m_data.m_w, evt.m_data.m_h, 0);
+    CGGameUI::ScaleToScreenSize(evt.m_data.w, evt.m_data.h, 0);
     FrameScript_SignalEvent(SCRIPT_EVENT_DISPLAY_SIZE_CHANGED, nullptr);
 }
 
@@ -3839,7 +3839,7 @@ void CGGameUI::UnitModelUpdate(const WOWGUID& guid, uint32_t flags) {
 // VERIFY: 6cededd1 auto
 // OFFSET: 0x0051FA50
 int32_t CGGameUI::FilterMouseDown(CMouseEvent* evt) {
-    if (evt->m_id == EVENT_MOUSE_DOWN && evt->m_data.m_button == MOUSE_BUTTON_RIGHT) {
+    if (evt->id == EVENT_MOUSE_DOWN && evt->m_data.m_button == MOUSE_BUTTON_RIGHT) {
         if (CGGameUI::m_cursorItem || CGGameUI::m_cursorVirtualID || CGGameUI::m_cursorMoney || CGGameUI::m_cursorSpell || CGGameUI::m_cursorPetAction.m_data || CGGameUI::m_cursorMacro || CGGameUI::m_cursorPet || CGPlayer_C::IsGiftWrapping()) {
             CGGameUI::ClearCursor(1, 1);
             return 1;
@@ -3850,7 +3850,7 @@ int32_t CGGameUI::FilterMouseDown(CMouseEvent* evt) {
         return 0;
     }
 
-    if (evt->m_id == EVENT_MOUSE_DOWN) {
+    if (evt->id == EVENT_MOUSE_DOWN) {
         CGWorldFrame::GetActive()->OnLayerMouseDown(*evt, nullptr);
     } else {
         CGWorldFrame::GetActive()->OnLayerMouseUp(*evt, nullptr);

@@ -28,10 +28,10 @@ class ParticleSystemManager {
     static float GetScaler();
     static void SetScaler(float scaler);
 
-    /* 0000 */ TSGrowableArray<CParticleEmitter*> m_emitters;
-    /* 0010 */ TSGrowableArray<CParticleEmitter2*> m_emitters2;
-    /* 0020 */ TSGrowableArray<CParticleEmitter*> m_pendingEmitters;
-    /* 0030 */ TSGrowableArray<CParticleEmitter2*> m_pendingEmitters2;
+    /* 0000 */ TSGrowableArray<CParticleEmitter*> emitters;
+    /* 0010 */ TSGrowableArray<CParticleEmitter2*> emitters2;
+    /* 0020 */ TSGrowableArray<CParticleEmitter*> pendingEmitters;
+    /* 0030 */ TSGrowableArray<CParticleEmitter2*> pendingEmitters2;
 
     ~ParticleSystemManager();
     CParticleEmitter2* DuplicateEmitter(const CParticleEmitter2* emitter, int32_t copyParticles);
@@ -44,8 +44,8 @@ class RibbonManager {
 
     static void Destroy();
 
-    /* 0000 */ TSGrowableArray<CRibbonEmitter*> m_emitters;
-    /* 0010 */ TSGrowableArray<CRibbonEmitter*> m_pendingEmitters;
+    /* 0000 */ TSGrowableArray<CRibbonEmitter*> emitters;
+    /* 0010 */ TSGrowableArray<CRibbonEmitter*> pendingEmitters;
 
     ~RibbonManager();
     void Flush();

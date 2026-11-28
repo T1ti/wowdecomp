@@ -51,13 +51,13 @@ static uint32_t s_maxAnisotropy = 1;
 static int32_t s_createBlpAsync = 1;
 
 // STATIC: 0x00AC3348
-static TSExplicitList<CTexture, offsetof(CTexture, m_link)> s_textureList;
+static TSExplicitList<CTexture, offsetof(CTexture, link)> s_textureList;
 
 // STATIC: 0x00AC3354
 static CImVector s_defaultColor = { COLOR_GREEN_BGRA };
 
 // STATIC: 0x00AC3358
-static TSExplicitList<CGxTexCache, offsetof(CGxTexCache, m_link)> s_gxTexCacheFree;
+static TSExplicitList<CGxTexCache, offsetof(CGxTexCache, link)> s_gxTexCacheFree;
 
 // STATIC: 0x00AC3364
 static TSExplicitList<CMipBitsCache, offsetof(CMipBitsCache, m_link)> s_mipBitsCacheFree;
@@ -102,7 +102,7 @@ static uint32_t s_asyncLoadBufferUsed;
 static TSHashTableReuse<CTexture, HASHKEY_TEXTUREFILE> s_textureCache;
 
 // STATIC: 0x00B49CD8
-static TSExplicitList<CGxTexCache, offsetof(CGxTexCache, m_link)> s_gxTexCache[6][6];
+static TSExplicitList<CGxTexCache, offsetof(CGxTexCache, link)> s_gxTexCache[6][6];
 
 // STATIC: 0x00B49E88
 static TSExplicitList<CMipBitsCache, offsetof(CMipBitsCache, m_link)> s_mipBitsCache[6][6][2];
@@ -121,8 +121,8 @@ bool HASHKEY_TEXTUREFILE::operator==(const HASHKEY_TEXTUREFILE& key) const {
 // INLINED
 CGxTexCache::CGxTexCache() {
     this->gxTex = nullptr;
-    this->m_time = 0;
-    this->m_size = 0;
+    this->time = 0;
+    this->size = 0;
 }
 
 // INLINED
@@ -233,7 +233,7 @@ MipBits* GetDefaultTexture(uint32_t width, uint32_t height) {
     MippedImgSet(PIXEL_ARGB8888, width, height, images);
 
     while (width > 1 || height > 1) {
-        memset(level->m_mip[0], 0xFF, 4 * height * width);
+        memset(level->mip[0], 0xFF, 4 * height * width);
         level++;
         width = width >> 1 ? width >> 1 : 1;
         height >>= 1;
@@ -301,7 +301,7 @@ int32_t TextureIsSame(CTexture* texture, const char* fileName) {
         return 0;
     }
 
-    return SStrCmpI(name, texture->m_filename, sizeof(texture->m_filename)) == 0;
+    return SStrCmpI(name, texture->filename, sizeof(texture->filename)) == 0;
 }
 
 // VERIFY: f5c866d4 auto
@@ -312,7 +312,7 @@ void TextureSetUserData(CTexture* texture, GxTexUserFunc userFunc, void* userArg
         return;
     }
 
-    GxTexSetUserData(texture->m_gxTex, userFunc, userArg);
+    GxTexSetUserData(texture->gxTex, userFunc, userArg);
 }
 
 // VERIFY: 2db96900 auto
@@ -355,7 +355,7 @@ int32_t TextureIsOpaque(CTexture* texture) {
         return 0;
     }
 
-    return texture->m_flags & CTexture::FLAGS::IS_OPAQUE;
+    return texture->flags & CTexture::FLAGS::IS_OPAQUE;
 }
 
 // VERIFY: 693ca984 manual
@@ -399,7 +399,7 @@ void TextureGenerateMips(uint32_t width, uint32_t height, uint32_t firstLevel, u
         height = height >> 1 ? height >> 1 : 1;
 
         if (level >= firstLevel) {
-            FullShrink(images->m_mip[level], width, height, images->m_mip[sourceLevel], sourceWidth, sourceHeight);
+            FullShrink(images->mip[level], width, height, images->mip[sourceLevel], sourceWidth, sourceHeight);
         }
     }
 }
@@ -466,7 +466,7 @@ const char* TextureGetFilename(CTexture* texture) {
         return nullptr;
     }
 
-    return texture->m_filename;
+    return texture->filename;
 }
 
 // VERIFY: 2c853d09 manual
@@ -490,7 +490,7 @@ void TextureGetGxTexFlags(CTexture* texture, CGxTexFlags* texFlags) {
         return;
     }
 
-    *texFlags = texture->m_gxTexFlags;
+    *texFlags = texture->gxTexFlags;
 }
 
 // VERIFY: 2f2ecfb3 auto
@@ -514,9 +514,9 @@ int32_t TextureUnloadBlob(const char* fileName) {
 // VERIFY: 3e458c99 manual
 // OFFSET: 0x004B57A0
 void TextureComputeLoadProgress(CTexture* texture, int64_t& loaded, int64_t& total) {
-    char* extension = texture->m_filename + SStrLen(texture->m_filename);
+    char* extension = texture->filename + SStrLen(texture->filename);
     strcpy(extension, ".blp");
-    SFile::FileGetIsLocalAmount(texture->m_filename, loaded, total);
+    SFile::FileGetIsLocalAmount(texture->filename, loaded, total);
     total++;
 
     if (!texture->asyncObject) {
@@ -529,7 +529,7 @@ void TextureComputeLoadProgress(CTexture* texture, int64_t& loaded, int64_t& tot
 // VERIFY: d1f055eb auto
 // OFFSET: 0x004B5800
 int32_t TextureIsBlob(CTexture* texture) {
-    return texture->asyncObject && texture->m_gxTex;
+    return texture->asyncObject && texture->gxTex;
 }
 
 // VERIFY: 762ce4de manual
@@ -561,16 +561,16 @@ void ResolveMipLevel(EGxTexCommand command, uint32_t width, uint32_t height, uin
         case GxTex_Latch:
             if (s_pumping) {
                 if (atlas->m_format < GxTex_Dxt1 || atlas->m_format > GxTex_Dxt5) {
-                    texelStrideInBytes = (s_texFormatBitDepth[texture->m_dataFormat] * atlas->m_width) >> 3;
+                    texelStrideInBytes = (s_texFormatBitDepth[texture->dataFormat] * atlas->m_width) >> 3;
                 } else {
                     texelStrideInBytes = (atlas->m_width >> 2) * s_texFormatBytesPerBlock[atlas->m_dataFormat];
 
-                    if (texelStrideInBytes < s_texFormatBytesPerBlock[texture->m_dataFormat]) {
-                        texelStrideInBytes = s_texFormatBytesPerBlock[texture->m_dataFormat];
+                    if (texelStrideInBytes < s_texFormatBytesPerBlock[texture->dataFormat]) {
+                        texelStrideInBytes = s_texFormatBytesPerBlock[texture->dataFormat];
                     }
                 }
 
-                texels = s_mipBits[level].m_mip[0];
+                texels = s_mipBits[level].mip[0];
             }
 
             break;
@@ -616,13 +616,13 @@ uint32_t LoadPredrawnMips(CTgaFile* image, const char* format, int32_t flags, Mi
         mip.SetTopDown(1);
 
         const TGA32Pixel* source = mip.ImageTGA32Pixel();
-        C4Pixel* dest = buffer->m_mip[level++];
+        C4Pixel* dest = buffer->mip[level++];
 
         for (uint32_t pixels = width * height; pixels; pixels--) {
-            dest->m_b = source->m_b;
-            dest->m_g = source->m_g;
-            dest->m_r = source->m_r;
-            dest->m_a = source->m_a;
+            dest->b = source->b;
+            dest->g = source->g;
+            dest->r = source->r;
+            dest->a = source->a;
             dest++;
             source++;
         }
@@ -683,13 +683,13 @@ int32_t TextureLoadBlpMips(char* fileName, char* extension, int32_t flags, MipBi
     EGxTexFormat format = GxTex_Argb8888;
     PIXEL_FORMAT pixels = PIXEL_ARGB8888;
 
-    if (image.m_header.m_colorEncoding == COLOR_DXT) {
-        pixels = static_cast<PIXEL_FORMAT>(image.m_header.m_preferredFormat);
+    if (image.m_header.colorEncoding == COLOR_DXT) {
+        pixels = static_cast<PIXEL_FORMAT>(image.m_header.preferredFormat);
 
         if (pixels == PIXEL_DXT1) {
             if (g_theGxDevicePtr->Caps().m_texFmt[GxTex_Dxt1]) {
                 format = GxTex_Dxt1;
-            } else if (image.m_header.m_alphaSize) {
+            } else if (image.m_header.alphaSize) {
                 format = GxTex_Argb1555;
                 pixels = PIXEL_ARGB1555;
             } else {
@@ -713,9 +713,9 @@ int32_t TextureLoadBlpMips(char* fileName, char* extension, int32_t flags, MipBi
         }
     }
 
-    uint32_t imageWidth = image.m_header.m_width;
+    uint32_t imageWidth = image.m_header.width;
     uint32_t bestMip = 0;
-    uint32_t imageHeight = image.m_header.m_height;
+    uint32_t imageHeight = image.m_header.height;
     RequestImageDimensions(&imageWidth, &imageHeight, &bestMip);
 
     if (width) {
@@ -730,10 +730,10 @@ int32_t TextureLoadBlpMips(char* fileName, char* extension, int32_t flags, MipBi
         *gxTexFormat = format;
     }
 
-    uint8_t alphaSize = image.m_header.m_alphaSize;
+    uint8_t alphaSize = image.m_header.alphaSize;
 
     if (opaque) {
-        *opaque = image.m_header.m_alphaSize == 0;
+        *opaque = image.m_header.alphaSize == 0;
     }
 
     if (alphaBits) {
@@ -779,28 +779,28 @@ void UpdateBlpTextureAsync(EGxTexCommand command, uint32_t width, uint32_t heigh
 
     switch (command) {
         case GxTex_Lock:
-            if (!s_pumping && !LoadBlpWithAlias(texture->m_filename, texture->m_flags & CTexture::FLAGS::UNKNOWN_2, &s_mipBits)) {
+            if (!s_pumping && !LoadBlpWithAlias(texture->filename, texture->flags & CTexture::FLAGS::UNKNOWN_2, &s_mipBits)) {
                 GetDefaultTexture(width, height);
-                GetGlobalStatusObj().Add(STATUS_ERROR, "Texture %s not loaded -- replaced with default.\n", texture->m_filename);
+                GetGlobalStatusObj().Add(STATUS_ERROR, "Texture %s not loaded -- replaced with default.\n", texture->filename);
             }
 
             break;
 
         case GxTex_Latch: {
-            if (texture->m_gxTexFormat < GxTex_Dxt1 || texture->m_gxTexFormat > GxTex_Dxt5) {
-                texelStrideInBytes = (width * s_texFormatBitDepth[texture->m_dataFormat]) >> 3;
+            if (texture->gxTexFormat < GxTex_Dxt1 || texture->gxTexFormat > GxTex_Dxt5) {
+                texelStrideInBytes = (width * s_texFormatBitDepth[texture->dataFormat]) >> 3;
             } else {
-                texelStrideInBytes = (width >> 2) * s_texFormatBytesPerBlock[texture->m_dataFormat];
+                texelStrideInBytes = (width >> 2) * s_texFormatBytesPerBlock[texture->dataFormat];
 
-                if (texelStrideInBytes < s_texFormatBytesPerBlock[texture->m_dataFormat]) {
-                    texelStrideInBytes = s_texFormatBytesPerBlock[texture->m_dataFormat];
+                if (texelStrideInBytes < s_texFormatBytesPerBlock[texture->dataFormat]) {
+                    texelStrideInBytes = s_texFormatBytesPerBlock[texture->dataFormat];
                 }
             }
 
-            const uint8_t* bits = reinterpret_cast<const uint8_t*>(s_mipBits[level].m_mip[0]);
+            const uint8_t* bits = reinterpret_cast<const uint8_t*>(s_mipBits[level].mip[0]);
             texels = bits;
 
-            if (texture->m_gxTexTarget == GxTex_CubeMap) {
+            if (texture->gxTexTarget == GxTex_CubeMap) {
                 // Cube faces are stored side by side in the order +X, -Z, -X, +Z, +Y, -Y.
                 uint32_t order = face;
 
@@ -977,21 +977,21 @@ int32_t TextureGetRefCnt(CTexture* texture) {
 // VERIFY: 6b2323f9 auto
 // OFFSET: 0x004B62A0
 int32_t TextureIsReadyNow(CTexture* texture) {
-    if (!texture || !texture->m_gxTex) {
+    if (!texture || !texture->gxTex) {
         return 0;
     }
 
-    return g_theGxDevicePtr->TexIsReadyNow(texture->m_gxTex);
+    return g_theGxDevicePtr->TexIsReadyNow(texture->gxTex);
 }
 
 // VERIFY: ebac48aa auto
 // OFFSET: 0x004B62D0
 int32_t TextureCanUpdate(CTexture* texture) {
-    if (!texture || !texture->m_gxTex) {
+    if (!texture || !texture->gxTex) {
         return 0;
     }
 
-    return g_theGxDevicePtr->TexCanUpdate(texture->m_gxTex);
+    return g_theGxDevicePtr->TexCanUpdate(texture->gxTex);
 }
 
 // VERIFY: 835e236e auto
@@ -1045,8 +1045,8 @@ void CTextureAtlas::Reload() {
         s_pumping = 1;
         STORM_ASSERT(s_mipBits);
 
-        if (!LoadBlpWithAlias(texture->m_filename, texture->m_flags & CTexture::FLAGS::UNKNOWN_2, &s_mipBits)) {
-            GetGlobalStatusObj().Add(STATUS_ERROR, "Texture %s not loaded.\n", texture->m_filename);
+        if (!LoadBlpWithAlias(texture->filename, texture->flags & CTexture::FLAGS::UNKNOWN_2, &s_mipBits)) {
+            GetGlobalStatusObj().Add(STATUS_ERROR, "Texture %s not loaded.\n", texture->filename);
         }
 
         this->Update(texture);
@@ -1130,11 +1130,11 @@ int32_t TextureGetDimensions(CTexture* texture, uint32_t* width, uint32_t* heigh
     }
 
     if (width) {
-        *width = texture->m_gxWidth;
+        *width = texture->gxWidth;
     }
 
     if (height) {
-        *height = texture->m_gxHeight;
+        *height = texture->gxHeight;
     }
 
     return 1;
@@ -1160,16 +1160,16 @@ CTextureAtlas::CTextureAtlas() {
 // OFFSET: 0x004B6760
 CGxTex* TextureAllocGxTex(EGxTexTarget target, uint32_t width, uint32_t height, uint32_t depth, EGxTexFormat format, CGxTexFlags flags, void* userArg, GxTexUserFunc userFunc, EGxTexFormat dataFormat, const char* name) {
     CGxTexParms gxTexParms;
-    gxTexParms.m_target = target;
+    gxTexParms.target = target;
     gxTexParms.width = width;
     gxTexParms.height = height;
-    gxTexParms.m_depth = depth;
-    gxTexParms.m_format = format;
-    gxTexParms.m_dataFormat = dataFormat;
-    gxTexParms.m_flags = flags;
-    gxTexParms.m_flags.m_generateMipMaps = 0;
-    gxTexParms.m_userArg = userArg;
-    gxTexParms.m_userFunc = userFunc;
+    gxTexParms.depth = depth;
+    gxTexParms.format = format;
+    gxTexParms.dataFormat = dataFormat;
+    gxTexParms.flags = flags;
+    gxTexParms.flags.m_generateMipMaps = 0;
+    gxTexParms.userArg = userArg;
+    gxTexParms.userFunc = userFunc;
 
     if (GxTexReusable(gxTexParms) && width - 32 <= 480 && height - 32 <= 480) {
         uint32_t w = width >> 5;
@@ -1192,22 +1192,22 @@ CGxTex* TextureAllocGxTex(EGxTexTarget target, uint32_t width, uint32_t height, 
         }
 
         CGxTexParms gxTexParms2;
-        TSExplicitList<CGxTexCache, offsetof(CGxTexCache, m_link)>& list = s_gxTexCache[x][y];
+        TSExplicitList<CGxTexCache, offsetof(CGxTexCache, link)>& list = s_gxTexCache[x][y];
 
         for (CGxTexCache* entry = list.Head(); entry; entry = list.Next(entry)) {
             GxTexParameters(entry->gxTex, gxTexParms2);
             STORM_ASSERT(gxTexParms2.width == gxTexParms.width);
             STORM_ASSERT(gxTexParms2.height == gxTexParms.height);
 
-            if (gxTexParms.m_flags.m_filter == gxTexParms2.m_flags.m_filter && gxTexParms2.m_format == gxTexParms.m_format && gxTexParms2.m_target == gxTexParms.m_target && gxTexParms2.m_depth == gxTexParms.m_depth) {
-                s_gxTexCacheSize -= entry->m_size;
-                entry->m_link.Unlink();
+            if (gxTexParms.flags.m_filter == gxTexParms2.flags.m_filter && gxTexParms2.format == gxTexParms.format && gxTexParms2.target == gxTexParms.target && gxTexParms2.depth == gxTexParms.depth) {
+                s_gxTexCacheSize -= entry->size;
+                entry->link.Unlink();
                 CGxTex* gxTex = entry->gxTex;
                 entry->gxTex = nullptr;
                 s_gxTexCacheFree.LinkToHead(entry);
-                GxTexSetDataFormat(gxTex, gxTexParms.m_dataFormat);
-                GxTexSetUserData(gxTex, gxTexParms.m_userFunc, gxTexParms.m_userArg);
-                GxTexSetFlags(gxTex, gxTexParms.m_flags);
+                GxTexSetDataFormat(gxTex, gxTexParms.dataFormat);
+                GxTexSetUserData(gxTex, gxTexParms.userFunc, gxTexParms.userArg);
+                GxTexSetFlags(gxTex, gxTexParms.flags);
 
                 return gxTex;
             }
@@ -1224,24 +1224,24 @@ CGxTex* TextureAllocGxTex(EGxTexTarget target, uint32_t width, uint32_t height, 
 // OFFSET: 0x004B6920
 void FillInSolidTexture(const CImVector& color, CTexture* texture) {
     STORM_ASSERT(texture->atlas == NULL);
-    STORM_ASSERT(texture->m_gxTex == NULL);
+    STORM_ASSERT(texture->gxTex == NULL);
 
-    texture->m_gxTex = TextureAllocGxTex(GxTex_2d, 8, 8, 0, GxTex_Argb8888, CGxTexFlags(), reinterpret_cast<void*>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t*>(&color))), GxuUpdateSingleColorTexture, GxTex_Argb8888, texture->m_filename);
-    STORM_ASSERT(texture->m_gxTex);
+    texture->gxTex = TextureAllocGxTex(GxTex_2d, 8, 8, 0, GxTex_Argb8888, CGxTexFlags(), reinterpret_cast<void*>(static_cast<uintptr_t>(*reinterpret_cast<const uint32_t*>(&color))), GxuUpdateSingleColorTexture, GxTex_Argb8888, texture->filename);
+    STORM_ASSERT(texture->gxTex);
 
     if (color.a < 0xFE) {
-        texture->m_flags &= ~CTexture::FLAGS::IS_OPAQUE;
+        texture->flags &= ~CTexture::FLAGS::IS_OPAQUE;
     } else {
-        texture->m_flags |= CTexture::FLAGS::IS_OPAQUE;
+        texture->flags |= CTexture::FLAGS::IS_OPAQUE;
     }
 
-    texture->m_dataFormat = GxTex_Argb8888;
-    texture->m_gxTexFormat = GxTex_Argb8888;
-    texture->m_gxTexTarget = GxTex_2d;
-    texture->m_gxWidth = 8;
-    texture->m_gxHeight = 8;
-    texture->m_gxTexFlags = CGxTexFlags();
-    SStrCopy(texture->m_filename, "SolidTexture", 260);
+    texture->dataFormat = GxTex_Argb8888;
+    texture->gxTexFormat = GxTex_Argb8888;
+    texture->gxTexTarget = GxTex_2d;
+    texture->gxWidth = 8;
+    texture->gxHeight = 8;
+    texture->gxTexFlags = CGxTexFlags();
+    SStrCopy(texture->filename, "SolidTexture", 260);
 }
 
 // VERIFY: f77dd4dd manual
@@ -1295,16 +1295,16 @@ void TextureCacheUpdate() {
             CGxTexCache* gxTexCache = s_gxTexCache[x][y].Head();
 
             while (gxTexCache && destroyed < maxDestroyed && s_gxTexCacheSize > s_gxTexCacheMaxSize) {
-                s_gxTexCacheSize -= gxTexCache->m_size;
+                s_gxTexCacheSize -= gxTexCache->size;
                 STORM_ASSERT(gxTexCache->gxTex);
                 GxTexDestroy(gxTexCache->gxTex);
                 destroyed++;
                 gxTexCache->gxTex = nullptr;
-                gxTexCache->m_size = 0;
-                gxTexCache->m_time = 0xFFFFFFFF;
+                gxTexCache->size = 0;
+                gxTexCache->time = 0xFFFFFFFF;
 
-                CGxTexCache* next = gxTexCache->m_link.Next();
-                gxTexCache->m_link.Unlink();
+                CGxTexCache* next = gxTexCache->link.Next();
+                gxTexCache->link.Unlink();
                 s_gxTexCacheFree.LinkToHead(gxTexCache);
                 gxTexCache = next;
             }
@@ -1342,7 +1342,7 @@ CGxTex* TextureGetGxTex(CTexture* texture, BOOL wait, CStatus* status) {
         return nullptr;
     }
 
-    if (texture->m_flags & CTexture::FLAGS::USE_ATLAS) {
+    if (texture->flags & CTexture::FLAGS::USE_ATLAS) {
         if (texture->asyncObject) {
             if (wait != 1 && (wait != 2 || texture->asyncObject->m_char24)) {
                 TextureIncreasePriority(texture);
@@ -1352,7 +1352,7 @@ CGxTex* TextureGetGxTex(CTexture* texture, BOOL wait, CStatus* status) {
             AsyncTextureWait(texture);
 
             if (status) {
-                status->Add(texture->m_status);
+                status->Add(texture->status);
             }
         }
 
@@ -1369,7 +1369,7 @@ CGxTex* TextureGetGxTex(CTexture* texture, BOOL wait, CStatus* status) {
         TextureIncreasePriority(texture);
     }
 
-    if (!texture->m_gxTex) {
+    if (!texture->gxTex) {
         if (wait != 1 && (wait != 2 || texture->asyncObject->m_char24)) {
             return nullptr;
         }
@@ -1377,11 +1377,11 @@ CGxTex* TextureGetGxTex(CTexture* texture, BOOL wait, CStatus* status) {
         AsyncTextureWait(texture);
 
         if (status) {
-            status->Add(texture->m_status);
+            status->Add(texture->status);
         }
     }
 
-    return texture->m_gxTex;
+    return texture->gxTex;
 }
 
 // VERIFY: 9761fb06 manual
@@ -1499,15 +1499,15 @@ void TextureFreeGxTex(CGxTex* gxTex, const char* name) {
 
         STORM_ASSERT(gxTexCache);
 
-        gxTexCache->m_link.Unlink();
+        gxTexCache->link.Unlink();
         gxTexCache->gxTex = gxTex;
-        gxTexCache->m_time = s_currentTime;
-        gxTexCache->m_size = TextureCalcGxTexSize(parms.m_format, parms.width, parms.height, static_cast<EGxTexFilter>(parms.m_flags.m_filter));
+        gxTexCache->time = s_currentTime;
+        gxTexCache->size = TextureCalcGxTexSize(parms.format, parms.width, parms.height, static_cast<EGxTexFilter>(parms.flags.m_filter));
         s_gxTexCache[x][y].LinkToTail(gxTexCache);
-        s_gxTexCacheSize += gxTexCache->m_size;
+        s_gxTexCacheSize += gxTexCache->size;
         GxTexSetUserData(gxTexCache->gxTex, GxTexNullUserFunc, nullptr);
     } else {
-        TextureCalcGxTexSize(parms.m_format, parms.width, parms.height, static_cast<EGxTexFilter>(parms.m_flags.m_filter));
+        TextureCalcGxTexSize(parms.format, parms.width, parms.height, static_cast<EGxTexFilter>(parms.flags.m_filter));
         GxTexDestroy(gxTex);
     }
 }
@@ -1621,19 +1621,19 @@ CTextureAtlas::~CTextureAtlas() {
 // VERIFY: cb110af1 manual
 // OFFSET: 0x004B7770
 CTextureAtlas* CTextureAtlas::Get(CTexture* texture) {
-    uint16_t width = texture->m_gxWidth;
-    uint16_t height = texture->m_gxHeight;
+    uint16_t width = texture->gxWidth;
+    uint16_t height = texture->gxHeight;
 
     if (width != height || width > 64 || height > 64) {
         return nullptr;
     }
 
-    CGxTexFlags texFlags = texture->m_gxTexFlags;
+    CGxTexFlags texFlags = texture->gxTexFlags;
     texFlags.m_bit15 = 1;
     CTextureAtlas* best = nullptr;
 
     for (CTextureAtlas* atlas = s_atlasList.Head(); atlas; atlas = atlas->m_link.Next()) {
-        if (atlas->m_format == texture->m_gxTexFormat && atlas->m_texFlags == texFlags && atlas->m_dataFormat == texture->m_dataFormat && atlas->m_width == width && atlas->m_height == height) {
+        if (atlas->m_format == texture->gxTexFormat && atlas->m_texFlags == texFlags && atlas->m_dataFormat == texture->dataFormat && atlas->m_width == width && atlas->m_height == height) {
             if (static_cast<int32_t>(atlas->m_used) < static_cast<int32_t>(atlas->m_capacity) && (!best || static_cast<int32_t>(atlas->m_used) > static_cast<int32_t>(best->m_used))) {
                 best = atlas;
             }
@@ -1643,7 +1643,7 @@ CTextureAtlas* CTextureAtlas::Get(CTexture* texture) {
     CTextureAtlas* atlas = best;
 
     if (!atlas) {
-        atlas = CTextureAtlas::Alloc(width, height, texture->m_gxTexFormat, texture->m_dataFormat, texFlags);
+        atlas = CTextureAtlas::Alloc(width, height, texture->gxTexFormat, texture->dataFormat, texFlags);
         s_atlasList.LinkToTail(atlas);
     }
 
@@ -1706,13 +1706,13 @@ int32_t LoadTgaMips(char* fileName, char* extension, int32_t flags, MipBits** im
     }
 
     const TGA32Pixel* source = image.ImageTGA32Pixel();
-    C4Pixel* dest = (*images)->m_mip[0];
+    C4Pixel* dest = (*images)->mip[0];
 
     for (uint32_t pixels = imageWidth * imageHeight; pixels; pixels--) {
-        dest->m_b = source->m_b;
-        dest->m_g = source->m_g;
-        dest->m_r = source->m_r;
-        dest->m_a = source->m_a;
+        dest->b = source->b;
+        dest->g = source->g;
+        dest->r = source->r;
+        dest->a = source->a;
         dest++;
         source++;
     }
@@ -1762,13 +1762,13 @@ void UpdateTgaTexture(EGxTexCommand command, uint32_t width, uint32_t height, ui
     switch (command) {
         case GxTex_Lock:
             if (!s_pumping) {
-                char* extension = texture->m_filename + SStrLen(texture->m_filename);
-                int32_t result = LoadTgaMips(texture->m_filename, extension, texture->m_flags & CTexture::FLAGS::UNKNOWN_2, &s_mipBits, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+                char* extension = texture->filename + SStrLen(texture->filename);
+                int32_t result = LoadTgaMips(texture->filename, extension, texture->flags & CTexture::FLAGS::UNKNOWN_2, &s_mipBits, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
                 *extension = '\0';
 
                 if (!result) {
                     GetDefaultTexture(width, height);
-                    GetGlobalStatusObj().Add(STATUS_ERROR, "Texture %s not loaded -- replaced with default.\n", texture->m_filename);
+                    GetGlobalStatusObj().Add(STATUS_ERROR, "Texture %s not loaded -- replaced with default.\n", texture->filename);
                 }
             }
 
@@ -1777,10 +1777,10 @@ void UpdateTgaTexture(EGxTexCommand command, uint32_t width, uint32_t height, ui
         case GxTex_Latch: {
             texelStrideInBytes = 4 * width;
 
-            const uint8_t* bits = reinterpret_cast<const uint8_t*>(s_mipBits[level].m_mip[0]);
+            const uint8_t* bits = reinterpret_cast<const uint8_t*>(s_mipBits[level].mip[0]);
             texels = bits;
 
-            if (texture->m_gxTexTarget == GxTex_CubeMap) {
+            if (texture->gxTexTarget == GxTex_CubeMap) {
                 // Cube faces are stored side by side in the order +X, -Z, -X, +Z, +Y, -Y.
                 uint32_t order = face;
 
@@ -1830,40 +1830,40 @@ int32_t PumpBlpTextureAsync(CTexture* texture, void* textureBuffer) {
     CBLPFile image;
 
     if (!image.Source(textureBuffer)) {
-        texture->m_status.Add(STATUS_FATAL, "BLP Texture failure: \"%s\" invalid file version\n", texture->m_filename);
+        texture->status.Add(STATUS_FATAL, "BLP Texture failure: \"%s\" invalid file version\n", texture->filename);
         return 0;
     }
 
-    if (texture->m_flags & CTexture::FLAGS::USE_ATLAS) {
-        STORM_ASSERT(texture->m_gxTex == NULL);
+    if (texture->flags & CTexture::FLAGS::USE_ATLAS) {
+        STORM_ASSERT(texture->gxTex == NULL);
 
-        if (!(image.m_header.m_hasMips & 0x10)) {
-            texture->m_flags &= ~CTexture::FLAGS::USE_ATLAS;
+        if (!(image.m_header.hasMips & 0x10)) {
+            texture->flags &= ~CTexture::FLAGS::USE_ATLAS;
         }
     }
 
-    texture->m_alphaBits = image.m_header.m_alphaSize;
+    texture->alphaBits = image.m_header.alphaSize;
 
-    if (!image.m_header.m_alphaSize) {
-        texture->m_flags |= CTexture::FLAGS::IS_OPAQUE;
+    if (!image.m_header.alphaSize) {
+        texture->flags |= CTexture::FLAGS::IS_OPAQUE;
     }
 
-    uint32_t width = image.m_header.m_width;
+    uint32_t width = image.m_header.width;
     uint32_t bestMip = 0;
-    uint32_t height = image.m_header.m_height;
+    uint32_t height = image.m_header.height;
     RequestImageDimensions(&width, &height, &bestMip);
-    texture->m_bestMip = bestMip;
+    texture->bestMip = bestMip;
 
     PIXEL_FORMAT pixelFormat;
     EGxTexFormat gxTexFormat;
-    TextureGetTextureFormats(pixelFormat, gxTexFormat, static_cast<PIXEL_FORMAT>(image.m_header.m_preferredFormat), image.m_header.m_alphaSize);
+    TextureGetTextureFormats(pixelFormat, gxTexFormat, static_cast<PIXEL_FORMAT>(image.m_header.preferredFormat), image.m_header.alphaSize);
 
     STORM_ASSERT(s_mipBits);
     s_pumping = 1;
 
-    if (!image.LockChain2(texture->m_filename, pixelFormat, s_mipBits, texture->m_bestMip, 1)) {
+    if (!image.LockChain2(texture->filename, pixelFormat, s_mipBits, texture->bestMip, 1)) {
         s_pumping = 0;
-        texture->m_status.Add(STATUS_FATAL, "BLP Texture failure: \"%s\" decompression failed.\n", texture->m_filename);
+        texture->status.Add(STATUS_FATAL, "BLP Texture failure: \"%s\" decompression failed.\n", texture->filename);
         return 0;
     }
 
@@ -1875,41 +1875,41 @@ int32_t PumpBlpTextureAsync(CTexture* texture, void* textureBuffer) {
         faceWidth = width / GxTexCubeFaces_Last;
     }
 
-    texture->m_gxHeight = height;
-    texture->m_dataFormat = s_pixelFormatToGxTexFormat[pixelFormat];
-    texture->m_gxTexTarget = target;
-    texture->m_gxWidth = faceWidth;
-    texture->m_gxTexFormat = gxTexFormat;
+    texture->gxHeight = height;
+    texture->dataFormat = s_pixelFormatToGxTexFormat[pixelFormat];
+    texture->gxTexTarget = target;
+    texture->gxWidth = faceWidth;
+    texture->gxTexFormat = gxTexFormat;
 
-    if (faceWidth < 256 && image.m_numLevels == 1 && !texture->m_gxTexFlags.m_generateMipMaps) {
-        texture->m_gxTexFlags.m_filter = GxTex_Nearest;
+    if (faceWidth < 256 && image.m_numLevels == 1 && !texture->gxTexFlags.m_generateMipMaps) {
+        texture->gxTexFlags.m_filter = GxTex_Nearest;
     }
 
-    if (texture->m_flags & CTexture::FLAGS::USE_ATLAS) {
+    if (texture->flags & CTexture::FLAGS::USE_ATLAS) {
         texture->atlas = CTextureAtlas::Get(texture);
 
         if (texture->atlas) {
             texture->atlas->Update(texture);
         } else {
-            texture->m_flags &= ~CTexture::FLAGS::USE_ATLAS;
+            texture->flags &= ~CTexture::FLAGS::USE_ATLAS;
         }
     }
 
     if (!texture->atlas) {
-        if (texture->m_gxTex) {
-            TextureFreeGxTex(texture->m_gxTex, texture->m_filename);
-            texture->m_gxTex = nullptr;
+        if (texture->gxTex) {
+            TextureFreeGxTex(texture->gxTex, texture->filename);
+            texture->gxTex = nullptr;
         }
 
-        texture->m_gxTex = TextureAllocGxTex(texture->m_gxTexTarget, texture->m_gxWidth, texture->m_gxHeight, 0, texture->m_gxTexFormat, texture->m_gxTexFlags, texture, UpdateBlpTextureAsync, texture->m_dataFormat, texture->m_filename);
+        texture->gxTex = TextureAllocGxTex(texture->gxTexTarget, texture->gxWidth, texture->gxHeight, 0, texture->gxTexFormat, texture->gxTexFlags, texture, UpdateBlpTextureAsync, texture->dataFormat, texture->filename);
 
-        if (!texture->m_gxTex) {
+        if (!texture->gxTex) {
             s_pumping = 0;
-            texture->m_status.Add(STATUS_FATAL, "BLP Texture failure: \"%s\" allocating %dx%d texture failed.\n", texture->m_filename, faceWidth, height);
+            texture->status.Add(STATUS_FATAL, "BLP Texture failure: \"%s\" allocating %dx%d texture failed.\n", texture->filename, faceWidth, height);
             return 0;
         }
 
-        GxTexUpdate(texture->m_gxTex, 0, 0, faceWidth, height, 1);
+        GxTexUpdate(texture->gxTex, 0, 0, faceWidth, height, 1);
     }
 
     s_pumping = 0;
@@ -1921,8 +1921,8 @@ int32_t PumpBlpTextureAsync(CTexture* texture, void* textureBuffer) {
 // OFFSET: 0x004B7E80
 void AsyncTextureSuccessCallback(CTexture* texture) {
     if (!PumpBlpTextureAsync(texture, texture->asyncObject->buffer)) {
-        if (!texture->m_status.IsEmpty()) {
-            SysMsgAdd(&texture->m_status);
+        if (!texture->status.IsEmpty()) {
+            SysMsgAdd(&texture->status);
         }
 
         FillInSolidTexture(s_defaultColor, texture);
@@ -1970,8 +1970,8 @@ void TextureInitialize() {
 void TextureGxCacheClear() {
     for (int32_t x = 0; x < 6; x++) {
         for (int32_t y = 0; y < 6; y++) {
-            for (CGxTexCache* entry = s_gxTexCache[x][y].Head(); !s_gxTexCache[x][y].IsEnd(entry); entry = entry->m_link.RawNext()) {
-                s_gxTexCacheSize -= entry->m_size;
+            for (CGxTexCache* entry = s_gxTexCache[x][y].Head(); !s_gxTexCache[x][y].IsEnd(entry); entry = entry->link.RawNext()) {
+                s_gxTexCacheSize -= entry->size;
             }
 
             s_gxTexCache[x][y].Clear();
@@ -1999,20 +1999,20 @@ int32_t LoadBlpMips(char* fileName, char* extension, int32_t flags, MipBits** im
         return 0;
     }
 
-    uint32_t alphaSize = image.m_header.m_alphaSize;
-    uint32_t imageWidth = image.m_header.m_width;
-    uint32_t imageHeight = image.m_header.m_height;
+    uint32_t alphaSize = image.m_header.alphaSize;
+    uint32_t imageWidth = image.m_header.width;
+    uint32_t imageHeight = image.m_header.height;
     PIXEL_FORMAT format;
 
     if (!pixelFormat || (format = *pixelFormat) == PIXEL_UNSPECIFIED) {
-        if (image.m_header.m_alphaSize) {
-            format = image.m_header.m_alphaSize != 1 ? PIXEL_ARGB4444 : PIXEL_ARGB1555;
+        if (image.m_header.alphaSize) {
+            format = image.m_header.alphaSize != 1 ? PIXEL_ARGB4444 : PIXEL_ARGB1555;
         } else {
             format = PIXEL_RGB565;
         }
     }
 
-    *images = TextureAllocMippedImg(format, image.m_header.m_width, image.m_header.m_height);
+    *images = TextureAllocMippedImg(format, image.m_header.width, image.m_header.height);
 
     if (!image.LockChain2(fileName, format, *images, 0, 0)) {
         return 0;
@@ -2118,7 +2118,7 @@ void TextureDestroy() {
     s_mipBitsCacheFree.Clear();
 
     for (CTexture* texture = s_textureList.Head(); !s_textureList.IsEnd(texture); texture = s_textureList.RawNext(texture)) {
-        DebugLog("TextureDestroy() found unfreed texture: %s\n", texture->m_filename);
+        DebugLog("TextureDestroy() found unfreed texture: %s\n", texture->filename);
     }
 
     EventUnregisterEx(EVENT_ID_POLL, TextureUpdate, nullptr, 0xFFFFFFFF);
@@ -2144,33 +2144,33 @@ void CTextureAtlas::Free(CTextureAtlas* atlas, CTexture* texture) {
 // VERIFY: 0882c3ed manual
 // OFFSET: 0x004B8770
 CTexture::CTexture() {
-    this->m_flags = CTexture::FLAGS::NONE;
-    this->m_bestMip = 0;
-    this->m_alphaBits = 0;
+    this->flags = CTexture::FLAGS::NONE;
+    this->bestMip = 0;
+    this->alphaBits = 0;
     this->asyncObject = nullptr;
-    this->m_gxTex = nullptr;
-    this->m_gxTexTarget = GxTex_2d;
-    this->m_gxWidth = 0;
-    this->m_gxHeight = 0;
-    this->m_gxTexFormat = GxTex_Unknown;
-    this->m_dataFormat = GxTex_Unknown;
+    this->gxTex = nullptr;
+    this->gxTexTarget = GxTex_2d;
+    this->gxWidth = 0;
+    this->gxHeight = 0;
+    this->gxTexFormat = GxTex_Unknown;
+    this->dataFormat = GxTex_Unknown;
     this->atlas = nullptr;
     this->atlasBlockIndex = 0;
-    this->m_filename[0] = '\0';
+    this->filename[0] = '\0';
     s_textureList.LinkToTail(this);
 }
 
 // VERIFY: 2820aa71 auto
 // OFFSET: 0x004B8820
 const char* CTexture::GetObjectName() {
-    return this->m_filename;
+    return this->filename;
 }
 
 // VERIFY: e23c2bfb manual
 // OFFSET: [0x004B8830, 0x004B91D0]
 CTexture::~CTexture() {
-    if (this->m_gxTex) {
-        TextureFreeGxTex(this->m_gxTex, this->m_filename);
+    if (this->gxTex) {
+        TextureFreeGxTex(this->gxTex, this->filename);
     }
 
     if (this->atlas) {
@@ -2178,7 +2178,7 @@ CTexture::~CTexture() {
     }
 
     if (this->asyncObject) {
-        if (this->m_flags & CTexture::FLAGS::STREAMING_ASYNC) {
+        if (this->flags & CTexture::FLAGS::STREAMING_ASYNC) {
             this->asyncObject->userArg = this->asyncObject;
             this->asyncObject->userPostUnloadCallback = reinterpret_cast<CAsyncObject::POST_CALLBACK>(AsyncTextureDestroyedCallback);
             this->asyncObject->userPostloadCallback = this->asyncObject->userPostUnloadCallback;
@@ -2212,21 +2212,21 @@ CTexture* CreateBlpSync(const char* fileName, char* extension, uint32_t flags, C
     }
 
     CTexture* texture = new ("HTEXTURE", SLOG_OBJECT) CTexture;
-    texture->m_gxTexFlags = texFlags;
+    texture->gxTexFlags = texFlags;
 
     if (flags & 2) {
-        texture->m_flags |= CTexture::FLAGS::UNKNOWN_2;
+        texture->flags |= CTexture::FLAGS::UNKNOWN_2;
     }
 
     if ((flags & 4) && s_atlasEnable) {
-        texture->m_flags |= CTexture::FLAGS::USE_ATLAS;
+        texture->flags |= CTexture::FLAGS::USE_ATLAS;
     }
 
     if (extension) {
         *extension = '\0';
     }
 
-    SStrCopy(texture->m_filename, fileName, STORM_MAX_STR);
+    SStrCopy(texture->filename, fileName, STORM_MAX_STR);
     uint32_t size = SFileGetFileSize(file, nullptr);
     void* data = SMemAlloc(size, __FILE__, __LINE__, 0);
 
@@ -2273,21 +2273,21 @@ CTexture* CreateBlpAsync(char* extension, const char* fileName, uint32_t flags, 
     }
 
     CTexture* texture = new ("HTEXTURE", SLOG_OBJECT) CTexture;
-    texture->m_gxTexFlags = texFlags;
+    texture->gxTexFlags = texFlags;
 
     if (flags & 2) {
-        texture->m_flags |= CTexture::FLAGS::UNKNOWN_2;
+        texture->flags |= CTexture::FLAGS::UNKNOWN_2;
     }
 
     if ((flags & 4) && s_atlasEnable) {
-        texture->m_flags |= CTexture::FLAGS::USE_ATLAS;
+        texture->flags |= CTexture::FLAGS::USE_ATLAS;
     }
 
     if ((flags & 0x20) && SFile::IsStreamingMode()) {
-        texture->m_flags |= CTexture::FLAGS::STREAMING_ASYNC;
+        texture->flags |= CTexture::FLAGS::STREAMING_ASYNC;
     }
 
-    SStrCopy(texture->m_filename, fileName, STORM_MAX_STR);
+    SStrCopy(texture->filename, fileName, STORM_MAX_STR);
 
     if (blobTexture) {
         CTextureBlob::CreateTexture(texture, blobTexture);
@@ -2355,16 +2355,16 @@ CTexture* TextureCreate(EGxTexTarget target, uint32_t width, uint32_t height, ui
     }
 
     texFlags.m_maxAnisotropy = texFlags.m_filter == GxTex_Anisotropic ? s_maxAnisotropy : 1;
-    texture->m_gxTex = TextureAllocGxTex(target, width, height, depth, format, texFlags, userArg, userFunc, dataFormat, name);
-    STORM_ASSERT(texture->m_gxTex);
-    texture->m_dataFormat = dataFormat;
-    texture->m_gxWidth = width;
-    texture->m_gxTexFormat = format;
-    texture->m_gxTexTarget = target;
-    texture->m_gxHeight = height;
-    texture->m_gxTexFlags = texFlags;
+    texture->gxTex = TextureAllocGxTex(target, width, height, depth, format, texFlags, userArg, userFunc, dataFormat, name);
+    STORM_ASSERT(texture->gxTex);
+    texture->dataFormat = dataFormat;
+    texture->gxWidth = width;
+    texture->gxTexFormat = format;
+    texture->gxTexTarget = target;
+    texture->gxHeight = height;
+    texture->gxTexFlags = texFlags;
     texture->asyncObject = nullptr;
-    SStrCopy(texture->m_filename, name ? name : "UniqueTexture", sizeof(texture->m_filename));
+    SStrCopy(texture->filename, name ? name : "UniqueTexture", sizeof(texture->filename));
 
     return reinterpret_cast<CTexture*>(HandleCreate(texture, "HTEXTURE"));
 }
@@ -2406,8 +2406,8 @@ CTexture* TextureCreateBlob(char* fileName, CGxTexFlags texFlags, CStatus* statu
 
     if (blobTexture) {
         CTexture* texture = new ("HTEXTURE", SLOG_OBJECT) CTexture;
-        texture->m_gxTexFlags = texFlags;
-        SStrCopy(texture->m_filename, fileName, STORM_MAX_STR);
+        texture->gxTexFlags = texFlags;
+        SStrCopy(texture->filename, fileName, STORM_MAX_STR);
         CTextureBlob::CreateTexture(texture, blobTexture);
         handle = reinterpret_cast<CTexture*>(HandleCreate(texture, "HTEXTURE"));
     }
@@ -2430,11 +2430,11 @@ CTexture* TextureCreate(uint32_t width, uint32_t height, EGxTexFormat format, EG
 void TextureCacheNewTexture(CTexture* textureptr) {
     STORM_ASSERT(textureptr);
 
-    uint32_t hashval = SStrHashHT(textureptr->m_filename);
+    uint32_t hashval = SStrHashHT(textureptr->filename);
     HASHKEY_TEXTUREFILE key;
     key.m_anyTexFlags = 0;
-    key.m_texFlags = textureptr->m_gxTexFlags;
-    key.m_filename = textureptr->m_filename;
+    key.m_texFlags = textureptr->gxTexFlags;
+    key.m_filename = textureptr->filename;
     s_textureCache.Insert(textureptr, hashval, key);
 }
 
@@ -2443,9 +2443,9 @@ void TextureCacheNewTexture(CTexture* textureptr) {
 void TextureCacheNewTexture(CTexture* textureptr, CGxTexFlags texFlags) {
     STORM_ASSERT(textureptr);
 
-    uint32_t hashval = SStrHashHT(textureptr->m_filename);
+    uint32_t hashval = SStrHashHT(textureptr->filename);
     HASHKEY_TEXTUREFILE key;
-    key.m_filename = textureptr->m_filename;
+    key.m_filename = textureptr->filename;
     key.m_texFlags = texFlags;
     s_textureCache.Insert(textureptr, hashval, key);
 }
@@ -2517,34 +2517,34 @@ CTexture* CreateTgaTexture(const char* fileName, char* extension, int32_t flags,
         return nullptr;
     }
 
-    texture->m_alphaBits = image.AlphaBits();
+    texture->alphaBits = image.AlphaBits();
 
-    if (!texture->m_alphaBits) {
-        texture->m_flags |= CTexture::FLAGS::IS_OPAQUE;
+    if (!texture->alphaBits) {
+        texture->flags |= CTexture::FLAGS::IS_OPAQUE;
     }
 
     if (flags) {
-        texture->m_flags |= CTexture::FLAGS::UNKNOWN_2;
+        texture->flags |= CTexture::FLAGS::UNKNOWN_2;
     }
 
     if (extension) {
         *extension = '\0';
     }
 
-    SStrCopy(texture->m_filename, fileName, sizeof(texture->m_filename));
+    SStrCopy(texture->filename, fileName, sizeof(texture->filename));
     STORM_ASSERT(texture->atlas == NULL);
-    STORM_ASSERT(texture->m_gxTex == NULL);
-    texture->m_gxTex = TextureAllocGxTex(target, width, height, 0, GxTex_Argb8888, texFlags, texture, UpdateTgaTexture, GxTex_Argb8888, texture->m_filename);
+    STORM_ASSERT(texture->gxTex == NULL);
+    texture->gxTex = TextureAllocGxTex(target, width, height, 0, GxTex_Argb8888, texFlags, texture, UpdateTgaTexture, GxTex_Argb8888, texture->filename);
 
-    if (!texture->m_gxTex) {
+    if (!texture->gxTex) {
         texture->~CTexture();
         SMemFree(texture, __FILE__, __LINE__, 0);
         return nullptr;
     }
 
-    texture->m_gxTexTarget = target;
-    texture->m_gxWidth = width;
-    texture->m_gxHeight = height;
+    texture->gxTexTarget = target;
+    texture->gxWidth = width;
+    texture->gxHeight = height;
 
     return reinterpret_cast<CTexture*>(HandleCreate(texture, "HTEXTURE"));
 }

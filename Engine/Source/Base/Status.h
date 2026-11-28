@@ -10,14 +10,14 @@
 class CStatus {
     public:
     struct STATUSENTRY {
-        /* 0000 */ char* m_text;
-        /* 0004 */ STATUS_TYPE m_severity;
-        /* 0008 */ TSLink<CStatus::STATUSENTRY> m_link;
+        /* 0000 */ char* text;
+        /* 0004 */ STATUS_TYPE severity;
+        /* 0008 */ TSLink<CStatus::STATUSENTRY> link;
 
         ~STATUSENTRY();
     };
 
-    /* 0004 */ TSExplicitList<CStatus::STATUSENTRY, offsetof(CStatus::STATUSENTRY, m_link)> m_statusList;
+    /* 0004 */ TSExplicitList<CStatus::STATUSENTRY, offsetof(CStatus::STATUSENTRY, link)> m_statusList;
     /* 0010 */ STATUS_TYPE m_highestSeverity;
 
     virtual ~CStatus();

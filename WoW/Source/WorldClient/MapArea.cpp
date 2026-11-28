@@ -538,7 +538,7 @@ void CMapArea::QueryLiquidSounds(C3Vector* pos, float radius, TSGrowableArray<Wo
             }
 
             for (CChunkLiquid* liquid = chunk->liquidsList.Head(); liquid; liquid = chunk->liquidsList.Next(liquid)) {
-                float height = (liquid->m_height.m_h + liquid->m_height.m_l) * 0.5f;
+                float height = (liquid->m_height.h + liquid->m_height.l) * 0.5f;
                 LiquidChunkAndDistance* entry = chunks.New();
                 entry->m_chunk = chunk;
                 entry->m_liquid = liquid;
@@ -563,7 +563,7 @@ void CMapArea::QueryLiquidSounds(C3Vector* pos, float radius, TSGrowableArray<Wo
             CMapChunk* chunk = entry->m_chunk;
             float dx = chunk->m_topLeftCoords.x - pos->x;
             float dy = chunk->m_topLeftCoords.y - pos->y;
-            float dz = (liquid->m_height.m_h + liquid->m_height.m_l) * 0.5f - pos->z;
+            float dz = (liquid->m_height.h + liquid->m_height.l) * 0.5f - pos->z;
 
             for (uint32_t row = 0; row < LIQUID_TILES_PER_CHUNK_AXIS; row++) {
                 for (uint32_t col = 0; col < LIQUID_TILES_PER_CHUNK_AXIS; col++) {
@@ -619,7 +619,7 @@ void CMapArea::QueryLiquidSounds(C3Vector* pos, float radius, TSGrowableArray<Wo
 
             float dx = chunk->m_topLeftCoords.x - static_cast<float>(tileRowStart) * SMOLTILE_SIZE - HALF_SMOLTILE_SIZE - pos->x;
             float dy = chunk->m_topLeftCoords.y - static_cast<float>(tileColStart) * SMOLTILE_SIZE - HALF_SMOLTILE_SIZE - pos->y;
-            float dz = (liquid->m_height.m_h + liquid->m_height.m_l) * 0.5f - pos->z;
+            float dz = (liquid->m_height.h + liquid->m_height.l) * 0.5f - pos->z;
 
             int32_t colBegin = tileColStart - liquid->m_tileBegin.y;
             int32_t colEnd = tileColEnd - liquid->m_tileBegin.y;

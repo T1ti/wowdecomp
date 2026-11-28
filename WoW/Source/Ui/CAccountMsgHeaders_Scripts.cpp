@@ -234,7 +234,7 @@ static FrameScript_Method s_scriptFunctions[] = {
 // OFFSET: 0x00550080
 void AccountMsg_RegisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_scriptFunctions) / sizeof(s_scriptFunctions[0]); i++) {
-        FrameScript_RegisterFunction(s_scriptFunctions[i].m_name, s_scriptFunctions[i].m_method);
+        FrameScript_RegisterFunction(s_scriptFunctions[i].name, s_scriptFunctions[i].method);
     }
 }
 
@@ -242,6 +242,6 @@ void AccountMsg_RegisterScriptFunctions() {
 // OFFSET: 0x005500B0
 void AccountMsg_UnregisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_scriptFunctions) / sizeof(s_scriptFunctions[0]); i++) {
-        FrameScript_UnregisterFunction(s_scriptFunctions[i].m_name);
+        FrameScript_UnregisterFunction(s_scriptFunctions[i].name);
     }
 }

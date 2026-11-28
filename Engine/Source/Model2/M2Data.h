@@ -99,16 +99,16 @@ class M2Sequence {
         LOAD_STATE_MASK = 0x30,
     };
 
-    /* 0000 */ uint16_t m_id;
-    /* 0002 */ uint16_t m_variationIndex;
-    /* 0004 */ uint32_t m_duration;
-    /* 0008 */ float m_moveSpeed;
+    /* 0000 */ uint16_t id;
+    /* 0002 */ uint16_t variationIndex;
+    /* 0004 */ uint32_t duration;
+    /* 0008 */ float moveSpeed;
     /* 000C */ uint32_t flags;
-    /* 0010 */ uint32_t m_frequency;
-    /* 0014 */ CiRange m_replay;
-    /* 001C */ uint32_t m_blendTime;
-    /* 0020 */ M2Bounds m_bounds;
-    /* 003C */ uint16_t m_variationNext;
+    /* 0010 */ uint32_t frequency;
+    /* 0014 */ CiRange replay;
+    /* 001C */ uint32_t blendTime;
+    /* 0020 */ M2Bounds bounds;
+    /* 003C */ uint16_t variationNext;
     /* 003E */ uint16_t aliasNext;
 };
 
@@ -133,15 +133,15 @@ class M2CompBone {
         DYNAMIC_TRANSFORM_MASK = 0x2f8,
     };
 
-    /* 0000 */ uint32_t m_boneId;
-    /* 0004 */ FLAGS m_flags;
+    /* 0000 */ uint32_t boneId;
+    /* 0004 */ FLAGS flags;
     /* 0008 */ uint16_t parentIndex;
-    /* 000A */ uint16_t m_uDistToParent;
-    /* 000C */ uint32_t m_boneNameCRC;
-    /* 0010 */ M2Track<C3Vector> m_translationTrack;
-    /* 0024 */ M2Track<M2CompQuat> m_rotationTrack;
-    /* 0038 */ M2Track<C3Vector> m_scaleTrack;
-    /* 004C */ C3Vector m_pivot;
+    /* 000A */ uint16_t uDistToParent;
+    /* 000C */ uint32_t boneNameCRC;
+    /* 0010 */ M2Track<C3Vector> translationTrack;
+    /* 0024 */ M2Track<M2CompQuat> rotationTrack;
+    /* 0038 */ M2Track<C3Vector> scaleTrack;
+    /* 004C */ C3Vector pivot;
 };
 
 class M2VertexPNT2 {
@@ -209,11 +209,11 @@ class M2Material {
 
 class M2Attachment {
     public:
-    /* 0000 */ uint32_t m_id;
+    /* 0000 */ uint32_t id;
     /* 0004 */ uint16_t boneIndex;
     /* 0006 */ uint16_t unused_0006;
-    /* 0008 */ C3Vector m_position;
-    /* 0014 */ M2Track<uint8_t> m_animateAttached;
+    /* 0008 */ C3Vector position;
+    /* 0014 */ M2Track<uint8_t> animateAttached;
 };
 
 class M2Event {
@@ -408,18 +408,18 @@ class M2Batch {
 
 class M2SkinSection {
     public:
-    /* 0000 */ uint32_t m_skinSectionId;
+    /* 0000 */ uint32_t skinSectionId;
     /* 0004 */ uint16_t vertexStart;
     /* 0006 */ uint16_t vertexCount;
-    /* 0008 */ uint16_t m_indexStart;
-    /* 000A */ uint16_t m_indexCount;
-    /* 000C */ uint16_t m_boneCount;
-    /* 000E */ uint16_t m_boneComboIndex;
+    /* 0008 */ uint16_t indexStart;
+    /* 000A */ uint16_t indexCount;
+    /* 000C */ uint16_t boneCount;
+    /* 000E */ uint16_t boneComboIndex;
     /* 0010 */ uint16_t boneInfluences;
-    /* 0012 */ uint16_t m_centerBoneIndex;
-    /* 0014 */ C3Vector m_centerPosition;
-    /* 0020 */ C3Vector m_sortCenterPosition;
-    /* 002C */ float m_sortRadius;
+    /* 0012 */ uint16_t centerBoneIndex;
+    /* 0014 */ C3Vector centerPosition;
+    /* 0020 */ C3Vector sortCenterPosition;
+    /* 002C */ float sortRadius;
 };
 
 class M2Data {
@@ -441,53 +441,53 @@ class M2Data {
     static const uint32_t MAGIC = 0x3032444D; // 'MD20'
     static const uint32_t VERSION = 0x108; // the only version M2Init accepts
 
-    /* 0000 */ uint32_t m_magic;
-    /* 0004 */ uint32_t m_version;
-    /* 0008 */ M2Array<char> m_name;
-    /* 0010 */ uint32_t m_flags;
-    /* 0014 */ M2Array<M2Loop> m_loops;
-    /* 001C */ M2Array<M2Sequence> m_sequences;
-    /* 0024 */ M2Array<uint16_t> m_sequenceIdxHashById;
+    /* 0000 */ uint32_t magic;
+    /* 0004 */ uint32_t version;
+    /* 0008 */ M2Array<char> name;
+    /* 0010 */ uint32_t flags;
+    /* 0014 */ M2Array<M2Loop> loops;
+    /* 001C */ M2Array<M2Sequence> sequences;
+    /* 0024 */ M2Array<uint16_t> sequenceIdxHashById;
     /* 002C */ M2Array<M2CompBone> bones;
-    /* 0034 */ M2Array<uint16_t> m_boneIndicesById;
-    /* 003C */ M2Array<M2Vertex> m_vertices;
-    /* 0044 */ uint32_t m_numSkinProfiles;
-    /* 0048 */ M2Array<M2Color> m_colors;
+    /* 0034 */ M2Array<uint16_t> boneIndicesById;
+    /* 003C */ M2Array<M2Vertex> vertices;
+    /* 0044 */ uint32_t numSkinProfiles;
+    /* 0048 */ M2Array<M2Color> colors;
     /* 0050 */ M2Array<M2Texture> textures;
-    /* 0058 */ M2Array<M2TextureWeight> m_textureWeights;
-    /* 0060 */ M2Array<M2TextureTransform> m_textureTransforms;
-    /* 0068 */ M2Array<uint16_t> m_textureIndicesById;
-    /* 0070 */ M2Array<M2Material> m_materials;
-    /* 0078 */ M2Array<uint16_t> m_boneCombos;
-    /* 0080 */ M2Array<uint16_t> m_textureCombos;
-    /* 0088 */ M2Array<uint16_t> m_textureCoordCombos;
-    /* 0090 */ M2Array<uint16_t> m_textureWeightCombos;
-    /* 0098 */ M2Array<uint16_t> m_textureTransformCombos;
-    /* 00A0 */ M2Bounds m_bounds;
-    /* 00BC */ M2Bounds m_collisionBounds;
-    /* 00D8 */ M2Array<uint16_t> m_collisionIndices;
-    /* 00E0 */ M2Array<C3Vector> m_collisionPositions;
-    /* 00E8 */ M2Array<C3Vector> m_collisionFaceNormals;
+    /* 0058 */ M2Array<M2TextureWeight> textureWeights;
+    /* 0060 */ M2Array<M2TextureTransform> textureTransforms;
+    /* 0068 */ M2Array<uint16_t> textureIndicesById;
+    /* 0070 */ M2Array<M2Material> materials;
+    /* 0078 */ M2Array<uint16_t> boneCombos;
+    /* 0080 */ M2Array<uint16_t> textureCombos;
+    /* 0088 */ M2Array<uint16_t> textureCoordCombos;
+    /* 0090 */ M2Array<uint16_t> textureWeightCombos;
+    /* 0098 */ M2Array<uint16_t> textureTransformCombos;
+    /* 00A0 */ M2Bounds bounds;
+    /* 00BC */ M2Bounds collisionBounds;
+    /* 00D8 */ M2Array<uint16_t> collisionIndices;
+    /* 00E0 */ M2Array<C3Vector> collisionPositions;
+    /* 00E8 */ M2Array<C3Vector> collisionFaceNormals;
     /* 00F0 */ M2Array<M2Attachment> attachments;
-    /* 00F8 */ M2Array<uint16_t> m_attachmentIndicesById;
-    /* 0100 */ M2Array<M2Event> m_events;
+    /* 00F8 */ M2Array<uint16_t> attachmentIndicesById;
+    /* 0100 */ M2Array<M2Event> events;
     /* 0108 */ M2Array<M2Light> lights;
     /* 0110 */ M2Array<M2Camera> cameras;
-    /* 0118 */ M2Array<uint16_t> m_cameraIndicesById;
-    /* 0120 */ M2Array<M2Ribbon> m_ribbons;
+    /* 0118 */ M2Array<uint16_t> cameraIndicesById;
+    /* 0120 */ M2Array<M2Ribbon> ribbons;
     /* 0128 */ M2Array<M2Particle> particles;
-    /* 0130 */ M2Array<uint16_t> m_textureCombinerCombos;
+    /* 0130 */ M2Array<uint16_t> textureCombinerCombos;
 };
 
 class M2SkinProfile {
     public:
-    /* 0000 */ uint32_t m_magic;
-    /* 0004 */ M2Array<uint16_t> m_vertices;
-    /* 000C */ M2Array<uint16_t> m_indices;
-    /* 0014 */ M2Array<ubyte4> m_bones;
-    /* 001C */ M2Array<M2SkinSection> m_skinSections;
+    /* 0000 */ uint32_t magic;
+    /* 0004 */ M2Array<uint16_t> vertices;
+    /* 000C */ M2Array<uint16_t> indices;
+    /* 0014 */ M2Array<ubyte4> bones;
+    /* 001C */ M2Array<M2SkinSection> skinSections;
     /* 0024 */ M2Array<M2Batch> batches;
-    /* 002C */ uint32_t m_boneCountMax;
+    /* 002C */ uint32_t boneCountMax;
 };
 
 // OFFSET: [0x0081CD50]

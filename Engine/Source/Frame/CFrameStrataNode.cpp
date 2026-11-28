@@ -6,8 +6,8 @@
 // VERIFY: 7f1b23bd manual
 // OFFSET: 0x00495BD0
 CFrameStrataNode::CFrameStrataNode() {
-    this->m_pendingFrame = nullptr;
-    this->m_batchDirty = 0;
+    this->pendingFrame = nullptr;
+    this->batchDirty = 0;
 }
 
 // VERIFY: 8460ba54 auto
@@ -17,24 +17,24 @@ int32_t CFrameStrataNode::RemoveFrame(CSimpleFrame* frame) {
         return 0;
     }
 
-    if (frame == this->m_pendingFrame) {
-        this->m_pendingFrame = frame->m_strataLink.Next();
+    if (frame == this->pendingFrame) {
+        this->pendingFrame = frame->m_strataLink.Next();
     }
 
     frame->m_strataLink.Unlink();
 
     if (!(frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_BEING_SCROLLED)) {
-        this->m_batchDirty = -1;
+        this->batchDirty = -1;
     }
 
-    return this->m_batchDirty != 0;
+    return this->batchDirty != 0;
 }
 
 // VERIFY: b23367ca manual
 // OFFSET: 0x00494A10
 void CFrameStrataNode::OnLayerUpdate(float elapsedSec) {
-    for (CSimpleFrame* frame = this->frames.Head(); frame; frame = this->m_pendingFrame) {
-        this->m_pendingFrame = frame->m_strataLink.Next();
+    for (CSimpleFrame* frame = this->frames.Head(); frame; frame = this->pendingFrame) {
+        this->pendingFrame = frame->m_strataLink.Next();
         frame->OnLayerUpdate(elapsedSec);
     }
 
@@ -44,15 +44,15 @@ void CFrameStrataNode::OnLayerUpdate(float elapsedSec) {
 // VERIFY: 2564cd95 auto
 // OFFSET: 0x00494AF0
 int32_t CFrameStrataNode::BuildBatches() {
-    int32_t batchDirty = this->m_batchDirty;
-    this->m_batchDirty = 0;
+    int32_t batchDirty = this->batchDirty;
+    this->batchDirty = 0;
 
     if (!batchDirty) {
         return 0;
     }
 
     for (uint32_t layer = 0; layer < NUM_SIMPLEFRAME_DRAWLAYERS; layer++) {
-        CRenderBatch* batch = &this->m_batches[layer];
+        CRenderBatch* batch = &this->batches[layer];
 
         if (this->renderList.IsLinked(batch)) {
             this->renderList.UnlinkNode(batch);
@@ -76,8 +76,8 @@ int32_t CFrameStrataNode::BuildBatches() {
         }
     }
 
-    if (this->m_batchDirty & BATCH_DIRTY_DELAYED_LOAD) {
-        this->m_batchDirty |= BATCH_DIRTY_ALL_DRAWLAYERS;
+    if (this->batchDirty & BATCH_DIRTY_DELAYED_LOAD) {
+        this->batchDirty |= BATCH_DIRTY_ALL_DRAWLAYERS;
     }
 
     return 0;

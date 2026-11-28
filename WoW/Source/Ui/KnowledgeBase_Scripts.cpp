@@ -369,7 +369,7 @@ static FrameScript_Method s_apMethodMap[] = {
 // OFFSET: 0x00552010
 void KnowledgeBase_RegisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_apMethodMap) / sizeof(s_apMethodMap[0]); i++) {
-        FrameScript_RegisterFunction(s_apMethodMap[i].m_name, s_apMethodMap[i].m_method);
+        FrameScript_RegisterFunction(s_apMethodMap[i].name, s_apMethodMap[i].method);
     }
 }
 
@@ -377,6 +377,6 @@ void KnowledgeBase_RegisterScriptFunctions() {
 // OFFSET: 0x00552040
 void KnowledgeBase_UnregisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_apMethodMap) / sizeof(s_apMethodMap[0]); i++) {
-        FrameScript_UnregisterFunction(s_apMethodMap[i].m_name);
+        FrameScript_UnregisterFunction(s_apMethodMap[i].name);
     }
 }

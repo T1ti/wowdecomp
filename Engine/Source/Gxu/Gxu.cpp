@@ -261,8 +261,8 @@ int32_t GxuXformCalc3dScreenCoords(uint32_t count, const C3Vector* points, C3Vec
     C44Matrix world;
 
     g_theGxDevicePtr->CapsWindowSize(rect);
-    float minZ = g_theGxDevicePtr->m_viewport.m_z.m_l;
-    float maxZ = g_theGxDevicePtr->m_viewport.m_z.m_h;
+    float minZ = g_theGxDevicePtr->m_viewport.z.l;
+    float maxZ = g_theGxDevicePtr->m_viewport.z.h;
 
     GxXformViewProj(viewProj);
     const CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[GxXform_World];

@@ -17,7 +17,7 @@ enum SCRN_LAYER_FLAGS : uint32_t {
 };
 
 struct HLAYER__ {
-    /* 0000 */ int32_t m_unused;
+    /* 0000 */ int32_t unused;
 };
 
 typedef HLAYER__* HLAYER;

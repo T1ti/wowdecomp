@@ -27,13 +27,13 @@ static int32_t s_menuHotkeysEnabled = 1;
 
 // INLINED
 int32_t COsDialog::OnEvent(int32_t itemId, int32_t notifyCode, int32_t code) {
-    if (this->m_callbackInfo.function) {
+    if (this->mCallbackInfo.function) {
         OsGuiCallbackParams params;
         params.type = itemId;
         params.subType = notifyCode;
         params.code = code;
-        params.user = this->m_callbackInfo.userParam;
-        this->m_callbackInfo.function(params);
+        params.user = this->mCallbackInfo.userParam;
+        this->mCallbackInfo.function(params);
     }
 
     return 1;
@@ -41,12 +41,12 @@ int32_t COsDialog::OnEvent(int32_t itemId, int32_t notifyCode, int32_t code) {
 
 // OFFSET: 0x0086C520
 int32_t COsControl::SendEvent(int32_t event, int32_t code) {
-    if (this->OnEvent(this->m_id, event, code)) {
+    if (this->OnEvent(this->mID, event, code)) {
         return 1;
     }
 
-    if (this->m_dialog) {
-        return this->m_dialog->OnEvent(this->m_id, event, code);
+    if (this->mDialog) {
+        return this->mDialog->OnEvent(this->mID, event, code);
     }
 
     return 0;
@@ -95,7 +95,7 @@ static int32_t sIsCharacterAllowed(char c, uint32_t filters) {
 
 // INLINED
 OsGuiHandle COsTreeView::GetEditControl() {
-    return reinterpret_cast<void*>(SendMessageA(static_cast<HWND>(this->m_handle), TVM_GETEDITCONTROL, 0, 0));
+    return reinterpret_cast<void*>(SendMessageA(static_cast<HWND>(this->mHandle), TVM_GETEDITCONTROL, 0, 0));
 }
 
 // OFFSET: 0x0086C600
@@ -104,8 +104,8 @@ BOOL COsTreeView::IsCharacterAllowed(char c) {
         return 1;
     }
 
-    if (this->m_filtersEnabled) {
-        return sIsCharacterAllowed(c, this->m_filters);
+    if (this->mFiltersEnabled) {
+        return sIsCharacterAllowed(c, this->mFilters);
     }
 
     return 1;
@@ -221,38 +221,38 @@ static COsDialog* sGetOsGuiPointer(void* window) {
 
 // INLINED
 BOOL COsEditBox::IsCharacterAllowed(char c) {
-    if (!this->m_filtersEnabled) {
+    if (!this->mFiltersEnabled) {
         return 1;
     }
 
-    return sIsCharacterAllowed(c, this->m_filters);
+    return sIsCharacterAllowed(c, this->mFilters);
 }
 
 // INLINED
 int32_t COsTabControl::GetNumItems() {
-    return static_cast<int32_t>(SendMessageA(static_cast<HWND>(this->m_handle), TCM_GETITEMCOUNT, 0, 0));
+    return static_cast<int32_t>(SendMessageA(static_cast<HWND>(this->mHandle), TCM_GETITEMCOUNT, 0, 0));
 }
 
 // INLINED
 OsGuiHandle COsDialog::GetParentWindow() {
-    return GetParent(static_cast<HWND>(this->m_handle));
+    return GetParent(static_cast<HWND>(this->mHandle));
 }
 
 // INLINED
 BOOL COsDialog::HasFlag(uint32_t flag) {
-    return (this->m_flags & flag) != 0;
+    return (this->mFlags & flag) != 0;
 }
 
 // INLINED
 BOOL COsDialog::IsInFront() {
-    return this->m_handle == OsGuiGetWindow(OSGUI_WINDOW_TYPE_FRONT);
+    return this->mHandle == OsGuiGetWindow(OSGUI_WINDOW_TYPE_FRONT);
 }
 
 // OFFSET: 0x0086C840
 COsControl* COsDialog::FindControl(OsGuiHandle handle) {
-    for (uint32_t i = 0; i < this->m_controls.Count(); i++) {
-        if (this->m_controls[i]->IsHandleFromControl(handle)) {
-            return this->m_controls[i];
+    for (uint32_t i = 0; i < this->mControls.Count(); i++) {
+        if (this->mControls[i]->IsHandleFromControl(handle)) {
+            return this->mControls[i];
         }
     }
 
@@ -261,11 +261,11 @@ COsControl* COsDialog::FindControl(OsGuiHandle handle) {
 
 // OFFSET: 0x0086C890
 int32_t COsDialog::OnCancel() {
-    if (!this->m_cancelButton || this->m_cancelButton->OnEvent(this->m_cancelButton->m_id, 0, 0)) {
+    if (!this->mCancelButton || this->mCancelButton->OnEvent(this->mCancelButton->mID, 0, 0)) {
         return 1;
     }
 
-    return this->OnEvent(this->m_cancelButton->m_id, 0, 0);
+    return this->OnEvent(this->mCancelButton->mID, 0, 0);
 }
 
 // OFFSET: 0x0086C900
@@ -292,11 +292,11 @@ int32_t COsTabControl::OnControlTab() {
 
 // OFFSET: 0x0086C980
 int32_t COsDialog::OnControlTab() {
-    int32_t count = this->m_controls.Count();
+    int32_t count = this->mControls.Count();
 
     for (int32_t i = 0; i < count; i++) {
-        if (this->m_controls[i]->m_type == COsControl::TYPE_TAB_CONTROL) {
-            COsTabControl* tabControl = static_cast<COsTabControl*>(this->m_controls[i]);
+        if (this->mControls[i]->mType == COsControl::TYPE_TAB_CONTROL) {
+            COsTabControl* tabControl = static_cast<COsTabControl*>(this->mControls[i]);
             return tabControl ? tabControl->OnControlTab() : 0;
         }
     }
@@ -310,7 +310,7 @@ int32_t COsDialog::ProcessMessage(void* message) {
 
     if (msg->wParam == VK_ESCAPE && msg->message == WM_KEYDOWN) {
         COsControl* control = this->FindControl(msg->hwnd);
-        if (control && control->m_type == COsControl::TYPE_EDIT_BOX && (GetWindowLongA(static_cast<HWND>(control->m_handle), GWL_STYLE) & ES_MULTILINE)) {
+        if (control && control->mType == COsControl::TYPE_EDIT_BOX && (GetWindowLongA(static_cast<HWND>(control->mHandle), GWL_STYLE) & ES_MULTILINE)) {
             return this->OnCancel();
         }
     }
@@ -321,9 +321,9 @@ int32_t COsDialog::ProcessMessage(void* message) {
             char c = static_cast<char>(msg->wParam);
             int32_t allowed = 1;
 
-            if (control->m_type == COsControl::TYPE_EDIT_BOX) {
+            if (control->mType == COsControl::TYPE_EDIT_BOX) {
                 allowed = static_cast<COsEditBox*>(control)->IsCharacterAllowed(c);
-            } else if (control->m_type == COsControl::TYPE_TREE_VIEW) {
+            } else if (control->mType == COsControl::TYPE_TREE_VIEW) {
                 allowed = static_cast<COsTreeView*>(control)->IsCharacterAllowed(c);
             }
 
@@ -336,7 +336,7 @@ int32_t COsDialog::ProcessMessage(void* message) {
 
     if (msg->wParam == VK_RETURN && msg->message == WM_KEYDOWN) {
         COsControl* control = this->FindControl(msg->hwnd);
-        if (control && (control->m_type == COsControl::TYPE_LIST_BOX || control->m_type == COsControl::TYPE_TREE_VIEW || control->m_type == COsControl::TYPE_LIST_VIEW) && control->OnReturn()) {
+        if (control && (control->mType == COsControl::TYPE_LIST_BOX || control->mType == COsControl::TYPE_TREE_VIEW || control->mType == COsControl::TYPE_LIST_VIEW) && control->OnReturn()) {
             return 1;
         }
     }
@@ -345,7 +345,7 @@ int32_t COsDialog::ProcessMessage(void* message) {
         return 1;
     }
 
-    return IsDialogMessageA(static_cast<HWND>(this->m_handle), msg);
+    return IsDialogMessageA(static_cast<HWND>(this->mHandle), msg);
 }
 
 // OFFSET: 0x0086CB00
@@ -360,12 +360,12 @@ int32_t OsGuiProcessMessage(void* message) {
 
     if (s_menuHotkeysEnabled) {
         for (uint32_t i = 0; i < s_menubars.Count(); i++) {
-            HACCEL accelerators = static_cast<HACCEL>(s_menubars[i]->m_accelerators);
+            HACCEL accelerators = static_cast<HACCEL>(s_menubars[i]->mAccelerators);
             if (!accelerators) {
                 continue;
             }
 
-            HWND window = static_cast<HWND>(s_menubars[i]->m_windowHandle);
+            HWND window = static_cast<HWND>(s_menubars[i]->mWindowHandle);
             void* activeWindow = OsGuiGetWindow(OSGUI_WINDOW_TYPE_ACTIVE);
 
             if (window != activeWindow) {
