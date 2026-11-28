@@ -3,12 +3,17 @@
 
 #include <cstdint>
 #include <cstring>
+#include "Engine/Source/Storm/H/storm.h"
 
 template <class T>
 struct HMAC {
+    enum {
+        LENGTH = 64,
+    };
+
     /* 0000 */ T m_hash;
-    /* 0060 */ uint8_t m_innerPad [64];
-    /* 00A0 */ uint8_t m_outerPad [64];
+    /* 0060 */ uint8_t m_innerPad [LENGTH];
+    /* 00A0 */ uint8_t m_outerPad [LENGTH];
 
     void Finish(typename T::Digest& digest);
     void Init(const uint8_t* key, uint32_t length);
@@ -19,6 +24,7 @@ struct HMAC {
 // OFFSET: 0x004668A0
 template <class T>
 void HMAC<T>::Init(const uint8_t* key, uint32_t length) {
+    STORM_ASSERT(length <= LENGTH);
     memset(this->m_innerPad, 0x36, sizeof(this->m_innerPad));
     memset(this->m_outerPad, 0x5C, sizeof(this->m_outerPad));
 
