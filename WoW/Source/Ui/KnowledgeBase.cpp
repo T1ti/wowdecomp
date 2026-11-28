@@ -22,6 +22,8 @@
 #include "Engine/Source/Base/CDataStore.h"
 #include "WoW/Source/Ui/ChatFrame.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
+#include "CKBIterator.h"
+#include "CKBArticle.h"
 
 // STATIC: 0x00ACD538
 CKBSetup g_KnowledgeBaseSetup;
@@ -1216,4 +1218,158 @@ void CKBSystem::CacheServerMessage(const char* text, int32_t id) {
 // VERIFY: 687699c0 auto
 // OFFSET: 0x005EEB70
 void CKBSystem::LeaveWorld() {
+}
+
+// VERIFY: 23adeffb auto
+// OFFSET: 0x005509A0
+void CKBIterator::GoToFirst() {
+    if (!this->m_node) {
+        return;
+    }
+
+    XMLNode* parent = this->m_node->m_parent;
+    this->m_node = parent ? parent->m_child : nullptr;
+    this->m_index = 0;
+}
+
+// VERIFY: d6f21bed auto
+// OFFSET: 0x005509D0
+void CKBIterator::GoToNext() {
+    if (!this->m_node) {
+        return;
+    }
+
+    XMLNode* next = this->m_node->m_next;
+    this->m_index++;
+    this->m_node = next;
+}
+
+// VERIFY: b80e814a auto
+// OFFSET: 0x005509E0
+void CKBIterator::GoTo(int32_t index) {
+    XMLNode* node = this->m_node;
+
+    if (!node) {
+        return;
+    }
+
+    if (this->m_index == index - 1) {
+        this->m_index++;
+        this->m_node = node->m_next;
+        return;
+    }
+
+    if (this->m_index == index) {
+        return;
+    }
+
+    if (index < 0) {
+        this->m_node = nullptr;
+        this->m_index = 0;
+        return;
+    }
+
+    if (this->m_index > index) {
+        this->GoToFirst();
+        node = this->m_node;
+    }
+
+    while (this->m_index < index) {
+        if (!node) {
+            break;
+        }
+
+        node = node->m_next;
+        this->m_index++;
+    }
+
+    this->m_node = node;
+}
+
+// VERIFY: ca923db9 auto
+// OFFSET: 0x00550A60
+void CKBIterator::GoToFirstChild() {
+    if (!this->m_node) {
+        return;
+    }
+
+    this->m_node = this->m_node->m_child;
+    this->m_index = 0;
+}
+
+// VERIFY: acf9db7c auto
+// OFFSET: 0x00552060
+void CKBIterator::GoToChild(const char* name) {
+    if (!this->m_node) {
+        return;
+    }
+
+    XMLNode* child = this->m_node->m_child;
+
+    for (this->m_index = 0; child; this->m_index++) {
+        if (!SStrCmpI(child->m_name.m_str, name, STORM_MAX_STR)) {
+            break;
+        }
+
+        child = child->m_next;
+    }
+
+    this->m_node = child;
+}
+
+// STATIC: 0x00ACD600
+CKBArticle g_KnowledgeBaseArticle;
+
+// INLINED
+CKBArticle::CKBArticle() {
+}
+
+// VERIFY: 431409c4 auto
+// OFFSET: 0x005EEB70
+void CKBArticle::_ComputeCachedData() {
+}
+
+// VERIFY: ffc220ae auto
+// OFFSET: 0x00551430
+int32_t CKBArticle::BeginLoading(int32_t articleId, int32_t searchType) {
+    if (this->m_eState == CKBPage::KBState_LoadInProgress || this->m_inQueue) {
+        return 0;
+    }
+
+    CDynamicString url;
+    url.SetCapacity(1024);
+    url += KnowledgeBaseGetURLForLocale();
+    url += "sendKBArticleQuery.xml";
+    url += "?articleId=";
+    url += articleId;
+    url += "&languageId=";
+    url += s_locale;
+    url += "&searchType=";
+    url += searchType;
+    url += "&locale=";
+    url += s_localeCode;
+
+    if (!OsURLDownload(url.m_buffer, &CKBPage::_LoadingCallback, this)) {
+        this->m_eState = CKBPage::PAGE_STATE::DOWNLOAD_START_FAILED;
+        this->_SendFailureEvent();
+        return 0;
+    }
+
+    return this->_BeginLoading();
+}
+
+// VERIFY: 224696f2 auto
+// OFFSET: 0x00552340
+void CKBArticle::_SendSuccessEvent() {
+    if (CGGameUI::m_initialized) {
+        FrameScript_SignalEvent(SCRIPT_EVENT_KNOWLEDGE_BASE_ARTICLE_LOAD_SUCCESS, nullptr);
+    }
+}
+
+// VERIFY: cd1f15d5 auto
+// OFFSET: 0x00552360
+void CKBArticle::_SendFailureEvent() {
+    if (CGGameUI::m_initialized) {
+        FrameScript_SignalEvent(SCRIPT_EVENT_KNOWLEDGE_BASE_ARTICLE_LOAD_FAILURE, nullptr);
+    }
 }
