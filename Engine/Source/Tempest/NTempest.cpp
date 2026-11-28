@@ -270,6 +270,10 @@ void HSVtoRGB(const C3Vector& hsv, C3Vector& rgb) {
             rgb.y = p;
             rgb.z = q;
             break;
+
+        default:
+            STORM_ASSERT(!("HSVtoRGB(): invalid hue")); // 3.0 (cimvector.cpp): "!(\"HSVtoRGB(): invalid hue\")"
+            break;
     }
 }
 

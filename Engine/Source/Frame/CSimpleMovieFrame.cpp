@@ -229,6 +229,8 @@ static void MovieSoundFinished(SESound* sound, void* param) {
 static void MovieTextureUpdate(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t depth, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
     if (command == GxTex_Latch) {
         MOVIETEXTUREDATA* data = static_cast<MOVIETEXTUREDATA*>(userArg);
+        STORM_ASSERT(width == data->m_info->m_width); // 3.0: "w == data->data[0]"
+        STORM_ASSERT(height == data->m_info->m_height); // 3.0: "h == data->data[1]"
         texels = data->m_buffer + data->m_info->m_offset;
         texelStrideInBytes = data->m_info->m_stride;
     }
@@ -303,10 +305,10 @@ int32_t CSimpleMovieFrame::ParseAVIFile(const char* fileName) {
     SStrPrintf(path, sizeof(path), "%s.avi", fileName);
 
     if (SFile::OpenEx(nullptr, path, 1, &file)) {
-        char* header = nullptr;
+        char* hdrl_data = nullptr;
         uint32_t headerSize = 0;
-        char* index = nullptr;
-        uint32_t indexSize = 0;
+        char* idx1_data = nullptr;
+        uint32_t idx1_size = 0;
         uint32_t moviOffset = 0;
         char chunk[12];
 
@@ -323,9 +325,9 @@ int32_t CSimpleMovieFrame::ParseAVIFile(const char* fileName) {
 
                     if (!SStrCmpI(&chunk[0], "hdrl", 4)) {
                         headerSize = size;
-                        header = static_cast<char*>(alloca(size));
+                        hdrl_data = static_cast<char*>(alloca(size));
 
-                        if (!SFileReadFile(file, header, size, nullptr, nullptr, 0)) {
+                        if (!SFileReadFile(file, hdrl_data, size, nullptr, nullptr, 0)) {
                             break;
                         }
                     } else if (!SStrCmpI(&chunk[0], "movi", 4)) {
@@ -335,10 +337,10 @@ int32_t CSimpleMovieFrame::ParseAVIFile(const char* fileName) {
                         SFile::SetFilePointer(file, size, nullptr, 1);
                     }
                 } else if (!SStrCmpI(&chunk[0], "idx1", 4)) {
-                    indexSize = size;
-                    index = static_cast<char*>(alloca(size));
+                    idx1_size = size;
+                    idx1_data = static_cast<char*>(alloca(size));
 
-                    if (!SFileReadFile(file, index, size, nullptr, nullptr, 0)) {
+                    if (!SFileReadFile(file, idx1_data, size, nullptr, nullptr, 0)) {
                         break;
                     }
                 } else {
@@ -346,39 +348,42 @@ int32_t CSimpleMovieFrame::ParseAVIFile(const char* fileName) {
                 }
             }
 
+            STORM_ASSERT(hdrl_data); // 3.0: "hdrl_data"
+            STORM_ASSERT(idx1_data && idx1_size); // 3.0: "idx1_data && idx1_size"
+
             int32_t streamIndex = 0;
             int32_t videoStream = -1;
             int32_t audioStream = -1;
 
             for (uint32_t offset = 0; offset < headerSize;) {
-                if (!SStrCmpI(&header[offset], "LIST", 4)) {
+                if (!SStrCmpI(&hdrl_data[offset], "LIST", 4)) {
                     offset += 12;
                     continue;
                 }
 
-                uint32_t chunkSize = *reinterpret_cast<uint32_t*>(&header[offset + 4]);
+                uint32_t chunkSize = *reinterpret_cast<uint32_t*>(&hdrl_data[offset + 4]);
 
-                if (!SStrCmpI(&header[offset], "strh", 4)) {
+                if (!SStrCmpI(&hdrl_data[offset], "strh", 4)) {
                     offset += 8;
 
-                    if (!SStrCmpI(&header[offset], "vids", 4)) {
-                        this->m_fps = static_cast<float>(*reinterpret_cast<uint32_t*>(&header[offset + 24])) / static_cast<float>(*reinterpret_cast<uint32_t*>(&header[offset + 20]));
+                    if (!SStrCmpI(&hdrl_data[offset], "vids", 4)) {
+                        this->m_fps = static_cast<float>(*reinterpret_cast<uint32_t*>(&hdrl_data[offset + 24])) / static_cast<float>(*reinterpret_cast<uint32_t*>(&hdrl_data[offset + 20]));
                         videoStream = streamIndex;
-                        this->m_frameCount = *reinterpret_cast<int32_t*>(&header[offset + 32]);
+                        this->m_frameCount = *reinterpret_cast<int32_t*>(&hdrl_data[offset + 32]);
                     }
 
-                    if (!SStrCmpI(&header[offset], "auds", 4)) {
+                    if (!SStrCmpI(&hdrl_data[offset], "auds", 4)) {
                         audioStream = streamIndex;
                     }
 
                     streamIndex++;
                 } else {
-                    BOOL isFormat = !SStrCmpI(&header[offset], "strf", 4);
+                    BOOL isFormat = !SStrCmpI(&hdrl_data[offset], "strf", 4);
                     offset += 8;
 
                     if (isFormat && videoStream >= 0 && audioStream < 0) {
-                        this->m_size.x = *reinterpret_cast<int32_t*>(&header[offset + 4]);
-                        this->m_size.y = *reinterpret_cast<int32_t*>(&header[offset + 8]);
+                        this->m_size.x = *reinterpret_cast<int32_t*>(&hdrl_data[offset + 4]);
+                        this->m_size.y = *reinterpret_cast<int32_t*>(&hdrl_data[offset + 8]);
                     }
                 }
 
@@ -388,13 +393,13 @@ int32_t CSimpleMovieFrame::ParseAVIFile(const char* fileName) {
             this->m_videoDataSize = 0;
             this->m_audioDataSize = 0;
 
-            for (uint32_t i = 0; i < indexSize; i += 16) {
-                if (index[i + 2] == 'd') {
-                    this->m_videoDataSize += *reinterpret_cast<uint32_t*>(&index[i + 12]) + 4;
+            for (uint32_t i = 0; i < idx1_size; i += 16) {
+                if (idx1_data[i + 2] == 'd') {
+                    this->m_videoDataSize += *reinterpret_cast<uint32_t*>(&idx1_data[i + 12]) + 4;
                 }
 
-                if (index[i + 2] == 'w') {
-                    this->m_audioDataSize += *reinterpret_cast<uint32_t*>(&index[i + 12]);
+                if (idx1_data[i + 2] == 'w') {
+                    this->m_audioDataSize += *reinterpret_cast<uint32_t*>(&idx1_data[i + 12]);
                 }
             }
 
@@ -404,19 +409,19 @@ int32_t CSimpleMovieFrame::ParseAVIFile(const char* fileName) {
             uint8_t* video = this->m_videoData;
             uint8_t* audio = this->m_audioData;
 
-            for (uint32_t i = 0; i < indexSize; i += 16) {
-                if (index[i + 2] == 'd') {
-                    uint32_t size = *reinterpret_cast<uint32_t*>(&index[i + 12]);
+            for (uint32_t i = 0; i < idx1_size; i += 16) {
+                if (idx1_data[i + 2] == 'd') {
+                    uint32_t size = *reinterpret_cast<uint32_t*>(&idx1_data[i + 12]);
                     *reinterpret_cast<uint32_t*>(video) = size;
                     video += 4;
-                    SFile::SetFilePointer(file, *reinterpret_cast<uint32_t*>(&index[i + 8]) + moviOffset + 4, nullptr, 0);
+                    SFile::SetFilePointer(file, *reinterpret_cast<uint32_t*>(&idx1_data[i + 8]) + moviOffset + 4, nullptr, 0);
                     SFileReadFile(file, video, size, nullptr, nullptr, 0);
                     video += size;
                 }
 
-                if (index[i + 2] == 'w') {
-                    uint32_t size = *reinterpret_cast<uint32_t*>(&index[i + 12]);
-                    SFile::SetFilePointer(file, *reinterpret_cast<uint32_t*>(&index[i + 8]) + moviOffset + 4, nullptr, 0);
+                if (idx1_data[i + 2] == 'w') {
+                    uint32_t size = *reinterpret_cast<uint32_t*>(&idx1_data[i + 12]);
+                    SFile::SetFilePointer(file, *reinterpret_cast<uint32_t*>(&idx1_data[i + 8]) + moviOffset + 4, nullptr, 0);
                     SFileReadFile(file, audio, size, nullptr, nullptr, 0);
                     audio += size;
                 }
