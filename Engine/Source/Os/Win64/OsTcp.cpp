@@ -482,18 +482,20 @@ OS_SEND OsNet::TCPCONN::SendSync(const void* data, uint32_t bytes, uint32_t* byt
 
     uint32_t startTime = OsGetAsyncTimeMs();
     int32_t remaining = timeout;
-    OUTPUT* output = this->m_outputList.Tail();
+    OUTPUT* poutput = this->m_outputList.Tail();
 
-    while (output) {
+    while (poutput) {
         SEvent event(0, 0);
-        output->m_completionEvent = &event;
+        poutput->m_completionEvent = &event;
         this->m_lock.Leave();
 
         if (event.Wait(remaining)) {
             this->m_lock.Enter();
-            output = this->m_outputList.Tail();
+            OUTPUT* output = this->m_outputList.Tail();
+            STORM_ASSERT(output == 0 || output == poutput); // 3.0: "output == 0 || output == poutput"
 
             if (output) {
+                STORM_ASSERT(output->m_completionEvent == &event); // 3.0: "output->m_completionEvent == &event"
                 output->m_completionEvent = nullptr;
             }
 
@@ -503,9 +505,9 @@ OS_SEND OsNet::TCPCONN::SendSync(const void* data, uint32_t bytes, uint32_t* byt
 
         remaining += startTime - OsGetAsyncTimeMs();
         this->m_lock.Enter();
-        output = this->m_outputList.Tail();
+        poutput = this->m_outputList.Tail();
 
-        if (output && remaining <= 0) {
+        if (poutput && remaining <= 0) {
             this->m_lock.Leave();
             return OS_SEND_TIMEOUT;
         }
@@ -549,6 +551,7 @@ OS_SEND OsNet::TCPCONN::SendSync(const void* data, uint32_t bytes, uint32_t* byt
                 return OS_SEND_TIMEOUT;
             }
 
+            STORM_ASSERT(!this->m_outputList.Tail()); // 3.0: "!m_outputList.Tail()"
             continue;
         }
 
@@ -653,6 +656,7 @@ uint8_t OsNet::TSSlottedListEx<T, LINKOFFSET, SLOTS>::LinkNode(T* ptr) {
 // OFFSET: 0x0086E3B0
 template <class T, int LINKOFFSET, int SLOTS>
 void OsNet::TSSlottedListEx<T, LINKOFFSET, SLOTS>::UnlinkNode(T* ptr, uint8_t slot) {
+    STORM_ASSERT((LONG)slot >= 0 && (LONG)slot < SLOTS); // 3.0: "(LONG)slot >= 0 && (LONG)slot < SLOTS"
     this->m_locks[slot].Enter();
     this->m_lists[slot].UnlinkNode(ptr);
     this->m_locks[slot].Leave();
