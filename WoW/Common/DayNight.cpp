@@ -1762,7 +1762,7 @@ void DayNight::DrawSky(DNOverrideSky* sky, float weight) {
         model->m_runtimeFlags |= M2_FLAGS::M2_PARTICLES_ENABLED;
     }
 
-    sky->m_model->m_fadeAlpha = weight;
+    sky->m_model->SetFadeAlpha(weight);
     s_skyScene->Animate(C3Vector(0.0f, 0.0f, 0.0f));
     s_skyScene->Draw(M2PASS_0);
     s_skyScene->Draw(M2PASS_1);

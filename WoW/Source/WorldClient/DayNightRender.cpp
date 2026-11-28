@@ -191,7 +191,7 @@ void DayNight::DNStars::Render() {
         model->m_runtimeFlags |= M2_FLAGS::M2_PARTICLES_ENABLED;
     }
 
-    this->m_model->m_fadeAlpha = this->m_color.a * ONE_OVER_255;
+    this->m_model->SetFadeAlpha(this->m_color.a * ONE_OVER_255);
 
     uint32_t elapsed = OsGetAsyncTimeMs() - this->m_lastTimeMs;
     this->m_scene->AdvanceTime(elapsed);

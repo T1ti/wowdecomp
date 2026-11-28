@@ -267,7 +267,7 @@ void CGObject_C::UpdateInteractIcon() {
     this->m_interactIcon = model;
 
     if (model) {
-        model->m_fadeAlpha = CGObject_C::s_interactIconModelInfo[index].scale;
+        model->SetFadeAlpha(CGObject_C::s_interactIconModelInfo[index].scale);
     }
 
     this->UpdateInteractIconAttach();
@@ -730,7 +730,7 @@ void CGObject_C::ApplyAlpha(uint32_t time) {
         }
     }
 
-    model->m_fadeAlpha = static_cast<float>(this->m_alphaScale) * this->m_alpha * (1.0f / 65025.0f);
+    model->SetFadeAlpha(static_cast<float>(this->m_alphaScale) * this->m_alpha * (1.0f / 65025.0f));
 }
 
 // VERIFY: bf65a937 auto
@@ -1026,9 +1026,7 @@ void CGObject_C::HideHighlightType(HIGHLIGHTTYPE type) {
     CM2Model* model = this->GetObjectModel();
 
     if (model && !(this->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_HIGHLIGHT_MASK)) {
-        model->m_emissiveTintR = 0.0f;
-        model->m_emissiveTintG = 0.0f;
-        model->m_emissiveTintB = 0.0f;
+        model->SetEmissiveTint(C3Vector(0.0f, 0.0f, 0.0f));
         model->unk_01B8 = 1.0f;
     }
 }
@@ -1305,9 +1303,7 @@ void CGObject_C::ShowHighlightType(HIGHLIGHTTYPE type) {
 
     DayNight::DNInfo* info = DayNight::GetInfo();
     STORM_ASSERT(info);
-    model->m_emissiveTintR = info->light1.ambient.r * (1.0f / 255.0f);
-    model->m_emissiveTintG = info->light1.ambient.g * (1.0f / 255.0f);
-    model->m_emissiveTintB = info->light1.ambient.b * (1.0f / 255.0f);
+    model->SetEmissiveTint(C3Vector(info->light1.ambient.r * (1.0f / 255.0f), info->light1.ambient.g * (1.0f / 255.0f), info->light1.ambient.b * (1.0f / 255.0f)));
 
     if ((this->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_HIGHLIGHT_MASK) != OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_UNKNOWN_26) {
         model->unk_01B8 = 1.0f;

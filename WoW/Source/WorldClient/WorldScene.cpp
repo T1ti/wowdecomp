@@ -740,7 +740,7 @@ void CWorldScene::AddDoodadDefModelToModelScene(CMapDoodadDef* doodadDef) {
         model->m_runtimeFlags |= M2_FLAGS::M2_PARTICLES_ENABLED;
     }
 
-    doodadDef->model->m_fadeAlpha = alpha;
+    doodadDef->model->SetFadeAlpha(alpha);
 }
 
 // VERIFY: a0dbf924 manual
@@ -3665,7 +3665,7 @@ void CBarrier::Render(const C3Vector& viewerPos, float elapsedSec) {
         }
 
         CBarrier::s_sparkles[i]->SetWorldTransform(transform);
-        CBarrier::s_sparkles[i]->m_fadeAlpha = this->m_contacts.m_data[i].m_strength;
+        CBarrier::s_sparkles[i]->SetFadeAlpha(this->m_contacts.m_data[i].m_strength);
 
         for (uint32_t j = 0; ; j++) {
             CM2Model* loaded = CBarrier::s_sparkles[i];

@@ -169,9 +169,7 @@ void CGlueMgr::AttachCharacterSelectVisuals(CM2Model* model) {
             case SPELL_VISUAL_CHAR_PROC_COLOR_TINT: {
                 CImVector color;
                 *reinterpret_cast<uint32_t*>(&color) = static_cast<uint32_t>(kitRec->m_charParamZero[i]) | 0xFF000000;
-                model->m_diffuseTintR = color.r * (1.0f / 255.0f);
-                model->m_diffuseTintG = color.g * (1.0f / 255.0f);
-                model->m_diffuseTintB = color.b * (1.0f / 255.0f);
+                model->SetDiffuseTint(C3Vector(color.r * (1.0f / 255.0f), color.g * (1.0f / 255.0f), color.b * (1.0f / 255.0f)));
                 break;
             }
 
@@ -179,9 +177,9 @@ void CGlueMgr::AttachCharacterSelectVisuals(CM2Model* model) {
                 float alpha = kitRec->m_charParamZero[i];
 
                 if (alpha < 0.0f) {
-                    model->m_fadeAlpha = 0.0f;
+                    model->SetFadeAlpha(0.0f);
                 } else {
-                    model->m_fadeAlpha = alpha > 1.0f ? 1.0f : alpha;
+                    model->SetFadeAlpha(alpha > 1.0f ? 1.0f : alpha);
                 }
 
                 break;
@@ -600,7 +598,7 @@ void CCharacterSelection::ShowCharacter() {
             CM2Model* scaledModel = CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_petModel;
             scaledModel->SetWorldTransform(matrix);
             CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_petAlpha = displayRec->m_creatureModelAlpha * (1.0f / 255.0f);
-            CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_petModel->m_fadeAlpha = CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_petAlpha;
+            CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_petModel->SetFadeAlpha(CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_petAlpha);
         }
 
         CCharacterSelection::s_characterCount++;

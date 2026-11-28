@@ -713,7 +713,7 @@ void CMissile::CalcMissFade() {
     float distSq = dx * dx + dy * dy + dz * dz;
 
     if (fadeDistance * fadeDistance > distSq) {
-        this->m_model->m_fadeAlpha = SmoothStep(sqrt(distSq) / fadeDistance);
+        this->m_model->SetFadeAlpha(SmoothStep(sqrt(distSq) / fadeDistance));
     }
 }
 
@@ -1107,14 +1107,14 @@ int32_t CMissile::WaitForModelFX() {
 
         if (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_MODEL_FX_WAIT_STARTED) {
             if (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_DEFER_MODEL_FX_SHUTDOWN) {
-                model->m_baseAlpha = 0.0f;
+                model->SetBaseAlpha(0.0f);
                 this->m_model->SetEmittersEnabled(0);
                 this->m_model->SetRibbonsEnabled(0);
                 this->m_flags &= ~MISSILE_FLAGS::MISSILE_FLAG_DEFER_MODEL_FX_SHUTDOWN;
             }
         } else {
             if (!(this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_DEFER_MODEL_FX_SHUTDOWN)) {
-                model->m_baseAlpha = 0.0f;
+                model->SetBaseAlpha(0.0f);
                 this->m_model->SetEmittersEnabled(0);
                 this->m_model->SetRibbonsEnabled(0);
             }
@@ -1808,7 +1808,7 @@ void CMissile::CalcPosition(int32_t advance) {
 
         if (this->m_fizzleTime) {
             float fade = (this->m_fizzleTime - now) * 0.002f;
-            this->m_model->m_fadeAlpha = fclamp(fade, 0.0f, 1.0f);
+            this->m_model->SetFadeAlpha(fclamp(fade, 0.0f, 1.0f));
 
             if (fade <= 0.0f) {
                 this->BeginWaitingForModelFX(0);

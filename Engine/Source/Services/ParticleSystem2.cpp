@@ -935,10 +935,8 @@ int32_t CParticleEmitter2::RenderParticle(CParticle2_Model& particle, const C44M
     model->SetWorldTransform(transform);
 
     model = particle.m_model;
-    model->m_diffuseTintR = color.r * ONE_OVER_255;
-    model->m_diffuseTintG = color.g * ONE_OVER_255;
-    model->m_diffuseTintB = color.b * ONE_OVER_255;
-    particle.m_model->m_fadeAlpha = ONE_OVER_255 * alphaByte;
+    model->SetDiffuseTint(C3Vector(color.r * ONE_OVER_255, color.g * ONE_OVER_255, color.b * ONE_OVER_255));
+    particle.m_model->SetFadeAlpha(ONE_OVER_255 * alphaByte);
 
     model = particle.m_model;
 

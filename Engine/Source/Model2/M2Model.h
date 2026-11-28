@@ -453,6 +453,34 @@ class CM2Model {
     void SetWorldTransform(const C44Matrix& matrix);
     void SetWorldTransform(const C3Vector& position, float rotation, float scale);
     void SetWorldTransform(const C3Vector& position, float rotation, float scale, const C3Vector& up, uint32_t modelFlags);
+    // INLINED (name inferred): asserted at M2Model.h:707 in 12213 and :631 in 3.0.
+    void SetFadeAlpha(float alpha) {
+        STORM_ASSERT(alpha >= 0.0f && alpha <= 1.0f);
+        this->m_fadeAlpha = alpha;
+    }
+    // INLINED (name inferred): asserted at M2Model.h:634 in 3.0; 3.3.5a only passes constants, so 12213 folds the check away.
+    void SetBaseAlpha(float alpha) {
+        STORM_ASSERT(alpha >= 0.0f && alpha <= 1.0f);
+        this->m_baseAlpha = alpha;
+    }
+    // INLINED (name inferred): asserted at M2Model.h:713 in 12213 and :637 in 3.0.
+    void SetDiffuseTint(const C3Vector& color) {
+        STORM_ASSERT(color.x >= 0.0f && color.x <= 1.0f);
+        STORM_ASSERT(color.y >= 0.0f && color.y <= 1.0f);
+        STORM_ASSERT(color.z >= 0.0f && color.z <= 1.0f);
+        this->m_diffuseTintR = color.x;
+        this->m_diffuseTintG = color.y;
+        this->m_diffuseTintB = color.z;
+    }
+    // INLINED (name inferred): asserted at M2Model.h:716 in 12213 and :640 in 3.0.
+    void SetEmissiveTint(const C3Vector& color) {
+        STORM_ASSERT(color.x >= 0.0f && color.x <= 1.0f);
+        STORM_ASSERT(color.y >= 0.0f && color.y <= 1.0f);
+        STORM_ASSERT(color.z >= 0.0f && color.z <= 1.0f);
+        this->m_emissiveTintR = color.x;
+        this->m_emissiveTintG = color.y;
+        this->m_emissiveTintB = color.z;
+    }
     void UpdateLoaded();
     void WaitForLoad(const char* reason);
     // INLINED: blocks until the model's shared data is loaded and it is initialized.

@@ -1574,7 +1574,7 @@ void CGUnit_C::PreAnimate(CGWorldFrame* worldFrame) {
         }
 
         if (missile->m_model) {
-            missile->m_model->m_fadeAlpha = alpha;
+            missile->m_model->SetFadeAlpha(alpha);
         }
     }
 
@@ -1912,9 +1912,7 @@ void CGUnit_C::UpdateModelTint(uint32_t time) {
     float g = color.g * ONE_OVER_255;
     float b = ONE_OVER_255 * color.b;
     CM2Model* model = this->GetObjectModel();
-    model->m_diffuseTintR = r;
-    model->m_diffuseTintG = g;
-    model->m_diffuseTintB = b;
+    model->SetDiffuseTint(C3Vector(r, g, b));
 }
 
 // VERIFY: 179faf70 manual
@@ -6717,7 +6715,7 @@ void CGUnit_C::ApplyAlpha(uint32_t time) {
         }
     }
 
-    model->m_fadeAlpha = static_cast<float>(this->m_alphaScale) * this->m_alpha * (1.0f / 65025.0f);
+    model->SetFadeAlpha(static_cast<float>(this->m_alphaScale) * this->m_alpha * (1.0f / 65025.0f));
 }
 
 // VERIFY: b788c577 auto
@@ -18350,7 +18348,7 @@ void CGUnit_C::ReleaseMissiles(const C3Vector& position) {
                 break;
             }
 
-            this->m_missileList->m_model->m_fadeAlpha = 1.0f;
+            this->m_missileList->m_model->SetFadeAlpha(1.0f);
         }
 
         if (this->IsMissileTrajectoryUpdateWaitingForMissileRelease() && this->m_missileTrajectoryReleased == this->m_missileList->m_castID) {
@@ -19038,7 +19036,7 @@ void CGUnit_C::CreateMissile(const WOWGUID* target, PendingSpellCastData* data, 
     AnimationDataRec* animation = g_animationDataDB.GetRecord(this->GetCurrentTorsoAnimId());
 
     if (animation && (animation->m_behaviorID == ANIM_ATTACK_RIFLE || animation->m_behaviorID == ANIM_LOAD_RIFLE || animation->m_behaviorID == ANIM_HOLD_RIFLE)) {
-        model->m_fadeAlpha = 0.0f;
+        model->SetFadeAlpha(0.0f);
     }
 
     CMissile* missile = CMissile::NewMissile();
@@ -19300,7 +19298,7 @@ void CGUnit_C::CreateMissile(const SpellCastTargetPoint* point, PendingSpellCast
     AnimationDataRec* animation = g_animationDataDB.GetRecord(this->GetCurrentTorsoAnimId());
 
     if (animation && (animation->m_behaviorID == ANIM_ATTACK_RIFLE || animation->m_behaviorID == ANIM_LOAD_RIFLE || animation->m_behaviorID == ANIM_HOLD_RIFLE)) {
-        model->m_fadeAlpha = 0.0f;
+        model->SetFadeAlpha(0.0f);
     }
 
     CMissile* missile = CMissile::NewMissile();
@@ -19491,7 +19489,7 @@ void CGUnit_C::CreateMissile(const TSStackArray<SpellCastTargetPoint>* points, P
     AnimationDataRec* animation = g_animationDataDB.GetRecord(this->GetCurrentTorsoAnimId());
 
     if (animation && (animation->m_behaviorID == ANIM_ATTACK_RIFLE || animation->m_behaviorID == ANIM_LOAD_RIFLE || animation->m_behaviorID == ANIM_HOLD_RIFLE)) {
-        model->m_fadeAlpha = 0.0f;
+        model->SetFadeAlpha(0.0f);
     }
 
     CMissile* missile = CMissile::NewMissile();
@@ -20844,7 +20842,7 @@ void CGUnit_C::UpdateMountTransitionModel() {
     }
 
     float alpha = this->m_worldModel->m_fadeAlpha;
-    this->m_mountTransitionEffect->m_model->m_fadeAlpha = SpellVisualsGetMountTransitionAlpha(this->m_mountTransitionObject) * alpha;
+    this->m_mountTransitionEffect->m_model->SetFadeAlpha(SpellVisualsGetMountTransitionAlpha(this->m_mountTransitionObject) * alpha);
 }
 
 // VERIFY: 05cf001e manual
@@ -21402,9 +21400,7 @@ void CGUnit_C::DestroyUnitMount(int32_t doNotUpdateAnim) {
     }
 
     CM2Model* mount = this->m_mountModel;
-    this->m_worldModel->m_diffuseTintR = mount->m_diffuseTintR;
-    this->m_worldModel->m_diffuseTintG = mount->m_diffuseTintG;
-    this->m_worldModel->m_diffuseTintB = mount->m_diffuseTintB;
+    this->m_worldModel->SetDiffuseTint(C3Vector(mount->m_diffuseTintR, mount->m_diffuseTintG, mount->m_diffuseTintB));
     this->SetMountModel(nullptr);
     this->SetKeyBoneSequence(this->m_worldModel, M2_KEY_BONE_NONE, ANIM_STAND, M2_RANDOM_VARIATION, 0, 1.0f, 0, 1, 0);
     this->m_animFlags &= ~UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_RESET_ON_MOUNT_REMOVAL;
@@ -21484,16 +21480,10 @@ void CGUnit_C::CreateUnitMount(BOOL force, int32_t updateCollisionBox) {
         this->SetKeyBoneSequence(this->m_worldModel, M2_KEY_BONE_NONE, this->m_mountAnimBehaviorId, M2_RANDOM_VARIATION, 0, 1.0f, 1, 1, 0);
         C44Matrix scale(1.0f / this->m_mountScale);
         this->m_worldModel->SetWorldTransform(scale);
-        mountModel->m_diffuseTintR = this->m_worldModel->m_diffuseTintR;
-        mountModel->m_diffuseTintG = this->m_worldModel->m_diffuseTintG;
-        mountModel->m_diffuseTintB = this->m_worldModel->m_diffuseTintB;
-        this->m_worldModel->m_fadeAlpha = 1.0f;
-        this->m_worldModel->m_diffuseTintR = 1.0f;
-        this->m_worldModel->m_diffuseTintG = 1.0f;
-        this->m_worldModel->m_diffuseTintB = 1.0f;
-        this->m_worldModel->m_emissiveTintR = 0.0f;
-        this->m_worldModel->m_emissiveTintG = 0.0f;
-        this->m_worldModel->m_emissiveTintB = 0.0f;
+        mountModel->SetDiffuseTint(C3Vector(this->m_worldModel->m_diffuseTintR, this->m_worldModel->m_diffuseTintG, this->m_worldModel->m_diffuseTintB));
+        this->m_worldModel->SetFadeAlpha(1.0f);
+        this->m_worldModel->SetDiffuseTint(C3Vector(1.0f, 1.0f, 1.0f));
+        this->m_worldModel->SetEmissiveTint(C3Vector(0.0f, 0.0f, 0.0f));
 
         if ((this->m_obj->m_type & TYPE_PLAYER) && updateCollisionBox && !static_cast<CGPlayer_C*>(this)->UpdateMountedCollisionBox(modelData->m_mountHeight, force)) {
             this->Dismount();

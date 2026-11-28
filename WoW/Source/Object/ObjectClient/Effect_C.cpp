@@ -190,7 +190,7 @@ void CEffect::SetEnabled(BOOL enabled) {
         return;
     }
 
-    this->m_model->m_baseAlpha = enabled ? 1.0f : 0.0f;
+    this->m_model->SetBaseAlpha(enabled ? 1.0f : 0.0f);
     this->m_model->SetEmittersEnabled(enabled);
     this->m_model->SetRibbonsEnabled(enabled);
 }
@@ -1182,7 +1182,7 @@ void CEffect::EffectUpdate() {
     }
 
     if ((this->m_flags & EFFECT_FLAGS::EFFECT_LIGHTNING_ENDPOINT) && this->m_lightningState > 0 && !--this->m_lightningState && this->m_model) {
-        this->m_model->m_baseAlpha = 0.0f;
+        this->m_model->SetBaseAlpha(0.0f);
         this->m_model->SetEmittersEnabled(0);
         this->m_model->SetRibbonsEnabled(0);
     }

@@ -9445,7 +9445,7 @@ void Spell_C_PlayDestLocVisualsWithoutCaster(NotifyDestLocSpellCastData* data) {
 
     while (missiles) {
         if (missiles->m_model) {
-            missiles->m_model->m_fadeAlpha = 1.0f;
+            missiles->m_model->SetFadeAlpha(1.0f);
         }
 
         missiles->FireMissiles(&data->m_destLocation);

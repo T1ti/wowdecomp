@@ -528,7 +528,7 @@ void CGUnit_C::UpdateMissileTrajectoryTargeting() {
         CAaSphere sphere = model->GetBoundingSphere();
         float scale = sphere.r <= 0.0f ? vehicleRec->m_msslTrgtImpactRadius[i] : vehicleRec->m_msslTrgtImpactRadius[i] / sphere.r;
         CGUnit_C::s_trajectoryModels[i]->SetWorldTransform(position, facing, scale);
-        CGUnit_C::s_trajectoryModels[i]->m_fadeAlpha = s_trajectoryAlpha;
+        CGUnit_C::s_trajectoryModels[i]->SetFadeAlpha(s_trajectoryAlpha);
         CGUnit_C::s_trajectoryModels[i]->ForceAnimate();
 
         if (!CGUnit_C::s_trajectoryWorldObjects[i]) {

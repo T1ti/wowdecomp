@@ -2211,13 +2211,9 @@ void CCharacterComponent::RemoveVisuals(CM2Model* model) {
     model->DetachAllChildrenById(MODEL_ATTACHMENT_ID::ATTACH_TORSOSPELL);
     model->DetachAllChildrenById(MODEL_ATTACHMENT_ID::ATTACH_HANDARROW);
     model->DetachAllChildrenById(MODEL_ATTACHMENT_ID::ATTACH_BACK);
-    model->m_emissiveTintR = 0.0f;
-    model->m_emissiveTintG = 0.0f;
-    model->m_fadeAlpha = 1.0f;
-    model->m_emissiveTintB = 0.0f;
-    model->m_diffuseTintR = 1.0f;
-    model->m_diffuseTintG = 1.0f;
-    model->m_diffuseTintB = 1.0f;
+    model->SetEmissiveTint(C3Vector(0.0f, 0.0f, 0.0f));
+    model->SetFadeAlpha(1.0f);
+    model->SetDiffuseTint(C3Vector(1.0f, 1.0f, 1.0f));
 }
 
 // VERIFY: eec03863 manual

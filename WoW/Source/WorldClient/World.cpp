@@ -2637,9 +2637,9 @@ void World::UpdateObjectFadeouts() {
             float alpha = (1.0f - static_cast<float>(elapsed) * 0.0005f) * fadeout->m_alpha;
 
             if (alpha >= 0.0f) {
-                model->m_fadeAlpha = alpha <= 1.0f ? alpha * ((3.0f - (alpha + alpha)) * alpha) : 1.0f;
+                model->SetFadeAlpha(alpha <= 1.0f ? alpha * ((3.0f - (alpha + alpha)) * alpha) : 1.0f);
             } else {
-                model->m_fadeAlpha = 0.0f;
+                model->SetFadeAlpha(0.0f);
             }
         } else {
             World::ObjectDestroy(fadeout->m_entity);
