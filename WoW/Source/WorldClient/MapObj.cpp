@@ -724,38 +724,6 @@ uint32_t CMapObj::CreateWmoIgnoreFlags(uint32_t flags) {
 
 
 
-// VERIFY: 688ff659 manual
-// OFFSET: 0x0079BBF0
-void CMapObj::QueryLiquidSounds(uint32_t groupIndex, uint32_t fromGroup, uint32_t depth, uint32_t* minDepth, const C3Vector& pos, TSGrowableArray<World::LiquidQueryResult>& results) {
-    if (depth > CMapObj::s_maxLiquidQueryDepth) {
-        return;
-    }
-
-    if (!this->GetGroupInfo(groupIndex)->boundingBox.ContainsPoint(pos)) {
-        return;
-    }
-
-    CMapObjGroup* group = this->GetGroup(groupIndex, 0);
-
-    if (!group) {
-        return;
-    }
-
-    if ((group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) && depth < *minDepth) {
-        *minDepth = depth;
-    }
-
-    group->QueryLiquidSounds(pos, results);
-
-    for (uint32_t i = 0; i < static_cast<uint32_t>(group->portalCount); i++) {
-        uint32_t neighbor = this->portalRefList[group->portalStart + i].groupIndex;
-
-        if (neighbor != 0xFFFF && neighbor != fromGroup) {
-            this->QueryLiquidSounds(neighbor, groupIndex, depth + 1, minDepth, pos, results);
-        }
-    }
-}
-
 // VERIFY: 64db3118 auto
 // OFFSET: 0x007AEB90
 bool CMapObj::QueryLiquidStatus(uint32_t ignoreFlags, const C3Vector& pos, int32_t* liquidType, float* level) {

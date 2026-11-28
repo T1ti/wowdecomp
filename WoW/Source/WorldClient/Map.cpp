@@ -94,8 +94,6 @@
 static const int32_t MAXALPHA = 127;
 static const float FOOTPRINT_FADEOUT_RATE = 0.00016666666f;
 
-static const float MD_RIVER_DEPTH_SCALE = 0.11111111f;
-
 // STATIC: 0x00CF4938
 TSGrowableArray<CGxVertexPC> CMap::debugVertexArray;
 
@@ -396,29 +394,6 @@ CMapArea* CMap::GetLoadedArea(int32_t areaX, int32_t areaY) {
     return area;
 }
 
-// VERIFY: ef54a4a5 auto
-// OFFSET: 0x0079B870
-const DepthCoordTable* CMap::GetDepthCoordTable(uint32_t liquidType) {
-    if (!liquidType) {
-        return nullptr;
-    }
-
-    LiquidTypeRec* liquidTypeRec = g_liquidTypeDB.GetRecord(liquidType);
-
-    if (!liquidTypeRec) {
-        return nullptr;
-    }
-
-    LiquidMaterialRec* materialRec = g_liquidMaterialDB.GetRecord(liquidTypeRec->m_materialID);
-
-    if (!materialRec || (materialRec->m_lvf != LIQUID_VERTEX_HEIGHT_DEPTH && materialRec->m_lvf != LIQUID_VERTEX_DEPTH_ONLY)) {
-        return nullptr;
-    }
-
-    STORM_ASSERT(liquidTypeRec->m_int[0]<DEPTH_TABLE_CNT);
-    return CMap::s_depthCoordTables[liquidTypeRec->m_int[0]];
-}
-
 // VERIFY: e651a57d manual
 // OFFSET: 0x0079E5C0
 CGxShader* CMap::GetTerrainPixelShader(int32_t bigAlpha, int32_t layers, int32_t shadowMode, int32_t specular, int32_t unlitLayers) {
@@ -646,23 +621,6 @@ void CMap::Destroy() {
 
     CMap::s_mapRenderChunkFreeList.Clear();
     CMap::s_chunkBufFreeList.Clear();
-}
-
-// VERIFY: f42871fd manual
-// OFFSET: 0x0079E3C0
-void CMap::InitializeLiquidTables() {
-    float scale = 1.0f / (255.0f * CMap::s_liquidAlphaScale);
-
-    for (uint32_t i = 0; i < sizeof(CMap::s_depthCoordTable1) / sizeof(CMap::s_depthCoordTable1[0]); i++) {
-        float alpha = static_cast<float>(i) * CMap::s_liquidAlphaScale * scale;
-        CMap::s_depthCoordTable1[i] = alpha >= 1.0f ? 1.0f : alpha;
-
-        float depth = static_cast<float>(i) * MD_RIVER_DEPTH_SCALE;
-        CMap::s_depthCoordTable0[i] = depth <= 4.6666665f ? depth * 0.21428572f : 1.0f;
-    }
-
-    WaterRipple::Initialize();
-    Liquid::CreateProceduralTextures();
 }
 
 // VERIFY: cd6270d0 manual
@@ -2954,54 +2912,6 @@ bool CMap::QueryGroundTypeTerrain(C3Vector* pos, uint32_t* groundType) {
     return true;
 }
 
-// VERIFY: ddd4e04d manual
-// OFFSET: 0x0079D2B0
-void CMap::QueryLiquidSounds(C3Vector* pos, float radius, TSGrowableArray<World::LiquidQueryResult>& results) {
-    float mx = -(pos->y - HALF_WORLD_SIZE);
-    float my = -(pos->x - HALF_WORLD_SIZE);
-    STORM_ASSERT(mx >= 0.0f && my >= 0.0f);
-    // 12213: "mx < ((64*16)*((150.0f/36.0f)*8)) && my < ((64*16)*((150.0f/36.0f)*8))"
-    STORM_ASSERT(mx < 2.0f * HALF_WORLD_SIZE && my < 2.0f * HALF_WORLD_SIZE);
-
-    int32_t cellY = CMath::fint_(mx * OO_COORD_TO_SUBCHUNK - 0.5f);
-    int32_t cellX = CMath::fint_(my * OO_COORD_TO_SUBCHUNK - 0.5f);
-
-    CAaSphere sphere;
-    sphere.c.x = pos->x;
-    sphere.c.y = pos->y;
-    sphere.c.z = 0.0f;
-    sphere.r = radius;
-
-    int32_t areaRow = (cellX >> MAP_CELL_TO_AREA_SHIFT) & MAP_AREA_INDEX_MASK;
-    int32_t areaCol = (cellY >> MAP_CELL_TO_AREA_SHIFT) & MAP_AREA_INDEX_MASK;
-    int32_t minRow = areaRow - 1 > 0 ? areaRow - 1 : 0;
-    int32_t maxRow = areaRow + 1 >= MAP_AREAS_PER_AXIS - 1 ? MAP_AREAS_PER_AXIS - 1 : areaRow + 1;
-    int32_t minCol = areaCol - 1 > 0 ? areaCol - 1 : 0;
-    int32_t maxCol = areaCol + 1 >= MAP_AREAS_PER_AXIS - 1 ? MAP_AREAS_PER_AXIS - 1 : areaCol + 1;
-
-    for (int32_t row = minRow; row <= maxRow; row++) {
-        for (int32_t col = minCol; col <= maxCol; col++) {
-            CMapArea* area = CMap::GetArea(col, row);
-
-            if (!area || area->asyncObject) {
-                continue;
-            }
-
-            CAaBox box;
-            box.b.x = area->topLeft2.x - MD_AREA_POLY_SIZE;
-            box.b.y = area->topLeft2.y - MD_AREA_POLY_SIZE;
-            box.b.z = 0.0f;
-            box.t.x = area->topLeft2.x;
-            box.t.y = area->topLeft2.y;
-            box.t.z = 0.0f;
-
-            if (NTempest::Intersect2d(box, sphere, NTempest::SOLID_BOTH)) {
-                area->QueryLiquidSounds(pos, radius, results);
-            }
-        }
-    }
-}
-
 // STATIC: 0x00AEDF58
 static const uint32_t s_flightTriangles[8][3] = {
     { 3, 0, 4 },
@@ -3415,20 +3325,6 @@ void CMap::RenderFootprints() {
 
     GxXformPop(GxXform_World);
     g_theGxDevicePtr->RsPop();
-}
-
-// VERIFY: 6b4c3b7f auto
-// OFFSET: 0x0079D460
-void CMap::CreateWaterRipple(const C3Vector& pos, float facing, float size, float duration, float width, float growth, int32_t type, int32_t player) {
-    if (CWorld::s_waterRipples && !World::s_waterLOD) {
-        float alpha = 1.0f;
-
-        if (width < 0.16666667f) {
-            alpha = width * 6.0f;
-        }
-
-        WaterRipple::Create(pos, facing, size, alpha, duration, growth, type, player);
-    }
 }
 
 // VERIFY: b6f5c768 auto
