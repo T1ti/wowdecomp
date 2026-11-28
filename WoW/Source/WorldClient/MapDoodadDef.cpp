@@ -95,30 +95,6 @@
 #include "WoW/Source/Game/GameClient/ProjectTex.h"
 #include "WoW/Source/DB/Rec/TerrainTypeRec.h"
 
-// VERIFY: 4012bf37 manual
-// OFFSET: 0x007B4FA0
-void CMapDoodadDef::ExtendBounds(CMapDoodadDef* doodadDef, CMapBaseObj* parent) {
-    if (parent->GetType() & CMapBaseObj::Type_Chunk) {
-        CMapChunk* chunk = static_cast<CMapChunk*>(parent);
-        chunk->bbox.t.z = doodadDef->bbox.t.z < chunk->bbox.t.z ? chunk->bbox.t.z : doodadDef->bbox.t.z;
-    } else if (parent->GetType() & CMapBaseObj::Type_MapObjDefGroup) {
-        CMapObjDefGroup* mapObjDefGroup = static_cast<CMapObjDefGroup*>(parent);
-        mapObjDefGroup->aaBox |= doodadDef->bbox;
-
-        STORM_ASSERT(mapObjDefGroup->m_parentLinkList.Head()->ref->GetType() & CMapBaseObj::Type_MapObjDef);
-        CMapBaseObjLink* link = mapObjDefGroup->m_parentLinkList.Head();
-        static_cast<CMapObjDef*>(link->ref)->bbox |= doodadDef->bbox;
-    }
-}
-
-// VERIFY: 8dd6d44c manual
-// OFFSET: 0x007B55E0
-void CMapDoodadDef::ExtendChunkBounds() {
-    for (CMapBaseObjLink* link = this->m_parentLinkList.Head(); link; link = this->m_parentLinkList.Next(link)) {
-        CMapDoodadDef::ExtendBounds(this, link->ref);
-    }
-}
-
 // VERIFY: 2d4db79f manual
 // OFFSET: 0x007BDB10
 void CMapDoodadDef::UpdateBounds() {
