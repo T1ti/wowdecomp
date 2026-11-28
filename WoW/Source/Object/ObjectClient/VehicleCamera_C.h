@@ -45,7 +45,7 @@ class CVehicleCamera_C {
         FLAG_FACING_INTERPOLATION = 0x10,
         FLAG_RESET_END_CHASERS = 0x20,
         FLAG_SAFE_POSITION_VALID = 0x40,
-        FLAG_CHANGING_TARGET = 0x80,
+        FLAG_LOCKED = 0x80, // Held by SetTarget; 12213 IsLocked().
     };
 
     static CVehicleCameraHeap* s_cameraPool;
@@ -92,6 +92,10 @@ class CVehicleCamera_C {
     uint64_t GetRelativeTo() const;
     int32_t WouldAddingNextCameraCreateLoop(const CVehicleCamera_C* next) const;
     void Destroy();
+    // INLINED
+    bool IsLocked() const {
+        return (this->m_flags & CAMERA_FLAGS::FLAG_LOCKED) != 0;
+    }
     BOOL IsHierarchyChasingFacing() const;
     BOOL IsTransitioningFacing() const;
     int32_t UpdateTransitionFlags();

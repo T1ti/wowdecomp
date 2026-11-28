@@ -170,6 +170,7 @@ int32_t CVehicleCamera_C::ConvertSmoothFacingFromRawToWorld(float& facing, CGObj
 // VERIFY: 33f183c1 auto
 // OFFSET: 0x00759D60
 void CVehicleCamera_C::Destroy() {
+    STORM_ASSERT(!this->IsLocked());
     uint32_t memHandle = this->m_memHandle;
     uint32_t heapId = s_cameraPool->m_heapId;
     s_cameraCount--;
@@ -822,7 +823,7 @@ void CVehicleCamera_C::UpdateWorldCameraState(uint32_t time, uint32_t duration) 
 // VERIFY: cf5f201f auto
 // OFFSET: 0x0075A7D0
 void CVehicleCamera_C::SetTarget(WOWGUID target, WOWGUID next) {
-    this->m_flags |= CAMERA_FLAGS::FLAG_CHANGING_TARGET;
+    this->m_flags |= CAMERA_FLAGS::FLAG_LOCKED;
     this->m_targetGuid = target;
     WOWGUID self = this->m_unit->m_obj->m_guid;
     WOWGUID chosen = target;
@@ -832,7 +833,7 @@ void CVehicleCamera_C::SetTarget(WOWGUID target, WOWGUID next) {
     }
 
     if (this->m_nextCameraGuid == chosen) {
-        this->m_flags &= ~CAMERA_FLAGS::FLAG_CHANGING_TARGET;
+        this->m_flags &= ~CAMERA_FLAGS::FLAG_LOCKED;
         return;
     }
 
@@ -881,7 +882,7 @@ void CVehicleCamera_C::SetTarget(WOWGUID target, WOWGUID next) {
         }
     }
 
-    this->m_flags &= ~CAMERA_FLAGS::FLAG_CHANGING_TARGET;
+    this->m_flags &= ~CAMERA_FLAGS::FLAG_LOCKED;
 }
 
 // VERIFY: 853b5bce manual
