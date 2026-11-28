@@ -1231,14 +1231,6 @@ void CGUnit_C::SetPredictedPower(POWER_TYPE powerType, int32_t value) {
     }
 }
 
-// VERIFY: 93438464 manual
-// OFFSET: 0x0072E240
-void CGUnit_C::ReleaseMissiles() {
-    C3Vector position;
-    position = this->GetMissileFirePosition();
-    this->ReleaseMissiles(position);
-}
-
 // VERIFY: 936f6df8 manual
 // OFFSET: 0x007FD970
 bool Spell_C_GetSpellModifiers(const SpellRec* spell, SPELL_MOD_OP mod, int32_t& flat, int32_t& pct) {

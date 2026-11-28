@@ -151,6 +151,50 @@
 #include "WoW/Source/WorldClient/FrameTime.h"
 #include "WoW/Source/WorldClient/Map.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
+#include <climits>
+#include "WoW/Source/DB/Rec/OverrideSpellDataRec.h"
+#include "WoW/Source/DB/Rec/SpellDifficultyRec.h"
+#include "WoW/Source/Object/ItemStats.h"
+#include "WoW/Source/Object/ObjectClient/Bag_C.h"
+#include "WoW/Source/Object/ObjectClient/Unit_C.h"
+#include "Engine/Source/Tempest/C44Matrix.h"
+#include "WoW/Source/Ui/TradeSkillFrame.h"
+#include "WoW/Source/DB/Rec/SpellMissileRec.h"
+#include "WoW/Source/Ui/ContainerFrame.h"
+#include "WoW/Source/DB/Rec/SpellCategoryRec.h"
+#include "WoW/Source/DB/Rec/LockRec.h"
+#include "WoW/Source/DB/Rec/SpellCastTimesRec.h"
+#include "WoW/Source/DB/Rec/SpellDurationRec.h"
+#include "WoW/Source/DB/Rec/SpellRangeRec.h"
+#include "WoW/Source/DB/Rec/SpellRuneCostRec.h"
+#include "WoW/Source/DB/Rec/SummonPropertiesRec.h"
+#include "WoW/Source/Object/GameObject.h"
+#include "WoW/Source/Object/Corpse.h"
+#include "WoW/Source/Ui/PaperDollInfoFrame.h"
+#include "WoW/Source/WowServices/WDataStore.h"
+#include "WoW/Source/DB/Rec/SpellRadiusRec.h"
+#include "Engine/Source/lua-5.1/src/lua.h"
+#include "WoW/Source/Ui/TradeFrame.h"
+#include "WoW/Source/DB/Rec/ItemSubClassRec.h"
+#include "WoW/Source/DB/Rec/ItemSubClassMaskRec.h"
+#include "WoW/Source/DB/Rec/PowerDisplayRec.h"
+#include "WoW/Source/DB/Rec/SpellFocusObjectRec.h"
+#include "WoW/Source/DB/Rec/SpellMechanicRec.h"
+#include "WoW/Source/DB/Rec/ItemLimitCategoryRec.h"
+#include "WoW/Source/DB/Rec/TotemCategoryRec.h"
+#include "WoW/Source/DB/Rec/SkillLineRec.h"
+#include "WoW/Source/Ui/TalentInfo.h"
+#include "WoW/Source/Ui/UIMacros.h"
+#include "Engine/Source/Event/Event.h"
+#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/DB/Rec/GameObjectDisplayInfoRec.h"
+#include "WoW/Source/Object/GameObjectStats.h"
+#include "Engine/Source/Frame/CSimpleTop.h"
+#include "WoW/Source/DB/Rec/GlyphPropertiesRec.h"
+#include "WoW/Source/DB/Rec/GlyphSlotRec.h"
+#include <cstdint>
+#include "Engine/Source/FrameScript/FrameScript_Object.h"
+#include "Engine/Source/lua-5.1/src/lauxlib.h"
 
 static const float UNDERWATER_BUBBLE_THRESHOLD = 5.0f;
 static const float MOUSE_LOOK_SEND_FACING_DELTA = 0.1f;
@@ -640,6 +684,14 @@ int32_t UnitScaleUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t fiel
     }
 
     return 1;
+}
+
+// VERIFY: 93438464 manual
+// OFFSET: 0x0072E240
+void CGUnit_C::ReleaseMissiles() {
+    C3Vector position;
+    position = this->GetMissileFirePosition();
+    this->ReleaseMissiles(position);
 }
 
 // VERIFY: 80a48461 manual
