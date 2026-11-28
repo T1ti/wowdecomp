@@ -1161,8 +1161,8 @@ CTextureAtlas::CTextureAtlas() {
 CGxTex* TextureAllocGxTex(EGxTexTarget target, uint32_t width, uint32_t height, uint32_t depth, EGxTexFormat format, CGxTexFlags flags, void* userArg, GxTexUserFunc userFunc, EGxTexFormat dataFormat, const char* name) {
     CGxTexParms gxTexParms;
     gxTexParms.m_target = target;
-    gxTexParms.m_width = width;
-    gxTexParms.m_height = height;
+    gxTexParms.width = width;
+    gxTexParms.height = height;
     gxTexParms.m_depth = depth;
     gxTexParms.m_format = format;
     gxTexParms.m_dataFormat = dataFormat;
@@ -1196,8 +1196,8 @@ CGxTex* TextureAllocGxTex(EGxTexTarget target, uint32_t width, uint32_t height, 
 
         for (CGxTexCache* entry = list.Head(); entry; entry = list.Next(entry)) {
             GxTexParameters(entry->gxTex, gxTexParms2);
-            STORM_ASSERT(gxTexParms2.m_width == gxTexParms.m_width);  // 12213: "gxTexParms2.width == gxTexParms.width"
-            STORM_ASSERT(gxTexParms2.m_height == gxTexParms.m_height);  // 12213: "gxTexParms2.height == gxTexParms.height"
+            STORM_ASSERT(gxTexParms2.width == gxTexParms.width);
+            STORM_ASSERT(gxTexParms2.height == gxTexParms.height);
 
             if (gxTexParms.m_flags.m_filter == gxTexParms2.m_flags.m_filter && gxTexParms2.m_format == gxTexParms.m_format && gxTexParms2.m_target == gxTexParms.m_target && gxTexParms2.m_depth == gxTexParms.m_depth) {
                 s_gxTexCacheSize -= entry->m_size;
@@ -1292,21 +1292,21 @@ void TextureCacheUpdate() {
 
     for (int32_t x = 0; x < 6 && s_gxTexCacheSize > s_gxTexCacheMaxSize; x++) {
         for (int32_t y = 0; y < 6 && s_gxTexCacheSize > s_gxTexCacheMaxSize; y++) {
-            CGxTexCache* entry = s_gxTexCache[x][y].Head();
+            CGxTexCache* gxTexCache = s_gxTexCache[x][y].Head();
 
-            while (entry && destroyed < maxDestroyed && s_gxTexCacheSize > s_gxTexCacheMaxSize) {
-                s_gxTexCacheSize -= entry->m_size;
-                STORM_ASSERT(entry->gxTex);  // 12213: "gxTexCache->gxTex"
-                GxTexDestroy(entry->gxTex);
+            while (gxTexCache && destroyed < maxDestroyed && s_gxTexCacheSize > s_gxTexCacheMaxSize) {
+                s_gxTexCacheSize -= gxTexCache->m_size;
+                STORM_ASSERT(gxTexCache->gxTex);
+                GxTexDestroy(gxTexCache->gxTex);
                 destroyed++;
-                entry->gxTex = nullptr;
-                entry->m_size = 0;
-                entry->m_time = 0xFFFFFFFF;
+                gxTexCache->gxTex = nullptr;
+                gxTexCache->m_size = 0;
+                gxTexCache->m_time = 0xFFFFFFFF;
 
-                CGxTexCache* next = entry->m_link.Next();
-                entry->m_link.Unlink();
-                s_gxTexCacheFree.LinkToHead(entry);
-                entry = next;
+                CGxTexCache* next = gxTexCache->m_link.Next();
+                gxTexCache->m_link.Unlink();
+                s_gxTexCacheFree.LinkToHead(gxTexCache);
+                gxTexCache = next;
             }
         }
     }
@@ -1471,20 +1471,20 @@ void TextureFreeGxTex(CGxTex* gxTex, const char* name) {
     CGxTexParms parms;
     GxTexParameters(gxTex, parms);
 
-    if (GxTexReusable(gxTex) && parms.m_width - 32 <= 480 && parms.m_height - 32 <= 480) {
-        uint32_t w = parms.m_width >> 5;
-        uint32_t h = parms.m_height >> 5;
+    if (GxTexReusable(gxTex) && parms.width - 32 <= 480 && parms.height - 32 <= 480) {
+        uint32_t w = parms.width >> 5;
+        uint32_t h = parms.height >> 5;
         uint32_t x = 0;
         uint32_t y = 0;
 
-        if (!(parms.m_width & 0x20)) {
+        if (!(parms.width & 0x20)) {
             do {
                 w >>= 1;
                 x++;
             } while (!(w & 1));
         }
 
-        if (!(parms.m_height & 0x20)) {
+        if (!(parms.height & 0x20)) {
             do {
                 h >>= 1;
                 y++;
@@ -1502,12 +1502,12 @@ void TextureFreeGxTex(CGxTex* gxTex, const char* name) {
         gxTexCache->m_link.Unlink();
         gxTexCache->gxTex = gxTex;
         gxTexCache->m_time = s_currentTime;
-        gxTexCache->m_size = TextureCalcGxTexSize(parms.m_format, parms.m_width, parms.m_height, static_cast<EGxTexFilter>(parms.m_flags.m_filter));
+        gxTexCache->m_size = TextureCalcGxTexSize(parms.m_format, parms.width, parms.height, static_cast<EGxTexFilter>(parms.m_flags.m_filter));
         s_gxTexCache[x][y].LinkToTail(gxTexCache);
         s_gxTexCacheSize += gxTexCache->m_size;
         GxTexSetUserData(gxTexCache->gxTex, GxTexNullUserFunc, nullptr);
     } else {
-        TextureCalcGxTexSize(parms.m_format, parms.m_width, parms.m_height, static_cast<EGxTexFilter>(parms.m_flags.m_filter));
+        TextureCalcGxTexSize(parms.m_format, parms.width, parms.height, static_cast<EGxTexFilter>(parms.m_flags.m_filter));
         GxTexDestroy(gxTex);
     }
 }

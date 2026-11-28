@@ -3213,8 +3213,8 @@ void CGMinimapFrame::RenderInsideQuad(MINIMAPTILE* tile, const CImVector* color)
 
     CGxTexParms parms;
     GxTexParameters(gxTex, parms);
-    float halfX = 0.5f / parms.m_width;
-    float halfY = 0.5f / parms.m_height;
+    float halfX = 0.5f / parms.width;
+    float halfY = 0.5f / parms.height;
     C2Vector texCoords[4];
     texCoords[0] = C2Vector(halfX, 1.0f - halfY);
     texCoords[1] = C2Vector(1.0f - halfX, 1.0f - halfY);

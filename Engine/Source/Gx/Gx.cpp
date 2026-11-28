@@ -678,7 +678,7 @@ int32_t GxTexCreate(EGxTexTarget target, uint32_t width, uint32_t height, uint32
 // VERIFY: 6866ac7c auto
 // OFFSET: 0x00681EE0
 int32_t GxTexCreate(const CGxTexParms& parms, CGxTex*& texId) {
-    return GxTexCreate(parms.m_target, parms.m_width, parms.m_height, parms.m_depth, parms.m_format, parms.m_dataFormat, parms.m_flags, parms.m_userArg, parms.m_userFunc, "", texId);
+    return GxTexCreate(parms.m_target, parms.width, parms.height, parms.m_depth, parms.m_format, parms.m_dataFormat, parms.m_flags, parms.m_userArg, parms.m_userFunc, "", texId);
 }
 
 // VERIFY: 83fc849d auto

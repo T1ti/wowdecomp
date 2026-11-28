@@ -816,8 +816,8 @@ void CGxDevice::TexSetDataFormat(CGxTex* texId, EGxTexFormat dataFormat) {
 // OFFSET: 0x00683350
 void CGxDevice::TexParameters(const CGxTex* texId, CGxTexParms& parms) {
     parms.m_target = texId->m_target;
-    parms.m_width = texId->m_width;
-    parms.m_height = texId->m_height;
+    parms.width = texId->m_width;
+    parms.height = texId->m_height;
     parms.m_depth = texId->m_depth;
     parms.m_format = texId->m_format;
     parms.m_dataFormat = texId->m_dataFormat;
