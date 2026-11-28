@@ -1009,18 +1009,6 @@ bool CMap::GetHeightTerrain(CMapChunk* chunk, C3Vector& pos, int32_t cellX, int3
     return true;
 }
 
-// VERIFY: 468f4c9b manual
-// OFFSET: 0x007B4090
-void CMapObjDefGroup::UpdateLights() {
-    for (CMapBaseObjLink* link = this->doodadDefLinkList.Head(); link; link = this->doodadDefLinkList.Next(link)) {
-        link->owner->flags = static_cast<MapObjFlag>(link->owner->flags | MAPOBJ_FLAG_UNPLACED);
-    }
-
-    for (CMapBaseObjLink* link = this->entityLinkList.Head(); link; link = this->entityLinkList.Next(link)) {
-        link->owner->flags = static_cast<MapObjFlag>(link->owner->flags | MAPOBJ_FLAG_UNPLACED);
-    }
-}
-
 // VERIFY: 6cf7464a auto
 // OFFSET: 0x007BD480
 int32_t CMap::SafeOpen(const char* fileName, SFileImpl** file) {

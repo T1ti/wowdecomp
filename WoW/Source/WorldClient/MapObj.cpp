@@ -805,36 +805,6 @@ CMapObj* CMapObj::Create(char* fileName) {
     return mapObj;
 }
 
-// VERIFY: 31d2020e auto
-// OFFSET: 0x007B3A10
-void CMapObjDef::CullMapObjDefGroupFromExterior(CMapObjDefGroup* mapObjDefGroup, CRect* rect, uint32_t skipOcclusion) {
-    CMapObj::SetGroupRenderCallback(CWorldScene::AddMapObjDefGroupToSortTable, this);
-    CWorldScene::s_curMapObjDef = this;
-    CWorldScene::FrustumPush();
-    CWorldScene::FrustumSet(CWorldScene::s_frustumCorners, *rect);
-
-    uint32_t groupFlags = this->mapObj->GetGroupFlags(mapObjDefGroup->groupNum);
-
-    if (!CWorldScene::FrustumCull(&mapObjDefGroup->aaBox) && (skipOcclusion || !CWorldOcclusion::QueryBuffer(&mapObjDefGroup->aaBox, CWorldOcclusion::QUERY_FLAG_UNKNOWN_1))) {
-        if (groupFlags & CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW) {
-            this->mapObj->InvokeRenderCallback(mapObjDefGroup->groupNum);
-            CWorldScene::FrustumPop();
-            return;
-        }
-
-        if (groupFlags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) {
-            CRect ndcRect;
-            ndcRect.minY = rect->minY * 2.0f - 1.0f;
-            ndcRect.minX = rect->minX * 2.0f - 1.0f;
-            ndcRect.maxY = rect->maxY * 2.0f - 1.0f;
-            ndcRect.maxX = 2.0f * rect->maxX - 1.0f;
-            this->mapObj->RenderThruPortalsExterior(this->mat, this->invMat, CWorldScene::s_activeWorldView, CWorldScene::camTarget, ndcRect, mapObjDefGroup->groupNum);
-        }
-    }
-
-    CWorldScene::FrustumPop();
-}
-
 // VERIFY: 7164266f manual
 // OFFSET: 0x007BF740
 void CMapObj::CreateRefs(CMapObj* mapObj, CMapObjGroup* mapObjGroup, CMapObjDef* mapObjDef, CMapObjDefGroup* mapObjDefGroup) {

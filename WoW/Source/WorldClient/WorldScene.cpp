@@ -2984,13 +2984,3 @@ void CWorldScene::CullSortTable(CRect* rect) {
     STORM_ASSERT(frustumIndex > 0);
     CWorldScene::frustumIndex--;
 }
-
-// VERIFY: 6c8ec1cb auto
-// OFFSET: 0x007B3B20
-void CMapObjDef::RenderWithCallback(const TSGrowableArray<uint32_t>& inGroups) {
-    STORM_ASSERT(inGroups.Count() != 0);
-
-    CMapObj::SetGroupRenderCallback(reinterpret_cast<RENDER_CALLBACK>(CWorldScene::AddMapObjDefGroupToSortTable), this);
-    CWorldScene::s_curMapObjDef = this;
-    this->mapObj->RenderInterior(this->mat, this->invMat, CWorldScene::s_activeWorldView, CWorldScene::camTarget, inGroups);
-}

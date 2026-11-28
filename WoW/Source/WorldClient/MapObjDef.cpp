@@ -14,11 +14,184 @@
 #include "Engine/Source/Model2/M2Model.h"
 #include "WoW/Source/WorldClient/MapLoad.h"
 #include "Engine/Source/Services/ParticleSystem2.h"
+#include "WorldScene.h"
+#include <new>
+#include "Engine/Source/Base/Handle.h"
+#include "Engine/Source/Gxu/GxuScene.h"
+#include "Engine/Source/Services/Texture.h"
+#include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Tempest/CiRect.h"
+#include "WoW/Source/DB/DBClient/DBClient.h"
+#include "WoW/Source/WorldClient/Barrier.h"
+#include "WoW/Source/WorldClient/CWorldOcclusion.h"
+#include "WoW/Source/WorldClient/LiquidWaveManager.h"
+#include "WoW/Source/WorldClient/LiquidGeomFactories.h"
+#include "WoW/Source/WorldClient/LiquidEnvironment.h"
+#include "WoW/Source/WorldClient/WorldView.h"
+#include "WoW/Source/WorldClient/MapObjDef.h"
+#include "World.h"
+#include "WoW/Source/WorldClient/WorldConstants.h"
+#include <cfloat>
+#include <cstdlib>
+#include <algorithm>
+#include <cmath>
+#include "Engine/Source/BlizzardCore/Source/Packages/Streaming/Streaming.h"
+#include "Engine/Source/Base/RCString.h"
+#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
+#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Gx/CGxMatrixStack.h"
+#include "Engine/Source/Gx/CGxVertexPC.h"
+#include "Engine/Source/Tempest/CWFrustum.h"
+#include "Engine/Source/Gx/Gx.h"
+#include "Engine/Source/Gx/Types.h"
+#include "Engine/Source/Gxu/Gxu.h"
+#include "Engine/Source/Gxu/GxuLight.h"
+#include "Engine/Source/Model2/M2Cache.h"
+#include "Engine/Source/Model2/M2Light.h"
+#include "Engine/Source/Model2/M2Scene.h"
+#include "Engine/Source/Model2/M2Shared.h"
+#include "Engine/Source/Os/System.h"
+#include "Engine/Source/Os/TimeManager.h"
+#include "Engine/Source/Services/AsyncFile.h"
+#include "Engine/Source/Services/SysMessage.h"
+#include "Engine/Source/ShaderEffect/ShaderEffect.h"
+#include "Engine/Source/ShaderEffect/ShaderEffectManager.h"
+#include "Engine/Source/ShaderEffect/ShadowCache.h"
+#include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Tempest/C2Vector.h"
+#include "Engine/Source/Tempest/C3Vector.h"
+#include "Engine/Source/Tempest/C44Matrix.h"
+#include "Engine/Source/Tempest/C4Plane.h"
+#include "Engine/Source/Tempest/C4Vector.h"
+#include "Engine/Source/Tempest/CAaBox.h"
+#include "Engine/Source/Tempest/CAaSphere.h"
+#include "Engine/Source/Tempest/CBoundingBox.h"
+#include "Engine/Source/Tempest/CFacet.h"
+#include "Engine/Source/Tempest/CFrustum.h"
+#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/CRect.h"
+#include "WoW/Common/AaBsp.h"
+#include "WoW/Source/Client.h"
+#include "WoW/Source/DB/Rec/AreaTableRec.h"
+#include "WoW/Source/DB/Rec/LiquidMaterialRec.h"
+#include "WoW/Source/DB/Rec/LiquidTypeRec.h"
+#include "WoW/Source/DB/Rec/MapRec.h"
+#include "WoW/Source/DB/Rec/WMOAreaTableRec.h"
+#include "WoW/Source/LoadingScreen.h"
+#include "WoW/Source/Object/ObjectClient/Movement_C.h"
+#include "WoW/Source/Object/ObjectClient/Player_C.h"
+#include "WoW/Source/Object/ObjectClient/Unit_C.h"
+#include "WoW/Source/Object/WGUID.h"
+#include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
+#include "WoW/Source/UIUtil/Camera.h"
+#include "WoW/Source/Ui/WorldFrame.h"
+#include "WoW/Source/WorldClient/CChunkLiquid.h"
+#include "WoW/Source/WorldClient/CMapBaseObjLink.h"
+#include "WoW/Source/WorldClient/CPortalView.h"
+#include "WoW/Source/WorldClient/ClipInfo.h"
+#include "WoW/Source/WorldClient/DetailDoodad.h"
+#include "WoW/Source/WorldClient/FrameTime.h"
+#include "WoW/Source/WorldClient/MapChunk.h"
+#include "WoW/Source/WorldClient/MapEntity.h"
+#include "WoW/Source/WorldClient/MapLowDetail.h"
+#include "WoW/Source/WorldClient/MapRenderChunk.h"
+#include "WoW/Source/WorldClient/MapWeather.h"
+#include "WoW/Source/WorldClient/Particulate.h"
+#include "WoW/Source/WorldClient/ShadowQuery.h"
+#include "WoW/Source/WorldClient/SortTable.h"
+#include "WoW/Source/WorldClient/WorldParam.h"
+#include "WoW/Source/WorldClient/Zones.h"
+#include "WoW/Source/Ui/MinimapFrame.h"
+#include <malloc.h>
+#include <cstdio>
+#include "Engine/Source/ConsoleBase/IConsole.h"
+#ifdef WOWDECOMP_DEBUG_FEATURES
+#include "WoW/Source/DebugFeatures.h"
+#endif
+#include <cstring>
+#include "WoW/Source/Object/ObjectClient/Object_C.h"
+#include "WoW/Source/Game/GameClient/ProjectTex.h"
+#include "WoW/Source/WorldClient/WorldEditHooks.h"
+#include "MapObj.h"
+#include "Engine/Source/Tempest/Color.h"
+#include "WoW/Source/WorldClient/PolyClipper.h"
+#include "Engine/Source/Base/CDataAllocator.h"
+#include "Engine/Source/Base/ObjectAlloc.h"
+#include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/SFile.h"
+#include "Engine/Source/Gx/CGxBuf.h"
+#include "Engine/Source/Gx/CGxLight.h"
+#include "Engine/Source/Gx/CGxTex.h"
+#include "Engine/Source/Tempest/C3Ray.h"
+#include "Engine/Source/Tempest/C3Segment.h"
+#include "Engine/Source/Tempest/NTempest.h"
+#include "WoW/Source/WorldClient/DayNight.h"
+#include "WoW/Source/Ui/GameUI.h"
+#include "Map.h"
+#include "WoW/Source/Object/ObjectClient/Types.h"
+#include "WoW/Source/WorldClient/WorldLightingConstants.h"
+#if defined(_MSC_VER)
+#else
+#include <alloca.h>
+#endif
+#include "Engine/Source/Base/Status.h"
+#include "Engine/Source/Gx/CGxPool.h"
+#include "Engine/Source/Gx/CGxTexFlags.h"
+#include "Engine/Source/Os/Processor.h"
+#include "Engine/Source/Tempest/C33Matrix.h"
+#include "Engine/Source/Tempest/C34Matrix.h"
+#include "WoW/Source/WorldClient/FVBBList.h"
+#include "WoW/Source/WorldClient/MapArea.h"
+#include "WoW/Source/WorldClient/MapBaseObj.h"
+#include "WoW/Source/WorldClient/MapChunkLiquid.h"
+#include "WoW/Source/WorldClient/WaterRipple.h"
+#include "WoW/Source/DB/Rec/GroundEffectTextureRec.h"
+#include "WoW/Source/DB/Rec/TerrainTypeRec.h"
 
 // VERIFY: 18be6c93 auto
 // OFFSET: 0x007B3990
 bool CMapObjDef::TestAABox(C3Vector& start, C3Vector& end) {
     return CWorldMath::VectorIntersectAABox2(this->bbox, start, end);
+}
+
+// VERIFY: 31d2020e auto
+// OFFSET: 0x007B3A10
+void CMapObjDef::CullMapObjDefGroupFromExterior(CMapObjDefGroup* mapObjDefGroup, CRect* rect, uint32_t skipOcclusion) {
+    CMapObj::SetGroupRenderCallback(CWorldScene::AddMapObjDefGroupToSortTable, this);
+    CWorldScene::s_curMapObjDef = this;
+    CWorldScene::FrustumPush();
+    CWorldScene::FrustumSet(CWorldScene::s_frustumCorners, *rect);
+
+    uint32_t groupFlags = this->mapObj->GetGroupFlags(mapObjDefGroup->groupNum);
+
+    if (!CWorldScene::FrustumCull(&mapObjDefGroup->aaBox) && (skipOcclusion || !CWorldOcclusion::QueryBuffer(&mapObjDefGroup->aaBox, CWorldOcclusion::QUERY_FLAG_UNKNOWN_1))) {
+        if (groupFlags & CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW) {
+            this->mapObj->InvokeRenderCallback(mapObjDefGroup->groupNum);
+            CWorldScene::FrustumPop();
+            return;
+        }
+
+        if (groupFlags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) {
+            CRect ndcRect;
+            ndcRect.minY = rect->minY * 2.0f - 1.0f;
+            ndcRect.minX = rect->minX * 2.0f - 1.0f;
+            ndcRect.maxY = rect->maxY * 2.0f - 1.0f;
+            ndcRect.maxX = 2.0f * rect->maxX - 1.0f;
+            this->mapObj->RenderThruPortalsExterior(this->mat, this->invMat, CWorldScene::s_activeWorldView, CWorldScene::camTarget, ndcRect, mapObjDefGroup->groupNum);
+        }
+    }
+
+    CWorldScene::FrustumPop();
+}
+
+// VERIFY: 6c8ec1cb auto
+// OFFSET: 0x007B3B20
+void CMapObjDef::RenderWithCallback(const TSGrowableArray<uint32_t>& inGroups) {
+    STORM_ASSERT(inGroups.Count() != 0);
+
+    CMapObj::SetGroupRenderCallback(reinterpret_cast<RENDER_CALLBACK>(CWorldScene::AddMapObjDefGroupToSortTable), this);
+    CWorldScene::s_curMapObjDef = this;
+    this->mapObj->RenderInterior(this->mat, this->invMat, CWorldScene::s_activeWorldView, CWorldScene::camTarget, inGroups);
 }
 
 // VERIFY: 62f4837e auto
@@ -65,6 +238,18 @@ void CMapObjDefGroup::SelectLights(CM2Lighting* lighting) {
         lighting->SetFog(C3Vector(dayNight->fogInterior.color), dayNight->fogInterior.start, dayNight->fogInterior.end, dayNight->fogInterior.density);
     } else {
         lighting->SetFog(C3Vector(dayNight->fog.color), dayNight->fog.start, dayNight->fog.end, dayNight->fog.density);
+    }
+}
+
+// VERIFY: 468f4c9b manual
+// OFFSET: 0x007B4090
+void CMapObjDefGroup::UpdateLights() {
+    for (CMapBaseObjLink* link = this->doodadDefLinkList.Head(); link; link = this->doodadDefLinkList.Next(link)) {
+        link->owner->flags = static_cast<MapObjFlag>(link->owner->flags | MAPOBJ_FLAG_UNPLACED);
+    }
+
+    for (CMapBaseObjLink* link = this->entityLinkList.Head(); link; link = this->entityLinkList.Next(link)) {
+        link->owner->flags = static_cast<MapObjFlag>(link->owner->flags | MAPOBJ_FLAG_UNPLACED);
     }
 }
 
