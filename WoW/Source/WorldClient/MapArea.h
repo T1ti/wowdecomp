@@ -6,6 +6,7 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/LiquidSystem/Liquid.h"
 #include "WoW/Source/WorldClient/MapBaseObj.h"
 #include "WoW/Source/WorldClient/WorldConstants.h"
@@ -75,13 +76,18 @@ class CMapArea : public CMapBaseObj {
     /* 00B0 */ int16_t* m_flyingBbox;
     /* 00B4 */ int32_t* m_textureFlags; // MTXF, TEXTURE_FLAGS per texture
     /* 00B8 */ Liquid::CAreaData* m_liquid;
-    /* 00BC */ CMapChunk* m_mapChunks [MAP_CHUNKS_PER_AREA];
+    /* 00BC */ CMapChunk* chunkTable [MAP_CHUNKS_PER_AREA];
 
     CMapArea();
     ~CMapArea() override;
     // INLINED: chunk lookups by world chunk coordinates (16 per area) and cell coordinates (8 per chunk).
     CMapChunk* GetChunk(int32_t chunkX, int32_t chunkY) const {
-        return this->m_mapChunks[MAP_CHUNKS_PER_AREA_AXIS * (chunkY & MAP_CHUNK_INDEX_MASK) + (chunkX & MAP_CHUNK_INDEX_MASK)];
+        return this->chunkTable[MAP_CHUNKS_PER_AREA_AXIS * (chunkY & MAP_CHUNK_INDEX_MASK) + (chunkX & MAP_CHUNK_INDEX_MASK)];
+    }
+    // INLINED (name inferred): 12213 CMapArea.h chunk table store.
+    void SetChunk(int32_t x, int32_t y, CMapChunk* chunk) {
+        STORM_ASSERT(this->chunkTable[MAP_CHUNKS_PER_AREA_AXIS * y + x] == nullptr); // 12213: "chunkTable[(((y)<<4)+(x))] == __null"
+        this->chunkTable[MAP_CHUNKS_PER_AREA_AXIS * y + x] = chunk;
     }
     CMapChunk* GetChunkForCell(int32_t cellX, int32_t cellY) const {
         return this->GetChunk(cellX >> MAP_CELL_TO_CHUNK_SHIFT, cellY >> MAP_CELL_TO_CHUNK_SHIFT);

@@ -1062,7 +1062,7 @@ void CMapChunk::Create(SIffChunk* data, bool firstUse) {
 
     CMapArea* area = static_cast<CMapArea*>(this->m_parentLinkList.Head()->ref);
     this->CreateRefs(area, reinterpret_cast<uint32_t*>(this->m_mcrfPtr), this->m_header->m_nDoodadRefs, this->m_header->m_nMapObjRefs);
-    area->m_mapChunks[MAP_CHUNKS_PER_AREA_AXIS * this->aIndex.y + this->aIndex.x] = this;
+    area->SetChunk(this->aIndex.x, this->aIndex.y, this);
     this->m_flags = static_cast<MapObjFlag>(this->m_flags | MAPOBJ_FLAG_PREPARED);
 }
 

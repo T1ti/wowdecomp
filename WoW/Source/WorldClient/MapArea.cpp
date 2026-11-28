@@ -59,7 +59,7 @@ void CMapArea::Purge() {
     for (CMapBaseObjLink* link = this->chunkLinkList.Head(); link;) {
         CMapChunk* chunk = static_cast<CMapChunk*>(link->owner);
         CMapBaseObjLink* next = this->chunkLinkList.Next(link);
-        this->m_mapChunks[MAP_CHUNKS_PER_AREA_AXIS * chunk->aIndex.y + chunk->aIndex.x] = nullptr;
+        this->chunkTable[MAP_CHUNKS_PER_AREA_AXIS * chunk->aIndex.y + chunk->aIndex.x] = nullptr;
         this->m_chunkInfo[MAP_CHUNKS_PER_AREA_AXIS * chunk->aIndex.y + chunk->aIndex.x].m_flags = 0;
         CMap::FreeBaseObjLink(link);
         chunk->Purge();
@@ -94,10 +94,10 @@ void CMapArea::BatchChunks(const C2iVector& pos) {
     int32_t index = MAP_CHUNKS_PER_AREA_AXIS * pos.y + pos.x;
 
     CMapChunk* chunks[MAP_CHUNKS_PER_BATCH];
-    chunks[0] = this->m_mapChunks[index];
-    chunks[1] = this->m_mapChunks[index + MAP_CHUNKS_PER_AREA_AXIS];
-    chunks[2] = this->m_mapChunks[index + 1];
-    chunks[3] = this->m_mapChunks[index + MAP_CHUNKS_PER_AREA_AXIS + 1];
+    chunks[0] = this->chunkTable[index];
+    chunks[1] = this->chunkTable[index + MAP_CHUNKS_PER_AREA_AXIS];
+    chunks[2] = this->chunkTable[index + 1];
+    chunks[3] = this->chunkTable[index + MAP_CHUNKS_PER_AREA_AXIS + 1];
 
     for (int32_t i = 0; i < MAP_CHUNKS_PER_BATCH; i++) {
         if (!chunks[i]) {
@@ -204,10 +204,10 @@ void CMapArea::PurgeChunks(CiRect* chunkRect) {
 
     for (int32_t y = minY; y <= maxY; y++) {
         for (int32_t x = minX; x <= maxX; x++) {
-            CMapChunk* chunk = this->m_mapChunks[MAP_CHUNKS_PER_AREA_AXIS * y + x];
+            CMapChunk* chunk = this->chunkTable[MAP_CHUNKS_PER_AREA_AXIS * y + x];
 
             if (chunk) {
-                this->m_mapChunks[MAP_CHUNKS_PER_AREA_AXIS * y + x] = nullptr;
+                this->chunkTable[MAP_CHUNKS_PER_AREA_AXIS * y + x] = nullptr;
                 CMap::FreeBaseObjLink(chunk->m_parentLinkList.Head());
                 CMapArea::PurgeChunk(chunk);
             }
@@ -261,7 +261,7 @@ void CMapArea::Update(int32_t addToScene, CiRect* chunkRect) {
             int32_t localX = chunkX & MAP_CHUNK_INDEX_MASK;
 
             if (chunkX >= CWorld::gbChunkRect.minX && chunkX <= CWorld::gbChunkRect.maxX && chunkY >= CWorld::gbChunkRect.minY && chunkY <= CWorld::gbChunkRect.maxY) {
-                CMapChunk** slot = &this->m_mapChunks[localX + MAP_CHUNKS_PER_AREA_AXIS * localY];
+                CMapChunk** slot = &this->chunkTable[localX + MAP_CHUNKS_PER_AREA_AXIS * localY];
                 CMapChunk* chunk = *slot;
 
                 if (!chunk) {
@@ -279,10 +279,10 @@ void CMapArea::Update(int32_t addToScene, CiRect* chunkRect) {
                     chunk->CullAndBucketChunk();
                 }
             } else {
-                CMapChunk* chunk = this->m_mapChunks[MAP_CHUNKS_PER_AREA_AXIS * localY + localX];
+                CMapChunk* chunk = this->chunkTable[MAP_CHUNKS_PER_AREA_AXIS * localY + localX];
 
                 if (chunk) {
-                    this->m_mapChunks[MAP_CHUNKS_PER_AREA_AXIS * chunk->aIndex.y + chunk->aIndex.x] = nullptr;
+                    this->chunkTable[MAP_CHUNKS_PER_AREA_AXIS * chunk->aIndex.y + chunk->aIndex.x] = nullptr;
                     CMap::FreeBaseObjLink(chunk->m_parentLinkList.Head());
                     CMapArea::PurgeChunk(chunk);
                 }
@@ -415,7 +415,7 @@ CMapArea::CMapArea() {
     this->chunkLinkList.SetLinkOffset(offsetof(CMapBaseObjLink, m_refLink));
     this->adtFile = nullptr;
     this->asyncObject = nullptr;
-    memset(this->m_mapChunks, 0, sizeof(this->m_mapChunks));
+    memset(this->chunkTable, 0, sizeof(this->chunkTable));
     this->rawAreaData = nullptr;
     this->rawAreaDataSize = 0;
     this->unused_008C = 0;
@@ -531,7 +531,7 @@ void CMapArea::QueryLiquidSounds(C3Vector* pos, float radius, TSGrowableArray<Wo
 
     for (int32_t row = rowStart; row <= rowEnd; row++) {
         for (int32_t col = colStart; col <= colEnd; col++) {
-            CMapChunk* chunk = this->m_mapChunks[row * MAP_CHUNKS_PER_AREA_AXIS + col];
+            CMapChunk* chunk = this->chunkTable[row * MAP_CHUNKS_PER_AREA_AXIS + col];
 
             if (!chunk) {
                 continue;
