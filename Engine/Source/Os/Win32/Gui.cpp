@@ -129,6 +129,7 @@ void OsGuiSetWindowTitle(OsGuiHandle window, const char* title) {
 OsGuiHandle OsGuiGetWindow(int32_t type) {
     switch (type) {
         case OSGUI_WINDOW_TYPE_GX:
+            STORM_ASSERT(s_GxDevWindow); // 3.0: "s_GxDevWindow"
             return s_GxDevWindow;
 
         case OSGUI_WINDOW_TYPE_ACTIVE:
@@ -201,8 +202,10 @@ int32_t OsGuiMessageBox(OsGuiHandle parentWindow, int32_t style, const char* mes
 
 // VERIFY: 93ff2d97 manual
 // OFFSET: 0x0086C7D0
-int32_t OsGuiIsModifierKeyDown(int32_t key) {
-    switch (key) {
+int32_t OsGuiIsModifierKeyDown(int32_t inKey) {
+    STORM_ASSERT(inKey >= 0 && inKey < OSGUI_NUM_MOD_KEYS); // 3.0: "inKey >= 0 && inKey < OSGUI_NUM_MOD_KEYS"
+
+    switch (inKey) {
         case OSGUI_KEY_CONTROL:
             return (GetKeyState(VK_CONTROL) & 0xF000) != 0;
 
@@ -213,8 +216,11 @@ int32_t OsGuiIsModifierKeyDown(int32_t key) {
             return (GetKeyState(VK_MENU) & 0xF000) != 0;
 
         default:
-            return 0;
+            break;
     }
+
+    STORM_ASSERT(0); // 3.0: "0"
+    return 0;
 }
 
 // INLINED

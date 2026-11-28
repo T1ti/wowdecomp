@@ -71,7 +71,7 @@ static int32_t s_cpuLogEnabled;
 static uint32_t s_backgroundSleepMs;
 
 // STATIC: 0x00D415C8
-static uint64_t s_cpuTicksPerSecond;
+static uint64_t s_MaxCpuSpeed;
 
 // STATIC: 0x00D415D0
 static int32_t s_gotPowerProfFrequency;
@@ -230,7 +230,7 @@ void OsSetBackgroundSleepMs(uint32_t milliseconds) {
 
 // OFFSET: 0x0086B2D0
 OsType OsGetVersion() {
-    OsType type = OsType_Unknown;
+    OsType retVal = OsType_Unknown;
 
     OSVERSIONINFOEXA info;
     memset(&info, 0, sizeof(info));
@@ -240,57 +240,60 @@ OsType OsGetVersion() {
         info.dwOSVersionInfoSize = sizeof(OSVERSIONINFOA);
 
         if (!GetVersionExA(reinterpret_cast<OSVERSIONINFOA*>(&info))) {
-            return type;
+            STORM_ASSERT(retVal != OsType_Unknown); // 3.0: "retVal != OsType_Unknown"
+            return retVal;
         }
     }
 
     switch (info.dwPlatformId) {
         case VER_PLATFORM_WIN32_WINDOWS:
             if (info.dwMajorVersion != 4) {
-                type = OsType_Win9X_Other;
+                retVal = OsType_Win9X_Other;
             } else if (info.dwMinorVersion == 0) {
-                type = OsType_Win95;
+                retVal = OsType_Win95;
 
                 if (info.szCSDVersion[1] == 'C' || info.szCSDVersion[1] == 'B') {
-                    type = OsType_Win95OSR2;
+                    retVal = OsType_Win95OSR2;
                 }
             } else if (info.dwMinorVersion == 10) {
-                type = OsType_Win98;
+                retVal = OsType_Win98;
 
                 if (info.szCSDVersion[1] == 'A') {
-                    type = OsType_Win98SE;
+                    retVal = OsType_Win98SE;
                 }
             } else if (info.dwMinorVersion == 90) {
-                type = OsType_WinME;
+                retVal = OsType_WinME;
             } else {
-                type = OsType_Win9X_Other;
+                retVal = OsType_Win9X_Other;
             }
 
             break;
 
         case VER_PLATFORM_WIN32_NT:
             if (info.dwMajorVersion == 4) {
-                type = OsType_WinNT4;
+                retVal = OsType_WinNT4;
             } else if (info.dwMajorVersion == 5) {
                 if (info.dwMinorVersion == 0) {
-                    type = OsType_Win2000;
+                    retVal = OsType_Win2000;
                 } else if (info.dwMinorVersion == 1) {
-                    type = OsType_WinXP;
+                    retVal = OsType_WinXP;
                 } else if (info.dwMinorVersion == 2) {
-                    type = OsType_Win2003;
+                    retVal = OsType_Win2003;
                 } else {
-                    type = OsType_WinNT_Other;
+                    retVal = OsType_WinNT_Other;
                 }
             } else if (info.dwMajorVersion == 6 && info.dwMinorVersion == 0) {
-                type = OsType_WinVista;
+                retVal = OsType_WinVista;
             } else {
-                type = OsType_WinNT_Other;
+                retVal = OsType_WinNT_Other;
             }
 
             break;
     }
 
-    return type;
+    STORM_ASSERT(retVal != OsType_Unknown); // 3.0: "retVal != OsType_Unknown"
+
+    return retVal;
 }
 
 // OFFSET: 0x0086B430
@@ -427,7 +430,7 @@ int32_t IOsParseProcessorFrequency(const char* brand) {
         return 0;
     }
 
-    s_cpuTicksPerSecond = static_cast<int64_t>(value * scale);
+    s_MaxCpuSpeed = static_cast<int64_t>(value * scale);
 
     return 1;
 }
@@ -444,7 +447,7 @@ int32_t IOsGetPowerProfFrequency() {
         uint32_t information[24];
 
         if (callNtPowerInformation && !callNtPowerInformation(11, nullptr, 0, information, sizeof(information))) {
-            s_cpuTicksPerSecond = static_cast<uint64_t>(information[1]) * 1000000;
+            s_MaxCpuSpeed = static_cast<uint64_t>(information[1]) * 1000000;
             result = 1;
         }
 
@@ -614,7 +617,7 @@ uint32_t OsGetProcessorFeaturesEx(int32_t& vendor) {
         }
 
         if (!s_gotPowerProfFrequency) {
-            s_cpuTicksPerSecond = OsGetAsyncClocksPerSecond();
+            s_MaxCpuSpeed = OsGetAsyncClocksPerSecond();
         }
     }
 
@@ -624,12 +627,13 @@ uint32_t OsGetProcessorFeaturesEx(int32_t& vendor) {
 
 // OFFSET: 0x0086BBA0
 uint64_t OsGetProcessorTicksPerSecond() {
-    if (!s_cpuTicksPerSecond) {
+    if (!s_MaxCpuSpeed) {
         int32_t vendor;
         OsGetProcessorFeaturesEx(vendor);
+        STORM_ASSERT(s_MaxCpuSpeed); // 3.0: "s_MaxCpuSpeed"
     }
 
-    return s_cpuTicksPerSecond;
+    return s_MaxCpuSpeed;
 }
 
 #endif

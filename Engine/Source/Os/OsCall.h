@@ -11,7 +11,7 @@ class OsCallThread : public TSLinkedNode<OsCallThread> {
     /* 0008 */ uint32_t m_threadId;
     /* 000C */ void* m_threadHandle;
     /* 0010 */ uint32_t unused_0010;
-    /* 0014 */ OsCallContext* m_context;
+    /* 0014 */ OsCallContext* m_contextData; // 3.0: "threadData->m_contextData"
     /* 0018 */ uint8_t unused_0018[0x1804];
     /* 181C */ char m_name[128];
 };
@@ -23,7 +23,7 @@ struct OsCallContextEntry {
 
 class OsCallContext : public TSLinkedNode<OsCallContext> {
     public:
-    /* 0008 */ OsCallThread* m_thread;
+    /* 0008 */ OsCallThread* m_threadData; // 3.0: "contextData->m_threadData"
     /* 000C */ int32_t unused_000C;
     /* 0010 */ uint8_t unused_0010[8];
     /* 0018 */ OsCallContextEntry m_entries[1024];

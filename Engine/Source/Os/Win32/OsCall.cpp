@@ -30,15 +30,19 @@ void OsCallSetContext(void* context) {
         return;
     }
 
-    OsCallThread* thread = static_cast<OsCallThread*>(OsTlsGetValue(s_tlsIndex));
+    OsCallContext* contextData = static_cast<OsCallContext*>(context);
+    OsCallThread* threadData = static_cast<OsCallThread*>(OsTlsGetValue(s_tlsIndex));
 
-    if (!thread) {
+    if (!threadData) {
         return;
     }
 
+    STORM_ASSERT(contextData->m_threadData == 0); // 3.0: "contextData->m_threadData == 0"
+    STORM_ASSERT(threadData->m_contextData == 0); // 3.0: "threadData->m_contextData == 0"
+
     s_critsect.Enter();
-    static_cast<OsCallContext*>(context)->m_thread = thread;
-    thread->m_context = static_cast<OsCallContext*>(context);
+    contextData->m_threadData = threadData;
+    threadData->m_contextData = contextData;
     s_critsect.Leave();
 }
 
@@ -49,16 +53,19 @@ void OsCallResetContext(void* context) {
         return;
     }
 
-    OsCallThread* thread = static_cast<OsCallThread*>(OsTlsGetValue(s_tlsIndex));
+    OsCallContext* contextData = static_cast<OsCallContext*>(context);
+    OsCallThread* threadData = static_cast<OsCallThread*>(OsTlsGetValue(s_tlsIndex));
 
-    if (!thread) {
+    if (!threadData) {
         return;
     }
 
-    if (thread->m_context || static_cast<OsCallContext*>(context)->m_thread) {
+    if (threadData->m_contextData || contextData->m_threadData) {
+        STORM_ASSERT(threadData->m_contextData == contextData); // 3.0: "threadData->m_contextData == contextData"
+        STORM_ASSERT(contextData->m_threadData == threadData); // 3.0: "contextData->m_threadData == threadData"
         s_critsect.Enter();
-        thread->m_context = nullptr;
-        static_cast<OsCallContext*>(context)->m_thread = nullptr;
+        threadData->m_contextData = nullptr;
+        contextData->m_threadData = nullptr;
         s_critsect.Leave();
     }
 }
@@ -79,8 +86,8 @@ void OsCallDestroy() {
         if (thread) {
             OsTlsSetValue(s_tlsIndex, nullptr);
 
-            if (thread->m_context) {
-                thread->m_context->m_thread = nullptr;
+            if (thread->m_contextData) {
+                thread->m_contextData->m_threadData = nullptr;
             }
 
             CloseHandle(thread->m_threadHandle);
@@ -144,10 +151,10 @@ void OsCallDestroyContext(void* context) {
 
     s_critsect.Enter();
 
-    OsCallThread* thread = static_cast<OsCallContext*>(context)->m_thread;
+    OsCallThread* thread = static_cast<OsCallContext*>(context)->m_threadData;
 
     if (thread) {
-        thread->m_context = nullptr;
+        thread->m_contextData = nullptr;
     }
 
     delete static_cast<OsCallContext*>(context);

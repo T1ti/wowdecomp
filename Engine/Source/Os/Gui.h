@@ -415,7 +415,7 @@ class COsMenuBar {
 
 void OsGuiBeep();
 OsGuiHandle OsGuiGetWindow(int32_t type);
-int32_t OsGuiIsModifierKeyDown(int32_t key);
+int32_t OsGuiIsModifierKeyDown(int32_t inKey);
 int32_t OsGuiProcessMessage(void* message);
 void OsGuiSetGxWindow(OsGuiHandle window);
 int32_t OsGuiMessageBox(OsGuiHandle parentWindow, int32_t style, const char* message, const char* title);
