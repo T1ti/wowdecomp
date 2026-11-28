@@ -3,6 +3,7 @@
 #include <cstring>
 #include <malloc.h>
 #include <vector>
+#include "Engine/Source/Storm/H/storm.h"
 
 // INLINED
 inline uint32_t ExtractLowPart(uint64_t& value) {
@@ -342,6 +343,7 @@ static void Sub(Blizzard::BigBuffer& a, const Blizzard::BigBuffer& b, const Bliz
     }
 
     a.SetCount(i);
+    STORM_ASSERT(!borrow);
 }
 
 // INLINED
