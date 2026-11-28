@@ -35,7 +35,7 @@ static EGxTexFormat s_waveTexFormat;
 static int32_t s_waveTexRefCount;
 
 // STATIC: 0x00D45C70
-FFX::Tex PassGlowWave::s_waveTex;
+FFX::Tex PassGlowWave::ffxtexWave;
 
 // STATIC: 0x00D45C8C
 static void* s_waveTexData;
@@ -167,17 +167,17 @@ PassGlowWave::~PassGlowWave() {
     }
 
     if (--s_waveTexRefCount == 0) {
-        if (PassGlowWave::s_waveTex.texture) {
-            HandleClose(reinterpret_cast<HOBJECT>(PassGlowWave::s_waveTex.texture));
+        if (PassGlowWave::ffxtexWave.texture) {
+            HandleClose(reinterpret_cast<HOBJECT>(PassGlowWave::ffxtexWave.texture));
         }
 
-        PassGlowWave::s_waveTex.texture = nullptr;
-        PassGlowWave::s_waveTex.m_texSize.x = 0;
-        PassGlowWave::s_waveTex.m_texSize.y = 0;
-        PassGlowWave::s_waveTex.m_size.x = 0;
-        PassGlowWave::s_waveTex.m_size.y = 0;
-        PassGlowWave::s_waveTex.m_texelSize.x = 0.0f;
-        PassGlowWave::s_waveTex.m_texelSize.y = 0.0f;
+        PassGlowWave::ffxtexWave.texture = nullptr;
+        PassGlowWave::ffxtexWave.m_texSize.x = 0;
+        PassGlowWave::ffxtexWave.m_texSize.y = 0;
+        PassGlowWave::ffxtexWave.m_size.x = 0;
+        PassGlowWave::ffxtexWave.m_size.y = 0;
+        PassGlowWave::ffxtexWave.m_texelSize.x = 0.0f;
+        PassGlowWave::ffxtexWave.m_texelSize.y = 0.0f;
     }
 }
 
@@ -275,13 +275,13 @@ void PassGlowWave::Execute() {
 // OFFSET: 0x008C2CE0
 PassGlowWave::PassGlowWave(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool unk) : PassGlowBase(inputs, count, output, blend, unk) {
     if (!s_waveTexRefCount) {
-        PassGlowWave::s_waveTex.texture = nullptr;
-        PassGlowWave::s_waveTex.m_texSize.x = 128;
-        PassGlowWave::s_waveTex.m_texSize.y = 128;
-        PassGlowWave::s_waveTex.m_size.x = 128;
-        PassGlowWave::s_waveTex.m_size.y = 128;
-        PassGlowWave::s_waveTex.m_texelSize.x = 1.0f / 128.0f;
-        PassGlowWave::s_waveTex.m_texelSize.y = 1.0f / 128.0f;
+        PassGlowWave::ffxtexWave.texture = nullptr;
+        PassGlowWave::ffxtexWave.m_texSize.x = 128;
+        PassGlowWave::ffxtexWave.m_texSize.y = 128;
+        PassGlowWave::ffxtexWave.m_size.x = 128;
+        PassGlowWave::ffxtexWave.m_size.y = 128;
+        PassGlowWave::ffxtexWave.m_texelSize.x = 1.0f / 128.0f;
+        PassGlowWave::ffxtexWave.m_texelSize.y = 1.0f / 128.0f;
 
         CGxTexFlags flags(GxTex_Linear, 1, 1, 0, 0, 0, 1, 0, 0, 0);
 
@@ -297,7 +297,8 @@ PassGlowWave::PassGlowWave(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, 
             s_waveTexFormat = GxTex_Argb8888;
         }
 
-        PassGlowWave::s_waveTex.texture = TextureCreate(128, 128, s_waveTexFormat, s_waveTexFormat, flags, nullptr, WaveTexCallback, "PassGlowWave", 0);
+        STORM_ASSERT(PassGlowWave::ffxtexWave.texture == nullptr);
+        PassGlowWave::ffxtexWave.texture = TextureCreate(128, 128, s_waveTexFormat, s_waveTexFormat, flags, nullptr, WaveTexCallback, "PassGlowWave", 0);
     }
 
     s_waveTexRefCount++;

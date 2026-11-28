@@ -18,7 +18,7 @@ class PassGlowWave : public PassGlowBase {
         VARIANT_COUNT = 4,
     };
 
-    static FFX::Tex s_waveTex;
+    static FFX::Tex ffxtexWave;
 
     /* 0034 */ SHADER_VARIANT m_shaderIndex;
     /* 0038 */ CGxShader* m_shaders[SHADER_VARIANT::VARIANT_COUNT];

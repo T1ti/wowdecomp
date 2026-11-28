@@ -62,7 +62,7 @@ EffectGlow::EffectGlow() {
     FFX::Tex* fullInputs[] = { &FFX::s_full[0] };
     FFX::Tex* quartInputs[] = { &FFX::s_quart[0] };
     FFX::Tex* glowInputs[] = { &FFX::s_full[0], &FFX::s_quart[0] };
-    FFX::Tex* waveInputs[] = { &PassGlowWave::s_waveTex, &FFX::s_full[0], &FFX::s_quart[0] };
+    FFX::Tex* waveInputs[] = { &PassGlowWave::ffxtexWave, &FFX::s_full[0], &FFX::s_quart[0] };
 
     FFX::Pass* pass = new (__FILE__, __LINE__) PassBox4(fullInputs, 1, &FFX::s_quart[0], GxBlend_Opaque, false);
     this->m_passes.New(pass);
