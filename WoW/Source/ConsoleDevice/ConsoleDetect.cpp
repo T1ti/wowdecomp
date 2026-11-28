@@ -189,6 +189,7 @@ void ConsoleDetectDetectHardware(Hardware& hardware, bool& changed) {
     hardware.soundIdx = 0;
     hardware.cpuHw = &s_cpuHwSettings[hardware.cpuIdx];
     hardware.videoHw = g_videoHardwareDB.GetRecord(hardware.videoIdx);
+    STORM_ASSERT(hardware.videoHw); // 3.0: "hardware.videoHw"
     hardware.soundHw = &s_soundHwSettings;
 
     ConsoleDetectSaveHardware(hardware, changed);

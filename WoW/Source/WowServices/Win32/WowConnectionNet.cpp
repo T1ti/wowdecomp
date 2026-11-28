@@ -3,6 +3,7 @@
 #include <winsock2.h>
 #include <windows.h>
 #include "WoW/Source/WowServices/WowConnectionNet.h"
+#include "Engine/Source/Storm/H/storm.h"
 
 // VERIFY: 55df08d6 auto
 // OFFSET: 0x004697E0
@@ -21,6 +22,11 @@ void WowConnectionNet::PlatformChangeState(WowConnection* conn, WOW_CONN_STATE o
         case WOWC_CONNECTED:
             networkEvents = conn->m_sendList.Head() || conn->m_notifyWriteReady ? FD_READ | FD_WRITE | FD_CLOSE : FD_READ | FD_CLOSE;
             break;
+    }
+
+    // 3.0 checks the event only for the three states above.
+    if (networkEvents) {
+        STORM_ASSERT(conn->m_event != ((HANDLE)0)); // 3.0: "conn->m_event != ((HANDLE)0)"
     }
 
     if (conn->m_event && conn->m_sock >= 0) {
@@ -42,33 +48,34 @@ void WowConnectionNet::PlatformRun() {
     }
 
     do {
-        WowConnection* connections[MAXIMUM_WAIT_OBJECTS];
+        WowConnection* socks[MAXIMUM_WAIT_OBJECTS];
         HANDLE handles[MAXIMUM_WAIT_OBJECTS];
 
         this->m_connectionsLock.Enter();
 
-        connections[0] = nullptr;
+        socks[0] = nullptr;
         handles[0] = this->m_event;
         DWORD count = 1;
 
-        for (WowConnection* connection = this->m_connections.Head(); connection; connection = this->m_connections.Next(connection)) {
-            if (connection->m_serviceCount) {
+        for (WowConnection* conn = this->m_connections.Head(); conn; conn = this->m_connections.Next(conn)) {
+            if (conn->m_serviceCount) {
                 continue;
             }
 
-            HANDLE event = connection->m_event;
+            STORM_ASSERT(conn->m_event); // 3.0: "conn->m_event"
+            HANDLE event = conn->m_event;
 
-            switch (connection->m_connState) {
+            switch (conn->m_connState) {
                 case WOWC_CONNECTING:
-                    WSAEventSelect(connection->m_sock, event, FD_CONNECT | FD_CLOSE);
+                    WSAEventSelect(conn->m_sock, event, FD_CONNECT | FD_CLOSE);
                     break;
 
                 case WOWC_LISTENING:
-                    WSAEventSelect(connection->m_sock, event, FD_ACCEPT);
+                    WSAEventSelect(conn->m_sock, event, FD_ACCEPT);
                     break;
 
                 case WOWC_CONNECTED:
-                    WSAEventSelect(connection->m_sock, event, (connection->m_sendList.Head() || connection->m_notifyWriteReady ? FD_WRITE : 0) | FD_READ | FD_CLOSE);
+                    WSAEventSelect(conn->m_sock, event, (conn->m_sendList.Head() || conn->m_notifyWriteReady ? FD_WRITE : 0) | FD_READ | FD_CLOSE);
                     break;
 
                 case WOWC_DISCONNECTING:
@@ -80,12 +87,12 @@ void WowConnectionNet::PlatformRun() {
             }
 
             if (count < MAXIMUM_WAIT_OBJECTS) {
-                connection->m_refCount.Increment();
+                conn->m_refCount.Increment();
                 handles[count] = event;
-                connections[count] = connection;
+                socks[count] = conn;
                 count++;
 
-                if (connection->m_lagTestRecvList.Head()) {
+                if (conn->m_lagTestRecvList.Head()) {
                     timeout = 0;
                 }
             }
@@ -101,10 +108,11 @@ void WowConnectionNet::PlatformRun() {
             }
 
             for (DWORD i = 1; i < count; i++) {
-                WowConnection* connection = connections[i];
+                WowConnection* conn = socks[i];
+                STORM_ASSERT(conn); // 3.0: "conn"
 
                 WSANETWORKEVENTS networkEvents;
-                WSAEnumNetworkEvents(connection->m_sock, handles[i], &networkEvents);
+                WSAEnumNetworkEvents(conn->m_sock, handles[i], &networkEvents);
 
                 uint32_t flags = 0;
 
@@ -116,7 +124,7 @@ void WowConnectionNet::PlatformRun() {
                     flags |= SERVICE_WRITES;
                 }
 
-                if (connection->m_connState == WOWC_DISCONNECTING) {
+                if (conn->m_connState == WOWC_DISCONNECTING) {
                     flags |= SERVICE_DISCONNECT;
                 }
 
@@ -128,13 +136,14 @@ void WowConnectionNet::PlatformRun() {
                 }
 
                 if (flags) {
-                    this->SignalWorker(connection, flags);
+                    this->SignalWorker(conn, flags);
                 }
             }
         }
 
         for (DWORD i = 1; i < count; i++) {
-            connections[i]->Release();
+            STORM_ASSERT(socks[i]); // 3.0: "socks[i]"
+            socks[i]->Release();
         }
     } while (!this->m_stop);
 }
@@ -169,10 +178,12 @@ void WowConnectionNet::PlatformWorkerReady() {
 void WowConnectionNet::PlatformAdd(WowConnection* conn) {
     if (!conn->m_event) {
         conn->m_event = WSACreateEvent();
+        STORM_ASSERT(conn->m_event != ((HANDLE)0)); // 3.0: "conn->m_event != ((HANDLE)0)"
     }
 
     BOOL noDelay = TRUE;
-    setsockopt(conn->m_sock, IPPROTO_TCP, TCP_NODELAY, reinterpret_cast<const char*>(&noDelay), sizeof(noDelay));
+    int32_t ret = setsockopt(conn->m_sock, IPPROTO_TCP, TCP_NODELAY, reinterpret_cast<const char*>(&noDelay), sizeof(noDelay));
+    STORM_ASSERT(ret == 0); // 3.0: "ret == 0"
 
     SetEvent(this->m_event);
 }
