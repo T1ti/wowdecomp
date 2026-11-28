@@ -1404,7 +1404,7 @@ float CGGameObject_C_Type_TransportBase::UpdateCurrentVelocity(uint32_t elapsed,
     float dx = position.x - this->m_position.x;
     float dy = position.y - this->m_position.y;
     float dz = position.z - this->m_position.z;
-    float distance = sqrt(dx * dx + dy * dy + dz * dz);
+    float distance = CMath::sqrt_(dx * dx + dy * dy + dz * dz);
     float speed = distance / ((float)elapsed * 0.001f);
 
     if (this->m_speed != speed && this->m_owner->m_effectManager) {
@@ -2224,7 +2224,7 @@ void CGGameObject_C_Type_DestructibleBuilding::PostInit(bool reenable) {
             x = minX;
         }
 
-        x = sqrt(x);
+        x = CMath::sqrt_(x);
         float y = display->m_geoBoxMax[1] * display->m_geoBoxMax[1];
         float minY = display->m_geoBoxMin[1] * display->m_geoBoxMin[1];
 
@@ -2232,7 +2232,7 @@ void CGGameObject_C_Type_DestructibleBuilding::PostInit(bool reenable) {
             y = minY;
         }
 
-        y = sqrt(y);
+        y = CMath::sqrt_(y);
         float z = display->m_geoBoxMax[2] * display->m_geoBoxMax[2];
         float minZ = display->m_geoBoxMin[2] * display->m_geoBoxMin[2];
 
@@ -2240,8 +2240,8 @@ void CGGameObject_C_Type_DestructibleBuilding::PostInit(bool reenable) {
             z = minZ;
         }
 
-        z = sqrt(z);
-        this->m_proxy.m_sphere.r = sqrt(z * z + y * y + x * x);
+        z = CMath::sqrt_(z);
+        this->m_proxy.m_sphere.r = CMath::sqrt_(z * z + y * y + x * x);
         this->m_proxy.m_uniqueId = reinterpret_cast<const uint32_t&>(this->m_owner->m_gameObject->m_parentRotation.x) == 0x5476ED ? 0x5476ED : 0;
 
         if (this->m_proxy.m_sphere.r < 0.001f) {

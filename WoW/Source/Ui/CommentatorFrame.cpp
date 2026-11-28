@@ -387,7 +387,7 @@ void CGCommentator::OnUpdate(float elapsed) {
         float dy = next.y - this->m_position.y;
         float dz = next.z - this->m_position.z;
 
-        if (sqrt(dx * dx + dz * dz + dy * dy) > 0.0) {
+        if (CMath::sqrt_(dx * dx + dz * dz + dy * dy) > 0.0) {
             C3Vector hit(0.0f, 0.0f, 0.0f);
             float hitDistance = 1.0f;
 
@@ -445,9 +445,9 @@ void CGCommentator::OnUpdate(float elapsed) {
     float rate;
 
     if (delta > 0.0f && delta < 1.0f) {
-        rate = sqrt(delta);
+        rate = CMath::sqrt_(delta);
     } else if (delta < 0.0f && delta > -1.0f) {
-        rate = -sqrt(-delta);
+        rate = -CMath::sqrt_(-delta);
     } else {
         rate = delta;
     }

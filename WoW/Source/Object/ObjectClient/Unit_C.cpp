@@ -2049,7 +2049,7 @@ void CGUnit_C::RotateWheels() {
 
                 if (fabsf(pivot.z) > 0.001f) {
                     C44Matrix transform = model->m_worldTransform;
-                    float scale = sqrtf(transform.a1 * transform.a1 + transform.a0 * transform.a0 + transform.a2 * transform.a2);
+                    float scale = CMath::sqrt_(transform.a1 * transform.a1 + transform.a0 * transform.a0 + transform.a2 * transform.a2);
                     pivot.x = pivot.x * scale;
                     pivot.y = pivot.y * scale;
                     pivot.z = pivot.z * scale;
@@ -8550,9 +8550,9 @@ void CGUnit_C::UpdateSelectionRadius() {
         return;
     }
 
-    this->m_selectionRadius = sqrt(dx * dx + dy * dy) * 0.5f;
+    this->m_selectionRadius = CMath::sqrt_(dx * dx + dy * dy) * 0.5f;
     float scaled = this->GetTrueScale() * this->m_selectionRadius;
-    this->m_selectionRadius = sqrt(scaled);
+    this->m_selectionRadius = CMath::sqrt_(scaled);
 
     if (scaled > 5.0f) {
         this->m_selectionRadius = this->m_selectionRadius + (scaled - 5.0f) * (scaled - 5.0f) * 0.06f;
@@ -9154,7 +9154,7 @@ float __fastcall CGUnit_C::ComputeTrackingElevationAngle(const C3Vector& positio
     float dx = position.x - target.x;
     float dy = position.y - target.y;
     float dz = position.z - target.z;
-    float scale = 1.0f / sqrt(dz * dz + dy * dy + dx * dx);
+    float scale = 1.0f / CMath::sqrt_(dz * dz + dy * dy + dx * dx);
     dx *= scale;
     dy *= scale;
     dz *= scale;
@@ -12898,7 +12898,7 @@ C3Vector* ComputeTransportRelativeMovement(const C3Vector& position, C3Vector* p
 
     for (i = 0; i < static_cast<int32_t>(count - 1); i++) {
         C3Vector dir = points[i + 1] - points[i];
-        float scale = 1.0f / sqrtf(dir.z * dir.z + dir.y * dir.y + dir.x * dir.x);
+        float scale = 1.0f / CMath::sqrt_(dir.z * dir.z + dir.y * dir.y + dir.x * dir.x);
         dir.x *= scale;
         dir.y *= scale;
         dir.z *= scale;
@@ -13179,7 +13179,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
         float length = 0.0f;
 
         for (uint32_t i = pointCount - 3; i > 0; i--) {
-            length += sqrtf((points[i + 1].x - points[i].x) * (points[i + 1].x - points[i].x) + (points[i + 1].y - points[i].y) * (points[i + 1].y - points[i].y) + (points[i + 1].z - points[i].z) * (points[i + 1].z - points[i].z));
+            length += CMath::sqrt_((points[i + 1].x - points[i].x) * (points[i + 1].x - points[i].x) + (points[i + 1].y - points[i].y) * (points[i + 1].y - points[i].y) + (points[i + 1].z - points[i].z) * (points[i + 1].z - points[i].z));
         }
 
         if (length > 0.16666667f) {
@@ -22624,7 +22624,7 @@ bool CGPlayer_C::ClickToMove(int32_t type, const WOWGUID* guid, const C3Vector* 
     CGUnit_C::s_trackingPosition = *position;
     s_trackingTurnRate = (this->m_movement->m_moveFlags2 & MOVEFLAG2_FULL_SPEED_TURNING) ? this->m_movement->m_turnRate : PI;
     CGUnit_C::s_trackingStuckCount = 0;
-    s_trackingInteractDistance = sqrt(s_trackingInteractDistanceSq);
+    s_trackingInteractDistance = CMath::sqrt_(s_trackingInteractDistanceSq);
     CGUnit_C::s_unknown_CA11D0 = 0.0f;
 
     if (0.0f == s_forcedRunSpeed) {
@@ -22902,7 +22902,7 @@ void CGUnit_C::SetTrackingDirection(const C3Vector& direction) {
     }
 
     C3Vector dir = direction;
-    float scale = 1.0f / sqrt(dir.y * dir.y + dir.x * dir.x + dir.z * dir.z);
+    float scale = 1.0f / CMath::sqrt_(dir.y * dir.y + dir.x * dir.x + dir.z * dir.z);
     dir.x *= scale;
     dir.y *= scale;
     dir.z *= scale;
@@ -23631,7 +23631,7 @@ void CGUnit_C::AttachPrecastMissileModel(const SpellVisualRec* visual, uint8_t c
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
-    float scale = effectName->m_scale / sqrt(world.a1 * world.a1 + world.a2 * world.a2 + world.a0 * world.a0);
+    float scale = effectName->m_scale / CMath::sqrt_(world.a1 * world.a1 + world.a2 * world.a2 + world.a0 * world.a0);
     this->m_precastMissileModel->SetWorldTransform(position, -HALF_PI, scale);
     this->m_precastMissileModel->AttachToParent(this->GetObjectModel(), attachId, nullptr, 0);
     this->m_precastCastCount = castCount;

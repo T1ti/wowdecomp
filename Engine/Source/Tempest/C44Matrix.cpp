@@ -603,7 +603,7 @@ C44Matrix C44Matrix::Rotation(float angle, const C3Vector& axis, bool normalized
     float z = axis.z;
 
     if (!normalized) {
-        float scale = 1.0f / sqrt(z * z + y * y + x * x);
+        float scale = 1.0f / CMath::sqrt_(z * z + y * y + x * x);
         x = x * scale;
         y = y * scale;
         z = z * scale;

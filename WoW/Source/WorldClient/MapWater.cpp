@@ -798,7 +798,7 @@ void Particulate::InitMovement() {
         this->movement.dir.z = -this->movement.dir.z;
     }
 
-    float invLength = 1.0f / sqrt(this->movement.dir.SquaredMag());
+    float invLength = 1.0f / CMath::sqrt_(this->movement.dir.SquaredMag());
     this->movement.dir.x = this->movement.dir.x * invLength;
     this->movement.dir.y = this->movement.dir.y * invLength;
     this->movement.dir.z = this->movement.dir.z * invLength;

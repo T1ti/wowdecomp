@@ -11,6 +11,7 @@
 #include "Engine/Source/Event/Event.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // STATIC: 0x00B2D9E4
 static SI2LoopbackCapture s_loopbackCapture;
@@ -141,7 +142,7 @@ static void ComputeAverageLevel(float* data, uint32_t count) {
         sum += fabs(data[i]);
     }
 
-    s_microphoneSignalLevel = static_cast<int32_t>(sqrt(sum / count) * 100.0f);
+    s_microphoneSignalLevel = static_cast<int32_t>(CMath::sqrt_(sum / count) * 100.0f);
 }
 
 // VERIFY: 0f8f8550 auto
@@ -269,7 +270,7 @@ static void ComputeMicrophoneLevel(int16_t* data, uint32_t samples) {
         sum += abs(data[i]);
     }
 
-    s_microphoneSignalLevel = static_cast<int32_t>(sqrt(static_cast<float>(sum / samples) * 0.000030517578f) * 100.0f);
+    s_microphoneSignalLevel = static_cast<int32_t>(CMath::sqrt_(static_cast<float>(sum / samples) * 0.000030517578f) * 100.0f);
 }
 
 // VERIFY: a6e75762 manual

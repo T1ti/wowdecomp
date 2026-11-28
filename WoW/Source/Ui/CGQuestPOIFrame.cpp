@@ -29,6 +29,7 @@
 #include <cstdint>
 #include "Engine/Source/FrameScript/FrameScript.h"
 #include "Engine/Source/FrameScript/FrameScript_Object.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // STATIC: 0x00ACF17C
 const char* CGQuestPOIFrame::s_objectTypeName = "QuestPOIFrame";
@@ -523,7 +524,7 @@ void CGQuestPOIFrame::BuildBlobRenderData(QuestPOIRenderData* data, QuestPOIBlob
         float length = ny * ny + nx * nx;
 
         if (length > 0.00000023841858f) {
-            float inverse = 1.0f / sqrt(length);
+            float inverse = 1.0f / CMath::sqrt_(length);
             nx *= inverse;
             ny *= inverse;
             nz = inverse * 0.0f;

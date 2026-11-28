@@ -1300,7 +1300,7 @@ void CVehiclePassenger_C::ComputeModelTransform(C44Matrix& matrix, CM2Model*& mo
 
     if (hasAttachment) {
         C44Matrix transform = model->GetAttachmentWorldTransform(attachment);
-        float length = std::sqrt(transform.a2 * transform.a2 + transform.a1 * transform.a1 + transform.a0 * transform.a0);
+        float length = CMath::sqrt_(transform.a2 * transform.a2 + transform.a1 * transform.a1 + transform.a0 * transform.a0);
 
         if (length <= 0.0001f) {
             matrix.Scale(this->m_unit->GetTrueScale());
@@ -1737,7 +1737,7 @@ void CVehiclePassenger_C::ComputeEndValues(CGUnit_C* vehicle, VehicleSeatRec* se
     if (state == TRANSITION_STATE::STATE_ENTERING && vehicle) {
         C3Vector velocity = vehicle->GetVelocity();
         C3Vector direction = endPosition - this->m_startModelPosition;
-        float distance = std::sqrt(direction.y * direction.y + direction.z * direction.z + direction.x * direction.x);
+        float distance = CMath::sqrt_(direction.y * direction.y + direction.z * direction.z + direction.x * direction.x);
 
         if (distance <= 0.0001f) {
             duration = 0.0f;
@@ -1760,7 +1760,7 @@ void CVehiclePassenger_C::ComputeEndValues(CGUnit_C* vehicle, VehicleSeatRec* se
         float dy = position.y - this->m_startModelPosition.y;
         float dx = position.x - this->m_startModelPosition.x;
         float dz = position.z - this->m_startModelPosition.z;
-        duration = std::sqrt(dx * dx + dy * dy + dz * dz) / seatRec->m_exitSpeed;
+        duration = CMath::sqrt_(dx * dx + dy * dy + dz * dz) / seatRec->m_exitSpeed;
         ClampInPlace(duration, minDuration, maxDuration);
         this->m_endTime = this->m_startTime - static_cast<int32_t>(-1000.0f * duration);
     }

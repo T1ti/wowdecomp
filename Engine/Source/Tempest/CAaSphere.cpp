@@ -2,6 +2,7 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include <cstdint>
 #include "Engine/Source/Tempest/CAaSphere.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // VERIFY: 0e73d0a5 manual
 // OFFSET: 0x006FC1E0
@@ -127,7 +128,7 @@ CAaSphere CAaSphere::BoundingAccurate(const CAaSphere* spheres, uint32_t count) 
         float slack = radius - sphere.r;
 
         if (slack < 0.0f || slack * slack < distance) {
-            radius = sqrt(distance) + sphere.r;
+            radius = CMath::sqrt_(distance) + sphere.r;
         }
     }
 

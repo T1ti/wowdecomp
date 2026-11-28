@@ -713,7 +713,7 @@ void CWorldScene::AddDoodadDefModelToModelScene(CMapDoodadDef* doodadDef) {
         }
 
         if (distSq > CWorldScene::s_fadeDistMinSqr[doodadDef->fadeLevel]) {
-            float dist = CMap::s_useSSE ? sqrtf(distSq) : sqrt(distSq);
+            float dist = CMap::s_useSSE ? CMath::sqrt_(distSq) : CMath::sqrt_(distSq);
             alpha = 1.0f - (dist - CWorldScene::s_fadeDistMin[doodadDef->fadeLevel]) / CWorldScene::s_fadeRangeDefault[doodadDef->fadeLevel];
 
             if (alpha > 0.99f) {
@@ -1636,7 +1636,7 @@ void CWorldScene::Update(C3Vector* camPos, C3Vector* camTarget) {
     CWorldScene::camTarget = *camTarget;
 
     C3Vector dir(camTarget->x - camPos->x, camTarget->y - camPos->y, camTarget->z - camPos->z);
-    float invLen = 1.0f / sqrt(dir.y * dir.y + dir.z * dir.z + dir.x * dir.x);
+    float invLen = 1.0f / CMath::sqrt_(dir.y * dir.y + dir.z * dir.z + dir.x * dir.x);
     CWorldScene::camVec.x = dir.x * invLen;
     CWorldScene::camVec.y = dir.y * invLen;
     CWorldScene::camVec.z = invLen * dir.z;
@@ -1653,7 +1653,7 @@ void CWorldScene::Update(C3Vector* camPos, C3Vector* camTarget) {
     float lenSqXY = dirXY.y * dirXY.y + dirXY.x * dirXY.x;
 
     if (lenSqXY > 0.0001f) {
-        float invXY = 1.0f / sqrt(lenSqXY);
+        float invXY = 1.0f / CMath::sqrt_(lenSqXY);
         dirXY.x *= invXY;
         dirXY.y *= invXY;
         dirXY.z *= invXY;
@@ -3477,7 +3477,7 @@ void CBarrier::AddAxisAlignedWall(const C2Vector& start, const C2Vector& end, fl
     C3Segment segment;
     segment.start = C3Vector(start.x, start.y, this->m_viewerPos.z);
     segment.end = C3Vector(end.x, end.y, this->m_viewerPos.z);
-    float dist = sqrt(NTempest::DistanceSquared(segment, this->m_viewerPos, &t));
+    float dist = CMath::sqrt_(NTempest::DistanceSquared(segment, this->m_viewerPos, &t));
 
     if (0.999f * radius < dist) {
         return;
@@ -3487,7 +3487,7 @@ void CBarrier::AddAxisAlignedWall(const C2Vector& start, const C2Vector& end, fl
     float height = radius - dist;
     float dy = segment.end.y - segment.start.y;
     float dz = segment.end.z - segment.start.z;
-    float halfWidth = height / sqrt(dx * dx + dy * dy + dz * dz);
+    float halfWidth = height / CMath::sqrt_(dx * dx + dy * dy + dz * dz);
 
     float t0 = t - halfWidth;
     t0 = t0 < 0.0f ? 0.0f : (t0 >= 1.0f ? 1.0f : t0);

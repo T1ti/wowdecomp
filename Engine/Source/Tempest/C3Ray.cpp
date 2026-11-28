@@ -1,5 +1,6 @@
 #include <cmath>
 #include "Engine/Source/Tempest/C3Ray.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // VERIFY: a5d6e75f manual
 // OFFSET: 0x00985200
@@ -9,7 +10,7 @@ C3Ray C3Ray::FromStartEnd(const C3Vector& start, const C3Vector& end, bool norma
     float z = end.z - start.z;
 
     if (normalize) {
-        float scale = 1.0f / sqrt(z * z + y * y + x * x);
+        float scale = 1.0f / CMath::sqrt_(z * z + y * y + x * x);
         x = x * scale;
         y = y * scale;
         z = scale * z;

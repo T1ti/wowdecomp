@@ -121,7 +121,7 @@ static void ComputeXZAxesFromYAxis(C3Vector& axisX, const C3Vector& axisY, C3Vec
 
     if (fabs(axisX.x) >= 0.00000023841858f) {
         axisX.y = -axisY.x;
-        float scale = 1.0f / sqrt(axisX.y * axisX.y + axisX.x * axisX.x);
+        float scale = 1.0f / CMath::sqrt_(axisX.y * axisX.y + axisX.x * axisX.x);
         axisX.x = axisX.x * scale;
         axisX.y = axisX.y * scale;
         axisX.z = 0.0f * scale;
@@ -131,7 +131,7 @@ static void ComputeXZAxesFromYAxis(C3Vector& axisX, const C3Vector& axisY, C3Vec
         axisX.y = -1.0f;
     }
 
-    float scale = 1.0f / (sqrt(axisY.z * axisY.z + axisY.y * axisY.y + axisY.x * axisY.x) + 0.0000000099999999f);
+    float scale = 1.0f / (CMath::sqrt_(axisY.z * axisY.z + axisY.y * axisY.y + axisY.x * axisY.x) + 0.0000000099999999f);
     axisZ.x = (axisX.y * axisY.z - axisX.z * axisY.y) * scale;
     axisZ.y = (axisY.x * axisX.z - axisX.x * axisY.z) * scale;
     axisZ.z = (axisX.x * axisY.y - axisX.y * axisY.x) * scale;
@@ -184,7 +184,7 @@ void CLightning::ApplyPulsingToVertexData(int32_t& start, int32_t& count) {
     float dx = this->mDstPos.x - this->mSrcPos.x;
     float dy = this->mDstPos.y - this->mSrcPos.y;
     float dz = this->mDstPos.z - this->mSrcPos.z;
-    float step = sqrt(dx * dx + dy * dy + dz * dz) / static_cast<float>(this->mPoints.Count() - 1);
+    float step = CMath::sqrt_(dx * dx + dy * dy + dz * dz) / static_cast<float>(this->mPoints.Count() - 1);
 
     float fadeOutEnd = this->mPulsePos - chainEffects->m_pulseFadeLength;
     float fadeInEnd = fadeOutEnd - chainEffects->m_pulseOnLength;
@@ -548,7 +548,7 @@ void CLightning::Render(uint32_t boltId, const C3Vector& cameraPos) {
     float dx = this->mDstPos.x - this->mSrcPos.x;
     float dy = this->mDstPos.y - this->mSrcPos.y;
     float dz = this->mDstPos.z - this->mSrcPos.z;
-    float length = sqrt(dx * dx + dz * dz + dy * dy);
+    float length = CMath::sqrt_(dx * dx + dz * dz + dy * dy);
     float width = chainEffects->m_width;
     float step = 1.0f / static_cast<float>(pointCount - 1);
 
@@ -585,7 +585,7 @@ void CLightning::Render(uint32_t boltId, const C3Vector& cameraPos) {
             normal.y = segment.z * view.x - view.z * segment.x;
             normal.z = segment.x * view.y - segment.y * view.x;
 
-            float normalLength = sqrt(normal.z * normal.z + normal.x * normal.x + normal.y * normal.y);
+            float normalLength = CMath::sqrt_(normal.z * normal.z + normal.x * normal.x + normal.y * normal.y);
 
             if (normalLength > 0.001f) {
                 float scale = 1.0f / normalLength;
@@ -695,7 +695,7 @@ void CLightning::Render(uint32_t boltId, const C3Vector& cameraPos) {
         normal.y = beam.z * view.x - view.z * beam.x;
         normal.z = beam.x * view.y - view.x * beam.y;
 
-        float normalLength = sqrt(normal.z * normal.z + normal.y * normal.y + normal.x * normal.x);
+        float normalLength = CMath::sqrt_(normal.z * normal.z + normal.y * normal.y + normal.x * normal.x);
 
         if (normalLength > 0.001f) {
             float scale = 1.0f / normalLength;
@@ -1065,7 +1065,7 @@ void CLightning::Update(float elapsed) {
     float dx = this->mDstPos.x - this->mSrcPos.x;
     float dy = this->mDstPos.y - this->mSrcPos.y;
     float dz = this->mDstPos.z - this->mSrcPos.z;
-    float length = sqrt(dz * dz + dy * dy + dx * dx);
+    float length = CMath::sqrt_(dz * dz + dy * dy + dx * dx);
 
     if (length > 10000.0f) {
         length = 10000.0f;

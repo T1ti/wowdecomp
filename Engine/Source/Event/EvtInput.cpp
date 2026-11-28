@@ -313,7 +313,7 @@ void IEvtDispatchJoystickStick(EvtContext* context, int32_t id, int32_t x, int32
     EVENT_DATA_JOYSTICK data;
     data.unused_0000 = 0;
     data.m_id = id;
-    data.m_value = sqrtf(stickY * stickY + stickX * stickX);
+    data.m_value = CMath::sqrt_(stickY * stickY + stickX * stickX);
     data.m_angle = PI - atan2f(stickX, stickY);
     data.m_x = stickX;
     data.m_y = stickY;

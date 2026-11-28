@@ -57,7 +57,7 @@ float NTempest::Distance(const CAaBox& box, const C3Vector& point) {
     float y = box.b.y <= point.y ? (box.t.y >= point.y ? point.y : box.t.y) : box.b.y;
     float z = box.b.z <= point.z ? (box.t.z >= point.z ? point.z : box.t.z) : box.b.z;
     float dy = y - point.y;
-    return sqrt(dy * dy + (x - point.x) * (x - point.x) + (z - point.z) * (z - point.z));
+    return CMath::sqrt_(dy * dy + (x - point.x) * (x - point.x) + (z - point.z) * (z - point.z));
 }
 
 // VERIFY: 0b6b7f8b manual
@@ -130,7 +130,7 @@ float NTempest::DistanceFromPolygonEdge(const C3Vector& point, const C3Vector* v
         segment.start = verts[prev];
         segment.end = verts[i];
 
-        float distance = sqrt(DistanceSquared(segment, point, nullptr));
+        float distance = CMath::sqrt_(DistanceSquared(segment, point, nullptr));
 
         if (best > distance) {
             best = distance;

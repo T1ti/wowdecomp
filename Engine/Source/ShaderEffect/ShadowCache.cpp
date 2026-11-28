@@ -10,6 +10,7 @@
 #include "Engine/Source/ShaderEffect/ShaderEffect.h"
 #include "Engine/Source/Tempest/CFrustum.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // STATIC: 0x00B1D518
 float CShadowCache::s_debugAspect = 1.0f;
@@ -849,7 +850,7 @@ void CShadowCache::PreUpdate(const C3Vector& sunDir) {
     float x = view.c0 * dir.z + view.b0 * dir.y + view.a0 * dir.x;
     float y = view.c1 * dir.z + view.b1 * dir.y + dir.x * view.a1;
     float z = dir.y * view.b2 + dir.z * view.c2 + dir.x * view.a2;
-    float scale = 1.0 / sqrt(y * y + z * z + x * x);
+    float scale = 1.0 / CMath::sqrt_(y * y + z * z + x * x);
 
     CShadowCache::s_sunDirViewSpace.x = x * scale;
     CShadowCache::s_sunDirViewSpace.y = y * scale;

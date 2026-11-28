@@ -1,5 +1,6 @@
 #include <cmath>
 #include "Engine/Source/Tempest/C4Plane.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // VERIFY: 77db94c7 manual
 // OFFSET: 0x005FEE40
@@ -24,7 +25,7 @@ void C4Plane::From3Pos(const C3Vector& p0, const C3Vector& p1, const C3Vector& p
     this->n.y = fz * ex - ez * fx;
     this->n.z = ey * fx - ex * fy;
 
-    float scale = 1.0f / sqrt(this->n.z * this->n.z + this->n.y * this->n.y + this->n.x * this->n.x);
+    float scale = 1.0f / CMath::sqrt_(this->n.z * this->n.z + this->n.y * this->n.y + this->n.x * this->n.x);
     this->n.x = this->n.x * scale;
     this->n.y = this->n.y * scale;
     this->n.z = scale * this->n.z;

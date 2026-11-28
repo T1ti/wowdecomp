@@ -275,7 +275,7 @@ int32_t CM2Scene::ComputeRayDirAndLen(const C3Vector& start, const C3Vector& end
         float dx = end.x - start.x;
         float dy = end.y - start.y;
         float dz = end.z - start.z;
-        float len = sqrtf(dx * dx + dz * dz + dy * dy);
+        float len = CMath::sqrt_(dx * dx + dz * dz + dy * dy);
         *length = len;
 
         if (len >= 0.0000099999997f) {
@@ -355,7 +355,7 @@ uint32_t CM2Scene::SphereTestModels(const C3Vector& start, const C3Vector& dir, 
             continue;
         }
 
-        float half = sqrtf(halfSq);
+        float half = CMath::sqrt_(halfSq);
         float tNear = proj - half;
 
         if ((tNear >= 0.0f ? tNear : 0.0f) > length) {
@@ -800,7 +800,7 @@ void* CM2Scene::EndHitTestCollisionWorld(const C3Vector& start, const C3Vector& 
     C3Vector viewStart = start * this->m_view;
     C33Matrix rotation(this->m_view);
     C3Vector viewDir(rotation.a0 * dir.x + rotation.b0 * dir.y + rotation.c0 * dir.z, rotation.c1 * dir.z + rotation.b1 * dir.y + rotation.a1 * dir.x, dir.y * rotation.b2 + dir.z * rotation.c2 + dir.x * rotation.a2);
-    float viewLength = sqrtf(this->m_view.a2 * this->m_view.a2 + this->m_view.a1 * this->m_view.a1 + this->m_view.a0 * this->m_view.a0) * length;
+    float viewLength = CMath::sqrt_(this->m_view.a2 * this->m_view.a2 + this->m_view.a1 * this->m_view.a1 + this->m_view.a0 * this->m_view.a0) * length;
 
     uint32_t count = this->SphereTestModels(viewStart, viewDir, viewLength, 0);
     M2HeapSort(&CM2Scene::SortHitNear, this->m_hitOrder, count, this->m_hitRecs);
@@ -835,7 +835,7 @@ void* CM2Scene::EndHitTestCollisionWorld(const C3Vector& start, const C3Vector& 
         float dx = localEnd.x - localStart.x;
         float dy = localEnd.y - localStart.y;
         float dz = localEnd.z - localStart.z;
-        float invLength = 1.0f / sqrtf(dy * dy + dz * dz + dx * dx);
+        float invLength = 1.0f / CMath::sqrt_(dy * dy + dz * dz + dx * dx);
         ray.origin = localStart;
         ray.dir.x = dx * invLength;
         ray.dir.y = dy * invLength;
@@ -1812,7 +1812,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
         if (above && below) {
             C3Vector center((data->bounds.m_extent.b.x + data->bounds.m_extent.t.x) * 0.5f, (data->bounds.m_extent.t.y + data->bounds.m_extent.b.y) * 0.5f, 0.5f * (data->bounds.m_extent.t.z + data->bounds.m_extent.b.z));
             const C44Matrix& matrix = model->m_matrixF4;
-            float radius = sqrtf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0) * data->bounds.m_radius;
+            float radius = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0) * data->bounds.m_radius;
             C3Vector position = center * matrix;
             const C4Plane& plane = lighting->m_liquidPlane;
             float dist = plane.n.y * position.y + plane.n.z * position.z + position.x * plane.n.x + plane.d;
@@ -1933,13 +1933,13 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
                     float lengthSq = position.x * position.x + position.z * position.z + position.y * position.y;
 
                     if (lengthSq > 0.00000023841858f) {
-                        float inv = 1.0f / sqrtf(lengthSq);
+                        float inv = 1.0f / CMath::sqrt_(lengthSq);
                         normal.x = position.x * inv;
                         normal.y = inv * position.y;
                         normal.z = inv * position.z;
                     }
 
-                    float radius = sqrtf(bone.a2 * bone.a2 + bone.a1 * bone.a1 + bone.a0 * bone.a0) * section->sortRadius;
+                    float radius = CMath::sqrt_(bone.a2 * bone.a2 + bone.a1 * bone.a1 + bone.a0 * bone.a0) * section->sortRadius;
 
                     if (batch->m_flags & M2Batch::FLAGS::SORT_NEAR_SURFACE) {
                         position.x = position.x - normal.x * radius;
@@ -2114,7 +2114,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
         if ((lighting->m_flags & CM2Lighting::ABOVE_LIQUID) && (lighting->m_flags & CM2Lighting::BELOW_LIQUID)) {
             C3Vector center((data->bounds.m_extent.t.x + data->bounds.m_extent.b.x) * 0.5f, (data->bounds.m_extent.t.y + data->bounds.m_extent.b.y) * 0.5f, 0.5f * (data->bounds.m_extent.t.z + data->bounds.m_extent.b.z));
             const C44Matrix& matrix = model->m_matrixF4;
-            float radius = sqrtf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0) * data->bounds.m_radius;
+            float radius = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0) * data->bounds.m_radius;
             C3Vector position = center * matrix;
             const C4Plane& plane = lighting->m_liquidPlane;
             split = -radius <= plane.n.y * position.y + plane.n.z * position.z + plane.n.x * position.x + plane.d;

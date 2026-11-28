@@ -447,7 +447,7 @@ void PassNetherBlur::Execute() {
         y *= inv;
     }
 
-    float invLength = 1.0f / sqrt(y * y + x * x);
+    float invLength = 1.0f / CMath::sqrt_(y * y + x * x);
     x *= invLength;
     y *= invLength;
 
@@ -630,7 +630,7 @@ static C2Vector PolarCoord(float u, float v) {
 
     float dy = (v - 0.5f) * 1.4142137f;
     float dx = (u - 0.5f) * 1.4142137f;
-    float radius = sqrt(dx * dx + dy * dy);
+    float radius = CMath::sqrt_(dx * dx + dy * dy);
     result.y = radius;
 
     float c = radius == 0.0f ? 1.0f : 1.0f / radius * dy;

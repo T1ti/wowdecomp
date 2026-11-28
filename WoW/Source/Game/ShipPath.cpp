@@ -203,7 +203,7 @@ uint32_t ShipPath::LegTimeAccel(float distance) {
     float time;
 
     if (0.5f * distance <= accelDistance) {
-        float root = sqrtf(invAccel * distance);
+        float root = CMath::sqrt_(invAccel * distance);
         time = root + root;
     } else {
         time = 2.0f * accelTime + (distance - accelDistance * 2.0f) / this->m_shipSpeed;
@@ -250,7 +250,7 @@ void ShipPath::AddLeg(ShipPathArray<C3Vector>& pathPoints, const ShipPathArray<S
                 float accelDistance = this->m_shipSpeed * 0.5f * accelTime;
 
                 if (accelDistance >= 0.5f * distance) {
-                    float root = sqrtf(distance * invAccel);
+                    float root = CMath::sqrt_(distance * invAccel);
                     time = root + root;
                 } else {
                     time = 2.0f * accelTime + (distance - accelDistance * 2.0f) / this->m_shipSpeed;
@@ -259,7 +259,7 @@ void ShipPath::AddLeg(ShipPathArray<C3Vector>& pathPoints, const ShipPathArray<S
                 float accelDistance = this->m_shipSpeed * 0.5f * accelTime;
 
                 if (accelDistance >= distance) {
-                    time = sqrtf(distance * invAccel + distance * invAccel);
+                    time = CMath::sqrt_(distance * invAccel + distance * invAccel);
                 } else {
                     time = accelTime + (distance - accelDistance) / this->m_shipSpeed;
                 }
@@ -292,7 +292,7 @@ void ShipPath::AddLeg(ShipPathArray<C3Vector>& pathPoints, const ShipPathArray<S
             float invAccel = 1.0f / this->m_accelRate;
             float accelTime = this->m_shipSpeed * invAccel;
             float accelDistance = this->m_shipSpeed * 0.5f * accelTime;
-            float time = accelDistance >= distance ? sqrtf(distance * invAccel + distance * invAccel) : accelTime + (distance - accelDistance) / this->m_shipSpeed;
+            float time = accelDistance >= distance ? CMath::sqrt_(distance * invAccel + distance * invAccel) : accelTime + (distance - accelDistance) / this->m_shipSpeed;
             segmentTime = static_cast<uint32_t>(time * 1000.0f);
         }
 
@@ -314,7 +314,7 @@ void ShipPath::AddLeg(ShipPathArray<C3Vector>& pathPoints, const ShipPathArray<S
             float invAccel = 1.0f / this->m_accelRate;
             float accelTime = this->m_shipSpeed * invAccel;
             float accelDistance = this->m_shipSpeed * 0.5f * accelTime;
-            float time = accelDistance >= distance ? sqrtf(distance * invAccel + distance * invAccel) : accelTime + (distance - accelDistance) / this->m_shipSpeed;
+            float time = accelDistance >= distance ? CMath::sqrt_(distance * invAccel + distance * invAccel) : accelTime + (distance - accelDistance) / this->m_shipSpeed;
             eventTime = static_cast<uint32_t>(time * 1000.0f);
         } else {
             eventTime = static_cast<uint32_t>(distance / this->m_shipSpeed * 1000.0f);
@@ -344,7 +344,7 @@ void ShipPath::AddLeg(ShipPathArray<C3Vector>& pathPoints, const ShipPathArray<S
         float invAccel = 1.0f / this->m_accelRate;
         float accelTime = this->m_shipSpeed * invAccel;
         float accelDistance = this->m_shipSpeed * 0.5f * accelTime;
-        float time = accelDistance >= distance ? sqrtf(distance * invAccel + distance * invAccel) : accelTime + (distance - accelDistance) / this->m_shipSpeed;
+        float time = accelDistance >= distance ? CMath::sqrt_(distance * invAccel + distance * invAccel) : accelTime + (distance - accelDistance) / this->m_shipSpeed;
         lastTime = static_cast<uint32_t>(time * 1000.0f);
     } else {
         lastTime = static_cast<uint32_t>(distance / this->m_shipSpeed * 1000.0f);
@@ -495,7 +495,7 @@ void ShipPath::GetRollAndPitch(uint32_t time, float speed, float turn, C3Vector*
     if (speed >= physics->m_speedDampThresh) {
         damp = 1.0f;
     } else {
-        float scale = sqrtf(speed * (1.0f / physics->m_speedDampThresh));
+        float scale = CMath::sqrt_(speed * (1.0f / physics->m_speedDampThresh));
         damp = scale * ((1.0f - physics->m_speedDamp) * scale) + physics->m_speedDamp;
     }
 
@@ -565,7 +565,7 @@ void ShipPath::ComputeRollAndPitch(float speed, float facing, float distance, ui
             float lengthSq = vel.z * vel.z + vel.y * vel.y + vel.x * vel.x;
 
             if (lengthSq > 0.00000023841858f) {
-                float inv = 1.0f / sqrtf(lengthSq);
+                float inv = 1.0f / CMath::sqrt_(lengthSq);
                 vel.x *= inv;
                 vel.y *= inv;
                 vel.z *= inv;
@@ -696,7 +696,7 @@ frame:
     float lengthSq = y * y + x * x;
 
     if (lengthSq > 0.00000023841858f) {
-        float inv = 1.0f / sqrtf(lengthSq);
+        float inv = 1.0f / CMath::sqrt_(lengthSq);
         x *= inv;
         y *= inv;
     }

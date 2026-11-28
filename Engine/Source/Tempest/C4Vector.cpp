@@ -9,7 +9,7 @@ void C4Vector::NormalizeSafe() {
     float length = this->w * this->w + this->z * this->z + this->y * this->y + this->x * this->x;
 
     if (length > 0.00000023841858f) {
-        float scale = 1.0f / sqrt(length);
+        float scale = 1.0f / CMath::sqrt_(length);
         this->x = this->x * scale;
         this->y = this->y * scale;
         this->z = scale * this->z;

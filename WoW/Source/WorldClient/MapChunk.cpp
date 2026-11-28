@@ -683,7 +683,7 @@ void CMapChunk::CreateBounds() {
     float ex = this->bbox.t.x - this->sphere.c.x;
     float ey = this->bbox.t.y - this->sphere.c.y;
     float ez = this->bbox.t.z - this->sphere.c.z;
-    this->sphere.r = sqrt(ex * ex + ey * ey + ez * ez);
+    this->sphere.r = CMath::sqrt_(ex * ex + ey * ey + ez * ez);
 }
 
 // VERIFY: baa581e9 auto
@@ -983,7 +983,7 @@ void CMapChunk::CreateRefs(CMapArea* area, uint32_t* ref, uint32_t doodadCnt, ui
             proxy.m_sphere.c = b + t;
             proxy.m_sphere.c *= 0.5f;
             proxy.m_uniqueId = def->uniqueId;
-            proxy.m_sphere.r = sqrtf((t - proxy.m_sphere.c).SquaredMag());
+            proxy.m_sphere.r = CMath::sqrt_((t - proxy.m_sphere.c).SquaredMag());
 
             if (proxy.m_sphere.r < 0.001f) {
                 proxy.m_sphere.r = 50.0f;

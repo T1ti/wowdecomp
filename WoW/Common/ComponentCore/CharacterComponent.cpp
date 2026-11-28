@@ -1499,7 +1499,7 @@ static void CompressBlock(const uint8_t* src, uint32_t stride, uint8_t* out) {
     float length = axis[2] * axis[2] + axis[1] * axis[1] + axis[0] * axis[0];
 
     if (0.0f != length) {
-        float inv = 1.0f / sqrt(length);
+        float inv = 1.0f / CMath::sqrt_(length);
         axis[0] = axis[0] * inv;
         axis[1] = axis[1] * inv;
         axis[2] = axis[2] * inv;

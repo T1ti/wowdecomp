@@ -1093,7 +1093,7 @@ bool MountTransitionObject::Tick() {
             }
 
             World::FacetData facets;
-            float range = std::sqrt(1.0f - jump) * 10.0f;
+            float range = CMath::sqrt_(1.0f - jump) * 10.0f;
             this->m_position.x = this->m_jumpVector.x * jump;
             this->m_position.y = this->m_jumpVector.y * jump;
             this->m_position.z = jump * this->m_jumpVector.z;
@@ -1129,7 +1129,7 @@ bool MountTransitionObject::Tick() {
     normal.y = (normal.y - this->m_groundNormal.y) * 0.25f + this->m_groundNormal.y;
     normal.z = (normal.z - this->m_groundNormal.z) * 0.25f + this->m_groundNormal.z;
     this->m_groundNormal = normal;
-    float scale = 1.0f / std::sqrt(this->m_groundNormal.z * this->m_groundNormal.z + this->m_groundNormal.y * this->m_groundNormal.y + this->m_groundNormal.x * this->m_groundNormal.x);
+    float scale = 1.0f / CMath::sqrt_(this->m_groundNormal.z * this->m_groundNormal.z + this->m_groundNormal.y * this->m_groundNormal.y + this->m_groundNormal.x * this->m_groundNormal.x);
     this->m_groundNormal.x = this->m_groundNormal.x * scale;
     this->m_groundNormal.y = this->m_groundNormal.y * scale;
     this->m_groundNormal.z = scale * this->m_groundNormal.z;

@@ -21,6 +21,7 @@
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/CFrustum.h"
 #include "Engine/Source/Tempest/CiRect.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // STATIC: 0x00AF0A0C
 TSList<CMapChunkLiquid, TSGetExplicitLink<CMapChunkLiquid> > CMapChunkLiquidBuf::s_bufEntryList = TSExplicitList<CMapChunkLiquid, offsetof(CMapChunkLiquid, m_link)>();
@@ -287,7 +288,7 @@ CAaSphere* CChunkLiquid::GetSphere() {
 
         float dy = bbox.t.y - this->sphere.c.y;
         float dx = bbox.t.x - this->sphere.c.x;
-        this->sphere.r = sqrtf(dx * dx + dy * dy + (top - this->sphere.c.z) * (top - this->sphere.c.z));
+        this->sphere.r = CMath::sqrt_(dx * dx + dy * dy + (top - this->sphere.c.z) * (top - this->sphere.c.z));
     }
 
     return &this->sphere;
@@ -515,7 +516,7 @@ void CChunkLiquid::Batch() {
     instance->m_bounds.c.x = (bounds.b.x + bounds.t.x) * 0.5f;
     instance->m_bounds.c.y = (bounds.t.y + bounds.b.y) * 0.5f;
     instance->m_bounds.c.z = (bounds.b.z + bounds.t.z) * 0.5f;
-    instance->m_bounds.r = 0.5f * sqrtf(dy * dy + dx * dx + dz * dz);
+    instance->m_bounds.r = 0.5f * CMath::sqrt_(dy * dy + dx * dx + dz * dz);
 
     for (uint32_t i = 0; i < batchedLiquids.m_count; i++) {
         batchedLiquids.m_data[i]->m_instance = instance;

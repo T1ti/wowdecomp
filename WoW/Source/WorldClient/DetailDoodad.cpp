@@ -402,7 +402,7 @@ void CDetailDoodadInstBatch::FillVertices() {
 
             if (!(built & (1 << fan))) {
                 const C3Vector& normal = add.m_normal;
-                float inv = 1.0f / sqrt(-normal.y * -normal.y + normal.z * normal.z);
+                float inv = 1.0f / CMath::sqrt_(-normal.y * -normal.y + normal.z * normal.z);
                 C3Vector tangent(0.0f * inv, normal.z * inv, -normal.y * inv);
                 C3Vector binormal(normal.y * tangent.z - normal.z * tangent.y, normal.z * tangent.x - tangent.z * normal.x, tangent.y * normal.x - tangent.x * normal.y);
                 basis = C33Matrix(binormal.x, binormal.y, binormal.z, tangent.x, tangent.y, tangent.z, normal.x, normal.y, normal.z);

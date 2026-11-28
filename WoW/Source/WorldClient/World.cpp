@@ -1025,7 +1025,7 @@ void CMap::ObjectUpdate(CMapEntity* baseObj, C44Matrix& mat, CAaBox& box, CAaSph
     STORM_ASSERT(baseObj->GetType() & CMapBaseObj::Type_Entity);
 
     C3Vector position = { mat.d0, mat.d1, mat.d2 };
-    float scale = sqrtf(mat.a2 * mat.a2 + (mat.a1 * mat.a1 + mat.a0 * mat.a0));
+    float scale = CMath::sqrt_(mat.a2 * mat.a2 + (mat.a1 * mat.a1 + mat.a0 * mat.a0));
     C3Vector vec2 = vec * mat;
     float radius = 0.0f;
     CAaBox bbox(position, position);
@@ -1326,7 +1326,7 @@ void World::PrepareAreaOfInterest(const C3Vector& position
     C3Vector corners[8];
     GxuXformCalcFrustumCorners(view, projection, corners);
 
-    float distance = sqrtf(corners[7].z * corners[7].z + corners[7].y * corners[7].y + corners[7].x * corners[7].x);
+    float distance = CMath::sqrt_(corners[7].z * corners[7].z + corners[7].y * corners[7].y + corners[7].x * corners[7].x);
     float farClip = World::farClip;
     float streamDistance;
 
@@ -2227,7 +2227,7 @@ uint32_t World::TriDataToFacetData(void* unused, FacetData* facets, WOWGUID guid
                 facet->plane.n.y = 0.0f;
                 facet->plane.n.z = 1.0f;
             } else {
-                float scale = 1.0f / sqrtf(lengthSq);
+                float scale = 1.0f / CMath::sqrt_(lengthSq);
                 facet->plane.n.x *= scale;
                 facet->plane.n.y *= scale;
                 facet->plane.n.z *= scale;
@@ -2435,7 +2435,7 @@ CMapEntity* CMap::ObjectCreateStatic(CM2Model* model, const C44Matrix& matrix, M
     color.a = 0xFF;
     entity->targetAmbientColor = color;
     entity->m2AmbientColor = color;
-    entity->scale = sqrtf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
+    entity->scale = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
     entity->position.x = matrix.d0;
     entity->position.y = matrix.d1;
     entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE;
@@ -2494,7 +2494,7 @@ CMapEntity* CMap::ObjectCreateStaticEx(CM2Model* model, const C44Matrix& matrix,
     color.a = 0xFF;
     entity->targetAmbientColor = color;
     entity->m2AmbientColor = color;
-    entity->scale = sqrtf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
+    entity->scale = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
     entity->position.x = matrix.d0;
     entity->position.y = matrix.d1;
     entity->position.z = matrix.d2;

@@ -301,7 +301,7 @@ void CMapObj::GetBounds(CAaSphere& aaSphere) {
         float dz = this->bbox.t.z - aaSphere.c.z;
         float dy = this->bbox.t.y - aaSphere.c.y;
         float dx = this->bbox.t.x - aaSphere.c.x;
-        aaSphere.r = sqrt(dx * dx + (dy * dy + dz * dz));
+        aaSphere.r = CMath::sqrt_(dx * dx + (dy * dy + dz * dz));
     } else {
         aaSphere.c.x = 0.0f;
         aaSphere.r = 0.0f;
@@ -335,7 +335,7 @@ void CMapObj::GetGroupBounds(CAaSphere* sphere, int32_t index) {
         float dz = box.t.z - sphere->c.z;
         float dy = box.t.y - sphere->c.y;
         float dx = box.t.x - sphere->c.x;
-        sphere->r = sqrt(dx * dx + (dy * dy + dz * dz));
+        sphere->r = CMath::sqrt_(dx * dx + (dy * dy + dz * dz));
     } else {
         sphere->c.x = 0.0f;
         sphere->r = 0.0f;
@@ -488,7 +488,7 @@ bool CMapObj::VectorIntersectPortal(const C3Segment& seg, float* t, uint32_t* gr
     float dx = seg.end.x - seg.start.x;
     float dy = seg.end.y - seg.start.y;
     float dz = seg.end.z - seg.start.z;
-    float length = sqrtf(dz * dz + dy * dy + dx * dx);
+    float length = CMath::sqrt_(dz * dz + dy * dy + dx * dx);
     float inv = 1.0f / length;
     ray.dir = C3Vector(dx * inv, dy * inv, inv * dz);
 
@@ -1267,7 +1267,7 @@ bool CMapObj::VectorIntersectPortals(uint32_t groupNum, C3Segment& seg, float* t
     float dx = seg.end.x - seg.start.x;
     float dy = seg.end.y - seg.start.y;
     float dz = seg.end.z - seg.start.z;
-    float length = sqrtf(dz * dz + dx * dx + dy * dy);
+    float length = CMath::sqrt_(dz * dz + dx * dx + dy * dy);
     float inv = 1.0f / length;
     ray.dir = C3Vector(dx * inv, dy * inv, inv * dz);
 
@@ -1387,7 +1387,7 @@ bool CMapObj::VectorIntersect(C3Vector& start, C3Vector& end, uint32_t flags, ui
         return hit;
     }
 
-    float length = sqrtf(normal.z * normal.z + normal.y * normal.y + normal.x * normal.x);
+    float length = CMath::sqrt_(normal.z * normal.z + normal.y * normal.y + normal.x * normal.x);
 
     if (fabs(length) < 0.00000023841858f) {
         return hit;

@@ -106,7 +106,7 @@ void DayNight::Billboard(C44Matrix& mat, const C3Vector& dir) {
     mat.a1 = dir.y;
     mat.a2 = dir.z;
 
-    float inv = 1.0f / sqrtf(mat.a2 * mat.a2 + mat.a1 * mat.a1 + mat.a0 * mat.a0);
+    float inv = 1.0f / CMath::sqrt_(mat.a2 * mat.a2 + mat.a1 * mat.a1 + mat.a0 * mat.a0);
     mat.a0 = mat.a0 * inv;
     mat.a1 = mat.a1 * inv;
     mat.a2 = inv * mat.a2;
@@ -120,7 +120,7 @@ void DayNight::Billboard(C44Matrix& mat, const C3Vector& dir) {
         mat.b1 = 1.0f;
         mat.b2 = 0.0f;
     } else {
-        float invB = 1.0f / sqrtf(mat.b0 * mat.b0 + mat.b1 * mat.b1);
+        float invB = 1.0f / CMath::sqrt_(mat.b0 * mat.b0 + mat.b1 * mat.b1);
         mat.b0 = mat.b0 * invB;
         mat.b1 = invB * mat.b1;
     }
@@ -139,7 +139,7 @@ float DayNight::DNGlare::GetPointOcclusion() {
     float dx = this->m_position.x - info->cameraPos.x;
     float dy = this->m_position.y - info->cameraPos.y;
     float dz = this->m_position.z - info->cameraPos.z;
-    float inverse = 1.0f / sqrt(dz * dz + dy * dy + dx * dx);
+    float inverse = 1.0f / CMath::sqrt_(dz * dz + dy * dy + dx * dx);
     float nx = dx * inverse;
     float ny = dy * inverse;
     float nz = inverse * dz;

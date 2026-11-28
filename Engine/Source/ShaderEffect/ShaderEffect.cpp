@@ -11,6 +11,7 @@
 #include "Engine/Source/ShaderEffect/ShadowCache.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // STATIC: 0x00D43008
 BOOL CShaderEffect::s_useAlphaRef;
@@ -552,7 +553,7 @@ void CShaderEffect::SetLocalLighting(CM2Lighting* lighting, BOOL enabled, const 
     CShaderEffect::s_sunDir = lighting->m_sunDir;
 
     if (CShaderEffect::s_sunDir.x != 0.0f || CShaderEffect::s_sunDir.y != 0.0f || CShaderEffect::s_sunDir.z != 0.0f) {
-        float scale = 1.0 / sqrt(CShaderEffect::s_sunDir.z * CShaderEffect::s_sunDir.z + CShaderEffect::s_sunDir.y * CShaderEffect::s_sunDir.y + CShaderEffect::s_sunDir.x * CShaderEffect::s_sunDir.x);
+        float scale = 1.0 / CMath::sqrt_(CShaderEffect::s_sunDir.z * CShaderEffect::s_sunDir.z + CShaderEffect::s_sunDir.y * CShaderEffect::s_sunDir.y + CShaderEffect::s_sunDir.x * CShaderEffect::s_sunDir.x);
         CShaderEffect::s_sunDir.x = CShaderEffect::s_sunDir.x * scale;
         CShaderEffect::s_sunDir.y = CShaderEffect::s_sunDir.y * scale;
         CShaderEffect::s_sunDir.z = scale * CShaderEffect::s_sunDir.z;

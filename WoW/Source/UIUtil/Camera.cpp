@@ -452,7 +452,7 @@ void CGCamera::CalcTerrainTilt(CGObject_C* target, uint32_t time) {
     delta.z = points[2].z - points[0].z;
 
     C2Vector horizontal(delta);
-    float slope = (points[4].z - points[2].z + WAIST_HEIGHT) / sqrtf(horizontal.y * horizontal.y + horizontal.x * horizontal.x);
+    float slope = (points[4].z - points[2].z + WAIST_HEIGHT) / CMath::sqrt_(horizontal.y * horizontal.y + horizontal.x * horizontal.x);
 
     float magnitude;
     float sign;
@@ -3976,7 +3976,7 @@ int32_t CGCamera::GetCameraDistance(float& distance, const C3Vector& position, c
         return 0;
     }
 
-    float inv = 1.0f / sqrtf(dir.z * dir.z + dir.y * dir.y + dir.x * dir.x);
+    float inv = 1.0f / CMath::sqrt_(dir.z * dir.z + dir.y * dir.y + dir.x * dir.x);
     C3Vector forward(dir.x * inv, dir.y * inv, dir.z * inv);
     C3Vector up(forward.y * 0.0f - forward.z * 0.0f, forward.z - forward.x * 0.0f, forward.x * 0.0f - forward.y);
 
@@ -3984,7 +3984,7 @@ int32_t CGCamera::GetCameraDistance(float& distance, const C3Vector& position, c
         up = C3Vector(forward.y * 0.0f - forward.z, forward.z * 0.0f - forward.x * 0.0f, forward.x - forward.y * 0.0f);
     }
 
-    float upInv = 1.0f / sqrtf(up.z * up.z + up.y * up.y + up.x * up.x);
+    float upInv = 1.0f / CMath::sqrt_(up.z * up.z + up.y * up.y + up.x * up.x);
     up.x *= upInv;
     up.y *= upInv;
     up.z *= upInv;
@@ -4033,7 +4033,7 @@ static int32_t __stdcall ComputeShakeFalloff(const C3Vector& position, const C3V
     }
 
     if (startSqr < distSqr) {
-        amplitude = static_cast<float>(pow(0.699999988079071, (sqrtf(distSqr) - start) / start)) * amplitude;
+        amplitude = static_cast<float>(pow(0.699999988079071, (CMath::sqrt_(distSqr) - start) / start)) * amplitude;
     }
 
     return 1;
@@ -4172,7 +4172,7 @@ void CGCamera::SetTelescope(int32_t telescope) {
         base = base + this->m_groundTilt;
     }
 
-    float angle = UnwrapAngleToward(0.0f, -atan2f(dir.z, sqrtf(1.0f - dir.z * dir.z)) - base, -PI, PI);
+    float angle = UnwrapAngleToward(0.0f, -atan2f(dir.z, CMath::sqrt_(1.0f - dir.z * dir.z)) - base, -PI, PI);
     this->StartSmoothTargetOffset(angle + offset, 0.5f, time);
     this->m_telescopePitchOffset = angle;
 }
@@ -4184,7 +4184,7 @@ void CGCamera::SetPositionAndTargetWithRoll(const C3Vector& position, const C3Ve
     float lengthSqr = forward.z * forward.z + forward.y * forward.y + forward.x * forward.x;
 
     if (lengthSqr > 2.3841858e-7f) {
-        float inv = 1.0f / sqrtf(lengthSqr);
+        float inv = 1.0f / CMath::sqrt_(lengthSqr);
         forward.x *= inv;
         forward.y *= inv;
         forward.z *= inv;

@@ -5238,7 +5238,7 @@ static int32_t Script_UnitInRange(lua_State* L) {
                 float dz = moverPosition.z - unitPosition.z;
                 float dx = moverPosition.x - unitPosition.x;
 
-                if (sqrt(dx * dx + dz * dz + dy * dy) <= 40.0) {
+                if (CMath::sqrt_(dx * dx + dz * dz + dy * dy) <= 40.0) {
                     lua_pushnumber(L, 1.0);
                     return 1;
                 }

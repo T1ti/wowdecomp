@@ -11,6 +11,7 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/C4Vector.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 static const float MIN_EDGE_LIFE_SPAN = 0.25f;
 
@@ -105,7 +106,7 @@ void CRibbonEmitter::InitInterpDeltas() {
     float dz = this->m_prevPos.z - this->m_currPos.z;
     float dy = this->m_prevPos.y - this->m_currPos.y;
     float dx = this->m_prevPos.x - this->m_currPos.x;
-    float distance = sqrt(dx * dx + (dy * dy + dz * dz));
+    float distance = CMath::sqrt_(dx * dx + (dy * dy + dz * dz));
 
     this->m_below0 = C3Vector(this->m_prevPos.x - this->m_prevVertical.x * this->m_below, this->m_prevPos.y - this->m_prevVertical.y * this->m_below, this->m_prevPos.z - this->m_below * this->m_prevVertical.z);
     this->m_below1 = C3Vector(this->m_currPos.x - this->m_currVertical.x * this->m_below, this->m_currPos.y - this->m_currVertical.y * this->m_below, this->m_currPos.z - this->m_below * this->m_currVertical.z);

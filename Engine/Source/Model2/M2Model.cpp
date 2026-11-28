@@ -511,7 +511,7 @@ static void __fastcall ComputeWorldTransformBasis(C44Matrix* matrix, const C3Vec
     float length = matrix->b2 * matrix->b2 + matrix->b1 * matrix->b1 + matrix->b0 * matrix->b0;
 
     if (length > 0.00000023841858f) {
-        float scale = 1.0f / sqrtf(length);
+        float scale = 1.0f / CMath::sqrt_(length);
         matrix->b0 = matrix->b0 * scale;
         matrix->b1 = scale * matrix->b1;
         matrix->b2 = scale * matrix->b2;
@@ -3969,7 +3969,7 @@ CAaSphere CM2Model::GetCurrentBoundingSphere() {
         C44Matrix matrix = this->m_attachParent ? this->m_matrixF4 * this->m_scene->m_viewInv : this->m_worldTransform;
         CAaBox& extent = this->m_shared->m_data->bounds.m_extent;
         C3Vector center((extent.b.x + extent.t.x) * 0.5f, (extent.t.y + extent.b.y) * 0.5f, 0.5f * (extent.t.z + extent.b.z));
-        float radius = sqrtf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0) * this->m_shared->m_data->bounds.m_radius;
+        float radius = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0) * this->m_shared->m_data->bounds.m_radius;
         result.c = center * matrix;
         result.r = radius;
         return result;
@@ -3987,7 +3987,7 @@ CAaSphere CM2Model::GetCurrentBoundingSphere() {
         spheres[0].c = center * matrix;
     }
 
-    spheres[0].r = sqrtf(matrix.a1 * matrix.a1 + matrix.a2 * matrix.a2 + matrix.a0 * matrix.a0) * bounds->m_radius;
+    spheres[0].r = CMath::sqrt_(matrix.a1 * matrix.a1 + matrix.a2 * matrix.a2 + matrix.a0 * matrix.a0) * bounds->m_radius;
 
     M2Data* current = this->m_shared->m_data;
     uint32_t particleCount = current->particles.count;
@@ -4033,7 +4033,7 @@ CAaSphere CM2Model::GetCurrentBoundingSphere() {
     spheres[1].c.x = (box.t.x + box.b.x) * 0.5f;
     spheres[1].c.y = (box.t.y + box.b.y) * 0.5f;
     spheres[1].c.z = (box.t.z + box.b.z) * 0.5f;
-    spheres[1].r = 0.5f * sqrtf((box.t.x - box.b.x) * (box.t.x - box.b.x) + (box.t.z - box.b.z) * (box.t.z - box.b.z) + (box.t.y - box.b.y) * (box.t.y - box.b.y));
+    spheres[1].r = 0.5f * CMath::sqrt_((box.t.x - box.b.x) * (box.t.x - box.b.x) + (box.t.z - box.b.z) * (box.t.z - box.b.z) + (box.t.y - box.b.y) * (box.t.y - box.b.y));
 
     if (fabsf(spheres[0].r) >= 0.00000023841858f) {
         return CAaSphere::BoundingAccurate(spheres, 2);
@@ -4333,10 +4333,10 @@ void CM2Model::GetSequenceInfo(uint32_t id, uint32_t variation, M2SequenceInfo& 
             float z = v.a2 * m.a0 + (v.b2 * m.a1 + v.d2 * m.a3 + v.c2 * m.a2);
             float y = v.c1 * m.a2 + m.a3 * v.d1 + m.a1 * v.b1 + v.a1 * m.a0;
             float x = v.c0 * m.a2 + v.d0 * m.a3 + m.a1 * v.b0 + v.a0 * m.a0;
-            info.m_moveSpeed = sqrtf(x * x + y * y + z * z) * moveSpeed;
+            info.m_moveSpeed = CMath::sqrt_(x * x + y * y + z * z) * moveSpeed;
         } else {
             const C44Matrix& m = this->m_worldTransform;
-            info.m_moveSpeed = moveSpeed * sqrtf(m.a2 * m.a2 + m.a1 * m.a1 + m.a0 * m.a0);
+            info.m_moveSpeed = moveSpeed * CMath::sqrt_(m.a2 * m.a2 + m.a1 * m.a1 + m.a0 * m.a0);
         }
     }
 
@@ -4960,7 +4960,7 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
     float length = rotation.a1 * rotation.a1 + rotation.a2 * rotation.a2 + rotation.a0 * rotation.a0;
 
     if (length > 0.00000023841858f) {
-        float scale = 1.0f / sqrtf(length);
+        float scale = 1.0f / CMath::sqrt_(length);
         rotation.a0 = rotation.a0 * scale;
         rotation.a1 = rotation.a1 * scale;
         rotation.a2 = rotation.a2 * scale;
@@ -4969,7 +4969,7 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
     length = rotation.b2 * rotation.b2 + rotation.b1 * rotation.b1 + rotation.b0 * rotation.b0;
 
     if (length > 0.00000023841858f) {
-        float scale = 1.0f / sqrtf(length);
+        float scale = 1.0f / CMath::sqrt_(length);
         rotation.b0 = rotation.b0 * scale;
         rotation.b1 = rotation.b1 * scale;
         rotation.b2 = rotation.b2 * scale;
@@ -4978,7 +4978,7 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
     length = rotation.c2 * rotation.c2 + rotation.c1 * rotation.c1 + rotation.c0 * rotation.c0;
 
     if (0.00000023841858f < length) {
-        float scale = 1.0f / sqrtf(length);
+        float scale = 1.0f / CMath::sqrt_(length);
         rotation.c0 = rotation.c0 * scale;
         rotation.c1 = rotation.c1 * scale;
         rotation.c2 = rotation.c2 * scale;
@@ -5279,15 +5279,15 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                         rowA.NormalizeSafe();
                         rowB.NormalizeSafe();
                         rowC.NormalizeSafe();
-                        float lengthA = sqrtf(world.a2 * world.a2 + world.a1 * world.a1 + world.a0 * world.a0);
+                        float lengthA = CMath::sqrt_(world.a2 * world.a2 + world.a1 * world.a1 + world.a0 * world.a0);
                         parentTransform.a0 = parentTransform.a0 * lengthA;
                         parentTransform.a1 = parentTransform.a1 * lengthA;
                         parentTransform.a2 = lengthA * parentTransform.a2;
-                        float lengthB = sqrtf(world.b2 * world.b2 + world.b1 * world.b1 + world.b0 * world.b0);
+                        float lengthB = CMath::sqrt_(world.b2 * world.b2 + world.b1 * world.b1 + world.b0 * world.b0);
                         parentTransform.b0 = parentTransform.b0 * lengthB;
                         parentTransform.b1 = parentTransform.b1 * lengthB;
                         parentTransform.b2 = lengthB * parentTransform.b2;
-                        float lengthC = sqrtf(world.c2 * world.c2 + world.c1 * world.c1 + world.c0 * world.c0);
+                        float lengthC = CMath::sqrt_(world.c2 * world.c2 + world.c1 * world.c1 + world.c0 * world.c0);
                         parentTransform.c0 = parentTransform.c0 * lengthC;
                         parentTransform.c1 = parentTransform.c1 * lengthC;
                         parentTransform.c2 = lengthC * parentTransform.c2;
@@ -5296,17 +5296,17 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
 
                     case M2CompBone::FLAGS::IGNORE_PARENT_ROTATION: {
                         float lengthA = world.a2 * world.a2 + world.a1 * world.a1 + world.a0 * world.a0;
-                        float scaleA = lengthA <= 0.0000099999997f ? 1.0f : sqrtf((parentTransform.a0 * parentTransform.a0 + parentTransform.a2 * parentTransform.a2 + parentTransform.a1 * parentTransform.a1) / lengthA);
+                        float scaleA = lengthA <= 0.0000099999997f ? 1.0f : CMath::sqrt_((parentTransform.a0 * parentTransform.a0 + parentTransform.a2 * parentTransform.a2 + parentTransform.a1 * parentTransform.a1) / lengthA);
                         parentTransform.a0 = world.a0 * scaleA;
                         parentTransform.a1 = world.a1 * scaleA;
                         parentTransform.a2 = scaleA * world.a2;
                         float lengthB = world.b2 * world.b2 + world.b1 * world.b1 + world.b0 * world.b0;
-                        float scaleB = lengthB <= 0.0000099999997f ? 1.0f : sqrtf((parentTransform.b2 * parentTransform.b2 + parentTransform.b1 * parentTransform.b1 + parentTransform.b0 * parentTransform.b0) / lengthB);
+                        float scaleB = lengthB <= 0.0000099999997f ? 1.0f : CMath::sqrt_((parentTransform.b2 * parentTransform.b2 + parentTransform.b1 * parentTransform.b1 + parentTransform.b0 * parentTransform.b0) / lengthB);
                         parentTransform.b0 = world.b0 * scaleB;
                         parentTransform.b1 = world.b1 * scaleB;
                         parentTransform.b2 = scaleB * world.b2;
                         float lengthC = world.c2 * world.c2 + world.c1 * world.c1 + world.c0 * world.c0;
-                        float scaleC = lengthC <= 0.0000099999997f ? 1.0f : sqrtf((parentTransform.c2 * parentTransform.c2 + parentTransform.c1 * parentTransform.c1 + parentTransform.c0 * parentTransform.c0) / lengthC);
+                        float scaleC = lengthC <= 0.0000099999997f ? 1.0f : CMath::sqrt_((parentTransform.c2 * parentTransform.c2 + parentTransform.c1 * parentTransform.c1 + parentTransform.c0 * parentTransform.c0) / lengthC);
                         parentTransform.c0 = world.c0 * scaleC;
                         parentTransform.c1 = world.c1 * scaleC;
                         parentTransform.c2 = scaleC * world.c2;
@@ -5408,9 +5408,9 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
             C3Vector& rowA = *reinterpret_cast<C3Vector*>(&boneMatrix.a0);
             C3Vector& rowB = *reinterpret_cast<C3Vector*>(&boneMatrix.b0);
             C3Vector& rowC = *reinterpret_cast<C3Vector*>(&boneMatrix.c0);
-            scale.x = sqrtf(boneMatrix.a0 * boneMatrix.a0 + boneMatrix.a1 * boneMatrix.a1 + boneMatrix.a2 * boneMatrix.a2);
-            scale.y = sqrtf(boneMatrix.b2 * boneMatrix.b2 + boneMatrix.b1 * boneMatrix.b1 + boneMatrix.b0 * boneMatrix.b0);
-            scale.z = sqrtf(boneMatrix.c2 * boneMatrix.c2 + boneMatrix.c1 * boneMatrix.c1 + boneMatrix.c0 * boneMatrix.c0);
+            scale.x = CMath::sqrt_(boneMatrix.a0 * boneMatrix.a0 + boneMatrix.a1 * boneMatrix.a1 + boneMatrix.a2 * boneMatrix.a2);
+            scale.y = CMath::sqrt_(boneMatrix.b2 * boneMatrix.b2 + boneMatrix.b1 * boneMatrix.b1 + boneMatrix.b0 * boneMatrix.b0);
+            scale.z = CMath::sqrt_(boneMatrix.c2 * boneMatrix.c2 + boneMatrix.c1 * boneMatrix.c1 + boneMatrix.c0 * boneMatrix.c0);
             const C3Vector& p = shared->pivot;
             C3Vector pivot = p * boneMatrix;
 
@@ -6042,7 +6042,7 @@ float CM2Model::GetAttachmentWorldScale(uint32_t id) {
         transform = this->m_boneMatrices[bone];
     }
 
-    return sqrtf(transform.a2 * transform.a2 + transform.a1 * transform.a1 + transform.a0 * transform.a0);
+    return CMath::sqrt_(transform.a2 * transform.a2 + transform.a1 * transform.a1 + transform.a0 * transform.a0);
 }
 
 // VERIFY: dcb378e1 manual
@@ -6106,7 +6106,7 @@ void CM2Model::AttachToParent(CM2Model* parent, uint32_t id, const C3Vector* pos
 
     if (position && (this->m_attachParent->m_runtimeFlags & M2_FLAGS::M2_INITIALIZED) && this->m_attachmentIndex != 0xFFFF) {
         C44Matrix transform = parent->GetAttachmentWorldTransform(id);
-        float scale = sqrtf(transform.a1 * transform.a1 + transform.a2 * transform.a2 + transform.a0 * transform.a0);
+        float scale = CMath::sqrt_(transform.a1 * transform.a1 + transform.a2 * transform.a2 + transform.a0 * transform.a0);
         transform = transform.AffineInverse(scale);
 
         if (!(this->m_runtimeFlags & M2_FLAGS::M2_WORLD_TRANSFORM_VALID)) {

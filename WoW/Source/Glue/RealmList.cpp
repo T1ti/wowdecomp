@@ -17,6 +17,7 @@
 #include "WoW/Source/Client.h"
 #include "WoW/Source/Glue/CGlueMgr.h"
 #include "WoW/Source/WowServices/Login.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // STATIC: 0x00AC4188
 int32_t CRealmList::m_selectedCategory = -1;
@@ -375,7 +376,7 @@ void CRealmList::UpdateList() {
             }
         }
 
-        stdDevLoad = sqrt(variance / (realmCount - 1)) * 0.6f;
+        stdDevLoad = CMath::sqrt_(variance / (realmCount - 1)) * 0.6f;
     }
 
     CRealmList::m_stdDevLoad = stdDevLoad;

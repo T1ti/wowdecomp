@@ -330,16 +330,16 @@ static void SetupMapObjMatrices(CMapEntity* entity) {
     float lengthSq = a1 * a1 + a2 * a2 + a0 * a0;
 
     if (std::fabs(lengthSq - 1.0f) >= 0.00000023841858f) {
-        float inv = 1.0f / std::sqrt(lengthSq);
-        float scale = inv / std::sqrt(lengthSq);
+        float inv = 1.0f / CMath::sqrt_(lengthSq);
+        float scale = inv / CMath::sqrt_(lengthSq);
         s_mapObjMatrix.a0 = a0 * scale;
         s_mapObjMatrix.a1 = a1 * scale;
         s_mapObjMatrix.a2 = scale * a2;
-        float b = inv / std::sqrt(s_mapObjMatrix.b2 * s_mapObjMatrix.b2 + s_mapObjMatrix.b1 * s_mapObjMatrix.b1 + s_mapObjMatrix.b0 * s_mapObjMatrix.b0);
+        float b = inv / CMath::sqrt_(s_mapObjMatrix.b2 * s_mapObjMatrix.b2 + s_mapObjMatrix.b1 * s_mapObjMatrix.b1 + s_mapObjMatrix.b0 * s_mapObjMatrix.b0);
         s_mapObjMatrix.b0 = s_mapObjMatrix.b0 * b;
         s_mapObjMatrix.b1 = s_mapObjMatrix.b1 * b;
         s_mapObjMatrix.b2 = s_mapObjMatrix.b2 * b;
-        float c = std::sqrt(s_mapObjMatrix.c2 * s_mapObjMatrix.c2 + s_mapObjMatrix.c1 * s_mapObjMatrix.c1 + s_mapObjMatrix.c0 * s_mapObjMatrix.c0);
+        float c = CMath::sqrt_(s_mapObjMatrix.c2 * s_mapObjMatrix.c2 + s_mapObjMatrix.c1 * s_mapObjMatrix.c1 + s_mapObjMatrix.c0 * s_mapObjMatrix.c0);
         s_mapObjMatrix.c0 = s_mapObjMatrix.c0 * (inv / c);
         s_mapObjMatrix.c1 = s_mapObjMatrix.c1 * (inv / c);
         s_mapObjMatrix.c2 = inv / c * s_mapObjMatrix.c2;
@@ -460,7 +460,7 @@ static void SetMemberData(WOWGUID guid, MEMBERINFO* member, CGPlayer_C* player, 
 
     STORM_ASSERT(minimapVisRadius > 0.0f);
 
-    if (std::sqrt(dy * dy + dx * dx) / minimapVisRadius <= 0.8f) {
+    if (CMath::sqrt_(dy * dy + dx * dx) / minimapVisRadius <= 0.8f) {
         member->m_offMap = 0;
         member->m_position.x = position.x;
         member->m_onMap = 1;
@@ -544,7 +544,7 @@ void UpdatePointsOfInterest() {
         float dy = s_playerPosition.y - poi->m_pos[1];
         float dx = s_playerPosition.x - poi->m_pos[0];
 
-        if (sqrt(dx * dx + dy * dy) / minimapVisRadius > 0.8f) {
+        if (CMath::sqrt_(dx * dx + dy * dy) / minimapVisRadius > 0.8f) {
             if (!s_poiVisible.m_data[i] && s_poiOnEdge.m_data[i]) {
                 continue;
             }
@@ -591,7 +591,7 @@ void UpdatePointsOfInterest() {
         AreaPOIRec* poi = s_pois.m_data[i];
         float dy = poi->m_pos[1] - s_playerPosition.y;
         float dx = poi->m_pos[0] - s_playerPosition.x;
-        float distance = sqrt(dx * dx + dy * dy);
+        float distance = CMath::sqrt_(dx * dx + dy * dy);
 
         if (distance > MAX_POI_DISTANCE && poi != &s_dynamicPOIs[DYNAMIC_POI_CORPSE]) {
             continue;

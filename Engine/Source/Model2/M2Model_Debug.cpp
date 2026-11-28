@@ -7,6 +7,7 @@
 #include "Engine/Source/Model2/M2Scene.h"
 #include "Engine/Source/Model2/M2Shared.h"
 #include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // Model bounds display.
 //
@@ -136,7 +137,7 @@ static void DrawHitTestGeometry(const CM2Model* model, const C44Matrix& viewInv,
             C3Vector position = vertex->m_position * matrix * viewInv;
             C3Vector tip = (vertex->m_position + vertex->m_normal) * matrix * viewInv;
             C3Vector normal(tip.x - position.x, tip.y - position.y, tip.z - position.z);
-            float length = sqrtf(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
+            float length = CMath::sqrt_(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
 
             if (length > 0.0001f) {
                 float scale = HIT_TEST_LIFT / length;

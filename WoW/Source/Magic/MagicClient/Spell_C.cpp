@@ -1996,7 +1996,7 @@ void PendingSpellCast::OnSpellGo(CDataStore* msg) {
             float dx = position.x - destLocation.x;
             float dy = position.y - destLocation.y;
             float dz = position.z - destLocation.z;
-            arrival = now - static_cast<int32_t>(sqrtf(dx * dx + dy * dy + dz * dz) / spell.m_speed * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
+            arrival = now - static_cast<int32_t>(CMath::sqrt_(dx * dx + dy * dy + dz * dz) / spell.m_speed * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
             Spell_C_AddToInTransitList(caster, &spell, serverTime, arrival);
         } else if (hitCount) {
             CGObject_C* target = ClntObjMgrObjectPtr(hits.m_data[0], TYPE_OBJECT, __FILE__, __LINE__);
@@ -2007,7 +2007,7 @@ void PendingSpellCast::OnSpellGo(CDataStore* msg) {
                 float dx = position.x - targetPosition.x;
                 float dy = position.y - targetPosition.y;
                 float dz = position.z - targetPosition.z;
-                arrival = now - static_cast<int32_t>(sqrtf(dx * dx + dy * dy + dz * dz) / spell.m_speed * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
+                arrival = now - static_cast<int32_t>(CMath::sqrt_(dx * dx + dy * dy + dz * dz) / spell.m_speed * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
                 Spell_C_AddToInTransitList(caster, &spell, serverTime, arrival);
             }
         }
@@ -2019,7 +2019,7 @@ void PendingSpellCast::OnSpellGo(CDataStore* msg) {
                 float dx = position.x - point.m_worldPosition.x;
                 float dy = position.y - point.m_worldPosition.y;
                 float dz = position.z - point.m_worldPosition.z;
-                arrival = now - static_cast<int32_t>(sqrtf(dx * dx + dy * dy + dz * dz) / spell.m_speed * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
+                arrival = now - static_cast<int32_t>(CMath::sqrt_(dx * dx + dy * dy + dz * dz) / spell.m_speed * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
                 Spell_C_AddToInTransitList(caster, &spell, serverTime, arrival);
             }
         }

@@ -335,7 +335,7 @@ BspQuery_Segment::BspQuery_Segment(SMOPoly* faces, C3Vector* vertexList, uint16_
     this->ray.origin = seg.start;
     this->ray.dir = C3Vector(seg.end.x - seg.start.x, seg.end.y - seg.start.y, seg.end.z - seg.start.z);
 
-    float length = sqrtf(this->ray.dir.z * this->ray.dir.z + this->ray.dir.y * this->ray.dir.y + this->ray.dir.x * this->ray.dir.x);
+    float length = CMath::sqrt_(this->ray.dir.z * this->ray.dir.z + this->ray.dir.y * this->ray.dir.y + this->ray.dir.x * this->ray.dir.x);
     this->maxT = *hitT * length;
     this->seg = seg;
     this->origHitT = *hitT;
@@ -1543,7 +1543,7 @@ bool CMapObjGroup::VectorIntersectLiquidTiles(const C3Segment& seg, float* t, ui
     float dx = seg.end.x - seg.start.x;
     float dy = seg.end.y - seg.start.y;
     float dz = seg.end.z - seg.start.z;
-    float invLength = 1.0f / sqrt(dx * dx + dz * dz + dy * dy);
+    float invLength = 1.0f / CMath::sqrt_(dx * dx + dz * dz + dy * dy);
 
     C3Ray ray;
     ray.origin = seg.start;
@@ -1661,7 +1661,7 @@ bool CMapObjGroup::VectorIntersectLiquid(const C3Segment& seg, float* t, uint32_
     float lengthSq = dir.z * dir.z + dir.y * dir.y + dir.x * dir.x;
 
     if (lengthSq > 2.3841858e-7f) {
-        float invLength = 1.0f / sqrt(lengthSq);
+        float invLength = 1.0f / CMath::sqrt_(lengthSq);
         dir.x *= invLength;
         dir.y *= invLength;
         dir.z *= invLength;

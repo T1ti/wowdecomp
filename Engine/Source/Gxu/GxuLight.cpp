@@ -112,10 +112,10 @@ static void GxuLightInvalidateImpl() {
 // OFFSET: 0x006BB5E0
 float CGxuLight::CalcIntensity(const C3Vector& point, float linearAttenuation, float quadraticAttenuation) {
     C3Vector delta = point - this->m_light.m_dir;
-    float distance = sqrt(delta.SquaredMag());
-    float dirMag = sqrt(this->m_light.m_dirColor.SquaredMag());
+    float distance = CMath::sqrt_(delta.SquaredMag());
+    float dirMag = CMath::sqrt_(this->m_light.m_dirColor.SquaredMag());
     double intensity = dirMag / (distance * distance * quadraticAttenuation + distance * linearAttenuation + 1.0);
-    float ambientMag = sqrt(this->m_light.m_ambientColor.SquaredMag());
+    float ambientMag = CMath::sqrt_(this->m_light.m_ambientColor.SquaredMag());
 
     return ambientMag + intensity;
 }
@@ -280,8 +280,8 @@ static void GxuLightUnlockImpl(CGxuLight* light) {
         return;
     }
 
-    float ambientMag = sqrt(light->m_light.m_ambientColor.SquaredMag());
-    float dirMag = sqrt(light->m_light.m_dirColor.SquaredMag());
+    float ambientMag = CMath::sqrt_(light->m_light.m_ambientColor.SquaredMag());
+    float dirMag = CMath::sqrt_(light->m_light.m_dirColor.SquaredMag());
     float radius = (dirMag + ambientMag) / 0.05f;
 
     if (light->m_light.m_linearAttenuation != 0.0f) {

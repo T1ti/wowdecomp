@@ -363,7 +363,7 @@ int32_t CSimpleColorSelect::OnLayerTrackUpdate(const CMouseEvent& evt) {
 
             float x = (point.x - (rect.maxX + rect.minX) * 0.5f) / ((rect.maxX - rect.minX) * 0.5f);
             float y = (point.y - (rect.maxY + rect.minY) * 0.5f) / ((rect.maxY - rect.minY) * 0.5f);
-            float distance = sqrt(y * y + x * x);
+            float distance = CMath::sqrt_(y * y + x * x);
 
             this->m_hsv.x = (atan2(y, x) + PI) * RAD_TO_DEG;
 

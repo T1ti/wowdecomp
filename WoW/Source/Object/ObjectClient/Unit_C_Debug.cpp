@@ -17,6 +17,7 @@
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Os/TimeManager.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
 
@@ -325,7 +326,7 @@ static void RememberDebugPath(const WOWGUID& guid, CMoveSpline* spline, const WO
         const C3Vector& b = path.Point(i + 1);
         float dx = b.x - a.x;
         float dy = b.y - a.y;
-        uint32_t steps = static_cast<uint32_t>(sqrtf(dx * dx + dy * dy) / DEBUG_PATH_DRAPE_STEP) + 1;
+        uint32_t steps = static_cast<uint32_t>(CMath::sqrt_(dx * dx + dy * dy) / DEBUG_PATH_DRAPE_STEP) + 1;
 
         if (!ground || last->m_draped.m_count + steps > DEBUG_PATH_MAX_SAMPLES) {
             steps = 1;

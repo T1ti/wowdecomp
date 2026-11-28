@@ -7,6 +7,7 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "WoW/Source/WorldClient/World.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // See WowEditDraw.h. Everything here is a port addition.
 
@@ -29,7 +30,7 @@ static float Dot(const C3Vector& a, const C3Vector& b) {
 }
 
 static bool Normalize(C3Vector& v) {
-    float length = sqrtf(Dot(v, v));
+    float length = CMath::sqrt_(Dot(v, v));
 
     if (length <= 1.0e-6f) {
         return false;

@@ -607,7 +607,7 @@ bool CMap::VectorIntersect(C3Vector* start, C3Vector* end, uint32_t flags, uint3
     }
 
     C3Vector delta = *end - *start;
-    float length = sqrtf(delta.x * delta.x + (delta.y * delta.y + delta.z * delta.z));
+    float length = CMath::sqrt_(delta.x * delta.x + (delta.y * delta.y + delta.z * delta.z));
     CAaBox box;
     box.b = C3Vector(0.0f, 0.0f, 0.0f);
     box.t = C3Vector(0.0f, 0.0f, 0.0f);
@@ -649,7 +649,7 @@ bool CMap::VectorIntersect(C3Vector* start, C3Vector* end, uint32_t flags, uint3
             float x = localStart.x >= box.b.x ? (box.t.x >= localStart.x ? localStart.x : box.t.x) : box.b.x;
             float y = localStart.y >= box.b.y ? (box.t.y >= localStart.y ? localStart.y : box.t.y) : box.b.y;
             float z = localStart.z >= box.b.z ? (box.t.z >= localStart.z ? localStart.z : box.t.z) : box.b.z;
-            candidate.t = sqrtf((localStart.x - x) * (localStart.x - x) + (localStart.z - z) * (localStart.z - z) + (localStart.y - y) * (localStart.y - y)) / length;
+            candidate.t = CMath::sqrt_((localStart.x - x) * (localStart.x - x) + (localStart.z - z) * (localStart.z - z) + (localStart.y - y) * (localStart.y - y)) / length;
         }
     }
 
@@ -751,7 +751,7 @@ bool CMap::VectorIntersectSubChunkList(C3Vector* start, C3Vector* end, float* di
     float dy = end->y - start->y;
     float dz = end->z - start->z;
     C3Vector origin = *start;
-    float invLength = 1.0f / sqrt(dz * dz + dy * dy + dx * dx);
+    float invLength = 1.0f / CMath::sqrt_(dz * dz + dy * dy + dx * dx);
     C3Vector dir(dx * invLength, dy * invLength, invLength * dz);
     float bestDist = *distance;
 

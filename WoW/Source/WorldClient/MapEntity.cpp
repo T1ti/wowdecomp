@@ -259,7 +259,7 @@ int32_t CMapEntity::QueryCameraFog(SMOFog* fog, CMapObjDef** mapObjDef, uint8_t*
             float dx = groupFog.pos.x - localPos.x;
             float dy = groupFog.pos.y - localPos.y;
             float dz = groupFog.pos.z - localPos.z;
-            float fogDistance = sqrt(dx * dx + dy * dy + dz * dz);
+            float fogDistance = CMath::sqrt_(dx * dx + dy * dy + dz * dz);
 
             if (fogDistance < groupFog.end && !(groupFog.flags & SMOFog::F_IEBLEND)) {
                 s_fogQueue.Push(fogDistance, fogIndex);

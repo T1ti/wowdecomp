@@ -61,7 +61,7 @@ float CMovementShared::TimeToFallDistance(float distance, int32_t safeFall) {
 
     if (distance < accelDistance) {
         if (0.0f < distance) {
-            return sqrt(distance * 0.103674725f);
+            return CMath::sqrt_(distance * 0.103674725f);
         }
 
         return 0.0f;
@@ -307,7 +307,7 @@ float CMovementShared::CalcTimeFallen(float distance, int32_t upward) const {
     float root = 0.0f;
 
     if (discriminant > 0.0f) {
-        root = sqrt(discriminant);
+        root = CMath::sqrt_(discriminant);
     }
 
     float timeUp = (-velocity - root) * 0.051837362f;

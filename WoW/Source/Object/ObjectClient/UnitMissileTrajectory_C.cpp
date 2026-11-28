@@ -769,7 +769,7 @@ static float ComputeTrajectoryImpact(const C3Vector* start, const C3Vector* delt
     float x = delta->x;
     float y = delta->y;
     float z = delta->z;
-    float length = sqrt(z * z + y * y + delta->x * delta->x);
+    float length = CMath::sqrt_(z * z + y * y + delta->x * delta->x);
 
     if (length < 0.0000099999997f) {
         return -1.0f;
@@ -988,8 +988,8 @@ int32_t CMissileCollision::Init(const C3Vector* start, const C3Vector* end, floa
     this->m_dir.y = dirY;
 
     if (fabs(this->m_dir.x) >= 0.001f || fabs(this->m_dir.y) >= 0.001f) {
-        this->m_length = sqrt(this->m_dir.y * this->m_dir.y + this->m_dir.x * this->m_dir.x);
-        float inv = 1.0f / sqrt(this->m_dir.x * this->m_dir.x + this->m_dir.y * this->m_dir.y);
+        this->m_length = CMath::sqrt_(this->m_dir.y * this->m_dir.y + this->m_dir.x * this->m_dir.x);
+        float inv = 1.0f / CMath::sqrt_(this->m_dir.x * this->m_dir.x + this->m_dir.y * this->m_dir.y);
         this->m_dir.x = this->m_dir.x * inv;
         this->m_dir.y = inv * this->m_dir.y;
 
@@ -1016,7 +1016,7 @@ int32_t CMissileCollision::Init(const C3Vector* start, const C3Vector* end, floa
             float dz = end->z - start->z;
             float dy = end->y - start->y;
             float dx = end->x - start->x;
-            time = sqrt(dx * dx + (dy * dy + dz * dz)) / speed;
+            time = CMath::sqrt_(dx * dx + (dy * dy + dz * dz)) / speed;
         }
 
         this->m_speed = 0.01f / time;
@@ -1141,7 +1141,7 @@ int32_t CGUnit_C::ComputeMissileTrajectory(const SpellRec* spell, float* pitch, 
         C44Matrix transform = model->GetAnimatedWorldTransform();
 
         if (transform.c2 < 1.0f) {
-            transform.Scale(1.0f / sqrt(transform.a2 * transform.a2 + transform.a0 * transform.a0 + transform.a1 * transform.a1));
+            transform.Scale(1.0f / CMath::sqrt_(transform.a2 * transform.a2 + transform.a0 * transform.a0 + transform.a1 * transform.a1));
             transform.d0 = 0.0f;
             transform.d1 = 0.0f;
             transform.d2 = 0.0f;

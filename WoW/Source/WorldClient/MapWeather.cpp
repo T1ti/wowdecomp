@@ -624,7 +624,7 @@ void Weather::Update() {
         if (player) {
             C3Vector delta(this->m_playerVelocityX, this->m_playerVelocityY, 0.0f);
 
-            if (sqrtf(delta.y * delta.y + delta.x * delta.x) < 1.0f || (player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) {
+            if (CMath::sqrt_(delta.y * delta.y + delta.x * delta.x) < 1.0f || (player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) {
                 this->m_facing = player->GetFacing();
             } else {
                 delta.Normalize();
@@ -647,7 +647,7 @@ void Weather::Update() {
             if (weather->m_transportVelocityX * weather->m_transportVelocityX + weather->m_transportVelocityY * weather->m_transportVelocityY + weather->m_transportVelocityZ * weather->m_transportVelocityZ <= 2.0f) {
                 this->m_speed = player->m_movement->m_currentSpeed;
             } else {
-                this->m_speed = sqrtf(this->m_transportVelocityX * this->m_transportVelocityX + this->m_transportVelocityY * this->m_transportVelocityY);
+                this->m_speed = CMath::sqrt_(this->m_transportVelocityX * this->m_transportVelocityX + this->m_transportVelocityY * this->m_transportVelocityY);
             }
         }
     }
@@ -1010,7 +1010,7 @@ void Rain::SetStormIntensity(float percent) {
 void __stdcall Rain::GetMotionBlurMatrix(C33Matrix* matrix) {
     C3Vector wind(World::s_weather->m_playerVelocityX, World::s_weather->m_playerVelocityY, World::s_weather->m_playerVelocityZ);
     float lengthSq = wind.y * wind.y + wind.x * wind.x;
-    float tilt = sqrt(lengthSq) / s_maxWindSpeed;
+    float tilt = CMath::sqrt_(lengthSq) / s_maxWindSpeed;
 
     if (tilt < 0.0f) {
         tilt = 0.0f;
@@ -1024,7 +1024,7 @@ void __stdcall Rain::GetMotionBlurMatrix(C33Matrix* matrix) {
         return;
     }
 
-    float invLength = 1.0f / sqrt(lengthSq);
+    float invLength = 1.0f / CMath::sqrt_(lengthSq);
     float dirY = wind.y * invLength;
     float dirZ = invLength * 0.0f * 0.0f;
     float dirX = wind.x * invLength;
@@ -1035,7 +1035,7 @@ void __stdcall Rain::GetMotionBlurMatrix(C33Matrix* matrix) {
         return;
     }
 
-    float invAxis = 1.0f / sqrt(axisSq);
+    float invAxis = 1.0f / CMath::sqrt_(axisSq);
     axis.x *= invAxis;
     axis.y *= invAxis;
     axis.z *= invAxis;
@@ -1185,11 +1185,11 @@ void Rain::InitDrop(RainDropParticle* drop, float time) {
                 hit = farPoint;
             }
 
-            float invSpeed = 1.0f / sqrt(drop->m_velocity.z * drop->m_velocity.z + drop->m_velocity.y * drop->m_velocity.y + drop->m_velocity.x * drop->m_velocity.x);
+            float invSpeed = 1.0f / CMath::sqrt_(drop->m_velocity.z * drop->m_velocity.z + drop->m_velocity.y * drop->m_velocity.y + drop->m_velocity.x * drop->m_velocity.x);
             float dx = drop->m_position.x - hit.x;
             float dy = drop->m_position.y - hit.y;
             float dz = drop->m_position.z - hit.z;
-            float distance = sqrt(dy * dy + dz * dz + dx * dx) * invSpeed;
+            float distance = CMath::sqrt_(dy * dy + dz * dz + dx * dx) * invSpeed;
             drop->m_position.x = hit.x - drop->m_velocity.x * distance;
             drop->m_position.y = hit.y - drop->m_velocity.y * distance;
             drop->m_position.z = hit.z - distance * drop->m_velocity.z;
@@ -1197,7 +1197,7 @@ void Rain::InitDrop(RainDropParticle* drop, float time) {
             float ex = drop->m_position.x - hit.x;
             float ey = drop->m_position.y - hit.y;
             float ez = drop->m_position.z - hit.z;
-            drop->m_impactTime = invSpeed * sqrt(ez * ez + ex * ex + ey * ey) + time;
+            drop->m_impactTime = invSpeed * CMath::sqrt_(ez * ez + ex * ex + ey * ey) + time;
             return;
         }
     }
@@ -1414,7 +1414,7 @@ void Rain::RenderPatterPacketsSW() {
             }
 
             C3Vector center = particle.m_position - camera;
-            float scale = 1.0f / sqrt(center.x * center.x + center.z * center.z + center.y * center.y);
+            float scale = 1.0f / CMath::sqrt_(center.x * center.x + center.z * center.z + center.y * center.y);
             C3Vector toCamera(-(center.x * scale), -(center.y * scale), -(center.z * scale));
             float facing = toCamera.x * 0.0f + toCamera.y * 0.0f + toCamera.z;
 
@@ -1518,17 +1518,17 @@ void Rain::RenderDropPacketsSW() {
             C3Vector head = offset + particle.m_velocity * headTime;
             C3Vector tail = offset + particle.m_velocity * trailTime;
             C3Vector toCamera(-head.x, -head.y, -head.z);
-            float scale = 1.0f / sqrt(toCamera.z * toCamera.z + toCamera.y * toCamera.y + toCamera.x * toCamera.x);
+            float scale = 1.0f / CMath::sqrt_(toCamera.z * toCamera.z + toCamera.y * toCamera.y + toCamera.x * toCamera.x);
             toCamera.x *= scale;
             toCamera.y *= scale;
             toCamera.z *= scale;
             C3Vector direction(-particle.m_velocity.x, -particle.m_velocity.y, -particle.m_velocity.z);
-            scale = 1.0f / sqrt(direction.z * direction.z + direction.y * direction.y + direction.x * direction.x);
+            scale = 1.0f / CMath::sqrt_(direction.z * direction.z + direction.y * direction.y + direction.x * direction.x);
             direction.x *= scale;
             direction.y *= scale;
             direction.z *= scale;
             C3Vector side(direction.z * toCamera.y - direction.y * toCamera.z, toCamera.z * direction.x - direction.z * toCamera.x, toCamera.x * direction.y - toCamera.y * direction.x);
-            scale = 1.0f / sqrt(side.z * side.z + side.y * side.y + side.x * side.x);
+            scale = 1.0f / CMath::sqrt_(side.z * side.z + side.y * side.y + side.x * side.x);
             side.x *= scale;
             side.y *= scale;
             side.z *= scale;
@@ -1890,11 +1890,11 @@ void Snow::InitFlake(SnowFlakeParticle* flake, float time, const C3Vector* origi
                 hit = farPoint;
             }
 
-            float invSpeed = 1.0f / sqrt(flake->m_velocity.z * flake->m_velocity.z + flake->m_velocity.y * flake->m_velocity.y + flake->m_velocity.x * flake->m_velocity.x);
+            float invSpeed = 1.0f / CMath::sqrt_(flake->m_velocity.z * flake->m_velocity.z + flake->m_velocity.y * flake->m_velocity.y + flake->m_velocity.x * flake->m_velocity.x);
             float dx = flake->m_position.x - hit.x;
             float dy = flake->m_position.y - hit.y;
             float dz = flake->m_position.z - hit.z;
-            float distance = sqrt(dx * dx + dy * dy + dz * dz) * invSpeed;
+            float distance = CMath::sqrt_(dx * dx + dy * dy + dz * dz) * invSpeed;
             flake->m_position.x = hit.x - flake->m_velocity.x * distance;
             flake->m_position.y = hit.y - flake->m_velocity.y * distance;
             flake->m_position.z = hit.z - distance * flake->m_velocity.z;
@@ -1902,7 +1902,7 @@ void Snow::InitFlake(SnowFlakeParticle* flake, float time, const C3Vector* origi
             float ex = flake->m_position.x - hit.x;
             float ey = flake->m_position.y - hit.y;
             float ez = flake->m_position.z - hit.z;
-            flake->m_endTime = invSpeed * sqrt(ey * ey + ez * ez + ex * ex) + time;
+            flake->m_endTime = invSpeed * CMath::sqrt_(ey * ey + ez * ez + ex * ex) + time;
             return;
         }
     }
@@ -2000,7 +2000,7 @@ void Snow::UpdatePackets() {
             float dz = packet->m_origin.z - camera->z;
             float dy = packet->m_origin.y - camera->y;
             float dx = packet->m_origin.x - camera->x;
-            expired = sqrt(dx * dx + dy * dy + dz * dz) > 200.0f;
+            expired = CMath::sqrt_(dx * dx + dy * dy + dz * dz) > 200.0f;
         }
 
         if (expired) {
@@ -2049,7 +2049,7 @@ void Snow::UpdatePackets() {
                         } else {
                             C3Vector position;
                             C3Vector delta = CWorldScene::s_activeWorldView - *weather->GetPosition(&position);
-                            lead = sqrt(delta.z * delta.z + delta.y * delta.y + delta.x * delta.x) / speed;
+                            lead = CMath::sqrt_(delta.z * delta.z + delta.y * delta.y + delta.x * delta.x) / speed;
                         }
 
                         C3Vector velocity(0.0f, 0.0f, 0.0f);
@@ -2207,9 +2207,9 @@ void Snow::RenderPacketsSW() {
     C3Vector corners[3];
     C3Vector right(view.a0 - upX, view.b0 - upY, view.c0 - upZ);
     C3Vector left(-view.a0 - upX, -view.b0 - upY, -view.c0 - upZ);
-    float upScale = 1.0f / sqrtf(upZ * upZ + upY * upY + upX * upX);
-    float rightScale = 1.0f / sqrtf(right.y * right.y + right.x * right.x + right.z * right.z);
-    float leftScale = 1.0f / sqrtf(left.x * left.x + left.z * left.z + left.y * left.y);
+    float upScale = 1.0f / CMath::sqrt_(upZ * upZ + upY * upY + upX * upX);
+    float rightScale = 1.0f / CMath::sqrt_(right.y * right.y + right.x * right.x + right.z * right.z);
+    float leftScale = 1.0f / CMath::sqrt_(left.x * left.x + left.z * left.z + left.y * left.y);
     corners[0].x = upX * upScale * 0.083333336f;
     corners[0].y = upY * upScale * 0.083333336f;
     corners[0].z = upZ * upScale * 0.083333336f;
@@ -2431,7 +2431,7 @@ void Sand::InitGrain(SandGrainParticle* grain, float time) {
     float dz = grain->m_position.z - hit.z;
     float dy = grain->m_position.y - hit.y;
     float dx = grain->m_position.x - hit.x;
-    grain->m_endTime = time + sqrt(dx * dx + dy * dy + dz * dz) / sqrt(grain->m_velocity.z * grain->m_velocity.z + grain->m_velocity.y * grain->m_velocity.y + grain->m_velocity.x * grain->m_velocity.x);
+    grain->m_endTime = time + CMath::sqrt_(dx * dx + dy * dy + dz * dz) / CMath::sqrt_(grain->m_velocity.z * grain->m_velocity.z + grain->m_velocity.y * grain->m_velocity.y + grain->m_velocity.x * grain->m_velocity.x);
 }
 
 // VERIFY: 2f65fdf5 manual
@@ -2773,12 +2773,12 @@ void Mists::CreateMist(Mist* mist, uint32_t startTick) {
     float cellSize;
     float cellsPerYard;
     World::s_weather->m_grid->GetCellSpacing(&cellSize, &cellsPerYard);
-    float speed = sqrt(mist->m_velocity.x * mist->m_velocity.x + mist->m_velocity.y * mist->m_velocity.y);
+    float speed = CMath::sqrt_(mist->m_velocity.x * mist->m_velocity.x + mist->m_velocity.y * mist->m_velocity.y);
     float invSpeed = 1.0f / speed;
     float stepX = mist->m_velocity.x * invSpeed * cellSize;
     float stepY = mist->m_velocity.y * invSpeed * cellSize;
     float stepZ = cellSize * (invSpeed * 0.0f);
-    int32_t count = static_cast<int32_t>(static_cast<int64_t>(speed * life / sqrt(stepY * stepY + stepX * stepX)));
+    int32_t count = static_cast<int32_t>(static_cast<int64_t>(speed * life / CMath::sqrt_(stepY * stepY + stepX * stepX)));
     mist->m_heightCount = count;
 
     if (count >= 64) {
@@ -2977,7 +2977,7 @@ void Mists::Render() {
 
         for (uint32_t j = 0; j < 4; j++) {
             C3Vector position(corners[j].x + mist->m_position.x - CWorldScene::s_activeWorldView.x, corners[j].y + mist->m_position.y - CWorldScene::s_activeWorldView.y, mist->m_position.z + corners[j].z - CWorldScene::s_activeWorldView.z);
-            float proximity = 1.5f - sqrt(position.y * position.y + position.z * position.z + position.x * position.x) * 0.083333336f;
+            float proximity = 1.5f - CMath::sqrt_(position.y * position.y + position.z * position.z + position.x * position.x) * 0.083333336f;
 
             if (proximity < 0.0f) {
                 proximity = 0.0f;

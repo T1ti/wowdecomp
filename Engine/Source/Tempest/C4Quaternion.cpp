@@ -15,7 +15,7 @@ static const uint32_t s_nextAxis[3] = { 1, 2, 0 };
 template <uint32_t N>
 static void FromRotationMatrixImpl(float trace, C4Quaternion& q, const float* m) {
     if (trace > 0.0f) {
-        float s = sqrt(trace + 1.0f);
+        float s = CMath::sqrt_(trace + 1.0f);
         q.w = s * 0.5f;
         s = 0.5f / s;
         q.x = (m[2 * N + 1] - m[1 * N + 2]) * s;
@@ -33,7 +33,7 @@ static void FromRotationMatrixImpl(float trace, C4Quaternion& q, const float* m)
     uint32_t j = s_nextAxis[i];
     uint32_t k = s_nextAxis[j];
 
-    float s = sqrt(m[i * N + i] - m[j * N + j] - m[k * N + k] + 1.0f);
+    float s = CMath::sqrt_(m[i * N + i] - m[j * N + j] - m[k * N + k] + 1.0f);
     q[i] = s * 0.5f;
     s = 0.5f / s;
     q.w = (m[k * N + j] - m[j * N + k]) * s;
@@ -57,7 +57,7 @@ C4Quaternion::C4Quaternion(const C4QuaternionCompressed& compressed) {
     float length = this->z * this->z + this->x * this->x + this->y * this->y;
 
     if (fabs(length - 1.0f) >= 0.00000095367432f) {
-        this->w = sqrt(1.0f - length);
+        this->w = CMath::sqrt_(1.0f - length);
     } else {
         this->w = 0.0f;
     }
@@ -91,7 +91,7 @@ C4Quaternion C4Quaternion::Slerp(float t, const C4Quaternion& a, const C4Quatern
         cosine = -cosine;
     }
 
-    float sine = sqrt(fabs(1.0f - cosine * cosine));
+    float sine = CMath::sqrt_(fabs(1.0f - cosine * cosine));
 
     C4Quaternion result;
 

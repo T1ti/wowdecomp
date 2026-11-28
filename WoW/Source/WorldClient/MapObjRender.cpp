@@ -160,7 +160,7 @@ void CMapObj::SetupMapObjDefCull(C44Matrix& mat, C44Matrix& invMat, C3Vector& wo
     float lengthSq = dir.z * dir.z + dir.y * dir.y + dir.x * dir.x;
 
     if (lengthSq > 0.0001f) {
-        float scale = 1.0f / sqrtf(lengthSq);
+        float scale = 1.0f / CMath::sqrt_(lengthSq);
         dir.x *= scale;
         dir.y *= scale;
         dir.z = scale * dir.z;
@@ -786,7 +786,7 @@ void CMapObj::SetRenderModeLight() {
     CGxLight light;
     light.m_flags |= CGxLight::FLAGS::F_ENABLED;
 
-    float d = 1.0f / sqrtf(3.0f);
+    float d = 1.0f / CMath::sqrt_(3.0f);
     light.m_dir = { d, d, d };
     light.m_ambientColor = { 0.33f, 0.33f, 0.33f };
     light.m_dirColor = { 0.75f, 0.75f, 0.75f };

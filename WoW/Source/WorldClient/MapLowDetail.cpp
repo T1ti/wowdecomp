@@ -230,7 +230,7 @@ void CMapLowDetail::Load(const char* mapPath, const char* mapName) {
                 float dz = mapAreaLow->bbox.t.z - mapAreaLow->sphere.c.z;
                 float dy = mapAreaLow->bbox.t.y - mapAreaLow->sphere.c.y;
                 float dx = mapAreaLow->bbox.t.x - mapAreaLow->sphere.c.x;
-                mapAreaLow->sphere.r = sqrtf(dx * dx + dy * dy + dz * dz);
+                mapAreaLow->sphere.r = CMath::sqrt_(dx * dx + dy * dy + dz * dz);
 
                 if (next->token == SIffChunk::TOKEN_MAHO) {
                     const auto* holes = reinterpret_cast<const uint16_t*>(reinterpret_cast<const char*>(next) + 8);

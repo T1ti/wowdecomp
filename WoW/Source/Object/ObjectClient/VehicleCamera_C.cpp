@@ -537,7 +537,7 @@ void CVehicleCamera_C::ComputeSafeCurWorldPos() {
     float dx = position.x - origin.x;
     float dy = position.y - origin.y;
     float dz = camera->m_height + position.z - origin.z;
-    float length = sqrtf(dx * dx + dy * dy + dz * dz);
+    float length = CMath::sqrt_(dx * dx + dy * dy + dz * dz);
 
     if (length <= 0.0000099999997f) {
         return;

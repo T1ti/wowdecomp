@@ -1,5 +1,6 @@
 #include <cmath>
 #include "Engine/Source/Base/Coordinate.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // STATIC: 0x00AC0CB0
 static float s_aspectRatio = 4.0f / 3.0f;
@@ -18,7 +19,7 @@ static float s_aspectCompensation = 1.0f;
 void CoordinateSetAspectRatio(float aspect) {
     s_aspectRatio = aspect;
     s_aspectCompensation = aspect * 0.75f;
-    float scale = 1.0f / sqrt(aspect * aspect + 1.0f);
+    float scale = 1.0f / CMath::sqrt_(aspect * aspect + 1.0f);
     s_ddcHeightScale = scale;
     s_ddcWidthScale = aspect * scale;
 }

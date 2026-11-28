@@ -807,7 +807,7 @@ void CWorldOcclusion::AddVolume(const C3Vector* eye, const C3Vector* verts, int3
             float lengthSq = plane.n.y * plane.n.y + plane.n.z * plane.n.z + plane.n.x * plane.n.x;
 
             if (lengthSq > 0.0001f) {
-                float inv = 1.0f / sqrtf(lengthSq);
+                float inv = 1.0f / CMath::sqrt_(lengthSq);
                 plane.n.x = plane.n.x * inv;
                 plane.n.y = plane.n.y * inv;
                 plane.n.z = inv * plane.n.z;

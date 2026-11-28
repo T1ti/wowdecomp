@@ -195,7 +195,7 @@ float C3Spline::SegLength(uint32_t seg, const C44Matrix& basis) {
         float dz = cur.z - prev.z;
         prev = cur;
 
-        length = sqrt(dx * dx + dy * dy + dz * dz) + length;
+        length = CMath::sqrt_(dx * dx + dy * dy + dz * dz) + length;
         step = step + 0.05f;
     }
 
@@ -403,7 +403,7 @@ void C3Spline_Bezier3::IFrameArclength(float t, C44Matrix& frame) {
     C3Vector vel(0.0f, 0.0f, 0.0f);
     this->EvaluateDer1(seg, segT, vel);
 
-    float length = sqrt(vel.z * vel.z + vel.y * vel.y + vel.x * vel.x);
+    float length = CMath::sqrt_(vel.z * vel.z + vel.y * vel.y + vel.x * vel.x);
 
     if (!(fabs(length) < 0.01f)) {
         float inv = 1.0f / length;
@@ -419,7 +419,7 @@ void C3Spline_Bezier3::IFrameArclength(float t, C44Matrix& frame) {
     frame.b1 = frame.a0;
     frame.b2 = 0.0f;
 
-    float inv = 1.0f / sqrt(frame.b0 * frame.b0 + frame.b1 * frame.b1);
+    float inv = 1.0f / CMath::sqrt_(frame.b0 * frame.b0 + frame.b1 * frame.b1);
     frame.b0 = inv * frame.b0;
     frame.b1 = inv * frame.b1;
 
@@ -491,7 +491,7 @@ float C3Spline_CatmullRom::SegLength(uint32_t seg) {
     float dz = b.z - a.z;
     float dx = b.x - a.x;
 
-    return sqrt(dx * dx + dz * dz + dy * dy);
+    return CMath::sqrt_(dx * dx + dz * dz + dy * dy);
 }
 
 // VERIFY: 6f5dd97e manual
@@ -595,7 +595,7 @@ void C3Spline_CatmullRom::IFrameArclength(float t, C44Matrix& frame) {
     float dirSq = dir.z * dir.z + dir.y * dir.y + dir.x * dir.x;
 
     if (dirSq > 0.00000023841858f) {
-        float inv = 1.0f / sqrt(dirSq);
+        float inv = 1.0f / CMath::sqrt_(dirSq);
         dir.x = dir.x * inv;
         dir.y = dir.y * inv;
         dir.z = inv * dir.z;
@@ -608,7 +608,7 @@ void C3Spline_CatmullRom::IFrameArclength(float t, C44Matrix& frame) {
         float velSq = vel.z * vel.z + vel.y * vel.y + vel.x * vel.x;
 
         if (velSq > 0.0001f) {
-            float inv = 1.0f / sqrt(velSq);
+            float inv = 1.0f / CMath::sqrt_(velSq);
             vel.x = vel.x * inv;
             vel.y = vel.y * inv;
             vel.z = inv * vel.z;
@@ -636,7 +636,7 @@ void C3Spline_CatmullRom::IFrameArclength(float t, C44Matrix& frame) {
     float sideSq = frame.b1 * frame.b1 + frame.b0 * frame.b0;
 
     if (sideSq > 0.00000023841858f) {
-        float inv = 1.0f / sqrt(sideSq);
+        float inv = 1.0f / CMath::sqrt_(sideSq);
         frame.b0 = inv * frame.b0;
         frame.b1 = inv * frame.b1;
     }

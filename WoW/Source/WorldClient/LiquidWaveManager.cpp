@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/LiquidSystem/Liquid.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // STATIC: 0x00D31A30
 CDataAllocator Liquid::s_waveManagerAllocator(sizeof(Liquid::CWaveManager), 0x10);
@@ -75,7 +76,7 @@ void Liquid::CWaveManager::PrepareRenderTransform(const C3Vector* camPos) {
             float lengthSq = toTargetZ * toTargetZ + toTargetX * toTargetX + toTargetY * toTargetY;
 
             if (lengthSq > 0.00000023841858f) {
-                float inv = 1.0f / sqrtf(lengthSq);
+                float inv = 1.0f / CMath::sqrt_(lengthSq);
                 toTargetX = toTargetX * inv;
                 toTargetY = inv * toTargetY;
             }
@@ -92,7 +93,7 @@ void Liquid::CWaveManager::PrepareRenderTransform(const C3Vector* camPos) {
             float dirLengthSq = dirX * dirX + dirY * dirY;
 
             if (dirLengthSq > 0.00000023841858f) {
-                float inv = 1.0f / sqrtf(dirLengthSq);
+                float inv = 1.0f / CMath::sqrt_(dirLengthSq);
                 dirX = dirX * inv;
                 dirY = dirY * inv;
             }

@@ -554,7 +554,7 @@ void CMap::UpdateDoodadDefBounds(CMapDoodadDef* doodadDef) {
             float dz = doodadDef->bbox.t.z - doodadDef->bbox.b.z;
             float dy = doodadDef->bbox.t.y - doodadDef->bbox.b.y;
             float dx = doodadDef->bbox.t.x - doodadDef->bbox.b.x;
-            doodadDef->sphere.r = sqrtf(dx * dx + (dy * dy + dz * dz));
+            doodadDef->sphere.r = CMath::sqrt_(dx * dx + (dy * dy + dz * dz));
         }
 
         CM2Model* current = doodadDef->model;
@@ -576,7 +576,7 @@ void CMap::UpdateDoodadDefTransform(CMapDoodadDef* doodadDef, const C44Matrix& m
     doodadDef->position.x = matrix.d0;
     doodadDef->position.y = matrix.d1;
     doodadDef->position.z = matrix.d2;
-    doodadDef->scale = sqrtf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
+    doodadDef->scale = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
     doodadDef->mat = matrix;
     CMap::UpdateDoodadDefBounds(doodadDef);
 }

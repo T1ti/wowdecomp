@@ -1015,7 +1015,7 @@ bool CMap::GetHeightTerrain(CMapChunk* chunk, C3Vector& pos, int32_t cellX, int3
         float ny = az * bx - bz * ax;
         float nz = ax * by - ay * bx;
 
-        float scale = 1.0f / sqrtf(ny * ny + nz * nz + 0.0f * 0.0f + nx * nx);
+        float scale = 1.0f / CMath::sqrt_(ny * ny + nz * nz + 0.0f * 0.0f + nx * nx);
 
         *outHeight = chunk->topLeftCoords.z - (ny * scale * dy + nx * scale * dx - (c.z * (nz * scale) + c.y * (ny * scale) + c.x * (nx * scale))) / (nz * scale);
 

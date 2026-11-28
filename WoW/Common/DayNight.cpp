@@ -560,7 +560,7 @@ bool DayNight::LightQE::HasHigherPriority(const LightQE& a, const LightQE& b) {
     float dy = positionA.y - positionB.y;
     float dz = positionA.z - positionB.z;
 
-    if (sqrt(dx * dx + dz * dz + dy * dy) > s_lightMergeDistance) {
+    if (CMath::sqrt_(dx * dx + dz * dz + dy * dy) > s_lightMergeDistance) {
         return b.dist <= a.dist;
     }
 
@@ -1070,7 +1070,7 @@ void DayNight::BlendAreaLight(CurrentLight* dst, const LightRec* light, int32_t 
     float dx = DayNight::g_dnInfo.lightRefPos.x - light->m_gameCoords[0];
     float dy = DayNight::g_dnInfo.lightRefPos.y - light->m_gameCoords[1];
     float dz = DayNight::g_dnInfo.lightRefPos.z - light->m_gameCoords[2];
-    float distance = sqrt(dx * dx + dz * dz + dy * dy);
+    float distance = CMath::sqrt_(dx * dx + dz * dz + dy * dy);
     float weight = 1.0f;
 
     if (light->m_gameFalloff.l < distance) {
@@ -1217,7 +1217,7 @@ void DayNight::SetPlanets() {
     float cosPhi = CMath::cos_(phi);
     float x = cosPhi * sinTheta;
     float y = sinTheta * sinPhi;
-    float scale = 12.0f / sqrtf(x * x + cosTheta * cosTheta + y * y);
+    float scale = 12.0f / CMath::sqrt_(x * x + cosTheta * cosTheta + y * y);
     planets.m_sun.m_pos.x = x * scale + info.cameraPos.x;
     planets.m_sun.m_pos.y = y * scale + info.cameraPos.y;
     planets.m_sun.m_pos.z = cosTheta * scale + info.cameraPos.z;
@@ -1232,7 +1232,7 @@ void DayNight::SetPlanets() {
     cosPhi = CMath::cos_(phi);
     x = cosPhi * sinTheta;
     y = sinTheta * sinPhi;
-    scale = 12.0f / sqrtf(cosTheta * cosTheta + y * y + x * x);
+    scale = 12.0f / CMath::sqrt_(cosTheta * cosTheta + y * y + x * x);
     planets.m_moon.m_pos.x = x * scale + info.cameraPos.x;
     planets.m_moon.m_pos.y = y * scale + info.cameraPos.y;
     planets.m_moon.m_pos.z = cosTheta * scale + info.cameraPos.z;
@@ -1259,7 +1259,7 @@ void DayNight::SetPlanets() {
     cosPhi = CMath::cos_(phi);
     x = cosPhi * sinTheta;
     y = sinTheta * sinPhi;
-    scale = 12.0f / sqrtf(y * y + x * x + cosTheta * cosTheta);
+    scale = 12.0f / CMath::sqrt_(y * y + x * x + cosTheta * cosTheta);
     planets.m_moon2.m_pos.x = x * scale + info.cameraPos.x;
     planets.m_moon2.m_pos.y = y * scale + info.cameraPos.y;
     planets.m_moon2.m_pos.z = cosTheta * scale + info.cameraPos.z;
@@ -1292,14 +1292,14 @@ void DayNight::DNClouds::WorldToTexture(const C3Vector* world, C2Vector* uv) {
     dir.z = static_cast<float>(world->z - DayNight::g_dnInfo.cameraPos.z - -cos(0.7853981852531433));
 
     C3Vector up(0.0f, 0.0f, 1.0f);
-    float angle = static_cast<float>(acos((dir.x * up.x + dir.y * up.y + dir.z * up.z) / (sqrt(dir.SquaredMag()) * sqrt(up.SquaredMag()))));
+    float angle = static_cast<float>(acos((dir.x * up.x + dir.y * up.y + dir.z * up.z) / (CMath::sqrt_(dir.SquaredMag()) * CMath::sqrt_(up.SquaredMag()))));
 
     if (angle > 0.78539819f) {
         angle = 0.78539819f;
     }
 
     float radius = angle * 1.2732395f * 0.5f;
-    float length = sqrtf(dir.x * dir.x + dir.y * dir.y);
+    float length = CMath::sqrt_(dir.x * dir.x + dir.y * dir.y);
     float nx;
     float ny;
 
@@ -2864,7 +2864,7 @@ void DayNight::DNGlare::Update(float deltaSec) {
     float dx = this->m_position.x - DayNight::g_dnInfo.cameraPos.x;
     float dy = this->m_position.y - DayNight::g_dnInfo.cameraPos.y;
     float dz = this->m_position.z - DayNight::g_dnInfo.cameraPos.z;
-    float length = sqrt(dy * dy + dz * dz + dx * dx);
+    float length = CMath::sqrt_(dy * dy + dz * dz + dx * dx);
     float dirX = dx * (1.0f / length);
     float dirY = dy * (1.0f / length);
     float dirZ = (1.0f / length) * dz;

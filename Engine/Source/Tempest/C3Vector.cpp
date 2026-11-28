@@ -67,7 +67,7 @@ C3Vector C3Vector::operator-() const {
 // VERIFY: 681282c6 manual
 // OFFSET: 0x004C3420
 void C3Vector::Normalize() {
-    float scale = 1.0f / sqrt(this->z * this->z + this->y * this->y + this->x * this->x);
+    float scale = 1.0f / CMath::sqrt_(this->z * this->z + this->y * this->y + this->x * this->x);
     this->x = this->x * scale;
     this->y = this->y * scale;
     this->z = scale * this->z;
@@ -98,7 +98,7 @@ void C3Vector::NormalizeSafe() {
     float length = this->z * this->z + this->y * this->y + this->x * this->x;
 
     if (length > 0.00000023841858f) {
-        float scale = 1.0f / sqrt(length);
+        float scale = CMath::sqrtinv_(length);
         this->x = this->x * scale;
         this->y = scale * this->y;
         this->z = scale * this->z;
@@ -175,7 +175,7 @@ C3Vector::EAxis C3Vector::MajorAxis() const {
 
 // INLINED
 float C3Vector::Mag() const {
-    return sqrtf(this->SquaredMag());
+    return CMath::sqrt_(this->SquaredMag());
 }
 
 // VERIFY: 8564aa4a manual
@@ -221,7 +221,7 @@ float C3Vector::Distance(const C3Vector& a, const C3Vector& b) {
     float dy = a.y - b.y;
     float dz = a.z - b.z;
     float dx = a.x - b.x;
-    return sqrt(dx * dx + dz * dz + dy * dy);
+    return CMath::sqrt_(dx * dx + dz * dz + dy * dy);
 }
 
 // VERIFY: 9db61a8f auto

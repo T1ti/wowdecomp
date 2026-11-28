@@ -14,6 +14,7 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Tempest/C2Vector.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 struct W32JoystickRange {
     /* 0000 */ LONG m_min;
@@ -470,7 +471,7 @@ static void PollJoystick(uint32_t index, BOOL active) {
         if (xAxis >= 0 && yAxis >= 0) {
             float x = ((static_cast<float>(values[xAxis]) - joystick->m_ranges[xAxis].m_min) / (joystick->m_ranges[xAxis].m_max - joystick->m_ranges[xAxis].m_min) - 0.5f) * 2.0f;
             float y = ((static_cast<float>(values[yAxis]) - joystick->m_ranges[yAxis].m_min) / (joystick->m_ranges[yAxis].m_max - joystick->m_ranges[yAxis].m_min) - 0.5f) * 2.0f;
-            float length = sqrtf(y * y + x * x);
+            float length = CMath::sqrt_(y * y + x * x);
 
             if (length <= 0.15f) {
                 axes[xAxis] = 0;

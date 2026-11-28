@@ -10,6 +10,7 @@
 #include "WoW/Source/Game/GameTime.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
 #include "WoW/Source/SoundInterface/SoundInterface2Internal.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // STATIC: 0x00AC390C
 static uint32_t s_nextAdvancedId = 1;
@@ -254,7 +255,7 @@ void SI2::UpdateDucking(int32_t elapsed) {
                 float dx = listener.x - sound->m_position.x;
                 float dy = listener.y - sound->m_position.y;
                 float dz = listener.z - sound->m_position.z;
-                float distance = sqrt(dz * dz + dy * dy + dx * dx);
+                float distance = CMath::sqrt_(dz * dz + dy * dy + dx * dx);
                 node->m_distance = distance;
 
                 if (atOrigin || distance < sound->m_innerRadiusOfInfluence || (distance < sound->m_outerRadiusOfInfluence && sound->m_inRange)) {
@@ -389,7 +390,7 @@ int32_t SI2::UpdateAdvancedSounds(const void* data, void* param) {
                     float level;
 
                     if (advanced->m_innerRadius2d * advanced->m_innerRadius2d < distanceSq) {
-                        level = node->m_sound->m_outerRadius2d * node->m_sound->m_outerRadius2d < distanceSq ? 1.0f : (sqrt(distanceSq) - node->m_sound->m_innerRadius2d) / (node->m_sound->m_outerRadius2d - node->m_sound->m_innerRadius2d);
+                        level = node->m_sound->m_outerRadius2d * node->m_sound->m_outerRadius2d < distanceSq ? 1.0f : (CMath::sqrt_(distanceSq) - node->m_sound->m_innerRadius2d) / (node->m_sound->m_outerRadius2d - node->m_sound->m_innerRadius2d);
                     } else {
                         level = 0.0f;
                     }

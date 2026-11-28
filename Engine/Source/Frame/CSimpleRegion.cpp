@@ -10,6 +10,7 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include <cmath>
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // VERIFY: 8fb2cb5e auto
 // OFFSET: 0x00482BD0
@@ -458,7 +459,7 @@ static void GetOriginOffset(FRAMEPOINT origin, const C3Vector* positions, const 
         float length = direction.y * direction.y + direction.x * direction.x;
 
         if (length > 0.00000023841858f) {
-            float scale = 1.0f / sqrt(length);
+            float scale = 1.0f / CMath::sqrt_(length);
             direction.x = direction.x * scale;
             direction.y = direction.y * scale;
         }

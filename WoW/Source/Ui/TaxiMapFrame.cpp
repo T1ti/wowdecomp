@@ -27,6 +27,7 @@
 #include "Engine/Source/lua-5.1/src/lua.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/Frame/CSimpleTexture.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // STATIC: 0x00C0D7E0
 CTexture* CGTaxiMap::m_mapTexture;
@@ -370,7 +371,7 @@ float CGTaxiMap::CalculateAccurateDistance(uint32_t index, uint32_t parent) {
         float y;
         WorldMapTransformPosition(node->m_continentID, node->m_loc[0], node->m_loc[1], &mapID, &x, &y, &dungeonMapID);
         float z = node->m_loc[2];
-        distance = sqrt((y - prevY) * (y - prevY) + (z - prevZ) * (z - prevZ) + (x - prevX) * (x - prevX)) + distance;
+        distance = CMath::sqrt_((y - prevY) * (y - prevY) + (z - prevZ) * (z - prevZ) + (x - prevX) * (x - prevX)) + distance;
     }
 
     return distance;

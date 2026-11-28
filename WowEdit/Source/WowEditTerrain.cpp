@@ -19,6 +19,7 @@
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WowEdit/Source/WowEditShaders.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // See WowEditTerrain.h.
 
@@ -111,7 +112,7 @@ static void UpdateBrushTexture(EGxTexCommand command, uint32_t width, uint32_t h
             // Position from the center, 1 at the texture's edge (the brush radius), at the texel center.
             float dx = (static_cast<float>(x) + 0.5f) * texel - 1.0f;
             float dy = (static_cast<float>(y) + 0.5f) * texel - 1.0f;
-            float r = sqrtf(dx * dx + dy * dy);
+            float r = CMath::sqrt_(dx * dx + dy * dy);
 
             // The ring band, its edges smoothed over a texel.
             float band = Ramp(r, BRUSH_RING_INNER - texel, BRUSH_RING_INNER) * (1.0f - Ramp(r, BRUSH_RING_OUTER, BRUSH_RING_OUTER + texel));

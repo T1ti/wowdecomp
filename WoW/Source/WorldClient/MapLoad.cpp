@@ -520,7 +520,7 @@ CMapObjDef* CMap::CreateMapObjDef(char* fileName, SMMapObjDef* mapObjectDef, C3V
     float dz = mapObjDef->bbox.t.z - mapObjDef->sphere.c.z;
     float dy = mapObjDef->bbox.t.y - mapObjDef->sphere.c.y;
     float dx = mapObjDef->bbox.t.x - mapObjDef->sphere.c.x;
-    mapObjDef->sphere.r = sqrtf(dx * dx + dy * dy + dz * dz);
+    mapObjDef->sphere.r = CMath::sqrt_(dx * dx + dy * dy + dz * dz);
 
     mapObjDef->lightsArray.m_count = 0;
     mapObjDef->mapObj = CMapObj::Create(fileName);
@@ -610,7 +610,7 @@ void CMap::LoadWdt() {
             float dz = mapObjDef->bbox.t.z - mapObjDef->sphere.c.z;
             float dy = mapObjDef->bbox.t.y - mapObjDef->sphere.c.y;
             float dx = mapObjDef->bbox.t.x - mapObjDef->sphere.c.x;
-            mapObjDef->sphere.r = sqrtf(dx * dx + dy * dy + dz * dz);
+            mapObjDef->sphere.r = CMath::sqrt_(dx * dx + dy * dy + dz * dz);
 
             mapObjDef->lightsArray.m_count = 0;
             mapObjDef->mapObj = CMapObj::Create(fileName);

@@ -7,6 +7,7 @@
 #include "Engine/Source/Tempest/CRect.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include <cmath>
+#include "Engine/Source/Tempest/CMath.h"
 
 // VERIFY: fbf6cda8 auto
 // OFFSET: 0x005FEE70
@@ -114,7 +115,7 @@ static void FaceDirection(const C3Vector& direction, C3Vector& right, C3Vector& 
         right.y = forward.x;
         right.z = 0.0f;
 
-        float scale = 1.0f / sqrt(right.x * right.x + right.y * right.y);
+        float scale = 1.0f / CMath::sqrt_(right.x * right.x + right.y * right.y);
         right.x *= scale;
         right.y *= scale;
     }
@@ -158,7 +159,7 @@ static void FaceDirectionWithRoll(const C3Vector& direction, const C3Vector& upH
     } else {
         right = C3Vector(upHint.y * forward.z - upHint.z * forward.y, upHint.z * forward.x - upHint.x * forward.z, upHint.x * forward.y - forward.x * upHint.y);
 
-        float scale = 1.0f / sqrt(right.x * right.x + right.z * right.z + right.y * right.y);
+        float scale = 1.0f / CMath::sqrt_(right.x * right.x + right.z * right.z + right.y * right.y);
         right.x *= scale;
         right.y *= scale;
         right.z *= scale;

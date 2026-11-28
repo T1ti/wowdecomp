@@ -1343,7 +1343,7 @@ void CMovement_C::Launch(const C2Vector& direction, float speed, float verticalS
         float lengthSq = this->m_moveDir2D.y * this->m_moveDir2D.y + this->m_moveDir2D.x * this->m_moveDir2D.x;
 
         if (lengthSq > 2.3841858e-7f) {
-            float scale = 1.0f / sqrt(lengthSq);
+            float scale = 1.0f / CMath::sqrt_(lengthSq);
             this->m_moveDir2D.x = this->m_moveDir2D.x * scale;
             this->m_moveDir2D.y = scale * this->m_moveDir2D.y;
         }

@@ -34,6 +34,7 @@
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/ConsoleBase/Types.h"
+#include "Engine/Source/Tempest/CMath.h"
 // STATIC: 0x00D380A0
 uint32_t s_nameMask;
 
@@ -322,7 +323,7 @@ static uint8_t PlayerNameIconAlpha(const C3Vector& position) {
     float dy = position.y - camera->m_position.y;
     float dz = position.z - camera->m_position.z;
     float dx = position.x - camera->m_position.x;
-    float distance = sqrtf(dx * dx + dz * dz + dy * dy);
+    float distance = CMath::sqrt_(dx * dx + dz * dz + dy * dy);
 
     if (distance >= ICON_FADE_FAR_DIST) {
         return ICON_ALPHA_MAX;

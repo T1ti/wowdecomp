@@ -2,6 +2,7 @@
 #include <cmath>
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // VERIFY: cbd89f17 auto
 // OFFSET: 0x0076BD50
@@ -65,7 +66,7 @@ float SpellUtils_ComputeMissileTrajectoryTravelTime(float pitch, float speed, co
     float horizontal = cos(pitch) * speed;
 
     if (horizontal > 0.0001f) {
-        return sqrt(delta->y * delta->y + delta->x * delta->x) / horizontal;
+        return CMath::sqrt_(delta->y * delta->y + delta->x * delta->x) / horizontal;
     }
 
     if (speed <= 0.0001f) {
@@ -83,7 +84,7 @@ float SpellUtils_ComputeMissileTrajectoryTravelTime(float pitch, float speed, co
         return -1.0f;
     }
 
-    float root = sqrt(discriminant);
+    float root = CMath::sqrt_(discriminant);
     float scale = -1.0f / gravity;
     float first = (root - vertical) * scale;
     float second = scale * (-vertical - root);
@@ -100,7 +101,7 @@ float SpellUtils_ComputeMissileTrajectoryTravelTime(float pitch, float speed, co
 int32_t SpellUtils_ComputeMissileTrajectory(float pitch, const C3Vector* delta, float gravity, float* speed, float* time, C3Vector* velocity) {
     float c = cos(pitch);
     float s = sin(pitch);
-    float horizontal = sqrt(delta->y * delta->y + delta->x * delta->x);
+    float horizontal = CMath::sqrt_(delta->y * delta->y + delta->x * delta->x);
 
     if (fabs(c) < 0.0001f || fabs(horizontal) < 0.0001f || fabs(gravity) < 0.0001f) {
         return 1;
@@ -113,7 +114,7 @@ int32_t SpellUtils_ComputeMissileTrajectory(float pitch, const C3Vector* delta, 
         return 0;
     }
 
-    float t = sqrt(squared);
+    float t = CMath::sqrt_(squared);
     *time = t;
     float v = 1.0f / c * (horizontal / t);
     *speed = v;

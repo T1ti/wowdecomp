@@ -249,7 +249,7 @@ static int32_t ExtrudeTriangle(const C3Vector* vertices, const uint8_t* indices,
             return 0;
         }
 
-        float scale = 1.0f / sqrt(lengthSq);
+        float scale = 1.0f / CMath::sqrt_(lengthSq);
         C4Plane& plane = planes[i];
         plane.n.x = nx * scale;
         plane.n.y = ny * scale;
@@ -296,7 +296,7 @@ static int32_t ComputeDistanceToMoveImpl(const C3Vector* vertices, const C3Vecto
             return 0;
         }
 
-        float scale = 1.0f / sqrt(lengthSq);
+        float scale = 1.0f / CMath::sqrt_(lengthSq);
         C4Plane& plane = planes[i];
         plane.n.x = nx * scale;
         plane.n.y = ny * scale;
@@ -742,7 +742,7 @@ void CMovement_C::MoveSplineMoverWithoutCollision(const C3Vector& position, uint
     float lengthSq = dz * dz + dy * dy + dx * dx;
 
     if (lengthSq > 0.00000023841858f) {
-        float scale = 1.0f / sqrt(lengthSq);
+        float scale = 1.0f / CMath::sqrt_(lengthSq);
         dx = dx * scale;
         dy = dy * scale;
         dz = dz * scale;
@@ -753,7 +753,7 @@ void CMovement_C::MoveSplineMoverWithoutCollision(const C3Vector& position, uint
     float lengthSq2D = py * py + dy * dy;
 
     if (lengthSq2D > 0.00000023841858f) {
-        float scale = 1.0f / sqrt(lengthSq2D);
+        float scale = 1.0f / CMath::sqrt_(lengthSq2D);
         px = scale * dy;
         py = scale * py;
     }
@@ -779,7 +779,7 @@ static void ComputeSteepSurfacePushNormalHelper(uint32_t facet, const C3Vector& 
         float ex = v.x - w.x;
         float ey = v.y - w.y;
         float ez = v.z - w.z;
-        float length = sqrt(ez * ez + ey * ey + ex * ex);
+        float length = CMath::sqrt_(ez * ez + ey * ey + ex * ex);
 
         if (fabs(length) < 0.00000023841858f) {
             continue;
@@ -882,7 +882,7 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
     float lengthSq = edge.y * edge.y + edge.z * edge.z + edge.x * edge.x;
 
     if (lengthSq > 0.00000023841858f) {
-        float scale = 1.0f / sqrt(lengthSq);
+        float scale = 1.0f / CMath::sqrt_(lengthSq);
         edge.x = edge.x * scale;
         edge.y = edge.y * scale;
         edge.z = edge.z * scale;
@@ -898,7 +898,7 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
     lengthSq = edge1.z * edge1.z + edge1.y * edge1.y + edge1.x * edge1.x;
 
     if (lengthSq > 0.00000023841858f) {
-        float scale = 1.0f / sqrt(lengthSq);
+        float scale = 1.0f / CMath::sqrt_(lengthSq);
         edge1.x = edge1.x * scale;
         edge1.y = edge1.y * scale;
         edge1.z = scale * edge1.z;
@@ -919,7 +919,7 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
     lengthSq = edge2.y * edge2.y + edge2.z * edge2.z + edge2.x * edge2.x;
 
     if (lengthSq > 0.00000023841858f) {
-        float scale = 1.0f / sqrt(lengthSq);
+        float scale = 1.0f / CMath::sqrt_(lengthSq);
         edge2.x = edge2.x * scale;
         edge2.y = edge2.y * scale;
         edge2.z = scale * edge2.z;
@@ -1084,7 +1084,7 @@ C3Vector CMovement_C::CalcRunWalkBlockingObstaclePush(const C3Vector& move, floa
     float lengthSq = direction.y * direction.y + direction.x * direction.x;
 
     if (lengthSq > 0.00000023841858f) {
-        float scale = 1.0f / sqrt(lengthSq);
+        float scale = 1.0f / CMath::sqrt_(lengthSq);
         direction.x = direction.x * scale;
         direction.y = direction.y * scale;
     }
@@ -1103,7 +1103,7 @@ C3Vector CMovement_C::CalcRunWalkBlockingObstaclePush(const C3Vector& move, floa
     float totalSq = totalY * totalY + totalX * totalX;
 
     if (maxDistance * maxDistance < totalSq) {
-        float scale = maxDistance / sqrt(totalSq);
+        float scale = maxDistance / CMath::sqrt_(totalSq);
         resultX = totalX * scale - moveX;
         resultY = totalY * scale - moveY;
     }
@@ -1194,7 +1194,7 @@ C3Vector CMovement_C::GetSteepSurfacePushNormal(uint32_t facet, const C4Plane* p
         float x = planes[1].n.z * planes[0].n.y - planes[0].n.z * planes[1].n.y;
         float y = planes[1].n.x * planes[0].n.z - planes[0].n.x * planes[1].n.z;
         float z = planes[0].n.x * planes[1].n.y - planes[1].n.x * planes[0].n.y;
-        float scale = 1.0f / sqrt(y * y + x * x + z * z);
+        float scale = 1.0f / CMath::sqrt_(y * y + x * x + z * z);
         C3Vector direction(x * scale, y * scale, z * scale);
         const CFacet& data = s_moveFacets.facets.m_data[facet];
 
@@ -1204,7 +1204,7 @@ C3Vector CMovement_C::GetSteepSurfacePushNormal(uint32_t facet, const C4Plane* p
             C3Vector edge;
             ComputeSteepSurfacePushNormalHelper(facet, direction, edge, point);
             C3Vector normal = C3Vector::Cross(direction, edge);
-            float length = sqrt(normal.y * normal.y + normal.z * normal.z + normal.x * normal.x);
+            float length = CMath::sqrt_(normal.y * normal.y + normal.z * normal.z + normal.x * normal.x);
 
             if (fequal(length, 0.0f)) {
                 return -planes[0].n;
@@ -1241,7 +1241,7 @@ C2Vector CMovement_C::CalcFallObstaclePush(const C3Vector& direction, float dist
     float lengthSq = push.y * push.y + push.x * push.x;
 
     if (lengthSq > 0.00000023841858f) {
-        float scale = 1.0f / sqrt(lengthSq);
+        float scale = 1.0f / CMath::sqrt_(lengthSq);
         push.x = push.x * scale;
         push.y = push.y * scale;
     }
@@ -1260,7 +1260,7 @@ float CMovement_C::GetTimeJustFallen(float elapsed, float timeFallen, C3Vector* 
 
     if (speed > 9.5367432e-7f) {
         C2Vector move2D(*move);
-        moveTime = sqrt(move2D.x * move2D.x + move2D.y * move2D.y) / speed * elapsed;
+        moveTime = CMath::sqrt_(move2D.x * move2D.x + move2D.y * move2D.y) / speed * elapsed;
     }
 
     float fallTime = this->CalcTimeFallen(this->m_fallStartZ - this->m_position.z - move->z, impact);
@@ -1334,7 +1334,7 @@ static C3Vector __stdcall GetGroundNormal(const C4Plane* planes, uint32_t count)
     float x = inverse * sum.x;
     float y = sum.y * inverse;
     float z = inverse * sum.z;
-    float scale = 1.0f / sqrt(z * z + y * y + x * x);
+    float scale = 1.0f / CMath::sqrt_(z * z + y * y + x * x);
     return C3Vector(x * scale, y * scale, z * scale);
 }
 
@@ -1918,7 +1918,7 @@ uint32_t CMovement_C::Swim(uint32_t time, uint32_t elapsed, float distance, C3Ve
             float y = facet.plane.n.y * push + direction.y * left;
             float z = facet.plane.n.z * push + left * direction.z;
             direction = C3Vector(x, y, z);
-            remaining = sqrt(y * y + z * z + x * x);
+            remaining = CMath::sqrt_(y * y + z * z + x * x);
 
             if (fabs(remaining) < 0.00000095367432f) {
                 goto anchors;
@@ -2020,8 +2020,8 @@ uint32_t CMovement_C::FallDown(uint32_t time, uint32_t elapsed, C3Vector move, B
     C2Vector savedDir2D = this->m_moveDir2D;
     C3Vector savedDir = this->m_moveDir;
     int32_t landed = 0;
-    float length = sqrt(move.y * move.y + move.x * move.x + move.z * move.z);
-    float length2D = sqrt(move2D.y * move2D.y + move2D.x * move2D.x);
+    float length = CMath::sqrt_(move.y * move.y + move.x * move.x + move.z * move.z);
+    float length2D = CMath::sqrt_(move2D.y * move2D.y + move2D.x * move2D.x);
     float savedSpeed = this->m_currentSpeed;
     float vertical = fabs(move.z);
     C2Vector start(this->m_position);
@@ -2116,7 +2116,7 @@ uint32_t CMovement_C::FallDown(uint32_t time, uint32_t elapsed, C3Vector move, B
             }
 
             move2D = C2Vector(move);
-            length2D = sqrt(move2D.y * move2D.y + move2D.x * move2D.x);
+            length2D = CMath::sqrt_(move2D.y * move2D.y + move2D.x * move2D.x);
 
             if (fabs(length2D) < 0.00000095367432f) {
                 this->m_currentSpeed = 0.0f;
@@ -2134,7 +2134,7 @@ uint32_t CMovement_C::FallDown(uint32_t time, uint32_t elapsed, C3Vector move, B
 
             iterations++;
             this->m_moveDir2D = move2D;
-            length = sqrt(move.y * move.y + move.x * move.x + move.z * move.z);
+            length = CMath::sqrt_(move.y * move.y + move.x * move.x + move.z * move.z);
             this->m_moveDir = C3Vector(this->m_moveDir2D.x, this->m_moveDir2D.y, 0.0f);
         }
     }
@@ -2209,7 +2209,7 @@ uint32_t CMovement_C::Fall(uint32_t time, uint32_t timeIncrement, float distance
     float fallen = this->RelDistanceFallen(timeIncrement + this->m_fallTimeMs);
     C3Vector move(direction.x * distance, distance * direction.y, -fallen);
 
-    if (fabs(sqrt(move.y * move.y + move.z * move.z + move.x * move.x)) < 0.00000023841858f) {
+    if (fabs(CMath::sqrt_(move.y * move.y + move.z * move.z + move.x * move.x)) < 0.00000023841858f) {
         this->m_fallTimeMs += timeIncrement;
         return timeIncrement;
     }
@@ -2235,7 +2235,7 @@ uint32_t CMovement_C::Fall(uint32_t time, uint32_t timeIncrement, float distance
 // VERIFY: 1467b615 auto
 // OFFSET: 0x007619C0
 int32_t CMovement_C::WillPassObstacle(const C2Vector& direction, const C3Vector& position, float height) {
-    uint32_t time = static_cast<uint32_t>(sqrt((height + height) * 0.051837362f) * 1000.0f);
+    uint32_t time = static_cast<uint32_t>(CMath::sqrt_((height + height) * 0.051837362f) * 1000.0f);
     MoveState state;
     this->SaveMoveState(state);
     this->StartFalling(0.0f);
@@ -2253,7 +2253,7 @@ int32_t CMovement_C::WillPassObstacle(const C2Vector& direction, const C3Vector&
     C2Vector to(this->m_position);
     float dx = to.x - from.x;
     float dy = to.y - from.y;
-    float length = sqrt(dy * dy + dx * dx);
+    float length = CMath::sqrt_(dy * dy + dx * dx);
     return length >= this->m_collisionRadius && dx * (1.0f / length) * direction.x + dy * (1.0f / length) * direction.y > 0.98480773f;
 }
 
@@ -2280,7 +2280,7 @@ int32_t CMovement_C::AttemptStepUp(const C2Vector& direction, C3Vector normal) {
     float moveDist;
 
     if (normal.z <= 0.64278764f && normal.z >= 0.0f) {
-        float scale = 1.0f / sqrt(normal.x * normal.x + normal.y * normal.y);
+        float scale = 1.0f / CMath::sqrt_(normal.x * normal.x + normal.y * normal.y);
         move.x = -(normal.x * scale);
         move.y = -(normal.y * scale);
         C3Vector probe(move.x, move.y, 0.0f);
@@ -2331,7 +2331,7 @@ int32_t CMovement_C::AttemptStepUp(const C2Vector& direction, C3Vector normal) {
         C3Vector moveDir(move.x, move.y, 0.0f);
         C3Vector push = this->CalcRunWalkWalkableObstaclePush(moveDir, &remaining, s_moveFacets.facets.m_data[facetIndex].plane.n, hasBox, boxNormal);
         C3Vector slide(move.x * remaining + push.x, remaining * move.y + push.y, push.z);
-        float length = sqrt(slide.x * slide.x + slide.y * slide.y + push.z * push.z);
+        float length = CMath::sqrt_(slide.x * slide.x + slide.y * slide.y + push.z * push.z);
 
         if (fnotequal(length, 0.0f)) {
             slide /= length;
@@ -2343,7 +2343,7 @@ int32_t CMovement_C::AttemptStepUp(const C2Vector& direction, C3Vector normal) {
 
             slide *= slideDist;
             C2Vector flat(slide);
-            moveDist = sqrt(flat.y * flat.y + flat.x * flat.x) + moveDist;
+            moveDist = CMath::sqrt_(flat.y * flat.y + flat.x * flat.x) + moveDist;
             this->m_position += slide;
             upDist = slide.z + upDist;
         }
@@ -2492,7 +2492,7 @@ uint32_t CMovement_C::TraceSurface(uint32_t time, uint32_t elapsed, float distan
             float timeStep = moveDist / remaining * timeLeft;
             remaining = remaining - moveDist;
             C2Vector flat(step);
-            length2D = length2D - sqrt(flat.y * flat.y + flat.x * flat.x);
+            length2D = length2D - CMath::sqrt_(flat.y * flat.y + flat.x * flat.x);
 
             if (timeStep < 1.0f) {
                 if (++stuck > 5) {
@@ -2559,7 +2559,7 @@ uint32_t CMovement_C::TraceSurface(uint32_t time, uint32_t elapsed, float distan
 
             C3Vector next(moveDir.x * remaining + push.x, moveDir.y * remaining + push.y, remaining * moveDir.z + push.z);
             moveDir = next;
-            remaining = sqrt(next.y * next.y + next.z * next.z + next.x * next.x);
+            remaining = CMath::sqrt_(next.y * next.y + next.z * next.z + next.x * next.x);
 
             if (remaining < 0.001f) {
                 moved = 1;
@@ -2572,7 +2572,7 @@ uint32_t CMovement_C::TraceSurface(uint32_t time, uint32_t elapsed, float distan
             moveDir.y = moveDir.y * scale;
             moveDir.z = scale * moveDir.z;
             float previous = length2D;
-            length2D = sqrt(dir2D.y * dir2D.y + dir2D.x * dir2D.x);
+            length2D = CMath::sqrt_(dir2D.y * dir2D.y + dir2D.x * dir2D.x);
 
             if (fabs(length2D) >= 0.00000023841858f) {
                 float inverse = 1.0f / length2D;
@@ -2672,7 +2672,7 @@ uint32_t CMovement_C::HoverMove(uint32_t time, uint32_t elapsed, float distance,
     }
 
     mz = mz + climb;
-    distance = sqrt(my * my + mx * mx + mz * mz);
+    distance = CMath::sqrt_(my * my + mx * mx + mz * mz);
 
     if (fabs(distance) >= 0.00000023841858f) {
         float scale = 1.0f / distance;
@@ -2748,7 +2748,7 @@ uint32_t CMovement_C::HoverMove(uint32_t time, uint32_t elapsed, float distance,
                 float p = (-facet.plane.n.y * direction.y + -facet.plane.n.z * direction.z + -facet.plane.n.x * direction.x) * left + 0.001f;
                 push = C3Vector(facet.plane.n.x * p, facet.plane.n.y * p, p * facet.plane.n.z);
             } else {
-                push = this->CalcRunWalkBlockingObstaclePush(direction, left, sqrt(slide.y * slide.y + slide.x * slide.x), normal);
+                push = this->CalcRunWalkBlockingObstaclePush(direction, left, CMath::sqrt_(slide.y * slide.y + slide.x * slide.x), normal);
             }
 
             moved = 1;
@@ -2756,7 +2756,7 @@ uint32_t CMovement_C::HoverMove(uint32_t time, uint32_t elapsed, float distance,
             float y = slide.y + push.y;
             float z = slide.z + push.z;
             direction = C3Vector(x, y, z);
-            distance = sqrt(y * y + z * z + x * x);
+            distance = CMath::sqrt_(y * y + z * z + x * x);
 
             if (fabs(distance) < 0.00000095367432f) {
                 goto anchors;
@@ -2802,7 +2802,7 @@ uint32_t CMovement_C::CollideRequestMove(uint32_t time, uint32_t timeElapsed, C3
     }
 
     float vertical = this->CanCollideWhileFlying() ? move.z : 0.0f;
-    float length = sqrt(move.y * move.y + move.x * move.x + vertical * vertical);
+    float length = CMath::sqrt_(move.y * move.y + move.x * move.x + vertical * vertical);
     float speed = length / (timeElapsed * 0.001f);
     C3Vector direction;
 

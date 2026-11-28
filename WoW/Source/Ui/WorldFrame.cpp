@@ -96,6 +96,7 @@
 #include "WoW/Source/Ui/SpellBookFrame.h"
 #include "Engine/Source/ShaderEffect/Types.h"
 #include "WoW/Source/DebugFeatures.h"
+#include "Engine/Source/Tempest/CMath.h"
 
 // STATIC: 0x009F9864
 static const CURSORMODE s_skinCursorModes[2] = { SKIN_ALLIANCE_CURSOR, SKIN_HORDE_CURSOR };
@@ -1078,7 +1079,7 @@ uint64_t CGWorldFrame::FindClosestModel(const C3Vector& start, const C3Vector& e
     }
 
     C3Vector delta = viewEnd - viewStart;
-    float hitDistance = sqrt(delta.SquaredMag()) * t;
+    float hitDistance = CMath::sqrt_(delta.SquaredMag()) * t;
     hit->distance = hitDistance;
     *distance = hitDistance;
     return hit->guid.m_guid;
@@ -1101,7 +1102,7 @@ int32_t CGWorldFrame::HitTest(const C3Vector& start, const C3Vector& end, uint32
     float length = direction.SquaredMag();
 
     if (fabs(length) >= 0.00000023841858f) {
-        length = sqrt(length);
+        length = CMath::sqrt_(length);
         float inverse = 1.0f / length;
         direction.x *= inverse;
         direction.y *= inverse;
@@ -1611,7 +1612,7 @@ void CGWorldFrame::UpdateDayNight(float deltaSec) {
     info->cameraPos = this->m_camera->m_position;
     info->cameraDir = this->m_camera->Forward();
 
-    float scale = 1.0f / sqrtf(info->cameraDir.z * info->cameraDir.z + info->cameraDir.y * info->cameraDir.y + info->cameraDir.x * info->cameraDir.x);
+    float scale = 1.0f / CMath::sqrt_(info->cameraDir.z * info->cameraDir.z + info->cameraDir.y * info->cameraDir.y + info->cameraDir.x * info->cameraDir.x);
     info->cameraDir.x = info->cameraDir.x * scale;
     info->cameraDir.y = info->cameraDir.y * scale;
     info->cameraDir.z = scale * info->cameraDir.z;

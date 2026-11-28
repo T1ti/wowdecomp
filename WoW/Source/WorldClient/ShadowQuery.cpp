@@ -151,7 +151,7 @@ void CShadowQuery::Update() {
         z = -1.2f;
     }
 
-    float inv = 1.0f / std::sqrt(direction.y * direction.y + direction.x * direction.x + z * z);
+    float inv = 1.0f / CMath::sqrt_(direction.y * direction.y + direction.x * direction.x + z * z);
     direction.x = direction.x * inv;
     direction.y = direction.y * inv;
     direction.z = z * inv;

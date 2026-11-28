@@ -277,7 +277,7 @@ void CWorldScene::RenderStreamingRequestDecal(CM2Model* model, const CAaBox* box
     local.t.y = halfY;
     local.t.z = box->t.z;
     C44Matrix transform = model->m_worldTransform;
-    float modelScale = sqrt(transform.a0 * transform.a0 + transform.a1 * transform.a1 + transform.a2 * transform.a2);
+    float modelScale = CMath::sqrt_(transform.a0 * transform.a0 + transform.a1 * transform.a1 + transform.a2 * transform.a2);
     local *= modelScale;
     local.b.Minimize(C3Vector(5.0f, 5.0f, 5.0f));
     local.b.Maximize(C3Vector(-5.0f, -5.0f, -5.0f));
