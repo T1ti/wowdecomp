@@ -1,6 +1,7 @@
 #include "Rain.h"
 #include <cmath>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Base/Handle.h"
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/Gx/CGxDevice/CGxShader.h"
@@ -36,14 +37,15 @@ const char* const RainPatterParticleBuffer::s_packetName = ".?AU?$Packet@UPatter
 
 // VERIFY: f932ffe5 manual
 // OFFSET: 0x007840B0
-void Rain::SetStormIntensity(float intensity) {
+void Rain::SetStormIntensity(float percent) {
+    STORM_ASSERT(percent >= 0.0f && percent <= 1.0f);
     uint8_t useShaders = this->m_useWeatherShaders;
-    this->m_intensity = intensity;
+    this->m_intensity = percent;
     float rate = useShaders ? 35000.0f : 6500.0f;
-    this->m_particlesPerFrame = s_weatherDensity * rate * intensity;
+    this->m_particlesPerFrame = s_weatherDensity * rate * percent;
     this->m_maxBuildTime = rate * 0.00016276042f;
     float mistRate = useShaders ? 38.0f : 18.0f;
-    float excess = intensity - 0.5f;
+    float excess = percent - 0.5f;
     float scale = excess >= 0.0f ? s_weatherDensity * (excess + excess) : s_weatherDensity * (0.0f + 0.0f);
     this->m_mists.m_spawnRate = mistRate * scale;
 }

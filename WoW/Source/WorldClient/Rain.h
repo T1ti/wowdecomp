@@ -217,7 +217,7 @@ class Rain {
     void RenderDropPacketsSW();
     void RenderPatterPackets();
     void RenderPatterPacketsSW();
-    void SetStormIntensity(float intensity);
+    void SetStormIntensity(float percent);
     void UpdatePacket(Packet<RainParticleBuffer>* packet, Packet<RainPatterParticleBuffer>* patter, float count);
     void UpdatePackets();
 };
