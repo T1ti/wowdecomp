@@ -969,10 +969,16 @@ void ClientServices::LoginServerStatus(LOGIN_STATE state, LOGIN_RESULT result, c
     CVar::DeleteAccountCVars();
 }
 
+// INLINED
+inline void CommandManager::InternalSend(CDataStore* msg) {
+    STORM_ASSERT(this->m_rc);
+    this->m_rc->Send(msg);
+}
+
 // VERIFY: c43cea73 manual
 // OFFSET: 0x00406F40
 void ClientServices::SendPacket(CDataStore* msg) {
-    StaticSingleton<CommandManager>::Instance()->m_connection->Send(msg);
+    StaticSingleton<CommandManager>::Instance()->InternalSend(msg);
 }
 
 // VERIFY: 89403ad4 manual

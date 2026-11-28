@@ -33,7 +33,7 @@ class CommandManager {
     public:
     /* 0000 */ GameClientCommands* m_containers[8];
     /* 0020 */ uint32_t m_containerCount;
-    /* 0024 */ ClientConnection* m_connection;
+    /* 0024 */ ClientConnection* m_rc;
 
     CommandManager() {
         this->m_containerCount = 0;

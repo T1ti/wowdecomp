@@ -1366,7 +1366,7 @@ void ClientInitializeGame(uint32_t mapId, C3Vector position) {
     ClientInitializeGameTime();
 
     CommandManager* manager = StaticSingleton<CommandManager>::Instance();
-    manager->m_connection = ClientServices::Connection();
+    manager->m_rc = ClientServices::Connection();
     GameClientCommands* commands = new (__FILE__, __LINE__) GameClientCommands;
     manager = StaticSingleton<CommandManager>::Instance();
     manager->AddContainer(commands);
