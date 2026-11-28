@@ -3786,12 +3786,12 @@ void Spell_C_GetMinMaxPoints(const SpellRec* spell, uint32_t effectIndex, float*
         }
     }
 
-    minValue.m_bits += (minValue.m_bits & CSoftFloat::EXPONENT_MASK) ? SPELL_EFFECT_ROUND_EXPONENT_BIAS : 0;
+    minValue.bits += (minValue.bits & CSoftFloat::EXPONENT_MASK) ? SPELL_EFFECT_ROUND_EXPONENT_BIAS : 0;
     minValue = CSoftFloat::Round(minValue);
-    minValue.m_bits = (minValue.m_bits - SPELL_EFFECT_ROUND_EXPONENT_BIAS) & ~static_cast<uint32_t>(static_cast<int32_t>((minValue.m_bits - SPELL_EFFECT_ROUND_SIGN_GUARD_OFFSET) ^ minValue.m_bits) >> SPELL_EFFECT_ROUND_SIGN_SHIFT);
-    maxValue.m_bits += (maxValue.m_bits & CSoftFloat::EXPONENT_MASK) ? SPELL_EFFECT_ROUND_EXPONENT_BIAS : 0;
+    minValue.bits = (minValue.bits - SPELL_EFFECT_ROUND_EXPONENT_BIAS) & ~static_cast<uint32_t>(static_cast<int32_t>((minValue.bits - SPELL_EFFECT_ROUND_SIGN_GUARD_OFFSET) ^ minValue.bits) >> SPELL_EFFECT_ROUND_SIGN_SHIFT);
+    maxValue.bits += (maxValue.bits & CSoftFloat::EXPONENT_MASK) ? SPELL_EFFECT_ROUND_EXPONENT_BIAS : 0;
     maxValue = CSoftFloat::Round(maxValue);
-    maxValue.m_bits = (maxValue.m_bits - SPELL_EFFECT_ROUND_EXPONENT_BIAS) & ~static_cast<uint32_t>(static_cast<int32_t>((maxValue.m_bits - SPELL_EFFECT_ROUND_SIGN_GUARD_OFFSET) ^ maxValue.m_bits) >> SPELL_EFFECT_ROUND_SIGN_SHIFT);
+    maxValue.bits = (maxValue.bits - SPELL_EFFECT_ROUND_EXPONENT_BIAS) & ~static_cast<uint32_t>(static_cast<int32_t>((maxValue.bits - SPELL_EFFECT_ROUND_SIGN_GUARD_OFFSET) ^ maxValue.bits) >> SPELL_EFFECT_ROUND_SIGN_SHIFT);
 
     if (rounded) {
         CSoftFloat low = CSoftFloat::Floor(minValue);

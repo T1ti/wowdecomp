@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstdint>
 #include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Storm/H/storm.h"
 
 // STATIC: 0x00A9B660
 static const uint32_t s_reciprocalTable[1025] = {
@@ -469,8 +470,8 @@ uint32_t CSoftFloat::CountLeadingZeros(uint32_t value) {
 // VERIFY: e9f75104 manual
 // OFFSET: 0x0095D230
 CSoftFloat operator*(const CSoftFloat& l, const CSoftFloat& r) {
-    uint32_t a = l.m_bits;
-    uint32_t b = r.m_bits;
+    uint32_t a = l.bits;
+    uint32_t b = r.bits;
     uint32_t sign = (a ^ b) & 0x80000000;
     uint32_t expA = a & CSoftFloat::EXPONENT_MASK;
     uint32_t expB = b & CSoftFloat::EXPONENT_MASK;
@@ -485,13 +486,13 @@ CSoftFloat operator*(const CSoftFloat& l, const CSoftFloat& r) {
         uint32_t carry = product >> 31;
         uint32_t mantissa = ((product >> carry) >> 7) & rmant;
 
-        result.m_bits = ~static_cast<uint32_t>((exp - 0x800000) >> 31) & (mantissa | ((carry << 23) + exp) | sign);
+        result.bits = ~static_cast<uint32_t>((exp - 0x800000) >> 31) & (mantissa | ((carry << 23) + exp) | sign);
     } else if (expA && expB) {
         int32_t exp = static_cast<int32_t>(expB + expA - rexp);
 
-        result.m_bits = ~static_cast<uint32_t>((exp - 0x800000) >> 31) & (exp | manB | manA | sign);
+        result.bits = ~static_cast<uint32_t>((exp - 0x800000) >> 31) & (exp | manB | manA | sign);
     } else {
-        result.m_bits = 0;
+        result.bits = 0;
     }
 
     return result;
@@ -500,14 +501,14 @@ CSoftFloat operator*(const CSoftFloat& l, const CSoftFloat& r) {
 // VERIFY: c21f12af manual
 // OFFSET: 0x0095D2F0
 CSoftFloat operator+(const CSoftFloat& l, const CSoftFloat& r) {
-    uint32_t a = l.m_bits;
+    uint32_t a = l.bits;
     uint32_t expA = a & CSoftFloat::EXPONENT_MASK;
 
     if (!expA) {
         return r;
     }
 
-    uint32_t b = r.m_bits;
+    uint32_t b = r.bits;
     uint32_t expB = b & CSoftFloat::EXPONENT_MASK;
 
     if (!expB) {
@@ -542,7 +543,7 @@ CSoftFloat operator+(const CSoftFloat& l, const CSoftFloat& r) {
     CSoftFloat result;
 
     if (!sum) {
-        result.m_bits = 0;
+        result.bits = 0;
         return result;
     }
 
@@ -560,14 +561,15 @@ CSoftFloat operator+(const CSoftFloat& l, const CSoftFloat& r) {
         sum <<= -shift;
     }
 
-    result.m_bits = (((shift - 1) << 23) + exp) | (static_cast<uint32_t>(sum) & rmant) | sign;
+    result.bits = (((shift - 1) << 23) + exp) | (static_cast<uint32_t>(sum) & rmant) | sign;
     return result;
 }
 
 // VERIFY: 547fd2cc manual
 // OFFSET: 0x0095D3F0
-CSoftFloat CSoftFloat::Reciprocal(const CSoftFloat& value) {
-    uint32_t bits = value.m_bits;
+CSoftFloat CSoftFloat::Reciprocal(const CSoftFloat& a) {
+    STORM_ASSERT((a.bits & (0xff << 23)) != 0);
+    uint32_t bits = a.bits;
     uint32_t mantissa = bits & rmant;
     uint32_t exp = 0x7E800000 - (bits & CSoftFloat::EXPONENT_MASK);
     uint32_t high = mantissa << 19;
@@ -578,14 +580,14 @@ CSoftFloat CSoftFloat::Reciprocal(const CSoftFloat& value) {
     int32_t combined = static_cast<int32_t>(base - delta + exp);
 
     CSoftFloat result;
-    result.m_bits = (static_cast<uint32_t>(combined) | (bits & 0x80000000)) & ~static_cast<uint32_t>((combined - 0x800000) >> 31);
+    result.bits = (static_cast<uint32_t>(combined) | (bits & 0x80000000)) & ~static_cast<uint32_t>((combined - 0x800000) >> 31);
     return result;
 }
 
 // VERIFY: 687e78c4 manual
 // OFFSET: 0x0095D460
 CSoftFloat CSoftFloat::Floor(const CSoftFloat& value) {
-    uint32_t bits = value.m_bits;
+    uint32_t bits = value.bits;
     int32_t exp = static_cast<int32_t>((bits >> 23) & 0xFF) - 127;
 
     if (exp < 0) {
@@ -601,20 +603,20 @@ CSoftFloat CSoftFloat::Floor(const CSoftFloat& value) {
     CSoftFloat result;
 
     if ((bits * 2) & ~static_cast<uint32_t>(static_cast<int32_t>(bits) >> 31)) {
-        result.m_bits = bits & mask;
+        result.bits = bits & mask;
         return result;
     }
 
     uint32_t mantissa = ((bits & rmant) + ~mask) & mask;
 
-    result.m_bits = ((exp + (mantissa >> 23) + 127) << 23) | (mantissa & rmant) | 0x80000000;
+    result.bits = ((exp + (mantissa >> 23) + 127) << 23) | (mantissa & rmant) | 0x80000000;
     return result;
 }
 
 // VERIFY: d556fd30 manual
 // OFFSET: 0x0095D500
 CSoftFloat CSoftFloat::Ceil(const CSoftFloat& value) {
-    uint32_t bits = value.m_bits;
+    uint32_t bits = value.bits;
     int32_t exp = static_cast<int32_t>((bits >> 23) & 0xFF) - 127;
 
     if (exp < 0) {
@@ -630,13 +632,13 @@ CSoftFloat CSoftFloat::Ceil(const CSoftFloat& value) {
     CSoftFloat result;
 
     if ((bits * 2) & static_cast<uint32_t>(static_cast<int32_t>(bits) >> 31)) {
-        result.m_bits = bits & mask;
+        result.bits = bits & mask;
         return result;
     }
 
     uint32_t mantissa = ((bits & rmant) + ~mask) & mask;
 
-    result.m_bits = ((exp + (mantissa >> 23) + 127) << 23) | (mantissa & rmant);
+    result.bits = ((exp + (mantissa >> 23) + 127) << 23) | (mantissa & rmant);
     return result;
 }
 
@@ -646,9 +648,9 @@ CSoftFloat CSoftFloat::FromRatio(int32_t numerator, int32_t denominator) {
     CSoftFloat den = CSoftFloat::FromInt(denominator);
     CSoftFloat num = CSoftFloat::FromInt(numerator);
 
-    if (num.m_bits == den.m_bits) {
+    if (num.bits == den.bits) {
         CSoftFloat result;
-        result.m_bits = rexp;
+        result.bits = rexp;
         return result;
     }
 
@@ -667,7 +669,7 @@ CSoftFloat CSoftFloat::FromInt(int32_t value) {
     CSoftFloat result;
 
     if (!value) {
-        result.m_bits = 0;
+        result.bits = 0;
         return result;
     }
 
@@ -682,7 +684,7 @@ CSoftFloat CSoftFloat::FromInt(int32_t value) {
         magnitude >>= -shift;
     }
 
-    result.m_bits = ((31 - zeros + 127) << 23) | (static_cast<uint32_t>(magnitude) & rmant) | sign;
+    result.bits = ((31 - zeros + 127) << 23) | (static_cast<uint32_t>(magnitude) & rmant) | sign;
     return result;
 }
 

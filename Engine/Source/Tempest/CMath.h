@@ -56,10 +56,10 @@ class CSoftFloat {
     static CSoftFloat Floor(const CSoftFloat& value);
     static CSoftFloat FromInt(int32_t value);
     static CSoftFloat FromRatio(int32_t numerator, int32_t denominator);
-    static CSoftFloat Reciprocal(const CSoftFloat& value);
+    static CSoftFloat Reciprocal(const CSoftFloat& a);
     static CSoftFloat Round(const CSoftFloat& value);
 
-    /* 0000 */ uint32_t m_bits;
+    /* 0000 */ uint32_t bits;
 };
 
 CSoftFloat operator*(const CSoftFloat& l, const CSoftFloat& r);
