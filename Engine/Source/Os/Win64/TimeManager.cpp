@@ -103,13 +103,13 @@ uint32_t OsTimeGetTestError() {
 
 // OFFSET: 0x0086AD60
 OsTimeManager::TimingMethod OsTimeGetTimingMethod() {
-    return s_OsTimeMgr->timingMethod;
+    return s_OsTimeMgr->activeMethod;
 }
 
 // OFFSET: 0x0086AD70
 const char* GetTimingMethodName(OsTimeManager::TimingMethod method) {
     switch (method) {
-        case OsTimeManager::NotSet:
+        case OsTimeManager::TimingMethodNotSet:
             return "[Not Set]";
 
         case OsTimeManager::BestAvailable:
@@ -128,7 +128,7 @@ const char* GetTimingMethodName(OsTimeManager::TimingMethod method) {
 
 // OFFSET: 0x0086ADC0
 uint64_t OsTimeManager::Snapshot() {
-    switch (this->timingMethod) {
+    switch (this->activeMethod) {
         case SystemMethod1:
             break;
 
@@ -153,7 +153,7 @@ uint32_t OsGetAsyncTimeMs() {
 
 // OFFSET: 0x0086AE30
 uint64_t OsGetAsyncTimeClocks() {
-    switch (s_OsTimeMgr->timingMethod) {
+    switch (s_OsTimeMgr->activeMethod) {
         case OsTimeManager::SystemMethod1:
             break;
 
@@ -172,7 +172,7 @@ uint64_t OsGetAsyncTimeClocks() {
 
 // OFFSET: 0x0086AE70
 int64_t OsGetAsyncClocksPerSecond() {
-    switch (s_OsTimeMgr->timingMethod) {
+    switch (s_OsTimeMgr->activeMethod) {
         case OsTimeManager::SystemMethod1:
             break;
 
@@ -186,23 +186,15 @@ int64_t OsGetAsyncClocksPerSecond() {
     return 1000;
 }
 
-// OFFSET: 0x0086AEA0
-OsTimeManager::OsTimeManager(OsTimeManager::TimingMethod method) {
-    this->timingMethod = NotSet;
+// INLINED (name inferred): a separate function in 3.0 (W32/TimeManager.cpp:112), folded into the constructor by 3.3.5.
+void OsTimeManager::SetTimingMethod(OsTimeManager::TimingMethod method) {
+    STORM_ASSERT(this->activeMethod == TimingMethodNotSet); // 3.0: "activeMethod == TimingMethodNotSet"
+    STORM_ASSERT(method >= TimingMethod_FirstActual && method <= TimingMethod_Last); // 3.0: "method >= TimingMethod_FirstActual && method <= TimingMethod_Last"
 
-    OsTimeManager::TimingMethod calibrated = this->Calibrate();
-    if (method != BestAvailable && calibrated != method) {
-        if (method == SystemMethod2 && calibrated == SystemMethod1) {
-            this->timingTestError = TimingTestError_MethodForced;
-        }
-
-        calibrated = method;
-    }
-
-    this->timingMethod = calibrated;
+    this->activeMethod = method;
 
     int64_t clocksPerSecond;
-    switch (calibrated) {
+    switch (method) {
         case SystemMethod1:
             clocksPerSecond = 1000;
             break;
@@ -220,8 +212,27 @@ OsTimeManager::OsTimeManager(OsTimeManager::TimingMethod method) {
     this->timeBegin = 0.0;
 }
 
+// OFFSET: 0x0086AEA0
+OsTimeManager::OsTimeManager(OsTimeManager::TimingMethod desiredMethod) {
+    STORM_ASSERT(desiredMethod >= TimingMethod_First && desiredMethod <= TimingMethod_Last); // 3.0: "desiredMethod >= TimingMethod_First && desiredMethod <= TimingMethod_Last"
+
+    this->activeMethod = TimingMethodNotSet;
+
+    OsTimeManager::TimingMethod calibrated = this->Calibrate();
+    if (desiredMethod != BestAvailable && calibrated != desiredMethod) {
+        if (desiredMethod == SystemMethod2 && calibrated == SystemMethod1) {
+            this->timingTestError = TimingTestError_MethodForced;
+        }
+
+        calibrated = desiredMethod;
+    }
+
+    this->SetTimingMethod(calibrated);
+}
+
 // OFFSET: 0x0086AF20
 void OsTimeManagerCreate(OsTimeManager::TimingMethod method) {
+    STORM_ASSERT(!s_OsTimeMgr); // 3.0: "!s_OsTimeMgr"
     s_OsTimeMgr = new (SMemAlloc(sizeof(OsTimeManager), __FILE__, __LINE__, SMEM_FLAG_ZEROMEMORY)) OsTimeManager(method);
 }
 

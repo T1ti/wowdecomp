@@ -182,6 +182,7 @@ HANDLE SCreateThread(uint32_t dwStackSize, uint32_t (STORMAPI* lpStartAddress)(v
     HANDLE hThread = CreateThread(nullptr, dwStackSize, reinterpret_cast<LPTHREAD_START_ROUTINE>(S_Thread::s_SLaunchThread), launch, dwCreationFlags, reinterpret_cast<LPDWORD>(lpThreadId));
     launch->threadH = hThread;
 
+    STORM_ASSERT(S_Thread::s_numthreads < S_Thread::s_maxthreads); // 3.0: "s_numthreads < s_maxthreads"
     S_Thread::SThreadTrack* track = &S_Thread::s_threads[S_Thread::s_numthreads];
     track->threadId = *lpThreadId;
     track->threadH = launch->threadH;

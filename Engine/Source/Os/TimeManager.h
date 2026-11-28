@@ -11,10 +11,14 @@ constexpr float TIME_SECONDS_PER_MILLISECOND_FLOAT = 0.001f;
 class OsTimeManager {
     public:
     enum TimingMethod {
-        NotSet = -1,
+        TimingMethodNotSet = -1,
         BestAvailable = 0,
         SystemMethod1 = 1,
         SystemMethod2 = 2,
+        // Range bounds named by the 3.0 asserts.
+        TimingMethod_First = BestAvailable,
+        TimingMethod_FirstActual = SystemMethod1,
+        TimingMethod_Last = SystemMethod2,
     };
 
     // m_timingTestError ("timingTestError" CVar); named from the Calibrate
@@ -29,16 +33,17 @@ class OsTimeManager {
     };
 
     /* 0000 */ double scaleToMs;
-    /* 0008 */ OsTimeManager::TimingMethod timingMethod;
+    /* 0008 */ OsTimeManager::TimingMethod activeMethod; // 3.0: "activeMethod"
     /* 000C */ uint32_t timingTestError; // TimingTestError
     /* 0010 */ int64_t performanceFrequency;
     /* 0018 */ double timeBegin;
 
-    OsTimeManager(OsTimeManager::TimingMethod method);
+    OsTimeManager(OsTimeManager::TimingMethod desiredMethod);
     uint64_t Snapshot();
 
     private:
     OsTimeManager::TimingMethod Calibrate();
+    void SetTimingMethod(OsTimeManager::TimingMethod method); // INLINED (name inferred)
 };
 
 uint32_t OsTimeGetTestError();
