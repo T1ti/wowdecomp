@@ -25,6 +25,8 @@ PrefetchNode::PrefetchNode() {
 
 // INLINED
 PrefetchNode::~PrefetchNode() {
+    STORM_ASSERT(this->refCount == 0);
+
     if (this->buffer) {
         IBaseFileWaitForLoad(&this->overlapped);
         SMemFree(this->buffer, __FILE__, __LINE__, 0);
