@@ -409,4 +409,8 @@ inline CImVector InterpColor(const CImVector& a, const CImVector& b, float t) {
 }
 }
 
+// Sky depth range, shared by DayNight.cpp and DayNightRender.cpp (inferred).
+extern float s_skyMinZ;
+extern float s_skyMaxZ;
+
 #endif

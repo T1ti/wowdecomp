@@ -513,6 +513,8 @@ void ClientDBInitialize();
 void ClientDBShutdown();
 void GameTablesInitialize();
 void InitLights(bool transform);
+// Lights.cpp; DayNight::LoadLightIntBand uses it (inferred).
+class CImVector InterpolateIntBand(const class LightIntBandRec& rec, int32_t time);
 void InitResistances();
 void InitTerrainTypeFlags();
 void SDBItemSubclassInitialize();

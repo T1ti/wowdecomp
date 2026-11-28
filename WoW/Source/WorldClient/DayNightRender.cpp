@@ -13,6 +13,69 @@
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/CMath.h"
 #include "Engine/Source/ShaderEffect/Types.h"
+#include "WoW/Source/Object/ObjectClient/Types.h"
+#include <new>
+#include <typeinfo>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include "Engine/Source/Base/CDataAllocator.h"
+#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
+#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "Engine/Source/Storm/H/storm.h"
+#include "Engine/Source/Tempest/CRect.h"
+#include "Engine/Source/Tempest/NTempest.h"
+#include "WoW/Source/DB/DBClient/DBClient.h"
+#include "WoW/Source/DB/Rec/LightFloatBandRec.h"
+#include "WoW/Source/DB/Rec/LightParamsRec.h"
+#include "WoW/Source/DB/Rec/LightRec.h"
+#include "WoW/Source/DB/Rec/LightSkyboxRec.h"
+#include "WoW/Source/DB/Rec/LiquidTypeRec.h"
+#include "WoW/Source/Game/GameTime.h"
+#include "WoW/Source/WorldClient/CPortalView.h"
+#include "WoW/Source/WorldClient/World.h"
+#include "WoW/Source/WorldClient/WorldParam.h"
+#include "Engine/Source/Gxu/Gxu.h"
+#include "WoW/Source/Ui/WorldFrame.h"
+
+// STATIC: 0x00AF4B70
+static uint16_t s_glareIndices[4] = { 0, 2, 1, 3 };
+
+// STATIC: 0x00AF4CB0
+static C3Vector s_glareVertices[4] = { C3Vector(0.0f, -0.5f, 0.5f), C3Vector(0.0f, 0.5f, 0.5f), C3Vector(0.0f, -0.5f, -0.5f), C3Vector(0.0f, 0.5f, -0.5f) };
+
+// STATIC: 0x00AF4CE0
+static C2Vector s_glareTexCoords[4] = { C2Vector(0.0f, 0.0f), C2Vector(1.0f, 0.0f), C2Vector(0.0f, 1.0f), C2Vector(1.0f, 1.0f) };
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+#include "WoW/Source/WorldClient/WorldEditHooks.h"
+#endif
+#include "WoW/Source/DebugFeatures.h"
+#include <cstdint>
+#include "Engine/Source/Tempest/Color.h"
+#include "Engine/Source/Tempest/CImVector.h"
+#include "WoW/Source/DB/Rec/LightIntBandRec.h"
+
+// VERIFY: 0e747bc2 auto
+// OFFSET: 0x009ABAC0
+void DayNight::DNGlare::Destroy() {
+    if (this->m_texture) {
+        HandleClose(reinterpret_cast<HOBJECT>(this->m_texture));
+    }
+
+    if (this->m_occlusionQuery) {
+        GxQueryDestroy(this->m_occlusionQuery);
+    }
+}
+
+// VERIFY: c61d066e auto
+// OFFSET: 0x009ABAF0
+void DayNight::DNPlanet::Destroy() {
+    if (this->m_texid) {
+        HandleClose(reinterpret_cast<HOBJECT>(this->m_texid));
+    }
+}
 
 // VERIFY: 410884f1 auto
 // OFFSET: 0x009ABB00
@@ -20,6 +83,20 @@ void DayNight::DNStars::Initialize() {
     this->m_scene = M2CreateScene();
     this->m_model = this->m_scene->CreateModel("Environments\\Stars\\stars.mdl", 0);
     this->m_lastTimeMs = OsGetAsyncTimeMs();
+}
+
+// VERIFY: cdeab972 auto
+// OFFSET: 0x009ABB30
+void DayNight::DNStars::Destroy() {
+    if (this->m_model) {
+        this->m_model->Release();
+        this->m_model = nullptr;
+    }
+
+    if (this->m_scene) {
+        this->m_scene->Release();
+        this->m_scene = nullptr;
+    }
 }
 
 // VERIFY: e9833dc1 manual
@@ -55,6 +132,41 @@ void DayNight::Billboard(C44Matrix& mat, const C3Vector& dir) {
     mat.c2 = mat.a0 * mat.b1 - mat.b0 * mat.a1;
 }
 
+// VERIFY: 32953b81 auto
+// OFFSET: 0x009ABC60
+float DayNight::DNGlare::GetPointOcclusion() {
+    DayNight::DNInfo* info = DayNight::GetInfo();
+    float dx = this->m_position.x - info->cameraPos.x;
+    float dy = this->m_position.y - info->cameraPos.y;
+    float dz = this->m_position.z - info->cameraPos.z;
+    float inverse = 1.0f / sqrt(dz * dz + dy * dy + dx * dx);
+    float nx = dx * inverse;
+    float ny = dy * inverse;
+    float nz = inverse * dz;
+    C3Vector start;
+    start.x = nx * 0.5f + info->cameraPos.x;
+    start.y = ny * 0.5f + info->cameraPos.y;
+    start.z = 0.5f * nz + info->cameraPos.z;
+    C3Vector hit;
+    C3Vector end;
+    end.x = nx * info->farClip + info->cameraPos.x;
+    end.y = ny * info->farClip + info->cameraPos.y;
+    end.z = nz * info->farClip + info->cameraPos.z;
+    float distance = 1.0f;
+
+    if (World::Intersect(start, end, &hit, &distance, WORLD_QUERY_M2_RENDER | WORLD_QUERY_WMO_COLLISION | WORLD_QUERY_OBJECT_RENDER, nullptr)) {
+        return 0.0f;
+    }
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+    // The standalone editor's scene models have already been tested by World::Intersect.
+    if (WorldEditGetView()) {
+        return 1.0f;
+    }
+#endif
+    return !CGWorldFrame::GetActive()->HitTestModelList(start, end);
+}
+
 // VERIFY: dedd196d manual
 // OFFSET: 0x009ABD50
 void DayNight::DNStars::Render() {
@@ -87,6 +199,166 @@ void DayNight::DNStars::Render() {
     this->m_scene->Animate(C3Vector(0.0f, 0.0f, 0.0f));
     this->m_scene->Draw(M2PASS_0);
     this->m_scene->Draw(M2PASS_1);
+}
+
+// VERIFY: 5f4e0628 manual
+// OFFSET: 0x009ABE00
+float DayNight::DNGlare::GetQueryOcclusion() {
+    uint32_t pixels = 0;
+    uint32_t available;
+    GxQueryGetParam(this->m_occlusionQuery, GxQueryParam_ResultAvailable, &available);
+
+    if (!available || !GxQueryGetData(this->m_occlusionQuery, &pixels)) {
+        pixels = this->m_occlusionPixels;
+    }
+
+    this->m_occlusionPixels = pixels;
+
+    if (available) {
+        GxQueryBegin(this->m_occlusionQuery);
+    }
+
+    g_theGxDevicePtr->RsPush();
+    GxRsSet(GxRs_ColorWrite, GxColorWrite_None);
+    GxRsSet(GxRs_DepthWrite, 0);
+    GxRsSet(GxRs_Fog, 0);
+    GxRsSet(GxRs_Lighting, 0);
+    C3Vector verts[6];
+    CImVector colors[6] = {};
+    C3Vector screen[6];
+    C2Vector texCoords[6];
+    uint16_t indices[8];
+    uint32_t vertCount;
+    uint32_t indexCount;
+    this->m_planet->GenGeometry(verts, texCoords, colors, indices, &vertCount, &indexCount);
+    float minX;
+    float maxX;
+    float minY;
+    float maxY;
+    float minZ;
+    float maxZ;
+    GxXformViewport(minX, maxX, minY, maxY, minZ, maxZ);
+    GxXformSetViewport(minX, maxX, minY, maxY, s_skyMinZ, s_skyMaxZ);
+    C44Matrix view;
+    GxXformView(view);
+    DayNight::DNInfo* info = DayNight::GetInfo();
+    C3Vector direction(view.a2, view.b2, view.c2);
+    C44Matrix world;
+    DayNight::Billboard(world, direction);
+    world.d0 = this->m_position.x - info->cameraPos.x;
+    world.d1 = this->m_position.y - info->cameraPos.y;
+    world.d2 = this->m_position.z - info->cameraPos.z;
+    g_theGxDevicePtr->XformPush(GxXform_World);
+    g_theGxDevicePtr->m_xforms[GxXform_World].Identity();
+    g_theGxDevicePtr->XformSetView(world * view);
+
+    if (available) {
+        GxPrimVertexPtr(vertCount, verts, sizeof(C3Vector), nullptr, 0, colors, sizeof(CImVector), nullptr, 0, nullptr, 0);
+        GxPrimIndexPtr(indexCount, indices);
+        CGxBatch batch;
+        batch.m_primType = GxPrim_TriangleStrip;
+        batch.m_start = 0;
+        batch.m_count = indexCount;
+        batch.m_minIndex = 0;
+        batch.m_maxIndex = vertCount - 1;
+        g_theGxDevicePtr->Draw(&batch, 1);
+    }
+
+    GxuXformCalc3dScreenCoords(vertCount, verts, screen);
+    float area = fabs(screen[1].x - screen[0].x) * fabs(screen[2].y - screen[0].y);
+    GxXformPop(GxXform_World);
+    g_theGxDevicePtr->XformSetView(view);
+    GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
+    g_theGxDevicePtr->RsPop();
+
+    if (available) {
+        GxQueryEnd(this->m_occlusionQuery);
+    }
+
+    float result = 0.0f;
+
+    if (this->m_skipOcclusionOnce) {
+        this->m_skipOcclusionOnce = 0;
+    } else if (area > 1.0f) {
+        result = pixels / area;
+
+        if (result > 1.0f) {
+            return 1.0f;
+        }
+    }
+
+    return result;
+}
+
+// VERIFY: 736a9501 auto
+// OFFSET: 0x009AC3C0
+float DayNight::DNGlare::GetOcclusionFade() {
+    if (!DayNight::GlareBase::m_masterEnable || !this->m_enable || !this->m_color.a) {
+        return 0.0f;
+    }
+
+    if (this->m_occlusionQuery && CWorldParam::cvar_occlusion->m_intValue) {
+        return this->GetQueryOcclusion();
+    }
+
+    return this->GetPointOcclusion();
+}
+
+// VERIFY: 40579330 manual
+// OFFSET: 0x009AC400
+void DayNight::DNGlare::Render() {
+    if (!DayNight::GlareBase::m_masterEnable || !this->m_enable || !this->m_color.a) {
+        return;
+    }
+
+    CGxTex* gxTex = TextureGetGxTex(this->m_texture, 0, nullptr);
+
+    if (!gxTex) {
+        return;
+    }
+
+    DayNight::DNInfo* info = DayNight::GetInfo();
+    C44Matrix view;
+    GxXformView(view);
+    C3Vector direction(view.a2, view.b2, view.c2);
+    C44Matrix world;
+    DayNight::Billboard(world, direction);
+    world.d0 = this->m_position.x - info->cameraPos.x;
+    world.d1 = this->m_position.y - info->cameraPos.y;
+    world.d2 = this->m_position.z - info->cameraPos.z;
+    world.Scale(C3Vector(this->m_scale, this->m_scale, this->m_scale));
+    g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
+    float minX = 0.0f;
+    float maxX = 0.0f;
+    float minY = 0.0f;
+    float maxY = 0.0f;
+    float minZ = 0.0f;
+    float maxZ = 0.0f;
+    GxXformViewport(minX, maxX, minY, maxY, minZ, maxZ);
+    GxXformSetViewport(minX, maxX, minY, maxY, s_skyMinZ, s_skyMaxZ);
+    g_theGxDevicePtr->RsPush();
+    GxRsSet(GxRs_BlendingMode, GxBlend_Add);
+    GxRsDefault(GxRs_AlphaRef);
+    GxRsSet(GxRs_Lighting, 0);
+    GxRsSet(GxRs_Fog, 0);
+    GxRsSet(GxRs_DepthWrite, 0);
+    GxRsSet(GxRs_Culling, 0);
+    GxRsSet(GxRs_DepthTest, 0);
+    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
+    GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
+    GxPrimVertexPtr(4, s_glareVertices, sizeof(C3Vector), nullptr, 0, &this->m_color, 0, s_glareTexCoords, sizeof(C2Vector), nullptr, 0);
+    GxPrimIndexPtr(4, s_glareIndices);
+    CGxBatch batch;
+    batch.m_primType = GxPrim_TriangleStrip;
+    batch.m_start = 0;
+    batch.m_count = 4;
+    batch.m_minIndex = 0;
+    batch.m_maxIndex = 3;
+    g_theGxDevicePtr->Draw(&batch, 1);
+    GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
+    GxXformPop(GxXform_World);
+    g_theGxDevicePtr->RsPop();
 }
 
 // VERIFY: 5fee0e81 manual

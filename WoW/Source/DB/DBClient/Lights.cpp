@@ -46,7 +46,7 @@ static void GetBandTimeRange(const int32_t* times, int32_t count, int32_t time, 
 
 // VERIFY: ba90e0db manual
 // OFFSET: 0x007EB070
-static CImVector InterpolateIntBand(const LightIntBandRec& rec, int32_t time) {
+CImVector InterpolateIntBand(const LightIntBandRec& rec, int32_t time) {
     CImVector color;
 
     if (!rec.m_num) {
@@ -111,14 +111,6 @@ void InitLights(bool transform) {
     TransformLights(transform);
 }
 
-// VERIFY: b70039a6 auto
-// OFFSET: 0x007EBF30
-CImVector DayNight::LoadLightIntBand(int32_t time, const LightParamsRec* params, int32_t band) {
-    LightIntBandRec rec;
-    g_lightIntBandDB.GetRecord(band + 18 * params->m_id - 17, &rec);
-    return InterpolateIntBand(rec, time);
-}
-
 // VERIFY: 95c2a7e6 auto
 // OFFSET: 0x007EAEF0
 float DayNight::InterpFloatBand(const LightFloatBandRec* rec, int32_t now, int32_t bandIndex) {
@@ -137,16 +129,4 @@ float DayNight::InterpFloatBand(const LightFloatBandRec* rec, int32_t now, int32
 
     float loValue = rec->m_data[lo] * 0.027777778f;
     return loValue + (0.027777778f * rec->m_data[hi] - loValue) * t;
-}
-
-// VERIFY: fb110f5d manual
-// OFFSET: 0x007ED2D0
-void DayNight::ColorLerpBytes(CImVector* out, const CImVector* a, const CImVector* b, float t) {
-    float blue = b->b < a->b ? a->b - (a->b - b->b) * t : a->b + (b->b - a->b) * t;
-    float green = b->g < a->g ? a->g - (a->g - b->g) * t : a->g + (b->g - a->g) * t;
-    float red = b->r < a->r ? a->r - (a->r - b->r) * t : a->r + (b->r - a->r) * t;
-    out->b = CMath::fint_(blue - 0.5f);
-    out->g = CMath::fint_(green - 0.5f);
-    out->r = CMath::fint_(red - 0.5f);
-    out->a = 0xFF;
 }

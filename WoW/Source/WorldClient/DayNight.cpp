@@ -39,6 +39,10 @@
 #endif
 #include "Engine/Source/ShaderEffect/Types.h"
 #include "WoW/Source/DebugFeatures.h"
+#include <cstdint>
+#include "Engine/Source/Tempest/Color.h"
+#include "Engine/Source/Tempest/CImVector.h"
+#include "WoW/Source/DB/Rec/LightIntBandRec.h"
 
 static const float SUNRISE = 0.22916667f;
 static const float NOON = 0.5f;
@@ -197,19 +201,10 @@ static const uint16_t s_planetIndices[4] = { 0, 1, 2, 3 };
 static const uint16_t s_planetFadeIndices[6] = { 0, 1, 4, 5, 2, 3 };
 
 // STATIC: 0x00ADEEF0
-static float s_skyMinZ = 0.9990234375f;
+float s_skyMinZ = 0.9990234375f;
 
 // STATIC: 0x00ADEEF4
-static float s_skyMaxZ = 1.0f;
-
-// STATIC: 0x00AF4B70
-static uint16_t s_glareIndices[4] = { 0, 2, 1, 3 };
-
-// STATIC: 0x00AF4CB0
-static C3Vector s_glareVertices[4] = { C3Vector(0.0f, -0.5f, 0.5f), C3Vector(0.0f, 0.5f, 0.5f), C3Vector(0.0f, -0.5f, -0.5f), C3Vector(0.0f, 0.5f, -0.5f) };
-
-// STATIC: 0x00AF4CE0
-static C2Vector s_glareTexCoords[4] = { C2Vector(0.0f, 0.0f), C2Vector(1.0f, 0.0f), C2Vector(0.0f, 1.0f), C2Vector(1.0f, 1.0f) };
+float s_skyMaxZ = 1.0f;
 
 // STATIC: 0x00AF4DC0
 static float s_glarePower = 10.0f;
@@ -271,6 +266,14 @@ static C3Vector GetLightPosition(const LightRec* const* light) {
 // OFFSET: 0x007EB180
 const LightParamsRec* DayNight::GetLightParams(const LightRec* light, int32_t param) {
     return g_lightParamsDB.GetRecord(light->m_lightParamsID[param]);
+}
+
+// VERIFY: b70039a6 auto
+// OFFSET: 0x007EBF30
+CImVector DayNight::LoadLightIntBand(int32_t time, const LightParamsRec* params, int32_t band) {
+    LightIntBandRec rec;
+    g_lightIntBandDB.GetRecord(band + 18 * params->m_id - 17, &rec);
+    return InterpolateIntBand(rec, time);
 }
 
 // VERIFY: 731bfb93 auto
@@ -622,6 +625,18 @@ static void InitCloudNoise() {
     for (uint32_t i = 0; i < 256; i++) {
         s_cloudFade[i] = (1.0f - cos(i * 0.012271847)) * 0.5f;
     }
+}
+
+// VERIFY: fb110f5d manual
+// OFFSET: 0x007ED2D0
+void DayNight::ColorLerpBytes(CImVector* out, const CImVector* a, const CImVector* b, float t) {
+    float blue = b->b < a->b ? a->b - (a->b - b->b) * t : a->b + (b->b - a->b) * t;
+    float green = b->g < a->g ? a->g - (a->g - b->g) * t : a->g + (b->g - a->g) * t;
+    float red = b->r < a->r ? a->r - (a->r - b->r) * t : a->r + (b->r - a->r) * t;
+    out->b = CMath::fint_(blue - 0.5f);
+    out->g = CMath::fint_(green - 0.5f);
+    out->r = CMath::fint_(red - 0.5f);
+    out->a = 0xFF;
 }
 
 // VERIFY: 8e99f7a5 manual
@@ -2791,40 +2806,6 @@ int32_t DayNight::GetFogOverride() {
 }
 
 
-// VERIFY: c61d066e auto
-// OFFSET: 0x009ABAF0
-void DayNight::DNPlanet::Destroy() {
-    if (this->m_texid) {
-        HandleClose(reinterpret_cast<HOBJECT>(this->m_texid));
-    }
-}
-
-// VERIFY: 0e747bc2 auto
-// OFFSET: 0x009ABAC0
-void DayNight::DNGlare::Destroy() {
-    if (this->m_texture) {
-        HandleClose(reinterpret_cast<HOBJECT>(this->m_texture));
-    }
-
-    if (this->m_occlusionQuery) {
-        GxQueryDestroy(this->m_occlusionQuery);
-    }
-}
-
-// VERIFY: cdeab972 auto
-// OFFSET: 0x009ABB30
-void DayNight::DNStars::Destroy() {
-    if (this->m_model) {
-        this->m_model->Release();
-        this->m_model = nullptr;
-    }
-
-    if (this->m_scene) {
-        this->m_scene->Release();
-        this->m_scene = nullptr;
-    }
-}
-
 // VERIFY: cfbe1734 manual
 // OFFSET: 0x007EE300
 void DayNight::SetFlashColor(CImVector color, float blend) {
@@ -2935,201 +2916,6 @@ void DayNight::DNGlare::Update(float deltaSec) {
     this->m_scale = ((this->m_scaleRange.h - this->m_scaleRange.l) * t + this->m_scaleRange.l) * this->m_baseScale;
     this->m_color.a = static_cast<uint8_t>((t * (this->m_alphaRange.h - this->m_alphaRange.l) + this->m_alphaRange.l) * this->m_fade * (this->m_color.a * ONE_OVER_255) * 255.0f);
     this->m_screenGlow = pow(dot, s_glarePower) * this->m_fade;
-}
-
-// VERIFY: 40579330 manual
-// OFFSET: 0x009AC400
-void DayNight::DNGlare::Render() {
-    if (!DayNight::GlareBase::m_masterEnable || !this->m_enable || !this->m_color.a) {
-        return;
-    }
-
-    CGxTex* gxTex = TextureGetGxTex(this->m_texture, 0, nullptr);
-
-    if (!gxTex) {
-        return;
-    }
-
-    DayNight::DNInfo* info = DayNight::GetInfo();
-    C44Matrix view;
-    GxXformView(view);
-    C3Vector direction(view.a2, view.b2, view.c2);
-    C44Matrix world;
-    DayNight::Billboard(world, direction);
-    world.d0 = this->m_position.x - info->cameraPos.x;
-    world.d1 = this->m_position.y - info->cameraPos.y;
-    world.d2 = this->m_position.z - info->cameraPos.z;
-    world.Scale(C3Vector(this->m_scale, this->m_scale, this->m_scale));
-    g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
-    float minX = 0.0f;
-    float maxX = 0.0f;
-    float minY = 0.0f;
-    float maxY = 0.0f;
-    float minZ = 0.0f;
-    float maxZ = 0.0f;
-    GxXformViewport(minX, maxX, minY, maxY, minZ, maxZ);
-    GxXformSetViewport(minX, maxX, minY, maxY, s_skyMinZ, s_skyMaxZ);
-    g_theGxDevicePtr->RsPush();
-    GxRsSet(GxRs_BlendingMode, GxBlend_Add);
-    GxRsDefault(GxRs_AlphaRef);
-    GxRsSet(GxRs_Lighting, 0);
-    GxRsSet(GxRs_Fog, 0);
-    GxRsSet(GxRs_DepthWrite, 0);
-    GxRsSet(GxRs_Culling, 0);
-    GxRsSet(GxRs_DepthTest, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
-    GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
-    GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
-    GxPrimVertexPtr(4, s_glareVertices, sizeof(C3Vector), nullptr, 0, &this->m_color, 0, s_glareTexCoords, sizeof(C2Vector), nullptr, 0);
-    GxPrimIndexPtr(4, s_glareIndices);
-    CGxBatch batch;
-    batch.m_primType = GxPrim_TriangleStrip;
-    batch.m_start = 0;
-    batch.m_count = 4;
-    batch.m_minIndex = 0;
-    batch.m_maxIndex = 3;
-    g_theGxDevicePtr->Draw(&batch, 1);
-    GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
-    GxXformPop(GxXform_World);
-    g_theGxDevicePtr->RsPop();
-}
-
-// VERIFY: 32953b81 auto
-// OFFSET: 0x009ABC60
-float DayNight::DNGlare::GetPointOcclusion() {
-    DayNight::DNInfo* info = DayNight::GetInfo();
-    float dx = this->m_position.x - info->cameraPos.x;
-    float dy = this->m_position.y - info->cameraPos.y;
-    float dz = this->m_position.z - info->cameraPos.z;
-    float inverse = 1.0f / sqrt(dz * dz + dy * dy + dx * dx);
-    float nx = dx * inverse;
-    float ny = dy * inverse;
-    float nz = inverse * dz;
-    C3Vector start;
-    start.x = nx * 0.5f + info->cameraPos.x;
-    start.y = ny * 0.5f + info->cameraPos.y;
-    start.z = 0.5f * nz + info->cameraPos.z;
-    C3Vector hit;
-    C3Vector end;
-    end.x = nx * info->farClip + info->cameraPos.x;
-    end.y = ny * info->farClip + info->cameraPos.y;
-    end.z = nz * info->farClip + info->cameraPos.z;
-    float distance = 1.0f;
-
-    if (World::Intersect(start, end, &hit, &distance, WORLD_QUERY_M2_RENDER | WORLD_QUERY_WMO_COLLISION | WORLD_QUERY_OBJECT_RENDER, nullptr)) {
-        return 0.0f;
-    }
-
-#ifdef WOWDECOMP_TOOL_FEATURES
-    // The standalone editor's scene models have already been tested by World::Intersect.
-    if (WorldEditGetView()) {
-        return 1.0f;
-    }
-#endif
-    return !CGWorldFrame::GetActive()->HitTestModelList(start, end);
-}
-
-// VERIFY: 5f4e0628 manual
-// OFFSET: 0x009ABE00
-float DayNight::DNGlare::GetQueryOcclusion() {
-    uint32_t pixels = 0;
-    uint32_t available;
-    GxQueryGetParam(this->m_occlusionQuery, GxQueryParam_ResultAvailable, &available);
-
-    if (!available || !GxQueryGetData(this->m_occlusionQuery, &pixels)) {
-        pixels = this->m_occlusionPixels;
-    }
-
-    this->m_occlusionPixels = pixels;
-
-    if (available) {
-        GxQueryBegin(this->m_occlusionQuery);
-    }
-
-    g_theGxDevicePtr->RsPush();
-    GxRsSet(GxRs_ColorWrite, GxColorWrite_None);
-    GxRsSet(GxRs_DepthWrite, 0);
-    GxRsSet(GxRs_Fog, 0);
-    GxRsSet(GxRs_Lighting, 0);
-    C3Vector verts[6];
-    CImVector colors[6] = {};
-    C3Vector screen[6];
-    C2Vector texCoords[6];
-    uint16_t indices[8];
-    uint32_t vertCount;
-    uint32_t indexCount;
-    this->m_planet->GenGeometry(verts, texCoords, colors, indices, &vertCount, &indexCount);
-    float minX;
-    float maxX;
-    float minY;
-    float maxY;
-    float minZ;
-    float maxZ;
-    GxXformViewport(minX, maxX, minY, maxY, minZ, maxZ);
-    GxXformSetViewport(minX, maxX, minY, maxY, s_skyMinZ, s_skyMaxZ);
-    C44Matrix view;
-    GxXformView(view);
-    DayNight::DNInfo* info = DayNight::GetInfo();
-    C3Vector direction(view.a2, view.b2, view.c2);
-    C44Matrix world;
-    DayNight::Billboard(world, direction);
-    world.d0 = this->m_position.x - info->cameraPos.x;
-    world.d1 = this->m_position.y - info->cameraPos.y;
-    world.d2 = this->m_position.z - info->cameraPos.z;
-    g_theGxDevicePtr->XformPush(GxXform_World);
-    g_theGxDevicePtr->m_xforms[GxXform_World].Identity();
-    g_theGxDevicePtr->XformSetView(world * view);
-
-    if (available) {
-        GxPrimVertexPtr(vertCount, verts, sizeof(C3Vector), nullptr, 0, colors, sizeof(CImVector), nullptr, 0, nullptr, 0);
-        GxPrimIndexPtr(indexCount, indices);
-        CGxBatch batch;
-        batch.m_primType = GxPrim_TriangleStrip;
-        batch.m_start = 0;
-        batch.m_count = indexCount;
-        batch.m_minIndex = 0;
-        batch.m_maxIndex = vertCount - 1;
-        g_theGxDevicePtr->Draw(&batch, 1);
-    }
-
-    GxuXformCalc3dScreenCoords(vertCount, verts, screen);
-    float area = fabs(screen[1].x - screen[0].x) * fabs(screen[2].y - screen[0].y);
-    GxXformPop(GxXform_World);
-    g_theGxDevicePtr->XformSetView(view);
-    GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
-    g_theGxDevicePtr->RsPop();
-
-    if (available) {
-        GxQueryEnd(this->m_occlusionQuery);
-    }
-
-    float result = 0.0f;
-
-    if (this->m_skipOcclusionOnce) {
-        this->m_skipOcclusionOnce = 0;
-    } else if (area > 1.0f) {
-        result = pixels / area;
-
-        if (result > 1.0f) {
-            return 1.0f;
-        }
-    }
-
-    return result;
-}
-
-// VERIFY: 736a9501 auto
-// OFFSET: 0x009AC3C0
-float DayNight::DNGlare::GetOcclusionFade() {
-    if (!DayNight::GlareBase::m_masterEnable || !this->m_enable || !this->m_color.a) {
-        return 0.0f;
-    }
-
-    if (this->m_occlusionQuery && CWorldParam::cvar_occlusion->m_intValue) {
-        return this->GetQueryOcclusion();
-    }
-
-    return this->GetPointOcclusion();
 }
 
 // VERIFY: a694bf5f manual
