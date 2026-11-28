@@ -437,6 +437,8 @@ struct SMOVisibleBlock {
 
 extern uint32_t s_portalStamp;
 extern CMapObjDef* s_stampedMapObjDef;
+// Reserved by CMapObj::Initialize, filled by the MapObjRender.cpp portal passes (inferred).
+extern TSGrowableArray<C3Vector> s_portalVerts;
 
 #endif
 
