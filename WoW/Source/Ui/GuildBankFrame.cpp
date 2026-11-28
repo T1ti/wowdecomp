@@ -41,7 +41,7 @@ static uint32_t s_pendingItemQueries;
 static uint32_t s_pendingLogQueries;
 
 // STATIC: 0x00C0F900
-GuildBankLogEntry CGGuildBankInfo::m_log[MAX_GUILDBANK_TABS + 1][MAX_GUILDBANK_LOG_ENTRIES];
+GuildBankLogEntry CGGuildBankInfo::m_guildBankLog[MAX_GUILDBANK_TABS + 1][MAX_GUILDBANK_LOG_ENTRIES];
 
 // STATIC: 0x00C1DC30
 uint32_t CGGuildBankInfo::m_withdrawMoneyRemaining;
@@ -448,13 +448,14 @@ int32_t Packet_MSG_GUILD_BANK_LOG_QUERY(void* param, NETMESSAGE msgId, uint32_t 
     uint8_t tab;
     uint8_t count;
     msg->Get(tab);
+    STORM_ASSERT(tab < sizeof(CGGuildBankInfo::m_guildBankLog) / sizeof(CGGuildBankInfo::m_guildBankLog[0])); // 12213: "tab < ARRSIZE(m_guildBankLog)"
     msg->Get(count);
 
     if (s_pendingLogQueries && CGGuildBankInfo::m_logTab < MAX_GUILDBANK_TABS + 1) {
         s_pendingLogQueries = 0;
 
         for (uint32_t i = 0; i < MAX_GUILDBANK_LOG_ENTRIES; i++) {
-            GuildBankLogEntry* entry = &CGGuildBankInfo::m_log[CGGuildBankInfo::m_logTab][i];
+            GuildBankLogEntry* entry = &CGGuildBankInfo::m_guildBankLog[CGGuildBankInfo::m_logTab][i];
             g_nameDBCache.CancelCallback(entry->m_guid.m_guid, Signal_EVENT_GUILDBANKLOG_UPDATE, nullptr);
 
             if (entry->m_itemID) {
@@ -466,7 +467,7 @@ int32_t Packet_MSG_GUILD_BANK_LOG_QUERY(void* param, NETMESSAGE msgId, uint32_t 
     CGGuildBankInfo::m_logTab = tab;
 
     for (uint32_t i = 0; i < count; i++) {
-        GuildBankLogEntry* entry = &CGGuildBankInfo::m_log[tab][i];
+        GuildBankLogEntry* entry = &CGGuildBankInfo::m_guildBankLog[tab][i];
         uint8_t type;
         msg->Get(type);
         entry->m_type = type;

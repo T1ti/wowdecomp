@@ -10,7 +10,7 @@
 // FrameXML names for the guild bank limits.
 static const int32_t MAX_GUILDBANK_TABS = 6;
 static const int32_t MAX_GUILDBANK_SLOTS_PER_TAB = 98;
-// Inferred names: the money log follows the item tab logs in m_log and
+// Inferred names: the money log follows the item tab logs in m_guildBankLog and
 // m_numLogEntries, and each log holds this many entries.
 static const int32_t GUILDBANK_MONEY_LOG_TAB = MAX_GUILDBANK_TABS;
 static const int32_t MAX_GUILDBANK_LOG_ENTRIES = 25;
@@ -86,7 +86,7 @@ class CGGuildBankInfo {
     static uint64_t m_money;
     static int32_t m_numLogEntries[MAX_GUILDBANK_TABS + 1];
     static uint8_t m_logTab;
-    static GuildBankLogEntry m_log[MAX_GUILDBANK_TABS + 1][MAX_GUILDBANK_LOG_ENTRIES];
+    static GuildBankLogEntry m_guildBankLog[MAX_GUILDBANK_TABS + 1][MAX_GUILDBANK_LOG_ENTRIES];
     static int32_t m_tabContentsDirty[MAX_GUILDBANK_TABS];
     static TSGrowableArray<GuildBankSlotInfo> m_tabSlots[MAX_GUILDBANK_TABS];
 

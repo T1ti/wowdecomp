@@ -224,7 +224,7 @@ static int32_t Script_GetGuildBankMoneyTransaction(lua_State* L) {
     }
 
     uint32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
-    GuildBankLogEntry* entry = index >= MAX_GUILDBANK_LOG_ENTRIES ? nullptr : &CGGuildBankInfo::m_log[GUILDBANK_MONEY_LOG_TAB][index];
+    GuildBankLogEntry* entry = index >= MAX_GUILDBANK_LOG_ENTRIES ? nullptr : &CGGuildBankInfo::m_guildBankLog[GUILDBANK_MONEY_LOG_TAB][index];
 
     if (entry->m_type == GUILD_BANK_LOG_TYPE::GUILD_BANK_LOG_DEPOSIT_MONEY) {
         lua_pushstring(L, "deposit");
@@ -717,7 +717,7 @@ static int32_t Script_GetGuildBankTransaction(lua_State* L) {
 
     uint8_t tab = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
     uint8_t index = static_cast<int32_t>(lua_tonumber(L, 2)) - 1;
-    GuildBankLogEntry* entry = tab >= MAX_GUILDBANK_TABS + 1 || index >= MAX_GUILDBANK_LOG_ENTRIES ? nullptr : &CGGuildBankInfo::m_log[tab][index];
+    GuildBankLogEntry* entry = tab >= MAX_GUILDBANK_TABS + 1 || index >= MAX_GUILDBANK_LOG_ENTRIES ? nullptr : &CGGuildBankInfo::m_guildBankLog[tab][index];
 
     if (!ClntObjMgrGetActivePlayerObj()) {
         return 0;
