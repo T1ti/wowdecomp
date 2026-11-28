@@ -89,6 +89,42 @@
 #include "WoW/Source/WorldClient/MapEntity.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
+#include "CGGameObject_C_Type_AreaDamage.h"
+#include "CGGameObject_C_Type_AuraGenerator.h"
+#include "CGGameObject_C_Type_BarberChair.h"
+#include "WoW/Source/Ui/Types.h"
+#include "CGGameObject_C_Type_Binder.h"
+#include "CGGameObject_C_Type_Button.h"
+#include "CGGameObject_C_Type_Camera.h"
+#include "CGGameObject_C_Type_CapturePoint.h"
+#include "CGGameObject_C_Type_Chair.h"
+#include "CGGameObject_C_Type_Chest.h"
+#include "CGGameObject_C_Type_Door.h"
+#include "CGGameObject_C_Type_DuelArbiter.h"
+#include "CGGameObject_C_Type_DungeonDifficulty.h"
+#include "WoW/Source/DB/Rec/MapRec.h"
+#include "CGGameObject_C_Type_FishingHole.h"
+#include "CGGameObject_C_Type_FlagDrop.h"
+#include "CGGameObject_C_Type_FlagStand.h"
+#include "CGGameObject_C_Type_Generic.h"
+#include "CGGameObject_C_Type_Goober.h"
+#include "CGGameObject_C_Type_Mailbox.h"
+#include "WoW/Source/UIUtil/Types.h"
+#include "CGGameObject_C_Type_MapObj.h"
+#include "CGGameObject_C_Type_MiniGame.h"
+#include "CGGameObject_C_Type_QuestGiver.h"
+#include "CGGameObject_C_Type_SpellCaster.h"
+#include "CGGameObject_C_Type_SpellFocus.h"
+#include "CGGameObject_C_Type_Text.h"
+#include "CGGameObject_C_Type_Transport.h"
+#include "WoW/Source/DB/Rec/TransportAnimationRec.h"
+#include "WoW/Source/DB/Rec/TransportRotationRec.h"
+#include "Engine/Source/Tempest/C44Matrix.h"
+#include "Engine/Source/Tempest/C33Matrix.h"
+#include "WoW/Source/Object/Movement.h"
+#include "WoW/Source/Object/GameObject.h"
+#include "CGGameObject_C_Type_Trap.h"
+#include "CGGameObject_C_Type_TrapDoor.h"
 
 // STATIC: 0x00A335E8
 static const uint32_t s_oneShotAnims[NUM_ONE_SHOT_ANIMS] = { 0xFFFFFFFF, ANIMSTATE_SPAWN, ANIMSTATE_CUSTOM0, ANIMSTATE_CUSTOM1, ANIMSTATE_CUSTOM2, ANIMSTATE_CUSTOM3, ANIMSTATE_DESPAWN };
@@ -4386,4 +4422,1274 @@ void CGGameObject_C::PostReenable() {
     if (stats) {
         this->LoadBaseObject(stats);
     }
+}
+
+// VERIFY: 8af14388 auto
+// OFFSET: 0x00712590
+CGGameObject_C_Type_AreaDamage::CGGameObject_C_Type_AreaDamage(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+    this->m_interactDistance = 0.0f;
+}
+
+// VERIFY: 187f1478 auto
+// OFFSET: 0x00712800
+CGGameObject_C_Type_AuraGenerator::CGGameObject_C_Type_AuraGenerator(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+}
+
+// VERIFY: 8ef8ad10 auto
+// OFFSET: 0x008A1420
+bool CGGameObject_C_Type_AuraGenerator::CanHighlight() const {
+    return true;
+}
+
+// VERIFY: bccffcb0 auto
+// OFFSET: 0x00427A90
+bool CGGameObject_C_Type_AuraGenerator::CanUse() const {
+    return false;
+}
+
+// VERIFY: 7687419a manual
+// OFFSET: 0x0070C7F0
+CGGameObject_C_Type_BarberChair::CGGameObject_C_Type_BarberChair(CGGameObject_C* owner) : CGGameObject_C_Type_Chair(owner) {
+}
+
+// VERIFY: 4885b81c auto
+// OFFSET: 0x008C8DE0
+uint32_t CGGameObject_C_Type_BarberChair::GetNumSlots() const {
+    return 1;
+}
+
+// VERIFY: 69c29ea6 manual
+// OFFSET: 0x00711EB0
+bool CGGameObject_C_Type_BarberChair::CanUseNow(GAME_ERROR_TYPE* error, float* distance, const char** errorText) const {
+    if (!CGGameObject_C_Type_Chair::CanUseNow(error, distance, errorText)) {
+        return false;
+    }
+
+    CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
+
+    if (player->m_unit->unitFieldDisplayid == player->m_unit->unitFieldNativedisplayid && !player->IsShapeShifted()) {
+        return true;
+    }
+
+    if (error) {
+        *error = static_cast<GAME_ERROR_TYPE>(ERR_NOT_WHILE_SHAPESHIFTED);
+    }
+
+    return false;
+}
+
+// VERIFY: 3617d329 manual
+// OFFSET: 0x0070C4E0
+CGGameObject_C_Type_Binder::CGGameObject_C_Type_Binder(CGGameObject_C* owner) : CGGameObject_C_TypeBase(owner) {
+    this->m_interactDistance = MAX_BIND_DISTANCE;
+}
+
+// VERIFY: e5e16a0a auto
+// OFFSET: 0x00712560
+CGGameObject_C_Type_Button::CGGameObject_C_Type_Button(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+    this->m_useErrorType = ERR_BUTTON_LOCKED;
+}
+
+// VERIFY: 36380efb manual
+// OFFSET: 0x0070C9A0
+CGGameObject_C_Type_Camera::CGGameObject_C_Type_Camera(CGGameObject_C* owner) : CGGameObject_C_TypeBase(owner) {
+}
+
+// VERIFY: 09194bd4 auto
+// OFFSET: 0x007127E0
+CGGameObject_C_Type_CapturePoint::CGGameObject_C_Type_CapturePoint(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+}
+
+// VERIFY: 19850204 auto
+// OFFSET: 0x0070FF80
+bool CGGameObject_C_Type_CapturePoint::CanHighlight() const {
+    uint32_t highlightPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_HIGHLIGHT);
+    const GameObjectStats* highlightStats = this->m_owner->m_stats;
+    uint32_t highlight = (highlightStats && highlightPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? highlightStats->m_propValue[highlightPropertyIndex] : 0;
+
+    return highlight != 0;
+}
+
+// VERIFY: c0c21cab auto
+// OFFSET: 0x00427A90
+bool CGGameObject_C_Type_CapturePoint::CanUse() const {
+    return false;
+}
+
+// VERIFY: 9740d5a5 auto
+// OFFSET: 0x00710940
+void CGGameObject_C_Type_CapturePoint::PostInitWithStats() {
+    uint32_t radiusPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_RADIUS);
+    const GameObjectStats* radiusStats = this->m_owner->m_stats;
+    uint32_t radius = (radiusStats && radiusPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? radiusStats->m_propValue[radiusPropertyIndex] : 0;
+    uint32_t worldStatePropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_WORLDSTATE1);
+    const GameObjectStats* worldStateStats = this->m_owner->m_stats;
+    uint32_t worldState = (worldStateStats && worldStatePropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? worldStateStats->m_propValue[worldStatePropertyIndex] : 0;
+
+    g_capturePointUIManager.AddCapturePoint(this->m_owner, worldState, radius);
+}
+
+// VERIFY: f1c33a5b auto
+// OFFSET: 0x00710940
+void CGGameObject_C_Type_CapturePoint::Reenable() {
+    uint32_t radiusPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_RADIUS);
+    const GameObjectStats* radiusStats = this->m_owner->m_stats;
+    uint32_t radius = (radiusStats && radiusPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? radiusStats->m_propValue[radiusPropertyIndex] : 0;
+    uint32_t worldStatePropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_WORLDSTATE1);
+    const GameObjectStats* worldStateStats = this->m_owner->m_stats;
+    uint32_t worldState = (worldStateStats && worldStatePropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? worldStateStats->m_propValue[worldStatePropertyIndex] : 0;
+
+    g_capturePointUIManager.AddCapturePoint(this->m_owner, worldState, radius);
+}
+
+// VERIFY: 9bb61b0e auto
+// OFFSET: 0x0070CA30
+void CGGameObject_C_Type_CapturePoint::Disable() {
+    g_capturePointUIManager.RemoveCapturePoint(this->m_owner);
+}
+
+// VERIFY: a7465a7c manual
+// OFFSET: 0x0070C6A0
+CGGameObject_C_Type_Chair::CGGameObject_C_Type_Chair(CGGameObject_C* owner) : CGGameObject_C_TypeBase(owner) {
+    this->m_interactDistance = MAX_SITCHAIRUSE_DISTANCE;
+}
+
+// VERIFY: b2eee098 auto
+// OFFSET: 0x00710240
+uint32_t CGGameObject_C_Type_Chair::GetNumSlots() const {
+    uint32_t slotsPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_CHAIRSLOTS);
+    const GameObjectStats* slotsStats = this->m_owner->m_stats;
+    uint32_t slots = (slotsStats && slotsPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? slotsStats->m_propValue[slotsPropertyIndex] : 0;
+
+    return slots;
+}
+
+// VERIFY: 9df5628b auto
+// OFFSET: 0x0070C700
+void CGGameObject_C_Type_Chair::PostInitWithStats() {
+    uint32_t count = this->GetNumSlots();
+
+    if (!this->m_owner->GetTransportGUID()) {
+        GenerateChairPoints(this->m_owner->GetMatrix(), count, this->m_slots, 0.0f);
+    } else {
+        C44Matrix matrix;
+        matrix.Translate(this->m_owner->GetRawPosition());
+        C4Quaternion rotation(*reinterpret_cast<const C4QuaternionCompressed*>(&this->m_owner->m_passenger.m_facing));
+        matrix.Rotate(rotation);
+        matrix.Scale(this->m_owner->GetScale());
+        GenerateChairPoints(matrix, count, this->m_slots, 0.0f);
+    }
+}
+
+// VERIFY: 131cf891 manual
+// OFFSET: 0x00711CE0
+bool CGGameObject_C_Type_Chair::CanUse() const {
+    if (!CGGameObject_C_TypeBase::CanUse()) {
+        return false;
+    }
+
+    CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
+    uint8_t standState = player->m_unit->standState;
+
+    if (standState < UNIT_FIRSTCHAIRSIT || standState > UNIT_LASTCHAIRSIT) {
+        return true;
+    }
+
+    uint32_t count = this->GetNumSlots();
+
+    while (count) {
+        count--;
+        C3Vector slot = this->m_owner->m_passenger.GetPosition(this->m_slots[count]);
+        C3Vector position = player->GetPosition();
+        float dx = position.x - slot.x;
+        float dy = position.y - slot.y;
+        float dz = position.z - slot.z;
+
+        if (dx * dx + dz * dz + dy * dy < MAX_SITCHAIR_DISTANCE_SQUARED) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+// VERIFY: c5c874e1 manual
+// OFFSET: 0x00711DB0
+bool CGGameObject_C_Type_Chair::CanUseNow(GAME_ERROR_TYPE* error, float* distance, const char** errorText) const {
+    if (!CGGameObject_C_TypeBase::CanUseNow(error, distance, errorText)) {
+        return false;
+    }
+
+    float rangeSquared = this->m_interactDistance * this->m_interactDistance;
+
+    if (distance) {
+        *distance = this->m_interactDistance;
+    }
+
+    CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
+    uint32_t count;
+
+    if (player && (count = this->GetNumSlots()) != 0) {
+        while (count) {
+            count--;
+            C3Vector slot = this->m_owner->m_passenger.GetPosition(this->m_slots[count]);
+            C3Vector position = player->GetPosition();
+            float dx = position.x - slot.x;
+            float dy = position.y - slot.y;
+            float dz = position.z - slot.z;
+
+            if (dx * dx + dz * dz + dy * dy < rangeSquared) {
+                return true;
+            }
+        }
+    }
+
+    if (error) {
+        *error = static_cast<GAME_ERROR_TYPE>(ERR_USE_TOO_FAR);
+    }
+
+    return false;
+}
+
+// VERIFY: 9259c9d2 manual
+// OFFSET: 0x004F55F0
+void GenerateChairPoints(const C44Matrix& matrix, uint32_t slots, C3Vector* out, float offset) {
+    STORM_ASSERT(out);
+    STORM_ASSERT(slots);
+    STORM_ASSERT(slots <= MAX_CHAIR_SLOTS);
+
+    C3Vector point;
+    point.x = 0.0f;
+    point.y = -((static_cast<float>(slots) - 1.0f) * 0.5f);
+    point.z = offset;
+
+    for (; slots; slots--) {
+        *out = point * matrix;
+        point.y += 1.0f;
+        out++;
+    }
+}
+
+// VERIFY: b502d255 auto
+// OFFSET: 0x00712770
+CGGameObject_C_Type_Chest::CGGameObject_C_Type_Chest(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+}
+
+// VERIFY: c0423e81 auto
+// OFFSET: 0x00712520
+CGGameObject_C_Type_Door::CGGameObject_C_Type_Door(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+    this->m_useErrorType = ERR_DOOR_LOCKED;
+}
+
+// VERIFY: cfff901d auto
+// OFFSET: 0x00712550
+bool CGGameObject_C_Type_Door::CanBeSolid() const {
+    return this->m_animState == ANIMSTATE_CLOSED;
+}
+
+// VERIFY: e34ee88e auto
+// OFFSET: 0x0070D8D0
+void CGGameObject_C_Type_Door::UpdateAnimState(uint32_t state) {
+    CGGameObject_C_TypeAnimated::UpdateAnimState(state);
+    this->m_owner->m_hasWorldBounds = this->m_animState == ANIMSTATE_CLOSED;
+}
+
+// VERIFY: c1cac2f1 auto
+// OFFSET: 0x0070FD50
+bool CGGameObject_C_Type_Door::CheckPropState() const {
+    uint32_t autoClosePropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_AUTOCLOSE);
+    const GameObjectStats* autoCloseStats = this->m_owner->m_stats;
+    uint32_t autoClose = (autoCloseStats && autoClosePropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? autoCloseStats->m_propValue[autoClosePropertyIndex] : 0;
+
+    if (!autoClose) {
+        return true;
+    }
+
+    uint32_t startOpenPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_STARTOPEN);
+    const GameObjectStats* startOpenStats = this->m_owner->m_stats;
+    uint32_t startOpen = (startOpenStats && startOpenPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? startOpenStats->m_propValue[startOpenPropertyIndex] : 0;
+
+    if (startOpen) {
+        return this->m_animState != ANIMSTATE_CLOSED;
+    }
+
+    return this->m_animState != ANIMSTATE_OPEN;
+}
+
+// VERIFY: 4dfa3075 manual
+// OFFSET: 0x007119D0
+bool CGGameObject_C_Type_Door::CanUseNow(GAME_ERROR_TYPE* error, float* distance) const {
+    if (this->CheckPropState()) {
+        return CGGameObject_C_TypeBase::CanUseNow(error, distance, nullptr);
+    }
+
+    if (error) {
+        *error = static_cast<GAME_ERROR_TYPE>(ERR_USE_OBJECT_MOVING);
+    }
+
+    return false;
+}
+
+// VERIFY: e4f6b7de auto
+// OFFSET: 0x00712800
+CGGameObject_C_Type_DuelArbiter::CGGameObject_C_Type_DuelArbiter(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+}
+
+// VERIFY: 5fa615a6 auto
+// OFFSET: 0x008A1420
+bool CGGameObject_C_Type_DuelArbiter::CanHighlight() const {
+    return true;
+}
+
+// VERIFY: 75661770 auto
+// OFFSET: 0x00427A90
+bool CGGameObject_C_Type_DuelArbiter::CanUse() const {
+    return false;
+}
+
+// VERIFY: 4a56a128 manual
+// OFFSET: 0x00712820
+CGGameObject_C_Type_DungeonDifficulty::CGGameObject_C_Type_DungeonDifficulty(CGGameObject_C* owner) : CGGameObject_C_TypeBase(owner) {
+}
+
+// VERIFY: dc085aed auto
+// OFFSET: 0x0070DD50
+float CGGameObject_C_Type_DungeonDifficulty::GetBaseAlpha() const {
+    if (this->m_owner->m_gameObject->m_dynamicFlags & CGGameObjectData::DYNFLAG_UNKNOWN_1) {
+        return 1.0f;
+    }
+
+    return 0.5f;
+}
+
+// VERIFY: b07a95ae manual
+// OFFSET: 0x00712870
+CGGameObject_C_Type_DungeonDifficulty::~CGGameObject_C_Type_DungeonDifficulty() {
+    SI2::StopSound(&this->m_sound, 0, -1.0f, 1);
+}
+
+// VERIFY: 826c3847 auto
+// OFFSET: 0x00427A90
+bool CGGameObject_C_Type_DungeonDifficulty::CanUse() const {
+    return false;
+}
+
+// VERIFY: bbfb1f20 auto
+// OFFSET: 0x0070DD70
+void CGGameObject_C_Type_DungeonDifficulty::HandleAnimEvent(uint32_t eventId, uint32_t data, const C3Vector& position, uint32_t time) {
+    int32_t render = 0;
+    int32_t hidden = 0;
+    this->ShouldRender(0, render, hidden);
+
+    if (!hidden) {
+        GameObject_C_ProcessAnimEvent(eventId, this->m_owner->m_gameObject->m_displayID, data, position, &this->m_sound);
+    }
+}
+
+// VERIFY: 2227204f manual
+// OFFSET: 0x007109D0
+int32_t CGGameObject_C_Type_DungeonDifficulty::GetMapID() const {
+    return this->m_owner->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_MAPID));
+}
+
+// VERIFY: e3596c37 manual
+// OFFSET: 0x00710A10
+int32_t CGGameObject_C_Type_DungeonDifficulty::GetDifficulty() const {
+    return this->m_owner->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_DIFFICULTY));
+}
+
+// VERIFY: 53a12509 manual
+// OFFSET: 0x00710A50
+void CGGameObject_C_Type_DungeonDifficulty::UpdateDisplay(uint32_t time) {
+    int32_t hidden = 1;
+    MapRec* map = nullptr;
+
+    if (this->m_owner->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_MAPID))) {
+        map = g_mapDB.GetRecord(this->m_owner->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_MAPID)));
+    }
+
+    if (!map || map->m_instanceType != MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_RAID_DUNGEON) {
+        int32_t difficulty = this->m_owner->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_DIFFICULTY));
+
+        if (CGGameUI::GetCurrentDungeonDifficulty() == difficulty) {
+            hidden = 0;
+        }
+    } else if (map->m_flags & MAP_FLAG_DYNAMIC_DIFFICULTY) {
+        int32_t difficulty = this->GetDifficulty();
+
+        if (CGGameUI::GetEffectiveRaidDifficulty() == difficulty) {
+            hidden = 0;
+        }
+    } else {
+        int32_t difficulty = this->GetDifficulty();
+
+        if (CGGameUI::GetCurrentRaidDifficulty() == difficulty) {
+            hidden = 0;
+        } else if (CGGameUI::GetCurrentRaidDifficulty() >= RAID_DIFFICULTY_10MAN_HEROIC) {
+            difficulty = this->GetDifficulty();
+
+            if (CGGameUI::GetCurrentRaidDifficulty() - RAID_DIFFICULTY_HEROIC_OFFSET == difficulty && !GetMapDifficultyEntryByMapIdAndDifficulty(this->GetMapID(), CGGameUI::GetCurrentRaidDifficulty(), nullptr)) {
+                hidden = 0;
+            }
+        }
+    }
+
+    World::ObjectSetHidden(this->m_owner->m_worldObject, hidden);
+
+    if (hidden && SI2::IsPlaying(&this->m_sound)) {
+        SI2::StopSound(&this->m_sound, 0, -1.0f, 1);
+    }
+}
+
+// VERIFY: af84b3b1 auto
+// OFFSET: 0x00712800
+CGGameObject_C_Type_FishingHole::CGGameObject_C_Type_FishingHole(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+}
+
+// VERIFY: 0d205ca6 auto
+// OFFSET: 0x008A1420
+bool CGGameObject_C_Type_FishingHole::CanHighlight() const {
+    return true;
+}
+
+// VERIFY: c724583f auto
+// OFFSET: 0x00427A90
+bool CGGameObject_C_Type_FishingHole::CanUse() const {
+    return false;
+}
+
+// VERIFY: ed3a83b2 auto
+// OFFSET: 0x007127B0
+CGGameObject_C_Type_FlagDrop::CGGameObject_C_Type_FlagDrop(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+    this->m_interactDistance = 5.5555553f;
+}
+
+// VERIFY: d317c3cc auto
+// OFFSET: 0x007127B0
+CGGameObject_C_Type_FlagStand::CGGameObject_C_Type_FlagStand(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+    this->m_interactDistance = 5.5555553f;
+}
+
+// VERIFY: 9d36ee11 auto
+// OFFSET: 0x007125F0
+CGGameObject_C_Type_Generic::CGGameObject_C_Type_Generic(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+}
+
+// VERIFY: b7241514 auto
+// OFFSET: 0x0070FF80
+bool CGGameObject_C_Type_Generic::CanHighlight() const {
+    uint32_t highlightPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_HIGHLIGHT);
+    const GameObjectStats* highlightStats = this->m_owner->m_stats;
+    uint32_t highlight = (highlightStats && highlightPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? highlightStats->m_propValue[highlightPropertyIndex] : 0;
+
+    return highlight != 0;
+}
+
+// VERIFY: ebc1408d auto
+// OFFSET: 0x00427A90
+bool CGGameObject_C_Type_Generic::CanUse() const {
+    return false;
+}
+
+// VERIFY: 50582468 auto
+// OFFSET: 0x00712770
+CGGameObject_C_Type_Goober::CGGameObject_C_Type_Goober(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+}
+
+// VERIFY: c799badb auto
+// OFFSET: 0x00712750
+CGGameObject_C_Type_Mailbox::CGGameObject_C_Type_Mailbox(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+}
+
+// VERIFY: a63603e7 manual
+// OFFSET: 0x0070C9F0
+void CGGameObject_C_Type_Mailbox::StartInteraction() {
+    CGGameObject_C* owner = this->m_owner;
+
+    if (owner->IsObjectModelLoaded()) {
+        owner->GetBaseObject()->ActivateOneShotAnim(ANIMSTATE_CUSTOM0);
+        owner->m_pendingOneShotAnim = ONE_SHOT_ANIM_NONE;
+    } else {
+        owner->m_pendingOneShotAnim = ONE_SHOT_ANIM_CUSTOM0;
+    }
+}
+
+// VERIFY: a618df81 auto
+// OFFSET: 0x0070B680
+int32_t CGGameObject_C_Type_Mailbox::CanChangeCursor() const {
+    return this->CanUseNow(nullptr, nullptr, nullptr) ? MAIL_CURSOR : MAIL_ERROR_CURSOR;
+}
+
+// VERIFY: 617bd209 auto
+// OFFSET: 0x0070C9D0
+bool CGGameObject_C_Type_Mailbox::Use() {
+    STORM_ASSERT(m_owner);
+
+    CGPlayer_C::TalkToMailbox(this->m_owner->m_obj->m_guid);
+
+    return true;
+}
+
+// VERIFY: 2514ef83 manual
+// OFFSET: 0x0070C510
+CGGameObject_C_Type_MapObj::CGGameObject_C_Type_MapObj(CGGameObject_C* owner) : CGGameObject_C_Type_WorldObj(owner) {
+}
+
+// VERIFY: 7d676a1b auto
+// OFFSET: 0x007127B0
+CGGameObject_C_Type_MiniGame::CGGameObject_C_Type_MiniGame(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+    this->m_interactDistance = 5.5555553f;
+}
+
+// VERIFY: 369810f6 auto
+// OFFSET: 0x007125C0
+CGGameObject_C_Type_QuestGiver::CGGameObject_C_Type_QuestGiver(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+    this->m_interactDistance = MAX_SHOP_DISTANCE;
+}
+
+// VERIFY: 8178ce5d auto
+// OFFSET: 0x0070FDE0
+int32_t CGGameObject_C_Type_QuestGiver::CanChangeCursor() const {
+    int32_t cursor = this->m_owner->GetQuestGiverCursor(!this->CanUseNow(nullptr, nullptr, nullptr));
+
+    if (!cursor) {
+        return CGGameObject_C_TypeBase::CanChangeCursor();
+    }
+
+    return cursor;
+}
+
+// VERIFY: 7cce95da auto
+// OFFSET: 0x0070FF20
+void CGGameObject_C_Type_QuestGiver::CloseInteraction() {
+    uint32_t customAnimPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_CUSTOMANIM);
+    const GameObjectStats* customAnimStats = this->m_owner->m_stats;
+    uint32_t customAnim = (customAnimStats && customAnimPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? customAnimStats->m_propValue[customAnimPropertyIndex] : 0;
+
+    if (customAnim) {
+        return;
+    }
+
+    if (this->m_animState == ANIMSTATE_OPENING || this->m_animState == ANIMSTATE_OPEN) {
+        this->UpdateAnimState(ANIMSTATE_CLOSING);
+    }
+}
+
+// VERIFY: 86ad0112 manual
+// OFFSET: 0x0070FE10
+void CGGameObject_C_Type_QuestGiver::StartInteraction() {
+    uint32_t customAnimPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_CUSTOMANIM);
+    const GameObjectStats* customAnimStats = this->m_owner->m_stats;
+
+    if (customAnimStats && customAnimPropertyIndex < GameObjectStats::NUM_PROP_VALUES && customAnimStats->m_propValue[customAnimPropertyIndex]) {
+        uint32_t playAnimPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_CUSTOMANIM);
+        const GameObjectStats* playAnimStats = this->m_owner->m_stats;
+        this->m_owner->PlayCustomAnim(playAnimStats && playAnimPropertyIndex < GameObjectStats::NUM_PROP_VALUES ? playAnimStats->m_propValue[playAnimPropertyIndex] - 1 : 0xFFFFFFFF);
+        return;
+    }
+
+    CM2Model* model = this->m_owner->m_worldModel;
+
+    if (!model || !model->IsLoaded(0, 0)) {
+        return;
+    }
+
+    uint32_t anim = CGGameObject_C_TypeAnimated::s_stateAnimSequence[2];
+
+    if (!model->HasSequence(anim)) {
+        M2SequenceInfo info;
+        info.Clear();
+        model->GetSequenceInfo(anim, 0, info);
+        anim = info.m_animId;
+    }
+
+    if (model->GetBoneSequenceId(M2_KEY_BONE_NONE) != anim) {
+        this->UpdateAnimState(ANIMSTATE_OPENING);
+    }
+}
+
+// VERIFY: ecf05f17 auto
+// OFFSET: 0x00712770
+CGGameObject_C_Type_SpellCaster::CGGameObject_C_Type_SpellCaster(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+}
+
+// VERIFY: a7ebf79f auto
+// OFFSET: 0x00712800
+CGGameObject_C_Type_SpellFocus::CGGameObject_C_Type_SpellFocus(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+}
+
+// VERIFY: 45c10771 auto
+// OFFSET: 0x008A1420
+bool CGGameObject_C_Type_SpellFocus::CanHighlight() const {
+    return true;
+}
+
+// VERIFY: 1ca88b2c auto
+// OFFSET: 0x00427A90
+bool CGGameObject_C_Type_SpellFocus::CanUse() const {
+    return false;
+}
+
+// VERIFY: ec789ebc auto
+// OFFSET: 0x007126D0
+CGGameObject_C_Type_Text::CGGameObject_C_Type_Text(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+    this->m_interactDistance = MAX_SHOP_DISTANCE;
+}
+
+// VERIFY: 6f615625 auto
+// OFFSET: 0x0070B570
+void CGGameObject_C_Type_Text::CloseInteraction() {
+    this->UpdateAnimState(ANIMSTATE_CLOSING);
+}
+
+// VERIFY: 47a10015 auto
+// OFFSET: 0x0070B560
+void CGGameObject_C_Type_Text::StartInteraction() {
+    this->UpdateAnimState(ANIMSTATE_OPENING);
+}
+
+// VERIFY: 829ac8b8 auto
+// OFFSET: 0x0070B540
+int32_t CGGameObject_C_Type_Text::CanChangeCursor() const {
+    return this->CanUseNow(nullptr, nullptr, nullptr) ? INSPECT_CURSOR : INSPECT_ERROR_CURSOR;
+}
+
+// VERIFY: 990b081a auto
+// OFFSET: 0x0070C850
+bool CGGameObject_C_Type_Text::Use() {
+    STORM_ASSERT(m_owner);
+
+    WOWGUID guid = this->m_owner->m_obj->m_guid;
+    CGItemText::SetItem(guid, 0);
+
+    return true;
+}
+
+// VERIFY: 58b1a195 manual
+// OFFSET: 0x0070C880
+void CGGameObject_C_Type_Text::PostInitWithStats() {
+    if (CGItemText::m_itemGUID == this->m_owner->m_obj->m_guid) {
+        WOWGUID guid = this->m_owner->m_obj->m_guid;
+        CGItemText::SetItem(guid, 1);
+    }
+}
+
+// STATIC: 0x00ADA96C
+static float s_progressBias = 0.5f;
+
+// VERIFY: 0bbb79ee manual
+// OFFSET: 0x0070C8C0
+static int32_t FindTransportAnimationIndex(int32_t transportId) {
+    int32_t high = g_transportAnimationDB.GetNumRecords();
+    int32_t low = 0;
+
+    if (high <= 0) {
+        return -1;
+    }
+
+    do {
+        int32_t mid = (high + low) / 2;
+        const TransportAnimationRec* first = (0 >= g_transportAnimationDB.GetNumRecords()) ? nullptr : &g_transportAnimationDB.m_records[0];
+
+        if (first[mid].m_transportID >= transportId) {
+            high = mid;
+        } else {
+            low = mid + 1;
+        }
+    } while (low < high);
+
+    const TransportAnimationRec* first = (0 >= g_transportAnimationDB.GetNumRecords()) ? nullptr : &g_transportAnimationDB.m_records[0];
+
+    if (low < g_transportAnimationDB.GetNumRecords() && first[low].m_transportID == transportId) {
+        return low;
+    }
+
+    return -1;
+}
+
+// VERIFY: 8c4056b2 manual
+// OFFSET: 0x0070C930
+static int32_t FindTransportRotationIndex(int32_t transportId) {
+    int32_t high = g_transportRotationDB.GetNumRecords();
+    int32_t low = 0;
+
+    if (high <= 0) {
+        return -1;
+    }
+
+    do {
+        int32_t mid = (high + low) / 2;
+        const TransportRotationRec* first = (0 >= g_transportRotationDB.GetNumRecords()) ? nullptr : &g_transportRotationDB.m_records[0];
+
+        if (first[mid].m_gameObjectsID >= transportId) {
+            high = mid;
+        } else {
+            low = mid + 1;
+        }
+    } while (low < high);
+
+    const TransportRotationRec* first = (0 >= g_transportRotationDB.GetNumRecords()) ? nullptr : &g_transportRotationDB.m_records[0];
+
+    if (low < g_transportRotationDB.GetNumRecords() && first[low].m_gameObjectsID == transportId) {
+        return low;
+    }
+
+    return -1;
+}
+
+// VERIFY: e9e508da manual
+// OFFSET: 0x00713820
+CGGameObject_C_Type_Transport::CGGameObject_C_Type_Transport(CGGameObject_C* owner) : CGGameObject_C_Type_TransportBase(owner), m_posKeys(nullptr), m_numPosKeys(0), m_currentFrame(0), m_rotKeys(nullptr), m_rotationCount(0), m_currentRotation(0), m_lastSequence(ANIM_COUNT), m_stateChangeSequenceTime(0) {
+    int32_t index = FindTransportAnimationIndex(owner->m_obj->m_entryID);
+
+    if (index != -1) {
+        this->m_posKeys = reinterpret_cast<TransportFrame*>((index < 0 || index >= g_transportAnimationDB.GetNumRecords()) ? nullptr : &g_transportAnimationDB.m_records[index]);
+        STORM_ASSERT(m_posKeys->m_TimeIndex == 0);
+        this->m_numPosKeys = 1;
+
+        for (int32_t i = index + 1; i < g_transportAnimationDB.GetNumRecords(); i++) {
+            const TransportAnimationRec* rec = (i < 0 || i >= g_transportAnimationDB.GetNumRecords()) ? nullptr : &g_transportAnimationDB.m_records[i];
+
+            if (rec->m_transportID != owner->m_obj->m_entryID) {
+                break;
+            }
+
+            this->m_numPosKeys++;
+        }
+    }
+
+    index = FindTransportRotationIndex(owner->m_obj->m_entryID);
+
+    if (index != -1) {
+        this->m_rotKeys = (index < 0 || index >= g_transportRotationDB.GetNumRecords()) ? nullptr : &g_transportRotationDB.m_records[index];
+        STORM_ASSERT(m_rotKeys->m_TimeIndex == 0);
+        this->m_rotationCount = 1;
+
+        for (int32_t i = index + 1; i < g_transportRotationDB.GetNumRecords(); i++) {
+            const TransportRotationRec* rec = (i < 0 || i >= g_transportRotationDB.GetNumRecords()) ? nullptr : &g_transportRotationDB.m_records[i];
+
+            if (rec->m_gameObjectsID != owner->m_obj->m_entryID) {
+                break;
+            }
+
+            this->m_rotationCount++;
+        }
+    }
+
+    this->InitializeMovement();
+}
+
+// VERIFY: 9cb18f7c auto
+// OFFSET: 0x00710640
+uint32_t CGGameObject_C_Type_Transport::GetSequenceTimeFromRealTime(int32_t state, uint32_t time) const {
+    uint32_t count = this->m_numPosKeys;
+
+    if (!count) {
+        return time;
+    }
+
+    uint32_t period = this->m_owner->m_gameObject->m_level;
+
+    if (!period) {
+        return time % this->m_posKeys[count - 1].m_TimeIndex;
+    }
+
+    uint32_t elapsed = time - this->m_stateChangeTime;
+    int32_t currentState = this->m_currentState;
+    uint32_t result;
+
+    if (state == currentState) {
+        result = this->m_stateChangeSequenceTime + elapsed;
+    } else if (elapsed < this->m_stateChangeSequenceTime) {
+        result = this->m_stateChangeSequenceTime - elapsed;
+    } else {
+        result = 0;
+    }
+
+    if (currentState) {
+        result += period;
+
+        if (result >= this->m_posKeys[count - 1].m_TimeIndex) {
+            return 0;
+        }
+    } else if (result > period) {
+        return period;
+    }
+
+    return result;
+}
+
+// VERIFY: 4acdedb5 auto
+// OFFSET: 0x00713990
+uint32_t CGGameObject_C_Type_Transport::GetSequenceTimeFromRealTime(uint32_t time) const {
+    return this->GetSequenceTimeFromRealTime(this->m_owner->m_gameObject->m_state, time);
+}
+
+// VERIFY: 15b1af82 manual
+// OFFSET: 0x00712010
+void CGGameObject_C_Type_Transport::Reenable() {
+    CGGameObject_C_Type_TransportBase::Reenable();
+    this->InitializeMovement();
+}
+
+// VERIFY: 9abb4c2a auto
+// OFFSET: 0x0070B5C0
+void CGGameObject_C_Type_Transport::PostInitWithStats() {
+    this->CGGameObject_C_Type_TransportBase::PostInitWithStats();
+
+    if (this->m_objectId) {
+        World::ObjectSetSequenceFinishedCallback(this->m_objectId, &CGGameObject_C_Type_WorldObj::SequenceFinishedHandler, 0, 0);
+        World::ObjectUpdate(this->m_objectId, this->m_owner->GetMatrix());
+    }
+}
+
+// VERIFY: 1347bf69 auto
+// OFFSET: 0x0070B630
+void CGGameObject_C_Type_Transport::PostReenable() {
+    this->m_lastSequence = ANIM_COUNT;
+    this->CGGameObject_C_Type_TransportBase::PostReenable();
+
+    if (this->m_objectId) {
+        World::ObjectSetSequenceFinishedCallback(this->m_objectId, &CGGameObject_C_Type_WorldObj::SequenceFinishedHandler, 0, 0);
+    }
+}
+
+// VERIFY: 8835b6bb manual
+// OFFSET: 0x00711F20
+void CGGameObject_C_Type_Transport::InitializeMovement() {
+    CGGameObject_C* owner = this->m_owner;
+    this->m_currentState = owner->m_gameObject->m_state;
+    uint32_t time = owner->m_transportTimeOffset + OsGetAsyncTimeMs();
+    this->InitializeStateChangeTime(time);
+    C3Vector offset(0.0f, 0.0f, 0.0f);
+    C4Quaternion rotation;
+    rotation.x = 0.0f;
+    rotation.y = 0.0f;
+    rotation.z = 0.0f;
+    rotation.w = 1.0f;
+    this->m_pathTime = time;
+    this->Interpolate(time, &offset, &rotation);
+    C3Vector position = this->m_owner->m_passenger.GetPosition(this->m_owner->m_passenger.m_position);
+    this->m_position.x = position.x + offset.x;
+    this->m_position.y = position.y + offset.y;
+    this->m_position.z = position.z + offset.z;
+    CPassenger& passenger = this->m_owner->m_passenger;
+    reinterpret_cast<C4QuaternionCompressed&>(passenger.m_facing) = rotation;
+    passenger.m_passengerFlags |= CPassenger::PASSENGER_QUATERNION_FACING;
+    C44Matrix& matrix = this->m_owner->m_matrix;
+    matrix = this->m_owner->GetRotation();
+    matrix.d0 = this->m_position.x;
+    matrix.d1 = this->m_position.y;
+    matrix.d2 = this->m_position.z;
+}
+
+// VERIFY: 89bf86e6 auto
+// OFFSET: 0x00710570
+uint32_t CGGameObject_C_Type_Transport::GetStateDuration(int32_t state) {
+    uint32_t count = this->m_numPosKeys;
+
+    if (!count) {
+        return 0;
+    }
+
+    uint32_t period = this->m_owner->m_gameObject->m_level;
+
+    if (!period) {
+        return this->m_posKeys[count - 1].m_TimeIndex;
+    }
+
+    if (state) {
+        return this->m_posKeys[count - 1].m_TimeIndex - period;
+    }
+
+    return period;
+}
+
+// VERIFY: 5df80093 manual
+// OFFSET: 0x007105D0
+void CGGameObject_C_Type_Transport::InitializeStateChangeTime(uint32_t time) {
+    CGGameObjectData* gameObject = this->m_owner->m_gameObject;
+
+    if (gameObject->m_level && this->m_numPosKeys) {
+        float elapsed = this->GetStateDuration(gameObject->m_state) * (gameObject->m_pathProgress * 0.000015259022f);
+        this->m_stateChangeTime = time - static_cast<uint32_t>(elapsed);
+    }
+}
+
+// INLINED
+inline bool CGGameObject_C_Type_Transport::Is2State() const {
+    return this->m_owner->m_gameObject->m_level != 0;
+}
+
+// VERIFY: 823a6baf manual
+// OFFSET: 0x0070DA40
+uint32_t CGGameObject_C_Type_Transport::ResetStateChange(uint32_t time) {
+    STORM_ASSERT(Is2State() && m_numPosKeys);
+
+    CGGameObjectData* gameObject = this->m_owner->m_gameObject;
+    int32_t state = gameObject->m_state;
+    this->m_currentState = state;
+    this->m_stateChangeSequenceTime = 0;
+    uint32_t period = gameObject->m_level;
+
+    if (state) {
+        this->m_stateChangeTime = time + period - this->m_posKeys[this->m_numPosKeys - 1].m_TimeIndex;
+        return 0;
+    }
+
+    this->m_stateChangeTime = time - period;
+    return period;
+}
+
+// VERIFY: 0fdff1cd manual
+// OFFSET: 0x0070DAA0
+C3Vector CGGameObject_C_Type_Transport::GetMovement(uint32_t time) {
+    if (this->m_numPosKeys <= 1) {
+        return C3Vector(0.0f, 0.0f, 0.0f);
+    }
+
+    uint32_t next = this->m_numPosKeys != this->m_currentFrame + 1 ? this->m_currentFrame + 1 : 0;
+    const TransportFrame* current;
+    const TransportFrame* following;
+
+    while (true) {
+        following = &this->m_posKeys[next];
+        current = &this->m_posKeys[this->m_currentFrame];
+
+        if (time >= current->m_TimeIndex && time < following->m_TimeIndex) {
+            break;
+        }
+
+        this->m_currentFrame = next;
+        next = this->m_numPosKeys != next + 1 ? next + 1 : 0;
+    }
+
+    float t = static_cast<float>(time - current->m_TimeIndex) / static_cast<float>(following->m_TimeIndex - current->m_TimeIndex);
+
+    if (this->m_objectId) {
+        uint32_t sequence = current->m_sequenceId;
+
+        if (sequence != this->m_lastSequence) {
+            CGGameObject_C* owner = this->m_owner;
+            this->m_lastSequence = sequence;
+            World::ObjectSetSequence(this->m_objectId, sequence, 0, 0);
+            owner->UpdateObjectEffectAnimationStates(sequence);
+        }
+    }
+
+    C33Matrix rotation(this->m_owner->m_gameObject->m_parentRotation);
+    float inverse = 1.0f - t;
+    float x = t * following->m_pos.x + current->m_pos.x * inverse;
+    float y = following->m_pos.y * t + current->m_pos.y * inverse;
+    float z = inverse * current->m_pos.z + following->m_pos.z * t;
+    C3Vector result;
+    result.x = rotation.c0 * z + rotation.b0 * y + x * rotation.a0;
+    result.y = rotation.c1 * z + rotation.b1 * y + rotation.a1 * x;
+    result.z = z * rotation.c2 + y * rotation.b2 + x * rotation.a2;
+    return result;
+}
+
+// VERIFY: 06adb4af manual
+// OFFSET: 0x0070DC10
+C4Quaternion CGGameObject_C_Type_Transport::GetRotation(uint32_t time) {
+    uint32_t count = this->m_rotationCount;
+
+    if (count <= 1) {
+        return this->m_owner->GetRotation();
+    }
+
+    uint32_t next = this->m_currentRotation + 1 != count ? this->m_currentRotation + 1 : 0;
+    const TransportRotationRec* current = &this->m_rotKeys[this->m_currentRotation];
+    const TransportRotationRec* following = &this->m_rotKeys[next];
+    uint32_t endTime = following->m_TimeIndex;
+
+    if (!endTime && this->m_posKeys) {
+        endTime = this->m_posKeys[this->m_numPosKeys - 1].m_TimeIndex;
+    }
+
+    while (!(time >= static_cast<uint32_t>(current->m_TimeIndex) && time < endTime)) {
+        this->m_currentRotation = next;
+        next = this->m_rotationCount != next + 1 ? next + 1 : 0;
+        current = &this->m_rotKeys[this->m_currentRotation];
+        following = &this->m_rotKeys[next];
+        endTime = following->m_TimeIndex;
+
+        if (!endTime && this->m_posKeys) {
+            endTime = this->m_posKeys[this->m_numPosKeys - 1].m_TimeIndex;
+        }
+    }
+
+    float t = static_cast<float>(time - current->m_TimeIndex) / static_cast<float>(following->m_TimeIndex - current->m_TimeIndex);
+    C4Quaternion rotation = C4Quaternion::Slerp(t, reinterpret_cast<const C4Quaternion&>(current->m_rot), reinterpret_cast<const C4Quaternion&>(following->m_rot));
+    return rotation * this->m_owner->m_gameObject->m_parentRotation;
+}
+
+// VERIFY: 007eb5fe auto
+// OFFSET: 0x007106D0
+void CGGameObject_C_Type_Transport::Interpolate(uint32_t time, C3Vector* position, C4Quaternion* rotation) {
+    STORM_ASSERT(position);
+    STORM_ASSERT(rotation);
+
+    int32_t state = this->m_owner->m_gameObject->m_state;
+    uint32_t sequenceTime = this->GetSequenceTimeFromRealTime(state, time);
+
+    if (this->m_stateChangeSequenceTime) {
+        int32_t current = this->m_currentState;
+
+        if (current != state || current) {
+            if (!sequenceTime) {
+                sequenceTime = this->ResetStateChange(time);
+            }
+        } else if (sequenceTime == this->m_owner->m_gameObject->m_level) {
+            sequenceTime = this->ResetStateChange(time);
+        }
+    }
+
+    *position = this->GetMovement(sequenceTime);
+    *rotation = this->GetRotation(sequenceTime);
+}
+
+// VERIFY: 6f1084da manual
+// OFFSET: 0x0070C650
+C44Matrix& CGGameObject_C_Type_Transport::UpdateOwnerMatrix() {
+    C44Matrix& matrix = this->m_owner->m_matrix;
+    matrix = this->m_owner->GetRotation();
+    matrix.d0 = this->m_position.x;
+    matrix.d1 = this->m_position.y;
+    matrix.d2 = this->m_position.z;
+    return matrix;
+}
+
+// VERIFY: 181b2f3a manual
+// OFFSET: 0x007139E0
+void CGGameObject_C_Type_Transport::UpdateMovement(uint32_t time, uint32_t elapsed) {
+    if (!this->m_worldObjectReady && this->m_objectId && World::ObjectIsLoaded(this->m_objectId)) {
+        this->m_worldObjectReady = 1;
+
+        if (!this->m_numPosKeys && !this->m_rotationCount) {
+            World::ObjectUpdate(this->m_objectId, this->m_owner->GetMatrix());
+            return;
+        }
+    }
+
+    uint32_t step = elapsed;
+
+    if (elapsed > 250) {
+        CGGameObject_C* owner = this->m_owner;
+        uint32_t pathTime = owner->m_transportTimeOffset + time - 250;
+        this->m_pathTime = pathTime;
+
+        if (owner->m_gameObject->m_level && static_cast<int32_t>(this->m_stateChangeTime - pathTime) >= 0) {
+            this->m_pathTime = this->m_stateChangeTime;
+        }
+
+        C3Vector offset(0.0f, 0.0f, 0.0f);
+        C4Quaternion rotation;
+        rotation.x = 0.0f;
+        rotation.y = 0.0f;
+        rotation.z = 0.0f;
+        rotation.w = 1.0f;
+        this->Interpolate(this->m_pathTime, &offset, &rotation);
+        CPassenger& passenger = this->m_owner->m_passenger;
+        reinterpret_cast<C4QuaternionCompressed&>(passenger.m_facing) = rotation;
+        passenger.m_passengerFlags |= CPassenger::PASSENGER_QUATERNION_FACING;
+        C3Vector position = this->m_owner->m_passenger.GetPosition(this->m_owner->m_passenger.m_position);
+        step = 250;
+        this->m_position.x = position.x + offset.x;
+        this->m_position.y = position.y + offset.y;
+        this->m_position.z = position.z + offset.z;
+    }
+
+    this->m_pathTime = this->m_owner->m_transportTimeOffset + time;
+    this->m_transportUpdateTime = this->GetSequenceTimeFromRealTime(this->m_currentState, this->m_pathTime);
+    C3Vector offset(0.0f, 0.0f, 0.0f);
+    C4Quaternion rotation;
+    rotation.x = 0.0f;
+    rotation.y = 0.0f;
+    rotation.z = 0.0f;
+    rotation.w = 1.0f;
+    this->Interpolate(this->m_pathTime, &offset, &rotation);
+    C3Vector base = this->m_owner->m_passenger.GetPosition(this->m_owner->m_passenger.m_position);
+    C3Vector position(base.x + offset.x, base.y + offset.y, base.z + offset.z);
+    C3Vector direction(0.0f, 0.0f, 0.0f);
+    float speed = this->UpdateCurrentVelocity(step, position, &direction);
+
+    if (this->m_passengers.Head()) {
+        if (fabs(speed) >= 0.00000095367432f) {
+            if (this->m_objectId && !World::ObjectIsWMO(this->m_objectId)) {
+                C44Matrix& matrix = this->UpdateOwnerMatrix();
+
+                for (CPassenger* passenger = this->m_passengers.Head(); passenger; passenger = this->m_passengers.Next(passenger)) {
+                    if (passenger->m_passengerFlags & CPassenger::PASSENGER_MOVEMENT) {
+                        static_cast<CMovement_C*>(passenger)->PassengerMove(time, step, speed, direction, matrix);
+                    }
+                }
+            }
+
+            this->m_position = position;
+        }
+
+        CPassenger& passenger = this->m_owner->m_passenger;
+        reinterpret_cast<C4QuaternionCompressed&>(passenger.m_facing) = rotation;
+        passenger.m_passengerFlags |= CPassenger::PASSENGER_QUATERNION_FACING;
+        C44Matrix& matrix = this->m_owner->m_matrix;
+        matrix = this->m_owner->GetRotation();
+        matrix.d0 = this->m_position.x;
+        matrix.d1 = this->m_position.y;
+        matrix.d2 = this->m_position.z;
+        int32_t moved = time;
+        this->MovePassengers(&moved);
+    } else {
+        this->m_position = position;
+        CPassenger& passenger = this->m_owner->m_passenger;
+        reinterpret_cast<C4QuaternionCompressed&>(passenger.m_facing) = rotation;
+        passenger.m_passengerFlags |= CPassenger::PASSENGER_QUATERNION_FACING;
+        C44Matrix& matrix = this->m_owner->m_matrix;
+        matrix = this->m_owner->GetRotation();
+        matrix.d0 = this->m_position.x;
+        matrix.d1 = this->m_position.y;
+        matrix.d2 = this->m_position.z;
+
+        if (this->m_objectId) {
+            World::ObjectUpdate(this->m_objectId, matrix);
+        }
+    }
+}
+
+// VERIFY: 728231f0 auto
+// OFFSET: 0x00710780
+float CGGameObject_C_Type_Transport::GetStateProgress(uint32_t time, int32_t state) {
+    uint32_t sequenceTime = this->GetSequenceTimeFromRealTime(state, time);
+    int32_t current = this->m_currentState;
+    uint32_t duration = this->GetStateDuration(current);
+
+    if (current) {
+        if (!sequenceTime) {
+            sequenceTime = this->m_posKeys[this->m_numPosKeys - 1].m_TimeIndex;
+        }
+
+        sequenceTime -= this->m_owner->m_gameObject->m_level;
+    }
+
+    float elapsed = state == current ? static_cast<float>(sequenceTime) : static_cast<float>(duration - sequenceTime);
+    return elapsed / static_cast<float>(duration);
+}
+
+// VERIFY: 476dc037 manual
+// OFFSET: 0x00710820
+void CGGameObject_C_Type_Transport::UpdateState(int32_t oldState, int32_t newState) {
+    CGGameObject_C* owner = this->m_owner;
+
+    if (!owner->m_gameObject->m_level || !this->m_numPosKeys || this->m_currentState == newState) {
+        return;
+    }
+
+    uint32_t time = owner->m_transportTimeOffset + OsGetAsyncTimeMs();
+    float progress = this->GetStateProgress(time, oldState);
+
+    if (progress >= 0.95f) {
+        this->m_stateChangeTime = time;
+        this->m_currentState = newState;
+        this->m_stateChangeSequenceTime = 0;
+    } else {
+        float elapsed = progress * this->GetStateDuration(oldState);
+        this->m_stateChangeTime = time;
+        this->m_stateChangeSequenceTime = CMath::fint_(elapsed - s_progressBias);
+    }
+}
+
+// VERIFY: b8eb507b auto
+// OFFSET: 0x00712770
+CGGameObject_C_Type_Trap::CGGameObject_C_Type_Trap(CGGameObject_C* owner) : CGGameObject_C_TypeAnimated(owner) {
+}
+
+// VERIFY: 6e6904ff manual
+// OFFSET: 0x0070D980
+void CGGameObject_C_Type_TrapDoor::PostInitWithStats() {
+    this->CGGameObject_C_Type_TransportBase::PostInitWithStats();
+
+    if (!this->m_objectId) {
+        return;
+    }
+
+    C44Matrix& matrix = this->m_owner->m_matrix;
+    matrix = this->m_owner->GetRotation();
+    matrix.d0 = this->m_position.x;
+    matrix.d1 = this->m_position.y;
+    matrix.d2 = this->m_position.z;
+    World::ObjectSetSequenceFinishedCallback(this->m_objectId, &CGGameObject_C_Type_WorldObj::SequenceFinishedHandler, 0, 0);
+    World::ObjectUpdate(this->m_objectId, this->m_owner->GetMatrix());
+
+    if (this->m_owner->m_gameObject->m_state != GAMEOBJECT_DISPLAY_STATE_CLOSED) {
+        this->UpdateState(GAMEOBJECT_DISPLAY_STATE_CLOSED, GAMEOBJECT_DISPLAY_STATE_OPEN);
+    }
+}
+
+// VERIFY: 58fe01f9 auto
+// OFFSET: 0x00710460
+void CGGameObject_C_Type_TrapDoor::UpdateState(int32_t oldState, int32_t newState) {
+    if (!this->m_objectId) {
+        return;
+    }
+
+    if (newState) {
+        World::ObjectSetSequence(this->m_objectId, ANIM_GAMEOBJ_CLOSE, 0, 0);
+        this->m_owner->m_hasWorldBounds = 1;
+        World::ObjectEnableCollision(this->m_objectId, 1);
+        return;
+    }
+
+    CGCamera* camera = CGWorldFrame::GetActiveCamera();
+
+    CPassenger* next;
+
+    for (CPassenger* passenger = this->m_passengers.Head(); passenger; passenger = next) {
+        next = this->m_passengers.Next(passenger);
+        CMovement_C* movement = static_cast<CMovement_C*>(passenger);
+
+        if (camera->m_targetGUID == *passenger->m_ownerGuid) {
+            camera->MakeRelativeTo(WOWGUID());
+        }
+
+        if (*passenger->m_ownerGuid == CGUnit_C::s_activeMover) {
+            movement->OnFallLocal(OsGetAsyncTimeMs());
+            movement->ForceSetTransport(WOWGUID(), 255, 0);
+        }
+    }
+
+    World::ObjectSetSequence(this->m_objectId, ANIM_GAMEOBJ_OPEN, 0, 0);
+    this->m_owner->m_hasWorldBounds = 0;
+    World::ObjectEnableCollision(this->m_objectId, 0);
+}
+
+// VERIFY: 84b1b349 auto
+// OFFSET: 0x00713790
+CGGameObject_C_Type_TrapDoor::CGGameObject_C_Type_TrapDoor(CGGameObject_C* owner) : CGGameObject_C_Type_TransportBase(owner) {
+}
+
+// VERIFY: 7c534dd2 auto
+// OFFSET: 0x0070B580
+void CGGameObject_C_Type_TrapDoor::PostReenable() {
+    this->CGGameObject_C_Type_TransportBase::PostReenable();
+
+    if (this->m_objectId) {
+        World::ObjectSetSequenceFinishedCallback(this->m_objectId, &CGGameObject_C_Type_WorldObj::SequenceFinishedHandler, 0, 0);
+    }
+}
+
+// VERIFY: 70c8e6d1 auto
+// OFFSET: 0x007137B0
+void CGGameObject_C_Type_TrapDoor::UpdateMovement(uint32_t time, uint32_t elapsed) {
+    if (!this->m_objectId) {
+        return;
+    }
+
+    if (!this->m_worldObjectReady && World::ObjectIsLoaded(this->m_objectId)) {
+        this->m_worldObjectReady = 1;
+        int32_t moved;
+        this->MovePassengers(&moved);
+        return;
+    }
+
+    World::ObjectUpdate(this->m_objectId, this->m_owner->GetMatrix());
 }
