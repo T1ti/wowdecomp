@@ -1,5 +1,6 @@
 #include "AchievementInfo.h"
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/FrameScript/FrameScript.h"
 #include "Engine/Source/FrameScript/FrameScript_Object.h"
 #include "Engine/Source/Base/CDataStore.h"
@@ -1520,6 +1521,8 @@ static int32_t Script_GetAchievementLink(lua_State* L) {
                         criteriaBits[2] |= 1 << (index - 64);
                     } else if (index < 128) {
                         criteriaBits[3] |= 1 << (index - 96);
+                    } else {
+                        STORM_ASSERT(!"Count is >= 128, we need more room in the mask!");
                     }
                 }
 
