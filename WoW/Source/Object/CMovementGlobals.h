@@ -5,13 +5,14 @@
 #include <cstdint>
 #include <cstdio>
 #include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Storm/H/storm.h"
 
 class CMovement_C;
 
 class CMovementGlobals {
     public:
     enum FLAGS : uint32_t {
-        FLAG_INITIALIZED = 0x1, // Set by MovementInitialize; m_lastUpdateTime is valid.
+        FLAG_INITIALIZED = 0x1, // Set by MovementInitialize; lastUpdateTime is valid.
     };
 
     /* 0000 */ char m_logFileName [260];
@@ -23,7 +24,7 @@ class CMovementGlobals {
     /* 0118 */ TSList<CMovement_C, TSGetExplicitLink<CMovement_C> > m_movers;
     /* 0124 */ uint32_t m_flags; // FLAGS
     private:
-    /* 0128 */ uint32_t m_lastUpdateTime;
+    /* 0128 */ uint32_t lastUpdateTime;
 
     public:
     /* 012C */ uint32_t m_idleTime;
@@ -36,12 +37,13 @@ class CMovementGlobals {
     public:
     // INLINED
     uint32_t GetLastUpdateTime() const {
-        return this->m_lastUpdateTime;
+        return this->lastUpdateTime;
     }
 
     // INLINED
     void SetLastUpdateTime(uint32_t time) { // (inferred)
-        this->m_lastUpdateTime = time;
+        STORM_ASSERT(!(this->m_flags & FLAG_INITIALIZED) || static_cast<int32_t>(time - this->lastUpdateTime) >= 0); // 12213: "!initialized || (int(time - lastUpdateTime) >= 0)"
+        this->lastUpdateTime = time;
     }
 
     // INLINED

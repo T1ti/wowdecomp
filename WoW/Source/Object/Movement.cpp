@@ -127,9 +127,10 @@ void MovementInitialize(const char* logFile) {
     SStrCopy(globals->m_logFileName, logFile, sizeof(globals->m_logFileName));
 
     uint32_t now = OsGetAsyncTimeMs();
-    globals->m_flags |= CMovementGlobals::FLAG_INITIALIZED;
+    // 12213 checks the update time before marking the globals initialized.
     globals->m_idleTime = now;
     globals->SetLastUpdateTime(now);
+    globals->m_flags |= CMovementGlobals::FLAG_INITIALIZED;
 
     s_cvSplineOpt = CVar::Register("SplineOpt", "toggles use of spline coll optimization", CVAR_FLAGS::CVAR_ARCHIVE, "1", nullptr, 0, false, nullptr, false);
 }
