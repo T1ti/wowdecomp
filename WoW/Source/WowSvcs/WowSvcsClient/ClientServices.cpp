@@ -978,6 +978,8 @@ void ClientServices::SendPacket(CDataStore* msg) {
 // VERIFY: 89403ad4 manual
 // OFFSET: 0x004D9FE0
 LOGIN_SERVER_TYPE ClientServices::GetLoginServerType() {
+    STORM_ASSERT_RECOVERABLE(ClientServices::LoginConnection()); // 12213: "LoginConnection()"
+
     if (!ClientServices::LoginConnection()) {
         return LOGIN_SERVER_GRUNT;
     }
