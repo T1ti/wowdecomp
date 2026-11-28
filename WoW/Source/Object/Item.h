@@ -6,6 +6,8 @@
 #include <windows.h>
 #include "WoW/Source/Object/Object.h"
 #include "WoW/Source/Object/WGUID.h"
+#include "Engine/Source/Storm/H/storm.h"
+#include "WoW/Common/ItemTypes.h"
 
 class CGItemData;
 
@@ -27,6 +29,7 @@ class CGItem {
 
     virtual uint32_t GetItemStaticFlags(int32_t index) const = 0;
 
+    int32_t GetSpellCharges(int32_t slot) const;
     BOOL IsUsable() const;
     uint32_t GetEnchantmentId(int32_t slot);
     uint32_t GetEnchantmentDuration(int32_t slot);
@@ -150,6 +153,12 @@ class CGItemData {
     /* 00E0 */ uint32_t m_itemFieldCreatePlayedTime;
     /* 00E4 */ uint32_t m_itemFieldPad;
 };
+
+// INLINED (name inferred)
+inline int32_t CGItem::GetSpellCharges(int32_t slot) const {
+    STORM_ASSERT(slot < NUM_ITEM_SPELLS);
+    return this->m_item->m_itemFieldSpellCharges[slot];
+}
 
 // INLINED
 inline uint32_t CGItem::GetDataSize() {

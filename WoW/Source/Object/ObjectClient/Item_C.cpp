@@ -988,7 +988,7 @@ int32_t CGItem_C::GetCurrentSpellCharges() {
     int32_t slot = this->GetOnUseSlot();
 
     if (slot >= 0) {
-        return this->m_item->m_itemFieldSpellCharges[slot];
+        return this->GetSpellCharges(slot);
     }
 
     return 0;
