@@ -76,7 +76,7 @@ static bool __stdcall ComputeProofOfWork(const SHA1_CONTEXT* context, uint32_t d
 
 // VERIFY: 0b11eb2d auto
 // OFFSET: 0x00633330
-void NetClient::WCMessageReady(WowConnection* connection, uint32_t timeStamp, CDataStore* msg) {
+void NetClient::WCMessageReady(WowConnection* conn, uint32_t timeStamp, CDataStore* msg) {
     uint32_t size = msg->m_size;
     void* data;
     msg->GetDataInSitu(data, size);
@@ -88,34 +88,34 @@ void NetClient::WCMessageReady(WowConnection* connection, uint32_t timeStamp, CD
 
     switch (msgId) {
         case SMSG_CONNECT_TO:
-            this->HandleRedirectClient(connection, msg);
+            this->HandleRedirectClient(conn, msg);
             return;
 
         case SMSG_PONG:
-            this->HandlePong(connection, msg);
+            this->HandlePong(conn, msg);
             return;
 
         case SMSG_AUTH_CHALLENGE:
-            this->HandleAuthChallenge(connection, msg);
+            this->HandleAuthChallenge(conn, msg);
             return;
 
         case SMSG_SUSPEND_COMMS:
-            this->HandleSuspendComms(connection, msg);
+            this->HandleSuspendComms(conn, msg);
             return;
 
         case SMSG_RESUME_COMMS:
-            this->HandleResumeComms(connection, msg);
+            this->HandleResumeComms(conn, msg);
             return;
 
         default:
             break;
     }
 
-    if (connection == this->m_serverConnection && !this->m_suspended) {
+    if (conn == this->m_serverConnection && !this->m_suspended) {
         msg->m_read = msg->m_size;
-        this->m_netEventQueue->AddEvent(EVENT_ID_NET_DATA, connection, this, data, size);
+        this->m_netEventQueue->AddEvent(EVENT_ID_NET_DATA, conn, this, data, size);
     } else {
-        connection->Disconnect();
+        conn->Disconnect();
     }
 }
 
@@ -299,8 +299,8 @@ void NetClient::ValidateMessageId(uint32_t msgId) {
 
 // VERIFY: eb4bad4d auto
 // OFFSET: 0x00632060
-void NetClient::WCConnected(WowConnection* connection, WowConnection* inbound, uint32_t timeStamp, const NETCONNADDR* addr) {
-    if (connection != this->m_serverConnection) {
+void NetClient::WCConnected(WowConnection* conn, WowConnection* inbound, uint32_t timeStamp, const NETCONNADDR* addr) {
+    if (conn != this->m_serverConnection) {
         return;
     }
 
@@ -313,17 +313,17 @@ void NetClient::WCConnected(WowConnection* connection, WowConnection* inbound, u
     this->m_pingSent = OsGetAsyncTimeMs();
     this->m_pingLock.Leave();
 
-    this->m_netEventQueue->AddEvent(EVENT_ID_NET_CONNECT, connection, this, nullptr, 0);
+    this->m_netEventQueue->AddEvent(EVENT_ID_NET_CONNECT, conn, this, nullptr, 0);
 }
 
 // VERIFY: d632b494 manual
 // OFFSET: 0x006320D0
-void NetClient::GetNetStats(float& bytesIn, float& bytesOut, uint32_t& latency) {
+void NetClient::GetNetStats(float& bandwidthIn, float& bandwidthOut, uint32_t& latency) {
     this->m_pingLock.Enter();
 
     double elapsed = (OsGetAsyncTimeMs() - this->m_connectedTimestamp) * 0.001;
-    bytesIn = this->m_bytesReceived * 0.0009765625 / elapsed;
-    bytesOut = 0.0009765625 * this->m_bytesSent / elapsed;
+    bandwidthIn = this->m_bytesReceived * 0.0009765625 / elapsed;
+    bandwidthOut = 0.0009765625 * this->m_bytesSent / elapsed;
 
     uint32_t count = 0;
     uint32_t total = 0;
@@ -486,7 +486,7 @@ void NetClient::EnableEncryption(WowConnection* connection, const uint8_t* seed,
 
 // VERIFY: 08d8deb0 auto
 // OFFSET: 0x006326D0
-void NetClient::WCDisconnected(WowConnection* connection, uint32_t timeStamp, const NETCONNADDR* addr) {
+void NetClient::WCDisconnected(WowConnection* conn, uint32_t timeStamp, const NETCONNADDR* addr) {
     this->m_pingLock.Enter();
     OsGetAsyncTimeMs();
 
@@ -498,7 +498,7 @@ void NetClient::WCDisconnected(WowConnection* connection, uint32_t timeStamp, co
     this->m_pingLock.Leave();
 
     if (this->m_netEventQueue) {
-        this->m_netEventQueue->AddEvent(EVENT_ID_NET_DISCONNECT, connection, this, nullptr, 0);
+        this->m_netEventQueue->AddEvent(EVENT_ID_NET_DISCONNECT, conn, this, nullptr, 0);
     }
 }
 
@@ -617,8 +617,8 @@ void NetClient::Send(CDataStore* msg) {
 
 // VERIFY: 30fc936b manual
 // OFFSET: 0x00632C10
-void NetClient::WCCantConnect(WowConnection* connection, uint32_t timeStamp, const NETCONNADDR* addr) {
-    if (connection == this->m_newConnection) {
+void NetClient::WCCantConnect(WowConnection* conn, uint32_t timeStamp, const NETCONNADDR* addr) {
+    if (conn == this->m_newConnection) {
         CDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_CONNECT_TO_FAILED));
         msg.Put(this->m_redirectKey);
@@ -626,8 +626,8 @@ void NetClient::WCCantConnect(WowConnection* connection, uint32_t timeStamp, con
         this->Send(&msg);
         this->m_newConnection->Release();
         this->m_newConnection = nullptr;
-    } else if (connection == this->m_serverConnection) {
-        this->m_netEventQueue->AddEvent(EVENT_ID_NET_CANTCONNECT, connection, this, nullptr, 0);
+    } else if (conn == this->m_serverConnection) {
+        this->m_netEventQueue->AddEvent(EVENT_ID_NET_CANTCONNECT, conn, this, nullptr, 0);
     }
 }
 
@@ -747,16 +747,16 @@ void NETEVENTQUEUE::Clear() {
 
 // VERIFY: 796de75c manual
 // OFFSET: 0x00633650
-void NETEVENTQUEUE::AddEvent(EVENTID eventId, void* connection, NetClient* client, const void* data, uint32_t size) {
+void NETEVENTQUEUE::AddEvent(EVENTID eventId, void* conn, NetClient* client, const void* data, uint32_t bytes) {
     this->m_critSect.Enter();
 
     NETEVENTQUEUENODE* node = this->m_eventQueue.NewNode(TSLIST_LINK_BEFORE, 0, SMEM_FLAG_ZEROMEMORY);
     node->m_eventId = eventId;
 
-    if (size) {
-        node->m_data = SMemAlloc(size, __FILE__, __LINE__, 0);
-        memcpy(node->m_data, data, size);
-        node->m_dataSize = size;
+    if (bytes) {
+        node->m_data = SMemAlloc(bytes, __FILE__, __LINE__, 0);
+        memcpy(node->m_data, data, bytes);
+        node->m_dataSize = bytes;
     } else {
         node->m_data = nullptr;
         node->m_dataSize = 0;

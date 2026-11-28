@@ -77,9 +77,9 @@ void CSimpleCamera::SetFacing(float yaw, float pitch, float roll) {
 
 // VERIFY: bc54e001 auto
 // OFFSET: 0x00607CB0
-void CSimpleCamera::SetGxProjectionAndView(const CRect& rect) {
+void CSimpleCamera::SetGxProjectionAndView(const CRect& projectionRect) {
     C44Matrix projection;
-    this->m_aspect = (rect.maxX - rect.minX) / (rect.maxY - rect.minY);
+    this->m_aspect = (projectionRect.maxX - projectionRect.minX) / (projectionRect.maxY - projectionRect.minY);
     GxuXformCreateProjection_Exact(this->FOV() * 0.6f, this->m_aspect, this->m_clipRange.l, this->m_clipRange.h, projection);
     g_theGxDevicePtr->XformSetProjection(projection);
 

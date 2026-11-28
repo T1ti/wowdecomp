@@ -67,17 +67,17 @@ class CWorldParam {
     static bool WorldPoolUsageCallback(CVar* var, const char* oldValue, const char* value, void* arg);
 
     private:
-    static bool BaseMipCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+    static bool BaseMipCallback(CVar* var, const char* oldValue, const char* newValue, void* arg);
     static bool FarClipCallback(CVar* var, const char* oldValue, const char* value, void* arg);
-    static bool LodCallback(CVar* var, const char* oldValue, const char* value, void* arg);
-    static bool MapShadowsCallback(CVar* var, const char* oldValue, const char* value, void* arg);
-    static bool MaxLightsCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+    static bool LodCallback(CVar* var, const char* oldValue, const char* newValue, void* arg);
+    static bool MapShadowsCallback(CVar* var, const char* oldValue, const char* newValue, void* arg);
+    static bool MaxLightsCallback(CVar* var, const char* oldValue, const char* newValue, void* arg);
     static bool NearClipCallback(CVar* var, const char* oldValue, const char* value, void* arg);
     static bool ParticleDensityCallback(CVar* var, const char* oldValue, const char* value, void* arg);
-    static bool ShadowLevelCallback(CVar* var, const char* oldValue, const char* value, void* arg);
-    static bool SpecularCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+    static bool ShadowLevelCallback(CVar* var, const char* oldValue, const char* newValue, void* arg);
+    static bool SpecularCallback(CVar* var, const char* oldValue, const char* newValue, void* arg);
     static bool TexLodBiasCallback(CVar* var, const char* oldValue, const char* value, void* arg);
-    static bool WaterLodCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+    static bool WaterLodCallback(CVar* var, const char* oldValue, const char* newValue, void* arg);
 };
 
 #endif

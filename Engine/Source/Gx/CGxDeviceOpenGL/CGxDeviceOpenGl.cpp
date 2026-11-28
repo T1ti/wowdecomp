@@ -180,16 +180,16 @@ void CGxDeviceOpenGl::DsInit() {
 
 // VERIFY: e94dcc5a manual
 // OFFSET: 0x006918F0
-void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
-    uint32_t current = this->m_deviceStates[state];
+void CGxDeviceOpenGl::DsSet(EDeviceState which, uint32_t newVal, BOOL force) {
+    uint32_t current = this->m_deviceStates[which];
 
-    if (current == value && !force) {
+    if (current == newVal && !force) {
         return;
     }
 
-    switch (state) {
+    switch (which) {
         case Ds_DepthMask:
-            if (!value) {
+            if (!newVal) {
                 glDepthMask(GL_FALSE);
             } else {
                 glDepthMask(GL_TRUE);
@@ -198,13 +198,13 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
             break;
 
         case Ds_ColorMask:
-            glColorMask(value & 1, (value & 4) != 0, (value & 2) != 0, (value & 8) != 0);
+            glColorMask(newVal & 1, (newVal & 4) != 0, (newVal & 2) != 0, (newVal & 8) != 0);
             break;
 
         case Ds_ActiveTexture:
             if (static_cast<uint32_t>(this->m_caps.m_numTmus) > 1) {
-                glActiveTextureARB(GL_TEXTURE0_ARB + value);
-                glClientActiveTextureARB(GL_TEXTURE0_ARB + value);
+                glActiveTextureARB(GL_TEXTURE0_ARB + newVal);
+                glClientActiveTextureARB(GL_TEXTURE0_ARB + newVal);
             }
 
             break;
@@ -217,13 +217,13 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
         case Ds_TexTarget0 + 5:
         case Ds_TexTarget0 + 6:
         case Ds_TexTarget0 + 7:
-            if (static_cast<uint32_t>(state - Ds_TexTarget0) < static_cast<uint32_t>(glMaxTextureUnits)) {
+            if (static_cast<uint32_t>(which - Ds_TexTarget0) < static_cast<uint32_t>(glMaxTextureUnits)) {
                 if (current) {
                     glDisable(current);
                 }
 
-                if (value) {
-                    glEnable(value);
+                if (newVal) {
+                    glEnable(newVal);
                 }
             }
 
@@ -237,10 +237,10 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
         case Ds_TexGenS0 + 5:
         case Ds_TexGenS0 + 6:
         case Ds_TexGenS0 + 7:
-            if (!value) {
+            if (!newVal) {
                 glDisable(GL_TEXTURE_GEN_S);
             } else {
-                glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, value);
+                glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, newVal);
             }
 
             if (!current) {
@@ -257,10 +257,10 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
         case Ds_TexGenT0 + 5:
         case Ds_TexGenT0 + 6:
         case Ds_TexGenT0 + 7:
-            if (!value) {
+            if (!newVal) {
                 glDisable(GL_TEXTURE_GEN_T);
             } else {
-                glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, value);
+                glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, newVal);
             }
 
             if (!current) {
@@ -277,10 +277,10 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
         case Ds_TexGenR0 + 5:
         case Ds_TexGenR0 + 6:
         case Ds_TexGenR0 + 7:
-            if (!value) {
+            if (!newVal) {
                 glDisable(GL_TEXTURE_GEN_R);
             } else {
-                glTexGeni(GL_R, GL_TEXTURE_GEN_MODE, value);
+                glTexGeni(GL_R, GL_TEXTURE_GEN_MODE, newVal);
             }
 
             if (!current) {
@@ -297,10 +297,10 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
         case Ds_TexGenQ0 + 5:
         case Ds_TexGenQ0 + 6:
         case Ds_TexGenQ0 + 7:
-            if (!value) {
+            if (!newVal) {
                 glDisable(GL_TEXTURE_GEN_Q);
             } else {
-                glTexGeni(GL_Q, GL_TEXTURE_GEN_MODE, value);
+                glTexGeni(GL_Q, GL_TEXTURE_GEN_MODE, newVal);
             }
 
             if (!current) {
@@ -317,17 +317,17 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
         case Ds_ColorOp0 + 5:
         case Ds_ColorOp0 + 6:
         case Ds_ColorOp0 + 7:
-            if (static_cast<uint32_t>(state - Ds_ColorOp0) < static_cast<uint32_t>(glMaxTextureUnits)) {
+            if (static_cast<uint32_t>(which - Ds_ColorOp0) < static_cast<uint32_t>(glMaxTextureUnits)) {
                 if (glARBTextureEnvCombine) {
                     glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE_ARB);
-                    glTexEnvf(GL_TEXTURE_ENV, GL_RGB_SCALE_ARB, s_texEnvOps[value].m_scale);
-                    glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_RGB_ARB, s_texEnvOps[value].m_source0);
-                    glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE1_RGB_ARB, s_texEnvOps[value].m_source1);
-                    glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE2_RGB_ARB, s_texEnvOps[value].m_source2);
-                    glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB_ARB, s_texEnvOps[value].m_combine);
+                    glTexEnvf(GL_TEXTURE_ENV, GL_RGB_SCALE_ARB, s_texEnvOps[newVal].m_scale);
+                    glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_RGB_ARB, s_texEnvOps[newVal].m_source0);
+                    glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE1_RGB_ARB, s_texEnvOps[newVal].m_source1);
+                    glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE2_RGB_ARB, s_texEnvOps[newVal].m_source2);
+                    glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB_ARB, s_texEnvOps[newVal].m_combine);
                     glTexEnvfv(GL_TEXTURE_ENV, GL_TEXTURE_ENV_COLOR, s_texEnvColor);
                 } else {
-                    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, s_texEnvOps[value].m_mode);
+                    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, s_texEnvOps[newVal].m_mode);
                 }
             }
 
@@ -341,13 +341,13 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
         case Ds_AlphaOp0 + 5:
         case Ds_AlphaOp0 + 6:
         case Ds_AlphaOp0 + 7:
-            if (static_cast<uint32_t>(state - Ds_AlphaOp0) < static_cast<uint32_t>(glMaxTextureUnits) && glARBTextureEnvCombine) {
+            if (static_cast<uint32_t>(which - Ds_AlphaOp0) < static_cast<uint32_t>(glMaxTextureUnits) && glARBTextureEnvCombine) {
                 glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE_ARB);
-                glTexEnvf(GL_TEXTURE_ENV, GL_ALPHA_SCALE, s_texEnvOps[value].m_scale);
-                glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_ALPHA_ARB, s_texEnvOps[value].m_source0);
-                glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE1_ALPHA_ARB, s_texEnvOps[value].m_source1);
-                glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE2_ALPHA_ARB, s_texEnvOps[value].m_source2);
-                glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_ALPHA_ARB, s_texEnvOps[value].m_combine);
+                glTexEnvf(GL_TEXTURE_ENV, GL_ALPHA_SCALE, s_texEnvOps[newVal].m_scale);
+                glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_ALPHA_ARB, s_texEnvOps[newVal].m_source0);
+                glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE1_ALPHA_ARB, s_texEnvOps[newVal].m_source1);
+                glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE2_ALPHA_ARB, s_texEnvOps[newVal].m_source2);
+                glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_ALPHA_ARB, s_texEnvOps[newVal].m_combine);
             }
 
             break;
@@ -367,18 +367,18 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
         case Ds_TexCoordArray0 + 6:
         case Ds_TexCoordArray0 + 7:
             if (this->m_deviceStates[Ds_VertexProgram]) {
-                GLuint index = state - Ds_VertexArray0;
+                GLuint index = which - Ds_VertexArray0;
 
-                if (!value) {
+                if (!newVal) {
                     glDisableVertexAttribArrayARB(index);
                 } else {
                     glEnableVertexAttribArrayARB(index);
                 }
             } else {
                 GLenum clientStates[14] = { GL_VERTEX_ARRAY, 0, 0, GL_NORMAL_ARRAY, GL_COLOR_ARRAY, GL_COLOR_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_TEXTURE_COORD_ARRAY };
-                GLenum clientState = clientStates[state - Ds_VertexArray0];
+                GLenum clientState = clientStates[which - Ds_VertexArray0];
 
-                if (!value) {
+                if (!newVal) {
                     glDisableClientState(clientState);
                 } else {
                     glEnableClientState(clientState);
@@ -388,7 +388,7 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
             break;
 
         case Ds_PolygonOffsetFill:
-            if (!value) {
+            if (!newVal) {
                 glDisable(GL_POLYGON_OFFSET_FILL);
             } else {
                 glEnable(GL_POLYGON_OFFSET_FILL);
@@ -397,11 +397,11 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
             break;
 
         case Ds_PolygonOffset:
-            glPolygonOffset(-4.0f, reinterpret_cast<float&>(value) * 65536.0f * -1.0f);
+            glPolygonOffset(-4.0f, reinterpret_cast<float&>(newVal) * 65536.0f * -1.0f);
             break;
 
         case Ds_Blend:
-            if (value) {
+            if (newVal) {
                 glEnable(GL_BLEND);
             } else {
                 glDisable(GL_BLEND);
@@ -410,7 +410,7 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
             break;
 
         case Ds_AlphaTest:
-            if (value) {
+            if (newVal) {
                 glEnable(GL_ALPHA_TEST);
             } else {
                 glDisable(GL_ALPHA_TEST);
@@ -420,7 +420,7 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
 
         case Ds_RegisterCombiners:
             if (glNVRegisterCombiners) {
-                if (value) {
+                if (newVal) {
                     glEnable(GL_REGISTER_COMBINERS_NV);
                 } else {
                     glDisable(GL_REGISTER_COMBINERS_NV);
@@ -431,7 +431,7 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
 
         case Ds_PerStageConstants:
             if (glNVRegisterCombiners2) {
-                if (value) {
+                if (newVal) {
                     glEnable(GL_PER_STAGE_CONSTANTS_NV);
                 } else {
                     glDisable(GL_PER_STAGE_CONSTANTS_NV);
@@ -442,7 +442,7 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
 
         case Ds_TextureShader:
             if (glNVTextureShader) {
-                if (value) {
+                if (newVal) {
                     glEnable(GL_TEXTURE_SHADER_NV);
                 } else {
                     glDisable(GL_TEXTURE_SHADER_NV);
@@ -453,7 +453,7 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
 
         case Ds_FragmentProgram:
             if (glARBFragmentProgram) {
-                if (value) {
+                if (newVal) {
                     glEnable(GL_FRAGMENT_PROGRAM_ARB);
                 } else {
                     glDisable(GL_FRAGMENT_PROGRAM_ARB);
@@ -475,7 +475,7 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
 
                 this->m_primVertexDirty = 0xFFFFFFFF;
 
-                if (!value) {
+                if (!newVal) {
                     glDisable(GL_VERTEX_PROGRAM_ARB);
                 } else {
                     glEnable(GL_VERTEX_PROGRAM_ARB);
@@ -485,31 +485,31 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
             break;
 
         case Ds_MatrixMode:
-            glMatrixMode(value);
+            glMatrixMode(newVal);
             break;
 
         case Ds_BlendFunc:
-            glBlendFunc(value >> 16, value & 0xFFFF);
+            glBlendFunc(newVal >> 16, newVal & 0xFFFF);
             break;
 
         case Ds_ArrayBuffer:
-            glBindBufferARB(GL_ARRAY_BUFFER_ARB, value);
+            glBindBufferARB(GL_ARRAY_BUFFER_ARB, newVal);
             break;
 
         case Ds_ElementArrayBuffer:
-            glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, value);
+            glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, newVal);
             break;
 
         case Ds_CullFace:
-            glCullFace(value);
+            glCullFace(newVal);
             break;
 
         case Ds_ClipPlanes: {
-            uint32_t changed = value ^ current;
+            uint32_t changed = newVal ^ current;
 
             for (uint32_t plane = 0; plane < 6; plane++) {
                 if (changed & (1 << plane)) {
-                    if ((1 << plane) & value) {
+                    if ((1 << plane) & newVal) {
                         glEnable(GL_CLIP_PLANE0 + plane);
                     } else {
                         glDisable(GL_CLIP_PLANE0 + plane);
@@ -524,7 +524,7 @@ void CGxDeviceOpenGl::DsSet(EDeviceState state, uint32_t value, BOOL force) {
             break;
     }
 
-    this->m_deviceStates[state] = value;
+    this->m_deviceStates[which] = newVal;
 }
 
 // VERIFY: 7ff52200 auto
@@ -1281,11 +1281,11 @@ void CGxDeviceOpenGl::IDeviceSetRenderTargetFBO(EGxBuffer buffer, CGxTex* textur
 
 // VERIFY: 57fb30e2 manual
 // OFFSET: 0x0068BB90
-void CGxDeviceOpenGl::DeviceSetRenderTarget(EGxBuffer buffer, CGxTex* texture, uint32_t plane) {
+void CGxDeviceOpenGl::DeviceSetRenderTarget(EGxBuffer buffer, CGxTex* gxTex, uint32_t plane) {
     if (this->m_renderTargetMode == RENDER_TARGET_MODE_COPY) {
-        this->IDeviceSetRenderTargetCopy(buffer, texture, plane);
+        this->IDeviceSetRenderTargetCopy(buffer, gxTex, plane);
     } else if (this->m_renderTargetMode == RENDER_TARGET_MODE_FBO) {
-        this->IDeviceSetRenderTargetFBO(buffer, texture, plane);
+        this->IDeviceSetRenderTargetFBO(buffer, gxTex, plane);
     }
 }
 
@@ -1605,9 +1605,9 @@ void CGxDeviceOpenGl::DeviceDestroy() {
 
 // VERIFY: 2fa3d260 auto
 // OFFSET: 0x0068CC00
-void CGxDeviceOpenGl::DeviceSetBaseMipLevel(uint32_t level) {
+void CGxDeviceOpenGl::DeviceSetBaseMipLevel(uint32_t baseMipLevel) {
     this->ITexForceRecreation();
-    CGxDevice::DeviceSetBaseMipLevel(level);
+    CGxDevice::DeviceSetBaseMipLevel(baseMipLevel);
 }
 
 // VERIFY: 01f4b10a auto
@@ -2497,7 +2497,7 @@ void CGxDeviceOpenGl::IDeviceSetRenderTargetCopy(EGxBuffer buffer, CGxTex* textu
 
 // VERIFY: ae538796 manual
 // OFFSET: 0x0068D950
-void CGxDeviceOpenGl::CapsWindowSizeInScreenCoords(CRect& rect) {
+void CGxDeviceOpenGl::CapsWindowSizeInScreenCoords(CRect& dst) {
     if (this->IDevIsWindowed()) {
         const CRect& window = this->DeviceCurWindow();
 
@@ -2508,16 +2508,16 @@ void CGxDeviceOpenGl::CapsWindowSizeInScreenCoords(CRect& rect) {
         points[1].y = static_cast<LONG>(window.maxY);
         MapWindowPoints(this->m_hwnd, nullptr, points, 2);
 
-        rect.minY = static_cast<float>(points[0].y);
-        rect.minX = static_cast<float>(points[0].x);
-        rect.maxY = static_cast<float>(points[1].y);
-        rect.maxX = static_cast<float>(points[1].x);
+        dst.minY = static_cast<float>(points[0].y);
+        dst.minX = static_cast<float>(points[0].x);
+        dst.maxY = static_cast<float>(points[1].y);
+        dst.maxX = static_cast<float>(points[1].x);
     } else {
         const CRect& window = this->DeviceCurWindow();
-        rect.minY = window.minY;
-        rect.minX = window.minX;
-        rect.maxY = window.maxY;
-        rect.maxX = window.maxX;
+        dst.minY = window.minY;
+        dst.minX = window.minX;
+        dst.maxY = window.maxY;
+        dst.maxX = window.maxX;
     }
 }
 
@@ -2841,8 +2841,8 @@ int32_t CGxDevice::OpenGlAdapterFormats(TSGrowableArray<CGxFormat>& formats) {
 
 // VERIFY: f1a2e45f auto
 // OFFSET: 0x006A5A00
-void CGxDeviceOpenGl::CapsWindowSize(CRect& rect) {
-    rect = this->DeviceCurWindow();
+void CGxDeviceOpenGl::CapsWindowSize(CRect& dst) {
+    dst = this->DeviceCurWindow();
 }
 
 // VERIFY: 37050252 auto
@@ -2998,17 +2998,17 @@ void CGxDeviceOpenGl::IStateSyncScissorRect() {
 
 // VERIFY: 189ffd89 manual
 // OFFSET: 0x006923A0
-void CGxDeviceOpenGl::ISetTexture(uint32_t tmu, CGxTex* texId) {
+void CGxDeviceOpenGl::ISetTexture(uint32_t tmu, CGxTex* tex) {
     if (tmu >= static_cast<uint32_t>(this->m_caps.m_numTmus)) {
         return;
     }
 
     this->DsSet(Ds_ActiveTexture, tmu, 0);
 
-    if (texId) {
-        this->DsSet(static_cast<EDeviceState>(Ds_TexTarget0 + tmu), s_glTexTarget[texId->m_target], 0);
-        this->BindTexture(texId, tmu);
-        this->ITexMarkAsUpdated(texId, tmu);
+    if (tex) {
+        this->DsSet(static_cast<EDeviceState>(Ds_TexTarget0 + tmu), s_glTexTarget[tex->m_target], 0);
+        this->BindTexture(tex, tmu);
+        this->ITexMarkAsUpdated(tex, tmu);
     } else {
         this->DsSet(static_cast<EDeviceState>(Ds_TexTarget0 + tmu), 0, 0);
     }
@@ -3917,10 +3917,10 @@ void CGxDeviceOpenGl::ScenePresent() {
 
 // VERIFY: 51ea4b76 manual
 // OFFSET: 0x0069E280
-void CGxDeviceOpenGl::IXformSetProjection(const C44Matrix& matrix) {
-    C44Matrix projection(matrix.a0, matrix.a1, matrix.a2, matrix.a3, matrix.b0, matrix.b1, matrix.b2, matrix.b3, -matrix.c0, -matrix.c1, -matrix.c2, -matrix.c3, matrix.d0, matrix.d1, matrix.d2, matrix.d3);
+void CGxDeviceOpenGl::IXformSetProjection(const C44Matrix& m) {
+    C44Matrix projection(m.a0, m.a1, m.a2, m.a3, m.b0, m.b1, m.b2, m.b3, -m.c0, -m.c1, -m.c2, -m.c3, m.d0, m.d1, m.d2, m.d3);
 
-    if (!(this->m_appMasterEnables & (1 << GxMasterEnable_NormalProjection)) && 1.0f != matrix.d3) {
+    if (!(this->m_appMasterEnables & (1 << GxMasterEnable_NormalProjection)) && 1.0f != m.d3) {
         C44Matrix scale(0.2f, 0.0f, 0.0f, 0.0f, 0.0f, 0.2f, 0.0f, 0.0f, 0.0f, 0.0f, 0.2f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
         projection = projection * scale;
     }
@@ -3944,15 +3944,15 @@ void CGxDeviceOpenGl::IXformSetProjection(const C44Matrix& matrix) {
 
 // VERIFY: 52a98c65 auto
 // OFFSET: 0x0069E410
-void CGxDeviceOpenGl::IXformGLModelView(const C44Matrix& view, C44Matrix& world) {
-    world = C44Matrix(view.a0, view.a1, -view.a2, view.a3, view.b0, view.b1, -view.b2, view.b3, view.c0, view.c1, -view.c2, view.c3, view.d0, view.d1, -view.d2, view.d3);
+void CGxDeviceOpenGl::IXformGLModelView(const C44Matrix& gxm, C44Matrix& oglm) {
+    oglm = C44Matrix(gxm.a0, gxm.a1, -gxm.a2, gxm.a3, gxm.b0, gxm.b1, -gxm.b2, gxm.b3, gxm.c0, gxm.c1, -gxm.c2, gxm.c3, gxm.d0, gxm.d1, -gxm.d2, gxm.d3);
 }
 
 // VERIFY: 9658e8ef auto
 // OFFSET: 0x0069E4A0
-void CGxDeviceOpenGl::IXformSetModelView(const C44Matrix& matrix) {
+void CGxDeviceOpenGl::IXformSetModelView(const C44Matrix& m) {
     C44Matrix modelView;
-    this->IXformGLModelView(matrix, modelView);
+    this->IXformGLModelView(m, modelView);
     this->DsSet(Ds_MatrixMode, GL_MODELVIEW, 0);
     glLoadMatrixf(&modelView.a0);
 }
@@ -3993,14 +3993,14 @@ void CGxDeviceOpenGl::Draw(CGxBatch* batch, int32_t count) {
 
 // VERIFY: c8a42429 auto
 // OFFSET: 0x0069E620
-void CGxDeviceOpenGl::PrimPointSize(float size) {
-    glPointSize(size);
+void CGxDeviceOpenGl::PrimPointSize(float s) {
+    glPointSize(s);
 }
 
 // VERIFY: 7eee7edc auto
 // OFFSET: 0x0069E640
-void CGxDeviceOpenGl::PrimLineWidth(float width) {
-    glLineWidth(width);
+void CGxDeviceOpenGl::PrimLineWidth(float w) {
+    glLineWidth(w);
 }
 
 // VERIFY: 9ddcedf6 manual

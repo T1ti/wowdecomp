@@ -119,7 +119,7 @@ void CSimpleSlider::UnregisterRegion(CSimpleRegion* region) {
 
 // VERIFY: d0eb7641 auto
 // OFFSET: 0x0096BD90
-void CSimpleSlider::SetThumbTexture(CSimpleTexture* texture, uint32_t drawLayer) {
+void CSimpleSlider::SetThumbTexture(CSimpleTexture* texture, uint32_t layer) {
     if (texture == this->m_thumbTexture) {
         return;
     }
@@ -129,7 +129,7 @@ void CSimpleSlider::SetThumbTexture(CSimpleTexture* texture, uint32_t drawLayer)
     }
 
     if (texture) {
-        texture->SetFrame(this, drawLayer, 1);
+        texture->SetFrame(this, layer, 1);
         texture->MarkFramePointsUnused();
     }
 

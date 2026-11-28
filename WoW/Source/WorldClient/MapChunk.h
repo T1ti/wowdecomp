@@ -144,7 +144,7 @@ class CMapChunk : public CMapBaseObj {
     void Intersect(CiRect* rect, const CFrustum* frustum, TSGrowableArray<CFacet>* facets);
 
     private:
-    void CreateRefs(CMapArea* area, uint32_t* ref, uint32_t doodadRefs, uint32_t mapObjRefs);
+    void CreateRefs(CMapArea* area, uint32_t* ref, uint32_t doodadCnt, uint32_t mapObjCnt);
 };
 
 class CWSoundEmitter {

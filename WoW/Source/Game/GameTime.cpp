@@ -158,8 +158,8 @@ void CGameTime::GameTimeSetTime(const WowTime& time, bool tick) {
 
 // VERIFY: b37d545d manual
 // OFFSET: 0x0076D900
-void CGameTime::GameTimeUpdate(float elapsed) {
-    this->m_gameMinutesThisTick = this->m_minutesPerSecond * elapsed + this->m_gameMinutesThisTick;
+void CGameTime::GameTimeUpdate(float elapsedSeconds) {
+    this->m_gameMinutesThisTick = this->m_minutesPerSecond * elapsedSeconds + this->m_gameMinutesThisTick;
     STORM_ASSERT(m_gameMinutesThisTick >= 0.0f);
 
     if (this->m_elapsedMinutes && this->m_gameMinutesThisTick >= 1.0f) {

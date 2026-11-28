@@ -101,7 +101,7 @@ class SFile {
     static void Destroy();
     static void STORMAPI DestroyOverlapped(SOVERLAPPED* overlapped);
     static void DisableSFileCheckDisk();
-    static int32_t STORMAPI EnableDirectAccess(uint32_t flags);
+    static int32_t STORMAPI EnableDirectAccess(uint32_t access);
     static int32_t STORMAPI FileExists(const char* name);
     static int32_t STORMAPI FileExistsEx(const char* name, uint32_t flags);
     static int32_t STORMAPI FileExistsInArchives(const char* name);
@@ -109,7 +109,7 @@ class SFile {
     static int32_t STORMAPI FileIsLocal(const char* name, int32_t flags); // SFILE_LOCAL_STATUS
     static int32_t STORMAPI FileIsLocal(SFileImpl* file, int32_t flags); // SFILE_LOCAL_STATUS
     static int32_t STORMAPI GetActualFileName(SFileImpl* file, char* buffer, uint32_t size);
-    static int32_t STORMAPI GetBasePath(char* path, uint32_t size);
+    static int32_t STORMAPI GetBasePath(char* buffer, uint32_t bufferchars);
     static const char* GetDataPath();
     static const char* GetErrorDetails();
     static int32_t Initialize();
@@ -118,10 +118,10 @@ class SFile {
     static int32_t IsTrial();
     static void SetStreamingStatus(bool enabled, bool initialized, bool flag2, bool flag3, uint32_t build);
     static int32_t STORMAPI List(SArchive* archive, int32_t (*callback)(const char* fileName, void* param), void* param);
-    static int32_t STORMAPI LoadFile(const char* name, void** data, uint32_t* size, uint32_t extra, SOVERLAPPED* overlapped);
+    static int32_t STORMAPI LoadFile(const char* filename, void** buffer, uint32_t* bytes, uint32_t extraBytes, SOVERLAPPED* overlapped);
     static int32_t STORMAPI MakeFileLocal(const char* name, int32_t priority, bool wait);
     static int32_t STORMAPI MakeFileLocal(SFileImpl* file, int32_t priority, bool wait);
-    static int32_t STORMAPI OpenArchive(const char* path, int32_t priority, uint32_t flags, SArchive** archive);
+    static int32_t STORMAPI OpenArchive(const char* archivename, int32_t priority, uint32_t flags, SArchive** archive);
     static int32_t STORMAPI OpenEx(SArchive* archive, const char* name, uint32_t flags, SFileImpl** result);
     static int32_t STORMAPI OpenPathAsArchive(SArchive* archive, const char* path, int32_t priority, uint32_t flags, SArchive** result);
     static int32_t STORMAPI ReadFile(SArchive* archive, const char* name, void** data, uint32_t* size, uint32_t extra, uint32_t flags, SOVERLAPPED* overlapped);
@@ -132,7 +132,7 @@ class SFile {
     static int32_t STORMAPI SetFilePointer(SFileImpl* file, int32_t distance, int32_t* distanceHigh, uint32_t method);
     static void STORMAPI SetFilePriority(SFileImpl* file, int32_t urgent, int32_t unused);
     static void STORMAPI SetReadFatal(bool fatal);
-    static int32_t STORMAPI Unload(void* data);
+    static int32_t STORMAPI Unload(void* buffer);
 
     /* 0000 */ uint8_t unused_0000[1];
 };

@@ -1784,7 +1784,7 @@ void Spell_C_AddToInTransitList(WOWGUID caster, const SpellRec* spell, uint32_t 
 
 // VERIFY: 7d01b8cd manual
 // OFFSET: 0x00802B00
-void SpellHistory::GarbageCollect(uint32_t time) {
+void SpellHistory::GarbageCollect(uint32_t timestamp) {
     SPELLHISTORY* next;
 
     for (SPELLHISTORY* history = this->m_spellHistory.Head(); history; history = next) {
@@ -1794,11 +1794,11 @@ void SpellHistory::GarbageCollect(uint32_t time) {
             continue;
         }
 
-        if (history->recoveryTime && static_cast<int32_t>(time - history->recoveryStart - history->recoveryTime) < 0) {
+        if (history->recoveryTime && static_cast<int32_t>(timestamp - history->recoveryStart - history->recoveryTime) < 0) {
             continue;
         }
 
-        if (history->categoryRecoveryTime && static_cast<int32_t>(time - history->categoryRecoveryStart - history->categoryRecoveryTime) < 0) {
+        if (history->categoryRecoveryTime && static_cast<int32_t>(timestamp - history->categoryRecoveryStart - history->categoryRecoveryTime) < 0) {
             continue;
         }
 
@@ -3349,8 +3349,8 @@ bool SpellHistory::GetSpellCooldown(int32_t spellId, int32_t itemId, uint32_t* d
 
 // VERIFY: a5bd03ff auto
 // OFFSET: 0x00809000
-bool Spell_C_GetSpellCooldown(int32_t spellId, int32_t petSpell, uint32_t* duration, uint32_t* start, uint32_t* enable) {
-    return s_spellHistory[petSpell].GetSpellCooldown(spellId, 0, duration, start, enable);
+bool Spell_C_GetSpellCooldown(int32_t spellId, int32_t petSpell, uint32_t* duration, uint32_t* startTime, uint32_t* enable) {
+    return s_spellHistory[petSpell].GetSpellCooldown(spellId, 0, duration, startTime, enable);
 }
 
 // VERIFY: f18946a2 auto

@@ -1112,13 +1112,13 @@ CSimpleFontString::~CSimpleFontString() {
 
 // VERIFY: f646e84a manual
 // OFFSET: 0x004818F0
-void CSimpleFontString::SetTextLength(uint32_t length) {
-    if (length == this->m_textMaxSize) {
+void CSimpleFontString::SetTextLength(uint32_t size) {
+    if (size == this->m_textMaxSize) {
         return;
     }
 
-    if (length) {
-        char* text = static_cast<char*>(SMemAlloc(length + 1, __FILE__, __LINE__, 0));
+    if (size) {
+        char* text = static_cast<char*>(SMemAlloc(size + 1, __FILE__, __LINE__, 0));
         *text = 0;
 
         STORM_ASSERT(!m_text || !*m_text);
@@ -1128,19 +1128,19 @@ void CSimpleFontString::SetTextLength(uint32_t length) {
         }
 
         this->m_text = text;
-        this->m_textCurSize = length;
+        this->m_textCurSize = size;
     }
 
-    this->m_textMaxSize = length;
+    this->m_textMaxSize = size;
 }
 
 // VERIFY: df02ba6a manual
 // OFFSET: 0x00482230
-bool CSimpleFontString::SetAlphaGradient(int32_t start, int32_t length) {
-    this->m_alphaGradientStart = start;
+bool CSimpleFontString::SetAlphaGradient(int32_t startChar, int32_t length) {
+    this->m_alphaGradientStart = startChar;
     this->m_alphaGradientLength = length;
 
-    return !this->m_string || TextBlockSetGradient(this->m_string, start, length) < 2;
+    return !this->m_string || TextBlockSetGradient(this->m_string, startChar, length) < 2;
 }
 
 // VERIFY: 8dc263f9 auto
@@ -1161,62 +1161,62 @@ void CSimpleFontString::SetHeight(float height) {
 
 // VERIFY: fd665b85 auto
 // OFFSET: 0x00482380
-float CSimpleFontString::GetTextWidth(const char* text, uint32_t numBytes) {
+float CSimpleFontString::GetTextWidth(const char* text, uint32_t textBytes) {
     float extent = 0.0f;
 
     if (!this->m_fontHandle) {
         return extent;
     }
 
-    if (!numBytes) {
-        numBytes = SStrLen(text);
+    if (!textBytes) {
+        textBytes = SStrLen(text);
     }
 
-    TextBlockGetTextExtent(this->m_fontHandle, text, numBytes, this->m_layoutScale * this->GetFontHeight(true), &extent, this->m_shadowOffset.x * this->m_layoutScale, this->m_layoutScale, 0.0f, this->m_styleFlags);
+    TextBlockGetTextExtent(this->m_fontHandle, text, textBytes, this->m_layoutScale * this->GetFontHeight(true), &extent, this->m_shadowOffset.x * this->m_layoutScale, this->m_layoutScale, 0.0f, this->m_styleFlags);
 
     return extent / this->m_layoutScale;
 }
 
 // VERIFY: 7b82c1df manual
 // OFFSET: 0x00482450
-uint32_t CSimpleFontString::WrapText(const char* text, float width, uint32_t* lineStarts, uint32_t maxLines) {
+uint32_t CSimpleFontString::WrapText(const char* text, float maxWidth, uint32_t* lineOffsets, uint32_t maxLines) {
     if (!this->m_fontHandle) {
         return 0;
     }
 
-    return TextBlockWrapText(this->m_fontHandle, text, this->GetFontHeight(true) * this->m_layoutScale, width * this->m_layoutScale, lineStarts, maxLines, this->m_shadowOffset.x * this->m_layoutScale, this->m_layoutScale, 0.0f, this->m_styleFlags);
+    return TextBlockWrapText(this->m_fontHandle, text, this->GetFontHeight(true) * this->m_layoutScale, maxWidth * this->m_layoutScale, lineOffsets, maxLines, this->m_shadowOffset.x * this->m_layoutScale, this->m_layoutScale, 0.0f, this->m_styleFlags);
 }
 
 // VERIFY: 92162b43 manual
 // OFFSET: 0x00482510
-uint32_t CSimpleFontString::GetNumCharsWithinWidth(const char* text, uint32_t numBytes, float maxWidth) {
+uint32_t CSimpleFontString::GetNumCharsWithinWidth(const char* text, uint32_t textBytes, float maxWidth) {
     if (!this->m_fontHandle) {
         return 0;
     }
 
-    if (!numBytes) {
-        numBytes = SStrLen(text);
+    if (!textBytes) {
+        textBytes = SStrLen(text);
     }
 
     float extent;
 
-    return TextBlockGetMaxCharsWithinWidth(this->m_fontHandle, text, this->m_layoutScale * this->GetFontHeight(true), this->m_layoutScale * maxWidth, numBytes, &extent, this->m_shadowOffset.x * this->m_layoutScale, this->m_layoutScale, 0.0f, this->m_styleFlags);
+    return TextBlockGetMaxCharsWithinWidth(this->m_fontHandle, text, this->m_layoutScale * this->GetFontHeight(true), this->m_layoutScale * maxWidth, textBytes, &extent, this->m_shadowOffset.x * this->m_layoutScale, this->m_layoutScale, 0.0f, this->m_styleFlags);
 }
 
 // VERIFY: 211ff357 manual
 // OFFSET: 0x004825E0
-uint32_t CSimpleFontString::GetNumCharsWithinWidthFromEnd(const char* text, uint32_t numBytes, float maxWidth) {
+uint32_t CSimpleFontString::GetNumCharsWithinWidthFromEnd(const char* text, uint32_t textBytes, float maxWidth) {
     if (!this->m_fontHandle) {
         return 0;
     }
 
-    if (!numBytes) {
-        numBytes = SStrLen(text);
+    if (!textBytes) {
+        textBytes = SStrLen(text);
     }
 
     float extent;
 
-    return TextBlockGetMaxCharsWithinWidthFromEnd(this->m_fontHandle, text, this->m_layoutScale * this->GetFontHeight(true), this->m_layoutScale * maxWidth, numBytes, &extent, this->m_shadowOffset.x * this->m_layoutScale, this->m_layoutScale, 0.0f, this->m_styleFlags);
+    return TextBlockGetMaxCharsWithinWidthFromEnd(this->m_fontHandle, text, this->m_layoutScale * this->GetFontHeight(true), this->m_layoutScale * maxWidth, textBytes, &extent, this->m_shadowOffset.x * this->m_layoutScale, this->m_layoutScale, 0.0f, this->m_styleFlags);
 }
 
 // VERIFY: 5d78882a auto
@@ -2118,20 +2118,20 @@ int32_t CSimpleTexture::GetTexture(char* buffer, uint32_t bufferLen) {
 
 // VERIFY: 289faf79 auto
 // OFFSET: 0x00481620
-void CSimpleTexture::SetBlendMode(EGxBlend blend) {
-    if (blend != this->m_alphaMode) {
-        this->m_alphaMode = blend;
+void CSimpleTexture::SetBlendMode(EGxBlend mode) {
+    if (mode != this->m_alphaMode) {
+        this->m_alphaMode = mode;
         this->OnRegionChanged();
     }
 }
 
 // VERIFY: ced9d67c auto
 // OFFSET: 0x00481640
-void CSimpleTexture::SetTexCoord(const C2Vector* texCoords) {
-    this->m_texCoords[0] = texCoords[0];
-    this->m_texCoords[1] = texCoords[1];
-    this->m_texCoords[2] = texCoords[2];
-    this->m_texCoords[3] = texCoords[3];
+void CSimpleTexture::SetTexCoord(const C2Vector* texCoord) {
+    this->m_texCoords[0] = texCoord[0];
+    this->m_texCoords[1] = texCoord[1];
+    this->m_texCoords[2] = texCoord[2];
+    this->m_texCoords[3] = texCoord[3];
 }
 
 // VERIFY: d3659815 auto
@@ -2312,15 +2312,15 @@ void CSimpleTexture::SetRotation(float radians, float centerX, float centerY) {
 
 // VERIFY: 8094d28a auto
 // OFFSET: 0x004831D0
-void CSimpleTexture::SetTexCoord(const CRect& texRect) {
-    this->m_texCoords[0].x = texRect.minX;
-    this->m_texCoords[0].y = texRect.minY;
-    this->m_texCoords[1].x = texRect.minX;
-    this->m_texCoords[1].y = texRect.maxY;
-    this->m_texCoords[2].x = texRect.maxX;
-    this->m_texCoords[2].y = texRect.minY;
-    this->m_texCoords[3].x = texRect.maxX;
-    this->m_texCoords[3].y = texRect.maxY;
+void CSimpleTexture::SetTexCoord(const CRect& rect) {
+    this->m_texCoords[0].x = rect.minX;
+    this->m_texCoords[0].y = rect.minY;
+    this->m_texCoords[1].x = rect.minX;
+    this->m_texCoords[1].y = rect.maxY;
+    this->m_texCoords[2].x = rect.maxX;
+    this->m_texCoords[2].y = rect.minY;
+    this->m_texCoords[3].x = rect.maxX;
+    this->m_texCoords[3].y = rect.maxY;
 }
 
 // VERIFY: 5a6638c2 auto
@@ -2400,7 +2400,7 @@ void CSimpleTexture::PreOnAnimUpdate() {
 
 // VERIFY: e87a4320 manual
 // OFFSET: 0x00484470
-CSimpleTexture::CSimpleTexture(CSimpleFrame* frame, uint32_t drawLayer, BOOL show) : CSimpleRegion(frame, drawLayer, show) {
+CSimpleTexture::CSimpleTexture(CSimpleFrame* frame, uint32_t drawlayer, BOOL show) : CSimpleRegion(frame, drawlayer, show) {
     this->m_texture = nullptr;
     this->m_alphaMode = GxBlend_Alpha;
     this->m_shader = CSimpleTexture::s_imageModePixelShaders[ImageMode_Normal];

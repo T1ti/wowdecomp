@@ -1028,14 +1028,14 @@ static void InitializeFloatDigits() {
 
 // VERIFY: 6dbcfaba auto
 // OFFSET: 0x0076F9E0
-char* STORMAPI SStrDupA(const char* string, const char* filename, int32_t linenumber) {
+char* STORMAPI SStrDupA(const char* string, const char* fileName, int32_t lineNumber) {
     if (!string) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return nullptr;
     }
 
     size_t length = SStrLen(string) + 1;
-    char* result = static_cast<char*>(SMemAlloc(length, filename, linenumber, 0));
+    char* result = static_cast<char*>(SMemAlloc(length, fileName, lineNumber, 0));
     memcpy(result, string, length);
     return result;
 }

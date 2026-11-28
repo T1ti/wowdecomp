@@ -412,7 +412,7 @@ class CMap {
     static void UpdateLightBounds(CMapLight* light);
     static bool Intersect(C3Vector* start, C3Vector* end, C3Vector* hitPoint, float* dist, uint32_t flags, World::HitTestDebug* hitInfo);
     static bool VectorIntersect(C3Vector* start, C3Vector* end, uint32_t flags, uint32_t defIgnoreFlags, float* distance, uint16_t* hitIndex, CMapObj** outMapObj, CMapObjDef** outMapObjDef, CMapObjDefGroup** outMapObjDefGroup);
-    static bool VectorIntersectTerrain(C3Vector* start, C3Vector* end, float* distance, uint32_t flags, CMapChunk** hitChunk);
+    static bool VectorIntersectTerrain(C3Vector* start, C3Vector* end, float* t, uint32_t queryFlags, CMapChunk** chunk);
     static void VectorIntersectDoodadDefs(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> >* list, uint32_t flags);
     static void VectorIntersectEntitys(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> >* list, uint32_t flags);
     static void VectorIntersectDoodadDefs(TSExplicitList<CMapBaseObjLink, offsetof(CMapBaseObjLink, refLink)>* list, uint32_t flags);
@@ -466,8 +466,8 @@ class CMap {
     static void LinkLightToChunks(CMapLight* light);
     static void VectorIntersectSY(CiRect& rect);
     static void VectorIntersectSX(CiRect& rect);
-    static void VectorIntersectDY(C3Vector& start, C3Vector& end, CiRect& cells);
-    static void VectorIntersectDX(C3Vector& start, C3Vector& end, CiRect& cells);
+    static void VectorIntersectDY(C3Vector& start, C3Vector& end, CiRect& sRect);
+    static void VectorIntersectDX(C3Vector& start, C3Vector& end, CiRect& sRect);
     static bool enablePixelShaders;
     static int32_t uniqueId;
     static int32_t freeCounts[11];

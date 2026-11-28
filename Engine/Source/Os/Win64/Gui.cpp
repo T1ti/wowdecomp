@@ -40,13 +40,13 @@ int32_t COsDialog::OnEvent(int32_t itemId, int32_t notifyCode, int32_t code) {
 }
 
 // OFFSET: 0x0086C520
-int32_t COsControl::SendEvent(int32_t event, int32_t code) {
-    if (this->OnEvent(this->mID, event, code)) {
+int32_t COsControl::SendEvent(int32_t inEvent, int32_t inCode) {
+    if (this->OnEvent(this->mID, inEvent, inCode)) {
         return 1;
     }
 
     if (this->mDialog) {
-        return this->mDialog->OnEvent(this->mID, event, code);
+        return this->mDialog->OnEvent(this->mID, inEvent, inCode);
     }
 
     return 0;
@@ -99,13 +99,13 @@ OsGuiHandle COsTreeView::GetEditControl() {
 }
 
 // OFFSET: 0x0086C600
-BOOL COsTreeView::IsCharacterAllowed(char c) {
+BOOL COsTreeView::IsCharacterAllowed(char inChar) {
     if (!this->GetEditControl()) {
         return 1;
     }
 
     if (this->mFiltersEnabled) {
-        return sIsCharacterAllowed(c, this->mFilters);
+        return sIsCharacterAllowed(inChar, this->mFilters);
     }
 
     return 1;

@@ -290,23 +290,23 @@ BOOL CMapObj::IsGroupLoading(int32_t index) const {
 
 // VERIFY: bd150d57 manual
 // OFFSET: 0x007AE520
-void CMapObj::GetBounds(CAaSphere& sphere) {
+void CMapObj::GetBounds(CAaSphere& aaSphere) {
     if (this->isGroupLoaded) {
         float sumY = this->bbox.t.y + this->bbox.b.y;
         float sumZ = this->bbox.t.z + this->bbox.b.z;
-        sphere.c.x = (this->bbox.t.x + this->bbox.b.x) * 0.5f;
-        sphere.c.y = sumY * 0.5f;
-        sphere.c.z = 0.5f * sumZ;
+        aaSphere.c.x = (this->bbox.t.x + this->bbox.b.x) * 0.5f;
+        aaSphere.c.y = sumY * 0.5f;
+        aaSphere.c.z = 0.5f * sumZ;
 
-        float dz = this->bbox.t.z - sphere.c.z;
-        float dy = this->bbox.t.y - sphere.c.y;
-        float dx = this->bbox.t.x - sphere.c.x;
-        sphere.r = sqrt(dx * dx + (dy * dy + dz * dz));
+        float dz = this->bbox.t.z - aaSphere.c.z;
+        float dy = this->bbox.t.y - aaSphere.c.y;
+        float dx = this->bbox.t.x - aaSphere.c.x;
+        aaSphere.r = sqrt(dx * dx + (dy * dy + dz * dz));
     } else {
-        sphere.c.x = 0.0f;
-        sphere.r = 0.0f;
-        sphere.c.y = 0.0f;
-        sphere.c.z = 0.0f;
+        aaSphere.c.x = 0.0f;
+        aaSphere.r = 0.0f;
+        aaSphere.c.y = 0.0f;
+        aaSphere.c.z = 0.0f;
     }
 }
 
@@ -383,14 +383,14 @@ bool CMapObj::ContainsPointInBounds(C3Vector& point) {
 
 // VERIFY: 8e7e27fe manual
 // OFFSET: 0x007AE840
-bool CMapObj::TestBounds(C3Vector& start, C3Vector& end) {
-    return this->isGroupLoaded && CWorldMath::VectorIntersectAABox2(this->bbox, start, end);
+bool CMapObj::TestBounds(C3Vector& v0, C3Vector& v1) {
+    return this->isGroupLoaded && CWorldMath::VectorIntersectAABox2(this->bbox, v0, v1);
 }
 
 // VERIFY: 735b2379 auto
 // OFFSET: 0x007AE880
-bool CMapObj::TestGroupBounds(C3Vector& start, C3Vector& end, uint32_t groupNum) {
-    return this->isGroupLoaded && (this->groupPtrList[groupNum]->IsLoaded()) && CWorldMath::VectorIntersectAABox2(this->groupInfo[groupNum].boundingBox, start, end);
+bool CMapObj::TestGroupBounds(C3Vector& v0, C3Vector& v1, uint32_t index) {
+    return this->isGroupLoaded && (this->groupPtrList[index]->IsLoaded()) && CWorldMath::VectorIntersectAABox2(this->groupInfo[index].boundingBox, v0, v1);
 }
 
 // VERIFY: 6fd4dc44 auto
@@ -411,14 +411,14 @@ bool CMapObj::GroupBoundingBoxIntersectsSphere(C3Vector& pos, uint32_t groupNum,
 
 // VERIFY: fa51d8fa manual
 // OFFSET: 0x007AEA80
-CMapObjGroup* CMapObj::GetGroup(int32_t index, BOOL allowUnloaded) {
+CMapObjGroup* CMapObj::GetGroup(int32_t index, BOOL force) {
     if (!this->isGroupLoaded) {
         return nullptr;
     }
 
     CMapObjGroup* group = this->groupPtrList[index];
 
-    if (!(group->IsLoaded()) && !allowUnloaded) {
+    if (!(group->IsLoaded()) && !force) {
         return nullptr;
     }
 
@@ -464,15 +464,15 @@ SMOGroupInfo* CMapObj::GetGroupInfo(int32_t index) {
 
 // VERIFY: 3afaacbc manual
 // OFFSET: 0x007AEC30
-int32_t CMapObj::GetDoodadSet(uint32_t index) {
-    if (!this->isGroupLoaded || index >= this->doodadDefCount) {
+int32_t CMapObj::GetDoodadSet(uint32_t doodadIndex) {
+    if (!this->isGroupLoaded || doodadIndex >= this->doodadDefCount) {
         return -1;
     }
 
     for (uint32_t i = 0; i < this->doodadSetCount; i++) {
         SMODoodadSet& set = this->doodadSetList[i];
 
-        if (set.count && index >= set.startIndex && index <= set.count + set.startIndex - 1) {
+        if (set.count && doodadIndex >= set.startIndex && doodadIndex <= set.count + set.startIndex - 1) {
             return i;
         }
     }
@@ -954,8 +954,8 @@ bool CMapObj::GetLiquidFacets(const CAaBox& box, uint32_t flags, World::FacetDat
 
 // VERIFY: d6cd6b2c auto
 // OFFSET: 0x007AE920
-bool CMapObj::TestGroupBounds(const C3Vector& point, uint32_t groupNum) {
-    return this->isGroupLoaded && (this->groupPtrList[groupNum]->IsLoaded()) && this->groupInfo[groupNum].boundingBox.ContainsPoint(point);
+bool CMapObj::TestGroupBounds(const C3Vector& point, uint32_t index) {
+    return this->isGroupLoaded && (this->groupPtrList[index]->IsLoaded()) && this->groupInfo[index].boundingBox.ContainsPoint(point);
 }
 
 // VERIFY: 15693e65 auto

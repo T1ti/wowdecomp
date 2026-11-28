@@ -66,7 +66,7 @@ inline const CGxCaps& GxCaps() {
 }
 
 int32_t GxAdapterDesktopMode(CGxMonitorMode& mode);
-int32_t GxAdapterID(uint16_t& vendorID, uint16_t& deviceID, uint32_t& driverVersionHi, uint32_t& driverVersionLo);
+int32_t GxAdapterID(uint16_t& vendorID, uint16_t& deviceID, uint32_t& driverVersionHi, uint32_t& driverVersionLow);
 int32_t GxAdapterInfer(uint16_t& deviceID);
 int32_t GxAdapterMonitorModes(TSGrowableArray<CGxMonitorMode>& modes);
 void GxReadPixels(CiRect& rect, TSGrowableArray<CImVector>& pixels);

@@ -91,7 +91,7 @@ struct OUTPUT : public TSLinkedNode<OUTPUT> {
 struct NETSELSOCK {
     /* 0004 */ SOCKET m_sock;
 
-    virtual void Selected(TCPNET* net, SELECTSET selectSet) = 0;
+    virtual void Selected(TCPNET* pnet, SELECTSET selectSet) = 0;
     virtual BOOL IsClosed();
     virtual void AddToSelectSets(NETSELECTSETS* selectSets) = 0;
 };
@@ -127,8 +127,8 @@ struct alignas(8) NETCONN : public NETSELSOCK {
     virtual ~NETCONN();
     virtual void IncIo();
     virtual void DecIo();
-    virtual void CompleteWrite(NETOVERLAP* overlap, uint32_t bytes);
-    virtual void CompleteRead(NETOVERLAP* overlap, uint32_t bytes);
+    virtual void CompleteWrite(NETOVERLAP* poverlap, uint32_t bytes);
+    virtual void CompleteRead(NETOVERLAP* poverlap, uint32_t bytes);
     virtual void Close();
     void DecRef();
     void Disconnect(BOOL notify);
@@ -158,15 +158,15 @@ struct TCPCONN : public NETCONNFULL {
     public:
     virtual ~TCPCONN();
     protected:
-    virtual void CompleteWrite(NETOVERLAP* overlap, uint32_t bytes);
-    virtual void CompleteRead(NETOVERLAP* overlap, uint32_t bytes);
+    virtual void CompleteWrite(NETOVERLAP* poverlap, uint32_t bytes);
+    virtual void CompleteRead(NETOVERLAP* poverlap, uint32_t bytes);
     public:
     virtual void Send(const void* data, uint32_t bytes);
     virtual OS_SEND SendSync(const void* data, uint32_t bytes, uint32_t* bytesSent, uint32_t timeout);
     virtual void SetNagle(BOOL enable);
     virtual int32_t SetWindow(uint32_t size);
     virtual void SetRecvTimeout(uint32_t timeout);
-    virtual void StartWriteAndLeaveLock(OUTPUT* output) = 0;
+    virtual void StartWriteAndLeaveLock(OUTPUT* poutput) = 0;
     virtual void StartRead() = 0;
 
     private:
@@ -179,20 +179,20 @@ struct IOTCPCONN : public TCPCONN {
 
     IOTCPCONN(TCPNET* net, HANDLE port, SOCKET sock, NETEVENTPROC eventProc, void* user, const NETCONNADDR* connAddr, const void* data, uint32_t bytes);
     private:
-    virtual void Selected(TCPNET* net, SELECTSET selectSet);
+    virtual void Selected(TCPNET* pnet, SELECTSET selectSet);
     virtual void AddToSelectSets(NETSELECTSETS* selectSets);
     virtual void IncIo();
     virtual void DecIo();
-    virtual void StartWriteAndLeaveLock(OUTPUT* output);
+    virtual void StartWriteAndLeaveLock(OUTPUT* poutput);
     virtual void StartRead();
 };
 
 struct SLTCPCONN : public TCPCONN {
     SLTCPCONN(TCPNET* net, SOCKET sock, NETEVENTPROC eventProc, void* user, const NETCONNADDR* connAddr, const void* data, uint32_t bytes);
     private:
-    virtual void Selected(TCPNET* net, SELECTSET selectSet);
+    virtual void Selected(TCPNET* pnet, SELECTSET selectSet);
     virtual void AddToSelectSets(NETSELECTSETS* selectSets);
-    virtual void StartWriteAndLeaveLock(OUTPUT* output);
+    virtual void StartWriteAndLeaveLock(OUTPUT* poutput);
     virtual void StartRead();
     void ContinueRead();
     void ContinueWrite();
@@ -271,7 +271,7 @@ struct TCPNET {
     /* 0620 */ uint8_t m_hostAddrInfoList[0xC];
 
     void CompleteAcceptEx(TCPACCEPT* accept, int32_t makeConn);
-    void LinkConn(NETCONN* conn, CONNLIST toList);
+    void LinkConn(NETCONN* conn, CONNLIST tolist);
     void Pump(uint32_t timeout);
 
     private:

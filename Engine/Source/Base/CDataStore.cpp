@@ -268,9 +268,9 @@ CDataStore& CDataStore::PutArray(const uint8_t* pval, uint32_t count) {
 
 // VERIFY: ebebf2be manual
 // OFFSET: 0x0047B280
-CDataStore& CDataStore::PutData(const void* data, uint32_t bytes) {
+CDataStore& CDataStore::PutData(const void* pval, uint32_t bytes) {
     STORM_ASSERT(bytes <= 0x7FFFFFF); // 12213: "(bytes) <= 0x7FFFFFF"
-    return this->PutArray(static_cast<const uint8_t*>(data), bytes);
+    return this->PutArray(static_cast<const uint8_t*>(pval), bytes);
 }
 
 // VERIFY: cef12e51 manual
@@ -299,13 +299,13 @@ int32_t CDataStore::FetchRead(uint32_t pos, uint32_t bytes) {
 
 // VERIFY: 05c2b42b manual
 // OFFSET: 0x0047B300
-CDataStore& CDataStore::PutString(const char* string) {
+CDataStore& CDataStore::PutString(const char* pval) {
     STORM_ASSERT(!IsFinal());
 
     STORM_ASSERT(!this->IsFinal());
 
-    if (string) {
-        this->PutArray(reinterpret_cast<const uint8_t*>(string), static_cast<uint32_t>(SStrLen(string)) + 1);
+    if (pval) {
+        this->PutArray(reinterpret_cast<const uint8_t*>(pval), static_cast<uint32_t>(SStrLen(pval)) + 1);
     } else {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
     }
@@ -380,10 +380,10 @@ CDataStore& CDataStore::Get(float& val) {
 
 // VERIFY: e39fa63b manual
 // OFFSET: 0x0047B480
-CDataStore& CDataStore::GetString(char* string, uint32_t maxChars) {
+CDataStore& CDataStore::GetString(char* pval, uint32_t maxChars) {
     STORM_ASSERT(this->IsFinal());
 
-    if (!string) {
+    if (!pval) {
         if (maxChars) {
             SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         }
@@ -407,7 +407,7 @@ CDataStore& CDataStore::GetString(char* string, uint32_t maxChars) {
 
                 for (; chars; chars--) {
                     uint8_t c = src[read];
-                    string[copied++] = c;
+                    pval[copied++] = c;
                     read++;
 
                     if (!c) {
@@ -430,7 +430,7 @@ CDataStore& CDataStore::GetString(char* string, uint32_t maxChars) {
     }
 
     if (this->m_read > this->m_size) {
-        string[0] = '\0';
+        pval[0] = '\0';
     }
 
     return *this;
@@ -513,18 +513,18 @@ CDataStore& CDataStore::GetArray(uint32_t* pval, uint32_t count) {
 
 // VERIFY: f83befa5 manual
 // OFFSET: 0x0047B6A0
-CDataStore& CDataStore::GetData(void* data, uint32_t bytes) {
+CDataStore& CDataStore::GetData(void* pval, uint32_t bytes) {
     STORM_ASSERT(bytes <= 0x7FFFFFF); // 12213: "(bytes) <= 0x7FFFFFF"
-    return this->GetArray(static_cast<uint8_t*>(data), bytes);
+    return this->GetArray(static_cast<uint8_t*>(pval), bytes);
 }
 
 // VERIFY: fee4b0f5 auto
 // OFFSET: 0x0047B6B0
-CDataStore& CDataStore::GetDataInSitu(void*& data, uint32_t bytes) {
-    data = nullptr;
+CDataStore& CDataStore::GetDataInSitu(void*& pval, uint32_t bytes) {
+    pval = nullptr;
 
     if (this->FetchRead(this->m_read, bytes)) {
-        data = &this->m_data[this->m_read - this->m_base];
+        pval = &this->m_data[this->m_read - this->m_base];
         this->m_read += bytes;
     }
 

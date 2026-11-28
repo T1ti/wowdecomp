@@ -191,7 +191,7 @@ void CDetailDoodad::CreateAlphaRampTexture(const void*& texels) {
 
 // VERIFY: e5f01c86 manual
 // OFFSET: 0x007B1270
-void CDetailDoodad::UpdateAlphaRampTexture(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
+void CDetailDoodad::UpdateAlphaRampTexture(EGxTexCommand command, uint32_t width, uint32_t h, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
     switch (command) {
         case GxTex_Latch:
             CDetailDoodad::CreateAlphaRampTexture(texels);

@@ -202,9 +202,9 @@ class CMovement_C : public CMovementShared {
     int32_t OnJump(uint32_t time, const CMovementStatus& status);
     int32_t OnMoveStop(uint32_t time, const CMovementStatus& status);
     int32_t OnStrafeStop(uint32_t time, const CMovementStatus& status);
-    int32_t OnTurnStart(uint32_t time, const CMovementStatus& status, int32_t left);
+    int32_t OnTurnStart(uint32_t eventTime, const CMovementStatus& update, int32_t left);
     int32_t OnTurnStop(uint32_t time, const CMovementStatus& status);
-    int32_t OnPitchStart(uint32_t time, const CMovementStatus& status, int32_t up);
+    int32_t OnPitchStart(uint32_t eventTime, const CMovementStatus& update, int32_t up);
     int32_t OnPitchStop(uint32_t time, const CMovementStatus& status);
     int32_t OnSetRunMode(uint32_t time, const CMovementStatus& status, int32_t run);
     int32_t OnHeartBeat(uint32_t time, const CMovementStatus& status);

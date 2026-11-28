@@ -244,8 +244,8 @@ int32_t SSyncObject::Valid() {
 }
 
 // OFFSET: 0x00774690
-uint32_t SSyncObject::Wait(uint32_t timeout) {
-    return WaitForSingleObject(this->m_opaqueData, timeout);
+uint32_t SSyncObject::Wait(uint32_t timeoutMs) {
+    return WaitForSingleObject(this->m_opaqueData, timeoutMs);
 }
 
 // OFFSET: 0x007746B0
@@ -393,8 +393,8 @@ void SSyncObject::Close() {
 }
 
 // OFFSET: 0x00774900
-SEvent::SEvent(int32_t manualReset, int32_t initialState) {
-    this->m_opaqueData = CreateEventA(nullptr, manualReset, initialState, nullptr);
+SEvent::SEvent(int32_t manualReset, int32_t initialValue) {
+    this->m_opaqueData = CreateEventA(nullptr, manualReset, initialValue, nullptr);
 
     if (!this->m_opaqueData) {
         DebugLog("SEvent::SEvent: CreateEvent failed");

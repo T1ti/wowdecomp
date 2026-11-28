@@ -87,14 +87,14 @@ class CSimpleModel : public CSimpleFrame {
     CSimpleModel(CSimpleFrame* parent);
     int32_t AdvanceTime();
     CM2Scene* GetScene();
-    void ReplaceTexture(uint32_t type, const char* fileName);
+    void ReplaceTexture(uint32_t materialID, const char* textureName);
     void SetCamera(CCamera* camera);
     void SetPosition(const C3Vector& position);
     void SetCameraByID(uint32_t id);
     void SetCameraByIndex(uint32_t index);
     void SetLight(const CM2Light& light);
-    void SetSequence(uint32_t sequence);
-    int32_t SetSequenceTime(uint32_t sequence, int32_t time);
+    void SetSequence(uint32_t index);
+    int32_t SetSequenceTime(uint32_t index, int32_t timeOffset);
 };
 
 #endif

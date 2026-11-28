@@ -206,17 +206,17 @@ void CSimpleModel::SetLight(const CM2Light& light) {
 
 // VERIFY: bd3e4cc4 auto
 // OFFSET: 0x0095F5E0
-void CSimpleModel::SetSequence(uint32_t sequence) {
+void CSimpleModel::SetSequence(uint32_t index) {
     if (this->m_model) {
-        this->m_model->SetBoneSequence(M2_KEY_BONE_NONE, sequence, M2_RANDOM_VARIATION, 0, 1.0f, 0, 1);
+        this->m_model->SetBoneSequence(M2_KEY_BONE_NONE, index, M2_RANDOM_VARIATION, 0, 1.0f, 0, 1);
     }
 }
 
 // VERIFY: 5e59b8f4 auto
 // OFFSET: 0x0095F610
-int32_t CSimpleModel::SetSequenceTime(uint32_t sequence, int32_t time) {
+int32_t CSimpleModel::SetSequenceTime(uint32_t index, int32_t timeOffset) {
     if (this->m_model) {
-        this->m_model->SetBoneSequence(M2_KEY_BONE_NONE, sequence, M2_RANDOM_VARIATION, time, 1.0f, 0, 1);
+        this->m_model->SetBoneSequence(M2_KEY_BONE_NONE, index, M2_RANDOM_VARIATION, timeOffset, 1.0f, 0, 1);
     }
 
     return 1;
@@ -585,12 +585,12 @@ void CSimpleModel::OnLayerUpdate(float elapsedSec) {
 
 // VERIFY: d7661726 manual
 // OFFSET: 0x00960320
-void CSimpleModel::ReplaceTexture(uint32_t type, const char* fileName) {
+void CSimpleModel::ReplaceTexture(uint32_t materialID, const char* textureName) {
     if (this->m_model) {
         CStatus status;
-        CTexture* texture = TextureCreate(fileName, CGxTexFlags(GxTex_LinearMipNearest, 0, 0, 0, 0, 0, 1), &status, 2);
+        CTexture* texture = TextureCreate(textureName, CGxTexFlags(GxTex_LinearMipNearest, 0, 0, 0, 0, 0, 1), &status, 2);
         SysMsgAdd(&status);
-        this->m_model->ReplaceTexture(type, texture);
+        this->m_model->ReplaceTexture(materialID, texture);
         HandleClose(reinterpret_cast<HOBJECT>(texture));
     }
 }

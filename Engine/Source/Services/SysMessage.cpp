@@ -22,10 +22,10 @@ static int32_t s_minSeverity;
 
 // VERIFY: 847a42a2 auto
 // OFFSET: 0x004B4EE0
-void SysMsgGetSeverityColor(SYSMSG_TYPE severity, float& red, float& green, float& blue) {
+void SysMsgGetSeverityColor(SYSMSG_TYPE severity, float& red, float& g, float& b) {
     red = s_severities[severity].m_red * ONE_OVER_255;
-    green = s_severities[severity].m_green * ONE_OVER_255;
-    blue = s_severities[severity].m_blue * ONE_OVER_255;
+    g = s_severities[severity].m_green * ONE_OVER_255;
+    b = s_severities[severity].m_blue * ONE_OVER_255;
 }
 
 // VERIFY: e98afe5a manual

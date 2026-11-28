@@ -69,14 +69,14 @@ class CGUIBindings {
     public:
     static CGUIBindings* s_bindings;
 
-    static int32_t AddMetaPrefix(uint32_t modifiers, char*& binding, int32_t& maxLength);
+    static int32_t AddMetaPrefix(uint32_t modifiers, char*& binding, int32_t& maxLen);
     static void AddModifiers(uint32_t& modifiers, const char*& binding);
     static void Initialize();
-    static char* KeyEventToString(const CKeyEvent& evt, char* binding, int32_t maxLength);
+    static char* KeyEventToString(const CKeyEvent& evt, char* binding, int32_t maxLen);
     static void LoadBindings();
     static void LoadBindings(BINDING_SET set, const char* data);
     static void LoadBindingsCallback(HOSFILE localFile, HOSFILE file, void* param);
-    static char* MouseEventToString(const CMouseEvent& evt, char* string, int32_t maxLength);
+    static char* MouseEventToString(const CMouseEvent& evt, char* string, int32_t maxLen);
     static void SaveBindings();
     static void SaveBindingsCallback(HOSFILE localFile, HOSFILE file, void* param);
     static void Shutdown();

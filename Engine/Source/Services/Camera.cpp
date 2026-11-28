@@ -61,17 +61,17 @@ void TManaged<T>::Set_(const T& value) {
 
 // VERIFY: a5190ff5 manual
 // OFFSET: 0x004BEC90
-void CAngle::Set_(const float& value) {
-    TManaged<float>::Set_(this->ClampTo2Pi(value));
+void CAngle::Set_(const float& angle) {
+    TManaged<float>::Set_(this->ClampTo2Pi(angle));
     this->m_cos = cos(this->m_data);
     this->m_sin = sin(this->m_data);
 }
 
 // VERIFY: 72a398ea auto
 // OFFSET: 0x004BECF0
-void CCamera::SetupWorldProjection(const CRect& rect, uint32_t flags) {
+void CCamera::SetupWorldProjection(const CRect& projectionRect, uint32_t flags) {
     C44Matrix projection;
-    GxuXformCreateProjection_SG(this->m_fov.m_data, (rect.maxX - rect.minX) / (rect.maxY - rect.minY), this->m_zNear.m_data, this->m_zFar.m_data, projection);
+    GxuXformCreateProjection_SG(this->m_fov.m_data, (projectionRect.maxX - projectionRect.minX) / (projectionRect.maxY - projectionRect.minY), this->m_zNear.m_data, this->m_zFar.m_data, projection);
     g_theGxDevicePtr->XformSetProjection(projection);
 
     C44Matrix view;

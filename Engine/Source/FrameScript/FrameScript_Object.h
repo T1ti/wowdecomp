@@ -45,11 +45,11 @@ class FrameScript_Object {
     void GetScriptTime(lua_State* L, const FrameScript_Object::ScriptIx& script, double* time, uint32_t* calls);
     int32_t IsScriptEventRegistered(const char* name);
     void RegisterAllScriptEvents();
-    int32_t RegisterScriptEvent(const char* name);
+    int32_t RegisterScriptEvent(const char* string2);
     void RegisterScriptObject(const char* name);
     void RunScript(const FrameScript_Object::ScriptIx& script, int32_t argCount, const char* taint);
     void UnregisterAllScriptEvents();
-    void UnregisterScriptEvent(const char* name);
+    void UnregisterScriptEvent(const char* string2);
     void UnregisterScriptObject(const char* name);
 };
 

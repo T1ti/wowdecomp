@@ -952,14 +952,14 @@ void CMapChunk::CreateSoundEmitters(bool firstUse) {
 
 // VERIFY: 80daf949 manual
 // OFFSET: 0x007C6150
-void CMapChunk::CreateRefs(CMapArea* area, uint32_t* ref, uint32_t doodadRefs, uint32_t mapObjRefs) {
+void CMapChunk::CreateRefs(CMapArea* area, uint32_t* ref, uint32_t doodadCnt, uint32_t mapObjCnt) {
     STORM_ASSERT(area);
     STORM_ASSERT(ref);
 
     C3Vector center(17066.666f, 17066.666f, 0.0f);
-    uint32_t* mapObjRefList = &ref[doodadRefs];
+    uint32_t* mapObjRefList = &ref[doodadCnt];
 
-    for (uint32_t i = 0; i < mapObjRefs; i++) {
+    for (uint32_t i = 0; i < mapObjCnt; i++) {
         SMMapObjDef* def = &area->mapObjDef[mapObjRefList[i]];
 
         if (def->flags & SMMapObjDef::F_DESTROYABLE) {
@@ -999,7 +999,7 @@ void CMapChunk::CreateRefs(CMapArea* area, uint32_t* ref, uint32_t doodadRefs, u
         }
     }
 
-    for (uint32_t i = 0; i < doodadRefs; i++) {
+    for (uint32_t i = 0; i < doodadCnt; i++) {
         SMDoodadDef* def = &area->doodadDef[ref[i]];
         CMapDoodadDef* doodadDef = CMap::CreateDoodadDef(&area->m2FileNames[area->modelFilenamesOffsets[def->nameId]], def, &center);
         STORM_ASSERT(doodadDef);

@@ -461,9 +461,9 @@ void CGItem_C::SetTranslated() {
 
 // VERIFY: e174df88 auto
 // OFFSET: 0x00707070
-void CGItem_C::UpdateExpirationTime(int32_t seconds) {
-    if (seconds > 0) {
-        this->m_expirationTime = seconds + static_cast<uint32_t>(time(nullptr));
+void CGItem_C::UpdateExpirationTime(int32_t timeLeft) {
+    if (timeLeft > 0) {
+        this->m_expirationTime = timeLeft + static_cast<uint32_t>(time(nullptr));
     } else {
         this->m_expirationTime = 0;
     }
@@ -483,11 +483,11 @@ uint32_t CGItem_C::GetExpirationTimeLeft() const {
 
 // VERIFY: dc762275 auto
 // OFFSET: 0x007070E0
-void CGItem_C::UpdateEnchantmentTime(int32_t slot, int32_t seconds) {
+void CGItem_C::UpdateEnchantmentTime(int32_t slot, int32_t timeLeft) {
     STORM_ASSERT((slot >= 0) && (slot < NUM_ITEM_ENCHANTMENTS));
 
-    if (seconds > 0) {
-        this->m_enchantmentExpiration[slot] = FrameTime::s_curTimeMs + 1000 * seconds;
+    if (timeLeft > 0) {
+        this->m_enchantmentExpiration[slot] = FrameTime::s_curTimeMs + 1000 * timeLeft;
     } else {
         this->m_enchantmentExpiration[slot] = 0;
     }

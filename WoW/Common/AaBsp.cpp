@@ -14,17 +14,17 @@ int32_t CAaBspDigestCache::s_digestReplaceIndex;
 
 // VERIFY: d3f1a428 auto
 // OFFSET: 0x0079ADC0
-void CAaBsp::Set(CAaBspNode* nodeList, uint32_t nNodes, uint16_t* faceIndices, uint32_t nNodeFaceIndices, const CAaBox& aaBox) {
+void CAaBsp::Set(CAaBspNode* nodeList, uint32_t nNodes, uint16_t* faceIndices, uint32_t nFaceIndices, const CAaBox& box) {
     STORM_ASSERT(nodeList);
     STORM_ASSERT(faceIndices);
 
     this->nodes = nodeList;
     this->rootNode = nodeList;
     this->nNodes = nNodes;
-    this->nNodeFaceIndices = nNodeFaceIndices;
+    this->nNodeFaceIndices = nFaceIndices;
     this->bFree = 0;
     this->nodeFaceIndices = faceIndices;
-    this->aaBox = aaBox;
+    this->aaBox = box;
 }
 
 // VERIFY: 0794718c auto

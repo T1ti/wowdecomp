@@ -83,22 +83,22 @@ uint32_t CTgaFile::PreImageBytes() {
 
 // VERIFY: 624d1043 manual
 // OFFSET: 0x006AA420
-void CTgaFile::AddAlphaChannel(uint8_t* dest, uint8_t* source, const uint8_t* alpha) {
+void CTgaFile::AddAlphaChannel(uint8_t* pAlphaData, uint8_t* pNoAlphaData, const uint8_t* alpha) {
     uint32_t pixels = this->Width() * this->Height();
 
     if (alpha) {
         while (pixels--) {
-            memmove(dest, source, this->BytesPerPixel());
-            source += this->BytesPerPixel();
-            dest += this->BytesPerPixel();
-            *dest++ = *alpha++;
+            memmove(pAlphaData, pNoAlphaData, this->BytesPerPixel());
+            pNoAlphaData += this->BytesPerPixel();
+            pAlphaData += this->BytesPerPixel();
+            *pAlphaData++ = *alpha++;
         }
     } else {
         while (pixels--) {
-            memmove(dest, source, this->BytesPerPixel());
-            source += this->BytesPerPixel();
-            dest += this->BytesPerPixel();
-            *dest++ = 0xFF;
+            memmove(pAlphaData, pNoAlphaData, this->BytesPerPixel());
+            pNoAlphaData += this->BytesPerPixel();
+            pAlphaData += this->BytesPerPixel();
+            *pAlphaData++ = 0xFF;
         }
     }
 
@@ -134,7 +134,7 @@ int32_t CTgaFile::ReadRawImage(uint32_t flags) {
 
 // VERIFY: 6803203f manual
 // OFFSET: 0x006AA630
-int32_t CTgaFile::RLEDecompressImage(uint8_t* pRLEData, uint8_t* data) {
+int32_t CTgaFile::RLEDecompressImage(uint8_t* pRLEData, uint8_t* pData) {
     STORM_ASSERT(pRLEData);
 
     int32_t pixels = this->Width() * this->Height();
@@ -148,17 +148,17 @@ int32_t CTgaFile::RLEDecompressImage(uint8_t* pRLEData, uint8_t* data) {
             pixels -= count;
 
             while (count--) {
-                memcpy(data, pRLEData, bytesPerPixel);
-                data += bytesPerPixel;
+                memcpy(pData, pRLEData, bytesPerPixel);
+                pData += bytesPerPixel;
             }
 
             pRLEData += bytesPerPixel;
         } else {
             int32_t count = packet + 1;
             pixels -= count;
-            memcpy(data, pRLEData, bytesPerPixel * count);
+            memcpy(pData, pRLEData, bytesPerPixel * count);
             pRLEData += bytesPerPixel * count;
-            data += bytesPerPixel * count;
+            pData += bytesPerPixel * count;
         }
 
         if (pixels < 0) {
@@ -174,8 +174,8 @@ int32_t CTgaFile::RLEDecompressImage(uint8_t* pRLEData, uint8_t* data) {
 
 // VERIFY: c8c32a57 manual
 // OFFSET: 0x006AA700
-int32_t CTgaFile::SetTopDown(int32_t topDown) {
-    if (topDown) {
+int32_t CTgaFile::SetTopDown(int32_t set) {
+    if (set) {
         if (this->IsTopDown()) {
             return 1;
         }
@@ -199,7 +199,7 @@ int32_t CTgaFile::SetTopDown(int32_t topDown) {
     }
 
     SMemFree(this->m_image, __FILE__, __LINE__, 0);
-    this->m_header.desc.m_bTopBottomOrder = topDown != 0;
+    this->m_header.desc.m_bTopBottomOrder = set != 0;
     this->m_image = image;
 
     return 1;
@@ -308,22 +308,22 @@ int32_t CTgaFile::SetImage(const void* bits, uint16_t width, uint16_t height, ui
 
 // VERIFY: 10a5f209 manual
 // OFFSET: 0x006AAA70
-int32_t CTgaFile::CountRun(const uint8_t* source, int32_t count) {
+int32_t CTgaFile::CountRun(const uint8_t* pImage, int32_t nMax) {
     int32_t bytesPerPixel = this->BytesPerPixel();
     int32_t run = 0;
     uint32_t pixel = 0;
-    memcpy(&pixel, source, bytesPerPixel);
+    memcpy(&pixel, pImage, bytesPerPixel);
 
-    if (count > 128) {
-        count = 128;
+    if (nMax > 128) {
+        nMax = 128;
     }
 
-    while (count--) {
-        if (memcmp(source, &pixel, bytesPerPixel)) {
+    while (nMax--) {
+        if (memcmp(pImage, &pixel, bytesPerPixel)) {
             break;
         }
 
-        source += bytesPerPixel;
+        pImage += bytesPerPixel;
         run++;
     }
 
@@ -332,9 +332,9 @@ int32_t CTgaFile::CountRun(const uint8_t* source, int32_t count) {
 
 // VERIFY: 4aec56da manual
 // OFFSET: 0x006AAB70
-int32_t CTgaFile::RleCompressLine(uint8_t** source, uint8_t** dest) {
-    uint8_t* in = *source;
-    uint8_t* out = *dest;
+int32_t CTgaFile::RleCompressLine(uint8_t** uncompressed, uint8_t** compressed) {
+    uint8_t* in = *uncompressed;
+    uint8_t* out = *compressed;
     uint8_t* rawPacket = nullptr;
     int32_t remaining = this->Width();
 
@@ -376,8 +376,8 @@ int32_t CTgaFile::RleCompressLine(uint8_t** source, uint8_t** dest) {
         }
     }
 
-    *source = in;
-    *dest = out;
+    *uncompressed = in;
+    *compressed = out;
 
     return 1;
 }
@@ -422,8 +422,8 @@ int32_t CTgaFile::Compress() {
 
 // VERIFY: 6d8bf332 manual
 // OFFSET: 0x006AADE0
-int32_t CTgaFile::Write(const char* fileName) {
-    if (!fileName) {
+int32_t CTgaFile::Write(const char* path) {
+    if (!path) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return 0;
     }
@@ -433,7 +433,7 @@ int32_t CTgaFile::Write(const char* fileName) {
         return 0;
     }
 
-    HOSFILE file = OsCreateFile(fileName, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
+    HOSFILE file = OsCreateFile(path, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
 
     if (file == OS_INVALID_FILE) {
         return 0;
@@ -453,7 +453,7 @@ int32_t CTgaFile::Write(const char* fileName) {
     OsCloseFile(file);
 
     if (!result) {
-        OsDeleteFile(fileName);
+        OsDeleteFile(path);
     }
 
     return result;
@@ -616,7 +616,7 @@ int32_t CTgaFile::ReadRleImage(uint32_t flags) {
 
 // VERIFY: a86156e1 manual
 // OFFSET: 0x006AB390
-int32_t CTgaFile::AddAlphaChannel(const void* alpha) {
+int32_t CTgaFile::AddAlphaChannel(const void* pImg) {
     if (!this->m_image) {
         SErrSetLastError(0xF720007F);
         return 0;
@@ -637,7 +637,7 @@ int32_t CTgaFile::AddAlphaChannel(const void* alpha) {
         return 0;
     }
 
-    this->AddAlphaChannel(image, this->m_image, static_cast<const uint8_t*>(alpha));
+    this->AddAlphaChannel(image, this->m_image, static_cast<const uint8_t*>(pImg));
     SMemFree(this->m_image, __FILE__, __LINE__, 0);
     this->m_image = image;
 

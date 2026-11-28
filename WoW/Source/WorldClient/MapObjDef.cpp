@@ -385,11 +385,11 @@ bool CMapObjDef::IsAllLoaded() {
 
 // VERIFY: 18569df0 manual
 // OFFSET: 0x007B40F0
-void CMapObjDefGroup::Update(const C44Matrix& matrix) {
+void CMapObjDefGroup::Update(const C44Matrix& newMat) {
     this->flags = static_cast<MapObjFlag>(this->flags | MAPOBJ_FLAG_UNPLACED);
 
     for (CMapBaseObjLink* link = this->doodadDefLinkList.Head(); link; link = this->doodadDefLinkList.Next(link)) {
-        static_cast<CMapDoodadDef*>(link->owner)->Update(matrix);
+        static_cast<CMapDoodadDef*>(link->owner)->Update(newMat);
     }
 
     for (CMapBaseObjLink* link = this->entityLinkList.Head(); link; link = this->entityLinkList.Next(link)) {

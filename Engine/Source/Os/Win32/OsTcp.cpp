@@ -221,7 +221,7 @@ void OsNet::TCPNET::LogWrite(const char* format, ...) {
 
 // VERIFY: 0c9822ff manual
 // OFFSET: 0x0086D800
-void OsNet::TCPCONN::CompleteRead(NETOVERLAP* overlap, uint32_t bytes) {
+void OsNet::TCPCONN::CompleteRead(NETOVERLAP* poverlap, uint32_t bytes) {
     if (!bytes) {
         return;
     }
@@ -355,13 +355,13 @@ void OsNet::IOTCPCONN::AddToSelectSets(NETSELECTSETS* selectSets) {
 
 // VERIFY: 69358a17 auto
 // OFFSET: 0x0086DB60
-void OsNet::IOTCPCONN::Selected(TCPNET* net, SELECTSET selectSet) {
+void OsNet::IOTCPCONN::Selected(TCPNET* pnet, SELECTSET selectSet) {
     OsNet::TCPNET::LogWrite("%s 12", OsNet::OSNETERR_INTERNAL);
 }
 
 // VERIFY: 6528fc32 auto
 // OFFSET: 0x0086DB80
-void OsNet::SLTCPCONN::StartWriteAndLeaveLock(OUTPUT* output) {
+void OsNet::SLTCPCONN::StartWriteAndLeaveLock(OUTPUT* poutput) {
     this->m_lock.Leave();
 }
 
@@ -389,8 +389,8 @@ void OsNet::SLTCPCONN::ContinueRead() {
 
 // VERIFY: 68e53455 auto
 // OFFSET: 0x0086DBF0
-void OsNetAddrMake(uint32_t address, uint16_t port, NETADDR* addr) {
-    sockaddr_in* in = reinterpret_cast<sockaddr_in*>(addr);
+void OsNetAddrMake(uint32_t address, uint16_t port, NETADDR* netAddr) {
+    sockaddr_in* in = reinterpret_cast<sockaddr_in*>(netAddr);
     in->sin_family = AF_INET;
     in->sin_port = htons(port);
     in->sin_addr.s_addr = address;
@@ -412,9 +412,9 @@ uint32_t OsNetAddrGetAddress(const NETADDR* addr, uint16_t* port) {
 
 // VERIFY: 731d2940 auto
 // OFFSET: 0x0086DC50
-const char* OsNetAddrToStr(const NETADDR* addr, char* buffer, uint32_t size) {
+const char* OsNetAddrToStr(const NETADDR* addr, char* buffer, uint32_t length) {
     const sockaddr_in* in = reinterpret_cast<const sockaddr_in*>(addr);
-    SStrPrintf(buffer, size, "%s:%u", inet_ntoa(in->sin_addr), ntohs(in->sin_port));
+    SStrPrintf(buffer, length, "%s:%u", inet_ntoa(in->sin_addr), ntohs(in->sin_port));
     return buffer;
 }
 
@@ -631,7 +631,7 @@ void OsNet::SLTCPCONN::ContinueWrite() {
 
 // VERIFY: 3e4d0419 auto
 // OFFSET: 0x0086E1C0
-void OsNet::SLTCPCONN::Selected(TCPNET* net, SELECTSET selectSet) {
+void OsNet::SLTCPCONN::Selected(TCPNET* pnet, SELECTSET selectSet) {
     if (selectSet == SELECTSET_R) {
         this->ContinueRead();
     } else if (selectSet == SELECTSET_W) {
@@ -690,7 +690,7 @@ void OsNet::TSSlottedListEx<T, LINKOFFSET, SLOTS>::UnlinkNode(T* ptr, uint8_t sl
 
 // VERIFY: fdcef125 auto
 // OFFSET: 0x0086E440
-void OsNet::TCPNET::LinkConn(NETCONN* conn, CONNLIST toList) {
+void OsNet::TCPNET::LinkConn(NETCONN* conn, CONNLIST tolist) {
     conn->m_lock.Enter();
 
     uint8_t slot = 0;
@@ -699,11 +699,11 @@ void OsNet::TCPNET::LinkConn(NETCONN* conn, CONNLIST toList) {
         this->m_connList[conn->m_list].UnlinkNode(conn, conn->m_listSlot);
     }
 
-    if (toList != CONNLIST_NONE) {
-        slot = this->m_connList[toList].LinkNode(conn);
+    if (tolist != CONNLIST_NONE) {
+        slot = this->m_connList[tolist].LinkNode(conn);
     }
 
-    conn->m_list = toList;
+    conn->m_list = tolist;
     conn->m_listSlot = slot;
 
     conn->m_lock.Leave();
@@ -847,10 +847,10 @@ OsNet::TCPCONN::~TCPCONN() {
 
 // VERIFY: df0a6a3b manual
 // OFFSET: 0x0086EAF0
-void OsNet::TCPCONN::CompleteWrite(NETOVERLAP* overlap, uint32_t bytes) {
+void OsNet::TCPCONN::CompleteWrite(NETOVERLAP* poverlap, uint32_t bytes) {
     this->m_lock.Enter();
 
-    reinterpret_cast<OUTPUT*>(reinterpret_cast<uint8_t*>(overlap) - offsetof(OUTPUT, m_overlap))->m_state = OUTPUTSTATE_COMPLETED;
+    reinterpret_cast<OUTPUT*>(reinterpret_cast<uint8_t*>(poverlap) - offsetof(OUTPUT, m_overlap))->m_state = OUTPUTSTATE_COMPLETED;
 
     OUTPUT* output;
 

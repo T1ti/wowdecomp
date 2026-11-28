@@ -269,8 +269,8 @@ bool CWorldParam::TextureFilteringCallback(CVar* var, const char* oldValue, cons
 
 // VERIFY: 14adfded auto
 // OFFSET: 0x0078D610
-bool CWorldParam::LodCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    if (SStrToInt(value)) {
+bool CWorldParam::LodCallback(CVar* var, const char* oldValue, const char* newValue, void* arg) {
+    if (SStrToInt(newValue)) {
         ConsoleWrite("Terrain LOD enabled.", DEFAULT_COLOR);
         CWorld::enables |= Enables::Enable_Lod;
     } else {
@@ -283,8 +283,8 @@ bool CWorldParam::LodCallback(CVar* var, const char* oldValue, const char* value
 
 // VERIFY: fb93d195 auto
 // OFFSET: 0x0078D660
-bool CWorldParam::MapShadowsCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    if (SStrToInt(value)) {
+bool CWorldParam::MapShadowsCallback(CVar* var, const char* oldValue, const char* newValue, void* arg) {
+    if (SStrToInt(newValue)) {
         ConsoleWrite("Terrain shadows enabled.", DEFAULT_COLOR);
         CWorld::enables |= Enables::Enable_Shadow;
     } else {
@@ -297,8 +297,8 @@ bool CWorldParam::MapShadowsCallback(CVar* var, const char* oldValue, const char
 
 // VERIFY: 4ef1e46f auto
 // OFFSET: 0x0078D6B0
-bool CWorldParam::MaxLightsCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    uint32_t lights = SStrToInt(value);
+bool CWorldParam::MaxLightsCallback(CVar* var, const char* oldValue, const char* newValue, void* arg) {
+    uint32_t lights = SStrToInt(newValue);
 
     if (lights < 1 || lights > 4) {
         ConsoleWriteA("MaxLights must be in range 1 - %i.", DEFAULT_COLOR, 4);
@@ -313,8 +313,8 @@ bool CWorldParam::MaxLightsCallback(CVar* var, const char* oldValue, const char*
 
 // VERIFY: bbb3c156 auto
 // OFFSET: 0x0078D6F0
-bool CWorldParam::ShadowLevelCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    if (SStrToInt(value) > 1) {
+bool CWorldParam::ShadowLevelCallback(CVar* var, const char* oldValue, const char* newValue, void* arg) {
+    if (SStrToInt(newValue) > 1) {
         ConsoleWrite("Shadow mip level must be in range 0 - 1.", DEFAULT_COLOR);
 
         return false;
@@ -407,10 +407,10 @@ bool CWorldParam::ParticleDensityCallback(CVar* var, const char* oldValue, const
 
 // VERIFY: aafd8987 auto
 // OFFSET: 0x0078D8B0
-bool CWorldParam::WaterLodCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
+bool CWorldParam::WaterLodCallback(CVar* var, const char* oldValue, const char* newValue, void* arg) {
     World::s_waterLOD = 0;
 
-    if (SStrToInt(value)) {
+    if (SStrToInt(newValue)) {
         ConsoleWrite("waterLOD fixed to 0", DEFAULT_COLOR);
 
         return false;
@@ -619,8 +619,8 @@ bool CWorldParam::ProjectedTexturesCallback(CVar* var, const char* oldValue, con
 
 // VERIFY: c1590fd6 manual
 // OFFSET: 0x0078DE60
-bool CWorldParam::SpecularCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    if (!SStrToInt(value)) {
+bool CWorldParam::SpecularCallback(CVar* var, const char* oldValue, const char* newValue, void* arg) {
+    if (!SStrToInt(newValue)) {
         ConsoleWrite("Specular disabled on restart.", DEFAULT_COLOR);
         CWorld::enables &= ~Enables::Enable_Specular;
 
@@ -657,8 +657,8 @@ bool CWorldParam::MapObjLightLODCallback(CVar* var, const char* oldValue, const 
 
 // VERIFY: b09da230 auto
 // OFFSET: 0x0078DF00
-bool CWorldParam::BaseMipCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    uint32_t level = SStrToInt(value);
+bool CWorldParam::BaseMipCallback(CVar* var, const char* oldValue, const char* newValue, void* arg) {
+    uint32_t level = SStrToInt(newValue);
 
     if (level == g_theGxDevicePtr->DeviceBaseMipLevel()) {
         return true;

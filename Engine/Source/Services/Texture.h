@@ -161,7 +161,7 @@ void TextureEnableAtlas(BOOL enable);
 void TextureFreeGxTex(CGxTex* gxTex, const char* name);
 void TextureFreeMippedImg(MipBits* bits);
 void TextureFreeMippedImg(MipBits* bits, PIXEL_FORMAT format, uint32_t width, uint32_t height);
-void TextureGenerateMips(uint32_t width, uint32_t height, uint32_t firstLevel, uint32_t levelCount, MipBits* images);
+void TextureGenerateMips(uint32_t width, uint32_t height, uint32_t levelsProvided, uint32_t levelsDesired, MipBits* levelBits);
 CGxTex* TextureGetGxTex(CTexture* texture, BOOL wait, CStatus* status);
 int32_t TextureGetAtlasOffsetAndScale(CTexture* texture, C2Vector& offset, float& scale);
 uint32_t TextureGetBytesPerBlock(PIXEL_FORMAT format);
@@ -184,7 +184,7 @@ int32_t TextureLoadBlpMips(char* fileName, char* extension, int32_t flags, MipBi
 MipBits* TextureLoadImage(const char* fileName, uint32_t* width, uint32_t* height, PIXEL_FORMAT* dataFormat, int32_t* opaque, CStatus* status, uint32_t* alphaBits, int32_t flags);
 void TextureNotifyGxRestart();
 int32_t TextureOnAtlas(CTexture* texture);
-TEXFILETYPE TexturePickAlternateFilename(const char* fileName, TEXFILETYPE type, char* buffer, uint32_t size);
+TEXFILETYPE TexturePickAlternateFilename(const char* fileName, TEXFILETYPE type, char* newpath, uint32_t size);
 EGxTexFormat TexturePixelFormatToGxTexFormat(PIXEL_FORMAT format);
 void TextureReportLoadError(const char* type, const char* fileName, CStatus* status);
 void TextureSetCacheSize(int32_t size);
@@ -194,7 +194,7 @@ void TextureSetTextureSubstitutions(const char* from, const char* to);
 void TextureSetUserData(CTexture* texture, GxTexUserFunc userFunc, void* userArg);
 int32_t TextureUnloadBlob(const char* fileName);
 int32_t TextureUpdate(const void* data, void* param);
-void UpdateBlpTextureAsync(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
+void UpdateBlpTextureAsync(EGxTexCommand command, uint32_t width, uint32_t h, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
 void UpdateTgaTexture(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
 
 #endif

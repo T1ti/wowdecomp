@@ -195,7 +195,7 @@ class COsControl {
 #endif
 
     protected:
-    int32_t SendEvent(int32_t event, int32_t code);
+    int32_t SendEvent(int32_t inEvent, int32_t inCode);
 };
 
 class COsEditBox : public COsControl {
@@ -204,7 +204,7 @@ class COsEditBox : public COsControl {
     /* 0030 */ uint32_t mFilters;
     /* 0034 */ int32_t mSelSize;
 
-    BOOL IsCharacterAllowed(char c);
+    BOOL IsCharacterAllowed(char inChar);
 
 #ifdef WOWDECOMP_TOOL_FEATURES
     // Tool features: the rest of the 0.5.3 OsGui.cpp interface (ported in Os/GuiToolkit.inl).
@@ -241,7 +241,7 @@ class COsTreeView : public COsControl {
     /* 0080 */ uint32_t mFilters;
     /* 0084 */ TSGrowableArray<OsGuiTreeItemParams> mItemParams;
 
-    BOOL IsCharacterAllowed(char c);
+    BOOL IsCharacterAllowed(char inChar);
 
 #ifdef WOWDECOMP_TOOL_FEATURES
     // Tool features: the rest of the 0.5.3 OsGui.cpp interface (ported in Os/GuiToolkit.inl).

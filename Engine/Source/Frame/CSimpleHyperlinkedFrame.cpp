@@ -37,29 +37,29 @@ void CSimpleHyperlinkButton::OnClick(const char* btn, int32_t down) {
 
 // VERIFY: 33c565d4 manual
 // OFFSET: 0x00978760
-void CSimpleHyperlinkButton::SetHyperlink(CSimpleFontString* fontString, const GXUFONTHYPERLINKINFO* info) {
-    if (!fontString || !info) {
+void CSimpleHyperlinkButton::SetHyperlink(CSimpleFontString* string, const GXUFONTHYPERLINKINFO* hyperlink) {
+    if (!string || !hyperlink) {
         this->Hide();
         return;
     }
 
-    this->m_linkData = static_cast<char*>(SMemReAlloc(this->m_linkData, info->linkDataLength + 1, __FILE__, __LINE__, 0));
-    SStrCopy(this->m_linkData, info->linkData, info->linkDataLength + 1);
+    this->m_linkData = static_cast<char*>(SMemReAlloc(this->m_linkData, hyperlink->linkDataLength + 1, __FILE__, __LINE__, 0));
+    SStrCopy(this->m_linkData, hyperlink->linkData, hyperlink->linkDataLength + 1);
 
-    this->m_linkText = static_cast<char*>(SMemReAlloc(this->m_linkText, info->linkTextLength + 1, __FILE__, __LINE__, 0));
-    SStrCopy(this->m_linkText, info->linkText, info->linkTextLength + 1);
+    this->m_linkText = static_cast<char*>(SMemReAlloc(this->m_linkText, hyperlink->linkTextLength + 1, __FILE__, __LINE__, 0));
+    SStrCopy(this->m_linkText, hyperlink->linkText, hyperlink->linkTextLength + 1);
 
     float bottom = 0.0f;
     float left = 0.0f;
     float top = 0.0f;
     float right = 0.0f;
-    NDCToDDC(info->indentation, info->baseLineHeight, &left, &bottom);
-    NDCToDDC(info->right, info->lineHeight, &right, &top);
+    NDCToDDC(hyperlink->indentation, hyperlink->baseLineHeight, &left, &bottom);
+    NDCToDDC(hyperlink->right, hyperlink->lineHeight, &right, &top);
 
     float x = 0.0f;
     FRAMEPOINT point = FRAMEPOINT_TOPLEFT;
 
-    switch (fontString->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) {
+    switch (string->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) {
         case TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_LEFT:
             x = left;
             break;
@@ -76,7 +76,7 @@ void CSimpleHyperlinkButton::SetHyperlink(CSimpleFontString* fontString, const G
     this->MarkFramePointsUnused();
 
     float scale = 1.0f / this->m_layoutScale;
-    this->SetPoint(point, fontString, point, x * scale, top * scale, 1);
+    this->SetPoint(point, string, point, x * scale, top * scale, 1);
     this->SetWidth((right - left) / this->m_layoutScale);
     this->SetHeight((top - bottom) / this->m_layoutScale);
     this->Show();

@@ -14,12 +14,12 @@ struct LiquidParticle {
 
 class Particulate {
     public:
-    Particulate(float particleSize, float spawnAreaSize, const char* textureName);
+    Particulate(float particleScale, float boxSize, const char* particulateTexture);
     ~Particulate();
-    void InitParticles(uint32_t count);
+    void InitParticles(uint32_t l);
     void Render();
     void Update();
-    void SetScale(float scale);
+    void SetScale(float s);
     void SetTexture(const char* textureName);
 
     private:

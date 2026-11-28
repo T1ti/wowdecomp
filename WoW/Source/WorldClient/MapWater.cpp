@@ -243,8 +243,8 @@ void SpanRasterizer::VisitRange(int32_t x0, int32_t x1, int32_t y) {
 
 // VERIFY: 464f8a1f auto
 // OFFSET: 0x0079B360
-void Particulate::SetScale(float scale) {
-    this->particleSize = scale;
+void Particulate::SetScale(float s) {
+    this->particleSize = s;
 }
 
 // VERIFY: a611df78 auto
@@ -749,13 +749,13 @@ void CMap::CreateWaterRipple(const C3Vector& pos, float facing, float size, floa
 
 // VERIFY: 1f1e47d5 manual
 // OFFSET: 0x0079E100
-Particulate::Particulate(float particleSize, float spawnAreaSize, const char* textureName) {
+Particulate::Particulate(float particleScale, float boxSize, const char* particulateTexture) {
     this->enabled = 0;
     this->texture = nullptr;
-    this->particleSize = particleSize;
+    this->particleSize = particleScale;
     this->maxParticles = sizeof(this->particles) / sizeof(this->particles[0]);
-    this->spawnAreaSize = spawnAreaSize;
-    this->SetTexture(textureName);
+    this->spawnAreaSize = boxSize;
+    this->SetTexture(particulateTexture);
     this->InitParticles(2);
     this->InitMovement();
 }
@@ -770,7 +770,7 @@ Particulate::~Particulate() {
 
 // VERIFY: 2471da3f manual
 // OFFSET: 0x0079B8E0
-void Particulate::InitParticles(uint32_t count) {
+void Particulate::InitParticles(uint32_t l) {
     float minSize = this->particleSize * 0.5f;
     float sizeRange = this->particleSize * 1.5f - minSize;
     float halfArea = 0.5f * this->spawnAreaSize;
@@ -780,7 +780,7 @@ void Particulate::InitParticles(uint32_t count) {
         this->particles[i].m_size = CRandom::ufloat_(g_rndSeed) * sizeRange + minSize;
     }
 
-    this->liquidType = count;
+    this->liquidType = l;
 }
 
 // VERIFY: d68e0ec8 manual

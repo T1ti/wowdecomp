@@ -383,23 +383,23 @@ int32_t TextureCalcMipCount(uint32_t width, uint32_t height) {
 
 // VERIFY: 2866c66e manual
 // OFFSET: 0x004B5550
-void TextureGenerateMips(uint32_t width, uint32_t height, uint32_t firstLevel, uint32_t levelCount, MipBits* images) {
+void TextureGenerateMips(uint32_t width, uint32_t height, uint32_t levelsProvided, uint32_t levelsDesired, MipBits* levelBits) {
     uint32_t sourceWidth = width;
     uint32_t sourceHeight = height;
     uint32_t sourceLevel = 0;
 
-    if (firstLevel) {
-        sourceWidth = width >> (firstLevel - 1);
-        sourceHeight = height >> (firstLevel - 1);
-        sourceLevel = firstLevel - 1;
+    if (levelsProvided) {
+        sourceWidth = width >> (levelsProvided - 1);
+        sourceHeight = height >> (levelsProvided - 1);
+        sourceLevel = levelsProvided - 1;
     }
 
-    for (uint32_t level = 1; level < levelCount; level++) {
+    for (uint32_t level = 1; level < levelsDesired; level++) {
         width = width >> 1 ? width >> 1 : 1;
         height = height >> 1 ? height >> 1 : 1;
 
-        if (level >= firstLevel) {
-            FullShrink(images->mip[level], width, height, images->mip[sourceLevel], sourceWidth, sourceHeight);
+        if (level >= levelsProvided) {
+            FullShrink(levelBits->mip[level], width, height, levelBits->mip[sourceLevel], sourceWidth, sourceHeight);
         }
     }
 }
@@ -430,28 +430,28 @@ TEXFILETYPE TextureDiscoverFileType(const char* fileName) {
 
 // VERIFY: 813fa654 manual
 // OFFSET: 0x004B5670
-TEXFILETYPE TexturePickAlternateFilename(const char* fileName, TEXFILETYPE type, char* buffer, uint32_t size) {
-    if (fileName != buffer) {
-        SStrCopy(buffer, fileName, size);
+TEXFILETYPE TexturePickAlternateFilename(const char* fileName, TEXFILETYPE type, char* newpath, uint32_t size) {
+    if (fileName != newpath) {
+        SStrCopy(newpath, fileName, size);
     }
 
     if (!type) {
         return TEXFILETYPE_UNKNOWN;
     }
 
-    char* extension = SStrChrR(buffer, '.');
+    char* extension = SStrChrR(newpath, '.');
 
     if (extension) {
         *extension = '\0';
     }
 
     if (type == TEXFILETYPE_TGA) {
-        SStrPack(buffer, ".BLP", size);
+        SStrPack(newpath, ".BLP", size);
         return TEXFILETYPE_BLP;
     }
 
     if (type == TEXFILETYPE_BLP) {
-        SStrPack(buffer, ".TGA", size);
+        SStrPack(newpath, ".TGA", size);
         return TEXFILETYPE_TGA;
     }
 
@@ -774,13 +774,13 @@ int32_t LoadBlpWithAlias(char* fileName, int32_t flags, MipBits** images) {
 
 // VERIFY: aac6b028 manual
 // OFFSET: 0x004B5E80
-void UpdateBlpTextureAsync(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
+void UpdateBlpTextureAsync(EGxTexCommand command, uint32_t width, uint32_t h, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
     CTexture* texture = static_cast<CTexture*>(userArg);
 
     switch (command) {
         case GxTex_Lock:
             if (!s_pumping && !LoadBlpWithAlias(texture->filename, texture->flags & CTexture::FLAGS::UNKNOWN_2, &s_mipBits)) {
-                GetDefaultTexture(width, height);
+                GetDefaultTexture(width, h);
                 GetGlobalStatusObj().Add(STATUS_ERROR, "Texture %s not loaded -- replaced with default.\n", texture->filename);
             }
 
@@ -797,14 +797,14 @@ void UpdateBlpTextureAsync(EGxTexCommand command, uint32_t width, uint32_t heigh
                 }
             }
 
-            const uint8_t* bits = reinterpret_cast<const uint8_t*>(s_mipBits[level].mip[0]);
+            const uint8_t* bits = reinterpret_cast<const uint8_t*>(s_mipBits[mipLevel].mip[0]);
             texels = bits;
 
             if (texture->gxTexTarget == GxTex_CubeMap) {
                 // Cube faces are stored side by side in the order +X, -Z, -X, +Z, +Y, -Y.
-                uint32_t order = face;
+                uint32_t order = d;
 
-                switch (face) {
+                switch (d) {
                     case GxTex_PositiveX:
                         order = 0;
                         break;

@@ -454,8 +454,8 @@ void ClientConnection::Cleanup() {
 
 // VERIFY: e82e7a7e auto
 // OFFSET: 0x006B0870
-void ClientConnection::AccountLogin(const char* accountName, const char* password, int32_t region, int32_t locale) {
-    if (this->m_statusComplete != 1 || !accountName || !password) {
+void ClientConnection::AccountLogin(const char* name, const char* password, int32_t region, int32_t locale) {
+    if (this->m_statusComplete != 1 || !name || !password) {
         SErrDisplayAppFatalMessage("", "", 0);
     }
 
@@ -1386,9 +1386,9 @@ int32_t ClientConnection::CharacterLoggingOut() {
 
 // VERIFY: 10f2b254 auto
 // OFFSET: 0x006B1840
-void ClientConnection::CharacterSetInGame(int32_t inGame) {
+void ClientConnection::CharacterSetInGame(int32_t state) {
     this->Complete(1, CHAR_LOGIN_SUCCESS);
-    this->m_inGame = inGame;
+    this->m_inGame = state;
 
     if (this->m_loggingOut) {
         FrameScript_SignalEvent(SCRIPT_EVENT_LOGOUT_CANCEL, nullptr);
@@ -1578,7 +1578,7 @@ uint8_t ClientServices::GetCharacterLevel() {
 
 // VERIFY: 4ed26edd manual
 // OFFSET: 0x006B1930
-void ClientConnection::CharacterLogout(bool quit, bool instant) {
+void ClientConnection::CharacterLogout(bool exitAfterLogout, bool instant) {
     if ((this->m_loggingOut && !instant) || !this->m_inGame) {
         return;
     }
@@ -1593,7 +1593,7 @@ void ClientConnection::CharacterLogout(bool quit, bool instant) {
         return;
     }
 
-    this->m_quitAfterLogout = quit;
+    this->m_quitAfterLogout = exitAfterLogout;
 
     if (!instant) {
         this->m_loggingOut = 1;

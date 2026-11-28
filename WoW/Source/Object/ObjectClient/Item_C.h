@@ -150,8 +150,8 @@ class CGItem_C : public CGObject_C, public CGItem {
     void SetTranslated();
     void UpdateEnchantments();
     int32_t GetItemEnchantmentVisualID() const;
-    void UpdateEnchantmentTime(int32_t slot, int32_t seconds);
-    void UpdateExpirationTime(int32_t seconds);
+    void UpdateEnchantmentTime(int32_t slot, int32_t timeLeft);
+    void UpdateExpirationTime(int32_t timeLeft);
     void UpdateSockets(uint32_t gem1, uint32_t gem2, uint32_t gem3, uint32_t socketBonus);
 
     private:

@@ -256,21 +256,21 @@ class CGxDeviceD3d : public CGxDevice {
     virtual void DeviceDestroy();
     virtual void DeviceEvictResources();
     virtual int32_t DeviceSetFormat(const CGxFormat& format);
-    virtual void DeviceSetBaseMipLevel(uint32_t level);
+    virtual void DeviceSetBaseMipLevel(uint32_t baseMipLevel);
     virtual void DeviceSetGamma(float gamma);
     virtual void DeviceSetGamma(const CGxGammaRamp& ramp);
     virtual void* DeviceWindow();
     virtual void DeviceReadPixels(CiRect& rect, TSGrowableArray<CImVector>& pixels);
     virtual void DeviceReadDepths(CiRect& rect, TSGrowableArray<float>& depths);
     virtual int32_t DeviceWM(EGxWM wm, uintptr_t param1, uintptr_t param2);
-    virtual void DeviceSetRenderTarget(EGxBuffer buffer, CGxTex* texture, uint32_t plane);
+    virtual void DeviceSetRenderTarget(EGxBuffer buffer, CGxTex* gxTex, uint32_t plane);
     virtual void DeviceSaveDepthSurface();
     virtual void DeviceRestoreDepthSurface();
     virtual void DeviceResolveDepthBuffer(CGxTex* texture);
     virtual void DeviceCopyTex(CGxTex* source, uint32_t sourcePlane, CGxTex* dest, uint32_t destPlane);
     virtual void DeviceOverride(EGxOverride override, uint32_t value);
-    virtual void CapsWindowSize(CRect& rect);
-    virtual void CapsWindowSizeInScreenCoords(CRect& rect);
+    virtual void CapsWindowSize(CRect& dst);
+    virtual void CapsWindowSizeInScreenCoords(CRect& dst);
     virtual void LogCrashInfo(char* buffer, uint32_t size);
     virtual void ScenePresent();
     virtual void SceneClear(uint32_t mask, CImVector color);
@@ -356,7 +356,7 @@ class CGxDeviceD3d : public CGxDevice {
     void IXformSetViewport();
 
     private:
-    void DsSet(EDeviceState state, uint32_t value);
+    void DsSet(EDeviceState state, uint32_t val);
     void IBindPixelShader(CGxShader* shader);
     void IBindVertexShader(CGxShader* shader);
     int32_t ICreateD3d();
@@ -370,14 +370,14 @@ class CGxDeviceD3d : public CGxDevice {
     void ISetCaps(const CGxFormat& format);
     void ISetPresentParms(D3DPRESENT_PARAMETERS& d3dpp, const CGxFormat& format);
     void ISetTexGen(uint32_t tmu, int32_t texGen);
-    void ISetTexture(uint32_t tmu, CGxTex* texId);
+    void ISetTexture(uint32_t tmu, CGxTex* tex);
     void IStateSetD3DDefaults();
     void IStateSync();
     void IStateSyncEnables();
     void IStateSyncLights();
     void IStateSyncMaterial();
     void ITexCreate(CGxTex* texId);
-    void ITexForceRecreation(int32_t all);
+    void ITexForceRecreation(int32_t freeTextures);
     void ITexUpload(CGxTex* texId);
     void IXformSetTex(uint32_t tmu);
     void IXformSetWorld();

@@ -344,7 +344,7 @@ class CGCamera : public CSimpleCamera {
     void SetDesiredVehiclePitchOffset(float offset, uint32_t startTime, uint32_t endTime);
     void SetDesiredVehicleYawOffset(float offset, uint32_t startTime, uint32_t endTime);
     void SetTarget(CGObject_C* target, int32_t freeLook);
-    void SetupWorldProjection(const CRect& rect);
+    void SetupWorldProjection(const CRect& projectionRect);
     void SetVehicleExitZoomDistance(float distance);
     void SetVehicleSeatZoomMaxDistance(float distance);
     void SetVehicleSeatZoomMaxDistanceToDefault();
@@ -394,8 +394,8 @@ class CGCamera : public CSimpleCamera {
     int32_t GetCameraDistance(float& distance, const C3Vector& position, const C3Vector& target, uint32_t flags);
     uint32_t CollideCameraWithWorld(const C3Vector& target, float& distance, float& height, const C3Vector& offset, float liquid, float& extent);
     void RunShakes(const C3Vector& position, C3Vector& offset);
-    void UpdateMotion(uint32_t time);
-    void CalcModelCamera(uint32_t time);
+    void UpdateMotion(uint32_t timestamp);
+    void CalcModelCamera(uint32_t timestamp);
     int32_t FinishLoadingModel();
     void CheckUnderwater();
     int32_t FinishLoadingTarget(CGObject_C* target);

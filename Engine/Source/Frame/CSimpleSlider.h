@@ -69,7 +69,7 @@ class CSimpleSlider : public CSimpleFrame {
     void SetMinMaxValues(float min, float max);
     void SetOrientation(ORIENTATION orientation);
     int32_t SetThumbTexture(const char* fileName);
-    void SetThumbTexture(CSimpleTexture* texture, uint32_t drawLayer);
+    void SetThumbTexture(CSimpleTexture* texture, uint32_t layer);
     void SetValue(float value);
     void SetValueStep(float step);
     float SnapValueToStep(float value);

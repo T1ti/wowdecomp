@@ -99,7 +99,7 @@ class CSimpleMessageFrame : public CSimpleFrame, public CSimpleFontedFrame {
     protected:
     void AddPendingMessage(const char* text, const CImVector& color);
     void HideLineNode(CSimpleMessageFrameLineNode* node);
-    void ScrollMessages(uint32_t index);
+    void ScrollMessages(uint32_t start);
     void ShowLineNode(CSimpleMessageFrameLineNode* node, float timeVisible, float fadeDuration);
 };
 

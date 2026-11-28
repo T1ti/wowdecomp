@@ -390,8 +390,8 @@ void CSimpleEditBox::GetScriptTime(lua_State* L, double* time, uint32_t* count, 
 
 // VERIFY: c0664a7f auto
 // OFFSET: 0x00962BB0
-void CSimpleEditBox::SetAutoFocus(BOOL enable) {
-    if (enable) {
+void CSimpleEditBox::SetAutoFocus(BOOL enabled) {
+    if (enabled) {
         this->m_editBoxFlags |= EDITBOX_FLAGS::EDITBOX_AUTO_FOCUS;
     } else {
         this->m_editBoxFlags &= ~EDITBOX_FLAGS::EDITBOX_AUTO_FOCUS;
@@ -494,13 +494,13 @@ void CSimpleEditBox::UpdateTextInfo() {
 
 // VERIFY: c6c2720f manual
 // OFFSET: 0x00962D50
-int32_t CSimpleEditBox::GetNumToLen(int32_t offset, int32_t count, bool skipHyperlinks) {
+int32_t CSimpleEditBox::GetNumToLen(int32_t offset, int32_t amount, bool checkHyperLink) {
     uint32_t* info = &this->m_textInfo[offset];
     int32_t length = 0;
 
-    if (count > 0) {
+    if (amount > 0) {
         do {
-            count--;
+            amount--;
 
             if (!*info) {
                 break;
@@ -515,7 +515,7 @@ int32_t CSimpleEditBox::GetNumToLen(int32_t offset, int32_t count, bool skipHype
                 hyperlink = *info & 0xFF000000;
                 length += size;
                 info += size;
-            } while (code == CODE_COLORON || code == CODE_HYPERLINKSTART || code == CODE_EMBEDDEDTEXTURESTART || (skipHyperlinks && static_cast<int32_t>(hyperlink) < 0 && code != CODE_HYPERLINKSTOP));
+            } while (code == CODE_COLORON || code == CODE_HYPERLINKSTART || code == CODE_EMBEDDEDTEXTURESTART || (checkHyperLink && static_cast<int32_t>(hyperlink) < 0 && code != CODE_HYPERLINKSTOP));
 
             STORM_ASSERT((code == CODE_NEWLINE || code == CODE_PIPE || code == CODE_INVALIDCODE) || code == CODE_HYPERLINKSTOP || code == CODE_EMBEDDEDTEXTURESTOP);
 
@@ -530,15 +530,15 @@ int32_t CSimpleEditBox::GetNumToLen(int32_t offset, int32_t count, bool skipHype
                 length += size;
                 info += size;
             }
-        } while (count > 0);
+        } while (amount > 0);
 
         return length;
     }
 
-    count = -count;
+    amount = -amount;
 
-    while (count > 0) {
-        count--;
+    while (amount > 0) {
+        amount--;
 
         if (info <= this->m_textInfo) {
             break;
@@ -553,7 +553,7 @@ int32_t CSimpleEditBox::GetNumToLen(int32_t offset, int32_t count, bool skipHype
 
             code = (*info >> 16) & 0xFF;
             length += *info & 0xFFFF;
-        } while (code == CODE_COLORRESTORE || code == CODE_HYPERLINKSTOP || code == CODE_EMBEDDEDTEXTURESTOP || (skipHyperlinks && static_cast<int32_t>(*info) < 0 && code != CODE_HYPERLINKSTART));
+        } while (code == CODE_COLORRESTORE || code == CODE_HYPERLINKSTOP || code == CODE_EMBEDDEDTEXTURESTOP || (checkHyperLink && static_cast<int32_t>(*info) < 0 && code != CODE_HYPERLINKSTART));
 
         STORM_ASSERT((code == CODE_NEWLINE || code == CODE_PIPE || code == CODE_INVALIDCODE) || code == CODE_HYPERLINKSTART || code == CODE_EMBEDDEDTEXTURESTART);
 
@@ -579,13 +579,13 @@ int32_t CSimpleEditBox::GetNumToLen(int32_t offset, int32_t count, bool skipHype
 
 // VERIFY: e45533bc manual
 // OFFSET: 0x00962EA0
-int32_t CSimpleEditBox::GetLenToNum(int32_t offset, int32_t length) {
+int32_t CSimpleEditBox::GetLenToNum(int32_t offset, int32_t amount) {
     uint32_t* info = &this->m_textInfo[offset];
     int32_t count = 0;
 
-    if (length > 0) {
+    if (amount > 0) {
         do {
-            length--;
+            amount--;
 
             if (*info) {
                 uint32_t code = (*info >> 16) & 0xFF;
@@ -596,15 +596,15 @@ int32_t CSimpleEditBox::GetLenToNum(int32_t offset, int32_t length) {
             }
 
             info++;
-        } while (length > 0);
+        } while (amount > 0);
 
         return count;
     }
 
-    length = -length;
+    amount = -amount;
 
-    while (length > 0) {
-        length--;
+    while (amount > 0) {
+        amount--;
 
         if (info <= this->m_textInfo) {
             break;
@@ -626,12 +626,12 @@ int32_t CSimpleEditBox::GetLenToNum(int32_t offset, int32_t length) {
 
 // VERIFY: 7d55a2ac manual
 // OFFSET: 0x00962F20
-void CSimpleEditBox::GrowText(int32_t length) {
-    if (static_cast<uint32_t>(length + 1) <= this->m_textSize) {
+void CSimpleEditBox::GrowText(int32_t size) {
+    if (static_cast<uint32_t>(size + 1) <= this->m_textSize) {
         return;
     }
 
-    this->m_textSize = (length + 32) & ~0x1Fu;
+    this->m_textSize = (size + 32) & ~0x1Fu;
     this->m_text = static_cast<char*>(SMemReAlloc(this->m_text, this->m_textSize, __FILE__, __LINE__, 0));
     this->m_textInfo = static_cast<uint32_t*>(SMemReAlloc(this->m_textInfo, sizeof(uint32_t) * this->m_textSize, __FILE__, __LINE__, 0));
 }
@@ -757,14 +757,14 @@ void CSimpleEditBox::HighlightText(int32_t left, int32_t right) {
 
 // VERIFY: cb64bdd1 manual
 // OFFSET: 0x009631A0
-void CSimpleEditBox::ExtendHighlight(int32_t count) {
-    if (!count) {
+void CSimpleEditBox::ExtendHighlight(int32_t distance) {
+    if (!distance) {
         return;
     }
 
-    int32_t position = this->m_cursorPos + count;
+    int32_t position = this->m_cursorPos + distance;
 
-    if (count >= 0 ? position > this->m_highlightRight : position >= this->m_highlightLeft) {
+    if (distance >= 0 ? position > this->m_highlightRight : position >= this->m_highlightLeft) {
         int32_t right = position >= this->m_textLength ? this->m_textLength : position;
         this->m_dirtyBits |= DIRTY_BITS::DIRTY_HIGHLIGHT;
         this->m_highlightRight = right > 0 ? right : 0;
@@ -1097,16 +1097,16 @@ void CSimpleEditBox::DeleteToEnd(int32_t script) {
 
 // VERIFY: f479e151 manual
 // OFFSET: 0x00963CD0
-void CSimpleEditBox::Move(int32_t count, int32_t highlight) {
-    if (!count) {
+void CSimpleEditBox::Move(int32_t distance, int32_t highlight) {
+    if (!distance) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return;
     }
 
     int32_t cursor = this->m_cursorPos;
-    int32_t length = this->GetNumToLen(cursor, count, true);
+    int32_t length = this->GetNumToLen(cursor, distance, true);
 
-    if (count < 0) {
+    if (distance < 0) {
         length = -length;
     }
 
@@ -1525,7 +1525,7 @@ void CSimpleEditBox::ClearHistory() {
 
 // VERIFY: e661ecd2 manual
 // OFFSET: 0x00964790
-int32_t CSimpleEditBox::ConvertCoordinateToIndex(float x, float y, int32_t& index) {
+int32_t CSimpleEditBox::ConvertCoordinateToIndex(float x, float y, int32_t& position) {
     CRect rect;
     rect.minY = 0.0f;
     rect.minX = 0.0f;
@@ -1572,7 +1572,7 @@ int32_t CSimpleEditBox::ConvertCoordinateToIndex(float x, float y, int32_t& inde
     float offset = x - left;
 
     if (offset < 0.0f) {
-        index = 0;
+        position = 0;
         return 1;
     }
 
@@ -1593,7 +1593,7 @@ int32_t CSimpleEditBox::ConvertCoordinateToIndex(float x, float y, int32_t& inde
             count = this->GetNumToLen(this->m_visibleLines.m_data[line], count, false);
         }
 
-        index = count + this->m_visibleLines.m_data[line];
+        position = count + this->m_visibleLines.m_data[line];
         return 1;
     }
 
@@ -1607,13 +1607,13 @@ int32_t CSimpleEditBox::ConvertCoordinateToIndex(float x, float y, int32_t& inde
         count = this->GetNumToLen(this->m_visibleLines.m_data[line], count, false);
     }
 
-    index = this->m_visibleLines.m_data[line + 1] - count;
+    position = this->m_visibleLines.m_data[line + 1] - count;
     return 1;
 }
 
 // VERIFY: 1fd324ce auto
 // OFFSET: 0x009649D0
-void CSimpleEditBox::MakeTextVisible(int32_t position, float offset, float width) {
+void CSimpleEditBox::MakeTextVisible(int32_t position, float offset, float stringWidth) {
     STORM_ASSERT(!IsPassword());
 
     if (this->IsMultiLine()) {
@@ -1628,7 +1628,7 @@ void CSimpleEditBox::MakeTextVisible(int32_t position, float offset, float width
         this->m_visiblePos = 0;
     }
 
-    this->m_visibleLen = this->m_string->GetNumCharsWithinWidth(&this->m_text[this->m_visiblePos], 0, width);
+    this->m_visibleLen = this->m_string->GetNumCharsWithinWidth(&this->m_text[this->m_visiblePos], 0, stringWidth);
     int32_t visiblePosition = this->m_visiblePos;
     this->m_visibleLen = this->GetNumToLen(visiblePosition, this->m_visibleLen, false);
     this->m_visibleLines.m_data[0] = visiblePosition;
@@ -1718,7 +1718,7 @@ void CSimpleEditBox::UpdateVisibleCursor() {
 
 // VERIFY: f8f4d424 manual
 // OFFSET: 0x00964DB0
-void CSimpleEditBox::UpdateHighlightArea(CSimpleRegion* region, int32_t left, int32_t right) {
+void CSimpleEditBox::UpdateHighlightArea(CSimpleRegion* area, int32_t left, int32_t right) {
     STORM_ASSERT(!IsMultiLine() || !IsPassword());
 
     const char* text = this->IsPassword() ? this->m_textHidden : this->m_text;
@@ -1756,16 +1756,16 @@ void CSimpleEditBox::UpdateHighlightArea(CSimpleRegion* region, int32_t left, in
     float width = line < lastLine && static_cast<uint32_t>(right) == end ? this->m_string->GetStringWidth() : this->m_string->GetTextWidth(&text[start], right - start);
     float x;
 
-    region->MarkFramePointsUnused();
+    area->MarkFramePointsUnused();
 
     switch (this->m_string->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) {
         case TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_LEFT:
             x = static_cast<uint32_t>(left) == this->m_visibleLines.m_data[line] ? 0.0f : this->m_string->GetTextWidth(&text[this->m_visibleLines.m_data[line]], left - this->m_visibleLines.m_data[line]);
 
             if (this->IsMultiLine()) {
-                region->SetPoint(FRAMEPOINT_TOPLEFT, this->m_string, FRAMEPOINT_TOPLEFT, x, y, 0);
+                area->SetPoint(FRAMEPOINT_TOPLEFT, this->m_string, FRAMEPOINT_TOPLEFT, x, y, 0);
             } else {
-                region->SetPoint(FRAMEPOINT_LEFT, this->m_string, FRAMEPOINT_LEFT, x, y, 0);
+                area->SetPoint(FRAMEPOINT_LEFT, this->m_string, FRAMEPOINT_LEFT, x, y, 0);
             }
 
             break;
@@ -1775,9 +1775,9 @@ void CSimpleEditBox::UpdateHighlightArea(CSimpleRegion* region, int32_t left, in
             x -= this->m_string->GetTextWidth(&text[this->m_visibleLines.m_data[line]], this->m_visibleLines.m_data[line + 1] - this->m_visibleLines.m_data[line]) * 0.5f;
 
             if (this->IsMultiLine()) {
-                region->SetPoint(FRAMEPOINT_TOPLEFT, this->m_string, FRAMEPOINT_TOP, x, y, 0);
+                area->SetPoint(FRAMEPOINT_TOPLEFT, this->m_string, FRAMEPOINT_TOP, x, y, 0);
             } else {
-                region->SetPoint(FRAMEPOINT_LEFT, this->m_string, FRAMEPOINT_CENTER, x, y, 0);
+                area->SetPoint(FRAMEPOINT_LEFT, this->m_string, FRAMEPOINT_CENTER, x, y, 0);
             }
 
             break;
@@ -1786,22 +1786,22 @@ void CSimpleEditBox::UpdateHighlightArea(CSimpleRegion* region, int32_t left, in
             x = static_cast<uint32_t>(left) == this->m_visibleLines.m_data[line + 1] ? 0.0f : -this->m_string->GetTextWidth(&text[left], this->m_visibleLines.m_data[line + 1] - left);
 
             if (this->IsMultiLine()) {
-                region->SetPoint(FRAMEPOINT_TOPLEFT, this->m_string, FRAMEPOINT_TOPRIGHT, x, y, 0);
+                area->SetPoint(FRAMEPOINT_TOPLEFT, this->m_string, FRAMEPOINT_TOPRIGHT, x, y, 0);
             } else {
-                region->SetPoint(FRAMEPOINT_LEFT, this->m_string, FRAMEPOINT_RIGHT, x, y, 0);
+                area->SetPoint(FRAMEPOINT_LEFT, this->m_string, FRAMEPOINT_RIGHT, x, y, 0);
             }
 
             break;
     }
 
-    region->SetWidth(width);
-    region->Resize(1);
+    area->SetWidth(width);
+    area->Resize(1);
 
     if (static_cast<uint32_t>(left) >= static_cast<uint32_t>(right) || fabs(width) < 0.00000023841858f) {
-        region->Hide();
+        area->Hide();
     } else {
-        region->m_shown = 1;
-        region->ShowThis();
+        area->m_shown = 1;
+        area->ShowThis();
     }
 }
 
@@ -1911,9 +1911,9 @@ void CSimpleEditBox::RunOnTextSetScript(const char* taint) {
 
 // VERIFY: 2550800e auto
 // OFFSET: 0x00965550
-void CSimpleEditBox::SetEditTextInsets(float left, float right, float top, float bottom) {
-    this->m_textInsets.minX = left;
-    this->m_textInsets.maxX = right;
+void CSimpleEditBox::SetEditTextInsets(float right, float left, float top, float bottom) {
+    this->m_textInsets.minX = right;
+    this->m_textInsets.maxX = left;
     this->m_textInsets.maxY = top;
     this->m_textInsets.minY = bottom;
     this->UpdateSizes();
@@ -2178,25 +2178,25 @@ void CSimpleEditBox::Insert(const char* text, const char* taint, int32_t runScri
 
 // VERIFY: f9405edc auto
 // OFFSET: 0x00965CE0
-void CSimpleEditBox::Insert(uint32_t ch) {
-    if (ch < 0x20 || ch == 0x7F) {
-        if (ch == '\t') {
+void CSimpleEditBox::Insert(uint32_t utf16) {
+    if (utf16 < 0x20 || utf16 == 0x7F) {
+        if (utf16 == '\t') {
             this->Insert("    ", nullptr, 1, 0, 0);
             return;
         }
 
-        if (!this->IsMultiLine() || ch != '\n') {
+        if (!this->IsMultiLine() || utf16 != '\n') {
             return;
         }
     }
 
-    if (ch == '|') {
+    if (utf16 == '|') {
         this->Insert("||", nullptr, 1, 0, 0);
         return;
     }
 
     char buffer[8];
-    sputu8(ch, buffer);
+    sputu8(utf16, buffer);
     this->Insert(buffer, nullptr, 1, 0, 0);
 }
 
@@ -2272,8 +2272,8 @@ void CSimpleEditBox::PasteFromClipboard() {
 
 // VERIFY: 3333ed53 manual
 // OFFSET: 0x00965F20
-void CSimpleEditBox::SetMultiLine(BOOL enable) {
-    if (enable) {
+void CSimpleEditBox::SetMultiLine(BOOL enabled) {
+    if (enabled) {
         this->m_editBoxFlags |= EDITBOX_FLAGS::EDITBOX_MULTILINE;
     } else {
         this->m_editBoxFlags &= ~EDITBOX_FLAGS::EDITBOX_MULTILINE;
@@ -2681,12 +2681,12 @@ bool CSimpleEditBox::IsA(const char* typeName) {
 
 // VERIFY: 59f6a6f7 manual
 // OFFSET: 0x00966FD0
-void CSimpleEditBox::SetHistoryLines(int32_t lines) {
-    this->m_history.SetCount(lines);
-    this->m_historyLines = lines;
+void CSimpleEditBox::SetHistoryLines(int32_t numLines) {
+    this->m_history.SetCount(numLines);
+    this->m_historyLines = numLines;
 
-    if (this->m_historyIndex >= lines) {
-        this->m_historyIndex = lines ? lines - 1 : 0;
+    if (this->m_historyIndex >= numLines) {
+        this->m_historyIndex = numLines ? numLines - 1 : 0;
     }
 }
 

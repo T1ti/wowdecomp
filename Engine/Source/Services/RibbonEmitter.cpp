@@ -257,10 +257,10 @@ void CRibbonEmitter::InterpEdge(float age, float t, uint32_t advance) {
 
 // VERIFY: b2cbdd07 manual
 // OFFSET: 0x00980090
-void CRibbonEmitter::Update(float deltaTime, int32_t suppressNewEdges) {
+void CRibbonEmitter::Update(float elapsedSec, int32_t suppressNewEdges) {
     STORM_ASSERT(m_flags & INITIALIZED); // 12213: "m_initialized"
 
-    float dt = deltaTime;
+    float dt = elapsedSec;
     float start = 1.0f;
 
     if (!(this->m_flags & CRibbonEmitter::RUNTIME_FLAGS::UPDATED) && this->m_edgesPerSec > 0.0f) {

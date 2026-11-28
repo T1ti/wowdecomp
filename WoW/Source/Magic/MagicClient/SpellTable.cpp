@@ -245,7 +245,7 @@ void SpellTableInitialize() {
 
 // VERIFY: e0671a08 manual
 // OFFSET: 0x00812410
-SkillLineAbilityRec* SpellTableLookupAbility(int32_t race, int32_t classId, int32_t spellId) {
+SkillLineAbilityRec* SpellTableLookupAbility(int32_t race, int32_t classId, int32_t spellID) {
     if (s_skillLineLinkInfoDirty) {
         SpellTableBuildSkillLineLinkInfo();
     }
@@ -253,9 +253,9 @@ SkillLineAbilityRec* SpellTableLookupAbility(int32_t race, int32_t classId, int3
     HASHKEY_SKILLLINE key;
     key.m_race = static_cast<uint8_t>(race);
     key.m_class = static_cast<uint8_t>(classId);
-    key.m_spellId = spellId;
+    key.m_spellId = spellID;
 
-    SKILLLINEREC* rec = s_skillLineRecs.Ptr(spellId, key);
+    SKILLLINEREC* rec = s_skillLineRecs.Ptr(spellID, key);
 
     if (rec) {
         return const_cast<SkillLineAbilityRec*>(rec->m_ability);
@@ -274,7 +274,7 @@ SkillLineAbilityRec* SpellTableLookupAbility(int32_t race, int32_t classId, int3
     for (int32_t i = 0; i < g_skillLineAbilityDB.GetNumRecords(); i++) {
         SkillLineAbilityRec* ability = (i < 0 || i >= g_skillLineAbilityDB.GetNumRecords()) ? nullptr : &g_skillLineAbilityDB.m_records[i];
 
-        if (ability->m_spell == spellId && SpellTableLookupInfo(race, classId, ability->m_skillLine) && SpellTableMatchRaceClass(race, classId, ability->m_raceMask, ability->m_classMask, ability->m_excludeRace, ability->m_excludeClass)) {
+        if (ability->m_spell == spellID && SpellTableLookupInfo(race, classId, ability->m_skillLine) && SpellTableMatchRaceClass(race, classId, ability->m_raceMask, ability->m_classMask, ability->m_excludeRace, ability->m_excludeClass)) {
             return ability;
         }
     }

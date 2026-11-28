@@ -1825,8 +1825,8 @@ int32_t FrameScript_Object::IsScriptEventRegistered(const char* name) {
 
 // VERIFY: 3ab070bd manual
 // OFFSET: 0x0081B380
-int32_t FrameScript_Object::RegisterScriptEvent(const char* name) {
-    FrameScript_EventObject* event = s_scriptEventsHash.Ptr(name);
+int32_t FrameScript_Object::RegisterScriptEvent(const char* string2) {
+    FrameScript_EventObject* event = s_scriptEventsHash.Ptr(string2);
 
     if (!event) {
         return 0;
@@ -1854,8 +1854,8 @@ int32_t FrameScript_Object::RegisterScriptEvent(const char* name) {
 
 // VERIFY: f450bc3d manual
 // OFFSET: 0x0081B410
-void FrameScript_Object::UnregisterScriptEvent(const char* name) {
-    FrameScript_EventObject* event = s_scriptEventsHash.Ptr(name);
+void FrameScript_Object::UnregisterScriptEvent(const char* string2) {
+    FrameScript_EventObject* event = s_scriptEventsHash.Ptr(string2);
 
     if (!event) {
         return;

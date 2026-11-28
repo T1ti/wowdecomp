@@ -101,7 +101,7 @@ class SpellHistory {
     BOOL IsOnHold(int32_t spellId, int32_t itemId);
     void AddHistory(int32_t spellId, int32_t itemId, uint32_t time, uint32_t recoveryTime, int32_t category, uint32_t categoryTime, uint32_t categoryRecoveryTime, bool onHold, int32_t startRecoveryCategory, uint32_t startRecoveryTime);
     void ClearOnHold(int32_t spellId, uint32_t time, bool remove);
-    void GarbageCollect(uint32_t time);
+    void GarbageCollect(uint32_t timestamp);
     bool GetSpellCooldown(int32_t spellId, int32_t itemId, uint32_t* duration, uint32_t* start, uint32_t* enable);
     void ClearAll();
     void RemoveStartCooldown(int32_t startRecoveryCategory);
@@ -349,7 +349,7 @@ SpellVisualKitRec* Spell_C_GetAppropriateImpactKit(const SpellVisualRec* visual,
 float Spell_C_GetSpellRadius();
 void Spell_C_ModifyCooldown(int32_t spellId, uint32_t time, int32_t index, int32_t remove);
 void Spell_C_DelayCooldown(int32_t index, int32_t spellId, int32_t delay);
-bool Spell_C_GetSpellCooldown(int32_t spellId, int32_t petSpell, uint32_t* duration, uint32_t* start, uint32_t* enable);
+bool Spell_C_GetSpellCooldown(int32_t spellId, int32_t petSpell, uint32_t* duration, uint32_t* startTime, uint32_t* enable);
 bool Spell_C_IsActiveSpell(const SpellRec* spell, const CGUnit_C* unit);
 uint32_t Spell_C_GetPowerDisplayMod(POWER_TYPE powerType);
 const char* GetPowerString(POWER_TYPE powerType);

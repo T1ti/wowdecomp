@@ -160,7 +160,7 @@ class CSimpleEditBox : public CSimpleFrame, public CSimpleFontedFrame {
     virtual void OnLayerHide();
     virtual void OnLayerUpdate(float elapsedSec);
     virtual int32_t OnLayerTrackUpdate(const CMouseEvent& evt);
-    virtual void OnFrameSizeChanged(float width, float height);
+    virtual void OnFrameSizeChanged(float w, float h);
     virtual int32_t OnLayerIme(const CImeEvent& evt);
     virtual int32_t OnLayerKeyDownRepeat(const CKeyEvent& evt);
     virtual int32_t OnLayerChar(const CCharEvent& evt);
@@ -176,11 +176,11 @@ class CSimpleEditBox : public CSimpleFrame, public CSimpleFontedFrame {
     void ClearHistory();
     void DisableIME();
     const char* GetInputLanguageString();
-    int32_t GetLenToNum(int32_t offset, int32_t length);
+    int32_t GetLenToNum(int32_t offset, int32_t amount);
     void GetEditTextInsets(float& left, float& right, float& top, float& bottom);
     void HighlightText(int32_t left, int32_t right);
     void Insert(const char* text, const char* taint, int32_t runScripts, int32_t highlight, int32_t script);
-    void Insert(uint32_t ch);
+    void Insert(uint32_t utf16);
     void MoveToLineEnd(int32_t highlight);
     void MoveToLineStart(int32_t highlight);
     void OnFocusChange(bool focus, bool runScript);
@@ -193,12 +193,12 @@ class CSimpleEditBox : public CSimpleFrame, public CSimpleFontedFrame {
     void RunOnTextChangedScript();
     void RunOnTextSetScript(const char* taint);
     void SetAltArrowKeyMode(BOOL enable);
-    void SetAutoFocus(BOOL enable);
+    void SetAutoFocus(BOOL enabled);
     void SetCountInvisibleLetters(BOOL enable);
     void SetCursorPosition(int32_t position);
-    void SetEditTextInsets(float left, float right, float top, float bottom);
-    void SetHistoryLines(int32_t lines);
-    void SetMultiLine(BOOL enable);
+    void SetEditTextInsets(float right, float left, float top, float bottom);
+    void SetHistoryLines(int32_t numLines);
+    void SetMultiLine(BOOL enabled);
     void SetNumeric(BOOL enable);
     bool HasEditBoxFlag(EDITBOX_FLAGS flag) const { return (this->m_editBoxFlags & flag) != 0; } // (inferred)
     bool IsMultiLine() const { return this->HasEditBoxFlag(EDITBOX_FLAGS::EDITBOX_MULTILINE); }
@@ -211,7 +211,7 @@ class CSimpleEditBox : public CSimpleFrame, public CSimpleFontedFrame {
 
     protected:
     void BackwardHistory();
-    int32_t ConvertCoordinateToIndex(float x, float y, int32_t& index);
+    int32_t ConvertCoordinateToIndex(float x, float y, int32_t& position);
     void CopyToClipboard();
     void CreateCandidatesFrame();
     void CreateClauseHighlight();
@@ -224,12 +224,12 @@ class CSimpleEditBox : public CSimpleFrame, public CSimpleFontedFrame {
     void DeleteSubstring(int32_t left, int32_t right, int32_t script);
     void DeleteToEnd(int32_t script);
     void DeleteToStart(int32_t script);
-    void ExtendHighlight(int32_t count);
+    void ExtendHighlight(int32_t distance);
     void ForwardHistory();
-    int32_t GetNumToLen(int32_t offset, int32_t count, bool skipHyperlinks);
-    void GrowText(int32_t length);
-    void MakeTextVisible(int32_t position, float offset, float width);
-    void Move(int32_t count, int32_t highlight);
+    int32_t GetNumToLen(int32_t offset, int32_t amount, bool checkHyperLink);
+    void GrowText(int32_t size);
+    void MakeTextVisible(int32_t position, float offset, float stringWidth);
+    void Move(int32_t distance, int32_t highlight);
     void MoveBackward(int32_t highlight);
     void MoveBackwardWord(int32_t highlight);
     void MoveForward(int32_t highlight);
@@ -240,7 +240,7 @@ class CSimpleEditBox : public CSimpleFrame, public CSimpleFontedFrame {
     void PasteFromClipboard();
     int32_t PopulateCandidates(uint32_t listMask);
     void UpdateClauseInfo();
-    void UpdateHighlightArea(CSimpleRegion* region, int32_t left, int32_t right);
+    void UpdateHighlightArea(CSimpleRegion* area, int32_t left, int32_t right);
     void UpdateLanguageIndicator();
     void UpdateSizes();
     void UpdateTextInfo();

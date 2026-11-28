@@ -735,17 +735,17 @@ void CGUnit_C::HandleCombatAnimEvent(uint32_t eventId, uint32_t data, const C3Ve
 
 // VERIFY: a8a61e30 manual
 // OFFSET: 0x00756770
-void CGUnit_C::OnAttackStop(uint64_t target, int32_t faceTarget) {
+void CGUnit_C::OnAttackStop(uint64_t previousTarget, int32_t nowDead) {
     this->m_combat.m_attacking = WOWGUID{ 0 };
     this->m_combat.m_attackSent = 0;
     this->m_stopAttackSent = 0;
     this->ClearAttackRound();
 
-    if (!target || !faceTarget) {
+    if (!previousTarget || !nowDead) {
         return;
     }
 
-    CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(WOWGUID{ target }, TYPE_UNIT, __FILE__, __LINE__));
+    CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(WOWGUID{ previousTarget }, TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit) {
         this->m_clientFlags |= UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_SCRIPTED_FACING;

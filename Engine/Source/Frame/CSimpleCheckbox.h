@@ -48,10 +48,10 @@ class CSimpleCheckbox : public CSimpleButton {
     virtual void OnClick(const char* btn, int32_t down);
 
     CSimpleCheckbox(CSimpleFrame* parent);
-    void SetChecked(int32_t checked, BOOL force);
-    int32_t SetCheckedTexture(const char* fileName);
+    void SetChecked(int32_t state, BOOL force);
+    int32_t SetCheckedTexture(const char* texFile);
     void SetCheckedTexture(CSimpleTexture* texture);
-    int32_t SetDisabledCheckedTexture(const char* fileName);
+    int32_t SetDisabledCheckedTexture(const char* texFile);
     void SetDisabledCheckedTexture(CSimpleTexture* texture);
 };
 

@@ -100,22 +100,22 @@ void SHA1_Init(SHA1_CONTEXT* context) {
 
 // VERIFY: 7ea85afe auto
 // OFFSET: 0x006CB630
-void SHA1_Update(SHA1_CONTEXT* context, const uint8_t* data, uint32_t length) {
+void SHA1_Update(SHA1_CONTEXT* context, const uint8_t* data, uint32_t len) {
     uint32_t i;
     uint32_t j = (context->count[0] >> 3) & 63;
 
-    if ((context->count[0] += length << 3) < (length << 3)) {
+    if ((context->count[0] += len << 3) < (len << 3)) {
         context->count[1]++;
     }
 
-    context->count[1] += length >> 29;
+    context->count[1] += len >> 29;
 
-    if (j + length > 63) {
+    if (j + len > 63) {
         i = 64 - j;
         memcpy(&context->buffer[j], data, i);
         SHA1_Transform(context->state, context->buffer);
 
-        for (; i + 63 < length; i += 64) {
+        for (; i + 63 < len; i += 64) {
             SHA1_Transform(context->state, const_cast<uint8_t*>(&data[i]));
         }
 
@@ -124,7 +124,7 @@ void SHA1_Update(SHA1_CONTEXT* context, const uint8_t* data, uint32_t length) {
         i = 0;
     }
 
-    memcpy(&context->buffer[j], &data[i], length - i);
+    memcpy(&context->buffer[j], &data[i], len - i);
 }
 
 // VERIFY: 91dea06a manual
@@ -151,18 +151,18 @@ void SHA1_Final(uint8_t* digest, SHA1_CONTEXT* context) {
 
 // VERIFY: 32893a32 manual
 // OFFSET: 0x006CB7C0
-uint8_t* SHA1_InterleaveHash(uint8_t* out, const uint8_t* in, uint32_t length) {
-    while (length && !*in) {
+uint8_t* SHA1_InterleaveHash(uint8_t* out, const uint8_t* in, uint32_t len) {
+    while (len && !*in) {
         in++;
-        length--;
+        len--;
     }
 
-    if (length & 1) {
+    if (len & 1) {
         in++;
-        length--;
+        len--;
     }
 
-    uint32_t half = length >> 1;
+    uint32_t half = len >> 1;
     uint8_t* temp = static_cast<uint8_t*>(_alloca(half));
 
     if (!temp) {

@@ -72,7 +72,7 @@ class CGSpellBook {
     static int32_t m_summonFriendSpell;
     static TSGrowableArray<int32_t> m_companions[NUM_COMPANION_TYPES];
 
-    static void AddKnownSpell(int32_t spellId, BOOL notify, int32_t replaceSpell);
+    static void AddKnownSpell(int32_t spellId, BOOL notify, int32_t learned);
     static void AddSpellToNameCache(int32_t spellId, BOOL isPet);
     static void CompanionCallback(int32_t id, const WOWGUID& guid, void* param, bool success);
     static int32_t GetSpellProgressionRank(const SpellRec* spell);

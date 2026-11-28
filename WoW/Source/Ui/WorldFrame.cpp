@@ -161,14 +161,14 @@ CGCamera* CGWorldFrame::GetActiveCamera() {
 
 // VERIFY: 407a59b7 manual
 // OFFSET: 0x004F59F0
-void __stdcall CGWorldFrame::CursorTrackObject(CGGameObject_C* object) {
-    int32_t mode = object->CanChangeCursor();
+void __stdcall CGWorldFrame::CursorTrackObject(CGGameObject_C* gameObject) {
+    int32_t mode = gameObject->CanChangeCursor();
 
     if (!mode) {
         CursorResetMode();
     } else if (mode == NUM_CURSOR_MODES) {
         char file[260];
-        object->GetCursorFile(file, sizeof(file));
+        gameObject->GetCursorFile(file, sizeof(file));
         CursorSetFromName(file);
     } else {
         CursorSetMode(static_cast<CURSORMODE>(mode));
@@ -296,7 +296,7 @@ void CGWorldFrame::AddObjectToHitTestList(CModelRecord* record, uint32_t flags) 
 
 // VERIFY: 611dc17c manual
 // OFFSET: 0x004F6450
-int32_t CGWorldFrame::GetLineSegment(float mouseX, float mouseY, C3Vector* start, C3Vector* end) {
+int32_t CGWorldFrame::GetLineSegment(float mouseX, float mouseY, C3Vector* a, C3Vector* b) {
     float x = (mouseX - this->m_viewportDDC.minX) / (this->m_viewportDDC.maxX - this->m_viewportDDC.minX);
     float y = (mouseY - this->m_viewportDDC.minY) / (this->m_viewportDDC.maxY - this->m_viewportDDC.minY);
 
@@ -304,11 +304,11 @@ int32_t CGWorldFrame::GetLineSegment(float mouseX, float mouseY, C3Vector* start
         return 0;
     }
 
-    CameraGetLineSegment(x, y, start, end);
+    CameraGetLineSegment(x, y, a, b);
 
     C3Vector position = this->m_camera->m_position;
-    *start += position;
-    *end += position;
+    *a += position;
+    *b += position;
 
     return 1;
 }
@@ -496,8 +496,8 @@ void CGWorldFrame::ClearTrackedObjects() {
 
 // VERIFY: 8d2db281 manual
 // OFFSET: 0x004F7350
-BOOL CGWorldFrame::IsUnitLegalSelection(CGUnit_C* unit, uint32_t flags) {
-    if (!(flags & HIT_TEST_ME)) {
+BOOL CGWorldFrame::IsUnitLegalSelection(CGUnit_C* unit, uint32_t hitFilter) {
+    if (!(hitFilter & HIT_TEST_ME)) {
         if (unit->IsActivePlayer()) {
             return 0;
         }
@@ -509,26 +509,26 @@ BOOL CGWorldFrame::IsUnitLegalSelection(CGUnit_C* unit, uint32_t flags) {
         }
     }
 
-    if (flags & HIT_TEST_RELATION_MASK) {
+    if (hitFilter & HIT_TEST_RELATION_MASK) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-        uint32_t friends = flags & HIT_TEST_FRIENDS;
+        uint32_t friends = hitFilter & HIT_TEST_FRIENDS;
 
         if (friends && !player->CanAssist(unit, false)) {
-            return (flags & HIT_TEST_POSSESSED_FRIENDS) && unit->m_unit->unitFieldCharmedby && player->CanAttack(unit);
+            return (hitFilter & HIT_TEST_POSSESSED_FRIENDS) && unit->m_unit->unitFieldCharmedby && player->CanAttack(unit);
         }
 
-        if (!((flags & HIT_TEST_PARTY) && player->IsInMyPartyOrRaid(unit)) && !((flags & HIT_TEST_RAID) && player->IsInMyParty(unit)) && !(friends && player->CanAssist(unit, false)) && !((flags & HIT_TEST_ENEMIES) && player->CanAttack(unit))) {
+        if (!((hitFilter & HIT_TEST_PARTY) && player->IsInMyPartyOrRaid(unit)) && !((hitFilter & HIT_TEST_RAID) && player->IsInMyParty(unit)) && !(friends && player->CanAssist(unit, false)) && !((hitFilter & HIT_TEST_ENEMIES) && player->CanAttack(unit))) {
             return 0;
         }
     }
 
-    if (flags & HIT_TEST_LIFE_STATE_MASK) {
-        if (unit->m_unit->unitFieldHealth > 0 ? !(flags & HIT_TEST_LIVE) : !(flags & HIT_TEST_DEAD)) {
+    if (hitFilter & HIT_TEST_LIFE_STATE_MASK) {
+        if (unit->m_unit->unitFieldHealth > 0 ? !(hitFilter & HIT_TEST_LIVE) : !(hitFilter & HIT_TEST_DEAD)) {
             return 0;
         }
     }
 
-    if ((flags & HIT_TEST_NON_COMBAT_PET) && unit->GetCreatureType() == CREATURE_TYPE_NON_COMBAT_PET) {
+    if ((hitFilter & HIT_TEST_NON_COMBAT_PET) && unit->GetCreatureType() == CREATURE_TYPE_NON_COMBAT_PET) {
         return 1;
     }
 
@@ -991,15 +991,15 @@ void CGWorldFrame::UpdateScreenEffectParams() {
 
 // VERIFY: b33f52c2 manual
 // OFFSET: 0x004F9310
-void CGWorldFrame::MoveToFreeList(TSList<CModelRecord, TSGetLink<CModelRecord> >* list) {
-    for (CModelRecord* record = list->Head(); record; record = list->Next(record)) {
+void CGWorldFrame::MoveToFreeList(TSList<CModelRecord, TSGetLink<CModelRecord> >* objList) {
+    for (CModelRecord* record = objList->Head(); record; record = objList->Next(record)) {
         if (record->model) {
             record->model->Release();
             record->model = nullptr;
         }
     }
 
-    this->m_freeModelList.Combine(list, 2, nullptr);
+    this->m_freeModelList.Combine(objList, 2, nullptr);
 }
 
 // VERIFY: abfda7eb manual
@@ -1659,7 +1659,7 @@ void CGWorldFrame::UpdateDayNight(float deltaSec) {
 
 // VERIFY: 1381402d manual
 // OFFSET: 0x004F8D10
-void CGWorldFrame::UpdateObject(CGObject_C* object, uint32_t flags) {
+void CGWorldFrame::UpdateObject(CGObject_C* object, uint32_t status) {
     CM2Model* model = object->GetObjectModel();
 
     if (!model) {
@@ -1668,7 +1668,7 @@ void CGWorldFrame::UpdateObject(CGObject_C* object, uint32_t flags) {
 
     int32_t render = 0;
     int32_t hidden = 0;
-    object->ShouldRender(flags, render, hidden);
+    object->ShouldRender(status, render, hidden);
     BOOL visible = render || hidden ? 0 : 1;
 
     object->PreAnimate(this);

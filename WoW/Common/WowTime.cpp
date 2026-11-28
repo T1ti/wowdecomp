@@ -370,7 +370,7 @@ void WowTime::WowEncodeTime(uint32_t& value, int32_t minute, int32_t hour, int32
 
 // VERIFY: d693ecf3 auto
 // OFFSET: 0x0076C970
-void WowTime::WowDecodeTime(uint32_t value, int32_t* minute, int32_t* hour, int32_t* weekDay, int32_t* monthDay, int32_t* month, int32_t* year, int32_t* flags) {
+void WowTime::WowDecodeTime(uint32_t value, int32_t* minute, int32_t* hour, int32_t* weekday, int32_t* monthday, int32_t* month, int32_t* year, int32_t* flags) {
     if (minute) {
         int32_t field = value & PACKED_MINUTE_MASK;
         *minute = field == PACKED_MINUTE_MASK ? -1 : field;
@@ -381,14 +381,14 @@ void WowTime::WowDecodeTime(uint32_t value, int32_t* minute, int32_t* hour, int3
         *hour = field == PACKED_HOUR_MASK ? -1 : field;
     }
 
-    if (weekDay) {
+    if (weekday) {
         int32_t field = (value >> PACKED_WEEKDAY_SHIFT) & PACKED_WEEKDAY_MASK;
-        *weekDay = field == PACKED_WEEKDAY_MASK ? -1 : field;
+        *weekday = field == PACKED_WEEKDAY_MASK ? -1 : field;
     }
 
-    if (monthDay) {
+    if (monthday) {
         int32_t field = (value >> PACKED_MONTHDAY_SHIFT) & PACKED_MONTHDAY_MASK;
-        *monthDay = field == PACKED_MONTHDAY_MASK ? -1 : field;
+        *monthday = field == PACKED_MONTHDAY_MASK ? -1 : field;
     }
 
     if (month) {
@@ -516,12 +516,12 @@ bool WowTime::operator>=(const WowTime& time) const {
 
 // VERIFY: a61e8a57 auto
 // OFFSET: 0x0076CD40
-char* WowTime::WowGetTimeString(const WowTime* time, char* buffer, int32_t size) {
+char* WowTime::WowGetTimeString(const WowTime* time, char* buffer, int32_t maxlen) {
     uint32_t value;
     WowTime::WowEncodeTime(value, time);
 
     if (!value) {
-        SStrPrintf(buffer, size, "Not Set");
+        SStrPrintf(buffer, maxlen, "Not Set");
         return buffer;
     }
 
@@ -568,7 +568,7 @@ char* WowTime::WowGetTimeString(const WowTime* time, char* buffer, int32_t size)
         SStrPrintf(minute, sizeof(minute), "A");
     }
 
-    SStrPrintf(buffer, size, "%s/%s/%s (%s) %s:%s", month, monthDay, year, weekDay, hour, minute);
+    SStrPrintf(buffer, maxlen, "%s/%s/%s (%s) %s:%s", month, monthDay, year, weekDay, hour, minute);
 
     return buffer;
 }

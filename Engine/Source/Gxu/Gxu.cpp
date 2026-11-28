@@ -292,7 +292,7 @@ int32_t GxuXformCalc3dScreenCoords(uint32_t count, const C3Vector* points, C3Vec
 
 // VERIFY: ad3a494d manual
 // OFFSET: 0x006BFDA0
-void GxuUpdateSingleColorTexture(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
+void GxuUpdateSingleColorTexture(EGxTexCommand command, uint32_t width, uint32_t h, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
     // STATIC: 0x00C7D1B0
     static CImVector s_texels[64];
 

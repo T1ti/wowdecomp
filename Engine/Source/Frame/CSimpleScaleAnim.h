@@ -37,7 +37,7 @@ class CSimpleScaleAnim : public CSimpleAnim {
 
     CSimpleScaleAnim(CSimpleAnimGroup* group);
     void GetScale(C2Vector& scale);
-    void SetScale(const C2Vector& scale);
+    void SetScale(const C2Vector& s);
 };
 
 #endif

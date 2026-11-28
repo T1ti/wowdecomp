@@ -1648,8 +1648,8 @@ void CGTooltip::AddFontStrings(CSimpleFontString* left, CSimpleFontString* right
 
 // VERIFY: c9a37f57 manual
 // OFFSET: 0x0061FEC0
-void CGTooltip::AddLine(const char* left, const char* right, const CImVector& leftColor, const CImVector& rightColor, int32_t wrap) {
-    if ((!left || !*left) && (!right || !*right)) {
+void CGTooltip::AddLine(const char* leftText, const char* rightText, const CImVector& leftColor, const CImVector& rightColor, int32_t wrapped) {
+    if ((!leftText || !*leftText) && (!rightText || !*rightText)) {
         return;
     }
 
@@ -1684,25 +1684,25 @@ void CGTooltip::AddLine(const char* left, const char* right, const CImVector& le
         this->AddFontStrings(leftString, rightString);
     }
 
-    if (left && *left) {
+    if (leftText && *leftText) {
         CSimpleFontString* string = this->m_leftStrings.m_data[this->m_numLines];
         string->SetVertexColor(leftColor);
-        string->SetText(left, 1);
+        string->SetText(leftText, 1);
         this->m_leftStrings.m_data[this->m_numLines]->m_shown = 1;
         this->m_leftStrings.m_data[this->m_numLines]->ShowThis();
     }
 
     int32_t lineWrap;
 
-    if (right && *right) {
+    if (rightText && *rightText) {
         CSimpleFontString* string = this->m_rightStrings.m_data[this->m_numLines];
         string->SetVertexColor(rightColor);
-        string->SetText(right, 1);
+        string->SetText(rightText, 1);
         this->m_rightStrings.m_data[this->m_numLines]->m_shown = 1;
         this->m_rightStrings.m_data[this->m_numLines]->ShowThis();
         lineWrap = 0;
     } else {
-        lineWrap = wrap;
+        lineWrap = wrapped;
     }
 
     this->m_lineWrap.m_data[this->m_numLines++] = lineWrap;
@@ -7023,9 +7023,9 @@ void CGTooltip::SetTalent(const TalentRec* talent, CGTalentGroup_C* group, BOOL 
 
 // VERIFY: 17b021d1 auto
 // OFFSET: 0x006201C0
-void CGTooltip::AddLine(const char* left, const char* right, int32_t wrap) {
+void CGTooltip::AddLine(const char* leftText, const char* rightText, int32_t wrapped) {
     const CImVector& titleColor = *reinterpret_cast<const CImVector*>(&s_tooltipTitleColor);
-    this->AddLine(left, right, titleColor, titleColor, wrap);
+    this->AddLine(leftText, rightText, titleColor, titleColor, wrapped);
 }
 
 // VERIFY: 1678db84 auto

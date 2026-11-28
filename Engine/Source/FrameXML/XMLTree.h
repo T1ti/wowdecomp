@@ -46,7 +46,7 @@ class XMLNode {
     static void* operator new(size_t bytes) noexcept;
     static void operator delete(void* ptr);
 
-    XMLNode(XMLNode* parent, const char* name);
+    XMLNode(XMLNode* parent, const char* string);
     ~XMLNode();
     void Detach();
     const char* GetAttributeByName(const char* name);

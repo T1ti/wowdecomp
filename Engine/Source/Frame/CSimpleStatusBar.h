@@ -46,8 +46,8 @@ class CSimpleStatusBar : public CSimpleFrame {
 
     CSimpleStatusBar(CSimpleFrame* parent);
     void GetStatusBarColor(CImVector& color);
-    int32_t SetBarTexture(const char* fileName, uint32_t drawLayer);
-    void SetBarTexture(CSimpleTexture* texture, uint32_t drawLayer);
+    int32_t SetBarTexture(const char* texFile, uint32_t layer);
+    void SetBarTexture(CSimpleTexture* texture, uint32_t layer);
     void SetMinMaxValues(float min, float max);
     void SetOrientation(ORIENTATION orientation);
     void SetRotatesTexture(int32_t rotates);

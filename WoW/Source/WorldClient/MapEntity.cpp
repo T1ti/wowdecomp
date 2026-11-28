@@ -950,7 +950,7 @@ bool CMapEntity::QueryMapObjMinimap(CAaBox* box, TSStackArray<MINIMAPQUADINFO>* 
 
 // VERIFY: b0f36f16 manual
 // OFFSET: 0x007A1980
-bool CMapEntity::QueryMapObjMatrix(C44Matrix* matrix, C44Matrix* invMatrix) {
+bool CMapEntity::QueryMapObjMatrix(C44Matrix* mtx, C44Matrix* invMtx) {
     for (CMapBaseObjLink* link = this->m_parentLinkList.Head(); link; link = this->m_parentLinkList.Next(link)) {
         CMapBaseObj* ref = link->ref;
 
@@ -965,12 +965,12 @@ bool CMapEntity::QueryMapObjMatrix(C44Matrix* matrix, C44Matrix* invMatrix) {
         STORM_ASSERT(mapObj);
 
         if (!(mapObjDef->flags & MAPOBJ_FLAG_NO_DEPTH_SORT)) {
-            if (matrix) {
-                *matrix = mapObjDef->mat;
+            if (mtx) {
+                *mtx = mapObjDef->mat;
             }
 
-            if (invMatrix) {
-                *invMatrix = mapObjDef->invMat;
+            if (invMtx) {
+                *invMtx = mapObjDef->invMat;
             }
 
             return true;
@@ -979,12 +979,12 @@ bool CMapEntity::QueryMapObjMatrix(C44Matrix* matrix, C44Matrix* invMatrix) {
         CMapObjGroup* group = mapObj->GetGroup(mapObjDefGroup->groupNum, 0);
 
         if (group && !(group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR)) {
-            if (matrix) {
-                *matrix = mapObjDef->mat;
+            if (mtx) {
+                *mtx = mapObjDef->mat;
             }
 
-            if (invMatrix) {
-                *invMatrix = mapObjDef->invMat;
+            if (invMtx) {
+                *invMtx = mapObjDef->invMat;
             }
 
             return true;

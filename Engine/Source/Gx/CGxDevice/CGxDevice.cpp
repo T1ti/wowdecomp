@@ -156,8 +156,8 @@ void CGxDevice::DeviceDestroy() {
 
 // VERIFY: 25e504a6 auto
 // OFFSET: 0x00682D00
-void CGxDevice::DeviceSetBaseMipLevel(uint32_t level) {
-    this->m_baseMipLevel = level;
+void CGxDevice::DeviceSetBaseMipLevel(uint32_t baseMipLevel) {
+    this->m_baseMipLevel = baseMipLevel;
 }
 
 // VERIFY: 524ed3c5 auto
@@ -255,9 +255,9 @@ void CGxDevice::DeviceSetGamma(const CGxGammaRamp& ramp) {
 
 // VERIFY: d081145f auto
 // OFFSET: 0x00684260
-void CGxDevice::DeviceReadScreenShot(uint32_t& width, uint32_t& height, const CImVector*& pixels) {
-    width = this->m_scrShotWidth;
-    height = this->m_scrShotHeight;
+void CGxDevice::DeviceReadScreenShot(uint32_t& w, uint32_t& h, const CImVector*& pixels) {
+    w = this->m_scrShotWidth;
+    h = this->m_scrShotHeight;
     pixels = this->m_scrShotPixels.Count() ? this->m_scrShotPixels.Ptr() : nullptr;
 }
 
@@ -762,8 +762,8 @@ uint32_t CGxDevice::PrimCalcCount(EGxPrim primType, uint32_t indexCount) {
 
 // VERIFY: 341ce950 manual
 // OFFSET: 0x00683080
-void CGxDevice::LightEnable(uint32_t index, BOOL enable) {
-    CGxApiLight& light = this->m_lights[index];
+void CGxDevice::LightEnable(uint32_t whichLight, BOOL enable) {
+    CGxApiLight& light = this->m_lights[whichLight];
 
     if (light.m_enable != enable) {
         light.m_flags |= CGxApiLight::FIELD_MASK::FIELD_ENABLE;
@@ -1016,15 +1016,15 @@ void CGxDevice::PrimVertexFormat(CGxBuf* buf, const CGxVertexAttrib* attribs, ui
 
 // VERIFY: 73552709 manual
 // OFFSET: 0x006847D0
-void CGxDevice::LightSet(uint32_t index, const CGxLight& light, const C3Vector& pos) {
-    CGxApiLight& apiLight = this->m_lights[index];
-    apiLight = light;
+void CGxDevice::LightSet(uint32_t whichLight, const CGxLight& lightInfo, const C3Vector& cameraPos) {
+    CGxApiLight& apiLight = this->m_lights[whichLight];
+    apiLight = lightInfo;
 
-    if ((light.m_flags & CGxLight::FLAGS::F_OMNI) && (pos.x != 0.0f || pos.y != 0.0f || pos.z != 0.0f)) {
+    if ((lightInfo.m_flags & CGxLight::FLAGS::F_OMNI) && (cameraPos.x != 0.0f || cameraPos.y != 0.0f || cameraPos.z != 0.0f)) {
         apiLight.m_flags |= CGxApiLight::FIELD_MASK::FIELD_DIRECTION_OR_POSITION;
-        apiLight.m_dir.x = apiLight.m_dir.x - pos.x;
-        apiLight.m_dir.y = apiLight.m_dir.y - pos.y;
-        apiLight.m_dir.z = apiLight.m_dir.z - pos.z;
+        apiLight.m_dir.x = apiLight.m_dir.x - cameraPos.x;
+        apiLight.m_dir.y = apiLight.m_dir.y - cameraPos.y;
+        apiLight.m_dir.z = apiLight.m_dir.z - cameraPos.z;
     }
 }
 
@@ -1184,19 +1184,19 @@ void CGxDevice::IRsDirty(EGxRenderState which) {
 
 // VERIFY: 2dc8f39a manual
 // OFFSET: 0x006859E0
-void CGxDevice::IRsForceUpdate(EGxRenderState which) {
+void CGxDevice::IRsForceUpdate(EGxRenderState ndx_) {
     if (!this->m_context) {
         return;
     }
 
     uint32_t count = this->m_dirtyStates.Count();
     this->m_dirtyStates.SetCount(count + 1);
-    this->m_dirtyStates[count] = which;
+    this->m_dirtyStates[count] = ndx_;
 
-    CGxAppRenderState& state = this->m_appRenderStates[which];
+    CGxAppRenderState& state = this->m_appRenderStates[ndx_];
     state.mDirty = 1;
 
-    CGxStateBom& hw = this->m_hwRenderStates[which];
+    CGxStateBom& hw = this->m_hwRenderStates[ndx_];
     hw.m_data.i[0] = ~state.mValue.m_data.i[0];
     hw.m_data.i[1] = ~state.mValue.m_data.i[1];
     hw.m_data.i[2] = ~state.mValue.m_data.i[2];
@@ -1982,21 +1982,21 @@ void CGxDevice::RsSet(EGxRenderState which, const C3Vector& value) {
 
 // VERIFY: 737cf993 manual
 // OFFSET: 0x00682FD0
-void CGxDevice::Light(uint32_t index, CGxLight& light) {
-    CGxApiLight& apiLight = this->m_lights[index];
-    light.m_flags ^= (light.m_flags ^ apiLight.m_enable) & CGxLight::FLAGS::F_ENABLED;
+void CGxDevice::Light(uint32_t whichLight, CGxLight& lightInfo) {
+    CGxApiLight& apiLight = this->m_lights[whichLight];
+    lightInfo.m_flags ^= (lightInfo.m_flags ^ apiLight.m_enable) & CGxLight::FLAGS::F_ENABLED;
 
-    if (light.m_flags & CGxLight::FLAGS::F_ENABLED) {
-        light.m_flags ^= (light.m_flags ^ (CGxLight::FLAGS::F_OMNI * (apiLight.m_dir.w != 0.0f))) & CGxLight::FLAGS::F_OMNI;
-        light.m_dir.x = apiLight.m_dir.x;
-        light.m_dir.y = apiLight.m_dir.y;
-        light.m_dir.z = apiLight.m_dir.z;
-        light.m_ambientColor = apiLight.m_ambColor;
-        light.m_dirColor = apiLight.m_dirColor;
-        light.m_specularColor = apiLight.m_specColor;
-        light.m_constantAttenuation = apiLight.m_constantAttenuation;
-        light.m_linearAttenuation = apiLight.m_linearAttenuation;
-        light.m_quadraticAttenuation = apiLight.m_quadraticAttenuation;
+    if (lightInfo.m_flags & CGxLight::FLAGS::F_ENABLED) {
+        lightInfo.m_flags ^= (lightInfo.m_flags ^ (CGxLight::FLAGS::F_OMNI * (apiLight.m_dir.w != 0.0f))) & CGxLight::FLAGS::F_OMNI;
+        lightInfo.m_dir.x = apiLight.m_dir.x;
+        lightInfo.m_dir.y = apiLight.m_dir.y;
+        lightInfo.m_dir.z = apiLight.m_dir.z;
+        lightInfo.m_ambientColor = apiLight.m_ambColor;
+        lightInfo.m_dirColor = apiLight.m_dirColor;
+        lightInfo.m_specularColor = apiLight.m_specColor;
+        lightInfo.m_constantAttenuation = apiLight.m_constantAttenuation;
+        lightInfo.m_linearAttenuation = apiLight.m_linearAttenuation;
+        lightInfo.m_quadraticAttenuation = apiLight.m_quadraticAttenuation;
     }
 }
 

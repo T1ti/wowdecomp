@@ -134,12 +134,12 @@ static const int32_t s_tabardVariationCounts[5] = { 170, 17, 6, 17, 51 };
 
 // VERIFY: 91733c63 auto
 // OFFSET: 0x00599470
-void CGTabardModelFrame::CycleVariation(uint32_t variation, int32_t delta) {
-    int32_t count = s_tabardVariationCounts[variation];
+void CGTabardModelFrame::CycleVariation(uint32_t index, int32_t delta) {
+    int32_t count = s_tabardVariationCounts[index];
 
     if (abs(delta) < count) {
-        this->m_variations[variation] += delta + count;
-        this->m_variations[variation] %= s_tabardVariationCounts[variation];
+        this->m_variations[index] += delta + count;
+        this->m_variations[index] %= s_tabardVariationCounts[index];
         this->ApplyGuildColorFromPlayer();
     }
 }

@@ -240,7 +240,7 @@ int32_t STORMAPI SStrCmpI(const char* string1, const char* string2, size_t maxch
 int32_t STORMAPI SStrCmpUTF8I(const char* string1, const char* string2, size_t maxchars);
 size_t STORMAPI SStrCopy(char* dest, const char* source, size_t destsize);
 size_t STORMAPI SStrCopyUTF8(char* dest, const char* source, size_t destsize, size_t maxchars);
-char* STORMAPI SStrDupA(const char* string, const char* filename, int32_t linenumber);
+char* STORMAPI SStrDupA(const char* string, const char* fileName, int32_t lineNumber);
 uint32_t STORMAPI SStrHash(const char* string, uint32_t flags, uint32_t seed);
 uint32_t STORMAPI SStrHashHT(const char* string);
 void STORMAPI SStrDestroy();

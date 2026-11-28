@@ -225,7 +225,7 @@ CGxFont::~CGxFont() {
 
 // VERIFY: 4d729130 auto
 // OFFSET: 0x006C3CB0
-int32_t CGxFont::Initialize(const char* name, uint32_t fontFlags, float fontHeight) {
+int32_t CGxFont::Initialize(const char* name, uint32_t newFlags, float fontHeight) {
     STORM_ASSERT(name && *name);
 
     SStrPrintf(this->m_fontName, sizeof(this->m_fontName), "%s", name);
@@ -237,7 +237,7 @@ int32_t CGxFont::Initialize(const char* name, uint32_t fontFlags, float fontHeig
 
     this->m_faceHandle = nullptr;
     this->ClearGlyphs();
-    this->m_fontFlags = fontFlags;
+    this->m_fontFlags = newFlags;
 
     if (this->m_faceHandle) {
         FontFaceCloseHandle(this->m_faceHandle);
@@ -295,19 +295,19 @@ float CGxFont::ComputeStep(uint32_t code, uint32_t nextCode) {
 
 // VERIFY: 960b7c8a manual
 // OFFSET: 0x006C3E80
-float CGxFont::ComputeStepFixedWidth(uint32_t code, uint32_t nextCode) {
+float CGxFont::ComputeStepFixedWidth(uint32_t currentCode, uint32_t nextCode) {
     KERNINGHASHKEY key;
-    key.code = (code << 16) | (nextCode & 0xFFFF);
+    key.code = (currentCode << 16) | (nextCode & 0xFFFF);
 
-    KERNNODE* node = this->m_kernInfo.Ptr(code, key);
+    KERNNODE* node = this->m_kernInfo.Ptr(currentCode, key);
 
     if (node && (node->flags & KERNNODE::KERN_FIXED_WIDTH_SPACING)) {
         return node->fixedWidthSpacing;
     }
 
-    if (!this->m_activeCharacters.Ptr(code, HASHKEY_NONE())) {
+    if (!this->m_activeCharacters.Ptr(currentCode, HASHKEY_NONE())) {
         if (!node) {
-            node = this->m_kernInfo.New(code, key, 0, 0);
+            node = this->m_kernInfo.New(currentCode, key, 0, 0);
         }
 
         node->flags |= KERNNODE::KERN_FIXED_WIDTH_SPACING;
@@ -316,7 +316,7 @@ float CGxFont::ComputeStepFixedWidth(uint32_t code, uint32_t nextCode) {
         return 0.0f;
     }
 
-    uint32_t advance = static_cast<uint32_t>(this->GetGlyphAdvance(code));
+    uint32_t advance = static_cast<uint32_t>(this->GetGlyphAdvance(currentCode));
 
     if (advance >= this->m_cellHeight) {
         return this->m_cellHeight;

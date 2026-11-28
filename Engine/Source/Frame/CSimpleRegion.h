@@ -44,7 +44,7 @@ class CSimpleRegion : public CScriptRegion {
     virtual void StoreAnimPosition();
     virtual void ResetAnimPosition();
 
-    CSimpleRegion(CSimpleFrame* frame, uint32_t drawLayer, BOOL show);
+    CSimpleRegion(CSimpleFrame* frame, uint32_t drawlayer, BOOL show);
     uint8_t GetVertexAlpha();
     void GetVertexColor(CImVector& color);
     void Hide();
@@ -52,7 +52,7 @@ class CSimpleRegion : public CScriptRegion {
     void NotifyDelayedLoad();
     void OnRegionChanged();
     void PreLoadXML(XMLNode* node, CStatus* status);
-    void SetFrame(CSimpleFrame* frame, uint32_t drawLayer, BOOL show);
+    void SetFrame(CSimpleFrame* frame, uint32_t drawlayer, BOOL show);
     void SetVertexAlpha(uint8_t alpha);
     void SetVertexColor(const CImVector& color);
     void SetVertexColorRGBA(float r, float g, float b, float a);

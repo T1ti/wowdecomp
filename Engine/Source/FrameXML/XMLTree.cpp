@@ -176,8 +176,8 @@ void XMLNode::operator delete(void* ptr) {
 
 // VERIFY: c8b1abf3 manual
 // OFFSET: 0x00814AD0
-XMLNode::XMLNode(XMLNode* parent, const char* name) {
-    this->Init(parent, name);
+XMLNode::XMLNode(XMLNode* parent, const char* string) {
+    this->Init(parent, string);
 }
 
 // VERIFY: ee81cbfc manual

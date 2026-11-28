@@ -34,7 +34,7 @@ int32_t SysMsgPrintf(SYSMSG_TYPE severity, const char* format, ...);
 int32_t SysMsgPrintf(SYSMSG_TYPE severity, uint32_t flags, const char* format, ...);
 int32_t SysMsgVPrintf(SYSMSG_TYPE severity, uint32_t flags, const char* format, va_list args);
 
-void SysMsgGetSeverityColor(SYSMSG_TYPE severity, float& red, float& green, float& blue);
+void SysMsgGetSeverityColor(SYSMSG_TYPE severity, float& red, float& g, float& b);
 void SysMsgInitialize();
 void SysMsgShutdown();
 void SysMsgSetCallback(void (*callback)(const char* text, SYSMSG_TYPE severity));

@@ -20,7 +20,7 @@ class CGTabardModelFrame : public CGCharacterModelBase {
     static int32_t GetObjectType();
 
     void Save();
-    void CycleVariation(uint32_t variation, int32_t delta);
+    void CycleVariation(uint32_t index, int32_t delta);
     void InitializeTabardColors(CGPlayer_C* player);
 
     ~CGTabardModelFrame() override;

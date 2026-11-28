@@ -56,7 +56,7 @@ class CSimpleHyperlinkButton : public CSimpleButton {
     virtual void OnClick(const char* btn, int32_t down);
 
     CSimpleHyperlinkButton(CSimpleHyperlinkedFrame* parent);
-    void SetHyperlink(CSimpleFontString* fontString, const GXUFONTHYPERLINKINFO* info);
+    void SetHyperlink(CSimpleFontString* string, const GXUFONTHYPERLINKINFO* hyperlink);
 };
 
 #endif

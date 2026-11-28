@@ -12,7 +12,7 @@ class SRP6_Random {
     /* 003C */ uint32_t m_inpool;
 
     SRP6_Random(const void* seed, uint32_t seedLength);
-    void GenerateRandomBytes(uint8_t* data, uint32_t length);
+    void GenerateRandomBytes(uint8_t* data, uint32_t size);
 };
 
 #endif

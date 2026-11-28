@@ -216,10 +216,10 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     void WaitLoad();
     void WaitLoadGroup(uint32_t index);
     void GetBounds(CAaBox* box);
-    void GetBounds(CAaSphere& sphere);
+    void GetBounds(CAaSphere& aaSphere);
     void GetGroupBounds(CAaSphere* sphere, int32_t index);
     void GetGroupBounds(CAaBox* box, int32_t index);
-    int32_t GetDoodadSet(uint32_t index);
+    int32_t GetDoodadSet(uint32_t doodadIndex);
     uint32_t GetGroupFlags(int32_t index);
     static uint32_t sMinimapTag;
     bool QueryMapObjMinimap(int32_t groupNum, CAaBox* box, TSStackArray<MINIMAPQUADINFO>* quads, uint32_t maxQuads, int32_t inside, uint8_t indoorArea);
@@ -227,18 +227,18 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     SMOGroupInfo* GetGroupInfo(int32_t index);
     BOOL IsGroupLoaded(int32_t index) const;
     char* GetGroupName(int32_t index);
-    CMapObjGroup* GetGroup(int32_t index, BOOL allowUnloaded);
+    CMapObjGroup* GetGroup(int32_t index, BOOL force);
     SMOMaterial* GetMaterial(uint32_t mtlId) const; // (inferred)
     const SMOFog& GetFog(uint32_t index) const; // (inferred)
     BOOL IsGroupLoading(int32_t index) const;
     void RenderGroup(int32_t groupIndex, C44Matrix& matrix, TSExplicitList<CWFrustum, offsetof(CWFrustum, link)>* frustumList);
     void CreateMaterial(uint8_t texture);
     bool TestBounds(CAaBox& box);
-    bool TestBounds(C3Vector& start, C3Vector& end);
+    bool TestBounds(C3Vector& v0, C3Vector& v1);
     bool VectorIntersect(C3Vector& start, C3Vector& end, uint32_t flags, uint32_t groupIgnoreFlags, float* t, uint16_t* hitFace, CMapObjDef* mapObjDef, float* normalDot, uint32_t* hitGroup);
     bool ContainsPointInBounds(C3Vector& point);
-    bool TestGroupBounds(C3Vector& start, C3Vector& end, uint32_t groupNum);
-    bool TestGroupBounds(const C3Vector& point, uint32_t groupNum);
+    bool TestGroupBounds(C3Vector& v0, C3Vector& v1, uint32_t index);
+    bool TestGroupBounds(const C3Vector& point, uint32_t index);
     bool TestGroupBounds(CAaBox& box, uint32_t groupNum, BOOL requireLoaded);
     bool GroupBoundingBoxIntersectsSphere(C3Vector& pos, uint32_t groupNum, float radius);
     bool GetTris(const CWFrustum& frustum, uint32_t flags, World::TriData* triData, CMapObjDef* mapObjDef);
@@ -284,8 +284,8 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     void TransformPortal(const SMOPortal* portal, SPortalExt* portalExt);
     static bool CullBatch(SMOBatch* batch);
     void UpdateMaterials();
-    void RenderGroupLightmapTex(CMapObjGroup* group, uint32_t index);
-    void RenderGroupColorTex(CMapObjGroup* group, uint32_t index);
+    void RenderGroupLightmapTex(CMapObjGroup* group, uint32_t frustumCount);
+    void RenderGroupColorTex(CMapObjGroup* group, uint32_t frustumCount);
     bool Read(char* fileName);
     void QueryMapObjMinimapGroup(int32_t groupNum, int32_t fromGroup, CAaBox* box, TSStackArray<MINIMAPQUADINFO>* quads, uint32_t maxQuads, int32_t inside, uint32_t flagsMask, uint32_t depth);
     void CreateMaterials();

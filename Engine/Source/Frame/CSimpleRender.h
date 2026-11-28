@@ -97,8 +97,8 @@ class CSimpleFontString : public CSimpleRegion, public CSimpleFontable {
     virtual void LoadXML(XMLNode* node, CStatus* status);
     virtual bool SetLayoutScale(float scale, bool force);
     virtual bool SetLayoutDepth(float depth, bool force);
-    virtual void SetWidth(float width);
-    virtual void SetHeight(float height);
+    virtual void SetWidth(float radius);
+    virtual void SetHeight(float radius);
     virtual float GetWidth();
     virtual float GetHeight();
     virtual void OnFrameSizeChanged(const CRect& rect);
@@ -112,16 +112,16 @@ class CSimpleFontString : public CSimpleRegion, public CSimpleFontable {
     uint32_t GetFontFlags();
     float GetFontHeight(bool recalculate);
     const char* GetFontName();
-    uint32_t GetNumCharsWithinWidth(const char* text, uint32_t numBytes, float maxWidth);
-    uint32_t GetNumCharsWithinWidthFromEnd(const char* text, uint32_t numBytes, float maxWidth);
+    uint32_t GetNumCharsWithinWidth(const char* text, uint32_t textBytes, float maxWidth);
+    uint32_t GetNumCharsWithinWidthFromEnd(const char* text, uint32_t textBytes, float maxWidth);
     float GetStringHeight();
     float GetStringWidth();
-    float GetTextWidth(const char* text, uint32_t numBytes);
+    float GetTextWidth(const char* text, uint32_t textBytes);
     void PostLoadXML(XMLNode* node, CStatus* status);
     void QueueTextures(CRenderBatch* batch);
     void RefreshEmbeddedTextures();
     void RemoveShadow();
-    bool SetAlphaGradient(int32_t start, int32_t length);
+    bool SetAlphaGradient(int32_t startChar, int32_t length);
     int32_t SetFont(const char* fontName, float fontHeight, uint32_t fontFlags, bool force);
     void SetIndented(int32_t indented);
     void SetJustificationOffset(float x, float y);
@@ -135,9 +135,9 @@ class CSimpleFontString : public CSimpleRegion, public CSimpleFontable {
     void SetStyleFlags(uint32_t styleFlags);
     void SetText(const char* text, int32_t process);
     void SetTextHeight(float height);
-    void SetTextLength(uint32_t length);
+    void SetTextLength(uint32_t size);
     void UpdateString();
-    uint32_t WrapText(const char* text, float width, uint32_t* lineStarts, uint32_t maxLines);
+    uint32_t WrapText(const char* text, float maxWidth, uint32_t* lineOffsets, uint32_t maxLines);
 };
 
 int32_t GetDeclinedWord(const char* word, int32_t declension, char* buffer, uint32_t bufferSize);

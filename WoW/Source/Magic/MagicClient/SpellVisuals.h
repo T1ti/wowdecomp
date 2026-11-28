@@ -113,7 +113,7 @@ struct LightningObject : public TSLinkedNode<LightningObject> {
     void InitializeBolts(CGObject_C* caster, const WOWGUID* targets, uint32_t count, bool reverse, int32_t attachment);
 
     public:
-    bool Tick(uint32_t time);
+    bool Tick(uint32_t currentTime);
 };
 
 void SpellVisualClearLightning(LightningObject* object);

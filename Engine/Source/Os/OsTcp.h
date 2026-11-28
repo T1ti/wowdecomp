@@ -38,8 +38,8 @@ enum OS_SEND {
 typedef int32_t (STORMAPI* NETEVENTPROC)(HNETCONN conn, const NETCONNADDR* connAddr, NETNOTE note, void* user, const void* data, uint32_t bytes, uint32_t* bytesProcessed);
 
 uint32_t OsNetAddrGetAddress(const NETADDR* addr, uint16_t* port);
-void OsNetAddrMake(uint32_t address, uint16_t port, NETADDR* addr);
-const char* OsNetAddrToStr(const NETADDR* addr, char* buffer, uint32_t size);
+void OsNetAddrMake(uint32_t address, uint16_t port, NETADDR* netAddr);
+const char* OsNetAddrToStr(const NETADDR* addr, char* buffer, uint32_t length);
 void OsNetPump(uint32_t timeout);
 
 #endif

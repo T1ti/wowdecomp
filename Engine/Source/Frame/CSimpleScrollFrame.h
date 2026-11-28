@@ -51,7 +51,7 @@ class CSimpleScrollFrame : public CSimpleFrame {
     virtual bool GetBoundsRect(CRect& rect);
     virtual void OnLayerUpdate(float elapsedSec);
     virtual void OnFrameRender(CRenderBatch* batch, uint32_t layer);
-    virtual void OnFrameSizeChanged(float width, float height);
+    virtual void OnFrameSizeChanged(float w, float h);
     virtual void UnparentFrame(CSimpleFrame* child);
     virtual void LoadXML(XMLNode* node, CStatus* status);
 
@@ -66,7 +66,7 @@ class CSimpleScrollFrame : public CSimpleFrame {
     protected:
     static void RenderScrollChild(void* param);
     void UpdateScrollChild();
-    void UpdateScrollChildRect(float width, float height);
+    void UpdateScrollChildRect(float w, float h);
 };
 
 #endif

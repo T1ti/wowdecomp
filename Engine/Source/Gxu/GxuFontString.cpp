@@ -17,8 +17,8 @@ void CGxString::RemoveShadow() {
 
 // VERIFY: d84bd657 auto
 // OFFSET: 0x006C5E70
-void CGxString::TexturePageEvicted(uint32_t texturePage) {
-    if (this->m_texturePagesUsed & (1 << texturePage)) {
+void CGxString::TexturePageEvicted(uint32_t pageNumber) {
+    if (this->m_texturePagesUsed & (1 << pageNumber)) {
         this->m_textureEvicted = 1;
     }
 }
@@ -702,17 +702,17 @@ CGxString::~CGxString() {
 
 // VERIFY: 19f236ba manual
 // OFFSET: 0x006C78F0
-int32_t CGxString::SetGradient(int32_t start, int32_t length) {
-    if (start < 0 || length < 0) {
+int32_t CGxString::SetGradient(int32_t startCharacter, int32_t length) {
+    if (startCharacter < 0 || length < 0) {
         return 2;
     }
 
-    if (start == this->m_lastGradientStart && length == this->m_lastGradientLength) {
+    if (startCharacter == this->m_lastGradientStart && length == this->m_lastGradientLength) {
         return 0;
     }
 
     this->m_lastGradientLength = length;
-    this->m_lastGradientStart = start;
+    this->m_lastGradientStart = startCharacter;
     this->m_flags = (this->m_flags & ~EGxStringFlags::EGxStringFlags_UniformColor) | EGxStringFlags::EGxStringFlags_Gradient;
 
     if (!this->m_gradientInfo.m_count) {
@@ -725,7 +725,7 @@ int32_t CGxString::SetGradient(int32_t start, int32_t length) {
     }
 
     uint8_t alpha = this->m_fontColor.a;
-    int32_t first = 4 * start;
+    int32_t first = 4 * startCharacter;
     int32_t count = this->m_gradientInfo.m_count;
     uint8_t fade = static_cast<uint8_t>(alpha / static_cast<float>(length));
 

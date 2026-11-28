@@ -92,7 +92,7 @@ class CMapArea : public CMapBaseObj {
     void Load(const char* fileName);
     void LoadTerrainTexture(CMapAreaTexture& mapAreaTexture, int32_t textureId);
     private:
-    void LoadTextures(char* texNames, uint32_t fileNamesSize);
+    void LoadTextures(char* texNames, uint32_t size);
     void ProcessIffChunks();
 
     public:

@@ -293,7 +293,7 @@ void CMapArea::Update(int32_t addToScene, CiRect* chunkRect) {
 
 // VERIFY: 1e0fb652 manual
 // OFFSET: 0x007D6D20
-void CMapArea::LoadTextures(char* texNames, uint32_t fileNamesSize) {
+void CMapArea::LoadTextures(char* texNames, uint32_t size) {
     STORM_ASSERT(texNames);
 
     uint32_t offset = 0;
@@ -301,7 +301,7 @@ void CMapArea::LoadTextures(char* texNames, uint32_t fileNamesSize) {
 
     this->m_textures.m_chunk = 16;
 
-    if (!fileNamesSize) {
+    if (!size) {
         return;
     }
 
@@ -319,7 +319,7 @@ void CMapArea::LoadTextures(char* texNames, uint32_t fileNamesSize) {
         }
 
         offset++;
-    } while (offset < fileNamesSize);
+    } while (offset < size);
 }
 
 // VERIFY: 2e3ea90a manual

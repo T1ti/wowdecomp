@@ -40,7 +40,7 @@ class CMapDoodadDef : public CMapStaticEntity, public TSHashObject<CMapDoodadDef
     CMapDoodadDef();
     void UpdateBounds();
     void ExtendChunkBounds();
-    void Update(const C44Matrix& matrix);
+    void Update(const C44Matrix& newMat);
 };
 
 #endif

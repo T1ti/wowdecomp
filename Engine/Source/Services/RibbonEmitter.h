@@ -111,7 +111,7 @@ class CRibbonEmitter {
     void SetPos(const C44Matrix& transform, const C3Vector& position, const C44Matrix* frameOfReference);
     void SetTexSlot(uint32_t slot);
     void SetUserEnabled(uint32_t enabled);
-    void Update(float deltaTime, int32_t suppressNewEdges);
+    void Update(float elapsedSec, int32_t suppressNewEdges);
 
     protected:
     void CloseTextureHandles();

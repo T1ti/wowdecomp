@@ -57,13 +57,13 @@ class WowConnectionNet {
     public:
     WowConnectionNet(int32_t numThreads, void (*threadInit)());
     ~WowConnectionNet();
-    void Add(WowConnection* connection);
-    void Delete(WowConnection* connection);
-    void PlatformChangeState(WowConnection* connection, WOW_CONN_STATE state);
+    void Add(WowConnection* conn);
+    void Delete(WowConnection* conn);
+    void PlatformChangeState(WowConnection* conn, WOW_CONN_STATE oldState);
     void PlatformDestroy();
-    void PlatformDestruct(WowConnection* connection);
+    void PlatformDestruct(WowConnection* conn);
     void PlatformInit(bool useEngine);
-    void Remove(WowConnection* connection);
+    void Remove(WowConnection* conn);
     void Stop();
     void Start();
 
@@ -73,9 +73,9 @@ class WowConnectionNet {
     void PlatformStop();
 
     public:
-    void PlatformAdd(WowConnection* connection);
+    void PlatformAdd(WowConnection* conn);
     void PlatformRun();
-    void PlatformRemove(WowConnection* connection);
+    void PlatformRemove(WowConnection* conn);
     void PlatformWorkerReady();
     void RunWorker(int32_t id);
     void Service(WowConnection* connection, uint32_t flags);

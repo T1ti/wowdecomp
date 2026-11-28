@@ -1061,10 +1061,10 @@ void CGInputControl::AscendDescendPlayer(uint32_t time, CGUnit_C* unit) {
 
 // VERIFY: af3364f8 manual
 // OFFSET: 0x005FAE70
-void CGInputControl::MovePlayer(uint32_t time, CGUnit_C* unit) {
+void CGInputControl::MovePlayer(uint32_t now, CGUnit_C* player) {
     int32_t direction = 0;
 
-    if ((unit->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FORCE_MOVEMENT) || unit->IsVehicleCurrentlyUnstoppable()) {
+    if ((player->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FORCE_MOVEMENT) || player->IsVehicleCurrentlyUnstoppable()) {
         direction = 1;
     } else {
         uint32_t flags = this->m_flags;
@@ -1087,7 +1087,7 @@ void CGInputControl::MovePlayer(uint32_t time, CGUnit_C* unit) {
 
         if (!direction) {
             if (flags & INPUT_MOVE_PLAYER_SENT) {
-                unit->OnMoveStopLocal(time);
+                player->OnMoveStopLocal(now);
                 this->m_flags &= ~INPUT_MOVE_PLAYER_SENT;
             }
 
@@ -1095,11 +1095,11 @@ void CGInputControl::MovePlayer(uint32_t time, CGUnit_C* unit) {
         }
     }
 
-    if ((unit->GetClientStandState() != UNIT_STANDING)) {
-        unit->ChangeStandState(UNIT_STANDING);
+    if ((player->GetClientStandState() != UNIT_STANDING)) {
+        player->ChangeStandState(UNIT_STANDING);
         CGCamera* camera = CGWorldFrame::GetActiveCamera();
 
-        if (this->CanSyncFreeLookFacing(unit)) {
+        if (this->CanSyncFreeLookFacing(player)) {
             camera->SyncFreeLookFacing();
         }
     }
@@ -1109,13 +1109,13 @@ void CGInputControl::MovePlayer(uint32_t time, CGUnit_C* unit) {
     }
 
     if (direction > 0) {
-        if (!(this->m_flags & INPUT_MOVE_PLAYER_SENT) || (unit->m_movement->m_flags & MOVEMENTFLAG_BACKWARD)) {
-            unit->OnMoveStartLocal(time, 1);
+        if (!(this->m_flags & INPUT_MOVE_PLAYER_SENT) || (player->m_movement->m_flags & MOVEMENTFLAG_BACKWARD)) {
+            player->OnMoveStartLocal(now, 1);
             this->m_flags |= INPUT_MOVE_PLAYER_SENT;
         }
     } else {
-        if (!(this->m_flags & INPUT_MOVE_PLAYER_SENT) || (unit->m_movement->m_flags & MOVEMENTFLAG_FORWARD)) {
-            unit->OnMoveStartLocal(time, 0);
+        if (!(this->m_flags & INPUT_MOVE_PLAYER_SENT) || (player->m_movement->m_flags & MOVEMENTFLAG_FORWARD)) {
+            player->OnMoveStartLocal(now, 0);
             this->m_flags |= INPUT_MOVE_PLAYER_SENT;
         }
     }
@@ -1123,7 +1123,7 @@ void CGInputControl::MovePlayer(uint32_t time, CGUnit_C* unit) {
 
 // VERIFY: 02452f4c manual
 // OFFSET: 0x005FAFB0
-void CGInputControl::StrafePlayer(uint32_t time, CGUnit_C* unit) {
+void CGInputControl::StrafePlayer(uint32_t now, CGUnit_C* player) {
     uint32_t flags = this->m_flags;
     int32_t direction = (flags & INPUT_STRAFE_PLAYER_LEFT_KEY) != 0;
 
@@ -1141,15 +1141,15 @@ void CGInputControl::StrafePlayer(uint32_t time, CGUnit_C* unit) {
 
     if (!direction) {
         if (flags & INPUT_STRAFE_PLAYER_SENT) {
-            unit->OnStrafeStopLocal(time);
+            player->OnStrafeStopLocal(now);
             this->m_flags &= ~INPUT_STRAFE_PLAYER_SENT;
         }
 
         return;
     }
 
-    if ((unit->GetClientStandState() != UNIT_STANDING)) {
-        unit->ChangeStandState(UNIT_STANDING);
+    if ((player->GetClientStandState() != UNIT_STANDING)) {
+        player->ChangeStandState(UNIT_STANDING);
     }
 
     if (ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__)) {
@@ -1158,12 +1158,12 @@ void CGInputControl::StrafePlayer(uint32_t time, CGUnit_C* unit) {
 
     if (direction > 0) {
         if (!(this->m_flags & INPUT_STRAFE_PLAYER_SENT)) {
-            unit->OnStrafeStartLocal(time, 1);
+            player->OnStrafeStartLocal(now, 1);
             this->m_flags |= INPUT_STRAFE_PLAYER_SENT;
         }
     } else {
         if (!(this->m_flags & INPUT_STRAFE_PLAYER_SENT)) {
-            unit->OnStrafeStartLocal(time, 0);
+            player->OnStrafeStartLocal(now, 0);
             this->m_flags |= INPUT_STRAFE_PLAYER_SENT;
         }
     }
@@ -1171,7 +1171,7 @@ void CGInputControl::StrafePlayer(uint32_t time, CGUnit_C* unit) {
 
 // VERIFY: f065952b manual
 // OFFSET: 0x005FB0B0
-void CGInputControl::TurnPlayer(uint32_t time, CGUnit_C* unit) {
+void CGInputControl::TurnPlayer(uint32_t now, CGUnit_C* player) {
     uint32_t flags = this->m_flags;
     int32_t direction = (flags & INPUT_TURN_PLAYER_LEFT_KEY) != 0;
 
@@ -1179,9 +1179,9 @@ void CGInputControl::TurnPlayer(uint32_t time, CGUnit_C* unit) {
         direction--;
     }
 
-    if ((!(flags & INPUT_PLAYER_LOOK_MASK) || unit->IsStrafingDisabled()) && direction) {
-        if ((unit->GetClientStandState() != UNIT_STANDING)) {
-            unit->ChangeStandState(UNIT_STANDING);
+    if ((!(flags & INPUT_PLAYER_LOOK_MASK) || player->IsStrafingDisabled()) && direction) {
+        if ((player->GetClientStandState() != UNIT_STANDING)) {
+            player->ChangeStandState(UNIT_STANDING);
         }
 
         if (ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__)) {
@@ -1190,24 +1190,24 @@ void CGInputControl::TurnPlayer(uint32_t time, CGUnit_C* unit) {
 
         if (direction > 0) {
             if (!(this->m_flags & INPUT_TURN_PLAYER_SENT)) {
-                unit->OnTurnStartLocal(time, 1);
+                player->OnTurnStartLocal(now, 1);
                 this->m_flags |= INPUT_TURN_PLAYER_SENT;
             }
         } else {
             if (!(this->m_flags & INPUT_TURN_PLAYER_SENT)) {
-                unit->OnTurnStartLocal(time, 0);
+                player->OnTurnStartLocal(now, 0);
                 this->m_flags |= INPUT_TURN_PLAYER_SENT;
             }
         }
     } else if (this->m_flags & INPUT_TURN_PLAYER_SENT) {
-        unit->OnTurnStopLocal(time);
+        player->OnTurnStopLocal(now);
         this->m_flags &= ~INPUT_TURN_PLAYER_SENT;
     }
 }
 
 // VERIFY: 391fcf83 manual
 // OFFSET: 0x005FB1A0
-void CGInputControl::PitchPlayer(uint32_t time, CGUnit_C* unit) {
+void CGInputControl::PitchPlayer(uint32_t now, CGUnit_C* player) {
     uint32_t flags = this->m_flags;
 
     if (flags & INPUT_PLAYER_LOOK_MASK) {
@@ -1222,18 +1222,18 @@ void CGInputControl::PitchPlayer(uint32_t time, CGUnit_C* unit) {
 
     if (direction > 0) {
         if (!(flags & INPUT_PITCH_PLAYER_SENT)) {
-            unit->OnPitchStartLocal(time, 1);
+            player->OnPitchStartLocal(now, 1);
             this->m_flags |= INPUT_PITCH_PLAYER_SENT;
         }
     } else if (direction < 0) {
         if (!(flags & INPUT_PITCH_PLAYER_SENT)) {
-            unit->OnPitchStartLocal(time, 0);
+            player->OnPitchStartLocal(now, 0);
             this->m_flags |= INPUT_PITCH_PLAYER_SENT;
         }
     } else if (flags & INPUT_PITCH_PLAYER_SENT) {
-        unit->OnPitchStopLocal(time);
+        player->OnPitchStopLocal(now);
         this->m_flags &= ~INPUT_PITCH_PLAYER_SENT;
-        CGInputControl::SendUIVehicleAngleUpdate(unit->GetPitch());
+        CGInputControl::SendUIVehicleAngleUpdate(player->GetPitch());
     }
 }
 

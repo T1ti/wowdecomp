@@ -157,11 +157,11 @@ void WowConnectionNet::SignalWorker(WowConnection* conn, uint32_t flags) {
 
 // VERIFY: e172a3d8 manual
 // OFFSET: 0x004692C0
-void WowConnectionNet::Delete(WowConnection* connection) {
+void WowConnectionNet::Delete(WowConnection* conn) {
     this->m_connectionsLock.Enter();
 
-    if (!connection->m_refCount.m_value) {
-        delete connection;
+    if (!conn->m_refCount.m_value) {
+        delete conn;
     }
 
     this->m_connectionsLock.Leave();
@@ -177,12 +177,12 @@ WowConnectionNet::WowConnectionNet(int32_t numThreads, void (*threadInit)()) : m
 
 // VERIFY: 88d38822 manual
 // OFFSET: 0x00469420
-void WowConnectionNet::Add(WowConnection* connection) {
+void WowConnectionNet::Add(WowConnection* conn) {
     this->m_connectionsLock.Enter();
 
-    if (!this->m_connections.IsLinked(connection)) {
-        this->m_connections.LinkToTail(connection);
-        this->PlatformAdd(connection);
+    if (!this->m_connections.IsLinked(conn)) {
+        this->m_connections.LinkToTail(conn);
+        this->PlatformAdd(conn);
     }
 
     this->m_connectionsLock.Leave();
@@ -190,14 +190,14 @@ void WowConnectionNet::Add(WowConnection* connection) {
 
 // VERIFY: f12734a2 manual
 // OFFSET: 0x00469470
-void WowConnectionNet::Remove(WowConnection* connection) {
+void WowConnectionNet::Remove(WowConnection* conn) {
     this->m_connectionsLock.Enter();
 
-    if (this->m_connections.IsLinked(connection)) {
-        this->m_connections.UnlinkNode(connection);
+    if (this->m_connections.IsLinked(conn)) {
+        this->m_connections.UnlinkNode(conn);
     }
 
-    this->PlatformRemove(connection);
+    this->PlatformRemove(conn);
     this->m_connectionsLock.Leave();
 }
 

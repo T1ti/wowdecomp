@@ -105,10 +105,10 @@ class CGInputControl {
     void OnUpdate(float elapsed);
 
     private:
-    void MovePlayer(uint32_t time, CGUnit_C* unit);
-    void StrafePlayer(uint32_t time, CGUnit_C* unit);
-    void TurnPlayer(uint32_t time, CGUnit_C* unit);
-    void PitchPlayer(uint32_t time, CGUnit_C* unit);
+    void MovePlayer(uint32_t now, CGUnit_C* player);
+    void StrafePlayer(uint32_t now, CGUnit_C* player);
+    void TurnPlayer(uint32_t now, CGUnit_C* player);
+    void PitchPlayer(uint32_t now, CGUnit_C* player);
 };
 
 extern CVar* s_cvCinematicJoystick;

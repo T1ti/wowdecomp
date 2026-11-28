@@ -56,7 +56,7 @@ class CGDynamicObject_C : public CGObject_C, public CGDynamicObject {
     void ObjectVisKitProc();
     void PostInit(uint32_t time, const CClientObjCreate& create, bool reenable);
     void SetStorage(uint32_t* storage, uint32_t* saved);
-    void UpdateDisplay(uint32_t time);
+    void UpdateDisplay(uint32_t now);
     SpellVisualEffectNameRec* GetVisualEffectNameRec(const SpellRec* spell) const;
 };
 

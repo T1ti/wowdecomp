@@ -67,7 +67,7 @@ class TManaged : public CBaseManaged {
     TManaged(const T& value);
     virtual void Update(float time);
     virtual void Validate(float time);
-    virtual void Set_(const T& value);
+    virtual void Set_(const T& angle);
 };
 
 class CAngle : public TManaged<float> {
@@ -76,7 +76,7 @@ class CAngle : public TManaged<float> {
     /* 0024 */ float m_sin;
 
     CAngle(float angle);
-    virtual void Set_(const float& value);
+    virtual void Set_(const float& angle);
 
     private:
     float ClampTo2Pi(float angle);
@@ -116,7 +116,7 @@ class CCamera : public CDataMgr {
 
     CCamera();
     virtual ~CCamera();
-    void SetupWorldProjection(const CRect& rect, uint32_t flags);
+    void SetupWorldProjection(const CRect& projectionRect, uint32_t flags);
 };
 
 #endif

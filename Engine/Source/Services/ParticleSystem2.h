@@ -254,15 +254,15 @@ class CParticleEmitter2 {
     virtual void Sync();
     virtual void CreateParticle(CParticle2& particle, float time, const C44Matrix& transform);
     virtual void CreateParticle(CParticle2_Model& particle, float time, const C44Matrix& transform);
-    virtual void DestroyParticle(CParticle2& particle);
+    virtual void DestroyParticle(CParticle2& p);
     public:
     virtual CParticleEmitter2* Clone(int32_t copyParticles) = 0;
     virtual ~CParticleEmitter2();
-    virtual void SetWidth(float width) = 0;
-    virtual void SetHeight(float height) = 0;
-    virtual void SetLatitude(float latitude) = 0;
-    virtual void SetLongitude(float longitude) = 0;
-    virtual void SetEmissionRate(float rate);
+    virtual void SetWidth(float radius) = 0;
+    virtual void SetHeight(float radius) = 0;
+    virtual void SetLatitude(float latInRadians) = 0;
+    virtual void SetLongitude(float longInRadians) = 0;
+    virtual void SetEmissionRate(float particlesPerSecond);
 
     CParticleEmitter2();
     CParticleEmitter2(const CParticleEmitter2& source, int32_t copyParticles);
@@ -303,7 +303,7 @@ class CParticleEmitter2 {
     void SetSimpleScaleKeys();
     void SetSimpleTailCellKeys();
     void SetTexture(CTexture* texture);
-    void SetTextureDimensions(uint32_t rows, uint32_t cols);
+    void SetTextureDimensions(uint32_t rows, uint32_t columns);
     void SetTwinkleScale(const CRange& scale);
     void SetZsource(float zsource);
     void Update(float deltaTime, const C44Matrix& transform, const C3Vector& viewPos, const C44Matrix* frameOfReference);
@@ -346,19 +346,19 @@ class CParticleEmitter2 {
 
     protected:
     float CalcVelocity();
-    void InternalUpdate(float deltaTime, int32_t child);
-    int32_t MoveParticle(CParticle2& particle, float deltaTime);
-    int32_t MoveParticle(CParticle2_Model& particle, float deltaTime);
+    void InternalUpdate(float elapsedTime, int32_t child);
+    int32_t MoveParticle(CParticle2& p, float elapsedTime);
+    int32_t MoveParticle(CParticle2_Model& p, float elapsedTime);
     void ProjectParticle(CParticle2& particle);
     int32_t RenderParticle(CParticle2_Model& particle, const C44Matrix* frameOfReference);
     void RenderParticles(const C44Matrix* frameOfReference, void* buffer);
-    void StepUpdate(float deltaTime, int32_t child);
+    void StepUpdate(float elapsedTime, int32_t child);
     void UpdateXform(const C44Matrix& transform, const C3Vector& viewPos, const C44Matrix* frameOfReference);
 
     private:
     void EmitNewParticles(float deltaTime, const C44Matrix& transform);
     void SyncAllocation(uint32_t count);
-    void SyncReserve(uint32_t count, uint32_t used, uint32_t spare);
+    void SyncReserve(uint32_t arraySize, uint32_t oldSize, uint32_t oldReserve);
 };
 
 class CPlaneParticleEmitter : public CParticleEmitter2 {
@@ -369,16 +369,16 @@ class CPlaneParticleEmitter : public CParticleEmitter2 {
     /* 0240 */ float m_longitude;
 
     CPlaneParticleEmitter();
-    CPlaneParticleEmitter(const CPlaneParticleEmitter& source, int32_t copyParticles);
+    CPlaneParticleEmitter(const CPlaneParticleEmitter& rhs, int32_t deep);
     protected:
     void CreateParticle(CParticle2& particle, float time, const C44Matrix& transform) override;
     CParticleEmitter2* Clone(int32_t copyParticles) override;
     public:
     ~CPlaneParticleEmitter() override;
-    void SetWidth(float width) override;
-    void SetHeight(float height) override;
-    void SetLatitude(float latitude) override;
-    void SetLongitude(float longitude) override;
+    void SetWidth(float radius) override;
+    void SetHeight(float radius) override;
+    void SetLatitude(float latInRadians) override;
+    void SetLongitude(float longInRadians) override;
 };
 
 class CSphereParticleEmitter : public CParticleEmitter2 {
@@ -390,16 +390,16 @@ class CSphereParticleEmitter : public CParticleEmitter2 {
     /* 0244 */ float m_longitude;
 
     CSphereParticleEmitter();
-    CSphereParticleEmitter(const CSphereParticleEmitter& source, int32_t copyParticles);
+    CSphereParticleEmitter(const CSphereParticleEmitter& rhs, int32_t deep);
     protected:
     void CreateParticle(CParticle2& particle, float time, const C44Matrix& transform) override;
     CParticleEmitter2* Clone(int32_t copyParticles) override;
     public:
     ~CSphereParticleEmitter() override;
-    void SetWidth(float width) override;
-    void SetHeight(float height) override;
-    void SetLatitude(float latitude) override;
-    void SetLongitude(float longitude) override;
+    void SetWidth(float radius) override;
+    void SetHeight(float radius) override;
+    void SetLatitude(float latInRadians) override;
+    void SetLongitude(float longInRadians) override;
 };
 
 class CSplineParticleEmitter : public CParticleEmitter2 {
@@ -413,18 +413,18 @@ class CSplineParticleEmitter : public CParticleEmitter2 {
     /* 024C */ C3Spline_Bezier3 m_spline;
 
     CSplineParticleEmitter();
-    CSplineParticleEmitter(const CSplineParticleEmitter& source, int32_t copyParticles);
+    CSplineParticleEmitter(const CSplineParticleEmitter& rhs, int32_t deep);
     protected:
     void CreateParticle(CParticle2& particle, float time, const C44Matrix& transform) override;
     CParticleEmitter2* Clone(int32_t copyParticles) override;
     public:
     ~CSplineParticleEmitter() override;
-    void SetWidth(float width) override;
-    void SetHeight(float height) override;
-    void SetLatitude(float latitude) override;
+    void SetWidth(float radius) override;
+    void SetHeight(float radius) override;
+    void SetLatitude(float latInRadians) override;
     void SetLongitude(float radius) override;
-    void SetEmissionRate(float rate) override;
-    void SetSpline(const C3Vector* points, uint32_t count);
+    void SetEmissionRate(float particlesPerSecond) override;
+    void SetSpline(const C3Vector* points, uint32_t numPoints);
 };
 
 #endif

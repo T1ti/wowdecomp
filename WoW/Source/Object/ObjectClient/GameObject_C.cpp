@@ -4670,8 +4670,8 @@ bool CGGameObject_C_Type_Door::CanBeSolid() const {
 
 // VERIFY: e34ee88e auto
 // OFFSET: 0x0070D8D0
-void CGGameObject_C_Type_Door::UpdateAnimState(uint32_t state) {
-    CGGameObject_C_TypeAnimated::UpdateAnimState(state);
+void CGGameObject_C_Type_Door::UpdateAnimState(uint32_t newState) {
+    CGGameObject_C_TypeAnimated::UpdateAnimState(newState);
     this->m_owner->m_hasWorldBounds = this->m_animState == ANIMSTATE_CLOSED;
 }
 

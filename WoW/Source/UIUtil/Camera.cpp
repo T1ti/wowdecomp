@@ -1190,8 +1190,8 @@ void CGCamera::SetTarget(CGObject_C* target, int32_t freeLook) {
 
 // VERIFY: 465238a4 auto
 // OFFSET: 0x005FE880
-void CGCamera::SetupWorldProjection(const CRect& rect) {
-    this->SetGxProjectionAndView(rect);
+void CGCamera::SetupWorldProjection(const CRect& projectionRect) {
+    this->SetGxProjectionAndView(projectionRect);
 }
 
 // VERIFY: 9dd566d0 manual
@@ -2868,7 +2868,7 @@ void CGCamera::SyncFreeLookFacing() {
 
 // VERIFY: 33ddff2e manual
 // OFFSET: 0x006000E0
-void CGCamera::UpdateMotion(uint32_t time) {
+void CGCamera::UpdateMotion(uint32_t timestamp) {
     float minDistance;
 
     if (this->m_flags & FLAGS::FLAG_VEHICLE_ZOOM_MIN) {
@@ -2906,7 +2906,7 @@ void CGCamera::UpdateMotion(uint32_t time) {
 
         uint32_t endTime = this->m_motionEndTime[i];
 
-        if (endTime && static_cast<int32_t>(time - endTime) >= 0) {
+        if (endTime && static_cast<int32_t>(timestamp - endTime) >= 0) {
             this->m_motionStopTime[i] = endTime;
             this->m_motionFlags |= 1 << (2 * i + 1);
         }
@@ -2922,13 +2922,13 @@ void CGCamera::UpdateMotion(uint32_t time) {
                 this->m_flags &= ~FLAGS::FLAG_ZOOM_TO_DISTANCE;
             }
         } else {
-            elapsed = time - this->m_motionStartTime[i];
+            elapsed = timestamp - this->m_motionStartTime[i];
 
             if (static_cast<int32_t>(elapsed) < 0) {
                 continue;
             }
 
-            this->m_motionStartTime[i] = time;
+            this->m_motionStartTime[i] = timestamp;
         }
 
         switch (i) {
@@ -4224,7 +4224,7 @@ int32_t CGCamera::FinishLoadingModel() {
 
 // VERIFY: 580b1867 auto
 // OFFSET: 0x00601E90
-void CGCamera::CalcModelCamera(uint32_t time) {
+void CGCamera::CalcModelCamera(uint32_t timestamp) {
     if (!(this->m_state & STATE_FLAGS::STATE_LOADED) && !(this->m_model->IsLoaded(0, 0) && this->FinishLoadingModel())) {
         return;
     }

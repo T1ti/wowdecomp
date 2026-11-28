@@ -33,7 +33,7 @@ class CFrameStrata {
     void AddFrame(CSimpleFrame* frame);
     int32_t BuildBatches(int32_t noMouseCapture);
     void CheckOcclusion();
-    int32_t FrameOccluded(CSimpleFrame* frame);
+    int32_t FrameOccluded(CSimpleFrame* thisFrame);
     CSimpleFrame* GetHitFrame(const C2Vector& pt);
     void RenderBatches();
 };
@@ -108,7 +108,7 @@ class CSimpleTop : public CLayoutFrame {
     int32_t LowerFrame(CSimpleFrame* frame);
     void MoveOrResizeFrame(const CMouseEvent& evt);
     void NotifyFrameDelayedLoad(CSimpleFrame* frame);
-    void NotifyFrameLayerChanged(CSimpleFrame* frame, uint32_t drawLayer);
+    void NotifyFrameLayerChanged(CSimpleFrame* frame, uint32_t layer);
     void NotifyFrameMovedOrResized(CSimpleFrame* frame);
     void OnLayerRender();
     void OnLayerUpdate(float elapsedSec);

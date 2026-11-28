@@ -31,7 +31,7 @@ static const uint32_t firstByteMark[7] = { 0x00, 0x00, 0xC0, 0xE0, 0xF0, 0xF8, 0
 
 // VERIFY: bf13a16b manual
 // OFFSET: 0x0047B9E0
-int32_t ConvertUTF16toUTF8(char* dst, uint32_t dstmaxchars, const uint16_t* src, uint32_t srcmaxchars, uint32_t* dstchars, uint32_t* srcchars) {
+int32_t ConvertUTF16toUTF8(char* dst, uint32_t dstmaxchars, const uint16_t* src, uint32_t srcmaxchars, uint32_t* dstChars, uint32_t* srcChars) {
     char* dstStart = dst;
     const uint16_t* srcStart = src;
     const uint16_t* srcEnd = srcmaxchars == STORM_MAX_STR ? reinterpret_cast<const uint16_t*>(-1) : src + srcmaxchars;
@@ -122,12 +122,12 @@ int32_t ConvertUTF16toUTF8(char* dst, uint32_t dstmaxchars, const uint16_t* src,
         src += srcUnits;
     }
 
-    if (srcchars) {
-        *srcchars = static_cast<uint32_t>(src - srcStart);
+    if (srcChars) {
+        *srcChars = static_cast<uint32_t>(src - srcStart);
     }
 
-    if (dstchars) {
-        *dstchars = static_cast<uint32_t>(dst - dstStart);
+    if (dstChars) {
+        *dstChars = static_cast<uint32_t>(dst - dstStart);
     }
 
     return result;
@@ -135,10 +135,10 @@ int32_t ConvertUTF16toUTF8(char* dst, uint32_t dstmaxchars, const uint16_t* src,
 
 // VERIFY: ba59e8bd manual
 // OFFSET: 0x0047BBA0
-int32_t ConvertUTF8toUTF16(uint16_t* dst, uint32_t dstmaxchars, const char* src, uint32_t srcmaxchars, uint32_t* dstchars, uint32_t* srcchars) {
+int32_t ConvertUTF8toUTF16(uint16_t* dst, uint32_t dstmaxchars, const char* src, uint32_t srcMaxChars, uint32_t* dstChars, uint32_t* srcChars) {
     uint16_t* dstStart = dst;
     const uint8_t* source = reinterpret_cast<const uint8_t*>(src);
-    const uint8_t* sourceEnd = srcmaxchars == STORM_MAX_STR ? reinterpret_cast<const uint8_t*>(-1) : source + srcmaxchars;
+    const uint8_t* sourceEnd = srcMaxChars == STORM_MAX_STR ? reinterpret_cast<const uint8_t*>(-1) : source + srcMaxChars;
     uint16_t* dstEnd = dst + dstmaxchars;
     int32_t result;
 
@@ -210,12 +210,12 @@ int32_t ConvertUTF8toUTF16(uint16_t* dst, uint32_t dstmaxchars, const char* src,
         source = next;
     }
 
-    if (srcchars) {
-        *srcchars = static_cast<uint32_t>(source - reinterpret_cast<const uint8_t*>(src));
+    if (srcChars) {
+        *srcChars = static_cast<uint32_t>(source - reinterpret_cast<const uint8_t*>(src));
     }
 
-    if (dstchars) {
-        *dstchars = static_cast<uint32_t>(dst - dstStart);
+    if (dstChars) {
+        *dstChars = static_cast<uint32_t>(dst - dstStart);
     }
 
     return result;

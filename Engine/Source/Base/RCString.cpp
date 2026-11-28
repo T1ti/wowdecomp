@@ -110,8 +110,8 @@ CStringManager* CStringManager::Get() {
 
 // VERIFY: 881a5cd6 manual
 // OFFSET: 0x0047CF80
-void RCString::Copy(const char* str) {
-    if (!str) {
+void RCString::Copy(const char* source) {
+    if (!source) {
         this->m_str = nullptr;
         return;
     }
@@ -123,5 +123,5 @@ void RCString::Copy(const char* str) {
         return;
     }
 
-    this->m_str = pManager->Add(str);
+    this->m_str = pManager->Add(source);
 }

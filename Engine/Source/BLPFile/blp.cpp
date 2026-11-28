@@ -122,13 +122,13 @@ int32_t CBLPFile::Source(void* fileBits) {
 
 // VERIFY: 3d010c6b manual
 // OFFSET: 0x006AE990
-void CBLPFile::DecompPalFastPath(uint8_t* out, const void* in, uint32_t count) {
-    BlpPalPixel* pixels = reinterpret_cast<BlpPalPixel*>(out);
-    const uint8_t* indices = static_cast<const uint8_t*>(in);
+void CBLPFile::DecompPalFastPath(uint8_t* data, const void* tempbuffer, uint32_t colorSize) {
+    BlpPalPixel* pixels = reinterpret_cast<BlpPalPixel*>(data);
+    const uint8_t* indices = static_cast<const uint8_t*>(tempbuffer);
 
-    for (uint32_t i = count; i; i--) {
+    for (uint32_t i = colorSize; i; i--) {
         *pixels = this->m_header.m_extended.m_palette[*indices];
-        pixels->pad = indices[count];
+        pixels->pad = indices[colorSize];
         pixels++;
         indices++;
     }
@@ -136,11 +136,11 @@ void CBLPFile::DecompPalFastPath(uint8_t* out, const void* in, uint32_t count) {
 
 // VERIFY: 9923d899 manual
 // OFFSET: 0x006AE9E0
-void CBLPFile::DecompPalARGB8888(uint8_t* out, const void* in, uint32_t count) {
+void CBLPFile::DecompPalARGB8888(uint8_t* out, const void* tempBuffer, uint32_t colorSize) {
     BlpPalPixel* pixels = reinterpret_cast<BlpPalPixel*>(out);
-    const uint8_t* indices = static_cast<const uint8_t*>(in);
+    const uint8_t* indices = static_cast<const uint8_t*>(tempBuffer);
 
-    for (uint32_t i = 0; i < count; i++) {
+    for (uint32_t i = 0; i < colorSize; i++) {
         pixels[i] = this->m_header.m_extended.m_palette[*indices];
         pixels[i].pad = 0xFF;
         indices++;
@@ -150,7 +150,7 @@ void CBLPFile::DecompPalARGB8888(uint8_t* out, const void* in, uint32_t count) {
 
     switch (this->m_header.alphaSize) {
         case ALPHA_1: {
-            uint32_t bytes = count >> 3;
+            uint32_t bytes = colorSize >> 3;
 
             for (uint32_t i = 0; i < bytes; i++) {
                 uint8_t bits = alpha[i];
@@ -162,10 +162,10 @@ void CBLPFile::DecompPalARGB8888(uint8_t* out, const void* in, uint32_t count) {
                 }
             }
 
-            if (count & 7) {
+            if (colorSize & 7) {
                 uint8_t bits = alpha[bytes];
 
-                for (uint32_t bit = count & 7; bit; bit--) {
+                for (uint32_t bit = colorSize & 7; bit; bit--) {
                     pixels->pad = CBLPFile::s_oneBitAlphaLookup[bits & 1];
                     bits >>= 1;
                     pixels++;
@@ -176,14 +176,14 @@ void CBLPFile::DecompPalARGB8888(uint8_t* out, const void* in, uint32_t count) {
         }
 
         case ALPHA_4: {
-            for (uint32_t i = count >> 1; i; i--) {
+            for (uint32_t i = colorSize >> 1; i; i--) {
                 pixels[0].pad = CBLPFile::s_eightBitAlphaLookup[*alpha & 0xF];
                 pixels[1].pad = CBLPFile::s_eightBitAlphaLookup[*alpha >> 4];
                 pixels += 2;
                 alpha++;
             }
 
-            if (count & 1) {
+            if (colorSize & 1) {
                 pixels->pad = CBLPFile::s_eightBitAlphaLookup[*alpha & 0xF];
             }
 
@@ -191,7 +191,7 @@ void CBLPFile::DecompPalARGB8888(uint8_t* out, const void* in, uint32_t count) {
         }
 
         case ALPHA_8: {
-            for (uint32_t i = 0; i < count; i++) {
+            for (uint32_t i = 0; i < colorSize; i++) {
                 pixels[i].pad = *alpha;
                 alpha++;
             }
@@ -787,7 +787,7 @@ int32_t CBLPFile::Lock(PIXEL_FORMAT format, uint32_t mipLevel, uint8_t*& data, u
 
 // VERIFY: 8029449e manual
 // OFFSET: 0x006AFB70
-int32_t CBLPFile::LockChain(PIXEL_FORMAT format, MipBits*& images, uint32_t mipLevel) {
+int32_t CBLPFile::LockChain(PIXEL_FORMAT pixelFormat, MipBits*& images, uint32_t mipLevel) {
     if (!this->IsValidMip(mipLevel)) {
         return 0;
     }
@@ -795,9 +795,9 @@ int32_t CBLPFile::LockChain(PIXEL_FORMAT format, MipBits*& images, uint32_t mipL
     MipBits* allocated = nullptr;
 
     if (images) {
-        MippedImgSet(format, this->Width(mipLevel), this->Height(mipLevel), images);
+        MippedImgSet(pixelFormat, this->Width(mipLevel), this->Height(mipLevel), images);
     } else {
-        allocated = MippedImgAllocA(format, this->Width(mipLevel), this->Height(mipLevel), __FILE__, __LINE__);
+        allocated = MippedImgAllocA(pixelFormat, this->Width(mipLevel), this->Height(mipLevel), __FILE__, __LINE__);
         images = allocated;
 
         if (!allocated) {
@@ -809,7 +809,7 @@ int32_t CBLPFile::LockChain(PIXEL_FORMAT format, MipBits*& images, uint32_t mipL
         uint8_t* data;
         uint32_t stride;
 
-        if (!this->Lock(format, mipLevel, data, stride)) {
+        if (!this->Lock(pixelFormat, mipLevel, data, stride)) {
             if (allocated) {
                 SMemFree(allocated, __FILE__, __LINE__, 0);
                 images = nullptr;
@@ -818,7 +818,7 @@ int32_t CBLPFile::LockChain(PIXEL_FORMAT format, MipBits*& images, uint32_t mipL
             return 0;
         }
 
-        memcpy(images[i].mip[0], data, CalcLevelSize(mipLevel, this->m_header.width, this->m_header.height, format));
+        memcpy(images[i].mip[0], data, CalcLevelSize(mipLevel, this->m_header.width, this->m_header.height, pixelFormat));
         this->Unlock(mipLevel);
     }
 

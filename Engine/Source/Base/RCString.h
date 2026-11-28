@@ -12,7 +12,7 @@ class RCString : public TRefCnt {
     RCString();
     virtual ~RCString();
     void Copy(const RCString& source);
-    void Copy(const char* str);
+    void Copy(const char* source);
 };
 
 class CStringMemory : public TSGrowableArray<void*> {

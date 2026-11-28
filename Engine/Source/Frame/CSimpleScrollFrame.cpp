@@ -148,8 +148,8 @@ void CSimpleScrollFrame::UpdateScrollChild() {
 
 // VERIFY: 33ffead9 auto
 // OFFSET: 0x0096B210
-void CSimpleScrollFrame::OnFrameSizeChanged(float width, float height) {
-    CSimpleFrame::OnFrameSizeChanged(width, height);
+void CSimpleScrollFrame::OnFrameSizeChanged(float w, float h) {
+    CSimpleFrame::OnFrameSizeChanged(w, h);
     this->m_scrollChildUpdate = 1;
 }
 
@@ -222,7 +222,7 @@ void CSimpleScrollFrame::SetVerticalScroll(float offset) {
 
 // VERIFY: 3bba74b1 auto
 // OFFSET: 0x0096B4C0
-void CSimpleScrollFrame::UpdateScrollChildRect(float width, float height) {
+void CSimpleScrollFrame::UpdateScrollChildRect(float w, float h) {
     if (!this->m_scrollChild) {
         return;
     }
@@ -231,7 +231,7 @@ void CSimpleScrollFrame::UpdateScrollChildRect(float width, float height) {
     CRect rect = { FLT_MAX, FLT_MAX, 0.0f, 0.0f };
     this->m_scrollChild->GetBoundsRect(rect);
 
-    float rangeX = rect.maxX - rect.minX - width;
+    float rangeX = rect.maxX - rect.minX - w;
 
     if (!(0.0f < rangeX)) {
         rangeX = 0.0f;
@@ -240,7 +240,7 @@ void CSimpleScrollFrame::UpdateScrollChildRect(float width, float height) {
     float scale = 1.0f / this->m_layoutScale;
     this->m_scrollRange.x = rangeX * scale;
 
-    float rangeY = rect.maxY - rect.minY - height;
+    float rangeY = rect.maxY - rect.minY - h;
     this->m_scrollRange.y = (rangeY > 0.0f ? rangeY : 0.0f) * scale;
 
     if (!(fabsf(this->m_scrollRange.x - range.x) < 0.00000095367432f) || !(fabsf(this->m_scrollRange.y - range.y) < 0.00000095367432f)) {

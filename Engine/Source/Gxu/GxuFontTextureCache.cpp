@@ -394,7 +394,7 @@ inline void TEXTURECACHE::WriteGlyphToTexture(CHARCODEDESC* glyph) {
 
 // VERIFY: 248ca280 manual
 // OFFSET: 0x006C9F50
-void TEXTURECACHE::TextureCallback(EGxTexCommand command, uint32_t w, uint32_t h, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
+void TEXTURECACHE::TextureCallback(EGxTexCommand command, uint32_t w, uint32_t h, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
     STORM_ASSERT(w == 256);
     STORM_ASSERT(h == 256);
 

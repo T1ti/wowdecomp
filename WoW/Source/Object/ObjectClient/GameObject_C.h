@@ -83,7 +83,7 @@ class CGGameObject_C_TypeBase {
     virtual void PostReenable();
     virtual ShipPath* GetShipPath() const;
     virtual void UpdateMovement(uint32_t time, uint32_t elapsed);
-    virtual void UpdateDisplay(uint32_t time);
+    virtual void UpdateDisplay(uint32_t now);
     virtual void UpdateDisabled();
     virtual void StartInteraction();
     virtual void CloseInteraction();
@@ -159,7 +159,7 @@ class CGGameObject_C_TypeAnimated : public CGGameObject_C_TypeBase {
     virtual void PostInit(bool reenable);
     virtual void Disable();
     virtual void PostReenable();
-    virtual void UpdateDisplay(uint32_t time);
+    virtual void UpdateDisplay(uint32_t now);
     virtual void UpdateDisabled();
     virtual void UpdateAnimState(uint32_t newState);
 
@@ -289,7 +289,7 @@ class CGGameObject_C_Type_DestructibleBuilding : public CGGameObject_C_Type_Worl
     virtual void PostInitWithStats();
     virtual void Disable();
     virtual void PostReenable();
-    virtual void UpdateDisplay(uint32_t time);
+    virtual void UpdateDisplay(uint32_t now);
     virtual void CreateWorldObj();
     virtual void DestroyWorldObj();
     C3Vector GetNamePosition() const;
@@ -440,7 +440,7 @@ class CGGameObject_C : public CGObject_C, public CGGameObject {
     void StartInteraction();
     void UpdateObjectEffectAnimationStates(uint32_t anim);
     CAaBox GetWorldBounds() const;
-    void UpdateDisplay(uint32_t time);
+    void UpdateDisplay(uint32_t now);
     uint32_t GetProperty(int32_t propertyId) const;
     bool IsLocked(int32_t* spellId, int32_t* skillValue, int32_t* requiredSkill, CGItem_C** key, uint32_t* entry) const;
     bool IsUsableInCombat() const;

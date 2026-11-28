@@ -204,7 +204,7 @@ int32_t ProfileGetValue(void* profile, const char* section, const char* key, int
 
 // VERIFY: 477a2fb3 manual
 // OFFSET: 0x004BD3B0
-int32_t ProfileGetValue(void* profile, const char* section, const char* key, char* buffer, uint32_t bufferSize, uint32_t index) {
+int32_t ProfileGetValue(void* profile, const char* section, const char* key, char* value, uint32_t maxChars, uint32_t index) {
     if (!section) {
         DebugValidate("section");
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
@@ -217,13 +217,13 @@ int32_t ProfileGetValue(void* profile, const char* section, const char* key, cha
         return 0;
     }
 
-    if (!buffer) {
+    if (!value) {
         DebugValidate("value");
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return 0;
     }
 
-    *buffer = '\0';
+    *value = '\0';
 
     ProfileInternal::SECTION* sect = static_cast<ProfileInternal::PROFILE*>(profile)->sections.Ptr(section);
 
@@ -243,7 +243,7 @@ int32_t ProfileGetValue(void* profile, const char* section, const char* key, cha
         return 0;
     }
 
-    SStrCopy(buffer, str, bufferSize);
+    SStrCopy(value, str, maxChars);
 
     return 1;
 }

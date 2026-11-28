@@ -89,7 +89,7 @@ class CGTutorial {
     static int32_t GetPrevCompletedTutorial(int32_t tutorial);
     static void ClearTutorials();
     static void ResetTutorials();
-    static int32_t OnTutorialFlags(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
+    static int32_t OnTutorialFlags(void* param, NETMESSAGE msgId, uint32_t eventTime, CDataStore* msg);
 };
 
 void TutorialRegisterScriptFunctions();

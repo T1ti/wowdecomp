@@ -178,16 +178,16 @@ class CGxDevice {
     virtual void DeviceDestroy();
     virtual void DeviceEvictResources();
     virtual int32_t DeviceSetFormat(const CGxFormat& format);
-    virtual void DeviceSetBaseMipLevel(uint32_t level);
+    virtual void DeviceSetBaseMipLevel(uint32_t baseMipLevel);
     virtual void DeviceSetGamma(float gamma);
     virtual void DeviceSetGamma(const CGxGammaRamp& ramp);
     virtual void* DeviceWindow() = 0;
     virtual void DeviceTakeScreenShot();
-    virtual void DeviceReadScreenShot(uint32_t& width, uint32_t& height, const CImVector*& pixels);
+    virtual void DeviceReadScreenShot(uint32_t& w, uint32_t& h, const CImVector*& pixels);
     virtual void DeviceReadPixels(CiRect& rect, TSGrowableArray<CImVector>& pixels) = 0;
     virtual void DeviceReadDepths(CiRect& rect, TSGrowableArray<float>& depths) = 0;
     virtual int32_t DeviceWM(EGxWM wm, uintptr_t param1, uintptr_t param2) = 0;
-    virtual void DeviceSetRenderTarget(EGxBuffer buffer, CGxTex* texture, uint32_t plane);
+    virtual void DeviceSetRenderTarget(EGxBuffer buffer, CGxTex* gxTex, uint32_t plane);
     virtual void DeviceSaveDepthSurface();
     virtual void DeviceRestoreDepthSurface();
     virtual void DeviceResolveDepthBuffer(CGxTex* texture);
@@ -199,8 +199,8 @@ class CGxDevice {
     virtual void RemoveTextureRecreationCallback(GxDeviceCallback callback);
     virtual void AddStereoChangedCallback(GxDeviceCallback callback);
     virtual void RemoveStereoChangedCallback(GxDeviceCallback callback);
-    virtual void CapsWindowSize(CRect& rect) = 0;
-    virtual void CapsWindowSizeInScreenCoords(CRect& rect) = 0;
+    virtual void CapsWindowSize(CRect& dst) = 0;
+    virtual void CapsWindowSizeInScreenCoords(CRect& dst) = 0;
     virtual void LogCrashInfo(char* buffer, uint32_t size);
     virtual void ScenePresent();
     virtual void SceneClear(uint32_t mask, CImVector color);
@@ -213,8 +213,8 @@ class CGxDevice {
     virtual void PrimTexCoord(uint32_t tmu, const C2Vector& t);
     virtual void PrimNormal(const C3Vector& n);
     virtual void PrimColor(const CImVector& c);
-    virtual void PrimPointSize(float size);
-    virtual void PrimLineWidth(float width);
+    virtual void PrimPointSize(float s);
+    virtual void PrimLineWidth(float w);
     virtual void MasterEnableSet(EGxMasterEnables state, BOOL enable);
     virtual void PoolSizeSet(CGxPool* pool, uint32_t size) = 0;
     virtual void PoolDestroy(CGxPool* pool);
@@ -322,9 +322,9 @@ class CGxDevice {
     void InitLights();
     uint32_t ITexBitsSize(CGxTex* texId, uint32_t width, uint32_t height);
     void ITexWHDStartEnd(CGxTex* texId, uint32_t& width, uint32_t& height, uint32_t& baseMip, uint32_t& mipCount);
-    void Light(uint32_t index, CGxLight& light);
-    void LightEnable(uint32_t index, BOOL enable);
-    void LightSet(uint32_t index, const CGxLight& light, const C3Vector& pos);
+    void Light(uint32_t whichLight, CGxLight& lightInfo);
+    void LightEnable(uint32_t whichLight, BOOL enable);
+    void LightSet(uint32_t whichLight, const CGxLight& lightInfo, const C3Vector& cameraPos);
     int32_t MasterEnable(EGxMasterEnables state);
     uint32_t PrimCalcCount(EGxPrim primType, uint32_t indexCount);
     void PrimIndexPtr(CGxBuf* buf);
@@ -350,7 +350,7 @@ class CGxDevice {
     protected:
     void ClampRectToWindow(CiRect& rect);
     void IRsForceUpdate();
-    void IRsForceUpdate(EGxRenderState which);
+    void IRsForceUpdate(EGxRenderState ndx_);
     void IRsSync(BOOL force);
     const CRect& DeviceCurWindow();
     const CRect& DeviceDefWindow();

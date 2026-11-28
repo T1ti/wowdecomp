@@ -1647,7 +1647,7 @@ int32_t ForEveryRunOnceWTF::AppendFileName(OS_FILE_DATA& data, void* param) {
 
 // VERIFY: fedc85e6 manual
 // OFFSET: 0x00406510
-void ClientDestroyGame(int32_t charSelect, int32_t resumeGlue, int32_t worldLogin) {
+void ClientDestroyGame(int32_t charSelect, int32_t resumeGlue, int32_t loginError) {
     if (!s_gameInitialized) {
         return;
     }
@@ -1719,7 +1719,7 @@ void ClientDestroyGame(int32_t charSelect, int32_t resumeGlue, int32_t worldLogi
     if (resumeGlue) {
         CGlueMgr::Resume();
 
-        if (worldLogin) {
+        if (loginError) {
             CGlueMgr::m_idleState = IDLE_WORLD_LOGIN;
         }
 

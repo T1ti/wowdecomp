@@ -67,13 +67,13 @@ struct CGxFont : public TSLinkedNode<CGxFont> {
     int32_t CheckStringGlyphs(const char* string);
     void ClearGlyphs();
     float ComputeStep(uint32_t code, uint32_t nextCode);
-    float ComputeStepFixedWidth(uint32_t code, uint32_t nextCode);
+    float ComputeStepFixedWidth(uint32_t currentCode, uint32_t nextCode);
     float GetGlyphAdvance(uint32_t code);
     float GetGlyphBearing(const CHARCODEDESC* desc, bool scaled, float height) const;
     const char* GetName() const;
     uint32_t GetPixelSize() const;
     void HandleScreenSizeChange();
-    int32_t Initialize(const char* name, uint32_t fontFlags, float fontHeight);
+    int32_t Initialize(const char* name, uint32_t newFlags, float fontHeight);
     CHARCODEDESC* NewCodeDesc(uint32_t code);
     bool GetGlyphData(GLYPHBITMAPDATA* data, uint32_t code) const;
     void RegisterEvictNotice(uint32_t pageNumber);

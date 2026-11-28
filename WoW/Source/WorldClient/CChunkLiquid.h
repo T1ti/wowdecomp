@@ -69,7 +69,7 @@ class CChunkLiquid {
     void BuildIndices(uint16_t* indices, uint16_t baseVertex, CGxBatch* batch) const;
     void BuildVertices(const C44Matrix* transform, uint32_t stride, C3Vector** position, C3Vector** normal, uint32_t** color, C2Vector** texCoord1, C2Vector** texCoord0) const;
     void CreateVertXY();
-    void GetAaBox(CAaBox& box) const;
+    void GetAaBox(CAaBox& aaBox) const;
     bool GetHeight(const C2Vector& frac, const C2iVector& tile, float& height) const;
     CAaSphere* GetSphere();
     bool GetTileInfo(const C2iVector& pos, int32_t* type, int32_t* flag6, int32_t* flag7) const;

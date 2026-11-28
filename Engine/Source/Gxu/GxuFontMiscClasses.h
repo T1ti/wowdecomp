@@ -109,7 +109,7 @@ struct TEXTURECACHEROW {
     /* 0004 */ TSExplicitList<CHARCODEDESC, offsetof(CHARCODEDESC, textureRowLink)> m_glyphlist;
 
     TEXTURECACHEROW();
-    CHARCODEDESC* CreateNewDesc(GLYPHBITMAPDATA* data, uint32_t rowNumber, uint32_t glyphSide);
+    CHARCODEDESC* CreateNewDesc(GLYPHBITMAPDATA* data, uint32_t rowNumber, uint32_t glyphCellHeight);
     void EvictGlyph(CHARCODEDESC* desc);
 };
 
@@ -135,7 +135,7 @@ struct TEXTURECACHE {
         return this->m_texture ? TextureGetGxTex(this->m_texture, 1, nullptr) : nullptr;
     }
     void UpdateDirty();
-    static void TextureCallback(EGxTexCommand command, uint32_t w, uint32_t h, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
+    static void TextureCallback(EGxTexCommand command, uint32_t w, uint32_t h, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
     void PasteGlyphNonOutlinedAA(const GLYPHBITMAPDATA& data, uint16_t* dest);
     void PasteGlyphNonOutlinedMonochrome(const GLYPHBITMAPDATA& data, uint16_t* dest);
     void PasteGlyphOutlinedAA(const GLYPHBITMAPDATA& data, uint16_t* dest);

@@ -913,7 +913,7 @@ void CGUnit_C::PostAnimate(CGWorldFrame* worldFrame) {
 
 // VERIFY: ad7e4a0e manual
 // OFFSET: 0x00734390
-void CGUnit_C::UpdateDisplay(uint32_t time) {
+void CGUnit_C::UpdateDisplay(uint32_t now) {
     this->UpdateCritterDisplay();
 
     if ((this->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_BOUNDS_DIRTY) && this->GetObjectModel()->IsLoaded(0, 0)) {
@@ -925,7 +925,7 @@ void CGUnit_C::UpdateDisplay(uint32_t time) {
             this->ReleaseMissiles(this->m_animEventPosition);
         }
 
-        if (static_cast<int32_t>(time - this->m_lastMissileTime - 2000) >= 0) {
+        if (static_cast<int32_t>(now - this->m_lastMissileTime - 2000) >= 0) {
             C3Vector position(0.0f, 0.0f, 0.0f);
             position = this->GetMissileFirePosition();
             this->ReleaseMissiles(position);
@@ -960,7 +960,7 @@ void CGUnit_C::UpdateDisplay(uint32_t time) {
     }
 
     if (this->m_clientFlags & UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_LOW_HEALTH_BLOOD_POOL) {
-        this->HandleBloodPool(time);
+        this->HandleBloodPool(now);
     }
 
     World::TickObject(this->m_worldObject);
@@ -1501,7 +1501,7 @@ void CGUnit_C::ModelLoaded(CM2Model* model) {
 
 // VERIFY: 33d20e31 manual
 // OFFSET: 0x0073DAB0
-void CGUnit_C::PreAnimate(CGWorldFrame* frame) {
+void CGUnit_C::PreAnimate(CGWorldFrame* worldFrame) {
     uint32_t time = FrameTime::s_curTimeMs;
 
     if (this->m_vehiclePassenger) {
@@ -1550,7 +1550,7 @@ void CGUnit_C::PreAnimate(CGWorldFrame* frame) {
         this->m_proceduralFadeStart = 0;
     }
 
-    this->CGObject_C::PreAnimate(frame);
+    this->CGObject_C::PreAnimate(worldFrame);
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
     // Debug feature: DebugTargetPath (0.5.3 checked it in CGObject_C::PreAnimate, after the target selection circle).
@@ -2881,12 +2881,12 @@ uint32_t CGUnit_C::ChooseAnimation(uint32_t selectionMask, uint32_t* playbackFla
 
 // VERIFY: bb382509 manual
 // OFFSET: 0x0073AC30
-void CGUnit_C::UpdateBaseAnimation(uint32_t playbackFlags, int32_t selectionMask) {
+void CGUnit_C::UpdateBaseAnimation(uint32_t playbackFlags, int32_t flags) {
     if (this->m_worldModel && !this->m_worldModel->IsLoaded(0, 0)) {
         return;
     }
 
-    uint32_t anim = this->ChooseAnimation(selectionMask, &playbackFlags, nullptr);
+    uint32_t anim = this->ChooseAnimation(flags, &playbackFlags, nullptr);
 
     if (anim == ANIM_COUNT) {
         if (this->IsInVehicle()) {
@@ -9195,22 +9195,22 @@ bool CGUnit_C::ShouldKneelForLoot() const {
 
 // VERIFY: 1fe5076b manual
 // OFFSET: 0x0071A260
-void CGUnit_C::SetEmoteQueue(const QUESTGIVEREMOTENODE* nodes, uint32_t count) {
+void CGUnit_C::SetEmoteQueue(const QUESTGIVEREMOTENODE* list, uint32_t num) {
     this->m_emoteQueue[0].emoteID = -1;
 
-    if (!count) {
+    if (!num) {
         return;
     }
 
     uint32_t queued = 0;
 
-    for (uint32_t i = 0; i < count; i++) {
-        if (nodes[i].emoteID) {
-            EmotesRec* emote = g_emotesDB.GetRecord(nodes[i].emoteID);
+    for (uint32_t i = 0; i < num; i++) {
+        if (list[i].emoteID) {
+            EmotesRec* emote = g_emotesDB.GetRecord(list[i].emoteID);
 
             if (emote && emote->m_emoteSpecProc == EMOTESPECPROC_NONE) {
-                this->m_emoteQueue[queued].delay = nodes[i].delay;
-                this->m_emoteQueue[queued].emoteID = nodes[i].emoteID;
+                this->m_emoteQueue[queued].delay = list[i].delay;
+                this->m_emoteQueue[queued].emoteID = list[i].emoteID;
                 queued++;
             }
         }
@@ -12335,22 +12335,22 @@ BOOL Packet_MSG_MOVE_TIME_SKIPPED(void* param, NETMESSAGE msgId, uint32_t time, 
 
 // VERIFY: 28b98c1d auto
 // OFFSET: 0x00718890
-int32_t CGUnit_C::OnTurnStart(uint32_t time, const CMovementStatus& status, int32_t left) {
+int32_t CGUnit_C::OnTurnStart(uint32_t eventTime, const CMovementStatus& update, int32_t left) {
     if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) {
         return 0;
     }
 
-    return this->m_movementData.OnTurnStart(time, status, left);
+    return this->m_movementData.OnTurnStart(eventTime, update, left);
 }
 
 // VERIFY: 8ad39cf4 auto
 // OFFSET: 0x007188C0
-int32_t CGUnit_C::OnPitchStart(uint32_t time, const CMovementStatus& status, int32_t up) {
+int32_t CGUnit_C::OnPitchStart(uint32_t eventTime, const CMovementStatus& update, int32_t up) {
     if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) {
         return 0;
     }
 
-    return this->m_movementData.OnPitchStart(time, status, up);
+    return this->m_movementData.OnPitchStart(eventTime, update, up);
 }
 
 // VERIFY: 12d095c0 auto
@@ -12387,7 +12387,7 @@ int32_t CGUnit_C::OnKnockBack(uint32_t time, const CMovementStatus& status, CDat
 
 // VERIFY: b95a85e3 auto
 // OFFSET: 0x00740D30
-int32_t CGUnit_C::OnMoveEvent(NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
+int32_t CGUnit_C::OnMoveEvent(NETMESSAGE msgId, uint32_t eventTime, CDataStore* msg) {
     CMovementStatus status;
     *msg >> status;
     uint32_t now = OsGetAsyncTimeMs();
@@ -13283,8 +13283,8 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
 
 // VERIFY: c47943c5 auto
 // OFFSET: 0x00724E70
-int32_t CGUnit_C::SendMovementUpdate(uint32_t msgId) {
-    return this->SendMovementUpdate(MovementGetIdleTime(), msgId, 0.0f, 0, 0, 0xFF);
+int32_t CGUnit_C::SendMovementUpdate(uint32_t messageId) {
+    return this->SendMovementUpdate(MovementGetIdleTime(), messageId, 0.0f, 0, 0, 0xFF);
 }
 
 // VERIFY: 7db16a4b manual
@@ -17524,11 +17524,11 @@ bool CGUnit_C::CheckShapeshiftRules(const SpellRec* spell, int32_t* reason) {
 
 // VERIFY: b86e26b0 manual
 // OFFSET: 0x007191A0
-void CGUnit_C::AddWorldXPGainText(int32_t amount) {
+void CGUnit_C::AddWorldXPGainText(int32_t xpGain) {
     char text[64] = {};
     char label[64];
     SStrCopy(label, FrameScript_GetText("XP", -1, GENDER_NOT_APPLICABLE), sizeof(label));
-    SStrPrintf(text, sizeof(text), "%s: %d", label, amount);
+    SStrPrintf(text, sizeof(text), "%s: %d", label, xpGain);
     PlayerNameCreateText(this->m_nameDesc, WT_XPGAIN, text, nullptr, nullptr);
 }
 
@@ -18079,7 +18079,7 @@ void CGUnit_C::OnLevelChange() {
 
 // VERIFY: 0e2e20d4 manual
 // OFFSET: 0x00720220
-void CGUnit_C::HandleBloodPool(uint32_t time) {
+void CGUnit_C::HandleBloodPool(uint32_t currentTime) {
     if (!this->m_bloodRec) {
         return;
     }
@@ -18088,11 +18088,11 @@ void CGUnit_C::HandleBloodPool(uint32_t time) {
         return;
     }
 
-    if (static_cast<int32_t>(time - this->m_nextBloodPoolTime) < 0) {
+    if (static_cast<int32_t>(currentTime - this->m_nextBloodPoolTime) < 0) {
         return;
     }
 
-    this->m_nextBloodPoolTime = CRandom::dice_(3000, g_rndSeed) + time + 2000;
+    this->m_nextBloodPoolTime = CRandom::dice_(3000, g_rndSeed) + currentTime + 2000;
     CRandom::sfloat_(g_rndSeed);
     CRandom::sfloat_(g_rndSeed);
 }
@@ -21383,7 +21383,7 @@ void CGUnit_C::HandlePendingTrackEvents() {
 
 // VERIFY: 0f2f9494 manual
 // OFFSET: 0x0073D940
-void CGUnit_C::DestroyUnitMount(int32_t updateCollisionBox) {
+void CGUnit_C::DestroyUnitMount(int32_t doNotUpdateAnim) {
     if (!this->m_mountModel) {
         return;
     }
@@ -21419,7 +21419,7 @@ void CGUnit_C::DestroyUnitMount(int32_t updateCollisionBox) {
 
     this->PlayDismountSound();
 
-    if (updateCollisionBox) {
+    if (doNotUpdateAnim) {
         this->UpdateUnitCollisionBox(1, 0);
     }
 
@@ -22233,9 +22233,9 @@ BOOL Packet_SMSG_PRE_RESURRECT(void* param, NETMESSAGE msgId, uint32_t time, CDa
 
 // VERIFY: 6511af3b manual
 // OFFSET: 0x0071A0B0
-void CGUnit_C::NPCFlagChanged(uint32_t oldFlags) {
+void CGUnit_C::NPCFlagChanged(uint32_t oldNPCFlags) {
     uint32_t npcFlags = this->m_unit->unitNpcFlags;
-    uint32_t changedNpcFlags = oldFlags ^ npcFlags;
+    uint32_t changedNpcFlags = oldNPCFlags ^ npcFlags;
 
     if ((changedNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_GOSSIP) && !(npcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_GOSSIP) && CGGossipInfo::s_gossip == this->m_obj->m_guid) {
         CGGossipInfo::SetGossip(WOWGUID());

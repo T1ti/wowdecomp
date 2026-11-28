@@ -6,10 +6,10 @@
 
 // VERIFY: 55df08d6 auto
 // OFFSET: 0x004697E0
-void WowConnectionNet::PlatformChangeState(WowConnection* connection, WOW_CONN_STATE state) {
+void WowConnectionNet::PlatformChangeState(WowConnection* conn, WOW_CONN_STATE oldState) {
     long networkEvents = 0;
 
-    switch (connection->m_connState) {
+    switch (conn->m_connState) {
         case WOWC_CONNECTING:
             networkEvents = FD_CONNECT | FD_CLOSE | FD_WRITE;
             break;
@@ -19,12 +19,12 @@ void WowConnectionNet::PlatformChangeState(WowConnection* connection, WOW_CONN_S
             break;
 
         case WOWC_CONNECTED:
-            networkEvents = connection->m_sendList.Head() || connection->m_notifyWriteReady ? FD_READ | FD_WRITE | FD_CLOSE : FD_READ | FD_CLOSE;
+            networkEvents = conn->m_sendList.Head() || conn->m_notifyWriteReady ? FD_READ | FD_WRITE | FD_CLOSE : FD_READ | FD_CLOSE;
             break;
     }
 
-    if (connection->m_event && connection->m_sock >= 0) {
-        WSAEventSelect(connection->m_sock, connection->m_event, networkEvents);
+    if (conn->m_event && conn->m_sock >= 0) {
+        WSAEventSelect(conn->m_sock, conn->m_event, networkEvents);
     }
 
     SetEvent(this->m_event);
@@ -151,10 +151,10 @@ void WowConnectionNet::PlatformInit(bool useEngine) {
 
 // VERIFY: a9bf6993 auto
 // OFFSET: 0x00469740
-void WowConnectionNet::PlatformDestruct(WowConnection* connection) {
-    if (connection->m_event) {
-        WSACloseEvent(connection->m_event);
-        connection->m_event = nullptr;
+void WowConnectionNet::PlatformDestruct(WowConnection* conn) {
+    if (conn->m_event) {
+        WSACloseEvent(conn->m_event);
+        conn->m_event = nullptr;
     }
 }
 
@@ -166,20 +166,20 @@ void WowConnectionNet::PlatformWorkerReady() {
 
 // VERIFY: 20a6eddf auto
 // OFFSET: 0x00469780
-void WowConnectionNet::PlatformAdd(WowConnection* connection) {
-    if (!connection->m_event) {
-        connection->m_event = WSACreateEvent();
+void WowConnectionNet::PlatformAdd(WowConnection* conn) {
+    if (!conn->m_event) {
+        conn->m_event = WSACreateEvent();
     }
 
     BOOL noDelay = TRUE;
-    setsockopt(connection->m_sock, IPPROTO_TCP, TCP_NODELAY, reinterpret_cast<const char*>(&noDelay), sizeof(noDelay));
+    setsockopt(conn->m_sock, IPPROTO_TCP, TCP_NODELAY, reinterpret_cast<const char*>(&noDelay), sizeof(noDelay));
 
     SetEvent(this->m_event);
 }
 
 // VERIFY: 0881760b auto
 // OFFSET: 0x004697D0
-void WowConnectionNet::PlatformRemove(WowConnection* connection) {
+void WowConnectionNet::PlatformRemove(WowConnection* conn) {
     SetEvent(this->m_event);
 }
 

@@ -237,7 +237,7 @@ class CGMinimapFrame : public CSimpleFrame {
     void UpdateRotation(float facing);
 
     private:
-    static void MinimapTextureCallback(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t depth, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
+    static void MinimapTextureCallback(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
     void RenderInside(float scale, const C2Vector* center, const CImVector* color);
     static void RenderInsideTexture(const CImVector* color);
     static void RenderInsideSortQuads(MINIMAPTILE** head);

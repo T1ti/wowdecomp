@@ -135,7 +135,7 @@ class CSimpleMessageScrollFrame : public CSimpleHyperlinkedFrame, public CSimple
     protected:
     void RefreshMessages();
     void ScrollMessages(int32_t scroll);
-    void UpdateNode(CSimpleMessageScrollFrameDisplayNode* node, CSimpleMessageScrollFrameLine* line, int32_t reset);
+    void UpdateNode(CSimpleMessageScrollFrameDisplayNode* node, CSimpleMessageScrollFrameLine* line, int32_t resetTimers);
 };
 
 #endif

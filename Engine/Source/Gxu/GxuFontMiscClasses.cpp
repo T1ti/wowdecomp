@@ -442,7 +442,7 @@ void TEXTURECACHEROW::EvictGlyph(CHARCODEDESC* desc) {
 
 // VERIFY: 2ccd62da manual
 // OFFSET: 0x006C5120
-CHARCODEDESC* TEXTURECACHEROW::CreateNewDesc(GLYPHBITMAPDATA* data, uint32_t rowNumber, uint32_t glyphSide) {
+CHARCODEDESC* TEXTURECACHEROW::CreateNewDesc(GLYPHBITMAPDATA* data, uint32_t rowNumber, uint32_t glyphCellHeight) {
     STORM_ASSERT(data);
 
     uint32_t glyphWidth = data->m_glyphCellWidth;
@@ -463,7 +463,7 @@ CHARCODEDESC* TEXTURECACHEROW::CreateNewDesc(GLYPHBITMAPDATA* data, uint32_t row
         desc->glyphEndPixel = glyphWidth - 1;
         desc->rowNumber = rowNumber;
         desc->bitmapData.CopyFrom(data);
-        desc->GenerateTextureCoords(rowNumber, glyphSide);
+        desc->GenerateTextureCoords(rowNumber, glyphCellHeight);
 
         return desc;
     }
@@ -478,7 +478,7 @@ CHARCODEDESC* TEXTURECACHEROW::CreateNewDesc(GLYPHBITMAPDATA* data, uint32_t row
         desc->glyphStartPixel = desc->glyphEndPixel - glyphWidth + 1;
         desc->rowNumber = rowNumber;
         desc->bitmapData.CopyFrom(data);
-        desc->GenerateTextureCoords(rowNumber, glyphSide);
+        desc->GenerateTextureCoords(rowNumber, glyphCellHeight);
 
         CHARCODEDESC* first = this->m_glyphlist.Head();
         this->widestFreeSlot = first ? first->GapToPrevious() : 0;
@@ -512,7 +512,7 @@ CHARCODEDESC* TEXTURECACHEROW::CreateNewDesc(GLYPHBITMAPDATA* data, uint32_t row
             desc->glyphEndPixel = glyph->glyphEndPixel + glyphWidth;
             desc->rowNumber = rowNumber;
             desc->bitmapData.CopyFrom(data);
-            desc->GenerateTextureCoords(rowNumber, glyphSide);
+            desc->GenerateTextureCoords(rowNumber, glyphCellHeight);
             inserted = 1;
             next = desc;
         } else if (!next) {

@@ -17,15 +17,15 @@ SRP6_Random::SRP6_Random(const void* seed, uint32_t seedLength) {
 
 // VERIFY: 9c44517b auto
 // OFFSET: 0x009A89F0
-void SRP6_Random::GenerateRandomBytes(uint8_t* data, uint32_t length) {
-    if (!length) {
+void SRP6_Random::GenerateRandomBytes(uint8_t* data, uint32_t size) {
+    if (!size) {
         return;
     }
 
-    while (length > this->m_inpool) {
+    while (size > this->m_inpool) {
         memcpy(data, &this->m_randpool[sizeof(this->m_randpool) - this->m_inpool], this->m_inpool);
         data += this->m_inpool;
-        length -= this->m_inpool;
+        size -= this->m_inpool;
 
         SHA1_CONTEXT context;
         SHA1_Init(&context);
@@ -37,8 +37,8 @@ void SRP6_Random::GenerateRandomBytes(uint8_t* data, uint32_t length) {
         this->m_inpool = sizeof(this->m_randpool);
     }
 
-    if (length) {
-        memcpy(data, &this->m_randpool[sizeof(this->m_randpool) - this->m_inpool], length);
-        this->m_inpool -= length;
+    if (size) {
+        memcpy(data, &this->m_randpool[sizeof(this->m_randpool) - this->m_inpool], size);
+        this->m_inpool -= size;
     }
 }

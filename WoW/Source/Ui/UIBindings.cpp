@@ -344,58 +344,58 @@ void OVERRIDEKEYBINDING::SetOverrideBinding(void* owner, int32_t priority, const
 
 // VERIFY: 124eeff1 manual
 // OFFSET: 0x0055D990
-int32_t CGUIBindings::AddMetaPrefix(uint32_t modifiers, char*& binding, int32_t& maxLength) {
+int32_t CGUIBindings::AddMetaPrefix(uint32_t modifiers, char*& binding, int32_t& maxLen) {
     if ((modifiers & META_KEY_ALT) == META_KEY_ALT) {
-        SStrCopy(binding, "ALT-", maxLength);
+        SStrCopy(binding, "ALT-", maxLen);
         binding += 4;
-        maxLength -= 4;
+        maxLen -= 4;
     } else if (modifiers & META_KEY_LALT) {
-        SStrCopy(binding, "LALT-", maxLength);
+        SStrCopy(binding, "LALT-", maxLen);
         binding += 5;
-        maxLength -= 5;
+        maxLen -= 5;
     } else if (modifiers & META_KEY_RALT) {
-        SStrCopy(binding, "RALT-", maxLength);
+        SStrCopy(binding, "RALT-", maxLen);
         binding += 5;
-        maxLength -= 5;
+        maxLen -= 5;
     }
 
-    if (maxLength < 0) {
+    if (maxLen < 0) {
         return 0;
     }
 
     if ((modifiers & META_KEY_CONTROL) == META_KEY_CONTROL) {
-        SStrCopy(binding, "CTRL-", maxLength);
+        SStrCopy(binding, "CTRL-", maxLen);
         binding += 5;
-        maxLength -= 5;
+        maxLen -= 5;
     } else if (modifiers & META_KEY_LCONTROL) {
-        SStrCopy(binding, "LCTRL-", maxLength);
+        SStrCopy(binding, "LCTRL-", maxLen);
         binding += 6;
-        maxLength -= 6;
+        maxLen -= 6;
     } else if (modifiers & META_KEY_RCONTROL) {
-        SStrCopy(binding, "RCTRL-", maxLength);
+        SStrCopy(binding, "RCTRL-", maxLen);
         binding += 6;
-        maxLength -= 6;
+        maxLen -= 6;
     }
 
-    if (maxLength < 0) {
+    if (maxLen < 0) {
         return 0;
     }
 
     if ((modifiers & META_KEY_SHIFT) == META_KEY_SHIFT) {
-        SStrCopy(binding, "SHIFT-", maxLength);
+        SStrCopy(binding, "SHIFT-", maxLen);
         binding += 6;
-        maxLength -= 6;
+        maxLen -= 6;
     } else if (modifiers & META_KEY_LSHIFT) {
-        SStrCopy(binding, "LSHIFT-", maxLength);
+        SStrCopy(binding, "LSHIFT-", maxLen);
         binding += 7;
-        maxLength -= 7;
+        maxLen -= 7;
     } else if (modifiers & META_KEY_RSHIFT) {
-        SStrCopy(binding, "RSHIFT-", maxLength);
+        SStrCopy(binding, "RSHIFT-", maxLen);
         binding += 7;
-        maxLength -= 7;
+        maxLen -= 7;
     }
 
-    return maxLength >= 0;
+    return maxLen >= 0;
 }
 
 // VERIFY: ab10c553 auto
@@ -454,7 +454,7 @@ void CGUIBindings::Initialize() {
 
 // VERIFY: d92b1b48 auto
 // OFFSET: 0x0055E2C0
-char* CGUIBindings::KeyEventToString(const CKeyEvent& evt, char* binding, int32_t maxLength) {
+char* CGUIBindings::KeyEventToString(const CKeyEvent& evt, char* binding, int32_t maxLen) {
     uint32_t modifiers = evt.m_data.metaKeyState;
     KEY key = evt.m_data.key;
     char* result = binding;
@@ -467,13 +467,13 @@ char* CGUIBindings::KeyEventToString(const CKeyEvent& evt, char* binding, int32_
         modifiers &= ~(1 << key);
     }
 
-    if (!CGUIBindings::AddMetaPrefix(modifiers, binding, maxLength)) {
+    if (!CGUIBindings::AddMetaPrefix(modifiers, binding, maxLen)) {
         return nullptr;
     }
 
     const char* name = GetKeyName(key);
 
-    if (!name || !*name || static_cast<int32_t>(SStrLen(name)) >= maxLength) {
+    if (!name || !*name || static_cast<int32_t>(SStrLen(name)) >= maxLen) {
         return nullptr;
     }
 
@@ -601,25 +601,25 @@ void CGUIBindings::LoadBindingsCallback(HOSFILE localFile, HOSFILE file, void* p
 
 // VERIFY: 05b9e548 auto
 // OFFSET: 0x0055E340
-char* CGUIBindings::MouseEventToString(const CMouseEvent& evt, char* string, int32_t maxLength) {
+char* CGUIBindings::MouseEventToString(const CMouseEvent& evt, char* string, int32_t maxLen) {
     char* result = string;
 
-    if (!CGUIBindings::AddMetaPrefix(evt.m_data.m_metaKeyState, string, maxLength)) {
+    if (!CGUIBindings::AddMetaPrefix(evt.m_data.m_metaKeyState, string, maxLen)) {
         return nullptr;
     }
 
     if (evt.id == EVENT_MOUSE_DOWN || evt.id == EVENT_MOUSE_UP) {
         switch (evt.m_data.m_button) {
             case MOUSE_BUTTON_LEFT:
-                SStrCopy(string, "BUTTON1", maxLength);
+                SStrCopy(string, "BUTTON1", maxLen);
                 return result;
 
             case MOUSE_BUTTON_MIDDLE:
-                SStrCopy(string, "BUTTON3", maxLength);
+                SStrCopy(string, "BUTTON3", maxLen);
                 return result;
 
             case MOUSE_BUTTON_RIGHT:
-                SStrCopy(string, "BUTTON2", maxLength);
+                SStrCopy(string, "BUTTON2", maxLen);
                 return result;
 
             default:
@@ -628,7 +628,7 @@ char* CGUIBindings::MouseEventToString(const CMouseEvent& evt, char* string, int
 
                 for (int32_t i = 4; i < 32; i++) {
                     if (evt.m_data.m_button == (1u << (i - 1))) {
-                        SStrPrintf(string, maxLength, "BUTTON%d", i);
+                        SStrPrintf(string, maxLen, "BUTTON%d", i);
                         break;
                     }
                 }
@@ -640,9 +640,9 @@ char* CGUIBindings::MouseEventToString(const CMouseEvent& evt, char* string, int
 
     if (evt.id == EVENT_MOUSE_WHEEL) {
         if (static_cast<int32_t>(evt.m_data.m_wheelAmount) < 0) {
-            SStrCopy(string, "MOUSEWHEELDOWN", maxLength);
+            SStrCopy(string, "MOUSEWHEELDOWN", maxLen);
         } else {
-            SStrCopy(string, "MOUSEWHEELUP", maxLength);
+            SStrCopy(string, "MOUSEWHEELUP", maxLen);
         }
 
         return result;

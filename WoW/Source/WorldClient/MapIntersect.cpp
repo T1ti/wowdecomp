@@ -156,17 +156,17 @@ void CMap::VectorIntersectSY(CiRect& rect) {
 
 // VERIFY: 6d1fef26 manual
 // OFFSET: 0x007A2230
-void CMap::VectorIntersectDX(C3Vector& start, C3Vector& end, CiRect& cells) {
-    int32_t y = cells.minY;
+void CMap::VectorIntersectDX(C3Vector& start, C3Vector& end, CiRect& sRect) {
+    int32_t y = sRect.minY;
     float slope = (end.y - start.y) / (end.x - start.x);
-    int32_t x = cells.minX;
+    int32_t x = sRect.minX;
     float intercept = start.y - start.x * slope;
 
     int32_t next;
     int32_t step;
 
-    if (cells.maxX <= x) {
-        next = cells.minX;
+    if (sRect.maxX <= x) {
+        next = sRect.minX;
         step = -1;
     } else {
         next = x + 1;
@@ -177,7 +177,7 @@ void CMap::VectorIntersectDX(C3Vector& start, C3Vector& end, CiRect& cells) {
 
     CMap::AddCollideCell(x, y);
 
-    while (x != cells.maxX + step) {
+    while (x != sRect.maxX + step) {
         if (CMap::cCount >= CMap::COLLIDE_LIST_SIZE - 4) {
             return;
         }
@@ -196,25 +196,25 @@ void CMap::VectorIntersectDX(C3Vector& start, C3Vector& end, CiRect& cells) {
         y = edgeY;
     }
 
-    if (y != cells.maxY) {
-        CMap::AddCollideCell(cells.maxX, cells.maxY);
+    if (y != sRect.maxY) {
+        CMap::AddCollideCell(sRect.maxX, sRect.maxY);
     }
 }
 
 // VERIFY: 6264b08b manual
 // OFFSET: 0x007A23E0
-void CMap::VectorIntersectDY(C3Vector& start, C3Vector& end, CiRect& cells) {
+void CMap::VectorIntersectDY(C3Vector& start, C3Vector& end, CiRect& sRect) {
     float slope = (end.y - start.y) / (end.x - start.x);
-    int32_t x = cells.minX;
-    int32_t y = cells.minY;
+    int32_t x = sRect.minX;
+    int32_t y = sRect.minY;
     float intercept = start.y - start.x * slope;
     float invSlope = 1.0f / slope;
 
     int32_t next;
     int32_t step;
 
-    if (cells.maxY <= cells.minY) {
-        next = cells.minY;
+    if (sRect.maxY <= sRect.minY) {
+        next = sRect.minY;
         step = -1;
     } else {
         next = y + 1;
@@ -223,9 +223,9 @@ void CMap::VectorIntersectDY(C3Vector& start, C3Vector& end, CiRect& cells) {
 
     float edge = next * SMOLTILE_SIZE;
 
-    CMap::AddCollideCell(cells.minX, cells.minY);
+    CMap::AddCollideCell(sRect.minX, sRect.minY);
 
-    while (y != cells.maxY + step) {
+    while (y != sRect.maxY + step) {
         if (CMap::cCount >= CMap::COLLIDE_LIST_SIZE - 4) {
             return;
         }
@@ -244,8 +244,8 @@ void CMap::VectorIntersectDY(C3Vector& start, C3Vector& end, CiRect& cells) {
         x = edgeX;
     }
 
-    if (x != cells.maxX) {
-        CMap::AddCollideCell(cells.maxX, cells.maxY);
+    if (x != sRect.maxX) {
+        CMap::AddCollideCell(sRect.maxX, sRect.maxY);
     }
 }
 
@@ -874,7 +874,7 @@ bool CMap::VectorIntersectSubChunkList(C3Vector* start, C3Vector* end, float* di
 
 // VERIFY: 2f69e7ee auto
 // OFFSET: 0x007A39F0
-bool CMap::VectorIntersectTerrain(C3Vector* start, C3Vector* end, float* distance, uint32_t flags, CMapChunk** hitChunk) {
+bool CMap::VectorIntersectTerrain(C3Vector* start, C3Vector* end, float* t, uint32_t queryFlags, CMapChunk** chunk) {
     float startX = -(start->y - HALF_WORLD_SIZE);
     float startY = -(start->x - HALF_WORLD_SIZE);
     float endX = -(end->y - HALF_WORLD_SIZE);
@@ -906,7 +906,7 @@ bool CMap::VectorIntersectTerrain(C3Vector* start, C3Vector* end, float* distanc
         }
     }
 
-    return CMap::VectorIntersectSubChunkList(start, end, distance, flags, hitChunk);
+    return CMap::VectorIntersectSubChunkList(start, end, t, queryFlags, chunk);
 }
 
 // VERIFY: b625f45f manual

@@ -142,7 +142,7 @@ C3Vector LightningObject::GetImpactPosition(CGUnit_C* unit, uint32_t spellId) {
 
 // VERIFY: 9da237e2 manual
 // OFFSET: 0x007FAE90
-bool LightningObject::Tick(uint32_t time) {
+bool LightningObject::Tick(uint32_t currentTime) {
     for (uint32_t i = 0; i < this->bolts.Count(); i++) {
         Bolt& bolt = this->bolts[i];
 
@@ -155,7 +155,7 @@ bool LightningObject::Tick(uint32_t time) {
         CGUnit_C* sourceUnit = source && (source->m_obj->m_type & TYPE_UNIT) ? static_cast<CGUnit_C*>(source) : nullptr;
         CGUnit_C* targetUnit = target && (target->m_obj->m_type & TYPE_UNIT) ? static_cast<CGUnit_C*>(target) : nullptr;
 
-        if ((this->flags & LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT) || (time >= bolt.startTime && time < bolt.endTime)) {
+        if ((this->flags & LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT) || (currentTime >= bolt.startTime && currentTime < bolt.endTime)) {
             C3Vector sourcePos(0.0f, 0.0f, 0.0f);
 
             if (sourceUnit) {
@@ -206,13 +206,13 @@ bool LightningObject::Tick(uint32_t time) {
             }
         }
 
-        if (!(this->flags & LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT) && time >= bolt.endTime && bolt.lightning != 0xFFFFFFFF) {
+        if (!(this->flags & LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT) && currentTime >= bolt.endTime && bolt.lightning != 0xFFFFFFFF) {
             s_lightningManager->Remove(bolt.lightning);
             bolt.lightning = 0xFFFFFFFF;
         }
     }
 
-    return (this->flags & LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT) || time < this->endTime;
+    return (this->flags & LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT) || currentTime < this->endTime;
 }
 
 // VERIFY: a8f49189 manual

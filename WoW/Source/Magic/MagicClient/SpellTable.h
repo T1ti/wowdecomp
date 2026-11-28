@@ -44,7 +44,7 @@ bool SpellTableMatchRaceClass(int32_t race, int32_t classId, int32_t raceMask, i
 SkillLineAbilityRec* SpellTableLookupPetAbility(int32_t skillLine, int32_t spellId);
 bool SpellTableGetSkillLineLinkInfo(int32_t skillLine, const SkillLineAbilityRec*& ability, uint32_t& count);
 const SkillRaceClassInfoRec* SpellTableLookupInfo(int32_t race, int32_t classId, int32_t skillId);
-SkillLineAbilityRec* SpellTableLookupAbility(int32_t race, int32_t classId, int32_t spellId);
+SkillLineAbilityRec* SpellTableLookupAbility(int32_t race, int32_t classId, int32_t spellID);
 int32_t GetSkillTierCost(const SkillRaceClassInfoRec* info, uint32_t step);
 
 #endif

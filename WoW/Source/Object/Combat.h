@@ -13,7 +13,7 @@ class CCombat {
     /* 0000 */ WOWGUID m_attacking;
 
     void SetAttacking(WOWGUID guid);
-    void SetClientInitData(const CClientObjCreate& create);
+    void SetClientInitData(const CClientObjCreate& init);
 };
 
 class CCombatClient : public CCombat {

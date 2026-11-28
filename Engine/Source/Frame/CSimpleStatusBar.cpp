@@ -124,7 +124,7 @@ void CSimpleStatusBar::UnregisterRegion(CSimpleRegion* region) {
 
 // VERIFY: 19c7ecf8 auto
 // OFFSET: 0x00961720
-void CSimpleStatusBar::SetBarTexture(CSimpleTexture* texture, uint32_t drawLayer) {
+void CSimpleStatusBar::SetBarTexture(CSimpleTexture* texture, uint32_t layer) {
     if (texture == this->m_barTexture) {
         return;
     }
@@ -134,7 +134,7 @@ void CSimpleStatusBar::SetBarTexture(CSimpleTexture* texture, uint32_t drawLayer
     }
 
     if (texture) {
-        texture->SetFrame(this, drawLayer, 1);
+        texture->SetFrame(this, layer, 1);
         texture->SetPoint(FRAMEPOINT_BOTTOMLEFT, this, FRAMEPOINT_BOTTOMLEFT, 0.0f, 0.0f, 1);
         texture->SetPoint(FRAMEPOINT_BOTTOMRIGHT, this, FRAMEPOINT_BOTTOMRIGHT, 0.0f, 0.0f, 1);
         texture->SetPoint(FRAMEPOINT_TOPLEFT, this, FRAMEPOINT_TOPLEFT, 0.0f, 0.0f, 1);
@@ -250,19 +250,19 @@ CSimpleStatusBar::CSimpleStatusBar(CSimpleFrame* parent) : CSimpleFrame(parent) 
 
 // VERIFY: d7ce03a7 auto
 // OFFSET: 0x00961AC0
-int32_t CSimpleStatusBar::SetBarTexture(const char* fileName, uint32_t drawLayer) {
+int32_t CSimpleStatusBar::SetBarTexture(const char* texFile, uint32_t layer) {
     CSimpleTexture* texture = this->m_barTexture;
 
     if (texture) {
-        texture->SetTexture(fileName, (texture->m_textureFlags & CSimpleTexture::TEXTURE_FLAGS::FLAG_HORIZ_TILE) != 0, (texture->m_textureFlags & CSimpleTexture::TEXTURE_FLAGS::FLAG_VERT_TILE) != 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
-        this->SetBarTexture(texture, drawLayer);
+        texture->SetTexture(texFile, (texture->m_textureFlags & CSimpleTexture::TEXTURE_FLAGS::FLAG_HORIZ_TILE) != 0, (texture->m_textureFlags & CSimpleTexture::TEXTURE_FLAGS::FLAG_VERT_TILE) != 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
+        this->SetBarTexture(texture, layer);
         return 1;
     }
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
     texture = data ? new (data) CSimpleTexture(nullptr, 2, 1) : nullptr;
 
-    if (!texture->SetTexture(fileName, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
+    if (!texture->SetTexture(texFile, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
         if (texture) {
             delete texture;
         }
@@ -270,7 +270,7 @@ int32_t CSimpleStatusBar::SetBarTexture(const char* fileName, uint32_t drawLayer
         return 0;
     }
 
-    this->SetBarTexture(texture, drawLayer);
+    this->SetBarTexture(texture, layer);
     return 1;
 }
 

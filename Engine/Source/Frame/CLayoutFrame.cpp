@@ -319,7 +319,7 @@ void CLayoutFrame::ProtectFramepoints(uint32_t flag) {
 
 // VERIFY: 88709e27 auto
 // OFFSET: 0x004891D0
-BOOL CLayoutFrame::IsResizeDependency(CLayoutFrame* frame) {
+BOOL CLayoutFrame::IsResizeDependency(CLayoutFrame* pNewDependentFrame) {
     CLayoutFrame* checked = nullptr;
 
     for (int32_t i = 0; i < FRAMEPOINT_NUMPOINTS; i++) {
@@ -335,7 +335,7 @@ BOOL CLayoutFrame::IsResizeDependency(CLayoutFrame* frame) {
             continue;
         }
 
-        if (relative == frame || relative->IsResizeDependency(frame)) {
+        if (relative == pNewDependentFrame || relative->IsResizeDependency(pNewDependentFrame)) {
             return 1;
         }
 
@@ -359,8 +359,8 @@ int32_t CLayoutFrame::GetRect(CRect* rect) {
 
 // VERIFY: 9bc456e9 auto
 // OFFSET: 0x00489270
-int32_t CLayoutFrame::PtInFrameRect(const C2Vector& point) {
-    return (this->m_layoutFlags & LayoutFlags::LAYOUT_RECT_VALID) && this->m_rect.IsPointInside(point);
+int32_t CLayoutFrame::PtInFrameRect(const C2Vector& pt) {
+    return (this->m_layoutFlags & LayoutFlags::LAYOUT_RECT_VALID) && this->m_rect.IsPointInside(pt);
 }
 
 // VERIFY: 879cc61f auto
@@ -951,8 +951,8 @@ void CLayoutFrame::SetAllPoints(CLayoutFrame* relative, int32_t doResize) {
 
 // VERIFY: 155a7ca0 manual
 // OFFSET: 0x0048A520
-void CLayoutFrame::SetDeferredResize(BOOL deferred) {
-    if (deferred) {
+void CLayoutFrame::SetDeferredResize(BOOL enable) {
+    if (enable) {
         this->m_layoutFlags |= LayoutFlags::LAYOUT_DEFERRED_RESIZE;
 
         if (this->m_resizeLink.IsLinked()) {

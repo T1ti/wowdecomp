@@ -27,7 +27,7 @@ class CDetailDoodad {
     static void CreateAlphaRampTexture(const void*& texels);
     static void DestroyModels();
     static void InitializeShaderConstants();
-    static void UpdateAlphaRampTexture(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
+    static void UpdateAlphaRampTexture(EGxTexCommand command, uint32_t width, uint32_t h, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
     static void SetPixelShader(uint32_t shadow);
 
     static int32_t s_bUseShaders;

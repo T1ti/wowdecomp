@@ -140,8 +140,8 @@ uint32_t GxVertexSize(EGxVertexBufferFormat format) {
 
 // VERIFY: f1ff254c auto
 // OFFSET: 0x006811F0
-int32_t GxAdapterID(uint16_t& vendorID, uint16_t& deviceID, uint32_t& driverVersionHi, uint32_t& driverVersionLo) {
-    return CGxDevice::DeviceAdapterID(vendorID, deviceID, driverVersionHi, driverVersionLo);
+int32_t GxAdapterID(uint16_t& vendorID, uint16_t& deviceID, uint32_t& driverVersionHi, uint32_t& driverVersionLow) {
+    return CGxDevice::DeviceAdapterID(vendorID, deviceID, driverVersionHi, driverVersionLow);
 }
 
 // VERIFY: d8dc86c0 auto

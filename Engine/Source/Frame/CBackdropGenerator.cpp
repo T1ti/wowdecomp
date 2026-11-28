@@ -303,8 +303,8 @@ CBackdropGenerator::CBackdropGenerator() {
 
 // VERIFY: 37f5488d manual
 // OFFSET: 0x004A2E00
-void CBackdropGenerator::SetOutput(CSimpleFrame* frame) {
-    if (!frame) {
+void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
+    if (!output) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return;
     }
@@ -313,25 +313,25 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* frame) {
 
     if (this->m_background.m_str && *this->m_background.m_str) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(frame, 0, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 0, 1) : nullptr;
         this->m_backgroundTexture = texture;
 
-        texture->SetPoint(FRAMEPOINT_TOPLEFT, frame, FRAMEPOINT_TOPLEFT, this->m_leftInset, -this->m_topInset, 0);
-        texture->SetPoint(FRAMEPOINT_TOPRIGHT, frame, FRAMEPOINT_TOPRIGHT, -this->m_rightInset, -this->m_topInset, 0);
-        texture->SetPoint(FRAMEPOINT_BOTTOMLEFT, frame, FRAMEPOINT_BOTTOMLEFT, this->m_leftInset, this->m_bottomInset, 0);
-        texture->SetPoint(FRAMEPOINT_BOTTOMRIGHT, frame, FRAMEPOINT_BOTTOMRIGHT, -this->m_rightInset, this->m_topInset, 0);
+        texture->SetPoint(FRAMEPOINT_TOPLEFT, output, FRAMEPOINT_TOPLEFT, this->m_leftInset, -this->m_topInset, 0);
+        texture->SetPoint(FRAMEPOINT_TOPRIGHT, output, FRAMEPOINT_TOPRIGHT, -this->m_rightInset, -this->m_topInset, 0);
+        texture->SetPoint(FRAMEPOINT_BOTTOMLEFT, output, FRAMEPOINT_BOTTOMLEFT, this->m_leftInset, this->m_bottomInset, 0);
+        texture->SetPoint(FRAMEPOINT_BOTTOMRIGHT, output, FRAMEPOINT_BOTTOMRIGHT, -this->m_rightInset, this->m_topInset, 0);
         texture->Resize(0);
         texture->SetTexture(this->m_background.m_str ? this->m_background.m_str : "", this->m_tileBackground, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
     }
 
     if (this->m_pieces & BACKDROPPIECES::LEFTSIDE) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(frame, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
         this->m_leftTexture = texture;
 
         texture->SetWidth(this->m_cornerSize);
-        texture->SetPoint(FRAMEPOINT_TOPLEFT, frame, FRAMEPOINT_TOPLEFT, 0.0f, -this->m_cornerSize, 0);
-        texture->SetPoint(FRAMEPOINT_BOTTOMLEFT, frame, FRAMEPOINT_BOTTOMLEFT, 0.0f, this->m_cornerSize, 0);
+        texture->SetPoint(FRAMEPOINT_TOPLEFT, output, FRAMEPOINT_TOPLEFT, 0.0f, -this->m_cornerSize, 0);
+        texture->SetPoint(FRAMEPOINT_BOTTOMLEFT, output, FRAMEPOINT_BOTTOMLEFT, 0.0f, this->m_cornerSize, 0);
         texture->Resize(0);
         texture->SetTexture(this->m_border.m_str ? this->m_border.m_str : "", 1, 1, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         texture->SetBlendMode(this->m_alphaMode);
@@ -339,12 +339,12 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* frame) {
 
     if (this->m_pieces & BACKDROPPIECES::RIGHTSIDE) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(frame, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
         this->m_rightTexture = texture;
 
         texture->SetWidth(this->m_cornerSize);
-        texture->SetPoint(FRAMEPOINT_TOPRIGHT, frame, FRAMEPOINT_TOPRIGHT, 0.0f, -this->m_cornerSize, 0);
-        texture->SetPoint(FRAMEPOINT_BOTTOMRIGHT, frame, FRAMEPOINT_BOTTOMRIGHT, 0.0f, this->m_cornerSize, 0);
+        texture->SetPoint(FRAMEPOINT_TOPRIGHT, output, FRAMEPOINT_TOPRIGHT, 0.0f, -this->m_cornerSize, 0);
+        texture->SetPoint(FRAMEPOINT_BOTTOMRIGHT, output, FRAMEPOINT_BOTTOMRIGHT, 0.0f, this->m_cornerSize, 0);
         texture->Resize(0);
         texture->SetTexture(this->m_border.m_str ? this->m_border.m_str : "", 1, 1, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         texture->SetBlendMode(this->m_alphaMode);
@@ -352,12 +352,12 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* frame) {
 
     if (this->m_pieces & BACKDROPPIECES::TOPSIDE) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(frame, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
         this->m_topTexture = texture;
 
         texture->SetHeight(this->m_cornerSize);
-        texture->SetPoint(FRAMEPOINT_TOPLEFT, frame, FRAMEPOINT_TOPLEFT, this->m_cornerSize, 0.0f, 0);
-        texture->SetPoint(FRAMEPOINT_TOPRIGHT, frame, FRAMEPOINT_TOPRIGHT, -this->m_cornerSize, 0.0f, 0);
+        texture->SetPoint(FRAMEPOINT_TOPLEFT, output, FRAMEPOINT_TOPLEFT, this->m_cornerSize, 0.0f, 0);
+        texture->SetPoint(FRAMEPOINT_TOPRIGHT, output, FRAMEPOINT_TOPRIGHT, -this->m_cornerSize, 0.0f, 0);
         texture->Resize(0);
         texture->SetTexture(this->m_border.m_str ? this->m_border.m_str : "", 1, 1, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         texture->SetBlendMode(this->m_alphaMode);
@@ -365,12 +365,12 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* frame) {
 
     if (this->m_pieces & BACKDROPPIECES::BOTTOMSIDE) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(frame, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
         this->m_bottomTexture = texture;
 
         texture->SetHeight(this->m_cornerSize);
-        texture->SetPoint(FRAMEPOINT_BOTTOMLEFT, frame, FRAMEPOINT_BOTTOMLEFT, this->m_cornerSize, 0.0f, 0);
-        texture->SetPoint(FRAMEPOINT_BOTTOMRIGHT, frame, FRAMEPOINT_BOTTOMRIGHT, -this->m_cornerSize, 0.0f, 0);
+        texture->SetPoint(FRAMEPOINT_BOTTOMLEFT, output, FRAMEPOINT_BOTTOMLEFT, this->m_cornerSize, 0.0f, 0);
+        texture->SetPoint(FRAMEPOINT_BOTTOMRIGHT, output, FRAMEPOINT_BOTTOMRIGHT, -this->m_cornerSize, 0.0f, 0);
         texture->Resize(0);
         texture->SetTexture(this->m_border.m_str ? this->m_border.m_str : "", 1, 1, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         texture->SetBlendMode(this->m_alphaMode);
@@ -378,12 +378,12 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* frame) {
 
     if (this->m_pieces & BACKDROPPIECES::TOPLEFTCORNER) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(frame, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
         this->m_topLeftTexture = texture;
 
         texture->SetWidth(this->m_cornerSize);
         texture->SetHeight(this->m_cornerSize);
-        texture->SetPoint(FRAMEPOINT_TOPLEFT, frame, FRAMEPOINT_TOPLEFT, 0.0f, 0.0f, 1);
+        texture->SetPoint(FRAMEPOINT_TOPLEFT, output, FRAMEPOINT_TOPLEFT, 0.0f, 0.0f, 1);
         texCoords[0].x = 0.5078125f;
         texCoords[0].y = 0.0625f;
         texCoords[1].x = 0.5078125f;
@@ -399,12 +399,12 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* frame) {
 
     if (this->m_pieces & BACKDROPPIECES::TOPRIGHTCORNER) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(frame, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
         this->m_topRightTexture = texture;
 
         texture->SetWidth(this->m_cornerSize);
         texture->SetHeight(this->m_cornerSize);
-        texture->SetPoint(FRAMEPOINT_TOPRIGHT, frame, FRAMEPOINT_TOPRIGHT, 0.0f, 0.0f, 1);
+        texture->SetPoint(FRAMEPOINT_TOPRIGHT, output, FRAMEPOINT_TOPRIGHT, 0.0f, 0.0f, 1);
         texCoords[0].x = 0.6328125f;
         texCoords[0].y = 0.0625f;
         texCoords[1].x = 0.6328125f;
@@ -420,12 +420,12 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* frame) {
 
     if (this->m_pieces & BACKDROPPIECES::BOTTOMLEFTCORNER) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(frame, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
         this->m_bottomLeftTexture = texture;
 
         texture->SetWidth(this->m_cornerSize);
         texture->SetHeight(this->m_cornerSize);
-        texture->SetPoint(FRAMEPOINT_BOTTOMLEFT, frame, FRAMEPOINT_BOTTOMLEFT, 0.0f, 0.0f, 1);
+        texture->SetPoint(FRAMEPOINT_BOTTOMLEFT, output, FRAMEPOINT_BOTTOMLEFT, 0.0f, 0.0f, 1);
         texCoords[0].x = 0.7578125f;
         texCoords[0].y = 0.0625f;
         texCoords[1].x = 0.7578125f;
@@ -441,12 +441,12 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* frame) {
 
     if (this->m_pieces & BACKDROPPIECES::BOTTOMRIGHTCORNER) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(frame, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
         this->m_bottomRightTexture = texture;
 
         texture->SetWidth(this->m_cornerSize);
         texture->SetHeight(this->m_cornerSize);
-        texture->SetPoint(FRAMEPOINT_BOTTOMRIGHT, frame, FRAMEPOINT_BOTTOMRIGHT, 0.0f, 0.0f, 1);
+        texture->SetPoint(FRAMEPOINT_BOTTOMRIGHT, output, FRAMEPOINT_BOTTOMRIGHT, 0.0f, 0.0f, 1);
         texCoords[0].x = 0.8828125f;
         texCoords[0].y = 0.0625f;
         texCoords[1].x = 0.8828125f;

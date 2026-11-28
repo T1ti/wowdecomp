@@ -791,14 +791,14 @@ CSBasePriorityQueue::~CSBasePriorityQueue() {
 
 // VERIFY: 3c6be56a auto
 // OFFSET: 0x0047E120
-void CSBasePriorityQueue::Enqueue(void* ptr) {
+void CSBasePriorityQueue::Enqueue(void* val) {
     uint32_t index = this->Count();
     this->New();
 
     while (index) {
         uint32_t parent = (index - 1) >> 1;
 
-        if (this->Link(this->m_data[parent])->Compare(this->Link(ptr))) {
+        if (this->Link(this->m_data[parent])->Compare(this->Link(val))) {
             break;
         }
 
@@ -811,7 +811,7 @@ void CSBasePriorityQueue::Enqueue(void* ptr) {
         index = parent;
     }
 
-    this->m_data[index] = ptr;
+    this->m_data[index] = val;
 
     CSBasePriority* priority = this->Link(this->m_data[index]);
     priority->m_index = index;

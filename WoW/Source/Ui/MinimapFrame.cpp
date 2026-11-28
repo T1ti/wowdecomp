@@ -2086,7 +2086,7 @@ void CGMinimapFrame::RenderInsideTexture(const CImVector* color) {
 
 // VERIFY: e449b7d7 manual
 // OFFSET: 0x00581CD0
-void CGMinimapFrame::MinimapTextureCallback(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t depth, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
+void CGMinimapFrame::MinimapTextureCallback(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
     if (command != GxTex_Latch) {
         return;
     }

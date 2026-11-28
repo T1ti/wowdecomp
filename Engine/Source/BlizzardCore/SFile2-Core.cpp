@@ -141,14 +141,14 @@ void SFile::DisableSFileCheckDisk() {
 
 // VERIFY: 63e762ba auto
 // OFFSET: 0x00421760
-int32_t STORMAPI SFile::EnableDirectAccess(uint32_t flags) {
-    System_SFile2::s_directAccess = (flags & 1) != 0;
+int32_t STORMAPI SFile::EnableDirectAccess(uint32_t access) {
+    System_SFile2::s_directAccess = (access & 1) != 0;
 
-    if (flags & 2) {
+    if (access & 2) {
         System_SFile2::s_directAccess |= 2;
     }
 
-    Blizzard::Mopaq::SFileEnableDirectAccess(flags);
+    Blizzard::Mopaq::SFileEnableDirectAccess(access);
 
     return 1;
 }
@@ -175,8 +175,8 @@ int32_t STORMAPI SFile::GetActualFileName(SFileImpl* file, char* buffer, uint32_
 
 // VERIFY: 0594ecab auto
 // OFFSET: 0x00421880
-int32_t STORMAPI SFile::GetBasePath(char* path, uint32_t size) {
-    Blizzard::String::Copy(path, SFile::m_basePath, size);
+int32_t STORMAPI SFile::GetBasePath(char* buffer, uint32_t bufferchars) {
+    Blizzard::String::Copy(buffer, SFile::m_basePath, bufferchars);
     return 1;
 }
 
@@ -188,7 +188,7 @@ const char* SFile::GetDataPath() {
 
 // VERIFY: 2f5c6797 manual
 // OFFSET: 0x00421950
-int32_t STORMAPI SFile::OpenArchive(const char* path, int32_t priority, uint32_t flags, SArchive** archive) {
+int32_t STORMAPI SFile::OpenArchive(const char* archivename, int32_t priority, uint32_t flags, SArchive** archive) {
     int32_t result = 0;
     Blizzard::File::SetLastErrorStack(nullptr);
 
@@ -197,13 +197,13 @@ int32_t STORMAPI SFile::OpenArchive(const char* path, int32_t priority, uint32_t
 
     System_SFile::ARCHIVEREC* handle;
 
-    if (Blizzard::String::EqualI(Blizzard::String::FindExtension(path), "mpq")) {
+    if (Blizzard::String::EqualI(Blizzard::String::FindExtension(archivename), "mpq")) {
         (*archive)->m_type = SARCHIVE_MPQ;
-        result = Blizzard::Mopaq::SFileOpenArchive(path, priority, flags, &handle);
+        result = Blizzard::Mopaq::SFileOpenArchive(archivename, priority, flags, &handle);
         (*archive)->m_archive = handle;
 
         if (result) {
-            fprintf(stderr, "archive %s opened\n", path);
+            fprintf(stderr, "archive %s opened\n", archivename);
             return result;
         }
     }
@@ -481,8 +481,8 @@ int32_t STORMAPI SFile::SetFilePointer(SFileImpl* file, int32_t distance, int32_
 
 // VERIFY: 8ae9fd4a auto
 // OFFSET: 0x00421CA0
-int32_t STORMAPI SFile::Unload(void* data) {
-    Blizzard::Memory::Free(data);
+int32_t STORMAPI SFile::Unload(void* buffer) {
+    Blizzard::Memory::Free(buffer);
     return 1;
 }
 
@@ -1234,8 +1234,8 @@ int32_t STORMAPI SFile::List(SArchive* archive, int32_t (*callback)(const char* 
 
 // VERIFY: 9a40aba6 auto
 // OFFSET: 0x00424F50
-int32_t STORMAPI SFile::LoadFile(const char* name, void** data, uint32_t* size, uint32_t extra, SOVERLAPPED* overlapped) {
-    return SFile::ReadFile(nullptr, name, data, size, extra, 0, overlapped);
+int32_t STORMAPI SFile::LoadFile(const char* filename, void** buffer, uint32_t* bytes, uint32_t extraBytes, SOVERLAPPED* overlapped) {
+    return SFile::ReadFile(nullptr, filename, buffer, bytes, extraBytes, 0, overlapped);
 }
 
 // VERIFY: e18d80b5 auto

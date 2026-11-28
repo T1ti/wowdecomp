@@ -64,10 +64,10 @@ void CChunkLiquid::UpdateResourcePurging() {
 
 // VERIFY: a8377593 manual
 // OFFSET: 0x007CDE80
-void CChunkLiquid::GetAaBox(CAaBox& box) const {
-    box = this->owner->bbox;
-    box.b.z = this->m_height.l;
-    box.t.z = this->m_height.h;
+void CChunkLiquid::GetAaBox(CAaBox& aaBox) const {
+    aaBox = this->owner->bbox;
+    aaBox.b.z = this->m_height.l;
+    aaBox.t.z = this->m_height.h;
 }
 
 // VERIFY: ab9c5bab auto

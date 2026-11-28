@@ -101,7 +101,7 @@ void WowConnection::IDBITS::Or(const WowConnection::IDBITS& source) {
 
 // VERIFY: 6532a7f0 auto
 // OFFSET: 0x006B1B80
-void WowConnectionResponse::WCDataReady(WowConnection* connection, uint32_t timeStamp, uint8_t* data, int32_t length) {
+void WowConnectionResponse::WCDataReady(WowConnection* conn, uint32_t timeStamp, uint8_t* data, int32_t len) {
 }
 
 void WowConnectionResponse::WCGlobalLock() {
@@ -148,8 +148,8 @@ void WowConnection::SetSendTime(WowConnection::SENDNODE* node) {
 
 // VERIFY: f06b0330 auto
 // OFFSET: 0x00466650
-void WowConnection::FreeSendNode(WowConnection::SENDNODE* node) {
-    WDataStore::FreeBuffer(node, node->datasize + sizeof(WowConnection::SENDNODE) + 3);
+void WowConnection::FreeSendNode(WowConnection::SENDNODE* sn) {
+    WDataStore::FreeBuffer(sn, sn->datasize + sizeof(WowConnection::SENDNODE) + 3);
 }
 
 // VERIFY: 3d72b789 manual
@@ -556,8 +556,8 @@ void WowConnection::DoExceptions() {
 
 // VERIFY: 2e088c06 auto
 // OFFSET: 0x00468D00
-bool WowConnection::Connect(uint32_t address, uint16_t port, int32_t timeout) {
-    this->m_connectAddress = address;
+bool WowConnection::Connect(uint32_t addr, uint16_t port, int32_t retryms) {
+    this->m_connectAddress = addr;
     this->m_connectPort = port;
     this->StartConnect();
 
@@ -605,7 +605,7 @@ int32_t WowConnection::InitOsNet(bool (*netAddrFilter)(const NETADDR* addr), voi
 
 // VERIFY: f15c6280 auto
 // OFFSET: 0x00468E50
-bool WowConnection::Connect(const char* address, int32_t timeout) {
+bool WowConnection::Connect(const char* address, int32_t retryms) {
     char host[256];
     const char* separator = SStrChr(address, ':');
 
@@ -624,7 +624,7 @@ bool WowConnection::Connect(const char* address, int32_t timeout) {
         SStrCopy(host, address, sizeof(host));
     }
 
-    this->Connect(host, this->m_connectPort, timeout);
+    this->Connect(host, this->m_connectPort, retryms);
 
     return true;
 }

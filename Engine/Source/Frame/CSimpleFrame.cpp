@@ -415,8 +415,8 @@ uint8_t CSimpleFrame::GetEffectiveAlpha() {
 
 // VERIFY: 292e1728 auto
 // OFFSET: 0x0048E970
-void CSimpleFrame::SetFrameFlag(uint32_t flag, int32_t set) {
-    if (set) {
+void CSimpleFrame::SetFrameFlag(uint32_t flag, int32_t on) {
+    if (on) {
         this->m_frameFlags |= flag;
     } else {
         this->m_frameFlags &= ~flag;
@@ -839,16 +839,16 @@ void CSimpleFrame::EnableEvent(CSimpleEventType event, int32_t priority) {
 
 // VERIFY: 219cc709 auto
 // OFFSET: 0x0048F6F0
-void CSimpleFrame::DisableEvent(CSimpleEventType eventType) {
-    if (!((1 << eventType) & this->m_eventmask)) {
+void CSimpleFrame::DisableEvent(CSimpleEventType event) {
+    if (!((1 << event) & this->m_eventmask)) {
         return;
     }
 
     if (this->m_isVisible) {
-        this->m_simpleTop->UnregisterForEvent(this, eventType, 0);
+        this->m_simpleTop->UnregisterForEvent(this, event, 0);
     }
 
-    this->m_eventmask &= ~(1 << eventType);
+    this->m_eventmask &= ~(1 << event);
 }
 
 // VERIFY: bbfb8171 manual
@@ -1259,11 +1259,11 @@ void CSimpleFrame::LoadXML_Scripts(XMLNode* node, CStatus* status) {
 
 // VERIFY: 784118ad auto
 // OFFSET: 0x00490270
-void CSimpleFrame::NotifyDrawLayerChanged(uint32_t drawLayer) {
+void CSimpleFrame::NotifyDrawLayerChanged(uint32_t drawlayer) {
     if (this->m_frameFlags & FrameFlags::FRAME_BEING_SCROLLED) {
-        this->m_batchDirty |= 1 << drawLayer;
+        this->m_batchDirty |= 1 << drawlayer;
     } else if (this->m_simpleTop && this->m_isVisible) {
-        this->m_simpleTop->NotifyFrameLayerChanged(this, drawLayer);
+        this->m_simpleTop->NotifyFrameLayerChanged(this, drawlayer);
     }
 
     this->NotifyScrollParent();
@@ -1291,8 +1291,8 @@ void CSimpleFrame::OnLayerHide() {
 
 // VERIFY: 328166ac auto
 // OFFSET: 0x00490330
-void CSimpleFrame::OnFrameSizeChanged(float width, float height) {
-    this->RunOnSizeChangedScript(width, height);
+void CSimpleFrame::OnFrameSizeChanged(float w, float h) {
+    this->RunOnSizeChangedScript(w, h);
     this->NotifyScrollParent();
 }
 
@@ -1389,9 +1389,9 @@ void CSimpleFrame::SetBackdrop(CBackdropGenerator* backdrop) {
 
 // VERIFY: 8faa6b6f manual
 // OFFSET: 0x00490600
-void CSimpleFrame::EnableDrawLayer(uint32_t drawLayer) {
-    this->m_drawLayerEnabled[drawLayer] = 1;
-    this->NotifyDrawLayerChanged(drawLayer);
+void CSimpleFrame::EnableDrawLayer(uint32_t drawlayer) {
+    this->m_drawLayerEnabled[drawlayer] = 1;
+    this->NotifyDrawLayerChanged(drawlayer);
 }
 
 // VERIFY: 65896940 manual
@@ -1429,17 +1429,17 @@ void CSimpleFrame::UnregisterRegion(CSimpleRegion* region) {
 
 // VERIFY: 0dfedb0a manual
 // OFFSET: 0x004906C0
-void CSimpleFrame::AddFrameRegion(CSimpleRegion* region, uint32_t drawLayer) {
+void CSimpleFrame::AddFrameRegion(CSimpleRegion* region, uint32_t drawlayer) {
     region->SetLayoutScale(this->m_layoutScale, false);
-    this->m_drawLayers[drawLayer].LinkToTail(region);
-    this->NotifyDrawLayerChanged(drawLayer);
+    this->m_drawLayers[drawlayer].LinkToTail(region);
+    this->NotifyDrawLayerChanged(drawlayer);
 }
 
 // VERIFY: 3faa2d29 manual
 // OFFSET: 0x00490700
-void CSimpleFrame::RemoveFrameRegion(CSimpleRegion* region, uint32_t drawLayer) {
-    this->m_drawLayers[drawLayer].UnlinkNode(region);
-    this->NotifyDrawLayerChanged(drawLayer);
+void CSimpleFrame::RemoveFrameRegion(CSimpleRegion* region, uint32_t drawlayer) {
+    this->m_drawLayers[drawlayer].UnlinkNode(region);
+    this->NotifyDrawLayerChanged(drawlayer);
 }
 
 // VERIFY: 787b525f auto

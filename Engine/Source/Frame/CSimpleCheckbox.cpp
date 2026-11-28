@@ -94,12 +94,12 @@ bool CSimpleCheckbox::IsA(const char* typeName) {
 
 // VERIFY: 0e5dc769 manual
 // OFFSET: 0x00962340
-void CSimpleCheckbox::SetChecked(int32_t checked, BOOL force) {
-    if (!force && checked == this->m_checked) {
+void CSimpleCheckbox::SetChecked(int32_t state, BOOL force) {
+    if (!force && state == this->m_checked) {
         return;
     }
 
-    this->m_checked = checked;
+    this->m_checked = state;
 
     if (this->m_checkedTexture) {
         this->m_checkedTexture->m_shown = 0;
@@ -205,16 +205,16 @@ void CSimpleCheckbox::LoadXML(XMLNode* node, CStatus* status) {
 
 // VERIFY: 8bf7cd0a manual
 // OFFSET: 0x00962660
-int32_t CSimpleCheckbox::SetCheckedTexture(const char* fileName) {
+int32_t CSimpleCheckbox::SetCheckedTexture(const char* texFile) {
     if (this->m_checkedTexture) {
-        this->m_checkedTexture->SetTexture(fileName, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
+        this->m_checkedTexture->SetTexture(texFile, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         return 1;
     }
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
     CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, 2, 1) : nullptr;
 
-    if (!texture->SetTexture(fileName, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
+    if (!texture->SetTexture(texFile, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
         if (texture) {
             delete texture;
         }
@@ -230,16 +230,16 @@ int32_t CSimpleCheckbox::SetCheckedTexture(const char* fileName) {
 
 // VERIFY: 8b91e462 manual
 // OFFSET: 0x00962720
-int32_t CSimpleCheckbox::SetDisabledCheckedTexture(const char* fileName) {
+int32_t CSimpleCheckbox::SetDisabledCheckedTexture(const char* texFile) {
     if (this->m_disabledCheckedTexture) {
-        this->m_disabledCheckedTexture->SetTexture(fileName, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
+        this->m_disabledCheckedTexture->SetTexture(texFile, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         return 1;
     }
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
     CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, 2, 1) : nullptr;
 
-    if (!texture->SetTexture(fileName, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
+    if (!texture->SetTexture(texFile, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
         if (texture) {
             delete texture;
         }

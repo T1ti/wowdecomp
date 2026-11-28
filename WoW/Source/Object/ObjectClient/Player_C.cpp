@@ -1013,12 +1013,12 @@ void CGPlayer_C::SetClientStandState(UNITSTANDSTATE standState) {
 
 // VERIFY: c0e35919 manual
 // OFFSET: 0x006D5EB0
-void CGPlayer_C::PreAnimate(CGWorldFrame* frame) {
-    if (!frame) {
+void CGPlayer_C::PreAnimate(CGWorldFrame* worldFrame) {
+    if (!worldFrame) {
         SErrDisplayAppFatalMessage("", "", 0);
     }
 
-    this->CGUnit_C::PreAnimate(frame);
+    this->CGUnit_C::PreAnimate(worldFrame);
 
     uint32_t time = FrameTime::s_curTimeMs;
 
@@ -1914,10 +1914,10 @@ const CGUnitVirtualItem* CGPlayer_C::GetDefendingItem() const {
 
 // VERIFY: b515a05c manual
 // OFFSET: 0x006D5C90
-void __stdcall CGPlayer_C::ReadItem(uint8_t bag, uint8_t slot) {
+void __stdcall CGPlayer_C::ReadItem(uint8_t packSlot, uint8_t slot) {
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_READ_ITEM));
-    msg.Put(bag);
+    msg.Put(packSlot);
     msg.Put(slot);
     msg.Finalize();
     ClientServices::Send2(&msg);
@@ -4747,31 +4747,31 @@ int16_t CGPlayer_C::GetSkillModifier(int32_t index) {
 
 // VERIFY: c0b0e280 auto
 // OFFSET: 0x006E7B00
-void CGPlayer_C::AddKnownSpell(int32_t spellId, int32_t slot, BOOL notify, int32_t addToSpellBook) {
-    if (spellId > g_spellDB.GetMaxID()) {
-        SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "NOSPELLIDFOUND|%d", spellId);
+void CGPlayer_C::AddKnownSpell(int32_t spellID, int32_t slot, BOOL learned, int32_t addToBook) {
+    if (spellID > g_spellDB.GetMaxID()) {
+        SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "NOSPELLIDFOUND|%d", spellID);
         return;
     }
 
-    if (addToSpellBook) {
-        if (notify) {
-            CGActionBar::ReplaceSpell(0, spellId);
+    if (addToBook) {
+        if (learned) {
+            CGActionBar::ReplaceSpell(0, spellID);
         }
 
-        CGSpellBook::AddKnownSpell(spellId, notify, 0);
+        CGSpellBook::AddKnownSpell(spellID, learned, 0);
     }
 
     SpellRec spell;
 
-    if (!g_spellDB.GetRecord(spellId, &spell)) {
+    if (!g_spellDB.GetRecord(spellID, &spell)) {
         return;
     }
 
-    SkillLineAbilityRec* ability = SpellTableLookupAbility(this->m_unit->raceID, this->m_unit->classId, spellId);
+    SkillLineAbilityRec* ability = SpellTableLookupAbility(this->m_unit->raceID, this->m_unit->classId, spellID);
     SkillLineRec* skillLine = ability ? g_skillLineDB.GetRecord(ability->m_skillLine) : nullptr;
 
     if (skillLine && skillLine->m_id == SKILL_LINE_COMPANIONS) {
-        this->m_companionSpells.Add(1, &spellId);
+        this->m_companionSpells.Add(1, &spellID);
     }
 
     if (spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_IS_TRADESKILL) {
@@ -4784,15 +4784,15 @@ void CGPlayer_C::AddKnownSpell(int32_t spellId, int32_t slot, BOOL notify, int32
                 line->m_hashval = skillLine->m_id;
             }
 
-            *line->spells.New() = spellId;
+            *line->spells.New() = spellID;
         }
 
         CGTradeSkillInfo::RefreshList(1);
     } else if (spell.m_effect[0] == SPELL_EFFECT_FEED_PET) {
         SpellSetFeedPetSpell(spell.m_id);
     } else if (spell.m_effect[0] == SPELL_EFFECT_TITAN_GRIP) {
-        if (!this->HasEquipBypassSkill(spellId)) {
-            this->m_equipBypassSkills.Add(1, &spellId);
+        if (!this->HasEquipBypassSkill(spellID)) {
+            this->m_equipBypassSkills.Add(1, &spellID);
         }
     } else {
         bool proficiency = false;
@@ -4823,7 +4823,7 @@ void CGPlayer_C::AddKnownSpell(int32_t spellId, int32_t slot, BOOL notify, int32
                         proficiencySpell->m_hashval = skill;
                     }
 
-                    proficiencySpell->m_spellId = spellId;
+                    proficiencySpell->m_spellId = spellID;
                 }
 
                 break;
@@ -4831,12 +4831,12 @@ void CGPlayer_C::AddKnownSpell(int32_t spellId, int32_t slot, BOOL notify, int32
         }
     }
 
-    if (notify) {
+    if (learned) {
         CGClassTrainer::RefreshList();
     }
 
     if (spell.m_effect[0] == SPELL_EFFECT_DUAL_WIELD) {
-        s_dualWieldSpell = spellId;
+        s_dualWieldSpell = spellID;
     }
 }
 
@@ -8537,7 +8537,7 @@ void CGPlayer_C::ClearLootingObject() {
 
 // VERIFY: 5787f2d9 manual
 // OFFSET: 0x006D53B0
-int32_t CGPlayer_C::OnLootResponse(uint32_t time, CDataStore* msg) {
+int32_t CGPlayer_C::OnLootResponse(uint32_t eventTime, CDataStore* msg) {
     WOWGUID guid;
     uint8_t lootAcquire;
     msg->Get(guid.m_guid);
@@ -12655,13 +12655,13 @@ void CGPlayer_C::OnDeath() {
 
 // VERIFY: 28bd17c5 auto
 // OFFSET: 0x006CEE90
-void __stdcall CGPlayer_C::HandleActivateTaxiReply(uint32_t reply) {
-    if (reply >= 13) {
+void __stdcall CGPlayer_C::HandleActivateTaxiReply(uint32_t code) {
+    if (code >= 13) {
         return;
     }
 
-    if (reply) {
-        CGGameUI::DisplayError(s_taxiReplyErrors[reply]);
+    if (code) {
+        CGGameUI::DisplayError(s_taxiReplyErrors[code]);
     } else {
         CGTaxiMap::CloseMap();
     }

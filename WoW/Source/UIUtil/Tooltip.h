@@ -225,8 +225,8 @@ class CGTooltip : public CSimpleFrame {
     void SetObject(const WOWGUID& guid);
     void SetCorpse(const WOWGUID& guid);
     void AddFontStrings(CSimpleFontString* left, CSimpleFontString* right);
-    void AddLine(const char* left, const char* right, const CImVector& leftColor, const CImVector& rightColor, int32_t wrap);
-    void AddLine(const char* left, const char* right, int32_t wrap);
+    void AddLine(const char* leftText, const char* rightText, const CImVector& leftColor, const CImVector& rightColor, int32_t wrapped);
+    void AddLine(const char* leftText, const char* rightText, int32_t wrapped);
     int32_t SetMacro(uint32_t macroId);
     int32_t SetEquipmentSet(uint32_t setId);
     void AddTexture(const char* texture, const CAaRect& coords, const CImVector& color);

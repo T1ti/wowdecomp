@@ -158,7 +158,7 @@ class CSimpleButton : public CSimpleFrame {
     int32_t SetHighlight(const char* fileName, EGxBlend blend);
     void SetHighlight(CSimpleTexture* texture, EGxBlend blend);
     void SetNormalFontColor(const CImVector& color);
-    int32_t SetStateTexture(CSimpleButtonState state, const char* fileName);
+    int32_t SetStateTexture(CSimpleButtonState state, const char* texFile);
     void SetStateTexture(CSimpleButtonState state, CSimpleTexture* texture);
     void SetText(const char* text);
     void UpdateTextState(CSimpleButtonState state);

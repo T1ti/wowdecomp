@@ -222,7 +222,7 @@ class CGWorldFrame : public CSimpleFrame {
     public:
     void operator delete(void* ptr);
     void AddObjectToHitTestList(CModelRecord* record, uint32_t flags);
-    void UpdateObject(CGObject_C* object, uint32_t flags);
+    void UpdateObject(CGObject_C* object, uint32_t status);
     void ClearTrackedObjects();
     // GetScreenCoordinates result bits: which frame edges the point is inside of (names inferred).
     enum SCREEN_BOUNDS : uint32_t {
@@ -260,12 +260,12 @@ class CGWorldFrame : public CSimpleFrame {
     uint64_t FindClosestModel(const C3Vector& start, const C3Vector& end, uint32_t flags, float* distance);
 
     private:
-    int32_t GetLineSegment(float mouseX, float mouseY, C3Vector* start, C3Vector* end);
-    void MoveToFreeList(TSList<CModelRecord, TSGetLink<CModelRecord> >* list);
+    int32_t GetLineSegment(float mouseX, float mouseY, C3Vector* a, C3Vector* b);
+    void MoveToFreeList(TSList<CModelRecord, TSGetLink<CModelRecord> >* objList);
     int32_t HitTestPoint(float x, float y, int32_t unknown3, HITTESTRESULT* result);
-    static void __stdcall CursorTrackObject(CGGameObject_C* object);
+    static void __stdcall CursorTrackObject(CGGameObject_C* gameObject);
     static void __stdcall CursorTrackUnit(CGUnit_C* unit);
-    BOOL IsUnitLegalSelection(CGUnit_C* unit, uint32_t flags);
+    BOOL IsUnitLegalSelection(CGUnit_C* unit, uint32_t hitFilter);
     BOOL IsLegalSelection(CGObject_C* object, uint32_t flags);
     uint32_t GetHitTestFilterFlags(int32_t unknown1) const;
     int32_t HitTest(const C3Vector& start, const C3Vector& end, uint32_t flags, HITTESTRESULT* result);

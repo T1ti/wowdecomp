@@ -31,7 +31,7 @@ class CSimpleCamera {
     CM2Scene* GetScene();
     void SetFacing(float yaw, float pitch, float roll);
     void SetScreenAspect(const CRect& rect);
-    void SetGxProjectionAndView(const CRect& rect);
+    void SetGxProjectionAndView(const CRect& projectionRect);
 };
 
 #endif

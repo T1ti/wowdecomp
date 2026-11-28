@@ -17,12 +17,12 @@ struct DBDATESTRUCT {
 
 class WowTime {
     public:
-    static void WowDecodeTime(uint32_t value, int32_t* minute, int32_t* hour, int32_t* weekDay, int32_t* monthDay, int32_t* month, int32_t* year, int32_t* flags);
+    static void WowDecodeTime(uint32_t value, int32_t* minute, int32_t* hour, int32_t* weekday, int32_t* monthday, int32_t* month, int32_t* year, int32_t* flags);
     static void WowDecodeTime(uint32_t value, WowTime* time);
     static void WowDecodeTimeToDbDate(uint32_t value, DBDATESTRUCT* date);
     static void WowEncodeTime(uint32_t& value, const WowTime* time);
     static void WowEncodeTime(uint32_t& value, int32_t minute, int32_t hour, int32_t weekday, int32_t monthday, int32_t month, int32_t year, int32_t flags);
-    static char* WowGetTimeString(const WowTime* time, char* buffer, int32_t size);
+    static char* WowGetTimeString(const WowTime* time, char* buffer, int32_t maxlen);
 
     /* 0000 */ int32_t m_minute;
     /* 0004 */ int32_t m_hour;

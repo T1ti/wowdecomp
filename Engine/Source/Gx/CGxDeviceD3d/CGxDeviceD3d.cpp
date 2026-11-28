@@ -732,8 +732,8 @@ void CGxDeviceD3d::ISceneEnd() {
 
 // VERIFY: d0242deb auto
 // OFFSET: 0x006A5A00
-void CGxDeviceD3d::CapsWindowSize(CRect& rect) {
-    rect = this->DeviceCurWindow();
+void CGxDeviceD3d::CapsWindowSize(CRect& dst) {
+    dst = this->DeviceCurWindow();
 }
 
 // VERIFY: c58c4596 manual
@@ -748,7 +748,7 @@ void CGxDeviceD3d::IShaderCreate(CGxShader* shader) {
 
 // VERIFY: f717b755 auto
 // OFFSET: 0x006A9920
-void CGxDeviceD3d::CapsWindowSizeInScreenCoords(CRect& rect) {
+void CGxDeviceD3d::CapsWindowSizeInScreenCoords(CRect& dst) {
     if (this->IDevIsWindowed()) {
         const CRect& window = this->DeviceCurWindow();
         POINT points[2];
@@ -757,12 +757,12 @@ void CGxDeviceD3d::CapsWindowSizeInScreenCoords(CRect& rect) {
         points[1].x = static_cast<LONG>(window.maxX);
         points[1].y = static_cast<LONG>(window.maxY);
         MapWindowPoints(this->m_hwnd, nullptr, points, 2);
-        rect.minY = static_cast<float>(points[0].y);
-        rect.minX = static_cast<float>(points[0].x);
-        rect.maxY = static_cast<float>(points[1].y);
-        rect.maxX = static_cast<float>(points[1].x);
+        dst.minY = static_cast<float>(points[0].y);
+        dst.minX = static_cast<float>(points[0].x);
+        dst.maxY = static_cast<float>(points[1].y);
+        dst.maxX = static_cast<float>(points[1].x);
     } else {
-        rect = this->DeviceCurWindow();
+        dst = this->DeviceCurWindow();
     }
 }
 
@@ -1001,18 +1001,18 @@ void CGxDeviceD3d::ISetVertexBuffer(uint32_t stream, LPDIRECT3DVERTEXBUFFER9 buf
 
 // VERIFY: 24c85496 manual
 // OFFSET: 0x006A3C40
-void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
-    if (this->m_deviceStates[state] == value) {
+void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t val) {
+    if (this->m_deviceStates[state] == val) {
         return;
     }
 
     switch (state) {
         case Ds_SrcBlend:
-            this->m_d3dDevice->SetRenderState(D3DRS_SRCBLEND, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_SRCBLEND, val);
             break;
 
         case Ds_DstBlend:
-            this->m_d3dDevice->SetRenderState(D3DRS_DESTBLEND, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_DESTBLEND, val);
             break;
 
         case Ds_TssMagFilter0:
@@ -1031,7 +1031,7 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         case Ds_TssMagFilter13:
         case Ds_TssMagFilter14:
         case Ds_TssMagFilter15:
-            this->m_d3dDevice->SetSamplerState(state - Ds_TssMagFilter0, D3DSAMP_MAGFILTER, value);
+            this->m_d3dDevice->SetSamplerState(state - Ds_TssMagFilter0, D3DSAMP_MAGFILTER, val);
             break;
 
         case Ds_TssMinFilter0:
@@ -1050,7 +1050,7 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         case Ds_TssMinFilter13:
         case Ds_TssMinFilter14:
         case Ds_TssMinFilter15:
-            this->m_d3dDevice->SetSamplerState(state - Ds_TssMinFilter0, D3DSAMP_MINFILTER, value);
+            this->m_d3dDevice->SetSamplerState(state - Ds_TssMinFilter0, D3DSAMP_MINFILTER, val);
             break;
 
         case Ds_TssMipFilter0:
@@ -1069,7 +1069,7 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         case Ds_TssMipFilter13:
         case Ds_TssMipFilter14:
         case Ds_TssMipFilter15:
-            this->m_d3dDevice->SetSamplerState(state - Ds_TssMipFilter0, D3DSAMP_MIPFILTER, value);
+            this->m_d3dDevice->SetSamplerState(state - Ds_TssMipFilter0, D3DSAMP_MIPFILTER, val);
             break;
 
         case Ds_TssWrapU0:
@@ -1088,7 +1088,7 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         case Ds_TssWrapU13:
         case Ds_TssWrapU14:
         case Ds_TssWrapU15:
-            this->m_d3dDevice->SetSamplerState(state - Ds_TssWrapU0, D3DSAMP_ADDRESSU, value);
+            this->m_d3dDevice->SetSamplerState(state - Ds_TssWrapU0, D3DSAMP_ADDRESSU, val);
             break;
 
         case Ds_TssWrapV0:
@@ -1107,7 +1107,7 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         case Ds_TssWrapV13:
         case Ds_TssWrapV14:
         case Ds_TssWrapV15:
-            this->m_d3dDevice->SetSamplerState(state - Ds_TssWrapV0, D3DSAMP_ADDRESSV, value);
+            this->m_d3dDevice->SetSamplerState(state - Ds_TssWrapV0, D3DSAMP_ADDRESSV, val);
             break;
 
         case Ds_TssTexTransformFlags0:
@@ -1118,7 +1118,7 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         case Ds_TssTexTransformFlags5:
         case Ds_TssTexTransformFlags6:
         case Ds_TssTexTransformFlags7:
-            this->m_d3dDevice->SetTextureStageState(state - Ds_TssTexTransformFlags0, D3DTSS_TEXTURETRANSFORMFLAGS, value);
+            this->m_d3dDevice->SetTextureStageState(state - Ds_TssTexTransformFlags0, D3DTSS_TEXTURETRANSFORMFLAGS, val);
             break;
 
         case Ds_TssMaxAnisotropy0:
@@ -1137,7 +1137,7 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         case Ds_TssMaxAnisotropy13:
         case Ds_TssMaxAnisotropy14:
         case Ds_TssMaxAnisotropy15:
-            this->m_d3dDevice->SetSamplerState(state - Ds_TssMaxAnisotropy0, D3DSAMP_MAXANISOTROPY, value);
+            this->m_d3dDevice->SetSamplerState(state - Ds_TssMaxAnisotropy0, D3DSAMP_MAXANISOTROPY, val);
             break;
 
         case Ds_TssTexCoordIndex0:
@@ -1148,7 +1148,7 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         case Ds_TssTexCoordIndex5:
         case Ds_TssTexCoordIndex6:
         case Ds_TssTexCoordIndex7:
-            this->m_d3dDevice->SetTextureStageState(state - Ds_TssTexCoordIndex0, D3DTSS_TEXCOORDINDEX, value);
+            this->m_d3dDevice->SetTextureStageState(state - Ds_TssTexCoordIndex0, D3DTSS_TEXCOORDINDEX, val);
             break;
 
         case Ds_TssColorOp0:
@@ -1159,7 +1159,7 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         case Ds_TssColorOp5:
         case Ds_TssColorOp6:
         case Ds_TssColorOp7:
-            this->m_d3dDevice->SetTextureStageState(state - Ds_TssColorOp0, D3DTSS_COLOROP, value);
+            this->m_d3dDevice->SetTextureStageState(state - Ds_TssColorOp0, D3DTSS_COLOROP, val);
             break;
 
         case Ds_TssAlphaOp0:
@@ -1170,7 +1170,7 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         case Ds_TssAlphaOp5:
         case Ds_TssAlphaOp6:
         case Ds_TssAlphaOp7:
-            this->m_d3dDevice->SetTextureStageState(state - Ds_TssAlphaOp0, D3DTSS_ALPHAOP, value);
+            this->m_d3dDevice->SetTextureStageState(state - Ds_TssAlphaOp0, D3DTSS_ALPHAOP, val);
             break;
 
         case Ds_TssColorArg10:
@@ -1181,7 +1181,7 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         case Ds_TssColorArg15:
         case Ds_TssColorArg16:
         case Ds_TssColorArg17:
-            this->m_d3dDevice->SetTextureStageState(state - Ds_TssColorArg10, D3DTSS_COLORARG1, value);
+            this->m_d3dDevice->SetTextureStageState(state - Ds_TssColorArg10, D3DTSS_COLORARG1, val);
             break;
 
         case Ds_TssColorArg20:
@@ -1192,7 +1192,7 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         case Ds_TssColorArg25:
         case Ds_TssColorArg26:
         case Ds_TssColorArg27:
-            this->m_d3dDevice->SetTextureStageState(state - Ds_TssColorArg20, D3DTSS_COLORARG2, value);
+            this->m_d3dDevice->SetTextureStageState(state - Ds_TssColorArg20, D3DTSS_COLORARG2, val);
             break;
 
         case Ds_TssAlphaArg10:
@@ -1203,7 +1203,7 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         case Ds_TssAlphaArg15:
         case Ds_TssAlphaArg16:
         case Ds_TssAlphaArg17:
-            this->m_d3dDevice->SetTextureStageState(state - Ds_TssAlphaArg10, D3DTSS_ALPHAARG1, value);
+            this->m_d3dDevice->SetTextureStageState(state - Ds_TssAlphaArg10, D3DTSS_ALPHAARG1, val);
             break;
 
         case Ds_TssAlphaArg20:
@@ -1214,61 +1214,61 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         case Ds_TssAlphaArg25:
         case Ds_TssAlphaArg26:
         case Ds_TssAlphaArg27:
-            this->m_d3dDevice->SetTextureStageState(state - Ds_TssAlphaArg20, D3DTSS_ALPHAARG2, value);
+            this->m_d3dDevice->SetTextureStageState(state - Ds_TssAlphaArg20, D3DTSS_ALPHAARG2, val);
             break;
 
         case Ds_AmbientMaterialSource:
-            this->m_d3dDevice->SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, val);
             break;
 
         case Ds_DiffuseMaterialSource:
-            this->m_d3dDevice->SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, val);
             break;
 
         case Ds_SpecularMaterialSource:
-            this->m_d3dDevice->SetRenderState(D3DRS_SPECULARMATERIALSOURCE, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_SPECULARMATERIALSOURCE, val);
             break;
 
         case Ds_EmissiveMaterialSource:
-            this->m_d3dDevice->SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, val);
             break;
 
         case Ds_Ambient:
-            this->m_d3dDevice->SetRenderState(D3DRS_AMBIENT, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_AMBIENT, val);
             break;
 
         case Ds_AlphaBlendEnable:
-            this->m_d3dDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, val);
             break;
 
         case Ds_AlphaTestEnable:
-            this->m_d3dDevice->SetRenderState(D3DRS_ALPHATESTENABLE, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_ALPHATESTENABLE, val);
             break;
 
         case Ds_AlphaRef:
-            this->m_d3dDevice->SetRenderState(D3DRS_ALPHAREF, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_ALPHAREF, val);
             break;
 
         case Ds_FogEnable:
-            this->m_d3dDevice->SetRenderState(D3DRS_FOGENABLE, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_FOGENABLE, val);
             break;
 
         case Ds_ZWriteEnable:
-            this->m_d3dDevice->SetRenderState(D3DRS_ZWRITEENABLE, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_ZWRITEENABLE, val);
             break;
 
         case Ds_ColorWriteEnable: {
-            uint32_t d3dValue = (value & 0x1) != 0;
+            uint32_t d3dValue = (val & 0x1) != 0;
 
-            if (value & 0x4) {
+            if (val & 0x4) {
                 d3dValue |= D3DCOLORWRITEENABLE_GREEN;
             }
 
-            if (value & 0x2) {
+            if (val & 0x2) {
                 d3dValue |= D3DCOLORWRITEENABLE_BLUE;
             }
 
-            if (value & 0x8) {
+            if (val & 0x8) {
                 d3dValue |= D3DCOLORWRITEENABLE_ALPHA;
             }
 
@@ -1277,46 +1277,46 @@ void CGxDeviceD3d::DsSet(EDeviceState state, uint32_t value) {
         }
 
         case Ds_Lighting:
-            this->m_d3dDevice->SetRenderState(D3DRS_LIGHTING, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_LIGHTING, val);
             break;
 
         case Ds_SpecularEnable:
-            this->m_d3dDevice->SetRenderState(D3DRS_SPECULARENABLE, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_SPECULARENABLE, val);
             break;
 
         case Ds_CullMode:
-            this->m_d3dDevice->SetRenderState(D3DRS_CULLMODE, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_CULLMODE, val);
             break;
 
         case Ds_ClipPlaneEnable:
-            this->m_d3dDevice->SetRenderState(D3DRS_CLIPPLANEENABLE, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_CLIPPLANEENABLE, val);
             break;
 
         case Ds_ZFunc:
-            this->m_d3dDevice->SetRenderState(D3DRS_ZFUNC, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_ZFUNC, val);
             break;
 
         case Ds_PointScaleA:
-            this->m_d3dDevice->SetRenderState(D3DRS_POINTSCALE_A, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_POINTSCALE_A, val);
             break;
 
         case Ds_PointScaleB:
-            this->m_d3dDevice->SetRenderState(D3DRS_POINTSCALE_B, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_POINTSCALE_B, val);
             break;
 
         case Ds_PointScaleC:
-            this->m_d3dDevice->SetRenderState(D3DRS_POINTSCALE_C, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_POINTSCALE_C, val);
             break;
 
         case Ds_PointScaleEnable:
-            this->m_d3dDevice->SetRenderState(D3DRS_POINTSCALEENABLE, value);
+            this->m_d3dDevice->SetRenderState(D3DRS_POINTSCALEENABLE, val);
             break;
 
         default:
             break;
     }
 
-    this->m_deviceStates[state] = value;
+    this->m_deviceStates[state] = val;
 }
 
 // VERIFY: daa41927 auto
@@ -1531,22 +1531,22 @@ void CGxDeviceD3d::IStateSyncXforms() {
 
 // VERIFY: 8e1dd0ae manual
 // OFFSET: 0x006A4900
-void CGxDeviceD3d::ISetTexture(uint32_t tmu, CGxTex* texId) {
+void CGxDeviceD3d::ISetTexture(uint32_t tmu, CGxTex* tex) {
     if (tmu >= 16) {
         return;
     }
 
-    if (texId) {
-        this->ITexMarkAsUpdated(texId);
-        this->m_d3dDevice->SetTexture(tmu, static_cast<IDirect3DBaseTexture9*>(texId->m_apiSpecificData));
+    if (tex) {
+        this->ITexMarkAsUpdated(tex);
+        this->m_d3dDevice->SetTexture(tmu, static_cast<IDirect3DBaseTexture9*>(tex->m_apiSpecificData));
 
-        const D3DTEXTUREFILTERTYPE* filter = s_filterModes[texId->m_flags.m_filter];
+        const D3DTEXTUREFILTERTYPE* filter = s_filterModes[tex->m_flags.m_filter];
         this->DsSet(static_cast<EDeviceState>(Ds_TssMinFilter0 + tmu), filter[0]);
         this->DsSet(static_cast<EDeviceState>(Ds_TssMagFilter0 + tmu), filter[1]);
         this->DsSet(static_cast<EDeviceState>(Ds_TssMipFilter0 + tmu), filter[2]);
-        this->DsSet(static_cast<EDeviceState>(Ds_TssWrapU0 + tmu), s_wrapModes[texId->m_flags.m_wrapU]);
-        this->DsSet(static_cast<EDeviceState>(Ds_TssWrapV0 + tmu), s_wrapModes[texId->m_flags.m_wrapV]);
-        this->DsSet(static_cast<EDeviceState>(Ds_TssMaxAnisotropy0 + tmu), texId->m_flags.m_maxAnisotropy);
+        this->DsSet(static_cast<EDeviceState>(Ds_TssWrapU0 + tmu), s_wrapModes[tex->m_flags.m_wrapU]);
+        this->DsSet(static_cast<EDeviceState>(Ds_TssWrapV0 + tmu), s_wrapModes[tex->m_flags.m_wrapV]);
+        this->DsSet(static_cast<EDeviceState>(Ds_TssMaxAnisotropy0 + tmu), tex->m_flags.m_maxAnisotropy);
 
         if (tmu < 8) {
             if (!this->m_appRenderStates[GxRs_PixelShader].mValue.m_data.i[0] && !this->m_texEnabled[tmu]) {
@@ -2966,9 +2966,9 @@ void CGxDeviceD3d::IReleaseD3dPools(int32_t freePools) {
 
 // VERIFY: edfb05c2 manual
 // OFFSET: 0x006A2AA0
-void CGxDeviceD3d::ITexForceRecreation(int32_t all) {
+void CGxDeviceD3d::ITexForceRecreation(int32_t freeTextures) {
     for (CGxTex* texId = this->m_textures.Head(); texId; texId = this->m_textures.Next(texId)) {
-        if (!texId->m_apiSpecificData || !(all || texId->m_flags.m_renderTarget)) {
+        if (!texId->m_apiSpecificData || !(freeTextures || texId->m_flags.m_renderTarget)) {
             continue;
         }
 
@@ -3415,9 +3415,9 @@ void CGxDeviceD3d::SceneClear(uint32_t mask, CImVector color) {
 
 // VERIFY: 9a01b076 auto
 // OFFSET: 0x0068E4A0
-void CGxDeviceD3d::DeviceSetBaseMipLevel(uint32_t level) {
+void CGxDeviceD3d::DeviceSetBaseMipLevel(uint32_t baseMipLevel) {
     this->ITexForceRecreation(1);
-    CGxDevice::DeviceSetBaseMipLevel(level);
+    CGxDevice::DeviceSetBaseMipLevel(baseMipLevel);
 }
 
 // VERIFY: bc1bdcba manual
@@ -3688,34 +3688,34 @@ void CGxDeviceD3d::ICreateReadbackSurface() {
 
 // VERIFY: 7f0e0e27 manual
 // OFFSET: 0x0068F770
-void CGxDeviceD3d::DeviceSetRenderTarget(EGxBuffer buffer, CGxTex* texture, uint32_t plane) {
+void CGxDeviceD3d::DeviceSetRenderTarget(EGxBuffer buffer, CGxTex* gxTex, uint32_t plane) {
     if (!this->m_context) {
         return;
     }
 
     CGxDevice::TextureTarget& target = this->m_textureTarget[buffer];
 
-    if (target.m_texture == texture && target.m_plane == plane) {
+    if (target.m_texture == gxTex && target.m_plane == plane) {
         return;
     }
 
-    CGxDevice::DeviceSetRenderTarget(buffer, texture, plane);
+    CGxDevice::DeviceSetRenderTarget(buffer, gxTex, plane);
 
     if (target.m_apiSpecific) {
         static_cast<LPDIRECT3DSURFACE9>(target.m_apiSpecific)->Release();
         target.m_apiSpecific = nullptr;
     }
 
-    if (texture) {
-        if (texture->m_needsCreation || (!texture->m_apiSpecificData && !texture->m_apiSpecificData2)) {
-            this->ITexCreate(texture);
+    if (gxTex) {
+        if (gxTex->m_needsCreation || (!gxTex->m_apiSpecificData && !gxTex->m_apiSpecificData2)) {
+            this->ITexCreate(gxTex);
         }
 
-        if (!texture->m_needsCreation && (texture->m_apiSpecificData || texture->m_apiSpecificData2)) {
-            if (texture->m_target == GxTex_CubeMap) {
-                static_cast<IDirect3DCubeTexture9*>(texture->m_apiSpecificData)->GetCubeMapSurface(s_faceTypes[plane], 0, reinterpret_cast<LPDIRECT3DSURFACE9*>(&target.m_apiSpecific));
+        if (!gxTex->m_needsCreation && (gxTex->m_apiSpecificData || gxTex->m_apiSpecificData2)) {
+            if (gxTex->m_target == GxTex_CubeMap) {
+                static_cast<IDirect3DCubeTexture9*>(gxTex->m_apiSpecificData)->GetCubeMapSurface(s_faceTypes[plane], 0, reinterpret_cast<LPDIRECT3DSURFACE9*>(&target.m_apiSpecific));
             } else {
-                static_cast<IDirect3DTexture9*>(texture->m_apiSpecificData)->GetSurfaceLevel(0, reinterpret_cast<LPDIRECT3DSURFACE9*>(&target.m_apiSpecific));
+                static_cast<IDirect3DTexture9*>(gxTex->m_apiSpecificData)->GetSurfaceLevel(0, reinterpret_cast<LPDIRECT3DSURFACE9*>(&target.m_apiSpecific));
             }
         }
     }
@@ -3727,7 +3727,7 @@ void CGxDeviceD3d::DeviceSetRenderTarget(EGxBuffer buffer, CGxTex* texture, uint
         colorSurface = static_cast<LPDIRECT3DSURFACE9>(this->m_textureTarget[GxBuffers_Color].m_apiSpecific);
 
         if (!this->m_textureTarget[GxBuffers_Depth].m_apiSpecific) {
-            this->ICreateDepthStencilSurface(texture->m_width, texture->m_height);
+            this->ICreateDepthStencilSurface(gxTex->m_width, gxTex->m_height);
 
             if (this->m_defDepthStencilSurface) {
                 depthSurface = this->m_defDepthStencilSurface;

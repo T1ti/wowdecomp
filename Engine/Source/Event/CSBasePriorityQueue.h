@@ -12,7 +12,7 @@ class CSBasePriorityQueue : public TSGrowableArray<void*> {
     /* 0010 */ uint32_t m_linkOffset;
 
     ~CSBasePriorityQueue();
-    void Enqueue(void* ptr);
+    void Enqueue(void* val);
     void Remove(uint32_t index);
 
     private:

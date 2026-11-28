@@ -29,7 +29,7 @@ class CBLPFile {
     uint32_t HasMips() const;
     uint32_t Height(uint32_t mipLevel) const;
     int32_t Lock(PIXEL_FORMAT format, uint32_t mipLevel, uint8_t*& data, uint32_t& stride);
-    int32_t LockChain(PIXEL_FORMAT format, MipBits*& images, uint32_t mipLevel);
+    int32_t LockChain(PIXEL_FORMAT pixelFormat, MipBits*& images, uint32_t mipLevel);
     int32_t LockChain2(const char* fileName, PIXEL_FORMAT format, MipBits*& images, uint32_t mipLevel, int32_t inPlace);
     int32_t Open(const char* fileName, int32_t flags);
     uint32_t Pixels(uint32_t mipLevel) const;
@@ -42,9 +42,9 @@ class CBLPFile {
     void DecompPalARGB2565DitherFloydSteinberg(uint8_t* out, const void* in, uint32_t width, uint32_t height);
     void DecompPalARGB4444DitherFloydSteinberg(uint8_t* out, const void* in, uint32_t width, uint32_t height);
     void DecompPalARGB565DitherFloydSteinberg(uint8_t* out, const void* in, uint32_t width, uint32_t height);
-    void DecompPalARGB8888(uint8_t* out, const void* in, uint32_t count);
+    void DecompPalARGB8888(uint8_t* out, const void* tempBuffer, uint32_t colorSize);
     int32_t DecompPalDither(PIXEL_FORMAT format, uint32_t mipLevel, uint8_t* out, const void* in);
-    void DecompPalFastPath(uint8_t* out, const void* in, uint32_t count);
+    void DecompPalFastPath(uint8_t* data, const void* tempbuffer, uint32_t colorSize);
     int32_t GetFormatSize(PIXEL_FORMAT format, uint32_t mipLevel, uint32_t* size, uint32_t* stride) const;
     BOOL IsValidMip(uint32_t mipLevel) const;
 

@@ -1262,7 +1262,7 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
 
 // VERIFY: 6ec9487c manual
 // OFFSET: 0x007A9BF0
-void CMapObj::RenderGroupLightmapTex(CMapObjGroup* group, uint32_t index) {
+void CMapObj::RenderGroupLightmapTex(CMapObjGroup* group, uint32_t frustumCount) {
     g_theGxDevicePtr->RsPush();
     GxRsSet(GxRs_Lighting, 0);
     GxPrimVertexPtr(group->vertexListCount, group->vertexList, 12, nullptr, 0, group->cvertexList, 4, nullptr, 0, nullptr, 0);
@@ -1276,7 +1276,7 @@ void CMapObj::RenderGroupLightmapTex(CMapObjGroup* group, uint32_t index) {
     SMOBatch* batch = group->batchList;
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(group->batchListCount); i++, batch++) {
-        if (!index) {
+        if (!frustumCount) {
             batch->flags &= ~SMOBatch::F_RENDERED;
         }
 
@@ -1299,7 +1299,7 @@ void CMapObj::RenderGroupLightmapTex(CMapObjGroup* group, uint32_t index) {
 
 // VERIFY: addd8d14 manual
 // OFFSET: 0x007A9D30
-void CMapObj::RenderGroupColorTex(CMapObjGroup* group, uint32_t index) {
+void CMapObj::RenderGroupColorTex(CMapObjGroup* group, uint32_t frustumCount) {
     g_theGxDevicePtr->RsPush();
     GxRsSet(GxRs_Lighting, 0);
     GxPrimVertexPtr(group->vertexListCount, group->vertexList, 12, nullptr, 0, nullptr, 0, group->textureVertexList, 8, nullptr, 0);
@@ -1313,7 +1313,7 @@ void CMapObj::RenderGroupColorTex(CMapObjGroup* group, uint32_t index) {
     SMOBatch* batch = group->batchList;
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(group->batchListCount); i++, batch++) {
-        if (!index) {
+        if (!frustumCount) {
             batch->flags &= ~SMOBatch::F_RENDERED;
         }
 

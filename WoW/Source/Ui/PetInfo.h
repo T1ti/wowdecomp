@@ -128,7 +128,7 @@ class CGPetInfo {
     static PetAction* GetPetSpellAction(int32_t spellId);
     static void UpdatePetSpellAction(const PetAction* action);
     static void SetPossessedSpell(int32_t spellId);
-    static int32_t SetAction(uint32_t index, const PetAction& action, int32_t sendToServer);
+    static int32_t SetAction(uint32_t index, const PetAction& action, int32_t save);
     static void SetSpellAutocast(int32_t spellId, BOOL enable);
     static const char* GetModeToken(uint32_t id);
     static const char* GetOrdersToken(uint32_t id);

@@ -264,7 +264,7 @@ class CGObject_C : public CGObject, public TSHashObject<CGObject_C, CHashKeyGUID
     virtual float GetTrueScale() const;
     virtual void ModelLoaded(CM2Model* model);
     virtual void ApplyAlpha(uint32_t time);
-    virtual void PreAnimate(CGWorldFrame* frame);
+    virtual void PreAnimate(CGWorldFrame* worldFrame);
     virtual int32_t Animate(float elapsed);
     virtual void ShouldRender(uint32_t flags, int32_t& render, int32_t& hidden);
     virtual float GetRenderFacing() const;
@@ -318,7 +318,7 @@ class CGObject_C : public CGObject, public TSHashObject<CGObject_C, CHashKeyGUID
     void PostInit(uint32_t time, const CClientObjCreate& create, bool reenable);
     void ReleaseModel();
     void RemoveInteractIcon();
-    void SetBlock(int32_t i, uint32_t value);
+    void SetBlock(int32_t i, uint32_t data);
     void SetBoundsDirty();
     void SetDisablePending(int32_t pending);
     void SetInteractIconVisible(BOOL visible);
@@ -326,7 +326,7 @@ class CGObject_C : public CGObject, public TSHashObject<CGObject_C, CHashKeyGUID
     void SetObjectLocked(int32_t locked);
     void SetQuestStatus(uint32_t status);
     void SetStorage(uint32_t* storage, uint32_t* saved);
-    void SetTypeID(OBJECT_TYPE_ID typeId);
+    void SetTypeID(OBJECT_TYPE_ID typeID);
     void ShowHighlightType(HIGHLIGHTTYPE type);
     void UpdateEffectAttachments();
     void Fadeout();

@@ -155,14 +155,14 @@ int32_t CheckUnitSoundTimer(UNITSOUNDTYPE soundType) {
 
 // VERIFY: fcb45083 auto
 // OFFSET: 0x007462E0
-void CGUnit_C::PlayFidgetSound(uint32_t index) {
+void CGUnit_C::PlayFidgetSound(uint32_t fidgetNumber) {
     const CreatureSoundDataRec* soundData = this->GetSoundData();
 
-    if (!soundData || index >= 5) {
+    if (!soundData || fidgetNumber >= 5) {
         return;
     }
 
-    int32_t soundKitId = soundData->m_soundFidget[index];
+    int32_t soundKitId = soundData->m_soundFidget[fidgetNumber];
 
     if (!soundKitId) {
         return;

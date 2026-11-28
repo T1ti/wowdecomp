@@ -69,7 +69,7 @@ class NETEVENTQUEUE {
     public:
     NETEVENTQUEUE(NetClient* client);
     ~NETEVENTQUEUE();
-    void AddEvent(EVENTID eventId, void* connection, NetClient* client, const void* data, uint32_t size);
+    void AddEvent(EVENTID eventId, void* conn, NetClient* client, const void* data, uint32_t bytes);
     void Clear();
     void Poll();
 };
@@ -130,10 +130,10 @@ class NetClient : public WowConnectionResponse {
     public:
     ~NetClient() override;
     private:
-    void WCMessageReady(WowConnection* connection, uint32_t timeStamp, CDataStore* msg) override;
-    void WCConnected(WowConnection* connection, WowConnection* inbound, uint32_t timeStamp, const NETCONNADDR* addr) override;
-    void WCCantConnect(WowConnection* connection, uint32_t timeStamp, const NETCONNADDR* addr) override;
-    void WCDisconnected(WowConnection* connection, uint32_t timeStamp, const NETCONNADDR* addr) override;
+    void WCMessageReady(WowConnection* conn, uint32_t timeStamp, CDataStore* msg) override;
+    void WCConnected(WowConnection* conn, WowConnection* inbound, uint32_t timeStamp, const NETCONNADDR* addr) override;
+    void WCCantConnect(WowConnection* conn, uint32_t timeStamp, const NETCONNADDR* addr) override;
+    void WCDisconnected(WowConnection* conn, uint32_t timeStamp, const NETCONNADDR* addr) override;
     public:
     virtual int32_t Initialize();
     virtual void Destroy();
@@ -149,7 +149,7 @@ class NetClient : public WowConnectionResponse {
     int32_t Connect(const char* address);
     int32_t ConnectInternal(const char* host, uint16_t port);
     void EnableEncryption(WowConnection* connection, const uint8_t* seed, uint8_t seedLength);
-    void GetNetStats(float& bytesIn, float& bytesOut, uint32_t& latency);
+    void GetNetStats(float& bandwidthIn, float& bandwidthOut, uint32_t& latency);
     uint8_t* GetSessionKey();
     NETSTATE GetNetState() const { return this->m_netState; } // (inferred)
     void HandleAuthChallenge(WowConnection* connection, CDataStore* msg);

@@ -253,22 +253,22 @@ CLightning* CLightningManager::GetTempPtr(uint32_t index) {
 
 // VERIFY: e8370b8f manual
 // OFFSET: 0x009A9710
-void CLightningManager::Move(uint32_t boltId, C3Vector* srcPos, C3Vector* dstPos) {
+void CLightningManager::Move(uint32_t boltId, C3Vector* src, C3Vector* dst) {
     STORM_ASSERT(BADBOLT != boltId && boltId < mLiveBolts.Count());
     STORM_ASSERT(0 == (NOTUSEDFLAG & (uintptr_t)mLiveBolts[boltId]));
 
-    if (srcPos) {
-        this->mLiveBolts.m_data[boltId]->mSrcPos = *srcPos;
+    if (src) {
+        this->mLiveBolts.m_data[boltId]->mSrcPos = *src;
 
-        if (!dstPos) {
+        if (!dst) {
             return;
         }
-    } else if (!dstPos) {
+    } else if (!dst) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return;
     }
 
-    this->mLiveBolts.m_data[boltId]->mDstPos = *dstPos;
+    this->mLiveBolts.m_data[boltId]->mDstPos = *dst;
 }
 
 // VERIFY: bb005ebb manual
@@ -511,7 +511,7 @@ void CLightning::BuildPointsUsingHierarchy() {
 
 // VERIFY: c9b19284 manual
 // OFFSET: 0x009AA210
-void CLightning::Render(uint32_t index, const C3Vector& cameraPos) {
+void CLightning::Render(uint32_t boltId, const C3Vector& cameraPos) {
     this->mFlags &= ~RUNTIME_FLAGS::FLAG_ENDPOINT_MASK;
 
     if (!(this->mFlags & RUNTIME_FLAGS::FLAG_VISIBLE) || (this->mFlags & RUNTIME_FLAGS::FLAG_FLICKER_OFF)) {
@@ -521,7 +521,7 @@ void CLightning::Render(uint32_t index, const C3Vector& cameraPos) {
     if (this->mCoordUpdateData.callback) {
         C3Vector srcPos = this->mSrcPos;
         C3Vector dstPos = this->mDstPos;
-        this->mCoordUpdateData.callback(this->mCoordUpdateData.context, index, &srcPos, &dstPos);
+        this->mCoordUpdateData.callback(this->mCoordUpdateData.context, boltId, &srcPos, &dstPos);
         this->mSrcPos = srcPos;
         this->mDstPos = dstPos;
     }

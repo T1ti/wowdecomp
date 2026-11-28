@@ -124,9 +124,9 @@ void CSimpleTop::StopMoveOrResizeFrame() {
 
 // VERIFY: eccae11a auto
 // OFFSET: 0x00493C10
-void CSimpleTop::NotifyFrameLayerChanged(CSimpleFrame* frame, uint32_t drawLayer) {
+void CSimpleTop::NotifyFrameLayerChanged(CSimpleFrame* frame, uint32_t layer) {
     CFrameStrata* strata = this->m_strata[frame->m_strata];
-    strata->levels[frame->m_level]->batchDirty |= 1 << drawLayer;
+    strata->levels[frame->m_level]->batchDirty |= 1 << layer;
     strata->batchDirty = 1;
 }
 
@@ -689,21 +689,21 @@ CSimpleFrame* CFrameStrata::GetHitFrame(const C2Vector& pt) {
 
 // VERIFY: 314ab723 manual
 // OFFSET: 0x00494D20
-int32_t CFrameStrata::FrameOccluded(CSimpleFrame* frame) {
+int32_t CFrameStrata::FrameOccluded(CSimpleFrame* thisFrame) {
     CRect frameRect = { 0.0f, 0.0f, 0.0f, 0.0f };
     CRect otherRect = { 0.0f, 0.0f, 0.0f, 0.0f };
 
-    for (uint32_t level = frame->m_level; level < this->topLevel; level++) {
+    for (uint32_t level = thisFrame->m_level; level < this->topLevel; level++) {
         CFrameStrataNode* node = this->levels[level];
 
         for (CSimpleFrame* other = node->frames.Head(); other; other = node->frames.Next(other)) {
-            if (other == frame) {
+            if (other == thisFrame) {
                 continue;
             }
 
             CSimpleFrame* parent = other->m_parent;
 
-            while (parent && parent != frame) {
+            while (parent && parent != thisFrame) {
                 parent = parent->m_parent;
             }
 
@@ -711,7 +711,7 @@ int32_t CFrameStrata::FrameOccluded(CSimpleFrame* frame) {
                 continue;
             }
 
-            frame->GetRect(&frameRect);
+            thisFrame->GetRect(&frameRect);
             other->GetRect(&otherRect);
             frameRect = frameRect & otherRect;
 

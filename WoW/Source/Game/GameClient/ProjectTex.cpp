@@ -7,7 +7,7 @@
 
 // VERIFY: f43753f0 manual
 // OFFSET: 0x007E2D60
-void ProjectTex2dMakeMatrices(C44Matrix& texMatrix, C44Matrix& fadeMatrix, const CAaBox& box, const C44Matrix* rotation, float fade, int32_t local) {
+void ProjectTex2dMakeMatrices(C44Matrix& texMatrix, C44Matrix& fadeMatrix, const CAaBox& box, const C44Matrix* basis, float fadeOffset, int32_t inWorldSpace) {
     C3Vector cameraPos(0.0f, 0.0f, 0.0f);
     CGWorldFrame::GetCameraPosition(&cameraPos);
 
@@ -17,7 +17,7 @@ void ProjectTex2dMakeMatrices(C44Matrix& texMatrix, C44Matrix& fadeMatrix, const
     float centerZ = (box.t.z + box.b.z) * 0.5f;
     C3Vector move;
 
-    if (local) {
+    if (inWorldSpace) {
         move.x = -centerX;
         move.y = -centerY;
         move.z = -centerZ;
@@ -41,8 +41,8 @@ void ProjectTex2dMakeMatrices(C44Matrix& texMatrix, C44Matrix& fadeMatrix, const
     C44Matrix spin = C44Matrix::Rotation(-HALF_PI, C3Vector(0.0f, 0.0f, 1.0f), true);
     texMatrix = translation * scale * spin;
 
-    if (rotation) {
-        texMatrix *= *rotation;
+    if (basis) {
+        texMatrix *= *basis;
     }
 
     texMatrix.d0 = texMatrix.d0 + 0.5f;
@@ -50,6 +50,6 @@ void ProjectTex2dMakeMatrices(C44Matrix& texMatrix, C44Matrix& fadeMatrix, const
     texMatrix.d2 = texMatrix.d2;
 
     float depthScale = 1.0f / sizeZ;
-    C44Matrix fadeScale(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, depthScale, 0.0f, depthScale, 0.0f, fade, 0.5f, fade, 1.0f);
+    C44Matrix fadeScale(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, depthScale, 0.0f, depthScale, 0.0f, fadeOffset, 0.5f, fadeOffset, 1.0f);
     fadeMatrix = translation * fadeScale;
 }

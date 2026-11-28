@@ -467,10 +467,10 @@ int32_t Packet_SMSG_PET_ACTION_FEEDBACK(void* param, NETMESSAGE msgId, uint32_t 
 
 // VERIFY: b1d9078d manual
 // OFFSET: 0x005D5AD0
-int32_t CGPetInfo::SetAction(uint32_t index, const PetAction& action, int32_t sendToServer) {
+int32_t CGPetInfo::SetAction(uint32_t index, const PetAction& action, int32_t save) {
     STORM_ASSERT(index < ARRSIZE(m_actions));
 
-    if (!CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_ACTION_MANIPULATION) || (sendToServer && !CGPetInfo::PetActionsUsable(false))) {
+    if (!CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_ACTION_MANIPULATION) || (save && !CGPetInfo::PetActionsUsable(false))) {
         return 0;
     }
 
@@ -523,7 +523,7 @@ int32_t CGPetInfo::SetAction(uint32_t index, const PetAction& action, int32_t se
 
     CGPetInfo::m_actions[index] = action;
 
-    if (sendToServer) {
+    if (save) {
         CDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_PET_SET_ACTION));
         msg.Put(CGPetInfo::GetPet(0).m_guid);

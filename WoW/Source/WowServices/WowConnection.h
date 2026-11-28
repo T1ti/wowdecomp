@@ -121,9 +121,9 @@ class WowConnection {
     void AddRef();
     void CheckAccept();
     void CheckConnect();
-    bool Connect(const char* address, int32_t timeout);
-    bool Connect(const char* host, uint16_t port, int32_t timeout);
-    bool Connect(uint32_t address, uint16_t port, int32_t timeout);
+    bool Connect(const char* address, int32_t retryms);
+    bool Connect(const char* host, uint16_t port, int32_t retryms);
+    bool Connect(uint32_t addr, uint16_t port, int32_t retryms);
     void Disconnect();
     void DoDisconnect();
     void DoExceptions();
@@ -156,7 +156,7 @@ class WowConnection {
 
     private:
     void CloseSocket(int32_t sock);
-    void FreeSendNode(WowConnection::SENDNODE* node);
+    void FreeSendNode(WowConnection::SENDNODE* sn);
     void Init(WowConnectionResponse* response, void (*threadInit)());
     void SetState(WOW_CONN_STATE state);
 };
@@ -164,13 +164,13 @@ class WowConnection {
 class WowConnectionResponse {
     public:
     virtual ~WowConnectionResponse();
-    virtual void WCMessageReady(WowConnection* connection, uint32_t timeStamp, CDataStore* msg) = 0;
-    virtual void WCConnected(WowConnection* connection, WowConnection* inbound, uint32_t timeStamp, const NETCONNADDR* addr) = 0;
-    virtual void WCCantConnect(WowConnection* connection, uint32_t timeStamp, const NETCONNADDR* addr) = 0;
-    virtual void WCDisconnected(WowConnection* connection, uint32_t timeStamp, const NETCONNADDR* addr) = 0;
+    virtual void WCMessageReady(WowConnection* conn, uint32_t timeStamp, CDataStore* msg) = 0;
+    virtual void WCConnected(WowConnection* conn, WowConnection* inbound, uint32_t timeStamp, const NETCONNADDR* addr) = 0;
+    virtual void WCCantConnect(WowConnection* conn, uint32_t timeStamp, const NETCONNADDR* addr) = 0;
+    virtual void WCDisconnected(WowConnection* conn, uint32_t timeStamp, const NETCONNADDR* addr) = 0;
     virtual void WCGlobalLock();
     virtual void WCGlobalUnlock();
-    virtual void WCDataReady(WowConnection* connection, uint32_t timeStamp, uint8_t* data, int32_t length);
+    virtual void WCDataReady(WowConnection* conn, uint32_t timeStamp, uint8_t* data, int32_t len);
     virtual void WCWriteReady(WowConnection* connection);
     virtual void NotifyAboutToDoReads();
     virtual void NotifySendDepthExceeded(WowConnection* connection);

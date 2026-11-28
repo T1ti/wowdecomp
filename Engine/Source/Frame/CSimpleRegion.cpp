@@ -246,9 +246,9 @@ void CSimpleRegion::OnColorChanged(bool changed) {
 
 // VERIFY: b519be3d manual
 // OFFSET: 0x00487ED0
-void CSimpleRegion::SetFrame(CSimpleFrame* frame, uint32_t drawLayer, BOOL show) {
+void CSimpleRegion::SetFrame(CSimpleFrame* frame, uint32_t drawlayer, BOOL show) {
     if (this->m_parent == frame) {
-        if (this->m_drawLayer == drawLayer) {
+        if (this->m_drawLayer == drawlayer) {
             if (show == this->m_shown) {
                 return;
             }
@@ -267,7 +267,7 @@ void CSimpleRegion::SetFrame(CSimpleFrame* frame, uint32_t drawLayer, BOOL show)
             this->Hide();
         }
 
-        this->m_drawLayer = drawLayer;
+        this->m_drawLayer = drawlayer;
 
         if (show) {
             this->m_shown = 1;
@@ -283,7 +283,7 @@ void CSimpleRegion::SetFrame(CSimpleFrame* frame, uint32_t drawLayer, BOOL show)
     }
 
     this->m_parent = frame;
-    this->m_drawLayer = drawLayer;
+    this->m_drawLayer = drawlayer;
 
     if (!frame) {
         return;
@@ -332,7 +332,7 @@ void CSimpleRegion::AnimDeactivated(CSimpleAnimGroup* group, int32_t last) {
 
 // VERIFY: 48ca4759 manual
 // OFFSET: 0x004880E0
-CSimpleRegion::CSimpleRegion(CSimpleFrame* frame, uint32_t drawLayer, BOOL show) {
+CSimpleRegion::CSimpleRegion(CSimpleFrame* frame, uint32_t drawlayer, BOOL show) {
     this->m_alphaCount = 4;
     this->m_colorCount = 4;
     this->m_drawLayer = DRAWLAYER_BACKGROUND;
@@ -348,7 +348,7 @@ CSimpleRegion::CSimpleRegion(CSimpleFrame* frame, uint32_t drawLayer, BOOL show)
     this->m_alphaCount = 0;
 
     if (frame) {
-        this->SetFrame(frame, drawLayer, show);
+        this->SetFrame(frame, drawlayer, show);
     }
 }
 

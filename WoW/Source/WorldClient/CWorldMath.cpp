@@ -55,20 +55,20 @@ void CWorldMath::TransformAABoxInner(const float* row1, const float* row0, CAaBo
 
 // VERIFY: 51bf69b0 manual
 // OFFSET: 0x007F93D0
-void CWorldMath::TransformAABox(C33Matrix& m, CAaBox& src, CAaBox& dst) {
-    dst.b = { 0.0f, 0.0f, 0.0f };
-    dst.t = { 0.0f, 0.0f, 0.0f };
+void CWorldMath::TransformAABox(C33Matrix& m, CAaBox& src, CAaBox& nBox) {
+    nBox.b = { 0.0f, 0.0f, 0.0f };
+    nBox.t = { 0.0f, 0.0f, 0.0f };
 
-    CWorldMath::TransformAABoxInner(&m.b0, &m.a0, dst, src, &m.c0);
+    CWorldMath::TransformAABoxInner(&m.b0, &m.a0, nBox, src, &m.c0);
 }
 
 // VERIFY: 07b42bca manual
 // OFFSET: 0x007F9430
-void CWorldMath::TransformAABox(C44Matrix& m, CAaBox& src, CAaBox& dst) {
-    dst.b = C3Vector(m.d0, m.d1, m.d2);
-    dst.t = C3Vector(m.d0, m.d1, m.d2);
+void CWorldMath::TransformAABox(C44Matrix& m, CAaBox& src, CAaBox& nBox) {
+    nBox.b = C3Vector(m.d0, m.d1, m.d2);
+    nBox.t = C3Vector(m.d0, m.d1, m.d2);
 
-    CWorldMath::TransformAABoxInner(&m.b0, &m.a0, dst, src, &m.c0);
+    CWorldMath::TransformAABoxInner(&m.b0, &m.a0, nBox, src, &m.c0);
 }
 
 // VERIFY: 011d2b0a manual

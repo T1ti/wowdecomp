@@ -540,7 +540,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     C3Vector GetPosition() const override;
     void Disable() override;
     void UpdateWorldObject(int32_t skipEntityUpdate) override;
-    void PreAnimate(CGWorldFrame* frame) override;
+    void PreAnimate(CGWorldFrame* worldFrame) override;
     void RefreshInteractIcon() override;
     void ScaleChangeUpdate() override;
     void ScaleChangeFinished() override;
@@ -826,7 +826,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     bool CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const SpellRec* spell, const CGItem_C* item);
     void CancelShapeshiftForMount();
     void OnDismissControlledVehicleLocal(uint32_t eventTime);
-    void SetEmoteQueue(const QUESTGIVEREMOTENODE* nodes, uint32_t count);
+    void SetEmoteQueue(const QUESTGIVEREMOTENODE* list, uint32_t num);
     void PlayEmotes(const QUESTGIVEREMOTEQUEUE& emotes);
     DelayedSpellVisualKit* DelaySpellVisualKit(int32_t spellId, int32_t kitId, SPELL_VISUAL_KIT_TYPE kitType, const C3Vector* position, WOWGUID targetGuid, BOOL playAnim, BOOL harmful, int32_t lightningAttachment, DelayedSpellVisualKit::ACTIVATION_TYPE activationType, int32_t activationTime);
     C3Vector GetGroundNormal() const;
@@ -901,7 +901,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     void VehiclePassengerInit();
     void DestroyVehicleCamera();
     void OnVehicleCameraPossiblyNeeded();
-    void UpdateDisplay(uint32_t time);
+    void UpdateDisplay(uint32_t now);
     void UpdateMissileTrajectory();
     void OnVehicleCameraPossiblyUnneeded();
     int32_t UpdateUnitCollisionBox(int32_t skipFitCheck, BOOL force);
@@ -921,7 +921,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     void ScanAuraSpellsOnDisplayUpdate();
     void OnCollideFallLand(uint32_t oldFlags, int32_t jumping);
     void VehiclePassengerOnUpdateTransport(WOWGUID transport, uint8_t seat, BOOL deferred);
-    void HandleBloodPool(uint32_t time);
+    void HandleBloodPool(uint32_t currentTime);
     void NamePlateAddOrUpdate(const C3Vector& position, CGWorldFrame* worldFrame);
     void ReleaseMissiles();
     void ReleaseMissiles(const C3Vector& position);
@@ -932,14 +932,14 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     void NamePlateUpdateRaidTarget();
     void UpdateUnitNameText();
     void HandleScaleUpdate(float scale);
-    void NPCFlagChanged(uint32_t oldFlags);
+    void NPCFlagChanged(uint32_t oldNPCFlags);
     void OnChannelObjectChanged(WOWGUID oldObject, int32_t oldSpell);
     void OnChannelSpellChanged(int32_t oldSpell);
     void OnDynamicFlagsChanged(uint32_t oldFlags);
     void OnFlag2Changed(uint32_t oldFlags);
     void OnFlagChanged(uint32_t oldFlags);
     void OnLevelChange();
-    void AddWorldXPGainText(int32_t amount);
+    void AddWorldXPGainText(int32_t xpGain);
     void OnLife(bool deadFlagCleared);
     void OnMountDisplayChanged(int32_t displayId);
     void OnPvPFlagChanged(uint8_t oldFlags);
@@ -990,14 +990,14 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     void RenderAutoTrackCursor();
     void UpdateChannelEffects();
     void CreateOrDestroyObjectEffectManager();
-    void UpdateBaseAnimation(uint32_t playbackFlags, int32_t selectionMask);
+    void UpdateBaseAnimation(uint32_t playbackFlags, int32_t flags);
     void UpdatePartyMemberPetState();
     void ExecuteClientControlUpdate(WOWGUID guid, uint8_t state);
     UNIT_REACTION UnitReaction(const CGUnit_C* unit) const;
     float GetPlayerDiscount(const CGUnit_C* unit) const;
     void SetAttacking(WOWGUID guid);
     void UpdateObjectEffectMovementStates();
-    void DestroyUnitMount(int32_t updateCollisionBox);
+    void DestroyUnitMount(int32_t doNotUpdateAnim);
     void SetMountModel(CM2Model* model);
     void OnDeathAnimate();
     void ReadLootList(CDataStore* msg);
@@ -1013,7 +1013,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     void ClearThreatList();
     bool IsDuelingWith(CGUnit_C* unit);
     void PlayEmoteAnimation(uint32_t emote);
-    int32_t OnMoveEvent(NETMESSAGE msgId, uint32_t time, CDataStore* msg);
+    int32_t OnMoveEvent(NETMESSAGE msgId, uint32_t eventTime, CDataStore* msg);
     int32_t OnSpeedChangeEvent(NETMESSAGE msgId, uint32_t time, CDataStore* msg);
     int32_t OnMoveModePacket(uint32_t time, NETMESSAGE msgId, CDataStore* msg);
     int32_t OnSplineMoveEffectPacket(NETMESSAGE msgId);
@@ -1023,7 +1023,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     int32_t OnKnockBack(uint32_t time, const CMovementStatus& status, CDataStore* msg);
     void OnKnockBackLocal(uint32_t time, uint32_t ackCounter, CDataStore* msg);
     void OnMovementInitiated(bool clearTracking, bool keepLoot);
-    int32_t SendMovementUpdate(uint32_t msgId);
+    int32_t SendMovementUpdate(uint32_t messageId);
     static void SetActiveMover(uint64_t guid);
     static void StartMissileTrajectoryTargeting(CGUnit_C* unit, const VehicleRec* vehicleRec);
     int32_t VehiclePassengerStartWaitingForVehicleTransitionAnim(uint64_t transport, uint8_t seat);
@@ -1086,7 +1086,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     void CreateMissile(const WOWGUID* target, PendingSpellCastData* data, uint32_t ammoDisplayId, uint32_t ammoInventoryType, int32_t hit, MISS_REASON missReason, MISS_REASON reflectResult, const SpellVisualRec* rec, int32_t spellId, const TSStackArray<WOWGUID>* targets, const TSStackArray<MISS_REASON>* missReasons, const TSStackArray<MISS_REASON>* reflectResults, uint32_t delay);
     inline void DeleteMissiles(); // (inferred)
     void OnAuraUpdate(CDataStore* msg, bool updateAll);
-    void OnAttackStop(uint64_t target, int32_t faceTarget);
+    void OnAttackStop(uint64_t previousTarget, int32_t nowDead);
     void PlayAttackerRound(const ATTACKROUNDINFO& info);
     void PlayVictimRound(const ATTACKROUNDINFO& info);
     void PlayVictimWorldFeedback(const ATTACKROUNDINFO& info);
@@ -1129,14 +1129,14 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     BOOL IsSplashing(const C3Vector& position) const;
     void GetFootprintInfo(int32_t* textureId, float* size) const;
     void GetSwimMatrix(C44Matrix& matrix) const;
-    void PlayFidgetSound(uint32_t index);
+    void PlayFidgetSound(uint32_t fidgetNumber);
     void HandlePlayStandSound(uint32_t eventId, int32_t unused3);
     void HandleFootfallAnimEvent(const C3Vector& position);
     void RefreshDataPointers();
     void ProcessEmoteQueue();
     uint32_t ChooseAnimation(uint32_t selectionMask, uint32_t* playbackFlags, BOOL* usedDefault);
-    int32_t OnTurnStart(uint32_t time, const CMovementStatus& status, int32_t left);
-    int32_t OnPitchStart(uint32_t time, const CMovementStatus& status, int32_t up);
+    int32_t OnTurnStart(uint32_t eventTime, const CMovementStatus& update, int32_t left);
+    int32_t OnPitchStart(uint32_t eventTime, const CMovementStatus& update, int32_t up);
     void OnTeleportAck(uint32_t time, uint32_t ackCounter, CDataStore* msg);
     void FootstepAnimEventHit(const C3Vector* position, int32_t left);
     void AddAuraEffect(uint32_t index, const SpellRec* spell);

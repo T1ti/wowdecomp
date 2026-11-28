@@ -185,11 +185,11 @@ class ClientLink : public WowConnectionResponse, public Grunt::Pending, public G
     /* 06F0 */ uint8_t m_reconnectKey [40];
 
     ~ClientLink() override;
-    void WCMessageReady(WowConnection* connection, uint32_t timeStamp, CDataStore* msg) override;
-    void WCConnected(WowConnection* connection, WowConnection* inbound, uint32_t timeStamp, const NETCONNADDR* addr) override;
-    void WCCantConnect(WowConnection* connection, uint32_t timeStamp, const NETCONNADDR* addr) override;
-    void WCDisconnected(WowConnection* connection, uint32_t timeStamp, const NETCONNADDR* addr) override;
-    void WCDataReady(WowConnection* connection, uint32_t timeStamp, uint8_t* data, int32_t length) override;
+    void WCMessageReady(WowConnection* conn, uint32_t timeStamp, CDataStore* msg) override;
+    void WCConnected(WowConnection* conn, WowConnection* inbound, uint32_t timeStamp, const NETCONNADDR* addr) override;
+    void WCCantConnect(WowConnection* conn, uint32_t timeStamp, const NETCONNADDR* addr) override;
+    void WCDisconnected(WowConnection* conn, uint32_t timeStamp, const NETCONNADDR* addr) override;
+    void WCDataReady(WowConnection* conn, uint32_t timeStamp, uint8_t* data, int32_t len) override;
     void Expired(Grunt::Pending::Data& data) override;
     void Call() override;
 

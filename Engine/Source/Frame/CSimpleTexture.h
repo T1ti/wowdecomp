@@ -85,17 +85,17 @@ class CSimpleTexture : public CSimpleRegion {
     virtual BOOL IsObjectLoaded();
     virtual void OnFrameSizeChanged(const CRect& rect);
 
-    CSimpleTexture(CSimpleFrame* frame, uint32_t drawLayer, BOOL show);
+    CSimpleTexture(CSimpleFrame* frame, uint32_t drawlayer, BOOL show);
     CGxTex* GetGxTex();
     void GetTexCoord(C2Vector* texCoords);
     int32_t GetTexture(char* buffer, uint32_t bufferLen);
     void PostLoadXML(XMLNode* node, CStatus* status);
-    void SetBlendMode(EGxBlend blend);
+    void SetBlendMode(EGxBlend mode);
     void SetPosition(const CRect& rect, C3Vector* position);
     void SetRotation(float radians, float centerX, float centerY);
     void SetShader(CGxShader* shader);
-    void SetTexCoord(const C2Vector* texCoords);
-    void SetTexCoord(const CRect& texRect);
+    void SetTexCoord(const C2Vector* texCoord);
+    void SetTexCoord(const CRect& rect);
     int32_t SetTexture(CTexture* texture);
     int32_t SetTexture(const CImVector& color);
     int32_t SetTexture(const char* fileName, int32_t wrapU, int32_t wrapV, EGxTexFilter filter, TextureImageMode mode);

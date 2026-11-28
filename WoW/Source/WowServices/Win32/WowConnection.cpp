@@ -723,7 +723,7 @@ void WowConnection::StartConnect() {
 
 // VERIFY: 2c81808b auto
 // OFFSET: 0x00468D20
-bool WowConnection::Connect(const char* host, uint16_t port, int32_t timeout) {
+bool WowConnection::Connect(const char* host, uint16_t port, int32_t retryms) {
     uint32_t address = inet_addr(host);
 
     if (address == INADDR_NONE || !address) {

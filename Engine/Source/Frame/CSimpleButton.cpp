@@ -1039,16 +1039,16 @@ void CSimpleButton::LoadXML(XMLNode* node, CStatus* status) {
 
 // VERIFY: b8ad7d54 manual
 // OFFSET: 0x00970370
-int32_t CSimpleButton::SetStateTexture(CSimpleButtonState state, const char* fileName) {
+int32_t CSimpleButton::SetStateTexture(CSimpleButtonState state, const char* texFile) {
     if (this->m_stateTextures[state]) {
-        this->m_stateTextures[state]->SetTexture(fileName, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
+        this->m_stateTextures[state]->SetTexture(texFile, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         return 1;
     }
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
     CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, 2, 1) : nullptr;
 
-    if (!texture->SetTexture(fileName, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
+    if (!texture->SetTexture(texFile, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
         if (texture) {
             delete texture;
         }

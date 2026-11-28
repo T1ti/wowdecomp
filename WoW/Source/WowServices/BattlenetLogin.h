@@ -229,11 +229,11 @@ class BattlenetApplication : public Battlenet::Application, public WowConnection
     void LogLevel(const char* message, int32_t level) override;
     Battlenet::ApplicationFile* OpenApplicationFile(const char* name) override;
     void CloseApplicationFile(Battlenet::ApplicationFile* file) override;
-    void WCMessageReady(WowConnection* connection, uint32_t timeStamp, CDataStore* msg) override;
-    void WCConnected(WowConnection* connection, WowConnection* inbound, uint32_t timeStamp, const NETCONNADDR* addr) override;
-    void WCCantConnect(WowConnection* connection, uint32_t timeStamp, const NETCONNADDR* addr) override;
-    void WCDisconnected(WowConnection* connection, uint32_t timeStamp, const NETCONNADDR* addr) override;
-    void WCDataReady(WowConnection* connection, uint32_t timeStamp, uint8_t* data, int32_t length) override;
+    void WCMessageReady(WowConnection* conn, uint32_t timeStamp, CDataStore* msg) override;
+    void WCConnected(WowConnection* conn, WowConnection* inbound, uint32_t timeStamp, const NETCONNADDR* addr) override;
+    void WCCantConnect(WowConnection* conn, uint32_t timeStamp, const NETCONNADDR* addr) override;
+    void WCDisconnected(WowConnection* conn, uint32_t timeStamp, const NETCONNADDR* addr) override;
+    void WCDataReady(WowConnection* conn, uint32_t timeStamp, uint8_t* data, int32_t len) override;
 
     BattlenetApplication();
 };

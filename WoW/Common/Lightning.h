@@ -81,7 +81,7 @@ class CLightning {
     void SetDstPos(const C3Vector& pos);
     void SetSrcPos(const C3Vector& pos);
     void SetTexture(CTexture* texture);
-    void Render(uint32_t index, const C3Vector& cameraPos);
+    void Render(uint32_t boltId, const C3Vector& cameraPos);
     void Update(float elapsed);
 };
 
@@ -95,7 +95,7 @@ class CLightningManager {
     ~CLightningManager();
     uint32_t Add(void (*coordUpdate)(void*, uint32_t, C3Vector*, C3Vector*), void* param, const SpellChainEffectsRec* chainEffects);
     CLightning* GetTempPtr(uint32_t index);
-    void Move(uint32_t boltId, C3Vector* srcPos, C3Vector* dstPos);
+    void Move(uint32_t boltId, C3Vector* src, C3Vector* dst);
     void Remove(uint32_t boltId);
     void Render(const C3Vector& cameraPos);
     void SetBoltVisible(uint32_t index, bool visible);

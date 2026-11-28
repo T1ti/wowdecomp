@@ -197,7 +197,7 @@ class CSimpleFrame : public CScriptRegion {
     virtual void OnFrameRender(CRenderBatch* batch, uint32_t layer);
     virtual void OnFrameRender();
     virtual void OnScreenSizeChanged();
-    virtual void OnFrameSizeChanged(float width, float height);
+    virtual void OnFrameSizeChanged(float w, float h);
     virtual void OnLayerCursorEnter(int32_t motion);
     virtual void OnLayerCursorExit(int32_t motion, BOOL releaseMouse);
     virtual int32_t OnLayerIme(const CImeEvent& evt);
@@ -230,13 +230,13 @@ class CSimpleFrame : public CScriptRegion {
     virtual void OnFrameSizeChanged(const CRect& rect);
 
     CSimpleFrame(CSimpleFrame* parent);
-    void AddFrameRegion(CSimpleRegion* region, uint32_t drawLayer);
+    void AddFrameRegion(CSimpleRegion* region, uint32_t drawlayer);
     void AllowAttributeChanges(BOOL allow);
     int32_t AttributeChangesAllowed();
     void DisableDrawLayer(uint32_t drawLayer);
-    void DisableEvent(CSimpleEventType eventType);
+    void DisableEvent(CSimpleEventType event);
     int32_t DragBy(float offsetX, float offsetY, FRAMEPOINT point);
-    void EnableDrawLayer(uint32_t drawLayer);
+    void EnableDrawLayer(uint32_t drawlayer);
     void EnableEvent(CSimpleEventType eventType, int32_t priority);
     bool GetAttribute(const char* name, int32_t& luaRef);
     uint8_t GetEffectiveAlpha();
@@ -253,12 +253,12 @@ class CSimpleFrame : public CScriptRegion {
     void LoadXMLInheritance(XMLNode* node, CStatus* status);
     int32_t Lower();
     void NotifyDelayedLoad();
-    void NotifyDrawLayerChanged(uint32_t drawLayer);
+    void NotifyDrawLayerChanged(uint32_t drawlayer);
     void NotifyScrollParent();
     void Raise();
     void RegisterForEvents(BOOL reregister);
     void RegisterRegion(CSimpleRegion* region);
-    void RemoveFrameRegion(CSimpleRegion* region, uint32_t drawLayer);
+    void RemoveFrameRegion(CSimpleRegion* region, uint32_t drawlayer);
     void RunOnAttributeChangedScript(const char* name, int32_t luaRef);
     void RunOnEnterScript(int32_t motion);
     void RunOnKeyUpScript(const char* key);
@@ -271,7 +271,7 @@ class CSimpleFrame : public CScriptRegion {
     void SetClampRectInsets(float left, float right, float top, float bottom);
     void SetFrameAlpha(uint8_t alpha);
     bool SetFrameDepth(float depth, bool force);
-    void SetFrameFlag(uint32_t flag, int32_t set);
+    void SetFrameFlag(uint32_t flag, int32_t on);
     void SetFrameLevel(int32_t level, int32_t shiftChildren);
     bool SetFrameScale(float scale, bool force);
     void SetFrameStrata(FRAME_STRATA strata);

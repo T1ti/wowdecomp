@@ -60,16 +60,16 @@ class ClientConnection : public RealmConnection {
     void HandleLogoutAbortAck() override;
 
     ClientConnection(RealmResponse* realmResponse);
-    void AccountLogin(const char* accountName, const char* password, int32_t region, int32_t locale);
+    void AccountLogin(const char* name, const char* password, int32_t region, int32_t locale);
     void Cancel(int32_t errorCode);
     void Cleanup();
     void Complete(int32_t result, int32_t errorCode);
     void CharacterAbortLogout();
     void CharacterLogin(WOWGUID guid, int32_t unknown2);
     int32_t CharacterLoggingOut();
-    void CharacterLogout(bool quit, bool instant);
+    void CharacterLogout(bool exitAfterLogout, bool instant);
     void CharacterForceLogout();
-    void CharacterSetInGame(int32_t inGame);
+    void CharacterSetInGame(int32_t state);
     void Connect();
     void Disconnect();
     void HandleAuthResult(int32_t result);

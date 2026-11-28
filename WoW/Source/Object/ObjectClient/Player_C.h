@@ -141,7 +141,7 @@ class CGPlayer_C : public CGUnit_C, public CGPlayer {
 
     void DanceMoveAnimComplete();
     static BOOL IsXRayVisionActive();
-    void AddKnownSpell(int32_t spellId, int32_t slot, BOOL notify, int32_t addToSpellBook);
+    void AddKnownSpell(int32_t spellID, int32_t slot, BOOL learned, int32_t addToBook);
     void AutoEquipItem(WOWGUID container, uint32_t slot, BOOL ignoreBind);
     void TurnOffGuildTabardPurchase();
     static int32_t GetNewContinentID();
@@ -289,12 +289,12 @@ class CGPlayer_C : public CGUnit_C, public CGPlayer {
     static void __stdcall ReportPVPAFK(WOWGUID guid);
     static void __stdcall QueryTaxiNodes(const WOWGUID& guid);
     static void __stdcall QuestLogRemoveQuest(uint8_t slot);
-    static void __stdcall ReadItem(uint8_t bag, uint8_t slot);
+    static void __stdcall ReadItem(uint8_t packSlot, uint8_t slot);
     static void __stdcall RemoveTempEnchantment(int32_t slot);
     static void __stdcall RequestPetitionSignatures(WOWGUID petition);
     static void SaveBindPoint(CDataStore* msg);
     static void __stdcall ShowTaxiNodes(CDataStore* msg);
-    static void __stdcall HandleActivateTaxiReply(uint32_t reply);
+    static void __stdcall HandleActivateTaxiReply(uint32_t code);
     static void __stdcall ServerBindConfirm(WOWGUID item, uint64_t srcContainer, uint32_t srcSlot, uint64_t dstContainer, uint8_t dstSlot);
     static void SellItem(WOWGUID vendor, WOWGUID item, uint32_t count);
     static void __stdcall SetLootMethod(LOOT_METHOD method, WOWGUID master, uint32_t threshold);
@@ -382,7 +382,7 @@ class CGPlayer_C : public CGUnit_C, public CGPlayer {
     UNITSTANDSTATE GetClientStandState() const override;
     void Reenable() override;
     void PostReenable() override;
-    void PreAnimate(CGWorldFrame* frame) override;
+    void PreAnimate(CGWorldFrame* worldFrame) override;
     void ShouldRender(uint32_t flags, int32_t& culled, int32_t& hidden) override;
 
     void AutoBankItem(WOWGUID bagGuid, uint32_t slot);
@@ -492,7 +492,7 @@ class CGPlayer_C : public CGUnit_C, public CGPlayer {
     void SetClientStandState(UNITSTANDSTATE standState);
     void SetCombatMode();
     CGUnit_C* GetPossessedUnit();
-    int32_t OnLootResponse(uint32_t time, CDataStore* msg);
+    int32_t OnLootResponse(uint32_t eventTime, CDataStore* msg);
     void ClearLootingObject();
     void LootCorpse(CGCorpse_C* corpse, bool autoInteract);
     static int32_t GetLootItem(uint32_t slot);

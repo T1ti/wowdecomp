@@ -410,13 +410,13 @@ void CGObject_C::UpdateEffectAttachments() {
 
 // VERIFY: 8c88711b auto
 // OFFSET: 0x00743EC0
-void CGObject_C::PreAnimate(CGWorldFrame* frame) {
+void CGObject_C::PreAnimate(CGWorldFrame* worldFrame) {
     if (CGGameUI::m_lockedTarget == this->m_obj->m_guid && ClntObjMgrGetActivePlayer() != this->m_obj->m_guid && CGObject_C::s_cvObjectSelectionCircle->m_intValue) {
-        frame->m_trackedEffectGuidA = this->m_obj->m_guid;
+        worldFrame->m_trackedEffectGuidA = this->m_obj->m_guid;
     }
 
     if (CGPetInfo::GetTarget() == this->m_obj->m_guid && ClntObjMgrGetActivePlayer() != this->m_obj->m_guid) {
-        frame->m_trackedEffectGuidB = this->m_obj->m_guid;
+        worldFrame->m_trackedEffectGuidB = this->m_obj->m_guid;
     }
 
     uint32_t time = FrameTime::s_curTimeMs;
@@ -1113,7 +1113,7 @@ void CGObject_C::RemoveInteractIcon() {
 
 // VERIFY: a2fd3997 auto
 // OFFSET: 0x00743BA0
-void CGObject_C::SetBlock(int32_t i, uint32_t value) {
+void CGObject_C::SetBlock(int32_t i, uint32_t data) {
 #if defined(WOWDECOMP_ASSERTIONS)
     switch (this->m_obj->m_type) {
         case HEIR_TYPE_OBJECT:
@@ -1145,7 +1145,7 @@ void CGObject_C::SetBlock(int32_t i, uint32_t value) {
     }
 #endif
 
-    reinterpret_cast<uint32_t*>(this->m_obj)[i] = value;
+    reinterpret_cast<uint32_t*>(this->m_obj)[i] = data;
 }
 
 // VERIFY: 9a9e12cb auto
@@ -1242,10 +1242,10 @@ void CGObject_C::SetStorage(uint32_t* storage, uint32_t* saved) {
 
 // VERIFY: 0db698ff auto
 // OFFSET: 0x00743130
-void CGObject_C::SetTypeID(OBJECT_TYPE_ID typeId) {
-    this->m_typeId = typeId;
+void CGObject_C::SetTypeID(OBJECT_TYPE_ID typeID) {
+    this->m_typeId = typeID;
 
-    switch (typeId) {
+    switch (typeID) {
         case ID_OBJECT:
             this->m_obj->m_type = HEIR_TYPE_OBJECT;
             break;

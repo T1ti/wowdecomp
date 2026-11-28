@@ -45,7 +45,7 @@ class CGameTime : public WowTime {
     float GameTimeSetMinutesPerSecond(float minutesPerSecond);
     void GameTimeSetTime(const WowTime& time, bool tick);
     void GameTimeSync(const WowTime& time, bool force);
-    void GameTimeUpdate(float elapsed);
+    void GameTimeUpdate(float elapsedSeconds);
     bool IsDaytime();
     void UpdateTimeStamps(int32_t minutes);
 

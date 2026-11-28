@@ -298,7 +298,7 @@ void CGSpellBook::ClearSpells() {
 
 // VERIFY: f6883164 manual
 // OFFSET: 0x00542030
-void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t replaceSpell) {
+void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t learned) {
     SpellRec spell;
 
     if (!g_spellDB.GetRecord(spellId, &spell)) {
@@ -461,9 +461,9 @@ void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t replaceSpe
             CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
             uint32_t count = s_shapeshiftSpells.Count();
 
-            if (replaceSpell) {
+            if (learned) {
                 for (uint32_t i = 0; i < count; i++) {
-                    if (s_shapeshiftSpells.m_data[i].spellID != replaceSpell) {
+                    if (s_shapeshiftSpells.m_data[i].spellID != learned) {
                         continue;
                     }
 

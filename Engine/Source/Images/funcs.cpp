@@ -31,11 +31,11 @@ static uint32_t GetBitDepth(uint32_t format) {
 
 // VERIFY: d9c6552e auto
 // OFFSET: 0x006AB620
-uint32_t CalcLevelSize(uint32_t level, uint32_t width, uint32_t height, uint32_t format) {
+uint32_t CalcLevelSize(uint32_t level, uint32_t width, uint32_t height, uint32_t fourCC) {
     uint32_t levelWidth = width >> level ? width >> level : 1;
     uint32_t levelHeight = height >> level ? height >> level : 1;
 
-    if (format == PIXEL_DXT1 || format == PIXEL_DXT3 || format == PIXEL_DXT5) {
+    if (fourCC == PIXEL_DXT1 || fourCC == PIXEL_DXT3 || fourCC == PIXEL_DXT5) {
         if (levelWidth == 6 * levelHeight) {
             levelHeight = levelHeight > 4 ? levelHeight : 4;
             levelWidth = 6 * levelHeight;
@@ -45,22 +45,22 @@ uint32_t CalcLevelSize(uint32_t level, uint32_t width, uint32_t height, uint32_t
         }
     }
 
-    if (format == PIXEL_ARGB2565) {
+    if (fourCC == PIXEL_ARGB2565) {
         uint32_t pixels = levelHeight * levelWidth;
         uint32_t alphaBytes = pixels >> 2 ? pixels >> 2 : 1;
         return alphaBytes + 2 * pixels;
     }
 
-    return (levelHeight * levelWidth * GetBitDepth(format)) >> 3;
+    return (levelHeight * levelWidth * GetBitDepth(fourCC)) >> 3;
 }
 
 // VERIFY: 2fcca72c auto
 // OFFSET: 0x006AB6C0
-static uint32_t CalcLevelOffset(uint32_t level, uint32_t width, uint32_t height, uint32_t format) {
+static uint32_t CalcLevelOffset(uint32_t level, uint32_t width, uint32_t height, uint32_t fourCC) {
     uint32_t offset = 0;
 
     for (uint32_t i = 0; i < level; i++) {
-        offset += CalcLevelSize(i, width, height, format);
+        offset += CalcLevelSize(i, width, height, fourCC);
     }
 
     return offset;

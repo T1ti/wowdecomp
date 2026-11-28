@@ -114,6 +114,6 @@ inline int32_t CMath::ftol_round_0_255_(float f) {
     return static_cast<int32_t>(f * 255.0f + 0.5f);
 }
 
-float OrganicSmooth(float from, float to, float t);
+float OrganicSmooth(float from, float to, float progress);
 
 #endif

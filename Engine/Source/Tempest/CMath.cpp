@@ -714,8 +714,8 @@ float CMath::sin_(float x) {
 
 // VERIFY: eea7f5f0 auto
 // OFFSET: 0x008CA080
-float OrganicSmooth(float from, float to, float t) {
-    return from + (to - from) * ((1.0f - cosf(t * PI)) * 0.5f);
+float OrganicSmooth(float from, float to, float progress) {
+    return from + (to - from) * ((1.0f - cosf(progress * PI)) * 0.5f);
 }
 
 // VERIFY: 0fa97e20 auto

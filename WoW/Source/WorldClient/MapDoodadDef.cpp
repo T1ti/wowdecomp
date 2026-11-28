@@ -459,7 +459,7 @@ void CMapDoodadDef::CreateModel(const char* fileName, CMapDoodadDef* doodadDef, 
 
 // VERIFY: 5cc39abd manual
 // OFFSET: 0x007C1380
-void CMapDoodadDef::Update(const C44Matrix& matrix) {
+void CMapDoodadDef::Update(const C44Matrix& newMat) {
     if (!this->model) {
         return;
     }
@@ -468,8 +468,8 @@ void CMapDoodadDef::Update(const C44Matrix& matrix) {
     this->position.x = this->lMat.d0;
     this->position.y = this->lMat.d1;
     this->position.z = this->lMat.d2;
-    this->position *= matrix;
-    this->mat = this->lMat * matrix;
+    this->position *= newMat;
+    this->mat = this->lMat * newMat;
     CAaBox box;
     box.b = C3Vector(0.0f, 0.0f, 0.0f);
     box.t = C3Vector(0.0f, 0.0f, 0.0f);

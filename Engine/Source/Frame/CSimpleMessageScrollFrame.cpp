@@ -169,8 +169,8 @@ int32_t CSimpleMessageScrollFrame::GetNumMessages(int32_t accessID) {
 
 // VERIFY: 45ca47a3 auto
 // OFFSET: 0x00969370
-void CSimpleMessageScrollFrame::UpdateNode(CSimpleMessageScrollFrameDisplayNode* node, CSimpleMessageScrollFrameLine* line, int32_t reset) {
-    if (reset || !this->m_atBottom) {
+void CSimpleMessageScrollFrame::UpdateNode(CSimpleMessageScrollFrameDisplayNode* node, CSimpleMessageScrollFrameLine* line, int32_t resetTimers) {
+    if (resetTimers || !this->m_atBottom) {
         line->color.a = 0xFF;
         line->isVisible = 1;
         line->timeLeft = this->m_timeVisible;

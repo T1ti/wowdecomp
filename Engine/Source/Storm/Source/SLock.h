@@ -29,12 +29,12 @@ class SSyncObject {
     ~SSyncObject();
     void Close();
     int32_t Valid();
-    uint32_t Wait(uint32_t timeout);
+    uint32_t Wait(uint32_t timeoutMs);
 };
 
 class SEvent : public SSyncObject {
     public:
-    SEvent(int32_t manualReset, int32_t initialState);
+    SEvent(int32_t manualReset, int32_t initialValue);
     int32_t Reset();
     int32_t Set();
 };

@@ -91,9 +91,9 @@ struct CGxString : public TSLinkedNode<CGxString> {
     void Recycle();
     void RemoveShadow();
     void SetColor(const CImVector& color);
-    int32_t SetGradient(int32_t start, int32_t length);
+    int32_t SetGradient(int32_t startCharacter, int32_t length);
     void SetStringPosition(const C3Vector& position);
-    void TexturePageEvicted(uint32_t texturePage);
+    void TexturePageEvicted(uint32_t pageNumber);
     void Tick();
     void WriteGeometry(CGxVertexPCT* buf, int32_t texturePage, int32_t vertIndex, int32_t numVerts) const;
 
