@@ -384,7 +384,7 @@ static int32_t Script_GetNumPoints(lua_State* L) {
     int32_t count = 0;
 
     for (int32_t i = 0; i < FRAMEPOINT_NUMPOINTS; i++) {
-        CFramePoint* framePoint = region->m_framePoints[i];
+        CFramePoint* framePoint = region->m_points[i];
 
         if (framePoint && !(framePoint->GetFlags() & CFramePoint::POINT_FLAGS::FLAG_UNUSED)) {
             count++;
@@ -410,7 +410,7 @@ static int32_t Script_GetPoint(lua_State* L) {
     CFramePoint* framePoint = nullptr;
 
     for (point = 0; point < FRAMEPOINT_NUMPOINTS; point++) {
-        framePoint = region->m_framePoints[point];
+        framePoint = region->m_points[point];
 
         if (framePoint && !(framePoint->GetFlags() & CFramePoint::POINT_FLAGS::FLAG_UNUSED)) {
             if (found >= index) {

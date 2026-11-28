@@ -6,6 +6,7 @@
 #include <windows.h>
 #include "Engine/Source/Frame/Types.h"
 #include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/CRect.h"
 
 class C2Vector;
@@ -67,7 +68,7 @@ class CLayoutFrame {
     static void ResizePending();
 
     /* 0004 */ TSLink<CLayoutFrame> m_resizeLink;
-    /* 000C */ CFramePoint* m_framePoints[FRAMEPOINT_NUMPOINTS];
+    /* 000C */ CFramePoint* m_points[FRAMEPOINT_NUMPOINTS];
     /* 0030 */ TSList<CLayoutFrame::FRAMENODE, TSGetLink<CLayoutFrame::FRAMENODE> > m_resizeList;
     /* 003C */ GuardFlags m_guard; // Guards recursive frame-point queries.
     /* 0040 */ uint32_t m_layoutFlags;
@@ -113,6 +114,11 @@ class CLayoutFrame {
     int32_t GetFramePointY(const FRAMEPOINT* points, int32_t count, float& y);
     void GetHorizontalFramePoint(const FRAMEPOINT* points, int32_t count, float& x);
     float GetLayoutScale() const { return this->m_layoutScale; }
+    // INLINED (name inferred): 12213 CLayoutFrame.h point lookup.
+    CFramePoint* GetPoint(uint32_t whichPoint) const {
+        STORM_ASSERT(whichPoint < sizeof(this->m_points) / sizeof(this->m_points[0])); // 12213: "whichPoint < ARRSIZE(m_points)"
+        return this->m_points[whichPoint];
+    }
     int32_t GetRect(CRect* rect);
     BOOL HasAnyFramepoints();
     void GetVerticalFramePoint(const FRAMEPOINT* points, int32_t count, float& y);

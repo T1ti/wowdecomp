@@ -100,7 +100,7 @@ void GetRectFramePoints(const CRect& rect, C2Vector* points) {
 // OFFSET: 0x00482AC0
 BOOL CLayoutFrame::HasAnyFramepoints() {
     for (int32_t i = 0; i < FRAMEPOINT_NUMPOINTS; i++) {
-        if (this->m_framePoints[i] && !(this->m_framePoints[i]->m_flags & CFramePoint::POINT_FLAGS::FLAG_UNUSED)) {
+        if (this->m_points[i] && !(this->m_points[i]->m_flags & CFramePoint::POINT_FLAGS::FLAG_UNUSED)) {
             return 1;
         }
     }
@@ -138,7 +138,7 @@ void CLayoutFrame::GetClampRectInsets(float& left, float& right, float& top, flo
 // VERIFY: 72c4914d manual
 // OFFSET: 0x00488D90
 CFramePoint* CLayoutFrame::GetFramePoint(FRAMEPOINT point) {
-    CFramePoint* framePoint = this->m_framePoints[point];
+    CFramePoint* framePoint = this->m_points[point];
 
     if (!framePoint || (framePoint->m_flags & CFramePoint::POINT_FLAGS::FLAG_UNUSED)) {
         return nullptr;
@@ -151,7 +151,7 @@ CFramePoint* CLayoutFrame::GetFramePoint(FRAMEPOINT point) {
 // OFFSET: 0x00488DB0
 int32_t CLayoutFrame::GetFramePointX(const FRAMEPOINT* points, int32_t count, float& x) {
     for (int32_t i = 0; i < count; i++) {
-        CFramePoint* framePoint = this->m_framePoints[points[i]];
+        CFramePoint* framePoint = this->m_points[points[i]];
 
         if (framePoint && !(framePoint->m_flags & CFramePoint::POINT_FLAGS::FLAG_UNUSED)) {
             float value = framePoint->X(this->m_layoutScale);
@@ -176,7 +176,7 @@ int32_t CLayoutFrame::GetFramePointX(const FRAMEPOINT* points, int32_t count, fl
 // OFFSET: 0x00488E40
 int32_t CLayoutFrame::GetFramePointY(const FRAMEPOINT* points, int32_t count, float& y) {
     for (int32_t i = 0; i < count; i++) {
-        CFramePoint* framePoint = this->m_framePoints[points[i]];
+        CFramePoint* framePoint = this->m_points[points[i]];
 
         if (framePoint && !(framePoint->m_flags & CFramePoint::POINT_FLAGS::FLAG_UNUSED)) {
             float value = framePoint->Y(this->m_layoutScale);
@@ -309,7 +309,7 @@ float CLayoutFrame::Bottom() {
 // OFFSET: 0x00489190
 void CLayoutFrame::ProtectFramepoints(uint32_t flag) {
     for (int32_t i = 0; i < FRAMEPOINT_NUMPOINTS; i++) {
-        CFramePoint* framePoint = this->m_framePoints[i];
+        CFramePoint* framePoint = this->m_points[i];
 
         if (framePoint && !(framePoint->m_flags & CFramePoint::POINT_FLAGS::FLAG_UNUSED) && framePoint->m_relative) {
             framePoint->m_relative->SetProtectFlag(flag);
@@ -323,7 +323,7 @@ BOOL CLayoutFrame::IsResizeDependency(CLayoutFrame* frame) {
     CLayoutFrame* checked = nullptr;
 
     for (int32_t i = 0; i < FRAMEPOINT_NUMPOINTS; i++) {
-        CFramePoint* framePoint = this->m_framePoints[i];
+        CFramePoint* framePoint = this->GetPoint(i);
 
         if (!framePoint || (framePoint->m_flags & CFramePoint::POINT_FLAGS::FLAG_UNUSED)) {
             continue;
@@ -528,7 +528,7 @@ void CLayoutFrame::AddToResizeList() {
 
     for (CLayoutFrame* frame = s_resizePendingList.Head(); frame; frame = s_resizePendingList.Next(frame)) {
         for (int32_t i = 0; i < FRAMEPOINT_NUMPOINTS; i++) {
-            CFramePoint* framePoint = frame->m_framePoints[i];
+            CFramePoint* framePoint = frame->m_points[i];
 
             if (framePoint && !(framePoint->m_flags & CFramePoint::POINT_FLAGS::FLAG_UNUSED) && framePoint->m_relative == this) {
                 dependent = frame;
@@ -583,7 +583,7 @@ CLayoutFrame::CLayoutFrame() {
     this->m_resizeRect = { 0.0f, 0.0f, 0.0f, 0.0f };
 
     for (int32_t i = 0; i < FRAMEPOINT_NUMPOINTS; i++) {
-        this->m_framePoints[i] = nullptr;
+        this->m_points[i] = nullptr;
     }
 
     this->m_guard = GUARD_NONE;
@@ -822,7 +822,7 @@ BOOL CLayoutFrame::CanBeAnchorFor(CLayoutFrame* frame) {
     }
 
     for (int32_t i = 0; i < FRAMEPOINT_NUMPOINTS; i++) {
-        CFramePoint* framePoint = this->m_framePoints[i];
+        CFramePoint* framePoint = this->m_points[i];
 
         if (framePoint && !(framePoint->m_flags & CFramePoint::POINT_FLAGS::FLAG_UNUSED) && framePoint->m_relative && !framePoint->m_relative->CanBeAnchorFor(frame)) {
             return 0;
@@ -844,7 +844,7 @@ void CLayoutFrame::OnFrameSizeChanged(const CRect& rect) {
 // OFFSET: [0x0048A200, 0x0048A510]
 void CLayoutFrame::MarkFramePointsUnused() {
     for (int32_t i = 0; i < FRAMEPOINT_NUMPOINTS; i++) {
-        CFramePoint* framePoint = this->m_framePoints[i];
+        CFramePoint* framePoint = this->m_points[i];
 
         if (framePoint && !(framePoint->m_flags & CFramePoint::POINT_FLAGS::FLAG_UNUSED)) {
             if (framePoint->m_relative) {
@@ -875,10 +875,10 @@ void CLayoutFrame::SetPoint(FRAMEPOINT point, CLayoutFrame* relative, FRAMEPOINT
         return;
     }
 
-    CFramePoint* framePoint = this->m_framePoints[point];
+    CFramePoint* framePoint = this->m_points[point];
 
     if (!framePoint) {
-        this->m_framePoints[point] = new CFramePoint(relative, relativePoint, offsetX, offsetY);
+        this->m_points[point] = new CFramePoint(relative, relativePoint, offsetX, offsetY);
     } else if (framePoint->m_relative && framePoint->m_relative == relative) {
         if (static_cast<int8_t>(framePoint->m_framePoint) == relativePoint && !fnotequal(framePoint->m_x, offsetX) && !fnotequal(framePoint->m_y, offsetY)) {
             return;
@@ -929,16 +929,16 @@ void CLayoutFrame::SetAllPoints(CLayoutFrame* relative, int32_t doResize) {
 
     this->MarkFramePointsUnused();
 
-    if (this->m_framePoints[FRAMEPOINT_TOPLEFT]) {
-        this->m_framePoints[FRAMEPOINT_TOPLEFT]->SetRelative(relative, FRAMEPOINT_TOPLEFT, 0.0f, 0.0f);
+    if (this->m_points[FRAMEPOINT_TOPLEFT]) {
+        this->m_points[FRAMEPOINT_TOPLEFT]->SetRelative(relative, FRAMEPOINT_TOPLEFT, 0.0f, 0.0f);
     } else {
-        this->m_framePoints[FRAMEPOINT_TOPLEFT] = new CFramePoint(relative, FRAMEPOINT_TOPLEFT, 0.0f, 0.0f);
+        this->m_points[FRAMEPOINT_TOPLEFT] = new CFramePoint(relative, FRAMEPOINT_TOPLEFT, 0.0f, 0.0f);
     }
 
-    if (this->m_framePoints[FRAMEPOINT_BOTTOMRIGHT]) {
-        this->m_framePoints[FRAMEPOINT_BOTTOMRIGHT]->SetRelative(relative, FRAMEPOINT_BOTTOMRIGHT, 0.0f, 0.0f);
+    if (this->m_points[FRAMEPOINT_BOTTOMRIGHT]) {
+        this->m_points[FRAMEPOINT_BOTTOMRIGHT]->SetRelative(relative, FRAMEPOINT_BOTTOMRIGHT, 0.0f, 0.0f);
     } else {
-        this->m_framePoints[FRAMEPOINT_BOTTOMRIGHT] = new CFramePoint(relative, FRAMEPOINT_BOTTOMRIGHT, 0.0f, 0.0f);
+        this->m_points[FRAMEPOINT_BOTTOMRIGHT] = new CFramePoint(relative, FRAMEPOINT_BOTTOMRIGHT, 0.0f, 0.0f);
     }
 
     this->m_layoutFlags &= ~LayoutFlags::LAYOUT_RECT_UNRESOLVED;
@@ -1287,7 +1287,7 @@ int32_t CLayoutFrame::DragBy(CLayoutFrame* top, float offsetX, float offsetY, FR
 // OFFSET: 0x0048B130
 void CLayoutFrame::DestroyLayout() {
     for (int32_t i = 0; i < FRAMEPOINT_NUMPOINTS; i++) {
-        CFramePoint* framePoint = this->m_framePoints[i];
+        CFramePoint* framePoint = this->m_points[i];
 
         if (framePoint) {
             if (!(framePoint->m_flags & CFramePoint::POINT_FLAGS::FLAG_UNUSED) && framePoint->m_relative) {
@@ -1295,7 +1295,7 @@ void CLayoutFrame::DestroyLayout() {
             }
 
             delete framePoint;
-            this->m_framePoints[i] = nullptr;
+            this->m_points[i] = nullptr;
         }
     }
 
@@ -1303,7 +1303,7 @@ void CLayoutFrame::DestroyLayout() {
         CLayoutFrame* frame = node->m_frame;
 
         for (int32_t i = 0; i < FRAMEPOINT_NUMPOINTS; i++) {
-            CFramePoint* framePoint = frame->m_framePoints[i];
+            CFramePoint* framePoint = frame->m_points[i];
 
             if (framePoint && framePoint->m_relative == this) {
                 framePoint->MarkUnused();
