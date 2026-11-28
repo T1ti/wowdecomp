@@ -15,7 +15,10 @@ typedef int32_t (__stdcall* SCANDLL_SCANFUNC)(int32_t* type, char* hackName, uin
 typedef int32_t (__stdcall* SCANDLL_SCANFUNC2)(int32_t* type, int32_t* shouldBlockPlaying, char* hackName, uint32_t hackNameSize);
 
 bool CheckExecutableSignature(const char* fileName);
-bool GetDllVersionString(const char* fileName, char* buffer, uint32_t size);
+// Value from the 3.0 check against 24 ('versionLength >= VERSION_STRING_LENGTH + 1').
+constexpr uint32_t VERSION_STRING_LENGTH = 23;
+
+bool GetDllVersionString(const char* fileName, char* buffer, uint32_t versionLength);
 bool ScanFileForHack(const char* fileName, uint8_t* hackFound, uint8_t* shouldBlockPlaying, const char** result, char* hackName, uint32_t hackNameSize);
 
 #endif

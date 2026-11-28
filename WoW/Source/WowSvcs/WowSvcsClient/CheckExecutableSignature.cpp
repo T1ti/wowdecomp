@@ -31,6 +31,7 @@ static const uint8_t s_signatureModulus[256] = {
 // OFFSET: 0x006BB240
 bool ScanFileForHack(const char* fileName, uint8_t* hackFound, uint8_t* shouldBlockPlaying, const char** result, char* hackName, uint32_t hackNameSize) {
     if (!hackNameSize) {
+        STORM_ASSERT(hackNameSize >= 1); // 3.0: "hackNameSize >= 1"
         return false;
     }
 
@@ -111,8 +112,9 @@ bool ScanFileForHack(const char* fileName, uint8_t* hackFound, uint8_t* shouldBl
 
 // VERIFY: 4658ae23 manual
 // OFFSET: 0x006BB390
-bool GetDllVersionString(const char* fileName, char* buffer, uint32_t size) {
-    if (size < 24) {
+bool GetDllVersionString(const char* fileName, char* buffer, uint32_t versionLength) {
+    if (versionLength < VERSION_STRING_LENGTH + 1) {
+        STORM_ASSERT(versionLength >= VERSION_STRING_LENGTH + 1); // 3.0: "versionLength >= VERSION_STRING_LENGTH + 1"
         return false;
     }
 
@@ -126,7 +128,7 @@ bool GetDllVersionString(const char* fileName, char* buffer, uint32_t size) {
         return false;
     }
 
-    SStrPrintf(buffer, size, "%u.%u.%u.%u", info.m_fileVersion[0], info.m_fileVersion[1], info.m_fileVersion[2], info.m_fileVersion[3]);
+    SStrPrintf(buffer, versionLength, "%u.%u.%u.%u", info.m_fileVersion[0], info.m_fileVersion[1], info.m_fileVersion[2], info.m_fileVersion[3]);
     return true;
 }
 

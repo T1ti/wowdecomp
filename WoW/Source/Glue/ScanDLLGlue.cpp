@@ -103,6 +103,7 @@ void CGlueMgr::ScanDLLFinished() {
 // OFFSET: 0x004E59C0
 static bool DownloadDllCallback(void* param, const char* data, uint32_t size, bool done, HTTPError::ErrorCode error) {
     HOSFILE file = static_cast<HOSFILE>(param);
+    STORM_ASSERT(file != HOSFILE_INVALID); // 3.0: "file != HOSFILE_INVALID"
 
     if (data && size) {
         uint32_t written;
@@ -130,8 +131,9 @@ static bool DownloadDllCallback(void* param, const char* data, uint32_t size, bo
 
 // VERIFY: 03f9f8cf manual
 // OFFSET: 0x004E5A50
-static bool VersionDownloadCallback(void* param, const char* data, uint32_t size, bool done, HTTPError::ErrorCode error) {
-    CDataStore* msg = static_cast<CDataStore*>(param);
+static bool VersionDownloadCallback(void* userData, const char* data, uint32_t size, bool done, HTTPError::ErrorCode error) {
+    STORM_ASSERT(userData); // 3.0: "userData"
+    CDataStore* msg = static_cast<CDataStore*>(userData);
     bool failed = true;
 
     if (data && size) {
@@ -252,8 +254,8 @@ static bool VersionDownloadCallback(void* param, const char* data, uint32_t size
 // VERIFY: 451fb6dc manual
 // OFFSET: 0x004E5CB0
 void CGlueMgr::ScanDLLStart(const char* versionURL, const char* dllURL) {
-    STORM_ASSERT(versionURL);
-    STORM_ASSERT(dllURL);
+    STORM_ASSERT(versionURL); // 3.0: "versionURL"
+    STORM_ASSERT(dllURL); // 3.0: "dllURL"
 
     if (CGlueMgr::m_scandllStatus || s_downloadComplete) {
         return;
