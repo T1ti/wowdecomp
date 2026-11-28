@@ -74,25 +74,25 @@ void CSimpleMessageFrame::SetFadeDuration(float duration) {
 
 // INLINED
 void CSimpleMessageFrame::HideLineNode(CSimpleMessageFrameLineNode* node) {
-    if (node->m_isVisible) {
+    if (node->isVisible) {
         CSimpleFontString* string = node->m_string;
         string->m_shown = 0;
         string->HideThis();
         node->m_timeLeft = 0.0f;
         node->m_fadeLeft = 0.0f;
-        node->m_isVisible = false;
+        node->isVisible = false;
         this->m_numVisible--;
     }
 }
 
 // INLINED
 void CSimpleMessageFrame::ShowLineNode(CSimpleMessageFrameLineNode* node, float timeVisible, float fadeDuration) {
-    STORM_ASSERT(!node->m_isVisible); // 12213: "!node->isVisible"
+    STORM_ASSERT(!node->isVisible);
 
     CSimpleFontString* string = node->m_string;
     string->m_shown = 1;
     string->ShowThis();
-    node->m_isVisible = true;
+    node->isVisible = true;
     node->m_timeLeft = timeVisible;
     node->m_fadeLeft = fadeDuration;
     this->m_numVisible++;
@@ -123,7 +123,7 @@ void CSimpleMessageFrame::ScrollMessages(uint32_t index) {
 CSimpleMessageFrameLineNode::CSimpleMessageFrameLineNode() {
     this->m_timeLeft = 0.0f;
     this->m_fadeLeft = 0.0f;
-    this->m_isVisible = false;
+    this->isVisible = false;
 
     void* data = CSimpleFontString::Allocate(sizeof(CSimpleFontString));
     this->m_string = data ? new (data) CSimpleFontString(nullptr, 2, true) : nullptr;
@@ -336,7 +336,7 @@ void CSimpleMessageFrame::UpdateRect() {
             CSimpleFontString* string = line.m_node->m_string;
             line.m_offsetX = offsetX / this->m_layoutScale;
             this->m_lines[i].m_offsetY = offsetY / this->m_layoutScale;
-            string->SetFrame(this, 2, this->m_lines[i].m_node->m_isVisible);
+            string->SetFrame(this, 2, this->m_lines[i].m_node->isVisible);
             string->SetWidth(width);
             string->SetPoint(FRAMEPOINT_TOPLEFT, this, FRAMEPOINT_TOPLEFT, this->m_lines[i].m_offsetX, -this->m_lines[i].m_offsetY, 1);
             string->SetFontObject(this->m_font);

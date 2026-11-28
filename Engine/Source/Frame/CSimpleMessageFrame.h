@@ -27,7 +27,7 @@ class CSimpleMessageFrameLineNode : public TRefCnt {
     /* 000C */ CSimpleFontString* m_string;
     /* 0010 */ float m_timeLeft;
     /* 0014 */ float m_fadeLeft;
-    /* 0018 */ bool m_isVisible;
+    /* 0018 */ bool isVisible;
 
     virtual ~CSimpleMessageFrameLineNode();
 
