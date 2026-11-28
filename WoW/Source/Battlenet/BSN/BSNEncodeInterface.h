@@ -161,7 +161,7 @@ class BSNEncodedObject : public EncodedObject {
     explicit BSNEncodedObject(const EncodedObject* source);
 };
 
-template <class T, class P, int32_t ON_STACK>
+template <class T, class P, int32_t ONSTACK>
 class BSNEncodedObjectPtr : public EncodedObject {
     public:
     /* 0008 */ BSNPrimitiveEncoder m_encoder;
@@ -244,8 +244,8 @@ void BSN::BSNEncodedObject<T, P>::Destroy() const {
 }
 
 // INLINED
-template <class T, class P, int32_t ON_STACK>
-BSN::BSNEncodedObjectPtr<T, P, ON_STACK>::BSNEncodedObjectPtr(const T* data) {
+template <class T, class P, int32_t ONSTACK>
+BSN::BSNEncodedObjectPtr<T, P, ONSTACK>::BSNEncodedObjectPtr(const T* data) {
     this->m_context.m_protocol = &P::s_protocol;
     this->m_context.m_typeId = P::template TypeIdOf<T>::s_typeId;
     this->m_context.m_data = const_cast<T*>(data);
@@ -254,43 +254,44 @@ BSN::BSNEncodedObjectPtr<T, P, ON_STACK>::BSNEncodedObjectPtr(const T* data) {
 
 // VERIFY: d5d4c71f manual
 // OFFSET: 0x009C1FE0
-template <class T, class P, int32_t ON_STACK>
-BSN::BSNEncodedObjectPtr<T, P, ON_STACK>::~BSNEncodedObjectPtr() {
+template <class T, class P, int32_t ONSTACK>
+BSN::BSNEncodedObjectPtr<T, P, ONSTACK>::~BSNEncodedObjectPtr() {
 }
 
 // VERIFY: f934db2f auto
 // OFFSET: 0x008C8DE0
-template <class T, class P, int32_t ON_STACK>
-uint32_t BSN::BSNEncodedObjectPtr<T, P, ON_STACK>::GetEncodingType() const {
+template <class T, class P, int32_t ONSTACK>
+uint32_t BSN::BSNEncodedObjectPtr<T, P, ONSTACK>::GetEncodingType() const {
     return 1;
 }
 
 // VERIFY: 8761f830 auto
 // OFFSET: 0x008C6C80
-template <class T, class P, int32_t ON_STACK>
-const BSN::PrimitiveEncoder* BSN::BSNEncodedObjectPtr<T, P, ON_STACK>::GetEncoder() const {
+template <class T, class P, int32_t ONSTACK>
+const BSN::PrimitiveEncoder* BSN::BSNEncodedObjectPtr<T, P, ONSTACK>::GetEncoder() const {
     return &this->m_encoder;
 }
 
 // VERIFY: 45425827 auto
 // OFFSET: 0x009C1FD0
-template <class T, class P, int32_t ON_STACK>
-BSN::EncodeContext* BSN::BSNEncodedObjectPtr<T, P, ON_STACK>::GetContext() {
+template <class T, class P, int32_t ONSTACK>
+BSN::EncodeContext* BSN::BSNEncodedObjectPtr<T, P, ONSTACK>::GetContext() {
     return &this->m_context;
 }
 
 // VERIFY: 1564967c auto
 // OFFSET: 0x009C1FD0
-template <class T, class P, int32_t ON_STACK>
-const BSN::EncodeContext* BSN::BSNEncodedObjectPtr<T, P, ON_STACK>::GetContext() const {
+template <class T, class P, int32_t ONSTACK>
+const BSN::EncodeContext* BSN::BSNEncodedObjectPtr<T, P, ONSTACK>::GetContext() const {
     return &this->m_context;
 }
 
 // VERIFY: a7da6e0e auto
 // OFFSET: [0x00532950, 0x00532A60]
-template <class T, class P, int32_t ON_STACK>
-void BSN::BSNEncodedObjectPtr<T, P, ON_STACK>::Destroy() const {
-    if (ON_STACK) {
+template <class T, class P, int32_t ONSTACK>
+void BSN::BSNEncodedObjectPtr<T, P, ONSTACK>::Destroy() const {
+    if (ONSTACK) {
+        STORM_ASSERT(ONSTACK != 1);
         SErrDisplayAppFatalMessage("", "", 0);
     }
 
