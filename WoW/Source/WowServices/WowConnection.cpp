@@ -352,6 +352,8 @@ WowConnection::SENDNODE::SENDNODE(const void* data, int32_t size, uint8_t* buffe
         uint8_t* header = this->m_data;
 
         if (size > 0x7FFF) {
+            // 12213 also logs the size and first 16 bytes before this assert; 3.3.5a has no such log.
+            STORM_ASSERT(size <= 0x7FFFFF); // 12213: "s <= 0x7fffff"
             header[0] = (size >> 16) | 0x80;
             header[1] = size >> 8;
             header[2] = size;
