@@ -101,6 +101,9 @@
 #include <cstdio>
 #include "Engine/Source/ConsoleBase/IConsole.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Map.h"
+#include "WoW/Source/Object/ObjectClient/Types.h"
+#include "WoW/Source/WorldClient/WorldLightingConstants.h"
 #ifdef WOWDECOMP_DEBUG_FEATURES
 #include "WoW/Source/DebugFeatures.h"
 #endif
@@ -108,6 +111,29 @@
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/Game/GameClient/ProjectTex.h"
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
+#if defined(_MSC_VER)
+#else
+#include <alloca.h>
+#endif
+#include "Engine/Source/Base/ObjectAlloc.h"
+#include "Engine/Source/Base/Status.h"
+#include "Engine/Source/Gx/CGxBuf.h"
+#include "Engine/Source/Gx/CGxPool.h"
+#include "Engine/Source/Gx/CGxTexFlags.h"
+#include "Engine/Source/Os/Processor.h"
+#include "Engine/Source/Tempest/C33Matrix.h"
+#include "Engine/Source/Tempest/C34Matrix.h"
+#include "Engine/Source/Tempest/C3Segment.h"
+#include "Engine/Source/Tempest/NTempest.h"
+#include "WoW/Source/WorldClient/DayNight.h"
+#include "WoW/Source/WorldClient/FVBBList.h"
+#include "WoW/Source/WorldClient/MapArea.h"
+#include "WoW/Source/WorldClient/MapBaseObj.h"
+#include "WoW/Source/WorldClient/MapChunkLiquid.h"
+#include "WoW/Source/WorldClient/WaterRipple.h"
+#include "WoW/Source/WorldClient/World.h"
+#include "WoW/Source/DB/Rec/GroundEffectTextureRec.h"
+#include "WoW/Source/DB/Rec/TerrainTypeRec.h"
 
 static const int32_t MAX_SOUND_EXT_LEVEL = 9999;
 static const int32_t MIN_SOUND_EXT_LEVEL = 2;
@@ -1162,6 +1188,69 @@ void World::ObjectSetModel(CMapEntity* entity, CM2Model* model) {
     entity->model->m_lightingCallback = CMapStaticEntity::ModelLightingCallback;
     entity->model->m_lightingArg = entity;
     entity->model->m_refCount++;
+}
+
+// VERIFY: 0a8e296f manual
+// OFFSET: 0x00782560
+bool CMap::QueryAreaId(CMapEntity* entity, uint32_t& areaId) {
+    if (CMap::bDungeon) {
+        const MapRec* mapRec = g_mapDB.GetRecord(s_mapId);
+        STORM_ASSERT(mapRec);
+        int32_t areaTableId = mapRec->m_areaTableID;
+
+        if (!areaTableId) {
+            return false;
+        }
+
+        areaId = areaTableId;
+        return true;
+    }
+
+    if (!entity) {
+        return false;
+    }
+
+    STORM_ASSERT(entity->GetType() & CMapBaseObj::Type_Entity);
+    CMapBaseObjLink* parentLink = entity->m_parentLinkList.Head();
+
+    if (parentLink) {
+        if (parentLink->ref->GetType() & CMapBaseObj::Type_Chunk) {
+            areaId = static_cast<CMapChunk*>(parentLink->ref)->areaId;
+            return true;
+        }
+
+        CMapObjDef* mapObjDef;
+
+        while (true) {
+            STORM_ASSERT(parentLink->ref->GetType() & CMapBaseObj::Type_MapObjDefGroup);
+            CMapBaseObj* ref = parentLink->ref;
+            mapObjDef = static_cast<CMapObjDef*>(ref->m_parentLinkList.Head()->ref);
+
+            if (!(mapObjDef->flags & MAPOBJ_FLAG_NO_DEPTH_SORT)) {
+                break;
+            }
+
+            parentLink = entity->m_parentLinkList.Next(parentLink);
+
+            if (!parentLink) {
+                areaId = CMap::QueryAreaIdTerrain(&entity->position);
+                return true;
+            }
+        }
+
+        CMapObjDefGroup* mapObjDefGroup = static_cast<CMapObjDefGroup*>(parentLink->ref);
+        STORM_ASSERT(mapObjDefGroup);
+        CMapObjGroup* group = mapObjDef->mapObj->GetGroup(mapObjDefGroup->groupNum, 0);
+        WMOAreaTableRec* rec = GetWMOAreaRec(mapObjDef->mapObj->header->wmoID, mapObjDef->nameSet, group->wmoGroupId);
+
+        if (rec && rec->m_areaTableID) {
+            areaId = rec->m_areaTableID;
+            return true;
+        }
+    }
+
+    areaId = CMap::QueryAreaIdTerrain(&entity->position);
+    return true;
 }
 
 // VERIFY: f8350d49 manual

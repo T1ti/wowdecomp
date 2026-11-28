@@ -119,45 +119,6 @@ int32_t CWorldScene::s_fogPermute;
 // STATIC: 0x00CFBEAC
 CMapObj::LIGHTING_MODE CMapObj::s_lightingMode;
 
-// VERIFY: 7a37847b auto
-// OFFSET: 0x007A6140
-World::TriData::Batch* World::TriData::AllocBatch() {
-    if (World::TriData::nBatches + 1 >= WORLD_TRI_POOL_LIMITS::TRI_QUERY_BATCH_CAPACITY) {
-        World::TriData::statusFlags |= WORLD_TRI_QUERY_STATUS::TRI_QUERY_STATUS_OVERFLOW;
-        return nullptr;
-    }
-
-    Batch* batch = &World::TriData::batches[World::TriData::nBatches++];
-    batch->matrix = nullptr;
-    batch->vertices = nullptr;
-    batch->normalList = nullptr;
-    batch->heights = nullptr;
-    batch->vertexIndices = nullptr;
-    batch->faceIndices = nullptr;
-    batch->indexCount = 0;
-    batch->faceCount = 0;
-    batch->minVertexIndex = 0;
-    batch->maxVertexIndex = 0;
-    batch->def = nullptr;
-    batch->minVertexIndex = 0xFFFF;
-
-    return batch;
-}
-
-// VERIFY: dd78a681 manual
-// OFFSET: 0x007A6190
-uint16_t* __stdcall World::TriData::AllocIndices(uint32_t count) {
-    uint32_t cursor = World::TriData::indexCursor;
-
-    if (cursor + count >= WORLD_TRI_POOL_LIMITS::TRI_QUERY_INDEX_CAPACITY) {
-        World::TriData::statusFlags |= WORLD_TRI_QUERY_STATUS::TRI_QUERY_STATUS_OVERFLOW;
-        return nullptr;
-    }
-
-    World::TriData::indexCursor += count;
-    return &World::TriData::indexPool[cursor];
-}
-
 // VERIFY: b6bac718 auto
 // OFFSET: 0x007A6B40
 void CMapObj::SetGroupRenderCallback(RENDER_CALLBACK callback, void* param) {

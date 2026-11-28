@@ -23,6 +23,77 @@
 #include "Engine/Source/Model2/M2Scene.h"
 #include "WoW/Source/WorldClient/DayNight.h"
 #include "Engine/Source/Tempest/C3Segment.h"
+#include "Map.h"
+#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "Engine/Source/ShaderEffect/ShadowCache.h"
+#if defined(_MSC_VER)
+#include <cfloat>
+#include <malloc.h>
+#else
+#include <alloca.h>
+#endif
+#include <cstring>
+#include <cmath>
+#include "Engine/Source/Base/Handle.h"
+#include "Engine/Source/Base/ObjectAlloc.h"
+#include "Engine/Source/Base/RCString.h"
+#include "Engine/Source/Base/Status.h"
+#include "Engine/Source/BlizzardCore/SFile2-Core.h"
+#include "Engine/Source/Gx/CGxBuf.h"
+#include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Gx/CGxPool.h"
+#include "Engine/Source/Gx/CGxTexFlags.h"
+#include "Engine/Source/Gx/CGxVertexPC.h"
+#include "Engine/Source/Gxu/GxuLight.h"
+#include "Engine/Source/Os/Processor.h"
+#include "Engine/Source/Os/System.h"
+#include "Engine/Source/Os/TimeManager.h"
+#include "Engine/Source/Services/AsyncFile.h"
+#include "Engine/Source/Services/SysMessage.h"
+#include "Engine/Source/Services/Texture.h"
+#include "Engine/Source/ShaderEffect/ShaderEffect.h"
+#include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Tempest/C2Vector.h"
+#include "Engine/Source/Tempest/C33Matrix.h"
+#include "Engine/Source/Tempest/C34Matrix.h"
+#include "Engine/Source/Tempest/C44Matrix.h"
+#include "Engine/Source/Tempest/C4Plane.h"
+#include "Engine/Source/Tempest/CAaBox.h"
+#include "Engine/Source/Tempest/CFacet.h"
+#include "Engine/Source/Tempest/CFrustum.h"
+#include "Engine/Source/Tempest/CWFrustum.h"
+#include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/CiRect.h"
+#include "Engine/Source/Tempest/NTempest.h"
+#include "WoW/Source/DB/DBClient/DBClient.h"
+#include "WoW/Source/DB/Rec/LiquidMaterialRec.h"
+#include "WoW/Source/DB/Rec/LiquidTypeRec.h"
+#include "WoW/Source/LiquidSystem/Liquid.h"
+#include "WoW/Source/Object/WGUID.h"
+#include "WoW/Source/WorldClient/Barrier.h"
+#include "WoW/Source/WorldClient/CChunkLiquid.h"
+#include "WoW/Source/WorldClient/DetailDoodad.h"
+#include "WoW/Source/WorldClient/FVBBList.h"
+#include "WoW/Source/WorldClient/FrameTime.h"
+#include "WoW/Source/WorldClient/MapArea.h"
+#include "WoW/Source/WorldClient/MapBaseObj.h"
+#include "WoW/Source/WorldClient/MapChunkLiquid.h"
+#include "WoW/Source/WorldClient/MapDoodadDef.h"
+#include "WoW/Source/WorldClient/MapEntity.h"
+#include "WoW/Source/WorldClient/MapLoad.h"
+#include "WoW/Source/WorldClient/MapLowDetail.h"
+#include "WoW/Source/WorldClient/MapRenderChunk.h"
+#include "WoW/Source/WorldClient/WaterRipple.h"
+#ifdef WOWDECOMP_TOOL_FEATURES
+#include "WoW/Source/WorldClient/WorldEditHooks.h"
+#endif
+#include "WoW/Source/DB/Rec/GroundEffectTextureRec.h"
+#include "WoW/Source/WorldClient/WorldParam.h"
+#include "Engine/Source/Gx/Gx.h"
+#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Game/GameClient/ProjectTex.h"
+#include "WoW/Source/DB/Rec/TerrainTypeRec.h"
 
 // VERIFY: 4012bf37 manual
 // OFFSET: 0x007B4FA0
@@ -210,6 +281,163 @@ void CMapDoodadDef::SelectUnderwater(CM2Lighting* lighting) {
     }
 
     this->CMapStaticEntity::SelectUnderwater(lighting);
+}
+
+// VERIFY: c4018711 auto
+// OFFSET: 0x007C2A70
+void CMap::LinkStaticEntitySingle2(CMapStaticEntity* entity) {
+    // 12213: "entity->visCenter != C3Vector(9999999.9f)"
+    STORM_ASSERT(entity->visCenter != C3Vector(9999999.9f, 9999999.9f, 9999999.9f));
+
+    C3Vector top(entity->visCenter.x, entity->visCenter.y, entity->visCenter.z + 0.1f);
+    C3Vector bottom(entity->visCenter.x, entity->visCenter.y, entity->visCenter.z - 1000.0f);
+
+    int32_t lightingIndex = 0;
+    int32_t interior = 0;
+    BOOL hit = 0;
+    MapObjIntersectData placement[2];
+    MapObjIntersectData lighting[2];
+
+    CMap::LinkStaticEntity(entity, top, bottom, top, interior, hit, placement, lighting);
+
+    uint32_t isEntity = entity->GetType() & CMapBaseObj::Type_Entity;
+    uint32_t groundType = 0xFFFFFFFF;
+
+    if (!hit) {
+        STORM_ASSERT(!interior);
+        CMap::LinkObjectToMapExterior(entity);
+
+        if (isEntity) {
+            static_cast<CMapEntity*>(entity)->groundType = CMap::QueryGroundTypeTerrain(&entity->position, &groundType) ? groundType : -1;
+        }
+
+        entity->flags = static_cast<MapObjFlag>((entity->flags & ~MAPOBJ_FLAG_IN_MAPOBJ) | MAPOBJ_FLAG_EXTERIOR);
+        return;
+    }
+
+    if (!lighting[0].mapObjDef) {
+        lightingIndex = 1;
+    }
+
+    STORM_ASSERT(lighting[lightingIndex].mapObjDef);
+
+    if (placement[0].mapObjDef) {
+        CMap::LinkObjectToMapObjDefGroup(entity, placement[0].group);
+    }
+
+    if (placement[1].mapObjDef) {
+        CMap::LinkObjectToMapObjDefGroup(entity, placement[1].group);
+    }
+
+    if (isEntity) {
+        static_cast<CMapEntity*>(entity)->groundType = lighting[lightingIndex].mapObjDef->GetGroundType(lighting[lightingIndex].group->groupNum, lighting[lightingIndex].faceIndex);
+    }
+
+    entity->flags = static_cast<MapObjFlag>(entity->flags | MAPOBJ_FLAG_IN_MAPOBJ);
+
+    if (!interior) {
+        entity->flags = static_cast<MapObjFlag>(entity->flags | MAPOBJ_FLAG_EXTERIOR);
+        return;
+    }
+
+    entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE;
+
+    C3Vector pos(entity->visCenter.x, entity->visCenter.y, entity->visCenter.z - (bottom.z - top.z) * lighting[lightingIndex].t);
+    CMap::ClassifyStaticEntityLink(entity, lighting[lightingIndex].mapObjDef, lighting[lightingIndex].group, lighting[lightingIndex].faceIndex, &pos);
+}
+
+// VERIFY: 68d8dacb manual
+// OFFSET: 0x007C2BF0
+void CMap::LinkStaticEntityMultiple2ToMapObjDefExterior(CMapStaticEntity* entity) {
+    for (CMapObjDef* mapObjDef = CMap::mapObjDefHash.m_fulllist.Head(); mapObjDef; mapObjDef = CMap::mapObjDefHash.Next(mapObjDef)) {
+        if (mapObjDef->flags & MAPOBJ_FLAG_DISABLED) {
+            continue;
+        }
+
+        CMapObj* mapObj = mapObjDef->mapObj;
+
+        if (!mapObj || !mapObj->isGroupLoaded) {
+            continue;
+        }
+
+        CAaBox box;
+        CWorldMath::TransformAABox(mapObjDef->invMat, entity->bbox, box);
+
+        if (!mapObj->TestBounds(box)) {
+            continue;
+        }
+
+        for (CMapBaseObjLink* link = mapObjDef->groupLinkList.Head(); link; link = mapObjDef->groupLinkList.Next(link)) {
+            CMapObjDefGroup* group = static_cast<CMapObjDefGroup*>(link->owner);
+            uint32_t groupFlags = mapObj->GetGroupFlags(group->groupNum);
+
+            if (!(groupFlags & (CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW | CMapObjGroup::MOGP_FLAGS::F_UNKNOWN_0x400000 | CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE)) && (groupFlags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) && mapObj->TestGroupBounds(box, group->groupNum, 1)) {
+                CMap::LinkObjectToMapObjDefGroup(entity, group);
+            }
+        }
+    }
+}
+
+// VERIFY: 3091ac75 manual
+// OFFSET: 0x007C2D30
+void CMap::LinkStaticEntityMultiple2ToMapObjDefInterior(CMapStaticEntity* entity, CMapObjDef* mapObjDef, CMapObjDefGroup* mapObjDefGroup) {
+    CMapObj* mapObj = mapObjDef->mapObj;
+
+    if (!mapObj || !mapObj->isGroupLoaded) {
+        return;
+    }
+
+    CAaBox box;
+    CWorldMath::TransformAABox(mapObjDef->invMat, entity->bbox, box);
+
+    if (!mapObj->TestBounds(box)) {
+        return;
+    }
+
+    CMap::LinkObjectToMapObjDefGroup(entity, mapObjDefGroup);
+
+    for (CMapBaseObjLink* link = mapObjDef->groupLinkList.Head(); link; link = mapObjDef->groupLinkList.Next(link)) {
+        CMapObjDefGroup* group = static_cast<CMapObjDefGroup*>(link->owner);
+
+        if (group != mapObjDefGroup && !(mapObj->GetGroupFlags(group->groupNum) & (CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW | CMapObjGroup::MOGP_FLAGS::F_UNKNOWN_0x400000 | CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE | CMapObjGroup::MOGP_FLAGS::F_EXTERIOR)) && mapObj->TestGroupBounds(box, group->groupNum, 1)) {
+            CMap::LinkObjectToMapObjDefGroup(entity, group);
+        }
+    }
+}
+
+// VERIFY: e348a76f auto
+// OFFSET: 0x007C2E70
+void CMap::LinkStaticEntityMultiple2(CMapStaticEntity* entity) {
+    C3Vector top(entity->visCenter.x, entity->visCenter.y, entity->visCenter.z + 4.0f);
+    C3Vector bottom(entity->visCenter.x, entity->visCenter.y, entity->visCenter.z - 1000.0f);
+    C3Vector mid(entity->visCenter.x, entity->visCenter.y, entity->visCenter.z + 0.15f);
+
+    float boxTop = entity->bbox.t.z + 0.1f;
+
+    if (boxTop < top.z) {
+        top.z = boxTop;
+    }
+
+    int32_t interior = 0;
+    BOOL hit;
+    MapObjIntersectData placement[2];
+    MapObjIntersectData lighting[2];
+
+    CMap::LinkStaticEntity(entity, top, bottom, mid, interior, hit, placement, lighting);
+
+    if (interior) {
+        STORM_ASSERT(placement[0].mapObjDef);
+        STORM_ASSERT(lighting[0].mapObjDef);
+        CMap::LinkStaticEntityMultiple2ToMapObjDefInterior(entity, placement[0].mapObjDef, placement[0].group);
+        entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE;
+
+        C3Vector pos(entity->visCenter.x, entity->visCenter.y, entity->visCenter.z - (bottom.z - top.z) * lighting[0].t);
+        CMap::ClassifyStaticEntityLink(entity, lighting[0].mapObjDef, lighting[0].group, lighting[0].faceIndex, &pos);
+    } else {
+        CMap::LinkStaticEntityMultiple2ToMapObjDefExterior(entity);
+        CMap::LinkObjectToMapExterior(entity);
+        entity->flags = static_cast<MapObjFlag>(entity->flags | MAPOBJ_FLAG_EXTERIOR);
+    }
 }
 
 // VERIFY: 5d30506f manual
