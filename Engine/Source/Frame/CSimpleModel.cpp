@@ -415,9 +415,9 @@ void CSimpleModel::RenderModel(void* arg) {
         return;
     }
 
-    CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
+    CRect viewRect = { 0.0f, 0.0f, 0.0f, 0.0f };
 
-    if (!simpleModel->GetRect(&rect)) {
+    if (!simpleModel->GetRect(&viewRect)) {
         return;
     }
 
@@ -442,30 +442,30 @@ void CSimpleModel::RenderModel(void* arg) {
     if (camera) {
         DataMgrGetCoord(camera, 7, &cameraPos);
         DataMgrGetCoord(camera, 8, &cameraTarget);
-        CameraSetupWorldProjection(camera, rect, 0);
+        CameraSetupWorldProjection(camera, viewRect, 0);
     } else {
         C2Vector offset;
-        offset.x = rect.minX;
-        offset.y = rect.minY;
-        CameraSetupScreenProjection(rect, offset, 0.0f, 1);
+        offset.x = viewRect.minX;
+        offset.y = viewRect.minY;
+        CameraSetupScreenProjection(viewRect, offset, 0.0f, 1);
     }
 
-    DDCToNDC(rect.minX, rect.minY, &rect.minX, &rect.minY);
-    DDCToNDC(rect.maxX, rect.maxY, &rect.maxX, &rect.maxY);
+    DDCToNDC(viewRect.minX, viewRect.minY, &viewRect.minX, &viewRect.minY);
+    DDCToNDC(viewRect.maxX, viewRect.maxY, &viewRect.maxX, &viewRect.maxY);
 
-    rect.minX = rect.minX >= 1.0f ? 1.0f : (rect.minX <= 0.0f ? 0.0f : rect.minX);
-    rect.maxX = rect.maxX >= 1.0f ? 1.0f : (rect.maxX <= 0.0f ? 0.0f : rect.maxX);
-    rect.minY = rect.minY >= 1.0f ? 1.0f : (rect.minY <= 0.0f ? 0.0f : rect.minY);
-    rect.maxY = rect.maxY >= 1.0f ? 1.0f : (rect.maxY <= 0.0f ? 0.0f : rect.maxY);
+    viewRect.minX = viewRect.minX >= 1.0f ? 1.0f : (viewRect.minX <= 0.0f ? 0.0f : viewRect.minX);
+    viewRect.maxX = viewRect.maxX >= 1.0f ? 1.0f : (viewRect.maxX <= 0.0f ? 0.0f : viewRect.maxX);
+    viewRect.minY = viewRect.minY >= 1.0f ? 1.0f : (viewRect.minY <= 0.0f ? 0.0f : viewRect.minY);
+    viewRect.maxY = viewRect.maxY >= 1.0f ? 1.0f : (viewRect.maxY <= 0.0f ? 0.0f : viewRect.maxY);
 
-    if (fabs(rect.minX - rect.maxX) < 0.00000023841858f || fabs(rect.minY - rect.maxY) < 0.00000023841858f) {
+    if (fabs(viewRect.minX - viewRect.maxX) < 0.00000023841858f || fabs(viewRect.minY - viewRect.maxY) < 0.00000023841858f) {
         g_theGxDevicePtr->XformSetProjection(projection);
         g_theGxDevicePtr->XformSetView(view);
         GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
         return;
     }
 
-    GxXformSetViewport(rect.minX * maxX, rect.maxX * maxX, rect.minY * maxY, rect.maxY * maxY, 0.0f, 1.0f);
+    GxXformSetViewport(viewRect.minX * maxX, viewRect.maxX * maxX, viewRect.minY * maxY, viewRect.maxY * maxY, 0.0f, 1.0f);
 
     CImVector clearColor;
     clearColor.b = 0x00;

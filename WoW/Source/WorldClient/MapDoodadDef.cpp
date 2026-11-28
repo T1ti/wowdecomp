@@ -476,9 +476,9 @@ void CMapDoodadDef::Update(const C44Matrix& newMat) {
     CAaBox collisionBox;
     collisionBox.b = C3Vector(0.0f, 0.0f, 0.0f);
     collisionBox.t = C3Vector(0.0f, 0.0f, 0.0f);
-    CAaSphere sphere;
-    sphere.c = C3Vector(0.0f, 0.0f, 0.0f);
-    sphere.r = 0.0f;
+    CAaSphere localSphere;
+    localSphere.c = C3Vector(0.0f, 0.0f, 0.0f);
+    localSphere.r = 0.0f;
 
     if (this->model->IsLoaded(0, 0)) {
         box = this->model->GetBoundingBox();
@@ -489,13 +489,13 @@ void CMapDoodadDef::Update(const C44Matrix& newMat) {
         }
 
         collisionBox = model->m_shared->m_data->collisionBounds.m_extent;
-        sphere = this->model->GetBoundingSphere();
+        localSphere = this->model->GetBoundingSphere();
     } else {
         collisionBox = this->model->m_shared->m_boundingBox;
     }
 
-    this->sphere.c = sphere.c * this->mat;
-    this->sphere.r = this->scale * sphere.r;
+    this->sphere.c = localSphere.c * this->mat;
+    this->sphere.r = this->scale * localSphere.r;
     CWorldMath::TransformAABox(this->mat, box, this->bbox);
     CWorldMath::TransformAABox(this->mat, collisionBox, this->collideExt);
     CM2Model* model = this->model;

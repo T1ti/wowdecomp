@@ -561,28 +561,28 @@ void CMap::LoadWdt() {
 
         STORM_ASSERT(iffChunk.token == SIffChunk::TOKEN_MODF); // 12213: "iffChunk.token == 'MODF'"
 
-        SMMapObjDef def;
-        SFileReadFile(file, &def, sizeof(def), nullptr, nullptr, 0);
-        def.uniqueId = CMap::uniqueId--;
+        SMMapObjDef smMapObjDef;
+        SFileReadFile(file, &smMapObjDef, sizeof(smMapObjDef), nullptr, nullptr, 0);
+        smMapObjDef.uniqueId = CMap::uniqueId--;
 
-        CMapObjDef* mapObjDef = CMap::mapObjDefHash.Ptr(def.uniqueId, CMap::s_mapObjDefHashKey);
+        CMapObjDef* mapObjDef = CMap::mapObjDefHash.Ptr(smMapObjDef.uniqueId, CMap::s_mapObjDefHashKey);
 
         if (!mapObjDef) {
             mapObjDef = CMap::AllocMapObjDef();
-            CMap::mapObjDefHash.Insert(mapObjDef, def.uniqueId, CMap::s_mapObjDefHashKey);
+            CMap::mapObjDefHash.Insert(mapObjDef, smMapObjDef.uniqueId, CMap::s_mapObjDefHashKey);
 
-            mapObjDef->position.x = -def.pos.z;
-            mapObjDef->position.y = -def.pos.x;
-            mapObjDef->position.z = def.pos.y;
+            mapObjDef->position.x = -smMapObjDef.pos.z;
+            mapObjDef->position.y = -smMapObjDef.pos.x;
+            mapObjDef->position.z = smMapObjDef.pos.y;
 
-            float rotX = def.rot.z * DEG_TO_RAD;
-            float rotY = def.rot.x * DEG_TO_RAD;
-            float rotZ = DEG_TO_RAD * def.rot.y;
+            float rotX = smMapObjDef.rot.z * DEG_TO_RAD;
+            float rotY = smMapObjDef.rot.x * DEG_TO_RAD;
+            float rotZ = DEG_TO_RAD * smMapObjDef.rot.y;
 
             mapObjDef->flags = MAPOBJ_FLAG_NONE;
-            mapObjDef->nameId = def.nameId;
-            mapObjDef->doodadSet = def.doodadSet;
-            mapObjDef->nameSet = def.nameSet;
+            mapObjDef->nameId = smMapObjDef.nameId;
+            mapObjDef->doodadSet = smMapObjDef.doodadSet;
+            mapObjDef->nameSet = smMapObjDef.nameSet;
             mapObjDef->objectGuid = WOWGUID();
             mapObjDef->doodadSetOverrides[0] = 0;
             mapObjDef->doodadSetOverrides[1] = 0;
@@ -597,12 +597,12 @@ void CMap::LoadWdt() {
             mapObjDef->mat.RotateAroundX(rotX);
             mapObjDef->invMat = mapObjDef->mat.AffineInverse();
 
-            mapObjDef->bbox.b.x = -def.extents.t.z;
-            mapObjDef->bbox.b.y = -def.extents.t.x;
-            mapObjDef->bbox.b.z = def.extents.b.y;
-            mapObjDef->bbox.t.x = -def.extents.b.z;
-            mapObjDef->bbox.t.y = -def.extents.b.x;
-            mapObjDef->bbox.t.z = def.extents.t.y;
+            mapObjDef->bbox.b.x = -smMapObjDef.extents.t.z;
+            mapObjDef->bbox.b.y = -smMapObjDef.extents.t.x;
+            mapObjDef->bbox.b.z = smMapObjDef.extents.b.y;
+            mapObjDef->bbox.t.x = -smMapObjDef.extents.b.z;
+            mapObjDef->bbox.t.y = -smMapObjDef.extents.b.x;
+            mapObjDef->bbox.t.z = smMapObjDef.extents.t.y;
 
             mapObjDef->sphere.c.x = (mapObjDef->bbox.b.x + mapObjDef->bbox.t.x) * 0.5f;
             mapObjDef->sphere.c.y = (mapObjDef->bbox.t.y + mapObjDef->bbox.b.y) * 0.5f;

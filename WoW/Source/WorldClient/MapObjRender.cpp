@@ -300,12 +300,12 @@ void __stdcall CWorldScene::ClipVerts(C3Vector* verts, uint32_t count, C3Vector*
 // OFFSET: 0x007A7630
 bool CMapObj::CullBatch(SMOBatch* batch) {
     C3Vector t(batch->tx, batch->ty, batch->tz);
-    CAaBox box;
-    box.b.x = batch->bx;
-    box.t = t;
-    box.b.y = batch->by;
-    box.b.z = batch->bz;
-    return CWorldScene::FrustumCull(&box);
+    CAaBox localBox;
+    localBox.b.x = batch->bx;
+    localBox.t = t;
+    localBox.b.y = batch->by;
+    localBox.b.z = batch->bz;
+    return CWorldScene::FrustumCull(&localBox);
 }
 
 // VERIFY: 6960856a manual
@@ -707,13 +707,13 @@ void CMapObj::SelectWorldShaders() {
 // VERIFY: 0016a158 manual
 // OFFSET: 0x007A8520
 void CMapObj::UpdateMaterials() {
-    DayNight::DNInfo* info = DayNight::GetInfo();
+    DayNight::DNInfo* dnInfo = DayNight::GetInfo();
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(this->materialCount); i++) {
         if (this->materialList[i].flags & SMOMaterial::F_SIDN) {
             this->materialList[i].frameSidnColor = this->materialList[i].sidnColor;
 
-            int32_t scale = CMath::fint_(info->curve0 * 255.0f - 0.5f);
+            int32_t scale = CMath::fint_(dnInfo->curve0 * 255.0f - 0.5f);
             CImVector& color = this->materialList[i].frameSidnColor;
             uint8_t r = static_cast<uint8_t>((scale * color.r) >> 8);
             uint8_t g = static_cast<uint8_t>((scale * color.g) >> 8);

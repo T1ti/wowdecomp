@@ -1933,8 +1933,8 @@ CMapArea* CMap::PrepareArea(int32_t areaIndexX, int32_t areaIndexY) {
     STORM_ASSERT(CMap::m_areaInfo[areaIndexY * 64 + areaIndexX].flags & SMAreaInfo::FLAG_EXISTS); // 12213: "areaInfo[index].flags & SMAreaInfo::FLAG_EXISTS"
 
     CMapArea* area = CMap::AllocArea();
-    CMapBaseObjLink* link = CMap::AllocBaseObjLink(area);
-    CMap::areaLinkList.LinkToTail(link);
+    CMapBaseObjLink* areaLink = CMap::AllocBaseObjLink(area);
+    CMap::areaLinkList.LinkToTail(areaLink);
 
     area->tileChunkIndex.x = MAP_CHUNKS_PER_AREA_AXIS * areaIndexX;
     area->index.y = areaIndexY;

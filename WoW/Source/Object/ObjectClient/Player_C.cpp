@@ -7507,9 +7507,9 @@ int32_t __stdcall CGPlayer_C::OnQuestGiverRequestItems(CDataStore* msg) {
     char text[3000];
     msg->GetString(text, sizeof(text));
 
-    QUESTGIVEREMOTENODE emote;
-    msg->Get(emote.delay);
-    msg->Get(reinterpret_cast<uint32_t&>(emote.emoteID));
+    QUESTGIVEREMOTENODE node;
+    msg->Get(node.delay);
+    msg->Get(reinterpret_cast<uint32_t&>(node.emoteID));
 
     uint32_t autoLaunched;
     msg->Get(autoLaunched);
@@ -7555,7 +7555,7 @@ int32_t __stdcall CGPlayer_C::OnQuestGiverRequestItems(CDataStore* msg) {
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(npc, TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit) {
-        unit->SetEmoteQueue(&emote, 1);
+        unit->SetEmoteQueue(&node, 1);
     }
 
     return 1;
@@ -8576,9 +8576,9 @@ int32_t CGPlayer_C::OnLootResponse(uint32_t eventTime, CDataStore* msg) {
             count = 18;
         }
 
-        CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__);
+        CGObject_C* lootobject = ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__);
 
-        if (!object) {
+        if (!lootobject) {
             CGGameUI::DisplayError(ERR_LOOT_DIDNT_KILL);
             CDataStore release;
             release.Put(static_cast<uint32_t>(CMSG_LOOT_RELEASE));
@@ -8588,7 +8588,7 @@ int32_t CGPlayer_C::OnLootResponse(uint32_t eventTime, CDataStore* msg) {
             return 1;
         }
 
-        if (object->m_obj->m_type & TYPE_ITEM) {
+        if (lootobject->m_obj->m_type & TYPE_ITEM) {
             CGGameUI::LockItem(guid);
         }
 
@@ -8609,7 +8609,7 @@ int32_t CGPlayer_C::OnLootResponse(uint32_t eventTime, CDataStore* msg) {
             s_lootItems[slot].m_slotType = slotType;
         }
 
-        CGGameUI::OpenLoot(object, coins, static_cast<LOOT_ACQUIRE>(lootAcquire));
+        CGGameUI::OpenLoot(lootobject, coins, static_cast<LOOT_ACQUIRE>(lootAcquire));
 
         if (this->m_movement->m_flags & (MOVEMENTFLAG_MOTION_MASK | MOVEMENTFLAG_ASCEND_DESCEND_MASK)) {
             CGGameUI::CloseLoot(true, true, false);

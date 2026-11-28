@@ -1762,10 +1762,10 @@ void CWorldScene::LocateViewer3() {
     CMapChunk* chunk = nullptr;
     bool hitTerrain = CMap::VectorIntersectTerrain(&start, &end, &dist, WORLD_QUERY_TERRAIN, &chunk);
 
-    CMapObjDef* defs[2];
+    CMapObjDef* mapObjDef[2];
     uint32_t groups[4];
 
-    if (!CMap::LocateViewerMapObjs(start, end, dist, defs, groups)) {
+    if (!CMap::LocateViewerMapObjs(start, end, dist, mapObjDef, groups)) {
         if (hitTerrain) {
             SStrCopy(s_debugMapName, CMap::mapName, sizeof(s_debugMapName));
             SStrPrintf(s_debugMapChunk, sizeof(s_debugMapChunk), "%i, %i", chunk->cOffset.x / 16, chunk->cOffset.y / 16);
@@ -1774,10 +1774,10 @@ void CWorldScene::LocateViewer3() {
         return;
     }
 
-    CWorldScene::s_viewerMapObjDef = defs[0];
+    CWorldScene::s_viewerMapObjDef = mapObjDef[0];
 
-    if (defs[0]) {
-        CMapObj* mapObj = defs[0]->mapObj;
+    if (mapObjDef[0]) {
+        CMapObj* mapObj = mapObjDef[0]->mapObj;
         const char* wmoName = mapObj->wmoName;
         const char* groupName = mapObj->GetGroupName(groups[0]);
 
@@ -1817,9 +1817,9 @@ void CWorldScene::LocateViewer3() {
         }
     }
 
-    CWorldScene::s_viewerMovedMapObjDef = defs[1];
+    CWorldScene::s_viewerMovedMapObjDef = mapObjDef[1];
 
-    if (defs[1]) {
+    if (mapObjDef[1]) {
         CWorldScene::AddViewerGroup(&CWorldScene::s_viewerMovedMapObjGroups, groups[2]);
 
         if (groups[3] != 0xFFFF) {
@@ -1924,8 +1924,8 @@ void CWorldScene::RenderMapObjDefGroups() {
 
         if (CWorld::enables & Enables::Enable_MapObjs) {
             C44Matrix view;
-            C3Vector offset(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z);
-            view.Translate(offset);
+            C3Vector move(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z);
+            view.Translate(move);
             C44Matrix world = mapObjDef->mat * view;
             CWorldScene::SetWorldProjection(world);
 

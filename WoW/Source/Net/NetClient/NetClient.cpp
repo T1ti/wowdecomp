@@ -390,8 +390,8 @@ int32_t NetClient::HandleData(uint32_t timeReceived, void* data, int32_t size) {
     s_stats[3] += size + 2;
 
     if (this->m_netState == NS_CONNECTED) {
-        CDataStore msg(static_cast<uint8_t*>(data), size);
-        this->ProcessMessage(timeReceived, &msg, 0);
+        CDataStore theMessage(static_cast<uint8_t*>(data), size);
+        this->ProcessMessage(timeReceived, &theMessage, 0);
     }
 
     NetClient::PopObjMgr();

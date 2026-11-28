@@ -1526,13 +1526,13 @@ void CSimpleEditBox::ClearHistory() {
 // VERIFY: e661ecd2 manual
 // OFFSET: 0x00964790
 int32_t CSimpleEditBox::ConvertCoordinateToIndex(float x, float y, int32_t& position) {
-    CRect rect;
-    rect.minY = 0.0f;
-    rect.minX = 0.0f;
-    rect.maxY = 0.0f;
-    rect.maxX = 0.0f;
+    CRect stringRect;
+    stringRect.minY = 0.0f;
+    stringRect.minX = 0.0f;
+    stringRect.maxY = 0.0f;
+    stringRect.maxX = 0.0f;
 
-    int32_t result = this->m_string->GetRect(&rect);
+    int32_t result = this->m_string->GetRect(&stringRect);
 
     if (!result) {
         return result;
@@ -1545,7 +1545,7 @@ int32_t CSimpleEditBox::ConvertCoordinateToIndex(float x, float y, int32_t& posi
     uint32_t line = 0;
 
     if (this->IsMultiLine()) {
-        for (float offset = rect.maxY - rect.minY - (y - rect.minY); offset > lineHeight; line++) {
+        for (float offset = stringRect.maxY - stringRect.minY - (y - stringRect.minY); offset > lineHeight; line++) {
             if (line >= this->m_visibleLines.m_count - 2) {
                 break;
             }
@@ -1559,14 +1559,14 @@ int32_t CSimpleEditBox::ConvertCoordinateToIndex(float x, float y, int32_t& posi
 
     if ((this->m_string->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) == TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_CENTER) {
         float textWidth = this->m_string->GetTextWidth(&text[this->m_visibleLines.m_data[line]], this->m_visibleLines.m_data[line + 1] - this->m_visibleLines.m_data[line]);
-        float width = rect.maxX - rect.minX;
-        left = rect.minX + (width - textWidth) * 0.5f;
-        rect.minX = left;
-        right = rect.maxX - (width - textWidth) * 0.5f;
-        rect.maxX = right;
+        float width = stringRect.maxX - stringRect.minX;
+        left = stringRect.minX + (width - textWidth) * 0.5f;
+        stringRect.minX = left;
+        right = stringRect.maxX - (width - textWidth) * 0.5f;
+        stringRect.maxX = right;
     } else {
-        left = rect.minX;
-        right = rect.maxX;
+        left = stringRect.minX;
+        right = stringRect.maxX;
     }
 
     float offset = x - left;

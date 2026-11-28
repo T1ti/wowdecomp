@@ -139,10 +139,10 @@ const CGUnitVirtualItem* CGUnit_C::GetAttackingWeapon(COMBATHAND hand, bool requ
 // VERIFY: 2e85141a manual
 // OFFSET: 0x007559E0
 void CGUnit_C::StopAttack() {
-    CDataStore msg;
-    msg.Put(static_cast<uint32_t>(CMSG_ATTACK_STOP));
-    msg.Finalize();
-    ClientServices::Send2(&msg);
+    CDataStore message;
+    message.Put(static_cast<uint32_t>(CMSG_ATTACK_STOP));
+    message.Finalize();
+    ClientServices::Send2(&message);
     this->m_stopAttackSent = 1;
 }
 

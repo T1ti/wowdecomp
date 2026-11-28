@@ -966,12 +966,12 @@ void CGxDevice::DeviceScreenShot() {
     this->m_scrShotWidth = static_cast<uint32_t>(this->m_curWindowRect.maxX);
     this->m_scrShotHeight = static_cast<uint32_t>(this->m_curWindowRect.maxY);
 
-    CiRect rect;
-    rect.minY = 0;
-    rect.minX = 0;
-    rect.maxY = this->m_scrShotHeight;
-    rect.maxX = this->m_scrShotWidth;
-    this->DeviceReadPixels(rect, this->m_scrShotPixels);
+    CiRect pixRect;
+    pixRect.minY = 0;
+    pixRect.minX = 0;
+    pixRect.maxY = this->m_scrShotHeight;
+    pixRect.maxX = this->m_scrShotWidth;
+    this->DeviceReadPixels(pixRect, this->m_scrShotPixels);
 }
 
 // VERIFY: 5f171551 auto

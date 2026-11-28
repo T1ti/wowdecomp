@@ -504,14 +504,14 @@ void SetPortraitTexture(CSimpleTexture* texture, const char* fileName) {
         return;
     }
 
-    ITEMPORTRAIT* portrait = s_itemPortraits.Ptr(fileName);
+    ITEMPORTRAIT* hash = s_itemPortraits.Ptr(fileName);
 
-    if (portrait) {
-        texture->SetTexture(portrait->texture);
+    if (hash) {
+        texture->SetTexture(hash->texture);
         return;
     }
 
-    portrait = s_itemPortraits.New(fileName, 0, 0);
+    hash = s_itemPortraits.New(fileName, 0, 0);
     CBLPFile texFile;
     char blpName[260];
     SStrPrintf(blpName, sizeof(blpName), "%s.blp", fileName);
@@ -520,22 +520,22 @@ void SetPortraitTexture(CSimpleTexture* texture, const char* fileName) {
         STORM_ASSERT(texFile.Width(0) == PORTRAIT_SIZE_SMALL); // 12213: "texFile.Width() == PORTRAIT_SIZE_SMALL"
         STORM_ASSERT(texFile.Height(0) == PORTRAIT_SIZE_SMALL); // 12213: "texFile.Height() == PORTRAIT_SIZE_SMALL"
 
-        if (!portrait->texels.Count()) {
-            portrait->texels.SetCount(4096);
+        if (!hash->texels.Count()) {
+            hash->texels.SetCount(4096);
         }
 
         uint8_t* texels;
         uint32_t stride;
 
         if (texFile.Lock(PIXEL_ARGB8888, 0, texels, stride)) {
-            for (uint32_t i = 0; i < portrait->texels.Count(); i++) {
-                portrait->texels.m_data[i] = *reinterpret_cast<CImVector*>(&texels[4 * i]);
+            for (uint32_t i = 0; i < hash->texels.Count(); i++) {
+                hash->texels.m_data[i] = *reinterpret_cast<CImVector*>(&texels[4 * i]);
             }
         }
 
         texFile.Unlock(0);
         texFile.Close();
-        auto& pixels = portrait->texels;
+        auto& pixels = hash->texels;
         TSFixedArray<uint8_t>& alphaMask = *GetAlphaMask(PORTRAIT_SIZE_SMALL);
         STORM_ASSERT(pixels.Count() == alphaMask.Count());
 
@@ -544,9 +544,9 @@ void SetPortraitTexture(CSimpleTexture* texture, const char* fileName) {
         }
 
         CGxTexFlags flags(GxTex_Linear, 0, 0, 0, 0, 0, 1);
-        CTexture* portraitTexture = TextureCreate(64, 64, GxTex_Argb8888, GxTex_Argb8888, flags, &portrait->texels, TextureUpdate, "Portrait2", 0);
+        CTexture* portraitTexture = TextureCreate(64, 64, GxTex_Argb8888, GxTex_Argb8888, flags, &hash->texels, TextureUpdate, "Portrait2", 0);
         texture->SetTexture(portraitTexture);
-        portrait->texture = portraitTexture;
+        hash->texture = portraitTexture;
     }
 
     texFile.Close();

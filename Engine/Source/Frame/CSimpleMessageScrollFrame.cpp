@@ -341,14 +341,14 @@ void CSimpleMessageScrollFrame::RefreshHyperlinks() {
             continue;
         }
 
-        const GXUFONTHYPERLINKINFO* info;
-        uint32_t count = GxuFontStringHyperLinkInfo(node.string->m_string ? TextBlockGetStringPtr(node.string->m_string) : nullptr, info);
+        const GXUFONTHYPERLINKINFO* links;
+        uint32_t count = GxuFontStringHyperLinkInfo(node.string->m_string ? TextBlockGetStringPtr(node.string->m_string) : nullptr, links);
 
         for (uint32_t j = 0; j < count; j++) {
             void* data = CSimpleHyperlinkButton::Alloc(sizeof(CSimpleHyperlinkButton));
             CSimpleHyperlinkButton* link = data ? new (data) CSimpleHyperlinkButton(this) : nullptr;
             this->m_hyperlinks.LinkToTail(link);
-            link->SetHyperlink(node.string, &info[j]);
+            link->SetHyperlink(node.string, &links[j]);
         }
     }
 }

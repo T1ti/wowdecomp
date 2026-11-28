@@ -2987,9 +2987,9 @@ void CRenderBatch::QueueFontString(CSimpleFontString* string) {
 // VERIFY: 597baa7e manual
 // OFFSET: 0x004847A0
 void CRenderBatch::QueueTexture(CSimpleTexture* texture) {
-    CGxTex* gxTex = TextureGetGxTex(texture->m_texture, (texture->m_textureFlags & CSimpleTexture::TEXTURE_FLAGS::FLAG_NONBLOCKING) ? 0 : 2, nullptr);
+    CGxTex* texturedata = TextureGetGxTex(texture->m_texture, (texture->m_textureFlags & CSimpleTexture::TEXTURE_FLAGS::FLAG_NONBLOCKING) ? 0 : 2, nullptr);
 
-    if (!gxTex) {
+    if (!texturedata) {
         texture->NotifyDelayedLoad();
         return;
     }
@@ -3010,7 +3010,7 @@ void CRenderBatch::QueueTexture(CSimpleTexture* texture) {
         float top = texture->m_positions[0].y;
 
         if (flags & CSimpleTexture::TEXTURE_FLAGS::FLAG_HORIZ_TILE) {
-            uint32_t width = gxTex->m_width;
+            uint32_t width = texturedata->m_width;
             float ndcWidth = DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * (right - left));
 
             if (width && ndcWidth > 0.0f) {
@@ -3033,7 +3033,7 @@ void CRenderBatch::QueueTexture(CSimpleTexture* texture) {
         }
 
         if (texture->m_textureFlags & CSimpleTexture::TEXTURE_FLAGS::FLAG_VERT_TILE) {
-            uint32_t height = gxTex->m_height;
+            uint32_t height = texturedata->m_height;
             float ndcHeight = DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * (top - bottom));
 
             if (height && ndcHeight > 0.0f) {

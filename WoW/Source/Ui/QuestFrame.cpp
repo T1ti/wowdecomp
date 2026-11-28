@@ -807,11 +807,11 @@ void CGQuestInfo::DeclineQuest() {
     if (type & TYPE_GAMEOBJECT) {
         object->OnRightClick();
     } else {
-        CDataStore msg;
-        msg.Put(static_cast<uint32_t>(CMSG_QUEST_GIVER_HELLO));
-        msg.Put(CGQuestInfo::m_npc.m_guid);
-        msg.Finalize();
-        ClientServices::Send2(&msg);
+        CDataStore hello;
+        hello.Put(static_cast<uint32_t>(CMSG_QUEST_GIVER_HELLO));
+        hello.Put(CGQuestInfo::m_npc.m_guid);
+        hello.Finalize();
+        ClientServices::Send2(&hello);
     }
 
     CGQuestInfo::m_responseSent = 1;

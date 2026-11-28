@@ -902,10 +902,10 @@ void CGUnit_C::DestroyNamePlate() {
 // VERIFY: 220d07a7 auto
 // OFFSET: 0x0072B350
 void CGUnit_C::PostAnimate(CGWorldFrame* worldFrame) {
-    C3Vector position(0.0f, 0.0f, 0.0f);
+    C3Vector cameraPos(0.0f, 0.0f, 0.0f);
 
-    if (this->ShouldShowNamePlate(worldFrame, &position)) {
-        this->NamePlateAddOrUpdate(position, worldFrame);
+    if (this->ShouldShowNamePlate(worldFrame, &cameraPos)) {
+        this->NamePlateAddOrUpdate(cameraPos, worldFrame);
     } else {
         this->DestroyNamePlate();
     }
@@ -12388,115 +12388,115 @@ int32_t CGUnit_C::OnKnockBack(uint32_t time, const CMovementStatus& status, CDat
 // VERIFY: b95a85e3 auto
 // OFFSET: 0x00740D30
 int32_t CGUnit_C::OnMoveEvent(NETMESSAGE msgId, uint32_t eventTime, CDataStore* msg) {
-    CMovementStatus status;
-    *msg >> status;
+    CMovementStatus update;
+    *msg >> update;
     uint32_t now = OsGetAsyncTimeMs();
     int32_t changed;
 
     switch (msgId) {
         case MSG_MOVE_START_FORWARD:
-            changed = this->m_movementData.OnMoveStart(now, status, 1);
+            changed = this->m_movementData.OnMoveStart(now, update, 1);
             break;
         case MSG_MOVE_START_BACKWARD:
-            changed = this->m_movementData.OnMoveStart(now, status, 0);
+            changed = this->m_movementData.OnMoveStart(now, update, 0);
             break;
         case MSG_MOVE_STOP:
-            changed = this->m_movementData.OnMoveStop(now, status);
+            changed = this->m_movementData.OnMoveStop(now, update);
             break;
         case MSG_MOVE_START_STRAFE_LEFT:
-            changed = this->m_movementData.OnStrafeStart(now, status, 1);
+            changed = this->m_movementData.OnStrafeStart(now, update, 1);
             break;
         case MSG_MOVE_START_STRAFE_RIGHT:
-            changed = this->m_movementData.OnStrafeStart(now, status, 0);
+            changed = this->m_movementData.OnStrafeStart(now, update, 0);
             break;
         case MSG_MOVE_STOP_STRAFE:
-            changed = this->m_movementData.OnStrafeStop(now, status);
+            changed = this->m_movementData.OnStrafeStop(now, update);
             break;
         case MSG_MOVE_JUMP:
-            changed = this->m_movementData.OnJump(now, status);
+            changed = this->m_movementData.OnJump(now, update);
             break;
         case MSG_MOVE_START_TURN_LEFT:
-            changed = this->OnTurnStart(now, status, 1);
+            changed = this->OnTurnStart(now, update, 1);
             break;
         case MSG_MOVE_START_TURN_RIGHT:
-            changed = this->OnTurnStart(now, status, 0);
+            changed = this->OnTurnStart(now, update, 0);
             break;
         case MSG_MOVE_STOP_TURN:
-            changed = this->m_movementData.OnTurnStop(now, status);
+            changed = this->m_movementData.OnTurnStop(now, update);
             break;
         case MSG_MOVE_START_PITCH_UP:
-            changed = this->OnPitchStart(now, status, 1);
+            changed = this->OnPitchStart(now, update, 1);
             break;
         case MSG_MOVE_START_PITCH_DOWN:
-            changed = this->OnPitchStart(now, status, 0);
+            changed = this->OnPitchStart(now, update, 0);
             break;
         case MSG_MOVE_STOP_PITCH:
-            changed = this->m_movementData.OnPitchStop(now, status);
+            changed = this->m_movementData.OnPitchStop(now, update);
             break;
         case MSG_MOVE_SET_RUN_MODE:
-            changed = this->m_movementData.OnSetRunMode(now, status, 1);
+            changed = this->m_movementData.OnSetRunMode(now, update, 1);
             break;
         case MSG_MOVE_SET_WALK_MODE:
-            changed = this->m_movementData.OnSetRunMode(now, status, 0);
+            changed = this->m_movementData.OnSetRunMode(now, update, 0);
             break;
         case MSG_MOVE_TELEPORT:
-            changed = this->OnUnitMoveEvent(now, status);
+            changed = this->OnUnitMoveEvent(now, update);
             break;
         case MSG_MOVE_FALL_LAND:
         case MSG_MOVE_HEARTBEAT:
-            changed = this->m_movementData.OnHeartBeat(now, status);
+            changed = this->m_movementData.OnHeartBeat(now, update);
             break;
         case MSG_MOVE_START_SWIM:
         case MSG_MOVE_START_SWIM_CHEAT:
-            changed = this->m_movementData.OnStartSwim(now, status);
+            changed = this->m_movementData.OnStartSwim(now, update);
             break;
         case MSG_MOVE_STOP_SWIM:
         case MSG_MOVE_STOP_SWIM_CHEAT:
-            changed = this->m_movementData.OnStopSwim(now, status);
+            changed = this->m_movementData.OnStopSwim(now, update);
             break;
         case MSG_MOVE_TOGGLE_COLLISION_CHEAT:
             return 1;
         case MSG_MOVE_SET_FACING:
-            changed = this->m_movementData.OnSetFacing(now, status);
+            changed = this->m_movementData.OnSetFacing(now, update);
             break;
         case MSG_MOVE_SET_PITCH:
-            changed = this->m_movementData.OnSetPitch(now, status);
+            changed = this->m_movementData.OnSetPitch(now, update);
             break;
         case MSG_MOVE_ROOT:
-            changed = this->m_movementData.OnMoveRoot(now, status);
+            changed = this->m_movementData.OnMoveRoot(now, update);
             break;
         case MSG_MOVE_UNROOT:
-            changed = this->OnMoveUnRoot(now, status);
+            changed = this->OnMoveUnRoot(now, update);
             break;
         case MSG_MOVE_KNOCK_BACK:
-            changed = this->OnKnockBack(now, status, msg);
+            changed = this->OnKnockBack(now, update, msg);
             break;
         case MSG_MOVE_HOVER:
-            changed = this->m_movementData.OnMoveHover(now, status);
+            changed = this->m_movementData.OnMoveHover(now, update);
             break;
         case MSG_MOVE_FEATHER_FALL:
-            changed = this->m_movementData.OnSetFeatherFall(now, status);
+            changed = this->m_movementData.OnSetFeatherFall(now, update);
             break;
         case MSG_MOVE_WATER_WALK:
-            changed = this->m_movementData.OnSetWaterWalk(now, status);
+            changed = this->m_movementData.OnSetWaterWalk(now, update);
             break;
         case MSG_MOVE_UPDATE_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY:
-            changed = this->m_movementData.OnUpdateCanTransitionBetweenSwimAndFly(now, status);
+            changed = this->m_movementData.OnUpdateCanTransitionBetweenSwimAndFly(now, update);
             break;
         case MSG_MOVE_START_ASCEND:
-            changed = this->m_movementData.OnStartAscendDescend(now, status, 1);
+            changed = this->m_movementData.OnStartAscendDescend(now, update, 1);
             break;
         case MSG_MOVE_STOP_ASCEND:
-            changed = this->m_movementData.OnStopAscend(now, status);
+            changed = this->m_movementData.OnStopAscend(now, update);
             break;
         case MSG_MOVE_START_DESCEND:
-            changed = this->m_movementData.OnStartAscendDescend(now, status, 0);
+            changed = this->m_movementData.OnStartAscendDescend(now, update, 0);
             break;
         case MSG_MOVE_UPDATE_CAN_FLY:
-            changed = this->m_movementData.OnUpdateCanFly(now, status);
+            changed = this->m_movementData.OnUpdateCanFly(now, update);
             break;
         case MSG_MOVE_GRAVITY_CHNG:
-            changed = this->m_movementData.OnGravityChange(now, status);
+            changed = this->m_movementData.OnGravityChange(now, update);
             break;
         default:
             return 0;

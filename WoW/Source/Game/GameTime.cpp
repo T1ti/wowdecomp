@@ -182,26 +182,26 @@ void CGameTime::GameTimeUpdate(float elapsedSeconds) {
 // VERIFY: 5022ff80 manual
 // OFFSET: 0x0076D9A0
 void CGameTime::GameTimeSync(const WowTime& time, bool force) {
-    WowTime newTime = time;
+    WowTime biasTime = time;
 
     if (this->m_minuteOffset) {
-        int32_t minutes = newTime.GetHourAndMinutes() + this->m_minuteOffset;
-        newTime.SetHourAndMinutes(minutes < 0 ? minutes + 1440 : minutes % 1440);
+        int32_t minutes = biasTime.GetHourAndMinutes() + this->m_minuteOffset;
+        biasTime.SetHourAndMinutes(minutes < 0 ? minutes + 1440 : minutes % 1440);
     }
 
     if (this->m_dayOffset) {
-        newTime.AddDays(this->m_dayOffset, false);
+        biasTime.AddDays(this->m_dayOffset, false);
     }
 
-    int32_t days = newTime.GetDaysSinceEpoch() - this->GetDaysSinceEpoch();
-    int32_t delta = (1440 * days - this->GetHourAndMinutes() + newTime.GetHourAndMinutes()) % 1440;
+    int32_t days = biasTime.GetDaysSinceEpoch() - this->GetDaysSinceEpoch();
+    int32_t delta = (1440 * days - this->GetHourAndMinutes() + biasTime.GetHourAndMinutes()) % 1440;
     int32_t behind;
 
     if (force || delta > 0) {
         if (delta > 1) {
             char newString[1024];
             char currentString[1024];
-            const char* newText = WowTime::WowGetTimeString(&newTime, newString, sizeof(newString));
+            const char* newText = WowTime::WowGetTimeString(&biasTime, newString, sizeof(newString));
             const char* currentText = WowTime::WowGetTimeString(this, currentString, sizeof(currentString));
             DebugLog(0x10, "GameTimeSync: skipping forwards %d game minutes, (current = %s, newtime = %s)", delta, currentText, newText);
         }
@@ -215,8 +215,8 @@ void CGameTime::GameTimeSync(const WowTime& time, bool force) {
         behind = -delta;
     }
 
-    newTime.m_tzHours = time.m_tzHours;
-    *static_cast<WowTime*>(this) = newTime;
+    biasTime.m_tzHours = time.m_tzHours;
+    *static_cast<WowTime*>(this) = biasTime;
 
     if (!behind) {
         return;

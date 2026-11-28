@@ -761,9 +761,9 @@ int32_t CBLPFile::Lock(PIXEL_FORMAT format, uint32_t mipLevel, uint8_t*& data, u
 
                     uint32_t width = this->m_header.width >> mipLevel;
                     uint32_t height = this->m_header.height >> mipLevel;
-                    C2iVector blitSize = { static_cast<int32_t>(width), static_cast<int32_t>(height) };
+                    C2iVector mipSize = { static_cast<int32_t>(width), static_cast<int32_t>(height) };
 
-                    if (Blit(blitSize, BlitAlpha_0, image, CalcRowStride(inFormat, width, height), inFormat, data, stride, outFormat)) {
+                    if (Blit(mipSize, BlitAlpha_0, image, CalcRowStride(inFormat, width, height), inFormat, data, stride, outFormat)) {
                         return 1;
                     }
 

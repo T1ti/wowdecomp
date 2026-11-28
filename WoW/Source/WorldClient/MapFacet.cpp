@@ -301,11 +301,11 @@ void CMap::AppendDestructibleFacets(World::ObjectCollisionData* data, CAaBox* bo
 // VERIFY: e2b4677b manual
 // OFFSET: 0x007A4C10
 void CMap::TestQueryAdd(const CFacet& facet, CImVector color, const C44Matrix* mat) {
-    C44Matrix identity;
+    C44Matrix id;
     uint16_t base = static_cast<uint16_t>(CMap::debugVertexArray.Count());
 
     if (!mat) {
-        mat = &identity;
+        mat = &id;
     }
 
     for (uint32_t i = 0; i < 3; i++) {

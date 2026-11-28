@@ -706,12 +706,12 @@ void CMap::PreUpdateAreas(bool addToScene) {
 // VERIFY: 11c34df4 manual
 // OFFSET: 0x007B5D00
 void CMap::PrepareMapObjDef(CMapObjDef* mapObjDef, CMapObj* mapObj) {
-    CAaBox bounds;
+    CAaBox aaBox;
     mapObjDef->flags = static_cast<MapObjFlag>(mapObjDef->flags | MAPOBJ_FLAG_PREPARED);
     mapObj->GetBounds(mapObjDef->sphere);
     mapObjDef->sphere.c *= mapObjDef->mat;
-    mapObj->GetBounds(&bounds);
-    CWorldMath::TransformAABox(mapObjDef->mat, bounds, mapObjDef->bbox);
+    mapObj->GetBounds(&aaBox);
+    CWorldMath::TransformAABox(mapObjDef->mat, aaBox, mapObjDef->bbox);
     mapObjDef->argbColor = *reinterpret_cast<uint32_t*>(&mapObj->argbColor);
     mapObjDef->lightsArray.SetCount(mapObj->ligtsCount);
 

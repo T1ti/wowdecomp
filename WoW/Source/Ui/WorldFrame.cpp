@@ -306,9 +306,9 @@ int32_t CGWorldFrame::GetLineSegment(float mouseX, float mouseY, C3Vector* a, C3
 
     CameraGetLineSegment(x, y, a, b);
 
-    C3Vector position = this->m_camera->m_position;
-    *a += position;
-    *b += position;
+    C3Vector cameraPos = this->m_camera->m_position;
+    *a += cameraPos;
+    *b += cameraPos;
 
     return 1;
 }
@@ -1938,20 +1938,20 @@ void CGWorldFrame::OnLayerUpdate(float elapsedSec) {
     CSimpleFrame* focus = top->m_mouseFocus;
 
     if (focus == this) {
-        C2Vector ddc = { 0.0f, 0.0f };
-        NDCToDDC(top->m_mousePosition.x, top->m_mousePosition.y, &ddc.x, &ddc.y);
+        C2Vector mousePos = { 0.0f, 0.0f };
+        NDCToDDC(top->m_mousePosition.x, top->m_mousePosition.y, &mousePos.x, &mousePos.y);
 
         if (Spell_C_IsTargeting() && Spell_C_CanTargetTerrain() && !Spell_C_CanTargetUnits()) {
             CGUnit_C::ClearNamePlateFocus();
         } else {
-            CGUnit_C::SetNamePlateFocus(ddc);
+            CGUnit_C::SetNamePlateFocus(mousePos);
         }
 
         if (CGNamePlateFrame::GetNamePlateFocus()) {
             kind = HIT_OBJECT;
             hit.m_guid = CGNamePlateFrame::GetNamePlateFocus()->m_guid;
         } else {
-            kind = this->HitTestPoint(ddc.x, ddc.y, 1, &hit);
+            kind = this->HitTestPoint(mousePos.x, mousePos.y, 1, &hit);
         }
     } else if (focus && (focus->m_layoutFlags & CLayoutFrame::LayoutFlags::LAYOUT_EXPLICITLY_PROTECTED)) {
         lua_State* L = FrameScript_GetContext();
@@ -2149,12 +2149,12 @@ void CGWorldFrame::OnWorldUpdate() {
     C3Vector position = (this->m_camera->m_model || !target) ? camPos : target->GetPosition();
     CWorld::Update(&camPos, &camTarget, &position);
 
-    C44Matrix viewProjection;
-    GxXformViewProj(viewProjection);
+    C44Matrix newMatrix;
+    GxXformViewProj(newMatrix);
 
-    if (viewProjection != this->m_viewProjection) {
+    if (newMatrix != this->m_viewProjection) {
         this->m_namePlateFlags |= CGWorldFrame::NAME_PLATE_FLAGS::NAME_PLATE_RESORT_PENDING;
-        this->m_viewProjection = viewProjection;
+        this->m_viewProjection = newMatrix;
     }
 
     ClientUpdateTaxiBenchmarkMode();
@@ -2207,10 +2207,10 @@ void CGWorldFrame::OnMouseModeRelative() {
     this->m_worldFlags |= CGWorldFrame::WORLD_FLAGS::WORLD_RELATIVE_MOUSE;
 
     if (tracked) {
-        CObjectTrackEvent evt;
-        evt.guid = WOWGUID();
-        evt.prevGuid = tracked;
-        CGGameUI::HandleSpriteTrack(evt);
+        CObjectTrackEvent spriteTrackEvent;
+        spriteTrackEvent.guid = WOWGUID();
+        spriteTrackEvent.prevGuid = tracked;
+        CGGameUI::HandleSpriteTrack(spriteTrackEvent);
         this->m_trackedGuid = WOWGUID();
     }
 }

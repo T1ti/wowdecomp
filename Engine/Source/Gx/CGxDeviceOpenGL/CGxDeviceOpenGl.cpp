@@ -3951,10 +3951,10 @@ void CGxDeviceOpenGl::IXformGLModelView(const C44Matrix& gxm, C44Matrix& oglm) {
 // VERIFY: 9658e8ef auto
 // OFFSET: 0x0069E4A0
 void CGxDeviceOpenGl::IXformSetModelView(const C44Matrix& m) {
-    C44Matrix modelView;
-    this->IXformGLModelView(m, modelView);
+    C44Matrix glMat;
+    this->IXformGLModelView(m, glMat);
     this->DsSet(Ds_MatrixMode, GL_MODELVIEW, 0);
-    glLoadMatrixf(&modelView.a0);
+    glLoadMatrixf(&glMat.a0);
 }
 
 // VERIFY: 0739bf05 auto

@@ -2870,22 +2870,22 @@ int32_t CGChat::OnChannelNotify(void* param, NETMESSAGE msgId, uint32_t time, CD
 // OFFSET: 0x0050EDD0
 void CGChat::InitializeGame() {
     for (int32_t i = 0; i < g_languageWordsDB.GetNumRecords(); i++) {
-        LanguageWordsRec* rec = (i < 0 || i >= g_languageWordsDB.GetNumRecords()) ? nullptr : &g_languageWordsDB.m_records[i];
+        LanguageWordsRec* wordRec = (i < 0 || i >= g_languageWordsDB.GetNumRecords()) ? nullptr : &g_languageWordsDB.m_records[i];
 
-        if (!rec || !rec->m_word || !*rec->m_word) {
+        if (!wordRec || !wordRec->m_word || !*wordRec->m_word) {
             continue;
         }
 
         HASHKEY_LANGUAGE key;
-        key.m_length = SStrLen(rec->m_word);
+        key.m_length = SStrLen(wordRec->m_word);
         key.m_unk04 = 0;
-        WORDLIST* list = s_wordLists.Ptr(rec->m_languageID, key);
+        WORDLIST* list = s_wordLists.Ptr(wordRec->m_languageID, key);
 
         if (!list) {
-            list = s_wordLists.New(rec->m_languageID, key, 0, 0);
+            list = s_wordLists.New(wordRec->m_languageID, key, 0, 0);
         }
 
-        *list->m_words.New() = rec;
+        *list->m_words.New() = wordRec;
     }
 
     for (uint32_t i = 0; i < CHAT_MSG_MAX; i++) {

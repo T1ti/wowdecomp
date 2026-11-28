@@ -174,14 +174,14 @@ bool NTempest::Intersect2dBoxSphere(const float* minB, const float* maxB, const 
 // OFFSET: 0x00982F30
 bool NTempest::Intersect(const C3Ray& ray, const CAaBox& box, float* t, C3Vector* hit) {
     float tStorage;
-    C3Vector hitStorage;
+    C3Vector lp;
 
     if (!t) {
         t = &tStorage;
     }
 
     if (!hit) {
-        hit = &hitStorage;
+        hit = &lp;
     }
 
     return HitBoundingBox(&ray.origin.x, &ray.dir.x, &box.b.x, &box.t.x, t, &hit->x);

@@ -5462,17 +5462,17 @@ int32_t Spell_C_HandleTerrainRay(const CTerrainClickEvent& evt, bool checkRange)
         return SPELL_TERRAIN_RAY_VALID;
     }
 
-    C3Vector position = evt.point;
+    C3Vector result = evt.point;
 
     if (evt.guid) {
         CGObject_C* object = ClntObjMgrObjectPtr(evt.guid, TYPE_OBJECT, __FILE__, __LINE__);
 
         if (object) {
-            position *= object->GetMatrix();
+            result *= object->GetMatrix();
         }
     }
 
-    float distance = caster->GetDistanceToPos(position);
+    float distance = caster->GetDistanceToPos(result);
     float minRange;
     float maxRange;
     Spell_C::GetSpellRange(caster, data->m_spellId, &minRange, &maxRange, nullptr);

@@ -102,7 +102,7 @@ void CSimpleMessageFrame::ShowLineNode(CSimpleMessageFrameLineNode* node, float 
 // VERIFY: 043a2fa3 manual
 // OFFSET: 0x00967FE0
 void CSimpleMessageFrame::ScrollMessages(uint32_t start) {
-    CSimpleMessageFrameLineNode* last = this->m_lines[this->m_rows - 1].stringNode;
+    CSimpleMessageFrameLineNode* lastNode = this->m_lines[this->m_rows - 1].stringNode;
     uint32_t i = this->m_rows - 1;
 
     for (; i > start; i--) {
@@ -111,11 +111,11 @@ void CSimpleMessageFrame::ScrollMessages(uint32_t start) {
         line.stringNode->string->SetPoint(FRAMEPOINT_TOPLEFT, this, FRAMEPOINT_TOPLEFT, line.offsetX, -line.offsetY, 1);
     }
 
-    this->m_lines[i].stringNode = last;
+    this->m_lines[i].stringNode = lastNode;
     CSimpleMessageFrameLine& line = this->m_lines[i];
     line.stringNode->string->SetPoint(FRAMEPOINT_TOPLEFT, this, FRAMEPOINT_TOPLEFT, line.offsetX, -line.offsetY, 1);
 
-    this->HideLineNode(last);
+    this->HideLineNode(lastNode);
 }
 
 // VERIFY: e46e5584 manual

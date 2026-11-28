@@ -212,7 +212,7 @@ void IEvtSchedulerDestroy() {
         return;
     }
 
-    SEvent shutdownEvent(1, 0);
+    SEvent shutdownThreadEvent(1, 0);
     TSGrowableArray<SThread*> shutdownThreads;
 
     if (Event::s_netServer) {
@@ -226,7 +226,7 @@ void IEvtSchedulerDestroy() {
 
             SThread thread;
 
-            if (!SThread::Create(WaitPumpingNetwork, &shutdownEvent, **shutdownThreads.Top(), const_cast<char*>("EvtShutdown"), 0)) {
+            if (!SThread::Create(WaitPumpingNetwork, &shutdownThreadEvent, **shutdownThreads.Top(), const_cast<char*>("EvtShutdown"), 0)) {
                 delete *shutdownThreads.Top();
                 shutdownThreads.SetCount(shutdownThreads.Count() - 1);
             }
@@ -236,7 +236,7 @@ void IEvtSchedulerDestroy() {
     SSyncObject::WaitMultiplePtr(Event::s_schedulerThreads.Count(), reinterpret_cast<SSyncObject**>(Event::s_schedulerThreads.Ptr()), 1, 0xFFFFFFFF);
 
     if (shutdownThreads.Count()) {
-        shutdownEvent.Set();
+        shutdownThreadEvent.Set();
         SSyncObject::WaitMultiplePtr(shutdownThreads.Count(), reinterpret_cast<SSyncObject**>(shutdownThreads.Ptr()), 1, 0xFFFFFFFF);
 
         for (uint32_t i = shutdownThreads.Count(); i; i--) {

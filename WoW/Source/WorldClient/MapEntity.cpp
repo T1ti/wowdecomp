@@ -976,9 +976,9 @@ bool CMapEntity::QueryMapObjMatrix(C44Matrix* mtx, C44Matrix* invMtx) {
             return true;
         }
 
-        CMapObjGroup* group = mapObj->GetGroup(mapObjDefGroup->groupNum, 0);
+        CMapObjGroup* mapObjGroup = mapObj->GetGroup(mapObjDefGroup->groupNum, 0);
 
-        if (group && !(group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR)) {
+        if (mapObjGroup && !(mapObjGroup->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR)) {
             if (mtx) {
                 *mtx = mapObjDef->mat;
             }

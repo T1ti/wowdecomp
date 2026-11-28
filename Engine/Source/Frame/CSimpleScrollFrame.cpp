@@ -227,7 +227,7 @@ void CSimpleScrollFrame::UpdateScrollChildRect(float w, float h) {
         return;
     }
 
-    C2Vector range = this->m_scrollRange;
+    C2Vector lastRange = this->m_scrollRange;
     CRect rect = { FLT_MAX, FLT_MAX, 0.0f, 0.0f };
     this->m_scrollChild->GetBoundsRect(rect);
 
@@ -243,7 +243,7 @@ void CSimpleScrollFrame::UpdateScrollChildRect(float w, float h) {
     float rangeY = rect.maxY - rect.minY - h;
     this->m_scrollRange.y = (rangeY > 0.0f ? rangeY : 0.0f) * scale;
 
-    if (!(fabsf(this->m_scrollRange.x - range.x) < 0.00000095367432f) || !(fabsf(this->m_scrollRange.y - range.y) < 0.00000095367432f)) {
+    if (!(fabsf(this->m_scrollRange.x - lastRange.x) < 0.00000095367432f) || !(fabsf(this->m_scrollRange.y - lastRange.y) < 0.00000095367432f)) {
         this->RunOnScrollRangeChangedScript();
     }
 }
@@ -268,9 +268,9 @@ void CSimpleScrollFrame::OnLayerUpdate(float elapsedSec) {
 // OFFSET: 0x0096B610
 void CSimpleScrollFrame::RenderScrollChild(void* param) {
     CSimpleScrollFrame* scrollFrame = static_cast<CSimpleScrollFrame*>(param);
-    CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
+    CRect viewRect = { 0.0f, 0.0f, 0.0f, 0.0f };
 
-    if (!scrollFrame->GetHitRect(rect) || !scrollFrame->m_scrollChild || !scrollFrame->m_scrollChild->IsVisible()) {
+    if (!scrollFrame->GetHitRect(viewRect) || !scrollFrame->m_scrollChild || !scrollFrame->m_scrollChild->IsVisible()) {
         return;
     }
 
@@ -295,56 +295,56 @@ void CSimpleScrollFrame::RenderScrollChild(void* param) {
     NDCToDDC(minX, minY, &left, &bottom);
     NDCToDDC(maxX, maxY, &right, &top);
 
-    if (left > rect.minX) {
-        rect.minX = left;
+    if (left > viewRect.minX) {
+        viewRect.minX = left;
     }
 
-    if (right < rect.maxX) {
-        rect.maxX = right;
+    if (right < viewRect.maxX) {
+        viewRect.maxX = right;
     }
 
-    if (bottom > rect.minY) {
-        rect.minY = bottom;
+    if (bottom > viewRect.minY) {
+        viewRect.minY = bottom;
     }
 
-    if (top < rect.maxY) {
-        rect.maxY = top;
+    if (top < viewRect.maxY) {
+        viewRect.maxY = top;
     }
 
-    if (rect.minX == rect.maxX || rect.minY == rect.maxY) {
+    if (viewRect.minX == viewRect.maxX || viewRect.minY == viewRect.maxY) {
         return;
     }
 
     C2Vector offset;
     offset.x = 0.0f;
     offset.y = 0.0f;
-    CameraSetupScreenProjection(rect, offset, 0.0f, 0);
+    CameraSetupScreenProjection(viewRect, offset, 0.0f, 0);
 
-    DDCToNDC(rect.minX, rect.minY, &rect.minX, &rect.minY);
-    DDCToNDC(rect.maxX, rect.maxY, &rect.maxX, &rect.maxY);
+    DDCToNDC(viewRect.minX, viewRect.minY, &viewRect.minX, &viewRect.minY);
+    DDCToNDC(viewRect.maxX, viewRect.maxY, &viewRect.maxX, &viewRect.maxY);
 
-    if (rect.minX < 0.0f) {
-        rect.maxX = rect.maxX - rect.minX;
-        rect.minX = 0.0f;
+    if (viewRect.minX < 0.0f) {
+        viewRect.maxX = viewRect.maxX - viewRect.minX;
+        viewRect.minX = 0.0f;
     }
 
-    if (rect.maxX > 1.0f) {
-        rect.minX = rect.minX - (rect.maxX - 1.0f);
-        rect.maxX = 1.0f;
+    if (viewRect.maxX > 1.0f) {
+        viewRect.minX = viewRect.minX - (viewRect.maxX - 1.0f);
+        viewRect.maxX = 1.0f;
     }
 
-    if (rect.minY < 0.0f) {
-        rect.maxY = rect.maxY - rect.minY;
-        rect.minY = 0.0f;
+    if (viewRect.minY < 0.0f) {
+        viewRect.maxY = viewRect.maxY - viewRect.minY;
+        viewRect.minY = 0.0f;
     }
 
-    if (rect.maxY > 1.0f) {
-        rect.minY = rect.minY - (rect.maxY - 1.0f);
-        rect.maxY = 1.0f;
+    if (viewRect.maxY > 1.0f) {
+        viewRect.minY = viewRect.minY - (viewRect.maxY - 1.0f);
+        viewRect.maxY = 1.0f;
     }
 
-    if (rect.minX < rect.maxX && rect.minY < rect.maxY) {
-        GxXformSetViewport(rect.minX, rect.maxX, rect.minY, rect.maxY, 0.0f, 1.0f);
+    if (viewRect.minX < viewRect.maxX && viewRect.minY < viewRect.maxY) {
+        GxXformSetViewport(viewRect.minX, viewRect.maxX, viewRect.minY, viewRect.maxY, 0.0f, 1.0f);
         scrollFrame->m_scrollChild->OnFrameRender();
     }
 

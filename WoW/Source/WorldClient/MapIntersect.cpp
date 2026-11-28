@@ -883,26 +883,26 @@ bool CMap::VectorIntersectTerrain(C3Vector* start, C3Vector* end, float* t, uint
     float dX = endX - startX;
     float dY = endY - startY;
 
-    CiRect cells;
-    cells.maxY = CMath::fint_(endY * OO_COORD_TO_SUBCHUNK - 0.5f);
-    cells.minX = CMath::fint_(startX * OO_COORD_TO_SUBCHUNK - 0.5f);
-    cells.minY = CMath::fint_(startY * OO_COORD_TO_SUBCHUNK - 0.5f);
-    cells.maxX = CMath::fint_(endX * OO_COORD_TO_SUBCHUNK - 0.5f);
+    CiRect sRect;
+    sRect.maxY = CMath::fint_(endY * OO_COORD_TO_SUBCHUNK - 0.5f);
+    sRect.minX = CMath::fint_(startX * OO_COORD_TO_SUBCHUNK - 0.5f);
+    sRect.minY = CMath::fint_(startY * OO_COORD_TO_SUBCHUNK - 0.5f);
+    sRect.maxX = CMath::fint_(endX * OO_COORD_TO_SUBCHUNK - 0.5f);
 
     CMap::cCount = 0;
 
-    if (fabsf(dX) < 0.00000023841858f || cells.minX == cells.maxX) {
-        CMap::VectorIntersectSY(cells);
-    } else if (fabsf(dY) < 0.00000023841858f || cells.minY == cells.maxY) {
-        CMap::VectorIntersectSX(cells);
+    if (fabsf(dX) < 0.00000023841858f || sRect.minX == sRect.maxX) {
+        CMap::VectorIntersectSY(sRect);
+    } else if (fabsf(dY) < 0.00000023841858f || sRect.minY == sRect.maxY) {
+        CMap::VectorIntersectSX(sRect);
     } else {
         C3Vector e(endX, endY, 0.0f);
         C3Vector s(startX, startY, 0.0f);
 
         if (fabsf(dY) >= fabsf(dX)) {
-            CMap::VectorIntersectDY(s, e, cells);
+            CMap::VectorIntersectDY(s, e, sRect);
         } else {
-            CMap::VectorIntersectDX(s, e, cells);
+            CMap::VectorIntersectDX(s, e, sRect);
         }
     }
 

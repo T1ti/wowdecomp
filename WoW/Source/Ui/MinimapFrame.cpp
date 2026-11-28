@@ -836,22 +836,22 @@ void CGMinimapFrame::Render() {
     if (target) {
         worldObject = target->m_worldObject;
     } else {
-        CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
+        CGPlayer_C* playerPtr = ClntObjMgrGetActivePlayerObj();
 
-        if (!player) {
+        if (!playerPtr) {
             return;
         }
 
-        worldObject = player->m_worldObject;
+        worldObject = playerPtr->m_worldObject;
     }
 
-    CRect rect;
-    rect.minY = 0.0f;
-    rect.minX = 0.0f;
-    rect.maxY = 0.0f;
-    rect.maxX = 0.0f;
+    CRect viewRect;
+    viewRect.minY = 0.0f;
+    viewRect.minX = 0.0f;
+    viewRect.maxY = 0.0f;
+    viewRect.maxX = 0.0f;
 
-    if (!this->GetRect(&rect)) {
+    if (!this->GetRect(&viewRect)) {
         return;
     }
 
@@ -867,12 +867,12 @@ void CGMinimapFrame::Render() {
     float viewportMaxZ;
     GxXformViewport(viewportMinX, viewportMaxX, viewportMinY, viewportMaxY, viewportMinZ, viewportMaxZ);
     C2Vector offset;
-    offset.x = rect.minX;
-    offset.y = rect.minY;
-    CameraSetupScreenProjection(rect, offset, 0.0f, 1);
-    DDCToNDC(rect.minX, rect.minY, &rect.minX, &rect.minY);
-    DDCToNDC(rect.maxX, rect.maxY, &rect.maxX, &rect.maxY);
-    GxXformSetViewport(rect.minX, rect.maxX, rect.minY, rect.maxY, 0.0f, 1.0f);
+    offset.x = viewRect.minX;
+    offset.y = viewRect.minY;
+    CameraSetupScreenProjection(viewRect, offset, 0.0f, 1);
+    DDCToNDC(viewRect.minX, viewRect.minY, &viewRect.minX, &viewRect.minY);
+    DDCToNDC(viewRect.maxX, viewRect.maxY, &viewRect.maxX, &viewRect.maxY);
+    GxXformSetViewport(viewRect.minX, viewRect.maxX, viewRect.minY, viewRect.maxY, 0.0f, 1.0f);
 
     C44Matrix view;
     GxXformView(view);
@@ -914,9 +914,9 @@ void CGMinimapFrame::Render() {
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
 
-    DayNight::DNInfo* info = DayNight::GetInfo();
-    CImVector diffuse = info->light0.diffuse;
-    CImVector ambient = info->light0.ambient;
+    DayNight::DNInfo* dnInfo = DayNight::GetInfo();
+    CImVector diffuse = dnInfo->light0.diffuse;
+    CImVector ambient = dnInfo->light0.ambient;
     CImVector white;
     white.b = 0xFF;
     white.g = 0xFF;
@@ -2110,8 +2110,8 @@ void CGMinimapFrame::MinimapTextureCallback(EGxTexCommand command, uint32_t widt
     }
 
     GxSceneClear(GxBufferBit_Color, CImVector(0, 0, 0, alpha));
-    CImVector color(0xFF, 0xFF, 0xFF, alpha);
-    CGMinimapFrame::RenderInsideTexture(&color);
+    CImVector saveClearColor(0xFF, 0xFF, 0xFF, alpha);
+    CGMinimapFrame::RenderInsideTexture(&saveClearColor);
     GxRsSet(GxRs_ScissorTest, 0);
     g_theGxDevicePtr->DeviceSetRenderTarget(GxBuffers_Color, nullptr, 0);
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
@@ -2231,14 +2231,14 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
 
     float mouseX = evt.m_data.m_mousePosition.x;
     float mouseY = evt.m_data.m_mousePosition.y;
-    CRect rect;
-    this->GetRect(&rect);
+    CRect baseRect;
+    this->GetRect(&baseRect);
     float half = CGMinimapFrame::s_blipHalfSize1;
     uint32_t pois = 0;
 
     for (uint32_t i = 0; i < s_poiInfo.Count(); i++) {
-        float x = s_poiInfo[i].position.x + rect.minX;
-        float y = s_poiInfo[i].position.y + rect.minY;
+        float x = s_poiInfo[i].position.x + baseRect.minX;
+        float y = s_poiInfo[i].position.y + baseRect.minY;
 
         if (x - half <= mouseX && x + half >= mouseX && half + y >= mouseY && y - half <= mouseY) {
             pois |= 1 << i;
@@ -2251,8 +2251,8 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
     for (uint32_t i = 0; i < MINIMAP_NUM_TYPES; i++) {
         for (uint32_t j = 0; j < s_objInfo[i].Count(); j++) {
             OBJINFO& info = s_objInfo[i][j];
-            float x = info.position.x + rect.minX;
-            float y = info.position.y + rect.minY;
+            float x = info.position.x + baseRect.minX;
+            float y = info.position.y + baseRect.minY;
 
             if (x - half > mouseX || x + half < mouseX || half + y < mouseY || y - half > mouseY) {
                 continue;
@@ -2279,7 +2279,7 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
     uint32_t directions = 0;
 
     for (uint32_t i = 0; i < s_poiDirections.Count(); i++) {
-        if ((!s_indoor.m_active || s_poiDirections[i].alwaysShow) && std::fabs(mouseX - (s_poiArrowPositions[i].x + rect.minX)) < tolerance && std::fabs(mouseY - (s_poiArrowPositions[i].y + rect.minY)) < tolerance) {
+        if ((!s_indoor.m_active || s_poiDirections[i].alwaysShow) && std::fabs(mouseX - (s_poiArrowPositions[i].x + baseRect.minX)) < tolerance && std::fabs(mouseY - (s_poiArrowPositions[i].y + baseRect.minY)) < tolerance) {
             directions |= 1 << i;
         }
     }
@@ -2287,7 +2287,7 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
     uint32_t party = 0;
 
     for (uint32_t i = 0; i < 5; i++) {
-        if (s_partyMembers[i].m_offMap && std::fabs(mouseX - (s_partyArrowPositions[i].x + rect.minX)) < tolerance && std::fabs(mouseY - (s_partyArrowPositions[i].y + rect.minY)) < tolerance) {
+        if (s_partyMembers[i].m_offMap && std::fabs(mouseX - (s_partyArrowPositions[i].x + baseRect.minX)) < tolerance && std::fabs(mouseY - (s_partyArrowPositions[i].y + baseRect.minY)) < tolerance) {
             party |= 1 << i;
         }
     }
@@ -2295,7 +2295,7 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
     uint64_t raid = 0;
 
     for (uint32_t i = 0; i < CGRaidInfo::MAX_RAID_MEMBERS; i++) {
-        if (s_raidMembers[i].m_offMap && std::fabs(mouseX - (s_raidArrowPositions[i].x + rect.minX)) < tolerance && std::fabs(mouseY - (s_raidArrowPositions[i].y + rect.minY)) < tolerance) {
+        if (s_raidMembers[i].m_offMap && std::fabs(mouseX - (s_raidArrowPositions[i].x + baseRect.minX)) < tolerance && std::fabs(mouseY - (s_raidArrowPositions[i].y + baseRect.minY)) < tolerance) {
             raid |= 1ull << i;
         }
     }

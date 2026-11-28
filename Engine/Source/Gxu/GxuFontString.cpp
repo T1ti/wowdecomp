@@ -781,13 +781,13 @@ void CGxString::CreateGeometry() {
 
     float top = ScreenToPixelHeight((this->m_flags >> 7) & 1, -this->m_currentFontHeight);
 
-    C3Vector position;
-    position.x = 0.0f;
-    position.y = this->m_flags & EGxStringFlags::EGxStringFlags_Unscaled ? 0.0f : top;
-    position.z = 0.0f;
+    C3Vector linePos;
+    linePos.x = 0.0f;
+    linePos.y = this->m_flags & EGxStringFlags::EGxStringFlags_Unscaled ? 0.0f : top;
+    linePos.z = 0.0f;
 
     const char* text = this->m_text;
-    CImVector color = this->m_fontColor;
+    CImVector workingColor = this->m_fontColor;
 
     EMBEDDEDPARSEINFO parseInfo;
 
@@ -811,11 +811,11 @@ void CGxString::CreateGeometry() {
 
     bool wordBreak = true;
 
-    parseInfo.m_hyperlink.baseLineHeight = position.y;
-    float lineTop = lineHeight + position.y;
+    parseInfo.m_hyperlink.baseLineHeight = linePos.y;
+    float lineTop = lineHeight + linePos.y;
     parseInfo.m_hyperlink.lineHeight = lineTop;
     parseInfo.m_texture.m_lineHeight = lineTop;
-    parseInfo.m_texture.m_baseLineHeight = position.y;
+    parseInfo.m_texture.m_baseLineHeight = linePos.y;
 
     float heightUsed = 0.0f;
     float blockWidth = this->m_blockWidth;
@@ -840,7 +840,7 @@ void CGxString::CreateGeometry() {
         if (code == CODE_NEWLINE) {
             text += advance;
             this->m_numLines++;
-            position.y = position.y - lineHeight;
+            linePos.y = linePos.y - lineHeight;
             parseInfo.m_hyperlink.baseLineHeight = parseInfo.m_hyperlink.baseLineHeight - lineHeight;
             parseInfo.m_hyperlink.lineHeight = parseInfo.m_hyperlink.lineHeight - lineHeight;
             parseInfo.m_texture.m_baseLineHeight = parseInfo.m_texture.m_baseLineHeight - lineHeight;
@@ -859,12 +859,12 @@ void CGxString::CreateGeometry() {
 
         if (this->m_horzJust == GxHJ_Right) {
             float indent = (this->m_flags & EGxStringFlags::EGxStringFlags_Indented) && this->m_numLines ? g_indentPixelWidth : 0.0f;
-            position.x = ScreenToPixelWidth((this->m_flags >> 7) & 1, -width) - indent;
+            linePos.x = ScreenToPixelWidth((this->m_flags >> 7) & 1, -width) - indent;
         } else if (this->m_horzJust == GxHJ_Center) {
             float halfWidth = -(width * 0.5);
-            position.x = ScreenToPixelWidth((this->m_flags >> 7) & 1, halfWidth);
+            linePos.x = ScreenToPixelWidth((this->m_flags >> 7) & 1, halfWidth);
         } else {
-            position.x = (this->m_flags & EGxStringFlags::EGxStringFlags_Indented) && this->m_numLines ? g_indentPixelWidth : 0.0f;
+            linePos.x = (this->m_flags & EGxStringFlags::EGxStringFlags_Indented) && this->m_numLines ? g_indentPixelWidth : 0.0f;
         }
 
         float offset = 0.0f;
@@ -880,17 +880,17 @@ void CGxString::CreateGeometry() {
 
         uint32_t texturePagesUsed = 0;
 
-        position.y = position.y - offset;
+        linePos.y = linePos.y - offset;
         parseInfo.m_hyperlink.baseLineHeight = parseInfo.m_hyperlink.baseLineHeight - offset;
         parseInfo.m_hyperlink.lineHeight = parseInfo.m_hyperlink.lineHeight - offset;
-        parseInfo.m_texture.m_baseLineHeight = position.y;
-        parseInfo.m_texture.m_lineHeight = position.y + lineHeight;
+        parseInfo.m_texture.m_baseLineHeight = linePos.y;
+        parseInfo.m_texture.m_lineHeight = linePos.y + lineHeight;
 
         if (parseInfo.m_state) {
-            parseInfo.m_hyperlink.indentation = position.x;
+            parseInfo.m_hyperlink.indentation = linePos.x;
         }
 
-        this->InitializeTextLine(text, numBytes, color, position, &texturePagesUsed, parseInfo);
+        this->InitializeTextLine(text, numBytes, workingColor, linePos, &texturePagesUsed, parseInfo);
         this->m_numLines++;
 
         offset = 0.0f;
@@ -911,7 +911,7 @@ void CGxString::CreateGeometry() {
         text = nextText;
 
         float advanceY = offset + lineHeight;
-        position.y = position.y - advanceY;
+        linePos.y = linePos.y - advanceY;
 
         if (this->m_flags & EGxStringFlags::EGxStringFlags_NoWordWrap) {
             break;
@@ -919,8 +919,8 @@ void CGxString::CreateGeometry() {
 
         parseInfo.m_hyperlink.baseLineHeight = parseInfo.m_hyperlink.baseLineHeight - advanceY;
         parseInfo.m_hyperlink.lineHeight = parseInfo.m_hyperlink.lineHeight - advanceY;
-        parseInfo.m_texture.m_baseLineHeight = position.y;
-        parseInfo.m_texture.m_lineHeight = lineHeight + position.y;
+        parseInfo.m_texture.m_baseLineHeight = linePos.y;
+        parseInfo.m_texture.m_lineHeight = lineHeight + linePos.y;
     }
 
     this->InitializeViewTranslation();

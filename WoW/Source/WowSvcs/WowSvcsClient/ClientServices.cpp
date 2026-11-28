@@ -1509,10 +1509,10 @@ const char* ClientServices::GetLoginServer() {
 // VERIFY: 3cff0526 manual
 // OFFSET: 0x006B18C0
 void ClientConnection::CharacterAbortLogout() {
-    CDataStore msg;
-    msg.Put(static_cast<uint32_t>(CMSG_LOGOUT_CANCEL));
-    msg.Finalize();
-    this->Send(&msg);
+    CDataStore netMsg;
+    netMsg.Put(static_cast<uint32_t>(CMSG_LOGOUT_CANCEL));
+    netMsg.Finalize();
+    this->Send(&netMsg);
     this->m_loggingOut = 0;
 }
 
@@ -1599,10 +1599,10 @@ void ClientConnection::CharacterLogout(bool exitAfterLogout, bool instant) {
         this->m_loggingOut = 1;
     }
 
-    CDataStore msg;
-    msg.Put(static_cast<uint32_t>(instant ? CMSG_PLAYER_LOGOUT : CMSG_LOGOUT_REQUEST));
-    msg.Finalize();
-    this->Send(&msg);
+    CDataStore netMsg;
+    netMsg.Put(static_cast<uint32_t>(instant ? CMSG_PLAYER_LOGOUT : CMSG_LOGOUT_REQUEST));
+    netMsg.Finalize();
+    this->Send(&netMsg);
 }
 
 // VERIFY: a547ad11 auto

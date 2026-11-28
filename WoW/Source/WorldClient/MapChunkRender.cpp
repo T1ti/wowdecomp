@@ -1184,13 +1184,13 @@ void CMapChunk::CreateDetailDoodads() {
         }
 
         uint32_t layer = (this->predTex[y] & CMap::s_2bitSplatMask[x]) >> CMap::s_2bitSplatShft[x];
-        GroundEffectTextureRec* record = g_groundEffectTextureDB.GetRecord(this->layers[layer].effectId);
+        GroundEffectTextureRec* effectTex = g_groundEffectTextureDB.GetRecord(this->layers[layer].effectId);
 
-        if (!record) {
+        if (!effectTex) {
             continue;
         }
 
-        uint32_t count = record->m_density;
+        uint32_t count = effectTex->m_density;
 
         if (!count) {
             count = 8;
@@ -1201,8 +1201,8 @@ void CMapChunk::CreateDetailDoodads() {
         uint32_t filled = 0;
 
         for (uint32_t k = 0; k < NUM_GROUND_EFFECT_DOODADS; k++) {
-            int32_t weight = record->m_doodadWeight[k];
-            int32_t id = record->m_doodadID[k];
+            int32_t weight = effectTex->m_doodadWeight[k];
+            int32_t id = effectTex->m_doodadID[k];
 
             if (weight) {
                 filled += weight;
@@ -1215,7 +1215,7 @@ void CMapChunk::CreateDetailDoodads() {
         }
 
         for (; filled < 16; filled++) {
-            doodads[slot & 15] = record->m_doodadID[filled & 3];
+            doodads[slot & 15] = effectTex->m_doodadID[filled & 3];
             slot += 13;
         }
 

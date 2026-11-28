@@ -909,27 +909,27 @@ void OsNet::TCPNET::IoPump(uint32_t timeout) {
         }
 
         NETCONN* conn = reinterpret_cast<NETCONN*>(key);
-        NETOVERLAP* overlap = reinterpret_cast<NETOVERLAP*>(overlapped);
+        NETOVERLAP* poverlap = reinterpret_cast<NETOVERLAP*>(overlapped);
 
         if (!conn) {
-            if (overlap) {
-                if (overlap->m_type == OVERLAPTYPE_ACCEPT) {
-                    this->CompleteAcceptEx(reinterpret_cast<TCPACCEPT*>(reinterpret_cast<uint8_t*>(overlap) - offsetof(TCPACCEPT, m_overlap)), result);
+            if (poverlap) {
+                if (poverlap->m_type == OVERLAPTYPE_ACCEPT) {
+                    this->CompleteAcceptEx(reinterpret_cast<TCPACCEPT*>(reinterpret_cast<uint8_t*>(poverlap) - offsetof(TCPACCEPT, m_overlap)), result);
                 } else {
                     OsNet::TCPNET::LogWrite("%s 2", OsNet::OSNETERR_OVERLAPTYPE);
                 }
             }
-        } else if (result && overlap && overlap->m_type != OVERLAPTYPE_READ) {
-            if (overlap->m_type == OVERLAPTYPE_WRITE) {
-                conn->CompleteWrite(overlap, bytes);
+        } else if (result && poverlap && poverlap->m_type != OVERLAPTYPE_READ) {
+            if (poverlap->m_type == OVERLAPTYPE_WRITE) {
+                conn->CompleteWrite(poverlap, bytes);
             } else {
                 OsNet::TCPNET::LogWrite("%s 1", OsNet::OSNETERR_OVERLAPTYPE);
             }
 
             conn->DecIo();
         } else {
-            if (result && overlap) {
-                conn->CompleteRead(overlap, bytes);
+            if (result && poverlap) {
+                conn->CompleteRead(poverlap, bytes);
             }
 
             conn->DecIo();
