@@ -375,7 +375,7 @@ void WowClientDB_RLE<T>::LoadRecords(SFileImpl* f, const char* file, int32_t lin
         }
     }
 
-    STORM_ASSERT(this->GetNumRecords() > 0);
+    STORM_ASSERT(this->GetNumRecords() > 0); // 12213: "m_nNumRecords > 0"
 
     T** index = static_cast<T**>(SMemAlloc(sizeof(T*) * this->GetNumRecords() + sizeof(T*) * (this->GetMaxID() - this->GetMinID()) + sizeof(T*), file, line, 0));
     this->m_records = index;
