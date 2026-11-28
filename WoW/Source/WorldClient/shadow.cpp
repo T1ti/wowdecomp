@@ -25,6 +25,7 @@
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/C33Matrix.h"
 #include "Engine/Source/ShaderEffect/Types.h"
+#include <cstdio>
 
 static const int32_t FADETEX_WIDTH = 64;
 static const int32_t FADETEX_HEIGHT = 8;
@@ -730,4 +731,31 @@ void ProjectTex::Render2d(const CAaBox& box, const CImVector& color, const C44Ma
     ProjectTexRender2d(box, color, queryFlags, renderFlags, polygonOffset);
     GxXformPop(GxXform_Tex0);
     GxXformPop(GxXform_Tex1);
+}
+
+// STATIC: 0x00D38048
+CVar* s_cvExtShadowQuality;
+
+// STATIC: 0x00D3804C
+CVar* s_cvShadowLOD;
+
+// VERIFY: 1c2d78bb auto
+// OFFSET: 0x007E3A20
+bool ShadowLODCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
+    uint32_t lod;
+    sscanf(value, "%d", &lod);
+
+    if (lod <= 1) {
+        ShadowSetLOD(lod);
+
+        char buffer[256];
+        sprintf(buffer, "Shadow LOD set to %d", s_shadowLOD);
+        ConsoleWrite(buffer, DEFAULT_COLOR);
+
+        return true;
+    }
+
+    ConsoleWrite("Shadow LOD must be in the range (0, 1)", DEFAULT_COLOR);
+
+    return false;
 }

@@ -12,6 +12,7 @@
 #include "Engine/Source/Gxu/Gxu.h"
 #include "Engine/Source/Services/Texture.h"
 #include "Engine/Source/Tempest/CRect.h"
+#include <cstdint>
 
 // STATIC: 0x00B24A80
 CGxBatch FFX::s_quadBatch = { GxPrim_TriangleStrip, 0, 4, 0, 3 };
@@ -648,4 +649,25 @@ void FFX::Effect::End() {
 // VERIFY: 787a0f92 auto
 // OFFSET: 0x00653A10
 void FFX::Effect::SetParameters(int32_t count, const int32_t* params) {
+}
+
+// STATIC: 0x00D4576C
+CVar* FFX::s_cvarMultisample;
+
+// STATIC: 0x00D45770
+CVar* FFX::s_cvarFFXRectangle;
+
+// STATIC: 0x00D45774
+CVar* FFX::s_cvarFFX;
+
+// VERIFY: d767d877 manual
+// OFFSET: 0x008C02A0
+bool FFX::CVarCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
+    if (atol(value)) {
+        ConsoleWrite("enabled", DEFAULT_COLOR);
+    } else {
+        ConsoleWrite("disabled", DEFAULT_COLOR);
+    }
+
+    return true;
 }

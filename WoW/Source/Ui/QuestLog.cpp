@@ -4683,3 +4683,13 @@ void QuestLogUnregisterScriptFunctions() {
         FrameScript_UnregisterFunction(s_ScriptFunctions[i].name);
     }
 }
+
+// VERIFY: 573f4f5d manual
+// OFFSET: 0x005E7170
+int32_t UpdateQuestPOIHandler(const char* command, const char* arguments) {
+    if (ClntObjMgrGetActivePlayerObj()) {
+        CGQuestLog::UpdateQuestPOIFromUserServer();
+    }
+
+    return 1;
+}
