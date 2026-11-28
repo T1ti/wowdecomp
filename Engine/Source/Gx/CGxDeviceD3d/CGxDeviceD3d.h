@@ -346,9 +346,9 @@ class CGxDeviceD3d : public CGxDevice {
     void ISetTexCoordIndex(uint32_t tmu, int32_t texGen, uint32_t coord);
     void ISetVertexBuffer(uint32_t stream, LPDIRECT3DVERTEXBUFFER9 buffer, uint32_t offset, uint32_t stride);
     void ISetWindowFocus(int32_t focus);
-    void IShaderCreatePixel(CGxShader* shader);
+    void IShaderCreatePixel(CGxShader* ps);
     void IShaderConstantsFlush();
-    void IShaderCreateVertex(CGxShader* shader);
+    void IShaderCreateVertex(CGxShader* vs);
     void IStateSyncClipPlanes();
     void IStateSyncScissorRect();
     void IStateSyncVertexPtrs();
@@ -357,8 +357,8 @@ class CGxDeviceD3d : public CGxDevice {
 
     private:
     void DsSet(EDeviceState state, uint32_t val);
-    void IBindPixelShader(CGxShader* shader);
-    void IBindVertexShader(CGxShader* shader);
+    void IBindPixelShader(CGxShader* sh);
+    void IBindVertexShader(CGxShader* sh);
     int32_t ICreateD3d();
     int32_t ICreateD3dDevice(const CGxFormat& format);
     LPDIRECT3DINDEXBUFFER9 ICreateD3dIB(EGxPoolUsage usage, uint32_t size);

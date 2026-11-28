@@ -402,6 +402,11 @@ void BindGlExtensions() {
     sscanf(reinterpret_cast<const char*>(glGetString(GL_VERSION)), "%d.%d", &major, &minor);
     glVersion = minor | (major << 16);
 
+    // 3.0 asserts on GL versions older than 1.2.
+    if (glVersion < ((1 << 16) | 2)) {
+        STORM_ASSERT(0); // 3.0: "0"
+    }
+
     glExtCVA = FindGlExt("GL_EXT_compiled_vertex_array");
 
     if (glExtCVA) {
@@ -617,6 +622,7 @@ void BindGlExtensions() {
 
     if (glExtBlendColor) {
         glBlendColorEXT = reinterpret_cast<PFNGLBLENDCOLOREXTPROC>(wglGetProcAddress("glBlendColorEXT"));
+        STORM_ASSERT(glBlendColorEXT); // 3.0: "glBlendColorEXT"
     }
 }
 

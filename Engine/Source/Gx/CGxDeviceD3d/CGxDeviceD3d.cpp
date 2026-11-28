@@ -814,39 +814,41 @@ void CGxDeviceD3d::XformSetView(const C44Matrix& matrix) {
 
 // VERIFY: 4be0f29d auto
 // OFFSET: 0x006AA070
-void CGxDeviceD3d::IShaderCreatePixel(CGxShader* shader) {
-    shader->valid = 0;
+void CGxDeviceD3d::IShaderCreatePixel(CGxShader* ps) {
+    STORM_ASSERT(!ps->loaded); // 3.0: "!ps->loaded"
+    ps->valid = 0;
 
     if (!this->m_context) {
         return;
     }
 
-    shader->loaded = 1;
+    ps->loaded = 1;
 
     LPDIRECT3DPIXELSHADER9 pixelShader;
 
-    if (shader->code.Count() && this->m_d3dDevice->CreatePixelShader(reinterpret_cast<const DWORD*>(shader->code.m_data), &pixelShader) == D3D_OK) {
-        shader->apiSpecific = pixelShader;
-        shader->valid = 1;
+    if (ps->code.Count() && this->m_d3dDevice->CreatePixelShader(reinterpret_cast<const DWORD*>(ps->code.m_data), &pixelShader) == D3D_OK) {
+        ps->apiSpecific = pixelShader;
+        ps->valid = 1;
     }
 }
 
 // VERIFY: 42b1d4b6 auto
 // OFFSET: 0x006AA0D0
-void CGxDeviceD3d::IShaderCreateVertex(CGxShader* shader) {
-    shader->valid = 0;
+void CGxDeviceD3d::IShaderCreateVertex(CGxShader* vs) {
+    STORM_ASSERT(!vs->loaded); // 3.0: "!vs->loaded"
+    vs->valid = 0;
 
     if (!this->m_context) {
         return;
     }
 
-    shader->loaded = 1;
+    vs->loaded = 1;
 
     LPDIRECT3DVERTEXSHADER9 vertexShader;
 
-    if (shader->code.Count() && this->m_d3dDevice->CreateVertexShader(reinterpret_cast<const DWORD*>(shader->code.m_data), &vertexShader) == D3D_OK) {
-        shader->apiSpecific = vertexShader;
-        shader->valid = 1;
+    if (vs->code.Count() && this->m_d3dDevice->CreateVertexShader(reinterpret_cast<const DWORD*>(vs->code.m_data), &vertexShader) == D3D_OK) {
+        vs->apiSpecific = vertexShader;
+        vs->valid = 1;
     }
 }
 
@@ -2119,13 +2121,15 @@ void CGxDeviceD3d::IXformSetTex(uint32_t tmu) {
 
 // VERIFY: e6b411da manual
 // OFFSET: 0x006A5C70
-void CGxDeviceD3d::IBindPixelShader(CGxShader* shader) {
-    if (shader) {
-        if (!shader->loaded) {
-            this->IShaderCreatePixel(shader);
+void CGxDeviceD3d::IBindPixelShader(CGxShader* sh) {
+    if (sh) {
+        STORM_ASSERT(sh->Valid()); // 3.0: "sh->Valid()"
+
+        if (!sh->loaded) {
+            this->IShaderCreatePixel(sh);
         }
 
-        this->m_d3dDevice->SetPixelShader(static_cast<LPDIRECT3DPIXELSHADER9>(shader->apiSpecific));
+        this->m_d3dDevice->SetPixelShader(static_cast<LPDIRECT3DPIXELSHADER9>(sh->apiSpecific));
         return;
     }
 
@@ -2190,13 +2194,15 @@ void CGxDeviceD3d::IShaderConstantsFlush() {
 
 // VERIFY: 8d590c92 manual
 // OFFSET: 0x006AA2F0
-void CGxDeviceD3d::IBindVertexShader(CGxShader* shader) {
-    if (shader) {
-        if (!shader->loaded) {
-            this->IShaderCreateVertex(shader);
+void CGxDeviceD3d::IBindVertexShader(CGxShader* sh) {
+    if (sh) {
+        STORM_ASSERT(sh->Valid()); // 3.0: "sh->Valid()"
+
+        if (!sh->loaded) {
+            this->IShaderCreateVertex(sh);
         }
 
-        this->m_d3dDevice->SetVertexShader(static_cast<LPDIRECT3DVERTEXSHADER9>(shader->apiSpecific));
+        this->m_d3dDevice->SetVertexShader(static_cast<LPDIRECT3DVERTEXSHADER9>(sh->apiSpecific));
     } else {
         this->m_d3dDevice->SetVertexShader(nullptr);
     }
