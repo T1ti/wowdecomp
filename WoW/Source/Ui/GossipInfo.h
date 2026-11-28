@@ -37,7 +37,7 @@ class CGGossipInfo {
     static void SelectGossipOption(int32_t index, const char* code, int32_t confirmed);
     static void SelectGossipAvailableQuest(int32_t index);
     static void SelectGossipActiveQuest(int32_t index);
-    static GossipQuestInfo s_quests[NUMGOSSIPBUTTONS];
+    static GossipQuestInfo m_gossipQuests[NUMGOSSIPBUTTONS];
     static int32_t s_textPending;
     static void ClearOptions();
     static void SetGossipText(int32_t textId);

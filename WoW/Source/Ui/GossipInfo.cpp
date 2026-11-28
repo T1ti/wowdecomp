@@ -22,7 +22,7 @@
 static const int32_t s_questGreenRange[20] = { 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };
 
 // STATIC: 0x00BFC968
-GossipQuestInfo CGGossipInfo::s_quests[NUMGOSSIPBUTTONS];
+GossipQuestInfo CGGossipInfo::m_gossipQuests[NUMGOSSIPBUTTONS];
 
 // STATIC: 0x00C00BE8
 int32_t CGGossipInfo::s_textPending;
@@ -94,7 +94,7 @@ void CGGossipInfo::ClearOptions() {
     }
 
     for (uint32_t i = 0; i < NUMGOSSIPBUTTONS; i++) {
-        CGGossipInfo::s_quests[i].m_questID = 0;
+        CGGossipInfo::m_gossipQuests[i].m_questID = 0;
     }
 }
 
@@ -254,9 +254,10 @@ int32_t Packet_SMSG_GOSSIP_MESSAGE(void* param, NETMESSAGE msgId, uint32_t time,
     }
 
     msg->Get(count);
+    STORM_ASSERT(count <= sizeof(CGGossipInfo::m_gossipQuests) / sizeof(CGGossipInfo::m_gossipQuests[0])); // 12213: "count <= ARRSIZE(m_gossipQuests)"
 
     for (int32_t i = 0; i < static_cast<int32_t>(count); i++) {
-        GossipQuestInfo& quest = CGGossipInfo::s_quests[i];
+        GossipQuestInfo& quest = CGGossipInfo::m_gossipQuests[i];
         msg->Get(quest.m_questID);
         msg->Get(quest.m_icon);
         msg->Get(reinterpret_cast<uint32_t&>(quest.m_level));
@@ -278,11 +279,11 @@ int32_t CGGossipInfo::GetNumAvailableQuests() {
     int32_t count = 0;
 
     for (uint32_t i = 0; i < NUMGOSSIPBUTTONS; i++) {
-        if (!CGGossipInfo::s_quests[i].m_questID) {
+        if (!CGGossipInfo::m_gossipQuests[i].m_questID) {
             break;
         }
 
-        if (!IsActiveQuestListType(CGGossipInfo::s_quests[i].m_icon)) {
+        if (!IsActiveQuestListType(CGGossipInfo::m_gossipQuests[i].m_icon)) {
             count++;
         }
     }
@@ -296,13 +297,13 @@ GossipQuestInfo* CGGossipInfo::GetAvailableQuest(int32_t index) {
     int32_t found = 0;
 
     for (uint32_t i = 0; i < NUMGOSSIPBUTTONS; i++) {
-        if (!CGGossipInfo::s_quests[i].m_questID) {
+        if (!CGGossipInfo::m_gossipQuests[i].m_questID) {
             return nullptr;
         }
 
-        if (!IsActiveQuestListType(CGGossipInfo::s_quests[i].m_icon)) {
+        if (!IsActiveQuestListType(CGGossipInfo::m_gossipQuests[i].m_icon)) {
             if (found == index) {
-                return &CGGossipInfo::s_quests[i];
+                return &CGGossipInfo::m_gossipQuests[i];
             }
 
             found++;
@@ -318,11 +319,11 @@ int32_t CGGossipInfo::GetNumActiveQuests() {
     int32_t count = 0;
 
     for (uint32_t i = 0; i < NUMGOSSIPBUTTONS; i++) {
-        if (!CGGossipInfo::s_quests[i].m_questID) {
+        if (!CGGossipInfo::m_gossipQuests[i].m_questID) {
             break;
         }
 
-        if (IsActiveQuestListType(CGGossipInfo::s_quests[i].m_icon)) {
+        if (IsActiveQuestListType(CGGossipInfo::m_gossipQuests[i].m_icon)) {
             count++;
         }
     }
@@ -336,13 +337,13 @@ GossipQuestInfo* CGGossipInfo::GetActiveQuest(int32_t index) {
     int32_t found = 0;
 
     for (uint32_t i = 0; i < NUMGOSSIPBUTTONS; i++) {
-        if (!CGGossipInfo::s_quests[i].m_questID) {
+        if (!CGGossipInfo::m_gossipQuests[i].m_questID) {
             return nullptr;
         }
 
-        if (IsActiveQuestListType(CGGossipInfo::s_quests[i].m_icon)) {
+        if (IsActiveQuestListType(CGGossipInfo::m_gossipQuests[i].m_icon)) {
             if (found == index) {
-                return &CGGossipInfo::s_quests[i];
+                return &CGGossipInfo::m_gossipQuests[i];
             }
 
             found++;
@@ -416,7 +417,7 @@ void CGGossipInfo::SelectGossipAvailableQuest(int32_t index) {
     int32_t found = 0;
 
     for (uint32_t i = 0; i < NUMGOSSIPBUTTONS; i++) {
-        GossipQuestInfo& quest = CGGossipInfo::s_quests[i];
+        GossipQuestInfo& quest = CGGossipInfo::m_gossipQuests[i];
 
         if (!quest.m_questID) {
             break;
@@ -446,7 +447,7 @@ void CGGossipInfo::SelectGossipActiveQuest(int32_t index) {
     int32_t found = 0;
 
     for (uint32_t i = 0; i < NUMGOSSIPBUTTONS; i++) {
-        GossipQuestInfo& quest = CGGossipInfo::s_quests[i];
+        GossipQuestInfo& quest = CGGossipInfo::m_gossipQuests[i];
 
         if (!quest.m_questID) {
             break;
