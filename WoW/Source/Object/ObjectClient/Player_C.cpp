@@ -463,9 +463,7 @@ static int32_t DuelTeamUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_
 // VERIFY: 02a74688 auto
 // OFFSET: 0x006D3010
 static int32_t GetWeaponSubClassCount(int32_t* count) {
-    if (!count) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(count); // 3.0: "number"
 
     int32_t maxSubClass = 0;
     BOOL found = 0;
@@ -638,9 +636,7 @@ static void InitWeaponSkills() {
     int32_t index = g_spellDB.GetNumRecords();
 
     while (index--) {
-        if (!g_spellDB.GetRecordByIndex(index, &rec)) {
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
+        STORM_ASSERT_FATAL(g_spellDB.GetRecordByIndex(index, &rec)); // 3.0: "g_spellDB.RecordExistsByIndex(i)"
 
         if (!(rec.m_attributes & SPELL_ATTR0::SPELL_ATTR0_PASSIVE)) {
             continue;
@@ -881,9 +877,7 @@ void PlayerInitializeSounds() {
 // VERIFY: 9cc59dbb auto
 // OFFSET: 0x006D5080
 void CGPlayer_C::UpdateQuestStatus(CGObject_C* object) {
-    if (!object) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(object); // 3.0: "object"
 
     WOWGUID guid = object->m_obj->m_guid;
     CGPlayer_C::QueryQuestGiverStatus(guid);
@@ -892,9 +886,7 @@ void CGPlayer_C::UpdateQuestStatus(CGObject_C* object) {
 // VERIFY: c64646b5 manual
 // OFFSET: 0x006D5130
 void CGPlayer_C::UpdateTaxiStatus(CGUnit_C* unit) {
-    if (unit->IsHatedTowards(this) || !(unit->m_unit->unitNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_FLIGHT_MASTER)) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(!unit->IsHatedTowards(this) && (unit->m_unit->unitNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_FLIGHT_MASTER)); // 3.0: "!unit->IsEnemy(this) && unit->IsTaxiNode()"
 
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_TAXI_NODE_STATUS_QUERY));
@@ -932,9 +924,7 @@ void CGPlayer_C::HandleRepopRequest(bool automatic) {
 // VERIFY: 63c9a7c3 manual
 // OFFSET: 0x006DCB40
 void CGPlayer_C::ChangeStandState(UNITSTANDSTATE standState) {
-    if (standState >= UNIT_NUMSTANDSTATES) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(standState < UNIT_NUMSTANDSTATES); // 3.0: "standState < UNIT_NUMSTANDSTATES"
 
     if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
         return;
@@ -980,9 +970,7 @@ void CGPlayer_C::ChangeStandState(UNITSTANDSTATE standState) {
 // VERIFY: b464ce44 auto
 // OFFSET: 0x006E2B30
 void CGPlayer_C::SetClientStandState(UNITSTANDSTATE standState) {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(this->m_obj->m_guid == ClntObjMgrGetActivePlayer()); // 3.0: "IsActivePlayer()"
 
     if (this->m_clientStandState == standState) {
         return;
@@ -1014,9 +1002,7 @@ void CGPlayer_C::SetClientStandState(UNITSTANDSTATE standState) {
 // VERIFY: c0e35919 manual
 // OFFSET: 0x006D5EB0
 void CGPlayer_C::PreAnimate(CGWorldFrame* worldFrame) {
-    if (!worldFrame) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(worldFrame); // 3.0: "worldFrame"
 
     this->CGUnit_C::PreAnimate(worldFrame);
 
@@ -1047,10 +1033,8 @@ void CGPlayer_C::ShouldRender(uint32_t flags, int32_t& culled, int32_t& hidden) 
 
 // VERIFY: 486d0703 auto
 // OFFSET: 0x006D5C30
-uint32_t GetDisplayIdFromRaceAndGender(uint32_t race, uint32_t gender) {
-    if (gender >= UNITSEX_LAST) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+uint32_t GetDisplayIdFromRaceAndGender(uint32_t race, uint32_t sex) {
+    STORM_ASSERT_FATAL(sex < UNITSEX_LAST); // 3.0: "sex < UNITSEX_LAST"
 
     ChrRacesRec* raceRec = g_chrRacesDB.GetRecord(race);
 
@@ -1058,7 +1042,7 @@ uint32_t GetDisplayIdFromRaceAndGender(uint32_t race, uint32_t gender) {
         return 0;
     }
 
-    switch (gender) {
+    switch (sex) {
         case UNITSEX_MALE: {
             return raceRec->m_maleDisplayID;
         }
@@ -1075,12 +1059,10 @@ uint32_t GetDisplayIdFromRaceAndGender(uint32_t race, uint32_t gender) {
 
 // VERIFY: 24f1b2a8 manual
 // OFFSET: 0x006DC810
-CreatureModelDataRec* GetModelDataRec(uint32_t race, uint32_t gender) {
-    if (gender >= UNITSEX_LAST) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+CreatureModelDataRec* GetModelDataRec(uint32_t race, uint32_t sex) {
+    STORM_ASSERT_FATAL(sex < UNITSEX_LAST); // 3.0: "sex < UNITSEX_LAST"
 
-    uint32_t displayID = GetDisplayIdFromRaceAndGender(race, gender);
+    uint32_t displayID = GetDisplayIdFromRaceAndGender(race, sex);
 
     if (!displayID) {
         return nullptr;
@@ -1089,13 +1071,13 @@ CreatureModelDataRec* GetModelDataRec(uint32_t race, uint32_t gender) {
     CreatureDisplayInfoRec* displayRec = g_creatureDisplayInfoDB.GetRecord(displayID);
 
     if (!displayRec) {
-        DebugLog("Error, unknown displayInfo %d specified for player race %d sex %d!", displayID, race, gender);
+        DebugLog("Error, unknown displayInfo %d specified for player race %d sex %d!", displayID, race, sex);
     }
 
     CreatureModelDataRec* modelRec = g_creatureModelDataDB.GetRecord(displayRec->m_modelID);
 
     if (!modelRec) {
-        DebugLog("Error, unknown model record %d specified for player race %d sex %d!", displayRec->m_modelID, race, gender);
+        DebugLog("Error, unknown model record %d specified for player race %d sex %d!", displayRec->m_modelID, race, sex);
     }
 
     return modelRec;
@@ -1299,9 +1281,7 @@ bool CGPlayer_C::CanDualWield() {
 // VERIFY: 3a070edb manual
 // OFFSET: 0x006D5A60
 BOOL CGPlayer_C::CanLoot(const CGObject_C* object) {
-    if (!object) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(object); // 3.0: "objectPtr"
 
     bool autoInteract = this->CanAutoInteract();
     float rangeSq = 0.0f;
@@ -4279,9 +4259,7 @@ int32_t Packet_SMSG_CANCEL_COMBAT(void* param, NETMESSAGE msgId, uint32_t time, 
 // VERIFY: 8c7c4c56 manual
 // OFFSET: 0x006E6330
 int32_t Packet_Group_18(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
-    if (!msg) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(msg); // 3.0: "msg"
 
     WOWGUID itemGuid;
     msg->Get(itemGuid.m_guid);
@@ -5729,9 +5707,7 @@ bool CGPlayer_C::CanTrackObject(CGObject_C* object) {
 // VERIFY: c6a9b523 auto
 // OFFSET: 0x006E2240
 int32_t Packet_SMSG_SEND_UNLEARN_SPELLS(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
-    if (!msg) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(msg); // 3.0: "msg"
 
     if (msgId != SMSG_SEND_UNLEARN_SPELLS) {
         return 1;
@@ -6665,9 +6641,7 @@ int32_t CGPlayer_C::OnListInventory(CDataStore* msg) {
     uint8_t count;
     msg->Get(count);
 
-    if (count > MAX_MERCHANT_ITEMS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(count <= MAX_MERCHANT_ITEMS); // 3.0: "count <= 150"
 
     CGPlayer_C::s_lastVendorListReceived = vendor;
     uint8_t error = VENDOR_LIST_RESULT::VENDOR_LIST_RESULT_NOT_READ;
@@ -7178,9 +7152,7 @@ int32_t OnUpdateQuest(WOWGUID guid, uint32_t offset, uint32_t count, const void*
 // VERIFY: 1103b817 manual
 // OFFSET: 0x006E5180
 void CGPlayer_C::SetActiveMirrorHandlers() {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(this->m_obj->m_guid == ClntObjMgrGetActivePlayer()); // 3.0: "IsActivePlayer()"
 
     ClntObjMgrSetObjMirrorHandler(this->m_obj->m_guid, ID_UNIT, 0x10, 8, CritterUpdate, nullptr, HANDLER_PRIORITY_NORMAL, 0);
 
@@ -7273,9 +7245,7 @@ void CGPlayer_C::SetActiveMirrorHandlers() {
 // VERIFY: 7c2e2f8b manual
 // OFFSET: 0x006E5960
 void CGPlayer_C::UnsetActiveMirrorHandlers() {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(this->m_obj->m_guid == ClntObjMgrGetActivePlayer()); // 3.0: "IsActivePlayer()"
 
     ClntObjMgrUnsetObjMirrorHandler(this->m_obj->m_guid, ID_UNIT, 0x10, CritterUpdate, nullptr);
 
@@ -7737,9 +7707,7 @@ static void QuestCompleteCallback(int32_t id, const WOWGUID& guid, void* param, 
     WOWGUID none = { 0 };
     QuestCache* quest = g_questDBCache.GetRecord(id, none, nullptr, nullptr, false);
 
-    if (!quest) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(quest); // 3.0: "quest"
 
     CGGameUI::DisplayError(ERR_QUEST_COMPLETE_S, quest->m_name);
     SI2::PlaySoundKit("igQuestListComplete", nullptr, nullptr, nullptr);
@@ -8438,9 +8406,7 @@ static PlayerLootItem s_lootItems[NUM_LOOT_SLOTS];
 // VERIFY: 9e4784c1 auto
 // OFFSET: 0x006CEB80
 int32_t CGPlayer_C::GetLootItem(uint32_t slot) {
-    if (slot >= NUM_LOOT_SLOTS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(slot < NUM_LOOT_SLOTS); // 3.0: "slot < MAX_LOOT_ITEMS"
 
     return s_lootItems[slot].m_itemId;
 }
@@ -8448,9 +8414,7 @@ int32_t CGPlayer_C::GetLootItem(uint32_t slot) {
 // VERIFY: b65d7e62 auto
 // OFFSET: 0x006CEBB0
 int32_t CGPlayer_C::GetLootItemDisplayId(uint32_t slot) {
-    if (slot >= NUM_LOOT_SLOTS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(slot < NUM_LOOT_SLOTS); // 3.0: "slot < MAX_LOOT_ITEMS"
 
     return s_lootItems[slot].m_displayId;
 }
@@ -8458,9 +8422,7 @@ int32_t CGPlayer_C::GetLootItemDisplayId(uint32_t slot) {
 // VERIFY: dcfad75c auto
 // OFFSET: 0x006CEBE0
 int32_t CGPlayer_C::GetLootItemCount(uint32_t slot) {
-    if (slot >= NUM_LOOT_SLOTS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(slot < NUM_LOOT_SLOTS); // 3.0: "slot < MAX_LOOT_ITEMS"
 
     return s_lootItems[slot].m_count;
 }
@@ -8468,9 +8430,7 @@ int32_t CGPlayer_C::GetLootItemCount(uint32_t slot) {
 // VERIFY: 5618845f auto
 // OFFSET: 0x006CEC10
 int32_t CGPlayer_C::GetLootItemRandomSuffix(uint32_t slot) {
-    if (slot >= NUM_LOOT_SLOTS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(slot < NUM_LOOT_SLOTS); // 3.0: "slot < MAX_LOOT_ITEMS"
 
     return s_lootItems[slot].m_randomSuffix;
 }
@@ -8478,9 +8438,7 @@ int32_t CGPlayer_C::GetLootItemRandomSuffix(uint32_t slot) {
 // VERIFY: 44db345a auto
 // OFFSET: 0x006CEC40
 int32_t CGPlayer_C::GetLootItemRandomPropertyId(uint32_t slot) {
-    if (slot >= NUM_LOOT_SLOTS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(slot < NUM_LOOT_SLOTS); // 3.0: "slot < MAX_LOOT_ITEMS"
 
     return s_lootItems[slot].m_randomPropertyId;
 }
@@ -8488,9 +8446,7 @@ int32_t CGPlayer_C::GetLootItemRandomPropertyId(uint32_t slot) {
 // VERIFY: ad884501 auto
 // OFFSET: 0x006CEC70
 int32_t CGPlayer_C::GetLootItemSlotType(uint32_t slot) {
-    if (slot >= NUM_LOOT_SLOTS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(slot < NUM_LOOT_SLOTS); // 3.0: "slot < MAX_LOOT_ITEMS"
 
     return s_lootItems[slot].m_slotType;
 }
@@ -8498,9 +8454,7 @@ int32_t CGPlayer_C::GetLootItemSlotType(uint32_t slot) {
 // VERIFY: 5e3e02c7 manual
 // OFFSET: 0x006DC770
 void CGPlayer_C::ClearLootItemSlotType(WOWGUID lootObject, uint32_t slot) {
-    if (slot >= NUM_LOOT_SLOTS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(slot < NUM_LOOT_SLOTS); // 3.0: "slot < MAX_LOOT_ITEMS"
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
@@ -8871,9 +8825,7 @@ int32_t SkillRankChangeHandler(WOWGUID guid, uint32_t offset, uint32_t count, co
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(guid, TYPE_PLAYER, __FILE__, __LINE__));
     uint32_t index = (offset - offsetof(CGPlayerLocalData, m_playerSkillInfo[0].m_rank)) / sizeof(PlayerSkillInfo);
 
-    if (index >= NUM_PLAYER_SKILLS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(index < NUM_PLAYER_SKILLS); // 3.0: "offset < MAX_UNIT_SKILL_LINES"
 
     if (player && player->GetSkillValue(index) != newRank) {
         SignalPlayerSkillStatEvents();
@@ -9022,9 +8974,7 @@ static void RandomRollNameQueryCallback(int32_t id, const WOWGUID& guid, void* p
 // VERIFY: 7e47e286 manual
 // OFFSET: 0x006E2E90
 int32_t Packet_Group_9(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
-    if (!msg) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(msg); // 3.0: "msg"
 
     switch (msgId) {
         case SMSG_FORCEACTIONSHOW: {
@@ -9118,11 +9068,9 @@ int32_t Packet_Group_9(void* param, NETMESSAGE msgId, uint32_t time, CDataStore*
                 case BAG_ITEM_MAX_LIMIT_CATEGORY_EQUIPPED_EXCEEDED_IS: {
                     uint32_t category = 0;
                     msg->Get(category);
-                    ItemLimitCategoryRec* rec = nullptr;
-
-                    if (!category || !(rec = g_itemLimitCategoryDB.GetRecord(category))) {
-                        SErrDisplayAppFatalMessage("", "", 0);
-                    }
+                    STORM_ASSERT_FATAL(category); // 3.0: "limitCategory"
+                    ItemLimitCategoryRec* rec = g_itemLimitCategoryDB.GetRecord(category);
+                    STORM_ASSERT_FATAL(rec); // 3.0: "limitRec"
 
                     CGGameUI::DisplayError(error, rec->m_quantity, rec->m_name);
                     break;
@@ -9859,9 +9807,8 @@ void CGPlayer_C::BuyItemInSlot(WOWGUID merchant, const MerchantItem* item, uint3
 uint8_t CGPlayer_C::FindItemSlot(WOWGUID container, const CGItem_C* item) {
     CGObject_C* object = ClntObjMgrObjectPtr(container, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (!object || !object->GetBag()) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(object); // 3.0: "container"
+    STORM_ASSERT_FATAL(object->GetBag()); // 3.0: "container->GetBag()"
 
     if (!object->GetBag()->m_numSlots) {
         return INVENTORY_SLOT_INVALID;
@@ -9935,13 +9882,10 @@ void CGPlayer_C::SwapGuildBankItem(int32_t itemId, uint32_t virtualSlot, uint8_t
 // VERIFY: b05cbb48 manual
 // OFFSET: 0x006DB9D0
 void CGPlayer_C::SplitItem(WOWGUID item, WOWGUID srcContainer, uint32_t srcSlot, WOWGUID dstContainer, uint32_t dstSlot, uint32_t count) {
-    if (srcSlot > 255 || dstSlot > 255) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(srcSlot <= 255); // 3.0: "cursorSlot <= 0xff"
+    STORM_ASSERT_FATAL(dstSlot <= 255); // 3.0: "slotB <= 0xff"
 
-    if (static_cast<int32_t>(count) <= 0) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(static_cast<int32_t>(count) > 0); // 3.0: "quantity > 0"
 
     CDataStore msg;
 
@@ -10019,9 +9963,8 @@ void CGPlayer_C::GiftWrap(CGItem_C* item) {
 // VERIFY: 0b114c36 manual
 // OFFSET: 0x006DF890
 void CGPlayer_C::SwapItems(WOWGUID item, WOWGUID srcContainer, uint32_t srcSlot, WOWGUID dstContainer, uint32_t dstSlot, BOOL ignoreBind) {
-    if (srcSlot > 255 || dstSlot > 255) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(srcSlot <= 255); // 3.0: "cursorSlot <= 0xff"
+    STORM_ASSERT_FATAL(dstSlot <= 255); // 3.0: "slotB <= 0xff"
 
     if (!srcContainer) {
         return;
@@ -10125,9 +10068,7 @@ int32_t CGPlayer_C::ValidateSlot(uint32_t slot, WOWGUID item) {
 // VERIFY: 03aa23c8 manual
 // OFFSET: 0x006DBAE0
 void CGPlayer_C::AutoStoreItemInBag(WOWGUID item, WOWGUID srcContainer, uint32_t srcSlot, WOWGUID dstBag, int32_t unused5) {
-    if (srcSlot > 255) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(srcSlot <= 255); // 3.0: "cursorSlot <= 0xff"
 
     CDataStore msg;
 
@@ -11659,9 +11600,7 @@ int32_t Packet_SMSG_GROUP_LIST(void* param, NETMESSAGE msgId, uint32_t time, CDa
             joined = 1;
         }
 
-        if (guid == ClntObjMgrGetActivePlayer()) {
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
+        STORM_ASSERT_FATAL(guid != ClntObjMgrGetActivePlayer()); // 3.0: "guid != CGPlayer_C::GetActive()"
 
         const CGPartyMemberState* state = nullptr;
         const PartyReadyCheckInfo* readyCheck = nullptr;
@@ -11773,9 +11712,7 @@ int32_t Packet_SMSG_GROUP_LIST(void* param, NETMESSAGE msgId, uint32_t time, CDa
     bool wasRaid = CGRaidInfo::m_numMembers != 0;
 
     if (isRaid) {
-        if (memberCount >= CGRaidInfo::MAX_RAID_MEMBERS) {
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
+        STORM_ASSERT_FATAL(memberCount < CGRaidInfo::MAX_RAID_MEMBERS); // 3.0: "count < MAX_RAIDGROUP"
 
         raidGuids[memberCount] = ClntObjMgrGetActivePlayer();
         subgroups[memberCount] = subgroup;
@@ -12610,9 +12547,7 @@ int32_t Packet_SMSG_RESURRECT_REQUEST(void* param, NETMESSAGE msgId, uint32_t ti
 // VERIFY: 97eb027d manual
 // OFFSET: 0x006DC070
 void CGPlayer_C::UpdateRepopTimer() {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(this->m_obj->m_guid == ClntObjMgrGetActivePlayer()); // 3.0: "IsActivePlayer()"
 
     uint8_t bytes = this->m_player->m_playerLocalFlags;
 
@@ -13333,9 +13268,7 @@ void CGPlayer_C::Dance() {
 // VERIFY: fb947d00 auto
 // OFFSET: 0x006E1780
 void CGPlayer_C::StartDance(PlayerDance* dance) {
-    if (this->m_dance) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(!this->m_dance); // 3.0: "!m_currentDance"
 
     this->m_dance = dance;
     this->m_danceMoveIndex = dance->m_start;
@@ -13406,9 +13339,7 @@ void CGPlayer_C::PlayDanceMove(const DanceMovesRec* move) {
             if (move->m_type == DANCE_MOVE_REPEAT) {
                 DanceMovesRec* previous = g_danceMovesDB.GetRecord(this->m_dance->m_moves[this->m_danceMoveIndex - 1]);
 
-                if (previous->m_type == DANCE_MOVE_REPEAT          || previous->m_type == DANCE_MOVE_HOLD) {
-                    SErrDisplayAppFatalMessage("", "", 0);
-                }
+                STORM_ASSERT_FATAL(previous->m_type != DANCE_MOVE_REPEAT && previous->m_type != DANCE_MOVE_HOLD); // 3.0: "prevRec->m_type != DANCE_MOVE_REPEAT && prevRec->m_type != DANCE_MOVE_HOLD"
 
                 this->PlayDanceMove(previous);
             }
@@ -13443,9 +13374,7 @@ void CGPlayer_C::DanceMoveAnimComplete() {
 // VERIFY: 2c8a74b4 manual
 // OFFSET: 0x006E5090
 void CGPlayer_C::DestructActivePlayer() {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(this->m_obj->m_guid == ClntObjMgrGetActivePlayer()); // 3.0: "IsActivePlayer()"
 
     if (ClntObjMgrGetPlayerType() != PLAYER_BOT) {
         if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT) {
@@ -14616,9 +14545,7 @@ void CGPlayer_C::ClearFarSight() {
 // VERIFY: 53fbb7d1 manual
 // OFFSET: 0x006E4FD0
 int32_t FarsightChangeHandler(WOWGUID guid, uint32_t offset, uint32_t count, const void* value, void* param) {
-    if (guid != ClntObjMgrGetActivePlayer()) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(guid == ClntObjMgrGetActivePlayer()); // 3.0: "unit == CGPlayer_C::GetActive()"
 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(guid, TYPE_PLAYER, __FILE__, __LINE__));
 

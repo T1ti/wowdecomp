@@ -167,6 +167,14 @@ int32_t STORMAPI SErrDisplayError(uint32_t errorcode, const char* filename, int3
 #define STORM_ASSERT_RECOVERABLE(x) ((void)0)
 #endif
 
+// Asserts the 3.3.5a Windows release keeps: the check stays and a failure calls SErrDisplayAppFatalMessage("", "", 0).
+// Assertion builds report the expression instead (the 3.0.2 Windows assert build shows it). Macro name inferred.
+#if defined(WOWDECOMP_ASSERTIONS)
+#define STORM_ASSERT_FATAL(x) STORM_ASSERT(x)
+#else
+#define STORM_ASSERT_FATAL(x) ((x) ? (void)0 : SErrDisplayAppFatalMessage("", "", 0))
+#endif
+
 int32_t SErrDisplayErrorFmt(uint32_t errorcode, const char* filename, int32_t linenumber, int32_t recoverable, uint32_t exitcode, const char* format, ...);
 int32_t STORMAPI SErrGetErrorStr(uint32_t errorcode, char* buffer, uint32_t bufferchars);
 uint32_t STORMAPI SErrGetLastError();
