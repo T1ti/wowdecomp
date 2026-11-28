@@ -16,6 +16,12 @@
 #include "WoW/Source/Ui/CKBSystem.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
+#include "CKBQuery.h"
+#include "WoW/Source/Game/ValidateName.h"
+#include "CKBSystem.h"
+#include "Engine/Source/Base/CDataStore.h"
+#include "WoW/Source/Ui/ChatFrame.h"
+#include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
 
 // STATIC: 0x00ACD538
 CKBSetup g_KnowledgeBaseSetup;
@@ -991,4 +997,223 @@ void KnowledgeBase_UnregisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_apMethodMap) / sizeof(s_apMethodMap[0]); i++) {
         FrameScript_UnregisterFunction(s_apMethodMap[i].name);
     }
+}
+
+// STATIC: 0x00ACD5B0
+CKBQuery g_KnowledgeBaseQuery;
+
+// STATIC: 0x00ACD474
+static const char s_hexDigits[] = "0123456789ABCDEF";
+
+// INLINED
+CKBQuery::CKBQuery() {
+    this->m_numArticleHeaders = 0;
+    this->m_articleHeaders.m_node = nullptr;
+    this->m_articleHeaders.m_index = 0;
+}
+
+// VERIFY: 6e2f7385 manual
+// OFFSET: 0x00551250
+XMLNode* CKBQuery::GetArticleHeader(int32_t index) {
+    if (!this->CanReadXMLTree()) {
+        return nullptr;
+    }
+
+    if (!this->m_articleHeaders.m_node) {
+        XMLNode* root = XMLTree_GetRoot(this->m_pXMLTree);
+
+        if (root) {
+            XMLNode* headers = root->GetChildByName("ArticleHeaders");
+
+            if (headers) {
+                this->m_articleHeaders.m_node = headers->m_child;
+                this->m_articleHeaders.m_index = 0;
+            }
+        }
+    }
+
+    this->m_articleHeaders.GoTo(index);
+    return this->m_articleHeaders.m_node;
+}
+
+// VERIFY: 01823e52 auto
+// OFFSET: 0x00551350
+void CKBQuery::_ComputeCachedData() {
+    XMLNode* node = XMLTree_GetRoot(this->m_pXMLTree);
+
+    if (node) {
+        node = node->GetChildByName("ArticleHeaders");
+
+        if (node) {
+            node = node->m_child;
+            this->m_articleHeaders.m_node = node;
+            this->m_articleHeaders.m_index = 0;
+        }
+    }
+
+    for (this->m_numArticleHeaders = 0; node; node = node->m_next) {
+        this->m_numArticleHeaders++;
+    }
+}
+
+// VERIFY: 28ed3119 manual
+// OFFSET: 0x005513A0
+void CKBQuery::_AppendMangledSearchQuery(CDynamicString& url, const char* query) {
+    for (uint8_t c = *query; c; c = *++query) {
+        if (IsAlphaEnglish(c) || IsNumeric(c)) {
+            url += *query;
+        } else {
+            url += '%';
+            url += s_hexDigits[c >> 4];
+            url += s_hexDigits[c & 0xF];
+        }
+    }
+}
+
+// VERIFY: e70fa306 auto
+// OFFSET: 0x00552140
+int32_t CKBQuery::BeginLoading(const char* query, int32_t categoryId, int32_t numArticles, int32_t pageNumber) {
+    if (this->m_eState == CKBPage::KBState_LoadInProgress || this->m_inQueue) {
+        return 0;
+    }
+
+    if (!*query) {
+        query = nullptr;
+    }
+
+    CDynamicString url;
+    url.SetCapacity(1024);
+    url += KnowledgeBaseGetURLForLocale();
+    url += "sendKBQuery.xml";
+    url += '?';
+    STORM_ASSERT(m_eState != KBState_LoadInProgress);
+
+    if (query) {
+        url += "searchQuery=";
+        CKBQuery::_AppendMangledSearchQuery(url, query);
+
+        if (categoryId != -1) {
+            url += '&';
+            url += "categoryId=";
+            url += categoryId;
+        }
+
+        url += '&';
+    } else if (categoryId != -1) {
+        url += "categoryId=";
+        url += categoryId;
+        url += '&';
+    }
+
+    url += "languageId=";
+    url += s_locale;
+    url += "&numArticles=";
+    url += numArticles;
+    url += "&pageNumber=";
+    url += pageNumber;
+    url += "&locale=";
+    url += s_localeCode;
+
+    STORM_ASSERT(m_eState != KBState_LoadInProgress);
+
+    if (!OsURLDownload(url.m_buffer, &CKBPage::_LoadingCallback, this)) {
+        this->m_eState = CKBPage::PAGE_STATE::DOWNLOAD_START_FAILED;
+        this->_SendFailureEvent();
+        return 0;
+    }
+
+    this->m_articleHeaders.m_node = nullptr;
+    STORM_ASSERT(m_eState != KBState_LoadInProgress);
+    return this->_BeginLoading();
+}
+
+// VERIFY: 956da126 auto
+// OFFSET: 0x00552300
+void CKBQuery::_SendSuccessEvent() {
+    if (CGGameUI::m_initialized) {
+        FrameScript_SignalEvent(SCRIPT_EVENT_KNOWLEDGE_BASE_QUERY_LOAD_SUCCESS, nullptr);
+    }
+}
+
+// VERIFY: 7b9f8b96 auto
+// OFFSET: 0x00552320
+void CKBQuery::_SendFailureEvent() {
+    if (CGGameUI::m_initialized) {
+        FrameScript_SignalEvent(SCRIPT_EVENT_KNOWLEDGE_BASE_QUERY_LOAD_FAILURE, nullptr);
+    }
+}
+
+// STATIC: 0x00BEA7FC
+CDynamicString s_motd;
+
+// STATIC: 0x00BEA808
+CDynamicString s_serverStatus;
+
+// STATIC: 0x00BEA814
+CDynamicString s_serverNotice;
+
+// VERIFY: 7fbf928c auto
+// OFFSET: 0x00551660
+int32_t CKBSystem::_OnEvent(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* pMsg) {
+    if (msgId != SMSG_MOTD) {
+        return 0;
+    }
+
+    STORM_ASSERT(pMsg);
+
+    if (!pMsg) {
+        return 0;
+    }
+
+    uint32_t lineCount;
+    pMsg->Get(lineCount);
+
+    s_motd.Free();
+
+    for (int32_t i = 0; i < static_cast<int32_t>(lineCount); i++) {
+        if (i > 0) {
+            s_motd += '\n';
+        }
+
+        char line[100];
+        pMsg->GetString(line, sizeof(line));
+        CGChat::AddChatMessage(line, CHAT_MSG_SYSTEM, 0, 0, 0, 0, "MOTD", WOWGUID(), 0, WOWGUID(), 0, 0, 0);
+        s_motd += line;
+    }
+
+    FrameScript_SignalEvent(SCRIPT_EVENT_KNOWLEDGE_BASE_SYSTEM_MOTD_UPDATED, nullptr);
+
+    return 1;
+}
+
+// VERIFY: ac7db77e auto
+// OFFSET: 0x00552380
+void CKBSystem::Initialize() {
+    ClientServices::SetMessageHandler(SMSG_MOTD, CKBSystem::_OnEvent, nullptr);
+}
+
+// VERIFY: 8a77d173 auto
+// OFFSET: 0x005515F0
+void CKBSystem::Shutdown() {
+    s_motd.Free();
+    s_serverStatus.Free();
+    s_serverNotice.Free();
+    ClientServices::ClearMessageHandler(SMSG_MOTD);
+}
+
+// VERIFY: ce13b280 manual
+// OFFSET: 0x00551620
+void CKBSystem::CacheServerMessage(const char* text, int32_t id) {
+    if (id == 3) {
+        s_serverNotice = text;
+    } else {
+        s_serverStatus = text;
+    }
+
+    FrameScript_SignalEvent(SCRIPT_EVENT_KNOWLEDGE_BASE_SERVER_MESSAGE, nullptr);
+}
+
+// VERIFY: 687699c0 auto
+// OFFSET: 0x005EEB70
+void CKBSystem::LeaveWorld() {
 }

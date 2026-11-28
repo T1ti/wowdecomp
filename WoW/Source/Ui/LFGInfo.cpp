@@ -44,6 +44,14 @@
 #include "WoW/Source/Ui/BattlefieldInfo.h"
 #include "WoW/Source/UIUtil/Tooltip.h"
 #include "WoW/Source/DB/Rec/AreaTableRec.h"
+#include "WoW/Common/Types.h"
+#include "Engine/Source/Base/CDataStore.h"
+#include "WoW/Source/Net/Types.h"
+#include "WoW/Source/DB/Rec/DungeonEncounterRec.h"
+#include "WoW/Source/DB/Rec/SpellIconRec.h"
+#include "LFGLIST.h"
+#include <typeinfo>
+#include "LFGListParty.h"
 
 struct LFGJoinResultError {
     enum RESULT : uint32_t {
@@ -3886,4 +3894,952 @@ void LookingForGroupUnregisterScriptFunctions() {
     for (uint32_t i = 0; i < sizeof(s_ScriptFunctions) / sizeof(s_ScriptFunctions[0]); i++) {
         FrameScript_UnregisterFunction(s_ScriptFunctions[i].name);
     }
+}
+
+// STATIC: 0x00A394B0
+static const ROLE_FLAGS_8 s_classRoles[NUM_CLASSES] = {
+    static_cast<ROLE_FLAGS_8>(LEADER | TANK | DAMAGER),          // CLASS_WARRIOR
+    static_cast<ROLE_FLAGS_8>(LEADER | TANK | HEALER | DAMAGER), // CLASS_PALADIN
+    static_cast<ROLE_FLAGS_8>(LEADER | DAMAGER),                 // CLASS_HUNTER
+    static_cast<ROLE_FLAGS_8>(LEADER | DAMAGER),                 // CLASS_ROGUE
+    static_cast<ROLE_FLAGS_8>(LEADER | HEALER | DAMAGER),        // CLASS_PRIEST
+    static_cast<ROLE_FLAGS_8>(LEADER | TANK | DAMAGER),          // CLASS_DEATH_KNIGHT
+    static_cast<ROLE_FLAGS_8>(LEADER | HEALER | DAMAGER),        // CLASS_SHAMAN
+    static_cast<ROLE_FLAGS_8>(LEADER | DAMAGER),                 // CLASS_MAGE
+    static_cast<ROLE_FLAGS_8>(LEADER | DAMAGER),                 // CLASS_WARLOCK
+    ROLE8_NONE,                                               // Unused class ID 10
+    static_cast<ROLE_FLAGS_8>(LEADER | TANK | HEALER | DAMAGER), // CLASS_DRUID
+};
+
+// STATIC: 0x00ACDD6C
+static int32_t s_joinAttempts;
+
+// STATIC: 0x00BEABC4
+static float s_lastJoinTime;
+
+// VERIFY: 7da483d6 auto
+// OFFSET: 0x00552940
+ROLE_FLAGS_8 CGLookingForGroup::GetClassRoles(uint32_t classID) {
+    return s_classRoles[classID - 1];
+}
+
+// VERIFY: 29999d79 manual
+// OFFSET: 0x00555920
+void CGLookingForGroup::RequestLFGStatus() {
+    CDataStore msg;
+    msg.Put(static_cast<uint32_t>(CMSG_DF_GET_JOIN_STATUS));
+    msg.Finalize();
+    ClientServices::Send2(&msg);
+}
+
+// VERIFY: 4918a5f7 manual
+// OFFSET: 0x00555990
+void CGLookingForGroup::RequestLFGPlayerInfo() {
+    CDataStore msg;
+    msg.Put(static_cast<uint32_t>(CMSG_LFG_PLAYER_LOCK_INFO_REQUEST));
+    msg.Finalize();
+    ClientServices::Send2(&msg);
+}
+
+// VERIFY: 40d9d329 auto
+// OFFSET: 0x00557240
+void CGLookingForGroup::EnterWorld() {
+    CGLookingForGroup::m_lastProposalID = 0;
+    CGLookingForGroup::RequestLFGStatus();
+    CGLookingForGroup::RequestLFGPlayerInfo();
+}
+
+// VERIFY: 62f8faf7 manual
+// OFFSET: 0x00553830
+void DungeonEncounterCountMatchingRows(int32_t mapId, int32_t difficulty, uint32_t completedMask, uint32_t* total, uint32_t* completed) {
+    *total = 0;
+    *completed = 0;
+
+    for (int32_t i = 0; i < g_dungeonEncounterDB.GetNumRecords(); i++) {
+        DungeonEncounterRec* encounter = g_dungeonEncounterDB.GetRecordByIndex(i);
+
+        if (encounter->m_mapID == mapId && encounter->m_difficulty == difficulty) {
+            ++*total;
+
+            if ((1 << encounter->m_bit) & completedMask) {
+                ++*completed;
+            }
+        }
+    }
+}
+
+// VERIFY: e291b497 auto
+// OFFSET: 0x005538B0
+int32_t PushDungeonEncounterInfo(lua_State* L, int32_t mapId, int32_t difficulty, int32_t index, uint32_t completedMask) {
+    for (int32_t i = 0; i < g_dungeonEncounterDB.GetNumRecords(); i++) {
+        DungeonEncounterRec* encounter = g_dungeonEncounterDB.GetRecordByIndex(i);
+
+        if (encounter->m_mapID != mapId || encounter->m_difficulty != difficulty) {
+            continue;
+        }
+
+        if (index) {
+            index--;
+            continue;
+        }
+
+        lua_pushstring(L, encounter->m_name);
+        SpellIconRec* icon;
+
+        if (encounter->m_spellIconID && (icon = g_spellIconDB.GetRecord(encounter->m_spellIconID)) && icon->m_textureFilename) {
+            lua_pushstring(L, icon->m_textureFilename);
+        } else {
+            lua_pushnil(L);
+        }
+
+        lua_pushboolean(L, (completedMask & (1 << encounter->m_bit)) != 0);
+        return 3;
+    }
+
+    lua_pushnil(L);
+    lua_pushnil(L);
+    lua_pushnil(L);
+    return 3;
+}
+
+// VERIFY: f5aceb4b auto
+// OFFSET: 0x00553B50
+ROLE_FLAGS FilterRolesByClass(ROLE_FLAGS_8 roles) {
+    ChrClassesRec* rec = g_chrClassesDB.GetRecord(ClientServices::GetCharacterClass());
+    return static_cast<ROLE_FLAGS>(roles & s_classRoles[rec->m_id - 1]);
+}
+
+// VERIFY: 49ccd8f7 manual
+// OFFSET: 0x00554610
+int32_t CGLookingForGroup::GetLFGRoleUpdate(lua_State* L) {
+    lua_pushboolean(L, CGLookingForGroup::m_roleCheckState == ROLE_CHECK_IN_PROGRESS);
+    lua_pushnumber(L, CGLookingForGroup::m_roleCheckSlots.m_count);
+    lua_pushnumber(L, CGLookingForGroup::m_roleCheckMembers.m_count);
+    return 3;
+}
+
+// VERIFY: 5c5209c5 auto
+// OFFSET: 0x00554690
+int32_t CGLookingForGroup::GetLFGRoleUpdateSlot(lua_State* L) {
+    if (!lua_isnumber(L, 1)) {
+        luaL_error(L, "Usage: GetLFGRoleUpdateSlot(index)");
+        return 0;
+    }
+
+    int32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
+
+    if (index < 0 || index >= static_cast<int32_t>(CGLookingForGroup::m_roleCheckSlots.m_count)) {
+        return 0;
+    }
+
+    lua_pushnumber(L, CGLookingForGroup::m_roleCheckSlots.m_data[index] >> CGLookingForGroup::SLOT_PACKING::SLOT_TYPE_SHIFT);
+    lua_pushnumber(L, CGLookingForGroup::m_roleCheckSlots.m_data[index] & CGLookingForGroup::SLOT_PACKING::SLOT_DUNGEON_ID_MASK);
+    return 2;
+}
+
+// VERIFY: 49637f08 manual
+// OFFSET: 0x005572D0
+void CGLookingForGroup::JoinLFG() {
+    if ((CGLookingForGroup::m_localInfo.m_joined && !CGLookingForGroup::m_localInfo.m_dirty) || !s_cvLfgSelectedRoles) {
+        return;
+    }
+
+    if (++s_joinAttempts > 2) {
+        float now = OsGetAsyncTimeSec();
+
+        if (now - s_lastJoinTime < 10.0f) {
+            if (s_joinAttempts > 2) {
+                return;
+            }
+        } else {
+            s_lastJoinTime = now;
+            s_joinAttempts = 0;
+        }
+    }
+
+    CDataStore msg;
+    ROLE_FLAGS roles = FilterRolesByClass(static_cast<ROLE_FLAGS_8>(s_cvLfgSelectedRoles->m_intValue));
+
+    if (!(roles & ~ROLE_FLAGS::LEADER)) {
+        return;
+    }
+
+    msg.Put(static_cast<uint32_t>(CMSG_LFG_JOIN));
+    msg.Put(static_cast<uint32_t>(roles));
+    msg.Put(static_cast<uint8_t>(CGLookingForGroup::m_localInfo.m_noPartial != 0));
+    msg.Put(static_cast<uint8_t>(CGLookingForGroup::m_localInfo.m_achievements != 0));
+    msg.Put(static_cast<uint8_t>(CGLookingForGroup::m_localInfo.m_numDungeons));
+
+    for (LFGDungeonEntry* dungeon = CGLookingForGroup::m_localInfo.m_dungeons.Head(); dungeon; dungeon = CGLookingForGroup::m_localInfo.m_dungeons.Next(dungeon)) {
+        msg.Put(dungeon->m_slot);
+    }
+
+    msg.Put(static_cast<uint8_t>(3));
+
+    for (uint32_t i = 0; i < 3; i++) {
+        msg.Put(CGLookingForGroup::m_localInfo.m_roles[i]);
+    }
+
+    msg.PutString(CGLookingForGroup::m_localInfo.m_comment);
+    msg.Finalize();
+    CGLookingForGroup::m_localInfo.m_joined = 1;
+    CGLookingForGroup::m_localInfo.m_dirty = 0;
+    ClientServices::Send2(&msg);
+}
+
+// STATIC: 0x00AD87B0
+static const char* s_roleTokens[3] = { "TANK", "HEALER", "DAMAGER" };
+
+// STATIC: 0x00ACDD58
+static int32_t s_proposalResponseCount = 2;
+
+// STATIC: 0x00BEABB0
+static float s_proposalResponseTime;
+
+// STATIC: 0x00ACDD5C
+static int32_t s_bootVoteCount = 2;
+
+// STATIC: 0x00BEABB4
+static float s_bootVoteTime;
+
+// STATIC: 0x00BEAA0C
+static uint32_t s_lastQueueSlot;
+
+// VERIFY: f9311e78 manual
+// OFFSET: 0x00553AB0
+void CGLookingForGroup::LeaveLFG() {
+    if (!CGLookingForGroup::m_localInfo.m_joined) {
+        LFGInfo* info = (CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers) ? &CGLookingForGroup::m_partyInfo : &CGLookingForGroup::m_playerInfo;
+
+        if (!info->m_joined) {
+            return;
+        }
+    }
+
+    CDataStore msg;
+    msg.Put(static_cast<uint32_t>(CMSG_LFG_LEAVE));
+    msg.Finalize();
+    CGLookingForGroup::m_localInfo.m_joined = 0;
+    CGLookingForGroup::m_localInfo.m_dirty = 0;
+    ClientServices::Send2(&msg);
+}
+
+// VERIFY: 2d5334cf manual
+// OFFSET: 0x00553000
+int32_t CGLookingForGroup::GetLFGProposalMember(lua_State* L) {
+    if (!lua_isnumber(L, 1)) {
+        luaL_error(L, "Usage: GetLFGProposalMember(index)");
+        return 0;
+    }
+
+    uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
+
+    if (!CGLookingForGroup::m_proposal.m_dungeonId || index > 4) {
+        return 0;
+    }
+
+    LFGProposalMember* member = &CGLookingForGroup::m_proposal.m_members[index];
+    lua_pushboolean(L, member->m_roles & ROLE_FLAGS::LEADER);
+
+    if (member->m_roles & ROLE_FLAGS::TANK) {
+        lua_pushstring(L, s_roleTokens[0]);
+    } else if (member->m_roles & ROLE_FLAGS::HEALER) {
+        lua_pushstring(L, s_roleTokens[1]);
+    } else if (member->m_roles & ROLE_FLAGS::DAMAGER) {
+        lua_pushstring(L, s_roleTokens[2]);
+    } else {
+        lua_pushstring(L, "UNKNOWN");
+    }
+
+    lua_pushnumber(L, 0.0);
+    lua_pushboolean(L, member->m_answered);
+    lua_pushboolean(L, member->m_isAccepted);
+    lua_pushnil(L);
+    lua_pushnil(L);
+    return 7;
+}
+
+// VERIFY: 71caab52 auto
+// OFFSET: 0x00554380
+int32_t CGLookingForGroup::GetLFGProposalEncounter(lua_State* L) {
+    if (!lua_isnumber(L, 1)) {
+        luaL_error(L, "Usage: GetLFGProposalEncounter(index)");
+        return 0;
+    }
+
+    double index = lua_tonumber(L, 1);
+    LfgDungeonsRec* rec;
+
+    if (CGLookingForGroup::m_proposal.m_dungeonId && (rec = g_lfgDungeonsDB.GetRecord(CGLookingForGroup::m_proposal.m_dungeonId & CGLookingForGroup::SLOT_PACKING::SLOT_DUNGEON_ID_MASK))) {
+        return PushDungeonEncounterInfo(L, rec->m_mapID, rec->m_difficulty, static_cast<int32_t>(index - 1.0), CGLookingForGroup::m_proposal.m_completedMask);
+    }
+
+    return PushDungeonEncounterInfo(L, 0, 0, 0, 0);
+}
+
+// VERIFY: 0ad38c35 manual
+// OFFSET: 0x00554450
+void CGLookingForGroup::ProposalResponse(bool accept) {
+    if (!CGLookingForGroup::m_proposal.m_dungeonId) {
+        return;
+    }
+
+    if (++s_proposalResponseCount > 2) {
+        float now = OsGetAsyncTimeSec();
+
+        if (now - s_proposalResponseTime < 10.0) {
+            if (s_proposalResponseCount > 2) {
+                return;
+            }
+        } else {
+            s_proposalResponseTime = now;
+            s_proposalResponseCount = 0;
+        }
+    }
+
+    CDataStore msg;
+    msg.Put(static_cast<uint32_t>(CMSG_LFG_PROPOSAL_RESULT));
+    msg.Put(CGLookingForGroup::m_proposal.m_proposalId);
+    msg.Put(static_cast<uint8_t>(accept));
+    msg.Finalize();
+    ClientServices::Send2(&msg);
+
+    if (accept) {
+        for (uint32_t i = 0; i < 5; i++) {
+            if (CGLookingForGroup::m_proposal.m_members[i].m_isLocal) {
+                CGLookingForGroup::m_proposal.m_members[i].m_answered = 1;
+                CGLookingForGroup::m_proposal.m_members[i].m_isAccepted = 1;
+            }
+        }
+    } else {
+        CGLookingForGroup::m_proposal.Clear();
+    }
+
+    FrameScript_SignalEvent(SCRIPT_EVENT_LFG_PROPOSAL_UPDATE, nullptr);
+}
+
+// VERIFY: cb5ab203 auto
+// OFFSET: 0x00554750
+int32_t CGLookingForGroup::GetLFGRoleUpdateMember(lua_State* L) {
+    if (!lua_isnumber(L, 1)) {
+        luaL_error(L, "Usage: GetLFGRoleUpdateMember(index)");
+        return 0;
+    }
+
+    int32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
+
+    if (index < 0 || index >= static_cast<int32_t>(CGLookingForGroup::m_roleCheckMembers.m_count)) {
+        return 0;
+    }
+
+    LFGRoleCheckMember* member = &CGLookingForGroup::m_roleCheckMembers.m_data[index];
+    lua_pushboolean(L, member->m_confirmed);
+    lua_pushnumber(L, member->m_level);
+    NameCache* name = g_nameDBCache.GetRecord(member->m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
+
+    if (name) {
+        lua_pushstring(L, name->m_name);
+        const char* className = CGUnit_C::GetDisplayClassName(nullptr, name);
+        lua_pushstring(L, className ? className : "");
+    } else {
+        lua_pushnil(L);
+        lua_pushnil(L);
+    }
+
+    if (member->m_confirmed) {
+        lua_pushboolean(L, member->m_roles & ROLE_FLAGS::LEADER);
+        lua_pushboolean(L, member->m_roles & ROLE_FLAGS::TANK);
+        lua_pushboolean(L, member->m_roles & ROLE_FLAGS::HEALER);
+        lua_pushboolean(L, member->m_roles & ROLE_FLAGS::DAMAGER);
+    } else {
+        lua_pushnil(L);
+        lua_pushnil(L);
+        lua_pushnil(L);
+        lua_pushnil(L);
+    }
+
+    return 8;
+}
+
+// VERIFY: 0386d671 manual
+// OFFSET: 0x00554960
+int32_t CGLookingForGroup::SetLFGBootVote(lua_State* L) {
+    bool vote = StringToBOOL(L, 1, 0) != 0;
+
+    if (!CGLookingForGroup::m_bootProposal.m_inProgress) {
+        return 0;
+    }
+
+    if (++s_bootVoteCount > 2) {
+        float now = OsGetAsyncTimeSec();
+
+        if (now - s_bootVoteTime < 10.0) {
+            if (s_bootVoteCount > 2) {
+                return 0;
+            }
+        } else {
+            s_bootVoteTime = now;
+            s_bootVoteCount = 0;
+        }
+    }
+
+    CGLookingForGroup::m_bootProposal.m_myVote = vote;
+    CDataStore msg;
+    msg.Put(static_cast<uint32_t>(CMSG_LFG_SET_BOOT_VOTE));
+    msg.Put(static_cast<uint8_t>(vote));
+    msg.Finalize();
+    ClientServices::Send2(&msg);
+    return 0;
+}
+
+// VERIFY: 142d94de manual
+// OFFSET: 0x00554A60
+int32_t CGLookingForGroup::GetLFGBootProposal(lua_State* L) {
+    lua_pushboolean(L, CGLookingForGroup::m_bootProposal.m_inProgress);
+
+    if (!CGLookingForGroup::m_bootProposal.m_inProgress) {
+        return 1;
+    }
+
+    lua_pushboolean(L, CGLookingForGroup::m_bootProposal.m_didVote);
+    lua_pushboolean(L, CGLookingForGroup::m_bootProposal.m_myVote);
+    NameCache* name = g_nameDBCache.GetRecord(CGLookingForGroup::m_bootProposal.m_target.m_guid, WOWGUID(), nullptr, nullptr, false);
+
+    if (name) {
+        char fullName[256];
+
+        name->FullName(fullName, sizeof(fullName));
+
+        lua_pushstring(L, fullName);
+    } else {
+        lua_pushnil(L);
+    }
+
+    lua_pushnumber(L, CGLookingForGroup::m_bootProposal.m_totalVotes);
+    lua_pushnumber(L, CGLookingForGroup::m_bootProposal.m_bootVotes);
+    lua_pushnumber(L, CGLookingForGroup::m_bootProposal.m_timeLeft);
+    ProfanityFilter(CGLookingForGroup::m_bootProposal.m_reason, false, false);
+    lua_pushstring(L, CGLookingForGroup::m_bootProposal.m_reason);
+    return 8;
+}
+
+// VERIFY: c482e6b9 auto
+// OFFSET: 0x00555F30
+bool CGLookingForGroup::SetHeaderCollapsed(uint32_t header, bool collapsed) {
+    if (!s_cvLfdCollapsedHeaders) {
+        return false;
+    }
+
+    CVarArrayWrapper wrapper(s_cvLfdCollapsedHeaders);
+    return wrapper.RawSetValue(header, collapsed != wrapper.GetDefaultValue());
+}
+
+// VERIFY: 4c9a2a42 auto
+// OFFSET: 0x00555F80
+bool CGLookingForGroup::SetDungeonEnabled(uint32_t dungeon, bool enabled) {
+    if (!s_cvLfdSelectedDungeons) {
+        return false;
+    }
+
+    CVarArrayWrapper wrapper(s_cvLfdSelectedDungeons);
+    return wrapper.RawSetValue(dungeon, enabled != wrapper.GetDefaultValue());
+}
+
+// VERIFY: 60bc3b0b manual
+// OFFSET: 0x00558ED0
+void CGLookingForGroup::JoinLFGSearch(int32_t lfgID) {
+    if (CGLookingForGroup::m_searchJoinedID == lfgID) {
+        return;
+    }
+
+    CGLookingForGroup::m_prevSearchResults.Clear();
+    CGLookingForGroup::m_prevSearchResults.m_time = OsGetAsyncTimeMs();
+    CGLookingForGroup::m_searchJoinedID = lfgID;
+    CGLookingForGroup::m_searchResults.Clear();
+    FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_LFG_LIST, nullptr);
+    CDataStore msg;
+    msg.Put(static_cast<uint32_t>(CMSG_LFG_LFR_JOIN));
+    msg.Put(static_cast<uint32_t>(lfgID));
+    msg.Finalize();
+    ClientServices::Send2(&msg);
+}
+
+// VERIFY: b3b222bd manual
+// OFFSET: 0x005593A0
+void CGLookingForGroup::ClearLFGDungeon(uint32_t slot) {
+    for (LFGDungeonEntry* entry = CGLookingForGroup::m_localInfo.m_dungeons.Head(); entry; entry = CGLookingForGroup::m_localInfo.m_dungeons.Next(entry)) {
+        if (entry->m_slot == slot) {
+            delete entry;
+            CGLookingForGroup::m_localInfo.m_numDungeons--;
+            CGLookingForGroup::m_localInfo.m_dirty = 1;
+            return;
+        }
+    }
+}
+
+// VERIFY: 35836964 manual
+// OFFSET: 0x00559C40
+int32_t CGLookingForGroup::GetQueueStatusIndex() {
+    LFGInfo* info = (CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers) ? &CGLookingForGroup::m_partyInfo : &CGLookingForGroup::m_playerInfo;
+    int32_t index = 0;
+
+    for (LFGDungeonEntry* entry = info->m_dungeons.Head(); entry; entry = info->m_dungeons.Next(entry)) {
+        if (entry->m_slot == s_lastQueueSlot) {
+            return index;
+        }
+
+        index++;
+    }
+
+    return -1;
+}
+
+// VERIFY: f4faa7f6 manual
+// OFFSET: 0x0055B120
+void CGLookingForGroup::ClearPartyInfo() {
+    CGLookingForGroup::m_partyLockInfo.Clear();
+
+    if (CGLookingForGroup::m_roleCheckState == ROLE_CHECK_IN_PROGRESS) {
+        CGLookingForGroup::m_roleCheckState = ROLE_CHECK_NONE;
+        CGLookingForGroup::m_roleCheckSlots.m_count = 0;
+        CGLookingForGroup::m_roleCheckMembers.m_count = 0;
+        FrameScript_SignalEvent(SCRIPT_EVENT_LFG_ROLE_CHECK_HIDE, nullptr);
+    }
+
+    if (CGLookingForGroup::m_proposal.m_dungeonId) {
+        CGLookingForGroup::m_proposal.Clear();
+        FrameScript_SignalEvent(SCRIPT_EVENT_LFG_PROPOSAL_FAILED, nullptr);
+    }
+}
+
+// VERIFY: d3c6c263 manual
+// OFFSET: 0x00555A70
+static int QSortLFGParty(const void* a, const void* b) {
+    LFGListParty* partyA = *static_cast<LFGListParty* const*>(a);
+    LFGListParty* partyB = *static_cast<LFGListParty* const*>(b);
+    LFGListPlayer* leaderA = partyA->GetLeader();
+    LFGListPlayer* leaderB = partyB->GetLeader();
+
+    if (!leaderA) {
+        return leaderB ? -1 : 0;
+    }
+
+    if (!leaderB) {
+        return 1;
+    }
+
+    for (uint32_t i = 0; i < CGLookingForGroup::SORT_COLUMN::NUM_SORT_COLUMNS; i++) {
+        int32_t result = 0;
+
+        switch (CGLookingForGroup::m_sortColumns[i].m_id) {
+            case CGLookingForGroup::SORT_COLUMN::ZONE: {
+                AreaTableRec* areaA = g_areaTableDB.GetRecord(leaderA->areaID);
+                AreaTableRec* areaB = g_areaTableDB.GetRecord(leaderB->areaID);
+
+                if (areaA && areaB) {
+                    result = SStrSortUTF8I(areaA->m_areaName, areaB->m_areaName, STORM_MAX_STR);
+                }
+
+                break;
+            }
+
+            case CGLookingForGroup::SORT_COLUMN::LEVEL:
+                if (leaderA->level != leaderB->level) {
+                    result = leaderA->level < leaderB->level ? -1 : 1;
+                }
+
+                break;
+
+            case CGLookingForGroup::SORT_COLUMN::CLASS: {
+                NameCache* nameA = g_nameDBCache.GetRecord(leaderA->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
+                NameCache* nameB = g_nameDBCache.GetRecord(leaderB->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
+                ChrClassesRec* classA;
+                ChrClassesRec* classB;
+
+                if (nameA && nameB && (classA = g_chrClassesDB.GetRecord(nameA->m_class)) && (classB = g_chrClassesDB.GetRecord(nameB->m_class))) {
+                    result = SStrSortUTF8I(classA->m_name, classB->m_name, STORM_MAX_STR);
+                }
+
+                break;
+            }
+
+            case CGLookingForGroup::SORT_COLUMN::NAME: {
+                NameCache* nameA = g_nameDBCache.GetRecord(leaderA->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
+                NameCache* nameB = g_nameDBCache.GetRecord(leaderB->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
+
+                if (nameA && nameB) {
+                    result = SStrCmp(nameA->m_name, nameB->m_name, STORM_MAX_STR);
+                }
+
+                break;
+            }
+
+            default:
+                break;
+        }
+
+        if (result) {
+            return CGLookingForGroup::m_sortColumns[i].m_order ? -result : result;
+        }
+    }
+
+    return 0;
+}
+
+// VERIFY: 484b867b manual
+// OFFSET: 0x00555CD0
+static int QSortLFGPlayer(const void* a, const void* b) {
+    LFGListPlayer* playerA = *static_cast<LFGListPlayer* const*>(a);
+    LFGListPlayer* playerB = *static_cast<LFGListPlayer* const*>(b);
+
+    for (uint32_t i = 0; i < CGLookingForGroup::SORT_COLUMN::NUM_SORT_COLUMNS; i++) {
+        int32_t result = 0;
+
+        switch (CGLookingForGroup::m_sortColumns[i].m_id) {
+            case CGLookingForGroup::SORT_COLUMN::ZONE: {
+                AreaTableRec* areaA = g_areaTableDB.GetRecord(playerA->areaID);
+                AreaTableRec* areaB = g_areaTableDB.GetRecord(playerB->areaID);
+
+                if (areaA && areaB) {
+                    result = SStrSortUTF8I(areaA->m_areaName, areaB->m_areaName, STORM_MAX_STR);
+                }
+
+                break;
+            }
+
+            case CGLookingForGroup::SORT_COLUMN::LEVEL:
+                if (playerA->level != playerB->level) {
+                    result = playerA->level < playerB->level ? -1 : 1;
+                }
+
+                break;
+
+            case CGLookingForGroup::SORT_COLUMN::CLASS: {
+                NameCache* nameA = g_nameDBCache.GetRecord(playerA->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
+                NameCache* nameB = g_nameDBCache.GetRecord(playerB->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
+                ChrClassesRec* classA;
+                ChrClassesRec* classB;
+
+                if (nameA && nameB && (classA = g_chrClassesDB.GetRecord(nameA->m_class)) && (classB = g_chrClassesDB.GetRecord(nameB->m_class))) {
+                    result = SStrSortUTF8I(classA->m_name, classB->m_name, STORM_MAX_STR);
+                }
+
+                break;
+            }
+
+            case CGLookingForGroup::SORT_COLUMN::NAME: {
+                NameCache* nameA = g_nameDBCache.GetRecord(playerA->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
+                NameCache* nameB = g_nameDBCache.GetRecord(playerB->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
+
+                if (nameA && nameB) {
+                    result = SStrCmp(nameA->m_name, nameB->m_name, STORM_MAX_STR);
+                }
+
+                break;
+            }
+
+            case CGLookingForGroup::SORT_COLUMN::TANK_ROLE:
+                result = (playerB->roles & ROLE_FLAGS::TANK) - (playerA->roles & ROLE_FLAGS::TANK);
+                break;
+
+            case CGLookingForGroup::SORT_COLUMN::HEALER_ROLE:
+                result = (playerB->roles & ROLE_FLAGS::HEALER) - (playerA->roles & ROLE_FLAGS::HEALER);
+                break;
+
+            case CGLookingForGroup::SORT_COLUMN::DAMAGE_ROLE:
+                result = (playerB->roles & ROLE_FLAGS::DAMAGER) - (playerA->roles & ROLE_FLAGS::DAMAGER);
+                break;
+
+            default:
+                break;
+        }
+
+        if (result) {
+            return CGLookingForGroup::m_sortColumns[i].m_order ? -result : result;
+        }
+    }
+
+    return 0;
+}
+
+// VERIFY: 334efcd1 auto
+// OFFSET: 0x0055B700
+void CGLookingForGroup::ResortLFGLists() {
+    LFGLIST* list = &CGLookingForGroup::m_prevSearchResults;
+
+    if (list->m_partyList.m_count) {
+        qsort(list->m_partyList.m_data, list->m_partyList.m_count, sizeof(LFGListParty*), QSortLFGParty);
+    }
+
+    if (list->m_playerList.m_count) {
+        qsort(list->m_playerList.m_data, list->m_playerList.m_count, sizeof(LFGListPlayer*), QSortLFGPlayer);
+    }
+
+    list->Reindex();
+    CGLookingForGroup::m_searchResults.Copy(*list);
+    FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_LFG_LIST, nullptr);
+}
+
+// VERIFY: 6e9c76a9 auto
+// OFFSET: 0x005534E0
+void LFGLIST::Reindex() {
+    for (uint32_t i = 0; i < this->m_playerList.Count(); i++) {
+        STORM_ASSERT(m_playerList[i]->indexPlayer >= 0);
+        this->m_playerList.m_data[i]->indexPlayer = i;
+    }
+
+    for (uint32_t i = 0; i < this->m_partyList.Count(); i++) {
+        STORM_ASSERT(m_partyList[i]->indexParty >= 0);
+        this->m_partyList.m_data[i]->indexParty = i;
+    }
+}
+
+// VERIFY: f92b1a5a manual
+// OFFSET: 0x00556F90
+void LFGLIST::RemovePlayer(LFGListPlayer* player) {
+    int32_t index = player->indexPlayer;
+
+    if (index >= 0) {
+        uint32_t count = this->m_playerList.Count();
+        STORM_ASSERT(static_cast<uint32_t>(player->indexPlayer) < count); // 12213: "player->indexPlayer < count"
+        STORM_ASSERT(player == m_playerList[player->indexPlayer]);
+
+        for (; static_cast<uint32_t>(index) < count - 1; index++) {
+            this->m_playerList.m_data[index] = this->m_playerList.m_data[index + 1];
+            this->m_playerList.m_data[index]->indexPlayer = index;
+        }
+
+        this->m_playerList.SetCount(count - 1);
+        player->indexPlayer = -1;
+    }
+
+    if (player->party) {
+        player->party->RemovePlayer(player);
+    }
+}
+
+// VERIFY: bd6a3fa4 manual
+// OFFSET: 0x00557030
+void LFGLIST::RemoveParty(LFGListParty* party) {
+    int32_t index = party->indexParty;
+
+    if (index < 0) {
+        return;
+    }
+
+    uint32_t count = this->m_partyList.Count();
+    STORM_ASSERT(static_cast<uint32_t>(party->indexParty) < count); // 12213: "party->indexParty < count"
+    STORM_ASSERT(party == m_partyList[party->indexParty]);
+
+    for (; static_cast<uint32_t>(index) < count - 1; index++) {
+        this->m_partyList.m_data[index] = this->m_partyList.m_data[index + 1];
+        this->m_partyList.m_data[index]->indexParty = index;
+    }
+
+    this->m_partyList.SetCount(count - 1);
+    party->indexParty = -1;
+}
+
+// VERIFY: f402cb87 manual
+// OFFSET: 0x005589D0
+void LFGLIST::DeleteParty(LFGListParty* party) {
+    for (int32_t i = party->playerList.Count() - 1; i >= 0; i--) {
+        LFGListPlayer* player = party->playerList.m_data[i];
+        this->RemovePlayer(player);
+        delete player;
+    }
+
+    this->RemoveParty(party);
+    delete party;
+}
+
+// VERIFY: b3ae5f7f manual
+// OFFSET: 0x00558AF0
+void LFGLIST::Clear() {
+    LFGListPlayer* player = this->m_players.m_fulllist.Head();
+
+    while (player) {
+        LFGListPlayer* next = this->m_players.m_fulllist.Next(player);
+        g_nameDBCache.CancelCallback(player->m_key.m_guid.m_guid, LFGNameCacheCallback, nullptr);
+        delete player;
+        player = next;
+    }
+
+    this->m_playerList.m_count = 0;
+    this->m_players.Clear();
+
+    LFGListParty* party = this->m_parties.m_fulllist.Head();
+
+    while (party) {
+        LFGListParty* next = this->m_parties.m_fulllist.Next(party);
+        delete party;
+        party = next;
+    }
+
+    this->m_partyList.m_count = 0;
+    this->m_lfgID = 0;
+    this->m_time = 0;
+    this->m_totalPlayers = 0;
+    this->m_totalParties = 0;
+    this->unused_0010 = 0;
+    this->m_pendingNames = 0;
+}
+
+// VERIFY: e64be9d0 manual
+// OFFSET: 0x0055AA40
+LFGLIST::~LFGLIST() {
+    for (int32_t i = this->m_partyList.Count() - 1; i >= 0; i--) {
+        this->DeleteParty(this->m_partyList.m_data[i]);
+    }
+
+    for (int32_t i = this->m_playerList.Count() - 1; i >= 0; i--) {
+        LFGListPlayer* player = this->m_playerList.m_data[i];
+        this->RemovePlayer(player);
+        delete player;
+    }
+}
+
+// VERIFY: dc50019e manual
+// OFFSET: 0x0055B1A0
+bool LFGLIST::Copy(const LFGLIST& otherList) {
+    STORM_ASSERT(&otherList != this);
+
+    this->Clear();
+    this->m_lfgID = otherList.m_lfgID;
+    this->m_time = otherList.m_time;
+    this->m_totalPlayers = otherList.m_totalPlayers;
+    this->m_totalParties = otherList.m_totalParties;
+    this->unused_0010 = otherList.unused_0010;
+    this->m_pendingNames = otherList.m_pendingNames;
+
+    for (LFGListPlayer* player = otherList.m_players.m_fulllist.Head(); player; player = otherList.m_players.m_fulllist.Next(player)) {
+        uint64_t guid = player->m_key.m_guid.m_guid;
+        LFGListPlayer* copy = new (__FILE__, __LINE__) LFGListPlayer(*player);
+        copy->indexPlayer = -1;
+        copy->indexParty = -1;
+        copy->party = nullptr;
+        this->m_players.Insert(copy, static_cast<uint32_t>(guid), CHashKeyGUID(guid));
+    }
+
+    for (uint32_t i = 0; i < otherList.m_playerList.Count(); i++) {
+        uint64_t guid = otherList.m_playerList.m_data[i]->m_key.m_guid.m_guid;
+        LFGListPlayer* player = this->m_players.Ptr(static_cast<uint32_t>(guid), CHashKeyGUID(guid));
+
+        if (player->party) {
+            player->party->AddPlayer(player);
+        } else if (player->indexPlayer < 0) {
+            this->AddPlayer(player);
+        }
+    }
+
+    for (LFGListParty* party = otherList.m_parties.m_fulllist.Head(); party; party = otherList.m_parties.m_fulllist.Next(party)) {
+        uint64_t guid = party->m_key.m_guid.m_guid;
+        LFGListParty* copy = new (__FILE__, __LINE__) LFGListParty(*party);
+        copy->indexParty = -1;
+
+        for (uint32_t j = 0; j < party->playerList.Count(); j++) {
+            uint64_t memberGuid = party->playerList.m_data[j]->m_key.m_guid.m_guid;
+            LFGListPlayer* player = this->m_players.Ptr(static_cast<uint32_t>(memberGuid), CHashKeyGUID(memberGuid));
+            player->party = copy;
+            copy->AddPlayer(player);
+        }
+
+        this->m_parties.Insert(copy, static_cast<uint32_t>(guid), CHashKeyGUID(guid));
+    }
+
+    for (uint32_t i = 0; i < otherList.m_partyList.Count(); i++) {
+        uint64_t guid = otherList.m_partyList.m_data[i]->m_key.m_guid.m_guid;
+        LFGListParty* party = this->m_parties.Ptr(static_cast<uint32_t>(guid), CHashKeyGUID(guid));
+
+        if (party->indexParty < 0) {
+            this->AddParty(party);
+        }
+    }
+
+    this->Reindex();
+
+    return true;
+}
+
+// VERIFY: d16f7f09 manual
+// OFFSET: 0x00553490
+LFGListPlayer* LFGListParty::GetMember(uint32_t index) const {
+    if (index + 1 >= this->playerList.Count()) {
+        return nullptr;
+    }
+
+    return this->playerList.m_data[index + 1];
+}
+
+// VERIFY: 56468a50 manual
+// OFFSET: 0x005534C0
+uint32_t LFGListParty::GetNumMembers() const {
+    uint32_t count = this->playerList.Count();
+    return count <= 1 ? 0 : count - 1;
+}
+
+// VERIFY: b8ecd60a manual
+// OFFSET: 0x00556E60
+void LFGListParty::AddPlayer(LFGListPlayer* player) {
+    if (player->indexParty >= 0) {
+        return;
+    }
+
+    uint32_t count = this->playerList.Count();
+    this->playerList.SetCount(count + 1);
+
+    if (player->leader) {
+        for (int32_t i = count; i > 0; i--) {
+            this->playerList.m_data[i] = this->playerList.m_data[i - 1];
+            this->playerList.m_data[i]->indexParty = i;
+        }
+
+        this->playerList.m_data[0] = player;
+        player->indexParty = 0;
+    } else {
+        this->playerList.m_data[count] = player;
+        player->indexParty = count;
+    }
+}
+
+// VERIFY: 493e9107 manual
+// OFFSET: 0x00556EF0
+void LFGListParty::RemovePlayer(LFGListPlayer* player) {
+    int32_t index = player->indexParty;
+
+    if (index < 0) {
+        return;
+    }
+
+    uint32_t count = this->playerList.Count();
+    STORM_ASSERT(static_cast<uint32_t>(player->indexParty) < count); // 12213: "player->indexParty < count"
+    STORM_ASSERT(player == playerList[player->indexParty]);
+
+    for (; static_cast<uint32_t>(index) < count - 1; index++) {
+        this->playerList.m_data[index] = this->playerList.m_data[index + 1];
+        this->playerList.m_data[index]->indexParty = index;
+    }
+
+    this->playerList.SetCount(count - 1);
+    player->indexParty = -1;
+}
+
+// VERIFY: 2ee43711 auto
+// OFFSET: 0x00558160
+LFGListParty::LFGListParty(const LFGListParty& source) : indexParty(-1) {
+    SStrCopy(this->comment, source.comment, sizeof(this->comment));
+    this->roles[0] = source.roles[0];
+    this->roles[1] = source.roles[1];
+    this->roles[2] = source.roles[2];
+    this->unk_0128 = source.unk_0128;
+    this->encounterMask = source.encounterMask;
+}
+
+// VERIFY: b695eb19 manual
+// OFFSET: 0x00558200
+LFGListPlayer::LFGListPlayer(const LFGListPlayer& source) : indexPlayer(source.indexPlayer), indexParty(source.indexParty), party(source.party), level(source.level), m_class(source.m_class), race(source.race), armor(source.armor), spellDamage(source.spellDamage), spellHeal(source.spellHeal), critMelee(source.critMelee), critRanged(source.critRanged), critSpell(source.critSpell), mp5(source.mp5), mp5Combat(source.mp5Combat), attackPower(source.attackPower), agility(source.agility), maxHealth(source.maxHealth), maxMana(source.maxMana), unk_0064(source.unk_0064), avgItemLevel(source.avgItemLevel), defenseSkill(source.defenseSkill), dodge(source.dodge), block(source.block), parry(source.parry), haste(source.haste), expertise(source.expertise), areaID(source.areaID), status(source.status), leader(source.leader), roles(source.roles), unk_0198(source.unk_0198), encounterMask(source.encounterMask) {
+    this->talents[0] = source.talents[0];
+    this->talents[1] = source.talents[1];
+    this->talents[2] = source.talents[2];
+    memcpy(this->comment, source.comment, sizeof(this->comment));
 }
