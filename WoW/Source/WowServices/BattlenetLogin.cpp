@@ -39,9 +39,7 @@ char BattlenetLogin::s_monolithicPlatform[5];
 
 // INLINED: asserts the tumor manager exists and sends it a creep event.
 static void SendCreepEvent(Battlenet::Event::Creep::Invoke& invoke) {
-    if (!g_tumorManager) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(g_tumorManager); // 3.0: "m_tumorManager"
 
     g_tumorManager->SendEvent<Battlenet::Event::Creep::Invoke, Protocol>(Battlenet::Event::CREEP, invoke);
 }
@@ -68,9 +66,7 @@ void BattlenetAllocator::Free(void* memory) {
 // VERIFY: 93afef9d auto
 // OFFSET: 0x008C5180
 bool BattlenetApplication::Send(uint32_t connection, const void* data, uint32_t size) {
-    if (connection != this->m_connection) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(connection == this->m_connection); // 3.0: "connectionId == m_connectionID"
 
     return this->m_wowConnection->Send(static_cast<uint8_t*>(const_cast<void*>(data)), size, true);
 }
@@ -121,9 +117,7 @@ bool BattlenetLogin::Connected(const NETADDR& address) {
     SStrPrintf(text, sizeof(text), "Connected to %s", OsNetAddrToStr(&address, addressString, sizeof(addressString)));
     ConsoleWrite(text, DEFAULT_COLOR);
 
-    if (!g_tumorManager || !this->m_application) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(g_tumorManager && this->m_application); // 3.0: "m_tumorManager && m_application"
 
     Battlenet::SystemClient& client = g_tumorManager->m_tumor;
     client.Connected(this->m_application->m_connection, this->m_application->m_localAddress);
@@ -134,9 +128,7 @@ bool BattlenetLogin::Connected(const NETADDR& address) {
 // VERIFY: a95ceed4 manual
 // OFFSET: 0x008C5370
 bool BattlenetLogin::Disconnected() {
-    if (!g_tumorManager || !this->m_application) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(g_tumorManager && this->m_application); // 3.0: "m_tumorManager && m_application"
 
     Battlenet::SystemClient& client = g_tumorManager->m_tumor;
     client.Disconnected(this->m_application->m_connection);
@@ -427,9 +419,7 @@ void BattlenetLogin::SetAuthModulePinInfo(const char* keyMap) {
     }
 
     for (uint32_t i = 0; i < 10; i++) {
-        if (!isdigit(static_cast<uint8_t>(keyMap[i]))) {
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
+        STORM_ASSERT_FATAL(isdigit(static_cast<uint8_t>(keyMap[i]))); // 3.0: "isdigit(order[i])"
 
         this->m_pinKeyMap[1 + i] = keyMap[i] - '0';
     }
@@ -470,9 +460,7 @@ void BattlenetLogin::LogConnectionStatus(const char* format, ...) {
 // VERIFY: a78fd966 auto
 // OFFSET: 0x008C6980
 void BattlenetApplication::Disconnect(uint32_t connection) {
-    if (connection != this->m_connection) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(connection == this->m_connection); // 3.0: "connectionId == m_connectionID"
 
     if (this->m_wowConnection) {
         this->m_wowConnection->Disconnect();
@@ -815,9 +803,7 @@ void BattlenetLogin::EnterPIN(int32_t count, uint8_t* digits) {
 
     this->m_pinKeyMap[0] = 0;
 
-    if (static_cast<uint32_t>(count) > 10) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(static_cast<uint32_t>(count) <= 10); // 3.0: "(count >= 0) && (count < static_cast<int>((sizeof(string) / sizeof(string[0]))))"
 
     char pin[12];
 
@@ -842,9 +828,7 @@ void BattlenetLogin::EnterPIN(int32_t count, uint8_t* digits) {
 // VERIFY: e5dd91ee manual
 // OFFSET: 0x008C7C10
 void BattlenetLogin::EnterMatrix(uint8_t value) {
-    if (!this->m_matrixEnabled) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(this->m_matrixEnabled); // 3.0: "m_matrixRequired"
 
     Battlenet::Event::Creep::Invoke invoke;
     Battlenet::Authentication::Request* authentication = invoke.Set<0, Battlenet::Authentication::Request>();
@@ -861,9 +845,7 @@ void BattlenetLogin::EnterMatrix(uint8_t value) {
 // VERIFY: 34fe48e7 manual
 // OFFSET: 0x008C7D00
 void BattlenetLogin::RevertMatrix() {
-    if (!this->m_matrixEnabled) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(this->m_matrixEnabled); // 3.0: "m_matrixRequired"
 
     Battlenet::Event::Creep::Invoke invoke;
     Battlenet::Authentication::Request* authentication = invoke.Set<0, Battlenet::Authentication::Request>();
@@ -877,9 +859,7 @@ void BattlenetLogin::RevertMatrix() {
 // VERIFY: 1993fec7 manual
 // OFFSET: 0x008C7DC0
 void BattlenetLogin::CommitMatrix() {
-    if (!this->m_matrixEnabled) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(this->m_matrixEnabled); // 3.0: "m_matrixRequired"
 
     Battlenet::Event::Creep::Invoke invoke;
     Battlenet::Authentication::Request* authentication = invoke.Set<0, Battlenet::Authentication::Request>();
@@ -893,9 +873,7 @@ void BattlenetLogin::CommitMatrix() {
 // VERIFY: a977f694 manual
 // OFFSET: 0x008C7E80
 void BattlenetLogin::FinalizeMatrix() {
-    if (!this->m_matrixEnabled) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(this->m_matrixEnabled); // 3.0: "m_matrixRequired"
 
     this->m_matrixEnabled = false;
 
@@ -911,9 +889,7 @@ void BattlenetLogin::FinalizeMatrix() {
 // VERIFY: d8ce7391 manual
 // OFFSET: 0x008C7F40
 void BattlenetLogin::EnterToken(const char* token) {
-    if (!this->m_tokenRequired) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(this->m_tokenRequired); // 3.0: "m_tokenRequired"
 
     this->m_tokenRequired = false;
 
@@ -1036,9 +1012,7 @@ void BattlenetApplication::WCConnected(WowConnection* connection, WowConnection*
     this->m_localAddress.m_port[0] = addr->selfAddr.data[2];
     this->m_localAddress.m_port[1] = addr->selfAddr.data[3];
 
-    if (!this->m_login) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(this->m_login); // 3.0: "m_login"
 
     NETADDR* peer = static_cast<NETADDR*>(malloc(sizeof(NETADDR)));
     *peer = addr->peerAddr;
@@ -1048,9 +1022,7 @@ void BattlenetApplication::WCConnected(WowConnection* connection, WowConnection*
 // VERIFY: d780dfa0 auto
 // OFFSET: 0x008C87B0
 void BattlenetApplication::WCDataReady(WowConnection* connection, uint32_t timeStamp, uint8_t* data, int32_t length) {
-    if (!this->m_login) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(this->m_login); // 3.0: "m_login"
 
     void* copy = malloc(length);
     memcpy(copy, data, length);
@@ -1244,9 +1216,7 @@ void BattlenetLogin::DestroyTumorManager() {
 // VERIFY: 4c57ab63 manual
 // OFFSET: 0x008C8F00
 void BattlenetLogin::Init(LoginResponse* loginResponse) {
-    if (!loginResponse) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(loginResponse); // 3.0: "response"
 
     this->m_loginResponse = loginResponse;
     this->m_logonResult = BattlenetLogin::LOGON_RESULT::LOGON_RESULT_SUCCESS;
@@ -1592,9 +1562,7 @@ void BattlenetLogin::EventQueueUpdate() {
                 break;
 
             case BN_EVENT_DATA: {
-                if (!g_tumorManager) {
-                    SErrDisplayAppFatalMessage("", "", 0);
-                }
+                STORM_ASSERT_FATAL(g_tumorManager); // 3.0: "m_tumorManager"
 
                 uint32_t used;
                 Battlenet::SystemClient& client = g_tumorManager->m_tumor;
@@ -1724,9 +1692,7 @@ bool BattlenetLogin::IsGMAccount() {
 // VERIFY: 781acb9e auto
 // OFFSET: 0x008C5E30
 bool BattlenetLogin::GetMatrixInfo(uint32_t* width, uint32_t* height, uint32_t* minDigits, uint32_t* maxDigits, bool* flipCoords, uint32_t* challengeCount) {
-    if (!width || !height || !minDigits || !maxDigits || !challengeCount || !flipCoords) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(width && height && minDigits && maxDigits && challengeCount && flipCoords); // 3.0: "width && height && digitCount && challengeCount"
 
     if (!this->m_matrixEnabled) {
         return false;
@@ -1744,10 +1710,7 @@ bool BattlenetLogin::GetMatrixInfo(uint32_t* width, uint32_t* height, uint32_t* 
 // VERIFY: d0ecbbe1 auto
 // OFFSET: 0x008C5ED0
 bool BattlenetLogin::GetMatrixCoordinates(uint32_t index, uint32_t* x, uint32_t* y) {
-    if (!x || !y) {
-        SErrDisplayAppFatalMessage("", "", 0);
-        return false;
-    }
+    STORM_ASSERT_FATAL(x && y); // 3.0: "x && y"
 
     if (!this->m_matrixEnabled || !this->m_matrixData || index >= this->m_matrixChallengeCount) {
         return false;
@@ -1757,10 +1720,7 @@ bool BattlenetLogin::GetMatrixCoordinates(uint32_t index, uint32_t* x, uint32_t*
     *x = coordinate % this->m_matrixWidth;
     *y = coordinate / this->m_matrixWidth;
 
-    if (*y >= this->m_matrixHeight) {
-        SErrDisplayAppFatalMessage("", "", 0);
-        return false;
-    }
+    STORM_ASSERT_FATAL(*y < this->m_matrixHeight); // 3.0: "*y < m_matrixHeight"
 
     return true;
 }

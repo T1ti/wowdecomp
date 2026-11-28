@@ -1760,9 +1760,7 @@ void CGGameUI::InitializeFrameXML() {
     CGUIBindings::Initialize();
     CGWorldFrame::RegisterFrames();
 
-    if (GetDataInterfaceVersion() != GetCodeInterfaceVersion()) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(GetDataInterfaceVersion() == GetCodeInterfaceVersion()); // 3.0: "GetDataInterfaceVersion() == GetCodeInterfaceVersion()"
 
     OsCreateDirectory("Logs", 0);
 
@@ -1826,15 +1824,11 @@ void CGGameUI::InitializeFrameXML() {
 
     CGGameUI::m_UISimpleParent = static_cast<CSimpleFrame*>(CScriptObject::GetScriptObjectByName("UIParent", CSimpleFrame::GetObjectType()));
 
-    if (!CGGameUI::m_UISimpleParent) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(CGGameUI::m_UISimpleParent); // 3.0: "m_UISimpleParent"
 
     CGGameUI::m_gameTooltip = reinterpret_cast<CGTooltip*>(CScriptObject::GetScriptObjectByName("GameTooltip", CGTooltip::GetObjectType()));
 
-    if (!CGGameUI::m_gameTooltip) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(CGGameUI::m_gameTooltip); // 3.0: "m_gameTooltip"
 
     BugReportRegister();
     LoadAddOns(&status);
@@ -2035,9 +2029,7 @@ int32_t CGGameUI::Idle(const void* data, void* param) {
     lua_State* L = FrameScript_GetContext();
     lua_taintexpected = 0;
 
-    if (lua_gettop(FrameScript_GetContext())) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(lua_gettop(FrameScript_GetContext()) == 0); // 3.0: "lua_gettop(FrameScript_GetContext()) == 0"
 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
@@ -2160,9 +2152,7 @@ int32_t CGGameUI::FilterMouseMotion(CMouseEvent* evt) {
 void CGGameUI::UpdateActivePlayer() {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(player); // 3.0: "player"
 
     if (player->m_unit->unitFieldHealth > 0) {
         FrameScript_SignalEvent(SCRIPT_EVENT_PLAYER_ALIVE, nullptr);
@@ -2296,9 +2286,7 @@ void CGGameUI::HandleDisplaySizeChanged(const CSizeEvent& evt) {
 void CGGameUI::OnMouseModeRelative() {
     CGWorldFrame* worldFrame = CGWorldFrame::GetActive();
 
-    if (!worldFrame) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(worldFrame); // 3.0: "worldFrame"
 
     worldFrame->OnMouseModeRelative();
 
@@ -2314,9 +2302,7 @@ void CGGameUI::OnMouseModeRelative() {
 // VERIFY: 2abcfd33 auto
 // OFFSET: 0x00512DC0
 void CGGameUI::OnMouseModeNormal() {
-    if (!CGWorldFrame::GetActive()) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(CGWorldFrame::GetActive()); // 3.0: "worldFrame"
 
     CGWorldFrame::GetActive()->OnMouseModeNormal();
 
@@ -2679,9 +2665,7 @@ void CGGameUI::UpdateCombatMode() {
 
     CGUIBindings* bindings = CGUIBindings::s_bindings;
 
-    if (!bindings) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(bindings); // 3.0: "bindings"
 
     if ((player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT) || (player->m_combatModeFlags & CGPlayer_C::COMBAT_MODE_FLAGS::COMBAT_MODE_AUTO_COMBAT) || player->CGUnit_C::IsInMelee()) {
         bindings->EnableBindingMode(BINDING_MODE_1, 1);
@@ -3717,9 +3701,7 @@ void CGGameUI::EnterWorld() {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
     CM2Model* model = player ? player->GetObjectModel() : nullptr;
 
-    if (!model) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(model); // 3.0: "model"
 
     model->IsLoaded(1, 1);
     CCharacterComponent* component = player->m_characterComponent;
@@ -4128,9 +4110,7 @@ BOOL CGGameUI::IsAutoLooting() {
 // VERIFY: 1125ad1e manual
 // OFFSET: 0x00527A30
 void CCapturePointUIManager::AddCapturePoint(CGGameObject_C* object, uint32_t worldState, uint32_t radius) {
-    if (!object) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(object); // 3.0: "capturePoint"
 
     WOWGUID guid = object->m_obj->m_guid;
     CapturePointUIManagerNode* node = this->m_nodes.NewNode(TSLIST_LINK_BEFORE, 0, 0);
@@ -5087,9 +5067,8 @@ static int QSortCompareNearestUnit(const void* a, const void* b) {
     const NearestUnitData* left = static_cast<const NearestUnitData*>(a);
     const NearestUnitData* right = static_cast<const NearestUnitData*>(b);
 
-    if (!left || !right) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(left); // 3.0: "a"
+    STORM_ASSERT_FATAL(right); // 3.0: "b"
 
     if (left->m_inFront != right->m_inFront) {
         return left->m_inFront ? -1 : 1;
@@ -5310,9 +5289,8 @@ static const char* s_victimStateTokens[NUM_VICTIMSTATES] = { "MISS", "WOUND", "D
 // VERIFY: e98c251d manual
 // OFFSET: 0x005133B0
 void CGGameUI::ShowCombatFeedbackAttackRoundInfo(const ATTACKROUNDINFO* info) {
-    if (!info || info->victimState >= NUM_VICTIMSTATES) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(info); // 3.0: "info"
+    STORM_ASSERT_FATAL(info->victimState < NUM_VICTIMSTATES); // 3.0: "info->newVictimState < (sizeof(s_combatEvent) / sizeof(s_combatEvent[0]))"
 
     CGGameUI::SignalUnitCombat(info->victim, s_victimStateTokens[info->victimState], info->damage, info->schoolMask[0], info->hitInfo);
 }
@@ -6136,9 +6114,7 @@ void LoadPlacedFrames(HOSFILE localFile, HOSFILE cacheFile, void* param) {
     uint32_t bytesRead;
     OsReadFile(localFile, buffer, size, &bytesRead);
 
-    if (bytesRead != size) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(bytesRead == size); // 3.0: "bytesRead == fileSize"
 
     buffer[size] = '\0';
 
@@ -8264,9 +8240,7 @@ void CGGameUI::LeaveWorld() {
 // VERIFY: f11d2535 manual
 // OFFSET: 0x00529550
 void CCapturePointUIManager::RemoveCapturePoint(CGGameObject_C* object) {
-    if (!object) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(object); // 3.0: "capturePoint"
 
     WOWGUID guid = object->m_obj->m_guid;
 
@@ -12515,9 +12489,7 @@ static int32_t Script_GetMirrorTimerProgress(lua_State* L) {
 
     MirrorTimerInfo* timer = &CGGameUI::m_mirrorTimerInfo[index];
 
-    if (!timer) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(timer); // 3.0: "mirrorTimer"
 
     lua_pushnumber(L, timer->m_value + timer->m_scale * static_cast<int32_t>(OsGetAsyncTimeMs() - timer->m_startTime));
     return 1;
@@ -12859,9 +12831,7 @@ static int32_t Script_DropItemOnUnit(lua_State* L) {
         CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
         if (unit->IsActivePlayer()) {
-            if (!player) {
-                SErrDisplayAppFatalMessage("", "", 0);
-            }
+            STORM_ASSERT_FATAL(player); // 3.0: "player"
 
             player->AutoEquipCursorItem(0);
         } else if (player && player->CanCooperate(unit)) {
