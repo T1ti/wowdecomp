@@ -113,7 +113,7 @@ C2Vector CGMinimapFrame::s_pingPosition;
 CGMinimapFrame* CGMinimapFrame::s_minimapFrame;
 
 // STATIC: 0x00BEBA9C
-CDataAllocator CGMinimapFrame::s_minimapHeap(sizeof(CGMinimapFrame), 1);
+CDataAllocator CGMinimapFrame::s_simpleMinimapHeap(sizeof(CGMinimapFrame), 1);
 
 // STATIC: 0x00BF7FC8
 C3Vector CGMinimapFrame::s_blipQuads[3][4];
@@ -442,7 +442,7 @@ static const C2iVector s_tileOffsets[4] = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1
 // INLINED
 void CGMinimapFrame::operator delete(void* ptr) {
     if (ptr) {
-        CGMinimapFrame::s_minimapHeap.PutData(ptr, nullptr, 0);
+        CGMinimapFrame::s_simpleMinimapHeap.PutData(ptr, nullptr, 0);
     }
 }
 
@@ -455,10 +455,16 @@ int32_t CGMinimapFrame::GetObjectType() {
     return CGMinimapFrame::s_objectType;
 }
 
+// INLINED
+inline void* CGMinimapFrame::Alloc(size_t bytes) {
+    STORM_ASSERT(bytes <= s_simpleMinimapHeap.BytesPerData());
+    return s_simpleMinimapHeap.GetData(0, typeid(CGMinimapFrame).raw_name(), SLOG_OBJECT);
+}
+
 // VERIFY: 185b6554 auto
 // OFFSET: 0x00514230
 CSimpleFrame* CGMinimapFrame::Create(CSimpleFrame* parent) {
-    void* data = CGMinimapFrame::s_minimapHeap.GetData(0, typeid(CGMinimapFrame).raw_name(), SLOG_OBJECT);
+    void* data = CGMinimapFrame::Alloc(sizeof(CGMinimapFrame));
     return data ? new (data) CGMinimapFrame(parent) : nullptr;
 }
 

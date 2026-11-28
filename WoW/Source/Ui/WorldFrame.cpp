@@ -144,7 +144,7 @@ FFX::Effect* CGWorldFrame::ffxEffectDeath;
 CGWorldFrame* CGWorldFrame::s_currentWorldFrame;
 
 // STATIC: 0x00B74394
-CDataAllocator CGWorldFrame::s_worldFrameHeap(sizeof(CGWorldFrame), 1);
+CDataAllocator CGWorldFrame::s_WorldFrameHeap(sizeof(CGWorldFrame), 1);
 
 // STATIC: 0x00B743A8
 static char s_keyNameBuffer[8];
@@ -1306,17 +1306,23 @@ CGWorldFrame::CGWorldFrame(CSimpleFrame* parent) : CSimpleFrame(parent) {
 #endif
 }
 
+// INLINED
+inline void* CGWorldFrame::Alloc(size_t bytes) {
+    STORM_ASSERT(bytes <= s_WorldFrameHeap.BytesPerData());
+    return s_WorldFrameHeap.GetData(0, typeid(CGWorldFrame).raw_name(), SLOG_OBJECT);
+}
+
 // VERIFY: 74e81b7f auto
 // OFFSET: 0x0050F3F0
 CSimpleFrame* CGWorldFrame::Create(CSimpleFrame* parent) {
-    void* data = CGWorldFrame::s_worldFrameHeap.GetData(0, typeid(CGWorldFrame).raw_name(), SLOG_OBJECT);
+    void* data = CGWorldFrame::Alloc(sizeof(CGWorldFrame));
     return data ? new (data) CGWorldFrame(parent) : nullptr;
 }
 
 // INLINED
 void CGWorldFrame::operator delete(void* ptr) {
     if (ptr) {
-        CGWorldFrame::s_worldFrameHeap.PutData(ptr, nullptr, 0);
+        CGWorldFrame::s_WorldFrameHeap.PutData(ptr, nullptr, 0);
     }
 }
 

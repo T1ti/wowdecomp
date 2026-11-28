@@ -169,7 +169,7 @@ class CGMinimapFrame : public CSimpleFrame {
     static void EnterWorld();
     static void ShutdownGame();
     static void LeaveWorld();
-    static CDataAllocator s_minimapHeap;
+    static CDataAllocator s_simpleMinimapHeap;
     static void SetPingPosition(const WOWGUID& guid, const C2Vector& position);
     static void MinimapTextureCallback(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t depth, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
     static void SetTrackingSpell(int32_t spellId);
@@ -199,6 +199,7 @@ class CGMinimapFrame : public CSimpleFrame {
     static int32_t s_trackingSpell;
 
     static void operator delete(void* ptr);
+    static void* Alloc(size_t bytes); // (inferred)
     static CSimpleFrame* Create(CSimpleFrame* parent);
     static void CreateScriptMetaTable();
     static void DestroyScriptMetaTable();

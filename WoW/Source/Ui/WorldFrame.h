@@ -155,12 +155,13 @@ class CGWorldFrame : public CSimpleFrame {
     };
 
     int32_t SetupDefaultAction();
-    static CDataAllocator s_worldFrameHeap;
+    static CDataAllocator s_WorldFrameHeap;
     static FFX::Effect* ffxEffectSwirlingFog;
     static FFX::Effect* ffxEffectNetherWorld;
     static FFX::Effect* ffxEffectGlow;
     static FFX::Effect* ffxEffectDeath;
 
+    static void* Alloc(size_t bytes); // (inferred)
     static CSimpleFrame* Create(CSimpleFrame* parent);
     static CGWorldFrame* GetActive() { return s_currentWorldFrame; }
     static CGCamera* GetActiveCamera();
