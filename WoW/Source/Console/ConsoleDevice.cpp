@@ -2,8 +2,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include "ConsoleDevice.h"
-#include "ConsoleDetect.h"
+#include "WoW/Source/ConsoleDevice/ConsoleDevice.h"
+#include "WoW/Source/ConsoleDevice/ConsoleDetect.h"
 #include "Engine/Source/Base/CmdLine.h"
 #include "Engine/Source/ConsoleBase/ConsoleCommand.h"
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"

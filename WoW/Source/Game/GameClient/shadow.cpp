@@ -1,4 +1,4 @@
-#include "shadow.h"
+#include "WoW/Source/WorldClient/shadow.h"
 #include "Engine/Source/Base/Handle.h"
 #include "Engine/Source/Base/Status.h"
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
