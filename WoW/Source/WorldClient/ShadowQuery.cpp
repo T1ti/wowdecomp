@@ -35,6 +35,23 @@
 #include "WoW/Source/WorldClient/MapObjDef.h"
 #include "WoW/Source/WorldClient/MapObjGroup.h"
 #include "WoW/Source/WorldClient/CMapBaseObjLink.h"
+#include <cfloat>
+#include "CWorldSceneRender.h"
+#include "Engine/Source/Gxu/GxuScene.h"
+#include "Engine/Source/Model2/M2Scene.h"
+#include "Engine/Source/Tempest/CMath.h"
+#include "WoW/Source/LiquidSystem/Liquid.h"
+#include "WoW/Source/Object/ObjectClient/Unit_C.h"
+#include "WoW/Source/UIUtil/Cursor.h"
+#include "WoW/Source/WorldClient/DayNight.h"
+#include "WoW/Source/WorldClient/DetailDoodad.h"
+#include "WoW/Source/WorldClient/MapRenderChunk.h"
+#include "WoW/Source/WorldClient/MapWeather.h"
+#include "WoW/Source/WorldClient/ShadowQuery.h"
+#include "WoW/Source/WorldClient/SortTable.h"
+#include "Engine/Source/Gx/CGxMatrixStack.h"
+#include "Engine/Source/Tempest/C44Matrix.h"
+#include "WoW/Source/DebugFeatures.h"
 
 // STATIC: 0x00D25300
 uint8_t CShadowQuery::s_stamp;
@@ -50,6 +67,26 @@ float CShadowQuery::s_cutoffHeight;
 
 // STATIC: 0x00D25320
 ShadowQueryBuffers CShadowQuery::s_bandBuffers[3];
+
+// VERIFY: 827be241 manual
+// OFFSET: 0x007BB670
+void CWorldScene::BuildViewMatrices(const C3Vector& position) {
+    C44Matrix view;
+    CGxMatrixStack& viewStack = g_theGxDevicePtr->m_xforms[GxXform_View];
+    view = viewStack.m_mtx[viewStack.m_level];
+    C44Matrix projection;
+    projection = g_theGxDevicePtr->m_projection;
+    C44Matrix viewProjection = view * projection;
+    C3Vector normal = TransformDirection(C3Vector(0.0f, 0.0f, 1.0f), view);
+    normal.Normalize();
+    C3Vector relative = position - CWorldScene::s_activeWorldView;
+    C3Vector projected = relative * viewProjection;
+    CShadowCache::s_cutoffPlane.x = normal.x;
+    CShadowCache::s_cutoffPlane.y = normal.y;
+    CShadowCache::s_cutoffPlane.z = normal.z;
+    CShadowCache::s_cutoffPlane.w = -(normal.x * projected.x + normal.y * projected.y + normal.z * projected.z);
+    CShadowQuery::s_cutoffHeight = position.z + 2.0f;
+}
 
 // VERIFY: a0192ad6 auto
 // OFFSET: 0x007BD3A0

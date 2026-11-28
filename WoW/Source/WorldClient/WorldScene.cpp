@@ -111,6 +111,20 @@
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/Game/GameClient/ProjectTex.h"
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
+#include "CWorldSceneRender.h"
+#include "WoW/Source/UIUtil/Cursor.h"
+#include "WoW/Source/WorldClient/DayNight.h"
+#include "Barrier.h"
+#include "MapObjDef.h"
+#include "Engine/Source/Tempest/C3Ray.h"
+#include "Engine/Source/Tempest/C3Segment.h"
+#include "Engine/Source/Tempest/NTempest.h"
+#include "Engine/Source/Base/Status.h"
+#include "Engine/Source/Gx/CGxTexFlags.h"
+#include "Engine/Source/Model2/M2Data.h"
+#include "Engine/Source/Services/ParticleSystem2.h"
+#include "Engine/Source/ShaderEffect/Types.h"
+#include "WorldView.h"
 
 // STATIC: 0x00ADF350
 float CWorldScene::s_fadeSizeDefault[5] = { 1.0f, 4.0f, 15.0f, 100.0f, 100000.0f };
@@ -717,6 +731,205 @@ void CWorldScene::AddDoodadDefModelToModelScene(CMapDoodadDef* doodadDef) {
     }
 
     doodadDef->model->m_fadeAlpha = alpha;
+}
+
+// VERIFY: a0dbf924 manual
+// OFFSET: 0x00792360
+void CBarrier::AddBarrierConvexPoly(C3Vector* verts, uint32_t count, float radius, C44Matrix* mat, int32_t flip, int32_t oneSided) {
+    if (!this->m_mode || this->m_verts.Count() > 1000) {
+        return;
+    }
+
+    constexpr uint32_t BARRIER_VERT_CACHE = 12;
+    STORM_ASSERT(count >= 3 && count <= BARRIER_VERT_CACHE);
+
+    static CGxVertexPCT0T1 s_polyVerts[BARRIER_VERT_CACHE];
+    static C3Vector s_polyPoints[BARRIER_VERT_CACHE];
+
+    C3Vector* points = verts;
+
+    if (mat) {
+        for (uint32_t i = 0; i < 3; i++) {
+            s_polyPoints[i] = verts[i] * *mat;
+        }
+
+        points = s_polyPoints;
+    }
+
+    CBarrier_Contact contact;
+    contact.m_plane.n = C3Vector(0.0f, 0.0f, 1.0f);
+    contact.m_plane.d = 0.0f;
+    contact.m_plane.From3Pos(points[0], points[1], points[2]);
+
+    C3Vector up(0.0f, 0.0f, 1.0f);
+
+    if (contact.m_plane.n.z > 0.99f || contact.m_plane.n.z < -0.99f) {
+        up = C3Vector(0.0f, 1.0f, 0.0f);
+    }
+
+    float planeDist = contact.m_plane.n.z * this->m_viewerPos.z + this->m_viewerPos.y * contact.m_plane.n.y + this->m_viewerPos.x * contact.m_plane.n.x + contact.m_plane.d;
+
+    if (flip) {
+        planeDist *= -1.0f;
+    }
+
+    if (oneSided && planeDist < 0.0f) {
+        return;
+    }
+
+    if (planeDist > radius) {
+        return;
+    }
+
+    if (mat && count > 3) {
+        for (uint32_t i = 3; i < count; i++) {
+            s_polyPoints[i] = verts[i] * *mat;
+        }
+    }
+
+    float polyDist = NTempest::DistanceFromPolygon(this->m_viewerPos, points, count, contact.m_plane);
+
+    if (radius < polyDist) {
+        return;
+    }
+
+    float range = radius - polyDist + radius - polyDist;
+
+    if (range < 0.5f) {
+        return;
+    }
+
+    float fade = polyDist / radius;
+    float clamped = fade < 0.0f ? 0.0f : (fade >= 1.0f ? 1.0f : fade);
+    contact.m_strength = 1.0f - clamped;
+
+    C3Ray ray;
+    ray.origin = this->m_viewerPos;
+    ray.dir = -contact.m_plane.n;
+
+    if (!NTempest::Intersect(ray, contact.m_plane, nullptr, &contact.m_point, 0.01f)) {
+        return;
+    }
+
+    this->m_contacts.Add(1, &contact);
+
+    C44Matrix lookAt;
+    GxuXformCreateLookAtSgCompat(C3Vector(0.0f, 0.0f, 0.0f), contact.m_plane.n, up, lookAt);
+    C44Matrix pattern = lookAt;
+    lookAt.Translate(-this->m_viewerPos);
+
+    if (radius < 12.0f) {
+        pattern.Scale(4.0f);
+    }
+
+    float scale = 1.0f / range;
+
+    for (uint32_t i = 0; i < count; i++) {
+        CGxVertexPCT0T1& vert = s_polyVerts[i];
+        vert.m_pos = points[i];
+        float alpha = fade < 0.0f ? 0.0f : (fade >= 1.0f ? 1.0f : fade);
+        vert.m_color.a = static_cast<uint8_t>((1.0f - alpha) * 255.0f);
+
+        C3Vector maskPos = points[i] * lookAt;
+        vert.m_t0x = maskPos.x * scale + 0.5f;
+        vert.m_t0y = 0.5f - scale * maskPos.y;
+
+        C3Vector patternPos = points[i] * pattern;
+        vert.m_t1x = patternPos.x;
+        vert.m_t1y = patternPos.y;
+    }
+
+    for (uint32_t i = 0; i < count - 2; i++) {
+        this->m_verts.Add(1, &s_polyVerts[0]);
+        this->m_verts.Add(2, &s_polyVerts[i + 1]);
+    }
+}
+
+// VERIFY: ee050906 auto
+// OFFSET: 0x007927E0
+void CWorldView::AddOccluder(const C3Vector& a, const C3Vector& b) {
+    if (CWorldScene::camVec.z < -0.9f || CWorldScene::camVec.z > 0.9f) {
+        return;
+    }
+
+    const C4Plane& plane = CWorldScene::camPlaneXY;
+    float distA = a.x * plane.n.x + a.z * plane.n.z + a.y * plane.n.y + plane.d;
+    float distB = plane.d + plane.n.x * b.x + plane.n.z * b.z + plane.n.y * b.y;
+
+    if (distA < 0.1f && distB < 0.1f) {
+        return;
+    }
+
+    int32_t bucketA = CMath::fint_(distA * CBDIVISOR - 0.5f);
+    int32_t bucketB = CMath::fint_(distB * CBDIVISOR - 0.5f);
+
+    if (bucketA >= 64 && bucketB >= 64) {
+        return;
+    }
+
+    CWorldOccluder* occluder = CWorldOccluder::Alloc();
+    occluder->m_points[0] = a;
+    occluder->m_points[1] = b;
+    int32_t bucket = bucketA;
+
+    if (bucketA != bucketB) {
+        C3Vector nearPoint;
+        C3Vector farPoint;
+        int32_t first;
+        int32_t last;
+
+        if (bucketA <= bucketB) {
+            nearPoint = occluder->m_points[0];
+            farPoint = b;
+            first = bucketA;
+            last = bucketB;
+        } else {
+            nearPoint = b;
+            farPoint = occluder->m_points[0];
+            first = bucketB;
+            last = bucketA;
+        }
+
+        if (first < 0) {
+            first = 0;
+        }
+
+        if (last >= 64) {
+            last = 63;
+        }
+
+        if (first < last) {
+            for (int32_t i = first; i < last; i++) {
+                const C4Vector& split = CWorldScene::sortTable.bucketPlanes[i + 1];
+                float farDist = split.y * farPoint.y + split.z * farPoint.z + split.x * farPoint.x + split.w;
+                float delta = farDist - (split.x * nearPoint.x + split.y * nearPoint.y + split.z * nearPoint.z + split.w);
+                C3Vector point;
+
+                if (delta <= 0.0000099999997f) {
+                    point = farPoint;
+                } else {
+                    float t = farDist / delta;
+                    point.x = farPoint.x + (nearPoint.x - farPoint.x) * t;
+                    point.y = farPoint.y + (nearPoint.y - farPoint.y) * t;
+                    point.z = farPoint.z + t * (nearPoint.z - farPoint.z);
+                }
+
+                CWorldOccluder* piece = CWorldOccluder::Alloc();
+                piece->m_points[0] = nearPoint;
+                piece->m_points[1] = point;
+                CWorldScene::sortTable.table[i].occluderList.LinkToTail(piece);
+                nearPoint = point;
+            }
+
+            first = last;
+        }
+
+        occluder->m_points[0] = nearPoint;
+        occluder->m_points[1] = farPoint;
+        bucket = first;
+    }
+
+    CWorldScene::sortTable.table[bucket].occluderList.LinkToTail(occluder);
 }
 
 // VERIFY: 300a631e auto
@@ -2983,4 +3196,241 @@ void CWorldScene::CullSortTable(CRect* rect) {
     CWorldScene::CullHorizon(rect);
     STORM_ASSERT(frustumIndex > 0);
     CWorldScene::frustumIndex--;
+}
+
+// VERIFY: cd492c82 manual
+// OFFSET: 0x0079A870
+void CWorldScene::Render(const C3Vector& cameraPos, float time
+#ifdef WOWDECOMP_TOOL_FEATURES
+    , CGCamera* toolCamera
+#endif
+) {
+    if (!CWorldScene::s_viewerMapObjDef) {
+        CWorldScene::ComputeExteriorSortDistances();
+    }
+
+    CWorldScene::UpdateViewerLiquid();
+    g_theGxDevicePtr->RsPush();
+    g_theGxDevicePtr->XformPush(GxXform_World);
+
+    CWorldScene::s_unused_CD8774 = 0;
+    CWorldScene::s_chunksRendered = 0;
+    CWorldScene::nDoodadsRendered = 0;
+    CWorldScene::s_unused_CD8624 = 0;
+    CWorldScene::frustumStack[CWorldScene::frustumIndex].CalcPlanesFromCorners(CWorldScene::s_frustumCorners);
+    CWorldScene::s_occlusionFarDepth = World::farClip - 33.333332f;
+    CWorldScene::s_hasPendingExteriorGroups = CWorldScene::sortTable.moveableMapObjDefGroupList.Head() != nullptr;
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+    CGCamera* camera = toolCamera ? toolCamera : CGWorldFrame::GetActiveCamera();
+#else
+    CGCamera* camera = CGWorldFrame::GetActiveCamera();
+#endif
+    CWorldScene::s_fogFovPadding = CWorld::farFog / cosf(camera->FOV() * 0.5f) - CWorld::farFog;
+
+    World::UpdateObjectFadeouts();
+    CMapRenderChunk::UpdatePools();
+    CMapObj::UpdatePools();
+    CDetailDoodad::UpdatePools();
+    memset(CWorldScene::s_clipBufferMask, 0, sizeof(CWorldScene::s_clipBufferMask));
+
+    for (uint32_t i = 0; i < sizeof(CWorldScene::s_clipBuffer) / sizeof(CWorldScene::s_clipBuffer[0]); i++) {
+        CWorldScene::s_clipBuffer[i] = -1000000.0f;
+    }
+
+    CWorldOcclusion::ClearVolumes();
+    CWorldScene::AddWorldOccluders();
+
+    if (CWorldScene::s_viewerMapObjDef) {
+        CWorldScene::s_cullPassStamp++;
+
+        if (CWorldScene::s_viewerMovedMapObjDef) {
+            CWorldScene::s_viewerMovedMapObjDef->RenderWithCallback(CWorldScene::s_viewerMovedMapObjGroups);
+            CWorldScene::s_worldPortalView.m_rect.minX = FLT_MAX;
+            CWorldScene::s_worldPortalView.m_rect.minY = FLT_MAX;
+            CWorldScene::s_worldPortalView.m_verts = nullptr;
+            CWorldScene::s_worldPortalView.m_rect.maxX = -FLT_MAX;
+            CWorldScene::s_worldPortalView.m_numVertices = 0;
+            CWorldScene::s_worldPortalView.m_rect.maxY = -FLT_MAX;
+            CWorldScene::frustumPortalView.m_verts = nullptr;
+            CWorldScene::frustumPortalView.m_numVertices = 0;
+            CWorldScene::s_worldPortalView.m_maxViewDepth = -1.0f;
+            CWorldScene::frustumPortalView.m_rect.minX = FLT_MAX;
+            CWorldScene::frustumPortalView.m_rect.minY = FLT_MAX;
+            CWorldScene::frustumPortalView.m_rect.maxX = -FLT_MAX;
+            CWorldScene::frustumPortalView.m_rect.maxY = -FLT_MAX;
+            CWorldScene::frustumPortalView.m_maxViewDepth = -1.0f;
+            CWorldScene::s_exteriorPortalViews.SetCount(0);
+            CWorldScene::s_portalViews.SetCount(0);
+        }
+
+        CWorldScene::s_viewerMapObjDef->RenderWithCallback(CWorldScene::s_viewerMapObjGroups);
+
+        if (CWorldScene::frustumPortalView.m_maxViewDepth < 0.0f) {
+            CWorldScene::sortTable.Clear();
+        } else {
+            CWorldScene::s_occlusionNearDepth = CWorldScene::frustumPortalView.m_maxViewDepth + 33.333332f;
+            CWorldScene::CullSortTable(&CWorldScene::frustumPortalView.m_rect);
+        }
+
+        CRect fullRect = { 0.0f, 0.0f, 1.0f, 1.0f };
+        CWorldScene::CullThroughPortal(&fullRect);
+    } else {
+        CWorldScene::s_cullPassStamp++;
+        CRect fullRect = { 0.0f, 0.0f, 1.0f, 1.0f };
+        CWorldScene::s_worldPortalView.m_rect = fullRect;
+        CWorldScene::s_worldPortalView.m_maxViewDepth = 0.0f;
+        CWorldScene::s_worldPortalView.m_numVertices = 0;
+        CWorldScene::frustumPortalView.m_rect = fullRect;
+        CWorldScene::frustumPortalView.m_maxViewDepth = 0.0f;
+        CWorldScene::s_occlusionNearDepth = -10000.0f;
+        CWorldScene::frustumPortalView.m_numVertices = 0;
+        CWorldScene::CullSortTable(&CWorldScene::frustumPortalView.m_rect);
+    }
+
+    CWorldScene::CullMapObjDefGroup();
+    CWorldScene::UpdateSortedModels();
+
+#if defined(WOWDECOMP_ASSERTIONS)
+    for (uint32_t i = 0; i < 64; i++) {
+        CSortEntry& sortEntry = CWorldScene::sortTable.table[i];
+        STORM_ASSERT(sortEntry.chunkList.Head() == NULL);
+        STORM_ASSERT(sortEntry.liquidList.Head() == NULL);
+        STORM_ASSERT(sortEntry.mapObjDefGroupList.Head() == NULL);
+        STORM_ASSERT(sortEntry.doodadDefList.Head() == NULL);
+        STORM_ASSERT(sortEntry.entityList.Head() == NULL);
+        STORM_ASSERT(sortEntry.chunkOcclusionList.Head() == NULL);
+        STORM_ASSERT(sortEntry.occluderList.Head() == NULL);
+        STORM_ASSERT(sortEntry.antiOccluderList.Head() == NULL);
+        STORM_ASSERT(sortEntry.portalList.Head() == NULL);
+    }
+#endif
+
+    CWorldScene::sortTable.moveableMapObjDefGroupList.UnlinkAll();
+
+    DayNight::DNInfo* info = DayNight::GetInfo();
+    CImVector clearColor;
+
+    if (!g_theGxDevicePtr->MasterEnable(GxMasterEnable_PolygonFill)) {
+        clearColor.b = 0x00;
+        clearColor.g = 0x00;
+        clearColor.r = 0x00;
+        clearColor.a = 0xFF;
+    } else if (CWorldScene::s_worldPortalView.m_maxViewDepth < 0.0f) {
+        clearColor = info->fogInterior.color;
+    } else if (s_liquidTypeId || (!info->showSky && DayNight::GetFogOverride())) {
+        clearColor = info->fog.color;
+    } else {
+        clearColor.b = 0x00;
+        clearColor.g = 0x00;
+        clearColor.r = 0x00;
+        clearColor.a = 0x00;
+    }
+
+    GxSceneClear(GxBufferBit_Color | GxBufferBit_Depth, clearColor);
+    CWorldScene::s_unk_B2EB68.Render();
+
+    if (CWorldScene::camTargetEntity) {
+        C3Vector position = C3Vector(CWorldScene::camTargetEntity->position.x, CWorldScene::camTargetEntity->position.y, CWorldScene::camTargetEntity->position.z + 2.0f);
+        CWorldScene::BuildViewMatrices(position);
+    } else {
+        CWorldScene::BuildViewMatrices(CWorldScene::s_activeWorldView);
+    }
+
+    CM2Scene* scene = World::s_m2Scene;
+
+    if (scene) {
+        scene->m_flags |= CM2Scene::SCENE_FLAGS::WORLD_ANIMATION_ACTIVE;
+        scene->AdvanceTime(static_cast<uint32_t>(CMath::fint_(time * 1000.0f)));
+        scene->Animate(cameraPos);
+        scene->m_flags &= ~CM2Scene::SCENE_FLAGS::WORLD_ANIMATION_ACTIVE;
+    }
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+    if (!toolCamera) {
+        CGUnit_C::UpdateMissileTrajectoryTargeting();
+    }
+#else
+    CGUnit_C::UpdateMissileTrajectoryTargeting();
+#endif
+    CShadowQuery::Update();
+    CShaderEffect::UpdateProjMatrix();
+    CWorldScene::ApplyFogState();
+    CWorldScene::RenderChunks();
+    CWorldScene::RenderMapObjDefGroups();
+    CWorldScene::RenderHorizon();
+
+    if (CWorldScene::s_worldPortalView.m_maxViewDepth >= 0.0f) {
+        if (CWorldScene::s_exteriorPortalViews.Count()) {
+            CWorldScene::CreateInversePortalList();
+            CWorldScene::RenderPortalList(&CWorldScene::s_exteriorPortalViews, 1);
+        }
+
+        if (CWorldScene::s_portalViews.Count()) {
+            CWorldScene::RenderPortalList(&CWorldScene::s_portalViews, 0);
+        }
+
+        if (CWorldScene::s_interiorSkybox) {
+            DayNight::SetBlendSky(0, CWorldScene::s_interiorSkybox, 0, info->interiorFogBlend);
+            DayNight::SetBlendSky(1, nullptr, 0, 0.0f);
+        }
+
+        if (!s_liquidTypeId) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+            const bool useSkyProjection = toolCamera && camera->m_clipRange.l > World::s_nearClip;
+            C44Matrix worldProjection;
+            if (useSkyProjection) {
+                // The sky meshes are camera-relative and only a few yards across.
+                worldProjection = g_theGxDevicePtr->m_projection;
+                C44Matrix skyProjection;
+                GxuXformCreateProjection_Exact(camera->FOV() * 0.6f, camera->m_aspect, World::s_nearClip,
+                                               camera->m_clipRange.h, skyProjection);
+                GxXformSetProjection(skyProjection);
+                CShaderEffect::UpdateProjMatrix();
+            }
+#endif
+            DayNight::RenderSky(&CWorldScene::s_worldPortalView);
+#ifdef WOWDECOMP_TOOL_FEATURES
+            if (useSkyProjection) {
+                GxXformSetProjection(worldProjection);
+                CShaderEffect::UpdateProjMatrix();
+            }
+#endif
+        }
+    }
+
+    CWorldScene::RenderEntitys();
+    Liquid::UpdateProceduralTextures();
+    CWorldScene::PrepareLiquidInstances();
+
+    if ((CWorld::enables & Enables::Enable_Water) && CWorldScene::s_liquidRenderer) {
+        CWorldScene::s_liquidRenderer->Flush(CWorldScene::s_activeWorldView, 0);
+    }
+
+    CAaBox weatherBounds;
+    weatherBounds.b = C3Vector(0.0f, 0.0f, 0.0f);
+    weatherBounds.t = C3Vector(0.0f, 0.0f, 0.0f);
+
+    if (World::s_weather && World::s_weather->GetActiveEffectBounds(&weatherBounds)) {
+        weatherBounds.b.x = weatherBounds.b.x + CWorldScene::s_activeWorldView.x;
+        weatherBounds.b.y = weatherBounds.b.y + CWorldScene::s_activeWorldView.y;
+        weatherBounds.b.z = weatherBounds.b.z + CWorldScene::s_activeWorldView.z;
+        weatherBounds.t.x = CWorldScene::s_activeWorldView.x + weatherBounds.t.x;
+        weatherBounds.t.y = CWorldScene::s_activeWorldView.y + weatherBounds.t.y;
+        weatherBounds.t.z = CWorldScene::s_activeWorldView.z + weatherBounds.t.z;
+    }
+
+    GxXformPop(GxXform_World);
+    g_theGxDevicePtr->RsPop();
+    CursorReleaseItemMips();
+
+    if (CWorld::enables & Enables::Enable_CollisionDebug) {
+#ifdef WOWDECOMP_DEBUG_FEATURES
+        // Debug feature: drawn at the end of the frame by WorldDebugRenderLate (WorldRender_Debug.cpp).
+#else
+        CWorldScene::RenderCollisionDebug();
+        CMap::debugVertexArray.SetCount(0);
+        CMap::debugIndexArray.m_count = 0;
+#endif
+    }
 }
