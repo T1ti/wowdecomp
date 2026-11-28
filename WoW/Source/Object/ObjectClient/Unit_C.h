@@ -98,7 +98,7 @@ class CSmoothAngle {
 
 struct QUESTGIVEREMOTENODE {
     /* 0000 */ uint32_t delay;
-    /* 0004 */ int32_t emote;
+    /* 0004 */ int32_t emoteID;
 };
 
 struct QUESTGIVEREMOTEQUEUE {

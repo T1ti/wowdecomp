@@ -41,8 +41,8 @@ struct SMLiquidChunk;
 
 class CGxVertexPN { // GxVBF_PN: interleaved position and normal, 24 bytes per vertex.
     public:
-    /* 0000 */ C3Vector position;
-    /* 000C */ C3Vector normal;
+    /* 0000 */ C3Vector p;
+    /* 000C */ C3Vector n;
 };
 
 class CGxVertexPNC { // GxVBF_PNC: position/normal followed by packed BGRA color, 28 bytes per vertex.

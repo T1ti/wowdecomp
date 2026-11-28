@@ -6836,7 +6836,7 @@ int32_t __stdcall CGPlayer_C::OnQuestGiverQuestDetails(CDataStore* msg) {
     emotes.m_count = emoteCount;
 
     for (int32_t i = 0; i < static_cast<int32_t>(emoteCount); i++) {
-        msg->Get(reinterpret_cast<uint32_t&>(emotes.m_nodes[i].emote));
+        msg->Get(reinterpret_cast<uint32_t&>(emotes.m_nodes[i].emoteID));
         msg->Get(emotes.m_nodes[i].delay);
     }
 
@@ -6972,7 +6972,7 @@ int32_t __stdcall CGPlayer_C::OnQuestGiverOfferReward(CDataStore* msg) {
 
     for (int32_t i = 0; i < static_cast<int32_t>(emoteCount); i++) {
         msg->Get(emotes.m_nodes[i].delay);
-        msg->Get(reinterpret_cast<uint32_t&>(emotes.m_nodes[i].emote));
+        msg->Get(reinterpret_cast<uint32_t&>(emotes.m_nodes[i].emoteID));
     }
 
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(npc, TYPE_UNIT, __FILE__, __LINE__));
@@ -7446,7 +7446,7 @@ int32_t __stdcall CGPlayer_C::OnQuestGiverQuestList(CDataStore* msg) {
 
     QUESTGIVEREMOTENODE emote;
     msg->Get(emote.delay);
-    msg->Get(reinterpret_cast<uint32_t&>(emote.emote));
+    msg->Get(reinterpret_cast<uint32_t&>(emote.emoteID));
 
     uint8_t count;
     msg->Get(count);
@@ -7509,7 +7509,7 @@ int32_t __stdcall CGPlayer_C::OnQuestGiverRequestItems(CDataStore* msg) {
 
     QUESTGIVEREMOTENODE emote;
     msg->Get(emote.delay);
-    msg->Get(reinterpret_cast<uint32_t&>(emote.emote));
+    msg->Get(reinterpret_cast<uint32_t&>(emote.emoteID));
 
     uint32_t autoLaunched;
     msg->Get(autoLaunched);

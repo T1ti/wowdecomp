@@ -74,7 +74,7 @@ void FogQueue::Push(float distance, uint32_t fogIndex) {
         do {
             parent = index >> 1;
 
-            if (distance < (*this)[parent].distance) {
+            if (distance < (*this)[parent].dist) {
                 break;
             }
 
@@ -82,8 +82,8 @@ void FogQueue::Push(float distance, uint32_t fogIndex) {
             index >>= 1;
         } while (parent > 1);
     }
-    (*this)[index].distance = distance;
-    (*this)[index].fogIndex = fogIndex;
+    (*this)[index].dist = distance;
+    (*this)[index].subscript = fogIndex;
 }
 
 // VERIFY: eeb1ad46 manual
@@ -159,12 +159,12 @@ int32_t CMapEntity::QueryCameraFog(SMOFog* fog, CMapObjDef** mapObjDef, uint8_t*
             }
 
             const SMOFog& groupFog = owner->GetFog(fogIndex);
-            float dx = groupFog.position.x - localPos.x;
-            float dy = groupFog.position.y - localPos.y;
-            float dz = groupFog.position.z - localPos.z;
+            float dx = groupFog.pos.x - localPos.x;
+            float dy = groupFog.pos.y - localPos.y;
+            float dz = groupFog.pos.z - localPos.z;
             float fogDistance = sqrt(dx * dx + dy * dy + dz * dz);
 
-            if (fogDistance < groupFog.largerRadius && !(groupFog.flags & SMOFog::F_IEBLEND)) {
+            if (fogDistance < groupFog.end && !(groupFog.flags & SMOFog::F_IEBLEND)) {
                 s_fogQueue.Push(fogDistance, fogIndex);
             }
         }
@@ -172,19 +172,19 @@ int32_t CMapEntity::QueryCameraFog(SMOFog* fog, CMapObjDef** mapObjDef, uint8_t*
 
     while (!s_fogQueue.Empty()) {
         FogQ entry = s_fogQueue.Pop();
-        const SMOFog& groupFog = owner->GetFog(entry.fogIndex);
-        float clamped = entry.distance;
+        const SMOFog& groupFog = owner->GetFog(entry.subscript);
+        float clamped = entry.dist;
 
         if (clamped < 0.0f) {
             clamped = 0.0f;
-        } else if (groupFog.largerRadius <= clamped) {
-            clamped = groupFog.largerRadius;
+        } else if (groupFog.end <= clamped) {
+            clamped = groupFog.end;
         }
 
         float weight;
 
-        if (clamped >= groupFog.smallerRadius) {
-            weight = 1.0f - (clamped - groupFog.smallerRadius) / (groupFog.largerRadius - groupFog.smallerRadius);
+        if (clamped >= groupFog.start) {
+            weight = 1.0f - (clamped - groupFog.start) / (groupFog.end - groupFog.start);
         } else {
             weight = 1.0f;
         }
@@ -296,11 +296,11 @@ FogQ FogQueue::Pop() {
         while (1) {
             uint32_t child = 2 * index;
 
-            if (child < limit && (*this)[child].distance <= (*this)[child + 1].distance) {
+            if (child < limit && (*this)[child].dist <= (*this)[child + 1].dist) {
                 child++;
             }
 
-            if (last.distance >= (*this)[child].distance) {
+            if (last.dist >= (*this)[child].dist) {
                 break;
             }
 

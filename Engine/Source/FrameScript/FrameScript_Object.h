@@ -26,8 +26,8 @@ class FrameScript_Object {
 
     static int32_t s_objectTypes;
 
-    /* 0004 */ int32_t m_luaRegistered;
-    /* 0008 */ int32_t m_luaObjectRef;
+    /* 0004 */ int32_t lua_registered;
+    /* 0008 */ int32_t lua_objectRef;
     /* 000C */ FrameScript_Object::ScriptIx m_onEvent;
 
     static int32_t CreateScriptMetaTable(lua_State* L, void (*registerFunc)(lua_State*));

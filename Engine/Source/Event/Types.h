@@ -271,8 +271,8 @@ struct EVENT_DATA_UPDATE {
 };
 
 struct EVENT_DATA_TIMER {
-    /* 0000 */ float timeout;
-    /* 0004 */ uint32_t time;
+    /* 0000 */ float elapsedSec;
+    /* 0004 */ uint32_t currTime;
 };
 
 struct EVENT_DATA_IME {

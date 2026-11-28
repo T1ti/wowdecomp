@@ -59,8 +59,8 @@ int32_t IEvtTimerDispatch(EvtContext* context) {
         }
 
         EVENT_DATA_TIMER data;
-        data.timeout = timer->timeout;
-        data.time = currTime;
+        data.elapsedSec = timer->timeout;
+        data.currTime = currTime;
 
         if (handler) {
             void* param = timer->param;

@@ -261,7 +261,7 @@ float CGxFont::ComputeStep(uint32_t code, uint32_t nextCode) {
     KERNNODE* node = this->m_kernInfo.Ptr(code, key);
 
     if (node && (node->flags & KERNNODE::KERN_PROPORTIONAL_SPACING)) {
-        return node->proportionalSpacing;
+        return node->proporportionalSpacing;
     }
 
     FT_Face theFace = FontFaceGetFace(this->m_faceHandle);
@@ -288,9 +288,9 @@ float CGxFont::ComputeStep(uint32_t code, uint32_t nextCode) {
     }
 
     node->flags |= KERNNODE::KERN_PROPORTIONAL_SPACING;
-    node->proportionalSpacing = ceil(step);
+    node->proporportionalSpacing = ceil(step);
 
-    return node->proportionalSpacing;
+    return node->proporportionalSpacing;
 }
 
 // VERIFY: 960b7c8a manual

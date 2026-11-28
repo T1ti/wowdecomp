@@ -314,13 +314,13 @@ static void GxuLightUnlockImpl(CGxuLight* light) {
             float intensity = light->CalcIntensity(center, light->m_light.m_linearAttenuation, light->m_light.m_quadraticAttenuation);
 
             CGxuLightLink* link = light->NewLink();
-            link->m_intensity = intensity;
+            link->m_fitness = intensity;
             link->m_light = light;
             link->m_list = list;
 
             CGxuLightLink* node = list->m_links.Head();
 
-            while (node && node->m_intensity > intensity) {
+            while (node && node->m_fitness > intensity) {
                 node = list->m_links.Next(node);
             }
 

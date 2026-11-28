@@ -122,8 +122,8 @@ void CMapObj::RenderGroupBsp(CMapObjGroup* group, uint32_t index) {
     CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
-        vertices[i].position = group->vertexList[i];
-        vertices[i].normal = group->normalList[i];
+        vertices[i].p = group->vertexList[i];
+        vertices[i].n = group->normalList[i];
     }
 
     GxBufUnlock(vertexBuf, 0);

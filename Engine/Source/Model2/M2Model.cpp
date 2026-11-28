@@ -5006,15 +5006,15 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
         }
 
         CFacet* facet = facets.New();
-        facet->v[0] = CM2Model::s_collisionPositions.m_data[indices[0]];
-        facet->v[1] = CM2Model::s_collisionPositions.m_data[indices[1]];
-        facet->v[2] = CM2Model::s_collisionPositions.m_data[indices[2]];
+        facet->vertices[0] = CM2Model::s_collisionPositions.m_data[indices[0]];
+        facet->vertices[1] = CM2Model::s_collisionPositions.m_data[indices[1]];
+        facet->vertices[2] = CM2Model::s_collisionPositions.m_data[indices[2]];
 
         C3Vector& normal = data->collisionFaceNormals[i];
         facet->plane.n.x = normal.y * rotation.b0 + normal.z * rotation.c0 + normal.x * rotation.a0;
         facet->plane.n.y = normal.z * rotation.c1 + normal.x * rotation.a1 + normal.y * rotation.b1;
         facet->plane.n.z = normal.x * rotation.a2 + normal.y * rotation.b2 + normal.z * rotation.c2;
-        facet->plane.d = -(facet->v[0].z * facet->plane.n.z + facet->v[0].y * facet->plane.n.y + facet->v[0].x * facet->plane.n.x);
+        facet->plane.d = -(facet->vertices[0].z * facet->plane.n.z + facet->vertices[0].y * facet->plane.n.y + facet->vertices[0].x * facet->plane.n.x);
         codes = CM2Model::s_collisionCodes.m_data;
     }
 }

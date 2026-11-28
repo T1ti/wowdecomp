@@ -25,7 +25,7 @@ struct KERNNODE : public TSHashObject<KERNNODE, KERNINGHASHKEY> {
     };
 
     /* 0018 */ uint32_t flags;
-    /* 001C */ float proportionalSpacing;
+    /* 001C */ float proporportionalSpacing;
     /* 0020 */ float fixedWidthSpacing;
 };
 

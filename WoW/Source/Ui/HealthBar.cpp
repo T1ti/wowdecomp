@@ -35,8 +35,8 @@ static int32_t SimpleHealthUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uin
 // VERIFY: a5aa4a8c auto
 // OFFSET: 0x00990060
 CGSimpleHealthBar::CGSimpleHealthBar(CSimpleFrame* parent) : CSimpleStatusBar(parent) {
-    this->m_guid.m_guid = 0;
-    this->m_autoColor = 1;
+    this->m_unitGUID.m_guid = 0;
+    this->m_scaleColor = 1;
 }
 
 // VERIFY: 89bed84f auto
@@ -46,7 +46,7 @@ CGSimpleHealthBar::~CGSimpleHealthBar() {
         this->RemoveMirrorHandlers();
     }
 
-    this->m_guid.m_guid = 0;
+    this->m_unitGUID.m_guid = 0;
 }
 
 // VERIFY: 17ea5cc9 auto
@@ -54,7 +54,7 @@ CGSimpleHealthBar::~CGSimpleHealthBar() {
 void CGSimpleHealthBar::SetStatusBarColor(const CImVector& color) {
     this->CSimpleStatusBar::SetStatusBarColor(color);
 
-    this->m_autoColor = 0;
+    this->m_scaleColor = 0;
 }
 
 // VERIFY: 59245b1f manual
@@ -62,7 +62,7 @@ void CGSimpleHealthBar::SetStatusBarColor(const CImVector& color) {
 void CGSimpleHealthBar::SetValue(float value) {
     CSimpleStatusBar::SetValue(value);
 
-    if (!this->m_autoColor) {
+    if (!this->m_scaleColor) {
         return;
     }
 
@@ -74,29 +74,29 @@ void CGSimpleHealthBar::SetValue(float value) {
     color.r = percent <= HPBAR_RED_THRESHOLD ? 0xFF : 0;
     color.a = 0xFF;
     this->SetStatusBarColor(color);
-    this->m_autoColor = 1;
+    this->m_scaleColor = 1;
 }
 
 // VERIFY: 552e8304 auto
 // OFFSET: 0x009901D0
 void CGSimpleHealthBar::InstallMirrorHandlers() {
-    if (!this->m_guid) {
+    if (!this->m_unitGUID) {
         return;
     }
 
-    ClntObjMgrSetObjMirrorHandler(this->m_guid, ID_UNIT, offsetof(CGUnitData, unitFieldHealth), sizeof(uint32_t), SimpleHealthUpdateHandler, this, HANDLER_PRIORITY_NORMAL, 0);
-    ClntObjMgrSetObjMirrorHandler(this->m_guid, ID_UNIT, offsetof(CGUnitData, unitFieldMaxhealth), sizeof(uint32_t), SimpleHealthUpdateHandler, this, HANDLER_PRIORITY_NORMAL, 0);
+    ClntObjMgrSetObjMirrorHandler(this->m_unitGUID, ID_UNIT, offsetof(CGUnitData, unitFieldHealth), sizeof(uint32_t), SimpleHealthUpdateHandler, this, HANDLER_PRIORITY_NORMAL, 0);
+    ClntObjMgrSetObjMirrorHandler(this->m_unitGUID, ID_UNIT, offsetof(CGUnitData, unitFieldMaxhealth), sizeof(uint32_t), SimpleHealthUpdateHandler, this, HANDLER_PRIORITY_NORMAL, 0);
 }
 
 // VERIFY: 2cae92df auto
 // OFFSET: 0x00990230
 void CGSimpleHealthBar::RemoveMirrorHandlers() {
-    if (!this->m_guid) {
+    if (!this->m_unitGUID) {
         return;
     }
 
-    ClntObjMgrUnsetObjMirrorHandler(this->m_guid, ID_UNIT, offsetof(CGUnitData, unitFieldHealth), SimpleHealthUpdateHandler, this);
-    ClntObjMgrUnsetObjMirrorHandler(this->m_guid, ID_UNIT, offsetof(CGUnitData, unitFieldMaxhealth), SimpleHealthUpdateHandler, this);
+    ClntObjMgrUnsetObjMirrorHandler(this->m_unitGUID, ID_UNIT, offsetof(CGUnitData, unitFieldHealth), SimpleHealthUpdateHandler, this);
+    ClntObjMgrUnsetObjMirrorHandler(this->m_unitGUID, ID_UNIT, offsetof(CGUnitData, unitFieldMaxhealth), SimpleHealthUpdateHandler, this);
 }
 
 // VERIFY: d35be450 auto
@@ -107,11 +107,11 @@ void CGSimpleHealthBar::SetUnit(CGUnit_C* unit) {
     }
 
     if (!unit) {
-        this->m_guid.m_guid = 0;
+        this->m_unitGUID.m_guid = 0;
         return;
     }
 
-    this->m_guid = unit->m_obj->m_guid;
+    this->m_unitGUID = unit->m_obj->m_guid;
     this->InstallMirrorHandlers();
     this->SetMinMaxValues(0.0f, static_cast<float>(static_cast<int32_t>(unit->m_unit->unitFieldMaxhealth)));
     this->SetValue(static_cast<float>(unit->m_unit->unitFieldHealth));

@@ -111,10 +111,10 @@ void CollisionInfoSetFaces(const WOWGUID& guid, const TSGrowableArray<CFacet>& f
 
     for (uint32_t i = 0; i < facets.m_count; i++) {
         const CFacet& facet = facets.m_data[i];
-        AddTriangle(facet.v[0], facet.v[1], facet.v[2], s_facetColor[FACET_UNTESTED]);
+        AddTriangle(facet.vertices[0], facet.vertices[1], facet.vertices[2], s_facetColor[FACET_UNTESTED]);
         *s_debugFacetColors.New() = FACET_UNTESTED;
 
-        C3Vector center((facet.v[0].x + facet.v[1].x + facet.v[2].x) * 0.33333334f, (facet.v[0].y + facet.v[1].y + facet.v[2].y) * 0.33333334f, (facet.v[0].z + facet.v[1].z + facet.v[2].z) * 0.33333334f);
+        C3Vector center((facet.vertices[0].x + facet.vertices[1].x + facet.vertices[2].x) * 0.33333334f, (facet.vertices[0].y + facet.vertices[1].y + facet.vertices[2].y) * 0.33333334f, (facet.vertices[0].z + facet.vertices[1].z + facet.vertices[2].z) * 0.33333334f);
         AddLine(facet.plane.n, center, s_normalLineScale);
     }
 }

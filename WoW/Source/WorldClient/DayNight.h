@@ -187,9 +187,9 @@ void Billboard(C44Matrix& matrix, const C3Vector& direction);
 namespace DayNight {
 class DNPlanet {
     public:
-    /* 0000 */ C3Vector m_position;
+    /* 0000 */ C3Vector m_pos;
     /* 000C */ CImVector m_color;
-    /* 0010 */ CTexture* m_texture;
+    /* 0010 */ CTexture* m_texid;
     /* 0014 */ float m_scale;
     /* 0018 */ float m_baseScale;
     /* 001C */ float m_period;
@@ -323,9 +323,9 @@ struct SMOFog {
     };
 
     /* 0000 */ uint32_t flags;
-    /* 0004 */ C3Vector position;
-    /* 0010 */ float smallerRadius;
-    /* 0014 */ float largerRadius;
+    /* 0004 */ C3Vector pos;
+    /* 0010 */ float start;
+    /* 0014 */ float end;
     /* 0018 */ Fogs fogs;
 };
 
@@ -354,8 +354,8 @@ class LightQE {
 
     static bool HasHigherPriority(const LightQE& a, const LightQE& b);
 
-    /* 0000 */ float key;
-    /* 0004 */ const LightRec** light;
+    /* 0000 */ float dist;
+    /* 0004 */ const LightRec** subscript;
 };
 
 class LightQueue : public CPriorityQ<LightQE> {

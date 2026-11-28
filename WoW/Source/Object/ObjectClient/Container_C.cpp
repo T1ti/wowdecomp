@@ -4,8 +4,8 @@
 // VERIFY: 5c3fa743 manual
 // OFFSET: 0x00706A20
 CGContainer_C::CGContainer_C(uint32_t time, const CClientObjCreate& create) : CGItem_C(time, create) {
-    this->m_bag.m_numSlots = this->m_container->m_containerFieldNumSlots;
-    this->m_bag.m_slots = reinterpret_cast<WOWGUID*>(this->m_container->m_containerFieldSlot1);
+    this->m_bag.m_numSlots = this->m_container->m_numSlots;
+    this->m_bag.m_slots = reinterpret_cast<WOWGUID*>(this->m_container->m_slots);
     this->m_bag.m_guid = this->m_obj->m_guid;
     this->m_bag.m_hasBank = 0;
 }
@@ -37,7 +37,7 @@ int32_t CGContainer_C::GetFreeSlots() const {
     int32_t freeSlots = this->m_bag.m_numSlots;
 
     for (int32_t i = 0; i < this->m_bag.m_numSlots; i++) {
-        if (this->m_container->m_containerFieldSlot1[i]) {
+        if (this->m_container->m_slots[i]) {
             freeSlots--;
         }
     }

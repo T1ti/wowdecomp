@@ -944,8 +944,8 @@ void CWorldScene::RenderOcclusionVolumes() {
         C3Vector normal = C3Vector::Cross(edgeA, edgeB);
 
         for (int32_t j = 0; j < static_cast<int32_t>(data.m_positionCount); j++) {
-            vertex->position = data.m_positions[j];
-            vertex->normal = normal;
+            vertex->p = data.m_positions[j];
+            vertex->n = normal;
             vertex++;
         }
     }

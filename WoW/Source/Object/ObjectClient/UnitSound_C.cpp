@@ -37,7 +37,7 @@ static const float s_attachmentHeights[MODEL_ATTACHMENT_ID::NUM_ATTACH_SLOTS] = 
 static float s_emoteSoundHeight = 2.0f;
 
 // INLINED
-inline DEATTHUDSOUNDINFO::DEATTHUDSOUNDINFO() : soundEntryId(0), soundEntryIdWater(0) {
+inline DEATTHUDSOUNDINFO::DEATTHUDSOUNDINFO() : landSound(0), waterSound(0) {
 }
 
 // VERIFY: 1674f405 manual
@@ -54,8 +54,8 @@ static void UnitSoundLoadDeathThuds() {
         DeathThudLookupsRec* rec = i >= 0 && i < g_deathThudLookupsDB.GetNumRecords() ? &g_deathThudLookupsDB.m_records[i] : nullptr;
 
         if (static_cast<uint32_t>(rec->m_sizeClass) < 5 && rec->m_terrainTypeSoundID <= maxSoundId) {
-            s_deathThudSounds[rec->m_sizeClass].m_data[rec->m_terrainTypeSoundID].soundEntryId = rec->m_soundEntryID;
-            s_deathThudSounds[rec->m_sizeClass].m_data[rec->m_terrainTypeSoundID].soundEntryIdWater = rec->m_soundEntryIdwater;
+            s_deathThudSounds[rec->m_sizeClass].m_data[rec->m_terrainTypeSoundID].landSound = rec->m_soundEntryID;
+            s_deathThudSounds[rec->m_sizeClass].m_data[rec->m_terrainTypeSoundID].waterSound = rec->m_soundEntryIdwater;
         }
     }
 }
@@ -199,7 +199,7 @@ void CGUnit_C::PlayDeathThud() {
     }
 
     DEATTHUDSOUNDINFO* info = &s_deathThudSounds[size].m_data[terrainType->m_soundID];
-    int32_t soundKitId = inLiquid ? info->soundEntryIdWater : info->soundEntryId;
+    int32_t soundKitId = inLiquid ? info->waterSound : info->landSound;
 
     if (!soundKitId) {
         int32_t defaults[5] = { 907, 912, 917, 922, 927 };

@@ -23,8 +23,8 @@ class CGSimpleHealthBar : public CSimpleStatusBar {
 
     static void operator delete(void* ptr);
 
-    /* 02C8 */ WOWGUID m_guid;
-    /* 02D0 */ uint32_t m_autoColor;
+    /* 02C8 */ WOWGUID m_unitGUID;
+    /* 02D0 */ uint32_t m_scaleColor;
 
     ~CGSimpleHealthBar() override;
     void SetValue(float value) override;

@@ -15,7 +15,7 @@ class CGxuLightLink {
     public:
     /* 0000 */ CGxuLight* m_light;
     /* 0004 */ CLightList* m_list;
-    /* 0008 */ float m_intensity;
+    /* 0008 */ float m_fitness;
     /* 000C */ TSLink<CGxuLightLink> m_lightLink;
     /* 0014 */ TSLink<CGxuLightLink> m_listLink;
 

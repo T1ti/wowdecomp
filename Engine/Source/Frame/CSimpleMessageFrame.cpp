@@ -48,7 +48,7 @@ int32_t CSimpleMessageFrame::GetObjectType() {
 // OFFSET: 0x00967DB0
 void CSimpleMessageFrame::SetTimeVisible(float seconds) {
     for (uint32_t i = 0; i < this->m_rows; i++) {
-        CSimpleMessageFrameLineNode* node = this->m_lines[i].node;
+        CSimpleMessageFrameLineNode* node = this->m_lines[i].stringNode;
 
         if (node->timeLeft != 0.0f) {
             node->timeLeft = seconds;
@@ -62,7 +62,7 @@ void CSimpleMessageFrame::SetTimeVisible(float seconds) {
 // OFFSET: 0x00967E00
 void CSimpleMessageFrame::SetFadeDuration(float duration) {
     for (uint32_t i = 0; i < this->m_rows; i++) {
-        CSimpleMessageFrameLineNode* node = this->m_lines[i].node;
+        CSimpleMessageFrameLineNode* node = this->m_lines[i].stringNode;
 
         if (node->fadeLeft != 0.0f) {
             node->fadeLeft = duration;
@@ -102,18 +102,18 @@ void CSimpleMessageFrame::ShowLineNode(CSimpleMessageFrameLineNode* node, float 
 // VERIFY: 043a2fa3 manual
 // OFFSET: 0x00967FE0
 void CSimpleMessageFrame::ScrollMessages(uint32_t index) {
-    CSimpleMessageFrameLineNode* last = this->m_lines[this->m_rows - 1].node;
+    CSimpleMessageFrameLineNode* last = this->m_lines[this->m_rows - 1].stringNode;
     uint32_t i = this->m_rows - 1;
 
     for (; i > index; i--) {
-        this->m_lines[i].node = this->m_lines[i - 1].node;
+        this->m_lines[i].stringNode = this->m_lines[i - 1].stringNode;
         CSimpleMessageFrameLine& line = this->m_lines[i];
-        line.node->string->SetPoint(FRAMEPOINT_TOPLEFT, this, FRAMEPOINT_TOPLEFT, line.offsetX, -line.offsetY, 1);
+        line.stringNode->string->SetPoint(FRAMEPOINT_TOPLEFT, this, FRAMEPOINT_TOPLEFT, line.offsetX, -line.offsetY, 1);
     }
 
-    this->m_lines[i].node = last;
+    this->m_lines[i].stringNode = last;
     CSimpleMessageFrameLine& line = this->m_lines[i];
-    line.node->string->SetPoint(FRAMEPOINT_TOPLEFT, this, FRAMEPOINT_TOPLEFT, line.offsetX, -line.offsetY, 1);
+    line.stringNode->string->SetPoint(FRAMEPOINT_TOPLEFT, this, FRAMEPOINT_TOPLEFT, line.offsetX, -line.offsetY, 1);
 
     this->HideLineNode(last);
 }
@@ -149,24 +149,24 @@ CSimpleMessageFrameLineNode::~CSimpleMessageFrameLineNode() {
 
 // INLINED
 CSimpleMessageFrameLine::CSimpleMessageFrameLine() {
-    this->node = new (SMemAlloc(sizeof(CSimpleMessageFrameLineNode), __FILE__, __LINE__, 0)) CSimpleMessageFrameLineNode();
-    this->node->m_refcnt++;
+    this->stringNode = new (SMemAlloc(sizeof(CSimpleMessageFrameLineNode), __FILE__, __LINE__, 0)) CSimpleMessageFrameLineNode();
+    this->stringNode->m_refcnt++;
     this->offsetX = 0.0f;
     this->offsetY = 0.0f;
 }
 
 // INLINED
 CSimpleMessageFrameLine::CSimpleMessageFrameLine(const CSimpleMessageFrameLine& source) {
-    this->node = source.node;
-    this->node->m_refcnt++;
+    this->stringNode = source.stringNode;
+    this->stringNode->m_refcnt++;
     this->offsetX = source.offsetX;
     this->offsetY = source.offsetY;
 }
 
 // INLINED
 CSimpleMessageFrameLine::~CSimpleMessageFrameLine() {
-    if (--this->node->m_refcnt == 0) {
-        this->node->DeleteSelf();
+    if (--this->stringNode->m_refcnt == 0) {
+        this->stringNode->DeleteSelf();
     }
 }
 
@@ -184,7 +184,7 @@ void CSimpleMessageFrame::AddPendingMessage(const char* text, const CImVector& c
 
     this->ScrollMessages(0);
 
-    CSimpleMessageFrameLineNode* node = this->m_lines[0].node;
+    CSimpleMessageFrameLineNode* node = this->m_lines[0].stringNode;
     node->color = color;
     node->string->SetText(text, 1);
     node->string->SetVertexColor(color);
@@ -306,7 +306,7 @@ void CSimpleMessageFrame::UpdateRect() {
     }
 
     for (uint32_t i = this->m_rows; i < this->m_lines.Count(); i++) {
-        this->HideLineNode(this->m_lines[i].node);
+        this->HideLineNode(this->m_lines[i].stringNode);
     }
 
     this->m_lines.SetCount(this->m_rows);
@@ -332,11 +332,11 @@ void CSimpleMessageFrame::UpdateRect() {
     for (; i < this->m_rows; i += step) {
         CSimpleMessageFrameLine& line = this->m_lines[i];
 
-        if (line.node && line.node->string) {
-            CSimpleFontString* string = line.node->string;
+        if (line.stringNode && line.stringNode->string) {
+            CSimpleFontString* string = line.stringNode->string;
             line.offsetX = offsetX / this->m_layoutScale;
             this->m_lines[i].offsetY = offsetY / this->m_layoutScale;
-            string->SetFrame(this, 2, this->m_lines[i].node->isVisible);
+            string->SetFrame(this, 2, this->m_lines[i].stringNode->isVisible);
             string->SetWidth(width);
             string->SetPoint(FRAMEPOINT_TOPLEFT, this, FRAMEPOINT_TOPLEFT, this->m_lines[i].offsetX, -this->m_lines[i].offsetY, 1);
             string->SetFontObject(this->m_font);
@@ -377,7 +377,7 @@ void CSimpleMessageFrame::OnLayerUpdate(float elapsedSec) {
     }
 
     for (uint32_t i = 0; i < this->m_rows; i++) {
-        CSimpleMessageFrameLineNode* node = this->m_lines[i].node;
+        CSimpleMessageFrameLineNode* node = this->m_lines[i].stringNode;
 
         if (node->timeLeft != 0.0f) {
             node->timeLeft -= elapsedSec;
@@ -430,7 +430,7 @@ void CSimpleMessageFrame::SetInsertMode(SimpleMessageFrameInsertMode mode) {
 // OFFSET: 0x00968CD0
 void CSimpleMessageFrame::Clear() {
     for (uint32_t i = 0; i < this->m_rows; i++) {
-        this->HideLineNode(this->m_lines[i].node);
+        this->HideLineNode(this->m_lines[i].stringNode);
     }
 
     this->ClearPending();

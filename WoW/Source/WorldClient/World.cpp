@@ -3523,16 +3523,16 @@ void CWorldScene::RenderOccluders() {
     while (occluder) {
         CWorldOccluder* next = CWorldScene::sortTable.visOccluderList.Next(occluder);
 
-        vertex[0].position = occluder->m_points[0];
-        vertex[0].normal = normal0;
-        vertex[1].position = occluder->m_points[1];
-        vertex[1].normal = normal1;
-        vertex[2].position = occluder->m_points[0];
-        vertex[2].position.z = occluder->m_points[0].z - 100.0f;
-        vertex[2].normal = normal2;
-        vertex[3].position = occluder->m_points[1];
-        vertex[3].position.z = occluder->m_points[1].z - 100.0f;
-        vertex[3].normal = normal3;
+        vertex[0].p = occluder->m_points[0];
+        vertex[0].n = normal0;
+        vertex[1].p = occluder->m_points[1];
+        vertex[1].n = normal1;
+        vertex[2].p = occluder->m_points[0];
+        vertex[2].p.z = occluder->m_points[0].z - 100.0f;
+        vertex[2].n = normal2;
+        vertex[3].p = occluder->m_points[1];
+        vertex[3].p.z = occluder->m_points[1].z - 100.0f;
+        vertex[3].n = normal3;
         vertex += 4;
 
         occluder->Recycle();
@@ -4422,9 +4422,9 @@ void World::AddAaBoxFacets(CAaBox* box, FacetData* facets) {
     CFacet facet(0.0f);
     for (int32_t i = 0; i < 36; i += 3) {
         facet.plane = plane[i / 6];
-        facet.v[0] = corner[s_boxTriIndex[i]];
-        facet.v[1] = corner[s_boxTriIndex[i + 1]];
-        facet.v[2] = corner[s_boxTriIndex[i + 2]];
+        facet.vertices[0] = corner[s_boxTriIndex[i]];
+        facet.vertices[1] = corner[s_boxTriIndex[i + 1]];
+        facet.vertices[2] = corner[s_boxTriIndex[i + 2]];
         facets->facets.Add(1, &facet);
     }
 
@@ -4718,9 +4718,9 @@ uint32_t World::TriDataToFacetData(void* unused, FacetData* facets, WOWGUID guid
             facet->plane.n.x = m.c0 * nz + m.b0 * ny + m.a0 * nx;
             facet->plane.n.y = m.c1 * nz + m.b1 * ny + m.a1 * nx;
             facet->plane.n.z = nx * m.a2 + (ny * m.b2 + nz * m.c2);
-            facet->v[0] = a * m;
-            facet->v[1] = b1 * m;
-            facet->v[2] = c * m;
+            facet->vertices[0] = a * m;
+            facet->vertices[1] = b1 * m;
+            facet->vertices[2] = c * m;
             float lengthSq = facet->plane.n.z * facet->plane.n.z + facet->plane.n.y * facet->plane.n.y + facet->plane.n.x * facet->plane.n.x;
 
             if (lengthSq == 0.0f) {
@@ -4735,7 +4735,7 @@ uint32_t World::TriDataToFacetData(void* unused, FacetData* facets, WOWGUID guid
                 facet->plane.n.z *= scale;
             }
 
-            facet->plane.d = -(facet->v[0].z * facet->plane.n.z + facet->v[0].y * facet->plane.n.y + facet->v[0].x * facet->plane.n.x);
+            facet->plane.d = -(facet->vertices[0].z * facet->plane.n.z + facet->vertices[0].y * facet->plane.n.y + facet->vertices[0].x * facet->plane.n.x);
         }
     }
 

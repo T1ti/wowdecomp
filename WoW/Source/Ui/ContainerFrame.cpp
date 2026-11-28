@@ -85,7 +85,7 @@ void CGContainerInfo::LeaveWorld() {
         int32_t count = container->GetBag()->m_numSlots;
 
         for (int32_t j = 0; j < count; j++) {
-            ClntObjMgrUnsetObjMirrorHandler(CGContainerInfo::m_containers[i], ID_CONTAINER, offsetof(CGContainerData, m_containerFieldSlot1) + j * sizeof(WOWGUID), UpdateContainerContents, nullptr);
+            ClntObjMgrUnsetObjMirrorHandler(CGContainerInfo::m_containers[i], ID_CONTAINER, offsetof(CGContainerData, m_slots) + j * sizeof(WOWGUID), UpdateContainerContents, nullptr);
         }
     }
 
@@ -269,7 +269,7 @@ int32_t UpdateContainerContents(WOWGUID guid, uint32_t fieldOffset, uint32_t fie
         return 1;
     }
 
-    uint32_t slot = (fieldOffset - offsetof(CGContainerData, m_containerFieldSlot1)) / sizeof(WOWGUID);
+    uint32_t slot = (fieldOffset - offsetof(CGContainerData, m_slots)) / sizeof(WOWGUID);
     CGBag_C* bag = container->GetBag();
     WOWGUID newGuid = WOWGUID{ bag->GetItemGuid(slot) };
     const WOWGUID& oldGuid = *static_cast<const WOWGUID*>(oldValue);
@@ -395,7 +395,7 @@ void CGContainerInfo::UpdateContainers() {
                 int32_t count = old->GetBag()->m_numSlots;
 
                 for (int32_t j = 0; j < count; j++) {
-                    ClntObjMgrUnsetObjMirrorHandler(CGContainerInfo::m_containers[i], ID_CONTAINER, offsetof(CGContainerData, m_containerFieldSlot1) + j * sizeof(WOWGUID), UpdateContainerContents, nullptr);
+                    ClntObjMgrUnsetObjMirrorHandler(CGContainerInfo::m_containers[i], ID_CONTAINER, offsetof(CGContainerData, m_slots) + j * sizeof(WOWGUID), UpdateContainerContents, nullptr);
                 }
             }
 
@@ -411,7 +411,7 @@ void CGContainerInfo::UpdateContainers() {
                 int32_t count = container->GetBag()->m_numSlots;
 
                 for (int32_t j = 0; j < count; j++) {
-                    ClntObjMgrSetObjMirrorHandler(guid, ID_CONTAINER, offsetof(CGContainerData, m_containerFieldSlot1) + j * sizeof(WOWGUID), sizeof(WOWGUID), UpdateContainerContents, nullptr, HANDLER_PRIORITY_NORMAL, 1);
+                    ClntObjMgrSetObjMirrorHandler(guid, ID_CONTAINER, offsetof(CGContainerData, m_slots) + j * sizeof(WOWGUID), sizeof(WOWGUID), UpdateContainerContents, nullptr, HANDLER_PRIORITY_NORMAL, 1);
                 }
             }
 

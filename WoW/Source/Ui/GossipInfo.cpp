@@ -181,7 +181,7 @@ void CGGossipInfo::SetGossipText(int32_t textId) {
         emotes.m_count = emoteCount;
 
         for (uint32_t i = 0; i < emoteCount; i++) {
-            emotes.m_nodes[i].emote = emoteIds[i];
+            emotes.m_nodes[i].emoteID = emoteIds[i];
             emotes.m_nodes[i].delay = text->m_emoteDelay[index][i];
         }
 

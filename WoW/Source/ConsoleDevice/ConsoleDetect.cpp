@@ -97,7 +97,7 @@ static void SetVideoIdx(Hardware& hardware) {
         const VideoHardwareRec* rec = i < 0 || i >= g_videoHardwareDB.GetNumRecords() ? nullptr : &g_videoHardwareDB.m_records[i];
 
         if (hardware.videoDevice.vendorID == rec->m_vendorID && hardware.videoDevice.deviceID == rec->m_deviceID) {
-            hardware.videoID = rec->m_id;
+            hardware.videoIdx = rec->m_id;
             return;
         }
     }
@@ -131,7 +131,7 @@ void ConsoleDetectSaveHardware(const Hardware& hardware, bool& changed) {
     }
 
     if (!SRegLoadValue("World of Warcraft\\Client", s_hwRegNames[2], 0, &videoID)) {
-        videoID = hardware.videoID;
+        videoID = hardware.videoIdx;
     }
 
     if (!SRegLoadValue("World of Warcraft\\Client", s_hwRegNames[3], 0, &soundIdx)) {
@@ -140,7 +140,7 @@ void ConsoleDetectSaveHardware(const Hardware& hardware, bool& changed) {
 
     bool genericVideo = videoID == 1 || videoID == 168 || videoID == 169 || videoID == 170;
 
-    if (hardware.cpuIdx == cpuIdx && hardware.memIdx == memIdx && (genericVideo || hardware.videoID == videoID) && hardware.soundIdx == soundIdx) {
+    if (hardware.cpuIdx == cpuIdx && hardware.memIdx == memIdx && (genericVideo || hardware.videoIdx == videoID) && hardware.soundIdx == soundIdx) {
         changed = false;
     } else {
         Startup_StringsRec* titleRec = g_startup_StringsDB.GetRecord(MSG_TITLE_WOW);
@@ -153,7 +153,7 @@ void ConsoleDetectSaveHardware(const Hardware& hardware, bool& changed) {
 
     SRegSaveValue("World of Warcraft\\Client", s_hwRegNames[0], 0, hardware.cpuIdx);
     SRegSaveValue("World of Warcraft\\Client", s_hwRegNames[1], 0, hardware.memIdx);
-    SRegSaveValue("World of Warcraft\\Client", s_hwRegNames[2], 0, hardware.videoID);
+    SRegSaveValue("World of Warcraft\\Client", s_hwRegNames[2], 0, hardware.videoIdx);
     SRegSaveValue("World of Warcraft\\Client", s_hwRegNames[3], 0, hardware.soundIdx);
 }
 
@@ -168,27 +168,27 @@ void ConsoleDetectDetectHardware(Hardware& hardware, bool& changed) {
 
     hardware.cpuIdx = static_cast<int64_t>(OsGetProcessorTicksPerSecond()) * 0.000001f > 1500.0f;
     hardware.memIdx = 0;
-    hardware.videoID = 0;
+    hardware.videoIdx = 0;
 
     if (GxAdapterID(hardware.videoDevice.vendorID, hardware.videoDevice.deviceID, hardware.videoDevice.driverVersionHi, hardware.videoDevice.driverVersionLo)) {
         SetVideoIdx(hardware);
     }
 
-    if (!hardware.videoID) {
+    if (!hardware.videoIdx) {
         hardware.videoDevice.vendorID = 0xFFFF;
 
         if (GxAdapterInfer(hardware.videoDevice.deviceID)) {
             SetVideoIdx(hardware);
         }
 
-        if (!hardware.videoID) {
+        if (!hardware.videoIdx) {
             ShowFatalMessageBox(MSG_GX_NO_DEVICE, "Failed to find a suitable display device.  Exiting program.");
         }
     }
 
     hardware.soundIdx = 0;
     hardware.cpuHw = &s_cpuHwSettings[hardware.cpuIdx];
-    hardware.videoHw = g_videoHardwareDB.GetRecord(hardware.videoID);
+    hardware.videoHw = g_videoHardwareDB.GetRecord(hardware.videoIdx);
     hardware.soundHw = &s_soundHwSettings;
 
     ConsoleDetectSaveHardware(hardware, changed);
@@ -197,7 +197,7 @@ void ConsoleDetectDetectHardware(Hardware& hardware, bool& changed) {
     GxLog("ConsoleDetectDetectHardware():");
     SStrPrintf(line, sizeof(line), "\tcpuIdx: %d", hardware.cpuIdx);
     GxLog(line);
-    SStrPrintf(line, sizeof(line), "\tvideoID: %d", hardware.videoID);
+    SStrPrintf(line, sizeof(line), "\tvideoID: %d", hardware.videoIdx);
     GxLog(line);
     SStrPrintf(line, sizeof(line), "\tsoundIdx: %d", hardware.soundIdx);
     GxLog(line);

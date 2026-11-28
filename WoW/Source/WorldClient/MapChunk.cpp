@@ -388,12 +388,12 @@ void CMapChunk::CreateVerticesWorld(CGxVertexPN* v, const C3Vector& offset) {
 
     for (int32_t row = 0; row < TERRAIN_VERTICES_PER_CHUNK_AXIS; row++) {
         for (int32_t col = 0; col < TERRAIN_VERTICES_PER_CHUNK_AXIS; col++) {
-            v->position.x = rows[row];
-            v->position.y = cols[col];
-            v->position.z = this->topLeftCoords.z + height[col];
-            v->normal.x = normals[3 * col + 0] * 0.0078740157f;
-            v->normal.y = normals[3 * col + 1] * 0.0078740157f;
-            v->normal.z = normals[3 * col + 2] * 0.0078740157f;
+            v->p.x = rows[row];
+            v->p.y = cols[col];
+            v->p.z = this->topLeftCoords.z + height[col];
+            v->n.x = normals[3 * col + 0] * 0.0078740157f;
+            v->n.y = normals[3 * col + 1] * 0.0078740157f;
+            v->n.z = normals[3 * col + 2] * 0.0078740157f;
             v++;
         }
 
@@ -402,12 +402,12 @@ void CMapChunk::CreateVerticesWorld(CGxVertexPN* v, const C3Vector& offset) {
 
         if (row < TERRAIN_TILES_PER_CHUNK_AXIS) {
             for (int32_t col = 0; col < TERRAIN_TILES_PER_CHUNK_AXIS; col++) {
-                v->position.x = rows[row] - HALF_SMOLTILE_SIZE;
-                v->position.y = cols[col] - HALF_SMOLTILE_SIZE;
-                v->position.z = this->topLeftCoords.z + height[col];
-                v->normal.x = normals[3 * col + 0] * 0.0078740157f;
-                v->normal.y = normals[3 * col + 1] * 0.0078740157f;
-                v->normal.z = normals[3 * col + 2] * 0.0078740157f;
+                v->p.x = rows[row] - HALF_SMOLTILE_SIZE;
+                v->p.y = cols[col] - HALF_SMOLTILE_SIZE;
+                v->p.z = this->topLeftCoords.z + height[col];
+                v->n.x = normals[3 * col + 0] * 0.0078740157f;
+                v->n.y = normals[3 * col + 1] * 0.0078740157f;
+                v->n.z = normals[3 * col + 2] * 0.0078740157f;
                 v++;
             }
 
@@ -520,12 +520,12 @@ void CMapChunk::CreateVerticesLocal(CGxVertexPN* v) {
         const float outerX = (float)row * stepY;
 
         for (int col = 0; col < TERRAIN_VERTICES_PER_CHUNK_AXIS; col++) {
-            v->position.x = outerX;
-            v->position.y = (float)col * stepX;
-            v->position.z = height[col];
-            v->normal.x = normals[col * 3 + 0] * 0.0078740157f;
-            v->normal.y = normals[col * 3 + 1] * 0.0078740157f;
-            v->normal.z = normals[col * 3 + 2] * 0.0078740157f;
+            v->p.x = outerX;
+            v->p.y = (float)col * stepX;
+            v->p.z = height[col];
+            v->n.x = normals[col * 3 + 0] * 0.0078740157f;
+            v->n.y = normals[col * 3 + 1] * 0.0078740157f;
+            v->n.z = normals[col * 3 + 2] * 0.0078740157f;
             v++;
         }
 
@@ -536,12 +536,12 @@ void CMapChunk::CreateVerticesLocal(CGxVertexPN* v) {
             const float innerX = (float)row * stepX + 0.5f * stepY;
 
             for (int col = 0; col < TERRAIN_TILES_PER_CHUNK_AXIS; col++) {
-                v->position.x = innerX;
-                v->position.y = (float)col * stepY + halfStepX;
-                v->position.z = height[col];
-                v->normal.x = normals[col * 3 + 0] * 0.0078740157f;
-                v->normal.y = normals[col * 3 + 1] * 0.0078740157f;
-                v->normal.z = normals[col * 3 + 2] * 0.0078740157f;
+                v->p.x = innerX;
+                v->p.y = (float)col * stepY + halfStepX;
+                v->p.z = height[col];
+                v->n.x = normals[col * 3 + 0] * 0.0078740157f;
+                v->n.y = normals[col * 3 + 1] * 0.0078740157f;
+                v->n.z = normals[col * 3 + 2] * 0.0078740157f;
                 v++;
             }
 
@@ -1518,10 +1518,10 @@ void CMapChunk::Intersect(CiRect* rect, CAaBox* box, TSGrowableArray<CFacet>* fa
                     }
 
                     CFacet facet(0.0f);
-                    facet.v[0] = this->topLeftCoords + vertices[indices[0]];
-                    facet.v[1] = this->topLeftCoords + vertices[indices[1]];
-                    facet.v[2] = this->topLeftCoords + vertices[indices[2]];
-                    facet.plane.From3Pos(facet.v[0], facet.v[1], facet.v[2]);
+                    facet.vertices[0] = this->topLeftCoords + vertices[indices[0]];
+                    facet.vertices[1] = this->topLeftCoords + vertices[indices[1]];
+                    facet.vertices[2] = this->topLeftCoords + vertices[indices[2]];
+                    facet.plane.From3Pos(facet.vertices[0], facet.vertices[1], facet.vertices[2]);
                     CImVector color;
                     *reinterpret_cast<uint32_t*>(&color) = 0x80FF0000;
                     CMap::TestQueryAdd(facet, color, nullptr);
@@ -1529,13 +1529,13 @@ void CMapChunk::Intersect(CiRect* rect, CAaBox* box, TSGrowableArray<CFacet>* fa
                 }
 
                 CFacet* facet = facets->New();
-                facet->v[0] = vertices[indices[0]] + this->topLeftCoords;
-                facet->v[1] = vertices[indices[1]] + this->topLeftCoords;
-                facet->v[2] = vertices[indices[2]] + this->topLeftCoords;
+                facet->vertices[0] = vertices[indices[0]] + this->topLeftCoords;
+                facet->vertices[1] = vertices[indices[1]] + this->topLeftCoords;
+                facet->vertices[2] = vertices[indices[2]] + this->topLeftCoords;
 
                 if (CMap::s_useSSE) {
-                    C3Vector e1 = facet->v[1] - facet->v[0];
-                    C3Vector e2 = facet->v[2] - facet->v[0];
+                    C3Vector e1 = facet->vertices[1] - facet->vertices[0];
+                    C3Vector e2 = facet->vertices[2] - facet->vertices[0];
                     facet->plane.n.x = e1.y * e2.z - e1.z * e2.y;
                     facet->plane.n.y = e1.z * e2.x - e2.z * e1.x;
                     facet->plane.n.z = e2.y * e1.x - e2.x * e1.y;
@@ -1543,9 +1543,9 @@ void CMapChunk::Intersect(CiRect* rect, CAaBox* box, TSGrowableArray<CFacet>* fa
                     facet->plane.n.x *= scale;
                     facet->plane.n.y *= scale;
                     facet->plane.n.z *= scale;
-                    facet->plane.d = -(facet->plane.n.z * facet->v[0].z + facet->plane.n.y * facet->v[0].y + facet->plane.n.x * facet->v[0].x);
+                    facet->plane.d = -(facet->plane.n.z * facet->vertices[0].z + facet->plane.n.y * facet->vertices[0].y + facet->plane.n.x * facet->vertices[0].x);
                 } else {
-                    facet->plane.From3Pos(facet->v[0], facet->v[1], facet->v[2]);
+                    facet->plane.From3Pos(facet->vertices[0], facet->vertices[1], facet->vertices[2]);
                 }
 
                 if (CWorld::enables & Enables::Enable_CollisionDebug) {
@@ -1593,13 +1593,13 @@ void CMapChunk::Intersect(CiRect* rect, const CFrustum* frustum, TSGrowableArray
                 }
 
                 CFacet* facet = facets->New();
-                facet->v[0] = vertices[indices[0]] + this->topLeftCoords;
-                facet->v[1] = vertices[indices[1]] + this->topLeftCoords;
-                facet->v[2] = vertices[indices[2]] + this->topLeftCoords;
+                facet->vertices[0] = vertices[indices[0]] + this->topLeftCoords;
+                facet->vertices[1] = vertices[indices[1]] + this->topLeftCoords;
+                facet->vertices[2] = vertices[indices[2]] + this->topLeftCoords;
 
                 if (CMap::s_useSSE) {
-                    C3Vector e1 = facet->v[1] - facet->v[0];
-                    C3Vector e2 = facet->v[2] - facet->v[0];
+                    C3Vector e1 = facet->vertices[1] - facet->vertices[0];
+                    C3Vector e2 = facet->vertices[2] - facet->vertices[0];
                     facet->plane.n.x = e1.y * e2.z - e1.z * e2.y;
                     facet->plane.n.y = e1.z * e2.x - e2.z * e1.x;
                     facet->plane.n.z = e2.y * e1.x - e2.x * e1.y;
@@ -1607,9 +1607,9 @@ void CMapChunk::Intersect(CiRect* rect, const CFrustum* frustum, TSGrowableArray
                     facet->plane.n.x *= scale;
                     facet->plane.n.y *= scale;
                     facet->plane.n.z *= scale;
-                    facet->plane.d = -(facet->plane.n.z * facet->v[0].z + facet->plane.n.y * facet->v[0].y + facet->plane.n.x * facet->v[0].x);
+                    facet->plane.d = -(facet->plane.n.z * facet->vertices[0].z + facet->plane.n.y * facet->vertices[0].y + facet->plane.n.x * facet->vertices[0].x);
                 } else {
-                    facet->plane.From3Pos(facet->v[0], facet->v[1], facet->v[2]);
+                    facet->plane.From3Pos(facet->vertices[0], facet->vertices[1], facet->vertices[2]);
                 }
             }
         }

@@ -3932,13 +3932,13 @@ static int32_t CollideWithWorld(CWFrustum& frustum, uint32_t flags, float& hit) 
         CFacet& facet = s_facets.facets.m_data[i];
 
         for (uint32_t j = 0; j < 3; j++) {
-            facet.v[j] = (facet.v[j] - frustum.corners[0]) * xform;
+            facet.vertices[j] = (facet.vertices[j] - frustum.corners[0]) * xform;
         }
 
         C3Vector** clipped;
         uint32_t count;
 
-        if (World::NDCClip(facet.v, 3, &clipped, &count)) {
+        if (World::NDCClip(facet.vertices, 3, &clipped, &count)) {
             result = 1;
 
             for (uint32_t j = 0; j < count; j++) {

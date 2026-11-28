@@ -1522,16 +1522,16 @@ CFacet* CMap::BuildImpassableFacets(World::FacetData* facets, C3Vector* up, C3Ve
     CFacet* facet = facets->facets.New();
     facet->plane.n = *normal;
     facet->plane.d = d;
-    facet->v[0] = *origin;
-    facet->v[1] = { origin->x + edge->x, origin->y + edge->y, origin->z + edge->z };
-    facet->v[2] = { origin->x + edge->x + up->x, origin->y + edge->y + up->y, origin->z + edge->z + up->z };
+    facet->vertices[0] = *origin;
+    facet->vertices[1] = { origin->x + edge->x, origin->y + edge->y, origin->z + edge->z };
+    facet->vertices[2] = { origin->x + edge->x + up->x, origin->y + edge->y + up->y, origin->z + edge->z + up->z };
 
     facet = facets->facets.New();
     facet->plane.n = *normal;
     facet->plane.d = d;
-    facet->v[0] = *origin;
-    facet->v[1] = { origin->x + edge->x + up->x, origin->y + edge->y + up->y, origin->z + edge->z + up->z };
-    facet->v[2] = { origin->x + up->x, origin->y + up->y, origin->z + up->z };
+    facet->vertices[0] = *origin;
+    facet->vertices[1] = { origin->x + edge->x + up->x, origin->y + edge->y + up->y, origin->z + edge->z + up->z };
+    facet->vertices[2] = { origin->x + up->x, origin->y + up->y, origin->z + up->z };
 
     return facet;
 }
@@ -1601,7 +1601,7 @@ void CMap::TestQueryAdd(const CFacet& facet, CImVector color, const C44Matrix* m
 
     for (uint32_t i = 0; i < 3; i++) {
         CGxVertexPC* vertex = CMap::debugVertexArray.New();
-        vertex->p = facet.v[i] * *mat;
+        vertex->p = facet.vertices[i] * *mat;
         vertex->c = color;
     }
 
@@ -2679,9 +2679,9 @@ CMapDoodadDef* CMap::CreateDoodadDef(const char* fileName, SMDoodadDef* def, C3V
     CMap::doodadDefHash.Insert(doodadDef, def->uniqueId, insertKey);
     CMap::doodadDefList.LinkToTail(doodadDef);
 
-    doodadDef->position.x = -def->position.z;
-    doodadDef->position.y = -def->position.x;
-    doodadDef->position.z = def->position.y;
+    doodadDef->position.x = -def->pos.z;
+    doodadDef->position.y = -def->pos.x;
+    doodadDef->position.z = def->pos.y;
     doodadDef->position.x = doodadDef->position.x + center->x;
     doodadDef->position.y = center->y + doodadDef->position.y;
     doodadDef->position.z = center->z + doodadDef->position.z;
@@ -2699,9 +2699,9 @@ CMapDoodadDef* CMap::CreateDoodadDef(const char* fileName, SMDoodadDef* def, C3V
 
     doodadDef->model = nullptr;
 
-    float rotX = def->rotation.z * DEG_TO_RAD;
-    float rotY = def->rotation.x * DEG_TO_RAD;
-    float rotZ = DEG_TO_RAD * def->rotation.y;
+    float rotX = def->rot.z * DEG_TO_RAD;
+    float rotY = def->rot.x * DEG_TO_RAD;
+    float rotZ = DEG_TO_RAD * def->rot.y;
 
     doodadDef->mat = C44Matrix();
     doodadDef->mat.d0 = doodadDef->position.x;
@@ -2777,7 +2777,7 @@ CMapDoodadDef* CMap::CreateDoodadDef(uint32_t doodadRef, SMODoodadDef* def, char
     CMap::doodadDefHash.Insert(doodadDef, doodadRef, hashKey);
     CMap::doodadDefList.LinkToTail(doodadDef);
 
-    doodadDef->position = def->position;
+    doodadDef->position = def->pos;
     doodadDef->position *= *mat;
     doodadDef->scale = def->scale;
     doodadDef->sphere.c = doodadDef->position;
@@ -2793,8 +2793,8 @@ CMapDoodadDef* CMap::CreateDoodadDef(uint32_t doodadRef, SMODoodadDef* def, char
 
     doodadDef->model = nullptr;
     doodadDef->mat = C44Matrix();
-    doodadDef->mat.Translate(def->position);
-    doodadDef->mat.Rotate(def->orientation);
+    doodadDef->mat.Translate(def->pos);
+    doodadDef->mat.Rotate(def->rot);
     doodadDef->mat.Scale(doodadDef->scale);
     doodadDef->lMat = doodadDef->mat;
     doodadDef->mat *= *mat;
@@ -2834,16 +2834,16 @@ CMapObjDef* CMap::CreateMapObjDef(char* fileName, SMMapObjDef* mapObjectDef, C3V
         CMap::mapObjDefHash.Insert(mapObjDef, mapObjectDef->uniqueId, CMap::s_mapObjDefHashKey);
     }
 
-    mapObjDef->position.x = -mapObjectDef->position.z;
-    mapObjDef->position.y = -mapObjectDef->position.x;
-    mapObjDef->position.z = mapObjectDef->position.y;
+    mapObjDef->position.x = -mapObjectDef->pos.z;
+    mapObjDef->position.y = -mapObjectDef->pos.x;
+    mapObjDef->position.z = mapObjectDef->pos.y;
     mapObjDef->position.x = center->x + mapObjDef->position.x;
     mapObjDef->position.y = mapObjDef->position.y + center->y;
     mapObjDef->position.z = center->z + mapObjDef->position.z;
 
-    float rotX = mapObjectDef->rotation.z * DEG_TO_RAD;
-    float rotY = mapObjectDef->rotation.x * DEG_TO_RAD;
-    float rotZ = DEG_TO_RAD * mapObjectDef->rotation.y;
+    float rotX = mapObjectDef->rot.z * DEG_TO_RAD;
+    float rotY = mapObjectDef->rot.x * DEG_TO_RAD;
+    float rotZ = DEG_TO_RAD * mapObjectDef->rot.y;
 
     mapObjDef->flags = MAPOBJ_FLAG_NONE;
     mapObjDef->nameId = mapObjectDef->nameId;
@@ -3015,13 +3015,13 @@ void CMap::LoadWdt() {
             mapObjDef = CMap::AllocMapObjDef();
             CMap::mapObjDefHash.Insert(mapObjDef, def.uniqueId, CMap::s_mapObjDefHashKey);
 
-            mapObjDef->position.x = -def.position.z;
-            mapObjDef->position.y = -def.position.x;
-            mapObjDef->position.z = def.position.y;
+            mapObjDef->position.x = -def.pos.z;
+            mapObjDef->position.y = -def.pos.x;
+            mapObjDef->position.z = def.pos.y;
 
-            float rotX = def.rotation.z * DEG_TO_RAD;
-            float rotY = def.rotation.x * DEG_TO_RAD;
-            float rotZ = DEG_TO_RAD * def.rotation.y;
+            float rotX = def.rot.z * DEG_TO_RAD;
+            float rotY = def.rot.x * DEG_TO_RAD;
+            float rotZ = DEG_TO_RAD * def.rot.y;
 
             mapObjDef->flags = MAPOBJ_FLAG_NONE;
             mapObjDef->nameId = def.nameId;
@@ -4682,9 +4682,9 @@ bool CMap::CreateFlightBoundsFacets(int32_t areaX, int32_t areaY, CAaBox* box, W
         C3Vector v2(s_flightBoundsOffsets[i2][0] + area->topLeft2.x, s_flightBoundsOffsets[i2][1] + area->topLeft2.y, static_cast<float>(heights[i2]));
         CFacet* facet = facets->facets.New();
         facet->plane.From3Pos(v0, v1, v2);
-        facet->v[0] = v0;
-        facet->v[1] = v1;
-        facet->v[2] = v2;
+        facet->vertices[0] = v0;
+        facet->vertices[1] = v1;
+        facet->vertices[2] = v2;
     }
 
     int16_t bottom = static_cast<int16_t>(static_cast<int32_t>(box->b.z - 1.0f));
@@ -4708,9 +4708,9 @@ bool CMap::CreateFlightBoundsFacets(int32_t areaX, int32_t areaY, CAaBox* box, W
         C3Vector v2(s_flightBoundsOffsets[i2][0] + area->topLeft2.x, s_flightBoundsOffsets[i2][1] + area->topLeft2.y, static_cast<float>(heights[9 + i2]));
         CFacet* facet = facets->facets.New();
         facet->plane.From3Pos(v0, v2, v1);
-        facet->v[0] = v0;
-        facet->v[1] = v2;
-        facet->v[2] = v1;
+        facet->vertices[0] = v0;
+        facet->vertices[1] = v2;
+        facet->vertices[2] = v1;
     }
 
     uint32_t count = facets->facets.Count();
@@ -6126,9 +6126,9 @@ void CMap::NewFootprint(int32_t textureId, const float* size, const C3Vector* po
         CFacet& facet = s_footprintFacets.facets.m_data[i];
 
         for (uint32_t j = 0; j < 3; j++) {
-            vertex->m_position = facet.v[j];
-            vertex->m_texture0 = C2Vector(facet.v[j] * texMatrix);
-            vertex->m_texture1 = C2Vector(facet.v[j] * fadeMatrix);
+            vertex->m_position = facet.vertices[j];
+            vertex->m_texture0 = C2Vector(facet.vertices[j] * texMatrix);
+            vertex->m_texture1 = C2Vector(facet.vertices[j] * fadeMatrix);
             vertex++;
         }
     }

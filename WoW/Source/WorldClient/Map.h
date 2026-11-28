@@ -79,8 +79,8 @@ struct SMDoodadDef {
 
     /* 0000 */ uint32_t nameId;
     /* 0004 */ uint32_t uniqueId;
-    /* 0008 */ C3Vector position;
-    /* 0014 */ C3Vector rotation;
+    /* 0008 */ C3Vector pos;
+    /* 0014 */ C3Vector rot;
     /* 0020 */ uint16_t scale;
     /* 0022 */ uint16_t flags; // FLAGS
 };
@@ -93,8 +93,8 @@ struct SMMapObjDef {
 
     /* 0000 */ uint32_t nameId;
     /* 0004 */ uint32_t uniqueId;
-    /* 0008 */ C3Vector position;
-    /* 0014 */ C3Vector rotation;
+    /* 0008 */ C3Vector pos;
+    /* 0014 */ C3Vector rot;
     /* 0020 */ CAaBox extents;
     /* 0038 */ uint16_t flags; // FLAGS
     /* 003A */ uint16_t doodadSet;
@@ -110,8 +110,8 @@ struct SMODoodadDef {
     };
 
     /* 0000 */ uint32_t flags; // FLAGS
-    /* 0004 */ C3Vector position;
-    /* 0010 */ C4Quaternion orientation;
+    /* 0004 */ C3Vector pos;
+    /* 0010 */ C4Quaternion rot;
     /* 0020 */ float scale;
     /* 0024 */ CImVector color;
 };

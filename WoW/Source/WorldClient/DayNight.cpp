@@ -548,20 +548,20 @@ void DayNight::SyncSkyAnimWithTime(DNOverrideSky* sky, int32_t minutes) {
 // OFFSET: 0x007ED0A0
 bool DayNight::LightQE::HasHigherPriority(const LightQE& a, const LightQE& b) {
     if (DayNight::LightQE::s_localSort) {
-        return b.key >= a.key;
+        return b.dist >= a.dist;
     }
 
-    C3Vector positionB = GetLightPosition(b.light);
-    C3Vector positionA = GetLightPosition(a.light);
+    C3Vector positionB = GetLightPosition(b.subscript);
+    C3Vector positionA = GetLightPosition(a.subscript);
     float dx = positionA.x - positionB.x;
     float dy = positionA.y - positionB.y;
     float dz = positionA.z - positionB.z;
 
     if (sqrt(dx * dx + dz * dz + dy * dy) > s_lightMergeDistance) {
-        return b.key <= a.key;
+        return b.dist <= a.dist;
     }
 
-    return (*b.light)->m_gameFalloff.l <= (*a.light)->m_gameFalloff.l;
+    return (*b.subscript)->m_gameFalloff.l <= (*a.subscript)->m_gameFalloff.l;
 }
 
 // VERIFY: 464db582 auto
@@ -889,7 +889,7 @@ void DayNight::DNPlanet::GenGeometry(C3Vector* verts, C2Vector* texCoords, CImVe
 void DayNight::DNPlanet::ClipGeometry(C3Vector* verts, C2Vector* texCoords, CImVector* colors, uint16_t* indices, uint32_t* vertCount, uint32_t* indexCount) {
     *vertCount = 0;
 
-    float dz = this->m_position.z - DayNight::g_dnInfo.cameraPos.z;
+    float dz = this->m_pos.z - DayNight::g_dnInfo.cameraPos.z;
     float top = verts[0].z + dz;
     float bottom = verts[2].z + dz;
 
@@ -1203,11 +1203,11 @@ void DayNight::SetPlanets() {
     float x = cosPhi * sinTheta;
     float y = sinTheta * sinPhi;
     float scale = 12.0f / sqrtf(x * x + cosTheta * cosTheta + y * y);
-    planets.m_sun.m_position.x = x * scale + info.cameraPos.x;
-    planets.m_sun.m_position.y = y * scale + info.cameraPos.y;
-    planets.m_sun.m_position.z = cosTheta * scale + info.cameraPos.z;
+    planets.m_sun.m_pos.x = x * scale + info.cameraPos.x;
+    planets.m_sun.m_pos.y = y * scale + info.cameraPos.y;
+    planets.m_sun.m_pos.z = cosTheta * scale + info.cameraPos.z;
     planets.m_sun.m_scale = DayNight::InterpTable(s_sunScale, 4, info.dayProgression) * planets.m_sun.m_baseScale;
-    DayNight::g_sunGlare.m_position = planets.m_sun.m_position;
+    DayNight::g_sunGlare.m_position = planets.m_sun.m_pos;
 
     theta = DayNight::InterpTable(s_moonTheta, 5, info.dayProgression);
     phi = DayNight::InterpTable(s_moonPhi, 3, info.dayProgression);
@@ -1218,12 +1218,12 @@ void DayNight::SetPlanets() {
     x = cosPhi * sinTheta;
     y = sinTheta * sinPhi;
     scale = 12.0f / sqrtf(cosTheta * cosTheta + y * y + x * x);
-    planets.m_moon.m_position.x = x * scale + info.cameraPos.x;
-    planets.m_moon.m_position.y = y * scale + info.cameraPos.y;
-    planets.m_moon.m_position.z = cosTheta * scale + info.cameraPos.z;
+    planets.m_moon.m_pos.x = x * scale + info.cameraPos.x;
+    planets.m_moon.m_pos.y = y * scale + info.cameraPos.y;
+    planets.m_moon.m_pos.z = cosTheta * scale + info.cameraPos.z;
     planets.m_moon.m_scale = DayNight::InterpTable(s_moonScale, 4, info.dayProgression) * planets.m_moon.m_baseScale;
     DayNight::g_moonGlare.m_scaleRange.l = planets.m_moon.m_scale;
-    DayNight::g_moonGlare.m_position = planets.m_moon.m_position;
+    DayNight::g_moonGlare.m_position = planets.m_moon.m_pos;
     DayNight::g_moonGlare.m_scaleRange.h = planets.m_moon.m_scale;
 
     int32_t day = CMath::fint_(info.day * 65536.0f - 0.5f);
@@ -1245,9 +1245,9 @@ void DayNight::SetPlanets() {
     x = cosPhi * sinTheta;
     y = sinTheta * sinPhi;
     scale = 12.0f / sqrtf(y * y + x * x + cosTheta * cosTheta);
-    planets.m_moon2.m_position.x = x * scale + info.cameraPos.x;
-    planets.m_moon2.m_position.y = y * scale + info.cameraPos.y;
-    planets.m_moon2.m_position.z = cosTheta * scale + info.cameraPos.z;
+    planets.m_moon2.m_pos.x = x * scale + info.cameraPos.x;
+    planets.m_moon2.m_pos.y = y * scale + info.cameraPos.y;
+    planets.m_moon2.m_pos.z = cosTheta * scale + info.cameraPos.z;
     planets.m_moon2.m_scale = DayNight::InterpTable(s_moonScale, 4, cycle) * planets.m_moon2.m_baseScale;
 
     float time = info.dayProgression;
@@ -1334,9 +1334,9 @@ void DayNight::DNClouds::SetupBumpMap(C3Vector* shadeColor, C3Vector* sunColor, 
     C3Vector light;
 
     if (info.dayProgression < 0.2013889f || info.dayProgression > 0.9236111f) {
-        light = DayNight::g_planets.m_moon.m_position;
+        light = DayNight::g_planets.m_moon.m_pos;
     } else {
-        light = DayNight::g_planets.m_sun.m_position;
+        light = DayNight::g_planets.m_sun.m_pos;
     }
 
     C3Vector dir(light.x - info.cameraPos.x, light.y - info.cameraPos.y, light.z - info.cameraPos.z);
@@ -2007,8 +2007,8 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
 
             if ((*areaLight)->m_gameFalloff.h * (*areaLight)->m_gameFalloff.h > distanceSq) {
                 LightQE entry;
-                entry.key = distanceSq;
-                entry.light = areaLight;
+                entry.dist = distanceSq;
+                entry.subscript = areaLight;
                 queue.Push(entry);
             }
         }
@@ -2016,7 +2016,7 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
 
     while (!queue.Empty()) {
         LightQE entry = queue.Pop();
-        DayNight::BlendAreaLight(light, *entry.light, underwater, 1.0f);
+        DayNight::BlendAreaLight(light, *entry.subscript, underwater, 1.0f);
     }
 
     uint32_t count = s_areaLightOverrides.m_count;
@@ -2794,8 +2794,8 @@ int32_t DayNight::GetFogOverride() {
 // VERIFY: c61d066e auto
 // OFFSET: 0x009ABAF0
 void DayNight::DNPlanet::Destroy() {
-    if (this->m_texture) {
-        HandleClose(reinterpret_cast<HOBJECT>(this->m_texture));
+    if (this->m_texid) {
+        HandleClose(reinterpret_cast<HOBJECT>(this->m_texid));
     }
 }
 

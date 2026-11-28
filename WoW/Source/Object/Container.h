@@ -43,9 +43,9 @@ class CGContainerData {
 
 
     static const int32_t NUM_FIELDS = 74;
-    /* 0000 */ uint32_t m_containerFieldNumSlots;
-    /* 0004 */ uint8_t m_containerAlignPad [4];
-    /* 0008 */ WOWGUID m_containerFieldSlot1 [36];
+    /* 0000 */ uint32_t m_numSlots;
+    /* 0004 */ uint8_t m_pad [4];
+    /* 0008 */ WOWGUID m_slots [36];
 };
 
 // INLINED

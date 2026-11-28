@@ -106,7 +106,7 @@ void DayNight::DNPlanet::Render() {
         return;
     }
 
-    CGxTex* gxTex = TextureGetGxTex(this->m_texture, 0, nullptr);
+    CGxTex* gxTex = TextureGetGxTex(this->m_texid, 0, nullptr);
 
     if (!gxTex) {
         return;
@@ -123,9 +123,9 @@ void DayNight::DNPlanet::Render() {
 
     C44Matrix billboard;
     DayNight::Billboard(billboard, forward);
-    billboard.d0 = this->m_position.x - info->cameraPos.x;
-    billboard.d1 = this->m_position.y - info->cameraPos.y;
-    billboard.d2 = this->m_position.z - info->cameraPos.z;
+    billboard.d0 = this->m_pos.x - info->cameraPos.x;
+    billboard.d1 = this->m_pos.y - info->cameraPos.y;
+    billboard.d2 = this->m_pos.z - info->cameraPos.z;
 
     g_theGxDevicePtr->XformPush(GxXform_World);
     g_theGxDevicePtr->m_xforms[GxXform_World].Identity();
@@ -257,6 +257,6 @@ void DayNight::DNGlare::Initialize(const char* fileName) {
 // OFFSET: 0x009AD0B0
 void DayNight::DNPlanet::Initialize(const char* fileName) {
     CStatus status;
-    this->m_texture = TextureCreate(fileName, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 0);
+    this->m_texid = TextureCreate(fileName, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 0);
     SysMsgAdd(&status);
 }

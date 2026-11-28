@@ -16,8 +16,8 @@ namespace World { struct LiquidQueryResult; }
 
 class FogQ {
     public:
-    /* 0000 */ float distance;
-    /* 0004 */ uint32_t fogIndex;
+    /* 0000 */ float dist;
+    /* 0004 */ uint32_t subscript;
 };
 
 class FogQueue : public CPriorityQ<FogQ> {

@@ -2086,11 +2086,11 @@ CSortableParticleRecord CSortableParticleQueue::Pop() {
         while (1) {
             uint32_t child = 2 * index;
 
-            if (child < limit && (*this)[child].depth <= (*this)[child + 1].depth) {
+            if (child < limit && (*this)[child].dist <= (*this)[child + 1].dist) {
                 child++;
             }
 
-            if (last.depth >= (*this)[child].depth) {
+            if (last.dist >= (*this)[child].dist) {
                 break;
             }
 
@@ -2291,7 +2291,7 @@ void CParticleEmitter2::BuildParticleVertices(ParticleVertex& vertex, uint32_t c
 
         for (uint32_t j = count; j; j--) {
             CSortableParticleRecord record = CParticleEmitter2::s_pq.Pop();
-            this->BuildVertex(*record.particle, vertex);
+            this->BuildVertex(*record.p, vertex);
         }
     } else {
         for (; i < count; i++) {
@@ -2409,7 +2409,7 @@ void CParticleEmitter2::PlaceParticleModels(const C44Matrix* frameOfReference) {
 
     for (uint32_t i = this->m_liveList.Count(); i; i--) {
         CSortableParticleRecord record = CParticleEmitter2::s_pq.Pop();
-        this->RenderParticle(*static_cast<CParticle2_Model*>(record.particle), frameOfReference);
+        this->RenderParticle(*static_cast<CParticle2_Model*>(record.p), frameOfReference);
     }
 }
 
@@ -2693,7 +2693,7 @@ void CSortableParticleQueue::Push(float depth, CParticle2* particle) {
         do {
             parent = index >> 1;
 
-            if (depth < (*this)[parent].depth) {
+            if (depth < (*this)[parent].dist) {
                 break;
             }
 
@@ -2701,8 +2701,8 @@ void CSortableParticleQueue::Push(float depth, CParticle2* particle) {
             index >>= 1;
         } while (parent > 1);
     }
-    (*this)[index].depth = depth;
-    (*this)[index].particle = particle;
+    (*this)[index].dist = depth;
+    (*this)[index].p = particle;
 }
 
 // VERIFY: 15566d0e auto

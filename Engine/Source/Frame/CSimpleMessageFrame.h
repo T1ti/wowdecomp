@@ -40,7 +40,7 @@ class CSimpleMessageFrameLine {
     public:
     /* 0000 */ float offsetX;
     /* 0004 */ float offsetY;
-    /* 0008 */ CSimpleMessageFrameLineNode* node;
+    /* 0008 */ CSimpleMessageFrameLineNode* stringNode;
 
     CSimpleMessageFrameLine();
     CSimpleMessageFrameLine(const CSimpleMessageFrameLine& source);

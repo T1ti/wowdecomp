@@ -856,11 +856,11 @@ void CMapRenderChunk::RenderSinglePass() {
         chunk->CreateVerticesWorld(source, C3Vector(0.0f, 0.0f, 0.0f));
 
         for (uint32_t j = 0; j < TERRAIN_CHUNK_VERTEX_COUNT; j++) {
-            vertices[0].p = source[j].position;
+            vertices[0].p = source[j].p;
             vertices[0].c = CImVector(COLOR_YELLOW_BGRA);
-            vertices[1].p.x = source[j].normal.x * 0.75f + source[j].position.x;
-            vertices[1].p.y = source[j].normal.y * 0.75f + source[j].position.y;
-            vertices[1].p.z = source[j].normal.z * 0.75f + source[j].position.z;
+            vertices[1].p.x = source[j].n.x * 0.75f + source[j].p.x;
+            vertices[1].p.y = source[j].n.y * 0.75f + source[j].p.y;
+            vertices[1].p.z = source[j].n.z * 0.75f + source[j].p.z;
             vertices[1].c = CImVector(COLOR_YELLOW_BGRA);
             vertices += 2;
             indices[0] = index;

@@ -56,7 +56,7 @@ struct CDebugLockEntry {
     /* 0000 */ uint32_t m_time;
     /* 0004 */ uint32_t m_threadId;
     /* 0008 */ uint32_t m_next;
-    /* 000C */ const char* m_file;
+    /* 000C */ const char* m_fileName;
     /* 0010 */ uint32_t m_line;
 };
 

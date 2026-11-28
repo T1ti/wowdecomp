@@ -400,7 +400,7 @@ int32_t CMovement_C::PlaneIntersectsVolume(const C4Plane& plane) const {
 C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector& direction, uint32_t facet) const {
     const CFacet& data = s_moveFacets.facets.m_data[facet];
 
-    C3Vector edge = data.v[1] - data.v[0];
+    C3Vector edge = data.vertices[1] - data.vertices[0];
     float lengthSq = edge.y * edge.y + edge.z * edge.z + edge.x * edge.x;
 
     if (lengthSq > 0.00000023841858f) {
@@ -410,13 +410,13 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
         edge.z = edge.z * scale;
     }
 
-    float t = (point.z - data.v[0].z) * edge.z + (point.y - data.v[0].y) * edge.y + (point.x - data.v[0].x) * edge.x;
-    float dz = point.z - (t * edge.z + data.v[0].z);
-    float dy = point.y - (edge.y * t + data.v[0].y);
-    float dx = point.x - (t * edge.x + data.v[0].x);
+    float t = (point.z - data.vertices[0].z) * edge.z + (point.y - data.vertices[0].y) * edge.y + (point.x - data.vertices[0].x) * edge.x;
+    float dz = point.z - (t * edge.z + data.vertices[0].z);
+    float dy = point.y - (edge.y * t + data.vertices[0].y);
+    float dx = point.x - (t * edge.x + data.vertices[0].x);
     float best = dx * dx + dy * dy + dz * dz;
 
-    C3Vector edge1 = data.v[2] - data.v[1];
+    C3Vector edge1 = data.vertices[2] - data.vertices[1];
     lengthSq = edge1.z * edge1.z + edge1.y * edge1.y + edge1.x * edge1.x;
 
     if (lengthSq > 0.00000023841858f) {
@@ -426,10 +426,10 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
         edge1.z = scale * edge1.z;
     }
 
-    t = (point.z - data.v[1].z) * edge1.z + (point.y - data.v[1].y) * edge1.y + (point.x - data.v[1].x) * edge1.x;
-    dy = point.y - (edge1.y * t + data.v[1].y);
-    dz = point.z - (edge1.z * t + data.v[1].z);
-    dx = point.x - (edge1.x * t + data.v[1].x);
+    t = (point.z - data.vertices[1].z) * edge1.z + (point.y - data.vertices[1].y) * edge1.y + (point.x - data.vertices[1].x) * edge1.x;
+    dy = point.y - (edge1.y * t + data.vertices[1].y);
+    dz = point.z - (edge1.z * t + data.vertices[1].z);
+    dx = point.x - (edge1.x * t + data.vertices[1].x);
     float distance = dx * dx + (dz * dz + dy * dy);
 
     if (best > distance) {
@@ -437,7 +437,7 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
         edge = edge1;
     }
 
-    C3Vector edge2 = data.v[0] - data.v[2];
+    C3Vector edge2 = data.vertices[0] - data.vertices[2];
     lengthSq = edge2.y * edge2.y + edge2.z * edge2.z + edge2.x * edge2.x;
 
     if (lengthSq > 0.00000023841858f) {
@@ -447,10 +447,10 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
         edge2.z = scale * edge2.z;
     }
 
-    t = (point.z - data.v[2].z) * edge2.z + (point.y - data.v[2].y) * edge2.y + (point.x - data.v[2].x) * edge2.x;
-    dx = point.x - (edge2.x * t + data.v[2].x);
-    dy = point.y - (edge2.y * t + data.v[2].y);
-    dz = point.z - (edge2.z * t + data.v[2].z);
+    t = (point.z - data.vertices[2].z) * edge2.z + (point.y - data.vertices[2].y) * edge2.y + (point.x - data.vertices[2].x) * edge2.x;
+    dx = point.x - (edge2.x * t + data.vertices[2].x);
+    dy = point.y - (edge2.y * t + data.vertices[2].y);
+    dz = point.z - (edge2.z * t + data.vertices[2].z);
 
     if (dx * dx + dz * dz + dy * dy < best) {
         edge = edge2;
@@ -2246,7 +2246,7 @@ static int32_t ClipCollisionBox(const CAaBox& box) {
     polygon.m_count = 3;
 
     for (uint32_t i = 0; i < s_moveFacets.facets.m_count; i++) {
-        memcpy(polygon.m_v, s_moveFacets.facets.m_data[i].v, sizeof(s_moveFacets.facets.m_data[i].v));
+        memcpy(polygon.m_v, s_moveFacets.facets.m_data[i].vertices, sizeof(s_moveFacets.facets.m_data[i].vertices));
         memset(polygon.m_flags, 0xFF, sizeof(int32_t) * 3);
         polygon.m_count = 3;
 
@@ -2265,7 +2265,7 @@ static int32_t ClipBoxAgainstPlanes(const C3Vector& position, const C4Plane* pla
     polygon.m_count = 3;
 
     for (uint32_t i = 0; i < s_moveFacets.facets.m_count; i++) {
-        memcpy(polygon.m_v, s_moveFacets.facets.m_data[i].v, sizeof(s_moveFacets.facets.m_data[i].v));
+        memcpy(polygon.m_v, s_moveFacets.facets.m_data[i].vertices, sizeof(s_moveFacets.facets.m_data[i].vertices));
         polygon.m_count = 3;
         memset(polygon.m_flags, 0xFF, sizeof(int32_t) * 3);
 
@@ -2347,7 +2347,7 @@ static int32_t ClipMovementPyramid(World::FacetData* facets, const C3Vector& dir
             continue;
         }
 
-        memcpy(polygon.m_v, facet.v, sizeof(facet.v));
+        memcpy(polygon.m_v, facet.vertices, sizeof(facet.vertices));
         polygon.m_count = 3;
         memset(polygon.m_flags, 0xFF, sizeof(int32_t) * 3);
 
@@ -2435,7 +2435,7 @@ static int32_t WalkableFacetEnclosesPoint(uint32_t facet, const C3Vector& point)
     C3Vector up(0.0f, 0.0f, 1.0f);
     uint8_t indices[3] = { 0, 1, 2 };
     const CFacet& data = s_moveFacets.facets.m_data[facet];
-    ExtrudeTriangle(data.v, indices, data.plane.n, planes, up);
+    ExtrudeTriangle(data.vertices, indices, data.plane.n, planes, up);
 
     for (uint32_t i = 0; i < 3; i++) {
         if (planes[i].n.z * point.z + planes[i].n.x * point.x + planes[i].n.y * point.y + planes[i].d > 0.083333336f) {
@@ -2463,8 +2463,8 @@ static void ComputeSteepSurfacePushNormalHelper(uint32_t facet, const C3Vector& 
     const CFacet& data = s_moveFacets.facets.m_data[facet];
 
     for (uint32_t i = 0; i < 3; i++) {
-        const C3Vector& v = data.v[i];
-        const C3Vector& w = data.v[next[i]];
+        const C3Vector& v = data.vertices[i];
+        const C3Vector& w = data.vertices[next[i]];
         float ex = v.x - w.x;
         float ey = v.y - w.y;
         float ez = v.z - w.z;
@@ -2731,7 +2731,7 @@ static C3Vector __stdcall GetGroundNormal(const C4Plane* planes, uint32_t count)
             continue;
         }
 
-        memcpy(polygon.m_v, facet.v, sizeof(facet.v));
+        memcpy(polygon.m_v, facet.vertices, sizeof(facet.vertices));
         polygon.m_count = 3;
         memset(polygon.m_flags, 0xFF, sizeof(int32_t) * 3);
 
@@ -2837,16 +2837,16 @@ int32_t CMovement_C::ValidateTestVsFacetQuery(C3Vector move) const {
 
         for (uint32_t i = 0; i < s_moveFacets.facets.m_count; i++) {
             CFacet& facet = s_moveFacets.facets.m_data[i];
-            facet.v[0] *= inverse;
-            facet.v[1] *= inverse;
-            facet.v[2] *= inverse;
+            facet.vertices[0] *= inverse;
+            facet.vertices[1] *= inverse;
+            facet.vertices[2] *= inverse;
             float x = inverse.b0 * facet.plane.n.y + inverse.c0 * facet.plane.n.z + facet.plane.n.x * inverse.a0;
             float y = facet.plane.n.x * inverse.a1 + inverse.b1 * facet.plane.n.y + inverse.c1 * facet.plane.n.z;
             float z = facet.plane.n.x * inverse.a2 + inverse.b2 * facet.plane.n.y + inverse.c2 * facet.plane.n.z;
             facet.plane.n.x = x;
             facet.plane.n.y = y;
             facet.plane.n.z = z;
-            facet.plane.d = -(z * facet.v[0].z + y * facet.v[0].y + x * facet.v[0].x);
+            facet.plane.d = -(z * facet.vertices[0].z + y * facet.vertices[0].y + x * facet.vertices[0].x);
         }
     }
 
@@ -3146,16 +3146,16 @@ int32_t CMovement_C::GetMoveFacets(float distance, uint32_t elapsed, C3Vector di
 
         for (uint32_t i = 0; i < s_moveFacets.facets.m_count; i++) {
             CFacet& facet = s_moveFacets.facets.m_data[i];
-            facet.v[0] *= inverse;
-            facet.v[1] *= inverse;
-            facet.v[2] *= inverse;
+            facet.vertices[0] *= inverse;
+            facet.vertices[1] *= inverse;
+            facet.vertices[2] *= inverse;
             float x = inverse.b0 * facet.plane.n.y + inverse.c0 * facet.plane.n.z + inverse.a0 * facet.plane.n.x;
             float y = inverse.b1 * facet.plane.n.y + inverse.c1 * facet.plane.n.z + inverse.a1 * facet.plane.n.x;
             float z = inverse.b2 * facet.plane.n.y + inverse.c2 * facet.plane.n.z + inverse.a2 * facet.plane.n.x;
             facet.plane.n.x = x;
             facet.plane.n.y = y;
             facet.plane.n.z = z;
-            facet.plane.d = -(y * facet.v[0].y + z * facet.v[0].z + x * facet.v[0].x);
+            facet.plane.d = -(y * facet.vertices[0].y + z * facet.vertices[0].z + x * facet.vertices[0].x);
         }
     }
 

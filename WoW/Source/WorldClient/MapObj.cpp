@@ -2157,7 +2157,7 @@ int32_t CMapObj::GetDoodadSet(uint32_t index) {
     for (uint32_t i = 0; i < this->doodadSetCount; i++) {
         SMODoodadSet& set = this->doodadSetList[i];
 
-        if (set.count && index >= set.startIdx && index <= set.count + set.startIdx - 1) {
+        if (set.count && index >= set.startIndex && index <= set.count + set.startIndex - 1) {
             return i;
         }
     }
@@ -3467,12 +3467,12 @@ void __stdcall CMapObj::RenderGroupCollidableFaces(CMapObjGroup* mapObjGroup) {
     CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(mapObjGroup->vertexListCount); i++) {
-        vertices->position.x = mapObjGroup->vertexList[i].x;
-        vertices->position.y = mapObjGroup->vertexList[i].y;
-        vertices->position.z = mapObjGroup->vertexList[i].z;
-        vertices->normal.x = mapObjGroup->normalList[i].x;
-        vertices->normal.y = mapObjGroup->normalList[i].y;
-        vertices->normal.z = mapObjGroup->normalList[i].z;
+        vertices->p.x = mapObjGroup->vertexList[i].x;
+        vertices->p.y = mapObjGroup->vertexList[i].y;
+        vertices->p.z = mapObjGroup->vertexList[i].z;
+        vertices->n.x = mapObjGroup->normalList[i].x;
+        vertices->n.y = mapObjGroup->normalList[i].y;
+        vertices->n.z = mapObjGroup->normalList[i].z;
         vertices++;
     }
 
@@ -3678,12 +3678,12 @@ void CMapObj::RenderGroupCollisionFaces(CMapObjGroup* group, uint32_t index) {
     CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
-        vertices->position.x = group->vertexList[i].x;
-        vertices->position.y = group->vertexList[i].y;
-        vertices->position.z = group->vertexList[i].z;
-        vertices->normal.x = group->normalList[i].x;
-        vertices->normal.y = group->normalList[i].y;
-        vertices->normal.z = group->normalList[i].z;
+        vertices->p.x = group->vertexList[i].x;
+        vertices->p.y = group->vertexList[i].y;
+        vertices->p.z = group->vertexList[i].z;
+        vertices->n.x = group->normalList[i].x;
+        vertices->n.y = group->normalList[i].y;
+        vertices->n.z = group->normalList[i].z;
         vertices++;
     }
 
@@ -3755,12 +3755,12 @@ void CMapObj::RenderGroupDetailFaces(CMapObjGroup* group, uint32_t index) {
     CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
-        vertices->position.x = group->vertexList[i].x;
-        vertices->position.y = group->vertexList[i].y;
-        vertices->position.z = group->vertexList[i].z;
-        vertices->normal.x = group->normalList[i].x;
-        vertices->normal.y = group->normalList[i].y;
-        vertices->normal.z = group->normalList[i].z;
+        vertices->p.x = group->vertexList[i].x;
+        vertices->p.y = group->vertexList[i].y;
+        vertices->p.z = group->vertexList[i].z;
+        vertices->n.x = group->normalList[i].x;
+        vertices->n.y = group->normalList[i].y;
+        vertices->n.z = group->normalList[i].z;
         vertices++;
     }
 
@@ -3832,12 +3832,12 @@ void CMapObj::RenderGroupRenderFaces(CMapObjGroup* group, uint32_t index) {
     CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
-        vertices->position.x = group->vertexList[i].x;
-        vertices->position.y = group->vertexList[i].y;
-        vertices->position.z = group->vertexList[i].z;
-        vertices->normal.x = group->normalList[i].x;
-        vertices->normal.y = group->normalList[i].y;
-        vertices->normal.z = group->normalList[i].z;
+        vertices->p.x = group->vertexList[i].x;
+        vertices->p.y = group->vertexList[i].y;
+        vertices->p.z = group->vertexList[i].z;
+        vertices->n.x = group->normalList[i].x;
+        vertices->n.y = group->normalList[i].y;
+        vertices->n.z = group->normalList[i].z;
         vertices++;
     }
 

@@ -46,7 +46,7 @@ struct Hardware {
     /* 0000 */ Hardware::Device videoDevice;
     /* 000C */ Hardware::Device soundDevice;
     /* 0018 */ uint32_t cpuIdx;
-    /* 001C */ uint32_t videoID;
+    /* 001C */ uint32_t videoIdx;
     /* 0020 */ uint32_t soundIdx;
     /* 0024 */ uint32_t memIdx;
     /* 0028 */ const VideoHardwareRec* videoHw;

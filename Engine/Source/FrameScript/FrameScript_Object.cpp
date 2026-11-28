@@ -19,11 +19,11 @@ const char* FrameScript_Object::GetDisplayName() {
 // VERIFY: da17dfd1 auto
 // OFFSET: 0x00488380
 int32_t FrameScript_Object::GetLuaObjectRef() {
-    if (!this->m_luaRegistered) {
+    if (!this->lua_registered) {
         this->RegisterScriptObject(nullptr);
     }
 
-    return this->m_luaObjectRef;
+    return this->lua_objectRef;
 }
 
 // VERIFY: 1a7b2f73 auto
@@ -89,8 +89,8 @@ FrameScript_Object::ScriptIx::~ScriptIx() {
 // VERIFY: 37adfba3 auto
 // OFFSET: 0x00819830
 FrameScript_Object::FrameScript_Object() {
-    this->m_luaRegistered = 0;
-    this->m_luaObjectRef = LUA_NOREF;
+    this->lua_registered = 0;
+    this->lua_objectRef = LUA_NOREF;
 }
 
 // VERIFY: b0bf6152 auto
@@ -103,7 +103,7 @@ FrameScript_Object::~FrameScript_Object() {
 void FrameScript_Object::RegisterScriptObject(const char* name) {
     lua_State* L = FrameScript_GetContext();
 
-    if (!this->m_luaRegistered) {
+    if (!this->lua_registered) {
         const char* taint = lua_tainted;
 
         if (++lua_taintexpected && !lua_taintedclosure) {
@@ -116,7 +116,7 @@ void FrameScript_Object::RegisterScriptObject(const char* name) {
         lua_rawset(L, -3);
         lua_rawgeti(L, LUA_REGISTRYINDEX, this->GetScriptMetaTable());
         lua_setmetatable(L, -2);
-        this->m_luaObjectRef = luaL_ref(L, LUA_REGISTRYINDEX);
+        this->lua_objectRef = luaL_ref(L, LUA_REGISTRYINDEX);
 
         if (lua_taintexpected && !lua_taintedclosure) {
             lua_tainted = taint;
@@ -127,7 +127,7 @@ void FrameScript_Object::RegisterScriptObject(const char* name) {
         }
     }
 
-    this->m_luaRegistered++;
+    this->lua_registered++;
 
     if (name) {
         bool exists = false;
@@ -142,7 +142,7 @@ void FrameScript_Object::RegisterScriptObject(const char* name) {
         lua_pop(L, 1);
 
         if (!exists) {
-            lua_rawgeti(L, LUA_REGISTRYINDEX, this->m_luaObjectRef);
+            lua_rawgeti(L, LUA_REGISTRYINDEX, this->lua_objectRef);
             lua_setglobal(L, name);
         }
     }
@@ -153,14 +153,14 @@ void FrameScript_Object::RegisterScriptObject(const char* name) {
 void FrameScript_Object::UnregisterScriptObject(const char* name) {
     lua_State* L = FrameScript_GetContext();
 
-    if (this->m_luaRegistered > 0 && --this->m_luaRegistered == 0) {
-        lua_rawgeti(L, LUA_REGISTRYINDEX, this->m_luaObjectRef);
+    if (this->lua_registered > 0 && --this->lua_registered == 0) {
+        lua_rawgeti(L, LUA_REGISTRYINDEX, this->lua_objectRef);
         lua_pushnumber(L, 0.0);
         lua_pushnil(L);
         lua_rawset(L, -3);
         lua_pop(L, 1);
-        luaL_unref(L, LUA_REGISTRYINDEX, this->m_luaObjectRef);
-        this->m_luaObjectRef = LUA_NOREF;
+        luaL_unref(L, LUA_REGISTRYINDEX, this->lua_objectRef);
+        this->lua_objectRef = LUA_NOREF;
     }
 
     if (name) {

@@ -94,8 +94,8 @@ struct SpellInTransit : public TSLinkedNode<SpellInTransit> {
 
 class SpellHistory {
     public:
-    /* 0000 */ TSList<SPELLHISTORY, TSGetLink<SPELLHISTORY>> m_history;
-    /* 000C */ TSList<SPELLHISTORY, TSGetLink<SPELLHISTORY>> m_free;
+    /* 0000 */ TSList<SPELLHISTORY, TSGetLink<SPELLHISTORY>> m_spellHistory;
+    /* 000C */ TSList<SPELLHISTORY, TSGetLink<SPELLHISTORY>> m_freeList;
 
     ~SpellHistory();
     BOOL IsOnHold(int32_t spellId, int32_t itemId);

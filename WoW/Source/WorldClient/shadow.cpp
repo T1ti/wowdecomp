@@ -359,9 +359,9 @@ static void ProjectTexBuildVertexBuffer(const World::TriData::Batch* triBatch, C
     if (triBatch->heights) {
         for (uint16_t i = 0; i < triBatch->indexCount; i++) {
             uint16_t index = triBatch->GetVertexIndex(i);
-            vertex->position = triBatch->GetVertex(index);
-            vertex->position.z = triBatch->GetHeight(index);
-            vertex->normal = s_projectNormal;
+            vertex->p = triBatch->GetVertex(index);
+            vertex->p.z = triBatch->GetHeight(index);
+            vertex->n = s_projectNormal;
             vertex++;
         }
     } else {
@@ -372,12 +372,12 @@ static void ProjectTexBuildVertexBuffer(const World::TriData::Batch* triBatch, C
                 const C3Vector& v0 = triBatch->GetVertex(triBatch->GetVertexIndex(i));
                 const C3Vector& v1 = triBatch->GetVertex(triBatch->GetVertexIndex(i + 1));
                 const C3Vector& v2 = triBatch->GetVertex(triBatch->GetVertexIndex(i + 2));
-                vertex[0].position = v0;
-                vertex[0].normal = s_projectNormal;
-                vertex[1].position = v1;
-                vertex[1].normal = s_projectNormal;
-                vertex[2].position = v2;
-                vertex[2].normal = s_projectNormal;
+                vertex[0].p = v0;
+                vertex[0].n = s_projectNormal;
+                vertex[1].p = v1;
+                vertex[1].n = s_projectNormal;
+                vertex[2].p = v2;
+                vertex[2].n = s_projectNormal;
                 batch->m_count += 3;
                 vertex += 3;
             }
@@ -388,12 +388,12 @@ static void ProjectTexBuildVertexBuffer(const World::TriData::Batch* triBatch, C
                 const C3Vector& v2 = triBatch->GetVertex(triBatch->GetVertexIndex(i + 2));
 
                 if ((v2.y - v0.y) * (v1.x - v0.x) - (v1.y - v0.y) * (v2.x - v0.x) >= 0.0f) {
-                    vertex[0].position = v0;
-                    vertex[0].normal = s_projectNormal;
-                    vertex[1].position = v1;
-                    vertex[1].normal = s_projectNormal;
-                    vertex[2].position = v2;
-                    vertex[2].normal = s_projectNormal;
+                    vertex[0].p = v0;
+                    vertex[0].n = s_projectNormal;
+                    vertex[1].p = v1;
+                    vertex[1].n = s_projectNormal;
+                    vertex[2].p = v2;
+                    vertex[2].n = s_projectNormal;
                     vertex += 3;
                     batch->m_count += 3;
                 }

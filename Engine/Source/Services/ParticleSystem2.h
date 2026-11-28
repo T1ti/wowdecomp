@@ -60,8 +60,8 @@ struct CParticleMat {
 };
 
 struct CSortableParticleRecord {
-    /* 0000 */ float depth;
-    /* 0004 */ CParticle2* particle;
+    /* 0000 */ float dist;
+    /* 0004 */ CParticle2* p;
 };
 
 class CSortableParticleQueue : public CPriorityQ<CSortableParticleRecord> {

@@ -6,10 +6,10 @@
 
 class SRP6_Random {
     public:
-    /* 0000 */ uint8_t m_seed [20];
-    /* 0014 */ uint8_t m_state [20];
-    /* 0028 */ uint8_t m_buffer [20];
-    /* 003C */ uint32_t m_remaining;
+    /* 0000 */ uint8_t m_randkey1 [20];
+    /* 0014 */ uint8_t m_randkey2 [20];
+    /* 0028 */ uint8_t m_randpool [20];
+    /* 003C */ uint32_t m_inpool;
 
     SRP6_Random(const void* seed, uint32_t seedLength);
     void GenerateRandomBytes(uint8_t* data, uint32_t length);

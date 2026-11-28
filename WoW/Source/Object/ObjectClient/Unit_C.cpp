@@ -1868,21 +1868,21 @@ void CGUnit_C::UpdateModelTint(uint32_t time) {
 // VERIFY: 179faf70 manual
 // OFFSET: 0x0073ADC0
 void CGUnit_C::ProcessEmoteQueue() {
-    if (this->m_emoteQueue[0].emote == -1) {
+    if (this->m_emoteQueue[0].emoteID == -1) {
         return;
     }
 
     uint32_t index;
 
     for (index = 0; index < 4; index++) {
-        if (this->m_emoteQueue[index].emote) {
+        if (this->m_emoteQueue[index].emoteID) {
             break;
         }
     }
 
     if (index == 4) {
         this->m_animFlags |= UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_RESTORE_SHEATHE_ON_ANIM_END;
-        this->m_emoteQueue[0].emote = -1;
+        this->m_emoteQueue[0].emoteID = -1;
         return;
     }
 
@@ -1890,18 +1890,18 @@ void CGUnit_C::ProcessEmoteQueue() {
         return;
     }
 
-    EmotesRec* emote = g_emotesDB.GetRecord(this->m_emoteQueue[index].emote);
+    EmotesRec* emote = g_emotesDB.GetRecord(this->m_emoteQueue[index].emoteID);
     this->PlayBaseAnimation(emote->m_animID, ANIM_PLAY_FLAGS::PLAY_NONE);
-    this->m_emoteQueue[index].emote = 0;
+    this->m_emoteQueue[index].emoteID = 0;
 
-    if (index < 3 && this->m_emoteQueue[index + 1].emote) {
+    if (index < 3 && this->m_emoteQueue[index + 1].emoteID) {
         M2SequenceInfo info;
         info.Clear();
         this->m_worldModel->GetSequenceInfo(emote->m_animID, 0, info);
         this->m_emoteQueue[index + 1].delay += OsGetAsyncTimeMs() + info.m_duration + 500;
     } else {
         this->m_animFlags |= UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_RESTORE_SHEATHE_ON_ANIM_END;
-        this->m_emoteQueue[0].emote = -1;
+        this->m_emoteQueue[0].emoteID = -1;
     }
 }
 
@@ -9183,7 +9183,7 @@ bool CGUnit_C::ShouldKneelForLoot() const {
 // VERIFY: 1fe5076b manual
 // OFFSET: 0x0071A260
 void CGUnit_C::SetEmoteQueue(const QUESTGIVEREMOTENODE* nodes, uint32_t count) {
-    this->m_emoteQueue[0].emote = -1;
+    this->m_emoteQueue[0].emoteID = -1;
 
     if (!count) {
         return;
@@ -9192,17 +9192,17 @@ void CGUnit_C::SetEmoteQueue(const QUESTGIVEREMOTENODE* nodes, uint32_t count) {
     uint32_t queued = 0;
 
     for (uint32_t i = 0; i < count; i++) {
-        if (nodes[i].emote) {
-            EmotesRec* emote = g_emotesDB.GetRecord(nodes[i].emote);
+        if (nodes[i].emoteID) {
+            EmotesRec* emote = g_emotesDB.GetRecord(nodes[i].emoteID);
 
             if (emote && emote->m_emoteSpecProc == EMOTESPECPROC_NONE) {
                 this->m_emoteQueue[queued].delay = nodes[i].delay;
-                this->m_emoteQueue[queued].emote = nodes[i].emote;
+                this->m_emoteQueue[queued].emoteID = nodes[i].emoteID;
                 queued++;
             }
         }
 
-        EmotesRec* current = g_emotesDB.GetRecord(this->m_emoteQueue[i].emote);
+        EmotesRec* current = g_emotesDB.GetRecord(this->m_emoteQueue[i].emoteID);
 
         if (current && current->m_animID) {
             this->m_animFlags &= ~UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_RESTORE_SHEATHE_ON_ANIM_END;
@@ -9211,7 +9211,7 @@ void CGUnit_C::SetEmoteQueue(const QUESTGIVEREMOTENODE* nodes, uint32_t count) {
     }
 
     if (queued < 4) {
-        this->m_emoteQueue[queued].emote = 0;
+        this->m_emoteQueue[queued].emoteID = 0;
     }
 
     this->m_emoteQueue[0].delay += OsGetAsyncTimeMs();
@@ -9762,12 +9762,12 @@ CGUnit_C::CGUnit_C(uint32_t time, const CClientObjCreate& create)
 
     this->m_emoteQueue[0].delay = 0;
     this->m_emoteQueue[1].delay = 0;
-    this->m_emoteQueue[1].emote = 0;
+    this->m_emoteQueue[1].emoteID = 0;
     this->m_emoteQueue[2].delay = 0;
-    this->m_emoteQueue[2].emote = 0;
+    this->m_emoteQueue[2].emoteID = 0;
     this->m_emoteQueue[3].delay = 0;
-    this->m_emoteQueue[3].emote = 0;
-    this->m_emoteQueue[0].emote = -1;
+    this->m_emoteQueue[3].emoteID = 0;
+    this->m_emoteQueue[0].emoteID = -1;
 
     this->m_targetChangeTime = FrameTime::s_curTimeMs - 1000;
 
@@ -10729,13 +10729,13 @@ void CGUnit_C::Disable() {
     this->m_pendingWeaponTrailDuration = 0;
     this->m_emoteQueue[0].delay = 0;
     this->m_emoteQueue[1].delay = 0;
-    this->m_emoteQueue[1].emote = 0;
+    this->m_emoteQueue[1].emoteID = 0;
     this->m_emoteQueue[2].delay = 0;
-    this->m_emoteQueue[2].emote = 0;
+    this->m_emoteQueue[2].emoteID = 0;
     this->m_emoteQueue[3].delay = 0;
-    this->m_emoteQueue[3].emote = 0;
+    this->m_emoteQueue[3].emoteID = 0;
     this->m_animFlags &= ~UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_RESTORE_SHEATHE_ON_ANIM_END;
-    this->m_emoteQueue[0].emote = -1;
+    this->m_emoteQueue[0].emoteID = -1;
 
     TotemInfo* totem = CGGameUI::GetTotemInfo(this->m_obj->m_guid);
 

@@ -8,11 +8,11 @@ SRP6_Random::SRP6_Random(const void* seed, uint32_t seedLength) {
     SHA1_CONTEXT context;
     SHA1_Init(&context);
     SHA1_Update(&context, static_cast<const uint8_t*>(seed), seedLength);
-    SHA1_Final(this->m_seed, &context);
+    SHA1_Final(this->m_randkey1, &context);
 
-    memcpy(this->m_state, this->m_seed, sizeof(this->m_state));
-    memset(this->m_buffer, 0, sizeof(this->m_buffer));
-    this->m_remaining = 0;
+    memcpy(this->m_randkey2, this->m_randkey1, sizeof(this->m_randkey2));
+    memset(this->m_randpool, 0, sizeof(this->m_randpool));
+    this->m_inpool = 0;
 }
 
 // VERIFY: 9c44517b auto
@@ -22,23 +22,23 @@ void SRP6_Random::GenerateRandomBytes(uint8_t* data, uint32_t length) {
         return;
     }
 
-    while (length > this->m_remaining) {
-        memcpy(data, &this->m_buffer[sizeof(this->m_buffer) - this->m_remaining], this->m_remaining);
-        data += this->m_remaining;
-        length -= this->m_remaining;
+    while (length > this->m_inpool) {
+        memcpy(data, &this->m_randpool[sizeof(this->m_randpool) - this->m_inpool], this->m_inpool);
+        data += this->m_inpool;
+        length -= this->m_inpool;
 
         SHA1_CONTEXT context;
         SHA1_Init(&context);
-        SHA1_Update(&context, this->m_seed, sizeof(this->m_seed));
-        SHA1_Update(&context, this->m_buffer, sizeof(this->m_buffer));
-        SHA1_Update(&context, this->m_state, sizeof(this->m_state));
-        SHA1_Final(this->m_buffer, &context);
+        SHA1_Update(&context, this->m_randkey1, sizeof(this->m_randkey1));
+        SHA1_Update(&context, this->m_randpool, sizeof(this->m_randpool));
+        SHA1_Update(&context, this->m_randkey2, sizeof(this->m_randkey2));
+        SHA1_Final(this->m_randpool, &context);
 
-        this->m_remaining = sizeof(this->m_buffer);
+        this->m_inpool = sizeof(this->m_randpool);
     }
 
     if (length) {
-        memcpy(data, &this->m_buffer[sizeof(this->m_buffer) - this->m_remaining], length);
-        this->m_remaining -= length;
+        memcpy(data, &this->m_randpool[sizeof(this->m_randpool) - this->m_inpool], length);
+        this->m_inpool -= length;
     }
 }

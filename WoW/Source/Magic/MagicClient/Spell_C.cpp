@@ -1474,13 +1474,13 @@ void SpellHistory::AddHistory(int32_t spellId, int32_t itemId, uint32_t time, ui
         return;
     }
 
-    SPELLHISTORY* node = this->m_free.Head();
+    SPELLHISTORY* node = this->m_freeList.Head();
 
     if (node) {
-        this->m_free.UnlinkNode(node);
-        this->m_history.LinkToTail(node);
+        this->m_freeList.UnlinkNode(node);
+        this->m_spellHistory.LinkToTail(node);
     } else {
-        node = this->m_history.NewNode(TSLIST_LINK_BEFORE, 0, SMEM_FLAG_ZEROMEMORY);
+        node = this->m_spellHistory.NewNode(TSLIST_LINK_BEFORE, 0, SMEM_FLAG_ZEROMEMORY);
         STORM_ASSERT(node);
     }
 
@@ -1501,8 +1501,8 @@ void SpellHistory::AddHistory(int32_t spellId, int32_t itemId, uint32_t time, ui
 void SpellHistory::ClearOnHold(int32_t spellId, uint32_t time, bool remove) {
     SPELLHISTORY* next;
 
-    for (SPELLHISTORY* history = this->m_history.Head(); history; history = next) {
-        next = this->m_history.Next(history);
+    for (SPELLHISTORY* history = this->m_spellHistory.Head(); history; history = next) {
+        next = this->m_spellHistory.Next(history);
 
         if (history->spellID != spellId) {
             continue;
@@ -1515,7 +1515,7 @@ void SpellHistory::ClearOnHold(int32_t spellId, uint32_t time, bool remove) {
             history->onHold = 0;
         } else if (remove) {
             history->m_link.Unlink();
-            this->m_free.LinkToTail(history);
+            this->m_freeList.LinkToTail(history);
         }
     }
 }
@@ -1792,8 +1792,8 @@ void Spell_C_AddToInTransitList(WOWGUID caster, const SpellRec* spell, uint32_t 
 void SpellHistory::GarbageCollect(uint32_t time) {
     SPELLHISTORY* next;
 
-    for (SPELLHISTORY* history = this->m_history.Head(); history; history = next) {
-        next = this->m_history.Next(history);
+    for (SPELLHISTORY* history = this->m_spellHistory.Head(); history; history = next) {
+        next = this->m_spellHistory.Next(history);
 
         if (history->onHold) {
             continue;
@@ -1808,7 +1808,7 @@ void SpellHistory::GarbageCollect(uint32_t time) {
         }
 
         history->m_link.Unlink();
-        this->m_free.LinkToTail(history);
+        this->m_freeList.LinkToTail(history);
     }
 }
 
@@ -3247,7 +3247,7 @@ bool SpellHistory::GetSpellCooldown(int32_t spellId, int32_t itemId, uint32_t* d
     uint32_t now = OsGetAsyncTimeMs();
     uint32_t latest = now;
 
-    for (SPELLHISTORY* history = this->m_history.Head(); history; history = this->m_history.Next(history)) {
+    for (SPELLHISTORY* history = this->m_spellHistory.Head(); history; history = this->m_spellHistory.Next(history)) {
         if (history->spellID == spellId && history->itemID == itemId && (history->recoveryTime || history->onHold)) {
             uint32_t end = history->recoveryTime + (history->onHold ? now + 1 : history->recoveryStart);
 
@@ -4488,16 +4488,16 @@ float Spell_C_GetCursorWorldObjectFacing() {
 // VERIFY: 78608420 manual
 // OFFSET: 0x00802A50
 void SpellHistory::ClearAll() {
-    while (SPELLHISTORY* history = this->m_history.Head()) {
-        this->m_free.LinkToTail(history);
+    while (SPELLHISTORY* history = this->m_spellHistory.Head()) {
+        this->m_freeList.LinkToTail(history);
     }
 }
 
 // VERIFY: 1a68408e manual
 // OFFSET: 0x008078E0
 SpellHistory::~SpellHistory() {
-    this->m_history.Clear();
-    this->m_free.Clear();
+    this->m_spellHistory.Clear();
+    this->m_freeList.Clear();
 }
 
 // VERIFY: 7c88da8e auto
@@ -4668,7 +4668,7 @@ bool Spell_C_CancelsCharm(const CGUnit_C* unit, const SpellRec* spell, int32_t* 
 void SpellHistory::RemoveStartCooldown(int32_t startRecoveryCategory) {
     bool removed = false;
 
-    for (SPELLHISTORY* history = this->m_history.Head(); history; history = this->m_history.Next(history)) {
+    for (SPELLHISTORY* history = this->m_spellHistory.Head(); history; history = this->m_spellHistory.Next(history)) {
         if (history->spellID == startRecoveryCategory) {
             history->startRecoveryCategory = 0;
             history->startRecoveryTime = 0;
@@ -5159,7 +5159,7 @@ int32_t Packet_SMSG_UNIT_SPELLCAST_START(void* param, NETMESSAGE msgId, uint32_t
 // VERIFY: 24535fb9 manual
 // OFFSET: 0x00802A10
 void SpellHistory::DelayCooldown(int32_t spellId, int32_t delay) {
-    for (SPELLHISTORY* history = this->m_history.Head(); history; history = this->m_history.Next(history)) {
+    for (SPELLHISTORY* history = this->m_spellHistory.Head(); history; history = this->m_spellHistory.Next(history)) {
         if (history->spellID == spellId) {
             history->recoveryStart += delay;
             history->categoryRecoveryStart += delay;
@@ -5760,13 +5760,13 @@ int32_t Packet_SMSG_ITEM_COOLDOWN(void* param, NETMESSAGE msgId, uint32_t time, 
         if (item) {
             int32_t itemId = item->m_obj->m_entryID;
             SpellHistory& history = s_spellHistory[SPELL_HISTORY_PLAYER];
-            SPELLHISTORY* entry = history.m_free.Head();
+            SPELLHISTORY* entry = history.m_freeList.Head();
 
             if (entry) {
-                history.m_free.UnlinkNode(entry);
-                history.m_history.LinkToTail(entry);
+                history.m_freeList.UnlinkNode(entry);
+                history.m_spellHistory.LinkToTail(entry);
             } else {
-                entry = history.m_history.NewNode(TSLIST_LINK_BEFORE, 0, SMEM_FLAG_ZEROMEMORY);
+                entry = history.m_spellHistory.NewNode(TSLIST_LINK_BEFORE, 0, SMEM_FLAG_ZEROMEMORY);
             }
 
             entry->spellID = spellId;
@@ -5865,7 +5865,7 @@ void Spell_C_Destroy() {
 int32_t SpellHistory::RecentlyCast(int32_t spellId, int32_t itemId) {
     uint32_t now = OsGetAsyncTimeMs();
 
-    for (SPELLHISTORY* history = this->m_history.Head(); history; history = this->m_history.Next(history)) {
+    for (SPELLHISTORY* history = this->m_spellHistory.Head(); history; history = this->m_spellHistory.Next(history)) {
         if (history->spellID == spellId && history->itemID == itemId && static_cast<int32_t>(now - history->recoveryStart - SPELL_RECENT_CAST_WINDOW_MS) < 0) {
             return 1;
         }
@@ -6122,13 +6122,13 @@ void Spell_C_SetCooldownLeft(int32_t spellId, uint32_t itemId, uint32_t category
 
     if (recovery || categoryRecovery || onHold) {
         SpellHistory& history = s_spellHistory[pet];
-        SPELLHISTORY* entry = history.m_free.Head();
+        SPELLHISTORY* entry = history.m_freeList.Head();
 
         if (entry) {
-            history.m_free.UnlinkNode(entry);
-            history.m_history.LinkToTail(entry);
+            history.m_freeList.UnlinkNode(entry);
+            history.m_spellHistory.LinkToTail(entry);
         } else {
-            entry = history.m_history.NewNode(TSLIST_LINK_BEFORE, 0, SMEM_FLAG_ZEROMEMORY);
+            entry = history.m_spellHistory.NewNode(TSLIST_LINK_BEFORE, 0, SMEM_FLAG_ZEROMEMORY);
         }
 
         entry->spellID = spellId;
@@ -6218,7 +6218,7 @@ BOOL SpellHistory::IsOnHold(int32_t spellId, int32_t itemId) {
         }
     }
 
-    for (SPELLHISTORY* history = this->m_history.Head(); history; history = this->m_history.Next(history)) {
+    for (SPELLHISTORY* history = this->m_spellHistory.Head(); history; history = this->m_spellHistory.Next(history)) {
         if (history->spellID == spellId && history->itemID == itemId && (history->recoveryTime || history->onHold) && history->onHold) {
             return 1;
         }
@@ -6849,13 +6849,13 @@ void Spell_C_PendingItemCooldownCallback(int32_t id, const WOWGUID& guid, void* 
 
                 if (recovery || categoryRecovery || onHold) {
                     SpellHistory& history = s_spellHistory[SPELL_HISTORY_PLAYER];
-                    SPELLHISTORY* entry = history.m_free.Head();
+                    SPELLHISTORY* entry = history.m_freeList.Head();
 
                     if (entry) {
-                        history.m_free.UnlinkNode(entry);
-                        history.m_history.LinkToTail(entry);
+                        history.m_freeList.UnlinkNode(entry);
+                        history.m_spellHistory.LinkToTail(entry);
                     } else {
-                        entry = history.m_history.NewNode(TSLIST_LINK_BEFORE, 0, SMEM_FLAG_ZEROMEMORY);
+                        entry = history.m_spellHistory.NewNode(TSLIST_LINK_BEFORE, 0, SMEM_FLAG_ZEROMEMORY);
                     }
 
                     entry->spellID = spellId;

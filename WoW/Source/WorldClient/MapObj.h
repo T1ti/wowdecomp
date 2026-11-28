@@ -315,7 +315,7 @@ struct SMOBatch {
 
 struct SMODoodadSet {
     /* 0000 */ char name [20];
-    /* 0014 */ uint32_t startIdx;
+    /* 0014 */ uint32_t startIndex;
     /* 0018 */ uint32_t count;
     /* 001C */ uint32_t pad;
 };

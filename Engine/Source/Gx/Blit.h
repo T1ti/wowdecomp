@@ -63,10 +63,10 @@ struct DxtColorBlock {
 
     class Tables {
         public:
-        /* 0000 */ uint16_t oneThird5[32];
-        /* 0040 */ uint16_t twoThirds5[32];
-        /* 0080 */ uint16_t oneThird6[64];
-        /* 0100 */ uint16_t twoThirds6[64];
+        /* 0000 */ uint16_t dt135[32];
+        /* 0040 */ uint16_t dt235[32];
+        /* 0080 */ uint16_t dt136[64];
+        /* 0100 */ uint16_t dt236[64];
 
         Tables();
     };
@@ -100,12 +100,12 @@ class Dxt5Block {
 };
 
 struct DxtRect {
-    /* 0000 */ uint32_t left;
-    /* 0004 */ uint32_t top;
-    /* 0008 */ uint32_t right;
-    /* 000C */ uint32_t bottom;
-    /* 0010 */ uint32_t width;
-    /* 0014 */ uint32_t height;
+    /* 0000 */ uint32_t l;
+    /* 0004 */ uint32_t t;
+    /* 0008 */ uint32_t r;
+    /* 000C */ uint32_t b;
+    /* 0010 */ uint32_t w;
+    /* 0014 */ uint32_t h;
 };
 
 uint8_t Dxt3A4(uint32_t alpha);
