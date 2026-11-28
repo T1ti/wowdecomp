@@ -1,4 +1,5 @@
 #include "WoW/Source/Ui/UILCD/Windows/LCDBitmap.h"
+#include "Engine/Source/Storm/H/storm.h"
 #include <cmath>
 #include "WoW/Source/Ui/UILCD/Windows/LCDGfx.h"
 
@@ -31,8 +32,9 @@ CLCDBitmap::~CLCDBitmap() {
 
 // VERIFY: 173447ff auto
 // OFFSET: 0x0095AE00
-void CLCDBitmap::SetBitmap(HBITMAP bitmap) {
-    this->m_hBitmap = bitmap;
+void CLCDBitmap::SetBitmap(HBITMAP hBitmap) {
+    STORM_ASSERT(0 != hBitmap); // 3.0: "0 != hBitmap"
+    this->m_hBitmap = hBitmap;
 }
 
 // VERIFY: df4a60f4 auto

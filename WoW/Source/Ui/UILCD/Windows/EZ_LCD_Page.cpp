@@ -33,17 +33,18 @@ CLCDText* CEzLcdPage::AddText(LCD_OBJECT_TYPE type, int32_t size, int32_t alignm
     int32_t pointSize = 8;
     int32_t logicalOriginY = -1;
 
-    if (type != LCD_OBJECT_TYPE_TEXT) {
+    if (type != LG_STATIC_TEXT) {
         return nullptr;
     }
 
-    CLCDText* text = new (SMemAlloc(sizeof(CLCDText), __FILE__, __LINE__, 0)) CLCDText();
-    text->Initialize();
+    CLCDText* staticText = new (SMemAlloc(sizeof(CLCDText), __FILE__, __LINE__, 0)) CLCDText();
+    STORM_ASSERT(0 != staticText); // 3.0 (EZ_LCD.cpp): "0 != staticText"
+    staticText->Initialize();
     POINT origin = { 0, 0 };
-    text->SetOrigin(origin);
-    text->SetFontFaceName("Microsoft Sans Serif");
-    text->SetAlignment(alignment);
-    text->SetBackgroundMode(OPAQUE);
+    staticText->SetOrigin(origin);
+    staticText->SetFontFaceName("Microsoft Sans Serif");
+    staticText->SetAlignment(alignment);
+    staticText->SetBackgroundMode(OPAQUE);
 
     switch (size) {
         case 6:
@@ -60,25 +61,25 @@ CLCDText* CEzLcdPage::AddText(LCD_OBJECT_TYPE type, int32_t size, int32_t alignm
             break;
 
         case 12:
-            text->SetFontWeight(FW_BOLD);
+            staticText->SetFontWeight(FW_BOLD);
             height = 20 * numberOfLines;
             pointSize = 12;
             logicalOriginY = -2;
             break;
     }
 
-    text->SetSizeWH(maxLengthPixels, height);
-    text->SetFontPointSize(pointSize);
-    text->SetLogicalOriginXY(0, logicalOriginY);
-    text->SetObjectType(LCD_OBJECT_TYPE_TEXT);
+    staticText->SetSizeWH(maxLengthPixels, height);
+    staticText->SetFontPointSize(pointSize);
+    staticText->SetLogicalOriginXY(0, logicalOriginY);
+    staticText->SetObjectType(LG_STATIC_TEXT);
 
     if (numberOfLines > 1) {
-        text->SetWordWrap(1);
+        staticText->SetWordWrap(1);
     }
 
-    text->SetUserData(userData);
-    this->AddObject(text);
-    return text;
+    staticText->SetUserData(userData);
+    this->AddObject(staticText);
+    return staticText;
 }
 
 // VERIFY: 183b66a1 manual
@@ -88,7 +89,7 @@ CLCDText* CEzLcdPage::AddColorText(LCD_OBJECT_TYPE type, int32_t size, int32_t a
     int32_t pointSize = 16;
     int32_t logicalOriginY = -3;
 
-    if (type != LCD_OBJECT_TYPE_TEXT) {
+    if (type != LG_STATIC_TEXT) {
         return nullptr;
     }
 
@@ -121,7 +122,7 @@ CLCDText* CEzLcdPage::AddColorText(LCD_OBJECT_TYPE type, int32_t size, int32_t a
     text->SetSizeWH(maxLengthPixels, height);
     text->SetFontPointSize(pointSize);
     text->SetLogicalOriginXY(0, logicalOriginY);
-    text->SetObjectType(LCD_OBJECT_TYPE_TEXT);
+    text->SetObjectType(LG_STATIC_TEXT);
     text->SetUserData(userData);
 
     if (numberOfLines > 1) {
@@ -135,14 +136,15 @@ CLCDText* CEzLcdPage::AddColorText(LCD_OBJECT_TYPE type, int32_t size, int32_t a
 // VERIFY: c98b6901 manual
 // OFFSET: 0x0095B370
 CLCDBitmap* CEzLcdPage::AddBitmap(int32_t width, int32_t height, int32_t bitmapWidth, int32_t bitmapHeight) {
-    CLCDBitmap* bitmap = new CLCDBitmap();
-    bitmap->Initialize();
+    CLCDBitmap* bitmap_ = new CLCDBitmap();
+    STORM_ASSERT(0 != bitmap_); // 3.0 (EZ_LCD.cpp): "0 != bitmap_"
+    bitmap_->Initialize();
     POINT origin = { 0, 0 };
-    bitmap->SetOrigin(origin);
-    bitmap->SetSizeWH(width, height);
-    bitmap->SetBitmapSize(bitmapWidth, bitmapHeight);
-    bitmap->SetAlpha(1);
-    bitmap->SetUserData(-1);
-    this->AddObject(bitmap);
-    return bitmap;
+    bitmap_->SetOrigin(origin);
+    bitmap_->SetSizeWH(width, height);
+    bitmap_->SetBitmapSize(bitmapWidth, bitmapHeight);
+    bitmap_->SetAlpha(1);
+    bitmap_->SetUserData(-1);
+    this->AddObject(bitmap_);
+    return bitmap_;
 }

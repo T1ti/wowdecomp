@@ -8,8 +8,8 @@ class CLCDGfxBase;
 
 // Names describe observed 3.3.5 uses; the meaning of type 0 is unknown.
 enum LCD_OBJECT_TYPE : int32_t {
-    LCD_OBJECT_TYPE_UNKNOWN_0 = 0,
-    LCD_OBJECT_TYPE_TEXT = 1,
+    LG_SCROLLING_TEXT = 0,
+    LG_STATIC_TEXT = 1,
     LCD_OBJECT_TYPE_DEFAULT = 4
 };
 

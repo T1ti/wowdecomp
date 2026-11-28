@@ -43,6 +43,7 @@ void CLCDGfxBase::Shutdown() {
         this->m_pBitmapBits = nullptr;
     }
 
+    STORM_ASSERT(0 == this->m_hPrevBitmap); // 3.0: "0 == m_hPrevBitmap"
     this->m_hPrevBitmap = nullptr;
 
     if (this->m_pBitmapInfo) {
@@ -104,6 +105,7 @@ HRESULT CLCDGfxBase::CreateBitmap(uint16_t bitCount) {
 // VERIFY: 4488d159 auto
 // OFFSET: 0x0095CA60
 void CLCDGfxBase::ClearScreen() {
+    STORM_ASSERT(0 != this->m_hPrevBitmap); // 3.0: "0 != m_hPrevBitmap"
     RECT rect = { 0, 0, this->m_size.x, this->m_size.y };
     FillRect(this->m_hDC, &rect, static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
 }
@@ -111,6 +113,9 @@ void CLCDGfxBase::ClearScreen() {
 // VERIFY: a0eaf199 auto
 // OFFSET: 0x0095CAA0
 void CLCDGfxBase::BeginDraw() {
+    STORM_ASSERT(0 != this->m_hBitmap); // 3.0: "0 != m_hBitmap"
+    STORM_ASSERT(0 == this->m_hPrevBitmap); // 3.0: "0 == m_hPrevBitmap"
+
     if (!this->m_hPrevBitmap) {
         this->m_hPrevBitmap = static_cast<HBITMAP>(SelectObject(this->m_hDC, this->m_hBitmap));
         SetTextColor(this->m_hDC, RGB(255, 255, 255));
@@ -121,9 +126,12 @@ void CLCDGfxBase::BeginDraw() {
 // VERIFY: 733883b2 auto
 // OFFSET: 0x0095CAE0
 void CLCDGfxBase::EndDraw() {
+    STORM_ASSERT(0 != this->m_hPrevBitmap); // 3.0: "0 != m_hPrevBitmap"
+
     if (this->m_hPrevBitmap) {
         GdiFlush();
-        SelectObject(this->m_hDC, this->m_hPrevBitmap);
+        this->m_hPrevBitmap = static_cast<HBITMAP>(SelectObject(this->m_hDC, this->m_hPrevBitmap));
+        STORM_ASSERT(this->m_hPrevBitmap == this->m_hBitmap); // 3.0: "m_hPrevBitmap == m_hBitmap"
         this->m_hPrevBitmap = nullptr;
     }
 }
@@ -131,12 +139,15 @@ void CLCDGfxBase::EndDraw() {
 // VERIFY: 8ae02d29 auto
 // OFFSET: 0x00431E70
 HDC CLCDGfxBase::GetHDC() {
+    STORM_ASSERT(0 != this->m_hDC); // 3.0: "0 != m_hDC"
     return this->m_hDC;
 }
 
 // VERIFY: f9541fd8 manual
 // OFFSET: 0x0095CB10
 lgLcdBitmapHeader* CLCDGfxBase::GetLCDScreen() {
+    STORM_ASSERT(0 != this->m_pLCDScreen); // 3.0: "0 != m_pLCDScreen"
+
     if (this->m_pLCDScreen) {
         memcpy(this->m_pLCDScreen + 1, this->m_pBitmapBits, 4 * this->m_size.x * this->m_size.y);
     }
@@ -147,12 +158,14 @@ lgLcdBitmapHeader* CLCDGfxBase::GetLCDScreen() {
 // VERIFY: 4e283189 auto
 // OFFSET: 0x0095CB40
 BITMAPINFO* CLCDGfxBase::GetBitmapInfo() {
+    STORM_ASSERT(0 != this->m_pBitmapInfo); // 3.0: "0 != m_pBitmapInfo"
     return this->m_pBitmapInfo;
 }
 
 // VERIFY: 63b68908 auto
 // OFFSET: 0x0095CB50
 HBITMAP CLCDGfxBase::GetHBITMAP() {
+    STORM_ASSERT(0 != this->m_hBitmap); // 3.0: "0 != m_hBitmap"
     return this->m_hBitmap;
 }
 

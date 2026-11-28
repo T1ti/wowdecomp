@@ -1,4 +1,5 @@
 #include "WoW/Source/Ui/UILCD/Windows/LCDConnection.h"
+#include "Engine/Source/Storm/H/storm.h"
 #include <cstring>
 #include "WoW/Source/Ui/UILCD/Windows/LCDGfx.h"
 #include "WoW/Source/Ui/UILCD/Windows/LCDOutput.h"
@@ -55,6 +56,8 @@ int32_t CLCDConnection::InitializeConnection(lgLcdConnectContextEx& connectConte
         this->m_pColorOutput->SetGfx(this->m_pGfxColor);
     }
 
+    STORM_ASSERT(CLCDConnection::g_lInitCount >= 0); // 3.0 (LCDOutput.cpp): "lInitCount >= 0"
+
     if (InterlockedIncrement(&CLCDConnection::g_lInitCount) == 1 && lgLcdInit() != ERROR_SUCCESS) {
         InterlockedDecrement(&CLCDConnection::g_lInitCount);
         return 0;
@@ -95,6 +98,8 @@ void CLCDConnection::Shutdown() {
     if (!InterlockedDecrement(&CLCDConnection::g_lInitCount)) {
         lgLcdDeInit();
     }
+
+    STORM_ASSERT(CLCDConnection::g_lInitCount >= 0); // 3.0 (LCDOutput.cpp): "lInitCount >= 0"
 
     this->m_pSoftbuttonsChangedCtx = nullptr;
 }

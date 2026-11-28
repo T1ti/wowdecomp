@@ -1,4 +1,5 @@
 #include "WoW/Source/Ui/UILCD/Windows/LCDCollection.h"
+#include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/Ui/UILCD/Windows/LCDGfx.h"
 
 // VERIFY: 33719c71 manual
@@ -33,21 +34,22 @@ void CLCDCollection::OnDraw(CLCDGfxBase& gfx) {
     }
 
     for (CLCDBASE_NODE* node = this->m_Objects.Head(); node; node = this->m_Objects.Next(node)) {
-        CLCDBase* object = node->m_pObject;
+        CLCDBase* pObject = node->m_pObject;
+        STORM_ASSERT(0 != pObject); // 3.0: "0 != pObject"
 
-        if (!object->IsVisible()) {
+        if (!pObject->IsVisible()) {
             continue;
         }
 
-        object->OnPrepareDraw(gfx);
-        HRGN region = CreateRectRgn(object->GetOrigin().x, object->GetOrigin().y, object->GetOrigin().x + object->GetWidth(), object->GetOrigin().y + object->GetHeight());
+        pObject->OnPrepareDraw(gfx);
+        HRGN region = CreateRectRgn(pObject->GetOrigin().x, pObject->GetOrigin().y, pObject->GetOrigin().x + pObject->GetWidth(), pObject->GetOrigin().y + pObject->GetHeight());
         SelectClipRgn(gfx.GetHDC(), region);
         DeleteObject(region);
 
         POINT previousOrigin = { 0, 0 };
-        SetViewportOrgEx(gfx.GetHDC(), object->GetOrigin().x, object->GetOrigin().y, &previousOrigin);
-        OffsetViewportOrgEx(gfx.GetHDC(), object->GetLogicalOrigin().x, object->GetLogicalOrigin().y, nullptr);
-        object->OnDraw(gfx);
+        SetViewportOrgEx(gfx.GetHDC(), pObject->GetOrigin().x, pObject->GetOrigin().y, &previousOrigin);
+        OffsetViewportOrgEx(gfx.GetHDC(), pObject->GetLogicalOrigin().x, pObject->GetLogicalOrigin().y, nullptr);
+        pObject->OnDraw(gfx);
         SelectClipRgn(gfx.GetHDC(), nullptr);
         SetViewportOrgEx(gfx.GetHDC(), previousOrigin.x, previousOrigin.y, nullptr);
         OffsetViewportOrgEx(gfx.GetHDC(), 0, 0, nullptr);
@@ -58,7 +60,9 @@ void CLCDCollection::OnDraw(CLCDGfxBase& gfx) {
 // OFFSET: 0x0095BB90
 void CLCDCollection::OnUpdate(uint32_t timestamp) {
     for (CLCDBASE_NODE* node = this->m_Objects.Head(); node; node = this->m_Objects.Next(node)) {
-        node->m_pObject->OnUpdate(timestamp);
+        CLCDBase* pObject = node->m_pObject;
+        STORM_ASSERT(0 != pObject); // 3.0: "0 != pObject"
+        pObject->OnUpdate(timestamp);
     }
 
     CLCDBase::OnUpdate(timestamp);
@@ -68,10 +72,11 @@ void CLCDCollection::OnUpdate(uint32_t timestamp) {
 // OFFSET: 0x0095BBE0
 void CLCDCollection::ShowSubscreen(int32_t subscreen) {
     for (CLCDBASE_NODE* node = this->m_Objects.Head(); node; node = this->m_Objects.Next(node)) {
-        CLCDBase* object = node->m_pObject;
+        CLCDBase* pObject = node->m_pObject;
+        STORM_ASSERT(0 != pObject); // 3.0: "0 != pObject"
 
-        if (object->GetUserData() != -1) {
-            object->Show(object->GetUserData() == subscreen);
+        if (pObject->GetUserData() != -1) {
+            pObject->Show(pObject->GetUserData() == subscreen);
         }
     }
 }

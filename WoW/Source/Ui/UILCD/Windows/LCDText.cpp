@@ -160,13 +160,15 @@ void CLCDText::SetFontColor(COLORREF color) {
 
 // VERIFY: 4106d234 manual
 // OFFSET: 0x0095C450
-void CLCDText::SetText(const WCHAR* text) {
-    if (!text || !wcscmp(this->m_szText, text)) {
+void CLCDText::SetText(const WCHAR* szText) {
+    STORM_ASSERT(0 != szText); // 3.0: "0 != szText"
+
+    if (!szText || !wcscmp(this->m_szText, szText)) {
         return;
     }
 
-    wcscpy(this->m_szText, text);
-    this->m_nTextLength = SStrLen(reinterpret_cast<const uint16_t*>(text));
+    wcscpy(this->m_szText, szText);
+    this->m_nTextLength = SStrLen(reinterpret_cast<const uint16_t*>(szText));
     this->m_dtp.iLeftMargin = 0;
     this->m_dtp.iRightMargin = 0;
     this->m_bRecalcExtent = 1;
