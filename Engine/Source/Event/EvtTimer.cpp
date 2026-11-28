@@ -44,7 +44,7 @@ int32_t IEvtTimerDispatch(EvtContext* context) {
         EvtTimer* timer = context->m_timerQueue.Head();
         EVENTHANDLERFUNC handler = timer->m_handler;
 
-        if (!handler && !timer->m_guidHandler) {
+        if (!handler && !timer->guidHandler) {
             context->m_timerQueue.Dequeue();
 
             if (timer->m_id) {
@@ -74,7 +74,8 @@ int32_t IEvtTimerDispatch(EvtContext* context) {
             context->TimerUnlock();
             handler(&data, param);
         } else {
-            EVENTHANDLERGUIDFUNC guidHandler = timer->m_guidHandler;
+            STORM_ASSERT(timer->guidHandler);
+            EVENTHANDLERGUIDFUNC guidHandler = timer->guidHandler;
             uint64_t guidParam = timer->m_guidParam;
             void* guidParam2 = timer->m_guidParam2;
 
@@ -114,18 +115,18 @@ void IEvtTimerKill(EvtContext* context, uint32_t id, EVENTHANDLERFUNC handler, c
 
     EvtTimer* timer = context->m_timerIdTable[id];
 
-    if (timer && (timer->m_handler || timer->m_guidHandler)) {
-        if ((timer->m_handler && timer->m_handler != handler) || (timer->m_guidHandler && reinterpret_cast<EVENTHANDLERFUNC>(timer->m_guidHandler) != handler)) {
+    if (timer && (timer->m_handler || timer->guidHandler)) {
+        if ((timer->m_handler && timer->m_handler != handler) || (timer->guidHandler && reinterpret_cast<EVENTHANDLERFUNC>(timer->guidHandler) != handler)) {
             DebugLog("Error, attempt to kill eventID %d with mismatching handler (%s)!", id, name ? name : "");
         }
 
         timer->m_handler = nullptr;
-        timer->m_guidHandler = nullptr;
+        timer->guidHandler = nullptr;
 
         while (context->m_timerQueue.Count()) {
             EvtTimer* head = context->m_timerQueue.Head();
 
-            if (head->m_handler || head->m_guidHandler) {
+            if (head->m_handler || head->guidHandler) {
                 break;
             }
 
@@ -168,7 +169,7 @@ uint32_t IEvtTimerSet(EvtContext* context, uint32_t delay, EVENTHANDLERFUNC hand
     timer->m_timeout = static_cast<float>(delay) * 0.001f;
     timer->m_handler = handler;
     timer->m_param = param;
-    timer->m_guidHandler = guidHandler;
+    timer->guidHandler = guidHandler;
     timer->m_guidParam = guidParam;
     timer->m_guidParam2 = guidParam2;
 

@@ -38,7 +38,7 @@ struct EvtTimer {
     /* 0014 */ float m_timeout;
     /* 0018 */ EVENTHANDLERFUNC m_handler;
     /* 001C */ void* m_param;
-    /* 0020 */ EVENTHANDLERGUIDFUNC m_guidHandler;
+    /* 0020 */ EVENTHANDLERGUIDFUNC guidHandler;
     /* 0024 */ uint32_t unused_0024;
     /* 0028 */ uint64_t m_guidParam;
     /* 0030 */ void* m_guidParam2;
