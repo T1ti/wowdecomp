@@ -859,6 +859,7 @@ void CGPartyInfo::ChangeRaidDifficulty(int32_t heroic) {
 // VERIFY: d7980a8a auto
 // OFFSET: 0x00572420
 CGPartyMemberState* CGPartyInfo::GetMemberState(uint32_t index) {
+    STORM_ASSERT(index < sizeof(s_partyMemberStates) / sizeof(s_partyMemberStates[0])); // 12213: "index < ARRSIZE(m_remoteStats)"
     if (CGPartyInfo::m_members[index]) {
         return &s_partyMemberStates[index];
     }
