@@ -12,6 +12,7 @@
 #include "Engine/Source/Tempest/CImVector.h"
 
 class CGxDeviceOpenGl : public CGxDevice {
+    friend class NvTextureShader; // (inferred) uses DsSet
     public:
     enum MATERIAL_DIRTY_FLAGS : int32_t {
         MATERIAL_DIRTY_NONE = 0,
@@ -162,7 +163,6 @@ class CGxDeviceOpenGl : public CGxDevice {
     void DeviceDestroyPbuffer();
     void DeviceDestroyPoolAPI();
     void DeviceQueryPbuffer();
-    void DsSet(EDeviceState which, uint32_t newVal, BOOL force);
     void IDeviceSetRenderTargetCopy(EGxBuffer buffer, CGxTex* texture, uint32_t plane);
     void IDeviceSetRenderTargetFBO(EGxBuffer buffer, CGxTex* texture, uint32_t plane);
     void IBindPixelShader(CGxShader* shader);
@@ -211,6 +211,7 @@ class CGxDeviceOpenGl : public CGxDevice {
     void IXformGLModelView(const C44Matrix& gxm, C44Matrix& oglm);
     void IXformSetModelView(const C44Matrix& m);
     void IXformSetProjection(const C44Matrix& m);
+    void DsSet(EDeviceState which, uint32_t newVal, BOOL force);
 };
 
 CGxDevice* CreateCGxDeviceOpenGl();

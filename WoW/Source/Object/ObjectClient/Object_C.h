@@ -147,6 +147,7 @@ enum OBJECT_NAME_FLAGS : uint32_t {
 };
 
 class CGObject_C : public CGObject, public TSHashObject<CGObject_C, CHashKeyGUID> {
+    friend class PLAYERNAMEDESC; // (inferred) uses GetSelectionHighlightColor
     public:
     // INLINED
     CM2Model* GetModel() const {
@@ -260,7 +261,9 @@ class CGObject_C : public CGObject, public TSHashObject<CGObject_C, CHashKeyGUID
     virtual void RenderTargetSelection() const;
     virtual void RenderPetTargetSelection() const;
     virtual void Render();
+    private:
     virtual int32_t GetSelectionHighlightColor(CImVector* color) const;
+    public:
     virtual float GetTrueScale() const;
     virtual void ModelLoaded(CM2Model* model);
     virtual void ApplyAlpha(uint32_t time);

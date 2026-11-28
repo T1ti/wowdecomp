@@ -179,6 +179,7 @@ class VBBList {
 };
 
 class CMapObjGroup {
+    friend class CMapObj; // (inferred) uses AsyncPostloadCallback, Create, Destroy
     public:
     // Liquid vertex-cull scratch limit, separate from the BSP face-buffer count.
     enum LiquidQueryLimits : int32_t {
@@ -240,9 +241,7 @@ class CMapObjGroup {
     static VBBList indexVBList;
     static VBBList vertexVBList;
 
-    static void Destroy();
     static void Initialize();
-    static void AsyncPostloadCallback(void* arg);
 
     /* 0000 */ int32_t objectIndex;
     /* 0004 */ VBBList::Block* vertsBlock;
@@ -329,7 +328,6 @@ class CMapObjGroup {
     void Init();
     void Clear();
     void FreeVB();
-    void Create();
     void AllocVB();
     void AllocLiquidVB(EGxVertexBufferFormat format, uint32_t vertexCount, uint32_t indexCount, CGxBatch** batch);
     void FreeLiquidVB();
@@ -374,6 +372,11 @@ class CMapObjGroup {
 
     public:
     void InitPtrs();
+
+    private:
+    static void Destroy();
+    static void AsyncPostloadCallback(void* arg);
+    void Create();
 };
 
 struct SMOGroupHeader {

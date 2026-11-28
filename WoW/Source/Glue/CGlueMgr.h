@@ -43,6 +43,8 @@ struct LoginErrorURL {
 };
 
 class CGlueMgr {
+    friend class CharacterSelectionDisplay; // (inferred) uses m_characterInfo
+    friend class CGLCD; // (inferred) uses m_estimatedWaitTime, m_queuePosition
     public:
     static void HandleScreenshot(int32_t success);
     struct Agreements {
@@ -51,7 +53,6 @@ class CGlueMgr {
     };
 
     static char m_serverAlert[2048];
-    static int32_t m_queuePosition[8];
     static MipBits* m_cursorMipBits;
     static int32_t m_reload;
     static int32_t m_disconnectPending;
@@ -63,9 +64,7 @@ class CGlueMgr {
     static int32_t m_lastLoginResult;
     static int32_t m_lastLoginState;
     static uint32_t m_matrixRemaining;
-    static int32_t m_estimatedWaitTime;
     static int32_t m_displayingQueueDialog;
-    static CHARACTER_INFO* m_characterInfo;
     static int32_t s_displayedCharacterIndex;
     static int32_t m_rereadTOS;
     static int32_t m_acceptedTOS;
@@ -206,6 +205,9 @@ class CGlueMgr {
     static BOOL m_initialized;
     static int32_t m_suspended;
     static int32_t m_reconnect;
+    static int32_t m_queuePosition[8];
+    static int32_t m_estimatedWaitTime;
+    static CHARACTER_INFO* m_characterInfo;
 };
 
 extern const uint8_t InterfaceKey[256];

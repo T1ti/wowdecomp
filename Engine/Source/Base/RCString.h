@@ -27,18 +27,19 @@ class CStringMemory : public TSGrowableArray<void*> {
 };
 
 class CStringManager {
+    friend class RCString; // (inferred) uses Get
     public:
     /* 0000 */ char* m_buckets[521];
     /* 0824 */ CStringMemory m_memory;
 
     static void DestroyManager();
-    static CStringManager* Get();
 
     CStringManager();
     const char* Add(const char* str);
 
     protected:
     static CStringManager* s_stringManager;
+    static CStringManager* Get();
 };
 
 #endif

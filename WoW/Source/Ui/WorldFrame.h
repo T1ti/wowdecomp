@@ -104,6 +104,7 @@ struct KEYDOWNSTATE {
 };
 
 class CGWorldFrame : public CSimpleFrame {
+    friend class CGGameUI; // (inferred) uses OnLayerMouseDown, OnLayerMouseUp
     public:
     // Bit 1 is initialized but its independent meaning is unresolved.
     enum WORLD_FLAGS : int32_t {
@@ -214,10 +215,8 @@ class CGWorldFrame : public CSimpleFrame {
     void OnLayerCursorExit(int32_t motion, BOOL releaseMouse) override;
     int32_t OnLayerKeyDown(const CKeyEvent& evt) override;
     int32_t OnLayerKeyUp(const CKeyEvent& evt) override;
-    public:
     int32_t OnLayerMouseDown(const CMouseEvent& evt, const char* btn) override;
     int32_t OnLayerMouseUp(const CMouseEvent& evt, const char* btn) override;
-    protected:
     int32_t OnLayerMouseWheel(const CMouseEvent& evt) override;
     public:
     void operator delete(void* ptr);

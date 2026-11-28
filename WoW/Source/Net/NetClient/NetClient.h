@@ -75,6 +75,7 @@ class NETEVENTQUEUE {
 };
 
 class NetClient : public WowConnectionResponse {
+    friend class ClientServices; // (inferred) uses Connect
     friend class NETEVENTQUEUE;
 
     // INLINED
@@ -146,7 +147,6 @@ class NetClient : public WowConnectionResponse {
     virtual void ValidateMessageId(uint32_t msgId);
 
     NetClient();
-    int32_t Connect(const char* address);
     int32_t ConnectInternal(const char* host, uint16_t port);
     void EnableEncryption(WowConnection* connection, const uint8_t* seed, uint8_t seedLength);
     void GetNetStats(float& bandwidthIn, float& bandwidthOut, uint32_t& latency);
@@ -171,6 +171,7 @@ class NetClient : public WowConnectionResponse {
     static void PopObjMgr();
     static void PushObjMgr(ClntObjMgr* mgr);
     void Ping();
+    int32_t Connect(const char* address);
 };
 
 class CNetClient {

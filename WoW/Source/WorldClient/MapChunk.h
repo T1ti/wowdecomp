@@ -62,6 +62,7 @@ class CMapChunkMapObjDefLink {
 };
 
 class CMapChunk : public CMapBaseObj {
+    friend class CMapRenderChunk; // (inferred) uses CreateVertices
     public:
     static float s_geoToTex;
     static C3Vector vertexList[TERRAIN_CHUNK_VERTEX_COUNT];
@@ -135,7 +136,6 @@ class CMapChunk : public CMapBaseObj {
     bool GetLiquidHeight(const C2Vector& pos, float* height) const;
     int16_t CreateIndices(char* buf, int32_t offset);
     void CreateIndices(uint16_t* buf, CGxBatch* batch);
-    void CreateVertices(char* buf, int32_t vertexOffset, const C3Vector& offset);
     void CreateVerticesLocal(CGxVertexPN* buf);
     void CreateVerticesLocal(CGxVertexPNC* buf);
     void CreateVerticesWorld(CGxVertexPN* buf, const C3Vector& offset);
@@ -145,6 +145,7 @@ class CMapChunk : public CMapBaseObj {
 
     private:
     void CreateRefs(CMapArea* area, uint32_t* ref, uint32_t doodadCnt, uint32_t mapObjCnt);
+    void CreateVertices(char* buf, int32_t vertexOffset, const C3Vector& offset);
 };
 
 class CWSoundEmitter {

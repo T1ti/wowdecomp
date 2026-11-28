@@ -27,6 +27,7 @@ class CMouseEvent;
 class CFocusEvent;
 
 class CGInputControl {
+    friend class CGUnit_C; // (inferred) uses IsMouseDragging
     public:
     // Runtime joystick mouse gating; distinct from cursor-mode flags.
     enum JOYSTICK_MOUSE_FLAGS : int32_t {
@@ -81,7 +82,6 @@ class CGInputControl {
     BOOL IsIdle() const;
     BOOL IsMouseDrag(uint32_t time) const;
     BOOL IsMouseDragMoving() const;
-    BOOL IsMouseDragging() const;
     void OnPitchToAngleStop();
     void SetMouselookOverrideBinding(const char* key, const char* binding);
     void SetMouseCVarHandler(bool enable);
@@ -109,6 +109,7 @@ class CGInputControl {
     void StrafePlayer(uint32_t now, CGUnit_C* player);
     void TurnPlayer(uint32_t now, CGUnit_C* player);
     void PitchPlayer(uint32_t now, CGUnit_C* player);
+    BOOL IsMouseDragging() const;
 };
 
 extern CVar* s_cvCinematicJoystick;

@@ -66,10 +66,10 @@ class CGUIBindingsStatus : public CStatus {
 };
 
 class CGUIBindings {
+    friend class MODIFIEDCLICK; // (inferred) uses AddMetaPrefix
     public:
     static CGUIBindings* s_bindings;
 
-    static int32_t AddMetaPrefix(uint32_t modifiers, char*& binding, int32_t& maxLen);
     static void AddModifiers(uint32_t& modifiers, const char*& binding);
     static void Initialize();
     static char* KeyEventToString(const CKeyEvent& evt, char* binding, int32_t maxLen);
@@ -121,6 +121,9 @@ class CGUIBindings {
     void LoadModifiedClick(const char* file, XMLNode* node, CStatus* status);
     void SaveBindings(BINDING_SET set, HOSFILE file);
     void SetOverrideBinding(void* owner, int32_t priority, const char* key, const char* command, bool checkPermission);
+
+    protected:
+    static int32_t AddMetaPrefix(uint32_t modifiers, char*& binding, int32_t& maxLen);
 };
 
 CSimpleFrame* GetClickFrame(lua_State* L, const char* name, uint32_t length);

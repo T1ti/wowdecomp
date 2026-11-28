@@ -192,6 +192,8 @@ struct ATTACKROUNDINFO;
 #endif
 
 class CGUnit_C : public CGObject_C, public CGUnit {
+    friend class SI2; // (inferred) uses GetSoundData
+    friend class CMissile; // (inferred) uses PlayBaseAnimation
     public:
     // UpdateAmmoModel request marker: infer AMMO/THROWN from the ranged item.
     static constexpr uint32_t AUTO_AMMO_INVENTORY_TYPE = 30;
@@ -755,7 +757,6 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     void UpdateSelectionRadius();
     void OnRemoteMissileTrajectoryCollision(MissileCollisionData* data);
     UNIT_REACTION UnitReaction(const CGCorpse_C* corpse) const;
-    const CreatureSoundDataRec* GetSoundData() const;
     void PlayNPCSound(bool greeting);
     bool CanCurrentFormMount() const;
     SummonPropertiesRec* GetSummonProperties() const;
@@ -845,7 +846,6 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     void OnCollideFalling();
     void CreateVehicleData(const CClientObjCreate* create, int32_t vehicleId);
     void InitializeActivePlayerComponent();
-    void PlayBaseAnimation(uint32_t animId, int32_t playbackFlags);
     void SetAnimType(uint8_t animTier);
     void RegisterScript(uint32_t flags);
     void UnregisterScript(uint32_t flags);
@@ -1142,6 +1142,8 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     void AddAuraEffect(uint32_t index, const SpellRec* spell);
     void RemoveAuraEffect(uint32_t index, const SpellRec* spell);
     void ShowBloodSpurt(const WOWGUID& attacker, int32_t large);
+    const CreatureSoundDataRec* GetSoundData() const;
+    void PlayBaseAnimation(uint32_t animId, int32_t playbackFlags);
 };
 
 void CreatureQueryCallback(int32_t id, const WOWGUID& guid, void* param, bool success);

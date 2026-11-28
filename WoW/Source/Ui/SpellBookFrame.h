@@ -56,6 +56,7 @@ enum COMPANION_TYPE : int32_t {
 };
 
 class CGSpellBook {
+    friend class CGPlayer_C; // (inferred) uses m_languageSpells
     public:
     static void GetAppropriateSpellRank(uint32_t* spellId, CGUnit_C* caster, CGUnit_C* target);
     static const char* GetSpellTexture(int32_t slot, int32_t petSpell);
@@ -64,7 +65,6 @@ class CGSpellBook {
     static int32_t m_autoRangedSpell;
     static void UpdateCooldowns();
     static BOOL IsTrackingSpell(int32_t spellId);
-    static TSFixedArray<int32_t> m_languageSpells;
     static TSGrowableArray<int32_t> m_unlearnedSpells;
     static int32_t m_duelSpell;
     static int32_t m_stuckSpell;
@@ -125,6 +125,7 @@ class CGSpellBook {
 
     friend int32_t GetSpellSlot(int32_t spellId, int32_t petSpell); // (inferred)
     friend int32_t GetSpellIdBySlot(int32_t slot, int32_t petSpell); // (inferred)
+    static TSFixedArray<int32_t> m_languageSpells;
 };
 
 int32_t IsValidSpell(const char* name, int32_t* petSpell);

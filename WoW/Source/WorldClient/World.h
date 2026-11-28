@@ -621,20 +621,19 @@ float ValidateFarClip(float farClip, int32_t mapID);
 }
 
 class CWorld {
+    friend class CWorldScene; // (inferred) uses particulate
+    friend class CWorldParam; // (inferred) uses maxLights
+    friend class CMapChunk; // (inferred) uses detailDoodadTest, shadowMipLevel
+    friend class CDetailDoodad; // (inferred) uses detailDoodadAlphaRef
     public:
     static float s_unk_ADEEE4;
     static float s_unk_CD7758;
 
     static void Render(const C3Vector& cameraPos, float time);
-    static Particulate* particulate;
     static int32_t s_waterRipples;
-    static int32_t shadowMipLevel;
     static int32_t s_worldPoolUsage;
-    static uint32_t maxLights;
     static int32_t terrainAlphaBitDepth;
     static float farFog;
-    static int32_t detailDoodadAlphaRef;
-    static int32_t detailDoodadTest;
     static WorldStatus status;
     static int32_t frameCnt;
     static int32_t s_elapsedTicks;
@@ -715,6 +714,11 @@ class CWorld {
     static int32_t enableLayerCnt;
     static int32_t chunkCnt;
     static uint32_t shadowColor;
+    static Particulate* particulate;
+    static int32_t shadowMipLevel;
+    static uint32_t maxLights;
+    static int32_t detailDoodadAlphaRef;
+    static int32_t detailDoodadTest;
 };
 
 extern float s_viewerLiquidDepth;

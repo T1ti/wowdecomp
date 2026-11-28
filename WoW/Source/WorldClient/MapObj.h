@@ -55,6 +55,7 @@ class CMapObjIndex {
 typedef void (*RENDER_CALLBACK)(uint32_t, void*);
 
 class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> {
+    friend class CMapObjGroup; // (inferred) uses CreateMaterial
     public:
     enum SHADER_TYPE : uint32_t {
         DIFFUSE = 0,
@@ -232,7 +233,6 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     const SMOFog& GetFog(uint32_t index) const; // (inferred)
     BOOL IsGroupLoading(int32_t index) const;
     void RenderGroup(int32_t groupIndex, C44Matrix& matrix, TSExplicitList<CWFrustum, offsetof(CWFrustum, link)>* frustumList);
-    void CreateMaterial(uint8_t texture);
     bool TestBounds(CAaBox& box);
     bool TestBounds(C3Vector& v0, C3Vector& v1);
     bool VectorIntersect(C3Vector& start, C3Vector& end, uint32_t flags, uint32_t groupIgnoreFlags, float* t, uint16_t* hitFace, CMapObjDef* mapObjDef, float* normalDot, uint32_t* hitGroup);
@@ -292,6 +292,7 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     static TSHashTable<CMapObj, HASHKEY_NONE> mapObjHash;
     static RENDER_CALLBACK gRenderCallback;
     static void* gRenderUserParam;
+    void CreateMaterial(uint8_t texture);
 };
 
 struct SMOBatch {

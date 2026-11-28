@@ -165,6 +165,8 @@ enum END_REFUND_TYPE : int32_t {
 };
 
 class CGGameUI {
+    friend class CGWorldFrame; // (inferred) uses OnSpriteLeftClick
+    friend class CGMinimapFrame; // (inferred) uses m_gameTooltip
     public:
     static void SendRaidDifficultyMessage();
     static void CheckInstanceDifficultyMessages(uint32_t dungeonDifficulty, uint32_t raidDifficulty);
@@ -197,7 +199,6 @@ class CGGameUI {
     static void HandleSpriteTrack(const CObjectTrackEvent& evt);
     static int32_t HandleTerrainClick(const CTerrainClickEvent& evt);
     static int32_t HandleWorldClick(const CWorldClickEvent& evt);
-    static int32_t OnSpriteLeftClick(WOWGUID guid);
     static int32_t OnSpriteRightClick(WOWGUID guid);
     static void HandleObjectTrackChange(WOWGUID guid, WOWGUID prevGuid);
     static void Target(WOWGUID guid);
@@ -239,7 +240,6 @@ class CGGameUI {
     static uint8_t m_currentlyReloadingUI;
     static uint8_t m_reloadUIRequested;
     static uint8_t m_loggingIn;
-    static CGTooltip* m_gameTooltip;
     static CSimpleFrame* m_UISimpleParent;
     static int32_t m_screenHeight;
     static BOOL m_inCinematic;
@@ -464,6 +464,8 @@ class CGGameUI {
     static int32_t m_cursorHasAction;
     static int32_t m_cursorVirtualDisplay;
     static int32_t m_screenWidth;
+    static int32_t OnSpriteLeftClick(WOWGUID guid);
+    static CGTooltip* m_gameTooltip;
 };
 
 void EnableFadingScreen(float duration, void (*callback)(void*), void* param);
