@@ -19,11 +19,12 @@ void CGSimpleHealthBar::operator delete(void* ptr) {
 
 // VERIFY: 56bf9a4e manual
 // OFFSET: 0x009900E0
-static int32_t SimpleHealthUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize, const void* oldValue, void* param) {
+static int32_t SimpleHealthUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize, const void* oldValue, void* parameter) {
+    STORM_ASSERT(parameter);
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit) {
-        CGSimpleHealthBar* bar = static_cast<CGSimpleHealthBar*>(param);
+        CGSimpleHealthBar* bar = static_cast<CGSimpleHealthBar*>(parameter);
         bar->SetMinMaxValues(0.0f, static_cast<float>(static_cast<int32_t>(unit->m_unit->m_unitFieldMaxhealth)));
         bar->SetValue(static_cast<float>(unit->m_unit->m_unitFieldHealth));
     }
