@@ -82,6 +82,7 @@ SI2_RESULT SI2AdvancedSound::Play() {
 
     if (this->m_usage) {
         if (this->m_usage < SI2_SOUND_USAGE_INTERVAL || this->m_usage > SI2_SOUND_USAGE_ONESHOT) {
+            STORM_ASSERT(0); // 12213 (L413): "0"
             return SI2_OK;
         }
 
@@ -665,6 +666,7 @@ SI2_RESULT SI2::AddAdvancedSound(SoundEntriesAdvancedRec* rec, int32_t soundKitI
     SI2AdvancedSound* sound = new (SMemAlloc(sizeof(SI2AdvancedSound), __FILE__, __LINE__, 0)) SI2AdvancedSound();
 
     if (!sound) {
+        STORM_ASSERT(0); // 12213 (L245): "0"
         return SI2_ERR_OUT_OF_MEMORY;
     }
 
