@@ -29,8 +29,8 @@ enum BN_EVENT_ID {
 
 // Returned by Login::GetLoginServerType: GruntLogin returns 0, BattlenetLogin returns 1.
 enum LOGIN_SERVER_TYPE : int32_t {
-    LOGIN_SERVER_GRUNT = 0,
-    LOGIN_SERVER_BATTLENET = 1,
+    LOGIN_SERVER_TYPE_GRUNT = 0, // (inferred) from the 3.0 LOGIN_SERVER_TYPE_BATTLENET
+    LOGIN_SERVER_TYPE_BATTLENET = 1,
 };
 
 enum LOGIN_RESULT {

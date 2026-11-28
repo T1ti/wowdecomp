@@ -37,12 +37,12 @@ int32_t CGTabardModelFrame::s_metatable = LUA_NOREF;
 int32_t CGTabardModelFrame::s_objectType;
 
 // STATIC: 0x00C0E524
-CDataAllocator CGTabardModelFrame::s_tabardModelHeap(sizeof(CGTabardModelFrame), 1);
+CDataAllocator CGTabardModelFrame::s_TabardModelHeap(sizeof(CGTabardModelFrame), 1);
 
 // INLINED
 void CGTabardModelFrame::operator delete(void* ptr) {
     if (ptr) {
-        CGTabardModelFrame::s_tabardModelHeap.PutData(ptr, nullptr, 0);
+        CGTabardModelFrame::s_TabardModelHeap.PutData(ptr, nullptr, 0);
     }
 }
 
@@ -58,11 +58,9 @@ int32_t CGTabardModelFrame::GetObjectType() {
 // VERIFY: adbac47f auto
 // OFFSET: 0x00514350
 CSimpleFrame* CGTabardModelFrame::Create(CSimpleFrame* parent) {
-    if (CGTabardModelFrame::s_tabardModelHeap.m_bytesPerData < sizeof(CGTabardModelFrame)) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(sizeof(CGTabardModelFrame) <= CGTabardModelFrame::s_TabardModelHeap.m_bytesPerData); // 3.0: "bytes <= s_TabardModelHeap.BytesPerData()"
 
-    void* data = CGTabardModelFrame::s_tabardModelHeap.GetData(0, typeid(CGTabardModelFrame).raw_name(), SLOG_OBJECT);
+    void* data = CGTabardModelFrame::s_TabardModelHeap.GetData(0, typeid(CGTabardModelFrame).raw_name(), SLOG_OBJECT);
     return data ? new (data) CGTabardModelFrame(parent) : nullptr;
 }
 

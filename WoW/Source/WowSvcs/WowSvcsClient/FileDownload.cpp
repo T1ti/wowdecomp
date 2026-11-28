@@ -510,11 +510,10 @@ void BattlenetFileDownload::Proceed(const uint8_t* data, uint32_t size) {
 bool BattlenetFileDownload::Initialize(const char* fileName, const uint8_t* md5, uint64_t size, uint64_t& offset) {
     BattlenetLogin* login = static_cast<BattlenetLogin*>(ClientServices::LoginConnection());
 
-    if (!login || login->GetLoginServerType() != LOGIN_SERVER_BATTLENET) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(login); // 3.0: "login"
+    STORM_ASSERT_FATAL(login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET); // 3.0: "login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET"
 
-    if (login->GetLoginServerType() != LOGIN_SERVER_BATTLENET) {
+    if (login->GetLoginServerType() != LOGIN_SERVER_TYPE_BATTLENET) {
         return false;
     }
 

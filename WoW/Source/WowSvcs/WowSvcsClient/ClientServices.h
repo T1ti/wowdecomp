@@ -105,7 +105,7 @@ class ClientServices : public LoginResponse {
     static char s_accountName[1280];
     static char* GetClientStamp();
     static Login* s_loginObj;
-    static CVar* s_serverAlertVar;
+    static CVar* s_ServerAlertVar;
     static CVar* s_realmListBNVar;
     static CVar* s_portalVar;
     static CVar* s_realmListVar;

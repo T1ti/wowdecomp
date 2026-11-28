@@ -302,7 +302,7 @@ void LoginResponse::HandleRealmData(uint32_t result, CDataStore* msg) {
         msg->Get(realm->numCharacters);
         msg->Get(realm->category);
 
-        if (this->GetLoginServerType() == LOGIN_SERVER_BATTLENET) {
+        if (this->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET) {
             msg->Get(realm->regionId);
             msg->Get(realm->battlegroupId);
             msg->Get(realm->realmId);

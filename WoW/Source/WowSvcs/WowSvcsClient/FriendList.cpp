@@ -349,9 +349,8 @@ void FriendList::AddComplained(WOWGUID guid) {
 // VERIFY: dfd1e135 manual
 // OFFSET: 0x006B3960
 int32_t QSortFriends(const void* a, const void* b) {
-    if (!a || !b) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(a); // 3.0: "a"
+    STORM_ASSERT_FATAL(b); // 3.0: "b"
 
     const FriendInfo* friendA = static_cast<const FriendInfo*>(a);
     const FriendInfo* friendB = static_cast<const FriendInfo*>(b);
@@ -386,9 +385,8 @@ int32_t QSortFriends(const void* a, const void* b) {
 // VERIFY: 5c7fff6f manual
 // OFFSET: 0x006B3A60
 int32_t QSortIgnore(const void* a, const void* b) {
-    if (!a || !b) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(a); // 3.0: "a"
+    STORM_ASSERT_FATAL(b); // 3.0: "b"
 
     WOWGUID guidA = static_cast<const IgnoreInfo*>(a)->m_guid;
     WOWGUID guidB = static_cast<const IgnoreInfo*>(b)->m_guid;
@@ -469,9 +467,8 @@ bool FriendList::IsIgnored(WOWGUID guid, bool includeComplained) {
 // VERIFY: de50a749 auto
 // OFFSET: 0x006B4C80
 int32_t CompareWhoResults(const void* a, const void* b) {
-    if (!a || !b) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(a); // 3.0: "a"
+    STORM_ASSERT_FATAL(b); // 3.0: "b"
 
     WhoResult left = *static_cast<const WhoResult*>(a);
     WhoResult right = *static_cast<const WhoResult*>(b);
@@ -591,9 +588,7 @@ void __stdcall FriendList::AddFriend(const char* name, const char* note) {
 // VERIFY: 5f2944e4 manual
 // OFFSET: 0x006B5630
 void FriendList::SendWho(const char* filter) {
-    if (!filter) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(filter); // 3.0: "str"
 
     int32_t minLevel = 0;
     int32_t maxLevel = 100;
@@ -973,9 +968,7 @@ int32_t FriendList::DoLocalWho() {
 // VERIFY: 17af1591 manual
 // OFFSET: 0x006B8720
 int32_t Packet_SMSG_WHO(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
-    if (!msg) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(msg); // 3.0: "msg"
 
     uint32_t count;
     uint32_t total;
@@ -1388,9 +1381,7 @@ void FriendListNameCallback(int32_t id, const WOWGUID& guid, void* param, bool s
     WOWGUID none = WOWGUID();
     NameCache* record = g_nameDBCache.GetRecord(guid.m_guid, none, nullptr, nullptr, false);
 
-    if (!record) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(record); // 3.0: "nc"
 
     char name[308];
 
@@ -1429,9 +1420,7 @@ void FriendListNameCallbackWithSort(int32_t id, const WOWGUID& guid, void* param
     WOWGUID none = WOWGUID();
     NameCache* record = g_nameDBCache.GetRecord(guid.m_guid, none, nullptr, nullptr, false);
 
-    if (!record) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(record); // 3.0: "nc"
 
     char name[308];
 
@@ -1471,9 +1460,7 @@ void FriendListIgnoreNameCallback(int32_t id, const WOWGUID& guid, void* param, 
     WOWGUID none = WOWGUID();
     NameCache* record = g_nameDBCache.GetRecord(guid.m_guid, none, nullptr, nullptr, false);
 
-    if (!record) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(record); // 3.0: "nc"
 
     char name[308];
 
@@ -1510,9 +1497,7 @@ void FriendListMuteNameCallback(int32_t id, const WOWGUID& guid, void* param, bo
     WOWGUID none = WOWGUID();
     NameCache* record = g_nameDBCache.GetRecord(guid.m_guid, none, nullptr, nullptr, false);
 
-    if (!record) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(record); // 3.0: "nc"
 
     char name[308];
 

@@ -1861,5 +1861,5 @@ void BattlenetLogin::SendSurveyFailed() {
 // VERIFY: 4092e10a auto
 // OFFSET: 0x008C8DE0
 LOGIN_SERVER_TYPE BattlenetLogin::GetLoginServerType() {
-    return LOGIN_SERVER_BATTLENET;
+    return LOGIN_SERVER_TYPE_BATTLENET;
 }

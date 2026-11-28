@@ -804,9 +804,7 @@ int32_t ItemLinkInfo::GetItemIdFromLink(const char* link) {
 // VERIFY: bd6b1c11 auto
 // OFFSET: 0x005143A0
 CSimpleFrame* CGTooltip::Create(CSimpleFrame* parent) {
-    if (CGTooltip::s_tooltipHeap.m_bytesPerData < sizeof(CGTooltip)) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(sizeof(CGTooltip) <= CGTooltip::s_tooltipHeap.m_bytesPerData); // 3.0: "bytes <= s_tooltipHeap.BytesPerData()"
 
     void* data = CGTooltip::s_tooltipHeap.GetData(0, typeid(CGTooltip).raw_name(), SLOG_OBJECT);
     return data ? new (data) CGTooltip(parent) : nullptr;

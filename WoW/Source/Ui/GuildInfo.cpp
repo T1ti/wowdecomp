@@ -402,9 +402,8 @@ void UpdateGuildRoster(BOOL canRequestUpdate) {
 // VERIFY: d4f94ffa manual
 // OFFSET: 0x005CA490
 int32_t QSortRoster(const void* a, const void* b) {
-    if (!a || !b) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(a); // 3.0: "a"
+    STORM_ASSERT_FATAL(b); // 3.0: "b"
 
     GuildMemberInfo* left = *static_cast<GuildMemberInfo* const*>(a);
     GuildMemberInfo* right = *static_cast<GuildMemberInfo* const*>(b);

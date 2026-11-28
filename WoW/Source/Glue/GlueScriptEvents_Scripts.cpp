@@ -817,9 +817,7 @@ int32_t Script_IsLinuxClient(lua_State* L) {
 int32_t Script_GetMovieResolution(lua_State* L) {
     CVar* resolution = CVar::Lookup("gxResolution");
 
-    if (!resolution || !resolution->m_stringValue.m_str) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(resolution && resolution->m_stringValue.m_str); // 3.0: "cvar && cvar->GetString()"
 
     int32_t width;
     int32_t height;
@@ -1290,7 +1288,7 @@ static int32_t Script_GetNumGameAccounts(lua_State* L) {
         return 0;
     }
 
-    if (login->GetLoginServerType() != LOGIN_SERVER_BATTLENET) {
+    if (login->GetLoginServerType() != LOGIN_SERVER_TYPE_BATTLENET) {
         luaL_error(L, "Wrong login type");
         return 0;
     }
@@ -1315,7 +1313,7 @@ static int32_t Script_GetGameAccountInfo(lua_State* L) {
         return 0;
     }
 
-    if (login->GetLoginServerType() != LOGIN_SERVER_BATTLENET) {
+    if (login->GetLoginServerType() != LOGIN_SERVER_TYPE_BATTLENET) {
         luaL_error(L, "Wrong login type");
         return 0;
     }
@@ -1348,7 +1346,7 @@ static int32_t Script_SetGameAccount(lua_State* L) {
         return 0;
     }
 
-    if (login->GetLoginServerType() != LOGIN_SERVER_BATTLENET) {
+    if (login->GetLoginServerType() != LOGIN_SERVER_TYPE_BATTLENET) {
         luaL_error(L, "Wrong login type");
         return 0;
     }

@@ -35,7 +35,7 @@ class CGTabardModelFrame : public CGCharacterModelBase {
     int32_t GetVariation(uint32_t variation) const { return this->m_variations[variation]; } // (inferred)
 
     private:
-    static CDataAllocator s_tabardModelHeap;
+    static CDataAllocator s_TabardModelHeap;
     static int32_t s_metatable;
     static int32_t s_objectType;
     static const char* s_objectTypeName;

@@ -128,7 +128,7 @@ char BattlenetUI::s_displayName[72];
 // non-trial account with Real ID enabled.
 bool BattlenetUI::BNFeaturesEnabled() {
     Login* login = ClientServices::LoginConnection();
-    return login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled();
+    return login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled();
 }
 
 // VERIFY: d9b6deb2 manual
@@ -487,7 +487,7 @@ void BattlenetUI::DisambiguateFriendList() {
 // OFFSET: 0x005342D0
 bool BattlenetUI_IsAvailable() {
     Login* login = ClientServices::LoginConnection();
-    return login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled() && static_cast<BattlenetLogin*>(login)->IsConnected();
+    return login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled() && static_cast<BattlenetLogin*>(login)->IsConnected();
 }
 
 // VERIFY: 9732c054 manual
@@ -1904,7 +1904,7 @@ void BattlenetUI::Init() {
 void BattlenetUI_EnterRealm() {
     Login* login = ClientServices::LoginConnection();
 
-    if (!login || login->GetLoginServerType() != LOGIN_SERVER_BATTLENET || login->IsTrialAccount() || !BattlenetAPI::IsRIDEnabled() || !static_cast<BattlenetLogin*>(login)->IsConnected()) {
+    if (!login || login->GetLoginServerType() != LOGIN_SERVER_TYPE_BATTLENET || login->IsTrialAccount() || !BattlenetAPI::IsRIDEnabled() || !static_cast<BattlenetLogin*>(login)->IsConnected()) {
         return;
     }
 
@@ -1921,7 +1921,7 @@ void BattlenetUI_EnterRealm() {
 // OFFSET: 0x00530EC0
 static int32_t Script_BNConnected(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
-    lua_pushboolean(L, login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && static_cast<BattlenetLogin*>(login)->IsConnected());
+    lua_pushboolean(L, login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && static_cast<BattlenetLogin*>(login)->IsConnected());
     return 1;
 }
 
@@ -1929,7 +1929,7 @@ static int32_t Script_BNConnected(lua_State* L) {
 // OFFSET: 0x00530F20
 static int32_t Script_IsBNLogin(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
-    lua_pushboolean(L, login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET);
+    lua_pushboolean(L, login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET);
     return 1;
 }
 
@@ -2043,7 +2043,7 @@ static int32_t Script_BNGetNumFriendToons(lua_State* L) {
 static int32_t Script_BNRemoveFriend(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (!lua_isnumber(L, 1)) {
             luaL_error(L, "Usage: BNRemoveFriend(ID)");
         }
@@ -2061,7 +2061,7 @@ static int32_t Script_BNRemoveFriend(lua_State* L) {
 static int32_t Script_BNSetFriendNote(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (!lua_isnumber(L, 1)) {
             luaL_error(L, "Usage: BNSetFriendNote(ID, noteText)");
         }
@@ -2165,7 +2165,7 @@ static int32_t Script_BNGetFriendInviteInfo(lua_State* L) {
 static int32_t Script_BNSendFriendInvite(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (!lua_isstring(L, 1)) {
             luaL_error(L, "Usage: BNSendFriendInvite(text, noteText)");
         }
@@ -2200,7 +2200,7 @@ static int32_t Script_BNSendFriendInvite(lua_State* L) {
 static int32_t Script_BNSendFriendInviteByID(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (!lua_isstring(L, 1)) {
             luaL_error(L, "Usage: BNSendFriendInviteByID(ID, noteText)");
         }
@@ -2235,7 +2235,7 @@ static int32_t Script_BNSendFriendInviteByID(lua_State* L) {
 static int32_t Script_BNAcceptFriendInvite(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (!lua_isnumber(L, 1)) {
             luaL_error(L, "Usage: BNAcceptFriendInvite(ID)");
         }
@@ -2251,7 +2251,7 @@ static int32_t Script_BNAcceptFriendInvite(lua_State* L) {
 static int32_t Script_BNDeclineFriendInvite(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (!lua_isnumber(L, 1)) {
             luaL_error(L, "Usage: BNDeclineFriendInvite(ID)");
         }
@@ -2267,7 +2267,7 @@ static int32_t Script_BNDeclineFriendInvite(lua_State* L) {
 static int32_t Script_BNReportFriendInvite(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (!lua_isnumber(L, 1)) {
             luaL_error(L, "Usage: BNReportFriendInvite(ID)");
         }
@@ -2283,7 +2283,7 @@ static int32_t Script_BNReportFriendInvite(lua_State* L) {
 static int32_t Script_BNSetAFK(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (lua_type(L, 1) != LUA_TBOOLEAN) {
             luaL_error(L, "Usage: BNSetAFK(bool)");
         }
@@ -2303,7 +2303,7 @@ static int32_t Script_BNSetAFK(lua_State* L) {
 static int32_t Script_BNSetDND(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (lua_type(L, 1) != LUA_TBOOLEAN) {
             luaL_error(L, "Usage: BNSetDND(bool)");
         }
@@ -2323,7 +2323,7 @@ static int32_t Script_BNSetDND(lua_State* L) {
 static int32_t Script_BNSetCustomMessage(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (!lua_isstring(L, 1)) {
             luaL_error(L, "Usage: BNSetCustomMessage(text)");
         }
@@ -2365,7 +2365,7 @@ static int32_t Script_BNGetCustomMessageTable(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
     uint32_t i = 0;
 
-    if (!login || login->GetLoginServerType() != LOGIN_SERVER_BATTLENET || login->IsTrialAccount() || !BattlenetAPI::IsRIDEnabled()) {
+    if (!login || login->GetLoginServerType() != LOGIN_SERVER_TYPE_BATTLENET || login->IsTrialAccount() || !BattlenetAPI::IsRIDEnabled()) {
         return 0;
     }
 
@@ -2415,7 +2415,7 @@ static int32_t Script_BNGetCustomMessageTable(lua_State* L) {
 static int32_t Script_BNSetFocus(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         Battlenet::Presence::FieldVal value;
         value.m_tag = 0;
         BattlenetAPI::SetPresenceValue(BattlenetUI::s_presenceCallbacks[BN_PRESENCE_FOCUS].m_field, &value);
@@ -2536,7 +2536,7 @@ static int32_t Script_BNLeaveConversation(lua_State* L) {
 static int32_t Script_BNSendConversationMessage(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (!lua_isnumber(L, 1) || !lua_isstring(L, 2)) {
             luaL_error(L, "Usage: BNSendConversationMessage(channel,text)");
         }
@@ -2655,7 +2655,7 @@ static int32_t Script_BNIsBlocked(lua_State* L) {
 static int32_t Script_BNSetBlocked(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (!lua_isnumber(L, 1) || lua_type(L, 2) != LUA_TBOOLEAN) {
             luaL_error(L, "Usage: BNSetBlocked(ID, true/false)");
         }
@@ -2798,7 +2798,7 @@ static int32_t Script_BNIsToonBlocked(lua_State* L) {
 static int32_t Script_BNSetToonBlocked(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (!lua_isnumber(L, 1) || lua_type(L, 2) != LUA_TBOOLEAN) {
             luaL_error(L, "Usage: BNSetToonBlocked(ID, true/false)");
         }
@@ -2874,7 +2874,7 @@ static int32_t Script_BNGetSelectedToonBlock(lua_State* L) {
 static int32_t Script_BNReportPlayer(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (!lua_isnumber(L, 1) || !lua_isstring(L, 2)) {
             luaL_error(L, "Usage: BNReportPlayer(ID,typeText,note)");
         }
@@ -2918,7 +2918,7 @@ static int32_t Script_BNReportPlayer(lua_State* L) {
 // OFFSET: 0x00537010
 static int32_t Script_BNFeaturesEnabledAndConnected(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
-    lua_pushboolean(L, login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled() && static_cast<BattlenetLogin*>(login)->IsConnected());
+    lua_pushboolean(L, login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled() && static_cast<BattlenetLogin*>(login)->IsConnected());
     return 1;
 }
 
@@ -3084,7 +3084,7 @@ static int32_t Script_BNSetSelectedFriend(lua_State* L) {
 static int32_t Script_BNGetSelectedFriend(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled() && BattlenetUI::m_friendListLoaded && BattlenetUI::s_selectedFriend) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled() && BattlenetUI::m_friendListLoaded && BattlenetUI::s_selectedFriend) {
         int32_t index = BattlenetUI::FindFriendIndex(BattlenetUI::s_selectedFriend);
 
         if (index < 0) {
@@ -3105,7 +3105,7 @@ static int32_t Script_BNGetSelectedFriend(lua_State* L) {
 static int32_t Script_BNSetMatureLanguageFilter(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (lua_type(L, 1) != LUA_TBOOLEAN) {
             luaL_error(L, "Usage: BNSetMatureLanguageFilter(true/false)");
         }
@@ -3305,7 +3305,7 @@ static int32_t Script_BNGetToonInfo(lua_State* L) {
 static int32_t Script_BNSendWhisper(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (!lua_isnumber(L, 1) || !lua_isstring(L, 2)) {
             luaL_error(L, "Usage: BNSendWhisper(id,text)");
         }
@@ -3374,7 +3374,7 @@ static int32_t Script_BNGetConversationMemberInfo(lua_State* L) {
 static int32_t Script_BNListConversation(lua_State* L) {
     Login* login = ClientServices::LoginConnection();
 
-    if (login && login->GetLoginServerType() == LOGIN_SERVER_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
+    if (login && login->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET && !login->IsTrialAccount() && BattlenetAPI::IsRIDEnabled()) {
         if (!lua_isnumber(L, 1)) {
             luaL_error(L, "Usage: BNListConversation(channel)");
         }

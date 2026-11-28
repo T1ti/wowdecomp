@@ -444,9 +444,8 @@ BOOL CGChat::IsVoiceChatAllowed() {
 // VERIFY: 140e97d1 manual
 // OFFSET: 0x004FB0F0
 static int QSortDisplayListMembers(const void* a, const void* b) {
-    if (!a || !b) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(a); // 3.0: "a"
+    STORM_ASSERT_FATAL(b); // 3.0: "b"
 
     WOWGUID none = WOWGUID();
     NameCache* left = g_nameDBCache.GetRecord(static_cast<const PENDINGUSERLIST*>(a)->guid.m_guid, none, nullptr, nullptr, false);
@@ -1827,9 +1826,7 @@ bool ChatParserParseText(const char* text, char* buffer, uint32_t size) {
 // VERIFY: 2df1a620 manual
 // OFFSET: 0x004FB410
 static void TranslateMessageCase(const char* word, char* dest, uint32_t size, const char* source) {
-    if (!size) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(size); // 3.0: "maxlen"
 
     size--;
 
@@ -2027,9 +2024,8 @@ int32_t CGChat::OnCheckReloadSpamFilter(void* param, NETMESSAGE msgId, uint32_t 
 // VERIFY: 1e90f0ce manual
 // OFFSET: 0x00505930
 void CGChat::TranslateMessage(uint32_t language, uint32_t skill, const char* text, char* buffer, uint32_t size, BOOL keepTags, BOOL keepSeparators) {
-    if (!text || !buffer) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(text); // 3.0: "text"
+    STORM_ASSERT_FATAL(buffer); // 3.0: "buffer"
 
     if (!language) {
         SStrCopy(buffer, text, size);
@@ -2150,9 +2146,7 @@ void CGChat::TranslateMessage(uint32_t language, uint32_t skill, const char* tex
             }
 
             if (list) {
-                if (!list->m_words.Count()) {
-                    SErrDisplayAppFatalMessage("", "", 0);
-                }
+                STORM_ASSERT_FATAL(list->m_words.Count()); // 3.0: "numWords"
 
                 TranslateMessageCase(list->m_words.m_data[hash % list->m_words.Count()]->m_word, buffer, size, word);
             }
@@ -3072,9 +3066,7 @@ void CGChat::LogXPGain(CGUnit_C* unit, int32_t amount, int32_t type, int32_t bon
         ExhaustionRec* exhaustion = g_exhaustionDB.GetRecord(restState);
 
         if (exhaustion && !fequal(exhaustion->m_factor, 0.0f) && !fequal(exhaustion->m_factor, 1.0f)) {
-            if (restState >= NUM_EXHAUSTION_STATES) {
-                SErrDisplayAppFatalMessage("", "", 0);
-            }
+            STORM_ASSERT_FATAL(restState < NUM_EXHAUSTION_STATES); // 3.0: "restState < (sizeof(s_strings) / sizeof(s_strings[0]))"
 
             char token[256];
             int32_t base = static_cast<int32_t>(bonus / groupMult);
@@ -4505,9 +4497,7 @@ void CGChat::LoadChatSettingsCallback(HOSFILE localFile, HOSFILE file, void* par
     for (int32_t i = 0; i < g_chatChannelsDB.GetNumRecords(); i++) {
         ChatChannelsRec* rec = g_chatChannelsDB.GetRecordByIndex(i);
 
-        if (rec->m_id > 32) {
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
+        STORM_ASSERT_FATAL(rec->m_id <= 32); // 3.0: "rec->GetID() <= 32"
 
         allChannels |= 1 << (rec->m_id - 1);
     }
@@ -4846,9 +4836,7 @@ void CGChat::LoadChatSettingsCallback(HOSFILE localFile, HOSFILE file, void* par
                     continue;
                 }
 
-                if (rec->m_id > 32) {
-                    SErrDisplayAppFatalMessage("", "", 0);
-                }
+                STORM_ASSERT_FATAL(rec->m_id <= 32); // 3.0: "rec->GetID() <= 32"
 
                 uint32_t bit = 1 << (rec->m_id - 1);
 
@@ -4894,9 +4882,7 @@ void CGChat::LoadChatSettingsCallback(HOSFILE localFile, HOSFILE file, void* par
                 continue;
             }
 
-            if (rec->m_id >= 32) {
-                SErrDisplayAppFatalMessage("", "", 0);
-            }
+            STORM_ASSERT_FATAL(rec->m_id < 32); // 3.0: "rec->GetID() < 32"
 
             s_joinedZoneChannels |= 1 << (rec->m_id - 1);
             s_chatWindows[0].AddChannel(rec->m_shortcut, rec->m_id);
@@ -8528,9 +8514,7 @@ static int32_t Script_ResetChatWindows(lua_State* L) {
             continue;
         }
 
-        if (rec->m_id >= 32) {
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
+        STORM_ASSERT_FATAL(rec->m_id < 32); // 3.0: "rec->GetID() < 32"
 
         s_joinedZoneChannels |= 1 << (rec->m_id - 1);
         s_chatWindows[0].AddChannel(rec->m_shortcut, rec->m_id);

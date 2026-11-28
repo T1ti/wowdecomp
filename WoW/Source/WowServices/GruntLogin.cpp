@@ -277,7 +277,7 @@ void GruntLogin::JoinRealm(uint32_t region, uint32_t battlegroup, uint32_t id) {
 }
 
 LOGIN_SERVER_TYPE GruntLogin::GetLoginServerType() {
-    return LOGIN_SERVER_GRUNT;
+    return LOGIN_SERVER_TYPE_GRUNT;
 }
 
 // VERIFY: d9686987 auto

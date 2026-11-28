@@ -688,9 +688,7 @@ void CGRaidInfo::RosterUpdateRefreshReadyCheck(uint32_t removed, WOWGUID leader)
 // VERIFY: 7baa5663 manual
 // OFFSET: 0x00574F10
 void CGRaidInfo::UpdateRoster(const WOWGUID* guids, const uint32_t* subgroups, const uint8_t* flags, const uint32_t* roles, const uint8_t* online, uint32_t count, uint8_t battleground) {
-    if (count > CGRaidInfo::MAX_RAID_MEMBERS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(count <= CGRaidInfo::MAX_RAID_MEMBERS); // 3.0: "count <= (sizeof(m_members) / sizeof(m_members[0]))"
 
     if (count) {
         CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_RAID_GROUPS);

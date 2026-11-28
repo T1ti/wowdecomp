@@ -16,7 +16,7 @@ struct lua_State;
 
 class CGCharacterModelBase : public CSimpleModel {
     public:
-    static CDataAllocator s_characterModelHeap;
+    static CDataAllocator s_characterModelBaseHeap;
     static int32_t s_metatable;
     static int32_t s_objectType;
     static const char* s_objectTypeName;

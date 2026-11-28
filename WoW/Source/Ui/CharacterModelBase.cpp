@@ -39,7 +39,7 @@ int32_t CGCharacterModelBase::s_metatable = LUA_NOREF;
 int32_t CGCharacterModelBase::s_objectType;
 
 // STATIC: 0x00C0E4E0
-CDataAllocator CGCharacterModelBase::s_characterModelHeap(sizeof(CGCharacterModelBase), 5);
+CDataAllocator CGCharacterModelBase::s_characterModelBaseHeap(sizeof(CGCharacterModelBase), 5);
 
 // VERIFY: 80f18f2c auto
 // OFFSET: 0x00597290
@@ -62,7 +62,7 @@ static BOOL IsUnitDrawable(CGUnit_C* unit) {
 // INLINED
 void CGCharacterModelBase::operator delete(void* ptr) {
     if (ptr) {
-        CGCharacterModelBase::s_characterModelHeap.PutData(ptr, nullptr, 0);
+        CGCharacterModelBase::s_characterModelBaseHeap.PutData(ptr, nullptr, 0);
     }
 }
 
@@ -78,11 +78,9 @@ int32_t CGCharacterModelBase::GetObjectType() {
 // VERIFY: 8c517162 auto
 // OFFSET: 0x005142B0
 CSimpleFrame* CGCharacterModelBase::Create(CSimpleFrame* parent) {
-    if (CGCharacterModelBase::s_characterModelHeap.m_bytesPerData < sizeof(CGCharacterModelBase)) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(sizeof(CGCharacterModelBase) <= CGCharacterModelBase::s_characterModelBaseHeap.m_bytesPerData); // 3.0: "bytes <= s_characterModelBaseHeap.BytesPerData()"
 
-    void* data = CGCharacterModelBase::s_characterModelHeap.GetData(0, typeid(CGCharacterModelBase).raw_name(), SLOG_OBJECT);
+    void* data = CGCharacterModelBase::s_characterModelBaseHeap.GetData(0, typeid(CGCharacterModelBase).raw_name(), SLOG_OBJECT);
     return data ? new (data) CGCharacterModelBase(parent) : nullptr;
 }
 

@@ -422,7 +422,7 @@ static const double REALM_LIST_UPDATE_RATE_GRUNT = 5.0;
 // VERIFY: 67f9da3d auto
 // OFFSET: 0x004DE450
 static int32_t Script_RealmListUpdateRate(lua_State* L) {
-    if (ClientServices::LoginConnection() && ClientServices::LoginConnection()->GetLoginServerType() == LOGIN_SERVER_BATTLENET) {
+    if (ClientServices::LoginConnection() && ClientServices::LoginConnection()->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET) {
         lua_pushnumber(L, REALM_LIST_UPDATE_RATE_BATTLENET);
         return 1;
     }
