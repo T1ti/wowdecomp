@@ -20,9 +20,9 @@ class CShaderEffectParser {
         };
 
         /* 0000 */ char m_name[64];
-        /* 0040 */ uint32_t m_fixedFuncPassCount;
+        /* 0040 */ uint32_t fixedFuncPassCount;
         /* 0044 */ FixedFuncPass m_fixedFuncPasses[1];
-        /* 0060 */ uint32_t m_shaderPassCount;
+        /* 0060 */ uint32_t shaderPassCount;
         /* 0064 */ ShaderPass m_shaderPasses[1];
     };
 

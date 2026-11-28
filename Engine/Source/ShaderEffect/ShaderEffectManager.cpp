@@ -37,12 +37,12 @@ CShaderEffect* CShaderEffectManager::CreateEffect(const char* name) {
 // OFFSET: 0x00876CA0
 void CShaderEffectManager::ParseEffectCallback(const CShaderEffectParser::ParsedEffect& effect, void* param) {
     CShaderEffect* shaderEffect = CShaderEffectManager::m_ShaderList.New(effect.m_name, 0, 0);
-    STORM_ASSERT(effect.m_fixedFuncPassCount <= 1); // 12213: "effect.fixedFuncPassCount <= 1"
-    STORM_ASSERT(effect.m_shaderPassCount == 1); // 12213: "effect.shaderPassCount == 1"
+    STORM_ASSERT(effect.fixedFuncPassCount <= 1);
+    STORM_ASSERT(effect.shaderPassCount == 1);
 
     shaderEffect->InitEffect(effect.m_shaderPasses[0].m_vertexShader, effect.m_shaderPasses[0].m_pixelShader);
 
-    for (uint32_t i = 0; i < effect.m_fixedFuncPassCount; i++) {
+    for (uint32_t i = 0; i < effect.fixedFuncPassCount; i++) {
         const CShaderEffectParser::ParsedEffect::FixedFuncPass& pass = effect.m_fixedFuncPasses[i];
         shaderEffect->InitFixedFuncPass(pass.m_colorOps, pass.m_alphaOps, pass.m_pass);
     }
