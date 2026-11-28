@@ -1171,6 +1171,8 @@ void ClntObjMgrUnsetObjMirrorHandler(WOWGUID guid, OBJECT_TYPE_ID typeId, uint32
     CGObject_C* object = s_curMgr->m_objects.Ptr(guid.GetLow(), CHashKeyGUID(guid.m_guid));
 
     if (object) {
+        // 12213 checks object->IsA(typeId) here through the Object.h type-id IsA.
+        STORM_ASSERT(typeId < NUM_OBJECT_TYPES); // 12213: "identity < NUM_OBJECT_TYPES"
         UnassignMirrorHandler(GetObjectMirrorList(typeId, object, fieldOffset >> 2), function, param);
     }
 }
