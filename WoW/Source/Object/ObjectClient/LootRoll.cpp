@@ -24,7 +24,7 @@
 TSExplicitList<PendingLootRoll, offsetof(PendingLootRoll, m_link)> s_pendingLootRolls;
 
 // STATIC: 0x00CA0550
-WOWGUID s_masterLootCandidates[40];
+WOWGUID s_masterList[40];
 
 // STATIC: 0x00CA0690
 static int32_t s_nextLootRollId;
@@ -35,11 +35,11 @@ uint32_t s_numShownLootRolls;
 // VERIFY: 291d5e6d auto
 // OFFSET: 0x006FA770
 WOWGUID GetMasterLootCandidate(uint32_t index) {
-    if (index >= sizeof(s_masterLootCandidates) / sizeof(s_masterLootCandidates[0])) {
+    if (index >= sizeof(s_masterList) / sizeof(s_masterList[0])) {
         return WOWGUID();
     }
 
-    return s_masterLootCandidates[index];
+    return s_masterList[index];
 }
 
 // VERIFY: d35c8b17 manual
@@ -173,9 +173,10 @@ void CloseAllLootRolls() {
 // VERIFY: f5e08283 auto
 // OFFSET: 0x006FA690
 int32_t LootRollMasterList(CDataStore* msg) {
-    memset(s_masterLootCandidates, 0, sizeof(s_masterLootCandidates));
+    memset(s_masterList, 0, sizeof(s_masterList));
     uint8_t count;
     msg->Get(count);
+    STORM_ASSERT(count <= sizeof(s_masterList) / sizeof(s_masterList[0])); // 12213: "count <= ARRSIZE(s_masterList)"
     bool raid = CGRaidInfo::m_numMembers != 0;
 
     for (uint8_t i = 0; i < count; i++) {
@@ -183,7 +184,7 @@ int32_t LootRollMasterList(CDataStore* msg) {
         msg->Get(guid.m_guid);
 
         if (!raid) {
-            s_masterLootCandidates[i] = guid;
+            s_masterList[i] = guid;
             continue;
         }
 
@@ -197,8 +198,8 @@ int32_t LootRollMasterList(CDataStore* msg) {
         uint32_t last = first + 5;
 
         for (uint32_t j = first; j < last && j < 40; j++) {
-            if (!s_masterLootCandidates[j]) {
-                s_masterLootCandidates[j] = guid;
+            if (!s_masterList[j]) {
+                s_masterList[j] = guid;
                 break;
             }
         }

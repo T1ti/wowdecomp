@@ -39,7 +39,7 @@ struct PendingLootRoll : public TSLinkedNode<PendingLootRoll> {
 };
 
 extern TSExplicitList<PendingLootRoll, offsetof(PendingLootRoll, m_link)> s_pendingLootRolls;
-extern WOWGUID s_masterLootCandidates[40];
+extern WOWGUID s_masterList[40];
 extern uint32_t s_numShownLootRolls;
 
 PendingLootRoll* FindRoll(int32_t id);
