@@ -70,6 +70,7 @@ void* CDataAllocator::GetData(int32_t zero, const char* fileName, int32_t lineNu
 // VERIFY: 7ce36544 manual
 // OFFSET: 0x0095D1B0
 void CDataAllocator::PutData(void* data, const char* fileName, int32_t lineNumber) {
+    STORM_ASSERT(this->m_dataUsed > 0);
     Data* node = static_cast<Data*>(data);
     node->m_next = this->m_dataList;
     this->m_dataUsed--;
