@@ -2971,7 +2971,7 @@ void DayNight::DNGlare::Render() {
     GxXformSetViewport(minX, maxX, minY, maxY, s_skyMinZ, s_skyMaxZ);
     g_theGxDevicePtr->RsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Add);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_DepthWrite, 0);

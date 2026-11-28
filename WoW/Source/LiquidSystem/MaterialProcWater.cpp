@@ -252,7 +252,7 @@ void Liquid::CMaterialProcWater::Render(Liquid::IEnvironment* environment, Liqui
     g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
     g_theGxDevicePtr->RsSet(GxRs_DepthWrite, 0);
     g_theGxDevicePtr->RsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     g_theGxDevicePtr->RsSet(GxRs_Fog, 1);
 
     GxXformProjNative(Liquid::s_vsConstants.m_projection);
@@ -372,7 +372,7 @@ void Liquid::CMaterialProcWaterFFP::Render(Liquid::IEnvironment* environment, Li
     g_theGxDevicePtr->XformPush(GxXform_World);
     g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
     g_theGxDevicePtr->RsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_DepthWrite, g_theGxDevicePtr->Caps().m_maxClipPlanes == 0);
 
     C44Matrix world = *transform;

@@ -697,7 +697,7 @@ void CGQuestPOIFrame::Render() {
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_DepthTest, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_Multisample, 0);
     GxRsSet(GxRs_Texture0, fillTexture);
     GxRsSet(GxRs_MatDiffuse, CImVector(0xFF, 0xFF, 0xFF, this->m_fillAlpha));

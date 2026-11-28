@@ -542,7 +542,7 @@ void CGxStringBatch::RenderBatch() {
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     CGxShader* vertexShader;
 

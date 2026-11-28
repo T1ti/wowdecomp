@@ -130,7 +130,7 @@ void CMapObj::RenderGroupBsp(CMapObjGroup* group, uint32_t index) {
     GxPrimVertexPtr(vertexBuf, GxVBF_PN);
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(BSP_RENDER_COLOR));
     DrawBspFaces(group, SMOPoly::F_RENDER, SMOPoly::F_DETAIL);
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(BSP_DETAIL_COLOR));
@@ -139,7 +139,7 @@ void CMapObj::RenderGroupBsp(CMapObjGroup* group, uint32_t index) {
 
     // The translucent collision faces lie over the others: no depth write, so they do not hide one another.
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     g_theGxDevicePtr->RsSet(GxRs_PolygonOffset, BSP_COLLISION_DEPTH_BIAS);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(BSP_COLLISION_COLOR));

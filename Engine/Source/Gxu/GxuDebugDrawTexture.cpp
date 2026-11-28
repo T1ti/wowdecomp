@@ -139,7 +139,7 @@ void GxuDebugTextureDrawer::Draw(const C3Vector& viewOrigin) {
 
             device->RsSet(GxRs_Texture0, object.m_texture);
             device->RsSet(GxRs_BlendingMode, static_cast<int32_t>(object.m_blend));
-            GxUpdateAlphaRef(GxRs_AlphaRef);
+            GxRsDefault(GxRs_AlphaRef);
 
             GxPrimVertexPtr(4, positions, sizeof(C3Vector), nullptr, 0, &white, 0, s_texCoords, sizeof(C2Vector), nullptr, 0);
             GxPrimIndexPtr(6, s_indices);

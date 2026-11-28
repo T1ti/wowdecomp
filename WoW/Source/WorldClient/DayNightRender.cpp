@@ -132,7 +132,7 @@ void DayNight::DNPlanet::Render() {
     g_theGxDevicePtr->XformSetView(billboard * view);
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_DepthWrite, 0);
@@ -171,7 +171,7 @@ void DayNight::DNSky::Render() {
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Add);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     GxPrimVertexPtr(this->m_nVerts, this->m_geoVerts.m_data, sizeof(C3Vector), nullptr, 0, this->m_clrVerts.m_data, sizeof(CImVector), nullptr, 0, nullptr, 0);
     GxPrimIndexPtr(this->m_nIndices, this->m_indices.m_data);
@@ -207,7 +207,7 @@ void DayNight::DNClouds::Render() {
 
     g_theGxDevicePtr->RsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_DepthWrite, 0);

@@ -513,7 +513,7 @@ static void ApplyCommonStates(int32_t depthTest) {
     device->RsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
     device->RsSet(GxRs_Texture0, static_cast<void*>(nullptr));
     device->RsSet(GxRs_BlendingMode, static_cast<int32_t>(GxBlend_Alpha));
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 }
 
 void GxuDebugShapeRenderStateBlock::Apply() {

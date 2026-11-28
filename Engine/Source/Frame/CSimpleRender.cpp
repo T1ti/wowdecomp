@@ -767,7 +767,7 @@ void CSimpleRender::DrawBatch(CRenderBatch* batch) {
 
                 GxRsSet(GxRs_Texture0, TextureGetGxTex(entry->m_texture, 1, nullptr));
                 GxRsSet(GxRs_BlendingMode, alphaMode);
-                GxUpdateAlphaRef(GxRs_AlphaRef);
+                GxRsDefault(GxRs_AlphaRef);
                 GxRsSet(GxRs_PixelShader, shader);
             }
 

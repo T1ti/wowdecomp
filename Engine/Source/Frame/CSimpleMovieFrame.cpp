@@ -890,7 +890,7 @@ void CSimpleMovieFrame::Render() {
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     for (uint32_t i = 0; i < s_textureCount[this->m_layout]; i++) {
         const MOVIETEXTURERECT& rect = s_textureRects[this->m_layout][i];

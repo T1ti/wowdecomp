@@ -3508,7 +3508,7 @@ void CWorldScene::RenderOccluders() {
     g_theGxDevicePtr->RsPush();
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&color));
     GxRsSet(GxRs_Culling, 0);
 
@@ -3621,7 +3621,7 @@ void CWorldScene::RenderDebugFrustum() {
     g_theGxDevicePtr->RsPush();
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&diffuse));
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_Lighting, 0);

@@ -423,7 +423,7 @@ static void PaintLoadingBar(const BackgroundImage* images, int32_t count, CTextu
         }
 
         GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-        GxUpdateAlphaRef(GxRs_AlphaRef);
+        GxRsDefault(GxRs_AlphaRef);
 
         const BackgroundImage& image = images[i];
         C3Vector vertices[4];
@@ -1160,7 +1160,7 @@ void PaintDynamicLoadingBar() {
 
     g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(s_dynamicElementsTexture, 1, nullptr));
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     DYNAMICELEMENTVERT* vertices = s_dynamicElements.m_data;
     GxPrimLockVertexPtrs(vertexCount, &vertices->m_position, sizeof(DYNAMICELEMENTVERT), nullptr, 0, &vertices->m_color, sizeof(DYNAMICELEMENTVERT), nullptr, 0, &vertices->m_texCoord, sizeof(DYNAMICELEMENTVERT), nullptr, 0);

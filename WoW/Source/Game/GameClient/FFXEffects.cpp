@@ -123,7 +123,7 @@ void PassDeathNVRC::Execute() {
     g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
     g_theGxDevicePtr->RsSet(GxRs_PixelShader, this->m_shader);
     GxRsSet(GxRs_BlendingMode, this->m_blend);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     g_theGxDevicePtr->Draw(&FFX::s_quadBatch, 1);
 
     FFX::SetupReset();
@@ -855,7 +855,7 @@ void PassFogCombine::Execute() {
     GxPrimVertexPtr(this->m_vertexBuf, GxVBF_PCT2);
     g_theGxDevicePtr->PrimIndexPtr(this->m_indexBuf);
     GxRsSet(GxRs_BlendingMode, this->m_blend);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     CGxBatch batch;
     batch.m_primType = GxPrim_Triangles;

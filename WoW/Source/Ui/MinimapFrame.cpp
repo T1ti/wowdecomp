@@ -1910,7 +1910,7 @@ void CGMinimapFrame::Render() {
     GxRsSet(GxRs_DepthTest, 0);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     DayNight::DNInfo* info = DayNight::GetInfo();
     CImVector diffuse = info->m_light0.m_diffuse;
@@ -3257,7 +3257,7 @@ void CGMinimapFrame::RenderInsideTexture(const CImVector* color) {
     GxRsSet(GxRs_DepthTest, 0);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_AlphaKey);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     g_theGxDevicePtr->XformPush(GxXform_World);
     CGxMatrixStack& world = g_theGxDevicePtr->m_xforms[GxXform_World];

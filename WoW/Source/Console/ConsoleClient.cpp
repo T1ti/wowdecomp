@@ -447,7 +447,7 @@ static void DrawBackground() {
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_PolygonOffset, 0.0f);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     GxPrimLockVertexPtrs(4, position, sizeof(C3Vector), nullptr, 0, &s_colorArray[BACKGROUND_COLOR], 0, nullptr, 0, nullptr, 0, nullptr, 0);
     GxDrawLockedElements(GxPrim_TriangleStrip, 4, indices);
@@ -472,7 +472,7 @@ static void DrawHighLight() {
 
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     GxPrimLockVertexPtrs(4, position, sizeof(C3Vector), nullptr, 0, &s_colorArray[HIGHLIGHT_COLOR], 0, nullptr, 0, nullptr, 0, nullptr, 0);
     GxDrawLockedElements(GxPrim_TriangleStrip, 4, indices);
@@ -502,7 +502,7 @@ static void DrawCaret(const C3Vector& caretpos) {
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_PolygonOffset, 0.0f);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     GxPrimLockVertexPtrs(4, position, sizeof(C3Vector), nullptr, 0, &s_colorArray[INPUT_COLOR], 0, nullptr, 0, nullptr, 0, nullptr, 0);
     GxDrawLockedElements(GxPrim_TriangleStrip, 4, indices);

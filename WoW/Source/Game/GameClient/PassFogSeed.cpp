@@ -88,7 +88,7 @@ void PassFogSeed::Execute() {
 
     GxRsSet(GxRs_PixelShader, 0);
     GxRsSet(GxRs_BlendingMode, this->m_blend);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     g_theGxDevicePtr->Draw(&FFX::s_quadBatch, 1);
 
     buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, 12, 4);

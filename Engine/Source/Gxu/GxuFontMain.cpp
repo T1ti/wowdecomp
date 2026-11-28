@@ -1127,7 +1127,7 @@ void GxuFontUpdate() {
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_DepthTest, 0);
     GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);

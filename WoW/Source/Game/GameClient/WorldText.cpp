@@ -503,7 +503,7 @@ void WorldTextRenderBatch() {
     g_theGxDevicePtr->RsSet(GxRs_Fog, 0);
     g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
     g_theGxDevicePtr->RsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     C44Matrix identity;
     g_theGxDevicePtr->XformSetView(identity);

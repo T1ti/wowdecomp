@@ -48,7 +48,7 @@ void CWorldScene::RenderCollisionDebug() {
     g_theGxDevicePtr->XformPushAndSet(GxXform_World, matrix);
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_DepthTest, 0);

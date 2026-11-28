@@ -841,8 +841,13 @@ void GxRsSet(EGxRenderState which, int32_t value) {
 
 // VERIFY: d06b58a9 manual
 // OFFSET: 0x00408C30
-void GxUpdateAlphaRef(EGxRenderState which) {
-    if (which != GxRs_AlphaRef || !g_theGxDevicePtr->m_context) {
+void GxRsDefault(EGxRenderState which) {
+    if (which != GxRs_AlphaRef) {
+        STORM_ASSERT(!"GxRsDefault(): inappropriate render state set");
+        return;
+    }
+
+    if (!g_theGxDevicePtr->m_context) {
         return;
     }
 

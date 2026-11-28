@@ -766,7 +766,7 @@ void CMapRenderChunk::RenderSolid() {
     GxXformSet(GxXform_Tex1, tex1);
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     CGxTex* gxTex = TextureGetGxTex(CWorldScene::s_defaultTexture, 1, nullptr);
     g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
@@ -794,7 +794,7 @@ void CMapRenderChunk::RenderSolidPixelShader() {
 // OFFSET: 0x007D3240
 void CMapRenderChunk::RenderSolidVertexPixelShader() {
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     CGxTex* gxTex = TextureGetGxTex(CWorldScene::s_defaultTexture, 1, nullptr);
     g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
@@ -2243,7 +2243,7 @@ void CMapRenderChunk::RenderMultiPassAdditive(CMapRenderChunk* renderChunk) {
     GxXformSet(GxXform_Tex1, alphaMatrix);
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     int32_t specular = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_SPECULAR) != 0;
 
@@ -2273,7 +2273,7 @@ void CMapRenderChunk::RenderMultiPassAdditive(CMapRenderChunk* renderChunk) {
 
         if (i == 1) {
             GxRsSet(GxRs_BlendingMode, GxBlend_NoAlphaAdd);
-            GxUpdateAlphaRef(GxRs_AlphaRef);
+            GxRsDefault(GxRs_AlphaRef);
 
             CImVector black;
             black.b = 0;
@@ -2321,7 +2321,7 @@ void CMapRenderChunk::RenderMultiPassAlpha(CMapRenderChunk* renderChunk) {
     GxXformSet(GxXform_Tex1, alphaMatrix);
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     int32_t specular = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_SPECULAR) != 0;
 
@@ -2351,7 +2351,7 @@ void CMapRenderChunk::RenderMultiPassAlpha(CMapRenderChunk* renderChunk) {
 
         if (i == 1) {
             GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-            GxUpdateAlphaRef(GxRs_AlphaRef);
+            GxRsDefault(GxRs_AlphaRef);
         }
 
         if (layer->blendTexture) {
@@ -2378,7 +2378,7 @@ void CMapRenderChunk::RenderMultiPassAlpha(CMapRenderChunk* renderChunk) {
 
     if (renderChunk->m_shadowTexture && (CWorld::enables & Enables::Enable_Shadow)) {
         GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-        GxUpdateAlphaRef(GxRs_AlphaRef);
+        GxRsDefault(GxRs_AlphaRef);
         g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(CWorld::shadowModTexture, 1, nullptr));
         g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shadowTexture, 1, nullptr));
         g_theGxDevicePtr->Draw(&renderChunk->m_batch, 1);
@@ -2399,7 +2399,7 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
     GxXformSet(GxXform_Tex1, alphaMatrix);
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
 
@@ -2432,7 +2432,7 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
 
         if (i == 1) {
             GxRsSet(GxRs_BlendingMode, GxBlend_NoAlphaAdd);
-            GxUpdateAlphaRef(GxRs_AlphaRef);
+            GxRsDefault(GxRs_AlphaRef);
 
             if (g_theGxDevicePtr->Caps().unk_0134) {
                 CImVector black;
@@ -2494,7 +2494,7 @@ void CMapRenderChunk::RenderMultiPassPixelShader(CMapRenderChunk* renderChunk) {
     GxXformSet(GxXform_Tex1, alphaMatrix);
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
 
@@ -2527,7 +2527,7 @@ void CMapRenderChunk::RenderMultiPassPixelShader(CMapRenderChunk* renderChunk) {
 
         if (i == 1) {
             GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-            GxUpdateAlphaRef(GxRs_AlphaRef);
+            GxRsDefault(GxRs_AlphaRef);
             g_theGxDevicePtr->RsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[0]);
         }
 
@@ -2565,7 +2565,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
     white.w = 1.0f;
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
 
@@ -2594,7 +2594,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
 
         if (i == 1) {
             GxRsSet(GxRs_BlendingMode, GxBlend_NoAlphaAdd);
-            GxUpdateAlphaRef(GxRs_AlphaRef);
+            GxRsDefault(GxRs_AlphaRef);
 
             if (g_theGxDevicePtr->Caps().unk_0134) {
                 CImVector black;
@@ -2657,7 +2657,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShader(CMapRenderChunk* renderCh
     white.w = 1.0f;
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
 
@@ -2686,7 +2686,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShader(CMapRenderChunk* renderCh
 
         if (i == 1) {
             GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-            GxUpdateAlphaRef(GxRs_AlphaRef);
+            GxRsDefault(GxRs_AlphaRef);
             g_theGxDevicePtr->RsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[0]);
 
             if (specular) {
@@ -2718,7 +2718,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShader(CMapRenderChunk* renderCh
 // OFFSET: 0x007D28B0
 void CMapRenderChunk::RenderSinglePassPixelShader() {
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     C44Matrix layerMatrix;
     C44Matrix alphaMatrix;
@@ -2787,7 +2787,7 @@ void CMapRenderChunk::RenderSinglePassVertexPixelShader() {
     SVertexShaderConstants& consts = CMapRenderChunk::s_vertexShaderConsts;
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     if (this->m_layerFlags & RENDER_FLAGS::FLAG_UNLIT_LAYERS) {
         float lighting[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -2914,7 +2914,7 @@ void CMapRenderChunk::RenderZoneDebug() {
     GxRsSet(GxRs_ColorMaterial, 3);
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFFFFFFFF));
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
     g_theGxDevicePtr->RsSet(GxRs_Texture0, static_cast<void*>(nullptr));
     g_theGxDevicePtr->RsSet(GxRs_Texture1, static_cast<void*>(nullptr));
     g_theGxDevicePtr->Draw(&this->m_batch, 1);
