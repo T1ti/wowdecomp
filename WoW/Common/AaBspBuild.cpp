@@ -54,11 +54,11 @@ void CAaBsp::Create(C3Vector* vertices, uint32_t nVertices, uint16_t* faceVertex
     AABSP_ASSERT(faceVertexIndices);
     AABSP_ASSERT(nFaceVertexIndices < AABSP_MAX_FACE_VERTEX_INDICES);
 
-    this->m_nFaceVertexIndices = nFaceVertexIndices;
-    this->m_bFree = 1;
-    this->m_vertices = vertices;
-    this->m_nVertices = nVertices;
-    this->m_faceVertexIndices = faceVertexIndices;
+    this->nFaceVertexIndices = nFaceVertexIndices;
+    this->bFree = 1;
+    this->vertices = vertices;
+    this->nVertices = nVertices;
+    this->faceVertexIndices = faceVertexIndices;
 
     CAaBox bounds;
     bounds.b = C3Vector(3.4028235e38f, 3.4028235e38f, 3.4028235e38f);
@@ -75,33 +75,33 @@ void CAaBsp::Create(C3Vector* vertices, uint32_t nVertices, uint16_t* faceVertex
     }
 
     // 0.5.3 calls CAaBox::Bounding(vertices, nVertices); 3.3.5 has no such helper, the loop above is its equivalent.
-    this->m_aaBox = bounds;
+    this->aaBox = bounds;
 
-    if (!this->m_nodes) {
-        this->m_nodes = static_cast<CAaBspNode*>(SMemAlloc(AABSP_MAX_NODES * sizeof(CAaBspNode), __FILE__, __LINE__, 0));
-        AABSP_ASSERT(this->m_nodes);
+    if (!this->nodes) {
+        this->nodes = static_cast<CAaBspNode*>(SMemAlloc(AABSP_MAX_NODES * sizeof(CAaBspNode), __FILE__, __LINE__, 0));
+        AABSP_ASSERT(this->nodes);
     }
 
-    this->m_nodeSize = AABSP_MAX_NODES;
-    this->m_nodeNext = 0;
-    this->m_nNodes = 0;
+    this->nodeSize = AABSP_MAX_NODES;
+    this->nodeNext = 0;
+    this->nNodes = 0;
 
-    if (!this->m_nodeFaceIndices) {
-        this->m_nodeFaceIndices = static_cast<uint16_t*>(SMemAlloc(AABSP_MAX_NODE_FACE_INDICES * sizeof(uint16_t), __FILE__, __LINE__, 0));
-        AABSP_ASSERT(this->m_nodeFaceIndices);
+    if (!this->nodeFaceIndices) {
+        this->nodeFaceIndices = static_cast<uint16_t*>(SMemAlloc(AABSP_MAX_NODE_FACE_INDICES * sizeof(uint16_t), __FILE__, __LINE__, 0));
+        AABSP_ASSERT(this->nodeFaceIndices);
     }
 
-    this->m_nodeFaceIndicesSize = AABSP_MAX_NODE_FACE_INDICES;
-    this->m_nodeFaceIndicesNext = 0;
-    this->m_nNodeFaceIndices = 0;
+    this->nodeFaceIndicesSize = AABSP_MAX_NODE_FACE_INDICES;
+    this->nodeFaceIndicesNext = 0;
+    this->nNodeFaceIndices = 0;
 
-    if (!this->m_buildFaceIndices) {
-        this->m_buildFaceIndices = static_cast<uint16_t*>(SMemAlloc(AABSP_MAX_BUILD_FACE_INDICES * sizeof(uint16_t), __FILE__, __LINE__, 0));
-        AABSP_ASSERT(this->m_buildFaceIndices);
+    if (!this->buildFaceIndices) {
+        this->buildFaceIndices = static_cast<uint16_t*>(SMemAlloc(AABSP_MAX_BUILD_FACE_INDICES * sizeof(uint16_t), __FILE__, __LINE__, 0));
+        AABSP_ASSERT(this->buildFaceIndices);
     }
 
-    this->m_buildFaceIndicesSize = AABSP_MAX_BUILD_FACE_INDICES;
-    this->m_buildFaceIndicesNext = 0;
+    this->buildFaceIndicesSize = AABSP_MAX_BUILD_FACE_INDICES;
+    this->buildFaceIndicesNext = 0;
 
     // The root works on every face: 0, 1, 2, ... nFaces - 1.
     uint32_t nFaces = nFaceVertexIndices / 3;
@@ -115,42 +115,42 @@ void CAaBsp::Create(C3Vector* vertices, uint32_t nVertices, uint16_t* faceVertex
     this->FreeBuildFaceIndices(nFaces);
 
     // BuildTree sums the leaf face counts into m_avgNodeFaces; the average is over all nodes, interior ones included.
-    this->m_rootNode = this->m_nodes;
-    this->m_avgNodeFaces /= this->m_nNodes;
+    this->rootNode = this->nodes;
+    this->avgNodeFaces /= this->nNodes;
 }
 
 // TOOL: 0.5.3 0x006ACF10
 // The build face index buffer is a stack: each BuildTree level pushes its two partitions and pops them on return.
 uint16_t* CAaBsp::AllocBuildFaceIndices(uint32_t count) {
-    AABSP_ASSERT(count + this->m_buildFaceIndicesNext < AABSP_MAX_BUILD_FACE_INDICES);
+    AABSP_ASSERT(count + this->buildFaceIndicesNext < AABSP_MAX_BUILD_FACE_INDICES);
 
-    uint16_t* indices = &this->m_buildFaceIndices[this->m_buildFaceIndicesNext];
-    this->m_buildFaceIndicesNext += count;
+    uint16_t* indices = &this->buildFaceIndices[this->buildFaceIndicesNext];
+    this->buildFaceIndicesNext += count;
     return indices;
 }
 
 // TOOL: 0.5.3 0x006ACF60
 void CAaBsp::FreeBuildFaceIndices(uint32_t count) {
-    this->m_buildFaceIndicesNext -= count;
+    this->buildFaceIndicesNext -= count;
 }
 
 // TOOL: 0.5.3 0x006ACF80
 uint16_t CAaBsp::AllocNode() {
-    AABSP_ASSERT(this->m_nNodes < AABSP_MAX_NODES);
+    AABSP_ASSERT(this->nNodes < AABSP_MAX_NODES);
 
-    uint16_t node = static_cast<uint16_t>(this->m_nodeNext);
-    this->m_nodeNext++;
-    this->m_nNodes++;
+    uint16_t node = static_cast<uint16_t>(this->nodeNext);
+    this->nodeNext++;
+    this->nNodes++;
     return node;
 }
 
 // TOOL: 0.5.3 0x006ACFC0
 uint32_t CAaBsp::AllocNodeFaceIndices(uint32_t count) {
-    AABSP_ASSERT(count + this->m_nodeFaceIndicesNext < AABSP_MAX_NODE_FACE_INDICES);
+    AABSP_ASSERT(count + this->nodeFaceIndicesNext < AABSP_MAX_NODE_FACE_INDICES);
 
-    uint32_t start = this->m_nodeFaceIndicesNext;
-    this->m_nodeFaceIndicesNext += count;
-    this->m_nNodeFaceIndices += count;
+    uint32_t start = this->nodeFaceIndicesNext;
+    this->nodeFaceIndicesNext += count;
+    this->nNodeFaceIndices += count;
     return start;
 }
 
@@ -158,21 +158,21 @@ uint32_t CAaBsp::AllocNodeFaceIndices(uint32_t count) {
 // Returns the index of the node built for these faces. Nodes are allocated depth first, parent before children, so
 // node 0 is the root.
 uint16_t CAaBsp::BuildTree(uint16_t* buildFaceIndices, uint32_t count) {
-    if (this->m_treeDepth >= AABSP_MAX_DEPTH || count <= AABSP_MAX_LEAF_FACES) {
+    if (this->treeDepth >= AABSP_MAX_DEPTH || count <= AABSP_MAX_LEAF_FACES) {
         uint16_t leafIndex = this->AllocNode();
-        CAaBspNode* leaf = &this->m_nodes[leafIndex];
-        leaf->m_flags = CAaBspNode::Flag_Leaf;
-        leaf->m_posChild = CAaBspNode::Flag_NoChild;
-        leaf->m_negChild = CAaBspNode::Flag_NoChild;
-        leaf->m_faceStart = this->AllocNodeFaceIndices(count);
-        leaf->m_nFaces = static_cast<uint16_t>(count);
-        leaf->m_planeDist = 0.0f;
+        CAaBspNode* leaf = &this->nodes[leafIndex];
+        leaf->flags = CAaBspNode::Flag_Leaf;
+        leaf->posChild = CAaBspNode::Flag_NoChild;
+        leaf->negChild = CAaBspNode::Flag_NoChild;
+        leaf->faceStart = this->AllocNodeFaceIndices(count);
+        leaf->nFaces = static_cast<uint16_t>(count);
+        leaf->planeDist = 0.0f;
 
-        for (uint32_t i = 0; i < leaf->m_nFaces; i++) {
-            this->m_nodeFaceIndices[leaf->m_faceStart + i] = buildFaceIndices[i];
+        for (uint32_t i = 0; i < leaf->nFaces; i++) {
+            this->nodeFaceIndices[leaf->faceStart + i] = buildFaceIndices[i];
         }
 
-        this->m_avgNodeFaces += count;
+        this->avgNodeFaces += count;
         return leafIndex;
     }
 
@@ -181,11 +181,11 @@ uint16_t CAaBsp::BuildTree(uint16_t* buildFaceIndices, uint32_t count) {
     this->ChoosePlane(axis, dist, buildFaceIndices, count);
 
     uint16_t nodeIndex = this->AllocNode();
-    CAaBspNode* node = &this->m_nodes[nodeIndex];
-    node->m_flags = static_cast<uint16_t>(axis);
-    node->m_planeDist = dist;
-    node->m_faceStart = 0;
-    node->m_nFaces = 0;
+    CAaBspNode* node = &this->nodes[nodeIndex];
+    node->flags = static_cast<uint16_t>(axis);
+    node->planeDist = dist;
+    node->faceStart = 0;
+    node->nFaces = 0;
 
     uint16_t* posIndices = this->AllocBuildFaceIndices(count);
     uint16_t* negIndices = this->AllocBuildFaceIndices(count);
@@ -193,14 +193,14 @@ uint16_t CAaBsp::BuildTree(uint16_t* buildFaceIndices, uint32_t count) {
     uint32_t negCount = 0;
     this->PartitionFaceList(axis, dist, buildFaceIndices, count, posIndices, posCount, negIndices, negCount);
 
-    this->m_treeDepth++;
+    this->treeDepth++;
 
     // node may move if m_nodes were reallocated in a later version; 0.5.3 allocates m_nodes once, so it stays valid.
-    node->m_posChild = posCount ? this->BuildTree(posIndices, posCount) : static_cast<uint16_t>(CAaBspNode::Flag_NoChild);
-    node = &this->m_nodes[nodeIndex];
-    node->m_negChild = negCount ? this->BuildTree(negIndices, negCount) : static_cast<uint16_t>(CAaBspNode::Flag_NoChild);
+    node->posChild = posCount ? this->BuildTree(posIndices, posCount) : static_cast<uint16_t>(CAaBspNode::Flag_NoChild);
+    node = &this->nodes[nodeIndex];
+    node->negChild = negCount ? this->BuildTree(negIndices, negCount) : static_cast<uint16_t>(CAaBspNode::Flag_NoChild);
 
-    this->m_treeDepth--;
+    this->treeDepth--;
     this->FreeBuildFaceIndices(count);
     this->FreeBuildFaceIndices(count);
 
@@ -213,10 +213,10 @@ void CAaBsp::GenBoundingBox(CAaBox& aaBox, uint16_t* buildFaceIndices, uint32_t 
     aaBox.b = C3Vector(3.4028235e38f, 3.4028235e38f, 3.4028235e38f);
 
     for (uint32_t i = 0; i < count; i++) {
-        const uint16_t* indices = &this->m_faceVertexIndices[buildFaceIndices[i] * 3];
+        const uint16_t* indices = &this->faceVertexIndices[buildFaceIndices[i] * 3];
 
         for (uint32_t j = 0; j < 3; j++) {
-            const C3Vector& v = this->m_vertices[indices[j]];
+            const C3Vector& v = this->vertices[indices[j]];
             aaBox.b.x = v.x <= aaBox.b.x ? v.x : aaBox.b.x;
             aaBox.b.y = v.y <= aaBox.b.y ? v.y : aaBox.b.y;
             aaBox.b.z = v.z <= aaBox.b.z ? v.z : aaBox.b.z;
@@ -260,13 +260,13 @@ void CAaBsp::ChoosePlane(uint32_t& bestAxis, float& bestDist, uint16_t* buildFac
             uint32_t straddle = 0;
 
             for (uint32_t i = 0; i < count; i++) {
-                const uint16_t* indices = &this->m_faceVertexIndices[buildFaceIndices[i] * 3];
+                const uint16_t* indices = &this->faceVertexIndices[buildFaceIndices[i] * 3];
                 uint32_t frontVerts = 0;
                 uint32_t backVerts = 0;
                 uint32_t onVerts = 0;
 
                 for (uint32_t j = 0; j < 3; j++) {
-                    float d = AxisPlaneDistance(axis, this->m_vertices[indices[j]], planeDist);
+                    float d = AxisPlaneDistance(axis, this->vertices[indices[j]], planeDist);
 
                     if (d > 0.0f) {
                         frontVerts++;
@@ -313,12 +313,12 @@ void CAaBsp::ChoosePlane(uint32_t& bestAxis, float& bestDist, uint16_t* buildFac
 void CAaBsp::PartitionFaceList(uint32_t axis, float dist, uint16_t* buildFaceIndices, uint32_t count, uint16_t* posIndices, uint32_t& posCount, uint16_t* negIndices, uint32_t& negCount) {
     for (uint32_t i = 0; i < count; i++) {
         uint16_t face = buildFaceIndices[i];
-        const uint16_t* indices = &this->m_faceVertexIndices[face * 3];
+        const uint16_t* indices = &this->faceVertexIndices[face * 3];
         uint32_t front = 0;
         uint32_t back = 0;
 
         for (uint32_t j = 0; j < 3; j++) {
-            float d = AxisPlaneDistance(axis, this->m_vertices[indices[j]], dist);
+            float d = AxisPlaneDistance(axis, this->vertices[indices[j]], dist);
 
             if (d > 0.0f) {
                 front++;

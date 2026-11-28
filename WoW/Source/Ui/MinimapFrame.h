@@ -84,15 +84,15 @@ struct MINIMAPQUADINFO {
 };
 
 struct OBJINFO {
-    /* 0000 */ WOWGUID m_guid;
-    /* 0008 */ C2Vector m_position;
-    /* 0010 */ C2Vector m_rotated;
-    /* 0018 */ uint8_t m_otherFloor;
-    /* 0019 */ uint8_t m_tracked;
-    /* 001A */ uint8_t m_questGiver;
-    /* 001B */ uint8_t m_pad;
-    /* 001C */ int32_t m_icon;
-    /* 0020 */ float m_facing;
+    /* 0000 */ WOWGUID guid;
+    /* 0008 */ C2Vector position;
+    /* 0010 */ C2Vector rotated;
+    /* 0018 */ uint8_t otherFloor;
+    /* 0019 */ uint8_t tracked;
+    /* 001A */ uint8_t questGiver;
+    /* 001B */ uint8_t pad;
+    /* 001C */ int32_t icon;
+    /* 0020 */ float facing;
     /* 0024 */ uint32_t unused_0024;
 };
 
@@ -129,21 +129,21 @@ enum DYNAMIC_POI : int32_t {
 };
 
 struct POIDIRECTIONDATA {
-    /* 0000 */ char m_name[64];
-    /* 0040 */ float m_facing;
-    /* 0044 */ int32_t m_alwaysShow;
-    /* 0048 */ int32_t m_dynamicIndex; // DYNAMIC_POI
+    /* 0000 */ char name[64];
+    /* 0040 */ float facing;
+    /* 0044 */ int32_t alwaysShow;
+    /* 0048 */ int32_t dynamicIndex; // DYNAMIC_POI
 };
 
 struct POIINFO {
-    /* 0000 */ int32_t m_icon;
+    /* 0000 */ int32_t icon;
     /* 0004 */ uint8_t unused_0004[48];
-    /* 0034 */ C2Vector m_position;
-    /* 003C */ const char* m_name;
+    /* 0034 */ C2Vector position;
+    /* 003C */ const char* name;
 };
 
 struct MINIMAPMD5NAME : public TSHashObject<MINIMAPMD5NAME, HASHKEY_STRI> {
-    /* 0018 */ char m_md5Name[40];
+    /* 0018 */ char md5Name[40];
 };
 
 enum TRACKING_TYPE : int32_t {

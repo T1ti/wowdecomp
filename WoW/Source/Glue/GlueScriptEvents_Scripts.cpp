@@ -585,10 +585,10 @@ static int32_t Script_GetServerName(lua_State* L) {
         for (int32_t i = 0; i < g_cfg_ConfigsDB.GetNumRecords(); i++) {
             Cfg_ConfigsRec* config = i >= 0 && i < g_cfg_ConfigsDB.GetNumRecords() ? &g_cfg_ConfigsDB.m_records[i] : nullptr;
 
-            if (config->m_realmType == realm->m_type) {
+            if (config->m_realmType == realm->type) {
                 pvp = config->m_playerKillingAllowed != 0;
                 rp = config->m_roleplaying != 0;
-                down = realm->m_flags & REALM_FLAG_OFFLINE;
+                down = realm->flags & REALM_FLAG_OFFLINE;
                 break;
             }
         }

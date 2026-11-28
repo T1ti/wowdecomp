@@ -104,27 +104,27 @@ struct ChatConversation {
 };
 
 struct PENDINGCHAT {
-    /* 0000 */ TSLink<PENDINGCHAT> m_link;
-    /* 0008 */ int32_t m_type;
+    /* 0000 */ TSLink<PENDINGCHAT> link;
+    /* 0008 */ int32_t type;
     /* 000C */ uint32_t unused_000C;
-    /* 0010 */ WOWGUID m_senderGuid;
-    /* 0018 */ uint32_t m_senderUnk;
-    /* 001C */ char* m_text;
-    /* 0020 */ char* m_senderName;
-    /* 0024 */ char* m_targetName;
-    /* 0028 */ uint32_t m_language;
-    /* 002C */ int32_t m_queued;
+    /* 0010 */ WOWGUID senderGuid;
+    /* 0018 */ uint32_t senderUnk;
+    /* 001C */ char* text;
+    /* 0020 */ char* senderName;
+    /* 0024 */ char* targetName;
+    /* 0028 */ uint32_t language;
+    /* 002C */ int32_t queued;
     /* 0030 */ int32_t unused_0030;
-    /* 0034 */ char m_channelName[128];
+    /* 0034 */ char channelName[128];
     /* 00B4 */ uint32_t unused_00B4;
-    /* 00B8 */ WOWGUID m_targetGuid;
-    /* 00C0 */ char m_flags[5];
-    /* 00C8 */ int32_t m_achievementID;
-    /* 00CC */ bool m_isGM;
-    /* 00D0 */ ChatConversation* m_conversation;
+    /* 00B8 */ WOWGUID targetGuid;
+    /* 00C0 */ char flags[5];
+    /* 00C8 */ int32_t achievementID;
+    /* 00CC */ bool isGM;
+    /* 00D0 */ ChatConversation* conversation;
     /* 00D4 */ uint32_t unused_00D4;
 
-    PENDINGCHAT() : m_text(nullptr), m_senderName(nullptr), m_conversation(nullptr) {
+    PENDINGCHAT() : text(nullptr), senderName(nullptr), conversation(nullptr) {
     }
 
     ~PENDINGCHAT();
@@ -171,8 +171,8 @@ struct PENDINGUSERLIST : public TSLinkedNode<PENDINGUSERLIST> {
         BASE_FLAGS_MASK = 0xF,
     };
 
-    /* 0008 */ WOWGUID m_guid;
-    /* 0010 */ uint8_t m_flags;
+    /* 0008 */ WOWGUID guid;
+    /* 0010 */ uint8_t flags;
     /* 0014 */ uint32_t unused_0014;
 };
 
@@ -185,16 +185,16 @@ class ChatChannel {
         VOICE_ENABLED = 0x80,
     };
 
-    /* 0000 */ int32_t m_channelNumber;
-    /* 0004 */ char m_name[128];
-    /* 0084 */ TSExplicitList<PENDINGUSERLIST, 0> m_pendingUsers;
-    /* 0090 */ uint8_t m_flags; // FLAGS
-    /* 0094 */ uint32_t m_zoneChannelID;
-    /* 0098 */ int32_t m_instanceID;
-    /* 009C */ int32_t m_left;
-    /* 00A0 */ int32_t m_removed; // Left by the player or slot freed; not listed or saved (name inferred).
-    /* 00A4 */ uint8_t m_hasVoice;
-    /* 00A5 */ uint8_t m_permanent;
+    /* 0000 */ int32_t channelNumber;
+    /* 0004 */ char name[128];
+    /* 0084 */ TSExplicitList<PENDINGUSERLIST, 0> pendingUsers;
+    /* 0090 */ uint8_t flags; // FLAGS
+    /* 0094 */ uint32_t zoneChannelID;
+    /* 0098 */ int32_t instanceID;
+    /* 009C */ int32_t left;
+    /* 00A0 */ int32_t removed; // Left by the player or slot freed; not listed or saved (name inferred).
+    /* 00A4 */ uint8_t hasVoice;
+    /* 00A5 */ uint8_t permanent;
 
     ChatChannel();
     ~ChatChannel();
@@ -239,14 +239,14 @@ struct DisplayChannel {
 };
 
 struct PENDINGTEXTEMOTE {
-    /* 0000 */ TSLink<PENDINGTEXTEMOTE> m_link;
-    /* 0008 */ WOWGUID m_guid;
-    /* 0010 */ uint32_t m_emote;
-    /* 0014 */ char* m_target;
-    /* 0018 */ int32_t m_queued;
-    /* 001C */ uint32_t m_emoteNum;
+    /* 0000 */ TSLink<PENDINGTEXTEMOTE> link;
+    /* 0008 */ WOWGUID guid;
+    /* 0010 */ uint32_t emote;
+    /* 0014 */ char* target;
+    /* 0018 */ int32_t queued;
+    /* 001C */ uint32_t emoteNum;
 
-    PENDINGTEXTEMOTE() : m_target(nullptr) {
+    PENDINGTEXTEMOTE() : target(nullptr) {
     }
 
     ~PENDINGTEXTEMOTE();

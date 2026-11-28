@@ -292,7 +292,7 @@ static int32_t Script_UnstablePet(lua_State* L) {
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || player->m_unit->m_unitFieldCharm || player->m_unit->m_unitFieldSummon) {
+    if (!player || player->m_unit->unitFieldCharm || player->m_unit->unitFieldSummon) {
         return 0;
     }
 

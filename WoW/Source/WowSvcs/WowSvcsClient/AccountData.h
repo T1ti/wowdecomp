@@ -27,19 +27,19 @@ typedef void (*ACCOUNTDATALOADFUNC)(HOSFILE localFile, HOSFILE cacheFile, void* 
 struct AccountDataInfo {
     /* 0000 */ bool initialized;
     /* 0001 */ bool accountWide;
-    /* 0004 */ const char* m_localFile;
-    /* 0008 */ const char* m_cacheFile;
-    /* 000C */ const char* m_oldFile;
-    /* 0010 */ const char* m_cvarName;
-    /* 0014 */ bool m_localOnly;
-    /* 0015 */ bool m_downloading;
-    /* 0018 */ ACCOUNTDATALOADFUNC m_loadFunc;
-    /* 001C */ void* m_loadParam;
+    /* 0004 */ const char* localFile;
+    /* 0008 */ const char* cacheFile;
+    /* 000C */ const char* oldFile;
+    /* 0010 */ const char* cvarName;
+    /* 0014 */ bool localOnly;
+    /* 0015 */ bool downloading;
+    /* 0018 */ ACCOUNTDATALOADFUNC loadFunc;
+    /* 001C */ void* loadParam;
     /* 0020 */ uint32_t saveTimer;
-    /* 0024 */ uint8_t m_md5[16];
-    /* 0034 */ bool m_changed;
-    /* 0038 */ int32_t m_time;
-    /* 003C */ int32_t m_serverTime;
+    /* 0024 */ uint8_t md5[16];
+    /* 0034 */ bool changed;
+    /* 0038 */ int32_t time;
+    /* 003C */ int32_t serverTime;
 };
 
 extern CVar* s_cvSynchronizeSettings;

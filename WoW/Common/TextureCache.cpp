@@ -57,11 +57,11 @@ static void LoadSuccessCallback(void* param) {
     entry->m_asyncObject = nullptr;
     CBLPFile::ValidateHeader(*header);
 
-    entry->m_info.m_alphaSize = header->alphaSize;
-    entry->m_info.m_opaque = header->alphaSize == 0;
+    entry->m_info.alphaSize = header->alphaSize;
+    entry->m_info.opaque = header->alphaSize == 0;
     entry->m_info.width = header->width;
     entry->m_info.height = header->height;
-    entry->m_info.m_mipCount = TextureCalcMipCount(entry->m_info.width, entry->m_info.height);
+    entry->m_info.mipCount = TextureCalcMipCount(entry->m_info.width, entry->m_info.height);
 }
 
 // VERIFY: ca8c7168 manual
@@ -114,7 +114,7 @@ HTEXTURECACHE TextureCacheCopyTexture(HTEXTURECACHE handle) {
 void* TextureCacheGetMip(HTEXTURECACHE handle, uint32_t mipLevel) {
     CACHEENTRY* entry = handle;
 
-    if (!entry || entry->m_loadFailed || !entry->m_data || mipLevel >= entry->m_info.m_mipCount) {
+    if (!entry || entry->m_loadFailed || !entry->m_data || mipLevel >= entry->m_info.mipCount) {
         return nullptr;
     }
 
@@ -241,11 +241,11 @@ CACHEENTRY::~CACHEENTRY() {
 // VERIFY: 26c07029 manual
 // OFFSET: 0x004F2F60
 CACHEENTRY::CACHEENTRY() {
-    this->m_info.m_mipCount = 0;
-    this->m_info.m_opaque = 1;
+    this->m_info.mipCount = 0;
+    this->m_info.opaque = 1;
     this->m_info.width = 0;
     this->m_info.height = 0;
-    this->m_info.m_alphaSize = 0;
+    this->m_info.alphaSize = 0;
     this->m_size = 0;
     this->m_loadFailed = 0;
     this->m_asyncObject = nullptr;

@@ -24,7 +24,7 @@ bool CGGameObject_C_Type_BarberChair::CanUseNow(GAME_ERROR_TYPE* error, float* d
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player->m_unit->m_unitFieldDisplayid == player->m_unit->m_unitFieldNativedisplayid && !player->IsShapeShifted()) {
+    if (player->m_unit->unitFieldDisplayid == player->m_unit->unitFieldNativedisplayid && !player->IsShapeShifted()) {
         return true;
     }
 

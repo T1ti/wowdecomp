@@ -20,11 +20,11 @@ class ComponentData {
         HIGH_RESOLUTION_BIT_INDEX = 1,
     };
 
-    /* 0000 */ CharacterPreferences m_preferences;
+    /* 0000 */ CharacterPreferences preferences;
     /* 0020 */ CM2Model* model2;
-    /* 0024 */ uint32_t m_flags;
-    /* 0028 */ char m_npcSkinTexture [260];
-    /* 012C */ uint32_t m_geosets [NUM_CHARGEOSETS];
+    /* 0024 */ uint32_t flags;
+    /* 0028 */ char npcSkinTexture [260];
+    /* 012C */ uint32_t geosets [NUM_CHARGEOSETS];
 
     ComponentData();
     void SetPreferences(const CharacterPreferences* preferences);

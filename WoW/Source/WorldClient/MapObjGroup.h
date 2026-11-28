@@ -505,9 +505,9 @@ void CAaBsp_Query<T>::GetFaceIndices(const CAaBspNode* node) {
         return;
     }
 
-    const uint16_t* faces = &this->m_aaBsp->m_nodeFaceIndices[node->m_faceStart];
+    const uint16_t* faces = &this->m_aaBsp->nodeFaceIndices[node->faceStart];
 
-    for (uint32_t i = 0; i < node->m_nFaces; i++) {
+    for (uint32_t i = 0; i < node->nFaces; i++) {
         (*this->m_f)(faces[i]);
     }
 }
@@ -516,18 +516,18 @@ void CAaBsp_Query<T>::GetFaceIndices(const CAaBspNode* node) {
 // OFFSET: [0x007CA180<BspQuery_Segment>, 0x007CA600<BspQuery_SegmentLink>]
 template <class T>
 void CAaBsp_Query_Segment<T>::GetFaceIndices(uint32_t nodeIndex, const C3Segment& seg, const CAaBox& box) {
-    const CAaBspNode* node = &this->m_aaBsp->m_nodes[nodeIndex];
+    const CAaBspNode* node = &this->m_aaBsp->nodes[nodeIndex];
 
     if (!node) {
         return;
     }
 
-    if (node->m_flags & CAaBspNode::Flag_Leaf) {
+    if (node->flags & CAaBspNode::Flag_Leaf) {
         this->CAaBsp_Query<T>::GetFaceIndices(node);
         return;
     }
 
-    uint32_t axis = node->m_flags & CAaBspNode::Flag_AxisMask;
+    uint32_t axis = node->flags & CAaBspNode::Flag_AxisMask;
     const float* segB = &seg.start.x;
     const float* segT = &seg.end.x;
     const float* boxB = &box.b.x;
@@ -542,36 +542,36 @@ void CAaBsp_Query_Segment<T>::GetFaceIndices(uint32_t nodeIndex, const C3Segment
     }
 
     CAaBox posBox = box;
-    (&posBox.b.x)[axis] = node->m_planeDist;
+    (&posBox.b.x)[axis] = node->planeDist;
     CAaBox negBox = box;
-    (&negBox.t.x)[axis] = node->m_planeDist;
+    (&negBox.t.x)[axis] = node->planeDist;
 
-    float distB = segB[axis] - node->m_planeDist;
+    float distB = segB[axis] - node->planeDist;
     float distT;
 
-    if ((distB >= -0.01f && distB <= 0.01f) || ((distT = segT[axis] - node->m_planeDist) >= -0.01f && distT <= 0.01f)) {
-        if (node->m_posChild != CAaBspNode::Flag_NoChild) {
-            this->GetFaceIndices(node->m_posChild, seg, posBox);
+    if ((distB >= -0.01f && distB <= 0.01f) || ((distT = segT[axis] - node->planeDist) >= -0.01f && distT <= 0.01f)) {
+        if (node->posChild != CAaBspNode::Flag_NoChild) {
+            this->GetFaceIndices(node->posChild, seg, posBox);
         }
 
-        if (node->m_negChild != CAaBspNode::Flag_NoChild) {
-            this->GetFaceIndices(node->m_negChild, seg, negBox);
+        if (node->negChild != CAaBspNode::Flag_NoChild) {
+            this->GetFaceIndices(node->negChild, seg, negBox);
         }
 
         return;
     }
 
     if (distB > 0.01f && distT > 0.01f) {
-        if (node->m_posChild != CAaBspNode::Flag_NoChild) {
-            this->GetFaceIndices(node->m_posChild, seg, posBox);
+        if (node->posChild != CAaBspNode::Flag_NoChild) {
+            this->GetFaceIndices(node->posChild, seg, posBox);
         }
 
         return;
     }
 
     if (distB < -0.01f && distT < -0.01f) {
-        if (node->m_negChild != CAaBspNode::Flag_NoChild) {
-            this->GetFaceIndices(node->m_negChild, seg, negBox);
+        if (node->negChild != CAaBspNode::Flag_NoChild) {
+            this->GetFaceIndices(node->negChild, seg, negBox);
         }
 
         return;
@@ -581,28 +581,28 @@ void CAaBsp_Query_Segment<T>::GetFaceIndices(uint32_t nodeIndex, const C3Segment
     C3Segment part;
 
     if (distB <= 0.0f) {
-        if (node->m_negChild != CAaBspNode::Flag_NoChild) {
+        if (node->negChild != CAaBspNode::Flag_NoChild) {
             part.start = seg.start;
             part.end = split;
-            this->GetFaceIndices(node->m_negChild, part, negBox);
+            this->GetFaceIndices(node->negChild, part, negBox);
         }
 
-        if (node->m_posChild != CAaBspNode::Flag_NoChild) {
+        if (node->posChild != CAaBspNode::Flag_NoChild) {
             part.start = split;
             part.end = seg.end;
-            this->GetFaceIndices(node->m_posChild, part, posBox);
+            this->GetFaceIndices(node->posChild, part, posBox);
         }
     } else {
-        if (node->m_posChild != CAaBspNode::Flag_NoChild) {
+        if (node->posChild != CAaBspNode::Flag_NoChild) {
             part.start = seg.start;
             part.end = split;
-            this->GetFaceIndices(node->m_posChild, part, posBox);
+            this->GetFaceIndices(node->posChild, part, posBox);
         }
 
-        if (node->m_negChild != CAaBspNode::Flag_NoChild) {
+        if (node->negChild != CAaBspNode::Flag_NoChild) {
             part.start = split;
             part.end = seg.end;
-            this->GetFaceIndices(node->m_negChild, part, negBox);
+            this->GetFaceIndices(node->negChild, part, negBox);
         }
     }
 }
@@ -611,14 +611,14 @@ void CAaBsp_Query_Segment<T>::GetFaceIndices(uint32_t nodeIndex, const C3Segment
 // OFFSET: [0x007CA440<BspQuery_Volume<CWFrustum>>, 0x007CA920<BspQuery_Volume<CAaBox>>]
 template <class T>
 void CAaBsp_Query_AaBox<T>::GetFaceIndices(uint32_t nodeIndex, const CAaBox& query, const CAaBox& bounds) {
-    const CAaBspNode* node = &this->m_aaBsp->m_nodes[nodeIndex];
+    const CAaBspNode* node = &this->m_aaBsp->nodes[nodeIndex];
 
-    if (node->m_flags & CAaBspNode::Flag_Leaf) {
+    if (node->flags & CAaBspNode::Flag_Leaf) {
         this->CAaBsp_Query<T>::GetFaceIndices(node);
         return;
     }
 
-    uint32_t axis = node->m_flags & CAaBspNode::Flag_AxisMask;
+    uint32_t axis = node->flags & CAaBspNode::Flag_AxisMask;
     const float* queryB = &query.b.x;
     const float* queryT = &query.t.x;
     const float* boundsB = &bounds.b.x;
@@ -629,36 +629,36 @@ void CAaBsp_Query_AaBox<T>::GetFaceIndices(uint32_t nodeIndex, const CAaBox& que
     }
 
     CAaBox posBounds = bounds;
-    (&posBounds.b.x)[axis] = node->m_planeDist;
+    (&posBounds.b.x)[axis] = node->planeDist;
     CAaBox negBounds = bounds;
-    (&negBounds.t.x)[axis] = node->m_planeDist;
+    (&negBounds.t.x)[axis] = node->planeDist;
 
-    if (node->m_planeDist < queryB[axis]) {
-        if (node->m_posChild != CAaBspNode::Flag_NoChild) {
-            this->GetFaceIndices(node->m_posChild, query, posBounds);
+    if (node->planeDist < queryB[axis]) {
+        if (node->posChild != CAaBspNode::Flag_NoChild) {
+            this->GetFaceIndices(node->posChild, query, posBounds);
         }
 
         return;
     }
 
-    if (node->m_planeDist > queryT[axis]) {
-        if (node->m_negChild != CAaBspNode::Flag_NoChild) {
-            this->GetFaceIndices(node->m_negChild, query, negBounds);
+    if (node->planeDist > queryT[axis]) {
+        if (node->negChild != CAaBspNode::Flag_NoChild) {
+            this->GetFaceIndices(node->negChild, query, negBounds);
         }
 
         return;
     }
 
-    if (node->m_posChild != CAaBspNode::Flag_NoChild) {
+    if (node->posChild != CAaBspNode::Flag_NoChild) {
         CAaBox part = query;
-        (&part.b.x)[axis] = node->m_planeDist;
-        this->GetFaceIndices(node->m_posChild, part, posBounds);
+        (&part.b.x)[axis] = node->planeDist;
+        this->GetFaceIndices(node->posChild, part, posBounds);
     }
 
-    if (node->m_negChild != CAaBspNode::Flag_NoChild) {
+    if (node->negChild != CAaBspNode::Flag_NoChild) {
         CAaBox part = query;
-        (&part.t.x)[axis] = node->m_planeDist;
-        this->GetFaceIndices(node->m_negChild, part, negBounds);
+        (&part.t.x)[axis] = node->planeDist;
+        this->GetFaceIndices(node->negChild, part, negBounds);
     }
 }
 

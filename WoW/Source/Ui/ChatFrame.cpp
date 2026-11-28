@@ -440,9 +440,9 @@ static int QSortDisplayListMembers(const void* a, const void* b) {
     }
 
     WOWGUID none = WOWGUID();
-    NameCache* left = g_nameDBCache.GetRecord(static_cast<const PENDINGUSERLIST*>(a)->m_guid.m_guid, none, nullptr, nullptr, false);
+    NameCache* left = g_nameDBCache.GetRecord(static_cast<const PENDINGUSERLIST*>(a)->guid.m_guid, none, nullptr, nullptr, false);
     WOWGUID none2 = WOWGUID();
-    NameCache* right = g_nameDBCache.GetRecord(static_cast<const PENDINGUSERLIST*>(b)->m_guid.m_guid, none2, nullptr, nullptr, false);
+    NameCache* right = g_nameDBCache.GetRecord(static_cast<const PENDINGUSERLIST*>(b)->guid.m_guid, none2, nullptr, nullptr, false);
 
     if (!left) {
         return -1;
@@ -595,23 +595,23 @@ static void UpdateVoiceMemberFlags(PENDINGUSERLIST* user, uint8_t flags, WOWGUID
         return;
     }
 
-    user->m_guid = guid;
-    user->m_flags = flags;
+    user->guid = guid;
+    user->flags = flags;
 
     if (type && !ComSatClient_IsTalkerSquelchedInChannel(guid, type, name)) {
-        user->m_flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_UNSQUELCHED;
+        user->flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_UNSQUELCHED;
     }
 
-    if (ComSatClient_IsMemberInVoiceSession(user->m_guid, type, name)) {
-        user->m_flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_SESSION_MEMBER;
+    if (ComSatClient_IsMemberInVoiceSession(user->guid, type, name)) {
+        user->flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_SESSION_MEMBER;
     }
 
-    if (ComSatClient_GetChannelMemberVoiceStatus(user->m_guid, type, name)) {
-        user->m_flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MEMBER_STATUS;
+    if (ComSatClient_GetChannelMemberVoiceStatus(user->guid, type, name)) {
+        user->flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MEMBER_STATUS;
     }
 
-    if (ComSatClient_IsPlayerMuted(user->m_guid) || ComSatClient_IsTalkerSquelchedInChannel(user->m_guid, type, name)) {
-        user->m_flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MUTED_OR_SQUELCHED;
+    if (ComSatClient_IsPlayerMuted(user->guid) || ComSatClient_IsTalkerSquelchedInChannel(user->guid, type, name)) {
+        user->flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MUTED_OR_SQUELCHED;
     }
 }
 
@@ -688,10 +688,10 @@ static void SendChatEvent(ChatChannel* channel, uint32_t language, const char* t
     uint32_t instanceID;
 
     if (channel) {
-        channelIndex = channel->m_channelNumber;
-        instanceID = channel->m_instanceID;
-        zoneChannelID = channel->m_zoneChannelID;
-        channelBaseName = channel->m_name;
+        channelIndex = channel->channelNumber;
+        instanceID = channel->instanceID;
+        zoneChannelID = channel->zoneChannelID;
+        channelBaseName = channel->name;
     } else {
         instanceID = 0;
         channelBaseName = "";
@@ -752,7 +752,7 @@ void CGChat::RecordChat(const char* text, int32_t type, const char* senderName, 
 // OFFSET: 0x004FDFC0
 ChatChannel* GetChannelByName(const char* name) {
     for (uint32_t i = 0; i < CGChat::s_channels.Count(); i++) {
-        if (!SStrCmpUTF8I(CGChat::s_channels.m_data[i].m_name, name, STORM_MAX_STR)) {
+        if (!SStrCmpUTF8I(CGChat::s_channels.m_data[i].name, name, STORM_MAX_STR)) {
             return &CGChat::s_channels.m_data[i];
         }
     }
@@ -812,31 +812,31 @@ THROTTLEDCHAT::~THROTTLEDCHAT() {
 void CGChat::QueueChatText(const char* text, int32_t type, const char* senderName, const char* targetName, uint32_t language, const char* channelName, const char* flags, int32_t queued, int32_t unknown9, WOWGUID senderGuid, uint32_t senderUnk, WOWGUID targetGuid, int32_t achievementID, bool isGM, const ChatConversation* conversation) {
     PENDINGCHAT* chat = CGChat::s_pendingChat.NewNode(TSLIST_LINK_BEFORE, 0, 0);
 
-    chat->m_senderGuid = senderGuid;
-    chat->m_type = type;
-    chat->m_senderUnk = senderUnk;
-    chat->m_text = SStrDupA(text, __FILE__, __LINE__);
-    chat->m_senderName = senderName ? SStrDupA(senderName, __FILE__, __LINE__) : nullptr;
-    chat->m_targetName = targetName ? SStrDupA(targetName, __FILE__, __LINE__) : nullptr;
-    chat->m_language = language;
-    chat->m_queued = queued;
+    chat->senderGuid = senderGuid;
+    chat->type = type;
+    chat->senderUnk = senderUnk;
+    chat->text = SStrDupA(text, __FILE__, __LINE__);
+    chat->senderName = senderName ? SStrDupA(senderName, __FILE__, __LINE__) : nullptr;
+    chat->targetName = targetName ? SStrDupA(targetName, __FILE__, __LINE__) : nullptr;
+    chat->language = language;
+    chat->queued = queued;
     chat->unused_0030 = unknown9;
-    chat->m_achievementID = achievementID;
-    chat->m_isGM = isGM;
-    chat->m_conversation = conversation ? new (SMemAlloc(sizeof(ChatConversation), __FILE__, __LINE__, 0)) ChatConversation(*conversation) : nullptr;
+    chat->achievementID = achievementID;
+    chat->isGM = isGM;
+    chat->conversation = conversation ? new (SMemAlloc(sizeof(ChatConversation), __FILE__, __LINE__, 0)) ChatConversation(*conversation) : nullptr;
 
     if (channelName) {
-        SStrCopy(chat->m_channelName, channelName, sizeof(chat->m_channelName));
+        SStrCopy(chat->channelName, channelName, sizeof(chat->channelName));
     } else {
-        chat->m_channelName[0] = 0;
+        chat->channelName[0] = 0;
     }
 
-    chat->m_targetGuid = targetGuid;
+    chat->targetGuid = targetGuid;
 
     if (flags) {
-        SStrCopy(chat->m_flags, flags, sizeof(chat->m_flags));
+        SStrCopy(chat->flags, flags, sizeof(chat->flags));
     } else {
-        chat->m_flags[0] = 0;
+        chat->flags[0] = 0;
     }
 }
 
@@ -1168,7 +1168,7 @@ void CGChat::AddChatMessage(const char* text, int32_t type, const char* senderNa
     if (type == CHAT_MSG_SAY || type == CHAT_MSG_YELL || type == CHAT_MSG_PARTY || type == CHAT_MSG_PARTY_LEADER) {
         CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(senderGuid, TYPE_UNIT, __FILE__, __LINE__));
 
-        if (unit && !(unit->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PREVENT_EMOTES_FROM_CHAT_TEXT)) {
+        if (unit && !(unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PREVENT_EMOTES_FROM_CHAT_TEXT)) {
             char token[32];
 
             for (int32_t i = 1;;) {
@@ -1242,7 +1242,7 @@ emoteDone:
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
             if (player && questLevel == -1) {
-                questLevel = player->m_unit->m_unitFieldLevel;
+                questLevel = player->m_unit->unitFieldLevel;
             }
 
             const char* color = CGTooltip::GetQuestDifficultyColorString(questLevel);
@@ -1256,7 +1256,7 @@ emoteDone:
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
     char translated[3000];
 
-    if (player && (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GM)) {
+    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GM)) {
         language = 0;
         SStrCopy(translated, text, sizeof(translated));
     } else if (language && player) {
@@ -1275,8 +1275,8 @@ emoteDone:
         channel = GetChannelByName(channelName);
 
         if (channel) {
-            zoneChannelID = channel->m_zoneChannelID;
-            SStrPrintf(channelString, sizeof(channelString), "%d. %s", channel->m_channelNumber, channelName);
+            zoneChannelID = channel->zoneChannelID;
+            SStrPrintf(channelString, sizeof(channelString), "%d. %s", channel->channelNumber, channelName);
         } else {
             SStrCopy(channelString, channelName, sizeof(channelString));
         }
@@ -1299,7 +1299,7 @@ emoteDone:
         }
     }
 
-    if (type != CHAT_MSG_FILTERED && (!flags || (SStrCmp(flags, "GM", STORM_MAX_STR) && SStrCmp(flags, "DEV", STORM_MAX_STR))) && (!player || !(player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GM)) && g_spamFilterCVar->m_intValue && type && SpamFilter(translated, false)) {
+    if (type != CHAT_MSG_FILTERED && (!flags || (SStrCmp(flags, "GM", STORM_MAX_STR) && SStrCmp(flags, "DEV", STORM_MAX_STR))) && (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GM)) && g_spamFilterCVar->m_intValue && type && SpamFilter(translated, false)) {
         if (type == CHAT_MSG_WHISPER && senderGuid) {
             CDataStore msg;
             msg.Put(static_cast<uint32_t>(CMSG_CHAT_REPORT_FILTERED));
@@ -1866,8 +1866,8 @@ static void TranslateMessageCase(const char* word, char* dest, uint32_t size, co
 // OFFSET: 0x004FDEE0
 int32_t CGChat::GetChannelID(const char* name) {
     for (uint32_t i = 0; i < CGChat::s_channels.Count(); i++) {
-        if (!SStrCmpUTF8I(CGChat::s_channels.m_data[i].m_name, name, STORM_MAX_STR) && !CGChat::s_channels.m_data[i].m_left) {
-            return CGChat::s_channels.m_data[i].m_channelNumber;
+        if (!SStrCmpUTF8I(CGChat::s_channels.m_data[i].name, name, STORM_MAX_STR) && !CGChat::s_channels.m_data[i].left) {
+            return CGChat::s_channels.m_data[i].channelNumber;
         }
     }
 
@@ -1878,7 +1878,7 @@ int32_t CGChat::GetChannelID(const char* name) {
 // OFFSET: 0x004FE020
 ChatChannel* CGChat::GetChannelByChatChannelID(uint32_t id) {
     for (uint32_t i = 0; i < CGChat::s_channels.Count(); i++) {
-        if (CGChat::s_channels.m_data[i].m_zoneChannelID == id) {
+        if (CGChat::s_channels.m_data[i].zoneChannelID == id) {
             return &CGChat::s_channels.m_data[i];
         }
     }
@@ -2158,20 +2158,20 @@ void CGChat::TranslateMessage(uint32_t language, uint32_t skill, const char* tex
 void CGChat::JoinedChannel(uint32_t id, const char* name, uint32_t instanceID, uint8_t flags) {
     ChatChannel* channel = id ? CGChat::GetChannelByChatChannelID(id) : GetChannelByName(name);
 
-    if (!channel || !channel->m_channelNumber) {
+    if (!channel || !channel->channelNumber) {
         return;
     }
 
-    uint32_t zoneChannelID = channel->m_zoneChannelID;
-    channel->m_left = 0;
+    uint32_t zoneChannelID = channel->zoneChannelID;
+    channel->left = 0;
 
     if (zoneChannelID) {
         s_joinedZoneChannels |= 1 << (zoneChannelID - 1);
-        SStrCopy(channel->m_name, name, sizeof(channel->m_name));
+        SStrCopy(channel->name, name, sizeof(channel->name));
     }
 
-    channel->m_instanceID = instanceID;
-    channel->m_flags = flags;
+    channel->instanceID = instanceID;
+    channel->flags = flags;
     CGChat::OnChannelsUpdated();
 }
 
@@ -2184,13 +2184,13 @@ void CGChat::LeftChannel(uint32_t id, const char* name) {
         return;
     }
 
-    channel->m_left = 1;
+    channel->left = 1;
 
     if (s_activeVoiceChannel) {
         int32_t type;
         const char* voiceChannel = CGChat::GetChannelStringForDisplay(s_activeVoiceChannel, &type);
 
-        if (!type && voiceChannel && !SStrCmpUTF8I(channel->m_name, voiceChannel, STORM_MAX_STR)) {
+        if (!type && voiceChannel && !SStrCmpUTF8I(channel->name, voiceChannel, STORM_MAX_STR)) {
             if (CGChat::s_displayChannels[s_activeVoiceChannel].m_voiceEnabled) {
                 FrameScript_SignalEvent(SCRIPT_EVENT_CHANNEL_VOICE_UPDATE, "%d%d", s_activeVoiceChannel + 1, CGChat::s_displayChannels[s_activeVoiceChannel].m_voiceEnabled);
             } else {
@@ -2201,7 +2201,7 @@ void CGChat::LeftChannel(uint32_t id, const char* name) {
         }
     }
 
-    if (!s_activeDisplayChannelType && !SStrCmpUTF8I(channel->m_name, CGChat::s_activeDisplayChannelName, STORM_MAX_STR)) {
+    if (!s_activeDisplayChannelType && !SStrCmpUTF8I(channel->name, CGChat::s_activeDisplayChannelName, STORM_MAX_STR)) {
         memset(CGChat::s_activeDisplayChannelName, 0, sizeof(CGChat::s_activeDisplayChannelName));
         s_activeDisplayChannelType = 4;
         s_pendingUsers.Clear();
@@ -2217,11 +2217,11 @@ void CGChat::ResetChannel(uint32_t id, const char* name) {
     ChatChannel* channel = id ? CGChat::GetChannelByChatChannelID(id) : GetChannelByName(name);
 
     if (channel) {
-        channel->m_channelNumber = 0;
-        channel->m_name[0] = 0;
-        channel->m_zoneChannelID = 0;
-        channel->m_left = 1;
-        channel->m_removed = 1;
+        channel->channelNumber = 0;
+        channel->name[0] = 0;
+        channel->zoneChannelID = 0;
+        channel->left = 1;
+        channel->removed = 1;
     }
 
     CGChat::OnChannelsUpdated();
@@ -2273,14 +2273,14 @@ int32_t CGChat::OnZoneUnderAttack(void* param, NETMESSAGE msgId, uint32_t time, 
     for (uint32_t i = 0; i < CGChat::s_channels.Count(); i++) {
         ChatChannel* channel = &CGChat::s_channels.m_data[i];
 
-        if (!channel->m_channelNumber || channel->m_left) {
+        if (!channel->channelNumber || channel->left) {
             continue;
         }
 
-        ChatChannelsRec* rec = g_chatChannelsDB.GetRecord(channel->m_zoneChannelID);
+        ChatChannelsRec* rec = g_chatChannelsDB.GetRecord(channel->zoneChannelID);
 
         if (rec && (rec->m_flags & CHAT_CHANNEL_FLAG_ZONE_ATTACK_ALERTS) && (!(rec->m_flags & CHAT_CHANNEL_FLAG_ZONE_BASED) || areaId == CGGameUI::m_areaID)) {
-            CGChat::AddChatMessage(text, CHAT_MSG_CHANNEL, nullptr, 0, channel->m_name, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
+            CGChat::AddChatMessage(text, CHAT_MSG_CHANNEL, nullptr, 0, channel->name, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
         }
     }
 
@@ -2315,14 +2315,14 @@ int32_t CGChat::OnDefenseMessage(void* param, NETMESSAGE msgId, uint32_t time, C
     for (uint32_t i = 0; i < CGChat::s_channels.Count(); i++) {
         ChatChannel* channel = &CGChat::s_channels.m_data[i];
 
-        if (!channel->m_channelNumber || channel->m_left) {
+        if (!channel->channelNumber || channel->left) {
             continue;
         }
 
-        ChatChannelsRec* rec = g_chatChannelsDB.GetRecord(channel->m_zoneChannelID);
+        ChatChannelsRec* rec = g_chatChannelsDB.GetRecord(channel->zoneChannelID);
 
         if (rec && (rec->m_flags & CHAT_CHANNEL_FLAG_ZONE_ATTACK_ALERTS) && (!(rec->m_flags & CHAT_CHANNEL_FLAG_ZONE_BASED) || areaId == CGGameUI::m_areaID)) {
-            CGChat::AddChatMessage(text, CHAT_MSG_CHANNEL, nullptr, 0, channel->m_name, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
+            CGChat::AddChatMessage(text, CHAT_MSG_CHANNEL, nullptr, 0, channel->name, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
         }
     }
 
@@ -2535,12 +2535,12 @@ int32_t CGChat::OnChannelNotify(void* param, NETMESSAGE msgId, uint32_t time, CD
             type = CHAT_MSG_CHANNEL_NOTICE;
             ChatChannel* channel = zoneChannelID ? CGChat::GetChannelByChatChannelID(zoneChannelID) : GetChannelByName(channelName);
 
-            if (!channel || channel->m_left) {
+            if (!channel || channel->left) {
                 SStrCopy(text, "YOU_JOINED", sizeof(text));
             } else {
                 SStrCopy(text, "YOU_CHANGED", sizeof(text));
 
-                if (!s_activeDisplayChannelType && !SStrCmpUTF8I(channel->m_name, CGChat::s_activeDisplayChannelName, STORM_MAX_STR)) {
+                if (!s_activeDisplayChannelType && !SStrCmpUTF8I(channel->name, CGChat::s_activeDisplayChannelName, STORM_MAX_STR)) {
                     SetCurrentActiveDisplayChannel(nullptr, 0);
                 }
             }
@@ -2556,7 +2556,7 @@ int32_t CGChat::OnChannelNotify(void* param, NETMESSAGE msgId, uint32_t time, CD
             ChatChannel* channel = zoneChannelID ? CGChat::GetChannelByChatChannelID(zoneChannelID) : GetChannelByName(channelName);
 
             if (channel) {
-                if (channel->m_removed || !suspended) {
+                if (channel->removed || !suspended) {
                     SStrCopy(text, "YOU_LEFT", sizeof(text));
                     reset = 1;
                 } else {
@@ -2801,7 +2801,7 @@ int32_t CGChat::OnChannelNotify(void* param, NETMESSAGE msgId, uint32_t time, CD
             ChatChannel* channel = zoneChannelID ? CGChat::GetChannelByChatChannelID(zoneChannelID) : GetChannelByName(channelName);
 
             if (channel) {
-                channel->m_flags |= ChatChannel::FLAGS::VOICE_ENABLED;
+                channel->flags |= ChatChannel::FLAGS::VOICE_ENABLED;
                 rebuild = 1;
             }
 
@@ -2815,7 +2815,7 @@ int32_t CGChat::OnChannelNotify(void* param, NETMESSAGE msgId, uint32_t time, CD
             ChatChannel* channel = zoneChannelID ? CGChat::GetChannelByChatChannelID(zoneChannelID) : GetChannelByName(channelName);
 
             if (channel) {
-                channel->m_flags &= ~ChatChannel::FLAGS::VOICE_ENABLED;
+                channel->flags &= ~ChatChannel::FLAGS::VOICE_ENABLED;
                 rebuild = 1;
             }
 
@@ -2828,7 +2828,7 @@ int32_t CGChat::OnChannelNotify(void* param, NETMESSAGE msgId, uint32_t time, CD
             ChatChannel* channel = zoneChannelID ? CGChat::GetChannelByChatChannelID(zoneChannelID) : GetChannelByName(channelName);
 
             if (channel) {
-                channel->m_flags |= ChatChannel::FLAGS::VOICE_ENABLED;
+                channel->flags |= ChatChannel::FLAGS::VOICE_ENABLED;
                 rebuild = 1;
             }
 
@@ -3381,7 +3381,7 @@ int32_t CGChat::OnChannelList(void* param, NETMESSAGE msgId, uint32_t time, CDat
         return 1;
     }
 
-    msg->Get(channel->m_flags);
+    msg->Get(channel->flags);
 
     uint32_t count;
     msg->Get(count);
@@ -3390,11 +3390,11 @@ int32_t CGChat::OnChannelList(void* param, NETMESSAGE msgId, uint32_t time, CDat
     s_pendingUserListActive = false;
 
     for (int32_t i = 0; i < static_cast<int32_t>(count); i++) {
-        PENDINGUSERLIST* user = channel->m_pendingUsers.NewNode(TSLIST_LINK_BEFORE, 0, 0);
-        msg->Get(user->m_guid.m_guid);
-        msg->Get(user->m_flags);
+        PENDINGUSERLIST* user = channel->pendingUsers.NewNode(TSLIST_LINK_BEFORE, 0, 0);
+        msg->Get(user->guid.m_guid);
+        msg->Get(user->flags);
 
-        if (!g_nameDBCache.GetRecord(user->m_guid.m_guid, user->m_guid, CGChat::NameQueryCallback, nullptr, false)) {
+        if (!g_nameDBCache.GetRecord(user->guid.m_guid, user->guid, CGChat::NameQueryCallback, nullptr, false)) {
             pending++;
             s_pendingUserListActive = true;
         }
@@ -3439,7 +3439,7 @@ const char* CGChat::GetChannelStringForDisplay(int32_t session, int32_t* type) {
         return nullptr;
     }
 
-    int32_t number = CGChat::s_channels.m_data[index].m_channelNumber;
+    int32_t number = CGChat::s_channels.m_data[index].channelNumber;
 
     if (number < 1 || static_cast<uint32_t>(number) > CGChat::s_channels.Count()) {
         return nullptr;
@@ -3447,35 +3447,35 @@ const char* CGChat::GetChannelStringForDisplay(int32_t session, int32_t* type) {
 
     ChatChannel* channel = &CGChat::s_channels.m_data[number - 1];
 
-    if (channel->m_channelNumber != number) {
+    if (channel->channelNumber != number) {
         return nullptr;
     }
 
     *type = DisplayChannel::TYPE::CHANNEL;
-    return channel->m_name;
+    return channel->name;
 }
 
 // VERIFY: 5db308f7 manual
 // OFFSET: 0x00501710
 PENDINGCHAT::~PENDINGCHAT() {
-    if (this->m_text) {
-        SMemFree(this->m_text, __FILE__, __LINE__, 0);
+    if (this->text) {
+        SMemFree(this->text, __FILE__, __LINE__, 0);
     }
 
-    if (this->m_senderName) {
-        SMemFree(this->m_senderName, __FILE__, __LINE__, 0);
+    if (this->senderName) {
+        SMemFree(this->senderName, __FILE__, __LINE__, 0);
     }
 
-    if (this->m_conversation) {
-        delete this->m_conversation;
+    if (this->conversation) {
+        delete this->conversation;
     }
 }
 
 // VERIFY: 4dc0f51c manual
 // OFFSET: 0x005017A0
 PENDINGTEXTEMOTE::~PENDINGTEXTEMOTE() {
-    if (this->m_target) {
-        SMemFree(this->m_target, __FILE__, __LINE__, 0);
+    if (this->target) {
+        SMemFree(this->target, __FILE__, __LINE__, 0);
     }
 }
 
@@ -3483,11 +3483,11 @@ PENDINGTEXTEMOTE::~PENDINGTEXTEMOTE() {
 // OFFSET: 0x00502EA0
 void CGChat::QueueTextEmote(const WOWGUID& guid, uint32_t emote, const char* target, int32_t queued, uint32_t emoteNum) {
     PENDINGTEXTEMOTE* pending = CGChat::s_pendingTextEmotes.NewNode(TSLIST_LINK_BEFORE, 0, 0);
-    pending->m_guid = guid;
-    pending->m_emote = emote;
-    pending->m_target = SStrDupA(target, __FILE__, __LINE__);
-    pending->m_queued = queued;
-    pending->m_emoteNum = emoteNum;
+    pending->guid = guid;
+    pending->emote = emote;
+    pending->target = SStrDupA(target, __FILE__, __LINE__);
+    pending->queued = queued;
+    pending->emoteNum = emoteNum;
 }
 
 // VERIFY: 268ab1ec manual
@@ -3498,17 +3498,17 @@ void CGChat::NameQueryCallback(int32_t id, const WOWGUID& guid, void* param, boo
     for (PENDINGCHAT* chat = CGChat::s_pendingChat.Head(); !CGChat::s_pendingChat.IsEnd(chat); chat = next) {
         next = CGChat::s_pendingChat.RawNext(chat);
 
-        if (chat->m_queued) {
+        if (chat->queued) {
             continue;
         }
 
-        if (chat->m_senderGuid != guid && chat->m_targetGuid != guid) {
+        if (chat->senderGuid != guid && chat->targetGuid != guid) {
             continue;
         }
 
         const char* senderName = nullptr;
         const char* targetName = nullptr;
-        WOWGUID senderGuid = chat->m_senderGuid;
+        WOWGUID senderGuid = chat->senderGuid;
 
         if (senderGuid.IsPlayer()) {
             WOWGUID requester = WOWGUID();
@@ -3518,14 +3518,14 @@ void CGChat::NameQueryCallback(int32_t id, const WOWGUID& guid, void* param, boo
                 senderName = record->m_name;
             }
         } else if (senderGuid.IsPet()) {
-            PetNameCache* record = g_petNameCache.GetRecord(senderGuid.GetEntry(), chat->m_senderGuid, nullptr, nullptr, false);
+            PetNameCache* record = g_petNameCache.GetRecord(senderGuid.GetEntry(), chat->senderGuid, nullptr, nullptr, false);
 
             if (record) {
                 senderName = record->m_name;
             }
         }
 
-        WOWGUID targetGuid = chat->m_targetGuid;
+        WOWGUID targetGuid = chat->targetGuid;
 
         if (targetGuid.IsPlayer()) {
             WOWGUID requester = WOWGUID();
@@ -3535,22 +3535,22 @@ void CGChat::NameQueryCallback(int32_t id, const WOWGUID& guid, void* param, boo
                 targetName = record->m_name;
             }
         } else if (targetGuid.IsPet()) {
-            PetNameCache* record = g_petNameCache.GetRecord(targetGuid.GetEntry(), chat->m_targetGuid, nullptr, nullptr, false);
+            PetNameCache* record = g_petNameCache.GetRecord(targetGuid.GetEntry(), chat->targetGuid, nullptr, nullptr, false);
 
             if (record) {
                 targetName = record->m_name;
             }
         }
 
-        if ((!senderGuid.GetLow() || senderName || chat->m_senderName) && (!chat->m_targetGuid || targetName || chat->m_targetName)) {
+        if ((!senderGuid.GetLow() || senderName || chat->senderName) && (!chat->targetGuid || targetName || chat->targetName)) {
             if (s_queueChat) {
-                chat->m_queued = 1;
+                chat->queued = 1;
                 continue;
             }
 
-            CGChat::AddChatMessage(chat->m_text, chat->m_type, chat->m_senderName ? chat->m_senderName : senderName, chat->m_language, chat->m_channelName, chat->m_targetName ? chat->m_targetName : targetName, chat->m_flags, senderGuid, chat->m_senderUnk, chat->m_targetGuid, chat->m_achievementID, chat->m_isGM, chat->m_conversation);
+            CGChat::AddChatMessage(chat->text, chat->type, chat->senderName ? chat->senderName : senderName, chat->language, chat->channelName, chat->targetName ? chat->targetName : targetName, chat->flags, senderGuid, chat->senderUnk, chat->targetGuid, chat->achievementID, chat->isGM, chat->conversation);
             CGChat::s_pendingChat.DeleteNode(chat);
-        } else if ((senderGuid == guid && !senderName) || (chat->m_targetGuid == guid && !targetName)) {
+        } else if ((senderGuid == guid && !senderName) || (chat->targetGuid == guid && !targetName)) {
             CGChat::s_pendingChat.DeleteNode(chat);
         }
     }
@@ -3561,17 +3561,17 @@ void CGChat::NameQueryCallback(int32_t id, const WOWGUID& guid, void* param, boo
 
     for (uint32_t i = 0; i < CGChat::s_channels.Count(); i++) {
         ChatChannel* channel = &CGChat::s_channels.m_data[i];
-        PENDINGUSERLIST* user = channel->m_pendingUsers.Head();
+        PENDINGUSERLIST* user = channel->pendingUsers.Head();
 
         if (!user) {
             continue;
         }
 
-        while (!channel->m_pendingUsers.IsEnd(user)) {
-            if (user->m_guid == guid && !success) {
-                user = channel->m_pendingUsers.DeleteNode(user);
+        while (!channel->pendingUsers.IsEnd(user)) {
+            if (user->guid == guid && !success) {
+                user = channel->pendingUsers.DeleteNode(user);
             } else {
-                user = channel->m_pendingUsers.RawNext(user);
+                user = channel->pendingUsers.RawNext(user);
             }
         }
 
@@ -3587,19 +3587,19 @@ void CGChat::TextEmoteNameQueryCallback(int32_t id, const WOWGUID& guid, void* p
     for (PENDINGTEXTEMOTE* pending = CGChat::s_pendingTextEmotes.Head(); !CGChat::s_pendingTextEmotes.IsEnd(pending); pending = next) {
         next = CGChat::s_pendingTextEmotes.RawNext(pending);
 
-        if (pending->m_queued || pending->m_guid != guid) {
+        if (pending->queued || pending->guid != guid) {
             continue;
         }
 
         WOWGUID requester = WOWGUID();
 
-        if (g_nameDBCache.GetRecord(pending->m_guid.m_guid, requester, nullptr, nullptr, false)) {
+        if (g_nameDBCache.GetRecord(pending->guid.m_guid, requester, nullptr, nullptr, false)) {
             if (s_queueChat) {
-                pending->m_queued = 1;
+                pending->queued = 1;
                 continue;
             }
 
-            CGChat::AddTextEmoteMessage(pending->m_guid, pending->m_emote, pending->m_target, pending->m_emoteNum);
+            CGChat::AddTextEmoteMessage(pending->guid, pending->emote, pending->target, pending->emoteNum);
         }
 
         CGChat::s_pendingTextEmotes.DeleteNode(pending);
@@ -3654,7 +3654,7 @@ uint32_t BuildPartyDisplayList() {
     PENDINGUSERLIST* self = s_pendingUsers.m_data;
     WOWGUID guid = player->m_obj->m_guid;
     UpdateVoiceMemberFlags(self, guid == CGPartyInfo::m_leader ? 5 : 4, guid, 2, "");
-    s_activeDisplayChannelFlags = self->m_flags;
+    s_activeDisplayChannelFlags = self->flags;
     uint32_t count = 1;
 
     for (uint32_t i = 0; i < 5; i++) {
@@ -3706,8 +3706,8 @@ uint32_t BuildRaidDisplayList(int32_t type) {
 
         UpdateVoiceMemberFlags(user, flags, member->m_guid, type, "");
 
-        if (user->m_guid == player->m_obj->m_guid) {
-            s_activeDisplayChannelFlags = user->m_flags;
+        if (user->guid == player->m_obj->m_guid) {
+            s_activeDisplayChannelFlags = user->flags;
         }
     }
 
@@ -3835,20 +3835,20 @@ void RebuildDisplayChannelList(int32_t signal) {
         for (uint32_t i = 0; i < CGChat::s_channels.Count(); i++) {
             ChatChannel* channel = &CGChat::s_channels.m_data[i];
 
-            if (!channel->m_channelNumber) {
+            if (!channel->channelNumber) {
                 continue;
             }
 
             int32_t parent;
 
-            if (channel->m_zoneChannelID && header == DisplayChannel::HEADER_INDEX::WORLD_HEADER) {
+            if (channel->zoneChannelID && header == DisplayChannel::HEADER_INDEX::WORLD_HEADER) {
                 if (!s_collapsedHeaders[DisplayChannel::HEADER_INDEX::WORLD_HEADER]) {
                     entry = &CGChat::s_displayChannels[count++];
                     entry->m_flags = static_cast<DisplayChannel::FLAGS>(entry->m_flags | DisplayChannel::FLAGS::WORLD_CHANNEL);
                     entry->m_collapsed = 0;
                     entry->m_channelIndex = i;
                     entry->m_headerIndex = DisplayChannel::HEADER_INDEX::NO_HEADER;
-                    entry->m_enabled = channel->m_left == 0;
+                    entry->m_enabled = channel->left == 0;
                     entry->m_type = DisplayChannel::TYPE::CHANNEL;
                     entry->m_voiceEnabled = 0;
                     entry->m_count = 0;
@@ -3862,12 +3862,12 @@ void RebuildDisplayChannelList(int32_t signal) {
 
                 parent = zoneHeader;
             } else {
-                if (channel->m_zoneChannelID || header != DisplayChannel::HEADER_INDEX::CUSTOM_HEADER) {
+                if (channel->zoneChannelID || header != DisplayChannel::HEADER_INDEX::CUSTOM_HEADER) {
                     continue;
                 }
 
                 if (!s_collapsedHeaders[DisplayChannel::HEADER_INDEX::CUSTOM_HEADER]) {
-                    if (channel->m_removed == 1) {
+                    if (channel->removed == 1) {
                         continue;
                     }
 
@@ -3876,9 +3876,9 @@ void RebuildDisplayChannelList(int32_t signal) {
                     entry->m_collapsed = 0;
                     entry->m_headerIndex = DisplayChannel::HEADER_INDEX::NO_HEADER;
                     entry->m_flags = DisplayChannel::FLAGS::NO_FLAGS;
-                    entry->m_enabled = channel->m_removed == 0;
+                    entry->m_enabled = channel->removed == 0;
                     entry->m_type = DisplayChannel::TYPE::CHANNEL;
-                    entry->m_voiceEnabled = ComSatClient_HasSession(COMSATDATA::SESSION_TYPE::CHANNEL, channel->m_name);
+                    entry->m_voiceEnabled = ComSatClient_HasSession(COMSATDATA::SESSION_TYPE::CHANNEL, channel->name);
                     entry->m_count = 0;
 
                     if (customHeader < 0) {
@@ -3905,7 +3905,7 @@ void RebuildDisplayChannelList(int32_t signal) {
 
     for (uint32_t i = 0; i < s_numDisplayChannels; i++) {
         DisplayChannel* entry = &CGChat::s_displayChannels[i];
-        const char* name = entry->m_type ? "" : CGChat::s_channels.m_data[entry->m_channelIndex].m_name;
+        const char* name = entry->m_type ? "" : CGChat::s_channels.m_data[entry->m_channelIndex].name;
 
         if (sessionType == entry->m_type && (sessionType || (sessionName && name && !SStrCmpUTF8I(sessionName, name, STORM_MAX_STR)))) {
             s_activeVoiceChannel = i;
@@ -3934,11 +3934,11 @@ void CGChat::OnChannelsUpdated() {
     for (uint32_t i = 0; i < CGChat::s_channels.Count(); i++) {
         ChatChannel* channel = &CGChat::s_channels.m_data[i];
 
-        if (!channel->m_channelNumber || channel->m_left) {
+        if (!channel->channelNumber || channel->left) {
             continue;
         }
 
-        ChatChannelsRec* rec = g_chatChannelsDB.GetRecord(channel->m_zoneChannelID);
+        ChatChannelsRec* rec = g_chatChannelsDB.GetRecord(channel->zoneChannelID);
 
         if (rec && (rec->m_flags & CHAT_CHANNEL_FLAG_ZONE_ATTACK_ALERTS) && (rec->m_flags & CHAT_CHANNEL_FLAG_ZONE_BASED)) {
             break;
@@ -3992,16 +3992,16 @@ void CGChat::ProcessPendingChatQueue() {
     for (PENDINGCHAT* chat = CGChat::s_pendingChat.Head(); !CGChat::s_pendingChat.IsEnd(chat); chat = next) {
         next = CGChat::s_pendingChat.RawNext(chat);
 
-        if (!chat->m_queued) {
+        if (!chat->queued) {
             continue;
         }
 
-        chat->m_queued = 0;
+        chat->queued = 0;
         const char* senderName = nullptr;
-        WOWGUID senderGuid = chat->m_senderGuid;
+        WOWGUID senderGuid = chat->senderGuid;
 
         if (senderGuid.IsPlayer()) {
-            NameCache* record = g_nameDBCache.GetRecord(senderGuid.m_guid, chat->m_senderGuid, CGChat::NameQueryCallback, nullptr, false);
+            NameCache* record = g_nameDBCache.GetRecord(senderGuid.m_guid, chat->senderGuid, CGChat::NameQueryCallback, nullptr, false);
 
             if (!record) {
                 continue;
@@ -4009,7 +4009,7 @@ void CGChat::ProcessPendingChatQueue() {
 
             senderName = record->m_name;
         } else if (senderGuid.IsPet()) {
-            PetNameCache* record = g_petNameCache.GetRecord(senderGuid.GetEntry(), chat->m_senderGuid, CGChat::NameQueryCallback, nullptr, false);
+            PetNameCache* record = g_petNameCache.GetRecord(senderGuid.GetEntry(), chat->senderGuid, CGChat::NameQueryCallback, nullptr, false);
 
             if (!record) {
                 continue;
@@ -4019,10 +4019,10 @@ void CGChat::ProcessPendingChatQueue() {
         }
 
         const char* targetName;
-        WOWGUID targetGuid = chat->m_targetGuid;
+        WOWGUID targetGuid = chat->targetGuid;
 
         if (targetGuid.IsPlayer()) {
-            NameCache* record = g_nameDBCache.GetRecord(targetGuid.m_guid, chat->m_targetGuid, CGChat::NameQueryCallback, nullptr, false);
+            NameCache* record = g_nameDBCache.GetRecord(targetGuid.m_guid, chat->targetGuid, CGChat::NameQueryCallback, nullptr, false);
 
             if (!record) {
                 continue;
@@ -4030,7 +4030,7 @@ void CGChat::ProcessPendingChatQueue() {
 
             targetName = record->m_name;
         } else if (targetGuid.IsPet()) {
-            PetNameCache* record = g_petNameCache.GetRecord(targetGuid.GetEntry(), chat->m_targetGuid, CGChat::NameQueryCallback, nullptr, false);
+            PetNameCache* record = g_petNameCache.GetRecord(targetGuid.GetEntry(), chat->targetGuid, CGChat::NameQueryCallback, nullptr, false);
 
             if (!record) {
                 continue;
@@ -4038,10 +4038,10 @@ void CGChat::ProcessPendingChatQueue() {
 
             targetName = record->m_name;
         } else {
-            targetName = chat->m_targetName;
+            targetName = chat->targetName;
         }
 
-        CGChat::AddChatMessage(chat->m_text, chat->m_type, !senderName || chat->m_isGM ? chat->m_senderName : senderName, chat->m_language, chat->m_channelName, targetName, chat->m_flags, chat->m_senderGuid, chat->m_senderUnk, chat->m_targetGuid, chat->m_achievementID, chat->m_isGM, chat->m_conversation);
+        CGChat::AddChatMessage(chat->text, chat->type, !senderName || chat->isGM ? chat->senderName : senderName, chat->language, chat->channelName, targetName, chat->flags, chat->senderGuid, chat->senderUnk, chat->targetGuid, chat->achievementID, chat->isGM, chat->conversation);
         CGChat::s_pendingChat.DeleteNode(chat);
     }
 }
@@ -4050,7 +4050,7 @@ void CGChat::ProcessPendingChatQueue() {
 // OFFSET: 0x0050DF80
 void CGChat::EnterWorld() {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    CGChat::m_afk = player && (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_AFK) ? 1 : 0;
+    CGChat::m_afk = player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_AFK) ? 1 : 0;
     s_queueChat = 0;
     CGChat::ProcessPendingChatQueue();
 }
@@ -4201,8 +4201,8 @@ const char* CGChat::GetChannelString(const char* name) {
     if (number >= 1 && number <= static_cast<int32_t>(CGChat::s_channels.m_count)) {
         ChatChannel* channel = &CGChat::s_channels.m_data[number - 1];
 
-        if (channel->m_channelNumber == number && !channel->m_left) {
-            return channel->m_name;
+        if (channel->channelNumber == number && !channel->left) {
+            return channel->name;
         }
     }
 
@@ -4277,7 +4277,7 @@ int32_t CGChat::AddChatChannel(const char* name, uint32_t id, bool silent, bool 
         if (number > CGChat::s_channels.m_count) {
             CGChat::s_channels.SetCount(number);
             slot = number - 1;
-        } else if (!CGChat::s_channels.m_data[number - 1].m_channelNumber) {
+        } else if (!CGChat::s_channels.m_data[number - 1].channelNumber) {
             slot = number - 1;
         } else {
             slot = CGChat::s_channels.m_count;
@@ -4288,7 +4288,7 @@ int32_t CGChat::AddChatChannel(const char* name, uint32_t id, bool silent, bool 
 
     if (slot == CGChat::s_channels.m_count) {
         for (slot = 0; slot < CGChat::s_channels.m_count; slot++) {
-            if (!CGChat::s_channels.m_data[slot].m_channelNumber) {
+            if (!CGChat::s_channels.m_data[slot].channelNumber) {
                 break;
             }
         }
@@ -4307,13 +4307,13 @@ int32_t CGChat::AddChatChannel(const char* name, uint32_t id, bool silent, bool 
     }
 
     ChatChannel* channel = &CGChat::s_channels.m_data[slot];
-    channel->m_channelNumber = slot + 1;
-    SStrCopy(channel->m_name, name, sizeof(channel->m_name));
-    channel->m_zoneChannelID = id;
-    channel->m_left = 1;
-    channel->m_removed = 0;
-    channel->m_hasVoice = hasVoice;
-    channel->m_permanent = permanent;
+    channel->channelNumber = slot + 1;
+    SStrCopy(channel->name, name, sizeof(channel->name));
+    channel->zoneChannelID = id;
+    channel->left = 1;
+    channel->removed = 0;
+    channel->hasVoice = hasVoice;
+    channel->permanent = permanent;
     return 1;
 }
 
@@ -4394,7 +4394,7 @@ void CGChat::UpdateGuildStatus() {
 
     ChatChannel* channel = CGChat::GetChannelByChatChannelID(s_recruitmentChannelID);
 
-    if (player->m_player->m_playerGuildid) {
+    if (player->m_player->playerGuildid) {
         if (channel) {
             InternalLeaveChannel(s_recruitmentChannelName, false, true);
             FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_WINDOWS, nullptr);
@@ -4957,30 +4957,30 @@ int32_t InternalLeaveChannel(const char* channelName, bool clearRecruitment, boo
 
     ChatChannel* channel = zoneChannelID ? CGChat::GetChannelByChatChannelID(zoneChannelID) : GetChannelByName(name);
 
-    if (channel && (!channel->m_left || force)) {
+    if (channel && (!channel->left || force)) {
         CDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_CHAT_LEAVE_CHANNEL));
-        msg.Put(static_cast<uint32_t>(channel->m_zoneChannelID));
-        msg.PutString(channel->m_name);
+        msg.Put(static_cast<uint32_t>(channel->zoneChannelID));
+        msg.PutString(channel->name);
         msg.Finalize();
         ClientServices::Send2(&msg);
 
-        uint32_t id = channel->m_zoneChannelID;
-        channel->m_removed = 1;
+        uint32_t id = channel->zoneChannelID;
+        channel->removed = 1;
 
         if (id) {
             s_joinedZoneChannels &= ~(1 << (id - 1));
         }
 
-        if (channel->m_left == 1) {
-            ChatChannel* entry = id ? CGChat::GetChannelByChatChannelID(id) : GetChannelByName(channel->m_name);
+        if (channel->left == 1) {
+            ChatChannel* entry = id ? CGChat::GetChannelByChatChannelID(id) : GetChannelByName(channel->name);
 
             if (entry) {
-                entry->m_channelNumber = 0;
-                entry->m_name[0] = '\0';
-                entry->m_zoneChannelID = 0;
-                entry->m_left = 1;
-                entry->m_removed = 1;
+                entry->channelNumber = 0;
+                entry->name[0] = '\0';
+                entry->zoneChannelID = 0;
+                entry->left = 1;
+                entry->removed = 1;
             }
 
             CGChat::OnChannelsUpdated();
@@ -5006,19 +5006,19 @@ const char* CGChat::GetChannelShortName(int32_t number, bool includeInactive) {
 
     ChatChannel* channel = &CGChat::s_channels.m_data[number - 1];
 
-    if (channel->m_channelNumber != number || (!includeInactive && channel->m_left)) {
+    if (channel->channelNumber != number || (!includeInactive && channel->left)) {
         return nullptr;
     }
 
-    if (channel->m_zoneChannelID) {
-        ChatChannelsRec* rec = g_chatChannelsDB.GetRecord(channel->m_zoneChannelID);
+    if (channel->zoneChannelID) {
+        ChatChannelsRec* rec = g_chatChannelsDB.GetRecord(channel->zoneChannelID);
 
         if (rec) {
             return rec->m_shortcut;
         }
     }
 
-    return channel->m_name;
+    return channel->name;
 }
 
 // VERIFY: 6aa5aad3 auto
@@ -5248,8 +5248,8 @@ int32_t CGChat::OnUserListUpdate(void* param, NETMESSAGE msgId, uint32_t time, C
     if (displayIndex) {
         ChatChannel* channel = &CGChat::s_channels.m_data[CGChat::s_displayChannels[displayIndex - 1].m_channelIndex];
 
-        if (channel->m_flags != channelFlags) {
-            channel->m_flags = channelFlags;
+        if (channel->flags != channelFlags) {
+            channel->flags = channelFlags;
             FrameScript_SignalEvent(SCRIPT_EVENT_CHANNEL_FLAGS_UPDATED, "%d", displayIndex);
         }
     }
@@ -5257,22 +5257,22 @@ int32_t CGChat::OnUserListUpdate(void* param, NETMESSAGE msgId, uint32_t time, C
     for (uint32_t i = 0; i < s_pendingUsers.m_count; i++) {
         PENDINGUSERLIST* user = &s_pendingUsers.m_data[i];
 
-        if (user->m_guid != guid) {
+        if (user->guid != guid) {
             continue;
         }
 
-        user->m_flags = memberFlags;
+        user->flags = memberFlags;
 
-        if (ComSatClient_IsMemberInVoiceSession(user->m_guid, COMSATDATA::SESSION_TYPE::CHANNEL, channelName)) {
-            user->m_flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_SESSION_MEMBER;
+        if (ComSatClient_IsMemberInVoiceSession(user->guid, COMSATDATA::SESSION_TYPE::CHANNEL, channelName)) {
+            user->flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_SESSION_MEMBER;
         }
 
-        if (ComSatClient_GetChannelMemberVoiceStatus(user->m_guid, COMSATDATA::SESSION_TYPE::CHANNEL, channelName)) {
-            user->m_flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MEMBER_STATUS;
+        if (ComSatClient_GetChannelMemberVoiceStatus(user->guid, COMSATDATA::SESSION_TYPE::CHANNEL, channelName)) {
+            user->flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MEMBER_STATUS;
         }
 
-        if (ComSatClient_IsPlayerMuted(user->m_guid) || ComSatClient_IsTalkerSquelchedInChannel(user->m_guid, COMSATDATA::SESSION_TYPE::CHANNEL, channelName)) {
-            user->m_flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MUTED_OR_SQUELCHED;
+        if (ComSatClient_IsPlayerMuted(user->guid) || ComSatClient_IsTalkerSquelchedInChannel(user->guid, COMSATDATA::SESSION_TYPE::CHANNEL, channelName)) {
+            user->flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MUTED_OR_SQUELCHED;
         }
 
         if (displayIndex) {
@@ -5307,8 +5307,8 @@ void CGChat::SaveChatSettingsCallback(HOSFILE localFile, HOSFILE file, void* par
     for (uint32_t i = 0; i < CGChat::s_channels.m_count; i++) {
         ChatChannel* channel = &CGChat::s_channels.m_data[i];
 
-        if (channel->m_channelNumber && !channel->m_left && !channel->m_zoneChannelID && channel->m_permanent) {
-            SStrPrintf(line, sizeof(line), "%s %d %d\n", channel->m_name, channel->m_hasVoice != 0, channel->m_channelNumber);
+        if (channel->channelNumber && !channel->left && !channel->zoneChannelID && channel->permanent) {
+            SStrPrintf(line, sizeof(line), "%s %d %d\n", channel->name, channel->hasVoice != 0, channel->channelNumber);
             OsWriteFile(file, line, SStrLen(line), &written);
         }
     }
@@ -5393,7 +5393,7 @@ void CGChat::SaveChatSettingsCallback(HOSFILE localFile, HOSFILE file, void* par
             }
 
             for (uint32_t j = 0; j < CGChat::s_channels.m_count; j++) {
-                if (!SStrCmpUTF8I(CGChat::s_channels.m_data[j].m_name, info->m_channels.m_data[i], STORM_MAX_STR) && !CGChat::s_channels.m_data[j].m_removed) {
+                if (!SStrCmpUTF8I(CGChat::s_channels.m_data[j].name, info->m_channels.m_data[i], STORM_MAX_STR) && !CGChat::s_channels.m_data[j].removed) {
                     SStrPrintf(line, sizeof(line), "%s\n", info->m_channels.m_data[i]);
                     OsWriteFile(file, line, SStrLen(line), &written);
                     break;
@@ -5491,7 +5491,7 @@ void CGChat::NameDisplayQueryCallback(int32_t id, const WOWGUID& guid, void* par
     }
 
     for (uint32_t i = 0; i < s_pendingUsers.Count(); i++) {
-        if (s_pendingUsers.m_data[i].m_guid == guid) {
+        if (s_pendingUsers.m_data[i].guid == guid) {
             if (!--s_displayChannelMemberCount) {
                 qsort(s_pendingUsers.m_data, s_pendingUsers.Count(), sizeof(PENDINGUSERLIST), QSortDisplayListMembers);
                 uint32_t index = CGChat::FindDisplayChannelIndex(CGChat::s_activeDisplayChannelName, s_activeDisplayChannelType);
@@ -5533,8 +5533,8 @@ int32_t CGChat::OnDisplayChannelList(CDataStore* msg) {
     if (index) {
         ChatChannel* channel = &CGChat::s_channels.m_data[CGChat::s_displayChannels[index - 1].m_channelIndex];
 
-        if (channel->m_flags != flags) {
-            channel->m_flags = flags;
+        if (channel->flags != flags) {
+            channel->flags = flags;
             FrameScript_SignalEvent(SCRIPT_EVENT_CHANNEL_FLAGS_UPDATED, "%d", index);
         }
     }
@@ -5547,25 +5547,25 @@ int32_t CGChat::OnDisplayChannelList(CDataStore* msg) {
         msg->Get(userFlags);
 
         if (user) {
-            user->m_guid = guid;
-            user->m_flags = userFlags;
+            user->guid = guid;
+            user->flags = userFlags;
 
-            if (ComSatClient_IsMemberInVoiceSession(user->m_guid, COMSATDATA::SESSION_TYPE::CHANNEL, name)) {
-                user->m_flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_SESSION_MEMBER;
+            if (ComSatClient_IsMemberInVoiceSession(user->guid, COMSATDATA::SESSION_TYPE::CHANNEL, name)) {
+                user->flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_SESSION_MEMBER;
             }
 
-            if (ComSatClient_GetChannelMemberVoiceStatus(user->m_guid, COMSATDATA::SESSION_TYPE::CHANNEL, name)) {
-                user->m_flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MEMBER_STATUS;
+            if (ComSatClient_GetChannelMemberVoiceStatus(user->guid, COMSATDATA::SESSION_TYPE::CHANNEL, name)) {
+                user->flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MEMBER_STATUS;
             }
 
-            if (ComSatClient_IsPlayerMuted(user->m_guid) || ComSatClient_IsTalkerSquelchedInChannel(user->m_guid, COMSATDATA::SESSION_TYPE::CHANNEL, name)) {
-                user->m_flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MUTED_OR_SQUELCHED;
+            if (ComSatClient_IsPlayerMuted(user->guid) || ComSatClient_IsTalkerSquelchedInChannel(user->guid, COMSATDATA::SESSION_TYPE::CHANNEL, name)) {
+                user->flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MUTED_OR_SQUELCHED;
             }
         }
 
         if (ClntObjMgrGetActivePlayer() && ClntObjMgrGetActivePlayerObj()->m_obj->m_guid) {
-            if (user->m_guid == ClntObjMgrGetActivePlayerObj()->m_obj->m_guid) {
-                s_activeDisplayChannelFlags = user->m_flags;
+            if (user->guid == ClntObjMgrGetActivePlayerObj()->m_obj->m_guid) {
+                s_activeDisplayChannelFlags = user->flags;
 
                 if (index) {
                     FrameScript_SignalEvent(SCRIPT_EVENT_CHANNEL_FLAGS_UPDATED, "%d", index);
@@ -5573,7 +5573,7 @@ int32_t CGChat::OnDisplayChannelList(CDataStore* msg) {
             }
         }
 
-        if (!g_nameDBCache.GetRecord(user->m_guid.m_guid, user->m_guid, CGChat::NameDisplayQueryCallback, nullptr, false)) {
+        if (!g_nameDBCache.GetRecord(user->guid.m_guid, user->guid, CGChat::NameDisplayQueryCallback, nullptr, false)) {
             s_displayChannelMemberCount++;
         }
     }
@@ -5613,21 +5613,21 @@ BOOL CGChat::IsPaused() {
 // VERIFY: 969b4800 manual
 // OFFSET: 0x00502960
 ChatChannel::ChatChannel() {
-    this->m_channelNumber = 0;
-    this->m_name[0] = 0;
-    this->m_pendingUsers.Clear();
-    this->m_flags = 0;
-    this->m_zoneChannelID = 0;
-    this->m_instanceID = 0;
-    this->m_hasVoice = 0;
-    this->m_permanent = 0;
-    this->m_left = 1;
-    this->m_removed = 1;
+    this->channelNumber = 0;
+    this->name[0] = 0;
+    this->pendingUsers.Clear();
+    this->flags = 0;
+    this->zoneChannelID = 0;
+    this->instanceID = 0;
+    this->hasVoice = 0;
+    this->permanent = 0;
+    this->left = 1;
+    this->removed = 1;
 }
 
 // INLINED
 ChatChannel::~ChatChannel() {
-    this->m_pendingUsers.Clear();
+    this->pendingUsers.Clear();
 }
 
 // VERIFY: 2c5750ac auto
@@ -5739,22 +5739,22 @@ static void RebuildDisplayListMember(PENDINGUSERLIST* user, int32_t type, const 
         return;
     }
 
-    user->m_flags &= PENDINGUSERLIST::VOICE_FLAGS::BASE_FLAGS_MASK;
+    user->flags &= PENDINGUSERLIST::VOICE_FLAGS::BASE_FLAGS_MASK;
 
-    if (!ComSatClient_IsTalkerSquelchedInChannel(user->m_guid, type, name)) {
-        user->m_flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_UNSQUELCHED;
+    if (!ComSatClient_IsTalkerSquelchedInChannel(user->guid, type, name)) {
+        user->flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_UNSQUELCHED;
     }
 
-    if (ComSatClient_IsMemberInVoiceSession(user->m_guid, type, name)) {
-        user->m_flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_SESSION_MEMBER;
+    if (ComSatClient_IsMemberInVoiceSession(user->guid, type, name)) {
+        user->flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_SESSION_MEMBER;
     }
 
-    if (ComSatClient_GetChannelMemberVoiceStatus(user->m_guid, type, name)) {
-        user->m_flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MEMBER_STATUS;
+    if (ComSatClient_GetChannelMemberVoiceStatus(user->guid, type, name)) {
+        user->flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MEMBER_STATUS;
     }
 
-    if (ComSatClient_IsPlayerMuted(user->m_guid) || ComSatClient_IsTalkerSquelchedInChannel(user->m_guid, type, name)) {
-        user->m_flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MUTED_OR_SQUELCHED;
+    if (ComSatClient_IsPlayerMuted(user->guid) || ComSatClient_IsTalkerSquelchedInChannel(user->guid, type, name)) {
+        user->flags |= PENDINGUSERLIST::VOICE_FLAGS::VOICE_MUTED_OR_SQUELCHED;
     }
 }
 
@@ -5917,7 +5917,7 @@ void CGChat::SilencePartyMember(bool silence, const char* name) {
 // OFFSET: 0x00500FB0
 void CGChat::UpdateRosterMember(WOWGUID guid) {
     for (uint32_t i = 0; i < s_pendingUsers.Count(); i++) {
-        if (s_pendingUsers.m_data[i].m_guid != guid) {
+        if (s_pendingUsers.m_data[i].guid != guid) {
             continue;
         }
 
@@ -5935,8 +5935,8 @@ void CGChat::UpdateRosterMember(WOWGUID guid) {
 // VERIFY: 26845b67 manual
 // OFFSET: 0x005029C0
 void CGChat::DisplayPendingUserList(ChatChannel* channel) {
-    for (PENDINGUSERLIST* user = channel->m_pendingUsers.Head(); user; user = channel->m_pendingUsers.Next(user)) {
-        if (!g_nameDBCache.GetRecord(user->m_guid.m_guid, WOWGUID(), nullptr, nullptr, false)) {
+    for (PENDINGUSERLIST* user = channel->pendingUsers.Head(); user; user = channel->pendingUsers.Next(user)) {
+        if (!g_nameDBCache.GetRecord(user->guid.m_guid, WOWGUID(), nullptr, nullptr, false)) {
             return;
         }
     }
@@ -5946,12 +5946,12 @@ void CGChat::DisplayPendingUserList(ChatChannel* channel) {
     text[0] = 0;
     int32_t count = 0;
     char channelName[128];
-    SStrCopy(channelName, channel->m_name, sizeof(channelName));
+    SStrCopy(channelName, channel->name, sizeof(channelName));
     TSExplicitList<PENDINGUSERLIST, 0> users;
-    users.Combine(&channel->m_pendingUsers, 2, nullptr);
+    users.Combine(&channel->pendingUsers, 2, nullptr);
 
     for (PENDINGUSERLIST* user = users.Head(); user; user = users.Next(user)) {
-        NameCache* name = g_nameDBCache.GetRecord(user->m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
+        NameCache* name = g_nameDBCache.GetRecord(user->guid.m_guid, WOWGUID(), nullptr, nullptr, false);
 
         if (!name) {
             SErrDisplayAppFatalMessage("", "", 0);
@@ -5959,11 +5959,11 @@ void CGChat::DisplayPendingUserList(ChatChannel* channel) {
 
         const char* prefix = "";
 
-        if (user->m_flags & CGChat::CHANNEL_MEMBER_FLAGS::OWNER) {
+        if (user->flags & CGChat::CHANNEL_MEMBER_FLAGS::OWNER) {
             prefix = "*";
-        } else if (user->m_flags & CGChat::CHANNEL_MEMBER_FLAGS::MODERATOR) {
+        } else if (user->flags & CGChat::CHANNEL_MEMBER_FLAGS::MODERATOR) {
             prefix = "@";
-        } else if (!(user->m_flags & CGChat::CHANNEL_MEMBER_FLAGS::VOICE)) {
+        } else if (!(user->flags & CGChat::CHANNEL_MEMBER_FLAGS::VOICE)) {
             prefix = "#";
         }
 
@@ -6025,8 +6025,8 @@ int32_t CGChat::OnUserListAdded(void* param, NETMESSAGE msgId, uint32_t time, CD
     if (index) {
         ChatChannel* channel = &CGChat::s_channels.m_data[CGChat::s_displayChannels[index - 1].m_channelIndex];
 
-        if (channel->m_flags != channelFlags) {
-            channel->m_flags = channelFlags;
+        if (channel->flags != channelFlags) {
+            channel->flags = channelFlags;
             FrameScript_SignalEvent(SCRIPT_EVENT_CHANNEL_FLAGS_UPDATED, "%d", index);
         }
     }
@@ -6069,14 +6069,14 @@ int32_t CGChat::OnUserListRemove(void* param, NETMESSAGE msgId, uint32_t time, C
     if (index) {
         ChatChannel* channel = &CGChat::s_channels.m_data[CGChat::s_displayChannels[index - 1].m_channelIndex];
 
-        if (channel->m_flags != channelFlags) {
-            channel->m_flags = channelFlags;
+        if (channel->flags != channelFlags) {
+            channel->flags = channelFlags;
             FrameScript_SignalEvent(SCRIPT_EVENT_CHANNEL_FLAGS_UPDATED, "%d", index);
         }
     }
 
     for (uint32_t i = 0; i < s_pendingUsers.Count(); i++) {
-        if (s_pendingUsers.m_data[i].m_guid != guid) {
+        if (s_pendingUsers.m_data[i].guid != guid) {
             continue;
         }
 
@@ -6128,7 +6128,7 @@ void CGChat::LogHonorGain(CGUnit_C* unit, const WOWGUID& victim, int32_t rank, i
     }
 
     char token[64];
-    FactionTemplateRec* faction = g_factionTemplateDB.GetRecord(target->m_unit->m_unitFieldFactiontemplate);
+    FactionTemplateRec* faction = g_factionTemplateDB.GetRecord(target->m_unit->unitFieldFactiontemplate);
 
     if (faction) {
         int32_t side = (faction->m_factionGroup & FACTION_GROUP_MASK_HORDE) ? 0 : ((faction->m_factionGroup & FACTION_GROUP_MASK_ALLIANCE) ? 1 : -1);

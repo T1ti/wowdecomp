@@ -490,7 +490,7 @@ int32_t CGlueMgr::OnCharRenameResult(void* param, NETMESSAGE msgId, uint32_t tim
     if (CCharacterSelection::s_selectionIndex >= 0 && CCharacterSelection::s_selectionIndex < static_cast<int32_t>(CCharacterSelection::s_characterList.m_count)) {
         CharacterSelectionDisplay* display = &CCharacterSelection::s_characterList.m_data[CCharacterSelection::s_selectionIndex];
 
-        if (display && display->m_characterInfo.m_guid == guid) {
+        if (display && display->m_characterInfo.guid == guid) {
             CGlueMgr::EnterWorld();
         }
     }
@@ -518,7 +518,7 @@ int32_t CGlueMgr::OnCharDeclineResult(void* param, NETMESSAGE msgId, uint32_t ti
     if (CCharacterSelection::s_selectionIndex >= 0 && CCharacterSelection::s_selectionIndex < static_cast<int32_t>(CCharacterSelection::s_characterList.m_count)) {
         CharacterSelectionDisplay* display = &CCharacterSelection::s_characterList.m_data[CCharacterSelection::s_selectionIndex];
 
-        if (display && display->m_characterInfo.m_guid == guid) {
+        if (display && display->m_characterInfo.guid == guid) {
             CGlueMgr::EnterWorld();
         }
     }
@@ -1466,7 +1466,7 @@ int32_t CGlueMgr::Idle(const void* data, void* param) {
 
         REALM_INFO* info = ClientServices::GetSelectedRealm();
         STORM_ASSERT(info);
-        Cfg_CategoriesRec* category = g_cfg_CategoriesDB.GetRecord(info->m_category);
+        Cfg_CategoriesRec* category = g_cfg_CategoriesDB.GetRecord(info->category);
 
         if (category) {
             ValidateNameInitialize(category->m_localeMask, category->m_createCharsetMask);
@@ -1622,12 +1622,12 @@ int32_t CGlueMgr::Idle(const void* data, void* param) {
         }
 
         CHARACTER_INFO* characterInfo = CGlueMgr::m_characterInfo;
-        uint32_t mapID = characterInfo->m_mapID;
-        s_activeCharacterGuid = characterInfo->m_guid;
-        C3Vector position = characterInfo->m_position;
+        uint32_t mapID = characterInfo->mapID;
+        s_activeCharacterGuid = characterInfo->guid;
+        C3Vector position = characterInfo->position;
 
-        if (characterInfo->m_firstLogin) {
-            CreateIntroScene(characterInfo->m_classID, characterInfo->m_raceID, position);
+        if (characterInfo->firstLogin) {
+            CreateIntroScene(characterInfo->classID, characterInfo->raceID, position);
         }
 
         CGlueMgr::Suspend();
@@ -1655,7 +1655,7 @@ void CGlueMgr::ChangeRealm(REALM_INFO* realm) {
         return;
     }
 
-    ClientServices::SelectRealm(realm->m_realmName);
+    ClientServices::SelectRealm(realm->realmName);
 
     if (ClientServices::Connection()->m_connected) {
         CGlueMgr::m_disconnectPending = 1;
@@ -1956,7 +1956,7 @@ bool CGlueMgr::DeclineCharacter(WOWGUID guid, const char** names) {
 
     CharacterSelectionDisplay* display = &CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex];
 
-    if (!display || display->m_characterInfo.m_guid == guid) {
+    if (!display || display->m_characterInfo.guid == guid) {
         return true;
     }
 
@@ -1965,7 +1965,7 @@ bool CGlueMgr::DeclineCharacter(WOWGUID guid, const char** names) {
             return true;
         }
 
-        int32_t result = ClientServices::CharacterValidateDeclension(display->m_characterInfo.m_name, names[i]);
+        int32_t result = ClientServices::CharacterValidateDeclension(display->m_characterInfo.name, names[i]);
 
         if (result != CHAR_NAME_SUCCESS) {
             FrameScript_SignalEvent(GLUE_EVENT_FORCE_DECLINE_CHARACTER, "%s", ClientServices::GetErrorToken(result));
@@ -1980,7 +1980,7 @@ bool CGlueMgr::DeclineCharacter(WOWGUID guid, const char** names) {
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_SET_PLAYER_DECLINED_NAMES));
     msg.Put(guid.m_guid);
-    msg.PutString(display->m_characterInfo.m_name);
+    msg.PutString(display->m_characterInfo.name);
 
     for (int32_t i = 0; i < 5; i++) {
         msg.PutString(names[i]);
@@ -2012,7 +2012,7 @@ void CGlueMgr::EnterWorld() {
         return;
     }
 
-    uint32_t flags = CGlueMgr::m_characterInfo->m_flags;
+    uint32_t flags = CGlueMgr::m_characterInfo->flags;
 
     if (flags & CharEnumFlags::CHARACTER_LOCKED_FOR_TRANSFER) {
         FrameScript_SignalEvent(GLUE_EVENT_OPEN_STATUS_DIALOG, "%s%s", "OKAY", FrameScript_GetText(ClientServices::GetErrorToken(CHAR_LOGIN_LOCKED_FOR_TRANSFER), -1, GENDER_NOT_APPLICABLE));
@@ -2029,15 +2029,15 @@ void CGlueMgr::EnterWorld() {
         return;
     }
 
-    if (!(flags & CharEnumFlags::CHARACTER_FLAG_DECLINED) && NameNeedsDeclensions(s_locale, CGlueMgr::m_characterInfo->m_name)) {
+    if (!(flags & CharEnumFlags::CHARACTER_FLAG_DECLINED) && NameNeedsDeclensions(s_locale, CGlueMgr::m_characterInfo->name)) {
         FrameScript_SignalEvent(GLUE_EVENT_FORCE_DECLINE_CHARACTER, nullptr);
         return;
     }
 
-    ChrRacesRec* raceRec = g_chrRacesDB.GetRecord(CGlueMgr::m_characterInfo->m_raceID);
+    ChrRacesRec* raceRec = g_chrRacesDB.GetRecord(CGlueMgr::m_characterInfo->raceID);
     ChrClassesRec* classRec;
 
-    if (!raceRec || raceRec->m_requiredExpansion > ClientServices::Connection()->m_accountExpansion || !(classRec = g_chrClassesDB.GetRecord(CGlueMgr::m_characterInfo->m_classID)) || classRec->m_requiredExpansion > ClientServices::Connection()->m_accountExpansion) {
+    if (!raceRec || raceRec->m_requiredExpansion > ClientServices::Connection()->m_accountExpansion || !(classRec = g_chrClassesDB.GetRecord(CGlueMgr::m_characterInfo->classID)) || classRec->m_requiredExpansion > ClientServices::Connection()->m_accountExpansion) {
         FrameScript_SignalEvent(GLUE_EVENT_OPEN_STATUS_DIALOG, "%s%s", "OKAY", FrameScript_GetText(ClientServices::GetErrorToken(CHAR_LOGIN_DISABLED), -1, GENDER_NOT_APPLICABLE));
         return;
     }
@@ -2057,7 +2057,7 @@ void CGlueMgr::EnterWorld() {
         s_showGameTips = CVar::Register("showGameTips", nullptr, CVAR_FLAGS::CVAR_NONE, "1", nullptr, CATEGORY_DEFAULT, false, nullptr, false);
     }
 
-    if (!CGlueMgr::m_characterInfo->m_firstLogin && s_showGameTips->m_intValue) {
+    if (!CGlueMgr::m_characterInfo->firstLogin && s_showGameTips->m_intValue) {
         int32_t tip = s_curGameTip->m_intValue;
 
         if (tip < 0 || tip >= g_gameTipsDB.GetNumRecords()) {
@@ -2076,13 +2076,13 @@ void CGlueMgr::EnterWorld() {
     }
 
     if (SFile::IsTrial()) {
-        bool ready = StreamingIsRaceDataReady(CGlueMgr::m_characterInfo->m_raceID);
-        StreamingSetRace(CGlueMgr::m_characterInfo->m_raceID);
+        bool ready = StreamingIsRaceDataReady(CGlueMgr::m_characterInfo->raceID);
+        StreamingSetRace(CGlueMgr::m_characterInfo->raceID);
         StreamingSetState(STREAMING_GAME_STATE_ENTERING_WORLD);
         LoadingScreenSetScreenTipForRaceData(!ready);
     }
 
-    LoadingScreenEnable(CGlueMgr::m_characterInfo->m_mapID, true);
+    LoadingScreenEnable(CGlueMgr::m_characterInfo->mapID, true);
     CVar::SaveAll();
     TextureGxCacheFlush();
 
@@ -2340,7 +2340,7 @@ void CGlueMgr::UpdateWaitQueue(int32_t position) {
 // VERIFY: 13f80fa2 manual
 // OFFSET: 0x004D8E10
 void CGlueMgr::CustomizeCharacter(WOWGUID guid, const CHARACTER_CREATE_INFO* info) {
-    if (!guid || !info || !info->m_name[0]) {
+    if (!guid || !info || !info->name[0]) {
         return;
     }
 
@@ -2350,13 +2350,13 @@ void CGlueMgr::CustomizeCharacter(WOWGUID guid, const CHARACTER_CREATE_INFO* inf
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_CHAR_CUSTOMIZE));
     msg.Put(guid.m_guid);
-    msg.PutString(info->m_name);
-    msg.Put(info->m_sexID);
-    msg.Put(info->m_skinID);
-    msg.Put(info->m_hairColorID);
-    msg.Put(info->m_hairStyleID);
-    msg.Put(info->m_facialHairStyleID);
-    msg.Put(info->m_faceID);
+    msg.PutString(info->name);
+    msg.Put(info->sexID);
+    msg.Put(info->skinID);
+    msg.Put(info->hairColorID);
+    msg.Put(info->hairStyleID);
+    msg.Put(info->facialHairStyleID);
+    msg.Put(info->faceID);
     msg.Finalize();
     ClientServices::Send2(&msg);
 }
@@ -2364,7 +2364,7 @@ void CGlueMgr::CustomizeCharacter(WOWGUID guid, const CHARACTER_CREATE_INFO* inf
 // VERIFY: ac651ceb manual
 // OFFSET: 0x004D8F20
 void CGlueMgr::FactionChange(WOWGUID guid, const CHARACTER_CREATE_INFO* info) {
-    if (!guid || !info || !info->m_name[0]) {
+    if (!guid || !info || !info->name[0]) {
         return;
     }
 
@@ -2374,14 +2374,14 @@ void CGlueMgr::FactionChange(WOWGUID guid, const CHARACTER_CREATE_INFO* info) {
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_CHAR_FACTION_CHANGE));
     msg.Put(guid.m_guid);
-    msg.PutString(info->m_name);
-    msg.Put(info->m_sexID);
-    msg.Put(info->m_skinID);
-    msg.Put(info->m_hairColorID);
-    msg.Put(info->m_hairStyleID);
-    msg.Put(info->m_facialHairStyleID);
-    msg.Put(info->m_faceID);
-    msg.Put(info->m_raceID);
+    msg.PutString(info->name);
+    msg.Put(info->sexID);
+    msg.Put(info->skinID);
+    msg.Put(info->hairColorID);
+    msg.Put(info->hairStyleID);
+    msg.Put(info->facialHairStyleID);
+    msg.Put(info->faceID);
+    msg.Put(info->raceID);
     msg.Finalize();
     ClientServices::Send2(&msg);
 }
@@ -2389,7 +2389,7 @@ void CGlueMgr::FactionChange(WOWGUID guid, const CHARACTER_CREATE_INFO* info) {
 // VERIFY: 72aae471 manual
 // OFFSET: 0x004D9040
 void CGlueMgr::RaceChange(WOWGUID guid, const CHARACTER_CREATE_INFO* info) {
-    if (!guid || !info || !info->m_name[0]) {
+    if (!guid || !info || !info->name[0]) {
         return;
     }
 
@@ -2399,14 +2399,14 @@ void CGlueMgr::RaceChange(WOWGUID guid, const CHARACTER_CREATE_INFO* info) {
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_CHAR_RACE_CHANGE));
     msg.Put(guid.m_guid);
-    msg.PutString(info->m_name);
-    msg.Put(info->m_sexID);
-    msg.Put(info->m_skinID);
-    msg.Put(info->m_hairColorID);
-    msg.Put(info->m_hairStyleID);
-    msg.Put(info->m_facialHairStyleID);
-    msg.Put(info->m_faceID);
-    msg.Put(info->m_raceID);
+    msg.PutString(info->name);
+    msg.Put(info->sexID);
+    msg.Put(info->skinID);
+    msg.Put(info->hairColorID);
+    msg.Put(info->hairStyleID);
+    msg.Put(info->facialHairStyleID);
+    msg.Put(info->faceID);
+    msg.Put(info->raceID);
     msg.Finalize();
     ClientServices::Send2(&msg);
 }

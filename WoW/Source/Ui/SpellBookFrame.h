@@ -18,8 +18,8 @@ static const uint32_t MAXIMUM_LEARNED_SPELLS = 1024;
 
 struct SpellUsableInfo {
     /* 0000 */ int32_t spellID;
-    /* 0004 */ uint8_t m_usable;
-    /* 0005 */ uint8_t m_noMana;
+    /* 0004 */ uint8_t usable;
+    /* 0005 */ uint8_t noMana;
     /* 0006 */ uint8_t unused_0006[2];
 };
 

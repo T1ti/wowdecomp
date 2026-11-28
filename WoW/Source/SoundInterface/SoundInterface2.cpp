@@ -1510,8 +1510,8 @@ void SI2::DK_GetPlayerFilterName(const CGUnit_C* pUnit, char* pszFilterName, uin
     STORM_ASSERT(pUnit);
     STORM_ASSERT(pszFilterName);
 
-    uint8_t race = pUnit->m_unit->m_raceID;
-    SStrPrintf(pszFilterName, size, "Death Knight %s %s", s_raceFileNames[race], pUnit->m_unit->m_sex ? "Female" : "Male");
+    uint8_t race = pUnit->m_unit->raceID;
+    SStrPrintf(pszFilterName, size, "Death Knight %s %s", s_raceFileNames[race], pUnit->m_unit->sex ? "Female" : "Male");
 }
 
 // VERIFY: 8858e33e auto

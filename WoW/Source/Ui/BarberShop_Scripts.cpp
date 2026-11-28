@@ -46,13 +46,13 @@ static int32_t Script_GetBarberShopStyleInfo(lua_State* L) {
     if (index == BARBER_SHOP_HAIR_COLOR) {
         lua_pushnil(L);
         lua_pushnil(L);
-        float value = GetGameTableValue(GAME_TABLE_BARBER_SHOP_COST_BASE, ClntObjMgrGetActivePlayerObj()->m_unit->m_unitFieldLevel - 1, 0) * 0.5f;
+        float value = GetGameTableValue(GAME_TABLE_BARBER_SHOP_COST_BASE, ClntObjMgrGetActivePlayerObj()->m_unit->unitFieldLevel - 1, 0) * 0.5f;
         cost = static_cast<int32_t>(value);
     } else {
         const BarberShopStyleRec* style = CGBarberShop::GetCurrentStyle(static_cast<BARBER_SHOP_STYLE_TYPE>(index));
         lua_pushstring(L, style->m_displayName);
         lua_pushstring(L, style->m_description);
-        float value = GetGameTableValue(GAME_TABLE_BARBER_SHOP_COST_BASE, ClntObjMgrGetActivePlayerObj()->m_unit->m_unitFieldLevel - 1, 0) * style->m_costModifier;
+        float value = GetGameTableValue(GAME_TABLE_BARBER_SHOP_COST_BASE, ClntObjMgrGetActivePlayerObj()->m_unit->unitFieldLevel - 1, 0) * style->m_costModifier;
         cost = static_cast<int32_t>(value);
     }
 

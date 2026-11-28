@@ -97,7 +97,7 @@ int32_t CGAutoCompleteName::NodeMatchesParams(AUTOCOMPLETE_NAMENODE* node, const
         return 0;
     }
 
-    if (node->m_guid == ClientServices::GetCharacterInfo()->m_guid) {
+    if (node->m_guid == ClientServices::GetCharacterInfo()->guid) {
         return 0;
     }
 

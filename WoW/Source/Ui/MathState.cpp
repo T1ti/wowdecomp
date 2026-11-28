@@ -491,7 +491,7 @@ void CFormula::GetVariableValue(uint32_t op, CFloatStack* stack, const SpellRec*
             case MATHOP_BASE_STAT_STAMINA:
             case MATHOP_BASE_STAT_INTELLECT:
             case MATHOP_BASE_STAT_SPIRIT:
-                value = static_cast<float>(player->m_unit->m_unitFieldStat[op - MATHOP_BASE_STAT_STRENGTH] - player->m_unit->m_unitFieldPosstat[op - MATHOP_BASE_STAT_STRENGTH] - player->m_unit->m_unitFieldNegstat[op - MATHOP_BASE_STAT_STRENGTH]);
+                value = static_cast<float>(player->m_unit->unitFieldStat[op - MATHOP_BASE_STAT_STRENGTH] - player->m_unit->unitFieldPosstat[op - MATHOP_BASE_STAT_STRENGTH] - player->m_unit->unitFieldNegstat[op - MATHOP_BASE_STAT_STRENGTH]);
                 break;
 
             case MATHOP_MIN_POINTS_1:
@@ -719,25 +719,25 @@ void CFormula::GetVariableValue(uint32_t op, CFloatStack* stack, const SpellRec*
             }
 
             case MATHOP_ATTACK_POWER:
-                value = static_cast<float>(player->m_unit->m_unitFieldAttackPower);
+                value = static_cast<float>(player->m_unit->unitFieldAttackPower);
                 value = 0.0f >= value ? 0.0f : value;
                 break;
 
             case MATHOP_ATTACK_POWER_EFFECTIVE: {
                 CGUnitData* data = player->m_unit;
-                value = static_cast<float>(data->m_unitFieldAttackPower + data->m_unitFieldAttackPowerMods[0] + data->m_unitFieldAttackPowerMods[1]) * (data->m_unitFieldAttackPowerMultiplier + 1.0f);
+                value = static_cast<float>(data->unitFieldAttackPower + data->unitFieldAttackPowerMods[0] + data->unitFieldAttackPowerMods[1]) * (data->unitFieldAttackPowerMultiplier + 1.0f);
                 value = 0.0f >= value ? 0.0f : value;
                 break;
             }
 
             case MATHOP_RANGED_ATTACK_POWER:
-                value = static_cast<float>(player->m_unit->m_unitFieldRangedAttackPower);
+                value = static_cast<float>(player->m_unit->unitFieldRangedAttackPower);
                 value = 0.0f >= value ? 0.0f : value;
                 break;
 
             case MATHOP_RANGED_ATTACK_POWER_EFFECTIVE: {
                 CGUnitData* data = player->m_unit;
-                value = static_cast<float>(data->m_unitFieldRangedAttackPower + data->m_unitFieldRangedAttackPowerMods[0] + data->m_unitFieldRangedAttackPowerMods[1]) * (data->m_unitFieldRangedAttackPowerMultiplier + 1.0f);
+                value = static_cast<float>(data->unitFieldRangedAttackPower + data->unitFieldRangedAttackPowerMods[0] + data->unitFieldRangedAttackPowerMods[1]) * (data->unitFieldRangedAttackPowerMultiplier + 1.0f);
                 value = 0.0f >= value ? 0.0f : value;
                 break;
             }
@@ -767,7 +767,7 @@ void CFormula::GetVariableValue(uint32_t op, CFloatStack* stack, const SpellRec*
             case MATHOP_MAIN_HAND_DAMAGE_MIN:
             case MATHOP_OFF_HAND_DAMAGE_MIN:
             case MATHOP_RANGED_DAMAGE_MIN: {
-                float damage = op == MATHOP_MAIN_HAND_DAMAGE_MIN ? player->m_unit->m_unitFieldMindamage : op == MATHOP_OFF_HAND_DAMAGE_MIN ? player->m_unit->m_unitFieldMinoffhanddamage : player->m_unit->m_unitFieldMinrangeddamage;
+                float damage = op == MATHOP_MAIN_HAND_DAMAGE_MIN ? player->m_unit->unitFieldMindamage : op == MATHOP_OFF_HAND_DAMAGE_MIN ? player->m_unit->unitFieldMinoffhanddamage : player->m_unit->unitFieldMinrangeddamage;
                 value = static_cast<float>(floor(damage));
                 value = 1.0f >= value ? 1.0f : value;
                 break;
@@ -776,7 +776,7 @@ void CFormula::GetVariableValue(uint32_t op, CFloatStack* stack, const SpellRec*
             case MATHOP_MAIN_HAND_DAMAGE_MAX:
             case MATHOP_OFF_HAND_DAMAGE_MAX:
             case MATHOP_RANGED_DAMAGE_MAX: {
-                float damage = op == MATHOP_MAIN_HAND_DAMAGE_MAX ? player->m_unit->m_unitFieldMaxdamage : op == MATHOP_OFF_HAND_DAMAGE_MAX ? player->m_unit->m_unitFieldMaxoffhanddamage : player->m_unit->m_unitFieldMaxrangeddamage;
+                float damage = op == MATHOP_MAIN_HAND_DAMAGE_MAX ? player->m_unit->unitFieldMaxdamage : op == MATHOP_OFF_HAND_DAMAGE_MAX ? player->m_unit->unitFieldMaxoffhanddamage : player->m_unit->unitFieldMaxrangeddamage;
                 value = ceilf(damage) > 1.0f ? ceilf(damage) : 1.0f;
                 break;
             }
@@ -805,22 +805,22 @@ void CFormula::GetVariableValue(uint32_t op, CFloatStack* stack, const SpellRec*
 
             case MATHOP_MAIN_HAND_SPEED:
             case MATHOP_MAIN_HAND_SPEED_UPPER:
-                value = static_cast<float>(player->m_unit->m_unitFieldBaseattacktime[0]) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
+                value = static_cast<float>(player->m_unit->unitFieldBaseattacktime[0]) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
                 break;
 
             case MATHOP_OFF_HAND_SPEED:
             case MATHOP_OFF_HAND_SPEED_UPPER:
-                value = static_cast<float>(player->m_unit->m_unitFieldBaseattacktime[1]) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
+                value = static_cast<float>(player->m_unit->unitFieldBaseattacktime[1]) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
                 break;
 
             case MATHOP_RANGED_SPEED:
             case MATHOP_RANGED_SPEED_UPPER:
-                value = static_cast<float>(player->m_unit->m_unitFieldRangedattacktime) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
+                value = static_cast<float>(player->m_unit->unitFieldRangedattacktime) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
                 break;
 
             case MATHOP_LEVEL:
             case MATHOP_LEVEL_UPPER:
-                value = static_cast<float>(static_cast<int32_t>(player->m_unit->m_unitFieldLevel));
+                value = static_cast<float>(static_cast<int32_t>(player->m_unit->unitFieldLevel));
                 break;
 
             case MATHOP_HANDS:

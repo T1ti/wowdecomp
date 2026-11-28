@@ -43,11 +43,11 @@ static CRndSeed s_rndSeed(0);
 // VERIFY: 02a001ac auto
 // OFFSET: 0x009A8CB0
 void CLightning::SetTexture(CTexture* texture) {
-    if (this->m_texture) {
-        HandleClose(reinterpret_cast<HOBJECT>(this->m_texture));
+    if (this->mTexture) {
+        HandleClose(reinterpret_cast<HOBJECT>(this->mTexture));
     }
 
-    this->m_texture = reinterpret_cast<CTexture*>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture)));
+    this->mTexture = reinterpret_cast<CTexture*>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture)));
 }
 
 // VERIFY: 306f8179 auto
@@ -71,26 +71,26 @@ static float RandomFloat(float min, float max) {
 // VERIFY: 0e91c5c7 manual
 // OFFSET: 0x009A8EC0
 void CLightning::Reset() {
-    this->m_flags &= ~RUNTIME_FLAGS::FLAG_RESET_MASK;
-    this->m_waveAngle = (this->mRec->m_maxWaveAngle - this->mRec->m_minWaveAngle) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minWaveAngle;
-    this->m_waveSpin = (this->mRec->m_maxWaveSpin - this->mRec->m_minWaveSpin) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minWaveSpin;
+    this->mFlags &= ~RUNTIME_FLAGS::FLAG_RESET_MASK;
+    this->mWaveAngle = (this->mRec->m_maxWaveAngle - this->mRec->m_minWaveAngle) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minWaveAngle;
+    this->mWaveSpin = (this->mRec->m_maxWaveSpin - this->mRec->m_minWaveSpin) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minWaveSpin;
 
     if (this->mRec->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::USE_DEFINED_WAVE_PHASE) {
-        this->m_wavePhase = this->mRec->m_wavePhase;
+        this->mWavePhase = this->mRec->m_wavePhase;
     } else {
-        this->m_wavePhase = CRandom::ufloat_(s_rndSeed) * TWO_PI;
+        this->mWavePhase = CRandom::ufloat_(s_rndSeed) * TWO_PI;
     }
 
-    this->m_arcAngle = (this->mRec->m_maxArcAngle - this->mRec->m_minArcAngle) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minArcAngle;
-    this->m_arcSpin = (this->mRec->m_maxArcSpin - this->mRec->m_minArcSpin) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minArcSpin;
-    this->m_flickerTimer = (this->mRec->m_maxFlickerOnDuration - this->mRec->m_minFlickerOnDuration) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minFlickerOnDuration;
-    this->m_pulsePos = 0.0f;
+    this->mArcAngle = (this->mRec->m_maxArcAngle - this->mRec->m_minArcAngle) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minArcAngle;
+    this->mArcSpin = (this->mRec->m_maxArcSpin - this->mRec->m_minArcSpin) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minArcSpin;
+    this->mFlickerTimer = (this->mRec->m_maxFlickerOnDuration - this->mRec->m_minFlickerOnDuration) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minFlickerOnDuration;
+    this->mPulsePos = 0.0f;
 
     if (this->mRec->m_pulseSpeed < 0.0f) {
-        this->m_flags |= RUNTIME_FLAGS::FLAG_INITIAL_PULSE_WRAP;
+        this->mFlags |= RUNTIME_FLAGS::FLAG_INITIAL_PULSE_WRAP;
     }
 
-    this->m_texRandom = CRandom::ufloat_(s_rndSeed);
+    this->mTexRandom = CRandom::ufloat_(s_rndSeed);
 }
 
 // VERIFY: 954df40c manual
@@ -106,7 +106,7 @@ void CLightning::RandomizeJoint(LightningJoint& joint, float radius) {
     joint.m_velocity.y = 0.0f;
     joint.m_velocity.z = this->mRec->m_jointMoveSpeed * speed;
 
-    if (this->m_flags & RUNTIME_FLAGS::FLAG_JOINTS_INITIALIZED) {
+    if (this->mFlags & RUNTIME_FLAGS::FLAG_JOINTS_INITIALIZED) {
         joint.m_jumpTimer = CRandom::ufloat_(s_rndSeed) * this->mRec->m_maxDurationBetweenJointJumps;
     } else {
         joint.m_jumpTimer = (this->mRec->m_maxDurationBetweenJointJumps - this->mRec->m_minDurationBetweenJointJumps) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minDurationBetweenJointJumps;
@@ -177,21 +177,21 @@ void CLightning::ApplyPulsingToVertexData(int32_t& start, int32_t& count) {
 
     if (!(chainEffects->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::PULSE)) {
         start = 0;
-        count = this->m_positions.Count();
+        count = this->mPositions.Count();
         return;
     }
 
-    float dx = this->m_dstPos.x - this->m_srcPos.x;
-    float dy = this->m_dstPos.y - this->m_srcPos.y;
-    float dz = this->m_dstPos.z - this->m_srcPos.z;
-    float step = sqrt(dx * dx + dy * dy + dz * dz) / static_cast<float>(this->m_points.Count() - 1);
+    float dx = this->mDstPos.x - this->mSrcPos.x;
+    float dy = this->mDstPos.y - this->mSrcPos.y;
+    float dz = this->mDstPos.z - this->mSrcPos.z;
+    float step = sqrt(dx * dx + dy * dy + dz * dz) / static_cast<float>(this->mPoints.Count() - 1);
 
-    float fadeOutEnd = this->m_pulsePos - chainEffects->m_pulseFadeLength;
+    float fadeOutEnd = this->mPulsePos - chainEffects->m_pulseFadeLength;
     float fadeInEnd = fadeOutEnd - chainEffects->m_pulseOnLength;
     float fadeInStart = fadeInEnd - chainEffects->m_pulseFadeLength;
-    uint32_t alpha = this->m_color.a;
+    uint32_t alpha = this->mColor.a;
     float fadeInScale = 255.0f / (fadeInEnd - fadeInStart);
-    float fadeOutScale = 255.0f / (this->m_pulsePos - fadeOutEnd);
+    float fadeOutScale = 255.0f / (this->mPulsePos - fadeOutEnd);
     float alphaScale = alpha * (1.0f / 255.0f);
 
     start = 0;
@@ -199,24 +199,24 @@ void CLightning::ApplyPulsingToVertexData(int32_t& start, int32_t& count) {
     float pos = 0.0f;
     uint32_t i = 0;
 
-    for (; i < this->m_colors.Count(); i += 2) {
+    for (; i < this->mColors.Count(); i += 2) {
         if (pos < fadeInStart) {
-            this->m_colors.m_data[i].a = 0;
+            this->mColors.m_data[i].a = 0;
             start = i;
         } else if (pos < fadeInEnd) {
-            this->m_colors.m_data[i].a = static_cast<uint8_t>(CMath::fint_(alphaScale * (pos - fadeInStart) * fadeInScale));
+            this->mColors.m_data[i].a = static_cast<uint8_t>(CMath::fint_(alphaScale * (pos - fadeInStart) * fadeInScale));
         } else if (fadeOutEnd > pos) {
-            this->m_colors.m_data[i].a = this->m_color.a;
-        } else if (pos >= this->m_pulsePos) {
-            this->m_colors.m_data[i].a = 0;
-            this->m_colors.m_data[i + 1].a = 0;
+            this->mColors.m_data[i].a = this->mColor.a;
+        } else if (pos >= this->mPulsePos) {
+            this->mColors.m_data[i].a = 0;
+            this->mColors.m_data[i + 1].a = 0;
             count = i + 1 - start;
             return;
         } else {
-            this->m_colors.m_data[i].a = static_cast<uint8_t>(CMath::fint_(alphaScale * (this->m_pulsePos - pos) * fadeOutScale));
+            this->mColors.m_data[i].a = static_cast<uint8_t>(CMath::fint_(alphaScale * (this->mPulsePos - pos) * fadeOutScale));
         }
 
-        this->m_colors.m_data[i + 1].a = this->m_colors.m_data[i].a;
+        this->mColors.m_data[i + 1].a = this->mColors.m_data[i].a;
         pos += step;
     }
 
@@ -226,13 +226,13 @@ void CLightning::ApplyPulsingToVertexData(int32_t& start, int32_t& count) {
 // VERIFY: 02e84672 auto
 // OFFSET: 0x009A96A0
 void CLightning::SetSrcPos(const C3Vector& pos) {
-    this->m_srcPos = pos;
+    this->mSrcPos = pos;
 }
 
 // VERIFY: e57631cc auto
 // OFFSET: 0x009A96C0
 void CLightning::SetDstPos(const C3Vector& pos) {
-    this->m_dstPos = pos;
+    this->mDstPos = pos;
 }
 
 // VERIFY: d866a813 manual
@@ -258,7 +258,7 @@ void CLightningManager::Move(uint32_t boltId, C3Vector* srcPos, C3Vector* dstPos
     STORM_ASSERT(0 == (NOTUSEDFLAG & (uintptr_t)mLiveBolts[boltId]));
 
     if (srcPos) {
-        this->mLiveBolts.m_data[boltId]->m_srcPos = *srcPos;
+        this->mLiveBolts.m_data[boltId]->mSrcPos = *srcPos;
 
         if (!dstPos) {
             return;
@@ -268,7 +268,7 @@ void CLightningManager::Move(uint32_t boltId, C3Vector* srcPos, C3Vector* dstPos
         return;
     }
 
-    this->mLiveBolts.m_data[boltId]->m_dstPos = *dstPos;
+    this->mLiveBolts.m_data[boltId]->mDstPos = *dstPos;
 }
 
 // VERIFY: bb005ebb manual
@@ -285,33 +285,33 @@ void CLightningManager::SetBoltVisible(uint32_t index, bool visible) {
     }
 
     if (visible) {
-        bolt->m_flags |= CLightning::RUNTIME_FLAGS::FLAG_VISIBLE;
+        bolt->mFlags |= CLightning::RUNTIME_FLAGS::FLAG_VISIBLE;
     } else {
-        bolt->m_flags &= ~CLightning::RUNTIME_FLAGS::FLAG_VISIBLE;
+        bolt->mFlags &= ~CLightning::RUNTIME_FLAGS::FLAG_VISIBLE;
     }
 }
 
 // VERIFY: d3dce56c auto
 // OFFSET: 0x009A97B0
 CLightning::CLightning() {
-    this->m_texture = nullptr;
-    this->m_texOffset = 0.0f;
-    this->m_flags = RUNTIME_FLAGS::FLAG_NONE;
-    this->m_waveAngle = 0.0f;
-    this->m_waveSpin = 0.0f;
-    this->m_wavePhase = 0.0f;
-    this->m_arcAngle = 0.0f;
-    this->m_arcSpin = 0.0f;
-    this->m_flickerTimer = 0.0f;
-    this->m_pulsePos = 0.0f;
-    this->m_texRandom = 0.0f;
+    this->mTexture = nullptr;
+    this->mTexOffset = 0.0f;
+    this->mFlags = RUNTIME_FLAGS::FLAG_NONE;
+    this->mWaveAngle = 0.0f;
+    this->mWaveSpin = 0.0f;
+    this->mWavePhase = 0.0f;
+    this->mArcAngle = 0.0f;
+    this->mArcSpin = 0.0f;
+    this->mFlickerTimer = 0.0f;
+    this->mPulsePos = 0.0f;
+    this->mTexRandom = 0.0f;
 }
 
 // VERIFY: 462cf42b auto
 // OFFSET: 0x009A9860
 CLightning::~CLightning() {
-    if (this->m_texture) {
-        HandleClose(reinterpret_cast<HOBJECT>(this->m_texture));
+    if (this->mTexture) {
+        HandleClose(reinterpret_cast<HOBJECT>(this->mTexture));
     }
 }
 
@@ -319,37 +319,37 @@ CLightning::~CLightning() {
 // OFFSET: 0x009A9900
 void CLightning::Init(const SpellChainEffectsRec* chainEffects) {
     this->mRec = chainEffects;
-    this->m_color.a = chainEffects->m_alpha;
-    this->m_color.r = chainEffects->m_red;
-    this->m_color.g = chainEffects->m_green;
-    this->m_color.b = chainEffects->m_blue;
+    this->mColor.a = chainEffects->m_alpha;
+    this->mColor.r = chainEffects->m_red;
+    this->mColor.g = chainEffects->m_green;
+    this->mColor.b = chainEffects->m_blue;
 
     if (!(this->mRec->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::PULSE)) {
-        for (uint32_t i = 0; i < this->m_colors.Count(); i++) {
-            this->m_colors.m_data[i] = this->m_color;
+        for (uint32_t i = 0; i < this->mColors.Count(); i++) {
+            this->mColors.m_data[i] = this->mColor;
         }
     }
 
-    this->m_flags &= ~RUNTIME_FLAGS::FLAG_ENDPOINT_MASK;
+    this->mFlags &= ~RUNTIME_FLAGS::FLAG_ENDPOINT_MASK;
     this->Reset();
 }
 
 // VERIFY: b00ea34d manual
 // OFFSET: 0x009A9980
 void CLightning::PrecomputeBeamValues() {
-    s_beamDir.x = this->m_dstPos.x - this->m_srcPos.x;
-    s_beamDir.y = this->m_dstPos.y - this->m_srcPos.y;
-    s_beamDir.z = this->m_dstPos.z - this->m_srcPos.z;
+    s_beamDir.x = this->mDstPos.x - this->mSrcPos.x;
+    s_beamDir.y = this->mDstPos.y - this->mSrcPos.y;
+    s_beamDir.z = this->mDstPos.z - this->mSrcPos.z;
     ComputeXZAxesFromYAxis(s_beamAxisX, s_beamDir, s_beamAxisZ);
 
     const SpellChainEffectsRec* chainEffects = this->mRec;
 
     if (fabs(chainEffects->m_waveHeight) >= 0.00000023841858f && !(chainEffects->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::HELICAL_WAVE)) {
-        float c = CMath::cos_(this->m_waveAngle) * chainEffects->m_waveHeight;
+        float c = CMath::cos_(this->mWaveAngle) * chainEffects->m_waveHeight;
         float cx = s_beamAxisZ.x * c;
         float cy = s_beamAxisZ.y * c;
         float cz = c * s_beamAxisZ.z;
-        float s = CMath::sin_(this->m_waveAngle) * chainEffects->m_waveHeight;
+        float s = CMath::sin_(this->mWaveAngle) * chainEffects->m_waveHeight;
         s_waveOffset.x = s_beamAxisX.x * s + cx;
         s_waveOffset.y = s_beamAxisX.y * s + cy;
         s_waveOffset.z = s * s_beamAxisX.z + cz;
@@ -358,11 +358,11 @@ void CLightning::PrecomputeBeamValues() {
     chainEffects = this->mRec;
 
     if (fabs(chainEffects->m_arcHeight) >= 0.00000023841858f) {
-        float c = CMath::cos_(this->m_arcAngle) * chainEffects->m_arcHeight;
+        float c = CMath::cos_(this->mArcAngle) * chainEffects->m_arcHeight;
         float cx = s_beamAxisZ.x * c;
         float cy = s_beamAxisZ.y * c;
         float cz = c * s_beamAxisZ.z;
-        float s = CMath::sin_(this->m_arcAngle) * chainEffects->m_arcHeight;
+        float s = CMath::sin_(this->mArcAngle) * chainEffects->m_arcHeight;
         s_arcOffset.x = s_beamAxisX.x * s + cx;
         s_arcOffset.y = s_beamAxisX.y * s + cy;
         s_arcOffset.z = s * s_beamAxisX.z + cz;
@@ -374,7 +374,7 @@ void CLightning::PrecomputeBeamValues() {
 void CLightning::ApplyWaveToPosition(C3Vector& position, float t, float length) {
     const SpellChainEffectsRec* chainEffects = this->mRec;
     float envelope = 1.0f - (t - 0.5f) * (t - 0.5f) * 4.0f;
-    float angle = t * chainEffects->m_waveFreq * length + this->m_wavePhase;
+    float angle = t * chainEffects->m_waveFreq * length + this->mWavePhase;
 
     if (chainEffects->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::HELICAL_WAVE) {
         float height = envelope * chainEffects->m_waveHeight;
@@ -397,9 +397,9 @@ void CLightning::ApplyWaveToPosition(C3Vector& position, float t, float length) 
 // VERIFY: bd5180ec manual
 // OFFSET: 0x009A9CA0
 void CLightning::BuildPoints() {
-    uint32_t last = this->m_joints.Count() - 1;
-    this->m_points.m_data[0] = this->m_srcPos;
-    this->m_points.m_data[last] = this->m_dstPos;
+    uint32_t last = this->mJoints.Count() - 1;
+    this->mPoints.m_data[0] = this->mSrcPos;
+    this->mPoints.m_data[last] = this->mDstPos;
 
     this->PrecomputeBeamValues();
 
@@ -408,23 +408,23 @@ void CLightning::BuildPoints() {
     s_jointAxisZ = s_beamAxisZ;
 
     for (uint32_t i = 1; i < last; i++) {
-        this->BuildPoint(this->m_points.m_data[i], this->m_points.m_data[0], static_cast<float>(i) * (1.0f / static_cast<float>(last)), this->m_joints.m_data[i], 1.0f);
+        this->BuildPoint(this->mPoints.m_data[i], this->mPoints.m_data[0], static_cast<float>(i) * (1.0f / static_cast<float>(last)), this->mJoints.m_data[i], 1.0f);
     }
 }
 
 // VERIFY: 650e5706 manual
 // OFFSET: 0x009A9DC0
 void CLightning::BuildPointsUsingHierarchy() {
-    int32_t last = this->m_joints.Count() - 1;
-    this->m_points.m_data[0] = this->m_srcPos;
-    this->m_points.m_data[last] = this->m_dstPos;
+    int32_t last = this->mJoints.Count() - 1;
+    this->mPoints.m_data[0] = this->mSrcPos;
+    this->mPoints.m_data[last] = this->mDstPos;
 
     this->PrecomputeBeamValues();
 
     C3Vector beam;
-    beam.x = this->m_dstPos.x - this->m_srcPos.x;
-    beam.y = this->m_dstPos.y - this->m_srcPos.y;
-    beam.z = this->m_dstPos.z - this->m_srcPos.z;
+    beam.x = this->mDstPos.x - this->mSrcPos.x;
+    beam.y = this->mDstPos.y - this->mSrcPos.y;
+    beam.z = this->mDstPos.z - this->mSrcPos.z;
     s_jointAxisY = beam;
     ComputeXZAxesFromYAxis(s_jointAxisX, s_jointAxisY, s_jointAxisZ);
 
@@ -435,16 +435,16 @@ void CLightning::BuildPointsUsingHierarchy() {
     float majorScale = chainEffects->m_majorJointScale;
 
     for (int32_t i = majorStep; i < last; i += majorStep) {
-        this->BuildPoint(this->m_points.m_data[i], this->m_points.m_data[0], static_cast<float>(i) * majorT, this->m_joints.m_data[i], majorScale);
+        this->BuildPoint(this->mPoints.m_data[i], this->mPoints.m_data[0], static_cast<float>(i) * majorT, this->mJoints.m_data[i], majorScale);
     }
 
     float minorScale = chainEffects->m_minorJointScale;
     int32_t next = majorStep < last ? majorStep : last;
 
-    C3Vector base = this->m_points.m_data[0];
-    s_jointAxisY.x = this->m_points.m_data[next].x - base.x;
-    s_jointAxisY.y = this->m_points.m_data[next].y - base.y;
-    s_jointAxisY.z = this->m_points.m_data[next].z - base.z;
+    C3Vector base = this->mPoints.m_data[0];
+    s_jointAxisY.x = this->mPoints.m_data[next].x - base.x;
+    s_jointAxisY.y = this->mPoints.m_data[next].y - base.y;
+    s_jointAxisY.z = this->mPoints.m_data[next].z - base.z;
     ComputeXZAxesFromYAxis(s_jointAxisX, s_jointAxisY, s_jointAxisZ);
 
     float minorStepF = static_cast<float>(minorStep);
@@ -460,15 +460,15 @@ void CLightning::BuildPointsUsingHierarchy() {
                     next = last;
                 }
 
-                base = this->m_points.m_data[i];
-                s_jointAxisY.x = this->m_points.m_data[next].x - base.x;
-                s_jointAxisY.y = this->m_points.m_data[next].y - base.y;
-                s_jointAxisY.z = this->m_points.m_data[next].z - base.z;
+                base = this->mPoints.m_data[i];
+                s_jointAxisY.x = this->mPoints.m_data[next].x - base.x;
+                s_jointAxisY.y = this->mPoints.m_data[next].y - base.y;
+                s_jointAxisY.z = this->mPoints.m_data[next].z - base.z;
                 ComputeXZAxesFromYAxis(s_jointAxisX, s_jointAxisY, s_jointAxisZ);
                 step = minorStepF / static_cast<float>(next - i);
                 t = step;
             } else {
-                this->BuildPoint(this->m_points.m_data[i], base, t, this->m_joints.m_data[i], minorScale);
+                this->BuildPoint(this->mPoints.m_data[i], base, t, this->mJoints.m_data[i], minorScale);
                 t += step;
             }
         }
@@ -478,10 +478,10 @@ void CLightning::BuildPointsUsingHierarchy() {
         next = last;
     }
 
-    base = this->m_points.m_data[0];
-    s_jointAxisY.x = this->m_points.m_data[next].x - base.x;
-    s_jointAxisY.y = this->m_points.m_data[next].y - base.y;
-    s_jointAxisY.z = this->m_points.m_data[next].z - base.z;
+    base = this->mPoints.m_data[0];
+    s_jointAxisY.x = this->mPoints.m_data[next].x - base.x;
+    s_jointAxisY.y = this->mPoints.m_data[next].y - base.y;
+    s_jointAxisY.z = this->mPoints.m_data[next].z - base.z;
     ComputeXZAxesFromYAxis(s_jointAxisX, s_jointAxisY, s_jointAxisZ);
 
     step = 1.0f / static_cast<float>(next);
@@ -495,15 +495,15 @@ void CLightning::BuildPointsUsingHierarchy() {
                 next = last;
             }
 
-            base = this->m_points.m_data[i];
-            s_jointAxisY.x = this->m_points.m_data[next].x - base.x;
-            s_jointAxisY.y = this->m_points.m_data[next].y - base.y;
-            s_jointAxisY.z = this->m_points.m_data[next].z - base.z;
+            base = this->mPoints.m_data[i];
+            s_jointAxisY.x = this->mPoints.m_data[next].x - base.x;
+            s_jointAxisY.y = this->mPoints.m_data[next].y - base.y;
+            s_jointAxisY.z = this->mPoints.m_data[next].z - base.z;
             ComputeXZAxesFromYAxis(s_jointAxisX, s_jointAxisY, s_jointAxisZ);
             step = 1.0f / static_cast<float>(next - i);
             t = step;
         } else {
-            this->BuildPoint(this->m_points.m_data[i], base, t, this->m_joints.m_data[i], 1.0f);
+            this->BuildPoint(this->mPoints.m_data[i], base, t, this->mJoints.m_data[i], 1.0f);
             t += step;
         }
     }
@@ -512,18 +512,18 @@ void CLightning::BuildPointsUsingHierarchy() {
 // VERIFY: c9b19284 manual
 // OFFSET: 0x009AA210
 void CLightning::Render(uint32_t index, const C3Vector& cameraPos) {
-    this->m_flags &= ~RUNTIME_FLAGS::FLAG_ENDPOINT_MASK;
+    this->mFlags &= ~RUNTIME_FLAGS::FLAG_ENDPOINT_MASK;
 
-    if (!(this->m_flags & RUNTIME_FLAGS::FLAG_VISIBLE) || (this->m_flags & RUNTIME_FLAGS::FLAG_FLICKER_OFF)) {
+    if (!(this->mFlags & RUNTIME_FLAGS::FLAG_VISIBLE) || (this->mFlags & RUNTIME_FLAGS::FLAG_FLICKER_OFF)) {
         return;
     }
 
-    if (this->m_coordUpdateData.callback) {
-        C3Vector srcPos = this->m_srcPos;
-        C3Vector dstPos = this->m_dstPos;
-        this->m_coordUpdateData.callback(this->m_coordUpdateData.context, index, &srcPos, &dstPos);
-        this->m_srcPos = srcPos;
-        this->m_dstPos = dstPos;
+    if (this->mCoordUpdateData.callback) {
+        C3Vector srcPos = this->mSrcPos;
+        C3Vector dstPos = this->mDstPos;
+        this->mCoordUpdateData.callback(this->mCoordUpdateData.context, index, &srcPos, &dstPos);
+        this->mSrcPos = srcPos;
+        this->mDstPos = dstPos;
     }
 
     if (this->mRec->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::USE_HIERARCHICAL_POINTS) {
@@ -532,22 +532,22 @@ void CLightning::Render(uint32_t index, const C3Vector& cameraPos) {
         this->BuildPoints();
     }
 
-    uint32_t pointCount = this->m_points.Count();
+    uint32_t pointCount = this->mPoints.Count();
 
-    this->m_positions.m_data[0] *= 0.0f;
-    this->m_positions.m_data[1] *= 0.0f;
+    this->mPositions.m_data[0] *= 0.0f;
+    this->mPositions.m_data[1] *= 0.0f;
 
-    C3Vector prev = this->m_points.m_data[0];
-    this->m_bounds.b = prev;
-    this->m_bounds.t = prev;
+    C3Vector prev = this->mPoints.m_data[0];
+    this->mBounds.b = prev;
+    this->mBounds.t = prev;
 
     const SpellChainEffectsRec* chainEffects = this->mRec;
     bool wave = chainEffects->m_waveHeight != 0.0f;
     bool arc = chainEffects->m_arcHeight != 0.0f;
 
-    float dx = this->m_dstPos.x - this->m_srcPos.x;
-    float dy = this->m_dstPos.y - this->m_srcPos.y;
-    float dz = this->m_dstPos.z - this->m_srcPos.z;
+    float dx = this->mDstPos.x - this->mSrcPos.x;
+    float dy = this->mDstPos.y - this->mSrcPos.y;
+    float dz = this->mDstPos.z - this->mSrcPos.z;
     float length = sqrt(dx * dx + dz * dz + dy * dy);
     float width = chainEffects->m_width;
     float step = 1.0f / static_cast<float>(pointCount - 1);
@@ -557,7 +557,7 @@ void CLightning::Render(uint32_t index, const C3Vector& cameraPos) {
         uint32_t end = 2 * pointCount - 2;
 
         for (uint32_t i = 0; i < end; i += 2) {
-            C3Vector point = this->m_points.m_data[(i + 2) >> 1];
+            C3Vector point = this->mPoints.m_data[(i + 2) >> 1];
 
             if (wave) {
                 this->ApplyWaveToPosition(point, t, length);
@@ -599,25 +599,25 @@ void CLightning::Render(uint32_t index, const C3Vector& cameraPos) {
             offset.y = normal.y * width;
             offset.z = width * normal.z;
 
-            C3Vector* positions = &this->m_positions.m_data[i];
+            C3Vector* positions = &this->mPositions.m_data[i];
 
             positions[0].x = positions[0].x + (offset.x + prev.x) * 0.5f;
             positions[0].y = (offset.y + prev.y) * 0.5f + positions[0].y;
             positions[0].z = (offset.z + prev.z) * 0.5f + positions[0].z;
 
-            positions = &this->m_positions.m_data[i];
+            positions = &this->mPositions.m_data[i];
 
             positions[1].x = (prev.x - offset.x) * 0.5f + positions[1].x;
             positions[1].y = (prev.y - offset.y) * 0.5f + positions[1].y;
             positions[1].z = (prev.z - offset.z) * 0.5f + positions[1].z;
 
-            positions = &this->m_positions.m_data[i];
+            positions = &this->mPositions.m_data[i];
 
             positions[2].x = (offset.x + point.x) * 0.5f;
             positions[2].y = (offset.y + point.y) * 0.5f;
             positions[2].z = (offset.z + point.z) * 0.5f;
 
-            positions = &this->m_positions.m_data[i];
+            positions = &this->mPositions.m_data[i];
 
             positions[3].x = (point.x - offset.x) * 0.5f;
             positions[3].y = (point.y - offset.y) * 0.5f;
@@ -625,70 +625,70 @@ void CLightning::Render(uint32_t index, const C3Vector& cameraPos) {
 
             prev = point;
 
-            const C3Vector& a = this->m_positions.m_data[i];
+            const C3Vector& a = this->mPositions.m_data[i];
 
-            if (this->m_bounds.b.x > a.x) {
-                this->m_bounds.b.x = a.x;
+            if (this->mBounds.b.x > a.x) {
+                this->mBounds.b.x = a.x;
             }
 
-            if (this->m_bounds.b.y > a.y) {
-                this->m_bounds.b.y = a.y;
+            if (this->mBounds.b.y > a.y) {
+                this->mBounds.b.y = a.y;
             }
 
-            if (this->m_bounds.b.z > a.z) {
-                this->m_bounds.b.z = a.z;
+            if (this->mBounds.b.z > a.z) {
+                this->mBounds.b.z = a.z;
             }
 
-            if (this->m_bounds.t.x < a.x) {
-                this->m_bounds.t.x = a.x;
+            if (this->mBounds.t.x < a.x) {
+                this->mBounds.t.x = a.x;
             }
 
-            if (this->m_bounds.t.y < a.y) {
-                this->m_bounds.t.y = a.y;
+            if (this->mBounds.t.y < a.y) {
+                this->mBounds.t.y = a.y;
             }
 
-            if (this->m_bounds.t.z < a.z) {
-                this->m_bounds.t.z = a.z;
+            if (this->mBounds.t.z < a.z) {
+                this->mBounds.t.z = a.z;
             }
 
-            const C3Vector& b = this->m_positions.m_data[i + 1];
+            const C3Vector& b = this->mPositions.m_data[i + 1];
 
-            if (this->m_bounds.b.x > b.x) {
-                this->m_bounds.b.x = b.x;
+            if (this->mBounds.b.x > b.x) {
+                this->mBounds.b.x = b.x;
             }
 
-            if (this->m_bounds.b.y > b.y) {
-                this->m_bounds.b.y = b.y;
+            if (this->mBounds.b.y > b.y) {
+                this->mBounds.b.y = b.y;
             }
 
-            if (this->m_bounds.b.z > b.z) {
-                this->m_bounds.b.z = b.z;
+            if (this->mBounds.b.z > b.z) {
+                this->mBounds.b.z = b.z;
             }
 
-            if (this->m_bounds.t.x < b.x) {
-                this->m_bounds.t.x = b.x;
+            if (this->mBounds.t.x < b.x) {
+                this->mBounds.t.x = b.x;
             }
 
-            if (this->m_bounds.t.y < b.y) {
-                this->m_bounds.t.y = b.y;
+            if (this->mBounds.t.y < b.y) {
+                this->mBounds.t.y = b.y;
             }
 
-            if (this->m_bounds.t.z < b.z) {
-                this->m_bounds.t.z = b.z;
+            if (this->mBounds.t.z < b.z) {
+                this->mBounds.t.z = b.z;
             }
 
             t += step;
         }
     } else {
         C3Vector view;
-        view.x = (this->m_dstPos.x + this->m_srcPos.x) * 0.5f - cameraPos.x;
-        view.y = (this->m_dstPos.y + this->m_srcPos.y) * 0.5f - cameraPos.y;
-        view.z = (this->m_dstPos.z + this->m_srcPos.z) * 0.5f - cameraPos.z;
+        view.x = (this->mDstPos.x + this->mSrcPos.x) * 0.5f - cameraPos.x;
+        view.y = (this->mDstPos.y + this->mSrcPos.y) * 0.5f - cameraPos.y;
+        view.z = (this->mDstPos.z + this->mSrcPos.z) * 0.5f - cameraPos.z;
 
         C3Vector beam;
-        beam.x = this->m_dstPos.x - this->m_srcPos.x;
-        beam.y = this->m_dstPos.y - this->m_srcPos.y;
-        beam.z = this->m_dstPos.z - this->m_srcPos.z;
+        beam.x = this->mDstPos.x - this->mSrcPos.x;
+        beam.y = this->mDstPos.y - this->mSrcPos.y;
+        beam.z = this->mDstPos.z - this->mSrcPos.z;
 
         C3Vector normal;
         normal.x = beam.y * view.z - beam.z * view.y;
@@ -712,7 +712,7 @@ void CLightning::Render(uint32_t index, const C3Vector& cameraPos) {
         float t = 0.0f;
 
         for (uint32_t i = 0; i < 2 * pointCount; i += 2) {
-            C3Vector point = this->m_points.m_data[i >> 1];
+            C3Vector point = this->mPoints.m_data[i >> 1];
 
             if (wave) {
                 this->ApplyWaveToPosition(point, t, length);
@@ -725,105 +725,105 @@ void CLightning::Render(uint32_t index, const C3Vector& cameraPos) {
                 point.z = envelope * s_arcOffset.z + point.z;
             }
 
-            C3Vector* positions = &this->m_positions.m_data[i];
+            C3Vector* positions = &this->mPositions.m_data[i];
 
             positions[0].x = offset.x + point.x;
             positions[0].y = offset.y + point.y;
             positions[0].z = offset.z + point.z;
 
-            positions = &this->m_positions.m_data[i];
+            positions = &this->mPositions.m_data[i];
 
             positions[1].x = point.x - offset.x;
             positions[1].y = point.y - offset.y;
             positions[1].z = point.z - offset.z;
 
-            const C3Vector& a = this->m_positions.m_data[i];
+            const C3Vector& a = this->mPositions.m_data[i];
 
-            if (this->m_bounds.b.x > a.x) {
-                this->m_bounds.b.x = a.x;
+            if (this->mBounds.b.x > a.x) {
+                this->mBounds.b.x = a.x;
             }
 
-            if (this->m_bounds.b.y > a.y) {
-                this->m_bounds.b.y = a.y;
+            if (this->mBounds.b.y > a.y) {
+                this->mBounds.b.y = a.y;
             }
 
-            if (this->m_bounds.b.z > a.z) {
-                this->m_bounds.b.z = a.z;
+            if (this->mBounds.b.z > a.z) {
+                this->mBounds.b.z = a.z;
             }
 
-            if (this->m_bounds.t.x < a.x) {
-                this->m_bounds.t.x = a.x;
+            if (this->mBounds.t.x < a.x) {
+                this->mBounds.t.x = a.x;
             }
 
-            if (this->m_bounds.t.y < a.y) {
-                this->m_bounds.t.y = a.y;
+            if (this->mBounds.t.y < a.y) {
+                this->mBounds.t.y = a.y;
             }
 
-            if (this->m_bounds.t.z < a.z) {
-                this->m_bounds.t.z = a.z;
+            if (this->mBounds.t.z < a.z) {
+                this->mBounds.t.z = a.z;
             }
 
-            const C3Vector& b = this->m_positions.m_data[i + 1];
+            const C3Vector& b = this->mPositions.m_data[i + 1];
 
-            if (this->m_bounds.b.x > b.x) {
-                this->m_bounds.b.x = b.x;
+            if (this->mBounds.b.x > b.x) {
+                this->mBounds.b.x = b.x;
             }
 
-            if (this->m_bounds.b.y > b.y) {
-                this->m_bounds.b.y = b.y;
+            if (this->mBounds.b.y > b.y) {
+                this->mBounds.b.y = b.y;
             }
 
-            if (this->m_bounds.b.z > b.z) {
-                this->m_bounds.b.z = b.z;
+            if (this->mBounds.b.z > b.z) {
+                this->mBounds.b.z = b.z;
             }
 
-            if (this->m_bounds.t.x < b.x) {
-                this->m_bounds.t.x = b.x;
+            if (this->mBounds.t.x < b.x) {
+                this->mBounds.t.x = b.x;
             }
 
-            if (this->m_bounds.t.y < b.y) {
-                this->m_bounds.t.y = b.y;
+            if (this->mBounds.t.y < b.y) {
+                this->mBounds.t.y = b.y;
             }
 
-            if (this->m_bounds.t.z < b.z) {
-                this->m_bounds.t.z = b.z;
+            if (this->mBounds.t.z < b.z) {
+                this->mBounds.t.z = b.z;
             }
 
             t += step;
         }
     }
 
-    this->m_positions.m_data[1] = this->m_points.m_data[0];
-    this->m_positions.m_data[0] = this->m_positions.m_data[1];
+    this->mPositions.m_data[1] = this->mPoints.m_data[0];
+    this->mPositions.m_data[0] = this->mPositions.m_data[1];
 
     uint32_t vertexCount = 2 * pointCount;
-    this->m_positions.m_data[vertexCount - 1] = this->m_points.m_data[pointCount - 1];
-    this->m_positions.m_data[vertexCount - 2] = this->m_positions.m_data[vertexCount - 1];
+    this->mPositions.m_data[vertexCount - 1] = this->mPoints.m_data[pointCount - 1];
+    this->mPositions.m_data[vertexCount - 2] = this->mPositions.m_data[vertexCount - 1];
 
-    const C3Vector& end = this->m_positions.m_data[vertexCount - 2];
+    const C3Vector& end = this->mPositions.m_data[vertexCount - 2];
 
-    if (this->m_bounds.b.x > end.x) {
-        this->m_bounds.b.x = end.x;
+    if (this->mBounds.b.x > end.x) {
+        this->mBounds.b.x = end.x;
     }
 
-    if (this->m_bounds.b.y > end.y) {
-        this->m_bounds.b.y = end.y;
+    if (this->mBounds.b.y > end.y) {
+        this->mBounds.b.y = end.y;
     }
 
-    if (this->m_bounds.b.z > end.z) {
-        this->m_bounds.b.z = end.z;
+    if (this->mBounds.b.z > end.z) {
+        this->mBounds.b.z = end.z;
     }
 
-    if (this->m_bounds.t.x < end.x) {
-        this->m_bounds.t.x = end.x;
+    if (this->mBounds.t.x < end.x) {
+        this->mBounds.t.x = end.x;
     }
 
-    if (this->m_bounds.t.y < end.y) {
-        this->m_bounds.t.y = end.y;
+    if (this->mBounds.t.y < end.y) {
+        this->mBounds.t.y = end.y;
     }
 
-    if (this->m_bounds.t.z < end.z) {
-        this->m_bounds.t.z = end.z;
+    if (this->mBounds.t.z < end.z) {
+        this->mBounds.t.z = end.z;
     }
 
     int32_t start;
@@ -831,14 +831,14 @@ void CLightning::Render(uint32_t index, const C3Vector& cameraPos) {
     this->ApplyPulsingToVertexData(start, count);
 
     if (start == 0) {
-        this->m_flags |= RUNTIME_FLAGS::FLAG_SOURCE_ENDPOINT;
+        this->mFlags |= RUNTIME_FLAGS::FLAG_SOURCE_ENDPOINT;
     }
 
-    if (start + count >= static_cast<int32_t>(this->m_positions.Count())) {
-        this->m_flags |= RUNTIME_FLAGS::FLAG_DESTINATION_ENDPOINT;
+    if (start + count >= static_cast<int32_t>(this->mPositions.Count())) {
+        this->mFlags |= RUNTIME_FLAGS::FLAG_DESTINATION_ENDPOINT;
     }
 
-    if (count <= 2 || World::FrustumCull(this->m_bounds)) {
+    if (count <= 2 || World::FrustumCull(this->mBounds)) {
         return;
     }
 
@@ -851,7 +851,7 @@ void CLightning::Render(uint32_t index, const C3Vector& cameraPos) {
         texScale = 1.0f;
     }
 
-    float texOffset = this->m_texRandom + this->m_texOffset;
+    float texOffset = this->mTexRandom + this->mTexOffset;
 
     if ((chainEffects->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::SCALE_TEXTURE_BY_LENGTH) && (chainEffects->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::OFFSET_TEXTURE_BY_LENGTH)) {
         texOffset = texOffset + length / chainEffects->m_textureLength;
@@ -860,16 +860,16 @@ void CLightning::Render(uint32_t index, const C3Vector& cameraPos) {
     GxXformSet(GxXform_Tex0, C44Matrix(texScale, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, -texOffset, 0.0f, 0.0f, 1.0f));
 
     CImVector emissive;
-    emissive.b = this->m_color.b;
-    emissive.g = this->m_color.g;
-    emissive.r = this->m_color.r;
+    emissive.b = this->mColor.b;
+    emissive.g = this->mColor.g;
+    emissive.r = this->mColor.r;
     emissive.a = 0xFF;
     g_theGxDevicePtr->RsSet(GxRs_MatEmissive, *reinterpret_cast<int32_t*>(&emissive));
     g_theGxDevicePtr->RsSet(GxRs_DepthWrite, static_cast<uint8_t>(this->mRec->m_blendMode) == GxBlend_Alpha);
     g_theGxDevicePtr->RsSet(GxRs_BlendingMode, static_cast<int32_t>(static_cast<uint8_t>(this->mRec->m_blendMode)));
     GxRsDefault(GxRs_AlphaRef);
 
-    CGxTex* gxTex = TextureGetGxTex(this->m_texture, 0, nullptr);
+    CGxTex* gxTex = TextureGetGxTex(this->mTexture, 0, nullptr);
 
     if (!gxTex) {
         return;
@@ -880,8 +880,8 @@ void CLightning::Render(uint32_t index, const C3Vector& cameraPos) {
     static C3Vector s_normal(0.0f, 0.0f, 1.0f);
 
     GxRsSet(GxRs_TextureShader0, 1);
-    GxPrimLockVertexPtrs(this->m_positions.Count(), this->m_positions.m_data, sizeof(C3Vector), &s_normal, 0, this->m_colors.m_data, sizeof(CImVector), nullptr, 0, this->m_texCoords.m_data, sizeof(C2Vector), nullptr, 0);
-    GxDrawLockedElements(GxPrim_TriangleStrip, count, &this->m_indices.m_data[start]);
+    GxPrimLockVertexPtrs(this->mPositions.Count(), this->mPositions.m_data, sizeof(C3Vector), &s_normal, 0, this->mColors.m_data, sizeof(CImVector), nullptr, 0, this->mTexCoords.m_data, sizeof(C2Vector), nullptr, 0);
+    GxDrawLockedElements(GxPrim_TriangleStrip, count, &this->mIndices.m_data[start]);
     GxPrimUnlockVertexPtrs();
 }
 
@@ -908,8 +908,8 @@ inline void CLightningManager::SetCoordUpdate(uint32_t boltId, void (*coordUpdat
     STORM_ASSERT(0 == (NOTUSEDFLAG & (uintptr_t)mLiveBolts[boltId]));
 
     CLightning* bolt = this->mLiveBolts.m_data[boltId];
-    bolt->m_coordUpdateData.callback = coordUpdate;
-    bolt->m_coordUpdateData.context = param;
+    bolt->mCoordUpdateData.callback = coordUpdate;
+    bolt->mCoordUpdateData.context = param;
 }
 
 // VERIFY: 193d56e8 manual
@@ -917,10 +917,10 @@ inline void CLightningManager::SetCoordUpdate(uint32_t boltId, void (*coordUpdat
 uint32_t CLightningManager::Add(void (*coordUpdate)(void*, uint32_t, C3Vector*, C3Vector*), void* param, const SpellChainEffectsRec* chainEffects) {
     uint32_t index;
 
-    if (this->m_freeList.Count()) {
-        index = *this->m_freeList.Top();
+    if (this->mFreeList.Count()) {
+        index = *this->mFreeList.Top();
         this->mLiveBolts.m_data[index] = reinterpret_cast<CLightning*>(reinterpret_cast<uintptr_t>(this->mLiveBolts.m_data[index]) & ~NOTUSEDFLAG);
-        this->m_freeList.SetCount(this->m_freeList.Count() - 1);
+        this->mFreeList.SetCount(this->mFreeList.Count() - 1);
         this->mLiveBolts.m_data[index]->Init(chainEffects);
     } else {
         index = this->mLiveBolts.Count();
@@ -991,7 +991,7 @@ void CLightningManager::Remove(uint32_t boltId) {
     STORM_ASSERT(0 == (NOTUSEDFLAG & (uintptr_t)mLiveBolts[boltId]));
 
     this->mLiveBolts.m_data[boltId] = reinterpret_cast<CLightning*>(reinterpret_cast<uintptr_t>(this->mLiveBolts.m_data[boltId]) | NOTUSEDFLAG);
-    this->m_freeList.Add(1, &boltId);
+    this->mFreeList.Add(1, &boltId);
 }
 
 // VERIFY: 286b8892 manual
@@ -1017,54 +1017,54 @@ void CLightning::UpdateJointCount(float length, float radius) {
 
     int32_t oldCount;
 
-    if (this->m_flags & RUNTIME_FLAGS::FLAG_JOINTS_INITIALIZED) {
-        oldCount = this->m_joints.Count();
+    if (this->mFlags & RUNTIME_FLAGS::FLAG_JOINTS_INITIALIZED) {
+        oldCount = this->mJoints.Count();
     } else {
         oldCount = 0;
     }
 
-    this->m_joints.SetCount(count);
-    this->m_points.SetCount(count);
+    this->mJoints.SetCount(count);
+    this->mPoints.SetCount(count);
 
     for (int32_t i = oldCount; i < count; i++) {
-        this->RandomizeJoint(this->m_joints.m_data[i], radius);
-        *reinterpret_cast<int32_t*>(&this->m_joints.m_data[i].m_smoothPos.x) = -1;
+        this->RandomizeJoint(this->mJoints.m_data[i], radius);
+        *reinterpret_cast<int32_t*>(&this->mJoints.m_data[i].m_smoothPos.x) = -1;
     }
 
-    this->m_flags |= RUNTIME_FLAGS::FLAG_JOINTS_INITIALIZED;
+    this->mFlags |= RUNTIME_FLAGS::FLAG_JOINTS_INITIALIZED;
 }
 
 // VERIFY: 5730309e manual
 // OFFSET: 0x009AB3B0
 void CLightning::Update(float elapsed) {
-    if (!(this->m_flags & RUNTIME_FLAGS::FLAG_VISIBLE)) {
+    if (!(this->mFlags & RUNTIME_FLAGS::FLAG_VISIBLE)) {
         return;
     }
 
-    this->m_flickerTimer -= elapsed;
+    this->mFlickerTimer -= elapsed;
 
-    if (this->m_flags & RUNTIME_FLAGS::FLAG_FLICKER_OFF) {
-        if (this->m_flickerTimer > 0.0f) {
+    if (this->mFlags & RUNTIME_FLAGS::FLAG_FLICKER_OFF) {
+        if (this->mFlickerTimer > 0.0f) {
             return;
         }
 
         this->Reset();
-    } else if ((this->mRec->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::FLICKER) && this->m_flickerTimer <= 0.0f) {
-        this->m_flickerTimer = RandomFloat(this->mRec->m_minFlickerOffDuration, this->mRec->m_maxFlickerOffDuration);
-        this->m_flags |= RUNTIME_FLAGS::FLAG_FLICKER_OFF;
+    } else if ((this->mRec->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::FLICKER) && this->mFlickerTimer <= 0.0f) {
+        this->mFlickerTimer = RandomFloat(this->mRec->m_minFlickerOffDuration, this->mRec->m_maxFlickerOffDuration);
+        this->mFlags |= RUNTIME_FLAGS::FLAG_FLICKER_OFF;
     }
 
     const SpellChainEffectsRec* chainEffects = this->mRec;
 
     if (chainEffects->m_texCoordScale != 0.0f) {
-        this->m_texOffset = fmodf(chainEffects->m_texCoordScale * elapsed + this->m_texOffset, 1.0f);
+        this->mTexOffset = fmodf(chainEffects->m_texCoordScale * elapsed + this->mTexOffset, 1.0f);
     } else {
-        this->m_texOffset = 0.0f;
+        this->mTexOffset = 0.0f;
     }
 
-    float dx = this->m_dstPos.x - this->m_srcPos.x;
-    float dy = this->m_dstPos.y - this->m_srcPos.y;
-    float dz = this->m_dstPos.z - this->m_srcPos.z;
+    float dx = this->mDstPos.x - this->mSrcPos.x;
+    float dy = this->mDstPos.y - this->mSrcPos.y;
+    float dz = this->mDstPos.z - this->mSrcPos.z;
     float length = sqrt(dz * dz + dy * dy + dx * dx);
 
     if (length > 10000.0f) {
@@ -1074,41 +1074,41 @@ void CLightning::Update(float elapsed) {
     float radius = chainEffects->m_noiseScale * length + chainEffects->m_jointOffsetRadius;
     this->UpdateJointCount(length, radius);
 
-    uint32_t vertexCount = 2 * this->m_joints.Count();
+    uint32_t vertexCount = 2 * this->mJoints.Count();
     float texStep = 1.0f / static_cast<float>(vertexCount - 2);
 
-    if (vertexCount != this->m_texCoords.Count()) {
-        this->m_positions.SetCount(vertexCount);
-        this->m_texCoords.SetCount(vertexCount);
-        this->m_colors.SetCount(vertexCount);
-        this->m_indices.SetCount(vertexCount);
+    if (vertexCount != this->mTexCoords.Count()) {
+        this->mPositions.SetCount(vertexCount);
+        this->mTexCoords.SetCount(vertexCount);
+        this->mColors.SetCount(vertexCount);
+        this->mIndices.SetCount(vertexCount);
 
         for (uint32_t i = 0; i < vertexCount; i += 2) {
             float u = static_cast<float>(i) * texStep;
-            this->m_texCoords.m_data[i].x = u;
-            this->m_texCoords.m_data[i].y = 0.0f;
-            this->m_texCoords.m_data[i + 1].x = u;
-            this->m_texCoords.m_data[i + 1].y = 1.0f;
-            this->m_colors.m_data[i] = this->m_color;
-            this->m_colors.m_data[i + 1] = this->m_color;
-            this->m_indices.m_data[i] = i;
-            this->m_indices.m_data[i + 1] = i + 1;
+            this->mTexCoords.m_data[i].x = u;
+            this->mTexCoords.m_data[i].y = 0.0f;
+            this->mTexCoords.m_data[i + 1].x = u;
+            this->mTexCoords.m_data[i + 1].y = 1.0f;
+            this->mColors.m_data[i] = this->mColor;
+            this->mColors.m_data[i + 1] = this->mColor;
+            this->mIndices.m_data[i] = i;
+            this->mIndices.m_data[i + 1] = i + 1;
         }
 
-        this->m_texCoords.m_data[1].x = 0.0f;
-        this->m_texCoords.m_data[1].y = 0.5f;
-        this->m_texCoords.m_data[0].x = 0.0f;
-        this->m_texCoords.m_data[0].y = 0.5f;
-        this->m_texCoords.m_data[vertexCount - 1].x = 1.0f;
-        this->m_texCoords.m_data[vertexCount - 1].y = 0.5f;
-        this->m_texCoords.m_data[vertexCount - 2].x = 1.0f;
-        this->m_texCoords.m_data[vertexCount - 2].y = 0.5f;
+        this->mTexCoords.m_data[1].x = 0.0f;
+        this->mTexCoords.m_data[1].y = 0.5f;
+        this->mTexCoords.m_data[0].x = 0.0f;
+        this->mTexCoords.m_data[0].y = 0.5f;
+        this->mTexCoords.m_data[vertexCount - 1].x = 1.0f;
+        this->mTexCoords.m_data[vertexCount - 1].y = 0.5f;
+        this->mTexCoords.m_data[vertexCount - 2].x = 1.0f;
+        this->mTexCoords.m_data[vertexCount - 2].y = 0.5f;
     }
 
-    int32_t jointCount = this->m_joints.Count();
+    int32_t jointCount = this->mJoints.Count();
 
     for (int32_t i = 1; i < jointCount; i++) {
-        LightningJoint& joint = this->m_joints.m_data[i];
+        LightningJoint& joint = this->mJoints.m_data[i];
         joint.m_jumpTimer -= elapsed;
 
         if ((this->mRec->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::JOINT_JUMP) && joint.m_jumpTimer < 0.0f) {
@@ -1121,29 +1121,29 @@ void CLightning::Update(float elapsed) {
     }
 
     chainEffects = this->mRec;
-    this->m_waveAngle = this->m_waveSpin * elapsed + this->m_waveAngle;
-    this->m_wavePhase = this->m_wavePhase - chainEffects->m_waveSpeed * elapsed;
-    this->m_arcAngle = this->m_arcSpin * elapsed + this->m_arcAngle;
+    this->mWaveAngle = this->mWaveSpin * elapsed + this->mWaveAngle;
+    this->mWavePhase = this->mWavePhase - chainEffects->m_waveSpeed * elapsed;
+    this->mArcAngle = this->mArcSpin * elapsed + this->mArcAngle;
 
     if (!(chainEffects->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::PULSE)) {
         return;
     }
 
-    this->m_pulsePos = chainEffects->m_pulseSpeed * elapsed + this->m_pulsePos;
+    this->mPulsePos = chainEffects->m_pulseSpeed * elapsed + this->mPulsePos;
 
-    if (!(this->m_flags & RUNTIME_FLAGS::FLAG_INITIAL_PULSE_WRAP) && !(chainEffects->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::LOOP_PULSE)) {
+    if (!(this->mFlags & RUNTIME_FLAGS::FLAG_INITIAL_PULSE_WRAP) && !(chainEffects->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::LOOP_PULSE)) {
         return;
     }
 
     float pulseLength = chainEffects->m_pulseFadeLength + chainEffects->m_pulseFadeLength + chainEffects->m_pulseOnLength;
 
-    if (this->m_pulsePos - pulseLength >= length) {
+    if (this->mPulsePos - pulseLength >= length) {
         this->Reset();
-        this->m_flags &= ~RUNTIME_FLAGS::FLAG_INITIAL_PULSE_WRAP;
-    } else if (this->m_pulsePos < 0.0f) {
+        this->mFlags &= ~RUNTIME_FLAGS::FLAG_INITIAL_PULSE_WRAP;
+    } else if (this->mPulsePos < 0.0f) {
         this->Reset();
-        this->m_flags &= ~RUNTIME_FLAGS::FLAG_INITIAL_PULSE_WRAP;
-        this->m_pulsePos = pulseLength + length;
+        this->mFlags &= ~RUNTIME_FLAGS::FLAG_INITIAL_PULSE_WRAP;
+        this->mPulsePos = pulseLength + length;
     }
 }
 

@@ -75,42 +75,42 @@ void CWorldParam::SetDefaults(OPTION_PAGE page) {
     char value[32];
 
     if (CWorldParam::cvar_farClip) {
-        SStrPrintf(value, sizeof(value), "%f", defaults->m_farClip);
+        SStrPrintf(value, sizeof(value), "%f", defaults->farClip);
         CWorldParam::cvar_farClip->Set(value, true, false, false, true);
     }
 
     if (CWorldParam::cvar_shadowLevel) {
-        SStrPrintf(value, sizeof(value), "%d", defaults->m_terrainShadowLOD);
+        SStrPrintf(value, sizeof(value), "%d", defaults->terrainShadowLOD);
         CWorldParam::cvar_shadowLevel->Set(value, true, false, false, true);
     }
 
     if (CWorldParam::cvar_maxLights) {
-        SStrPrintf(value, sizeof(value), "%d", defaults->m_numLights);
+        SStrPrintf(value, sizeof(value), "%d", defaults->numLights);
         CWorldParam::cvar_maxLights->Set(value, true, false, false, true);
     }
 
     if (CWorldParam::cvar_specular) {
-        SStrPrintf(value, sizeof(value), defaults->m_specular ? "1" : "0");
+        SStrPrintf(value, sizeof(value), defaults->specular ? "1" : "0");
         CWorldParam::cvar_specular->Set(value, true, false, false, true);
     }
 
     if (CWorldParam::cvar_waterLOD) {
-        SStrPrintf(value, sizeof(value), "%d", defaults->m_waterLOD);
+        SStrPrintf(value, sizeof(value), "%d", defaults->waterLOD);
         CWorldParam::cvar_waterLOD->Set(value, true, false, false, true);
     }
 
     if (CWorldParam::cvar_particleDensity) {
-        SStrPrintf(value, sizeof(value), "%f", defaults->m_particleDensity);
+        SStrPrintf(value, sizeof(value), "%f", defaults->particleDensity);
         CWorldParam::cvar_particleDensity->Set(value, true, false, false, true);
     }
 
     if (CWorldParam::cvar_baseMip) {
-        SStrPrintf(value, sizeof(value), "%d", defaults->m_baseMipLevel);
+        SStrPrintf(value, sizeof(value), "%d", defaults->baseMipLevel);
         CWorldParam::cvar_baseMip->Set(value, true, false, false, true);
     }
 
     if (CWorldParam::cvar_groundEffectDensity) {
-        SStrPrintf(value, sizeof(value), "%d", defaults->m_detailDoodadDensity);
+        SStrPrintf(value, sizeof(value), "%d", defaults->detailDoodadDensity);
         CWorldParam::cvar_groundEffectDensity->Set(value, true, false, false, true);
     }
 

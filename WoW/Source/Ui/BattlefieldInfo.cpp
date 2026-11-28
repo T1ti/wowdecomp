@@ -259,7 +259,7 @@ WOWGUID CGBattlefieldInfo::GetArenaOpponentPet(uint32_t index) {
 
     if (unit) {
         CGUnitData* data = unit->m_unit;
-        return data->m_unitFieldCharm ? data->m_unitFieldCharm : data->m_unitFieldSummon;
+        return data->unitFieldCharm ? data->unitFieldCharm : data->unitFieldSummon;
     }
 
     return CGBattlefieldInfo::m_arenaOpponentPets[index][0];
@@ -385,7 +385,7 @@ void CGBattlefieldInfo::OnArenaUnitDestroyed(const WOWGUID& guid) {
             CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(opponent, TYPE_UNIT, __FILE__, __LINE__));
 
             if (unit) {
-                const WOWGUID& pet = unit->m_unit->m_unitFieldCharm.m_guid ? unit->m_unit->m_unitFieldCharm : unit->m_unit->m_unitFieldSummon;
+                const WOWGUID& pet = unit->m_unit->unitFieldCharm.m_guid ? unit->m_unit->unitFieldCharm : unit->m_unit->unitFieldSummon;
 
                 if (pet == guid) {
                     SStrPrintf(token, sizeof(token), "arenapet%d", i + 1);
@@ -1534,7 +1534,7 @@ void CGBattlefieldInfo::OnArenaUnitOutOfRange(const WOWGUID& guid) {
 
             if (unit) {
                 CGUnitData* data = unit->m_unit;
-                const WOWGUID& pet = data->m_unitFieldCharm ? data->m_unitFieldCharm : data->m_unitFieldSummon;
+                const WOWGUID& pet = data->unitFieldCharm ? data->unitFieldCharm : data->unitFieldSummon;
 
                 if (pet == guid) {
                     SStrPrintf(token, sizeof(token), "arenapet%d", i + 1);
@@ -1800,10 +1800,10 @@ void CGBattlefieldInfo::RequestBattlegroundInstanceInfo(uint32_t index) {
     msg.Put(static_cast<uint8_t>(1));
     uint8_t flag;
 
-    if (player->m_unit->m_unitFieldLevel >= player->m_player->m_playerFieldMaxLevel) {
+    if (player->m_unit->unitFieldLevel >= player->m_player->m_playerFieldMaxLevel) {
         flag = 0;
     } else {
-        flag = (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_NO_XP_GAIN) != 0;
+        flag = (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_NO_XP_GAIN) != 0;
     }
 
     msg.Put(flag);

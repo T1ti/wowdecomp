@@ -141,15 +141,15 @@ int32_t CCharacterCreation::Idle(const void* data, void* param) {
 // VERIFY: 95595a1c manual
 // OFFSET: 0x004DFF10
 void CCharacterCreation::GetRandomRaceAndSex(ComponentData* data) {
-    data->m_preferences.m_sexID = CRandom::dice_(2, g_rndSeed);
+    data->preferences.m_sexID = CRandom::dice_(2, g_rndSeed);
 
     ChrRacesRec* raceRec;
 
     do {
         uint32_t count = CCharacterCreation::m_races.Count();
         uint32_t index = count > 0 ? CRandom::dice_(count, g_rndSeed) : 0;
-        data->m_preferences.m_raceID = CCharacterCreation::m_races.m_data[index];
-        raceRec = g_chrRacesDB.GetRecord(data->m_preferences.m_raceID);
+        data->preferences.m_raceID = CCharacterCreation::m_races.m_data[index];
+        raceRec = g_chrRacesDB.GetRecord(data->preferences.m_raceID);
     } while (raceRec->m_requiredExpansion > ClientServices::Connection()->m_accountExpansion);
 }
 
@@ -240,7 +240,7 @@ void CCharacterCreation::CycleCharCustomization(CHAR_CUSTOMIZATION_TYPE type, in
                 CCharacterCreation::m_character->SetPrevSkin(COMPONENT_CONTEXT_0);
             }
 
-            CCharacterCreation::m_prevSkinIndex = CCharacterCreation::m_character->m_data.m_preferences.m_skinID;
+            CCharacterCreation::m_prevSkinIndex = CCharacterCreation::m_character->m_data.preferences.m_skinID;
             CGlueLoading::StartLoad(CCharacterCreation::m_character, 1);
             return;
         }
@@ -307,14 +307,14 @@ void CCharacterCreation::CreateCharacter(const char* name) {
             return;
         }
 
-        guid = display->m_characterInfo.m_guid;
+        guid = display->m_characterInfo.guid;
 
         if (name) {
-            if (!SStrCmpI(display->m_characterInfo.m_name, name, STORM_MAX_STR)) {
+            if (!SStrCmpI(display->m_characterInfo.name, name, STORM_MAX_STR)) {
                 validate = false;
             }
         } else {
-            name = display->m_characterInfo.m_name;
+            name = display->m_characterInfo.name;
         }
     }
 
@@ -328,19 +328,19 @@ void CCharacterCreation::CreateCharacter(const char* name) {
     }
 
     CHARACTER_CREATE_INFO info;
-    SStrCopy(info.m_name, name, sizeof(info.m_name));
-    info.m_raceID = static_cast<uint8_t>(CCharacterCreation::m_character->m_data.m_preferences.m_raceID);
-    info.m_classID = static_cast<uint8_t>(CCharacterCreation::m_selectedClassID);
-    info.m_sexID = static_cast<uint8_t>(CCharacterCreation::m_character->m_data.m_preferences.m_sexID);
-    info.m_skinID = static_cast<uint8_t>(CCharacterCreation::m_character->m_data.m_preferences.m_skinID);
-    info.m_hairColorID = static_cast<uint8_t>(CCharacterCreation::m_character->m_data.m_preferences.m_hairColorId);
-    info.m_hairStyleID = static_cast<uint8_t>(CCharacterCreation::m_character->m_data.m_preferences.m_hairStyleId);
-    info.m_facialHairStyleID = static_cast<uint8_t>(CCharacterCreation::m_character->m_data.m_preferences.m_facialHairId);
-    info.m_faceID = static_cast<uint8_t>(CCharacterCreation::m_character->m_data.m_preferences.m_faceId);
-    info.m_outfitID = 0;
+    SStrCopy(info.name, name, sizeof(info.name));
+    info.raceID = static_cast<uint8_t>(CCharacterCreation::m_character->m_data.preferences.m_raceID);
+    info.classID = static_cast<uint8_t>(CCharacterCreation::m_selectedClassID);
+    info.sexID = static_cast<uint8_t>(CCharacterCreation::m_character->m_data.preferences.m_sexID);
+    info.skinID = static_cast<uint8_t>(CCharacterCreation::m_character->m_data.preferences.m_skinID);
+    info.hairColorID = static_cast<uint8_t>(CCharacterCreation::m_character->m_data.preferences.m_hairColorId);
+    info.hairStyleID = static_cast<uint8_t>(CCharacterCreation::m_character->m_data.preferences.m_hairStyleId);
+    info.facialHairStyleID = static_cast<uint8_t>(CCharacterCreation::m_character->m_data.preferences.m_facialHairId);
+    info.faceID = static_cast<uint8_t>(CCharacterCreation::m_character->m_data.preferences.m_faceId);
+    info.outfitID = 0;
 
     if (guid && display) {
-        uint32_t flags = display->m_characterInfo.m_customizeFlags;
+        uint32_t flags = display->m_characterInfo.customizeFlags;
 
         if (flags & CHARACTER_INFO::CUSTOMIZE_FLAG_RACE_CHANGE) {
             CGlueMgr::RaceChange(guid, &info);
@@ -364,7 +364,7 @@ int32_t CCharacterCreation::GetExistingRaceIndex() {
     }
 
     for (uint32_t i = 0; i < CCharacterCreation::m_races.Count(); i++) {
-        if (CCharacterCreation::m_races.m_data[i] == display->m_characterInfo.m_raceID) {
+        if (CCharacterCreation::m_races.m_data[i] == display->m_characterInfo.raceID) {
             return i;
         }
     }
@@ -384,7 +384,7 @@ int32_t CCharacterCreation::GetExistingClassIndex() {
     for (int32_t i = 0; i < g_chrClassesDB.GetNumRecords(); i++) {
         ChrClassesRec* rec = i >= 0 && i < g_chrClassesDB.GetNumRecords() ? &g_chrClassesDB.m_records[i] : nullptr;
 
-        if (rec->m_id == display->m_characterInfo.m_classID) {
+        if (rec->m_id == display->m_characterInfo.classID) {
             return i;
         }
     }
@@ -422,14 +422,14 @@ void CCharacterCreation::Dress() {
 
         if (display) {
             for (uint32_t slot = 0; slot < NUM_INVENTORY_SLOTS; slot++) {
-                int32_t displayID = display->m_characterInfo.m_inventoryItemDisplayID[slot];
-                int32_t itemVisual = display->m_characterInfo.m_inventoryItemVisualID[slot];
+                int32_t displayID = display->m_characterInfo.inventoryItemDisplayID[slot];
+                int32_t itemVisual = display->m_characterInfo.inventoryItemVisualID[slot];
 
                 if (!displayID) {
                     continue;
                 }
 
-                if (display->m_characterInfo.m_classID == CLASS_HUNTER) {
+                if (display->m_characterInfo.classID == CLASS_HUNTER) {
                     if (slot == INVSLOT_MAINHAND || slot == INVSLOT_OFFHAND) {
                         continue;
                     }
@@ -437,7 +437,7 @@ void CCharacterCreation::Dress() {
                     continue;
                 }
 
-                if (slot == INVSLOT_HEAD || ((display->m_characterInfo.m_flags & CharEnumFlags::CHARACTER_FLAG_HIDE_CLOAK) && slot == INVSLOT_BACK)) {
+                if (slot == INVSLOT_HEAD || ((display->m_characterInfo.flags & CharEnumFlags::CHARACTER_FLAG_HIDE_CLOAK) && slot == INVSLOT_BACK)) {
                     continue;
                 }
 
@@ -448,7 +448,7 @@ void CCharacterCreation::Dress() {
                 if (slot != INVSLOT_MAINHAND && slot != INVSLOT_OFFHAND && slot != INVSLOT_RANGED) {
                     CCharacterCreation::m_character->AddItemBySlot(static_cast<INVENTORY_SLOTS>(slot), displayID, visual);
                 } else if (found) {
-                    CCharacterComponent::AddHandItem(CCharacterCreation::m_character->m_data.model2, &itemRec, static_cast<INVENTORY_SLOTS>(slot), SHEATHE_NONE, false, display->m_characterInfo.m_inventoryItemType[slot] == INVTYPE_SHIELD, false, visual);
+                    CCharacterComponent::AddHandItem(CCharacterCreation::m_character->m_data.model2, &itemRec, static_cast<INVENTORY_SLOTS>(slot), SHEATHE_NONE, false, display->m_characterInfo.inventoryItemType[slot] == INVTYPE_SHIELD, false, visual);
                 }
 
                 if (slot == INVSLOT_TABARD && found && (itemRec.m_flags & ItemDisplayInfoRec::DISPLAY_FLAGS::GUILD_TABARD)) {
@@ -458,7 +458,7 @@ void CCharacterCreation::Dress() {
                     int32_t borderColor;
                     int32_t background;
 
-                    if (GuildGetGuildTabard(display->m_characterInfo.m_guid, display->m_characterInfo.m_guildID, nullptr, nullptr, emblemStyle, emblemColor, borderStyle, borderColor, background)) {
+                    if (GuildGetGuildTabard(display->m_characterInfo.guid, display->m_characterInfo.guildID, nullptr, nullptr, emblemStyle, emblemColor, borderStyle, borderColor, background)) {
                         CCharacterCreation::m_character->ApplyGuildColor(emblemStyle, emblemColor, borderStyle, borderColor, background);
                     }
                 }
@@ -480,7 +480,7 @@ void CCharacterCreation::Dress() {
     for (int32_t i = 0; i < g_charStartOutfitDB.GetNumRecords(); i++) {
         CharStartOutfitRec* outfit = i >= 0 && i < g_charStartOutfitDB.GetNumRecords() ? &g_charStartOutfitDB.m_records[i] : nullptr;
 
-        if (static_cast<uint8_t>(outfit->m_raceID) != CCharacterCreation::m_character->m_data.m_preferences.m_raceID || static_cast<uint8_t>(outfit->m_classID) != CCharacterCreation::m_selectedClassID || static_cast<uint8_t>(outfit->m_sexID) != CCharacterCreation::m_character->m_data.m_preferences.m_sexID) {
+        if (static_cast<uint8_t>(outfit->m_raceID) != CCharacterCreation::m_character->m_data.preferences.m_raceID || static_cast<uint8_t>(outfit->m_classID) != CCharacterCreation::m_selectedClassID || static_cast<uint8_t>(outfit->m_sexID) != CCharacterCreation::m_character->m_data.preferences.m_sexID) {
             continue;
         }
 
@@ -548,7 +548,7 @@ void CCharacterCreation::Dress() {
 // VERIFY: 6d456576 auto
 // OFFSET: 0x004E13A0
 void CCharacterCreation::InitCharacterComponents(ComponentData* data, bool randomize) {
-    CreatureModelDataRec* modelRec = GetModelDataRec(data->m_preferences.m_raceID, data->m_preferences.m_sexID);
+    CreatureModelDataRec* modelRec = GetModelDataRec(data->preferences.m_raceID, data->preferences.m_sexID);
 
     if (!modelRec || !*modelRec->m_modelName) {
         return;
@@ -573,7 +573,7 @@ void CCharacterCreation::InitCharacterComponents(ComponentData* data, bool rando
     data->model2->m_lightingCallback = &CCharacterSelection::GenericLightingCallback;
     data->model2->m_lightingArg = CCharacterCreation::m_charCustomizeFrame->m_lightArray2;
     data->model2->SetBoneSequence(M2_KEY_BONE_NONE, ANIM_STAND, 0, 0, 1.0f, 1, 1);
-    data->m_flags |= ComponentData::DATA_FLAGS::HIGH_RESOLUTION;
+    data->flags |= ComponentData::DATA_FLAGS::HIGH_RESOLUTION;
 
     CCharacterCreation::m_character->Init(data, nullptr);
 
@@ -585,11 +585,11 @@ void CCharacterCreation::InitCharacterComponents(ComponentData* data, bool rando
         CCharacterCreation::m_character->SetRandomFacialFeature(COMPONENT_CONTEXT_0);
     }
 
-    CCharacterCreation::m_prevSkinIndex = CCharacterCreation::m_character->m_data.m_preferences.m_skinID;
-    CCharacterCreation::m_prevFaceIndex = CCharacterCreation::m_character->m_data.m_preferences.m_faceId;
-    CCharacterCreation::m_prevHairColorIndex = CCharacterCreation::m_character->m_data.m_preferences.m_hairColorId;
-    CCharacterCreation::m_prevHairStyleIndex = CCharacterCreation::m_character->m_data.m_preferences.m_hairStyleId;
-    CCharacterCreation::m_prevFacialHairIndex = CCharacterCreation::m_character->m_data.m_preferences.m_facialHairId;
+    CCharacterCreation::m_prevSkinIndex = CCharacterCreation::m_character->m_data.preferences.m_skinID;
+    CCharacterCreation::m_prevFaceIndex = CCharacterCreation::m_character->m_data.preferences.m_faceId;
+    CCharacterCreation::m_prevHairColorIndex = CCharacterCreation::m_character->m_data.preferences.m_hairColorId;
+    CCharacterCreation::m_prevHairStyleIndex = CCharacterCreation::m_character->m_data.preferences.m_hairStyleId;
+    CCharacterCreation::m_prevFacialHairIndex = CCharacterCreation::m_character->m_data.preferences.m_facialHairId;
 
     CCharacterCreation::SetCharacterFacing(CCharacterCreation::m_charFacing);
     CCharacterCreation::Dress();
@@ -603,37 +603,37 @@ void CCharacterCreation::InitCharacterComponents(ComponentData* data, bool rando
 // VERIFY: 68a365e1 manual
 // OFFSET: 0x004E1540
 void CCharacterCreation::SetSelectedSex(uint32_t sexID) {
-    if (sexID >= UNITSEX_LAST || sexID == CCharacterCreation::m_character->m_data.m_preferences.m_sexID) {
+    if (sexID >= UNITSEX_LAST || sexID == CCharacterCreation::m_character->m_data.preferences.m_sexID) {
         return;
     }
 
-    CharacterPreferences* preferences = CCharacterCreation::m_charPreferences[CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex]][CCharacterCreation::m_character->m_data.m_preferences.m_sexID];
+    CharacterPreferences* preferences = CCharacterCreation::m_charPreferences[CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex]][CCharacterCreation::m_character->m_data.preferences.m_sexID];
 
     if (!preferences) {
         preferences = static_cast<CharacterPreferences*>(SMemAlloc(sizeof(CharacterPreferences), __FILE__, __LINE__, 0));
-        CCharacterCreation::m_charPreferences[CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex]][CCharacterCreation::m_character->m_data.m_preferences.m_sexID] = preferences;
+        CCharacterCreation::m_charPreferences[CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex]][CCharacterCreation::m_character->m_data.preferences.m_sexID] = preferences;
     }
 
     CCharacterCreation::m_character->GetPreferences(preferences);
 
     ComponentData data;
     int32_t classID = CCharacterCreation::m_selectedClassID;
-    data.m_preferences.m_raceID = CCharacterCreation::m_character->m_data.m_preferences.m_raceID;
-    data.m_preferences.m_sexID = sexID;
-    data.m_preferences.m_classId = classID;
+    data.preferences.m_raceID = CCharacterCreation::m_character->m_data.preferences.m_raceID;
+    data.preferences.m_sexID = sexID;
+    data.preferences.m_classId = classID;
 
     if (CCharacterCreation::m_existingCharacterIndex >= 0) {
         CharacterSelectionDisplay* display = CCharacterSelection::GetCharacterDisplay(CCharacterCreation::m_existingCharacterIndex);
 
-        if (display && display->m_characterInfo.m_sexID == sexID && (display->m_characterInfo.m_customizeFlags & CHARACTER_INFO::CUSTOMIZE_FLAG_APPEARANCE)) {
-            data.m_preferences.m_raceID = display->m_characterInfo.m_raceID;
-            data.m_preferences.m_sexID = display->m_characterInfo.m_sexID;
-            data.m_preferences.m_classId = display->m_characterInfo.m_classID;
-            data.m_preferences.m_skinID = display->m_characterInfo.m_skinColorID;
-            data.m_preferences.m_hairStyleId = display->m_characterInfo.m_hairStyleID;
-            data.m_preferences.m_hairColorId = display->m_characterInfo.m_hairColorID;
-            data.m_preferences.m_facialHairId = display->m_characterInfo.m_facialHairStyleID;
-            data.m_preferences.m_faceId = display->m_characterInfo.m_faceID;
+        if (display && display->m_characterInfo.sexID == sexID && (display->m_characterInfo.customizeFlags & CHARACTER_INFO::CUSTOMIZE_FLAG_APPEARANCE)) {
+            data.preferences.m_raceID = display->m_characterInfo.raceID;
+            data.preferences.m_sexID = display->m_characterInfo.sexID;
+            data.preferences.m_classId = display->m_characterInfo.classID;
+            data.preferences.m_skinID = display->m_characterInfo.skinColorID;
+            data.preferences.m_hairStyleId = display->m_characterInfo.hairStyleID;
+            data.preferences.m_hairColorId = display->m_characterInfo.hairColorID;
+            data.preferences.m_facialHairId = display->m_characterInfo.facialHairStyleID;
+            data.preferences.m_faceId = display->m_characterInfo.faceID;
             CCharacterCreation::InitCharacterComponents(&data, false);
 
             CCharacterCreation::m_nameGen.LoadNames(CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex], sexID);
@@ -648,13 +648,13 @@ void CCharacterCreation::SetSelectedSex(uint32_t sexID) {
 
     if (saved) {
         data.SetPreferences(saved);
-        data.m_preferences.m_classId = classID;
+        data.preferences.m_classId = classID;
         CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_0);
         CCharacterCreation::InitCharacterComponents(&data, false);
     } else {
-        data.m_preferences.m_raceID = CCharacterCreation::m_character->m_data.m_preferences.m_raceID;
-        data.m_preferences.m_sexID = sexID;
-        data.m_preferences.m_classId = classID;
+        data.preferences.m_raceID = CCharacterCreation::m_character->m_data.preferences.m_raceID;
+        data.preferences.m_sexID = sexID;
+        data.preferences.m_classId = classID;
         CCharacterCreation::InitCharacterComponents(&data, true);
     }
 
@@ -672,14 +672,14 @@ void CCharacterCreation::SetSelectedClass(int32_t classID) {
     CCharacterCreation::m_selectedClassID = classID;
 
     ComponentData data;
-    data.m_preferences.m_raceID = CCharacterCreation::m_character->m_data.m_preferences.m_raceID;
-    data.m_preferences.m_sexID = CCharacterCreation::m_character->m_data.m_preferences.m_sexID;
-    data.m_preferences.m_classId = classID;
-    data.m_preferences.m_skinID = CCharacterCreation::m_character->m_data.m_preferences.m_skinID;
-    data.m_preferences.m_hairStyleId = CCharacterCreation::m_character->m_data.m_preferences.m_hairStyleId;
-    data.m_preferences.m_hairColorId = CCharacterCreation::m_character->m_data.m_preferences.m_hairColorId;
-    data.m_preferences.m_facialHairId = CCharacterCreation::m_character->m_data.m_preferences.m_facialHairId;
-    data.m_preferences.m_faceId = CCharacterCreation::m_character->m_data.m_preferences.m_faceId;
+    data.preferences.m_raceID = CCharacterCreation::m_character->m_data.preferences.m_raceID;
+    data.preferences.m_sexID = CCharacterCreation::m_character->m_data.preferences.m_sexID;
+    data.preferences.m_classId = classID;
+    data.preferences.m_skinID = CCharacterCreation::m_character->m_data.preferences.m_skinID;
+    data.preferences.m_hairStyleId = CCharacterCreation::m_character->m_data.preferences.m_hairStyleId;
+    data.preferences.m_hairColorId = CCharacterCreation::m_character->m_data.preferences.m_hairColorId;
+    data.preferences.m_facialHairId = CCharacterCreation::m_character->m_data.preferences.m_facialHairId;
+    data.preferences.m_faceId = CCharacterCreation::m_character->m_data.preferences.m_faceId;
     CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_0);
     CCharacterCreation::InitCharacterComponents(&data, false);
     CCharacterCreation::Dress();
@@ -695,11 +695,11 @@ void CCharacterCreation::RandomizeCharCustomization() {
     CCharacterCreation::m_character->SetRandomHairStyle(COMPONENT_CONTEXT_0);
     CCharacterCreation::m_character->SetRandomFacialFeature(COMPONENT_CONTEXT_0);
 
-    CCharacterCreation::m_prevSkinIndex = CCharacterCreation::m_character->m_data.m_preferences.m_skinID;
-    CCharacterCreation::m_prevFaceIndex = CCharacterCreation::m_character->m_data.m_preferences.m_faceId;
-    CCharacterCreation::m_prevHairColorIndex = CCharacterCreation::m_character->m_data.m_preferences.m_hairColorId;
-    CCharacterCreation::m_prevHairStyleIndex = CCharacterCreation::m_character->m_data.m_preferences.m_hairStyleId;
-    CCharacterCreation::m_prevFacialHairIndex = CCharacterCreation::m_character->m_data.m_preferences.m_facialHairId;
+    CCharacterCreation::m_prevSkinIndex = CCharacterCreation::m_character->m_data.preferences.m_skinID;
+    CCharacterCreation::m_prevFaceIndex = CCharacterCreation::m_character->m_data.preferences.m_faceId;
+    CCharacterCreation::m_prevHairColorIndex = CCharacterCreation::m_character->m_data.preferences.m_hairColorId;
+    CCharacterCreation::m_prevHairStyleIndex = CCharacterCreation::m_character->m_data.preferences.m_hairStyleId;
+    CCharacterCreation::m_prevFacialHairIndex = CCharacterCreation::m_character->m_data.preferences.m_facialHairId;
 
     CCharacterCreation::Dress();
     CGlueLoading::StartLoad(CCharacterCreation::m_character, 1);
@@ -746,21 +746,21 @@ void CCharacterCreation::ResetCharCustomizeInfo() {
 
     ComponentData data;
     CCharacterCreation::GetRandomRaceAndSex(&data);
-    CCharacterCreation::CalcClasses(data.m_preferences.m_raceID);
+    CCharacterCreation::CalcClasses(data.preferences.m_raceID);
     CCharacterCreation::InitCharacterComponents(&data, true);
     CCharacterCreation::SetSelectedClass(CCharacterCreation::GetRandomClassID());
-    data.m_preferences.m_classId = CCharacterCreation::m_selectedClassID;
+    data.preferences.m_classId = CCharacterCreation::m_selectedClassID;
 
     CCharacterCreation::m_raceIndex = -1;
 
     for (uint32_t i = 0; i < CCharacterCreation::m_races.Count(); i++) {
-        if (CCharacterCreation::m_races.m_data[i] == static_cast<int32_t>(CCharacterCreation::m_character->m_data.m_preferences.m_raceID)) {
+        if (CCharacterCreation::m_races.m_data[i] == static_cast<int32_t>(CCharacterCreation::m_character->m_data.preferences.m_raceID)) {
             CCharacterCreation::m_raceIndex = i;
             break;
         }
     }
 
-    CCharacterCreation::m_nameGen.LoadNames(CCharacterCreation::m_character->m_data.m_preferences.m_raceID, CCharacterCreation::m_character->m_data.m_preferences.m_sexID);
+    CCharacterCreation::m_nameGen.LoadNames(CCharacterCreation::m_character->m_data.preferences.m_raceID, CCharacterCreation::m_character->m_data.preferences.m_sexID);
     CGlueLoading::StartLoad(CCharacterCreation::m_character, 1);
 }
 
@@ -771,11 +771,11 @@ void CCharacterCreation::SetSelectedRace(uint32_t raceIndex) {
         return;
     }
 
-    CharacterPreferences* preferences = CCharacterCreation::m_charPreferences[CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex]][CCharacterCreation::m_character->m_data.m_preferences.m_sexID];
+    CharacterPreferences* preferences = CCharacterCreation::m_charPreferences[CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex]][CCharacterCreation::m_character->m_data.preferences.m_sexID];
 
     if (!preferences) {
         preferences = static_cast<CharacterPreferences*>(SMemAlloc(sizeof(CharacterPreferences), __FILE__, __LINE__, 0));
-        CCharacterCreation::m_charPreferences[CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex]][CCharacterCreation::m_character->m_data.m_preferences.m_sexID] = preferences;
+        CCharacterCreation::m_charPreferences[CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex]][CCharacterCreation::m_character->m_data.preferences.m_sexID] = preferences;
     }
 
     CCharacterCreation::m_character->GetPreferences(preferences);
@@ -788,49 +788,49 @@ void CCharacterCreation::SetSelectedRace(uint32_t raceIndex) {
         display = CCharacterSelection::GetCharacterDisplay(CCharacterCreation::m_existingCharacterIndex);
     }
 
-    if (display && display->m_characterInfo.m_raceID == CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex] && (display->m_characterInfo.m_customizeFlags & CHARACTER_INFO::CUSTOMIZE_RACE_OR_FACTION_MASK)) {
-        data.m_preferences.m_raceID = display->m_characterInfo.m_raceID;
-        data.m_preferences.m_sexID = display->m_characterInfo.m_sexID;
-        data.m_preferences.m_classId = display->m_characterInfo.m_classID;
-        data.m_preferences.m_skinID = display->m_characterInfo.m_skinColorID;
-        data.m_preferences.m_hairStyleId = display->m_characterInfo.m_hairStyleID;
-        data.m_preferences.m_hairColorId = display->m_characterInfo.m_hairColorID;
-        data.m_preferences.m_facialHairId = display->m_characterInfo.m_facialHairStyleID;
-        data.m_preferences.m_faceId = display->m_characterInfo.m_faceID;
+    if (display && display->m_characterInfo.raceID == CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex] && (display->m_characterInfo.customizeFlags & CHARACTER_INFO::CUSTOMIZE_RACE_OR_FACTION_MASK)) {
+        data.preferences.m_raceID = display->m_characterInfo.raceID;
+        data.preferences.m_sexID = display->m_characterInfo.sexID;
+        data.preferences.m_classId = display->m_characterInfo.classID;
+        data.preferences.m_skinID = display->m_characterInfo.skinColorID;
+        data.preferences.m_hairStyleId = display->m_characterInfo.hairStyleID;
+        data.preferences.m_hairColorId = display->m_characterInfo.hairColorID;
+        data.preferences.m_facialHairId = display->m_characterInfo.facialHairStyleID;
+        data.preferences.m_faceId = display->m_characterInfo.faceID;
         CCharacterCreation::InitCharacterComponents(&data, false);
-        CCharacterCreation::SetSelectedSex(display->m_characterInfo.m_sexID);
+        CCharacterCreation::SetSelectedSex(display->m_characterInfo.sexID);
     } else {
-        CharacterPreferences* saved = CCharacterCreation::m_charPreferences[CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex]][CCharacterCreation::m_character->m_data.m_preferences.m_sexID];
+        CharacterPreferences* saved = CCharacterCreation::m_charPreferences[CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex]][CCharacterCreation::m_character->m_data.preferences.m_sexID];
 
         if (saved) {
             data.SetPreferences(saved);
-            CCharacterCreation::CalcClasses(data.m_preferences.m_raceID);
+            CCharacterCreation::CalcClasses(data.preferences.m_raceID);
 
             int32_t classID = CCharacterCreation::m_selectedClassID;
 
-            if (!IsRaceClassValid(data.m_preferences.m_raceID, CCharacterCreation::m_selectedClassID)) {
+            if (!IsRaceClassValid(data.preferences.m_raceID, CCharacterCreation::m_selectedClassID)) {
                 classID = CCharacterCreation::GetRandomClassID();
                 CCharacterCreation::m_selectedClassID = classID;
             }
 
-            data.m_preferences.m_classId = classID;
+            data.preferences.m_classId = classID;
             CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_0);
             CCharacterCreation::InitCharacterComponents(&data, false);
         } else {
-            data.m_preferences.m_sexID = CCharacterCreation::m_character->m_data.m_preferences.m_sexID;
-            data.m_preferences.m_raceID = CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex];
-            CCharacterCreation::CalcClasses(data.m_preferences.m_raceID);
+            data.preferences.m_sexID = CCharacterCreation::m_character->m_data.preferences.m_sexID;
+            data.preferences.m_raceID = CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex];
+            CCharacterCreation::CalcClasses(data.preferences.m_raceID);
 
-            if (!IsRaceClassValid(data.m_preferences.m_raceID, CCharacterCreation::m_selectedClassID)) {
+            if (!IsRaceClassValid(data.preferences.m_raceID, CCharacterCreation::m_selectedClassID)) {
                 CCharacterCreation::SetSelectedClass(CCharacterCreation::GetRandomClassID());
             }
 
-            data.m_preferences.m_classId = CCharacterCreation::m_selectedClassID;
+            data.preferences.m_classId = CCharacterCreation::m_selectedClassID;
             CCharacterCreation::InitCharacterComponents(&data, true);
         }
     }
 
-    CCharacterCreation::m_nameGen.LoadNames(CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex], CCharacterCreation::m_character->m_data.m_preferences.m_sexID);
+    CCharacterCreation::m_nameGen.LoadNames(CCharacterCreation::m_races.m_data[CCharacterCreation::m_raceIndex], CCharacterCreation::m_character->m_data.preferences.m_sexID);
     CCharacterCreation::Dress();
     CGlueLoading::StartLoad(CCharacterCreation::m_character, 1);
 }
@@ -847,27 +847,27 @@ void CCharacterCreation::SetToExistingCharacter(uint32_t index) {
     CCharacterCreation::m_existingCharacterIndex = index;
 
     ComponentData data;
-    data.m_preferences.m_raceID = display->m_characterInfo.m_raceID;
-    data.m_preferences.m_sexID = display->m_characterInfo.m_sexID;
-    data.m_preferences.m_classId = display->m_characterInfo.m_classID;
-    data.m_preferences.m_skinID = display->m_characterInfo.m_skinColorID;
-    data.m_preferences.m_hairStyleId = display->m_characterInfo.m_hairStyleID;
-    data.m_preferences.m_hairColorId = display->m_characterInfo.m_hairColorID;
-    data.m_preferences.m_facialHairId = display->m_characterInfo.m_facialHairStyleID;
-    data.m_preferences.m_faceId = display->m_characterInfo.m_faceID;
+    data.preferences.m_raceID = display->m_characterInfo.raceID;
+    data.preferences.m_sexID = display->m_characterInfo.sexID;
+    data.preferences.m_classId = display->m_characterInfo.classID;
+    data.preferences.m_skinID = display->m_characterInfo.skinColorID;
+    data.preferences.m_hairStyleId = display->m_characterInfo.hairStyleID;
+    data.preferences.m_hairColorId = display->m_characterInfo.hairColorID;
+    data.preferences.m_facialHairId = display->m_characterInfo.facialHairStyleID;
+    data.preferences.m_faceId = display->m_characterInfo.faceID;
     CCharacterCreation::InitCharacterComponents(&data, false);
-    CCharacterCreation::CalcClasses(data.m_preferences.m_raceID);
+    CCharacterCreation::CalcClasses(data.preferences.m_raceID);
     CCharacterCreation::InitCharacterComponents(&data, false);
 
-    CCharacterCreation::m_selectedClassID = display->m_characterInfo.m_classID;
+    CCharacterCreation::m_selectedClassID = display->m_characterInfo.classID;
 
     for (uint32_t i = 0; i < CCharacterCreation::m_races.Count(); i++) {
-        if (CCharacterCreation::m_races.m_data[i] == display->m_characterInfo.m_raceID) {
+        if (CCharacterCreation::m_races.m_data[i] == display->m_characterInfo.raceID) {
             CCharacterCreation::m_raceIndex = i;
             break;
         }
     }
 
-    CCharacterCreation::m_nameGen.LoadNames(CCharacterCreation::m_character->m_data.m_preferences.m_raceID, CCharacterCreation::m_character->m_data.m_preferences.m_sexID);
+    CCharacterCreation::m_nameGen.LoadNames(CCharacterCreation::m_character->m_data.preferences.m_raceID, CCharacterCreation::m_character->m_data.preferences.m_sexID);
     CGlueLoading::StartLoad(CCharacterCreation::m_character, 1);
 }

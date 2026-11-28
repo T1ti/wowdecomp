@@ -561,8 +561,8 @@ static int QSortLFGParty(const void* a, const void* b) {
 
         switch (CGLookingForGroup::m_sortColumns[i].m_id) {
             case CGLookingForGroup::SORT_COLUMN::ZONE: {
-                AreaTableRec* areaA = g_areaTableDB.GetRecord(leaderA->m_areaID);
-                AreaTableRec* areaB = g_areaTableDB.GetRecord(leaderB->m_areaID);
+                AreaTableRec* areaA = g_areaTableDB.GetRecord(leaderA->areaID);
+                AreaTableRec* areaB = g_areaTableDB.GetRecord(leaderB->areaID);
 
                 if (areaA && areaB) {
                     result = SStrSortUTF8I(areaA->m_areaName, areaB->m_areaName, STORM_MAX_STR);
@@ -572,8 +572,8 @@ static int QSortLFGParty(const void* a, const void* b) {
             }
 
             case CGLookingForGroup::SORT_COLUMN::LEVEL:
-                if (leaderA->m_level != leaderB->m_level) {
-                    result = leaderA->m_level < leaderB->m_level ? -1 : 1;
+                if (leaderA->level != leaderB->level) {
+                    result = leaderA->level < leaderB->level ? -1 : 1;
                 }
 
                 break;
@@ -625,8 +625,8 @@ static int QSortLFGPlayer(const void* a, const void* b) {
 
         switch (CGLookingForGroup::m_sortColumns[i].m_id) {
             case CGLookingForGroup::SORT_COLUMN::ZONE: {
-                AreaTableRec* areaA = g_areaTableDB.GetRecord(playerA->m_areaID);
-                AreaTableRec* areaB = g_areaTableDB.GetRecord(playerB->m_areaID);
+                AreaTableRec* areaA = g_areaTableDB.GetRecord(playerA->areaID);
+                AreaTableRec* areaB = g_areaTableDB.GetRecord(playerB->areaID);
 
                 if (areaA && areaB) {
                     result = SStrSortUTF8I(areaA->m_areaName, areaB->m_areaName, STORM_MAX_STR);
@@ -636,8 +636,8 @@ static int QSortLFGPlayer(const void* a, const void* b) {
             }
 
             case CGLookingForGroup::SORT_COLUMN::LEVEL:
-                if (playerA->m_level != playerB->m_level) {
-                    result = playerA->m_level < playerB->m_level ? -1 : 1;
+                if (playerA->level != playerB->level) {
+                    result = playerA->level < playerB->level ? -1 : 1;
                 }
 
                 break;
@@ -667,15 +667,15 @@ static int QSortLFGPlayer(const void* a, const void* b) {
             }
 
             case CGLookingForGroup::SORT_COLUMN::TANK_ROLE:
-                result = (playerB->m_roles & ROLE_FLAGS::TANK) - (playerA->m_roles & ROLE_FLAGS::TANK);
+                result = (playerB->roles & ROLE_FLAGS::TANK) - (playerA->roles & ROLE_FLAGS::TANK);
                 break;
 
             case CGLookingForGroup::SORT_COLUMN::HEALER_ROLE:
-                result = (playerB->m_roles & ROLE_FLAGS::HEALER) - (playerA->m_roles & ROLE_FLAGS::HEALER);
+                result = (playerB->roles & ROLE_FLAGS::HEALER) - (playerA->roles & ROLE_FLAGS::HEALER);
                 break;
 
             case CGLookingForGroup::SORT_COLUMN::DAMAGE_ROLE:
-                result = (playerB->m_roles & ROLE_FLAGS::DAMAGER) - (playerA->m_roles & ROLE_FLAGS::DAMAGER);
+                result = (playerB->roles & ROLE_FLAGS::DAMAGER) - (playerA->roles & ROLE_FLAGS::DAMAGER);
                 break;
 
             default:

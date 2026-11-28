@@ -1195,7 +1195,7 @@ void CEffect::EffectUpdate() {
                 this->m_position = unit->GetRawPosition();
 
                 if (unit->m_movement->m_flags & MOVEMENTFLAG_HOVER) {
-                    this->m_position.z -= unit->m_unit->m_unitFieldHoverheight;
+                    this->m_position.z -= unit->m_unit->unitFieldHoverheight;
                 }
 
                 this->m_transportGuid.m_guid = unit->GetTransportGUID();

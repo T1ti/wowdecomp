@@ -28,23 +28,23 @@ enum TRADESKILL_CATEGORY : int32_t {
 };
 
 struct TradeSkillInfo {
-    /* 0000 */ int32_t m_spellId;
-    /* 0004 */ TRADESKILL_CATEGORY m_difficulty;
-    /* 0008 */ int32_t m_itemClass;
-    /* 000C */ int32_t m_itemSubClass;
-    /* 0010 */ uint32_t m_invTypeMask;
-    /* 0014 */ int32_t m_itemLevel;
-    /* 0018 */ int32_t m_numAvailable;
-    /* 001C */ int32_t m_skillLineRank;
-    /* 0020 */ BOOL m_visible;
+    /* 0000 */ int32_t spellID;
+    /* 0004 */ TRADESKILL_CATEGORY difficulty;
+    /* 0008 */ int32_t itemClass;
+    /* 000C */ int32_t itemSubClass;
+    /* 0010 */ uint32_t invTypeMask;
+    /* 0014 */ int32_t itemLevel;
+    /* 0018 */ int32_t numAvailable;
+    /* 001C */ int32_t skillLineRank;
+    /* 0020 */ BOOL visible;
 };
 
 struct TradeSkillSubClassInfo {
-    /* 0000 */ int32_t m_itemClass;
-    /* 0004 */ int32_t m_itemSubClass;
-    /* 0008 */ BOOL m_shown;
-    /* 000C */ int32_t m_collapsed;
-    /* 0010 */ uint32_t m_invTypeMask;
+    /* 0000 */ int32_t itemClass;
+    /* 0004 */ int32_t itemSubClass;
+    /* 0008 */ BOOL shown;
+    /* 000C */ int32_t collapsed;
+    /* 0010 */ uint32_t invTypeMask;
 };
 
 class CGTradeSkillInfo {

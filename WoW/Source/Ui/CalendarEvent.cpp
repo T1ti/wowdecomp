@@ -509,7 +509,7 @@ bool CGCalendarEvent::AddEvent() {
     if (this->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) {
         CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-        if (player && !player->m_player->m_playerGuildid) {
+        if (player && !player->m_player->playerGuildid) {
             CGCalendar::CalendarError("ERR_GUILD_PLAYER_NOT_IN_GUILD", 0);
             return false;
         }
@@ -1125,7 +1125,7 @@ bool CGCalendarEvent::ProcessInitialInviteList(CDataStore* msg) {
         EventInviteInfo* invite = this->m_invites.m_data[index];
         invite->m_inviteID = 0;
         invite->m_guid = playerGuid;
-        invite->m_level = player->m_unit->m_unitFieldLevel;
+        invite->m_level = player->m_unit->unitFieldLevel;
         invite->m_status = CALENDAR_STATUS::CALENDAR_STATUS_CONFIRMED;
         invite->m_moderatorStatus = CALENDAR_MODERATOR_STATUS_CREATOR;
         invite->m_inviteType = CALENDAR_INVITE_TYPE_NORMAL;

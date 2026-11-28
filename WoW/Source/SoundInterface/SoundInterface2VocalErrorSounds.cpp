@@ -52,7 +52,7 @@ void SI2::PlayVocalErrorSound(VOCALUISOUNDS error) {
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && player->m_unit->m_classID == CLASS_DEATH_KNIGHT) {
+    if (player && player->m_unit->classId == CLASS_DEATH_KNIGHT) {
         properties.m_useDspChain = 1;
         SI2::DK_GetPlayerFilterName(player, properties.m_dspChainName, sizeof(properties.m_dspChainName));
     }

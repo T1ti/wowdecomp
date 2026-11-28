@@ -70,9 +70,9 @@ void CClientObjCreate::Skip(CDataStore* msg) {
 
 // INLINED
 CClientObjCreate::CClientObjCreate() {
-    this->m_updateFlags = OBJECT_UPDATE_FLAGS::UPDATEFLAG_NONE;
-    this->m_attackTarget = WOWGUID();
-    this->m_packedRotation = 0;
+    this->updateFlags = OBJECT_UPDATE_FLAGS::UPDATEFLAG_NONE;
+    this->attackTarget = WOWGUID();
+    this->packedRotation = 0;
 }
 
 // VERIFY: 3e2ce9a0 manual
@@ -80,62 +80,62 @@ CClientObjCreate::CClientObjCreate() {
 int32_t CClientObjCreate::Get(CDataStore* msg) {
     uint16_t flags = 0;
     msg->Get(flags);
-    this->m_updateFlags = flags;
+    this->updateFlags = flags;
 
     if (flags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_LIVING) {
-        *msg >> this->m_move;
+        *msg >> this->move;
     } else if (flags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_POSITION) {
         SmartGUID transport;
         *msg >> transport;
-        this->m_move.m_status.m_transportGuid = transport;
-        msg->Get(this->m_move.m_status.m_position.x);
-        msg->Get(this->m_move.m_status.m_position.y);
-        msg->Get(this->m_move.m_status.m_position.z);
-        msg->Get(this->m_move.m_status.m_transportPosition.x);
-        msg->Get(this->m_move.m_status.m_transportPosition.y);
-        msg->Get(this->m_move.m_status.m_transportPosition.z);
-        msg->Get(this->m_move.m_status.m_facing);
-        msg->Get(this->m_move.m_status.m_transportFacing);
+        this->move.status.transportGuid = transport;
+        msg->Get(this->move.status.position.x);
+        msg->Get(this->move.status.position.y);
+        msg->Get(this->move.status.position.z);
+        msg->Get(this->move.status.transportPosition.x);
+        msg->Get(this->move.status.transportPosition.y);
+        msg->Get(this->move.status.transportPosition.z);
+        msg->Get(this->move.status.facing);
+        msg->Get(this->move.status.transportFacing);
     } else if (flags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_STATIONARY_POSITION) {
-        *msg >> this->m_move.m_status.m_position;
-        msg->Get(this->m_move.m_status.m_facing);
-        this->m_move.m_status.m_transportGuid = WOWGUID();
-        this->m_move.m_status.m_transportPosition = this->m_move.m_status.m_position;
+        *msg >> this->move.status.position;
+        msg->Get(this->move.status.facing);
+        this->move.status.transportGuid = WOWGUID();
+        this->move.status.transportPosition = this->move.status.position;
     }
 
-    if (this->m_updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_UNKNOWN) {
-        msg->Get(this->m_lowGuid);
+    if (this->updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_UNKNOWN) {
+        msg->Get(this->lowGuid);
     } else {
-        this->m_lowGuid = 0;
+        this->lowGuid = 0;
     }
 
-    if (this->m_updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_LOWGUID) {
-        msg->Get(this->m_highGuid);
+    if (this->updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_LOWGUID) {
+        msg->Get(this->highGuid);
     } else {
-        this->m_highGuid = 0;
+        this->highGuid = 0;
     }
 
-    if (this->m_updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_HAS_TARGET) {
-        *msg >> *reinterpret_cast<SmartGUID*>(&this->m_attackTarget);
+    if (this->updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_HAS_TARGET) {
+        *msg >> *reinterpret_cast<SmartGUID*>(&this->attackTarget);
     } else {
-        this->m_attackTarget = WOWGUID();
+        this->attackTarget = WOWGUID();
     }
 
-    if (this->m_updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_TRANSPORT) {
-        msg->Get(this->m_transportTime);
+    if (this->updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_TRANSPORT) {
+        msg->Get(this->transportTime);
     }
 
-    if (this->m_updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_VEHICLE) {
-        msg->Get(this->m_vehicleId);
-        msg->Get(this->m_vehicleOrientation);
+    if (this->updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_VEHICLE) {
+        msg->Get(this->vehicleId);
+        msg->Get(this->vehicleOrientation);
     }
 
-    if (this->m_updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_ROTATION) {
+    if (this->updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_ROTATION) {
         uint64_t rotation = 0;
         msg->Get(rotation);
-        this->m_packedRotation = rotation;
+        this->packedRotation = rotation;
     } else {
-        this->m_packedRotation = 0;
+        this->packedRotation = 0;
     }
 
     return msg->m_size >= msg->m_read;

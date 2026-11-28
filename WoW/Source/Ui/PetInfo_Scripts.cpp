@@ -180,7 +180,7 @@ static int32_t Script_GetPetTimeRemaining(lua_State* L) {
 static int32_t Script_PetCanBeAbandoned(lua_State* L) {
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
 
-    if (pet && pet->m_unit->m_unitFieldSummonedby == ClntObjMgrGetActivePlayer() && (pet->m_unit->m_petFlags & UNIT_PET_FLAG_CAN_BE_ABANDONED)) {
+    if (pet && pet->m_unit->unitFieldSummonedby == ClntObjMgrGetActivePlayer() && (pet->m_unit->petFlags & UNIT_PET_FLAG_CAN_BE_ABANDONED)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -195,7 +195,7 @@ static int32_t Script_PetCanBeDismissed(lua_State* L) {
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
     SummonPropertiesRec* properties;
 
-    if (pet && pet->m_unit->m_unitFieldCreatedby == ClntObjMgrGetActivePlayer() && (properties = pet->GetSummonProperties()) && (properties->m_flags & SUMMON_PROPERTIES_FLAG_CANNOT_DISMISS_PET)) {
+    if (pet && pet->m_unit->unitFieldCreatedby == ClntObjMgrGetActivePlayer() && (properties = pet->GetSummonProperties()) && (properties->m_flags & SUMMON_PROPERTIES_FLAG_CANNOT_DISMISS_PET)) {
         lua_pushnil(L);
     } else {
         lua_pushnumber(L, 1.0);
@@ -209,7 +209,7 @@ static int32_t Script_PetCanBeDismissed(lua_State* L) {
 static int32_t Script_PetCanBeRenamed(lua_State* L) {
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
 
-    if (pet && pet->m_unit->m_unitFieldSummonedby == ClntObjMgrGetActivePlayer() && (pet->m_unit->m_petFlags & UNIT_PET_FLAG_CAN_BE_RENAMED)) {
+    if (pet && pet->m_unit->unitFieldSummonedby == ClntObjMgrGetActivePlayer() && (pet->m_unit->petFlags & UNIT_PET_FLAG_CAN_BE_RENAMED)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -238,7 +238,7 @@ static int32_t Script_GetPetIcon(lua_State* L) {
 static int32_t Script_HasPetUI(lua_State* L) {
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
 
-    if (pet && !(pet->m_obj->m_type & TYPE_PLAYER) && pet->m_unit->m_unitFieldPetnumber) {
+    if (pet && !(pet->m_obj->m_type & TYPE_PLAYER) && pet->m_unit->unitFieldPetnumber) {
         lua_pushnumber(L, 1.0);
 
         if (pet->CanGainXP()) {
@@ -261,8 +261,8 @@ static int32_t Script_GetPetExperience(lua_State* L) {
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
 
     if (pet && pet->CanGainXP()) {
-        lua_pushnumber(L, pet->m_unit->m_unitFieldPetexperience);
-        lua_pushnumber(L, pet->m_unit->m_unitFieldPetnextlevelexp);
+        lua_pushnumber(L, pet->m_unit->unitFieldPetexperience);
+        lua_pushnumber(L, pet->m_unit->unitFieldPetnextlevelexp);
     } else {
         lua_pushnumber(L, 0.0);
         lua_pushnumber(L, 0.0);
@@ -574,12 +574,12 @@ static int32_t Script_PetRename(lua_State* L) {
         return 0;
     }
 
-    if (pet->m_unit->m_unitFieldSummonedby != ClntObjMgrGetActivePlayer()) {
+    if (pet->m_unit->unitFieldSummonedby != ClntObjMgrGetActivePlayer()) {
         CGGameUI::DisplayError(ERR_NOTYOURPET);
         return 0;
     }
 
-    if (!(pet->m_unit->m_petFlags & UNIT_PET_FLAG_CAN_BE_RENAMED)) {
+    if (!(pet->m_unit->petFlags & UNIT_PET_FLAG_CAN_BE_RENAMED)) {
         CGGameUI::DisplayError(ERR_PET_NOT_RENAMEABLE);
         return 0;
     }
@@ -640,7 +640,7 @@ static int32_t Script_PickupPetAction(lua_State* L) {
 
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
 
-    if (!pet || (pet->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED)) {
+    if (!pet || (pet->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED)) {
         return 0;
     }
 
@@ -711,7 +711,7 @@ static int32_t Script_CastPetAction(lua_State* L) {
 
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
 
-    if (pet && !(pet->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED)) {
+    if (pet && !(pet->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED)) {
         PetAction cursorAction = CGGameUI::m_cursorPetAction;
         CGGameUI::ClearCursor(1, 1);
 

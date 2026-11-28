@@ -7,17 +7,17 @@
 #include "WoW/Source/DB/Rec/VideoHardwareRec.h"
 
 struct CpuHardware {
-    /* 0000 */ uint32_t m_farclipIdx;
-    /* 0004 */ uint32_t m_animatingDoodadIdx;
-    /* 0008 */ uint32_t m_waterLODIdx;
-    /* 000C */ uint32_t m_particleDensityIdx;
-    /* 0010 */ uint32_t m_smallCullDistIdx;
-    /* 0014 */ uint32_t m_unitDrawDistIdx;
+    /* 0000 */ uint32_t farclipIdx;
+    /* 0004 */ uint32_t animatingDoodadIdx;
+    /* 0008 */ uint32_t waterLODIdx;
+    /* 000C */ uint32_t particleDensityIdx;
+    /* 0010 */ uint32_t smallCullDistIdx;
+    /* 0014 */ uint32_t unitDrawDistIdx;
 };
 
 struct SoundHardware {
-    /* 0000 */ uint32_t m_numChannels;
-    /* 0004 */ bool m_fivePointOne;
+    /* 0000 */ uint32_t numChannels;
+    /* 0004 */ bool fivePointOne;
     /* 0005 */ uint8_t unused_0005[3];
 };
 

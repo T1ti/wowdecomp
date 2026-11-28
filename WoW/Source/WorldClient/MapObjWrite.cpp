@@ -179,8 +179,8 @@ int32_t MapObjGroupToBin(const CMapObjGroup& group, TSGrowableArray<uint8_t>& ou
     if (group.flags & CMapObjGroup::MOGP_FLAGS::F_HAS_BSP_TREE) {
         // The loaded tree (CAaBsp::Set over MOBN/MOBR). A group edited in a tool rebuilds it first with
         // MapObjBuildGroupBsp.
-        iff.WriteChunk(WMOTOKEN_MOBN, group.aaBsp.m_nodes, group.aaBsp.m_nNodes * sizeof(CAaBspNode));
-        iff.WriteChunk(WMOTOKEN_MOBR, group.aaBsp.m_nodeFaceIndices, group.aaBsp.m_nNodeFaceIndices * sizeof(uint16_t));
+        iff.WriteChunk(WMOTOKEN_MOBN, group.aaBsp.nodes, group.aaBsp.nNodes * sizeof(CAaBspNode));
+        iff.WriteChunk(WMOTOKEN_MOBR, group.aaBsp.nodeFaceIndices, group.aaBsp.nNodeFaceIndices * sizeof(uint16_t));
     }
 
     if (group.flags & CMapObjGroup::MOGP_FLAGS::F_UNKNOWN_0x400) {

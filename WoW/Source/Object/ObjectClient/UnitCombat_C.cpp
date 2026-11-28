@@ -149,19 +149,19 @@ void CGUnit_C::StopAttack() {
 // VERIFY: f28002be manual
 // OFFSET: 0x00755E40
 void CGUnit_C::PlayVictimRound(const ATTACKROUNDINFO& info) {
-    if (this->m_unit->m_unitDynamicFlags & UNIT_DYNAMIC_FLAGS::UNIT_DYNFLAG_LOOTABLE) {
+    if (this->m_unit->unitDynamicFlags & UNIT_DYNAMIC_FLAGS::UNIT_DYNFLAG_LOOTABLE) {
         return;
     }
 
     this->PlayVictimWorldFeedback(info);
 
-    if (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_AFFECTS_VICTIM) {
-        this->PlayWoundAnimKit(info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRITICAL);
+    if (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_AFFECTS_VICTIM) {
+        this->PlayWoundAnimKit(info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRITICAL);
 
-        if ((info.m_damage || (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_FORCE_DAMAGE_EFFECTS))
-            && (info.m_victimState == VS_WOUND || info.m_victimState == VS_INTERRUPT)) {
+        if ((info.damage || (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_FORCE_DAMAGE_EFFECTS))
+            && (info.victimState == VS_WOUND || info.victimState == VS_INTERRUPT)) {
             WOWGUID attacker = info.attacker;
-            this->ShowBloodSpurt(attacker, info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_LARGE_BLOOD_SPURT);
+            this->ShowBloodSpurt(attacker, info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_LARGE_BLOOD_SPURT);
         }
     }
 
@@ -175,29 +175,29 @@ void CGUnit_C::PlayVictimRound(const ATTACKROUNDINFO& info) {
         s_nextVictimImpactTime = CRandom::dice_(2000, g_rndSeed) + now + 3000;
     }
 
-    if (info.m_victimState == VS_PARRY) {
+    if (info.victimState == VS_PARRY) {
         C3Vector position = this->GetPosition();
         this->SetImpactKitEffect(false, &info, &position);
-    } else if (info.m_blocked) {
+    } else if (info.blocked) {
         C3Vector position = this->GetPosition();
         this->SetImpactKitEffect(true, &info, &position);
-    } else if (info.m_victimState == VS_DEFLECT) {
+    } else if (info.victimState == VS_DEFLECT) {
         C3Vector position = this->GetPosition();
         position.z += 2.0f;
         SI2::PlaySoundKit("(DONOTRENAME)ShieldWoodImpact", &position, nullptr, nullptr);
     }
 
-    if ((info.m_hitInfo & (HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_ABSORB | HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_RESIST))
-        || info.m_victimState == VS_IMMUNE) {
+    if ((info.hitInfo & (HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_ABSORB | HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_RESIST))
+        || info.victimState == VS_IMMUNE) {
         C3Vector position = this->GetPosition();
         position.z += 2.0f;
         SI2::PlaySoundKit("(DONOTRENAME)AbsorbGetHit", &position, nullptr, nullptr);
-    } else if (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_AFFECTS_VICTIM) {
-        if (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRUSHING) {
+    } else if (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_AFFECTS_VICTIM) {
+        if (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRUSHING) {
             this->PlayUnitSound(UNITSOUNDTYPE_INJURYCRUSHINGBLOW, 0);
-        } else if (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRITICAL) {
+        } else if (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRITICAL) {
             this->PlayUnitSound(UNITSOUNDTYPE_INJURYCRITICAL, 0);
-        } else if (!(info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_MISS)) {
+        } else if (!(info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_MISS)) {
             this->PlayUnitSound(UNITSOUNDTYPE_INJURY, 0);
         }
     }
@@ -255,7 +255,7 @@ void CGUnit_C::OnDeathAnimate() {
 
     this->PlayDeathAnimation(0);
 
-    if (!(this->m_obj->m_type & TYPE_PLAYER) || !(static_cast<CGPlayer_C*>(this)->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_OUT_OF_BOUNDS)) {
+    if (!(this->m_obj->m_type & TYPE_PLAYER) || !(static_cast<CGPlayer_C*>(this)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_OUT_OF_BOUNDS)) {
         this->OnAiReaction(AI_REACTION_SOUND_DEATH);
     }
 
@@ -309,7 +309,7 @@ void CGUnit_C::ShowBloodSpurt(const WOWGUID& attacker, int32_t large) {
 // VERIFY: 5b00631f auto
 // OFFSET: 0x007555E0
 void CGUnit_C::ShakeCameraOnHit() {
-    if (this->m_unit->m_unitFieldPetnumber) {
+    if (this->m_unit->unitFieldPetnumber) {
         return;
     }
 
@@ -324,73 +324,73 @@ void CGUnit_C::ShakeCameraOnHit() {
 // VERIFY: 4da467b9 manual
 // OFFSET: 0x00755630
 void ATTACKROUNDINFO::Unpack(CDataStore& msg) {
-    msg.Get(this->m_hitInfo);
+    msg.Get(this->hitInfo);
     msg >> *reinterpret_cast<SmartGUID*>(&this->attacker);
     msg >> *reinterpret_cast<SmartGUID*>(&this->victim);
-    msg.Get(reinterpret_cast<uint32_t&>(this->m_damage));
-    msg.Get(reinterpret_cast<uint32_t&>(this->m_overkill));
+    msg.Get(reinterpret_cast<uint32_t&>(this->damage));
+    msg.Get(reinterpret_cast<uint32_t&>(this->overkill));
     uint8_t subDamageCount;
     msg.Get(subDamageCount);
 
     for (uint8_t i = 0; i < subDamageCount; i++) {
-        msg.Get(this->m_schoolMask[i]);
-        msg.Get(this->m_subDamageFloat[i]);
-        msg.Get(this->m_subDamageInt[i]);
+        msg.Get(this->schoolMask[i]);
+        msg.Get(this->subDamageFloat[i]);
+        msg.Get(this->subDamageInt[i]);
     }
 
-    if (this->m_hitInfo & (HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_ABSORB | HIT_INFO_FLAGS::HIT_INFO_FLAG_PARTIAL_ABSORB)) {
+    if (this->hitInfo & (HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_ABSORB | HIT_INFO_FLAGS::HIT_INFO_FLAG_PARTIAL_ABSORB)) {
         for (uint8_t i = 0; i < subDamageCount; i++) {
-            msg.Get(this->m_absorbed[i]);
+            msg.Get(this->absorbed[i]);
         }
     }
 
-    if (this->m_hitInfo & (HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_RESIST | HIT_INFO_FLAGS::HIT_INFO_FLAG_PARTIAL_RESIST)) {
+    if (this->hitInfo & (HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_RESIST | HIT_INFO_FLAGS::HIT_INFO_FLAG_PARTIAL_RESIST)) {
         for (uint8_t i = 0; i < subDamageCount; i++) {
-            msg.Get(this->m_resisted[i]);
+            msg.Get(this->resisted[i]);
         }
     }
 
     uint8_t victimState;
     msg.Get(victimState);
-    this->m_victimState = static_cast<VICTIMSTATES>(victimState);
+    this->victimState = static_cast<VICTIMSTATES>(victimState);
     msg.Get(this->unk_0058);
-    msg.Get(this->m_meleeSpellId);
+    msg.Get(this->meleeSpellId);
 
-    if (this->m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_BLOCK) {
-        msg.Get(this->m_blocked);
+    if (this->hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_BLOCK) {
+        msg.Get(this->blocked);
     }
 
-    if (this->m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_RAGE_GAIN) {
-        msg.Get(this->m_rageGained);
+    if (this->hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_RAGE_GAIN) {
+        msg.Get(this->rageGained);
     }
 
-    if (this->m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_DEBUG_DATA) {
-        msg.Get(this->m_armorReduction);
+    if (this->hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_DEBUG_DATA) {
+        msg.Get(this->armorReduction);
 
         for (uint32_t i = 0; i < 8; i++) {
-            msg.Get(this->m_unknownDebugFloats[i]);
+            msg.Get(this->unknownDebugFloats[i]);
         }
 
         for (uint32_t i = 0; i < MAX_DAMAGE_TYPES; i++) {
-            msg.Get(this->m_minDamage[i]);
-            msg.Get(this->m_maxDamage[i]);
+            msg.Get(this->minDamage[i]);
+            msg.Get(this->maxDamage[i]);
         }
 
-        msg.Get(this->m_sinceLastSwing);
+        msg.Get(this->sinceLastSwing);
     }
 
     STORM_ASSERT(attacker);
     STORM_ASSERT(victim);
 
-    if (ClntObjMgrObjectPtr(this->victim, TYPE_UNIT, __FILE__, __LINE__) && !this->m_damage && this->m_blocked) {
-        this->m_victimState = VS_BLOCK;
+    if (ClntObjMgrObjectPtr(this->victim, TYPE_UNIT, __FILE__, __LINE__) && !this->damage && this->blocked) {
+        this->victimState = VS_BLOCK;
     }
 }
 
 // VERIFY: 49638f19 manual
 // OFFSET: 0x00755850
 void CGUnit_C::PlayCombatSpellMissEffects(uint32_t reason, const WOWGUID& source) {
-    if ((this->m_unit->m_unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FEIGN_DEATH) || this->GetClientStandState() == UNIT_DEAD) {
+    if ((this->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FEIGN_DEATH) || this->GetClientStandState() == UNIT_DEAD) {
         return;
     }
 
@@ -440,11 +440,11 @@ void CGUnit_C::PlayCombatSpellMissEffects(uint32_t reason, const WOWGUID& source
 void CGUnit_C::PlayVictimWorldFeedback(const ATTACKROUNDINFO& info) {
     WOWGUID activePlayer = ClntObjMgrGetActivePlayer();
 
-    if (info.m_meleeSpellId && info.m_victimState != VS_WOUND) {
+    if (info.meleeSpellId && info.victimState != VS_WOUND) {
         return;
     }
 
-    VICTIMSTATES victimState = info.m_victimState;
+    VICTIMSTATES victimState = info.victimState;
 
     if (victimState == VS_DEFLECT) {
         WOWGUID source = info.attacker;
@@ -499,7 +499,7 @@ void CGUnit_C::PlayVictimWorldFeedback(const ATTACKROUNDINFO& info) {
         return;
     }
 
-    if (info.m_damage || (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_FORCE_DAMAGE_EFFECTS)) {
+    if (info.damage || (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_FORCE_DAMAGE_EFFECTS)) {
         CGUnit_C* victim = nullptr;
         CGUnit_C* attacker = nullptr;
 
@@ -515,23 +515,23 @@ void CGUnit_C::PlayVictimWorldFeedback(const ATTACKROUNDINFO& info) {
             int32_t self = activePlayer == info.attacker || activePlayer == info.victim;
             C3Vector position = victim->GetPosition();
             SI2::PlayHitSound(attacker->GetAttackingWeapon(
-                (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_OFFHAND) ? COMBAT_OFFHAND : COMBAT_MAINHAND, true), victim->GetImpactType(),
-                info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRITICAL, &position, self);
+                (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_OFFHAND) ? COMBAT_OFFHAND : COMBAT_MAINHAND, true), victim->GetImpactType(),
+                info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRITICAL, &position, self);
         }
 
         WOWGUID source = info.attacker;
-        this->AddWorldDamageText(source, info.m_damage, 0, (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRITICAL) != 0, false, 0);
+        this->AddWorldDamageText(source, info.damage, 0, (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRITICAL) != 0, false, 0);
         CGGameUI::ShowCombatFeedbackAttackRoundInfo(&info);
         return;
     }
 
-    if (activePlayer != info.victim && !(info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_SUPPRESS_MISS_WORLD_TEXT)) {
+    if (activePlayer != info.victim && !(info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_SUPPRESS_MISS_WORLD_TEXT)) {
         MISS_REASON reason;
 
-        if (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_ABSORB) {
+        if (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_ABSORB) {
             reason = MISS_ABSORBED;
         } else {
-            reason = (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_RESIST) ? MISS_RESIST : MISS_PHYSICAL;
+            reason = (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_RESIST) ? MISS_RESIST : MISS_PHYSICAL;
         }
 
         WOWGUID source = info.attacker;
@@ -589,7 +589,7 @@ void CGUnit_C::HandleCombatAnimEvent(uint32_t eventId, uint32_t data, const C3Ve
         case M2_EVENT_ID::PlayCustomAttackSound_AH1:
         case M2_EVENT_ID::PlayCustomAttackSound_AH2:
         case M2_EVENT_ID::PlayCustomAttackSound_AH3:
-            if (this->m_lastAttackRound.m_damage && attacker && attacker->m_soundData) {
+            if (this->m_lastAttackRound.damage && attacker && attacker->m_soundData) {
                 SE2SoundKitProperties properties;
                 properties.ResetToDefaults();
                 properties.m_group = SI2_SOUND_GROUP_IMPACT;
@@ -612,12 +612,12 @@ void CGUnit_C::HandleCombatAnimEvent(uint32_t eventId, uint32_t data, const C3Ve
                         break;
                 }
 
-                this->m_lastAttackRound.m_hitInfo |= HIT_INFO_FLAGS::HIT_INFO_FLAG_UNKNOWN_21;
+                this->m_lastAttackRound.hitInfo |= HIT_INFO_FLAGS::HIT_INFO_FLAG_UNKNOWN_21;
             }
 
         case M2_EVENT_ID::ResolveAttackRound_CAH:
             if (attacker) {
-                VICTIMSTATES victimState = attacker->m_lastAttackRound.m_victimState;
+                VICTIMSTATES victimState = attacker->m_lastAttackRound.victimState;
 
                 if (!victimState || victimState == VS_DODGE || victimState == VS_EVADE) {
                     attacker->SetKeyBoneSequenceSpeed(attacker->m_worldModel, M2_KEY_BONE_NONE, 0.5f, 0);
@@ -647,7 +647,7 @@ void CGUnit_C::HandleCombatAnimEvent(uint32_t eventId, uint32_t data, const C3Ve
                 return;
             }
 
-            VICTIMSTATES victimState = this->m_lastAttackRound.m_victimState;
+            VICTIMSTATES victimState = this->m_lastAttackRound.victimState;
 
             if (!victimState || victimState == VS_DODGE || victimState == VS_EVADE) {
                 return;
@@ -655,10 +655,10 @@ void CGUnit_C::HandleCombatAnimEvent(uint32_t eventId, uint32_t data, const C3Ve
 
             WEAPONSWING_SOUNDTYPES swingType = WEAPONSWING_LIGHT;
 
-            if (this->GetWeaponSwingType(!(this->m_lastAttackRound.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_OFFHAND), &swingType) && this->m_lastAttackRound.m_victimState) {
+            if (this->GetWeaponSwingType(!(this->m_lastAttackRound.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_OFFHAND), &swingType) && this->m_lastAttackRound.victimState) {
                 int32_t self = CGUnit_C::s_activeMover == this->m_lastAttackRound.attacker || CGUnit_C::s_activeMover == this->m_lastAttackRound.victim;
-                SI2::PlayWeaponSwooshSound(swingType, this->m_lastAttackRound.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRITICAL,
-                    position, this->m_lastAttackRound.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_MISS, self);
+                SI2::PlayWeaponSwooshSound(swingType, this->m_lastAttackRound.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRITICAL,
+                    position, this->m_lastAttackRound.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_MISS, self);
             }
 
             return;
@@ -699,30 +699,30 @@ void CGUnit_C::HandleCombatAnimEvent(uint32_t eventId, uint32_t data, const C3Ve
             return;
 
         case M2_EVENT_ID::CombatDefense_CPP: {
-            if (!target || (target->m_unit->m_unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FEIGN_DEATH) || target->GetClientStandState() == UNIT_DEAD) {
+            if (!target || (target->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FEIGN_DEATH) || target->GetClientStandState() == UNIT_DEAD) {
                 return;
             }
 
-            VICTIMSTATES victimState = this->m_lastAttackRound.m_victimState;
+            VICTIMSTATES victimState = this->m_lastAttackRound.victimState;
 
             if (victimState == VS_PARRY) {
                 if (!target->m_stats || !(target->m_stats->m_typeFlags & CREATURE_TYPE_FLAGS::CREATURE_TYPE_FLAG_NO_DODGE_PARRY_BLOCK_ANIMS)) {
                     target->PlayParryAnimation();
                 }
 
-                this->m_lastAttackRound.m_hitInfo &= ~HIT_INFO_FLAGS::HIT_INFO_FLAG_AFFECTS_VICTIM;
+                this->m_lastAttackRound.hitInfo &= ~HIT_INFO_FLAGS::HIT_INFO_FLAG_AFFECTS_VICTIM;
             } else if (victimState == VS_DODGE || victimState == VS_DEFLECT) {
                 if (!target->m_stats || !(target->m_stats->m_typeFlags & CREATURE_TYPE_FLAGS::CREATURE_TYPE_FLAG_NO_DODGE_PARRY_BLOCK_ANIMS)) {
                     target->PlayBaseAnimation(ANIM_DODGE, ANIM_PLAY_FLAGS::PLAY_NONE);
                 }
 
-                this->m_lastAttackRound.m_hitInfo &= ~HIT_INFO_FLAGS::HIT_INFO_FLAG_AFFECTS_VICTIM;
-            } else if (this->m_lastAttackRound.m_blocked) {
+                this->m_lastAttackRound.hitInfo &= ~HIT_INFO_FLAGS::HIT_INFO_FLAG_AFFECTS_VICTIM;
+            } else if (this->m_lastAttackRound.blocked) {
                 if (!target->m_stats || !(target->m_stats->m_typeFlags & CREATURE_TYPE_FLAGS::CREATURE_TYPE_FLAG_NO_DODGE_PARRY_BLOCK_ANIMS)) {
                     target->PlayBaseAnimation(ANIM_SHIELD_BLOCK, ANIM_PLAY_FLAGS::PLAY_NONE);
                 }
 
-                this->m_lastAttackRound.m_hitInfo &= ~HIT_INFO_FLAGS::HIT_INFO_FLAG_AFFECTS_VICTIM;
+                this->m_lastAttackRound.hitInfo &= ~HIT_INFO_FLAGS::HIT_INFO_FLAG_AFFECTS_VICTIM;
             }
 
             return;

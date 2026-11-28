@@ -49,18 +49,18 @@ struct InspectData {
 class ItemSetRec;
 
 struct ITEMSWAP {
-    /* 0000 */ WOWGUID m_srcContainer;
-    /* 0008 */ WOWGUID m_dstContainer;
-    /* 0010 */ uint32_t m_srcSlot;
-    /* 0014 */ uint32_t m_dstSlot;
-    /* 0018 */ int32_t m_itemId;
-    /* 001C */ CGItem_C* m_item;
+    /* 0000 */ WOWGUID srcContainer;
+    /* 0008 */ WOWGUID dstContainer;
+    /* 0010 */ uint32_t srcSlot;
+    /* 0014 */ uint32_t dstSlot;
+    /* 0018 */ int32_t itemId;
+    /* 001C */ CGItem_C* item;
 
     ITEMSWAP();
 };
 
 struct TRADESKILLLINE : public TSHashObject<TRADESKILLLINE, HASHKEY_NONE> {
-    /* 0018 */ TSGrowableArray<int32_t> m_spells;
+    /* 0018 */ TSGrowableArray<int32_t> spells;
 };
 
 struct PROFICIENCYSPELL : public TSHashObject<PROFICIENCYSPELL, HASHKEY_NONE> {
@@ -538,7 +538,7 @@ class CGPlayer_C : public CGUnit_C, public CGPlayer {
     static void DispatchPartyMemberStatsChanges(const WOWGUID& guid, uint32_t changes, const CGPartyMemberState* oldState, const CGPartyMemberState* newState);
     // INLINED
     uint32_t GetDuelTeam() const {
-        return this->m_player->m_playerDuelTeam;
+        return this->m_player->playerDuelTeam;
     }
 
     const char* GetPlayerGuildNameText();

@@ -220,15 +220,15 @@ void CGQuestInfo::ClearState() {
 // OFFSET: 0x0058B7D0
 void CGQuestInfo::ClearQuestItems() {
     for (int32_t i = 0; i < MAX_REQUIRED_ITEMS; i++) {
-        CGQuestInfo::m_questItems[i].m_reward.m_itemID = 0;
-        CGQuestInfo::m_questItems[i].m_reward.m_displayID = 0;
-        CGQuestInfo::m_questItems[i].m_reward.m_count = 0;
-        CGQuestInfo::m_questItems[i].m_choice.m_itemID = 0;
-        CGQuestInfo::m_questItems[i].m_choice.m_displayID = 0;
-        CGQuestInfo::m_questItems[i].m_choice.m_count = 0;
-        CGQuestInfo::m_questItems[i].m_required.m_itemID = 0;
-        CGQuestInfo::m_questItems[i].m_required.m_displayID = 0;
-        CGQuestInfo::m_questItems[i].m_required.m_count = 0;
+        CGQuestInfo::m_questItems[i].m_reward.itemID = 0;
+        CGQuestInfo::m_questItems[i].m_reward.displayID = 0;
+        CGQuestInfo::m_questItems[i].m_reward.count = 0;
+        CGQuestInfo::m_questItems[i].m_choice.itemID = 0;
+        CGQuestInfo::m_questItems[i].m_choice.displayID = 0;
+        CGQuestInfo::m_questItems[i].m_choice.count = 0;
+        CGQuestInfo::m_questItems[i].m_required.itemID = 0;
+        CGQuestInfo::m_questItems[i].m_required.displayID = 0;
+        CGQuestInfo::m_questItems[i].m_required.count = 0;
     }
 }
 
@@ -314,29 +314,29 @@ void CGQuestInfo::AddReward(const char* title, const uint32_t* choiceItems, cons
     int32_t i = 0;
 
     for (; i < numChoice; i++) {
-        CGQuestInfo::m_questItems[i].m_choice.m_itemID = choiceItems[i];
-        CGQuestInfo::m_questItems[i].m_choice.m_displayID = choiceDisplays[i];
-        CGQuestInfo::m_questItems[i].m_choice.m_count = choiceCounts[i];
+        CGQuestInfo::m_questItems[i].m_choice.itemID = choiceItems[i];
+        CGQuestInfo::m_questItems[i].m_choice.displayID = choiceDisplays[i];
+        CGQuestInfo::m_questItems[i].m_choice.count = choiceCounts[i];
     }
 
     for (; i < MAX_REQUIRED_ITEMS; i++) {
-        CGQuestInfo::m_questItems[i].m_choice.m_itemID = 0;
-        CGQuestInfo::m_questItems[i].m_choice.m_displayID = 0;
-        CGQuestInfo::m_questItems[i].m_choice.m_count = 1;
+        CGQuestInfo::m_questItems[i].m_choice.itemID = 0;
+        CGQuestInfo::m_questItems[i].m_choice.displayID = 0;
+        CGQuestInfo::m_questItems[i].m_choice.count = 1;
     }
 
     i = 0;
 
     for (; i < numReward; i++) {
-        CGQuestInfo::m_questItems[i].m_reward.m_itemID = rewardItems[i];
-        CGQuestInfo::m_questItems[i].m_reward.m_displayID = rewardDisplays[i];
-        CGQuestInfo::m_questItems[i].m_reward.m_count = rewardCounts[i];
+        CGQuestInfo::m_questItems[i].m_reward.itemID = rewardItems[i];
+        CGQuestInfo::m_questItems[i].m_reward.displayID = rewardDisplays[i];
+        CGQuestInfo::m_questItems[i].m_reward.count = rewardCounts[i];
     }
 
     for (; i < MAX_REQUIRED_ITEMS; i++) {
-        CGQuestInfo::m_questItems[i].m_reward.m_itemID = 0;
-        CGQuestInfo::m_questItems[i].m_reward.m_displayID = 0;
-        CGQuestInfo::m_questItems[i].m_reward.m_count = 1;
+        CGQuestInfo::m_questItems[i].m_reward.itemID = 0;
+        CGQuestInfo::m_questItems[i].m_reward.displayID = 0;
+        CGQuestInfo::m_questItems[i].m_reward.count = 1;
     }
 
     if (title) {
@@ -355,7 +355,7 @@ void CGQuestInfo::AddReward(const char* title, const uint32_t* choiceItems, cons
 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && static_cast<int32_t>(player->m_unit->m_unitFieldLevel) < static_cast<int32_t>(player->m_player->m_playerFieldMaxLevel)) {
+    if (player && static_cast<int32_t>(player->m_unit->unitFieldLevel) < static_cast<int32_t>(player->m_player->m_playerFieldMaxLevel)) {
         CGQuestInfo::m_rewardXP = xp;
     } else {
         CGQuestInfo::m_rewardXP = 0;
@@ -594,15 +594,15 @@ void CGQuestInfo::AddItemRequest(const char* title, const uint32_t* itemIds, con
     int32_t i = 0;
 
     for (; i < numItems; i++) {
-        CGQuestInfo::m_questItems[i].m_required.m_itemID = itemIds[i];
-        CGQuestInfo::m_questItems[i].m_required.m_displayID = itemDisplays[i];
-        CGQuestInfo::m_questItems[i].m_required.m_count = itemCounts[i];
+        CGQuestInfo::m_questItems[i].m_required.itemID = itemIds[i];
+        CGQuestInfo::m_questItems[i].m_required.displayID = itemDisplays[i];
+        CGQuestInfo::m_questItems[i].m_required.count = itemCounts[i];
     }
 
     for (; i < MAX_REQUIRED_ITEMS; i++) {
-        CGQuestInfo::m_questItems[i].m_required.m_itemID = 0;
-        CGQuestInfo::m_questItems[i].m_required.m_displayID = 0;
-        CGQuestInfo::m_questItems[i].m_required.m_count = 1;
+        CGQuestInfo::m_questItems[i].m_required.itemID = 0;
+        CGQuestInfo::m_questItems[i].m_required.displayID = 0;
+        CGQuestInfo::m_questItems[i].m_required.count = 1;
     }
 
     if (title) {
@@ -627,7 +627,7 @@ int32_t CGQuestInfo::GetNumQuestChoices() {
     int32_t count = 0;
 
     for (uint32_t i = 0; i < MAX_REQUIRED_ITEMS; i++) {
-        if (!CGQuestInfo::m_questItems[i].m_choice.m_itemID) {
+        if (!CGQuestInfo::m_questItems[i].m_choice.itemID) {
             break;
         }
 
@@ -645,18 +645,18 @@ int32_t CGQuestInfo::GetQuestItemID(const char* type, uint32_t index) {
     }
 
     if (!SStrCmpI(type, "reward", STORM_MAX_STR)) {
-        return CGQuestInfo::m_questItems[index].m_reward.m_itemID;
+        return CGQuestInfo::m_questItems[index].m_reward.itemID;
     }
 
     if (!SStrCmpI(type, "choice", STORM_MAX_STR)) {
-        return CGQuestInfo::m_questItems[index].m_choice.m_itemID;
+        return CGQuestInfo::m_questItems[index].m_choice.itemID;
     }
 
     if (SStrCmpI(type, "required", STORM_MAX_STR)) {
         return 0;
     }
 
-    return CGQuestInfo::m_questItems[index].m_required.m_itemID;
+    return CGQuestInfo::m_questItems[index].m_required.itemID;
 }
 
 // VERIFY: ed6659d1 manual
@@ -684,13 +684,13 @@ BOOL CGQuestInfo::IsCompletable() {
     }
 
     for (uint32_t i = 0; i < MAX_REQUIRED_ITEMS; i++) {
-        int32_t itemId = CGQuestInfo::m_questItems[i].m_required.m_itemID;
+        int32_t itemId = CGQuestInfo::m_questItems[i].m_required.itemID;
 
         if (!itemId) {
             return 1;
         }
 
-        if (player->m_bag.GetItemTypeCount(itemId, BAG_SEARCH_BANK) < CGQuestInfo::m_questItems[i].m_required.m_count) {
+        if (player->m_bag.GetItemTypeCount(itemId, BAG_SEARCH_BANK) < CGQuestInfo::m_questItems[i].m_required.count) {
             return 0;
         }
     }
@@ -777,7 +777,7 @@ void CGQuestInfo::DeclineQuest() {
         return;
     }
 
-    if ((object->m_obj->m_type & TYPE_UNIT) && (static_cast<CGUnit_C*>(object)->m_unit->m_unitNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_GOSSIP) && ClntObjMgrGetActivePlayerObj()) {
+    if ((object->m_obj->m_type & TYPE_UNIT) && (static_cast<CGUnit_C*>(object)->m_unit->unitNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_GOSSIP) && ClntObjMgrGetActivePlayerObj()) {
         CGPlayer_C::TalkToGossip(CGQuestInfo::m_npc);
         CGQuestInfo::m_responseSent = 1;
         return;
@@ -837,7 +837,7 @@ int32_t CGQuestInfo::GetReward(int32_t choice) {
             return 0;
         }
 
-        CGQuestInfo::m_lastChosenItem = CGQuestInfo::m_questItems[choice].m_choice.m_itemID;
+        CGQuestInfo::m_lastChosenItem = CGQuestInfo::m_questItems[choice].m_choice.itemID;
     }
 
     CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_QUEST_COMPLETION);
@@ -863,17 +863,17 @@ int32_t CGQuestInfo::QuestItemInfo(const char* type, uint32_t index, char* name,
     int32_t displayId;
 
     if (!SStrCmpI(type, "reward", STORM_MAX_STR)) {
-        itemId = CGQuestInfo::m_questItems[index].m_reward.m_itemID;
-        displayId = CGQuestInfo::m_questItems[index].m_reward.m_displayID;
-        *count = CGQuestInfo::m_questItems[index].m_reward.m_count;
+        itemId = CGQuestInfo::m_questItems[index].m_reward.itemID;
+        displayId = CGQuestInfo::m_questItems[index].m_reward.displayID;
+        *count = CGQuestInfo::m_questItems[index].m_reward.count;
     } else if (!SStrCmpI(type, "choice", STORM_MAX_STR)) {
-        itemId = CGQuestInfo::m_questItems[index].m_choice.m_itemID;
-        displayId = CGQuestInfo::m_questItems[index].m_choice.m_displayID;
-        *count = CGQuestInfo::m_questItems[index].m_choice.m_count;
+        itemId = CGQuestInfo::m_questItems[index].m_choice.itemID;
+        displayId = CGQuestInfo::m_questItems[index].m_choice.displayID;
+        *count = CGQuestInfo::m_questItems[index].m_choice.count;
     } else if (!SStrCmpI(type, "required", STORM_MAX_STR)) {
-        itemId = CGQuestInfo::m_questItems[index].m_required.m_itemID;
-        displayId = CGQuestInfo::m_questItems[index].m_required.m_displayID;
-        *count = CGQuestInfo::m_questItems[index].m_required.m_count;
+        itemId = CGQuestInfo::m_questItems[index].m_required.itemID;
+        displayId = CGQuestInfo::m_questItems[index].m_required.displayID;
+        *count = CGQuestInfo::m_questItems[index].m_required.count;
     } else {
         return 0;
     }

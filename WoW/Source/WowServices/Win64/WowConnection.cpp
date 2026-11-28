@@ -116,18 +116,18 @@ WC_SEND_RESULT WowConnection::SendPacket(CDataStore* msg, int32_t headroom) {
             WowConnection::SENDNODE* node = this->NewSendNodePacket(data, size, false);
 
             if (this->m_encrypt) {
-                uint32_t length = this->m_sendEncryptedOpcodeSize - node->m_datasize + node->m_size;
+                uint32_t length = this->m_sendEncryptedOpcodeSize - node->datasize + node->size;
 
-                if (length > node->m_size) {
-                    length = node->m_size;
+                if (length > node->size) {
+                    length = node->size;
                 }
 
-                SARC4ProcessBuffer(node->m_data, length, &this->m_sendKey, &this->m_sendKey);
+                SARC4ProcessBuffer(node->data, length, &this->m_sendKey, &this->m_sendKey);
             }
 
             this->m_sendList.LinkToTail(node);
             this->m_sendDepth++;
-            this->m_sendDepthBytes += node->m_size;
+            this->m_sendDepthBytes += node->size;
             WowConnection::s_network->PlatformChangeState(this, this->m_connState);
 
             if (this->m_sendDepth >= this->m_maxSendDepth) {
@@ -164,18 +164,18 @@ WC_SEND_RESULT WowConnection::SendPacket(CDataStore* msg, int32_t headroom) {
             }
 
             if (this->m_encrypt) {
-                uint32_t length = this->m_sendEncryptedOpcodeSize - node->m_datasize + node->m_size;
+                uint32_t length = this->m_sendEncryptedOpcodeSize - node->datasize + node->size;
 
-                if (length > node->m_size) {
-                    length = node->m_size;
+                if (length > node->size) {
+                    length = node->size;
                 }
 
-                this->Encrypt(node->m_data, length);
+                this->Encrypt(node->data, length);
             }
 
-            int32_t sent = send(this->m_sock, reinterpret_cast<char*>(node->m_data), node->m_size, 0);
+            int32_t sent = send(this->m_sock, reinterpret_cast<char*>(node->data), node->size, 0);
 
-            if (sent == static_cast<int32_t>(node->m_size)) {
+            if (sent == static_cast<int32_t>(node->size)) {
                 if (!stackNode) {
                     this->FreeSendNode(node);
                 }
@@ -189,7 +189,7 @@ WC_SEND_RESULT WowConnection::SendPacket(CDataStore* msg, int32_t headroom) {
                 }
 
                 if (sent > 0) {
-                    node->m_offset += sent;
+                    node->offset += sent;
                     result = WC_SEND_QUEUED;
                 } else if (!wouldBlock) {
                     this->SetState(WOWC_DISCONNECTING);
@@ -198,7 +198,7 @@ WC_SEND_RESULT WowConnection::SendPacket(CDataStore* msg, int32_t headroom) {
 
                 this->m_sendList.LinkToTail(node);
                 this->m_sendDepth++;
-                this->m_sendDepthBytes += node->m_size;
+                this->m_sendDepthBytes += node->size;
 
                 if (this->m_sendDepth >= this->m_maxSendDepth) {
                     this->SetState(WOWC_DISCONNECTING);
@@ -265,7 +265,7 @@ WC_SEND_RESULT WowConnection::Send(uint8_t* data, int32_t size, bool raw) {
             this->m_sendList.LinkToTail(node);
             result = WC_SEND_QUEUED;
             this->m_sendDepth++;
-            this->m_sendDepthBytes += node->m_size;
+            this->m_sendDepthBytes += node->size;
             WowConnection::s_network->PlatformChangeState(this, this->m_connState);
         } else {
             result = WC_SEND_QUEUED;
@@ -273,7 +273,7 @@ WC_SEND_RESULT WowConnection::Send(uint8_t* data, int32_t size, bool raw) {
             WowConnection::SENDNODE* node = this->NewSendNodePacket(data, size, true);
             this->m_sendList.LinkToTail(node);
             this->m_sendDepth++;
-            this->m_sendDepthBytes += node->m_size;
+            this->m_sendDepthBytes += node->size;
 
             if (this->m_sendDepth >= this->m_maxSendDepth) {
                 this->SetState(WOWC_DISCONNECTING);
@@ -320,11 +320,11 @@ void WowConnection::DoMessageReads() {
     while (true) {
         WowConnection::SENDNODE* node = this->m_lagTestRecvList.Head();
 
-        if (!node || static_cast<int32_t>(timeStamp - node->m_sendTime) < 0) {
+        if (!node || static_cast<int32_t>(timeStamp - node->sendTime) < 0) {
             break;
         }
 
-        CDataStore msg(node->m_data, node->m_size);
+        CDataStore msg(node->data, node->size);
 
         this->AcquireResponseRef();
         WowConnectionResponse* response = this->m_response;
@@ -337,7 +337,7 @@ void WowConnection::DoMessageReads() {
 
         this->ReleaseResponseRef();
         this->m_lagTestRecvList.UnlinkNode(node);
-        WDataStore::FreeBuffer(node, node->m_datasize + sizeof(WowConnection::SENDNODE) + 3);
+        WDataStore::FreeBuffer(node, node->datasize + sizeof(WowConnection::SENDNODE) + 3);
     }
 
     int32_t bytes;
@@ -573,11 +573,11 @@ void WowConnection::DoWrites() {
 
             uint32_t now = OsGetAsyncTimeMs();
 
-            if (WowConnection::s_lagTestDelayMin && static_cast<int32_t>(now - node->m_sendTime) < 0) {
+            if (WowConnection::s_lagTestDelayMin && static_cast<int32_t>(now - node->sendTime) < 0) {
                 break;
             }
 
-            uint32_t writeLen = node->m_size - node->m_offset;
+            uint32_t writeLen = node->size - node->offset;
             STORM_ASSERT(static_cast<int32_t>(writeLen) >= 0); // 12213: "writeLen >= 0"
 
             if (writeLen >= 0x400) {
@@ -585,12 +585,12 @@ void WowConnection::DoWrites() {
             }
 
             if (writeLen) {
-                int32_t w = send(this->m_sock, reinterpret_cast<char*>(node->m_data + node->m_offset), writeLen, 0);
+                int32_t w = send(this->m_sock, reinterpret_cast<char*>(node->data + node->offset), writeLen, 0);
 
                 if (w != static_cast<int32_t>(writeLen)) {
                     STORM_ASSERT(w < static_cast<int32_t>(writeLen)); // 12213: "w < writeLen"
                     if (w > 0) {
-                        node->m_offset += w;
+                        node->offset += w;
                         break;
                     }
 
@@ -603,15 +603,15 @@ void WowConnection::DoWrites() {
             }
 
             if (!disconnected) {
-                if (writeLen == node->m_size - node->m_offset) {
+                if (writeLen == node->size - node->offset) {
                     this->m_sendList.UnlinkNode(node);
                     this->m_sendDepth--;
-                    this->m_sendDepthBytes -= node->m_size;
+                    this->m_sendDepthBytes -= node->size;
                     STORM_ASSERT(m_sendDepthBytes >= 0);
                     STORM_ASSERT(m_sendDepth >= 0);
-                    WDataStore::FreeBuffer(node, node->m_datasize + sizeof(WowConnection::SENDNODE) + 3);
+                    WDataStore::FreeBuffer(node, node->datasize + sizeof(WowConnection::SENDNODE) + 3);
                 } else {
-                    node->m_offset += writeLen;
+                    node->offset += writeLen;
                 }
             }
 

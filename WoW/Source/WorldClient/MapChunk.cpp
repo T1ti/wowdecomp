@@ -845,22 +845,22 @@ void CMapChunk::CreateLiquids(bool firstUse) {
             CChunkLiquid* chunkLiquid = CMap::AllocChunkLiquid();
             this->liquidsList.LinkToTail(chunkLiquid);
             chunkLiquid->owner = this;
-            chunkLiquid->type = instance->m_liquidType;
-            chunkLiquid->vertexFormat = instance->m_vertexFormat;
+            chunkLiquid->type = instance->liquidType;
+            chunkLiquid->vertexFormat = instance->vertexFormat;
             chunkLiquid->topLeftCoords = this->topLeftCoords;
-            chunkLiquid->m_height = instance->m_heightRange;
+            chunkLiquid->m_height = instance->heightRange;
 
-            uint8_t yOffset = instance->m_yOffset;
-            uint8_t xOffset = instance->m_xOffset;
+            uint8_t yOffset = instance->yOffset;
+            uint8_t xOffset = instance->xOffset;
             chunkLiquid->tileBegin.x = yOffset;
             chunkLiquid->tileBegin.y = xOffset;
-            chunkLiquid->tileEnd.x = yOffset + instance->m_height;
-            chunkLiquid->tileEnd.y = xOffset + instance->m_width;
+            chunkLiquid->tileEnd.x = yOffset + instance->height;
+            chunkLiquid->tileEnd.y = xOffset + instance->width;
 
             void* mem = SMemAlloc(sizeof(Liquid::CInstanceVertexData), __FILE__, __LINE__, 0);
             chunkLiquid->vtxData = mem ? new (mem) Liquid::CInstanceVertexData(area->liquid, instance) : nullptr;
 
-            uint32_t tileCount = instance->m_width * instance->m_height;
+            uint32_t tileCount = instance->width * instance->height;
             chunkLiquid->tileBits.SetRawData(const_cast<char*>(reinterpret_cast<const char*>(area->liquid->GetExistsTable(instance))), tileCount, false);
             chunkLiquid->CreateVertXY();
         }

@@ -92,7 +92,7 @@ int32_t ComponentGetNumVariations(const st_race* lookup, int32_t raceID, int32_t
 int32_t ComponentGetNumColors(const st_race* lookup, int32_t raceID, int32_t sexID, CHARTEXTUREVARIATIONS variation, int32_t variationIndex) {
     const CharVariationList& list = lookup[raceID * 2 + sexID].sections[variation];
 
-    if (!list.variationArray || variationIndex >= list.variationCount || list.variationCount <= 0 || !list.variationArray[variationIndex].m_color) {
+    if (!list.variationArray || variationIndex >= list.variationCount || list.variationCount <= 0 || !list.variationArray[variationIndex].color) {
         return 0;
     }
 
@@ -133,7 +133,7 @@ CharSectionsRec* ComponentGetSectionsRecord(const st_race* lookup, int32_t raceI
                     *found = true;
                 }
 
-                return list.variationArray[variationIndex].m_color[colorIndex];
+                return list.variationArray[variationIndex].color[colorIndex];
             }
         }
     }
@@ -156,11 +156,11 @@ bool ComponentValidateSkin(const st_race* lookup, int32_t raceID, int32_t sexID,
 
     const CharColorList& colors = list.variationArray[0];
 
-    if (colorIndex >= colors.colorCount || !colors.colorCount || !colors.m_color[colorIndex]) {
+    if (colorIndex >= colors.colorCount || !colors.colorCount || !colors.color[colorIndex]) {
         return false;
     }
 
-    return ComponentFlagsMatch(colors.m_color[colorIndex]->m_flags, GetSelectionFromContext(context, classID));
+    return ComponentFlagsMatch(colors.color[colorIndex]->m_flags, GetSelectionFromContext(context, classID));
 }
 
 // VERIFY: 4e4d2364 manual
@@ -178,11 +178,11 @@ bool ComponentValidateHair(const st_race* lookup, int32_t raceID, int32_t sexID,
 
     const CharColorList& colors = list.variationArray[variationIndex];
 
-    if (colorIndex >= colors.colorCount || !colors.colorCount || !colors.m_color[colorIndex]) {
+    if (colorIndex >= colors.colorCount || !colors.colorCount || !colors.color[colorIndex]) {
         return false;
     }
 
-    return ComponentFlagsMatch(colors.m_color[colorIndex]->m_flags, GetSelectionFromContext(context, classID));
+    return ComponentFlagsMatch(colors.color[colorIndex]->m_flags, GetSelectionFromContext(context, classID));
 }
 
 // VERIFY: e3e5bf4a manual
@@ -200,11 +200,11 @@ bool ComponentValidateFace(const st_race* lookup, int32_t raceID, int32_t sexID,
 
     const CharColorList& colors = list.variationArray[variationIndex];
 
-    if (colorIndex >= colors.colorCount || !colors.colorCount || !colors.m_color[colorIndex]) {
+    if (colorIndex >= colors.colorCount || !colors.colorCount || !colors.color[colorIndex]) {
         return false;
     }
 
-    return ComponentFlagsMatch(colors.m_color[colorIndex]->m_flags, GetSelectionFromContext(context, classID));
+    return ComponentFlagsMatch(colors.color[colorIndex]->m_flags, GetSelectionFromContext(context, classID));
 }
 
 // VERIFY: 9668fbd0 auto
@@ -232,11 +232,11 @@ bool ComponentValidateFacialFeature(const st_race* lookup, const uint32_t* facia
         return true;
     }
 
-    if (!colors.m_color[colorIndex]) {
+    if (!colors.color[colorIndex]) {
         return false;
     }
 
-    return ComponentFlagsMatch(colors.m_color[colorIndex]->m_flags, GetSelectionFromContext(context, classID));
+    return ComponentFlagsMatch(colors.color[colorIndex]->m_flags, GetSelectionFromContext(context, classID));
 }
 
 static constexpr int32_t UNITSEX_NUM_SEXES = 2;
@@ -316,7 +316,7 @@ int32_t BuildComponentArray(uint32_t count, st_race** lookupOut) {
                 colors.colorCount = colorIndex + 1;
 
                 if (colors.colorCount > 0) {
-                    colors.m_color = new (__FILE__, __LINE__) CharSectionsRec*[colorIndex + 1]();
+                    colors.color = new (__FILE__, __LINE__) CharSectionsRec*[colorIndex + 1]();
                 }
             }
 
@@ -340,7 +340,7 @@ int32_t BuildComponentArray(uint32_t count, st_race** lookupOut) {
         colors.colorCount = colorIndex + 1;
 
         if (colors.colorCount > 0) {
-            colors.m_color = new (__FILE__, __LINE__) CharSectionsRec*[colorIndex + 1]();
+            colors.color = new (__FILE__, __LINE__) CharSectionsRec*[colorIndex + 1]();
         }
     }
 
@@ -362,7 +362,7 @@ int32_t BuildComponentArray(uint32_t count, st_race** lookupOut) {
             STORM_ASSERT(colorIndex < varArray[(rec->m_raceID * UNITSEX_NUM_SEXES + rec->m_sexID)].sections[sectionIndex].variationArray[variationIndex].colorCount);
 
             if (colors.colorCount > 0 && colorIndex < colors.colorCount) {
-                colors.m_color[colorIndex] = rec;
+                colors.color[colorIndex] = rec;
             }
         }
     }

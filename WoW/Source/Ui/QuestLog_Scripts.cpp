@@ -271,7 +271,7 @@ static int32_t Script_GetQuestTimers(lua_State* L) {
             continue;
         }
 
-        PlayerQuestLogEntry* entry = &player->m_player->m_playerQuestLog[slot];
+        PlayerQuestLogEntry* entry = &player->m_player->playerQuestLog[slot];
 
         if (!entry || !entry->m_time || (entry->m_state & QUEST_LOG_ENTRY_FAILED) || (i < CGQuestLog::m_numQuest && CGQuestLog::m_quests[i].m_expired)) {
             continue;
@@ -796,7 +796,7 @@ static int32_t Script_GetQuestLogChoiceInfo(lua_State* L) {
 // OFFSET: 0x005E48F0
 static int32_t Script_GetQuestLogRewardMoney(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    bool maxLevel = player && static_cast<int32_t>(player->m_unit->m_unitFieldLevel) >= static_cast<int32_t>(player->m_player->m_playerFieldMaxLevel);
+    bool maxLevel = player && static_cast<int32_t>(player->m_unit->unitFieldLevel) >= static_cast<int32_t>(player->m_player->m_playerFieldMaxLevel);
     WOWGUID none = { 0 };
     QuestCache* quest = g_questDBCache.GetRecord(CGQuestLog::m_selectedQuest, none, nullptr, nullptr, false);
     int32_t money = 0;
@@ -925,7 +925,7 @@ static int32_t Script_GetQuestIndexForTimer(lua_State* L) {
                 continue;
             }
 
-            PlayerQuestLogEntry* entry = &player->m_player->m_playerQuestLog[slot];
+            PlayerQuestLogEntry* entry = &player->m_player->playerQuestLog[slot];
 
             if (!entry || !entry->m_time || (entry->m_state & QUEST_LOG_ENTRY_FAILED) || timeOffset - static_cast<int32_t>(time(nullptr)) + static_cast<int32_t>(entry->m_time) - 1 < 0) {
                 continue;
@@ -984,7 +984,7 @@ static int32_t Script_GetQuestLink(lua_State* L) {
     }
 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    int32_t level = player && quest->m_level == 0xFFFFFFFF ? player->m_unit->m_unitFieldLevel : quest->m_level;
+    int32_t level = player && quest->m_level == 0xFFFFFFFF ? player->m_unit->unitFieldLevel : quest->m_level;
     lua_pushstring(L, CGTooltip::GetQuestLink(questId, level));
     return 1;
 }
@@ -1108,7 +1108,7 @@ static int32_t Script_GetQuestLogTimeLeft(lua_State* L) {
         uint32_t slot = index < 0 ? 0 : CGQuestLog::m_quests[index].m_logSlot;
 
         if (slot <= MAX_QUESTLOG_QUESTS) {
-            PlayerQuestLogEntry* entry = &player->m_player->m_playerQuestLog[slot];
+            PlayerQuestLogEntry* entry = &player->m_player->playerQuestLog[slot];
             int32_t timeOffset = CGQuestLog::m_timeOffset;
 
             if (entry && entry->m_time && !(entry->m_state & QUEST_LOG_ENTRY_FAILED) && timeOffset) {
@@ -1138,7 +1138,7 @@ static int32_t Script_IsCurrentQuestFailed(lua_State* L) {
         uint32_t slot = index < 0 ? 0 : CGQuestLog::m_quests[index].m_logSlot;
 
         if (slot <= MAX_QUESTLOG_QUESTS) {
-            PlayerQuestLogEntry* entry = &player->m_player->m_playerQuestLog[slot];
+            PlayerQuestLogEntry* entry = &player->m_player->playerQuestLog[slot];
 
             if (entry && ((entry->m_state & QUEST_LOG_ENTRY_FAILED) || CGQuestLog::IsSelectedQuestExpired())) {
                 lua_pushnumber(L, 1.0);
@@ -1213,7 +1213,7 @@ static int32_t Script_GetQuestLogRewardXP(lua_State* L) {
     int32_t xp = 0;
 
     if (player && quest) {
-        int32_t level = player->m_unit->m_unitFieldLevel;
+        int32_t level = player->m_unit->unitFieldLevel;
 
         if (level < static_cast<int32_t>(player->m_player->m_playerFieldMaxLevel)) {
             xp = CalculateExperience(questId, level);
@@ -1229,20 +1229,20 @@ static int32_t Script_GetQuestLogRewardXP(lua_State* L) {
                 int32_t questLevel = quest->m_level;
 
                 if (questLevel != -1) {
-                    int32_t playerLevel = player->m_unit->m_unitFieldLevel;
+                    int32_t playerLevel = player->m_unit->unitFieldLevel;
 
                     if (playerLevel > questLevel + player->GetQuestGreenRange()) {
                         continue;
                     }
 
-                    int32_t memberLevel = member->m_unit->m_unitFieldLevel;
+                    int32_t memberLevel = member->m_unit->unitFieldLevel;
 
                     if (memberLevel > questLevel + member->GetQuestGreenRange() || playerLevel < static_cast<int32_t>(quest->m_requiredLevel) || memberLevel < static_cast<int32_t>(quest->m_requiredLevel)) {
                         continue;
                     }
                 }
 
-                if (static_cast<int32_t>(player->m_unit->m_unitFieldLevel) < 60) {
+                if (static_cast<int32_t>(player->m_unit->unitFieldLevel) < 60) {
                     xp *= 3;
                 }
             }
@@ -1475,7 +1475,7 @@ static int32_t Script_GetQuestLogTitle(lua_State* L) {
             uint32_t slot = CGQuestLog::m_quests[index].m_logSlot;
 
             if (slot <= MAX_QUESTLOG_QUESTS) {
-                PlayerQuestLogEntry* entry = &player->m_player->m_playerQuestLog[slot];
+                PlayerQuestLogEntry* entry = &player->m_player->playerQuestLog[slot];
 
                 if (entry && (entry->m_state & QUEST_LOG_ENTRY_FAILED)) {
                     failed = true;
@@ -1576,9 +1576,9 @@ static int32_t Script_QuestMapUpdateAllQuests(lua_State* L) {
     if (CGWorldMap::m_currentContinent < 0) {
         areaId = CGWorldMap::m_currentOrphanZone;
     } else if (CGWorldMap::m_currentZone < 0) {
-        areaId = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent].m_areaID;
+        areaId = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent].areaID;
     } else {
-        areaId = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent].m_zones.m_data[CGWorldMap::m_currentZone];
+        areaId = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent].zones.m_data[CGWorldMap::m_currentZone];
     }
 
     WorldMapAreaRec* area = g_worldMapAreaDB.GetRecord(areaId);

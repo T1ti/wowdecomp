@@ -26,17 +26,17 @@ typedef int32_t (*OBJECTENUMFUNC)(WOWGUID guid, void* param);
 
 class CMirrorHandler : public TSLinkedNode<CMirrorHandler> {
     public:
-    /* 0008 */ TSLink<CMirrorHandler> m_link2;
+    /* 0008 */ TSLink<CMirrorHandler> link2;
     /* 0010 */ MIRRORHANDLERFUNC handler;
-    /* 0014 */ void* m_functionParam;
-    /* 0018 */ uint32_t m_count;
-    /* 001C */ uint32_t m_fieldByteOffset;
-    /* 0020 */ uint32_t m_mirrorByteOffset;
-    /* 0024 */ uint32_t m_fieldByteSize;
-    /* 0028 */ uint32_t m_linkPositionSelector;
-    /* 002C */ uint8_t m_dispatching;
-    /* 002D */ uint8_t m_deletePending;
-    /* 002E */ uint8_t m_alwaysFire;
+    /* 0014 */ void* functionParam;
+    /* 0018 */ uint32_t count;
+    /* 001C */ uint32_t fieldByteOffset;
+    /* 0020 */ uint32_t mirrorByteOffset;
+    /* 0024 */ uint32_t fieldByteSize;
+    /* 0028 */ uint32_t linkPositionSelector;
+    /* 002C */ uint8_t dispatching;
+    /* 002D */ uint8_t deletePending;
+    /* 002E */ uint8_t alwaysFire;
     /* 002F */ uint8_t unknown_002F;
 
     ~CMirrorHandler();

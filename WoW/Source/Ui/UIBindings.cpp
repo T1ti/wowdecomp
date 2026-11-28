@@ -277,13 +277,13 @@ void CGUIBindingsStatus::Add(STATUS_TYPE severity, const char* format, ...) {
 
 // INLINED
 KEYCOMMAND::KEYCOMMAND() {
-    this->m_function = -1;
+    this->function = -1;
 }
 
 // INLINED
 KEYCOMMAND::~KEYCOMMAND() {
-    if (this->m_function != -1) {
-        FrameScript_ReleaseFunction(this->m_function);
+    if (this->function != -1) {
+        FrameScript_ReleaseFunction(this->function);
     }
 }
 
@@ -333,7 +333,7 @@ void OVERRIDEKEYBINDING::SetOverrideBinding(void* owner, int32_t priority, const
         }
 
         entry->m_owner = owner;
-        entry->m_binding.m_data[0].m_command.Copy(command);
+        entry->m_binding.data[0].m_command.Copy(command);
     }
 }
 
@@ -762,7 +762,7 @@ CGUIBindings::~CGUIBindings() {
 void CGUIBindings::AdjustCommandKeyIndices(BINDING_SET set, BINDING_MODE mode, const char* command, int32_t index) {
     for (KEYBINDING* binding = this->m_bindings[set].m_fulllist.Head(); binding; binding = this->m_bindings[set].m_fulllist.Next(binding)) {
         if (this->GetBindingCommand(binding, mode) && !SStrCmpI(this->GetBindingCommand(binding, mode), command, STORM_MAX_STR) && this->GetBindingIndex(binding, mode) > index) {
-            binding->m_data[mode].m_index--;
+            binding->data[mode].m_index--;
         }
     }
 }
@@ -828,9 +828,9 @@ int32_t CGUIBindings::Bind(BINDING_SET set, BINDING_MODE mode, const char* key, 
     }
 
     if (set != BINDING_SET_DEFAULT) {
-        binding->m_flags &= ~KEYBINDING::FLAGS::DEFAULT;
+        binding->flags &= ~KEYBINDING::FLAGS::DEFAULT;
     } else {
-        binding->m_flags |= KEYBINDING::FLAGS::DEFAULT;
+        binding->flags |= KEYBINDING::FLAGS::DEFAULT;
     }
 
     if (!this->GetBindingCommand(binding, mode) || !command || SStrCmp(this->GetBindingCommand(binding, mode), command, STORM_MAX_STR)) {
@@ -839,8 +839,8 @@ int32_t CGUIBindings::Bind(BINDING_SET set, BINDING_MODE mode, const char* key, 
         }
 
         int32_t index = this->GetNumCommandKeys(set, mode, command);
-        binding->m_data[mode].m_command.Copy(command);
-        binding->m_data[mode].m_index = index;
+        binding->data[mode].m_command.Copy(command);
+        binding->data[mode].m_index = index;
     }
 
     return 1;
@@ -995,11 +995,11 @@ int32_t CGUIBindings::ExecCommand(const char* command, BOOL isDown, float pressu
         return 0;
     }
 
-    if (!isDown && !keyCommand->m_runOnUp) {
+    if (!isDown && !keyCommand->runOnUp) {
         return 0;
     }
 
-    if (keyCommand->m_pressure) {
+    if (keyCommand->pressure) {
         if (!allowPressure) {
             return 0;
         }
@@ -1007,17 +1007,17 @@ int32_t CGUIBindings::ExecCommand(const char* command, BOOL isDown, float pressu
         return 0;
     }
 
-    if (keyCommand->m_angle != isAngle) {
+    if (keyCommand->angle != isAngle) {
         return 0;
     }
 
-    if (keyCommand->m_function != -1) {
+    if (keyCommand->function != -1) {
         lua_State* L = FrameScript_GetContext();
         lua_pushstring(L, isDown ? "down" : "up");
         lua_pushnumber(L, pressure);
         lua_pushnumber(L, angle);
         lua_pushnumber(L, precision);
-        FrameScript_Execute(keyCommand->m_function, nullptr, 4, taint, nullptr);
+        FrameScript_Execute(keyCommand->function, nullptr, 4, taint, nullptr);
     }
 
     return 1;
@@ -1156,12 +1156,12 @@ void CGUIBindings::FinishLoadBindings() {
 // OFFSET: 0x0055E470
 const char* CGUIBindings::GetBindingCommand(KEYBINDING* binding, BINDING_MODE mode) {
     if (mode != BINDING_MODE_ACTIVE) {
-        return binding->m_data[mode].m_command.m_str;
+        return binding->data[mode].m_command.m_str;
     }
 
     for (int32_t i = NUM_BINDING_MODES - 1; i >= 0; i--) {
-        if ((!i || ((1 << i) & (this->m_bindingModeMask ^ this->m_bindingModeToggles))) && binding->m_data[i].m_command.m_str) {
-            return binding->m_data[i].m_command.m_str;
+        if ((!i || ((1 << i) & (this->m_bindingModeMask ^ this->m_bindingModeToggles))) && binding->data[i].m_command.m_str) {
+            return binding->data[i].m_command.m_str;
         }
     }
 
@@ -1172,12 +1172,12 @@ const char* CGUIBindings::GetBindingCommand(KEYBINDING* binding, BINDING_MODE mo
 // OFFSET: 0x0055E4E0
 int32_t CGUIBindings::GetBindingIndex(KEYBINDING* binding, BINDING_MODE mode) {
     if (mode != BINDING_MODE_ACTIVE) {
-        return binding->m_data[mode].m_index;
+        return binding->data[mode].m_index;
     }
 
     for (int32_t i = NUM_BINDING_MODES - 1; i >= 0; i--) {
-        if ((!i || ((1 << i) & (this->m_bindingModeMask ^ this->m_bindingModeToggles))) && binding->m_data[i].m_command.m_str) {
-            return binding->m_data[i].m_index;
+        if ((!i || ((1 << i) & (this->m_bindingModeMask ^ this->m_bindingModeToggles))) && binding->data[i].m_command.m_str) {
+            return binding->data[i].m_index;
         }
     }
 
@@ -1190,7 +1190,7 @@ void CGUIBindings::GetCommand(int32_t index, const char** command) {
     STORM_ASSERT(index >= 0 && index < this->m_numCommands);  // 12213: "index >= 0 && index < GetNumCommands()"
 
     for (KEYCOMMAND* keyCommand = this->m_commands.m_fulllist.Head(); keyCommand; keyCommand = this->m_commands.m_fulllist.Next(keyCommand)) {
-        if (keyCommand->m_index == index) {
+        if (keyCommand->index == index) {
             *command = keyCommand->m_key.m_str;
             return;
         }
@@ -1542,8 +1542,8 @@ void CGUIBindings::LoadBinding(const char* file, XMLNode* node, CStatus* status)
             status->Add(STATUS_WARNING, "Binding header %s is defined more than once in %s", header, file);
         } else {
             KEYCOMMAND* headerCommand = this->m_commands.New(headerName, 0, 0);
-            headerCommand->m_index = this->m_numCommands++;
-            headerCommand->m_function = -1;
+            headerCommand->index = this->m_numCommands++;
+            headerCommand->function = -1;
         }
     }
 
@@ -1554,25 +1554,25 @@ void CGUIBindings::LoadBinding(const char* file, XMLNode* node, CStatus* status)
 
     if ((hidden && StringToBOOL(hidden)) || (joystick && StringToBOOL(joystick) && GetJoystick() == 0xFFFFFFFF)) {
         this->m_numHiddenCommands++;
-        command->m_index = -this->m_numHiddenCommands;
+        command->index = -this->m_numHiddenCommands;
     } else {
-        command->m_index = this->m_numCommands++;
+        command->index = this->m_numCommands++;
     }
 
     if (body && *body) {
-        command->m_function = FrameScript_CompileFunction(name, "return function(keystate, pressure, angle, precision) %s end", body, status);
+        command->function = FrameScript_CompileFunction(name, "return function(keystate, pressure, angle, precision) %s end", body, status);
     } else {
-        command->m_function = -1;
+        command->function = -1;
     }
 
     const char* runOnUp = node->GetAttributeByName("runOnUp");
-    command->m_runOnUp = runOnUp ? StringToBOOL(runOnUp) : 0;
+    command->runOnUp = runOnUp ? StringToBOOL(runOnUp) : 0;
 
     const char* pressure = node->GetAttributeByName("pressure");
-    command->m_pressure = pressure ? StringToBOOL(pressure) : 0;
+    command->pressure = pressure ? StringToBOOL(pressure) : 0;
 
     const char* angle = node->GetAttributeByName("angle");
-    command->m_angle = angle ? StringToBOOL(angle) : 0;
+    command->angle = angle ? StringToBOOL(angle) : 0;
 
     const char* key = node->GetAttributeByName("default");
 
@@ -1616,11 +1616,11 @@ void CGUIBindings::SaveBindings(BINDING_SET set, HOSFILE file) {
         BOOL first = 1;
 
         for (KEYBINDING* binding = this->m_bindings[set].m_fulllist.Head(); binding; binding = this->m_bindings[set].m_fulllist.Next(binding)) {
-            if (binding->m_flags & KEYBINDING::FLAGS::DEFAULT) {
+            if (binding->flags & KEYBINDING::FLAGS::DEFAULT) {
                 continue;
             }
 
-            const char* command = binding->m_data[mode].m_command.m_str;
+            const char* command = binding->data[mode].m_command.m_str;
 
             if (!command) {
                 continue;

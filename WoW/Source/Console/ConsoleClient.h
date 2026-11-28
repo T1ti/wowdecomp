@@ -14,12 +14,12 @@ class CONSOLELINE;
 
 class CONSOLELINE : public TSLinkedNode<CONSOLELINE> {
     public:
-    /* 0008 */ uint8_t* m_buffer;
-    /* 000C */ uint32_t m_chars;
-    /* 0010 */ uint32_t m_charsalloc;
-    /* 0014 */ uint32_t m_inputpos;
-    /* 0018 */ uint32_t m_inputstart;
-    /* 001C */ COLOR_T m_colorType;
+    /* 0008 */ uint8_t* buffer;
+    /* 000C */ uint32_t chars;
+    /* 0010 */ uint32_t charsalloc;
+    /* 0014 */ uint32_t inputpos;
+    /* 0018 */ uint32_t inputstart;
+    /* 001C */ COLOR_T colorType;
     /* 0020 */ CGxString* fontPointer;
 
     ~CONSOLELINE();

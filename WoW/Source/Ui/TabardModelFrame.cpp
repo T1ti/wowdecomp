@@ -160,7 +160,7 @@ void CGTabardModelFrame::OnModelLoaded(CM2Model* model) {
 void CGTabardModelFrame::InitializeTabardColors(CGPlayer_C* player) {
     CRndSeed seed;
     WOWGUID none = WOWGUID();
-    GuildStats_C* stats = g_guildInfoCache.GetRecord(player->m_player->m_playerGuildid, none, nullptr, nullptr, false);
+    GuildStats_C* stats = g_guildInfoCache.GetRecord(player->m_player->playerGuildid, none, nullptr, nullptr, false);
 
     if (!stats || stats->m_emblemStyle == -1 || stats->m_emblemColor == -1 || stats->m_borderStyle == -1 || stats->m_borderColor == -1 || stats->m_background == -1) {
         seed.SetSeed(0);

@@ -165,12 +165,12 @@ void CGSpellBook::UpdateUsable() {
             bool power = Spell_C_HaveSpellPower(player, &spell);
             bool noMana = !power;
 
-            if ((usable && power) != (info->m_usable && !info->m_noMana) && usable && !noMana) {
+            if ((usable && power) != (info->usable && !info->noMana) && usable && !noMana) {
                 SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_SPELL_ACTIVE, spell.m_name);
             }
 
-            info->m_usable = usable;
-            info->m_noMana = noMana;
+            info->usable = usable;
+            info->noMana = noMana;
         }
 
         BOOL changed = 0;
@@ -185,12 +185,12 @@ void CGSpellBook::UpdateUsable() {
                 bool usable = Spell_C_IsUsableAction(player, &spell, target, nullptr, false);
                 bool power = Spell_C_HaveSpellPower(player, &spell);
 
-                if ((usable && power) != (info->m_usable && !info->m_noMana)) {
+                if ((usable && power) != (info->usable && !info->noMana)) {
                     changed = 1;
                 }
 
-                info->m_usable = usable;
-                info->m_noMana = !power;
+                info->usable = usable;
+                info->noMana = !power;
             }
 
             if (changed) {
@@ -426,8 +426,8 @@ void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t replaceSpe
         if (i >= m_combatFeedbackSpells.Count()) {
             SpellUsableInfo* info = m_combatFeedbackSpells.New();
             info->spellID = spellId;
-            info->m_usable = 0;
-            info->m_noMana = 0;
+            info->usable = 0;
+            info->noMana = 0;
         }
     }
 
@@ -457,8 +457,8 @@ void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t replaceSpe
 
                     s_shapeshiftSpells.m_data[i].spellID = spellId;
                     WOWGUID target = WOWGUID();
-                    s_shapeshiftSpells.m_data[i].m_usable = Spell_C_IsUsableAction(player, &spell, target, nullptr, false);
-                    s_shapeshiftSpells.m_data[i].m_noMana = !Spell_C_HaveSpellPower(player, &spell);
+                    s_shapeshiftSpells.m_data[i].usable = Spell_C_IsUsableAction(player, &spell, target, nullptr, false);
+                    s_shapeshiftSpells.m_data[i].noMana = !Spell_C_HaveSpellPower(player, &spell);
                     Script_SendUniqueSignal(SCRIPT_EVENT_UPDATE_SHAPESHIFT_FORMS);
                     break;
                 }
@@ -475,8 +475,8 @@ void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t replaceSpe
                     s_shapeshiftSpells.SetCount(count + 1);
                     s_shapeshiftSpells.m_data[count].spellID = spellId;
                     WOWGUID target = WOWGUID();
-                    s_shapeshiftSpells.m_data[count].m_usable = Spell_C_IsUsableAction(player, &spell, target, nullptr, false);
-                    s_shapeshiftSpells.m_data[count].m_noMana = !Spell_C_HaveSpellPower(player, &spell);
+                    s_shapeshiftSpells.m_data[count].usable = Spell_C_IsUsableAction(player, &spell, target, nullptr, false);
+                    s_shapeshiftSpells.m_data[count].noMana = !Spell_C_HaveSpellPower(player, &spell);
                     qsort(s_shapeshiftSpells.m_data, s_shapeshiftSpells.Count(), sizeof(s_shapeshiftSpells.m_data[0]), SortSpellUsableInfo);
                     Script_SendUniqueSignal(SCRIPT_EVENT_UPDATE_SHAPESHIFT_FORMS);
                 }
@@ -634,7 +634,7 @@ void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t replaceSpe
         SkillLineAbilityRec* ability = player->LookupAbility(spellId);
 
         if (ability) {
-            const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->m_raceID, player->m_unit->m_classID, ability->m_skillLine);
+            const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->raceID, player->m_unit->classId, ability->m_skillLine);
 
             if (info && !(info->m_flags & SKILL_RACE_CLASS_FLAG_NO_SPELLBOOK_SKILL)) {
                 skillLine = info->m_skillID;
@@ -687,7 +687,7 @@ void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t replaceSpe
             }
         }
 
-        if (player && player->m_unit->m_unitFieldLevel <= 10 && CGSpellBook::GetSpellProgressionRank(&spell) <= 1 && !(spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_PASSIVE) && !(spell.m_attributesExB & SPELL_ATTR2::SPELL_ATTR2_USE_SHAPESHIFT_BAR) && !SpellRec::HasAura(&spell, SPELL_AURA_MOD_SHAPESHIFT)) {
+        if (player && player->m_unit->unitFieldLevel <= 10 && CGSpellBook::GetSpellProgressionRank(&spell) <= 1 && !(spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_PASSIVE) && !(spell.m_attributesExB & SPELL_ATTR2::SPELL_ATTR2_USE_SHAPESHIFT_BAR) && !SpellRec::HasAura(&spell, SPELL_AURA_MOD_SHAPESHIFT)) {
             int32_t offset = GetActionBarPageOffset(player, &spell);
 
             for (int32_t slot = offset; slot < offset + 12; slot++) {
@@ -829,7 +829,7 @@ void CGSpellBook::UpdateSpells(BOOL sortSpells, BOOL sortPetSpells, BOOL updateS
 // VERIFY: 5c7e305b manual
 // OFFSET: 0x0053B970
 int32_t GetActionBarPageOffset(const CGPlayer_C* player, const SpellRec* spell) {
-    uint8_t classId = player->m_unit->m_classID;
+    uint8_t classId = player->m_unit->classId;
 
     if (classId != CLASS_WARRIOR && classId != CLASS_ROGUE && classId != CLASS_DRUID) {
         return 0;
@@ -1181,7 +1181,7 @@ static uint32_t GetSpellSkillInfoIndex(int32_t spellId) {
         SkillLineAbilityRec* ability = player->LookupAbility(spellId);
 
         if (ability) {
-            const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->m_raceID, player->m_unit->m_classID, ability->m_skillLine);
+            const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->raceID, player->m_unit->classId, ability->m_skillLine);
 
             if (info && !(info->m_flags & SKILL_RACE_CLASS_FLAG_NO_SPELLBOOK_SKILL)) {
                 skillLine = info->m_skillID;
@@ -1783,7 +1783,7 @@ BOOL CGSpellBook::IsAuraCaster(WOWGUID guid, const WOWGUID* caster) {
         return 0;
     }
 
-    const WOWGUID& pet = unit->m_unit->m_unitFieldCharm.m_guid ? unit->m_unit->m_unitFieldCharm : unit->m_unit->m_unitFieldSummon;
+    const WOWGUID& pet = unit->m_unit->unitFieldCharm.m_guid ? unit->m_unit->unitFieldCharm : unit->m_unit->unitFieldSummon;
 
     return guid == pet || guid == *unit->GetOwnerGUID();
 }
@@ -1881,7 +1881,7 @@ void CGSpellBook::UpdateUsablePower() {
     for (uint32_t i = 0; i < m_combatFeedbackSpells.m_count; i++) {
         SpellUsableInfo* info = &m_combatFeedbackSpells.m_data[i];
 
-        if (!info->m_usable) {
+        if (!info->usable) {
             continue;
         }
 
@@ -1889,12 +1889,12 @@ void CGSpellBook::UpdateUsablePower() {
         g_spellDB.GetRecord(info->spellID, &spell);
         bool havePower = Spell_C_HaveSpellPower(player, &spell);
 
-        if (!havePower != info->m_noMana) {
+        if (!havePower != info->noMana) {
             if (havePower) {
                 SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_SPELL_ACTIVE, spell.m_name);
             }
 
-            info->m_noMana = !havePower;
+            info->noMana = !havePower;
         }
     }
 
@@ -1903,7 +1903,7 @@ void CGSpellBook::UpdateUsablePower() {
     for (uint32_t i = 0; i < s_shapeshiftSpells.m_count; i++) {
         SpellUsableInfo* info = &s_shapeshiftSpells.m_data[i];
 
-        if (!info->m_usable) {
+        if (!info->usable) {
             continue;
         }
 
@@ -1911,9 +1911,9 @@ void CGSpellBook::UpdateUsablePower() {
         g_spellDB.GetRecord(info->spellID, &spell);
         uint8_t noMana = !Spell_C_HaveSpellPower(player, &spell);
 
-        if (noMana != info->m_noMana) {
+        if (noMana != info->noMana) {
             changed = 1;
-            info->m_noMana = noMana;
+            info->noMana = noMana;
         }
     }
 
@@ -2021,7 +2021,7 @@ BOOL CGSpellBook::CanApplyAura(const AuraData* aura) {
         return 0;
     }
 
-    const WOWGUID& owner = unit->m_unit->m_unitFieldCharmedby.m_guid ? unit->m_unit->m_unitFieldCharmedby : unit->m_unit->m_unitFieldCreatedby;
+    const WOWGUID& owner = unit->m_unit->unitFieldCharmedby.m_guid ? unit->m_unit->unitFieldCharmedby : unit->m_unit->unitFieldCreatedby;
 
     if (!owner.m_guid) {
         return 0;
@@ -2091,13 +2091,13 @@ void CGSpellBook::GetAppropriateSpellRank(uint32_t* spellId, CGUnit_C* caster, C
         return;
     }
 
-    uint32_t level = target->m_unit->m_unitFieldLevel;
+    uint32_t level = target->m_unit->unitFieldLevel;
 
-    if (target->m_unit->m_unitFieldSummonedby.m_guid) {
-        CGUnit_C* summoner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(target->m_unit->m_unitFieldSummonedby, TYPE_UNIT, __FILE__, __LINE__));
+    if (target->m_unit->unitFieldSummonedby.m_guid) {
+        CGUnit_C* summoner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(target->m_unit->unitFieldSummonedby, TYPE_UNIT, __FILE__, __LINE__));
 
         if (summoner) {
-            level = summoner->m_unit->m_unitFieldLevel;
+            level = summoner->m_unit->unitFieldLevel;
         }
     }
 
@@ -2335,7 +2335,7 @@ void CGSpellBook::DelKnownSpell(int32_t spellId, BOOL notify) {
             SkillLineAbilityRec* ability = player->LookupAbility(spellId);
 
             if (ability) {
-                const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->m_raceID, player->m_unit->m_classID, ability->m_skillLine);
+                const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->raceID, player->m_unit->classId, ability->m_skillLine);
 
                 if (info && !(info->m_flags & SKILL_RACE_CLASS_FLAG_NO_SPELLBOOK_SKILL)) {
                     skillLine = info->m_skillID;

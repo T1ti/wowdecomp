@@ -1084,7 +1084,7 @@ uint32_t CGPlayer::GetSavedIndexFromDataIndex(uint32_t index, uint32_t count, in
 // OFFSET: 0x004F7290
 float CGPlayer::GetDrunknessTurnValue() {
     int32_t drunk = this->m_player->inebriation;
-    int32_t fakeDrunk = this->m_player->m_playerFakeInebriation;
+    int32_t fakeDrunk = this->m_player->playerFakeInebriation;
     int32_t value = drunk > fakeDrunk ? drunk : fakeDrunk;
 
     if (value >= 100) {
@@ -1119,7 +1119,7 @@ int32_t CGPlayer::TotalRemoteFieldsSaved() {
 // VERIFY: cea78c41 auto
 // OFFSET: 0x004FFD80
 bool CGPlayer::IsDrunk() {
-    return this->m_player->inebriation || this->m_player->m_playerFakeInebriation;
+    return this->m_player->inebriation || this->m_player->playerFakeInebriation;
 }
 
 // VERIFY: 343c96d1 manual
@@ -1151,5 +1151,5 @@ PlayerQuestLogEntry* CGPlayer::GetQuestLogEntry(uint32_t slot) {
         return nullptr;
     }
 
-    return &this->m_player->m_playerQuestLog[slot];
+    return &this->m_player->playerQuestLog[slot];
 }

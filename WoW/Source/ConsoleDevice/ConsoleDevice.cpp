@@ -272,7 +272,7 @@ void ConsoleDeviceDefaults(OPTION_PAGE page) {
     s_cvFixedFunction->Set("0", true, false, false, true);
 
     if (page == OPTION_PAGE_0) {
-        s_requestedFormat = *s_defaults.m_format;
+        s_requestedFormat = *s_defaults.format;
         SetGxCVars(s_requestedFormat);
         CCGxRestart(nullptr, nullptr);
     }
@@ -375,7 +375,7 @@ void ConsoleDeviceInitialize(const char* title, bool unused2, bool unused3) {
     if (s_hwDetect || s_hwChanged) {
         ConsoleDetectSetDefaults(s_defaults, s_hardware);
         s_cvFixedFunction->Set("0", true, false, false, true);
-        s_requestedFormat = *s_defaults.m_format;
+        s_requestedFormat = *s_defaults.format;
         s_requestedFormat.window = s_cvGxWindow->m_intValue != 0;
         s_requestedFormat.maximize = s_cvGxMaximize->m_intValue != 0;
         SetGxCVars(s_requestedFormat);

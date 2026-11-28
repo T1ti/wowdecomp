@@ -484,7 +484,7 @@ bool UIFasterCallback(CVar* var, const char* oldValue, const char* value, void* 
         Hardware* hardware = ConsoleGetHardware();
 
         if (hardware) {
-            if (!hardware->videoHw && hardware->m_videoDevice.m_vendorID == GX_PCI_VENDOR_INTEL) {
+            if (!hardware->videoHw && hardware->videoDevice.vendorID == GX_PCI_VENDOR_INTEL) {
                 faster &= ~1u;
                 ConsoleWrite("Texture atlas disabled.", DEFAULT_COLOR);
             }

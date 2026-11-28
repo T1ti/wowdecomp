@@ -110,8 +110,8 @@ static int32_t Script_GetGuildBankTabCost(lua_State* L) {
 static int32_t Script_CanWithdrawGuildBankMoney(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && player->m_player->m_playerGuildid) {
-        const GuildRankInfo& rank = CGGuildInfo::m_rankInfo[player->m_player->m_playerGuildrank];
+    if (player && player->m_player->playerGuildid) {
+        const GuildRankInfo& rank = CGGuildInfo::m_rankInfo[player->m_player->playerGuildrank];
 
         if (rank.m_bankMoneyPerDay && (rank.m_rights & GUILD_RIGHT_WITHDRAW_BANK_MONEY)) {
             lua_pushnumber(L, 1.0);
@@ -470,7 +470,7 @@ static int32_t Script_AutoStoreGuildBankItem(lua_State* L) {
         Spell_C_StopTargeting();
     }
 
-    if (!CGGuildInfo::GetNumGuildBankTabItemWithdrawalsByRankID(tab, player->m_player->m_playerGuildrank)) {
+    if (!CGGuildInfo::GetNumGuildBankTabItemWithdrawalsByRankID(tab, player->m_player->playerGuildrank)) {
         CGGameUI::DisplayError(ERR_GUILD_PERMISSIONS);
         return 0;
     }
@@ -504,7 +504,7 @@ static int32_t Script_SplitGuildBankItem(lua_State* L) {
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || (!CGGameUI::m_hasControl && !(player->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI))) {
+    if (!player || (!CGGameUI::m_hasControl && !(player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI))) {
         return 0;
     }
 
@@ -602,7 +602,7 @@ static int32_t Script_GetGuildBankTabInfo(lua_State* L) {
     char texture[260];
     SStrPrintf(texture, sizeof(texture), "%s%s%s", path, *path ? "\\" : "", icon);
     lua_pushstring(L, texture);
-    uint32_t rank = player->m_player->m_playerGuildrank;
+    uint32_t rank = player->m_player->playerGuildrank;
     uint8_t rights = CGGuildInfo::GetGuildBankTabPermissionsByRankID(tab, rank);
 
     if (rights & GUILDBANK_TAB_RIGHT_VIEW) {
@@ -667,7 +667,7 @@ static int32_t Script_GetGuildTabardFileNames(lua_State* L) {
     int32_t borderStyle;
     int32_t borderColor;
     int32_t background;
-    GuildGetGuildTabard(player->m_obj->m_guid, player->m_player->m_playerGuildid, nullptr, nullptr, emblemStyle, emblemColor, borderStyle, borderColor, background);
+    GuildGetGuildTabard(player->m_obj->m_guid, player->m_player->playerGuildid, nullptr, nullptr, emblemStyle, emblemColor, borderStyle, borderColor, background);
 
     if (emblemStyle == -1 || borderStyle == -1 || background == -1) {
         lua_pushnil(L);

@@ -44,7 +44,7 @@ static int32_t Script_JumpOrAscendStart(lua_State* L) {
 
     CheckToCancelCurrentChannelSpell();
 
-    if (mover->m_unit->m_unitFieldHealth <= 0 || mover->IsOnSpline() || mover->IsAlteredFormTransitionPreventingMovement() || !mover->CanMove() || mover->AnimSuppressesMovement()) {
+    if (mover->m_unit->unitFieldHealth <= 0 || mover->IsOnSpline() || mover->IsAlteredFormTransitionPreventingMovement() || !mover->CanMove() || mover->AnimSuppressesMovement()) {
         return 0;
     }
 
@@ -108,7 +108,7 @@ static int32_t Script_ToggleRun(lua_State* L) {
 
     uint32_t time = CSimpleTop::GetEventTime();
 
-    if (mover->m_unit->m_unitFieldHealth > 0 && !mover->m_movement->IsSplineMover() && !mover->IsAlteredFormTransitionPreventingMovement() && mover->CanMove()) {
+    if (mover->m_unit->unitFieldHealth > 0 && !mover->m_movement->IsSplineMover() && !mover->IsAlteredFormTransitionPreventingMovement() && mover->CanMove()) {
         mover->ToggleRunModeLocal(time);
     }
 

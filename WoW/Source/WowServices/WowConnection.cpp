@@ -143,13 +143,13 @@ void WowConnection::SetSendTime(WowConnection::SENDNODE* node) {
         delay = static_cast<int32_t>(delay + static_cast<double>((WowConnection::s_lagTestDelayMax - delay + 1) * rand()) / 32768.0);
     }
 
-    node->m_sendTime = delay + OsGetAsyncTimeMs();
+    node->sendTime = delay + OsGetAsyncTimeMs();
 }
 
 // VERIFY: f06b0330 auto
 // OFFSET: 0x00466650
 void WowConnection::FreeSendNode(WowConnection::SENDNODE* node) {
-    WDataStore::FreeBuffer(node, node->m_datasize + sizeof(WowConnection::SENDNODE) + 3);
+    WDataStore::FreeBuffer(node, node->datasize + sizeof(WowConnection::SENDNODE) + 3);
 }
 
 // VERIFY: 3d72b789 manual
@@ -305,7 +305,7 @@ void WowConnection::FreeSendList() {
     while (!TSList<WowConnection::SENDNODE>::IsEnd(node)) {
         WowConnection::SENDNODE* next = this->m_sendList.RawNext(node);
         this->m_sendList.UnlinkNode(node);
-        WDataStore::FreeBuffer(node, node->m_datasize + sizeof(WowConnection::SENDNODE) + 3);
+        WDataStore::FreeBuffer(node, node->datasize + sizeof(WowConnection::SENDNODE) + 3);
         node = next;
     }
 
@@ -314,7 +314,7 @@ void WowConnection::FreeSendList() {
     while (!TSList<WowConnection::SENDNODE>::IsEnd(node)) {
         WowConnection::SENDNODE* next = this->m_lagTestRecvList.RawNext(node);
         this->m_lagTestRecvList.UnlinkNode(node);
-        WDataStore::FreeBuffer(node, node->m_datasize + sizeof(WowConnection::SENDNODE) + 3);
+        WDataStore::FreeBuffer(node, node->datasize + sizeof(WowConnection::SENDNODE) + 3);
         node = next;
     }
 }
@@ -322,34 +322,34 @@ void WowConnection::FreeSendList() {
 // VERIFY: 99f1a990 auto
 // OFFSET: 0x00467130
 WowConnection::SENDNODE::SENDNODE(const WowConnection::SENDNODE& source, uint8_t* buffer) {
-    this->m_data = buffer;
-    this->m_size = source.m_size;
-    this->m_offset = source.m_offset;
-    this->m_datasize = source.m_datasize;
-    this->m_sendTime = source.m_sendTime;
-    this->m_allocsize = source.m_allocsize;
-    memcpy(buffer, source.m_data, source.m_size);
-    memcpy(this->m_header, source.m_header, sizeof(this->m_header));
+    this->data = buffer;
+    this->size = source.size;
+    this->offset = source.offset;
+    this->datasize = source.datasize;
+    this->sendTime = source.sendTime;
+    this->allocsize = source.allocsize;
+    memcpy(buffer, source.data, source.size);
+    memcpy(this->header, source.header, sizeof(this->header));
 }
 
 // VERIFY: e2045bb0 manual
 // OFFSET: 0x00467190
 WowConnection::SENDNODE::SENDNODE(const void* data, int32_t size, uint8_t* buffer, bool raw) {
     if (data) {
-        this->m_data = buffer;
+        this->data = buffer;
     }
 
     if (raw) {
-        memcpy(this->m_data, data, size);
-        this->m_size = size;
+        memcpy(this->data, data, size);
+        this->size = size;
     } else {
         int32_t headerSize = (size > 0x7FFF) + 2;
 
         if (!data) {
-            this->m_data = buffer - headerSize;
+            this->data = buffer - headerSize;
         }
 
-        uint8_t* header = this->m_data;
+        uint8_t* header = this->data;
 
         if (size > 0x7FFF) {
             // 12213 also logs the size and first 16 bytes before this assert; 3.3.5a has no such log.
@@ -363,16 +363,16 @@ WowConnection::SENDNODE::SENDNODE(const void* data, int32_t size, uint8_t* buffe
         }
 
         if (data) {
-            memcpy(this->m_data + headerSize, data, size);
+            memcpy(this->data + headerSize, data, size);
         }
 
-        this->m_size = size + headerSize;
+        this->size = size + headerSize;
     }
 
-    this->m_datasize = size;
-    this->m_offset = 0;
-    this->m_allocsize = 0;
-    memcpy(this->m_header, this->m_data, this->m_size > sizeof(this->m_header) ? sizeof(this->m_header) : this->m_size);
+    this->datasize = size;
+    this->offset = 0;
+    this->allocsize = 0;
+    memcpy(this->header, this->data, this->size > sizeof(this->header) ? sizeof(this->header) : this->size);
 }
 
 // VERIFY: da47c164 manual
@@ -420,7 +420,7 @@ WowConnection::SENDNODE* WowConnection::NewSendNodePacket(const void* data, int3
     uint32_t allocSize = size + sizeof(WowConnection::SENDNODE) + 3;
     void* buffer = WDataStore::AllocBuffer(allocSize);
     WowConnection::SENDNODE* node = new (buffer) WowConnection::SENDNODE(data, size, static_cast<uint8_t*>(buffer) + sizeof(WowConnection::SENDNODE), raw);
-    node->m_allocsize = allocSize;
+    node->allocsize = allocSize;
     this->SetSendTime(node);
 
     return node;

@@ -209,7 +209,7 @@ void CGGuildInfo::EnterWorld() {
 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && player->m_player->m_playerGuildid) {
+    if (player && player->m_player->playerGuildid) {
         CDataStore msg;
         msg.Put(static_cast<uint32_t>(MSG_GUILD_PERMISSIONS));
         msg.Finalize();
@@ -583,7 +583,7 @@ void CGGuildInfo::SaveToFile() {
 
     if (file != OS_INVALID_FILE && (player = ClntObjMgrGetActivePlayerObj()) != nullptr) {
         WOWGUID guid = player->m_obj->m_guid;
-        GuildStats_C* stats = g_guildInfoCache.GetRecord(player->m_player->m_playerGuildid, guid, GuildInfoCacheCallback, nullptr, false);
+        GuildStats_C* stats = g_guildInfoCache.GetRecord(player->m_player->playerGuildid, guid, GuildInfoCacheCallback, nullptr, false);
 
         if (!stats) {
             return;
@@ -611,11 +611,11 @@ void CGGuildInfo::SaveToFile() {
 bool CGGuildInfo::CanEditGuildEvent() {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !player->m_player->m_playerGuildid) {
+    if (!player || !player->m_player->playerGuildid) {
         return false;
     }
 
-    return (CGGuildInfo::m_rankInfo[player->m_player->m_playerGuildrank].m_rights & GUILD_RIGHT_EDIT_GUILD_EVENT) != 0;
+    return (CGGuildInfo::m_rankInfo[player->m_player->playerGuildrank].m_rights & GUILD_RIGHT_EDIT_GUILD_EVENT) != 0;
 }
 
 // VERIFY: 24e11556 manual

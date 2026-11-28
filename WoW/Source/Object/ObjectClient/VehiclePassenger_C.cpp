@@ -392,7 +392,7 @@ void CVehiclePassenger_C::ComputeSeatOffset(const VehicleSeatRec* seat, CM2Model
 int32_t CVehiclePassenger_C::ChooseSeatExitAnim(uint32_t unusedSelectionMask, uint32_t* anim) const {
     uint32_t state = this->m_state;
 
-    if (state != TRANSITION_STATE::STATE_RIDING && this->m_unit->m_unit->m_unitFieldHealth > 0) {
+    if (state != TRANSITION_STATE::STATE_RIDING && this->m_unit->m_unit->unitFieldHealth > 0) {
         return 0;
     }
 
@@ -516,7 +516,7 @@ void CVehiclePassenger_C::StartMirroringVehicleAnims() {
     vehicleUnit->m_vehicle->OnPassengerStartMirroringAnims(this->m_transitionSeat);
     this->m_flags |= VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_MIRRORING_VEHICLE_ANIMS;
 
-    if (this->m_unit->m_unit->m_unitFieldHealth <= 0) {
+    if (this->m_unit->m_unit->unitFieldHealth <= 0) {
         return;
     }
 
@@ -715,7 +715,7 @@ void CVehiclePassenger_C::OnAnimEnd(uint32_t anim) {
 // VERIFY: 9156af0b auto
 // OFFSET: 0x00748560
 int32_t CVehiclePassenger_C::PickHighPriorityAnimation(int32_t unusedSelectionMask, uint32_t* anim) const {
-    if ((this->m_state == TRANSITION_STATE::STATE_NONE || this->m_state == TRANSITION_STATE::STATE_RIDING) && this->m_unit->m_unit->m_unitFieldHealth > 0) {
+    if ((this->m_state == TRANSITION_STATE::STATE_NONE || this->m_state == TRANSITION_STATE::STATE_RIDING) && this->m_unit->m_unit->unitFieldHealth > 0) {
         return 0;
     }
 
@@ -766,7 +766,7 @@ C3Vector CVehiclePassenger_C::ComputeInterpolatedUnitPosition() const {
 // VERIFY: 1e2a1e8c auto
 // OFFSET: 0x007487E0
 int32_t CVehiclePassenger_C::OverridesModelAnimation() const {
-    return (this->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_MIRRORING_VEHICLE_ANIMS) && this->m_unit->m_unit->m_unitFieldHealth > 0;
+    return (this->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_MIRRORING_VEHICLE_ANIMS) && this->m_unit->m_unit->unitFieldHealth > 0;
 }
 
 // VERIFY: 1c7d54aa auto
@@ -1160,19 +1160,19 @@ void CVehiclePassenger_C::SetState(TRANSITION_STATE state, CGUnit_C* vehicle, ui
     }
 
     if (model) {
-        uint32_t ignoreParentEmissive = !(this->m_unit->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE) && (!seatRec || !(seatRec->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_PASSENGER_NOT_SELECTABLE)) && state;
+        uint32_t ignoreParentEmissive = !(this->m_unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE) && (!seatRec || !(seatRec->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_PASSENGER_NOT_SELECTABLE)) && state;
         model->m_runtimeFlags ^= (model->m_runtimeFlags ^ (ignoreParentEmissive << M2_BITS::M2_BIT_IGNORE_PARENT_EMISSIVE)) & M2_FLAGS::M2_IGNORE_PARENT_EMISSIVE;
     }
 
     this->m_startTime = time;
 
-    if (this->m_unit->m_unit->m_unitFieldHealth > 0) {
+    if (this->m_unit->m_unit->unitFieldHealth > 0) {
         this->m_unit->ResetKeyBoneSequences();
     } else if (this->m_state != TRANSITION_STATE::STATE_EXITING && (state == TRANSITION_STATE::STATE_EXITING || !state)) {
         this->m_unit->OnDeathAnimate();
     }
 
-    if (this->m_state == TRANSITION_STATE::STATE_EXITING && !state && this->m_unit->m_unit->m_unitFieldHealth > 0) {
+    if (this->m_state == TRANSITION_STATE::STATE_EXITING && !state && this->m_unit->m_unit->unitFieldHealth > 0) {
         uint32_t anim;
 
         if (seatRec) {
@@ -1217,7 +1217,7 @@ void CVehiclePassenger_C::SetState(TRANSITION_STATE state, CGUnit_C* vehicle, ui
         this->m_flags &= ~VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_HIDDEN_BY_SEAT;
     }
 
-    if (this->m_state && this->m_unit->m_unit->m_unitFieldHealth > 0) {
+    if (this->m_state && this->m_unit->m_unit->unitFieldHealth > 0) {
         if (!keepAnimFlags) {
             this->m_flags &= ~VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_ANIM_START_DONE_MASK;
         }

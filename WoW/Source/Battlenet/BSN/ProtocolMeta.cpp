@@ -47,7 +47,7 @@ bool BSN::Protocol::Meta::Choice::GetTagField(uint64_t tag, uint32_t& field) con
         uint32_t size = BSN::Protocol::Type::Int::ByteSize(this->bounds.m_intType);
         field = 0;
 
-        if (this->m_count) {
+        if (this->count) {
             do {
                 const uint8_t* cursor = &this->m_typeInfo[size * field];
                 uint64_t value;
@@ -56,7 +56,7 @@ bool BSN::Protocol::Meta::Choice::GetTagField(uint64_t tag, uint32_t& field) con
                 if (tag == value) {
                     return true;
                 }
-            } while (++field < this->m_count);
+            } while (++field < this->count);
         }
     } else if (this->bounds.Contains(tag)) {
         field = static_cast<uint32_t>(tag - this->bounds.m_min);
@@ -70,7 +70,7 @@ bool BSN::Protocol::Meta::Choice::GetTagField(uint64_t tag, uint32_t& field) con
 // OFFSET: 0x00888B80
 bool BSN::Protocol::Meta::Choice::GetFieldTag(uint32_t field, uint64_t& tag) const {
     if (!(this->m_header & BSN::META_HEADER_FIXED)) {
-        if (field < this->m_count) {
+        if (field < this->count) {
             const uint8_t* cursor = &this->m_typeInfo[field * BSN::Protocol::Type::Int::ByteSize(this->bounds.m_intType)];
             BSN::Protocol::Type::Int::Get(this->bounds.m_intType, cursor, tag);
             return true;
@@ -89,14 +89,14 @@ bool BSN::Protocol::Meta::Choice::GetFieldTag(uint32_t field, uint64_t& tag) con
 // VERIFY: 18d682f6 manual
 // OFFSET: 0x00888C00
 bool BSN::Protocol::Meta::Choice::GetFieldTypeId(uint32_t field, uint32_t& typeId) const {
-    if (field >= this->m_count) {
+    if (field >= this->count) {
         return false;
     }
 
     const uint8_t* cursor;
 
     if (!(this->m_header & BSN::META_HEADER_FIXED)) {
-        cursor = &this->m_typeInfo[this->m_count * BSN::Protocol::Type::Int::ByteSize(this->bounds.m_intType) + 4 * field];
+        cursor = &this->m_typeInfo[this->count * BSN::Protocol::Type::Int::ByteSize(this->bounds.m_intType) + 4 * field];
     } else {
         cursor = &this->m_typeInfo[4 * field];
     }
@@ -112,7 +112,7 @@ bool BSN::Protocol::Meta::Enum::GetEnumField(uint64_t value, uint32_t& field) co
         const uint8_t* cursor = this->m_typeInfo;
         field = 0;
 
-        if (this->m_count) {
+        if (this->count) {
             do {
                 uint64_t entry;
                 BSN::Protocol::Type::Int::Get(this->bounds.m_intType, cursor, entry);
@@ -120,7 +120,7 @@ bool BSN::Protocol::Meta::Enum::GetEnumField(uint64_t value, uint32_t& field) co
                 if (value == entry) {
                     return true;
                 }
-            } while (++field < this->m_count);
+            } while (++field < this->count);
         }
     } else if (this->bounds.Contains(value)) {
         field = static_cast<uint32_t>(value - this->bounds.m_min);
@@ -185,9 +185,9 @@ BSN::Protocol::Meta::Enum::Enum(const Protocol* protocol, uint32_t typeId) : Bas
     BSN::Protocol::Type::Bounds::Get(false, this->m_typeInfo, this->bounds);
 
     if (!(this->m_header & BSN::META_HEADER_FIXED)) {
-        BSN::Protocol::Type::Int::GetSize(this->m_typeInfo, this->m_count);
+        BSN::Protocol::Type::Int::GetSize(this->m_typeInfo, this->count);
     } else {
-        this->m_count = static_cast<uint32_t>(this->bounds.m_max) - static_cast<uint32_t>(this->bounds.m_min) + 1;
+        this->count = static_cast<uint32_t>(this->bounds.m_max) - static_cast<uint32_t>(this->bounds.m_min) + 1;
     }
 }
 
@@ -197,21 +197,21 @@ BSN::Protocol::Meta::Choice::Choice(const Protocol* protocol, uint32_t typeId) :
     BSN::Protocol::Type::Bounds::Get(false, this->m_typeInfo, this->bounds);
 
     if (!(this->m_header & BSN::META_HEADER_FIXED)) {
-        BSN::Protocol::Type::Int::GetSize(this->m_typeInfo, this->m_count);
+        BSN::Protocol::Type::Int::GetSize(this->m_typeInfo, this->count);
     } else {
-        this->m_count = static_cast<uint32_t>(this->bounds.m_max) - static_cast<uint32_t>(this->bounds.m_min) + 1;
+        this->count = static_cast<uint32_t>(this->bounds.m_max) - static_cast<uint32_t>(this->bounds.m_min) + 1;
     }
 }
 
 // VERIFY: 39bb5ffb manual
 // OFFSET: 0x00888D80
 BSN::Protocol::Meta::Struct::Struct(const Protocol* protocol, uint32_t typeId) : Base(protocol, typeId) {
-    BSN::Protocol::Type::Bounds::Get(false, this->m_typeInfo, this->m_bounds);
+    BSN::Protocol::Type::Bounds::Get(false, this->m_typeInfo, this->bounds);
 
     if (!(this->m_header & BSN::META_HEADER_FIXED)) {
         BSN::Protocol::Type::Int::GetSize(this->m_typeInfo, this->fieldCount);
     } else {
-        this->fieldCount = static_cast<uint32_t>(this->m_bounds.m_max) - static_cast<uint32_t>(this->m_bounds.m_min) + 1;
+        this->fieldCount = static_cast<uint32_t>(this->bounds.m_max) - static_cast<uint32_t>(this->bounds.m_min) + 1;
     }
 }
 
@@ -227,7 +227,7 @@ bool BSN::Protocol::Meta::Struct::GetMember(uint32_t index, uint32_t& offset, ui
     const uint8_t* cursor;
 
     if (!(this->m_header & BSN::META_HEADER_FIXED)) {
-        cursor = &this->m_typeInfo[4 * index + this->fieldCount * BSN::Protocol::Type::Int::ByteSize(this->m_bounds.m_intType)];
+        cursor = &this->m_typeInfo[4 * index + this->fieldCount * BSN::Protocol::Type::Int::ByteSize(this->bounds.m_intType)];
     } else {
         cursor = &this->m_typeInfo[4 * index];
     }
@@ -239,8 +239,8 @@ bool BSN::Protocol::Meta::Struct::GetMember(uint32_t index, uint32_t& offset, ui
 // VERIFY: 30249418 manual
 // OFFSET: 0x00888E60
 BSN::Protocol::Meta::String::String(const Protocol* protocol, uint32_t typeId) : Base(protocol, typeId) {
-    BSN::Protocol::Type::Bounds::Get(false, this->m_typeInfo, this->m_charBounds);
-    this->bounds = this->m_charBounds;
+    BSN::Protocol::Type::Bounds::Get(false, this->m_typeInfo, this->charBounds);
+    this->bounds = this->charBounds;
     this->bounds.m_bits += 2;
     this->bounds.m_max *= 4;
 }

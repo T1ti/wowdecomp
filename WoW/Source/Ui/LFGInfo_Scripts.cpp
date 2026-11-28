@@ -1419,34 +1419,34 @@ static float s_teleportTime;
 // OFFSET: 0x005529E0
 static int32_t AddLFGPlayerInfo(lua_State* L, LFGListPlayer* player) {
     if (player) {
-        lua_pushboolean(L, player->m_roles & ROLE_FLAGS::LEADER);
-        lua_pushboolean(L, player->m_roles & ROLE_FLAGS::TANK);
-        lua_pushboolean(L, player->m_roles & ROLE_FLAGS::HEALER);
-        lua_pushboolean(L, player->m_roles & ROLE_FLAGS::DAMAGER);
+        lua_pushboolean(L, player->roles & ROLE_FLAGS::LEADER);
+        lua_pushboolean(L, player->roles & ROLE_FLAGS::TANK);
+        lua_pushboolean(L, player->roles & ROLE_FLAGS::HEALER);
+        lua_pushboolean(L, player->roles & ROLE_FLAGS::DAMAGER);
         lua_pushnumber(L, player->unk_0064);
-        lua_pushnumber(L, player->m_talents[0]);
-        lua_pushnumber(L, player->m_talents[1]);
-        lua_pushnumber(L, player->m_talents[2]);
-        lua_pushboolean(L, player->m_leader);
-        lua_pushnumber(L, player->m_armor);
-        lua_pushnumber(L, player->m_spellDamage);
-        lua_pushnumber(L, player->m_spellHeal);
-        lua_pushnumber(L, player->m_critMelee);
-        lua_pushnumber(L, player->m_critRanged);
-        lua_pushnumber(L, player->m_critSpell);
-        lua_pushnumber(L, player->m_mp5);
-        lua_pushnumber(L, player->m_mp5Combat);
-        lua_pushnumber(L, player->m_attackPower);
-        lua_pushnumber(L, player->m_agility);
-        lua_pushnumber(L, player->m_maxHealth);
-        lua_pushnumber(L, player->m_maxMana);
-        lua_pushnumber(L, player->m_avgItemLevel);
-        lua_pushnumber(L, player->m_defenseSkill);
-        lua_pushnumber(L, player->m_dodge);
-        lua_pushnumber(L, player->m_block);
-        lua_pushnumber(L, player->m_parry);
-        lua_pushnumber(L, player->m_haste);
-        lua_pushnumber(L, player->m_expertise);
+        lua_pushnumber(L, player->talents[0]);
+        lua_pushnumber(L, player->talents[1]);
+        lua_pushnumber(L, player->talents[2]);
+        lua_pushboolean(L, player->leader);
+        lua_pushnumber(L, player->armor);
+        lua_pushnumber(L, player->spellDamage);
+        lua_pushnumber(L, player->spellHeal);
+        lua_pushnumber(L, player->critMelee);
+        lua_pushnumber(L, player->critRanged);
+        lua_pushnumber(L, player->critSpell);
+        lua_pushnumber(L, player->mp5);
+        lua_pushnumber(L, player->mp5Combat);
+        lua_pushnumber(L, player->attackPower);
+        lua_pushnumber(L, player->agility);
+        lua_pushnumber(L, player->maxHealth);
+        lua_pushnumber(L, player->maxMana);
+        lua_pushnumber(L, player->avgItemLevel);
+        lua_pushnumber(L, player->defenseSkill);
+        lua_pushnumber(L, player->dodge);
+        lua_pushnumber(L, player->block);
+        lua_pushnumber(L, player->parry);
+        lua_pushnumber(L, player->haste);
+        lua_pushnumber(L, player->expertise);
     } else {
         lua_pushnil(L);
         lua_pushnil(L);
@@ -1552,7 +1552,7 @@ static int32_t Script_SearchLFGGetEncounterResults(lua_State* L) {
         return PushDungeonEncounterInfo(L, 0, 0, 0, 0);
     }
 
-    uint32_t mask = party ? party->m_encounterMask : player->m_encounterMask;
+    uint32_t mask = party ? party->encounterMask : player->encounterMask;
     return PushDungeonEncounterInfo(L, rec->m_mapID, rec->m_difficulty, static_cast<int32_t>(encounter - 1.0), mask);
 }
 
@@ -1686,8 +1686,8 @@ static int32_t Script_SearchLFGGetResults(lua_State* L) {
 
     NameCache* name = g_nameDBCache.GetRecord(player->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
     lua_pushstring(L, name ? name->m_name : FrameScript_GetText("UNKNOWN", -1, GENDER_NOT_APPLICABLE));
-    lua_pushnumber(L, player->m_level);
-    AreaTableRec* area = g_areaTableDB.GetRecord(player->m_areaID);
+    lua_pushnumber(L, player->level);
+    AreaTableRec* area = g_areaTableDB.GetRecord(player->areaID);
     lua_pushstring(L, area ? area->m_areaName : FrameScript_GetText("UNKNOWN", -1, GENDER_NOT_APPLICABLE));
     const char* className;
 
@@ -1700,15 +1700,15 @@ static int32_t Script_SearchLFGGetResults(lua_State* L) {
     char comment[256];
 
     if (party) {
-        SStrCopy(comment, party->m_comment, STORM_MAX_STR);
+        SStrCopy(comment, party->comment, STORM_MAX_STR);
     } else {
-        SStrCopy(comment, player->m_comment, STORM_MAX_STR);
+        SStrCopy(comment, player->comment, STORM_MAX_STR);
     }
 
     ProfanityFilter(comment, false, false);
     lua_pushstring(L, comment);
     lua_pushnumber(L, party ? party->GetNumMembers() : 0);
-    lua_pushboolean(L, player->m_status != 0);
+    lua_pushboolean(L, player->status != 0);
     ChrClassesRec* classRec;
 
     if (name && (classRec = g_chrClassesDB.GetRecord(name->m_class)) && classRec->m_filename) {
@@ -1717,7 +1717,7 @@ static int32_t Script_SearchLFGGetResults(lua_State* L) {
         lua_pushnil(L);
     }
 
-    uint32_t mask = party ? party->m_encounterMask : player->m_encounterMask;
+    uint32_t mask = party ? party->encounterMask : player->encounterMask;
     uint32_t total = 0;
     uint32_t completed = 0;
     DungeonEncounterCountMatchingRows(rec->m_mapID, rec->m_difficulty, mask, &total, &completed);
@@ -1748,7 +1748,7 @@ static int32_t Script_SearchLFGGetPartyResults(lua_State* L) {
 
     if (party && (player = party->GetMember(partyIndex)) && (name = g_nameDBCache.GetRecord(player->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false))) {
         lua_pushstring(L, name->m_name);
-        lua_pushnumber(L, player->m_level);
+        lua_pushnumber(L, player->level);
 
         if (FriendList::s_friendList->IsIgnored(player->m_key.m_guid, true)) {
             lua_pushstring(L, "ignored");
@@ -1760,10 +1760,10 @@ static int32_t Script_SearchLFGGetPartyResults(lua_State* L) {
 
         const char* className = CGUnit_C::GetDisplayClassName(nullptr, name);
         lua_pushstring(L, className ? className : "");
-        AreaTableRec* area = g_areaTableDB.GetRecord(player->m_areaID);
+        AreaTableRec* area = g_areaTableDB.GetRecord(player->areaID);
         lua_pushstring(L, area ? area->m_areaName : FrameScript_GetText("UNKNOWN", -1, GENDER_NOT_APPLICABLE));
         char comment[256];
-        SStrCopy(comment, player->m_comment, STORM_MAX_STR);
+        SStrCopy(comment, player->comment, STORM_MAX_STR);
         ProfanityFilter(comment, false, false);
         lua_pushstring(L, comment);
         return AddLFGPlayerInfo(L, player) + 6;

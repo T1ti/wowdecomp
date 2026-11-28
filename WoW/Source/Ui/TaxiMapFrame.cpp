@@ -212,7 +212,7 @@ int32_t TaxiNodeCost(uint32_t index) {
     }
 
     UNIT_REACTION reaction = taxiUnit->UnitReaction(player);
-    FactionTemplateRec* factionTemplate = g_factionTemplateDB.GetRecord(taxiUnit->m_unit->m_unitFieldFactiontemplate);
+    FactionTemplateRec* factionTemplate = g_factionTemplateDB.GetRecord(taxiUnit->m_unit->unitFieldFactiontemplate);
 
     if (factionTemplate && !CGUnit_C::FactionHasReputation(factionTemplate->m_faction)) {
         reaction = UNIT_REACTION_NEUTRAL;
@@ -273,15 +273,15 @@ void CGTaxiMap::TaxiNodeSetCurrent(uint32_t index) {
 
     if (!s_taxiNodes.m_data[index].m_noDirectPath) {
         TAXILINE* line = s_taxiLines.New();
-        line->m_src = s_currentNode;
-        line->m_dest = s_taxiNodes.m_data[s_selectedNode].m_rec;
+        line->src = s_currentNode;
+        line->dest = s_taxiNodes.m_data[s_selectedNode].m_rec;
         TAXIROUTELINE* route = CGTaxiMap::m_routeLines.m_data[index].New();
-        float srcX = GetNodeX(line->m_src);
-        route->m_src.x = (s_taxiMaxY - GetNodeY(line->m_src)) / (s_taxiMaxY - s_taxiMinY);
+        float srcX = GetNodeX(line->src);
+        route->m_src.x = (s_taxiMaxY - GetNodeY(line->src)) / (s_taxiMaxY - s_taxiMinY);
         route->m_src.y = (srcX - s_taxiMinX) / (s_taxiMaxX - s_taxiMinX);
         route->m_src.z = 0.0f;
-        float destX = GetNodeX(line->m_dest);
-        route->m_dest.x = (s_taxiMaxY - GetNodeY(line->m_dest)) / (s_taxiMaxY - s_taxiMinY);
+        float destX = GetNodeX(line->dest);
+        route->m_dest.x = (s_taxiMaxY - GetNodeY(line->dest)) / (s_taxiMaxY - s_taxiMinY);
         route->m_dest.y = (destX - s_taxiMinX) / (s_taxiMaxX - s_taxiMinX);
         route->m_dest.z = 0.0f;
         return;
@@ -289,10 +289,10 @@ void CGTaxiMap::TaxiNodeSetCurrent(uint32_t index) {
 
     for (uint32_t i = 0; i < GetRouteSegmentCount(index); i++) {
         TAXILINE* line = s_taxiLines.New();
-        line->m_src = g_taxiNodesDB.GetRecord(s_taxiNodes.m_data[s_selectedNode].m_piPath[i]);
-        line->m_dest = g_taxiNodesDB.GetRecord(s_taxiNodes.m_data[s_selectedNode].m_piPath[i + 1]);
+        line->src = g_taxiNodesDB.GetRecord(s_taxiNodes.m_data[s_selectedNode].m_piPath[i]);
+        line->dest = g_taxiNodesDB.GetRecord(s_taxiNodes.m_data[s_selectedNode].m_piPath[i + 1]);
         TAXIROUTELINE* route = CGTaxiMap::m_routeLines.m_data[index].New();
-        TaxiNodesRec* src = s_taxiLines.m_data[i].m_src;
+        TaxiNodesRec* src = s_taxiLines.m_data[i].src;
         int32_t mapID;
         float x;
         float y;
@@ -303,7 +303,7 @@ void CGTaxiMap::TaxiNodeSetCurrent(uint32_t index) {
         route->m_src.x = (s_taxiMaxY - srcY) / (s_taxiMaxY - s_taxiMinY);
         route->m_src.y = (x - s_taxiMinX) / (s_taxiMaxX - s_taxiMinX);
         route->m_src.z = 0.0f;
-        TaxiNodesRec* dest = s_taxiLines.m_data[i].m_dest;
+        TaxiNodesRec* dest = s_taxiLines.m_data[i].dest;
         WorldMapTransformPosition(dest->m_continentID, dest->m_pos[0], dest->m_pos[1], &mapID, &x, &y, &dungeonMapID);
         float destY = y;
         WorldMapTransformPosition(dest->m_continentID, dest->m_pos[0], dest->m_pos[1], &mapID, &x, &y, &dungeonMapID);
@@ -390,7 +390,7 @@ void CGTaxiMap::RecursePath(uint32_t iToNode, uint32_t parent, int32_t cost) {
     TaxiNodesRec* node = s_taxiNodes.m_data[iToNode].m_rec;
 
     if (node && player) {
-        FactionTemplateRec* factionTemplate = g_factionTemplateDB.GetRecord(player->m_unit->m_unitFieldFactiontemplate);
+        FactionTemplateRec* factionTemplate = g_factionTemplateDB.GetRecord(player->m_unit->unitFieldFactiontemplate);
 
         if (factionTemplate) {
             int32_t mount0 = node->m_mountCreatureID[0];

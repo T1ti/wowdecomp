@@ -23,19 +23,19 @@ class CMoveSpline {
     /* 0000 */ TSLink<void> unknown_0000;
     /* 0008 */ uint32_t unknown_0008;
     /* 000C */ uint32_t unknown_000C;
-    /* 0010 */ CMoveSplineFaceData m_face;
+    /* 0010 */ CMoveSplineFaceData face;
     /* 001C */ uint32_t unknown_001C;
     /* 0020 */ uint32_t flags; // SplineFlags
-    /* 0024 */ uint32_t m_timePassed;
-    /* 0028 */ uint32_t m_start;
-    /* 002C */ uint32_t m_duration;
-    /* 0030 */ uint32_t m_id;
-    /* 0034 */ C3Spline_CatmullRom m_spline;
-    /* 01F8 */ C3Vector m_finalDestination;
-    /* 0204 */ float m_durationMod;
-    /* 0208 */ float m_durationModNext;
-    /* 020C */ float m_verticalAcceleration;
-    /* 0210 */ uint32_t m_effectStartTime;
+    /* 0024 */ uint32_t timePassed;
+    /* 0028 */ uint32_t start;
+    /* 002C */ uint32_t duration;
+    /* 0030 */ uint32_t id;
+    /* 0034 */ C3Spline_CatmullRom spline;
+    /* 01F8 */ C3Vector finalDestination;
+    /* 0204 */ float durationMod;
+    /* 0208 */ float durationModNext;
+    /* 020C */ float verticalAcceleration;
+    /* 0210 */ uint32_t effectStartTime;
     /* 0214 */ TSLink<void> unknown_0214;
     /* 021C */ uint32_t unknown_021C;
 

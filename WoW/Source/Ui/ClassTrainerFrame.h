@@ -36,28 +36,28 @@ enum TRAINER_SERVICE : int32_t {
 struct lua_State;
 
 struct TrainerServiceInfo {
-    /* 0000 */ int32_t m_spellID;
-    /* 0004 */ int32_t m_skillLine;
-    /* 0008 */ int32_t m_moneyCost;
-    /* 000C */ int32_t m_talentCost;
-    /* 0010 */ int32_t m_professionCost;
-    /* 0014 */ uint8_t m_levelReq;
+    /* 0000 */ int32_t spellID;
+    /* 0004 */ int32_t skillLine;
+    /* 0008 */ int32_t moneyCost;
+    /* 000C */ int32_t talentCost;
+    /* 0010 */ int32_t professionCost;
+    /* 0014 */ uint8_t levelReq;
     /* 0015 */ uint8_t unused_0015[3];
-    /* 0018 */ int32_t m_skillReq;
-    /* 001C */ int32_t m_skillRankReq;
-    /* 0020 */ int32_t m_stepSpellID;
-    /* 0024 */ int32_t m_abilityReq[3];
-    /* 0030 */ uint8_t m_state;
+    /* 0018 */ int32_t skillReq;
+    /* 001C */ int32_t skillRankReq;
+    /* 0020 */ int32_t stepSpellID;
+    /* 0024 */ int32_t abilityReq[3];
+    /* 0030 */ uint8_t state;
     /* 0031 */ uint8_t unused_0031[3];
-    /* 0034 */ BOOL m_visible;
+    /* 0034 */ BOOL visible;
 };
 
 struct TrainerSkillLineInfo {
-    /* 0000 */ int32_t m_skillLine;
-    /* 0004 */ uint32_t m_stateCounts[NUM_TRAINER_SERVICE_TYPES];
-    /* 001C */ BOOL m_visible;
-    /* 0020 */ int32_t m_collapsed;
-    /* 0024 */ BOOL m_allServicesCostPoints; // Every service costs talent or profession points; sorted last (name inferred).
+    /* 0000 */ int32_t skillLine;
+    /* 0004 */ uint32_t stateCounts[NUM_TRAINER_SERVICE_TYPES];
+    /* 001C */ BOOL visible;
+    /* 0020 */ int32_t collapsed;
+    /* 0024 */ BOOL allServicesCostPoints; // Every service costs talent or profession points; sorted last (name inferred).
 };
 
 class CGClassTrainer {

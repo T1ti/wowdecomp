@@ -72,22 +72,22 @@ class CGWorldFrameUnkObj {
 
 class CModelRecord : public TSLinkedNode<CModelRecord> {
     public:
-    /* 0008 */ CM2Model* m_model;
-    /* 000C */ float m_distance;
-    /* 0010 */ WOWGUID m_guid;
-    /* 0018 */ CGObject_C* m_object;
+    /* 0008 */ CM2Model* model;
+    /* 000C */ float distance;
+    /* 0010 */ WOWGUID guid;
+    /* 0018 */ CGObject_C* object;
     /* 001C */ uint32_t unused_001C;
 
     CModelRecord() {
-        this->m_model = nullptr;
-        this->m_distance = std::numeric_limits<float>::infinity();
-        this->m_guid = WOWGUID();
-        this->m_object = nullptr;
+        this->model = nullptr;
+        this->distance = std::numeric_limits<float>::infinity();
+        this->guid = WOWGUID();
+        this->object = nullptr;
     }
 
     ~CModelRecord() {
-        if (this->m_model) {
-            this->m_model->Release();
+        if (this->model) {
+            this->model->Release();
         }
     }
 };
@@ -266,8 +266,8 @@ class CGWorldFrame : public CSimpleFrame {
 
 class CWorldClickEvent {
     public:
-    /* 0000 */ C3Segment m_segment; // Picking segment carried into world-click handling.
-    /* 0018 */ MOUSEBUTTON m_button;
+    /* 0000 */ C3Segment segment; // Picking segment carried into world-click handling.
+    /* 0018 */ MOUSEBUTTON button;
 };
 
 #endif

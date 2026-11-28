@@ -147,7 +147,7 @@ uint32_t CGUnit::GetSavedIndexFromDataIndex(uint32_t fieldIndex, uint32_t unused
 // VERIFY: 2461627f manual
 // OFFSET: 0x004F53D0
 bool CGUnit::CanSwim() const {
-    uint32_t flags = this->m_unit->m_unitFieldFlags;
+    uint32_t flags = this->m_unit->unitFieldFlags;
 
     if (flags & UNIT_FLAGS::UNIT_FLAG_CANNOT_SWIM) {
         return false;
@@ -169,7 +169,7 @@ BOOL CGUnit::CanPlayEmote(EMOTE_FLAGS emoteFlags, int32_t targeted, int32_t* sta
         return 0;
     }
 
-    if ((emoteFlags & EMOTE_FLAGS::EMOTE_FLAG_REQUIRES_STANDING) && (this->m_unit->m_standState != UNIT_STANDING)) {
+    if ((emoteFlags & EMOTE_FLAGS::EMOTE_FLAG_REQUIRES_STANDING) && (this->m_unit->standState != UNIT_STANDING)) {
         return 0;
     }
 
@@ -190,7 +190,7 @@ BOOL CGUnit::CanPlayEmote(EMOTE_FLAGS emoteFlags, int32_t targeted, int32_t* sta
     }
 
     if (!(emoteFlags & EMOTE_FLAGS::EMOTE_FLAG_ALLOW_SLEEPING_OR_DEAD)) {
-        uint8_t standState = this->m_unit->m_standState;
+        uint8_t standState = this->m_unit->standState;
 
         if (standState == UNIT_SLEEPING || standState == UNIT_DEAD) {
             return 0;
@@ -207,11 +207,11 @@ BOOL CGUnit::CanPlayEmote(EMOTE_FLAGS emoteFlags, int32_t targeted, int32_t* sta
 // VERIFY: 4f508d75 auto
 // OFFSET: 0x004F54D0
 void CGUnit::GetResistanceAndBuffs(int32_t school, int32_t* baseValue, int32_t* total, int32_t* effective, int32_t* positive, int32_t* negative) const {
-    int32_t resistance = this->m_unit->m_unitFieldResistances[school];
+    int32_t resistance = this->m_unit->unitFieldResistances[school];
     *effective = resistance;
     *total = resistance;
-    *positive = this->m_unit->m_unitFieldResistancebuffmodspositive[school];
-    *negative = this->m_unit->m_unitFieldResistancebuffmodsnegative[school];
+    *positive = this->m_unit->unitFieldResistancebuffmodspositive[school];
+    *negative = this->m_unit->unitFieldResistancebuffmodsnegative[school];
     *baseValue = *total - *positive - *negative;
 
     if (*total < 0) {
@@ -225,11 +225,11 @@ void CGUnit::GetResistanceAndBuffs(int32_t school, int32_t* baseValue, int32_t* 
 const WOWGUID* CGUnit::GetOwnerGUID() const {
     CGUnitData* unit = this->m_unit;
 
-    if (unit->m_unitFieldCharmedby) {
-        return &unit->m_unitFieldCharmedby;
+    if (unit->unitFieldCharmedby) {
+        return &unit->unitFieldCharmedby;
     }
 
-    return &unit->m_unitFieldCreatedby;
+    return &unit->unitFieldCreatedby;
 }
 
 // Melee range is both combat reaches plus a 4/3 yard bonus, never below 5 yards. Names inferred.
@@ -239,7 +239,7 @@ static const float MIN_MELEE_RANGE = 5.0f;
 // VERIFY: 5d850478 auto
 // OFFSET: 0x004F5F40
 float CGUnit::GetMeleeRange(const CGUnit* target) const {
-    float range = target->m_unit->m_unitFieldCombatreach + this->m_unit->m_unitFieldCombatreach + MELEE_RANGE_BONUS;
+    float range = target->m_unit->unitFieldCombatreach + this->m_unit->unitFieldCombatreach + MELEE_RANGE_BONUS;
 
     if (range < MIN_MELEE_RANGE) {
         return MIN_MELEE_RANGE;
@@ -251,14 +251,14 @@ float CGUnit::GetMeleeRange(const CGUnit* target) const {
 // VERIFY: 803010fd manual
 // OFFSET: 0x005774B0
 int32_t CGUnit::GetEffectiveStat(int32_t statNumber) const {
-    STORM_ASSERT(static_cast<uint32_t>(statNumber) < ARRSIZE(this->m_unit->m_unitFieldStat)); // 12213: "statNumber < ARRSIZE(m_unit->stats)"
-    return this->m_unit->m_unitFieldStat[statNumber] < 0 ? 0 : this->m_unit->m_unitFieldStat[statNumber];
+    STORM_ASSERT(static_cast<uint32_t>(statNumber) < ARRSIZE(this->m_unit->unitFieldStat)); // 12213: "statNumber < ARRSIZE(m_unit->stats)"
+    return this->m_unit->unitFieldStat[statNumber] < 0 ? 0 : this->m_unit->unitFieldStat[statNumber];
 }
 
 // VERIFY: 4fc14c7a manual
 // OFFSET: 0x00716160
 BOOL CGUnit::HasAuraState(int32_t state) const {
-    return (this->m_unit->m_unitFieldAurastate & (1 << (state - 1))) != 0;
+    return (this->m_unit->unitFieldAurastate & (1 << (state - 1))) != 0;
 }
 
 // VERIFY: a8bc343d manual
@@ -289,7 +289,7 @@ BOOL CGUnit::IsJumping() const {
 // VERIFY: 4e64bda0 auto
 // OFFSET: 0x005FA9E0
 BOOL CGUnit::CanMove() const {
-    return this->m_unit->m_unitFieldHealth > 0 && !(this->m_movement->m_flags & (MOVEMENTFLAG_ONTRANSPORT | MOVEMENTFLAG_ROOT | MOVEMENTFLAG_PENDING_ROOT)) && this->m_unit->m_standState != UNIT_DEAD;
+    return this->m_unit->unitFieldHealth > 0 && !(this->m_movement->m_flags & (MOVEMENTFLAG_ONTRANSPORT | MOVEMENTFLAG_ROOT | MOVEMENTFLAG_PENDING_ROOT)) && this->m_unit->standState != UNIT_DEAD;
 }
 
 // VERIFY: 68641d42 auto
@@ -331,41 +331,41 @@ float __stdcall CGUnit::GetPowerRegenBase(POWER_TYPE powerType, uint8_t inCombat
 // OFFSET: 0x004F5390
 float CGUnit::GetPowerRegen(POWER_TYPE powerType, bool inCombat) const {
     if (inCombat) {
-        return CGUnit::GetPowerRegenBase(powerType, 1) + this->m_unit->m_unitFieldPowerRegenInterruptedFlatModifier[powerType];
+        return CGUnit::GetPowerRegenBase(powerType, 1) + this->m_unit->unitFieldPowerRegenInterruptedFlatModifier[powerType];
     }
 
-    return CGUnit::GetPowerRegenBase(powerType, 0) + this->m_unit->m_unitFieldPowerRegenFlatModifier[powerType];
+    return CGUnit::GetPowerRegenBase(powerType, 0) + this->m_unit->unitFieldPowerRegenFlatModifier[powerType];
 }
 
 // VERIFY: 90149eb1 manual
 // OFFSET: 0x004F7250
 bool CGUnit::IsPossessedBy(const WOWGUID& guid) const {
-    return (this->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) && *this->GetOwnerGUID() == guid;
+    return (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) && *this->GetOwnerGUID() == guid;
 }
 
 // VERIFY: 3c755101 auto
 // OFFSET: 0x00716140
 bool CGUnit::HasCreator() const {
-    return this->m_unit->m_unitFieldCreatedby.m_guid != 0;
+    return this->m_unit->unitFieldCreatedby.m_guid != 0;
 }
 
 // VERIFY: 94ea7916 auto
 // OFFSET: 0x0053B8C0
 bool CGUnit::HasSummoner() const {
-    return this->m_unit->m_unitFieldSummonedby.m_guid != 0;
+    return this->m_unit->unitFieldSummonedby.m_guid != 0;
 }
 
 // VERIFY: 00a60867 manual
 // OFFSET: 0x004F5F80
 bool CGUnit::IsGuildMaster() const {
-    uint32_t npcFlags = this->m_unit->m_unitNpcFlags;
+    uint32_t npcFlags = this->m_unit->unitNpcFlags;
     return (npcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_PETITIONER) && (npcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_TABARD_DESIGNER);
 }
 
 // VERIFY: 124e37fd auto
 // OFFSET: 0x004F5F00
 bool CGUnit::IsCharmed() const {
-    return this->m_unit->m_unitFieldCharmedby != WOWGUID();
+    return this->m_unit->unitFieldCharmedby != WOWGUID();
 }
 
 // VERIFY: 2ed8af1f manual
@@ -374,9 +374,9 @@ int32_t CGUnit::GetSpellCostModifier(int32_t schoolMask) const {
     int32_t result = 0;
     bool found = false;
 
-    for (uint32_t i = 0; i < sizeof(this->m_unit->m_unitFieldPowerCostModifier) / sizeof(this->m_unit->m_unitFieldPowerCostModifier[0]); i++) {
-        if (((1 << i) & schoolMask) && (!found || this->m_unit->m_unitFieldPowerCostModifier[i] < result)) {
-            result = this->m_unit->m_unitFieldPowerCostModifier[i];
+    for (uint32_t i = 0; i < sizeof(this->m_unit->unitFieldPowerCostModifier) / sizeof(this->m_unit->unitFieldPowerCostModifier[0]); i++) {
+        if (((1 << i) & schoolMask) && (!found || this->m_unit->unitFieldPowerCostModifier[i] < result)) {
+            result = this->m_unit->unitFieldPowerCostModifier[i];
             found = true;
         }
     }
@@ -390,9 +390,9 @@ float CGUnit::GetSpellCostMultiplier(int32_t schoolMask) const {
     float result = 0.0f;
     bool found = false;
 
-    for (uint32_t i = 0; i < sizeof(this->m_unit->m_unitFieldPowerCostMultiplier) / sizeof(this->m_unit->m_unitFieldPowerCostMultiplier[0]); i++) {
-        if (((1 << i) & schoolMask) && (!found || result > this->m_unit->m_unitFieldPowerCostMultiplier[i])) {
-            result = this->m_unit->m_unitFieldPowerCostMultiplier[i];
+    for (uint32_t i = 0; i < sizeof(this->m_unit->unitFieldPowerCostMultiplier) / sizeof(this->m_unit->unitFieldPowerCostMultiplier[0]); i++) {
+        if (((1 << i) & schoolMask) && (!found || result > this->m_unit->unitFieldPowerCostMultiplier[i])) {
+            result = this->m_unit->unitFieldPowerCostMultiplier[i];
             found = true;
         }
     }
@@ -404,14 +404,14 @@ float CGUnit::GetSpellCostMultiplier(int32_t schoolMask) const {
 // OFFSET: 0x0058AAB0
 int32_t CGUnit::GetQuestGreenRange() const {
     static const int32_t s_questGreenRange[20] = { 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8 };
-    uint32_t band = static_cast<int32_t>(this->m_unit->m_unitFieldLevel) / 5;
+    uint32_t band = static_cast<int32_t>(this->m_unit->unitFieldLevel) / 5;
     return band < 20 ? s_questGreenRange[band] : 8;
 }
 
 // VERIFY: 467ea880 manual
 // OFFSET: 0x00716190
 bool CGUnit::IsSitting() const {
-    uint8_t standState = this->m_unit->m_standState;
+    uint8_t standState = this->m_unit->standState;
     return standState == UNIT_SITTING || (standState >= UNIT_FIRSTCHAIRSIT && standState <= UNIT_FIRSTCHAIRSIT + UNIT_NUMCHAIRSTATES - 1);
 }
 

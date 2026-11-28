@@ -143,76 +143,76 @@ C3Vector LightningObject::GetImpactPosition(CGUnit_C* unit, uint32_t spellId) {
 // VERIFY: 9da237e2 manual
 // OFFSET: 0x007FAE90
 bool LightningObject::Tick(uint32_t time) {
-    for (uint32_t i = 0; i < this->m_bolts.Count(); i++) {
-        Bolt& bolt = this->m_bolts[i];
+    for (uint32_t i = 0; i < this->bolts.Count(); i++) {
+        Bolt& bolt = this->bolts[i];
 
-        if (bolt.m_source == 0xFFFF || bolt.m_target == 0xFFFF) {
+        if (bolt.source == 0xFFFF || bolt.target == 0xFFFF) {
             continue;
         }
 
-        CGObject_C* source = static_cast<CGObject_C*>(ClntObjMgrObjectPtr(WOWGUID{ this->m_targets[bolt.m_source] }, TYPE_OBJECT, __FILE__, __LINE__));
-        CGObject_C* target = static_cast<CGObject_C*>(ClntObjMgrObjectPtr(WOWGUID{ this->m_targets[bolt.m_target] }, TYPE_OBJECT, __FILE__, __LINE__));
+        CGObject_C* source = static_cast<CGObject_C*>(ClntObjMgrObjectPtr(WOWGUID{ this->targets[bolt.source] }, TYPE_OBJECT, __FILE__, __LINE__));
+        CGObject_C* target = static_cast<CGObject_C*>(ClntObjMgrObjectPtr(WOWGUID{ this->targets[bolt.target] }, TYPE_OBJECT, __FILE__, __LINE__));
         CGUnit_C* sourceUnit = source && (source->m_obj->m_type & TYPE_UNIT) ? static_cast<CGUnit_C*>(source) : nullptr;
         CGUnit_C* targetUnit = target && (target->m_obj->m_type & TYPE_UNIT) ? static_cast<CGUnit_C*>(target) : nullptr;
 
-        if ((this->m_flags & LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT) || (time >= bolt.m_startTime && time < bolt.m_endTime)) {
+        if ((this->flags & LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT) || (time >= bolt.startTime && time < bolt.endTime)) {
             C3Vector sourcePos(0.0f, 0.0f, 0.0f);
 
             if (sourceUnit) {
-                sourcePos = bolt.m_source ? LightningObject::GetImpactPosition(sourceUnit, this->m_spellId) : LightningObject::GetCasterPosition(sourceUnit, this->m_sourceAttachment, this->m_sourceOffset, this->m_flags & LightningObject::LIGHTNING_FLAGS::FLAG_RAW_SOURCE_ATTACHMENT_IDS);
+                sourcePos = bolt.source ? LightningObject::GetImpactPosition(sourceUnit, this->spellID) : LightningObject::GetCasterPosition(sourceUnit, this->sourceAttachment, this->sourceOffset, this->flags & LightningObject::LIGHTNING_FLAGS::FLAG_RAW_SOURCE_ATTACHMENT_IDS);
             } else if (source) {
-                sourcePos = this->m_sourceOffset * source->GetMatrix();
+                sourcePos = this->sourceOffset * source->GetMatrix();
             }
 
             C3Vector targetPos(0.0f, 0.0f, 0.0f);
             int32_t hidden = 0;
 
             if (targetUnit) {
-                targetPos = LightningObject::GetImpactPosition(targetUnit, this->m_spellId);
+                targetPos = LightningObject::GetImpactPosition(targetUnit, this->spellID);
             } else if (target) {
-                targetPos = this->m_targetOffset * target->GetMatrix();
-            } else if (this->m_flags & LightningObject::LIGHTNING_FLAGS::FLAG_FIXED_DESTINATION) {
-                targetPos = this->m_targetOffset;
+                targetPos = this->targetOffset * target->GetMatrix();
+            } else if (this->flags & LightningObject::LIGHTNING_FLAGS::FLAG_FIXED_DESTINATION) {
+                targetPos = this->targetOffset;
             } else {
                 hidden = 1;
             }
 
-            if (bolt.m_lightning == 0xFFFFFFFF) {
-                bolt.m_lightning = s_lightningManager->Add(nullptr, nullptr, this->m_chainEffects);
-                CLightning* litObj = s_lightningManager->GetTempPtr(bolt.m_lightning);
+            if (bolt.lightning == 0xFFFFFFFF) {
+                bolt.lightning = s_lightningManager->Add(nullptr, nullptr, this->chainEffects);
+                CLightning* litObj = s_lightningManager->GetTempPtr(bolt.lightning);
                 STORM_ASSERT(litObj);
                 litObj->SetSrcPos(sourcePos);
                 litObj->SetDstPos(targetPos);
-                litObj->SetTexture(this->m_texture);
+                litObj->SetTexture(this->texture);
             } else {
-                s_lightningManager->Move(bolt.m_lightning, &sourcePos, &targetPos);
+                s_lightningManager->Move(bolt.lightning, &sourcePos, &targetPos);
             }
 
-            s_lightningManager->SetBoltVisible(bolt.m_lightning, source && !hidden);
-            CLightning* lightning = s_lightningManager->GetTempPtr(bolt.m_lightning);
+            s_lightningManager->SetBoltVisible(bolt.lightning, source && !hidden);
+            CLightning* lightning = s_lightningManager->GetTempPtr(bolt.lightning);
 
             if (source && lightning) {
                 if (lightning->GetFlags() & CLightning::RUNTIME_FLAGS::FLAG_SOURCE_ENDPOINT) {
-                    source->ConnectToLightningThisFrame(this->m_spellId, -1);
+                    source->ConnectToLightningThisFrame(this->spellID, -1);
                 }
 
                 if (target) {
                     if (lightning->GetFlags() & CLightning::RUNTIME_FLAGS::FLAG_DESTINATION_ENDPOINT) {
-                        target->ConnectToLightningThisFrame(this->m_spellId, -1);
+                        target->ConnectToLightningThisFrame(this->spellID, -1);
                     }
                 } else if (lightning->GetFlags() & CLightning::RUNTIME_FLAGS::FLAG_DESTINATION_ENDPOINT) {
-                    source->ConnectToLightningThisFrame(this->m_spellId, bolt.m_attachment);
+                    source->ConnectToLightningThisFrame(this->spellID, bolt.attachment);
                 }
             }
         }
 
-        if (!(this->m_flags & LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT) && time >= bolt.m_endTime && bolt.m_lightning != 0xFFFFFFFF) {
-            s_lightningManager->Remove(bolt.m_lightning);
-            bolt.m_lightning = 0xFFFFFFFF;
+        if (!(this->flags & LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT) && time >= bolt.endTime && bolt.lightning != 0xFFFFFFFF) {
+            s_lightningManager->Remove(bolt.lightning);
+            bolt.lightning = 0xFFFFFFFF;
         }
     }
 
-    return (this->m_flags & LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT) || time < this->m_endTime;
+    return (this->flags & LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT) || time < this->endTime;
 }
 
 // VERIFY: a8f49189 manual
@@ -220,24 +220,24 @@ bool LightningObject::Tick(uint32_t time) {
 LightningObject::~LightningObject() {
     STORM_ASSERT(s_lightningManager);
 
-    for (uint32_t i = 0; i < this->m_bolts.Count(); i++) {
-        if (this->m_bolts[i].m_lightning != 0xFFFFFFFF) {
-            s_lightningManager->Remove(this->m_bolts[i].m_lightning);
+    for (uint32_t i = 0; i < this->bolts.Count(); i++) {
+        if (this->bolts[i].lightning != 0xFFFFFFFF) {
+            s_lightningManager->Remove(this->bolts[i].lightning);
         }
     }
 
-    this->m_bolts.Clear();
-    this->m_targets.Clear();
+    this->bolts.Clear();
+    this->targets.Clear();
 
-    if (this->m_texture) {
-        HandleClose(reinterpret_cast<HOBJECT>(this->m_texture));
-        this->m_texture = nullptr;
+    if (this->texture) {
+        HandleClose(reinterpret_cast<HOBJECT>(this->texture));
+        this->texture = nullptr;
     }
 
-    if (this->m_effect) {
-        this->m_effect->ReleaseLightningRef();
-        this->m_effect->Release();
-        this->m_effect = nullptr;
+    if (this->effect) {
+        this->effect->ReleaseLightningRef();
+        this->effect->Release();
+        this->effect = nullptr;
     }
 }
 
@@ -328,7 +328,7 @@ void SpellVisualsShutdown() {
 // VERIFY: 93bdaa30 auto
 // OFFSET: 0x007F9EE0
 void SpellVisualsBlizzardStop(BlizzardObject** object) {
-    (*object)->m_shardRate = 0.0f;
+    (*object)->shardRate = 0.0f;
     *object = nullptr;
 }
 
@@ -360,39 +360,39 @@ void SpellVisualsFlagMountTransitionFinished(MountTransitionObject* mountTransOb
 // VERIFY: 96ae8133 manual
 // OFFSET: 0x007FA4D0
 void LightningObject::InitializeBolts(CGObject_C* caster, const WOWGUID* targets, uint32_t count, bool reverse, int32_t attachment) {
-    uint32_t time = OsGetAsyncTimeMs() + this->m_chainEffects->m_segDelay;
-    this->m_endTime = time;
+    uint32_t time = OsGetAsyncTimeMs() + this->chainEffects->m_segDelay;
+    this->endTime = time;
 
     for (uint32_t i = 0; static_cast<int32_t>(i) < static_cast<int32_t>(count); i++) {
-        Bolt& bolt = this->m_bolts[i];
-        bolt.m_target = 0xFFFF;
-        bolt.m_source = 0xFFFF;
-        bolt.m_lightning = 0xFFFFFFFF;
-        this->m_targets[i + 1] = targets[count - i - 1].m_guid;
-        bolt.m_startTime = time;
-        bolt.m_endTime = time + this->m_chainEffects->m_segDuration;
-        bolt.m_source = reverse ? 0 : i;
-        bolt.m_target = i + 1;
+        Bolt& bolt = this->bolts[i];
+        bolt.target = 0xFFFF;
+        bolt.source = 0xFFFF;
+        bolt.lightning = 0xFFFFFFFF;
+        this->targets[i + 1] = targets[count - i - 1].m_guid;
+        bolt.startTime = time;
+        bolt.endTime = time + this->chainEffects->m_segDuration;
+        bolt.source = reverse ? 0 : i;
+        bolt.target = i + 1;
 
-        if (static_cast<int32_t>(bolt.m_endTime - this->m_endTime) >= 0) {
-            this->m_endTime = bolt.m_endTime;
+        if (static_cast<int32_t>(bolt.endTime - this->endTime) >= 0) {
+            this->endTime = bolt.endTime;
         }
 
-        time += static_cast<int64_t>(this->m_chainEffects->m_delayBetweenEffects);
-        bolt.m_attachment = i ? -1 : attachment;
+        time += static_cast<int64_t>(this->chainEffects->m_delayBetweenEffects);
+        bolt.attachment = i ? -1 : attachment;
 
-        if (!this->m_targets[i + 1]) {
+        if (!this->targets[i + 1]) {
             continue;
         }
 
-        CGObject_C* object = static_cast<CGObject_C*>(ClntObjMgrObjectPtr(WOWGUID{ this->m_targets[i + 1] }, TYPE_OBJECT, __FILE__, __LINE__));
+        CGObject_C* object = static_cast<CGObject_C*>(ClntObjMgrObjectPtr(WOWGUID{ this->targets[i + 1] }, TYPE_OBJECT, __FILE__, __LINE__));
 
         if (!object) {
             continue;
         }
 
         for (CEffect* effect = object->m_effectList; effect; effect = effect->m_next) {
-            if (effect->m_spellId == this->m_spellId && (effect->m_flags & CEffect::EFFECT_FLAGS::EFFECT_LIGHTNING_ENDPOINT)) {
+            if (effect->m_spellId == this->spellID && (effect->m_flags & CEffect::EFFECT_FLAGS::EFFECT_LIGHTNING_ENDPOINT)) {
                 effect->InitLightningEndpoint();
             }
         }
@@ -542,24 +542,24 @@ void LightningObject::CreateFromSpell(CGObject_C* caster, CEffect* effect, uint3
 
     do {
         LightningObject* object = s_lightningObjects.NewNode(TSLIST_LINK_BEFORE, 0, 0);
-        object->m_targets.SetCount(count + 1);
-        object->m_bolts.SetCount(count);
-        object->m_targets[0] = caster->m_obj->m_guid.m_guid;
-        object->m_flags = LightningObject::LIGHTNING_FLAGS::FLAG_NONE;
-        object->m_texture = TextureCreate(chain->m_texture, CGxTexFlags(GxTex_Linear, 1, 0, 0, 0, 0, 1), &status, 0);
-        object->m_sourceOffset.x = sourceOffset.x;
-        object->m_spellId = spellId;
-        object->m_sourceAttachment = sourceAttachment;
-        object->m_sourceOffset.y = sourceOffset.y;
-        object->m_sourceOffset.z = sourceOffset.z;
-        object->m_chainEffects = chain;
+        object->targets.SetCount(count + 1);
+        object->bolts.SetCount(count);
+        object->targets[0] = caster->m_obj->m_guid.m_guid;
+        object->flags = LightningObject::LIGHTNING_FLAGS::FLAG_NONE;
+        object->texture = TextureCreate(chain->m_texture, CGxTexFlags(GxTex_Linear, 1, 0, 0, 0, 0, 1), &status, 0);
+        object->sourceOffset.x = sourceOffset.x;
+        object->spellID = spellId;
+        object->sourceAttachment = sourceAttachment;
+        object->sourceOffset.y = sourceOffset.y;
+        object->sourceOffset.z = sourceOffset.z;
+        object->chainEffects = chain;
 
         if (!effect || persist) {
-            object->m_effect = nullptr;
+            object->effect = nullptr;
         } else {
-            object->m_effect = effect;
+            object->effect = effect;
             effect->m_lightningRefs++;
-            object->m_effect->m_refCount++;
+            object->effect->m_refCount++;
         }
 
         if (useLocation) {
@@ -569,20 +569,20 @@ void LightningObject::CreateFromSpell(CGObject_C* caster, CEffect* effect, uint3
             matrix.d1 = 0.0f;
             matrix.d2 = 0.0f;
             C3Vector transformed = targetOffset * matrix;
-            object->m_flags |= LightningObject::LIGHTNING_FLAGS::FLAG_FIXED_DESTINATION;
-            object->m_targetOffset.x = transformed.x + location->x;
-            object->m_targetOffset.y = transformed.y + location->y;
-            object->m_targetOffset.z = transformed.z + location->z;
+            object->flags |= LightningObject::LIGHTNING_FLAGS::FLAG_FIXED_DESTINATION;
+            object->targetOffset.x = transformed.x + location->x;
+            object->targetOffset.y = transformed.y + location->y;
+            object->targetOffset.z = transformed.z + location->z;
         } else {
-            object->m_targetOffset = targetOffset;
+            object->targetOffset = targetOffset;
         }
 
         if (persist) {
-            object->m_flags |= LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT;
+            object->flags |= LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT;
         }
 
         if (raw) {
-            object->m_flags |= LightningObject::LIGHTNING_FLAGS::FLAG_RAW_SOURCE_ATTACHMENT_IDS;
+            object->flags |= LightningObject::LIGHTNING_FLAGS::FLAG_RAW_SOURCE_ATTACHMENT_IDS;
         }
 
         object->InitializeBolts(caster, targets, count, reverse, attachment);
@@ -635,8 +635,8 @@ inline void LightningObject::Release() { // (inferred)
 // OFFSET: 0x007FC990
 void SpellVisualClearLightning(LightningObject* object) {
     uint32_t time = OsGetAsyncTimeMs();
-    object->m_flags &= ~LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT;
-    object->m_endTime = time;
+    object->flags &= ~LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT;
+    object->endTime = time;
 
     object->Release();
 }
@@ -767,13 +767,13 @@ void SpellVisualsTick() {
 static uint32_t s_shardEventCount;
 
 // INLINED
-Shard::Shard() : m_model(nullptr), m_started(0) {
+Shard::Shard() : model(nullptr), started(0) {
 }
 
 // INLINED
 Shard::~Shard() {
-    if (this->m_model) {
-        this->m_model->Release();
+    if (this->model) {
+        this->model->Release();
     }
 }
 
@@ -795,7 +795,7 @@ static void ShardSequenceCallback(CM2Model* model, uint32_t boneId, uint32_t seq
 
 // VERIFY: c8180770 manual
 // OFFSET: 0x007FB4B0
-BlizzardObject::BlizzardObject() : m_entity(nullptr), m_shardAccum(0.0f), m_hasFrame(0) {
+BlizzardObject::BlizzardObject() : entity(nullptr), shardAccum(0.0f), hasFrame(0) {
     this->unused_0128[0] = 0.0f;
     this->unused_0128[1] = 0.0f;
     this->unused_0128[3] = 0.0f;
@@ -805,33 +805,33 @@ BlizzardObject::BlizzardObject() : m_entity(nullptr), m_shardAccum(0.0f), m_hasF
 // VERIFY: 429896ff manual
 // OFFSET: 0x007F9DC0
 C3Vector BlizzardObject::GetWorldPosition() const {
-    if (this->m_hasFrame) {
-        return this->m_position * this->m_frame;
+    if (this->hasFrame) {
+        return this->position * this->frame;
     }
 
-    return this->m_position;
+    return this->position;
 }
 
 // VERIFY: d2163b1a manual
 // OFFSET: 0x007FA1B0
 void BlizzardObject::SetFrameOfReference(const C44Matrix* matrix) {
-    this->m_hasFrame = matrix != nullptr;
+    this->hasFrame = matrix != nullptr;
 
     if (!matrix) {
         return;
     }
 
-    this->m_frame = *matrix;
+    this->frame = *matrix;
     C44Matrix transform;
     C3Vector position = this->GetWorldPosition();
     transform.d0 = position.x;
     transform.d1 = position.y;
     transform.d2 = position.z;
     CAaSphere sphere;
-    sphere.r = this->m_radius;
+    sphere.r = this->radius;
     sphere.c = C3Vector(0.0f, 0.0f, 0.0f);
     CAaBox box = sphere.Box();
-    CMap::ObjectUpdate(this->m_entity, transform, box, sphere, sphere.c, 0, 0xFFFFFFFF);
+    CMap::ObjectUpdate(this->entity, transform, box, sphere, sphere.c, 0, 0xFFFFFFFF);
 }
 
 // VERIFY: 46a85d71 manual
@@ -839,18 +839,18 @@ void BlizzardObject::SetFrameOfReference(const C44Matrix* matrix) {
 void BlizzardObject::Render(BOOL visible) {
     C3Vector position(0.0f, 0.0f, 0.0f);
 
-    for (Shard* shard = this->m_shards.Head(); shard; shard = this->m_shards.Next(shard)) {
-        if (FrameTime::s_curTimeMs < shard->m_startTime) {
+    for (Shard* shard = this->shards.Head(); shard; shard = this->shards.Next(shard)) {
+        if (FrameTime::s_curTimeMs < shard->startTime) {
             continue;
         }
 
-        if (!shard->m_started) {
-            shard->m_started = 1;
-            shard->m_model->SetBoneSequence(M2_KEY_BONE_NONE, ANIM_STAND, M2_RANDOM_VARIATION, 0, 1.0f, 1, 1);
+        if (!shard->started) {
+            shard->started = 1;
+            shard->model->SetBoneSequence(M2_KEY_BONE_NONE, ANIM_STAND, M2_RANDOM_VARIATION, 0, 1.0f, 1, 1);
         }
 
-        shard->m_model->SetAnimating(1);
-        CM2Model* model = shard->m_model;
+        shard->model->SetAnimating(1);
+        CM2Model* model = shard->model;
         CM2Model* parent = model->m_attachParent;
         uint32_t flag = visible & 1;
 
@@ -866,13 +866,13 @@ void BlizzardObject::Render(BOOL visible) {
             model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_PARTICLES_ENABLED) | (flag << M2_BITS::M2_BIT_PARTICLES_ENABLED);
         }
 
-        position = shard->m_position;
+        position = shard->position;
 
-        if (this->m_hasFrame) {
-            position *= this->m_frame;
+        if (this->hasFrame) {
+            position *= this->frame;
         }
 
-        model = shard->m_model;
+        model = shard->model;
         model->m_runtimeFlags |= M2_FLAGS::M2_WORLD_TRANSFORM_VALID;
         C44Matrix& transform = model->m_worldTransform;
         transform.a0 = 1.0f;
@@ -904,26 +904,26 @@ int32_t BlizzardObject::WorldObjectRender(void* param, uint32_t flags, uint64_t 
 // VERIFY: 9b4a9523 manual
 // OFFSET: 0x007FB5B0
 void BlizzardObject::Init(const C3Vector* position, const char* modelName, float radius, float rate) {
-    this->m_position = *position;
-    this->m_radius = radius;
+    this->position = *position;
+    this->radius = radius;
 
     if (s_spellEffectLevelVar) {
-        this->m_shardRate = (s_spellEffectLevelVar->m_intValue * 0.11111111f * 0.9f + 0.1f) * rate;
+        this->shardRate = (s_spellEffectLevelVar->m_intValue * 0.11111111f * 0.9f + 0.1f) * rate;
     } else {
-        this->m_shardRate = rate;
+        this->shardRate = rate;
     }
 
-    SStrCopy(this->m_modelName, modelName, sizeof(this->m_modelName));
+    SStrCopy(this->modelName, modelName, sizeof(this->modelName));
     C44Matrix transform;
     transform.d0 = position->x;
     transform.d1 = position->y;
     transform.d2 = position->z;
-    this->m_entity = CMap::ObjectCreate(nullptr, BlizzardObject::WorldObjectRender, this, 0, 0, (MAP_OBJECT_CREATE_FLAG_NO_BLOB_SHADOW | MAP_OBJECT_CREATE_FLAG_ALWAYS_ANIMATE | MAP_OBJECT_CREATE_FLAG_LINK_MULTIPLE_WMO_GROUPS));
+    this->entity = CMap::ObjectCreate(nullptr, BlizzardObject::WorldObjectRender, this, 0, 0, (MAP_OBJECT_CREATE_FLAG_NO_BLOB_SHADOW | MAP_OBJECT_CREATE_FLAG_ALWAYS_ANIMATE | MAP_OBJECT_CREATE_FLAG_LINK_MULTIPLE_WMO_GROUPS));
     CAaSphere sphere;
     sphere.r = radius;
     sphere.c = C3Vector(0.0f, 0.0f, 0.0f);
     CAaBox box = sphere.Box();
-    CMap::ObjectUpdate(this->m_entity, transform, box, sphere, sphere.c, 0, 0xFFFFFFFF);
+    CMap::ObjectUpdate(this->entity, transform, box, sphere, sphere.c, 0, 0xFFFFFFFF);
 }
 
 // VERIFY: 7bc57b00 manual
@@ -931,12 +931,12 @@ void BlizzardObject::Init(const C3Vector* position, const char* modelName, float
 BlizzardObject::~BlizzardObject() {
     Shard* shard;
 
-    while ((shard = this->m_shards.Head()) != nullptr) {
+    while ((shard = this->shards.Head()) != nullptr) {
         s_shardHeap.Delete(shard);
     }
 
-    if (this->m_entity) {
-        World::ObjectDestroy(this->m_entity);
+    if (this->entity) {
+        World::ObjectDestroy(this->entity);
     }
 }
 
@@ -949,16 +949,16 @@ bool BlizzardObject::Update() {
         elapsed = 0.06666667f;
     }
 
-    this->m_shardAccum = elapsed * this->m_shardRate + this->m_shardAccum;
+    this->shardAccum = elapsed * this->shardRate + this->shardAccum;
     C3Vector center = this->GetWorldPosition();
 
-    for (; this->m_shardAccum >= 1.0f; this->m_shardAccum = this->m_shardAccum - 1.0f) {
+    for (; this->shardAccum >= 1.0f; this->shardAccum = this->shardAccum - 1.0f) {
         Shard* shard = s_shardHeap.New<Shard>(0);
-        this->m_shards.LinkToTail(shard);
+        this->shards.LinkToTail(shard);
         float scale = CRandom::ufloat_(g_rndSeed);
         C2Vector direction = CRandom::C2Vector_(g_rndSeed);
         C3Vector start(center.x, center.y, center.z + 0.16666667f);
-        C3Vector end(scale * direction.x * this->m_radius + center.x, scale * direction.y * this->m_radius + center.y, center.z + 16.666666f);
+        C3Vector end(scale * direction.x * this->radius + center.x, scale * direction.y * this->radius + center.y, center.z + 16.666666f);
         C3Vector hit(0.0f, 0.0f, 0.0f);
         float distance = 1.0f;
         C3Vector ground;
@@ -974,27 +974,27 @@ bool BlizzardObject::Update() {
         start = C3Vector(ground.x, ground.y, ground.z - 33.333332f);
         float groundDistance = 1.0f;
 
-        if (World::Intersect(hit, start, &shard->m_position, &groundDistance, WORLD_QUERY_COLLISION_MASK | WORLD_QUERY_LIQUID, nullptr)) {
-            if (this->m_hasFrame) {
-                shard->m_position *= this->m_frame.AffineInverse();
+        if (World::Intersect(hit, start, &shard->position, &groundDistance, WORLD_QUERY_COLLISION_MASK | WORLD_QUERY_LIQUID, nullptr)) {
+            if (this->hasFrame) {
+                shard->position *= this->frame.AffineInverse();
             }
         } else {
-            shard->m_position = this->m_position;
+            shard->position = this->position;
         }
 
-        shard->m_model = World::s_m2Scene->CreateModel(this->m_modelName, 0);
-        shard->m_model->SetEventCallback(&ShardAnimEventCallback, 0);
-        shard->m_model->SetSequenceCallback(&ShardSequenceCallback, reinterpret_cast<uintptr_t>(shard));
+        shard->model = World::s_m2Scene->CreateModel(this->modelName, 0);
+        shard->model->SetEventCallback(&ShardAnimEventCallback, 0);
+        shard->model->SetSequenceCallback(&ShardSequenceCallback, reinterpret_cast<uintptr_t>(shard));
         uint32_t now = FrameTime::s_curTimeMs;
         int32_t delay = static_cast<int32_t>(CRandom::ufloat_(g_rndSeed) * 255.0f);
-        shard->m_startTime = now + 2 * delay;
+        shard->startTime = now + 2 * delay;
 
-        if (!shard->m_startTime) {
-            shard->m_startTime = 1;
+        if (!shard->startTime) {
+            shard->startTime = 1;
         }
     }
 
-    return 0.0f != this->m_shardRate || this->m_shards.Head();
+    return 0.0f != this->shardRate || this->shards.Head();
 }
 
 // VERIFY: 4afc8cf8 auto

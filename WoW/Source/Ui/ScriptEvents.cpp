@@ -74,14 +74,14 @@ static bool ParseTrailingTokens(const char* token, WOWGUID& guid, CGPlayer_C* pl
                 guid = CGGameUI::m_lockedTarget;
             } else {
                 CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
-                guid = unit ? unit->m_unit->m_unitFieldTarget : WOWGUID();
+                guid = unit ? unit->m_unit->unitFieldTarget : WOWGUID();
             }
-        } else if (!SStrCmpI(token, "pet", 3) && (guid == ClntObjMgrGetActivePlayer() || CGGameUI::IsPartyMember(guid) || (player && (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)))) {
+        } else if (!SStrCmpI(token, "pet", 3) && (guid == ClntObjMgrGetActivePlayer() || CGGameUI::IsPartyMember(guid) || (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)))) {
             token += 3;
             CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
             if (unit) {
-                guid = unit->m_unit->m_unitFieldCharm != WOWGUID() ? unit->m_unit->m_unitFieldCharm : unit->m_unit->m_unitFieldSummon;
+                guid = unit->m_unit->unitFieldCharm != WOWGUID() ? unit->m_unit->unitFieldCharm : unit->m_unit->unitFieldSummon;
             } else {
                 guid = WOWGUID();
             }
@@ -121,7 +121,7 @@ bool Script_GetGUIDFromToken(const char* token, WOWGUID& guid, bool defaultToTar
         token += 3;
 
         if (player) {
-            guid = player->m_unit->m_unitFieldCharm != WOWGUID() ? player->m_unit->m_unitFieldCharm : player->m_unit->m_unitFieldSummon;
+            guid = player->m_unit->unitFieldCharm != WOWGUID() ? player->m_unit->unitFieldCharm : player->m_unit->unitFieldSummon;
         } else {
             guid = WOWGUID();
         }
@@ -229,10 +229,10 @@ void Script_SendUniqueSignalToAllUnits(int32_t signal) {
         WOWGUID guid = player->m_obj->m_guid;
         Script_SendUniqueSignal(guid, signal);
 
-        const WOWGUID& pet = player->m_unit->m_unitFieldCharm ? player->m_unit->m_unitFieldCharm : player->m_unit->m_unitFieldSummon;
+        const WOWGUID& pet = player->m_unit->unitFieldCharm ? player->m_unit->unitFieldCharm : player->m_unit->unitFieldSummon;
 
         if (pet) {
-            const WOWGUID& target = player->m_unit->m_unitFieldCharm ? player->m_unit->m_unitFieldCharm : player->m_unit->m_unitFieldSummon;
+            const WOWGUID& target = player->m_unit->unitFieldCharm ? player->m_unit->unitFieldCharm : player->m_unit->unitFieldSummon;
             Script_SendUniqueSignal(target, signal);
         }
     }
@@ -275,7 +275,7 @@ void Script_SendUniqueSignalToAllUnits(int32_t signal) {
         WOWGUID pet;
 
         if (unit) {
-            const WOWGUID& unitPet = unit->m_unit->m_unitFieldCharm ? unit->m_unit->m_unitFieldCharm : unit->m_unit->m_unitFieldSummon;
+            const WOWGUID& unitPet = unit->m_unit->unitFieldCharm ? unit->m_unit->unitFieldCharm : unit->m_unit->unitFieldSummon;
             pet = unitPet;
         } else {
             pet = CGBattlefieldInfo::m_arenaOpponentPets[i][0];
@@ -286,7 +286,7 @@ void Script_SendUniqueSignalToAllUnits(int32_t signal) {
             WOWGUID petGuid;
 
             if (unit) {
-                const WOWGUID& unitPet = unit->m_unit->m_unitFieldCharm ? unit->m_unit->m_unitFieldCharm : unit->m_unit->m_unitFieldSummon;
+                const WOWGUID& unitPet = unit->m_unit->unitFieldCharm ? unit->m_unit->unitFieldCharm : unit->m_unit->unitFieldSummon;
                 petGuid = unitPet;
             } else {
                 petGuid = CGBattlefieldInfo::m_arenaOpponentPets[i][0];
@@ -545,7 +545,7 @@ bool Script_GetGUIDFromString(const char** name, WOWGUID& guid) {
 
     if (Script_GetNameFromToken("pet", &unitName, false, withRealm) && unitName && !SStrCmpUTF8I(buffer, unitName, STORM_MAX_STR)) {
         if (player) {
-            guid = player->m_unit->m_unitFieldCharm != WOWGUID() ? player->m_unit->m_unitFieldCharm : player->m_unit->m_unitFieldSummon;
+            guid = player->m_unit->unitFieldCharm != WOWGUID() ? player->m_unit->unitFieldCharm : player->m_unit->unitFieldSummon;
         } else {
             guid = WOWGUID();
         }
@@ -608,7 +608,7 @@ const char* Script_GetTokenFromGUID(const WOWGUID* guid) {
         return "vehicle";
     }
 
-    if (*guid == (player->m_unit->m_unitFieldCharm.m_guid ? player->m_unit->m_unitFieldCharm : player->m_unit->m_unitFieldSummon)) {
+    if (*guid == (player->m_unit->unitFieldCharm.m_guid ? player->m_unit->unitFieldCharm : player->m_unit->unitFieldSummon)) {
         return "pet";
     }
 
@@ -695,7 +695,7 @@ const char* Script_GetAuraTokenFromGUID(const WOWGUID* guid) {
         return "vehicle";
     }
 
-    if (*guid == (player->m_unit->m_unitFieldCharm ? player->m_unit->m_unitFieldCharm : player->m_unit->m_unitFieldSummon)) {
+    if (*guid == (player->m_unit->unitFieldCharm ? player->m_unit->unitFieldCharm : player->m_unit->unitFieldSummon)) {
         return "pet";
     }
 
@@ -757,8 +757,8 @@ const char* Script_GetAuraTokenFromGUID(const WOWGUID* guid) {
         return nullptr;
     }
 
-    WOWGUID owner = unit->m_unit->m_unitFieldCharmedby ? unit->m_unit->m_unitFieldCharmedby : unit->m_unit->m_unitFieldCreatedby;
-    WOWGUID charm = unit->m_unit->m_unitFieldCharm ? unit->m_unit->m_unitFieldCharm : unit->m_unit->m_unitFieldSummon;
+    WOWGUID owner = unit->m_unit->unitFieldCharmedby ? unit->m_unit->unitFieldCharmedby : unit->m_unit->unitFieldCreatedby;
+    WOWGUID charm = unit->m_unit->unitFieldCharm ? unit->m_unit->unitFieldCharm : unit->m_unit->unitFieldSummon;
 
     if (owner) {
         if (owner == player->m_obj->m_guid) {
@@ -782,7 +782,7 @@ const char* Script_GetAuraTokenFromGUID(const WOWGUID* guid) {
         }
     }
 
-    WOWGUID playerPet = player->m_unit->m_unitFieldCharm ? player->m_unit->m_unitFieldCharm : player->m_unit->m_unitFieldSummon;
+    WOWGUID playerPet = player->m_unit->unitFieldCharm ? player->m_unit->unitFieldCharm : player->m_unit->unitFieldSummon;
 
     if (owner && owner == playerPet) {
         return "pet";
@@ -882,7 +882,7 @@ char** Script_GetTokenIDsFromGUID(const WOWGUID& guid, int32_t* numtokens) {
         SStrCopy(s_unitTokens[(*numtokens)++], "vehicle", sizeof(s_tokenBuffers[0]));
     }
 
-    if (guid == (player->m_unit->m_unitFieldCharm != WOWGUID() ? player->m_unit->m_unitFieldCharm : player->m_unit->m_unitFieldSummon)) {
+    if (guid == (player->m_unit->unitFieldCharm != WOWGUID() ? player->m_unit->unitFieldCharm : player->m_unit->unitFieldSummon)) {
         SStrCopy(s_unitTokens[(*numtokens)++], "pet", sizeof(s_tokenBuffers[0]));
     }
 

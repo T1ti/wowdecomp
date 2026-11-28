@@ -118,7 +118,7 @@ void CGPetitionVendorInfo::BuyPetition(uint32_t index, const char* name) {
         return;
     }
 
-    if (CGPetitionVendorInfo::m_petitionItems[index].m_charterType == CGPetition::STATIC_TYPE_GUILD && player->m_player->m_playerGuildid) {
+    if (CGPetitionVendorInfo::m_petitionItems[index].m_charterType == CGPetition::STATIC_TYPE_GUILD && player->m_player->playerGuildid) {
         CGGameUI::DisplayError(ERR_ALREADY_IN_GUILD);
         return;
     }
@@ -142,7 +142,7 @@ void CGPetitionVendorInfo::BuyPetition(uint32_t index, const char* name) {
     }
 
     if (CGPetitionVendorInfo::m_petitionItems[index].m_charterType == CGPetition::STATIC_TYPE_ARENA) {
-        int32_t level = player->m_unit->m_unitFieldLevel;
+        int32_t level = player->m_unit->unitFieldLevel;
 
         if (level != 60 && level != 70 && level != 80) {
             int32_t required = 70;

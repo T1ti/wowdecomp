@@ -103,8 +103,8 @@ static void LoadInteractIcons(int32_t load) {
 
         if (!load) {
             icon.model = nullptr;
-        } else if (icon.m_fileName && *icon.m_fileName) {
-            icon.model = World::s_m2Scene->CreateModel(icon.m_fileName, 0);
+        } else if (icon.fileName && *icon.fileName) {
+            icon.model = World::s_m2Scene->CreateModel(icon.fileName, 0);
             STORM_ASSERT(CGObject_C::s_interactIconModelInfo[i].model); // 12213: "s_interactIconModelInfo[i].model"
         }
     }
@@ -267,7 +267,7 @@ void CGObject_C::UpdateInteractIcon() {
     this->m_interactIcon = model;
 
     if (model) {
-        model->m_fadeAlpha = CGObject_C::s_interactIconModelInfo[index].m_scale;
+        model->m_fadeAlpha = CGObject_C::s_interactIconModelInfo[index].scale;
     }
 
     this->UpdateInteractIconAttach();
@@ -1759,7 +1759,7 @@ void CGObject_C::PlaySpellVisualKit(const PlaySpellVisuaKitData& data) {
             transport.m_guid = this->GetTransportGUID();
 
             if ((this->m_obj->m_type & TYPE_UNIT) && (static_cast<CGUnit_C*>(this)->m_movement->m_flags & MOVEMENTFLAG_HOVER)) {
-                objectPosition.z -= static_cast<CGUnit_C*>(this)->m_unit->m_unitFieldHoverheight;
+                objectPosition.z -= static_cast<CGUnit_C*>(this)->m_unit->unitFieldHoverheight;
             }
         }
 
@@ -1892,7 +1892,7 @@ attachments:
                 transport.m_guid = this->GetTransportGUID();
 
                 if ((this->m_obj->m_type & TYPE_UNIT) && (static_cast<CGUnit_C*>(this)->m_movement->m_flags & MOVEMENTFLAG_HOVER)) {
-                    objectPosition.z -= static_cast<CGUnit_C*>(this)->m_unit->m_unitFieldHoverheight;
+                    objectPosition.z -= static_cast<CGUnit_C*>(this)->m_unit->unitFieldHoverheight;
                 }
             }
 

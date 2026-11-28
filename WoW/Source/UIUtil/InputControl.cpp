@@ -340,7 +340,7 @@ CGUnit_C* GetVehicleUnitPtr() {
 // VERIFY: 1144f12f auto
 // OFFSET: 0x005FA060
 BOOL __stdcall CGInputControl::CanControl(CGUnit_C* unit) {
-    if (!unit || unit->m_unit->m_unitFieldHealth <= 0) {
+    if (!unit || unit->m_unit->unitFieldHealth <= 0) {
         return 0;
     }
 
@@ -365,7 +365,7 @@ int32_t CGInputControl::CameraCanTurnPlayer() const {
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 
     if (!(((mover->m_obj->m_type >> 4) & 1) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena())) {
-        if (mover->m_unit->m_unitFieldHealth <= 0) {
+        if (mover->m_unit->unitFieldHealth <= 0) {
             return 0;
         }
 
@@ -375,7 +375,7 @@ int32_t CGInputControl::CameraCanTurnPlayer() const {
             return 0;
         }
 
-        if ((mover->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) || mover->IsAlteredFormTransitionPreventingMovement() || (mover->GetClientStandState() != UNIT_STANDING)) {
+        if ((mover->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) || mover->IsAlteredFormTransitionPreventingMovement() || (mover->GetClientStandState() != UNIT_STANDING)) {
             return 0;
         }
 
@@ -482,13 +482,13 @@ void CGInputControl::SetMouselookOverrideBinding(const char* key, const char* bi
 // VERIFY: 82de0c4b manual
 // OFFSET: 0x005FA0D0
 BOOL __stdcall CGInputControl::CanTurn(CGUnit_C* unit) {
-    return CGInputControl::CanControl(unit) && !(unit->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) && !unit->IsVehiclePreventingTurning();
+    return CGInputControl::CanControl(unit) && !(unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) && !unit->IsVehiclePreventingTurning();
 }
 
 // VERIFY: feb80d65 manual
 // OFFSET: 0x005FA110
 BOOL CGInputControl::CanSyncFreeLookFacing(CGUnit_C* unit) const {
-    return CGInputControl::CanControl(unit) && !(unit->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) && !unit->IsVehiclePreventingTurning() && (this->m_flags & INPUT_PLAYER_LOOK_MASK) && (unit->GetClientStandState() == UNIT_STANDING);
+    return CGInputControl::CanControl(unit) && !(unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) && !unit->IsVehiclePreventingTurning() && (this->m_flags & INPUT_PLAYER_LOOK_MASK) && (unit->GetClientStandState() == UNIT_STANDING);
 }
 
 // VERIFY: 83a6aa8d manual
@@ -518,7 +518,7 @@ int32_t CGInputControl::CameraCanPitchPlayer() {
         return 1;
     }
 
-    if (mover->m_unit->m_unitFieldHealth <= 0) {
+    if (mover->m_unit->unitFieldHealth <= 0) {
         return 0;
     }
 
@@ -528,7 +528,7 @@ int32_t CGInputControl::CameraCanPitchPlayer() {
         return 0;
     }
 
-    if (mover->IsAlteredFormTransitionPreventingMovement() || (mover->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) || (mover->GetClientStandState() != UNIT_STANDING)) {
+    if (mover->IsAlteredFormTransitionPreventingMovement() || (mover->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) || (mover->GetClientStandState() != UNIT_STANDING)) {
         return 0;
     }
 
@@ -566,7 +566,7 @@ BOOL __stdcall CGInputControl::CanMove(CGUnit_C* unit) {
         return 0;
     }
 
-    return unit->m_unit->m_unitFieldHealth > 0 && !(unit->m_movement->m_flags & (MOVEMENTFLAG_ONTRANSPORT | MOVEMENTFLAG_ROOT | MOVEMENTFLAG_PENDING_ROOT)) && unit->m_unit->m_standState != UNIT_DEAD && !unit->HasVehicleTransport();
+    return unit->m_unit->unitFieldHealth > 0 && !(unit->m_movement->m_flags & (MOVEMENTFLAG_ONTRANSPORT | MOVEMENTFLAG_ROOT | MOVEMENTFLAG_PENDING_ROOT)) && unit->m_unit->standState != UNIT_DEAD && !unit->HasVehicleTransport();
 }
 
 // VERIFY: d0f5f494 auto
@@ -833,7 +833,7 @@ void CheckToCancelCurrentChannelSpell() {
     }
 
     Spell_C_CancelCastingSpellByMovement();
-    int32_t channelSpell = player->m_unit->m_unitChannelSpell;
+    int32_t channelSpell = player->m_unit->unitChannelSpell;
 
     if (!channelSpell) {
         return;
@@ -1057,7 +1057,7 @@ void CGInputControl::AscendDescendPlayer(uint32_t time, CGUnit_C* unit) {
 void CGInputControl::MovePlayer(uint32_t time, CGUnit_C* unit) {
     int32_t direction = 0;
 
-    if ((unit->m_unit->m_unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FORCE_MOVEMENT) || unit->IsVehicleCurrentlyUnstoppable()) {
+    if ((unit->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FORCE_MOVEMENT) || unit->IsVehicleCurrentlyUnstoppable()) {
         direction = 1;
     } else {
         uint32_t flags = this->m_flags;

@@ -751,7 +751,7 @@ void CGMinimapFrame::InitializeGame() {
 int32_t CGMinimapFrame::CountAvailableTrackingTypes() {
     int32_t count = 0;
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    uint32_t classMask = player ? 1 << player->m_unit->m_classID : 0;
+    uint32_t classMask = player ? 1 << player->m_unit->classId : 0;
 
     for (uint32_t i = 0; i < sizeof(CGMinimapFrame::s_trackingTypes) / sizeof(CGMinimapFrame::s_trackingTypes[0]); i++) {
         uint32_t mask = CGMinimapFrame::s_trackingTypes[i].m_classMask;
@@ -769,7 +769,7 @@ int32_t CGMinimapFrame::CountAvailableTrackingTypes() {
 const TrackingTypeInfo* CGMinimapFrame::GetTrackingTypeByIndex(int32_t index) {
     int32_t count = 0;
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    uint32_t classMask = player ? 1 << player->m_unit->m_classID : 0;
+    uint32_t classMask = player ? 1 << player->m_unit->classId : 0;
 
     for (uint32_t i = 0; i < sizeof(CGMinimapFrame::s_trackingTypes) / sizeof(CGMinimapFrame::s_trackingTypes[0]); i++) {
         uint32_t mask = CGMinimapFrame::s_trackingTypes[i].m_classMask;
@@ -1048,7 +1048,7 @@ static void LoadMD5Names() {
             entry = s_md5Names.New(line, 0, 0);
         }
 
-        SStrCopy(entry->m_md5Name, tab + 1, sizeof(entry->m_md5Name));
+        SStrCopy(entry->md5Name, tab + 1, sizeof(entry->md5Name));
     } while (line[0] && *cursor);
 
     SFile::Unload(data);
@@ -1325,7 +1325,7 @@ static int32_t MinimapBuildSource(const int32_t* tile, char* buffer, uint32_t si
         return 0;
     }
 
-    SStrPrintf(buffer, size, "%s\\%s", s_minimapTexturePath, name->m_md5Name);
+    SStrPrintf(buffer, size, "%s\\%s", s_minimapTexturePath, name->md5Name);
     return 1;
 }
 
@@ -1555,7 +1555,7 @@ static void SetupQuad(MINIMAPTILE* tiles, const MINIMAPQUADINFO* quad, int32_t c
     MINIMAPMD5NAME* name = s_md5Names.Ptr(path);
 
     if (name) {
-        SStrPrintf(path, sizeof(path), "%s\\%s", s_minimapTexturePath, name->m_md5Name);
+        SStrPrintf(path, sizeof(path), "%s\\%s", s_minimapTexturePath, name->md5Name);
     } else {
         SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "No minimap texture: \"%s\"", path);
         path[0] = 0;
@@ -1987,8 +1987,8 @@ void CGMinimapFrame::Render() {
                 }
             }
 
-            s_poiInfo.m_data[i].m_icon = pois->m_data[i]->m_icon[state];
-            s_poiInfo.m_data[i].m_name = pois->m_data[i]->m_name;
+            s_poiInfo.m_data[i].icon = pois->m_data[i]->m_icon[state];
+            s_poiInfo.m_data[i].name = pois->m_data[i]->m_name;
         }
     }
 
@@ -2010,7 +2010,7 @@ void CGMinimapFrame::Render() {
     }
 
     for (uint32_t i = 0; i < s_poiInfo.m_count; i++) {
-        if (static_cast<uint32_t>(s_poiInfo.m_data[i].m_icon) > 195) {
+        if (static_cast<uint32_t>(s_poiInfo.m_data[i].icon) > 195) {
             continue;
         }
 
@@ -2029,8 +2029,8 @@ void CGMinimapFrame::Render() {
             point *= rotation;
         }
 
-        s_poiInfo.m_data[i].m_position.x = point.x;
-        s_poiInfo.m_data[i].m_position.y = point.y;
+        s_poiInfo.m_data[i].position.x = point.x;
+        s_poiInfo.m_data[i].position.y = point.y;
 
         C3Vector vertices[4];
         uint16_t base = static_cast<uint16_t>(s_blipVertices.m_count);
@@ -2054,7 +2054,7 @@ void CGMinimapFrame::Render() {
         C2Vector texCoords[4];
 
         for (uint32_t j = 0; j < 4; j++) {
-            texCoords[j] = s_iconTexCoords[s_poiInfo.m_data[i].m_icon][j];
+            texCoords[j] = s_iconTexCoords[s_poiInfo.m_data[i].icon][j];
         }
 
         s_blipTexCoords2.Add(4, texCoords);
@@ -2143,8 +2143,8 @@ void CGMinimapFrame::Render() {
             WOWGUID playerGuid = param.m_player->m_obj->m_guid;
             CGUnitData* unitData = vehicle->m_unit;
 
-            if (unitData->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) {
-                const WOWGUID& controller = unitData->m_unitFieldCharmedby ? unitData->m_unitFieldCharmedby : unitData->m_unitFieldCreatedby;
+            if (unitData->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) {
+                const WOWGUID& controller = unitData->unitFieldCharmedby ? unitData->unitFieldCharmedby : unitData->unitFieldCreatedby;
 
                 if (playerGuid == controller) {
                     playerColor = &iconColor;
@@ -2162,11 +2162,11 @@ void CGMinimapFrame::Render() {
 
             switch (vehicleRec->m_uiLocomotionType) {
                 case VEHICLE_UI_LOCOMOTION_DRIVE:
-                    list = (vehicle->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) ? &s_objInfo[MINIMAP_VEHICLE_GROUND_OCCUPIED] : &s_objInfo[MINIMAP_VEHICLE_GROUND_UNOCCUPIED];
+                    list = (vehicle->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) ? &s_objInfo[MINIMAP_VEHICLE_GROUND_OCCUPIED] : &s_objInfo[MINIMAP_VEHICLE_GROUND_UNOCCUPIED];
                     break;
 
                 case VEHICLE_UI_LOCOMOTION_FLY:
-                    list = (vehicle->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) ? &s_objInfo[MINIMAP_VEHICLE_AIR_OCCUPIED] : &s_objInfo[MINIMAP_VEHICLE_AIR_UNOCCUPIED];
+                    list = (vehicle->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) ? &s_objInfo[MINIMAP_VEHICLE_AIR_OCCUPIED] : &s_objInfo[MINIMAP_VEHICLE_AIR_UNOCCUPIED];
                     break;
 
                 case VEHICLE_UI_LOCOMOTION_AIRSHIP_HORDE:
@@ -2182,19 +2182,19 @@ void CGMinimapFrame::Render() {
             }
 
             OBJINFO* info2 = list->New();
-            info2->m_guid = vehicleGuid;
-            info2->m_otherFloor = 0;
+            info2->guid = vehicleGuid;
+            info2->otherFloor = 0;
             C3Vector blipPosition = vehicle->GetPosition();
             float radius = param.m_radius;
             float half = this->GetWidth() * param.m_scale * 0.5f;
             float inv = 1.0f / radius;
             float x = half - (blipPosition.y - param.m_position.y) * half * inv;
-            info2->m_position.x = x;
-            info2->m_rotated.x = x;
+            info2->position.x = x;
+            info2->rotated.x = x;
             float y = half + (blipPosition.x - param.m_position.x) * half * inv;
-            info2->m_position.y = y;
-            info2->m_rotated.y = y;
-            info2->m_facing = vehicle->GetFacing();
+            info2->position.y = y;
+            info2->rotated.y = y;
+            info2->facing = vehicle->GetFacing();
         }
 
         this->m_playerTexture->SetVertexColor(*playerColor);
@@ -2205,18 +2205,18 @@ void CGMinimapFrame::Render() {
             }
 
             OBJINFO* info2 = s_objInfo[MINIMAP_PARTY].New();
-            info2->m_guid = s_partyMembers[i].m_guid;
-            info2->m_otherFloor = 0;
+            info2->guid = s_partyMembers[i].m_guid;
+            info2->otherFloor = 0;
             float radius = param.m_radius;
             float half = this->GetWidth() * param.m_scale * 0.5f;
             float inv = 1.0f / radius;
             float x = half - (s_partyMembers[i].m_position.y - param.m_position.y) * half * inv;
-            info2->m_position.x = x;
-            info2->m_rotated.x = x;
+            info2->position.x = x;
+            info2->rotated.x = x;
             float y = half + (s_partyMembers[i].m_position.x - param.m_position.x) * half * inv;
-            info2->m_position.y = y;
-            info2->m_rotated.y = y;
-            info2->m_icon = s_partyMembers[i].m_class;
+            info2->position.y = y;
+            info2->rotated.y = y;
+            info2->icon = s_partyMembers[i].m_class;
         }
 
         for (uint32_t i = 0; i < CGRaidInfo::MAX_RAID_MEMBERS; i++) {
@@ -2225,18 +2225,18 @@ void CGMinimapFrame::Render() {
             }
 
             OBJINFO* info2 = s_objInfo[MINIMAP_RAID].New();
-            info2->m_guid = s_raidMembers[i].m_guid;
-            info2->m_otherFloor = 0;
+            info2->guid = s_raidMembers[i].m_guid;
+            info2->otherFloor = 0;
             float radius = param.m_radius;
             float half = this->GetWidth() * param.m_scale * 0.5f;
             float inv = 1.0f / radius;
             float x = half - (s_raidMembers[i].m_position.y - param.m_position.y) * half * inv;
-            info2->m_position.x = x;
-            info2->m_rotated.x = x;
+            info2->position.x = x;
+            info2->rotated.x = x;
             float y = half + (s_raidMembers[i].m_position.x - param.m_position.x) * half * inv;
-            info2->m_position.y = y;
-            info2->m_rotated.y = y;
-            info2->m_icon = s_raidMembers[i].m_class;
+            info2->position.y = y;
+            info2->rotated.y = y;
+            info2->icon = s_raidMembers[i].m_class;
         }
     }
 
@@ -2385,12 +2385,12 @@ int32_t CGMinimapFrame::ObjectEnumProc(WOWGUID guid, void* param) {
         }
 
         CGUnit_C* unit = static_cast<CGUnit_C*>(object);
-        const WOWGUID& controller = unit->m_unit->m_unitFieldCharmedby ? unit->m_unit->m_unitFieldCharmedby : unit->m_unit->m_unitFieldSummonedby;
+        const WOWGUID& controller = unit->m_unit->unitFieldCharmedby ? unit->m_unit->unitFieldCharmedby : unit->m_unit->unitFieldSummonedby;
 
         if (controller == ClntObjMgrGetActivePlayer()) {
             type = MINIMAP_PET;
         } else {
-            if (unit->m_unit->m_unitFieldHealth <= 0 && !unit->CanInteractWhileDead()) {
+            if (unit->m_unit->unitFieldHealth <= 0 && !unit->CanInteractWhileDead()) {
                 return 1;
             }
 
@@ -2454,14 +2454,14 @@ int32_t CGMinimapFrame::ObjectEnumProc(WOWGUID guid, void* param) {
         C3Vector objectPosition = object->GetPosition();
         float width = info->m_frame->GetWidth();
         C2Vector coords = CGMinimapFrame::WorldPosToMinimapFrameCoords(info->m_position, info->m_radius, objectPosition.x, objectPosition.y, info->m_scale, width);
-        objInfo->m_guid = guid;
-        objInfo->m_rotated.x = coords.x;
-        objInfo->m_rotated.y = coords.y;
-        objInfo->m_position.y = coords.y;
-        objInfo->m_position.x = coords.x;
-        objInfo->m_otherFloor = wmoId != info->m_wmoId;
-        objInfo->m_tracked = tracked;
-        objInfo->m_questGiver = questGiver;
+        objInfo->guid = guid;
+        objInfo->rotated.x = coords.x;
+        objInfo->rotated.y = coords.y;
+        objInfo->position.y = coords.y;
+        objInfo->position.x = coords.x;
+        objInfo->otherFloor = wmoId != info->m_wmoId;
+        objInfo->tracked = tracked;
+        objInfo->questGiver = questGiver;
     }
 
     return 1;
@@ -2489,8 +2489,8 @@ static void SetMemberData(WOWGUID guid, MEMBERINFO* member, CGPlayer_C* player, 
                 bool shown = vehicleRec && (vehicleRec->m_flags & VehicleRec::FLAGS::BATTLEFIELD_VEHICLE);
                 CGUnitData* unitData = vehicle->m_unit;
 
-                if (unitData->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) {
-                    const WOWGUID& controller = unitData->m_unitFieldCharmedby ? unitData->m_unitFieldCharmedby : unitData->m_unitFieldCreatedby;
+                if (unitData->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) {
+                    const WOWGUID& controller = unitData->unitFieldCharmedby ? unitData->unitFieldCharmedby : unitData->unitFieldCreatedby;
 
                     if (guid == controller && shown) {
                         member->m_offMap = 0;
@@ -2504,7 +2504,7 @@ static void SetMemberData(WOWGUID guid, MEMBERINFO* member, CGPlayer_C* player, 
         dx = dx - unit->GetPosition().x;
         dy = dy - unit->GetPosition().y;
         position = unit->GetPosition();
-        member->m_class = unit->m_unit->m_classID;
+        member->m_class = unit->m_unit->classId;
     } else {
         if (guid == player->m_obj->m_guid) {
             member->m_offMap = 0;
@@ -2638,7 +2638,7 @@ static int32_t MinimapBuildPOIDirectionData(TSGrowableArray<POIDIRECTIONDATA>* d
     if (!s_closestPOIsChanged) {
         STORM_ASSERT(s_numDistantPOI == directionData->Count()); // 12213: "s_numDistantPOI == directionData.Count()"
         for (uint32_t i = 0; i < s_numDistantPOI; i++) {
-            directionData->m_data[i].m_facing = s_closestPOIFacing[i];
+            directionData->m_data[i].facing = s_closestPOIFacing[i];
         }
 
         return 0;
@@ -2650,15 +2650,15 @@ static int32_t MinimapBuildPOIDirectionData(TSGrowableArray<POIDIRECTIONDATA>* d
     for (uint32_t i = 0; i < s_numDistantPOI; i++) {
         POIDIRECTIONDATA* direction = &directionData->m_data[i];
         AreaPOIRec* poi = s_pois.m_data[s_closestPOIs[i]];
-        SStrCopy(direction->m_name, poi->m_name, sizeof(direction->m_name));
-        direction->m_facing = s_closestPOIFacing[i];
+        SStrCopy(direction->name, poi->m_name, sizeof(direction->name));
+        direction->facing = s_closestPOIFacing[i];
         poi = s_pois.m_data[s_closestPOIs[i]];
-        direction->m_alwaysShow = poi == &s_dynamicPOIs[DYNAMIC_POI_GOSSIP] || poi == &s_dynamicPOIs[DYNAMIC_POI_CORPSE] || poi == &s_dynamicPOIs[DYNAMIC_POI_QUEST] || (poi->m_flags & AREA_POI_FLAG_SHOW_WHEN_INDOORS);
-        direction->m_dynamicIndex = DYNAMIC_POI_NONE;
+        direction->alwaysShow = poi == &s_dynamicPOIs[DYNAMIC_POI_GOSSIP] || poi == &s_dynamicPOIs[DYNAMIC_POI_CORPSE] || poi == &s_dynamicPOIs[DYNAMIC_POI_QUEST] || (poi->m_flags & AREA_POI_FLAG_SHOW_WHEN_INDOORS);
+        direction->dynamicIndex = DYNAMIC_POI_NONE;
 
         for (uint32_t j = 0; j < NUM_DYNAMIC_POIS; j++) {
             if (s_pois.m_data[s_closestPOIs[i]] == &s_dynamicPOIs[j]) {
-                direction->m_dynamicIndex = j;
+                direction->dynamicIndex = j;
                 break;
             }
         }
@@ -2679,15 +2679,15 @@ void CGMinimapFrame::RenderOverlay(const C44Matrix& rotation) {
     for (uint32_t i = 0; i < s_poiDirections.m_count; i++) {
         POIDIRECTIONDATA* direction = &s_poiDirections.m_data[i];
 
-        if (s_indoor.m_active && !direction->m_alwaysShow) {
+        if (s_indoor.m_active && !direction->alwaysShow) {
             continue;
         }
 
         CTexture* texture;
 
-        if (direction->m_dynamicIndex == DYNAMIC_POI_CORPSE) {
+        if (direction->dynamicIndex == DYNAMIC_POI_CORPSE) {
             texture = s_arrowCorpseTexture;
-        } else if (direction->m_dynamicIndex == DYNAMIC_POI_NONE) {
+        } else if (direction->dynamicIndex == DYNAMIC_POI_NONE) {
             texture = s_arrowStaticTexture;
         } else {
             texture = s_arrowPOITexture;
@@ -2709,7 +2709,7 @@ void CGMinimapFrame::RenderOverlay(const C44Matrix& rotation) {
         color.g = 0xFF;
         color.r = 0xFF;
         color.a = 0xFF;
-        float facing = direction->m_facing;
+        float facing = direction->facing;
         float cosine = std::cos(facing);
         float sine = std::sin(facing);
         float width = this->GetWidth();
@@ -2791,17 +2791,17 @@ void CGMinimapFrame::RenderGroupBlips(const C44Matrix& rotation) {
         for (uint32_t i = 0; i < s_objInfo[list].m_count; i++) {
             OBJINFO* info = &s_objInfo[list].m_data[i];
 
-            if (info->m_otherFloor) {
+            if (info->otherFloor) {
                 continue;
             }
 
-            C3Vector point(info->m_position.x, info->m_position.y, 0.0f);
+            C3Vector point(info->position.x, info->position.y, 0.0f);
 
             if (g_rotateMinimapCVar->m_intValue) {
-                point = C3Vector(info->m_rotated.x, info->m_rotated.y, 0.0f);
+                point = C3Vector(info->rotated.x, info->rotated.y, 0.0f);
                 point *= rotation;
-                info->m_position.x = point.x;
-                info->m_position.y = point.y;
+                info->position.x = point.x;
+                info->position.y = point.y;
             }
 
             uint16_t base = static_cast<uint16_t>(s_blipVertices.m_count);
@@ -2823,7 +2823,7 @@ void CGMinimapFrame::RenderGroupBlips(const C44Matrix& rotation) {
             indices[5] = base + 3;
             s_blipIndices.Add(6, indices);
 
-            int32_t icon = info->m_icon - 1;
+            int32_t icon = info->icon - 1;
 
             if (!list) { // Raid classes use the second half of the class atlas.
                 icon += 16;
@@ -2866,17 +2866,17 @@ void CGMinimapFrame::RenderObjectBlips(const C44Matrix& rotation, bool otherFloo
         for (uint32_t i = 0; i < s_objInfo[list].m_count; i++) {
             OBJINFO* info = &s_objInfo[list].m_data[i];
 
-            if (info->m_otherFloor != otherFloor) {
+            if (info->otherFloor != otherFloor) {
                 continue;
             }
 
-            C3Vector point(info->m_position.x, info->m_position.y, 0.0f);
+            C3Vector point(info->position.x, info->position.y, 0.0f);
 
             if (g_rotateMinimapCVar->m_intValue) {
-                point = C3Vector(info->m_rotated.x, info->m_rotated.y, 0.0f);
+                point = C3Vector(info->rotated.x, info->rotated.y, 0.0f);
                 point *= rotation;
-                info->m_position.x = point.x;
-                info->m_position.y = point.y;
+                info->position.x = point.x;
+                info->position.y = point.y;
             }
 
             uint16_t base = static_cast<uint16_t>(s_blipVertices.m_count);
@@ -2937,17 +2937,17 @@ void CGMinimapFrame::RenderVehicleBlips(const C44Matrix& rotation) {
         for (uint32_t i = 0; i < s_objInfo[list].m_count; i++) {
             OBJINFO* info = &s_objInfo[list].m_data[i];
 
-            if (info->m_otherFloor) {
+            if (info->otherFloor) {
                 continue;
             }
 
-            C3Vector point(info->m_position.x, info->m_position.y, 0.0f);
+            C3Vector point(info->position.x, info->position.y, 0.0f);
 
             if (g_rotateMinimapCVar->m_intValue) {
-                point = C3Vector(info->m_rotated.x, info->m_rotated.y, 0.0f);
+                point = C3Vector(info->rotated.x, info->rotated.y, 0.0f);
                 point *= rotation;
-                info->m_position.x = point.x;
-                info->m_position.y = point.y;
+                info->position.x = point.x;
+                info->position.y = point.y;
             }
 
             uint16_t base = static_cast<uint16_t>(s_blipVertices.m_count);
@@ -2969,7 +2969,7 @@ void CGMinimapFrame::RenderVehicleBlips(const C44Matrix& rotation) {
             indices[5] = base + 3;
             s_blipIndices.Add(6, indices);
 
-            float facing = info->m_facing - s_arrowRotation;
+            float facing = info->facing - s_arrowRotation;
             float cosine = std::cos(facing);
             float sine = std::sin(facing);
             C2Vector texCoords[4];
@@ -3435,8 +3435,8 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
     uint32_t pois = 0;
 
     for (uint32_t i = 0; i < s_poiInfo.Count(); i++) {
-        float x = s_poiInfo[i].m_position.x + rect.minX;
-        float y = s_poiInfo[i].m_position.y + rect.minY;
+        float x = s_poiInfo[i].position.x + rect.minX;
+        float y = s_poiInfo[i].position.y + rect.minY;
 
         if (x - half <= mouseX && x + half >= mouseX && half + y >= mouseY && y - half <= mouseY) {
             pois |= 1 << i;
@@ -3449,21 +3449,21 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
     for (uint32_t i = 0; i < MINIMAP_NUM_TYPES; i++) {
         for (uint32_t j = 0; j < s_objInfo[i].Count(); j++) {
             OBJINFO& info = s_objInfo[i][j];
-            float x = info.m_position.x + rect.minX;
-            float y = info.m_position.y + rect.minY;
+            float x = info.position.x + rect.minX;
+            float y = info.position.y + rect.minY;
 
             if (x - half > mouseX || x + half < mouseX || half + y < mouseY || y - half > mouseY) {
                 continue;
             }
 
             const char* name;
-            CGObject_C* object = ClntObjMgrObjectPtr(info.m_guid, TYPE_OBJECT, __FILE__, __LINE__);
+            CGObject_C* object = ClntObjMgrObjectPtr(info.guid, TYPE_OBJECT, __FILE__, __LINE__);
 
             if (object) {
                 name = object->GetObjectName();
             } else {
                 WOWGUID requester = WOWGUID();
-                NameCache* record = g_nameDBCache.GetRecord(info.m_guid.m_guid, requester, nullptr, nullptr, false);
+                NameCache* record = g_nameDBCache.GetRecord(info.guid.m_guid, requester, nullptr, nullptr, false);
                 name = record ? record->m_name : nullptr;
             }
 
@@ -3477,7 +3477,7 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
     uint32_t directions = 0;
 
     for (uint32_t i = 0; i < s_poiDirections.Count(); i++) {
-        if ((!s_indoor.m_active || s_poiDirections[i].m_alwaysShow) && std::fabs(mouseX - (s_poiArrowPositions[i].x + rect.minX)) < tolerance && std::fabs(mouseY - (s_poiArrowPositions[i].y + rect.minY)) < tolerance) {
+        if ((!s_indoor.m_active || s_poiDirections[i].alwaysShow) && std::fabs(mouseX - (s_poiArrowPositions[i].x + rect.minX)) < tolerance && std::fabs(mouseY - (s_poiArrowPositions[i].y + rect.minY)) < tolerance) {
             directions |= 1 << i;
         }
     }
@@ -3556,7 +3556,7 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
                 }
 
                 first = false;
-                SStrPack(text, s_poiDirections.m_data[i].m_name, sizeof(text));
+                SStrPack(text, s_poiDirections.m_data[i].name, sizeof(text));
             }
         }
     }
@@ -3595,7 +3595,7 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
                 }
 
                 first = false;
-                SStrPack(text, s_poiInfo[i].m_name, sizeof(text));
+                SStrPack(text, s_poiInfo[i].name, sizeof(text));
             }
         }
     }
@@ -3607,13 +3607,13 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
             }
 
             const char* name;
-            CGObject_C* object = ClntObjMgrObjectPtr(s_objInfo[i][j].m_guid, TYPE_OBJECT, __FILE__, __LINE__);
+            CGObject_C* object = ClntObjMgrObjectPtr(s_objInfo[i][j].guid, TYPE_OBJECT, __FILE__, __LINE__);
 
             if (object) {
                 name = object->GetObjectName();
             } else {
                 WOWGUID requester = WOWGUID();
-                NameCache* record = g_nameDBCache.GetRecord(s_objInfo[i][j].m_guid.m_guid, requester, nullptr, nullptr, false);
+                NameCache* record = g_nameDBCache.GetRecord(s_objInfo[i][j].guid.m_guid, requester, nullptr, nullptr, false);
                 name = record ? record->m_name : nullptr;
             }
 
@@ -3627,18 +3627,18 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
 
             first = false;
 
-            if (s_objInfo[i][j].m_otherFloor) {
+            if (s_objInfo[i][j].otherFloor) {
                 SStrPack(text, "|cffb0b0b0", sizeof(text));
             }
 
             SStrPack(text, name, sizeof(text));
 
-            if (s_objInfo[i][j].m_questGiver && colorblind) {
+            if (s_objInfo[i][j].questGiver && colorblind) {
                 uint32_t length = SStrLen(text);
                 SStrPrintf(&text[length], sizeof(text) - length, "\n <%s>", FrameScript_GetText("MINIMAP_TRACKING_FLIGHTMASTER", -1, GENDER_NOT_APPLICABLE));
             }
 
-            if (s_objInfo[i][j].m_tracked && object) {
+            if (s_objInfo[i][j].tracked && object) {
                 STORM_ASSERT(object->IsA(TYPE_UNIT));
                 const char* title = static_cast<CGUnit_C*>(object)->GetUnitTitle();
 
@@ -3648,7 +3648,7 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
                 }
             }
 
-            if (s_objInfo[i][j].m_otherFloor) {
+            if (s_objInfo[i][j].otherFloor) {
                 SStrPack(text, "|r", sizeof(text));
             }
         }

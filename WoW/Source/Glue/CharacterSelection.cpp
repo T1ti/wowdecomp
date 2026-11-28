@@ -92,7 +92,7 @@ void CCharacterSelection::Shutdown() {
             continue;
         }
 
-        if (CCharacterSelection::s_characterList[i].m_characterInfo.m_classID == CLASS_HUNTER) {
+        if (CCharacterSelection::s_characterList[i].m_characterInfo.classID == CLASS_HUNTER) {
             CCharacterComponent::RemoveHandItem(model, INVSLOT_RANGED, SHEATHE_NONE, false);
             CCharacterSelection::s_characterList[i].m_component->RemoveItem(ITEMSLOT_11);
         }
@@ -100,7 +100,7 @@ void CCharacterSelection::Shutdown() {
         CCharacterComponent::RemoveVisuals(model);
         model->AttachToSceneRecursive(World::s_m2Scene);
         CCharacterComponent::m_activePlayerComponent = CCharacterSelection::s_characterList[i].m_component;
-        CGPlayer_C::s_displayId = GetDisplayIdFromRaceAndGender(CCharacterSelection::s_characterList[i].m_characterInfo.m_raceID, CCharacterSelection::s_characterList[i].m_characterInfo.m_sexID);
+        CGPlayer_C::s_displayId = GetDisplayIdFromRaceAndGender(CCharacterSelection::s_characterList[i].m_characterInfo.raceID, CCharacterSelection::s_characterList[i].m_characterInfo.sexID);
         CCharacterSelection::s_characterList[i].m_component = nullptr;
     }
 
@@ -203,7 +203,7 @@ void CCharacterSelection::GuildCallback(int32_t guildID, const WOWGUID& guid, vo
     STORM_ASSERT(g_guildInfoCache.GetRecord(guildID, WOWGUID(), nullptr, nullptr, false)); // 12213: "g_guildInfoCache.GetRecord(guildID)"
 
     for (int32_t i = 0; i < static_cast<int32_t>(CCharacterSelection::s_characterList.Count()); i++) {
-        if (CCharacterSelection::s_characterList[i].m_characterInfo.m_guildID != static_cast<uint32_t>(guildID)) {
+        if (CCharacterSelection::s_characterList[i].m_characterInfo.guildID != static_cast<uint32_t>(guildID)) {
             continue;
         }
 
@@ -225,7 +225,7 @@ void CCharacterSelection::UpdateCharacterName(WOWGUID guid, const char* name) {
     uint32_t index;
 
     for (index = 0; index < CCharacterSelection::s_characterList.Count(); index++) {
-        if (CCharacterSelection::s_characterList[index].m_characterInfo.m_guid == guid) {
+        if (CCharacterSelection::s_characterList[index].m_characterInfo.guid == guid) {
             break;
         }
     }
@@ -236,17 +236,17 @@ void CCharacterSelection::UpdateCharacterName(WOWGUID guid, const char* name) {
 
     char oldPath[260];
     char newPath[260];
-    SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s\\%s", CGlueMgr::m_accountName, ClientServices::GetSelectedRealmName(), CCharacterSelection::s_characterList[index].m_characterInfo.m_name);
+    SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s\\%s", CGlueMgr::m_accountName, ClientServices::GetSelectedRealmName(), CCharacterSelection::s_characterList[index].m_characterInfo.name);
     SStrPrintf(newPath, sizeof(newPath), "WTF\\Account\\%s\\%s\\%s", CGlueMgr::m_accountName, ClientServices::GetSelectedRealmName(), name);
     OsMoveFile(oldPath, newPath);
-    SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s", CGlueMgr::m_accountName, CCharacterSelection::s_characterList[index].m_characterInfo.m_name);
+    SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s", CGlueMgr::m_accountName, CCharacterSelection::s_characterList[index].m_characterInfo.name);
     SStrPrintf(newPath, sizeof(newPath), "WTF\\Account\\%s\\%s", CGlueMgr::m_accountName, name);
     OsMoveFile(oldPath, newPath);
-    ClearAddOnEnableState(CCharacterSelection::s_characterList[index].m_characterInfo.m_name);
+    ClearAddOnEnableState(CCharacterSelection::s_characterList[index].m_characterInfo.name);
     LoadAddOnEnableState(name);
-    SStrCopy(CCharacterSelection::s_characterList[index].m_characterInfo.m_name, name, sizeof(CCharacterSelection::s_characterList[index].m_characterInfo.m_name));
-    CCharacterSelection::s_characterList[index].m_characterInfo.m_flags &= ~CharEnumFlags::CHARACTER_FLAG_RENAME;
-    CCharacterSelection::s_characterList[index].m_characterInfo.m_flags &= ~CharEnumFlags::CHARACTER_FLAG_DECLINED;
+    SStrCopy(CCharacterSelection::s_characterList[index].m_characterInfo.name, name, sizeof(CCharacterSelection::s_characterList[index].m_characterInfo.name));
+    CCharacterSelection::s_characterList[index].m_characterInfo.flags &= ~CharEnumFlags::CHARACTER_FLAG_RENAME;
+    CCharacterSelection::s_characterList[index].m_characterInfo.flags &= ~CharEnumFlags::CHARACTER_FLAG_DECLINED;
     FrameScript_SignalEvent(GLUE_EVENT_CHARACTER_LIST_UPDATE, nullptr);
 }
 
@@ -256,7 +256,7 @@ void CCharacterSelection::UpdateCharacterInfo(WOWGUID guid, const char* name, ui
     uint32_t index;
 
     for (index = 0; index < CCharacterSelection::s_characterList.Count(); index++) {
-        if (CCharacterSelection::s_characterList[index].m_characterInfo.m_guid == guid) {
+        if (CCharacterSelection::s_characterList[index].m_characterInfo.guid == guid) {
             break;
         }
     }
@@ -265,33 +265,33 @@ void CCharacterSelection::UpdateCharacterInfo(WOWGUID guid, const char* name, ui
         return;
     }
 
-    if (SStrCmpI(name, CCharacterSelection::s_characterList[index].m_characterInfo.m_name, STORM_MAX_STR)) {
+    if (SStrCmpI(name, CCharacterSelection::s_characterList[index].m_characterInfo.name, STORM_MAX_STR)) {
         char oldPath[260];
         char newPath[260];
-        SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s\\%s", CGlueMgr::m_accountName, ClientServices::GetSelectedRealmName(), CCharacterSelection::s_characterList[index].m_characterInfo.m_name);
+        SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s\\%s", CGlueMgr::m_accountName, ClientServices::GetSelectedRealmName(), CCharacterSelection::s_characterList[index].m_characterInfo.name);
         SStrPrintf(newPath, sizeof(newPath), "WTF\\Account\\%s\\%s\\%s", CGlueMgr::m_accountName, ClientServices::GetSelectedRealmName(), name);
         OsMoveFile(oldPath, newPath);
-        SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s", CGlueMgr::m_accountName, CCharacterSelection::s_characterList[index].m_characterInfo.m_name);
+        SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s", CGlueMgr::m_accountName, CCharacterSelection::s_characterList[index].m_characterInfo.name);
         SStrPrintf(newPath, sizeof(newPath), "WTF\\Account\\%s\\%s", CGlueMgr::m_accountName, name);
         OsMoveFile(oldPath, newPath);
-        ClearAddOnEnableState(CCharacterSelection::s_characterList[index].m_characterInfo.m_name);
+        ClearAddOnEnableState(CCharacterSelection::s_characterList[index].m_characterInfo.name);
         LoadAddOnEnableState(name);
-        SStrCopy(CCharacterSelection::s_characterList[index].m_characterInfo.m_name, name, sizeof(CCharacterSelection::s_characterList[index].m_characterInfo.m_name));
+        SStrCopy(CCharacterSelection::s_characterList[index].m_characterInfo.name, name, sizeof(CCharacterSelection::s_characterList[index].m_characterInfo.name));
     }
 
     CHARACTER_INFO& info = CCharacterSelection::s_characterList[index].m_characterInfo;
-    info.m_sexID = sexID;
-    info.m_skinColorID = skinColorID;
-    info.m_faceID = faceID;
-    info.m_hairStyleID = hairStyleID;
-    info.m_hairColorID = hairColorID;
-    info.m_facialHairStyleID = facialHairStyleID;
+    info.sexID = sexID;
+    info.skinColorID = skinColorID;
+    info.faceID = faceID;
+    info.hairStyleID = hairStyleID;
+    info.hairColorID = hairColorID;
+    info.facialHairStyleID = facialHairStyleID;
 
     if (raceID) {
-        info.m_raceID = raceID;
+        info.raceID = raceID;
     }
 
-    info.m_customizeFlags &= CHARACTER_INFO::CUSTOMIZE_RETAIN_MASK;
+    info.customizeFlags &= CHARACTER_INFO::CUSTOMIZE_RETAIN_MASK;
     FrameScript_SignalEvent(GLUE_EVENT_CHARACTER_LIST_UPDATE, nullptr);
 }
 
@@ -299,8 +299,8 @@ void CCharacterSelection::UpdateCharacterInfo(WOWGUID guid, const char* name, ui
 // OFFSET: 0x004E2BD0
 void CCharacterSelection::UpdateCharacterNameDeclension(WOWGUID guid) {
     for (uint32_t index = 0; index < CCharacterSelection::s_characterList.Count(); index++) {
-        if (CCharacterSelection::s_characterList[index].m_characterInfo.m_guid == guid) {
-            CCharacterSelection::s_characterList[index].m_characterInfo.m_flags |= CharEnumFlags::CHARACTER_FLAG_DECLINED;
+        if (CCharacterSelection::s_characterList[index].m_characterInfo.guid == guid) {
+            CCharacterSelection::s_characterList[index].m_characterInfo.flags |= CharEnumFlags::CHARACTER_FLAG_DECLINED;
             return;
         }
     }
@@ -341,7 +341,7 @@ void CCharacterSelection::GenericLightingCallback(CM2Model* model, CM2Lighting* 
     CM2LightArray* lights = static_cast<CM2LightArray*>(arg);
     CharacterSelectionDisplay* display = CCharacterSelection::s_selectionIndex < 0 || CCharacterSelection::s_selectionIndex >= static_cast<int32_t>(CCharacterSelection::s_characterList.Count()) ? nullptr : &CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex];
 
-    if (!lights->m_ignoreGhostLighting && display && (display->m_characterInfo.m_flags & CharEnumFlags::CHARACTER_FLAG_GHOST)) {
+    if (!lights->m_ignoreGhostLighting && display && (display->m_characterInfo.flags & CharEnumFlags::CHARACTER_FLAG_GHOST)) {
         lights = &lights[1];
 
         if (!lights->m_hasCustomLight) {
@@ -411,7 +411,7 @@ void CCharacterSelection::SetBackgroundModel(const char* modelName) {
 void CCharacterSelection::EnumerateCharactersCallback(CHARACTER_INFO& info, void* param) {
     STORM_ASSERT(CCharacterSelection::s_characterList.Count() < MAX_CHARACTERS_PER_REALM); // 12213: "m_characterList.Count() < MAX_CHARACTERS_PER_REALM"
     memcpy(&CCharacterSelection::s_characterList.New()->m_characterInfo, &info, sizeof(info));
-    LoadAddOnEnableState(info.m_name);
+    LoadAddOnEnableState(info.name);
 }
 
 // VERIFY: 3fe94d69 manual
@@ -440,7 +440,7 @@ void CCharacterSelection::ShowCharacter() {
     if (!CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_component) {
         newComponent = 1;
 
-        CreatureModelDataRec* playerRec = GetModelDataRec(CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.m_raceID, CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.m_sexID);
+        CreatureModelDataRec* playerRec = GetModelDataRec(CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.raceID, CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.sexID);
 
         if (!playerRec || !playerRec->m_modelName) {
             return;
@@ -449,16 +449,16 @@ void CCharacterSelection::ShowCharacter() {
         CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_component = CCharacterComponent::AllocComponent();
 
         CHARACTER_INFO& info = CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo;
-        data.m_preferences.m_raceID = info.m_raceID;
-        data.m_preferences.m_sexID = info.m_sexID;
-        data.m_preferences.m_classId = info.m_classID;
-        data.m_preferences.m_skinID = info.m_skinColorID;
-        data.m_preferences.m_faceId = info.m_faceID;
-        data.m_preferences.m_hairStyleId = info.m_hairStyleID;
-        data.m_preferences.m_hairColorId = info.m_hairColorID;
-        data.m_preferences.m_facialHairId = info.m_facialHairStyleID;
+        data.preferences.m_raceID = info.raceID;
+        data.preferences.m_sexID = info.sexID;
+        data.preferences.m_classId = info.classID;
+        data.preferences.m_skinID = info.skinColorID;
+        data.preferences.m_faceId = info.faceID;
+        data.preferences.m_hairStyleId = info.hairStyleID;
+        data.preferences.m_hairColorId = info.hairColorID;
+        data.preferences.m_facialHairId = info.facialHairStyleID;
         data.model2 = CCharacterSelection::m_modelFrame->GetScene()->CreateModel(playerRec->m_modelName, 0);
-        data.m_flags |= ComponentData::DATA_FLAGS::HIGH_RESOLUTION;
+        data.flags |= ComponentData::DATA_FLAGS::HIGH_RESOLUTION;
 
         CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_component->Init(&data, nullptr);
 
@@ -469,14 +469,14 @@ void CCharacterSelection::ShowCharacter() {
         CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_component->m_data.model2->SetBoneSequence(M2_KEY_BONE_NONE, ANIM_STAND, M2_RANDOM_VARIATION, 0, 1.0f, 1, 1);
 
         for (uint32_t slot = 0; slot < NUM_INVENTORY_SLOTS; slot++) {
-            int32_t displayID = CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.m_inventoryItemDisplayID[slot];
-            int32_t itemVisual = CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.m_inventoryItemVisualID[slot];
+            int32_t displayID = CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.inventoryItemDisplayID[slot];
+            int32_t itemVisual = CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.inventoryItemVisualID[slot];
 
             if (!displayID) {
                 continue;
             }
 
-            bool hunter = CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.m_classID == CLASS_HUNTER;
+            bool hunter = CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.classID == CLASS_HUNTER;
 
             if (hunter) {
                 if (slot == INVSLOT_MAINHAND || slot == INVSLOT_OFFHAND) {
@@ -486,7 +486,7 @@ void CCharacterSelection::ShowCharacter() {
                 continue;
             }
 
-            uint32_t flags = CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.m_flags;
+            uint32_t flags = CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.flags;
 
             if ((flags & CharEnumFlags::CHARACTER_FLAG_HIDE_HELM) && slot == INVSLOT_HEAD) {
                 continue;
@@ -502,10 +502,10 @@ void CCharacterSelection::ShowCharacter() {
 
             if (slot == INVSLOT_MAINHAND || slot == INVSLOT_OFFHAND || (slot == INVSLOT_RANGED && hunter)) {
                 if (found) {
-                    MODEL_ATTACHMENT_ID link = CCharacterComponent::AddHandItem(CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_component->m_data.model2, &itemRec, static_cast<INVENTORY_SLOTS>(slot), SHEATHE_NONE, false, CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.m_inventoryItemType[slot] == INVTYPE_SHIELD, false, visual);
+                    MODEL_ATTACHMENT_ID link = CCharacterComponent::AddHandItem(CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_component->m_data.model2, &itemRec, static_cast<INVENTORY_SLOTS>(slot), SHEATHE_NONE, false, CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.inventoryItemType[slot] == INVTYPE_SHIELD, false, visual);
 
                     if (slot == INVSLOT_RANGED) {
-                        if (CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.m_inventoryItemType[INVSLOT_RANGED] == INVTYPE_RANGED) {
+                        if (CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.inventoryItemType[INVSLOT_RANGED] == INVTYPE_RANGED) {
                             for (CM2Model* attached = data.model2->m_attachList; attached; attached = attached->m_attachNext) {
                                 if (attached->m_attachmentId == static_cast<uint32_t>(link)) {
                                     attached->SetLoadedCallback(&CCharacterSelection::ModelLoadedCallback, nullptr);
@@ -533,20 +533,20 @@ void CCharacterSelection::ShowCharacter() {
                 int32_t background;
                 CHARACTER_INFO& tabardInfo = CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo;
 
-                if (GuildGetGuildTabard(tabardInfo.m_guid, tabardInfo.m_guildID, &CCharacterSelection::GuildCallback, nullptr, emblemStyle, emblemColor, borderStyle, borderColor, background)) {
+                if (GuildGetGuildTabard(tabardInfo.guid, tabardInfo.guildID, &CCharacterSelection::GuildCallback, nullptr, emblemStyle, emblemColor, borderStyle, borderColor, background)) {
                     CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_component->ApplyGuildColor(emblemStyle, emblemColor, borderStyle, borderColor, background);
                 }
             }
         }
 
-        if (CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.m_flags & CharEnumFlags::CHARACTER_FLAG_GHOST) {
+        if (CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.flags & CharEnumFlags::CHARACTER_FLAG_GHOST) {
             CGlueMgr::AttachCharacterSelectVisuals(CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_component->m_data.model2);
         }
 
         CharacterSelectionDisplay* display = &CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex];
 
-        if (display->m_characterInfo.m_petDisplayInfoID) {
-            displayRec = g_creatureDisplayInfoDB.GetRecord(display->m_characterInfo.m_petDisplayInfoID);
+        if (display->m_characterInfo.petDisplayInfoID) {
+            displayRec = g_creatureDisplayInfoDB.GetRecord(display->m_characterInfo.petDisplayInfoID);
 
             if (displayRec) {
                 modelRec = g_creatureModelDataDB.GetRecord(displayRec->m_modelID);
@@ -566,10 +566,10 @@ void CCharacterSelection::ShowCharacter() {
 
         if (petModel) {
             float scale = modelRec->m_modelScale * displayRec->m_creatureModelScale;
-            CreatureFamilyRec* familyRec = g_creatureFamilyDB.GetRecord(current->m_characterInfo.m_petCreatureFamilyID);
+            CreatureFamilyRec* familyRec = g_creatureFamilyDB.GetRecord(current->m_characterInfo.petCreatureFamilyID);
 
             if (familyRec) {
-                int32_t petLevel = static_cast<int32_t>(current->m_characterInfo.m_petExperienceLevel);
+                int32_t petLevel = static_cast<int32_t>(current->m_characterInfo.petExperienceLevel);
                 int32_t level = petLevel < familyRec->m_minScaleLevel ? 0 : petLevel - familyRec->m_minScaleLevel;
                 int32_t range = familyRec->m_maxScaleLevel - familyRec->m_minScaleLevel;
 
@@ -597,7 +597,7 @@ void CCharacterSelection::ShowCharacter() {
 
     DayNight::DNInfo* info = DayNight::GetInfo();
 
-    if (CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.m_flags & CharEnumFlags::CHARACTER_FLAG_GHOST) {
+    if (CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.flags & CharEnumFlags::CHARACTER_FLAG_GHOST) {
         FFX::SetEffect(CGlueMgr::m_deathEffect);
         info->bands.glow = s_ghostGlow;
     } else {

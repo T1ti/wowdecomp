@@ -1065,7 +1065,7 @@ bool CMapObjGroup::GetTris(const C3Segment& seg, float* dist, uint32_t flags, ui
     CAaBsp_Query_Segment<BspQuery_Segment> bspQuery;
     bspQuery.m_aaBsp = &this->aaBsp;
     bspQuery.m_f = &query;
-    bspQuery.GetFaceIndices(0, seg, this->aaBsp.m_aaBox);
+    bspQuery.GetFaceIndices(0, seg, this->aaBsp.aaBox);
     this->GetTrisFromQuery(triData, query, mapObjDef, WORLD_TRI_QUERY_STATUS::TRI_QUERY_STATUS_NONE);
 
         if ((flags & WORLD_QUERY_LIQUID_MASK) && (this->flags & CMapObjGroup::MOGP_FLAGS::F_HAS_LIQUID)) {
@@ -2410,7 +2410,7 @@ bool CMapObjGroup::GetTris(const CAaBox& box, uint32_t flags, uint16_t faceIgnor
     CAaBsp_Query_AaBox<BspQuery_Volume<CAaBox>> bspQuery;
     bspQuery.m_aaBsp = &this->aaBsp;
     bspQuery.m_f = &query;
-    bspQuery.GetFaceIndices(0, box, this->aaBsp.m_aaBox);
+    bspQuery.GetFaceIndices(0, box, this->aaBsp.aaBox);
     this->GetTrisFromQuery(triData, query, mapObjDef, overflow);
 
     if (flags & WORLD_QUERY_LIQUID_MASK) {
@@ -2428,7 +2428,7 @@ bool CMapObjGroup::Intersect(C3Segment& seg, float* dist, uint32_t flags, uint16
     CAaBsp_Query_Segment<BspQuery_Segment> bspQuery;
     bspQuery.m_aaBsp = &this->aaBsp;
     bspQuery.m_f = &query;
-    bspQuery.GetFaceIndices(0, seg, this->aaBsp.m_aaBox);
+    bspQuery.GetFaceIndices(0, seg, this->aaBsp.aaBox);
 
     if (BspQuery::hitFaceSub) {
         *hitIndex = BspQuery::hitFaces[0];
@@ -2450,7 +2450,7 @@ bool CMapObjGroup::GetFacesForLinking(C3Segment& seg, float* t0, int32_t* face0,
     CAaBsp_Query_Segment<BspQuery_SegmentLink> bspQuery;
     bspQuery.m_aaBsp = &this->aaBsp;
     bspQuery.m_f = &query;
-    bspQuery.GetFaceIndices(0, seg, this->aaBsp.m_aaBox);
+    bspQuery.GetFaceIndices(0, seg, this->aaBsp.aaBox);
     return query.GetHits(t0, face0, t1, face1);
 }
 
@@ -2604,7 +2604,7 @@ bool CMapObjGroup::GetTris(const CWFrustum& frustum, uint32_t flags, uint16_t fa
         CAaBsp_Query_AaBox<BspQuery_Volume<CWFrustum>> bspQuery;
         bspQuery.m_aaBsp = &this->aaBsp;
         bspQuery.m_f = &query;
-        bspQuery.GetFaceIndices(0, box, this->aaBsp.m_aaBox);
+        bspQuery.GetFaceIndices(0, box, this->aaBsp.aaBox);
         this->GetTrisFromQuery(triData, query, mapObjDef, overflow);
     }
 

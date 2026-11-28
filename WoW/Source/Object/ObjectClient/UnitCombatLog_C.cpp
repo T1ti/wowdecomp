@@ -545,7 +545,7 @@ const char* CombatLogEntry::ResolveName(PendingCombatLogData* data, const char**
 
             CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(data->m_guid, TYPE_UNIT, __FILE__, __LINE__));
 
-            if (unit ? record->m_timestamp == unit->m_unit->m_unitFieldPetNameTimestamp : !pending) {
+            if (unit ? record->m_timestamp == unit->m_unit->unitFieldPetNameTimestamp : !pending) {
                 name = record->m_name;
                 break;
             }
@@ -614,9 +614,9 @@ const char* CombatLogEntry::GetObjectName(const WOWGUID& guid, uint32_t mask, co
             if (!unit) {
                 data->m_type = PendingCombatLogData::NAME_SOURCE::NAME_SOURCE_CREATURE;
                 data->m_id = guid.GetEntry();
-            } else if (unit->m_unit->m_unitFieldPetnumber) {
+            } else if (unit->m_unit->unitFieldPetnumber) {
                 data->m_type = PendingCombatLogData::NAME_SOURCE::NAME_SOURCE_PET;
-                data->m_id = unit->m_unit->m_unitFieldPetnumber;
+                data->m_id = unit->m_unit->unitFieldPetnumber;
             } else {
                 data->m_id = unit->m_obj->m_entryID;
                 data->m_type = PendingCombatLogData::NAME_SOURCE::NAME_SOURCE_CREATURE;
@@ -719,7 +719,7 @@ uint32_t GetCombatLogFlags(const WOWGUID& guid) {
                 flags = type == WOWGUID_TYPE_PET ? COMBATLOG_OBJECT::COMBATLOG_OBJECT_TYPE_PET : COMBATLOG_OBJECT::COMBATLOG_OBJECT_TYPE_NPC;
             }
         } else {
-            const WOWGUID& controller = unit->m_unit->m_unitFieldCharmedby.m_guid ? unit->m_unit->m_unitFieldCharmedby : unit->m_unit->m_unitFieldSummonedby;
+            const WOWGUID& controller = unit->m_unit->unitFieldCharmedby.m_guid ? unit->m_unit->unitFieldCharmedby : unit->m_unit->unitFieldSummonedby;
             flags = controller.m_guid ? COMBATLOG_OBJECT::COMBATLOG_OBJECT_TYPE_PET : COMBATLOG_OBJECT::COMBATLOG_OBJECT_TYPE_GUARDIAN;
         }
     } else {
@@ -927,17 +927,17 @@ void QueueCombatLogEntry(CombatLogEntry* entry, uint32_t timeOffset) {
 // VERIFY: ebb52f1a auto
 // OFFSET: 0x00754FD0
 bool ShouldShowFeedback(const ATTACKROUNDINFO& info) {
-    return !info.m_meleeSpellId || info.m_victimState == VS_WOUND;
+    return !info.meleeSpellId || info.victimState == VS_WOUND;
 }
 
 // VERIFY: 9b0ab217 manual
 // OFFSET: 0x007512B0
 void UnitCombatLog(const ATTACKROUNDINFO& info) {
-    if (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_RAGE_GAIN) {
+    if (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_RAGE_GAIN) {
         CGUnit_C* attacker = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(info.attacker, TYPE_UNIT, __FILE__, __LINE__));
 
         if (attacker) {
-            attacker->ModifyPredictedPower(POWER_TYPE_RAGE, info.m_rageGained);
+            attacker->ModifyPredictedPower(POWER_TYPE_RAGE, info.rageGained);
         }
     }
 
@@ -945,25 +945,25 @@ void UnitCombatLog(const ATTACKROUNDINFO& info) {
         return;
     }
 
-    VICTIMSTATES victimState = info.m_victimState;
+    VICTIMSTATES victimState = info.victimState;
 
-    if ((victimState == VS_WOUND || victimState == VS_BLOCK) && info.m_damage) {
-        int32_t damage = info.m_damage;
+    if ((victimState == VS_WOUND || victimState == VS_BLOCK) && info.damage) {
+        int32_t damage = info.damage;
         int32_t resisted = 0;
         int32_t absorbed = 0;
 
-        for (uint32_t i = 0; i < ATTACKROUNDINFO::MAX_DAMAGE_TYPES && info.m_schoolMask[i]; i++) {
-            resisted += info.m_resisted[i];
-            absorbed += info.m_absorbed[i];
+        for (uint32_t i = 0; i < ATTACKROUNDINFO::MAX_DAMAGE_TYPES && info.schoolMask[i]; i++) {
+            resisted += info.resisted[i];
+            absorbed += info.absorbed[i];
         }
 
         WOWGUID target = info.victim;
-        bool crushing = (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRUSHING) != 0;
-        bool glancing = (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_GLANCING) != 0;
-        bool critical = (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRITICAL) != 0;
-        int32_t blocked = info.m_blocked;
-        uint32_t school = info.m_schoolMask[0];
-        int32_t overkill = info.m_overkill;
+        bool crushing = (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRUSHING) != 0;
+        bool glancing = (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_GLANCING) != 0;
+        bool critical = (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRITICAL) != 0;
+        int32_t blocked = info.blocked;
+        uint32_t school = info.schoolMask[0];
+        int32_t overkill = info.overkill;
         CombatLogEntry* entry = GetCombatLogEntry(info.attacker, target, COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SWING_DAMAGE, nullptr);
         entry->m_infoFlags |= COMBAT_LOG_INFO_FLAGS::COMBAT_LOG_INFO_FLAG_DAMAGE;
         entry->m_info.m_values[2] = overkill;
@@ -995,18 +995,18 @@ void UnitCombatLog(const ATTACKROUNDINFO& info) {
     WOWGUID target = info.victim;
     CombatLogEntry* entry;
 
-    if (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_MISS) {
+    if (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_MISS) {
         entry = GetCombatLogEntry(info.attacker, target, COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SWING_MISSED, nullptr);
         entry->SetMissInfo(MISS_REASON::MISS_PHYSICAL, 0);
 
         if (s_combatTextActiveUnit == target) {
             SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_MISS);
         }
-    } else if (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_ABSORB) {
+    } else if (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_ABSORB) {
         int32_t absorbed = 0;
 
-        for (uint32_t i = 0; i < ATTACKROUNDINFO::MAX_DAMAGE_TYPES && info.m_schoolMask[i]; i++) {
-            absorbed += info.m_absorbed[i];
+        for (uint32_t i = 0; i < ATTACKROUNDINFO::MAX_DAMAGE_TYPES && info.schoolMask[i]; i++) {
+            absorbed += info.absorbed[i];
         }
 
         entry = GetCombatLogEntry(info.attacker, target, COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SWING_MISSED, nullptr);
@@ -1015,11 +1015,11 @@ void UnitCombatLog(const ATTACKROUNDINFO& info) {
         if (s_combatTextActiveUnit == target) {
             SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_ABSORB);
         }
-    } else if (info.m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_RESIST) {
+    } else if (info.hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_FULL_RESIST) {
         int32_t resisted = 0;
 
-        for (uint32_t i = 0; i < ATTACKROUNDINFO::MAX_DAMAGE_TYPES && info.m_schoolMask[i]; i++) {
-            resisted += info.m_resisted[i];
+        for (uint32_t i = 0; i < ATTACKROUNDINFO::MAX_DAMAGE_TYPES && info.schoolMask[i]; i++) {
+            resisted += info.resisted[i];
         }
 
         entry = GetCombatLogEntry(info.attacker, target, COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SWING_MISSED, nullptr);
@@ -1062,7 +1062,7 @@ void UnitCombatLog(const ATTACKROUNDINFO& info) {
         }
 
         entry = GetCombatLogEntry(info.attacker, target, COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SWING_MISSED, nullptr);
-        entry->SetMissInfo(missType, info.m_blocked);
+        entry->SetMissInfo(missType, info.blocked);
 
         if (s_combatTextActiveUnit == target) {
             SendToCombatText(textType);
@@ -1847,7 +1847,7 @@ void UnitCombatLogEnergize(const WOWGUID& casterGuid, const WOWGUID& targetGuid,
 // VERIFY: 013ab8d4 manual
 // OFFSET: 0x00752710
 void UnitCombatLogAuraAddedOrRemoved(CGUnit_C* unit, AuraData* aura, const SpellRec* spell, uint8_t harmful, int32_t added) {
-    if (unit->m_unit->m_unitFieldHealth <= 0 && !added) {
+    if (unit->m_unit->unitFieldHealth <= 0 && !added) {
         return;
     }
 
@@ -2769,7 +2769,7 @@ void UnitCombatLogUnitDead(CGUnit_C* unit) {
     } else {
         SpellRec spell;
 
-        if (!g_spellDB.GetRecord(unit->m_unit->m_unitCreatedBySpell, &spell) && spell.m_effect[0] == SPELL_EFFECT_SUMMON) {
+        if (!g_spellDB.GetRecord(unit->m_unit->unitCreatedBySpell, &spell) && spell.m_effect[0] == SPELL_EFFECT_SUMMON) {
             SummonPropertiesRec* summon = g_summonPropertiesDB.GetRecord(spell.m_effectMiscValueB[0]);
 
             if (summon && static_cast<uint32_t>(summon->m_slot - SUMMON_SLOT_TOTEM_1) <= (SUMMON_SLOT_TOTEM_4 - SUMMON_SLOT_TOTEM_1)) {

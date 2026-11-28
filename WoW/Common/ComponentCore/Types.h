@@ -276,7 +276,7 @@ using CHARTEXTUREVARIATIONS = COMPONENT_VARIATIONS;
 
 struct CharColorList {
     /* 0000 */ int32_t colorCount;
-    /* 0004 */ CharSectionsRec** m_color;
+    /* 0004 */ CharSectionsRec** color;
 
     CharColorList();
 };
@@ -291,16 +291,16 @@ struct CharVariationList {
 struct TCTEXTUREINFO {
     /* 0000 */ uint16_t width;
     /* 0002 */ uint16_t height;
-    /* 0004 */ uint32_t m_mipCount : 8;
-    /* 0004 */ uint32_t m_alphaSize : 8;
-    /* 0004 */ uint32_t m_opaque : 1;
-    /* 0004 */ uint32_t m_unused : 15;
+    /* 0004 */ uint32_t mipCount : 8;
+    /* 0004 */ uint32_t alphaSize : 8;
+    /* 0004 */ uint32_t opaque : 1;
+    /* 0004 */ uint32_t unused : 15;
 };
 
 // INLINED
 inline CharColorList::CharColorList() {
     this->colorCount = 0;
-    this->m_color = nullptr;
+    this->color = nullptr;
 }
 
 // INLINED

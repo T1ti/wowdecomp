@@ -68,24 +68,24 @@ CPlayerMoveEvent* CPlayerMoveQueue::AllocEvent(uint32_t eventTime, MoveEventId e
     CPlayerMoveEvent* event = s_freeList.Head();
 
     if (event) {
-        event->m_link.Unlink();
+        event->link.Unlink();
     } else {
         event = s_freeList.NewNode(TSLIST_NEWNODE_UNLINKED, 0, 0);
     }
 
     STORM_ASSERT(event);
 
-    event->m_eventTime = eventTime;
-    event->m_eventId = eventId;
-    event->m_hasMoveStatus = 0;
+    event->eventTime = eventTime;
+    event->eventId = eventId;
+    event->hasMoveStatus = 0;
     return event;
 }
 
 // VERIFY: 08a36d29 manual
 // OFFSET: 0x006EC090
 void CPlayerMoveQueue::Enqueue(CPlayerMoveEvent* event) {
-    for (CPlayerMoveEvent* node = this->Head(); node; node = node->m_link.Next()) {
-        if ((int32_t)(event->m_eventTime - node->m_eventTime) < 0) {
+    for (CPlayerMoveEvent* node = this->Head(); node; node = node->link.Next()) {
+        if ((int32_t)(event->eventTime - node->eventTime) < 0) {
             this->LinkNode(event, TSLIST_LINK_BEFORE, node);
             return;
         }
@@ -156,10 +156,10 @@ void CPlayerMoveQueue::FreeAllExceptTimeSync() {
     CPlayerMoveEvent* event = this->Head();
 
     while (event) {
-        CPlayerMoveEvent* next = event->m_link.Next();
+        CPlayerMoveEvent* next = event->link.Next();
 
-        if (event->m_eventId != MOVEEVENT_TIME_SYNC) {
-            event->m_link.Unlink();
+        if (event->eventId != MOVEEVENT_TIME_SYNC) {
+            event->link.Unlink();
             s_freeList.LinkToTail(event);
         }
 
@@ -170,8 +170,8 @@ void CPlayerMoveQueue::FreeAllExceptTimeSync() {
 // VERIFY: e65bbdf5 manual
 // OFFSET: 0x006EAC00
 BOOL CPlayerMoveQueue::HasEventBetween(MoveEventId first, MoveEventId last) {
-    for (CPlayerMoveEvent* event = this->Head(); event; event = event->m_link.Next()) {
-        if (event->m_eventId >= first && event->m_eventId <= last) {
+    for (CPlayerMoveEvent* event = this->Head(); event; event = event->link.Next()) {
+        if (event->eventId >= first && event->eventId <= last) {
             return 1;
         }
     }
@@ -182,9 +182,9 @@ BOOL CPlayerMoveQueue::HasEventBetween(MoveEventId first, MoveEventId last) {
 // VERIFY: 7f5da03e auto
 // OFFSET: 0x006EB590
 void CPlayerMoveQueue::UnlinkEventById(MoveEventId eventId) {
-    for (CPlayerMoveEvent* event = this->Head(); event; event = event->m_link.Next()) {
-        if (event->m_eventId == eventId) {
-            event->m_link.Unlink();
+    for (CPlayerMoveEvent* event = this->Head(); event; event = event->link.Next()) {
+        if (event->eventId == eventId) {
+            event->link.Unlink();
             s_freeList.LinkToTail(event);
             return;
         }
@@ -500,9 +500,9 @@ BOOL CMovement_C::IsFacetWall(uint32_t facet) const {
 // VERIFY: be7db241 manual
 // OFFSET: 0x006EC3B0
 void CMovement_C::FixupQueuedSetFacingEvents(float delta) {
-    for (CPlayerMoveEvent* event = this->m_moveQueue.Head(); event; event = event->m_link.Next()) {
-        if (event->m_eventId == PMOVE_SET_FACING || event->m_hasMoveStatus) {
-            event->m_facing = CMath::normalizeangle0to2pi_(delta + event->m_facing);
+    for (CPlayerMoveEvent* event = this->m_moveQueue.Head(); event; event = event->link.Next()) {
+        if (event->eventId == PMOVE_SET_FACING || event->hasMoveStatus) {
+            event->facing = CMath::normalizeangle0to2pi_(delta + event->facing);
         }
     }
 }
@@ -586,7 +586,7 @@ int32_t CMovement_C::Interpolate(uint32_t now, uint32_t elapsed, C3Vector* posit
     CPlayerMoveEvent* next = this->m_moveQueue.Head();
     int32_t delta;
 
-    if (!next || (delta = next->m_eventTime - now) < 0) {
+    if (!next || (delta = next->eventTime - now) < 0) {
         this->m_moveFlags2 &= ~MOVEFLAG2_INTERP_MASK;
         return 0;
     }
@@ -596,9 +596,9 @@ int32_t CMovement_C::Interpolate(uint32_t now, uint32_t elapsed, C3Vector* posit
 
     if (this->m_moveFlags2 & MOVEFLAG2_INTERPOLATED_MOVEMENT) {
         C3Vector interpolated;
-        interpolated.x = (next->m_position.x - this->m_interpolationPos.x * t) * inverse + position->x * t;
-        interpolated.y = (next->m_position.y - this->m_interpolationPos.y * t) * inverse + position->y * t;
-        interpolated.z = (next->m_position.z - this->m_interpolationPos.z * t) * inverse + position->z * t;
+        interpolated.x = (next->position.x - this->m_interpolationPos.x * t) * inverse + position->x * t;
+        interpolated.y = (next->position.y - this->m_interpolationPos.y * t) * inverse + position->y * t;
+        interpolated.z = (next->position.z - this->m_interpolationPos.z * t) * inverse + position->z * t;
 
         float dx = interpolated.x - this->m_position.x;
         float dy = interpolated.y - this->m_position.y;
@@ -612,12 +612,12 @@ int32_t CMovement_C::Interpolate(uint32_t now, uint32_t elapsed, C3Vector* posit
     }
 
     if (this->m_moveFlags2 & MOVEFLAG2_INTERPOLATED_TURNING) {
-        float target = CMath::normalizeangle0to2pi_(next->m_facing - t * this->m_interpolationFacing);
+        float target = CMath::normalizeangle0to2pi_(next->facing - t * this->m_interpolationFacing);
         *facing = CMath::normalizeangle0to2pi_(CMath::normalizeAngleNegPiToPi_(target - *facing) * inverse + *facing);
     }
 
     if (this->m_moveFlags2 & MOVEFLAG2_INTERPOLATED_PITCHING) {
-        float target = CMath::normalizeangle0to2pi_(next->m_pitch - t * this->m_interpolationPitch);
+        float target = CMath::normalizeangle0to2pi_(next->pitch - t * this->m_interpolationPitch);
         *pitch = CMath::normalizeangle0to2pi_(CMath::normalizeAngleNegPiToPi_(target - *pitch) * inverse + *pitch);
     }
 
@@ -701,15 +701,15 @@ void CMovement_C::SetInterpolation(uint32_t time) {
 
     CPlayerMoveEvent* next = this->m_moveQueue.Head();
 
-    if (!next || !next->m_hasMoveStatus || next->m_eventId == MOVEEVENT_TELEPORT) {
+    if (!next || !next->hasMoveStatus || next->eventId == MOVEEVENT_TELEPORT) {
         return;
     }
 
-    if (this->m_transportGUID != next->m_transportGuid) {
+    if (this->m_transportGUID != next->transportGuid) {
         return;
     }
 
-    uint32_t interpolation = next->m_eventTime - time;
+    uint32_t interpolation = next->eventTime - time;
 
     if (!interpolation) {
         return;
@@ -719,17 +719,17 @@ void CMovement_C::SetInterpolation(uint32_t time) {
         this->m_moveFlags2 |= MOVEFLAG2_INTERPOLATED_MOVEMENT;
     }
 
-    if (CMath::fnotequal(this->m_facing, next->m_facing)) {
+    if (CMath::fnotequal(this->m_facing, next->facing)) {
         this->m_moveFlags2 |= MOVEFLAG2_INTERPOLATED_TURNING;
     }
 
-    if ((this->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) && CMath::fnotequal(this->m_pitch, next->m_pitch)) {
+    if ((this->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) && CMath::fnotequal(this->m_pitch, next->pitch)) {
         this->m_moveFlags2 |= MOVEFLAG2_INTERPOLATED_PITCHING;
     }
 
-    this->m_interpolationPos = next->m_position - this->m_position;
-    this->m_interpolationFacing = CMath::normalizeAngleNegPiToPi_(next->m_facing - this->m_facing);
-    this->m_interpolationPitch = CMath::normalizeAngleNegPiToPi_(next->m_pitch - this->m_pitch);
+    this->m_interpolationPos = next->position - this->m_position;
+    this->m_interpolationFacing = CMath::normalizeAngleNegPiToPi_(next->facing - this->m_facing);
+    this->m_interpolationPitch = CMath::normalizeAngleNegPiToPi_(next->pitch - this->m_pitch);
     this->m_interpolation = interpolation;
 }
 
@@ -739,7 +739,7 @@ void CMovement_C::SetSplineFaceAngle(float facing) {
     STORM_ASSERT(IsSplineMover());
 
     this->m_spline->flags |= SPLINEFLAG_FINAL_ANGLE;
-    this->m_spline->m_face.m_angle = facing;
+    this->m_spline->face.m_angle = facing;
 }
 
 // VERIFY: 8b3481cb manual
@@ -748,7 +748,7 @@ void CMovement_C::SetSplineFacePoint(const C3Vector& point) {
     STORM_ASSERT(IsSplineMover());
 
     this->m_spline->flags |= SPLINEFLAG_FINAL_POINT;
-    CMoveSplineFaceData& face = this->m_spline->m_face;
+    CMoveSplineFaceData& face = this->m_spline->face;
     face.m_point[0] = point.x;
     face.m_point[1] = point.y;
     face.m_point[2] = point.z;
@@ -760,7 +760,7 @@ void CMovement_C::SetSplineFaceTarget(const WOWGUID& target) {
     STORM_ASSERT(IsSplineMover());
 
     this->m_spline->flags |= SPLINEFLAG_FINAL_TARGET;
-    this->m_spline->m_face.m_target = target;
+    this->m_spline->face.m_target = target;
 }
 
 // VERIFY: 50aa2f7e auto
@@ -770,13 +770,13 @@ void CMovement_C::AddPlayerChangeSeatsEvent(uint32_t eventTime, MoveEventId even
     STORM_ASSERT(uint32_t(eventType) < NUM_PMOVE_EVTS);
 
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, eventType);
-    event->m_facing = 0.0f;
-    event->m_pitch = 0.0f;
-    event->m_transportGuid = transport;
-    event->m_needAck = needAck;
-    event->m_seat = seat;
-    event->m_ackCounter = 0;
-    event->m_moveExtraFlags = MOVEFLAG2_NONE;
+    event->facing = 0.0f;
+    event->pitch = 0.0f;
+    event->transportGuid = transport;
+    event->needAck = needAck;
+    event->seat = seat;
+    event->ackCounter = 0;
+    event->moveExtraFlags = MOVEFLAG2_NONE;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -788,11 +788,11 @@ void CMovement_C::AddPlayerMoveEvent(uint32_t eventTime, MoveEventId eventType, 
     STORM_ASSERT(uint32_t(eventType) < NUM_PMOVE_EVTS);
 
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, eventType);
-    event->m_facing = facing;
-    event->m_pitch = pitch;
-    event->m_needAck = needAck;
-    event->m_ackCounter = ackCounter;
-    event->m_moveExtraFlags = extraFlags;
+    event->facing = facing;
+    event->pitch = pitch;
+    event->needAck = needAck;
+    event->ackCounter = ackCounter;
+    event->moveExtraFlags = extraFlags;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -942,12 +942,12 @@ void CMovement_C::SetUpdateInfo(uint32_t time, const CClientMoveUpdate& init, in
     this->m_anchorElapsedMs = 0;
     this->m_flags = MOVEMENTFLAG_NONE;
 
-    if (init.m_status.m_moveFlags & MOVEMENTFLAG_SPLINE_ENABLED) {
+    if (init.status.moveFlags & MOVEMENTFLAG_SPLINE_ENABLED) {
         this->AddSpline(this->m_position);
         this->FlushMoveQueue(0, 1);
         this->RemoveFromMoversList(0);
-        this->m_spline->CopyFrom(init.m_moveSpline);
-        this->m_spline->m_spline.splineMode = (this->m_spline->flags & SPLINEFLAG_CATMULLROM_MASK) != 0 ? MODE_CATMULLROM : MODE_LINEAR;
+        this->m_spline->CopyFrom(init.moveSpline);
+        this->m_spline->spline.splineMode = (this->m_spline->flags & SPLINEFLAG_CATMULLROM_MASK) != 0 ? MODE_CATMULLROM : MODE_LINEAR;
     } else {
         if (this->m_spline && (this->m_spline->flags & SPLINEFLAG_PARABOLIC)) {
             this->m_unit->OnCollideFallLand(0, 1);
@@ -957,7 +957,7 @@ void CMovement_C::SetUpdateInfo(uint32_t time, const CClientMoveUpdate& init, in
     }
 
     int32_t statusChanged;
-    this->UpdateStatusInternal(time, init.m_status, statusChanged, activePlayer, 1);
+    this->UpdateStatusInternal(time, init.status, statusChanged, activePlayer, 1);
 
     if ((this->m_flags & MOVEMENTFLAG_ACTIVE_MASK) || this->m_moveQueue.Head()) {
         this->AddToMoversList();
@@ -996,9 +996,9 @@ void CMovement_C::OnFeatherFallLocal(uint32_t eventTime, uint32_t ackCounter, in
 // OFFSET: 0x006EE120
 void CMovement_C::OnFlightBackSpeedChange(uint32_t eventTime, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_FLIGHT_BACK_SPEED);
-    event->m_value = value;
-    event->m_needAck = 0;
-    event->m_ackCounter = 0;
+    event->value = value;
+    event->needAck = 0;
+    event->ackCounter = 0;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1007,9 +1007,9 @@ void CMovement_C::OnFlightBackSpeedChange(uint32_t eventTime, float value) {
 // OFFSET: 0x006EE0D0
 void CMovement_C::OnFlightBackSpeedChangeLocal(uint32_t eventTime, uint32_t ackCounter, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_FLIGHT_BACK_SPEED);
-    event->m_value = value;
-    event->m_ackCounter = ackCounter;
-    event->m_needAck = 1;
+    event->value = value;
+    event->ackCounter = ackCounter;
+    event->needAck = 1;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1024,9 +1024,9 @@ void CMovement_C::OnFlightLocal(uint32_t eventTime, int32_t flying) {
 // OFFSET: 0x006EE030
 void CMovement_C::OnFlightSpeedChange(uint32_t eventTime, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_FLIGHT_SPEED);
-    event->m_value = value;
-    event->m_needAck = 0;
-    event->m_ackCounter = 0;
+    event->value = value;
+    event->needAck = 0;
+    event->ackCounter = 0;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1035,9 +1035,9 @@ void CMovement_C::OnFlightSpeedChange(uint32_t eventTime, float value) {
 // OFFSET: 0x006EDFE0
 void CMovement_C::OnFlightSpeedChangeLocal(uint32_t eventTime, uint32_t ackCounter, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_FLIGHT_SPEED);
-    event->m_value = value;
-    event->m_ackCounter = ackCounter;
-    event->m_needAck = 1;
+    event->value = value;
+    event->ackCounter = ackCounter;
+    event->needAck = 1;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1058,12 +1058,12 @@ void CMovement_C::OnJumpLocal(uint32_t eventTime) {
 // OFFSET: 0x006ECC80
 void CMovement_C::OnLaunchLocal(uint32_t eventTime, uint32_t ackCounter, const C2Vector& direction, float speed, float verticalSpeed) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_KNOCK_BACK);
-    event->m_ackCounter = ackCounter;
-    event->m_needAck = 1;
-    event->m_value = direction.x;
-    event->m_launchDirY = direction.y;
-    event->m_launchSpeed = speed;
-    event->m_launchVerticalSpeed = verticalSpeed;
+    event->ackCounter = ackCounter;
+    event->needAck = 1;
+    event->value = direction.x;
+    event->launchDirY = direction.y;
+    event->launchSpeed = speed;
+    event->launchVerticalSpeed = verticalSpeed;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1084,9 +1084,9 @@ void CMovement_C::OnMoveStopLocal(uint32_t eventTime) {
 // OFFSET: 0x006EE300
 void CMovement_C::OnPitchRateChange(uint32_t eventTime, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_PITCH_RATE);
-    event->m_value = value;
-    event->m_needAck = 0;
-    event->m_ackCounter = 0;
+    event->value = value;
+    event->needAck = 0;
+    event->ackCounter = 0;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1095,9 +1095,9 @@ void CMovement_C::OnPitchRateChange(uint32_t eventTime, float value) {
 // OFFSET: 0x006EE2B0
 void CMovement_C::OnPitchRateChangeLocal(uint32_t eventTime, uint32_t ackCounter, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_PITCH_RATE);
-    event->m_value = value;
-    event->m_ackCounter = ackCounter;
-    event->m_needAck = 1;
+    event->value = value;
+    event->ackCounter = ackCounter;
+    event->needAck = 1;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1138,9 +1138,9 @@ void CMovement_C::OnRootLocal(uint32_t eventTime, uint32_t ackCounter, int32_t r
 // OFFSET: 0x006EDC70
 void CMovement_C::OnRunBackSpeedChange(uint32_t eventTime, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_RUN_BACK_SPEED);
-    event->m_value = value;
-    event->m_needAck = 0;
-    event->m_ackCounter = 0;
+    event->value = value;
+    event->needAck = 0;
+    event->ackCounter = 0;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1149,9 +1149,9 @@ void CMovement_C::OnRunBackSpeedChange(uint32_t eventTime, float value) {
 // OFFSET: 0x006EDC20
 void CMovement_C::OnRunBackSpeedChangeLocal(uint32_t eventTime, uint32_t ackCounter, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_RUN_BACK_SPEED);
-    event->m_value = value;
-    event->m_ackCounter = ackCounter;
-    event->m_needAck = 1;
+    event->value = value;
+    event->ackCounter = ackCounter;
+    event->needAck = 1;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1160,9 +1160,9 @@ void CMovement_C::OnRunBackSpeedChangeLocal(uint32_t eventTime, uint32_t ackCoun
 // OFFSET: 0x006EDB80
 void CMovement_C::OnRunSpeedChange(uint32_t eventTime, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_RUN_SPEED);
-    event->m_value = value;
-    event->m_needAck = 0;
-    event->m_ackCounter = 0;
+    event->value = value;
+    event->needAck = 0;
+    event->ackCounter = 0;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1171,9 +1171,9 @@ void CMovement_C::OnRunSpeedChange(uint32_t eventTime, float value) {
 // OFFSET: 0x006EDB30
 void CMovement_C::OnRunSpeedChangeLocal(uint32_t eventTime, uint32_t ackCounter, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_RUN_SPEED);
-    event->m_value = value;
-    event->m_ackCounter = ackCounter;
-    event->m_needAck = 1;
+    event->value = value;
+    event->ackCounter = ackCounter;
+    event->needAck = 1;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1182,9 +1182,9 @@ void CMovement_C::OnRunSpeedChangeLocal(uint32_t eventTime, uint32_t ackCounter,
 // OFFSET: 0x006EE7B0
 void CMovement_C::OnSetCollisionHeight(uint32_t eventTime, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_COLLISION_HEIGHT);
-    event->m_value = value;
-    event->m_needAck = 0;
-    event->m_ackCounter = 0;
+    event->value = value;
+    event->needAck = 0;
+    event->ackCounter = 0;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1193,9 +1193,9 @@ void CMovement_C::OnSetCollisionHeight(uint32_t eventTime, float value) {
 // OFFSET: 0x006EE760
 void CMovement_C::OnSetCollisionHeightLocal(uint32_t eventTime, uint32_t ackCounter, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_COLLISION_HEIGHT);
-    event->m_value = value;
-    event->m_ackCounter = ackCounter;
-    event->m_needAck = 1;
+    event->value = value;
+    event->ackCounter = ackCounter;
+    event->needAck = 1;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1239,9 +1239,9 @@ void CMovement_C::OnStrafeStopLocal(uint32_t eventTime) {
 // OFFSET: 0x006EDF40
 void CMovement_C::OnSwimBackSpeedChange(uint32_t eventTime, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_SWIM_BACK_SPEED);
-    event->m_value = value;
-    event->m_needAck = 0;
-    event->m_ackCounter = 0;
+    event->value = value;
+    event->needAck = 0;
+    event->ackCounter = 0;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1250,9 +1250,9 @@ void CMovement_C::OnSwimBackSpeedChange(uint32_t eventTime, float value) {
 // OFFSET: 0x006EDEF0
 void CMovement_C::OnSwimBackSpeedChangeLocal(uint32_t eventTime, uint32_t ackCounter, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_SWIM_BACK_SPEED);
-    event->m_value = value;
-    event->m_ackCounter = ackCounter;
-    event->m_needAck = 1;
+    event->value = value;
+    event->ackCounter = ackCounter;
+    event->needAck = 1;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1261,9 +1261,9 @@ void CMovement_C::OnSwimBackSpeedChangeLocal(uint32_t eventTime, uint32_t ackCou
 // OFFSET: 0x006EDE50
 void CMovement_C::OnSwimSpeedChange(uint32_t eventTime, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_SWIM_SPEED);
-    event->m_value = value;
-    event->m_needAck = 0;
-    event->m_ackCounter = 0;
+    event->value = value;
+    event->needAck = 0;
+    event->ackCounter = 0;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1272,9 +1272,9 @@ void CMovement_C::OnSwimSpeedChange(uint32_t eventTime, float value) {
 // OFFSET: 0x006EDE00
 void CMovement_C::OnSwimSpeedChangeLocal(uint32_t eventTime, uint32_t ackCounter, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_SWIM_SPEED);
-    event->m_value = value;
-    event->m_ackCounter = ackCounter;
-    event->m_needAck = 1;
+    event->value = value;
+    event->ackCounter = ackCounter;
+    event->needAck = 1;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1301,9 +1301,9 @@ void CMovement_C::OnTimeSyncRequest(uint32_t eventTime, uint32_t counter) {
 // OFFSET: 0x006EE210
 void CMovement_C::OnTurnRateChange(uint32_t eventTime, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_TURN_RATE);
-    event->m_value = value;
-    event->m_needAck = 0;
-    event->m_ackCounter = 0;
+    event->value = value;
+    event->needAck = 0;
+    event->ackCounter = 0;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1312,9 +1312,9 @@ void CMovement_C::OnTurnRateChange(uint32_t eventTime, float value) {
 // OFFSET: 0x006EE1C0
 void CMovement_C::OnTurnRateChangeLocal(uint32_t eventTime, uint32_t ackCounter, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_TURN_RATE);
-    event->m_value = value;
-    event->m_ackCounter = ackCounter;
-    event->m_needAck = 1;
+    event->value = value;
+    event->ackCounter = ackCounter;
+    event->needAck = 1;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1330,9 +1330,9 @@ void CMovement_C::OnTurnStopLocal(uint32_t eventTime) {
 // OFFSET: 0x006EDD60
 void CMovement_C::OnWalkSpeedChange(uint32_t eventTime, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_WALK_SPEED);
-    event->m_value = value;
-    event->m_needAck = 0;
-    event->m_ackCounter = 0;
+    event->value = value;
+    event->needAck = 0;
+    event->ackCounter = 0;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1341,9 +1341,9 @@ void CMovement_C::OnWalkSpeedChange(uint32_t eventTime, float value) {
 // OFFSET: 0x006EDD10
 void CMovement_C::OnWalkSpeedChangeLocal(uint32_t eventTime, uint32_t ackCounter, float value) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_SET_WALK_SPEED);
-    event->m_value = value;
-    event->m_ackCounter = ackCounter;
-    event->m_needAck = 1;
+    event->value = value;
+    event->ackCounter = ackCounter;
+    event->needAck = 1;
     this->m_moveQueue.Enqueue(event);
     this->AddToMoversList();
 }
@@ -1417,7 +1417,7 @@ uint32_t CMovement_C::GetFacetQueryFlags() const {
 
     CGUnit_C* unit = this->m_unit;
 
-    if ((unit->m_obj->m_type & TYPE_PLAYER) && (static_cast<CGPlayer_C*>(unit)->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
+    if ((unit->m_obj->m_type & TYPE_PLAYER) && (static_cast<CGPlayer_C*>(unit)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
         flags |= WORLD_QUERY_IGNORE_DOORS;
     }
 
@@ -1577,7 +1577,7 @@ void CMovement_C::SnapToSpline(const C3Vector& position, BOOL force) {
     this->m_position = position;
 
     if (this->m_spline->flags & SPLINEFLAG_FALLING) {
-        this->m_fallTimeMs = this->m_spline->m_start;
+        this->m_fallTimeMs = this->m_spline->start;
         this->UpdateAnchors(0);
     } else {
         this->StopFallingAlwaysAnchor();
@@ -1701,7 +1701,7 @@ C3Vector CMovement_C::CalcRunWalkWalkableObstaclePush(const C3Vector& move, floa
 // VERIFY: 4914c81c manual
 // OFFSET: 0x006E90E0
 void CMovement_C::GetMoveStatus(NETMESSAGE msgId, uint32_t gameTime, CMovementStatus* status) const {
-    status->m_moveFlags = this->m_flags & ~MOVEMENTFLAG_LOCAL_MASK;
+    status->moveFlags = this->m_flags & ~MOVEMENTFLAG_LOCAL_MASK;
     CMovementShared::GetMoveStatus(msgId, gameTime, status);
 }
 
@@ -4283,7 +4283,7 @@ void CMovement_C::OnSplineStop(uint32_t eventTime) {
     }
 
     CMoveSpline* spline = this->m_spline;
-    uint32_t splineId = spline->m_id;
+    uint32_t splineId = spline->id;
 
     if (spline && (spline->flags & SPLINEFLAG_PARABOLIC)) {
         unit->OnCollideFallLand(0, 1);
@@ -4320,13 +4320,13 @@ void CMovement_C::CallMoveEventHandlers(uint32_t time, uint32_t remaining, uint3
 
     if (!remaining && spline && !(spline->flags & SPLINEFLAG_NO_SPLINE) && (this->m_flags & MOVEMENTFLAG_MOVE_MASK) && (spline->flags & SPLINEFLAG_DONE)) {
         this->ForceStopMove(1);
-        this->SnapToSpline(this->m_spline->m_finalDestination, 0);
+        this->SnapToSpline(this->m_spline->finalDestination, 0);
         spline = this->m_spline;
 
         if (spline->flags & SPLINEFLAG_FINAL_ANGLE) {
-            this->m_facing = spline->m_face.m_angle;
+            this->m_facing = spline->face.m_angle;
         } else if (spline->flags & SPLINEFLAG_FINAL_TARGET) {
-            CGObject_C* target = ClntObjMgrObjectPtr(spline->m_face.m_target, TYPE_OBJECT, __FILE__, __LINE__);
+            CGObject_C* target = ClntObjMgrObjectPtr(spline->face.m_target, TYPE_OBJECT, __FILE__, __LINE__);
 
             if (target) {
                 C3Vector targetPosition = target->GetPosition();
@@ -4334,7 +4334,7 @@ void CMovement_C::CallMoveEventHandlers(uint32_t time, uint32_t remaining, uint3
                 this->SetFacing(CalculateFacingTo(&position, &targetPosition));
             }
         } else if (spline->flags & SPLINEFLAG_FINAL_POINT) {
-            this->m_facing = CalculateFacingTo(&this->m_position, reinterpret_cast<const C3Vector*>(spline->m_face.m_point));
+            this->m_facing = CalculateFacingTo(&this->m_position, reinterpret_cast<const C3Vector*>(spline->face.m_point));
         }
 
         uint32_t splineFlags = this->m_spline->flags;
@@ -4348,7 +4348,7 @@ void CMovement_C::CallMoveEventHandlers(uint32_t time, uint32_t remaining, uint3
             this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_STOP, false, 0.0f, 0, 0, 255);
         }
     } else if (spline && (spline->flags & SPLINEFLAG_NO_SPLINE)) {
-        this->SnapToSpline(spline->m_finalDestination, 0);
+        this->SnapToSpline(spline->finalDestination, 0);
         this->OnSplineStop(time);
     }
 
@@ -4384,15 +4384,15 @@ void CMovement_C::CallMoveEventHandlers(uint32_t time, uint32_t remaining, uint3
 // VERIFY: 731c68ba auto
 // OFFSET: 0x006E9380
 int32_t CMovement_C::UpdatePitch(uint32_t time, CPlayerMoveEvent* event) {
-    if (!this->SetPitch(event->m_pitch)) {
-        return this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_SET_PITCH, event->m_needAck, 0.0f, 0, 0, 255);
+    if (!this->SetPitch(event->pitch)) {
+        return this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_SET_PITCH, event->needAck, 0.0f, 0, 0, 255);
     }
 
     int32_t liquidType;
     float height;
     int32_t liquid;
 
-    if (!event->m_needAck || !World::QueryObjectLiquid(this->m_unit->m_worldObject, &liquidType, &height, &liquid) || !this->TryStartFalling()) {
+    if (!event->needAck || !World::QueryObjectLiquid(this->m_unit->m_worldObject, &liquidType, &height, &liquid) || !this->TryStartFalling()) {
         return 0;
     }
 
@@ -4451,28 +4451,28 @@ void CMovement_C::Halt() {
 // VERIFY: e3d98fe3 auto
 // OFFSET: 0x006E9F10
 void CMovement_C::FinishSpline(BOOL force) {
-    this->SnapToSpline(this->m_spline->m_finalDestination, force);
-    this->m_spline->m_start = this->m_spline->m_duration;
+    this->SnapToSpline(this->m_spline->finalDestination, force);
+    this->m_spline->start = this->m_spline->duration;
     this->m_spline->flags |= SPLINEFLAG_DONE;
 }
 
 // VERIFY: bbf210de auto
 // OFFSET: 0x006EA9B0
 int32_t CMovement_C::HeartBeat(const CPlayerMoveEvent* event) {
-    int32_t result = this->UpdateTransportStatus(event->m_transportGuid, event->m_seat);
+    int32_t result = this->UpdateTransportStatus(event->transportGuid, event->seat);
 
     if (!result) {
         return result;
     }
 
-    this->m_flags ^= (this->m_flags ^ event->m_moveFlags) & ~MOVEMENTFLAG_LOCAL_MASK;
+    this->m_flags ^= (this->m_flags ^ event->moveFlags) & ~MOVEMENTFLAG_LOCAL_MASK;
     uint32_t falling = this->m_flags & MOVEMENTFLAG_FALLING;
-    this->m_position = event->m_position;
-    this->m_facing = event->m_facing;
-    this->m_pitch = event->m_pitch;
+    this->m_position = event->position;
+    this->m_facing = event->facing;
+    this->m_pitch = event->pitch;
 
     if (falling) {
-        uint32_t fallTime = event->m_fallTime;
+        uint32_t fallTime = event->fallTime;
         this->m_fallTimeMs = fallTime;
         this->m_fallStartZ = this->CalcFallStartElevation(fallTime);
     }
@@ -4603,9 +4603,9 @@ int32_t CMovement_C::TryStartFlight() {
 // OFFSET: 0x006EC170
 int32_t CPlayerMoveQueue::RequeueEntry(MoveEventId eventId, uint32_t eventTime) {
     for (CPlayerMoveEvent* event = this->Head(); event; event = this->Next(event)) {
-        if (event->m_eventId == eventId) {
-            event->m_link.Unlink();
-            event->m_eventTime = eventTime;
+        if (event->eventId == eventId) {
+            event->link.Unlink();
+            event->eventTime = eventTime;
             this->Enqueue(event);
             return 1;
         }
@@ -4677,18 +4677,18 @@ uint32_t CMovement_C::RequestMove(uint32_t time, uint32_t elapsed, const C3Vecto
 int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
     CPlayerMoveEvent* event;
 
-    while ((event = this->m_moveQueue.Head()) && static_cast<int32_t>(time - event->m_eventTime) >= 0) {
+    while ((event = this->m_moveQueue.Head()) && static_cast<int32_t>(time - event->eventTime) >= 0) {
         CGUnit_C* unit = this->m_unit;
 
         if ((unit->m_vehiclePassenger && (unit->m_vehiclePassenger->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_WAITING_FOR_TRANSITION_ANIM))
-            || (event->m_eventId == MOVEEVENT_TELEPORT && CGUnit_C::MaybeDeferTeleport(&event->m_transportGuid))) {
+            || (event->eventId == MOVEEVENT_TELEPORT && CGUnit_C::MaybeDeferTeleport(&event->transportGuid))) {
             return 2;
         }
 
-        this->m_moveQueue.Head()->m_link.Unlink();
+        this->m_moveQueue.Head()->link.Unlink();
         uint32_t flags = this->m_flags;
         this->m_moveStartDelay = 0;
-        MoveEventId eventId = event->m_eventId;
+        MoveEventId eventId = event->eventId;
         bool movement = eventId <= PMOVE_STRAFE_STOP || eventId == PMOVE_FALL || eventId == PMOVE_JUMP || eventId == MOVEEVENT_SET_FLYING || eventId == MOVEEVENT_UNSET_FLYING;
         bool swim = eventId >= PMOVE_MOVE_START_SWIM && eventId <= PMOVE_MOVE_STOP_SWIM;
 
@@ -4700,8 +4700,8 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
             int32_t jumping = this->IsJumping();
             int32_t stoppedFalling = 0;
 
-            if (event->m_hasMoveStatus) {
-                if (!(event->m_moveFlags & MOVEMENTFLAG_SPLINE_ENABLED)) {
+            if (event->hasMoveStatus) {
+                if (!(event->moveFlags & MOVEMENTFLAG_SPLINE_ENABLED)) {
                     if (this->m_spline && (this->m_spline->flags & SPLINEFLAG_PARABOLIC)) {
                         this->m_unit->OnCollideFallLand(0, 1);
                     }
@@ -4709,7 +4709,7 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
                     this->RemoveSpline();
                 }
 
-                if ((this->m_flags & MOVEMENTFLAG_FALLING) && !(event->m_moveFlags & MOVEMENTFLAG_FALLING)) {
+                if ((this->m_flags & MOVEMENTFLAG_FALLING) && !(event->moveFlags & MOVEMENTFLAG_FALLING)) {
                     this->StopFalling();
                     stoppedFalling = 1;
                 }
@@ -4717,54 +4717,54 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
 
             int32_t sent = 0;
 
-            switch (event->m_eventId) {
+            switch (event->eventId) {
                 case PMOVE_MOVE_START_FWD:
                     this->StartMove(1, 0);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_FORWARD, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_FORWARD, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case PMOVE_MOVE_START_BWD:
                     this->StartMove(0, 0);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_BACKWARD, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_BACKWARD, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case PMOVE_MOVE_STOP:
                     this->StopMove();
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_STOP, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_STOP, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case PMOVE_STRAFE_START_LFT:
                     this->StartStrafe(1);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_STRAFE_LEFT, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_STRAFE_LEFT, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case PMOVE_STRAFE_START_RGT:
                     this->StartStrafe(0);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_STRAFE_RIGHT, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_STRAFE_RIGHT, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case PMOVE_STRAFE_STOP:
                     this->StopStrafe();
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_STOP_STRAFE, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_STOP_STRAFE, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case MOVEEVENT_START_ASCEND:
                     if (this->StartAscensionDescension(1)) {
-                        sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_ASCEND, event->m_needAck, 0.0f, 0, 0, 255);
+                        sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_ASCEND, event->needAck, 0.0f, 0, 0, 255);
                     }
 
                     break;
 
                 case MOVEEVENT_START_DESCEND:
                     if (this->StartAscensionDescension(0)) {
-                        sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_DESCEND, event->m_needAck, 0.0f, 0, 0, 255);
+                        sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_DESCEND, event->needAck, 0.0f, 0, 0, 255);
                     }
 
                     break;
 
                 case MOVEEVENT_STOP_ASCEND:
                     if (this->StopAscensionDescension()) {
-                        sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_STOP_ASCEND, event->m_needAck, 0.0f, 0, 0, 255);
+                        sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_STOP_ASCEND, event->needAck, 0.0f, 0, 0, 255);
                     }
 
                     break;
@@ -4776,7 +4776,7 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
 
                     this->m_unit->OnCollideFalling();
 
-                    if (!event->m_needAck) {
+                    if (!event->needAck) {
                         goto heartbeat;
                     }
 
@@ -4786,60 +4786,60 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
 
                 case PMOVE_JUMP:
                     if (this->Jump(1)) {
-                        sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_JUMP, event->m_needAck, 0.0f, 0, 0, 255);
+                        sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_JUMP, event->needAck, 0.0f, 0, 0, 255);
                     }
 
                     break;
 
                 case PMOVE_TURN_START_LFT:
                     this->StartTurn(1);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_TURN_LEFT, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_TURN_LEFT, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case PMOVE_TURN_START_RGT:
                     this->StartTurn(0);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_TURN_RIGHT, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_TURN_RIGHT, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case PMOVE_TURN_STOP:
                 case MOVEEVENT_STOP_TURN_AT_ANGLE:
                     this->StopTurn();
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_STOP_TURN, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_STOP_TURN, event->needAck, 0.0f, 0, 0, 255);
                     CGInputControl::GetActive()->OnTurnToAngleStop();
                     break;
 
                 case PMOVE_PITCH_START_UP:
                     this->StartPitch(1);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_PITCH_UP, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_PITCH_UP, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case PMOVE_PITCH_START_DOWN:
                     this->StartPitch(0);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_PITCH_DOWN, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_PITCH_DOWN, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case PMOVE_PITCH_STOP:
                 case MOVEEVENT_STOP_PITCH_AT_ANGLE:
                     this->StopPitch();
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_STOP_PITCH, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_STOP_PITCH, event->needAck, 0.0f, 0, 0, 255);
                     CGInputControl::GetActive()->OnPitchToAngleStop();
                     break;
 
                 case PMOVE_SET_RUN_MODE:
                     this->SetRunMode(1);
                     this->m_unit->UpdateObjectEffectMovementStates();
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_SET_RUN_MODE, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_SET_RUN_MODE, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case PMOVE_SET_WALK_MODE:
                     this->SetRunMode(0);
                     this->m_unit->UpdateObjectEffectMovementStates();
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_SET_WALK_MODE, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_SET_WALK_MODE, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case PMOVE_SET_FACING:
-                    this->SetRawFacing(event->m_facing);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_SET_FACING, event->m_needAck, 0.0f, 0, 0, 255);
+                    this->SetRawFacing(event->facing);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_SET_FACING, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case PMOVE_SET_PITCH:
@@ -4849,57 +4849,57 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
                 case PMOVE_MOVE_START_SWIM:
                     this->StartSwim();
                     this->HandlePendingActions();
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_SWIM, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_START_SWIM, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case PMOVE_MOVE_STOP_SWIM:
                     this->StopSwim();
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_STOP_SWIM, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_STOP_SWIM, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case MOVEEVENT_SET_RUN_SPEED:
-                    this->ChangeRunSpeed(event->m_value);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_RUN_SPEED_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 255);
+                    this->ChangeRunSpeed(event->value);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_RUN_SPEED_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_SET_RUN_BACK_SPEED:
-                    this->ChangeRunBackSpeed(event->m_value);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_RUN_BACK_SPEED_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 255);
+                    this->ChangeRunBackSpeed(event->value);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_RUN_BACK_SPEED_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_SET_WALK_SPEED:
-                    this->ChangeWalkSpeed(event->m_value);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_WALK_SPEED_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 255);
+                    this->ChangeWalkSpeed(event->value);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_WALK_SPEED_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_SET_SWIM_SPEED:
-                    this->ChangeSwimSpeed(event->m_value);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_SWIM_SPEED_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 255);
+                    this->ChangeSwimSpeed(event->value);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_SWIM_SPEED_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_SET_SWIM_BACK_SPEED:
-                    this->ChangeSwimBackSpeed(event->m_value);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_SWIM_BACK_SPEED_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 255);
+                    this->ChangeSwimBackSpeed(event->value);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_SWIM_BACK_SPEED_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_SET_FLIGHT_SPEED:
-                    this->ChangeFlightSpeed(event->m_value);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_FLIGHT_SPEED_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 255);
+                    this->ChangeFlightSpeed(event->value);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_FLIGHT_SPEED_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_SET_FLIGHT_BACK_SPEED:
-                    this->ChangeFlightBackSpeed(event->m_value);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_FLIGHT_BACK_SPEED_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 255);
+                    this->ChangeFlightBackSpeed(event->value);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_FLIGHT_BACK_SPEED_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_SET_TURN_RATE:
-                    this->ChangeTurnRate(event->m_value);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_TURN_RATE_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 255);
+                    this->ChangeTurnRate(event->value);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_TURN_RATE_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_SET_PITCH_RATE:
-                    this->ChangePitchRate(event->m_value);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_PITCH_RATE_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 255);
+                    this->ChangePitchRate(event->value);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_PITCH_RATE_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_GRAVITY_ENABLE:
@@ -4907,7 +4907,7 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
                         this->GravityStateChanged();
                     }
 
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_GRAVITY_ENABLE_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_GRAVITY_ENABLE_ACK, event->needAck, 0.0f, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_GRAVITY_DISABLE:
@@ -4915,19 +4915,19 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
                         this->GravityStateChanged();
                     }
 
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_GRAVITY_DISABLE_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_GRAVITY_DISABLE_ACK, event->needAck, 0.0f, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_KNOCK_BACK:
-                    this->Launch(C2Vector(event->m_value, event->m_launchDirY), event->m_launchSpeed, event->m_launchVerticalSpeed);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_KNOCK_BACK_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 255);
+                    this->Launch(C2Vector(event->value, event->launchDirY), event->launchSpeed, event->launchVerticalSpeed);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_KNOCK_BACK_ACK, event->needAck, 0.0f, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_FEATHER_FALL:
                 case MOVEEVENT_NORMAL_FALL: {
-                    int32_t enable = event->m_eventId == MOVEEVENT_FEATHER_FALL;
+                    int32_t enable = event->eventId == MOVEEVENT_FEATHER_FALL;
                     this->FeatherFall(enable);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_FEATHER_FALL_ACK, event->m_needAck, enable ? 1.0f : 0.0f, event->m_ackCounter, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_FEATHER_FALL_ACK, event->needAck, enable ? 1.0f : 0.0f, event->ackCounter, 0, 255);
                     this->PostFeatherFall();
                     this->m_unit->OnCollideFalling();
                     break;
@@ -4935,36 +4935,36 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
 
                 case MOVEEVENT_SET_HOVER:
                     this->Hover(1);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_HOVER_ACK, event->m_needAck, 1.0f, event->m_ackCounter, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_HOVER_ACK, event->needAck, 1.0f, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_UNSET_HOVER:
-                    if (!event->m_needAck || this->m_unit->IsActiveMover()) {
+                    if (!event->needAck || this->m_unit->IsActiveMover()) {
                         this->UpdateHoverState(0, 1);
                     } else {
                         this->UpdateHoverState(0, 0);
                     }
 
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_HOVER_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_HOVER_ACK, event->needAck, 0.0f, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_WATER_WALK:
                     this->WalkOnWater(1);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_WATER_WALK_ACK, event->m_needAck, 1.0f, event->m_ackCounter, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_WATER_WALK_ACK, event->needAck, 1.0f, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_LAND_WALK:
                     this->WalkOnWater(0);
 
-                    if (!event->m_needAck || this->m_unit->IsActiveMover()) {
+                    if (!event->needAck || this->m_unit->IsActiveMover()) {
                         this->TryStartFalling();
                     }
 
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_WATER_WALK_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_WATER_WALK_ACK, event->needAck, 0.0f, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_ROOT: {
-                    if (event->m_needAck && this->IsSplineMover()) {
+                    if (event->needAck && this->IsSplineMover()) {
                         this->FinishSpline(0);
                     }
 
@@ -4972,7 +4972,7 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
                     uint32_t rootFlags = this->m_flags;
                     uint32_t rootFlags2 = this->m_moveFlags2;
                     this->TryRoot();
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_MOVE_ROOT_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_MOVE_ROOT_ACK, event->needAck, 0.0f, event->ackCounter, 0, 255);
                     this->CallMoveEventHandlers(time, 0, rootFlags, rootFlags2, wasJumping, 0);
                     break;
                 }
@@ -4981,22 +4981,22 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
                     BOOL wasJumping = this->IsJumping();
                     uint32_t rootFlags = this->m_flags;
                     uint32_t rootFlags2 = this->m_moveFlags2;
-                    this->UnRoot(!event->m_needAck || this->m_unit->IsActiveMover());
+                    this->UnRoot(!event->needAck || this->m_unit->IsActiveMover());
                     this->m_unit->UnRootEffects();
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_MOVE_UNROOT_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_MOVE_UNROOT_ACK, event->needAck, 0.0f, event->ackCounter, 0, 255);
                     this->CallMoveEventHandlers(time, 0, rootFlags, rootFlags2, wasJumping, 0);
                     break;
                 }
 
                 case MOVEEVENT_TELEPORT:
-                    this->m_moveFlags2 ^= (this->m_moveFlags2 ^ event->m_moveExtraFlags) & MOVEFLAG2_TELEPORT_MASK;
+                    this->m_moveFlags2 ^= (this->m_moveFlags2 ^ event->moveExtraFlags) & MOVEFLAG2_TELEPORT_MASK;
 
-                    if (event->m_hasMoveStatus) {
+                    if (event->hasMoveStatus) {
                         this->HeartBeat(event);
                     }
 
-                    this->Teleport(event->m_transportGuid, event->m_position, event->m_facing, 1, event->m_needAck, event->m_seat);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_TELEPORT_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 255);
+                    this->Teleport(event->transportGuid, event->position, event->facing, 1, event->needAck, event->seat);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_TELEPORT_ACK, event->needAck, 0.0f, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_SET_FLYING: {
@@ -5004,7 +5004,7 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
                     uint32_t flyFlags2 = this->m_moveFlags2;
 
                     if (this->TryStartFlight()) {
-                        sent = this->FallStateChangedLocal(time, CMSG_MOVE_SET_FLY, flyFlags, flyFlags2, event->m_needAck, 0.0f);
+                        sent = this->FallStateChangedLocal(time, CMSG_MOVE_SET_FLY, flyFlags, flyFlags2, event->needAck, 0.0f);
                         this->m_unit->UpdateObjectEffectMovementStates();
                     }
 
@@ -5013,12 +5013,12 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
 
                 case MOVEEVENT_UNSET_FLYING:
                     this->StopFlying();
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_FLY, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_FLY, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case MOVEEVENT_SET_CAN_FLY:
                     this->m_flags |= MOVEMENTFLAG_CAN_FLY;
-                    this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_FLY_ACK, event->m_needAck, 1.0f, event->m_ackCounter, 0, 255);
+                    this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_FLY_ACK, event->needAck, 1.0f, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_UNSET_CAN_FLY:
@@ -5027,7 +5027,7 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
                     }
 
                     this->m_flags &= ~MOVEMENTFLAG_CAN_FLY;
-                    this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_FLY_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 255);
+                    this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_FLY_ACK, event->needAck, 0.0f, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_TIME_SYNC:
@@ -5042,61 +5042,61 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
                         this->UpdateHeartbeatTimerA(time);
                     }
 
-                    this->SendTimeSyncResp(event->m_eventTime, event->m_ackCounter);
+                    this->SendTimeSyncResp(event->eventTime, event->ackCounter);
                     break;
 
                 case MOVEEVENT_DISMISS_VEHICLE:
                     this->Halt();
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_DISMISS_CONTROLLED_VEHICLE, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_DISMISS_CONTROLLED_VEHICLE, event->needAck, 0.0f, 0, 0, 255);
                     break;
 
                 case MOVEEVENT_TURN_TO_ANGLE: {
-                    int32_t left = this->InsertTurnToAngleStop(time, event->m_facing);
+                    int32_t left = this->InsertTurnToAngleStop(time, event->facing);
                     this->StartTurn(left);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, left ? MSG_MOVE_START_TURN_LEFT : MSG_MOVE_START_TURN_RIGHT, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, left ? MSG_MOVE_START_TURN_LEFT : MSG_MOVE_START_TURN_RIGHT, event->needAck, 0.0f, 0, 0, 255);
                     break;
                 }
 
                 case MOVEEVENT_PITCH_TO_ANGLE: {
-                    int32_t up = this->InsertPitchToAngleStop(time, event->m_pitch);
+                    int32_t up = this->InsertPitchToAngleStop(time, event->pitch);
                     this->StartPitch(up);
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, up ? MSG_MOVE_START_PITCH_UP : MSG_MOVE_START_PITCH_DOWN, event->m_needAck, 0.0f, 0, 0, 255);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, up ? MSG_MOVE_START_PITCH_UP : MSG_MOVE_START_PITCH_DOWN, event->needAck, 0.0f, 0, 0, 255);
                     break;
                 }
 
                 case MOVEEVENT_CHANGE_SEAT:
                     this->Halt();
-                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_CHANGE_SEATS_ON_CONTROLLED_VEHICLE, event->m_needAck, 0.0f, 0, event->m_transportGuid.m_guid, event->m_seat);
+                    sent = this->m_unit->ProcessLocalMoveEvent(time, CMSG_CHANGE_SEATS_ON_CONTROLLED_VEHICLE, event->needAck, 0.0f, 0, event->transportGuid.m_guid, event->seat);
                     break;
 
                 case MOVEEVENT_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY:
                     this->m_moveFlags2 |= MOVEFLAG2_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY;
-                    this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY_ACK, event->m_needAck, 1.0f, event->m_ackCounter, 0, 255);
+                    this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY_ACK, event->needAck, 1.0f, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_UNSET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY:
                     this->m_moveFlags2 &= ~MOVEFLAG2_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY;
-                    this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 255);
+                    this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY_ACK, event->needAck, 0.0f, event->ackCounter, 0, 255);
                     break;
 
                 case MOVEEVENT_SET_COLLISION_HEIGHT:
-                    this->SetCollisionHeight(event->m_value);
-                    this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_COLLISION_HGT_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 255);
+                    this->SetCollisionHeight(event->value);
+                    this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_COLLISION_HGT_ACK, event->needAck, event->value, event->ackCounter, 0, 255);
                     break;
 
                 default:
                     break;
             }
 
-            if (event->m_needAck && !sent && (this->m_flags & MOVEMENTFLAG_MOVING_MASK) && !(oldFlags & MOVEMENTFLAG_MOVING_MASK)) {
+            if (event->needAck && !sent && (this->m_flags & MOVEMENTFLAG_MOVING_MASK) && !(oldFlags & MOVEMENTFLAG_MOVING_MASK)) {
                 this->UpdateHeartbeatTimerA(time);
             }
 
         heartbeat:
-            if (event->m_eventId != MOVEEVENT_TELEPORT) {
+            if (event->eventId != MOVEEVENT_TELEPORT) {
                 this->m_unit->m_clientFlags |= UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_ALLOW_VEHICLE_TRANSITION;
 
-                if (event->m_hasMoveStatus && this->HeartBeat(event) && stoppedFalling) {
+                if (event->hasMoveStatus && this->HeartBeat(event) && stoppedFalling) {
                     this->m_unit->OnCollideFallLand(oldFlags, jumping);
                 }
 
@@ -5106,7 +5106,7 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
             this->SetInterpolation(time);
         }
 
-        event->m_link.Unlink();
+        event->link.Unlink();
         CPlayerMoveQueue::s_freeList.LinkToTail(event);
     }
 
@@ -5128,7 +5128,7 @@ void CMovement_C::ApplyMovement(uint32_t time, uint32_t elapsed) {
     uint32_t consumed = 0;
 
     if (this->IsSplineMover()) {
-        destination = this->m_spline->m_finalDestination;
+        destination = this->m_spline->finalDestination;
     }
 
     int32_t interpolated = 0;
@@ -5218,7 +5218,7 @@ void CMovement_C::ExecuteMovement(uint32_t time, uint32_t lastTime) {
         CPlayerMoveEvent* head = this->m_moveQueue.Head();
 
         if (head) {
-            int32_t untilEvent = head->m_eventTime - cursor;
+            int32_t untilEvent = head->eventTime - cursor;
 
             if (untilEvent < 0) {
                 untilEvent = 0;
@@ -5349,7 +5349,7 @@ int32_t CMovement_C::PlotUnitSplineMovement(uint32_t time, uint32_t elapsed, C3V
 
     if (flags & MOVEMENTFLAG_FALLING) {
         if (this->IsOnFallingSpline()) {
-            this->m_fallTimeMs = this->m_spline->m_start;
+            this->m_fallTimeMs = this->m_spline->start;
         } else {
             this->m_fallStartZ = this->CalcFallStartElevation(this->m_fallTimeMs);
         }
@@ -5499,7 +5499,7 @@ int32_t CMovement_C::UpdateStatusInternal(uint32_t time, const CMovementStatus& 
     }
 
     if (!(this->m_flags & MOVEMENTFLAG_STATUS_APPLIED)) {
-        this->m_gameTime = status.m_gameTime;
+        this->m_gameTime = status.gameTime;
         this->m_statusTimeMs = time;
         this->m_flags |= MOVEMENTFLAG_STATUS_APPLIED;
     }
@@ -5511,11 +5511,11 @@ int32_t CMovement_C::UpdateStatusInternal(uint32_t time, const CMovementStatus& 
         time = globals->GetLastUpdateTime();
     }
 
-    int32_t serverDelta = status.m_gameTime - this->m_gameTime;
+    int32_t serverDelta = status.gameTime - this->m_gameTime;
     int32_t localDelta = time - this->m_statusTimeMs;
 
     if (serverDelta > 0) {
-        this->m_gameTime = status.m_gameTime;
+        this->m_gameTime = status.gameTime;
     } else {
         serverDelta = 0;
     }
@@ -5549,16 +5549,16 @@ int32_t CMovement_C::UpdateStatusInternal(uint32_t time, const CMovementStatus& 
     int32_t falling = (oldFlags & MOVEMENTFLAG_FALLING) && this->m_fallVelocity != 0.0f;
 
     if (local && !force) {
-        this->m_flags = oldFlags ^ ((status.m_moveFlags ^ oldFlags) & ~(MOVEMENTFLAG_LOCAL_MASK | MOVEMENTFLAG_PENDING_MASK | MOVEMENTFLAG_FALL_MASK));
+        this->m_flags = oldFlags ^ ((status.moveFlags ^ oldFlags) & ~(MOVEMENTFLAG_LOCAL_MASK | MOVEMENTFLAG_PENDING_MASK | MOVEMENTFLAG_FALL_MASK));
     } else {
-        this->m_flags = oldFlags ^ ((status.m_moveFlags ^ oldFlags) & ~MOVEMENTFLAG_LOCAL_MASK);
+        this->m_flags = oldFlags ^ ((status.moveFlags ^ oldFlags) & ~MOVEMENTFLAG_LOCAL_MASK);
     }
 
-    this->m_moveFlags2 = status.m_moveExtraFlags;
+    this->m_moveFlags2 = status.moveExtraFlags;
     this->UpdateBaseStatus(status);
 
     if (this->m_unit->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_POST_INITED) {
-        this->UpdateTransportStatus(WOWGUID{ CMovementShared::UpdateTransportStatus(status) }, status.m_transportSeat);
+        this->UpdateTransportStatus(WOWGUID{ CMovementShared::UpdateTransportStatus(status) }, status.transportSeat);
     }
 
     if (this->m_flags & MOVEMENTFLAG_FALLING) {
@@ -5591,9 +5591,9 @@ void CMovement_C::AddPlayerSpeedEvent(uint32_t eventTime, MoveEventId eventType,
     STORM_ASSERT(uint32_t(eventType) < NUM_PMOVE_EVTS);
 
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, eventType);
-    event->m_value = value;
-    event->m_needAck = needAck;
-    event->m_ackCounter = ackCounter;
+    event->value = value;
+    event->needAck = needAck;
+    event->ackCounter = ackCounter;
     bool queued = this->m_moveQueue.Head() != nullptr;
 
     if (status) {
@@ -5613,9 +5613,9 @@ void CMovement_C::AddPlayerSpeedEvent(uint32_t eventTime, MoveEventId eventType,
 // OFFSET: 0x006ED0F0
 void CMovement_C::FlushMoveEvent(CPlayerMoveEvent* event, BOOL removeSpline) {
     uint32_t time = MovementGetGlobals()->m_idleTime;
-    event->m_link.Unlink();
+    event->link.Unlink();
 
-    switch (event->m_eventId) {
+    switch (event->eventId) {
         case PMOVE_SET_RUN_MODE:
             this->SetRunMode(1);
             break;
@@ -5623,106 +5623,106 @@ void CMovement_C::FlushMoveEvent(CPlayerMoveEvent* event, BOOL removeSpline) {
             this->SetRunMode(0);
             break;
         case MOVEEVENT_SET_RUN_SPEED:
-            this->ChangeRunSpeed(event->m_value);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_RUN_SPEED_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 0xFF);
+            this->ChangeRunSpeed(event->value);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_RUN_SPEED_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_SET_RUN_BACK_SPEED:
-            this->ChangeRunBackSpeed(event->m_value);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_RUN_BACK_SPEED_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 0xFF);
+            this->ChangeRunBackSpeed(event->value);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_RUN_BACK_SPEED_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_SET_WALK_SPEED:
-            this->ChangeWalkSpeed(event->m_value);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_WALK_SPEED_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 0xFF);
+            this->ChangeWalkSpeed(event->value);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_WALK_SPEED_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_SET_SWIM_SPEED:
-            this->ChangeSwimSpeed(event->m_value);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_SWIM_SPEED_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 0xFF);
+            this->ChangeSwimSpeed(event->value);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_SWIM_SPEED_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_SET_SWIM_BACK_SPEED:
-            this->ChangeSwimBackSpeed(event->m_value);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_SWIM_BACK_SPEED_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 0xFF);
+            this->ChangeSwimBackSpeed(event->value);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_SWIM_BACK_SPEED_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_SET_FLIGHT_SPEED:
-            this->ChangeFlightSpeed(event->m_value);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_FLIGHT_SPEED_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 0xFF);
+            this->ChangeFlightSpeed(event->value);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_FLIGHT_SPEED_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_SET_FLIGHT_BACK_SPEED:
-            this->ChangeFlightBackSpeed(event->m_value);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_FLIGHT_BACK_SPEED_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 0xFF);
+            this->ChangeFlightBackSpeed(event->value);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_FLIGHT_BACK_SPEED_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_SET_TURN_RATE:
-            this->ChangeTurnRate(event->m_value);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_TURN_RATE_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 0xFF);
+            this->ChangeTurnRate(event->value);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_TURN_RATE_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_SET_PITCH_RATE:
-            this->ChangePitchRate(event->m_value);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_PITCH_RATE_CHANGE_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 0xFF);
+            this->ChangePitchRate(event->value);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_PITCH_RATE_CHANGE_ACK, event->needAck, event->value, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_GRAVITY_ENABLE:
             this->EnableGravity(1);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_GRAVITY_ENABLE_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 0xFF);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_GRAVITY_ENABLE_ACK, event->needAck, 0.0f, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_GRAVITY_DISABLE:
             this->EnableGravity(0);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_GRAVITY_DISABLE_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 0xFF);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_GRAVITY_DISABLE_ACK, event->needAck, 0.0f, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_KNOCK_BACK:
-            this->Launch(*reinterpret_cast<const C2Vector*>(&event->m_value), event->m_launchSpeed, event->m_launchVerticalSpeed);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_KNOCK_BACK_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 0xFF);
+            this->Launch(*reinterpret_cast<const C2Vector*>(&event->value), event->launchSpeed, event->launchVerticalSpeed);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_KNOCK_BACK_ACK, event->needAck, 0.0f, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_FEATHER_FALL:
             this->FeatherFall(1);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_FEATHER_FALL_ACK, event->m_needAck, 1.0f, event->m_ackCounter, 0, 0xFF);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_FEATHER_FALL_ACK, event->needAck, 1.0f, event->ackCounter, 0, 0xFF);
             this->PostFeatherFall();
             this->m_unit->OnCollideFalling();
             break;
         case MOVEEVENT_NORMAL_FALL:
             this->FeatherFall(0);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_FEATHER_FALL_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 0xFF);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_FEATHER_FALL_ACK, event->needAck, 0.0f, event->ackCounter, 0, 0xFF);
             this->PostFeatherFall();
             this->m_unit->OnCollideFalling();
             break;
         case MOVEEVENT_SET_HOVER:
             this->Hover(1);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_HOVER_ACK, event->m_needAck, 1.0f, event->m_ackCounter, 0, 0xFF);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_HOVER_ACK, event->needAck, 1.0f, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_UNSET_HOVER:
-            this->UpdateHoverState(0, !event->m_needAck || this->m_unit->IsActiveMover());
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_HOVER_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 0xFF);
+            this->UpdateHoverState(0, !event->needAck || this->m_unit->IsActiveMover());
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_HOVER_ACK, event->needAck, 0.0f, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_WATER_WALK:
             this->WalkOnWater(1);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_WATER_WALK_ACK, event->m_needAck, 1.0f, event->m_ackCounter, 0, 0xFF);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_WATER_WALK_ACK, event->needAck, 1.0f, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_LAND_WALK:
             this->WalkOnWater(0);
 
-            if (!event->m_needAck || this->m_unit->IsActiveMover()) {
+            if (!event->needAck || this->m_unit->IsActiveMover()) {
                 this->TryStartFalling();
             }
 
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_WATER_WALK_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 0xFF);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_WATER_WALK_ACK, event->needAck, 0.0f, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_ROOT:
-            if (event->m_needAck && this->IsSplineMover()) {
+            if (event->needAck && this->IsSplineMover()) {
                 this->FinishSpline(0);
             }
 
             this->TryRoot();
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_MOVE_ROOT_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 0xFF);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_MOVE_ROOT_ACK, event->needAck, 0.0f, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_UNROOT:
-            this->UnRoot(!event->m_needAck || this->m_unit->IsActiveMover());
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_MOVE_UNROOT_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 0xFF);
+            this->UnRoot(!event->needAck || this->m_unit->IsActiveMover());
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_FORCE_MOVE_UNROOT_ACK, event->needAck, 0.0f, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_TELEPORT:
-            this->m_moveFlags2 ^= (this->m_moveFlags2 ^ event->m_moveExtraFlags) & MOVEFLAG2_TELEPORT_MASK;
-            this->Teleport(event->m_transportGuid, event->m_position, event->m_facing, removeSpline, event->m_needAck, event->m_seat);
-            this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_TELEPORT_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 0xFF);
+            this->m_moveFlags2 ^= (this->m_moveFlags2 ^ event->moveExtraFlags) & MOVEFLAG2_TELEPORT_MASK;
+            this->Teleport(event->transportGuid, event->position, event->facing, removeSpline, event->needAck, event->seat);
+            this->m_unit->ProcessLocalMoveEvent(time, MSG_MOVE_TELEPORT_ACK, event->needAck, 0.0f, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_SET_CAN_FLY:
             this->m_flags |= MOVEMENTFLAG_CAN_FLY;
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_FLY_ACK, event->m_needAck, 1.0f, event->m_ackCounter, 0, 0xFF);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_FLY_ACK, event->needAck, 1.0f, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_UNSET_CAN_FLY:
             if (this->m_flags & MOVEMENTFLAG_FLYING) {
@@ -5730,32 +5730,32 @@ void CMovement_C::FlushMoveEvent(CPlayerMoveEvent* event, BOOL removeSpline) {
             }
 
             this->m_flags &= ~MOVEMENTFLAG_CAN_FLY;
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_FLY_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 0xFF);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_FLY_ACK, event->needAck, 0.0f, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_TIME_SYNC:
             if (this->m_flags & MOVEMENTFLAG_ONTRANSPORT) {
                 this->m_flags &= ~MOVEMENTFLAG_ONTRANSPORT;
             }
 
-            this->SendTimeSyncResp(event->m_eventTime, event->m_ackCounter);
+            this->SendTimeSyncResp(event->eventTime, event->ackCounter);
             break;
         case MOVEEVENT_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY:
             this->m_moveFlags2 |= MOVEFLAG2_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY;
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY_ACK, event->m_needAck, 1.0f, event->m_ackCounter, 0, 0xFF);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY_ACK, event->needAck, 1.0f, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_UNSET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY:
             this->m_moveFlags2 &= ~MOVEFLAG2_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY;
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY_ACK, event->m_needAck, 0.0f, event->m_ackCounter, 0, 0xFF);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY_ACK, event->needAck, 0.0f, event->ackCounter, 0, 0xFF);
             break;
         case MOVEEVENT_SET_COLLISION_HEIGHT:
-            this->SetCollisionHeight(event->m_value);
-            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_COLLISION_HGT_ACK, event->m_needAck, event->m_value, event->m_ackCounter, 0, 0xFF);
+            this->SetCollisionHeight(event->value);
+            this->m_unit->ProcessLocalMoveEvent(time, CMSG_MOVE_SET_COLLISION_HGT_ACK, event->needAck, event->value, event->ackCounter, 0, 0xFF);
             break;
         default:
             break;
     }
 
-    if (event->m_hasMoveStatus) {
+    if (event->hasMoveStatus) {
         this->HeartBeat(event);
     }
 
@@ -5803,7 +5803,7 @@ int32_t CMovement_C::UpdateStatus(uint32_t time, const CMovementStatus& status, 
         return 0;
     }
 
-    if (!(status.m_moveFlags & MOVEMENTFLAG_SPLINE_ENABLED)) {
+    if (!(status.moveFlags & MOVEMENTFLAG_SPLINE_ENABLED)) {
         if (this->m_spline && (this->m_spline->flags & SPLINEFLAG_PARABOLIC)) {
             this->m_unit->OnCollideFallLand(0, 1);
         }
@@ -5830,7 +5830,7 @@ int32_t CMovement_C::UpdateFacingStatus(uint32_t time, const CMovementStatus& st
         return 0;
     }
 
-    if (!(status.m_moveFlags & MOVEMENTFLAG_SPLINE_ENABLED)) {
+    if (!(status.moveFlags & MOVEMENTFLAG_SPLINE_ENABLED)) {
         if (this->m_spline && (this->m_spline->flags & SPLINEFLAG_PARABOLIC)) {
             this->m_unit->OnCollideFallLand(0, 1);
         }
@@ -5951,7 +5951,7 @@ int32_t CMovement_C::OnSetFacing(uint32_t time, const CMovementStatus& status) {
 // VERIFY: 3c7304ba manual
 // OFFSET: 0x006EE590
 int32_t CMovement_C::OnSetPitch(uint32_t time, const CMovementStatus& status) {
-    if (!this->UpdateStatus(time, status, PMOVE_SET_PITCH, status.m_pitch)) {
+    if (!this->UpdateStatus(time, status, PMOVE_SET_PITCH, status.pitch)) {
         return 0;
     }
 
@@ -5985,7 +5985,7 @@ int32_t CMovement_C::OnMoveUnRoot(uint32_t time, const CMovementStatus& status) 
 // VERIFY: a945886f manual
 // OFFSET: 0x006EE700
 int32_t CMovement_C::OnGravityChange(uint32_t time, const CMovementStatus& status) {
-    if (!this->UpdateStatus(time, status, (status.m_moveFlags & MOVEMENTFLAG_DISABLE_GRAVITY) ? MOVEEVENT_GRAVITY_DISABLE : MOVEEVENT_GRAVITY_ENABLE, 0.0f)) {
+    if (!this->UpdateStatus(time, status, (status.moveFlags & MOVEMENTFLAG_DISABLE_GRAVITY) ? MOVEEVENT_GRAVITY_DISABLE : MOVEEVENT_GRAVITY_ENABLE, 0.0f)) {
         return 0;
     }
 
@@ -6063,7 +6063,7 @@ int32_t CMovement_C::OnPitchStop(uint32_t time, const CMovementStatus& status) {
 // VERIFY: 6eafa297 auto
 // OFFSET: 0x006EEDE0
 int32_t CMovement_C::OnSetWaterWalk(uint32_t time, const CMovementStatus& status) {
-    if (!this->UpdateStatus(time, status, (status.m_moveFlags & MOVEMENTFLAG_WATERWALKING) ? MOVEEVENT_WATER_WALK : MOVEEVENT_LAND_WALK, 0.0f)) {
+    if (!this->UpdateStatus(time, status, (status.moveFlags & MOVEMENTFLAG_WATERWALKING) ? MOVEEVENT_WATER_WALK : MOVEEVENT_LAND_WALK, 0.0f)) {
         return 0;
     }
 
@@ -6077,13 +6077,13 @@ int32_t CMovement_C::OnSetWaterWalk(uint32_t time, const CMovementStatus& status
 // VERIFY: 1cb0d9e1 auto
 // OFFSET: 0x006EEEC0
 int32_t CMovement_C::OnSetFeatherFall(uint32_t time, const CMovementStatus& status) {
-    return this->UpdateStatus(time, status, (status.m_moveFlags & MOVEMENTFLAG_SAFE_FALL) ? MOVEEVENT_FEATHER_FALL : MOVEEVENT_NORMAL_FALL, 0.0f);
+    return this->UpdateStatus(time, status, (status.moveFlags & MOVEMENTFLAG_SAFE_FALL) ? MOVEEVENT_FEATHER_FALL : MOVEEVENT_NORMAL_FALL, 0.0f);
 }
 
 // VERIFY: eef93de1 auto
 // OFFSET: 0x006EEF60
 int32_t CMovement_C::OnMoveHover(uint32_t time, const CMovementStatus& status) {
-    if (!this->UpdateStatus(time, status, (status.m_moveFlags & MOVEMENTFLAG_HOVER) ? MOVEEVENT_SET_HOVER : MOVEEVENT_UNSET_HOVER, 0.0f)) {
+    if (!this->UpdateStatus(time, status, (status.moveFlags & MOVEMENTFLAG_HOVER) ? MOVEEVENT_SET_HOVER : MOVEEVENT_UNSET_HOVER, 0.0f)) {
         return 0;
     }
 
@@ -6104,11 +6104,11 @@ int32_t CMovement_C::OnMoveHover(uint32_t time, const CMovementStatus& status) {
 // VERIFY: c3324cc2 manual
 // OFFSET: 0x006EF0D0
 int32_t CMovement_C::OnUpdateCanFly(uint32_t time, const CMovementStatus& status) {
-    if (!this->UpdateStatus(time, status, (status.m_moveFlags & MOVEMENTFLAG_CAN_FLY) ? MOVEEVENT_SET_CAN_FLY : MOVEEVENT_UNSET_CAN_FLY, 0.0f)) {
+    if (!this->UpdateStatus(time, status, (status.moveFlags & MOVEMENTFLAG_CAN_FLY) ? MOVEEVENT_SET_CAN_FLY : MOVEEVENT_UNSET_CAN_FLY, 0.0f)) {
         return 0;
     }
 
-    if (status.m_moveFlags & MOVEMENTFLAG_CAN_FLY) {
+    if (status.moveFlags & MOVEMENTFLAG_CAN_FLY) {
         this->m_flags |= MOVEMENTFLAG_CAN_FLY;
         return 1;
     }
@@ -6124,11 +6124,11 @@ int32_t CMovement_C::OnUpdateCanFly(uint32_t time, const CMovementStatus& status
 // VERIFY: a2673483 manual
 // OFFSET: 0x006EF1C0
 int32_t CMovement_C::OnUpdateCanTransitionBetweenSwimAndFly(uint32_t time, const CMovementStatus& status) {
-    if (!this->UpdateStatus(time, status, (status.m_moveExtraFlags & MOVEFLAG2_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY) ? MOVEEVENT_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY : MOVEEVENT_UNSET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY, 0.0f)) {
+    if (!this->UpdateStatus(time, status, (status.moveExtraFlags & MOVEFLAG2_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY) ? MOVEEVENT_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY : MOVEEVENT_UNSET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY, 0.0f)) {
         return 0;
     }
 
-    if (status.m_moveExtraFlags & MOVEFLAG2_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY) {
+    if (status.moveExtraFlags & MOVEFLAG2_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY) {
         this->m_moveFlags2 |= MOVEFLAG2_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY;
     } else {
         this->m_moveFlags2 &= ~MOVEFLAG2_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY;
@@ -6272,10 +6272,10 @@ int32_t CMovement_C::OnTeleport(uint32_t time, const CMovementStatus& status) {
         return 0;
     }
 
-    if (status.m_transportGuid.m_guid) {
-        this->Teleport(status.m_transportGuid, status.m_transportPosition, status.m_transportFacing, 1, 0, status.m_transportSeat);
+    if (status.transportGuid.m_guid) {
+        this->Teleport(status.transportGuid, status.transportPosition, status.transportFacing, 1, 0, status.transportSeat);
     } else {
-        this->Teleport(WOWGUID{ 0 }, status.m_position, status.m_facing, 1, 0, 0xFF);
+        this->Teleport(WOWGUID{ 0 }, status.position, status.facing, 1, 0, 0xFF);
     }
 
     if (this->m_flags & MOVEMENTFLAG_MOVING_MASK) {
@@ -6358,10 +6358,10 @@ void CMovement_C::SetSplineParabolic(float verticalAcceleration, uint32_t effect
     STORM_ASSERT(IsSplineMover());
     STORM_ASSERT(m_spline->flags & 0x00000800);
 
-    this->m_spline->m_verticalAcceleration = verticalAcceleration;
-    this->m_spline->m_effectStartTime = effectStartTime;
+    this->m_spline->verticalAcceleration = verticalAcceleration;
+    this->m_spline->effectStartTime = effectStartTime;
 
-    if (this->m_spline->m_effectStartTime) {
+    if (this->m_spline->effectStartTime) {
         this->SetJumpSplineInAir(0);
         return;
     }
@@ -6382,7 +6382,7 @@ void CMovement_C::SetSplineAnimation(uint8_t animType, uint32_t effectStartTime)
     STORM_ASSERT(m_spline->flags & 0x00200000);
 
     this->m_spline->flags = (this->m_spline->flags & ~(SPLINEFLAG_ANIMATION_ID_MASK)) | animType;
-    this->m_spline->m_effectStartTime = effectStartTime;
+    this->m_spline->effectStartTime = effectStartTime;
 
     if (!effectStartTime) {
         this->SetAnimTierInTrans(1);
@@ -6420,7 +6420,7 @@ int32_t CMovement_C::OnSpline(const C3Vector* points, uint32_t pointCount, uint3
 
     this->AddToMoversList();
 
-    this->m_spline->m_spline.Pos(1.0f, this->m_spline->m_finalDestination, C3Spline::EVAL_ARCLENGTH);
+    this->m_spline->spline.Pos(1.0f, this->m_spline->finalDestination, C3Spline::EVAL_ARCLENGTH);
     return 1;
 }
 
@@ -6454,8 +6454,8 @@ void CMovement_C::OnSplineSnap(uint32_t splineId, const C3Vector& destination, u
     }
 
     this->ResetSpline(splineId, splineFlags);
-    this->SnapToSpline(this->m_spline->m_finalDestination, splineFlags & SPLINEFLAG_TRANSPORT_MASK);
-    this->m_spline->m_start = this->m_spline->m_duration;
+    this->SnapToSpline(this->m_spline->finalDestination, splineFlags & SPLINEFLAG_TRANSPORT_MASK);
+    this->m_spline->start = this->m_spline->duration;
     this->m_spline->flags |= SPLINEFLAG_DONE;
     this->OnSplineStop(MovementGetGlobals()->m_idleTime);
 }
@@ -6463,24 +6463,24 @@ void CMovement_C::OnSplineSnap(uint32_t splineId, const C3Vector& destination, u
 // VERIFY: ada38338 manual
 // OFFSET: 0x006E9050
 void CPlayerMoveEvent::FromMoveStatus(const CMovementStatus& status) {
-    this->m_transportGuid = status.m_transportGuid;
-    this->m_moveFlags = status.m_moveFlags;
-    this->m_moveExtraFlags = status.m_moveExtraFlags;
+    this->transportGuid = status.transportGuid;
+    this->moveFlags = status.moveFlags;
+    this->moveExtraFlags = status.moveExtraFlags;
 
-    if (status.m_transportGuid.m_guid) {
-        this->m_position = status.m_transportPosition;
-        this->m_facing = status.m_transportFacing;
-        this->m_seat = status.m_transportSeat;
-        this->m_pitch = status.m_pitch;
-        this->m_hasMoveStatus = 1;
+    if (status.transportGuid.m_guid) {
+        this->position = status.transportPosition;
+        this->facing = status.transportFacing;
+        this->seat = status.transportSeat;
+        this->pitch = status.pitch;
+        this->hasMoveStatus = 1;
     } else {
-        this->m_position = status.m_position;
-        this->m_facing = status.m_facing;
-        this->m_hasMoveStatus = 1;
-        this->m_pitch = status.m_pitch;
+        this->position = status.position;
+        this->facing = status.facing;
+        this->hasMoveStatus = 1;
+        this->pitch = status.pitch;
     }
 
-    this->m_fallTime = status.m_fallTime;
+    this->fallTime = status.fallTime;
 }
 
 // VERIFY: 90a2e8c4 manual
@@ -6527,12 +6527,12 @@ void CMovement_C::AddPlayerMoveEvent(uint32_t eventTime, MoveEventId eventType, 
     STORM_ASSERT(uint32_t(eventType) < NUM_PMOVE_EVTS);
 
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, eventType);
-    event->m_ackCounter = ackCounter;
-    event->m_needAck = needAck;
-    event->m_value = direction.x;
-    event->m_launchDirY = direction.y;
-    event->m_launchSpeed = speed;
-    event->m_launchVerticalSpeed = verticalSpeed;
+    event->ackCounter = ackCounter;
+    event->needAck = needAck;
+    event->value = direction.x;
+    event->launchDirY = direction.y;
+    event->launchSpeed = speed;
+    event->launchVerticalSpeed = verticalSpeed;
     bool queued = this->m_moveQueue.Head() != nullptr;
 
     if (status) {
@@ -6552,28 +6552,28 @@ void CMovement_C::AddPlayerMoveEvent(uint32_t eventTime, MoveEventId eventType, 
 // OFFSET: 0x006ECA00
 void CMovement_C::AddPlayerTeleportEvent(uint32_t eventTime, bool needAck, uint32_t ackCounter, const CMovementStatus& status) {
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, MOVEEVENT_TELEPORT);
-    event->m_needAck = needAck;
-    event->m_ackCounter = ackCounter;
-    event->m_pitch = status.m_pitch;
-    event->m_transportGuid = status.m_transportGuid;
-    event->m_moveFlags = status.m_moveFlags;
-    event->m_moveExtraFlags = status.m_moveExtraFlags;
+    event->needAck = needAck;
+    event->ackCounter = ackCounter;
+    event->pitch = status.pitch;
+    event->transportGuid = status.transportGuid;
+    event->moveFlags = status.moveFlags;
+    event->moveExtraFlags = status.moveExtraFlags;
 
-    if (status.m_transportGuid.m_guid) {
-        event->m_position = status.m_transportPosition;
-        event->m_facing = status.m_transportFacing;
-        event->m_seat = status.m_transportSeat;
+    if (status.transportGuid.m_guid) {
+        event->position = status.transportPosition;
+        event->facing = status.transportFacing;
+        event->seat = status.transportSeat;
     } else {
-        event->m_position = status.m_position;
-        event->m_facing = status.m_facing;
+        event->position = status.position;
+        event->facing = status.facing;
     }
 
     this->m_moveQueue.Enqueue(event);
 
     this->AddToMoversList();
 
-    if (status.m_moveExtraFlags & MOVEFLAG2_WAIT_FOR_VEHICLE_TRANSITION_ANIM) {
-        this->m_unit->VehiclePassengerStartWaitingForVehicleTransitionAnim(status.m_transportGuid.m_guid, status.m_transportSeat);
+    if (status.moveExtraFlags & MOVEFLAG2_WAIT_FOR_VEHICLE_TRANSITION_ANIM) {
+        this->m_unit->VehiclePassengerStartWaitingForVehicleTransitionAnim(status.transportGuid.m_guid, status.transportSeat);
     }
 }
 
@@ -6593,7 +6593,7 @@ int32_t CMovement_C::UpdateLaunchStatus(uint32_t time, const CMovementStatus& st
         return 0;
     }
 
-    if (!(status.m_moveFlags & MOVEMENTFLAG_SPLINE_ENABLED)) {
+    if (!(status.moveFlags & MOVEMENTFLAG_SPLINE_ENABLED)) {
         if (this->m_spline && (this->m_spline->flags & SPLINEFLAG_PARABOLIC)) {
             this->m_unit->OnCollideFallLand(0, 1);
         }
@@ -6705,7 +6705,7 @@ void CMovement_C::OnSetRawFacingLocal(uint32_t eventTime, float facing) {
 // VERIFY: 7d47e49c auto
 // OFFSET: 0x006EA520
 int32_t CMovement_C::UpdateTransportStatus(const CClientObjCreate& create) {
-    return this->UpdateTransportStatus(WOWGUID{ CMovementShared::UpdateTransportStatus(create.m_move.m_status) }, create.m_move.m_status.m_transportSeat);
+    return this->UpdateTransportStatus(WOWGUID{ CMovementShared::UpdateTransportStatus(create.move.status) }, create.move.status.transportSeat);
 }
 
 // VERIFY: 81c65e19 auto
@@ -6738,7 +6738,7 @@ void CMovement_C::PassengerMove(uint32_t time, uint32_t elapsed, float distance,
     uint32_t flags = this->m_unit->IsClientControlled() ? (WORLD_QUERY_M2_COLLISION | WORLD_QUERY_WMO_COLLISION | WORLD_QUERY_TERRAIN) : (WORLD_QUERY_M2_COLLISION | WORLD_QUERY_WMO_COLLISION | WORLD_QUERY_TERRAIN | WORLD_QUERY_UNKNOWN_0x2000);
     CGUnit_C* unit = this->m_unit;
 
-    if ((unit->m_obj->m_type & TYPE_PLAYER) && (static_cast<CGPlayer_C*>(unit)->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
+    if ((unit->m_obj->m_type & TYPE_PLAYER) && (static_cast<CGPlayer_C*>(unit)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
         flags |= WORLD_QUERY_IGNORE_DOORS;
     }
 

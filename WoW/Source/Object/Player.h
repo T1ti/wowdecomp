@@ -143,10 +143,10 @@ class CGPlayer {
 
 class CGPlayerData {
     public:
-    /* 0000 */ WOWGUID m_playerDuelArbiter;
-    /* 0008 */ PLAYER_FLAGS m_playerFlags;
-    /* 000C */ uint32_t m_playerGuildid;
-    /* 0010 */ uint32_t m_playerGuildrank;
+    /* 0000 */ WOWGUID playerDuelArbiter;
+    /* 0008 */ PLAYER_FLAGS playerFlags;
+    /* 000C */ uint32_t playerGuildid;
+    /* 0010 */ uint32_t playerGuildrank;
     /* 0014 */ uint8_t skinID; // PLAYER_BYTES byte 0.
     /* 0015 */ uint8_t faceID; // PLAYER_BYTES byte 1.
     /* 0016 */ uint8_t hairStyleID; // PLAYER_BYTES byte 2.
@@ -159,13 +159,13 @@ class CGPlayerData {
     /* 001D */ uint8_t inebriation; // PLAYER_BYTES_3 byte 1.
     /* 001E */ uint8_t pvpMedal; // PLAYER_BYTES_3 byte 2.
     /* 001F */ uint8_t arenaFaction; // PLAYER_BYTES_3 byte 3.
-    /* 0020 */ uint32_t m_playerDuelTeam;
-    /* 0024 */ uint32_t m_playerGuildTimestamp;
-    /* 0028 */ PlayerQuestLogEntry m_playerQuestLog [MAX_QUESTLOG_QUESTS];
-    /* 021C */ VisibleItem_C m_playerVisibleItems [19];
-    /* 02B4 */ uint32_t m_playerChosenTitle;
-    /* 02B8 */ int32_t m_playerFakeInebriation;
-    /* 02BC */ uint32_t m_playerFieldPad0;
+    /* 0020 */ uint32_t playerDuelTeam;
+    /* 0024 */ uint32_t playerGuildTimestamp;
+    /* 0028 */ PlayerQuestLogEntry playerQuestLog [MAX_QUESTLOG_QUESTS];
+    /* 021C */ VisibleItem_C playerVisibleItems [19];
+    /* 02B4 */ uint32_t playerChosenTitle;
+    /* 02B8 */ int32_t playerFakeInebriation;
+    /* 02BC */ uint32_t playerFieldPad0;
 };
 
 class CGPlayerLocalData : public CGPlayerData {

@@ -126,22 +126,22 @@ static int32_t Script_GetRealmInfo(lua_State* L) {
         return 14;
     }
 
-    lua_pushstring(L, realm->m_realmName);
-    lua_pushnumber(L, realm->m_numCharacters);
+    lua_pushstring(L, realm->realmName);
+    lua_pushnumber(L, realm->numCharacters);
 
-    if (SFile::IsTrial() || !(realm->m_flags & REALM_FLAG_INVALID)) {
+    if (SFile::IsTrial() || !(realm->flags & REALM_FLAG_INVALID)) {
         lua_pushnil(L);
     } else {
         lua_pushnumber(L, 1.0);
     }
 
-    if (realm->m_flags & REALM_FLAG_OFFLINE) {
+    if (realm->flags & REALM_FLAG_OFFLINE) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
     }
 
-    if (SStrCmpUTF8I(realm->m_realmName, ClientServices::GetSelectedRealmName(), STORM_MAX_STR)) {
+    if (SStrCmpUTF8I(realm->realmName, ClientServices::GetSelectedRealmName(), STORM_MAX_STR)) {
         lua_pushnil(L);
     } else {
         lua_pushnumber(L, 1.0);
@@ -153,7 +153,7 @@ static int32_t Script_GetRealmInfo(lua_State* L) {
     for (int32_t i = 0; i < g_cfg_ConfigsDB.GetNumRecords(); i++) {
         Cfg_ConfigsRec* config = i < 0 || i >= g_cfg_ConfigsDB.GetNumRecords() ? nullptr : &g_cfg_ConfigsDB.m_records[i];
 
-        if (config->m_realmType == realm->m_type) {
+        if (config->m_realmType == realm->type) {
             roleplaying = config->m_roleplaying != 0;
             pvp = config->m_playerKillingAllowed != 0;
             break;
@@ -174,18 +174,18 @@ static int32_t Script_GetRealmInfo(lua_State* L) {
 
     lua_pushnumber(L, GetRealmPopulation(realm));
 
-    if (realm->m_otherFlags & REALM_OTHER_FLAG_LOCKED) {
+    if (realm->otherFlags & REALM_OTHER_FLAG_LOCKED) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
     }
 
-    if (realm->m_flags & REALM_FLAG_SPECIFY_BUILD) {
-        lua_pushnumber(L, realm->m_versionMajor);
-        lua_pushnumber(L, realm->m_versionMinor);
-        lua_pushnumber(L, realm->m_versionRevision);
-        lua_pushnumber(L, realm->m_versionBuild);
-        lua_pushnumber(L, realm->m_type);
+    if (realm->flags & REALM_FLAG_SPECIFY_BUILD) {
+        lua_pushnumber(L, realm->versionMajor);
+        lua_pushnumber(L, realm->versionMinor);
+        lua_pushnumber(L, realm->versionRevision);
+        lua_pushnumber(L, realm->versionBuild);
+        lua_pushnumber(L, realm->type);
     } else {
         lua_pushnil(L);
         lua_pushnil(L);

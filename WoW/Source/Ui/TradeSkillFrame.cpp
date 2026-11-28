@@ -212,14 +212,14 @@ int32_t CGTradeSkillInfo::GetSubClassIndexFromSkill(uint32_t index) {
 
     TradeSkillInfo* info = CGTradeSkillInfo::m_displayList.m_data[index];
 
-    if (info->m_spellId >= 0) {
+    if (info->spellID >= 0) {
         return -1;
     }
 
     for (uint32_t i = 0; i < CGTradeSkillInfo::m_numSubClasses; i++) {
         TradeSkillSubClassInfo* subClass = CGTradeSkillInfo::m_subClassList.m_data[i];
 
-        if (subClass->m_itemClass == info->m_itemClass && subClass->m_itemSubClass == info->m_itemSubClass) {
+        if (subClass->itemClass == info->itemClass && subClass->itemSubClass == info->itemSubClass) {
             return i;
         }
     }
@@ -237,7 +237,7 @@ void CGTradeSkillInfo::ClearItemCallbacks() {
     SpellRec spell;
 
     for (uint32_t i = 0; i < CGTradeSkillInfo::m_numDisplayEntries; i++) {
-        if (g_spellDB.GetRecord(CGTradeSkillInfo::m_displayList.m_data[i]->m_spellId, &spell)) {
+        if (g_spellDB.GetRecord(CGTradeSkillInfo::m_displayList.m_data[i]->spellID, &spell)) {
             g_itemDBCache.CancelCallback(spell.m_effectItemType[0], TradeSkillListItemCallback, nullptr);
         }
     }
@@ -252,16 +252,16 @@ void CGTradeSkillInfo::SetInvTypeFilter(BOOL applySubClassFilter) {
 
     if (applySubClassFilter) {
         for (uint32_t i = 0; i < CGTradeSkillInfo::m_numSubClasses; i++) {
-            CGTradeSkillInfo::m_subClassList.m_data[i]->m_shown = (CGTradeSkillInfo::m_subClassFilter & (1 << i)) != 0;
-            CGTradeSkillInfo::m_subClassList.m_data[i]->m_collapsed = (CGTradeSkillInfo::m_collapseFilter & (1 << i)) == 0;
+            CGTradeSkillInfo::m_subClassList.m_data[i]->shown = (CGTradeSkillInfo::m_subClassFilter & (1 << i)) != 0;
+            CGTradeSkillInfo::m_subClassList.m_data[i]->collapsed = (CGTradeSkillInfo::m_collapseFilter & (1 << i)) == 0;
         }
     }
 
     for (uint32_t i = 0; i < CGTradeSkillInfo::m_numDisplayEntries; i++) {
         TradeSkillInfo* info = CGTradeSkillInfo::m_displayList.m_data[i];
-        info->m_visible = 1;
+        info->visible = 1;
 
-        if (info->m_spellId < 0) {
+        if (info->spellID < 0) {
             continue;
         }
 
@@ -271,27 +271,27 @@ void CGTradeSkillInfo::SetInvTypeFilter(BOOL applySubClassFilter) {
             for (uint32_t j = 0; j < CGTradeSkillInfo::m_numSubClasses; j++) {
                 TradeSkillSubClassInfo* subClass = CGTradeSkillInfo::m_subClassList.m_data[j];
 
-                if (info->m_itemClass == subClass->m_itemClass && info->m_itemSubClass == subClass->m_itemSubClass) {
+                if (info->itemClass == subClass->itemClass && info->itemSubClass == subClass->itemSubClass) {
                     index = j;
                     break;
                 }
             }
 
-            if (!CGTradeSkillInfo::m_subClassList.m_data[index]->m_shown) {
-                info->m_visible = 0;
+            if (!CGTradeSkillInfo::m_subClassList.m_data[index]->shown) {
+                info->visible = 0;
                 CGTradeSkillInfo::m_filteredSkills--;
                 continue;
             }
         }
 
-        if (!(CGTradeSkillInfo::m_invTypeFilter & info->m_invTypeMask) || (CGTradeSkillInfo::m_showOnlyMakeable && !info->m_numAvailable) || (CGTradeSkillInfo::m_showOnlySkillUps && info->m_difficulty > TRADESKILL_EASY)) {
-            info->m_visible = 0;
+        if (!(CGTradeSkillInfo::m_invTypeFilter & info->invTypeMask) || (CGTradeSkillInfo::m_showOnlyMakeable && !info->numAvailable) || (CGTradeSkillInfo::m_showOnlySkillUps && info->difficulty > TRADESKILL_EASY)) {
+            info->visible = 0;
             CGTradeSkillInfo::m_filteredSkills--;
             continue;
         }
 
-        if ((CGTradeSkillInfo::m_itemNameFilter || CGTradeSkillInfo::m_itemMinLevelFilter || CGTradeSkillInfo::m_itemMaxLevelFilter) && !Profession_FilterSpell(info->m_spellId, CGTradeSkillInfo::m_itemMinLevelFilter, CGTradeSkillInfo::m_itemMaxLevelFilter, CGTradeSkillInfo::m_itemNameFilter)) {
-            info->m_visible = 0;
+        if ((CGTradeSkillInfo::m_itemNameFilter || CGTradeSkillInfo::m_itemMinLevelFilter || CGTradeSkillInfo::m_itemMaxLevelFilter) && !Profession_FilterSpell(info->spellID, CGTradeSkillInfo::m_itemMinLevelFilter, CGTradeSkillInfo::m_itemMaxLevelFilter, CGTradeSkillInfo::m_itemNameFilter)) {
+            info->visible = 0;
             CGTradeSkillInfo::m_filteredSkills--;
         }
     }
@@ -300,7 +300,7 @@ void CGTradeSkillInfo::SetInvTypeFilter(BOOL applySubClassFilter) {
         for (uint32_t i = 0; i < CGTradeSkillInfo::m_numDisplayEntries; i++) {
             TradeSkillInfo* header = CGTradeSkillInfo::m_displayList.m_data[i];
 
-            if (header->m_spellId >= 0) {
+            if (header->spellID >= 0) {
                 continue;
             }
 
@@ -315,18 +315,18 @@ void CGTradeSkillInfo::SetInvTypeFilter(BOOL applySubClassFilter) {
 
                 TradeSkillInfo* info = CGTradeSkillInfo::m_displayList.m_data[j];
 
-                if (header->m_itemClass == info->m_itemClass && header->m_itemSubClass == info->m_itemSubClass && info->m_visible) {
+                if (header->itemClass == info->itemClass && header->itemSubClass == info->itemSubClass && info->visible) {
                     any = true;
 
-                    if (CGTradeSkillInfo::m_subClassList.m_data[subClassIndex]->m_collapsed) {
-                        info->m_visible = 0;
+                    if (CGTradeSkillInfo::m_subClassList.m_data[subClassIndex]->collapsed) {
+                        info->visible = 0;
                         CGTradeSkillInfo::m_filteredSkills--;
                     }
                 }
             }
 
             if (!any) {
-                header->m_visible = 0;
+                header->visible = 0;
                 CGTradeSkillInfo::m_filteredSkills--;
             }
         }
@@ -353,10 +353,10 @@ void CGTradeSkillInfo::RefreshList(int32_t full) {
 
     if (full) {
         for (uint32_t i = 0; i < CGTradeSkillInfo::m_numSubClasses; i++) {
-            saved[i].m_itemClass = CGTradeSkillInfo::m_subClassList.m_data[i]->m_itemClass;
-            saved[i].m_itemSubClass = CGTradeSkillInfo::m_subClassList.m_data[i]->m_itemSubClass;
-            saved[i].m_shown = CGTradeSkillInfo::m_subClassList.m_data[i]->m_shown;
-            saved[i].m_collapsed = CGTradeSkillInfo::m_subClassList.m_data[i]->m_collapsed;
+            saved[i].itemClass = CGTradeSkillInfo::m_subClassList.m_data[i]->itemClass;
+            saved[i].itemSubClass = CGTradeSkillInfo::m_subClassList.m_data[i]->itemSubClass;
+            saved[i].shown = CGTradeSkillInfo::m_subClassList.m_data[i]->shown;
+            saved[i].collapsed = CGTradeSkillInfo::m_subClassList.m_data[i]->collapsed;
         }
 
         CGTradeSkillInfo::m_numSubClasses = 0;
@@ -455,9 +455,9 @@ void CGTradeSkillInfo::RefreshList(int32_t full) {
         }
 
         TradeSkillInfo* info = CGTradeSkillInfo::m_displayList.m_data[i];
-        info->m_spellId = spellId;
-        info->m_difficulty = TRADESKILL_OPTIMAL;
-        info->m_skillLineRank = ability->m_trivialSkillLineRankHigh;
+        info->spellID = spellId;
+        info->difficulty = TRADESKILL_OPTIMAL;
+        info->skillLineRank = ability->m_trivialSkillLineRankHigh;
 
         int32_t high = ability->m_trivialSkillLineRankHigh;
         int32_t low = ability->m_trivialSkillLineRankLow;
@@ -467,13 +467,13 @@ void CGTradeSkillInfo::RefreshList(int32_t full) {
         }
 
         if (skillRank < low) {
-            info->m_difficulty = TRADESKILL_OPTIMAL;
+            info->difficulty = TRADESKILL_OPTIMAL;
         } else if (skillRank < (high + low) / 2) {
-            info->m_difficulty = TRADESKILL_MEDIUM;
+            info->difficulty = TRADESKILL_MEDIUM;
         } else if (skillRank < high) {
-            info->m_difficulty = TRADESKILL_EASY;
+            info->difficulty = TRADESKILL_EASY;
         } else {
-            info->m_difficulty = TRADESKILL_TRIVIAL;
+            info->difficulty = TRADESKILL_TRIVIAL;
         }
 
         int32_t numAvailable = -1;
@@ -502,68 +502,68 @@ void CGTradeSkillInfo::RefreshList(int32_t full) {
                 }
 
                 if (CGTradeSkillInfo::m_itemsPending) {
-                    info->m_numAvailable = numAvailable;
+                    info->numAvailable = numAvailable;
                     continue;
                 }
 
-                info->m_itemClass = stats->m_class;
-                info->m_itemSubClass = stats->m_subClass;
-                info->m_itemLevel = stats->m_itemLevel;
+                info->itemClass = stats->m_class;
+                info->itemSubClass = stats->m_subClass;
+                info->itemLevel = stats->m_itemLevel;
 #if defined(WOWDECOMP_ARCH_64)
-                info->m_invTypeMask = stats->m_inventoryType < INVTYPE_COUNT ? s_inventoryTypeSlots[stats->m_inventoryType] : 0;
+                info->invTypeMask = stats->m_inventoryType < INVTYPE_COUNT ? s_inventoryTypeSlots[stats->m_inventoryType] : 0;
 #else
                 info->m_invTypeMask = s_inventoryTypeSlots[stats->m_inventoryType];
 #endif
 
                 if (stats->m_inventoryType == INVTYPE_BAG) {
-                    info->m_invTypeMask = 1u << INVSLOT_BAG0;
+                    info->invTypeMask = 1u << INVSLOT_BAG0;
                 } else if (stats->m_inventoryType == INVTYPE_FINGER) {
-                    info->m_invTypeMask = 1u << INVSLOT_FINGER1;
+                    info->invTypeMask = 1u << INVSLOT_FINGER1;
                 } else if (stats->m_inventoryType == INVTYPE_TRINKET) {
-                    info->m_invTypeMask = 1u << INVSLOT_TRINKET1;
+                    info->invTypeMask = 1u << INVSLOT_TRINKET1;
                 }
 
-                if (!info->m_invTypeMask) {
-                    info->m_invTypeMask = 1u << TRADESKILL_INVSLOT_NONEQUIP;
+                if (!info->invTypeMask) {
+                    info->invTypeMask = 1u << TRADESKILL_INVSLOT_NONEQUIP;
                 }
             } else {
-                info->m_itemClass = ITEM_CLASS::ITEM_CLASS_NONE;
-                info->m_itemSubClass = -1;
-                info->m_itemLevel = 0;
-                info->m_invTypeMask = 1u << TRADESKILL_INVSLOT_NONEQUIP;
+                info->itemClass = ITEM_CLASS::ITEM_CLASS_NONE;
+                info->itemSubClass = -1;
+                info->itemLevel = 0;
+                info->invTypeMask = 1u << TRADESKILL_INVSLOT_NONEQUIP;
 
                 if (spell.m_equippedItemClass == ITEM_CLASS::ITEM_CLASS_WEAPON) {
-                    info->m_invTypeMask = (spell.m_equippedItemSubclass & (1 << ITEM_SUBCLASS_WEAPON::ITEM_SUBCLASS_WEAPON_AXE)) ? 1u << TRADESKILL_INVSLOT_ENCH_WEAPON : 1u << TRADESKILL_INVSLOT_ENCH_2HWEAPON;
+                    info->invTypeMask = (spell.m_equippedItemSubclass & (1 << ITEM_SUBCLASS_WEAPON::ITEM_SUBCLASS_WEAPON_AXE)) ? 1u << TRADESKILL_INVSLOT_ENCH_WEAPON : 1u << TRADESKILL_INVSLOT_ENCH_2HWEAPON;
                 } else if (spell.m_equippedItemClass == ITEM_CLASS::ITEM_CLASS_ARMOR) {
                     if (spell.m_equippedItemInvTypes) {
-                        info->m_invTypeMask = 0;
+                        info->invTypeMask = 0;
 
                         for (uint32_t j = 0; j < INVTYPE_COUNT; j++) {
                             if ((1 << j) & spell.m_equippedItemInvTypes) {
-                                info->m_invTypeMask = s_inventoryTypeSlots[j];
+                                info->invTypeMask = s_inventoryTypeSlots[j];
 
-                                if (info->m_invTypeMask & (1u << INVSLOT_BAG0)) {
-                                    info->m_invTypeMask &= ~((1u << INVSLOT_BAG1) | (1u << INVSLOT_BAG2) | (1u << INVSLOT_BAG3));
-                                } else if (info->m_invTypeMask & (1u << INVSLOT_FINGER1)) {
-                                    info->m_invTypeMask &= ~(1u << INVSLOT_FINGER2);
-                                } else if (info->m_invTypeMask & (1u << INVSLOT_TRINKET1)) {
-                                    info->m_invTypeMask &= ~(1u << INVSLOT_TRINKET2);
+                                if (info->invTypeMask & (1u << INVSLOT_BAG0)) {
+                                    info->invTypeMask &= ~((1u << INVSLOT_BAG1) | (1u << INVSLOT_BAG2) | (1u << INVSLOT_BAG3));
+                                } else if (info->invTypeMask & (1u << INVSLOT_FINGER1)) {
+                                    info->invTypeMask &= ~(1u << INVSLOT_FINGER2);
+                                } else if (info->invTypeMask & (1u << INVSLOT_TRINKET1)) {
+                                    info->invTypeMask &= ~(1u << INVSLOT_TRINKET2);
                                 }
 
                                 break;
                             }
                         }
 
-                        if (!info->m_invTypeMask) {
-                            info->m_invTypeMask = 1u << TRADESKILL_INVSLOT_NONEQUIP;
+                        if (!info->invTypeMask) {
+                            info->invTypeMask = 1u << TRADESKILL_INVSLOT_NONEQUIP;
                         }
                     } else if (spell.m_equippedItemSubclass & (1 << ITEM_SUBCLASS_ARMOR::ITEM_SUBCLASS_ARMOR_SHIELD)) {
-                        info->m_invTypeMask = 1u << TRADESKILL_INVSLOT_SHIELD;
+                        info->invTypeMask = 1u << TRADESKILL_INVSLOT_SHIELD;
                     }
                 }
             }
 
-            CGTradeSkillInfo::m_invSlots |= info->m_invTypeMask;
+            CGTradeSkillInfo::m_invSlots |= info->invTypeMask;
 
             if (!CGTradeSkillInfo::m_itemsPending && full) {
                 uint32_t index;
@@ -571,7 +571,7 @@ void CGTradeSkillInfo::RefreshList(int32_t full) {
                 for (index = 0; index < CGTradeSkillInfo::m_numSubClasses; index++) {
                     TradeSkillSubClassInfo* subClass = CGTradeSkillInfo::m_subClassList.m_data[index];
 
-                    if (subClass->m_itemClass == info->m_itemClass && subClass->m_itemSubClass == info->m_itemSubClass) {
+                    if (subClass->itemClass == info->itemClass && subClass->itemSubClass == info->itemSubClass) {
                         break;
                     }
                 }
@@ -583,19 +583,19 @@ void CGTradeSkillInfo::RefreshList(int32_t full) {
                     }
 
                     TradeSkillSubClassInfo* subClass = CGTradeSkillInfo::m_subClassList.m_data[index];
-                    subClass->m_itemClass = info->m_itemClass;
-                    subClass->m_itemSubClass = info->m_itemSubClass;
-                    subClass->m_shown = 1;
-                    subClass->m_collapsed = 0;
-                    subClass->m_invTypeMask = 0;
+                    subClass->itemClass = info->itemClass;
+                    subClass->itemSubClass = info->itemSubClass;
+                    subClass->shown = 1;
+                    subClass->collapsed = 0;
+                    subClass->invTypeMask = 0;
                     CGTradeSkillInfo::m_numSubClasses++;
                 }
 
-                CGTradeSkillInfo::m_subClassList.m_data[index]->m_invTypeMask |= info->m_invTypeMask;
+                CGTradeSkillInfo::m_subClassList.m_data[index]->invTypeMask |= info->invTypeMask;
             }
         }
 
-        info->m_numAvailable = numAvailable;
+        info->numAvailable = numAvailable;
     }
 
     if (CGTradeSkillInfo::m_itemsPending) {
@@ -607,9 +607,9 @@ void CGTradeSkillInfo::RefreshList(int32_t full) {
             for (uint32_t j = 0; j < CGTradeSkillInfo::m_numSubClasses; j++) {
                 TradeSkillSubClassInfo* subClass = CGTradeSkillInfo::m_subClassList.m_data[j];
 
-                if (subClass->m_itemClass == saved[k].m_itemClass && subClass->m_itemSubClass == saved[k].m_itemSubClass) {
-                    subClass->m_shown = saved[k].m_shown;
-                    subClass->m_collapsed = saved[k].m_collapsed;
+                if (subClass->itemClass == saved[k].itemClass && subClass->itemSubClass == saved[k].itemSubClass) {
+                    subClass->shown = saved[k].shown;
+                    subClass->collapsed = saved[k].collapsed;
                     break;
                 }
             }
@@ -623,9 +623,9 @@ void CGTradeSkillInfo::RefreshList(int32_t full) {
 
     for (uint32_t i = 0; i < CGTradeSkillInfo::m_numSubClasses; i++) {
         TradeSkillInfo* header = CGTradeSkillInfo::m_displayList.m_data[CGTradeSkillInfo::m_numDisplayEntries + i];
-        header->m_spellId = -1;
-        header->m_itemClass = CGTradeSkillInfo::m_subClassList.m_data[i]->m_itemClass;
-        header->m_itemSubClass = CGTradeSkillInfo::m_subClassList.m_data[i]->m_itemSubClass;
+        header->spellID = -1;
+        header->itemClass = CGTradeSkillInfo::m_subClassList.m_data[i]->itemClass;
+        header->itemSubClass = CGTradeSkillInfo::m_subClassList.m_data[i]->itemSubClass;
     }
 
     CGTradeSkillInfo::m_numDisplayEntries += CGTradeSkillInfo::m_numSubClasses;
@@ -633,11 +633,11 @@ void CGTradeSkillInfo::RefreshList(int32_t full) {
 
     if (full) {
         for (uint32_t i = 0; i < CGTradeSkillInfo::m_numSubClasses; i++) {
-            if (!CGTradeSkillInfo::m_subClassList.m_data[i]->m_shown) {
+            if (!CGTradeSkillInfo::m_subClassList.m_data[i]->shown) {
                 CGTradeSkillInfo::m_subClassFilter &= ~(1 << i);
             }
 
-            if (CGTradeSkillInfo::m_subClassList.m_data[i]->m_collapsed) {
+            if (CGTradeSkillInfo::m_subClassList.m_data[i]->collapsed) {
                 CGTradeSkillInfo::m_collapseFilter &= ~(1 << i);
             }
         }
@@ -768,7 +768,7 @@ int32_t CGTradeSkillInfo::GetSelectionIndex() {
     uint32_t i;
 
     for (i = 0; i < CGTradeSkillInfo::m_numDisplayEntries; i++) {
-        if (CGTradeSkillInfo::m_displayList.m_data[i]->m_spellId == CGTradeSkillInfo::m_selectedSkill) {
+        if (CGTradeSkillInfo::m_displayList.m_data[i]->spellID == CGTradeSkillInfo::m_selectedSkill) {
             break;
         }
     }
@@ -786,8 +786,8 @@ int32_t QSortSubClasses(const void* a, const void* b) {
     const TradeSkillSubClassInfo* subClassA = *static_cast<TradeSkillSubClassInfo* const*>(a);
     const TradeSkillSubClassInfo* subClassB = *static_cast<TradeSkillSubClassInfo* const*>(b);
 
-    if (subClassA->m_itemClass != subClassB->m_itemClass) {
-        return subClassA->m_itemClass > subClassB->m_itemClass ? 1 : -1;
+    if (subClassA->itemClass != subClassB->itemClass) {
+        return subClassA->itemClass > subClassB->itemClass ? 1 : -1;
     }
 
     ItemSubClassRec* recA = nullptr;
@@ -796,7 +796,7 @@ int32_t QSortSubClasses(const void* a, const void* b) {
     for (int32_t i = 0; i < g_itemSubClassDB.GetNumRecords(); i++) {
         ItemSubClassRec* rec = g_itemSubClassDB.GetRecordByIndex(i);
 
-        if (rec->m_classID == subClassA->m_itemClass && rec->m_subClassID == subClassA->m_itemSubClass) {
+        if (rec->m_classID == subClassA->itemClass && rec->m_subClassID == subClassA->itemSubClass) {
             recA = rec;
 
             if (recB) {
@@ -804,7 +804,7 @@ int32_t QSortSubClasses(const void* a, const void* b) {
             }
         }
 
-        if (rec->m_classID == subClassB->m_itemClass && rec->m_subClassID == subClassB->m_itemSubClass) {
+        if (rec->m_classID == subClassB->itemClass && rec->m_subClassID == subClassB->itemSubClass) {
             recB = rec;
 
             if (recA) {
@@ -840,14 +840,14 @@ bool CGTradeSkillInfo::IsCollapsedHeader(uint32_t index) {
 
     TradeSkillInfo* info = CGTradeSkillInfo::m_displayList.m_data[index];
 
-    if (info->m_spellId >= 0) {
+    if (info->spellID >= 0) {
         return false;
     }
 
     for (uint32_t i = 0; i < CGTradeSkillInfo::m_numSubClasses; i++) {
         TradeSkillSubClassInfo* subClass = CGTradeSkillInfo::m_subClassList.m_data[i];
 
-        if (subClass->m_itemClass == info->m_itemClass && subClass->m_itemSubClass == info->m_itemSubClass) {
+        if (subClass->itemClass == info->itemClass && subClass->itemSubClass == info->itemSubClass) {
             return !(CGTradeSkillInfo::m_collapseFilter & (1 << i));
         }
     }
@@ -861,7 +861,7 @@ uint32_t CGTradeSkillInfo::GetInvSlotFilter() {
     TradeSkillSubClassInfo* subClass;
 
     if (CGTradeSkillInfo::m_subClassFilterIndex < CGTradeSkillInfo::m_numSubClasses && (subClass = CGTradeSkillInfo::m_subClassList.m_data[CGTradeSkillInfo::m_subClassFilterIndex])) {
-        return subClass->m_invTypeMask & CGTradeSkillInfo::m_invSlots;
+        return subClass->invTypeMask & CGTradeSkillInfo::m_invSlots;
     }
 
     return CGTradeSkillInfo::m_invSlots;
@@ -894,14 +894,14 @@ int32_t QSortSkills(const void* a, const void* b) {
         for (uint32_t i = 0; i < CGTradeSkillInfo::m_numSubClasses; i++) {
             TradeSkillSubClassInfo* subClass = CGTradeSkillInfo::m_subClassList.m_data[i];
 
-            if (subClass->m_itemClass == infoA->m_itemClass && subClass->m_itemSubClass == infoA->m_itemSubClass) {
+            if (subClass->itemClass == infoA->itemClass && subClass->itemSubClass == infoA->itemSubClass) {
                 indexA = i;
-                shownA = infoA->m_visible && subClass->m_shown;
+                shownA = infoA->visible && subClass->shown;
             }
 
-            if (subClass->m_itemClass == infoB->m_itemClass && subClass->m_itemSubClass == infoB->m_itemSubClass) {
+            if (subClass->itemClass == infoB->itemClass && subClass->itemSubClass == infoB->itemSubClass) {
                 indexB = i;
-                shownB = infoB->m_visible && subClass->m_shown;
+                shownB = infoB->visible && subClass->shown;
             }
         }
 
@@ -918,27 +918,27 @@ int32_t QSortSkills(const void* a, const void* b) {
         }
     }
 
-    if (infoA->m_spellId == -1 || infoB->m_spellId == -1) {
-        return infoB->m_spellId == -1 ? 1 : -1;
+    if (infoA->spellID == -1 || infoB->spellID == -1) {
+        return infoB->spellID == -1 ? 1 : -1;
     }
 
     SpellRec spellA;
     SpellRec spellB;
 
-    if (!g_spellDB.GetRecord(infoA->m_spellId, &spellA) || !g_spellDB.GetRecord(infoB->m_spellId, &spellB)) {
+    if (!g_spellDB.GetRecord(infoA->spellID, &spellA) || !g_spellDB.GetRecord(infoB->spellID, &spellB)) {
         return 0;
     }
 
-    if (infoA->m_difficulty != infoB->m_difficulty) {
-        return infoA->m_difficulty > infoB->m_difficulty ? 1 : -1;
+    if (infoA->difficulty != infoB->difficulty) {
+        return infoA->difficulty > infoB->difficulty ? 1 : -1;
     }
 
-    if (infoA->m_skillLineRank != infoB->m_skillLineRank) {
-        return infoA->m_skillLineRank < infoB->m_skillLineRank ? 1 : -1;
+    if (infoA->skillLineRank != infoB->skillLineRank) {
+        return infoA->skillLineRank < infoB->skillLineRank ? 1 : -1;
     }
 
-    if (infoA->m_itemLevel != infoB->m_itemLevel) {
-        return infoA->m_itemLevel < infoB->m_itemLevel ? 1 : -1;
+    if (infoA->itemLevel != infoB->itemLevel) {
+        return infoA->itemLevel < infoB->itemLevel ? 1 : -1;
     }
 
     return SStrSortUTF8I(spellA.m_name, spellB.m_name, STORM_MAX_STR);
@@ -988,8 +988,8 @@ bool CGTradeSkillInfo::GetTradeSkillListLink(int32_t spellId, char* buffer, uint
         return false;
     }
 
-    int32_t race = player->m_unit->m_raceID;
-    int32_t classId = player->m_unit->m_classID;
+    int32_t race = player->m_unit->raceID;
+    int32_t classId = player->m_unit->classId;
     uint8_t bits = 0;
     uint8_t bit = 0;
     char* out = &buffer[SStrLen(buffer)];

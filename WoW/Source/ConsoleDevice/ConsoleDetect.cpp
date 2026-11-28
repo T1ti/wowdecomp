@@ -61,33 +61,33 @@ static CGxFormat s_formats[] = {
 // OFFSET: 0x0076B3F0
 void ConsoleDetectSetDefaults(DefaultSettings& defaults, const Hardware& hardware) {
     const VideoHardwareRec* video = hardware.videoHw;
-    const CpuHardware* cpu = hardware.m_cpuHw;
+    const CpuHardware* cpu = hardware.cpuHw;
 
-    defaults.m_farClip = s_farClip[2 * video->m_farclipIdx + cpu->m_farclipIdx];
-    defaults.m_terrainShadowLOD = video->m_terrainShadowLod;
-    defaults.m_detailDoodadDensity = s_detailDoodadDensity[video->m_detailDoodadDensityIdx];
-    defaults.m_detailDoodadAlpha = video->m_detailDoodadAlpha;
-    defaults.m_animatingDoodads = s_animatingDoodads[2 * video->m_animatingDoodadIdx + cpu->m_animatingDoodadIdx];
-    defaults.m_trilinear = video->m_trilinear != 0;
-    defaults.m_numLights = video->m_numLights;
-    defaults.m_specular = video->m_specularity != 0;
-    defaults.m_specularity = video->m_specularity != 0;
-    defaults.m_waterLOD = s_waterLOD[2 * video->m_waterLodidx + cpu->m_waterLODIdx];
-    defaults.m_particleDensity = s_particleDensity[2 * video->m_particleDensityIdx + cpu->m_particleDensityIdx];
-    defaults.m_unitDrawDist = s_unitDrawDist[2 * video->m_unitDrawDistIdx + cpu->m_unitDrawDistIdx];
-    defaults.m_smallCull = s_smallCull[2 * video->m_smallCullDistIdx + cpu->m_smallCullDistIdx];
-    defaults.m_distCull = s_distCull[2 * video->m_smallCullDistIdx + cpu->m_smallCullDistIdx];
-    defaults.m_format = &s_formats[video->m_resolutionIdx];
-    defaults.m_baseMipLevel = video->m_baseMipLevel;
+    defaults.farClip = s_farClip[2 * video->m_farclipIdx + cpu->farclipIdx];
+    defaults.terrainShadowLOD = video->m_terrainShadowLod;
+    defaults.detailDoodadDensity = s_detailDoodadDensity[video->m_detailDoodadDensityIdx];
+    defaults.detailDoodadAlpha = video->m_detailDoodadAlpha;
+    defaults.animatingDoodads = s_animatingDoodads[2 * video->m_animatingDoodadIdx + cpu->animatingDoodadIdx];
+    defaults.trilinear = video->m_trilinear != 0;
+    defaults.numLights = video->m_numLights;
+    defaults.specular = video->m_specularity != 0;
+    defaults.specularity = video->m_specularity != 0;
+    defaults.waterLOD = s_waterLOD[2 * video->m_waterLodidx + cpu->waterLODIdx];
+    defaults.particleDensity = s_particleDensity[2 * video->m_particleDensityIdx + cpu->particleDensityIdx];
+    defaults.unitDrawDist = s_unitDrawDist[2 * video->m_unitDrawDistIdx + cpu->unitDrawDistIdx];
+    defaults.smallCull = s_smallCull[2 * video->m_smallCullDistIdx + cpu->smallCullDistIdx];
+    defaults.distCull = s_distCull[2 * video->m_smallCullDistIdx + cpu->smallCullDistIdx];
+    defaults.format = &s_formats[video->m_resolutionIdx];
+    defaults.baseMipLevel = video->m_baseMipLevel;
     defaults.unk_0019 = true;
-    defaults.m_numChannels = 0;
-    defaults.m_fivePointOne = false;
+    defaults.numChannels = 0;
+    defaults.fivePointOne = false;
 }
 
 // VERIFY: 2f86cffe auto
 // OFFSET: 0x0076B520
 void ConsoleDetectSetDefaultsFormat(DefaultSettings& defaults, const Hardware& hardware) {
-    defaults.m_format = &s_formats[hardware.videoHw->m_resolutionIdx];
+    defaults.format = &s_formats[hardware.videoHw->m_resolutionIdx];
 }
 
 // VERIFY: d4b42eb1 auto
@@ -96,8 +96,8 @@ static void SetVideoIdx(Hardware& hardware) {
     for (int32_t i = 1; i < g_videoHardwareDB.GetNumRecords(); i++) {
         const VideoHardwareRec* rec = i < 0 || i >= g_videoHardwareDB.GetNumRecords() ? nullptr : &g_videoHardwareDB.m_records[i];
 
-        if (hardware.m_videoDevice.m_vendorID == rec->m_vendorID && hardware.m_videoDevice.m_deviceID == rec->m_deviceID) {
-            hardware.m_videoID = rec->m_id;
+        if (hardware.videoDevice.vendorID == rec->m_vendorID && hardware.videoDevice.deviceID == rec->m_deviceID) {
+            hardware.videoID = rec->m_id;
             return;
         }
     }
@@ -123,24 +123,24 @@ void ConsoleDetectSaveHardware(const Hardware& hardware, bool& changed) {
     uint32_t soundIdx;
 
     if (!SRegLoadValue("World of Warcraft\\Client", s_hwRegNames[0], 0, &cpuIdx)) {
-        cpuIdx = hardware.m_cpuIdx;
+        cpuIdx = hardware.cpuIdx;
     }
 
     if (!SRegLoadValue("World of Warcraft\\Client", s_hwRegNames[1], 0, &memIdx)) {
-        memIdx = hardware.m_memIdx;
+        memIdx = hardware.memIdx;
     }
 
     if (!SRegLoadValue("World of Warcraft\\Client", s_hwRegNames[2], 0, &videoID)) {
-        videoID = hardware.m_videoID;
+        videoID = hardware.videoID;
     }
 
     if (!SRegLoadValue("World of Warcraft\\Client", s_hwRegNames[3], 0, &soundIdx)) {
-        soundIdx = hardware.m_soundIdx;
+        soundIdx = hardware.soundIdx;
     }
 
     bool genericVideo = videoID == 1 || videoID == 168 || videoID == 169 || videoID == 170;
 
-    if (hardware.m_cpuIdx == cpuIdx && hardware.m_memIdx == memIdx && (genericVideo || hardware.m_videoID == videoID) && hardware.m_soundIdx == soundIdx) {
+    if (hardware.cpuIdx == cpuIdx && hardware.memIdx == memIdx && (genericVideo || hardware.videoID == videoID) && hardware.soundIdx == soundIdx) {
         changed = false;
     } else {
         Startup_StringsRec* titleRec = g_startup_StringsDB.GetRecord(MSG_TITLE_WOW);
@@ -151,10 +151,10 @@ void ConsoleDetectSaveHardware(const Hardware& hardware, bool& changed) {
         changed = OsGuiMessageBox(OsGuiGetWindow(OSGUI_WINDOW_TYPE_FRONT), OSGUI_MESSAGE_STYLE_YESNO, message, caption) == OSGUI_MESSAGE_RESULT_YESOK;
     }
 
-    SRegSaveValue("World of Warcraft\\Client", s_hwRegNames[0], 0, hardware.m_cpuIdx);
-    SRegSaveValue("World of Warcraft\\Client", s_hwRegNames[1], 0, hardware.m_memIdx);
-    SRegSaveValue("World of Warcraft\\Client", s_hwRegNames[2], 0, hardware.m_videoID);
-    SRegSaveValue("World of Warcraft\\Client", s_hwRegNames[3], 0, hardware.m_soundIdx);
+    SRegSaveValue("World of Warcraft\\Client", s_hwRegNames[0], 0, hardware.cpuIdx);
+    SRegSaveValue("World of Warcraft\\Client", s_hwRegNames[1], 0, hardware.memIdx);
+    SRegSaveValue("World of Warcraft\\Client", s_hwRegNames[2], 0, hardware.videoID);
+    SRegSaveValue("World of Warcraft\\Client", s_hwRegNames[3], 0, hardware.soundIdx);
 }
 
 // VERIFY: 7f8168dc manual
@@ -166,41 +166,41 @@ void ConsoleDetectDetectHardware(Hardware& hardware, bool& changed) {
 
     g_videoHardwareDB.Load(__FILE__, __LINE__);
 
-    hardware.m_cpuIdx = static_cast<int64_t>(OsGetProcessorTicksPerSecond()) * 0.000001f > 1500.0f;
-    hardware.m_memIdx = 0;
-    hardware.m_videoID = 0;
+    hardware.cpuIdx = static_cast<int64_t>(OsGetProcessorTicksPerSecond()) * 0.000001f > 1500.0f;
+    hardware.memIdx = 0;
+    hardware.videoID = 0;
 
-    if (GxAdapterID(hardware.m_videoDevice.m_vendorID, hardware.m_videoDevice.m_deviceID, hardware.m_videoDevice.m_driverVersionHi, hardware.m_videoDevice.m_driverVersionLo)) {
+    if (GxAdapterID(hardware.videoDevice.vendorID, hardware.videoDevice.deviceID, hardware.videoDevice.driverVersionHi, hardware.videoDevice.driverVersionLo)) {
         SetVideoIdx(hardware);
     }
 
-    if (!hardware.m_videoID) {
-        hardware.m_videoDevice.m_vendorID = 0xFFFF;
+    if (!hardware.videoID) {
+        hardware.videoDevice.vendorID = 0xFFFF;
 
-        if (GxAdapterInfer(hardware.m_videoDevice.m_deviceID)) {
+        if (GxAdapterInfer(hardware.videoDevice.deviceID)) {
             SetVideoIdx(hardware);
         }
 
-        if (!hardware.m_videoID) {
+        if (!hardware.videoID) {
             ShowFatalMessageBox(MSG_GX_NO_DEVICE, "Failed to find a suitable display device.  Exiting program.");
         }
     }
 
-    hardware.m_soundIdx = 0;
-    hardware.m_cpuHw = &s_cpuHwSettings[hardware.m_cpuIdx];
-    hardware.videoHw = g_videoHardwareDB.GetRecord(hardware.m_videoID);
-    hardware.m_soundHw = &s_soundHwSettings;
+    hardware.soundIdx = 0;
+    hardware.cpuHw = &s_cpuHwSettings[hardware.cpuIdx];
+    hardware.videoHw = g_videoHardwareDB.GetRecord(hardware.videoID);
+    hardware.soundHw = &s_soundHwSettings;
 
     ConsoleDetectSaveHardware(hardware, changed);
 
     char line[1024];
     GxLog("ConsoleDetectDetectHardware():");
-    SStrPrintf(line, sizeof(line), "\tcpuIdx: %d", hardware.m_cpuIdx);
+    SStrPrintf(line, sizeof(line), "\tcpuIdx: %d", hardware.cpuIdx);
     GxLog(line);
-    SStrPrintf(line, sizeof(line), "\tvideoID: %d", hardware.m_videoID);
+    SStrPrintf(line, sizeof(line), "\tvideoID: %d", hardware.videoID);
     GxLog(line);
-    SStrPrintf(line, sizeof(line), "\tsoundIdx: %d", hardware.m_soundIdx);
+    SStrPrintf(line, sizeof(line), "\tsoundIdx: %d", hardware.soundIdx);
     GxLog(line);
-    SStrPrintf(line, sizeof(line), "\tmemIdx: %d", hardware.m_memIdx);
+    SStrPrintf(line, sizeof(line), "\tmemIdx: %d", hardware.memIdx);
     GxLog(line);
 }

@@ -387,16 +387,16 @@ static void ReportUnit(FILE* file, const char* label, WOWGUID guid) {
     unit->GetModelFileName(&model);
 
     fprintf(file, "[%s]\n", label);
-    fprintf(file, "  guid %016llx  display %u  native %u  mount display %u\n", static_cast<unsigned long long>(guid.m_guid), unit->m_unit->m_unitFieldDisplayid, unit->m_unit->m_unitFieldNativedisplayid, unit->m_unit->m_unitFieldMountdisplayid);
+    fprintf(file, "  guid %016llx  display %u  native %u  mount display %u\n", static_cast<unsigned long long>(guid.m_guid), unit->m_unit->unitFieldDisplayid, unit->m_unit->unitFieldNativedisplayid, unit->m_unit->unitFieldMountdisplayid);
     ReportFile(file, model);
 
-    if (unit->m_unit->m_unitFieldMountdisplayid) {
-        const char* mount = DisplayModelName(unit->m_unit->m_unitFieldMountdisplayid);
+    if (unit->m_unit->unitFieldMountdisplayid) {
+        const char* mount = DisplayModelName(unit->m_unit->unitFieldMountdisplayid);
 
         if (mount) {
             ReportFile(file, mount);
         } else {
-            fprintf(file, "  mount display %u has no CreatureDisplayInfo/CreatureModelData record\n", unit->m_unit->m_unitFieldMountdisplayid);
+            fprintf(file, "  mount display %u has no CreatureDisplayInfo/CreatureModelData record\n", unit->m_unit->unitFieldMountdisplayid);
         }
     }
 

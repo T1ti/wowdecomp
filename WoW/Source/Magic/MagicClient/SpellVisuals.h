@@ -24,10 +24,10 @@ class CGUnit_C;
 
 class Shard : public TSLinkedNode<Shard> {
     public:
-    /* 0008 */ C3Vector m_position;
-    /* 0014 */ CM2Model* m_model;
-    /* 0018 */ uint32_t m_startTime;
-    /* 001C */ uint8_t m_started;
+    /* 0008 */ C3Vector position;
+    /* 0014 */ CM2Model* model;
+    /* 0018 */ uint32_t startTime;
+    /* 001C */ uint8_t started;
 
     Shard();
     ~Shard();
@@ -37,16 +37,16 @@ class BlizzardObject : public TSLinkedNode<BlizzardObject> {
     public:
     static int32_t WorldObjectRender(void* param, uint32_t flags, uint64_t param64, uintptr_t param32);
 
-    /* 0008 */ char m_modelName[260];
-    /* 010C */ CMapEntity* m_entity;
-    /* 0110 */ C3Vector m_position;
-    /* 011C */ float m_radius;
-    /* 0120 */ float m_shardAccum;
-    /* 0124 */ float m_shardRate;
+    /* 0008 */ char modelName[260];
+    /* 010C */ CMapEntity* entity;
+    /* 0110 */ C3Vector position;
+    /* 011C */ float radius;
+    /* 0120 */ float shardAccum;
+    /* 0124 */ float shardRate;
     /* 0128 */ float unused_0128[4];
-    /* 0138 */ TSList<Shard> m_shards;
-    /* 0144 */ C44Matrix m_frame;
-    /* 0184 */ BOOL m_hasFrame;
+    /* 0138 */ TSList<Shard> shards;
+    /* 0144 */ C44Matrix frame;
+    /* 0184 */ BOOL hasFrame;
 
     BlizzardObject();
     ~BlizzardObject();
@@ -79,12 +79,12 @@ class LightningObject : public TSLinkedNode<LightningObject> {
     };
 
     struct Bolt {
-        /* 0000 */ uint16_t m_source;
-        /* 0002 */ uint16_t m_target;
-        /* 0004 */ uint32_t m_startTime;
-        /* 0008 */ uint32_t m_endTime;
-        /* 000C */ uint32_t m_lightning;
-        /* 0010 */ int32_t m_attachment;
+        /* 0000 */ uint16_t source;
+        /* 0002 */ uint16_t target;
+        /* 0004 */ uint32_t startTime;
+        /* 0008 */ uint32_t endTime;
+        /* 000C */ uint32_t lightning;
+        /* 0010 */ int32_t attachment;
     };
 
     static void CreateFromSpell(CGObject_C* caster, CEffect* effect, uint32_t chainEffectsId, const WOWGUID* targets, uint32_t count, uint32_t spellId, bool persist, bool reverse, LightningObject** lightning, uint32_t maxLightning, const C3Vector* location, int32_t attachment);
@@ -98,17 +98,17 @@ class LightningObject : public TSLinkedNode<LightningObject> {
     static C3Vector GetCasterPosition(CGUnit_C* unit, uint32_t attachment, const C3Vector& offset, int32_t raw);
     static C3Vector GetImpactPosition(CGUnit_C* unit, uint32_t spellId);
 
-    /* 0008 */ TSGrowableArray<uint64_t> m_targets;
-    /* 0018 */ TSGrowableArray<Bolt> m_bolts;
-    /* 0028 */ uint32_t m_endTime;
-    /* 002C */ CTexture* m_texture;
-    /* 0030 */ uint32_t m_spellId;
-    /* 0034 */ uint32_t m_sourceAttachment;
-    /* 0038 */ C3Vector m_sourceOffset;
-    /* 0044 */ C3Vector m_targetOffset;
-    /* 0050 */ uint32_t m_flags;
-    /* 0054 */ CEffect* m_effect;
-    /* 0058 */ SpellChainEffectsRec* m_chainEffects;
+    /* 0008 */ TSGrowableArray<uint64_t> targets;
+    /* 0018 */ TSGrowableArray<Bolt> bolts;
+    /* 0028 */ uint32_t endTime;
+    /* 002C */ CTexture* texture;
+    /* 0030 */ uint32_t spellID;
+    /* 0034 */ uint32_t sourceAttachment;
+    /* 0038 */ C3Vector sourceOffset;
+    /* 0044 */ C3Vector targetOffset;
+    /* 0050 */ uint32_t flags;
+    /* 0054 */ CEffect* effect;
+    /* 0058 */ SpellChainEffectsRec* chainEffects;
     /* 005C */ int32_t refCount;
 
     void Release();

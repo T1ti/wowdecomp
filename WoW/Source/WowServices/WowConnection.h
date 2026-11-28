@@ -22,13 +22,13 @@ void ARC4PrepareKey(const uint8_t* key, uint32_t length, SARC4Key* state);
 class WowConnection {
     public:
     struct SENDNODE : public TSLinkedNode<WowConnection::SENDNODE> {
-        /* 0008 */ uint8_t* m_data;
-        /* 000C */ uint32_t m_size;
-        /* 0010 */ uint32_t m_offset;
-        /* 0014 */ uint32_t m_datasize;
-        /* 0018 */ uint8_t m_header [8];
-        /* 0020 */ uint32_t m_sendTime;
-        /* 0024 */ uint32_t m_allocsize;
+        /* 0008 */ uint8_t* data;
+        /* 000C */ uint32_t size;
+        /* 0010 */ uint32_t offset;
+        /* 0014 */ uint32_t datasize;
+        /* 0018 */ uint8_t header [8];
+        /* 0020 */ uint32_t sendTime;
+        /* 0024 */ uint32_t allocsize;
 
         SENDNODE(const void* data, int32_t size, uint8_t* buffer, bool raw);
         SENDNODE(const WowConnection::SENDNODE& source, uint8_t* buffer);

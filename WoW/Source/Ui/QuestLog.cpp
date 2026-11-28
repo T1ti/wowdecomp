@@ -116,7 +116,7 @@ int32_t CGQuestLog::GetQuestGreenRange() {
         return 0;
     }
 
-    uint32_t index = static_cast<int32_t>(player->m_unit->m_unitFieldLevel) / 5;
+    uint32_t index = static_cast<int32_t>(player->m_unit->unitFieldLevel) / 5;
 
     if (index >= 20) {
         index = 19;
@@ -324,7 +324,7 @@ BOOL CGQuestLog::IsQuestCompleteEx(uint32_t index, BOOL requireObjectives) {
     }
 
     int32_t slot = CGQuestLog::m_quests[index].m_logSlot;
-    PlayerQuestLogEntry* entry = slot >= 0 && slot <= MAX_QUESTLOG_QUESTS ? &player->m_player->m_playerQuestLog[slot] : nullptr;
+    PlayerQuestLogEntry* entry = slot >= 0 && slot <= MAX_QUESTLOG_QUESTS ? &player->m_player->playerQuestLog[slot] : nullptr;
     WOWGUID none = { 0 };
     QuestCache* quest = g_questDBCache.GetRecord(CGQuestLog::m_quests[index].m_questId, none, QuestQueryCallback, nullptr, false);
 
@@ -401,7 +401,7 @@ bool CGQuestLog::HasNoObjectives(uint32_t index) {
     }
 
     int32_t slot = CGQuestLog::m_quests[index].m_logSlot;
-    PlayerQuestLogEntry* entry = static_cast<uint32_t>(slot) <= MAX_QUESTLOG_QUESTS ? &player->m_player->m_playerQuestLog[slot] : nullptr;
+    PlayerQuestLogEntry* entry = static_cast<uint32_t>(slot) <= MAX_QUESTLOG_QUESTS ? &player->m_player->playerQuestLog[slot] : nullptr;
     WOWGUID none = { 0 };
     QuestCache* quest = g_questDBCache.GetRecord(CGQuestLog::m_quests[index].m_questId, none, QuestQueryCallback, nullptr, false);
 
@@ -897,11 +897,11 @@ static int32_t QSortQuestLogEntries(const void* a, const void* b) {
 
     if (player) {
         if (levelA == -1) {
-            levelA = player->m_unit->m_unitFieldLevel;
+            levelA = player->m_unit->unitFieldLevel;
         }
 
         if (levelB == -1) {
-            levelB = player->m_unit->m_unitFieldLevel;
+            levelB = player->m_unit->unitFieldLevel;
         }
     }
 
@@ -971,7 +971,7 @@ int32_t GetQuestLevel(int32_t questId) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
     if (player && quest->m_level == 0xFFFFFFFF) {
-        return player->m_unit->m_unitFieldLevel;
+        return player->m_unit->unitFieldLevel;
     }
 
     return quest->m_level;
@@ -1079,7 +1079,7 @@ void CGQuestLog::Update(BOOL rebuild) {
     int32_t timeOffset = CGQuestLog::m_timeOffset;
 
     for (uint32_t slot = 0; slot < MAX_QUESTLOG_QUESTS; slot++) {
-        PlayerQuestLogEntry* entry = slot > MAX_QUESTLOG_QUESTS ? nullptr : &player->m_player->m_playerQuestLog[slot];
+        PlayerQuestLogEntry* entry = slot > MAX_QUESTLOG_QUESTS ? nullptr : &player->m_player->playerQuestLog[slot];
         int32_t questId = entry->m_questId;
 
         if (questId <= 0) {
@@ -1315,7 +1315,7 @@ BOOL CGQuestLog::IsOnQuest(int32_t questId) {
     }
 
     for (uint32_t slot = 0; slot < MAX_QUESTLOG_QUESTS; slot++) {
-        PlayerQuestLogEntry* entry = slot > MAX_QUESTLOG_QUESTS ? nullptr : &player->m_player->m_playerQuestLog[slot];
+        PlayerQuestLogEntry* entry = slot > MAX_QUESTLOG_QUESTS ? nullptr : &player->m_player->playerQuestLog[slot];
 
         if (entry && entry->m_questId && static_cast<int32_t>(entry->m_questId) == questId) {
             return 1;
@@ -1368,7 +1368,7 @@ int32_t CGQuestLog::GetQuestLeaderBoardByID(int32_t questId, QuestLogLeaderBoard
 
     WOWGUID none = { 0 };
     QuestCache* quest = g_questDBCache.GetRecord(questId, none, params->m_questCallback, params->m_param, false);
-    PlayerQuestLogEntry* entry = static_cast<uint32_t>(slot) > MAX_QUESTLOG_QUESTS ? nullptr : &player->m_player->m_playerQuestLog[slot];
+    PlayerQuestLogEntry* entry = static_cast<uint32_t>(slot) > MAX_QUESTLOG_QUESTS ? nullptr : &player->m_player->playerQuestLog[slot];
 
     if (!quest || (params->m_requireLogEntry && !entry)) {
         return 0;
@@ -1639,7 +1639,7 @@ int32_t CGQuestLog::GetQuestLogItemDropByID(int32_t questId, QuestLogLeaderBoard
 
     WOWGUID none = { 0 };
     QuestCache* quest = g_questDBCache.GetRecord(questId, none, params->m_questCallback, params->m_param, false);
-    PlayerQuestLogEntry* entry = static_cast<uint32_t>(slot) > MAX_QUESTLOG_QUESTS ? nullptr : &player->m_player->m_playerQuestLog[slot];
+    PlayerQuestLogEntry* entry = static_cast<uint32_t>(slot) > MAX_QUESTLOG_QUESTS ? nullptr : &player->m_player->playerQuestLog[slot];
 
     if (!quest || (params->m_requireLogEntry && !entry)) {
         return 0;
@@ -1716,7 +1716,7 @@ int32_t CGQuestLog::GetQuestLeaderBoardForObject(int32_t questId, int32_t object
         uint32_t slot = CGQuestLog::m_quests[index].m_logSlot;
 
         if (slot <= MAX_QUESTLOG_QUESTS) {
-            entry = &player->m_player->m_playerQuestLog[slot];
+            entry = &player->m_player->playerQuestLog[slot];
         }
     }
 
@@ -2126,7 +2126,7 @@ uint32_t CGQuestLog::ComputeBlobQuestObjectives(int32_t questId) {
     }
 
     uint32_t slot = CGQuestLog::m_quests[index].m_logSlot;
-    PlayerQuestLogEntry* entry = slot <= MAX_QUESTLOG_QUESTS ? &player->m_player->m_playerQuestLog[slot] : nullptr;
+    PlayerQuestLogEntry* entry = slot <= MAX_QUESTLOG_QUESTS ? &player->m_player->playerQuestLog[slot] : nullptr;
     WOWGUID none = { 0 };
     QuestCache* quest = g_questDBCache.GetRecord(CGQuestLog::m_quests[index].m_questId, none, nullptr, nullptr, false);
 
@@ -2342,7 +2342,7 @@ void CGQuestLog::UpdatePOIIcons() {
         zoneId = CGWorldMap::m_currentOrphanZone;
     } else {
         WorldMapContinentInfo* continent = &CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent];
-        zoneId = CGWorldMap::m_currentZone < 0 ? continent->m_areaID : continent->m_zones.m_data[CGWorldMap::m_currentZone];
+        zoneId = CGWorldMap::m_currentZone < 0 ? continent->areaID : continent->zones.m_data[CGWorldMap::m_currentZone];
     }
 
     if (zoneId == -1) {
@@ -2596,7 +2596,7 @@ int32_t CGQuestLog::GetQuestLeaderBoardForItem(int32_t questId, int32_t itemId, 
         uint32_t slot = CGQuestLog::m_quests[index].m_logSlot;
 
         if (slot <= MAX_QUESTLOG_QUESTS) {
-            entry = &player->m_player->m_playerQuestLog[slot];
+            entry = &player->m_player->playerQuestLog[slot];
         }
     }
 

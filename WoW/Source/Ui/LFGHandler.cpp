@@ -9,18 +9,18 @@ void LFGHandler::ReadGroupInfo(CDataStore* msg, LFGListParty* party) {
     msg->Get(flags);
 
     if (flags & LFG_LIST_UPDATE_COMMENT) {
-        msg->GetString(party->m_comment, sizeof(party->m_comment));
+        msg->GetString(party->comment, sizeof(party->comment));
     }
 
     if (flags & LFG_LIST_UPDATE_ROLES) {
         for (uint32_t i = 0; i < 3; i++) {
-            msg->Get(party->m_roles[i]);
+            msg->Get(party->roles[i]);
         }
     }
 
     if (flags & LFG_LIST_UPDATE_ENCOUNTERS) {
         msg->Get(party->unk_0128);
-        msg->Get(party->m_encounterMask);
+        msg->Get(party->encounterMask);
     }
 }
 
@@ -31,61 +31,61 @@ void LFGHandler::ReadPlayerInfo(CDataStore* msg, LFGLIST* list, LFGListPlayer* p
     msg->Get(flags);
 
     if (flags & LFG_LIST_UPDATE_CHARACTER_INFO) {
-        msg->Get(player->m_level);
+        msg->Get(player->level);
         msg->Get(player->m_class);
-        msg->Get(player->m_race);
+        msg->Get(player->race);
 
         for (uint32_t i = 0; i < MAX_TALENT_TABS; i++) {
-            msg->Get(player->m_talents[i]);
+            msg->Get(player->talents[i]);
         }
 
-        msg->Get(player->m_armor);
-        msg->Get(player->m_spellDamage);
-        msg->Get(player->m_spellHeal);
-        msg->Get(player->m_critMelee);
-        msg->Get(player->m_critRanged);
-        msg->Get(player->m_critSpell);
-        msg->Get(player->m_mp5);
-        msg->Get(player->m_mp5Combat);
-        msg->Get(player->m_attackPower);
-        msg->Get(player->m_agility);
-        msg->Get(player->m_maxHealth);
-        msg->Get(player->m_maxMana);
+        msg->Get(player->armor);
+        msg->Get(player->spellDamage);
+        msg->Get(player->spellHeal);
+        msg->Get(player->critMelee);
+        msg->Get(player->critRanged);
+        msg->Get(player->critSpell);
+        msg->Get(player->mp5);
+        msg->Get(player->mp5Combat);
+        msg->Get(player->attackPower);
+        msg->Get(player->agility);
+        msg->Get(player->maxHealth);
+        msg->Get(player->maxMana);
         msg->Get(player->unk_0064);
-        msg->Get(player->m_avgItemLevel);
-        msg->Get(player->m_defenseSkill);
-        msg->Get(player->m_dodge);
-        msg->Get(player->m_block);
-        msg->Get(player->m_parry);
-        msg->Get(player->m_haste);
-        msg->Get(player->m_expertise);
+        msg->Get(player->avgItemLevel);
+        msg->Get(player->defenseSkill);
+        msg->Get(player->dodge);
+        msg->Get(player->block);
+        msg->Get(player->parry);
+        msg->Get(player->haste);
+        msg->Get(player->expertise);
     }
 
     if (flags & LFG_LIST_UPDATE_COMMENT) {
-        msg->GetString(player->m_comment, sizeof(player->m_comment));
+        msg->GetString(player->comment, sizeof(player->comment));
     }
 
     if (flags & LFG_LIST_UPDATE_LEADER) {
-        uint32_t wasLeader = player->m_leader;
+        uint32_t wasLeader = player->leader;
         uint8_t leader = 0;
         msg->Get(leader);
-        player->m_leader = leader;
+        player->leader = leader;
 
-        if ((wasLeader != 0) != (leader != 0) && player->m_party) {
-            player->m_party->RemovePlayer(player);
-            player->m_party->AddPlayer(player);
+        if ((wasLeader != 0) != (leader != 0) && player->party) {
+            player->party->RemovePlayer(player);
+            player->party->AddPlayer(player);
         }
     }
 
     if (flags & LFG_LIST_UPDATE_GROUP_GUID) {
-        uint64_t current = player->m_party ? player->m_party->m_key.m_guid.m_guid : 0;
+        uint64_t current = player->party ? player->party->m_key.m_guid.m_guid : 0;
         uint64_t guid = 0;
         msg->Get(guid);
 
         if (current != guid) {
             list->RemovePlayer(player);
             LFGListParty* party = guid ? list->m_parties.Ptr(static_cast<uint32_t>(guid), CHashKeyGUID(guid)) : nullptr;
-            player->m_party = party;
+            player->party = party;
 
             if (party) {
                 party->AddPlayer(player);
@@ -96,19 +96,19 @@ void LFGHandler::ReadPlayerInfo(CDataStore* msg, LFGLIST* list, LFGListPlayer* p
     }
 
     if (flags & LFG_LIST_UPDATE_ROLES) {
-        msg->GetData(&player->m_roles, sizeof(player->m_roles));
+        msg->GetData(&player->roles, sizeof(player->roles));
     }
 
     if (flags & LFG_LIST_UPDATE_AREA) {
-        msg->Get(reinterpret_cast<uint32_t&>(player->m_areaID));
+        msg->Get(reinterpret_cast<uint32_t&>(player->areaID));
     }
 
     if (flags & LFG_LIST_UPDATE_STATUS) {
-        msg->Get(player->m_status);
+        msg->Get(player->status);
     }
 
     if (flags & LFG_LIST_UPDATE_ENCOUNTERS) {
         msg->Get(player->unk_0198);
-        msg->Get(player->m_encounterMask);
+        msg->Get(player->encounterMask);
     }
 }

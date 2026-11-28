@@ -162,7 +162,7 @@ int32_t CGBarberShop::Packet_SMSG_ENABLE_BARBER_SHOP(void* param, NETMESSAGE msg
         return 1;
     }
 
-    if (!(player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_HIDE_HELM)) {
+    if (!(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_HIDE_HELM)) {
         if (player->CanEquipItemsInThisForm()) {
             component->RemoveItemBySlot(INVSLOT_HEAD);
         }
@@ -176,7 +176,7 @@ int32_t CGBarberShop::Packet_SMSG_ENABLE_BARBER_SHOP(void* param, NETMESSAGE msg
     if (offhand->GetDisplayID() && offhand->GetInventoryType() == INVTYPE_SHIELD) {
         const CGUnitVirtualItem* ranged = player->GetVirtualItem(VIRTUAL_MONSTER_SLOT_RANGED, false);
 
-        if ((!ranged || (ranged->m_inventoryType != INVTYPE_RANGEDRIGHT && ranged->m_inventoryType != INVTYPE_THROWN)) && player->m_unit->m_sheatheState == WEAPONMODE_RANGEDMODE) {
+        if ((!ranged || (ranged->m_inventoryType != INVTYPE_RANGEDRIGHT && ranged->m_inventoryType != INVTYPE_THROWN)) && player->m_unit->sheatheState == WEAPONMODE_RANGEDMODE) {
             CM2Model* attached = nullptr;
 
             for (CM2Model* child = player->m_worldModel->m_attachList; child; child = child->m_attachNext) {
@@ -201,11 +201,11 @@ int32_t CGBarberShop::Packet_SMSG_ENABLE_BARBER_SHOP(void* param, NETMESSAGE msg
     }
 
     component->AddItemBySlot(INVSLOT_TABARD, 54559, 0);
-    CGBarberShop::m_currentHairStyle = CGBarberShop::GetStyle(BARBER_SHOP_HAIR_STYLE, player->m_unit->m_raceID, player->m_player->sex, player->m_player->hairStyleID);
+    CGBarberShop::m_currentHairStyle = CGBarberShop::GetStyle(BARBER_SHOP_HAIR_STYLE, player->m_unit->raceID, player->m_player->sex, player->m_player->hairStyleID);
     STORM_ASSERT(m_currentHairStyle);
-    CGBarberShop::m_currentFacialStyle = CGBarberShop::GetStyle(BARBER_SHOP_FACIAL_HAIR, player->m_unit->m_raceID, player->m_player->sex, player->m_player->facialHairStyleID);
+    CGBarberShop::m_currentFacialStyle = CGBarberShop::GetStyle(BARBER_SHOP_FACIAL_HAIR, player->m_unit->raceID, player->m_player->sex, player->m_player->facialHairStyleID);
     STORM_ASSERT(m_currentFacialStyle);
-    CGBarberShop::m_currentSkinColor = CGBarberShop::GetStyle(BARBER_SHOP_SKIN_COLOR, player->m_unit->m_raceID, player->m_player->sex, component->m_data.m_preferences.m_skinID);
+    CGBarberShop::m_currentSkinColor = CGBarberShop::GetStyle(BARBER_SHOP_SKIN_COLOR, player->m_unit->raceID, player->m_player->sex, component->m_data.preferences.m_skinID);
     CGBarberShop::m_barberShopEnabled = 1;
     FrameScript_SignalEvent(SCRIPT_EVENT_BARBER_SHOP_OPEN, nullptr);
     CGBarberShop::m_minCameraDistance = 1.0f;
@@ -227,7 +227,7 @@ int32_t CGBarberShop::Packet_SMSG_ENABLE_BARBER_SHOP(void* param, NETMESSAGE msg
         CGBarberShop::m_prevView = camera->m_viewIndex;
         float distance;
 
-        if (player->m_unit->m_raceID == RACE_GNOME) {
+        if (player->m_unit->raceID == RACE_GNOME) {
             distance = CGBarberShop::m_minCameraDistance * 3.0f;
         } else {
             distance = CGBarberShop::m_minCameraDistance + CGBarberShop::m_minCameraDistance;
@@ -266,7 +266,7 @@ void CGBarberShop::SetNextBarberShopStyle(BARBER_SHOP_STYLE_TYPE type, bool back
                 component->SetPrevHairStyle(COMPONENT_CONTEXT_1);
             }
 
-            CGBarberShop::m_currentHairStyle = CGBarberShop::GetStyle(BARBER_SHOP_HAIR_STYLE, player->m_unit->m_raceID, player->m_unit->m_sex, component->m_data.m_preferences.m_hairStyleId);
+            CGBarberShop::m_currentHairStyle = CGBarberShop::GetStyle(BARBER_SHOP_HAIR_STYLE, player->m_unit->raceID, player->m_unit->sex, component->m_data.preferences.m_hairStyleId);
             STORM_ASSERT(m_currentHairStyle);
             break;
         case BARBER_SHOP_HAIR_COLOR:
@@ -284,7 +284,7 @@ void CGBarberShop::SetNextBarberShopStyle(BARBER_SHOP_STYLE_TYPE type, bool back
                 component->SetPrevFacialFeature(COMPONENT_CONTEXT_1);
             }
 
-            CGBarberShop::m_currentFacialStyle = CGBarberShop::GetStyle(BARBER_SHOP_FACIAL_HAIR, player->m_unit->m_raceID, player->m_unit->m_sex, component->m_data.m_preferences.m_facialHairId);
+            CGBarberShop::m_currentFacialStyle = CGBarberShop::GetStyle(BARBER_SHOP_FACIAL_HAIR, player->m_unit->raceID, player->m_unit->sex, component->m_data.preferences.m_facialHairId);
             STORM_ASSERT(m_currentFacialStyle);
             break;
         case BARBER_SHOP_SKIN_COLOR:
@@ -294,7 +294,7 @@ void CGBarberShop::SetNextBarberShopStyle(BARBER_SHOP_STYLE_TYPE type, bool back
                 component->SetPrevSkin(COMPONENT_CONTEXT_1);
             }
 
-            CGBarberShop::m_currentSkinColor = CGBarberShop::GetStyle(BARBER_SHOP_SKIN_COLOR, player->m_unit->m_raceID, player->m_unit->m_sex, component->m_data.m_preferences.m_skinID);
+            CGBarberShop::m_currentSkinColor = CGBarberShop::GetStyle(BARBER_SHOP_SKIN_COLOR, player->m_unit->raceID, player->m_unit->sex, component->m_data.preferences.m_skinID);
             break;
         default:
             break;
@@ -341,7 +341,7 @@ void CGBarberShop::EnterWorld() {
     }
 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    int32_t race = player->m_unit->m_raceID;
+    int32_t race = player->m_unit->raceID;
     int32_t sex = player->m_player->sex;
 
     for (int32_t i = 0; i < g_barberShopStyleDB.GetNumRecords(); i++) {
@@ -362,9 +362,9 @@ void CGBarberShop::EnterWorld() {
         style->m_rec = rec;
     }
 
-    CGBarberShop::m_currentHairStyle = CGBarberShop::GetStyle(BARBER_SHOP_HAIR_STYLE, player->m_unit->m_raceID, player->m_player->sex, player->m_player->hairStyleID);
-    CGBarberShop::m_currentFacialStyle = CGBarberShop::GetStyle(BARBER_SHOP_FACIAL_HAIR, player->m_unit->m_raceID, player->m_player->sex, player->m_player->facialHairStyleID);
-    CGBarberShop::m_currentSkinColor = CGBarberShop::GetStyle(BARBER_SHOP_SKIN_COLOR, player->m_unit->m_raceID, player->m_player->sex, player->m_player->skinID);
+    CGBarberShop::m_currentHairStyle = CGBarberShop::GetStyle(BARBER_SHOP_HAIR_STYLE, player->m_unit->raceID, player->m_player->sex, player->m_player->hairStyleID);
+    CGBarberShop::m_currentFacialStyle = CGBarberShop::GetStyle(BARBER_SHOP_FACIAL_HAIR, player->m_unit->raceID, player->m_player->sex, player->m_player->facialHairStyleID);
+    CGBarberShop::m_currentSkinColor = CGBarberShop::GetStyle(BARBER_SHOP_SKIN_COLOR, player->m_unit->raceID, player->m_player->sex, player->m_player->skinID);
 }
 
 // VERIFY: 066af30d manual
@@ -403,11 +403,11 @@ bool CGBarberShop::IsCurrentStyle(BARBER_SHOP_STYLE_TYPE type) {
         case BARBER_SHOP_HAIR_STYLE:
             return player->m_player->hairStyleID == CGBarberShop::m_currentHairStyle->m_rec->m_data;
         case BARBER_SHOP_HAIR_COLOR:
-            return player->m_player->hairColorID == component->m_data.m_preferences.m_hairColorId;
+            return player->m_player->hairColorID == component->m_data.preferences.m_hairColorId;
         case BARBER_SHOP_FACIAL_HAIR:
             return player->m_player->facialHairStyleID == CGBarberShop::m_currentFacialStyle->m_rec->m_data;
         case BARBER_SHOP_SKIN_COLOR:
-            return player->m_player->skinID == component->m_data.m_preferences.m_skinID;
+            return player->m_player->skinID == component->m_data.preferences.m_skinID;
         default:
             return false;
     }
@@ -437,7 +437,7 @@ void CGBarberShop::DisableBarberShop() {
     player->ChangeStandState(UNIT_STANDING);
     CCharacterComponent* component = player->m_characterComponent;
 
-    if (!component || player->m_unit->m_unitFieldDisplayid != player->m_unit->m_unitFieldNativedisplayid) {
+    if (!component || player->m_unit->unitFieldDisplayid != player->m_unit->unitFieldNativedisplayid) {
         return;
     }
 
@@ -494,7 +494,7 @@ int32_t CGBarberShop::GetTotalCost() {
         return 0;
     }
 
-    float base = GetGameTableValue(GAME_TABLE_BARBER_SHOP_COST_BASE, player->m_unit->m_unitFieldLevel - 1, 0);
+    float base = GetGameTableValue(GAME_TABLE_BARBER_SHOP_COST_BASE, player->m_unit->unitFieldLevel - 1, 0);
     int32_t baseCost = static_cast<int32_t>(base);
 
     if (!CGBarberShop::IsCurrentStyle(BARBER_SHOP_HAIR_STYLE)) {
@@ -537,7 +537,7 @@ void CGBarberShop::ApplyAppearanceChange() {
         return;
     }
 
-    if (player->m_player->hairColorID == component->m_data.m_preferences.m_hairColorId && player->m_player->hairStyleID == CGBarberShop::m_currentHairStyle->m_rec->m_data && player->m_player->facialHairStyleID == CGBarberShop::m_currentFacialStyle->m_rec->m_data && (!CGBarberShop::m_currentSkinColor || player->m_player->skinID == CGBarberShop::m_currentSkinColor->m_rec->m_data)) {
+    if (player->m_player->hairColorID == component->m_data.preferences.m_hairColorId && player->m_player->hairStyleID == CGBarberShop::m_currentHairStyle->m_rec->m_data && player->m_player->facialHairStyleID == CGBarberShop::m_currentFacialStyle->m_rec->m_data && (!CGBarberShop::m_currentSkinColor || player->m_player->skinID == CGBarberShop::m_currentSkinColor->m_rec->m_data)) {
         return;
     }
 
@@ -551,7 +551,7 @@ void CGBarberShop::ApplyAppearanceChange() {
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_ALTER_APPEARANCE));
     msg.Put(static_cast<uint32_t>(CGBarberShop::m_currentHairStyle->m_rec->m_id));
-    msg.Put(static_cast<uint32_t>(component->m_data.m_preferences.m_hairColorId));
+    msg.Put(static_cast<uint32_t>(component->m_data.preferences.m_hairColorId));
     msg.Put(static_cast<uint32_t>(CGBarberShop::m_currentFacialStyle->m_rec->m_id));
 
     if (CGBarberShop::m_currentSkinColor) {

@@ -185,7 +185,7 @@ CM2Model* CGDressUpModelFrame::GetDuplicateUnitCharacterModel(CGUnit_C* unit) {
         return nullptr;
     }
 
-    CreatureDisplayInfoRec* display = g_creatureDisplayInfoDB.GetRecord(unit->m_unit->m_unitFieldNativedisplayid);
+    CreatureDisplayInfoRec* display = g_creatureDisplayInfoDB.GetRecord(unit->m_unit->unitFieldNativedisplayid);
 
     if (!display) {
         return nullptr;
@@ -364,7 +364,7 @@ void CGDressUpModelFrame::TryOnWithVisual(int32_t itemId, int32_t visual, int32_
                     int32_t borderColor;
                     int32_t background;
 
-                    if (GuildGetGuildTabard(player->m_obj->m_guid, player->m_player->m_playerGuildid, nullptr, nullptr, emblemStyle, emblemColor, borderStyle, borderColor, background)) {
+                    if (GuildGetGuildTabard(player->m_obj->m_guid, player->m_player->playerGuildid, nullptr, nullptr, emblemStyle, emblemColor, borderStyle, borderColor, background)) {
                         this->m_component->ApplyGuildColor(emblemStyle, emblemColor, borderStyle, borderColor, background);
                     }
                 }
@@ -525,16 +525,16 @@ void CGDressUpModelFrame::SetModel(CM2Model* model) {
         this->m_component = CCharacterComponent::AllocComponent();
         model->m_refCount++;
         ComponentData data;
-        data.m_preferences.m_raceID = player->m_unit->m_raceID;
-        data.m_preferences.m_sexID = player->m_player->sex;
-        data.m_preferences.m_classId = player->m_unit->m_classID;
-        data.m_preferences.m_skinID = player->m_player->skinID;
-        data.m_preferences.m_faceId = player->m_player->faceID;
-        data.m_preferences.m_hairStyleId = player->m_player->hairStyleID;
-        data.m_preferences.m_hairColorId = player->m_player->hairColorID;
-        data.m_preferences.m_facialHairId = player->m_player->facialHairStyleID;
+        data.preferences.m_raceID = player->m_unit->raceID;
+        data.preferences.m_sexID = player->m_player->sex;
+        data.preferences.m_classId = player->m_unit->classId;
+        data.preferences.m_skinID = player->m_player->skinID;
+        data.preferences.m_faceId = player->m_player->faceID;
+        data.preferences.m_hairStyleId = player->m_player->hairStyleID;
+        data.preferences.m_hairColorId = player->m_player->hairColorID;
+        data.preferences.m_facialHairId = player->m_player->facialHairStyleID;
         data.model2 = model;
-        data.m_flags ^= (data.m_flags ^ (static_cast<uint32_t>(player->IsActivePlayer()) << ComponentData::DATA_BITS::HIGH_RESOLUTION_BIT_INDEX)) & ComponentData::DATA_FLAGS::HIGH_RESOLUTION;
+        data.flags ^= (data.flags ^ (static_cast<uint32_t>(player->IsActivePlayer()) << ComponentData::DATA_BITS::HIGH_RESOLUTION_BIT_INDEX)) & ComponentData::DATA_FLAGS::HIGH_RESOLUTION;
         CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_2);
         this->m_component->Init(&data, nullptr);
         s_mainHandItemId = 0;
@@ -563,7 +563,7 @@ void CGDressUpModelFrame::SetModel(CM2Model* model) {
 
                     hand = 16;
                 } else {
-                    if (slot == INVSLOT_HEAD ? (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_HIDE_HELM) != 0 : slot == INVSLOT_BACK ? (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_HIDE_CLOAK) != 0 : slot == INVSLOT_RANGED) {
+                    if (slot == INVSLOT_HEAD ? (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_HIDE_HELM) != 0 : slot == INVSLOT_BACK ? (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_HIDE_CLOAK) != 0 : slot == INVSLOT_RANGED) {
                         continue;
                     }
 
@@ -597,7 +597,7 @@ void CGDressUpModelFrame::SetModel(CM2Model* model) {
             memset(&this->m_offHand, 0, sizeof(this->m_offHand));
         }
 
-        this->m_isNativeDisplay = player->m_unit->m_unitFieldNativedisplayid == player->m_unit->m_unitFieldDisplayid;
+        this->m_isNativeDisplay = player->m_unit->unitFieldNativedisplayid == player->m_unit->unitFieldDisplayid;
         return;
     }
 
@@ -625,17 +625,17 @@ void CGDressUpModelFrame::SetModel(CM2Model* model) {
 
     this->m_component = CCharacterComponent::AllocComponent();
     ComponentData data;
-    data.m_preferences.m_sexID = extra->m_displaySexID;
-    data.m_preferences.m_faceId = extra->m_faceID;
-    data.m_preferences.m_hairColorId = extra->m_hairColorID;
-    data.m_preferences.m_raceID = extra->m_displayRaceID;
-    data.m_flags |= ComponentData::DATA_FLAGS::NPC_SKIN;
-    data.m_preferences.m_skinID = extra->m_skinID;
-    data.m_preferences.m_classId = CLASS_WARRIOR;
-    data.m_preferences.m_hairStyleId = extra->m_hairStyleID;
-    data.m_preferences.m_facialHairId = extra->m_facialHairID;
+    data.preferences.m_sexID = extra->m_displaySexID;
+    data.preferences.m_faceId = extra->m_faceID;
+    data.preferences.m_hairColorId = extra->m_hairColorID;
+    data.preferences.m_raceID = extra->m_displayRaceID;
+    data.flags |= ComponentData::DATA_FLAGS::NPC_SKIN;
+    data.preferences.m_skinID = extra->m_skinID;
+    data.preferences.m_classId = CLASS_WARRIOR;
+    data.preferences.m_hairStyleId = extra->m_hairStyleID;
+    data.preferences.m_facialHairId = extra->m_facialHairID;
     data.model2 = model;
-    SStrPrintf(data.m_npcSkinTexture, sizeof(data.m_npcSkinTexture), "%s%s", "Textures\\BakedNpcTextures\\", bakeName);
+    SStrPrintf(data.npcSkinTexture, sizeof(data.npcSkinTexture), "%s%s", "Textures\\BakedNpcTextures\\", bakeName);
     data.model2->m_refCount++;
     this->m_component->Init(&data, nullptr);
 

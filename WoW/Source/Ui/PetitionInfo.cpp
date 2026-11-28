@@ -91,7 +91,7 @@ void CGPetitionInfo::InitializeGame() {
 void CGPetitionInfo::ClearSignatures() {
     if (CGPetitionInfo::m_pendingNameQueries) {
         for (uint32_t i = 0; i < CGPetitionInfo::m_numPetitionNames; i++) {
-            g_nameDBCache.CancelCallback(CGPetitionInfo::m_signers.m_data[i].m_guid.m_guid, SignatureNameQueryCallback, nullptr);
+            g_nameDBCache.CancelCallback(CGPetitionInfo::m_signers.m_data[i].guid.m_guid, SignatureNameQueryCallback, nullptr);
         }
     }
 
@@ -160,7 +160,7 @@ void CGPetitionInfo::SetSignatures(uint8_t count, const WOWGUID* guids, const ui
     CGPetitionInfo::m_numPetitionNames = count;
 
     for (uint32_t i = 0; i < count; i++) {
-        CGPetitionInfo::m_signers.m_data[i].m_guid = guids[i];
+        CGPetitionInfo::m_signers.m_data[i].guid = guids[i];
         CGPetitionInfo::m_signers.m_data[i].unused_0008 = choices[i];
 
         if (!g_nameDBCache.GetRecord(guids[i].m_guid, guids[i], SignatureNameQueryCallback, nullptr, false)) {
@@ -179,7 +179,7 @@ void CGPetitionInfo::AddSignature(WOWGUID petition, WOWGUID signer) {
     uint32_t count = CGPetitionInfo::m_numPetitionNames;
 
     for (uint32_t i = 0; i < count; i++) {
-        if (CGPetitionInfo::m_signers.m_data[i].m_guid == signer) {
+        if (CGPetitionInfo::m_signers.m_data[i].guid == signer) {
             return;
         }
     }
@@ -188,7 +188,7 @@ void CGPetitionInfo::AddSignature(WOWGUID petition, WOWGUID signer) {
         CGPetitionInfo::m_signers.SetCount(CGPetitionInfo::m_signers.Count() + 1);
     }
 
-    CGPetitionInfo::m_signers.m_data[CGPetitionInfo::m_numPetitionNames].m_guid = signer;
+    CGPetitionInfo::m_signers.m_data[CGPetitionInfo::m_numPetitionNames].guid = signer;
     CGPetitionInfo::m_numPetitionNames++;
     NameCache* name = g_nameDBCache.GetRecord(signer.m_guid, signer, SignatureNameQueryCallback, nullptr, false);
 

@@ -291,59 +291,59 @@ void LoginResponse::HandleRealmData(uint32_t result, CDataStore* msg) {
 
     for (uint32_t i = 0; i < count; i++) {
         REALM_INFO* realm = &this->m_realmList.m_data[i];
-        realm->m_id = i;
+        realm->id = i;
 
-        msg->Get(realm->m_type);
-        msg->Get(realm->m_otherFlags);
-        msg->Get(realm->m_flags);
-        msg->GetString(realm->m_realmName, sizeof(realm->m_realmName));
-        msg->GetString(realm->m_realmAddress, sizeof(realm->m_realmAddress));
-        msg->Get(realm->m_population);
-        msg->Get(realm->m_numCharacters);
-        msg->Get(realm->m_category);
+        msg->Get(realm->type);
+        msg->Get(realm->otherFlags);
+        msg->Get(realm->flags);
+        msg->GetString(realm->realmName, sizeof(realm->realmName));
+        msg->GetString(realm->realmAddress, sizeof(realm->realmAddress));
+        msg->Get(realm->population);
+        msg->Get(realm->numCharacters);
+        msg->Get(realm->category);
 
         if (this->GetLoginServerType() == LOGIN_SERVER_BATTLENET) {
-            msg->Get(realm->m_regionId);
-            msg->Get(realm->m_battlegroupId);
-            msg->Get(realm->m_realmId);
-            msg->Get(realm->m_build);
+            msg->Get(realm->regionId);
+            msg->Get(realm->battlegroupId);
+            msg->Get(realm->realmId);
+            msg->Get(realm->build);
         } else {
             uint8_t realmId;
             msg->Get(realmId);
-            realm->m_realmId = realmId;
-            realm->m_regionId = 0;
-            realm->m_battlegroupId = 0;
-            realm->m_build = 0;
+            realm->realmId = realmId;
+            realm->regionId = 0;
+            realm->battlegroupId = 0;
+            realm->build = 0;
         }
 
-        if (realm->m_flags & REALM_FLAG_SPECIFY_BUILD) {
-            msg->Get(realm->m_versionMajor);
-            msg->Get(realm->m_versionMinor);
-            msg->Get(realm->m_versionRevision);
-            msg->Get(realm->m_versionBuild);
+        if (realm->flags & REALM_FLAG_SPECIFY_BUILD) {
+            msg->Get(realm->versionMajor);
+            msg->Get(realm->versionMinor);
+            msg->Get(realm->versionRevision);
+            msg->Get(realm->versionBuild);
         } else {
-            realm->m_versionMajor = 0;
-            realm->m_versionMinor = 0;
-            realm->m_versionRevision = 0;
-            realm->m_versionBuild = 0;
+            realm->versionMajor = 0;
+            realm->versionMinor = 0;
+            realm->versionRevision = 0;
+            realm->versionBuild = 0;
         }
 
         if (msg->m_read > msg->m_size) {
             break;
         }
 
-        if (realm->m_population == REALM_POPULATION_RECOMMENDED) {
-            realm->m_flags |= REALM_FLAG_RECOMMENDED;
-            realm->m_population = 0.0f;
-        } else if (realm->m_population == REALM_POPULATION_NEW_PLAYERS) {
-            realm->m_flags |= REALM_FLAG_NEW_PLAYERS;
-            realm->m_population = 0.001f;
-        } else if (realm->m_population == REALM_POPULATION_FULL) {
-            realm->m_flags |= REALM_FLAG_FULL;
-            realm->m_population = 8.0f;
+        if (realm->population == REALM_POPULATION_RECOMMENDED) {
+            realm->flags |= REALM_FLAG_RECOMMENDED;
+            realm->population = 0.0f;
+        } else if (realm->population == REALM_POPULATION_NEW_PLAYERS) {
+            realm->flags |= REALM_FLAG_NEW_PLAYERS;
+            realm->population = 0.001f;
+        } else if (realm->population == REALM_POPULATION_FULL) {
+            realm->flags |= REALM_FLAG_FULL;
+            realm->population = 8.0f;
         }
 
-        SanitizeRealmName(realm->m_realmName);
+        SanitizeRealmName(realm->realmName);
     }
 
     msg->Get(this->m_realmListTrailer);

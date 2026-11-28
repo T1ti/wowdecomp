@@ -196,7 +196,7 @@ class CNetClient {
 };
 
 struct NETCLIENTNODE : public TSLinkedNode<NETCLIENTNODE> {
-    /* 0008 */ NetClient* m_client;
+    /* 0008 */ NetClient* client;
 };
 
 #endif

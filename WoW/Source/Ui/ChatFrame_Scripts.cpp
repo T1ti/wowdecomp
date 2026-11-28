@@ -146,11 +146,11 @@ static int32_t Script_SendChatMessage(lua_State* L) {
 
         ChatChannel* channel = &CGChat::s_channels.m_data[number - 1];
 
-        if (channel->m_channelNumber != number || channel->m_left) {
+        if (channel->channelNumber != number || channel->left) {
             return 0;
         }
 
-        target = channel->m_name;
+        target = channel->name;
     } else if (type == CHAT_MSG_AFK) {
         if (!CGChat::m_afk && !*text) {
             text = FrameScript_GetText("DEFAULT_AFK_MESSAGE", -1, GENDER_NOT_APPLICABLE);
@@ -170,7 +170,7 @@ static int32_t Script_SendChatMessage(lua_State* L) {
     }
 
     if (type == CHAT_MSG_DND) {
-        if (!(player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_DND) && !*text) {
+        if (!(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_DND) && !*text) {
             text = FrameScript_GetText("DEFAULT_DND_MESSAGE", -1, GENDER_NOT_APPLICABLE);
         }
 
@@ -734,9 +734,9 @@ static int32_t Script_ListChannels(lua_State* L) {
     for (uint32_t i = 0; i < CGChat::s_channels.Count(); i++) {
         ChatChannel* channel = &CGChat::s_channels.m_data[i];
 
-        if (channel->m_channelNumber && !channel->m_left) {
+        if (channel->channelNumber && !channel->left) {
             char entry[138];
-            SStrPrintf(entry, sizeof(entry), "[%d. %s] ", channel->m_channelNumber, channel->m_name);
+            SStrPrintf(entry, sizeof(entry), "[%d. %s] ", channel->channelNumber, channel->name);
 
             if (SStrLen(&text[SStrLen(entry)]) >= sizeof(text)) {
                 CGChat::AddChatMessage(text, CHAT_MSG_CHANNEL_LIST, nullptr, 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
@@ -1029,14 +1029,14 @@ static int32_t Script_GetChannelList(lua_State* L) {
     for (uint32_t i = 0; i < CGChat::s_channels.Count(); i++) {
         ChatChannel* channel = &CGChat::s_channels.m_data[i];
 
-        if (channel->m_channelNumber && !channel->m_left) {
-            lua_pushnumber(L, channel->m_channelNumber);
-            ChatChannelsRec* rec = channel->m_zoneChannelID ? g_chatChannelsDB.GetRecord(channel->m_zoneChannelID) : nullptr;
+        if (channel->channelNumber && !channel->left) {
+            lua_pushnumber(L, channel->channelNumber);
+            ChatChannelsRec* rec = channel->zoneChannelID ? g_chatChannelsDB.GetRecord(channel->zoneChannelID) : nullptr;
 
             if (rec) {
                 lua_pushstring(L, rec->m_shortcut);
             } else {
-                lua_pushstring(L, channel->m_name);
+                lua_pushstring(L, channel->name);
             }
 
             count++;
@@ -1059,7 +1059,7 @@ static int32_t Script_GetChannelName(lua_State* L) {
         } else {
             channel = &CGChat::s_channels.m_data[number - 1];
 
-            if (channel->m_channelNumber != number || channel->m_left) {
+            if (channel->channelNumber != number || channel->left) {
                 channel = nullptr;
             }
         }
@@ -1072,9 +1072,9 @@ static int32_t Script_GetChannelName(lua_State* L) {
         channel = GetChannelByName(lua_tolstring(L, 1, nullptr));
     }
 
-    lua_pushnumber(L, channel ? channel->m_channelNumber : 0);
-    lua_pushstring(L, channel ? channel->m_name : nullptr);
-    lua_pushnumber(L, channel ? channel->m_instanceID : 0);
+    lua_pushnumber(L, channel ? channel->channelNumber : 0);
+    lua_pushstring(L, channel ? channel->name : nullptr);
+    lua_pushnumber(L, channel ? channel->instanceID : 0);
     return 3;
 }
 
@@ -1274,7 +1274,7 @@ static int32_t Script_GetChannelDisplayInfo(lua_State* L) {
         lua_pushstring(L, name ? name : "");
         lua_pushnil(L);
         lua_pushnil(L);
-        lua_pushnumber(L, CGChat::s_channels.m_data[display->m_channelIndex].m_channelNumber);
+        lua_pushnumber(L, CGChat::s_channels.m_data[display->m_channelIndex].channelNumber);
 
         if (display->m_count) {
             lua_pushnumber(L, display->m_count);
@@ -1426,7 +1426,7 @@ static int32_t Script_GetChannelRosterInfo(lua_State* L) {
     }
 
     WOWGUID none = WOWGUID();
-    NameCache* record = g_nameDBCache.GetRecord(user->m_guid.m_guid, none, nullptr, nullptr, false);
+    NameCache* record = g_nameDBCache.GetRecord(user->guid.m_guid, none, nullptr, nullptr, false);
 
     if (record && record->m_name[0]) {
         lua_pushstring(L, record->m_name);
@@ -1434,31 +1434,31 @@ static int32_t Script_GetChannelRosterInfo(lua_State* L) {
         lua_pushstring(L, FrameScript_GetText("UNKNOWN", -1, GENDER_NOT_APPLICABLE));
     }
 
-    if (user->m_flags & CGChat::CHANNEL_MEMBER_FLAGS::OWNER) {
+    if (user->flags & CGChat::CHANNEL_MEMBER_FLAGS::OWNER) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
     }
 
-    if (user->m_flags & CGChat::CHANNEL_MEMBER_FLAGS::MODERATOR) {
+    if (user->flags & CGChat::CHANNEL_MEMBER_FLAGS::MODERATOR) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
     }
 
-    if (user->m_flags & PENDINGUSERLIST::VOICE_FLAGS::VOICE_MUTED_OR_SQUELCHED) {
+    if (user->flags & PENDINGUSERLIST::VOICE_FLAGS::VOICE_MUTED_OR_SQUELCHED) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
     }
 
-    if (user->m_flags & PENDINGUSERLIST::VOICE_FLAGS::VOICE_SESSION_MEMBER) {
+    if (user->flags & PENDINGUSERLIST::VOICE_FLAGS::VOICE_SESSION_MEMBER) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
     }
 
-    if (user->m_flags & PENDINGUSERLIST::VOICE_FLAGS::VOICE_MEMBER_STATUS) {
+    if (user->flags & PENDINGUSERLIST::VOICE_FLAGS::VOICE_MEMBER_STATUS) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -1893,11 +1893,11 @@ static int32_t Script_IsSilenced(lua_State* L) {
 
     if (guid) {
         for (uint32_t i = 0; i < s_pendingUsers.Count(); i++) {
-            if (s_pendingUsers.m_data[i].m_guid != guid) {
+            if (s_pendingUsers.m_data[i].guid != guid) {
                 continue;
             }
 
-            if (!(s_pendingUsers.m_data[i].m_flags & PENDINGUSERLIST::VOICE_FLAGS::VOICE_UNSQUELCHED)) {
+            if (!(s_pendingUsers.m_data[i].flags & PENDINGUSERLIST::VOICE_FLAGS::VOICE_UNSQUELCHED)) {
                 lua_pushnumber(L, 1.0);
                 return 1;
             }

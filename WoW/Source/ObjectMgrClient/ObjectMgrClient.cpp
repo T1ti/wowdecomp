@@ -77,15 +77,15 @@ uint32_t s_objTotalSize[NUM_CLIENT_OBJECT_TYPES] = {
 // OFFSET: 0x004D5850
 static CMirrorHandler* AssignMirrorHandler(TSList<CMirrorHandler, TSGetLink<CMirrorHandler> >* list, uint32_t fieldByteOffset, uint32_t mirrorByteOffset, uint32_t fieldByteSize, MIRRORHANDLERFUNC function, void* param, HANDLER_PRIORITY priority, int32_t alwaysFire) {
     CMirrorHandler* handler = list->NewNode(TSLIST_LINK_BEFORE, 0, 0);
-    handler->m_fieldByteOffset = fieldByteOffset;
-    handler->m_mirrorByteOffset = mirrorByteOffset;
-    handler->m_fieldByteSize = fieldByteSize;
+    handler->fieldByteOffset = fieldByteOffset;
+    handler->mirrorByteOffset = mirrorByteOffset;
+    handler->fieldByteSize = fieldByteSize;
     handler->handler = function;
-    handler->m_functionParam = param;
-    handler->m_linkPositionSelector = priority;
-    handler->m_dispatching = 0;
-    handler->m_deletePending = 0;
-    handler->m_alwaysFire = alwaysFire != 0;
+    handler->functionParam = param;
+    handler->linkPositionSelector = priority;
+    handler->dispatching = 0;
+    handler->deletePending = 0;
+    handler->alwaysFire = alwaysFire != 0;
     return handler;
 }
 
@@ -165,9 +165,9 @@ static uint32_t TypeDescriptorToMirrorOffset(OBJECT_TYPE_ID typeId, uint32_t dat
 // OFFSET: 0x004D5900
 static void UnassignMirrorHandler(TSList<CMirrorHandler, TSGetLink<CMirrorHandler> >* list, MIRRORHANDLERFUNC function, void* param) {
     for (CMirrorHandler* handler = list->Head(); handler; handler = list->Next(handler)) {
-        if (handler->handler == function && handler->m_functionParam == param) {
-            if (handler->m_dispatching) {
-                handler->m_deletePending = 1;
+        if (handler->handler == function && handler->functionParam == param) {
+            if (handler->dispatching) {
+                handler->deletePending = 1;
             } else {
                 list->DeleteNode(handler);
             }
@@ -809,13 +809,13 @@ static void SetupObjectStorage(CGObject_C* object, OBJECT_TYPE_ID typeId, WOWGUI
 
 // VERIFY: 550dec9c manual
 // OFFSET: 0x004D4850
-static void ExpirePendingHandlers(TSExplicitList<CMirrorHandler, offsetof(CMirrorHandler, m_link2)>* pending) {
+static void ExpirePendingHandlers(TSExplicitList<CMirrorHandler, offsetof(CMirrorHandler, link2)>* pending) {
     CMirrorHandler* handler = pending->Head();
 
     while (handler) {
         CMirrorHandler* next = pending->Next(handler);
 
-        if (handler->m_count-- == 1) {
+        if (handler->count-- == 1) {
             pending->Link(handler)->Unlink();
         }
 
@@ -901,27 +901,27 @@ void ClntObjMgrInitializeShared() {
 
 // VERIFY: 6d6f17bf manual
 // OFFSET: 0x004D5150
-static void CallMirrorFunctions(TSExplicitList<CMirrorHandler, offsetof(CMirrorHandler, m_link2)>* pending, WOWGUID guid, CGObject_C* object, OBJECT_TYPE_ID typeId) {
+static void CallMirrorFunctions(TSExplicitList<CMirrorHandler, offsetof(CMirrorHandler, link2)>* pending, WOWGUID guid, CGObject_C* object, OBJECT_TYPE_ID typeId) {
     CMirrorHandler* mirror = pending->Head();
 
     while (mirror) {
-        mirror->m_dispatching = 1;
-        mirror->m_count = 1;
+        mirror->dispatching = 1;
+        mirror->count = 1;
 
-        const void* oldValue = static_cast<uint8_t*>(object->m_objMirror) + mirror->m_mirrorByteOffset;
+        const void* oldValue = static_cast<uint8_t*>(object->m_objMirror) + mirror->mirrorByteOffset;
 
-        if (mirror->m_alwaysFire || memcmp(reinterpret_cast<uint8_t*>(object->m_obj) + mirror->m_fieldByteOffset, oldValue, mirror->m_fieldByteSize)) {
+        if (mirror->alwaysFire || memcmp(reinterpret_cast<uint8_t*>(object->m_obj) + mirror->fieldByteOffset, oldValue, mirror->fieldByteSize)) {
             STORM_ASSERT(mirror->handler);
-            mirror->handler(guid, mirror->m_fieldByteOffset - GetObjectTypeFieldByteOffset(typeId), mirror->m_fieldByteSize, oldValue, mirror->m_functionParam);
+            mirror->handler(guid, mirror->fieldByteOffset - GetObjectTypeFieldByteOffset(typeId), mirror->fieldByteSize, oldValue, mirror->functionParam);
         }
 
         CMirrorHandler* current = mirror;
         mirror = pending->Next(mirror);
 
-        if (current->m_deletePending) {
+        if (current->deletePending) {
             delete current;
         } else {
-            current->m_dispatching = 0;
+            current->dispatching = 0;
         }
     }
 }
@@ -934,14 +934,14 @@ static void CopyMirrorFields(TSList<CMirrorHandler, TSGetLink<CMirrorHandler> >*
     int32_t local = obj->m_obj->m_guid == ClntObjMgrGetActivePlayer();
 
     for (CMirrorHandler* handler = list->Head(); handler; handler = handler->m_link.Next()) {
-        uint32_t mirrorOffset = ObjDescriptorToMirrorOffset(obj->m_typeId, local, handler->m_fieldByteOffset, handler->m_fieldByteSize);
-        memcpy(static_cast<uint8_t*>(obj->m_objMirror) + mirrorOffset, reinterpret_cast<uint8_t*>(obj->m_obj) + handler->m_fieldByteOffset, handler->m_fieldByteSize);
+        uint32_t mirrorOffset = ObjDescriptorToMirrorOffset(obj->m_typeId, local, handler->fieldByteOffset, handler->fieldByteSize);
+        memcpy(static_cast<uint8_t*>(obj->m_objMirror) + mirrorOffset, reinterpret_cast<uint8_t*>(obj->m_obj) + handler->fieldByteOffset, handler->fieldByteSize);
     }
 }
 
 // VERIFY: 199f0f4a manual
 // OFFSET: 0x004D5350
-static int32_t LinkPendingNodes(TSExplicitList<CMirrorHandler, offsetof(CMirrorHandler, m_link2)>* handlerList, TSList<CMirrorHandler, TSGetLink<CMirrorHandler> >* list) {
+static int32_t LinkPendingNodes(TSExplicitList<CMirrorHandler, offsetof(CMirrorHandler, link2)>* handlerList, TSList<CMirrorHandler, TSGetLink<CMirrorHandler> >* list) {
     STORM_ASSERT(handlerList);
 
     if (!list || !list->Head()) {
@@ -949,9 +949,9 @@ static int32_t LinkPendingNodes(TSExplicitList<CMirrorHandler, offsetof(CMirrorH
     }
 
     for (CMirrorHandler* handler = list->Head(); handler; handler = handler->m_link.Next()) {
-        uint32_t misalign = handler->m_fieldByteOffset & 3;
-        handlerList->LinkNode(handler, (handler->m_linkPositionSelector != HANDLER_PRIORITY_HIGH) + 1, nullptr);
-        handler->m_count = (handler->m_fieldByteSize + misalign + 3) >> 2;
+        uint32_t misalign = handler->fieldByteOffset & 3;
+        handlerList->LinkNode(handler, (handler->linkPositionSelector != HANDLER_PRIORITY_HIGH) + 1, nullptr);
+        handler->count = (handler->fieldByteSize + misalign + 3) >> 2;
     }
 
     return 1;
@@ -973,7 +973,7 @@ static int32_t FillInPartialObjectData(CGObject_C* obj, WOWGUID guid, CDataStore
     OBJECT_TYPE_ID typeId = ID_OBJECT;
     uint32_t typeBase = 0;
     uint32_t numBlocks = GetNumDwordBlocks(obj->m_obj->m_type, guid);
-    TSExplicitList<CMirrorHandler, offsetof(CMirrorHandler, m_link2)> pending;
+    TSExplicitList<CMirrorHandler, offsetof(CMirrorHandler, link2)> pending;
 
     for (uint32_t i = 0; i < numBlocks; i++) {
         if (i >= s_objDwordCount[typeId]) {
@@ -1038,7 +1038,7 @@ static int32_t CallMirrorHandlers(CDataStore* msg, bool postInit, WOWGUID guid) 
     OBJECT_TYPE_ID typeId = ID_OBJECT;
     uint32_t typeBase = 0;
     uint32_t numBlocks = GetNumDwordBlocks(object->m_obj->m_type, guid);
-    TSExplicitList<CMirrorHandler, offsetof(CMirrorHandler, m_link2)> pending;
+    TSExplicitList<CMirrorHandler, offsetof(CMirrorHandler, link2)> pending;
 
     for (uint32_t i = 0; i < numBlocks; i++) {
         if (i >= s_objDwordCount[typeId]) {
@@ -1394,7 +1394,7 @@ static int32_t CreateObject(CDataStore* msg, uint32_t time) {
         return 0;
     }
 
-    if (create.m_updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_SELF) {
+    if (create.updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_SELF) {
         s_curMgr->m_playerGuid = guid;
     }
 
@@ -1774,7 +1774,7 @@ static int32_t Packet_SMSG_DESTROY_OBJECT(void* param, NETMESSAGE msgId, uint32_
         return 1;
     }
 
-    if (death && (object->m_obj->m_type & TYPE_UNIT) && static_cast<CGUnit_C*>(object)->m_unit->m_unitFieldHealth > 0) {
+    if (death && (object->m_obj->m_type & TYPE_UNIT) && static_cast<CGUnit_C*>(object)->m_unit->unitFieldHealth > 0) {
         static_cast<CGUnit_C*>(object)->OnDeath();
     }
 

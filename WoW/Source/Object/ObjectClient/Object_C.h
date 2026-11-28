@@ -182,8 +182,8 @@ class CGObject_C : public CGObject, public TSHashObject<CGObject_C, CHashKeyGUID
 
     struct InteractIcon {
         /* 0000 */ CM2Model* model;
-        /* 0004 */ float m_scale;
-        /* 0008 */ const char* m_fileName;
+        /* 0004 */ float scale;
+        /* 0008 */ const char* fileName;
     };
 
     static InteractIcon s_interactIconModelInfo[INTERACTICON_NUMITEMS];

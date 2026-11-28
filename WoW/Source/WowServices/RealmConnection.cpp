@@ -45,38 +45,38 @@ int32_t RealmConnection::HandleCharEnum(uint32_t msgId, uint32_t time, CDataStor
     for (uint8_t i = 0; i < count; i++) {
         CHARACTER_INFO* info = &this->m_characterList.m_data[i];
 
-        msg->Get(info->m_guid.m_guid);
-        msg->GetString(info->m_name, sizeof(info->m_name));
-        msg->Get(info->m_raceID);
-        msg->Get(info->m_classID);
-        msg->Get(info->m_sexID);
-        msg->Get(info->m_skinColorID);
-        msg->Get(info->m_faceID);
-        msg->Get(info->m_hairStyleID);
-        msg->Get(info->m_hairColorID);
-        msg->Get(info->m_facialHairStyleID);
-        msg->Get(info->m_experienceLevel);
-        msg->Get(info->m_zoneID);
-        msg->Get(info->m_mapID);
-        msg->Get(info->m_position.x);
-        msg->Get(info->m_position.y);
-        msg->Get(info->m_position.z);
-        msg->Get(info->m_guildID);
-        msg->Get(info->m_flags);
-        msg->Get(info->m_customizeFlags);
-        msg->Get(info->m_firstLogin);
-        msg->Get(info->m_petDisplayInfoID);
-        msg->Get(info->m_petExperienceLevel);
-        msg->Get(info->m_petCreatureFamilyID);
+        msg->Get(info->guid.m_guid);
+        msg->GetString(info->name, sizeof(info->name));
+        msg->Get(info->raceID);
+        msg->Get(info->classID);
+        msg->Get(info->sexID);
+        msg->Get(info->skinColorID);
+        msg->Get(info->faceID);
+        msg->Get(info->hairStyleID);
+        msg->Get(info->hairColorID);
+        msg->Get(info->facialHairStyleID);
+        msg->Get(info->experienceLevel);
+        msg->Get(info->zoneID);
+        msg->Get(info->mapID);
+        msg->Get(info->position.x);
+        msg->Get(info->position.y);
+        msg->Get(info->position.z);
+        msg->Get(info->guildID);
+        msg->Get(info->flags);
+        msg->Get(info->customizeFlags);
+        msg->Get(info->firstLogin);
+        msg->Get(info->petDisplayInfoID);
+        msg->Get(info->petExperienceLevel);
+        msg->Get(info->petCreatureFamilyID);
 
         for (int32_t j = 0; j < CHARACTER_INFO::INVENTORY_DISPLAY_SLOT_COUNT; j++) {
-            msg->Get(info->m_inventoryItemDisplayID[j]);
+            msg->Get(info->inventoryItemDisplayID[j]);
 
             uint8_t inventoryType;
             msg->Get(inventoryType);
-            info->m_inventoryItemType[j] = inventoryType;
+            info->inventoryItemType[j] = inventoryType;
 
-            msg->Get(info->m_inventoryItemVisualID[j]);
+            msg->Get(info->inventoryItemVisualID[j]);
         }
     }
 

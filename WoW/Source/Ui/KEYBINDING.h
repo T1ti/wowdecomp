@@ -23,8 +23,8 @@ class KEYBINDING : public TSHashObject<KEYBINDING, HASHKEY_STRI> {
         DEFAULT = 0x1,
     };
 
-    /* 0018 */ uint32_t m_flags; // FLAGS
-    /* 001C */ KEYBINDINGDATA m_data [4];
+    /* 0018 */ uint32_t flags; // FLAGS
+    /* 001C */ KEYBINDINGDATA data [4];
 
     KEYBINDING();
     KEYBINDING& operator=(const KEYBINDING& source);

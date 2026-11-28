@@ -17,13 +17,13 @@ uint32_t STORMAPI WowConnectionNet::NetworkThreadProc(void* param) {
 // OFFSET: 0x00469300
 uint32_t STORMAPI WowConnectionNet::WorkerThreadProc(void* param) {
     WowConnectionNet::WORKER* worker = static_cast<WowConnectionNet::WORKER*>(param);
-    worker->m_owner->RunWorker(worker->m_index);
+    worker->owner->RunWorker(worker->index);
 
     return 0;
 }
 
 // INLINED
-WowConnectionNet::WORKER::WORKER() : m_event(0, 0) {
+WowConnectionNet::WORKER::WORKER() : event(0, 0) {
 }
 
 // VERIFY: 87918bed manual
@@ -34,21 +34,21 @@ void WowConnectionNet::Start() {
 
     for (; static_cast<int32_t>(i) < this->m_numWorkers; i++) {
         WowConnectionNet::WORKER& worker = this->m_workers[i];
-        worker.m_index = i;
+        worker.index = i;
         worker.serviceConn = nullptr;
-        worker.m_quit = false;
-        worker.m_owner = this;
-        worker.m_lastTime = OsGetAsyncTimeMs();
+        worker.quit = false;
+        worker.owner = this;
+        worker.lastTime = OsGetAsyncTimeMs();
         SStrPrintf(name, sizeof(name), "NetThread %d", i);
-        SThread::Create(WorkerThreadProc, &worker, worker.m_thread, name, 0);
+        SThread::Create(WorkerThreadProc, &worker, worker.thread, name, 0);
     }
 
     for (; i < sizeof(this->m_workers) / sizeof(this->m_workers[0]); i++) {
         WowConnectionNet::WORKER& worker = this->m_workers[i];
-        worker.m_index = 0;
+        worker.index = 0;
         worker.serviceConn = nullptr;
-        worker.m_quit = true;
-        worker.m_owner = this;
+        worker.quit = true;
+        worker.owner = this;
     }
 
     SStrPrintf(name, sizeof(name), "Network");
@@ -100,10 +100,10 @@ void WowConnectionNet::RunWorker(int32_t id) {
 
     while (true) {
         do {
-            worker.m_lastTime = OsGetAsyncTimeMs();
-        } while (worker.m_event.Wait(1000));
+            worker.lastTime = OsGetAsyncTimeMs();
+        } while (worker.event.Wait(1000));
 
-        if (worker.m_quit) {
+        if (worker.quit) {
             break;
         }
 
@@ -113,11 +113,11 @@ void WowConnectionNet::RunWorker(int32_t id) {
         this->Service(worker.serviceConn, serviceFlags);
         STORM_ASSERT(m_workers[id].serviceConn->m_serviceCount == 1);
 
-        worker.m_lock.Enter();
+        worker.lock.Enter();
         InterlockedExchangeAdd(reinterpret_cast<volatile LONG*>(&worker.serviceConn->m_serviceCount), -1);
         worker.serviceConn->Release();
         worker.serviceConn = nullptr;
-        worker.m_lock.Leave();
+        worker.lock.Leave();
 
         this->m_workerSemaphore.Signal(1);
         this->PlatformWorkerReady();
@@ -139,17 +139,17 @@ void WowConnectionNet::SignalWorker(WowConnection* conn, uint32_t flags) {
     int32_t i = 0;
     for (; i < this->m_numWorkers; i++) {
         WowConnectionNet::WORKER& worker = this->m_workers[i];
-        worker.m_lock.Enter();
+        worker.lock.Enter();
 
         if (!worker.serviceConn) {
             worker.serviceConn = conn;
-            worker.m_lock.Leave();
-            worker.m_event.Set();
+            worker.lock.Leave();
+            worker.event.Set();
             return;
         }
 
         STORM_ASSERT(m_workers[i].serviceConn != conn);
-        worker.m_lock.Leave();
+        worker.lock.Leave();
     }
 
     STORM_ASSERT(i < m_numWorkers);
@@ -218,11 +218,11 @@ void WowConnectionNet::Stop() {
 
     for (int32_t i = 0; i < this->m_numWorkers; i++) {
         WowConnectionNet::WORKER& worker = this->m_workers[i];
-        worker.m_quit = true;
-        worker.m_event.Set();
+        worker.quit = true;
+        worker.event.Set();
         this->m_serviceSemaphore.Signal(1);
 
-        if (worker.m_thread.Wait(10000)) {
+        if (worker.thread.Wait(10000)) {
             ConsolePrintf("Network thread %d did not exit normally", i);
         } else if (worker.serviceConn) {
             InterlockedExchangeAdd(reinterpret_cast<volatile LONG*>(&worker.serviceConn->m_serviceCount), -1);

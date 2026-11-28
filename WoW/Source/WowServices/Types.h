@@ -148,16 +148,16 @@ enum WOW_CONN_STATE {
 };
 
 struct CHARACTER_CREATE_INFO {
-    /* 0000 */ char m_name [48];
-    /* 0030 */ uint8_t m_raceID;
-    /* 0031 */ uint8_t m_classID;
-    /* 0032 */ uint8_t m_sexID;
-    /* 0033 */ uint8_t m_skinID;
-    /* 0034 */ uint8_t m_faceID;
-    /* 0035 */ uint8_t m_hairStyleID;
-    /* 0036 */ uint8_t m_hairColorID;
-    /* 0037 */ uint8_t m_facialHairStyleID;
-    /* 0038 */ uint8_t m_outfitID;
+    /* 0000 */ char name [48];
+    /* 0030 */ uint8_t raceID;
+    /* 0031 */ uint8_t classID;
+    /* 0032 */ uint8_t sexID;
+    /* 0033 */ uint8_t skinID;
+    /* 0034 */ uint8_t faceID;
+    /* 0035 */ uint8_t hairStyleID;
+    /* 0036 */ uint8_t hairColorID;
+    /* 0037 */ uint8_t facialHairStyleID;
+    /* 0038 */ uint8_t outfitID;
 };
 
 // Account flags from the legacy (Grunt) and Battle.net logon; raw protocol words stay unchanged.
@@ -195,26 +195,26 @@ enum REALM_OTHER_FLAGS : uint8_t {
 };
 
 struct REALM_INFO {
-    /* 0000 */ uint32_t m_id;
-    /* 0004 */ uint8_t m_type;
-    /* 0005 */ uint8_t m_flags; // REALM_FLAGS
-    /* 0006 */ char m_realmName [256];
-    /* 0106 */ char m_realmAddress [32];
+    /* 0000 */ uint32_t id;
+    /* 0004 */ uint8_t type;
+    /* 0005 */ uint8_t flags; // REALM_FLAGS
+    /* 0006 */ char realmName [256];
+    /* 0106 */ char realmAddress [32];
     /* 0126 */ uint8_t unused_0126[2];
-    /* 0128 */ float m_population;
-    /* 012C */ uint8_t m_numCharacters;
-    /* 012D */ uint8_t m_category;
+    /* 0128 */ float population;
+    /* 012C */ uint8_t numCharacters;
+    /* 012D */ uint8_t category;
     /* 012E */ uint8_t unused_012E;
     /* 012F */ uint8_t unused_012F;
-    /* 0130 */ uint32_t m_regionId;
-    /* 0134 */ uint32_t m_battlegroupId;
-    /* 0138 */ uint32_t m_realmId;
-    /* 013C */ uint32_t m_build;
-    /* 0140 */ uint8_t m_otherFlags; // REALM_OTHER_FLAGS
-    /* 0141 */ uint8_t m_versionMajor;
-    /* 0142 */ uint8_t m_versionMinor;
-    /* 0143 */ uint8_t m_versionRevision;
-    /* 0144 */ uint16_t m_versionBuild;
+    /* 0130 */ uint32_t regionId;
+    /* 0134 */ uint32_t battlegroupId;
+    /* 0138 */ uint32_t realmId;
+    /* 013C */ uint32_t build;
+    /* 0140 */ uint8_t otherFlags; // REALM_OTHER_FLAGS
+    /* 0141 */ uint8_t versionMajor;
+    /* 0142 */ uint8_t versionMinor;
+    /* 0143 */ uint8_t versionRevision;
+    /* 0144 */ uint16_t versionBuild;
     /* 0146 */ uint8_t unused_0146[2];
 };
 

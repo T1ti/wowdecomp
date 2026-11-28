@@ -232,7 +232,7 @@ static int32_t GetObjectHitTestType(CGObject_C* object) {
         case HEIR_TYPE_PLAYER: {
             CGUnit_C* unit = static_cast<CGUnit_C*>(object);
 
-            if (unit->m_unit->m_unitFieldHealth > 0) {
+            if (unit->m_unit->unitFieldHealth > 0) {
                 return HIT_PRIORITY_ALIVE;
             }
 
@@ -284,14 +284,14 @@ static void AddModelToHitTest(CM2Model* model, uint32_t group, void* owner, uint
 void CGWorldFrame::AddObjectToHitTestList(CModelRecord* record, uint32_t flags) {
     uint32_t group;
 
-    if (record->m_guid == this->m_hitGuid) {
+    if (record->guid == this->m_hitGuid) {
         group = HIT_PRIORITY_CURRENT;
     } else {
-        group = GetObjectHitTestType(record->m_object);
+        group = GetObjectHitTestType(record->object);
     }
 
-    record->m_object = nullptr;
-    AddModelToHitTest(record->m_model, group, record, (flags & HIT_TEST_UNKNOWN_8000000) ? CM2Model::HIT_TEST_UNKNOWN_4 : CM2Model::HIT_TEST_RENDER);
+    record->object = nullptr;
+    AddModelToHitTest(record->model, group, record, (flags & HIT_TEST_UNKNOWN_8000000) ? CM2Model::HIT_TEST_UNKNOWN_4 : CM2Model::HIT_TEST_RENDER);
 }
 
 // VERIFY: 611dc17c manual
@@ -335,14 +335,14 @@ void CGWorldFrame::OnLayerTrackTerrain(const HITTESTRESULT& result) {
 
     s_spellShadowPos = result.m_point;
     CTerrainClickEvent evt;
-    evt.m_point = s_spellShadowPos;
-    evt.m_guid = WOWGUID();
+    evt.point = s_spellShadowPos;
+    evt.guid = WOWGUID();
 
     if (result.m_guid.IsMOTransport()) {
         CGObject_C* transport = ClntObjMgrObjectPtr(result.m_guid, TYPE_OBJECT, __FILE__, __LINE__);
 
         if (transport) {
-            evt.m_guid = result.m_guid;
+            evt.guid = result.m_guid;
             s_spellShadowPos *= transport->GetMatrix();
         }
     }
@@ -514,7 +514,7 @@ BOOL CGWorldFrame::IsUnitLegalSelection(CGUnit_C* unit, uint32_t flags) {
         uint32_t friends = flags & HIT_TEST_FRIENDS;
 
         if (friends && !player->CanAssist(unit, false)) {
-            return (flags & HIT_TEST_POSSESSED_FRIENDS) && unit->m_unit->m_unitFieldCharmedby && player->CanAttack(unit);
+            return (flags & HIT_TEST_POSSESSED_FRIENDS) && unit->m_unit->unitFieldCharmedby && player->CanAttack(unit);
         }
 
         if (!((flags & HIT_TEST_PARTY) && player->IsInMyPartyOrRaid(unit)) && !((flags & HIT_TEST_RAID) && player->IsInMyParty(unit)) && !(friends && player->CanAssist(unit, false)) && !((flags & HIT_TEST_ENEMIES) && player->CanAttack(unit))) {
@@ -523,7 +523,7 @@ BOOL CGWorldFrame::IsUnitLegalSelection(CGUnit_C* unit, uint32_t flags) {
     }
 
     if (flags & HIT_TEST_LIFE_STATE_MASK) {
-        if (unit->m_unit->m_unitFieldHealth > 0 ? !(flags & HIT_TEST_LIVE) : !(flags & HIT_TEST_DEAD)) {
+        if (unit->m_unit->unitFieldHealth > 0 ? !(flags & HIT_TEST_LIVE) : !(flags & HIT_TEST_DEAD)) {
             return 0;
         }
     }
@@ -536,7 +536,7 @@ BOOL CGWorldFrame::IsUnitLegalSelection(CGUnit_C* unit, uint32_t flags) {
         return 1;
     }
 
-    bool restricted = unit->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC;
+    bool restricted = unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC;
 
     if (restricted) {
         SpellRec spell;
@@ -684,7 +684,7 @@ void __stdcall CGWorldFrame::CursorTrackUnit(CGUnit_C* unit) {
     if (((player->m_combatModeFlags & CGPlayer_C::COMBAT_MODE_FLAGS::COMBAT_MODE_FAR_SIGHT) && player->GetTransportGUID() != player->GetFarSightGuid()) || !player->VehicleAllowsInteraction()) {
         CGUnit_C* possessed = player->GetPossessedUnit();
 
-        if (unit->m_unit->m_unitFieldHealth > 0 && possessed && possessed->CanAttackNow(unit)) {
+        if (unit->m_unit->unitFieldHealth > 0 && possessed && possessed->CanAttackNow(unit)) {
             CursorSetMode(ATTACK_CURSOR);
         } else {
             CursorResetMode();
@@ -695,8 +695,8 @@ void __stdcall CGWorldFrame::CursorTrackUnit(CGUnit_C* unit) {
 
     float distance = player->GetDistanceToPos(unit->GetPosition());
 
-    if (player->CanInteractNow(unit) && unit->m_unit->m_unitNpcFlags) {
-        float reach = unit->m_unit->m_unitFieldCombatreach + NPC_INTERACT_DISTANCE;
+    if (player->CanInteractNow(unit) && unit->m_unit->unitNpcFlags) {
+        float reach = unit->m_unit->unitFieldCombatreach + NPC_INTERACT_DISTANCE;
         int32_t unable = reach * reach < distance;
         int32_t mode = unit->GetCursorOverride(unable);
 
@@ -712,7 +712,7 @@ void __stdcall CGWorldFrame::CursorTrackUnit(CGUnit_C* unit) {
             return;
         }
 
-        uint32_t npcFlags = unit->m_unit->m_unitNpcFlags;
+        uint32_t npcFlags = unit->m_unit->unitNpcFlags;
 
         if (npcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_REPAIR) {
             CursorSetMode(unable ? REPAIRNPC_ERROR_CURSOR : REPAIRNPC_CURSOR);
@@ -757,7 +757,7 @@ void __stdcall CGWorldFrame::CursorTrackUnit(CGUnit_C* unit) {
         return;
     }
 
-    if ((unit->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) && CGSpellBook::GetSkinningSpell(unit) && !((unit->m_obj->m_type & TYPE_PLAYER) && player->CanAssist(unit, false))) {
+    if ((unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) && CGSpellBook::GetSkinningSpell(unit) && !((unit->m_obj->m_type & TYPE_PLAYER) && player->CanAssist(unit, false))) {
         float minRange;
         float maxRange;
         Spell_C::GetSpellRange(player, CGSpellBook::GetSkinningSpell(unit), &minRange, &maxRange, unit);
@@ -795,7 +795,7 @@ void __stdcall CGWorldFrame::CursorTrackUnit(CGUnit_C* unit) {
         }
     }
 
-    if (!player->CanAttackNow(unit) || (player->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PACIFIED) || !CGGameUI::m_hasControl) {
+    if (!player->CanAttackNow(unit) || (player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PACIFIED) || !CGGameUI::m_hasControl) {
         CursorResetMode();
         return;
     }
@@ -993,9 +993,9 @@ void CGWorldFrame::UpdateScreenEffectParams() {
 // OFFSET: 0x004F9310
 void CGWorldFrame::MoveToFreeList(TSList<CModelRecord, TSGetLink<CModelRecord> >* list) {
     for (CModelRecord* record = list->Head(); record; record = list->Next(record)) {
-        if (record->m_model) {
-            record->m_model->Release();
-            record->m_model = nullptr;
+        if (record->model) {
+            record->model->Release();
+            record->model = nullptr;
         }
     }
 
@@ -1016,7 +1016,7 @@ bool CGWorldFrame::HitTestModelList(const C3Vector& start, const C3Vector& end) 
     World::s_m2Scene->BeginHitTest();
 
     for (CModelRecord* record = this->m_modelList.Head(); record; record = this->m_modelList.Next(record)) {
-        AddModelToHitTest(record->m_model, HIT_PRIORITY_NONE, record, CM2Model::HIT_TEST_RENDER);
+        AddModelToHitTest(record->model, HIT_PRIORITY_NONE, record, CM2Model::HIT_TEST_RENDER);
     }
 
     float t = 1.0f;
@@ -1042,10 +1042,10 @@ uint64_t CGWorldFrame::FindClosestModel(const C3Vector& start, const C3Vector& e
 
     for (CModelRecord* record = this->m_modelList.Head(); record;) {
         CModelRecord* next = this->m_modelList.Next(record);
-        CGObject_C* object = ClntObjMgrObjectPtr(record->m_guid, TYPE_OBJECT, __FILE__, __LINE__);
+        CGObject_C* object = ClntObjMgrObjectPtr(record->guid, TYPE_OBJECT, __FILE__, __LINE__);
 
         if (object && this->IsLegalSelection(object, flags) && (object->CanHighlight() || allowsTerrain)) {
-            record->m_object = object;
+            record->object = object;
 
             if ((object->m_obj->m_type & TYPE_UNIT) && static_cast<CGUnit_C*>(object)->IsLowPrioritySelection(time)) {
                 lowPriority.LinkToTail(record);
@@ -1079,9 +1079,9 @@ uint64_t CGWorldFrame::FindClosestModel(const C3Vector& start, const C3Vector& e
 
     C3Vector delta = viewEnd - viewStart;
     float hitDistance = sqrt(delta.SquaredMag()) * t;
-    hit->m_distance = hitDistance;
+    hit->distance = hitDistance;
     *distance = hitDistance;
-    return hit->m_guid.m_guid;
+    return hit->guid.m_guid;
 }
 
 // VERIFY: d0d131d0 manual
@@ -1440,7 +1440,7 @@ void CGWorldFrame::UpdateScreenEffect() {
             }
         }
 
-        if ((player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST) && CGBattlefieldInfo::m_instanceType != MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_ARENA_BATTLEFIELD) {
+        if ((player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST) && CGBattlefieldInfo::m_instanceType != MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_ARENA_BATTLEFIELD) {
             CGWorldFrame::SetScreenEffect(SCREEN_EFFECT_ID_GHOST);
             return;
         }
@@ -1631,7 +1631,7 @@ void CGWorldFrame::UpdateDayNight(float deltaSec) {
         info->playerPos = player->GetPosition();
     }
 
-    if (player && (player->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+    if (player && (player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
         info->timeOfDay = 0;
         info->dayProgression = 0.5f;
         info->day = 0.0f;
@@ -1689,9 +1689,9 @@ void CGWorldFrame::UpdateObject(CGObject_C* object, uint32_t flags) {
         }
 
         CM2Model* recordModel = object->GetObjectModel();
-        record->m_model = recordModel;
+        record->model = recordModel;
         recordModel->m_refCount++;
-        record->m_guid = object->m_obj->m_guid;
+        record->guid = object->m_obj->m_guid;
     }
 
     uint32_t bit = visible & 1;
@@ -2208,8 +2208,8 @@ void CGWorldFrame::OnMouseModeRelative() {
 
     if (tracked) {
         CObjectTrackEvent evt;
-        evt.m_guid = WOWGUID();
-        evt.m_prevGuid = tracked;
+        evt.guid = WOWGUID();
+        evt.prevGuid = tracked;
         CGGameUI::HandleSpriteTrack(evt);
         this->m_trackedGuid = WOWGUID();
     }
@@ -2220,11 +2220,11 @@ void CGWorldFrame::OnMouseModeRelative() {
 void CGWorldFrame::PerformDefaultAction(MOUSEBUTTON button) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || player->m_unit->m_unitFieldCharmedby) {
+    if (!player || player->m_unit->unitFieldCharmedby) {
         CWorldClickEvent evt;
-        evt.m_segment.start = C3Vector(0.0f, 0.0f, 0.0f);
-        evt.m_button = button;
-        evt.m_segment.end = C3Vector(0.0f, 0.0f, 0.0f);
+        evt.segment.start = C3Vector(0.0f, 0.0f, 0.0f);
+        evt.button = button;
+        evt.segment.end = C3Vector(0.0f, 0.0f, 0.0f);
         CGGameUI::HandleWorldClick(evt);
         return;
     }
@@ -2244,9 +2244,9 @@ void CGWorldFrame::PerformDefaultAction(MOUSEBUTTON button) {
     switch (this->m_defaultActionHitKind) {
         case HIT_NONE: {
             CWorldClickEvent evt;
-            evt.m_segment.start = this->m_defaultActionHit.m_segment.start;
-            evt.m_segment.end = this->m_defaultActionHit.m_segment.end;
-            evt.m_button = button;
+            evt.segment.start = this->m_defaultActionHit.m_segment.start;
+            evt.segment.end = this->m_defaultActionHit.m_segment.end;
+            evt.button = button;
             CGGameUI::HandleWorldClick(evt);
             break;
         }
@@ -2255,21 +2255,21 @@ void CGWorldFrame::PerformDefaultAction(MOUSEBUTTON button) {
         case HIT_WORLD_OBJECT: {
             CTerrainClickEvent evt;
             if (this->m_defaultActionHit.m_guid.IsMOTransport()) {
-                evt.m_guid = this->m_defaultActionHit.m_guid;
+                evt.guid = this->m_defaultActionHit.m_guid;
             } else {
-                evt.m_guid = WOWGUID();
+                evt.guid = WOWGUID();
             }
 
-            evt.m_point = this->m_defaultActionHit.m_point;
-            evt.m_button = button;
+            evt.point = this->m_defaultActionHit.m_point;
+            evt.button = button;
             CGGameUI::HandleTerrainClick(evt);
             break;
         }
 
         case HIT_OBJECT: {
             CSpriteClickEvent evt;
-            evt.m_guid = this->m_defaultActionHit.m_guid;
-            evt.m_button = button;
+            evt.guid = this->m_defaultActionHit.m_guid;
+            evt.button = button;
             CGGameUI::HandleSpriteClick(evt);
             break;
         }
@@ -2289,8 +2289,8 @@ int32_t CGWorldFrame::HandleSpriteTrack(WOWGUID guid) {
     }
 
     CObjectTrackEvent evt;
-    evt.m_guid = guid;
-    evt.m_prevGuid = tracked;
+    evt.guid = guid;
+    evt.prevGuid = tracked;
     CGGameUI::HandleSpriteTrack(evt);
     this->m_trackedGuid = guid;
     return 1;
@@ -2412,8 +2412,8 @@ void CGWorldFrame::OnLayerCursorExit(int32_t motion, BOOL releaseMouse) {
 
     if (tracked) {
         CObjectTrackEvent evt;
-        evt.m_guid = WOWGUID();
-        evt.m_prevGuid = tracked;
+        evt.guid = WOWGUID();
+        evt.prevGuid = tracked;
         CGGameUI::HandleSpriteTrack(evt);
         this->m_trackedGuid = WOWGUID();
     }

@@ -61,33 +61,33 @@ class ATTACKROUNDINFO {
     /* 0000 */ WOWGUID attacker;
     /* 0008 */ WOWGUID victim;
     // Raw uint32_t storage preserves unrecognized packet bits and mask writes.
-    /* 0010 */ uint32_t m_hitInfo;
+    /* 0010 */ uint32_t hitInfo;
 
-    /* 0014 */ int32_t m_damage;
-    /* 0018 */ int32_t m_overkill;
-    /* 001C */ uint32_t m_schoolMask [MAX_DAMAGE_TYPES];
+    /* 0014 */ int32_t damage;
+    /* 0018 */ int32_t overkill;
+    /* 001C */ uint32_t schoolMask [MAX_DAMAGE_TYPES];
     // Min/max arrays arrive only with DEBUG_DATA; these are floats in 3.3.5.
-    /* 0024 */ float m_minDamage [MAX_DAMAGE_TYPES];
-    /* 002C */ float m_maxDamage [MAX_DAMAGE_TYPES];
-    /* 0034 */ float m_subDamageFloat [MAX_DAMAGE_TYPES];
-    /* 003C */ uint32_t m_subDamageInt [MAX_DAMAGE_TYPES];
-    /* 0044 */ uint32_t m_absorbed [MAX_DAMAGE_TYPES];
-    /* 004C */ uint32_t m_resisted [MAX_DAMAGE_TYPES];
+    /* 0024 */ float minDamage [MAX_DAMAGE_TYPES];
+    /* 002C */ float maxDamage [MAX_DAMAGE_TYPES];
+    /* 0034 */ float subDamageFloat [MAX_DAMAGE_TYPES];
+    /* 003C */ uint32_t subDamageInt [MAX_DAMAGE_TYPES];
+    /* 0044 */ uint32_t absorbed [MAX_DAMAGE_TYPES];
+    /* 004C */ uint32_t resisted [MAX_DAMAGE_TYPES];
 
-    /* 0054 */ VICTIMSTATES m_victimState;
+    /* 0054 */ VICTIMSTATES victimState;
     // Always read. 0.5.3 calls this victimRoundDuration; TrinityCore calls the
     // wire slot AttackerState but leaves it zero. Its 3.3.5 meaning is unresolved.
     /* 0058 */ uint32_t unk_0058;
-    /* 005C */ uint32_t m_meleeSpellId;
-    /* 0060 */ uint32_t m_blocked;
-    /* 0064 */ uint32_t m_rageGained;
+    /* 005C */ uint32_t meleeSpellId;
+    /* 0060 */ uint32_t blocked;
+    /* 0064 */ uint32_t rageGained;
 
     // DEBUG_DATA wire order: armor, eight floats, interleaved min/max arrays,
     // sinceLastSwing. Older symbols and the producer support the named slots;
     // the individual roll/chance meanings of the eight floats remain unverified.
-    /* 0068 */ uint32_t m_armorReduction;
-    /* 006C */ float m_unknownDebugFloats [8];
-    /* 008C */ uint32_t m_sinceLastSwing;
+    /* 0068 */ uint32_t armorReduction;
+    /* 006C */ float unknownDebugFloats [8];
+    /* 008C */ uint32_t sinceLastSwing;
     // Zeroed and copied with the record; no individual packet/consumer use found.
     /* 0090 */ uint32_t unk_0090 [4];
 
@@ -98,7 +98,7 @@ class ATTACKROUNDINFO {
 
 static_assert(sizeof(ATTACKROUNDINFO) == 0xA0, "ATTACKROUNDINFO copy/embedding size");
 static_assert(alignof(ATTACKROUNDINFO) == 8, "ATTACKROUNDINFO GUID alignment");
-static_assert(offsetof(ATTACKROUNDINFO, m_hitInfo) == 0x10, "ATTACKROUNDINFO flag offset");
+static_assert(offsetof(ATTACKROUNDINFO, hitInfo) == 0x10, "ATTACKROUNDINFO flag offset");
 static_assert(offsetof(ATTACKROUNDINFO, unk_0090) == 0x90, "ATTACKROUNDINFO retained tail");
 
 void TargetAttacker(const WOWGUID& attacker);

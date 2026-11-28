@@ -170,7 +170,7 @@ static int32_t Script_SpellStopCasting(lua_State* L) {
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && player->m_unit->m_unitFieldCharmedby) {
+    if (player && player->m_unit->unitFieldCharmedby) {
         lua_pushnil(L);
         return 1;
     }

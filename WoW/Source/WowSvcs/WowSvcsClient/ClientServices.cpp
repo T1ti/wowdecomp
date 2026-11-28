@@ -738,11 +738,11 @@ int32_t SendBugOpcode(uint32_t suggestion, const char* text) {
 
             if (player) {
                 CGUnitData* unit = player->m_unit;
-                ChrRacesRec* race = g_chrRacesDB.GetRecord(unit->m_raceID);
-                ChrClassesRec* playerClass = g_chrClassesDB.GetRecord(unit->m_classID);
+                ChrRacesRec* race = g_chrRacesDB.GetRecord(unit->raceID);
+                ChrClassesRec* playerClass = g_chrClassesDB.GetRecord(unit->classId);
                 const char* className = playerClass ? playerClass->m_name : "Unknown";
                 const char* raceName = race ? race->m_name : "Unknown";
-                SStrPrintf(line, sizeof(line), "Character:\t%s (level %i %s %s %s)\n", player->GetUnitName(nullptr, 1), player->m_unit->m_unitFieldLevel, raceName, s_sexNames[player->m_unit->m_sex], className);
+                SStrPrintf(line, sizeof(line), "Character:\t%s (level %i %s %s %s)\n", player->GetUnitName(nullptr, 1), player->m_unit->unitFieldLevel, raceName, s_sexNames[player->m_unit->sex], className);
                 SStrPack(info, line, sizeof(info));
                 int32_t mapId = CGPlayer_C::GetNewContinentID();
                 MapRec* map = g_mapDB.GetRecord(mapId);
@@ -900,7 +900,7 @@ char* ClientServices::GetClientStamp() {
     }
 
     SStrCopy(s_clientStamp, account, STORM_MAX_STR);
-    const char* address = realm->m_realmAddress;
+    const char* address = realm->realmAddress;
     *reinterpret_cast<uint32_t*>(&s_clientStamp[64]) = time;
     const char* source = &address[SStrLen(address) - 1];
     memset(&s_clientStamp[68], '0', 17);
@@ -1086,7 +1086,7 @@ void ClientServices::RealmEnumCallback(uint32_t result) {
     if (ClientServices::s_loginObj->GetLoginServerType() == LOGIN_SERVER_BATTLENET) {
         if (ClientServices::m_selectRealmInfoValid || ClientServices::SetSelectedRealmInfo(0)) {
             connection->m_realmConnectPending = 1;
-            ClientServices::s_loginObj->JoinRealm(ClientServices::m_selectRealmInfo.m_regionId, ClientServices::m_selectRealmInfo.m_battlegroupId, ClientServices::m_selectRealmInfo.m_realmId);
+            ClientServices::s_loginObj->JoinRealm(ClientServices::m_selectRealmInfo.regionId, ClientServices::m_selectRealmInfo.battlegroupId, ClientServices::m_selectRealmInfo.realmId);
         } else {
             ClientServices::Connection()->Complete(0, REALM_LIST_REALM_NOT_FOUND);
         }
@@ -1159,8 +1159,8 @@ bool ClientServices::SetSelectedRealmInfo(BOOL force) {
     for (uint32_t i = 0; i < response->m_realmList.m_count; i++) {
         REALM_INFO* realm = &response->m_realmList.m_data[i];
 
-        if (!SStrCmpUTF8I(realm->m_realmName, ClientServices::GetSelectedRealmName(), STORM_MAX_STR)) {
-            if (!(realm->m_flags & REALM_FLAG_INVALID) || force) {
+        if (!SStrCmpUTF8I(realm->realmName, ClientServices::GetSelectedRealmName(), STORM_MAX_STR)) {
+            if (!(realm->flags & REALM_FLAG_INVALID) || force) {
                 ClientServices::m_selectRealmInfoValid = true;
                 memcpy(&ClientServices::m_selectRealmInfo, realm, sizeof(ClientServices::m_selectRealmInfo));
                 return true;
@@ -1188,8 +1188,8 @@ void ClientServices::ConnectToSelectedServer() {
         return;
     }
 
-    ClientServices::s_currentConnection->SetSelectedRealm(ClientServices::m_selectRealmInfo.m_regionId, ClientServices::m_selectRealmInfo.m_battlegroupId, ClientServices::m_selectRealmInfo.m_realmId);
-    ClientServices::Connection()->NetClient::Connect(ClientServices::m_selectRealmInfo.m_realmAddress);
+    ClientServices::s_currentConnection->SetSelectedRealm(ClientServices::m_selectRealmInfo.regionId, ClientServices::m_selectRealmInfo.battlegroupId, ClientServices::m_selectRealmInfo.realmId);
+    ClientServices::Connection()->NetClient::Connect(ClientServices::m_selectRealmInfo.realmAddress);
 }
 
 // VERIFY: eaf9daac auto
@@ -1329,7 +1329,7 @@ CHARACTER_INFO* ClientServices::GetCharacterInfo() {
 // VERIFY: 9c058f7c auto
 // OFFSET: 0x006B1060
 const char* ClientServices::GetCharacterName() {
-    return ClientServices::s_characterInfo.m_name[0] ? ClientServices::s_characterInfo.m_name : nullptr;
+    return ClientServices::s_characterInfo.name[0] ? ClientServices::s_characterInfo.name : nullptr;
 }
 
 // VERIFY: f259cd0a auto
@@ -1350,16 +1350,16 @@ void ClientConnection::RequestCharacterCreate(const CHARACTER_CREATE_INFO& info)
 
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_CHAR_CREATE));
-    msg.PutString(info.m_name);
-    msg.Put(info.m_raceID);
-    msg.Put(info.m_classID);
-    msg.Put(info.m_sexID);
-    msg.Put(info.m_skinID);
-    msg.Put(info.m_faceID);
-    msg.Put(info.m_hairStyleID);
-    msg.Put(info.m_hairColorID);
-    msg.Put(info.m_facialHairStyleID);
-    msg.Put(info.m_outfitID);
+    msg.PutString(info.name);
+    msg.Put(info.raceID);
+    msg.Put(info.classID);
+    msg.Put(info.sexID);
+    msg.Put(info.skinID);
+    msg.Put(info.faceID);
+    msg.Put(info.hairStyleID);
+    msg.Put(info.hairColorID);
+    msg.Put(info.facialHairStyleID);
+    msg.Put(info.outfitID);
     msg.Finalize();
     this->Send(&msg);
 }
@@ -1472,19 +1472,19 @@ void ClientRealmResponseAdapter::HandleCantConnect(RealmConnection* connection) 
 // VERIFY: f198842b auto
 // OFFSET: 0x006B1070
 uint8_t ClientServices::GetCharacterRace() {
-    return ClientServices::s_characterInfo.m_raceID;
+    return ClientServices::s_characterInfo.raceID;
 }
 
 // VERIFY: c50dd741 auto
 // OFFSET: 0x006B1080
 uint8_t ClientServices::GetCharacterClass() {
-    return ClientServices::s_characterInfo.m_classID;
+    return ClientServices::s_characterInfo.classID;
 }
 
 // VERIFY: aad17c20 auto
 // OFFSET: 0x006B1090
 uint8_t ClientServices::GetCharacterSex() {
-    return ClientServices::s_characterInfo.m_sexID;
+    return ClientServices::s_characterInfo.sexID;
 }
 
 // VERIFY: ecaae621 auto
@@ -1551,7 +1551,7 @@ void ClientServices::JoinRealmResult(uint32_t realmId, int32_t address, int32_t 
         SErrDisplayAppFatalMessage("", "", 0);
     }
 
-    if (!ClientServices::m_selectRealmInfoValid || !realmId || ClientServices::m_selectRealmInfo.m_realmId != realmId) {
+    if (!ClientServices::m_selectRealmInfoValid || !realmId || ClientServices::m_selectRealmInfo.realmId != realmId) {
         ClientServices::s_currentConnection->Complete(0, RESPONSE_FAILED_TO_CONNECT);
         return;
     }
@@ -1564,7 +1564,7 @@ void ClientServices::JoinRealmResult(uint32_t realmId, int32_t address, int32_t 
     ClientServices::Connection()->SetLoginData(&loginData);
 
     if (address || port) {
-        SStrPrintf(ClientServices::m_selectRealmInfo.m_realmAddress, sizeof(ClientServices::m_selectRealmInfo.m_realmAddress), "%d.%d.%d.%d:%u", (address >> 24) & 0xFF, (address >> 16) & 0xFF, (address >> 8) & 0xFF, address & 0xFF, port);
+        SStrPrintf(ClientServices::m_selectRealmInfo.realmAddress, sizeof(ClientServices::m_selectRealmInfo.realmAddress), "%d.%d.%d.%d:%u", (address >> 24) & 0xFF, (address >> 16) & 0xFF, (address >> 8) & 0xFF, address & 0xFF, port);
     }
 
     ClientServices::ConnectToSelectedServer();
@@ -1573,7 +1573,7 @@ void ClientServices::JoinRealmResult(uint32_t realmId, int32_t address, int32_t 
 // VERIFY: bb0724f1 auto
 // OFFSET: 0x006B10A0
 uint8_t ClientServices::GetCharacterLevel() {
-    return ClientServices::s_characterInfo.m_experienceLevel;
+    return ClientServices::s_characterInfo.experienceLevel;
 }
 
 // VERIFY: 4ed26edd manual

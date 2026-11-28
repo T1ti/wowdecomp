@@ -480,10 +480,10 @@ CVehicle_C* CVehicle_C::Create(const CClientObjCreate* create, CGUnit_C* unit, i
     float facing;
 
     if (create) {
-        vehicle->m_vehicleRec = g_vehicleDB.GetRecord(create->m_vehicleId);
-        vehicle->m_worldMatrix.Translate(create->m_move.m_status.m_position);
-        vehicle->m_worldMatrix.RotateAroundZ(create->m_move.m_status.m_facing);
-        facing = create->m_vehicleOrientation;
+        vehicle->m_vehicleRec = g_vehicleDB.GetRecord(create->vehicleId);
+        vehicle->m_worldMatrix.Translate(create->move.status.position);
+        vehicle->m_worldMatrix.RotateAroundZ(create->move.status.facing);
+        facing = create->vehicleOrientation;
     } else {
         vehicle->m_vehicleRec = g_vehicleDB.GetRecord(vehicleId);
         vehicle->m_worldMatrix.Translate(unit->GetPosition());

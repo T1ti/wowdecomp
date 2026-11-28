@@ -44,17 +44,17 @@ struct SWorldTextIcon {
 };
 
 struct WORLDTEXTSTRING : public CHandleObject {
-    /* 0008 */ WORLDTEXT_STYLE m_type; // NUM_WORLDTEXTTYPES is the initial unset marker; live styles index the table.
-    /* 000C */ float m_halfWidth;
-    /* 0010 */ float m_halfHeight;
-    /* 0014 */ C3Vector m_position;
-    /* 0020 */ CImVector m_color;
-    /* 0024 */ uint32_t m_startTime;
-    /* 0028 */ CGxString* m_string;
-    /* 002C */ float m_fontHeight;
-    /* 0030 */ C3Vector m_screenPosition;
-    /* 003C */ char m_text[64];
-    /* 007C */ int32_t m_pvpRank;
+    /* 0008 */ WORLDTEXT_STYLE type; // NUM_WORLDTEXTTYPES is the initial unset marker; live styles index the table.
+    /* 000C */ float halfWidth;
+    /* 0010 */ float halfHeight;
+    /* 0014 */ C3Vector position;
+    /* 0020 */ CImVector color;
+    /* 0024 */ uint32_t startTime;
+    /* 0028 */ CGxString* string;
+    /* 002C */ float fontHeight;
+    /* 0030 */ C3Vector screenPosition;
+    /* 003C */ char text[64];
+    /* 007C */ int32_t pvpRank;
 
     ~WORLDTEXTSTRING() override;
 

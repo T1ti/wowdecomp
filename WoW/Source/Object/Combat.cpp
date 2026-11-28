@@ -20,5 +20,5 @@ void CCombatClient::SetAttackSent(WOWGUID guid) {
 // VERIFY: f8fdc1f7 auto
 // OFFSET: 0x0098E560
 void CCombat::SetClientInitData(const CClientObjCreate& create) {
-    this->m_attacking = create.m_attackTarget;
+    this->m_attacking = create.attackTarget;
 }

@@ -19,14 +19,14 @@ struct SMLiquidChunkDesc {
 };
 
 struct SMLiquidInstance {
-    /* 0000 */ uint16_t m_liquidType;
-    /* 0002 */ LIQUID_VERTEX_FORMAT m_vertexFormat;
-    /* 0004 */ CRange m_heightRange;
-    /* 000C */ uint8_t m_xOffset;
-    /* 000D */ uint8_t m_yOffset;
-    /* 000E */ uint8_t m_width;
-    /* 000F */ uint8_t m_height;
-    /* 0010 */ uint32_t m_offsetExistsBitmap;
+    /* 0000 */ uint16_t liquidType;
+    /* 0002 */ LIQUID_VERTEX_FORMAT vertexFormat;
+    /* 0004 */ CRange heightRange;
+    /* 000C */ uint8_t xOffset;
+    /* 000D */ uint8_t yOffset;
+    /* 000E */ uint8_t width;
+    /* 000F */ uint8_t height;
+    /* 0010 */ uint32_t offsetExistsBitmap;
     /* 0014 */ uint32_t vtxOffset;
 };
 

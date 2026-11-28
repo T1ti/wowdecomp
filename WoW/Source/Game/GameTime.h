@@ -15,7 +15,7 @@ struct TIMESTAMPCALLBACK : public TSLinkedNode<TIMESTAMPCALLBACK> {
 
 class TIMESTAMPSTRUCT : public TSHashObject<TIMESTAMPSTRUCT, HASHKEY_NONE> {
     public:
-    /* 0018 */ TSList<TIMESTAMPCALLBACK, TSGetLink<TIMESTAMPCALLBACK>> m_callbacks;
+    /* 0018 */ TSList<TIMESTAMPCALLBACK, TSGetLink<TIMESTAMPCALLBACK>> callbacks;
     /* 0024 */ uint32_t unused_0024[3];
 
     ~TIMESTAMPSTRUCT();

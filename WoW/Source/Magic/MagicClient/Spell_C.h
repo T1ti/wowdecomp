@@ -49,17 +49,17 @@ class PendingSpellCast : public TSLinkedNode<PendingSpellCast> {
 };
 
 struct SPELLHISTORY : public TSLinkedNode<SPELLHISTORY> {
-    /* 0008 */ int32_t m_spellId;
-    /* 000C */ int32_t m_itemId;
-    /* 0010 */ uint32_t m_recoveryStart; // Spell cooldown start timestamp, in milliseconds.
-    /* 0014 */ uint32_t m_recoveryTime; // Spell cooldown duration, in milliseconds.
-    /* 0018 */ int32_t m_category;
-    /* 001C */ uint32_t m_categoryRecoveryStart; // Category cooldown start timestamp, in milliseconds.
-    /* 0020 */ uint32_t m_categoryRecoveryTime; // Category cooldown duration, in milliseconds.
-    /* 0024 */ uint8_t m_onHold;
+    /* 0008 */ int32_t spellID;
+    /* 000C */ int32_t itemID;
+    /* 0010 */ uint32_t recoveryStart; // Spell cooldown start timestamp, in milliseconds.
+    /* 0014 */ uint32_t recoveryTime; // Spell cooldown duration, in milliseconds.
+    /* 0018 */ int32_t category;
+    /* 001C */ uint32_t categoryRecoveryStart; // Category cooldown start timestamp, in milliseconds.
+    /* 0020 */ uint32_t categoryRecoveryTime; // Category cooldown duration, in milliseconds.
+    /* 0024 */ uint8_t onHold;
     /* 0025 */ uint8_t unused_0025[3];
-    /* 0028 */ int32_t m_startRecoveryCategory;
-    /* 002C */ uint32_t m_startRecoveryTime; // Start-recovery category duration in milliseconds; added to m_recoveryStart.
+    /* 0028 */ int32_t startRecoveryCategory;
+    /* 002C */ uint32_t startRecoveryTime; // Start-recovery category duration in milliseconds; added to m_recoveryStart.
 };
 
 struct SpellCastTargetPoint {
@@ -131,8 +131,8 @@ struct DESTLOCSPELLCASTINDEXHASHNODE : public TSHashObject<DESTLOCSPELLCASTINDEX
 
 struct ITEMCOOLDOWNHASHNODE : public TSHashObject<ITEMCOOLDOWNHASHNODE, HASHKEY_NONE> {
     /* 0018 */ int32_t spellID;
-    /* 001C */ uint32_t m_time;
-    /* 0020 */ bool m_onHold;
+    /* 001C */ uint32_t time;
+    /* 0020 */ bool onHold;
     /* 0021 */ uint8_t unused_0021[3];
 };
 

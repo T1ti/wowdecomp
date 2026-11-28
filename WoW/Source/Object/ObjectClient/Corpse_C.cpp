@@ -50,8 +50,8 @@ void CGCorpse_C::SetStorage(uint32_t* storage, uint32_t* saved) {
 
 // VERIFY: 9d2370ce manual
 // OFFSET: 0x00706430
-CGCorpse_C::CGCorpse_C(uint32_t time, const CClientObjCreate& create) : CGObject_C(time, create), m_passenger(create.m_move.m_status.m_transportGuid, create.m_move.m_status.m_transportPosition, this->m_obj->m_guid), m_component(nullptr), m_groundNormal(0.0f, 0.0f, 1.0f), m_corpseFlags(CGCorpse_C::RUNTIME_FLAGS::NONE), m_selectionRadius(0.0f), m_lootEffect(nullptr) {
-    this->m_passenger.SetRawFacing(create.m_move.m_status.m_transportFacing);
+CGCorpse_C::CGCorpse_C(uint32_t time, const CClientObjCreate& create) : CGObject_C(time, create), m_passenger(create.move.status.transportGuid, create.move.status.transportPosition, this->m_obj->m_guid), m_component(nullptr), m_groundNormal(0.0f, 0.0f, 1.0f), m_corpseFlags(CGCorpse_C::RUNTIME_FLAGS::NONE), m_selectionRadius(0.0f), m_lootEffect(nullptr) {
+    this->m_passenger.SetRawFacing(create.move.status.transportFacing);
 }
 
 // VERIFY: 02b25264 manual
@@ -78,10 +78,10 @@ void CGCorpse_C::ApplyGuildColor(int32_t request) {
 // VERIFY: 54fbf329 manual
 // OFFSET: 0x00705B20
 void CGCorpse_C::PostInit(uint32_t time, const CClientObjCreate& create, bool reenable) {
-    this->m_passenger.PostInit(create.m_move.m_status.m_position);
+    this->m_passenger.PostInit(create.move.status.position);
 
     if (!this->GetTransportGUID()) {
-        this->m_passenger.SetRawFacing(create.m_move.m_status.m_facing);
+        this->m_passenger.SetRawFacing(create.move.status.facing);
     }
 
     this->CGObject_C::PostInit(time, create, reenable);
@@ -104,18 +104,18 @@ void CGCorpse_C::PostInit(uint32_t time, const CClientObjCreate& create, bool re
             this->m_component = CCharacterComponent::AllocComponent();
 
             ComponentData data;
-            data.m_preferences.m_raceID = this->m_corpse->m_corpseFieldBytes1[1];
-            data.m_preferences.m_sexID = this->m_corpse->m_corpseFieldBytes1[2];
-            data.m_preferences.m_skinID = this->m_corpse->m_corpseFieldBytes1[3];
-            data.m_preferences.m_faceId = this->m_corpse->m_corpseFieldBytes2[0];
-            data.m_preferences.m_hairStyleId = this->m_corpse->m_corpseFieldBytes2[1];
-            data.m_preferences.m_hairColorId = this->m_corpse->m_corpseFieldBytes2[2];
-            data.m_preferences.m_facialHairId = this->m_corpse->m_corpseFieldBytes2[3];
+            data.preferences.m_raceID = this->m_corpse->m_corpseFieldBytes1[1];
+            data.preferences.m_sexID = this->m_corpse->m_corpseFieldBytes1[2];
+            data.preferences.m_skinID = this->m_corpse->m_corpseFieldBytes1[3];
+            data.preferences.m_faceId = this->m_corpse->m_corpseFieldBytes2[0];
+            data.preferences.m_hairStyleId = this->m_corpse->m_corpseFieldBytes2[1];
+            data.preferences.m_hairColorId = this->m_corpse->m_corpseFieldBytes2[2];
+            data.preferences.m_facialHairId = this->m_corpse->m_corpseFieldBytes2[3];
             data.model2 = model;
 
             uint32_t activePlayer = this->m_corpse->m_corpseFieldOwner == ClntObjMgrGetActivePlayer();
             model->m_refCount++;
-            data.m_flags ^= (data.m_flags ^ (activePlayer << ComponentData::DATA_BITS::HIGH_RESOLUTION_BIT_INDEX)) & ComponentData::DATA_FLAGS::HIGH_RESOLUTION;
+            data.flags ^= (data.flags ^ (activePlayer << ComponentData::DATA_BITS::HIGH_RESOLUTION_BIT_INDEX)) & ComponentData::DATA_FLAGS::HIGH_RESOLUTION;
 
             this->m_component->Init(&data, nullptr);
         } else {

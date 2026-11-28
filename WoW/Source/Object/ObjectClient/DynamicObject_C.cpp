@@ -47,9 +47,9 @@ static void AnimFinishedCallback(CM2Model* model, uint32_t boneId, uint32_t sequ
 
 // VERIFY: 5dd58488 manual
 // OFFSET: 0x007053A0
-CGDynamicObject_C::CGDynamicObject_C(uint32_t time, const CClientObjCreate& create) : CGObject_C(time, create), m_passenger(create.m_move.m_status.m_transportGuid, create.m_move.m_status.m_transportPosition, this->m_obj->m_guid), m_scale(1.0f), m_blizzardVisual(nullptr) {
+CGDynamicObject_C::CGDynamicObject_C(uint32_t time, const CClientObjCreate& create) : CGObject_C(time, create), m_passenger(create.move.status.transportGuid, create.move.status.transportPosition, this->m_obj->m_guid), m_scale(1.0f), m_blizzardVisual(nullptr) {
     this->m_stateFlags &= ~CGDynamicObject_C::STATE_FLAGS::STATE_BITS;
-    this->m_passenger.SetRawFacing(create.m_move.m_status.m_transportFacing);
+    this->m_passenger.SetRawFacing(create.move.status.transportFacing);
 }
 
 // VERIFY: b6793ae9 manual
@@ -65,10 +65,10 @@ CGDynamicObject_C::~CGDynamicObject_C() {
 // VERIFY: 2fd08b4c manual
 // OFFSET: 0x00705230
 void CGDynamicObject_C::PostInit(uint32_t time, const CClientObjCreate& create, bool reenable) {
-    this->m_passenger.PostInit(create.m_move.m_status.m_position);
+    this->m_passenger.PostInit(create.move.status.position);
 
     if (!this->GetTransportGUID()) {
-        this->m_passenger.SetRawFacing(create.m_move.m_status.m_facing);
+        this->m_passenger.SetRawFacing(create.move.status.facing);
     }
 
     this->CGObject_C::PostInit(time, create, reenable);

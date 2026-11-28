@@ -1760,8 +1760,8 @@ int32_t Packet_SMSG_LFG_SEARCH_RESULTS(void* param, NETMESSAGE msgId, uint32_t t
 
         LFGHandler::ReadPlayerInfo(msg, list, player);
 
-        if (player->m_party) {
-            player->m_party->AddPlayer(player);
+        if (player->party) {
+            player->party->AddPlayer(player);
         } else if (player->indexPlayer < 0) {
             list->AddPlayer(player);
         }

@@ -659,7 +659,7 @@ static int32_t Script_GetBattlefieldInfo(lua_State* L) {
     lua_pushnumber(L, rec->m_maxGroupSize);
     int32_t bracket;
 
-    if (CGBattlefieldInfo::GetBracketForLevel(player->m_unit->m_unitFieldLevel, rec, &bracket)) {
+    if (CGBattlefieldInfo::GetBracketForLevel(player->m_unit->unitFieldLevel, rec, &bracket)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -704,7 +704,7 @@ static int32_t Script_GetBattlegroundInfo(lua_State* L) {
     lua_pushstring(L, rec->m_name);
     int32_t bracket;
 
-    if (CGBattlefieldInfo::GetBracketForLevel(player->m_unit->m_unitFieldLevel, rec, &bracket)) {
+    if (CGBattlefieldInfo::GetBracketForLevel(player->m_unit->unitFieldLevel, rec, &bracket)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -910,7 +910,7 @@ static int32_t Script_GetBattlefieldVehicleInfo(lua_State* L) {
     lua_pushnumber(L, x);
     lua_pushnumber(L, y);
     lua_pushstring(L, unit->GetUnitName(nullptr, true));
-    lua_pushboolean(L, (unit->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) != 0);
+    lua_pushboolean(L, (unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) != 0);
 
     if (hasType) {
         lua_pushstring(L, s_vehicleTypes[vehicle->m_uiLocomotionType]);
@@ -948,7 +948,7 @@ static int32_t Script_AcceptBattlefieldPort(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
     if (player && accept && !IsCurrentMapArena()) {
-        if (player->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PET_IN_COMBAT) {
+        if (player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PET_IN_COMBAT) {
             CGGameUI::DisplayError(ERR_NOT_IN_COMBAT);
             lua_pushnil(L);
             return 1;

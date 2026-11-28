@@ -967,7 +967,7 @@ static int32_t Script_GetBindLocation(lua_State* L) {
 static int32_t Script_IsPVPTimerRunning(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_PVP_TIMER_ACTIVE)) {
+    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_PVP_TIMER_ACTIVE)) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -981,7 +981,7 @@ static int32_t Script_IsPVPTimerRunning(lua_State* L) {
 static int32_t Script_ShowingHelm(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && !(player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_HIDE_HELM)) {
+    if (player && !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_HIDE_HELM)) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -995,7 +995,7 @@ static int32_t Script_ShowingHelm(lua_State* L) {
 static int32_t Script_ShowingCloak(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && !(player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_HIDE_CLOAK)) {
+    if (player && !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_HIDE_CLOAK)) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -1009,7 +1009,7 @@ static int32_t Script_ShowingCloak(lua_State* L) {
 static int32_t Script_GetTaxiBenchmarkMode(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -1023,7 +1023,7 @@ static int32_t Script_GetTaxiBenchmarkMode(lua_State* L) {
 static int32_t Script_GetAllowLowLevelRaid(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_LOW_LEVEL_RAID_ENABLED)) {
+    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_LOW_LEVEL_RAID_ENABLED)) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -1038,7 +1038,7 @@ static int32_t Script_PartialPlayTime(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
     int32_t partial;
 
-    if (player && (partial = (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_PARTIAL_PLAY_TIME) != 0)) {
+    if (player && (partial = (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_PARTIAL_PLAY_TIME) != 0)) {
         lua_pushnumber(L, partial);
         return 1;
     }
@@ -1053,7 +1053,7 @@ static int32_t Script_NoPlayTime(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
     int32_t none;
 
-    if (player && (none = (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_NO_PLAY_TIME) != 0)) {
+    if (player && (none = (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_NO_PLAY_TIME) != 0)) {
         lua_pushnumber(L, none);
         return 1;
     }
@@ -1066,7 +1066,7 @@ static int32_t Script_NoPlayTime(lua_State* L) {
 // OFFSET: 0x0051BCA0
 static int32_t Script_GetPVPDesired(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    uint32_t desired = player ? (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_PVP_DESIRED) != 0 : 0;
+    uint32_t desired = player ? (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_PVP_DESIRED) != 0 : 0;
     lua_pushnumber(L, desired);
     return 1;
 }
@@ -1248,7 +1248,7 @@ static int32_t Script_GetDamageBonusStat(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
     const ChrClassesRec* rec;
 
-    if (player && (rec = g_chrClassesDB.GetRecord(player->m_unit->m_classID))) {
+    if (player && (rec = g_chrClassesDB.GetRecord(player->m_unit->classId))) {
         lua_pushnumber(L, rec->m_damageBonusStat + 1);
         return 1;
     }
@@ -1991,7 +1991,7 @@ static int32_t Script_GetZonePVPInfo(lua_State* L) {
     }
 
     if (!contested) {
-        FactionTemplateRec* faction = g_factionTemplateDB.GetRecord(player->m_unit->m_unitFieldFactiontemplate);
+        FactionTemplateRec* faction = g_factionTemplateDB.GetRecord(player->m_unit->unitFieldFactiontemplate);
 
         if (!faction || (area->m_factionGroupMask & faction->m_friendGroup)) {
             type = "friendly";
@@ -2537,7 +2537,7 @@ static int32_t Script_GetCurrentTitle(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
     if (player) {
-        lua_pushnumber(L, static_cast<int32_t>(player->m_player->m_playerChosenTitle));
+        lua_pushnumber(L, static_cast<int32_t>(player->m_player->playerChosenTitle));
     } else {
         lua_pushnumber(L, 0.0);
     }
@@ -3024,7 +3024,7 @@ static int32_t Script_SitStandOrDescendStart(lua_State* L) {
         return 0;
     }
 
-    if ((player->m_unit->m_standState == UNIT_STANDING)) {
+    if ((player->m_unit->standState == UNIT_STANDING)) {
         player->ChangeStandState(UNIT_SITTING);
     } else {
         player->ChangeStandState(UNIT_STANDING);
@@ -4609,7 +4609,7 @@ static int32_t Script_CanShowResetInstances(lua_State* L) {
 static int32_t Script_HasSoulstone(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || player->m_unit->m_unitFieldHealth > 0) {
+    if (!player || player->m_unit->unitFieldHealth > 0) {
         lua_pushnil(L);
         return 1;
     }
@@ -4673,7 +4673,7 @@ static int32_t Script_ConfirmSummon(lua_State* L) {
         return 0;
     }
 
-    uint32_t flags = player->m_unit->m_unitFieldFlags;
+    uint32_t flags = player->m_unit->unitFieldFlags;
 
     if ((flags & UNIT_FLAGS::UNIT_FLAG_STUNNED) || (flags & UNIT_FLAGS::UNIT_FLAG_FLEEING) || (flags & UNIT_FLAGS::UNIT_FLAG_CONFUSED) || (flags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT)) {
         return 0;
@@ -5945,7 +5945,7 @@ static int32_t Script_AssistUnit(lua_State* L) {
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit) {
-        WOWGUID target = unit->m_unit->m_unitFieldTarget;
+        WOWGUID target = unit->m_unit->unitFieldTarget;
 
         if (target) {
             TargetIfValid(target);

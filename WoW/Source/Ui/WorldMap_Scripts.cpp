@@ -168,7 +168,7 @@ static int32_t Script_GetMapContinents(lua_State* L) {
     uint32_t count = CGWorldMap::m_continents.Count();
 
     for (uint32_t i = 0; i < count; i++) {
-        MapRec* map = i < CGWorldMap::m_continents.Count() ? g_mapDB.GetRecord(CGWorldMap::m_continents.m_data[i].m_mapID) : nullptr;
+        MapRec* map = i < CGWorldMap::m_continents.Count() ? g_mapDB.GetRecord(CGWorldMap::m_continents.m_data[i].mapID) : nullptr;
         lua_pushstring(L, map ? map->m_mapName : nullptr);
     }
 
@@ -183,7 +183,7 @@ static int32_t Script_GetCurrentMapContinent(lua_State* L) {
 
     if (rec) {
         for (uint32_t i = 0; i < CGWorldMap::m_continents.Count(); i++) {
-            int32_t mapID = i < CGWorldMap::m_continents.Count() ? CGWorldMap::m_continents.m_data[i].m_mapID : -1;
+            int32_t mapID = i < CGWorldMap::m_continents.Count() ? CGWorldMap::m_continents.m_data[i].mapID : -1;
 
             if (mapID == rec->m_mapID) {
                 lua_pushnumber(L, i + 1);
@@ -203,9 +203,9 @@ static int32_t Script_GetCurrentMapAreaID(lua_State* L) {
 
     if (CGWorldMap::m_currentContinent >= 0) {
         if (CGWorldMap::m_currentZone >= 0) {
-            areaID = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent].m_zones.m_data[CGWorldMap::m_currentZone];
+            areaID = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent].zones.m_data[CGWorldMap::m_currentZone];
         } else {
-            areaID = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent].m_areaID;
+            areaID = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent].areaID;
         }
     } else {
         areaID = CGWorldMap::m_currentOrphanZone;
@@ -219,21 +219,21 @@ static int32_t Script_GetCurrentMapAreaID(lua_State* L) {
 // OFFSET: 0x00544E80
 static int32_t Script_GetCurrentMapZone(lua_State* L) {
     if (CGWorldMap::m_currentZone < 0) {
-        int32_t areaID = CGWorldMap::m_currentContinent < 0 ? CGWorldMap::m_currentOrphanZone : CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent].m_areaID;
+        int32_t areaID = CGWorldMap::m_currentContinent < 0 ? CGWorldMap::m_currentOrphanZone : CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent].areaID;
         WorldMapAreaRec* area = g_worldMapAreaDB.GetRecord(areaID);
 
         if (area) {
             for (uint32_t continent = 0; continent < CGWorldMap::m_continents.Count(); continent++) {
-                int32_t mapID = continent < CGWorldMap::m_continents.Count() ? CGWorldMap::m_continents.m_data[continent].m_mapID : -1;
+                int32_t mapID = continent < CGWorldMap::m_continents.Count() ? CGWorldMap::m_continents.m_data[continent].mapID : -1;
 
                 if (mapID != area->m_mapID) {
                     continue;
                 }
 
-                uint32_t numZones = continent < CGWorldMap::m_continents.Count() ? CGWorldMap::m_continents.m_data[continent].m_zones.Count() : 0;
+                uint32_t numZones = continent < CGWorldMap::m_continents.Count() ? CGWorldMap::m_continents.m_data[continent].zones.Count() : 0;
 
                 for (uint32_t zone = 0; zone < numZones; zone++) {
-                    int32_t zoneID = continent < CGWorldMap::m_continents.Count() && zone < CGWorldMap::m_continents.m_data[continent].m_zones.Count() ? CGWorldMap::m_continents.m_data[continent].m_zones.m_data[zone] : -1;
+                    int32_t zoneID = continent < CGWorldMap::m_continents.Count() && zone < CGWorldMap::m_continents.m_data[continent].zones.Count() ? CGWorldMap::m_continents.m_data[continent].zones.m_data[zone] : -1;
 
                     if (zoneID == area->m_id) {
                         lua_pushnumber(L, zone + 1);
@@ -446,27 +446,27 @@ static int32_t Script_GetMapLandmarkInfo(lua_State* L) {
     WorldMapLandmarkInfo* landmark = index < CGWorldMap::m_numLandmarks ? &CGWorldMap::m_landmarks.m_data[index] : nullptr;
 
     if (landmark) {
-        if (landmark->m_isGraveyard) {
-            WorldSafeLocsRec* location = g_worldSafeLocsDB.GetRecord(landmark->m_id);
+        if (landmark->isGraveyard) {
+            WorldSafeLocsRec* location = g_worldSafeLocsDB.GetRecord(landmark->id);
 
             if (location) {
                 lua_pushstring(L, location->m_areaName);
                 lua_pushnil(L);
                 lua_pushnumber(L, WORLDMAP_LANDMARK_TEXTURE_GRAVEYARD);
-                lua_pushnumber(L, landmark->m_x);
-                lua_pushnumber(L, landmark->m_y);
+                lua_pushnumber(L, landmark->x);
+                lua_pushnumber(L, landmark->y);
                 lua_pushnil(L);
                 return 6;
             }
         } else {
-            const AreaPOIRec* poi = landmark->m_isGossip ? MinimapGetGossipPoi() : g_areaPOIDB.GetRecord(landmark->m_id);
+            const AreaPOIRec* poi = landmark->isGossip ? MinimapGetGossipPoi() : g_areaPOIDB.GetRecord(landmark->id);
 
             if (poi) {
                 lua_pushstring(L, poi->m_name);
                 lua_pushstring(L, poi->m_description);
                 int32_t icon = 0;
 
-                if (landmark->m_isGossip || (poi->m_flags & AREA_POI_FLAG_ALWAYS_DRAW_ICON_WORLDMAP) || (CGWorldMap::m_currentZone == WORLDMAP_ZONE_NONE && CGWorldMap::m_currentContinent != WORLDMAP_CONTINENT_COSMIC)) {
+                if (landmark->isGossip || (poi->m_flags & AREA_POI_FLAG_ALWAYS_DRAW_ICON_WORLDMAP) || (CGWorldMap::m_currentZone == WORLDMAP_ZONE_NONE && CGWorldMap::m_currentContinent != WORLDMAP_CONTINENT_COSMIC)) {
                     uint32_t state = 0;
 
                     if (poi->m_worldStateID) {
@@ -481,8 +481,8 @@ static int32_t Script_GetMapLandmarkInfo(lua_State* L) {
                 }
 
                 lua_pushnumber(L, icon);
-                lua_pushnumber(L, landmark->m_x);
-                lua_pushnumber(L, landmark->m_y);
+                lua_pushnumber(L, landmark->x);
+                lua_pushnumber(L, landmark->y);
 
                 if (poi->m_worldMapLink) {
                     lua_pushnumber(L, poi->m_worldMapLink);
@@ -728,7 +728,7 @@ static int32_t Script_GetMapZones(lua_State* L) {
     }
 
     uint32_t continent = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
-    uint32_t count = continent < CGWorldMap::m_continents.m_count ? CGWorldMap::m_continents.m_data[continent].m_zones.m_count : 0;
+    uint32_t count = continent < CGWorldMap::m_continents.m_count ? CGWorldMap::m_continents.m_data[continent].zones.m_count : 0;
     lua_checkstack(L, count);
 
     for (uint32_t i = 0; i < count; i++) {
@@ -999,12 +999,12 @@ static int32_t Script_ZoomOut(lua_State* L) {
     for (uint32_t continent = 0; continent < CGWorldMap::m_continents.Count(); continent++) {
         WorldMapContinentInfo& entry = CGWorldMap::m_continents.m_data[continent];
 
-        if (entry.m_mapID != parentArea->m_mapID) {
+        if (entry.mapID != parentArea->m_mapID) {
             continue;
         }
 
-        for (uint32_t zone = 0; zone < entry.m_zones.Count(); zone++) {
-            if (entry.m_zones.m_data[zone] == parentArea->m_id) {
+        for (uint32_t zone = 0; zone < entry.zones.Count(); zone++) {
+            if (entry.zones.m_data[zone] == parentArea->m_id) {
                 CGWorldMap::SetMap(continent, zone, -1);
                 return 0;
             }
@@ -1038,7 +1038,7 @@ static int32_t Script_SetMapByID(lua_State* L) {
 
         WorldMapContinentInfo& entry = CGWorldMap::m_continents.m_data[continent];
 
-        if (entry.m_mapID != displayMapID) {
+        if (entry.mapID != displayMapID) {
             continue;
         }
 
@@ -1054,8 +1054,8 @@ static int32_t Script_SetMapByID(lua_State* L) {
             return 1;
         }
 
-        for (uint32_t zone = 0; zone < entry.m_zones.Count(); zone++) {
-            if (entry.m_zones.m_data[zone] == area->m_id) {
+        for (uint32_t zone = 0; zone < entry.zones.Count(); zone++) {
+            if (entry.zones.m_data[zone] == area->m_id) {
                 CGWorldMap::SetMap(continent, zone, -1);
                 lua_pushboolean(L, 1);
                 return 1;

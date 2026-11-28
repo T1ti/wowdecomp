@@ -88,8 +88,8 @@ const uint8_t* Liquid::CAreaData::GetExistsTable(const SMLiquidInstance* instDes
     STORM_ASSERT(dataPtr);
     STORM_ASSERT(instDesc);
 
-    if (instDesc->m_offsetExistsBitmap) {
-        return this->dataPtr + instDesc->m_offsetExistsBitmap;
+    if (instDesc->offsetExistsBitmap) {
+        return this->dataPtr + instDesc->offsetExistsBitmap;
     }
 
     return Liquid::CAreaData::s_fullTable;
@@ -101,7 +101,7 @@ float Liquid::CInstanceVertexData::GetHeight(uint32_t index) {
     STORM_ASSERT(dataPtr);
     STORM_ASSERT(instDesc);
 
-    if (this->instDesc->m_vertexFormat > LIQUID_VERTEX_HEIGHT_TEXCOORD) {
+    if (this->instDesc->vertexFormat > LIQUID_VERTEX_HEIGHT_TEXCOORD) {
         return 0.0f;
     }
 
@@ -117,12 +117,12 @@ uint8_t Liquid::CInstanceVertexData::GetDepth(uint32_t index) {
 
     const SMLiquidInstance* instDesc = this->instDesc;
 
-    if (instDesc->m_vertexFormat == LIQUID_VERTEX_HEIGHT_DEPTH) {
+    if (instDesc->vertexFormat == LIQUID_VERTEX_HEIGHT_DEPTH) {
         STORM_ASSERT(instDesc->vtxOffset);
         return (this->dataPtr + instDesc->vtxOffset + 4 * this->m_vertexCount)[index];
     }
 
-    if (instDesc->m_vertexFormat != LIQUID_VERTEX_DEPTH_ONLY) {
+    if (instDesc->vertexFormat != LIQUID_VERTEX_DEPTH_ONLY) {
         return 0;
     }
 
@@ -139,7 +139,7 @@ const uint16_t* Liquid::CInstanceVertexData::GetTexCoord(uint32_t index) {
     STORM_ASSERT(dataPtr);
     STORM_ASSERT(instDesc);
 
-    if (this->instDesc->m_vertexFormat == LIQUID_VERTEX_HEIGHT_TEXCOORD) {
+    if (this->instDesc->vertexFormat == LIQUID_VERTEX_HEIGHT_TEXCOORD) {
         STORM_ASSERT(instDesc->vtxOffset);
         return reinterpret_cast<const uint16_t*>(this->dataPtr + this->instDesc->vtxOffset + 4 * (index + this->m_vertexCount));
     }
@@ -197,5 +197,5 @@ const uint16_t* Liquid::CChunkVertexData::GetTexCoord(uint32_t index) {
 Liquid::CInstanceVertexData::CInstanceVertexData(const Liquid::CAreaData* areaData, const SMLiquidInstance* instance) {
     this->dataPtr = areaData->dataPtr;
     this->instDesc = instance;
-    this->m_vertexCount = (instance->m_width + 1) * (instance->m_height + 1);
+    this->m_vertexCount = (instance->width + 1) * (instance->height + 1);
 }

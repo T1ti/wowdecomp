@@ -105,17 +105,17 @@ static int32_t Script_GetCharacterInfo(lua_State* L) {
 
     CharacterSelectionDisplay* display = &CCharacterSelection::s_characterList[index];
 
-    lua_pushstring(L, display->m_characterInfo.m_name);
+    lua_pushstring(L, display->m_characterInfo.name);
 
-    const char* raceName = CGUnit_C::GetDisplayRaceNameFromRecord(g_chrRacesDB.GetRecord(display->m_characterInfo.m_raceID), display->m_characterInfo.m_sexID, nullptr);
+    const char* raceName = CGUnit_C::GetDisplayRaceNameFromRecord(g_chrRacesDB.GetRecord(display->m_characterInfo.raceID), display->m_characterInfo.sexID, nullptr);
     lua_pushstring(L, raceName ? raceName : "");
 
-    const char* className = CGUnit_C::GetDisplayClassNameFromRecord(g_chrClassesDB.GetRecord(display->m_characterInfo.m_classID), display->m_characterInfo.m_sexID, nullptr);
+    const char* className = CGUnit_C::GetDisplayClassNameFromRecord(g_chrClassesDB.GetRecord(display->m_characterInfo.classID), display->m_characterInfo.sexID, nullptr);
     lua_pushstring(L, className ? className : "");
 
-    lua_pushnumber(L, display->m_characterInfo.m_experienceLevel);
+    lua_pushnumber(L, display->m_characterInfo.experienceLevel);
 
-    AreaTableRec* areaRec = g_areaTableDB.GetRecord(display->m_characterInfo.m_zoneID);
+    AreaTableRec* areaRec = g_areaTableDB.GetRecord(display->m_characterInfo.zoneID);
 
     if (areaRec) {
         lua_pushstring(L, areaRec->m_areaName);
@@ -123,11 +123,11 @@ static int32_t Script_GetCharacterInfo(lua_State* L) {
         lua_pushnil(L);
     }
 
-    lua_pushnumber(L, g_scriptSexIndex[display->m_characterInfo.m_sexID]);
-    lua_pushboolean(L, display->m_characterInfo.m_flags & CharEnumFlags::CHARACTER_FLAG_GHOST);
-    lua_pushboolean(L, display->m_characterInfo.m_customizeFlags & CHARACTER_INFO::CUSTOMIZE_FLAG_APPEARANCE);
-    lua_pushboolean(L, display->m_characterInfo.m_customizeFlags & CHARACTER_INFO::CUSTOMIZE_FLAG_RACE_CHANGE);
-    lua_pushboolean(L, display->m_characterInfo.m_customizeFlags & CHARACTER_INFO::CUSTOMIZE_FLAG_FACTION_CHANGE);
+    lua_pushnumber(L, g_scriptSexIndex[display->m_characterInfo.sexID]);
+    lua_pushboolean(L, display->m_characterInfo.flags & CharEnumFlags::CHARACTER_FLAG_GHOST);
+    lua_pushboolean(L, display->m_characterInfo.customizeFlags & CHARACTER_INFO::CUSTOMIZE_FLAG_APPEARANCE);
+    lua_pushboolean(L, display->m_characterInfo.customizeFlags & CHARACTER_INFO::CUSTOMIZE_FLAG_RACE_CHANGE);
+    lua_pushboolean(L, display->m_characterInfo.customizeFlags & CHARACTER_INFO::CUSTOMIZE_FLAG_FACTION_CHANGE);
     return 10;
 }
 
@@ -142,7 +142,7 @@ static int32_t Script_DeleteCharacter(lua_State* L) {
     int32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
 
     if (index >= 0 && index < static_cast<int32_t>(CCharacterSelection::s_characterList.Count())) {
-        CGlueMgr::DeleteCharacter(CCharacterSelection::s_characterList[index].m_characterInfo.m_guid);
+        CGlueMgr::DeleteCharacter(CCharacterSelection::s_characterList[index].m_characterInfo.guid);
     }
 
     return 0;
@@ -174,16 +174,16 @@ static int32_t Script_RenameCharacter(lua_State* L) {
 
     CharacterSelectionDisplay* display = GetCharacterInfo(index);
 
-    if (!display || !(display->m_characterInfo.m_flags & CharEnumFlags::CHARACTER_FLAG_RENAME)) {
+    if (!display || !(display->m_characterInfo.flags & CharEnumFlags::CHARACTER_FLAG_RENAME)) {
         return 0;
     }
 
-    if (!SStrCmpUTF8I(name, display->m_characterInfo.m_name, STORM_MAX_STR)) {
+    if (!SStrCmpUTF8I(name, display->m_characterInfo.name, STORM_MAX_STR)) {
         FrameScript_SignalEvent(GLUE_EVENT_FORCE_RENAME_CHARACTER, "%s", "CHAR_CREATE_NAME_IN_USE");
         return 0;
     }
 
-    if (CGlueMgr::RenameCharacter(GetCharacterInfo(index)->m_characterInfo.m_guid, name)) {
+    if (CGlueMgr::RenameCharacter(GetCharacterInfo(index)->m_characterInfo.guid, name)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -218,11 +218,11 @@ static int32_t Script_DeclineCharacter(lua_State* L) {
 
     CharacterSelectionDisplay* display = &CCharacterSelection::s_characterList[index];
 
-    if (!display || (display->m_characterInfo.m_flags & CharEnumFlags::CHARACTER_FLAG_DECLINED)) {
+    if (!display || (display->m_characterInfo.flags & CharEnumFlags::CHARACTER_FLAG_DECLINED)) {
         return 0;
     }
 
-    if (CGlueMgr::DeclineCharacter(display->m_characterInfo.m_guid, names)) {
+    if (CGlueMgr::DeclineCharacter(display->m_characterInfo.guid, names)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -251,7 +251,7 @@ static int32_t Script_GetSelectBackgroundModel(lua_State* L) {
     if (index >= 0 && index < static_cast<int32_t>(CCharacterSelection::s_characterList.Count())) {
         CharacterSelectionDisplay* display = CCharacterSelection::GetCharacterDisplay(index);
 
-        if (display->m_characterInfo.m_classID == CLASS_DEATH_KNIGHT) {
+        if (display->m_characterInfo.classID == CLASS_DEATH_KNIGHT) {
             ChrClassesRec* classRec = g_chrClassesDB.GetRecord(CLASS_DEATH_KNIGHT);
 
             if (classRec) {
@@ -263,7 +263,7 @@ static int32_t Script_GetSelectBackgroundModel(lua_State* L) {
             return 1;
         }
 
-        uint32_t raceID = display->m_characterInfo.m_raceID;
+        uint32_t raceID = display->m_characterInfo.raceID;
 
         if (raceID == RACE_GNOME) {
             raceID = RACE_DWARF;

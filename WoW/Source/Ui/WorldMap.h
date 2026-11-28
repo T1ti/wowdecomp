@@ -37,26 +37,26 @@ struct DebugElement {
 };
 
 struct WorldMapContinentInfo {
-    /* 00000 */ int32_t m_mapID;
-    /* 00004 */ int32_t m_areaID;
-    /* 00008 */ TSFixedArray<int32_t> m_zones;
+    /* 00000 */ int32_t mapID;
+    /* 00004 */ int32_t areaID;
+    /* 00008 */ TSFixedArray<int32_t> zones;
     /* 00014 */ uint32_t m_zoneMap[128][128];
     // WorldMapContinent.dbc boundaries scaled into world map coordinates, and its world map ID.
-    /* 10014 */ float m_topBoundary;
-    /* 10018 */ float m_leftBoundary;
-    /* 1001C */ float m_bottomBoundary;
-    /* 10020 */ float m_rightBoundary;
-    /* 10024 */ int32_t m_worldMapID;
+    /* 10014 */ float topBoundary;
+    /* 10018 */ float leftBoundary;
+    /* 1001C */ float bottomBoundary;
+    /* 10020 */ float rightBoundary;
+    /* 10024 */ int32_t worldMapID;
 
     WorldMapContinentInfo();
 };
 
 struct WorldMapLandmarkInfo {
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ float m_x;
-    /* 0008 */ float m_y;
-    /* 000C */ BOOL m_isGraveyard;
-    /* 0010 */ BOOL m_isGossip;
+    /* 0000 */ int32_t id;
+    /* 0004 */ float x;
+    /* 0008 */ float y;
+    /* 000C */ BOOL isGraveyard;
+    /* 0010 */ BOOL isGossip;
 };
 
 bool WorldMapTransformPosition(int32_t mapID, float x, float y, int32_t* outMapID, float* outX, float* outY, int32_t* outDungeonMapID);
@@ -123,10 +123,10 @@ void WorldMapUnregisterScriptFunctions();
 
 // INLINED
 inline WorldMapContinentInfo::WorldMapContinentInfo() {
-    this->m_topBoundary = 0.0f;
-    this->m_leftBoundary = 0.0f;
-    this->m_bottomBoundary = 0.0f;
-    this->m_rightBoundary = 0.0f;
+    this->topBoundary = 0.0f;
+    this->leftBoundary = 0.0f;
+    this->bottomBoundary = 0.0f;
+    this->rightBoundary = 0.0f;
 }
 
 int32_t PlayerExploredZonesUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize, const void* oldValue, void* param);

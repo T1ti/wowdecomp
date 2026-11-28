@@ -60,7 +60,7 @@ static int32_t Script_SelectTrainerService(lua_State* L) {
 
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
 
-    if (index >= CGClassTrainer::m_numServices || (CGClassTrainer::m_currentSelection = CGClassTrainer::m_services.m_data[index]->m_spellID) < 0) {
+    if (index >= CGClassTrainer::m_numServices || (CGClassTrainer::m_currentSelection = CGClassTrainer::m_services.m_data[index]->spellID) < 0) {
         CGClassTrainer::m_currentSelection = 0;
     }
 
@@ -82,9 +82,9 @@ static int32_t Script_GetTrainerServiceCost(lua_State* L) {
     int32_t professionCost;
 
     if (service) {
-        moneyCost = service->m_moneyCost;
-        talentCost = service->m_talentCost;
-        professionCost = service->m_professionCost;
+        moneyCost = service->moneyCost;
+        talentCost = service->talentCost;
+        professionCost = service->professionCost;
     } else {
         talentCost = 0;
         professionCost = 0;
@@ -111,7 +111,7 @@ static int32_t Script_GetTrainerServiceLevelReq(lua_State* L) {
         TrainerServiceInfo* service = CGClassTrainer::m_services.m_data[index];
 
         if (service) {
-            levelReq = service->m_levelReq;
+            levelReq = service->levelReq;
         }
     }
 
@@ -132,15 +132,15 @@ static int32_t Script_GetTrainerServiceNumAbilityReq(lua_State* L) {
     uint32_t count = 0;
 
     if (service) {
-        if (service->m_abilityReq[0] > 0) {
+        if (service->abilityReq[0] > 0) {
             count = 1;
         }
 
-        if (service->m_abilityReq[1] > 0) {
+        if (service->abilityReq[1] > 0) {
             count++;
         }
 
-        if (service->m_abilityReq[2] > 0) {
+        if (service->abilityReq[2] > 0) {
             count++;
         }
     }
@@ -165,7 +165,7 @@ static int32_t Script_IsTrainerServiceSkillStep(lua_State* L) {
         if (service) {
             SpellRec spell;
 
-            if (g_spellDB.GetRecord(service->m_spellID, &spell)) {
+            if (g_spellDB.GetRecord(service->spellID, &spell)) {
                 for (uint32_t i = 0; i < NUM_SPELL_EFFECTS; i++) {
                     if (spell.m_effect[i] == SPELL_EFFECT_SKILL_STEP) {
                         lua_pushnumber(L, 1.0);
@@ -186,7 +186,7 @@ static int32_t Script_GetTrainerSkillLines(lua_State* L) {
     uint32_t count = CGClassTrainer::m_numSkillLines;
 
     for (uint32_t i = 0; i < count; i++) {
-        int32_t skillLine = i < CGClassTrainer::m_numSkillLines ? CGClassTrainer::m_skillLines.m_data[i]->m_skillLine : 0;
+        int32_t skillLine = i < CGClassTrainer::m_numSkillLines ? CGClassTrainer::m_skillLines.m_data[i]->skillLine : 0;
         SkillLineRec* rec = g_skillLineDB.GetRecord(skillLine);
         lua_pushstring(L, rec ? rec->m_displayName : nullptr);
     }
@@ -246,7 +246,7 @@ static int32_t Script_GetTrainerServiceSkillLine(lua_State* L) {
     if (player && service) {
         SpellRec spell;
 
-        if (g_spellDB.GetRecord(service->m_spellID, &spell)) {
+        if (g_spellDB.GetRecord(service->spellID, &spell)) {
             for (uint32_t i = 0; i < NUM_SPELL_EFFECTS; i++) {
                 int32_t effect = spell.m_effect[i];
 
@@ -260,7 +260,7 @@ static int32_t Script_GetTrainerServiceSkillLine(lua_State* L) {
                     skill = g_skillLineDB.GetRecord(spell.m_effectMiscValue[i]);
                 } else {
                     int32_t spellId = effect != SPELL_EFFECT_LEARN_SPELL || spell.m_implicitTargetA[i] == SPELL_IMPLICIT_TARGET::TARGET_UNIT_PET ? spell.m_id : spell.m_effectTriggerSpell[i];
-                    SkillLineAbilityRec* ability = SpellTableLookupAbility(player->m_unit->m_raceID, player->m_unit->m_classID, spellId);
+                    SkillLineAbilityRec* ability = SpellTableLookupAbility(player->m_unit->raceID, player->m_unit->classId, spellId);
 
                     if (!ability) {
                         continue;
@@ -396,7 +396,7 @@ static int32_t Script_GetTrainerServiceIcon(lua_State* L) {
 
     SpellRec spell;
 
-    if (!g_spellDB.GetRecord(service->m_spellID, &spell)) {
+    if (!g_spellDB.GetRecord(service->spellID, &spell)) {
         lua_pushnil(L);
         return 1;
     }
@@ -435,22 +435,22 @@ static int32_t Script_GetTrainerServiceSkillReq(lua_State* L) {
     TrainerServiceInfo* service = index < CGClassTrainer::m_numServices ? CGClassTrainer::m_services.m_data[index] : nullptr;
     SkillLineRec* skillLine;
 
-    if (player && service && service->m_skillReq && service->m_skillRankReq && (skillLine = g_skillLineDB.GetRecord(service->m_skillReq))) {
+    if (player && service && service->skillReq && service->skillRankReq && (skillLine = g_skillLineDB.GetRecord(service->skillReq))) {
         int32_t i;
 
         for (i = 0; i < NUM_PLAYER_SKILLS; i++) {
-            if (player->GetSkillLineID(i) == service->m_skillReq) {
+            if (player->GetSkillLineID(i) == service->skillReq) {
                 break;
             }
         }
 
-        if (i >= NUM_PLAYER_SKILLS || static_cast<int32_t>(player->GetSkillValue(i)) < service->m_skillRankReq) {
+        if (i >= NUM_PLAYER_SKILLS || static_cast<int32_t>(player->GetSkillValue(i)) < service->skillRankReq) {
             met = 0;
         }
 
         if (skillLine->m_displayName && *skillLine->m_displayName) {
             lua_pushstring(L, skillLine->m_displayName);
-            lua_pushnumber(L, service->m_skillRankReq);
+            lua_pushnumber(L, service->skillRankReq);
 
             if (met) {
                 lua_pushnumber(L, 1.0);
@@ -492,14 +492,14 @@ static int32_t Script_GetTrainerServiceAbilityReq(lua_State* L) {
     if (player && service && ability < 3) {
         SpellRec spell;
 
-        if (g_spellDB.GetRecord(service->m_abilityReq[ability], &spell)) {
+        if (g_spellDB.GetRecord(service->abilityReq[ability], &spell)) {
             if (spell.m_nameSubtext && *spell.m_nameSubtext) {
                 SStrPrintf(text, sizeof(text), "%s (%s)", spell.m_name, spell.m_nameSubtext);
             } else {
                 SStrCopy(text, spell.m_name, sizeof(text));
             }
 
-            if (!player->IsSpellKnown(service->m_abilityReq[ability]) && !player->IsSpellSuperceded(service->m_abilityReq[ability])) {
+            if (!player->IsSpellKnown(service->abilityReq[ability]) && !player->IsSpellSuperceded(service->abilityReq[ability])) {
                 met = 0;
             }
         }
@@ -534,10 +534,10 @@ static int32_t Script_GetTrainerServiceStepReq(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
     TrainerServiceInfo* service = index < CGClassTrainer::m_numServices ? CGClassTrainer::m_services.m_data[index] : nullptr;
 
-    if (player && service && service->m_stepSpellID) {
+    if (player && service && service->stepSpellID) {
         SpellRec spell;
 
-        if (g_spellDB.GetRecord(service->m_stepSpellID, &spell)) {
+        if (g_spellDB.GetRecord(service->stepSpellID, &spell)) {
             met = 0;
             int32_t effect;
 
@@ -598,7 +598,7 @@ static int32_t Script_GetTrainerServiceDescription(lua_State* L) {
     if (index < CGClassTrainer::m_numServices && (service = CGClassTrainer::m_services.m_data[index])) {
         SpellRec spell;
 
-        if (g_spellDB.GetRecord(service->m_spellID, &spell)) {
+        if (g_spellDB.GetRecord(service->spellID, &spell)) {
             if (spell.m_description && *spell.m_description) {
                 char text[1024];
                 SpellParserParseText(&spell, text, sizeof(text), 0, 0, 0, 0, 1, 0);
@@ -637,7 +637,7 @@ static int32_t Script_GetTrainerServiceStepIncrease(lua_State* L) {
     if (index < CGClassTrainer::m_numServices && (service = CGClassTrainer::m_services.m_data[index])) {
         SpellRec spell;
 
-        if (g_spellDB.GetRecord(service->m_spellID, &spell)) {
+        if (g_spellDB.GetRecord(service->spellID, &spell)) {
             int32_t effect;
 
             for (effect = 0; effect < NUM_SPELL_EFFECTS; effect++) {
@@ -646,13 +646,13 @@ static int32_t Script_GetTrainerServiceStepIncrease(lua_State* L) {
                 }
             }
 
-            if (effect < NUM_SPELL_EFFECTS && service->m_state != TRAINER_SERVICE_USED) {
+            if (effect < NUM_SPELL_EFFECTS && service->state != TRAINER_SERVICE_USED) {
                 int32_t previous = 0;
                 SpellRec step;
                 int32_t minPoints;
                 int32_t maxPoints;
 
-                if (g_spellDB.GetRecord(service->m_stepSpellID, &step)) {
+                if (g_spellDB.GetRecord(service->stepSpellID, &step)) {
                     int32_t stepEffect;
 
                     for (stepEffect = 0; stepEffect < NUM_SPELL_EFFECTS; stepEffect++) {
@@ -864,7 +864,7 @@ static int32_t Script_GetTrainerServiceItemLink(lua_State* L) {
     if (index < CGClassTrainer::m_numServices && (service = CGClassTrainer::m_services.m_data[index])) {
         SpellRec spell;
 
-        if (g_spellDB.GetRecord(service->m_spellID, &spell) && CGClassTrainer::m_trainerType == TRAINER_TYPE_TRADESKILLS && (spell.m_effect[0] == SPELL_EFFECT_CREATE_ITEM || spell.m_effect[0] == SPELL_EFFECT_CREATE_ITEM_2 || spell.m_effect[0] == SPELL_EFFECT_CREATE_RANDOM_ITEM) && spell.m_effectItemType[0]) {
+        if (g_spellDB.GetRecord(service->spellID, &spell) && CGClassTrainer::m_trainerType == TRAINER_TYPE_TRADESKILLS && (spell.m_effect[0] == SPELL_EFFECT_CREATE_ITEM || spell.m_effect[0] == SPELL_EFFECT_CREATE_ITEM_2 || spell.m_effect[0] == SPELL_EFFECT_CREATE_RANDOM_ITEM) && spell.m_effectItemType[0]) {
             WOWGUID none = WOWGUID();
             ItemStats_C* stats = g_itemDBCache.GetRecord(spell.m_effectItemType[0], none, nullptr, nullptr, false);
 

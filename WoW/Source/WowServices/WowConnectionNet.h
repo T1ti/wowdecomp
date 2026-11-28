@@ -22,15 +22,15 @@ class WowConnectionNet {
     private:
 #pragma pack(push, 1)
     struct WORKER {
-        /* 0000 */ WowConnectionNet* m_owner;
-        /* 0004 */ SThread m_thread;
-        /* 0008 */ int32_t m_index;
+        /* 0000 */ WowConnectionNet* owner;
+        /* 0004 */ SThread thread;
+        /* 0008 */ int32_t index;
         /* 000C */ WowConnection* serviceConn;
-        /* 0010 */ SEvent m_event;
-        /* 0014 */ bool m_quit;
-        /* 0015 */ SCritSect m_lock;
+        /* 0010 */ SEvent event;
+        /* 0014 */ bool quit;
+        /* 0015 */ SCritSect lock;
         /* 003D */ uint8_t unused_003D[3];
-        /* 0040 */ uint32_t m_lastTime;
+        /* 0040 */ uint32_t lastTime;
 
         WORKER();
     };

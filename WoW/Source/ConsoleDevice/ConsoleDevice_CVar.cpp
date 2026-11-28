@@ -535,7 +535,7 @@ void RegisterStereoCVars() {
 // VERIFY: 8dcc523c auto
 // OFFSET: 0x0076A630
 void RegisterGxCVars() {
-    const CGxFormat& format = *s_defaults.m_format;
+    const CGxFormat& format = *s_defaults.format;
     bool window = s_locale == LOCALE_zh_CN;
     char value[260];
 

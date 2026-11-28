@@ -143,27 +143,27 @@ int32_t CSimpleScriptManager::CallFunction(uint32_t handle, const SimpleScriptIO
     STORM_ASSERT(function->outputNumberCount <= output.numberMaxCount);
     STORM_ASSERT(function->outputStringCount <= output.stringMaxCount);
 
-    if (function->m_luaRef == -2) {
+    if (function->luaRef == -2) {
         return 0;
     }
 
     lua_State* L = FrameScript_GetContext();
     lua_rawgeti(L, LUA_REGISTRYINDEX, FrameScript_GetErrorHandlerReference());
     int32_t errorHandler = lua_gettop(L);
-    lua_rawgeti(L, LUA_REGISTRYINDEX, function->m_luaRef);
+    lua_rawgeti(L, LUA_REGISTRYINDEX, function->luaRef);
 
     for (int32_t i = 0; i < function->inputNumberCount; i++) {
         lua_pushnumber(L, input.numbers[i]);
     }
 
     for (int32_t i = 0; i < function->inputStringCount; i++) {
-        lua_pushstring(L, &input.m_strings[i * input.m_stringSize]);
+        lua_pushstring(L, &input.strings[i * input.stringSize]);
     }
 
     if (lua_pcall(L, function->inputStringCount + function->inputNumberCount, function->outputStringCount + function->outputNumberCount, errorHandler)) {
         lua_settop(L, -3);
-        luaL_unref(L, LUA_REGISTRYINDEX, function->m_luaRef);
-        function->m_luaRef = -2;
+        luaL_unref(L, LUA_REGISTRYINDEX, function->luaRef);
+        function->luaRef = -2;
         return 0;
     }
 
@@ -174,9 +174,9 @@ int32_t CSimpleScriptManager::CallFunction(uint32_t handle, const SimpleScriptIO
         const char* string = lua_tolstring(L, -1, nullptr);
 
         if (string) {
-            SStrCopy(&output.m_strings[i * output.m_stringSize], string, output.m_stringSize);
+            SStrCopy(&output.strings[i * output.stringSize], string, output.stringSize);
         } else {
-            output.m_strings[i * output.m_stringSize] = '\0';
+            output.strings[i * output.stringSize] = '\0';
         }
 
         lua_settop(L, -2);
@@ -248,7 +248,7 @@ uint32_t CSimpleScriptManager::FindFunction(int32_t id) const {
     TSGrowableArray<SimpleScriptFunction>& bucket = this->m_buckets[bucketIndex];
 
     for (uint32_t i = 0; i < bucket.m_count; i++) {
-        if (bucket.m_data[i].m_id == id) {
+        if (bucket.m_data[i].id == id) {
             return MakeFunctionHandle(bucketIndex, i);
         }
     }
@@ -291,7 +291,7 @@ void CSimpleScriptManager::Uninit() {
         TSGrowableArray<SimpleScriptFunction>& bucket = this->m_buckets[i];
 
         for (int32_t j = 0; j < (int32_t)bucket.m_count; j++) {
-            luaL_unref(L, LUA_REGISTRYINDEX, bucket.m_data[j].m_luaRef);
+            luaL_unref(L, LUA_REGISTRYINDEX, bucket.m_data[j].luaRef);
         }
     }
 
@@ -426,11 +426,11 @@ uint32_t CSimpleScriptManager::CreateFunction(int32_t id, const SimpleScriptFunc
         function = &local;
     } else {
         function = this->GetFunction(handle);
-        luaL_unref(L, LUA_REGISTRYINDEX, function->m_luaRef);
+        luaL_unref(L, LUA_REGISTRYINDEX, function->luaRef);
     }
 
-    function->m_id = id;
-    function->m_luaRef = luaL_ref(L, LUA_REGISTRYINDEX);
+    function->id = id;
+    function->luaRef = luaL_ref(L, LUA_REGISTRYINDEX);
     lua_settop(L, -2);
     function->inputNumberCount = numArgs;
     function->inputStringCount = numStringArgs;

@@ -59,7 +59,7 @@ static int32_t Script_CanSignPetition(lua_State* L) {
         if (petition->m_staticType == CGPetition::STATIC_TYPE_GUILD || petition->m_staticType == CGPetition::STATIC_TYPE_ARENA) {
             CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-            if ((petition->m_staticType == CGPetition::STATIC_TYPE_GUILD && player && player->m_player->m_playerGuildid) || static_cast<int32_t>(CGPetitionInfo::m_numPetitionNames) >= static_cast<int32_t>(petition->m_maxSignatures)) {
+            if ((petition->m_staticType == CGPetition::STATIC_TYPE_GUILD && player && player->m_player->playerGuildid) || static_cast<int32_t>(CGPetitionInfo::m_numPetitionNames) >= static_cast<int32_t>(petition->m_maxSignatures)) {
                 canSign = 0;
             }
         }
@@ -73,7 +73,7 @@ static int32_t Script_CanSignPetition(lua_State* L) {
     for (uint32_t i = 0; i < CGPetitionInfo::m_numPetitionNames; i++) {
         PetitionSignerInfo* signer = i < CGPetitionInfo::m_numPetitionNames ? &CGPetitionInfo::m_signers.m_data[i] : nullptr;
 
-        if (signer && signer->m_guid == ClntObjMgrGetActivePlayer()) {
+        if (signer && signer->guid == ClntObjMgrGetActivePlayer()) {
             lua_pushnil(L);
             return 1;
         }
@@ -149,7 +149,7 @@ static int32_t Script_GetPetitionNameInfo(lua_State* L) {
     NameCache* name;
     WOWGUID none;
 
-    if (index < CGPetitionInfo::m_numPetitionNames && (signer = &CGPetitionInfo::m_signers.m_data[index]) && (none = WOWGUID(), name = g_nameDBCache.GetRecord(signer->m_guid.m_guid, none, nullptr, nullptr, false))) {
+    if (index < CGPetitionInfo::m_numPetitionNames && (signer = &CGPetitionInfo::m_signers.m_data[index]) && (none = WOWGUID(), name = g_nameDBCache.GetRecord(signer->guid.m_guid, none, nullptr, nullptr, false))) {
         lua_pushstring(L, name->m_name);
         return 1;
     }
@@ -200,21 +200,21 @@ static int32_t Script_OfferPetition(lua_State* L) {
         return 0;
     }
 
-    if (!petition->m_staticType && static_cast<CGPlayer_C*>(target)->m_player->m_playerGuildid) {
+    if (!petition->m_staticType && static_cast<CGPlayer_C*>(target)->m_player->playerGuildid) {
         CGGameUI::DisplayError(ERR_ALREADY_IN_GUILD_S, target->GetUnitName(nullptr, 1));
         return 0;
     }
 
     int32_t minLevel = petition->m_allowedMinLevel;
 
-    if (minLevel > 0 && target->m_unit->m_unitFieldLevel < minLevel) {
+    if (minLevel > 0 && target->m_unit->unitFieldLevel < minLevel) {
         CGGameUI::DisplayError(ERR_ARENA_TEAM_TARGET_TOO_LOW_S, target->GetUnitName(nullptr, 1));
         return 0;
     }
 
     int32_t maxLevel = petition->m_allowedMaxLevel;
 
-    if (maxLevel > 0 && target->m_unit->m_unitFieldLevel > maxLevel) {
+    if (maxLevel > 0 && target->m_unit->unitFieldLevel > maxLevel) {
         CGGameUI::DisplayError(ERR_ARENA_TEAM_TARGET_TOO_HIGH_S, target->GetUnitName(nullptr, 1));
         return 0;
     }

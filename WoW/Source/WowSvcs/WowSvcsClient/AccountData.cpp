@@ -130,14 +130,14 @@ static void LoadCachedChecksums(bool global) {
     HOSFILE file = OpenAccountFile(global, "cache.md5", false);
 
     if (file != OS_INVALID_FILE) {
-        if (OsGetFileSize(file) == (sizeof(s_accountData[0].m_md5) + sizeof(s_accountData[0].m_time)) * count) {
+        if (OsGetFileSize(file) == (sizeof(s_accountData[0].md5) + sizeof(s_accountData[0].time)) * count) {
             for (uint32_t i = 0; i < sizeof(s_accountData) / sizeof(s_accountData[0]); i++) {
                 AccountDataInfo& info = s_accountData[i];
 
                 if (info.accountWide == global) {
                     uint32_t bytesRead;
-                    OsReadFile(file, info.m_md5, sizeof(info.m_md5), &bytesRead);
-                    OsReadFile(file, &info.m_time, sizeof(info.m_time), &bytesRead);
+                    OsReadFile(file, info.md5, sizeof(info.md5), &bytesRead);
+                    OsReadFile(file, &info.time, sizeof(info.time), &bytesRead);
                 }
             }
         }
@@ -150,8 +150,8 @@ static void LoadCachedChecksums(bool global) {
 
         if (info.accountWide == global) {
             uint8_t digest[16];
-            MD5AccountFile(info.m_cacheFile, digest, info.accountWide);
-            info.m_changed = memcmp(digest, info.m_md5, sizeof(info.m_md5)) != 0;
+            MD5AccountFile(info.cacheFile, digest, info.accountWide);
+            info.changed = memcmp(digest, info.md5, sizeof(info.md5)) != 0;
         }
     }
 }
@@ -171,8 +171,8 @@ static void SaveCachedChecksums(bool global) {
         if (info.accountWide == global) {
             STORM_ASSERT(s_accountData[i].initialized);
             uint32_t bytesWritten;
-            OsWriteFile(file, info.m_md5, sizeof(info.m_md5), &bytesWritten);
-            OsWriteFile(file, &info.m_time, sizeof(info.m_time), &bytesWritten);
+            OsWriteFile(file, info.md5, sizeof(info.md5), &bytesWritten);
+            OsWriteFile(file, &info.time, sizeof(info.time), &bytesWritten);
         }
     }
 
@@ -186,12 +186,12 @@ static void UpdateCachedChecksum(int32_t type, int32_t time) {
     AccountDataInfo& info = s_accountData[type];
 
     uint8_t digest[16];
-    MD5AccountFile(info.m_cacheFile, digest, info.accountWide);
-    memcpy(info.m_md5, digest, sizeof(info.m_md5));
+    MD5AccountFile(info.cacheFile, digest, info.accountWide);
+    memcpy(info.md5, digest, sizeof(info.md5));
 
-    info.m_changed = false;
-    info.m_time = time;
-    info.m_serverTime = time;
+    info.changed = false;
+    info.time = time;
+    info.serverTime = time;
 
     SaveCachedChecksums(info.accountWide);
 }
@@ -224,14 +224,14 @@ void AccountDataDestroy(bool global) {
 void LoadAccountData(int32_t type, ACCOUNTDATALOADFUNC func, void* param) {
     AccountDataInfo& info = s_accountData[type];
 
-    if (info.m_downloading) {
-        info.m_loadFunc = func;
-        info.m_loadParam = param;
+    if (info.downloading) {
+        info.loadFunc = func;
+        info.loadParam = param;
         return;
     }
 
-    HOSFILE localFile = OpenAccountFile(info.accountWide, info.m_localFile, false);
-    HOSFILE cacheFile = OpenAccountFile(info.accountWide, info.m_cacheFile, false);
+    HOSFILE localFile = OpenAccountFile(info.accountWide, info.localFile, false);
+    HOSFILE cacheFile = OpenAccountFile(info.accountWide, info.cacheFile, false);
 
     func(localFile, cacheFile, param);
 
@@ -256,7 +256,7 @@ void SetClearConfigData(int32_t clear) {
 void UploadAccountData(int32_t type) {
     STORM_ASSERT(s_accountData[type].initialized);
 
-    HOSFILE file = OpenAccountFile(s_accountData[type].accountWide, s_accountData[type].m_cacheFile, false);
+    HOSFILE file = OpenAccountFile(s_accountData[type].accountWide, s_accountData[type].cacheFile, false);
     uint32_t size = file == OS_INVALID_FILE ? 0 : static_cast<uint32_t>(OsGetFileSize(file));
 
     uint32_t time = s_accountDataTime++;
@@ -334,7 +334,7 @@ void DownloadAccountData(int32_t type) {
     msg.Finalize();
     ClientServices::Send2(&msg);
 
-    s_accountData[type].m_downloading = true;
+    s_accountData[type].downloading = true;
 }
 
 // VERIFY: e1dd25e9 manual
@@ -344,11 +344,11 @@ static int32_t SaveTimerHandler(const void* data, void* param) {
     STORM_ASSERT(s_accountData[type].initialized);
     AccountDataInfo& info = s_accountData[type];
     uint8_t digest[16];
-    MD5AccountFile(info.m_cacheFile, digest, info.accountWide);
+    MD5AccountFile(info.cacheFile, digest, info.accountWide);
 
-    if (!memcmp(digest, info.m_md5, sizeof(digest))) {
-        info.m_changed = false;
-        info.m_time = info.m_serverTime;
+    if (!memcmp(digest, info.md5, sizeof(digest))) {
+        info.changed = false;
+        info.time = info.serverTime;
         SaveCachedChecksums(info.accountWide);
     } else {
         UploadAccountData(type);
@@ -363,15 +363,15 @@ static int32_t SaveTimerHandler(const void* data, void* param) {
 static void ScheduleAccountDataSave(int32_t type) {
     STORM_ASSERT(s_accountData[type].initialized);
     AccountDataInfo& info = s_accountData[type];
-    info.m_changed = true;
+    info.changed = true;
 
     if (!s_cvSynchronizeSettings->m_intValue) {
         return;
     }
 
-    CVar* cvar = CVar::Lookup(info.m_cvarName);
+    CVar* cvar = CVar::Lookup(info.cvarName);
 
-    if ((cvar && !cvar->m_intValue) || info.m_localOnly) {
+    if ((cvar && !cvar->m_intValue) || info.localOnly) {
         return;
     }
 
@@ -417,7 +417,7 @@ static int32_t Packet_SMSG_ACCOUNT_DATA_TIMES(void* param, NETMESSAGE msgId, uin
     for (int32_t type = 0; type < static_cast<int32_t>(sizeof(s_accountData) / sizeof(s_accountData[0])); type++) {
         AccountDataInfo& info = s_accountData[type];
 
-        if (info.m_localOnly) {
+        if (info.localOnly) {
             if (mask & (1 << type)) {
                 uint32_t discard = 0;
                 msg->Get(discard);
@@ -429,33 +429,33 @@ static int32_t Packet_SMSG_ACCOUNT_DATA_TIMES(void* param, NETMESSAGE msgId, uin
 
             uint32_t typeTime = 0;
             msg->Get(typeTime);
-            info.m_serverTime = typeTime;
+            info.serverTime = typeTime;
         }
 
         if (!info.initialized) {
             continue;
         }
 
-        if (!unk && info.accountWide && info.m_serverTime < info.m_time) {
-            info.m_serverTime = info.m_time;
+        if (!unk && info.accountWide && info.serverTime < info.time) {
+            info.serverTime = info.time;
         }
 
-        info.m_downloading = false;
+        info.downloading = false;
 
         if (s_cvSynchronizeSettings->m_intValue) {
-            CVar* var = CVar::Lookup(info.m_cvarName);
+            CVar* var = CVar::Lookup(info.cvarName);
 
-            if ((!var || var->m_intValue) && !info.m_localOnly) {
-                if (info.m_changed || info.m_time > info.m_serverTime) {
+            if ((!var || var->m_intValue) && !info.localOnly) {
+                if (info.changed || info.time > info.serverTime) {
                     UploadAccountData(type);
-                } else if (info.m_time < info.m_serverTime) {
+                } else if (info.time < info.serverTime) {
                     DownloadAccountData(type);
                 }
             }
         }
 
-        if (!info.m_downloading && info.m_loadFunc) {
-            LoadAccountData(type, info.m_loadFunc, info.m_loadParam);
+        if (!info.downloading && info.loadFunc) {
+            LoadAccountData(type, info.loadFunc, info.loadParam);
         }
     }
 
@@ -475,7 +475,7 @@ static int32_t Packet_SMSG_UPDATE_ACCOUNT_DATA(void* param, NETMESSAGE msgId, ui
 
     AccountDataInfo& info = s_accountData[type];
 
-    if ((guid != CGlueMgr::GetActive() && !info.accountWide) || !info.m_downloading) {
+    if ((guid != CGlueMgr::GetActive() && !info.accountWide) || !info.downloading) {
         msg->m_read = msg->m_size;
         return 1;
     }
@@ -483,8 +483,8 @@ static int32_t Packet_SMSG_UPDATE_ACCOUNT_DATA(void* param, NETMESSAGE msgId, ui
     uint32_t serverTime = 0;
     msg->Get(serverTime);
 
-    if (info.m_changed || info.m_time < static_cast<int32_t>(serverTime)) {
-        HOSFILE file = OpenAccountFile(info.accountWide, info.m_cacheFile, true);
+    if (info.changed || info.time < static_cast<int32_t>(serverTime)) {
+        HOSFILE file = OpenAccountFile(info.accountWide, info.cacheFile, true);
 
         if (file != OS_INVALID_FILE) {
             uint32_t size;
@@ -526,10 +526,10 @@ static int32_t Packet_SMSG_UPDATE_ACCOUNT_DATA(void* param, NETMESSAGE msgId, ui
         msg->m_read = msg->m_size;
     }
 
-    info.m_downloading = false;
+    info.downloading = false;
 
-    if (info.m_loadFunc) {
-        LoadAccountData(type, info.m_loadFunc, info.m_loadParam);
+    if (info.loadFunc) {
+        LoadAccountData(type, info.loadFunc, info.loadParam);
     }
 
     return 1;
@@ -571,17 +571,17 @@ void AccountDataShutdownBasicSystem() {
 // OFFSET: 0x006B9970
 void AccountDataInitialize(bool global) {
     for (uint32_t i = 0; i < sizeof(s_accountData) / sizeof(s_accountData[0]); i++) {
-        CVar::Register(s_accountData[i].m_cvarName, nullptr, CVAR_FLAGS::CVAR_NONE, "1", nullptr, CATEGORY_DEFAULT, false, nullptr, false);
+        CVar::Register(s_accountData[i].cvarName, nullptr, CVAR_FLAGS::CVAR_NONE, "1", nullptr, CATEGORY_DEFAULT, false, nullptr, false);
     }
 
     for (uint32_t i = 0; i < sizeof(s_accountData) / sizeof(s_accountData[0]); i++) {
         AccountDataInfo& info = s_accountData[i];
 
         if (info.accountWide == global) {
-            info.m_downloading = true;
-            memset(info.m_md5, 0, sizeof(info.m_md5));
-            info.m_time = 0;
-            info.m_serverTime = 0;
+            info.downloading = true;
+            memset(info.md5, 0, sizeof(info.md5));
+            info.time = 0;
+            info.serverTime = 0;
             info.initialized = true;
         }
     }
@@ -595,10 +595,10 @@ void AccountDataInitialize(bool global) {
             continue;
         }
 
-        HOSFILE file = OpenAccountFile(info.accountWide, info.m_oldFile, false);
+        HOSFILE file = OpenAccountFile(info.accountWide, info.oldFile, false);
 
         if (file == OS_INVALID_FILE) {
-            CopyAccountFile(info.accountWide, info.m_cacheFile, info.m_oldFile);
+            CopyAccountFile(info.accountWide, info.cacheFile, info.oldFile);
         } else {
             OsCloseFile(file);
         }
@@ -608,26 +608,26 @@ void AccountDataInitialize(bool global) {
 
     if (global) {
         if (s_clearGlobalConfig) {
-            HOSFILE file = OpenAccountFile(s_accountData[0].accountWide, s_accountData[0].m_cacheFile, true);
+            HOSFILE file = OpenAccountFile(s_accountData[0].accountWide, s_accountData[0].cacheFile, true);
 
             if (file != OS_INVALID_FILE) {
                 OsWriteFile(file, "", 0, &bytesWritten);
                 OsCloseFile(file);
             }
 
-            s_accountData[0].m_changed = true;
-            s_accountData[0].m_downloading = false;
+            s_accountData[0].changed = true;
+            s_accountData[0].downloading = false;
         }
     } else if (s_clearCharacterConfig) {
-        HOSFILE file = OpenAccountFile(s_accountData[1].accountWide, s_accountData[1].m_cacheFile, true);
+        HOSFILE file = OpenAccountFile(s_accountData[1].accountWide, s_accountData[1].cacheFile, true);
 
         if (file != OS_INVALID_FILE) {
             OsWriteFile(file, "", 0, &bytesWritten);
             OsCloseFile(file);
         }
 
-        s_accountData[1].m_downloading = false;
-        s_accountData[1].m_changed = true;
+        s_accountData[1].downloading = false;
+        s_accountData[1].changed = true;
     }
 }
 
@@ -647,12 +647,12 @@ void AccountDataFlush() {
 void SaveAccountData(int32_t type, ACCOUNTDATALOADFUNC func, void* param) {
     AccountDataInfo& info = s_accountData[type];
 
-    if (info.m_downloading) {
+    if (info.downloading) {
         return;
     }
 
-    HOSFILE localFile = OpenAccountFile(info.accountWide, info.m_localFile, true);
-    HOSFILE cacheFile = OpenAccountFile(info.accountWide, info.m_cacheFile, true);
+    HOSFILE localFile = OpenAccountFile(info.accountWide, info.localFile, true);
+    HOSFILE cacheFile = OpenAccountFile(info.accountWide, info.cacheFile, true);
     func(localFile, cacheFile, param);
 
     if (localFile != OS_INVALID_FILE) {
@@ -673,9 +673,9 @@ void UploadAccountData() {
 
     for (uint32_t i = 0; i < sizeof(s_accountData) / sizeof(s_accountData[0]); i++) {
         AccountDataInfo& info = s_accountData[i];
-        info.m_downloading = false;
+        info.downloading = false;
 
-        if (info.m_changed || info.m_time != info.m_serverTime) {
+        if (info.changed || info.time != info.serverTime) {
             UploadAccountData(i);
         }
     }
@@ -689,7 +689,7 @@ void DownloadAccountData() {
     for (uint32_t i = 0; i < sizeof(s_accountData) / sizeof(s_accountData[0]); i++) {
         AccountDataInfo& info = s_accountData[i];
 
-        if ((info.m_changed || info.m_time != info.m_serverTime) && !info.m_downloading) {
+        if ((info.changed || info.time != info.serverTime) && !info.downloading) {
             DownloadAccountData(i);
         }
     }

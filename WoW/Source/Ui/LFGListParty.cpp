@@ -29,7 +29,7 @@ void LFGListParty::AddPlayer(LFGListPlayer* player) {
     uint32_t count = this->playerList.Count();
     this->playerList.SetCount(count + 1);
 
-    if (player->m_leader) {
+    if (player->leader) {
         for (int32_t i = count; i > 0; i--) {
             this->playerList.m_data[i] = this->playerList.m_data[i - 1];
             this->playerList.m_data[i]->indexParty = i;
@@ -68,19 +68,19 @@ void LFGListParty::RemovePlayer(LFGListPlayer* player) {
 // VERIFY: 2ee43711 auto
 // OFFSET: 0x00558160
 LFGListParty::LFGListParty(const LFGListParty& source) : indexParty(-1) {
-    SStrCopy(this->m_comment, source.m_comment, sizeof(this->m_comment));
-    this->m_roles[0] = source.m_roles[0];
-    this->m_roles[1] = source.m_roles[1];
-    this->m_roles[2] = source.m_roles[2];
+    SStrCopy(this->comment, source.comment, sizeof(this->comment));
+    this->roles[0] = source.roles[0];
+    this->roles[1] = source.roles[1];
+    this->roles[2] = source.roles[2];
     this->unk_0128 = source.unk_0128;
-    this->m_encounterMask = source.m_encounterMask;
+    this->encounterMask = source.encounterMask;
 }
 
 // VERIFY: b695eb19 manual
 // OFFSET: 0x00558200
-LFGListPlayer::LFGListPlayer(const LFGListPlayer& source) : indexPlayer(source.indexPlayer), indexParty(source.indexParty), m_party(source.m_party), m_level(source.m_level), m_class(source.m_class), m_race(source.m_race), m_armor(source.m_armor), m_spellDamage(source.m_spellDamage), m_spellHeal(source.m_spellHeal), m_critMelee(source.m_critMelee), m_critRanged(source.m_critRanged), m_critSpell(source.m_critSpell), m_mp5(source.m_mp5), m_mp5Combat(source.m_mp5Combat), m_attackPower(source.m_attackPower), m_agility(source.m_agility), m_maxHealth(source.m_maxHealth), m_maxMana(source.m_maxMana), unk_0064(source.unk_0064), m_avgItemLevel(source.m_avgItemLevel), m_defenseSkill(source.m_defenseSkill), m_dodge(source.m_dodge), m_block(source.m_block), m_parry(source.m_parry), m_haste(source.m_haste), m_expertise(source.m_expertise), m_areaID(source.m_areaID), m_status(source.m_status), m_leader(source.m_leader), m_roles(source.m_roles), unk_0198(source.unk_0198), m_encounterMask(source.m_encounterMask) {
-    this->m_talents[0] = source.m_talents[0];
-    this->m_talents[1] = source.m_talents[1];
-    this->m_talents[2] = source.m_talents[2];
-    memcpy(this->m_comment, source.m_comment, sizeof(this->m_comment));
+LFGListPlayer::LFGListPlayer(const LFGListPlayer& source) : indexPlayer(source.indexPlayer), indexParty(source.indexParty), party(source.party), level(source.level), m_class(source.m_class), race(source.race), armor(source.armor), spellDamage(source.spellDamage), spellHeal(source.spellHeal), critMelee(source.critMelee), critRanged(source.critRanged), critSpell(source.critSpell), mp5(source.mp5), mp5Combat(source.mp5Combat), attackPower(source.attackPower), agility(source.agility), maxHealth(source.maxHealth), maxMana(source.maxMana), unk_0064(source.unk_0064), avgItemLevel(source.avgItemLevel), defenseSkill(source.defenseSkill), dodge(source.dodge), block(source.block), parry(source.parry), haste(source.haste), expertise(source.expertise), areaID(source.areaID), status(source.status), leader(source.leader), roles(source.roles), unk_0198(source.unk_0198), encounterMask(source.encounterMask) {
+    this->talents[0] = source.talents[0];
+    this->talents[1] = source.talents[1];
+    this->talents[2] = source.talents[2];
+    memcpy(this->comment, source.comment, sizeof(this->comment));
 }

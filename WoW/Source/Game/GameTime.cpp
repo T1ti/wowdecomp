@@ -92,10 +92,10 @@ void CGameTime::UpdateTimeStamps(int32_t minutes) {
         return;
     }
 
-    TIMESTAMPCALLBACK* curr = stamp->m_callbacks.Head();
+    TIMESTAMPCALLBACK* curr = stamp->callbacks.Head();
 
     while (curr) {
-        TIMESTAMPCALLBACK* next = stamp->m_callbacks.Next(curr);
+        TIMESTAMPCALLBACK* next = stamp->callbacks.Next(curr);
         STORM_ASSERT(curr->m_callback); // 12213: "curr->callback"
         curr->m_callback(this, curr->m_param);
         curr = next;
@@ -259,7 +259,7 @@ TIMESTAMPCALLBACK* CGameTime::GameTimeRegisterCallback(const WowTime* time, void
         stamp = this->m_timeStamps.New(minutes, key, 0, 0);
     }
 
-    TIMESTAMPCALLBACK* node = stamp->m_callbacks.NewNode(TSLIST_LINK_BEFORE, 0, 0);
+    TIMESTAMPCALLBACK* node = stamp->callbacks.NewNode(TSLIST_LINK_BEFORE, 0, 0);
     node->m_param = param;
     node->m_callback = callback;
     return node;
@@ -268,5 +268,5 @@ TIMESTAMPCALLBACK* CGameTime::GameTimeRegisterCallback(const WowTime* time, void
 // VERIFY: 6e0cf24b manual
 // OFFSET: 0x004C9730
 TIMESTAMPSTRUCT::~TIMESTAMPSTRUCT() {
-    this->m_callbacks.Clear();
+    this->callbacks.Clear();
 }

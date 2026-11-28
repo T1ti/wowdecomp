@@ -37,7 +37,7 @@ static const float s_attachmentHeights[MODEL_ATTACHMENT_ID::NUM_ATTACH_SLOTS] = 
 static float s_emoteSoundHeight = 2.0f;
 
 // INLINED
-inline DEATTHUDSOUNDINFO::DEATTHUDSOUNDINFO() : m_soundEntryId(0), m_soundEntryIdWater(0) {
+inline DEATTHUDSOUNDINFO::DEATTHUDSOUNDINFO() : soundEntryId(0), soundEntryIdWater(0) {
 }
 
 // VERIFY: 1674f405 manual
@@ -54,8 +54,8 @@ static void UnitSoundLoadDeathThuds() {
         DeathThudLookupsRec* rec = i >= 0 && i < g_deathThudLookupsDB.GetNumRecords() ? &g_deathThudLookupsDB.m_records[i] : nullptr;
 
         if (static_cast<uint32_t>(rec->m_sizeClass) < 5 && rec->m_terrainTypeSoundID <= maxSoundId) {
-            s_deathThudSounds[rec->m_sizeClass].m_data[rec->m_terrainTypeSoundID].m_soundEntryId = rec->m_soundEntryID;
-            s_deathThudSounds[rec->m_sizeClass].m_data[rec->m_terrainTypeSoundID].m_soundEntryIdWater = rec->m_soundEntryIdwater;
+            s_deathThudSounds[rec->m_sizeClass].m_data[rec->m_terrainTypeSoundID].soundEntryId = rec->m_soundEntryID;
+            s_deathThudSounds[rec->m_sizeClass].m_data[rec->m_terrainTypeSoundID].soundEntryIdWater = rec->m_soundEntryIdwater;
         }
     }
 }
@@ -65,13 +65,13 @@ static void UnitSoundLoadDeathThuds() {
 void CGUnit_C::SetImpactKitEffect(bool offhand, const ATTACKROUNDINFO* info, const C3Vector* position) {
     CGUnit_C* attacker = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(info->attacker, TYPE_UNIT, __FILE__, __LINE__));
     const CGUnitVirtualItem* weapon = attacker
-        ? attacker->GetAttackingWeapon((info->m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_OFFHAND) ? COMBAT_OFFHAND : COMBAT_MAINHAND, false)
+        ? attacker->GetAttackingWeapon((info->hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_OFFHAND) ? COMBAT_OFFHAND : COMBAT_MAINHAND, false)
         : nullptr;
     const CGUnitVirtualItem* parry = this->GetParryingItem(offhand);
 
     if (parry) {
         int32_t self = s_activeMover == info->attacker || s_activeMover == info->victim;
-        SI2::PlayParrySound(weapon, parry, info->m_hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRITICAL, position, self);
+        SI2::PlayParrySound(weapon, parry, info->hitInfo & HIT_INFO_FLAGS::HIT_INFO_FLAG_CRITICAL, position, self);
     }
 }
 
@@ -199,7 +199,7 @@ void CGUnit_C::PlayDeathThud() {
     }
 
     DEATTHUDSOUNDINFO* info = &s_deathThudSounds[size].m_data[terrainType->m_soundID];
-    int32_t soundKitId = inLiquid ? info->m_soundEntryIdWater : info->m_soundEntryId;
+    int32_t soundKitId = inLiquid ? info->soundEntryIdWater : info->soundEntryId;
 
     if (!soundKitId) {
         int32_t defaults[5] = { 907, 912, 917, 922, 927 };
@@ -244,7 +244,7 @@ void CGUnit_C::HandlePlayStandSound(uint32_t eventId, int32_t unused3) {
 // VERIFY: 73f75c40 manual
 // OFFSET: 0x00747240
 void CGUnit_C::HandleFootfallAnimEvent(const C3Vector& position) {
-    if ((this->m_unit->m_visFlags & UNIT_VIS_FLAG_CREEP) || (this->m_movementData.m_flags & MOVEMENTFLAG_HOVER)) {
+    if ((this->m_unit->visFlags & UNIT_VIS_FLAG_CREEP) || (this->m_movementData.m_flags & MOVEMENTFLAG_HOVER)) {
         return;
     }
 
@@ -252,7 +252,7 @@ void CGUnit_C::HandleFootfallAnimEvent(const C3Vector& position) {
         return;
     }
 
-    if ((this->m_obj->m_type & TYPE_PLAYER) && (static_cast<CGPlayer_C*>(this)->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
+    if ((this->m_obj->m_type & TYPE_PLAYER) && (static_cast<CGPlayer_C*>(this)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
         return;
     }
 
@@ -442,7 +442,7 @@ void CGUnit_C::PlayAISound(int32_t soundKitId) {
 // VERIFY: 055965ad auto
 // OFFSET: 0x00746AD0
 void CGUnit_C::PlayEmoteStateSound(const C3Vector* position) {
-    EmotesRec* emote = g_emotesDB.GetRecord(this->m_unit->m_unitNpcEmotestate);
+    EmotesRec* emote = g_emotesDB.GetRecord(this->m_unit->unitNpcEmotestate);
 
     if (emote && emote->m_emoteSpecProc == EMOTESPECPROC_EMOTESTATEHANDLER) {
         SI2::PlaySoundKit(emote->m_eventSoundID, position, nullptr, nullptr, 0, nullptr, 1, 0);
@@ -572,7 +572,7 @@ void CGUnit_C::PlayFoleySound() {
 void CGUnit_C::CheckLoopSound() {
     const CreatureSoundDataRec* soundData = this->GetSoundData();
 
-    if (this->m_unit->m_unitFieldHealth > 0 && !(this->m_unit->m_unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FEIGN_DEATH) && soundData && soundData->m_loopSoundID && !SI2::IsPlaying(&this->m_loopSound)) {
+    if (this->m_unit->unitFieldHealth > 0 && !(this->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FEIGN_DEATH) && soundData && soundData->m_loopSoundID && !SI2::IsPlaying(&this->m_loopSound)) {
         C3Vector position = this->GetPosition();
 
         if (SI2::IsPlaying(&this->m_loopSound) || SI2::IsTooCloseToExistingSoundKit(soundData->m_loopSoundID, &position)) {
@@ -613,7 +613,7 @@ SI2_SOUND_GROUP CGUnit_C::GetUnitSoundKitIndex(UNITSOUNDTYPE soundType) const {
 // VERIFY: bae0a2ba manual
 // OFFSET: 0x00746D60
 void CGUnit_C::PlayEmoteSound(int32_t soundKitId, bool checkCVars, int32_t fileIndex) {
-    if ((this->m_obj->m_type & TYPE_PLAYER) && this->m_unit->m_unitFieldHealth <= 0) {
+    if ((this->m_obj->m_type & TYPE_PLAYER) && this->m_unit->unitFieldHealth <= 0) {
         return;
     }
 
@@ -626,7 +626,7 @@ void CGUnit_C::PlayEmoteSound(int32_t soundKitId, bool checkCVars, int32_t fileI
 
         static CVar* s_enablePetSounds = CVar::Lookup("Sound_EnablePetSounds");
 
-        if (s_enablePetSounds && !s_enablePetSounds->m_intValue && this->m_unit->m_unitFieldPetnumber) {
+        if (s_enablePetSounds && !s_enablePetSounds->m_intValue && this->m_unit->unitFieldPetnumber) {
             return;
         }
     }
@@ -672,7 +672,7 @@ void CGUnit_C::PlayEmoteSound(int32_t soundKitId, bool checkCVars, int32_t fileI
         }
     }
 
-    if (soundKitId != SOUND_ENTRY_ID_CLAP && this->m_unit->m_classID == CLASS_DEATH_KNIGHT) {
+    if (soundKitId != SOUND_ENTRY_ID_CLAP && this->m_unit->classId == CLASS_DEATH_KNIGHT) {
         properties.m_useDspChain = 1;
         SI2::DK_GetPlayerFilterName(this, properties.m_dspChainName, sizeof(properties.m_dspChainName));
     }
@@ -739,7 +739,7 @@ void CGUnit_C::OnAiReaction(int32_t reaction) {
 
     switch (this->m_reactionSoundPriority) {
     case AI_REACTION_SOUND_AGGRO:
-        if (s_enablePetSounds && !s_enablePetSounds->m_intValue && this->m_unit->m_unitFieldPetnumber) {
+        if (s_enablePetSounds && !s_enablePetSounds->m_intValue && this->m_unit->unitFieldPetnumber) {
             return;
         }
 
@@ -747,7 +747,7 @@ void CGUnit_C::OnAiReaction(int32_t reaction) {
         break;
 
     case AI_REACTION_SOUND_PET_ORDER:
-        if (s_enablePetSounds && !s_enablePetSounds->m_intValue && this->m_unit->m_unitFieldPetnumber) {
+        if (s_enablePetSounds && !s_enablePetSounds->m_intValue && this->m_unit->unitFieldPetnumber) {
             return;
         }
 
@@ -755,7 +755,7 @@ void CGUnit_C::OnAiReaction(int32_t reaction) {
         break;
 
     case AI_REACTION_SOUND_PET_ATTACK:
-        if (s_enablePetSounds && !s_enablePetSounds->m_intValue && this->m_unit->m_unitFieldPetnumber) {
+        if (s_enablePetSounds && !s_enablePetSounds->m_intValue && this->m_unit->unitFieldPetnumber) {
             return;
         }
 
@@ -790,7 +790,7 @@ void CGUnit_C::OnAiReaction(int32_t reaction) {
         properties.m_priority = SI2_PRIORITY_OBJECT;
         CGUnit_C* player = ClntObjMgrGetActivePlayerObj();
 
-        if (player && player->m_unit->m_classID == CLASS_DEATH_KNIGHT) {
+        if (player && player->m_unit->classId == CLASS_DEATH_KNIGHT) {
             properties.m_useDspChain = 1;
             SI2::DK_GetPlayerFilterName(player, properties.m_dspChainName, sizeof(properties.m_dspChainName));
         }

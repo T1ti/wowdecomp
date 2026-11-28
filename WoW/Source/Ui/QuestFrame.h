@@ -39,9 +39,9 @@ enum QUEST_STATE : int32_t {
 };
 
 struct QuestItemInfo {
-    /* 0000 */ int32_t m_itemID;
-    /* 0004 */ int32_t m_displayID;
-    /* 0008 */ int32_t m_count;
+    /* 0000 */ int32_t itemID;
+    /* 0004 */ int32_t displayID;
+    /* 0008 */ int32_t count;
 };
 
 struct QuestItemSlot {

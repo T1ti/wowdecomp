@@ -19,7 +19,7 @@ class ItemGroupSoundsRec;
 class LockRec;
 
 struct INVENTORYART : public TSHashObject<INVENTORYART, HASHKEY_NONE> {
-    /* 0018 */ char* m_texture;
+    /* 0018 */ char* texture;
 
     ~INVENTORYART();
 };

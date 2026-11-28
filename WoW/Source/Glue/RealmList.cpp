@@ -30,23 +30,23 @@ TSFixedArray<RealmCategory*> CRealmList::m_categories;
 // VERIFY: 430ef903 auto
 // OFFSET: 0x004DE5B0
 float GetRealmPopulation(REALM_INFO* realm) {
-    if (realm->m_flags & REALM_FLAG_FULL) {
+    if (realm->flags & REALM_FLAG_FULL) {
         return 2.0f;
     }
 
-    if (realm->m_flags & REALM_FLAG_RECOMMENDED) {
+    if (realm->flags & REALM_FLAG_RECOMMENDED) {
         return -3.0f;
     }
 
-    if (realm->m_flags & REALM_FLAG_NEW_PLAYERS) {
+    if (realm->flags & REALM_FLAG_NEW_PLAYERS) {
         return -2.0f;
     }
 
-    if (CRealmList::m_avgLoad - CRealmList::m_stdDevLoad > realm->m_population) {
+    if (CRealmList::m_avgLoad - CRealmList::m_stdDevLoad > realm->population) {
         return -1.0f;
     }
 
-    if (CRealmList::m_avgLoad + CRealmList::m_stdDevLoad < realm->m_population) {
+    if (CRealmList::m_avgLoad + CRealmList::m_stdDevLoad < realm->population) {
         return 1.0f;
     }
 
@@ -68,15 +68,15 @@ int32_t QSortCategory(const void* a, const void* b) {
     for (uint32_t i = 0; i < NUM_REALM_SORT_CRITERIA; i++) {
         switch (CRealmList::m_sortCriteria[i].m_criterion) {
             case REALM_SORT_CHARACTERS: {
-                if (!realm1->m_numCharacters && !realm2->m_numCharacters) {
+                if (!realm1->numCharacters && !realm2->numCharacters) {
                     continue;
                 }
 
-                if (realm1->m_numCharacters == realm2->m_numCharacters) {
-                    SStrSortUTF8I(realm1->m_realmName, realm2->m_realmName, STORM_MAX_STR);
+                if (realm1->numCharacters == realm2->numCharacters) {
+                    SStrSortUTF8I(realm1->realmName, realm2->realmName, STORM_MAX_STR);
                 }
 
-                result = realm2->m_numCharacters < realm1->m_numCharacters ? -1 : 1;
+                result = realm2->numCharacters < realm1->numCharacters ? -1 : 1;
                 break;
             }
 
@@ -96,7 +96,7 @@ int32_t QSortCategory(const void* a, const void* b) {
             }
 
             case REALM_SORT_NAME: {
-                result = SStrSortUTF8I(realm1->m_realmName, realm2->m_realmName, STORM_MAX_STR);
+                result = SStrSortUTF8I(realm1->realmName, realm2->realmName, STORM_MAX_STR);
                 break;
             }
 
@@ -113,12 +113,12 @@ int32_t QSortCategory(const void* a, const void* b) {
                 for (int32_t j = 0; j < g_cfg_ConfigsDB.GetNumRecords(); j++) {
                     Cfg_ConfigsRec* config = j < 0 || j >= g_cfg_ConfigsDB.GetNumRecords() ? nullptr : &g_cfg_ConfigsDB.m_records[j];
 
-                    if (config->m_realmType == realm1->m_type) {
+                    if (config->m_realmType == realm1->type) {
                         pvp1 = config->m_playerKillingAllowed != 0;
                         roleplaying1 = config->m_roleplaying != 0;
                     }
 
-                    if (config->m_realmType == realm2->m_type) {
+                    if (config->m_realmType == realm2->type) {
                         pvp2 = config->m_playerKillingAllowed != 0;
                         roleplaying2 = config->m_roleplaying != 0;
                     }
@@ -230,7 +230,7 @@ void CRealmList::SetPreferredInfo(int32_t index, int32_t pvp, int32_t roleplayin
             continue;
         }
 
-        uint8_t flags = realm->m_flags;
+        uint8_t flags = realm->flags;
 
         if (flags & (REALM_FLAG_INVALID | REALM_FLAG_OFFLINE)) {
             continue;
@@ -247,7 +247,7 @@ void CRealmList::SetPreferredInfo(int32_t index, int32_t pvp, int32_t roleplayin
         for (int32_t j = 0; j < g_cfg_ConfigsDB.GetNumRecords(); j++) {
             Cfg_ConfigsRec* config = j < 0 || j >= g_cfg_ConfigsDB.GetNumRecords() ? nullptr : &g_cfg_ConfigsDB.m_records[j];
 
-            if (config->m_realmType == realm->m_type) {
+            if (config->m_realmType == realm->type) {
                 realmPvp = config->m_playerKillingAllowed != 0;
                 realmRoleplaying = config->m_roleplaying != 0;
                 break;
@@ -326,20 +326,20 @@ void CRealmList::UpdateList() {
             continue;
         }
 
-        if (!SStrCmpUTF8I(ClientServices::GetSelectedRealmName(), realm->m_realmName, STORM_MAX_STR)) {
+        if (!SStrCmpUTF8I(ClientServices::GetSelectedRealmName(), realm->realmName, STORM_MAX_STR)) {
             if (CRealmList::m_preferredCategory < 0) {
-                CRealmList::m_preferredCategory = realm->m_category;
+                CRealmList::m_preferredCategory = realm->category;
             }
 
-            selectedCategory = realm->m_category;
+            selectedCategory = realm->category;
         }
 
-        CRealmList::m_avgLoad += realm->m_population;
+        CRealmList::m_avgLoad += realm->population;
 
         for (uint32_t j = 0; j < CRealmList::m_categories.Count(); j++) {
             RealmCategory* category = CRealmList::m_categories[j];
 
-            if (realm->m_category == category->m_category->m_id) {
+            if (realm->category == category->m_category->m_id) {
                 if (category->m_realms.Count() == category->m_numRealms) {
                     category->m_realms.SetCount(category->m_numRealms + 1);
                 }
@@ -361,7 +361,7 @@ void CRealmList::UpdateList() {
             REALM_INFO* realm = ClientServices::GetRealmInfoByIndex(i);
 
             if (realm) {
-                float delta = realm->m_population - CRealmList::m_avgLoad;
+                float delta = realm->population - CRealmList::m_avgLoad;
                 variance += delta * delta;
             }
         }

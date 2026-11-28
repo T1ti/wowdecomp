@@ -308,7 +308,7 @@ void CGLCD::Login() {
     s_subscreen = LCD_SUBSCREEN_MELEE;
     CGLCD::m_inWorld = 1;
 
-    ChrClassesRec* classRec = g_chrClassesDB.GetRecord(player->m_unit->m_classID);
+    ChrClassesRec* classRec = g_chrClassesDB.GetRecord(player->m_unit->classId);
 
     if (classRec) {
         s_classHasRelicSlot = (classRec->m_flags >> ChrClassesRec::HAS_RELIC_SLOT_BIT_INDEX) & 1;
@@ -316,7 +316,7 @@ void CGLCD::Login() {
 
     int32_t soulShard;
 
-    switch (player->m_unit->m_classID) {
+    switch (player->m_unit->classId) {
         case CLASS_WARRIOR:
         case CLASS_HUNTER:
         case CLASS_ROGUE: {
@@ -475,7 +475,7 @@ static const char* GetAmmoToken() {
         return "";
     }
 
-    switch (CGLCD::m_player->m_unit->m_classID) {
+    switch (CGLCD::m_player->m_unit->classId) {
         case CLASS_WARRIOR:
         case CLASS_HUNTER:
         case CLASS_ROGUE:
@@ -673,7 +673,7 @@ static int32_t GetAmmoCount() {
     CGPlayer_C* player = CGLCD::m_player;
     int32_t ammoId = player->IsActivePlayer() ? player->m_player->m_playerAmmoId : 0;
 
-    if (CGLCD::m_player->m_unit->m_classID == CLASS_WARLOCK) {
+    if (CGLCD::m_player->m_unit->classId == CLASS_WARLOCK) {
         return CGLCD::m_player->m_bag.GetItemTypeCount(ITEM_ID_SOUL_SHARD, BAG_SEARCH_NONE);
     }
 
@@ -734,13 +734,13 @@ void CGLCD::UpdateMapPositions() {
         for (uint32_t i = 0; i < numLandmarks; i++) {
             WorldMapLandmarkInfo* landmark = &CGWorldMap::m_landmarks.m_data[i];
 
-            if (i >= CGWorldMap::m_numLandmarks || !landmark || landmark->m_id != icon->m_id) {
+            if (i >= CGWorldMap::m_numLandmarks || !landmark || landmark->id != icon->m_id) {
                 continue;
             }
 
-            AreaPOIRec* rec = g_areaPOIDB.GetRecord(landmark->m_id);
+            AreaPOIRec* rec = g_areaPOIDB.GetRecord(landmark->id);
 
-            if ((landmark->m_isGossip || CGWorldMap::m_currentZone == WORLDMAP_ZONE_NONE) && rec->m_flags < 0) {
+            if ((landmark->isGossip || CGWorldMap::m_currentZone == WORLDMAP_ZONE_NONE) && rec->m_flags < 0) {
                 uint32_t iconIndex = 0;
 
                 if (rec->m_worldStateID) {
@@ -755,8 +755,8 @@ void CGLCD::UpdateMapPositions() {
                 HBITMAP bitmap = CLCDUtils::GetBitmapForIcon(rec->m_icon[iconIndex], &size);
                 CGLCD::m_lcd->SetBitmap(icon->m_handle, bitmap);
                 visible = 1;
-                int32_t iconY = CMath::fint_(map->m_size.y * landmark->m_y + map->m_offset.y - 8.0f);
-                int32_t iconX = CMath::fint_(map->m_size.x * landmark->m_x + map->m_offset.x - 8.0f);
+                int32_t iconY = CMath::fint_(map->m_size.y * landmark->y + map->m_offset.y - 8.0f);
+                int32_t iconX = CMath::fint_(map->m_size.x * landmark->x + map->m_offset.x - 8.0f);
                 CGLCD::m_lcd->SetOrigin(icon->m_handle, iconX, iconY);
             }
 
@@ -921,15 +921,15 @@ void CGLCD::SetHandleText(const char* name, const char* text) {
 // VERIFY: 47b42533 manual
 // OFFSET: 0x00849700
 void CGLCD::DisplayMeleeStats() {
-    float maxDamage = CGLCD::m_player->m_unit->m_unitFieldMaxdamage;
-    int32_t minDamage = static_cast<int32_t>(floor(CGLCD::m_player->m_unit->m_unitFieldMindamage));
+    float maxDamage = CGLCD::m_player->m_unit->unitFieldMaxdamage;
+    int32_t minDamage = static_cast<int32_t>(floor(CGLCD::m_player->m_unit->unitFieldMindamage));
 
     if (minDamage <= 1) {
         minDamage = 1;
     }
 
     CGLCD::SetStat("DAMAGE", minDamage, ceil(maxDamage) <= 1 ? 1 : static_cast<int32_t>(ceil(maxDamage)));
-    float speed = CGLCD::m_player->m_unit->m_unitFieldBaseattacktime[0] * 0.001f;
+    float speed = CGLCD::m_player->m_unit->unitFieldBaseattacktime[0] * 0.001f;
     CGItem_C* offhand = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(WOWGUID{ CGLCD::m_player->m_bag.GetItemGuid(INVSLOT_OFFHAND) }, TYPE_ITEM, __FILE__, __LINE__));
 
     if (offhand) {
@@ -937,9 +937,9 @@ void CGLCD::DisplayMeleeStats() {
     }
 
     CGLCD::SetStat("SPEED", speed, false);
-    int32_t power = CMath::fint_((CGLCD::m_player->m_unit->m_unitFieldAttackPowerMultiplier + 1.0f) * CGLCD::m_player->m_unit->m_unitFieldAttackPower);
-    int32_t positive = CMath::fint_((CGLCD::m_player->m_unit->m_unitFieldAttackPowerMultiplier + 1.0f) * CGLCD::m_player->m_unit->m_unitFieldAttackPowerMods[0]);
-    int32_t negative = CMath::fint_((CGLCD::m_player->m_unit->m_unitFieldAttackPowerMultiplier + 1.0f) * CGLCD::m_player->m_unit->m_unitFieldAttackPowerMods[1]);
+    int32_t power = CMath::fint_((CGLCD::m_player->m_unit->unitFieldAttackPowerMultiplier + 1.0f) * CGLCD::m_player->m_unit->unitFieldAttackPower);
+    int32_t positive = CMath::fint_((CGLCD::m_player->m_unit->unitFieldAttackPowerMultiplier + 1.0f) * CGLCD::m_player->m_unit->unitFieldAttackPowerMods[0]);
+    int32_t negative = CMath::fint_((CGLCD::m_player->m_unit->unitFieldAttackPowerMultiplier + 1.0f) * CGLCD::m_player->m_unit->unitFieldAttackPowerMods[1]);
     CGLCD::SetStat("POWER", power + positive + negative);
     CGLCD::SetStat("HIT", static_cast<int32_t>(CGLCD::m_player->m_player->m_playerFieldCombatRating1[COMBAT_RATING::CR_HIT_MELEE]));
     CGLCD::SetStat("CRIT", CGLCD::m_player->m_player->m_playerCritPercentage, true);
@@ -952,8 +952,8 @@ void CGLCD::DisplayMeleeStats() {
 // OFFSET: 0x00849960
 void CGLCD::DisplayRangedStats() {
     const CGUnitVirtualItem* ranged = CGLCD::m_player->GetVirtualItem(VIRTUAL_MONSTER_SLOT_RANGED, false);
-    float maxDamage = CGLCD::m_player->m_unit->m_unitFieldMaxrangeddamage;
-    int32_t minDamage = static_cast<int32_t>(floor(CGLCD::m_player->m_unit->m_unitFieldMinrangeddamage));
+    float maxDamage = CGLCD::m_player->m_unit->unitFieldMaxrangeddamage;
+    int32_t minDamage = static_cast<int32_t>(floor(CGLCD::m_player->m_unit->unitFieldMinrangeddamage));
 
     if (minDamage <= 1) {
         minDamage = 1;
@@ -970,12 +970,12 @@ void CGLCD::DisplayRangedStats() {
     if (!ranged || s_classHasRelicSlot) {
         CGLCD::SetStat("SPEED", FrameScript_GetText("NOT_APPLICABLE", -1, GENDER_NOT_APPLICABLE));
     } else {
-        CGLCD::SetStat("SPEED", CGLCD::m_player->m_unit->m_unitFieldRangedattacktime * 0.001f, false);
+        CGLCD::SetStat("SPEED", CGLCD::m_player->m_unit->unitFieldRangedattacktime * 0.001f, false);
     }
 
-    int32_t power = CMath::fint_((CGLCD::m_player->m_unit->m_unitFieldRangedAttackPowerMultiplier + 1.0f) * CGLCD::m_player->m_unit->m_unitFieldRangedAttackPower);
-    int32_t positive = CMath::fint_((CGLCD::m_player->m_unit->m_unitFieldRangedAttackPowerMultiplier + 1.0f) * CGLCD::m_player->m_unit->m_unitFieldRangedAttackPowerMods[0]);
-    int32_t negative = CMath::fint_((CGLCD::m_player->m_unit->m_unitFieldRangedAttackPowerMultiplier + 1.0f) * CGLCD::m_player->m_unit->m_unitFieldRangedAttackPowerMods[1]);
+    int32_t power = CMath::fint_((CGLCD::m_player->m_unit->unitFieldRangedAttackPowerMultiplier + 1.0f) * CGLCD::m_player->m_unit->unitFieldRangedAttackPower);
+    int32_t positive = CMath::fint_((CGLCD::m_player->m_unit->unitFieldRangedAttackPowerMultiplier + 1.0f) * CGLCD::m_player->m_unit->unitFieldRangedAttackPowerMods[0]);
+    int32_t negative = CMath::fint_((CGLCD::m_player->m_unit->unitFieldRangedAttackPowerMultiplier + 1.0f) * CGLCD::m_player->m_unit->unitFieldRangedAttackPowerMods[1]);
     CGLCD::SetStat("POWER", power + positive + negative);
     CGLCD::SetStat("HIT", static_cast<int32_t>(CGLCD::m_player->m_player->m_playerFieldCombatRating1[COMBAT_RATING::CR_HIT_RANGED]));
     CGLCD::SetStat("CRIT", CGLCD::m_player->m_player->m_playerRangedCritPercentage, true);
@@ -1040,7 +1040,7 @@ void CGLCD::DisplaySpellStats() {
     CGLCD::SetStat("SPELL_HASTE", static_cast<int32_t>(CGLCD::m_player->m_player->m_playerFieldCombatRating1[COMBAT_RATING::CR_HASTE_SPELL]));
     int32_t manaRegen = 0;
 
-    if (!CGLCD::m_player->m_unit->m_displayPower) {
+    if (!CGLCD::m_player->m_unit->displayPower) {
         float regen = CGLCD::m_player->GetPowerRegen(POWER_TYPE_MANA, false);
         manaRegen = static_cast<int32_t>(floor((regen + 0.001f) * 5.0f));
     }
@@ -1227,11 +1227,11 @@ int32_t CGLCD::Update(const void* data, void* param) {
         CGLCD::CheckInput();
 
         if (s_currentScreen == LCD_SCREEN_PLAYER_INFO) {
-            CGLCD::SetStat("STRENGTH", CGLCD::m_player->m_unit->m_unitFieldStat[STAT_STRENGTH]);
-            CGLCD::SetStat("AGILITY", CGLCD::m_player->m_unit->m_unitFieldStat[STAT_AGILITY]);
-            CGLCD::SetStat("STAMINA", CGLCD::m_player->m_unit->m_unitFieldStat[STAT_STAMINA]);
-            CGLCD::SetStat("INTELLECT", CGLCD::m_player->m_unit->m_unitFieldStat[STAT_INTELLECT]);
-            CGLCD::SetStat("SPIRIT", CGLCD::m_player->m_unit->m_unitFieldStat[STAT_SPIRIT]);
+            CGLCD::SetStat("STRENGTH", CGLCD::m_player->m_unit->unitFieldStat[STAT_STRENGTH]);
+            CGLCD::SetStat("AGILITY", CGLCD::m_player->m_unit->unitFieldStat[STAT_AGILITY]);
+            CGLCD::SetStat("STAMINA", CGLCD::m_player->m_unit->unitFieldStat[STAT_STAMINA]);
+            CGLCD::SetStat("INTELLECT", CGLCD::m_player->m_unit->unitFieldStat[STAT_INTELLECT]);
+            CGLCD::SetStat("SPIRIT", CGLCD::m_player->m_unit->unitFieldStat[STAT_SPIRIT]);
 
             if (CGLCD::m_lcd->IsDeviceAvailable(CEzLcd::LCD_TYPE_COLOR)) {
                 int32_t base;
@@ -1242,8 +1242,8 @@ int32_t CGLCD::Update(const void* data, void* param) {
                 CGLCD::m_player->GetResistanceAndBuffs(GetPhysicalDamageClassID(), &base, &total, &effective, &positive, &negative);
                 CGLCD::SetStat("Armor", effective);
             } else if (IsAsianLocale() && !CGLCD::m_lcd->IsDeviceAvailable(CEzLcd::LCD_TYPE_COLOR)) {
-                float minDamage = CGLCD::m_player->m_unit->m_unitFieldMindamage;
-                float maxDamage = CGLCD::m_player->m_unit->m_unitFieldMaxdamage;
+                float minDamage = CGLCD::m_player->m_unit->unitFieldMindamage;
+                float maxDamage = CGLCD::m_player->m_unit->unitFieldMaxdamage;
                 float percent = CGLCD::m_player->GetModDamageDonePct(SPELL_SCHOOL::SPELL_SCHOOL_PHYSICAL);
                 int32_t positive = CGLCD::m_player->GetModDamageDonePos(SPELL_SCHOOL::SPELL_SCHOOL_PHYSICAL);
                 int32_t negative = CGLCD::m_player->GetModDamageDoneNeg(SPELL_SCHOOL::SPELL_SCHOOL_PHYSICAL);
@@ -1255,7 +1255,7 @@ int32_t CGLCD::Update(const void* data, void* param) {
                 }
 
                 char text[32];
-                SStrPrintf(text, sizeof(text), "%.1f", average / (CGLCD::m_player->m_unit->m_unitFieldBaseattacktime[0] * 0.001f));
+                SStrPrintf(text, sizeof(text), "%.1f", average / (CGLCD::m_player->m_unit->unitFieldBaseattacktime[0] * 0.001f));
                 CEzLcd::SetText(CGLCD::GetHandle("DPS_FLD"), text);
             }
 

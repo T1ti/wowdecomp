@@ -173,7 +173,7 @@ static SCritSect s_critsect;
 void GenerateNodeString(CONSOLELINE* node) {
     CGxFont* font = TextBlockGetFontPtr(s_textFont);
 
-    if (!font || !node || !node->m_buffer || !node->m_buffer[0]) {
+    if (!font || !node || !node->buffer || !node->buffer[0]) {
         return;
     }
 
@@ -182,7 +182,7 @@ void GenerateNodeString(CONSOLELINE* node) {
     }
 
     C3Vector position(0.0f, 0.0f, 1.0f);
-    GxuFontCreateString(font, reinterpret_cast<const char*>(node->m_buffer), s_fontHeight, position, 1.0f, s_fontHeight, 0.0f, node->fontPointer, GxVJ_Middle, GxHJ_Left, s_baseTextFlags, s_colorArray[node->m_colorType], s_charSpacing, 1.0f);
+    GxuFontCreateString(font, reinterpret_cast<const char*>(node->buffer), s_fontHeight, position, 1.0f, s_fontHeight, 0.0f, node->fontPointer, GxVJ_Middle, GxHJ_Left, s_baseTextFlags, s_colorArray[node->colorType], s_charSpacing, 1.0f);
     STORM_ASSERT(node->fontPointer);
 }
 
@@ -204,18 +204,18 @@ static void SetInputString(const char* text) {
 // VERIFY: 23241548 manual
 // OFFSET: 0x007637D0
 static void ReserveInputSpace(CONSOLELINE* line, uint32_t chars) {
-    if (line->m_chars + chars < line->m_charsalloc) {
+    if (line->chars + chars < line->charsalloc) {
         return;
     }
 
     do {
-        line->m_charsalloc += 16;
-    } while (line->m_chars + chars >= line->m_charsalloc);
+        line->charsalloc += 16;
+    } while (line->chars + chars >= line->charsalloc);
 
-    uint8_t* buffer = static_cast<uint8_t*>(SMemAlloc(line->m_charsalloc, __FILE__, __LINE__, 0));
-    SStrCopy(reinterpret_cast<char*>(buffer), reinterpret_cast<const char*>(line->m_buffer), line->m_charsalloc);
-    SMemFree(line->m_buffer, __FILE__, __LINE__, 0);
-    line->m_buffer = buffer;
+    uint8_t* buffer = static_cast<uint8_t*>(SMemAlloc(line->charsalloc, __FILE__, __LINE__, 0));
+    SStrCopy(reinterpret_cast<char*>(buffer), reinterpret_cast<const char*>(line->buffer), line->charsalloc);
+    SMemFree(line->buffer, __FILE__, __LINE__, 0);
+    line->buffer = buffer;
 }
 
 // VERIFY: 8e2941b8 auto
@@ -300,46 +300,46 @@ static int32_t OnMouseMove(const void* data, void* param) {
 // VERIFY: c2f184c9 auto
 // OFFSET: 0x00763A60
 static void MakeCommandCurrent(CONSOLELINE* line, const char* command) {
-    line->m_inputpos = line->m_inputstart;
-    line->m_chars = line->m_inputstart;
-    line->m_buffer[line->m_inputstart] = 0;
+    line->inputpos = line->inputstart;
+    line->chars = line->inputstart;
+    line->buffer[line->inputstart] = 0;
 
     uint32_t length = SStrLen(command);
     ReserveInputSpace(line, length);
-    SStrCopy(reinterpret_cast<char*>(line->m_buffer) + line->m_inputpos, command, STORM_MAX_STR);
+    SStrCopy(reinterpret_cast<char*>(line->buffer) + line->inputpos, command, STORM_MAX_STR);
 
-    line->m_inputpos += length;
-    line->m_chars = line->m_inputpos;
+    line->inputpos += length;
+    line->chars = line->inputpos;
 }
 
 // VERIFY: db580041 manual
 // OFFSET: 0x00763AB0
 static void Backspace(CONSOLELINE* line) {
-    if (line->m_inputpos <= line->m_inputstart) {
+    if (line->inputpos <= line->inputstart) {
         return;
     }
 
-    if (line->m_inputpos < line->m_chars) {
-        memmove(&line->m_buffer[line->m_inputpos - 1], &line->m_buffer[line->m_inputpos], line->m_chars - line->m_inputpos + 1);
+    if (line->inputpos < line->chars) {
+        memmove(&line->buffer[line->inputpos - 1], &line->buffer[line->inputpos], line->chars - line->inputpos + 1);
     } else {
-        line->m_buffer[line->m_inputpos - 1] = 0;
+        line->buffer[line->inputpos - 1] = 0;
     }
 
-    line->m_inputpos--;
-    line->m_chars--;
-    SetInputString(reinterpret_cast<const char*>(line->m_buffer));
+    line->inputpos--;
+    line->chars--;
+    SetInputString(reinterpret_cast<const char*>(line->buffer));
 }
 
 // VERIFY: 4bfc942f auto
 // OFFSET: 0x00763B10
 static void Delete(CONSOLELINE* line) {
-    if (line->m_inputpos > line->m_chars) {
+    if (line->inputpos > line->chars) {
         return;
     }
 
-    memmove(&line->m_buffer[line->m_inputpos], &line->m_buffer[line->m_inputpos + 1], line->m_chars - line->m_inputpos);
-    line->m_chars--;
-    SetInputString(reinterpret_cast<const char*>(line->m_buffer));
+    memmove(&line->buffer[line->inputpos], &line->buffer[line->inputpos + 1], line->chars - line->inputpos);
+    line->chars--;
+    SetInputString(reinterpret_cast<const char*>(line->buffer));
 }
 
 // VERIFY: d762156a auto
@@ -355,7 +355,7 @@ static void Up(CONSOLELINE* line) {
     if (command) {
         MakeCommandCurrent(line, command);
         s_historyIndex = index;
-        SetInputString(reinterpret_cast<const char*>(line->m_buffer));
+        SetInputString(reinterpret_cast<const char*>(line->buffer));
     }
 }
 
@@ -381,7 +381,7 @@ static void Down(CONSOLELINE* line) {
 
     MakeCommandCurrent(line, command);
     s_historyIndex = index;
-    SetInputString(reinterpret_cast<const char*>(line->m_buffer));
+    SetInputString(reinterpret_cast<const char*>(line->buffer));
 }
 
 // VERIFY: e9e50349 auto
@@ -417,8 +417,8 @@ static int32_t EventCloseCallback(void* param) {
 // VERIFY: f5ab2b88 manual
 // OFFSET: 0x00763D80
 CONSOLELINE::~CONSOLELINE() {
-    if (this->m_buffer) {
-        SMemFree(this->m_buffer, __FILE__, __LINE__, 0);
+    if (this->buffer) {
+        SMemFree(this->buffer, __FILE__, __LINE__, 0);
     }
 
     if (this->fontPointer) {
@@ -547,21 +547,21 @@ static void EnforceMaxLines() {
 static CONSOLELINE* GetInputLine() {
     CONSOLELINE* head = s_linelist.Head();
 
-    if (head && head->m_inputpos) {
+    if (head && head->inputpos) {
         return head;
     }
 
     CONSOLELINE* line = s_linelist.NewNode(TSLIST_LINK_AFTER, 0, 0);
 
-    line->m_charsalloc = 16;
-    line->m_buffer = static_cast<uint8_t*>(SMemAlloc(line->m_charsalloc, __FILE__, __LINE__, 0));
-    SStrCopy(reinterpret_cast<char*>(line->m_buffer), "> ", line->m_charsalloc);
-    SetInputString(reinterpret_cast<const char*>(line->m_buffer));
+    line->charsalloc = 16;
+    line->buffer = static_cast<uint8_t*>(SMemAlloc(line->charsalloc, __FILE__, __LINE__, 0));
+    SStrCopy(reinterpret_cast<char*>(line->buffer), "> ", line->charsalloc);
+    SetInputString(reinterpret_cast<const char*>(line->buffer));
 
-    uint32_t length = SStrLen(reinterpret_cast<const char*>(line->m_buffer));
+    uint32_t length = SStrLen(reinterpret_cast<const char*>(line->buffer));
     s_NumLines++;
-    line->m_chars = line->m_inputpos = line->m_inputstart = length;
-    line->m_colorType = INPUT_COLOR;
+    line->chars = line->inputpos = line->inputstart = length;
+    line->colorType = INPUT_COLOR;
 
     s_currlineptr = line;
     EnforceMaxLines();
@@ -596,9 +596,9 @@ static void PaintText(void* param, const RECTF* rect, const RECTF* visible, floa
         GxuFontAddToBatch(s_batch, s_inputString);
     }
 
-    if (lineptr->m_inputpos) {
+    if (lineptr->inputpos) {
         C3Vector caretpos = position;
-        GxuFontGetTextExtent(TextBlockGetFontPtr(s_textFont), reinterpret_cast<const char*>(lineptr->m_buffer), lineptr->m_inputpos, s_fontHeight, &caretpos.x, 0.0f, 1.0f, s_charSpacing, s_baseTextFlags);
+        GxuFontGetTextExtent(TextBlockGetFontPtr(s_textFont), reinterpret_cast<const char*>(lineptr->buffer), lineptr->inputpos, s_fontHeight, &caretpos.x, 0.0f, 1.0f, s_charSpacing, s_baseTextFlags);
         DrawCaret(caretpos);
     }
 
@@ -651,28 +651,28 @@ static void PasteInInputLine(const char* text) {
     CONSOLELINE* line = GetInputLine();
     ReserveInputSpace(line, length);
 
-    if (line->m_inputpos >= line->m_chars) {
+    if (line->inputpos >= line->chars) {
         for (int32_t i = 0; i < length; i++) {
-            line->m_buffer[line->m_inputpos] = text[i];
-            line->m_inputpos++;
+            line->buffer[line->inputpos] = text[i];
+            line->inputpos++;
         }
 
-        line->m_buffer[line->m_inputpos] = 0;
-        line->m_chars = line->m_inputpos;
+        line->buffer[line->inputpos] = 0;
+        line->chars = line->inputpos;
     } else if (length > 1) {
-        char* tail = static_cast<char*>(SMemAlloc(line->m_charsalloc, __FILE__, __LINE__, 0));
-        SStrCopy(tail, reinterpret_cast<const char*>(line->m_buffer) + line->m_inputpos, STORM_MAX_STR);
+        char* tail = static_cast<char*>(SMemAlloc(line->charsalloc, __FILE__, __LINE__, 0));
+        SStrCopy(tail, reinterpret_cast<const char*>(line->buffer) + line->inputpos, STORM_MAX_STR);
 
-        char* head = static_cast<char*>(SMemAlloc(line->m_charsalloc, __FILE__, __LINE__, 0));
-        SStrCopy(head, reinterpret_cast<const char*>(line->m_buffer), STORM_MAX_STR);
-        head[line->m_inputpos] = 0;
+        char* head = static_cast<char*>(SMemAlloc(line->charsalloc, __FILE__, __LINE__, 0));
+        SStrCopy(head, reinterpret_cast<const char*>(line->buffer), STORM_MAX_STR);
+        head[line->inputpos] = 0;
 
-        SStrPack(head, text, line->m_charsalloc);
-        line->m_inputpos = SStrLen(head);
-        SStrPack(head, tail, line->m_charsalloc);
+        SStrPack(head, text, line->charsalloc);
+        line->inputpos = SStrLen(head);
+        SStrPack(head, tail, line->charsalloc);
 
-        SStrCopy(reinterpret_cast<char*>(line->m_buffer), head, STORM_MAX_STR);
-        line->m_chars = SStrLen(reinterpret_cast<const char*>(line->m_buffer));
+        SStrCopy(reinterpret_cast<char*>(line->buffer), head, STORM_MAX_STR);
+        line->chars = SStrLen(reinterpret_cast<const char*>(line->buffer));
 
         if (tail) {
             SMemFree(tail, __FILE__, __LINE__, 0);
@@ -682,13 +682,13 @@ static void PasteInInputLine(const char* text) {
             SMemFree(head, __FILE__, __LINE__, 0);
         }
     } else {
-        memmove(&line->m_buffer[line->m_inputpos + 1], &line->m_buffer[line->m_inputpos], line->m_chars - line->m_inputpos + 1);
-        line->m_buffer[line->m_inputpos] = *text;
-        line->m_inputpos++;
-        line->m_chars++;
+        memmove(&line->buffer[line->inputpos + 1], &line->buffer[line->inputpos], line->chars - line->inputpos + 1);
+        line->buffer[line->inputpos] = *text;
+        line->inputpos++;
+        line->chars++;
     }
 
-    SetInputString(reinterpret_cast<const char*>(line->m_buffer));
+    SetInputString(reinterpret_cast<const char*>(line->buffer));
 }
 
 // VERIFY: d9f1e771 auto
@@ -745,7 +745,7 @@ static int32_t OnMouseDown(const void* data, void* param) {
         return 0;
     }
 
-    SStrCopy(s_copyText, reinterpret_cast<const char*>(line->m_buffer), sizeof(s_copyText));
+    SStrCopy(s_copyText, reinterpret_cast<const char*>(line->buffer), sizeof(s_copyText));
     s_highlightState = HS_HIGHLIGHTING;
 
     int32_t lineIndex = static_cast<int32_t>((s_consoleHeight - y) / s_fontHeight - 1.0f);
@@ -782,8 +782,8 @@ static int32_t OnKeyDownRepeat(const void* data, void* param) {
             break;
 
         case KEY_LEFT:
-            if (line->m_inputpos > line->m_inputstart) {
-                line->m_inputpos--;
+            if (line->inputpos > line->inputstart) {
+                line->inputpos--;
             }
 
             break;
@@ -793,8 +793,8 @@ static int32_t OnKeyDownRepeat(const void* data, void* param) {
             break;
 
         case KEY_RIGHT:
-            if (line->m_inputpos < line->m_chars) {
-                line->m_inputpos++;
+            if (line->inputpos < line->chars) {
+                line->inputpos++;
             }
 
             break;
@@ -893,18 +893,18 @@ void ConsoleWrite(const char* str, COLOR_T color) {
     CONSOLELINE* node = s_linelist.NewNode(TSLIST_NEWNODE_UNLINKED, 0, 0);
     CONSOLELINE* head = s_linelist.Head();
 
-    if (head && head->m_inputpos) {
+    if (head && head->inputpos) {
         s_linelist.LinkNode(node, TSLIST_LINK_AFTER, head);
     } else {
         s_linelist.LinkToHead(node);
     }
 
     size_t length = SStrLen(str) + 1;
-    node->m_chars = length;
-    node->m_charsalloc = length;
-    node->m_buffer = static_cast<uint8_t*>(SMemAlloc(length, __FILE__, __LINE__, 0));
-    SStrCopy(reinterpret_cast<char*>(node->m_buffer), str, STORM_MAX_STR);
-    node->m_colorType = color;
+    node->chars = length;
+    node->charsalloc = length;
+    node->buffer = static_cast<uint8_t*>(SMemAlloc(length, __FILE__, __LINE__, 0));
+    SStrCopy(reinterpret_cast<char*>(node->buffer), str, STORM_MAX_STR);
+    node->colorType = color;
 
     GenerateNodeString(node);
     s_NumLines++;
@@ -1059,11 +1059,11 @@ static int32_t OnKeyDown(const void* data, void* param) {
 
     switch (key->key) {
         case KEY_ESCAPE:
-            if (line->m_inputpos > line->m_inputstart) {
-                line->m_inputpos = line->m_inputstart;
-                line->m_chars = line->m_inputstart;
-                line->m_buffer[line->m_inputstart] = 0;
-                SetInputString(reinterpret_cast<const char*>(line->m_buffer));
+            if (line->inputpos > line->inputstart) {
+                line->inputpos = line->inputstart;
+                line->chars = line->inputstart;
+                line->buffer[line->inputstart] = 0;
+                SetInputString(reinterpret_cast<const char*>(line->buffer));
             } else {
                 s_active = 0;
             }
@@ -1071,10 +1071,10 @@ static int32_t OnKeyDown(const void* data, void* param) {
             break;
 
         case KEY_ENTER:
-            if (line->m_inputpos > line->m_inputstart) {
-                line->m_inputpos = 0;
+            if (line->inputpos > line->inputstart) {
+                line->inputpos = 0;
                 GenerateNodeString(line);
-                ConsoleCommandExecute(reinterpret_cast<const char*>(line->m_buffer) + line->m_inputstart, 1);
+                ConsoleCommandExecute(reinterpret_cast<const char*>(line->buffer) + line->inputstart, 1);
                 s_historyIndex = -1;
             }
 
@@ -1088,19 +1088,19 @@ static int32_t OnKeyDown(const void* data, void* param) {
             if (!s_completionMode) {
                 s_completedCmd = nullptr;
                 s_completionMode = 1;
-                SStrCopy(s_partial, reinterpret_cast<const char*>(line->m_buffer) + line->m_inputstart, STORM_MAX_STR);
+                SStrCopy(s_partial, reinterpret_cast<const char*>(line->buffer) + line->inputstart, STORM_MAX_STR);
             }
 
             if (ConsoleCommandComplete(s_partial, &s_completedCmd, (key->metaKeyState & META_KEY_SHIFT) != 0)) {
                 MakeCommandCurrent(line, s_completedCmd);
             }
 
-            SetInputString(reinterpret_cast<const char*>(line->m_buffer));
+            SetInputString(reinterpret_cast<const char*>(line->buffer));
             break;
 
         case KEY_LEFT:
-            if (line->m_inputpos > line->m_inputstart) {
-                line->m_inputpos--;
+            if (line->inputpos > line->inputstart) {
+                line->inputpos--;
             }
 
             break;
@@ -1110,8 +1110,8 @@ static int32_t OnKeyDown(const void* data, void* param) {
             break;
 
         case KEY_RIGHT:
-            if (line->m_inputpos < line->m_chars) {
-                line->m_inputpos++;
+            if (line->inputpos < line->chars) {
+                line->inputpos++;
             }
 
             break;
@@ -1127,8 +1127,8 @@ static int32_t OnKeyDown(const void* data, void* param) {
         case KEY_HOME:
             if (key->metaKeyState & META_KEY_CONTROL) {
                 s_currlineptr = s_linelist.Tail();
-            } else if (line->m_inputpos > line->m_inputstart) {
-                line->m_inputpos = line->m_inputstart;
+            } else if (line->inputpos > line->inputstart) {
+                line->inputpos = line->inputstart;
             }
 
             break;
@@ -1136,8 +1136,8 @@ static int32_t OnKeyDown(const void* data, void* param) {
         case KEY_END:
             if (key->metaKeyState & META_KEY_CONTROL) {
                 s_currlineptr = s_linelist.Head();
-            } else if (line->m_inputpos < line->m_chars) {
-                line->m_inputpos = line->m_chars;
+            } else if (line->inputpos < line->chars) {
+                line->inputpos = line->chars;
             }
 
             break;

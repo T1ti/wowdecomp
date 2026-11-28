@@ -184,7 +184,7 @@ static int32_t Script_HasPetSpells(lua_State* L) {
         return 2;
     }
 
-    ChrClassesRec* rec = g_chrClassesDB.GetRecord(player->m_unit->m_classID);
+    ChrClassesRec* rec = g_chrClassesDB.GetRecord(player->m_unit->classId);
     lua_pushstring(L, rec->m_petNameToken);
     return 2;
 }
@@ -842,7 +842,7 @@ static int32_t Script_GetShapeshiftFormInfo(lua_State* L) {
     bool castable;
     int32_t iconId;
 
-    if (!active && (!info->m_usable || info->m_noMana)) {
+    if (!active && (!info->usable || info->noMana)) {
         castable = false;
         iconId = spell.m_spellIconID;
     } else {

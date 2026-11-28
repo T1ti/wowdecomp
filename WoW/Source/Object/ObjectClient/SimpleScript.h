@@ -6,8 +6,8 @@
 #include "Engine/Source/Storm/H/stpl.h"
 
 struct SimpleScriptFunction {
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ int32_t m_luaRef;
+    /* 0000 */ int32_t id;
+    /* 0004 */ int32_t luaRef;
     /* 0008 */ int32_t inputNumberCount;
     /* 000C */ int32_t inputStringCount;
     /* 0010 */ int32_t outputNumberCount;
@@ -28,9 +28,9 @@ struct SimpleScriptIO {
     /* 0004 */ int32_t numberCount;
     /* 0008 */ double* numbers; // (inferred)
     /* 000C */ int32_t stringMaxCount;
-    /* 0010 */ uint32_t m_stringSize;
+    /* 0010 */ uint32_t stringSize;
     /* 0014 */ int32_t stringCount;
-    /* 0018 */ char* m_strings;
+    /* 0018 */ char* strings;
 };
 
 class CSimpleScriptManager {

@@ -36,8 +36,8 @@ void LFGLIST::RemovePlayer(LFGListPlayer* player) {
         player->indexPlayer = -1;
     }
 
-    if (player->m_party) {
-        player->m_party->RemovePlayer(player);
+    if (player->party) {
+        player->party->RemovePlayer(player);
     }
 }
 
@@ -140,7 +140,7 @@ bool LFGLIST::Copy(const LFGLIST& otherList) {
         LFGListPlayer* copy = new (__FILE__, __LINE__) LFGListPlayer(*player);
         copy->indexPlayer = -1;
         copy->indexParty = -1;
-        copy->m_party = nullptr;
+        copy->party = nullptr;
         this->m_players.Insert(copy, static_cast<uint32_t>(guid), CHashKeyGUID(guid));
     }
 
@@ -148,8 +148,8 @@ bool LFGLIST::Copy(const LFGLIST& otherList) {
         uint64_t guid = otherList.m_playerList.m_data[i]->m_key.m_guid.m_guid;
         LFGListPlayer* player = this->m_players.Ptr(static_cast<uint32_t>(guid), CHashKeyGUID(guid));
 
-        if (player->m_party) {
-            player->m_party->AddPlayer(player);
+        if (player->party) {
+            player->party->AddPlayer(player);
         } else if (player->indexPlayer < 0) {
             this->AddPlayer(player);
         }
@@ -163,7 +163,7 @@ bool LFGLIST::Copy(const LFGLIST& otherList) {
         for (uint32_t j = 0; j < party->playerList.Count(); j++) {
             uint64_t memberGuid = party->playerList.m_data[j]->m_key.m_guid.m_guid;
             LFGListPlayer* player = this->m_players.Ptr(static_cast<uint32_t>(memberGuid), CHashKeyGUID(memberGuid));
-            player->m_party = copy;
+            player->party = copy;
             copy->AddPlayer(player);
         }
 

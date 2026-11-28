@@ -113,7 +113,7 @@ int32_t CGClassTrainer::GetSelectionIndex() {
     uint32_t i;
 
     for (i = 0; i < CGClassTrainer::m_numServices; i++) {
-        if (CGClassTrainer::m_services.m_data[i]->m_spellID == CGClassTrainer::m_currentSelection) {
+        if (CGClassTrainer::m_services.m_data[i]->spellID == CGClassTrainer::m_currentSelection) {
             break;
         }
     }
@@ -144,15 +144,15 @@ const char* CGClassTrainer::GetServiceType(uint32_t index) {
 
     TrainerServiceInfo* service = CGClassTrainer::m_services.m_data[index];
 
-    if (service->m_spellID < 0) {
+    if (service->spellID < 0) {
         return "header";
     }
 
-    if (!service->m_state) {
+    if (!service->state) {
         return "available";
     }
 
-    if (service->m_state == TRAINER_SERVICE_USED) {
+    if (service->state == TRAINER_SERVICE_USED) {
         return "used";
     }
 
@@ -168,12 +168,12 @@ int32_t CGClassTrainer::GetSkillLineIndexFromService(uint32_t index) {
 
     TrainerServiceInfo* service = CGClassTrainer::m_services.m_data[index];
 
-    if (service->m_spellID >= 0) {
+    if (service->spellID >= 0) {
         return -1;
     }
 
     for (int32_t i = 0; i < CGClassTrainer::m_numSkillLines; i++) {
-        if (CGClassTrainer::m_skillLines.m_data[i]->m_skillLine == service->m_skillLine) {
+        if (CGClassTrainer::m_skillLines.m_data[i]->skillLine == service->skillLine) {
             return i;
         }
     }
@@ -190,12 +190,12 @@ BOOL CGClassTrainer::IsCollapsedHeader(uint32_t index) {
 
     TrainerServiceInfo* service = CGClassTrainer::m_services.m_data[index];
 
-    if (service->m_spellID >= 0) {
+    if (service->spellID >= 0) {
         return 0;
     }
 
     for (int32_t i = 0; i < CGClassTrainer::m_numSkillLines; i++) {
-        if (CGClassTrainer::m_skillLines.m_data[i]->m_skillLine == service->m_skillLine) {
+        if (CGClassTrainer::m_skillLines.m_data[i]->skillLine == service->skillLine) {
             return !(CGClassTrainer::m_expandedSkillLines & (1 << i));
         }
     }
@@ -209,12 +209,12 @@ static int32_t QSortServices_General(const void* a, const void* b) {
     const TrainerServiceInfo* serviceA = *static_cast<TrainerServiceInfo* const*>(a);
     const TrainerServiceInfo* serviceB = *static_cast<TrainerServiceInfo* const*>(b);
 
-    if (!serviceA->m_visible || !serviceB->m_visible) {
-        if (!serviceA->m_visible && !serviceB->m_visible) {
+    if (!serviceA->visible || !serviceB->visible) {
+        if (!serviceA->visible && !serviceB->visible) {
             return 0;
         }
 
-        return serviceB->m_visible ? 1 : -1;
+        return serviceB->visible ? 1 : -1;
     }
 
     if (CGClassTrainer::m_numSkillLines) {
@@ -222,11 +222,11 @@ static int32_t QSortServices_General(const void* a, const void* b) {
         int32_t lineB = 0;
 
         for (uint32_t i = 0; i < static_cast<uint32_t>(CGClassTrainer::m_numSkillLines); i++) {
-            if (CGClassTrainer::m_skillLines.m_data[i]->m_skillLine == serviceA->m_skillLine) {
+            if (CGClassTrainer::m_skillLines.m_data[i]->skillLine == serviceA->skillLine) {
                 lineA = i;
             }
 
-            if (CGClassTrainer::m_skillLines.m_data[i]->m_skillLine == serviceB->m_skillLine) {
+            if (CGClassTrainer::m_skillLines.m_data[i]->skillLine == serviceB->skillLine) {
                 lineB = i;
             }
         }
@@ -236,23 +236,23 @@ static int32_t QSortServices_General(const void* a, const void* b) {
         }
     }
 
-    if (serviceA->m_spellID < 0 || serviceB->m_spellID < 0) {
-        return serviceA->m_spellID >= 0 ? 1 : -1;
+    if (serviceA->spellID < 0 || serviceB->spellID < 0) {
+        return serviceA->spellID >= 0 ? 1 : -1;
     }
 
     SpellRec spellA;
     SpellRec spellB;
 
-    if (!g_spellDB.GetRecord(serviceA->m_spellID, &spellA) || !g_spellDB.GetRecord(serviceB->m_spellID, &spellB)) {
+    if (!g_spellDB.GetRecord(serviceA->spellID, &spellA) || !g_spellDB.GetRecord(serviceB->spellID, &spellB)) {
         return 0;
     }
 
-    if (serviceB->m_levelReq != serviceA->m_levelReq) {
-        return serviceB->m_levelReq < serviceA->m_levelReq ? 1 : -1;
+    if (serviceB->levelReq != serviceA->levelReq) {
+        return serviceB->levelReq < serviceA->levelReq ? 1 : -1;
     }
 
-    if (static_cast<uint32_t>(serviceB->m_skillRankReq) != static_cast<uint32_t>(serviceA->m_skillRankReq)) {
-        return static_cast<uint32_t>(serviceB->m_skillRankReq) < static_cast<uint32_t>(serviceA->m_skillRankReq) ? 1 : -1;
+    if (static_cast<uint32_t>(serviceB->skillRankReq) != static_cast<uint32_t>(serviceA->skillRankReq)) {
+        return static_cast<uint32_t>(serviceB->skillRankReq) < static_cast<uint32_t>(serviceA->skillRankReq) ? 1 : -1;
     }
 
     int32_t result = SStrSortUTF8I(spellA.m_name, spellB.m_name, STORM_MAX_STR);
@@ -270,31 +270,31 @@ static int32_t QSortServices_Tradeskill(const void* a, const void* b) {
     const TrainerServiceInfo* serviceA = *static_cast<TrainerServiceInfo* const*>(a);
     const TrainerServiceInfo* serviceB = *static_cast<TrainerServiceInfo* const*>(b);
 
-    if (!serviceA->m_visible || !serviceB->m_visible) {
-        if (!serviceA->m_visible && !serviceB->m_visible) {
+    if (!serviceA->visible || !serviceB->visible) {
+        if (!serviceA->visible && !serviceB->visible) {
             return 0;
         }
 
-        return serviceB->m_visible ? 1 : -1;
+        return serviceB->visible ? 1 : -1;
     }
 
-    if (serviceA->m_skillLine != serviceB->m_skillLine) {
-        return serviceA->m_skillLine > serviceB->m_skillLine ? 1 : -1;
+    if (serviceA->skillLine != serviceB->skillLine) {
+        return serviceA->skillLine > serviceB->skillLine ? 1 : -1;
     }
 
-    if (serviceA->m_spellID < 0 || serviceB->m_spellID < 0) {
-        return serviceA->m_spellID >= 0 ? 1 : -1;
+    if (serviceA->spellID < 0 || serviceB->spellID < 0) {
+        return serviceA->spellID >= 0 ? 1 : -1;
     }
 
     SpellRec spellA;
     SpellRec spellB;
 
-    if (!g_spellDB.GetRecord(serviceA->m_spellID, &spellA) || !g_spellDB.GetRecord(serviceB->m_spellID, &spellB)) {
+    if (!g_spellDB.GetRecord(serviceA->spellID, &spellA) || !g_spellDB.GetRecord(serviceB->spellID, &spellB)) {
         return 0;
     }
 
-    if (static_cast<uint32_t>(serviceB->m_skillRankReq) != static_cast<uint32_t>(serviceA->m_skillRankReq)) {
-        return static_cast<uint32_t>(serviceB->m_skillRankReq) < static_cast<uint32_t>(serviceA->m_skillRankReq) ? 1 : -1;
+    if (static_cast<uint32_t>(serviceB->skillRankReq) != static_cast<uint32_t>(serviceA->skillRankReq)) {
+        return static_cast<uint32_t>(serviceB->skillRankReq) < static_cast<uint32_t>(serviceA->skillRankReq) ? 1 : -1;
     }
 
     return SStrSortUTF8I(spellA.m_name, spellB.m_name, STORM_MAX_STR);
@@ -310,26 +310,26 @@ void CGClassTrainer::FilterAndSortServices() {
         BOOL visible = 0;
 
         for (uint32_t state = 0; state < NUM_TRAINER_SERVICE_TYPES; state++) {
-            if (((1 << state) & filter) && CGClassTrainer::m_skillLines.m_data[i]->m_stateCounts[state]) {
+            if (((1 << state) & filter) && CGClassTrainer::m_skillLines.m_data[i]->stateCounts[state]) {
                 visible = ((1 << i) & CGClassTrainer::m_skillLineFilter) != 0;
                 break;
             }
         }
 
-        CGClassTrainer::m_skillLines.m_data[i]->m_visible = visible;
-        CGClassTrainer::m_skillLines.m_data[i]->m_collapsed = (CGClassTrainer::m_expandedSkillLines & (1 << i)) == 0;
+        CGClassTrainer::m_skillLines.m_data[i]->visible = visible;
+        CGClassTrainer::m_skillLines.m_data[i]->collapsed = (CGClassTrainer::m_expandedSkillLines & (1 << i)) == 0;
     }
 
     for (uint32_t i = 0; i < CGClassTrainer::m_numServices; i++) {
         TrainerServiceInfo* service = CGClassTrainer::m_services.m_data[i];
 
-        if (service->m_spellID >= 0 && !((1 << service->m_state) & filter)) {
-            service->m_visible = 0;
+        if (service->spellID >= 0 && !((1 << service->state) & filter)) {
+            service->visible = 0;
             CGClassTrainer::m_filteredServices--;
             continue;
         }
 
-        service->m_visible = 1;
+        service->visible = 1;
 
         if (!CGClassTrainer::m_numSkillLines) {
             continue;
@@ -338,7 +338,7 @@ void CGClassTrainer::FilterAndSortServices() {
         uint32_t index = 0;
 
         for (uint32_t j = 0; j < static_cast<uint32_t>(CGClassTrainer::m_numSkillLines); j++) {
-            if (CGClassTrainer::m_skillLines.m_data[j]->m_skillLine == service->m_skillLine) {
+            if (CGClassTrainer::m_skillLines.m_data[j]->skillLine == service->skillLine) {
                 index = j;
                 break;
             }
@@ -346,8 +346,8 @@ void CGClassTrainer::FilterAndSortServices() {
 
         TrainerSkillLineInfo* line = CGClassTrainer::m_skillLines.m_data[index];
 
-        if (!line->m_visible || (service->m_spellID >= 0 && line->m_collapsed)) {
-            service->m_visible = 0;
+        if (!line->visible || (service->spellID >= 0 && line->collapsed)) {
+            service->visible = 0;
             CGClassTrainer::m_filteredServices--;
         }
     }
@@ -363,13 +363,13 @@ void CGClassTrainer::FilterAndSortServices() {
     for (i = 0; i < CGClassTrainer::m_numServices; i++) {
         TrainerServiceInfo* service = CGClassTrainer::m_services.m_data[i];
 
-        if (service && service->m_spellID > 0 && !service->m_state && service->m_visible) {
+        if (service && service->spellID > 0 && !service->state && service->visible) {
             break;
         }
     }
 
     if (i < CGClassTrainer::m_numServices) {
-        CGClassTrainer::m_currentSelection = CGClassTrainer::m_services.m_data[i]->m_spellID;
+        CGClassTrainer::m_currentSelection = CGClassTrainer::m_services.m_data[i]->spellID;
 
         if (CGClassTrainer::m_currentSelection < 0) {
             CGClassTrainer::m_currentSelection = 0;
@@ -377,7 +377,7 @@ void CGClassTrainer::FilterAndSortServices() {
     }
 
     if (i == CGClassTrainer::m_numServices) {
-        CGClassTrainer::m_currentSelection = CGClassTrainer::m_numServices > 1 ? CGClassTrainer::m_services.m_data[1]->m_spellID : 0;
+        CGClassTrainer::m_currentSelection = CGClassTrainer::m_numServices > 1 ? CGClassTrainer::m_services.m_data[1]->spellID : 0;
 
         if (CGClassTrainer::m_currentSelection < 0) {
             CGClassTrainer::m_currentSelection = 0;
@@ -399,17 +399,17 @@ void CGClassTrainer::RefreshList() {
     }
 
     for (uint32_t s = 0; s < CGClassTrainer::m_numServices; s++) {
-        if (CGClassTrainer::m_services.m_data[s]->m_spellID == -1) {
+        if (CGClassTrainer::m_services.m_data[s]->spellID == -1) {
             continue;
         }
 
         SpellRec spell;
 
-        if (!g_spellDB.GetRecord(CGClassTrainer::m_services.m_data[s]->m_spellID, &spell)) {
+        if (!g_spellDB.GetRecord(CGClassTrainer::m_services.m_data[s]->spellID, &spell)) {
             continue;
         }
 
-        CGClassTrainer::m_services.m_data[s]->m_state = static_cast<uint8_t>(TRAINER_SERVICE_AVAILABLE);
+        CGClassTrainer::m_services.m_data[s]->state = static_cast<uint8_t>(TRAINER_SERVICE_AVAILABLE);
         bool teaches = false;
         int32_t total = 0;
         int32_t known = 0;
@@ -469,20 +469,20 @@ void CGClassTrainer::RefreshList() {
         }
 
         if (total > 0 && known == total) {
-            CGClassTrainer::m_services.m_data[s]->m_state = static_cast<uint8_t>(TRAINER_SERVICE_USED);
+            CGClassTrainer::m_services.m_data[s]->state = static_cast<uint8_t>(TRAINER_SERVICE_USED);
         }
 
-        if (CGClassTrainer::m_services.m_data[s]->m_state) {
+        if (CGClassTrainer::m_services.m_data[s]->state) {
             continue;
         }
 
-        if (CGClassTrainer::m_services.m_data[s]->m_skillReq) {
+        if (CGClassTrainer::m_services.m_data[s]->skillReq) {
             int32_t maxRank = 0;
 
             for (int32_t i = 0; i < NUM_PLAYER_SKILLS; i++) {
                 uint16_t skillId = player->IsActivePlayer() ? player->m_player->m_playerSkillInfo[i].m_skillId : 0;
 
-                if (skillId == CGClassTrainer::m_services.m_data[s]->m_skillReq) {
+                if (skillId == CGClassTrainer::m_services.m_data[s]->skillReq) {
                     if (player->IsActivePlayer()) {
                         maxRank = player->m_player->m_playerSkillInfo[i].m_maxRank;
 
@@ -493,8 +493,8 @@ void CGClassTrainer::RefreshList() {
                         maxRank = 0;
                     }
 
-                    if (static_cast<int32_t>(player->GetSkillValue(i)) < CGClassTrainer::m_services.m_data[s]->m_skillRankReq) {
-                        CGClassTrainer::m_services.m_data[s]->m_state = static_cast<uint8_t>(TRAINER_SERVICE_UNAVAILABLE);
+                    if (static_cast<int32_t>(player->GetSkillValue(i)) < CGClassTrainer::m_services.m_data[s]->skillRankReq) {
+                        CGClassTrainer::m_services.m_data[s]->state = static_cast<uint8_t>(TRAINER_SERVICE_UNAVAILABLE);
                     }
 
                     break;
@@ -503,15 +503,15 @@ void CGClassTrainer::RefreshList() {
 
             SpellRec stepSpell;
 
-            if (g_spellDB.GetRecord(CGClassTrainer::m_services.m_data[s]->m_stepSpellID, &stepSpell)) {
+            if (g_spellDB.GetRecord(CGClassTrainer::m_services.m_data[s]->stepSpellID, &stepSpell)) {
                 for (uint32_t e = 0; e < NUM_SPELL_EFFECTS; e++) {
-                    if (stepSpell.m_effect[e] == SPELL_EFFECT_SKILL_STEP && stepSpell.m_effectMiscValue[e] == CGClassTrainer::m_services.m_data[s]->m_skillReq) {
+                    if (stepSpell.m_effect[e] == SPELL_EFFECT_SKILL_STEP && stepSpell.m_effectMiscValue[e] == CGClassTrainer::m_services.m_data[s]->skillReq) {
                         int32_t minPoints;
                         int32_t maxPoints;
                         Spell_C_GetMinMaxPoints(&stepSpell, e, &minPoints, &maxPoints, 0, 0, 0, 0);
 
                         if (maxRank < 5 * maxPoints) {
-                            CGClassTrainer::m_services.m_data[s]->m_state = static_cast<uint8_t>(TRAINER_SERVICE_UNAVAILABLE);
+                            CGClassTrainer::m_services.m_data[s]->state = static_cast<uint8_t>(TRAINER_SERVICE_UNAVAILABLE);
                         }
 
                         break;
@@ -520,14 +520,14 @@ void CGClassTrainer::RefreshList() {
             }
         }
 
-        if (CGClassTrainer::m_services.m_data[s]->m_state) {
+        if (CGClassTrainer::m_services.m_data[s]->state) {
             continue;
         }
 
         bool abilitiesKnown = true;
 
         for (uint32_t i = 0; i < 3; i++) {
-            int32_t ability = CGClassTrainer::m_services.m_data[s]->m_abilityReq[i];
+            int32_t ability = CGClassTrainer::m_services.m_data[s]->abilityReq[i];
 
             if (ability && !player->IsSpellKnown(ability) && !player->IsSpellSuperceded(ability)) {
                 abilitiesKnown = false;
@@ -537,12 +537,12 @@ void CGClassTrainer::RefreshList() {
 
         TrainerServiceInfo* service = CGClassTrainer::m_services.m_data[s];
 
-        if (CGSpellBook::IsUnlearnedSpell(service->m_spellID)) {
-            service->m_state = static_cast<uint8_t>(TRAINER_SERVICE_USED);
+        if (CGSpellBook::IsUnlearnedSpell(service->spellID)) {
+            service->state = static_cast<uint8_t>(TRAINER_SERVICE_USED);
         } else if (!abilitiesKnown) {
-            service->m_state = static_cast<uint8_t>(TRAINER_SERVICE_UNAVAILABLE);
-        } else if (service->m_levelReq > 1 && static_cast<int32_t>(player->m_unit->m_unitFieldLevel) < service->m_levelReq) {
-            service->m_state = static_cast<uint8_t>(TRAINER_SERVICE_UNAVAILABLE);
+            service->state = static_cast<uint8_t>(TRAINER_SERVICE_UNAVAILABLE);
+        } else if (service->levelReq > 1 && static_cast<int32_t>(player->m_unit->unitFieldLevel) < service->levelReq) {
+            service->state = static_cast<uint8_t>(TRAINER_SERVICE_UNAVAILABLE);
         }
     }
 
@@ -550,22 +550,22 @@ void CGClassTrainer::RefreshList() {
         TrainerSkillLineInfo* line = CGClassTrainer::m_skillLines.m_data[i];
 
         for (uint32_t state = 0; state < NUM_TRAINER_SERVICE_TYPES; state++) {
-            line->m_stateCounts[state] = 0;
+            line->stateCounts[state] = 0;
         }
 
-        line->m_allServicesCostPoints = 1;
+        line->allServicesCostPoints = 1;
     }
 
     for (uint32_t s = 0; s < CGClassTrainer::m_numServices; s++) {
         TrainerServiceInfo* service = CGClassTrainer::m_services.m_data[s];
 
-        if (service->m_spellID == -1) {
+        if (service->spellID == -1) {
             continue;
         }
 
         for (uint32_t i = 0; i < static_cast<uint32_t>(CGClassTrainer::m_numSkillLines); i++) {
-            if (CGClassTrainer::m_skillLines.m_data[i]->m_skillLine == service->m_skillLine) {
-                CGClassTrainer::m_skillLines.m_data[i]->m_stateCounts[service->m_state]++;
+            if (CGClassTrainer::m_skillLines.m_data[i]->skillLine == service->skillLine) {
+                CGClassTrainer::m_skillLines.m_data[i]->stateCounts[service->state]++;
                 break;
             }
         }
@@ -584,14 +584,14 @@ void CGPlayer_C::TrainerBuySpell(uint32_t index) {
 
     TrainerServiceInfo* service = CGClassTrainer::m_services.m_data[index];
 
-    if (!service || service->m_state) {
+    if (!service || service->state) {
         return;
     }
 
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_TRAINER_BUY_SPELL));
     msg.Put(CGClassTrainer::m_trainer.m_guid);
-    msg.Put(static_cast<uint32_t>(service->m_spellID));
+    msg.Put(static_cast<uint32_t>(service->spellID));
     msg.Finalize();
     ClientServices::Send2(&msg);
 }
@@ -613,17 +613,17 @@ const char* CGClassTrainer::GetServiceName(uint32_t index) {
 
     TrainerServiceInfo* service = CGClassTrainer::m_services.m_data[index];
 
-    if (service->m_spellID < 0) {
+    if (service->spellID < 0) {
         if (CGClassTrainer::m_trainerType == TRAINER_TYPE_TRADESKILLS) {
-            return FrameScript_GetText(s_tradeSkillServiceHeaders[service->m_skillLine], -1, GENDER_NOT_APPLICABLE);
+            return FrameScript_GetText(s_tradeSkillServiceHeaders[service->skillLine], -1, GENDER_NOT_APPLICABLE);
         }
 
-        SkillLineRec* skillLine = g_skillLineDB.GetRecord(service->m_skillLine);
+        SkillLineRec* skillLine = g_skillLineDB.GetRecord(service->skillLine);
         return skillLine ? skillLine->m_displayName : nullptr;
     }
 
     SpellRec spell;
-    const char* name = g_spellDB.GetRecord(CGClassTrainer::m_services.m_data[index]->m_spellID, &spell) ? spell.m_name : nullptr;
+    const char* name = g_spellDB.GetRecord(CGClassTrainer::m_services.m_data[index]->spellID, &spell) ? spell.m_name : nullptr;
     return name;
 }
 
@@ -634,12 +634,12 @@ const char* CGClassTrainer::GetServiceSubtext(uint32_t index) {
         return nullptr;
     }
 
-    if (CGClassTrainer::m_services.m_data[index]->m_spellID < 0) {
+    if (CGClassTrainer::m_services.m_data[index]->spellID < 0) {
         return "";
     }
 
     SpellRec spell;
-    const char* subtext = g_spellDB.GetRecord(CGClassTrainer::m_services.m_data[index]->m_spellID, &spell) ? spell.m_nameSubtext : nullptr;
+    const char* subtext = g_spellDB.GetRecord(CGClassTrainer::m_services.m_data[index]->spellID, &spell) ? spell.m_nameSubtext : nullptr;
     return subtext;
 }
 
@@ -678,8 +678,8 @@ void CGClassTrainer::ShutdownGame() {
 // VERIFY: 2d160ac6 manual
 // OFFSET: 0x00593CE0
 static int32_t QSortTradeSkillTypes(const void* a, const void* b) {
-    int32_t lineA = (*static_cast<TrainerSkillLineInfo* const*>(a))->m_skillLine;
-    int32_t lineB = (*static_cast<TrainerSkillLineInfo* const*>(b))->m_skillLine;
+    int32_t lineA = (*static_cast<TrainerSkillLineInfo* const*>(a))->skillLine;
+    int32_t lineB = (*static_cast<TrainerSkillLineInfo* const*>(b))->skillLine;
 
     if (lineA == lineB) {
         return 0;
@@ -694,16 +694,16 @@ static int32_t QSortSkillLines(const void* a, const void* b) {
     const TrainerSkillLineInfo* infoA = *static_cast<TrainerSkillLineInfo* const*>(a);
     const TrainerSkillLineInfo* infoB = *static_cast<TrainerSkillLineInfo* const*>(b);
 
-    if (infoA->m_skillLine == infoB->m_skillLine) {
+    if (infoA->skillLine == infoB->skillLine) {
         return 0;
     }
 
-    if (infoA->m_allServicesCostPoints != infoB->m_allServicesCostPoints) {
-        return infoA->m_allServicesCostPoints ? 1 : -1;
+    if (infoA->allServicesCostPoints != infoB->allServicesCostPoints) {
+        return infoA->allServicesCostPoints ? 1 : -1;
     }
 
-    SkillLineRec* lineA = g_skillLineDB.GetRecord(infoA->m_skillLine);
-    SkillLineRec* lineB = g_skillLineDB.GetRecord(infoB->m_skillLine);
+    SkillLineRec* lineA = g_skillLineDB.GetRecord(infoA->skillLine);
+    SkillLineRec* lineB = g_skillLineDB.GetRecord(infoB->skillLine);
 
     if (lineA && lineB) {
         return SStrSortUTF8I(lineA->m_displayName, lineB->m_displayName, STORM_MAX_STR);
@@ -755,27 +755,27 @@ void CGClassTrainer::AddServices(uint32_t count, const int32_t* spellIds, const 
     for (uint32_t i = 0; i + skipped < count; i++) {
         uint32_t source = i + skipped;
         TrainerServiceInfo* info = CGClassTrainer::m_services.m_data[i];
-        info->m_spellID = spellIds[source];
-        info->m_moneyCost = moneyCosts[source];
-        info->m_talentCost = pointCosts[0][source];
-        info->m_professionCost = pointCosts[1][source];
-        info->m_levelReq = levelReqs[source];
-        info->m_skillReq = skillReqs[source];
-        info->m_skillRankReq = skillRankReqs[source];
-        info->m_stepSpellID = stepSpells[source];
-        info->m_abilityReq[0] = abilityReqs[0][source];
-        info->m_abilityReq[1] = abilityReqs[1][source];
-        info->m_abilityReq[2] = abilityReqs[2][source];
-        info->m_state = states[source];
+        info->spellID = spellIds[source];
+        info->moneyCost = moneyCosts[source];
+        info->talentCost = pointCosts[0][source];
+        info->professionCost = pointCosts[1][source];
+        info->levelReq = levelReqs[source];
+        info->skillReq = skillReqs[source];
+        info->skillRankReq = skillRankReqs[source];
+        info->stepSpellID = stepSpells[source];
+        info->abilityReq[0] = abilityReqs[0][source];
+        info->abilityReq[1] = abilityReqs[1][source];
+        info->abilityReq[2] = abilityReqs[2][source];
+        info->state = states[source];
         int32_t skillLine;
 
         if (CGClassTrainer::m_trainerType != TRAINER_TYPE_TRADESKILLS) {
-            skillLine = GetSkillLineFromService(info->m_spellID);
+            skillLine = GetSkillLineFromService(info->spellID);
         } else {
             skillLine = 2;
             SpellRec spell;
 
-            if (g_spellDB.GetRecord(info->m_spellID, &spell)) {
+            if (g_spellDB.GetRecord(info->spellID, &spell)) {
                 if (spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_PASSIVE) {
                     skillLine = 3;
                 } else {
@@ -789,7 +789,7 @@ void CGClassTrainer::AddServices(uint32_t count, const int32_t* spellIds, const 
             }
         }
 
-        info->m_skillLine = skillLine;
+        info->skillLine = skillLine;
 
         if (!skillLine) {
             i--;
@@ -802,14 +802,14 @@ void CGClassTrainer::AddServices(uint32_t count, const int32_t* spellIds, const 
         for (line = 0; line < CGClassTrainer::m_numSkillLines; line++) {
             TrainerSkillLineInfo* lineInfo = CGClassTrainer::m_skillLines.m_data[line];
 
-            if (lineInfo->m_skillLine != skillLine) {
+            if (lineInfo->skillLine != skillLine) {
                 continue;
             }
 
-            lineInfo->m_stateCounts[info->m_state]++;
+            lineInfo->stateCounts[info->state]++;
 
-            if (lineInfo->m_allServicesCostPoints) {
-                lineInfo->m_allServicesCostPoints = info->m_talentCost || info->m_professionCost;
+            if (lineInfo->allServicesCostPoints) {
+                lineInfo->allServicesCostPoints = info->talentCost || info->professionCost;
             }
 
             break;
@@ -825,15 +825,15 @@ void CGClassTrainer::AddServices(uint32_t count, const int32_t* spellIds, const 
         }
 
         TrainerSkillLineInfo* lineInfo = CGClassTrainer::m_skillLines.m_data[CGClassTrainer::m_numSkillLines];
-        lineInfo->m_skillLine = skillLine;
+        lineInfo->skillLine = skillLine;
 
         for (uint32_t k = 0; k < NUM_TRAINER_SERVICE_TYPES; k++) {
-            lineInfo->m_stateCounts[k] = 0;
+            lineInfo->stateCounts[k] = 0;
         }
 
-        lineInfo->m_allServicesCostPoints = 1;
-        lineInfo->m_stateCounts[info->m_state]++;
-        lineInfo->m_allServicesCostPoints = info->m_talentCost || info->m_professionCost;
+        lineInfo->allServicesCostPoints = 1;
+        lineInfo->stateCounts[info->state]++;
+        lineInfo->allServicesCostPoints = info->talentCost || info->professionCost;
         CGClassTrainer::m_numSkillLines++;
     }
 
@@ -847,8 +847,8 @@ void CGClassTrainer::AddServices(uint32_t count, const int32_t* spellIds, const 
 
     for (int32_t i = 0; i < CGClassTrainer::m_numSkillLines; i++) {
         TrainerServiceInfo* header = CGClassTrainer::m_services.m_data[CGClassTrainer::m_numServices + i];
-        header->m_spellID = -1;
-        header->m_skillLine = CGClassTrainer::m_skillLines.m_data[i]->m_skillLine;
+        header->spellID = -1;
+        header->skillLine = CGClassTrainer::m_skillLines.m_data[i]->skillLine;
     }
 
     CGClassTrainer::m_numServices += CGClassTrainer::m_numSkillLines;

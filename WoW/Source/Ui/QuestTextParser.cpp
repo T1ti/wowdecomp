@@ -658,7 +658,7 @@ static int32_t SpellParserReplaceText(const SpellRec* spell, char* buffer, uint3
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
             if (player) {
-                spellLevel = player->m_unit->m_unitFieldLevel;
+                spellLevel = player->m_unit->unitFieldLevel;
             }
         }
 
@@ -777,7 +777,7 @@ static int32_t SpellParserReplaceText(const SpellRec* spell, char* buffer, uint3
                 return 0;
             }
 
-            int32_t gender = player->m_unit->m_sex;
+            int32_t gender = player->m_unit->sex;
 
             if (gender == UNITSEX_NONE) {
                 gender = player->m_player->sex;
@@ -980,8 +980,8 @@ static int32_t SpellParserReplaceText(const SpellRec* spell, char* buffer, uint3
                         if ((spell->m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_SPELL_HASTE_AFFECTS_PERIODIC) && !(spell->m_attributesExC & SPELL_ATTR3::SPELL_ATTR3_IGNORE_CASTER_MODIFIERS)) {
                             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-                            if (player && player->m_unit->m_unitModCastSpeed >= 0.001f) {
-                                period = CMath::fint_(period * player->m_unit->m_unitModCastSpeed);
+                            if (player && player->m_unit->unitModCastSpeed >= 0.001f) {
+                                period = CMath::fint_(period * player->m_unit->unitModCastSpeed);
                             }
                         }
 
@@ -1281,7 +1281,7 @@ bool QuestParserParseToken(char* buffer, uint32_t size, const NameCache* record,
                 (*cursor)++;
             }
 
-            int32_t gender = unit ? unit->m_unit->m_sex : record->m_sex;
+            int32_t gender = unit ? unit->m_unit->sex : record->m_sex;
 
             if (gender == UNITSEX_NONE && unit && const_cast<CGUnit_C*>(unit)->IsActivePlayer()) {
                 gender = static_cast<const CGPlayer_C*>(unit)->m_player->sex;
@@ -1391,7 +1391,7 @@ bool QuestParserParseToken(char* buffer, uint32_t size, const NameCache* record,
                     }
                 }
 
-                gender = unit->m_unit->m_sex;
+                gender = unit->m_unit->sex;
             } else {
                 gender = record->m_sex;
             }

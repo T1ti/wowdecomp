@@ -486,7 +486,7 @@ static void SetDefaults(OPTION_PAGE page) {
         }
     } else if (page == OPTION_PAGE_1) {
         if (s_cvTextureFilteringMode) {
-            s_cvTextureFilteringMode->Set(defaults->m_trilinear ? "1" : "0", true, false, false, true);
+            s_cvTextureFilteringMode->Set(defaults->trilinear ? "1" : "0", true, false, false, true);
         }
     } else if (page == OPTION_PAGE_2) {
         CVar* var = CVar::Lookup("gxStereoEnabled");
@@ -817,11 +817,11 @@ void ClientPostClose(STARTUP_STRING_ID reason) {
 static void LogRealmInfo(char* buffer, uint32_t size) {
     REALM_INFO* realm = ClientServices::GetSelectedRealm();
 
-    if (realm && realm->m_realmName[0] && realm->m_realmAddress[0]) {
+    if (realm && realm->realmName[0] && realm->realmAddress[0]) {
         SStrPack(buffer, "Realm: ", size);
-        SStrPack(buffer, realm->m_realmName, size);
+        SStrPack(buffer, realm->realmName, size);
         SStrPack(buffer, " [", size);
-        SStrPack(buffer, realm->m_realmAddress, size);
+        SStrPack(buffer, realm->realmAddress, size);
         SStrPack(buffer, "]", size);
     } else {
         SStrPack(buffer, "Realm: ???", size);
@@ -1330,7 +1330,7 @@ void ClientInitializeGame(uint32_t mapId, C3Vector position) {
     for (uint32_t i = 0; i < g_cfg_ConfigsDB.GetNumRecords(); i++) {
         Cfg_ConfigsRec* config = i < g_cfg_ConfigsDB.GetNumRecords() ? &g_cfg_ConfigsDB.m_records[i] : nullptr;
 
-        if (config->m_realmType == realm->m_type) {
+        if (config->m_realmType == realm->type) {
             s_isPvPRealm = config->m_playerKillingAllowed != 0;
             break;
         }
@@ -2133,7 +2133,7 @@ int32_t STORMAPI SendErrorLog(uint32_t errorcode, const char* description, const
 static void ClientBeginTaxiBenchmarkMode() {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || !(player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
         return;
     }
 
@@ -2186,10 +2186,10 @@ void ClientUpdateTaxiBenchmarkMode() {
     }
 
     if (s_clientTaxiBenchIsOnTaxi) {
-        if (!(player->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || !(player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+        if (!(player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
             ClientEndTaxiBenchmarkMode(0);
         }
-    } else if ((player->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (player->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+    } else if ((player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
         ClientBeginTaxiBenchmarkMode();
     }
 

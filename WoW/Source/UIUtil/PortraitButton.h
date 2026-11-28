@@ -25,12 +25,12 @@ struct PORTRAITCACHE {
 };
 
 struct PLAYERPORTRAIT : public TSHashObject<PLAYERPORTRAIT, CHashKeyGUID> {
-    /* 0020 */ PORTRAITCACHE m_cache;
+    /* 0020 */ PORTRAITCACHE cache;
 };
 
 struct ITEMPORTRAIT : public TSHashObject<ITEMPORTRAIT, HASHKEY_STRI> {
-    /* 0018 */ CTexture* m_texture;
-    /* 001C */ TSGrowableArray<CImVector> m_texels;
+    /* 0018 */ CTexture* texture;
+    /* 001C */ TSGrowableArray<CImVector> texels;
 
     ~ITEMPORTRAIT();
 };
@@ -41,7 +41,7 @@ struct PORTRAITREQUEST : public TSLinkedNode<PORTRAITREQUEST> {
 };
 
 struct UNITPORTRAIT : public TSHashObject<UNITPORTRAIT, HASHKEY_DWORD> {
-    /* 0018 */ PORTRAITCACHE m_cache;
+    /* 0018 */ PORTRAITCACHE cache;
 };
 
 int32_t RTAlphaSupported();

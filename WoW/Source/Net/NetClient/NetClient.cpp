@@ -578,7 +578,7 @@ NetClient::NetClient() {
     this->m_objMgr = nullptr;
 
     NETCLIENTNODE* node = s_clientList.NewNode(TSLIST_LINK_BEFORE, 0, 0);
-    node->m_client = this;
+    node->client = this;
 }
 
 // VERIFY: 3e4c9045 manual
@@ -730,7 +730,7 @@ NetClient::~NetClient() {
     this->Destroy();
 
     for (NETCLIENTNODE* node = s_clientList.Head(); node; node = s_clientList.Next(node)) {
-        if (node->m_client == this) {
+        if (node->client == this) {
             s_clientList.DeleteNode(node);
             break;
         }

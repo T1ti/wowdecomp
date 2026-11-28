@@ -109,11 +109,11 @@ void __fastcall UpdateAllPortraits() {
     s_rtAlphaSupported = RTAlphaSupported();
 
     for (PLAYERPORTRAIT* portrait = s_playerPortraits.m_fulllist.Head(); portrait; portrait = s_playerPortraits.Next(portrait)) {
-        portrait->m_cache.m_dirty = 1;
+        portrait->cache.m_dirty = 1;
     }
 
     for (UNITPORTRAIT* portrait = s_unitPortraits.m_fulllist.Head(); portrait; portrait = s_unitPortraits.Next(portrait)) {
-        portrait->m_cache.m_dirty = 1;
+        portrait->cache.m_dirty = 1;
     }
 
     Script_SendUniqueSignalToAllUnits(SCRIPT_EVENT_UNIT_PORTRAIT_UPDATE);
@@ -214,7 +214,7 @@ void UpdateModelForUI(const WOWGUID& guid, uint32_t flags) {
         PLAYERPORTRAIT* portrait = s_playerPortraits.Ptr(guid.GetLow(), CHashKeyGUID(guid.m_guid));
 
         if (portrait) {
-            portrait->m_cache.m_dirty = 1;
+            portrait->cache.m_dirty = 1;
         }
     }
 
@@ -243,8 +243,8 @@ PORTRAITCACHE::~PORTRAITCACHE() {
 
 // INLINED
 ITEMPORTRAIT::~ITEMPORTRAIT() {
-    if (this->m_texture) {
-        HandleClose(reinterpret_cast<HOBJECT>(this->m_texture));
+    if (this->texture) {
+        HandleClose(reinterpret_cast<HOBJECT>(this->texture));
     }
 }
 
@@ -449,8 +449,8 @@ void SetPortraitTexture(CSimpleTexture* texture, uint32_t race, uint32_t sex, WO
     if (guid) {
         PLAYERPORTRAIT* portrait = s_playerPortraits.Ptr(guid.GetLow(), CHashKeyGUID(guid.m_guid));
 
-        if (portrait && portrait->m_cache.m_texture && !portrait->m_cache.m_dirty) {
-            texture->SetTexture(portrait->m_cache.m_texture);
+        if (portrait && portrait->cache.m_texture && !portrait->cache.m_dirty) {
+            texture->SetTexture(portrait->cache.m_texture);
             return;
         }
     }
@@ -470,8 +470,8 @@ void SetPortraitTexture(CSimpleTexture* texture, uint32_t race, uint32_t sex, WO
 void SetPortraitTexture(CSimpleTexture* texture, uint32_t displayId, CGPartyPetState* petState) {
     UNITPORTRAIT* portrait = s_unitPortraits.Ptr(displayId, HASHKEY_DWORD{ displayId });
 
-    if (portrait && !portrait->m_cache.m_dirty) {
-        texture->SetTexture(portrait->m_cache.m_texture);
+    if (portrait && !portrait->cache.m_dirty) {
+        texture->SetTexture(portrait->cache.m_texture);
         return;
     }
 
@@ -507,7 +507,7 @@ void SetPortraitTexture(CSimpleTexture* texture, const char* fileName) {
     ITEMPORTRAIT* portrait = s_itemPortraits.Ptr(fileName);
 
     if (portrait) {
-        texture->SetTexture(portrait->m_texture);
+        texture->SetTexture(portrait->texture);
         return;
     }
 
@@ -520,22 +520,22 @@ void SetPortraitTexture(CSimpleTexture* texture, const char* fileName) {
         STORM_ASSERT(texFile.Width(0) == PORTRAIT_SIZE_SMALL); // 12213: "texFile.Width() == PORTRAIT_SIZE_SMALL"
         STORM_ASSERT(texFile.Height(0) == PORTRAIT_SIZE_SMALL); // 12213: "texFile.Height() == PORTRAIT_SIZE_SMALL"
 
-        if (!portrait->m_texels.Count()) {
-            portrait->m_texels.SetCount(4096);
+        if (!portrait->texels.Count()) {
+            portrait->texels.SetCount(4096);
         }
 
         uint8_t* texels;
         uint32_t stride;
 
         if (texFile.Lock(PIXEL_ARGB8888, 0, texels, stride)) {
-            for (uint32_t i = 0; i < portrait->m_texels.Count(); i++) {
-                portrait->m_texels.m_data[i] = *reinterpret_cast<CImVector*>(&texels[4 * i]);
+            for (uint32_t i = 0; i < portrait->texels.Count(); i++) {
+                portrait->texels.m_data[i] = *reinterpret_cast<CImVector*>(&texels[4 * i]);
             }
         }
 
         texFile.Unlock(0);
         texFile.Close();
-        auto& pixels = portrait->m_texels;
+        auto& pixels = portrait->texels;
         TSFixedArray<uint8_t>& alphaMask = *GetAlphaMask(PORTRAIT_SIZE_SMALL);
         STORM_ASSERT(pixels.Count() == alphaMask.Count());
 
@@ -544,9 +544,9 @@ void SetPortraitTexture(CSimpleTexture* texture, const char* fileName) {
         }
 
         CGxTexFlags flags(GxTex_Linear, 0, 0, 0, 0, 0, 1);
-        CTexture* portraitTexture = TextureCreate(64, 64, GxTex_Argb8888, GxTex_Argb8888, flags, &portrait->m_texels, TextureUpdate, "Portrait2", 0);
+        CTexture* portraitTexture = TextureCreate(64, 64, GxTex_Argb8888, GxTex_Argb8888, flags, &portrait->texels, TextureUpdate, "Portrait2", 0);
         texture->SetTexture(portraitTexture);
-        portrait->m_texture = portraitTexture;
+        portrait->texture = portraitTexture;
     }
 
     texFile.Close();
@@ -570,18 +570,18 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
         WOWGUID guid = unit->m_obj->m_guid;
         PLAYERPORTRAIT* portrait = s_playerPortraits.Ptr(guid.GetLow(), CHashKeyGUID(guid.m_guid));
 
-        if (portrait && !portrait->m_cache.m_dirty) {
-            texture->SetTexture(portrait->m_cache.m_texture);
-            PortraitCacheTouch(&s_playerPortraitCache, &portrait->m_cache);
+        if (portrait && !portrait->cache.m_dirty) {
+            texture->SetTexture(portrait->cache.m_texture);
+            PortraitCacheTouch(&s_playerPortraitCache, &portrait->cache);
             return;
         }
     } else {
         uint32_t displayId = unit->GetPortraitDisplayId();
         UNITPORTRAIT* portrait = s_unitPortraits.Ptr(displayId, HASHKEY_DWORD{ displayId });
 
-        if (portrait && !portrait->m_cache.m_dirty) {
-            texture->SetTexture(portrait->m_cache.m_texture);
-            PortraitCacheTouch(&s_unitPortraitCache, &portrait->m_cache);
+        if (portrait && !portrait->cache.m_dirty) {
+            texture->SetTexture(portrait->cache.m_texture);
+            PortraitCacheTouch(&s_unitPortraitCache, &portrait->cache);
             return;
         }
     }
@@ -699,7 +699,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
             portrait = s_playerPortraits.New(guid.GetLow(), CHashKeyGUID(guid.m_guid), 0, 0);
         }
 
-        cache = &portrait->m_cache;
+        cache = &portrait->cache;
         PortraitCacheTouch(&s_playerPortraitCache, cache);
     } else {
         uint32_t displayId = unit->GetPortraitDisplayId();
@@ -709,7 +709,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
             portrait = s_unitPortraits.New(displayId, HASHKEY_DWORD{ displayId }, 0, 0);
         }
 
-        cache = &portrait->m_cache;
+        cache = &portrait->cache;
         PortraitCacheTouch(&s_unitPortraitCache, cache);
     }
 

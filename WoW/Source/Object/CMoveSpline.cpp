@@ -30,9 +30,9 @@ void CMoveSpline::Skip(CDataStore* msg) {
 // VERIFY: 7eee1825 manual
 // OFFSET: 0x004D4EA0
 CMoveSpline::CMoveSpline() {
-    this->m_finalDestination.x = 0.0f;
-    this->m_finalDestination.y = 0.0f;
-    this->m_finalDestination.z = 0.0f;
+    this->finalDestination.x = 0.0f;
+    this->finalDestination.y = 0.0f;
+    this->finalDestination.z = 0.0f;
 }
 
 // VERIFY: daf8f9b2 auto
@@ -55,28 +55,28 @@ CDataStore& operator>>(CDataStore& msg, CMoveSpline& spline) {
     msg.Get(spline.flags);
 
     if (spline.flags & SPLINEFLAG_FINAL_ANGLE) {
-        msg.Get(spline.m_face.m_angle);
+        msg.Get(spline.face.m_angle);
     } else if (spline.flags & SPLINEFLAG_FINAL_TARGET) {
-        msg.Get(*reinterpret_cast<uint64_t*>(&spline.m_face.m_target));
+        msg.Get(*reinterpret_cast<uint64_t*>(&spline.face.m_target));
     } else if (spline.flags & SPLINEFLAG_FINAL_POINT) {
-        msg >> *reinterpret_cast<C3Vector*>(spline.m_face.m_point);
+        msg >> *reinterpret_cast<C3Vector*>(spline.face.m_point);
     }
 
     uint32_t now = OsGetAsyncTimeMs();
     uint32_t timePassed;
     msg.Get(timePassed);
-    spline.m_timePassed = now - timePassed;
+    spline.timePassed = now - timePassed;
 
-    msg.Get(spline.m_duration);
-    msg.Get(spline.m_id);
-    msg.Get(spline.m_durationMod);
-    msg.Get(spline.m_durationModNext);
-    msg.Get(spline.m_verticalAcceleration);
-    msg.Get(spline.m_effectStartTime);
-    msg >> spline.m_spline;
-    msg.Get(spline.m_finalDestination.x);
-    msg.Get(spline.m_finalDestination.y);
-    msg.Get(spline.m_finalDestination.z);
+    msg.Get(spline.duration);
+    msg.Get(spline.id);
+    msg.Get(spline.durationMod);
+    msg.Get(spline.durationModNext);
+    msg.Get(spline.verticalAcceleration);
+    msg.Get(spline.effectStartTime);
+    msg >> spline.spline;
+    msg.Get(spline.finalDestination.x);
+    msg.Get(spline.finalDestination.y);
+    msg.Get(spline.finalDestination.z);
     return msg;
 }
 
@@ -84,18 +84,18 @@ CDataStore& operator>>(CDataStore& msg, CMoveSpline& spline) {
 // OFFSET: 0x006F1240
 CMoveSpline& CMoveSpline::CopyFrom(const CMoveSpline& source) {
     this->unknown_0008 = source.unknown_0008;
-    this->m_face = source.m_face;
+    this->face = source.face;
     this->unknown_001C = source.unknown_001C;
     this->flags = source.flags;
-    this->m_timePassed = source.m_timePassed;
-    this->m_start = source.m_start;
-    this->m_duration = source.m_duration;
-    this->m_id = source.m_id;
-    this->m_spline = source.m_spline;
-    this->m_finalDestination = source.m_finalDestination;
-    this->m_durationMod = source.m_durationMod;
-    this->m_durationModNext = source.m_durationModNext;
-    this->m_verticalAcceleration = source.m_verticalAcceleration;
-    this->m_effectStartTime = source.m_effectStartTime;
+    this->timePassed = source.timePassed;
+    this->start = source.start;
+    this->duration = source.duration;
+    this->id = source.id;
+    this->spline = source.spline;
+    this->finalDestination = source.finalDestination;
+    this->durationMod = source.durationMod;
+    this->durationModNext = source.durationModNext;
+    this->verticalAcceleration = source.verticalAcceleration;
+    this->effectStartTime = source.effectStartTime;
     return *this;
 }

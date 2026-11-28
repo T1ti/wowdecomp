@@ -92,9 +92,9 @@ static TSHashTable<ITEMBYNAME, HASHKEY_UTF8I> s_itemByName;
 
 // INLINED
 INVENTORYART::~INVENTORYART() {
-    if (this->m_texture) {
-        SMemFree(this->m_texture, __FILE__, __LINE__, 0);
-        this->m_texture = nullptr;
+    if (this->texture) {
+        SMemFree(this->texture, __FILE__, __LINE__, 0);
+        this->texture = nullptr;
     }
 }
 
@@ -419,7 +419,7 @@ void CGItem_C::SetItemPurchaseData(ItemPurchaseData* data) {
 // OFFSET: 0x00706EC0
 uint32_t CGItem_C::GetSpellItemEnchantmentId() const {
     for (uint32_t i = 0; i < CGItemData::NUM_ENCHANTMENTS; i++) {
-        uint32_t id = this->m_item->m_itemFieldEnchantment[i].m_id;
+        uint32_t id = this->m_item->m_itemFieldEnchantment[i].id;
 
         if (!id) {
             continue;
@@ -433,7 +433,7 @@ uint32_t CGItem_C::GetSpellItemEnchantmentId() const {
 
         for (uint32_t j = 0; j < NUM_SPELL_ITEM_ENCHANTMENT_EFFECTS; j++) {
             if (rec->m_effectArg[j] && rec->m_effect[j] == ITEM_ENCHANTMENT_EFFECT::ENCHANTMENT_EFFECT_USE_SPELL) {
-                return this->m_item->m_itemFieldEnchantment[i].m_id;
+                return this->m_item->m_itemFieldEnchantment[i].id;
             }
         }
     }
@@ -575,7 +575,7 @@ bool CGItem_C::HasSoulboundEnchant() {
     }
 
     for (uint32_t i = 0; i < CGItemData::NUM_ENCHANTMENTS; i++) {
-        uint32_t id = this->m_item->m_itemFieldEnchantment[i].m_id;
+        uint32_t id = this->m_item->m_itemFieldEnchantment[i].id;
 
         if (!id) {
             continue;
@@ -651,7 +651,7 @@ int32_t CGItem_C::GetPrismaticSocketCount() {
         return 0;
     }
 
-    uint32_t id = this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PRISMATIC].m_id;
+    uint32_t id = this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PRISMATIC].id;
 
     if (!id) {
         return 0;
@@ -705,17 +705,17 @@ void CGItem_C::RequestItemPurchaseData() {
 // VERIFY: afbf928a manual
 // OFFSET: 0x00708AC0
 bool CGItem_C::HasEnchantments() {
-    if (!this->IsPetition() && this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PERMANENT].m_id) {
+    if (!this->IsPetition() && this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PERMANENT].id) {
         return true;
     }
 
     for (uint32_t i = CGItemData::ENCHANTMENT_SLOT::SOCKET_1; i < CGItemData::ENCHANTMENT_SLOT::SOCKET_3; i++) {
-        if (!this->IsPetition() && this->m_item->m_itemFieldEnchantment[i].m_id) {
+        if (!this->IsPetition() && this->m_item->m_itemFieldEnchantment[i].id) {
             return true;
         }
     }
 
-    return !this->IsPetition() && this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PRISMATIC].m_id;
+    return !this->IsPetition() && this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PRISMATIC].id;
 }
 
 // VERIFY: 104e4ba4 auto
@@ -976,7 +976,7 @@ int32_t CGItem_C::GetCurrentSpellCharges() {
             for (uint32_t i = 0; i < NUM_SPELL_ITEM_ENCHANTMENT_EFFECTS; i++) {
                 if (rec->m_effect[i] == ITEM_ENCHANTMENT_EFFECT::ENCHANTMENT_EFFECT_USE_SPELL && rec->m_effectArg[i]) {
                     if (!this->IsPetition()) {
-                        return this->m_item->m_itemFieldEnchantment[i].m_charges;
+                        return this->m_item->m_itemFieldEnchantment[i].charges;
                     }
 
                     return 0;
@@ -1124,13 +1124,13 @@ static void AddInventoryArtHash(int32_t displayId, const char* texture) {
 
     INVENTORYART* art = s_inventoryArt.New(displayId, HASHKEY_NONE(), 0, 0);
 
-    if (art->m_texture) {
-        SMemFree(art->m_texture, __FILE__, __LINE__, 0);
-        art->m_texture = nullptr;
+    if (art->texture) {
+        SMemFree(art->texture, __FILE__, __LINE__, 0);
+        art->texture = nullptr;
     }
 
     if (texture && *texture) {
-        art->m_texture = SStrDupA(texture, __FILE__, __LINE__);
+        art->texture = SStrDupA(texture, __FILE__, __LINE__);
     }
 }
 
@@ -1139,8 +1139,8 @@ static void AddInventoryArtHash(int32_t displayId, const char* texture) {
 const char* CGItem_C::GetInventoryArt(int32_t displayId) {
     INVENTORYART* art = s_inventoryArt.Ptr(displayId, HASHKEY_NONE());
 
-    if (art && art->m_texture) {
-        return art->m_texture;
+    if (art && art->texture) {
+        return art->texture;
     }
 
     ItemDisplayInfoRec display;
@@ -1159,7 +1159,7 @@ const char* CGItem_C::GetInventoryArt(int32_t displayId) {
 
                 AddInventoryArtHash(displayId, icon);
                 art = s_inventoryArt.Ptr(displayId, HASHKEY_NONE());
-                icon = art ? art->m_texture : nullptr;
+                icon = art ? art->texture : nullptr;
             }
 
             if (icon && *icon) {
@@ -1220,7 +1220,7 @@ uint32_t CGItem::GetMaxDurability() const {
 // OFFSET: 0x0061DC90
 int32_t CGItem::GetPetitionSignatures() {
     if (this->GetItemStaticFlags(0) & ITEM_STATIC_FLAGS::ITEM_FLAG_PETITION) {
-        return this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PETITION].m_duration;
+        return this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PETITION].duration;
     }
 
     return 0;
@@ -1282,7 +1282,7 @@ int32_t CGItem_C::GetEnchantmentSpell(SPELL_EFFECT effect) {
     }
 
     for (uint32_t slot = 0; slot < CGItemData::NUM_ENCHANTMENTS; slot++) {
-        SpellItemEnchantmentRec* enchant = g_spellItemEnchantmentDB.GetRecord(this->m_item->m_itemFieldEnchantment[slot].m_id);
+        SpellItemEnchantmentRec* enchant = g_spellItemEnchantmentDB.GetRecord(this->m_item->m_itemFieldEnchantment[slot].id);
 
         if (enchant) {
             for (uint32_t i = 0; i < NUM_SPELL_ITEM_ENCHANTMENT_EFFECTS; i++) {
@@ -1682,17 +1682,17 @@ int32_t CGItem_C::UseItem(WOWGUID* target, int32_t confirmed) {
             return 0;
         }
 
-        if ((player->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_FLEEING) && ((spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_FLEEING) || Spell_C_CancelsFear(player, &spell, 0))) {
+        if ((player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_FLEEING) && ((spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_FLEEING) || Spell_C_CancelsFear(player, &spell, 0))) {
             allowed = 1;
         }
 
-        if ((player->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_CONFUSED) && ((spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_CONFUSED) || Spell_C_CancelsConfuse(player, &spell, 0))) {
+        if ((player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_CONFUSED) && ((spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_CONFUSED) || Spell_C_CancelsConfuse(player, &spell, 0))) {
             allowed = 1;
         }
 
         int32_t charmAllowed = player->IsCharmed() && Spell_C_CancelsCharm(player, &spell, 0) ? 1 : allowed;
 
-        if ((!(player->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || !(spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_ALLOW_WHILE_MOUNTED)) && !charmAllowed) {
+        if ((!(player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || !(spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_ALLOW_WHILE_MOUNTED)) && !charmAllowed) {
             CGGameUI::DisplayError(ERR_CLIENT_LOCKED_OUT);
             return 0;
         }
@@ -2001,7 +2001,7 @@ int32_t CGItem_C::GetItemEnchantmentVisualID() const {
     }
 
     for (uint32_t i = 0; i < CGItemData::NUM_ENCHANTMENTS; i++) {
-        SpellItemEnchantmentRec* enchantment = g_spellItemEnchantmentDB.GetRecord(this->m_item->m_itemFieldEnchantment[i].m_id);
+        SpellItemEnchantmentRec* enchantment = g_spellItemEnchantmentDB.GetRecord(this->m_item->m_itemFieldEnchantment[i].id);
 
         if (enchantment && enchantment->m_itemVisual) {
             return enchantment->m_itemVisual;
@@ -2015,19 +2015,19 @@ int32_t CGItem_C::GetItemEnchantmentVisualID() const {
 // OFFSET: 0x007081B0
 void CGItem_C::UpdateSockets(uint32_t gem1, uint32_t gem2, uint32_t gem3, uint32_t socketBonus) {
     if (gem1) {
-        this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::SOCKET_1].m_id = gem1;
+        this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::SOCKET_1].id = gem1;
     }
 
     if (gem2) {
-        this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::SOCKET_2].m_id = gem2;
+        this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::SOCKET_2].id = gem2;
     }
 
     if (gem3) {
-        this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::SOCKET_3].m_id = gem3;
+        this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::SOCKET_3].id = gem3;
     }
 
     if (socketBonus) {
-        this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::SOCKET_BONUS].m_id = socketBonus;
+        this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::SOCKET_BONUS].id = socketBonus;
     }
 
     this->UpdateEnchantments();

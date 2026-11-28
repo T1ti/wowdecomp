@@ -614,24 +614,24 @@ void BattlenetLogin::BuildRealmListResult() {
     for (BN_REALM* realm = this->m_realms.Head(); realm; realm = this->m_realms.Next(realm)) {
         REALM_INFO& info = realm->m_info;
 
-        msg->Put(info.m_type);
-        msg->Put(info.m_otherFlags);
-        msg->Put(info.m_flags);
-        msg->PutString(info.m_realmName);
-        msg->PutString(info.m_realmAddress);
-        msg->Put(info.m_population);
-        msg->Put(info.m_numCharacters);
-        msg->Put(info.m_category);
-        msg->Put(info.m_regionId);
-        msg->Put(info.m_battlegroupId);
-        msg->Put(info.m_realmId);
-        msg->Put(info.m_build);
+        msg->Put(info.type);
+        msg->Put(info.otherFlags);
+        msg->Put(info.flags);
+        msg->PutString(info.realmName);
+        msg->PutString(info.realmAddress);
+        msg->Put(info.population);
+        msg->Put(info.numCharacters);
+        msg->Put(info.category);
+        msg->Put(info.regionId);
+        msg->Put(info.battlegroupId);
+        msg->Put(info.realmId);
+        msg->Put(info.build);
 
-        if (info.m_flags & REALM_FLAG_SPECIFY_BUILD) {
-            msg->Put(info.m_versionMajor);
-            msg->Put(info.m_versionMinor);
-            msg->Put(info.m_versionRevision);
-            msg->Put(info.m_versionBuild);
+        if (info.flags & REALM_FLAG_SPECIFY_BUILD) {
+            msg->Put(info.versionMajor);
+            msg->Put(info.versionMinor);
+            msg->Put(info.versionRevision);
+            msg->Put(info.versionBuild);
         }
 
         count++;
@@ -1077,7 +1077,7 @@ void BattlenetLogin::UpdateRealmListData(uint32_t region, uint32_t battlegroup, 
     REALM_INFO* realm = nullptr;
 
     for (BN_REALM* node = this->m_realms.Head(); node; node = this->m_realms.Next(node)) {
-        if (node->m_info.m_regionId == region && node->m_info.m_battlegroupId == battlegroup && node->m_info.m_realmId == id) {
+        if (node->m_info.regionId == region && node->m_info.battlegroupId == battlegroup && node->m_info.realmId == id) {
             realm = &node->m_info;
 
             if (remove) {
@@ -1106,52 +1106,52 @@ void BattlenetLogin::UpdateRealmListData(uint32_t region, uint32_t battlegroup, 
         realm = &node->m_info;
     }
 
-    realm->m_type = info->m_type;
-    realm->m_otherFlags = info->m_otherFlags;
-    realm->m_flags = flags;
-    SStrCopy(realm->m_realmName, info->m_name.m_data, sizeof(realm->m_realmName));
-    SStrCopy(realm->m_realmAddress, "0.0.0.0", sizeof(realm->m_realmAddress));
-    realm->m_population = info->m_population;
-    realm->m_numCharacters = this->GetCharacterCount(region, battlegroup, id);
-    realm->m_category = info->m_category;
-    realm->m_regionId = region;
-    realm->m_battlegroupId = battlegroup;
-    realm->m_realmId = id;
+    realm->type = info->m_type;
+    realm->otherFlags = info->m_otherFlags;
+    realm->flags = flags;
+    SStrCopy(realm->realmName, info->m_name.m_data, sizeof(realm->realmName));
+    SStrCopy(realm->realmAddress, "0.0.0.0", sizeof(realm->realmAddress));
+    realm->population = info->m_population;
+    realm->numCharacters = this->GetCharacterCount(region, battlegroup, id);
+    realm->category = info->m_category;
+    realm->regionId = region;
+    realm->battlegroupId = battlegroup;
+    realm->realmId = id;
 
     if (!info->m_build.m_exists) {
-        realm->m_build = 0;
-        realm->m_versionMajor = 0;
-        realm->m_versionMinor = 0;
-        realm->m_versionRevision = 0;
-        realm->m_versionBuild = 0;
+        realm->build = 0;
+        realm->versionMajor = 0;
+        realm->versionMinor = 0;
+        realm->versionRevision = 0;
+        realm->versionBuild = 0;
         this->m_realmLock.Leave();
         return;
     }
 
-    realm->m_build = info->m_build.Get().m_build;
-    realm->m_versionMajor = SStrToInt(info->m_build.Get().m_version.m_data);
+    realm->build = info->m_build.Get().m_build;
+    realm->versionMajor = SStrToInt(info->m_build.Get().m_version.m_data);
 
     const char* cursor = SStrChr(info->m_build.Get().m_version.m_data, '.');
 
     if (cursor) {
         cursor++;
-        realm->m_versionMinor = SStrToInt(cursor);
+        realm->versionMinor = SStrToInt(cursor);
         cursor = SStrChr(cursor, '.');
 
         if (cursor) {
             cursor++;
-            realm->m_versionRevision = SStrToInt(cursor);
+            realm->versionRevision = SStrToInt(cursor);
             cursor = SStrChr(cursor, '.');
 
             if (cursor) {
-                realm->m_versionBuild = SStrToInt(cursor + 1);
-                realm->m_flags |= REALM_FLAG_SPECIFY_BUILD;
+                realm->versionBuild = SStrToInt(cursor + 1);
+                realm->flags |= REALM_FLAG_SPECIFY_BUILD;
             }
         }
     }
 
     const Battlenet::IP4::AddressPort& address = info->m_build.Get().m_address;
-    SStrPrintf(realm->m_realmAddress, sizeof(realm->m_realmAddress), "%u.%u.%u.%u:%u", address.m_address[0], address.m_address[1], address.m_address[2], address.m_address[3], address.m_port[1] + (address.m_port[0] << 8));
+    SStrPrintf(realm->realmAddress, sizeof(realm->realmAddress), "%u.%u.%u.%u:%u", address.m_address[0], address.m_address[1], address.m_address[2], address.m_address[3], address.m_port[1] + (address.m_port[0] << 8));
 
     this->m_realmLock.Leave();
 }

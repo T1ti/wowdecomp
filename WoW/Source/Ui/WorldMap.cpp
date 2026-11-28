@@ -131,8 +131,8 @@ void CGWorldMap::InitializeGame() {
         }
 
         WorldMapContinentInfo* continent = &CGWorldMap::m_continents.m_data[continentIndex];
-        continent->m_mapID = area->m_mapID;
-        continent->m_areaID = area->m_id;
+        continent->mapID = area->m_mapID;
+        continent->areaID = area->m_id;
 
         uint32_t numZones = 0;
 
@@ -149,7 +149,7 @@ void CGWorldMap::InitializeGame() {
             }
         }
 
-        continent->m_zones.SetCount(numZones);
+        continent->zones.SetCount(numZones);
 
         uint32_t zoneIndex = 0;
 
@@ -162,11 +162,11 @@ void CGWorldMap::InitializeGame() {
             }
 
             if (zone->m_areaID && mapID == area->m_mapID) {
-                continent->m_zones.m_data[zoneIndex++] = zone->m_id;
+                continent->zones.m_data[zoneIndex++] = zone->m_id;
             }
         }
 
-        qsort(continent->m_zones.m_data, zoneIndex, sizeof(int32_t), QSortZones);
+        qsort(continent->zones.m_data, zoneIndex, sizeof(int32_t), QSortZones);
 
         for (int32_t j = 0; j < g_worldMapContinentDB.GetNumRecords(); j++) {
             WorldMapContinentRec* rec = j < 0 || j >= g_worldMapContinentDB.GetNumRecords() ? nullptr : &g_worldMapContinentDB.m_records[j];
@@ -176,11 +176,11 @@ void CGWorldMap::InitializeGame() {
                 float x = 31.3125f - offset + rec->m_continentOffset[0];
                 float y = 20.875f - offset + rec->m_continentOffset[1];
 
-                continent->m_leftBoundary = rec->m_leftBoundary * rec->m_scale * 0.015968064f + x * 0.015968064f;
-                continent->m_rightBoundary = x * 0.015968064f + 0.015968064f * ((rec->m_rightBoundary + 1) * rec->m_scale);
-                continent->m_topBoundary = rec->m_topBoundary * rec->m_scale * 0.023952097f + y * 0.023952097f;
-                continent->m_bottomBoundary = y * 0.023952097f + 0.023952097f * ((rec->m_bottomBoundary + 1) * rec->m_scale);
-                continent->m_worldMapID = rec->m_worldMapID;
+                continent->leftBoundary = rec->m_leftBoundary * rec->m_scale * 0.015968064f + x * 0.015968064f;
+                continent->rightBoundary = x * 0.015968064f + 0.015968064f * ((rec->m_rightBoundary + 1) * rec->m_scale);
+                continent->topBoundary = rec->m_topBoundary * rec->m_scale * 0.023952097f + y * 0.023952097f;
+                continent->bottomBoundary = y * 0.023952097f + 0.023952097f * ((rec->m_bottomBoundary + 1) * rec->m_scale);
+                continent->worldMapID = rec->m_worldMapID;
 
                 break;
             }
@@ -247,7 +247,7 @@ void CGWorldMap::InitializeGame() {
             uint32_t c = 0;
 
             for (; c < CGWorldMap::m_continents.Count(); c++) {
-                if (CGWorldMap::m_continents.m_data[c].m_mapID == zone->m_mapID) {
+                if (CGWorldMap::m_continents.m_data[c].mapID == zone->m_mapID) {
                     break;
                 }
             }
@@ -276,7 +276,7 @@ void CGWorldMap::InitializeGame() {
                 uint32_t c = 0;
 
                 for (; c < CGWorldMap::m_continents.Count(); c++) {
-                    if (CGWorldMap::m_continents.m_data[c].m_mapID == zone->m_mapID) {
+                    if (CGWorldMap::m_continents.m_data[c].mapID == zone->m_mapID) {
                         break;
                     }
                 }
@@ -308,10 +308,10 @@ int32_t CGWorldMap::GetCurrentAreaID() {
     WorldMapContinentInfo& continent = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent];
 
     if (CGWorldMap::m_currentZone < 0) {
-        return continent.m_areaID;
+        return continent.areaID;
     }
 
-    return continent.m_zones.m_data[CGWorldMap::m_currentZone];
+    return continent.zones.m_data[CGWorldMap::m_currentZone];
 }
 
 // VERIFY: 5cdb40ad manual
@@ -321,7 +321,7 @@ uint32_t CGWorldMap::GetNumZones(uint32_t continent) {
         return 0;
     }
 
-    return CGWorldMap::m_continents.m_data[continent].m_zones.m_count;
+    return CGWorldMap::m_continents.m_data[continent].zones.m_count;
 }
 
 // VERIFY: e30bfe4c manual
@@ -333,11 +333,11 @@ int32_t CGWorldMap::GetZoneID(uint32_t continent, uint32_t zone) {
 
     WorldMapContinentInfo& entry = CGWorldMap::m_continents.m_data[continent];
 
-    if (zone >= entry.m_zones.m_count) {
+    if (zone >= entry.zones.m_count) {
         return -1;
     }
 
-    return entry.m_zones.m_data[zone];
+    return entry.zones.m_data[zone];
 }
 
 // VERIFY: 27a3c40a manual
@@ -490,11 +490,11 @@ bool CGWorldMap::GetWorldPosition(const C3Vector& position, int32_t mapID, float
 
         WorldMapContinentInfo& continent = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent];
 
-        if (newMapID != continent.m_mapID) {
+        if (newMapID != continent.mapID) {
             return false;
         }
 
-        areaID = CGWorldMap::m_currentZone < 0 ? continent.m_areaID : continent.m_zones.m_data[CGWorldMap::m_currentZone];
+        areaID = CGWorldMap::m_currentZone < 0 ? continent.areaID : continent.zones.m_data[CGWorldMap::m_currentZone];
     }
 
     if (areaID == -1) {
@@ -593,7 +593,7 @@ void CGWorldMap::GetPOIPosition(const AreaPOIRec* poi, float* x, float* y) {
 void CGWorldMap::SetMap(uint32_t continent, uint32_t zone, int32_t dungeonMap) {
     if (continent < CGWorldMap::m_continents.m_count) {
         CGWorldMap::m_currentContinent = continent;
-        CGWorldMap::m_currentZone = zone < CGWorldMap::m_continents.m_data[continent].m_zones.m_count ? zone : WORLDMAP_ZONE_NONE;
+        CGWorldMap::m_currentZone = zone < CGWorldMap::m_continents.m_data[continent].zones.m_count ? zone : WORLDMAP_ZONE_NONE;
         CGWorldMap::m_currentOrphanZone = -1;
         CGWorldMap::m_currentDungeonMap = -1;
         WorldMapAreaRec* area = g_worldMapAreaDB.GetRecord(CGWorldMap::GetZoneID(continent, zone));
@@ -639,11 +639,11 @@ void CGWorldMap::SetMap(uint32_t continent, uint32_t zone, int32_t dungeonMap) {
         }
 
         WorldMapLandmarkInfo& landmark = CGWorldMap::m_landmarks.m_data[CGWorldMap::m_numLandmarks++];
-        landmark.m_id = poi->m_id;
-        landmark.m_x = x;
-        landmark.m_y = y;
-        landmark.m_isGraveyard = 0;
-        landmark.m_isGossip = 0;
+        landmark.id = poi->m_id;
+        landmark.x = x;
+        landmark.y = y;
+        landmark.isGraveyard = 0;
+        landmark.isGossip = 0;
     }
 
     AreaPOIRec* gossip = MinimapGetGossipPoi();
@@ -661,10 +661,10 @@ void CGWorldMap::SetMap(uint32_t continent, uint32_t zone, int32_t dungeonMap) {
             }
 
             WorldMapLandmarkInfo& landmark = CGWorldMap::m_landmarks.m_data[CGWorldMap::m_numLandmarks++];
-            landmark.m_x = x;
-            landmark.m_y = y;
-            landmark.m_isGraveyard = 0;
-            landmark.m_isGossip = 1;
+            landmark.x = x;
+            landmark.y = y;
+            landmark.isGraveyard = 0;
+            landmark.isGossip = 1;
         }
     }
 
@@ -677,7 +677,7 @@ void CGWorldMap::SetMap(uint32_t continent, uint32_t zone, int32_t dungeonMap) {
             mapAreaID = CGWorldMap::m_currentOrphanZone;
         } else {
             WorldMapContinentInfo& current = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent];
-            mapAreaID = CGWorldMap::m_currentZone < 0 ? current.m_areaID : current.m_zones.m_data[CGWorldMap::m_currentZone];
+            mapAreaID = CGWorldMap::m_currentZone < 0 ? current.areaID : current.zones.m_data[CGWorldMap::m_currentZone];
         }
 
         for (int32_t i = 0; i < g_worldMapOverlayDB.GetNumRecords(); i++) {
@@ -726,7 +726,7 @@ void CGWorldMap::SetMapToCurrentZone(int32_t debug) {
     uint32_t continent = -1;
 
     for (uint32_t i = 0; i < CGWorldMap::m_continents.m_count; i++) {
-        if (CGWorldMap::m_continents.m_data[i].m_mapID == mapID) {
+        if (CGWorldMap::m_continents.m_data[i].mapID == mapID) {
             continent = i;
             break;
         }
@@ -789,7 +789,7 @@ void CGWorldMap::SetMapToCurrentZone(int32_t debug) {
             CGWorldMap::TransformPosition(map->m_corpseMapID, map->m_corpse[0], map->m_corpse[1], &mapID, &mapX, &mapY, &dungeonMapID);
 
             for (uint32_t i = 0; i < CGWorldMap::m_continents.m_count; i++) {
-                if (CGWorldMap::m_continents.m_data[i].m_mapID == mapID) {
+                if (CGWorldMap::m_continents.m_data[i].mapID == mapID) {
                     continent = i;
                     break;
                 }
@@ -817,7 +817,7 @@ void CGWorldMap::SetMapToCurrentZone(int32_t debug) {
             uint32_t numZones = CGWorldMap::GetNumZones(continent);
 
             for (uint32_t i = 0; i < numZones; i++) {
-                if (static_cast<uint32_t>(entry.m_zones.m_data[i]) != zoneArea) {
+                if (static_cast<uint32_t>(entry.zones.m_data[i]) != zoneArea) {
                     continue;
                 }
 
@@ -837,8 +837,8 @@ void CGWorldMap::SetMapToCurrentZone(int32_t debug) {
     WorldMapContinentInfo& entry = CGWorldMap::m_continents.m_data[continent];
     int32_t zone = -1;
 
-    for (uint32_t i = 0; i < entry.m_zones.m_count; i++) {
-        WorldMapAreaRec* area = g_worldMapAreaDB.GetRecord(entry.m_zones.m_data[i]);
+    for (uint32_t i = 0; i < entry.zones.m_count; i++) {
+        WorldMapAreaRec* area = g_worldMapAreaDB.GetRecord(entry.zones.m_data[i]);
 
         if (!area || area->m_areaID != CGGameUI::m_areaID) {
             continue;
@@ -864,8 +864,8 @@ void CGWorldMap::SetMapToCurrentZone(int32_t debug) {
         }
 
         if (area->m_parentWorldMapID) {
-            for (uint32_t j = 0; j < entry.m_zones.m_count; j++) {
-                if (entry.m_zones.m_data[j] == area->m_parentWorldMapID) {
+            for (uint32_t j = 0; j < entry.zones.m_count; j++) {
+                if (entry.zones.m_data[j] == area->m_parentWorldMapID) {
                     zone = j;
                     break;
                 }
@@ -981,7 +981,7 @@ int32_t CGWorldMap::GetNumDungeonLevels() {
 
     if (CGWorldMap::m_currentContinent >= 0) {
         WorldMapContinentInfo& continent = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent];
-        int32_t zone = CGWorldMap::m_currentZone < 0 ? continent.m_areaID : continent.m_zones.m_data[CGWorldMap::m_currentZone];
+        int32_t zone = CGWorldMap::m_currentZone < 0 ? continent.areaID : continent.zones.m_data[CGWorldMap::m_currentZone];
 
         if (zone != CGWorldMap::m_currentOrphanZone) {
             return 0;
@@ -1178,7 +1178,7 @@ int32_t CGWorldMap::GetMapHighlight(float x, float y) {
     if (continent != WORLDMAP_CONTINENT_WORLD) {
         int32_t area = CGWorldMap::GetMapAreaFromPos(x, y);
 
-        if (CGWorldMap::m_currentZone >= 0 && CGWorldMap::m_continents.m_data[continent].m_zones.m_data[CGWorldMap::m_currentZone] == area) {
+        if (CGWorldMap::m_currentZone >= 0 && CGWorldMap::m_continents.m_data[continent].zones.m_data[CGWorldMap::m_currentZone] == area) {
             return 0;
         }
 
@@ -1188,8 +1188,8 @@ int32_t CGWorldMap::GetMapHighlight(float x, float y) {
     for (uint32_t i = 0; i < CGWorldMap::m_continents.m_count; i++) {
         WorldMapContinentInfo& entry = CGWorldMap::m_continents.m_data[i];
 
-        if (entry.m_worldMapID && x >= entry.m_leftBoundary && x <= entry.m_rightBoundary && entry.m_topBoundary <= y && entry.m_bottomBoundary >= y) {
-            return entry.m_areaID;
+        if (entry.worldMapID && x >= entry.leftBoundary && x <= entry.rightBoundary && entry.topBoundary <= y && entry.bottomBoundary >= y) {
+            return entry.areaID;
         }
     }
 
@@ -1205,11 +1205,11 @@ const char* CGWorldMap::GetZoneName(uint32_t continent, uint32_t zone) {
 
     WorldMapContinentInfo& entry = CGWorldMap::m_continents.m_data[continent];
 
-    if (zone >= entry.m_zones.m_count) {
+    if (zone >= entry.zones.m_count) {
         return nullptr;
     }
 
-    WorldMapAreaRec* area = g_worldMapAreaDB.GetRecord(entry.m_zones.m_data[zone]);
+    WorldMapAreaRec* area = g_worldMapAreaDB.GetRecord(entry.zones.m_data[zone]);
     AreaTableRec* areaRec = area ? g_areaTableDB.GetRecord(area->m_areaID) : nullptr;
 
     if (!areaRec) {
@@ -1294,7 +1294,7 @@ void CGWorldMap::SetDungeonLevel(int32_t level) {
 
     if (CGWorldMap::m_currentContinent >= 0) {
         WorldMapContinentInfo& entry = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent];
-        int32_t zoneArea = CGWorldMap::m_currentZone < 0 ? entry.m_areaID : entry.m_zones.m_data[CGWorldMap::m_currentZone];
+        int32_t zoneArea = CGWorldMap::m_currentZone < 0 ? entry.areaID : entry.zones.m_data[CGWorldMap::m_currentZone];
 
         if (zoneArea != CGWorldMap::m_currentOrphanZone) {
             return;
@@ -1345,7 +1345,7 @@ void CGWorldMap::ShutdownGame() {
     CGWorldMap::ClearArrowFrames();
 
     for (uint32_t i = 0; i < CGWorldMap::m_continents.m_count; i++) {
-        CGWorldMap::m_continents.m_data[i].m_zones.Clear();
+        CGWorldMap::m_continents.m_data[i].zones.Clear();
     }
 
     CGWorldMap::m_continents.Clear();
@@ -1367,7 +1367,7 @@ void CGWorldMap::ProcessClick(float x, float y) {
         for (uint32_t i = 0; i < CGWorldMap::m_continents.Count(); i++) {
             WorldMapContinentInfo& entry = CGWorldMap::m_continents.m_data[i];
 
-            if (entry.m_worldMapID && x >= entry.m_leftBoundary && x <= entry.m_rightBoundary && entry.m_topBoundary <= y && entry.m_bottomBoundary >= y) {
+            if (entry.worldMapID && x >= entry.leftBoundary && x <= entry.rightBoundary && entry.topBoundary <= y && entry.bottomBoundary >= y) {
                 CGWorldMap::SetMap(i, -1, -1);
                 return;
             }
@@ -1385,11 +1385,11 @@ void CGWorldMap::ProcessClick(float x, float y) {
     for (uint32_t zone = 0; continent < CGWorldMap::m_continents.Count(); zone++) {
         WorldMapContinentInfo& entry = CGWorldMap::m_continents.m_data[continent];
 
-        if (zone >= entry.m_zones.Count()) {
+        if (zone >= entry.zones.Count()) {
             break;
         }
 
-        if (entry.m_zones.m_data[zone] == area) {
+        if (entry.zones.m_data[zone] == area) {
             CGWorldMap::SetMap(continent, zone, -1);
             return;
         }

@@ -40,9 +40,9 @@ class CGItem {
 };
 
 struct ItemEnchantment {
-    /* 0000 */ uint32_t m_id;
-    /* 0004 */ uint32_t m_duration;
-    /* 0008 */ int16_t m_charges;
+    /* 0000 */ uint32_t id;
+    /* 0004 */ uint32_t duration;
+    /* 0008 */ int16_t charges;
     /* 000A */ uint16_t unk_000A;
 };
 

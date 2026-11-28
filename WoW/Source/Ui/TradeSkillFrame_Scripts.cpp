@@ -166,7 +166,7 @@ static int32_t Script_SelectTradeSkill(lua_State* L) {
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
 
     if (index < CGTradeSkillInfo::m_numDisplayEntries) {
-        CGTradeSkillInfo::m_selectedSkill = CGTradeSkillInfo::m_displayList.m_data[index]->m_spellId;
+        CGTradeSkillInfo::m_selectedSkill = CGTradeSkillInfo::m_displayList.m_data[index]->spellID;
 
         if (CGTradeSkillInfo::m_selectedSkill > 0) {
             return 0;
@@ -198,7 +198,7 @@ static int32_t Script_GetTradeSkillCooldown(lua_State* L) {
     uint32_t start;
     uint32_t enable;
 
-    if (index < CGTradeSkillInfo::m_numDisplayEntries && (info = CGTradeSkillInfo::m_displayList.m_data[index]) && info->m_spellId > 0 && Spell_C_GetSpellCooldown(info->m_spellId, 0, &duration, &start, &enable)) {
+    if (index < CGTradeSkillInfo::m_numDisplayEntries && (info = CGTradeSkillInfo::m_displayList.m_data[index]) && info->spellID > 0 && Spell_C_GetSpellCooldown(info->spellID, 0, &duration, &start, &enable)) {
         uint32_t remaining = start + duration - OsGetAsyncTimeMs();
         lua_pushnumber(L, remaining * 0.001);
         return 1;
@@ -216,7 +216,7 @@ static int32_t Script_GetTradeSkillSubClasses(lua_State* L) {
     for (uint32_t i = 0; i < count; i++) {
         TradeSkillSubClassInfo* subClass = i < CGTradeSkillInfo::m_numSubClasses ? CGTradeSkillInfo::m_subClassList.m_data[i] : nullptr;
 
-        if (subClass->m_itemClass == ITEM_CLASS::ITEM_CLASS_NONE && subClass->m_itemSubClass == -1) {
+        if (subClass->itemClass == ITEM_CLASS::ITEM_CLASS_NONE && subClass->itemSubClass == -1) {
             SkillLineRec* skillLine = g_skillLineDB.GetRecord(CGTradeSkillInfo::m_skillLineID);
 
             if (skillLine) {
@@ -231,7 +231,7 @@ static int32_t Script_GetTradeSkillSubClasses(lua_State* L) {
         for (int32_t j = 0; j < g_itemSubClassDB.GetNumRecords(); j++) {
             ItemSubClassRec* rec = g_itemSubClassDB.GetRecordByIndex(j);
 
-            if (rec->m_classID == subClass->m_itemClass && rec->m_subClassID == subClass->m_itemSubClass) {
+            if (rec->m_classID == subClass->itemClass && rec->m_subClassID == subClass->itemSubClass) {
                 if (rec->m_verboseName && *rec->m_verboseName) {
                     lua_pushstring(L, rec->m_verboseName);
                 } else {
@@ -252,7 +252,7 @@ static int32_t Script_GetFirstTradeSkill(lua_State* L) {
     for (uint32_t i = 0; i < static_cast<uint32_t>(CGTradeSkillInfo::m_filteredSkills); i++) {
         TradeSkillInfo* info;
 
-        if (i < CGTradeSkillInfo::m_numDisplayEntries && (info = CGTradeSkillInfo::m_displayList.m_data[i]) && info->m_spellId > 0) {
+        if (i < CGTradeSkillInfo::m_numDisplayEntries && (info = CGTradeSkillInfo::m_displayList.m_data[i]) && info->spellID > 0) {
             lua_pushnumber(L, i + 1);
             return 1;
         }
@@ -281,14 +281,14 @@ static int32_t Script_DoTradeSkill(lua_State* L) {
         TradeSkillInfo* info = CGTradeSkillInfo::m_displayList.m_data[index];
 
         if (info) {
-            uint32_t available = info->m_numAvailable;
+            uint32_t available = info->numAvailable;
 
             if (available != 0xFFFFFFFF && times >= available) {
-                times = info->m_numAvailable;
+                times = info->numAvailable;
             }
 
-            if (CGTradeSkillInfo::m_recastSpellID == info->m_spellId || Spell_C::CastSpell(info->m_spellId, nullptr, WOWGUID{ 0 }, false)) {
-                CGTradeSkillInfo::DoTradeSkill(info->m_spellId, times);
+            if (CGTradeSkillInfo::m_recastSpellID == info->spellID || Spell_C::CastSpell(info->spellID, nullptr, WOWGUID{ 0 }, false)) {
+                CGTradeSkillInfo::DoTradeSkill(info->spellID, times);
             }
         }
     }
@@ -308,15 +308,15 @@ static int32_t Script_GetTradeSkillInfo(lua_State* L) {
     TradeSkillInfo* info;
 
     if (index < CGTradeSkillInfo::m_numDisplayEntries && (info = CGTradeSkillInfo::m_displayList.m_data[index])) {
-        if (info->m_spellId == -1) {
-            bool skillHeader = info->m_itemClass == ITEM_CLASS::ITEM_CLASS_NONE && info->m_itemSubClass == -1;
+        if (info->spellID == -1) {
+            bool skillHeader = info->itemClass == ITEM_CLASS::ITEM_CLASS_NONE && info->itemSubClass == -1;
             ItemSubClassRec* rec = nullptr;
 
             if (!skillHeader) {
                 for (int32_t i = 0; i < g_itemSubClassDB.GetNumRecords(); i++) {
                     ItemSubClassRec* subClass = g_itemSubClassDB.GetRecordByIndex(i);
 
-                    if (subClass->m_classID == info->m_itemClass && subClass->m_subClassID == info->m_itemSubClass) {
+                    if (subClass->m_classID == info->itemClass && subClass->m_subClassID == info->itemSubClass) {
                         rec = subClass;
                         break;
                     }
@@ -351,10 +351,10 @@ static int32_t Script_GetTradeSkillInfo(lua_State* L) {
         } else {
             SpellRec spell;
 
-            if (g_spellDB.GetRecord(info->m_spellId, &spell)) {
+            if (g_spellDB.GetRecord(info->spellID, &spell)) {
                 lua_pushstring(L, spell.m_name);
-                lua_pushstring(L, s_difficultyNames[info->m_difficulty]);
-                lua_pushnumber(L, info->m_numAvailable);
+                lua_pushstring(L, s_difficultyNames[info->difficulty]);
+                lua_pushnumber(L, info->numAvailable);
                 lua_pushnil(L);
 
                 SkillLineRec* skillLine;
@@ -392,7 +392,7 @@ static int32_t Script_GetTradeSkillIcon(lua_State* L) {
     if (index < CGTradeSkillInfo::m_numDisplayEntries && (info = CGTradeSkillInfo::m_displayList.m_data[index])) {
         SpellRec spell;
 
-        if (g_spellDB.GetRecord(info->m_spellId, &spell)) {
+        if (g_spellDB.GetRecord(info->spellID, &spell)) {
             if ((spell.m_effect[0] == SPELL_EFFECT_CREATE_ITEM || spell.m_effect[0] == SPELL_EFFECT_CREATE_ITEM_2 || spell.m_effect[0] == SPELL_EFFECT_CREATE_RANDOM_ITEM) && spell.m_effectItemType[0]) {
                 ItemRec* item = g_itemDB.GetRecord(spell.m_effectItemType[0]);
 
@@ -431,7 +431,7 @@ static int32_t Script_GetTradeSkillNumMade(lua_State* L) {
     if (index < CGTradeSkillInfo::m_numDisplayEntries && (info = CGTradeSkillInfo::m_displayList.m_data[index])) {
         SpellRec spell;
 
-        if (g_spellDB.GetRecord(info->m_spellId, &spell)) {
+        if (g_spellDB.GetRecord(info->spellID, &spell)) {
             int32_t minMade;
             int32_t maxMade;
             Spell_C_GetMinMaxPoints(&spell, 0, &minMade, &maxMade, 0, 0, 0, 0);
@@ -504,12 +504,12 @@ static int32_t Script_GetTradeSkillRecipeLink(lua_State* L) {
 
     SpellRec spell;
 
-    if (!g_spellDB.GetRecord(info->m_spellId, &spell) || !(spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_IS_TRADESKILL)) {
+    if (!g_spellDB.GetRecord(info->spellID, &spell) || !(spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_IS_TRADESKILL)) {
         return 0;
     }
 
     WOWGUID guid = ClntObjMgrGetActivePlayer();
-    SkillLineRec* skillLine = CGTradeSkillInfo::GetSkillLineRec(info->m_spellId, guid);
+    SkillLineRec* skillLine = CGTradeSkillInfo::GetSkillLineRec(info->spellID, guid);
     char link[1024];
 
     if (skillLine) {
@@ -544,7 +544,7 @@ static int32_t Script_GetTradeSkillItemLink(lua_State* L) {
 
     SpellRec spell;
 
-    if (!g_spellDB.GetRecord(info->m_spellId, &spell)) {
+    if (!g_spellDB.GetRecord(info->spellID, &spell)) {
         return 0;
     }
 
@@ -586,7 +586,7 @@ static int32_t Script_GetTradeSkillNumReagents(lua_State* L) {
         if (info) {
             SpellRec spell;
 
-            if (g_spellDB.GetRecord(info->m_spellId, &spell)) {
+            if (g_spellDB.GetRecord(info->spellID, &spell)) {
                 for (uint32_t i = 0; i < NUM_SPELL_REAGENTS; i++) {
                     if (spell.m_reagent[i]) {
                         count++;
@@ -615,7 +615,7 @@ static int32_t Script_GetTradeSkillReagentItemLink(lua_State* L) {
     if (index < CGTradeSkillInfo::m_numDisplayEntries && (info = CGTradeSkillInfo::m_displayList.m_data[index])) {
         SpellRec spell;
 
-        if (g_spellDB.GetRecord(info->m_spellId, &spell)) {
+        if (g_spellDB.GetRecord(info->spellID, &spell)) {
             int32_t count = 0;
 
             for (uint32_t i = 0; i < NUM_SPELL_REAGENTS; i++) {
@@ -656,7 +656,7 @@ static int32_t Script_GetTradeSkillDescription(lua_State* L) {
         if (info) {
             SpellRec spell;
 
-            if (g_spellDB.GetRecord(info->m_spellId, &spell) && spell.m_description && *spell.m_description) {
+            if (g_spellDB.GetRecord(info->spellID, &spell) && spell.m_description && *spell.m_description) {
                 char description[1024];
                 SpellParserParseText(&spell, description, sizeof(description), 0, 0, 0, 0, 1, 0);
                 lua_pushstring(L, description);
@@ -677,7 +677,7 @@ static int32_t Script_GetTradeSkillInvSlots(lua_State* L) {
     uint32_t mask;
 
     if (CGTradeSkillInfo::m_subClassFilterIndex < CGTradeSkillInfo::m_numSubClasses && (subClass = CGTradeSkillInfo::m_subClassList.m_data[CGTradeSkillInfo::m_subClassFilterIndex])) {
-        mask = subClass->m_invTypeMask;
+        mask = subClass->invTypeMask;
     } else {
         mask = 0xFFFFFFFF;
     }
@@ -844,7 +844,7 @@ static int32_t Script_SetTradeSkillInvSlotFilter(lua_State* L) {
     uint32_t mask;
 
     if (CGTradeSkillInfo::m_subClassFilterIndex < CGTradeSkillInfo::m_numSubClasses && (subClass = CGTradeSkillInfo::m_subClassList.m_data[CGTradeSkillInfo::m_subClassFilterIndex])) {
-        mask = subClass->m_invTypeMask;
+        mask = subClass->invTypeMask;
     } else {
         mask = 0xFFFFFFFF;
     }
@@ -993,7 +993,7 @@ static int32_t Script_GetTradeSkillReagentInfo(lua_State* L) {
     if (index < CGTradeSkillInfo::m_numDisplayEntries && (info = CGTradeSkillInfo::m_displayList.m_data[index])) {
         SpellRec spell;
 
-        if (g_spellDB.GetRecord(info->m_spellId, &spell)) {
+        if (g_spellDB.GetRecord(info->spellID, &spell)) {
             int32_t count = 0;
 
             for (uint32_t i = 0; i < NUM_SPELL_REAGENTS; i++) {
@@ -1003,7 +1003,7 @@ static int32_t Script_GetTradeSkillReagentInfo(lua_State* L) {
 
                 int32_t itemId = spell.m_reagent[i];
                 WOWGUID requester;
-                requester.m_guid = static_cast<uint64_t>(static_cast<int64_t>(info->m_spellId)) | WOWGUID_SPELL_QUERY_TAG;
+                requester.m_guid = static_cast<uint64_t>(static_cast<int64_t>(info->spellID)) | WOWGUID_SPELL_QUERY_TAG;
                 ItemStats_C* stats = g_itemDBCache.GetRecord(itemId, requester, TradeSkillItemCallback, nullptr, false);
 
                 if (stats) {
@@ -1050,7 +1050,7 @@ static int32_t Script_GetTradeSkillTools(lua_State* L) {
 
     SpellRec spell;
 
-    if (g_spellDB.GetRecord(info->m_spellId, &spell)) {
+    if (g_spellDB.GetRecord(info->spellID, &spell)) {
         if (spell.m_requiresSpellFocus) {
             SpellFocusObjectRec* focus = g_spellFocusObjectDB.GetRecord(spell.m_requiresSpellFocus);
 
@@ -1083,7 +1083,7 @@ static int32_t Script_GetTradeSkillTools(lua_State* L) {
             }
 
             WOWGUID requester;
-            requester.m_guid = static_cast<uint64_t>(static_cast<int64_t>(info->m_spellId)) | WOWGUID_SPELL_QUERY_TAG;
+            requester.m_guid = static_cast<uint64_t>(static_cast<int64_t>(info->spellID)) | WOWGUID_SPELL_QUERY_TAG;
             ItemStats_C* stats = g_itemDBCache.GetRecord(spell.m_totem[i], requester, TradeSkillItemCallback, nullptr, false);
 
             if (stats) {

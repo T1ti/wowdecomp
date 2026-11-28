@@ -447,7 +447,7 @@ static int32_t Script_GetGuildInfo(lua_State* L) {
 
     if (unit && (unit->m_obj->m_type & TYPE_PLAYER)) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(unit);
-        int32_t guildId = player->m_player->m_playerGuildid;
+        int32_t guildId = player->m_player->playerGuildid;
 
         if (guildId) {
             WOWGUID guid = unit->m_obj->m_guid;
@@ -455,10 +455,10 @@ static int32_t Script_GetGuildInfo(lua_State* L) {
 
             if (guild) {
                 char rankName[64];
-                SStrCopy(rankName, guild->m_rankNames[player->m_player->m_playerGuildrank], STORM_MAX_STR);
+                SStrCopy(rankName, guild->m_rankNames[player->m_player->playerGuildrank], STORM_MAX_STR);
                 lua_pushstring(L, guild->m_name);
                 lua_pushstring(L, rankName);
-                lua_pushnumber(L, player->m_player->m_playerGuildrank);
+                lua_pushnumber(L, player->m_player->playerGuildrank);
                 return 3;
             }
         }
@@ -607,7 +607,7 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
     }
 
     CGBag_C* inventory = player->GetBag();
-    ChrClassesRec* chrClass = g_chrClassesDB.GetRecord(player->m_unit->m_classID);
+    ChrClassesRec* chrClass = g_chrClassesDB.GetRecord(player->m_unit->classId);
 
     if (!chrClass) {
         return 0;

@@ -1074,7 +1074,7 @@ void CGGameObject_C_TypeAnimated::UpdateState(int32_t oldState, int32_t newState
 bool CGGameObject_C_Type_FishingNode::CanUse() const {
     CGObject_C* player = ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__);
 
-    if (player && *(const WOWGUID*)&((CGUnit_C*)player)->m_unit->m_unitFieldChannelObject == this->m_owner->m_obj->m_guid) {
+    if (player && *(const WOWGUID*)&((CGUnit_C*)player)->m_unit->unitFieldChannelObject == this->m_owner->m_obj->m_guid) {
         return CGGameObject_C_TypeBase::CanUse();
     }
 
@@ -1899,20 +1899,20 @@ void CGGameObject_C::SetStorage(uint32_t* storage, uint32_t* saved) {
 
 // VERIFY: dfb71ec2 manual
 // OFFSET: 0x00714250
-CGGameObject_C::CGGameObject_C(uint32_t time, const CClientObjCreate& create) : CGObject_C(time, create), m_passenger(create.m_move.m_status.m_transportGuid, create.m_move.m_status.m_transportPosition, this->m_obj->m_guid), m_baseObj(nullptr), m_stats(nullptr) {
+CGGameObject_C::CGGameObject_C(uint32_t time, const CClientObjCreate& create) : CGObject_C(time, create), m_passenger(create.move.status.transportGuid, create.move.status.transportPosition, this->m_obj->m_guid), m_baseObj(nullptr), m_stats(nullptr) {
     this->m_worldBounds.b = C3Vector(0.0f, 0.0f, 0.0f);
     this->m_worldBounds.t = C3Vector(0.0f, 0.0f, 0.0f);
     this->m_pendingOneShotAnim = ONE_SHOT_ANIM_NONE;
     this->m_hasWorldBounds = 0;
     this->m_lootEffect = nullptr;
     this->m_displayState = this->m_gameObject->m_state;
-    *reinterpret_cast<uint64_t*>(&this->m_passenger.m_facing) = create.m_packedRotation;
+    *reinterpret_cast<uint64_t*>(&this->m_passenger.m_facing) = create.packedRotation;
     this->m_passenger.m_passengerFlags |= CPassenger::PASSENGER_QUATERNION_FACING;
 
     ClntObjMgrHideObject(this->m_obj->m_guid);
 
-    if (create.m_updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_TRANSPORT) {
-        this->m_transportTimeOffset = create.m_transportTime - time;
+    if (create.updateFlags & OBJECT_UPDATE_FLAGS::UPDATEFLAG_TRANSPORT) {
+        this->m_transportTimeOffset = create.transportTime - time;
     }
 
     switch (this->m_gameObject->m_typeID) {
@@ -2028,7 +2028,7 @@ CGGameObject_C::CGGameObject_C(uint32_t time, const CClientObjCreate& create) : 
 // VERIFY: cd300a2b auto
 // OFFSET: 0x00712F30
 void CGGameObject_C::PostInit(uint32_t time, const CClientObjCreate& create, bool reenable) {
-    this->m_passenger.PostInit(create.m_move.m_status.m_position);
+    this->m_passenger.PostInit(create.move.status.position);
     this->CGObject_C::PostInit(time, create, reenable);
 
     CM2Model* model = this->m_worldModel;
@@ -3177,9 +3177,9 @@ bool CGGameObject_C_TypeBase::CanUse() const {
                 return false;
             }
 
-            bool ffa = (creator->m_unit->m_pvpFlags & UNIT_PVP_FLAG_FFA) && (!CGPartyInfo::InParty() || (!CGPartyInfo::IsMember(creator->m_obj->m_guid) && !IsGuidInMyRaid(creator->m_obj->m_guid)));
+            bool ffa = (creator->m_unit->pvpFlags & UNIT_PVP_FLAG_FFA) && (!CGPartyInfo::InParty() || (!CGPartyInfo::IsMember(creator->m_obj->m_guid) && !IsGuidInMyRaid(creator->m_obj->m_guid)));
 
-            if (!(creator->m_unit->m_pvpFlags & UNIT_PVP_FLAG_PVP) && !creator->IsDuelingWith(player) && !ffa) {
+            if (!(creator->m_unit->pvpFlags & UNIT_PVP_FLAG_PVP) && !creator->IsDuelingWith(player) && !ffa) {
                 return false;
             }
         }
@@ -4087,7 +4087,7 @@ bool CGGameObject_C_TypeBase::CanUseNow(GAME_ERROR_TYPE* error, float* distance,
         return false;
     }
 
-    if (player->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) {
+    if (player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) {
         if (error) {
             int32_t mechanic;
             Spell_C_CancelsStun(player, nullptr, &mechanic);
@@ -4125,7 +4125,7 @@ bool CGGameObject_C_TypeBase::CanUseNow(GAME_ERROR_TYPE* error, float* distance,
         }
     }
 
-    if ((player->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT) && !this->m_owner->IsUsableInCombat()) {
+    if ((player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT) && !this->m_owner->IsUsableInCombat()) {
         if (error) {
             *error = static_cast<GAME_ERROR_TYPE>(ERR_NOT_IN_COMBAT);
         }
@@ -4133,7 +4133,7 @@ bool CGGameObject_C_TypeBase::CanUseNow(GAME_ERROR_TYPE* error, float* distance,
         return false;
     }
 
-    if ((player->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IMMUNE) && !this->m_owner->IsUsableWhileImmune()) {
+    if ((player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IMMUNE) && !this->m_owner->IsUsableWhileImmune()) {
         if (error) {
             *error = static_cast<GAME_ERROR_TYPE>(ERR_USE_CANT_IMMUNE);
         }
@@ -4322,7 +4322,7 @@ bool CGGameObject_C_Type_MeetingStone::Use() {
         return false;
     }
 
-    if (!this->CheckUseRange(player->m_unit->m_unitFieldLevel)) {
+    if (!this->CheckUseRange(player->m_unit->unitFieldLevel)) {
         CGGameUI::DisplayError(ERR_MEETING_STONE_INVALID_LEVEL);
         return false;
     }
@@ -4336,7 +4336,7 @@ bool CGGameObject_C_Type_MeetingStone::Use() {
     CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGGameUI::m_lockedTarget, TYPE_UNIT, __FILE__, __LINE__));
 
     if (target) {
-        level = target->m_unit->m_unitFieldLevel;
+        level = target->m_unit->unitFieldLevel;
     } else {
         WOWGUID guid = CGGameUI::m_lockedTarget;
         CGPartyMemberState* stats = CGPartyInfo::GetRemoteStats(guid);

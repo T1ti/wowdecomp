@@ -1858,7 +1858,7 @@ static int32_t Script_SetTrainerService(lua_State* L) {
 
     SpellRec spell;
 
-    if (!g_spellDB.GetRecord(service->m_spellID, &spell)) {
+    if (!g_spellDB.GetRecord(service->spellID, &spell)) {
         luaL_error(L, "Invalid trainer service in SetTrainerService(index)");
     }
 
@@ -1902,7 +1902,7 @@ static int32_t Script_SetTradeSkillItem(lua_State* L) {
 
     SpellRec spell;
 
-    if (!g_spellDB.GetRecord(skill->m_spellId, &spell)) {
+    if (!g_spellDB.GetRecord(skill->spellID, &spell)) {
         luaL_error(L, "Invalid trade skill item in SetTradeSkillItem(index [,reagent])");
     }
 
@@ -1924,7 +1924,7 @@ static int32_t Script_SetTradeSkillItem(lua_State* L) {
         tooltip->m_itemLinkInfo.Clear();
         tooltip->m_itemLinkInfo.m_stackCount = spell.m_reagentCount[i];
         WOWGUID requester;
-        requester.m_guid = static_cast<uint64_t>(static_cast<int64_t>(skill->m_spellId)) | WOWGUID_SPELL_QUERY_TAG;
+        requester.m_guid = static_cast<uint64_t>(static_cast<int64_t>(skill->spellID)) | WOWGUID_SPELL_QUERY_TAG;
         WOWGUID itemGuid = WOWGUID();
         tooltip->SetItem(spell.m_reagent[i], &requester, &itemGuid, 0, 0, 1, 0, WOWGUID(), 0, nullptr, 0, nullptr, 0, 0, 0);
         return 0;
@@ -1943,13 +1943,13 @@ static int32_t Script_SetTradeSkillItem(lua_State* L) {
         }
 
         WOWGUID requester;
-        requester.m_guid = static_cast<uint64_t>(static_cast<int64_t>(skill->m_spellId)) | WOWGUID_SPELL_QUERY_TAG;
+        requester.m_guid = static_cast<uint64_t>(static_cast<int64_t>(skill->spellID)) | WOWGUID_SPELL_QUERY_TAG;
         WOWGUID itemGuid = WOWGUID();
         tooltip->SetItem(spell.m_effectItemType[0], &requester, &itemGuid, 0, 0, 1, 0, WOWGUID(), 0, nullptr, 0, nullptr, 0, 0, 0);
         return 0;
     }
 
-    tooltip->SetSpell(skill->m_spellId, 0, 0, 0, 0, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
+    tooltip->SetSpell(skill->spellID, 0, 0, 0, 0, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
     return 0;
 }
 

@@ -311,7 +311,7 @@ void CGReputationInfo::SetAtWar(int32_t faction, bool atWar) {
         return;
     }
 
-    if (!atWar && player && (player->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT)) {
+    if (!atWar && player && (player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT)) {
         CGGameUI::DisplayError(ERR_NOT_IN_COMBAT);
         return;
     }
@@ -364,8 +364,8 @@ static bool FactionHasReputationForPlayer(const FactionRec* faction) {
         return false;
     }
 
-    uint8_t classId = player->m_unit->m_classID;
-    uint8_t race = player->m_unit->m_raceID;
+    uint8_t classId = player->m_unit->classId;
+    uint8_t race = player->m_unit->raceID;
 
     for (uint32_t i = 0; i < NUM_FACTION_REPUTATION_ENTRIES; i++) {
         int32_t raceMask = faction->m_reputationRaceMask[i];
@@ -711,8 +711,8 @@ void CGReputationInfo::EnterWorld() {
     }
 
     CGReputationInfo::m_factions.InternalClear(0);
-    uint8_t race = player->m_unit->m_raceID;
-    uint8_t classId = player->m_unit->m_classID;
+    uint8_t race = player->m_unit->raceID;
+    uint8_t classId = player->m_unit->classId;
     CGReputationInfo::m_collapsedHeaders = 0xFFFFFFFF;
     CGReputationInfo::m_numFactions = 0;
     CGReputationInfo::m_numShownFactions = 0;
@@ -1002,7 +1002,7 @@ int32_t CGReputationInfo::Packet_SMSG_SET_FACTION_STANDING(void* param, NETMESSA
         effect->Release();
     }
 
-    if (player && static_cast<int32_t>(player->m_unit->m_unitFieldLevel) >= 10) {
+    if (player && static_cast<int32_t>(player->m_unit->unitFieldLevel) >= 10) {
         CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_REPUTATION);
     }
 

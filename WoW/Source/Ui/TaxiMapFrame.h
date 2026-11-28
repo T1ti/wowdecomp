@@ -32,8 +32,8 @@ struct TAXIPATHNODESCLIENT : public TSHashObject<TAXIPATHNODESCLIENT, HASHKEY_NO
 };
 
 struct TAXILINE {
-    /* 0000 */ TaxiNodesRec* m_src;
-    /* 0004 */ TaxiNodesRec* m_dest;
+    /* 0000 */ TaxiNodesRec* src;
+    /* 0004 */ TaxiNodesRec* dest;
 };
 
 struct TAXIROUTELINE {

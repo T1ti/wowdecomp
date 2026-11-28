@@ -260,19 +260,19 @@ static DebugPathLast* FindDebugPathLast(const WOWGUID& guid) {
 
 // Builds the kept path of the unit's spline when it is a new one.
 static void RememberDebugPath(const WOWGUID& guid, CMoveSpline* spline, const WOWGUID& transportGuid) {
-    C3Spline_CatmullRom& path = spline->m_spline;
+    C3Spline_CatmullRom& path = spline->spline;
     DebugPathLast* last = FindDebugPathLast(guid);
 
     if (!last) {
         last = &s_debugPathLast[s_debugPathLastNext];
         s_debugPathLastNext = (s_debugPathLastNext + 1) % DEBUG_PATH_CURVES;
         last->m_guid = guid;
-    } else if (last->m_splineId == spline->m_id && last->m_pointCount == path.pointCount) {
+    } else if (last->m_splineId == spline->id && last->m_pointCount == path.pointCount) {
         return;
     }
 
     uint32_t count = path.pointCount;
-    last->m_splineId = spline->m_id;
+    last->m_splineId = spline->id;
     last->m_pointCount = count;
     last->m_transportGuid = transportGuid;
     last->m_circles.SetCount(0);
@@ -462,12 +462,12 @@ static void RenderDebugShipPath(const WOWGUID& transportGuid) {
 }
 
 static const TSGrowableArray<C3Vector>& SampleDebugPathCurve(const WOWGUID& guid, CMoveSpline* spline) {
-    C3Spline_CatmullRom& path = spline->m_spline;
+    C3Spline_CatmullRom& path = spline->spline;
 
     for (uint32_t i = 0; i < DEBUG_PATH_CURVES; i++) {
         DebugPathCurve& curve = s_debugPathCurves[i];
 
-        if (curve.m_guid == guid && curve.m_splineId == spline->m_id && curve.m_pointCount == path.pointCount) {
+        if (curve.m_guid == guid && curve.m_splineId == spline->id && curve.m_pointCount == path.pointCount) {
             return curve.m_samples;
         }
     }
@@ -475,7 +475,7 @@ static const TSGrowableArray<C3Vector>& SampleDebugPathCurve(const WOWGUID& guid
     DebugPathCurve& curve = s_debugPathCurves[s_debugPathCurveNext];
     s_debugPathCurveNext = (s_debugPathCurveNext + 1) % DEBUG_PATH_CURVES;
     curve.m_guid = guid;
-    curve.m_splineId = spline->m_id;
+    curve.m_splineId = spline->id;
     curve.m_pointCount = path.pointCount;
     curve.m_samples.SetCount(0);
 
@@ -500,13 +500,13 @@ static const TSGrowableArray<C3Vector>& SampleDebugPathCurve(const WOWGUID& guid
 void CGUnit_C::RenderDebugPathing() {
     const WOWGUID& guid = this->m_obj->m_guid;
     CMoveSpline* spline = this->m_movementData.m_spline;
-    bool moving = spline && !(spline->flags & SPLINEFLAG_DONE) && spline->m_spline.pointCount;
+    bool moving = spline && !(spline->flags & SPLINEFLAG_DONE) && spline->spline.pointCount;
 
     if (moving) {
         RememberDebugPath(guid, spline, this->m_movementData.GetTransportGUID());
     }
 
-    if (!moving || spline->m_spline.GetSplineMode() != MODE_CATMULLROM) {
+    if (!moving || spline->spline.GetSplineMode() != MODE_CATMULLROM) {
         // Ground move, or the unit stopped: the kept path's circles and line.
         DebugPathLast* last = FindDebugPathLast(guid);
 
@@ -548,7 +548,7 @@ void CGUnit_C::RenderDebugPathing() {
         return;
     }
 
-    C3Spline_CatmullRom& path = spline->m_spline;
+    C3Spline_CatmullRom& path = spline->spline;
     uint32_t count = path.pointCount;
     C44Matrix transport;
     bool onTransport = this->m_movementData.GetTransportGUID() && MovementGetTransportMtxSafe(this->m_movementData.GetTransportGUID(), &transport);

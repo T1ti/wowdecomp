@@ -32,11 +32,11 @@ struct BINDINGPREFIX {
 };
 
 struct KEYCOMMAND : public TSHashObject<KEYCOMMAND, HASHKEY_STRI> {
-    /* 0018 */ int32_t m_index;
-    /* 001C */ int32_t m_function;
-    /* 0020 */ int32_t m_runOnUp;
-    /* 0024 */ int32_t m_pressure;
-    /* 0028 */ int32_t m_angle;
+    /* 0018 */ int32_t index;
+    /* 001C */ int32_t function;
+    /* 0020 */ int32_t runOnUp;
+    /* 0024 */ int32_t pressure;
+    /* 0028 */ int32_t angle;
 
     KEYCOMMAND();
     ~KEYCOMMAND();

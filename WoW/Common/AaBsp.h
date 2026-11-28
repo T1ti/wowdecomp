@@ -12,26 +12,26 @@ struct SMOPoly;
 
 class CAaBsp {
     public:
-    /* 0000 */ CAaBspNode* m_rootNode;
-    /* 0004 */ CAaBspNode* m_nodes;
-    /* 0008 */ uint16_t* m_nodeFaceIndices;
-    /* 000C */ uint32_t m_nNodes;
-    /* 0010 */ uint32_t m_nNodeFaceIndices;
-    /* 0014 */ uint16_t* m_faceVertexIndices;
-    /* 0018 */ uint32_t m_nFaceVertexIndices;
-    /* 001C */ C3Vector* m_vertices;
-    /* 0020 */ uint32_t m_nVertices;
-    /* 0024 */ uint32_t m_nodeSize;
-    /* 0028 */ uint32_t m_nodeNext;
-    /* 002C */ uint32_t m_nodeFaceIndicesSize;
-    /* 0030 */ uint32_t m_nodeFaceIndicesNext;
-    /* 0034 */ uint16_t* m_buildFaceIndices;
-    /* 0038 */ uint32_t m_buildFaceIndicesSize;
-    /* 003C */ uint32_t m_buildFaceIndicesNext;
-    /* 0040 */ uint32_t m_treeDepth;
-    /* 0044 */ uint32_t m_avgNodeFaces;
-    /* 0048 */ int32_t m_bFree;
-    /* 004C */ CAaBox m_aaBox;
+    /* 0000 */ CAaBspNode* rootNode;
+    /* 0004 */ CAaBspNode* nodes;
+    /* 0008 */ uint16_t* nodeFaceIndices;
+    /* 000C */ uint32_t nNodes;
+    /* 0010 */ uint32_t nNodeFaceIndices;
+    /* 0014 */ uint16_t* faceVertexIndices;
+    /* 0018 */ uint32_t nFaceVertexIndices;
+    /* 001C */ C3Vector* vertices;
+    /* 0020 */ uint32_t nVertices;
+    /* 0024 */ uint32_t nodeSize;
+    /* 0028 */ uint32_t nodeNext;
+    /* 002C */ uint32_t nodeFaceIndicesSize;
+    /* 0030 */ uint32_t nodeFaceIndicesNext;
+    /* 0034 */ uint16_t* buildFaceIndices;
+    /* 0038 */ uint32_t buildFaceIndicesSize;
+    /* 003C */ uint32_t buildFaceIndicesNext;
+    /* 0040 */ uint32_t treeDepth;
+    /* 0044 */ uint32_t avgNodeFaces;
+    /* 0048 */ int32_t bFree;
+    /* 004C */ CAaBox aaBox;
     /* 0064 */ int32_t unused_0064;
 
     CAaBsp();

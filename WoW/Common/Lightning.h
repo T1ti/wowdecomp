@@ -39,29 +39,29 @@ class CLightning {
     private:
     friend class CLightningManager; // (inferred)
 
-    /* 0000 */ C3Vector m_srcPos;
-    /* 000C */ C3Vector m_dstPos;
-    /* 0018 */ CImVector m_color;
+    /* 0000 */ C3Vector mSrcPos;
+    /* 000C */ C3Vector mDstPos;
+    /* 0018 */ CImVector mColor;
     /* 001C */ const SpellChainEffectsRec* mRec;
-    /* 0020 */ TSFixedArray<LightningJoint> m_joints;
-    /* 002C */ TSFixedArray<C3Vector> m_points;
-    /* 0038 */ TSFixedArray<C3Vector> m_positions;
-    /* 0044 */ TSFixedArray<C2Vector> m_texCoords;
-    /* 0050 */ TSFixedArray<CImVector> m_colors;
-    /* 005C */ TSFixedArray<uint16_t> m_indices;
-    /* 0068 */ CAaBox m_bounds;
-    /* 0080 */ float m_texOffset;
-    /* 0084 */ CTexture* m_texture;
-    /* 0088 */ LightningCoordUpdateData m_coordUpdateData;
-    /* 0090 */ uint32_t m_flags;
-    /* 0094 */ float m_waveAngle;
-    /* 0098 */ float m_waveSpin;
-    /* 009C */ float m_wavePhase;
-    /* 00A0 */ float m_arcAngle;
-    /* 00A4 */ float m_arcSpin;
-    /* 00A8 */ float m_flickerTimer;
-    /* 00AC */ float m_pulsePos;
-    /* 00B0 */ float m_texRandom;
+    /* 0020 */ TSFixedArray<LightningJoint> mJoints;
+    /* 002C */ TSFixedArray<C3Vector> mPoints;
+    /* 0038 */ TSFixedArray<C3Vector> mPositions;
+    /* 0044 */ TSFixedArray<C2Vector> mTexCoords;
+    /* 0050 */ TSFixedArray<CImVector> mColors;
+    /* 005C */ TSFixedArray<uint16_t> mIndices;
+    /* 0068 */ CAaBox mBounds;
+    /* 0080 */ float mTexOffset;
+    /* 0084 */ CTexture* mTexture;
+    /* 0088 */ LightningCoordUpdateData mCoordUpdateData;
+    /* 0090 */ uint32_t mFlags;
+    /* 0094 */ float mWaveAngle;
+    /* 0098 */ float mWaveSpin;
+    /* 009C */ float mWavePhase;
+    /* 00A0 */ float mArcAngle;
+    /* 00A4 */ float mArcSpin;
+    /* 00A8 */ float mFlickerTimer;
+    /* 00AC */ float mPulsePos;
+    /* 00B0 */ float mTexRandom;
 
     CLightning();
     ~CLightning();
@@ -79,7 +79,7 @@ class CLightning {
     void UpdateJointCount(float length, float radius);
 
     public:
-    uint32_t GetFlags() const { return this->m_flags; } // (inferred)
+    uint32_t GetFlags() const { return this->mFlags; } // (inferred)
     void SetDstPos(const C3Vector& pos);
     void SetSrcPos(const C3Vector& pos);
     void SetTexture(CTexture* texture);
@@ -105,7 +105,7 @@ class CLightningManager {
     static constexpr uintptr_t NOTUSEDFLAG = 1;
 
     /* 0000 */ TSGrowableArray<CLightning*> mLiveBolts;
-    /* 0010 */ TSGrowableArray<uint32_t> m_freeList;
+    /* 0010 */ TSGrowableArray<uint32_t> mFreeList;
 
     void SetCoordUpdate(uint32_t boltId, void (*coordUpdate)(void*, uint32_t, C3Vector*, C3Vector*), void* param); // (inferred)
 };

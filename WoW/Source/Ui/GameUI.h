@@ -469,21 +469,21 @@ void SendRequestPetInfo();
 
 class CObjectTrackEvent {
     public:
-    /* 0000 */ WOWGUID m_guid;
-    /* 0008 */ WOWGUID m_prevGuid;
+    /* 0000 */ WOWGUID guid;
+    /* 0008 */ WOWGUID prevGuid;
 };
 
 class CSpriteClickEvent {
     public:
-    /* 0000 */ WOWGUID m_guid;
-    /* 0008 */ MOUSEBUTTON m_button;
+    /* 0000 */ WOWGUID guid;
+    /* 0008 */ MOUSEBUTTON button;
 };
 
 class CTerrainClickEvent {
     public:
-    /* 0000 */ WOWGUID m_guid;
-    /* 0008 */ C3Vector m_point;
-    /* 0014 */ MOUSEBUTTON m_button;
+    /* 0000 */ WOWGUID guid;
+    /* 0008 */ C3Vector point;
+    /* 0014 */ MOUSEBUTTON button;
 };
 
 struct MirrorTimerInfo {

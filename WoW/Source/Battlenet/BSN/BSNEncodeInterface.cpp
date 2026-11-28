@@ -230,7 +230,7 @@ bool BSN::BSNPrimitiveEncoder::GetMemberContext(const EncodeContext* context, co
 
     if (context->m_header == BSN::META_CHOICE) {
         BSN::Protocol::Meta::Choice meta(context->m_protocol, context->m_typeId);
-        uint32_t count = meta.m_count;
+        uint32_t count = meta.count;
 
         if (!count) {
             return false;
@@ -516,7 +516,7 @@ bool BSN::BSNPrimitiveEncoder::SetChoice(EncodeContext* context, const char* typ
     }
 
     BSN::Protocol::Meta::Choice meta(context->m_protocol, context->m_typeId);
-    uint32_t count = meta.m_count;
+    uint32_t count = meta.count;
 
     if (!count) {
         return false;
@@ -702,7 +702,7 @@ int32_t BSN::BSNPrimitiveWalker::Choice(const Protocol::Meta::Choice& meta, cons
 
     uint32_t field = 0;
     uint32_t typeId = 0;
-    uint32_t count = meta.m_count;
+    uint32_t count = meta.count;
 
     if (!count) {
         return BSN::WALK_INVALID;

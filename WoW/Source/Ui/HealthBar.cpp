@@ -25,8 +25,8 @@ static int32_t SimpleHealthUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uin
 
     if (unit) {
         CGSimpleHealthBar* bar = static_cast<CGSimpleHealthBar*>(parameter);
-        bar->SetMinMaxValues(0.0f, static_cast<float>(static_cast<int32_t>(unit->m_unit->m_unitFieldMaxhealth)));
-        bar->SetValue(static_cast<float>(unit->m_unit->m_unitFieldHealth));
+        bar->SetMinMaxValues(0.0f, static_cast<float>(static_cast<int32_t>(unit->m_unit->unitFieldMaxhealth)));
+        bar->SetValue(static_cast<float>(unit->m_unit->unitFieldHealth));
     }
 
     return 1;
@@ -84,8 +84,8 @@ void CGSimpleHealthBar::InstallMirrorHandlers() {
         return;
     }
 
-    ClntObjMgrSetObjMirrorHandler(this->m_guid, ID_UNIT, offsetof(CGUnitData, m_unitFieldHealth), sizeof(uint32_t), SimpleHealthUpdateHandler, this, HANDLER_PRIORITY_NORMAL, 0);
-    ClntObjMgrSetObjMirrorHandler(this->m_guid, ID_UNIT, offsetof(CGUnitData, m_unitFieldMaxhealth), sizeof(uint32_t), SimpleHealthUpdateHandler, this, HANDLER_PRIORITY_NORMAL, 0);
+    ClntObjMgrSetObjMirrorHandler(this->m_guid, ID_UNIT, offsetof(CGUnitData, unitFieldHealth), sizeof(uint32_t), SimpleHealthUpdateHandler, this, HANDLER_PRIORITY_NORMAL, 0);
+    ClntObjMgrSetObjMirrorHandler(this->m_guid, ID_UNIT, offsetof(CGUnitData, unitFieldMaxhealth), sizeof(uint32_t), SimpleHealthUpdateHandler, this, HANDLER_PRIORITY_NORMAL, 0);
 }
 
 // VERIFY: 2cae92df auto
@@ -95,8 +95,8 @@ void CGSimpleHealthBar::RemoveMirrorHandlers() {
         return;
     }
 
-    ClntObjMgrUnsetObjMirrorHandler(this->m_guid, ID_UNIT, offsetof(CGUnitData, m_unitFieldHealth), SimpleHealthUpdateHandler, this);
-    ClntObjMgrUnsetObjMirrorHandler(this->m_guid, ID_UNIT, offsetof(CGUnitData, m_unitFieldMaxhealth), SimpleHealthUpdateHandler, this);
+    ClntObjMgrUnsetObjMirrorHandler(this->m_guid, ID_UNIT, offsetof(CGUnitData, unitFieldHealth), SimpleHealthUpdateHandler, this);
+    ClntObjMgrUnsetObjMirrorHandler(this->m_guid, ID_UNIT, offsetof(CGUnitData, unitFieldMaxhealth), SimpleHealthUpdateHandler, this);
 }
 
 // VERIFY: d35be450 auto
@@ -113,6 +113,6 @@ void CGSimpleHealthBar::SetUnit(CGUnit_C* unit) {
 
     this->m_guid = unit->m_obj->m_guid;
     this->InstallMirrorHandlers();
-    this->SetMinMaxValues(0.0f, static_cast<float>(static_cast<int32_t>(unit->m_unit->m_unitFieldMaxhealth)));
-    this->SetValue(static_cast<float>(unit->m_unit->m_unitFieldHealth));
+    this->SetMinMaxValues(0.0f, static_cast<float>(static_cast<int32_t>(unit->m_unit->unitFieldMaxhealth)));
+    this->SetValue(static_cast<float>(unit->m_unit->unitFieldHealth));
 }

@@ -621,8 +621,8 @@ static int32_t HealthUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t 
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit) {
-        statusbar->SetMinMaxValues(0.0f, static_cast<float>(static_cast<int32_t>(unit->m_unit->m_unitFieldMaxhealth)));
-        statusbar->SetValue(static_cast<float>(unit->m_unit->m_unitFieldHealth));
+        statusbar->SetMinMaxValues(0.0f, static_cast<float>(static_cast<int32_t>(unit->m_unit->unitFieldMaxhealth)));
+        statusbar->SetValue(static_cast<float>(unit->m_unit->unitFieldHealth));
     }
 
     return 1;
@@ -993,7 +993,7 @@ void CGTooltip::OnLayerUpdate(float elapsedSec) {
 void CGTooltip::ClearTooltip() {
     if (this->m_healthGuid != WOWGUID()) {
         if (this->m_unitGuid != WOWGUID()) {
-            ClntObjMgrUnsetObjMirrorHandler(this->m_healthGuid, ID_UNIT, offsetof(CGUnitData, m_unitFieldHealth), HealthUpdateHandler, this->m_statusBar);
+            ClntObjMgrUnsetObjMirrorHandler(this->m_healthGuid, ID_UNIT, offsetof(CGUnitData, unitFieldHealth), HealthUpdateHandler, this->m_statusBar);
         } else {
             ClntObjMgrUnsetObjMirrorHandler(this->m_healthGuid, ID_GAMEOBJECT, offsetof(CGGameObjectData, m_animProgress), ObjHealthUpdateHandler, this->m_statusBar);
         }
@@ -1250,7 +1250,7 @@ int32_t CGTooltip::GetScriptMetaTable() {
 CGTooltip::~CGTooltip() {
     if (this->m_healthGuid != WOWGUID() && ClntObjMgrGetCurrent()) {
         if (this->m_unitGuid != WOWGUID()) {
-            ClntObjMgrUnsetObjMirrorHandler(this->m_healthGuid, ID_UNIT, offsetof(CGUnitData, m_unitFieldHealth), HealthUpdateHandler, this->m_statusBar);
+            ClntObjMgrUnsetObjMirrorHandler(this->m_healthGuid, ID_UNIT, offsetof(CGUnitData, unitFieldHealth), HealthUpdateHandler, this->m_statusBar);
         } else {
             ClntObjMgrUnsetObjMirrorHandler(this->m_healthGuid, ID_GAMEOBJECT, offsetof(CGGameObjectData, m_animProgress), ObjHealthUpdateHandler, this->m_statusBar);
         }
@@ -1361,7 +1361,7 @@ void CGItemStatsSummary::AccumulateDpsStat(const ItemStats_C* stats) {
     this->m_dps = offAverage / (TIME_SECONDS_PER_MILLISECOND_FLOAT * stats->m_delay) + this->m_dps;
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && player->m_unit->m_classID == CLASS_DRUID) {
+    if (player && player->m_unit->classId == CLASS_DRUID) {
         this->m_stats[STAT_SUMMARY_FERAL_ATTACK_POWER] += this->m_stats[STAT_SUMMARY_MELEE_ATTACK_POWER] + GetFeralAttackPower(stats, mainAverage + offAverage);
     }
 }
@@ -1438,7 +1438,7 @@ void CGItemStatsSummary::FillOutScalingItem(const ItemStats_C* stats, int32_t le
         float damage = total * stats->m_delay * 0.0005f;
         CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-        if (player && player->m_unit->m_classID == CLASS_DRUID) {
+        if (player && player->m_unit->classId == CLASS_DRUID) {
             this->m_stats[STAT_SUMMARY_FERAL_ATTACK_POWER] += this->m_stats[STAT_SUMMARY_MELEE_ATTACK_POWER] + GetFeralAttackPower(stats, damage);
         }
     } else {
@@ -1578,7 +1578,7 @@ void CGTooltip::GetSummonedByString(CGUnit_C* unit, char* buffer, uint32_t size)
     char token[1024];
     SpellRec spell;
 
-    if (g_spellDB.GetRecord(unit->m_unit->m_unitCreatedBySpell, &spell)) {
+    if (g_spellDB.GetRecord(unit->m_unit->unitCreatedBySpell, &spell)) {
         for (uint32_t i = 0; i < sizeof(spell.m_effect) / sizeof(spell.m_effect[0]); i++) {
             if (spell.m_effect[i] != SPELL_EFFECT_SUMMON) {
                 continue;
@@ -1876,12 +1876,12 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
     if (this->m_statusBar && showHealth) {
         this->m_healthGuid = healthGuid ? healthGuid : this->m_unitGuid;
         CGUnit_C* healthUnit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_healthGuid, TYPE_UNIT, __FILE__, __LINE__));
-        ClntObjMgrSetObjMirrorHandler(this->m_healthGuid, ID_UNIT, offsetof(CGUnitData, m_unitFieldHealth), sizeof(int32_t), HealthUpdateHandler, this->m_statusBar, HANDLER_PRIORITY_NORMAL, 0);
+        ClntObjMgrSetObjMirrorHandler(this->m_healthGuid, ID_UNIT, offsetof(CGUnitData, unitFieldHealth), sizeof(int32_t), HealthUpdateHandler, this->m_statusBar, HANDLER_PRIORITY_NORMAL, 0);
 
         float maxHealth;
 
         if (healthUnit) {
-            maxHealth = static_cast<float>(healthUnit->m_unit->m_unitFieldMaxhealth);
+            maxHealth = static_cast<float>(healthUnit->m_unit->unitFieldMaxhealth);
         } else if (state) {
             maxHealth = static_cast<float>(state->m_maxHealth);
         } else {
@@ -1893,7 +1893,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
         float health;
 
         if (healthUnit) {
-            health = (healthUnit->m_unit->m_unitDynamicFlags & UNIT_DYNAMIC_FLAGS::UNIT_DYNFLAG_DEAD) ? 0.0f : static_cast<float>(healthUnit->m_unit->m_unitFieldHealth);
+            health = (healthUnit->m_unit->unitDynamicFlags & UNIT_DYNAMIC_FLAGS::UNIT_DYNFLAG_DEAD) ? 0.0f : static_cast<float>(healthUnit->m_unit->unitFieldHealth);
         } else if (state) {
             health = static_cast<float>(state->m_health);
         } else {
@@ -1920,7 +1920,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
         this->AddLine(title, nullptr, titleColor, titleColor, 0);
 
         if (unit->m_obj->m_type & TYPE_PLAYER) {
-            uint32_t guildId = static_cast<CGPlayer_C*>(unit)->m_player->m_playerGuildid;
+            uint32_t guildId = static_cast<CGPlayer_C*>(unit)->m_player->playerGuildid;
 
             if (guildId) {
                 WOWGUID requester = unit->m_obj->m_guid;
@@ -1951,7 +1951,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
     if (colorblind && colorblind->m_intValue && (player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__))) != nullptr) {
         if (unit) {
             line[0] = 0;
-            FRAMESCRIPT_GENDER gender = player->m_unit->m_sex == UNITSEX_FEMALE ? GENDER_FEMALE : GENDER_MALE;
+            FRAMESCRIPT_GENDER gender = player->m_unit->sex == UNITSEX_FEMALE ? GENDER_FEMALE : GENDER_MALE;
             SStrPrintf(line, sizeof(line), "FACTION_STANDING_LABEL%d", unit->UnitReaction(player) + 1);
             this->AddLine(FrameScript_GetText(line, 0, gender), nullptr, textColor, textColor, 0);
         }
@@ -1988,8 +1988,8 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
     BOOL showLevel = 1;
 
     if (unit) {
-        dead = unit->m_unit->m_unitFieldHealth <= 0 || (unit->m_unit->m_unitDynamicFlags & UNIT_DYNAMIC_FLAGS::UNIT_DYNFLAG_DEAD);
-        unitLevel = unit->m_unit->m_unitFieldLevel;
+        dead = unit->m_unit->unitFieldHealth <= 0 || (unit->m_unit->unitDynamicFlags & UNIT_DYNAMIC_FLAGS::UNIT_DYNFLAG_DEAD);
+        unitLevel = unit->m_unit->unitFieldLevel;
 
         if (unit->GetCreatureType() != CREATURE_TYPE_NOT_SPECIFIED) {
             if (activePlayer) {
@@ -2000,7 +2000,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
         }
 
         if (unit->GetCreatureType() == CREATURE_TYPE_NOT_SPECIFIED || activePlayer) {
-            if (activePlayer && unit->IsHatedTowards(activePlayer) && static_cast<int32_t>(activePlayer->m_unit->m_unitFieldLevel) <= unitLevel - 10) {
+            if (activePlayer && unit->IsHatedTowards(activePlayer) && static_cast<int32_t>(activePlayer->m_unit->unitFieldLevel) <= unitLevel - 10) {
                 showLevel = 0;
             }
         }
@@ -2024,7 +2024,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
     if (showLevel && unitLevel > 0) {
         int32_t displayLevel = unitLevel;
 
-        if (activePlayer && ((activePlayer->m_player->inebriation) || activePlayer->m_player->m_playerFakeInebriation) && unit && activePlayer->CanAttack(unit)) {
+        if (activePlayer && ((activePlayer->m_player->inebriation) || activePlayer->m_player->playerFakeInebriation) && unit && activePlayer->CanAttack(unit)) {
             displayLevel = unitLevel - RoundToInt64(activePlayer->GetDrunknessTurnValue() * 5.0f);
 
             if (displayLevel < 1) {
@@ -2111,7 +2111,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
     }
 
     if (activePlayer && unit && unit->ShowFactionTooltip()) {
-        FactionTemplateRec* factionTemplate = g_factionTemplateDB.GetRecord(unit->m_unit->m_unitFieldFactiontemplate);
+        FactionTemplateRec* factionTemplate = g_factionTemplateDB.GetRecord(unit->m_unit->unitFieldFactiontemplate);
         FactionRec* faction = factionTemplate ? g_factionDB.GetRecord(factionTemplate->m_faction) : nullptr;
 
         if (faction && faction->m_reputationIndex >= 0) {
@@ -2119,7 +2119,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
                 uint32_t raceMask = faction->m_reputationRaceMask[i];
                 uint32_t classMask = faction->m_reputationClassMask[i];
 
-                if ((!raceMask || ((1 << (activePlayer->m_unit->m_raceID - 1)) & raceMask)) && (raceMask || classMask) && (!classMask || ((1 << (activePlayer->m_unit->m_classID - 1)) & classMask))) {
+                if ((!raceMask || ((1 << (activePlayer->m_unit->raceID - 1)) & raceMask)) && (raceMask || classMask) && (!classMask || ((1 << (activePlayer->m_unit->classId - 1)) & classMask))) {
                     if (!(faction->m_reputationFlags[i] & FACTION_FLAG_HIDDEN)) {
                         this->AddLine(faction->m_name, nullptr, textColor, textColor, 0);
                     }
@@ -2131,19 +2131,19 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
     }
 
     if (unit) {
-        if (((unit->m_obj->m_type & TYPE_PLAYER) && (static_cast<CGPlayer_C*>(unit)->m_player->m_playerFlags & PLAYER_FLAGS::PLAYER_FLAG_CONTESTED_PVP)) || (unit->m_unit->m_pvpFlags & UNIT_PVP_FLAG_PVP)) {
+        if (((unit->m_obj->m_type & TYPE_PLAYER) && (static_cast<CGPlayer_C*>(unit)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_CONTESTED_PVP)) || (unit->m_unit->pvpFlags & UNIT_PVP_FLAG_PVP)) {
             this->AddLine(FrameScript_GetText("PVP_ENABLED", -1, GENDER_NOT_APPLICABLE), nullptr, textColor, textColor, 0);
         }
 
-        if (unit->m_unit->m_unitFieldHealth <= 0 && (unit->m_obj->m_type & TYPE_PLAYER) && activePlayer && activePlayer->CanAssist(unit, false)) {
+        if (unit->m_unit->unitFieldHealth <= 0 && (unit->m_obj->m_type & TYPE_PLAYER) && activePlayer && activePlayer->CanAssist(unit, false)) {
             this->AddLine(FrameScript_GetText("RESURRECTABLE", -1, GENDER_NOT_APPLICABLE), nullptr, greenColor, greenColor, 0);
         }
 
-        if (unit->m_unit->m_unitDynamicFlags & UNIT_DYNAMIC_FLAGS::UNIT_DYNFLAG_EMPATHY_INFO) {
+        if (unit->m_unit->unitDynamicFlags & UNIT_DYNAMIC_FLAGS::UNIT_DYNFLAG_EMPATHY_INFO) {
             this->AddEmpathyText(unit, line, sizeof(line));
         }
 
-        if ((unit->m_unit->m_unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) && !(unit->m_obj->m_type & TYPE_PLAYER)) {
+        if ((unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) && !(unit->m_obj->m_type & TYPE_PLAYER)) {
             this->AddSkinnableText(unit, line, sizeof(line));
         }
     }
@@ -2159,7 +2159,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
     CVar* questTracking = CVar::Lookup("showQuestTrackingTooltips");
 
     if (creature && questTracking && questTracking->m_intValue) {
-        if (!unit || !unit->m_unit->m_unitFieldSummonedby.IsPlayer()) {
+        if (!unit || !unit->m_unit->unitFieldSummonedby.IsPlayer()) {
             uint32_t entry = unit ? unit->m_obj->m_entryID : static_cast<uint32_t>(guid.GetEntry());
             QuestLogLeaderBoardParams params;
             params.m_questCallback = TooltipUnitNameCallback;
@@ -2326,7 +2326,7 @@ const char* CGTooltip::GetQuestDifficultyColorString(int32_t level) {
         return s_questDifficultyColorStrings[2];
     }
 
-    int32_t delta = level - static_cast<int32_t>(player->m_unit->m_unitFieldLevel);
+    int32_t delta = level - static_cast<int32_t>(player->m_unit->unitFieldLevel);
 
     if (delta >= 5) {
         return s_questDifficultyColorStrings[0];
@@ -2391,7 +2391,7 @@ const char* CGTooltip::CreateItemLink(int32_t itemId, uint32_t quality, int32_t 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
     if (player) {
-        level = player->m_unit->m_unitFieldLevel;
+        level = player->m_unit->unitFieldLevel;
     }
 
     if (quality >= sizeof(s_itemQualityColorStrings) / sizeof(s_itemQualityColorStrings[0])) {
@@ -2419,7 +2419,7 @@ const char* CGTooltip::GetItemHyperlinkString(CGItem_C* item) {
 
     for (uint32_t i = 0; i < MAX_NUM_SOCKETS; i++) {
         if (!wrapped && !item->IsPetition()) {
-            gems[i] = item->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + i].m_id;
+            gems[i] = item->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + i].id;
         } else {
             gems[i] = 0;
         }
@@ -2435,7 +2435,7 @@ const char* CGTooltip::GetItemHyperlinkString(CGItem_C* item) {
     } else {
         randomPropertiesId = item->m_item->m_itemFieldRandomPropertiesId;
         seed = item->m_item->m_itemFieldPropertySeed;
-        enchant = item->IsPetition() ? 0 : item->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PERMANENT].m_id;
+        enchant = item->IsPetition() ? 0 : item->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PERMANENT].id;
     }
 
     return CGTooltip::CreateItemLink(item->m_obj->m_entryID, stats ? stats->m_quality : 1, enchant, gems, randomPropertiesId, seed);
@@ -3315,7 +3315,7 @@ int32_t CGTooltip::SetSpell(int32_t spellId, BOOL brief, uint32_t cooldown, BOOL
         SStrPrintf(text, sizeof(text), "\n%s", FrameScript_GetText("TOOLTIP_TALENT_NEXT_RANK", -1, GENDER_NOT_APPLICABLE));
         this->AddLine(text, nullptr, textColor, textColor, 0);
     } else if (tradeSkill) {
-        SkillLineAbilityRec* ability = SpellTableLookupAbility(player->m_unit->m_raceID, player->m_unit->m_classID, spellId);
+        SkillLineAbilityRec* ability = SpellTableLookupAbility(player->m_unit->raceID, player->m_unit->classId, spellId);
 
         if (ability) {
             SkillLineRec* skillLine = g_skillLineDB.GetRecord(ability->m_skillLine);
@@ -3372,7 +3372,7 @@ int32_t CGTooltip::SetSpell(int32_t spellId, BOOL brief, uint32_t cooldown, BOOL
     AddSpellFormLine(this, &spell, caster, brief);
     AddSpellReputationLine(this, &spell, player, brief);
 
-    if (isTradeSkill && caster && static_cast<int32_t>(caster->m_unit->m_unitFieldLevel) < spell.m_baseLevel) {
+    if (isTradeSkill && caster && static_cast<int32_t>(caster->m_unit->unitFieldLevel) < spell.m_baseLevel) {
         SStrCopy(format, FrameScript_GetText("ITEM_MIN_LEVEL", -1, GENDER_NOT_APPLICABLE), sizeof(format));
         SStrPrintf(text, sizeof(text), format, spell.m_baseLevel);
         this->AddLine(text, nullptr, redColor, redColor, 0);
@@ -3934,14 +3934,14 @@ int32_t CGTooltip::GetDisplayedScalingItemLevel(const ItemStats_C* stats, const 
         CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(target, TYPE_UNIT, __FILE__, __LINE__));
 
         if (unit) {
-            level = unit->m_unit->m_unitFieldLevel;
+            level = unit->m_unit->unitFieldLevel;
         }
     }
 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
     if (player && !level) {
-        level = player->m_unit->m_unitFieldLevel;
+        level = player->m_unit->unitFieldLevel;
     }
 
     if (distribution) {
@@ -4266,7 +4266,7 @@ static bool AddItemPetitionLines(CGTooltip* tooltip, CGItem_C* item, const WOWGU
         return true;
     }
 
-    int32_t petitionId = item->IsPetition() ? item->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PETITION].m_id : 0;
+    int32_t petitionId = item->IsPetition() ? item->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PETITION].id : 0;
     CGPetition* petition = g_petitionCache.GetRecord(petitionId, *itemGuid, TooltipItemCallback, tooltip, true);
 
     if (!petition) {
@@ -4617,7 +4617,7 @@ static void AddItemTypeLines(CGTooltip* tooltip, const ItemStats_C* stats, CGPla
 
             if (values && distribution && stats->m_class == ITEM_CLASS::ITEM_CLASS_ARMOR
               && (stats->m_subClass == ITEM_SUBCLASS_ARMOR::ITEM_SUBCLASS_ARMOR_Plate || stats->m_subClass == ITEM_SUBCLASS_ARMOR::ITEM_SUBCLASS_ARMOR_Mail)) {
-                ChrClassesRec* playerClass = g_chrClassesDB.GetRecord(player->m_unit->m_classID);
+                ChrClassesRec* playerClass = g_chrClassesDB.GetRecord(player->m_unit->classId);
 
                 if (playerClass) {
                     if (stats->m_subClass == ITEM_SUBCLASS_ARMOR::ITEM_SUBCLASS_ARMOR_Plate && (playerClass->m_flags & ChrClassesRec::CLASS_FLAGS::CAN_WEAR_PLATE)) {
@@ -4882,7 +4882,7 @@ static int32_t AddItemSocketLines(CGTooltip* tooltip, const ItemStats_C* stats, 
         int32_t enchantId;
 
         if (item) {
-            enchantId = item->IsPetition() ? 0 : item->m_item->m_itemFieldEnchantment[slot].m_id;
+            enchantId = item->IsPetition() ? 0 : item->m_item->m_itemFieldEnchantment[slot].id;
         } else {
             enchantId = tooltip->m_itemLinkInfo.m_enchants[slot];
         }
@@ -4948,7 +4948,7 @@ static int32_t AddItemSocketLines(CGTooltip* tooltip, const ItemStats_C* stats, 
             int32_t prismaticId = 0;
 
             if (item) {
-                prismaticId = item->IsPetition() ? 0 : item->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PRISMATIC].m_id;
+                prismaticId = item->IsPetition() ? 0 : item->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PRISMATIC].id;
             } else if (tooltip->m_itemUseLinkInfo) {
                 prismaticId = tooltip->m_itemLinkInfo.m_enchants[CGItemData::ENCHANTMENT_SLOT::PRISMATIC];
             }
@@ -4958,7 +4958,7 @@ static int32_t AddItemSocketLines(CGTooltip* tooltip, const ItemStats_C* stats, 
             if (prismaticId && prismatic && prismatic->m_requiredSkillID) {
                 int32_t index = player->GetSkillIndex(prismatic->m_requiredSkillID);
                 bool skillOk = index >= 0 && static_cast<int32_t>(player->GetSkillValue(index)) >= prismatic->m_requiredSkillRank;
-                bool levelOk = prismatic->m_minLevel <= static_cast<int32_t>(player->m_unit->m_unitFieldLevel);
+                bool levelOk = prismatic->m_minLevel <= static_cast<int32_t>(player->m_unit->unitFieldLevel);
                 const CImVector& color = skillOk && levelOk ? grayColor : redColor;
                 tooltip->AddLine(FrameScript_GetText("EMPTY_SOCKET_NO_COLOR", -1, GENDER_NOT_APPLICABLE), nullptr, color, color, 0);
                 CAaRect coords = { 0.0f, 0.0f, 1.0f, 1.0f };
@@ -5007,7 +5007,7 @@ static int32_t AddItemSocketLines(CGTooltip* tooltip, const ItemStats_C* stats, 
             *useSpell = enchant->m_effectArg[0];
 
             if (item) {
-                *useCharges = item->IsPetition() ? 0 : item->m_item->m_itemFieldEnchantment[slot].m_charges;
+                *useCharges = item->IsPetition() ? 0 : item->m_item->m_itemFieldEnchantment[slot].charges;
             } else {
                 *useCharges = tooltip->m_itemLinkInfo.m_enchantCharges[slot];
             }
@@ -5042,13 +5042,13 @@ static int32_t AddItemSocketLines(CGTooltip* tooltip, const ItemStats_C* stats, 
         }
 
         if (!item || !item->IsPetition()) {
-            int32_t hasCharges = item ? item->m_item->m_itemFieldEnchantment[slot].m_charges : tooltip->m_itemLinkInfo.m_enchantCharges[slot];
+            int32_t hasCharges = item ? item->m_item->m_itemFieldEnchantment[slot].charges : tooltip->m_itemLinkInfo.m_enchantCharges[slot];
 
             if (hasCharges) {
                 int32_t count;
 
                 if (item) {
-                    count = item->IsPetition() ? 0 : item->m_item->m_itemFieldEnchantment[slot].m_charges;
+                    count = item->IsPetition() ? 0 : item->m_item->m_itemFieldEnchantment[slot].charges;
                 } else {
                     count = tooltip->m_itemLinkInfo.m_enchantCharges[slot];
                 }
@@ -5075,7 +5075,7 @@ static int32_t AddItemSocketLines(CGTooltip* tooltip, const ItemStats_C* stats, 
             }
         }
 
-        if (enchant->m_minLevel > static_cast<int32_t>(player->m_unit->m_unitFieldLevel)) {
+        if (enchant->m_minLevel > static_cast<int32_t>(player->m_unit->unitFieldLevel)) {
             levelOk = false;
         }
 
@@ -5084,7 +5084,7 @@ static int32_t AddItemSocketLines(CGTooltip* tooltip, const ItemStats_C* stats, 
         bool prismaticEmpty;
 
         if (item) {
-            prismaticEmpty = item->IsPetition() || !item->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PRISMATIC].m_id;
+            prismaticEmpty = item->IsPetition() || !item->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PRISMATIC].id;
         } else {
             prismaticEmpty = !tooltip->m_itemLinkInfo.m_enchants[CGItemData::ENCHANTMENT_SLOT::PRISMATIC];
         }
@@ -5102,7 +5102,7 @@ static int32_t AddItemSocketLines(CGTooltip* tooltip, const ItemStats_C* stats, 
         } else if (!stats->m_socketColor[socket] || !prismaticEmpty) {
             if (item) {
                 if (!item->IsPetition()) {
-                    socketEnchantId = item->m_item->m_itemFieldEnchantment[slot].m_id;
+                    socketEnchantId = item->m_item->m_itemFieldEnchantment[slot].id;
                 }
             } else if (tooltip->m_itemUseLinkInfo) {
                 socketEnchantId = tooltip->m_itemLinkInfo.m_enchants[slot];
@@ -5114,7 +5114,7 @@ static int32_t AddItemSocketLines(CGTooltip* tooltip, const ItemStats_C* stats, 
                 if (socketEnchant && socketEnchant->m_requiredSkillID) {
                     int32_t index = player->GetSkillIndex(socketEnchant->m_requiredSkillID);
 
-                    if (index < 0 || static_cast<int32_t>(player->GetSkillValue(index)) < socketEnchant->m_requiredSkillRank || enchant->m_minLevel > static_cast<int32_t>(player->m_unit->m_unitFieldLevel)) {
+                    if (index < 0 || static_cast<int32_t>(player->GetSkillValue(index)) < socketEnchant->m_requiredSkillRank || enchant->m_minLevel > static_cast<int32_t>(player->m_unit->unitFieldLevel)) {
                         socketOk = false;
                     }
                 }
@@ -5431,7 +5431,7 @@ static void AddItemRaceClassLines(CGTooltip* tooltip, const ItemStats_C* stats, 
                     SStrPack(list, race->m_name, sizeof(list));
                     first = 0;
 
-                    if (player->m_unit->m_raceID == race->m_id) {
+                    if (player->m_unit->raceID == race->m_id) {
                         allowed = 1;
                     }
                 }
@@ -5461,7 +5461,7 @@ static void AddItemRaceClassLines(CGTooltip* tooltip, const ItemStats_C* stats, 
                     SStrPack(list, playerClass->m_name, sizeof(list));
                     first = 0;
 
-                    if (player->m_unit->m_classID == playerClass->m_id) {
+                    if (player->m_unit->classId == playerClass->m_id) {
                         allowed = 1;
                     }
                 }
@@ -5484,7 +5484,7 @@ static void AddItemRaceClassLines(CGTooltip* tooltip, const ItemStats_C* stats, 
         if (!(race->m_flags & ChrRacesRec::RACE_FLAGS::NON_PLAYABLE) && race->m_name && ((1 << (race->m_id - 1)) & stats->m_allowableRace)) {
             SStrPrintf(text, sizeof(text), "%s ", race->m_name);
 
-            if (player->m_unit->m_raceID != race->m_id) {
+            if (player->m_unit->raceID != race->m_id) {
                 allowed = 0;
             }
 
@@ -5498,7 +5498,7 @@ static void AddItemRaceClassLines(CGTooltip* tooltip, const ItemStats_C* stats, 
         if (playerClass && playerClass->m_name && ((1 << (playerClass->m_id - 1)) & stats->m_allowableClass)) {
             SStrPack(text, playerClass->m_name, sizeof(text));
 
-            if (player->m_unit->m_classID != playerClass->m_id) {
+            if (player->m_unit->classId != playerClass->m_id) {
                 allowed = 0;
             }
 
@@ -5526,13 +5526,13 @@ static void AddItemLevelLines(CGTooltip* tooltip, const ItemStats_C* stats, CGPl
     if (distribution) {
         SStrCopy(format, FrameScript_GetText("ITEM_LEVEL_RANGE_CURRENT", -1, GENDER_NOT_APPLICABLE), sizeof(format));
         SStrPrintf(text, sizeof(text), format, requiredLevel <= 0 ? 1 : requiredLevel, distribution->m_maxlevel, displayedLevel);
-        int32_t level = player->m_unit->m_unitFieldLevel;
+        int32_t level = player->m_unit->unitFieldLevel;
         const CImVector& color = level < requiredLevel || level > distribution->m_maxlevel ? redColor : textColor;
         tooltip->AddLine(text, nullptr, color, color, 0);
     } else if (requiredLevel > 1) {
         SStrCopy(format, FrameScript_GetText("ITEM_MIN_LEVEL", -1, GENDER_NOT_APPLICABLE), sizeof(format));
         SStrPrintf(text, sizeof(text), format, requiredLevel);
-        const CImVector& color = requiredLevel <= static_cast<int32_t>(player->m_unit->m_unitFieldLevel) ? textColor : redColor;
+        const CImVector& color = requiredLevel <= static_cast<int32_t>(player->m_unit->unitFieldLevel) ? textColor : redColor;
         tooltip->AddLine(text, nullptr, color, color, 0);
     }
 
@@ -5603,7 +5603,7 @@ static void AddItemRequirementLines(CGTooltip* tooltip, const ItemStats_C* stats
 
         if (spell.m_implicitTargetA[0] == SPELL_IMPLICIT_TARGET::TARGET_UNIT_PET || spell.m_implicitTargetB[0] == SPELL_IMPLICIT_TARGET::TARGET_UNIT_PET) {
             CGUnitData* unit = player->m_unit;
-            learner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(unit->m_unitFieldCharm ? unit->m_unitFieldCharm : unit->m_unitFieldSummon, TYPE_UNIT, __FILE__, __LINE__));
+            learner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(unit->unitFieldCharm ? unit->unitFieldCharm : unit->unitFieldSummon, TYPE_UNIT, __FILE__, __LINE__));
         } else {
             learner = player;
         }
@@ -5784,7 +5784,7 @@ static void AddItemSpellStatLines(CGTooltip* tooltip, const ItemStats_C* stats, 
     char bonus[4096];
     char text[4096];
 
-    if (player->m_unit->m_classID == CLASS_DRUID) {
+    if (player->m_unit->classId == CLASS_DRUID) {
         int32_t attackPower = GetFeralAttackPower(stats, averageDamage);
 
         if (attackPower > 0) {
@@ -6229,7 +6229,7 @@ static void AddItemUseEnchantLine(CGTooltip* tooltip, CGPlayer_C* player, int32_
         }
     }
 
-    if (onUseEnchantRec->m_minLevel > static_cast<int32_t>(player->m_unit->m_unitFieldLevel)) {
+    if (onUseEnchantRec->m_minLevel > static_cast<int32_t>(player->m_unit->unitFieldLevel)) {
         levelOk = false;
     }
 
@@ -6353,7 +6353,7 @@ static void AddItemDisenchantLine(CGTooltip* tooltip, const ItemStats_C* stats, 
     const CImVector& redColor = *reinterpret_cast<const CImVector*>(&s_tooltipRedColor);
     const CImVector& disenchantColor = *reinterpret_cast<const CImVector*>(&s_tooltipDisenchantColor);
     char text[4096];
-    SkillLineAbilityRec* ability = SpellTableLookupAbility(player->m_unit->m_raceID, player->m_unit->m_classID, Spell_C_GetTargetingSpell());
+    SkillLineAbilityRec* ability = SpellTableLookupAbility(player->m_unit->raceID, player->m_unit->classId, Spell_C_GetTargetingSpell());
     SkillLineRec* skill = g_skillLineDB.GetRecord(ability ? ability->m_skillLine : -1);
     SpellRec spell;
 
@@ -7445,8 +7445,8 @@ void TooltipAchievementCallback(int32_t id, const WOWGUID& guid, void* param, bo
 // OFFSET: 0x00620950
 void CGTooltip::AddEmpathyText(CGUnit_C* unit, char* buffer, uint32_t size) {
     const CImVector& textColor = *reinterpret_cast<const CImVector*>(&s_tooltipTextColor);
-    int32_t minDamage = static_cast<int32_t>(unit->m_unit->m_unitFieldMindamage);
-    int32_t maxDamage = static_cast<int32_t>(ceil(static_cast<double>(unit->m_unit->m_unitFieldMaxdamage)));
+    int32_t minDamage = static_cast<int32_t>(unit->m_unit->unitFieldMindamage);
+    int32_t maxDamage = static_cast<int32_t>(ceil(static_cast<double>(unit->m_unit->unitFieldMaxdamage)));
 
     if (minDamage == maxDamage) {
         SStrPrintf(buffer, size, FrameScript_GetText("SINGLE_DAMAGE_TEMPLATE", -1, GENDER_NOT_APPLICABLE), minDamage);
@@ -7456,15 +7456,15 @@ void CGTooltip::AddEmpathyText(CGUnit_C* unit, char* buffer, uint32_t size) {
 
     this->AddLine(buffer, nullptr, textColor, textColor, 0);
 
-    int32_t armor = unit->m_unit->m_unitFieldResistances[GetPhysicalDamageClassID()] > 0 ? unit->m_unit->m_unitFieldResistances[GetPhysicalDamageClassID()] : 0;
+    int32_t armor = unit->m_unit->unitFieldResistances[GetPhysicalDamageClassID()] > 0 ? unit->m_unit->unitFieldResistances[GetPhysicalDamageClassID()] : 0;
     SStrPrintf(buffer, size, FrameScript_GetText("ARMOR_TEMPLATE", -1, GENDER_NOT_APPLICABLE), armor);
     this->AddLine(buffer, nullptr, textColor, textColor, 0);
 
-    SStrPrintf(buffer, size, FrameScript_GetText("HP_TEMPLATE", -1, GENDER_NOT_APPLICABLE), unit->m_unit->m_unitFieldHealth);
+    SStrPrintf(buffer, size, FrameScript_GetText("HP_TEMPLATE", -1, GENDER_NOT_APPLICABLE), unit->m_unit->unitFieldHealth);
     this->AddLine(buffer, nullptr, textColor, textColor, 0);
 
     for (int32_t i = 0; i < SPELL_SCHOOL::NUM_SPELL_SCHOOLS; i++) {
-        if (i == GetPhysicalDamageClassID() || unit->m_unit->m_unitFieldResistances[i] <= 0) {
+        if (i == GetPhysicalDamageClassID() || unit->m_unit->unitFieldResistances[i] <= 0) {
             continue;
         }
 
@@ -7473,7 +7473,7 @@ void CGTooltip::AddEmpathyText(CGUnit_C* unit, char* buffer, uint32_t size) {
         const char* name = FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE);
 
         if (name && *name) {
-            SStrPrintf(buffer, size, FrameScript_GetText("RESISTANCE_TEMPLATE", -1, GENDER_NOT_APPLICABLE), unit->m_unit->m_unitFieldResistances[i], name);
+            SStrPrintf(buffer, size, FrameScript_GetText("RESISTANCE_TEMPLATE", -1, GENDER_NOT_APPLICABLE), unit->m_unit->unitFieldResistances[i], name);
             this->AddLine(buffer, nullptr, textColor, textColor, 0);
         }
     }
@@ -7574,7 +7574,7 @@ void CGTooltip::AddSkinnableText(CGUnit_C* unit, char* buffer, uint32_t size) {
             Spell_C_GetMinMaxPoints(&spell, i, &skill, &maxSkill, 0, 0, 0, 0);
 
             if (skill > 0) {
-                int32_t level = unit->m_unit->m_unitFieldLevel;
+                int32_t level = unit->m_unit->unitFieldLevel;
                 int32_t required;
 
                 if (level <= 10) {

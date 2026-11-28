@@ -164,7 +164,7 @@ class Array : public Base {
 class Enum : public Base {
     public:
     /* 0018 */ Type::Bounds bounds;
-    /* 0038 */ uint32_t m_count;
+    /* 0038 */ uint32_t count;
 
     Enum(const Protocol* protocol, uint32_t typeId);
     bool GetEnumField(uint64_t value, uint32_t& field) const;
@@ -173,7 +173,7 @@ class Enum : public Base {
 class Choice : public Base {
     public:
     /* 0018 */ Type::Bounds bounds;
-    /* 0038 */ uint32_t m_count;
+    /* 0038 */ uint32_t count;
 
     Choice(const Protocol* protocol, uint32_t typeId);
     bool GetTagField(uint64_t tag, uint32_t& field) const;
@@ -183,7 +183,7 @@ class Choice : public Base {
 
 class Struct : public Base {
     public:
-    /* 0018 */ Type::Bounds m_bounds;
+    /* 0018 */ Type::Bounds bounds;
     /* 0038 */ uint32_t fieldCount;
 
     Struct(const Protocol* protocol, uint32_t typeId);
@@ -195,7 +195,7 @@ class String : public Base {
     static bool IsValid(uint32_t length, const uint8_t* data, uint32_t& count);
 
     /* 0018 */ Type::Bounds bounds;
-    /* 0038 */ Type::Bounds m_charBounds;
+    /* 0038 */ Type::Bounds charBounds;
 
     String(const Protocol* protocol, uint32_t typeId);
 };

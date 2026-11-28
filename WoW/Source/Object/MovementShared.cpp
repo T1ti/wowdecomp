@@ -142,12 +142,12 @@ void CMovementShared::ComputeSplineDurationModifier(float progress) {
         return;
     }
 
-    if (!spline->m_duration || spline->m_duration * spline->m_durationMod < 0.01f) {
-        spline->m_durationModNext = 1.0f;
+    if (!spline->duration || spline->duration * spline->durationMod < 0.01f) {
+        spline->durationModNext = 1.0f;
         return;
     }
 
-    float delta = progress - (int32_t)spline->m_start / (spline->m_duration * spline->m_durationMod);
+    float delta = progress - (int32_t)spline->start / (spline->duration * spline->durationMod);
 
     if (0.5f < delta) {
         delta = delta - 1.0f;
@@ -158,18 +158,18 @@ void CMovementShared::ComputeSplineDurationModifier(float progress) {
     }
 
     spline = this->m_spline;
-    int64_t offset = (int64_t)(delta * spline->m_duration);
-    spline->m_durationModNext = (float)(spline->m_duration - (uint32_t)offset) / spline->m_duration;
+    int64_t offset = (int64_t)(delta * spline->duration);
+    spline->durationModNext = (float)(spline->duration - (uint32_t)offset) / spline->duration;
 
     spline = this->m_spline;
-    float modifier = spline->m_durationModNext;
+    float modifier = spline->durationModNext;
 
     if (modifier < 0.5f) {
-        spline->m_durationModNext = 0.5f;
+        spline->durationModNext = 0.5f;
     } else if (modifier >= 2.0f) {
-        spline->m_durationModNext = 2.0f;
+        spline->durationModNext = 2.0f;
     } else {
-        spline->m_durationModNext = modifier;
+        spline->durationModNext = modifier;
     }
 }
 
@@ -262,18 +262,18 @@ float CMovementShared::CalcSplineHeight(uint32_t time, float z) const {
 
     CMoveSpline* spline = this->m_spline;
 
-    if (time >= spline->m_duration) {
+    if (time >= spline->duration) {
         return z;
     }
 
     if (spline->flags & SPLINEFLAG_PARABOLIC) {
-        if (time <= spline->m_effectStartTime) {
+        if (time <= spline->effectStartTime) {
             return z;
         }
 
-        float start = spline->m_effectStartTime * 0.001f;
+        float start = spline->effectStartTime * 0.001f;
         float elapsed = time * 0.001f - start;
-        return (0.001f * this->m_spline->m_duration - start) * this->m_spline->m_verticalAcceleration * 0.5f * elapsed - 0.5f * (elapsed * (this->m_spline->m_verticalAcceleration * elapsed)) + z;
+        return (0.001f * this->m_spline->duration - start) * this->m_spline->verticalAcceleration * 0.5f * elapsed - 0.5f * (elapsed * (this->m_spline->verticalAcceleration * elapsed)) + z;
     }
 
     if (!(spline->flags & SPLINEFLAG_FALLING)) {
@@ -282,8 +282,8 @@ float CMovementShared::CalcSplineHeight(uint32_t time, float z) const {
 
     float height = this->m_fallStartZ - CalcFallDistance(time * 0.001f, 0, 0.0f);
 
-    if (height <= spline->m_finalDestination.z) {
-        return spline->m_finalDestination.z;
+    if (height <= spline->finalDestination.z) {
+        return spline->finalDestination.z;
     }
 
     return height;
@@ -524,11 +524,11 @@ float CMovementShared::GetBaseSpeed(int32_t walk) const {
     CMoveSpline* spline = this->m_spline;
 
     if (spline && !(spline->flags & SPLINEFLAG_NO_SPLINE)) {
-        if (!spline->m_duration) {
+        if (!spline->duration) {
             return 0.0f;
         }
 
-        return this->m_spline->m_spline.cachedLength / spline->m_duration * 1000.0f;
+        return this->m_spline->spline.cachedLength / spline->duration * 1000.0f;
     }
 
     if (flags & MOVEMENTFLAG_FLYING) {
@@ -564,8 +564,8 @@ float CMovementShared::GetDistanceFallen() const {
     CMoveSpline* spline = this->m_spline;
 
     if (spline && (spline->flags & SPLINEFLAG_FALL_MASK)) {
-        float time = (spline->m_duration - spline->m_effectStartTime) * 0.001f;
-        return CalcFallDistance(time, 0, -(spline->m_verticalAcceleration * time * 0.5f));
+        float time = (spline->duration - spline->effectStartTime) * 0.001f;
+        return CalcFallDistance(time, 0, -(spline->verticalAcceleration * time * 0.5f));
     }
 
     float distance = this->m_fallStartZ - this->m_position.z;
@@ -603,7 +603,7 @@ float CMovementShared::GetFeatherFallVelocity() const {
 // VERIFY: 1929122f manual
 // OFFSET: 0x00986DE0
 float CMovementShared::GetModifiedSplineDuration() const {
-    return this->m_spline->m_duration * this->m_spline->m_durationMod;
+    return this->m_spline->duration * this->m_spline->durationMod;
 }
 
 // VERIFY: f513badf manual
@@ -769,7 +769,7 @@ BOOL CMovementShared::IsSplineFlyerOrFlyingOrSwimming() const {
 // OFFSET: 0x00716110
 C3Vector CMovementShared::GetDestination() const {
     if (this->m_spline) {
-        return this->m_spline->m_finalDestination;
+        return this->m_spline->finalDestination;
     }
 
     return this->m_position;
@@ -1129,10 +1129,10 @@ void CMovementShared::ResetSpline(uint32_t splineId, uint32_t splineFlags) {
     }
 
     if (this->m_spline) {
-        this->m_spline->m_id = splineId;
+        this->m_spline->id = splineId;
     }
 
-    this->m_spline->m_spline.SetPoints(nullptr, 0);
+    this->m_spline->spline.SetPoints(nullptr, 0);
 }
 
 // VERIFY: 2de7f07c manual
@@ -1348,14 +1348,14 @@ void CMovementShared::UpdateAnchors(BOOL force) {
 // VERIFY: 49695001 manual
 // OFFSET: 0x00988920
 void CMovementShared::UpdateBaseStatus(const CMovementStatus& status) {
-    this->m_position = status.m_position;
-    this->m_anchorPos = status.m_position;
-    this->m_facing = status.m_facing;
-    this->m_anchorFacing = status.m_facing;
-    this->m_pitch = status.m_pitch;
-    this->m_anchorPitch = status.m_pitch;
+    this->m_position = status.position;
+    this->m_anchorPos = status.position;
+    this->m_facing = status.facing;
+    this->m_anchorFacing = status.facing;
+    this->m_pitch = status.pitch;
+    this->m_anchorPitch = status.pitch;
     this->m_anchorElapsedMs = 0;
-    this->m_stepUpStartZ = status.m_splineElevation;
+    this->m_stepUpStartZ = status.splineElevation;
     this->CalcCurrentSpeed(0);
 }
 
@@ -1380,36 +1380,36 @@ void CMovementShared::UpdateFallingFar() {
 // VERIFY: 23497d62 manual
 // OFFSET: 0x00988990
 void CMovementShared::UpdateFallState(const CMovementStatus& update) {
-    STORM_ASSERT(int(update.m_fallTime) >= 0); // 12213: "int(update.timeFallen) >= 0"
+    STORM_ASSERT(int(update.fallTime) >= 0); // 12213: "int(update.timeFallen) >= 0"
 
-    this->m_fallTimeMs = update.m_fallTime;
-    this->m_fallVelocity = update.m_zSpeed;
-    this->m_fallStartZ = CalcFallDistance(update.m_fallTime * 0.001f, this->m_flags & MOVEMENTFLAG_SAFE_FALL, update.m_zSpeed) + this->m_position.z;
-    this->m_moveDir2D.x = update.m_sinAngle;
-    this->m_moveDir2D.y = update.m_cosAngle;
-    this->m_moveDir.x = update.m_sinAngle;
-    this->m_moveDir.y = update.m_cosAngle;
+    this->m_fallTimeMs = update.fallTime;
+    this->m_fallVelocity = update.zSpeed;
+    this->m_fallStartZ = CalcFallDistance(update.fallTime * 0.001f, this->m_flags & MOVEMENTFLAG_SAFE_FALL, update.zSpeed) + this->m_position.z;
+    this->m_moveDir2D.x = update.sinAngle;
+    this->m_moveDir2D.y = update.cosAngle;
+    this->m_moveDir.x = update.sinAngle;
+    this->m_moveDir.y = update.cosAngle;
     this->m_moveDir.z = 0.0f;
-    this->m_currentSpeed = update.m_xySpeed;
+    this->m_currentSpeed = update.xySpeed;
 }
 
 // VERIFY: 5452bd48 manual
 // OFFSET: 0x009872C0
 uint64_t CMovementShared::UpdateTransportStatus(const CMovementStatus& status) {
-    WOWGUID transport = *(const WOWGUID*)&status.m_transportGuid;
+    WOWGUID transport = *(const WOWGUID*)&status.transportGuid;
 
     if (transport) {
         if (!MovementObjIsTransport(transport)) {
             return 0;
         }
 
-        this->m_position = status.m_transportPosition;
-        this->m_anchorPos = status.m_transportPosition;
-        this->m_facing = status.m_transportFacing;
-        this->m_anchorFacing = status.m_transportFacing;
+        this->m_position = status.transportPosition;
+        this->m_anchorPos = status.transportPosition;
+        this->m_facing = status.transportFacing;
+        this->m_anchorFacing = status.transportFacing;
         this->m_fallStartZ = CalcFallDistance(this->m_fallTimeMs * 0.001f, this->m_flags & MOVEMENTFLAG_SAFE_FALL, this->m_fallVelocity) + this->m_position.z;
-        this->m_stepUpStartZ = this->m_stepUpStartZ - (status.m_position.z - status.m_transportPosition.z);
-        this->m_transportSeat = status.m_transportSeat;
+        this->m_stepUpStartZ = this->m_stepUpStartZ - (status.position.z - status.transportPosition.z);
+        this->m_transportSeat = status.transportSeat;
     }
 
     return transport.m_guid;
@@ -1662,54 +1662,54 @@ C3Vector CMovementShared::GetGroundNormal() const {
 // VERIFY: f9c9cd25 auto
 // OFFSET: 0x00987140
 void CMovementShared::GetMoveStatus(NETMESSAGE msgId, uint32_t gameTime, CMovementStatus* status) const {
-    status->m_gameTime = gameTime;
-    status->m_moveExtraFlags = this->m_moveFlags2;
+    status->gameTime = gameTime;
+    status->moveExtraFlags = this->m_moveFlags2;
 
     if (this->m_transportGUID || msgId == CMSG_MOVE_CHANGE_TRANSPORT) {
-        status->m_transportGuid = this->m_transportGUID;
-        status->m_transportTime = MovementGetGlobals()->m_transportTime;
+        status->transportGuid = this->m_transportGUID;
+        status->transportTime = MovementGetGlobals()->m_transportTime;
 
         if (MovementGetGlobals()->m_hasTransportTime2) {
             uint32_t transportTime2 = MovementGetGlobals()->m_transportTime2;
-            status->m_moveExtraFlags |= MOVEFLAG2_INTERPOLATED_MOVEMENT;
-            status->m_transportTime2 = transportTime2;
+            status->moveExtraFlags |= MOVEFLAG2_INTERPOLATED_MOVEMENT;
+            status->transportTime2 = transportTime2;
             MovementGetGlobals()->m_hasTransportTime2 = 0;
         } else {
-            status->m_transportTime2 = 0;
+            status->transportTime2 = 0;
         }
 
-        status->m_moveFlags |= MOVEMENTFLAG_ONTRANSPORT;
-        status->m_transportSeat = this->m_transportSeat;
+        status->moveFlags |= MOVEMENTFLAG_ONTRANSPORT;
+        status->transportSeat = this->m_transportSeat;
     } else {
-        status->m_moveFlags &= ~MOVEMENTFLAG_ONTRANSPORT;
-        status->m_transportGuid = WOWGUID();
-        status->m_transportTime = 0;
-        status->m_transportTime2 = 0;
+        status->moveFlags &= ~MOVEMENTFLAG_ONTRANSPORT;
+        status->transportGuid = WOWGUID();
+        status->transportTime = 0;
+        status->transportTime2 = 0;
     }
 
     if (!this->m_spline || (this->m_spline->flags & SPLINEFLAG_NO_SPLINE)) {
-        status->m_moveFlags &= ~MOVEMENTFLAG_SPLINE_ENABLED;
+        status->moveFlags &= ~MOVEMENTFLAG_SPLINE_ENABLED;
     } else {
-        status->m_moveFlags |= MOVEMENTFLAG_SPLINE_ENABLED;
+        status->moveFlags |= MOVEMENTFLAG_SPLINE_ENABLED;
     }
 
-    status->m_transportPosition = this->m_position;
-    status->m_transportFacing = this->GetRawFacing();
-    status->m_position = CPassenger::GetPosition(this->m_position);
-    status->m_facing = this->GetFacing();
-    status->m_pitch = this->GetPitch();
-    status->m_fallTime = this->m_fallTimeMs;
+    status->transportPosition = this->m_position;
+    status->transportFacing = this->GetRawFacing();
+    status->position = CPassenger::GetPosition(this->m_position);
+    status->facing = this->GetFacing();
+    status->pitch = this->GetPitch();
+    status->fallTime = this->m_fallTimeMs;
 
-    if (status->m_moveFlags & MOVEMENTFLAG_FALLING) {
-        STORM_ASSERT(static_cast<int32_t>(status->m_fallTime) >= 0); // 12213: "int(status->timeFallen) >= 0"
-        status->m_zSpeed = this->m_fallVelocity;
-        status->m_sinAngle = this->m_moveDir2D.x;
-        status->m_cosAngle = this->m_moveDir2D.y;
-        status->m_xySpeed = this->m_currentSpeed;
+    if (status->moveFlags & MOVEMENTFLAG_FALLING) {
+        STORM_ASSERT(static_cast<int32_t>(status->fallTime) >= 0); // 12213: "int(status->timeFallen) >= 0"
+        status->zSpeed = this->m_fallVelocity;
+        status->sinAngle = this->m_moveDir2D.x;
+        status->cosAngle = this->m_moveDir2D.y;
+        status->xySpeed = this->m_currentSpeed;
     }
 
     if (this->m_flags & MOVEMENTFLAG_SPLINE_ELEVATION) {
-        status->m_splineElevation = this->m_stepUpStartZ;
+        status->splineElevation = this->m_stepUpStartZ;
     }
 }
 
@@ -1850,15 +1850,15 @@ void CMovementShared::OnSpline(uint32_t timePassed, const C3Vector* points, uint
 
     this->m_spline->flags = splineFlags;
     STORM_ASSERT(count >= 4);
-    this->m_spline->m_timePassed = timePassed;
-    this->m_spline->m_start = 0;
-    this->m_spline->m_duration = duration;
-    STORM_ASSERT(this->m_spline->m_duration > 0); // 12213: "m_spline->duration > 0"
-    this->m_spline->m_spline.splineMode = (this->m_spline->flags & SPLINEFLAG_CATMULLROM_MASK) != 0 ? MODE_CATMULLROM : MODE_LINEAR;
-    this->m_spline->m_spline.SetPoints(points, count);
-    this->m_spline->m_id = splineId;
-    this->m_spline->m_durationModNext = 1.0f;
-    this->m_spline->m_durationMod = 1.0f;
+    this->m_spline->timePassed = timePassed;
+    this->m_spline->start = 0;
+    this->m_spline->duration = duration;
+    STORM_ASSERT(this->m_spline->duration > 0); // 12213: "m_spline->duration > 0"
+    this->m_spline->spline.splineMode = (this->m_spline->flags & SPLINEFLAG_CATMULLROM_MASK) != 0 ? MODE_CATMULLROM : MODE_LINEAR;
+    this->m_spline->spline.SetPoints(points, count);
+    this->m_spline->id = splineId;
+    this->m_spline->durationModNext = 1.0f;
+    this->m_spline->durationMod = 1.0f;
     this->StartMove(!(this->m_spline->flags & SPLINEFLAG_BACKWARD), 1);
 
     uint32_t flags = this->m_flags;
@@ -1875,8 +1875,8 @@ void CMovementShared::OnSpline(uint32_t timePassed, const C3Vector* points, uint
         this->StartFalling(0.0f);
     }
 
-    this->m_spline->m_effectStartTime = 0;
-    this->m_spline->m_verticalAcceleration = 0.0f;
+    this->m_spline->effectStartTime = 0;
+    this->m_spline->verticalAcceleration = 0.0f;
 }
 
 // VERIFY: 79ac262b auto
@@ -2009,16 +2009,16 @@ void CMovementShared::RemoveSpline() {
 // VERIFY: 19d887a8 manual
 // OFFSET: 0x0098B770
 void CMovementShared::TransformSpline(const C44Matrix& matrix, float facing) {
-    *reinterpret_cast<C3Vector*>(this->m_spline->m_face.m_point) *= matrix;
-    this->m_spline->m_face.m_angle = CMath::normalizeangle0to2pi_(this->m_spline->m_face.m_angle + facing);
+    *reinterpret_cast<C3Vector*>(this->m_spline->face.m_point) *= matrix;
+    this->m_spline->face.m_angle = CMath::normalizeangle0to2pi_(this->m_spline->face.m_angle + facing);
 
-    TSStackArray<C3Vector> points(static_cast<C3Vector*>(alloca(sizeof(C3Vector) * this->m_spline->m_spline.pointCount)), this->m_spline->m_spline.pointCount, 1);
+    TSStackArray<C3Vector> points(static_cast<C3Vector*>(alloca(sizeof(C3Vector) * this->m_spline->spline.pointCount)), this->m_spline->spline.pointCount, 1);
 
     for (uint32_t i = 0; i < points.m_count; i++) {
-        points.m_data[i] = this->m_spline->m_spline.Point(i) * matrix;
+        points.m_data[i] = this->m_spline->spline.Point(i) * matrix;
     }
 
-    this->m_spline->m_spline.SetPoints(points.m_data, points.m_count);
+    this->m_spline->spline.SetPoints(points.m_data, points.m_count);
 }
 
 // VERIFY: 4a68cfb3 manual
@@ -2108,7 +2108,7 @@ void CMovementShared::ConvertCurrentSplineToLoopingSpline(uint32_t timePassed) {
         return;
     }
 
-    uint32_t count = spline->m_spline.pointCount;
+    uint32_t count = spline->spline.pointCount;
 
     if (count < 4) {
         return;
@@ -2127,9 +2127,9 @@ void CMovementShared::ConvertCurrentSplineToLoopingSpline(uint32_t timePassed) {
         return;
     }
 
-    spline->m_spline.GetPoints(points, count);
+    spline->spline.GetPoints(points, count);
     points[1] = points[count - 3];
-    this->OnSpline(timePassed, &points[1], count - 1, spline->m_duration, spline->flags, spline->m_id);
+    this->OnSpline(timePassed, &points[1], count - 1, spline->duration, spline->flags, spline->id);
     MovementDelSpline(spline);
 }
 
@@ -2146,7 +2146,7 @@ uint32_t CMovementShared::PlotUnitSplineMovement(uint32_t time, C3Vector* positi
         return 1;
     }
 
-    this->m_spline->m_start = time - this->m_spline->m_timePassed;
+    this->m_spline->start = time - this->m_spline->timePassed;
     uint32_t duration = RoundToInt64(this->GetModifiedSplineDuration());
     CMoveSpline* spline = this->m_spline;
     float t;
@@ -2154,35 +2154,35 @@ uint32_t CMovementShared::PlotUnitSplineMovement(uint32_t time, C3Vector* positi
     if (!duration) {
         spline->flags |= SPLINEFLAG_DONE;
         t = 1.0f;
-    } else if (static_cast<int32_t>(spline->m_start) < 0) {
+    } else if (static_cast<int32_t>(spline->start) < 0) {
         t = 0.0f;
-    } else if (spline->m_start < duration) {
-        t = static_cast<float>(static_cast<int32_t>(spline->m_start)) / static_cast<float>(duration);
+    } else if (spline->start < duration) {
+        t = static_cast<float>(static_cast<int32_t>(spline->start)) / static_cast<float>(duration);
     } else if (!(spline->flags & SPLINEFLAG_CYCLIC)) {
         spline->flags |= SPLINEFLAG_DONE;
         t = 1.0f;
     } else {
-        spline->m_start -= duration;
-        this->m_spline->m_timePassed = time - this->m_spline->m_start;
+        spline->start -= duration;
+        this->m_spline->timePassed = time - this->m_spline->start;
 
         if (this->m_spline->flags & SPLINEFLAG_ENTER_CYCLE) {
-            this->ConvertCurrentSplineToLoopingSpline(this->m_spline->m_timePassed);
+            this->ConvertCurrentSplineToLoopingSpline(this->m_spline->timePassed);
             this->m_spline->flags &= ~SPLINEFLAG_ENTER_CYCLE;
         }
 
-        this->m_spline->m_durationMod = this->m_spline->m_durationModNext;
-        this->m_spline->m_durationModNext = 1.0f;
+        this->m_spline->durationMod = this->m_spline->durationModNext;
+        this->m_spline->durationModNext = 1.0f;
         duration = RoundToInt64(this->GetModifiedSplineDuration());
 
         if (duration) {
-            t = static_cast<float>(static_cast<int32_t>(this->m_spline->m_start)) / static_cast<float>(duration);
+            t = static_cast<float>(static_cast<int32_t>(this->m_spline->start)) / static_cast<float>(duration);
         } else {
             t = 1.0f;
         }
     }
 
     C44Matrix frame(this->m_moveDir.x, this->m_moveDir.y, this->m_moveDir.z, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-    this->m_spline->m_spline.Frame(t, frame, C3Spline::EVAL_ARCLENGTH);
+    this->m_spline->spline.Frame(t, frame, C3Spline::EVAL_ARCLENGTH);
     spline = this->m_spline;
 
     if (!(spline->flags & (SPLINEFLAG_ORIENTATION_FIXED | SPLINEFLAG_FALLING))) {
@@ -2208,14 +2208,14 @@ uint32_t CMovementShared::PlotUnitSplineMovement(uint32_t time, C3Vector* positi
         float progress = 1.0f;
 
         if (duration) {
-            progress = static_cast<float>(static_cast<int32_t>(spline->m_start + 1000)) / static_cast<float>(duration);
+            progress = static_cast<float>(static_cast<int32_t>(spline->start + 1000)) / static_cast<float>(duration);
         }
 
         if ((spline->flags & SPLINEFLAG_CYCLIC) && progress > 1.0f) {
             progress = progress - 1.0f;
         }
 
-        this->m_spline->m_spline.Pos(fclamp(progress, 0.0f, 1.0f), point, C3Spline::EVAL_ARCLENGTH);
+        this->m_spline->spline.Pos(fclamp(progress, 0.0f, 1.0f), point, C3Spline::EVAL_ARCLENGTH);
 
         C2Vector direction(this->m_moveDir);
         C3Vector world = this->GetPosition(this->m_position);
@@ -2237,29 +2237,29 @@ uint32_t CMovementShared::PlotUnitSplineMovement(uint32_t time, C3Vector* positi
     uint32_t flags = spline->flags;
 
     if (flags & SPLINEFLAG_ANIMATION) {
-        if (!(this->m_moveFlags2 & MOVEFLAG2_ANIM_TIER_IN_TRANS) && spline->m_start > spline->m_effectStartTime) {
+        if (!(this->m_moveFlags2 & MOVEFLAG2_ANIM_TIER_IN_TRANS) && spline->start > spline->effectStartTime) {
             this->m_moveFlags2 |= MOVEFLAG2_ANIM_TIER_IN_TRANS;
         }
     } else if (flags & SPLINEFLAG_PARABOLIC) {
-        if (spline->m_start > spline->m_effectStartTime && !(this->m_moveFlags2 & MOVEFLAG2_JUMP_SPLINE_IN_AIR)) {
+        if (spline->start > spline->effectStartTime && !(this->m_moveFlags2 & MOVEFLAG2_JUMP_SPLINE_IN_AIR)) {
             this->m_fallStartZ = this->m_position.z;
             this->m_moveFlags2 |= MOVEFLAG2_JUMP_SPLINE_IN_AIR;
         }
 
-        position->z = this->CalcSplineHeight(this->m_spline->m_start, position->z);
+        position->z = this->CalcSplineHeight(this->m_spline->start, position->z);
 
         if (position->z > this->m_fallStartZ) {
             this->m_fallStartZ = this->m_position.z;
         }
     } else if (flags & SPLINEFLAG_FALLING) {
-        float z = this->CalcSplineHeight(spline->m_start, position->z);
+        float z = this->CalcSplineHeight(spline->start, position->z);
         position->z = z;
 
-        if (fequal(z, this->m_spline->m_finalDestination.z)) {
+        if (fequal(z, this->m_spline->finalDestination.z)) {
             int32_t fallTime = CMath::fint_(TimeToFallDistance(this->m_fallStartZ - z, 0) * 1000.0f);
 
-            if (static_cast<int32_t>(this->m_spline->m_start) > fallTime) {
-                this->m_spline->m_start = fallTime;
+            if (static_cast<int32_t>(this->m_spline->start) > fallTime) {
+                this->m_spline->start = fallTime;
             }
 
             this->m_spline->flags |= SPLINEFLAG_DONE;
@@ -2277,7 +2277,7 @@ void CMovementShared::AddSpline(const C3Vector& position) {
     }
 
     this->m_spline->flags = SPLINEFLAG_NONE;
-    this->m_spline->m_finalDestination = position;
+    this->m_spline->finalDestination = position;
 }
 
 // VERIFY: 088e12ab manual
