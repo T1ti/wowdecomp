@@ -110,11 +110,12 @@ int32_t OsIMEGetClauseInfo(uint32_t& clauseStart, uint32_t& clauseEnd, uint32_t&
         return 0;
     }
 
-    uint32_t clauseCount = clauseSize >> 2;
+    uint32_t values = clauseSize >> 2;
     clauses[0] = 0;
+    STORM_ASSERT(values > 1); // 3.0: "values > 1"
 
-    if (clauseCount > 2) {
-        for (uint32_t i = 0; i < clauseCount - 1; i++) {
+    if (values > 2) {
+        for (uint32_t i = 0; i < values - 1; i++) {
             if (cursorPos >= clauses[i] && cursorPos < clauses[i + 1]) {
                 clause = i;
             }
@@ -124,7 +125,7 @@ int32_t OsIMEGetClauseInfo(uint32_t& clauseStart, uint32_t& clauseEnd, uint32_t&
     char attributes[512];
     ImmGetCompositionStringA(context, GCS_COMPATTR, attributes, sizeof(attributes));
 
-    for (uint32_t i = 0; i < clauseCount - 1; i++) {
+    for (uint32_t i = 0; i < values - 1; i++) {
         if (attributes[clauses[i]] == ATTR_INPUT) {
             clause = i;
         }

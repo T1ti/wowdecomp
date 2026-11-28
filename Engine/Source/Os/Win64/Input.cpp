@@ -730,6 +730,7 @@ static int32_t ConvertKeyToVirtualKey(KEY key, uint32_t* vkey) {
             uint32_t vk = VkKeyScanA(static_cast<CHAR>(key)) & 0xFF;
             *vkey = vk;
             if (vk == 0 || vk > 0xFF) {
+                STORM_ASSERT(0); // 3.0: "0"
                 return 0;
             }
 
