@@ -44,7 +44,7 @@ CWowEditViewPalette::CWowEditViewPalette(void* parentWindow) {
 
     for (uint32_t i = 0; i < count; i++) {
         COsCheckbox* button = new COsCheckbox(this->m_dialog, static_cast<int16_t>(ID_FIRST_TOGGLE + i));
-        HWND hwnd = static_cast<HWND>(button->m_handle);
+        HWND hwnd = static_cast<HWND>(button->mHandle);
         SetWindowLongPtrA(hwnd, GWL_STYLE, GetWindowLongPtrA(hwnd, GWL_STYLE) | BS_PUSHLIKE);
 
         button->SetFont(0);

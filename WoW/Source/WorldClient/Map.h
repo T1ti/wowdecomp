@@ -475,6 +475,14 @@ class CMap {
     static TSList<CMapChunk, TSGetExplicitLink<CMapChunk> > chunkList;
     static TSList<CMapObjDefGroup, TSGetExplicitLink<CMapObjDefGroup> > mapObjDefGroupList;
     static TSHashTable<CMapDoodadDef, HASHKEY_DWORD> doodadDefHash;
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+    public:
+    // Tool features: lets the world editor walk the loaded chunks without opening chunkList up.
+    static TSList<CMapChunk, TSGetExplicitLink<CMapChunk> >& ToolChunkList() {
+        return chunkList;
+    }
+#endif
 };
 
 extern int32_t s_mapId;

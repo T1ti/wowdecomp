@@ -164,7 +164,7 @@ static void UpdateBrushPoint() {
 
     const C2Vector xy(hit.x, hit.y);
     const CMapChunk* chunk = CMap::GetChunkAtPosition(&xy);
-    s_brushPointValid = chunk && editorView->IncludesTerrain(chunk->m_bbox2);
+    s_brushPointValid = chunk && editorView->IncludesTerrain(chunk->bbox2);
 
     if (s_brushPointValid) {
         s_brushPoint = hit;
@@ -236,8 +236,8 @@ static bool SetAreaOverlayConstants(CMapRenderChunk* renderChunk) {
         CMapChunk* chunk = renderChunk->m_chunks[i];
 
         if (chunk) {
-            originX = chunk->m_bbox.t.x > originX ? chunk->m_bbox.t.x : originX;
-            originY = chunk->m_bbox.t.y > originY ? chunk->m_bbox.t.y : originY;
+            originX = chunk->bbox.t.x > originX ? chunk->bbox.t.x : originX;
+            originY = chunk->bbox.t.y > originY ? chunk->bbox.t.y : originY;
         }
     }
 
@@ -254,8 +254,8 @@ static bool SetAreaOverlayConstants(CMapRenderChunk* renderChunk) {
         }
 
         // The chunk's place in the block, as the shader counts it: x along world y, y along world x.
-        int32_t blockX = static_cast<int32_t>((originY - chunk->m_bbox.t.y) / CHUNK_SIZE + 0.5f);
-        int32_t blockY = static_cast<int32_t>((originX - chunk->m_bbox.t.x) / CHUNK_SIZE + 0.5f);
+        int32_t blockX = static_cast<int32_t>((originY - chunk->bbox.t.y) / CHUNK_SIZE + 0.5f);
+        int32_t blockY = static_cast<int32_t>((originX - chunk->bbox.t.x) / CHUNK_SIZE + 0.5f);
 
         if (blockX < 0 || blockX > 1 || blockY < 0 || blockY > 1) {
             continue;
@@ -440,7 +440,7 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
     device->RsSet(GxRs_Texture0, static_cast<void*>(nullptr));
     device->RsSet(GxRs_Texture1, static_cast<void*>(nullptr));
     device->RsSet(GxRs_BlendingMode, static_cast<int32_t>(GxBlend_Alpha));
-    GxUpdateAlphaRef(GxRs_AlphaRef);
+    GxRsDefault(GxRs_AlphaRef);
 
     CGxMatrixStack& viewStack = device->m_xforms[GxXform_View];
     const C44Matrix& view = viewStack.m_mtx[viewStack.m_level];

@@ -129,8 +129,8 @@ bool CWowEditAreaEdits::Save() {
 }
 
 int32_t CWowEditAreaEdits::AreaId(const CMapChunk& chunk) const {
-    const auto entry = this->m_overrides.find(ChunkKey(chunk.m_cOffset.x, chunk.m_cOffset.y));
-    return entry == this->m_overrides.end() ? chunk.m_areaId : entry->second;
+    const auto entry = this->m_overrides.find(ChunkKey(chunk.cOffset.x, chunk.cOffset.y));
+    return entry == this->m_overrides.end() ? chunk.areaId : entry->second;
 }
 
 bool CWowEditAreaEdits::IsPainting() const {
@@ -211,7 +211,7 @@ void CWowEditAreaEdits::ApplyPick(const PendingAction& action, const C3Vector& c
 
     const C2Vector xy(hit.x, hit.y);
     const CMapChunk* chunk = CMap::GetChunkAtPosition(&xy);
-    if (!chunk || !ValidChunk(chunk->m_cOffset.x, chunk->m_cOffset.y)) {
+    if (!chunk || !ValidChunk(chunk->cOffset.x, chunk->cOffset.y)) {
         return;
     }
 
@@ -229,10 +229,10 @@ void CWowEditAreaEdits::ApplyPick(const PendingAction& action, const C3Vector& c
     }
 
     if (this->m_selectedAreaId != currentAreaId) {
-        const uint32_t key = ChunkKey(chunk->m_cOffset.x, chunk->m_cOffset.y);
+        const uint32_t key = ChunkKey(chunk->cOffset.x, chunk->cOffset.y);
         const auto old = this->m_overrides.find(key);
         const int32_t before = old == this->m_overrides.end() ? 0 : old->second;
-        const int32_t after = this->m_selectedAreaId == chunk->m_areaId ? 0 : this->m_selectedAreaId;
+        const int32_t after = this->m_selectedAreaId == chunk->areaId ? 0 : this->m_selectedAreaId;
         auto* change = new CWowEditAreaChange(*this, key, before, after);
         change->Redo();
         this->m_undoer.Add(change);

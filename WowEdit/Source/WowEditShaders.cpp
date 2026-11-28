@@ -326,8 +326,8 @@ static CGxShader* CompileShader(WOWEDITSHADER id) {
     g_theGxDevicePtr->ShaderCreate(&shader, def.m_target, def.m_target == GxSh_Vertex ? "Shaders\\Vertex" : "Shaders\\Pixel", def.m_name, 1);
 
     if (shader) {
-        shader->m_code.SetCount(static_cast<uint32_t>(code->GetBufferSize()));
-        memcpy(shader->m_code.m_data, code->GetBufferPointer(), code->GetBufferSize());
+        shader->code.SetCount(static_cast<uint32_t>(code->GetBufferSize()));
+        memcpy(shader->code.m_data, code->GetBufferPointer(), code->GetBufferSize());
         g_theGxDevicePtr->IShaderCreate(shader);
 
         if (!shader->Valid()) {
@@ -360,7 +360,7 @@ const char* WowEditShaderState(WOWEDITSHADER id) {
     }
 
     if (s_shaders[id]) {
-        return s_shaders[id]->m_valid ? "ready" : "built, but no longer valid";
+        return s_shaders[id]->valid ? "ready" : "built, but no longer valid";
     }
 
     return s_compileFailed[id] ? "failed" : "not built";

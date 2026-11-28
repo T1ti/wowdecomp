@@ -51,7 +51,7 @@ static void ApplyShadows(bool baked, EShadowMode dynamicMode) {
 
     if (refreshTerrain) {
         // The terrain shader texture packs the baked shadow mask with the layer weights.
-        for (CMapChunk* chunk = CMap::chunkList.Head(); chunk; chunk = CMap::chunkList.Next(chunk)) {
+        for (CMapChunk* chunk = CMap::ToolChunkList().Head(); chunk; chunk = CMap::ToolChunkList().Next(chunk)) {
             if (chunk->m_renderChunk) {
                 chunk->m_renderChunk->m_layerFlags |= CMapRenderChunk::RENDER_FLAGS::FLAG_LAYER_TEXTURES_DIRTY;
             }
@@ -87,11 +87,11 @@ static void SetFog(bool on) {
 }
 
 static bool GetSky() {
-    return DayNight::g_dnInfo.m_showSky != 0;
+    return DayNight::g_dnInfo.showSky != 0;
 }
 
 static void SetSky(bool on) {
-    DayNight::g_dnInfo.m_showSky = on;
+    DayNight::g_dnInfo.showSky = on;
 }
 
 // The 8.1 woweditgrid permutations as two switches: bit 1 the cell wireframe (permutation 1: every cell with its

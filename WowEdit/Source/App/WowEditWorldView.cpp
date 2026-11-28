@@ -139,7 +139,7 @@ static int32_t MoveKeyFor(KEY key) {
 }
 
 static int32_t OnKeyDown(const void* data, void* param) {
-    int32_t move = MoveKeyFor(static_cast<const EVENT_DATA_KEY*>(data)->m_key);
+    int32_t move = MoveKeyFor(static_cast<const EVENT_DATA_KEY*>(data)->key);
 
     if (move >= 0) {
         s_moveKeys[move] = true;
@@ -150,7 +150,7 @@ static int32_t OnKeyDown(const void* data, void* param) {
 }
 
 static int32_t OnKeyUp(const void* data, void* param) {
-    int32_t move = MoveKeyFor(static_cast<const EVENT_DATA_KEY*>(data)->m_key);
+    int32_t move = MoveKeyFor(static_cast<const EVENT_DATA_KEY*>(data)->key);
 
     if (move >= 0) {
         s_moveKeys[move] = false;
@@ -172,7 +172,7 @@ static void StopLooking() {
 
 // Losing the focus (a palette, another program) loses the key-up events too.
 static int32_t OnFocus(const void* data, void* param) {
-    s_hasFocus = static_cast<const EVENT_DATA_FOCUS*>(data)->m_focus != 0;
+    s_hasFocus = static_cast<const EVENT_DATA_FOCUS*>(data)->focus != 0;
     if (!s_hasFocus) {
         s_areaEdits->CancelPicks();
         for (bool& held : s_moveKeys) {
@@ -188,12 +188,12 @@ static int32_t OnFocus(const void* data, void* param) {
 static int32_t OnMouseDown(const void* data, void* param) {
     const EVENT_DATA_MOUSE* mouse = static_cast<const EVENT_DATA_MOUSE*>(data);
 
-    if (mouse->m_button == MOUSE_BUTTON_LEFT && s_hasFocus && !s_looking && s_areaEdits->IsPainting()) {
-        s_areaEdits->QueuePick(mouse->m_x, mouse->m_y, (mouse->m_metaKeyState & META_KEY_CONTROL) != 0);
+    if (mouse->button == MOUSE_BUTTON_LEFT && s_hasFocus && !s_looking && s_areaEdits->IsPainting()) {
+        s_areaEdits->QueuePick(mouse->x, mouse->y, (mouse->metaKeyState & META_KEY_CONTROL) != 0);
         return 0;
     }
 
-    if (mouse->m_button == MOUSE_BUTTON_RIGHT) {
+    if (mouse->button == MOUSE_BUTTON_RIGHT) {
         s_areaEdits->CancelPicks();
         s_looking = true;
         EventSetMouseMode(MOUSE_MODE_RELATIVE, MOUSE_BUTTON_RIGHT);
@@ -210,7 +210,7 @@ static int32_t OnMouseDown(const void* data, void* param) {
 static int32_t OnMouseUp(const void* data, void* param) {
     const EVENT_DATA_MOUSE* mouse = static_cast<const EVENT_DATA_MOUSE*>(data);
 
-    if (mouse->m_button == MOUSE_BUTTON_RIGHT) {
+    if (mouse->button == MOUSE_BUTTON_RIGHT) {
         StopLooking();
         return 0;
     }
@@ -224,8 +224,8 @@ static int32_t OnMouseMoveRelative(const void* data, void* param) {
     }
 
     const EVENT_DATA_MOUSE* mouse = static_cast<const EVENT_DATA_MOUSE*>(data);
-    s_yaw -= mouse->m_x * LOOK_SPEED;
-    s_pitch -= mouse->m_y * LOOK_SPEED;
+    s_yaw -= mouse->x * LOOK_SPEED;
+    s_pitch -= mouse->y * LOOK_SPEED;
     s_pitch = s_pitch > MAX_PITCH ? MAX_PITCH : (s_pitch < -MAX_PITCH ? -MAX_PITCH : s_pitch);
     ApplyFacing();
     return 0;
@@ -233,7 +233,7 @@ static int32_t OnMouseMoveRelative(const void* data, void* param) {
 
 static int32_t OnMouseWheel(const void* data, void* param) {
     const EVENT_DATA_MOUSE* mouse = static_cast<const EVENT_DATA_MOUSE*>(data);
-    s_speed *= mouse->m_wheelDistance > 0 ? 1.25f : 0.8f;
+    s_speed *= mouse->wheelDistance > 0 ? 1.25f : 0.8f;
     s_speed = s_speed < 2.0f ? 2.0f : (s_speed > 2000.0f ? 2000.0f : s_speed);
     ConsolePrintf("WowEdit: camera speed %.0f yards per second", s_speed);
     return 0;
@@ -303,16 +303,16 @@ static void DropToGround() {
 static void UpdateDayNight(const C3Vector& forward, float elapsedSec) {
     CGCamera* camera = Camera();
     DayNight::DNInfo* info = DayNight::GetInfo();
-    info->m_farClip = camera->m_clipRange.m_h;
-    info->m_deltaSec = elapsedSec;
-    info->m_timeSec = OsGetAsyncTimeMs() * 0.001f;
-    info->m_cameraPos = camera->m_position;
-    info->m_cameraDir = forward;
-    info->m_lightRefPos = camera->m_position;
-    info->m_playerPos = camera->m_position;
-    info->m_timeOfDay = s_timeOfDay;
-    info->m_dayProgression = s_timeOfDay * (1.0f / 1440.0f);
-    info->m_day = 0.0f;
+    info->farClip = camera->m_clipRange.h;
+    info->deltaSec = elapsedSec;
+    info->timeSec = OsGetAsyncTimeMs() * 0.001f;
+    info->cameraPos = camera->m_position;
+    info->cameraDir = forward;
+    info->lightRefPos = camera->m_position;
+    info->playerPos = camera->m_position;
+    info->timeOfDay = s_timeOfDay;
+    info->dayProgression = s_timeOfDay * (1.0f / 1440.0f);
+    info->day = 0.0f;
 
     const MapRec* map = s_map.GetMap();
 
@@ -320,12 +320,12 @@ static void UpdateDayNight(const C3Vector& forward, float elapsedSec) {
         float progression = map->m_timeOfDayOverride * (1.0f / 1440.0f);
 
         if (progression >= 0.0f && progression <= 1.0f) {
-            info->m_timeOfDay = 0;
-            info->m_dayProgression = progression;
+            info->timeOfDay = 0;
+            info->dayProgression = progression;
         }
     }
 
-    info->m_weatherIntensity = World::s_weather ? World::s_weather->m_densityBlend * World::s_weather->m_fogIntensity : 0.0f;
+    info->weatherIntensity = World::s_weather ? World::s_weather->m_densityBlend * World::s_weather->m_fogIntensity : 0.0f;
 }
 
 bool WowEditWorldGetBrushRay(C3Vector& start, C3Vector& end) {
@@ -359,7 +359,7 @@ static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
     CGCamera& camera = *Camera();
     const C3Vector& position = camera.m_position;
     const float base = World::farClip;
-    const float farZ = camera.m_clipRange.m_h;
+    const float farZ = camera.m_clipRange.h;
     WorldStreamingView streaming = { &camera, base, position.z - base };
     s_view.m_horizonFarClip = World::s_horizonFarClipScale * base + fmaxf(farZ - base, 0.0f);
     s_view.m_terrainBounds.minX = position.x - base;
@@ -376,7 +376,7 @@ static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
     const float reachX = fabsf(forward.x) + halfWidth * fabsf(right.x) + halfHeight * fabsf(up.x);
     const float reachY = fabsf(forward.y) + halfWidth * fabsf(right.y) + halfHeight * fabsf(up.y);
     const float edgeDepth = base / fmaxf(reachX, reachY);
-    s_view.m_horizonNearClip = fmaxf(camera.m_clipRange.m_l, fminf(farZ, edgeDepth) - 50.0f);
+    s_view.m_horizonNearClip = fmaxf(camera.m_clipRange.l, fminf(farZ, edgeDepth) - 50.0f);
 
     if (farZ > base) {
         // The free camera has no roll. Project the bottom of its far plane onto world Z for WMO queries.
@@ -398,18 +398,18 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
     CGCamera* camera = Camera();
     C3Vector position = camera->m_position;
     C3Vector forward = ForwardVector();
-    camera->m_clipRange.m_l = World::s_nearClip;
-    camera->m_clipRange.m_h = World::farClip;
+    camera->m_clipRange.l = World::s_nearClip;
+    camera->m_clipRange.h = World::farClip;
 
     if (forward.z < 0.0f) {
         const C2Vector xy(position.x, position.y);
         const CMapChunk* chunk = World::IsValidPosition(position, 0.0f) ? CMap::GetChunkAtPosition(&xy) : nullptr;
-        float ground = chunk ? chunk->m_bbox2.b.z : 0.0f;
+        float ground = chunk ? chunk->bbox2.b.z : 0.0f;
         // Clip distances are along the view axis. Keep the base range beyond the depth spent reaching the ground.
         float groundDepth = fmaxf(position.z - ground, 0.0f) * -forward.z;
-        camera->m_clipRange.m_h += groundDepth;
+        camera->m_clipRange.h += groundDepth;
         // Recover depth precision for terrain and overlays when the camera is well above the ground.
-        camera->m_clipRange.m_l = fmaxf(World::s_nearClip, fminf(groundDepth * 0.002f, 4.0f));
+        camera->m_clipRange.l = fmaxf(World::s_nearClip, fminf(groundDepth * 0.002f, 4.0f));
     }
 
     camera->SetupWorldProjection(window);
@@ -614,8 +614,8 @@ bool WowEditWorldLoadMap(int32_t mapId, const C3Vector* position) {
     }
 
     ApplyFacing();
-    camera->m_clipRange.m_l = World::s_nearClip;
-    camera->m_clipRange.m_h = World::farClip;
+    camera->m_clipRange.l = World::s_nearClip;
+    camera->m_clipRange.h = World::farClip;
     const WorldStreamingView streaming = UpdateViewInputs(ForwardVector());
     s_map.Open(*map, start, streaming);
     s_dropToGround = false;
@@ -628,7 +628,7 @@ bool WowEditWorldLoadMap(int32_t mapId, const C3Vector* position) {
 
         for (int32_t areaY = 0; areaY < MAP_AREAS_PER_AXIS; areaY++) {
             for (int32_t areaX = 0; areaX < MAP_AREAS_PER_AXIS; areaX++) {
-                if (CMap::m_areaInfo[CMap::GetAreaIndex(areaX, areaY)].m_flags & SMAreaInfo::FLAG_EXISTS) {
+                if (CMap::m_areaInfo[CMap::GetAreaIndex(areaX, areaY)].flags & SMAreaInfo::FLAG_EXISTS) {
                     sumX += areaX;
                     sumY += areaY;
                     count++;
