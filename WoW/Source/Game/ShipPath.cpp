@@ -565,7 +565,7 @@ void ShipPath::ComputeRollAndPitch(float speed, float facing, float distance, ui
             float lengthSq = vel.z * vel.z + vel.y * vel.y + vel.x * vel.x;
 
             if (lengthSq > 0.00000023841858f) {
-                float inv = 1.0f / CMath::sqrt_(lengthSq);
+                float inv = CMath::sqrtinv_(lengthSq);
                 vel.x *= inv;
                 vel.y *= inv;
                 vel.z *= inv;
@@ -696,7 +696,7 @@ frame:
     float lengthSq = y * y + x * x;
 
     if (lengthSq > 0.00000023841858f) {
-        float inv = 1.0f / CMath::sqrt_(lengthSq);
+        float inv = CMath::sqrtinv_(lengthSq);
         x *= inv;
         y *= inv;
     }

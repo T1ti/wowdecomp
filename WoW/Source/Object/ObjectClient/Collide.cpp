@@ -742,7 +742,7 @@ void CMovement_C::MoveSplineMoverWithoutCollision(const C3Vector& position, uint
     float lengthSq = dz * dz + dy * dy + dx * dx;
 
     if (lengthSq > 0.00000023841858f) {
-        float scale = 1.0f / CMath::sqrt_(lengthSq);
+        float scale = CMath::sqrtinv_(lengthSq);
         dx = dx * scale;
         dy = dy * scale;
         dz = dz * scale;
@@ -753,7 +753,7 @@ void CMovement_C::MoveSplineMoverWithoutCollision(const C3Vector& position, uint
     float lengthSq2D = py * py + dy * dy;
 
     if (lengthSq2D > 0.00000023841858f) {
-        float scale = 1.0f / CMath::sqrt_(lengthSq2D);
+        float scale = CMath::sqrtinv_(lengthSq2D);
         px = scale * dy;
         py = scale * py;
     }
@@ -882,7 +882,7 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
     float lengthSq = edge.y * edge.y + edge.z * edge.z + edge.x * edge.x;
 
     if (lengthSq > 0.00000023841858f) {
-        float scale = 1.0f / CMath::sqrt_(lengthSq);
+        float scale = CMath::sqrtinv_(lengthSq);
         edge.x = edge.x * scale;
         edge.y = edge.y * scale;
         edge.z = edge.z * scale;
@@ -898,7 +898,7 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
     lengthSq = edge1.z * edge1.z + edge1.y * edge1.y + edge1.x * edge1.x;
 
     if (lengthSq > 0.00000023841858f) {
-        float scale = 1.0f / CMath::sqrt_(lengthSq);
+        float scale = CMath::sqrtinv_(lengthSq);
         edge1.x = edge1.x * scale;
         edge1.y = edge1.y * scale;
         edge1.z = scale * edge1.z;
@@ -919,7 +919,7 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
     lengthSq = edge2.y * edge2.y + edge2.z * edge2.z + edge2.x * edge2.x;
 
     if (lengthSq > 0.00000023841858f) {
-        float scale = 1.0f / CMath::sqrt_(lengthSq);
+        float scale = CMath::sqrtinv_(lengthSq);
         edge2.x = edge2.x * scale;
         edge2.y = edge2.y * scale;
         edge2.z = scale * edge2.z;
@@ -1084,7 +1084,7 @@ C3Vector CMovement_C::CalcRunWalkBlockingObstaclePush(const C3Vector& move, floa
     float lengthSq = direction.y * direction.y + direction.x * direction.x;
 
     if (lengthSq > 0.00000023841858f) {
-        float scale = 1.0f / CMath::sqrt_(lengthSq);
+        float scale = CMath::sqrtinv_(lengthSq);
         direction.x = direction.x * scale;
         direction.y = direction.y * scale;
     }
@@ -1241,7 +1241,7 @@ C2Vector CMovement_C::CalcFallObstaclePush(const C3Vector& direction, float dist
     float lengthSq = push.y * push.y + push.x * push.x;
 
     if (lengthSq > 0.00000023841858f) {
-        float scale = 1.0f / CMath::sqrt_(lengthSq);
+        float scale = CMath::sqrtinv_(lengthSq);
         push.x = push.x * scale;
         push.y = push.y * scale;
     }

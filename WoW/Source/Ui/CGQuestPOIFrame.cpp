@@ -524,7 +524,7 @@ void CGQuestPOIFrame::BuildBlobRenderData(QuestPOIRenderData* data, QuestPOIBlob
         float length = ny * ny + nx * nx;
 
         if (length > 0.00000023841858f) {
-            float inverse = 1.0f / CMath::sqrt_(length);
+            float inverse = CMath::sqrtinv_(length);
             nx *= inverse;
             ny *= inverse;
             nz = inverse * 0.0f;

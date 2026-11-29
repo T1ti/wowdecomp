@@ -4960,7 +4960,7 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
     float length = rotation.a1 * rotation.a1 + rotation.a2 * rotation.a2 + rotation.a0 * rotation.a0;
 
     if (length > 0.00000023841858f) {
-        float scale = 1.0f / CMath::sqrt_(length);
+        float scale = CMath::sqrtinv_(length);
         rotation.a0 = rotation.a0 * scale;
         rotation.a1 = rotation.a1 * scale;
         rotation.a2 = rotation.a2 * scale;
@@ -4969,7 +4969,7 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
     length = rotation.b2 * rotation.b2 + rotation.b1 * rotation.b1 + rotation.b0 * rotation.b0;
 
     if (length > 0.00000023841858f) {
-        float scale = 1.0f / CMath::sqrt_(length);
+        float scale = CMath::sqrtinv_(length);
         rotation.b0 = rotation.b0 * scale;
         rotation.b1 = rotation.b1 * scale;
         rotation.b2 = rotation.b2 * scale;
@@ -4978,7 +4978,7 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
     length = rotation.c2 * rotation.c2 + rotation.c1 * rotation.c1 + rotation.c0 * rotation.c0;
 
     if (0.00000023841858f < length) {
-        float scale = 1.0f / CMath::sqrt_(length);
+        float scale = CMath::sqrtinv_(length);
         rotation.c0 = rotation.c0 * scale;
         rotation.c1 = rotation.c1 * scale;
         rotation.c2 = rotation.c2 * scale;

@@ -545,7 +545,7 @@ void CParticleEmitter2::CreateParticle(CParticle2_Model& particle, float time, c
         float lengthSq = axis.y * axis.y + axis.z * axis.z + axis.x * axis.x;
 
         if (lengthSq > 0.00000023841858f) {
-            float scale = 1.0f / CMath::sqrt_(lengthSq);
+            float scale = CMath::sqrtinv_(lengthSq);
             rotation.a0 = axis.x * scale;
             rotation.a1 = axis.y * scale;
             rotation.a2 = scale * axis.z;
@@ -2914,7 +2914,7 @@ void CSphereParticleEmitter::CreateParticle(CParticle2& particle, float time, co
         float lengthSq = direction.y * direction.y + direction.x * direction.x + direction.z * direction.z;
 
         if (lengthSq > 0.00000023841858f) {
-            float scale = 1.0f / CMath::sqrt_(lengthSq);
+            float scale = CMath::sqrtinv_(lengthSq);
             direction.x = direction.x * scale;
             direction.y = direction.y * scale;
             direction.z = direction.z * scale;
