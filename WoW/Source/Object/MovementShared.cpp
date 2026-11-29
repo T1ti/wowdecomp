@@ -2147,7 +2147,7 @@ uint32_t CMovementShared::PlotUnitSplineMovement(uint32_t time, C3Vector* positi
     }
 
     this->m_spline->start = time - this->m_spline->timePassed;
-    uint32_t duration = RoundToInt64(this->GetModifiedSplineDuration());
+    uint32_t duration = CMath::fuint_n(this->GetModifiedSplineDuration());
     CMoveSpline* spline = this->m_spline;
     float t;
 
@@ -2172,7 +2172,7 @@ uint32_t CMovementShared::PlotUnitSplineMovement(uint32_t time, C3Vector* positi
 
         this->m_spline->durationMod = this->m_spline->durationModNext;
         this->m_spline->durationModNext = 1.0f;
-        duration = RoundToInt64(this->GetModifiedSplineDuration());
+        duration = CMath::fuint_n(this->GetModifiedSplineDuration());
 
         if (duration) {
             t = static_cast<float>(static_cast<int32_t>(this->m_spline->start)) / static_cast<float>(duration);

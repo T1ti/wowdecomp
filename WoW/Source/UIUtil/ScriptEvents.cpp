@@ -3774,7 +3774,7 @@ static int32_t Script_UnitLevel(lua_State* L) {
         if ((player && unit->IsHatedTowards(player) && static_cast<int32_t>(player->m_unit->unitFieldLevel) <= static_cast<int32_t>(unit->m_unit->unitFieldLevel) - 10) || unit->IsBossMob()) {
             level = -1;
         } else if (level > 0 && player && (player->m_player->inebriation || player->m_player->playerFakeInebriation) && player->CanAttack(unit)) {
-            level -= RoundToInt64(player->GetDrunknessTurnValue() * 5.0f);
+            level -= CMath::fuint_n(player->GetDrunknessTurnValue() * 5.0f);
 
             if (level < 1) {
                 level = 1;

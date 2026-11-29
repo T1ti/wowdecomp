@@ -80,7 +80,6 @@ int32_t Clamp(int32_t value, int32_t min, int32_t max);
 int32_t fnotequalz(float a, float b, float z);
 uint32_t CeilToInt64(float value);
 int32_t FloatToInt64(float value);
-int32_t RoundToInt64(float value);
 void ClampInPlace(float& value, float min, float max);
 bool fnotequal(float a, float b);
 int32_t IsNaN(double value);
@@ -153,10 +152,13 @@ inline uint32_t CMath::fuint_(float r) {
     return static_cast<uint32_t>(r);
 }
 
-// INLINED: asserted at cmath.h:254 in 12213; 0.5.3 names it.
+// VERIFY: 7b233428 manual
+// OFFSET: 0x0048BCF0
+// Asserted at cmath.h:254 in 12213 (MovementShared's spline duration among others); 0.5.3 names it. MSVC converts to
+// unsigned through a 64-bit integer, which also keeps the low bits of a negative input.
 inline uint32_t CMath::fuint_n(float r) {
     STORM_ASSERT(r >= 0.0f);
-    return static_cast<uint32_t>(r + 0.5f);
+    return static_cast<uint32_t>(static_cast<int64_t>(r + 0.5f));
 }
 
 // INLINED: asserted at cmath.h:545 in 12213 (217 functions); 4.1 and 0.5.3 name it.

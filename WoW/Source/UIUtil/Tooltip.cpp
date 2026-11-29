@@ -2047,7 +2047,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
         int32_t displayLevel = unitLevel;
 
         if (activePlayer && ((activePlayer->m_player->inebriation) || activePlayer->m_player->playerFakeInebriation) && unit && activePlayer->CanAttack(unit)) {
-            displayLevel = unitLevel - RoundToInt64(activePlayer->GetDrunknessTurnValue() * 5.0f);
+            displayLevel = unitLevel - CMath::fuint_n(activePlayer->GetDrunknessTurnValue() * 5.0f);
 
             if (displayLevel < 1) {
                 displayLevel = 1;

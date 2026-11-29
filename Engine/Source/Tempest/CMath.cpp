@@ -406,12 +406,6 @@ float fclamp(float value, float min, float max) {
     return value;
 }
 
-// VERIFY: 7b233428 manual
-// OFFSET: 0x0048BCF0
-int32_t RoundToInt64(float value) {
-    return static_cast<int32_t>(static_cast<int64_t>(value + 0.5f));
-}
-
 // VERIFY: 0a474f8f manual
 // OFFSET: 0x00497A90
 void ClampInPlace(float& value, float min, float max) {

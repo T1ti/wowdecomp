@@ -203,7 +203,7 @@ static int32_t GetAdjustedLevel(CGPlayer_C* player, CGUnit_C* unit) {
         return level;
     }
 
-    level -= RoundToInt64(player->GetDrunknessTurnValue() * 5.0f);
+    level -= CMath::fuint_n(player->GetDrunknessTurnValue() * 5.0f);
 
     return level >= 1 ? level : 1;
 }
