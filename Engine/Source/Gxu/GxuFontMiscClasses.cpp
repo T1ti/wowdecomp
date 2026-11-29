@@ -387,7 +387,7 @@ TEXTLINETEXTURE* TEXTLINETEXTURE::NewTextLineTexture() {
         return new (__FILE__, __LINE__) TEXTLINETEXTURE;
     }
 
-    TEXTLINETEXTURE::s_recycledBytes -= sizeof(VERT) * texture->m_verts.m_alloc + sizeof(CImVector) * texture->m_colors.m_alloc;
+    TEXTLINETEXTURE::s_recycledBytes -= sizeof(VERT) * (texture->m_verts.Count() + texture->m_verts.UnusedCount()) + sizeof(CImVector) * (texture->m_colors.Count() + texture->m_colors.UnusedCount());
     texture->m_link.Unlink();
 
     return texture;
@@ -621,7 +621,7 @@ void TEXTLINETEXTURE::Recycle(TEXTLINETEXTURE* ptr) {
 
     ptr->m_verts.SetCount(0);
     ptr->m_colors.SetCount(0);
-    TEXTLINETEXTURE::s_recycledBytes += sizeof(VERT) * ptr->m_verts.m_alloc + sizeof(CImVector) * ptr->m_colors.m_alloc;
+    TEXTLINETEXTURE::s_recycledBytes += sizeof(VERT) * (ptr->m_verts.Count() + ptr->m_verts.UnusedCount()) + sizeof(CImVector) * (ptr->m_colors.Count() + ptr->m_colors.UnusedCount());
     TEXTLINETEXTURE::s_freeTextLineTextures.LinkToTail(ptr);
 }
 

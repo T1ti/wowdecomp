@@ -2234,7 +2234,7 @@ void CParticleEmitter2::SyncAllocation(uint32_t count) {
             return;
         }
 
-        this->SyncReserve(count, oldCount, this->m_particleModels.m_alloc - this->m_particleModels.Count());
+        this->SyncReserve(count, oldCount, this->m_particleModels.UnusedCount());
         this->m_particleModels.SetCount(count);
 
         if (count + this->m_liveList.Count() > this->m_liveList.m_alloc) {
@@ -2256,7 +2256,7 @@ void CParticleEmitter2::SyncAllocation(uint32_t count) {
             return;
         }
 
-        this->SyncReserve(count, oldCount, this->m_particles.m_alloc - this->m_particles.Count());
+        this->SyncReserve(count, oldCount, this->m_particles.UnusedCount());
         this->m_particles.SetCount(count);
 
         if (count + this->m_liveList.Count() > this->m_liveList.m_alloc) {

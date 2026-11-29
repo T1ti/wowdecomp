@@ -103,6 +103,11 @@ class TSBaseArray {
 
     T& operator[](uint32_t index);
     uint32_t Count() const;
+    // INLINED (name inferred): 12213 asserts "this->m_alloc >= this->m_count" (stpl.h:1063) before using the gap.
+    uint32_t UnusedCount() const {
+        STORM_ASSERT(this->m_alloc >= this->m_count);
+        return this->m_alloc - this->m_count;
+    }
     const char* MemFileName();
     int32_t MemLineNo();
     T* Ptr();
