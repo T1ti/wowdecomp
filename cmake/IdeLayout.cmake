@@ -4,7 +4,8 @@
 # - Solution folder: each target goes in the folder of its top-level source directory (Engine, WoW, Tools, ...).
 # - Headers: the headers of the directory are added to its targets so they can be searched and opened. A header belongs
 #   to the targets of the nearest directory above it that has a CMakeLists.txt. When that directory defines several
-#   targets (SoundEngine and fmodex), the header goes to the target whose source files sit closest to it.
+#   targets (SoundEngine and fmodex), the header goes to the target that compiles its source file, else to the target
+#   whose source files sit closest to it.
 # - Filters: a target's files are grouped by folder, relative to the deepest directory that holds all of them. Files
 #   it takes from elsewhere in the repository (WowClient compiles WoW/Source/*.cpp) go under Shared\<repository path>.
 #
@@ -118,12 +119,25 @@ function(_wowdecomp_add_headers dir)
 
     foreach (target ${targets})
         _wowdecomp_source_dirs(${target} ${dir} direct_${target} ancestors_${target})
+        _wowdecomp_target_files(${target} files_${target})
         set(headers_${target})
     endforeach ()
     list(GET targets 0 fallback)
     foreach (header ${headers})
         get_filename_component(path ${header} DIRECTORY)
+        get_filename_component(stem ${header} NAME_WE)
         set(owner)
+        # A header goes with the target that compiles its source file (WoW/Source/Hardware.h with WowClientShared).
+        foreach (target ${targets})
+            if (${path}/${stem}.cpp IN_LIST files_${target} OR ${path}/${stem}.c IN_LIST files_${target})
+                set(owner ${target})
+                break()
+            endif ()
+        endforeach ()
+        if (owner)
+            list(APPEND headers_${owner} ${header})
+            continue()
+        endif ()
         # Walk up to the deepest directory shared with some target's sources; on a tie, prefer the target with sources
         # directly in that directory.
         while (TRUE)
