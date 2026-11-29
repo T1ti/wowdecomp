@@ -4,8 +4,8 @@
 [Kaev/WoWEdit.GUI](https://github.com/Kaev/WoWEdit.GUI) (`WoWEdit/Resources/UIButtons.png`, `WoWEdit/Icon.ico`), a WPF
 recreation of Blizzard's WoWEdit interface whose icons were taken from
 [CucFlavius/wowedit_unity](https://github.com/CucFlavius/wowedit_unity). The application slices the sheet into its
-toolbar image list at start-up (`ControlBars.cpp`, `LoadToolbarIcons`); `WowEditIcon()` in `ControlBars.h` names an icon
-by its key in that repository's `UIButtons.xaml` (`Button1`... `Button99`).
+toolbar image list at start-up (`ControlBars.cpp`, `LoadToolbarIcons`); the button tables in `MainFrm.cpp` name an icon
+by its index in the sheet, row by row from 0.
 
 WoWEdit.GUI's licence:
 

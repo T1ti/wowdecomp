@@ -109,6 +109,7 @@ void CWowEditApp::OnEngineIdle(void* param) {
 
     if (CMainFrame* frame = static_cast<CMainFrame*>(app->m_pMainWnd)) {
         frame->CountFrame();
+        frame->UpdateToolWindows();
     }
 }
 

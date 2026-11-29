@@ -33,7 +33,7 @@ BEGIN
         MENUITEM "&Copy\tCtrl+C",                   ID_EDIT_COPY
         MENUITEM "&Paste\tCtrl+V",                  ID_EDIT_PASTE
         MENUITEM SEPARATOR
-        MENUITEM "&Select",                         ID_PENDING_SELECT
+        MENUITEM "&Location Info",                  ID_PENDING_LOCATION_INFO
         MENUITEM "&Drop Tool\tEsc",                 ID_TOOL_NONE
     END
     POPUP "&View"
@@ -42,7 +42,6 @@ BEGIN
         MENUITEM "&Tools Toolbar",                  ID_VIEW_TOOLS_TOOLBAR
         MENUITEM "&Display Toolbar",                ID_VIEW_DISPLAY_TOOLBAR
         MENUITEM "&Status Bar",                     ID_VIEW_STATUS_BAR
-        MENUITEM "&Brush Settings",                 ID_VIEW_TOOL_PALETTE
         MENUITEM "&Render Distance",                ID_VIEW_DISTANCE_BAR
         MENUITEM SEPARATOR
         MENUITEM "Match In-&Game View",             ID_VIEW_GAME
@@ -50,7 +49,7 @@ BEGIN
         BEGIN
             MENUITEM "Chunk &Grid\tCtrl+G",         ID_VIEW_GRID
             MENUITEM "&Area IDs",                   ID_VIEW_AREAS
-            MENUITEM "&Impassable Slopes",          ID_VIEW_SLOPES
+            MENUITEM "&Impathable Polygons",        ID_VIEW_SLOPES
             MENUITEM SEPARATOR
             MENUITEM "&Terrain",                    ID_VIEW_TERRAIN
             MENUITEM "Terrain S&hadows",            ID_VIEW_SHADOWS
@@ -62,9 +61,9 @@ BEGIN
             MENUITEM "Distance &Fog",               ID_VIEW_FOG
             MENUITEM "&Particulates",               ID_VIEW_PARTICULATES
             MENUITEM SEPARATOR
-            MENUITEM "Terrain Wi&reframe",          ID_VIEW_WIREFRAME
+            MENUITEM "Wi&reframe",                  ID_VIEW_WIREFRAME
             MENUITEM "&Normals",                    ID_VIEW_NORMALS
-            MENUITEM "&Collision",                  ID_VIEW_COLLISION
+            MENUITEM "WMO &Collision",              ID_VIEW_COLLISION
             MENUITEM "Sample &Markers",             ID_VIEW_MARKERS
         END
         POPUP "Time of Da&y"
@@ -78,28 +77,30 @@ BEGIN
     END
     POPUP "&Terrain"
     BEGIN
-        MENUITEM "Terrain &Brush\tCtrl+B",          ID_TOOL_BRUSH
-        MENUITEM "&Flatten",                        ID_PENDING_FLATTEN
-        MENUITEM SEPARATOR
-        MENUITEM "&Texture Paint",                  ID_PENDING_TEXTURE_PAINT
-        MENUITEM "Texture &Layers",                 ID_PENDING_LAYERS
-        MENUITEM "Layer &View",                     ID_PENDING_LAYER_VIEW
+        MENUITEM "Terrain &Tools\tCtrl+B",          ID_TOOL_BRUSH
+        MENUITEM "&Grade",                          ID_PENDING_GRADE
+        MENUITEM "Terrain &Copy",                   ID_PENDING_TERRAIN_COPY
+        MENUITEM "Terrain &Paste",                  ID_PENDING_TERRAIN_PASTE
         MENUITEM "&Holes",                          ID_PENDING_HOLES
-        MENUITEM "&Ground Clutter",                 ID_PENDING_GROUND_CLUTTER
-        MENUITEM "&Impassable",                     ID_PENDING_IMPASSABLE
+        MENUITEM "&Impassable Terrain",             ID_PENDING_IMPASSABLE
         MENUITEM SEPARATOR
-        MENUITEM "Brush &Settings",                 ID_VIEW_TOOL_PALETTE
+        MENUITEM "Te&xture Tools",                  ID_PENDING_TEXTURE_TOOLS
+        MENUITEM "Layer &Alphas",                   ID_PENDING_LAYER_ALPHAS
+        MENUITEM "Show &Layers",                    ID_PENDING_SHOW_LAYERS
+        MENUITEM "&Multiple Chunks",                ID_PENDING_MULTIPLE_CHUNKS
+        MENUITEM "Ground &Effects",                 ID_PENDING_GROUND_EFFECTS
     END
     POPUP "&World"
     BEGIN
-        MENUITEM "Paint &Area IDs",                 ID_TOOL_AREA_PAINT
+        MENUITEM "&Area List (Paint Area IDs)",     ID_TOOL_AREA_PAINT
         MENUITEM "&Go To Location...",              ID_PENDING_GOTO
+        MENUITEM "&Minimap View",                   ID_PENDING_MINIMAP_VIEW
         MENUITEM SEPARATOR
         MENUITEM "&Lighting",                       ID_PENDING_LIGHTING
         MENUITEM "&Weather",                        ID_PENDING_WEATHER
         MENUITEM "Li&quids",                        ID_PENDING_LIQUIDS
-        MENUITEM "&Taxi Paths",                     ID_PENDING_TAXI
-        MENUITEM "&Paths",                          ID_PENDING_PATHS
+        MENUITEM "&Flight Paths",                   ID_PENDING_FLIGHT_PATHS
+        MENUITEM "Flight &Bounds",                  ID_PENDING_FLIGHT_BOUNDS
         MENUITEM SEPARATOR
         MENUITEM "&Model Viewer",                   ID_PENDING_MODEL_VIEWER
     END
@@ -109,7 +110,7 @@ BEGIN
         MENUITEM "&Doodads",                        ID_PENDING_DOODADS
         MENUITEM "&WMOs",                           ID_PENDING_WMOS
         MENUITEM "&Lights",                         ID_PENDING_LIGHTS
-        MENUITEM "&Sound Emitters",                 ID_PENDING_SOUND_EMITTERS
+        MENUITEM "&Sound Points",                   ID_PENDING_SOUND_POINTS
     END
     POPUP "State &Control"
     BEGIN
@@ -119,9 +120,11 @@ BEGIN
     POPUP "Te&xt"
     BEGIN
         MENUITEM "&Text Browser",                   ID_PENDING_TEXT
+        MENUITEM "&Quests",                         ID_PENDING_QUESTS
     END
     POPUP "Spe&lls"
     BEGIN
+        MENUITEM "&Spells",                         ID_PENDING_SPELLS
         MENUITEM "Spell &Visual Preview",           ID_PENDING_SPELL_VISUALS
     END
     POPUP "&Items"
@@ -179,15 +182,26 @@ END
 
 // ---- Control bars (CDialogBar templates: child windows, docked by the frame)
 
-// Docked right, shown with the terrain tools: the brush radius and inner circle.
-IDD_TOOL_PALETTE DIALOGEX 0, 0, 124, 64
-STYLE DS_SETFONT | WS_CHILD
+// The Terrain window (TerrainDlg.h): a tool window, out while the terrain tools are, with the brush modes and the
+// brush sliders. Resizable: the mode list takes the room, the sliders the width.
+IDD_TERRAIN_TOOL DIALOGEX 0, 0, 240, 290
+STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+EXSTYLE WS_EX_TOOLWINDOW
+CAPTION "Terrain"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
-    LTEXT           "", IDC_BRUSH_RADIUS_TEXT, 6, 4, 112, 8
-    CONTROL         "", IDC_BRUSH_RADIUS, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 14, 120, 15
-    LTEXT           "", IDC_BRUSH_INNER_TEXT, 6, 34, 112, 8
-    CONTROL         "", IDC_BRUSH_INNER, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 44, 120, 15
+    CONTROL         "", IDC_BRUSH_MODES, "SysListView32", LVS_ICON | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_AUTOARRANGE | WS_BORDER | WS_TABSTOP, 6, 6, 228, 216
+    LTEXT           "Use Tablet Pressure", IDC_STATIC, 10, 230, 100, 8
+    LTEXT           "Strength", IDC_STATIC, 6, 244, 36, 8
+    CONTROL         "", IDC_BRUSH_STRENGTH_PRESSURE, "Button", BS_AUTOCHECKBOX | WS_DISABLED | WS_TABSTOP, 44, 243, 10, 10
+    CONTROL         "", IDC_BRUSH_STRENGTH, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 60, 241, 140, 14
+    LTEXT           "Size", IDC_STATIC, 6, 260, 36, 8
+    CONTROL         "", IDC_BRUSH_SIZE_PRESSURE, "Button", BS_AUTOCHECKBOX | WS_DISABLED | WS_TABSTOP, 44, 259, 10, 10
+    CONTROL         "", IDC_BRUSH_SIZE, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 60, 257, 140, 14
+    EDITTEXT        IDC_BRUSH_SIZE_VALUE, 204, 257, 30, 12, ES_AUTOHSCROLL
+    LTEXT           "Falloff", IDC_STATIC, 6, 276, 36, 8
+    CONTROL         "", IDC_BRUSH_FALLOFF_PRESSURE, "Button", BS_AUTOCHECKBOX | WS_DISABLED | WS_TABSTOP, 44, 275, 10, 10
+    CONTROL         "", IDC_BRUSH_FALLOFF, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 60, 273, 140, 14
 END
 
 // Docked right, hidden at first: the render distances (WowEditRenderDistance.h).
@@ -217,13 +231,13 @@ END
 
 STRINGTABLE
 BEGIN
-    ID_FILE_OPEN_MAP        "Open a map from Map.dbc\nOpen Map"
+    ID_FILE_OPEN_MAP        "Show the world tool: open a map from Map.dbc\nWorld"
     ID_VIEW_GAME            "Toggle view settings to match in game view\nGame View"
-    ID_VIEW_GRID            "Turn Grids on/off: chunk and map tile lines\nGrid"
+    ID_VIEW_GRID            "Turn Grids on/off\nGrid"
     ID_VIEW_AREAS           "Each terrain chunk in a color of its area ID\nArea IDs"
-    ID_VIEW_SLOPES          "View impathable polygons based on angle\nImpassable Slopes"
+    ID_VIEW_SLOPES          "View impathable polygons based on angle\nImpathable Polygons"
     ID_VIEW_TERRAIN         "Turn on/off terrain\nTerrain"
-    ID_VIEW_SHADOWS         "Show baked terrain shadows and dynamic shadows\nShadows"
+    ID_VIEW_SHADOWS         "Turn the display of Shadows on/off\nShadows"
     ID_VIEW_FOG             "Turn Distance Fog on/off\nFog"
     ID_VIEW_DOODADS         "Turn Doodads on/off\nDoodads"
     ID_VIEW_DETAIL_DOODADS  "View Detail Doodads\nDetail Doodads"
@@ -231,72 +245,89 @@ BEGIN
     ID_VIEW_WATER           "Turn on/off display of Water\nWater"
     ID_VIEW_SKY             "View Sky\nSky"
     ID_VIEW_PARTICULATES    "Underwater particulates\nParticulates"
-    ID_VIEW_WIREFRAME       "Terrain cells and their diagonals over the textured ground\nWireframe"
-    ID_VIEW_NORMALS         "View Terrain Normals (3.3.5 draws WMO normals)\nNormals"
+    ID_VIEW_WIREFRAME       "Toggle Wireframe Mode\nWireframe"
+    ID_VIEW_NORMALS         "View Terrain Normals\nNormals"
     ID_VIEW_COLLISION       "Show / Hide WMO Invisible Collision\nCollision"
     ID_VIEW_MARKERS         "Sample editor markers (spawn points, paths)\nMarkers"
     ID_TIME_DAWN            "Light the world as at 6:00\nDawn"
     ID_TIME_NOON            "Light the world as at 12:00\nNoon"
     ID_TIME_DUSK            "Light the world as at 19:00\nDusk"
     ID_TIME_MIDNIGHT        "Light the world as at 0:00\nMidnight"
-    ID_VIEW_AZERTY          "Move the camera with Z Q S D (AZERTY) instead of W A S D\nAZERTY Keys"
-    ID_TOOL_BRUSH           "Show the terrain brush under the cursor\nTerrain Brush"
-    ID_TOOL_AREA_PAINT      "Paint chunk area IDs: Ctrl+click to sample an area, click to paint\nPaint Area IDs"
-    ID_VIEW_TOOL_PALETTE    "Show or hide the brush settings\nBrush Settings"
+    ID_VIEW_AZERTY          "Move the camera with Z Q S D (AZERTY) instead of W A S D\nKeyboard (AZERTY)"
+    ID_TOOL_BRUSH           "Show Terrain Tools: the terrain brush under the cursor\nTerrain Tools"
+    ID_TOOL_AREA_PAINT      "Area List: Ctrl+click on the terrain to sample an area ID, click to paint it\nArea List"
     ID_VIEW_DISTANCE_BAR    "Show or hide the render distances\nRender Distance"
     ID_VIEW_TOOLS_TOOLBAR   "Show or hide the tools toolbar\nToggle Tools Toolbar"
     ID_VIEW_DISPLAY_TOOLBAR "Show or hide the display toolbar\nToggle Display Toolbar"
-    ID_TOOL_NONE            "Put the current tool down\nNo Tool"
+    ID_TOOL_NONE            "Null tool to turn off other tools\nNull Tool"
     ID_VIEW_TIME_OF_DAY     "Light the world as at a time of day\nTime of Day"
     ID_INDICATOR_FPS        "FPS: 000.0"
 END
 
-// WoWEdit's commands this editor does not have yet. The names are read from WoWEdit's icons and screenshots; some
-// are guesses.
+// WoWEdit's commands this editor does not have yet. The status bar prompts are WoWEdit's own where wowdev.wiki
+// records them (WoWEdit#Toolbars); the others are read from the icons, and some are guesses.
 STRINGTABLE
 BEGIN
+    ID_PENDING_MINIMAP_VIEW     "Select Minimap View Mode for the camera (not available yet)\nMinimap View"
+    ID_PENDING_CREATURES        "Creatures (not available yet)\nCreatures"
+    ID_PENDING_SPELLS           "Spells (not available yet)\nSpells"
+    ID_PENDING_QUESTS           "Quests (not available yet)\nQuests"
+    ID_PENDING_LIGHTING         "Lighting (not available yet)\nLighting"
+    ID_PENDING_MISC             "Misc (not available yet)\nMisc"
+    ID_PENDING_ZONE_MUSIC       "Zone music and sounds (not available yet)\nZone Music"
+    ID_PENDING_FLIGHT_PATHS     "Flight paths (not available yet)\nFlight Paths"
+    ID_PENDING_LOCATION_INFO    "Allows clicks on terrain to display location information (not available yet)\nLocation Info"
+    ID_PENDING_GRADE            "Create a grade between two points (not available yet)\nGrade"
+    ID_PENDING_TERRAIN_COPY     "Terrain Copy and Paste (not available yet)\nTerrain Copy"
+    ID_PENDING_TERRAIN_PASTE    "Terrain Copy and Paste (not available yet)\nTerrain Paste"
+    ID_PENDING_HOLES            "Cut a hole in the terrain. (not available yet)\nHoles"
+    ID_PENDING_IMPASSABLE       "Impassable Terrain (not available yet)\nImpassable Terrain"
+    ID_PENDING_TEXTURE_TOOLS    "Show Texture Tools (not available yet)\nTexture Tools"
+    ID_PENDING_LAYER_ALPHAS     "Edit the alphas of a particular layer in a single chunk. (not available yet)\nLayer Alphas"
+    ID_PENDING_SHOW_LAYERS      "Show Layers (not available yet)\nShow Layers"
+    ID_PENDING_MULTIPLE_CHUNKS  "Edit Multiple Chunks at once. (not available yet)\nMultiple Chunks"
+    ID_PENDING_GROUND_EFFECTS   "Ground Effects Tools (not available yet)\nGround Effects"
+    ID_PENDING_FLIGHT_BOUNDS    "Flight Bounds (not available yet)\nFlight Bounds"
+    ID_PENDING_DOODADS          "Show Doodad Tools (not available yet)\nDoodad Tools"
+    ID_PENDING_SOUND_POINTS     "Sound Points (not available yet)\nSound Points"
+    ID_PENDING_LIGHTS           "Point/Spot Lights (not available yet)\nLights"
+    ID_PENDING_LIQUIDS          "Use this tool to place bodies of liquids (water, lava). (not available yet)\nLiquids"
+    ID_PENDING_LAYER_COUNT      "Show the number of textures painted on terrain (not available yet)\nLayer Count"
+    ID_PENDING_COMPASS          "Turn Compass display on/off (not available yet)\nCompass"
+    ID_PENDING_SUNLIGHT         "Switch between real game lights and cheezy lights (not available yet)\nSun"
+    ID_PENDING_SEA_LEVEL        "View Sea Level (not available yet)\nSea Level"
+    ID_PENDING_DEATH_PLANE      "View Death Plane (not available yet)\nDeath Plane"
+    ID_PENDING_DOODAD_WIREFRAME "Show all doodads in wireframe mode (not available yet)\nDoodads Wireframe"
+    ID_PENDING_CREATURE_DISPLAY "Not identified yet, most likely the creatures on/off\nCreatures"
+    ID_PENDING_TAXI_PATHS       "Taxi paths (not available yet)\nTaxi Paths"
+    ID_PENDING_ANIMATIONS       "Show Animations (not available yet)\nAnimations"
+    ID_PENDING_IDLE             "Not identified yet (idle)\nIdle"
+    ID_PENDING_PATHING          "View Pathing (not available yet)\nPathing"
+    ID_PENDING_SPECULAR         "Not identified yet, most likely the specular reflections on/off\nSpecular"
     ID_PENDING_GOTO             "Go to a position on the map (not available yet)\nGo To Location"
-    ID_PENDING_CREATURES        "Place and edit creature spawns (not available yet)\nCreatures"
     ID_PENDING_TEXT             "Browse and edit game text (not available yet)\nText"
     ID_PENDING_OBJECT_INFO      "Information on the object under the cursor (not available yet)\nObject Info"
     ID_PENDING_SPELL_VISUALS    "Preview spell visuals (not available yet)\nSpell Visuals"
-    ID_PENDING_LIGHTING         "Edit the world lighting (not available yet)\nLighting"
     ID_PENDING_MODEL_VIEWER     "View a model on its own (not available yet)\nModel Viewer"
-    ID_PENDING_MISC             "Miscellaneous tools (not available yet)\nMisc"
-    ID_PENDING_ZONE_MUSIC       "Zone music and ambience (not available yet)\nZone Music"
-    ID_PENDING_PATHS            "Creature paths and waypoints (not available yet)\nPaths"
     ID_PENDING_WEATHER          "Edit the weather (not available yet)\nWeather"
-    ID_PENDING_SELECT           "Select and move objects (not available yet)\nSelect"
-    ID_PENDING_FLATTEN          "Flatten the terrain (not available yet)\nFlatten"
-    ID_PENDING_IMPASSABLE       "Paint impassable terrain (not available yet)\nImpassable"
-    ID_PENDING_TEXTURE_PAINT    "Paint terrain textures (not available yet)\nTexture Paint"
-    ID_PENDING_LAYERS           "Edit the texture layers of a chunk (not available yet)\nTexture Layers"
-    ID_PENDING_LAYER_VIEW       "Show the texture layers (not available yet)\nLayer View"
-    ID_PENDING_HOLES            "Cut and fill terrain holes (not available yet)\nHoles"
-    ID_PENDING_GROUND_CLUTTER   "Paint ground clutter (not available yet)\nGround Clutter"
-    ID_PENDING_TAXI             "Edit flight paths (not available yet)\nTaxi Paths"
-    ID_PENDING_DOODADS          "Place doodads (not available yet)\nDoodads"
     ID_PENDING_WMOS             "Place WMOs (not available yet)\nWMOs"
-    ID_PENDING_SOUND_EMITTERS   "Place sound emitters (not available yet)\nSound Emitters"
-    ID_PENDING_LIGHTS           "Place lights (not available yet)\nLights"
     ID_PENDING_CONDITIONS       "Edit conditions (not available yet)\nConditions"
-    ID_PENDING_LIQUIDS          "Paint water and other liquids (not available yet)\nLiquids"
     ID_PENDING_ITEMS            "Browse and edit items (not available yet)\nItems"
-    ID_PENDING_CAMERA_KEYS      "Camera controls (not available yet)\nCamera Controls"
-    ID_PENDING_LAYER_COUNT      "Show the texture layer count of each chunk (not available yet)\nLayer Count"
-    ID_PENDING_COMPASS          "Show the compass (not available yet)\nCompass"
-    ID_PENDING_SUNLIGHT         "Turn sunlight on/off (not available yet)\nSunlight"
-    ID_PENDING_SEA_LEVEL        "Show the sea level (not available yet)\nSea Level"
-    ID_PENDING_DEATH_PLANE      "Show the death plane (not available yet)\nDeath Plane"
-    ID_PENDING_DOODAD_WIREFRAME "Doodads in wireframe (not available yet)\nDoodads Wireframe"
-    ID_PENDING_ANIMATIONS       "Turn model animations on/off (not available yet)\nAnimations"
-    ID_PENDING_PATHING          "Show the pathing mesh (not available yet)\nPathing"
-    ID_PENDING_UNKNOWN1         "A WoWEdit display toggle not identified yet\nUnidentified"
-    ID_PENDING_UNKNOWN2         "A WoWEdit display toggle not identified yet\nUnidentified"
-    ID_PENDING_UNKNOWN3         "A WoWEdit display toggle not identified yet\nUnidentified"
-    ID_PENDING_UNKNOWN4         "A WoWEdit display toggle not identified yet\nUnidentified"
-    ID_PENDING_UNKNOWN5         "A WoWEdit display toggle not identified yet\nUnidentified"
     ID_PENDING_WORLD_STATES     "Edit world states (not available yet)\nWorld States"
+    ID_PENDING_UNKNOWN1         "A WoWEdit button not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN2         "A WoWEdit button not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN3         "A WoWEdit button not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN4         "A WoWEdit button not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN5         "A WoWEdit button not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN6         "A WoWEdit button not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN7         "A WoWEdit button not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN8         "A WoWEdit button not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN9         "A WoWEdit button not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN10        "A WoWEdit button not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN11        "A WoWEdit button not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN12        "A WoWEdit button not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN13        "A WoWEdit button not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN14        "A WoWEdit button not identified yet\nUnidentified"
 END
 
 

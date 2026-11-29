@@ -4,8 +4,8 @@
 // WowEdit application: the main frame (port; see WowEditApp.h), laid out as Blizzard's WoWEdit: the menu bar (Project,
 // Edit, View, Terrain, World, Spawning, State Control, Text, Spells, Items, Misc, Help), three docked toolbars (the
 // main toolbar along the top, the tools down the left, the display toggles along the bottom) and the status bar. The
-// menus and accelerators come from WowEdit.rc, the buttons from the tables in MainFrm.cpp. The Brush Settings and
-// Render Distance bars dock on the right, hidden until asked for. The bar layout and the window placement are kept
+// menus and accelerators come from WowEdit.rc, the buttons from the tables in MainFrm.cpp. The Render Distance bar
+// docks on the right, hidden until asked for; the Terrain window (TerrainDlg.h) is out while the terrain tools are. The bar layout and the window placement are kept
 // in WowEdit.ini.
 //
 // WoWEdit's toolbars are plain MFC toolbars (CToolBar, with grippers): their grip is a raised bar under the classic
@@ -13,6 +13,7 @@
 
 #include "StdAfx.h"
 #include "ControlBars.h"
+#include "TerrainDlg.h"
 
 class CMainFrame : public CFrameWnd {
     DECLARE_DYNCREATE(CMainFrame)
@@ -21,17 +22,17 @@ class CMainFrame : public CFrameWnd {
     CMainFrame();
 
     BOOL PreCreateWindow(CREATESTRUCT& cs) override;
-    BOOL OnCmdMsg(UINT id, int code, void* extra, AFX_CMDHANDLERINFO* handlerInfo) override;
     void RestorePlacement(int showCommand);
     // Once per engine frame (CWowEditApp's idle): the frame rate in the status bar.
     void CountFrame();
+    // Once per engine frame: the tool windows follow their tools.
+    void UpdateToolWindows();
 
     protected:
     afx_msg int OnCreate(LPCREATESTRUCT createStruct);
     afx_msg void OnClose();
     afx_msg void OnTimeOfDay();
     afx_msg void OnUpdateTimeOfDay(CCmdUI* cmdUI);
-    afx_msg void OnToolBarDropDown(NMHDR* header, LRESULT* result);
     DECLARE_MESSAGE_MAP()
 
     private:
@@ -43,7 +44,7 @@ class CMainFrame : public CFrameWnd {
     CWowEditToolBar m_mainToolBar;
     CWowEditToolBar m_toolsToolBar;
     CWowEditToolBar m_displayToolBar;
-    CToolPaletteBar m_toolPalette;
+    CTerrainDlg m_terrainDlg;
     CDistanceBar m_distanceBar;
 
     ULONGLONG m_fpsStart;

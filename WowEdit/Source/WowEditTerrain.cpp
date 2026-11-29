@@ -26,7 +26,7 @@
 static int32_t s_grid = WOWEDITGRID_OFF;
 static bool s_slopes;
 static int32_t s_overlay = WOWEDITOVERLAY_OFF;
-static WowEditBrushSettings s_brush = { false, 10.0f, 0.5f };
+static WowEditBrushSettings s_brush = { false, 10.0f, 0.5f, WOWEDITBRUSHMODE_HILL_SOFT, 0.5f };
 static C3Vector s_brushPoint; // the terrain point under the cursor
 static bool s_brushPointValid;
 static CGxTex* s_brushTexture;
@@ -556,6 +556,8 @@ void WowEditTerrainSetBrush(const WowEditBrushSettings& settings) {
         s_brush.radius = settings.radius < WOWEDITBRUSH_MAX_RADIUS ? settings.radius : WOWEDITBRUSH_MAX_RADIUS;
     }
     s_brush.innerFraction = settings.innerFraction > 0.0f ? (settings.innerFraction < 1.0f ? settings.innerFraction : 1.0f) : 0.0f;
+    s_brush.mode = settings.mode >= 0 && settings.mode < NUM_WOWEDITBRUSHMODES ? settings.mode : s_brush.mode;
+    s_brush.strength = settings.strength > 0.0f ? (settings.strength < 1.0f ? settings.strength : 1.0f) : 0.0f;
     s_brushPointValid = false;
     UpdateTerrainPass();
 

@@ -19,99 +19,101 @@ static const UINT s_indicators[] = {
     ID_INDICATOR_FPS,
 };
 
-// ---- The toolbars, after WoWEdit's of the Wrath of the Lich King era (the icons: res/README.md). The buttons this
-// editor does not have yet are there, disabled (ID_PENDING_*).
+// ---- The toolbars, as WoWEdit's of Data 4.0.0 (2010). The icons are res/ToolbarIcons.png's, by their index (32 to a
+// row; res/README.md): where the sheet has no icon for a WoWEdit button, a placeholder stands in (noted). The
+// buttons this editor does not have yet are there, disabled (ID_PENDING_*).
 
-#define BUTTON(id, key) { id, WowEditIcon(key), 0 }
-#define TOGGLE(id, key) { id, WowEditIcon(key), TBBS_CHECKBOX }
+#define BUTTON(id, image) { id, image, 0 }
+#define TOGGLE(id, image) { id, image, TBBS_CHECKBOX }
 #define SEPARATOR { 0, 0, 0 }
 
 static const WowEditToolButton s_mainButtons[] = {
-    BUTTON(ID_FILE_OPEN_MAP, 1),
-    BUTTON(ID_PENDING_GOTO, 2),
+    BUTTON(ID_FILE_OPEN_MAP, 0),
+    BUTTON(ID_PENDING_MINIMAP_VIEW, 1),
     SEPARATOR,
-    BUTTON(ID_PENDING_CREATURES, 5),
-    BUTTON(ID_PENDING_TEXT, 7),
-    BUTTON(ID_PENDING_OBJECT_INFO, 8),
-    BUTTON(ID_PENDING_SPELL_VISUALS, 9),
+    BUTTON(ID_PENDING_CREATURES, 4),
+    BUTTON(ID_PENDING_SPELLS, 6),
+    BUTTON(ID_PENDING_UNKNOWN1, 39),    // A blue face; placeholder icon.
+    BUTTON(ID_PENDING_QUESTS, 7),
+    BUTTON(ID_PENDING_UNKNOWN2, 8),
     SEPARATOR,
-    BUTTON(ID_PENDING_LIGHTING, 11),
-    { ID_VIEW_TIME_OF_DAY, WowEditIcon(14), BTNS_WHOLEDROPDOWN },
+    BUTTON(ID_PENDING_LIGHTING, 10),
+    BUTTON(ID_VIEW_TIME_OF_DAY, 13),
     SEPARATOR,
-    BUTTON(ID_PENDING_MODEL_VIEWER, 12),
+    BUTTON(ID_PENDING_UNKNOWN3, 11),
     SEPARATOR,
-    BUTTON(ID_PENDING_MISC, 13),
+    BUTTON(ID_PENDING_UNKNOWN4, 50),
+    BUTTON(ID_PENDING_MISC, 12),
     BUTTON(ID_PENDING_ZONE_MUSIC, 44),
-    BUTTON(ID_PENDING_PATHS, 17),
-    BUTTON(ID_PENDING_WEATHER, 10),
+    BUTTON(ID_PENDING_FLIGHT_PATHS, 16),
+    BUTTON(ID_PENDING_UNKNOWN5, 39),    // A map; placeholder icon.
+    BUTTON(ID_PENDING_UNKNOWN6, 39),    // A download arrow over the ground; placeholder icon.
 };
 
 static const WowEditToolButton s_toolsButtons[] = {
-    BUTTON(ID_TOOL_NONE, 21),
-    BUTTON(ID_PENDING_SELECT, 23),
+    BUTTON(ID_TOOL_NONE, 20),
+    BUTTON(ID_PENDING_LOCATION_INFO, 22),
     SEPARATOR,
-    TOGGLE(ID_TOOL_BRUSH, 25),
-    BUTTON(ID_PENDING_FLATTEN, 26),
-    BUTTON(ID_EDIT_COPY, 27),
-    BUTTON(ID_EDIT_PASTE, 28),
-    BUTTON(ID_EDIT_CUT, 29),
-    BUTTON(ID_PENDING_IMPASSABLE, 30),
+    TOGGLE(ID_TOOL_BRUSH, 24),
+    BUTTON(ID_PENDING_GRADE, 25),
+    BUTTON(ID_PENDING_TERRAIN_COPY, 26),
+    BUTTON(ID_PENDING_TERRAIN_PASTE, 27),
+    BUTTON(ID_PENDING_HOLES, 28),
+    BUTTON(ID_PENDING_IMPASSABLE, 29),
     SEPARATOR,
-    BUTTON(ID_PENDING_TEXTURE_PAINT, 97),
-    BUTTON(ID_PENDING_LAYERS, 33),
-    BUTTON(ID_PENDING_LAYER_VIEW, 34),
-    BUTTON(ID_PENDING_HOLES, 35),
-    BUTTON(ID_PENDING_GROUND_CLUTTER, 37),
-    BUTTON(ID_PENDING_TAXI, 38),
+    BUTTON(ID_PENDING_TEXTURE_TOOLS, 32),
+    BUTTON(ID_PENDING_LAYER_ALPHAS, 33),
+    BUTTON(ID_PENDING_SHOW_LAYERS, 34),
+    BUTTON(ID_PENDING_MULTIPLE_CHUNKS, 35),
+    BUTTON(ID_PENDING_GROUND_EFFECTS, 37),
+    BUTTON(ID_PENDING_FLIGHT_BOUNDS, 38),
     SEPARATOR,
     BUTTON(ID_PENDING_DOODADS, 41),
-    BUTTON(ID_PENDING_WMOS, 61),
-    TOGGLE(ID_TOOL_AREA_PAINT, 43),
-    BUTTON(ID_PENDING_SOUND_EMITTERS, 44),
+    BUTTON(ID_PENDING_UNKNOWN7, 41),    // A second crate.
+    SEPARATOR,
+    TOGGLE(ID_TOOL_AREA_PAINT, 42),
+    BUTTON(ID_PENDING_SOUND_POINTS, 44),
     BUTTON(ID_PENDING_LIGHTS, 46),
-    BUTTON(ID_PENDING_CONDITIONS, 48),
+    BUTTON(ID_PENDING_UNKNOWN8, 48),
     BUTTON(ID_PENDING_LIQUIDS, 49),
 };
 
-// The display toggles, in the order of WoWEdit's bottom toolbar (grid, layer count, fog, doodads, WMOs, compass,
-// shadows, sunlight, water, sea level, death plane, impathable, sky, wireframe, doodads wireframe, animations,
-// terrain, pathing), with this editor's own toggles beside their kin.
+// The view toggles. The keyboard pair's second button is this editor's AZERTY toggle; the view toggles WoWEdit's bar
+// does not have (area IDs, particulates, normals, WMO collision, markers) are in View > Display only.
 static const WowEditToolButton s_displayButtons[] = {
     TOGGLE(ID_VIEW_GAME, 51),
     SEPARATOR,
-    BUTTON(ID_PENDING_CAMERA_KEYS, 52),
+    BUTTON(ID_PENDING_UNKNOWN9, 52),
     TOGGLE(ID_VIEW_AZERTY, 53),
     SEPARATOR,
     TOGGLE(ID_VIEW_GRID, 54),
-    TOGGLE(ID_VIEW_AREAS, 71),
     BUTTON(ID_PENDING_LAYER_COUNT, 56),
     TOGGLE(ID_VIEW_FOG, 59),
-    TOGGLE(ID_VIEW_DETAIL_DOODADS, 60),
     TOGGLE(ID_VIEW_DOODADS, 61),
     TOGGLE(ID_VIEW_WMOS, 62),
-    BUTTON(ID_PENDING_COMPASS, 63),
-    TOGGLE(ID_VIEW_SHADOWS, 12),
-    BUTTON(ID_PENDING_SUNLIGHT, 11),
-    TOGGLE(ID_VIEW_PARTICULATES, 65),
-    TOGGLE(ID_VIEW_WATER, 73),
-    BUTTON(ID_PENDING_SEA_LEVEL, 67),
-    BUTTON(ID_PENDING_DEATH_PLANE, 75),
-    TOGGLE(ID_VIEW_SLOPES, 76),
-    TOGGLE(ID_VIEW_SKY, 77),
-    TOGGLE(ID_VIEW_WIREFRAME, 78),
-    BUTTON(ID_PENDING_DOODAD_WIREFRAME, 79),
-    TOGGLE(ID_VIEW_NORMALS, 57),
-    TOGGLE(ID_VIEW_COLLISION, 80),
-    TOGGLE(ID_VIEW_MARKERS, 64),
-    BUTTON(ID_PENDING_ANIMATIONS, 81),
-    TOGGLE(ID_VIEW_TERRAIN, 83),
-    BUTTON(ID_PENDING_PATHING, 84),
-    SEPARATOR,
-    BUTTON(ID_PENDING_UNKNOWN1, 85),
-    BUTTON(ID_PENDING_UNKNOWN2, 86),
-    BUTTON(ID_PENDING_UNKNOWN3, 87),
-    BUTTON(ID_PENDING_UNKNOWN4, 88),
-    BUTTON(ID_PENDING_UNKNOWN5, 89),
+    BUTTON(ID_PENDING_COMPASS, 64),
+    TOGGLE(ID_VIEW_SHADOWS, 11),
+    BUTTON(ID_PENDING_SUNLIGHT, 10),
+    TOGGLE(ID_VIEW_WATER, 67),
+    BUTTON(ID_PENDING_UNKNOWN10, 57),   // A green square; placeholder icon.
+    BUTTON(ID_PENDING_SEA_LEVEL, 68),
+    BUTTON(ID_PENDING_DEATH_PLANE, 76),
+    BUTTON(ID_PENDING_UNKNOWN11, 39),   // A blue grid; placeholder icon.
+    TOGGLE(ID_VIEW_SLOPES, 77),
+    TOGGLE(ID_VIEW_SKY, 78),
+    TOGGLE(ID_VIEW_WIREFRAME, 79),
+    BUTTON(ID_PENDING_DOODAD_WIREFRAME, 80),
+    BUTTON(ID_PENDING_UNKNOWN12, 81),
+    BUTTON(ID_PENDING_CREATURE_DISPLAY, 4),
+    BUTTON(ID_PENDING_TAXI_PATHS, 17),
+    BUTTON(ID_PENDING_ANIMATIONS, 82),
+    BUTTON(ID_PENDING_IDLE, 83),
+    TOGGLE(ID_VIEW_TERRAIN, 24),
+    BUTTON(ID_PENDING_PATHING, 86),
+    TOGGLE(ID_VIEW_DETAIL_DOODADS, 87),
+    BUTTON(ID_PENDING_SPECULAR, 88),
+    BUTTON(ID_PENDING_UNKNOWN13, 89),
+    BUTTON(ID_PENDING_UNKNOWN14, 90),
 };
 
 #undef BUTTON
@@ -129,13 +131,10 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
     ON_UPDATE_COMMAND_UI(ID_VIEW_TOOLS_TOOLBAR, &CFrameWnd::OnUpdateControlBarMenu)
     ON_COMMAND_EX(ID_VIEW_DISPLAY_TOOLBAR, &CFrameWnd::OnBarCheck)
     ON_UPDATE_COMMAND_UI(ID_VIEW_DISPLAY_TOOLBAR, &CFrameWnd::OnUpdateControlBarMenu)
-    ON_COMMAND_EX(ID_VIEW_TOOL_PALETTE, &CFrameWnd::OnBarCheck)
-    ON_UPDATE_COMMAND_UI(ID_VIEW_TOOL_PALETTE, &CFrameWnd::OnUpdateControlBarMenu)
     ON_COMMAND_EX(ID_VIEW_DISTANCE_BAR, &CFrameWnd::OnBarCheck)
     ON_UPDATE_COMMAND_UI(ID_VIEW_DISTANCE_BAR, &CFrameWnd::OnUpdateControlBarMenu)
     ON_COMMAND(ID_VIEW_TIME_OF_DAY, &CMainFrame::OnTimeOfDay)
     ON_UPDATE_COMMAND_UI(ID_VIEW_TIME_OF_DAY, &CMainFrame::OnUpdateTimeOfDay)
-    ON_NOTIFY(TBN_DROPDOWN, AFX_IDW_TOOLBAR, &CMainFrame::OnToolBarDropDown)
 END_MESSAGE_MAP()
 
 CMainFrame::CMainFrame() {
@@ -179,24 +178,18 @@ int CMainFrame::OnCreate(LPCREATESTRUCT createStruct) {
 
     const DWORD barStyle = CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_FIXED;
 
-    if (!this->m_toolPalette.Create(this, IDD_TOOL_PALETTE, CBRS_RIGHT | barStyle, ID_VIEW_TOOL_PALETTE) ||
-        !this->m_distanceBar.Create(this, IDD_DISTANCE_BAR, CBRS_RIGHT | barStyle, ID_VIEW_DISTANCE_BAR)) {
+    if (!this->m_distanceBar.Create(this, IDD_DISTANCE_BAR, CBRS_RIGHT | barStyle, ID_VIEW_DISTANCE_BAR)) {
         return -1;
     }
 
-    this->m_toolPalette.SetWindowText(_T("Brush Settings"));
     this->m_distanceBar.SetWindowText(_T("Render Distance"));
-    this->m_toolPalette.Initialize();
     this->m_distanceBar.Initialize();
-    this->m_toolPalette.EnableDocking(CBRS_ALIGN_LEFT | CBRS_ALIGN_RIGHT);
     this->m_distanceBar.EnableDocking(CBRS_ALIGN_LEFT | CBRS_ALIGN_RIGHT);
 
     this->DockControlBar(&this->m_mainToolBar, AFX_IDW_DOCKBAR_TOP);
     this->DockControlBar(&this->m_toolsToolBar, AFX_IDW_DOCKBAR_LEFT);
     this->DockControlBar(&this->m_displayToolBar, AFX_IDW_DOCKBAR_BOTTOM);
-    this->DockControlBar(&this->m_toolPalette, AFX_IDW_DOCKBAR_RIGHT);
     this->DockControlBar(&this->m_distanceBar, AFX_IDW_DOCKBAR_RIGHT);
-    this->ShowControlBar(&this->m_toolPalette, FALSE, FALSE);
     this->ShowControlBar(&this->m_distanceBar, FALSE, FALSE);
 
     // A saved layout, unless it names a control bar this frame does not have (written by another set of bars).
@@ -268,25 +261,31 @@ void CMainFrame::OnClose() {
     CFrameWnd::OnClose();
 }
 
-BOOL CMainFrame::OnCmdMsg(UINT id, int code, void* extra, AFX_CMDHANDLERINFO* handlerInfo) {
-    const BOOL handled = CFrameWnd::OnCmdMsg(id, code, extra, handlerInfo);
+// Once per engine frame: the Terrain window is out while the terrain tools are.
+void CMainFrame::UpdateToolWindows() {
+    CWowEditDoc* document = theApp.GetDocument();
+    bool enabled = false;
+    bool checked = false;
 
-    // Picking up the terrain brush brings out its settings.
-    if (handled && code == CN_COMMAND && !handlerInfo && id == ID_TOOL_BRUSH) {
-        CWowEditDoc* document = theApp.GetDocument();
-        bool enabled = false;
-        bool checked = false;
-
-        if (document && document->GetSession()) {
-            document->GetSession()->GetCommandStatus(static_cast<int32_t>(id - ID_WOWEDIT_FIRST), &enabled, &checked);
-        }
-
-        if (checked && !this->m_toolPalette.IsVisible()) {
-            this->ShowControlBar(&this->m_toolPalette, TRUE, TRUE);
-        }
+    if (document && document->GetSession()) {
+        document->GetSession()->GetCommandStatus(static_cast<int32_t>(ID_TOOL_BRUSH - ID_WOWEDIT_FIRST), &enabled, &checked);
     }
 
-    return handled;
+    if (!this->m_terrainDlg.GetSafeHwnd() && (!checked || !this->m_terrainDlg.Create(this))) {
+        return;
+    }
+
+    if (checked != (this->m_terrainDlg.IsWindowVisible() != FALSE)) {
+        if (checked) {
+            this->m_terrainDlg.Place();
+        }
+
+        this->m_terrainDlg.ShowWindow(checked ? SW_SHOWNOACTIVATE : SW_HIDE);
+    }
+
+    if (checked) {
+        this->m_terrainDlg.Refresh();
+    }
 }
 
 void CMainFrame::CountFrame() {
@@ -309,7 +308,8 @@ void CMainFrame::CountFrame() {
     }
 }
 
-// ---- Time of day: a drop-down button on the main toolbar, the same commands as View > Time of Day
+// ---- Time of day: a button on the main toolbar that drops the same commands as View > Time of Day. A plain button:
+// CToolBar sizes the bar from the button size alone, so a drop-down button's arrow would push the last button out.
 
 void CMainFrame::ShowTimeOfDayMenu(const CPoint& screen) {
     CMenu menu;
@@ -328,26 +328,25 @@ void CMainFrame::ShowTimeOfDayMenu(const CPoint& screen) {
 }
 
 void CMainFrame::OnTimeOfDay() {
-    CPoint cursor;
-    GetCursorPos(&cursor);
-    this->ShowTimeOfDayMenu(cursor);
+    // Under the button when clicked from the toolbar, else at the cursor.
+    CPoint at;
+    GetCursorPos(&at);
+    const int index = this->m_mainToolBar.CommandToIndex(ID_VIEW_TIME_OF_DAY);
+
+    if (index >= 0 && this->m_mainToolBar.IsWindowVisible()) {
+        CRect button;
+        this->m_mainToolBar.GetItemRect(index, &button);
+        this->m_mainToolBar.ClientToScreen(&button);
+
+        if (button.PtInRect(at)) {
+            at = CPoint(button.left, button.bottom);
+        }
+    }
+
+    this->ShowTimeOfDayMenu(at);
 }
 
 void CMainFrame::OnUpdateTimeOfDay(CCmdUI* cmdUI) {
     CWowEditDoc* document = theApp.GetDocument();
     cmdUI->Enable(document && document->GetSession());
-}
-
-void CMainFrame::OnToolBarDropDown(NMHDR* header, LRESULT* result) {
-    const NMTOOLBAR* toolbar = reinterpret_cast<const NMTOOLBAR*>(header);
-    *result = TBDDRET_DEFAULT;
-
-    if (toolbar->iItem != ID_VIEW_TIME_OF_DAY) {
-        return;
-    }
-
-    CRect button;
-    this->m_mainToolBar.GetToolBarCtrl().GetRect(toolbar->iItem, &button);
-    this->m_mainToolBar.ClientToScreen(&button);
-    this->ShowTimeOfDayMenu(CPoint(button.left, button.bottom));
 }

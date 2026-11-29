@@ -44,6 +44,7 @@ class CWowEditDoc : public CDocument {
 
     private:
     void UpdateMapTitle();
+    void PutDownTools(int32_t except);
     void UpdateCommand(CCmdUI* cmdUI, int32_t command);
     void UpdateUndoText(CCmdUI* cmdUI, const char* verb, const char* name, const char* key);
 

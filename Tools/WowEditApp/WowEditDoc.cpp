@@ -189,28 +189,50 @@ void CWowEditDoc::UpdateUndoText(CCmdUI* cmdUI, const char* verb, const char* na
     cmdUI->SetText(text);
 }
 
-void CWowEditDoc::OnEditorCommand(UINT id) {
-    if (this->m_session) {
-        this->m_session->DoCommand(static_cast<int32_t>(id - ID_WOWEDIT_FIRST));
-    }
-}
-
-// The tools are toggles: putting the current one down toggles it off.
+// The tools (the left toolbar's modes) are toggles, one at a time: picking one up puts the others down, and Esc (the
+// null tool) puts the current one down.
 static const int32_t s_tools[] = { WOWEDITCMD_TOOL_BRUSH, WOWEDITCMD_AREA_PAINT };
 
-void CWowEditDoc::OnToolNone() {
+static bool IsTool(int32_t command) {
+    for (int32_t tool : s_tools) {
+        if (tool == command) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void CWowEditDoc::OnEditorCommand(UINT id) {
     if (!this->m_session) {
         return;
     }
 
+    const int32_t command = static_cast<int32_t>(id - ID_WOWEDIT_FIRST);
+
+    if (IsTool(command)) {
+        this->PutDownTools(command);
+    }
+
+    this->m_session->DoCommand(command);
+}
+
+// Toggles off every checked tool but the one given.
+void CWowEditDoc::PutDownTools(int32_t except) {
     for (int32_t tool : s_tools) {
         bool enabled = false;
         bool checked = false;
         this->m_session->GetCommandStatus(tool, &enabled, &checked);
 
-        if (checked) {
+        if (checked && tool != except) {
             this->m_session->DoCommand(tool);
         }
+    }
+}
+
+void CWowEditDoc::OnToolNone() {
+    if (this->m_session) {
+        this->PutDownTools(-1);
     }
 }
 
