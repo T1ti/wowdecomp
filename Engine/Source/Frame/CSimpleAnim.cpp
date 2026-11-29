@@ -2174,10 +2174,7 @@ void CSimplePathAnim::Apply(float progress) {
     }
 
     float t = fabsf(progress);
-    float scaled = count * t;
-    float biased = fabsf(scaled) + 65536.0f;
-    uint32_t sign = *reinterpret_cast<uint32_t*>(&scaled) >> 31;
-    int16_t index = static_cast<int16_t>((((*reinterpret_cast<int32_t*>(&biased) >> 7) & 0x7FFF) ^ sign) - sign);
+    int16_t index = CMath::ftrunc_16_(count * t);
 
     C2Vector position;
 

@@ -35,6 +35,7 @@ class CMath {
     static int32_t ftrunc(float f);
     static int32_t ftol_round_0_255_(float x);
     static uint8_t ftol_0_256_(float x);
+    static int16_t ftrunc_16_(float x);
     static uint32_t fuint_(float r);
     static uint32_t fuint_n(float r);
     static double log2_(double x);
@@ -133,6 +134,17 @@ inline uint8_t CMath::ftol_0_256_(float x) {
     // Adding 512 pins the exponent so the integer part lands in the mantissa bits above bit 14.
     float biased = x + 512.0f;
     return static_cast<uint8_t>(*reinterpret_cast<uint32_t*>(&biased) >> 14);
+}
+
+// INLINED (name inferred): asserted at cmath.h:131/132 in 12213 (CSimplePathAnim::Apply in 4.1). Truncates toward
+// zero for |x| < 32768: adding 65536 puts the integer part of |x| in mantissa bits 7..21, then the sign is applied.
+inline int16_t CMath::ftrunc_16_(float x) {
+    STORM_ASSERT(x >= -32767.97f);
+    STORM_ASSERT(x <= 32767.97f);
+
+    float biased = fabsf(x) + 65536.0f;
+    uint32_t sign = *reinterpret_cast<uint32_t*>(&x) >> 31;
+    return static_cast<int16_t>((((*reinterpret_cast<int32_t*>(&biased) >> 7) & 0x7FFF) ^ sign) - sign);
 }
 
 // INLINED: asserted at cmath.h:257 in 12213 (the truncating fuint_ that fint_ uses on negated input); 0.5.3 names it.
