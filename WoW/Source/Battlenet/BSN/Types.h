@@ -128,12 +128,16 @@ class Blob {
 template <uint32_t N>
 class FixedBlob {
     public:
+    static const uint32_t SIZE = N; // 12213: "length == c->SIZE"
+
     /* 0000 */ uint8_t m_data[N];
 };
 
 template <uint32_t N>
 class FixedBitArray {
     public:
+    static const uint32_t SIZE = N; // 12213: "length == c->SIZE"
+
     /* 0000 */ uint8_t m_data[(N + 7) / 8];
 };
 
