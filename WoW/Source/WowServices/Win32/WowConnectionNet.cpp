@@ -10,7 +10,7 @@
 void WowConnectionNet::PlatformChangeState(WowConnection* conn, WOW_CONN_STATE oldState) {
     long networkEvents = 0;
 
-    switch (conn->m_connState) {
+    switch (conn->GetState()) {
         case WOWC_CONNECTING:
             networkEvents = FD_CONNECT | FD_CLOSE | FD_WRITE;
             break;
@@ -65,7 +65,7 @@ void WowConnectionNet::PlatformRun() {
             STORM_ASSERT(conn->m_event); // 3.0: "conn->m_event"
             HANDLE event = conn->m_event;
 
-            switch (conn->m_connState) {
+            switch (conn->GetState()) {
                 case WOWC_CONNECTING:
                     WSAEventSelect(conn->m_sock, event, FD_CONNECT | FD_CLOSE);
                     break;
@@ -124,7 +124,7 @@ void WowConnectionNet::PlatformRun() {
                     flags |= SERVICE_WRITES;
                 }
 
-                if (conn->m_connState == WOWC_DISCONNECTING) {
+                if (conn->GetState() == WOWC_DISCONNECTING) {
                     flags |= SERVICE_DISCONNECT;
                 }
 
