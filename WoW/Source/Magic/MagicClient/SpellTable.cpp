@@ -42,6 +42,7 @@ void SkillLineRecTable::InternalDelete(SKILLLINEREC* ptr) {
 // VERIFY: 4ba0fa22 manual
 // OFFSET: 0x00811CC0
 SKILLLINEREC* SkillLineRecTable::InternalNew(TSExplicitList<SKILLLINEREC>* listptr, size_t extrabytes, uint32_t flags) {
+    STORM_ASSERT(extrabytes == 0); // 12213 (CDataAllocator.h:213): the allocator-backed table template
     SKILLLINEREC* rec = s_skillLineRecAllocator.New<SKILLLINEREC>(1);
     listptr->LinkToHead(rec);
     return rec;
