@@ -9271,12 +9271,12 @@ static int32_t Script_SetAction(lua_State* L) {
 
         PetAction* petAction = GetPetAction(CGActionBar::GetSlotSpellAction(slot));
 
-        if (!petAction || !petAction->m_data) {
+        if (!petAction || !petAction->m_action) {
             lua_pushnil(L);
             return 1;
         }
 
-        uint32_t value = petAction->m_data;
+        uint32_t value = petAction->m_action;
         char token[64];
         const char* text;
 
@@ -9298,9 +9298,9 @@ static int32_t Script_SetAction(lua_State* L) {
                 Spell_C_GetSpellCooldown(value & PetAction::PackingMasks::ID_MASK, 1, &petDuration, &petStart, &petEnable);
 
                 if (petEnable && petStart && petDuration) {
-                    result = tooltip->SetSpell(petAction->m_data & PetAction::PackingMasks::ID_MASK, 0, petStart + petDuration - OsGetAsyncTimeMs(), 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
+                    result = tooltip->SetSpell(petAction->m_action & PetAction::PackingMasks::ID_MASK, 0, petStart + petDuration - OsGetAsyncTimeMs(), 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
                 } else {
-                    result = tooltip->SetSpell(petAction->m_data & PetAction::PackingMasks::ID_MASK, 0, 0, 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
+                    result = tooltip->SetSpell(petAction->m_action & PetAction::PackingMasks::ID_MASK, 0, 0, 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
                 }
 
                 goto done;
@@ -9834,22 +9834,22 @@ static int32_t Script_SetPetAction(lua_State* L) {
     uint32_t slot = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
     const PetAction* action = GetPetAction(slot);
 
-    if (!action || !action->m_data) {
+    if (!action || !action->m_action) {
         lua_pushnil(L);
         return 1;
     }
 
-    uint32_t kind = (action->m_data >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK;
+    uint32_t kind = (action->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK;
     uint32_t start = 0;
     uint32_t duration = 0;
     uint32_t enable = 0;
     int32_t result;
 
-    if ((kind == PetAction::Kind::SPELL || kind - PetAction::Kind::UNKNOWN_8 <= (PetAction::Kind::UNKNOWN_17 - PetAction::Kind::UNKNOWN_8)) && (Spell_C_GetSpellCooldown(action->m_data & PetAction::PackingMasks::ID_MASK, 1, &duration, &start, &enable), enable) && start && duration) {
-        int32_t spellId = action->m_data & PetAction::PackingMasks::ID_MASK;
+    if ((kind == PetAction::Kind::SPELL || kind - PetAction::Kind::UNKNOWN_8 <= (PetAction::Kind::UNKNOWN_17 - PetAction::Kind::UNKNOWN_8)) && (Spell_C_GetSpellCooldown(action->m_action & PetAction::PackingMasks::ID_MASK, 1, &duration, &start, &enable), enable) && start && duration) {
+        int32_t spellId = action->m_action & PetAction::PackingMasks::ID_MASK;
         result = tooltip->SetSpell(spellId, 0, start + duration - OsGetAsyncTimeMs(), 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
     } else {
-        result = tooltip->SetSpell(action->m_data & PetAction::PackingMasks::ID_MASK, 0, 0, 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
+        result = tooltip->SetSpell(action->m_action & PetAction::PackingMasks::ID_MASK, 0, 0, 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
     }
 
     if (result) {

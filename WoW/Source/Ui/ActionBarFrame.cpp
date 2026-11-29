@@ -458,7 +458,7 @@ int32_t CGActionBar::GetPetActionSpell(uint32_t slot) {
         return 0;
     }
 
-    uint32_t petAction = pet->m_data;
+    uint32_t petAction = pet->m_action;
 
     if (!petAction) {
         return 0;
@@ -626,11 +626,11 @@ BOOL CGActionBar::HasAction(uint32_t slot) {
 
     PetAction* petAction = GetPetAction((slot - CGActionBar::TEMP_ACTION_FIRST) & ACTION_MASK::ACTION_MASK_PET_ACTION_INDEX);
 
-    if (!petAction || !petAction->m_data) {
+    if (!petAction || !petAction->m_action) {
         return 0;
     }
 
-    if (((petAction->m_data >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) - PetAction::Kind::MODE <= (PetAction::Kind::ORDER - PetAction::Kind::MODE)) { // Kinds 6 and 7: pet mode or command.
+    if (((petAction->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) - PetAction::Kind::MODE <= (PetAction::Kind::ORDER - PetAction::Kind::MODE)) { // Kinds 6 and 7: pet mode or command.
         return 1;
     }
 
@@ -852,11 +852,11 @@ const char* CGActionBar::GetTexture(int32_t slot) {
 
     PetAction* action = GetPetAction((slot - CGActionBar::TEMP_ACTION_FIRST) & ACTION_MASK::ACTION_MASK_PET_ACTION_INDEX);
 
-    if (!action || !action->m_data) {
+    if (!action || !action->m_action) {
         return nullptr;
     }
 
-    switch ((action->m_data >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) {
+    switch ((action->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) {
         case PetAction::Kind::SPELL:
         case PetAction::Kind::UNKNOWN_8:
         case PetAction::Kind::UNKNOWN_9:
@@ -870,7 +870,7 @@ const char* CGActionBar::GetTexture(int32_t slot) {
         case PetAction::Kind::UNKNOWN_17: {
             SpellRec spell;
 
-            if (g_spellDB.GetRecord(action->m_data & PetAction::PackingMasks::ID_MASK, &spell)) {
+            if (g_spellDB.GetRecord(action->m_action & PetAction::PackingMasks::ID_MASK, &spell)) {
                 CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
                 SpellIconRec* icon = g_spellIconDB.GetRecord(Spell_C_IsActiveSpell(&spell, unit) && spell.m_activeIconID ? spell.m_activeIconID : spell.m_spellIconID);
 
@@ -882,10 +882,10 @@ const char* CGActionBar::GetTexture(int32_t slot) {
             return nullptr;
         }
         case PetAction::Kind::MODE:
-            SStrPrintf(s_texture, sizeof(s_texture), "PET_%s_TEXTURE", CGPetInfo::GetModeToken(action->m_data & PetAction::PackingMasks::ID_MASK));
+            SStrPrintf(s_texture, sizeof(s_texture), "PET_%s_TEXTURE", CGPetInfo::GetModeToken(action->m_action & PetAction::PackingMasks::ID_MASK));
             return FrameScript_GetText(s_texture, -1, GENDER_NOT_APPLICABLE);
         case PetAction::Kind::ORDER:
-            SStrPrintf(s_texture, sizeof(s_texture), "PET_%s_TEXTURE", CGPetInfo::GetOrdersToken(action->m_data & PetAction::PackingMasks::ID_MASK));
+            SStrPrintf(s_texture, sizeof(s_texture), "PET_%s_TEXTURE", CGPetInfo::GetOrdersToken(action->m_action & PetAction::PackingMasks::ID_MASK));
             return FrameScript_GetText(s_texture, -1, GENDER_NOT_APPLICABLE);
     }
 
@@ -915,13 +915,13 @@ BOOL CGActionBar::IsCurrentAction(int32_t slot) {
     if (CGActionBar::IsPetAction(slot)) {
         PetAction* action = GetPetAction((slot - CGActionBar::TEMP_ACTION_FIRST) & ACTION_MASK::ACTION_MASK_PET_ACTION_INDEX);
 
-        if (!action || !action->m_data) {
+        if (!action || !action->m_action) {
             return 0;
         }
 
-        uint32_t id = action->m_data & PetAction::PackingMasks::ID_MASK;
+        uint32_t id = action->m_action & PetAction::PackingMasks::ID_MASK;
 
-        switch ((action->m_data >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) {
+        switch ((action->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) {
             case PetAction::Kind::MODE:
                 return CGPetInfo::GetPetMode() == id;
             case PetAction::Kind::ORDER:
@@ -1377,7 +1377,7 @@ void CGActionBar::UseAction(int32_t slot, const WOWGUID& target, const char* but
     } else if (CGActionBar::IsPetAction(slot)) {
         PetAction* petAction = GetPetAction(action & ACTION_MASK::ACTION_MASK_PET_ACTION_INDEX);
 
-        if (petAction && petAction->m_data) {
+        if (petAction && petAction->m_action) {
             WOWGUID none = { 0 };
             CGPetInfo::SendPetAction(*petAction, none, 0);
             SI2::PlaySoundKit("GAMEABILITYACTIVATE", nullptr, nullptr, nullptr);
@@ -2679,13 +2679,13 @@ static int32_t Script_GetActionAutocast(lua_State* L) {
     int32_t petSpell;
     int32_t spellId = CGActionBar::GetSpell(static_cast<uint32_t>(slot - 1.0), petSpell);
 
-    if (petSpell && (action = CGPetInfo::GetPetSpellAction(spellId)) && static_cast<int32_t>(action->m_data) < 0) {
+    if (petSpell && (action = CGPetInfo::GetPetSpellAction(spellId)) && static_cast<int32_t>(action->m_action) < 0) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
     }
 
-    if (action && (action->m_data & PetAction::AutocastFlags::AUTOCAST_ENABLED)) {
+    if (action && (action->m_action & PetAction::AutocastFlags::AUTOCAST_ENABLED)) {
         lua_pushnumber(L, 1.0);
         return 2;
     }

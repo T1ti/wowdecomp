@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <windows.h>
 #include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/Net/Types.h"
 #include "WoW/Source/Object/WGUID.h"
 
@@ -58,10 +59,17 @@ class PetAction {
         AUTOCAST_ALLOWED = 0x80000000,
     };
 
-    /* 0000 */ uint32_t m_data;
+    /* 0000 */ uint32_t m_action; // 0.5.3 name
 
     void SetAutocast(bool enable);
+    void SetSpell(uint32_t id);
 };
+
+// INLINED (name inferred): asserted at Unit.h:43 in 12213, where PetAction is declared.
+inline void PetAction::SetSpell(uint32_t id) {
+    STORM_ASSERT(id <= PetAction::PackingMasks::ID_MASK);
+    this->m_action = id | PetAction::PackedKind::PACKED_SPELL;
+}
 
 // Pet reaction mode and command, indexing the client tokens PASSIVE/DEFENSIVE/AGGRESSIVE
 // and WAIT/FOLLOW/ATTACK/DISMISS (PET_MODE_*, PET_ACTION_* and PET_*_TEXTURE strings).

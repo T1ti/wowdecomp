@@ -2500,7 +2500,7 @@ void CGGameUI::ClearCursor(int32_t unlock, int32_t sendEvent) {
             break;
 
         case UICURSOR_PET_ACTION:
-            CGGameUI::m_cursorPetAction.m_data = 0;
+            CGGameUI::m_cursorPetAction.m_action = 0;
             SI2::PlaySoundKit("INTERFACESOUND_CURSORDROPOBJECT", nullptr, nullptr, nullptr);
             break;
 
@@ -3250,7 +3250,7 @@ void CGGameUI::SetCursorPetAction(const PetAction* action) {
 
     const char* texture = nullptr;
 
-    switch ((action->m_data >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) {
+    switch ((action->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) {
         case PetAction::Kind::SPELL:
         case PetAction::Kind::UNKNOWN_8:
         case PetAction::Kind::UNKNOWN_9:
@@ -3264,7 +3264,7 @@ void CGGameUI::SetCursorPetAction(const PetAction* action) {
         case PetAction::Kind::UNKNOWN_17: {
             SpellRec spell;
 
-            if (g_spellDB.GetRecord(action->m_data & PetAction::PackingMasks::ID_MASK, &spell)) {
+            if (g_spellDB.GetRecord(action->m_action & PetAction::PackingMasks::ID_MASK, &spell)) {
                 SpellIconRec* icon = g_spellIconDB.GetRecord(spell.m_spellIconID);
 
                 if (icon) {
@@ -3277,14 +3277,14 @@ void CGGameUI::SetCursorPetAction(const PetAction* action) {
 
         case PetAction::Kind::MODE: {
             char token[64];
-            SStrPrintf(token, sizeof(token), "PET_%s_TEXTURE", CGPetInfo::GetModeToken(action->m_data & PetAction::PackingMasks::ID_MASK));
+            SStrPrintf(token, sizeof(token), "PET_%s_TEXTURE", CGPetInfo::GetModeToken(action->m_action & PetAction::PackingMasks::ID_MASK));
             texture = FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE);
             break;
         }
 
         case PetAction::Kind::ORDER: {
             char token[64];
-            SStrPrintf(token, sizeof(token), "PET_%s_TEXTURE", CGPetInfo::GetOrdersToken(action->m_data & PetAction::PackingMasks::ID_MASK));
+            SStrPrintf(token, sizeof(token), "PET_%s_TEXTURE", CGPetInfo::GetOrdersToken(action->m_action & PetAction::PackingMasks::ID_MASK));
             texture = FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE);
             break;
         }
@@ -3848,7 +3848,7 @@ void CGGameUI::UnitModelUpdate(const WOWGUID& guid, uint32_t flags) {
 // OFFSET: 0x0051FA50
 int32_t CGGameUI::FilterMouseDown(CMouseEvent* evt) {
     if (evt->id == EVENT_MOUSE_DOWN && evt->m_data.m_button == MOUSE_BUTTON_RIGHT) {
-        if (CGGameUI::m_cursorItem || CGGameUI::m_cursorVirtualID || CGGameUI::m_cursorMoney || CGGameUI::m_cursorSpell || CGGameUI::m_cursorPetAction.m_data || CGGameUI::m_cursorMacro || CGGameUI::m_cursorPet || CGPlayer_C::IsGiftWrapping()) {
+        if (CGGameUI::m_cursorItem || CGGameUI::m_cursorVirtualID || CGGameUI::m_cursorMoney || CGGameUI::m_cursorSpell || CGGameUI::m_cursorPetAction.m_action || CGGameUI::m_cursorMacro || CGGameUI::m_cursorPet || CGPlayer_C::IsGiftWrapping()) {
             CGGameUI::ClearCursor(1, 1);
             return 1;
         }

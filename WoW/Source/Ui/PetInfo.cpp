@@ -86,9 +86,9 @@ static TSGrowableArray<PetAction> s_petSpellActions;
 // OFFSET: 0x005D32F0
 void PetAction::SetAutocast(bool enable) {
     if (enable) {
-        this->m_data |= AutocastFlags::AUTOCAST_ENABLED;
+        this->m_action |= AutocastFlags::AUTOCAST_ENABLED;
     } else {
-        this->m_data &= ~AutocastFlags::AUTOCAST_ENABLED;
+        this->m_action &= ~AutocastFlags::AUTOCAST_ENABLED;
     }
 }
 
@@ -211,7 +211,7 @@ int32_t CGPetInfo::PetActionSlotUsable(const PetAction* action) {
         return 1;
     }
 
-    uint32_t kind = (action->m_data >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK;
+    uint32_t kind = (action->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK;
 
     if (kind != PetAction::Kind::SPELL && (kind <= PetAction::Kind::ORDER || kind > PetAction::Kind::UNKNOWN_17)) {
         return CGPetInfo::PetActionsUsable(false) ? 1 : 0;
@@ -223,7 +223,7 @@ int32_t CGPetInfo::PetActionSlotUsable(const PetAction* action) {
 
     SpellRec spell;
 
-    if (!g_spellDB.GetRecord(action->m_data & PetAction::PackingMasks::ID_MASK, &spell)) {
+    if (!g_spellDB.GetRecord(action->m_action & PetAction::PackingMasks::ID_MASK, &spell)) {
         return 0;
     }
 
@@ -271,7 +271,7 @@ int32_t CGPetInfo::PetActionSlotUsable(const PetAction* action) {
 BOOL CGPetInfo::IsAttackAction(uint32_t index) {
     const PetAction* action = GetPetAction(index);
 
-    if (action && action->m_data && (action->m_data & PetAction::PackingMasks::KIND_MASK) == PetAction::PackedKind::PACKED_ORDER && (action->m_data & PetAction::PackingMasks::ID_MASK) == PET_ORDER_ATTACK) {
+    if (action && action->m_action && (action->m_action & PetAction::PackingMasks::KIND_MASK) == PetAction::PackedKind::PACKED_ORDER && (action->m_action & PetAction::PackingMasks::ID_MASK) == PET_ORDER_ATTACK) {
         return 1;
     }
 
@@ -313,7 +313,7 @@ BOOL CGPetInfo::IsPetBarUsed() {
 // OFFSET: 0x005D3560
 PetAction* CGPetInfo::FindSpellByID(int32_t spellId) {
     for (uint32_t i = 0; i < NUM_PET_ACTION_SLOTS; i++) {
-        uint32_t action = CGPetInfo::m_actions[i].m_data;
+        uint32_t action = CGPetInfo::m_actions[i].m_action;
         uint32_t kind = (action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK;
 
         if ((kind == PetAction::Kind::SPELL || (kind >= PetAction::Kind::UNKNOWN_8 && kind <= PetAction::Kind::UNKNOWN_17)) && static_cast<int32_t>(action & PetAction::PackingMasks::ID_MASK) == spellId) {
@@ -345,7 +345,7 @@ PetAction* CGPetInfo::GetPetSpellAction(int32_t spellId) {
     for (uint32_t i = s_petSpellActions.m_count; i; ) {
         i--;
 
-        if ((s_petSpellActions.m_data[i].m_data & PetAction::PackingMasks::ID_MASK) == static_cast<uint32_t>(spellId)) {
+        if ((s_petSpellActions.m_data[i].m_action & PetAction::PackingMasks::ID_MASK) == static_cast<uint32_t>(spellId)) {
             return &s_petSpellActions.m_data[i];
         }
     }
@@ -356,7 +356,7 @@ PetAction* CGPetInfo::GetPetSpellAction(int32_t spellId) {
 // VERIFY: c7df8253 manual
 // OFFSET: 0x005D3450
 void CGPetInfo::UpdatePetSpellAction(const PetAction* action) {
-    uint32_t value = action->m_data;
+    uint32_t value = action->m_action;
 
     if ((value & PetAction::PackingMasks::KIND_MASK) != PetAction::PackedKind::PACKED_SPELL) {
         return;
@@ -365,8 +365,8 @@ void CGPetInfo::UpdatePetSpellAction(const PetAction* action) {
     for (uint32_t i = s_petSpellActions.m_count; i; ) {
         i--;
 
-        if ((s_petSpellActions.m_data[i].m_data & PetAction::PackingMasks::IDENTITY_MASK) == (value & PetAction::PackingMasks::IDENTITY_MASK)) {
-            s_petSpellActions.m_data[i].m_data = value;
+        if ((s_petSpellActions.m_data[i].m_action & PetAction::PackingMasks::IDENTITY_MASK) == (value & PetAction::PackingMasks::IDENTITY_MASK)) {
+            s_petSpellActions.m_data[i].m_action = value;
             return;
         }
     }
@@ -474,24 +474,24 @@ int32_t CGPetInfo::SetAction(uint32_t index, const PetAction& action, int32_t sa
         return 0;
     }
 
-    if (action.m_data == CGPetInfo::m_actions[index].m_data) {
+    if (action.m_action == CGPetInfo::m_actions[index].m_action) {
         return 0;
     }
 
-    if ((action.m_data & PetAction::PackingMasks::KIND_MASK) == PetAction::PackedKind::PACKED_SPELL) {
+    if ((action.m_action & PetAction::PackingMasks::KIND_MASK) == PetAction::PackedKind::PACKED_SPELL) {
         SpellRec spell;
 
-        if (g_spellDB.GetRecord(action.m_data & PetAction::PackingMasks::ID_MASK, &spell) && (spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_PASSIVE)) {
+        if (g_spellDB.GetRecord(action.m_action & PetAction::PackingMasks::ID_MASK, &spell) && (spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_PASSIVE)) {
             return 0;
         }
     }
 
     int32_t swap = -1;
 
-    if ((action.m_data & PetAction::PackingMasks::KIND_MASK) != PetAction::PackedKind::PACKED_SPELL || (action.m_data & PetAction::PackingMasks::ID_MASK)) {
+    if ((action.m_action & PetAction::PackingMasks::KIND_MASK) != PetAction::PackedKind::PACKED_SPELL || (action.m_action & PetAction::PackingMasks::ID_MASK)) {
         for (uint32_t i = 0; i < NUM_PET_ACTION_SLOTS; i++) {
-            if ((CGPetInfo::m_actions[i].m_data & PetAction::PackingMasks::IDENTITY_MASK) == (action.m_data & PetAction::PackingMasks::IDENTITY_MASK) && i != index) {
-                CGPetInfo::m_actions[i].m_data = 0;
+            if ((CGPetInfo::m_actions[i].m_action & PetAction::PackingMasks::IDENTITY_MASK) == (action.m_action & PetAction::PackingMasks::IDENTITY_MASK) && i != index) {
+                CGPetInfo::m_actions[i].m_action = 0;
                 swap = i;
                 break;
             }
@@ -499,13 +499,13 @@ int32_t CGPetInfo::SetAction(uint32_t index, const PetAction& action, int32_t sa
     }
 
     if (swap < 0) {
-        uint32_t kind = (CGPetInfo::m_actions[index].m_data >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK;
+        uint32_t kind = (CGPetInfo::m_actions[index].m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK;
 
         if (kind == PetAction::Kind::MODE || kind == PetAction::Kind::ORDER) {
             for (uint32_t i = 0; i < NUM_PET_ACTION_SLOTS; i++) {
-                uint32_t slotType = (CGPetInfo::m_actions[i].m_data >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK;
+                uint32_t slotType = (CGPetInfo::m_actions[i].m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK;
 
-                if (slotType != PetAction::Kind::MODE && slotType != PetAction::Kind::ORDER && !(CGPetInfo::m_actions[i].m_data & PetAction::PackingMasks::ID_MASK)) {
+                if (slotType != PetAction::Kind::MODE && slotType != PetAction::Kind::ORDER && !(CGPetInfo::m_actions[i].m_action & PetAction::PackingMasks::ID_MASK)) {
                     swap = i;
                     break;
                 }
@@ -530,11 +530,11 @@ int32_t CGPetInfo::SetAction(uint32_t index, const PetAction& action, int32_t sa
 
         if (swap >= 0) {
             msg.Put(static_cast<uint32_t>(swap));
-            msg.Put(CGPetInfo::m_actions[swap].m_data);
+            msg.Put(CGPetInfo::m_actions[swap].m_action);
         }
 
         msg.Put(index);
-        msg.Put(CGPetInfo::m_actions[index].m_data);
+        msg.Put(CGPetInfo::m_actions[index].m_action);
         msg.Finalize();
         ClientServices::Send2(&msg);
         FrameScript_SignalEvent(SCRIPT_EVENT_PET_BAR_UPDATE, nullptr);
@@ -552,14 +552,14 @@ void CGPetInfo::SetAutocast(uint32_t index, BOOL enable) {
 
     PetAction* action = &CGPetInfo::m_actions[index];
 
-    if (action && (action->m_data & PetAction::AutocastFlags::AUTOCAST_ALLOWED)) {
-        action->SetAutocast(enable < 0 ? !(action->m_data & PetAction::AutocastFlags::AUTOCAST_ENABLED) : enable != 0);
+    if (action && (action->m_action & PetAction::AutocastFlags::AUTOCAST_ALLOWED)) {
+        action->SetAutocast(enable < 0 ? !(action->m_action & PetAction::AutocastFlags::AUTOCAST_ENABLED) : enable != 0);
         CGPetInfo::UpdatePetSpellAction(action);
         CDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_PET_SET_ACTION));
         msg.Put(CGPetInfo::GetPet(0).m_guid);
         msg.Put(index);
-        msg.Put(CGPetInfo::m_actions[index].m_data);
+        msg.Put(CGPetInfo::m_actions[index].m_action);
         msg.Finalize();
         ClientServices::Send2(&msg);
     }
@@ -577,22 +577,22 @@ void CGPetInfo::SetSpellAutocast(int32_t spellId, BOOL enable) {
     PetAction* action = CGPetInfo::GetPetSpellAction(spellId);
     STORM_ASSERT(action);
 
-    if (!action || !(action->m_data & PetAction::AutocastFlags::AUTOCAST_ALLOWED)) {
+    if (!action || !(action->m_action & PetAction::AutocastFlags::AUTOCAST_ALLOWED)) {
         return;
     }
 
     if (enable < 0) {
-        enable = !(action->m_data & PetAction::AutocastFlags::AUTOCAST_ENABLED);
+        enable = !(action->m_action & PetAction::AutocastFlags::AUTOCAST_ENABLED);
     }
 
     action->SetAutocast(enable != 0);
 
     for (uint32_t i = 0; i < NUM_PET_ACTION_SLOTS; i++) {
-        if (!((action->m_data ^ CGPetInfo::m_actions[i].m_data) & PetAction::PackingMasks::IDENTITY_MASK)) {
-            if (action->m_data & PetAction::AutocastFlags::AUTOCAST_ENABLED) {
-                CGPetInfo::m_actions[i].m_data |= PetAction::AutocastFlags::AUTOCAST_ENABLED;
+        if (!((action->m_action ^ CGPetInfo::m_actions[i].m_action) & PetAction::PackingMasks::IDENTITY_MASK)) {
+            if (action->m_action & PetAction::AutocastFlags::AUTOCAST_ENABLED) {
+                CGPetInfo::m_actions[i].m_action |= PetAction::AutocastFlags::AUTOCAST_ENABLED;
             } else {
-                CGPetInfo::m_actions[i].m_data &= ~PetAction::AutocastFlags::AUTOCAST_ENABLED;
+                CGPetInfo::m_actions[i].m_action &= ~PetAction::AutocastFlags::AUTOCAST_ENABLED;
             }
         }
     }
@@ -601,7 +601,7 @@ void CGPetInfo::SetSpellAutocast(int32_t spellId, BOOL enable) {
     msg.Put(static_cast<uint32_t>(CMSG_PET_SPELL_AUTOCAST));
     msg.Put(CGPetInfo::GetPet(0).m_guid);
     msg.Put(static_cast<uint32_t>(spellId));
-    msg.Put(static_cast<uint8_t>((action->m_data & PetAction::AutocastFlags::AUTOCAST_ENABLED) != 0));
+    msg.Put(static_cast<uint8_t>((action->m_action & PetAction::AutocastFlags::AUTOCAST_ENABLED) != 0));
     msg.Finalize();
     ClientServices::Send2(&msg);
 
@@ -669,7 +669,7 @@ void CGPetInfo::SendPetAction(const PetAction& action, const WOWGUID& target, BO
 
     WOWGUID actionTarget = (useGiven || target.m_guid) ? target : CGGameUI::m_lockedTarget;
 
-    switch ((action.m_data >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) {
+    switch ((action.m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) {
         case PetAction::Kind::SPELL:
         case PetAction::Kind::UNKNOWN_8:
         case PetAction::Kind::UNKNOWN_9:
@@ -687,7 +687,7 @@ void CGPetInfo::SendPetAction(const PetAction& action, const WOWGUID& target, BO
 
             SpellRec spell;
 
-            if (!g_spellDB.GetRecord(action.m_data & PetAction::PackingMasks::ID_MASK, &spell)) {
+            if (!g_spellDB.GetRecord(action.m_action & PetAction::PackingMasks::ID_MASK, &spell)) {
                 return;
             }
 
@@ -747,7 +747,7 @@ void CGPetInfo::SendPetAction(const PetAction& action, const WOWGUID& target, BO
                 return;
             }
 
-            CGPetInfo::SetPetMode(action.m_data & PetAction::PackingMasks::ID_MASK);
+            CGPetInfo::SetPetMode(action.m_action & PetAction::PackingMasks::ID_MASK);
             break;
 
         case PetAction::Kind::ORDER: {
@@ -755,7 +755,7 @@ void CGPetInfo::SendPetAction(const PetAction& action, const WOWGUID& target, BO
                 return;
             }
 
-            int32_t orders = action.m_data & PetAction::PackingMasks::ID_MASK;
+            int32_t orders = action.m_action & PetAction::PackingMasks::ID_MASK;
 
             if (orders <= PET_ORDER_FOLLOW) {
                 CGPetInfo::SetPetOrders(orders);
@@ -793,7 +793,7 @@ void CGPetInfo::SendPetAction(const PetAction& action, const WOWGUID& target, BO
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_PET_ACTION));
     msg.Put(CGPetInfo::GetPet(0).m_guid);
-    msg.Put(action.m_data);
+    msg.Put(action.m_action);
     msg.Put(actionTarget.m_guid);
     msg.Finalize();
     ClientServices::Send2(&msg);
@@ -804,7 +804,7 @@ void CGPetInfo::SendPetAction(const PetAction& action, const WOWGUID& target, BO
 void CGPetInfo::PlaceAction(const PetAction& action, uint32_t index) {
     PetAction* current = GetPetAction(index);
     PetAction previous;
-    previous.m_data = current ? current->m_data : 0;
+    previous.m_action = current ? current->m_action : 0;
 
     if (CGPetInfo::SetAction(index, action, 1)) {
         CGGameUI::SetCursorPetAction(&previous);
@@ -816,7 +816,7 @@ void CGPetInfo::PlaceAction(const PetAction& action, uint32_t index) {
 void CGPetInfo::PickupAction(uint32_t index, int32_t sendToServer) {
     if (index < NUM_PET_ACTION_SLOTS) {
         PetAction action;
-        action.m_data = CGPetInfo::m_actions[index].m_data & PetAction::PackingMasks::ATTRIBUTES_MASK;
+        action.m_action = CGPetInfo::m_actions[index].m_action & PetAction::PackingMasks::ATTRIBUTES_MASK;
         CGPetInfo::SetAction(index, action, sendToServer);
     }
 }
@@ -883,7 +883,7 @@ void CGPetInfo::FindPossessedSpell() {
 // OFFSET: 0x005D6B90
 int32_t Packet_SMSG_PET_SPELLS(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
     for (uint32_t i = 0; i < NUM_PET_ACTION_SLOTS; i++) {
-        CGPetInfo::m_actions[i].m_data = 0;
+        CGPetInfo::m_actions[i].m_action = 0;
     }
 
     s_petSpellActions.SetCount(0);
@@ -905,7 +905,7 @@ int32_t Packet_SMSG_PET_SPELLS(void* param, NETMESSAGE msgId, uint32_t time, CDa
             uint32_t action;
             msg->Get(action);
             PetAction value;
-            value.m_data = action;
+            value.m_action = action;
             CGPetInfo::SetAction(i, value, 0);
 
             if (((action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) >= PetAction::Kind::UNKNOWN_8 && ((action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) <= PetAction::Kind::UNKNOWN_17) {
@@ -921,7 +921,7 @@ int32_t Packet_SMSG_PET_SPELLS(void* param, NETMESSAGE msgId, uint32_t time, CDa
         for (uint32_t i = 0; i < count; i++) {
             uint32_t action;
             msg->Get(action);
-            s_petSpellActions.m_data[i].m_data = action;
+            s_petSpellActions.m_data[i].m_action = action;
             CGSpellBook::AddPetSpell(action & PetAction::PackingMasks::ID_MASK);
         }
 
@@ -1193,7 +1193,7 @@ void CGPetInfo::SetPet(WOWGUID pet, uint32_t expiration, int32_t family) {
 // OFFSET: 0x005D4620
 void CGPetInfo::PetAttackTarget(const WOWGUID& target, BOOL useGiven) {
     PetAction action;
-    action.m_data = 0x7000002;
+    action.m_action = 0x7000002;
     CGPetInfo::SendPetAction(action, target, useGiven);
 }
 
@@ -1278,7 +1278,7 @@ static int32_t Script_GetPetActionInfo(lua_State* L) {
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
     const PetAction* action = GetPetAction(index);
 
-    if (!action || !action->m_data) {
+    if (!action || !action->m_action) {
         for (uint32_t i = 0; i < 7; i++) {
             lua_pushnil(L);
         }
@@ -1286,11 +1286,11 @@ static int32_t Script_GetPetActionInfo(lua_State* L) {
         return 7;
     }
 
-    uint32_t id = action->m_data & PetAction::PackingMasks::ID_MASK;
+    uint32_t id = action->m_action & PetAction::PackingMasks::ID_MASK;
     bool autoCastEnabled = false;
     char buffer[64];
 
-    switch ((action->m_data >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) {
+    switch ((action->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) {
         case PetAction::Kind::SPELL:
         case PetAction::Kind::UNKNOWN_8:
         case PetAction::Kind::UNKNOWN_9:
@@ -1324,8 +1324,8 @@ static int32_t Script_GetPetActionInfo(lua_State* L) {
 
             lua_pushnil(L);
             lua_pushnil(L);
-            bool autoCastAllowed = found && (action->m_data & PetAction::AutocastFlags::AUTOCAST_ALLOWED);
-            autoCastEnabled = found && (action->m_data & PetAction::AutocastFlags::AUTOCAST_ENABLED);
+            bool autoCastAllowed = found && (action->m_action & PetAction::AutocastFlags::AUTOCAST_ALLOWED);
+            autoCastEnabled = found && (action->m_action & PetAction::AutocastFlags::AUTOCAST_ENABLED);
 
             if (autoCastAllowed) {
                 lua_pushnumber(L, 1.0);
@@ -1535,11 +1535,11 @@ static int32_t Script_GetPetActionCooldown(lua_State* L) {
     uint32_t duration = 0;
     uint32_t enable = 0;
 
-    if (action && action->m_data) {
-        uint32_t kind = (action->m_data >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK;
+    if (action && action->m_action) {
+        uint32_t kind = (action->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK;
 
         if (kind == PetAction::Kind::SPELL || kind - PetAction::Kind::UNKNOWN_8 <= (PetAction::Kind::UNKNOWN_17 - PetAction::Kind::UNKNOWN_8)) {
-            Spell_C_GetSpellCooldown(action->m_data & PetAction::PackingMasks::ID_MASK, 1, &duration, &start, &enable);
+            Spell_C_GetSpellCooldown(action->m_action & PetAction::PackingMasks::ID_MASK, 1, &duration, &start, &enable);
         }
     }
 
@@ -1721,7 +1721,7 @@ static int32_t Script_GetPetActionSlotUsable(lua_State* L) {
 static int32_t Script_PetPassiveMode(lua_State* L) {
     WOWGUID target = WOWGUID();
     PetAction action;
-    action.m_data = PetAction::PackedKind::PACKED_MODE | PET_MODE_PASSIVE;
+    action.m_action = PetAction::PackedKind::PACKED_MODE | PET_MODE_PASSIVE;
     CGPetInfo::SendPetAction(action, target, 0);
     return 0;
 }
@@ -1731,7 +1731,7 @@ static int32_t Script_PetPassiveMode(lua_State* L) {
 static int32_t Script_PetDefensiveMode(lua_State* L) {
     WOWGUID target = WOWGUID();
     PetAction action;
-    action.m_data = PetAction::PackedKind::PACKED_MODE | PET_MODE_DEFENSIVE;
+    action.m_action = PetAction::PackedKind::PACKED_MODE | PET_MODE_DEFENSIVE;
     CGPetInfo::SendPetAction(action, target, 0);
     return 0;
 }
@@ -1741,7 +1741,7 @@ static int32_t Script_PetDefensiveMode(lua_State* L) {
 static int32_t Script_PetAggressiveMode(lua_State* L) {
     WOWGUID target = WOWGUID();
     PetAction action;
-    action.m_data = PetAction::PackedKind::PACKED_MODE | PET_MODE_AGGRESSIVE;
+    action.m_action = PetAction::PackedKind::PACKED_MODE | PET_MODE_AGGRESSIVE;
     CGPetInfo::SendPetAction(action, target, 0);
     return 0;
 }
@@ -1751,7 +1751,7 @@ static int32_t Script_PetAggressiveMode(lua_State* L) {
 static int32_t Script_PetWait(lua_State* L) {
     WOWGUID target = WOWGUID();
     PetAction action;
-    action.m_data = PetAction::PackedKind::PACKED_ORDER | PET_ORDER_WAIT;
+    action.m_action = PetAction::PackedKind::PACKED_ORDER | PET_ORDER_WAIT;
     CGPetInfo::SendPetAction(action, target, 0);
     return 0;
 }
@@ -1761,7 +1761,7 @@ static int32_t Script_PetWait(lua_State* L) {
 static int32_t Script_PetFollow(lua_State* L) {
     WOWGUID target = WOWGUID();
     PetAction action;
-    action.m_data = PetAction::PackedKind::PACKED_ORDER | PET_ORDER_FOLLOW;
+    action.m_action = PetAction::PackedKind::PACKED_ORDER | PET_ORDER_FOLLOW;
     CGPetInfo::SendPetAction(action, target, 0);
     return 0;
 }
@@ -1782,7 +1782,7 @@ static int32_t Script_PetAttack(lua_State* L) {
     }
 
     PetAction action;
-    action.m_data = PetAction::PackedKind::PACKED_ORDER | PET_ORDER_ATTACK;
+    action.m_action = PetAction::PackedKind::PACKED_ORDER | PET_ORDER_ATTACK;
     CGPetInfo::SendPetAction(action, target, useGiven);
     return 0;
 }
@@ -1885,7 +1885,7 @@ static int32_t Script_PickupPetAction(lua_State* L) {
     PetAction cursorAction = CGGameUI::m_cursorPetAction;
     CGGameUI::ClearCursor(1, 1);
 
-    if (cursorAction.m_data) {
+    if (cursorAction.m_action) {
         CGPetInfo::PlaceCursorAction(cursorAction, slot);
         return 0;
     }
@@ -1895,7 +1895,7 @@ static int32_t Script_PickupPetAction(lua_State* L) {
     if (action) {
         CGGameUI::SetCursorPetAction(action);
 
-        if (((action->m_data >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) == PetAction::Kind::SPELL) {
+        if (((action->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) == PetAction::Kind::SPELL) {
             CGPetInfo::PickupAction(slot, 1);
         }
     }
@@ -1922,7 +1922,7 @@ static int32_t Script_TogglePetAutocast(lua_State* L) {
     PetAction cursorAction = CGGameUI::m_cursorPetAction;
     CGGameUI::ClearCursor(1, 1);
 
-    if (cursorAction.m_data) {
+    if (cursorAction.m_action) {
         CGPetInfo::PlaceAction(cursorAction, slot);
     } else {
         CGPetInfo::SetAutocast(slot, -1);
@@ -1953,7 +1953,7 @@ static int32_t Script_CastPetAction(lua_State* L) {
         PetAction cursorAction = CGGameUI::m_cursorPetAction;
         CGGameUI::ClearCursor(1, 1);
 
-        if (cursorAction.m_data) {
+        if (cursorAction.m_action) {
             CGPetInfo::PlaceCursorAction(cursorAction, slot);
             return 0;
         }

@@ -1774,7 +1774,7 @@ void CGSpellBook::CastSpell(int32_t slot, int32_t petSpell, WOWGUID target) {
     }
 
     PetAction action;
-    action.m_data = spellId | 0x1000000;
+    action.SetSpell(spellId);
     CGPetInfo::SendPetAction(action, target, 0);
 }
 
@@ -2927,13 +2927,13 @@ static int32_t Script_GetSpellAutocast(lua_State* L) {
     PetAction* action = nullptr;
     int32_t spellId = GetSpellIdBySlot(slot, petSpell);
 
-    if (petSpell && (action = CGPetInfo::GetPetSpellAction(spellId)) && (action->m_data & PetAction::AutocastFlags::AUTOCAST_ALLOWED)) {
+    if (petSpell && (action = CGPetInfo::GetPetSpellAction(spellId)) && (action->m_action & PetAction::AutocastFlags::AUTOCAST_ALLOWED)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
     }
 
-    if (action && (action->m_data & PetAction::AutocastFlags::AUTOCAST_ENABLED)) {
+    if (action && (action->m_action & PetAction::AutocastFlags::AUTOCAST_ENABLED)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -3393,7 +3393,7 @@ static int32_t Script_CastSpellByID(lua_State* L) {
     }
 
     PetAction petAction;
-    petAction.m_data = 0;
+    petAction.m_action = 0;
     PetAction* action = CGPetInfo::FindSpellByID(spellId);
 
     if (!action) {
@@ -3401,7 +3401,7 @@ static int32_t Script_CastSpellByID(lua_State* L) {
             return 0;
         }
 
-        petAction.m_data = spellId | 0x1000000;
+        petAction.SetSpell(spellId);
         action = &petAction;
     }
 
@@ -3420,7 +3420,7 @@ static int32_t Script_CastSpellByID(lua_State* L) {
         CDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_PET_ACTION));
         msg.Put(CGPetInfo::GetPet(0).m_guid);
-        msg.Put(action->m_data);
+        msg.Put(action->m_action);
         msg.Put(target.m_guid);
         msg.Finalize();
         ClientServices::Send2(&msg);
@@ -3491,7 +3491,7 @@ static int32_t Script_CastSpellByName(lua_State* L) {
     }
 
     PetAction petAction;
-    petAction.m_data = 0;
+    petAction.m_action = 0;
     PetAction* action = CGPetInfo::FindSpellByID(spellId);
 
     if (!action) {
@@ -3499,7 +3499,7 @@ static int32_t Script_CastSpellByName(lua_State* L) {
             return 0;
         }
 
-        petAction.m_data = spellId | 0x1000000;
+        petAction.SetSpell(spellId);
         action = &petAction;
     }
 
@@ -3522,7 +3522,7 @@ static int32_t Script_CastSpellByName(lua_State* L) {
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_PET_ACTION));
     msg.Put(CGPetInfo::GetPet(0).m_guid);
-    msg.Put(action->m_data);
+    msg.Put(action->m_action);
     msg.Put(target.m_guid);
     msg.Finalize();
     ClientServices::Send2(&msg);
