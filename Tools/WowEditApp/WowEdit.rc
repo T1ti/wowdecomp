@@ -5,15 +5,19 @@
 
 LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 
-IDR_MAINFRAME ICON "../../waystone.ico"
+IDR_MAINFRAME ICON "res/WowEdit.ico"
 // The engine's window class icon (waystone.rc, which the other executables use).
 BlizzardIcon.ico ICON "../../waystone.ico"
 
-// ---- Menu
+// The toolbar buttons, 64x64 icons in rows of 32 (res/README.md). LoadToolbarIcons slices them.
+IDB_TOOLBAR_ICONS PNG "res/ToolbarIcons.png"
+
+// ---- Menu (WoWEdit's menu bar: Project, Edit, View, Terrain, World, Spawning, State Control, Text, Spells, Items,
+// Misc, Help)
 
 IDR_MAINFRAME MENU
 BEGIN
-    POPUP "&File"
+    POPUP "&Project"
     BEGIN
         MENUITEM "&Open Map...\tCtrl+O",            ID_FILE_OPEN_MAP
         MENUITEM "&Save Area Edits\tCtrl+S",        ID_FILE_SAVE
@@ -24,30 +28,45 @@ BEGIN
     BEGIN
         MENUITEM "&Undo\tCtrl+Z",                   ID_EDIT_UNDO
         MENUITEM "&Redo\tCtrl+Y",                   ID_EDIT_REDO
+        MENUITEM SEPARATOR
+        MENUITEM "Cu&t\tCtrl+X",                    ID_EDIT_CUT
+        MENUITEM "&Copy\tCtrl+C",                   ID_EDIT_COPY
+        MENUITEM "&Paste\tCtrl+V",                  ID_EDIT_PASTE
+        MENUITEM SEPARATOR
+        MENUITEM "&Select",                         ID_PENDING_SELECT
+        MENUITEM "&Drop Tool\tEsc",                 ID_TOOL_NONE
     END
     POPUP "&View"
     BEGIN
+        MENUITEM "&Main Toolbar",                   ID_VIEW_TOOLBAR
+        MENUITEM "&Tools Toolbar",                  ID_VIEW_TOOLS_TOOLBAR
+        MENUITEM "&Display Toolbar",                ID_VIEW_DISPLAY_TOOLBAR
+        MENUITEM "&Status Bar",                     ID_VIEW_STATUS_BAR
+        MENUITEM "&Brush Settings",                 ID_VIEW_TOOL_PALETTE
+        MENUITEM "&Render Distance",                ID_VIEW_DISTANCE_BAR
+        MENUITEM SEPARATOR
         MENUITEM "Match In-&Game View",             ID_VIEW_GAME
-        MENUITEM SEPARATOR
-        MENUITEM "Chunk &Grid\tCtrl+G",             ID_VIEW_GRID
-        MENUITEM "&Area IDs",                       ID_VIEW_AREAS
-        MENUITEM "&Impassable Slopes",              ID_VIEW_SLOPES
-        MENUITEM SEPARATOR
-        MENUITEM "&Terrain",                        ID_VIEW_TERRAIN
-        MENUITEM "Terrain S&hadows",                ID_VIEW_SHADOWS
-        MENUITEM "&Doodads",                        ID_VIEW_DOODADS
-        MENUITEM "D&etail Doodads",                 ID_VIEW_DETAIL_DOODADS
-        MENUITEM "&WMOs",                           ID_VIEW_WMOS
-        MENUITEM "Wat&er",                          ID_VIEW_WATER
-        MENUITEM "S&ky",                            ID_VIEW_SKY
-        MENUITEM "Distance &Fog",                   ID_VIEW_FOG
-        MENUITEM "&Particulates",                   ID_VIEW_PARTICULATES
-        MENUITEM SEPARATOR
-        MENUITEM "Terrain Wi&reframe",              ID_VIEW_WIREFRAME
-        MENUITEM "&Normals",                        ID_VIEW_NORMALS
-        MENUITEM "&Collision",                      ID_VIEW_COLLISION
-        MENUITEM "Sample &Markers",                 ID_VIEW_MARKERS
-        MENUITEM SEPARATOR
+        POPUP "D&isplay"
+        BEGIN
+            MENUITEM "Chunk &Grid\tCtrl+G",         ID_VIEW_GRID
+            MENUITEM "&Area IDs",                   ID_VIEW_AREAS
+            MENUITEM "&Impassable Slopes",          ID_VIEW_SLOPES
+            MENUITEM SEPARATOR
+            MENUITEM "&Terrain",                    ID_VIEW_TERRAIN
+            MENUITEM "Terrain S&hadows",            ID_VIEW_SHADOWS
+            MENUITEM "&Doodads",                    ID_VIEW_DOODADS
+            MENUITEM "D&etail Doodads",             ID_VIEW_DETAIL_DOODADS
+            MENUITEM "&WMOs",                       ID_VIEW_WMOS
+            MENUITEM "Wat&er",                      ID_VIEW_WATER
+            MENUITEM "S&ky",                        ID_VIEW_SKY
+            MENUITEM "Distance &Fog",               ID_VIEW_FOG
+            MENUITEM "&Particulates",               ID_VIEW_PARTICULATES
+            MENUITEM SEPARATOR
+            MENUITEM "Terrain Wi&reframe",          ID_VIEW_WIREFRAME
+            MENUITEM "&Normals",                    ID_VIEW_NORMALS
+            MENUITEM "&Collision",                  ID_VIEW_COLLISION
+            MENUITEM "Sample &Markers",             ID_VIEW_MARKERS
+        END
         POPUP "Time of Da&y"
         BEGIN
             MENUITEM "&Dawn (6:00)",                ID_TIME_DAWN
@@ -56,16 +75,64 @@ BEGIN
             MENUITEM "&Midnight (0:00)",            ID_TIME_MIDNIGHT
         END
         MENUITEM "A&ZERTY Movement Keys (Z Q S D)", ID_VIEW_AZERTY
-        MENUITEM SEPARATOR
-        MENUITEM "&View Bar",                       ID_VIEW_VIEW_BAR
-        MENUITEM "T&ool Palette",                   ID_VIEW_TOOL_PALETTE
-        MENUITEM "&Render Distance",                ID_VIEW_DISTANCE_BAR
-        MENUITEM "&Status Bar",                     ID_VIEW_STATUS_BAR
     END
-    POPUP "&Tools"
+    POPUP "&Terrain"
     BEGIN
         MENUITEM "Terrain &Brush\tCtrl+B",          ID_TOOL_BRUSH
+        MENUITEM "&Flatten",                        ID_PENDING_FLATTEN
+        MENUITEM SEPARATOR
+        MENUITEM "&Texture Paint",                  ID_PENDING_TEXTURE_PAINT
+        MENUITEM "Texture &Layers",                 ID_PENDING_LAYERS
+        MENUITEM "Layer &View",                     ID_PENDING_LAYER_VIEW
+        MENUITEM "&Holes",                          ID_PENDING_HOLES
+        MENUITEM "&Ground Clutter",                 ID_PENDING_GROUND_CLUTTER
+        MENUITEM "&Impassable",                     ID_PENDING_IMPASSABLE
+        MENUITEM SEPARATOR
+        MENUITEM "Brush &Settings",                 ID_VIEW_TOOL_PALETTE
+    END
+    POPUP "&World"
+    BEGIN
         MENUITEM "Paint &Area IDs",                 ID_TOOL_AREA_PAINT
+        MENUITEM "&Go To Location...",              ID_PENDING_GOTO
+        MENUITEM SEPARATOR
+        MENUITEM "&Lighting",                       ID_PENDING_LIGHTING
+        MENUITEM "&Weather",                        ID_PENDING_WEATHER
+        MENUITEM "Li&quids",                        ID_PENDING_LIQUIDS
+        MENUITEM "&Taxi Paths",                     ID_PENDING_TAXI
+        MENUITEM "&Paths",                          ID_PENDING_PATHS
+        MENUITEM SEPARATOR
+        MENUITEM "&Model Viewer",                   ID_PENDING_MODEL_VIEWER
+    END
+    POPUP "&Spawning"
+    BEGIN
+        MENUITEM "&Creatures",                      ID_PENDING_CREATURES
+        MENUITEM "&Doodads",                        ID_PENDING_DOODADS
+        MENUITEM "&WMOs",                           ID_PENDING_WMOS
+        MENUITEM "&Lights",                         ID_PENDING_LIGHTS
+        MENUITEM "&Sound Emitters",                 ID_PENDING_SOUND_EMITTERS
+    END
+    POPUP "State &Control"
+    BEGIN
+        MENUITEM "&Conditions",                     ID_PENDING_CONDITIONS
+        MENUITEM "&World States",                   ID_PENDING_WORLD_STATES
+    END
+    POPUP "Te&xt"
+    BEGIN
+        MENUITEM "&Text Browser",                   ID_PENDING_TEXT
+    END
+    POPUP "Spe&lls"
+    BEGIN
+        MENUITEM "Spell &Visual Preview",           ID_PENDING_SPELL_VISUALS
+    END
+    POPUP "&Items"
+    BEGIN
+        MENUITEM "&Item Browser",                   ID_PENDING_ITEMS
+    END
+    POPUP "&Misc"
+    BEGIN
+        MENUITEM "&Misc Tools",                     ID_PENDING_MISC
+        MENUITEM "&Zone Music",                     ID_PENDING_ZONE_MUSIC
+        MENUITEM "&Object Info",                    ID_PENDING_OBJECT_INFO
     END
     POPUP "&Help"
     BEGIN
@@ -83,6 +150,7 @@ BEGIN
     "Y",            ID_EDIT_REDO,           VIRTKEY, CONTROL, NOINVERT
     "G",            ID_VIEW_GRID,           VIRTKEY, CONTROL, NOINVERT
     "B",            ID_TOOL_BRUSH,          VIRTKEY, CONTROL, NOINVERT
+    VK_ESCAPE,      ID_TOOL_NONE,           VIRTKEY, NOINVERT
 END
 
 // ---- Dialogs
@@ -111,41 +179,15 @@ END
 
 // ---- Control bars (CDialogBar templates: child windows, docked by the frame)
 
-// Along the bottom, after WoWEdit's bottom toolbar: a button per view toggle (WowEditViewToggles.h).
-IDD_VIEW_BAR DIALOGEX 0, 0, 494, 38
+// Docked right, shown with the terrain tools: the brush radius and inner circle.
+IDD_TOOL_PALETTE DIALOGEX 0, 0, 124, 64
 STYLE DS_SETFONT | WS_CHILD
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
-    PUSHBUTTON      "Game View", ID_VIEW_GAME, 4, 4, 50, 30
-    CONTROL         "Grid", ID_VIEW_GRID, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 58, 4, 52, 14
-    CONTROL         "Area IDs", ID_VIEW_AREAS, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 112, 4, 52, 14
-    CONTROL         "Impassable", ID_VIEW_SLOPES, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 166, 4, 52, 14
-    CONTROL         "Terrain", ID_VIEW_TERRAIN, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 220, 4, 52, 14
-    CONTROL         "Shadows", ID_VIEW_SHADOWS, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 274, 4, 52, 14
-    CONTROL         "Fog", ID_VIEW_FOG, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 328, 4, 52, 14
-    CONTROL         "Doodads", ID_VIEW_DOODADS, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 382, 4, 52, 14
-    CONTROL         "Detail Doodads", ID_VIEW_DETAIL_DOODADS, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 436, 4, 54, 14
-    CONTROL         "WMOs", ID_VIEW_WMOS, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 58, 20, 52, 14
-    CONTROL         "Water", ID_VIEW_WATER, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 112, 20, 52, 14
-    CONTROL         "Sky", ID_VIEW_SKY, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 166, 20, 52, 14
-    CONTROL         "Particulates", ID_VIEW_PARTICULATES, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 220, 20, 52, 14
-    CONTROL         "Wireframe", ID_VIEW_WIREFRAME, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 274, 20, 52, 14
-    CONTROL         "Normals", ID_VIEW_NORMALS, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 328, 20, 52, 14
-    CONTROL         "Collision", ID_VIEW_COLLISION, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 382, 20, 52, 14
-    CONTROL         "Markers", ID_VIEW_MARKERS, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 436, 20, 54, 14
-END
-
-// Docked right: the terrain tools.
-IDD_TOOL_PALETTE DIALOGEX 0, 0, 124, 102
-STYLE DS_SETFONT | WS_CHILD
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
-BEGIN
-    CONTROL         "Terrain Brush", ID_TOOL_BRUSH, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 6, 4, 112, 14
-    CONTROL         "Paint Area IDs", ID_TOOL_AREA_PAINT, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 6, 20, 112, 14
-    LTEXT           "", IDC_BRUSH_RADIUS_TEXT, 6, 42, 112, 8
-    CONTROL         "", IDC_BRUSH_RADIUS, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 52, 120, 15
-    LTEXT           "", IDC_BRUSH_INNER_TEXT, 6, 72, 112, 8
-    CONTROL         "", IDC_BRUSH_INNER, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 82, 120, 15
+    LTEXT           "", IDC_BRUSH_RADIUS_TEXT, 6, 4, 112, 8
+    CONTROL         "", IDC_BRUSH_RADIUS, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 14, 120, 15
+    LTEXT           "", IDC_BRUSH_INNER_TEXT, 6, 34, 112, 8
+    CONTROL         "", IDC_BRUSH_INNER, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 44, 120, 15
 END
 
 // Docked right, hidden at first: the render distances (WowEditRenderDistance.h).
@@ -200,9 +242,62 @@ BEGIN
     ID_VIEW_AZERTY          "Move the camera with Z Q S D (AZERTY) instead of W A S D\nAZERTY Keys"
     ID_TOOL_BRUSH           "Show the terrain brush under the cursor\nTerrain Brush"
     ID_TOOL_AREA_PAINT      "Paint chunk area IDs: Ctrl+click to sample an area, click to paint\nPaint Area IDs"
-    ID_VIEW_VIEW_BAR        "Show or hide the view bar\nView Bar"
-    ID_VIEW_TOOL_PALETTE    "Show or hide the tool palette\nTool Palette"
+    ID_VIEW_TOOL_PALETTE    "Show or hide the brush settings\nBrush Settings"
     ID_VIEW_DISTANCE_BAR    "Show or hide the render distances\nRender Distance"
+    ID_VIEW_TOOLS_TOOLBAR   "Show or hide the tools toolbar\nToggle Tools Toolbar"
+    ID_VIEW_DISPLAY_TOOLBAR "Show or hide the display toolbar\nToggle Display Toolbar"
+    ID_TOOL_NONE            "Put the current tool down\nNo Tool"
+    ID_VIEW_TIME_OF_DAY     "Light the world as at a time of day\nTime of Day"
+    ID_INDICATOR_FPS        "FPS: 000.0"
 END
+
+// WoWEdit's commands this editor does not have yet. The names are read from WoWEdit's icons and screenshots; some
+// are guesses.
+STRINGTABLE
+BEGIN
+    ID_PENDING_GOTO             "Go to a position on the map (not available yet)\nGo To Location"
+    ID_PENDING_CREATURES        "Place and edit creature spawns (not available yet)\nCreatures"
+    ID_PENDING_TEXT             "Browse and edit game text (not available yet)\nText"
+    ID_PENDING_OBJECT_INFO      "Information on the object under the cursor (not available yet)\nObject Info"
+    ID_PENDING_SPELL_VISUALS    "Preview spell visuals (not available yet)\nSpell Visuals"
+    ID_PENDING_LIGHTING         "Edit the world lighting (not available yet)\nLighting"
+    ID_PENDING_MODEL_VIEWER     "View a model on its own (not available yet)\nModel Viewer"
+    ID_PENDING_MISC             "Miscellaneous tools (not available yet)\nMisc"
+    ID_PENDING_ZONE_MUSIC       "Zone music and ambience (not available yet)\nZone Music"
+    ID_PENDING_PATHS            "Creature paths and waypoints (not available yet)\nPaths"
+    ID_PENDING_WEATHER          "Edit the weather (not available yet)\nWeather"
+    ID_PENDING_SELECT           "Select and move objects (not available yet)\nSelect"
+    ID_PENDING_FLATTEN          "Flatten the terrain (not available yet)\nFlatten"
+    ID_PENDING_IMPASSABLE       "Paint impassable terrain (not available yet)\nImpassable"
+    ID_PENDING_TEXTURE_PAINT    "Paint terrain textures (not available yet)\nTexture Paint"
+    ID_PENDING_LAYERS           "Edit the texture layers of a chunk (not available yet)\nTexture Layers"
+    ID_PENDING_LAYER_VIEW       "Show the texture layers (not available yet)\nLayer View"
+    ID_PENDING_HOLES            "Cut and fill terrain holes (not available yet)\nHoles"
+    ID_PENDING_GROUND_CLUTTER   "Paint ground clutter (not available yet)\nGround Clutter"
+    ID_PENDING_TAXI             "Edit flight paths (not available yet)\nTaxi Paths"
+    ID_PENDING_DOODADS          "Place doodads (not available yet)\nDoodads"
+    ID_PENDING_WMOS             "Place WMOs (not available yet)\nWMOs"
+    ID_PENDING_SOUND_EMITTERS   "Place sound emitters (not available yet)\nSound Emitters"
+    ID_PENDING_LIGHTS           "Place lights (not available yet)\nLights"
+    ID_PENDING_CONDITIONS       "Edit conditions (not available yet)\nConditions"
+    ID_PENDING_LIQUIDS          "Paint water and other liquids (not available yet)\nLiquids"
+    ID_PENDING_ITEMS            "Browse and edit items (not available yet)\nItems"
+    ID_PENDING_CAMERA_KEYS      "Camera controls (not available yet)\nCamera Controls"
+    ID_PENDING_LAYER_COUNT      "Show the texture layer count of each chunk (not available yet)\nLayer Count"
+    ID_PENDING_COMPASS          "Show the compass (not available yet)\nCompass"
+    ID_PENDING_SUNLIGHT         "Turn sunlight on/off (not available yet)\nSunlight"
+    ID_PENDING_SEA_LEVEL        "Show the sea level (not available yet)\nSea Level"
+    ID_PENDING_DEATH_PLANE      "Show the death plane (not available yet)\nDeath Plane"
+    ID_PENDING_DOODAD_WIREFRAME "Doodads in wireframe (not available yet)\nDoodads Wireframe"
+    ID_PENDING_ANIMATIONS       "Turn model animations on/off (not available yet)\nAnimations"
+    ID_PENDING_PATHING          "Show the pathing mesh (not available yet)\nPathing"
+    ID_PENDING_UNKNOWN1         "A WoWEdit display toggle not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN2         "A WoWEdit display toggle not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN3         "A WoWEdit display toggle not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN4         "A WoWEdit display toggle not identified yet\nUnidentified"
+    ID_PENDING_UNKNOWN5         "A WoWEdit display toggle not identified yet\nUnidentified"
+    ID_PENDING_WORLD_STATES     "Edit world states (not available yet)\nWorld States"
+END
+
 
 #include "afxres.rc"

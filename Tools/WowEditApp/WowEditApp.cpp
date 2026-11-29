@@ -101,11 +101,15 @@ int32_t CWowEditApp::OnPreTranslateMessage(void* message, void* param) {
 }
 
 // MFC's idle work once per frame: the command UI of the menus' accelerators and the control bars (OnIdle(0)), then
-// the temporary handle maps (OnIdle(1)).
+// the temporary handle maps (OnIdle(1)); and the frame rate in the status bar.
 void CWowEditApp::OnEngineIdle(void* param) {
     CWowEditApp* app = static_cast<CWowEditApp*>(param);
     app->OnIdle(0);
     app->OnIdle(1);
+
+    if (CMainFrame* frame = static_cast<CMainFrame*>(app->m_pMainWnd)) {
+        frame->CountFrame();
+    }
 }
 
 // A close the engine got itself: the frame asks to save, then closes the engine.

@@ -37,6 +37,8 @@ class CWowEditDoc : public CDocument {
     afx_msg void OnUpdateEditUndo(CCmdUI* cmdUI);
     afx_msg void OnUpdateEditRedo(CCmdUI* cmdUI);
     afx_msg void OnEditorCommand(UINT id);
+    afx_msg void OnToolNone();
+    afx_msg void OnUpdateToolNone(CCmdUI* cmdUI);
     afx_msg void OnUpdateEditorCommand(CCmdUI* cmdUI);
     DECLARE_MESSAGE_MAP()
 

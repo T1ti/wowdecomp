@@ -46,6 +46,8 @@ BEGIN_MESSAGE_MAP(CWowEditDoc, CDocument)
     ON_UPDATE_COMMAND_UI(ID_EDIT_UNDO, &CWowEditDoc::OnUpdateEditUndo)
     ON_UPDATE_COMMAND_UI(ID_EDIT_REDO, &CWowEditDoc::OnUpdateEditRedo)
     ON_COMMAND_RANGE(ID_WOWEDIT_FIRST, ID_WOWEDIT_LAST, &CWowEditDoc::OnEditorCommand)
+    ON_COMMAND(ID_TOOL_NONE, &CWowEditDoc::OnToolNone)
+    ON_UPDATE_COMMAND_UI(ID_TOOL_NONE, &CWowEditDoc::OnUpdateToolNone)
     ON_UPDATE_COMMAND_UI_RANGE(ID_WOWEDIT_FIRST, ID_WOWEDIT_LAST, &CWowEditDoc::OnUpdateEditorCommand)
 END_MESSAGE_MAP()
 
@@ -191,6 +193,42 @@ void CWowEditDoc::OnEditorCommand(UINT id) {
     if (this->m_session) {
         this->m_session->DoCommand(static_cast<int32_t>(id - ID_WOWEDIT_FIRST));
     }
+}
+
+// The tools are toggles: putting the current one down toggles it off.
+static const int32_t s_tools[] = { WOWEDITCMD_TOOL_BRUSH, WOWEDITCMD_AREA_PAINT };
+
+void CWowEditDoc::OnToolNone() {
+    if (!this->m_session) {
+        return;
+    }
+
+    for (int32_t tool : s_tools) {
+        bool enabled = false;
+        bool checked = false;
+        this->m_session->GetCommandStatus(tool, &enabled, &checked);
+
+        if (checked) {
+            this->m_session->DoCommand(tool);
+        }
+    }
+}
+
+void CWowEditDoc::OnUpdateToolNone(CCmdUI* cmdUI) {
+    bool any = false;
+
+    for (int32_t tool : s_tools) {
+        bool enabled = false;
+        bool checked = false;
+
+        if (this->m_session) {
+            this->m_session->GetCommandStatus(tool, &enabled, &checked);
+        }
+
+        any = any || checked;
+    }
+
+    cmdUI->Enable(any);
 }
 
 void CWowEditDoc::OnUpdateEditorCommand(CCmdUI* cmdUI) {
