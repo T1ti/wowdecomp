@@ -124,19 +124,14 @@ inline int32_t CMath::ftol_round_0_255_(float x) {
     return CMath::fint_(x);
 }
 
-// INLINED: asserted at cmath.h:153/154 in 12213; 0.5.3 names it and returns unsigned char.
+// INLINED: asserted at cmath.h:153/154 in 12213; 0.5.3 names it and returns unsigned char. 12213 also clamps
+// to 0..255.999 after the asserts, but 3.3.5a (CGWorldFrame) and 0.5.3 do not, so the clamp is left out.
 inline uint8_t CMath::ftol_0_256_(float x) {
     STORM_ASSERT(x >= -0.5f);
     STORM_ASSERT(x <= 256.5f);
 
-    float clamped = x >= 0.0f ? x : 0.0f;
-
-    if (clamped > 255.999f) {
-        clamped = 255.999f;
-    }
-
     // Adding 512 pins the exponent so the integer part lands in the mantissa bits above bit 14.
-    float biased = clamped + 512.0f;
+    float biased = x + 512.0f;
     return static_cast<uint8_t>(*reinterpret_cast<uint32_t*>(&biased) >> 14);
 }
 

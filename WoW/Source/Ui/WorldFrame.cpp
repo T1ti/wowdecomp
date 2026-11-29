@@ -964,8 +964,7 @@ void CGWorldFrame::UpdateScreenEffectParams() {
         return;
     }
 
-    float glow = DayNight::GetInfo()->bands.glow * 255.0f + 512.0f;
-    uint8_t glowLevel = *reinterpret_cast<uint32_t*>(&glow) >> 14;
+    uint8_t glowLevel = CMath::ftol_0_256_(DayNight::GetInfo()->bands.glow * 255.0f);
     EffectGlow::PASS_SEQUENCE underwater = EffectGlow::PASS_SEQUENCE::STANDARD_PASSES;
     uint8_t minimum = 0;
     uint8_t level = minimum;
@@ -974,8 +973,7 @@ void CGWorldFrame::UpdateScreenEffectParams() {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
         if (player) {
-            float drunk = player->GetDrunknessTurnValue() * 255.0f + 512.0f;
-            uint8_t drunkLevel = *reinterpret_cast<uint32_t*>(&drunk) >> 14;
+            uint8_t drunkLevel = CMath::ftol_0_256_(player->GetDrunknessTurnValue() * 255.0f);
 
             if (World::SceneCamLiquidStatus(nullptr)) {
                 minimum = 84;
