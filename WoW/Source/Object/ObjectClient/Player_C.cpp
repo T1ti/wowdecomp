@@ -11536,7 +11536,7 @@ int32_t Packet_SMSG_GROUP_LIST(void* param, NETMESSAGE msgId, uint32_t time, CDa
             continue;
         }
 
-        const CGPartyMemberState* state = CGPartyInfo::m_members[i] ? &s_partyMemberStates[i] : nullptr;
+        const CGPartyMemberState* state = CGPartyInfo::GetMemberState(i);
         memcpy(&oldStates[i], state, sizeof(CGPartyMemberState));
         CGPartyInfo::GetReadyCheckInfo(&oldReadyChecks[i], i);
         oldCount++;

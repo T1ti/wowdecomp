@@ -512,7 +512,7 @@ int32_t Packet_MSG_RAID_READY_CHECK_CONFIRM(void* param, NETMESSAGE msgId, uint3
                 SignalReadyCheckConfirmEvents(guid, ready);
             }
 
-            CGPartyMemberState* state = CGPartyInfo::m_members[i] ? &s_partyMemberStates[i] : nullptr;
+            CGPartyMemberState* state = CGPartyInfo::GetMemberState(i);
 
             if (pending || (state && (state->m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED) && i < CGPartyInfo::MAX_PARTY_MEMBERS && CGRaidInfo::m_partyReadyCheckPending[i])) {
                 pending = true;

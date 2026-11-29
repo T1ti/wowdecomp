@@ -43,6 +43,7 @@ class CGRaidInfo {
     static const int32_t NUM_RAID_ICONS = 8;
     static void LeaveWorld();
     static CGRaidMember* m_members[MAX_RAID_MEMBERS];
+    static CGPartyMemberState* GetMemberState(uint32_t index);
     static uint32_t m_numMembers;
     static WOWGUID m_raidTargets[NUM_RAID_ICONS];
     static uint32_t m_realNumMembers;
@@ -101,5 +102,12 @@ int32_t Packet_MSG_RAID_READY_CHECK_FINISHED(void* param, NETMESSAGE msgId, uint
 int32_t Packet_SMSG_RAID_READY_CHECK_ERROR(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
 int32_t Packet_MSG_NOTIFY_PARTY_SQUELCH(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
 int32_t Packet_SMSG_ECHO_PARTY_SQUELCH(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
+
+// INLINED (name inferred, after CGPartyInfo::GetMemberState): asserted at RaidInfo.h:95 in 12213.
+inline CGPartyMemberState* CGRaidInfo::GetMemberState(uint32_t index) {
+    STORM_ASSERT(index < sizeof(CGRaidInfo::m_members) / sizeof(CGRaidInfo::m_members[0]));
+    CGRaidMember* member = CGRaidInfo::m_members[index];
+    return member->m_guid ? &member->m_stats : nullptr;
+}
 
 #endif

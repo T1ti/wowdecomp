@@ -7,6 +7,7 @@
 #include "WoW/Source/Object/WGUID.h"
 #include "WoW/Source/Net/Types.h"
 #include "WoW/Source/Object/ObjectClient/Types.h"
+#include "Engine/Source/Storm/H/storm.h"
 
 class CDataStore;
 class CGPlayer_C;
@@ -237,6 +238,7 @@ class CGPartyInfo {
     static void ClearRecruitAFriend(WOWGUID guid);
     static CGPartyMemberState* GetRemoteStatsFromPet(const WOWGUID& petGuid);
     static CGPartyMemberState* GetMemberState(uint32_t index);
+    static CGPartyMemberState m_remoteStats[MAX_PARTY_MEMBERS];
     static BOOL IsPlayerOrPetInParty(const WOWGUID& guid);
     static CGPartyPetState* GetRemotePetStats(const WOWGUID& guid);
 };
@@ -247,7 +249,6 @@ class CGPartyMemberStateRepository {
     static CGPartyMemberState* GetState(const WOWGUID& guid);
 };
 
-extern CGPartyMemberState s_partyMemberStates[CGPartyInfo::MAX_PARTY_MEMBERS];
 
 WOWGUID GetPartyMemberGUID(uint32_t index);
 WOWGUID GetPartyPetGUID(uint32_t index);
@@ -259,5 +260,18 @@ BOOL CanSendPartyCommand();
 int32_t Packet_SMSG_INSTANCE_SAVE_CREATED(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
 int32_t Packet_SMSG_PLAYER_DIFFICULTY_CHANGE(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
 int32_t CCommand_SetDifficulty(const char* command, const char* arguments);
+
+// VERIFY: d7980a8a auto
+// OFFSET: 0x00572420
+// Inline in PartyFrame.h (12213 asserts it at line 63); 3.3.5a also keeps this out-of-line copy.
+inline CGPartyMemberState* CGPartyInfo::GetMemberState(uint32_t index) {
+    STORM_ASSERT(index < sizeof(CGPartyInfo::m_remoteStats) / sizeof(CGPartyInfo::m_remoteStats[0]));
+
+    if (CGPartyInfo::m_members[index]) {
+        return &CGPartyInfo::m_remoteStats[index];
+    }
+
+    return nullptr;
+}
 
 #endif

@@ -10665,7 +10665,7 @@ void CGUnit_C::Disable() {
     guid = this->m_obj->m_guid;
 
     if (CGPartyInfo::IsMemberPet(guid, &index) && index >= 0) {
-        CGPartyMemberState* member = CGPartyInfo::m_members[index] ? &s_partyMemberStates[index] : nullptr;
+        CGPartyMemberState* member = CGPartyInfo::GetMemberState(index);
         this->FillPartyMemberPetState(&member->m_pet);
 
         CDataStore msg;
@@ -10678,8 +10678,7 @@ void CGUnit_C::Disable() {
     guid = this->m_obj->m_guid;
 
     if (CGRaidInfo::IsPetInRaid(guid, &index) && index >= 0) {
-        CGRaidMember* raidMember = CGRaidInfo::m_members[index];
-        CGPartyMemberState* member = raidMember->m_guid ? &raidMember->m_stats : nullptr;
+        CGPartyMemberState* member = CGRaidInfo::GetMemberState(index);
         this->FillPartyMemberPetState(&member->m_pet);
 
         CDataStore msg;
@@ -20977,13 +20976,13 @@ void CGUnit_C::UpdatePartyMemberPetState() {
     int32_t index;
 
     if (CGPartyInfo::IsMemberPet(guid, &index) && index >= 0) {
-        partyState = CGPartyInfo::m_members[index] ? &s_partyMemberStates[index] : nullptr;
+        partyState = CGPartyInfo::GetMemberState(index);
     }
 
     guid = this->m_obj->m_guid;
 
     if (CGRaidInfo::IsPetInRaid(guid, &index) && index >= 0) {
-        raidState = CGRaidInfo::m_members[index]->m_guid ? &CGRaidInfo::m_members[index]->m_stats : nullptr;
+        raidState = CGRaidInfo::GetMemberState(index);
     }
 
     CGPartyMemberState oldState;

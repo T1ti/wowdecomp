@@ -44,7 +44,7 @@ WOWGUID CGPartyInfo::m_members[CGPartyInfo::MAX_PARTY_MEMBERS];
 uint32_t CGPartyInfo::m_dungeonDifficulty;
 
 // STATIC: 0x00BD0D08
-CGPartyMemberState s_partyMemberStates[CGPartyInfo::MAX_PARTY_MEMBERS];
+CGPartyMemberState CGPartyInfo::m_remoteStats[CGPartyInfo::MAX_PARTY_MEMBERS];
 
 // STATIC: 0x00BD1968
 WOWGUID CGPartyInfo::m_leader;
@@ -163,8 +163,8 @@ WOWGUID GetPartyPetGUID(uint32_t index) {
         return pet;
     }
 
-    if (s_partyMemberStates[index].m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED) {
-        return s_partyMemberStates[index].m_pet.m_guid;
+    if (CGPartyInfo::m_remoteStats[index].m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED) {
+        return CGPartyInfo::m_remoteStats[index].m_pet.m_guid;
     }
 
     return WOWGUID();
@@ -350,7 +350,7 @@ CGPartyMemberState* CGPartyInfo::GetRemoteStats(const WOWGUID& guid) {
 
     for (uint32_t i = 0; i < sizeof(CGPartyInfo::m_members) / sizeof(CGPartyInfo::m_members[0]); i++) {
         if (CGPartyInfo::m_members[i] == guid) {
-            return &s_partyMemberStates[i];
+            return &CGPartyInfo::m_remoteStats[i];
         }
     }
 
@@ -365,8 +365,8 @@ CGPartyPetState* CGPartyInfo::GetRemotePetStats(const WOWGUID& guid) {
     }
 
     for (uint32_t i = 0; i < sizeof(CGPartyInfo::m_members) / sizeof(CGPartyInfo::m_members[0]); i++) {
-        if (CGPartyInfo::m_members[i] && (s_partyMemberStates[i].m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED) && s_partyMemberStates[i].m_pet.m_guid == guid) {
-            return &s_partyMemberStates[i].m_pet;
+        if (CGPartyInfo::m_members[i] && (CGPartyInfo::m_remoteStats[i].m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED) && CGPartyInfo::m_remoteStats[i].m_pet.m_guid == guid) {
+            return &CGPartyInfo::m_remoteStats[i].m_pet;
         }
     }
 
@@ -519,7 +519,7 @@ BOOL CGPartyInfo::IsMemberPet(const WOWGUID& guid, int32_t* index) {
             const WOWGUID& pet = member->m_unit->unitFieldCharm ? member->m_unit->unitFieldCharm : member->m_unit->unitFieldSummon;
             match = pet == guid;
         } else {
-            match = (s_partyMemberStates[i].m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED) && s_partyMemberStates[i].m_pet.m_guid == guid;
+            match = (CGPartyInfo::m_remoteStats[i].m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED) && CGPartyInfo::m_remoteStats[i].m_pet.m_guid == guid;
         }
 
         if (match) {
@@ -613,7 +613,7 @@ BOOL CGPartyInfo::IsPlayerOrPetInParty(const WOWGUID& guid) {
             if (pet == guid) {
                 return 1;
             }
-        } else if ((s_partyMemberStates[i].m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED) && s_partyMemberStates[i].m_pet.m_guid == guid) {
+        } else if ((CGPartyInfo::m_remoteStats[i].m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED) && CGPartyInfo::m_remoteStats[i].m_pet.m_guid == guid) {
             return 1;
         }
     }
@@ -659,7 +659,7 @@ BOOL CGPartyInfo::IsMemberOrPet(const WOWGUID& guid) {
             if (pet == guid) {
                 return 1;
             }
-        } else if ((s_partyMemberStates[i].m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED) && s_partyMemberStates[i].m_pet.m_guid == guid) {
+        } else if ((CGPartyInfo::m_remoteStats[i].m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED) && CGPartyInfo::m_remoteStats[i].m_pet.m_guid == guid) {
             return 1;
         }
     }
@@ -671,8 +671,8 @@ BOOL CGPartyInfo::IsMemberOrPet(const WOWGUID& guid) {
 // OFFSET: 0x0052BF30
 CGPartyMemberState* CGPartyInfo::GetRemoteStatsFromPet(const WOWGUID& petGuid) {
     for (uint32_t i = 0; i < sizeof(CGPartyInfo::m_members) / sizeof(CGPartyInfo::m_members[0]); i++) {
-        if (CGPartyInfo::m_members[i] && s_partyMemberStates[i].m_pet.m_guid == petGuid) {
-            return &s_partyMemberStates[i];
+        if (CGPartyInfo::m_members[i] && CGPartyInfo::m_remoteStats[i].m_pet.m_guid == petGuid) {
+            return &CGPartyInfo::m_remoteStats[i];
         }
     }
 
@@ -701,20 +701,20 @@ void CGPartyInfo::AddMember(WOWGUID guid, int32_t online, const CGPartyMemberSta
     CGPartyInfo::m_memberRoles[index] = role;
 
     if (state) {
-        memcpy(&s_partyMemberStates[index], state, sizeof(CGPartyMemberState));
+        memcpy(&CGPartyInfo::m_remoteStats[index], state, sizeof(CGPartyMemberState));
     } else {
-        memset(&s_partyMemberStates[index], 0, sizeof(CGPartyMemberState));
-        s_partyMemberStates[index].m_health = 1;
-        s_partyMemberStates[index].m_maxHealth = 1;
-        s_partyMemberStates[index].m_power = 1;
-        s_partyMemberStates[index].m_maxPower = 1;
+        memset(&CGPartyInfo::m_remoteStats[index], 0, sizeof(CGPartyMemberState));
+        CGPartyInfo::m_remoteStats[index].m_health = 1;
+        CGPartyInfo::m_remoteStats[index].m_maxHealth = 1;
+        CGPartyInfo::m_remoteStats[index].m_power = 1;
+        CGPartyInfo::m_remoteStats[index].m_maxPower = 1;
     }
 
     if (online) {
-        s_partyMemberStates[index].m_flags |= CGPartyMemberState::MEMBER_FLAG_CONNECTED;
+        CGPartyInfo::m_remoteStats[index].m_flags |= CGPartyMemberState::MEMBER_FLAG_CONNECTED;
         CGAutoCompleteName::AddFlags(guid, AUTOCOMPLETE_FLAG_IN_GROUP | AUTOCOMPLETE_FLAG_ONLINE, 0, nullptr);
     } else {
-        s_partyMemberStates[index].m_flags &= ~CGPartyMemberState::MEMBER_FLAG_CONNECTED;
+        CGPartyInfo::m_remoteStats[index].m_flags &= ~CGPartyMemberState::MEMBER_FLAG_CONNECTED;
         CGAutoCompleteName::AddFlags(guid, AUTOCOMPLETE_FLAG_IN_GROUP, 0, nullptr);
         CGAutoCompleteName::RemoveFlags(guid, AUTOCOMPLETE_FLAG_ONLINE);
     }
@@ -859,17 +859,6 @@ void CGPartyInfo::ChangeRaidDifficulty(int32_t heroic) {
     ClientServices::Send2(&msg);
 }
 
-// VERIFY: d7980a8a auto
-// OFFSET: 0x00572420
-CGPartyMemberState* CGPartyInfo::GetMemberState(uint32_t index) {
-    STORM_ASSERT(index < sizeof(s_partyMemberStates) / sizeof(s_partyMemberStates[0])); // 12213: "index < ARRSIZE(m_remoteStats)"
-    if (CGPartyInfo::m_members[index]) {
-        return &s_partyMemberStates[index];
-    }
-
-    return nullptr;
-}
-
 // VERIFY: ebe19d7d auto
 // OFFSET: 0x0052BFF0
 void CGPartyInfo::GetReadyCheckInfo(PartyReadyCheckInfo* info, uint32_t index) {
@@ -924,7 +913,7 @@ void CGPartyInfo::EnableMember(CGPlayer_C* player, BOOL enable) {
         return;
     }
 
-    player->FillPartyMemberState(&s_partyMemberStates[index]);
+    player->FillPartyMemberState(&CGPartyInfo::m_remoteStats[index]);
 
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_REQUEST_PARTY_MEMBER_STATS));
