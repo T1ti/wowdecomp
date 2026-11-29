@@ -89,3 +89,5 @@ target_link_libraries(WowEditApp
         LiquidSystem
         dbghelp
 )
+
+wowdecomp_ide_layout()

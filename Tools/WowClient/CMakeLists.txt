@@ -85,3 +85,5 @@ target_link_libraries(WowClient
         WowSvcs
         dbghelp
 )
+
+wowdecomp_ide_layout()

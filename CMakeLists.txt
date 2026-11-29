@@ -88,6 +88,12 @@ add_custom_target(WaystoneVersion
 )
 include_directories(${CMAKE_BINARY_DIR}/generated)
 
+# Visual Studio: projects go in solution folders after their top-level source directory, and every CMakeLists.txt
+# below ends with wowdecomp_ide_layout() (filters that follow the folders, headers listed in the projects).
+set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+set_property(TARGET WaystoneVersion PROPERTY FOLDER CMakePredefinedTargets)
+include(${CMAKE_SOURCE_DIR}/cmake/IdeLayout.cmake)
+
 # Third-party code is linked, not decompiled, for now.
 if (EXISTS ${CMAKE_SOURCE_DIR}/ThirdParty/CMakeLists.txt)
     add_subdirectory(ThirdParty)
@@ -163,9 +169,10 @@ foreach (target Wow WowClient MapViewer M2Viewer GxTest MpqTest BlpTest DbcTest 
     endif ()
 endforeach ()
 
-# List headers in the IDE projects (Visual Studio) so they can be searched and opened there.
-include(${CMAKE_SOURCE_DIR}/cmake/IdeHeaders.cmake)
-wowdecomp_add_ide_headers()
+# Repository-root headers go with the client executable.
+if (TARGET Wow)
+    target_sources(Wow PRIVATE ${CMAKE_SOURCE_DIR}/GameVersion.h)
+endif ()
 
 # Visual Studio: WowClient is the startup project (F5 builds and launches it), run from its output directory like
 # launching the exe directly.

@@ -185,3 +185,5 @@ if (WIN32)
             ${CMAKE_SOURCE_DIR}
     )
 endif ()
+
+wowdecomp_ide_layout()

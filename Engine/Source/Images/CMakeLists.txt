@@ -13,3 +13,5 @@ target_link_libraries(Images
     PRIVATE
         jpeg
 )
+
+wowdecomp_ide_layout()

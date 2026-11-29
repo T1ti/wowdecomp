@@ -13,3 +13,5 @@ target_link_libraries(Console
     PRIVATE
         freetype
 )
+
+wowdecomp_ide_layout()

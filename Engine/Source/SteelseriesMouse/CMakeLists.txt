@@ -14,3 +14,5 @@ target_link_libraries(SteelseriesMouse
         hid
         setupapi
 )
+
+wowdecomp_ide_layout()

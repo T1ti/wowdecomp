@@ -8,3 +8,5 @@ target_include_directories(ConsoleBase
     PUBLIC
         ${CMAKE_SOURCE_DIR}
 )
+
+wowdecomp_ide_layout()

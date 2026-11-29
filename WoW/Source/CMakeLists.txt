@@ -77,3 +77,5 @@ target_link_libraries(Wow
         WowServices
         WowSvcs
 )
+
+wowdecomp_ide_layout()

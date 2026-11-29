@@ -25,3 +25,5 @@ if (WIN32)
             opengl32.lib
     )
 endif ()
+
+wowdecomp_ide_layout()

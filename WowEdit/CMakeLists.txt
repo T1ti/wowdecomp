@@ -10,3 +10,5 @@ target_include_directories(WowEdit
     PUBLIC
         ${CMAKE_SOURCE_DIR}
 )
+
+wowdecomp_ide_layout()

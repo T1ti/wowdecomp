@@ -19,3 +19,5 @@ if (WIN32)
             lgLcd
     )
 endif ()
+
+wowdecomp_ide_layout()
