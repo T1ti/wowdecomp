@@ -131,6 +131,11 @@ class TSBitField {
 
     void Load(const void* data, uint32_t byteCount, int32_t bitCount);
 
+    // INLINED: named by 12213's BitField.h:106 assert "GetCount() >= m.GetCount()".
+    uint32_t GetCount() const {
+        return this->m_numBits;
+    }
+
     // INLINED bit accessors; no out-of-line copies in the client.
     bool IsSet(uint32_t bitNum) const {
         STORM_ASSERT(bitNum < m_numBits);

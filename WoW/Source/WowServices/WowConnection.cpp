@@ -94,6 +94,8 @@ void WowConnection::SetEncryptionKey(const uint8_t* key, uint8_t keyLength, uint
 // VERIFY: 9c7e0bb3 manual
 // OFFSET: 0x00466DB0
 void WowConnection::IDBITS::Or(const WowConnection::IDBITS& source) {
+    STORM_ASSERT(this->GetCount() >= source.GetCount()); // 12213 (BitField.h:106): "GetCount() >= m.GetCount()"
+
     for (int32_t i = 0; i < static_cast<int32_t>(source.m_array.m_count); i++) {
         this->m_array.m_data[i] |= source.m_array.m_data[i];
     }
