@@ -272,7 +272,7 @@ static int CGxMonitorModeSort(const void* a, const void* b) {
     const CGxMonitorMode* modeA = static_cast<const CGxMonitorMode*>(a);
     const CGxMonitorMode* modeB = static_cast<const CGxMonitorMode*>(b);
 
-    return modeA->m_size.x * modeA->m_size.y - modeB->m_size.x * modeB->m_size.y;
+    return modeA->size.x * modeA->size.y - modeB->size.x * modeB->size.y;
 }
 
 // VERIFY: 83f66e08 auto
@@ -312,10 +312,10 @@ int32_t CGxDevice::AdapterDesktopMode(CGxMonitorMode& mode) {
         return 0;
     }
 
-    mode.m_size.x = devMode.dmPelsWidth;
-    mode.m_size.y = devMode.dmPelsHeight;
-    mode.m_refreshRate = devMode.dmDisplayFrequency;
-    mode.m_bpp = devMode.dmBitsPerPel;
+    mode.size.x = devMode.dmPelsWidth;
+    mode.size.y = devMode.dmPelsHeight;
+    mode.refreshRate = devMode.dmDisplayFrequency;
+    mode.bpp = devMode.dmBitsPerPel;
 
     return 1;
 }
@@ -346,15 +346,15 @@ int32_t CGxDevice::D3dAdapterFormats(TSGrowableArray<CGxFormat>& formats) {
 
             switch (displayMode.Format) {
                 case D3DFMT_A8R8G8B8:
-                    format.m_colorFormat = CGxFormat::Fmt_Argb8888;
+                    format.colorFormat = CGxFormat::Fmt_Argb8888;
                     break;
 
                 case D3DFMT_X8R8G8B8:
-                    format.m_colorFormat = CGxFormat::Fmt_ArgbX888;
+                    format.colorFormat = CGxFormat::Fmt_ArgbX888;
                     break;
 
                 case D3DFMT_R5G6B5:
-                    format.m_colorFormat = CGxFormat::Fmt_Rgb565;
+                    format.colorFormat = CGxFormat::Fmt_Rgb565;
                     break;
 
                 default:
@@ -368,19 +368,19 @@ int32_t CGxDevice::D3dAdapterFormats(TSGrowableArray<CGxFormat>& formats) {
 
                 switch (s_d3dDepthFormats[depth]) {
                     case D3DFMT_D32:
-                        format.m_depthFormat = CGxFormat::Fmt_Ds320;
+                        format.depthFormat = CGxFormat::Fmt_Ds320;
                         break;
 
                     case D3DFMT_D24S8:
-                        format.m_depthFormat = CGxFormat::Fmt_Ds248;
+                        format.depthFormat = CGxFormat::Fmt_Ds248;
                         break;
 
                     case D3DFMT_D24X8:
-                        format.m_depthFormat = CGxFormat::Fmt_Ds24X;
+                        format.depthFormat = CGxFormat::Fmt_Ds24X;
                         break;
 
                     case D3DFMT_D16:
-                        format.m_depthFormat = CGxFormat::Fmt_Ds160;
+                        format.depthFormat = CGxFormat::Fmt_Ds160;
                         break;
 
                     default:
@@ -398,39 +398,39 @@ int32_t CGxDevice::D3dAdapterFormats(TSGrowableArray<CGxFormat>& formats) {
 
                     switch (s_d3dMultisampleTypes[multisample]) {
                         case D3DMULTISAMPLE_NONE:
-                            format.m_multisampleCount = 1;
+                            format.multisampleCount = 1;
                             break;
 
                         case D3DMULTISAMPLE_2_SAMPLES:
-                            format.m_multisampleCount = 2;
+                            format.multisampleCount = 2;
                             break;
 
                         case D3DMULTISAMPLE_4_SAMPLES:
-                            format.m_multisampleCount = 4;
+                            format.multisampleCount = 4;
                             break;
 
                         case D3DMULTISAMPLE_6_SAMPLES:
-                            format.m_multisampleCount = 6;
+                            format.multisampleCount = 6;
                             break;
 
                         case D3DMULTISAMPLE_8_SAMPLES:
-                            format.m_multisampleCount = 8;
+                            format.multisampleCount = 8;
                             break;
 
                         case D3DMULTISAMPLE_10_SAMPLES:
-                            format.m_multisampleCount = 10;
+                            format.multisampleCount = 10;
                             break;
 
                         case D3DMULTISAMPLE_12_SAMPLES:
-                            format.m_multisampleCount = 12;
+                            format.multisampleCount = 12;
                             break;
 
                         case D3DMULTISAMPLE_14_SAMPLES:
-                            format.m_multisampleCount = 14;
+                            format.multisampleCount = 14;
                             break;
 
                         case D3DMULTISAMPLE_16_SAMPLES:
-                            format.m_multisampleCount = 16;
+                            format.multisampleCount = 16;
                             break;
 
                         default:
@@ -476,15 +476,15 @@ int32_t CGxDevice::D3d9ExAdapterFormats(TSGrowableArray<CGxFormat>& formats) {
 
             switch (displayMode.Format) {
                 case D3DFMT_A8R8G8B8:
-                    format.m_colorFormat = CGxFormat::Fmt_Argb8888;
+                    format.colorFormat = CGxFormat::Fmt_Argb8888;
                     break;
 
                 case D3DFMT_X8R8G8B8:
-                    format.m_colorFormat = CGxFormat::Fmt_ArgbX888;
+                    format.colorFormat = CGxFormat::Fmt_ArgbX888;
                     break;
 
                 case D3DFMT_R5G6B5:
-                    format.m_colorFormat = CGxFormat::Fmt_Rgb565;
+                    format.colorFormat = CGxFormat::Fmt_Rgb565;
                     break;
 
                 default:
@@ -498,19 +498,19 @@ int32_t CGxDevice::D3d9ExAdapterFormats(TSGrowableArray<CGxFormat>& formats) {
 
                 switch (s_d3d9ExDepthFormats[depth]) {
                     case D3DFMT_D32:
-                        format.m_depthFormat = CGxFormat::Fmt_Ds320;
+                        format.depthFormat = CGxFormat::Fmt_Ds320;
                         break;
 
                     case D3DFMT_D24S8:
-                        format.m_depthFormat = CGxFormat::Fmt_Ds248;
+                        format.depthFormat = CGxFormat::Fmt_Ds248;
                         break;
 
                     case D3DFMT_D24X8:
-                        format.m_depthFormat = CGxFormat::Fmt_Ds24X;
+                        format.depthFormat = CGxFormat::Fmt_Ds24X;
                         break;
 
                     case D3DFMT_D16:
-                        format.m_depthFormat = CGxFormat::Fmt_Ds160;
+                        format.depthFormat = CGxFormat::Fmt_Ds160;
                         break;
 
                     default:
@@ -528,39 +528,39 @@ int32_t CGxDevice::D3d9ExAdapterFormats(TSGrowableArray<CGxFormat>& formats) {
 
                     switch (s_d3d9ExMultisampleTypes[multisample]) {
                         case D3DMULTISAMPLE_NONE:
-                            format.m_multisampleCount = 1;
+                            format.multisampleCount = 1;
                             break;
 
                         case D3DMULTISAMPLE_2_SAMPLES:
-                            format.m_multisampleCount = 2;
+                            format.multisampleCount = 2;
                             break;
 
                         case D3DMULTISAMPLE_4_SAMPLES:
-                            format.m_multisampleCount = 4;
+                            format.multisampleCount = 4;
                             break;
 
                         case D3DMULTISAMPLE_6_SAMPLES:
-                            format.m_multisampleCount = 6;
+                            format.multisampleCount = 6;
                             break;
 
                         case D3DMULTISAMPLE_8_SAMPLES:
-                            format.m_multisampleCount = 8;
+                            format.multisampleCount = 8;
                             break;
 
                         case D3DMULTISAMPLE_10_SAMPLES:
-                            format.m_multisampleCount = 10;
+                            format.multisampleCount = 10;
                             break;
 
                         case D3DMULTISAMPLE_12_SAMPLES:
-                            format.m_multisampleCount = 12;
+                            format.multisampleCount = 12;
                             break;
 
                         case D3DMULTISAMPLE_14_SAMPLES:
-                            format.m_multisampleCount = 14;
+                            format.multisampleCount = 14;
                             break;
 
                         case D3DMULTISAMPLE_16_SAMPLES:
-                            format.m_multisampleCount = 16;
+                            format.multisampleCount = 16;
                             break;
 
                         default:
@@ -597,10 +597,10 @@ int32_t CGxDevice::AdapterMonitorModes(TSGrowableArray<CGxMonitorMode>& modes) {
     for (DWORD i = 0; EnumDisplaySettingsA(device.DeviceName, i, &devMode); i++) {
         if (devMode.dmPelsWidth >= 640 && devMode.dmPelsHeight >= 480 && devMode.dmBitsPerPel >= 16) {
             CGxMonitorMode* mode = modes.New();
-            mode->m_size.x = devMode.dmPelsWidth;
-            mode->m_size.y = devMode.dmPelsHeight;
-            mode->m_bpp = devMode.dmBitsPerPel;
-            mode->m_refreshRate = devMode.dmDisplayFrequency;
+            mode->size.x = devMode.dmPelsWidth;
+            mode->size.y = devMode.dmPelsHeight;
+            mode->bpp = devMode.dmBitsPerPel;
+            mode->refreshRate = devMode.dmDisplayFrequency;
         }
     }
 

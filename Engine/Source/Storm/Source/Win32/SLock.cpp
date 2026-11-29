@@ -481,7 +481,7 @@ void TDebugLock<T>::DumpEntries(CDebugLock* lock) {
         char threadName[16];
         SGetThreadName(entry->m_threadId, threadName, sizeof(threadName));
 
-        SDebugPrintf("%s(%u) : CDebugLock:%08x: tid:%03x %s %c %c t:%u\n", entry->m_file, entry->m_line & 0x3FFFFFFF, lock, entry->m_threadId, threadName, (entry->m_line & 0x40000000) ? 'W' : 'R', (entry->m_line & 0x80000000) ? 'T' : 'F', now - entry->m_time);
+        SDebugPrintf("%s(%u) : CDebugLock:%08x: tid:%03x %s %c %c t:%u\n", entry->m_fileName, entry->m_line & 0x3FFFFFFF, lock, entry->m_threadId, threadName, (entry->m_line & 0x40000000) ? 'W' : 'R', (entry->m_line & 0x80000000) ? 'T' : 'F', now - entry->m_time);
 
         index = entry->m_next;
     }

@@ -287,10 +287,10 @@ int32_t OsIMEGetCandidates(uint32_t listMask, uint32_t& pageStart, uint32_t& pag
         if (candidateIndex < list->dwCount) {
             uint16_t wide[512];
             MultiByteToWideChar(GetACP(), MB_PRECOMPOSED, reinterpret_cast<char*>(list) + list->dwOffset[candidateIndex], -1, reinterpret_cast<LPWSTR>(wide), 512);
-            ConvertUTF16toUTF8(candidate->m_text, sizeof(candidate->m_text) - 1, wide, 512, &written, nullptr);
+            ConvertUTF16toUTF8(candidate->text, sizeof(candidate->text) - 1, wide, 512, &written, nullptr);
         }
 
-        candidate->m_text[written] = '\0';
+        candidate->text[written] = '\0';
     }
 
     SMemFree(list, __FILE__, __LINE__, 0);

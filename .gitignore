@@ -25,6 +25,7 @@ x64/
 x86/
 [Ww][Ii][Nn]32/
 !Engine/**/[Ww]in32/
+!WoW/**/[Ww]in32/
 [Aa][Rr][Mm]/
 [Aa][Rr][Mm]64/
 bld/

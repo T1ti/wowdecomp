@@ -520,7 +520,7 @@ void CGTradeSkillInfo::RefreshList(int32_t full) {
 #if defined(WOWDECOMP_ARCH_64)
                 info->invTypeMask = stats->m_inventoryType < INVTYPE_COUNT ? s_inventoryTypeSlots[stats->m_inventoryType] : 0;
 #else
-                info->m_invTypeMask = s_inventoryTypeSlots[stats->m_inventoryType];
+                info->invTypeMask = s_inventoryTypeSlots[stats->m_inventoryType];
 #endif
 
                 if (stats->m_inventoryType == INVTYPE_BAG) {

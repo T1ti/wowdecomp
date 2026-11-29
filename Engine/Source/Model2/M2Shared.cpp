@@ -913,14 +913,14 @@ void CM2Shared::ConvertTextureValuesToCombos() {
         }
     }
 #else
-    if (combos.m_count > this->m_data->m_textureCombos.m_count) {
-        this->m_data->m_textureCombos.Set(static_cast<uint16_t*>(SMemAlloc(sizeof(uint16_t) * combos.m_count, __FILE__, __LINE__, 0)));
-        this->m_data->m_flags |= M2Data::FLAGS::OWNS_TEXTURE_COMBOS;
+    if (combos.m_count > this->m_data->textureCombos.count) {
+        this->m_data->textureCombos.Set(static_cast<uint16_t*>(SMemAlloc(sizeof(uint16_t) * combos.m_count, __FILE__, __LINE__, 0)));
+        this->m_data->flags |= M2Data::FLAGS::OWNS_TEXTURE_COMBOS;
     }
 
-    if (transforms.m_count > this->m_data->m_textureTransformCombos.m_count) {
-        this->m_data->m_textureTransformCombos.Set(static_cast<uint16_t*>(SMemAlloc(sizeof(uint16_t) * transforms.m_count, __FILE__, __LINE__, 0)));
-        this->m_data->m_flags |= M2Data::FLAGS::OWNS_TEXTURE_TRANSFORM_COMBOS;
+    if (transforms.m_count > this->m_data->textureTransformCombos.count) {
+        this->m_data->textureTransformCombos.Set(static_cast<uint16_t*>(SMemAlloc(sizeof(uint16_t) * transforms.m_count, __FILE__, __LINE__, 0)));
+        this->m_data->flags |= M2Data::FLAGS::OWNS_TEXTURE_TRANSFORM_COMBOS;
     }
 #endif
 
@@ -1248,7 +1248,7 @@ int32_t CM2Shared::InitializeSkinProfile() {
             delete[] vertices;
             this->m_data->vertices.Set(buffer);
 #else
-            this->m_data->m_vertices.Set(vertices);
+            this->m_data->vertices.Set(vertices);
 #endif
         }
 
@@ -1953,18 +1953,18 @@ CM2Shared::~CM2Shared() {
 #if defined(WOWDECOMP_ARCH_64)
         OsFreeNear(this->m_data->vertices.Data());
 #else
-        delete[] this->m_data->m_vertices.Data();
+        delete[] this->m_data->vertices.Data();
 #endif
     }
 
 #if !defined(WOWDECOMP_ARCH_64)
     if (this->m_flags & SHARED_FLAGS::FLAG_MODEL_LOADED) {
-        if (this->m_data->m_flags & M2Data::FLAGS::OWNS_TEXTURE_COMBOS) {
-            SMemFree(this->m_data->m_textureCombos.Data(), __FILE__, __LINE__, 0);
+        if (this->m_data->flags & M2Data::FLAGS::OWNS_TEXTURE_COMBOS) {
+            SMemFree(this->m_data->textureCombos.Data(), __FILE__, __LINE__, 0);
         }
 
-        if (this->m_data->m_flags & M2Data::FLAGS::OWNS_TEXTURE_TRANSFORM_COMBOS) {
-            SMemFree(this->m_data->m_textureTransformCombos.Data(), __FILE__, __LINE__, 0);
+        if (this->m_data->flags & M2Data::FLAGS::OWNS_TEXTURE_TRANSFORM_COMBOS) {
+            SMemFree(this->m_data->textureTransformCombos.Data(), __FILE__, __LINE__, 0);
         }
     }
 #endif

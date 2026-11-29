@@ -14,13 +14,13 @@ static OsTimeManager* s_OsTimeMgr;
 // VERIFY: ff120c63 manual
 // OFFSET: 0x0086AB30
 OsTimeManager::TimingMethod OsTimeManager::Calibrate() {
-    if (!QueryPerformanceFrequency(reinterpret_cast<LARGE_INTEGER*>(&this->m_performanceFrequency))) {
-        this->m_timingTestError = TimingTestError_NoPerformanceCounter;
+    if (!QueryPerformanceFrequency(reinterpret_cast<LARGE_INTEGER*>(&this->performanceFrequency))) {
+        this->timingTestError = TimingTestError_NoPerformanceCounter;
         return SystemMethod1;
     }
 
-    if (!this->m_performanceFrequency) {
-        this->m_timingTestError = TimingTestError_ZeroFrequency;
+    if (!this->performanceFrequency) {
+        this->timingTestError = TimingTestError_ZeroFrequency;
         return SystemMethod1;
     }
 
@@ -32,7 +32,7 @@ OsTimeManager::TimingMethod OsTimeManager::Calibrate() {
     SetThreadPriority(thread, THREAD_PRIORITY_TIME_CRITICAL);
     OsSleep(0);
 
-    this->m_timingTestError = TimingTestError_None;
+    this->timingTestError = TimingTestError_None;
 
     DWORD tick = GetTickCount();
     DWORD startTick;
@@ -59,7 +59,7 @@ OsTimeManager::TimingMethod OsTimeManager::Calibrate() {
             QueryPerformanceCounter(&count);
 
             if (count.QuadPart <= lastCount) {
-                this->m_timingTestError = TimingTestError_NotMonotonic;
+                this->timingTestError = TimingTestError_NotMonotonic;
                 break;
             }
 
@@ -70,7 +70,7 @@ OsTimeManager::TimingMethod OsTimeManager::Calibrate() {
         OsSleep(0);
     }
 
-    if (!this->m_timingTestError) {
+    if (!this->timingTestError) {
         DWORD now;
         do {
             now = GetTickCount();
@@ -84,9 +84,9 @@ OsTimeManager::TimingMethod OsTimeManager::Calibrate() {
         LARGE_INTEGER endCount;
         QueryPerformanceCounter(&endCount);
 
-        int64_t elapsed = static_cast<int64_t>(static_cast<double>(endCount.QuadPart - startCount.QuadPart) / static_cast<double>(this->m_performanceFrequency) * 1000.0);
+        int64_t elapsed = static_cast<int64_t>(static_cast<double>(endCount.QuadPart - startCount.QuadPart) / static_cast<double>(this->performanceFrequency) * 1000.0);
         if (abs(static_cast<int32_t>(endTick - static_cast<uint32_t>(elapsed) - startTick)) >= 5) {
-            this->m_timingTestError = TimingTestError_TickDrift;
+            this->timingTestError = TimingTestError_TickDrift;
         }
     }
 
@@ -94,19 +94,19 @@ OsTimeManager::TimingMethod OsTimeManager::Calibrate() {
     SetThreadPriority(thread, threadPriority);
     OsSleep(0);
 
-    return this->m_timingTestError ? SystemMethod1 : SystemMethod2;
+    return this->timingTestError ? SystemMethod1 : SystemMethod2;
 }
 
 // VERIFY: af8d11ce auto
 // OFFSET: 0x0086AD50
 uint32_t OsTimeGetTestError() {
-    return s_OsTimeMgr->m_timingTestError;
+    return s_OsTimeMgr->timingTestError;
 }
 
 // VERIFY: d51c349e auto
 // OFFSET: 0x0086AD60
 OsTimeManager::TimingMethod OsTimeGetTimingMethod() {
-    return s_OsTimeMgr->m_activeMethod;
+    return s_OsTimeMgr->activeMethod;
 }
 
 // VERIFY: de22f91c auto
@@ -133,14 +133,14 @@ const char* GetTimingMethodName(OsTimeManager::TimingMethod method) {
 // VERIFY: 6979dacf manual
 // OFFSET: 0x0086ADC0
 uint64_t OsTimeManager::Snapshot() {
-    switch (this->m_activeMethod) {
+    switch (this->activeMethod) {
         case SystemMethod1:
             break;
 
         case SystemMethod2: {
             LARGE_INTEGER count;
             QueryPerformanceCounter(&count);
-            return static_cast<int64_t>(static_cast<double>(count.QuadPart) * this->m_scaleToMs + this->m_timeBegin);
+            return static_cast<int64_t>(static_cast<double>(count.QuadPart) * this->scaleToMs + this->timeBegin);
         }
 
         default:
@@ -148,7 +148,7 @@ uint64_t OsTimeManager::Snapshot() {
     }
 
     int64_t ticks = GetTickCount();
-    return static_cast<int64_t>(static_cast<double>(ticks) * this->m_scaleToMs + this->m_timeBegin);
+    return static_cast<int64_t>(static_cast<double>(ticks) * this->scaleToMs + this->timeBegin);
 }
 
 // VERIFY: 354d2f2e manual
@@ -160,7 +160,7 @@ uint32_t OsGetAsyncTimeMs() {
 // VERIFY: 963f69c6 manual
 // OFFSET: 0x0086AE30
 uint64_t OsGetAsyncTimeClocks() {
-    switch (s_OsTimeMgr->m_activeMethod) {
+    switch (s_OsTimeMgr->activeMethod) {
         case OsTimeManager::SystemMethod1:
             break;
 
@@ -180,12 +180,12 @@ uint64_t OsGetAsyncTimeClocks() {
 // VERIFY: b5084b6e manual
 // OFFSET: 0x0086AE70
 int64_t OsGetAsyncClocksPerSecond() {
-    switch (s_OsTimeMgr->m_activeMethod) {
+    switch (s_OsTimeMgr->activeMethod) {
         case OsTimeManager::SystemMethod1:
             break;
 
         case OsTimeManager::SystemMethod2:
-            return s_OsTimeMgr->m_performanceFrequency;
+            return s_OsTimeMgr->performanceFrequency;
 
         default:
             break;
@@ -197,10 +197,10 @@ int64_t OsGetAsyncClocksPerSecond() {
 // VERIFY: e025f0a1 auto
 // INLINED (name inferred): a separate function in 3.0 (W32/TimeManager.cpp:112), folded into the constructor by 3.3.5.
 void OsTimeManager::SetTimingMethod(OsTimeManager::TimingMethod method) {
-    STORM_ASSERT(this->m_activeMethod == TimingMethodNotSet); // 3.0: "activeMethod == TimingMethodNotSet"
+    STORM_ASSERT(this->activeMethod == TimingMethodNotSet); // 3.0: "activeMethod == TimingMethodNotSet"
     STORM_ASSERT(method >= TimingMethod_FirstActual && method <= TimingMethod_Last); // 3.0: "method >= TimingMethod_FirstActual && method <= TimingMethod_Last"
 
-    this->m_activeMethod = method;
+    this->activeMethod = method;
 
     int64_t clocksPerSecond;
     switch (method) {
@@ -209,7 +209,7 @@ void OsTimeManager::SetTimingMethod(OsTimeManager::TimingMethod method) {
             break;
 
         case SystemMethod2:
-            clocksPerSecond = this->m_performanceFrequency;
+            clocksPerSecond = this->performanceFrequency;
             break;
 
         default:
@@ -217,20 +217,20 @@ void OsTimeManager::SetTimingMethod(OsTimeManager::TimingMethod method) {
             break;
     }
 
-    this->m_scaleToMs = 1000.0 / static_cast<double>(clocksPerSecond);
-    this->m_timeBegin = 0.0;
+    this->scaleToMs = 1000.0 / static_cast<double>(clocksPerSecond);
+    this->timeBegin = 0.0;
 }
 
 // OFFSET: 0x0086AEA0
 OsTimeManager::OsTimeManager(OsTimeManager::TimingMethod desiredMethod) {
     STORM_ASSERT(desiredMethod >= TimingMethod_First && desiredMethod <= TimingMethod_Last); // 3.0: "desiredMethod >= TimingMethod_First && desiredMethod <= TimingMethod_Last"
 
-    this->m_activeMethod = TimingMethodNotSet;
+    this->activeMethod = TimingMethodNotSet;
 
     OsTimeManager::TimingMethod calibrated = this->Calibrate();
     if (desiredMethod != BestAvailable && calibrated != desiredMethod) {
         if (desiredMethod == SystemMethod2 && calibrated == SystemMethod1) {
-            this->m_timingTestError = TimingTestError_MethodForced;
+            this->timingTestError = TimingTestError_MethodForced;
         }
 
         calibrated = desiredMethod;
