@@ -76,13 +76,28 @@ CSoftFloat operator+(const CSoftFloat& l, const CSoftFloat& r);
 float fclamp(float value, float min, float max);
 bool fequal(float a, float b);
 int32_t fequalz(float a, float b, float z);
-int32_t Clamp(int32_t value, int32_t min, int32_t max);
 int32_t fnotequalz(float a, float b, float z);
 uint32_t CeilToInt64(float value);
 int32_t FloatToInt64(float value);
 void ClampInPlace(float& value, float min, float max);
 bool fnotequal(float a, float b);
 int32_t IsNaN(double value);
+
+// VERIFY: 7fd316a4 auto
+// OFFSET: 0x005C59F0
+// INLINED (name inferred): the one out-of-line copy sits among TalentInfo.cpp's functions, though its only callers are
+// PollJoystick and SpanRasterizer::AddSpan, so it's an inline header function. 12213 inlines it into AddSpan in the
+// same branchless form, with no assert.
+inline int32_t Clamp(int32_t value, int32_t min, int32_t max) {
+    uint32_t offset = value - min;
+    uint32_t range = max - min;
+
+    if (offset > range) {
+        return min + (range & ~(static_cast<int32_t>(offset) >> 31));
+    }
+
+    return value;
+}
 
 // INLINED
 inline bool CMath::fequal_(float a, float b) {
