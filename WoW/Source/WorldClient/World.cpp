@@ -134,6 +134,9 @@
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/DB/Rec/GroundEffectTextureRec.h"
 #include "WoW/Source/DB/Rec/TerrainTypeRec.h"
+#ifdef WOWDECOMP_TOOL_FEATURES
+#include "WoW/Source/WorldClient/WorldGameServices.h"
+#endif
 
 static const int32_t MAX_SOUND_EXT_LEVEL = 9999;
 static const int32_t MIN_SOUND_EXT_LEVEL = 2;
@@ -760,7 +763,11 @@ void CWorld::UpdateTextureCacheBudget() {
 // VERIFY: 27c4601b manual
 // OFFSET: 0x0077FB90
 int32_t World::QueryCameraFog(SMOFog* fog, CMapObjDef** mapObjDef, uint8_t* found, TSGrowableArray<uint32_t>** groups, float* distance) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+    CGPlayer_C* player = static_cast<CGPlayer_C*>(WorldGame::ObjectPtr(WorldGame::GetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
+#else
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
+#endif
 
     if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
         return 0;
@@ -784,7 +791,11 @@ int32_t World::SceneCamLiquidStatus(float* depth) {
 // OFFSET: 0x0077EFF0
 void CWorld::Render(const C3Vector& cameraPos, float time) {
     CWorldScene::Render(cameraPos, time);
+#ifdef WOWDECOMP_TOOL_FEATURES
+    WorldGame::CheckAndSendBotDetected();
+#else
     CheckAndSendBotDetected();
+#endif
 }
 
 // VERIFY: 3fc52c12 auto
@@ -1072,10 +1083,14 @@ void World::Preload(const C3Vector& position, BOOL showLoading) {
     s_preloadCount = 0;
 
     if (showLoading) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+        WorldGame::LoadingScreenEnable(s_mapId, true, true);
+#else
         World::s_loadProgressCallback = LoadingScreenWorldCallback;
         World::s_loadProgressParam = nullptr;
         AsyncFileReadSetProgressCallback(LoadingScreenAsyncCallback, nullptr);
         LoadingScreenEnable(s_mapId, 1);
+#endif
     }
 
     CMap::Preload();
@@ -1084,7 +1099,11 @@ void World::Preload(const C3Vector& position, BOOL showLoading) {
         World::s_loadProgressCallback = nullptr;
         World::s_loadProgressParam = nullptr;
         AsyncFileReadSetProgressCallback(nullptr, nullptr);
+#ifdef WOWDECOMP_TOOL_FEATURES
+        WorldGame::LoadingScreenDisable();
+#else
         LoadingScreenDisable();
+#endif
     }
 }
 
@@ -1304,7 +1323,7 @@ void World::PrepareAreaOfInterest(const C3Vector& position
     World::s_currentWorldPos = position;
 
 #ifdef WOWDECOMP_TOOL_FEATURES
-    CGCamera* camera = streaming ? streaming->m_camera : CGWorldFrame::GetActiveCamera();
+    CSimpleCamera* camera = streaming ? streaming->m_camera : World::GetViewCamera();
 #else
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 #endif
@@ -1414,11 +1433,11 @@ C3Vector* World::GetCamPos() {
 }
 
 #ifdef WOWDECOMP_TOOL_FEATURES
-CGCamera* World::GetViewCamera() {
+CSimpleCamera* World::GetViewCamera() {
     if (const WorldEditView* editorView = WorldEditGetView()) {
         return editorView->m_camera;
     }
-    return CGWorldFrame::GetActiveCamera();
+    return WorldGame::GetActiveCamera();
 }
 
 void World::GetViewCameraPosition(C3Vector* position) {
@@ -1426,7 +1445,9 @@ void World::GetViewCameraPosition(C3Vector* position) {
         *position = editorView->m_camera->m_position;
         return;
     }
-    CGWorldFrame::GetCameraPosition(position);
+    if (!WorldGame::GetCameraPosition(position)) {
+        *position = *World::GetCamPos();
+    }
 }
 #endif
 
@@ -1723,9 +1744,13 @@ void CWorld::Update(C3Vector* camPos, C3Vector* camTarget, C3Vector* position
     World::s_prevFarClip = World::farClip;
 
     if (preload) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+        WorldGame::LoadingScreenEnable(s_mapId, true, false);
+#else
         World::s_loadProgressCallback = LoadingScreenWorldCallback;
         World::s_loadProgressParam = nullptr;
         LoadingScreenEnable(s_mapId, true);
+#endif
         CMap::bPreload = 1;
     }
 
@@ -1736,7 +1761,11 @@ void CWorld::Update(C3Vector* camPos, C3Vector* camTarget, C3Vector* position
         World::s_loadProgressCallback = nullptr;
         World::s_loadProgressParam = nullptr;
         AsyncFileReadSetProgressCallback(nullptr, nullptr);
+#ifdef WOWDECOMP_TOOL_FEATURES
+        WorldGame::LoadingScreenDisable();
+#else
         LoadingScreenDisable();
+#endif
     }
 
     CWorldScene::LocateViewer3();
@@ -1755,7 +1784,11 @@ void CWorld::Update(C3Vector* camPos, C3Vector* camTarget, C3Vector* position
 
     World::s_weather->Update();
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+    CGPlayer_C* player = static_cast<CGPlayer_C*>(WorldGame::ObjectPtr(WorldGame::GetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
+#else
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
+#endif
 
     if (player && !s_disableAreaAmbient) {
         uint32_t areaId;
@@ -2170,7 +2203,11 @@ void CWorldScene::SetCameraTarget(CMapEntity* entity, WOWGUID transportGuid) {
 
     if (transportGuid) {
         C44Matrix transport;
+#ifdef WOWDECOMP_TOOL_FEATURES
+        WorldGame::GetTransportMtx(transportGuid, &transport, WOWGUID(), __FILE__, __LINE__);
+#else
         MovementGetTransportMtxX(transportGuid, &transport, WOWGUID(), __FILE__, __LINE__);
+#endif
 
         if (CWorldScene::camTransportGUID) {
             CWorldScene::camTransportView = transport.AffineInverse() * CWorldScene::camTransportMtx * World::s_m2Scene->m_view;
@@ -2625,7 +2662,11 @@ void World::UpdateObjectFadeouts() {
 
         if (elapsed <= 2000 && model->CanUpdateNonReadyTextures()) {
             if (fadeout->m_transportGuid) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+                CGObject_C* transport = WorldGame::ObjectPtr(fadeout->m_transportGuid, TYPE_GAMEOBJECT, __FILE__, __LINE__);
+#else
                 CGObject_C* transport = ClntObjMgrObjectPtr(fadeout->m_transportGuid, TYPE_GAMEOBJECT, __FILE__, __LINE__);
+#endif
 
                 if (transport) {
                     model->SetWorldTransform(fadeout->m_localTransform * transport->GetMatrix());
@@ -2741,7 +2782,11 @@ void CGObject_C::PrepareToFadeInt(CMapEntity* entity, float alpha, uint64_t tran
     fadeout->m_alpha = alpha;
 
     if (transportGuid) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+        CGObject_C* transport = WorldGame::ObjectPtr(WOWGUID{ transportGuid }, TYPE_GAMEOBJECT, __FILE__, __LINE__);
+#else
         CGObject_C* transport = ClntObjMgrObjectPtr(WOWGUID{ transportGuid }, TYPE_GAMEOBJECT, __FILE__, __LINE__);
+#endif
 
         if (transport) {
             fadeout->m_transportGuid.m_guid = transportGuid;

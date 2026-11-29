@@ -155,7 +155,9 @@ endif ()
 add_dependencies(Glue WaystoneVersion)
 add_dependencies(Ui WaystoneVersion)
 
-foreach (target Wow WowClient WowEditApp MapViewer M2Viewer GxTest MpqTest BlpTest DbcTest AssetCheck)
+# WowEditApp has its own resource script (Tools/WowEditApp/WowEdit.rc), which declares this icon too: icon images
+# from two scripts would collide.
+foreach (target Wow WowClient MapViewer M2Viewer GxTest MpqTest BlpTest DbcTest AssetCheck)
     if (TARGET ${target})
         target_sources(${target} PRIVATE ${CMAKE_SOURCE_DIR}/waystone.rc)
     endif ()

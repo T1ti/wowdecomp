@@ -3,18 +3,35 @@
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include "Engine/Source/Tempest/C3Vector.h"
+#include "WowEdit/Source/App/WowEditAreaEdits.h"
+#include "WowEdit/Source/App/WowEditCommander.h"
 #include "WowEdit/Source/App/WowEditModule.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
+#include "WowEdit/Source/App/WowEditUndo.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
 #include "WowEdit/Source/App/WowEditWorldView.h"
 
-CWowEditSession::CWowEditSession(void (*setViewportCursor)(bool looking)) : m_areaEdits(m_undoer), m_commander(&m_undoer) {
-    this->m_commander.AddModule(WowEditCreateViewModule());
-    this->m_commander.AddModule(WowEditCreateTerrainModule());
+// See WowEditSession.h.
+
+// Destroyed in reverse: the modules first, then the edits they refer to, then the undo steps.
+struct CWowEditSession::Members {
+    CWowEditUndoer undoer;
+    CWowEditAreaEdits areaEdits;
+    CWowEditCommander commander;
+
+    Members() : areaEdits(undoer), commander(&undoer) {
+    }
+};
+
+CWowEditSession::CWowEditSession(void (*setViewportCursor)(bool looking)) {
+    this->m_members = new Members();
+    this->m_members->commander.AddModule(WowEditCreateViewModule());
+    this->m_members->commander.AddModule(WowEditCreateTerrainModule());
+    this->m_members->commander.AddModule(WowEditCreateAreaModule(this->m_members->areaEdits));
 
     const WowEditSettings& settings = WowEditGetSettings();
-    WowEditWorldInitialize(this->m_areaEdits, setViewportCursor);
+    WowEditWorldInitialize(this->m_members->areaEdits, setViewportCursor);
     WowEditWorldSetAzerty(settings.m_azerty);
     WowEditViewTogglesInitialize();
     WowEditRenderDistanceInitialize();
@@ -35,54 +52,53 @@ CWowEditSession::~CWowEditSession() {
 
     WowEditRenderDistanceSave();
     WowEditWorldShutdown();
-    this->m_undoer.Clear();
+    this->m_members->undoer.Clear();
+    delete this->m_members;
 }
 
 bool CWowEditSession::DoCommand(int32_t command) {
-    if (command == WOWEDITCMD_AREA_PAINT) {
-        if (WowEditWorldGetMapId() < 0) {
-            return false;
-        }
-
-        this->m_areaEdits.SetPainting(!this->m_areaEdits.IsPainting());
-        if (this->m_areaEdits.IsPainting()) {
-            WowEditFindViewToggle(WOWEDITCMD_VIEW_AREAS)->set(true);
-        }
-        return true;
-    }
-
     if (command == WOWEDITCMD_UNDO || command == WOWEDITCMD_REDO) {
-        if (WowEditWorldGetMapId() < 0) {
-            return false;
-        }
-
-        if (command == WOWEDITCMD_UNDO) {
-            this->m_areaEdits.QueueUndo();
-        } else {
-            this->m_areaEdits.QueueRedo();
-        }
-        return true;
+        // A click queued in this frame would apply after the undo: drop it.
+        this->m_members->areaEdits.CancelPicks();
     }
 
-    return this->m_commander.DoCommand(command);
+    return this->m_members->commander.DoCommand(command);
 }
 
 void CWowEditSession::GetCommandStatus(int32_t command, bool* enabled, bool* checked) {
-    if (command == WOWEDITCMD_AREA_PAINT) {
-        *enabled = WowEditWorldGetMapId() >= 0;
-        *checked = this->m_areaEdits.IsPainting();
-        return;
-    }
+    this->m_members->commander.GetCommandStatus(command, enabled, checked);
+}
 
-    this->m_commander.GetCommandStatus(command, enabled, checked);
+const char* CWowEditSession::GetUndoName() {
+    return this->m_members->undoer.GetUndoName();
+}
+
+const char* CWowEditSession::GetRedoName() {
+    return this->m_members->undoer.GetRedoName();
 }
 
 bool CWowEditSession::OpenMap(int32_t mapId, const C3Vector* position) {
-    return this->m_areaEdits.OpenMap(mapId, position, WowEditGetSettings().m_iniPath);
+    return this->m_members->areaEdits.OpenMap(mapId, position, WowEditGetSettings().m_iniPath);
 }
 
-CWowEditAreaEdits& CWowEditSession::AreaEdits() {
-    return this->m_areaEdits;
+int32_t CWowEditSession::GetMapId() {
+    return WowEditWorldGetMapId();
+}
+
+bool CWowEditSession::HasUnsavedChanges() {
+    return this->m_members->areaEdits.HasUnsavedChanges();
+}
+
+bool CWowEditSession::HasPendingActions() {
+    return this->m_members->areaEdits.HasPendingActions();
+}
+
+bool CWowEditSession::SaveChanges() {
+    return this->m_members->areaEdits.Save();
+}
+
+void CWowEditSession::DiscardChanges() {
+    this->m_members->areaEdits.DiscardChanges();
 }
 
 #endif

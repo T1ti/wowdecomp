@@ -89,7 +89,7 @@ static void WriteDefaults(const char* iniPath) {
 }
 
 // The editor's cvar file (WTF\WowEdit.wtf), so it keeps its own video settings apart from the game's
-// Config.wtf. On the first run: a 1600 x 900 window, since the menu bar and the palettes need a windowed device.
+// Config.wtf. On the first run: windowed (the device window is a child of the application's view).
 void WowEditEnsureDefaultConfig() {
     // Startup has selected the working directory, including any command-line data path.
     CreateDirectoryA("WTF", nullptr);

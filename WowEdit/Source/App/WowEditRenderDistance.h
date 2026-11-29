@@ -1,10 +1,10 @@
 #ifndef WOWEDIT_SOURCE_APP_WOWEDITRENDERDISTANCE_H
 #define WOWEDIT_SOURCE_APP_WOWEDITRENDERDISTANCE_H
 
-// WowEdit application: render distances (port; see App/WowEditApp.h).
+// WowEdit: render distances (port; see App/WowEditEngine.h).
 //
 // The client's draw distances are graphics cvars; the editor sets them from WowEdit.ini (WowEditSettings.h) and the
-// Render Distance palette (WowEditDistancePalette.h), saving them back at exit:
+// Render Distance bar of the application, saving them back at exit:
 //   ViewDistance     farclip: the base far clip and horizontal draw budget, 183.3 to 3200 yards. Default 2400.
 //                    Downward views can extend the projection to reach the ground at altitude. Streaming and
 //                    terrain buffer sizing use the base distance.
@@ -28,7 +28,7 @@ enum WOWEDITDISTANCE : int32_t {
 struct WowEditDistanceInfo {
     const char* key; // in WowEdit.ini
     const char* cvar;
-    const char* label; // printf format of the value, for the palette
+    const char* label; // printf format of the value, for the Render Distance bar
     float min;
     float max;
     float defaultValue;

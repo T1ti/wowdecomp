@@ -1194,3 +1194,10 @@ CImVector GxSwizzleColor(const CImVector& color) {
 
     return result;
 }
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+// See Gx.h.
+void GxSetHostWindow(void* window) {
+    CGxDevice::s_hostWindow = static_cast<HWND>(window);
+}
+#endif

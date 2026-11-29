@@ -1,11 +1,11 @@
-#include "WowEdit/Source/App/WowEditCommands.h"
+#include "WowEdit/Source/App/WowEditCommander.h"
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include "WowEdit/Source/App/WowEditModule.h"
 #include "WowEdit/Source/App/WowEditUndo.h"
 
-// See WowEditCommands.h.
+// See WowEditCommander.h.
 
 CWowEditCommander::CWowEditCommander(CWowEditUndoer* undoer) {
     this->m_undoer = undoer;

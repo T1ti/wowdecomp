@@ -2,12 +2,13 @@
 #define WOWEDIT_SOURCE_APP_WOWEDITMODULE_H
 
 // Editor modules, after the Warcraft III World Editor's CWEModule. Each module handles editor commands and
-// reports their state. Frontends own their windows and palettes.
+// reports their state; the application owns the windows and control bars that show them.
 //
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include <cstdint>
 
+class CWowEditAreaEdits;
 class CWowEditUndoable;
 
 class CWowEditModule {
@@ -25,6 +26,7 @@ class CWowEditModule {
 
 CWowEditModule* WowEditCreateViewModule();
 CWowEditModule* WowEditCreateTerrainModule();
+CWowEditModule* WowEditCreateAreaModule(CWowEditAreaEdits& areaEdits);
 
 #endif
 

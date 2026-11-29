@@ -8,7 +8,7 @@
 // module still builds, and the pixel shaders of the 8.1 editor:
 //   - WowEditDraw: markers (spawn points, orientation rings, paths, flying path points) on Gxu debug draw.
 //   - WowEditShaders / WowEditTerrain: the 8.1 terrain overlay shaders rewritten for Shader Model 3.
-//   - App/: the standalone editor, with menus and palettes built with OsGui (App/WowEditApp.h).
+//   - App/: the editor core the MFC application (Tools/WowEditApp) runs (App/WowEditEngine.h).
 // The editor reuses terrain geometry from WoW/Source/WorldClient/WorldEditHooks.h.
 
 #ifdef WOWDECOMP_TOOL_FEATURES

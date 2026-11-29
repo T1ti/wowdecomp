@@ -50,6 +50,9 @@
 #include "Engine/Source/Tempest/CRect.h"
 #include "Mists.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#ifdef WOWDECOMP_TOOL_FEATURES
+#include "WoW/Source/WorldClient/WorldGameServices.h"
+#endif
 
 // STATIC: 0x00ADF1F8
 float s_weatherDensity = 0.66f;
@@ -616,10 +619,18 @@ void Weather::Render() {
 // OFFSET: 0x0078D170
 void Weather::Update() {
     this->UpdatePosDeltas();
+#ifdef WOWDECOMP_TOOL_FEATURES
+    WOWGUID activePlayer = WorldGame::GetActivePlayer();
+#else
     WOWGUID activePlayer = ClntObjMgrGetActivePlayer();
+#endif
 
     if (activePlayer) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+        CGUnit_C* player = static_cast<CGUnit_C*>(WorldGame::ObjectPtr(activePlayer, TYPE_PLAYER, __FILE__, __LINE__));
+#else
         CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(activePlayer, TYPE_PLAYER, __FILE__, __LINE__));
+#endif
 
         if (player) {
             C3Vector delta(this->m_playerVelocityX, this->m_playerVelocityY, 0.0f);
@@ -849,17 +860,29 @@ void Weather::UpdatePosDeltas() {
     C3Vector playerPos;
     C3Vector playerVelocity;
     C3Vector transportPos;
+#ifdef WOWDECOMP_TOOL_FEATURES
+    WOWGUID activePlayer = WorldGame::GetActivePlayer();
+#else
     WOWGUID activePlayer = ClntObjMgrGetActivePlayer();
+#endif
 
     if (activePlayer) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+        CGUnit_C* player = static_cast<CGUnit_C*>(WorldGame::ObjectPtr(activePlayer, TYPE_PLAYER, __FILE__, __LINE__));
+#else
         CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(activePlayer, TYPE_PLAYER, __FILE__, __LINE__));
+#endif
 
         if (player) {
             playerPos = player->GetPosition();
             playerVelocity = player->m_movement->m_moveDir * player->m_movement->m_currentSpeed;
 
             if (player->GetTransportGUID()) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+                CGObject_C* transport = WorldGame::ObjectPtr(WOWGUID{ player->GetTransportGUID() }, TYPE_OBJECT, __FILE__, __LINE__);
+#else
                 CGObject_C* transport = ClntObjMgrObjectPtr(WOWGUID{ player->GetTransportGUID() }, TYPE_OBJECT, __FILE__, __LINE__);
+#endif
 
                 if (transport) {
                     transportPos = transport->GetPosition();
@@ -2027,17 +2050,34 @@ void Snow::UpdatePackets() {
     C3Vector wind(World::s_weather->m_playerVelocityX, World::s_weather->m_playerVelocityY, World::s_weather->m_playerVelocityZ);
 
     if (World::s_weather->m_onTaxi) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+        WOWGUID active = WorldGame::GetActivePlayer();
+#else
         WOWGUID active = ClntObjMgrGetActivePlayer();
+#endif
 
         if (active) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+            CGUnit_C* player = static_cast<CGUnit_C*>(WorldGame::ObjectPtr(active, TYPE_PLAYER, __FILE__, __LINE__));
+#else
             CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(active, TYPE_PLAYER, __FILE__, __LINE__));
+#endif
 
             if (player && player->m_movement->m_spline && !(player->m_movement->m_spline->flags & SPLINEFLAG_NO_SPLINE)) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+                C3Spline_CatmullRom* spline = WorldGame::UnitGetSpline(player);
+#else
                 C3Spline_CatmullRom* spline = player->GetSpline();
+#endif
 
                 if (spline && spline->pointCount > 2) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+                    float elapsed = WorldGame::UnitGetSplineElapsedTime(player);
+                    float duration = WorldGame::UnitGetSplineDuration(player);
+#else
                     float elapsed = player->GetSplineElapsedTime();
                     float duration = player->GetSplineDuration();
+#endif
 
                     if (duration > 0.0f) {
                         Weather* weather = World::s_weather;

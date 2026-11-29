@@ -111,6 +111,7 @@ class CMapBaseObj;
 class CMapChunk;
 #ifdef WOWDECOMP_TOOL_FEATURES
 class CGCamera;
+class CSimpleCamera;
 #ifdef WOWDECOMP_TOOL_FEATURES
 struct WorldStreamingView;
 #endif
@@ -347,7 +348,7 @@ class CWorldScene {
     static void CullEntitysInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> >* linkList, CWFrustum* frustum, BOOL force, int32_t interior);
     static void Render(const C3Vector& cameraPos, float time
 #ifdef WOWDECOMP_TOOL_FEATURES
-    , CGCamera* toolCamera = nullptr
+    , CSimpleCamera* toolCamera = nullptr
 #endif
 );
     static void RenderDetailDoodads();
@@ -429,7 +430,7 @@ class WMOAreaTableRec;
 
 namespace World {
 #ifdef WOWDECOMP_TOOL_FEATURES
-    CGCamera* GetViewCamera();
+    CSimpleCamera* GetViewCamera();
     void GetViewCameraPosition(C3Vector* position);
 #endif
     class TriData;

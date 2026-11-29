@@ -1639,6 +1639,12 @@ void* CGxDeviceOpenGl::DeviceWindow() {
 // VERIFY: 8a9d5950 manual
 // OFFSET: 0x0068CCB0
 static HWND CreateGameWindow(CGxFormat& format, void* param) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+    if (CGxDevice::s_hostWindow) {
+        return CGxDevice::CreateHostedWindow("GxWindowClassOpenGl", format, param);
+    }
+#endif
+
     HINSTANCE instance = GetModuleHandleA(nullptr);
 
     DWORD style;

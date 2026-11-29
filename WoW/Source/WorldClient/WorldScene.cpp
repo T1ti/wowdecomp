@@ -135,6 +135,9 @@
 #include "Engine/Source/Services/ParticleSystem2.h"
 #include "Engine/Source/ShaderEffect/Types.h"
 #include "WorldView.h"
+#ifdef WOWDECOMP_TOOL_FEATURES
+#include "WoW/Source/WorldClient/WorldGameServices.h"
+#endif
 
 // STATIC: 0x00ADF350
 float CWorldScene::s_fadeSizeDefault[5] = { 1.0f, 4.0f, 15.0f, 100.0f, 100000.0f };
@@ -437,7 +440,7 @@ int32_t CWorldScene::FrustumCull(const C3Vector& center, float radius) {
 // OFFSET: 0x00791170
 void CWorldScene::BuildHorizonProjection(C44Matrix* projection) {
 #ifdef WOWDECOMP_TOOL_FEATURES
-    CGCamera* camera = World::GetViewCamera();
+    CSimpleCamera* camera = World::GetViewCamera();
 #else
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 #endif
@@ -1406,7 +1409,11 @@ void CWorldScene::RenderEntitys() {
         CM2Model* model = entity->model;
 
         if (model && model->IsLoaded(0, 0) && !(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN)) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+            CGUnit_C* unit = static_cast<CGUnit_C*>(WorldGame::ObjectPtr(WOWGUID{ entity->funcParam64 }, TYPE_UNIT, __FILE__, __LINE__));
+#else
             CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(WOWGUID{ entity->funcParam64 }, TYPE_UNIT, __FILE__, __LINE__));
+#endif
 
             if (!unit) {
                 if (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_CAST_BLOB_SHADOW) {
@@ -1417,7 +1424,11 @@ void CWorldScene::RenderEntitys() {
                 }
             } else {
                 if ((entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_CAST_BLOB_SHADOW) && unit->m_unit->standState != UNIT_SUBMERGED) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+                    CAaBox standBox = WorldGame::UnitGetStandBox(unit);
+#else
                     CAaBox standBox = unit->GetStandBox();
+#endif
                     CWorldScene::RequestModelStreaming(model, &standBox);
                 }
 
@@ -3212,7 +3223,7 @@ void CWorldScene::CullSortTable(CRect* rect) {
 // OFFSET: 0x0079A870
 void CWorldScene::Render(const C3Vector& cameraPos, float time
 #ifdef WOWDECOMP_TOOL_FEATURES
-    , CGCamera* toolCamera
+    , CSimpleCamera* toolCamera
 #endif
 ) {
     if (!CWorldScene::s_viewerMapObjDef) {
@@ -3232,7 +3243,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
     CWorldScene::s_hasPendingExteriorGroups = CWorldScene::sortTable.moveableMapObjDefGroupList.Head() != nullptr;
 
 #ifdef WOWDECOMP_TOOL_FEATURES
-    CGCamera* camera = toolCamera ? toolCamera : CGWorldFrame::GetActiveCamera();
+    CSimpleCamera* camera = toolCamera ? toolCamera : World::GetViewCamera();
 #else
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 #endif
@@ -3358,7 +3369,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
 
 #ifdef WOWDECOMP_TOOL_FEATURES
     if (!toolCamera) {
-        CGUnit_C::UpdateMissileTrajectoryTargeting();
+        WorldGame::UpdateMissileTrajectoryTargeting();
     }
 #else
     CGUnit_C::UpdateMissileTrajectoryTargeting();
@@ -3432,7 +3443,11 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
 
     GxXformPop(GxXform_World);
     g_theGxDevicePtr->RsPop();
+#ifdef WOWDECOMP_TOOL_FEATURES
+    WorldGame::CursorReleaseItemMips();
+#else
     CursorReleaseItemMips();
+#endif
 
     if (CWorld::enables & Enables::Enable_CollisionDebug) {
 #ifdef WOWDECOMP_DEBUG_FEATURES

@@ -1,7 +1,7 @@
 #ifndef WOWEDIT_SOURCE_APP_WOWEDITSETTINGS_H
 #define WOWEDIT_SOURCE_APP_WOWEDITSETTINGS_H
 
-// WowEdit application: settings (port; see App/WowEditApp.h).
+// WowEdit: settings (port; see App/WowEditEngine.h).
 //
 // WowEdit.ini, next to WowEdit64.exe, written with the defaults on the first run:
 //   [WowEdit]

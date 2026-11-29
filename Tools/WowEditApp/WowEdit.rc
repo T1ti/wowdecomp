@@ -1,0 +1,208 @@
+// WowEdit.rc: the World of Warcraft Editor's menus, accelerators, dialogs, control bars and strings (port).
+
+#include "resource.h"
+#include "afxres.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+IDR_MAINFRAME ICON "../../waystone.ico"
+// The engine's window class icon (waystone.rc, which the other executables use).
+BlizzardIcon.ico ICON "../../waystone.ico"
+
+// ---- Menu
+
+IDR_MAINFRAME MENU
+BEGIN
+    POPUP "&File"
+    BEGIN
+        MENUITEM "&Open Map...\tCtrl+O",            ID_FILE_OPEN_MAP
+        MENUITEM "&Save Area Edits\tCtrl+S",        ID_FILE_SAVE
+        MENUITEM SEPARATOR
+        MENUITEM "E&xit",                           ID_APP_EXIT
+    END
+    POPUP "&Edit"
+    BEGIN
+        MENUITEM "&Undo\tCtrl+Z",                   ID_EDIT_UNDO
+        MENUITEM "&Redo\tCtrl+Y",                   ID_EDIT_REDO
+    END
+    POPUP "&View"
+    BEGIN
+        MENUITEM "Match In-&Game View",             ID_VIEW_GAME
+        MENUITEM SEPARATOR
+        MENUITEM "Chunk &Grid\tCtrl+G",             ID_VIEW_GRID
+        MENUITEM "&Area IDs",                       ID_VIEW_AREAS
+        MENUITEM "&Impassable Slopes",              ID_VIEW_SLOPES
+        MENUITEM SEPARATOR
+        MENUITEM "&Terrain",                        ID_VIEW_TERRAIN
+        MENUITEM "Terrain S&hadows",                ID_VIEW_SHADOWS
+        MENUITEM "&Doodads",                        ID_VIEW_DOODADS
+        MENUITEM "D&etail Doodads",                 ID_VIEW_DETAIL_DOODADS
+        MENUITEM "&WMOs",                           ID_VIEW_WMOS
+        MENUITEM "Wat&er",                          ID_VIEW_WATER
+        MENUITEM "S&ky",                            ID_VIEW_SKY
+        MENUITEM "Distance &Fog",                   ID_VIEW_FOG
+        MENUITEM "&Particulates",                   ID_VIEW_PARTICULATES
+        MENUITEM SEPARATOR
+        MENUITEM "Terrain Wi&reframe",              ID_VIEW_WIREFRAME
+        MENUITEM "&Normals",                        ID_VIEW_NORMALS
+        MENUITEM "&Collision",                      ID_VIEW_COLLISION
+        MENUITEM "Sample &Markers",                 ID_VIEW_MARKERS
+        MENUITEM SEPARATOR
+        POPUP "Time of Da&y"
+        BEGIN
+            MENUITEM "&Dawn (6:00)",                ID_TIME_DAWN
+            MENUITEM "&Noon (12:00)",               ID_TIME_NOON
+            MENUITEM "D&usk (19:00)",               ID_TIME_DUSK
+            MENUITEM "&Midnight (0:00)",            ID_TIME_MIDNIGHT
+        END
+        MENUITEM "A&ZERTY Movement Keys (Z Q S D)", ID_VIEW_AZERTY
+        MENUITEM SEPARATOR
+        MENUITEM "&View Bar",                       ID_VIEW_VIEW_BAR
+        MENUITEM "T&ool Palette",                   ID_VIEW_TOOL_PALETTE
+        MENUITEM "&Render Distance",                ID_VIEW_DISTANCE_BAR
+        MENUITEM "&Status Bar",                     ID_VIEW_STATUS_BAR
+    END
+    POPUP "&Tools"
+    BEGIN
+        MENUITEM "Terrain &Brush\tCtrl+B",          ID_TOOL_BRUSH
+        MENUITEM "Paint &Area IDs",                 ID_TOOL_AREA_PAINT
+    END
+    POPUP "&Help"
+    BEGIN
+        MENUITEM "&About WowEdit...",               ID_APP_ABOUT
+    END
+END
+
+// ---- Accelerators
+
+IDR_MAINFRAME ACCELERATORS
+BEGIN
+    "O",            ID_FILE_OPEN_MAP,       VIRTKEY, CONTROL, NOINVERT
+    "S",            ID_FILE_SAVE,           VIRTKEY, CONTROL, NOINVERT
+    "Z",            ID_EDIT_UNDO,           VIRTKEY, CONTROL, NOINVERT
+    "Y",            ID_EDIT_REDO,           VIRTKEY, CONTROL, NOINVERT
+    "G",            ID_VIEW_GRID,           VIRTKEY, CONTROL, NOINVERT
+    "B",            ID_TOOL_BRUSH,          VIRTKEY, CONTROL, NOINVERT
+END
+
+// ---- Dialogs
+
+IDD_ABOUTBOX DIALOGEX 0, 0, 260, 96
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "About WowEdit"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    ICON            IDR_MAINFRAME, IDC_STATIC, 10, 10, 20, 20
+    LTEXT           "World of Warcraft Editor", IDC_STATIC, 40, 10, 210, 8
+    LTEXT           "A reconstruction of Blizzard's world editor on the 3.3.5 client engine: an MFC application around the engine's world view.", IDC_STATIC, 40, 22, 210, 26
+    LTEXT           "Camera: hold the right mouse button to look, W A S D to move, E and Q up and down, Shift faster, the mouse wheel for the speed.", IDC_STATIC, 40, 50, 210, 26
+    DEFPUSHBUTTON   "OK", IDOK, 200, 76, 50, 14
+END
+
+IDD_OPEN_MAP DIALOGEX 0, 0, 300, 220
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Open Map"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    CONTROL         "", IDC_MAP_LIST, "SysListView32", LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 7, 7, 286, 186
+    DEFPUSHBUTTON   "Open", IDOK, 182, 199, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 243, 199, 50, 14
+END
+
+// ---- Control bars (CDialogBar templates: child windows, docked by the frame)
+
+// Along the bottom, after WoWEdit's bottom toolbar: a button per view toggle (WowEditViewToggles.h).
+IDD_VIEW_BAR DIALOGEX 0, 0, 494, 38
+STYLE DS_SETFONT | WS_CHILD
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    PUSHBUTTON      "Game View", ID_VIEW_GAME, 4, 4, 50, 30
+    CONTROL         "Grid", ID_VIEW_GRID, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 58, 4, 52, 14
+    CONTROL         "Area IDs", ID_VIEW_AREAS, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 112, 4, 52, 14
+    CONTROL         "Impassable", ID_VIEW_SLOPES, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 166, 4, 52, 14
+    CONTROL         "Terrain", ID_VIEW_TERRAIN, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 220, 4, 52, 14
+    CONTROL         "Shadows", ID_VIEW_SHADOWS, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 274, 4, 52, 14
+    CONTROL         "Fog", ID_VIEW_FOG, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 328, 4, 52, 14
+    CONTROL         "Doodads", ID_VIEW_DOODADS, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 382, 4, 52, 14
+    CONTROL         "Detail Doodads", ID_VIEW_DETAIL_DOODADS, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 436, 4, 54, 14
+    CONTROL         "WMOs", ID_VIEW_WMOS, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 58, 20, 52, 14
+    CONTROL         "Water", ID_VIEW_WATER, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 112, 20, 52, 14
+    CONTROL         "Sky", ID_VIEW_SKY, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 166, 20, 52, 14
+    CONTROL         "Particulates", ID_VIEW_PARTICULATES, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 220, 20, 52, 14
+    CONTROL         "Wireframe", ID_VIEW_WIREFRAME, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 274, 20, 52, 14
+    CONTROL         "Normals", ID_VIEW_NORMALS, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 328, 20, 52, 14
+    CONTROL         "Collision", ID_VIEW_COLLISION, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 382, 20, 52, 14
+    CONTROL         "Markers", ID_VIEW_MARKERS, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 436, 20, 54, 14
+END
+
+// Docked right: the terrain tools.
+IDD_TOOL_PALETTE DIALOGEX 0, 0, 124, 102
+STYLE DS_SETFONT | WS_CHILD
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    CONTROL         "Terrain Brush", ID_TOOL_BRUSH, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 6, 4, 112, 14
+    CONTROL         "Paint Area IDs", ID_TOOL_AREA_PAINT, "Button", BS_CHECKBOX | BS_PUSHLIKE | WS_TABSTOP, 6, 20, 112, 14
+    LTEXT           "", IDC_BRUSH_RADIUS_TEXT, 6, 42, 112, 8
+    CONTROL         "", IDC_BRUSH_RADIUS, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 52, 120, 15
+    LTEXT           "", IDC_BRUSH_INNER_TEXT, 6, 72, 112, 8
+    CONTROL         "", IDC_BRUSH_INNER, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 82, 120, 15
+END
+
+// Docked right, hidden at first: the render distances (WowEditRenderDistance.h).
+IDD_DISTANCE_BAR DIALOGEX 0, 0, 154, 114
+STYLE DS_SETFONT | WS_CHILD
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "", IDC_DISTANCE_TEXT0, 6, 4, 142, 8
+    CONTROL         "", IDC_DISTANCE_SLIDER0, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 13, 150, 15
+    LTEXT           "", IDC_DISTANCE_TEXT1, 6, 31, 142, 8
+    CONTROL         "", IDC_DISTANCE_SLIDER1, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 40, 150, 15
+    LTEXT           "", IDC_DISTANCE_TEXT2, 6, 58, 142, 8
+    CONTROL         "", IDC_DISTANCE_SLIDER2, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 67, 150, 15
+    LTEXT           "", IDC_DISTANCE_TEXT3, 6, 85, 142, 8
+    CONTROL         "", IDC_DISTANCE_SLIDER3, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 94, 150, 15
+END
+
+// ---- Strings: the frame title and document string, then each command's status bar prompt and tooltip
+// ("prompt\ntooltip").
+
+STRINGTABLE
+BEGIN
+    IDR_MAINFRAME           "World of Warcraft Editor\n\nMap\n\n\n\n"
+    AFX_IDS_APP_TITLE       "World of Warcraft Editor"
+    AFX_IDS_IDLEMESSAGE     "Ready"
+END
+
+STRINGTABLE
+BEGIN
+    ID_FILE_OPEN_MAP        "Open a map from Map.dbc\nOpen Map"
+    ID_VIEW_GAME            "Toggle view settings to match in game view\nGame View"
+    ID_VIEW_GRID            "Turn Grids on/off: chunk and map tile lines\nGrid"
+    ID_VIEW_AREAS           "Each terrain chunk in a color of its area ID\nArea IDs"
+    ID_VIEW_SLOPES          "View impathable polygons based on angle\nImpassable Slopes"
+    ID_VIEW_TERRAIN         "Turn on/off terrain\nTerrain"
+    ID_VIEW_SHADOWS         "Show baked terrain shadows and dynamic shadows\nShadows"
+    ID_VIEW_FOG             "Turn Distance Fog on/off\nFog"
+    ID_VIEW_DOODADS         "Turn Doodads on/off\nDoodads"
+    ID_VIEW_DETAIL_DOODADS  "View Detail Doodads\nDetail Doodads"
+    ID_VIEW_WMOS            "Show / Hide WMO groups\nWMOs"
+    ID_VIEW_WATER           "Turn on/off display of Water\nWater"
+    ID_VIEW_SKY             "View Sky\nSky"
+    ID_VIEW_PARTICULATES    "Underwater particulates\nParticulates"
+    ID_VIEW_WIREFRAME       "Terrain cells and their diagonals over the textured ground\nWireframe"
+    ID_VIEW_NORMALS         "View Terrain Normals (3.3.5 draws WMO normals)\nNormals"
+    ID_VIEW_COLLISION       "Show / Hide WMO Invisible Collision\nCollision"
+    ID_VIEW_MARKERS         "Sample editor markers (spawn points, paths)\nMarkers"
+    ID_TIME_DAWN            "Light the world as at 6:00\nDawn"
+    ID_TIME_NOON            "Light the world as at 12:00\nNoon"
+    ID_TIME_DUSK            "Light the world as at 19:00\nDusk"
+    ID_TIME_MIDNIGHT        "Light the world as at 0:00\nMidnight"
+    ID_VIEW_AZERTY          "Move the camera with Z Q S D (AZERTY) instead of W A S D\nAZERTY Keys"
+    ID_TOOL_BRUSH           "Show the terrain brush under the cursor\nTerrain Brush"
+    ID_TOOL_AREA_PAINT      "Paint chunk area IDs: Ctrl+click to sample an area, click to paint\nPaint Area IDs"
+    ID_VIEW_VIEW_BAR        "Show or hide the view bar\nView Bar"
+    ID_VIEW_TOOL_PALETTE    "Show or hide the tool palette\nTool Palette"
+    ID_VIEW_DISTANCE_BAR    "Show or hide the render distances\nRender Distance"
+END
+
+#include "afxres.rc"

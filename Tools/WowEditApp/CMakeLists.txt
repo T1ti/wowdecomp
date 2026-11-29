@@ -1,10 +1,17 @@
-# WowEdit64 / WowEdit32: the world editor application (WowEdit/Source/App/WowEditApp.h). Built only with
-# WOWDECOMP_TOOL_FEATURES. The executable provides its own entry point and links the client sources for
-# services and symbols still required by the shared libraries.
-file(GLOB CLIENT_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/WoW/Source/*.cpp")
+# WowEdit64 / WowEdit32: the world editor, an MFC application (Tools/WowEditApp/WowEditApp.h) around the editor core
+# (WowEdit/Source/App/WowEditEngine.h). Built only with WOWDECOMP_TOOL_FEATURES. The executable provides its own entry
+# point and start-up (WowEdit/Source/App/WowEditStartup.h): it links the engine and the world, not the game.
+file(GLOB APP_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
+
+# Client objects with no game in them: the video hardware table (ConsoleDevice), the system message output, the free
+# camera (CSimpleCamera, without CGCamera and the rest of UIUtil).
+set(WOWEDITAPP_CLIENT_SOURCES
+    ${CMAKE_SOURCE_DIR}/WoW/Source/Hardware.cpp
+    ${CMAKE_SOURCE_DIR}/WoW/Source/WowSysMessageOutput.cpp
+    ${CMAKE_SOURCE_DIR}/WoW/Source/UIUtil/CSimpleCamera.cpp
+)
 
 if (WOWDECOMP_ARCH_64)
-    set(CLIENT_PLATFORM_SOURCES "${CMAKE_SOURCE_DIR}/WoW/Source/Win64/BotCheck.cpp")
     set(WOWEDITAPP_OUTPUT_NAME WowEdit64)
 else ()
     set(WOWEDITAPP_OUTPUT_NAME WowEdit32)
@@ -16,7 +23,18 @@ if (WOWCLIENT_CRASH_LOG)
     list(APPEND WOWEDITAPP_TOOL_SOURCES ${CMAKE_SOURCE_DIR}/Tools/WowClient/crash_log.cpp)
 endif ()
 
-add_executable(WowEditApp WIN32 ${CLIENT_SOURCES} ${CLIENT_PLATFORM_SOURCES} ${WOWEDITAPP_TOOL_SOURCES} WowEditAppMain.cpp)
+# MFC in a shared DLL: Storm replaces the global operator new and delete (SMem.cpp), which the static MFC library
+# defines too.
+set(CMAKE_MFC_FLAG 2)
+
+add_executable(WowEditApp WIN32
+    ${WOWEDITAPP_CLIENT_SOURCES}
+    ${WOWEDITAPP_TOOL_SOURCES}
+    ${APP_SOURCES}
+    WowEdit.rc
+)
+
+target_compile_definitions(WowEditApp PRIVATE _AFXDLL)
 
 set_target_properties(WowEditApp PROPERTIES
     OUTPUT_NAME ${WOWEDITAPP_OUTPUT_NAME}
@@ -31,10 +49,43 @@ endforeach ()
 target_include_directories(WowEditApp
     PRIVATE
         ${CMAKE_SOURCE_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
 target_link_options(WowEditApp PRIVATE "/INCREMENTAL:NO" "/ENTRY:start" "/MAP")
 
-# Share the client libraries and link the editor implementation here.
-get_target_property(WOWCLIENT_LIBRARIES WowClient LINK_LIBRARIES)
-target_link_libraries(WowEditApp PRIVATE WowEdit ${WOWCLIENT_LIBRARIES})
+# The engine, then the client libraries the world needs. Not the game: Battlenet, Glue, Magic, Minigame, Net, Object,
+# ObjectMgrClient, SoundInterface, UIUtil, Ui, WowServices, WowSvcs, nor the interface engine (Frame, FrameXML). The
+# world calls the game through its game services (WoW/Source/WorldClient/WorldGameServices.h), which the editor leaves
+# empty. Game stays for the world's shadows and projected textures (Game/GameClient/shadow.cpp, ProjectTex.cpp).
+target_link_libraries(WowEditApp
+    PRIVATE
+        WowEdit
+        BLPFile
+        Base
+        BlizzardCore
+        ConsoleBase
+        Event
+        FrameScript
+        lua
+        Gx
+        Gxu
+        Images
+        Model2
+        Os
+        Scrn
+        Services
+        ShaderEffect
+        Tempest
+        SoundEngine
+        Storm
+        WoWCommon
+        Console
+        ConsoleDevice
+        DB
+        Game
+        ObjectAlloc
+        WorldClient
+        LiquidSystem
+        dbghelp
+)

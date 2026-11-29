@@ -1,7 +1,7 @@
 #ifndef WOWEDIT_SOURCE_APP_WOWEDITUNDO_H
 #define WOWEDIT_SOURCE_APP_WOWEDITUNDO_H
 
-// WowEdit application: undo and redo (port; see App/WowEditApp.h).
+// WowEdit: undo and redo (port; see App/WowEditEngine.h).
 //
 // After the War3 World Editor's CUndoable / CUndoableGroup: a command that changes map data hands back one undoable
 // object holding what it needs to revert and reapply the change; a brush drag collects one per stroke step in a

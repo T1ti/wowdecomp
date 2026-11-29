@@ -1,4 +1,4 @@
-#include "WowEdit/Source/App/WowEditApp.h"
+#include "WowEdit/Source/App/WowEditEngine.h"
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
@@ -8,8 +8,9 @@
 #include "Engine/Source/ConsoleBase/ConsoleCommand.h"
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/Event/Event.h"
-#include "Engine/Source/FrameScript/FrameScript.h"
 #include "Engine/Source/Gxu/GxuLight.h"
+#include "Engine/Source/Gx/Gx.h"
+#include "Engine/Source/Os/Gui.h"
 #include "Engine/Source/Os/OsIME.h"
 #include "Engine/Source/Os/System.h"
 #include "Engine/Source/Os/Time.h"
@@ -18,10 +19,9 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/CRandom.h"
 #include "WoW/Source/Client.h"
-#include "WoW/Source/ClientTool.h"
+#include "WoW/Source/DB/Rec/Startup_StringsRec.h"
 #include "WoW/Source/ConsoleDevice/ConsoleDevice.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
-#include "WoW/Source/SoundInterface/SoundInterface2.h"
 #include "WoW/Source/WorldClient/FrameTime.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WorldClient/WorldParam.h"
@@ -29,51 +29,79 @@
 #include "WoW/Source/WowSysMessageOutput.h"
 #include "WowEdit/Source/App/WowEditSession.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
+#include "WowEdit/Source/App/WowEditStartup.h"
 
+// See WowEditEngine.h.
+
+static WowEditHost s_host;
+static HEVENTCONTEXT s_context;
 static CWowEditSession* s_session;
 
-static int32_t UpdateFrameTime(const void* data, void* param) {
+static int32_t PreTranslateMessage(void* message) {
+    return s_host.preTranslateMessage ? s_host.preTranslateMessage(message, s_host.param) : 0;
+}
+
+static void SetViewportCursor(bool looking) {
+    if (s_host.setViewportCursor) {
+        s_host.setViewportCursor(looking, s_host.param);
+    }
+}
+
+static int32_t ConfirmClose(void* param) {
+    return s_host.confirmClose ? s_host.confirmClose(s_host.param) : 1;
+}
+
+static int32_t OnUpdate(const void* data, void* param) {
     const auto* update = static_cast<const EVENT_DATA_UPDATE*>(data);
     FrameTime::Update(update->m_elapsedSec, update->m_time);
+
+    if (s_host.idle) {
+        s_host.idle(s_host.param);
+    }
+
     return 1;
 }
 
-int32_t CWowEditApp::InitializeContext(const void* data, void* param) {
-    ClientToolInitializeRenderServices();
-    EventRegister(EVENT_ID_UPDATE, UpdateFrameTime);
+static int32_t InitializeContext(const void* data, void* param) {
+    WowEditStartupInitializeRenderServices();
+    EventRegister(EVENT_ID_UPDATE, OnUpdate);
     SysMsgInitialize();
     WowSysMessageOutput::Initialize();
-    ClientRegisterConsoleCommands();
     ClientDBInitialize();
-    FrameScript_Initialize(0);
-    SI2::Init(0);
     CWorldParam::Initialize();
     CWorld::Initialize();
     ShadowInit();
     GxuLightInitialize();
     GxuLightSetGridSize(16.665f);
 
+    EventSetConfirmCloseCallback(ConfirmClose, nullptr);
     s_session = new CWowEditSession(SetViewportCursor);
-    OpenShell(*s_session);
+
+    if (s_host.sessionCreated) {
+        s_host.sessionCreated(*s_session, s_host.param);
+    }
+
     return 1;
 }
 
-int32_t CWowEditApp::DestroyContext(const void* data, void* param) {
-    CloseShell();
+static int32_t DestroyContext(const void* data, void* param) {
+    if (s_host.sessionDestroying) {
+        s_host.sessionDestroying(*s_session, s_host.param);
+    }
+
+    EventSetConfirmCloseCallback(nullptr, nullptr);
     delete s_session;
     s_session = nullptr;
 
-    SI2::ShutDown(0);
-    FrameScript_Destroy();
     WowSysMessageOutput::Shutdown();
     ClientDBShutdown();
     SysMsgShutdown();
-    ClientToolDestroyRenderServices();
+    WowEditStartupDestroyRenderServices();
     return 1;
 }
 
-int32_t CWowEditApp::Run() {
-    WowEditLoadSettings();
+int32_t WowEditEngineRun(const WowEditHost& host) {
+    s_host = host;
 
     StormInitialize();
     SErrCatchUnhandledExceptions();
@@ -85,12 +113,19 @@ int32_t CWowEditApp::Run() {
     StormSetOption(11, &option, sizeof(option));
 
     OsSystemEnableCpuLog();
-    ClientToolSetDataPath(WowEditGetSettings().m_basePath);
+    WowEditStartupSetDataPath(WowEditGetSettings().m_basePath);
     WowEditEnsureDefaultConfig();
     ConsoleInitializeClientCommand();
     CVar::Initialize(WOWEDIT_CONFIG_FILE);
     CVar::ArchiveCodeRegisteredOnly();
-    ClientToolOpenData();
+    if (!WowEditStartupOpenData()) {
+        WowEditStartupCloseData();
+        CVar::Destroy();
+        ConsoleCommandDestroy();
+        StormDestroy();
+        s_host = WowEditHost();
+        return 1;
+    }
 
     BaseInitializeGlobal();
     EventInitialize(1, 0);
@@ -98,31 +133,44 @@ int32_t CWowEditApp::Run() {
     OsTimeStartup(static_cast<OsTimeManager::TimingMethod>(timingMethod->m_intValue));
 
     g_startup_StringsDB.Load(__FILE__, __LINE__);
+    OsGuiSetMessageFilter(PreTranslateMessage);
+    GxSetHostWindow(host.viewWindow);
     ConsoleDeviceInitialize("World of Warcraft Editor", 1, 1);
     OsIMEInitialize();
     g_rndSeed.SetSeed(OsGetAsyncTimeMs());
-    HEVENTCONTEXT context = EventCreateContextEx(1, InitializeContext, DestroyContext, 0, 0);
+    s_context = EventCreateContextEx(1, InitializeContext, DestroyContext, 0, 0);
+    const bool started = s_context != nullptr;
 
-    if (context) {
+    if (started) {
         EventDoMessageLoop();
     }
 
+    s_context = nullptr;
     SMemSetDebugFlags(0, 8);
     OsIMEDestroy();
     OsTimeShutdown();
     EventDestroy();
     ConsoleDeviceDestroy();
+    GxSetHostWindow(nullptr);
+    OsGuiSetMessageFilter(nullptr);
     CVar::Destroy();
     ConsoleCommandDestroy();
     BaseDestroyGlobal();
-    ClientToolCloseData();
+    WowEditStartupCloseData();
     StormDestroy();
 
     if (SFile::IsTrial()) {
         ShutdownOggDecompression();
     }
 
-    return context ? 0 : 1;
+    s_host = WowEditHost();
+    return started ? 0 : 1;
+}
+
+void WowEditEngineClose() {
+    if (s_context) {
+        EventPostCloseEx(s_context);
+    }
 }
 
 #endif

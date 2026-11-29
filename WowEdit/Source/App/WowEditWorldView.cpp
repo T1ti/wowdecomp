@@ -20,8 +20,7 @@
 #include "Engine/Source/Tempest/CRect.h"
 #include "WoW/Common/TextureCache.h"
 #include "WoW/Source/DB/Rec/MapRec.h"
-#include "WoW/Source/UIUtil/Camera.h"
-#include "WoW/Source/Ui/GameUI.h"
+#include "WoW/Source/UIUtil/CSimpleCamera.h"
 #include "WoW/Source/WorldClient/DayNight.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
 #include "WoW/Source/WorldClient/Map.h"
@@ -77,7 +76,7 @@ static const float LOOK_SPEED = 0.004f; // radians per relative mouse unit
 static const float MAX_PITCH = 1.55f;
 static const float DROP_HEIGHT = 40.0f; // yards above the ground after a drop
 
-static CGCamera* Camera() {
+static CSimpleCamera* Camera() {
     return s_view.m_camera;
 }
 
@@ -87,7 +86,7 @@ static C3Vector ForwardVector() {
 }
 
 static void ApplyFacing() {
-    CGCamera* camera = Camera();
+    CSimpleCamera* camera = Camera();
 
     if (camera) {
         camera->SetFacing(ForwardVector(), C3Vector(0.0f, 0.0f, 1.0f));
@@ -170,7 +169,7 @@ static void StopLooking() {
     }
 }
 
-// Losing the focus (a palette, another program) loses the key-up events too.
+// Losing the focus (a control bar, another program) loses the key-up events too.
 static int32_t OnFocus(const void* data, void* param) {
     s_hasFocus = static_cast<const EVENT_DATA_FOCUS*>(data)->focus != 0;
     if (!s_hasFocus) {
@@ -242,7 +241,7 @@ static int32_t OnMouseWheel(const void* data, void* param) {
 // ---- Update and render
 
 static void MoveCamera(float elapsedSec) {
-    CGCamera* camera = Camera();
+    CSimpleCamera* camera = Camera();
 
     if (!camera) {
         return;
@@ -289,7 +288,7 @@ static bool FindGroundBelow(const C3Vector& position, C3Vector& hit) {
 
 // A map opened without a position: once the terrain under the camera has loaded, set the camera above it.
 static void DropToGround() {
-    CGCamera* camera = Camera();
+    CSimpleCamera* camera = Camera();
     C3Vector hit;
 
     if (FindGroundBelow(camera->m_position, hit)) {
@@ -301,7 +300,7 @@ static void DropToGround() {
 // CGWorldFrame::UpdateDayNight without the game objects: the camera is the light reference, and the time of day is
 // the editor's (the game takes it from the server).
 static void UpdateDayNight(const C3Vector& forward, float elapsedSec) {
-    CGCamera* camera = Camera();
+    CSimpleCamera* camera = Camera();
     DayNight::DNInfo* info = DayNight::GetInfo();
     info->farClip = camera->m_clipRange.h;
     info->deltaSec = elapsedSec;
@@ -356,7 +355,7 @@ bool WowEditWorldGetBrushRay(C3Vector& start, C3Vector& end) {
 }
 
 static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
-    CGCamera& camera = *Camera();
+    CSimpleCamera& camera = *Camera();
     const C3Vector& position = camera.m_position;
     const float base = World::farClip;
     const float farZ = camera.m_clipRange.h;
@@ -395,7 +394,7 @@ static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
 
 // CGWorldFrame::OnWorldUpdate, the world part.
 static void UpdateWorld(const CRect& window, float elapsedSec) {
-    CGCamera* camera = Camera();
+    CSimpleCamera* camera = Camera();
     C3Vector position = camera->m_position;
     C3Vector forward = ForwardVector();
     camera->m_clipRange.l = World::s_nearClip;
@@ -412,7 +411,7 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
         camera->m_clipRange.l = fmaxf(World::s_nearClip, fminf(groundDepth * 0.002f, 4.0f));
     }
 
-    camera->SetupWorldProjection(window);
+    camera->SetGxProjectionAndView(window);
     s_areaEdits->ApplyPending(position);
     const WorldStreamingView streaming = UpdateViewInputs(forward);
     UpdateDayNight(forward, elapsedSec);
@@ -423,7 +422,7 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
 
 // CGWorldFrame::OnWorldRender, the world part: no units, name plates, spells or chat bubbles.
 static void RenderWorld(float elapsedSec) {
-    CGCamera* camera = Camera();
+    CSimpleCamera* camera = Camera();
 
     g_theGxDevicePtr->RsPush();
     GxRsSet(GxRs_Multisample, 1);
@@ -512,7 +511,7 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
     black.a = 0xFF;
     GxSceneClear(GxBufferBit_Color | GxBufferBit_Depth, black);
 
-    CGCamera* camera = Camera();
+    CSimpleCamera* camera = Camera();
 
     if (!s_map.GetMap() || !camera) {
         return;
@@ -549,15 +548,8 @@ void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, void (*setViewportCurs
     s_areaEdits = &areaEdits;
     s_setViewportCursor = setViewportCursor;
 
-    // CGCamera reads the camera cvars (cameraView...) normally registered by the game interface.
-    CameraRegisterCVars();
-
-    // The camera constructor also reads "autoInteract" (CGCamera::UpdateAutoInteractState), a game interface cvar.
-    if (!g_cvAutoInteract) {
-        g_cvAutoInteract = CVar::Register("autoInteract", "Toggles auto-move to interact target", CVAR_ARCHIVE_SCOPE::CVAR_SCOPE_ACCOUNT, "0", nullptr, CATEGORY_GAME, false, nullptr, false);
-    }
-
-    s_view.m_camera = new (__FILE__, __LINE__) CGCamera();
+    // A free camera, as the game's (CGCamera) without a target: the world's clip range and a 90 degree field of view.
+    s_view.m_camera = new (__FILE__, __LINE__) CSimpleCamera(World::s_nearClip, World::farClip, HALF_PI);
     const WowEditDistanceInfo& viewDistance = WowEditGetDistanceInfo(WOWEDITDISTANCE_VIEW);
     s_view.m_minFarClip = viewDistance.min;
     s_view.m_maxFarClip = viewDistance.max;
@@ -593,7 +585,7 @@ int32_t WowEditWorldGetAreaId(const CMapChunk& chunk) {
 }
 
 bool WowEditWorldLoadMap(int32_t mapId, const C3Vector* position) {
-    CGCamera* camera = Camera();
+    CSimpleCamera* camera = Camera();
     if (!camera) {
         return false;
     }
@@ -657,7 +649,7 @@ int32_t WowEditWorldGetMapId() {
 }
 
 void WowEditWorldGetCameraPosition(float* position) {
-    CGCamera* camera = Camera();
+    CSimpleCamera* camera = Camera();
     position[0] = camera ? camera->m_position.x : 0.0f;
     position[1] = camera ? camera->m_position.y : 0.0f;
     position[2] = camera ? camera->m_position.z : 0.0f;

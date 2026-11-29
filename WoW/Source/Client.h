@@ -230,4 +230,9 @@ void ClientUpdateTaxiBenchmarkMode();
 void ClientKillTimer(uint32_t id, EVENTHANDLERFUNC handler, const char* name);
 void ListInterfaceArchive(const char* prefix, int32_t (*callback)(const char* fileName, void* param), void* param);
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+// ClientWorldGameServices.cpp: gives the world the game's services (WoW/Source/WorldClient/WorldGameServices.h).
+void ClientRegisterWorldGameServices();
+#endif
+
 #endif

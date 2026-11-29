@@ -77,9 +77,6 @@
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
 #include "Engine/Source/Tempest/CMath.h"
-#ifdef WOWDECOMP_TOOL_FEATURES
-#include "WoW/Source/ClientTool.h"
-#endif
 #include "WoW/Source/LoadingScreen.h"
 #include "WoW/Source/Magic/MagicClient/Spell_C.h"
 #include "WoW/Source/Magic/MagicClient/SpellVisuals.h"
@@ -593,24 +590,15 @@ uint8_t GetClientExpansionLevel() {
     return s_expansionLevel;
 }
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-static void SetDataPaths(const char* defaultPath) {
-#else
 // VERIFY: 45dcce86 auto
 // OFFSET: 0x00402B20
 void SetPaths() {
-#endif
     SFile::DisableSFileCheckDisk();
     SFile::EnableDirectAccess(0);
 
     const char* path = CmdLineGetString(CMD_DATA_DIR);
     char buffer[260];
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-    if (!*path && defaultPath) {
-        path = defaultPath;
-    }
-#endif
 
     if (!*path) {
         OsGetExePath(buffer, sizeof(buffer));
@@ -623,19 +611,6 @@ void SetPaths() {
     SFile::SetDataPath(s_dataDirectories[0]);
 }
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-// VERIFY: 45dcce86 auto
-// OFFSET: 0x00402B20
-void SetPaths() {
-    SetDataPaths(nullptr);
-}
-
-void ClientToolSetDataPath(const char* basePath) {
-    SCmdRegisterArgList(s_wowArgList, sizeof(s_wowArgList) / sizeof(s_wowArgList[0]));
-    CmdLineProcess();
-    SetDataPaths(basePath);
-}
-#endif
 
 // VERIFY: fb9a1306 auto
 // OFFSET: 0x00402A50
@@ -1120,15 +1095,10 @@ static void InitializeClient() {
     EventRegister(EVENT_ID_POLL, PollNet);
 }
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-void ClientToolInitializeRenderServices() {
-    STORM_ASSERT(EventIsContextInteractive());
-#else
 // VERIFY: 56a0f6b5 auto
 // OFFSET: 0x004047E0
 static int32_t InitializeEngineCallback(const void* data, void* param) {
     STORM_ASSERT(EventIsContextInteractive());
-#endif
 
     BaseInitializeContext();
     HeapUsageInitialize();
@@ -1162,16 +1132,6 @@ static int32_t InitializeEngineCallback(const void* data, void* param) {
     int32_t mode = s_cvTextureFilteringMode->m_intValue;
     TextureSetFilterMode(s_textureFilterModes[mode]);
     TextureSetMaxAnisotropy(s_textureMaxAnisotropy[mode]);
-
-#ifdef WOWDECOMP_TOOL_FEATURES
-}
-
-// VERIFY: 56a0f6b5 auto
-// OFFSET: 0x004047E0
-static int32_t InitializeEngineCallback(const void* data, void* param) {
-    STORM_ASSERT(EventIsContextInteractive());
-    ClientToolInitializeRenderServices();
-#endif
 
     InitializeClient();
 
@@ -1606,35 +1566,6 @@ static void OpenArchives() {
     LoadMopaqFileSigningData(locale);
 }
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-void ClientToolOpenData() {
-    LoadMFIL("WoW.mfil");
-
-    CVar::Register("dbCompress", "Database compression", CVAR_FLAGS::CVAR_NONE, "-1", nullptr, CATEGORY_DEFAULT, false, nullptr, false);
-    CVar* locale = CVar::Register("locale", "Set the game locale", CVAR_FLAGS::CVAR_NONE, "enUS", LocaleCallback, CATEGORY_DEFAULT, false, nullptr, false);
-    CVar::Register("useEnglishAudio", "override the locale and use English audio", CVAR_FLAGS::CVAR_NONE, "0", nullptr, CATEGORY_DEFAULT, false, nullptr, false);
-
-    char localeName[5];
-    SStrCopy(localeName, locale->m_stringValue.m_str, sizeof(localeName));
-    if (!SStrCmp(localeName, "****", sizeof(localeName))) {
-        SStrCopy(localeName, "enUS", sizeof(localeName));
-    }
-    CheckAvailableLocales(localeName);
-    locale->Set(localeName, true, false, false, true);
-
-    char dataPath[260];
-    SStrPrintf(dataPath, sizeof(dataPath), "%s%s", s_dataDirectories[0], locale->m_stringValue.m_str);
-    SFile::SetDataPathAlternate(dataPath);
-    SFile::RebuildHash();
-    OpenArchives();
-}
-
-void ClientToolCloseData() {
-    CloseAllArchives();
-    ShutdownStreamingIfTrial();
-    StopStreaming();
-}
-#endif
 // VERIFY: 18427c91 manual
 // OFFSET: 0x004064A0
 int32_t ForEveryRunOnceWTF::AppendFileName(OS_FILE_DATA& data, void* param) {
@@ -1727,10 +1658,6 @@ void ClientDestroyGame(int32_t charSelect, int32_t resumeGlue, int32_t loginErro
     }
 }
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-static void DestroyRenderServices();
-#endif
-
 // VERIFY: e61971e0 auto
 // OFFSET: 0x004066D0
 static int32_t DestroyEngineCallback(const void* data, void* param) {
@@ -1745,14 +1672,6 @@ static int32_t DestroyEngineCallback(const void* data, void* param) {
         ClientServices::Destroy();
     }
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-    DestroyRenderServices();
-    return 1;
-}
-
-static void DestroyRenderServices() {
-#endif
-
     ShadowDestroy();
     CWorld::Destroy();
     ConsoleScreenDestroy();
@@ -1766,18 +1685,8 @@ static void DestroyRenderServices() {
     ObjectAllocDestroy();
     BaseDestroyContext();
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-}
-
-void ClientToolDestroyRenderServices() {
-    STORM_ASSERT(EventIsContextInteractive());
-    RemoveConsoleDeviceDefaultCallback(SetDefaults);
-    DestroyRenderServices();
-}
-#else
     return 1;
 }
-#endif
 
 // VERIFY: 84c3b1d6 manual
 // OFFSET: 0x00406740
@@ -1801,6 +1710,9 @@ void ForEveryRunOnceWTF::Execute(int32_t (*callback)(const char*)) {
 // VERIFY: f4d6d325 manual
 // OFFSET: 0x004067F0
 bool InitializeGlobal() {
+#ifdef WOWDECOMP_TOOL_FEATURES
+    ClientRegisterWorldGameServices();
+#endif
     SCmdRegisterArgList(s_wowArgList, sizeof(s_wowArgList) / sizeof(s_wowArgList[0]));
     CmdLineProcess();
     LoadMFIL("WoW.mfil");

@@ -2,6 +2,7 @@
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
+#include "WowEdit/Source/App/WowEditAreaEdits.h"
 #include "WowEdit/Source/App/WowEditCommands.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
@@ -120,12 +121,60 @@ class CWowEditTerrainModule : public CWowEditModule {
     }
 };
 
+// ---- Area IDs: painting chunk area overrides (WowEditAreaEdits.h)
+
+class CWowEditAreaModule : public CWowEditModule {
+    public:
+    explicit CWowEditAreaModule(CWowEditAreaEdits& areaEdits) : m_areaEdits(areaEdits) {
+    }
+
+    const char* GetName() override {
+        return "Areas";
+    }
+
+    bool DoCommand(int32_t command, CWowEditUndoable** undoable) override {
+        if (command != WOWEDITCMD_AREA_PAINT) {
+            return false;
+        }
+
+        if (WowEditWorldGetMapId() < 0) {
+            return true;
+        }
+
+        // The paint strokes add their own undoables as they apply (CWowEditAreaEdits::ApplyPending).
+        this->m_areaEdits.SetPainting(!this->m_areaEdits.IsPainting());
+
+        if (this->m_areaEdits.IsPainting()) {
+            WowEditFindViewToggle(WOWEDITCMD_VIEW_AREAS)->set(true);
+        }
+
+        return true;
+    }
+
+    bool GetCommandStatus(int32_t command, bool* enabled, bool* checked) override {
+        if (command != WOWEDITCMD_AREA_PAINT) {
+            return false;
+        }
+
+        *enabled = WowEditWorldGetMapId() >= 0;
+        *checked = this->m_areaEdits.IsPainting();
+        return true;
+    }
+
+    private:
+    CWowEditAreaEdits& m_areaEdits;
+};
+
 CWowEditModule* WowEditCreateViewModule() {
     return new CWowEditViewModule();
 }
 
 CWowEditModule* WowEditCreateTerrainModule() {
     return new CWowEditTerrainModule();
+}
+
+CWowEditModule* WowEditCreateAreaModule(CWowEditAreaEdits& areaEdits) {
+    return new CWowEditAreaModule(areaEdits);
 }
 
 #endif

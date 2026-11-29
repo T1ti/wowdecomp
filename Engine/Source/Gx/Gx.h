@@ -205,4 +205,10 @@ uint32_t GxCalcTexelStrideInBytes(EGxTexFormat format, uint32_t width);
 uint32_t GxVertexAttribOffset(EGxVertexBufferFormat format, EGxVertexAttrib attrib);
 uint32_t GxVertexSize(EGxVertexBufferFormat format);
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+// Tool features (port): devices created from now on make their window a child of this one (an HWND), sized to its
+// client area and always windowed; nullptr for a top-level window, as the game does.
+void GxSetHostWindow(void* window);
+#endif
+
 #endif

@@ -16,6 +16,9 @@
 #include "WoW/Source/WorldClient/World.h"
 #include "Engine/Source/ConsoleBase/IConsole.h"
 #include "WoW/Source/ConsoleDevice/ConsoleDevice.h"
+#ifdef WOWDECOMP_TOOL_FEATURES
+#include "WoW/Source/WorldClient/WorldGameServices.h"
+#endif
 
 // VERIFY: ee297f04 auto
 // OFFSET: 0x0078DD40
@@ -667,7 +670,11 @@ bool CWorldParam::BaseMipCallback(CVar* var, const char* oldValue, const char* n
     if (level <= 1) {
         g_theGxDevicePtr->DeviceSetBaseMipLevel(level);
         TextureNotifyGxRestart();
+#ifdef WOWDECOMP_TOOL_FEATURES
+        WorldGame::UpdateAllPortraits();
+#else
         UpdateAllPortraits();
+#endif
         World::s_texCacheDirty = 1;
 
         char buffer[256];

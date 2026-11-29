@@ -10,6 +10,9 @@
 #include "WoW/Source/WorldClient/Map.h"
 #include "WoW/Source/WorldClient/MapObj.h"
 #include "WoW/Source/WorldClient/Types.h"
+#ifdef WOWDECOMP_TOOL_FEATURES
+#include "WoW/Source/WorldClient/WorldGameServices.h"
+#endif
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
 
@@ -423,7 +426,11 @@ static int32_t ZoneDebugTopZone(int32_t areaId) {
 // returns true when either is unknown (no player zone yet, an unloaded chunk, a chunk without area), so that only the
 // terrain known to be in another zone turns white.
 bool ZoneDebugIsInCurrentZone(float x, float y) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+    int32_t playerZone = ZoneDebugTopZone(WorldGame::GetPlayerAreaId());
+#else
     int32_t playerZone = ZoneDebugTopZone(CGGameUI::m_areaID);
+#endif
 
     if (!playerZone) {
         return true;

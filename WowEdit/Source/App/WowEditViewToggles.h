@@ -1,13 +1,13 @@
 #ifndef WOWEDIT_SOURCE_APP_WOWEDITVIEWTOGGLES_H
 #define WOWEDIT_SOURCE_APP_WOWEDITVIEWTOGGLES_H
 
-// WowEdit application: the view toggles (port; see App/WowEditApp.h).
+// WowEdit: the view toggles (port; see App/WowEditEngine.h).
 //
 // After the bottom toolbar of Blizzard's WoWEdit (wowdev.wiki/WoWEdit, from screenshots of the internal editor):
 // "Toggle view settings to match in game view", "Turn Grids on/off", "Turn Distance Fog on/off", "Turn Doodads
 // on/off", "Show / Hide WMO groups", "Turn on/off display of Water", "View Sky", "Toggle Wireframe Mode", "Turn on/off
 // terrain", "View impathable polygons based on angle", "View Detail Doodads", ... Each is a command (View menu) and
-// a button of the View palette (CWowEditViewPalette), made from the 3.3.5 world's own switches (CWorld::enables, the
+// a button of the application's View bar, made from the 3.3.5 world's own switches (CWorld::enables, the
 // sky and fog states) and the WowEdit library's overlays. Toolbar buttons with no 3.3.5 counterpart (area share
 // mappings, texture counts, vertex colors, point lights, baked shadows, sea level, death plane, pathing, ...) are
 // left out until there is something to show.

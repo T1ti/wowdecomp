@@ -1,7 +1,7 @@
 #ifndef WOWEDIT_SOURCE_APP_WOWEDITWORLDVIEW_H
 #define WOWEDIT_SOURCE_APP_WOWEDITWORLDVIEW_H
 
-// WowEdit application: the world view (port; see App/WowEditApp.h).
+// WowEdit: the world view (port; see App/WowEditEngine.h).
 //
 // The editor draws the world itself, without the game: no player, no object manager, no game interface. It is a
 // screen layer of its own (ScrnLayerCreate, under the console) that each frame updates the world around a free camera

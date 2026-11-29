@@ -8,6 +8,7 @@
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
 #include "Engine/Source/Gx/Buffer.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "GameVersion.h"
 #include "Engine/Source/Gx/CGxDevice/CGxShader.h"
 #include "Engine/Source/Gx/CGxPool.h"
 #include "Engine/Source/Gx/Gx.h"
@@ -97,6 +98,29 @@ static float kWinAspect;
 
 // STATIC: 0x00C60300
 C2iVector CGxDevice::s_clientAdjust;
+#ifdef WOWDECOMP_TOOL_FEATURES
+HWND CGxDevice::s_hostWindow;
+
+// Tool features (port): the device window as a child filling the host window's client area. Always windowed; the
+// host resizes it, and WM_SIZE resets the device to the new size as for a game window. The engine's other path for
+// tools, DeviceCreate(void* window, ...) on a window the device does not own, is marked "FIX ME" in 3.0 and would
+// leave the input and size messages to the host; the child keeps the device's own window procedure.
+HWND CGxDevice::CreateHostedWindow(const char* windowClass, CGxFormat& format, void* param) {
+    RECT client;
+    GetClientRect(CGxDevice::s_hostWindow, &client);
+
+    format.window = 1;
+    format.maximize = CGxFormat::Maximize_None;
+    format.pos.x = 0;
+    format.pos.y = 0;
+    format.size.x = client.right - client.left > 0 ? client.right - client.left : 1;
+    format.size.y = client.bottom - client.top > 0 ? client.bottom - client.top : 1;
+    CGxDevice::s_clientAdjust.x = 0;
+    CGxDevice::s_clientAdjust.y = 0;
+
+    return CreateWindowExA(0, windowClass, CLIENT_NAME, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, 0, 0, format.size.x, format.size.y, CGxDevice::s_hostWindow, nullptr, GetModuleHandleA(nullptr), param);
+}
+#endif
 
 // STATIC: 0x00C60308
 static uint32_t s_nextFrameTime;

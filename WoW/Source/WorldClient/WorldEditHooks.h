@@ -8,19 +8,19 @@
 #include "Engine/Source/Tempest/CRect.h"
 
 // World renderer inputs and terrain geometry callback for WowEdit (port).
-class CGCamera;
+class CSimpleCamera;
 class CMapRenderChunk;
 
 // The camera and loading range used when preparing an editor view of the map.
 struct WorldStreamingView {
-    CGCamera* m_camera;
+    CSimpleCamera* m_camera;
     float m_farClip;
     float m_objectMinZ;
 };
 
 // Persistent view inputs for shared map streaming and terrain consumers.
 struct WorldEditView {
-    CGCamera* m_camera;
+    CSimpleCamera* m_camera;
     float m_minFarClip;
     float m_maxFarClip;
     float m_horizonNearClip;

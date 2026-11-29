@@ -417,6 +417,11 @@ void OsGuiBeep();
 OsGuiHandle OsGuiGetWindow(int32_t type);
 int32_t OsGuiIsModifierKeyDown(int32_t inKey);
 int32_t OsGuiProcessMessage(void* message);
+#ifdef WOWDECOMP_TOOL_FEATURES
+// Tool features (port): the host toolkit's own message translation (a MFC application's PreTranslateMessage), tried
+// first by OsGuiProcessMessage, so the engine's message pump also serves the tool's windows. Nonzero: handled.
+void OsGuiSetMessageFilter(int32_t (*filter)(void* message));
+#endif
 void OsGuiSetGxWindow(OsGuiHandle window);
 int32_t OsGuiMessageBox(OsGuiHandle parentWindow, int32_t style, const char* message, const char* title);
 void OsGuiSetWindowTitle(OsGuiHandle window, const char* title);

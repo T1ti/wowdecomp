@@ -250,6 +250,11 @@ class CGxDevice {
     virtual void DeviceUnk83(uint32_t a, uint32_t b) = 0;
 
     static C2iVector s_clientAdjust;
+#ifdef WOWDECOMP_TOOL_FEATURES
+    // Tool features (port): the tool window the device window is created in as a child (GxSetHostWindow).
+    static HWND s_hostWindow;
+    static HWND CreateHostedWindow(const char* windowClass, CGxFormat& format, void* param);
+#endif
     static const char* s_pixelShaderTargetNames[GxShPS_Last];
     static const char* s_vertexShaderTargetNames[GxShVS_Last];
     static C3Vector s_pointScaleAttenuation;

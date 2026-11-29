@@ -2303,6 +2303,13 @@ static ATOM WindowClassCreate() {
 // VERIFY: 9db942aa manual
 // OFFSET: 0x0068EBB0
 int32_t CGxDeviceD3d::ICreateWindow(CGxFormat& format) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+    if (CGxDevice::s_hostWindow) {
+        this->m_hwnd = CGxDevice::CreateHostedWindow("GxWindowClassD3d", format, this);
+        return this->m_hwnd != nullptr;
+    }
+#endif
+
     HINSTANCE instance = GetModuleHandleA(nullptr);
     DWORD style;
 

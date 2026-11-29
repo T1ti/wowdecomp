@@ -50,6 +50,7 @@ static C2Vector s_glareTexCoords[4] = { C2Vector(0.0f, 0.0f), C2Vector(1.0f, 0.0
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
+#include "WoW/Source/WorldClient/WorldGameServices.h"
 #endif
 #include "WoW/Source/DebugFeatures.h"
 #include <cstdint>
@@ -164,7 +165,11 @@ float DayNight::DNGlare::GetPointOcclusion() {
         return 1.0f;
     }
 #endif
+#ifdef WOWDECOMP_TOOL_FEATURES
+    return !WorldGame::HitTestModelList(start, end);
+#else
     return !CGWorldFrame::GetActive()->HitTestModelList(start, end);
+#endif
 }
 
 // VERIFY: dedd196d manual
