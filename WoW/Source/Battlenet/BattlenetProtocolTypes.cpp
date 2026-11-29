@@ -91,7 +91,7 @@ void Battlenet::Attribute::ArtId::SetDefault_width(uint16_t& value) {
 
 // OFFSET: 0x008BE760
 void Battlenet::Attribute::LocalizedString::SetDefault_colorHint(BSN::Optional<uint32_t>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE760
@@ -116,17 +116,17 @@ void Battlenet::Attribute::LocaleTableEntry::SetDefault_stringFileTable(BSN::Arr
 
 // OFFSET: 0x008BE760
 void Battlenet::Attribute::Visual::SetDefault_text(BSN::Optional<Battlenet::Attribute::LocalizedString>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE760
 void Battlenet::Attribute::Visual::SetDefault_tip(BSN::Optional<Battlenet::Attribute::LocalizedString>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE760
 void Battlenet::Attribute::Visual::SetDefault_art(BSN::Optional<Battlenet::Attribute::ArtId>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE200
@@ -191,7 +191,7 @@ void Battlenet::Attribute::Instance::SetDefault_definitionHandle(Battlenet::Attr
 
 // OFFSET: 0x008BFC80
 void Battlenet::Attribute::Instance::SetDefault_data(Battlenet::Attribute::NearInstanceList& value) {
-    value.m_tag = 0;
+    value.tag = 0;
     Battlenet::Attribute::NearInstance& element = *reinterpret_cast<Battlenet::Attribute::NearInstance*>(value.m_value);
     Battlenet::Attribute::NearInstance::SetDefault_index(element.m_index);
     Battlenet::Attribute::NearInstance::SetDefault_baked(element.m_baked);
@@ -242,7 +242,7 @@ void Battlenet::Attribute::Definition::SetDefault_flags(uint32_t& value) {
 
 // OFFSET: 0x008BFC80
 void Battlenet::Attribute::Definition::SetDefault_defaults(Battlenet::Attribute::NearInstanceList& value) {
-    value.m_tag = 0;
+    value.tag = 0;
     Battlenet::Attribute::NearInstance& element = *reinterpret_cast<Battlenet::Attribute::NearInstance*>(value.m_value);
     Battlenet::Attribute::NearInstance::SetDefault_index(element.m_index);
     Battlenet::Attribute::NearInstance::SetDefault_baked(element.m_baked);
@@ -261,7 +261,7 @@ void Battlenet::Attribute::DefinitionLock::SetDefault_handle(Battlenet::Attribut
 
 // OFFSET: 0x008BE760
 void Battlenet::Attribute::DefinitionLock::SetDefault_lockedScopes(BSN::Optional<BSN::FixedBitArray<16>>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE5C0
@@ -280,12 +280,12 @@ void Battlenet::Attribute::WorkingSet::SetDefault_description(Battlenet::Attribu
 
 // OFFSET: 0x008BE760
 void Battlenet::Attribute::WorkingSet::SetDefault_thumbnail(BSN::Optional<Battlenet::Attribute::ArtId>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE760
 void Battlenet::Attribute::WorkingSet::SetDefault_bigMap(BSN::Optional<Battlenet::Attribute::ArtId>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE250
@@ -501,12 +501,12 @@ void Battlenet::S2Map::VariantInfo::SetDefault_modeName(Battlenet::Attribute::Lo
 
 // OFFSET: 0x008BE760
 void Battlenet::S2Map::VariantInfo::SetDefault_categoryDescription(BSN::Optional<Battlenet::Attribute::LocalizedString>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE760
 void Battlenet::S2Map::VariantInfo::SetDefault_modeDescription(BSN::Optional<Battlenet::Attribute::LocalizedString>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE4C0
@@ -587,17 +587,17 @@ void Battlenet::S2Map::BnetHeader::SetDefault_locales(BSN::Array<Battlenet::Attr
 
 // OFFSET: 0x008BE760
 void Battlenet::S2Map::BnetHeader::SetDefault_size(BSN::Optional<Battlenet::S2Map::MapSize>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE760
 void Battlenet::S2Map::BnetHeader::SetDefault_tileset(BSN::Optional<Battlenet::Attribute::LocalizedString>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE760
 void Battlenet::S2Map::BnetHeader::SetDefault_label(BSN::Optional<BSN::FourCC>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE760
@@ -645,7 +645,7 @@ void Battlenet::Result::PlayerObject::SetDefault_scope(Battlenet::Attribute::Sco
 
 // OFFSET: 0x008BFCA0
 void Battlenet::Result::PlayerObject::SetDefault_playerObjectType(Battlenet::Result::PlayerObjectType& value) {
-    value.m_tag = 2;
+    value.tag = 2;
     *reinterpret_cast<bool*>(value.m_value) = false;
 }
 
@@ -664,7 +664,7 @@ void Battlenet::Result::PlayerObjectType::Player::SetDefault_toonHandle(Battlene
 
 // OFFSET: 0x008BE760
 void Battlenet::Result::PlayerObjectType::Player::SetDefault_toonProfileAddress(BSN::Optional<Battlenet::Profile::RecordAddress>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE300
@@ -721,7 +721,7 @@ void Battlenet::S2Map::InfoBase::SetDefault_isMod(bool& value) {
 
 // OFFSET: 0x008BE760
 void Battlenet::S2Map::InfoBase::SetDefault_label(BSN::Optional<BSN::FourCC>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE360
@@ -739,7 +739,7 @@ void Battlenet::S2Map::InfoBase::SetDefault_isLatestVersion(bool& value) {
 
 // OFFSET: 0x008BE760
 void Battlenet::S2Map::InfoBase::SetDefault_mainLocale(BSN::Optional<BSN::FourCC>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE520
@@ -762,12 +762,12 @@ void Battlenet::S2Map::Info::SetDefault_InfoBase(Battlenet::S2Map::InfoBase& val
 
 // OFFSET: 0x008BE760
 void Battlenet::S2Map::Info::SetDefault_authorRealName(BSN::Optional<Battlenet::Account::FullName>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE760
 void Battlenet::Event::OfflineDataStore::Email::SetDefault_hash(BSN::Optional<uint64_t>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE3E0
@@ -826,12 +826,12 @@ void Battlenet::Event::OfflineDataStore::StoredData::SetDefault_program(BSN::Fou
 
 // OFFSET: 0x008BE760
 void Battlenet::Event::OfflineDataStore::StoredData::SetDefault_tagidx(BSN::Optional<BSN::Array<Battlenet::Event::OfflineDataStore::TagIdx, 16>>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE760
 void Battlenet::Event::OfflineDataStore::StoredData::SetDefault_unlockablesFiles(BSN::Optional<BSN::Array<Battlenet::Toon::UnlockDefinitionFile, 16>>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE3F0
@@ -854,7 +854,7 @@ void Battlenet::Event::OfflineDataStore::StoredData::SetDefault_accountId(uint32
 
 // OFFSET: 0x008BE760
 void Battlenet::Event::OfflineDataStore::OfflineData::SetDefault_info(BSN::Optional<BSN::Array<Battlenet::Event::OfflineDataStore::StoredData, 3>>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE3F0
@@ -864,7 +864,7 @@ void Battlenet::Result::Value::SetDefault_value(uint32_t& value) {
 
 // OFFSET: 0x008BE760
 void Battlenet::Result::Value::SetDefault_maxValue(BSN::Optional<uint32_t>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE3F0
@@ -906,14 +906,14 @@ void Battlenet::S2Game::Summary::PlayerData::SetDefault_playerObject(Battlenet::
 
 // OFFSET: 0x008BFCE0
 void Battlenet::S2Game::Summary::PlayerData::SetDefault_role(Battlenet::S2Game::Summary::Role& value) {
-    value.m_tag = 0;
+    value.tag = 0;
     Battlenet::S2Game::Summary::ParticipantRole& element = *reinterpret_cast<Battlenet::S2Game::Summary::ParticipantRole*>(value.m_value);
     Battlenet::S2Game::Summary::ParticipantRole::SetDefault_resultCode(element.m_resultCode);
 }
 
 // OFFSET: 0x008BE760
 void Battlenet::S2Game::Summary::PlayerData::SetDefault_actualRace(BSN::Optional<BSN::FourCC>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // OFFSET: 0x008BE6F0
@@ -925,7 +925,7 @@ void Battlenet::S2Game::Summary::Data::SetDefault_mapLink(Battlenet::S2Map::Link
 
 // OFFSET: 0x008BE760
 void Battlenet::S2Game::Summary::Data::SetDefault_replayCacheHandle(BSN::Optional<BSN::FixedBlob<40>>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }
 
 // VERIFY: 0ff04e43 auto
@@ -976,5 +976,5 @@ void Battlenet::S2Game::Summary::Data::SetDefault_endTime(int32_t& value) {
 
 // OFFSET: 0x008BE760
 void Battlenet::S2Game::Summary::Data::SetDefault_resultsCacheHandle(BSN::Optional<BSN::FixedBlob<40>>& value) {
-    value.m_exists = false;
+    value.exists = false;
 }

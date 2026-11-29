@@ -72,35 +72,35 @@ struct Utf8Sequence {
 uint32_t AsciiStringCopy(char* dest, const char* source, uint32_t maxLength);
 uint32_t UTF8StringCopy(char* dest, const char* source, uint32_t maxChars, uint32_t& length);
 
-template <uint32_t N>
+template <uint32_t TCHARS>
 class AsciiString {
     public:
     /* 0000 */ uint32_t m_length;
-    /* 0004 */ char m_data[N + 1];
+    /* 0004 */ char m_data[TCHARS + 1];
 
     AsciiString();
     explicit AsciiString(const char* source);
-    AsciiString<N>& operator=(const char* source);
+    AsciiString<TCHARS>& operator=(const char* source);
 };
 
-template <uint32_t N>
+template <uint32_t TCHARS>
 class String {
     public:
     /* 0000 */ uint32_t m_size;
     /* 0004 */ uint32_t m_length;
-    /* 0008 */ char m_data[4 * N + 1];
+    /* 0008 */ char m_data[4 * TCHARS + 1];
 
     String();
     explicit String(const char* source);
-    String<N>& operator=(const char* source);
-    String<N>& operator+=(const char* source);
+    String<TCHARS>& operator=(const char* source);
+    String<TCHARS>& operator+=(const char* source);
 };
 
-template <class T, uint32_t N>
+template <class T, uint32_t TSIZE>
 class Array {
     public:
     /* 0000 */ uint32_t m_count;
-    /* 0004 */ T m_data[N];
+    /* 0004 */ T m_data[TSIZE];
 
     Array();
     T& operator[](uint32_t i);
@@ -140,7 +140,7 @@ class FixedBitArray {
 template <class T>
 class Optional {
     public:
-    /* 0000 */ bool m_exists;
+    /* 0000 */ bool exists;
     /* 0004 */ T m_value;
 
     Optional();
@@ -151,97 +151,97 @@ class Optional {
 
 class Choice {
     public:
-    /* 0000 */ int32_t m_tag;
+    /* 0000 */ int32_t tag;
 
-    template <int32_t TAG, class T>
+    template <int32_t t, class T>
     T& Get();
-    template <int32_t TAG, class T>
+    template <int32_t t, class T>
     const T& Get() const;
-    template <int32_t TAG, class T>
+    template <int32_t t, class T>
     T* Set();
 };
 }
 
 // INLINED
-template <uint32_t N>
-BSN::AsciiString<N>::AsciiString() {
+template <uint32_t TCHARS>
+BSN::AsciiString<TCHARS>::AsciiString() {
     this->m_length = 0;
     this->m_data[0] = '\0';
 }
 
 // INLINED
-template <uint32_t N>
-BSN::AsciiString<N>::AsciiString(const char* source) {
-    this->m_length = BSN::AsciiStringCopy(this->m_data, source, N);
+template <uint32_t TCHARS>
+BSN::AsciiString<TCHARS>::AsciiString(const char* source) {
+    this->m_length = BSN::AsciiStringCopy(this->m_data, source, TCHARS);
 }
 
 // VERIFY: b5f69c14 auto
 // OFFSET: [0x008C63C0<255>, 0x008C63F0<320>, 0x008C6480<31>]
-template <uint32_t N>
-BSN::AsciiString<N>& BSN::AsciiString<N>::operator=(const char* source) {
-    this->m_length = BSN::AsciiStringCopy(this->m_data, source, N);
+template <uint32_t TCHARS>
+BSN::AsciiString<TCHARS>& BSN::AsciiString<TCHARS>::operator=(const char* source) {
+    this->m_length = BSN::AsciiStringCopy(this->m_data, source, TCHARS);
     return *this;
 }
 
 // INLINED
-template <uint32_t N>
-BSN::String<N>::String() {
+template <uint32_t TCHARS>
+BSN::String<TCHARS>::String() {
     this->m_size = 0;
     this->m_length = 0;
     this->m_data[0] = '\0';
 }
 
 // INLINED
-template <uint32_t N>
-BSN::String<N>::String(const char* source) {
-    this->m_size = BSN::UTF8StringCopy(this->m_data, source, N, this->m_length);
+template <uint32_t TCHARS>
+BSN::String<TCHARS>::String(const char* source) {
+    this->m_size = BSN::UTF8StringCopy(this->m_data, source, TCHARS, this->m_length);
 }
 
 // VERIFY: 497fac72 auto
 // OFFSET: 0x00530FB0<127>
-template <uint32_t N>
-BSN::String<N>& BSN::String<N>::operator=(const char* source) {
-    this->m_size = BSN::UTF8StringCopy(this->m_data, source, N, this->m_length);
+template <uint32_t TCHARS>
+BSN::String<TCHARS>& BSN::String<TCHARS>::operator=(const char* source) {
+    this->m_size = BSN::UTF8StringCopy(this->m_data, source, TCHARS, this->m_length);
     return *this;
 }
 
 // INLINED
-template <uint32_t N>
-BSN::String<N>& BSN::String<N>::operator+=(const char* source) {
+template <uint32_t TCHARS>
+BSN::String<TCHARS>& BSN::String<TCHARS>::operator+=(const char* source) {
     uint32_t length;
-    this->m_size += BSN::UTF8StringCopy(&this->m_data[this->m_size], source, N - this->m_length, length);
+    this->m_size += BSN::UTF8StringCopy(&this->m_data[this->m_size], source, TCHARS - this->m_length, length);
     this->m_length += length;
     return *this;
 }
 
 // VERIFY: c98431e8 manual
 // OFFSET: [0x008C6B90<Battlenet::Authentication::ModuleParam, 4>, 0x00537B30<BattlenetUIFriend, 100>]
-template <class T, uint32_t N>
-BSN::Array<T, N>::Array() {
+template <class T, uint32_t TSIZE>
+BSN::Array<T, TSIZE>::Array() {
     this->m_count = 0;
 }
 
 // VERIFY: 902008f6 auto
 // OFFSET: [0x008C6390<Battlenet::IP4::Address, 127>, 0x00531000<Battlenet::Friends::FriendInvite, 100>, 0x005310C0<BattlenetUIFriend, 100>]
-template <class T, uint32_t N>
-T& BSN::Array<T, N>::operator[](uint32_t i) {
+template <class T, uint32_t TSIZE>
+T& BSN::Array<T, TSIZE>::operator[](uint32_t i) {
     BSN_ASSERT(i < this->m_count);
     return this->m_data[i];
 }
 
 // VERIFY: ae8dfdec auto
 // OFFSET: [0x008C6420<Battlenet::Authentication::ModuleParam, 4>, 0x008C6450<Battlenet::Realm::CharacterCount, 64>]
-template <class T, uint32_t N>
-const T& BSN::Array<T, N>::operator[](uint32_t i) const {
+template <class T, uint32_t TSIZE>
+const T& BSN::Array<T, TSIZE>::operator[](uint32_t i) const {
     BSN_ASSERT(i < this->m_count);
     return this->m_data[i];
 }
 
 // VERIFY: 566cee18 auto
 // OFFSET: 0x00531030<Battlenet::Friends::FriendInvite, 100>
-template <class T, uint32_t N>
-T* BSN::Array<T, N>::New() {
-    BSN_ASSERT(this->m_count < N);
+template <class T, uint32_t TSIZE>
+T* BSN::Array<T, TSIZE>::New() {
+    BSN_ASSERT(this->m_count < TSIZE);
     return &this->m_data[this->m_count++];
 }
 
@@ -254,13 +254,13 @@ const T& BSN::FixedArray<T, SIZE>::operator[](uint32_t index) const {
 
 // INLINED
 template <class T>
-BSN::Optional<T>::Optional() : m_exists(false), m_value() {
+BSN::Optional<T>::Optional() : exists(false), m_value() {
 }
 
 // INLINED
 template <class T>
-BSN::Optional<T>::Optional(const Optional<T>& other) : m_exists(other.m_exists), m_value() {
-    if (this->m_exists) {
+BSN::Optional<T>::Optional(const Optional<T>& other) : exists(other.exists), m_value() {
+    if (this->exists) {
         this->m_value = other.m_value;
     }
 }
@@ -268,9 +268,9 @@ BSN::Optional<T>::Optional(const Optional<T>& other) : m_exists(other.m_exists),
 // INLINED
 template <class T>
 BSN::Optional<T>& BSN::Optional<T>::operator=(const Optional<T>& other) {
-    this->m_exists = other.m_exists;
+    this->exists = other.exists;
 
-    if (this->m_exists) {
+    if (this->exists) {
         this->m_value = other.m_value;
     }
 
@@ -281,21 +281,21 @@ BSN::Optional<T>& BSN::Optional<T>::operator=(const Optional<T>& other) {
 // OFFSET: 0x00530FE0<BSN::String<127>>
 template <class T>
 const T& BSN::Optional<T>::Get() const {
-    BSN_ASSERT(this->m_exists);
+    BSN_ASSERT(this->exists);
     return this->m_value;
 }
 
 // INLINED
-template <int32_t TAG, class T>
+template <int32_t t, class T>
 T& BSN::Choice::Get() {
-    BSN_ASSERT(this->m_tag == TAG);
+    BSN_ASSERT(this->tag == t);
     return *reinterpret_cast<T*>(this + 1);
 }
 
 // VERIFY: dec6a3bb auto
 // OFFSET: [0x00531060<Battlenet::Friends::FriendInvite, 100>, 0x005310F0<BattlenetUIFriend, 100>]
-template <class T, uint32_t N>
-void BSN::Array<T, N>::Remove(uint32_t index) {
+template <class T, uint32_t TSIZE>
+void BSN::Array<T, TSIZE>::Remove(uint32_t index) {
     BSN_ASSERT(index < this->m_count);
 
     if (this->m_count - index > 1) {
@@ -306,9 +306,9 @@ void BSN::Array<T, N>::Remove(uint32_t index) {
 }
 
 // INLINED
-template <class T, uint32_t N>
-void BSN::Array<T, N>::SetCount(uint32_t newCount) {
-    BSN_ASSERT(newCount <= N);
+template <class T, uint32_t TSIZE>
+void BSN::Array<T, TSIZE>::SetCount(uint32_t newCount) {
+    BSN_ASSERT(newCount <= TSIZE);
 
     for (uint32_t i = this->m_count; i < newCount; i++) {
         this->m_data[i] = T();
@@ -319,17 +319,17 @@ void BSN::Array<T, N>::SetCount(uint32_t newCount) {
 
 // VERIFY: df702c9e auto
 // OFFSET: [0x008C66E0<2, Battlenet::Realm::JoinResponse>, 0x008C6700<3, uint32_t>, 0x008C6720<0, Battlenet::Authentication::ModuleRequest>, 0x008C6740<1, uint32_t>, 0x008C6760<9, Battlenet::Realm::Response>, 0x00531180<6, int32_t>, 0x005311A0<17, Battlenet::Toon::FullName>, 0x005311C0<18, Battlenet::Presence::AccountName>]
-template <int32_t TAG, class T>
+template <int32_t t, class T>
 const T& BSN::Choice::Get() const {
-    BSN_ASSERT(this->m_tag == TAG);
+    BSN_ASSERT(this->tag == t);
     return *reinterpret_cast<const T*>(this + 1);
 }
 
 // VERIFY: 31bcc217 manual
 // OFFSET: [0x008C7000<0, Battlenet::Authentication::Request>, 0x008C6FD0<2, Battlenet::Authentication::ModuleMessage>, 0x008C6C90<1, BSN::AsciiString<320>>, 0x008C6CB0<0, BSN::AsciiString<31>>, 0x008C6CD0<12, Battlenet::Event::Creep::Portal>]
-template <int32_t TAG, class T>
+template <int32_t t, class T>
 T* BSN::Choice::Set() {
-    this->m_tag = TAG;
+    this->tag = t;
     return new (this + 1) T();
 }
 

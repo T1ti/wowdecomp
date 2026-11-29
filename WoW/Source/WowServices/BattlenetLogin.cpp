@@ -646,12 +646,12 @@ void BattlenetLogin::JoinRealm(uint32_t region, uint32_t battlegroup, uint32_t i
     BSN::Optional<Battlenet::Realm::Address>* join = request->Set<1, BSN::Optional<Battlenet::Realm::Address>>();
 
     if (region || battlegroup || id) {
-        join->m_exists = true;
+        join->exists = true;
         join->m_value.m_region = region;
         join->m_value.m_battlegroup = battlegroup;
         join->m_value.m_id = id;
     } else {
-        join->m_exists = false;
+        join->exists = false;
     }
 
     SendCreepEvent(invoke);
@@ -1090,7 +1090,7 @@ void BattlenetLogin::UpdateRealmListData(uint32_t region, uint32_t battlegroup, 
     realm->battlegroupId = battlegroup;
     realm->realmId = id;
 
-    if (!info->m_build.m_exists) {
+    if (!info->m_build.exists) {
         realm->build = 0;
         realm->versionMajor = 0;
         realm->versionMinor = 0;
@@ -1335,8 +1335,8 @@ void BattlenetLogin::HandleDisconnectEvents(uint32_t index) {
 // VERIFY: 8d22a9d5 manual
 // OFFSET: 0x008C9310
 void BattlenetLogin::HandleInvoke(const Battlenet::Event::Larva::Invoke* invoke) {
-    if (invoke->m_tag == 0) {
-        if (invoke->m_authentication.m_tag == 0) {
+    if (invoke->tag == 0) {
+        if (invoke->m_authentication.tag == 0) {
             const Battlenet::Authentication::ModuleRequest& request = invoke->Get<0, Battlenet::Authentication::Response>().Get<0, Battlenet::Authentication::ModuleRequest>();
 
             if (!SStrCmpI(request.m_name.m_data, Battlenet::Event::AuthModule::RequestPassword.m_data, STORM_MAX_STR)) {
@@ -1377,7 +1377,7 @@ void BattlenetLogin::HandleInvoke(const Battlenet::Event::Larva::Invoke* invoke)
                 this->m_moduleId = request.m_moduleId;
                 this->QueueEvent(BN_EVENT_SHOW_SURVEY, nullptr, 0);
             }
-        } else if (invoke->m_authentication.m_tag == 1) {
+        } else if (invoke->m_authentication.tag == 1) {
             if (this->m_serviceState == SERVICE_STATE::SERVICE_STATE_RECOVERED) {
                 this->m_application->LogLevel("Ignoring Authentication Success invoke while in Service::RECOVERED state.", 4);
             } else {
@@ -1387,7 +1387,7 @@ void BattlenetLogin::HandleInvoke(const Battlenet::Event::Larva::Invoke* invoke)
                 this->m_accountFlags2 = complete.m_accountFlags2;
                 this->LogonResultBN(BattlenetLogin::LOGON_RESULT::LOGON_RESULT_SUCCESS);
             }
-        } else if (invoke->m_authentication.m_tag == 2 && this->m_serviceState != SERVICE_STATE::SERVICE_STATE_INTERRUPTED) {
+        } else if (invoke->m_authentication.tag == 2 && this->m_serviceState != SERVICE_STATE::SERVICE_STATE_INTERRUPTED) {
             char text[64];
             const Battlenet::Authentication::Failure& failure = invoke->Get<0, Battlenet::Authentication::Response>().Get<2, Battlenet::Authentication::Failure>();
 
@@ -1402,10 +1402,10 @@ void BattlenetLogin::HandleInvoke(const Battlenet::Event::Larva::Invoke* invoke)
                 }
             }
         }
-    } else if (invoke->m_tag == 1) {
-        this->m_serviceState = invoke->m_service.m_tag;
+    } else if (invoke->tag == 1) {
+        this->m_serviceState = invoke->m_service.tag;
 
-        switch (invoke->m_service.m_tag) {
+        switch (invoke->m_service.tag) {
             case SERVICE_STATE::SERVICE_STATE_LOST:
                 this->QueueEvent(BN_EVENT_SERVICE_FAILED, nullptr, 0);
                 break;
@@ -1433,9 +1433,9 @@ void BattlenetLogin::HandleInvoke(const Battlenet::Event::Larva::Invoke* invoke)
                 this->QueueEvent(BN_EVENT_RECONNECTED, nullptr, 0);
                 break;
         }
-    } else if (invoke->m_tag == 9) {
-        if (invoke->m_realm.m_tag == 0) {
-            int32_t tag = invoke->Get<9, Battlenet::Realm::Response>().Get<0, Battlenet::Realm::Update>().m_info.m_tag;
+    } else if (invoke->tag == 9) {
+        if (invoke->m_realm.tag == 0) {
+            int32_t tag = invoke->Get<9, Battlenet::Realm::Response>().Get<0, Battlenet::Realm::Update>().m_info.tag;
 
             if (tag == 0) {
                 const Battlenet::Realm::Update& update = invoke->Get<9, Battlenet::Realm::Response>().Get<0, Battlenet::Realm::Update>();
@@ -1444,8 +1444,8 @@ void BattlenetLogin::HandleInvoke(const Battlenet::Event::Larva::Invoke* invoke)
                 const Battlenet::Realm::Update& update = invoke->Get<9, Battlenet::Realm::Response>().Get<0, Battlenet::Realm::Update>();
                 this->UpdateRealmListData(update.m_region, update.m_battlegroup, update.m_id, nullptr, 0, true);
             }
-        } else if (invoke->m_realm.m_tag == 1) {
-            int32_t tag = invoke->Get<9, Battlenet::Realm::Response>().Get<1, Battlenet::Realm::List>().m_tag;
+        } else if (invoke->m_realm.tag == 1) {
+            int32_t tag = invoke->Get<9, Battlenet::Realm::Response>().Get<1, Battlenet::Realm::List>().tag;
 
             if (tag == 0) {
                 this->m_realmLock.Enter();
@@ -1475,8 +1475,8 @@ void BattlenetLogin::HandleInvoke(const Battlenet::Event::Larva::Invoke* invoke)
             } else if (tag == 1) {
                 this->QueueEvent(BN_EVENT_REALM_LIST, nullptr, 0);
             }
-        } else if (invoke->m_realm.m_tag == 2) {
-            int32_t tag = invoke->Get<9, Battlenet::Realm::Response>().Get<2, Battlenet::Realm::JoinResponse>().m_tag;
+        } else if (invoke->m_realm.tag == 2) {
+            int32_t tag = invoke->Get<9, Battlenet::Realm::Response>().Get<2, Battlenet::Realm::JoinResponse>().tag;
 
             if (tag == 0) {
                 const Battlenet::Realm::JoinInfo& join = invoke->Get<9, Battlenet::Realm::Response>().Get<2, Battlenet::Realm::JoinResponse>().Get<0, Battlenet::Realm::JoinInfo>();

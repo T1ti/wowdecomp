@@ -57,7 +57,7 @@ BSN::FourCC Battlenet::Program::WOW("WoW");
 
 // INLINED
 Battlenet::Presence::FieldVal::FieldVal() {
-    this->m_tag = Battlenet::Presence::FIELDVAL_NONE;
+    this->tag = Battlenet::Presence::FIELDVAL_NONE;
     memset(this->m_value, 0, sizeof(this->m_value));
 }
 
@@ -73,74 +73,74 @@ Battlenet::Friends::FriendInvite& Battlenet::Friends::FriendInvite::operator=(co
 
 // INLINED
 Battlenet::Authentication::ModuleParam::ModuleParam() {
-    this->m_tag = -1;
+    this->tag = -1;
     memset(this->m_value, 0, sizeof(this->m_value));
 }
 
 // INLINED
 Battlenet::Authentication::Request::Request() {
-    this->m_tag = -1;
+    this->tag = -1;
     memset(this->m_value, 0, sizeof(this->m_value));
 }
 
 // INLINED
 Battlenet::Authentication::Response::Response() {
-    this->m_tag = -1;
+    this->tag = -1;
     memset(this->m_value, 0, sizeof(this->m_value));
 }
 
 // INLINED
 Battlenet::Service::State::State() {
-    this->m_tag = -1;
+    this->tag = -1;
     memset(this->m_value, 0, sizeof(this->m_value));
 }
 
 // INLINED
 Battlenet::Realm::InfoUpdate::InfoUpdate() {
-    this->m_tag = -1;
+    this->tag = -1;
     memset(this->m_value, 0, sizeof(this->m_value));
 }
 
 // INLINED
 Battlenet::Realm::Request::Request() {
-    this->m_tag = -1;
+    this->tag = -1;
     memset(this->m_value, 0, sizeof(this->m_value));
 }
 
 // INLINED
 Battlenet::Realm::List::List() {
-    this->m_tag = -1;
+    this->tag = -1;
     memset(this->m_value, 0, sizeof(this->m_value));
 }
 
 // INLINED
 Battlenet::Realm::JoinResponse::JoinResponse() {
-    this->m_tag = -1;
+    this->tag = -1;
     memset(this->m_value, 0, sizeof(this->m_value));
 }
 
 // INLINED
 Battlenet::Realm::Response::Response() {
-    this->m_tag = -1;
+    this->tag = -1;
     memset(this->m_value, 0, sizeof(this->m_value));
 }
 
 // INLINED
 Battlenet::Event::Creep::Portal::Portal() {
-    this->m_tag = -1;
+    this->tag = -1;
     memset(this->m_value, 0, sizeof(this->m_value));
 }
 
 // VERIFY: 37efee87 auto
 // OFFSET: 0x008C6A40
 Battlenet::Event::Creep::Invoke::Invoke() {
-    this->m_tag = -1;
+    this->tag = -1;
     memset(this->m_value, 0, sizeof(this->m_value));
 }
 
 // INLINED
 Battlenet::Event::Larva::Invoke::Invoke() {
-    this->m_tag = -1;
+    this->tag = -1;
     memset(this->m_value, 0, sizeof(this->m_value));
 }
 
