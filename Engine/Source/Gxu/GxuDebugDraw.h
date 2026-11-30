@@ -87,7 +87,11 @@ enum GXUDEBUGSTYLE : int32_t {
     GXUDEBUGSTYLE_SOLID_BACKFACING = 1, // s_renderStateBlockSolidBackfacing: the other winding culled (the inside)
     GXUDEBUGSTYLE_SOLID_NODEPTH = 2, // s_renderStateBlockSolidNoDepth: no depth test, always on top
     GXUDEBUGSTYLE_WIREFRAME = 3, // s_renderStateBlockWireframe: no culling, polygon fill off
-    NUM_GXUDEBUGSTYLES = 4,
+    // Port: translucent lines and triangles drawn as one surface: each batch lays down its depth first, so where the
+    // surface covers itself on screen only its nearest layer blends (as translucent shapes already draw); and without
+    // the depth bias other lines and triangles get, since the surface does not trace existing geometry.
+    GXUDEBUGSTYLE_SURFACE = 4,
+    NUM_GXUDEBUGSTYLES = 5,
 };
 
 // Port: the order GxuDebugDrawRender draws queued objects in (see GetPhase in GxuDebugDrawShapes.cpp).
@@ -327,6 +331,9 @@ struct GxuDebugText3DObject {
     /* 0000 */ char m_text[128];
     /* 0080 */ C3Vector m_position; // world position, projected at draw time
     /* 008C */ CImVector m_color;
+    // Port: 0 for screen-sized text left-justified at the position (GxuDebugDrawText3D); otherwise the text's height
+    // in yards, centered on the position (GxuDebugDrawText3DSized).
+    float m_worldHeight;
 };
 
 struct GxuDebugTextureObject {
@@ -378,6 +385,9 @@ void GxuDebugDrawBoundsBox(const C3Vector& minCorner, const C3Vector& maxCorner,
 void GxuDebugDrawBoundsSphere(const C3Vector& center, float radius, const C44Matrix& transform, const CImVector& color, GXUDEBUGSTYLE style);
 void GxuDebugDrawText(const char* text, float x, float y, const CImVector& color);
 void GxuDebugDrawText3D(const char* text, const C3Vector& position, const CImVector& color);
+// Port: world text the given number of yards high, centered on the position and smaller with distance, like a
+// billboard in the scene (no depth test: it is drawn over everything, as all debug text).
+void GxuDebugDrawText3DSized(const char* text, const C3Vector& position, float worldHeight, const CImVector& color);
 void GxuDebugDrawTexture(CGxTex* texture, float x, float y, float width, float height, EGxBlend blend = GxBlend_Alpha);
 void GxuDebugDrawRender(const C3Vector& viewOrigin);
 

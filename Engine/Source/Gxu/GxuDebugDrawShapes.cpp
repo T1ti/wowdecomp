@@ -776,7 +776,9 @@ static void DrawPrimBatches(const TSGrowableArray<T>& objects, GXUDEBUGPHASE pha
             block->Apply();
             g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
 
-            if (phase != GXUDEBUGPHASE_NO_DEPTH) {
+            // Port: no bias for GXUDEBUGSTYLE_SURFACE, which stands on its own rather than tracing a surface: a constant
+            // bias moves it toward the camera by more the further away it is (the depth buffer's precision falls off).
+            if (phase != GXUDEBUGPHASE_NO_DEPTH && style != GXUDEBUGSTYLE_SURFACE) {
                 g_theGxDevicePtr->RsSet(GxRs_PolygonOffset, PRIM_DEPTH_BIAS);
             }
 
@@ -793,6 +795,16 @@ static void DrawPrimBatches(const TSGrowableArray<T>& objects, GXUDEBUGPHASE pha
             batch.m_count = count;
             batch.m_minIndex = 0;
             batch.m_maxIndex = count - 1;
+
+            // Port: GXUDEBUGSTYLE_SURFACE, the depth pre-pass translucent shapes make (GxuDebugShapeDrawer::Draw).
+            if (style == GXUDEBUGSTYLE_SURFACE && phase == GXUDEBUGPHASE_DEPTH_TESTED) {
+                g_theGxDevicePtr->RsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_None));
+                g_theGxDevicePtr->RsSet(GxRs_DepthWrite, 1);
+                g_theGxDevicePtr->Draw(&batch, 1);
+                g_theGxDevicePtr->RsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_All));
+                g_theGxDevicePtr->RsSet(GxRs_DepthWrite, 0);
+            }
+
             g_theGxDevicePtr->Draw(&batch, 1);
 
             block->Restore();
