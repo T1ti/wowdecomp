@@ -76,11 +76,14 @@ static C44Matrix SphereTransform(const C3Vector& position, float radius) {
 // The chunk's center: the outer vertex in the middle of its 9 x 9 grid (row 4, column 4 of the 17-wide layout).
 static const int32_t CHUNK_CENTER_VERTEX = 4 * 17 + 4;
 // Up to this far from the camera the count is a number, then a dot up to the second distance (yards).
-static const float LAYER_TEXT_DISTANCE = 200.0f;
-static const float LAYER_DOT_DISTANCE = 700.0f;
+static const float LAYER_TEXT_DISTANCE = 300.0f;
+static const float LAYER_DOT_DISTANCE = 1000.0f;
 static const float LAYER_TEXT_HEIGHT = 2.5f; // yards
 static const float LAYER_TEXT_LIFT = 1.5f; // yards above the ground
 static const float LAYER_DOT_RADIUS = 1.5f; // yards
+// The dots are flat discs facing the camera, drawn as debug triangles: they all go out in one or two batched draws,
+// where a debug sphere is a draw call (two, translucent) and a ~1000-vertex upload of its own.
+static const uint32_t LAYER_DOT_SEGMENTS = 12;
 static const uint32_t MAX_LAYERS = 4;
 
 // By layer count (B, G, R, A): dark gray, green, light turquoise, dark blue, yellow.
@@ -91,6 +94,41 @@ static const CImVector s_layerColors[MAX_LAYERS + 1] = {
     CImVector(0xB0, 0x30, 0x20, 0xD0),
     CImVector(0x20, 0xE0, 0xE8, 0xD0),
 };
+
+static void DrawDot(const C3Vector& position, const C3Vector& camera, float radius, const CImVector& color) {
+    static C3Vector s_circle[LAYER_DOT_SEGMENTS];
+    static bool s_circleReady;
+
+    if (!s_circleReady) {
+        for (uint32_t i = 0; i < LAYER_DOT_SEGMENTS; i++) {
+            const float angle = static_cast<float>(i) / static_cast<float>(LAYER_DOT_SEGMENTS) * 6.2831853f;
+            s_circle[i] = C3Vector(cosf(angle), sinf(angle), 0.0f);
+        }
+
+        s_circleReady = true;
+    }
+
+    // Two axes across the view direction.
+    C3Vector view(position.x - camera.x, position.y - camera.y, position.z - camera.z);
+    view.Normalize();
+    const C3Vector across = fabsf(view.z) < 0.9f ? C3Vector(0.0f, 0.0f, 1.0f) : C3Vector(1.0f, 0.0f, 0.0f);
+    C3Vector x(across.y * view.z - across.z * view.y, across.z * view.x - across.x * view.z, across.x * view.y - across.y * view.x);
+    x.Normalize();
+    const C3Vector y(view.y * x.z - view.z * x.y, view.z * x.x - view.x * x.z, view.x * x.y - view.y * x.x);
+
+    C3Vector rim[LAYER_DOT_SEGMENTS];
+
+    for (uint32_t i = 0; i < LAYER_DOT_SEGMENTS; i++) {
+        const float u = s_circle[i].x * radius;
+        const float v = s_circle[i].y * radius;
+        rim[i] = C3Vector(position.x + x.x * u + y.x * v, position.y + x.y * u + y.y * v, position.z + x.z * u + y.z * v);
+    }
+
+    // A fan from the first rim vertex.
+    for (uint32_t i = 1; i + 1 < LAYER_DOT_SEGMENTS; i++) {
+        GxuDebugDrawTriangle(rim[0], rim[i], rim[i + 1], color, GXUDEBUGSTYLE_SURFACE);
+    }
+}
 
 static void DrawLayerCount(const C3Vector& camera) {
     const float textDistance = LAYER_TEXT_DISTANCE * LAYER_TEXT_DISTANCE;
@@ -115,10 +153,10 @@ static void DrawLayerCount(const C3Vector& camera) {
         if (distance <= textDistance) {
             char text[4];
             snprintf(text, sizeof(text), "%u", layers);
-            GxuDebugDrawText3DSized(text, C3Vector(center.x, center.y, center.z + LAYER_TEXT_LIFT), LAYER_TEXT_HEIGHT, color);
+            GxuDebugDrawText3DSized(text, C3Vector(center.x, center.y, center.z + LAYER_TEXT_LIFT), LAYER_TEXT_HEIGHT, color, true);
         } else {
             const C3Vector position(center.x, center.y, center.z + LAYER_DOT_RADIUS);
-            GxuDebugDrawShape(GXUDEBUGSHAPE_SPHERE, SphereTransform(position, LAYER_DOT_RADIUS), color, GXUDEBUGSTYLE_SOLID);
+            DrawDot(position, camera, LAYER_DOT_RADIUS, color);
         }
     }
 }

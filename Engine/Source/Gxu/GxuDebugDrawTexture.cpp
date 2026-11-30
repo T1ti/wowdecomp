@@ -29,17 +29,22 @@ static TSGrowableArray<GxuDebugTextureObject> s_textureObjects;
 // Text drawer state. Strings are rebuilt every frame (debug text changes from frame to frame), kept in s_strings only
 // until the batch has rendered.
 static CGxFont* s_font;
-// Port: the font of the sized world text (GxuDebugDrawText3DSized), made larger so its glyphs scale down, not up.
-static CGxFont* s_worldFont;
+// Port: the fonts of the sized world text (GxuDebugDrawText3DSized), without and with an outline.
+static CGxFont* s_worldFonts[2];
+static bool s_worldFontFailed[2];
 static CGxStringBatch* s_batch;
 static TSGrowableArray<CGxString*> s_strings;
 static bool s_fontFailed;
 
 // Same height as the perf stock font (Scrn s_stockObjectHeights).
 static const float DEBUG_FONT_HEIGHT = 0.01953125f;
-// Port: sized world text. The font is made at the largest height drawn; smaller and larger strings are skipped.
+// Port: sized world text. GxuFont renders glyphs at no more than 32 pixels (CGxFont::UpdateDimensions) and scales them
+// to the string's height, so the font asks for at least that, with linear filtering to keep the scaled glyphs smooth;
+// strings stop growing at WORLD_TEXT_MAX_HEIGHT, and smaller ones than the minimum are skipped.
 static const float WORLD_FONT_HEIGHT = 0.08f;
 static const float WORLD_TEXT_MIN_HEIGHT = 0.006f;
+static const float WORLD_TEXT_MAX_HEIGHT = 0.05f;
+static const uint32_t WORLD_FONT_FLAGS[2] = { CGxFont::FONT_LINEAR_FILTER, CGxFont::FONT_OUTLINE | CGxFont::FONT_LINEAR_FILTER };
 
 void GxuDebugDrawText(const char* text, float x, float y, const CImVector& color) {
     GxuDebugTextObject* object = s_textObjects.New();
@@ -55,14 +60,16 @@ void GxuDebugDrawText3D(const char* text, const C3Vector& position, const CImVec
     object->m_position = position;
     object->m_color = color;
     object->m_worldHeight = 0.0f;
+    object->m_outline = false;
 }
 
-void GxuDebugDrawText3DSized(const char* text, const C3Vector& position, float worldHeight, const CImVector& color) {
+void GxuDebugDrawText3DSized(const char* text, const C3Vector& position, float worldHeight, const CImVector& color, bool outline) {
     GxuDebugText3DObject* object = s_text3DObjects.New();
     SStrCopy(object->m_text, text, sizeof(object->m_text));
     object->m_position = position;
     object->m_color = color;
     object->m_worldHeight = worldHeight;
+    object->m_outline = outline;
 }
 
 void GxuDebugDrawTexture(CGxTex* texture, float x, float y, float width, float height, EGxBlend blend) {
@@ -225,17 +232,20 @@ static void AddString(const char* text, float x, float y, const CImVector& color
 
 // Port: sized world text, centered on its screen position, height in 0..1 screen units. Not fixed size, so the string
 // takes the height asked for rather than the font's.
-static void AddSizedString(const char* text, float x, float y, float height, const CImVector& color) {
-    if (!s_worldFont && !s_fontFailed) {
+static void AddSizedString(const char* text, float x, float y, float height, const CImVector& color, bool outline) {
+    CGxFont*& font = s_worldFonts[outline ? 1 : 0];
+
+    if (!font && !s_worldFontFailed[outline ? 1 : 0]) {
         char fontPath[260];
         OsBuildFontFilePath("FRIZQT__.TTF", fontPath, sizeof(fontPath));
 
-        if (!fontPath[0] || !GxuFontCreateFont(fontPath, NDCToDDCHeight(WORLD_FONT_HEIGHT), s_worldFont, 0)) {
-            s_worldFont = nullptr;
+        if (!fontPath[0] || !GxuFontCreateFont(fontPath, NDCToDDCHeight(WORLD_FONT_HEIGHT), font, WORLD_FONT_FLAGS[outline ? 1 : 0])) {
+            font = nullptr;
+            s_worldFontFailed[outline ? 1 : 0] = true;
         }
     }
 
-    if (!s_worldFont) {
+    if (!font) {
         return;
     }
 
@@ -245,7 +255,7 @@ static void AddSizedString(const char* text, float x, float y, float height, con
     C3Vector position(x - BLOCK_WIDTH * 0.5f, y - height * 0.5f, 1.0f);
     CGxString* string = nullptr;
     const uint32_t flags = 0x1F44 & ~EGxStringFlags_FixedSize;
-    GxuFontCreateString(s_worldFont, text, height, position, BLOCK_WIDTH, height, 0.0f, string, GxVJ_Middle, GxHJ_Center, flags, color, -0.45f, 1.0f);
+    GxuFontCreateString(font, text, height, position, BLOCK_WIDTH, height, 0.0f, string, GxVJ_Middle, GxHJ_Center, flags, color, -0.45f, 1.0f);
 
     if (string) {
         *s_strings.New() = string;
@@ -288,8 +298,12 @@ static void AddText3DStrings(const C3Vector& viewOrigin) {
             // The projection's y scale (b1) maps a height at depth clipW to clip space; half of it is the 0..1 screen.
             float height = 0.5f * object.m_worldHeight * projection.b1 / clipW * (maxY - minY);
 
-            if (height >= WORLD_TEXT_MIN_HEIGHT && height <= WORLD_FONT_HEIGHT && x >= 0.0f && x <= 1.0f && y >= 0.0f && y <= 1.0f) {
-                AddSizedString(object.m_text, x, y, height, object.m_color);
+            if (height > WORLD_TEXT_MAX_HEIGHT) {
+                height = WORLD_TEXT_MAX_HEIGHT;
+            }
+
+            if (height >= WORLD_TEXT_MIN_HEIGHT && x >= 0.0f && x <= 1.0f && y >= 0.0f && y <= 1.0f) {
+                AddSizedString(object.m_text, x, y, height, object.m_color, object.m_outline);
             }
 
             continue;
@@ -351,9 +365,13 @@ void GxuShutdownDebugTextDrawer() {
         s_font = nullptr;
     }
 
-    if (s_worldFont) {
-        GxuFontDestroyFont(s_worldFont);
-        s_worldFont = nullptr;
+    for (uint32_t i = 0; i < 2; i++) {
+        if (s_worldFonts[i]) {
+            GxuFontDestroyFont(s_worldFonts[i]);
+            s_worldFonts[i] = nullptr;
+        }
+
+        s_worldFontFailed[i] = false;
     }
 
     s_fontFailed = false;

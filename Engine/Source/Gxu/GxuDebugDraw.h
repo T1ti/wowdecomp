@@ -334,6 +334,8 @@ struct GxuDebugText3DObject {
     // Port: 0 for screen-sized text left-justified at the position (GxuDebugDrawText3D); otherwise the text's height
     // in yards, centered on the position (GxuDebugDrawText3DSized).
     float m_worldHeight;
+    // Port: sized world text with a black outline.
+    bool m_outline;
 };
 
 struct GxuDebugTextureObject {
@@ -387,7 +389,8 @@ void GxuDebugDrawText(const char* text, float x, float y, const CImVector& color
 void GxuDebugDrawText3D(const char* text, const C3Vector& position, const CImVector& color);
 // Port: world text the given number of yards high, centered on the position and smaller with distance, like a
 // billboard in the scene (no depth test: it is drawn over everything, as all debug text).
-void GxuDebugDrawText3DSized(const char* text, const C3Vector& position, float worldHeight, const CImVector& color);
+// With outline, the glyphs get a thin black border (the font's FONT_OUTLINE).
+void GxuDebugDrawText3DSized(const char* text, const C3Vector& position, float worldHeight, const CImVector& color, bool outline = false);
 void GxuDebugDrawTexture(CGxTex* texture, float x, float y, float width, float height, EGxBlend blend = GxBlend_Alpha);
 void GxuDebugDrawRender(const C3Vector& viewOrigin);
 

@@ -3,7 +3,8 @@
 
 // WowEdit: the view overlays drawn on Gxu debug draw (port), each one a button of WoWEdit's Display bar:
 //   - Layer Count ("Show the number of textures painted on terrain"): each terrain chunk's texture layer count (0-4)
-//     over its center, as a number within 200 yards of the camera and a dot further away, in a color per count.
+//     over its center, as an outlined number within 300 yards of the camera and a dot (a disc facing the camera) out
+//     to 1000 yards, in a color per count.
 //     After screenshots of Blizzard's editor: 4 yellow, 3 dark blue, 2 light turquoise, 1 green, 0 dark gray.
 //   - Death Plane ("View Death Plane"): the height under which the client gives up on the camera. That is the lower
 //     plane of each map tile's flight bounds (the ADT MFBO chunk, CMapArea::flyingBbox, read by
