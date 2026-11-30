@@ -1,7 +1,6 @@
 #include "StdAfx.h"
 #include "WowEditDoc.h"
 #include <cstdio>
-#include "MapDlg.h"
 #include "WowEditApp.h"
 #include "WowEdit/Source/App/WowEditCommands.h"
 #include "WowEdit/Source/App/WowEditMapSession.h"
@@ -36,10 +35,12 @@ static_assert(ID_TOOL_BRUSH == ID_WOWEDIT_FIRST + WOWEDITCMD_TOOL_BRUSH, "resour
 static_assert(ID_TOOL_AREA_PAINT == ID_WOWEDIT_FIRST + WOWEDITCMD_AREA_PAINT, "resource.h");
 static_assert(ID_WOWEDIT_LAST == ID_WOWEDIT_FIRST + NUM_WOWEDITCMDS - 1, "resource.h");
 
+// The frame's title after the application's name (see WowEditDoc.h).
+static const TCHAR* const PROJECT_TITLE = _T("Data 3.3.5");
+
 IMPLEMENT_DYNCREATE(CWowEditDoc, CDocument)
 
 BEGIN_MESSAGE_MAP(CWowEditDoc, CDocument)
-    ON_COMMAND(ID_FILE_OPEN_MAP, &CWowEditDoc::OnFileOpenMap)
     ON_UPDATE_COMMAND_UI(ID_FILE_SAVE, &CWowEditDoc::OnUpdateFileSave)
     ON_COMMAND(ID_EDIT_UNDO, &CWowEditDoc::OnEditUndo)
     ON_COMMAND(ID_EDIT_REDO, &CWowEditDoc::OnEditRedo)
@@ -57,7 +58,7 @@ CWowEditDoc::CWowEditDoc() {
 
 void CWowEditDoc::AttachSession(CWowEditSession* session) {
     this->m_session = session;
-    this->UpdateMapTitle();
+    this->SetTitle(PROJECT_TITLE);
 }
 
 CWowEditSession* CWowEditDoc::GetSession() const {
@@ -80,29 +81,11 @@ bool CWowEditDoc::OpenMap(int32_t mapId) {
         return false;
     }
 
-    this->UpdateMapTitle();
     return true;
 }
 
-// The frame title: "<map name> (<id>) - World of Warcraft Editor".
-void CWowEditDoc::UpdateMapTitle() {
-    const int32_t mapId = this->GetMapId();
-
-    if (mapId < 0) {
-        this->SetTitle(_T("No Map"));
-        return;
-    }
-
-    for (uint32_t i = 0; i < CWowEditMapSession::GetMapCount(); i++) {
-        const WowEditMapInfo info = CWowEditMapSession::GetMapInfo(i);
-
-        if (info.id == mapId) {
-            CString title;
-            title.Format(_T("%s (%d)"), info.name, mapId);
-            this->SetTitle(title);
-            return;
-        }
-    }
+bool CWowEditDoc::ChangeMap(int32_t mapId) {
+    return this->m_session && this->SaveModified() && this->OpenMap(mapId);
 }
 
 // ---- Saving
@@ -143,18 +126,6 @@ void CWowEditDoc::OnUpdateFileSave(CCmdUI* cmdUI) {
 }
 
 // ---- Commands
-
-void CWowEditDoc::OnFileOpenMap() {
-    if (!this->m_session) {
-        return;
-    }
-
-    CMapDlg dialog(this->GetMapId());
-
-    if (dialog.DoModal() == IDOK && dialog.GetMapId() >= 0 && this->SaveModified()) {
-        this->OpenMap(dialog.GetMapId());
-    }
-}
 
 void CWowEditDoc::OnEditUndo() {
     if (this->m_session) {

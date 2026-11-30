@@ -11,7 +11,7 @@
 #define IDR_MAINFRAME                   128
 #define IDB_TOOLBAR_ICONS               129
 #define IDD_ABOUTBOX                    100
-#define IDD_OPEN_MAP                    130
+#define IDD_WORLD_TOOL                  130
 #define IDD_TERRAIN_TOOL                132
 #define IDD_DISTANCE_BAR                133
 
@@ -60,7 +60,7 @@
 #define ID_TOOL_AREA_PAINT              33050
 #define ID_WOWEDIT_LAST                 33050
 
-#define ID_FILE_OPEN_MAP                33100
+#define ID_VIEW_WORLD_TOOL              33100
 #define ID_TOOL_NONE                    33101
 #define ID_VIEW_TIME_OF_DAY             33102
 #define ID_INDICATOR_FPS                33103

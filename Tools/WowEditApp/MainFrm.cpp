@@ -17,6 +17,7 @@ static const int TOOLBAR_ICON_SIZE = 32;
 static const UINT s_indicators[] = {
     ID_SEPARATOR,
     ID_INDICATOR_FPS,
+    ID_INDICATOR_NUM,
 };
 
 // ---- The toolbars, as WoWEdit's of Data 4.0.0 (2010). The icons are res/ToolbarIcons.png's, by their index (32 to a
@@ -28,7 +29,7 @@ static const UINT s_indicators[] = {
 #define SEPARATOR { 0, 0, 0 }
 
 static const WowEditToolButton s_mainButtons[] = {
-    BUTTON(ID_FILE_OPEN_MAP, 0),
+    BUTTON(ID_VIEW_WORLD_TOOL, 0),
     BUTTON(ID_PENDING_MINIMAP_VIEW, 1),
     SEPARATOR,
     BUTTON(ID_PENDING_CREATURES, 4),
@@ -133,6 +134,8 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
     ON_UPDATE_COMMAND_UI(ID_VIEW_DISPLAY_TOOLBAR, &CFrameWnd::OnUpdateControlBarMenu)
     ON_COMMAND_EX(ID_VIEW_DISTANCE_BAR, &CFrameWnd::OnBarCheck)
     ON_UPDATE_COMMAND_UI(ID_VIEW_DISTANCE_BAR, &CFrameWnd::OnUpdateControlBarMenu)
+    ON_COMMAND(ID_VIEW_WORLD_TOOL, &CMainFrame::OnViewWorldTool)
+    ON_UPDATE_COMMAND_UI(ID_VIEW_WORLD_TOOL, &CMainFrame::OnUpdateViewWorldTool)
     ON_COMMAND(ID_VIEW_TIME_OF_DAY, &CMainFrame::OnTimeOfDay)
     ON_UPDATE_COMMAND_UI(ID_VIEW_TIME_OF_DAY, &CMainFrame::OnUpdateTimeOfDay)
 END_MESSAGE_MAP()
@@ -146,6 +149,10 @@ BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs) {
     if (!CFrameWnd::PreCreateWindow(cs)) {
         return FALSE;
     }
+
+    // WoWEdit's title order, the application then the project: "World Of Warcraft Editor - Data 4.0.0" (MFC puts the
+    // document first under the Windows shell).
+    cs.style &= ~FWS_PREFIXTITLE;
 
     // Until a placement is saved: 1600 x 900, centered.
     cs.cx = 1600;
@@ -286,6 +293,33 @@ void CMainFrame::UpdateToolWindows() {
     if (checked) {
         this->m_terrainDlg.Refresh();
     }
+
+    if (this->m_worldDlg.GetSafeHwnd() && this->m_worldDlg.IsWindowVisible()) {
+        this->m_worldDlg.Refresh();
+    }
+}
+
+// ---- The World window: Project > World Tool (Ctrl+O), the first button of the main toolbar
+
+void CMainFrame::OnViewWorldTool() {
+    if (!this->m_worldDlg.GetSafeHwnd() && !this->m_worldDlg.Create(this)) {
+        return;
+    }
+
+    if (this->m_worldDlg.IsWindowVisible()) {
+        this->m_worldDlg.ShowWindow(SW_HIDE);
+        return;
+    }
+
+    this->m_worldDlg.Place();
+    this->m_worldDlg.Refresh();
+    this->m_worldDlg.ShowWindow(SW_SHOW);
+}
+
+void CMainFrame::OnUpdateViewWorldTool(CCmdUI* cmdUI) {
+    CWowEditDoc* document = theApp.GetDocument();
+    cmdUI->Enable(document && document->GetSession());
+    cmdUI->SetCheck(this->m_worldDlg.GetSafeHwnd() && this->m_worldDlg.IsWindowVisible());
 }
 
 void CMainFrame::CountFrame() {
