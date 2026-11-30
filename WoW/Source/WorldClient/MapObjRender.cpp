@@ -2508,8 +2508,13 @@ void CMapObj::PrepareUpdate() {
     // Debug feature: the face modes (showMapObjBSP collision, detail, ...). In 3.3.5 the face renderer the switch above
     // chose replaces the group renderer, so the faces it does not select are not drawn at all. The port draws the
     // group normally and the selected faces over it instead (RenderGroupFaceOverlay).
-    if (CMapObj::s_renderMode != CMapObj::RENDER_MODE::DEFAULT_RENDER) {
-        CMapObj::s_debugFaceRenderer = CMapObj::s_renderGroupExterior;
+    // The 4.1 modes after the 3.3.5 ones fall in the switch's default branch: the no-camera-collision faces are an
+    // overlay like the 3.3.5 face modes, the texture-only mode replaces the group renderer as in 4.1.
+    if (CMapObj::s_renderMode == CMapObj::RENDER_MODE::TEXTURE) {
+        CMapObj::s_renderGroupExterior = &CMapObj::RenderGroupTexture;
+        CMapObj::s_renderGroupInterior = &CMapObj::RenderGroupTexture;
+    } else if (CMapObj::s_renderMode != CMapObj::RENDER_MODE::DEFAULT_RENDER) {
+        CMapObj::s_debugFaceRenderer = CMapObj::s_renderMode == CMapObj::RENDER_MODE::NO_CAM_COLLIDE_FACES ? &CMapObj::RenderGroupNoCamCollide : CMapObj::s_renderGroupExterior;
         CMapObj::s_renderGroupExterior = &CMapObj::RenderGroupFaceOverlayExterior;
         CMapObj::s_renderGroupInterior = &CMapObj::RenderGroupFaceOverlayInterior;
     }

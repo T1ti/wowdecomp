@@ -9,6 +9,8 @@
 #include "Engine/Source/Gx/CGxBuf.h"
 #include "Engine/Source/Gx/CGxVertexPC.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Services/Texture.h"
+#include "Engine/Source/ShaderEffect/Types.h"
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 
@@ -144,6 +146,91 @@ void CMapObj::RenderGroupBsp(CMapObjGroup* group, uint32_t index) {
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(BSP_COLLISION_COLOR));
     DrawBspFaces(group, SMOPoly::F_COLLISION, 0);
+
+    g_theGxDevicePtr->RsPop();
+}
+
+// Debug feature: the 4.1 face mode NO_CAM_COLLIDE_FACES (showMapObjBSP nocamcollide).
+// TOOL: 4.1 0x00CD0030 CMapObj::RenderGroupNoCamCollide(const CMapObjGroup*), chosen by CMapObj::RenderGroupDebug for
+// its render mode 5. The 3.3.5 face renderers' shape (RenderGroupCollisionFaces): the group's positions and normals,
+// lit in the material color, opaque yellow (0xFFFFFF00), and the faces flagged SMOPoly::F_NOCAMCOLLIDE, the ones the
+// camera passes through. Drawn as an overlay over the normal rendering here (see RenderGroupFaceOverlay).
+static const uint32_t NO_CAM_COLLIDE_COLOR = 0xFFFFFF00;
+
+void CMapObj::RenderGroupNoCamCollide(CMapObjGroup* group, uint32_t index) {
+    if (index || !group->vertexListCount || !group->polyList || !group->indices) {
+        return;
+    }
+
+    g_theGxDevicePtr->RsPush();
+    GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
+    GxRsDefault(GxRs_AlphaRef);
+    GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(NO_CAM_COLLIDE_COLOR));
+    GxRsSet(GxRs_Fog, 0);
+    CMapObj::SetRenderModeLight();
+    GxRsSet(GxRs_VertexShader, 0);
+    GxRsSet(GxRs_PixelShader, 0);
+    g_theGxDevicePtr->RsSet(GxRs_Texture0, static_cast<void*>(nullptr));
+
+    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->vertexListCount);
+    CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
+
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
+        vertices[i].p = group->vertexList[i];
+        vertices[i].n = group->normalList[i];
+    }
+
+    GxBufUnlock(vertexBuf, 0);
+    GxPrimVertexPtr(vertexBuf, GxVBF_PN);
+    DrawBspFaces(group, SMOPoly::F_NOCAMCOLLIDE, 0);
+
+    g_theGxDevicePtr->RsPop();
+}
+
+// Debug feature: the 4.1 render mode TEXTURE (showMapObjBSP texture).
+// TOOL: 4.1 0x00CCA180 CMapObj::RenderGroupTexture(const CMapObjGroup*), chosen by CMapObj::RenderGroupDebug for its
+// render mode 6. Every batch of the group with its material's diffuse texture alone: unlit, no vertex colors, no
+// lightmap, the positions and texture coordinates streamed (GxPrimVertexPtr), the strip indices when the map uses them,
+// the material's clamp flags for the wrap. 4.1 sets its texture-only shader pair (DefaultShaders 13); here the
+// fixed-function texture stage, the diffuse white with lighting off. It replaces the group renderer, as in 4.1, and
+// draws for the first frustum only (index 0), without the batch culling of the normal renderers.
+void CMapObj::RenderGroupTexture(CMapObjGroup* group, uint32_t index) {
+    if (index || !group->vertexListCount || !group->textureVertexList) {
+        return;
+    }
+
+    // Port: the group counts as drawn (see RenderGroupBsp).
+    group->timer = 0.0f;
+
+    g_theGxDevicePtr->RsPush();
+    GxRsSet(GxRs_Lighting, 0);
+    GxRsSet(GxRs_VertexShader, 0);
+    GxRsSet(GxRs_PixelShader, 0);
+    g_theGxDevicePtr->RsSet(GxRs_ColorOp0, GxTexOp_Mod);
+    g_theGxDevicePtr->RsSet(GxRs_AlphaOp0, GxTexOp_Mod);
+    GxPrimVertexPtr(group->vertexListCount, group->vertexList, sizeof(C3Vector), nullptr, 0, nullptr, 0, group->textureVertexList, sizeof(C2Vector), nullptr, 0);
+
+    if (group->stripIndices && CMap::s_enableTriangleStrips) {
+        GxPrimIndexPtr(group->stripIndexCount, group->stripIndices);
+    } else {
+        GxPrimIndexPtr(group->indicesCount, group->indices);
+    }
+
+    const SMOBatch* batch = group->batchList;
+
+    for (uint32_t i = 0; i < static_cast<uint32_t>(group->batchListCount); i++, batch++) {
+        SMOMaterial& material = this->materialList[batch->texture];
+        CGxTex* gxTex = TextureGetGxTex(material.Textures()[SMOMaterial::MAPID_DIFFUSE], 1, nullptr);
+        GxTexSetWrap(gxTex, static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_T) == 0));
+        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+        CGxBatch draw;
+        draw.m_primType = GxPrim_Triangles;
+        draw.m_start = batch->indexStart;
+        draw.m_count = batch->count;
+        draw.m_minIndex = batch->vertexStart;
+        draw.m_maxIndex = batch->vertexEnd;
+        g_theGxDevicePtr->Draw(&draw, 1);
+    }
 
     g_theGxDevicePtr->RsPop();
 }

@@ -99,6 +99,12 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
         TRANSPARENT_FACES = 3,
         COLLIDABLE = 4,
         DEFAULT_RENDER = 5,
+#ifdef WOWDECOMP_DEBUG_FEATURES
+        // Debug feature: two modes of 4.1's CMapObj::RenderGroupDebug (there 5 and 6, before its DEFAULT_RENDER),
+        // after the 3.3.5 ones here.
+        NO_CAM_COLLIDE_FACES = 6, // RenderGroupNoCamCollide
+        TEXTURE = 7, // RenderGroupTexture
+#endif
     };
 
     static void RenderMapObjGroupsShadowMap(CMapObjGroup** groups, uint32_t count, C44Matrix** groupMatrices, const C44Matrix& translation, CFrustum& frustum);
@@ -260,6 +266,9 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     void RenderGroupFaceOverlayInterior(CMapObjGroup* group, uint32_t index);
     void RenderGroupFaceOverlay(CMapObjGroup* group, uint32_t index, void (CMapObj::*normalRender)(CMapObjGroup*, uint32_t));
     static void (CMapObj::*s_debugFaceRenderer)(CMapObjGroup* group, uint32_t index);
+    // Debug feature (WorldRender_Debug.cpp): 4.1's NO_CAM_COLLIDE_FACES and TEXTURE renderers.
+    void RenderGroupNoCamCollide(CMapObjGroup* group, uint32_t index);
+    void RenderGroupTexture(CMapObjGroup* group, uint32_t index);
 #endif
     CMapObjGroup* AttenTransVerts(CMapObjGroup* group);
     void SetupMapObjDefCull(C44Matrix& mat, C44Matrix& invMat, C3Vector& worldPos, C3Vector& camTarget);

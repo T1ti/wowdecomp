@@ -72,7 +72,8 @@ int32_t CWorld::ConsoleCommand_ShowAABoxes(const char* command, const char* argu
 }
 
 // Port: the 3.3.5 WMO face renderers CMapObj::PrepareUpdate chooses by CMapObj::s_renderMode, which the release build
-// keeps but never sets (always DEFAULT_RENDER). Their names here are the port's, after the renderers.
+// keeps but never sets (always DEFAULT_RENDER), and two 4.1 ones. Their names here are the port's, after the
+// renderers.
 struct MapObjRenderModeName {
     const char* m_name;
     CMapObj::RENDER_MODE m_mode;
@@ -85,6 +86,8 @@ static const MapObjRenderModeName s_mapObjRenderModes[] = {
     { "render", CMapObj::RENDER_MODE::RENDER_FACES, "render faces that are not detail faces, green (RenderGroupRenderFaces)" },
     { "transition", CMapObj::RENDER_MODE::TRANSPARENT_FACES, "transition faces that render, in their vertex colors (RenderGroupTransFaces)" },
     { "collidable", CMapObj::RENDER_MODE::COLLIDABLE, "collision faces and non-detail render faces, grey with a dark wireframe (RenderGroupCollidable)" },
+    { "nocamcollide", CMapObj::RENDER_MODE::NO_CAM_COLLIDE_FACES, "faces the camera does not collide with, yellow (4.1 RenderGroupNoCamCollide)" },
+    { "texture", CMapObj::RENDER_MODE::TEXTURE, "diffuse textures only, unlit (4.1 RenderGroupTexture)" },
     { "normal", CMapObj::RENDER_MODE::DEFAULT_RENDER, "normal rendering" },
 };
 
@@ -109,7 +112,7 @@ int32_t CWorld::ConsoleCommand_ShowMapObjBSP(const char* command, const char* ar
             }
         }
 
-        ConsoleWrite("Usage: showMapObjBSP [collision | detail | render | transition | collidable | normal]", DEFAULT_COLOR);
+        ConsoleWrite("Usage: showMapObjBSP [collision | detail | render | transition | collidable | nocamcollide | texture | normal]", DEFAULT_COLOR);
         return 1;
     }
 
