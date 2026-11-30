@@ -8,6 +8,7 @@
 #include "Engine/Source/Gx/CGxBuf.h"
 #include "Engine/Source/Gx/CGxPool.h"
 #include "Engine/Source/Gx/CGxTex.h"
+#include "Engine/Source/Gx/GxPerf.h"
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Os/Error.h"
 #include "Engine/Source/Os/TimeManager.h"
@@ -166,6 +167,11 @@ char* CGxDeviceD3d9Ex::IBufLock(CGxBuf* buf) {
     }
 
     HRESULT result = S_OK;
+
+
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    GxPerfAdd(pool->m_target == GxPoolTarget_Vertex ? GxPerf_VertexBytes : GxPerf_IndexBytes, buf->m_size);
+#endif
 
     switch (pool->m_target) {
         case GxPoolTarget_Vertex:
@@ -1535,6 +1541,12 @@ void CGxDeviceD3d9Ex::ISetTexture(uint32_t tmu, CGxTex* texId) {
         }
 
         this->ITexMarkAsUpdated(texId);
+#ifdef WOWDECOMP_DEBUG_FEATURES
+        // Debug feature: the 0.5.3 performance counters (GxPerf.h; 0.5.3 CGxDevice::ITexBind).
+        if (GxPerfTexBind(texId)) {
+            GxPerfAdd(GxPerf_TexBindBytes, this->ITexBitsSize(texId, 0xFFFFFFFF, 0xFFFFFFFF));
+        }
+#endif
 
         if (acquired) {
             this->ITexUploadAll(texId);
@@ -3107,9 +3119,19 @@ void CGxDeviceD3d9Ex::Draw(CGxBatch* batch, int32_t count) {
     if (count) {
         uint32_t primCount = this->PrimCalcCount(batch->m_primType, batch->m_count);
         this->m_d3dDevice->DrawIndexedPrimitive(s_primitiveConversion[batch->m_primType], baseVertexIndex, batch->m_minIndex, batch->m_maxIndex - batch->m_minIndex + 1, batch->m_start + (this->m_primIndexBuf->m_index >> 1), primCount);
+#ifdef WOWDECOMP_DEBUG_FEATURES
+        GxPerfAdd(GxPerf_Batches, 1);
+        GxPerfAdd(GxPerf_Primitives, primCount);
+        GxPerfAdd(GxPerf_Vertices, batch->m_maxIndex - batch->m_minIndex + 1);
+#endif
     } else {
         uint32_t primCount = this->PrimCalcCount(batch->m_primType, batch->m_count);
         this->m_d3dDevice->DrawPrimitive(s_primitiveConversion[batch->m_primType], baseVertexIndex, primCount);
+#ifdef WOWDECOMP_DEBUG_FEATURES
+        GxPerfAdd(GxPerf_Batches, 1);
+        GxPerfAdd(GxPerf_Primitives, primCount);
+        GxPerfAdd(GxPerf_Vertices, batch->m_count);
+#endif
     }
 }
 

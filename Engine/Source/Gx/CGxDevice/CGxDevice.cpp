@@ -12,6 +12,7 @@
 #include "Engine/Source/Gx/CGxDevice/CGxShader.h"
 #include "Engine/Source/Gx/CGxPool.h"
 #include "Engine/Source/Gx/Gx.h"
+#include "Engine/Source/Gx/GxPerf.h"
 #include "Engine/Source/Os/Input.h"
 #include "Engine/Source/Os/OsFile.h"
 #include "Engine/Source/Os/Processor.h"
@@ -193,6 +194,10 @@ void CGxDevice::DeviceTakeScreenShot() {
 // VERIFY: 4da47b00 auto
 // OFFSET: 0x00682E50
 void CGxDevice::ScenePresent() {
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Debug feature: the 0.5.3 performance counters (GxPerf.h).
+    GxPerfScenePresent();
+#endif
     this->m_frameCount++;
     this->m_scrShotClick = 0;
     this->m_intF5C = 0;
@@ -337,6 +342,11 @@ void CGxDevice::PrimColor(const CImVector& c) {
 // OFFSET: 0x00684900
 void CGxDevice::ITexMarkAsUpdated(CGxTex* texId) {
     if (texId->m_needsUpdate) {
+#ifdef WOWDECOMP_DEBUG_FEATURES
+        // Debug feature: the 0.5.3 performance counters (GxPerf.h).
+        GxPerfAdd(GxPerf_TexUploads, 1);
+        GxPerfAdd(GxPerf_TexUploadBytes, this->ITexBitsSize(texId, texId->m_updateRect.maxX - texId->m_updateRect.minX, texId->m_updateRect.maxY - texId->m_updateRect.minY));
+#endif
         texId->m_updateRect.minY = texId->m_height;
         texId->m_updateRect.minX = texId->m_width;
         texId->m_updateRect.maxY = 0;
@@ -1137,6 +1147,11 @@ void CGxDevice::CursorUnlock(uint32_t x, uint32_t y) {
 int32_t CGxDevice::TexCreate(EGxTexTarget target, uint32_t width, uint32_t height, uint32_t depth, EGxTexFormat format, EGxTexFormat dataFormat, CGxTexFlags flags, void* userArg, GxTexUserFunc userFunc, const char* name, CGxTex*& texId) {
     texId = new (SMemAlloc(sizeof(CGxTex), __FILE__, __LINE__, 0)) CGxTex(target, width, height, depth, format, dataFormat, flags, userArg, userFunc, name);
     this->m_textures.LinkToHead(texId);
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Debug feature: the 0.5.3 performance counters (GxPerf.h).
+    GxPerfAdd(GxPerf_Textures, 1);
+    GxPerfAdd(GxPerf_TextureBytes, this->ITexBitsSize(texId, 0xFFFFFFFF, 0xFFFFFFFF));
+#endif
     return 1;
 }
 
@@ -1152,6 +1167,11 @@ void CGxDevice::TexDestroy(CGxTex* texId) {
     }
 #endif
 
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Debug feature: the 0.5.3 performance counters (GxPerf.h).
+    GxPerfSubtract(GxPerf_Textures, 1);
+    GxPerfSubtract(GxPerf_TextureBytes, this->ITexBitsSize(texId, 0xFFFFFFFF, 0xFFFFFFFF));
+#endif
     texId->m_link.Unlink();
     delete texId;
 }

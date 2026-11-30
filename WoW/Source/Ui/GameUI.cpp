@@ -163,6 +163,9 @@
 #include "Engine/Source/Frame/CLayoutFrame.h"
 #include "Engine/Source/Model2/M2Scene.h"
 #include "Engine/Source/Scrn/Scrn.h"
+#ifdef WOWDECOMP_DEBUG_FEATURES
+#include "Engine/Source/Scrn/Perf.h"
+#endif
 #include "Engine/Source/Services/AsyncFile.h"
 #include "Engine/Source/Services/Camera.h"
 #include "WoW/Source/DB/Rec/CinematicCameraRec.h"
@@ -14174,8 +14177,9 @@ static int32_t Script_GetExtendedItemInfo(lua_State* L) {
 // OFFSET: 0x008E5250
 static int32_t Script_ResetPerformanceValues(lua_State* L) {
 #ifdef WOWDECOMP_DEBUG_FEATURES
-    // TODO: debug-only, compiled out of the 3.3.5 release build (body folds into the shared return-0 stub).
-    // 0.5.3 reference: Script_ResetPerformanceValues (0x004E2B20) calls ScrnPerfResetTimePeaks().
+    // Debug feature: compiled out of the 3.3.5 release build (body folds into the shared return-0 stub).
+    // 0.5.3 Script_ResetPerformanceValues (0x004E2B20).
+    ScrnPerfResetTimePeaks();
 #endif
     return 0;
 }
@@ -14205,8 +14209,9 @@ static int32_t Script_ToggleCollisionDisplay(lua_State* L) {
 // OFFSET: 0x008E5250
 static int32_t Script_TogglePerformanceDisplay(lua_State* L) {
 #ifdef WOWDECOMP_DEBUG_FEATURES
-    // TODO: debug-only, compiled out of the 3.3.5 release build (body folds into the shared return-0 stub).
-    // 0.5.3 reference: Script_TogglePerformanceDisplay (0x004E2AF0) calls ScrnPerfEnable(!ScrnPerfIsEnabled()).
+    // Debug feature: compiled out of the 3.3.5 release build (body folds into the shared return-0 stub).
+    // 0.5.3 Script_TogglePerformanceDisplay (0x004E2AF0).
+    ScrnPerfEnable(!ScrnPerfIsEnabled());
 #endif
     return 0;
 }
@@ -14225,8 +14230,9 @@ static int32_t Script_TogglePerformancePause(lua_State* L) {
 // OFFSET: 0x008E5250
 static int32_t Script_TogglePerformanceValues(lua_State* L) {
 #ifdef WOWDECOMP_DEBUG_FEATURES
-    // TODO: debug-only, compiled out of the 3.3.5 release build (body folds into the shared return-0 stub).
-    // 0.5.3 reference: Script_TogglePerformanceValues (0x004E2B10) calls ScrnPerfToggleDisplayedValues().
+    // Debug feature: compiled out of the 3.3.5 release build (body folds into the shared return-0 stub).
+    // 0.5.3 Script_TogglePerformanceValues (0x004E2B10).
+    ScrnPerfToggleDisplayedValues();
 #endif
     return 0;
 }

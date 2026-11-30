@@ -1,5 +1,6 @@
 #include <cstdint>
 #include "Engine/Source/Scrn/Layer.h"
+#include "Engine/Source/Scrn/Perf.h"
 #include "Engine/Source/Scrn/Scrn.h"
 #include "Engine/Source/Scrn/Stock.h"
 
@@ -19,4 +20,8 @@ void ScrnInitialize(int32_t param) {
     ILayerInitialize();
     s_initParam = param;
     IStockInitialize();
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Debug feature: the 0.5.3 performance display (Perf.h), which 0.5.3's ScrnInitialize set up here.
+    IPerfInitialize();
+#endif
 }
