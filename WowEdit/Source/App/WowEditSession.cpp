@@ -24,14 +24,14 @@ struct CWowEditSession::Members {
     }
 };
 
-CWowEditSession::CWowEditSession(void (*setViewportCursor)(bool looking)) {
+CWowEditSession::CWowEditSession() {
     this->m_members = new Members();
     this->m_members->commander.AddModule(WowEditCreateViewModule());
     this->m_members->commander.AddModule(WowEditCreateTerrainModule());
     this->m_members->commander.AddModule(WowEditCreateAreaModule(this->m_members->areaEdits));
 
     const WowEditSettings& settings = WowEditGetSettings();
-    WowEditWorldInitialize(this->m_members->areaEdits, setViewportCursor);
+    WowEditWorldInitialize(this->m_members->areaEdits);
     WowEditWorldSetAzerty(settings.m_azerty);
     WowEditViewTogglesInitialize();
     WowEditRenderDistanceInitialize();

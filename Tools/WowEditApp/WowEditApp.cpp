@@ -57,7 +57,6 @@ int CWowEditApp::Run() {
     host.preTranslateMessage = OnPreTranslateMessage;
     host.idle = OnEngineIdle;
     host.confirmClose = OnConfirmClose;
-    host.setViewportCursor = OnSetViewportCursor;
 
     this->m_engineRunning = true;
     const int result = WowEditRunOnEngineFiber(RunEngine, &host);
@@ -123,10 +122,6 @@ int32_t CWowEditApp::OnConfirmClose(void* param) {
     }
 
     return 1;
-}
-
-void CWowEditApp::OnSetViewportCursor(bool looking, void* param) {
-    ::SetCursor(looking ? nullptr : ::LoadCursor(nullptr, IDC_ARROW));
 }
 
 // ---- About

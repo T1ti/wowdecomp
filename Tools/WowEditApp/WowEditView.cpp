@@ -1,6 +1,5 @@
 #include "StdAfx.h"
 #include "WowEditView.h"
-#include "WowEdit/Source/App/WowEditWorldView.h"
 
 // See WowEditView.h.
 
@@ -15,7 +14,7 @@ END_MESSAGE_MAP()
 
 BOOL CDeviceWnd::OnSetCursor(CWnd* window, UINT hitTest, UINT message) {
     if (hitTest == HTCLIENT) {
-        ::SetCursor(WowEditWorldIsLooking() ? nullptr : ::LoadCursor(nullptr, IDC_ARROW));
+        ::SetCursor(::LoadCursor(nullptr, IDC_ARROW));
         return TRUE;
     }
 

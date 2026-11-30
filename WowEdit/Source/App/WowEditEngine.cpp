@@ -41,12 +41,6 @@ static int32_t PreTranslateMessage(void* message) {
     return s_host.preTranslateMessage ? s_host.preTranslateMessage(message, s_host.param) : 0;
 }
 
-static void SetViewportCursor(bool looking) {
-    if (s_host.setViewportCursor) {
-        s_host.setViewportCursor(looking, s_host.param);
-    }
-}
-
 static int32_t ConfirmClose(void* param) {
     return s_host.confirmClose ? s_host.confirmClose(s_host.param) : 1;
 }
@@ -75,7 +69,7 @@ static int32_t InitializeContext(const void* data, void* param) {
     GxuLightSetGridSize(16.665f);
 
     EventSetConfirmCloseCallback(ConfirmClose, nullptr);
-    s_session = new CWowEditSession(SetViewportCursor);
+    s_session = new CWowEditSession();
 
     if (s_host.sessionCreated) {
         s_host.sessionCreated(*s_session, s_host.param);

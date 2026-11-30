@@ -17,7 +17,7 @@ class C3Vector;
 
 class CWowEditSession {
     public:
-    explicit CWowEditSession(void (*setViewportCursor)(bool looking));
+    CWowEditSession();
     ~CWowEditSession();
 
     CWowEditSession(const CWowEditSession&) = delete;

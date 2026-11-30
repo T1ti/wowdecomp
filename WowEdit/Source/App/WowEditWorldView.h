@@ -23,8 +23,8 @@ class C3Vector;
 class CMapChunk;
 class CWowEditAreaEdits;
 
-// The session owns the camera, screen layer and input handlers. The host can supply a cursor update callback.
-void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, void (*setViewportCursor)(bool looking));
+// The session owns the camera, screen layer and input handlers.
+void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits);
 void WowEditWorldShutdown();
 
 // Opens a map (Map.dbc ID); position nullptr picks a default (Northshire on map 0, the middle of the map's terrain on
@@ -43,8 +43,6 @@ int32_t WowEditWorldGetTimeOfDay();
 // Movement keys: QWERTY (W A S D, E up, Q down) or AZERTY (Z Q S D, E up, A down); the arrow keys work in both.
 void WowEditWorldSetAzerty(bool azerty);
 bool WowEditWorldGetAzerty();
-// The right mouse button is turning the camera (the cursor is hidden).
-bool WowEditWorldIsLooking();
 
 #endif
 

@@ -49,7 +49,8 @@ static float s_yaw;
 static float s_pitch;
 static float s_speed = 30.0f; // yards per second
 static bool s_looking;
-static void (*s_setViewportCursor)(bool looking);
+static float s_lookX; // the cursor at the last look step (NDC)
+static float s_lookY;
 // Movement keys for an AZERTY keyboard (the keys arrive as the layout names them, not by position).
 static bool s_azerty;
 // Drop the camera onto the ground once the terrain under it has loaded (a map opened without a position).
@@ -72,7 +73,6 @@ static bool s_moveKeys[NUM_MOVE_KEYS];
 // Northshire Abbey, the default start on map 0.
 static const C3Vector NORTHSHIRE(-8949.95f, -132.49f, 103.53f);
 static const float NORTHSHIRE_YAW = 0.0f;
-static const float LOOK_SPEED = 0.004f; // radians per relative mouse unit
 static const float MAX_PITCH = 1.55f;
 static const float DROP_HEIGHT = 40.0f; // yards above the ground after a drop
 
@@ -160,13 +160,7 @@ static int32_t OnKeyUp(const void* data, void* param) {
 }
 
 static void StopLooking() {
-    if (s_looking) {
-        s_looking = false;
-        EventSetMouseMode(MOUSE_MODE_NORMAL, 0);
-        if (s_setViewportCursor) {
-            s_setViewportCursor(s_looking);
-        }
-    }
+    s_looking = false;
 }
 
 // Losing the focus (a control bar, another program) loses the key-up events too.
@@ -194,12 +188,11 @@ static int32_t OnMouseDown(const void* data, void* param) {
 
     if (mouse->button == MOUSE_BUTTON_RIGHT) {
         s_areaEdits->CancelPicks();
+        // The cursor stays free (not the engine's relative mouse mode, which holds it in place): the view turns by
+        // the cursor's moves, and the brush stays under the cursor.
         s_looking = true;
-        EventSetMouseMode(MOUSE_MODE_RELATIVE, MOUSE_BUTTON_RIGHT);
-        // As the game turning its camera (InputControl): no cursor while the mouse turns the view.
-        if (s_setViewportCursor) {
-            s_setViewportCursor(s_looking);
-        }
+        s_lookX = mouse->x;
+        s_lookY = mouse->y;
         return 0;
     }
 
@@ -217,14 +210,20 @@ static int32_t OnMouseUp(const void* data, void* param) {
     return 1;
 }
 
-static int32_t OnMouseMoveRelative(const void* data, void* param) {
+// The view turns at the cursor's pace: by the angle the cursor's move spans at the middle of the view (the mouse
+// positions are NDC, 0 to 1 across the view, y up), whatever the window size.
+static int32_t OnMouseMove(const void* data, void* param) {
     if (!s_looking) {
         return 1;
     }
 
     const EVENT_DATA_MOUSE* mouse = static_cast<const EVENT_DATA_MOUSE*>(data);
-    s_yaw -= mouse->x * LOOK_SPEED;
-    s_pitch -= mouse->y * LOOK_SPEED;
+    const CSimpleCamera* camera = Camera();
+    const float viewHeight = 2.0f * tanf(camera->FOV() * 0.3f);
+    s_yaw -= (mouse->x - s_lookX) * viewHeight * camera->m_aspect;
+    s_pitch += (mouse->y - s_lookY) * viewHeight;
+    s_lookX = mouse->x;
+    s_lookY = mouse->y;
     s_pitch = s_pitch > MAX_PITCH ? MAX_PITCH : (s_pitch < -MAX_PITCH ? -MAX_PITCH : s_pitch);
     ApplyFacing();
     return 0;
@@ -328,7 +327,7 @@ static void UpdateDayNight(const C3Vector& forward, float elapsedSec) {
 }
 
 bool WowEditWorldGetBrushRay(C3Vector& start, C3Vector& end) {
-    if (!s_hasFocus || s_looking || !s_map.GetMap()) {
+    if (!s_hasFocus || !s_map.GetMap()) {
         return false;
     }
 
@@ -544,9 +543,8 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
 
 // ---- Set-up
 
-void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, void (*setViewportCursor)(bool looking)) {
+void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits) {
     s_areaEdits = &areaEdits;
-    s_setViewportCursor = setViewportCursor;
 
     // A free camera, as the game's (CGCamera) without a target: the world's clip range and a 90 degree field of view.
     s_view.m_camera = new (__FILE__, __LINE__) CSimpleCamera(World::s_nearClip, World::farClip, HALF_PI);
@@ -564,13 +562,12 @@ void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, void (*setViewportCurs
     EventRegisterEx(EVENT_ID_FOCUS, OnFocus, nullptr, EVENT_PRIORITY_NORMAL);
     EventRegisterEx(EVENT_ID_MOUSEDOWN, OnMouseDown, nullptr, EVENT_PRIORITY_NORMAL);
     EventRegisterEx(EVENT_ID_MOUSEUP, OnMouseUp, nullptr, EVENT_PRIORITY_NORMAL);
-    EventRegisterEx(EVENT_ID_MOUSEMOVE_RELATIVE, OnMouseMoveRelative, nullptr, EVENT_PRIORITY_NORMAL);
+    EventRegisterEx(EVENT_ID_MOUSEMOVE, OnMouseMove, nullptr, EVENT_PRIORITY_NORMAL);
     EventRegisterEx(EVENT_ID_MOUSEWHEEL, OnMouseWheel, nullptr, EVENT_PRIORITY_NORMAL);
 }
 
 void WowEditWorldShutdown() {
     StopLooking();
-    s_setViewportCursor = nullptr;
     s_areaEdits = nullptr;
 
     s_map.Close();
@@ -673,10 +670,6 @@ void WowEditWorldSetAzerty(bool azerty) {
 
 bool WowEditWorldGetAzerty() {
     return s_azerty;
-}
-
-bool WowEditWorldIsLooking() {
-    return s_looking;
 }
 
 #endif

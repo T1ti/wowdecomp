@@ -35,7 +35,6 @@ class CWowEditApp : public CWinApp {
     static int32_t OnPreTranslateMessage(void* message, void* param);
     static void OnEngineIdle(void* param);
     static int32_t OnConfirmClose(void* param);
-    static void OnSetViewportCursor(bool looking, void* param);
 
     bool m_engineRunning;
 };

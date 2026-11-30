@@ -55,8 +55,6 @@ struct WowEditHost {
     void (*idle)(void* param);
     // The engine was asked to close (not by WowEditEngineClose); nonzero to close now.
     int32_t (*confirmClose)(void* param);
-    // The right mouse button turns the camera: the host hides the cursor over the view.
-    void (*setViewportCursor)(bool looking, void* param);
 };
 
 // Runs the editor: engine start-up, the main loop until it closes, shutdown. Read the settings (WowEditLoadSettings)
