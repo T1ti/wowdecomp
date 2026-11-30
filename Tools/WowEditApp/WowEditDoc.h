@@ -62,7 +62,8 @@ class CWowEditDoc : public CDocument {
     CTerrainTool m_terrainTool;
     CAreaTool m_areaTool;
     CFlightBoundsTool m_flightBoundsTool;
-    CEditTool* const m_tools[3];
+    CLocationInfoTool m_locationInfoTool;
+    CEditTool* const m_tools[4];
 };
 
 #endif

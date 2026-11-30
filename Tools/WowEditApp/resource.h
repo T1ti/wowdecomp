@@ -58,6 +58,7 @@
 #define ID_TOOL_BRUSH                   33049
 #define ID_TOOL_AREA_PAINT              33050
 #define ID_TOOL_FLIGHT_BOUNDS           33051
+#define ID_TOOL_LOCATION_INFO           33052
 
 // The view toggles after Markers, a second range.
 #define ID_VIEW_SUN                     33060
@@ -82,7 +83,6 @@
 #define ID_PENDING_MISC             33205
 #define ID_PENDING_ZONE_MUSIC       33206
 #define ID_PENDING_FLIGHT_PATHS     33207
-#define ID_PENDING_LOCATION_INFO    33208
 #define ID_PENDING_GRADE            33209
 #define ID_PENDING_TERRAIN_COPY     33210
 #define ID_PENDING_TERRAIN_PASTE    33211

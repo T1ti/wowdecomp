@@ -4,6 +4,7 @@
 #include "WowEditDoc.h"
 #include "resource.h"
 #include "WowEdit/Source/App/WowEditOverlays.h"
+#include "WowEdit/Source/App/WowEditSelection.h"
 #include "WowEdit/Source/App/WowEditSession.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
@@ -130,7 +131,7 @@ void CEditTool::Toggle() {
 
     const bool up = !this->IsUp();
 
-    if (up) {
+    if (up && this->IsExclusive()) {
         this->m_document.PutDownTools();
     }
 
@@ -205,6 +206,34 @@ void CAreaTool::OnToolAreaPaint() {
 }
 
 void CAreaTool::OnUpdateToolAreaPaint(CCmdUI* cmdUI) {
+    this->Update(cmdUI);
+}
+
+// ---- Location Info
+
+BEGIN_MESSAGE_MAP(CLocationInfoTool, CEditTool)
+    ON_COMMAND(ID_TOOL_LOCATION_INFO, &CLocationInfoTool::OnToolLocationInfo)
+    ON_UPDATE_COMMAND_UI(ID_TOOL_LOCATION_INFO, &CLocationInfoTool::OnUpdateToolLocationInfo)
+END_MESSAGE_MAP()
+
+bool CLocationInfoTool::IsUp() {
+    return WowEditGetCursorMode();
+}
+
+void CLocationInfoTool::SetUp(bool up) {
+    WowEditSetCursorMode(up);
+}
+
+// Not before a map is open.
+bool CLocationInfoTool::CanUse() {
+    return this->m_document.GetMapId() >= 0;
+}
+
+void CLocationInfoTool::OnToolLocationInfo() {
+    this->Toggle();
+}
+
+void CLocationInfoTool::OnUpdateToolLocationInfo(CCmdUI* cmdUI) {
     this->Update(cmdUI);
 }
 

@@ -35,6 +35,7 @@
 #include "WowEdit/Source/App/WowEditMapSession.h"
 #include "WowEdit/Source/App/WowEditOverlays.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
+#include "WowEdit/Source/App/WowEditSelection.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
 #include "WowEdit/Source/WowEdit.h"
 
@@ -171,6 +172,7 @@ static int32_t OnFocus(const void* data, void* param) {
     s_hasFocus = static_cast<const EVENT_DATA_FOCUS*>(data)->focus != 0;
     if (!s_hasFocus) {
         s_areaEdits->CancelPicks();
+        WowEditCancelSelect();
         for (bool& held : s_moveKeys) {
             held = false;
         }
@@ -184,13 +186,27 @@ static int32_t OnFocus(const void* data, void* param) {
 static int32_t OnMouseDown(const void* data, void* param) {
     const EVENT_DATA_MOUSE* mouse = static_cast<const EVENT_DATA_MOUSE*>(data);
 
+    // A left click selects what the editor's modes make selectable (WowEditGetSelectKinds), and goes on to the tool
+    // that is up: the cursor mode works alongside the other tools.
+    bool handled = false;
+
+    if (mouse->button == MOUSE_BUTTON_LEFT && s_hasFocus && !s_looking && s_map.GetMap() && WowEditGetSelectKinds()) {
+        WowEditQueueSelect(mouse->x, mouse->y, (mouse->metaKeyState & META_KEY_SHIFT) != 0);
+        handled = true;
+    }
+
     if (mouse->button == MOUSE_BUTTON_LEFT && s_hasFocus && !s_looking && s_areaEdits->IsPainting()) {
         s_areaEdits->QueuePick(mouse->x, mouse->y, (mouse->metaKeyState & META_KEY_CONTROL) != 0);
         return 0;
     }
 
+    if (handled) {
+        return 0;
+    }
+
     if (mouse->button == MOUSE_BUTTON_RIGHT) {
         s_areaEdits->CancelPicks();
+        WowEditCancelSelect();
         // The cursor stays free (not the engine's relative mouse mode, which holds it in place): the view turns by
         // the cursor's moves, and the brush stays under the cursor.
         s_looking = true;
@@ -414,7 +430,17 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
     }
 
     camera->SetGxProjectionAndView(window);
+
+    // As CGWorldFrame::OnWorldUpdate before the world update, with no camera target: the M2 hit test takes its rays
+    // into the M2 scene's view space by camTransportView, which this sets from the scene's view.
+    CWorldScene::SetCameraTarget(nullptr, WOWGUID{ 0 });
     s_areaEdits->ApplyPending(position);
+
+    if (const MapRec* map = s_map.GetMap()) {
+        WowEditApplySelect(position, map->m_id);
+    } else {
+        WowEditCancelSelect();
+    }
     const WorldStreamingView streaming = UpdateViewInputs(forward);
     UpdateDayNight(forward, elapsedSec);
 
@@ -498,6 +524,7 @@ static void RenderWorld(float elapsedSec) {
 
         if (const MapRec* map = s_map.GetMap()) {
             WowEditDrawOverlays(camera->m_position, map->m_id);
+            WowEditDrawSelection(map->m_id);
         }
 
         if (WowEditGetMarkers()) {

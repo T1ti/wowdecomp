@@ -33,7 +33,7 @@ BEGIN
         MENUITEM "&Copy\tCtrl+C",                   ID_EDIT_COPY
         MENUITEM "&Paste\tCtrl+V",                  ID_EDIT_PASTE
         MENUITEM SEPARATOR
-        MENUITEM "&Location Info",                  ID_PENDING_LOCATION_INFO
+        MENUITEM "&Location Info",                  ID_TOOL_LOCATION_INFO
         MENUITEM "&Drop Tool\tEsc",                 ID_TOOL_NONE
     END
     POPUP "&View"
@@ -293,7 +293,7 @@ BEGIN
     ID_PENDING_MISC             "Misc (not available yet)\nMisc"
     ID_PENDING_ZONE_MUSIC       "Zone music and sounds (not available yet)\nZone Music"
     ID_PENDING_FLIGHT_PATHS     "Flight paths (not available yet)\nFlight Paths"
-    ID_PENDING_LOCATION_INFO    "Allows clicks on terrain to display location information (not available yet)\nLocation Info"
+    ID_TOOL_LOCATION_INFO   "Location Info: click to select any object; stays on with the other tools\nLocation Info"
     ID_PENDING_GRADE            "Create a grade between two points (not available yet)\nGrade"
     ID_PENDING_TERRAIN_COPY     "Terrain Copy and Paste (not available yet)\nTerrain Copy"
     ID_PENDING_TERRAIN_PASTE    "Terrain Copy and Paste (not available yet)\nTerrain Paste"

@@ -40,6 +40,10 @@ class CEditTool : public CCmdTarget {
 
     virtual bool IsUp() = 0;
     virtual void SetUp(bool up) = 0;
+    // An exclusive tool puts the others down when it is picked up, and is put down by them and by Esc.
+    virtual bool IsExclusive() {
+        return true;
+    }
 
     protected:
     virtual bool CanUse() {
@@ -81,6 +85,25 @@ class CAreaTool : public CEditTool {
 
     private:
     bool m_overlayWasOn = false;
+};
+
+// Location Info, the cursor mode: left clicks select any map object (WowEditSetCursorMode). Not exclusive: it stays
+// on while the other tools are picked up and put down.
+class CLocationInfoTool : public CEditTool {
+    public:
+    using CEditTool::CEditTool;
+
+    bool IsUp() override;
+    void SetUp(bool up) override;
+    bool IsExclusive() override {
+        return false;
+    }
+
+    protected:
+    bool CanUse() override;
+    afx_msg void OnToolLocationInfo();
+    afx_msg void OnUpdateToolLocationInfo(CCmdUI* cmdUI);
+    DECLARE_MESSAGE_MAP()
 };
 
 // Flight Bounds: shows the tiles' flight bounds (WowEditSetFlightBounds) while it is up.

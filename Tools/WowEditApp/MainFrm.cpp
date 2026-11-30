@@ -53,7 +53,7 @@ static const WowEditToolButton s_mainButtons[] = {
 
 static const WowEditToolButton s_toolsButtons[] = {
     BUTTON(ID_TOOL_NONE, 20),
-    BUTTON(ID_PENDING_LOCATION_INFO, 22),
+    TOGGLE(ID_TOOL_LOCATION_INFO, 22),
     SEPARATOR,
     TOGGLE(ID_TOOL_BRUSH, 24),
     BUTTON(ID_PENDING_GRADE, 25),
