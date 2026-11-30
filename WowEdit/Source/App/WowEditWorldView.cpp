@@ -33,6 +33,7 @@
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WowEdit/Source/App/WowEditAreaEdits.h"
 #include "WowEdit/Source/App/WowEditMapSession.h"
+#include "WowEdit/Source/App/WowEditOverlays.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
 #include "WowEdit/Source/WowEdit.h"
@@ -494,6 +495,10 @@ static void RenderWorld(float elapsedSec) {
         GxuSortDrawList(GxuCat_1, GxuSort_B2F, *World::GetCamPos());
         GxuFlushDrawList(GxuCat_1, *World::GetCamPos());
         DayNight::RenderGlares();
+
+        if (const MapRec* map = s_map.GetMap()) {
+            WowEditDrawOverlays(camera->m_position, map->m_id);
+        }
 
         if (WowEditGetMarkers()) {
             C3Vector ground;

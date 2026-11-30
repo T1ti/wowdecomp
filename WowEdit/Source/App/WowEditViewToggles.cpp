@@ -13,6 +13,7 @@
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
+#include "WowEdit/Source/App/WowEditOverlays.h"
 #include "WowEdit/Source/WowEdit.h"
 #include "WowEdit/Source/WowEditTerrain.h"
 
@@ -262,6 +263,9 @@ static const WowEditViewToggle s_toggles[] = {
     { WOWEDITVIEW_DOODAD_WIREFRAME, "Doodads Wireframe", "Show all doodads in wireframe mode", GetDoodadWireframe, SetDoodadWireframe },
     { WOWEDITVIEW_ANIMATIONS, "Animations", "Show Animations", GetAnimations, SetAnimations },
     { WOWEDITVIEW_SPECULAR, "Specular", "Terrain specular highlights", GetSpecular, SetSpecular },
+    { WOWEDITVIEW_LAYER_COUNT, "Layer Count", "Show the number of textures painted on terrain", WowEditGetLayerCount, WowEditSetLayerCount },
+    { WOWEDITVIEW_DEATH_PLANE, "Death Plane", "View Death Plane", WowEditGetDeathPlane, WowEditSetDeathPlane },
+    { WOWEDITVIEW_TAXI_PATHS, "Taxi Paths", "Taxi paths", WowEditGetTaxiPaths, WowEditSetTaxiPaths },
 };
 
 const WowEditViewToggle* WowEditGetViewToggles(uint32_t* count) {
@@ -306,6 +310,9 @@ void WowEditMatchGameView() {
     SetSpecular(true);
     SetAnimations(true);
     SetDoodadWireframe(false);
+    WowEditSetLayerCount(false);
+    WowEditSetDeathPlane(false);
+    WowEditSetTaxiPaths(false);
     WowEditBrushSettings brush = WowEditTerrainGetBrush();
     brush.enabled = false;
     WowEditTerrainSetBrush(brush);

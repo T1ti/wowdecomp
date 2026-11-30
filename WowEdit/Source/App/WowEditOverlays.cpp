@@ -1,0 +1,466 @@
+#include "WowEdit/Source/App/WowEditOverlays.h"
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include "Engine/Source/Gxu/GxuDebugDraw.h"
+#include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Tempest/C44Matrix.h"
+#include "Engine/Source/Tempest/CImVector.h"
+#include "WoW/Source/DB/DBClient/DBClient.h"
+#include "WoW/Source/DB/Rec/TaxiPathNodeRec.h"
+#include "WoW/Source/DB/Rec/TaxiNodesRec.h"
+#include "Engine/Source/Tempest/C3Spline_CatmullRom.h"
+#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/MapArea.h"
+#include "WoW/Source/WorldClient/MapChunk.h"
+#include "WoW/Source/WorldClient/World.h"
+#include "WoW/Source/WorldClient/WorldConstants.h"
+
+// See WowEditOverlays.h.
+
+static bool s_layerCount;
+static bool s_deathPlane;
+static bool s_taxiPaths;
+
+void WowEditSetLayerCount(bool show) {
+    s_layerCount = show;
+}
+
+bool WowEditGetLayerCount() {
+    return s_layerCount;
+}
+
+void WowEditSetDeathPlane(bool show) {
+    s_deathPlane = show;
+}
+
+bool WowEditGetDeathPlane() {
+    return s_deathPlane;
+}
+
+void WowEditSetTaxiPaths(bool show) {
+    s_taxiPaths = show;
+}
+
+bool WowEditGetTaxiPaths() {
+    return s_taxiPaths;
+}
+
+static float DistanceSquared2D(const C3Vector& a, const C3Vector& b) {
+    const float dx = a.x - b.x;
+    const float dy = a.y - b.y;
+    return dx * dx + dy * dy;
+}
+
+static float DistanceSquared(const C3Vector& a, const C3Vector& b) {
+    const float dz = a.z - b.z;
+    return DistanceSquared2D(a, b) + dz * dz;
+}
+
+static C44Matrix SphereTransform(const C3Vector& position, float radius) {
+    C44Matrix transform;
+    transform.a0 = radius;
+    transform.b1 = radius;
+    transform.c2 = radius;
+    transform.d0 = position.x;
+    transform.d1 = position.y;
+    transform.d2 = position.z;
+    return transform;
+}
+
+// ---- Layer Count
+
+// The chunk's center: the outer vertex in the middle of its 9 x 9 grid (row 4, column 4 of the 17-wide layout).
+static const int32_t CHUNK_CENTER_VERTEX = 4 * 17 + 4;
+// Up to this far from the camera the count is a number, then a dot up to the second distance (yards).
+static const float LAYER_TEXT_DISTANCE = 200.0f;
+static const float LAYER_DOT_DISTANCE = 700.0f;
+static const float LAYER_TEXT_HEIGHT = 2.5f; // yards
+static const float LAYER_TEXT_LIFT = 1.5f; // yards above the ground
+static const float LAYER_DOT_RADIUS = 1.5f; // yards
+static const uint32_t MAX_LAYERS = 4;
+
+// By layer count (B, G, R, A): dark gray, green, light turquoise, dark blue, yellow.
+static const CImVector s_layerColors[MAX_LAYERS + 1] = {
+    CImVector(0x50, 0x50, 0x50, 0xD0),
+    CImVector(0x30, 0xC0, 0x30, 0xD0),
+    CImVector(0xC8, 0xC0, 0x30, 0xD0),
+    CImVector(0xB0, 0x30, 0x20, 0xD0),
+    CImVector(0x20, 0xE0, 0xE8, 0xD0),
+};
+
+static void DrawLayerCount(const C3Vector& camera) {
+    const float textDistance = LAYER_TEXT_DISTANCE * LAYER_TEXT_DISTANCE;
+    const float dotDistance = LAYER_DOT_DISTANCE * LAYER_DOT_DISTANCE;
+
+    for (CMapChunk* chunk = CMap::ToolChunkList().Head(); chunk; chunk = CMap::ToolChunkList().Next(chunk)) {
+        if (!chunk->header) {
+            continue;
+        }
+
+        C3Vector center;
+        chunk->GetVertexPosition(CHUNK_CENTER_VERTEX, &center);
+        const float distance = DistanceSquared(center, camera);
+
+        if (distance > dotDistance) {
+            continue;
+        }
+
+        const uint32_t layers = std::min<uint32_t>(chunk->header->nLayers, MAX_LAYERS);
+        const CImVector& color = s_layerColors[layers];
+
+        if (distance <= textDistance) {
+            char text[4];
+            snprintf(text, sizeof(text), "%u", layers);
+            GxuDebugDrawText3DSized(text, C3Vector(center.x, center.y, center.z + LAYER_TEXT_LIFT), LAYER_TEXT_HEIGHT, color);
+        } else {
+            const C3Vector position(center.x, center.y, center.z + LAYER_DOT_RADIUS);
+            GxuDebugDrawShape(GXUDEBUGSHAPE_SPHERE, SphereTransform(position, LAYER_DOT_RADIUS), color, GXUDEBUGSTYLE_SOLID);
+        }
+    }
+}
+
+// ---- Death Plane
+
+// The camera's floor where a tile has no flight bounds (CGCamera's default for World::GetFlightBoundsLower).
+static const float DEFAULT_DEATH_PLANE = -500.0f;
+static const CImVector DEATH_PLANE_FILL(0x30, 0x20, 0xD0, 0x50);
+static const CImVector DEATH_PLANE_EDGE(0x30, 0x20, 0xFF, 0xC0);
+
+// CMap::GetFlightBounds' 3 x 3 grid over a tile, from its top-left (maximum x and y) corner, and its 8 triangles.
+static const float s_flightVertices[9][2] = {
+    { 0.0f, 0.0f },
+    { 0.0f, -MD_AREA_POLY_SIZE * 0.5f },
+    { 0.0f, -MD_AREA_POLY_SIZE },
+    { -MD_AREA_POLY_SIZE * 0.5f, 0.0f },
+    { -MD_AREA_POLY_SIZE * 0.5f, -MD_AREA_POLY_SIZE * 0.5f },
+    { -MD_AREA_POLY_SIZE * 0.5f, -MD_AREA_POLY_SIZE },
+    { -MD_AREA_POLY_SIZE, 0.0f },
+    { -MD_AREA_POLY_SIZE, -MD_AREA_POLY_SIZE * 0.5f },
+    { -MD_AREA_POLY_SIZE, -MD_AREA_POLY_SIZE },
+};
+
+static const uint32_t s_flightTriangles[8][3] = {
+    { 3, 0, 4 },
+    { 0, 1, 4 },
+    { 1, 2, 4 },
+    { 2, 5, 4 },
+    { 5, 8, 4 },
+    { 8, 7, 4 },
+    { 7, 6, 4 },
+    { 6, 3, 4 },
+};
+
+// The lower plane's nine heights follow the upper plane's in the MFBO data.
+static const uint32_t FLIGHT_BOUNDS_LOWER = 9;
+
+// Debug triangles draw without culling, so one winding shows from above and from below. As one surface: where the
+// plane covers itself on screen (tiles at different heights) it blends once, not once per layer.
+static void DrawPlaneTriangle(const C3Vector& a, const C3Vector& b, const C3Vector& c) {
+    GxuDebugDrawTriangle(a, b, c, DEATH_PLANE_FILL, GXUDEBUGSTYLE_SURFACE);
+}
+
+static void DrawDeathPlaneTile(float maxX, float maxY, const int16_t* bounds) {
+    C3Vector corners[9];
+
+    for (uint32_t i = 0; i < 9; i++) {
+        const float z = bounds ? static_cast<float>(bounds[FLIGHT_BOUNDS_LOWER + i]) : DEFAULT_DEATH_PLANE;
+        corners[i] = C3Vector(maxX + s_flightVertices[i][0], maxY + s_flightVertices[i][1], z);
+    }
+
+    for (const auto& triangle : s_flightTriangles) {
+        DrawPlaneTriangle(corners[triangle[0]], corners[triangle[1]], corners[triangle[2]]);
+    }
+
+    // The tile's outline.
+    static const uint32_t s_outline[] = { 0, 1, 2, 5, 8, 7, 6, 3, 0 };
+
+    for (uint32_t i = 0; i + 1 < sizeof(s_outline) / sizeof(s_outline[0]); i++) {
+        GxuDebugDrawLine(corners[s_outline[i]], corners[s_outline[i + 1]], DEATH_PLANE_EDGE, GXUDEBUGSTYLE_SURFACE);
+    }
+}
+
+static void DrawDeathPlane(const C3Vector& camera) {
+    if (CMap::bDungeon) {
+        // No tiles in a dungeon: a square out to the far clip.
+        const float e = World::farClip;
+        const C3Vector a(camera.x - e, camera.y - e, DEFAULT_DEATH_PLANE);
+        const C3Vector b(camera.x + e, camera.y - e, DEFAULT_DEATH_PLANE);
+        const C3Vector c(camera.x + e, camera.y + e, DEFAULT_DEATH_PLANE);
+        const C3Vector d(camera.x - e, camera.y + e, DEFAULT_DEATH_PLANE);
+        DrawPlaneTriangle(a, b, c);
+        DrawPlaneTriangle(a, c, d);
+        return;
+    }
+
+    // Tile indices as CMap::GetFlightBounds takes them: the first area index from y, the second from x. Every tile
+    // with a part within the far clip of the camera (on the ground plane), as far as the terrain is drawn.
+    const float farClip = World::farClip;
+    const int32_t tileFromX = static_cast<int32_t>((HALF_WORLD_SIZE - camera.x) / MD_AREA_POLY_SIZE);
+    const int32_t tileFromY = static_cast<int32_t>((HALF_WORLD_SIZE - camera.y) / MD_AREA_POLY_SIZE);
+    const int32_t radius = static_cast<int32_t>(farClip / MD_AREA_POLY_SIZE) + 1;
+
+    for (int32_t ix = tileFromX - radius; ix <= tileFromX + radius; ix++) {
+        for (int32_t iy = tileFromY - radius; iy <= tileFromY + radius; iy++) {
+            if (ix < 0 || iy < 0 || ix >= MAP_AREAS_PER_AXIS || iy >= MAP_AREAS_PER_AXIS) {
+                continue;
+            }
+
+            const float maxX = HALF_WORLD_SIZE - ix * MD_AREA_POLY_SIZE;
+            const float maxY = HALF_WORLD_SIZE - iy * MD_AREA_POLY_SIZE;
+            const float nearestX = std::min(std::max(camera.x, maxX - MD_AREA_POLY_SIZE), maxX);
+            const float nearestY = std::min(std::max(camera.y, maxY - MD_AREA_POLY_SIZE), maxY);
+
+            if (DistanceSquared2D(C3Vector(nearestX, nearestY, 0.0f), camera) > farClip * farClip) {
+                continue;
+            }
+
+            // As World::GetFlightBoundsLower: a loaded tile's own lower plane, otherwise the camera's default.
+            const CMapArea* area = CMap::GetArea(iy, ix);
+            const int16_t* bounds = area && !area->asyncObject ? area->flyingBbox : nullptr;
+            DrawDeathPlaneTile(maxX, maxY, bounds);
+        }
+    }
+}
+
+// ---- Taxi Paths
+//
+// The curves are the client's own: TaxiPathNode.dbc's paths split into legs as the transports' path builder
+// (ShipPath::BuildLegs) splits them, in the table's order, starting a new leg on another map or after a teleport node,
+// and each leg's nodes in a C3Spline_CatmullRom as ShipPath::AddLeg sets them (C3Spline::SetPoints). The legs are
+// sampled by arc length, as the DebugTargetPath display samples a ship's path. Speed and acceleration only time a
+// transport along the curve (ShipPath::GetPosition), not its shape.
+//
+// ShipPath itself is not used: C3Spline_CatmullRom::ISetPoints asserts more than 3 points (its segment count is the
+// point count minus 3, unsigned), which the client's transport paths always have, but some taxi paths have legs of 1
+// to 3 nodes; those are drawn as straight lines between their nodes.
+
+static const float TAXI_SAMPLE_STEP = 4.0f; // yards between curve samples
+static const uint32_t TAXI_MAX_LEG_SAMPLES = 8192;
+// Each path node is a cone pointing to the path's next node (the last one, along the path from the node before it);
+// taxi nodes (TaxiNodes.dbc, the flight masters' points) are spheres. All drawn out to the far clip.
+static const float TAXI_NODE_CONE_RADIUS = 1.0f;
+static const float TAXI_NODE_CONE_LENGTH = 3.0f;
+static const float TAXI_STOP_CONE_RADIUS = 2.0f;
+static const float TAXI_STOP_CONE_LENGTH = 5.0f;
+static const float TAXI_NODE_SPHERE_RADIUS = 3.0f;
+static const CImVector TAXI_PATH_LINE(0x20, 0xE0, 0xFF, 0xFF); // yellow
+static const CImVector TAXI_PATH_CONE(0xF0, 0xE0, 0x30, 0x90); // translucent cyan
+static const CImVector TAXI_NODE_SPHERE(0xFF, 0x50, 0x20, 0xFF); // blue
+
+// The current map's path nodes ordered by path then node index, its taxi nodes, and its legs' curves as line strips
+// (s_taxiStripEnds: the end of each strip in s_taxiSamples); rebuilt when the map changes.
+static TSGrowableArray<const TaxiPathNodeRec*> s_taxiNodes;
+static TSGrowableArray<const TaxiNodesRec*> s_taxiStations;
+static TSGrowableArray<C3Vector> s_taxiSamples;
+static TSGrowableArray<uint32_t> s_taxiStripEnds;
+static int32_t s_taxiMap = -1;
+
+// The checks C3Spline_CatmullRom::ISetPoints asserts: more than 3 points, and no two equal neighbors inside.
+static bool IsValidCatmullRom(const C3Vector* points, uint32_t count) {
+    if (count <= 3) {
+        return false;
+    }
+
+    for (uint32_t i = 1; i + 2 < count; i++) {
+        if ((points[i + 1] - points[i]).SquaredMag() == 0.0f) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+static void SampleTaxiLeg(const C3Vector* points, uint32_t count) {
+    if (IsValidCatmullRom(points, count)) {
+        C3Spline_CatmullRom spline;
+        spline.SetPoints(points, count);
+
+        if (spline.cachedLength > 0.0f) {
+            float step = TAXI_SAMPLE_STEP / spline.cachedLength;
+
+            if (step < 1.0f / TAXI_MAX_LEG_SAMPLES) {
+                step = 1.0f / TAXI_MAX_LEG_SAMPLES;
+            }
+
+            for (float t = 0.0f; t < 1.0f; t += step) {
+                spline.Pos(t, *s_taxiSamples.New(), C3Spline::EVAL_ARCLENGTH);
+            }
+
+            spline.Pos(1.0f, *s_taxiSamples.New(), C3Spline::EVAL_ARCLENGTH);
+            *s_taxiStripEnds.New() = s_taxiSamples.m_count;
+            return;
+        }
+    }
+
+    for (uint32_t i = 0; i < count; i++) {
+        *s_taxiSamples.New() = points[i];
+    }
+
+    *s_taxiStripEnds.New() = s_taxiSamples.m_count;
+}
+
+static void BuildTaxiPaths(int32_t mapId) {
+    s_taxiMap = mapId;
+    s_taxiNodes.SetCount(0);
+    s_taxiStations.SetCount(0);
+    s_taxiSamples.SetCount(0);
+    s_taxiStripEnds.SetCount(0);
+
+    // Legs, as ShipPath::BuildLegs walks a path's records.
+    TSGrowableArray<C3Vector> leg;
+    int32_t legMap = -1;
+    int32_t legPath = -1;
+    bool teleport = false;
+
+    for (int32_t i = 0; i <= g_taxiPathNodeDB.GetNumRecords(); i++) {
+        const TaxiPathNodeRec* node = i < g_taxiPathNodeDB.GetNumRecords() ? &g_taxiPathNodeDB.m_records[i] : nullptr;
+
+        if (!node || node->m_pathID != legPath || node->m_continentID != legMap || teleport) {
+            if (leg.m_count && legMap == mapId) {
+                SampleTaxiLeg(leg.m_data, leg.m_count);
+            }
+
+            leg.SetCount(0);
+
+            if (!node) {
+                break;
+            }
+
+            legPath = node->m_pathID;
+            legMap = node->m_continentID;
+        }
+
+        *leg.New() = C3Vector(node->m_loc[0], node->m_loc[1], node->m_loc[2]);
+        teleport = (node->m_flags & TAXI_PATH_NODE_FLAG_TELEPORT) != 0;
+
+        if (node->m_continentID == mapId) {
+            *s_taxiNodes.New() = node;
+        }
+    }
+
+    std::sort(s_taxiNodes.m_data, s_taxiNodes.m_data + s_taxiNodes.m_count, [](const TaxiPathNodeRec* a, const TaxiPathNodeRec* b) {
+        return a->m_pathID != b->m_pathID ? a->m_pathID < b->m_pathID : a->m_nodeIndex < b->m_nodeIndex;
+    });
+
+    for (int32_t i = 0; i < g_taxiNodesDB.GetNumRecords(); i++) {
+        const TaxiNodesRec* station = &g_taxiNodesDB.m_records[i];
+
+        if (station->m_continentID == mapId) {
+            *s_taxiStations.New() = station;
+        }
+    }
+}
+
+// The cone shape (apex at z = +0.5, base at z = -0.5) turned so +z runs along direction, centered on position.
+static C44Matrix ConeTransform(const C3Vector& position, const C3Vector& direction, float radius, float length) {
+    C3Vector z = direction;
+    z.Normalize();
+    // Any axis across the direction; straight up unless the direction is close to vertical.
+    C3Vector across = fabsf(z.z) < 0.9f ? C3Vector(0.0f, 0.0f, 1.0f) : C3Vector(1.0f, 0.0f, 0.0f);
+    C3Vector x(across.y * z.z - across.z * z.y, across.z * z.x - across.x * z.z, across.x * z.y - across.y * z.x);
+    x.Normalize();
+    const C3Vector y(z.y * x.z - z.z * x.y, z.z * x.x - z.x * x.z, z.x * x.y - z.y * x.x);
+
+    C44Matrix transform;
+    transform.a0 = x.x * radius;
+    transform.a1 = x.y * radius;
+    transform.a2 = x.z * radius;
+    transform.b0 = y.x * radius;
+    transform.b1 = y.y * radius;
+    transform.b2 = y.z * radius;
+    transform.c0 = z.x * length;
+    transform.c1 = z.y * length;
+    transform.c2 = z.z * length;
+    transform.d0 = position.x;
+    transform.d1 = position.y;
+    transform.d2 = position.z;
+    return transform;
+}
+
+static C3Vector NodePosition(const TaxiPathNodeRec* node) {
+    return C3Vector(node->m_loc[0], node->m_loc[1], node->m_loc[2]);
+}
+
+static void DrawTaxiPaths(const C3Vector& camera, int32_t mapId) {
+    if (mapId != s_taxiMap) {
+        BuildTaxiPaths(mapId);
+    }
+
+    const float distance = World::farClip * World::farClip;
+
+    for (uint32_t i = 0; i < s_taxiNodes.m_count; i++) {
+        const TaxiPathNodeRec* node = s_taxiNodes.m_data[i];
+        const C3Vector position = NodePosition(node);
+
+        if (DistanceSquared(position, camera) > distance) {
+            continue;
+        }
+
+        const TaxiPathNodeRec* next = i + 1 < s_taxiNodes.m_count ? s_taxiNodes.m_data[i + 1] : nullptr;
+        const TaxiPathNodeRec* prev = i ? s_taxiNodes.m_data[i - 1] : nullptr;
+        C3Vector direction(0.0f, 0.0f, 0.0f);
+
+        if (next && next->m_pathID == node->m_pathID && !(node->m_flags & TAXI_PATH_NODE_FLAG_TELEPORT)) {
+            direction = NodePosition(next) - position;
+        } else if (prev && prev->m_pathID == node->m_pathID && !(prev->m_flags & TAXI_PATH_NODE_FLAG_TELEPORT)) {
+            direction = position - NodePosition(prev);
+        }
+
+        if (direction.x == 0.0f && direction.y == 0.0f && direction.z == 0.0f) {
+            continue;
+        }
+
+        const bool stop = (node->m_flags & TAXI_PATH_NODE_FLAG_STOP) != 0;
+        const C44Matrix cone = stop ? ConeTransform(position, direction, TAXI_STOP_CONE_RADIUS, TAXI_STOP_CONE_LENGTH)
+                                    : ConeTransform(position, direction, TAXI_NODE_CONE_RADIUS, TAXI_NODE_CONE_LENGTH);
+        GxuDebugDrawShape(GXUDEBUGSHAPE_CONE, cone, TAXI_PATH_CONE, GXUDEBUGSTYLE_SOLID);
+    }
+
+    for (uint32_t i = 0; i < s_taxiStations.m_count; i++) {
+        const TaxiNodesRec* station = s_taxiStations.m_data[i];
+        const C3Vector position(station->m_pos[0], station->m_pos[1], station->m_pos[2]);
+
+        if (DistanceSquared(position, camera) <= distance) {
+            GxuDebugDrawShape(GXUDEBUGSHAPE_SPHERE, SphereTransform(position, TAXI_NODE_SPHERE_RADIUS), TAXI_NODE_SPHERE, GXUDEBUGSTYLE_SOLID);
+        }
+    }
+
+    uint32_t begin = 0;
+
+    for (uint32_t s = 0; s < s_taxiStripEnds.m_count; s++) {
+        const uint32_t end = s_taxiStripEnds.m_data[s];
+
+        for (uint32_t i = begin + 1; i < end; i++) {
+            const C3Vector& a = s_taxiSamples.m_data[i - 1];
+            const C3Vector& b = s_taxiSamples.m_data[i];
+
+            if (DistanceSquared(a, camera) <= distance || DistanceSquared(b, camera) <= distance) {
+                GxuDebugDrawLine(a, b, TAXI_PATH_LINE);
+            }
+        }
+
+        begin = end;
+    }
+}
+
+// ----
+
+void WowEditDrawOverlays(const C3Vector& camera, int32_t mapId) {
+    if (s_layerCount) {
+        DrawLayerCount(camera);
+    }
+
+    if (s_deathPlane) {
+        DrawDeathPlane(camera);
+    }
+
+    if (s_taxiPaths) {
+        DrawTaxiPaths(camera, mapId);
+    }
+}
+
+#endif

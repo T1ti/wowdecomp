@@ -70,6 +70,10 @@ BEGIN
             MENUITEM "Terrain Spec&ular",           ID_VIEW_SPECULAR
             MENUITEM "D&oodads Wireframe",          ID_VIEW_DOODAD_WIREFRAME
             MENUITEM "A&nimations",                 ID_VIEW_ANIMATIONS
+            MENUITEM SEPARATOR
+            MENUITEM "&Layer Count",                ID_VIEW_LAYER_COUNT
+            MENUITEM "Death P&lane",                ID_VIEW_DEATH_PLANE
+            MENUITEM "Ta&xi Paths",                 ID_VIEW_TAXI_PATHS
         END
         POPUP "Time of Da&y"
         BEGIN
@@ -259,6 +263,9 @@ BEGIN
     ID_VIEW_DOODAD_WIREFRAME "Show all doodads in wireframe mode\nDoodads Wireframe"
     ID_VIEW_ANIMATIONS      "Show Animations\nAnimations"
     ID_VIEW_SPECULAR        "Turn terrain specular highlights on/off\nSpecular"
+    ID_VIEW_LAYER_COUNT     "Show the number of textures painted on terrain\nLayer Count"
+    ID_VIEW_DEATH_PLANE     "View Death Plane (the camera floor: the tile flight bounds, or -500)\nDeath Plane"
+    ID_VIEW_TAXI_PATHS      "Taxi paths (flight paths and transport routes)\nTaxi Paths"
     ID_TIME_DAWN            "Light the world as at 6:00\nDawn"
     ID_TIME_NOON            "Light the world as at 12:00\nNoon"
     ID_TIME_DUSK            "Light the world as at 19:00\nDusk"
@@ -302,12 +309,9 @@ BEGIN
     ID_PENDING_SOUND_POINTS     "Sound Points (not available yet)\nSound Points"
     ID_PENDING_LIGHTS           "Point/Spot Lights (not available yet)\nLights"
     ID_PENDING_LIQUIDS          "Use this tool to place bodies of liquids (water, lava). (not available yet)\nLiquids"
-    ID_PENDING_LAYER_COUNT      "Show the number of textures painted on terrain (not available yet)\nLayer Count"
     ID_PENDING_COMPASS          "Turn Compass display on/off (not available yet)\nCompass"
     ID_PENDING_SEA_LEVEL        "View Sea Level (not available yet)\nSea Level"
-    ID_PENDING_DEATH_PLANE      "View Death Plane (not available yet)\nDeath Plane"
     ID_PENDING_CREATURE_DISPLAY "Not identified yet, most likely the creatures on/off\nCreatures"
-    ID_PENDING_TAXI_PATHS       "Taxi paths (not available yet)\nTaxi Paths"
     ID_PENDING_IDLE             "Not identified yet (idle)\nIdle"
     ID_PENDING_PATHING          "View Pathing (not available yet)\nPathing"
     ID_PENDING_GOTO             "Go to a position on the map (not available yet)\nGo To Location"
