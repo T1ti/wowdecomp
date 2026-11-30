@@ -29,9 +29,10 @@
 //     dirty by hand, between its own RsPush and RsPop);
 //   - the factories' buffers are CGxPool/CGxBuf pairs made by CGxDevice::PoolCreate/BufCreate, like 4.1;
 //   - 4.1 colors shapes and textures in vertex/pixel shader pairs; 3.3.5 has no such shaders, so the shape drawer
-//     streams the factory's positions with a constant vertex color (GxPrimVertexPtr, color stride 0) and indexes them
-//     from the cached index buffer (CGxDevice::PrimIndexPtr). Each factory therefore also keeps a CPU copy of its
-//     vertices. Textures draw as a fixed-function textured quad;
+//     draws the factory's cached vertex buffer as positions only (GxPrimVertexPtr(buf, GxVBF_P)) with the color as
+//     the material's diffuse and lighting off, the device's ambient-only mode (as 3.3.5 colors its occlusion volumes,
+//     CWorldOcclusion), indexed from the cached index buffer (CGxDevice::PrimIndexPtr). Textures draw as a
+//     fixed-function textured quad;
 //   - text uses GxuFont string batches. Text and textures use a 0..1 screen space with its origin at the top left
 //     (4.1 GxuDebugTextureDrawer::Draw sets GxuXformCreateOrtho(0, 1, 1, 0, -1, 1)).
 // The editor shapes (DirectionalSphere, RotationRing, DirectionalDiamond) are ported with the others. No 4.1 code uses
@@ -134,8 +135,6 @@ class IGxuDebugShapeFactory {
     public:
     /* 0004 */ uint32_t m_vertexBuffer; // GxuBufferCache handle
     /* 0008 */ uint32_t m_indexBuffer; // GxuBufferCache handle
-    // Port: CPU copy of the vertices for GxPrimVertexPtr (see the file comment).
-    TSFixedArray<C3Vector> m_drawVertices;
 
     IGxuDebugShapeFactory();
     virtual ~IGxuDebugShapeFactory();

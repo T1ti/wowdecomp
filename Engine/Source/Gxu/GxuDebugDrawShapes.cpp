@@ -53,22 +53,19 @@ IGxuDebugShapeFactory::~IGxuDebugShapeFactory() {
 }
 
 // The 4.1 sequence: reuse a live buffer, else (re)create it under the same handle, lock it, write, unlock, mark it
-// filled. The CPU copy is refreshed alongside so the drawer always has positions.
+// filled.
 uint32_t IGxuDebugShapeFactory::CreateVertexBuffer() {
     if (s_debugShapeBufferCache.Exists(this->m_vertexBuffer)) {
         return this->m_vertexBuffer;
     }
 
     uint32_t count = this->GetNumVertices();
-    this->m_drawVertices.SetCount(count);
-    this->WriteVertices(this->m_drawVertices.m_data);
-
     this->m_vertexBuffer = s_debugShapeBufferCache.CreateBuffer(this->m_vertexBuffer, GxPoolTarget_Vertex, sizeof(C3Vector), count);
     CGxBuf* buf = s_debugShapeBufferCache.AcquireBuffer(this->m_vertexBuffer);
     char* data = g_theGxDevicePtr->BufLock(buf);
 
     if (data) {
-        memcpy(data, this->m_drawVertices.m_data, count * sizeof(C3Vector));
+        this->WriteVertices(reinterpret_cast<C3Vector*>(data));
     }
 
     g_theGxDevicePtr->BufUnlock(buf, 0);
@@ -650,10 +647,10 @@ void GxuDebugShapeDrawer::Draw(const TSGrowableArray<GxuDebugShapeObject>& objec
             continue;
         }
 
-        factory->CreateVertexBuffer();
+        uint32_t vertexHandle = factory->CreateVertexBuffer();
         uint32_t indexHandle = factory->CreateIndexBuffer();
 
-        if (!s_debugShapeBufferCache.Exists(indexHandle) || !factory->m_drawVertices.m_count) {
+        if (!s_debugShapeBufferCache.Exists(vertexHandle) || !s_debugShapeBufferCache.Exists(indexHandle)) {
             continue;
         }
 
@@ -671,9 +668,7 @@ void GxuDebugShapeDrawer::Draw(const TSGrowableArray<GxuDebugShapeObject>& objec
         world.d1 = center.y;
         world.d2 = center.z;
 
-        CImVector color = object.m_color;
-        GxFormatColor(color);
-
+        CGxBuf* vertexBuf = s_debugShapeBufferCache.AcquireBuffer(vertexHandle);
         CGxBuf* indexBuf = s_debugShapeBufferCache.AcquireBuffer(indexHandle);
         GxuDebugShapeRenderStateBlock* block = GetStateBlock(object.m_style);
         block->Apply();
@@ -682,10 +677,12 @@ void GxuDebugShapeDrawer::Draw(const TSGrowableArray<GxuDebugShapeObject>& objec
             g_theGxDevicePtr->RsSet(GxRs_DepthWrite, 1);
         }
 
+        // The color as the material's (the state blocks turn lighting off), inside the block's RsPush.
+        g_theGxDevicePtr->RsSet(GxRs_MatDiffuse, *reinterpret_cast<const int32_t*>(&object.m_color));
         g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
 
-        uint32_t numVertices = factory->m_drawVertices.m_count;
-        GxPrimVertexPtr(numVertices, factory->m_drawVertices.m_data, sizeof(C3Vector), nullptr, 0, &color, 0, nullptr, 0, nullptr, 0);
+        uint32_t numVertices = factory->GetNumVertices();
+        GxPrimVertexPtr(vertexBuf, GxVBF_P);
         g_theGxDevicePtr->PrimIndexPtr(indexBuf);
 
         CGxBatch batch;
@@ -708,6 +705,7 @@ void GxuDebugShapeDrawer::Draw(const TSGrowableArray<GxuDebugShapeObject>& objec
         GxXformPop(GxXform_World);
         block->Restore();
         s_debugShapeBufferCache.ReleaseBuffer(indexHandle);
+        s_debugShapeBufferCache.ReleaseBuffer(vertexHandle);
     }
 }
 
@@ -947,7 +945,6 @@ void GxuShutdownDebugShapeDrawer() {
     for (IGxuDebugShapeFactory* factory : factories) {
         factory->m_vertexBuffer = GxuBufferCache::INVALID_HANDLE;
         factory->m_indexBuffer = GxuBufferCache::INVALID_HANDLE;
-        factory->m_drawVertices.SetCount(0);
     }
 
     delete GxuDebugShapeDrawer::s_renderStateBlockSolid;
