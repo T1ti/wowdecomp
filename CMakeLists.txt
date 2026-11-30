@@ -71,6 +71,13 @@ if (WOWDECOMP_TOOL_FEATURES)
     add_compile_definitions(WOWDECOMP_TOOL_FEATURES=1)
 endif ()
 
+# The options are global compile definitions: in a tree with any of them ON, the game client (Wow, WowClient) is built
+# with the matching hooks too (inactive unless used, but compiled in). A client faithful to the release, with no tool
+# or debug code, comes from a build tree with them all OFF; build the editor in a tree of its own.
+if (WOWDECOMP_TOOL_FEATURES OR WOWDECOMP_DEBUG_FEATURES)
+    message(STATUS "wowdecomp: tool or debug features ON; this tree's game client is not the release one (use a tree with them OFF)")
+endif ()
+
 # Off by default: the debug assertions found in the 3.3.5.12213 Mac build (SErrDisplayError with
 # STORM_ERROR_ASSERTION). The 3.3.5a Windows release compiled them out; ON restores them (STORM_ASSERT).
 option(WOWDECOMP_ASSERTIONS "Build the debug assertions compiled out of the release client" OFF)

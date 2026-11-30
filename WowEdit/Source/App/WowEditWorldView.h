@@ -10,10 +10,11 @@
 // Gxu debug-draw queue on top.
 //
 // The screen layer owns the camera and supplies the shared world routines with the view inputs for the map.
-// Brush picking uses the camera-relative projection during the terrain pass.
+// Brush picking uses the camera-relative projection during the terrain pass. WowEditWorldView.cpp lists what the
+// game's world frame does each frame and what this frame does instead (the host contract).
 //
-// Camera: right mouse button held to look around; W/S forward and back, A/D sideways, E/Q up and down (arrow keys
-// too); Shift four times faster; the mouse wheel changes the speed. The console key opens the console as usual.
+// The input routing (WowEditInput.h), the camera's controls (WowEditCamera.h), picking (WowEditPick.h) and selection
+// (WowEditSelection.h) are modules of their own.
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
@@ -23,7 +24,7 @@ class C3Vector;
 class CMapChunk;
 class CWowEditAreaEdits;
 
-// The session owns the camera, screen layer and input handlers.
+// The session owns the camera and the screen layer, and sets up the input layer.
 void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits);
 void WowEditWorldShutdown();
 

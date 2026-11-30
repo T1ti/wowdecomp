@@ -3,32 +3,23 @@
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include <cmath>
-#include <cstring>
 #include "Engine/Source/ConsoleBase/IConsole.h"
 #include "Engine/Source/Gxu/GxuDebugDraw.h"
 #include "Engine/Source/Model2/M2Data.h"
 #include "Engine/Source/Model2/M2Model.h"
-#include "Engine/Source/Model2/M2Scene.h"
 #include "Engine/Source/Model2/M2Shared.h"
-#include "Engine/Source/Services/Camera.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Storm/H/stpl.h"
-#include "Engine/Source/Tempest/C44Matrix.h"
-#include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "WoW/Source/WorldClient/Map.h"
-#include "WoW/Source/WorldClient/MapBaseObj.h"
 #include "WoW/Source/WorldClient/MapDoodadDef.h"
-#include "WoW/Source/WorldClient/MapLoad.h"
 #include "WoW/Source/WorldClient/MapObj.h"
 #include "WoW/Source/WorldClient/MapObjDef.h"
-#include "WoW/Source/WorldClient/Types.h"
-#include "WoW/Source/WorldClient/World.h"
+#include "WowEdit/Source/App/WowEditLocationInfo.h"
+#include "WowEdit/Source/App/WowEditPick.h"
 
 // See WowEditSelection.h.
 
-// What a pick hits: the WMOs' render faces and the M2s' render batches (as the game's mouse hit test,
-// WORLD_QUERY_RENDER_HIT_TEST_MASK) of the selectable kinds, and the terrain, which always hides what is behind it.
 static const CImVector SELECTION_BOX_COLOR(0xFF, 0xFF, 0xFF, 0xFF); // white
 // The local axes, translucent (B, G, R, A): x red, y green, z blue, from the base, each this much longer than the box
 // along it.
@@ -38,16 +29,7 @@ static const CImVector SELECTION_AXIS_COLORS[3] = {
     CImVector(0xFF, 0x60, 0x30, 0xA0),
 };
 static const float SELECTION_AXIS_OVERHANG = 5.0f; // yards, over the box's length
-
-// One selected object. A copy of what it shows, not the map object, which the client frees when its tile streams out.
-struct SelectionEntry {
-    WOWEDITSELECTKIND kind;
-    int32_t mapId;
-    char name[260];
-    C3Vector boxMin; // in the placement's space
-    C3Vector boxMax;
-    C44Matrix transform; // placement to world (row vectors)
-};
+static const uint32_t MAX_PROVIDERS = 8;
 
 struct PendingSelect {
     float x;
@@ -55,10 +37,124 @@ struct PendingSelect {
     bool additive;
 };
 
-static TSGrowableArray<SelectionEntry> s_selection;
+static TSGrowableArray<WowEditSelectEntry> s_selection;
 static TSGrowableArray<PendingSelect> s_pendingSelects;
+static const WowEditSelectProvider* s_providers[MAX_PROVIDERS];
+static uint32_t s_providerCount;
 static bool s_cursorMode;
 static uint32_t s_toolSelectKinds;
+
+// ---- The map objects' provider
+
+// A WMO placement: the WMO's own box (MOHD) in the placement's matrix, keyed by its MODF unique ID.
+static void DescribeMapObjDef(const CMapObjDef& def, WowEditSelectEntry& entry) {
+    entry.kind = WOWEDITSELECT_WMO;
+    entry.id = def.m_hashval;
+    entry.parentKey = 0;
+    SStrCopy(entry.name, def.mapObj->wmoName, sizeof(entry.name));
+    entry.boxMin = def.mapObj->bbox.b;
+    entry.boxMax = def.mapObj->bbox.t;
+    entry.transform = def.mat;
+}
+
+// An M2 doodad: the model's bounds in the doodad's matrix, keyed as the client's doodadDefHash keys it (an ADT's by its
+// MDDF unique ID, a WMO's by its index and its WMO's MODF unique ID plus one).
+static bool DescribeDoodadDef(const CMapDoodadDef& doodad, WowEditSelectEntry& entry) {
+    const CM2Model* model = doodad.model;
+
+    if (!model || !model->m_shared || !model->m_shared->m_data) {
+        return false;
+    }
+
+    entry.kind = WOWEDITSELECT_M2;
+    entry.id = doodad.m_hashval;
+    entry.parentKey = doodad.m_key.m_key;
+    SStrCopy(entry.name, model->m_shared->m_fileName, sizeof(entry.name));
+    entry.boxMin = model->m_shared->m_data->bounds.m_extent.b;
+    entry.boxMax = model->m_shared->m_data->bounds.m_extent.t;
+    entry.transform = doodad.mat;
+    return true;
+}
+
+static bool PickMapObject(const C3Vector& start, const C3Vector& end, uint32_t kinds, float* distance, WowEditSelectEntry& entry) {
+    WowEditMapObjectHit hit;
+
+    if (!WowEditPickMapObject(start, end, (kinds & WOWEDITSELECT_WMO) != 0, (kinds & WOWEDITSELECT_M2) != 0, distance, hit)) {
+        return false;
+    }
+
+    if (hit.doodad) {
+        return DescribeDoodadDef(*static_cast<CMapDoodadDef*>(hit.doodad), entry);
+    }
+
+    if (!hit.mapObjDef->mapObj) {
+        return false;
+    }
+
+    DescribeMapObjDef(*hit.mapObjDef, entry);
+    return true;
+}
+
+// The loaded object with the entry's ID, if it is still the same file.
+static bool RefreshMapObject(WowEditSelectEntry& entry) {
+    WowEditSelectEntry live;
+
+    if (entry.kind == WOWEDITSELECT_WMO) {
+        const CMapObjDef* def = CMap::mapObjDefHash.Ptr(entry.id, CMap::s_mapObjDefHashKey);
+
+        if (!def || !def->mapObj) {
+            return false;
+        }
+
+        DescribeMapObjDef(*def, live);
+    } else {
+        const CMapDoodadDef* doodad = CMap::ToolFindDoodadDef(entry.id, entry.parentKey);
+
+        if (!doodad || !DescribeDoodadDef(*doodad, live)) {
+            return false;
+        }
+    }
+
+    if (SStrCmpI(live.name, entry.name, sizeof(entry.name))) {
+        return false;
+    }
+
+    live.mapId = entry.mapId;
+    entry = live;
+    return true;
+}
+
+static const WowEditSelectProvider s_mapObjectProvider = { WOWEDITSELECT_MAP_OBJECTS, PickMapObject, RefreshMapObject };
+
+// ---- Providers and modes
+
+void WowEditRegisterSelectProvider(const WowEditSelectProvider* provider) {
+    STORM_ASSERT(s_providerCount < MAX_PROVIDERS);
+
+    for (uint32_t i = 0; i < s_providerCount; i++) {
+        if (s_providers[i] == provider) {
+            return;
+        }
+    }
+
+    s_providers[s_providerCount++] = provider;
+}
+
+static void RegisterBuiltInProviders() {
+    if (!s_providerCount) {
+        WowEditRegisterSelectProvider(&s_mapObjectProvider);
+    }
+}
+
+static const WowEditSelectProvider* ProviderFor(WOWEDITSELECTKIND kind) {
+    for (uint32_t i = 0; i < s_providerCount; i++) {
+        if (s_providers[i]->kinds & kind) {
+            return s_providers[i];
+        }
+    }
+
+    return nullptr;
+}
 
 uint32_t WowEditGetSelectKinds() {
     return (s_cursorMode ? WOWEDITSELECT_MAP_OBJECTS : 0) | s_toolSelectKinds;
@@ -86,6 +182,10 @@ static void DropUnselectable() {
 void WowEditSetCursorMode(bool on) {
     s_cursorMode = on;
     DropUnselectable();
+
+    if (!on) {
+        WowEditLocationInfoClear();
+    }
 }
 
 bool WowEditGetCursorMode() {
@@ -96,6 +196,8 @@ void WowEditSetToolSelectKinds(uint32_t kinds) {
     s_toolSelectKinds = kinds;
     DropUnselectable();
 }
+
+// ---- Clicks
 
 void WowEditQueueSelect(float x, float y, bool additive) {
     if (WowEditGetSelectKinds() && x >= 0.0f && x <= 1.0f && y >= 0.0f && y <= 1.0f) {
@@ -118,6 +220,10 @@ uint32_t WowEditGetSelectionCount() {
     return s_selection.Count();
 }
 
+const WowEditSelectEntry* WowEditGetSelection(uint32_t index) {
+    return index < s_selection.Count() ? &s_selection.m_data[index] : nullptr;
+}
+
 static const char* FileName(const char* path) {
     const char* name = path;
 
@@ -130,106 +236,47 @@ static const char* FileName(const char* path) {
     return name;
 }
 
-// A WMO placement: the WMO's own box (MOHD) in the placement's matrix.
-static bool DescribeMapObjDef(const CMapObjDef* def, int32_t mapId, SelectionEntry& entry) {
-    if (!def || !def->mapObj) {
-        return false;
-    }
-
-    entry.kind = WOWEDITSELECT_WMO;
-    entry.mapId = mapId;
-    SStrCopy(entry.name, def->mapObj->wmoName, sizeof(entry.name));
-    entry.boxMin = def->mapObj->bbox.b;
-    entry.boxMax = def->mapObj->bbox.t;
-    entry.transform = def->mat;
-    return true;
+static bool SameObject(const WowEditSelectEntry& a, const WowEditSelectEntry& b) {
+    return a.kind == b.kind && a.mapId == b.mapId && a.id == b.id && a.parentKey == b.parentKey;
 }
 
-// An M2 hit's owner: a doodad (the model's bounds in the doodad's matrix), or another static entity (its world box).
-static bool DescribeEntity(CMapBaseObj* owner, int32_t mapId, SelectionEntry& entry) {
-    if (!owner || !(owner->GetType() & (CMapBaseObj::Type_DoodadDef | CMapBaseObj::Type_Entity))) {
-        return false;
-    }
-
-    CMapStaticEntity* entity = static_cast<CMapStaticEntity*>(owner);
-    CM2Model* model = entity->model;
-    const M2Data* data = model && model->m_shared ? model->m_shared->m_data : nullptr;
-
-    entry.kind = WOWEDITSELECT_M2;
-    entry.mapId = mapId;
-    SStrCopy(entry.name, model && model->m_shared ? model->m_shared->m_fileName : "?", sizeof(entry.name));
-
-    if ((owner->GetType() & CMapBaseObj::Type_DoodadDef) && data) {
-        const CMapDoodadDef* doodad = static_cast<CMapDoodadDef*>(entity);
-        entry.boxMin = data->bounds.m_extent.b;
-        entry.boxMax = data->bounds.m_extent.t;
-        entry.transform = doodad->mat;
-    } else {
-        entry.boxMin = entity->bbox.b;
-        entry.boxMax = entity->bbox.t;
-        entry.transform = C44Matrix();
-    }
-
-    return true;
-}
-
-// The same object: same kind, file and placement (the copies hold no pointer to compare).
-static bool SameObject(const SelectionEntry& a, const SelectionEntry& b) {
-    return a.kind == b.kind && a.mapId == b.mapId && !SStrCmpI(a.name, b.name, sizeof(a.name)) && !memcmp(&a.transform, &b.transform, sizeof(a.transform));
-}
-
-// CMap::Intersect's passes, keeping the object that was hit. The terrain pass only reports hits nearer than the
-// object's, so terrain in front of it wins; it also tests the doodads of the chunks it crosses.
-static bool PickObject(const PendingSelect& pick, const C3Vector& cameraPosition, int32_t mapId, SelectionEntry& entry) {
+// Each provider of a selectable kind is asked for a hit nearer than the nearest so far, starting from the terrain's:
+// the nearest wins, and nothing behind the terrain does.
+static bool Pick(const C3Vector& start, const C3Vector& end, int32_t mapId, WowEditSelectEntry& entry) {
     const uint32_t kinds = WowEditGetSelectKinds();
+    float distance = WowEditPickTerrain(start, end);
+    bool hit = false;
 
-    if (!(kinds & WOWEDITSELECT_MAP_OBJECTS)) {
-        return false;
-    }
+    for (uint32_t i = 0; i < s_providerCount; i++) {
+        const WowEditSelectProvider* provider = s_providers[i];
+        WowEditSelectEntry candidate;
 
-    const uint32_t m2Flags = (kinds & WOWEDITSELECT_M2) ? WORLD_QUERY_M2_RENDER : 0;
-    const uint32_t objectFlags = m2Flags | ((kinds & WOWEDITSELECT_WMO) ? WORLD_QUERY_WMO_RENDER : 0);
-
-    C3Vector start;
-    C3Vector end;
-    CameraGetLineSegment(pick.x, pick.y, &start, &end);
-    start += cameraPosition;
-    end += cameraPosition;
-
-    CMap::s_queryTag++;
-    float distance = 1.0f;
-    CMapBaseObj* hitEntity = nullptr;
-    CMapObjDef* hitMapObjDef = nullptr;
-
-    World::s_m2Scene->m_lastHit.m_model = nullptr;
-    CMapObj* mapObj = nullptr;
-    CMapObjDef* mapObjDef = nullptr;
-    CMapObjDefGroup* mapObjDefGroup = nullptr;
-
-    if (CMap::VectorIntersect(&start, &end, objectFlags, MAPOBJ_FLAG_NO_HITTEST, &distance, nullptr, &mapObj, &mapObjDef, &mapObjDefGroup)) {
-        if (World::s_m2Scene->m_lastHit.m_model) {
-            hitEntity = static_cast<CMapBaseObj*>(World::s_m2Scene->m_lastHitOwner);
-        } else {
-            hitMapObjDef = mapObjDef;
+        if ((provider->kinds & kinds) && provider->pick(start, end, provider->kinds & kinds, &distance, candidate)) {
+            entry = candidate;
+            hit = true;
         }
     }
 
-    World::s_m2Scene->m_lastHit.m_model = nullptr;
-
-    if (CMap::VectorIntersectTerrain(&start, &end, &distance, m2Flags | WORLD_QUERY_TERRAIN, nullptr)) {
-        // Something nearer: a doodad on the terrain's chunks, or the terrain itself.
-        hitMapObjDef = nullptr;
-        hitEntity = World::s_m2Scene->m_lastHit.m_model ? static_cast<CMapBaseObj*>(World::s_m2Scene->m_lastHitOwner) : nullptr;
-    }
-
-    return hitEntity ? DescribeEntity(hitEntity, mapId, entry) : DescribeMapObjDef(hitMapObjDef, mapId, entry);
+    entry.mapId = mapId;
+    return hit;
 }
 
 // A plain click replaces the selection with what it hits (nothing on terrain or sky); an additive one toggles what
 // it hits in and out of the selection, and leaves it as it is on terrain or sky.
 static void ApplySelect(const PendingSelect& pick, const C3Vector& cameraPosition, int32_t mapId) {
-    SelectionEntry entry;
-    const bool hit = PickObject(pick, cameraPosition, mapId, entry);
+    C3Vector start;
+    C3Vector end;
+
+    if (!WowEditPickRay(pick.x, pick.y, cameraPosition, start, end)) {
+        return;
+    }
+
+    if (s_cursorMode) {
+        WowEditLocationInfoReport(start, end);
+    }
+
+    WowEditSelectEntry entry;
+    const bool hit = Pick(start, end, mapId, entry);
 
     if (!pick.additive) {
         const bool had = s_selection.Count() != 0;
@@ -237,7 +284,7 @@ static void ApplySelect(const PendingSelect& pick, const C3Vector& cameraPositio
 
         if (hit) {
             *s_selection.New() = entry;
-            ConsolePrintf("WowEdit: selected %s", FileName(entry.name));
+            ConsolePrintf("WowEdit: selected %s (unique ID %u)", FileName(entry.name), entry.id);
         } else if (had) {
             ConsolePrintf("WowEdit: selection cleared");
         }
@@ -262,6 +309,8 @@ static void ApplySelect(const PendingSelect& pick, const C3Vector& cameraPositio
 }
 
 void WowEditApplySelect(const C3Vector& cameraPosition, int32_t mapId) {
+    RegisterBuiltInProviders();
+
     for (uint32_t i = 0; i < s_pendingSelects.Count(); i++) {
         ApplySelect(s_pendingSelects.m_data[i], cameraPosition, mapId);
     }
@@ -269,10 +318,11 @@ void WowEditApplySelect(const C3Vector& cameraPosition, int32_t mapId) {
     s_pendingSelects.SetCount(0);
 }
 
-// The box, depth tested like the world around it, and the local axes from the base
-// (the bottom face's center), each along its placement axis (the matrix rows) only, as long as the box along it plus
-// the overhang: z goes up.
-static void DrawEntry(const SelectionEntry& entry) {
+// ---- Drawing
+
+// The box, depth tested like the world around it, and the local axes from the base (the bottom face's center), each
+// along its placement axis (the matrix rows) only, as long as the box along it plus the overhang: z goes up.
+static void DrawEntry(const WowEditSelectEntry& entry) {
     GxuDebugDrawBoxLines(entry.boxMin, entry.boxMax, entry.transform, SELECTION_BOX_COLOR, GXUDEBUGSTYLE_SOLID);
 
     const C3Vector localBase((entry.boxMin.x + entry.boxMax.x) * 0.5f, (entry.boxMin.y + entry.boxMax.y) * 0.5f, entry.boxMin.z);
@@ -297,9 +347,17 @@ static void DrawEntry(const SelectionEntry& entry) {
 
 void WowEditDrawSelection(int32_t mapId) {
     for (uint32_t i = 0; i < s_selection.Count(); i++) {
-        if (s_selection.m_data[i].mapId == mapId) {
-            DrawEntry(s_selection.m_data[i]);
+        WowEditSelectEntry& entry = s_selection.m_data[i];
+
+        if (entry.mapId != mapId) {
+            continue;
         }
+
+        if (const WowEditSelectProvider* provider = ProviderFor(entry.kind)) {
+            provider->refresh(entry);
+        }
+
+        DrawEntry(entry);
     }
 }
 

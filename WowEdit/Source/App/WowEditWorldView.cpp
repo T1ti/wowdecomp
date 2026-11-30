@@ -7,6 +7,7 @@
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/ConsoleBase/IConsole.h"
 #include "Engine/Source/Event/Event.h"
+#include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Gxu/GxuDebugDraw.h"
@@ -22,6 +23,7 @@
 #include "WoW/Source/DB/Rec/MapRec.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
 #include "WoW/Source/UIUtil/CSimpleCamera.h"
+#include "WoW/Source/WorldClient/Barrier.h"
 #include "WoW/Source/WorldClient/DayNight.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
 #include "WoW/Source/WorldClient/Map.h"
@@ -32,6 +34,9 @@
 #include "WoW/Source/WorldClient/WorldConstants.h"
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WowEdit/Source/App/WowEditAreaEdits.h"
+#include "WowEdit/Source/App/WowEditCamera.h"
+#include "WowEdit/Source/App/WowEditInput.h"
+#include "WowEdit/Source/App/WowEditLocationInfo.h"
 #include "WowEdit/Source/App/WowEditMapSession.h"
 #include "WowEdit/Source/App/WowEditOverlays.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
@@ -39,263 +44,57 @@
 #include "WowEdit/Source/App/WowEditViewToggles.h"
 #include "WowEdit/Source/WowEdit.h"
 
+#ifdef WOWDECOMP_DEBUG_FEATURES
+#include "WoW/Source/DebugFeatures.h"
+#endif
+
 // See WowEditWorldView.h.
+//
+// The host contract: what CGWorldFrame::OnWorldUpdate / OnWorldRender do each frame for the world, and what the
+// editor's frame does instead. The client's shared world code expects its host to do these, in this order.
+//
+//   CGWorldFrame::OnWorldUpdate                          WowEdit (UpdateWorld)
+//   CBarrier::SetViewerPos (the active mover)            the camera's position (no mover)
+//   CWorldScene::SetCameraTarget (the camera target)     no target: camTransportView, the M2 hit test's view
+//   CGCamera set-up, projection and view                 the free camera (WowEditCamera.h), the same clip ranges
+//   UpdateDayNight (the server's time)                   the editor's time of day, the camera as light reference
+//   World::SetObjectCollisionCallback                    skipped: no game objects
+//   CWorld::Update (the player's position)               the camera's position, with the editor's view inputs
+//   SI2::SetListenerAttributes (the camera)              the same
+//
+//   CGWorldFrame::OnWorldRender                          WowEdit (RenderWorld)
+//   UpdateScreenEffectParams, FFX::Start / Finish        skipped: the full-screen glow and effects
+//   CM2Model::SetDebugWorldCollision (debug builds)      the same
+//   CWorld::Render                                       CWorldScene::Render: not CheckAndSendBotDetected, which
+//                                                        reports to the server
+//   RenderFootprints, units, name plates, spells         skipped: no game objects
+//   the M2 passes, detail doodads, liquids, weather,     the same, in the same order
+//   barriers, particulates, glares
+//   WorldDebugRenderLate (debug builds)                  the same (it draws the portal planes CMapObj defers)
+//   RenderCollisionInfo (debug builds)                   skipped: the player's collision
+//   GxuDebugDrawRender                                   the same, after the editor overlays
+//
+// The input (WowEditInput.h) and the camera's controls (WowEditCamera.h) are modules of their own; the editor's
+// overlays (WowEditOverlays.h, WowEditSelection.h, WowEditLocationInfo.h) are queued on the Gxu debug draw here.
 
 static WorldEditView s_view;
-static bool s_hasFocus = true;
 static HLAYER s_layer;
 static CWowEditMapSession s_map;
 static CWowEditAreaEdits* s_areaEdits;
 static int32_t s_timeOfDay = 12 * 60;
-
-// Camera state: yaw around Z from +X (north), pitch up from the horizon, in radians.
-static float s_yaw;
-static float s_pitch;
-static float s_speed = 30.0f; // yards per second
-static bool s_looking;
-static float s_lookX; // the cursor at the last look step (NDC)
-static float s_lookY;
-// Movement keys for an AZERTY keyboard (the keys arrive as the layout names them, not by position).
-static bool s_azerty;
 // Drop the camera onto the ground once the terrain under it has loaded (a map opened without a position).
 static bool s_dropToGround;
-
-// Movement keys held.
-enum MOVE_KEY {
-    MOVE_FORWARD,
-    MOVE_BACK,
-    MOVE_LEFT,
-    MOVE_RIGHT,
-    MOVE_UP,
-    MOVE_DOWN,
-    MOVE_FAST,
-    NUM_MOVE_KEYS,
-};
-
-static bool s_moveKeys[NUM_MOVE_KEYS];
 
 // Northshire Abbey, the default start on map 0.
 static const C3Vector NORTHSHIRE(-8949.95f, -132.49f, 103.53f);
 static const float NORTHSHIRE_YAW = 0.0f;
-static const float MAX_PITCH = 1.55f;
 static const float DROP_HEIGHT = 40.0f; // yards above the ground after a drop
 
 static CSimpleCamera* Camera() {
     return s_view.m_camera;
 }
 
-static C3Vector ForwardVector() {
-    float c = cosf(s_pitch);
-    return C3Vector(c * cosf(s_yaw), c * sinf(s_yaw), sinf(s_pitch));
-}
-
-static void ApplyFacing() {
-    CSimpleCamera* camera = Camera();
-
-    if (camera) {
-        camera->SetFacing(ForwardVector(), C3Vector(0.0f, 0.0f, 1.0f));
-    }
-}
-
-// ---- Input
-
-// QWERTY: W A S D to move, E up, Q down. AZERTY, the same places: Z Q S D to move, E up, A down.
-static int32_t MoveKeyFor(KEY key) {
-    if (s_azerty) {
-        switch (key) {
-            case KEY_Z:
-                return MOVE_FORWARD;
-            case KEY_Q:
-                return MOVE_LEFT;
-            case KEY_A:
-                return MOVE_DOWN;
-            case KEY_W:
-                return -1;
-            default:
-                break;
-        }
-    }
-
-    switch (key) {
-        case KEY_W:
-        case KEY_UP:
-            return MOVE_FORWARD;
-        case KEY_S:
-        case KEY_DOWN:
-            return MOVE_BACK;
-        case KEY_A:
-        case KEY_LEFT:
-            return MOVE_LEFT;
-        case KEY_D:
-        case KEY_RIGHT:
-            return MOVE_RIGHT;
-        case KEY_E:
-            return MOVE_UP;
-        case KEY_Q:
-            return MOVE_DOWN;
-        case KEY_LSHIFT:
-        case KEY_RSHIFT:
-            return MOVE_FAST;
-        default:
-            return -1;
-    }
-}
-
-static int32_t OnKeyDown(const void* data, void* param) {
-    int32_t move = MoveKeyFor(static_cast<const EVENT_DATA_KEY*>(data)->key);
-
-    if (move >= 0) {
-        s_moveKeys[move] = true;
-        return 0;
-    }
-
-    return 1;
-}
-
-static int32_t OnKeyUp(const void* data, void* param) {
-    int32_t move = MoveKeyFor(static_cast<const EVENT_DATA_KEY*>(data)->key);
-
-    if (move >= 0) {
-        s_moveKeys[move] = false;
-        return 0;
-    }
-
-    return 1;
-}
-
-static void StopLooking() {
-    s_looking = false;
-}
-
-// Losing the focus (a control bar, another program) loses the key-up events too.
-static int32_t OnFocus(const void* data, void* param) {
-    s_hasFocus = static_cast<const EVENT_DATA_FOCUS*>(data)->focus != 0;
-    if (!s_hasFocus) {
-        s_areaEdits->CancelPicks();
-        WowEditCancelSelect();
-        for (bool& held : s_moveKeys) {
-            held = false;
-        }
-
-        StopLooking();
-    }
-
-    return 1;
-}
-
-static int32_t OnMouseDown(const void* data, void* param) {
-    const EVENT_DATA_MOUSE* mouse = static_cast<const EVENT_DATA_MOUSE*>(data);
-
-    // A left click selects what the editor's modes make selectable (WowEditGetSelectKinds), and goes on to the tool
-    // that is up: the cursor mode works alongside the other tools.
-    bool handled = false;
-
-    if (mouse->button == MOUSE_BUTTON_LEFT && s_hasFocus && !s_looking && s_map.GetMap() && WowEditGetSelectKinds()) {
-        WowEditQueueSelect(mouse->x, mouse->y, (mouse->metaKeyState & META_KEY_SHIFT) != 0);
-        handled = true;
-    }
-
-    if (mouse->button == MOUSE_BUTTON_LEFT && s_hasFocus && !s_looking && s_areaEdits->IsPainting()) {
-        s_areaEdits->QueuePick(mouse->x, mouse->y, (mouse->metaKeyState & META_KEY_CONTROL) != 0);
-        return 0;
-    }
-
-    if (handled) {
-        return 0;
-    }
-
-    if (mouse->button == MOUSE_BUTTON_RIGHT) {
-        s_areaEdits->CancelPicks();
-        WowEditCancelSelect();
-        // The cursor stays free (not the engine's relative mouse mode, which holds it in place): the view turns by
-        // the cursor's moves, and the brush stays under the cursor.
-        s_looking = true;
-        s_lookX = mouse->x;
-        s_lookY = mouse->y;
-        return 0;
-    }
-
-    return 1;
-}
-
-static int32_t OnMouseUp(const void* data, void* param) {
-    const EVENT_DATA_MOUSE* mouse = static_cast<const EVENT_DATA_MOUSE*>(data);
-
-    if (mouse->button == MOUSE_BUTTON_RIGHT) {
-        StopLooking();
-        return 0;
-    }
-
-    return 1;
-}
-
-// The view turns at the cursor's pace: by the angle the cursor's move spans at the middle of the view (the mouse
-// positions are NDC, 0 to 1 across the view, y up), whatever the window size.
-static int32_t OnMouseMove(const void* data, void* param) {
-    if (!s_looking) {
-        return 1;
-    }
-
-    const EVENT_DATA_MOUSE* mouse = static_cast<const EVENT_DATA_MOUSE*>(data);
-    const CSimpleCamera* camera = Camera();
-    const float viewHeight = 2.0f * tanf(camera->FOV() * 0.3f);
-    s_yaw -= (mouse->x - s_lookX) * viewHeight * camera->m_aspect;
-    s_pitch += (mouse->y - s_lookY) * viewHeight;
-    s_lookX = mouse->x;
-    s_lookY = mouse->y;
-    s_pitch = s_pitch > MAX_PITCH ? MAX_PITCH : (s_pitch < -MAX_PITCH ? -MAX_PITCH : s_pitch);
-    ApplyFacing();
-    return 0;
-}
-
-static int32_t OnMouseWheel(const void* data, void* param) {
-    const EVENT_DATA_MOUSE* mouse = static_cast<const EVENT_DATA_MOUSE*>(data);
-    s_speed *= mouse->wheelDistance > 0 ? 1.25f : 0.8f;
-    s_speed = s_speed < 2.0f ? 2.0f : (s_speed > 2000.0f ? 2000.0f : s_speed);
-    ConsolePrintf("WowEdit: camera speed %.0f yards per second", s_speed);
-    return 0;
-}
-
 // ---- Update and render
-
-static void MoveCamera(float elapsedSec) {
-    CSimpleCamera* camera = Camera();
-
-    if (!camera) {
-        return;
-    }
-
-    C3Vector forward = ForwardVector();
-    C3Vector right(sinf(s_yaw), -cosf(s_yaw), 0.0f);
-    C3Vector move(0.0f, 0.0f, 0.0f);
-
-    if (s_moveKeys[MOVE_FORWARD]) {
-        move += forward;
-    }
-
-    if (s_moveKeys[MOVE_BACK]) {
-        move -= forward;
-    }
-
-    if (s_moveKeys[MOVE_RIGHT]) {
-        move += right;
-    }
-
-    if (s_moveKeys[MOVE_LEFT]) {
-        move -= right;
-    }
-
-    if (s_moveKeys[MOVE_UP]) {
-        move.z += 1.0f;
-    }
-
-    if (s_moveKeys[MOVE_DOWN]) {
-        move.z -= 1.0f;
-    }
-
-    float step = s_speed * elapsedSec * (s_moveKeys[MOVE_FAST] ? 4.0f : 1.0f);
-    camera->m_position += move * step;
-}
 
 static bool FindGroundBelow(const C3Vector& position, C3Vector& hit) {
     C3Vector start(position.x, position.y, 5000.0f);
@@ -346,7 +145,7 @@ static void UpdateDayNight(const C3Vector& forward, float elapsedSec) {
 }
 
 bool WowEditWorldGetBrushRay(C3Vector& start, C3Vector& end) {
-    if (!s_hasFocus || !s_map.GetMap()) {
+    if (!WowEditInputHasFocus() || !s_map.GetMap()) {
         return false;
     }
 
@@ -414,7 +213,7 @@ static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
 static void UpdateWorld(const CRect& window, float elapsedSec) {
     CSimpleCamera* camera = Camera();
     C3Vector position = camera->m_position;
-    C3Vector forward = ForwardVector();
+    C3Vector forward = WowEditCameraForward();
     camera->m_clipRange.l = World::s_nearClip;
     camera->m_clipRange.h = World::farClip;
 
@@ -431,9 +230,13 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
 
     camera->SetGxProjectionAndView(window);
 
-    // As CGWorldFrame::OnWorldUpdate before the world update, with no camera target: the M2 hit test takes its rays
-    // into the M2 scene's view space by camTransportView, which this sets from the scene's view.
+    // The barriers fade by the viewer's distance: the game's is the active mover, the editor's the camera.
+    CBarrier::SetViewerPos(position);
+    // No camera target: the M2 hit test takes its rays into the M2 scene's view space by camTransportView, which
+    // this sets from the scene's view.
     CWorldScene::SetCameraTarget(nullptr, WOWGUID{ 0 });
+
+    // The clicks queued since the last frame, now that the pick ray has the camera's projection.
     s_areaEdits->ApplyPending(position);
 
     if (const MapRec* map = s_map.GetMap()) {
@@ -441,6 +244,7 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
     } else {
         WowEditCancelSelect();
     }
+
     const WorldStreamingView streaming = UpdateViewInputs(forward);
     UpdateDayNight(forward, elapsedSec);
 
@@ -467,7 +271,41 @@ static void DrawM2Pass(CM2Scene* scene, M2PASS pass) {
     }
 }
 
-// CGWorldFrame::OnWorldRender, the world part: no units, name plates, spells or chat bubbles.
+// The editor's overlays, on the Gxu debug draw: the view toggles' and tools' (WowEditOverlays.h), the selection, the
+// Location Info report, the sample markers and the Area List tool's status.
+static void QueueEditorOverlays(const CSimpleCamera& camera) {
+    if (const MapRec* map = s_map.GetMap()) {
+        WowEditDrawOverlays(camera.m_position, map->m_id);
+        WowEditDrawSelection(map->m_id);
+    }
+
+    if (WowEditGetCursorMode()) {
+        WowEditLocationInfoDraw();
+    }
+
+    if (WowEditGetMarkers()) {
+        C3Vector ground;
+
+        if (FindGroundBelow(camera.m_position, ground)) {
+            WowEditDrawSampleMarkers(ground, WowEditCameraYaw());
+        }
+    }
+
+    if (s_areaEdits->IsPainting()) {
+        const int32_t selectedArea = s_areaEdits->SelectedArea();
+        char status[112];
+
+        if (selectedArea) {
+            SStrPrintf(status, sizeof(status), "Area %d: Click to paint a chunk. Ctrl-click to sample.", selectedArea);
+        } else {
+            SStrCopy(status, "Area paint: Ctrl-click terrain to sample an area.", sizeof(status));
+        }
+
+        GxuDebugDrawText(status, 0.02f, 0.14f, CImVector(0xFF, 0xFF, 0xFF, 0xFF));
+    }
+}
+
+// CGWorldFrame::OnWorldRender, the world part (see the host contract above).
 static void RenderWorld(float elapsedSec) {
     CSimpleCamera* camera = Camera();
 
@@ -489,6 +327,12 @@ static void RenderWorld(float elapsedSec) {
 
     TextureCacheResetLoadCount();
     CShaderEffect::UpdateProjMatrix();
+
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // As OnWorldRender: the world collision displays (showCollision / showAABoxes).
+    CM2Model::SetDebugWorldCollision((CWorld::enables & Enables::Enable_Collision) != 0, (CWorld::enables & Enables::Enable_AABoxes) != 0);
+#endif
+
     // Without Animations the M2 scene's clock stands still (CWorldScene::Render advances it by this time only).
     CWorldScene::Render(camera->m_position, WowEditGetAnimations() ? elapsedSec : 0.0f, camera);
 
@@ -522,28 +366,12 @@ static void RenderWorld(float elapsedSec) {
         GxuFlushDrawList(GxuCat_1, *World::GetCamPos());
         DayNight::RenderGlares();
 
-        if (const MapRec* map = s_map.GetMap()) {
-            WowEditDrawOverlays(camera->m_position, map->m_id);
-            WowEditDrawSelection(map->m_id);
-        }
+#ifdef WOWDECOMP_DEBUG_FEATURES
+        // As OnWorldRender: the world debug overlays, among them the portal planes CMapObj holds back for this.
+        WorldDebugRenderLate();
+#endif
 
-        if (WowEditGetMarkers()) {
-            C3Vector ground;
-            if (FindGroundBelow(camera->m_position, ground)) {
-                WowEditDrawSampleMarkers(ground, s_yaw);
-            }
-        }
-
-        if (s_areaEdits->IsPainting()) {
-            const int32_t selectedArea = s_areaEdits->SelectedArea();
-            char status[112];
-            if (selectedArea) {
-                SStrPrintf(status, sizeof(status), "Area %d: Click to paint a chunk. Ctrl-click to sample.", selectedArea);
-            } else {
-                SStrCopy(status, "Area paint: Ctrl-click terrain to sample an area.", sizeof(status));
-            }
-            GxuDebugDrawText(status, 0.02f, 0.14f, CImVector(0xFF, 0xFF, 0xFF, 0xFF));
-        }
+        QueueEditorOverlays(*camera);
         GxuDebugDrawRender(CWorldScene::s_activeWorldView);
     }
 
@@ -577,7 +405,7 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
         return;
     }
 
-    MoveCamera(elapsedSec);
+    WowEditCameraMove(elapsedSec);
 
     if (s_dropToGround) {
         DropToGround();
@@ -611,17 +439,13 @@ void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits) {
     // Under the console (6, 7) and the system messages.
     ScrnLayerCreate(nullptr, 2.0f, SCRN_LAYER_FULLSCREEN_VIEWPORT, nullptr, PaintWorld, &s_layer);
 
-    EventRegisterEx(EVENT_ID_KEYDOWN, OnKeyDown, nullptr, EVENT_PRIORITY_NORMAL);
-    EventRegisterEx(EVENT_ID_KEYUP, OnKeyUp, nullptr, EVENT_PRIORITY_NORMAL);
-    EventRegisterEx(EVENT_ID_FOCUS, OnFocus, nullptr, EVENT_PRIORITY_NORMAL);
-    EventRegisterEx(EVENT_ID_MOUSEDOWN, OnMouseDown, nullptr, EVENT_PRIORITY_NORMAL);
-    EventRegisterEx(EVENT_ID_MOUSEUP, OnMouseUp, nullptr, EVENT_PRIORITY_NORMAL);
-    EventRegisterEx(EVENT_ID_MOUSEMOVE, OnMouseMove, nullptr, EVENT_PRIORITY_NORMAL);
-    EventRegisterEx(EVENT_ID_MOUSEWHEEL, OnMouseWheel, nullptr, EVENT_PRIORITY_NORMAL);
+    WowEditCameraAttach(s_view.m_camera);
+    WowEditInputInitialize(areaEdits);
 }
 
 void WowEditWorldShutdown() {
-    StopLooking();
+    WowEditInputShutdown();
+    WowEditCameraAttach(nullptr);
     s_areaEdits = nullptr;
 
     s_map.Close();
@@ -647,19 +471,18 @@ bool WowEditWorldLoadMap(int32_t mapId, const C3Vector* position) {
     }
 
     s_map.Close();
+    WowEditLocationInfoClear();
 
     C3Vector start = position ? *position : (mapId == 0 ? NORTHSHIRE : C3Vector(0.0f, 0.0f, 300.0f));
     camera->m_position = start;
 
     if (!position) {
-        s_yaw = mapId == 0 ? NORTHSHIRE_YAW : 0.0f;
-        s_pitch = -0.25f;
+        WowEditCameraSetFacing(mapId == 0 ? NORTHSHIRE_YAW : 0.0f, -0.25f);
     }
 
-    ApplyFacing();
     camera->m_clipRange.l = World::s_nearClip;
     camera->m_clipRange.h = World::farClip;
-    const WorldStreamingView streaming = UpdateViewInputs(ForwardVector());
+    const WorldStreamingView streaming = UpdateViewInputs(WowEditCameraForward());
     s_map.Open(*map, start, streaming);
     s_dropToGround = false;
 
@@ -715,15 +538,11 @@ int32_t WowEditWorldGetTimeOfDay() {
 }
 
 void WowEditWorldSetAzerty(bool azerty) {
-    s_azerty = azerty;
-
-    for (bool& held : s_moveKeys) {
-        held = false;
-    }
+    WowEditCameraSetAzerty(azerty);
 }
 
 bool WowEditWorldGetAzerty() {
-    return s_azerty;
+    return WowEditCameraGetAzerty();
 }
 
 #endif

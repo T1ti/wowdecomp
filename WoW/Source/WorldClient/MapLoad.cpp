@@ -688,3 +688,11 @@ void CMapStaticEntity::AdjustLightmap(const CImVector* color, CImVector* diffuse
         ambient->b = b;
     }
 }
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+// Tool features: see CMap::ToolFindDoodadDef.
+CMapDoodadDef* CMap::ToolFindDoodadDef(uint32_t id, uint32_t key) {
+    HASHKEY_DWORD hashKey = { key };
+    return CMap::doodadDefHash.Ptr(id, hashKey);
+}
+#endif

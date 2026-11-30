@@ -1,0 +1,55 @@
+#ifndef WOWEDIT_SOURCE_APP_WOWEDITPICK_H
+#define WOWEDIT_SOURCE_APP_WOWEDITPICK_H
+
+// WowEdit: picking in the world view (port).
+//
+// The one place the editor reaches into the client's ray queries. Everything here calls the client's own functions
+// the way the client calls them (World::Intersect, and CMap::Intersect's two passes, CMap::VectorIntersect then
+// CMap::VectorIntersectTerrain), so a change in how the client intersects reaches the editor through here alone.
+//
+// A pick is a ray from the cursor (WowEditPickRay), tested against each kind of thing the editor can pick; the
+// nearest hit wins, and the terrain always blocks what is behind it (WowEditPickTerrain gives its distance). Distances
+// are fractions of the ray, 0 at the camera and 1 at the far end, as the client's queries take and return them.
+//
+// Call these from the world update, with the editor camera's projection set (CameraGetLineSegment reads it) and
+// after CWorldScene::SetCameraTarget, which sets the view the M2 hit test takes its rays into.
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+
+#include <cstdint>
+#include "Engine/Source/Tempest/C3Vector.h"
+#include "WoW/Source/WorldClient/World.h"
+
+class CMapBaseObj;
+class CMapChunk;
+class CMapObjDef;
+
+// The world ray under a cursor position (NDC, 0 to 1 across the view, y up); false off the view.
+bool WowEditPickRay(float x, float y, const C3Vector& cameraPosition, C3Vector& start, C3Vector& end);
+
+// The terrain's distance along the ray, 1 if the ray misses it.
+float WowEditPickTerrain(const C3Vector& start, const C3Vector& end, const CMapChunk** chunk = nullptr);
+
+// The nearest map object along the ray, nearer than *distance (which it lowers): the WMOs (their render faces) and the
+// M2 doodads, those placed in the ADTs and in the WMOs' doodad sets (their render batches), as the game's mouse hit
+// test sees them. The terrain is not tested: see WowEditPickTerrain.
+struct WowEditMapObjectHit {
+    CMapObjDef* mapObjDef; // a WMO placement, or nullptr
+    CMapBaseObj* doodad; // the M2's owner (a CMapDoodadDef), or nullptr
+};
+bool WowEditPickMapObject(const C3Vector& start, const C3Vector& end, bool wmos, bool m2s, float* distance, WowEditMapObjectHit& hit);
+
+// What the game's world hit test reports along the ray (World::Intersect with the hit-test debug info, as the
+// client's debug display fills it), for Location Info.
+struct WowEditLocation {
+    C3Vector point;
+    float distance;
+    const CMapChunk* chunk; // the chunk under the point, nullptr off the loaded terrain
+    // The model the point is on (m_numModels and m_numParents 0 when the point is on the terrain).
+    World::HitTestDebug model;
+};
+bool WowEditPickLocation(const C3Vector& start, const C3Vector& end, WowEditLocation& location);
+
+#endif
+
+#endif
