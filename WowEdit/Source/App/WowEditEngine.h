@@ -6,16 +6,16 @@
 // Blizzard's tools linked the same engine as the game, and the world editor was a Windows application of its own
 // (MFC) around it. The editor is split the same way here:
 //
-//   WowEdit/ (this library)             the editor core, free of any window toolkit: the engine lifecycle (this file),
-//                                       the session, commands, modules and undo, the world view and the edits.
+//   WowEdit/ (this library)             the editor's engine side, free of any window toolkit: the engine lifecycle
+//                                       (this file), the session and undo, the world view, the view toggles and the
+//                                       edits.
 //   Tools/WowEditApp (WowEdit64.exe)    the MFC application: CWinApp, the main frame with its menus, toolbars and
-//                                       control bars, the document (the open map) and the view the 3D window lives
-//                                       in. It routes MFC commands (ON_COMMAND, ON_UPDATE_COMMAND_UI) to the session.
+//                                       control bars, the document (the project), the view the 3D window lives in,
+//                                       and the tools (EditTools.h), MFC command targets the document routes
+//                                       commands to (ON_COMMAND, ON_UPDATE_COMMAND_UI).
 //
-//   CWowEditSession (WowEditSession.h)     one per engine run: the commander, the undo stack, the area edits.
-//   CWowEditCommander (WowEditCommander.h) dispatches editor commands to modules (War3 WorldEdit's CCommander).
-//   CWowEditModule (WowEditModule.h)       runs commands and reports their state for one editor tool (CWEModule).
-//   CWowEditUndoer (WowEditUndo.h)         the undo and redo stacks of CWowEditUndoable changes (CUndoable).
+//   CWowEditSession (WowEditSession.h)     one per engine run: the undo stack, the area edits.
+//   CWowEditUndoer (WowEditUndo.h)         the undo and redo stacks of CWowEditUndoable changes.
 //   WowEditWorldView (WowEditWorldView.h)  the world drawn around a free camera, map loading.
 //
 // The engine keeps the main loop (EventDoMessageLoop): the host is the application around it, not its owner.

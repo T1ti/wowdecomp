@@ -4,8 +4,8 @@
 // WowEdit: the editing session (port; see App/WowEditEngine.h).
 //
 // One session per initialized engine. Create and destroy it in the interactive context while Gx is alive. The
-// application's document wraps it: every editor command goes through DoCommand and GetCommandStatus, and the
-// document's saved state is the session's.
+// application's document wraps it: the document's undo and redo and its saved state are the session's, and the
+// application's tools (Tools/WowEditApp/EditTools.h) work on what it holds.
 //
 // This header carries no engine or Storm types, so the MFC application can include it (WowEditEngine.h).
 
@@ -23,9 +23,11 @@ class CWowEditSession {
     CWowEditSession(const CWowEditSession&) = delete;
     CWowEditSession& operator=(const CWowEditSession&) = delete;
 
-    // WOWEDITCMD (WowEditCommands.h).
-    bool DoCommand(int32_t command);
-    void GetCommandStatus(int32_t command, bool* enabled, bool* checked);
+    // The undo stack (WowEditUndo.h).
+    bool CanUndo();
+    bool CanRedo();
+    void Undo();
+    void Redo();
     // For the Edit menu ("Undo Paint Area"); nullptr when there is nothing to undo or redo.
     const char* GetUndoName();
     const char* GetRedoName();
@@ -33,6 +35,10 @@ class CWowEditSession {
     // False when the map's data or its saved edits cannot be read, or the current map has unsaved edits.
     bool OpenMap(int32_t mapId, const C3Vector* position);
     int32_t GetMapId();
+
+    // Painting chunk area overrides with the clicks in the world view (WowEditAreaEdits.h).
+    bool IsAreaPainting();
+    void SetAreaPainting(bool painting);
 
     // The current map's edits (WowEditAreaEdits.h).
     bool HasUnsavedChanges();

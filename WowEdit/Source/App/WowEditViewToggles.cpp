@@ -10,7 +10,6 @@
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/World.h"
-#include "WowEdit/Source/App/WowEditCommands.h"
 #include "WowEdit/Source/WowEdit.h"
 #include "WowEdit/Source/WowEditTerrain.h"
 
@@ -162,24 +161,24 @@ static void SetMarkers(bool on) {
 }
 
 static const WowEditViewToggle s_toggles[] = {
-    { WOWEDITCMD_VIEW_GRID, "Grid", "Chunk and map tile lines (woweditgrid 2)", GetGrid, SetGrid },
-    { WOWEDITCMD_VIEW_AREAS, "Area IDs", "Each terrain chunk in a color of its area ID", GetAreas, SetAreas },
-    { WOWEDITCMD_VIEW_SLOPES, "Impassable", "View impathable polygons based on angle", GetSlopes, SetSlopes },
-    { WOWEDITCMD_VIEW_TERRAIN, "Terrain", "Turn on/off terrain", GetEnable<Enables::Enable_Chunks>, SetEnable<Enables::Enable_Chunks> },
-    { WOWEDITCMD_VIEW_SHADOWS, "Shadows", "Show baked terrain shadows and dynamic shadows", GetShadows, SetShadows },
-    { WOWEDITCMD_VIEW_FOG, "Fog", "Turn Distance Fog on/off", GetFog, SetFog },
-    { WOWEDITCMD_VIEW_DOODADS, "Doodads", "Turn Doodads on/off", GetEnable<Enables::Enable_Doodads>, SetEnable<Enables::Enable_Doodads> },
-    { WOWEDITCMD_VIEW_DETAIL_DOODADS, "Detail Doodads", "View Detail Doodads", GetEnable<Enables::Enable_DetailDoodads>, SetEnable<Enables::Enable_DetailDoodads> },
-    { WOWEDITCMD_VIEW_WMOS, "WMOs", "Show / Hide WMO groups", GetEnable<Enables::Enable_MapObjs>, SetEnable<Enables::Enable_MapObjs> },
-    { WOWEDITCMD_VIEW_WATER, "Water", "Turn on/off display of Water", GetEnable<Enables::Enable_Water>, SetEnable<Enables::Enable_Water> },
-    { WOWEDITCMD_VIEW_SKY, "Sky", "View Sky", GetSky, SetSky },
-    { WOWEDITCMD_VIEW_PARTICULATES, "Particulates", "Underwater particulates", GetEnable<Enables::Enable_Particulates>, SetEnable<Enables::Enable_Particulates> },
-    { WOWEDITCMD_VIEW_WIREFRAME, "Wireframe", "Terrain cells and their diagonals over the textured ground (woweditgrid 1)", GetWireframe, SetWireframe },
-    { WOWEDITCMD_VIEW_NORMALS, "Normals", "View Terrain Normals (3.3.5 draws WMO normals)", GetEnable<Enables::Enable_ShowNormals>, SetEnable<Enables::Enable_ShowNormals> },
+    { WOWEDITVIEW_GRID, "Grid", "Chunk and map tile lines (woweditgrid 2)", GetGrid, SetGrid },
+    { WOWEDITVIEW_AREAS, "Area IDs", "Each terrain chunk in a color of its area ID", GetAreas, SetAreas },
+    { WOWEDITVIEW_SLOPES, "Impassable", "View impathable polygons based on angle", GetSlopes, SetSlopes },
+    { WOWEDITVIEW_TERRAIN, "Terrain", "Turn on/off terrain", GetEnable<Enables::Enable_Chunks>, SetEnable<Enables::Enable_Chunks> },
+    { WOWEDITVIEW_SHADOWS, "Shadows", "Show baked terrain shadows and dynamic shadows", GetShadows, SetShadows },
+    { WOWEDITVIEW_FOG, "Fog", "Turn Distance Fog on/off", GetFog, SetFog },
+    { WOWEDITVIEW_DOODADS, "Doodads", "Turn Doodads on/off", GetEnable<Enables::Enable_Doodads>, SetEnable<Enables::Enable_Doodads> },
+    { WOWEDITVIEW_DETAIL_DOODADS, "Detail Doodads", "View Detail Doodads", GetEnable<Enables::Enable_DetailDoodads>, SetEnable<Enables::Enable_DetailDoodads> },
+    { WOWEDITVIEW_WMOS, "WMOs", "Show / Hide WMO groups", GetEnable<Enables::Enable_MapObjs>, SetEnable<Enables::Enable_MapObjs> },
+    { WOWEDITVIEW_WATER, "Water", "Turn on/off display of Water", GetEnable<Enables::Enable_Water>, SetEnable<Enables::Enable_Water> },
+    { WOWEDITVIEW_SKY, "Sky", "View Sky", GetSky, SetSky },
+    { WOWEDITVIEW_PARTICULATES, "Particulates", "Underwater particulates", GetEnable<Enables::Enable_Particulates>, SetEnable<Enables::Enable_Particulates> },
+    { WOWEDITVIEW_WIREFRAME, "Wireframe", "Terrain cells and their diagonals over the textured ground (woweditgrid 1)", GetWireframe, SetWireframe },
+    { WOWEDITVIEW_NORMALS, "Normals", "View Terrain Normals (3.3.5 draws WMO normals)", GetEnable<Enables::Enable_ShowNormals>, SetEnable<Enables::Enable_ShowNormals> },
 #ifdef WOWDECOMP_DEBUG_FEATURES
-    { WOWEDITCMD_VIEW_COLLISION, "Collision", "Show / Hide WMO Invisible Collision (the showCollision display)", GetEnable<Enables::Enable_Collision>, SetEnable<Enables::Enable_Collision> },
+    { WOWEDITVIEW_COLLISION, "Collision", "Show / Hide WMO Invisible Collision (the showCollision display)", GetEnable<Enables::Enable_Collision>, SetEnable<Enables::Enable_Collision> },
 #endif
-    { WOWEDITCMD_VIEW_MARKERS, "Markers", "Sample editor markers (spawn points, paths)", GetMarkers, SetMarkers },
+    { WOWEDITVIEW_MARKERS, "Markers", "Sample editor markers (spawn points, paths)", GetMarkers, SetMarkers },
 };
 
 const WowEditViewToggle* WowEditGetViewToggles(uint32_t* count) {
@@ -187,9 +186,9 @@ const WowEditViewToggle* WowEditGetViewToggles(uint32_t* count) {
     return s_toggles;
 }
 
-const WowEditViewToggle* WowEditFindViewToggle(int32_t command) {
+const WowEditViewToggle* WowEditFindViewToggle(int32_t view) {
     for (const WowEditViewToggle& toggle : s_toggles) {
-        if (toggle.command == command) {
+        if (toggle.view == view) {
             return &toggle;
         }
     }

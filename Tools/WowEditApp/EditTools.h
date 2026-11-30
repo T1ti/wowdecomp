@@ -1,0 +1,86 @@
+#ifndef TOOLS_WOWEDITAPP_EDITTOOLS_H
+#define TOOLS_WOWEDITAPP_EDITTOOLS_H
+
+// WowEdit application: the editor's tools and view settings as MFC command targets (port; see WowEditApp.h).
+//
+// An MFC WoWEdit has no need for a command dispatcher of its own (the Warcraft III World Editor's CCommander, which
+// OsGui's single menu callback called for): MFC routes every command and its update through the view, the document
+// and the frame. So each tool is a CCmdTarget with its own message map, and the document hands them the commands it
+// gets (CWowEditDoc::OnCmdMsg) once the editor session exists; before that no handler answers, and MFC shows the
+// commands disabled.
+//
+//   CViewSettings   the View menu and bottom toolbar: the view toggles (WowEdit/Source/App/WowEditViewToggles.h),
+//                   the in-game view, the time of day, the movement keys.
+//   CTerrainTool    the terrain brush (WowEdit/Source/WowEditTerrain.h), with the Terrain window (TerrainDlg.h).
+//   CAreaTool       Area List: painting chunk area overrides, with the Area IDs overlay out.
+//
+// The tools (CEditTool) are the left toolbar's modes: one up at a time, which the document sees to.
+
+#include "StdAfx.h"
+
+class CWowEditDoc;
+
+class CViewSettings : public CCmdTarget {
+    protected:
+    afx_msg void OnViewToggle(UINT id);
+    afx_msg void OnUpdateViewToggle(CCmdUI* cmdUI);
+    afx_msg void OnViewGame();
+    afx_msg void OnUpdateViewGame(CCmdUI* cmdUI);
+    afx_msg void OnTime(UINT id);
+    afx_msg void OnUpdateTime(CCmdUI* cmdUI);
+    afx_msg void OnViewAzerty();
+    afx_msg void OnUpdateViewAzerty(CCmdUI* cmdUI);
+    DECLARE_MESSAGE_MAP()
+};
+
+class CEditTool : public CCmdTarget {
+    public:
+    explicit CEditTool(CWowEditDoc& document) : m_document(document) {
+    }
+
+    virtual bool IsUp() = 0;
+    virtual void SetUp(bool up) = 0;
+
+    protected:
+    virtual bool CanUse() {
+        return true;
+    }
+
+    // The tool's button and menu item: picks it up, putting the other tools down, or puts it down.
+    void Toggle();
+    void Update(CCmdUI* cmdUI);
+
+    CWowEditDoc& m_document;
+};
+
+class CTerrainTool : public CEditTool {
+    public:
+    using CEditTool::CEditTool;
+
+    bool IsUp() override;
+    void SetUp(bool up) override;
+
+    protected:
+    afx_msg void OnToolBrush();
+    afx_msg void OnUpdateToolBrush(CCmdUI* cmdUI);
+    DECLARE_MESSAGE_MAP()
+};
+
+class CAreaTool : public CEditTool {
+    public:
+    using CEditTool::CEditTool;
+
+    bool IsUp() override;
+    void SetUp(bool up) override;
+
+    protected:
+    bool CanUse() override;
+    afx_msg void OnToolAreaPaint();
+    afx_msg void OnUpdateToolAreaPaint(CCmdUI* cmdUI);
+    DECLARE_MESSAGE_MAP()
+
+    private:
+    bool m_overlayWasOn = false;
+};
+
+#endif

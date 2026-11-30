@@ -4,8 +4,6 @@
 
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "WowEdit/Source/App/WowEditAreaEdits.h"
-#include "WowEdit/Source/App/WowEditCommander.h"
-#include "WowEdit/Source/App/WowEditModule.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditUndo.h"
@@ -14,21 +12,17 @@
 
 // See WowEditSession.h.
 
-// Destroyed in reverse: the modules first, then the edits they refer to, then the undo steps.
+// Destroyed in reverse: the edits first, then the undo steps.
 struct CWowEditSession::Members {
     CWowEditUndoer undoer;
     CWowEditAreaEdits areaEdits;
-    CWowEditCommander commander;
 
-    Members() : areaEdits(undoer), commander(&undoer) {
+    Members() : areaEdits(undoer) {
     }
 };
 
 CWowEditSession::CWowEditSession() {
     this->m_members = new Members();
-    this->m_members->commander.AddModule(WowEditCreateViewModule());
-    this->m_members->commander.AddModule(WowEditCreateTerrainModule());
-    this->m_members->commander.AddModule(WowEditCreateAreaModule(this->m_members->areaEdits));
 
     const WowEditSettings& settings = WowEditGetSettings();
     WowEditWorldInitialize(this->m_members->areaEdits);
@@ -56,17 +50,23 @@ CWowEditSession::~CWowEditSession() {
     delete this->m_members;
 }
 
-bool CWowEditSession::DoCommand(int32_t command) {
-    if (command == WOWEDITCMD_UNDO || command == WOWEDITCMD_REDO) {
-        // A click queued in this frame would apply after the undo: drop it.
-        this->m_members->areaEdits.CancelPicks();
-    }
-
-    return this->m_members->commander.DoCommand(command);
+bool CWowEditSession::CanUndo() {
+    return this->m_members->undoer.CanUndo();
 }
 
-void CWowEditSession::GetCommandStatus(int32_t command, bool* enabled, bool* checked) {
-    this->m_members->commander.GetCommandStatus(command, enabled, checked);
+bool CWowEditSession::CanRedo() {
+    return this->m_members->undoer.CanRedo();
+}
+
+// A click queued in this frame would apply after the undo or redo: drop it.
+void CWowEditSession::Undo() {
+    this->m_members->areaEdits.CancelPicks();
+    this->m_members->undoer.Undo();
+}
+
+void CWowEditSession::Redo() {
+    this->m_members->areaEdits.CancelPicks();
+    this->m_members->undoer.Redo();
 }
 
 const char* CWowEditSession::GetUndoName() {
@@ -83,6 +83,15 @@ bool CWowEditSession::OpenMap(int32_t mapId, const C3Vector* position) {
 
 int32_t CWowEditSession::GetMapId() {
     return WowEditWorldGetMapId();
+}
+
+bool CWowEditSession::IsAreaPainting() {
+    return this->m_members->areaEdits.IsPainting();
+}
+
+// The paint strokes add their own undo steps as they apply (CWowEditAreaEdits::ApplyPending).
+void CWowEditSession::SetAreaPainting(bool painting) {
+    this->m_members->areaEdits.SetPainting(painting);
 }
 
 bool CWowEditSession::HasUnsavedChanges() {

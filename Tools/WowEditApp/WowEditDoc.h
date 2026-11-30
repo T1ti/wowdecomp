@@ -7,13 +7,15 @@
 // Project and its title names the data ("World Of Warcraft Editor - Data 4.0.0"); maps open from its World tool
 // (WorldDlg.h). This port's project is the 3.3.5 client data, so its title is "World of Warcraft Editor - Data 3.3.5".
 //
-// The document wraps the editor session (WowEdit/Source/App/WowEditSession.h) once the engine has created it. Every
-// editor command id (ID_WOWEDIT_FIRST..ID_WOWEDIT_LAST, and Edit > Undo / Redo) is routed here and handed to the
-// session; its state comes back through ON_UPDATE_COMMAND_UI. The document's modified state is the session's unsaved
-// area edits, so MFC's SaveModified asks to save them before another map opens or the editor closes.
+// The document wraps the editor session (WowEdit/Source/App/WowEditSession.h) once the engine has created it, and
+// holds the editor's tools and view settings (EditTools.h): it hands them the commands MFC routes to it (OnCmdMsg)
+// while the session is there. Edit > Undo / Redo are the document's own, on the session's undo stack. The document's
+// modified state is the session's unsaved area edits, so MFC's SaveModified asks to save them before another map
+// opens or the editor closes.
 
 #include "StdAfx.h"
 #include <cstdint>
+#include "EditTools.h"
 
 class CWowEditSession;
 
@@ -32,6 +34,13 @@ class CWowEditDoc : public CDocument {
 
     BOOL IsModified() override;
     BOOL SaveModified() override;
+    BOOL OnCmdMsg(UINT id, int code, void* extra, AFX_CMDHANDLERINFO* handlerInfo) override;
+
+    // The left toolbar's tools, one up at a time.
+    CTerrainTool& GetTerrainTool() {
+        return this->m_terrainTool;
+    }
+    void PutDownTools();
 
     protected:
     BOOL DoFileSave() override;
@@ -41,18 +50,18 @@ class CWowEditDoc : public CDocument {
     afx_msg void OnEditRedo();
     afx_msg void OnUpdateEditUndo(CCmdUI* cmdUI);
     afx_msg void OnUpdateEditRedo(CCmdUI* cmdUI);
-    afx_msg void OnEditorCommand(UINT id);
     afx_msg void OnToolNone();
     afx_msg void OnUpdateToolNone(CCmdUI* cmdUI);
-    afx_msg void OnUpdateEditorCommand(CCmdUI* cmdUI);
     DECLARE_MESSAGE_MAP()
 
     private:
-    void PutDownTools(int32_t except);
-    void UpdateCommand(CCmdUI* cmdUI, int32_t command);
     void UpdateUndoText(CCmdUI* cmdUI, const char* verb, const char* name, const char* key);
 
     CWowEditSession* m_session;
+    CViewSettings m_viewSettings;
+    CTerrainTool m_terrainTool;
+    CAreaTool m_areaTool;
+    CEditTool* const m_tools[2];
 };
 
 #endif

@@ -1,0 +1,199 @@
+#include "StdAfx.h"
+#include "EditTools.h"
+#include <cstdint>
+#include "WowEditDoc.h"
+#include "resource.h"
+#include "WowEdit/Source/App/WowEditSession.h"
+#include "WowEdit/Source/App/WowEditSettings.h"
+#include "WowEdit/Source/App/WowEditViewToggles.h"
+#include "WowEdit/Source/App/WowEditWorldView.h"
+#include "WowEdit/Source/WowEditTerrain.h"
+
+// See EditTools.h.
+
+// ---- View settings
+
+// The View menu's toggles, from Grid to Markers (resource.h keeps their ids in that range).
+static const struct {
+    UINT id;
+    int32_t view;
+} s_viewToggles[] = {
+    { ID_VIEW_GRID, WOWEDITVIEW_GRID },
+    { ID_VIEW_AREAS, WOWEDITVIEW_AREAS },
+    { ID_VIEW_SLOPES, WOWEDITVIEW_SLOPES },
+    { ID_VIEW_TERRAIN, WOWEDITVIEW_TERRAIN },
+    { ID_VIEW_SHADOWS, WOWEDITVIEW_SHADOWS },
+    { ID_VIEW_FOG, WOWEDITVIEW_FOG },
+    { ID_VIEW_DOODADS, WOWEDITVIEW_DOODADS },
+    { ID_VIEW_DETAIL_DOODADS, WOWEDITVIEW_DETAIL_DOODADS },
+    { ID_VIEW_WMOS, WOWEDITVIEW_WMOS },
+    { ID_VIEW_WATER, WOWEDITVIEW_WATER },
+    { ID_VIEW_SKY, WOWEDITVIEW_SKY },
+    { ID_VIEW_PARTICULATES, WOWEDITVIEW_PARTICULATES },
+    { ID_VIEW_WIREFRAME, WOWEDITVIEW_WIREFRAME },
+    { ID_VIEW_NORMALS, WOWEDITVIEW_NORMALS },
+    { ID_VIEW_COLLISION, WOWEDITVIEW_COLLISION },
+    { ID_VIEW_MARKERS, WOWEDITVIEW_MARKERS },
+};
+
+static_assert(sizeof(s_viewToggles) / sizeof(s_viewToggles[0]) == NUM_WOWEDITVIEWS, "an id for each view toggle");
+
+static const WowEditViewToggle* FindViewToggle(UINT id) {
+    for (const auto& entry : s_viewToggles) {
+        if (entry.id == id) {
+            return WowEditFindViewToggle(entry.view);
+        }
+    }
+
+    return nullptr;
+}
+
+// The time of day of each Time menu item, in minutes.
+static int32_t TimeOfDay(UINT id) {
+    switch (id) {
+        case ID_TIME_DAWN:
+            return 6 * 60;
+        case ID_TIME_NOON:
+            return 12 * 60;
+        case ID_TIME_DUSK:
+            return 19 * 60;
+        default:
+            return 0;
+    }
+}
+
+BEGIN_MESSAGE_MAP(CViewSettings, CCmdTarget)
+    ON_COMMAND_RANGE(ID_VIEW_GRID, ID_VIEW_MARKERS, &CViewSettings::OnViewToggle)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_VIEW_GRID, ID_VIEW_MARKERS, &CViewSettings::OnUpdateViewToggle)
+    ON_COMMAND(ID_VIEW_GAME, &CViewSettings::OnViewGame)
+    ON_UPDATE_COMMAND_UI(ID_VIEW_GAME, &CViewSettings::OnUpdateViewGame)
+    ON_COMMAND_RANGE(ID_TIME_DAWN, ID_TIME_MIDNIGHT, &CViewSettings::OnTime)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_TIME_DAWN, ID_TIME_MIDNIGHT, &CViewSettings::OnUpdateTime)
+    ON_COMMAND(ID_VIEW_AZERTY, &CViewSettings::OnViewAzerty)
+    ON_UPDATE_COMMAND_UI(ID_VIEW_AZERTY, &CViewSettings::OnUpdateViewAzerty)
+END_MESSAGE_MAP()
+
+void CViewSettings::OnViewToggle(UINT id) {
+    if (const WowEditViewToggle* toggle = FindViewToggle(id)) {
+        toggle->set(!toggle->get());
+    }
+}
+
+// A toggle this build does not have (Collision without WOWDECOMP_DEBUG_FEATURES) is shown disabled.
+void CViewSettings::OnUpdateViewToggle(CCmdUI* cmdUI) {
+    const WowEditViewToggle* toggle = FindViewToggle(cmdUI->m_nID);
+    cmdUI->Enable(toggle != nullptr);
+    cmdUI->SetCheck(toggle && toggle->get() ? 1 : 0);
+}
+
+void CViewSettings::OnViewGame() {
+    WowEditMatchGameView();
+}
+
+void CViewSettings::OnUpdateViewGame(CCmdUI* cmdUI) {
+    cmdUI->Enable(TRUE);
+}
+
+void CViewSettings::OnTime(UINT id) {
+    WowEditWorldSetTimeOfDay(TimeOfDay(id));
+}
+
+void CViewSettings::OnUpdateTime(CCmdUI* cmdUI) {
+    cmdUI->SetCheck(WowEditWorldGetTimeOfDay() == TimeOfDay(cmdUI->m_nID) ? 1 : 0);
+}
+
+void CViewSettings::OnViewAzerty() {
+    WowEditWorldSetAzerty(!WowEditWorldGetAzerty());
+    WowEditSaveKeyboard(WowEditWorldGetAzerty());
+}
+
+void CViewSettings::OnUpdateViewAzerty(CCmdUI* cmdUI) {
+    cmdUI->SetCheck(WowEditWorldGetAzerty() ? 1 : 0);
+}
+
+// ---- Tools
+
+void CEditTool::Toggle() {
+    if (!this->CanUse()) {
+        return;
+    }
+
+    const bool up = !this->IsUp();
+
+    if (up) {
+        this->m_document.PutDownTools();
+    }
+
+    this->SetUp(up);
+}
+
+void CEditTool::Update(CCmdUI* cmdUI) {
+    cmdUI->Enable(this->CanUse());
+    cmdUI->SetCheck(this->IsUp() ? 1 : 0);
+}
+
+// ---- Terrain
+
+BEGIN_MESSAGE_MAP(CTerrainTool, CEditTool)
+    ON_COMMAND(ID_TOOL_BRUSH, &CTerrainTool::OnToolBrush)
+    ON_UPDATE_COMMAND_UI(ID_TOOL_BRUSH, &CTerrainTool::OnUpdateToolBrush)
+END_MESSAGE_MAP()
+
+bool CTerrainTool::IsUp() {
+    return WowEditTerrainGetBrush().enabled;
+}
+
+void CTerrainTool::SetUp(bool up) {
+    WowEditBrushSettings brush = WowEditTerrainGetBrush();
+    brush.enabled = up;
+    WowEditTerrainSetBrush(brush);
+}
+
+void CTerrainTool::OnToolBrush() {
+    this->Toggle();
+}
+
+void CTerrainTool::OnUpdateToolBrush(CCmdUI* cmdUI) {
+    this->Update(cmdUI);
+}
+
+// ---- Area List
+
+BEGIN_MESSAGE_MAP(CAreaTool, CEditTool)
+    ON_COMMAND(ID_TOOL_AREA_PAINT, &CAreaTool::OnToolAreaPaint)
+    ON_UPDATE_COMMAND_UI(ID_TOOL_AREA_PAINT, &CAreaTool::OnUpdateToolAreaPaint)
+END_MESSAGE_MAP()
+
+bool CAreaTool::IsUp() {
+    return this->m_document.GetSession()->IsAreaPainting();
+}
+
+// The tool brings out the Area IDs overlay while it is up, and leaves it as it found it.
+void CAreaTool::SetUp(bool up) {
+    if (up == this->IsUp()) {
+        return;
+    }
+
+    this->m_document.GetSession()->SetAreaPainting(up);
+    const WowEditViewToggle* overlay = WowEditFindViewToggle(WOWEDITVIEW_AREAS);
+
+    if (up) {
+        this->m_overlayWasOn = overlay->get();
+        overlay->set(true);
+    } else if (!this->m_overlayWasOn) {
+        overlay->set(false);
+    }
+}
+
+// Not before a map is open.
+bool CAreaTool::CanUse() {
+    return this->m_document.GetMapId() >= 0;
+}
+
+void CAreaTool::OnToolAreaPaint() {
+    this->Toggle();
+}
+
+void CAreaTool::OnUpdateToolAreaPaint(CCmdUI* cmdUI) {
+    this->Update(cmdUI);
+}

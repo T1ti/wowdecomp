@@ -2,38 +2,10 @@
 #include "WowEditDoc.h"
 #include <cstdio>
 #include "WowEditApp.h"
-#include "WowEdit/Source/App/WowEditCommands.h"
 #include "WowEdit/Source/App/WowEditMapSession.h"
 #include "WowEdit/Source/App/WowEditSession.h"
 
 // See WowEditDoc.h.
-
-// Each editor command id is ID_WOWEDIT_FIRST plus its WOWEDITCMD (resource.h).
-static_assert(ID_VIEW_GAME == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_GAME, "resource.h");
-static_assert(ID_VIEW_GRID == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_GRID, "resource.h");
-static_assert(ID_VIEW_AREAS == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_AREAS, "resource.h");
-static_assert(ID_VIEW_SLOPES == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_SLOPES, "resource.h");
-static_assert(ID_VIEW_TERRAIN == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_TERRAIN, "resource.h");
-static_assert(ID_VIEW_SHADOWS == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_SHADOWS, "resource.h");
-static_assert(ID_VIEW_FOG == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_FOG, "resource.h");
-static_assert(ID_VIEW_DOODADS == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_DOODADS, "resource.h");
-static_assert(ID_VIEW_DETAIL_DOODADS == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_DETAIL_DOODADS, "resource.h");
-static_assert(ID_VIEW_WMOS == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_WMOS, "resource.h");
-static_assert(ID_VIEW_WATER == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_WATER, "resource.h");
-static_assert(ID_VIEW_SKY == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_SKY, "resource.h");
-static_assert(ID_VIEW_PARTICULATES == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_PARTICULATES, "resource.h");
-static_assert(ID_VIEW_WIREFRAME == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_WIREFRAME, "resource.h");
-static_assert(ID_VIEW_NORMALS == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_NORMALS, "resource.h");
-static_assert(ID_VIEW_COLLISION == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_COLLISION, "resource.h");
-static_assert(ID_VIEW_MARKERS == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_MARKERS, "resource.h");
-static_assert(ID_TIME_DAWN == ID_WOWEDIT_FIRST + WOWEDITCMD_TIME_DAWN, "resource.h");
-static_assert(ID_TIME_NOON == ID_WOWEDIT_FIRST + WOWEDITCMD_TIME_NOON, "resource.h");
-static_assert(ID_TIME_DUSK == ID_WOWEDIT_FIRST + WOWEDITCMD_TIME_DUSK, "resource.h");
-static_assert(ID_TIME_MIDNIGHT == ID_WOWEDIT_FIRST + WOWEDITCMD_TIME_MIDNIGHT, "resource.h");
-static_assert(ID_VIEW_AZERTY == ID_WOWEDIT_FIRST + WOWEDITCMD_VIEW_AZERTY, "resource.h");
-static_assert(ID_TOOL_BRUSH == ID_WOWEDIT_FIRST + WOWEDITCMD_TOOL_BRUSH, "resource.h");
-static_assert(ID_TOOL_AREA_PAINT == ID_WOWEDIT_FIRST + WOWEDITCMD_AREA_PAINT, "resource.h");
-static_assert(ID_WOWEDIT_LAST == ID_WOWEDIT_FIRST + NUM_WOWEDITCMDS - 1, "resource.h");
 
 // The frame's title after the application's name (see WowEditDoc.h).
 static const TCHAR* const PROJECT_TITLE = _T("Data 3.3.5");
@@ -46,13 +18,11 @@ BEGIN_MESSAGE_MAP(CWowEditDoc, CDocument)
     ON_COMMAND(ID_EDIT_REDO, &CWowEditDoc::OnEditRedo)
     ON_UPDATE_COMMAND_UI(ID_EDIT_UNDO, &CWowEditDoc::OnUpdateEditUndo)
     ON_UPDATE_COMMAND_UI(ID_EDIT_REDO, &CWowEditDoc::OnUpdateEditRedo)
-    ON_COMMAND_RANGE(ID_WOWEDIT_FIRST, ID_WOWEDIT_LAST, &CWowEditDoc::OnEditorCommand)
     ON_COMMAND(ID_TOOL_NONE, &CWowEditDoc::OnToolNone)
     ON_UPDATE_COMMAND_UI(ID_TOOL_NONE, &CWowEditDoc::OnUpdateToolNone)
-    ON_UPDATE_COMMAND_UI_RANGE(ID_WOWEDIT_FIRST, ID_WOWEDIT_LAST, &CWowEditDoc::OnUpdateEditorCommand)
 END_MESSAGE_MAP()
 
-CWowEditDoc::CWowEditDoc() {
+CWowEditDoc::CWowEditDoc() : m_terrainTool(*this), m_areaTool(*this), m_tools { &m_terrainTool, &m_areaTool } {
     this->m_session = nullptr;
 }
 
@@ -127,25 +97,42 @@ void CWowEditDoc::OnUpdateFileSave(CCmdUI* cmdUI) {
 
 // ---- Commands
 
+// The tools and view settings first, while there is a session to work on; then the document's own.
+BOOL CWowEditDoc::OnCmdMsg(UINT id, int code, void* extra, AFX_CMDHANDLERINFO* handlerInfo) {
+    if (this->m_session) {
+        if (this->m_viewSettings.OnCmdMsg(id, code, extra, handlerInfo)) {
+            return TRUE;
+        }
+
+        for (CEditTool* tool : this->m_tools) {
+            if (tool->OnCmdMsg(id, code, extra, handlerInfo)) {
+                return TRUE;
+            }
+        }
+    }
+
+    return CDocument::OnCmdMsg(id, code, extra, handlerInfo);
+}
+
 void CWowEditDoc::OnEditUndo() {
     if (this->m_session) {
-        this->m_session->DoCommand(WOWEDITCMD_UNDO);
+        this->m_session->Undo();
     }
 }
 
 void CWowEditDoc::OnEditRedo() {
     if (this->m_session) {
-        this->m_session->DoCommand(WOWEDITCMD_REDO);
+        this->m_session->Redo();
     }
 }
 
 void CWowEditDoc::OnUpdateEditUndo(CCmdUI* cmdUI) {
-    this->UpdateCommand(cmdUI, WOWEDITCMD_UNDO);
+    cmdUI->Enable(this->m_session && this->m_session->CanUndo());
     this->UpdateUndoText(cmdUI, "Undo", this->m_session ? this->m_session->GetUndoName() : nullptr, "Ctrl+Z");
 }
 
 void CWowEditDoc::OnUpdateEditRedo(CCmdUI* cmdUI) {
-    this->UpdateCommand(cmdUI, WOWEDITCMD_REDO);
+    cmdUI->Enable(this->m_session && this->m_session->CanRedo());
     this->UpdateUndoText(cmdUI, "Redo", this->m_session ? this->m_session->GetRedoName() : nullptr, "Ctrl+Y");
 }
 
@@ -160,82 +147,30 @@ void CWowEditDoc::UpdateUndoText(CCmdUI* cmdUI, const char* verb, const char* na
     cmdUI->SetText(text);
 }
 
-// The tools (the left toolbar's modes) are toggles, one at a time: picking one up puts the others down, and Esc (the
-// null tool) puts the current one down.
-static const int32_t s_tools[] = { WOWEDITCMD_TOOL_BRUSH, WOWEDITCMD_AREA_PAINT };
-
-static bool IsTool(int32_t command) {
-    for (int32_t tool : s_tools) {
-        if (tool == command) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-void CWowEditDoc::OnEditorCommand(UINT id) {
-    if (!this->m_session) {
-        return;
-    }
-
-    const int32_t command = static_cast<int32_t>(id - ID_WOWEDIT_FIRST);
-
-    if (IsTool(command)) {
-        this->PutDownTools(command);
-    }
-
-    this->m_session->DoCommand(command);
-}
-
-// Toggles off every checked tool but the one given.
-void CWowEditDoc::PutDownTools(int32_t except) {
-    for (int32_t tool : s_tools) {
-        bool enabled = false;
-        bool checked = false;
-        this->m_session->GetCommandStatus(tool, &enabled, &checked);
-
-        if (checked && tool != except) {
-            this->m_session->DoCommand(tool);
+// The tools (the left toolbar's modes) are toggles, one at a time: picking one up puts the others down
+// (CEditTool::Toggle), and Esc (the null tool) puts the current one down.
+void CWowEditDoc::PutDownTools() {
+    for (CEditTool* tool : this->m_tools) {
+        if (tool->IsUp()) {
+            tool->SetUp(false);
         }
     }
 }
 
 void CWowEditDoc::OnToolNone() {
     if (this->m_session) {
-        this->PutDownTools(-1);
+        this->PutDownTools();
     }
 }
 
 void CWowEditDoc::OnUpdateToolNone(CCmdUI* cmdUI) {
     bool any = false;
 
-    for (int32_t tool : s_tools) {
-        bool enabled = false;
-        bool checked = false;
-
-        if (this->m_session) {
-            this->m_session->GetCommandStatus(tool, &enabled, &checked);
+    if (this->m_session) {
+        for (CEditTool* tool : this->m_tools) {
+            any = any || tool->IsUp();
         }
-
-        any = any || checked;
     }
 
     cmdUI->Enable(any);
-}
-
-void CWowEditDoc::OnUpdateEditorCommand(CCmdUI* cmdUI) {
-    this->UpdateCommand(cmdUI, static_cast<int32_t>(cmdUI->m_nID - ID_WOWEDIT_FIRST));
-}
-
-void CWowEditDoc::UpdateCommand(CCmdUI* cmdUI, int32_t command) {
-    bool enabled = false;
-    bool checked = false;
-
-    if (this->m_session) {
-        this->m_session->GetCommandStatus(command, &enabled, &checked);
-    }
-
-    cmdUI->Enable(enabled);
-    cmdUI->SetCheck(checked ? 1 : 0);
 }

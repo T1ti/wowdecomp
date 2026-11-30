@@ -271,12 +271,7 @@ void CMainFrame::OnClose() {
 // Once per engine frame: the Terrain window is out while the terrain tools are.
 void CMainFrame::UpdateToolWindows() {
     CWowEditDoc* document = theApp.GetDocument();
-    bool enabled = false;
-    bool checked = false;
-
-    if (document && document->GetSession()) {
-        document->GetSession()->GetCommandStatus(static_cast<int32_t>(ID_TOOL_BRUSH - ID_WOWEDIT_FIRST), &enabled, &checked);
-    }
+    const bool checked = document && document->GetSession() && document->GetTerrainTool().IsUp();
 
     if (!this->m_terrainDlg.GetSafeHwnd() && (!checked || !this->m_terrainDlg.Create(this))) {
         return;

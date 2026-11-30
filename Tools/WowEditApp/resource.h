@@ -1,8 +1,8 @@
 // WowEdit.rc resource ids.
 //
-// Editor commands (WowEdit/Source/App/WowEditCommands.h) use ID_WOWEDIT_FIRST + WOWEDITCMD_*, so the document can
-// hand any id in that range to the session; WowEditDoc.cpp checks every one at compile time. Undo, redo, cut, copy and
-// paste use the standard MFC ids (ID_EDIT_*). The control bar ids are in the frame's control bar range
+// The editor's commands are handled by its tools and view settings (EditTools.h), which take the view toggles
+// (ID_VIEW_GRID..ID_VIEW_MARKERS) and the times of day as id ranges. Undo, redo, cut, copy and paste use the standard
+// MFC ids (ID_EDIT_*). The control bar ids are in the frame's control bar range
 // (AFX_IDW_CONTROLBAR_FIRST..LAST), which CFrameWnd::OnBarCheck needs to show and hide them from the View menu.
 //
 // The ID_PENDING_* commands are the buttons and menu items of Blizzard's WoWEdit that this editor does not have yet:
@@ -33,7 +33,6 @@
 #define IDC_DISTANCE_SLIDER2            1022
 #define IDC_DISTANCE_SLIDER3            1023
 
-#define ID_WOWEDIT_FIRST                33024
 #define ID_VIEW_GAME                    33027
 #define ID_VIEW_GRID                    33028
 #define ID_VIEW_AREAS                   33029
@@ -58,7 +57,6 @@
 #define ID_VIEW_AZERTY                  33048
 #define ID_TOOL_BRUSH                   33049
 #define ID_TOOL_AREA_PAINT              33050
-#define ID_WOWEDIT_LAST                 33050
 
 #define ID_VIEW_WORLD_TOOL              33100
 #define ID_TOOL_NONE                    33101

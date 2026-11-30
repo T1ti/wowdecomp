@@ -16,8 +16,28 @@
 
 #include <cstdint>
 
+enum WOWEDITVIEW : int32_t {
+    WOWEDITVIEW_GRID,
+    WOWEDITVIEW_AREAS,
+    WOWEDITVIEW_SLOPES,
+    WOWEDITVIEW_TERRAIN,
+    WOWEDITVIEW_SHADOWS,
+    WOWEDITVIEW_FOG,
+    WOWEDITVIEW_DOODADS,
+    WOWEDITVIEW_DETAIL_DOODADS,
+    WOWEDITVIEW_WMOS,
+    WOWEDITVIEW_WATER,
+    WOWEDITVIEW_SKY,
+    WOWEDITVIEW_PARTICULATES,
+    WOWEDITVIEW_WIREFRAME,
+    WOWEDITVIEW_NORMALS,
+    WOWEDITVIEW_COLLISION, // WOWDECOMP_DEBUG_FEATURES only
+    WOWEDITVIEW_MARKERS,
+    NUM_WOWEDITVIEWS,
+};
+
 struct WowEditViewToggle {
-    int32_t command; // WOWEDITCMD_VIEW_*
+    int32_t view; // WOWEDITVIEW
     const char* label; // button text
     const char* tooltip; // the WoWEdit tooltip it stands for, or a description
     bool (*get)();
@@ -25,7 +45,8 @@ struct WowEditViewToggle {
 };
 
 const WowEditViewToggle* WowEditGetViewToggles(uint32_t* count);
-const WowEditViewToggle* WowEditFindViewToggle(int32_t command);
+// nullptr for a toggle this build does not have.
+const WowEditViewToggle* WowEditFindViewToggle(int32_t view);
 
 // From the world start-up: remembers the game's view settings for "match in game view".
 void WowEditViewTogglesInitialize();
