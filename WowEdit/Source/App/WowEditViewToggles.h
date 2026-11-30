@@ -33,6 +33,10 @@ enum WOWEDITVIEW : int32_t {
     WOWEDITVIEW_NORMALS,
     WOWEDITVIEW_COLLISION, // WOWDECOMP_DEBUG_FEATURES only
     WOWEDITVIEW_MARKERS,
+    WOWEDITVIEW_SUN,
+    WOWEDITVIEW_DOODAD_WIREFRAME,
+    WOWEDITVIEW_ANIMATIONS,
+    WOWEDITVIEW_SPECULAR,
     NUM_WOWEDITVIEWS,
 };
 
@@ -52,6 +56,12 @@ const WowEditViewToggle* WowEditFindViewToggle(int32_t view);
 void WowEditViewTogglesInitialize();
 // "Toggle view settings to match in game view": the game's switches back, every editor overlay off.
 void WowEditMatchGameView();
+
+// The switches the world view reads as it draws.
+// Animations: the doodads' animations, particles and ribbons play (off: CM2Scene time stands still).
+bool WowEditGetAnimations();
+// Doodads Wireframe: the M2 scene drawn with polygon fill off.
+bool WowEditGetDoodadWireframe();
 
 #endif
 

@@ -1,7 +1,7 @@
 // WowEdit.rc resource ids.
 //
 // The editor's commands are handled by its tools and view settings (EditTools.h), which take the view toggles
-// (ID_VIEW_GRID..ID_VIEW_MARKERS) and the times of day as id ranges. Undo, redo, cut, copy and paste use the standard
+// (ID_VIEW_GRID..ID_VIEW_MARKERS, then ID_VIEW_SUN..ID_VIEW_SPECULAR) and the times of day as id ranges. Undo, redo, cut, copy and paste use the standard
 // MFC ids (ID_EDIT_*). The control bar ids are in the frame's control bar range
 // (AFX_IDW_CONTROLBAR_FIRST..LAST), which CFrameWnd::OnBarCheck needs to show and hide them from the View menu.
 //
@@ -58,6 +58,12 @@
 #define ID_TOOL_BRUSH                   33049
 #define ID_TOOL_AREA_PAINT              33050
 
+// The view toggles after Markers, a second range.
+#define ID_VIEW_SUN                     33060
+#define ID_VIEW_DOODAD_WIREFRAME        33061
+#define ID_VIEW_ANIMATIONS              33062
+#define ID_VIEW_SPECULAR                33063
+
 #define ID_VIEW_WORLD_TOOL              33100
 #define ID_TOOL_NONE                    33101
 #define ID_VIEW_TIME_OF_DAY             33102
@@ -90,16 +96,12 @@
 #define ID_PENDING_LIQUIDS          33223
 #define ID_PENDING_LAYER_COUNT      33224
 #define ID_PENDING_COMPASS          33225
-#define ID_PENDING_SUNLIGHT         33226
 #define ID_PENDING_SEA_LEVEL        33227
 #define ID_PENDING_DEATH_PLANE      33228
-#define ID_PENDING_DOODAD_WIREFRAME 33229
 #define ID_PENDING_CREATURE_DISPLAY 33230
 #define ID_PENDING_TAXI_PATHS       33231
-#define ID_PENDING_ANIMATIONS       33232
 #define ID_PENDING_IDLE             33233
 #define ID_PENDING_PATHING          33234
-#define ID_PENDING_SPECULAR         33235
 #define ID_PENDING_GOTO             33236
 #define ID_PENDING_TEXT             33237
 #define ID_PENDING_OBJECT_INFO      33238

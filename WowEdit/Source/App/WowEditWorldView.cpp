@@ -34,6 +34,7 @@
 #include "WowEdit/Source/App/WowEditAreaEdits.h"
 #include "WowEdit/Source/App/WowEditMapSession.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
+#include "WowEdit/Source/App/WowEditViewToggles.h"
 #include "WowEdit/Source/WowEdit.h"
 
 // See WowEditWorldView.h.
@@ -424,6 +425,21 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
     SI2::SetListenerAttributes(&position, &forward, &up, nullptr);
 }
 
+// A pass of the M2 scene; with Doodads Wireframe, its edges only (the Wireframe world view has the fill off already).
+static void DrawM2Pass(CM2Scene* scene, M2PASS pass) {
+    const bool wireframe = WowEditGetDoodadWireframe() && !(CWorld::enables & Enables::Enable_Wireframe);
+
+    if (wireframe) {
+        g_theGxDevicePtr->MasterEnableSet(GxMasterEnable_PolygonFill, Gx_Disable);
+    }
+
+    scene->Draw(pass);
+
+    if (wireframe) {
+        g_theGxDevicePtr->MasterEnableSet(GxMasterEnable_PolygonFill, Gx_Enable);
+    }
+}
+
 // CGWorldFrame::OnWorldRender, the world part: no units, name plates, spells or chat bubbles.
 static void RenderWorld(float elapsedSec) {
     CSimpleCamera* camera = Camera();
@@ -446,14 +462,15 @@ static void RenderWorld(float elapsedSec) {
 
     TextureCacheResetLoadCount();
     CShaderEffect::UpdateProjMatrix();
-    CWorldScene::Render(camera->m_position, elapsedSec, camera);
+    // Without Animations the M2 scene's clock stands still (CWorldScene::Render advances it by this time only).
+    CWorldScene::Render(camera->m_position, WowEditGetAnimations() ? elapsedSec : 0.0f, camera);
 
     CM2Scene* scene = World::s_m2Scene;
 
     if (scene) {
         scene->SetFloat18(-CWorld::s_unk_CD7758);
         scene->m_passMask = CWorld::m_M2PassMask;
-        scene->Draw(M2PASS_0);
+        DrawM2Pass(scene, M2PASS_0);
 
         GxuSortDrawList(GxuCat_0, GxuSort_VtxStream, *World::GetCamPos());
         GxuFlushDrawList(GxuCat_0, *World::GetCamPos());
@@ -461,16 +478,16 @@ static void RenderWorld(float elapsedSec) {
 
         if (World::SceneCamLiquidStatus(nullptr)) {
             CWorldScene::RenderBarriers(elapsedSec);
-            scene->Draw(M2PASS_1);
+            DrawM2Pass(scene, M2PASS_1);
             CWorldScene::RenderWeather();
             CWorldScene::RenderLiquidPass();
-            scene->Draw(M2PASS_2);
+            DrawM2Pass(scene, M2PASS_2);
         } else {
-            scene->Draw(M2PASS_2);
+            DrawM2Pass(scene, M2PASS_2);
             CWorldScene::RenderLiquidPass();
             CWorldScene::RenderWeather();
             CWorldScene::RenderBarriers(elapsedSec);
-            scene->Draw(M2PASS_1);
+            DrawM2Pass(scene, M2PASS_1);
         }
 
         CWorldScene::RenderParticulate();

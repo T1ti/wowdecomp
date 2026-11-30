@@ -4,12 +4,15 @@
 
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/ShaderEffect/ShadowCache.h"
+#include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Tempest/CMath.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
 #include "WoW/Source/WorldClient/Map.h"
 #include "WoW/Source/WorldClient/MapChunk.h"
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/World.h"
+#include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WowEdit/Source/WowEdit.h"
 #include "WowEdit/Source/WowEditTerrain.h"
 
@@ -152,6 +155,82 @@ static void SetAreas(bool on) {
     }
 }
 
+// ---- Sun: "Switch between real game lights and cheezy lights"
+//
+// On (the default), the real game lights: the Light.dbc colors of the zone and time of day, with their warm
+// directional sun. Off, the cheezy lights: flat and neutral, mostly ambient with a weak gray light from
+// DayNight::SetDirection's noon direction, the same at every time of day and in every zone. From a WoWEdit
+// comparison: with the sun, the ground facing it is about a third brighter and warmer while the shaded sides stay
+// as they are; without, the picture is flatter and grayer. The sky, fog and shadow colors stay the game's.
+
+static const float NOON_SUN_ELEVATION = 2.2165682f; // DayNight::SetDirection's elevation table at noon
+static const float NOON_SUN_AZIMUTH = 3.926991f; // and its azimuth table (the same at every time)
+static const CImVector CHEEZY_DIFFUSE(0x4C, 0x4C, 0x4C, 0xFF);
+static const CImVector CHEEZY_AMBIENT(0x99, 0x99, 0x99, 0xFF);
+
+static bool s_sun = true;
+
+static void ApplyCheezyLight(DNLightInfo& light) {
+    const float sinElevation = CMath::sin_(NOON_SUN_ELEVATION);
+    light.dir.x = CMath::cos_(NOON_SUN_AZIMUTH) * sinElevation;
+    light.dir.y = sinElevation * CMath::sin_(NOON_SUN_AZIMUTH);
+    light.dir.z = CMath::cos_(NOON_SUN_ELEVATION);
+    light.diffuse = CHEEZY_DIFFUSE;
+    light.ambient = CHEEZY_AMBIENT;
+    // The WMO DAY_NIGHT_MID lighting mode's pair as DayNight::SetLightColors makes it from these two: halfway
+    // between them, and that brightened by 0x10.
+    light.mid0 = CImVector(0x72, 0x72, 0x72, 0xFF);
+    light.mid1 = CImVector(0x82, 0x82, 0x82, 0xFF);
+}
+
+static void ApplyCheezyLights(DayNight::DNInfo* info) {
+    ApplyCheezyLight(info->light0);
+    ApplyCheezyLight(info->light1);
+}
+
+static bool GetSun() {
+    return s_sun;
+}
+
+static void SetSun(bool on) {
+    s_sun = on;
+    WorldEditSetLights(on ? nullptr : ApplyCheezyLights);
+}
+
+// ---- Specular: the terrain's specular highlights
+
+static bool s_specular = true;
+
+static bool GetSpecular() {
+    return s_specular;
+}
+
+static void SetSpecular(bool on) {
+    s_specular = on;
+    WorldEditSetTerrainSpecular(on);
+}
+
+// ---- Doodads: animations and wireframe
+
+static bool s_animations = true;
+static bool s_doodadWireframe;
+
+static bool GetAnimations() {
+    return s_animations;
+}
+
+static void SetAnimations(bool on) {
+    s_animations = on;
+}
+
+static bool GetDoodadWireframe() {
+    return s_doodadWireframe;
+}
+
+static void SetDoodadWireframe(bool on) {
+    s_doodadWireframe = on;
+}
+
 static bool GetMarkers() {
     return WowEditGetMarkers();
 }
@@ -179,6 +258,10 @@ static const WowEditViewToggle s_toggles[] = {
     { WOWEDITVIEW_COLLISION, "Collision", "Show / Hide WMO Invisible Collision (the showCollision display)", GetEnable<Enables::Enable_Collision>, SetEnable<Enables::Enable_Collision> },
 #endif
     { WOWEDITVIEW_MARKERS, "Markers", "Sample editor markers (spawn points, paths)", GetMarkers, SetMarkers },
+    { WOWEDITVIEW_SUN, "Sun", "Switch between real game lights and cheezy lights", GetSun, SetSun },
+    { WOWEDITVIEW_DOODAD_WIREFRAME, "Doodads Wireframe", "Show all doodads in wireframe mode", GetDoodadWireframe, SetDoodadWireframe },
+    { WOWEDITVIEW_ANIMATIONS, "Animations", "Show Animations", GetAnimations, SetAnimations },
+    { WOWEDITVIEW_SPECULAR, "Specular", "Terrain specular highlights", GetSpecular, SetSpecular },
 };
 
 const WowEditViewToggle* WowEditGetViewToggles(uint32_t* count) {
@@ -203,6 +286,9 @@ void WowEditViewTogglesInitialize() {
     // The editor starts without the distance fog (and so without the WDL horizon), to see the terrain as it is;
     // Fog or Game View brings both back as the game draws them.
     SetFog(false);
+    // With the sky off, the editor clears to a light blue where the game clears to black (WoWEdit's background).
+    static const CImVector background(0xB6, 0x7D, 0x69, 0xFF);
+    WorldEditSetBackgroundColor(&background);
 }
 
 void WowEditMatchGameView() {
@@ -216,9 +302,21 @@ void WowEditMatchGameView() {
     SetSlopes(false);
     SetAreas(false);
     SetMarkers(false);
+    SetSun(true);
+    SetSpecular(true);
+    SetAnimations(true);
+    SetDoodadWireframe(false);
     WowEditBrushSettings brush = WowEditTerrainGetBrush();
     brush.enabled = false;
     WowEditTerrainSetBrush(brush);
+}
+
+bool WowEditGetAnimations() {
+    return s_animations;
+}
+
+bool WowEditGetDoodadWireframe() {
+    return s_doodadWireframe;
 }
 
 #endif

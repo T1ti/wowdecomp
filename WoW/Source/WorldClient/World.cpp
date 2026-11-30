@@ -1604,6 +1604,10 @@ void DayNight::Update(int32_t reset, const C3Vector* cameraPos) {
     }
 
     DayNight::UpdateLighting();
+#ifdef WOWDECOMP_TOOL_FEATURES
+    // Tool features: the world editor's fixed lights (WorldEditHooks.h).
+    WorldEditApplyLights(info);
+#endif
     DayNight::g_clouds.Update();
     DayNight::UpdateStars();
     DayNight::UpdateFog();

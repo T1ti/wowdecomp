@@ -13,7 +13,7 @@
 
 // ---- View settings
 
-// The View menu's toggles, from Grid to Markers (resource.h keeps their ids in that range).
+// The View menu's toggles, from Grid to Markers and from Sun to Specular (resource.h keeps their ids in those ranges).
 static const struct {
     UINT id;
     int32_t view;
@@ -34,6 +34,10 @@ static const struct {
     { ID_VIEW_NORMALS, WOWEDITVIEW_NORMALS },
     { ID_VIEW_COLLISION, WOWEDITVIEW_COLLISION },
     { ID_VIEW_MARKERS, WOWEDITVIEW_MARKERS },
+    { ID_VIEW_SUN, WOWEDITVIEW_SUN },
+    { ID_VIEW_DOODAD_WIREFRAME, WOWEDITVIEW_DOODAD_WIREFRAME },
+    { ID_VIEW_ANIMATIONS, WOWEDITVIEW_ANIMATIONS },
+    { ID_VIEW_SPECULAR, WOWEDITVIEW_SPECULAR },
 };
 
 static_assert(sizeof(s_viewToggles) / sizeof(s_viewToggles[0]) == NUM_WOWEDITVIEWS, "an id for each view toggle");
@@ -65,6 +69,8 @@ static int32_t TimeOfDay(UINT id) {
 BEGIN_MESSAGE_MAP(CViewSettings, CCmdTarget)
     ON_COMMAND_RANGE(ID_VIEW_GRID, ID_VIEW_MARKERS, &CViewSettings::OnViewToggle)
     ON_UPDATE_COMMAND_UI_RANGE(ID_VIEW_GRID, ID_VIEW_MARKERS, &CViewSettings::OnUpdateViewToggle)
+    ON_COMMAND_RANGE(ID_VIEW_SUN, ID_VIEW_SPECULAR, &CViewSettings::OnViewToggle)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_VIEW_SUN, ID_VIEW_SPECULAR, &CViewSettings::OnUpdateViewToggle)
     ON_COMMAND(ID_VIEW_GAME, &CViewSettings::OnViewGame)
     ON_UPDATE_COMMAND_UI(ID_VIEW_GAME, &CViewSettings::OnUpdateViewGame)
     ON_COMMAND_RANGE(ID_TIME_DAWN, ID_TIME_MIDNIGHT, &CViewSettings::OnTime)

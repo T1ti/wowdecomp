@@ -210,7 +210,12 @@ void CMapRenderChunk::InitializeVertexShaderConstants(const C44Matrix& world, co
 void CMapRenderChunk::SetVertexShader(CMapRenderChunk* renderChunk, int32_t nTextures, BOOL chunkSpecular) {
     STORM_ASSERT(nTextures <= 5);
     SVertexShaderConstants& consts = CMapRenderChunk::s_vertexShaderConsts;
+#ifdef WOWDECOMP_TOOL_FEATURES
+    // Tool features: the world editor's Specular view toggle (WorldEditHooks.h).
+    int32_t specular = WorldEditUseTerrainSpecular(CMap::enableSpecularTerrain);
+#else
     int32_t specular = CMap::enableSpecularTerrain;
+#endif
     int32_t vertexColor = CMapRenderChunk::s_gxBufVertexFormat == GxVBF_PNC;
 
     CM2Lighting lighting(renderChunk->m_sphere);

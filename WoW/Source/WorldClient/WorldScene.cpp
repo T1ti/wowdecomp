@@ -2691,7 +2691,12 @@ void CWorldScene::RenderChunks() {
         GxRsSet(GxRs_FogEnd, info->fog.end);
         GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFF7F7F7F));
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+        // Tool features: the world editor's Specular view toggle (WorldEditHooks.h).
+        if (WorldEditUseTerrainSpecular(CMap::enableSpecularTerrain)) {
+#else
         if (CMap::enableSpecularTerrain) {
+#endif
             GxRsSet(GxRs_MatSpecular, static_cast<int32_t>(0xFFFFFFFF));
             GxRsSet(GxRs_MatSpecularExp, TERRAIN_SPEC_EXP);
         }
@@ -3335,6 +3340,10 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
         clearColor.g = 0x00;
         clearColor.r = 0x00;
         clearColor.a = 0x00;
+#ifdef WOWDECOMP_TOOL_FEATURES
+        // Tool features: the world editor's background color, seen when it hides the sky (WorldEditHooks.h).
+        WorldEditGetBackgroundColor(clearColor);
+#endif
     }
 
     GxSceneClear(GxBufferBit_Color | GxBufferBit_Depth, clearColor);
