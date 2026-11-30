@@ -47,9 +47,6 @@
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
 #include "WoW/Source/WorldClient/DayNight.h"
 #include "Engine/Source/Model2/M2Light.h"
-#ifdef WOWDECOMP_TOOL_FEATURES
-#include "WoW/Source/WorldClient/WorldGameServices.h"
-#endif
 
 // STATIC: 0x00D25488
 float CMapChunk::s_geoToTex;
@@ -138,11 +135,7 @@ void CMapChunk::Purge() {
     }
 
     for (SE2SoundKitObject* sound = this->soundHandleList.Head(); sound;) {
-#ifdef WOWDECOMP_TOOL_FEATURES
-        WorldGame::StopAdvancedSound(sound->m_advancedId);
-#else
         SI2::StopAdvancedSound(sound->m_advancedId);
-#endif
         sound = this->soundHandleList.DeleteNode(sound);
     }
 }
@@ -953,11 +946,7 @@ void CMapChunk::CreateSoundEmitters(bool firstUse) {
         properties.ResetToDefaults();
         properties.m_coneOrientation = &emitter->size;
         properties.m_forceLoop = 1;
-#ifdef WOWDECOMP_TOOL_FEATURES
-        WorldGame::PlaySoundKit(emitter->entryId, &emitter->position, object, &properties, 0, nullptr, 1, 0);
-#else
         SI2::PlaySoundKit(emitter->entryId, &emitter->position, object, &properties, 0, nullptr, 1, 0);
-#endif
     }
 }
 

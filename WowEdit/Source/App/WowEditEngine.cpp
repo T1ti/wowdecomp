@@ -8,6 +8,7 @@
 #include "Engine/Source/ConsoleBase/ConsoleCommand.h"
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/Event/Event.h"
+#include "Engine/Source/FrameScript/FrameScript.h"
 #include "Engine/Source/Gxu/GxuLight.h"
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Os/Gui.h"
@@ -22,6 +23,7 @@
 #include "WoW/Source/DB/Rec/Startup_StringsRec.h"
 #include "WoW/Source/ConsoleDevice/ConsoleDevice.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
+#include "WoW/Source/SoundInterface/SoundInterface2.h"
 #include "WoW/Source/WorldClient/FrameTime.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WorldClient/WorldParam.h"
@@ -62,6 +64,10 @@ static int32_t InitializeContext(const void* data, void* param) {
     SysMsgInitialize();
     WowSysMessageOutput::Initialize();
     ClientDBInitialize();
+    // The sound interface, as the client starts it (InitializeClient), after the script environment its device set-up
+    // reads its strings from: the map's sounds and the editor's previews.
+    FrameScript_Initialize(0);
+    SI2::Init(0);
     CWorldParam::Initialize();
     CWorld::Initialize();
     ShadowInit();
@@ -87,6 +93,8 @@ static int32_t DestroyContext(const void* data, void* param) {
     delete s_session;
     s_session = nullptr;
 
+    SI2::ShutDown(0);
+    FrameScript_Destroy();
     WowSysMessageOutput::Shutdown();
     ClientDBShutdown();
     SysMsgShutdown();

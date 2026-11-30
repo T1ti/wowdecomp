@@ -96,9 +96,6 @@
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "WoW/Source/Game/GameClient/ProjectTex.h"
 #include "WoW/Source/DB/Rec/TerrainTypeRec.h"
-#ifdef WOWDECOMP_TOOL_FEATURES
-#include "WoW/Source/WorldClient/WorldGameServices.h"
-#endif
 
 // VERIFY: 1ce54c55 manual
 // OFFSET: 0x00780CD0
@@ -139,11 +136,7 @@ void CMapStaticEntity::ModelEventCallback(CM2Model* model, uint32_t boneId, uint
 
     switch (eventId) {
         case M2_EVENT_ID::PlayLoopingSoundKit_DSL: {
-#ifdef WOWDECOMP_TOOL_FEATURES
-            if (WorldGame::IsPlaying(&doodadDef->soundKitObject) || WorldGame::IsTooCloseToExistingSoundKit(data, position)) {
-#else
             if (SI2::IsPlaying(&doodadDef->soundKitObject) || SI2::IsTooCloseToExistingSoundKit(data, position)) {
-#endif
                 break;
             }
 
@@ -155,121 +148,65 @@ void CMapStaticEntity::ModelEventCallback(CM2Model* model, uint32_t boneId, uint
             properties.m_software = 1;
             properties.m_maxAudibleBehavior = SE2_MAX_AUDIBLE_MUTE;
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-            WorldGame::PlaySoundKit(data, position, &doodadDef->soundKitObject, &properties, 0, nullptr, 1, 0);
-#else
             SI2::PlaySoundKit(data, position, &doodadDef->soundKitObject, &properties, 0, nullptr, 1, 0);
-#endif
             break;
         }
 
         case M2_EVENT_ID::PlayOneShotSoundKit_DSO:
-#ifdef WOWDECOMP_TOOL_FEATURES
-            WorldGame::PlaySoundKit(data, position, nullptr, nullptr, 0, nullptr, 1, 0);
-#else
             SI2::PlaySoundKit(data, position, nullptr, nullptr, 0, nullptr, 1, 0);
-#endif
             break;
 
         case M2_EVENT_ID::StopSoundKit_DSE:
-#ifdef WOWDECOMP_TOOL_FEATURES
-            WorldGame::StopSound(&doodadDef->soundKitObject, 0, -1.0f, 1);
-#else
             SI2::StopSound(&doodadDef->soundKitObject, 0, -1.0f, 1);
-#endif
             break;
 
         case M2_EVENT_ID::ObjectPackageEnterState2_EWT: {
-#ifdef WOWDECOMP_TOOL_FEATURES
-            CGObject_C* object = WorldGame::ObjectPtr(doodadDef->collisionGuid, TYPE_GAMEOBJECT, __FILE__, __LINE__);
-#else
             CGObject_C* object = ClntObjMgrObjectPtr(doodadDef->collisionGuid, TYPE_GAMEOBJECT, __FILE__, __LINE__);
-#endif
 
             if (object && object->IsTransport() && object->m_effectManager) {
-#ifdef WOWDECOMP_TOOL_FEATURES
-                WorldGame::EffectEnterState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_STOPPED, 1, 0);
-                WorldGame::EffectExitState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_ACCELERATING, 1);
-                WorldGame::EffectExitState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_MOVING, 1);
-                WorldGame::EffectExitState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_DECELERATING, 1);
-#else
                 object->m_effectManager->EnterState(OBJECT_EFFECT_STATE_TRANSPORT_STOPPED, 1, 0);
                 object->m_effectManager->ExitState(OBJECT_EFFECT_STATE_TRANSPORT_ACCELERATING, 1);
                 object->m_effectManager->ExitState(OBJECT_EFFECT_STATE_TRANSPORT_MOVING, 1);
                 object->m_effectManager->ExitState(OBJECT_EFFECT_STATE_TRANSPORT_DECELERATING, 1);
-#endif
             }
 
             break;
         }
 
         case M2_EVENT_ID::ObjectPackageEnterState3_EAC: {
-#ifdef WOWDECOMP_TOOL_FEATURES
-            CGObject_C* object = WorldGame::ObjectPtr(doodadDef->collisionGuid, TYPE_GAMEOBJECT, __FILE__, __LINE__);
-#else
             CGObject_C* object = ClntObjMgrObjectPtr(doodadDef->collisionGuid, TYPE_GAMEOBJECT, __FILE__, __LINE__);
-#endif
 
             if (object && object->IsTransport() && object->m_effectManager) {
-#ifdef WOWDECOMP_TOOL_FEATURES
-                WorldGame::EffectEnterState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_ACCELERATING, 1, 0);
-                WorldGame::EffectExitState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_STOPPED, 1);
-                WorldGame::EffectExitState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_MOVING, 1);
-                WorldGame::EffectExitState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_DECELERATING, 1);
-#else
                 object->m_effectManager->EnterState(OBJECT_EFFECT_STATE_TRANSPORT_ACCELERATING, 1, 0);
                 object->m_effectManager->ExitState(OBJECT_EFFECT_STATE_TRANSPORT_STOPPED, 1);
                 object->m_effectManager->ExitState(OBJECT_EFFECT_STATE_TRANSPORT_MOVING, 1);
                 object->m_effectManager->ExitState(OBJECT_EFFECT_STATE_TRANSPORT_DECELERATING, 1);
-#endif
             }
 
             break;
         }
 
         case M2_EVENT_ID::ObjectPackageEnterState4_EMV: {
-#ifdef WOWDECOMP_TOOL_FEATURES
-            CGObject_C* object = WorldGame::ObjectPtr(doodadDef->collisionGuid, TYPE_GAMEOBJECT, __FILE__, __LINE__);
-#else
             CGObject_C* object = ClntObjMgrObjectPtr(doodadDef->collisionGuid, TYPE_GAMEOBJECT, __FILE__, __LINE__);
-#endif
 
             if (object && object->IsTransport() && object->m_effectManager) {
-#ifdef WOWDECOMP_TOOL_FEATURES
-                WorldGame::EffectEnterState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_MOVING, 1, 0);
-                WorldGame::EffectExitState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_ACCELERATING, 1);
-                WorldGame::EffectExitState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_STOPPED, 1);
-                WorldGame::EffectExitState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_DECELERATING, 1);
-#else
                 object->m_effectManager->EnterState(OBJECT_EFFECT_STATE_TRANSPORT_MOVING, 1, 0);
                 object->m_effectManager->ExitState(OBJECT_EFFECT_STATE_TRANSPORT_ACCELERATING, 1);
                 object->m_effectManager->ExitState(OBJECT_EFFECT_STATE_TRANSPORT_STOPPED, 1);
                 object->m_effectManager->ExitState(OBJECT_EFFECT_STATE_TRANSPORT_DECELERATING, 1);
-#endif
             }
 
             break;
         }
 
         case M2_EVENT_ID::ObjectPackageEnterState5_EDC: {
-#ifdef WOWDECOMP_TOOL_FEATURES
-            CGObject_C* object = WorldGame::ObjectPtr(doodadDef->collisionGuid, TYPE_GAMEOBJECT, __FILE__, __LINE__);
-#else
             CGObject_C* object = ClntObjMgrObjectPtr(doodadDef->collisionGuid, TYPE_GAMEOBJECT, __FILE__, __LINE__);
-#endif
 
             if (object && object->IsTransport() && object->m_effectManager) {
-#ifdef WOWDECOMP_TOOL_FEATURES
-                WorldGame::EffectEnterState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_DECELERATING, 1, 0);
-                WorldGame::EffectExitState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_ACCELERATING, 1);
-                WorldGame::EffectExitState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_MOVING, 1);
-                WorldGame::EffectExitState(object->m_effectManager, OBJECT_EFFECT_STATE_TRANSPORT_STOPPED, 1);
-#else
                 object->m_effectManager->EnterState(OBJECT_EFFECT_STATE_TRANSPORT_DECELERATING, 1, 0);
                 object->m_effectManager->ExitState(OBJECT_EFFECT_STATE_TRANSPORT_ACCELERATING, 1);
                 object->m_effectManager->ExitState(OBJECT_EFFECT_STATE_TRANSPORT_MOVING, 1);
                 object->m_effectManager->ExitState(OBJECT_EFFECT_STATE_TRANSPORT_STOPPED, 1);
-#endif
             }
 
             break;

@@ -20,6 +20,7 @@
 #include "Engine/Source/Tempest/CRect.h"
 #include "WoW/Common/TextureCache.h"
 #include "WoW/Source/DB/Rec/MapRec.h"
+#include "WoW/Source/SoundInterface/SoundInterface2.h"
 #include "WoW/Source/UIUtil/CSimpleCamera.h"
 #include "WoW/Source/WorldClient/DayNight.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
@@ -417,6 +418,10 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
 
     C3Vector target = position + forward;
     CWorld::Update(&position, &target, &position, &streaming);
+
+    // The sounds are heard from the camera, as the game's free camera (CGWorldFrame::OnWorldUpdate).
+    const C3Vector up = camera->Up();
+    SI2::SetListenerAttributes(&position, &forward, &up, nullptr);
 }
 
 // CGWorldFrame::OnWorldRender, the world part: no units, name plates, spells or chat bubbles.

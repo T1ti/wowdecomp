@@ -1710,9 +1710,6 @@ void ForEveryRunOnceWTF::Execute(int32_t (*callback)(const char*)) {
 // VERIFY: f4d6d325 manual
 // OFFSET: 0x004067F0
 bool InitializeGlobal() {
-#ifdef WOWDECOMP_TOOL_FEATURES
-    ClientRegisterWorldGameServices();
-#endif
     SCmdRegisterArgList(s_wowArgList, sizeof(s_wowArgList) / sizeof(s_wowArgList[0]));
     CmdLineProcess();
     LoadMFIL("WoW.mfil");

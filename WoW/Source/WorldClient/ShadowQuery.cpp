@@ -54,7 +54,6 @@
 #include "WoW/Source/DebugFeatures.h"
 #ifdef WOWDECOMP_TOOL_FEATURES
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
-#include "WoW/Source/WorldClient/WorldGameServices.h"
 #endif
 
 // STATIC: 0x00D25300
@@ -127,22 +126,13 @@ void CShadowQuery::FreeBuffers() {
 // OFFSET: 0x007BB3E0
 static void GetViewerPosition(C3Vector* position) {
     *position = DayNight::GetInfo()->cameraPos;
-#ifdef WOWDECOMP_TOOL_FEATURES
-    // An editor view has no camera target.
-    CGCamera* camera = WorldEditGetView() ? nullptr : WorldGame::GetActiveCamera();
-#else
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
-#endif
 
     if (!camera) {
         return;
     }
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-    CGObject_C* object = WorldGame::ObjectPtr(camera->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
-#else
     CGObject_C* object = ClntObjMgrObjectPtr(camera->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
-#endif
 
     if (object) {
         *position = object->GetPosition();

@@ -1,6 +1,7 @@
 # WowEdit64 / WowEdit32: the world editor, an MFC application (Tools/WowEditApp/WowEditApp.h) around the editor core
 # (WowEdit/Source/App/WowEditEngine.h). Built only with WOWDECOMP_TOOL_FEATURES. The executable provides its own entry
-# point and start-up (WowEdit/Source/App/WowEditStartup.h): it links the engine and the world, not the game.
+# point, start-up and program-level functions (WowEdit/Source/App/WowEditStartup.h, WowEditClient.cpp) around the
+# engine and client libraries.
 file(GLOB APP_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
 
 if (WOWDECOMP_ARCH_64)
@@ -44,12 +45,13 @@ target_include_directories(WowEditApp
 
 target_link_options(WowEditApp PRIVATE "/INCREMENTAL:NO" "/ENTRY:start" "/MAP")
 
-# The engine, then the client libraries the world needs. Not the game: Battlenet, Glue, Magic, Minigame, Net, Object,
-# ObjectMgrClient, SoundInterface, Ui, WowServices, WowSvcs, nor the interface engine (Frame, FrameXML). The world calls
-# the game through its game services (WoW/Source/WorldClient/WorldGameServices.h), which the editor leaves empty. Game
-# stays for the world's shadows and projected textures (Game/GameClient/shadow.cpp, ProjectTex.cpp). Client objects with
-# no game in them: the video hardware table (ConsoleDevice) and the system message output (WowClientShared), and the
-# free camera, which the linker takes from UIUtil (CSimpleCamera) without CGCamera and the rest of it.
+# The engine and the client libraries, as Blizzard's tools linked them: the 0.5.3 client's PDB shows each part of the
+# game split into a shared library and a client one (WorldCommon / WorldClient, Object / ObjectClient, Game /
+# GameClient, Magic / MagicClient, DBClient...), the libraries a tool on the same engine links. WorldClient calls the
+# game libraries directly (the object manager, the units, the world frame, the sound interface), so the editor links
+# them; the linker takes from them only what is reached. What the client's own executable defines (Client.cpp,
+# LoadingScreen.cpp, the bot check: not in a library) the editor defines itself (WowEdit/Source/App/WowEditClient.cpp).
+# WowClientShared: the client objects the editor shares (the video hardware table, the system message output).
 target_link_libraries(WowEditApp
     PRIVATE
         WowEdit
@@ -81,6 +83,22 @@ target_link_libraries(WowEditApp
         UIUtil
         WorldClient
         LiquidSystem
+        ComSat
+        FFX
+        Frame
+        FrameXML
+        SteelseriesMouse
+        Battlenet
+        Glue
+        Magic
+        Minigame
+        Net
+        Object
+        ObjectMgrClient
+        SoundInterface
+        Ui
+        WowServices
+        WowSvcs
         dbghelp
         ${WOWEDITAPP_CRT_LIBRARY}
 )

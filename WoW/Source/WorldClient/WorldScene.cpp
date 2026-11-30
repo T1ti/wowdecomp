@@ -135,9 +135,6 @@
 #include "Engine/Source/Services/ParticleSystem2.h"
 #include "Engine/Source/ShaderEffect/Types.h"
 #include "WorldView.h"
-#ifdef WOWDECOMP_TOOL_FEATURES
-#include "WoW/Source/WorldClient/WorldGameServices.h"
-#endif
 
 // STATIC: 0x00ADF350
 float CWorldScene::s_fadeSizeDefault[5] = { 1.0f, 4.0f, 15.0f, 100.0f, 100000.0f };
@@ -1409,11 +1406,7 @@ void CWorldScene::RenderEntitys() {
         CM2Model* model = entity->model;
 
         if (model && model->IsLoaded(0, 0) && !(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN)) {
-#ifdef WOWDECOMP_TOOL_FEATURES
-            CGUnit_C* unit = static_cast<CGUnit_C*>(WorldGame::ObjectPtr(WOWGUID{ entity->funcParam64 }, TYPE_UNIT, __FILE__, __LINE__));
-#else
             CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(WOWGUID{ entity->funcParam64 }, TYPE_UNIT, __FILE__, __LINE__));
-#endif
 
             if (!unit) {
                 if (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_CAST_BLOB_SHADOW) {
@@ -1424,11 +1417,7 @@ void CWorldScene::RenderEntitys() {
                 }
             } else {
                 if ((entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_CAST_BLOB_SHADOW) && unit->m_unit->standState != UNIT_SUBMERGED) {
-#ifdef WOWDECOMP_TOOL_FEATURES
-                    CAaBox standBox = WorldGame::UnitGetStandBox(unit);
-#else
                     CAaBox standBox = unit->GetStandBox();
-#endif
                     CWorldScene::RequestModelStreaming(model, &standBox);
                 }
 
@@ -3367,13 +3356,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
         scene->m_flags &= ~CM2Scene::SCENE_FLAGS::WORLD_ANIMATION_ACTIVE;
     }
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-    if (!toolCamera) {
-        WorldGame::UpdateMissileTrajectoryTargeting();
-    }
-#else
     CGUnit_C::UpdateMissileTrajectoryTargeting();
-#endif
     CShadowQuery::Update();
     CShaderEffect::UpdateProjMatrix();
     CWorldScene::ApplyFogState();
@@ -3443,11 +3426,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
 
     GxXformPop(GxXform_World);
     g_theGxDevicePtr->RsPop();
-#ifdef WOWDECOMP_TOOL_FEATURES
-    WorldGame::CursorReleaseItemMips();
-#else
     CursorReleaseItemMips();
-#endif
 
     if (CWorld::enables & Enables::Enable_CollisionDebug) {
 #ifdef WOWDECOMP_DEBUG_FEATURES

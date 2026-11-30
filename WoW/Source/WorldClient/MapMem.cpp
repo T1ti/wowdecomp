@@ -91,9 +91,6 @@
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "WoW/Source/Game/GameClient/ProjectTex.h"
 #include "WoW/Source/DB/Rec/TerrainTypeRec.h"
-#ifdef WOWDECOMP_TOOL_FEATURES
-#include "WoW/Source/WorldClient/WorldGameServices.h"
-#endif
 
 // VERIFY: bffb685d manual
 // OFFSET: 0x007BFE40
@@ -169,11 +166,7 @@ CMapDoodadDef* CMap::AllocDoodadDef() {
 void CMap::FreeDoodadDef(CMapDoodadDef* doodadDef) {
     STORM_ASSERT(doodadDef);
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-    WorldGame::StopSound(&doodadDef->soundKitObject, 0, -1.0f, 1);
-#else
     SI2::StopSound(&doodadDef->soundKitObject, 0, -1.0f, 1);
-#endif
     STORM_ASSERT(doodadDef->m_parentLinkList.Head() == NULL);
     STORM_ASSERT(doodadDef->model == NULL);
 

@@ -3,7 +3,7 @@
 
 // WowEdit: the world view (port; see App/WowEditEngine.h).
 //
-// The editor draws the world itself, without the game: no player, no object manager, no game interface. It is a
+// The editor draws the world itself, with no player logged in and no game interface (CGWorldFrame). It is a
 // screen layer of its own (ScrnLayerCreate, under the console) that each frame updates the world around a free camera
 // and draws it, the world part of CGWorldFrame::OnWorldUpdate / OnWorldRender: CWorld::Update, the day and night
 // state, CWorld::Render, the model passes, detail doodads, liquids, weather, glares, and the editor overlays and the

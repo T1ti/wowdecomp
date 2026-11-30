@@ -94,9 +94,6 @@
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "WoW/Source/Game/GameClient/ProjectTex.h"
 #include "WoW/Source/DB/Rec/TerrainTypeRec.h"
-#ifdef WOWDECOMP_TOOL_FEATURES
-#include "WoW/Source/WorldClient/WorldGameServices.h"
-#endif
 
 // VERIFY: 2d4db79f manual
 // OFFSET: 0x007BDB10
@@ -503,11 +500,7 @@ void CMapDoodadDef::Update(const C44Matrix& newMat) {
     CWorldMath::TransformAABox(this->mat, collisionBox, this->collideExt);
     CM2Model* model = this->model;
     model->SetWorldTransform(this->mat);
-#ifdef WOWDECOMP_TOOL_FEATURES
-    WorldGame::Set3DPosition(&this->soundKitObject, &this->position);
-#else
     SI2::Set3DPosition(&this->soundKitObject, &this->position);
-#endif
 }
 
 // VERIFY: 33a4955f manual

@@ -20,9 +20,6 @@
 #include "WoW/Source/Client.h"
 #include "WoW/Source/Hardware.h"
 #include "WoW/Source/Ui/GameUI.h"
-#ifdef WOWDECOMP_TOOL_FEATURES
-#include "WoW/Source/WorldClient/WorldGameServices.h"
-#endif
 
 // STATIC: 0x00CABAC8
 static int32_t s_consoleGxOverrideSet[GxOverrides_Last];
@@ -1105,11 +1102,7 @@ void RegisterGxCVars() {
 // VERIFY: 6674b551 auto
 // OFFSET: 0x00769FF0
 int32_t CCGxRestart(const char* command, const char* arguments) {
-#ifdef WOWDECOMP_TOOL_FEATURES
-    WorldGame::ClearWorldOnGxRestart();
-#else
     OnGxRestartClearWorld();
-#endif
     ValidateFormatMonitor(s_requestedFormat);
 
     if (g_theGxDevicePtr->DeviceSetFormat(s_requestedFormat)) {

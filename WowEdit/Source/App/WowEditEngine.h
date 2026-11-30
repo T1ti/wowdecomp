@@ -16,7 +16,7 @@
 //   CWowEditCommander (WowEditCommander.h) dispatches editor commands to modules (War3 WorldEdit's CCommander).
 //   CWowEditModule (WowEditModule.h)       runs commands and reports their state for one editor tool (CWEModule).
 //   CWowEditUndoer (WowEditUndo.h)         the undo and redo stacks of CWowEditUndoable changes (CUndoable).
-//   WowEditWorldView (WowEditWorldView.h)  the world drawn without the game, the free camera, map loading.
+//   WowEditWorldView (WowEditWorldView.h)  the world drawn around a free camera, map loading.
 //
 // The engine keeps the main loop (EventDoMessageLoop): the host is the application around it, not its owner.
 //   - Gx creates its device window as a child of the host's view window (GxSetHostWindow), sized to it.
@@ -29,12 +29,12 @@
 // The editor reads the data folder and start position from WowEdit.ini (WowEditSettings.h) and keeps its own cvars,
 // a windowed device: the device window is a child of the host's view.
 //
-// The editor links the engine and the world, not the game (as the Warcraft III World Editor, which has no game
-// simulation in it). It has its own start-up (WowEditStartup.h) instead of the client's, and the world reaches the
-// game (objects, the active player, the game camera, the interface, the loading screen, the sound interface) only
-// through its game services (WoW/Source/WorldClient/WorldGameServices.h), which the client fills and the editor leaves
-// empty. What the editor shows of the world beyond the map files (creatures, game objects, previews) is its own:
-// models it places itself, not game objects.
+// The editor links the engine and the client libraries as the client does (Tools/WowEditApp/CMakeLists.txt): the
+// world calls the game libraries directly (the object manager, the world frame, the sound interface), and with no
+// player logged in they answer as the client's do before login (no active player, no world frame, no sound kit). The
+// editor has its own start-up (WowEditStartup.h) instead of the client's, and defines what the client's executable
+// defines for the libraries, the start-up state, timers, loading screen and bot check (WowEditClient.cpp). The game
+// libraries are there for what WoWEdit shows of the game: creatures, spell visuals, item appearances.
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 

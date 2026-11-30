@@ -64,9 +64,6 @@
 #include <new>
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/Gx/CGxMatrixStack.h"
-#ifdef WOWDECOMP_TOOL_FEATURES
-#include "WoW/Source/WorldClient/WorldGameServices.h"
-#endif
 
 // STATIC: 0x00AEE008
 uint32_t CMapObj::s_maxLiquidQueryDepth = 2;
@@ -1185,14 +1182,8 @@ void CMapObj::QueryMapObjMinimapGroup(int32_t groupNum, int32_t fromGroup, CAaBo
 
     ::GetMinimapQuads(&group->bbox, box, groupNum, quads, maxQuads);
     int32_t wmoGroupId = group->wmoGroupId;
-#ifdef WOWDECOMP_TOOL_FEATURES
-    CVar* portalMax = WorldGame::GetMinimapPortalMaxCVar();
-
-    if (wmoGroupId == WMO_GROUP_ID_RAVENS_WATCH || wmoGroupId == WMO_GROUP_ID_EAGLES_EYE || !group->portalCount || !portalMax || depth >= static_cast<uint32_t>(portalMax->m_intValue)) {
-#else
 
     if (wmoGroupId == WMO_GROUP_ID_RAVENS_WATCH || wmoGroupId == WMO_GROUP_ID_EAGLES_EYE || !group->portalCount || !g_minimapPortalMaxCVar || depth >= static_cast<uint32_t>(g_minimapPortalMaxCVar->m_intValue)) {
-#endif
         return;
     }
 

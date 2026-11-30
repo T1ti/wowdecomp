@@ -40,6 +40,7 @@
 CRndSeed g_rndSeed(0);
 WOW_LOCALE s_locale;
 WowClientDB<Startup_StringsRec> g_startup_StringsDB;
+uint8_t s_expansionLevel;
 
 // ---- Data
 
@@ -145,6 +146,7 @@ static void SelectLocale(char* locale, uint32_t size) {
 }
 
 static void SetGameLocale(const char* locale) {
+    SStrCopy(s_localeCode, locale, sizeof(s_localeCode));
     const bool isGB = !SStrCmpI(locale, "enGB", STORM_MAX_STR);
 
     for (int32_t i = 0; i < NUM_LOCALES; i++) {
@@ -235,6 +237,8 @@ bool WowEditStartupOpenData() {
     // The base archives, from 63 down.
     const uint32_t availability = OsFileExists("Data\\common.MPQ") ? 2 : 1;
     int32_t basePriority = 63;
+    bool hasExpansion = false;
+    bool hasLichKing = false;
 
     for (uint32_t i = 0; i < sizeof(s_editArchives) / sizeof(s_editArchives[0]); i++) {
         char path[260];
@@ -247,6 +251,8 @@ bool WowEditStartupOpenData() {
             // As the client: not this installation's archive, and no priority taken.
         } else if (SFile::OpenArchive(path, basePriority, ARCHIVE_FLAGS, &archive)) {
             *s_archives.New() = archive;
+            hasExpansion = hasExpansion || !SStrCmpI(s_editArchives[i].m_name, "expansion.MPQ", STORM_MAX_STR);
+            hasLichKing = hasLichKing || !SStrCmpI(s_editArchives[i].m_name, "lichking.MPQ", STORM_MAX_STR);
         } else if (s_editArchives[i].m_required) {
             // As the client's message for a missing archive.
             char message[300];
@@ -258,6 +264,8 @@ bool WowEditStartupOpenData() {
         basePriority--;
     }
 
+    // As the client, from the expansion archives installed.
+    s_expansionLevel = hasLichKing ? EXPANSION_LICH_KING : (hasExpansion ? EXPANSION_BURNING_CRUSADE : EXPANSION_CLASSIC);
     return true;
 }
 
