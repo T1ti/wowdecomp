@@ -83,4 +83,19 @@ class CAreaTool : public CEditTool {
     bool m_overlayWasOn = false;
 };
 
+// Flight Bounds: shows the tiles' flight bounds (WowEditSetFlightBounds) while it is up.
+class CFlightBoundsTool : public CEditTool {
+    public:
+    using CEditTool::CEditTool;
+
+    bool IsUp() override;
+    void SetUp(bool up) override;
+
+    protected:
+    bool CanUse() override;
+    afx_msg void OnToolFlightBounds();
+    afx_msg void OnUpdateToolFlightBounds(CCmdUI* cmdUI);
+    DECLARE_MESSAGE_MAP()
+};
+
 #endif

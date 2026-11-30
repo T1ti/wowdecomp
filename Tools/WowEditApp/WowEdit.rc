@@ -109,7 +109,7 @@ BEGIN
         MENUITEM "&Weather",                        ID_PENDING_WEATHER
         MENUITEM "Li&quids",                        ID_PENDING_LIQUIDS
         MENUITEM "&Flight Paths",                   ID_PENDING_FLIGHT_PATHS
-        MENUITEM "Flight &Bounds",                  ID_PENDING_FLIGHT_BOUNDS
+        MENUITEM "Flight &Bounds",                  ID_TOOL_FLIGHT_BOUNDS
         MENUITEM SEPARATOR
         MENUITEM "&Model Viewer",                   ID_PENDING_MODEL_VIEWER
     END
@@ -304,7 +304,7 @@ BEGIN
     ID_PENDING_SHOW_LAYERS      "Show Layers (not available yet)\nShow Layers"
     ID_PENDING_MULTIPLE_CHUNKS  "Edit Multiple Chunks at once. (not available yet)\nMultiple Chunks"
     ID_PENDING_GROUND_EFFECTS   "Ground Effects Tools (not available yet)\nGround Effects"
-    ID_PENDING_FLIGHT_BOUNDS    "Flight Bounds (not available yet)\nFlight Bounds"
+    ID_TOOL_FLIGHT_BOUNDS   "Flight Bounds: shows the upper and lower flight bounds of the tiles around the camera\nFlight Bounds"
     ID_PENDING_DOODADS          "Show Doodad Tools (not available yet)\nDoodad Tools"
     ID_PENDING_SOUND_POINTS     "Sound Points (not available yet)\nSound Points"
     ID_PENDING_LIGHTS           "Point/Spot Lights (not available yet)\nLights"

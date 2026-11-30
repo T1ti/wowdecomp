@@ -3,6 +3,7 @@
 #include <cstdint>
 #include "WowEditDoc.h"
 #include "resource.h"
+#include "WowEdit/Source/App/WowEditOverlays.h"
 #include "WowEdit/Source/App/WowEditSession.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
@@ -204,5 +205,33 @@ void CAreaTool::OnToolAreaPaint() {
 }
 
 void CAreaTool::OnUpdateToolAreaPaint(CCmdUI* cmdUI) {
+    this->Update(cmdUI);
+}
+
+// ---- Flight Bounds
+
+BEGIN_MESSAGE_MAP(CFlightBoundsTool, CEditTool)
+    ON_COMMAND(ID_TOOL_FLIGHT_BOUNDS, &CFlightBoundsTool::OnToolFlightBounds)
+    ON_UPDATE_COMMAND_UI(ID_TOOL_FLIGHT_BOUNDS, &CFlightBoundsTool::OnUpdateToolFlightBounds)
+END_MESSAGE_MAP()
+
+bool CFlightBoundsTool::IsUp() {
+    return WowEditGetFlightBounds();
+}
+
+void CFlightBoundsTool::SetUp(bool up) {
+    WowEditSetFlightBounds(up);
+}
+
+// Not before a map is open.
+bool CFlightBoundsTool::CanUse() {
+    return this->m_document.GetMapId() >= 0;
+}
+
+void CFlightBoundsTool::OnToolFlightBounds() {
+    this->Toggle();
+}
+
+void CFlightBoundsTool::OnUpdateToolFlightBounds(CCmdUI* cmdUI) {
     this->Update(cmdUI);
 }

@@ -5,7 +5,15 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include "Engine/Source/Base/Status.h"
+#include "Engine/Source/Gx/CGxBuf.h"
+#include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Gx/CGxTexFlags.h"
+#include "Engine/Source/Gx/CGxVertexPCT.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Gxu/GxuDebugDraw.h"
+#include "Engine/Source/Services/Texture.h"
+#include "Engine/Source/ShaderEffect/Types.h"
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/CImVector.h"
@@ -201,41 +209,32 @@ static void DrawPlaneTriangle(const C3Vector& a, const C3Vector& b, const C3Vect
     GxuDebugDrawTriangle(a, b, c, DEATH_PLANE_FILL, GXUDEBUGSTYLE_SURFACE);
 }
 
-static void DrawDeathPlaneTile(float maxX, float maxY, const int16_t* bounds) {
+// One plane of a tile's flight bounds: its nine heights (one plane of flyingBbox), or a flat one at z without them.
+// The outline is drawn before the fill (lines go first in their phase), so it shows through other planes in front.
+static void DrawBoundsPlaneTile(float maxX, float maxY, const int16_t* heights, float z, const CImVector& fill, const CImVector& edge) {
     C3Vector corners[9];
 
     for (uint32_t i = 0; i < 9; i++) {
-        const float z = bounds ? static_cast<float>(bounds[FLIGHT_BOUNDS_LOWER + i]) : DEFAULT_DEATH_PLANE;
-        corners[i] = C3Vector(maxX + s_flightVertices[i][0], maxY + s_flightVertices[i][1], z);
+        corners[i] = C3Vector(maxX + s_flightVertices[i][0], maxY + s_flightVertices[i][1], heights ? static_cast<float>(heights[i]) : z);
     }
 
     for (const auto& triangle : s_flightTriangles) {
-        DrawPlaneTriangle(corners[triangle[0]], corners[triangle[1]], corners[triangle[2]]);
+        GxuDebugDrawTriangle(corners[triangle[0]], corners[triangle[1]], corners[triangle[2]], fill, GXUDEBUGSTYLE_SURFACE);
     }
 
     // The tile's outline.
     static const uint32_t s_outline[] = { 0, 1, 2, 5, 8, 7, 6, 3, 0 };
 
     for (uint32_t i = 0; i + 1 < sizeof(s_outline) / sizeof(s_outline[0]); i++) {
-        GxuDebugDrawLine(corners[s_outline[i]], corners[s_outline[i + 1]], DEATH_PLANE_EDGE, GXUDEBUGSTYLE_SURFACE);
+        GxuDebugDrawLine(corners[s_outline[i]], corners[s_outline[i + 1]], edge, GXUDEBUGSTYLE_SURFACE);
     }
 }
 
-static void DrawDeathPlane(const C3Vector& camera) {
-    if (CMap::bDungeon) {
-        // No tiles in a dungeon: a square out to the far clip.
-        const float e = World::farClip;
-        const C3Vector a(camera.x - e, camera.y - e, DEFAULT_DEATH_PLANE);
-        const C3Vector b(camera.x + e, camera.y - e, DEFAULT_DEATH_PLANE);
-        const C3Vector c(camera.x + e, camera.y + e, DEFAULT_DEATH_PLANE);
-        const C3Vector d(camera.x - e, camera.y + e, DEFAULT_DEATH_PLANE);
-        DrawPlaneTriangle(a, b, c);
-        DrawPlaneTriangle(a, c, d);
-        return;
-    }
-
-    // Tile indices as CMap::GetFlightBounds takes them: the first area index from y, the second from x. Every tile
-    // with a part within the far clip of the camera (on the ground plane), as far as the terrain is drawn.
+// Calls draw(maxX, maxY, ix, iy) for every map tile with a part within the far clip of the camera (on the ground
+// plane), as far as the terrain is drawn. Tile indices as CMap::GetFlightBounds takes them: the first area index from
+// y, the second from x.
+template <class F>
+static void ForEachTileInFarClip(const C3Vector& camera, F draw) {
     const float farClip = World::farClip;
     const int32_t tileFromX = static_cast<int32_t>((HALF_WORLD_SIZE - camera.x) / MD_AREA_POLY_SIZE);
     const int32_t tileFromY = static_cast<int32_t>((HALF_WORLD_SIZE - camera.y) / MD_AREA_POLY_SIZE);
@@ -252,16 +251,206 @@ static void DrawDeathPlane(const C3Vector& camera) {
             const float nearestX = std::min(std::max(camera.x, maxX - MD_AREA_POLY_SIZE), maxX);
             const float nearestY = std::min(std::max(camera.y, maxY - MD_AREA_POLY_SIZE), maxY);
 
-            if (DistanceSquared2D(C3Vector(nearestX, nearestY, 0.0f), camera) > farClip * farClip) {
+            if (DistanceSquared2D(C3Vector(nearestX, nearestY, 0.0f), camera) <= farClip * farClip) {
+                draw(maxX, maxY, ix, iy);
+            }
+        }
+    }
+}
+
+// A loaded tile's flight bounds (MFBO), or null.
+static const int16_t* TileFlightBounds(int32_t ix, int32_t iy) {
+    const CMapArea* area = CMap::GetArea(iy, ix);
+    return area && !area->asyncObject ? area->flyingBbox : nullptr;
+}
+
+static void DrawDeathPlane(const C3Vector& camera) {
+    if (CMap::bDungeon) {
+        // No tiles in a dungeon: a square out to the far clip.
+        const float e = World::farClip;
+        const C3Vector a(camera.x - e, camera.y - e, DEFAULT_DEATH_PLANE);
+        const C3Vector b(camera.x + e, camera.y - e, DEFAULT_DEATH_PLANE);
+        const C3Vector c(camera.x + e, camera.y + e, DEFAULT_DEATH_PLANE);
+        const C3Vector d(camera.x - e, camera.y + e, DEFAULT_DEATH_PLANE);
+        DrawPlaneTriangle(a, b, c);
+        DrawPlaneTriangle(a, c, d);
+        return;
+    }
+
+    // As World::GetFlightBoundsLower: a loaded tile's own lower plane, otherwise the camera's default.
+    ForEachTileInFarClip(camera, [](float maxX, float maxY, int32_t ix, int32_t iy) {
+        const int16_t* bounds = TileFlightBounds(ix, iy);
+        DrawBoundsPlaneTile(maxX, maxY, bounds ? bounds + FLIGHT_BOUNDS_LOWER : nullptr, DEFAULT_DEATH_PLANE, DEATH_PLANE_FILL, DEATH_PLANE_EDGE);
+    });
+}
+
+// ---- Flight Bounds (the Flight Bounds tool)
+//
+// Two styles (WowEditSetFlightBoundsStyle). The editor's, the default: each loaded tile's flight bounds (MFBO) as two
+// translucent planes with their outlines, the upper one cyan and the lower one red as the Death Plane draws it, out to
+// the far clip; tiles without flight bounds are left out (the client then holds no ceiling, and the Death Plane view
+// shows the default floor). And 4.1's, as it shipped:
+//
+// TOOL: 4.1 0x00CD70D0 CMap::RenderFlightBounds(const C3Vector&), called by CWorldMap::RenderFlightBounds from
+// CWorldScene::Render under a world enable. Over the 7 x 7 tiles around the camera, each loaded tile with flight bounds
+// (MFBO) is drawn as its two 3 x 3 grids, the upper plane (flyingBbox[0..8]) and the lower one ([9..17]), with the 8
+// triangles of CMap::GetFlightBounds (4.1 s_flightBoundsIndices and s_flightBoundsPoints, the Death Plane's tables),
+// in one streamed PCT batch: a constant translucent color (0x8080FFFF) times the "XTextures\FX\LBTBarrier" barrier
+// texture, which wraps twice across a tile. Depth tested without depth writes, no culling, alpha blended, unlit;
+// nothing in dungeons (the map's flag 1). 4.1's world shader pair (DefaultShaders 22) is the fixed-function texture
+// times vertex color here.
+
+static bool s_flightBounds;
+
+void WowEditSetFlightBounds(bool show) {
+    s_flightBounds = show;
+}
+
+bool WowEditGetFlightBounds() {
+    return s_flightBounds;
+}
+
+static WOWEDITFLIGHTBOUNDSSTYLE s_flightBoundsStyle = WOWEDITFLIGHTBOUNDS_EDITOR;
+
+void WowEditSetFlightBoundsStyle(WOWEDITFLIGHTBOUNDSSTYLE style) {
+    s_flightBoundsStyle = style;
+}
+
+WOWEDITFLIGHTBOUNDSSTYLE WowEditGetFlightBoundsStyle() {
+    return s_flightBoundsStyle;
+}
+
+static const CImVector FLIGHT_CEILING_FILL(0xE0, 0xC0, 0x30, 0x50);
+static const CImVector FLIGHT_CEILING_EDGE(0xFF, 0xE8, 0x40, 0xC0);
+
+static void DrawFlightBoundsPlanes(const C3Vector& camera) {
+    if (CMap::bDungeon) {
+        return;
+    }
+
+    ForEachTileInFarClip(camera, [](float maxX, float maxY, int32_t ix, int32_t iy) {
+        if (const int16_t* bounds = TileFlightBounds(ix, iy)) {
+            DrawBoundsPlaneTile(maxX, maxY, bounds, 0.0f, FLIGHT_CEILING_FILL, FLIGHT_CEILING_EDGE);
+            DrawBoundsPlaneTile(maxX, maxY, bounds + FLIGHT_BOUNDS_LOWER, 0.0f, DEATH_PLANE_FILL, DEATH_PLANE_EDGE);
+        }
+    });
+}
+
+static const int32_t FLIGHT_BOUNDS_RADIUS = 3; // tiles around the camera's
+static const uint32_t FLIGHT_BOUNDS_MAX_TILES = (2 * FLIGHT_BOUNDS_RADIUS + 1) * (2 * FLIGHT_BOUNDS_RADIUS + 1);
+static const uint32_t FLIGHT_BOUNDS_POINTS = 9; // per plane
+static const CImVector FLIGHT_BOUNDS_COLOR(0xFF, 0xFF, 0x80, 0x80);
+
+// 4.1 0x0155B2C0: the grid's texture coordinates, 0..2 across the tile.
+static const C2Vector s_flightTexCoords[FLIGHT_BOUNDS_POINTS] = {
+    C2Vector(0.0f, 0.0f), C2Vector(1.0f, 0.0f), C2Vector(2.0f, 0.0f),
+    C2Vector(0.0f, 1.0f), C2Vector(1.0f, 1.0f), C2Vector(2.0f, 1.0f),
+    C2Vector(0.0f, 2.0f), C2Vector(1.0f, 2.0f), C2Vector(2.0f, 2.0f),
+};
+
+static CTexture* s_flightBoundsTexture;
+
+static void DrawFlightBounds41(const C3Vector& camera) {
+    if (CMap::bDungeon) {
+        return;
+    }
+
+    if (!s_flightBoundsTexture) {
+        CStatus status;
+        s_flightBoundsTexture = TextureCreate("XTextures\\FX\\LBTBarrier", CGxTexFlags(GxTex_LinearMipLinear, 1, 1), &status, 0);
+    }
+
+    CImVector color = FLIGHT_BOUNDS_COLOR;
+    GxFormatColor(color);
+
+    CGxDevice* device = g_theGxDevicePtr;
+    CGxBuf* vertexBuf = device->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT), FLIGHT_BOUNDS_MAX_TILES * 2 * FLIGHT_BOUNDS_POINTS);
+    CGxBuf* indexBuf = device->BufStream(GxPoolTarget_Index, sizeof(uint16_t), FLIGHT_BOUNDS_MAX_TILES * 2 * 8 * 3);
+    CGxVertexPCT* vertices = reinterpret_cast<CGxVertexPCT*>(device->BufLock(vertexBuf));
+    uint16_t* indices = reinterpret_cast<uint16_t*>(device->BufLock(indexBuf));
+    uint32_t vertexCount = 0;
+    uint32_t indexCount = 0;
+
+    // Tile indices as the Death Plane takes them (CMap::GetArea: the first index from y, the second from x).
+    const int32_t tileFromX = static_cast<int32_t>((HALF_WORLD_SIZE - camera.x) / MD_AREA_POLY_SIZE);
+    const int32_t tileFromY = static_cast<int32_t>((HALF_WORLD_SIZE - camera.y) / MD_AREA_POLY_SIZE);
+
+    for (int32_t ix = tileFromX - FLIGHT_BOUNDS_RADIUS; vertices && indices && ix <= tileFromX + FLIGHT_BOUNDS_RADIUS; ix++) {
+        for (int32_t iy = tileFromY - FLIGHT_BOUNDS_RADIUS; iy <= tileFromY + FLIGHT_BOUNDS_RADIUS; iy++) {
+            if (ix < 0 || iy < 0 || ix >= MAP_AREAS_PER_AXIS || iy >= MAP_AREAS_PER_AXIS) {
                 continue;
             }
 
-            // As World::GetFlightBoundsLower: a loaded tile's own lower plane, otherwise the camera's default.
             const CMapArea* area = CMap::GetArea(iy, ix);
-            const int16_t* bounds = area && !area->asyncObject ? area->flyingBbox : nullptr;
-            DrawDeathPlaneTile(maxX, maxY, bounds);
+
+            if (!area || area->asyncObject || !area->flyingBbox) {
+                continue;
+            }
+
+            const float maxX = HALF_WORLD_SIZE - ix * MD_AREA_POLY_SIZE;
+            const float maxY = HALF_WORLD_SIZE - iy * MD_AREA_POLY_SIZE;
+
+            // Upper plane, then lower: flyingBbox holds them in that order.
+            for (uint32_t i = 0; i < 2 * FLIGHT_BOUNDS_POINTS; i++) {
+                CGxVertexPCT& vertex = vertices[vertexCount + i];
+                const uint32_t point = i % FLIGHT_BOUNDS_POINTS;
+                vertex.p = C3Vector(maxX + s_flightVertices[point][0], maxY + s_flightVertices[point][1], static_cast<float>(area->flyingBbox[i]));
+                vertex.c = color;
+                vertex.tc = s_flightTexCoords[point];
+            }
+
+            for (uint32_t plane = 0; plane < 2; plane++) {
+                for (const auto& triangle : s_flightTriangles) {
+                    for (uint32_t corner : triangle) {
+                        indices[indexCount++] = static_cast<uint16_t>(vertexCount + plane * FLIGHT_BOUNDS_POINTS + corner);
+                    }
+                }
+            }
+
+            vertexCount += 2 * FLIGHT_BOUNDS_POINTS;
         }
     }
+
+    device->BufUnlock(vertexBuf, vertexCount * sizeof(CGxVertexPCT));
+    vertexBuf->m_hasData = 1;
+    device->BufUnlock(indexBuf, indexCount * sizeof(uint16_t));
+    indexBuf->m_hasData = 1;
+
+    if (!indexCount) {
+        return;
+    }
+
+    device->RsPush();
+
+    C44Matrix world;
+    world.Translate(C3Vector(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z));
+    device->XformPushAndSet(GxXform_World, world);
+
+    device->RsSet(GxRs_BlendingMode, static_cast<int32_t>(GxBlend_Alpha));
+    GxRsDefault(GxRs_AlphaRef);
+    device->RsSet(GxRs_Lighting, 0);
+    device->RsSet(GxRs_DepthWrite, 0);
+    device->RsSet(GxRs_DepthTest, 1);
+    device->RsSet(GxRs_Culling, 0);
+    device->RsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
+    device->RsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
+    device->RsSet(GxRs_ColorOp0, GxTexOp_Mod);
+    device->RsSet(GxRs_AlphaOp0, GxTexOp_Mod);
+    device->RsSet(GxRs_Texture0, s_flightBoundsTexture ? static_cast<void*>(TextureGetGxTex(s_flightBoundsTexture, 1, nullptr)) : nullptr);
+
+    GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
+    device->PrimIndexPtr(indexBuf);
+
+    CGxBatch batch;
+    batch.m_primType = GxPrim_Triangles;
+    batch.m_start = 0;
+    batch.m_count = indexCount;
+    batch.m_minIndex = 0;
+    batch.m_maxIndex = static_cast<uint16_t>(vertexCount - 1);
+    device->Draw(&batch, 1);
+
+    GxXformPop(GxXform_World);
+    device->RsPop();
 }
 
 // ---- Taxi Paths
@@ -290,11 +479,13 @@ static const CImVector TAXI_PATH_CONE(0xF0, 0xE0, 0x30, 0x90); // translucent cy
 static const CImVector TAXI_NODE_SPHERE(0xFF, 0x50, 0x20, 0xFF); // blue
 
 // The current map's path nodes ordered by path then node index, its taxi nodes, and its legs' curves as line strips
-// (s_taxiStripEnds: the end of each strip in s_taxiSamples); rebuilt when the map changes.
+// (s_taxiStripEnds: the end of each strip in s_taxiSamples; s_taxiStripBounds: its box, min then max, so strips out
+// of range are skipped whole); rebuilt when the map changes.
 static TSGrowableArray<const TaxiPathNodeRec*> s_taxiNodes;
 static TSGrowableArray<const TaxiNodesRec*> s_taxiStations;
 static TSGrowableArray<C3Vector> s_taxiSamples;
 static TSGrowableArray<uint32_t> s_taxiStripEnds;
+static TSGrowableArray<C3Vector> s_taxiStripBounds;
 static int32_t s_taxiMap = -1;
 
 // The checks C3Spline_CatmullRom::ISetPoints asserts: more than 3 points, and no two equal neighbors inside.
@@ -312,7 +503,25 @@ static bool IsValidCatmullRom(const C3Vector* points, uint32_t count) {
     return true;
 }
 
+// Closes the strip that starts at begin in s_taxiSamples.
+static void EndTaxiStrip(uint32_t begin) {
+    *s_taxiStripEnds.New() = s_taxiSamples.m_count;
+    C3Vector minimum = s_taxiSamples.m_data[begin];
+    C3Vector maximum = minimum;
+
+    for (uint32_t i = begin + 1; i < s_taxiSamples.m_count; i++) {
+        const C3Vector& p = s_taxiSamples.m_data[i];
+        minimum = C3Vector(std::min(minimum.x, p.x), std::min(minimum.y, p.y), std::min(minimum.z, p.z));
+        maximum = C3Vector(std::max(maximum.x, p.x), std::max(maximum.y, p.y), std::max(maximum.z, p.z));
+    }
+
+    *s_taxiStripBounds.New() = minimum;
+    *s_taxiStripBounds.New() = maximum;
+}
+
 static void SampleTaxiLeg(const C3Vector* points, uint32_t count) {
+    const uint32_t begin = s_taxiSamples.m_count;
+
     if (IsValidCatmullRom(points, count)) {
         C3Spline_CatmullRom spline;
         spline.SetPoints(points, count);
@@ -329,7 +538,7 @@ static void SampleTaxiLeg(const C3Vector* points, uint32_t count) {
             }
 
             spline.Pos(1.0f, *s_taxiSamples.New(), C3Spline::EVAL_ARCLENGTH);
-            *s_taxiStripEnds.New() = s_taxiSamples.m_count;
+            EndTaxiStrip(begin);
             return;
         }
     }
@@ -338,7 +547,7 @@ static void SampleTaxiLeg(const C3Vector* points, uint32_t count) {
         *s_taxiSamples.New() = points[i];
     }
 
-    *s_taxiStripEnds.New() = s_taxiSamples.m_count;
+    EndTaxiStrip(begin);
 }
 
 static void BuildTaxiPaths(int32_t mapId) {
@@ -347,6 +556,7 @@ static void BuildTaxiPaths(int32_t mapId) {
     s_taxiStations.SetCount(0);
     s_taxiSamples.SetCount(0);
     s_taxiStripEnds.SetCount(0);
+    s_taxiStripBounds.SetCount(0);
 
     // Legs, as ShipPath::BuildLegs walks a path's records.
     TSGrowableArray<C3Vector> leg;
@@ -419,6 +629,45 @@ static C44Matrix ConeTransform(const C3Vector& position, const C3Vector& directi
     return transform;
 }
 
+static C3Vector TransformPoint(const C44Matrix& m, float x, float y, float z) {
+    return C3Vector(m.d0 + m.a0 * x + m.b0 * y + m.c0 * z, m.d1 + m.a1 * x + m.b1 * y + m.c1 * z, m.d2 + m.a2 * x + m.b2 * y + m.c2 * z);
+}
+
+// The cone shape (GxuConeShapeFactory: apex at z = +0.5, a 12-segment base at z = -0.5) as debug triangles, so the
+// cones go out in batched draws instead of a draw call each (two when translucent). GXUDEBUGSTYLE_SURFACE gives them
+// the depth pre-pass the shape drawer makes for a translucent shape: only their nearest surface blends.
+static const uint32_t TAXI_CONE_SEGMENTS = 12;
+
+static void DrawCone(const C44Matrix& transform, const CImVector& color) {
+    static float s_circle[TAXI_CONE_SEGMENTS][2];
+    static bool s_circleReady;
+
+    if (!s_circleReady) {
+        for (uint32_t i = 0; i < TAXI_CONE_SEGMENTS; i++) {
+            const float angle = static_cast<float>(i) / static_cast<float>(TAXI_CONE_SEGMENTS) * 6.2831853f;
+            s_circle[i][0] = cosf(angle);
+            s_circle[i][1] = sinf(angle);
+        }
+
+        s_circleReady = true;
+    }
+
+    const C3Vector apex = TransformPoint(transform, 0.0f, 0.0f, 0.5f);
+    const C3Vector base = TransformPoint(transform, 0.0f, 0.0f, -0.5f);
+    C3Vector rim[TAXI_CONE_SEGMENTS];
+
+    for (uint32_t i = 0; i < TAXI_CONE_SEGMENTS; i++) {
+        rim[i] = TransformPoint(transform, s_circle[i][0], s_circle[i][1], -0.5f);
+    }
+
+    for (uint32_t i = 0; i < TAXI_CONE_SEGMENTS; i++) {
+        const C3Vector& a = rim[i];
+        const C3Vector& b = rim[(i + 1) % TAXI_CONE_SEGMENTS];
+        GxuDebugDrawTriangle(apex, a, b, color, GXUDEBUGSTYLE_SURFACE);
+        GxuDebugDrawTriangle(base, b, a, color, GXUDEBUGSTYLE_SURFACE);
+    }
+}
+
 static C3Vector NodePosition(const TaxiPathNodeRec* node) {
     return C3Vector(node->m_loc[0], node->m_loc[1], node->m_loc[2]);
 }
@@ -455,7 +704,7 @@ static void DrawTaxiPaths(const C3Vector& camera, int32_t mapId) {
         const bool stop = (node->m_flags & TAXI_PATH_NODE_FLAG_STOP) != 0;
         const C44Matrix cone = stop ? ConeTransform(position, direction, TAXI_STOP_CONE_RADIUS, TAXI_STOP_CONE_LENGTH)
                                     : ConeTransform(position, direction, TAXI_NODE_CONE_RADIUS, TAXI_NODE_CONE_LENGTH);
-        GxuDebugDrawShape(GXUDEBUGSHAPE_CONE, cone, TAXI_PATH_CONE, GXUDEBUGSTYLE_SOLID);
+        DrawCone(cone, TAXI_PATH_CONE);
     }
 
     for (uint32_t i = 0; i < s_taxiStations.m_count; i++) {
@@ -471,6 +720,15 @@ static void DrawTaxiPaths(const C3Vector& camera, int32_t mapId) {
 
     for (uint32_t s = 0; s < s_taxiStripEnds.m_count; s++) {
         const uint32_t end = s_taxiStripEnds.m_data[s];
+        const C3Vector& minimum = s_taxiStripBounds.m_data[2 * s];
+        const C3Vector& maximum = s_taxiStripBounds.m_data[2 * s + 1];
+        const C3Vector nearest(std::min(std::max(camera.x, minimum.x), maximum.x), std::min(std::max(camera.y, minimum.y), maximum.y),
+                               std::min(std::max(camera.z, minimum.z), maximum.z));
+
+        if (DistanceSquared(nearest, camera) > distance) {
+            begin = end;
+            continue;
+        }
 
         for (uint32_t i = begin + 1; i < end; i++) {
             const C3Vector& a = s_taxiSamples.m_data[i - 1];
@@ -498,6 +756,14 @@ void WowEditDrawOverlays(const C3Vector& camera, int32_t mapId) {
 
     if (s_taxiPaths) {
         DrawTaxiPaths(camera, mapId);
+    }
+
+    if (s_flightBounds) {
+        if (s_flightBoundsStyle == WOWEDITFLIGHTBOUNDS_4_1) {
+            DrawFlightBounds41(camera);
+        } else {
+            DrawFlightBoundsPlanes(camera);
+        }
     }
 }
 

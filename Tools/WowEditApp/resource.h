@@ -57,6 +57,7 @@
 #define ID_VIEW_AZERTY                  33048
 #define ID_TOOL_BRUSH                   33049
 #define ID_TOOL_AREA_PAINT              33050
+#define ID_TOOL_FLIGHT_BOUNDS           33051
 
 // The view toggles after Markers, a second range.
 #define ID_VIEW_SUN                     33060
@@ -92,7 +93,6 @@
 #define ID_PENDING_SHOW_LAYERS      33216
 #define ID_PENDING_MULTIPLE_CHUNKS  33217
 #define ID_PENDING_GROUND_EFFECTS   33218
-#define ID_PENDING_FLIGHT_BOUNDS    33219
 #define ID_PENDING_DOODADS          33220
 #define ID_PENDING_SOUND_POINTS     33221
 #define ID_PENDING_LIGHTS           33222

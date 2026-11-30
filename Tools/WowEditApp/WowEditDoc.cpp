@@ -22,7 +22,7 @@ BEGIN_MESSAGE_MAP(CWowEditDoc, CDocument)
     ON_UPDATE_COMMAND_UI(ID_TOOL_NONE, &CWowEditDoc::OnUpdateToolNone)
 END_MESSAGE_MAP()
 
-CWowEditDoc::CWowEditDoc() : m_terrainTool(*this), m_areaTool(*this), m_tools { &m_terrainTool, &m_areaTool } {
+CWowEditDoc::CWowEditDoc() : m_terrainTool(*this), m_areaTool(*this), m_flightBoundsTool(*this), m_tools { &m_terrainTool, &m_areaTool, &m_flightBoundsTool } {
     this->m_session = nullptr;
 }
 

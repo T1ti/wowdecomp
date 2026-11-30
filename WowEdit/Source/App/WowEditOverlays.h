@@ -14,6 +14,9 @@
 //   - Taxi Paths ("Taxi paths"): the TaxiPathNode.dbc paths on the current map, flight paths and transport routes
 //     alike, as the curves the client builds from them (ShipPath's legs, each a Catmull-Rom spline through its
 //     nodes), with a cone at each node pointing along the path, and a sphere at each taxi node (TaxiNodes.dbc).
+// And the Flight Bounds tool's view (the tools bar, not a Display toggle): both planes of the tiles' flight bounds,
+// upper and lower, as translucent planes like the Death Plane's, or as 4.1's CMap::RenderFlightBounds drew them (a
+// textured barrier over the 7 x 7 tiles around the camera).
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
@@ -27,6 +30,16 @@ void WowEditSetDeathPlane(bool show);
 bool WowEditGetDeathPlane();
 void WowEditSetTaxiPaths(bool show);
 bool WowEditGetTaxiPaths();
+void WowEditSetFlightBounds(bool show);
+bool WowEditGetFlightBounds();
+
+enum WOWEDITFLIGHTBOUNDSSTYLE {
+    WOWEDITFLIGHTBOUNDS_EDITOR, // translucent planes with outlines (the default)
+    WOWEDITFLIGHTBOUNDS_4_1, // 4.1's CMap::RenderFlightBounds
+};
+
+void WowEditSetFlightBoundsStyle(WOWEDITFLIGHTBOUNDSSTYLE style);
+WOWEDITFLIGHTBOUNDSSTYLE WowEditGetFlightBoundsStyle();
 
 // From the world view each frame, after the scene and before GxuDebugDrawRender: queues the overlays that are on.
 void WowEditDrawOverlays(const C3Vector& camera, int32_t mapId);
