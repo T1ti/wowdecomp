@@ -25,7 +25,7 @@ enum AURA_FLAGS : uint8_t {
 constexpr int32_t AURA_HARMFUL_FLAG_SHIFT = 7;
 
 #pragma pack(push, 4)
-class AuraData {
+struct AuraData {
     public:
     /* 0000 */ WOWGUID m_creator;
     /* 0008 */ int32_t m_spellId;
@@ -39,7 +39,7 @@ class AuraData {
     void Unpack(CGUnit_C* unit, uint32_t time, CDataStore* msg);
 };
 
-class SortedAuraInfo {
+struct SortedAuraInfo {
     public:
     /* 0000 */ uint32_t m_auraIndex;
     /* 0004 */ int32_t m_spellId;

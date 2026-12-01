@@ -9,7 +9,7 @@
 class CCharacterComponent;
 class CM2Model;
 
-class CharacterSelectionDisplay {
+struct CharacterSelectionDisplay {
     public:
     /* 0000 */ CHARACTER_INFO m_characterInfo;
     /* 0188 */ CCharacterComponent* m_component;

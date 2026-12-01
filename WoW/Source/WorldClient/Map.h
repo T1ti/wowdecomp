@@ -23,7 +23,7 @@
 class C2Vector;
 class C44Matrix;
 class CAaSphere;
-class CFacet;
+struct CFacet;
 class CFrustum;
 class CWFrustum;
 class CM2Model;
@@ -116,7 +116,7 @@ struct SMODoodadDef {
     /* 0024 */ CImVector color;
 };
 
-class CGxVertexPT0T1 {
+struct CGxVertexPT0T1 {
     public:
     /* 0000 */ C3Vector m_position;
     /* 000C */ C2Vector m_texture0;

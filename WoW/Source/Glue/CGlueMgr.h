@@ -18,7 +18,7 @@ class CDataStore;
 struct CHARACTER_CREATE_INFO;
 struct CHARACTER_INFO;
 class CM2Model;
-class CharacterSelectionDisplay;
+struct CharacterSelectionDisplay;
 class CSimpleTop;
 class SThread;
 
@@ -43,7 +43,7 @@ struct LoginErrorURL {
 };
 
 class CGlueMgr {
-    friend class CharacterSelectionDisplay; // (inferred) uses m_characterInfo
+    friend struct CharacterSelectionDisplay; // (inferred) uses m_characterInfo
     friend class CGLCD; // (inferred) uses m_estimatedWaitTime, m_queuePosition
     public:
     static void HandleScreenshot(int32_t success);

@@ -12,7 +12,7 @@ class CGxTex;
 class CImVector;
 class CTexture;
 
-class CSimpleBatchedMesh {
+struct CSimpleBatchedMesh {
     public:
     /* 0000 */ CTexture* m_texture;
     /* 0004 */ CGxTex* m_texSort;

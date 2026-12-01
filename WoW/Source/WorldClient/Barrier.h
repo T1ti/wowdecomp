@@ -23,7 +23,7 @@ class CBarrier_Contact {
     /* 0010 */ C4Plane m_plane;
 };
 
-class CGxVertexPCT0T1 {
+struct CGxVertexPCT0T1 {
     public:
     /* 0000 */ C3Vector m_pos;
     /* 000C */ CImVector m_color;

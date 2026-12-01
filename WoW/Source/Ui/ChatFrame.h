@@ -140,13 +140,13 @@ struct THROTTLEDCHAT {
     ~THROTTLEDCHAT();
 };
 
-class CHATTHROTTLE : public TSHashObject<CHATTHROTTLE, HASHKEY_STR> {
+struct CHATTHROTTLE : public TSHashObject<CHATTHROTTLE, HASHKEY_STR> {
     public:
     /* 0018 */ uint32_t m_index;
     /* 001C */ uint32_t m_times[10];
 };
 
-class SPAMCHECK : public TSHashObject<SPAMCHECK, HASHKEY_STR> {
+struct SPAMCHECK : public TSHashObject<SPAMCHECK, HASHKEY_STR> {
     public:
     /* 0018 */ bool m_filtered;
     /* 001C */ char* m_filteredText;
@@ -154,7 +154,7 @@ class SPAMCHECK : public TSHashObject<SPAMCHECK, HASHKEY_STR> {
     ~SPAMCHECK();
 };
 
-class PROFANITYCHECK : public TSHashObject<PROFANITYCHECK, HASHKEY_STR> {
+struct PROFANITYCHECK : public TSHashObject<PROFANITYCHECK, HASHKEY_STR> {
     public:
     /* 0018 */ bool m_filtered;
     /* 001C */ char* m_filteredText;

@@ -8,9 +8,9 @@
 #include "WoW/Source/Ui/LFGRoles.h"
 #include "WoW/Source/Ui/TalentInfo.h"
 
-class LFGListParty;
+struct LFGListParty;
 
-class LFGListPlayer : public TSHashObject<LFGListPlayer, CHashKeyGUID> {
+struct LFGListPlayer : public TSHashObject<LFGListPlayer, CHashKeyGUID> {
     public:
     /* 0020 */ int32_t indexPlayer;
     /* 0024 */ int32_t indexParty;
@@ -53,7 +53,7 @@ class LFGListPlayer : public TSHashObject<LFGListPlayer, CHashKeyGUID> {
     LFGListPlayer(const LFGListPlayer& source);
 };
 
-class LFGListParty : public TSHashObject<LFGListParty, CHashKeyGUID> {
+struct LFGListParty : public TSHashObject<LFGListParty, CHashKeyGUID> {
     public:
     /* 0020 */ int32_t indexParty;
     /* 0024 */ char comment[256];

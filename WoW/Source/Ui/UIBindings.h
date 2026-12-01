@@ -19,7 +19,7 @@ class HASHKEY_STR;
 class HASHKEY_STRI;
 struct KEYBINDING;
 struct KEYCOMMAND;
-class MODIFIEDCLICK;
+struct MODIFIEDCLICK;
 struct MD5_CTX;
 struct OVERRIDEKEYBINDING;
 struct OVERRIDEKEYBINDINGENTRY;
@@ -66,7 +66,7 @@ class CGUIBindingsStatus : public CStatus {
 };
 
 class CGUIBindings {
-    friend class MODIFIEDCLICK; // (inferred) uses AddMetaPrefix
+    friend struct MODIFIEDCLICK; // (inferred) uses AddMetaPrefix
     public:
     static CGUIBindings* s_bindings;
 

@@ -14,7 +14,7 @@
 
 class C3Vector;
 class CDataStore;
-class CFacet;
+struct CFacet;
 struct WOWGUID;
 
 template <class T>

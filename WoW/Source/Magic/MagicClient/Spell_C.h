@@ -32,7 +32,7 @@ class CGPlayer_C;
 class CGUnit_C;
 class CM2Model;
 struct CTerrainClickEvent;
-class PendingSpellCast : public TSLinkedNode<PendingSpellCast> {
+struct PendingSpellCast : public TSLinkedNode<PendingSpellCast> {
     public:
     /* 0008 */ PendingSpellCastData m_data;
     /* 0138 */ uint8_t m_hidden;

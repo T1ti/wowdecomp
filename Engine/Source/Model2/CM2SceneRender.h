@@ -16,7 +16,7 @@ class CM2Scene;
 class CM2Shared;
 class CParticleEmitter2;
 class CShaderEffect;
-class M2Element;
+struct M2Element;
 struct CGxBuf;
 
 class CM2SceneRender {

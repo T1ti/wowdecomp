@@ -24,13 +24,13 @@ class C4Quaternion;
 class CAaBox;
 class CAaSphere;
 class CCamera;
-class CFacet;
+struct CFacet;
 struct CGxBuf;
 struct CGxPool;
 class CImVector;
 class CM2Lighting;
 class CM2Model;
-class CM2SequencePlayBack;
+struct CM2SequencePlayBack;
 class CParticleEmitter2;
 class CRibbonEmitter;
 class CShaderEffect;
@@ -127,7 +127,7 @@ class SModelBatchLessThan {
     bool operator()(const CModelBatch& a, const CModelBatch& b) const;
 };
 
-class M2ModelCallback {
+struct M2ModelCallback {
     public:
     enum TYPE : uint32_t {
         SEQUENCE = 0,
@@ -558,7 +558,7 @@ class M2SequenceFallback {
     /* 0002 */ Mode m_mode;
 };
 
-class CM2SequencePlayBack : public TSLinkedNode<CM2SequencePlayBack> {
+struct CM2SequencePlayBack : public TSLinkedNode<CM2SequencePlayBack> {
     public:
     // Deferred request flags; distinct from M2Sequence flags and retained as a raw 16-bit word.
     enum FLAGS : uint16_t {

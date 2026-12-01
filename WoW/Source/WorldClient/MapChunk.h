@@ -17,7 +17,7 @@
 #include "Engine/Source/Tempest/CRange.h"
 #include "WoW/Source/WorldClient/MapObjGroup.h"
 
-class CFacet;
+struct CFacet;
 class CFrustum;
 class CMapArea;
 class CiRect;

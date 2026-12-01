@@ -18,8 +18,8 @@ enum LFG_LIST_UPDATE_FLAGS : uint32_t {
 
 class CDataStore;
 class LFGLIST;
-class LFGListParty;
-class LFGListPlayer;
+struct LFGListParty;
+struct LFGListPlayer;
 
 namespace LFGHandler {
     void ReadGroupInfo(CDataStore* msg, LFGListParty* party);

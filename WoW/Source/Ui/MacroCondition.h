@@ -6,7 +6,7 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "WoW/Source/Ui/MacroSubstring.h"
 
-class MacroCondition {
+struct MacroCondition {
     public:
     enum TYPE : int32_t {
         EMPTY_NAME = 0,

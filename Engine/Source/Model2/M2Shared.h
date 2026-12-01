@@ -12,7 +12,7 @@ struct CGxBuf;
 struct CGxPool;
 class CM2Cache;
 class CM2Model;
-class CM2SequencePlayBack;
+struct CM2SequencePlayBack;
 class CM2Shared;
 class CShaderEffect;
 class CTexture;
@@ -24,7 +24,7 @@ class TextureComboList {
     /* 0004 */ uint16_t* m_data;
 };
 
-class CM2SequenceLoad : public TSLinkedNode<CM2SequenceLoad> {
+struct CM2SequenceLoad : public TSLinkedNode<CM2SequenceLoad> {
     public:
     /* 0008 */ CAsyncObject* m_asyncObject;
     /* 000C */ CM2Shared* m_shared;

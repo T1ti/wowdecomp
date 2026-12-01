@@ -14,7 +14,7 @@ class CGObject_C;
 class CGUnit_C;
 struct CMapEntity;
 struct LightningObject;
-class MountTransitionObject;
+struct MountTransitionObject;
 class CM2Lighting;
 class CM2Model;
 class SpellVisualEffectNameRec;

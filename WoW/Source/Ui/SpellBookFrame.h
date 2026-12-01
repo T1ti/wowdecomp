@@ -11,7 +11,7 @@
 struct lua_State;
 class CGUnit_C;
 class CGObject_C;
-class AuraData;
+struct AuraData;
 
 // Spellbook slot capacity for the player and pet spell lists (FrameXML MAXIMUM_LEARNED_SPELLS).
 static const uint32_t MAXIMUM_LEARNED_SPELLS = 1024;

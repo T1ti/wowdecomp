@@ -6,7 +6,7 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/C4Plane.h"
 
-class CFacet {
+struct CFacet {
     public:
     /* 0000 */ C4Plane plane;
     /* 0010 */ C3Vector vertices [3];

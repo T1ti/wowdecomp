@@ -47,7 +47,7 @@ class GxuDrawListItem {
     virtual void Draw(const C3Vector& viewPos) = 0;
 };
 
-class GxDrawListEntry {
+struct GxDrawListEntry {
     public:
     /* 0000 */ GxuDrawListItem* m_item;
     /* 0004 */ float m_depth;

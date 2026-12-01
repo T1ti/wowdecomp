@@ -26,7 +26,7 @@ struct MacroCommand {
     /* 0004 */ MacroSubstring m_text;
 };
 
-class MACRONODE : public TSHashObject<MACRONODE, HASHKEY_NONE> {
+struct MACRONODE : public TSHashObject<MACRONODE, HASHKEY_NONE> {
     public:
     /* 0018 */ uint32_t id;
     /* 001C */ uint32_t type; // MACRO_SET_*

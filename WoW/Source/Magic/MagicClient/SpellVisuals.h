@@ -22,7 +22,7 @@ struct CMapEntity;
 class SpellRec;
 class CGUnit_C;
 
-class Shard : public TSLinkedNode<Shard> {
+struct Shard : public TSLinkedNode<Shard> {
     public:
     /* 0008 */ C3Vector position;
     /* 0014 */ CM2Model* model;
@@ -118,7 +118,7 @@ struct LightningObject : public TSLinkedNode<LightningObject> {
 
 void SpellVisualClearLightning(LightningObject* object);
 
-class MountTransitionObject : public TSLinkedNode<MountTransitionObject> {
+struct MountTransitionObject : public TSLinkedNode<MountTransitionObject> {
     public:
     // Reconstructed lifecycle bits; the raw word retains unknown bits.
     enum TRANSITION_FLAGS : int32_t {

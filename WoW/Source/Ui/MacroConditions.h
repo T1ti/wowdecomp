@@ -10,7 +10,7 @@
 
 typedef int32_t (*MACROCONDITIONFUNC)(const WOWGUID* unit, const TSGrowableArray<MacroSubstring>* args);
 
-class MacroConditions : public TSHashObject<MacroConditions, HASHKEY_STR> {
+struct MacroConditions : public TSHashObject<MacroConditions, HASHKEY_STR> {
     public:
     /* 0018 */ MacroSubstring m_target;
     /* 0020 */ TSGrowableArray<MacroCondition> m_conditions;

@@ -27,7 +27,7 @@ class M2HitRec {
     /* 000C */ uint32_t m_priority;
 };
 
-class M2Element {
+struct M2Element {
     public:
     enum FLAGS : uint32_t {
         NONE = 0x0,

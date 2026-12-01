@@ -8,7 +8,7 @@
 #include "WoW/Source/Ui/Types.h"
 
 class HASHKEY_STRI;
-class MODIFIEDCLICK;
+struct MODIFIEDCLICK;
 
 struct MODIFIEDCLICK_DATA {
     // Mirrors KEYBINDING::FLAGS (inferred).
@@ -22,7 +22,7 @@ struct MODIFIEDCLICK_DATA {
     /* 0008 */ const char* m_button;
 };
 
-class MODIFIEDCLICK : public TSHashObject<MODIFIEDCLICK, HASHKEY_STRI> {
+struct MODIFIEDCLICK : public TSHashObject<MODIFIEDCLICK, HASHKEY_STRI> {
     public:
     /* 0018 */ MODIFIEDCLICK_DATA m_data [4];
 
