@@ -14,13 +14,13 @@
 #include "Engine/Source/Tempest/CAaSphere.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "WoW/Source/LiquidSystem/Types.h"
+#include "Engine/Source/Services/Types.h"
 
 template <class T>
 class IDatabase;
 class CGxShader;
 class CGxTex;
 class CM2Lighting;
-class CTexture;
 class LiquidMaterialRec;
 class LiquidTypeRec;
 
@@ -243,8 +243,8 @@ namespace Liquid {
         /* 0318 */ float m_floats[FLOAT_CNT];
         /* 0360 */ int32_t m_transparent;
         /* 0364 */ int32_t m_texturesReady[TEXTURE_CNT];
-        /* 037C */ TSGrowableArray<CTexture*> m_textures[TEXTURE_CNT];
-        /* 03DC */ TSGrowableArray<CTexture*> m_pendingTextures[TEXTURE_CNT];
+        /* 037C */ TSGrowableArray<HTEXTURE> m_textures[TEXTURE_CNT];
+        /* 03DC */ TSGrowableArray<HTEXTURE> m_pendingTextures[TEXTURE_CNT];
 
         CMaterialSettings();
         ~CMaterialSettings();

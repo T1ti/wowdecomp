@@ -1004,7 +1004,7 @@ static float s_rippleFadeFraction[2] = { 0.4f, 0.4f };
 static TSExplicitList<Water0Ripple, offsetof(Water0Ripple, m_link)> water0RippleList;
 
 // STATIC: 0x00CDF7C0
-static CTexture* s_rippleTextures[2];
+static HTEXTURE s_rippleTextures[2];
 
 // STATIC: 0x00CDFFDC
 static int32_t s_ripplesInitialized;

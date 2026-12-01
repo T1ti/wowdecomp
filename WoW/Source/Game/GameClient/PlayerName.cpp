@@ -48,7 +48,7 @@ static CGxStringBatch* s_playerNameBatch;
 static CGxFont* s_playerNameFont;
 
 // STATIC: 0x00D380B0
-static CTexture* s_playerNameIcons;
+static HTEXTURE s_playerNameIcons;
 
 // STATIC: 0x00D380B4
 static CDataAllocator s_freePlayerNames(sizeof(PLAYERNAMEDESC), 256);

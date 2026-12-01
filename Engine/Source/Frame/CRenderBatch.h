@@ -6,6 +6,7 @@
 #include "Engine/Source/Frame/CSimpleBatchedMesh.h"
 #include "Engine/Source/Gx/Types.h"
 #include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Services/Types.h"
 
 class C2Vector;
 class C3Vector;
@@ -14,7 +15,6 @@ struct CGxStringBatch;
 class CImVector;
 class CSimpleFontString;
 class CSimpleTexture;
-class CTexture;
 
 struct RENDERCALLBACKNODE : public TSLinkedNode<RENDERCALLBACKNODE> {
     /* 0008 */ void (*m_callback)(void* param);
@@ -34,7 +34,7 @@ class CRenderBatch {
     CRenderBatch();
     void Clear();
     void Finish();
-    void Queue(CTexture* texture, EGxBlend alphaMode, int32_t posCount, const C3Vector* position, const C2Vector* texCoord, int32_t colorCount, const CImVector* color, int32_t idxCount, const uint16_t* indices, CGxShader* shader);
+    void Queue(HTEXTURE texture, EGxBlend alphaMode, int32_t posCount, const C3Vector* position, const C2Vector* texCoord, int32_t colorCount, const CImVector* color, int32_t idxCount, const uint16_t* indices, CGxShader* shader);
     void QueueCallback(void (*callback)(void*), void* param);
     void QueueFontString(CSimpleFontString* string);
     void QueueTexture(CSimpleTexture* texture);

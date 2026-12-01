@@ -15,13 +15,13 @@
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/Tempest/cpriorityq.h"
 #include "Engine/Source/Tempest/CRandom.h"
+#include "Engine/Source/Services/Types.h"
 
 class C2Vector;
 class CM2Model;
 class CM2Scene;
 class CParticleEmitter2;
 class CRange;
-class CTexture;
 struct CGxBuf;
 struct CGxPool;
 
@@ -213,7 +213,7 @@ class CParticleEmitter2 {
     /* 0098 */ CParticleEmitter2::Params m_particle;
     /* 0120 */ uint32_t m_textureRows;
     /* 0124 */ uint32_t m_textureCols;
-    /* 0128 */ CTexture* m_texture;
+    /* 0128 */ HTEXTURE m_texture;
     /* 012C */ uint32_t unused_012C;
     /* 0130 */ float m_alphaScale;
     /* 0134 */ uint32_t m_flags;
@@ -293,7 +293,7 @@ class CParticleEmitter2 {
     void RenderParticlesPrep(const C44Matrix* frameOfReference, const C44Matrix& view);
     void SetChooseRandomTexture(int32_t choose);
     void SetFollowParams(float speed1, float scale1, float speed2, float scale2);
-    void SetMaterial(const CParticleMat& material, CTexture* texture);
+    void SetMaterial(const CParticleMat& material, HTEXTURE texture);
     void SetModel(CM2Scene* scene, const char* name);
     void SetParticleColors(const CImVector& color0, const CImVector& color1, const CImVector& color2);
     void SetParticleStyle(int32_t head, int32_t tail, float tailLength, int32_t clampTail);
@@ -302,7 +302,7 @@ class CParticleEmitter2 {
     void SetSimpleHeadCellKeys();
     void SetSimpleScaleKeys();
     void SetSimpleTailCellKeys();
-    void SetTexture(CTexture* texture);
+    void SetTexture(HTEXTURE texture);
     void SetTextureDimensions(uint32_t rows, uint32_t columns);
     void SetTwinkleScale(const CRange& scale);
     void SetZsource(float zsource);

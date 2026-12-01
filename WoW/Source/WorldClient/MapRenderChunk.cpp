@@ -286,7 +286,7 @@ void CMapRenderChunk::UpdateLoaded() {
 
 // VERIFY: ef5458ef auto
 // OFFSET: 0x007B7A70
-CTexture* CMapRenderChunk::AllocTexture(uint32_t width, uint32_t height, void* userArg, GxTexUserFunc userFunc, EGxTexFormat format, EGxTexFormat dataFormat) {
+HTEXTURE CMapRenderChunk::AllocTexture(uint32_t width, uint32_t height, void* userArg, GxTexUserFunc userFunc, EGxTexFormat format, EGxTexFormat dataFormat) {
     EGxTexFormat texFormat;
 
     if (CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
@@ -1679,7 +1679,7 @@ void CMapRenderChunk::AllocLayerTexture(CMapRenderChunkLayer* layer) {
         height /= 2;
     }
 
-    CTexture* texture;
+    HTEXTURE texture;
 
     if (bigAlpha) {
         texture = CMapRenderChunk::AllocTexture(width, height, layer, CMapRenderChunk::UpdateLayerGxTexture, GxTex_Argb8888, GxTex_Argb8888);
@@ -1720,7 +1720,7 @@ void CMapRenderChunk::AllocShadowTexture() {
         height = width;
     }
 
-    CTexture* texture = CMapRenderChunk::AllocTexture(width, height, this, CMapRenderChunk::UpdateShadowGxTexture, GxTex_Argb4444, GxTex_Argb4444);
+    HTEXTURE texture = CMapRenderChunk::AllocTexture(width, height, this, CMapRenderChunk::UpdateShadowGxTexture, GxTex_Argb4444, GxTex_Argb4444);
     this->m_shadowTexture = texture;
     GxTexUpdate(TextureGetGxTex(texture, 1, nullptr), 0, 0, width, height, 1);
 }
@@ -1748,7 +1748,7 @@ void CMapRenderChunk::AllocShaderTexture() {
         width *= 2;
     }
 
-    CTexture* texture;
+    HTEXTURE texture;
 
     if (CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) {
         texture = CMapRenderChunk::AllocTexture(width, height, this, CMapRenderChunk::UpdateShaderGxTexture, GxTex_Argb8888, GxTex_Argb8888);

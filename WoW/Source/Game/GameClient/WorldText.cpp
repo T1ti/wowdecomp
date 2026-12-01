@@ -88,7 +88,7 @@ static CGxStringBatch* s_worldTextBatch;
 static HTEXTFONT s_worldTextFont;
 
 // STATIC: 0x00D380D0
-static CTexture* s_pvpRankTextures[15];
+static HTEXTURE s_pvpRankTextures[15];
 
 // STATIC: 0x00D3810C
 static CDataAllocator s_freeStrings(sizeof(WORLDTEXTSTRING), 30);

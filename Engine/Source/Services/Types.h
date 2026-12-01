@@ -83,6 +83,12 @@ struct HTEXTFONT__ {
 
 typedef HTEXTFONT__* HTEXTFONT;
 
+struct HTEXTURE__ {
+    /* 0000 */ int32_t unused;
+};
+
+typedef HTEXTURE__* HTEXTURE;
+
 enum PIXEL_FORMAT {
     PIXEL_DXT1 = 0,
     PIXEL_DXT3 = 1,

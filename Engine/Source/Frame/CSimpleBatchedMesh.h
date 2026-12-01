@@ -5,16 +5,16 @@
 #include <cstdint>
 #include "Engine/Source/Gx/Types.h"
 #include "Engine/Source/Tempest/C2Vector.h"
+#include "Engine/Source/Services/Types.h"
 
 class C3Vector;
 class CGxShader;
 class CGxTex;
 class CImVector;
-class CTexture;
 
 struct CSimpleBatchedMesh {
     public:
-    /* 0000 */ CTexture* m_texture;
+    /* 0000 */ HTEXTURE m_texture;
     /* 0004 */ CGxTex* m_texSort;
     /* 0008 */ EGxBlend m_alphaMode;
     /* 000C */ CGxShader* m_shader;

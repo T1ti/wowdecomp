@@ -10,8 +10,8 @@
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "WoW/Source/DB/Rec/SpellChainEffectsRec.h"
+#include "Engine/Source/Services/Types.h"
 
-class CTexture;
 
 struct LightningJoint {
     /* 0000 */ C3Vector m_pos;
@@ -51,7 +51,7 @@ class CLightning {
     /* 005C */ TSFixedArray<uint16_t> mIndices;
     /* 0068 */ CAaBox mBounds;
     /* 0080 */ float mTexOffset;
-    /* 0084 */ CTexture* mTexture;
+    /* 0084 */ HTEXTURE mTexture;
     /* 0088 */ LightningCoordUpdateData mCoordUpdateData;
     /* 0090 */ uint32_t mFlags;
     /* 0094 */ float mWaveAngle;
@@ -80,7 +80,7 @@ class CLightning {
     uint32_t GetFlags() const { return this->mFlags; } // (inferred)
     void SetDstPos(const C3Vector& pos);
     void SetSrcPos(const C3Vector& pos);
-    void SetTexture(CTexture* texture);
+    void SetTexture(HTEXTURE texture);
     void Render(uint32_t boltId, const C3Vector& cameraPos);
     void Update(float elapsed);
 };

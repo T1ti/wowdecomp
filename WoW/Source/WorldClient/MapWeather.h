@@ -11,12 +11,12 @@
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/Tempest/CiRect.h"
 #include "Engine/Source/Tempest/C2iVector.h"
+#include "Engine/Source/Services/Types.h"
 
 struct CVar;
 class WeatherRec;
 
 class CGxShader;
-class CTexture;
 struct SnowFlakeParticle {
     /* 0000 */ C3Vector m_position;
     /* 000C */ C3Vector m_velocity;
@@ -45,7 +45,7 @@ class Snow {
     /* 0070 */ PacketList<Packet<SnowFlakeParticleBuffer>> m_snowFlakePacketList;
     /* 0090 */ Packet<SnowFlakeParticleBuffer>* m_snowFlakePacketPtr;
     /* 0094 */ float m_maxBuildTime;
-    /* 0098 */ CTexture* m_snowFlakeTex;
+    /* 0098 */ HTEXTURE m_snowFlakeTex;
     /* 009C */ CGxShader* m_shaderPtr;
     /* 00A0 */ float m_particlesPerFrame;
     /* 00A4 */ float m_intensity;

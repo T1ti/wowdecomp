@@ -34,7 +34,7 @@
 #include "WoW/Source/DebugFeatures.h"
 
 // STATIC: 0x00C5CDF0
-static CTexture* s_alphaTex;
+static HTEXTURE s_alphaTex;
 
 static constexpr uint32_t PORTRAIT_SIZE_SMALL = 64;
 
@@ -42,7 +42,7 @@ static constexpr uint32_t PORTRAIT_SIZE_SMALL = 64;
 static CGxTex* s_gxAlphaTex;
 
 // STATIC: 0x00C5CDF8
-static CTexture* s_portraitDepthTexture;
+static HTEXTURE s_portraitDepthTexture;
 
 // STATIC: 0x00C5CDFC
 static int32_t s_rtAlphaSupported;
@@ -63,7 +63,7 @@ static TSHashTable<UNITPORTRAIT, HASHKEY_NONE> s_unitPortraits;
 static TSHashTable<ITEMPORTRAIT, HASHKEY_STR> s_itemPortraits;
 
 // STATIC: 0x00C5CE80
-static TSGrowableArray<CTexture*> s_freePortraitTextures;
+static TSGrowableArray<HTEXTURE> s_freePortraitTextures;
 
 // STATIC: 0x00AD28E4
 static TSList<DIRTYFACE, TSGetLink<DIRTYFACE>> s_pendingPortraits;
@@ -544,7 +544,7 @@ void SetPortraitTexture(CSimpleTexture* texture, const char* fileName) {
         }
 
         CGxTexFlags flags(GxTex_Linear, 0, 0, 0, 0, 0, 1);
-        CTexture* portraitTexture = TextureCreate(64, 64, GxTex_Argb8888, GxTex_Argb8888, flags, &hash->texels, TextureUpdate, "Portrait2", 0);
+        HTEXTURE portraitTexture = TextureCreate(64, 64, GxTex_Argb8888, GxTex_Argb8888, flags, &hash->texels, TextureUpdate, "Portrait2", 0);
         texture->SetTexture(portraitTexture);
         hash->texture = portraitTexture;
     }

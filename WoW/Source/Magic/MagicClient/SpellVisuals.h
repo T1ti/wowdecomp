@@ -9,12 +9,12 @@
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "WoW/Source/Object/WGUID.h"
+#include "Engine/Source/Services/Types.h"
 
 struct CVar;
 class CEffect;
 struct LightningObject;
 class SpellChainEffectsRec;
-class CTexture;
 class CGObject_C;
 class SpellVisualKitModelAttachRec;
 class CM2Model;
@@ -99,7 +99,7 @@ struct LightningObject : public TSLinkedNode<LightningObject> {
     /* 0008 */ TSGrowableArray<uint64_t> targets;
     /* 0018 */ TSGrowableArray<Bolt> bolts;
     /* 0028 */ uint32_t endTime;
-    /* 002C */ CTexture* texture;
+    /* 002C */ HTEXTURE texture;
     /* 0030 */ uint32_t spellID;
     /* 0034 */ uint32_t sourceAttachment;
     /* 0038 */ C3Vector sourceOffset;

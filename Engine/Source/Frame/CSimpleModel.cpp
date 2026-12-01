@@ -588,7 +588,7 @@ void CSimpleModel::OnLayerUpdate(float elapsedSec) {
 void CSimpleModel::ReplaceTexture(uint32_t materialID, const char* textureName) {
     if (this->m_model) {
         CStatus status;
-        CTexture* texture = TextureCreate(textureName, CGxTexFlags(GxTex_LinearMipNearest, 0, 0, 0, 0, 0, 1), &status, 2);
+        HTEXTURE texture = TextureCreate(textureName, CGxTexFlags(GxTex_LinearMipNearest, 0, 0, 0, 0, 0, 1), &status, 2);
         SysMsgAdd(&status);
         this->m_model->ReplaceTexture(materialID, texture);
         HandleClose(reinterpret_cast<HOBJECT>(texture));

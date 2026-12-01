@@ -64,13 +64,13 @@ static CAaBox s_queryBox;
 static World::TriData s_queryTriData;
 
 // STATIC: 0x00D3803C
-static CTexture* s_shadowModTexture;
+static HTEXTURE s_shadowModTexture;
 
 // STATIC: 0x00D38040
-static CTexture* s_shadowAddTexture;
+static HTEXTURE s_shadowAddTexture;
 
 // STATIC: 0x00D38044
-static CTexture* s_shadowBlobTexture;
+static HTEXTURE s_shadowBlobTexture;
 
 // VERIFY: 489bdfc7 auto
 // OFFSET: 0x007E2C80

@@ -19,6 +19,7 @@
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/Object/WGUID.h"
+#include "Engine/Source/Services/Types.h"
 
 class C2Vector;
 class C44Matrix;
@@ -52,7 +53,6 @@ class FVBBList;
 class CMapAreaMed;
 struct CMapEntity;
 class LiquidTypeRec;
-class CTexture;
 struct SMMapHeader;
 
 class CMapAreaEntry {
@@ -137,7 +137,7 @@ class CMapObj;
 
 class CMapFootprintTexture {
     public:
-    /* 0000 */ CTexture* m_texture;
+    /* 0000 */ HTEXTURE m_texture;
     /* 0004 */ TSGrowableArray<uint32_t> m_footprintIndices;
     /* 0014 */ uint32_t m_vertexCount;
 
@@ -294,7 +294,7 @@ class CMap {
     static void Load(const char* mapName, int32_t zoneID);
     static void LoadTex();
     static void LoadWdt();
-    static CTexture* LoadTexture(const char* fileName);
+    static HTEXTURE LoadTexture(const char* fileName);
     static int32_t SafeOpen(const char* fileName, SFileImpl** file);
     static int32_t SafeRead(const char* fileName, SFileImpl* file, void* buffer, uint32_t size);
     static CMapArea* AllocArea();

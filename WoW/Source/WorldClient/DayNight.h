@@ -13,6 +13,7 @@
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/Tempest/cpriorityq.h"
 #include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Services/Types.h"
 
 class LightFloatBandRec;
 class LightParamsRec;
@@ -22,7 +23,6 @@ class C3Vector;
 class CImVector;
 class CM2Model;
 class CM2Scene;
-class CTexture;
 class CGxQuery;
 class C44Matrix;
 class CPortalView;
@@ -120,7 +120,7 @@ struct DNClouds {
     /* 0088 */ uint16_t m_animFrame;
     /* 008A */ uint16_t unused_008A;
     /* 008C */ float m_animTime;
-    /* 0090 */ CTexture* m_textures [2];
+    /* 0090 */ HTEXTURE m_textures [2];
 
     static void __stdcall Collide(const C3Vector& origin, const C3Vector* dir, C3Vector* out);
     static void Update();
@@ -152,7 +152,7 @@ class GlareBase {
     /* 0008 */ uint32_t m_enable;
     /* 000C */ C3Vector m_position;
     /* 0018 */ CImVector m_color;
-    /* 001C */ CTexture* m_texture;
+    /* 001C */ HTEXTURE m_texture;
     /* 0020 */ float m_baseScale;
     /* 0024 */ float m_scale;
     /* 0028 */ float m_fadeInRate;
@@ -208,7 +208,7 @@ class DNPlanet {
     public:
     /* 0000 */ C3Vector m_pos;
     /* 000C */ CImVector m_color;
-    /* 0010 */ CTexture* m_texid;
+    /* 0010 */ HTEXTURE m_texid;
     /* 0014 */ float m_scale;
     /* 0018 */ float m_baseScale;
     /* 001C */ float m_period;

@@ -25,7 +25,7 @@
 // Without an argument the command toggles.
 
 static bool s_debugDrawTest;
-static CTexture* s_debugDrawTestTexture;
+static HTEXTURE s_debugDrawTestTexture;
 
 static int32_t CCommand_DebugDrawTest(const char* command, const char* arguments) {
     s_debugDrawTest = (arguments && *arguments) ? SStrToInt(arguments) != 0 : !s_debugDrawTest;

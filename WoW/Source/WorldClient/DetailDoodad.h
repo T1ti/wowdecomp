@@ -12,13 +12,13 @@
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/C4Vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Services/Types.h"
 
 struct CGxPool;
 class CMapChunk;
 class CGxShader;
 class CDetailDoodadData;
 class CDetailDoodadInst;
-class CTexture;
 
 class CDetailDoodad {
     struct SShaderConstants;
@@ -97,7 +97,7 @@ class CDetailDoodadInstAdd {
 
 class CDetailDoodadInstBatch {
     public:
-    /* 0000 */ CTexture* m_texture;
+    /* 0000 */ HTEXTURE m_texture;
     /* 0004 */ uint32_t m_vertexCount;
     /* 0008 */ uint32_t m_indexCount;
     /* 000C */ CGxBuf* m_vertexBuf;

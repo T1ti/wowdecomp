@@ -88,10 +88,10 @@ C3Vector* CGUnit_C::s_trajectoryPoints;
 static uint32_t s_trajectoryPointCount;
 
 // STATIC: 0x00CA0AD0
-static CTexture* s_trajectoryTexture0;
+static HTEXTURE s_trajectoryTexture0;
 
 // STATIC: 0x00CA0AD4
-static CTexture* s_trajectoryTexture1;
+static HTEXTURE s_trajectoryTexture1;
 
 // STATIC: 0x00CA0AEC
 static C3Vector s_trajectoryLaunchPosition;

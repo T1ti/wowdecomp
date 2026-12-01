@@ -15,10 +15,10 @@
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "WoW/Source/WorldClient/Mists.h"
+#include "Engine/Source/Services/Types.h"
 
 class C33Matrix;
 class CGxShader;
-class CTexture;
 struct CGxPool;
 struct CGxBuf;
 
@@ -201,9 +201,9 @@ class Rain {
     /* 00B0 */ Packet<RainParticleBuffer>* m_rainDropPacketPtr;
     /* 00B4 */ float m_maxBuildTime;
     /* 00B8 */ Packet<RainPatterParticleBuffer>* m_rainPatterPacketPtr;
-    /* 00BC */ CTexture* m_rainDropTex;
+    /* 00BC */ HTEXTURE m_rainDropTex;
     /* 00C0 */ CGxShader* m_shaderRain;
-    /* 00C4 */ CTexture* m_rainDropSplashTex;
+    /* 00C4 */ HTEXTURE m_rainDropSplashTex;
     /* 00C8 */ CGxShader* m_shaderPatter;
     /* 00CC */ float m_particlesPerFrame;
     /* 00D0 */ float m_intensity;

@@ -1907,9 +1907,9 @@ bool CMap::LocateViewerMapObjs(C3Vector& start, C3Vector& end, float dist, CMapO
 
 // VERIFY: 6db55b9e manual
 // OFFSET: 0x007D9990
-CTexture* CMap::LoadTexture(const char* fileName) {
+HTEXTURE CMap::LoadTexture(const char* fileName) {
     CStatus status;
-    CTexture* texture = TextureCreate(fileName, CGxTexFlags(GxTex_LinearMipLinear, 1, 1, 0, 0, 0, 1), &status, 0);
+    HTEXTURE texture = TextureCreate(fileName, CGxTexFlags(GxTex_LinearMipLinear, 1, 1, 0, 0, 0, 1), &status, 0);
     SysMsgAdd(&status);
 
     if (!texture) {

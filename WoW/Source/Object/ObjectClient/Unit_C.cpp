@@ -21860,7 +21860,7 @@ CM2Model* CGUnit_C::CreateItemModel(uint32_t displayId, uint32_t inventoryType, 
     if (*rec.m_modelTexture[index]) {
         SStrPrintf(fileName, sizeof(fileName), "%s%s", path, rec.m_modelTexture[index]);
         CStatus status;
-        CTexture* texture = CreateTexture(fileName, &status);
+        HTEXTURE texture = CreateTexture(fileName, &status);
 
         if (texture) {
             model->ReplaceTexture(M2TEX_OBJECT_SKIN, texture);

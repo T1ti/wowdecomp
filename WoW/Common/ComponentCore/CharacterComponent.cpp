@@ -1208,7 +1208,7 @@ void CCharacterComponent::PasteOpaqueScale(HTEXTURECACHE texture, MipBits* dstMi
 
 // VERIFY: 049c43f4 auto
 // OFFSET: 0x004E8D30
-CTexture* CreateTexture(const char* fileName, CStatus* status) {
+HTEXTURE CreateTexture(const char* fileName, CStatus* status) {
     CGxTexFlags flags(GxTex_LinearMipNearest, 0, 0, 0, 0, 0, 1);
 
     return TextureCreate(fileName, flags, status, 0);
@@ -1752,7 +1752,7 @@ void CCharacterComponent::ReplaceExtraSkinTexture(const char* debug) {
     }
 
     strcpy(s_pathEnd, textureName);
-    CTexture* texture = CreateTexture(s_path, &s_status);
+    HTEXTURE texture = CreateTexture(s_path, &s_status);
 
     if (texture) {
         this->m_data.model2->ReplaceTexture(M2TEX_EXTRA_SKIN, texture);
@@ -1774,7 +1774,7 @@ void CCharacterComponent::ReplaceHairTexture(int32_t hairStyleID, const char* de
     }
 
     strcpy(s_pathEnd, textureName);
-    CTexture* texture = CreateTexture(s_path, &s_status);
+    HTEXTURE texture = CreateTexture(s_path, &s_status);
 
     if (texture) {
         this->m_data.model2->ReplaceTexture(M2TEX_HAIR, texture);
@@ -2063,7 +2063,7 @@ void CCharacterComponent::AddLink(CM2Model* parent, MODEL_ATTACHMENT_ID link, co
         return;
     }
 
-    CTexture* texture = CreateTexture(texturePath, &s_status);
+    HTEXTURE texture = CreateTexture(texturePath, &s_status);
 
     if (!texture) {
         model->Release();
@@ -2124,7 +2124,7 @@ CM2Model* CCharacterComponent::MakeAmmoModel(CM2Model* model, const ItemDisplayI
     }
 
     ammoModel->SetBoneSequence(M2_KEY_BONE_NONE, ANIM_ITEM_STAND, M2_RANDOM_VARIATION, 0, 1.0f, 1, 1);
-    CTexture* texture = CreateTexture(texturePath, &s_status);
+    HTEXTURE texture = CreateTexture(texturePath, &s_status);
 
     if (!texture) {
         ammoModel->Release();
@@ -5428,7 +5428,7 @@ bool CCharacterComponent::SkinNpc(const char* debug) {
     CStatus status;
     strcpy(s_pathEnd, this->m_data.npcSkinTexture);
     CGxTexFlags flags(GxTex_LinearMipNearest, 0, 0, 0, 0, 0, 1);
-    CTexture* texture = TextureCreate(s_path, flags, &status, 0);
+    HTEXTURE texture = TextureCreate(s_path, flags, &status, 0);
 
     if (!texture) {
         return false;
@@ -5463,7 +5463,7 @@ void CCharacterComponent::ReplaceMonsterSkin(CM2Model* model, const CreatureDisp
     for (uint32_t i = 0; i < 3; i++) {
         if (*displayRec->m_textureVariation[i]) {
             strcpy(fileName, displayRec->m_textureVariation[i]);
-            CTexture* texture = TextureCreate(path, flags, &status, 0);
+            HTEXTURE texture = TextureCreate(path, flags, &status, 0);
 
             if (texture) {
                 model->ReplaceTexture(i + M2TEX_MONSTER_1, texture);
@@ -5494,7 +5494,7 @@ void CCharacterComponent::AddCape() {
     strcpy(s_pathEnd, s_buffer);
 
     CStatus status;
-    CTexture* texture = CreateTexture(s_path, &status);
+    HTEXTURE texture = CreateTexture(s_path, &status);
 
     if (texture) {
         this->m_data.model2->ReplaceTexture(M2TEX_OBJECT_SKIN, texture);

@@ -13,6 +13,7 @@
 #include "Engine/Source/Tempest/CWFrustum.h"
 #include "WoW/Source/WorldClient/MapObjGroup.h"
 #include "WoW/Source/WorldClient/DayNight.h"
+#include "Engine/Source/Services/Types.h"
 
 struct MINIMAPQUADINFO;
 class C2Vector;
@@ -39,7 +40,6 @@ struct SMOLight;
 struct SMOMaterial;
 struct SMOPortal;
 struct SMOBatch;
-class CTexture;
 class CRect;
 struct SPortalExt;
 class CPortalView;
@@ -416,7 +416,7 @@ struct SMOMaterial {
     /* 002C */ uint32_t flags2;
     /* 0030 */ uint32_t runTimeData [4];
 
-    CTexture** Textures();
+    HTEXTURE* Textures();
 };
 
 inline SMOMaterial* CMapObj::GetMaterial(uint32_t mtlId) const {
@@ -430,8 +430,8 @@ inline const SMOFog& CMapObj::GetFog(uint32_t index) const {
     return this->fogList[index];
 }
 
-inline CTexture** SMOMaterial::Textures() {
-    return reinterpret_cast<CTexture**>(&this->runTimeData[4 - SMOMaterial::MAPID_COUNT * sizeof(CTexture*) / sizeof(uint32_t)]);
+inline HTEXTURE* SMOMaterial::Textures() {
+    return reinterpret_cast<HTEXTURE*>(&this->runTimeData[4 - SMOMaterial::MAPID_COUNT * sizeof(HTEXTURE) / sizeof(uint32_t)]);
 }
 
 struct SMOPortal {

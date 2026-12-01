@@ -135,31 +135,31 @@ const TrackingTypeInfo* CGMinimapFrame::s_trackingInfo;
 int32_t CGMinimapFrame::s_trackingSpell;
 
 // STATIC: 0x00BEBA04
-static CTexture* s_vehicleBlipTextures[7];
+static HTEXTURE s_vehicleBlipTextures[7];
 
 // STATIC: 0x00BEBA20
-static CTexture* s_arrowPartyTexture;
+static HTEXTURE s_arrowPartyTexture;
 
 // STATIC: 0x00BEBA24
-CTexture* s_arrowStaticTexture;
+HTEXTURE s_arrowStaticTexture;
 
 // STATIC: 0x00BEBA28
-CTexture* s_arrowCorpseTexture;
+HTEXTURE s_arrowCorpseTexture;
 
 // STATIC: 0x00BEBA2C
-CTexture* s_arrowPOITexture;
+HTEXTURE s_arrowPOITexture;
 
 // STATIC: 0x00BEBA30
-CTexture* s_minimapMaskTexture;
+HTEXTURE s_minimapMaskTexture;
 
 // STATIC: 0x00BEBA34
-CTexture* s_classBlipTexture;
+HTEXTURE s_classBlipTexture;
 
 // STATIC: 0x00BEBA38
-CTexture* s_objectBlipTexture;
+HTEXTURE s_objectBlipTexture;
 
 // STATIC: 0x00BEBA3C
-CTexture* s_iconTexture;
+HTEXTURE s_iconTexture;
 
 // Icon cells in the minimap object icon atlas, a square grid (inferred name).
 static const uint32_t NUM_MINIMAP_ICONS = 196;
@@ -1485,7 +1485,7 @@ void CGMinimapFrame::RenderOverlay(const C44Matrix& rotation) {
             continue;
         }
 
-        CTexture* texture;
+        HTEXTURE texture;
 
         if (direction->dynamicIndex == DYNAMIC_POI_CORPSE) {
             texture = s_arrowCorpseTexture;
@@ -1730,7 +1730,7 @@ void CGMinimapFrame::RenderObjectBlips(const C44Matrix& rotation, bool otherFloo
 // OFFSET: 0x00580720
 void CGMinimapFrame::RenderVehicleBlips(const C44Matrix& rotation) {
     for (uint32_t list = MINIMAP_VEHICLE_GROUND_UNOCCUPIED; list < MINIMAP_NUM_TYPES; list++) {
-        CTexture* texture = s_vehicleBlipTextures[list - MINIMAP_VEHICLE_GROUND_UNOCCUPIED];
+        HTEXTURE texture = s_vehicleBlipTextures[list - MINIMAP_VEHICLE_GROUND_UNOCCUPIED];
 
         if (!s_objInfo[list].m_count || !texture) {
             continue;

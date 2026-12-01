@@ -1718,7 +1718,7 @@ int32_t CM2Shared::Initialize() {
         return 0;
     }
 
-    this->m_textures = static_cast<CTexture**>(SMemAlloc(sizeof(CTexture*) * this->m_data->textures.count, __FILE__, __LINE__, 8));
+    this->m_textures = static_cast<HTEXTURE*>(SMemAlloc(sizeof(HTEXTURE) * this->m_data->textures.count, __FILE__, __LINE__, 8));
 
     if (!this->m_textures) {
         DebugLog("Failed to allocate texture array: %s", this->m_fileName);

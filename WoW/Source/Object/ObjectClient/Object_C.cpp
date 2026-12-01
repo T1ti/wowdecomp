@@ -88,7 +88,7 @@ const uint32_t CGObject_C::s_questStatusIcons[QUEST_GIVER_STATUS::QUEST_GIVER_NU
 };
 
 // STATIC: 0x00CA12C4
-CTexture* CGObject_C::s_selectionTexture;
+HTEXTURE CGObject_C::s_selectionTexture;
 
 // VERIFY: fe38de3f manual
 // OFFSET: 0x007435E0

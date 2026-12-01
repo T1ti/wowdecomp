@@ -9,9 +9,9 @@
 #include "WoW/Source/Object/Object.h"
 #include "WoW/Source/Object/WGUID.h"
 #include "WoW/Source/Ui/DBCACHEHASH_NAME.h"
+#include "Engine/Source/Services/Types.h"
 
 class CObjectEffectManager;
-class CTexture;
 struct CVar;
 class C3Vector;
 class C44Matrix;
@@ -189,7 +189,7 @@ class CGObject_C : public CGObject, public TSHashObject<CGObject_C, CHashKeyGUID
 
     static InteractIcon s_interactIconModelInfo[INTERACTICON_NUMITEMS];
     static const uint32_t s_questStatusIcons[QUEST_GIVER_STATUS::QUEST_GIVER_NUMITEMS];
-    static CTexture* s_selectionTexture;
+    static HTEXTURE s_selectionTexture;
     static CVar* s_cvObjectSelectionCircle;
 
     static void Initialize();

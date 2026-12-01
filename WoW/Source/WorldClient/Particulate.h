@@ -4,8 +4,8 @@
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Tempest/C3Vector.h"
+#include "Engine/Source/Services/Types.h"
 
-class CTexture;
 
 struct LiquidParticle {
     /* 0000 */ C3Vector m_position;
@@ -38,7 +38,7 @@ class Particulate {
     /* 0000 */ LiquidParticle particles [4000];
     /* FA00 */ uint32_t maxParticles;
     /* FA04 */ C3Vector prevCameraPos;
-    /* FA10 */ CTexture* texture;
+    /* FA10 */ HTEXTURE texture;
     /* FA14 */ uint8_t enabled;
     /* FA15 */ uint8_t padding [3];
     /* FA18 */ float particleSize;

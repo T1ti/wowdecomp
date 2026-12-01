@@ -336,7 +336,7 @@ void Liquid::CMaterialSettings::Destroy() {
 CGxTex* Liquid::CMaterialSettings::GetTexture(uint32_t texIdx, uint32_t period) {
     STORM_ASSERT(texIdx < TEXTURE_CNT);
 
-    TSGrowableArray<CTexture*>* textures = &this->m_textures[texIdx];
+    TSGrowableArray<HTEXTURE>* textures = &this->m_textures[texIdx];
     uint32_t count = textures->Count();
 
     if (!count) {
@@ -348,13 +348,13 @@ CGxTex* Liquid::CMaterialSettings::GetTexture(uint32_t texIdx, uint32_t period) 
     }
 
     if (!this->m_texturesReady[texIdx]) {
-        TSGrowableArray<CTexture*>* pending = &this->m_pendingTextures[texIdx];
+        TSGrowableArray<HTEXTURE>* pending = &this->m_pendingTextures[texIdx];
 
         if (pending->Count()) {
             bool ready = true;
 
             for (uint32_t i = 0; i < count && ready; i++) {
-                CTexture* texture = textures->m_data[i];
+                HTEXTURE texture = textures->m_data[i];
 
                 if (TextureIsBlob(texture)) {
                     TextureIncreasePriority(texture);
@@ -427,7 +427,7 @@ void Liquid::CMaterialSettings::InitTexture() {
 
             for (uint32_t frame = 1; frame <= NUM_LIQUID_TEX_FRAMES; frame++) {
                 SStrPrintf(fileName, sizeof(fileName), name, frame);
-                CTexture* texture = TextureCreate(fileName, flags, &status, 0);
+                HTEXTURE texture = TextureCreate(fileName, flags, &status, 0);
                 this->m_textures[i].New(texture);
 
                 if (TextureIsBlob(texture)) {
@@ -438,7 +438,7 @@ void Liquid::CMaterialSettings::InitTexture() {
             if (hasBlob) {
                 for (uint32_t frame = 1; frame <= NUM_LIQUID_TEX_FRAMES; frame++) {
                     SStrPrintf(fileName, sizeof(fileName), name, frame);
-                    CTexture* texture = TextureCreateBlob(fileName, flags, &status, 1);
+                    HTEXTURE texture = TextureCreateBlob(fileName, flags, &status, 1);
 
                     if (texture) {
                         this->m_pendingTextures[i].New(texture);
@@ -454,7 +454,7 @@ void Liquid::CMaterialSettings::InitTexture() {
                 }
             }
         } else {
-            CTexture* texture;
+            HTEXTURE texture;
 
             if (procedural) {
                 texture = TextureCacheGetTexture(name);

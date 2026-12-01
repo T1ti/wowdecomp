@@ -39,7 +39,7 @@ const char* CShadowCache::s_shadowModeDescs[NUM_SHADOW_MODES + 1] = {
 const uint32_t CShadowCache::s_shadowValues[NUM_SHADOW_MODES + 1] = { 0, 1, 1, 2, 2, 3, 3 };
 
 // STATIC: 0x00D43148
-CTexture* CShadowCache::s_intDynShadow;
+HTEXTURE CShadowCache::s_intDynShadow;
 
 // STATIC: 0x00D4314C
 BOOL CShadowCache::s_needsRebuild;

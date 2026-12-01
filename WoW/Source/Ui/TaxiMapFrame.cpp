@@ -30,7 +30,7 @@
 #include "Engine/Source/Tempest/CMath.h"
 
 // STATIC: 0x00C0D7E0
-CTexture* CGTaxiMap::m_mapTexture;
+HTEXTURE CGTaxiMap::m_mapTexture;
 
 // STATIC: 0x00C0D7E4
 static int32_t s_numNodes;
@@ -745,7 +745,7 @@ void CGTaxiMap::LeaveWorld() {
 // OFFSET: 0x00590D10
 static int32_t Script_SetTaxiMap(lua_State* L) {
     if (CGTaxiMap::m_mapTexture) {
-        CTexture* texture = CGTaxiMap::m_mapTexture;
+        HTEXTURE texture = CGTaxiMap::m_mapTexture;
         static_cast<CSimpleTexture*>(FrameScript_GetObjectThis(L, CSimpleTexture::GetObjectType()))->SetTexture(texture);
     }
 

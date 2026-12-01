@@ -108,7 +108,7 @@ BOOL CM2Model::CanUpdateNonReadyTextures() {
     }
 
     for (uint32_t i = 0; i < this->m_shared->m_data->textures.count; i++) {
-        CTexture* texture = this->m_textures[i];
+        HTEXTURE texture = this->m_textures[i];
 
         if (texture && !TextureCanUpdate(texture) && !TextureIsReadyNow(this->m_textures[i])) {
             return 0;
@@ -740,7 +740,7 @@ void CM2Model::SetWorldTransform(const C3Vector& position, float rotation, float
 
 // VERIFY: ceb10740 manual
 // OFFSET: 0x00825260
-void CM2Model::ReplaceTexture(uint32_t type, CTexture* texture) {
+void CM2Model::ReplaceTexture(uint32_t type, HTEXTURE texture) {
     if (!(this->m_runtimeFlags & M2_FLAGS::M2_INITIALIZED)) {
         CM2ModelCall* call = new (__FILE__, __LINE__) CM2ModelCall();
 
@@ -769,7 +769,7 @@ void CM2Model::ReplaceTexture(uint32_t type, CTexture* texture) {
         }
 
         if (texture) {
-            this->m_textures[i] = reinterpret_cast<CTexture*>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture)));
+            this->m_textures[i] = reinterpret_cast<HTEXTURE>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture)));
 
             if (!TextureGetGxTex(this->m_textures[i], 0, nullptr)) {
                 this->m_runtimeFlags &= ~M2_FLAGS::M2_DRAWABLE;
@@ -2902,7 +2902,7 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
             return;
         }
 
-        CTexture* texture = this->m_textures[textureIndex];
+        HTEXTURE texture = this->m_textures[textureIndex];
 
         if (!texture) {
             return;
@@ -7048,7 +7048,7 @@ int32_t CM2Model::InitializeLoaded() {
 
     uint32_t ribbonCount = data->ribbons.count;
     uint32_t ribbonOffset = skin->skinSections.count * sizeof(uint32_t)
-        + data->textures.count * sizeof(CTexture*)
+        + data->textures.count * sizeof(HTEXTURE)
         + data->loops.count * sizeof(int32_t)
         + data->bones.count * sizeof(M2ModelBone)
         + data->particles.count * (sizeof(M2ModelParticle) + sizeof(CParticleEmitter2*))
@@ -7125,12 +7125,12 @@ int32_t CM2Model::InitializeLoaded() {
     }
 
     if (data->textures.count) {
-        this->m_textures = reinterpret_cast<CTexture**>(cursor);
-        cursor += data->textures.count * sizeof(CTexture*);
+        this->m_textures = reinterpret_cast<HTEXTURE*>(cursor);
+        cursor += data->textures.count * sizeof(HTEXTURE);
 
         for (uint32_t i = 0; i < data->textures.count; i++) {
-            CTexture* texture = this->m_model30 ? this->m_model30->m_textures[i] : this->m_shared->m_textures[i];
-            this->m_textures[i] = texture ? reinterpret_cast<CTexture*>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture))) : nullptr;
+            HTEXTURE texture = this->m_model30 ? this->m_model30->m_textures[i] : this->m_shared->m_textures[i];
+            this->m_textures[i] = texture ? reinterpret_cast<HTEXTURE>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture))) : nullptr;
         }
     }
 
@@ -7235,7 +7235,7 @@ int32_t CM2Model::InitializeLoaded() {
             emitterMemory += sizeof(CRibbonEmitter);
             this->m_ribbonEmitters[i] = emitter;
 
-            static TSGrowableArray<CTexture*> s_ribbonTextures;
+            static TSGrowableArray<HTEXTURE> s_ribbonTextures;
             static TSGrowableArray<CRibbonMat> s_ribbonMaterials;
             static TSGrowableArray<uint32_t> s_ribbonTextureTypes;
 
@@ -7594,7 +7594,7 @@ int32_t CM2Model::InitializeLoaded() {
 
         switch (call->m_type) {
             case EModelModQ::MODEL_REPLACE_TEXTURE:
-                this->ReplaceTexture(call->m_args[0], reinterpret_cast<CTexture*>(call->m_args[1]));
+                this->ReplaceTexture(call->m_args[0], reinterpret_cast<HTEXTURE>(call->m_args[1]));
                 break;
 
             case EModelModQ::MODEL_SET_GEOMETRY_VISIBLE:

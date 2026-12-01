@@ -11,9 +11,9 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/Tempest/CRect.h"
+#include "Engine/Source/Services/Types.h"
 
 struct CGxVertexPCT0;
-class CTexture;
 struct CGxBuf;
 struct CGxFont;
 struct CGxPool;
@@ -117,7 +117,7 @@ struct TEXTURECACHE {
     private:
     friend struct CGxFont;
 
-    /* 0000 */ CTexture* m_texture;
+    /* 0000 */ HTEXTURE m_texture;
     /* 0004 */ CGxFont* m_theFace;
     /* 0008 */ uint8_t m_anyDirtyGlyphs;
     /* 000C */ TSFixedArray<TEXTURECACHEROW> m_textureRows;

@@ -258,24 +258,24 @@ CAaBox& CParticleEmitter2::WorldBounds() {
 
 // VERIFY: 377f8251 auto
 // OFFSET: 0x00978BF0
-void CParticleEmitter2::SetMaterial(const CParticleMat& material, CTexture* texture) {
+void CParticleEmitter2::SetMaterial(const CParticleMat& material, HTEXTURE texture) {
     if (this->m_texture) {
         HandleClose(reinterpret_cast<HOBJECT>(this->m_texture));
     }
 
-    this->m_texture = reinterpret_cast<CTexture*>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture)));
+    this->m_texture = reinterpret_cast<HTEXTURE>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture)));
     this->m_particle.material.blendMode = material.blendMode;
     this->m_particle.material.flags = material.flags;
 }
 
 // VERIFY: 9ef515a2 auto
 // OFFSET: 0x00978C40
-void CParticleEmitter2::SetTexture(CTexture* texture) {
+void CParticleEmitter2::SetTexture(HTEXTURE texture) {
     if (this->m_texture) {
         HandleClose(reinterpret_cast<HOBJECT>(this->m_texture));
     }
 
-    this->m_texture = reinterpret_cast<CTexture*>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture)));
+    this->m_texture = reinterpret_cast<HTEXTURE>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture)));
 }
 
 // VERIFY: a4b2b0e5 manual
@@ -2598,7 +2598,7 @@ CParticleEmitter2::CParticleEmitter2(const CParticleEmitter2& source, int32_t co
         this->m_childModel->m_refCount++;
     }
 
-    this->m_texture = reinterpret_cast<CTexture*>(HandleDuplicate(reinterpret_cast<HOBJECT>(source.m_texture)));
+    this->m_texture = reinterpret_cast<HTEXTURE>(HandleDuplicate(reinterpret_cast<HOBJECT>(source.m_texture)));
     this->m_flags &= ~CParticleEmitter2::RUNTIME_FLAGS::UNKNOWN_00000080;
 
     if (!copyParticles || (!source.m_freeList.m_count && !source.m_liveList.m_count)) {

@@ -352,10 +352,10 @@ GxuScene CWorldScene::s_unk_B2EB68;
 Liquid::CRenderer* CWorldScene::s_liquidRenderer;
 
 // STATIC: 0x00CD8614
-CTexture* CWorldScene::s_defaultBlendTexture;
+HTEXTURE CWorldScene::s_defaultBlendTexture;
 
 // STATIC: 0x00CD8618
-CTexture* CWorldScene::s_defaultTexture;
+HTEXTURE CWorldScene::s_defaultTexture;
 
 // STATIC: 0x00CD877C
 float CWorldScene::s_fogFovPadding;
@@ -3665,10 +3665,10 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
 CM2Model* CBarrier::s_sparkles[4];
 
 // STATIC: 0x00CD8608
-CTexture* CBarrier::s_pattern;
+HTEXTURE CBarrier::s_pattern;
 
 // STATIC: 0x00CD860C
-CTexture* CBarrier::s_mask;
+HTEXTURE CBarrier::s_mask;
 
 // STATIC: 0x00CDD79C
 static float s_patternPhase;

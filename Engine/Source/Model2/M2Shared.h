@@ -6,6 +6,7 @@
 #include "Engine/Source/Model2/M2Data.h"
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Services/Types.h"
 
 class CAsyncObject;
 struct CGxBuf;
@@ -15,7 +16,6 @@ class CM2Model;
 struct CM2SequencePlayBack;
 class CM2Shared;
 class CShaderEffect;
-class CTexture;
 class SFileImpl;
 
 class TextureComboList {
@@ -73,7 +73,7 @@ class CM2Shared {
     /* 0154 */ CAaBox m_boundingBox;
     /* 016C */ uint32_t m_fileSize;
     /* 0170 */ M2SkinProfile* m_skinData;
-    /* 0174 */ CTexture** m_textures;
+    /* 0174 */ HTEXTURE* m_textures;
     /* 0178 */ CGxPool* m_indexPool;
     /* 017C */ CGxBuf* m_indexBuf;
     /* 0180 */ CGxPool* m_vertexPool;

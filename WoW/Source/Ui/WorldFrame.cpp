@@ -118,7 +118,7 @@ static const char* const s_spellShadowTextureNames[NUM_SPELL_SHADOWS] = { "Inter
 static SPELLSHADOWSTYLE s_spellShadowStyle = SPELL_NONE;
 
 // STATIC: 0x00B74350
-static CTexture* s_spellShadowTexture[NUM_SPELL_SHADOWS];
+static HTEXTURE s_spellShadowTexture[NUM_SPELL_SHADOWS];
 
 // STATIC: 0x00B74370
 static float s_spellShadowSize;

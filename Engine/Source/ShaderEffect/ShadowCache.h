@@ -11,9 +11,9 @@
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Tempest/CFrustum.h"
 #include "Engine/Source/Tempest/CRect.h"
+#include "Engine/Source/Services/Types.h"
 
 class CGxTex;
-class CTexture;
 struct CShadowCacheQueryData;
 
 typedef void (*ShadowMatrixCallback)(C3Vector& center, float radius, C44Matrix& matrix, C3Vector& direction, int32_t band);
@@ -22,7 +22,7 @@ typedef int32_t (*ShadowQueryCallback)(CShadowCacheQueryData& data, uint32_t fra
 typedef int32_t (*ShadowRenderCallback)(CShadowCacheQueryData& data, int32_t band, CGxTex* target, CGxTex* colorTarget, C3Vector& direction);
 
 struct CShadowBand {
-    /* 0000 */ CTexture* m_textures[2];
+    /* 0000 */ HTEXTURE m_textures[2];
     /* 0008 */ float m_radius;
     /* 000C */ float m_updateDistance;
     /* 0010 */ C3Vector m_lastPos;
@@ -78,7 +78,7 @@ class CShadowCache {
     static CShadowBand s_extShadowBands[3];
     static uint8_t s_frameCounter;
     static ShadowFrustumCallback s_frustumCallback;
-    static CTexture* s_intDynShadow;
+    static HTEXTURE s_intDynShadow;
     static ShadowMatrixCallback s_matrixCallback;
     static BOOL s_needsRebuild;
     static C4Vector s_pcfOffsets[8];

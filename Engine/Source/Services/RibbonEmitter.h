@@ -10,9 +10,9 @@
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Tempest/CAaRect.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Services/Types.h"
 
 class C44Matrix;
-class CTexture;
 
 struct CRibbonMat {
     /* 0000 */ uint32_t lit : 1;
@@ -71,7 +71,7 @@ class CRibbonEmitter {
     /* 010C */ float m_edgesPerSec;
     /* 0110 */ float m_edgeLifeSpan;
     /* 0114 */ TSGrowableArray<CRibbonMat> m_materials;
-    /* 0124 */ TSGrowableArray<CTexture*> m_textures;
+    /* 0124 */ TSGrowableArray<HTEXTURE> m_textures;
     /* 0134 */ TSGrowableArray<uint32_t> m_replaces; // Texture replacement-type IDs, parallel to m_textures.
     /* 0144 */ CImVector m_diffuseClr; // Packed diffuse vertex color; "Clr" abbreviates color.
     /* 0148 */ CAaRect m_texBox; // UV bounds of the complete atlas, before row/column subdivision.
@@ -98,10 +98,10 @@ class CRibbonEmitter {
     void DecRef();
     uint32_t GetNumBatches() const;
     uint32_t GetNumPrimitives() const;
-    void Initialize(float edgesPerSec, float edgeLifeSpanInSec, const CImVector& color, const TSGrowableArray<CTexture*>& textures, const TSGrowableArray<CRibbonMat>& materials, const TSGrowableArray<uint32_t>& replaces, const CAaRect& texCoords, uint32_t rows, uint32_t cols);
+    void Initialize(float edgesPerSec, float edgeLifeSpanInSec, const CImVector& color, const TSGrowableArray<HTEXTURE>& textures, const TSGrowableArray<CRibbonMat>& materials, const TSGrowableArray<uint32_t>& replaces, const CAaRect& texCoords, uint32_t rows, uint32_t cols);
     BOOL IsDead() const;
     int32_t Render(const C44Matrix* frameOfReference);
-    int32_t ReplaceTexture(uint32_t type, CTexture* texture);
+    int32_t ReplaceTexture(uint32_t type, HTEXTURE texture);
     void SetAbove(float above);
     void SetAlpha(float alpha);
     void SetBelow(float below);

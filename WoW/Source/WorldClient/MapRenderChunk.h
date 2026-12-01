@@ -13,6 +13,7 @@
 #include "Engine/Source/Tempest/C4Vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "WoW/Source/WorldClient/WorldConstants.h"
+#include "Engine/Source/Services/Types.h"
 
 class CMapArea;
 class CM2Lighting;
@@ -25,7 +26,6 @@ class CMapChunk;
 class CMapChunkBufBlock;
 class CMapRenderChunk;
 class CMapChunkBuf;
-class CTexture;
 
 class CMapChunkBuf {
     public:
@@ -54,9 +54,9 @@ class CMapRenderChunkLayer {
     public:
     /* 0000 */ int16_t flags;
     /* 0002 */ int16_t layerIndex;
-    /* 0004 */ CTexture* diffuseTexture;
+    /* 0004 */ HTEXTURE diffuseTexture;
     /* 0008 */ int32_t textureId;
-    /* 000C */ CTexture* blendTexture;
+    /* 000C */ HTEXTURE blendTexture;
     /* 0010 */ CMapRenderChunk* owner;
 
     CMapRenderChunkLayer();
@@ -116,7 +116,7 @@ class CMapRenderChunk {
     static void SetVertexFormat(EGxVertexBufferFormat format);
     static void PurgeChunkBufBlocks();
     static CMapChunkBuf* AllocBuf(int32_t flags, CMapRenderChunk* renderChunk);
-    static CTexture* AllocTexture(uint32_t width, uint32_t height, void* userArg, GxTexUserFunc userFunc, EGxTexFormat format, EGxTexFormat dataFormat);
+    static HTEXTURE AllocTexture(uint32_t width, uint32_t height, void* userArg, GxTexUserFunc userFunc, EGxTexFormat format, EGxTexFormat dataFormat);
     static void UpdateShaderGxTexture(EGxTexCommand cmd, uint32_t w, uint32_t h, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
     static void UpdateLayerGxTexture(EGxTexCommand cmd, uint32_t w, uint32_t h, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
     static void UpdateShadowGxTexture(EGxTexCommand cmd, uint32_t w, uint32_t h, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
@@ -162,8 +162,8 @@ class CMapRenderChunk {
     /* 0018 */ C3Vector m_vec1;
     /* 0024 */ CAaSphere m_sphere;
     /* 0034 */ CMapRenderChunkLayer m_layers [4];
-    /* 0084 */ CTexture* m_shaderTexture;
-    /* 0088 */ CTexture* m_shadowTexture;
+    /* 0084 */ HTEXTURE m_shaderTexture;
+    /* 0088 */ HTEXTURE m_shadowTexture;
     /* 008C */ CMapChunkBuf* m_buf;
     /* 0090 */ CGxBatch m_batch;
 

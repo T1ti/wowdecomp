@@ -10,6 +10,7 @@
 #include "Engine/Source/Gx/Types.h"
 #include "Engine/Source/Tempest/C2Vector.h"
 #include "Engine/Source/Tempest/C3Vector.h"
+#include "Engine/Source/Services/Types.h"
 
 class CImVector;
 class CRect;
@@ -18,7 +19,6 @@ class CSimpleFrame;
 class CGxShader;
 class CGxTex;
 class CStatus;
-class CTexture;
 class XMLNode;
 
 class CSimpleTexture : public CSimpleRegion {
@@ -59,7 +59,7 @@ class CSimpleTexture : public CSimpleRegion {
     static void Init();
     static void RegisterScriptMethods(lua_State* L);
 
-    /* 00D4 */ CTexture* m_texture;
+    /* 00D4 */ HTEXTURE m_texture;
     /* 00D8 */ EGxBlend m_alphaMode;
     /* 00DC */ CGxShader* m_shader;
     /* 00E0 */ C3Vector m_positions [4];
@@ -96,7 +96,7 @@ class CSimpleTexture : public CSimpleRegion {
     void SetShader(CGxShader* shader);
     void SetTexCoord(const C2Vector* texCoord);
     void SetTexCoord(const CRect& rect);
-    int32_t SetTexture(CTexture* texture);
+    int32_t SetTexture(HTEXTURE texture);
     int32_t SetTexture(const CImVector& color);
     int32_t SetTexture(const char* fileName, int32_t wrapU, int32_t wrapV, EGxTexFilter filter, TextureImageMode mode);
 };

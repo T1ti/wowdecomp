@@ -2065,12 +2065,12 @@ void CSimpleTexture::operator delete(void* ptr) {
 
 // VERIFY: 0a77af56 auto
 // OFFSET: 0x00481520
-int32_t CSimpleTexture::SetTexture(CTexture* texture) {
+int32_t CSimpleTexture::SetTexture(HTEXTURE texture) {
     if (!this->m_texture || !texture || HandleCompare(reinterpret_cast<HOBJECT>(this->m_texture), reinterpret_cast<HOBJECT>(texture))) {
-        CTexture* newTexture = nullptr;
+        HTEXTURE newTexture = nullptr;
 
         if (texture) {
-            newTexture = reinterpret_cast<CTexture*>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture)));
+            newTexture = reinterpret_cast<HTEXTURE>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture)));
         }
 
         if (this->m_texture) {
@@ -2087,7 +2087,7 @@ int32_t CSimpleTexture::SetTexture(CTexture* texture) {
 // VERIFY: 66dd3b98 auto
 // OFFSET: 0x00481590
 int32_t CSimpleTexture::SetTexture(const CImVector& color) {
-    CTexture* texture = TextureCreateSolid(color);
+    HTEXTURE texture = TextureCreateSolid(color);
 
     if (this->m_texture) {
         HandleClose(reinterpret_cast<HOBJECT>(this->m_texture));
@@ -2424,7 +2424,7 @@ int32_t CSimpleTexture::SetTexture(const char* fileName, int32_t wrapU, int32_t 
         return 1;
     }
 
-    CTexture* texture = nullptr;
+    HTEXTURE texture = nullptr;
 
     if (fileName && *fileName) {
         CStatus status;
@@ -2880,7 +2880,7 @@ void CRenderBatch::Finish() {
 
 // VERIFY: f0079ae6 auto
 // OFFSET: 0x004846F0
-void CRenderBatch::Queue(CTexture* texture, EGxBlend alphaMode, int32_t posCount, const C3Vector* position, const C2Vector* texCoord, int32_t colorCount, const CImVector* color, int32_t idxCount, const uint16_t* indices, CGxShader* shader) {
+void CRenderBatch::Queue(HTEXTURE texture, EGxBlend alphaMode, int32_t posCount, const C3Vector* position, const C2Vector* texCoord, int32_t colorCount, const CImVector* color, int32_t idxCount, const uint16_t* indices, CGxShader* shader) {
     STORM_ASSERT(texture);
     STORM_ASSERT(position);
     STORM_ASSERT(texCoord);

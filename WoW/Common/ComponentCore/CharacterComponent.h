@@ -22,7 +22,6 @@ class CM2Model;
 class ChrRacesRec;
 class CreatureDisplayInfoRec;
 class CreatureModelDataRec;
-class CTexture;
 struct CVar;
 class ItemDisplayInfoRec;
 struct st_race;
@@ -210,7 +209,7 @@ class CCharacterComponent {
     }
 
     // INLINED
-    CTexture* GetBaseTexture() const { // (inferred)
+    HTEXTURE GetBaseTexture() const { // (inferred)
         return this->m_baseTexture;
     }
 
@@ -225,7 +224,7 @@ class CCharacterComponent {
     /* 0018 */ ComponentData m_data;
 
     private:
-    /* 0190 */ CTexture* m_baseTexture;
+    /* 0190 */ HTEXTURE m_baseTexture;
 
     /* 0194 */ CharacterBaseVariation m_baseVariation [CHARTEXTUREVARIATIONS_NUM];
     /* 01D0 */ CharacterSection m_section [10];
@@ -346,6 +345,6 @@ class CCharacterComponent {
 
 bool ComponentVarHandler(CVar* var, const char* oldValue, const char* value, void* arg);
 
-CTexture* CreateTexture(const char* fileName, CStatus* status);
+HTEXTURE CreateTexture(const char* fileName, CStatus* status);
 
 #endif

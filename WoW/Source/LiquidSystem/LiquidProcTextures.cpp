@@ -26,19 +26,19 @@ enum PROC_TEXTURE : int32_t {
 static uint8_t s_procTexturesUpdated[NUM_PROC_TEXTURES];
 
 // STATIC: 0x00D43B4C
-static CTexture* s_unk_D43B4C;
+static HTEXTURE s_unk_D43B4C;
 
 // STATIC: 0x00D43B50
-static CTexture* s_unk_D43B50[32];
+static HTEXTURE s_unk_D43B50[32];
 
 // STATIC: 0x00D43BD0
-static CTexture* wmoWaterTexid;
+static HTEXTURE wmoWaterTexid;
 
 // STATIC: 0x00D43BD4
-static CTexture* oceanDepthTexid;
+static HTEXTURE oceanDepthTexid;
 
 // STATIC: 0x00D43BD8
-static CTexture* riverDepthTexid;
+static HTEXTURE riverDepthTexid;
 
 static void ExtWaterDepthTexCallback(EGxTexCommand command, uint32_t w, uint32_t h, uint32_t depth, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
 static void WmoWaterTexCallback(EGxTexCommand command, uint32_t w, uint32_t h, uint32_t depth, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);

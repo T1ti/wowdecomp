@@ -17,6 +17,7 @@
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Tempest/CAaSphere.h"
 #include "Engine/Source/Tempest/CRange.h"
+#include "Engine/Source/Services/Types.h"
 
 class C3Vector;
 class C44Matrix;
@@ -40,7 +41,6 @@ class M2VertexPNT2;
 class CM2ModelCall;
 class CM2Scene;
 class CM2Shared;
-class CTexture;
 class M2ModelBone;
 template <class T>
 class M2ModelTrack;
@@ -254,7 +254,7 @@ class CM2Model {
     /* 0098 */ C44Matrix* m_boneMatrices;
     /* 009C */ uint32_t* m_skinSections;
     /* 00A0 */ M2ModelColor* m_colors;
-    /* 00A4 */ CTexture** m_textures;
+    /* 00A4 */ HTEXTURE* m_textures;
     /* 00A8 */ M2ModelTrack<float>* m_textureWeights;
     /* 00AC */ M2ModelTextureTransform* m_textureTransforms;
     /* 00B0 */ C44Matrix* m_textureMatrices;
@@ -443,7 +443,7 @@ class CM2Model {
     void LinkToAsyncHead(int32_t textures);
     void LinkToAsyncHeadRecursive(int32_t textures);
     void ReplaceParticleColor(uint32_t id, CImVector color0, CImVector color1, CImVector color2);
-    void ReplaceTexture(uint32_t type, CTexture* texture);
+    void ReplaceTexture(uint32_t type, HTEXTURE texture);
     void SetAnimating(int32_t animating);
     void SetEventCallback(M2EventCallback callback, uint64_t param);
     void SetLightEnabled(uint32_t lightIndex, uint32_t enabled);

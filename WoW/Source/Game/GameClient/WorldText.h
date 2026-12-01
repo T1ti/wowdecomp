@@ -6,9 +6,9 @@
 #include "Engine/Source/Base/Handle.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Services/Types.h"
 
 struct CGxString;
-class CTexture;
 
 enum WORLDTEXT_STYLE : uint32_t {
     WT_DAMAGE = 0,
@@ -40,7 +40,7 @@ struct SWorldTextIcon {
     /* 0000 */ C3Vector m_position;
     /* 000C */ float m_size;
     /* 0010 */ CImVector m_color;
-    /* 0014 */ CTexture* m_texture;
+    /* 0014 */ HTEXTURE m_texture;
 };
 
 struct WORLDTEXTSTRING : public CHandleObject {

@@ -5,6 +5,7 @@
 #include <cstdint>
 #include "Engine/Source/Gx/Types.h"
 #include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Services/Types.h"
 
 // Input to CMap::ObjectCreate, separate from entity static/runtime flags.
 enum MAP_OBJECT_CREATE_FLAGS : uint32_t {
@@ -25,12 +26,11 @@ class CMapDoodadDef;
 class CMapObjDef;
 class CMapObjDefGroup;
 class CMapObjDefMapObjDefGroupLink;
-class CTexture;
 
 class CMapAreaTexture {
     public:
     /* 0000 */ char* m_texName;
-    /* 0004 */ CTexture* m_texture;
+    /* 0004 */ HTEXTURE m_texture;
 };
 
 class CMapChunkDoodadDefLink {

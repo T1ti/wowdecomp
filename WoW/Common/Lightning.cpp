@@ -42,12 +42,12 @@ static CRndSeed s_rndSeed(0);
 
 // VERIFY: 02a001ac auto
 // OFFSET: 0x009A8CB0
-void CLightning::SetTexture(CTexture* texture) {
+void CLightning::SetTexture(HTEXTURE texture) {
     if (this->mTexture) {
         HandleClose(reinterpret_cast<HOBJECT>(this->mTexture));
     }
 
-    this->mTexture = reinterpret_cast<CTexture*>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture)));
+    this->mTexture = reinterpret_cast<HTEXTURE>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture)));
 }
 
 // VERIFY: 306f8179 auto

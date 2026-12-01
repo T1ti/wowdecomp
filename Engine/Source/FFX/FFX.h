@@ -11,8 +11,8 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Services/Types.h"
 
-class CTexture;
 struct CVar;
 
 namespace FFX {
@@ -23,7 +23,7 @@ namespace FFX {
     };
 
     struct Tex {
-        /* 0000 */ CTexture* texture;
+        /* 0000 */ HTEXTURE texture;
         /* 0004 */ C2iVector texSize;
         /* 000C */ C2iVector size;
         /* 0014 */ C2Vector texelSize;

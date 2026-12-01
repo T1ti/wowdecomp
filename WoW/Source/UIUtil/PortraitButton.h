@@ -6,16 +6,16 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Services/Types.h"
 
 class CGPartyPetState;
 class CGUnit_C;
 class CSimpleTexture;
-class CTexture;
 
 struct PORTRAITCACHE {
     /* 0000 */ uint8_t m_dirty;
     /* 0001 */ uint8_t m_pad[3];
-    /* 0004 */ CTexture* m_texture;
+    /* 0004 */ HTEXTURE m_texture;
     /* 0008 */ TSGrowableArray<CImVector> m_texels;
     /* 0018 */ PORTRAITCACHE* m_prev;
     /* 001C */ PORTRAITCACHE* m_next;
@@ -29,7 +29,7 @@ struct PLAYERPORTRAIT : public TSHashObject<PLAYERPORTRAIT, CHashKeyGUID> {
 };
 
 struct ITEMPORTRAIT : public TSHashObject<ITEMPORTRAIT, HASHKEY_STR> {
-    /* 0018 */ CTexture* texture;
+    /* 0018 */ HTEXTURE texture;
     /* 001C */ TSGrowableArray<CImVector> texels;
 
     ~ITEMPORTRAIT();

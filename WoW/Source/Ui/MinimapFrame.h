@@ -16,6 +16,7 @@
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
+#include "Engine/Source/Services/Types.h"
 
 class CRenderBatch;
 class CScriptRegion;
@@ -28,7 +29,6 @@ class AreaPOIRec;
 class CGMinimapFrame;
 class CGPlayer_C;
 struct CMapEntity;
-class CTexture;
 class C44Matrix;
 
 struct MINIMAPQUAD {
@@ -54,7 +54,7 @@ struct MINIMAPTILE {
     /* 0070 */ CAaBox m_bounds;
     /* 0088 */ MINIMAPTILE* m_nextSorted;
     /* 008C */ float m_depth;
-    /* 0090 */ CTexture* m_texture;
+    /* 0090 */ HTEXTURE m_texture;
     /* 0094 */ uint32_t m_flags; // FLAGS
     /* 0098 */ C2iVector m_tileCoords; // Signed texture tile/quad indices; LeaveWorld resets both to -1.
     /* 00A0 */ int32_t m_groupId;
@@ -67,7 +67,7 @@ struct MINIMAPTILE {
 struct MINIMAPINDOOR {
     /* 0000 */ uint8_t m_active;
     /* 0001 */ uint8_t m_pad1[3];
-    /* 0004 */ CTexture* m_texture;
+    /* 0004 */ HTEXTURE m_texture;
     /* 0008 */ uint8_t m_dirty;
     /* 0009 */ uint8_t m_pad2[3];
     /* 000C */ float m_radius;
@@ -265,13 +265,13 @@ void MinimapSetSpiritHealerPOI(float x, float y);
 int32_t MinimapGetZoom();
 int32_t MinimapGetZoomLevels();
 
-extern CTexture* s_arrowStaticTexture;
-extern CTexture* s_arrowCorpseTexture;
-extern CTexture* s_arrowPOITexture;
-extern CTexture* s_minimapMaskTexture;
-extern CTexture* s_classBlipTexture;
-extern CTexture* s_objectBlipTexture;
-extern CTexture* s_iconTexture;
+extern HTEXTURE s_arrowStaticTexture;
+extern HTEXTURE s_arrowCorpseTexture;
+extern HTEXTURE s_arrowPOITexture;
+extern HTEXTURE s_minimapMaskTexture;
+extern HTEXTURE s_classBlipTexture;
+extern HTEXTURE s_objectBlipTexture;
+extern HTEXTURE s_iconTexture;
 
 void MinimapSetZoom(uint32_t zoom);
 

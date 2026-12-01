@@ -1447,13 +1447,13 @@ BOOL CMapObj::IsAllDrawable() {
     }
 
     for (int32_t i = 0; i < this->materialCount; i++) {
-        CTexture* texture0 = this->materialList[i].Textures()[SMOMaterial::MAPID_DIFFUSE];
+        HTEXTURE texture0 = this->materialList[i].Textures()[SMOMaterial::MAPID_DIFFUSE];
 
         if (texture0 && !TextureGetGxTex(texture0, 0, nullptr)) {
             return 0;
         }
 
-        CTexture* texture1 = this->materialList[i].Textures()[SMOMaterial::MAPID_ENV];
+        HTEXTURE texture1 = this->materialList[i].Textures()[SMOMaterial::MAPID_ENV];
 
         if (texture1 && !TextureGetGxTex(texture1, 0, nullptr)) {
             return 0;

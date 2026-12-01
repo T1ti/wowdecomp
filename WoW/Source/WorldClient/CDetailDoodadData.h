@@ -3,9 +3,9 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Services/Types.h"
 
 class CM2Model;
-class CTexture;
 class GroundEffectDoodadRec;
 
 // GroundEffectDoodadRec::m_flags, named from the detail doodad build code.
@@ -20,7 +20,7 @@ class CDetailDoodadData {
     public:
     /* 0000 */ GroundEffectDoodadRec* groundEffectDoodad;
     /* 0004 */ CM2Model* model;
-    /* 0008 */ CTexture* texture;
+    /* 0008 */ HTEXTURE texture;
 
     int32_t Load();
 

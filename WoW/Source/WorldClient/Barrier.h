@@ -7,11 +7,11 @@
 #include "Engine/Source/Tempest/C4Plane.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Services/Types.h"
 
 class C2Vector;
 class C44Matrix;
 class CAaBox;
-class CTexture;
 class CM2Model;
 class CMapChunk;
 class CMapObjDefGroup;
@@ -38,8 +38,8 @@ class CBarrier {
 
     static void SetViewerPos(const C3Vector& position);
     static CM2Model* s_sparkles[4];
-    static CTexture* s_mask;
-    static CTexture* s_pattern;
+    static HTEXTURE s_mask;
+    static HTEXTURE s_pattern;
 
     static void Destroy();
     static void Initialize();

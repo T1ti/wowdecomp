@@ -1085,7 +1085,7 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
 
         batch.flags |= SMOBatch::F_RENDERED;
         SMOMaterial& material = this->materialList[batch.texture];
-        CTexture* texture = material.Textures()[SMOMaterial::MAPID_DIFFUSE];
+        HTEXTURE texture = material.Textures()[SMOMaterial::MAPID_DIFFUSE];
         CGxTex* gxTex0 = TextureGetGxTex(texture, 0, nullptr);
 
         if (!gxTex0) {
@@ -2218,7 +2218,7 @@ void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
 
         batch.flags |= SMOBatch::F_RENDERED;
         SMOMaterial& material = this->materialList[batch.texture];
-        CTexture* texture = material.Textures()[SMOMaterial::MAPID_DIFFUSE];
+        HTEXTURE texture = material.Textures()[SMOMaterial::MAPID_DIFFUSE];
         CGxTex* gxTex0 = TextureGetGxTex(texture, 0, nullptr);
 
         if (!gxTex0) {
@@ -2337,7 +2337,7 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
 
         batch.flags |= SMOBatch::F_RENDERED;
         SMOMaterial& material = this->materialList[batch.texture];
-        CTexture* texture = material.Textures()[SMOMaterial::MAPID_DIFFUSE];
+        HTEXTURE texture = material.Textures()[SMOMaterial::MAPID_DIFFUSE];
         CGxTex* gxTex0 = TextureGetGxTex(texture, 0, nullptr);
 
         if (!gxTex0) {

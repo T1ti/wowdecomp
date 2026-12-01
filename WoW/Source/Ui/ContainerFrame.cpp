@@ -1068,7 +1068,7 @@ static int32_t Script_SetBagPortraitTexture(lua_State* L) {
         return 0;
     }
 
-    texture->SetTexture(static_cast<CTexture*>(nullptr));
+    texture->SetTexture(static_cast<HTEXTURE>(nullptr));
     CGItem_C* bag = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(GetBagAtIndex(slot), TYPE_CONTAINER, __FILE__, __LINE__));
 
     if (!bag) {

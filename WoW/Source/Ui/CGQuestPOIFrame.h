@@ -10,10 +10,10 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CRect.h"
 #include "WoW/Source/Ui/QuestLog.h"
+#include "Engine/Source/Services/Types.h"
 
 class CRenderBatch;
 class CStatus;
-class CTexture;
 class XMLNode;
 struct QuestPOIInfo;
 struct lua_State;
@@ -55,8 +55,8 @@ class CGQuestPOIFrame : public CSimpleFrame {
     static void RegisterScriptMethods(lua_State* L);
     static void RenderCallback(void* param);
 
-    /* 029C */ CTexture* m_fillTexture;
-    /* 02A0 */ CTexture* m_borderTexture;
+    /* 029C */ HTEXTURE m_fillTexture;
+    /* 02A0 */ HTEXTURE m_borderTexture;
     /* 02A4 */ uint8_t m_fillAlpha;
     /* 02A5 */ uint8_t m_borderAlpha;
     /* 02A8 */ float m_borderScalar;

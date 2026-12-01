@@ -5,8 +5,8 @@
 #include <cstdint>
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Tempest/C3Vector.h"
+#include "Engine/Source/Services/Types.h"
 
-class CTexture;
 
 class Mists {
     public:
@@ -35,7 +35,7 @@ class Mists {
     /* 0038 */ float m_speedVariance;
     /* 003C */ uint8_t m_fadeOut;
     /* 003D */ uint8_t m_padding [3];
-    /* 0040 */ CTexture* m_texture;
+    /* 0040 */ HTEXTURE m_texture;
     /* 0044 */ TSGrowableArray<Mist> m_mists;
 
     virtual void InitMist(Mist* mist, uint32_t startTick);

@@ -1163,8 +1163,8 @@ int32_t CM2Scene::SortOpaqueGeoBatches(M2Element* a, M2Element* b) {
     for (uint32_t i = 0; i < count; i++) {
         uint32_t comboA = dataA->textureCombos[batchA->m_textureComboIndex + i];
         uint32_t comboB = dataB->textureCombos[batchB->m_textureComboIndex + i];
-        CTexture* textureA = comboA >= dataA->textures.count ? nullptr : a->m_model->m_textures[comboA];
-        CTexture* textureB = comboB >= dataB->textures.count ? nullptr : b->m_model->m_textures[comboB];
+        HTEXTURE textureA = comboA >= dataA->textures.count ? nullptr : a->m_model->m_textures[comboA];
+        HTEXTURE textureB = comboB >= dataB->textures.count ? nullptr : b->m_model->m_textures[comboB];
         intptr_t result = (reinterpret_cast<intptr_t>(textureA) - reinterpret_cast<intptr_t>(textureB)) >> 2;
 
         if (result < 0) {
@@ -1199,8 +1199,8 @@ int32_t CM2Scene::SortOpaqueRibbons(M2Element* a, M2Element* b) {
     uint32_t count = ribbonA->m_textureIndices.count < ribbonB->m_textureIndices.count ? ribbonA->m_textureIndices.count : ribbonB->m_textureIndices.count;
 
     for (uint32_t i = 0; i < count; i++) {
-        CTexture* textureA = a->m_model->m_textures[ribbonA->m_textureIndices[i]];
-        CTexture* textureB = b->m_model->m_textures[ribbonB->m_textureIndices[i]];
+        HTEXTURE textureA = a->m_model->m_textures[ribbonA->m_textureIndices[i]];
+        HTEXTURE textureB = b->m_model->m_textures[ribbonB->m_textureIndices[i]];
         intptr_t result = (reinterpret_cast<intptr_t>(textureA) - reinterpret_cast<intptr_t>(textureB)) >> 2;
 
         if (result < 0) {
@@ -2359,7 +2359,7 @@ void CM2SceneRender::SetupTextures() {
         do {
             uint32_t combo = this->m_data->textureCombos[i + this->m_curBatch->m_textureComboIndex];
             CGxTex* gxTex = nullptr;
-            CTexture* texture;
+            HTEXTURE texture;
 
             if (combo < this->m_data->textures.count && (texture = this->m_curModel->m_textures[combo]) != nullptr) {
                 gxTex = TextureGetGxTex(texture, 1, nullptr);
@@ -2992,7 +2992,7 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
     CM2Lighting* lighting = element->m_model->m_currentLighting;
     uint32_t live = emitter->m_liveList.m_count;
     uint32_t maxVertices = 0x100000 / vertexSize;
-    CTexture* texture = emitter->m_texture;
+    HTEXTURE texture = emitter->m_texture;
     uint32_t particles = 0x4000 / emitter->m_vertsPerParticle;
 
     if (particles >= live) {

@@ -19,6 +19,7 @@
 #include "Engine/Source/Tempest/CFacet.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "WoW/Source/Object/WGUID.h"
+#include "Engine/Source/Services/Types.h"
 
 class CAaSphere;
 class CFrustum;
@@ -44,7 +45,6 @@ class CImVector;
 class CM2Scene;
 struct CMapEntity;
 struct MINIMAPQUADINFO;
-class CTexture;
 class Particulate;
 class Weather;
 
@@ -231,8 +231,8 @@ class CWorldScene {
     static void GetFrustumCorners(C3Vector* corners);
     static CWFrustum frustumStack[32];
     static GxuScene s_unk_B2EB68;
-    static CTexture* s_defaultBlendTexture;
-    static CTexture* s_defaultTexture;
+    static HTEXTURE s_defaultBlendTexture;
+    static HTEXTURE s_defaultTexture;
     static BOOL s_hasPendingExteriorGroups;
     static int32_t s_fogPermute;
     static float s_fogFovPadding;
@@ -648,7 +648,7 @@ class CWorld {
     static CiRect gbChunkRect;
     static CiRect gbChunkRectOld;
     static float detailDoodadDist;
-    static CTexture* shadowModTexture;
+    static HTEXTURE shadowModTexture;
 
     static void UpdateTextureCacheBudget();
     static void SetShadowColor(const CImVector& color);

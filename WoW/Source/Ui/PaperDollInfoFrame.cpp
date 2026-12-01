@@ -1879,7 +1879,7 @@ static int32_t Script_ShowInventorySellCursor(lua_State* L) {
 // OFFSET: 0x005EA9B0
 static int32_t Script_SetInventoryPortraitTexture(lua_State* L) {
     CSimpleTexture* texture = static_cast<CSimpleTexture*>(FrameScript_GetObjectThis(L, CSimpleTexture::GetObjectType()));
-    texture->SetTexture(static_cast<CTexture*>(nullptr));
+    texture->SetTexture(static_cast<HTEXTURE>(nullptr));
     int32_t slot = 0;
 
     if (!lua_isstring(L, 2)) {

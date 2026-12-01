@@ -296,7 +296,7 @@ void CSimpleColorSelect::SetColorValueTexture(CSimpleTexture* texture) {
     }
 
     if (texture) {
-        CTexture* valueTexture = TextureCreate(8, 8, GxTex_Argb8888, GxTex_Argb8888, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &this->m_valueColor, ValueTextureUpdate, "ValueTexture", 0);
+        HTEXTURE valueTexture = TextureCreate(8, 8, GxTex_Argb8888, GxTex_Argb8888, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &this->m_valueColor, ValueTextureUpdate, "ValueTexture", 0);
         texture->SetTexture(valueTexture);
 
         CImVector minColor;
@@ -479,7 +479,7 @@ void CSimpleColorSelect::SetColorWheelTexture(CSimpleTexture* texture) {
             }
         }
 
-        CTexture* wheelTexture = TextureCreate(128, 128, GxTex_Argb8888, GxTex_Argb8888, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &s_wheelTexels, EmblemTextureUpdate, "WheelTexture", 0);
+        HTEXTURE wheelTexture = TextureCreate(128, 128, GxTex_Argb8888, GxTex_Argb8888, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &s_wheelTexels, EmblemTextureUpdate, "WheelTexture", 0);
         texture->SetTexture(wheelTexture);
         texture->SetFrame(this, 2, 1);
 

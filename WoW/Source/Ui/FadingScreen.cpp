@@ -17,7 +17,7 @@
 static const uint16_t s_fadeIndices[4] = { 0, 1, 2, 3 };
 
 // STATIC: 0x00C24274
-static CTexture* s_fadeTexture;
+static HTEXTURE s_fadeTexture;
 
 // STATIC: 0x00C24278
 static void* s_fadeParam;

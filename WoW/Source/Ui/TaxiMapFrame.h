@@ -6,8 +6,8 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "WoW/Source/Object/WGUID.h"
+#include "Engine/Source/Services/Types.h"
 
-class CTexture;
 class TaxiNodesRec;
 class TaxiPathNodeRec;
 class TaxiPathRec;
@@ -59,7 +59,7 @@ class CGTaxiMap {
     public:
     static void CloseMap();
     static void LeaveWorld();
-    static CTexture* m_mapTexture;
+    static HTEXTURE m_mapTexture;
     static TSFixedArray<RouteLines> m_routeLines;
     static WOWGUID m_unit;
     static uint32_t m_maxNodeID;

@@ -10,11 +10,11 @@
 #include "Engine/Source/Tempest/C2Vector.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Services/Types.h"
 
 class CRect;
 class CRenderBatch;
 class CStatus;
-class CTexture;
 class XMLNode;
 struct lua_State;
 
@@ -60,14 +60,14 @@ class CGCooldown : public CSimpleFrame {
     /* 02A4 */ uint32_t m_elapsed;
     /* 02A8 */ uint32_t m_flashing;
     /* 02AC */ uint32_t m_reverse;
-    /* 02B0 */ CTexture* m_starTexture;
+    /* 02B0 */ HTEXTURE m_starTexture;
     /* 02B4 */ C3Vector m_starVerts [NUM_STAR_VERTS];
     /* 032C */ C2Vector m_starTexCoords [NUM_STAR_VERTS];
     /* 037C */ CImVector m_starColor;
     /* 0380 */ C3Vector m_flashVerts [NUM_QUAD_VERTS];
     /* 03B0 */ C2Vector m_flashTexCoords [NUM_QUAD_VERTS];
     /* 03D0 */ CImVector m_flashColor;
-    /* 03D4 */ CTexture* m_edgeTexture;
+    /* 03D4 */ HTEXTURE m_edgeTexture;
     /* 03D8 */ uint32_t m_drawEdge;
     /* 03DC */ C3Vector m_edgeVerts [NUM_QUAD_VERTS];
     /* 040C */ C2Vector m_edgeTexCoords [NUM_QUAD_VERTS];

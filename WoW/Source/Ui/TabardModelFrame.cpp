@@ -361,7 +361,7 @@ static int32_t Script_GetUpperEmblemTexture(lua_State* L) {
         image.Close();
     }
 
-    CTexture* emblem = TextureCreate(UPPER_EMBLEM_TEXTURE_WIDTH, UPPER_EMBLEM_TEXTURE_HEIGHT, GxTex_Argb8888, GxTex_Argb8888, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &s_texels, EmblemTextureUpdate, "TabardModelFrameUpper", 0);
+    HTEXTURE emblem = TextureCreate(UPPER_EMBLEM_TEXTURE_WIDTH, UPPER_EMBLEM_TEXTURE_HEIGHT, GxTex_Argb8888, GxTex_Argb8888, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &s_texels, EmblemTextureUpdate, "TabardModelFrameUpper", 0);
     texture->SetTexture(emblem);
     HandleClose(reinterpret_cast<HOBJECT>(emblem));
     image.Close();
@@ -427,7 +427,7 @@ static int32_t Script_GetLowerEmblemTexture(lua_State* L) {
         image.Close();
     }
 
-    CTexture* emblem = TextureCreate(LOWER_EMBLEM_TEXTURE_WIDTH, LOWER_EMBLEM_TEXTURE_HEIGHT, GxTex_Argb8888, GxTex_Argb8888, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &s_texels, EmblemTextureUpdate, "TabardModelFrameLower", 0);
+    HTEXTURE emblem = TextureCreate(LOWER_EMBLEM_TEXTURE_WIDTH, LOWER_EMBLEM_TEXTURE_HEIGHT, GxTex_Argb8888, GxTex_Argb8888, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &s_texels, EmblemTextureUpdate, "TabardModelFrameLower", 0);
     texture->SetTexture(emblem);
     HandleClose(reinterpret_cast<HOBJECT>(emblem));
     image.Close();

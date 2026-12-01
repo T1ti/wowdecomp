@@ -281,7 +281,9 @@ void TextureEnableAtlas(BOOL enable) {
 
 // VERIFY: dd850258 auto
 // OFFSET: 0x004B53A0
-int32_t TextureIsSame(CTexture* texture, const char* fileName) {
+int32_t TextureIsSame(HTEXTURE texture, const char* fileName) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
     char name[260];
     uint32_t length = SStrCopy(name, fileName, sizeof(name));
 
@@ -296,66 +298,74 @@ int32_t TextureIsSame(CTexture* texture, const char* fileName) {
         *extension = '\0';
     }
 
-    if (!texture) {
+    if (!textureptr) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return 0;
     }
 
-    return SStrCmpI(name, texture->filename, sizeof(texture->filename)) == 0;
+    return SStrCmpI(name, textureptr->filename, sizeof(textureptr->filename)) == 0;
 }
 
 // VERIFY: f5c866d4 auto
 // OFFSET: 0x004B5430
-void TextureSetUserData(CTexture* texture, GxTexUserFunc userFunc, void* userArg) {
-    if (!texture) {
+void TextureSetUserData(HTEXTURE texture, GxTexUserFunc userFunc, void* userArg) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
+    if (!textureptr) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return;
     }
 
-    GxTexSetUserData(texture->m_gxTex, userFunc, userArg);
+    GxTexSetUserData(textureptr->m_gxTex, userFunc, userArg);
 }
 
 // VERIFY: 2db96900 auto
 // OFFSET: 0x004B5460
-int32_t TextureOnAtlas(CTexture* texture) {
-    if (!texture) {
+int32_t TextureOnAtlas(HTEXTURE texture) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
+    if (!textureptr) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return 0;
     }
 
-    return texture->atlas != nullptr;
+    return textureptr->atlas != nullptr;
 }
 
 // VERIFY: 26865c8c auto
 // OFFSET: 0x004B5490
-int32_t TextureGetAtlasOffsetAndScale(CTexture* texture, C2Vector& offset, float& scale) {
-    if (!texture) {
+int32_t TextureGetAtlasOffsetAndScale(HTEXTURE texture, C2Vector& offset, float& scale) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
+    if (!textureptr) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return 0;
     }
 
-    if (!texture->atlas) {
+    if (!textureptr->atlas) {
         return 0;
     }
 
-    STORM_ASSERT(texture->atlasBlockIndex != -1);
+    STORM_ASSERT(textureptr->atlasBlockIndex != -1);
 
     scale = 0.125f;
-    offset.x = 0.125f * (texture->atlasBlockIndex & 7);
-    offset.y = ((texture->atlasBlockIndex >> 3) & 7) * scale;
+    offset.x = 0.125f * (textureptr->atlasBlockIndex & 7);
+    offset.y = ((textureptr->atlasBlockIndex >> 3) & 7) * scale;
 
     return 1;
 }
 
 // VERIFY: 71c27d9c auto
 // OFFSET: 0x004B54F0
-int32_t TextureIsOpaque(CTexture* texture) {
-    if (!texture) {
+int32_t TextureIsOpaque(HTEXTURE texture) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
+    if (!textureptr) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return 0;
     }
 
-    return texture->flags & CTexture::FLAGS::IS_OPAQUE;
+    return textureptr->flags & CTexture::FLAGS::IS_OPAQUE;
 }
 
 // VERIFY: 693ca984 manual
@@ -460,19 +470,23 @@ TEXFILETYPE TexturePickAlternateFilename(const char* fileName, TEXFILETYPE type,
 
 // VERIFY: a342abd9 auto
 // OFFSET: 0x004B56F0
-const char* TextureGetFilename(CTexture* texture) {
-    if (!texture) {
+const char* TextureGetFilename(HTEXTURE texture) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
+    if (!textureptr) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return nullptr;
     }
 
-    return texture->filename;
+    return textureptr->filename;
 }
 
 // VERIFY: 2c853d09 manual
 // OFFSET: 0x004B5710
-int32_t TextureIsLoaded(CTexture* texture) {
-    return texture && !texture->asyncObject;
+int32_t TextureIsLoaded(HTEXTURE texture) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
+    return textureptr && !textureptr->asyncObject;
 }
 
 // VERIFY: b492d3ae auto
@@ -484,13 +498,15 @@ void TextureSetTextureSubstitutions(const char* from, const char* to) {
 
 // VERIFY: f55f749a auto
 // OFFSET: 0x004B5750
-void TextureGetGxTexFlags(CTexture* texture, CGxTexFlags* texFlags) {
-    if (!texture) {
+void TextureGetGxTexFlags(HTEXTURE texture, CGxTexFlags* texFlags) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
+    if (!textureptr) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return;
     }
 
-    *texFlags = texture->gxTexFlags;
+    *texFlags = textureptr->gxTexFlags;
 }
 
 // VERIFY: 2f2ecfb3 auto
@@ -513,13 +529,15 @@ int32_t TextureUnloadBlob(const char* fileName) {
 
 // VERIFY: 3e458c99 manual
 // OFFSET: 0x004B57A0
-void TextureComputeLoadProgress(CTexture* texture, int64_t& loaded, int64_t& total) {
-    char* extension = texture->filename + SStrLen(texture->filename);
+void TextureComputeLoadProgress(HTEXTURE texture, int64_t& loaded, int64_t& total) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
+    char* extension = textureptr->filename + SStrLen(textureptr->filename);
     strcpy(extension, ".blp");
-    SFile::FileGetIsLocalAmount(texture->filename, loaded, total);
+    SFile::FileGetIsLocalAmount(textureptr->filename, loaded, total);
     total++;
 
-    if (!texture->asyncObject) {
+    if (!textureptr->asyncObject) {
         loaded++;
     }
 
@@ -528,8 +546,10 @@ void TextureComputeLoadProgress(CTexture* texture, int64_t& loaded, int64_t& tot
 
 // VERIFY: d1f055eb auto
 // OFFSET: 0x004B5800
-int32_t TextureIsBlob(CTexture* texture) {
-    return texture->asyncObject && texture->m_gxTex;
+int32_t TextureIsBlob(HTEXTURE texture) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
+    return textureptr->asyncObject && textureptr->m_gxTex;
 }
 
 // VERIFY: 762ce4de manual
@@ -965,33 +985,39 @@ void TextureSetMaxAnisotropy(uint32_t maxAnisotropy) {
 
 // VERIFY: 930620f8 auto
 // OFFSET: 0x004B6280
-int32_t TextureGetRefCnt(CTexture* texture) {
-    if (!texture) {
+int32_t TextureGetRefCnt(HTEXTURE texture) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
+    if (!textureptr) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return 0;
     }
 
-    return texture->m_refcount;
+    return textureptr->m_refcount;
 }
 
 // VERIFY: 6b2323f9 auto
 // OFFSET: 0x004B62A0
-int32_t TextureIsReadyNow(CTexture* texture) {
-    if (!texture || !texture->m_gxTex) {
+int32_t TextureIsReadyNow(HTEXTURE texture) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
+    if (!textureptr || !textureptr->m_gxTex) {
         return 0;
     }
 
-    return g_theGxDevicePtr->TexIsReadyNow(texture->m_gxTex);
+    return g_theGxDevicePtr->TexIsReadyNow(textureptr->m_gxTex);
 }
 
 // VERIFY: ebac48aa auto
 // OFFSET: 0x004B62D0
-int32_t TextureCanUpdate(CTexture* texture) {
-    if (!texture || !texture->m_gxTex) {
+int32_t TextureCanUpdate(HTEXTURE texture) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
+    if (!textureptr || !textureptr->m_gxTex) {
         return 0;
     }
 
-    return g_theGxDevicePtr->TexCanUpdate(texture->m_gxTex);
+    return g_theGxDevicePtr->TexCanUpdate(textureptr->m_gxTex);
 }
 
 // VERIFY: 835e236e auto
@@ -1114,8 +1140,10 @@ void TextureNotifyGxRestart() {
 
 // VERIFY: 7a43e0c3 auto
 // OFFSET: 0x004B6610
-int32_t TextureGetDimensions(CTexture* texture, uint32_t* width, uint32_t* height, BOOL wait) {
-    CAsyncObject* object = texture->asyncObject;
+int32_t TextureGetDimensions(HTEXTURE texture, uint32_t* width, uint32_t* height, BOOL wait) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
+    CAsyncObject* object = textureptr->asyncObject;
 
     if (object) {
         if (!wait) {
@@ -1126,15 +1154,15 @@ int32_t TextureGetDimensions(CTexture* texture, uint32_t* width, uint32_t* heigh
             AsyncTextureProcess(object, 1);
         }
 
-        AsyncFileReadWait(texture->asyncObject);
+        AsyncFileReadWait(textureptr->asyncObject);
     }
 
     if (width) {
-        *width = texture->gxWidth;
+        *width = textureptr->gxWidth;
     }
 
     if (height) {
-        *height = texture->gxHeight;
+        *height = textureptr->gxHeight;
     }
 
     return 1;
@@ -1314,74 +1342,78 @@ void TextureCacheUpdate() {
 
 // VERIFY: 04d8356e auto
 // OFFSET: 0x004B6C50
-void TextureIncreasePriority(CTexture* texture) {
+void TextureIncreasePriority(HTEXTURE texture) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
     if (!SFile::IsStreamingMode()) {
         return;
     }
 
-    if (texture->asyncObject->buffer) {
+    if (textureptr->asyncObject->buffer) {
         AsyncFile::EnterQueueLock();
-        CAsyncObject* object = texture->asyncObject;
+        CAsyncObject* object = textureptr->asyncObject;
 
         if (!object->isCurrent && !object->isRead && !object->isProcessed) {
-            AsyncFileReadIncreasePriority(texture->asyncObject);
+            AsyncFileReadIncreasePriority(textureptr->asyncObject);
         }
 
         AsyncFile::LeaveQueueLock();
     } else {
-        s_asyncLoadList.LinkToHead(texture->asyncObject);
+        s_asyncLoadList.LinkToHead(textureptr->asyncObject);
     }
 }
 
 // VERIFY: 3c936638 auto
 // OFFSET: 0x004B6CB0
-CGxTex* TextureGetGxTex(CTexture* texture, BOOL wait, CStatus* status) {
-    if (!texture) {
+CGxTex* TextureGetGxTex(HTEXTURE texture, BOOL wait, CStatus* status) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
+
+    if (!textureptr) {
         DebugValidate("textureptr");
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return nullptr;
     }
 
-    if (texture->flags & CTexture::FLAGS::USE_ATLAS) {
-        if (texture->asyncObject) {
-            if (wait != 1 && (wait != 2 || texture->asyncObject->m_char24)) {
+    if (textureptr->flags & CTexture::FLAGS::USE_ATLAS) {
+        if (textureptr->asyncObject) {
+            if (wait != 1 && (wait != 2 || textureptr->asyncObject->m_char24)) {
                 TextureIncreasePriority(texture);
                 return nullptr;
             }
 
-            AsyncTextureWait(texture);
+            AsyncTextureWait(textureptr);
 
             if (status) {
-                status->Add(texture->status);
+                status->Add(textureptr->status);
             }
         }
 
-        if (texture->atlas) {
-            if (texture->atlas->m_dirty & 1) {
-                texture->atlas->Reload();
+        if (textureptr->atlas) {
+            if (textureptr->atlas->m_dirty & 1) {
+                textureptr->atlas->Reload();
             }
 
-            return texture->atlas->m_gxTex;
+            return textureptr->atlas->m_gxTex;
         }
     }
 
-    if (texture->asyncObject) {
+    if (textureptr->asyncObject) {
         TextureIncreasePriority(texture);
     }
 
-    if (!texture->m_gxTex) {
-        if (wait != 1 && (wait != 2 || texture->asyncObject->m_char24)) {
+    if (!textureptr->m_gxTex) {
+        if (wait != 1 && (wait != 2 || textureptr->asyncObject->m_char24)) {
             return nullptr;
         }
 
-        AsyncTextureWait(texture);
+        AsyncTextureWait(textureptr);
 
         if (status) {
-            status->Add(texture->status);
+            status->Add(textureptr->status);
         }
     }
 
-    return texture->m_gxTex;
+    return textureptr->m_gxTex;
 }
 
 // VERIFY: 9761fb06 manual
@@ -1405,7 +1437,7 @@ CTextureAtlas* CTextureAtlas::Alloc(uint32_t width, uint32_t height, EGxTexForma
 
 // VERIFY: a49b1a09 auto
 // OFFSET: 0x004B6F30
-CTexture* TextureCacheGetTexture(const char* fileName) {
+HTEXTURE TextureCacheGetTexture(const char* fileName) {
     STORM_ASSERT(fileName);
 
     uint32_t hashval = SStrHashHT(fileName);
@@ -1418,12 +1450,12 @@ CTexture* TextureCacheGetTexture(const char* fileName) {
         return nullptr;
     }
 
-    return reinterpret_cast<CTexture*>(HandleCreate(texture, "HTEXTURE"));
+    return reinterpret_cast<HTEXTURE>(HandleCreate(texture, "HTEXTURE"));
 }
 
 // VERIFY: 841c7f74 auto
 // OFFSET: 0x004B6FA0
-CTexture* TextureCacheGetTexture(char* fileName, char* extension, CGxTexFlags texFlags) {
+HTEXTURE TextureCacheGetTexture(char* fileName, char* extension, CGxTexFlags texFlags) {
     STORM_ASSERT(fileName);
 
     if (extension) {
@@ -1444,12 +1476,12 @@ CTexture* TextureCacheGetTexture(char* fileName, char* extension, CGxTexFlags te
         return nullptr;
     }
 
-    return reinterpret_cast<CTexture*>(HandleCreate(texture, "HTEXTURE"));
+    return reinterpret_cast<HTEXTURE>(HandleCreate(texture, "HTEXTURE"));
 }
 
 // VERIFY: 028fd060 auto
 // OFFSET: 0x004B7020
-CTexture* TextureCacheGetTexture(const CImVector& color) {
+HTEXTURE TextureCacheGetTexture(const CImVector& color) {
     CGxTexFlags texFlags;
     HASHKEY_TEXTUREFILE key;
     key.m_filename = const_cast<char*>("");
@@ -1460,7 +1492,7 @@ CTexture* TextureCacheGetTexture(const CImVector& color) {
         return nullptr;
     }
 
-    return reinterpret_cast<CTexture*>(HandleCreate(texture, "HTEXTURE"));
+    return reinterpret_cast<HTEXTURE>(HandleCreate(texture, "HTEXTURE"));
 }
 
 // VERIFY: fb7f7312 manual
@@ -2322,7 +2354,7 @@ CTexture* CreateBlpAsync(char* extension, const char* fileName, uint32_t flags, 
 
 // VERIFY: 77916a1a auto
 // OFFSET: 0x004B8BE0
-CTexture* CreateBlpTexture(const char* fileName, char* extension, uint32_t flags, CGxTexFlags texFlags) {
+HTEXTURE CreateBlpTexture(const char* fileName, char* extension, uint32_t flags, CGxTexFlags texFlags) {
     char buffer[260];
 
     if (extension) {
@@ -2342,12 +2374,12 @@ CTexture* CreateBlpTexture(const char* fileName, char* extension, uint32_t flags
         return nullptr;
     }
 
-    return reinterpret_cast<CTexture*>(HandleCreate(texture, "HTEXTURE"));
+    return reinterpret_cast<HTEXTURE>(HandleCreate(texture, "HTEXTURE"));
 }
 
 // VERIFY: b54359c2 manual
 // OFFSET: 0x004B8C80
-CTexture* TextureCreate(EGxTexTarget target, uint32_t width, uint32_t height, uint32_t depth, EGxTexFormat format, EGxTexFormat dataFormat, CGxTexFlags texFlags, void* userArg, GxTexUserFunc userFunc, const char* name, int32_t defaultFilter) {
+HTEXTURE TextureCreate(EGxTexTarget target, uint32_t width, uint32_t height, uint32_t depth, EGxTexFormat format, EGxTexFormat dataFormat, CGxTexFlags texFlags, void* userArg, GxTexUserFunc userFunc, const char* name, int32_t defaultFilter) {
     CTexture* texture = new ("HTEXTURE", SLOG_OBJECT) CTexture;
 
     if (defaultFilter) {
@@ -2366,12 +2398,12 @@ CTexture* TextureCreate(EGxTexTarget target, uint32_t width, uint32_t height, ui
     texture->asyncObject = nullptr;
     SStrCopy(texture->filename, name ? name : "UniqueTexture", sizeof(texture->filename));
 
-    return reinterpret_cast<CTexture*>(HandleCreate(texture, "HTEXTURE"));
+    return reinterpret_cast<HTEXTURE>(HandleCreate(texture, "HTEXTURE"));
 }
 
 // VERIFY: 42c19e46 manual
 // OFFSET: 0x004B8D70
-CTexture* TextureCreateBlob(char* fileName, CGxTexFlags texFlags, CStatus* status, int32_t defaultFilter) {
+HTEXTURE TextureCreateBlob(char* fileName, CGxTexFlags texFlags, CStatus* status, int32_t defaultFilter) {
     if (!fileName) {
         DebugValidate("fileName");
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
@@ -2402,14 +2434,14 @@ CTexture* TextureCreateBlob(char* fileName, CGxTexFlags texFlags, CStatus* statu
     }
 
     CTextureBlobTexture* blobTexture = CTextureBlob::GetTexture(fileName);
-    CTexture* handle = nullptr;
+    HTEXTURE handle = nullptr;
 
     if (blobTexture) {
         CTexture* texture = new ("HTEXTURE", SLOG_OBJECT) CTexture;
         texture->gxTexFlags = texFlags;
         SStrCopy(texture->filename, fileName, STORM_MAX_STR);
         CTextureBlob::CreateTexture(texture, blobTexture);
-        handle = reinterpret_cast<CTexture*>(HandleCreate(texture, "HTEXTURE"));
+        handle = reinterpret_cast<HTEXTURE>(HandleCreate(texture, "HTEXTURE"));
     }
 
     if (extension) {
@@ -2421,13 +2453,14 @@ CTexture* TextureCreateBlob(char* fileName, CGxTexFlags texFlags, CStatus* statu
 
 // VERIFY: c357de66 auto
 // OFFSET: 0x004B9200
-CTexture* TextureCreate(uint32_t width, uint32_t height, EGxTexFormat format, EGxTexFormat dataFormat, CGxTexFlags texFlags, void* userArg, GxTexUserFunc userFunc, const char* name, int32_t defaultFilter) {
+HTEXTURE TextureCreate(uint32_t width, uint32_t height, EGxTexFormat format, EGxTexFormat dataFormat, CGxTexFlags texFlags, void* userArg, GxTexUserFunc userFunc, const char* name, int32_t defaultFilter) {
     return TextureCreate(GxTex_2d, width, height, 0, format, dataFormat, texFlags, userArg, userFunc, name, defaultFilter);
 }
 
 // VERIFY: 70b37ccc auto
 // OFFSET: 0x004B9420
-void TextureCacheNewTexture(CTexture* textureptr) {
+void TextureCacheNewTexture(HTEXTURE texture) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
     STORM_ASSERT(textureptr);
 
     uint32_t hashval = SStrHashHT(textureptr->filename);
@@ -2440,7 +2473,8 @@ void TextureCacheNewTexture(CTexture* textureptr) {
 
 // VERIFY: 07bcfe26 manual
 // OFFSET: 0x004B9480
-void TextureCacheNewTexture(CTexture* textureptr, CGxTexFlags texFlags) {
+void TextureCacheNewTexture(HTEXTURE texture, CGxTexFlags texFlags) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
     STORM_ASSERT(textureptr);
 
     uint32_t hashval = SStrHashHT(textureptr->filename);
@@ -2452,7 +2486,8 @@ void TextureCacheNewTexture(CTexture* textureptr, CGxTexFlags texFlags) {
 
 // VERIFY: 27dbedb5 manual
 // OFFSET: 0x004B94E0
-void TextureCacheNewTexture(CTexture* textureptr, const CImVector& color) {
+void TextureCacheNewTexture(HTEXTURE texture, const CImVector& color) {
+    CTexture* textureptr = reinterpret_cast<CTexture*>(texture);
     STORM_ASSERT(textureptr);
 
     CGxTexFlags texFlags;
@@ -2464,21 +2499,21 @@ void TextureCacheNewTexture(CTexture* textureptr, const CImVector& color) {
 
 // VERIFY: 875e1f5e auto
 // OFFSET: 0x004B9550
-CTexture* TextureCreateSolid(const CImVector& color) {
-    CTexture* texture = TextureCacheGetTexture(color);
+HTEXTURE TextureCreateSolid(const CImVector& color) {
+    HTEXTURE cached = TextureCacheGetTexture(color);
 
-    if (texture) {
-        return texture;
+    if (cached) {
+        return cached;
     }
 
-    texture = new ("HTEXTURE", SLOG_OBJECT) CTexture;
+    CTexture* texture = new ("HTEXTURE", SLOG_OBJECT) CTexture;
 
     if (!texture) {
         return nullptr;
     }
 
     FillInSolidTexture(color, texture);
-    CTexture* handle = reinterpret_cast<CTexture*>(HandleCreate(texture, "HTEXTURE"));
+    HTEXTURE handle = reinterpret_cast<HTEXTURE>(HandleCreate(texture, "HTEXTURE"));
     TextureCacheNewTexture(handle, color);
 
     return handle;
@@ -2486,7 +2521,7 @@ CTexture* TextureCreateSolid(const CImVector& color) {
 
 // VERIFY: ea203deb manual
 // OFFSET: 0x004B95B0
-CTexture* CreateTgaTexture(const char* fileName, char* extension, int32_t flags, CGxTexFlags texFlags, CStatus* status) {
+HTEXTURE CreateTgaTexture(const char* fileName, char* extension, int32_t flags, CGxTexFlags texFlags, CStatus* status) {
     if (extension) {
         SStrCopy(extension, ".tga", STORM_MAX_STR);
     }
@@ -2546,12 +2581,12 @@ CTexture* CreateTgaTexture(const char* fileName, char* extension, int32_t flags,
     texture->gxWidth = width;
     texture->gxHeight = height;
 
-    return reinterpret_cast<CTexture*>(HandleCreate(texture, "HTEXTURE"));
+    return reinterpret_cast<HTEXTURE>(HandleCreate(texture, "HTEXTURE"));
 }
 
 // VERIFY: 8821b223 manual
 // OFFSET: 0x004B9760
-CTexture* TextureCreate(const char* fileName, CGxTexFlags texFlags, CStatus* status, uint32_t flags) {
+HTEXTURE TextureCreate(const char* fileName, CGxTexFlags texFlags, CStatus* status, uint32_t flags) {
     if (!fileName) {
         DebugValidate("fileName");
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
@@ -2589,7 +2624,7 @@ CTexture* TextureCreate(const char* fileName, CGxTexFlags texFlags, CStatus* sta
         extension = nullptr;
     }
 
-    CTexture* texture = TextureCacheGetTexture(name, extension, texFlags);
+    HTEXTURE texture = TextureCacheGetTexture(name, extension, texFlags);
 
     if (texture) {
         return texture;
@@ -2687,8 +2722,8 @@ bool TextureReloadFile(const char* path) {
                 }
             } else if (exists) {
                 CStatus status;
-                replacement = CreateTgaTexture(file, implicit ? extension : nullptr, flags != 0,
-                    texture->m_key.m_texFlags, &status);
+                replacement = reinterpret_cast<CTexture*>(CreateTgaTexture(file, implicit ? extension : nullptr, flags != 0,
+                    texture->m_key.m_texFlags, &status));
             }
 
             CGxTex* live = texture->m_gxTex;

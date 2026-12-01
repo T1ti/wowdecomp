@@ -389,7 +389,7 @@ void ApplyGameObjectArtKit(CM2Model* model, int32_t artKit) {
 
         for (uint32_t i = 0; i < NUM_GAME_OBJECT_ART_KIT_TEXTURES; i++) {
             if (*rec->m_textureVariation[i]) {
-                CTexture* texture = TextureCreate(rec->m_textureVariation[i], flags, &status, 0);
+                HTEXTURE texture = TextureCreate(rec->m_textureVariation[i], flags, &status, 0);
 
                 if (texture) {
                     model->ReplaceTexture(i + M2TEX_MONSTER_1, texture);

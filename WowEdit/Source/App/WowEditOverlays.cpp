@@ -348,7 +348,7 @@ static const C2Vector s_flightTexCoords[FLIGHT_BOUNDS_POINTS] = {
     C2Vector(0.0f, 2.0f), C2Vector(1.0f, 2.0f), C2Vector(2.0f, 2.0f),
 };
 
-static CTexture* s_flightBoundsTexture;
+static HTEXTURE s_flightBoundsTexture;
 
 static void DrawFlightBounds41(const C3Vector& camera) {
     if (CMap::bDungeon) {

@@ -165,7 +165,7 @@ void CRibbonEmitter::SetPos(const C44Matrix& transform, const C3Vector& position
 
 // VERIFY: 139ccf62 manual
 // OFFSET: 0x0097FAD0
-int32_t CRibbonEmitter::ReplaceTexture(uint32_t type, CTexture* texture) {
+int32_t CRibbonEmitter::ReplaceTexture(uint32_t type, HTEXTURE texture) {
     int32_t replaced = 0;
 
     for (uint32_t i = 0; i < this->m_replaces.Count(); i++) {
@@ -175,7 +175,7 @@ int32_t CRibbonEmitter::ReplaceTexture(uint32_t type, CTexture* texture) {
             }
 
             replaced++;
-            this->m_textures[i] = reinterpret_cast<CTexture*>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture)));
+            this->m_textures[i] = reinterpret_cast<HTEXTURE>(HandleDuplicate(reinterpret_cast<HOBJECT>(texture)));
         }
     }
 
@@ -377,12 +377,12 @@ void CRibbonEmitter::Update(float elapsedSec, int32_t suppressNewEdges) {
 
 // VERIFY: 05a5de95 manual
 // OFFSET: 0x00980510
-static void DuplicateTextures(const TSGrowableArray<CTexture*>& source, TSGrowableArray<CTexture*>& dest) {
+static void DuplicateTextures(const TSGrowableArray<HTEXTURE>& source, TSGrowableArray<HTEXTURE>& dest) {
     uint32_t count = source.m_count;
     dest.SetCount(count);
 
     for (uint32_t i = 0; i < count; i++) {
-        dest.m_data[i] = reinterpret_cast<CTexture*>(HandleDuplicate(reinterpret_cast<HOBJECT>(source.m_data[i])));
+        dest.m_data[i] = reinterpret_cast<HTEXTURE>(HandleDuplicate(reinterpret_cast<HOBJECT>(source.m_data[i])));
     }
 }
 
@@ -416,7 +416,7 @@ CRibbonEmitter::CRibbonEmitter() {
 
 // VERIFY: 85ed808e manual
 // OFFSET: 0x009808A0
-void CRibbonEmitter::Initialize(float edgesPerSec, float edgeLifeSpanInSec, const CImVector& color, const TSGrowableArray<CTexture*>& textures, const TSGrowableArray<CRibbonMat>& materials, const TSGrowableArray<uint32_t>& replaces, const CAaRect& texCoords, uint32_t rows, uint32_t cols) {
+void CRibbonEmitter::Initialize(float edgesPerSec, float edgeLifeSpanInSec, const CImVector& color, const TSGrowableArray<HTEXTURE>& textures, const TSGrowableArray<CRibbonMat>& materials, const TSGrowableArray<uint32_t>& replaces, const CAaRect& texCoords, uint32_t rows, uint32_t cols) {
     STORM_ASSERT((m_flags & INITIALIZED) == 0); // 12213: "m_initialized == 0"
     STORM_ASSERT(edgesPerSec >= 1);
     STORM_ASSERT(edgeLifeSpanInSec > 0);

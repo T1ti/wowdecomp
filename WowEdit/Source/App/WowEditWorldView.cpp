@@ -849,8 +849,8 @@ void WowEditWorldReloadAsset(const char* path, bool& reopenMap, bool& refreshPla
                     return false;
                 }
                 for (uint32_t i = 0; i < shared->m_data->textures.count; i++) {
-                    const CTexture* texture = shared->m_textures[i];
-                    if (texture && MatchTexturePath(path, extension, texture->filename)) {
+                    const HTEXTURE texture = shared->m_textures[i];
+                    if (texture && MatchTexturePath(path, extension, TextureGetFilename(texture))) {
                         return true;
                     }
                 }

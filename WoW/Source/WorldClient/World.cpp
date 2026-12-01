@@ -217,7 +217,7 @@ CM2Scene* World::s_m2Scene;
 int32_t CWorld::shadowMipLevel;
 
 // STATIC: 0x00CD7554
-CTexture* CWorld::shadowModTexture;
+HTEXTURE CWorld::shadowModTexture;
 
 // STATIC: 0x00CD7658
 int32_t CWorld::s_worldPoolUsage;

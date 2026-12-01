@@ -127,13 +127,13 @@ static uint32_t s_lastUpdateTime;
 static uint32_t s_nextPingTime;
 
 // STATIC: 0x00B2FE74
-static CTexture* s_dynamicElementsTexture;
+static HTEXTURE s_dynamicElementsTexture;
 
 // STATIC: 0x00B2FE78
-static CTexture* s_dynamicBackgroundTextures[12];
+static HTEXTURE s_dynamicBackgroundTextures[12];
 
 // STATIC: 0x00B2FEA8
-static CTexture* s_simpleBackgroundTexture;
+static HTEXTURE s_simpleBackgroundTexture;
 
 // STATIC: 0x00B2FEAC
 static float s_progress;
@@ -154,10 +154,10 @@ static bool s_loadingWorld;
 static HLAYER s_miniLoadingLayer;
 
 // STATIC: 0x00B2FEC4
-static CTexture* s_miniTextures[2];
+static HTEXTURE s_miniTextures[2];
 
 // STATIC: 0x00B2FECC
-static CTexture* s_textures[2];
+static HTEXTURE s_textures[2];
 
 // STATIC: 0x00B2FED4
 static HLAYER s_loadingScreenLayer;
@@ -416,7 +416,7 @@ static bool PaintBackgroundImage() {
 
 // VERIFY: c28f5a68 manual
 // OFFSET: 0x004090C0
-static void PaintLoadingBar(const BackgroundImage* images, int32_t count, CTexture** textures) {
+static void PaintLoadingBar(const BackgroundImage* images, int32_t count, HTEXTURE* textures) {
     for (int32_t i = 0; i < count; i++) {
         if (!textures[i]) {
             continue;
