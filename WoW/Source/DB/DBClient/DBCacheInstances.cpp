@@ -522,20 +522,7 @@ void DBCache_ClearTemporaryCaches() {
 // OFFSET: 0x0066FFE0
 template <>
 DBCache<NameCache, uint64_t, CHashKeyGUID>::REVERSEENTRY* DBCache<NameCache, uint64_t, CHashKeyGUID>::FindReverseEntry(const char* name) {
-    if (this->m_reverse.m_slotmask == 0xFFFFFFFF) {
-        return nullptr;
-    }
-
-    uint32_t hashval = SStrHashHT(name);
-    TSExplicitList<REVERSEENTRY>& list = this->m_reverse.m_slotlistarray[hashval & this->m_reverse.m_slotmask];
-
-    for (REVERSEENTRY* entry = list.Head(); entry; entry = list.Next(entry)) {
-        if (entry->m_hashval == hashval && (entry->m_key.m_str == name || !SStrCmpUTF8I(entry->m_key.m_str, name, STORM_MAX_STR))) {
-            return entry;
-        }
-    }
-
-    return nullptr;
+    return this->m_reverse.Ptr(name);
 }
 
 // VERIFY: 4c9eb627 auto
@@ -550,20 +537,7 @@ NameCache* DBCache<NameCache, uint64_t, CHashKeyGUID>::GetRecordByName(const cha
 // INLINED
 template <>
 DBCache<PetNameCache, int32_t, HASHKEY_INT>::REVERSEENTRY* DBCache<PetNameCache, int32_t, HASHKEY_INT>::FindReverseEntry(const char* name) {
-    if (this->m_reverse.m_slotmask == 0xFFFFFFFF) {
-        return nullptr;
-    }
-
-    uint32_t hashval = SStrHashHT(name);
-    TSExplicitList<REVERSEENTRY>& list = this->m_reverse.m_slotlistarray[hashval & this->m_reverse.m_slotmask];
-
-    for (REVERSEENTRY* entry = list.Head(); entry; entry = list.Next(entry)) {
-        if (entry->m_hashval == hashval && (entry->m_key.m_str == name || !SStrCmpUTF8I(entry->m_key.m_str, name, STORM_MAX_STR))) {
-            return entry;
-        }
-    }
-
-    return nullptr;
+    return this->m_reverse.Ptr(name);
 }
 
 // VERIFY: cb2e9c40 auto
@@ -597,10 +571,7 @@ void DBCache<NameCache, uint64_t, CHashKeyGUID>::ItemAdded(NameCache* item) {
         return;
     }
 
-    uint32_t hashval = SStrHashHT(item->m_name);
-    REVERSEENTRY* entry = this->m_reverse.InternalNewNode(hashval, 0, 0);
-    entry->m_hashval = hashval;
-    entry->m_key.m_str = item->m_name;
+    REVERSEENTRY* entry = this->m_reverse.New(item->m_name, 0, 0);
     entry->m_record = item;
 }
 

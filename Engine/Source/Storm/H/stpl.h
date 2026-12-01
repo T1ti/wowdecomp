@@ -265,6 +265,13 @@ class HASHKEY_CONSTSTRI : public HASHKEY_CONSTSTR {
     bool operator==(const char* str);
 };
 
+// Name from the 12213 Mac RTTI (TSHashTable<DBCache<...>::REVERSEENTRY, HASHKEY_CONSTUTF8I>).
+class HASHKEY_CONSTUTF8I : public HASHKEY_CONSTSTR {
+    public:
+    HASHKEY_CONSTUTF8I& operator=(const char* str);
+    bool operator==(const char* str);
+};
+
 class HASHKEY_DWORD {
     public:
     /* 0000 */ uint32_t m_key;
@@ -1560,6 +1567,17 @@ inline HASHKEY_CONSTSTRI& HASHKEY_CONSTSTRI::operator=(const char* str) {
 // INLINED
 inline bool HASHKEY_CONSTSTRI::operator==(const char* str) {
     return this->m_str == str || SStrCmpI(this->m_str, str, STORM_MAX_STR) == 0;
+}
+
+// INLINED
+inline HASHKEY_CONSTUTF8I& HASHKEY_CONSTUTF8I::operator=(const char* str) {
+    this->m_str = str;
+    return *this;
+}
+
+// INLINED
+inline bool HASHKEY_CONSTUTF8I::operator==(const char* str) {
+    return this->m_str == str || SStrCmpUTF8I(this->m_str, str, STORM_MAX_STR) == 0;
 }
 
 // INLINED

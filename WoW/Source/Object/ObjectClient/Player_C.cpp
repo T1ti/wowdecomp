@@ -4758,8 +4758,7 @@ void CGPlayer_C::AddKnownSpell(int32_t spellID, int32_t slot, BOOL learned, int3
             TRADESKILLLINE* line = this->m_tradeSkillLines.Ptr(skillLine->m_ID, key);
 
             if (!line) {
-                line = this->m_tradeSkillLines.InternalNewNode(skillLine->m_ID, 0, 0);
-                line->m_hashval = skillLine->m_ID;
+                line = this->m_tradeSkillLines.New(skillLine->m_ID, key, 0, 0);
             }
 
             *line->spells.New() = spellID;
@@ -4797,8 +4796,7 @@ void CGPlayer_C::AddKnownSpell(int32_t spellID, int32_t slot, BOOL learned, int3
                     PROFICIENCYSPELL* proficiencySpell = this->m_proficiencySpells.Ptr(skill, key);
 
                     if (!proficiencySpell) {
-                        proficiencySpell = this->m_proficiencySpells.InternalNewNode(skill, 0, 0);
-                        proficiencySpell->m_hashval = skill;
+                        proficiencySpell = this->m_proficiencySpells.New(skill, key, 0, 0);
                     }
 
                     proficiencySpell->m_spellId = spellID;

@@ -50,7 +50,7 @@ class DBCache : public Blizzard::Using::GlobalUse {
     };
 
     public:
-    struct REVERSEENTRY : public TSHashObject<REVERSEENTRY, HASHKEY_CONSTSTR> {
+    struct REVERSEENTRY : public TSHashObject<REVERSEENTRY, HASHKEY_CONSTUTF8I> {
         T* m_record;
     };
 
@@ -68,7 +68,7 @@ class DBCache : public Blizzard::Using::GlobalUse {
     /* 004C */ uint32_t m_queriesSent;
     /* 0050 */ uint32_t m_nextQueryTime;
     /* 0054 */ TSExplicitList<DBCACHEHASH, offsetof(DBCACHEHASH, m_pendingLink)> m_pending;
-    /* 0060 */ TSHashTable<REVERSEENTRY, HASHKEY_CONSTSTR> m_reverse;
+    /* 0060 */ TSHashTable<REVERSEENTRY, HASHKEY_CONSTUTF8I> m_reverse;
 
     public:
     virtual void InvalidateIntKey(int32_t key);
