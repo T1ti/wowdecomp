@@ -243,6 +243,9 @@ CMapChunk* CMapArea::PrepareChunk(int32_t x, int32_t y) {
     chunk->sOffset.x = 8 * (x + this->tileChunkIndex.x);
     chunk->sOffset.y = 8 * (y + this->tileChunkIndex.y);
     chunk->Create(reinterpret_cast<SIffChunk*>(static_cast<uint8_t*>(this->rawAreaData) + this->chunkInfo[index].offset), firstUse);
+#ifdef WOWDECOMP_TOOL_FEATURES
+    WorldEditChunkCreated(chunk);
+#endif
 
     return chunk;
 }

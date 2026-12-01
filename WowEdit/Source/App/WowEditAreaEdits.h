@@ -18,6 +18,7 @@
 
 class C3Vector;
 class CMapChunk;
+class CWowEditAdtView;
 class CWowEditAreaChange;
 class CWowEditUndoer;
 
@@ -28,7 +29,11 @@ class CWowEditAreaEdits {
     bool OpenMap(int32_t mapId, const C3Vector* position, const char* settingsPath);
     bool HasUnsavedChanges() const;
     bool HasPendingActions() const;
-    bool Save();
+    // Save, with the session (CWowEditSession::SaveChanges): the tiles to write, the edits written into a tile's ADT,
+    // then, once every tile is written, the edits made the saved state.
+    void CollectTiles(TSGrowableArray<uint32_t>& tiles) const;
+    bool WriteTile(uint32_t tile, const CWowEditAdtView& adt) const;
+    void CommitSave();
     // Back to the last saved overrides (the application's "don't save"), dropping the undo steps that made them.
     void DiscardChanges();
 
@@ -48,7 +53,7 @@ class CWowEditAreaEdits {
     friend class CWowEditAreaChange;
 
     struct Override {
-        uint32_t key; // ChunkKey
+        uint32_t key; // WowEditChunkKey
         int32_t areaId;
     };
 

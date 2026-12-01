@@ -11,6 +11,7 @@
 
 // World renderer inputs and terrain geometry callback for WowEdit (port).
 class CSimpleCamera;
+class CMapChunk;
 class CMapRenderChunk;
 namespace DayNight {
 struct DNInfo;
@@ -76,6 +77,12 @@ void WorldEditClearTerrainChunks();
 void WorldEditCollectTerrainChunk(CMapRenderChunk* chunk);
 // From CWorldScene::RenderChunks after the terrain passes, including frames with no visible chunks.
 void WorldEditRenderTerrainPass();
+// After CMapArea::PrepareChunk created a chunk from its area's ADT data, before it is batched or drawn: the editor
+// puts its unsaved terrain edits back into a tile read again from its file. nullptr: none.
+typedef void (*WORLDEDITCHUNKCREATED)(CMapChunk* chunk);
+void WorldEditSetChunkCreated(WORLDEDITCHUNKCREATED callback);
+// From CMapArea::PrepareChunk.
+void WorldEditChunkCreated(CMapChunk* chunk);
 
 // The color CWorldScene::Render clears the frame to where the game clears it to transparent black (no sky drawn, no
 // fog override, not under liquid). nullptr: the game's black.

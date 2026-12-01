@@ -23,9 +23,10 @@
 class C3Vector;
 class CMapChunk;
 class CWowEditAreaEdits;
+class CWowEditTerrainEdits;
 
 // The session owns the camera and the screen layer, and sets up the input layer.
-void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits);
+void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& terrainEdits);
 void WowEditWorldShutdown();
 
 // Opens a map (Map.dbc ID); position nullptr picks a default (Northshire on map 0, the middle of the map's terrain on

@@ -33,8 +33,8 @@ void WowEditTerrainSetOverlay(int32_t overlay);
 int32_t WowEditTerrainGetOverlay();
 // The 8.1 terrain brush draws a dashed outer circle and a falloff circle at a fraction of that radius.
 // Radius is in yards. The tool retains both settings when the preview is disabled.
-// The mode and the strength are the Terrain window's choices, kept for the terrain edits to come: the brush only
-// previews for now.
+// The mode and the strength are the Terrain window's choices, which the terrain edits read as they stroke
+// (WowEditTerrainEdits.h).
 enum WOWEDITBRUSHMODE : int32_t {
     WOWEDITBRUSHMODE_VERT = 0,
     WOWEDITBRUSHMODE_HILL_SOFT = 1,

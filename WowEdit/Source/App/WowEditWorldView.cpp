@@ -46,6 +46,7 @@
 #include "WoW/Source/WorldClient/WorldConstants.h"
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WowEdit/Source/App/WowEditAreaEdits.h"
+#include "WowEdit/Source/App/WowEditTerrainEdits.h"
 #include "WowEdit/Source/App/WowEditCamera.h"
 #include "WowEdit/Source/App/WowEditInput.h"
 #include "WowEdit/Source/App/WowEditLocationInfo.h"
@@ -95,6 +96,7 @@ static WorldEditView s_view;
 static HLAYER s_layer;
 static CWowEditMapSession s_map;
 static CWowEditAreaEdits* s_areaEdits;
+static CWowEditTerrainEdits* s_terrainEdits;
 static int32_t s_timeOfDay = 12 * 60;
 // Drop the camera onto the ground once the terrain under it has loaded (a map opened without a position).
 static bool s_dropToGround;
@@ -385,6 +387,13 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
     // The clicks queued since the last frame, now that the pick ray has the camera's projection.
     s_areaEdits->ApplyPending(position);
 
+    // The terrain brush's stroke, at the ground under the cursor, for the time since the last frame.
+    if (s_terrainEdits->IsStroking()) {
+        C3Vector hit;
+        const bool valid = !WowEditCameraIsLooking() && PickCursorTerrain(position, hit);
+        s_terrainEdits->ApplyStroke(valid ? &hit : nullptr, elapsedSec);
+    }
+
     if (const MapRec* map = s_map.GetMap()) {
         WowEditApplySelect(position, map->m_id);
     } else {
@@ -588,8 +597,9 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
 
 // ---- Set-up
 
-void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits) {
+void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& terrainEdits) {
     s_areaEdits = &areaEdits;
+    s_terrainEdits = &terrainEdits;
 
     // A free camera, as the game's (CGCamera) without a target: the world's clip range and a 90 degree field of view.
     s_view.m_camera = new (__FILE__, __LINE__) CSimpleCamera(World::s_nearClip, World::farClip, HALF_PI);
@@ -603,13 +613,14 @@ void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits) {
     ScrnLayerCreate(nullptr, 1.5f, SCRN_LAYER_FULLSCREEN_VIEWPORT, nullptr, PaintWorld, &s_layer);
 
     WowEditCameraAttach(s_view.m_camera);
-    WowEditInputInitialize(areaEdits);
+    WowEditInputInitialize(areaEdits, terrainEdits);
 }
 
 void WowEditWorldShutdown() {
     WowEditInputShutdown();
     WowEditCameraAttach(nullptr);
     s_areaEdits = nullptr;
+    s_terrainEdits = nullptr;
 
     WowEditPlacementClear();
     s_map.Close();

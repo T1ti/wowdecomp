@@ -6,11 +6,14 @@
 #include "WowEdit/Source/App/WowEditAreaEdits.h"
 #include "WowEdit/Source/App/WowEditCamera.h"
 #include "WowEdit/Source/App/WowEditSelection.h"
+#include "WowEdit/Source/App/WowEditTerrainEdits.h"
 #include "WowEdit/Source/App/WowEditWorldView.h"
+#include "WowEdit/Source/WowEditTerrain.h"
 
 // See WowEditInput.h.
 
 static CWowEditAreaEdits* s_areaEdits;
+static CWowEditTerrainEdits* s_terrainEdits;
 static bool s_hasFocus = true;
 
 bool WowEditInputHasFocus() {
@@ -20,6 +23,11 @@ bool WowEditInputHasFocus() {
 static void CancelClicks() {
     if (s_areaEdits) {
         s_areaEdits->CancelPicks();
+    }
+
+    // The button's release goes elsewhere: the stroke ends here, as an undo step.
+    if (s_terrainEdits) {
+        s_terrainEdits->EndStroke();
     }
 
     WowEditCancelSelect();
@@ -71,6 +79,11 @@ static int32_t OnMouseDown(const void* data, void* param) {
         handled = true;
     }
 
+    if (s_terrainEdits && WowEditTerrainGetBrush().enabled) {
+        s_terrainEdits->BeginStroke((mouse->metaKeyState & META_KEY_CONTROL) != 0);
+        handled = true;
+    }
+
     return handled ? 0 : 1;
 }
 
@@ -79,6 +92,11 @@ static int32_t OnMouseUp(const void* data, void* param) {
 
     if (mouse->button == MOUSE_BUTTON_RIGHT) {
         WowEditCameraStopLook();
+        return 0;
+    }
+
+    if (mouse->button == MOUSE_BUTTON_LEFT && s_terrainEdits && s_terrainEdits->IsStroking()) {
+        s_terrainEdits->EndStroke();
         return 0;
     }
 
@@ -95,8 +113,9 @@ static int32_t OnMouseWheel(const void* data, void* param) {
     return 0;
 }
 
-void WowEditInputInitialize(CWowEditAreaEdits& areaEdits) {
+void WowEditInputInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& terrainEdits) {
     s_areaEdits = &areaEdits;
+    s_terrainEdits = &terrainEdits;
     s_hasFocus = true;
 
     EventRegisterEx(EVENT_ID_KEYDOWN, OnKeyDown, nullptr, EVENT_PRIORITY_NORMAL);
@@ -122,6 +141,7 @@ void WowEditInputShutdown() {
     WowEditCameraStopLook();
     WowEditCameraReleaseKeys();
     s_areaEdits = nullptr;
+    s_terrainEdits = nullptr;
 }
 
 #endif

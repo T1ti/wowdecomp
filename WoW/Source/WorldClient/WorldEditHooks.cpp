@@ -66,6 +66,20 @@ void WorldEditRenderTerrainPass() {
     }
 }
 
+// ---- Chunk creation
+
+static WORLDEDITCHUNKCREATED s_chunkCreated;
+
+void WorldEditSetChunkCreated(WORLDEDITCHUNKCREATED callback) {
+    s_chunkCreated = callback;
+}
+
+void WorldEditChunkCreated(CMapChunk* chunk) {
+    if (s_chunkCreated) {
+        s_chunkCreated(chunk);
+    }
+}
+
 // ---- Background, lights and specular
 
 static bool s_hasBackgroundColor;

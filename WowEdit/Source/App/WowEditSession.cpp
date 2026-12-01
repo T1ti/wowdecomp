@@ -2,10 +2,16 @@
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
+#include <cstdio>
+#include "Engine/Source/BlizzardCore/SFile2-Core.h"
+#include "Engine/Source/ConsoleBase/IConsole.h"
 #include "Engine/Source/Tempest/C3Vector.h"
+#include "WowEdit/Source/App/WowEditAdtFile.h"
 #include "WowEdit/Source/App/WowEditAreaEdits.h"
+#include "WowEdit/Source/App/WowEditAssets.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
+#include "WowEdit/Source/App/WowEditTerrainEdits.h"
 #include "WowEdit/Source/App/WowEditUndo.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
 #include "WowEdit/Source/App/WowEditWorldView.h"
@@ -16,8 +22,9 @@
 struct CWowEditSession::Members {
     CWowEditUndoer undoer;
     CWowEditAreaEdits areaEdits;
+    CWowEditTerrainEdits terrainEdits;
 
-    Members() : areaEdits(undoer) {
+    Members() : areaEdits(undoer), terrainEdits(undoer) {
     }
 };
 
@@ -25,7 +32,7 @@ CWowEditSession::CWowEditSession() {
     this->m_members = new Members();
 
     const WowEditSettings& settings = WowEditGetSettings();
-    WowEditWorldInitialize(this->m_members->areaEdits);
+    WowEditWorldInitialize(this->m_members->areaEdits, this->m_members->terrainEdits);
     WowEditWorldSetAzerty(settings.m_azerty);
     WowEditViewTogglesInitialize();
     WowEditRenderDistanceInitialize();
@@ -61,11 +68,13 @@ bool CWowEditSession::CanRedo() {
 // A click queued in this frame would apply after the undo or redo: drop it.
 void CWowEditSession::Undo() {
     this->m_members->areaEdits.CancelPicks();
+    this->m_members->terrainEdits.EndStroke();
     this->m_members->undoer.Undo();
 }
 
 void CWowEditSession::Redo() {
     this->m_members->areaEdits.CancelPicks();
+    this->m_members->terrainEdits.EndStroke();
     this->m_members->undoer.Redo();
 }
 
@@ -78,6 +87,11 @@ const char* CWowEditSession::GetRedoName() {
 }
 
 bool CWowEditSession::OpenMap(int32_t mapId, const C3Vector* position) {
+    if (this->m_members->terrainEdits.HasUnsavedChanges() || this->m_members->terrainEdits.IsStroking()) {
+        ConsolePrintf("WowEdit: save the current map's terrain edits before opening another map");
+        return false;
+    }
+
     return this->m_members->areaEdits.OpenMap(mapId, position, WowEditGetSettings().m_iniPath);
 }
 
@@ -95,18 +109,88 @@ void CWowEditSession::SetAreaPainting(bool painting) {
 }
 
 bool CWowEditSession::HasUnsavedChanges() {
-    return this->m_members->areaEdits.HasUnsavedChanges();
+    return this->m_members->areaEdits.HasUnsavedChanges() || this->m_members->terrainEdits.HasUnsavedChanges();
 }
 
 bool CWowEditSession::HasPendingActions() {
-    return this->m_members->areaEdits.HasPendingActions();
+    return this->m_members->areaEdits.HasPendingActions() || this->m_members->terrainEdits.IsStroking();
 }
 
+// Each edited tile read once (the project's loose ADT when there is one, as the project folder is read first, otherwise
+// the client's), every store's edits written into it, and written whole to the project folder. The files are replaced
+// together once all are written; only then do the edits become the saved state.
 bool CWowEditSession::SaveChanges() {
-    return this->m_members->areaEdits.Save();
+    CWowEditAreaEdits& areaEdits = this->m_members->areaEdits;
+    CWowEditTerrainEdits& terrainEdits = this->m_members->terrainEdits;
+
+    if (this->HasPendingActions()) {
+        return false;
+    }
+
+    if (!this->HasUnsavedChanges()) {
+        return true;
+    }
+
+    WowEditAssetsUpdate();
+    char project[MAX_PATH];
+    WowEditGetProjectPath(project, sizeof(project));
+    if (!project[0]) {
+        ConsolePrintf("WowEdit: no project folder to save the edits to");
+        return false;
+    }
+
+    TSGrowableArray<uint32_t> tiles;
+    areaEdits.CollectTiles(tiles);
+    terrainEdits.CollectTiles(tiles);
+
+    CWowEditTileWriter writer;
+    for (uint32_t i = 0; i < tiles.Count(); i++) {
+        char path[260];
+        WowEditTilePath(tiles[i], path);
+        char target[MAX_PATH];
+        if (snprintf(target, sizeof(target), "%s%s", project, path) >= static_cast<int>(sizeof(target))) {
+            ConsolePrintf("WowEdit: the project path is too long for %s", path);
+            return false;
+        }
+
+        void* data = nullptr;
+        uint32_t size = 0;
+        if (!SFileLoadFileEx(nullptr, path, &data, &size, 0, 0, nullptr)) {
+            ConsolePrintf("WowEdit: could not read %s", path);
+            return false;
+        }
+
+        CWowEditAdtView adt;
+        const bool written = adt.Open(data, size) && areaEdits.WriteTile(tiles[i], adt) && terrainEdits.WriteTile(tiles[i], adt)
+            && writer.Stage(target, data, size);
+        SFileUnloadFile(data);
+        if (!written) {
+            ConsolePrintf("WowEdit: could not save ADT %s", target);
+            return false;
+        }
+    }
+
+    // The watcher would only reload what is already in memory.
+    for (uint32_t i = 0; i < tiles.Count(); i++) {
+        char path[260];
+        WowEditTilePath(tiles[i], path);
+        WowEditAssetsOwnWrite(path);
+    }
+
+    if (!writer.Publish()) {
+        ConsolePrintf("WowEdit: could not save every ADT; the edits stay unsaved");
+        return false;
+    }
+
+    areaEdits.CommitSave();
+    terrainEdits.CommitSave();
+    ConsolePrintf("WowEdit: saved %u ADT%s to %s", tiles.Count(), tiles.Count() == 1 ? "" : "s", project);
+    return true;
 }
 
 void CWowEditSession::DiscardChanges() {
+    // The terrain first: a stroke in progress ends as an undo step, which the area edits' discard then clears.
+    this->m_members->terrainEdits.DiscardChanges();
     this->m_members->areaEdits.DiscardChanges();
 }
 

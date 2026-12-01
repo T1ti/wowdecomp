@@ -7,7 +7,8 @@
 //   - the camera controls (WowEditCamera.h): the movement keys, right mouse button held to look around, the wheel;
 //   - the left button: a click selects what the editor's modes make selectable (WowEditSelection.h; Shift adds or
 //     removes), and goes on to the tool that is up (the Area List tool paints or, with Ctrl, samples) — the cursor
-//     mode works alongside the other tools. The terrain brush reads the button itself (WowEditTerrain.cpp).
+//     mode works alongside the other tools. With the terrain brush on, the button held is a stroke
+//     (WowEditTerrainEdits.h; Ctrl lowers), which ends on its release, a right click or a loss of focus.
 // Clicks are queued here and applied in the world update (WowEditWorldView.cpp), where the editor camera's projection
 // is set for the pick ray. Losing the focus drops queued clicks, held keys and looking, whose release events go
 // elsewhere.
@@ -15,8 +16,9 @@
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 class CWowEditAreaEdits;
+class CWowEditTerrainEdits;
 
-void WowEditInputInitialize(CWowEditAreaEdits& areaEdits);
+void WowEditInputInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& terrainEdits);
 void WowEditInputShutdown();
 bool WowEditInputHasFocus();
 
