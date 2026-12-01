@@ -27,6 +27,7 @@
 #include "WoW/Source/WorldClient/Barrier.h"
 #include "WoW/Source/WorldClient/DayNight.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
+#include "WoW/Source/WorldClient/FrameTime.h"
 #include "WoW/Source/WorldClient/Map.h"
 #include "WoW/Source/WorldClient/MapChunk.h"
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
@@ -506,8 +507,16 @@ static void RenderWorld(float elapsedSec) {
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
 }
 
+// The longest a frame advances the world. A modal dialog or a window drag stops the editor's frames, and the next one
+// would age the world by the whole stall: the terrain's render chunks expire after 2 seconds undrawn and rebuild
+// (CMap::ProcessRenderChunkUpdateList), and the models' animations jump.
+static const float MAX_FRAME_SEC = 0.1f;
+
 // The screen layer: the whole frame, as CGWorldFrame::RenderWorld does it from its frame batch.
 static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, float elapsedSec) {
+    elapsedSec = fminf(elapsedSec, MAX_FRAME_SEC);
+    FrameTime::s_tickTimeSec = fminf(FrameTime::s_tickTimeSec, MAX_FRAME_SEC);
+    FrameTime::s_tickTimeMs = FrameTime::s_tickTimeMs < 100 ? FrameTime::s_tickTimeMs : 100;
     CImVector black;
     black.b = 0x00;
     black.g = 0x00;
