@@ -27,7 +27,7 @@ class LiquidTypeRec;
 namespace Liquid {
     class CInstance;
     class CMaterialSettings;
-    class IWaveManager;
+    class IInstanceParams;
     class IEnvironment;
     class IGeomFactory;
 
@@ -63,9 +63,9 @@ namespace Liquid {
         virtual void SelectLights(CM2Lighting* lighting) = 0;
     };
 
-    class IWaveManager {
+    class IInstanceParams {
         public:
-        virtual ~IWaveManager();
+        virtual ~IInstanceParams();
         virtual void AddRef() = 0;
         virtual void Release() = 0;
         virtual void* GetData() = 0;
@@ -85,7 +85,7 @@ namespace Liquid {
         public:
         virtual ~IMaterial();
         virtual void Release() = 0;
-        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IWaveManager* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings) = 0;
+        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IInstanceParams* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings) = 0;
     };
 
     class CMaterialProcWater : public IMaterial {
@@ -94,7 +94,7 @@ namespace Liquid {
 
         virtual ~CMaterialProcWater();
         virtual void Release();
-        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IWaveManager* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings);
+        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IInstanceParams* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings);
 
         private:
         static CGxShader* s_vertexShaders[4];
@@ -108,7 +108,7 @@ namespace Liquid {
         static CMaterialProcWaterFFP* Create();
 
         virtual void Release();
-        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IWaveManager* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings);
+        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IInstanceParams* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings);
     };
 
     class CMaterialWater : public IMaterial {
@@ -117,7 +117,7 @@ namespace Liquid {
 
         virtual ~CMaterialWater();
         virtual void Release();
-        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IWaveManager* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings);
+        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IInstanceParams* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings);
 
         private:
         static CGxShader* s_vertexShaders[4];
@@ -132,7 +132,7 @@ namespace Liquid {
 
         virtual ~CMaterialWaterNoSpec();
         virtual void Release();
-        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IWaveManager* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings);
+        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IInstanceParams* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings);
 
         private:
         static CGxShader* s_vertexShaders[4];
@@ -146,7 +146,7 @@ namespace Liquid {
         static CMaterialWaterFFP* Create();
 
         virtual void Release();
-        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IWaveManager* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings);
+        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IInstanceParams* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings);
     };
 
     class CMaterialMagma : public IMaterial {
@@ -159,7 +159,7 @@ namespace Liquid {
 
         virtual ~CMaterialMagma();
         virtual void Release();
-        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IWaveManager* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings);
+        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IInstanceParams* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings);
 
         CMaterialMagma();
     };
@@ -169,7 +169,7 @@ namespace Liquid {
         static CMaterialMagmaFFP* Create();
 
         virtual void Release();
-        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IWaveManager* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings);
+        virtual void Render(IEnvironment* environment, IGeomFactory* geomFactory, IInstanceParams* waveManager, const C3Vector& cameraPos, const C44Matrix* transform, const CAaSphere* bounds, CMaterialSettings* settings);
     };
 
     class IVertexData {
@@ -262,7 +262,7 @@ namespace Liquid {
         /* 0000 */ IMaterial* m_material;
         /* 0004 */ CMaterialSettings* m_settings;
         /* 0008 */ IGeomFactory* m_geomFactory;
-        /* 000C */ IWaveManager* m_waveManager;
+        /* 000C */ IInstanceParams* m_waveManager;
         /* 0010 */ IEnvironment* m_environment;
         /* 0014 */ C44Matrix m_transform;
         /* 0054 */ CAaSphere m_bounds;

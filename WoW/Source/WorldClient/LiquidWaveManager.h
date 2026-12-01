@@ -24,7 +24,7 @@ namespace Liquid {
         /* 0048 */ SWave m_waves[3];
     };
 
-    class CWaveManager : public IWaveManager {
+    class CWaveManager : public IInstanceParams {
         public:
         static float s_fadeOutTime;
         static float s_fadeInTime;

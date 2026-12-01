@@ -54,7 +54,7 @@ Liquid::IGeomFactory::~IGeomFactory() {
 }
 
 // INLINED
-Liquid::IWaveManager::~IWaveManager() {
+Liquid::IInstanceParams::~IInstanceParams() {
 }
 
 // INLINED
