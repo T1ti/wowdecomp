@@ -1849,7 +1849,7 @@ void CParticleEmitter2::DetermineIfSimple() {
 
 // VERIFY: 4fbdf517 manual
 // OFFSET: 0x0097D730
-CSortableParticleQueue::CSortableParticleQueue(const uint32_t* params) : CPriorityQ<CSortableParticleRecord>(params) {
+CSortableParticleQueue::CSortableParticleQueue(const uint32_t* params) : CPriorityQ<CSortableParticleRecord, CSortableParticleRecord>(params) {
 }
 
 // VERIFY: 8e4b7bac manual

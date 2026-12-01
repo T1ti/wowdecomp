@@ -7,10 +7,10 @@
 #include "Engine/Source/Tempest/CMemBlock.h"
 
 template <class T>
-class CDynTable : protected CMemBlock {
+class CDynTable : public CMemBlockT<T> {
     protected:
     CDynTable(uint32_t capacity, uint32_t chunk, const char* name)
-        : CMemBlock(sizeof(T) * capacity, 0, name, SLOG_OBJECT),
+        : CMemBlockT<T>(sizeof(T) * capacity, 0, name, SLOG_OBJECT),
           chunk(chunk), capacity(capacity), iused(0) {
     }
 

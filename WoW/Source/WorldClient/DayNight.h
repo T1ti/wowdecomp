@@ -371,7 +371,7 @@ class LightQE {
     /* 0004 */ const LightRec** subscript;
 };
 
-class LightQueue : public CPriorityQ<LightQE> {
+class LightQueue : public CPriorityQ<LightQE, LightQE> {
     public:
     LightQueue(const uint32_t* params);
     LightQE Pop();

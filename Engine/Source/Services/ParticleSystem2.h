@@ -64,7 +64,7 @@ struct CSortableParticleRecord {
     /* 0004 */ CParticle2* p;
 };
 
-class CSortableParticleQueue : public CPriorityQ<CSortableParticleRecord> {
+class CSortableParticleQueue : public CPriorityQ<CSortableParticleRecord, CSortableParticleRecord> {
     public:
     CSortableParticleQueue(const uint32_t* params);
     CSortableParticleRecord Pop();

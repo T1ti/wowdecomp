@@ -3,8 +3,9 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Tempest/CEntity.h"
 
-class CMemBlock {
+class CMemBlock : public CEntity {
     public:
     CMemBlock(uint32_t size, uint32_t offset, const char* name, int32_t line);
     virtual ~CMemBlock();
@@ -30,6 +31,15 @@ class CMemBlock {
     static void Set32b_(uint8_t* dest, uint8_t value, uint32_t bytes);
     static void SetM_(uint8_t* dest, uint8_t value, uint32_t bytes);
     void Constructor_(uint32_t size, uint32_t offset, const char* name, int32_t line);
+};
+
+// 12213 RTTI: CDynTable<T> : CMemBlockT<T> : CMemBlock.
+template <class T>
+class CMemBlockT : public CMemBlock {
+    protected:
+    CMemBlockT(uint32_t size, uint32_t offset, const char* name, int32_t line)
+        : CMemBlock(size, offset, name, line) {
+    }
 };
 
 #endif

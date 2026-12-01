@@ -374,5 +374,5 @@ void (*GxuLightInvalidate)() = GxuLightInvalidateImpl;
 
 // VERIFY: 78842f2d manual
 // OFFSET: 0x006BB8F0
-CGxuLightQueue::CGxuLightQueue(const uint32_t (&params)[2]) : CPriorityQ<CGxuLight*>(params) {
+CGxuLightQueue::CGxuLightQueue(const uint32_t (&params)[2]) : CPriorityQ<CGxuLight*, CGxuLight>(params) {
 }

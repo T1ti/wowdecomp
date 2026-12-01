@@ -1869,7 +1869,7 @@ void DayNight::RenderSky(CPortalView* view) {
 
 // VERIFY: 9ccd52e0 manual
 // OFFSET: 0x007F0D40
-DayNight::LightQueue::LightQueue(const uint32_t* params) : CPriorityQ<LightQE>(params) {
+DayNight::LightQueue::LightQueue(const uint32_t* params) : CPriorityQ<LightQE, LightQE>(params) {
 }
 
 // VERIFY: 2cb38e62 manual

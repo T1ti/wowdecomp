@@ -20,7 +20,7 @@ class FogQ {
     /* 0004 */ uint32_t subscript;
 };
 
-class FogQueue : public CPriorityQ<FogQ> {
+class FogQueue : public CPriorityQ<FogQ, FogQ> {
     public:
     FogQueue(const uint32_t* params);
     FogQ Pop();

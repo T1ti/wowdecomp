@@ -156,7 +156,7 @@ void SMOFog::Fogs::Blend(const Fogs& fogs, float t) {
 
 // VERIFY: a41b0f80 manual
 // OFFSET: 0x007A0ED0
-FogQueue::FogQueue(const uint32_t* params) : CPriorityQ<FogQ>(params) {
+FogQueue::FogQueue(const uint32_t* params) : CPriorityQ<FogQ, FogQ>(params) {
 }
 
 // VERIFY: 307e1c8c manual
