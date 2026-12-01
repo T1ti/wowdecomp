@@ -303,7 +303,7 @@ void ObjectEffectSystem_Initialize() {
     int32_t packageCount = g_objectEffectPackageDB.GetNumRecords();
 
     for (int32_t i = 0; i < packageCount; i++) {
-        ObjectEffectPackageRec* rec = (i < 0 || i >= g_objectEffectPackageDB.GetNumRecords()) ? nullptr : &g_objectEffectPackageDB.m_records[i];
+        ObjectEffectPackageRec* rec = g_objectEffectPackageDB.GetRecordByIndex(i);
         OBJ_EFFECT_PACKAGE_DEF_LOOKUP* packageLookup = s_packageDefLookup.New(rec->m_id, s_hashKeyNone, 0, 0);
         packageLookup->m_objectEffectPackageDef.m_id = rec->m_id;
     }
@@ -311,7 +311,7 @@ void ObjectEffectSystem_Initialize() {
     int32_t groupCount = g_objectEffectGroupDB.GetNumRecords();
 
     for (int32_t i = 0; i < groupCount; i++) {
-        ObjectEffectGroupRec* rec = (i < 0 || i >= g_objectEffectGroupDB.GetNumRecords()) ? nullptr : &g_objectEffectGroupDB.m_records[i];
+        ObjectEffectGroupRec* rec = g_objectEffectGroupDB.GetRecordByIndex(i);
         OBJ_EFFECT_GROUP_DEF_LOOKUP* groupLookup = s_groupDefLookup.New(rec->m_id, s_hashKeyNone, 0, 0);
         groupLookup->m_objectEffectGroupDef.m_id = rec->m_id;
     }
@@ -319,7 +319,7 @@ void ObjectEffectSystem_Initialize() {
     int32_t elemCount = g_objectEffectPackageElemDB.GetNumRecords();
 
     for (int32_t i = 0; i < elemCount; i++) {
-        ObjectEffectPackageElemRec* rec = (i < 0 || i >= g_objectEffectPackageElemDB.GetNumRecords()) ? nullptr : &g_objectEffectPackageElemDB.m_records[i];
+        ObjectEffectPackageElemRec* rec = g_objectEffectPackageElemDB.GetRecordByIndex(i);
         OBJ_EFFECT_PACKAGE_DEF_LOOKUP* packageLookup = s_packageDefLookup.Ptr(rec->m_objectEffectPackageID, s_hashKeyNone);
 
         if (!packageLookup) {
@@ -343,7 +343,7 @@ void ObjectEffectSystem_Initialize() {
     int32_t effectCount = g_objectEffectDB.GetNumRecords();
 
     for (int32_t i = 0; i < effectCount; i++) {
-        ObjectEffectRec* pEffectRec = (i < 0 || i >= g_objectEffectDB.GetNumRecords()) ? nullptr : &g_objectEffectDB.m_records[i];
+        ObjectEffectRec* pEffectRec = g_objectEffectDB.GetRecordByIndex(i);
         STORM_ASSERT(pEffectRec);
         OBJ_EFFECT_DEF_LOOKUP* pEffectDefLookup = s_effectDefLookup.New(pEffectRec->m_id, s_hashKeyNone, 0, 0);
         pEffectDefLookup->m_objectEffectDef.m_id = pEffectRec->m_id;

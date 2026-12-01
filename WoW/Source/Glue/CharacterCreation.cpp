@@ -98,7 +98,7 @@ void CCharacterCreation::Initialize() {
 
     for (int32_t faction = 0; faction < 2; faction++) {
         for (int32_t i = 0; i < g_chrRacesDB.GetNumRecords(); i++) {
-            ChrRacesRec* race = i >= 0 && i < g_chrRacesDB.GetNumRecords() ? &g_chrRacesDB.m_records[i] : nullptr;
+            ChrRacesRec* race = g_chrRacesDB.GetRecordByIndex(i);
 
             if (race && (race->m_flags & ChrRacesRec::RACE_FLAGS::NON_PLAYABLE)) {
                 continue;
@@ -111,7 +111,7 @@ void CCharacterCreation::Initialize() {
             }
 
             for (int32_t j = 0; j < g_factionGroupDB.GetNumRecords(); j++) {
-                FactionGroupRec* group = j >= 0 && j < g_factionGroupDB.GetNumRecords() ? &g_factionGroupDB.m_records[j] : nullptr;
+                FactionGroupRec* group = g_factionGroupDB.GetRecordByIndex(j);
 
                 if (!group || !group->m_maskID || !((1 << group->m_maskID) & factionTemplate->m_factionGroup)) {
                     continue;
@@ -177,7 +177,7 @@ void CCharacterCreation::OnHide() {
 // OFFSET: 0x004DFFE0
 bool IsRaceClassValid(int32_t raceID, int32_t classID) {
     for (int32_t i = 0; i < g_charBaseInfoDB.GetNumRecords(); i++) {
-        CharBaseInfoRec* rec = i >= 0 && i < g_charBaseInfoDB.GetNumRecords() ? &g_charBaseInfoDB.m_records[i] : nullptr;
+        CharBaseInfoRec* rec = g_charBaseInfoDB.GetRecordByIndex(i);
 
         if (rec && static_cast<uint8_t>(rec->m_raceID) == raceID && static_cast<uint8_t>(rec->m_classID) == classID) {
             return true;
@@ -395,7 +395,7 @@ int32_t CCharacterCreation::GetExistingClassIndex() {
     }
 
     for (int32_t i = 0; i < g_chrClassesDB.GetNumRecords(); i++) {
-        ChrClassesRec* rec = i >= 0 && i < g_chrClassesDB.GetNumRecords() ? &g_chrClassesDB.m_records[i] : nullptr;
+        ChrClassesRec* rec = g_chrClassesDB.GetRecordByIndex(i);
 
         if (rec->m_ID == display->m_characterInfo.classID) {
             return i;
@@ -491,7 +491,7 @@ void CCharacterCreation::Dress() {
     CCharacterComponent::RemoveHandItem(CCharacterCreation::m_character->m_data.model2, INVSLOT_RANGED, SHEATHE_NONE, false);
 
     for (int32_t i = 0; i < g_charStartOutfitDB.GetNumRecords(); i++) {
-        CharStartOutfitRec* outfit = i >= 0 && i < g_charStartOutfitDB.GetNumRecords() ? &g_charStartOutfitDB.m_records[i] : nullptr;
+        CharStartOutfitRec* outfit = g_charStartOutfitDB.GetRecordByIndex(i);
 
         if (static_cast<uint8_t>(outfit->m_raceID) != CCharacterCreation::m_character->m_data.preferences.m_raceID || static_cast<uint8_t>(outfit->m_classID) != CCharacterCreation::m_selectedClassID || static_cast<uint8_t>(outfit->m_sexID) != CCharacterCreation::m_character->m_data.preferences.m_sexID) {
             continue;
@@ -724,7 +724,7 @@ void CCharacterCreation::CalcClasses(int32_t raceID) {
     uint32_t count = 0;
 
     for (int32_t i = 0; static_cast<uint32_t>(i) < static_cast<uint32_t>(g_charBaseInfoDB.GetNumRecords()); i++) {
-        CharBaseInfoRec* rec = i >= 0 && i < g_charBaseInfoDB.GetNumRecords() ? &g_charBaseInfoDB.m_records[i] : nullptr;
+        CharBaseInfoRec* rec = g_charBaseInfoDB.GetRecordByIndex(i);
 
         if (rec && static_cast<uint8_t>(rec->m_raceID) == raceID) {
             count++;
@@ -736,7 +736,7 @@ void CCharacterCreation::CalcClasses(int32_t raceID) {
     uint32_t index = 0;
 
     for (int32_t i = 0; i < g_charBaseInfoDB.GetNumRecords(); i++) {
-        CharBaseInfoRec* rec = i >= 0 && i < g_charBaseInfoDB.GetNumRecords() ? &g_charBaseInfoDB.m_records[i] : nullptr;
+        CharBaseInfoRec* rec = g_charBaseInfoDB.GetRecordByIndex(i);
 
         if (rec && static_cast<uint8_t>(rec->m_raceID) == raceID) {
             CCharacterCreation::m_classes.m_data[index++] = g_chrClassesDB.GetRecord(static_cast<uint8_t>(rec->m_classID));
@@ -1044,7 +1044,7 @@ static int32_t Script_GetFactionForRace(lua_State* L) {
 
         if (factionTemplate) {
             for (int32_t i = 0; i < g_factionGroupDB.GetNumRecords(); i++) {
-                FactionGroupRec* group = i >= 0 && i < g_factionGroupDB.GetNumRecords() ? &g_factionGroupDB.m_records[i] : nullptr;
+                FactionGroupRec* group = g_factionGroupDB.GetRecordByIndex(i);
 
                 if (group && group->m_maskID && ((1 << group->m_maskID) & factionTemplate->m_factionGroup)) {
                     lua_pushstring(L, group->m_name_lang);
@@ -1066,7 +1066,7 @@ static int32_t Script_GetAvailableClasses(lua_State* L) {
     int32_t count = g_chrClassesDB.GetNumRecords();
 
     for (int32_t i = 0; i < count; i++) {
-        ChrClassesRec* classRec = i >= 0 && i < g_chrClassesDB.GetNumRecords() ? &g_chrClassesDB.m_records[i] : nullptr;
+        ChrClassesRec* classRec = g_chrClassesDB.GetRecordByIndex(i);
         const char* name = CGUnit_C::GetDisplayClassNameFromRecord(classRec, CCharacterCreation::m_character->m_data.preferences.m_sexID, nullptr);
         bool available = ClientServices::Connection()->m_accountExpansion >= classRec->m_requiredExpansion;
 
@@ -1144,7 +1144,7 @@ static int32_t Script_GetSelectedClass(lua_State* L) {
     int32_t index = 0;
 
     for (int32_t i = 0; i < g_chrClassesDB.GetNumRecords(); i++) {
-        ChrClassesRec* rec = i >= 0 && i < g_chrClassesDB.GetNumRecords() ? &g_chrClassesDB.m_records[i] : nullptr;
+        ChrClassesRec* rec = g_chrClassesDB.GetRecordByIndex(i);
 
         if (rec->m_ID == classID) {
             index = i;
@@ -1228,7 +1228,7 @@ static int32_t Script_IsRaceClassValid(lua_State* L) {
 
     uint32_t raceIndex = static_cast<uint32_t>(lua_tointeger(L, 1) - 1);
     int32_t classIndex = static_cast<int32_t>(lua_tointeger(L, 2) - 1);
-    ChrClassesRec* classRec = classIndex >= 0 && classIndex < g_chrClassesDB.GetNumRecords() ? &g_chrClassesDB.m_records[classIndex] : nullptr;
+    ChrClassesRec* classRec = g_chrClassesDB.GetRecordByIndex(classIndex);
 
     if (!classRec) {
         return 0;
@@ -1353,7 +1353,7 @@ static int32_t Script_SetSelectedClass(lua_State* L) {
     }
 
     int32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
-    ChrClassesRec* classRec = index >= 0 && index < g_chrClassesDB.GetNumRecords() ? &g_chrClassesDB.m_records[index] : nullptr;
+    ChrClassesRec* classRec = g_chrClassesDB.GetRecordByIndex(index);
     CCharacterCreation::SetSelectedClass(classRec->m_ID);
     return 0;
 }

@@ -51,7 +51,7 @@ static void UnitSoundLoadDeathThuds() {
 
     for (int32_t i = g_deathThudLookupsDB.GetNumRecords(); i; ) {
         i--;
-        DeathThudLookupsRec* rec = i >= 0 && i < g_deathThudLookupsDB.GetNumRecords() ? &g_deathThudLookupsDB.m_records[i] : nullptr;
+        DeathThudLookupsRec* rec = g_deathThudLookupsDB.GetRecordByIndex(i);
 
         if (static_cast<uint32_t>(rec->m_SizeClass) < 5 && rec->m_TerrainTypeSoundID <= maxSoundId) {
             s_deathThudSounds[rec->m_SizeClass].m_data[rec->m_TerrainTypeSoundID].landSound = rec->m_SoundEntryID;
@@ -84,7 +84,7 @@ void UnitSoundInitialize() {
     s_lastStandSoundTime = FrameTime::s_curTimeMs;
 
     for (int32_t i = 0; i < g_soundEntriesDB.GetNumRecords(); i++) {
-        SoundEntriesRec* rec = i >= 0 && i < g_soundEntriesDB.GetNumRecords() ? &g_soundEntriesDB.m_records[i] : nullptr;
+        SoundEntriesRec* rec = g_soundEntriesDB.GetRecordByIndex(i);
 
         if (!SStrCmp(rec->m_name, "SpiritWolf (DONOTRENAME)", STORM_MAX_STR)) {
             CGUnit_C::s_dismountSoundKitId = rec->m_ID;

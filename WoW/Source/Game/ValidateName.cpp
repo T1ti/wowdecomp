@@ -697,7 +697,7 @@ void ValidateNameInitialize(int32_t localeMask, int32_t charsetMask) {
         uint32_t numProfanityTokens = 0;
 
         for (int32_t i = 0; static_cast<uint32_t>(i) < profanityCount; i++) {
-            NamesProfanityRec* rec = (i < 0 || i >= g_namesProfanityDB.GetNumRecords()) ? nullptr : &g_namesProfanityDB.m_records[i];
+            NamesProfanityRec* rec = g_namesProfanityDB.GetRecordByIndex(i);
 
             if (rec->m_language == language || rec->m_language == -1) {
                 if (regcomp(&profanityTokens.m_data[numProfanityTokens], rec->m_Name, REG_ICASE)) {
@@ -716,7 +716,7 @@ void ValidateNameInitialize(int32_t localeMask, int32_t charsetMask) {
         uint32_t numChatProfanityTokens = 0;
 
         for (int32_t i = 0; static_cast<uint32_t>(i) < chatProfanityCount; i++) {
-            ChatProfanityRec* rec = (i < 0 || i >= g_chatProfanityDB.GetNumRecords()) ? nullptr : &g_chatProfanityDB.m_records[i];
+            ChatProfanityRec* rec = g_chatProfanityDB.GetRecordByIndex(i);
 
             if (rec->m_language == language || rec->m_language == -1) {
                 if (regcomp(&chatProfanityTokens.m_data[numChatProfanityTokens], rec->m_text, REG_ICASE)) {
@@ -735,7 +735,7 @@ void ValidateNameInitialize(int32_t localeMask, int32_t charsetMask) {
         uint32_t numReservedNameTokens = 0;
 
         for (int32_t i = 0; static_cast<uint32_t>(i) < reservedCount; i++) {
-            NamesReservedRec* rec = (i < 0 || i >= g_namesReservedDB.GetNumRecords()) ? nullptr : &g_namesReservedDB.m_records[i];
+            NamesReservedRec* rec = g_namesReservedDB.GetRecordByIndex(i);
 
             if (rec->m_language == language || rec->m_language == -1) {
                 if (regcomp(&reservedNameTokens.m_data[numReservedNameTokens], rec->m_Name, REG_ICASE)) {
@@ -754,7 +754,7 @@ void ValidateNameInitialize(int32_t localeMask, int32_t charsetMask) {
     uint32_t numSpamTokens = 0;
 
     for (int32_t i = 0; static_cast<uint32_t>(i) < spamCount; i++) {
-        SpamMessagesRec* rec = (i < 0 || i >= g_spamMessagesDB.GetNumRecords()) ? nullptr : &g_spamMessagesDB.m_records[i];
+        SpamMessagesRec* rec = g_spamMessagesDB.GetRecordByIndex(i);
 
         if (regcomp(&g_chatSpamTokens.m_data[numSpamTokens], rec->m_text, REG_ICASE)) {
             DebugLog("Warning: invalid chat spam filter expression: \"%s\" (record ID %d)\n", rec->m_text, rec->m_id);

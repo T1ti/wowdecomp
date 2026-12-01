@@ -565,7 +565,7 @@ static void BuildTaxiPaths(int32_t mapId) {
     bool teleport = false;
 
     for (int32_t i = 0; i <= g_taxiPathNodeDB.GetNumRecords(); i++) {
-        const TaxiPathNodeRec* node = i < g_taxiPathNodeDB.GetNumRecords() ? &g_taxiPathNodeDB.m_records[i] : nullptr;
+        const TaxiPathNodeRec* node = g_taxiPathNodeDB.GetRecordByIndex(i);
 
         if (!node || node->m_PathID != legPath || node->m_ContinentID != legMap || teleport) {
             if (leg.m_count && legMap == mapId) {

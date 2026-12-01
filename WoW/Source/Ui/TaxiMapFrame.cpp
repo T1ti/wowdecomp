@@ -683,7 +683,7 @@ void CGTaxiMap::InitializeGame() {
     CGTaxiMap::m_routeLines.SetCount(CGTaxiMap::m_maxNodeID);
 
     for (int32_t i = g_taxiPathDB.GetNumRecords() - 1; i >= 0; i--) {
-        TaxiPathRec* path = i < 0 || i >= g_taxiPathDB.GetNumRecords() ? nullptr : &g_taxiPathDB.m_records[i];
+        TaxiPathRec* path = g_taxiPathDB.GetRecordByIndex(i);
         TaxiNodesRec* from = g_taxiNodesDB.GetRecord(path->m_FromTaxiNode);
         TaxiNodesRec* to = g_taxiNodesDB.GetRecord(path->m_ToTaxiNode);
 
@@ -696,7 +696,7 @@ void CGTaxiMap::InitializeGame() {
     TAXIPATHNODESCLIENT* pathNodes = nullptr;
 
     for (int32_t i = 0; i < g_taxiPathNodeDB.GetNumRecords(); i++) {
-        TaxiPathNodeRec* node = i < 0 || i >= g_taxiPathNodeDB.GetNumRecords() ? nullptr : &g_taxiPathNodeDB.m_records[i];
+        TaxiPathNodeRec* node = g_taxiPathNodeDB.GetRecordByIndex(i);
         int32_t pathID = node->m_PathID;
 
         if (pathID == lastPathID) {

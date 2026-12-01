@@ -94,7 +94,7 @@ void ConsoleDetectSetDefaultsFormat(DefaultSettings& defaults, const Hardware& h
 // OFFSET: 0x0076B540
 static void SetVideoIdx(Hardware& hardware) {
     for (int32_t i = 1; i < g_videoHardwareDB.GetNumRecords(); i++) {
-        const VideoHardwareRec* rec = i < 0 || i >= g_videoHardwareDB.GetNumRecords() ? nullptr : &g_videoHardwareDB.m_records[i];
+        const VideoHardwareRec* rec = g_videoHardwareDB.GetRecordByIndex(i);
 
         if (hardware.videoDevice.vendorID == rec->m_vendorID && hardware.videoDevice.deviceID == rec->m_deviceID) {
             hardware.videoIdx = rec->m_id;

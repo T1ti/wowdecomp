@@ -5191,7 +5191,7 @@ static void CacheEmoteRecords() {
     int32_t index = g_emotesDB.GetNumRecords();
 
     while (index--) {
-        EmotesRec* rec = index >= 0 && index < g_emotesDB.GetNumRecords() ? &g_emotesDB.m_records[index] : nullptr;
+        EmotesRec* rec = g_emotesDB.GetRecordByIndex(index);
         STORM_ASSERT(rec);
 
         if (rec->m_EmoteFlags & EMOTE_FLAGS::EMOTE_FLAG_TALK) {
@@ -5428,7 +5428,7 @@ void CGUnit_C::Initialize() {
     int32_t index = g_environmentalDamageDB.GetNumRecords();
 
     while (index--) {
-        EnvironmentalDamageRec* rec = index >= 0 && index < g_environmentalDamageDB.GetNumRecords() ? &g_environmentalDamageDB.m_records[index] : nullptr;
+        EnvironmentalDamageRec* rec = g_environmentalDamageDB.GetRecordByIndex(index);
 
         if (static_cast<uint32_t>(rec->m_enumID) < sizeof(g_environmentalDamageVisualKits) / sizeof(g_environmentalDamageVisualKits[0])) {
             g_environmentalDamageVisualKits[rec->m_enumID] = rec->m_visualkitID;
@@ -6593,7 +6593,7 @@ const CreatureSoundDataRec* CGUnit_C::GetMountSoundDataRec() const {
 // OFFSET: 0x00719900
 int32_t __stdcall CGUnit_C::GetRecordForTitle(int32_t maskId) {
     for (int32_t i = 0; i < g_charTitlesDB.GetNumRecords(); i++) {
-        CharTitlesRec* rec = (i < 0 || i >= g_charTitlesDB.GetNumRecords()) ? nullptr : &g_charTitlesDB.m_records[i];
+        CharTitlesRec* rec = g_charTitlesDB.GetRecordByIndex(i);
 
         if (rec && rec->m_maskID == maskId) {
             return rec->m_id;

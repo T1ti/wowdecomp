@@ -1337,7 +1337,7 @@ void ClientInitializeGame(uint32_t mapId, C3Vector position) {
     STORM_ASSERT(realm);
 
     for (uint32_t i = 0; i < g_cfg_ConfigsDB.GetNumRecords(); i++) {
-        Cfg_ConfigsRec* config = i < g_cfg_ConfigsDB.GetNumRecords() ? &g_cfg_ConfigsDB.m_records[i] : nullptr;
+        Cfg_ConfigsRec* config = g_cfg_ConfigsDB.GetRecordByIndex(i);
 
         if (config->m_realmType == realm->type) {
             s_isPvPRealm = config->m_playerKillingAllowed != 0;

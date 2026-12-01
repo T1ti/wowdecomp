@@ -1198,7 +1198,7 @@ void CGCalendar::InitHolidays() {
     int8_t region = static_cast<int8_t>(s_region);
 
     for (int32_t i = 0; i < g_holidaysDB.GetNumRecords(); i++) {
-        HolidaysRec* holiday = i < 0 || i >= g_holidaysDB.GetNumRecords() ? nullptr : &g_holidaysDB.m_records[i];
+        HolidaysRec* holiday = g_holidaysDB.GetRecordByIndex(i);
         DYNAMICHOLIDAYHASH* dynamic = CalendarGetHolidayInfo(holiday->m_id);
         int32_t regionMask = dynamic ? dynamic->m_region : holiday->m_region;
 

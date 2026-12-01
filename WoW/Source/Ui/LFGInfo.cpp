@@ -1452,7 +1452,7 @@ void CGLookingForGroup::UpdateRandomDungeons() {
     uint32_t count = 0;
 
     for (int32_t i = 0; i < numRecords; i++) {
-        LfgDungeonsRec* rec = i < 0 || i >= g_lfgDungeonsDB.GetNumRecords() ? nullptr : &g_lfgDungeonsDB.m_records[i];
+        LfgDungeonsRec* rec = g_lfgDungeonsDB.GetRecordByIndex(i);
 
         if (rec->m_typeID == CGLookingForGroup::DUNGEON_TYPE::LFG_TYPE_RANDOM_DUNGEON || CGLookingForGroup::IsRandomDungeonUnlocked(rec)) {
             count++;
@@ -1463,7 +1463,7 @@ void CGLookingForGroup::UpdateRandomDungeons() {
     uint32_t currIndex = 0;
 
     for (int32_t i = 0; i < numRecords; i++) {
-        LfgDungeonsRec* rec = i < 0 || i >= g_lfgDungeonsDB.GetNumRecords() ? nullptr : &g_lfgDungeonsDB.m_records[i];
+        LfgDungeonsRec* rec = g_lfgDungeonsDB.GetRecordByIndex(i);
         uint32_t slot = (rec->m_id & CGLookingForGroup::SLOT_PACKING::SLOT_DUNGEON_ID_MASK) | (rec->m_typeID << CGLookingForGroup::SLOT_PACKING::SLOT_TYPE_SHIFT);
 
         if (rec->m_typeID == CGLookingForGroup::DUNGEON_TYPE::LFG_TYPE_RANDOM_DUNGEON) {

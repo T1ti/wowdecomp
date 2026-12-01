@@ -111,7 +111,7 @@ void SI2::InitFootstepSounds() {
     for (int32_t i = g_footstepTerrainLookupDB.GetNumRecords(); i;) {
         i--;
 
-        FootstepTerrainLookupRec* rec = (i < 0 || i >= g_footstepTerrainLookupDB.GetNumRecords()) ? nullptr : &g_footstepTerrainLookupDB.m_records[i];
+        FootstepTerrainLookupRec* rec = g_footstepTerrainLookupDB.GetRecordByIndex(i);
 
         if (!rec || rec->m_TerrainSoundID < 0) {
             continue;

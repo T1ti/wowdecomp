@@ -470,7 +470,7 @@ static int32_t GetWeaponSubClassCount(int32_t* count) {
     int32_t index = g_itemSubClassDB.GetNumRecords();
 
     while (index--) {
-        const ItemSubClassRec* rec = index >= 0 && index < g_itemSubClassDB.GetNumRecords() ? &g_itemSubClassDB.m_records[index] : nullptr;
+        const ItemSubClassRec* rec = g_itemSubClassDB.GetRecordByIndex(index);
 
         if (rec->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) {
             found = 1;
@@ -4783,7 +4783,7 @@ void CGPlayer_C::AddKnownSpell(int32_t spellID, int32_t slot, BOOL learned, int3
 
         if (proficiency) {
             for (int32_t i = 0; i < g_itemSubClassDB.GetNumRecords(); i++) {
-                ItemSubClassRec* rec = (i < 0 || i >= g_itemSubClassDB.GetNumRecords()) ? nullptr : &g_itemSubClassDB.m_records[i];
+                ItemSubClassRec* rec = g_itemSubClassDB.GetRecordByIndex(i);
 
                 if (rec->m_classID <= 0 || rec->m_classID != spell.m_equippedItemClass || 1 << rec->m_subClassID != spell.m_equippedItemSubclass) {
                     continue;

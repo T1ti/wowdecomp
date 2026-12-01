@@ -24,7 +24,7 @@ void SDBItemSubclassInitialize() {
     memset(counts, 0, sizeof(counts));
 
     for (int32_t i = 0; i < g_itemSubClassDB.GetNumRecords(); i++) {
-        const ItemSubClassRec* rec = i >= 0 && i < g_itemSubClassDB.GetNumRecords() ? &g_itemSubClassDB.m_records[i] : nullptr;
+        const ItemSubClassRec* rec = g_itemSubClassDB.GetRecordByIndex(i);
 
 #if defined(WOWDECOMP_ARCH_64)
         if (static_cast<uint32_t>(rec->m_classID) >= sizeof(s_itemSubClassList) / sizeof(s_itemSubClassList[0]) || rec->m_subClassID < 0 || rec->m_subClassID == INT32_MAX) {
@@ -44,7 +44,7 @@ void SDBItemSubclassInitialize() {
     }
 
     for (int32_t i = 0; i < g_itemSubClassDB.GetNumRecords(); i++) {
-        const ItemSubClassRec* rec = i >= 0 && i < g_itemSubClassDB.GetNumRecords() ? &g_itemSubClassDB.m_records[i] : nullptr;
+        const ItemSubClassRec* rec = g_itemSubClassDB.GetRecordByIndex(i);
 
 #if defined(WOWDECOMP_ARCH_64)
         if (static_cast<uint32_t>(rec->m_classID) >= sizeof(s_itemSubClassList) / sizeof(s_itemSubClassList[0]) || static_cast<uint32_t>(rec->m_subClassID) >= s_itemSubClassList[rec->m_classID].Count()) {

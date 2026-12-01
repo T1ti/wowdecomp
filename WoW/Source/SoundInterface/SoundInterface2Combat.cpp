@@ -43,7 +43,7 @@ void SI2::InitWeaponSwingCombatSounds() {
     for (int32_t i = g_weaponSwingSounds2DB.GetNumRecords(); i;) {
         i--;
 
-        WeaponSwingSounds2Rec* rec = (i < 0 || i >= g_weaponSwingSounds2DB.GetNumRecords()) ? nullptr : &g_weaponSwingSounds2DB.m_records[i];
+        WeaponSwingSounds2Rec* rec = g_weaponSwingSounds2DB.GetRecordByIndex(i);
 
         if (rec && rec->m_SwingType < NUM_WEAPONSWINGSOUNDTYPES && rec->m_Crit < NUM_SWINGTYPES) {
             s_swingSounds[rec->m_SwingType][rec->m_Crit != SWING_NORMAL] = rec->m_SoundID;
@@ -204,7 +204,7 @@ void SI2::InitWeaponImpactCombatSounds() {
     for (int32_t i = g_weaponImpactSoundsDB.GetNumRecords(); i;) {
         i--;
 
-        const WeaponImpactSoundsRec* rec = (i < 0 || i >= g_weaponImpactSoundsDB.GetNumRecords()) ? nullptr : &g_weaponImpactSoundsDB.m_records[i];
+        const WeaponImpactSoundsRec* rec = g_weaponImpactSoundsDB.GetRecordByIndex(i);
         STORM_ASSERT(rec);
         STORM_ASSERT(rec->m_WeaponSubClassID < (int)ClientDBGetNumWeaponSubclasses());
         STORM_ASSERT(rec->m_ParrySoundType < NUM_WEAPONMATERIALS);

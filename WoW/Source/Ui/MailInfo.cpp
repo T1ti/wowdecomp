@@ -537,7 +537,7 @@ void CGMailInfo::InitializeGame() {
     CGMailInfo::m_stationeries.SetCount(numStationeries);
 
     for (int32_t i = 0; i < static_cast<int32_t>(numStationeries); i++) {
-        StationeryRec* rec = i < 0 || i >= g_stationeryDB.GetNumRecords() ? nullptr : &g_stationeryDB.m_records[i];
+        StationeryRec* rec = g_stationeryDB.GetRecordByIndex(i);
 
         CGMailInfo::m_stationeries.m_data[i] = static_cast<StationeryInfo*>(SMemAlloc(sizeof(StationeryInfo), __FILE__, __LINE__, 0));
         CGMailInfo::m_stationeries.m_data[i]->m_id = rec->m_id;
@@ -1778,7 +1778,7 @@ static int32_t Script_GetPackageInfo(lua_State* L) {
     }
 
     int32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
-    PackageRec* rec = index >= 0 && index < g_packageDB.GetNumRecords() ? &g_packageDB.m_records[index] : nullptr;
+    PackageRec* rec = g_packageDB.GetRecordByIndex(index);
     double cost;
 
     if (rec) {

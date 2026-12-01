@@ -241,7 +241,7 @@ void SI2::DSP_AttachCustomDspChain(FMOD::Channel* pFmodChannel, char* name) {
 // OFFSET: 0x004CE7C0
 void SI2::DSP_Init() {
     for (int32_t i = 0; i < g_soundFilterDB.GetNumRecords(); i++) {
-        SoundFilterRec* pRec = (i < 0 || i >= g_soundFilterDB.GetNumRecords()) ? nullptr : &g_soundFilterDB.m_records[i];
+        SoundFilterRec* pRec = g_soundFilterDB.GetRecordByIndex(i);
         STORM_ASSERT(pRec);
 
         DSP_CHAIN_HEAD_LOOKUP* pDSPChainHeadLookup = s_dspChains.Ptr(pRec->m_name);
@@ -269,7 +269,7 @@ void SI2::DSP_Init() {
     }
 
     for (int32_t i = 0; i < g_soundFilterElemDB.GetNumRecords(); i++) {
-        SoundFilterElemRec* pFilterElemRec = (i < 0 || i >= g_soundFilterElemDB.GetNumRecords()) ? nullptr : &g_soundFilterElemDB.m_records[i];
+        SoundFilterElemRec* pFilterElemRec = g_soundFilterElemDB.GetRecordByIndex(i);
         STORM_ASSERT(pFilterElemRec);
         SoundFilterRec* pFilterRec = g_soundFilterDB.GetRecord(pFilterElemRec->m_soundFilterID);
         STORM_ASSERT(pFilterRec);

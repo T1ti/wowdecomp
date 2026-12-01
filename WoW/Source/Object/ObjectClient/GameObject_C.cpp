@@ -5070,7 +5070,7 @@ static int32_t FindTransportAnimationIndex(int32_t transportId) {
 
     do {
         int32_t mid = (high + low) / 2;
-        const TransportAnimationRec* first = (0 >= g_transportAnimationDB.GetNumRecords()) ? nullptr : &g_transportAnimationDB.m_records[0];
+        const TransportAnimationRec* first = g_transportAnimationDB.GetRecordByIndex(0);
 
         if (first[mid].m_TransportID >= transportId) {
             high = mid;
@@ -5079,7 +5079,7 @@ static int32_t FindTransportAnimationIndex(int32_t transportId) {
         }
     } while (low < high);
 
-    const TransportAnimationRec* first = (0 >= g_transportAnimationDB.GetNumRecords()) ? nullptr : &g_transportAnimationDB.m_records[0];
+    const TransportAnimationRec* first = g_transportAnimationDB.GetRecordByIndex(0);
 
     if (low < g_transportAnimationDB.GetNumRecords() && first[low].m_TransportID == transportId) {
         return low;
@@ -5100,7 +5100,7 @@ static int32_t FindTransportRotationIndex(int32_t transportId) {
 
     do {
         int32_t mid = (high + low) / 2;
-        const TransportRotationRec* first = (0 >= g_transportRotationDB.GetNumRecords()) ? nullptr : &g_transportRotationDB.m_records[0];
+        const TransportRotationRec* first = g_transportRotationDB.GetRecordByIndex(0);
 
         if (first[mid].m_gameObjectsID >= transportId) {
             high = mid;
@@ -5109,7 +5109,7 @@ static int32_t FindTransportRotationIndex(int32_t transportId) {
         }
     } while (low < high);
 
-    const TransportRotationRec* first = (0 >= g_transportRotationDB.GetNumRecords()) ? nullptr : &g_transportRotationDB.m_records[0];
+    const TransportRotationRec* first = g_transportRotationDB.GetRecordByIndex(0);
 
     if (low < g_transportRotationDB.GetNumRecords() && first[low].m_gameObjectsID == transportId) {
         return low;
@@ -5124,12 +5124,12 @@ CGGameObject_C_Type_Transport::CGGameObject_C_Type_Transport(CGGameObject_C* own
     int32_t index = FindTransportAnimationIndex(owner->m_obj->m_entryID);
 
     if (index != -1) {
-        this->m_posKeys = reinterpret_cast<TransportFrame*>((index < 0 || index >= g_transportAnimationDB.GetNumRecords()) ? nullptr : &g_transportAnimationDB.m_records[index]);
+        this->m_posKeys = reinterpret_cast<TransportFrame*>(g_transportAnimationDB.GetRecordByIndex(index));
         STORM_ASSERT(m_posKeys->m_TimeIndex == 0);
         this->m_numPosKeys = 1;
 
         for (int32_t i = index + 1; i < g_transportAnimationDB.GetNumRecords(); i++) {
-            const TransportAnimationRec* rec = (i < 0 || i >= g_transportAnimationDB.GetNumRecords()) ? nullptr : &g_transportAnimationDB.m_records[i];
+            const TransportAnimationRec* rec = g_transportAnimationDB.GetRecordByIndex(i);
 
             if (rec->m_TransportID != owner->m_obj->m_entryID) {
                 break;
@@ -5142,12 +5142,12 @@ CGGameObject_C_Type_Transport::CGGameObject_C_Type_Transport(CGGameObject_C* own
     index = FindTransportRotationIndex(owner->m_obj->m_entryID);
 
     if (index != -1) {
-        this->m_rotKeys = (index < 0 || index >= g_transportRotationDB.GetNumRecords()) ? nullptr : &g_transportRotationDB.m_records[index];
+        this->m_rotKeys = g_transportRotationDB.GetRecordByIndex(index);
         STORM_ASSERT(m_rotKeys->m_TimeIndex == 0);
         this->m_rotationCount = 1;
 
         for (int32_t i = index + 1; i < g_transportRotationDB.GetNumRecords(); i++) {
-            const TransportRotationRec* rec = (i < 0 || i >= g_transportRotationDB.GetNumRecords()) ? nullptr : &g_transportRotationDB.m_records[i];
+            const TransportRotationRec* rec = g_transportRotationDB.GetRecordByIndex(i);
 
             if (rec->m_gameObjectsID != owner->m_obj->m_entryID) {
                 break;

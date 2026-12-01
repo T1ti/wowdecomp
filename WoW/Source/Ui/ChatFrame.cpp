@@ -772,7 +772,7 @@ ChatChannel* GetChannelByName(const char* name) {
 // OFFSET: 0x004FE2D0
 int32_t StringToLanguage(const char* string, uint32_t* language) {
     for (int32_t i = 0; i < g_languagesDB.GetNumRecords(); i++) {
-        LanguagesRec* rec = (i < 0 || i >= g_languagesDB.GetNumRecords()) ? nullptr : &g_languagesDB.m_records[i];
+        LanguagesRec* rec = g_languagesDB.GetRecordByIndex(i);
 
         if (rec && !SStrCmpUTF8I(string, rec->m_name_lang, STORM_MAX_STR)) {
             *language = rec->m_ID;
@@ -2864,7 +2864,7 @@ int32_t CGChat::OnChannelNotify(void* param, NETMESSAGE msgId, uint32_t time, CD
 // OFFSET: 0x0050EDD0
 void CGChat::InitializeGame() {
     for (int32_t i = 0; i < g_languageWordsDB.GetNumRecords(); i++) {
-        LanguageWordsRec* wordRec = (i < 0 || i >= g_languageWordsDB.GetNumRecords()) ? nullptr : &g_languageWordsDB.m_records[i];
+        LanguageWordsRec* wordRec = g_languageWordsDB.GetRecordByIndex(i);
 
         if (!wordRec || !wordRec->m_word || !*wordRec->m_word) {
             continue;
@@ -2921,7 +2921,7 @@ void CGChat::InitializeGame() {
 
     for (int32_t i = g_areaTableDB.GetNumRecords(); i;) {
         i--;
-        AreaTableRec* area = (i < 0 || i >= g_areaTableDB.GetNumRecords()) ? nullptr : &g_areaTableDB.m_records[i];
+        AreaTableRec* area = g_areaTableDB.GetRecordByIndex(i);
 
         if (area->m_flags & AREA_FLAG_LINKED_CHAT_SPECIAL_AREA) {
             s_cityArea = area;
@@ -6966,7 +6966,7 @@ static int32_t Script_GetNumLanguages(lua_State* L) {
     int32_t numRecords = g_languagesDB.GetNumRecords();
 
     for (int32_t i = 0; i < numRecords; i++) {
-        const LanguagesRec* rec = (i >= 0 && i < g_languagesDB.GetNumRecords()) ? &g_languagesDB.m_records[i] : nullptr;
+        const LanguagesRec* rec = g_languagesDB.GetRecordByIndex(i);
         uint32_t skill;
 
         if (rec && player->GetLanguageSkill(rec->m_ID, skill)) {
@@ -6997,7 +6997,7 @@ static int32_t Script_GetLanguageByIndex(lua_State* L) {
     int32_t found = 0;
 
     for (int32_t i = 0; i < numRecords; i++) {
-        const LanguagesRec* rec = (i >= 0 && i < g_languagesDB.GetNumRecords()) ? &g_languagesDB.m_records[i] : nullptr;
+        const LanguagesRec* rec = g_languagesDB.GetRecordByIndex(i);
         uint32_t skill;
 
         if (rec && player->GetLanguageSkill(rec->m_ID, skill) && ++found == wanted) {

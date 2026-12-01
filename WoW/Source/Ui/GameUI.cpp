@@ -10088,7 +10088,7 @@ static int32_t Script_GetZonePVPInfo(lua_State* L) {
     const char* factionName = "";
 
     for (int32_t i = 0; i < g_factionGroupDB.GetNumRecords(); i++) {
-        FactionGroupRec* group = i >= 0 && i < g_factionGroupDB.GetNumRecords() ? &g_factionGroupDB.m_records[i] : nullptr;
+        FactionGroupRec* group = g_factionGroupDB.GetRecordByIndex(i);
 
         if (((1 << group->m_maskID) & area->m_factionGroupMask) && *group->m_name_lang) {
             factionName = group->m_name_lang;
@@ -10703,7 +10703,7 @@ static int32_t Script_GetItemInfo(lua_State* L) {
     const ItemSubClassRec* subClass = nullptr;
 
     for (int32_t i = 0; i < g_itemSubClassDB.GetNumRecords(); i++) {
-        const ItemSubClassRec* rec = i >= 0 && i < g_itemSubClassDB.GetNumRecords() ? &g_itemSubClassDB.m_records[i] : nullptr;
+        const ItemSubClassRec* rec = g_itemSubClassDB.GetRecordByIndex(i);
 
         if (rec && rec->m_classID == static_cast<int32_t>(stats->m_class) && rec->m_subClassID == static_cast<int32_t>(stats->m_subClass)) {
             subClass = rec;
@@ -13136,7 +13136,7 @@ int32_t FindItemClassTypeCallback(const CGItem_C* item, void* param) {
 
     while (i) {
         i--;
-        const ItemSubClassRec* rec = i >= 0 && i < g_itemSubClassDB.GetNumRecords() ? &g_itemSubClassDB.m_records[i] : nullptr;
+        const ItemSubClassRec* rec = g_itemSubClassDB.GetRecordByIndex(i);
 
         if (rec && rec->m_classID == static_cast<int32_t>(stats->m_class) && rec->m_subClassID == static_cast<int32_t>(stats->m_subClass)) {
             if (!SStrCmpUTF8I(rec->m_verboseName_lang, type, STORM_MAX_STR) || !SStrCmpUTF8I(rec->m_displayName_lang, type, STORM_MAX_STR)) {
@@ -13151,7 +13151,7 @@ int32_t FindItemClassTypeCallback(const CGItem_C* item, void* param) {
 
     while (i) {
         i--;
-        const ItemSubClassMaskRec* rec = i >= 0 && i < g_itemSubClassMaskDB.GetNumRecords() ? &g_itemSubClassMaskDB.m_records[i] : nullptr;
+        const ItemSubClassMaskRec* rec = g_itemSubClassMaskDB.GetRecordByIndex(i);
 
         if (rec->m_classID == static_cast<int32_t>(stats->m_class) && ((1 << stats->m_subClass) & rec->m_mask) && !SStrCmpUTF8I(rec->m_name, type, STORM_MAX_STR)) {
             return 1;
@@ -13368,7 +13368,7 @@ static int32_t Script_EquipItemByName(lua_State* L) {
             const char* name = lua_tolstring(L, 2, nullptr);
 
             for (int32_t i = 0; i < g_paperDollItemFrameDB.GetNumRecords(); i++) {
-                const PaperDollItemFrameRec* rec = i >= 0 && i < g_paperDollItemFrameDB.GetNumRecords() ? &g_paperDollItemFrameDB.m_records[i] : nullptr;
+                const PaperDollItemFrameRec* rec = g_paperDollItemFrameDB.GetRecordByIndex(i);
 
                 if (!SStrCmpI(rec->m_ItemButtonName, name, STORM_MAX_STR)) {
                     dstSlot = rec->m_SlotNumber;

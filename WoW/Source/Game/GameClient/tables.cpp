@@ -52,7 +52,7 @@ ClientGameTableBase::ClientGameTableBase(const char* name) {
 // OFFSET: 0x007F6A10
 void ClientGameTableBase::Initialize() {
     for (int32_t i = 0; i <= g_gameTablesDB.GetNumRecords(); i++) {
-        GameTablesRec* rec = i >= 0 && i < g_gameTablesDB.GetNumRecords() ? &g_gameTablesDB.m_records[i] : nullptr;
+        GameTablesRec* rec = g_gameTablesDB.GetRecordByIndex(i);
 
         if (!SStrCmpI(this->m_name, rec->m_name, STORM_MAX_STR)) {
             this->m_info = rec;

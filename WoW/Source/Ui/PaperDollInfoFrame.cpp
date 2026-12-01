@@ -192,7 +192,7 @@ int32_t ResolveInventorySlotArg(lua_State* L, int32_t index, int32_t& slot) {
         const char* name = lua_tolstring(L, index, nullptr);
 
         for (int32_t i = 0; i < g_paperDollItemFrameDB.GetNumRecords(); i++) {
-            PaperDollItemFrameRec* rec = i >= 0 && i < g_paperDollItemFrameDB.GetNumRecords() ? &g_paperDollItemFrameDB.m_records[i] : nullptr;
+            PaperDollItemFrameRec* rec = g_paperDollItemFrameDB.GetRecordByIndex(i);
 
             if (!SStrCmpI(rec->m_ItemButtonName, name, STORM_MAX_STR)) {
                 slot = rec->m_SlotNumber;
@@ -1039,7 +1039,7 @@ static int32_t Script_GetInventorySlotInfo(lua_State* L) {
         int32_t count = g_paperDollItemFrameDB.GetNumRecords();
 
         for (int32_t i = 0; i < count; i++) {
-            PaperDollItemFrameRec* rec = i < 0 || i >= g_paperDollItemFrameDB.GetNumRecords() ? nullptr : &g_paperDollItemFrameDB.m_records[i];
+            PaperDollItemFrameRec* rec = g_paperDollItemFrameDB.GetRecordByIndex(i);
 
             if (rec && !SStrCmpI(rec->m_ItemButtonName, name, STORM_MAX_STR)) {
                 lua_pushnumber(L, rec->m_SlotNumber);
@@ -1435,7 +1435,7 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
             const char* name = lua_tolstring(L, 1, nullptr);
 
             for (int32_t i = 0; i < g_paperDollItemFrameDB.GetNumRecords(); i++) {
-                PaperDollItemFrameRec* rec = i >= 0 && i < g_paperDollItemFrameDB.GetNumRecords() ? &g_paperDollItemFrameDB.m_records[i] : nullptr;
+                PaperDollItemFrameRec* rec = g_paperDollItemFrameDB.GetRecordByIndex(i);
 
                 if (rec && !SStrCmpI(rec->m_ItemButtonName, name, STORM_MAX_STR)) {
                     slot = rec->m_SlotNumber;

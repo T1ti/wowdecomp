@@ -2065,7 +2065,7 @@ void CGlueMgr::EnterWorld() {
         }
 
         if (g_gameTipsDB.GetNumRecords() > 0) {
-            GameTipsRec* rec = tip >= 0 && tip < g_gameTipsDB.GetNumRecords() ? &g_gameTipsDB.m_records[tip] : nullptr;
+            GameTipsRec* rec = g_gameTipsDB.GetRecordByIndex(tip);
             STORM_ASSERT(rec);
             LoadingScreenSetTip(rec->m_text);
 

@@ -723,7 +723,7 @@ void CGReputationInfo::EnterWorld() {
 
     for (int32_t i = g_factionDB.GetNumRecords(); i;) {
         i--;
-        FactionRec* faction = i >= 0 && i < g_factionDB.GetNumRecords() ? &g_factionDB.m_records[i] : nullptr;
+        FactionRec* faction = g_factionDB.GetRecordByIndex(i);
 
         if (static_cast<uint32_t>(faction->m_reputationIndex) >= MAX_REPUTATION_FACTIONS) {
             continue;

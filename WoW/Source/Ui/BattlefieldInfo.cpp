@@ -819,7 +819,7 @@ void CGBattlefieldInfo::InitializeGame() {
     }
 
     for (int32_t i = 0; i < g_battlemasterListDB.GetNumRecords(); i++) {
-        BattlemasterListRec* rec = i < 0 || i >= g_battlemasterListDB.GetNumRecords() ? nullptr : &g_battlemasterListDB.m_records[i];
+        BattlemasterListRec* rec = g_battlemasterListDB.GetRecordByIndex(i);
 
         if (rec && rec->m_instanceType == MAP_INSTANCE_TYPE_PVP_BATTLEFIELD) {
             CGBattlefieldInfo::m_battlegroundTypes.New(rec->m_id);

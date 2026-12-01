@@ -1817,7 +1817,7 @@ static int32_t Script_FillLocalizedClassList(lua_State* L) {
     lua_settop(L, 1);
 
     for (int32_t i = 0; static_cast<uint32_t>(i) < count; i++) {
-        ChrClassesRec* rec = (i < 0 || i >= g_chrClassesDB.GetNumRecords()) ? nullptr : &g_chrClassesDB.m_records[i];
+        ChrClassesRec* rec = g_chrClassesDB.GetRecordByIndex(i);
 
         if (rec) {
             lua_pushstring(L, rec->m_filename);
@@ -2277,7 +2277,7 @@ static int32_t Script_UnitFactionGroup(lua_State* L) {
 
     if (faction) {
         for (int32_t i = 0; i < g_factionGroupDB.GetNumRecords(); i++) {
-            FactionGroupRec* group = i >= 0 && i < g_factionGroupDB.GetNumRecords() ? &g_factionGroupDB.m_records[i] : nullptr;
+            FactionGroupRec* group = g_factionGroupDB.GetRecordByIndex(i);
 
             if (((1 << group->m_maskID) & faction->m_factionGroup) && *group->m_name_lang) {
                 lua_pushstring(L, group->m_internalName);

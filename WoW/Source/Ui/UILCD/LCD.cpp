@@ -1703,7 +1703,7 @@ bool CGLCD::GeneratePOIs(XMLNode* node) {
         int32_t x = 0;
 
         for (int32_t i = 0; i < g_areaPOIDB.GetNumRecords(); i++) {
-            AreaPOIRec* rec = i >= 0 && i < g_areaPOIDB.GetNumRecords() ? &g_areaPOIDB.m_records[i] : nullptr;
+            AreaPOIRec* rec = g_areaPOIDB.GetRecordByIndex(i);
 
             if (!rec || rec->m_continentID != continentID) {
                 continue;

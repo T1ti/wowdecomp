@@ -822,7 +822,7 @@ void CMap::FootprintInitialize() {
     while (index) {
         index--;
 
-        FootprintTexturesRec* record = (index < 0 || index >= g_footprintTexturesDB.GetNumRecords()) ? nullptr : &g_footprintTexturesDB.m_records[index];
+        FootprintTexturesRec* record = g_footprintTexturesDB.GetRecordByIndex(index);
         CMapFootprintTexture* footprint = &s_footprintTextures[record->m_ID];
 
         if (!footprint->m_texture) {

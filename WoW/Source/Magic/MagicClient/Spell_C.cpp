@@ -5873,7 +5873,7 @@ int32_t SpellHistory::RecentlyCast(int32_t spellId, int32_t itemId) {
 // OFFSET: 0x007FEA30
 ItemSubClassRec* FindAnyItemSubclassRec(int32_t classId, int32_t subclassMask) {
     for (int32_t i = 0; i < g_itemSubClassDB.GetNumRecords(); i++) {
-        ItemSubClassRec* rec = i < 0 || i >= g_itemSubClassDB.GetNumRecords() ? nullptr : &g_itemSubClassDB.m_records[i];
+        ItemSubClassRec* rec = g_itemSubClassDB.GetRecordByIndex(i);
 
         if (rec->m_classID == classId && ((1 << rec->m_subClassID) & subclassMask)) {
             return rec;
@@ -5905,7 +5905,7 @@ void ShowPetSpellFailed(PendingSpellCast* cast, const SpellRec* spell, int32_t r
             bool found = false;
 
             for (int32_t i = 0; i < g_itemSubClassMaskDB.GetNumRecords(); i++) {
-                ItemSubClassMaskRec* rec = i < 0 || i >= g_itemSubClassMaskDB.GetNumRecords() ? nullptr : &g_itemSubClassMaskDB.m_records[i];
+                ItemSubClassMaskRec* rec = g_itemSubClassMaskDB.GetRecordByIndex(i);
 
                 if (rec->m_classID == misc1 && rec->m_mask == misc2) {
                     SStrPrintf(text, sizeof(text), format, rec->m_name);
@@ -5968,7 +5968,7 @@ void ShowPetSpellFailed(PendingSpellCast* cast, const SpellRec* spell, int32_t r
                     continue;
                 }
 
-                SpellShapeshiftFormRec* form = static_cast<int32_t>(i) < 0 || static_cast<int32_t>(i) >= g_spellShapeshiftFormDB.GetNumRecords() ? nullptr : &g_spellShapeshiftFormDB.m_records[i];
+                SpellShapeshiftFormRec* form = g_spellShapeshiftFormDB.GetRecordByIndex(i);
 
                 if (form && form->m_name_lang && *form->m_name_lang) {
                     SStrPrintf(format, sizeof(format), text, form->m_name_lang);
@@ -6558,7 +6558,7 @@ void Spell_C_SpellFailed(PendingSpellCast* cast, const SpellRec* spell, int32_t 
             bool found = false;
 
             for (int32_t i = 0; i < g_itemSubClassMaskDB.GetNumRecords(); i++) {
-                ItemSubClassMaskRec* rec = i < 0 || i >= g_itemSubClassMaskDB.GetNumRecords() ? nullptr : &g_itemSubClassMaskDB.m_records[i];
+                ItemSubClassMaskRec* rec = g_itemSubClassMaskDB.GetRecordByIndex(i);
 
                 if (rec->m_classID == misc1 && rec->m_mask == misc2) {
                     SStrPrintf(text, sizeof(text), format, rec->m_name);

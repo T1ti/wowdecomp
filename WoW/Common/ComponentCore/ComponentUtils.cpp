@@ -251,14 +251,14 @@ int32_t BuildComponentArray(uint32_t count, st_race** lookupOut) {
     st_race* varArray = new (__FILE__, __LINE__) st_race[count];
 
     int32_t variationIndex = 0;
-    CharSectionsRec* first = (0 >= g_charSectionsDB.GetNumRecords()) ? nullptr : &g_charSectionsDB.m_records[0];
+    CharSectionsRec* first = g_charSectionsDB.GetRecordByIndex(0);
     STORM_ASSERT(first); // 12213: "rec"
     int32_t raceID = first->m_raceID;
     int32_t sexID = first->m_sexID;
     COMPONENT_VARIATIONS sectionIndex = first->m_baseSection;
 
     for (int32_t i = 0; i < g_charSectionsDB.GetNumRecords(); i++) {
-        CharSectionsRec* rec = (i < 0 || i >= g_charSectionsDB.GetNumRecords()) ? nullptr : &g_charSectionsDB.m_records[i];
+        CharSectionsRec* rec = g_charSectionsDB.GetRecordByIndex(i);
         STORM_ASSERT(rec);
 
         if (rec->m_baseSection >= NUM_COMPONENT_VARIATIONS) {
@@ -300,7 +300,7 @@ int32_t BuildComponentArray(uint32_t count, st_race** lookupOut) {
     int32_t colorIndex = 0;
 
     for (int32_t i = 0; i < g_charSectionsDB.GetNumRecords(); i++) {
-        CharSectionsRec* rec = (i < 0 || i >= g_charSectionsDB.GetNumRecords()) ? nullptr : &g_charSectionsDB.m_records[i];
+        CharSectionsRec* rec = g_charSectionsDB.GetRecordByIndex(i);
         STORM_ASSERT(rec);
 
         if (rec->m_baseSection >= NUM_COMPONENT_VARIATIONS) {
@@ -345,7 +345,7 @@ int32_t BuildComponentArray(uint32_t count, st_race** lookupOut) {
     }
 
     for (int32_t i = 0; i < g_charSectionsDB.GetNumRecords(); i++) {
-        CharSectionsRec* rec = (i < 0 || i >= g_charSectionsDB.GetNumRecords()) ? nullptr : &g_charSectionsDB.m_records[i];
+        CharSectionsRec* rec = g_charSectionsDB.GetRecordByIndex(i);
 
         if (rec->m_baseSection >= NUM_COMPONENT_VARIATIONS) {
             continue;
@@ -382,7 +382,7 @@ int32_t CountFacialFeatures(uint32_t count, uint32_t** facialFeatures) {
     }
 
     for (int32_t i = 0; i < g_characterFacialHairStylesDB.GetNumRecords(); i++) {
-        CharacterFacialHairStylesRec* rec = (i < 0 || i >= g_characterFacialHairStylesDB.GetNumRecords()) ? nullptr : &g_characterFacialHairStylesDB.m_records[i];
+        CharacterFacialHairStylesRec* rec = g_characterFacialHairStylesDB.GetRecordByIndex(i);
 
         if (!rec) {
             return 0;

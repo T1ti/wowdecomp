@@ -122,7 +122,7 @@ void CGWorldMap::InitializeGame() {
     uint32_t numContinents = 0;
 
     for (int32_t i = 0; i < g_worldMapAreaDB.GetNumRecords(); i++) {
-        WorldMapAreaRec* area = i < 0 || i >= g_worldMapAreaDB.GetNumRecords() ? nullptr : &g_worldMapAreaDB.m_records[i];
+        WorldMapAreaRec* area = g_worldMapAreaDB.GetRecordByIndex(i);
 
         if (area && !area->m_areaID) {
             numContinents++;
@@ -134,7 +134,7 @@ void CGWorldMap::InitializeGame() {
     uint32_t continentIndex = 0;
 
     for (int32_t i = 0; i < static_cast<int32_t>(numAreas); i++) {
-        WorldMapAreaRec* area = i < 0 || i >= g_worldMapAreaDB.GetNumRecords() ? nullptr : &g_worldMapAreaDB.m_records[i];
+        WorldMapAreaRec* area = g_worldMapAreaDB.GetRecordByIndex(i);
 
         if (!area || area->m_areaID) {
             continue;
@@ -147,7 +147,7 @@ void CGWorldMap::InitializeGame() {
         uint32_t numZones = 0;
 
         for (int32_t j = 0; j < static_cast<int32_t>(numAreas); j++) {
-            WorldMapAreaRec* zone = j < 0 || j >= g_worldMapAreaDB.GetNumRecords() ? nullptr : &g_worldMapAreaDB.m_records[j];
+            WorldMapAreaRec* zone = g_worldMapAreaDB.GetRecordByIndex(j);
             int32_t mapID = zone->m_displayMapID;
 
             if (mapID < 0) {
@@ -164,7 +164,7 @@ void CGWorldMap::InitializeGame() {
         uint32_t zoneIndex = 0;
 
         for (int32_t j = 0; j < static_cast<int32_t>(numAreas); j++) {
-            WorldMapAreaRec* zone = j < 0 || j >= g_worldMapAreaDB.GetNumRecords() ? nullptr : &g_worldMapAreaDB.m_records[j];
+            WorldMapAreaRec* zone = g_worldMapAreaDB.GetRecordByIndex(j);
             int32_t mapID = zone->m_displayMapID;
 
             if (mapID < 0) {
@@ -179,7 +179,7 @@ void CGWorldMap::InitializeGame() {
         qsort(continent->zones.m_data, zoneIndex, sizeof(int32_t), QSortZones);
 
         for (int32_t j = 0; j < g_worldMapContinentDB.GetNumRecords(); j++) {
-            WorldMapContinentRec* rec = j < 0 || j >= g_worldMapContinentDB.GetNumRecords() ? nullptr : &g_worldMapContinentDB.m_records[j];
+            WorldMapContinentRec* rec = g_worldMapContinentDB.GetRecordByIndex(j);
 
             if (rec->m_mapID == area->m_mapID) {
                 float offset = rec->m_scale * 32.0f;
@@ -225,7 +225,7 @@ void CGWorldMap::InitializeGame() {
                     }
 
                     for (int32_t k = 0; k < static_cast<int32_t>(numAreas); k++) {
-                        WorldMapAreaRec* zone = k < 0 || k >= g_worldMapAreaDB.GetNumRecords() ? nullptr : &g_worldMapAreaDB.m_records[k];
+                        WorldMapAreaRec* zone = g_worldMapAreaDB.GetRecordByIndex(k);
                         int32_t mapID = zone->m_displayMapID;
 
                         if (mapID < 0) {
@@ -247,7 +247,7 @@ void CGWorldMap::InitializeGame() {
     uint32_t numOrphans = 0;
 
     for (int32_t i = 0; i < static_cast<int32_t>(numAreas); i++) {
-        WorldMapAreaRec* zone = i < 0 || i >= g_worldMapAreaDB.GetNumRecords() ? nullptr : &g_worldMapAreaDB.m_records[i];
+        WorldMapAreaRec* zone = g_worldMapAreaDB.GetRecordByIndex(i);
 
         if (!zone || !zone->m_areaID) {
             continue;
@@ -276,7 +276,7 @@ void CGWorldMap::InitializeGame() {
         uint32_t orphanIndex = 0;
 
         for (int32_t i = 0; i < static_cast<int32_t>(numAreas); i++) {
-            WorldMapAreaRec* zone = i < 0 || i >= g_worldMapAreaDB.GetNumRecords() ? nullptr : &g_worldMapAreaDB.m_records[i];
+            WorldMapAreaRec* zone = g_worldMapAreaDB.GetRecordByIndex(i);
 
             if (!zone || !zone->m_areaID) {
                 continue;
@@ -369,7 +369,7 @@ bool CGWorldMap::TransformPosition(int32_t mapID, float x, float y, int32_t* new
     *dungeonMapID = 0;
 
     for (int32_t i = 0; i < g_worldMapTransformsDB.GetNumRecords(); i++) {
-        WorldMapTransformsRec* rec = i < 0 || i >= g_worldMapTransformsDB.GetNumRecords() ? nullptr : &g_worldMapTransformsDB.m_records[i];
+        WorldMapTransformsRec* rec = g_worldMapTransformsDB.GetRecordByIndex(i);
 
         if (!rec || rec->m_mapID != mapID || rec->m_regionMin[0] > x || rec->m_regionMax[0] < x || y < rec->m_regionMin[1] || y > rec->m_regionMax[1]) {
             continue;
@@ -405,7 +405,7 @@ int32_t CGWorldMap::GetDungeonMapFromChunk(int32_t mapID, int32_t wmoGroupID, fl
     }
 
     for (int32_t i = start; i < g_dungeonMapChunkDB.GetNumRecords(); i++) {
-        DungeonMapChunkRec* rec = i < 0 || i >= g_dungeonMapChunkDB.GetNumRecords() ? nullptr : &g_dungeonMapChunkDB.m_records[i];
+        DungeonMapChunkRec* rec = g_dungeonMapChunkDB.GetRecordByIndex(i);
 
         if (rec->m_mapID != mapID) {
             if (foundMap) {
@@ -438,7 +438,7 @@ int32_t CGWorldMap::GetDungeonMapFromChunk(int32_t mapID, int32_t wmoGroupID, fl
 // OFFSET: 0x00544090
 WorldMapContinentRec* CGWorldMap::GetContinentRec(int32_t mapID) {
     for (int32_t i = g_worldMapContinentDB.GetNumRecords() - 1; i >= 0; i--) {
-        WorldMapContinentRec* rec = i < 0 || i >= g_worldMapContinentDB.GetNumRecords() ? nullptr : &g_worldMapContinentDB.m_records[i];
+        WorldMapContinentRec* rec = g_worldMapContinentDB.GetRecordByIndex(i);
 
         if (rec->m_mapID == mapID) {
             return rec;
@@ -623,7 +623,7 @@ void CGWorldMap::SetMap(uint32_t continent, uint32_t zone, int32_t dungeonMap) {
     CGWorldMap::m_numLandmarks = 0;
 
     for (int32_t i = 0; i < g_areaPOIDB.GetNumRecords(); i++) {
-        AreaPOIRec* poi = i < 0 || i >= g_areaPOIDB.GetNumRecords() ? nullptr : &g_areaPOIDB.m_records[i];
+        AreaPOIRec* poi = g_areaPOIDB.GetRecordByIndex(i);
         float x = 0.0f;
         float y = 0.0f;
         CGWorldMap::GetPOIPosition(poi, &x, &y);
@@ -691,7 +691,7 @@ void CGWorldMap::SetMap(uint32_t continent, uint32_t zone, int32_t dungeonMap) {
         }
 
         for (int32_t i = 0; i < g_worldMapOverlayDB.GetNumRecords(); i++) {
-            WorldMapOverlayRec* overlay = i < 0 || i >= g_worldMapOverlayDB.GetNumRecords() ? nullptr : &g_worldMapOverlayDB.m_records[i];
+            WorldMapOverlayRec* overlay = g_worldMapOverlayDB.GetRecordByIndex(i);
 
             if (mapAreaID != overlay->m_mapAreaID) {
                 continue;
@@ -1005,7 +1005,7 @@ int32_t CGWorldMap::GetNumDungeonLevels() {
     }
 
     for (int32_t i = 0; i < g_dungeonMapDB.GetNumRecords(); i++) {
-        DungeonMapRec* rec = i < 0 || i >= g_dungeonMapDB.GetNumRecords() ? nullptr : &g_dungeonMapDB.m_records[i];
+        DungeonMapRec* rec = g_dungeonMapDB.GetRecordByIndex(i);
 
         if (rec->m_mapID != area->m_mapID) {
             continue;
@@ -1070,7 +1070,7 @@ int32_t CGWorldMap::GetCurrentMapHeight() {
         WorldMapContinentRec* continentRec = nullptr;
 
         for (int32_t i = 0; i < g_worldMapContinentDB.GetNumRecords(); i++) {
-            WorldMapContinentRec* rec = i < 0 || i >= g_worldMapContinentDB.GetNumRecords() ? nullptr : &g_worldMapContinentDB.m_records[i];
+            WorldMapContinentRec* rec = g_worldMapContinentDB.GetRecordByIndex(i);
 
             if (rec->m_mapID == area->m_mapID) {
                 continentRec = rec;
@@ -2037,7 +2037,7 @@ static int32_t Script_UpdateMapHighlight(lua_State* L) {
         size = static_cast<int32_t>(128.0 * height / width);
     } else {
         for (int32_t i = 0; i < g_worldMapContinentDB.GetNumRecords(); i++) {
-            WorldMapContinentRec* rec = i < 0 || i >= g_worldMapContinentDB.GetNumRecords() ? nullptr : &g_worldMapContinentDB.m_records[i];
+            WorldMapContinentRec* rec = g_worldMapContinentDB.GetRecordByIndex(i);
 
             if (rec->m_mapID == area->m_mapID) {
                 continentRec = rec;
@@ -2098,7 +2098,7 @@ static int32_t Script_UpdateMapHighlight(lua_State* L) {
         int32_t displayMapID = area->m_displayMapID;
 
         for (int32_t i = 0; i < g_worldMapAreaDB.GetNumRecords(); i++) {
-            WorldMapAreaRec* rec = i < 0 || i >= g_worldMapAreaDB.GetNumRecords() ? nullptr : &g_worldMapAreaDB.m_records[i];
+            WorldMapAreaRec* rec = g_worldMapAreaDB.GetRecordByIndex(i);
             int32_t recMapID = rec->m_displayMapID < 0 ? rec->m_mapID : rec->m_displayMapID;
 
             if (rec->m_areaID || recMapID != (displayMapID >= 0 ? displayMapID : area->m_mapID)) {

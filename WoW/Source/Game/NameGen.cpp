@@ -152,7 +152,7 @@ void CNameGen::LoadNames(int32_t raceID, int32_t sexID) {
     int32_t start;
 
     for (start = 0; start < g_nameGenDB.GetNumRecords(); start++) {
-        NameGenRec* rec = start >= 0 && start < g_nameGenDB.GetNumRecords() ? &g_nameGenDB.m_records[start] : nullptr;
+        NameGenRec* rec = g_nameGenDB.GetRecordByIndex(start);
 
         if (rec->m_raceID == raceID && rec->m_sex == sexID) {
             break;
@@ -166,7 +166,7 @@ void CNameGen::LoadNames(int32_t raceID, int32_t sexID) {
     int32_t end;
 
     for (end = start; end < g_nameGenDB.GetNumRecords(); end++) {
-        NameGenRec* rec = end >= 0 && end < g_nameGenDB.GetNumRecords() ? &g_nameGenDB.m_records[end] : nullptr;
+        NameGenRec* rec = g_nameGenDB.GetRecordByIndex(end);
 
         if (rec->m_raceID != raceID || rec->m_sex != sexID) {
             break;
@@ -178,7 +178,7 @@ void CNameGen::LoadNames(int32_t raceID, int32_t sexID) {
 
     for (int32_t i = 0; i < count; i++) {
         int32_t index = start + i;
-        NameGenRec* rec = index >= 0 && index < g_nameGenDB.GetNumRecords() ? &g_nameGenDB.m_records[index] : nullptr;
+        NameGenRec* rec = g_nameGenDB.GetRecordByIndex(index);
         this->m_names.m_data[i] = rec->m_name;
     }
 

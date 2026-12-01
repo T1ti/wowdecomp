@@ -121,7 +121,7 @@ int32_t QSortCategory(const void* a, const void* b) {
                 int32_t roleplaying2 = 0;
 
                 for (int32_t j = 0; j < g_cfg_ConfigsDB.GetNumRecords(); j++) {
-                    Cfg_ConfigsRec* config = j < 0 || j >= g_cfg_ConfigsDB.GetNumRecords() ? nullptr : &g_cfg_ConfigsDB.m_records[j];
+                    Cfg_ConfigsRec* config = g_cfg_ConfigsDB.GetRecordByIndex(j);
 
                     if (config->m_realmType == realm1->type) {
                         pvp1 = config->m_playerKillingAllowed != 0;
@@ -255,7 +255,7 @@ void CRealmList::SetPreferredInfo(int32_t index, int32_t pvp, int32_t roleplayin
         int32_t realmPvp = 0;
 
         for (int32_t j = 0; j < g_cfg_ConfigsDB.GetNumRecords(); j++) {
-            Cfg_ConfigsRec* config = j < 0 || j >= g_cfg_ConfigsDB.GetNumRecords() ? nullptr : &g_cfg_ConfigsDB.m_records[j];
+            Cfg_ConfigsRec* config = g_cfg_ConfigsDB.GetRecordByIndex(j);
 
             if (config->m_realmType == realm->type) {
                 realmPvp = config->m_playerKillingAllowed != 0;
@@ -289,7 +289,7 @@ void CRealmList::Initialize() {
 
     for (int32_t i = 0; i < static_cast<int32_t>(count); i++) {
         CRealmList::m_categories[i] = new (SMemAlloc(sizeof(RealmCategory), __FILE__, __LINE__, 0)) RealmCategory;
-        CRealmList::m_categories[i]->m_category = i >= 0 && i < g_cfg_CategoriesDB.GetNumRecords() ? &g_cfg_CategoriesDB.m_records[i] : nullptr;
+        CRealmList::m_categories[i]->m_category = g_cfg_CategoriesDB.GetRecordByIndex(i);
         CRealmList::m_categories[i]->m_numRealms = 0;
     }
 
@@ -547,7 +547,7 @@ static int32_t Script_GetRealmInfo(lua_State* L) {
     bool pvp = false;
 
     for (int32_t i = 0; i < g_cfg_ConfigsDB.GetNumRecords(); i++) {
-        Cfg_ConfigsRec* config = i < 0 || i >= g_cfg_ConfigsDB.GetNumRecords() ? nullptr : &g_cfg_ConfigsDB.m_records[i];
+        Cfg_ConfigsRec* config = g_cfg_ConfigsDB.GetRecordByIndex(i);
 
         if (config->m_realmType == realm->type) {
             roleplaying = config->m_roleplaying != 0;

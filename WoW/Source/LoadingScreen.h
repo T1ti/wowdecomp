@@ -87,7 +87,7 @@ void CLoadingScreenShipInfo<T>::Initialize(WowClientDB<T>* nodeDB, uint32_t path
     int32_t endNodeID = 0;
 
     for (int32_t i = 0; i < nodeDB->GetNumRecords(); i++) {
-        T* node = i >= 0 && i < nodeDB->GetNumRecords() ? &nodeDB->m_records[i] : nullptr;
+        T* node = nodeDB->GetRecordByIndex(i);
 
         if (!prev || prev->m_PathID != node->m_PathID) {
             if (prev && startNodeID > 0) {

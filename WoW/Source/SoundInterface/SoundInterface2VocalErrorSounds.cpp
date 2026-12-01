@@ -24,7 +24,7 @@ void SI2::InitVocalErrorSounds(int32_t race, uint32_t sex) {
     }
 
     for (int32_t i = 0; i < g_vocalUISoundsDB.GetNumRecords(); i++) {
-        VocalUISoundsRec* rec = (i < 0 || i >= g_vocalUISoundsDB.GetNumRecords()) ? nullptr : &g_vocalUISoundsDB.m_records[i];
+        VocalUISoundsRec* rec = g_vocalUISoundsDB.GetRecordByIndex(i);
 
         if (rec && rec->m_vocalUIEnum < NUM_VOCALUISOUNDS && rec->m_raceID == race) {
             s_vocalErrorSounds[rec->m_vocalUIEnum] = rec->m_NormalSoundID[sex];
