@@ -9,12 +9,12 @@ class SkillCostsDataRec;
 class SkillLineAbilityRec;
 class SkillRaceClassInfoRec;
 
-struct HASHKEY_SKILLLINE {
+struct HASHKEY_SKILLLINEREC {
     /* 0000 */ uint8_t m_race;
     /* 0001 */ uint8_t m_class;
     /* 0004 */ int32_t m_spellId;
 
-    bool operator==(const HASHKEY_SKILLLINE& key) const {
+    bool operator==(const HASHKEY_SKILLLINEREC& key) const {
         return this->m_race == key.m_race && this->m_class == key.m_class && this->m_spellId == key.m_spellId;
     }
 };
@@ -29,7 +29,7 @@ struct SKILLCOSTSINFO : public TSHashObject<SKILLCOSTSINFO, HASHKEY_NONE> {
     /* 001C */ int32_t m_count;
 };
 
-struct SKILLLINEREC : public TSHashObject<SKILLLINEREC, HASHKEY_SKILLLINE> {
+struct SKILLLINEREC : public TSHashObject<SKILLLINEREC, HASHKEY_SKILLLINEREC> {
     /* 001C */ const SkillLineAbilityRec* m_ability;
 };
 

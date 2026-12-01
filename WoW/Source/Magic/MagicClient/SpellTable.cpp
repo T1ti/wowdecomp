@@ -18,7 +18,7 @@ static TSHashTable<RACECLASSINFO, HASHKEY_NONE> s_raceClassInfo;
 // STATIC: 0x00D3F638
 static TSHashTable<SKILLCOSTSINFO, HASHKEY_NONE> s_skillCostsInfo;
 
-class SkillLineRecTable : public TSHashTable<SKILLLINEREC, HASHKEY_SKILLLINE> {
+class SkillLineRecTable : public TSHashTable<SKILLLINEREC, HASHKEY_SKILLLINEREC> {
     public:
     void InternalDelete(SKILLLINEREC* ptr) override;
     SKILLLINEREC* InternalNew(TSExplicitList<SKILLLINEREC>* listptr, size_t extrabytes, uint32_t flags) override;
@@ -143,7 +143,7 @@ static bool SpellTableAddSkillLineRec(int32_t race, int32_t classId, const Skill
         return false;
     }
 
-    HASHKEY_SKILLLINE key;
+    HASHKEY_SKILLLINEREC key;
     key.m_race = static_cast<uint8_t>(race);
     key.m_class = static_cast<uint8_t>(classId);
     key.m_spellId = ability->m_spell;
@@ -251,7 +251,7 @@ SkillLineAbilityRec* SpellTableLookupAbility(int32_t race, int32_t classId, int3
         SpellTableBuildSkillLineLinkInfo();
     }
 
-    HASHKEY_SKILLLINE key;
+    HASHKEY_SKILLLINEREC key;
     key.m_race = static_cast<uint8_t>(race);
     key.m_class = static_cast<uint8_t>(classId);
     key.m_spellId = spellID;
