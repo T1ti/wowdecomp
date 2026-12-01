@@ -50,7 +50,9 @@ class CMinigame_C : public MiniGameData {
     virtual int32_t PushStateToLua(lua_State* L) = 0;
 };
 
-class CMinigameTicTacToe_C : public CMinigame_C {
+// 12213 RTTI: CMinigameTicTacToe (shared rules, no data) is a second,
+// non-public base sharing offset 0.
+class CMinigameTicTacToe_C : public CMinigame_C, CMinigameTicTacToe {
     public:
     CMinigameTicTacToe_C(uint64_t guid);
     virtual void UpdateState(CDataStore* msg);
