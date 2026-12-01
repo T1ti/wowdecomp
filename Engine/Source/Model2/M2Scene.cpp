@@ -43,7 +43,14 @@ uint32_t CM2Scene::s_optFlags = 0xFFFFFFFF;
 static const float s_lightGridScale = 0.05f;
 
 // STATIC: 0x00D40DA0
+#ifdef WOWDECOMP_TOOL_FEATURES
+// Tool features: room for the editor's frames. A frame with more distinct doodad batches (model, batch, lighting)
+// than slots fills the table, and the batches that come after are split from their group: a model's batches can
+// then be drawn apart, an additive layer before the opaque batch it lies on, which covers it.
+static uint32_t s_doodadHash[4093];
+#else
 static uint32_t s_doodadHash[251];
+#endif
 
 // VERIFY: abe62346 auto
 // OFFSET: 0x0081C990
