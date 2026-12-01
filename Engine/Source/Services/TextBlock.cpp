@@ -16,7 +16,9 @@ class TEXTBLOCK : public CHandleObject {
     virtual ~TEXTBLOCK();
 };
 
-struct FONTHASHOBJ : public CHandleObject, public TSHashObject<FONTHASHOBJ, HASHKEY_STR> {
+// 12213 RTTI declares TSHashObject first; CHandleObject is still laid out at 0
+// as the polymorphic base.
+struct FONTHASHOBJ : public TSHashObject<FONTHASHOBJ, HASHKEY_STR>, public CHandleObject {
     /* 0020 */ CGxFont* font;
 
     FONTHASHOBJ();

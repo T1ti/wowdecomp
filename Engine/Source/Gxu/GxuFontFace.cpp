@@ -4,7 +4,9 @@
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
 #include "Engine/Source/Storm/H/storm.h"
 
-struct FACEDATA : public CHandleObject, public TSHashObject<FACEDATA, HASHKEY_STRI> {
+// 12213 RTTI declares TSHashObject first; CHandleObject is still laid out at 0
+// as the polymorphic base.
+struct FACEDATA : public TSHashObject<FACEDATA, HASHKEY_STRI>, public CHandleObject {
     /* 0020 */ void* m_data;
     /* 0024 */ FT_Face m_face;
     /* 0028 */ HOBJECT selfReference;
