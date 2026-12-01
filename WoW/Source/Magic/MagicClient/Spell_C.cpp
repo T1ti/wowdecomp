@@ -94,7 +94,7 @@
 #include "WoW/Source/WorldClient/FrameTime.h"
 #include "WoW/Source/DB/Rec/GameObjectDisplayInfoRec.h"
 #include "Engine/Source/Model2/M2Scene.h"
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/Object/GameObjectStats.h"
 #include "Engine/Source/Frame/CSimpleTop.h"
 #include "WoW/Source/DB/Rec/GlyphPropertiesRec.h"

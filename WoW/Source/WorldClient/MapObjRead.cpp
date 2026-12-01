@@ -3,14 +3,14 @@
 #include "Engine/Source/Tempest/C3Ray.h"
 #include "WoW/Common/AaBsp.h"
 #include "Engine/Source/Storm/H/storm.h"
-#include "Engine/Source/ShaderEffect/ShaderEffect.h"
+#include "Engine/Source/ShaderEffect/CShaderEffect.h"
 #include <cmath>
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/DayNight.h"
 #include "Engine/Source/Services/AsyncFile.h"
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
-#include "WoW/Source/WorldClient/Map.h"
-#include "WoW/Source/WorldClient/MapObj.h"
+#include "WoW/Source/WorldClient/CMap.h"
+#include "WoW/Source/WorldClient/CMapObj.h"
 #include "WoW/Source/WorldClient/MapObjGroup.h"
 
 // STATIC: 0x00ADFC4C

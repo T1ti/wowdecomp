@@ -2,13 +2,13 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/WorldClient/WorldConstants.h"
 #include "WoW/Source/WorldClient/BspQuery_SegmentLink.h"
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 #include "Engine/Source/Tempest/CFacet.h"
 #include <cfloat>
 #include <cstring>
 #include "Engine/Source/Gx/CGxBuf.h"
-#include "Engine/Source/ShaderEffect/ShaderEffect.h"
-#include "WoW/Source/WorldClient/MapObj.h"
+#include "Engine/Source/ShaderEffect/CShaderEffect.h"
+#include "WoW/Source/WorldClient/CMapObj.h"
 #include <cmath>
 #include <malloc.h>
 #include "Engine/Source/Tempest/C2iVector.h"

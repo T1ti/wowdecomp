@@ -150,7 +150,7 @@
 #include "WoW/Source/UIUtil/Cursor.h"
 #include "WoW/Source/UIUtil/SmartScreenRect.h"
 #include "WoW/Source/UIUtil/Tooltip.h"
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 
 // VERIFY: 9da62ce8 auto
 // OFFSET: 0x0074B810

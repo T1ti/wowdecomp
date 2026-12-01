@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include "Engine/Source/ShaderEffect/ShaderEffect.h"
+#include "Engine/Source/ShaderEffect/CShaderEffect.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/CGxDevice/CGxShader.h"
 #include "Engine/Source/Gx/CGxMatrixStack.h"

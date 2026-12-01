@@ -3,7 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
-#include "Engine/Source/Event/EvtContext.h"
+#include "Engine/Source/Event/EvtInt.h"
 
 struct EvtContext;
 

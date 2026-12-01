@@ -27,7 +27,7 @@
 #include "Engine/Source/Tempest/CMath.h"
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "WoW/Source/Object/ObjectClient/Movement_C.h"
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/DB/Rec/CreatureModelDataRec.h"
 #include "WoW/Source/DB/Rec/SpellVisualKitModelAttachRec.h"
 #include "WoW/Source/Ui/WorldFrame.h"

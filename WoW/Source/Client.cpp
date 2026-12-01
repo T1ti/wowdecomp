@@ -115,7 +115,7 @@
 #include "WoW/Source/UIUtil/SmartScreenRect.h"
 #include "WoW/Source/WorldClient/AreaList.h"
 #include "WoW/Source/WorldClient/FrameTime.h"
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/MapWeather.h"
 #include "WoW/Source/WorldClient/shadow.h"
 #include "WoW/Source/WorldClient/World.h"

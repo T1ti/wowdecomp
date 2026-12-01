@@ -32,7 +32,7 @@
 #include "WoW/Source/Ui/GameUI.h"
 #include "WoW/Source/Ui/Types.h"
 #include "WoW/Source/WorldClient/AreaList.h"
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/World.h"
 
 // STATIC: 0x009F2010

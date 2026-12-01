@@ -8,9 +8,9 @@
 #include "Engine/Source/ConsoleBase/IConsole.h"
 #include "Engine/Source/Os/OsFile.h"
 #include "Engine/Source/Services/AsyncFile.h"
-#include "WoW/Source/WorldClient/Map.h"
-#include "WoW/Source/WorldClient/MapArea.h"
-#include "WoW/Source/WorldClient/MapChunk.h"
+#include "WoW/Source/WorldClient/CMap.h"
+#include "WoW/Source/WorldClient/CMapArea.h"
+#include "WoW/Source/WorldClient/CMapChunk.h"
 #include "WoW/Source/WorldClient/Types.h"
 
 // See WowEditAdtFile.h.

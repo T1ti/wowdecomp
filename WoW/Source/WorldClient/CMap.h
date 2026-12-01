@@ -1,5 +1,5 @@
-#ifndef WOW_SOURCE_WORLDCLIENT_MAP_H
-#define WOW_SOURCE_WORLDCLIENT_MAP_H
+#ifndef WOW_SOURCE_WORLDCLIENT_CMAP_H
+#define WOW_SOURCE_WORLDCLIENT_CMAP_H
 
 #include <cstddef>
 #include <cstdint>

@@ -1,4 +1,4 @@
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 #include "Engine/Source/Base/Status.h"
 #include "Engine/Source/Gx/CGxTexFlags.h"
 #include "Engine/Source/Services/SysMessage.h"

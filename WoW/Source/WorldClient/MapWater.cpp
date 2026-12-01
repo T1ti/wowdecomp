@@ -25,7 +25,7 @@
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "WoW/Source/Game/GameClient/ProjectTex.h"
 #include "WoW/Source/WorldClient/WorldParam.h"
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/LiquidSystem/Liquid.h"
 #include "Engine/Source/Gx/CGxDevice/CGxShader.h"
 #include "Engine/Source/Storm/H/stpl.h"
@@ -36,8 +36,8 @@
 #include "Engine/Source/Tempest/CFacet.h"
 #include <cfloat>
 #include <cstring>
-#include "Engine/Source/ShaderEffect/ShaderEffect.h"
-#include "WoW/Source/WorldClient/MapObj.h"
+#include "Engine/Source/ShaderEffect/CShaderEffect.h"
+#include "WoW/Source/WorldClient/CMapObj.h"
 #include <malloc.h>
 #include "Engine/Source/Tempest/C2iVector.h"
 #include "Engine/Source/Tempest/C3Ray.h"
@@ -47,7 +47,7 @@
 #include "Engine/Source/Gx/CGxPool.h"
 #include "WoW/Source/WorldClient/MapObjDef.h"
 #include "Engine/Source/Services/AsyncFile.h"
-#include "Map.h"
+#include "CMap.h"
 #include "WoW/Source/Object/ObjectClient/Types.h"
 #include "WoW/Source/WorldClient/WorldLightingConstants.h"
 #include "Engine/Source/ShaderEffect/ShadowCache.h"
@@ -94,9 +94,9 @@ static const float MD_RIVER_DEPTH_SCALE = 0.11111111f;
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
 #include "WoW/Source/WorldClient/DetailDoodad.h"
 #include "WoW/Source/WorldClient/FVBBList.h"
-#include "WoW/Source/WorldClient/MapArea.h"
+#include "WoW/Source/WorldClient/CMapArea.h"
 #include "WoW/Source/WorldClient/MapBaseObj.h"
-#include "WoW/Source/WorldClient/MapChunk.h"
+#include "WoW/Source/WorldClient/CMapChunk.h"
 #include "WoW/Source/WorldClient/MapChunkLiquid.h"
 #include "WoW/Source/WorldClient/MapDoodadDef.h"
 #include "WoW/Source/WorldClient/MapEntity.h"
@@ -112,8 +112,8 @@ static const float MD_RIVER_DEPTH_SCALE = 0.11111111f;
 #include "WoW/Source/WorldClient/WorldView.h"
 #include "WoW/Source/DB/Rec/GroundEffectTextureRec.h"
 #include "WoW/Source/DB/Rec/TerrainTypeRec.h"
-#include "MapArea.h"
-#include "MapObj.h"
+#include "CMapArea.h"
+#include "CMapObj.h"
 #include <cstdlib>
 #include <new>
 #include "WoW/Source/WorldClient/PolyClipper.h"

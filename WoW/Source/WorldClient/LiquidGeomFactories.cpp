@@ -7,7 +7,7 @@
 #include "WoW/Source/WorldClient/CChunkLiquid.h"
 #include "WoW/Source/LiquidSystem/Liquid.h"
 #include "WoW/Source/WorldClient/MapChunkLiquid.h"
-#include "WoW/Source/WorldClient/MapObj.h"
+#include "WoW/Source/WorldClient/CMapObj.h"
 #include "WoW/Source/WorldClient/MapObjGroup.h"
 
 namespace Liquid {

@@ -1,4 +1,4 @@
-#include "MapArea.h"
+#include "CMapArea.h"
 #include "WoW/Source/WorldClient/WorldConstants.h"
 #include <cstring>
 #include "Engine/Source/Services/AsyncFile.h"
@@ -8,8 +8,8 @@
 #include "Engine/Source/Services/Texture.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "WoW/Source/WorldClient/CMapBaseObjLink.h"
-#include "WoW/Source/WorldClient/Map.h"
-#include "WoW/Source/WorldClient/MapChunk.h"
+#include "WoW/Source/WorldClient/CMap.h"
+#include "WoW/Source/WorldClient/CMapChunk.h"
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/World.h"

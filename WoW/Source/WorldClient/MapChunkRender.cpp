@@ -14,14 +14,14 @@
 #include "Engine/Source/Model2/M2Light.h"
 #include "Engine/Source/Model2/M2Scene.h"
 #include "Engine/Source/Gx/CGxDevice/CGxShader.h"
-#include "Engine/Source/ShaderEffect/ShaderEffect.h"
+#include "Engine/Source/ShaderEffect/CShaderEffect.h"
 #include "Engine/Source/ShaderEffect/ShadowCache.h"
 #include "Engine/Source/Tempest/C33Matrix.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
-#include "WoW/Source/WorldClient/Map.h"
-#include "WoW/Source/WorldClient/MapArea.h"
-#include "WoW/Source/WorldClient/MapChunk.h"
+#include "WoW/Source/WorldClient/CMap.h"
+#include "WoW/Source/WorldClient/CMapArea.h"
+#include "WoW/Source/WorldClient/CMapChunk.h"
 #include "WoW/Source/WorldClient/MapLight.h"
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/World.h"
@@ -53,7 +53,7 @@ static const uint32_t s_bitShift[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
 #else
 #include <alloca.h>
 #endif
-#include "MapChunk.h"
+#include "CMapChunk.h"
 #include "WoW/Source/WorldClient/DetailDoodad.h"
 #include "WoW/Source/WorldClient/CDetailDoodadData.h"
 #include "Engine/Source/Tempest/CRandom.h"

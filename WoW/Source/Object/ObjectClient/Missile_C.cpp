@@ -35,7 +35,7 @@
 #include "Engine/Source/Services/ParticleSystem2.h"
 #include "WoW/Source/Object/ObjectClient/Effect_C.h"
 #include "WoW/Source/Ui/WorldFrame.h"
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/DB/Rec/SpellMissileMotionRec.h"
 
 static const float MISSILE_HEIGHT_SCAN_RANGE = 20.0f;

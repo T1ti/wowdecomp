@@ -9,7 +9,7 @@
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/CMath.h"
 #include "WoW/Source/Net/Types.h"
-#include "WoW/Source/Object/CMovementGlobals.h"
+#include "WoW/Source/Object/MovementGlobals.h"
 #include "WoW/Source/Object/CMovementStatus.h"
 #include "WoW/Source/Object/CMoveSpline.h"
 #include "WoW/Source/Object/ObjectClient/Movement_C.h"

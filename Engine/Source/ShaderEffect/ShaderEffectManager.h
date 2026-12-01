@@ -3,7 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
-#include "Engine/Source/ShaderEffect/ShaderEffect.h"
+#include "Engine/Source/ShaderEffect/CShaderEffect.h"
 #include "Engine/Source/ShaderEffect/ShaderEffectParser.h"
 #include "Engine/Source/Storm/H/stpl.h"
 

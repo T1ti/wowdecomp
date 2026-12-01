@@ -21,9 +21,9 @@
 #include "WoW/Source/DB/Rec/TaxiPathNodeRec.h"
 #include "WoW/Source/DB/Rec/TaxiNodesRec.h"
 #include "Engine/Source/Tempest/C3Spline_CatmullRom.h"
-#include "WoW/Source/WorldClient/Map.h"
-#include "WoW/Source/WorldClient/MapArea.h"
-#include "WoW/Source/WorldClient/MapChunk.h"
+#include "WoW/Source/WorldClient/CMap.h"
+#include "WoW/Source/WorldClient/CMapArea.h"
+#include "WoW/Source/WorldClient/CMapChunk.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WorldClient/WorldConstants.h"
 

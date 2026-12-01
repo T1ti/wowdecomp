@@ -3,7 +3,7 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/C4Quaternion.h"
-#include "WoW/Source/Object/CMovementGlobals.h"
+#include "WoW/Source/Object/MovementGlobals.h"
 #include "WoW/Source/Object/CMoveSpline.h"
 #include "WoW/Source/Object/Movement.h"
 #include "WoW/Source/Object/ObjectClient/GameObject_C.h"

@@ -1,4 +1,4 @@
-#include "CMovementGlobals.h"
+#include "MovementGlobals.h"
 #include "WoW/Source/Object/Movement.h"
 
 // VERIFY: 9f9d453f manual

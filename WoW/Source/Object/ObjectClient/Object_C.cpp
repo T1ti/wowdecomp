@@ -32,7 +32,7 @@
 #include "Engine/Source/Model2/M2Data.h"
 #include "Engine/Source/Model2/M2Shared.h"
 #include "Engine/Source/Tempest/CAaSphere.h"
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/Object/ObjectClient/Corpse_C.h"
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"
 #include "Engine/Source/Services/SysMessage.h"

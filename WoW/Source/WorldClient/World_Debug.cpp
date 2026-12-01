@@ -7,8 +7,8 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "WoW/Source/Ui/GameUI.h"
-#include "WoW/Source/WorldClient/Map.h"
-#include "WoW/Source/WorldClient/MapObj.h"
+#include "WoW/Source/WorldClient/CMap.h"
+#include "WoW/Source/WorldClient/CMapObj.h"
 #include "WoW/Source/WorldClient/Types.h"
 
 #ifdef WOWDECOMP_DEBUG_FEATURES

@@ -33,7 +33,7 @@
 #include "WoW/Source/Object/ObjectClient/GameObject_C.h"
 #include "WoW/Source/Object/ObjectClient/ObjectEffect.h"
 #include "WoW/Source/UIUtil/InputControl.h"
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/MapWeather.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/AccountData.h"
 

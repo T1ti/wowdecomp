@@ -1,4 +1,4 @@
-#include "WoW/Source/WorldClient/MapObj.h"
+#include "WoW/Source/WorldClient/CMapObj.h"
 #include <cfloat>
 #include <cstdlib>
 #include "WoW/Source/WorldClient/PolyClipper.h"
@@ -14,7 +14,7 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Tempest/CMath.h"
 #include "WoW/Source/DB/Rec/WMOAreaTableRec.h"
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/MapObjGroup.h"
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
 #include "WoW/Source/WorldClient/World.h"

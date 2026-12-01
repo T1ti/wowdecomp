@@ -1,5 +1,5 @@
-#ifndef ENGINE_SOURCE_EVENT_EVTCONTEXT_H
-#define ENGINE_SOURCE_EVENT_EVTCONTEXT_H
+#ifndef ENGINE_SOURCE_EVENT_EVTINT_H
+#define ENGINE_SOURCE_EVENT_EVTINT_H
 
 #include <cstddef>
 #include <cstdint>

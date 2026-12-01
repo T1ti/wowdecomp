@@ -8,7 +8,7 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
-#include "WoW/Source/WorldClient/MapChunk.h"
+#include "WoW/Source/WorldClient/CMapChunk.h"
 #include "WoW/Source/WorldClient/WorldConstants.h"
 #include "WowEdit/Source/App/WowEditPick.h"
 #include "WowEdit/Source/App/WowEditWorldView.h"

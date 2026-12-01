@@ -21,7 +21,7 @@
 #include "WoW/Source/DB/Rec/VehicleRec.h"
 #include "WoW/Source/Net/Types.h"
 #include "WoW/Source/Object/CClientMoveUpdate.h"
-#include "WoW/Source/Object/CMovementGlobals.h"
+#include "WoW/Source/Object/MovementGlobals.h"
 #include "WoW/Source/Object/CMovementStatus.h"
 #include "WoW/Source/Object/CMoveSpline.h"
 #include "WoW/Source/Object/ObjectClient/GameObject_C.h"

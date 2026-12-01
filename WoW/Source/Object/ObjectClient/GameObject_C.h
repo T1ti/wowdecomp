@@ -17,7 +17,7 @@
 #include "WoW/Source/Object/ObjectClient/Types.h"
 #include "WoW/Source/Object/Passenger.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 
 static const float MAX_SHOP_DISTANCE = 5.5555553f;
 static const float MAX_BIND_DISTANCE = 10.0f;

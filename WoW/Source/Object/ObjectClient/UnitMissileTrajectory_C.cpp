@@ -18,7 +18,7 @@
 #include "WoW/Source/Object/ObjectClient/Vehicle_C.h"
 #include "WoW/Source/UIUtil/InputControl.h"
 #include "WoW/Source/Ui/ActionBarFrame.h"
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 #include "Engine/Source/Tempest/CMath.h"
 #include "Engine/Source/Tempest/CAaSphere.h"
 #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"

@@ -6,9 +6,9 @@
 #include "Engine/Source/Model2/M2Scene.h"
 #include "Engine/Source/Services/Camera.h"
 #include "Engine/Source/Tempest/C2Vector.h"
-#include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/MapBaseObj.h"
-#include "WoW/Source/WorldClient/MapChunk.h"
+#include "WoW/Source/WorldClient/CMapChunk.h"
 #include "WoW/Source/WorldClient/MapObjDef.h"
 
 // See WowEditPick.h.
