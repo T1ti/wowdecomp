@@ -9,20 +9,19 @@
 #include "Engine/Source/Tempest/C2Vector.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CRect.h"
+#include "WoW/Source/Ui/QuestLog.h"
 
 class CRenderBatch;
 class CStatus;
 class CTexture;
 class XMLNode;
-struct QuestPOIBlob;
 struct QuestPOIInfo;
-struct QuestPOIPoint;
 struct lua_State;
 
 class CGQuestPOIFrame : public CSimpleFrame {
     public:
     struct QuestPOIRenderData {
-        /* 0000 */ QuestPOIBlob* m_blob;
+        /* 0000 */ CGQuestLog::QUESTPOIBLOB* m_blob;
         /* 0004 */ TSGrowableArray<C3Vector> m_fillVerts;
         /* 0014 */ TSGrowableArray<C2Vector> m_fillTexCoords;
         /* 0024 */ TSGrowableArray<uint16_t> m_fillIndices;
@@ -82,8 +81,8 @@ class CGQuestPOIFrame : public CSimpleFrame {
     void Render();
     void UpdateMouseOverPOI(float x, float y);
     void MergeBlobs(uint32_t index);
-    void BuildBlobOutline(QuestPOIBlob* blob, TSGrowableArray<QuestPOIPoint>* points);
-    void BuildBlobRenderData(QuestPOIRenderData* data, QuestPOIBlob* blob);
+    void BuildBlobOutline(CGQuestLog::QUESTPOIBLOB* blob, TSGrowableArray<CGQuestLog::QUESTPOI>* points);
+    void BuildBlobRenderData(QuestPOIRenderData* data, CGQuestLog::QUESTPOIBLOB* blob);
     void RemoveQuest(int32_t questId);
     bool BuildRenderData(uint32_t index);
     void AddQuest(QuestPOIInfo* info);

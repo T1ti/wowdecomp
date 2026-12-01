@@ -16,13 +16,6 @@ class CM2Model;
 class CMapChunk;
 class CMapObjDefGroup;
 
-class CBarrier_Contact {
-    public:
-    /* 0000 */ C3Vector m_point;
-    /* 000C */ float m_strength;
-    /* 0010 */ C4Plane m_plane;
-};
-
 struct CGxVertexPCT0T1 {
     public:
     /* 0000 */ C3Vector m_pos;
@@ -37,6 +30,12 @@ struct CGxVertexPCT0T1 {
 
 class CBarrier {
     public:
+    struct SContact {
+        /* 0000 */ C3Vector m_point;
+        /* 000C */ float m_strength;
+        /* 0010 */ C4Plane m_plane;
+    };
+
     static void SetViewerPos(const C3Vector& position);
     static CM2Model* s_sparkles[4];
     static CTexture* s_mask;
@@ -47,7 +46,7 @@ class CBarrier {
 
     /* 0000 */ int32_t m_mode;
     /* 0004 */ TSGrowableArray<CGxVertexPCT0T1> m_verts;
-    /* 0014 */ TSGrowableArray<CBarrier_Contact> m_contacts;
+    /* 0014 */ TSGrowableArray<SContact> m_contacts;
     /* 0024 */ TSGrowableArray<CMapChunk*> m_chunks;
     /* 0034 */ TSGrowableArray<CMapObjDefGroup*> m_groups;
     /* 0044 */ C3Vector m_viewerPos;

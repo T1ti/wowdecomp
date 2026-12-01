@@ -933,7 +933,7 @@ void CBarrier::AddBarrierConvexPoly(C3Vector* verts, uint32_t count, float radiu
         points = s_polyPoints;
     }
 
-    CBarrier_Contact contact;
+    CBarrier::SContact contact;
     contact.m_plane.n = C3Vector(0.0f, 0.0f, 1.0f);
     contact.m_plane.d = 0.0f;
     contact.m_plane.From3Pos(points[0], points[1], points[2]);
@@ -3854,7 +3854,7 @@ void CBarrier::Render(const C3Vector& viewerPos, float elapsedSec) {
             continue;
         }
 
-        CBarrier_Contact& contact = this->m_contacts.m_data[i];
+        CBarrier::SContact& contact = this->m_contacts.m_data[i];
         const C3Vector& normal = contact.m_plane.n;
         C3Vector right;
         right.x = normal.y - normal.z * 0.0f;

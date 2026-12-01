@@ -39,7 +39,7 @@ int32_t CGWorldStateInfo::m_mapID;
 TSHashTable<WORLDSTATE, HASHKEY_NONE> CGWorldStateInfo::m_worldStates;
 
 // STATIC: 0x00BE8F80
-TSGrowableArray<WorldStateUIEntry> CGWorldStateInfo::m_worldStateUI;
+TSGrowableArray<CGWorldStateInfo::WorldStateUIData> CGWorldStateInfo::m_worldStateUI;
 
 // VERIFY: 50fb45a8 auto
 // OFFSET: 0x00548570
@@ -169,7 +169,7 @@ void CGWorldStateInfo::ResetWorldStateUI() {
             continue;
         }
 
-        WorldStateUIEntry* entry = CGWorldStateInfo::m_worldStateUI.New();
+        CGWorldStateInfo::WorldStateUIData* entry = CGWorldStateInfo::m_worldStateUI.New();
         entry->m_id = rec->m_id;
         entry->m_state = rec->m_type;
     }

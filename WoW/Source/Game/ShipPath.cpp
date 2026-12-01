@@ -217,7 +217,7 @@ uint32_t ShipPath::LegTimeAccel(float distance) {
 void ShipPath::AddLeg(ShipPathArray<C3Vector>& pathPoints, const ShipPathArray<ShipPathPause>& pauses, const ShipPathArray<ShipPathEvent>& events, int32_t leg) {
     STORM_ASSERT(pathPoints.Count() > 0);
 
-    ShipPathLeg* pathLeg = &this->m_leg.m_data[leg];
+    ShipPath::Leg* pathLeg = &this->m_leg.m_data[leg];
     pathLeg->m_spline.SetPoints(pathPoints.m_data, pathPoints.m_count);
     pathLeg = &this->m_leg.m_data[leg];
     pathLeg->m_segments.SetCount(pauses.m_count + 1);
@@ -298,7 +298,7 @@ void ShipPath::AddLeg(ShipPathArray<C3Vector>& pathPoints, const ShipPathArray<S
 
         this->m_leg.m_data[leg].m_splineTime += segmentTime;
         prevDistance = pauseDistance;
-        ShipPathSegment* segment = &this->m_leg.m_data[leg].m_segments.m_data[i];
+        ShipPath::Segment* segment = &this->m_leg.m_data[leg].m_segments.m_data[i];
         segment->m_time = accumDelay + this->m_leg.m_data[leg].m_splineTime;
         segment->m_distance = pauseDistance;
         segment->m_delay = pauses.m_data[i].m_delay;
@@ -352,7 +352,7 @@ void ShipPath::AddLeg(ShipPathArray<C3Vector>& pathPoints, const ShipPathArray<S
 
     pathLeg = &this->m_leg.m_data[leg];
     pathLeg->m_splineTime += lastTime;
-    ShipPathSegment* last = &pathLeg->m_segments.m_data[i];
+    ShipPath::Segment* last = &pathLeg->m_segments.m_data[i];
     last->m_time = accumDelay + pathLeg->m_splineTime;
     last->m_distance = length;
     last->m_delay = 0;
@@ -552,7 +552,7 @@ void ShipPath::ComputeRollAndPitch(float speed, float facing, float distance, ui
                 ahead = 0.0f;
             }
 
-            ShipPathLeg* pathLeg = &this->m_leg.m_data[leg];
+            ShipPath::Leg* pathLeg = &this->m_leg.m_data[leg];
             float u = ahead / pathLeg->m_spline.cachedLength;
 
             if (u < 0.0f) {
@@ -622,13 +622,13 @@ void ShipPath::GetPosition(uint32_t time, uint32_t elapsed, int32_t* mapId, uint
     }
 
     float prevDistance = 0.0f;
-    ShipPathLeg* pathLeg = &this->m_leg.m_data[*leg];
+    ShipPath::Leg* pathLeg = &this->m_leg.m_data[*leg];
     uint32_t startTime = pathLeg->m_startTime;
     uint32_t seg = 0;
     float distance;
 
     if (pathLeg->m_segments.m_count != 1) {
-        ShipPathSegment* segments = pathLeg->m_segments.m_data;
+        ShipPath::Segment* segments = pathLeg->m_segments.m_data;
 
         while (pathTime >= segments[seg].m_time) {
             if (pathTime - segments[seg].m_time < segments[seg].m_delay) {
@@ -730,14 +730,14 @@ void ShipPath::SetTimeOffsetToPoint(uint32_t time, uint32_t point) {
 // OFFSET: 0x007F7D30
 void ShipPath::FindLegAndSegment(uint32_t pathTime, uint32_t* leg, uint32_t* segment) {
     for (uint32_t i = 0; i < this->m_leg.m_count; i++) {
-        ShipPathLeg& current = this->m_leg.m_data[i];
+        ShipPath::Leg& current = this->m_leg.m_data[i];
 
         if (pathTime >= current.m_endTime) {
             continue;
         }
 
         for (uint32_t j = 0; j < current.m_segments.m_count - 1; j++) {
-            ShipPathSegment& entry = current.m_segments.m_data[j];
+            ShipPath::Segment& entry = current.m_segments.m_data[j];
 
             if (pathTime < entry.m_time + entry.m_delay) {
                 *leg = i;
@@ -765,7 +765,7 @@ void ShipPath::WaitAtNextPausePoint(uint32_t time, bool pause) {
     uint32_t leg;
     uint32_t segment;
     this->FindLegAndSegment(pathTime % total, &leg, &segment);
-    ShipPathSegment& entry = this->m_leg.m_data[leg].m_segments.m_data[segment];
+    ShipPath::Segment& entry = this->m_leg.m_data[leg].m_segments.m_data[segment];
 
     if (pause) {
         this->m_waitTime = (entry.m_time + entry.m_delay) % total;
@@ -790,7 +790,7 @@ void ShipPath::WaitAtCurrentLocation(uint32_t time) {
     uint32_t leg;
     uint32_t segment;
     this->FindLegAndSegment((total + this->m_timeOffset + time - 1) % total, &leg, &segment);
-    ShipPathSegment& entry = this->m_leg.m_data[leg].m_segments.m_data[segment];
+    ShipPath::Segment& entry = this->m_leg.m_data[leg].m_segments.m_data[segment];
     this->m_waiting = 1;
     this->m_waitReached = 1;
     this->unused_003E = 0;

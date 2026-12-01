@@ -366,7 +366,7 @@ static bool __stdcall IntersectLines(const C3Vector& a0, const C3Vector& a1, con
 
 // VERIFY: cdc6318a manual
 // OFFSET: 0x0058ED80
-void CGQuestPOIFrame::BuildBlobOutline(QuestPOIBlob* blob, TSGrowableArray<QuestPOIPoint>* points) {
+void CGQuestPOIFrame::BuildBlobOutline(CGQuestLog::QUESTPOIBLOB* blob, TSGrowableArray<CGQuestLog::QUESTPOI>* points) {
     if (!this->m_smoothing) {
         points->SetCount(blob->m_points.Count());
 
@@ -397,7 +397,7 @@ void CGQuestPOIFrame::BuildBlobOutline(QuestPOIBlob* blob, TSGrowableArray<Quest
         spline.Pos(t, position, C3Spline::EVAL_ARCLENGTH);
         int32_t x = static_cast<int32_t>(position.x);
         int32_t y = static_cast<int32_t>(position.y);
-        QuestPOIPoint* point = points->New();
+        CGQuestLog::QUESTPOI* point = points->New();
 
         if (point) {
             point->m_position.x = x;
@@ -410,7 +410,7 @@ void CGQuestPOIFrame::BuildBlobOutline(QuestPOIBlob* blob, TSGrowableArray<Quest
 
 // VERIFY: 41e3f515 manual
 // OFFSET: 0x0058F1A0
-void CGQuestPOIFrame::BuildBlobRenderData(QuestPOIRenderData* data, QuestPOIBlob* blob) {
+void CGQuestPOIFrame::BuildBlobRenderData(QuestPOIRenderData* data, CGQuestLog::QUESTPOIBLOB* blob) {
     if (!blob) {
         if (data) {
             data->m_blob = nullptr;
@@ -428,7 +428,7 @@ void CGQuestPOIFrame::BuildBlobRenderData(QuestPOIRenderData* data, QuestPOIBlob
         return;
     }
 
-    TSGrowableArray<QuestPOIPoint> points;
+    TSGrowableArray<CGQuestLog::QUESTPOI> points;
     this->BuildBlobOutline(blob, &points);
     uint32_t count = points.Count();
     data->m_fillVerts.SetCount(count + 1);

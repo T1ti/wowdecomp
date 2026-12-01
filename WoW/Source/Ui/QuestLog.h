@@ -24,46 +24,13 @@ class CDataStore;
 struct lua_State;
 
 class QuestLogLeaderBoardParams;
+struct QuestPOIInfo;
 
 struct QuestLogEntry {
     /* 0000 */ int32_t m_questId;
     /* 0004 */ int32_t m_logSlot;
     /* 0008 */ BOOL m_isHeader;
     /* 000C */ int32_t m_expired;
-};
-
-struct QuestPOIPoint {
-    /* 0000 */ C2iVector m_position; // Signed POI XY used for map projection.
-};
-
-struct QuestPOIBlob {
-    enum FLAGS : int32_t {
-        F_WORLD_MAP_AREA_ONLY = 0x4, // Shown on the zone map only when it is m_worldMapAreaId.
-    };
-
-    /* 0000 */ TSGrowableArray<QuestPOIPoint> m_points;
-    /* 0010 */ int32_t m_centerX;
-    /* 0014 */ int32_t m_centerY;
-    /* 0018 */ int32_t m_blobId;
-    /* 001C */ int32_t m_objectiveIndex;
-    /* 0020 */ int32_t m_mapId;
-    /* 0024 */ int32_t m_worldMapAreaId;
-    /* 0028 */ int32_t m_floor;
-    /* 002C */ int32_t m_flags; // FLAGS, from the POI query response
-    /* 0030 */ int32_t m_priority;
-};
-
-struct QuestPOIInfo {
-    /* 0000 */ int32_t m_questId;
-    /* 0004 */ TSGrowableArray<QuestPOIBlob> m_blobs;
-    /* 0014 */ int32_t m_iconMapId;
-    /* 0018 */ int32_t m_iconObjectiveIndex;
-    /* 001C */ uint32_t m_iconMapFloor;
-    /* 0020 */ int32_t m_iconX;
-    /* 0024 */ int32_t m_iconY;
-    /* 0028 */ uint8_t m_visible;
-    /* 0029 */ uint8_t unused_0029;
-    /* 002C */ uint32_t m_objectiveMask;
 };
 
 struct QuestWatch {
@@ -89,6 +56,28 @@ int32_t CountQuestItemDropsNeeded(int32_t questId, void (*callback)(int32_t id, 
 
 class CGQuestLog {
     public:
+    // 3.3.5 typeid names: CGQuestLog::QUESTPOI and CGQuestLog::QUESTPOIBLOB.
+    struct QUESTPOI {
+        /* 0000 */ C2iVector m_position; // Signed POI XY used for map projection.
+    };
+
+    struct QUESTPOIBLOB {
+        enum FLAGS : int32_t {
+            F_WORLD_MAP_AREA_ONLY = 0x4, // Shown on the zone map only when it is m_worldMapAreaId.
+        };
+
+        /* 0000 */ TSGrowableArray<QUESTPOI> m_points;
+        /* 0010 */ int32_t m_centerX;
+        /* 0014 */ int32_t m_centerY;
+        /* 0018 */ int32_t m_blobId;
+        /* 001C */ int32_t m_objectiveIndex;
+        /* 0020 */ int32_t m_mapId;
+        /* 0024 */ int32_t m_worldMapAreaId;
+        /* 0028 */ int32_t m_floor;
+        /* 002C */ int32_t m_flags; // FLAGS, from the POI query response
+        /* 0030 */ int32_t m_priority;
+    };
+
     enum TRACKER_SORT_MODE : int32_t {
         DISABLED = 0,
         DISTANCE = 1,
@@ -165,6 +154,19 @@ class CGQuestLog {
     static void UpdateWatchTimers();
     static void UpdateQuestItem(int32_t itemId);
     static void HandlePOIQueryResponse(CDataStore* msg);
+};
+
+struct QuestPOIInfo {
+    /* 0000 */ int32_t m_questId;
+    /* 0004 */ TSGrowableArray<CGQuestLog::QUESTPOIBLOB> m_blobs;
+    /* 0014 */ int32_t m_iconMapId;
+    /* 0018 */ int32_t m_iconObjectiveIndex;
+    /* 001C */ uint32_t m_iconMapFloor;
+    /* 0020 */ int32_t m_iconX;
+    /* 0024 */ int32_t m_iconY;
+    /* 0028 */ uint8_t m_visible;
+    /* 0029 */ uint8_t unused_0029;
+    /* 002C */ uint32_t m_objectiveMask;
 };
 
 void QuestLogRegisterScriptFunctions();

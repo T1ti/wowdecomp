@@ -1854,7 +1854,7 @@ void CGQuestLog::HandlePOIQueryResponse(CDataStore* msg) {
             }
 
             msg->Get(numPoints);
-            QuestPOIBlob* blob = poi ? &poi->m_blobs.m_data[j] : nullptr;
+            CGQuestLog::QUESTPOIBLOB* blob = poi ? &poi->m_blobs.m_data[j] : nullptr;
 
             if (blob) {
                 blob->m_points.SetCount(numPoints);
@@ -2076,7 +2076,7 @@ int32_t CGQuestLog::UpdateAllQuestPOI() {
         poi.m_visible = 0;
 
         for (int32_t j = 0; j < static_cast<int32_t>(poi.m_blobs.Count()); j++) {
-            QuestPOIBlob& blob = poi.m_blobs.m_data[j];
+            CGQuestLog::QUESTPOIBLOB& blob = poi.m_blobs.m_data[j];
 
             if (poi.m_objectiveMask == 0xFFFFFFFF) {
                 if (blob.m_objectiveIndex != -1) {
@@ -2091,7 +2091,7 @@ int32_t CGQuestLog::UpdateAllQuestPOI() {
             if (dungeonMap) {
                 onMap = CGQuestLog::IsPOIVisibleOnDungeonMap(&blob.m_centerX, blob.m_mapId, blob.m_floor, dungeonMap->m_id);
             } else {
-                if (!area || ((blob.m_flags & QuestPOIBlob::F_WORLD_MAP_AREA_ONLY) && blob.m_worldMapAreaId != area->m_ID)) {
+                if (!area || ((blob.m_flags & CGQuestLog::QUESTPOIBLOB::F_WORLD_MAP_AREA_ONLY) && blob.m_worldMapAreaId != area->m_ID)) {
                     continue;
                 }
 
@@ -2279,7 +2279,7 @@ void CGQuestLog::UpdatePOIIcons() {
         int32_t bestPriority = 10;
 
         for (int32_t j = 0; j < static_cast<int32_t>(poi->m_blobs.Count()); j++) {
-            QuestPOIBlob* blob = &poi->m_blobs.m_data[j];
+            CGQuestLog::QUESTPOIBLOB* blob = &poi->m_blobs.m_data[j];
             int32_t floor = blob->m_objectiveIndex;
 
             if (!((floor == -1 && poi->m_objectiveMask == 0xFFFFFFFF) || (poi->m_objectiveMask != 0xFFFFFFFF && ((1 << floor) & poi->m_objectiveMask)))) {
@@ -2291,7 +2291,7 @@ void CGQuestLog::UpdatePOIIcons() {
             if (dungeonMap) {
                 visible = CGQuestLog::IsPOIVisibleOnDungeonMap(&blob->m_centerX, blob->m_mapId, blob->m_floor, dungeonMap->m_id);
             } else {
-                if (!area || ((blob->m_flags & QuestPOIBlob::F_WORLD_MAP_AREA_ONLY) && blob->m_worldMapAreaId != area->m_ID)) {
+                if (!area || ((blob->m_flags & CGQuestLog::QUESTPOIBLOB::F_WORLD_MAP_AREA_ONLY) && blob->m_worldMapAreaId != area->m_ID)) {
                     continue;
                 }
 
@@ -2323,7 +2323,7 @@ void CGQuestLog::UpdatePOIIcons() {
             continue;
         }
 
-        QuestPOIBlob* blob = &poi->m_blobs.m_data[best];
+        CGQuestLog::QUESTPOIBLOB* blob = &poi->m_blobs.m_data[best];
         poi->m_iconMapId = blob->m_mapId;
         poi->m_iconObjectiveIndex = blob->m_objectiveIndex;
         poi->m_iconMapFloor = blob->m_floor;
@@ -2676,7 +2676,7 @@ int32_t CGQuestLog::GetQuestWorldMapAreaID(int32_t questId, int32_t* floor) {
             int32_t bestFloorDelta = 0x7FFFFFFF;
 
             for (int32_t i = 0; i < static_cast<int32_t>(poi->m_blobs.m_count); i++) {
-                QuestPOIBlob* blob = &poi->m_blobs.m_data[i];
+                CGQuestLog::QUESTPOIBLOB* blob = &poi->m_blobs.m_data[i];
 
                 if (objectives == 0xFFFFFFFF) {
                     if (blob->m_objectiveIndex != -1) {
@@ -2828,7 +2828,7 @@ static float GetQuestPOIDistance(int32_t questId) {
     poi->m_objectiveMask = objectives;
 
     for (int32_t i = 0; i < static_cast<int32_t>(poi->m_blobs.m_count); i++) {
-        QuestPOIBlob* blob = &poi->m_blobs.m_data[i];
+        CGQuestLog::QUESTPOIBLOB* blob = &poi->m_blobs.m_data[i];
 
         if (objectives == 0xFFFFFFFF) {
             if (blob->m_objectiveIndex != -1) {

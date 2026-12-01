@@ -9,26 +9,6 @@
 class C3Vector;
 class TransportPhysicsRec;
 
-struct ShipPathSegment {
-    /* 0000 */ uint32_t m_time;
-    /* 0004 */ float m_distance;
-    /* 0008 */ uint32_t m_delay;
-};
-
-struct ShipPathTimeEvent {
-    /* 0000 */ uint32_t m_time;
-    /* 0004 */ int32_t m_eventId;
-};
-
-struct ShipPathLeg {
-    /* 0000 */ int32_t m_mapId;
-    /* 0004 */ C3Spline_CatmullRom m_spline;
-    /* 01C8 */ uint32_t m_startTime;
-    /* 01CC */ uint32_t m_splineTime;
-    /* 01D0 */ uint32_t m_endTime;
-    /* 01D4 */ TSGrowableArray<ShipPathSegment> m_segments;
-};
-
 struct ShipPathPause {
     /* 0000 */ uint32_t m_point;
     /* 0004 */ uint32_t m_delay;
@@ -52,6 +32,26 @@ class ShipPathArray {
 
 class ShipPath {
     public:
+    struct Segment {
+        /* 0000 */ uint32_t m_time;
+        /* 0004 */ float m_distance;
+        /* 0008 */ uint32_t m_delay;
+    };
+
+    struct TimeEvent {
+        /* 0000 */ uint32_t m_time;
+        /* 0004 */ int32_t m_eventId;
+    };
+
+    struct Leg {
+        /* 0000 */ int32_t m_mapId;
+        /* 0004 */ C3Spline_CatmullRom m_spline;
+        /* 01C8 */ uint32_t m_startTime;
+        /* 01CC */ uint32_t m_splineTime;
+        /* 01D0 */ uint32_t m_endTime;
+        /* 01D4 */ TSGrowableArray<Segment> m_segments;
+    };
+
     ShipPath();
     void SetTimeOffsetToPoint(uint32_t time, uint32_t point);
     void WaitAtNextPausePoint(uint32_t time, bool pause);
@@ -64,13 +64,13 @@ class ShipPath {
 
     // Debug visualization accessors (inferred).
     uint32_t GetLegCount() const { return this->m_leg.Count(); }
-    ShipPathLeg& GetLeg(uint32_t index) { return this->m_leg.m_data[index]; }
+    Leg& GetLeg(uint32_t index) { return this->m_leg.m_data[index]; }
 
     private:
     /* 0000 */ const TransportPhysicsRec* m_physics;
     /* 0004 */ uint32_t m_taxiPathId;
-    /* 0008 */ TSGrowableArray<ShipPathLeg> m_leg;
-    /* 0018 */ TSGrowableArray<ShipPathTimeEvent> m_events;
+    /* 0008 */ TSGrowableArray<Leg> m_leg;
+    /* 0018 */ TSGrowableArray<TimeEvent> m_events;
     /* 0028 */ float m_shipSpeed;
     /* 002C */ uint32_t m_totalPathTime;
     /* 0030 */ float m_accelRate;

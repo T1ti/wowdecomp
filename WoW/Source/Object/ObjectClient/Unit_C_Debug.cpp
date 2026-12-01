@@ -419,7 +419,7 @@ static void RenderDebugShipPath(const WOWGUID& transportGuid) {
         s_debugShipSamples.SetCount(0);
 
         for (uint32_t l = 0; l < shipPath->GetLegCount(); l++) {
-            ShipPathLeg& leg = shipPath->GetLeg(l);
+            ShipPath::Leg& leg = shipPath->GetLeg(l);
 
             if (leg.m_mapId != mapId) {
                 continue;
