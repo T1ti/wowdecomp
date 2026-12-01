@@ -11,7 +11,9 @@ static uint32_t s_perfCountersAcc[GxPerfCounters_Last];
 static uint32_t s_perfCountersLatched[GxPerfCounters_Last];
 
 // ITexBind's CGxTex::m_frameTag, which 3.3.5's CGxTex has not: the textures counted this frame, by address.
-static const uint32_t BIND_SLOTS = 8192;
+// Room for several times the textures one frame binds (about 14000 with the editor at its farthest); a full table
+// stops counting.
+static const uint32_t BIND_SLOTS = 65536;
 static CGxTex* s_bindTex[BIND_SLOTS];
 static uint32_t s_bindFrame[BIND_SLOTS];
 
