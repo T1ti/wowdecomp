@@ -160,11 +160,11 @@ void CSimpleModel::ModelLoaded(CM2Model* model, void* arg) {
 
 // VERIFY: 21715380 auto
 // OFFSET: 0x0095F4F0
-void CSimpleModel::SetCamera(CCamera* camera) {
-    CCamera* newCamera = camera;
+void CSimpleModel::SetCamera(HCAMERA camera) {
+    HCAMERA newCamera = camera;
 
     if (camera) {
-        newCamera = reinterpret_cast<CCamera*>(HandleDuplicate(reinterpret_cast<HOBJECT>(camera)));
+        newCamera = reinterpret_cast<HCAMERA>(HandleDuplicate(reinterpret_cast<HOBJECT>(camera)));
     }
 
     if (this->m_camera) {
@@ -435,13 +435,13 @@ void CSimpleModel::RenderModel(void* arg) {
     float maxZ;
     GxXformViewport(minX, maxX, minY, maxY, minZ, maxZ);
 
-    CCamera* camera = simpleModel->m_camera;
+    HCAMERA camera = simpleModel->m_camera;
     C3Vector cameraPos;
     C3Vector cameraTarget;
 
     if (camera) {
-        DataMgrGetCoord(camera, 7, &cameraPos);
-        DataMgrGetCoord(camera, 8, &cameraTarget);
+        DataMgrGetCoord(reinterpret_cast<HDATAMGR>(camera), 7, &cameraPos);
+        DataMgrGetCoord(reinterpret_cast<HDATAMGR>(camera), 8, &cameraTarget);
         CameraSetupWorldProjection(camera, viewRect, 0);
     } else {
         C2Vector offset;

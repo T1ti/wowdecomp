@@ -87,6 +87,18 @@ struct HTEXTURE__ {
     /* 0000 */ int32_t unused;
 };
 
+struct HCAMERA__ {
+    /* 0000 */ int32_t unused;
+};
+
+typedef HCAMERA__* HCAMERA;
+
+struct HDATAMGR__ {
+    /* 0000 */ int32_t unused;
+};
+
+typedef HDATAMGR__* HDATAMGR;
+
 typedef HTEXTURE__* HTEXTURE;
 
 enum PIXEL_FORMAT {

@@ -121,13 +121,15 @@ void CameraSetupScreenProjection(const CRect& rect, const C2Vector& offset, floa
 
 // VERIFY: 523f309e auto
 // OFFSET: 0x004BF0C0
-void CameraSetupWorldProjection(CCamera* camera, const CRect& rect, uint32_t flags) {
-    if (!camera) {
+void CameraSetupWorldProjection(HCAMERA camera, const CRect& rect, uint32_t flags) {
+    CCamera* cameraPtr = reinterpret_cast<CCamera*>(camera);
+
+    if (!cameraPtr) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return;
     }
 
-    camera->SetupWorldProjection(rect, flags);
+    cameraPtr->SetupWorldProjection(rect, flags);
 }
 
 // VERIFY: 6c58d581 manual
@@ -231,7 +233,7 @@ CCamera::CCamera() : CDataMgr(9), m_position(C3Vector(DEFAULT_DIST, 0.0f, 0.0f))
 
 // VERIFY: d759f72d auto
 // OFFSET: 0x004BFCA0
-CCamera* CameraCreate() {
+HCAMERA CameraCreate() {
     void* mem = SMemAlloc(sizeof(CCamera), "HCAMERA", SLOG_OBJECT, 0);
     CCamera* camera = mem ? new (mem) CCamera : nullptr;
 
@@ -239,13 +241,15 @@ CCamera* CameraCreate() {
         return nullptr;
     }
 
-    return reinterpret_cast<CCamera*>(HandleCreate(camera, "HCAMERA"));
+    return reinterpret_cast<HCAMERA>(HandleCreate(camera, "HCAMERA"));
 }
 
 // VERIFY: 2e746ce9 manual
 // OFFSET: 0x004BFCE0
-CCamera* CameraDuplicate(CCamera* source) {
-    if (!source) {
+HCAMERA CameraDuplicate(HCAMERA source) {
+    CCamera* srcPtr = reinterpret_cast<CCamera*>(source);
+
+    if (!srcPtr) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return nullptr;
     }
@@ -258,33 +262,33 @@ CCamera* CameraDuplicate(CCamera* source) {
     }
 
     camera->m_position.ClearUpdate();
-    camera->m_position.Set_(source->m_position.m_data);
+    camera->m_position.Set_(srcPtr->m_position.m_data);
 
     camera->m_target.ClearUpdate();
-    camera->m_target.Set_(source->m_target.m_data);
+    camera->m_target.Set_(srcPtr->m_target.m_data);
 
     camera->m_distance.ClearUpdate();
-    camera->m_distance.Set_(source->m_distance.m_data);
+    camera->m_distance.Set_(srcPtr->m_distance.m_data);
 
     camera->m_zNear.ClearUpdate();
-    camera->m_zNear.Set_(source->m_zNear.m_data);
+    camera->m_zNear.Set_(srcPtr->m_zNear.m_data);
 
     camera->m_zFar.ClearUpdate();
-    camera->m_zFar.Set_(source->m_zFar.m_data);
+    camera->m_zFar.Set_(srcPtr->m_zFar.m_data);
 
     camera->m_aoa.ClearUpdate();
-    camera->m_aoa.Set_(source->m_aoa.m_data);
+    camera->m_aoa.Set_(srcPtr->m_aoa.m_data);
 
     camera->m_fov.ClearUpdate();
-    camera->m_fov.Set_(source->m_fov.m_data);
+    camera->m_fov.Set_(srcPtr->m_fov.m_data);
 
     camera->m_roll.ClearUpdate();
-    camera->m_roll.Set_(source->m_roll.m_data);
+    camera->m_roll.Set_(srcPtr->m_roll.m_data);
 
     camera->m_rotation.ClearUpdate();
-    camera->m_rotation.Set_(source->m_rotation.m_data);
+    camera->m_rotation.Set_(srcPtr->m_rotation.m_data);
 
-    return reinterpret_cast<CCamera*>(HandleCreate(camera, "HCAMERA"));
+    return reinterpret_cast<HCAMERA>(HandleCreate(camera, "HCAMERA"));
 }
 
 // VERIFY: 1384d21a auto

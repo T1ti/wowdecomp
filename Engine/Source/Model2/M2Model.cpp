@@ -265,7 +265,7 @@ void CM2Model::SetLightEnabled(uint32_t lightIndex, uint32_t enabled) {
 
 // VERIFY: 15a8f3dc auto
 // OFFSET: 0x00824170
-CCamera* CM2Model::GetCameraByIndex(uint32_t cameraIndex) {
+HCAMERA CM2Model::GetCameraByIndex(uint32_t cameraIndex) {
     this->EnsureInitialized();
 
     STORM_ASSERT(cameraIndex < m_shared->m_data->cameras.count);
@@ -2107,7 +2107,7 @@ BOOL CM2Model::HasCamera(uint32_t id) {
 
 // VERIFY: 37987c84 manual
 // OFFSET: 0x00827960
-CCamera* CM2Model::GetCameraById(uint32_t id) {
+HCAMERA CM2Model::GetCameraById(uint32_t id) {
     this->EnsureInitialized();
 
     M2Data* data = this->m_shared->m_data;
@@ -2530,15 +2530,15 @@ void CM2Model::AnimateST() {
         position.x = camera->m_positionTrack.m_currentValue.x + cameraData->m_positionBase.x;
         position.y = cameraData->m_positionBase.y + camera->m_positionTrack.m_currentValue.y;
         position.z = cameraData->m_positionBase.z + camera->m_positionTrack.m_currentValue.z;
-        CameraSetCoord(camera->m_camera, 7, position * this->m_matrixF4 * this->m_scene->m_viewInv);
+        DataMgrSetCoord(reinterpret_cast<HDATAMGR>(camera->m_camera), 7, position * this->m_matrixF4 * this->m_scene->m_viewInv);
 
         C3Vector target;
         target.x = cameraData->m_targetPositionBase.x + camera->m_targetTrack.m_currentValue.x;
         target.y = camera->m_targetTrack.m_currentValue.y + cameraData->m_targetPositionBase.y;
         target.z = camera->m_targetTrack.m_currentValue.z + cameraData->m_targetPositionBase.z;
-        CameraSetCoord(camera->m_camera, 8, target * this->m_matrixF4 * this->m_scene->m_viewInv);
+        DataMgrSetCoord(reinterpret_cast<HDATAMGR>(camera->m_camera), 8, target * this->m_matrixF4 * this->m_scene->m_viewInv);
 
-        CameraSetFloat(camera->m_camera, 5, camera->m_rollTrack.m_currentValue);
+        DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera->m_camera), 5, camera->m_rollTrack.m_currentValue);
     }
 
     uint32_t time = this->m_scene->m_time;
@@ -7196,7 +7196,7 @@ int32_t CM2Model::InitializeLoaded() {
 
         for (uint32_t i = 0; i < data->cameras.count; i++) {
             M2Camera* cameraData = &data->cameras[i];
-            CCamera* camera = CameraCreate();
+            HCAMERA camera = CameraCreate();
 
             if (!(cameraData->m_fieldOfView > 0.0f) || cameraData->m_fieldOfView >= PI) {
                 DebugLog("\"%s\", %s = %g", "shared->fieldOfView > 0.0f && shared->fieldOfView < PI", "shared->fieldOfView", static_cast<double>(cameraData->m_fieldOfView));
@@ -7208,9 +7208,9 @@ int32_t CM2Model::InitializeLoaded() {
                 break;
             }
 
-            CameraSetFloat(camera, 4, cameraData->m_fieldOfView);
-            CameraSetFloat(camera, 3, cameraData->m_nearClip);
-            CameraSetFloat(camera, 2, cameraData->m_farClip);
+            DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera), 4, cameraData->m_fieldOfView);
+            DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera), 3, cameraData->m_nearClip);
+            DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera), 2, cameraData->m_farClip);
             this->m_cameras[i].m_camera = camera;
         }
     }

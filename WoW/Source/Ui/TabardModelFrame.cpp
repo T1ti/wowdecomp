@@ -147,7 +147,7 @@ void CGTabardModelFrame::CycleVariation(uint32_t index, int32_t delta) {
 void CGTabardModelFrame::OnModelLoaded(CM2Model* model) {
     CGCharacterModelBase::OnModelLoaded(model);
 
-    CCamera* camera = this->m_camera;
+    HCAMERA camera = this->m_camera;
 
     if (!camera) {
         return;
@@ -158,7 +158,7 @@ void CGTabardModelFrame::OnModelLoaded(CM2Model* model) {
     model->GetSequenceInfo(ANIM_STAND, 0, info);
 
     C3Vector coord(0.0f, (info.m_bounds.t.y - info.m_bounds.b.y) * 0.33f, (info.m_bounds.t.z - info.m_bounds.b.z) * 0.5f);
-    CameraSetCoord(camera, 8, coord, 0);
+    DataMgrSetCoord(reinterpret_cast<HDATAMGR>(camera), 8, coord, 0);
 }
 
 // VERIFY: 421a2f34 manual

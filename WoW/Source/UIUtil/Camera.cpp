@@ -373,7 +373,7 @@ CGCamera::~CGCamera() {
         this->m_state &= ~STATE_FLAGS::STATE_LOADED;
 
         if (this->m_modelCameraHandle) {
-            HandleClose(this->m_modelCameraHandle);
+            HandleClose(reinterpret_cast<HOBJECT>(this->m_modelCameraHandle));
             this->m_modelCameraHandle = nullptr;
         }
 
@@ -1063,7 +1063,7 @@ int32_t CGCamera::SetModelCamera(const char* fileName, const C3Vector* position,
         this->m_state &= ~STATE_FLAGS::STATE_LOADED;
 
         if (this->m_modelCameraHandle) {
-            HandleClose(this->m_modelCameraHandle);
+            HandleClose(reinterpret_cast<HOBJECT>(this->m_modelCameraHandle));
             this->m_modelCameraHandle = nullptr;
         }
 
@@ -1618,7 +1618,7 @@ void CGCamera::ClearModelCamera() {
     this->m_state &= ~STATE_FLAGS::STATE_LOADED;
 
     if (this->m_modelCameraHandle) {
-        HandleClose(this->m_modelCameraHandle);
+        HandleClose(reinterpret_cast<HOBJECT>(this->m_modelCameraHandle));
         this->m_modelCameraHandle = nullptr;
     }
 
@@ -4205,7 +4205,7 @@ int32_t CGCamera::FinishLoadingModel() {
     this->m_model->SetAnimating(1);
     C3Vector cameraPos;
     this->GetScene()->Animate(cameraPos);
-    CCamera* camera = this->m_model->GetCameraByIndex(0);
+    HCAMERA camera = this->m_model->GetCameraByIndex(0);
 
     if (!camera) {
         this->m_model->Release();
@@ -4213,12 +4213,12 @@ int32_t CGCamera::FinishLoadingModel() {
         return 0;
     }
 
-    this->m_modelCameraHandle = HandleDuplicate(reinterpret_cast<HOBJECT>(camera));
+    this->m_modelCameraHandle = reinterpret_cast<HCAMERA>(HandleDuplicate(reinterpret_cast<HOBJECT>(camera)));
     C3Vector position;
     C3Vector target;
-    DataMgrGetCoord(reinterpret_cast<CDataMgr*>(this->m_modelCameraHandle), 7, &position);
-    DataMgrGetCoord(reinterpret_cast<CDataMgr*>(this->m_modelCameraHandle), 8, &target);
-    this->SetPositionAndTargetWithRoll(position, target, CameraGetFloat(reinterpret_cast<CCamera*>(this->m_modelCameraHandle), 5));
+    DataMgrGetCoord(reinterpret_cast<HDATAMGR>(this->m_modelCameraHandle), 7, &position);
+    DataMgrGetCoord(reinterpret_cast<HDATAMGR>(this->m_modelCameraHandle), 8, &target);
+    this->SetPositionAndTargetWithRoll(position, target, DataMgrGetFloat(reinterpret_cast<HDATAMGR>(this->m_modelCameraHandle), 5));
     return 1;
 }
 
@@ -4237,9 +4237,9 @@ void CGCamera::CalcModelCamera(uint32_t timestamp) {
     C3Vector position;
     C3Vector target;
     this->m_someTime = now;
-    DataMgrGetCoord(reinterpret_cast<CDataMgr*>(this->m_modelCameraHandle), 7, &position);
-    DataMgrGetCoord(reinterpret_cast<CDataMgr*>(this->m_modelCameraHandle), 8, &target);
-    this->SetPositionAndTargetWithRoll(position, target, CameraGetFloat(reinterpret_cast<CCamera*>(this->m_modelCameraHandle), 5));
+    DataMgrGetCoord(reinterpret_cast<HDATAMGR>(this->m_modelCameraHandle), 7, &position);
+    DataMgrGetCoord(reinterpret_cast<HDATAMGR>(this->m_modelCameraHandle), 8, &target);
+    this->SetPositionAndTargetWithRoll(position, target, DataMgrGetFloat(reinterpret_cast<HDATAMGR>(this->m_modelCameraHandle), 5));
 }
 
 // VERIFY: 399367f6 auto

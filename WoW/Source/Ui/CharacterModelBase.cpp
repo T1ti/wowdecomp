@@ -320,7 +320,7 @@ void CGCharacterModelBase::SetUpModel(const CreatureStats_C* stats) {
 // OFFSET: 0x005974A0
 void CGCharacterModelBase::ConfigureCamera() {
     this->SetCameraByID(CAMERA_PAPERDOLL);
-    CCamera* camera;
+    HCAMERA camera;
 
     if (this->m_camera) {
         float facing = this->m_facing;
@@ -333,10 +333,10 @@ void CGCharacterModelBase::ConfigureCamera() {
     } else {
         CAaSphere bounds = this->m_model->GetBoundingSphere();
         camera = CameraCreate();
-        CameraSetFloat(camera, 4, 0.5f);
-        CameraSetCoord(camera, 8, bounds.c, 0);
-        CameraSetCoord(camera, 7, C3Vector(5.5555558f, 0.0f, 2.4166667f), 0);
-        CameraSetFloat(camera, 3, 0.027777778f);
+        DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera), 4, 0.5f);
+        DataMgrSetCoord(reinterpret_cast<HDATAMGR>(camera), 8, bounds.c, 0);
+        DataMgrSetCoord(reinterpret_cast<HDATAMGR>(camera), 7, C3Vector(5.5555558f, 0.0f, 2.4166667f), 0);
+        DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera), 3, 0.027777778f);
     }
 
     this->SetCamera(camera);

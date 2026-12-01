@@ -603,8 +603,8 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
         return;
     }
 
-    CCamera* createdCamera = nullptr;
-    CCamera* camera;
+    HCAMERA createdCamera = nullptr;
+    HCAMERA camera;
 
     if (model->HasCamera(CAMERA_PORTRAIT)) {
         camera = model->GetCameraById(CAMERA_PORTRAIT);
@@ -627,10 +627,10 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
         target = info.m_center;
         position.y = info.m_center.y;
         position.z = info.m_center.z;
-        CameraSetFloat(camera, 4, 1.57f);
-        CameraSetCoord(camera, 8, target, 0);
-        CameraSetCoord(camera, 7, position, 0);
-        CameraSetFloat(camera, 3, 0.027777778f);
+        DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera), 4, 1.57f);
+        DataMgrSetCoord(reinterpret_cast<HDATAMGR>(camera), 8, target, 0);
+        DataMgrSetCoord(reinterpret_cast<HDATAMGR>(camera), 7, position, 0);
+        DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera), 3, 0.027777778f);
     }
 
     CCharacterComponent::RemoveVisuals(model);
@@ -660,8 +660,8 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
     model->SetAnimating(1);
     C3Vector origin(0.0f, 0.0f, 0.0f);
     scene->Animate(origin);
-    DataMgrGetCoord(reinterpret_cast<CDataMgr*>(camera), 7, &cameraPosition);
-    DataMgrGetCoord(reinterpret_cast<CDataMgr*>(camera), 8, &cameraTarget);
+    DataMgrGetCoord(reinterpret_cast<HDATAMGR>(camera), 7, &cameraPosition);
+    DataMgrGetCoord(reinterpret_cast<HDATAMGR>(camera), 8, &cameraTarget);
 
     CRect window;
     window.minY = 0.0f;

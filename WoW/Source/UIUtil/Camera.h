@@ -14,6 +14,7 @@
 #include "WoW/Source/UIUtil/CSimpleCamera.h"
 #include "WoW/Source/UIUtil/Types.h"
 #include "Engine/Source/Services/CameraInt.h"
+#include "Engine/Source/Services/Types.h"
 
 class CGObject_C;
 class CGUnit_C;
@@ -207,7 +208,7 @@ class CGCamera : public CSimpleCamera {
 
     /* 0048 */ CM2Model* m_model;
     /* 004C */ uint32_t m_someTime;
-    /* 0050 */ HOBJECT m_modelCameraHandle;
+    /* 0050 */ HCAMERA m_modelCameraHandle;
     /* 0054 */ C34Matrix m_modelMatrix;
     /* 0084 */ uint32_t unused_0084;
     /* 0088 */ WOWGUID m_targetGUID;

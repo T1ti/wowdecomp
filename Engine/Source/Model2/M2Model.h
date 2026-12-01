@@ -24,7 +24,6 @@ class C44Matrix;
 class C4Quaternion;
 class CAaBox;
 class CAaSphere;
-class CCamera;
 struct CFacet;
 struct CGxBuf;
 struct CGxPool;
@@ -423,13 +422,13 @@ class CM2Model {
     void SetGeosetVisibilityRange(uint32_t first, uint32_t last, BOOL visible);
     void FindKey(M2ModelBoneSeq* sequence, const M2TrackBase& track, uint32_t& key0, uint32_t& key1, float& ratio);
     void FreeExternalResources();
-    CCamera* GetCameraById(uint32_t id);
+    HCAMERA GetCameraById(uint32_t id);
     uint32_t GetNumCombinableDoodadBatches();
     uint32_t GetNumGeometryBatches();
     uint32_t GetNumPrimitives();
     BOOL HasCamera(uint32_t id);
     void SetEmittersEnabled(BOOL enabled);
-    CCamera* GetCameraByIndex(uint32_t cameraIndex); // Borrowed camera-service handle; the model retains ownership.
+    HCAMERA GetCameraByIndex(uint32_t cameraIndex); // Borrowed camera-service handle; the model retains ownership.
     uint32_t GetCurrentLightCount();
     uint32_t GetInstanceCountMax();
     BOOL HasLiveParticles();
@@ -631,7 +630,7 @@ class M2ModelCamera {
     /* 0000 */ M2ModelTrack<C3Vector> m_positionTrack;
     /* 0014 */ M2ModelTrack<C3Vector> m_targetTrack;
     /* 0028 */ M2ModelTrack<float> m_rollTrack;
-    /* 0034 */ CCamera* m_camera;
+    /* 0034 */ HCAMERA m_camera;
 };
 
 class M2ModelColor {

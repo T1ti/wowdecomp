@@ -5566,7 +5566,7 @@ int32_t CGGameUI::StartCinematicCamera() {
     }
 
     C3Vector position(0.0f, 0.0f, 0.0f);
-    DataMgrGetCoord(reinterpret_cast<CDataMgr*>(camera->m_model->GetCameraByIndex(0)), 7, &position);
+    DataMgrGetCoord(reinterpret_cast<HDATAMGR>(camera->m_model->GetCameraByIndex(0)), 7, &position);
 
     if ((previous.x - position.x) * (previous.x - position.x) + (previous.y - position.y) * (previous.y - position.y) + (previous.z - position.z) * (previous.z - position.z) > MAX_CAMERA_SHIFT_SQUARED) {
         World::Preload(position, 0);

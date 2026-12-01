@@ -13,8 +13,8 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Services/Types.h"
 
-class CCamera;
 class CM2Lighting;
 class CM2Model;
 class CM2Scene;
@@ -49,7 +49,7 @@ class CSimpleModel : public CSimpleFrame {
 
     /* 029C */ CM2Scene* m_scene;
     /* 02A0 */ CM2Model* m_model;
-    /* 02A4 */ CCamera* m_camera;
+    /* 02A4 */ HCAMERA m_camera;
     /* 02A8 */ uint32_t m_pendingCameraIndex;
     /* 02AC */ uint32_t m_pendingCameraId;
     /* 02B0 */ CM2Light m_light;
@@ -88,7 +88,7 @@ class CSimpleModel : public CSimpleFrame {
     int32_t AdvanceTime();
     CM2Scene* GetScene();
     void ReplaceTexture(uint32_t materialID, const char* textureName);
-    void SetCamera(CCamera* camera);
+    void SetCamera(HCAMERA camera);
     void SetPosition(const C3Vector& position);
     void SetCameraByID(uint32_t id);
     void SetCameraByIndex(uint32_t index);
