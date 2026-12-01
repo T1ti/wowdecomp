@@ -32,7 +32,7 @@ float WorldEditSortDivisor() {
 void WorldEditScaleFadeDistances(float scale) {
     for (uint32_t i = 0; i < 5; i++) {
         CWorldView::s_fadeSize[i] = CWorldScene::s_fadeSizeDefault[i];
-        CWorldScene::s_fadeDist[i] = CWorldScene::s_fadeDistDefault[i] * scale;
+        CWorldScene::s_fadeDist[i] = CWorldScene::s_fadeDistDefault[i] * scale; // capped in normal client : (i ? scale : 1.0f);
         CWorldScene::s_fadeDistMin[i] = CWorldScene::s_fadeDist[i] - CWorldScene::s_fadeRangeDefault[i];
         CWorldView::s_fadeDistSqr[i] = CWorldScene::s_fadeDist[i] * CWorldScene::s_fadeDist[i];
         CWorldScene::s_fadeDistMinSqr[i] = CWorldScene::s_fadeDistMin[i] * CWorldScene::s_fadeDistMin[i];
