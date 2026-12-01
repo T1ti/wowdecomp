@@ -28,7 +28,7 @@ struct PLAYERPORTRAIT : public TSHashObject<PLAYERPORTRAIT, CHashKeyGUID> {
     /* 0020 */ PORTRAITCACHE cache;
 };
 
-struct ITEMPORTRAIT : public TSHashObject<ITEMPORTRAIT, HASHKEY_STRI> {
+struct ITEMPORTRAIT : public TSHashObject<ITEMPORTRAIT, HASHKEY_STR> {
     /* 0018 */ CTexture* texture;
     /* 001C */ TSGrowableArray<CImVector> texels;
 
@@ -40,7 +40,7 @@ struct PORTRAITREQUEST : public TSLinkedNode<PORTRAITREQUEST> {
     /* 0010 */ uint32_t m_flags;
 };
 
-struct UNITPORTRAIT : public TSHashObject<UNITPORTRAIT, HASHKEY_DWORD> {
+struct UNITPORTRAIT : public TSHashObject<UNITPORTRAIT, HASHKEY_NONE> {
     /* 0018 */ PORTRAITCACHE cache;
 };
 

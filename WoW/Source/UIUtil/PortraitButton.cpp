@@ -57,10 +57,10 @@ static PORTRAITCACHE* s_unitPortraitCache;
 static TSHashTable<PLAYERPORTRAIT, CHashKeyGUID> s_playerPortraits;
 
 // STATIC: 0x00C5CE30
-static TSHashTable<UNITPORTRAIT, HASHKEY_DWORD> s_unitPortraits;
+static TSHashTable<UNITPORTRAIT, HASHKEY_NONE> s_unitPortraits;
 
 // STATIC: 0x00C5CE58
-static TSHashTable<ITEMPORTRAIT, HASHKEY_STRI> s_itemPortraits;
+static TSHashTable<ITEMPORTRAIT, HASHKEY_STR> s_itemPortraits;
 
 // STATIC: 0x00C5CE80
 static TSGrowableArray<CTexture*> s_freePortraitTextures;
@@ -468,7 +468,7 @@ void SetPortraitTexture(CSimpleTexture* texture, uint32_t race, uint32_t sex, WO
 // VERIFY: 84c2bbbc auto
 // OFFSET: 0x00618230
 void SetPortraitTexture(CSimpleTexture* texture, uint32_t displayId, CGPartyPetState* petState) {
-    UNITPORTRAIT* portrait = s_unitPortraits.Ptr(displayId, HASHKEY_DWORD{ displayId });
+    UNITPORTRAIT* portrait = s_unitPortraits.Ptr(displayId, HASHKEY_NONE());
 
     if (portrait && !portrait->cache.m_dirty) {
         texture->SetTexture(portrait->cache.m_texture);
@@ -577,7 +577,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
         }
     } else {
         uint32_t displayId = unit->GetPortraitDisplayId();
-        UNITPORTRAIT* portrait = s_unitPortraits.Ptr(displayId, HASHKEY_DWORD{ displayId });
+        UNITPORTRAIT* portrait = s_unitPortraits.Ptr(displayId, HASHKEY_NONE());
 
         if (portrait && !portrait->cache.m_dirty) {
             texture->SetTexture(portrait->cache.m_texture);
@@ -703,10 +703,10 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
         PortraitCacheTouch(&s_playerPortraitCache, cache);
     } else {
         uint32_t displayId = unit->GetPortraitDisplayId();
-        UNITPORTRAIT* portrait = s_unitPortraits.Ptr(displayId, HASHKEY_DWORD{ displayId });
+        UNITPORTRAIT* portrait = s_unitPortraits.Ptr(displayId, HASHKEY_NONE());
 
         if (!portrait) {
-            portrait = s_unitPortraits.New(displayId, HASHKEY_DWORD{ displayId }, 0, 0);
+            portrait = s_unitPortraits.New(displayId, HASHKEY_NONE(), 0, 0);
         }
 
         cache = &portrait->cache;
