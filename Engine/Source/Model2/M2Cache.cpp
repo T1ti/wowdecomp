@@ -15,8 +15,8 @@
 #include "Engine/Source/Services/ModelBlob.h"
 #include "Engine/Source/Services/ParticleSystem2.h"
 #include "Engine/Source/Storm/H/storm.h"
-#include "Engine/Source/Tempest/CRandom.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/crandom.h"
+#include "Engine/Source/Tempest/cmath.h"
 // STATIC: 0x00D3FCE8
 CM2ModelHeap* g_modelPool;
 

@@ -29,7 +29,7 @@
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "WoW/Source/DB/Rec/SpellItemEnchantmentRec.h"
 #include "WoW/Source/DB/Rec/SpellMechanicRec.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/DB/Rec/SpellDurationRec.h"
 #include "WoW/Source/Magic/MagicClient/SpellEnums.h"
 #include "WoW/Source/Magic/MagicClient/Spell_C.h"

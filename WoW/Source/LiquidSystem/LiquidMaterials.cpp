@@ -5,7 +5,7 @@
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/ShaderEffect/CShaderEffect.h"
 #include "Engine/Source/Tempest/C33Matrix.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/ShaderEffect/Types.h"
 

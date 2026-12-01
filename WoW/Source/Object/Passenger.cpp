@@ -1,6 +1,6 @@
 #include "Passenger.h"
 #include "Engine/Source/Storm/H/storm.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "WoW/Source/Object/ObjectClient/Movement_C.h"
 

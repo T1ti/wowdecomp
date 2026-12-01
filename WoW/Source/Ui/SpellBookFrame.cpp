@@ -44,7 +44,7 @@
 #include "WoW/Source/DB/Rec/SkillLineRec.h"
 #include "WoW/Source/DB/DBClient/CreatureStats_C.h"
 #include "WoW/Source/DB/Rec/ChrClassesRec.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"
 #include "WoW/Source/UIUtil/Tooltip.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"

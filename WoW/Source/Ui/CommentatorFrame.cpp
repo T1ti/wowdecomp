@@ -2,7 +2,7 @@
 #include <cmath>
 #include "Engine/Source/Base/CDataStore.h"
 #include "Engine/Source/Tempest/C33Matrix.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/Object/ObjectClient/Player_C.h"
 #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
 #include "WoW/Source/Ui/WorldFrame.h"

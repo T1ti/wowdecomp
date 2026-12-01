@@ -10,7 +10,7 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include <cmath>
 #include "Engine/Source/Tempest/CImVector.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // VERIFY: 8fb2cb5e auto
 // OFFSET: 0x00482BD0

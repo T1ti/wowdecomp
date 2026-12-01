@@ -8,7 +8,7 @@
 #include "Engine/Source/ShaderEffect/Types.h"
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Tempest/C3Vector.h"
-#include "Engine/Source/Tempest/C4Vector.h"
+#include "Engine/Source/Tempest/c4vector.h"
 
 class C44Matrix;
 class CGxShader;

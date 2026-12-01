@@ -22,12 +22,12 @@
 #include "Engine/Source/Tempest/C33Matrix.h"
 #include "Engine/Source/Tempest/C3Ray.h"
 #include "Engine/Source/Tempest/NTempest.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Gx/CGxBuf.h"
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Services/Texture.h"
 #include "Engine/Source/ShaderEffect/ShaderEffectManager.h"
-#include "Engine/Source/Tempest/C4Vector.h"
+#include "Engine/Source/Tempest/c4vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
 
 // STATIC: 0x00A45374

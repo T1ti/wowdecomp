@@ -8,7 +8,7 @@
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Services/Texture.h"
 #include "Engine/Source/Storm/H/storm.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00AD88F0
 static CGxVertexAttrib s_vertexAttribsPCT3[] = {

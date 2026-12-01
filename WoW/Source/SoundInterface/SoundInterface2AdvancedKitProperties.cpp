@@ -5,12 +5,12 @@
 #include "WoW/Source/SoundInterface/SoundInterface2AdvancedKitProperties.h"
 #include "Engine/Source/SoundEngine/SoundEngine.h"
 #include "Engine/Source/Storm/H/storm.h"
-#include "Engine/Source/Tempest/CRandom.h"
+#include "Engine/Source/Tempest/crandom.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "WoW/Source/Game/GameTime.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
 #include "WoW/Source/SoundInterface/SoundInterface2Internal.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00AC390C
 static uint32_t s_nextAdvancedId = 1;

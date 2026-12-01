@@ -7,7 +7,7 @@
 #include "WoW/Source/Object/ObjectClient/Player_C.h"
 #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
 #include "WoW/Source/Object/ObjectClient/UnitSound_C.h"
-#include "Engine/Source/Tempest/CRandom.h"
+#include "Engine/Source/Tempest/crandom.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
 
 // VERIFY: 91d27b03 manual

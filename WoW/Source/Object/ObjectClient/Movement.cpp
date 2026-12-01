@@ -17,7 +17,7 @@
 #include "Engine/Source/Tempest/C4Plane.h"
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Tempest/CFacet.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/DB/Rec/VehicleRec.h"
 #include "WoW/Source/Net/Types.h"
 #include "WoW/Source/Object/CClientMoveUpdate.h"

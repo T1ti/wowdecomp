@@ -10,7 +10,7 @@
 #include "Engine/Source/lua-5.1/src/lua.h"
 #include <cstdlib>
 #include "Engine/Source/Os/TimeManager.h"
-#include "Engine/Source/Tempest/CRandom.h"
+#include "Engine/Source/Tempest/crandom.h"
 #include "WoW/Common/ComponentCore/CharacterComponent.h"
 #include "WoW/Source/DB/DBClient/DBCacheInstances.h"
 #include "WoW/Source/Object/GuildStats.h"

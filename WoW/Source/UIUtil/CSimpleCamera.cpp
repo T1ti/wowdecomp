@@ -7,7 +7,7 @@
 #include "Engine/Source/Tempest/CRect.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include <cmath>
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // VERIFY: fbf6cda8 auto
 // OFFSET: 0x005FEE70

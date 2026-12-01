@@ -14,7 +14,7 @@
 #include "WoW/Source/Object/ObjectClient/Item_C.h"
 #include "WoW/Source/Object/ObjectClient/Player_C.h"
 #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/Ui/GameUI.h"
 #include "WoW/Source/Ui/ChatFrame.h"
 #include "WoW/Source/Ui/ScriptEvents.h"

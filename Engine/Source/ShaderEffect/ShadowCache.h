@@ -7,7 +7,7 @@
 #include "Engine/Source/ShaderEffect/Types.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
-#include "Engine/Source/Tempest/C4Vector.h"
+#include "Engine/Source/Tempest/c4vector.h"
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Tempest/CFrustum.h"
 #include "Engine/Source/Tempest/CRect.h"

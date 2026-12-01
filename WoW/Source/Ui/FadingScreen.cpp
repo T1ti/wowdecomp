@@ -11,7 +11,7 @@
 #include "Engine/Source/Tempest/C2Vector.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00AD1450
 static const uint16_t s_fadeIndices[4] = { 0, 1, 2, 3 };

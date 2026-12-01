@@ -10,7 +10,7 @@
 #include "Engine/Source/ShaderEffect/CShaderEffect.h"
 #include "Engine/Source/Tempest/CFrustum.h"
 #include "Engine/Source/Tempest/CImVector.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00B1D518
 float CShadowCache::s_debugAspect = 1.0f;

@@ -18,7 +18,7 @@
 #include "Engine/Source/SoundEngine/SoundEngine.h"
 #include "Engine/Source/Tempest/C3Spline_CatmullRom.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/DB/Rec/LoadingScreenTaxiSplinesRec.h"
 #include "WoW/Source/DB/Rec/TaxiPathNodeRec.h"
 #include "WoW/Source/Object/GameObjectDef.h"

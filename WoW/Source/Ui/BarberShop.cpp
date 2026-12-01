@@ -21,7 +21,7 @@
 #include "WoW/Source/Magic/MagicClient/Spell_C.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "WoW/Source/Net/Types.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include <cstdint>
 #include "Engine/Source/FrameScript/FrameScript_Object.h"
 #include "Engine/Source/lua-5.1/src/lua.h"

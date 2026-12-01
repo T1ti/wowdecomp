@@ -1,7 +1,7 @@
 #include <cfloat>
 #include <cmath>
 #include <cstdint>
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Storm/H/storm.h"
 
 // STATIC: 0x009F1970

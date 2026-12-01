@@ -11,7 +11,7 @@
 #include "Engine/Source/Services/SysMessage.h"
 #include "Engine/Source/Services/Texture.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/ShaderEffect/Types.h"
 #include "WoW/Source/Object/ObjectClient/Types.h"
 #include <new>

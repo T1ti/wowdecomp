@@ -47,7 +47,7 @@
 #include "Engine/Source/Tempest/CFrustum.h"
 #include "Engine/Source/Tempest/CWFrustum.h"
 #include "Engine/Source/Tempest/CImVector.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Tempest/CiRect.h"
 #include "Engine/Source/Tempest/NTempest.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"

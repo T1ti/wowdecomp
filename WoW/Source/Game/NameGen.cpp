@@ -3,7 +3,7 @@
 #include <cstdlib>
 #include <cstring>
 #include "Engine/Source/Storm/H/storm.h"
-#include "Engine/Source/Tempest/CRandom.h"
+#include "Engine/Source/Tempest/crandom.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "WoW/Source/DB/Rec/NameGenRec.h"
 

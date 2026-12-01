@@ -29,7 +29,7 @@
 #include <cstdint>
 #include "Engine/Source/FrameScript/FrameScript.h"
 #include "Engine/Source/FrameScript/FrameScript_Object.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00ACF17C
 const char* CGQuestPOIFrame::s_objectTypeName = "QuestPOIFrame";

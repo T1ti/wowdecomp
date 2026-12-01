@@ -34,7 +34,7 @@
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/ConsoleBase/Types.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 // STATIC: 0x00D380A0
 uint32_t s_nameMask;
 

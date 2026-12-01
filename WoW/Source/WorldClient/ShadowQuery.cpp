@@ -39,7 +39,7 @@
 #include "CWorldSceneRender.h"
 #include "Engine/Source/Gxu/GxuScene.h"
 #include "Engine/Source/Model2/M2Scene.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/LiquidSystem/Liquid.h"
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"
 #include "WoW/Source/UIUtil/Cursor.h"

@@ -24,7 +24,7 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C2Vector.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
-#include "Engine/Source/Tempest/C4Vector.h"
+#include "Engine/Source/Tempest/c4vector.h"
 #include "Engine/Source/Tempest/CRect.h"
 #include "WoW/Source/Game/GameClient/WTOBJECT.h"
 #include "WoW/Source/Object/ObjectClient/Object_C.h"

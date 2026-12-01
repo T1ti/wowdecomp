@@ -27,7 +27,7 @@
 #include "WoW/Source/Ui/WorldFrame.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/Net/NetClient/NetClient.h"
 #include "WoW/Source/Object/ObjectClient/DynamicObject_C.h"
 #include "WoW/Source/Object/ObjectClient/GameObject_C.h"

@@ -7,7 +7,7 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "WoW/Source/WorldClient/World.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // See WowEditDraw.h. Everything here is a port addition.
 

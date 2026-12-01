@@ -22,9 +22,9 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C2Vector.h"
 #include "Engine/Source/Tempest/C33Matrix.h"
-#include "Engine/Source/Tempest/C4Vector.h"
+#include "Engine/Source/Tempest/c4vector.h"
 #include "Engine/Source/Tempest/CAaSphere.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Tempest/CRange.h"
 
 const float CParticleEmitter2::VEL_UPDATE_TIME = 0.033333335f;

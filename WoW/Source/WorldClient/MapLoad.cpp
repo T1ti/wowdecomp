@@ -1,5 +1,5 @@
 #include "MapLoad.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Tempest/NTempest.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"

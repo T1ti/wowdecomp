@@ -1,7 +1,7 @@
 #include "SmartScreenRect.h"
 #include <new>
 #include <typeinfo>
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Base/Coordinate.h"
 #include "Engine/Source/Frame/CLayoutFrame.h"
 #include "Engine/Source/Frame/CSimpleFrame.h"

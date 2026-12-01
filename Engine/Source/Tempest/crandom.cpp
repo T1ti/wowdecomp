@@ -1,8 +1,8 @@
 #include <cmath>
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include <cstdint>
 #include <cstdlib>
-#include "Engine/Source/Tempest/CRandom.h"
+#include "Engine/Source/Tempest/crandom.h"
 #include "Engine/Source/Storm/H/storm.h"
 
 // STATIC: 0x009F1700

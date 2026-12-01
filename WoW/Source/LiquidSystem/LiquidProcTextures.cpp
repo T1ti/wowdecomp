@@ -5,7 +5,7 @@
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Services/Texture.h"
 #include "Engine/Source/Tempest/CiRect.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Tempest/NTempest.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
 

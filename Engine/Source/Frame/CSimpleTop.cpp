@@ -24,7 +24,7 @@
 #include "Engine/Source/Scrn/Scrn.h"
 #include "Engine/Source/Services/Camera.h"
 #include "Engine/Source/Storm/H/storm.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Tempest/CRect.h"
 #include <cstddef>
 #include <cstdint>

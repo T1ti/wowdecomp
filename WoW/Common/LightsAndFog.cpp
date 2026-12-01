@@ -1,7 +1,7 @@
 #include <cstdint>
 #include "Engine/Source/Tempest/Color.h"
 #include "Engine/Source/Tempest/CImVector.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "WoW/Source/DB/Rec/LightIntBandRec.h"
 #include "WoW/Source/DB/Rec/LightParamsRec.h"

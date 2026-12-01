@@ -14,14 +14,14 @@
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Services/Texture.h"
 #include "Engine/Source/Tempest/CiRect.h"
-#include "Engine/Source/Tempest/CRandom.h"
+#include "Engine/Source/Tempest/crandom.h"
 #include "Engine/Source/Tempest/NTempest.h"
 #include "WoW/Source/Game/GameClient/PassFogSeed.h"
 #include "WoW/Source/Game/GameClient/PassPropagateFog.h"
 #include "WoW/Source/Game/GameClient/PassFogCombine.h"
 #include "WoW/Source/WorldClient/FrameTime.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
 
 // STATIC: 0x00D38140

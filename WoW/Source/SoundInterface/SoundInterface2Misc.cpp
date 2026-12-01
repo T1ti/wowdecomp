@@ -6,7 +6,7 @@
 #include "WoW/Source/DB/Rec/ItemGroupSoundsRec.h"
 #include "WoW/Source/Object/ObjectClient/Item_C.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
-#include "Engine/Source/Tempest/CRandom.h"
+#include "Engine/Source/Tempest/crandom.h"
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"
 #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
 

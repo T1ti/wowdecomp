@@ -1,7 +1,7 @@
 #include "RandomSeed.h"
 #include <cstdlib>
 #include <ctime>
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // VERIFY: 20bd83da manual
 // OFFSET: 0x007F6AA0

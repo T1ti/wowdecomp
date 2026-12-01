@@ -3,7 +3,7 @@
 #include "Engine/Source/Tempest/NTempest.h"
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Common/AaBsp.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // VERIFY: d9cfa43d auto
 // OFFSET: 0x007C77D0

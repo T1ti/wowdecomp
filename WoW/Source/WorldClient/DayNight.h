@@ -8,7 +8,7 @@
 #include "Engine/Source/Gx/Types.h"
 #include "Engine/Source/Tempest/C2Vector.h"
 #include "Engine/Source/Tempest/C3Vector.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Tempest/CRange.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/Tempest/cpriorityq.h"

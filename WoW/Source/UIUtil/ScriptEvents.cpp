@@ -50,7 +50,7 @@
 #include "WoW/Source/DB/Rec/VehicleSeatRec.h"
 #include "WoW/Source/DB/Rec/LockRec.h"
 #include "WoW/Source/Ui/RuneInfo.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/Ui/PetInfo.h"
 #include "WoW/Source/UIUtil/PortraitButton.h"
 #include "Engine/Source/Frame/CSimpleTexture.h"

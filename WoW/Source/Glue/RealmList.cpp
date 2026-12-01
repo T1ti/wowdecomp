@@ -17,7 +17,7 @@
 #include "WoW/Source/Client.h"
 #include "WoW/Source/Glue/CGlueMgr.h"
 #include "WoW/Source/WowServices/Login.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00AC4188
 int32_t CRealmList::m_selectedCategory = -1;

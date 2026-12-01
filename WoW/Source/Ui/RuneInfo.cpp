@@ -11,7 +11,7 @@
 #include "Engine/Source/FrameScript/FrameScript.h"
 #include "WoW/Source/Ui/SpellBookFrame.h"
 #include "WoW/Source/Ui/Types.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 // STATIC: 0x00C24304
 int32_t CGRuneInfo::m_runes[MAX_RUNE_SLOTS];
 

@@ -1,6 +1,6 @@
 #include "ShipPath.h"
 #include "Engine/Source/Storm/H/storm.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include <malloc.h>
 #include <new>
 #include "Engine/Source/Tempest/C3Vector.h"

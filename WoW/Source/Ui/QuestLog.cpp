@@ -36,7 +36,7 @@
 #include "WoW/Source/Ui/WorldMap.h"
 #include <cmath>
 #include "WoW/Source/DB/Rec/DungeonMapRec.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/DB/Rec/WorldMapAreaRec.h"
 #include <cstdint>
 #include "Engine/Source/FrameScript/FrameScript_Object.h"

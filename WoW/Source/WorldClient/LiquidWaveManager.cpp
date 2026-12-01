@@ -7,7 +7,7 @@
 #include <cstdlib>
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/LiquidSystem/Liquid.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00D31A30
 CDataAllocator Liquid::s_waveManagerAllocator(sizeof(Liquid::CWaveManager), 0x10);

@@ -1,6 +1,6 @@
 #include "WorldView.h"
 #include "WoW/Common/MapDefs.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/WorldClient/CWorldOcclusion.h"
 #include "WoW/Source/WorldClient/SortTable.h"
 #include "WoW/Source/WorldClient/World.h"

@@ -14,7 +14,7 @@
 #include "Engine/Source/Tempest/C2iVector.h"
 #include "Engine/Source/Tempest/C3Ray.h"
 #include "Engine/Source/Tempest/CiRect.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Tempest/CWFrustum.h"
 #include "Engine/Source/Tempest/NTempest.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"

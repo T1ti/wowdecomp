@@ -1,6 +1,6 @@
 #include <cmath>
 #include "Engine/Source/Base/Coordinate.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00AC0CB0
 static float s_aspectRatio = 4.0f / 3.0f;

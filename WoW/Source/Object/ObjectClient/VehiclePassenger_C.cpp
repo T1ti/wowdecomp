@@ -17,7 +17,7 @@
 #include "WoW/Source/UIUtil/InputControl.h"
 #include "WoW/Source/Ui/PartyFrame.h"
 #include "WoW/Source/Ui/ScriptEvents.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "WoW/Source/DB/Rec/VehicleRec.h"
 #include "WoW/Source/Object/ObjectClient/VehicleCamera_C.h"

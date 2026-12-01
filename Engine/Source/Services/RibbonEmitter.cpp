@@ -10,8 +10,8 @@
 #include "Engine/Source/ShaderEffect/CShaderEffect.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
-#include "Engine/Source/Tempest/C4Vector.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/c4vector.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 static const float MIN_EDGE_LIFE_SPAN = 0.25f;
 

@@ -17,7 +17,7 @@
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Os/TimeManager.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
 

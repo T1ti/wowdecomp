@@ -27,7 +27,7 @@
 #include "Engine/Source/lua-5.1/src/lua.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/Frame/CSimpleTexture.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00C0D7E0
 HTEXTURE CGTaxiMap::m_mapTexture;

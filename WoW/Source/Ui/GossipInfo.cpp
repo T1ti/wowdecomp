@@ -8,7 +8,7 @@
 #include "Engine/Source/Base/CDataStore.h"
 #include "Engine/Source/ConsoleBase/IConsole.h"
 #include "Engine/Source/Storm/H/storm.h"
-#include "Engine/Source/Tempest/CRandom.h"
+#include "Engine/Source/Tempest/crandom.h"
 #include "WoW/Source/DB/DBClient/DBCacheInstances.h"
 #include "WoW/Source/Object/NPCText.h"
 #include "WoW/Source/Object/ObjectClient/Player_C.h"
@@ -17,7 +17,7 @@
 #include "WoW/Source/Ui/ChatFrame.h"
 #include "WoW/Source/Net/Types.h"
 #include "WoW/Source/Ui/MinimapFrame.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/Object/QuestCache.h"
 #include <cstdint>
 #include "Engine/Source/FrameScript/FrameScript_Object.h"

@@ -3,7 +3,7 @@
 #include "Engine/Source/Base/CDataAllocator.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Gx/Gx.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Gx/CGxBuf.h"
 #include "Engine/Source/Gx/CGxVertexPC.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"

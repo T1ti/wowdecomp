@@ -1,4 +1,4 @@
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Cooldown.h"
 #include <cmath>
 #include <new>

@@ -22,7 +22,7 @@
 #include "Engine/Source/Services/Texture.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Storm/H/stpl.h"
-#include "Engine/Source/Tempest/CRandom.h"
+#include "Engine/Source/Tempest/crandom.h"
 #include "WoW/Source/Client.h"
 #include "WoW/Source/Console/ConsoleClient.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"

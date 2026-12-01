@@ -17,7 +17,7 @@
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
 #endif
 #include <cmath>
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/WorldClient/CChunkLiquid.h"
 
 void CMapArea::Destroy() {

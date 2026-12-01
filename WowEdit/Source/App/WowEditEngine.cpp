@@ -18,7 +18,7 @@
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Services/SysMessage.h"
 #include "Engine/Source/Storm/H/storm.h"
-#include "Engine/Source/Tempest/CRandom.h"
+#include "Engine/Source/Tempest/crandom.h"
 #include "WoW/Source/Client.h"
 #include "WoW/Source/DB/Rec/Startup_StringsRec.h"
 #include "WoW/Source/ConsoleDevice/ConsoleDevice.h"

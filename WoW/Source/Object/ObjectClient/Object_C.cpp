@@ -39,7 +39,7 @@
 #include "WoW/Source/Ui/PetInfo.h"
 #include "WoW/Source/Game/GameClient/PlayerName.h"
 #include "WoW/Source/Ui/MinimapFrame.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/Magic/MagicClient/Spell_C.h"
 #include "WoW/Source/Magic/MagicClient/SpellEnums.h"
 #include <cmath>

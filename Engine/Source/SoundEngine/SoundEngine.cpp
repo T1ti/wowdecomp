@@ -15,8 +15,8 @@
 #include "Engine/Source/SoundEngine/fmodex/src/fmod_errors.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Storm/Source/SLock.h"
-#include "Engine/Source/Tempest/CMath.h"
-#include "Engine/Source/Tempest/CRandom.h"
+#include "Engine/Source/Tempest/cmath.h"
+#include "Engine/Source/Tempest/crandom.h"
 #include "GameVersion.h"
 
 // STATIC: 0x00D4383C

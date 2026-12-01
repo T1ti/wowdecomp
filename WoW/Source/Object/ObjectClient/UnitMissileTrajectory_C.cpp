@@ -19,7 +19,7 @@
 #include "WoW/Source/UIUtil/InputControl.h"
 #include "WoW/Source/Ui/ActionBarFrame.h"
 #include "WoW/Source/WorldClient/CMap.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Tempest/CAaSphere.h"
 #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
 #include <malloc.h>
@@ -35,7 +35,7 @@
 #include "Engine/Source/Model2/M2Scene.h"
 #include "WoW/Source/DB/DBClient/CreatureStats_C.h"
 #include "Engine/Source/Base/Status.h"
-#include "Engine/Source/Tempest/CRandom.h"
+#include "Engine/Source/Tempest/crandom.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "WoW/Source/DB/Rec/SpellMissileRec.h"
 #include "WoW/Source/Object/ObjectClient/VehiclePassenger_C.h"

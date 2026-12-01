@@ -34,7 +34,7 @@
 #include "Engine/Source/FrameXML/FrameXML.h"
 #include "Engine/Source/FrameXML/LoadXML.h"
 #include "Engine/Source/FrameXML/XMLTree.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Frame/CFramePoint.h"
 #include "Engine/Source/Frame/CSimpleRegion.h"
 #include "Engine/Source/Services/SysMessage.h"

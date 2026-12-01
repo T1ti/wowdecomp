@@ -14,7 +14,7 @@
 #include "WoW/Source/WorldClient/CMapBaseObjLink.h"
 #include "Engine/Source/Tempest/CRect.h"
 #include "Engine/Source/Tempest/C4Plane.h"
-#include "Engine/Source/Tempest/C4Vector.h"
+#include "Engine/Source/Tempest/c4vector.h"
 #include "Engine/Source/Tempest/CWFrustum.h"
 #include "Engine/Source/Tempest/CFacet.h"
 #include "Engine/Source/Tempest/C44Matrix.h"

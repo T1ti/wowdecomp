@@ -152,7 +152,7 @@
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/FriendList.h"
 #include <malloc.h>
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/DB/Rec/WeatherRec.h"
 #include "WoW/Source/Object/SplineMove.h"
 #include "WoW/Source/Object/ObjectClient/Corpse_C.h"

@@ -1,6 +1,6 @@
 #include <cmath>
 #include "Engine/Source/Tempest/C4Plane.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // VERIFY: 77db94c7 manual
 // OFFSET: 0x005FEE40

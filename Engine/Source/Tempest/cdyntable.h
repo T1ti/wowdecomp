@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <cstring>
 #include "Engine/Source/Storm/H/storm.h"
-#include "Engine/Source/Tempest/CMemBlock.h"
+#include "Engine/Source/Tempest/cmemblock.h"
 
 template <class T>
 class CDynTable : public CMemBlockT<T> {

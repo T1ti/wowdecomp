@@ -11,7 +11,7 @@
 #include "Engine/Source/Event/Event.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
-#include "Engine/Source/Tempest/CMath.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00B2D9E4
 static SI2LoopbackCapture s_loopbackCapture;

@@ -1,7 +1,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include "Engine/Source/Tempest/CMemBlock.h"
+#include "Engine/Source/Tempest/cmemblock.h"
 #include "Engine/Source/Storm/H/storm.h"
 
 // VERIFY: ba4475ac manual
