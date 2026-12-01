@@ -33,6 +33,7 @@ BEGIN_MESSAGE_MAP(CProjectSettingsDlg, CDialog)
     ON_EN_KILLFOCUS(IDC_PROJECT_PATH, &CProjectSettingsDlg::OnProjectPathChanged)
     ON_BN_CLICKED(IDC_DATA_PATH_BROWSE, &CProjectSettingsDlg::OnBrowseDataPath)
     ON_BN_CLICKED(IDC_PROJECT_PATH_BROWSE, &CProjectSettingsDlg::OnBrowseProjectPath)
+    ON_BN_CLICKED(IDC_LIVE_RELOAD, &CProjectSettingsDlg::OnLiveReloadChanged)
 END_MESSAGE_MAP()
 
 // The settings are engine state: nothing to change before the session starts.
@@ -68,6 +69,7 @@ BOOL CProjectSettingsDlg::OnInitDialog() {
     this->SetDlgItemText(IDC_DATA_PATH, CString(path));
     WowEditGetProjectPathSetting(path, sizeof(path));
     this->SetDlgItemText(IDC_PROJECT_PATH, CString(path));
+    this->CheckDlgButton(IDC_LIVE_RELOAD, WowEditGetLiveReload() ? BST_CHECKED : BST_UNCHECKED);
     this->UpdatePathsNote();
 
     this->Refresh();
@@ -120,6 +122,7 @@ void CProjectSettingsDlg::Refresh() {
     this->CheckDlgButton(IDC_TERRAIN_OCCLUSION, active && WowEditGetTerrainOcclusion() ? BST_CHECKED : BST_UNCHECKED);
     this->GetDlgItem(IDC_TEXTURE_LIMIT)->EnableWindow(active);
     this->CheckDlgButton(IDC_TEXTURE_LIMIT, WowEditGetTextureLimit() ? BST_CHECKED : BST_UNCHECKED);
+    this->GetDlgItem(IDC_LIVE_RELOAD)->EnableWindow(active);
 
     for (int i = 0; i < NUM_SLIDERS; i++) {
         const SettingSlider& setting = s_sliders[i];
@@ -274,6 +277,11 @@ void CProjectSettingsDlg::OnBrowseProjectPath() {
     if (this->Browse(IDC_PROJECT_PATH)) {
         this->OnProjectPathChanged();
     }
+}
+
+void CProjectSettingsDlg::OnLiveReloadChanged() {
+    WowEditSetLiveReload(this->IsDlgButtonChecked(IDC_LIVE_RELOAD) == BST_CHECKED);
+    this->CheckDlgButton(IDC_LIVE_RELOAD, WowEditGetLiveReload() ? BST_CHECKED : BST_UNCHECKED);
 }
 
 // Enter in a path box applies it, Escape hides the window.

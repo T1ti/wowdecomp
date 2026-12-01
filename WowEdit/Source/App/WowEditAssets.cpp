@@ -29,6 +29,8 @@ struct ProjectAssetPath {
 };
 
 static TSGrowableArray<ProjectAssetPath> s_changedPaths;
+static TSGrowableArray<ProjectAssetPath> s_savedPaths;
+static bool s_liveReload;
 
 // Without ReadDirectoryChangesExW the notifications carry no attributes, and a removed or renamed entry is gone by the
 // time it is read: the project's directories are listed instead (lowercased, relative to the project folder).
@@ -224,7 +226,8 @@ static void RestartProjectWatch(DWORD now) {
 
 void WowEditAssetsInitialize() {
     WowEditGetProjectPath(s_projectPath, sizeof(s_projectPath));
-    if (OpenProjectArchive()) {
+    s_liveReload = WowEditGetLiveReload();
+    if (OpenProjectArchive() && s_liveReload) {
         OpenProjectWatch();
     }
     s_lastProbe = GetTickCount();
@@ -239,6 +242,7 @@ void WowEditAssetsShutdown() {
     s_projectPath[0] = '\0';
     s_projectPathChanged = false;
     s_changedPaths.SetCount(0);
+    s_savedPaths.SetCount(0);
     s_directories.SetCount(0);
     s_rescan = false;
     s_remountRequested = false;
@@ -250,6 +254,24 @@ void WowEditAssetsProjectPathChanged() {
 
 void WowEditAssetsRequestReload() {
     s_remountRequested = true;
+}
+
+void WowEditAssetsSetLiveReload(bool enabled) {
+    s_liveReload = enabled;
+    if (enabled) {
+        s_lastProbe = GetTickCount() - 1000;
+    } else {
+        CloseProjectWatch();
+        s_changedPaths.SetCount(0);
+        s_directories.SetCount(0);
+        s_rescan = false;
+    }
+}
+
+void WowEditAssetsSavedAsset(const char* path) {
+    ProjectAssetPath* saved = s_savedPaths.New();
+    SStrCopy(saved->name, path, sizeof(saved->name));
+    SStrLower(saved->name);
 }
 
 void WowEditAssetsUpdate() {
@@ -286,7 +308,7 @@ void WowEditAssetsUpdate() {
         if (!s_projectArchive && OpenProjectArchive()) {
             reload = true;
         }
-        if (s_projectArchive) {
+        if (s_projectArchive && s_liveReload) {
             OpenProjectWatch();
             // Files written while there was no watch were not seen: refresh once the watch is back.
             reload = reload || s_projectWatch != INVALID_HANDLE_VALUE;
@@ -298,22 +320,31 @@ void WowEditAssetsUpdate() {
         AsyncFileReadWaitAll();
         if (WowEditStartupRemountArchives()) {
             ConsolePrintf("WowEdit: refreshed client MPQ mounts, including newly available archives");
-            reload = true;
         }
+        reload = true;
     }
 
-    if (reload || (s_rescan && now - s_lastChange >= 500)) {
+    const bool settled = now - s_lastChange >= 500;
+    const bool reloadPaths = !s_rescan && s_changedPaths.Count() && settled;
+    if (reload || (s_rescan && settled)) {
         WowEditWorldReloadAssets();
         s_rescan = false;
         s_changedPaths.SetCount(0);
-    } else if (!s_rescan && s_changedPaths.Count() && now - s_lastChange >= 500) {
+        s_savedPaths.SetCount(0);
+    } else if (s_savedPaths.Count() || reloadPaths) {
         bool reopenMap = false;
         bool refreshPlacement = false;
-        for (uint32_t i = 0; i < s_changedPaths.Count(); i++) {
-            WowEditWorldReloadAsset(s_changedPaths[i].name, reopenMap, refreshPlacement);
+        for (uint32_t i = 0; i < s_savedPaths.Count(); i++) {
+            WowEditWorldReloadAsset(s_savedPaths[i].name, reopenMap, refreshPlacement);
+        }
+        s_savedPaths.SetCount(0);
+        if (reloadPaths) {
+            for (uint32_t i = 0; i < s_changedPaths.Count(); i++) {
+                WowEditWorldReloadAsset(s_changedPaths[i].name, reopenMap, refreshPlacement);
+            }
+            s_changedPaths.SetCount(0);
         }
         WowEditWorldFinishAssetReload(reopenMap, refreshPlacement);
-        s_changedPaths.SetCount(0);
     }
 }
 

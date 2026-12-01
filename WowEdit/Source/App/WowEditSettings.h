@@ -7,8 +7,9 @@
 //   [WowEdit]
 //   DataPath=C:\Games\WoW\Data   the game's Data folder (holding the MPQs), or the folder holding it; empty for
 //                                the folder of the executable, as the game does. Read at start.
-//   ProjectPath=data             the editor project's folder, where saved files go in the client's own layout
-//                                (World\Maps\...); relative to the executable's folder. Default data.
+//   ProjectPath=data             the editor project's loose assets, above the MPQs, where Save writes ADTs;
+//                                relative to the executable's folder. Default data.
+//   LiveReload=1                 watch the project folder for loose asset changes.
 //   MapId=0                      the map opened at start (Map.dbc ID)
 //   StartX=, StartY=, StartZ=    the camera position on it; empty for a default (Northshire on map 0, the middle
 //                                of the map's terrain on the others)
@@ -38,6 +39,7 @@ struct WowEditSettings {
     bool m_hasStart;
     float m_start[3];
     bool m_azerty;
+    bool m_liveReload;
 };
 
 // Reads WowEdit.ini (writing it first if missing).
@@ -62,6 +64,8 @@ void WowEditSetProjectPathSetting(const char* path);
 void WowEditGetProjectPath(char* path, uint32_t size);
 // The client's Data folder in use, absolute, with a trailing backslash.
 void WowEditGetClientDataPath(char* path, uint32_t size);
+bool WowEditGetLiveReload();
+void WowEditSetLiveReload(bool enabled);
 
 #endif
 

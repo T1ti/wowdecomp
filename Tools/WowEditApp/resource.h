@@ -50,6 +50,7 @@
 #define IDC_TEXTURE_LIMIT               1045
 #define IDC_PREVIEW_LABEL               1046
 #define IDC_PREVIEW_ASSET               1047
+#define IDC_LIVE_RELOAD                 1049
 
 #define ID_VIEW_GAME                    33027
 #define ID_VIEW_GRID                    33028

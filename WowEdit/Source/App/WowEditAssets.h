@@ -8,6 +8,8 @@ void WowEditAssetsShutdown();
 void WowEditAssetsUpdate();
 void WowEditAssetsProjectPathChanged();
 void WowEditAssetsRequestReload();
+void WowEditAssetsSetLiveReload(bool enabled);
+void WowEditAssetsSavedAsset(const char* path);
 
 #endif
 

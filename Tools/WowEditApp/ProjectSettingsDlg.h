@@ -35,6 +35,7 @@ class CProjectSettingsDlg : public CDialog {
     afx_msg void OnProjectPathChanged();
     afx_msg void OnBrowseDataPath();
     afx_msg void OnBrowseProjectPath();
+    afx_msg void OnLiveReloadChanged();
     DECLARE_MESSAGE_MAP()
 
     private:

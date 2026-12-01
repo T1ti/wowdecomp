@@ -69,9 +69,11 @@ static void WriteDefaults(const char* iniPath) {
           "; The game's Data folder (holding the MPQs), or the folder holding it.\n"
           "; Empty: the folder of WowEdit64.exe, as the game does.\n"
           "DataPath=\n"
-          "; The editor project's folder: saved files go there in the client's layout (World\\Maps\\...).\n"
-          "; Relative to the folder of WowEdit64.exe, or absolute.\n"
+          "; The editor project's folder: loose files in the client's layout (World\\Maps\\...), read above the MPQs.\n"
+          "; Save writes the edited ADTs there. Relative to the folder of WowEdit64.exe, or absolute.\n"
           "ProjectPath=data\n"
+          "; Automatically reload loose project files. Set to 0 for manual reload.\n"
+          "LiveReload=1\n"
           "; The map opened at start (Map.dbc ID: 0 Eastern Kingdoms, 1 Kalimdor, 530 Outland, 571 Northrend).\n"
           "MapId=0\n"
           "; The camera position at start; empty for a default (Northshire on map 0, the middle of the terrain on others).\n"
@@ -137,6 +139,7 @@ void WowEditLoadSettings() {
     char value[260];
     GetPrivateProfileStringA(SECTION, "DataPath", "", value, sizeof(value), s_settings.m_iniPath);
     ResolveBasePath(value, s_settings.m_basePath, sizeof(s_settings.m_basePath));
+    s_settings.m_liveReload = GetPrivateProfileIntA(SECTION, "LiveReload", 1, s_settings.m_iniPath) != 0;
 
     s_settings.m_mapId = GetPrivateProfileIntA(SECTION, "MapId", 0, s_settings.m_iniPath);
 
@@ -211,15 +214,22 @@ void WowEditSetProjectPathSetting(const char* path) {
 static void Absolute(const char* path, char* result, uint32_t size) {
     char joined[520];
     const bool absolute = (path[0] && path[1] == ':') || (path[0] == '\\' && path[1] == '\\');
-    snprintf(joined, sizeof(joined), "%s%s", absolute ? "" : s_settings.m_exePath, path);
-
-    if (!GetFullPathNameA(joined, size, result, nullptr)) {
-        snprintf(result, size, "%s", joined);
+    if (snprintf(joined, sizeof(joined), "%s%s", absolute ? "" : s_settings.m_exePath, path) >= sizeof(joined)) {
+        result[0] = '\0';
+        return;
     }
 
-    const size_t length = strlen(result);
+    const DWORD length = GetFullPathNameA(joined, size, result, nullptr);
+    if (!length || length >= size) {
+        result[0] = '\0';
+        return;
+    }
 
-    if (length && length + 1 < size && result[length - 1] != '\\' && result[length - 1] != '/') {
+    if (result[length - 1] != '\\' && result[length - 1] != '/') {
+        if (length + 1 >= size) {
+            result[0] = '\0';
+            return;
+        }
         result[length] = '\\';
         result[length + 1] = '\0';
     }
@@ -235,6 +245,18 @@ void WowEditGetClientDataPath(char* path, uint32_t size) {
     char data[300];
     snprintf(data, sizeof(data), "%sData", s_settings.m_basePath[0] ? s_settings.m_basePath : s_settings.m_exePath);
     Absolute(data, path, size);
+}
+
+bool WowEditGetLiveReload() {
+    return s_settings.m_liveReload;
+}
+
+void WowEditSetLiveReload(bool enabled) {
+    if (enabled != WowEditGetLiveReload() &&
+        WritePrivateProfileStringA(SECTION, "LiveReload", enabled ? "1" : "0", s_settings.m_iniPath)) {
+        s_settings.m_liveReload = enabled;
+        WowEditAssetsSetLiveReload(enabled);
+    }
 }
 
 float WowEditSettingsGetFloat(const char* key, float fallback) {
