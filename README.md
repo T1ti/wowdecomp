@@ -88,6 +88,16 @@ logger off in `WowClient` with `-DWOWCLIENT_CRASH_LOG=OFF`.
 2. Point `Data/<locale>/realmlist.wtf` at the server you want to connect to.
 3. Start `bin/Win/WowClient64.exe` (or `Wow64.exe`).
 
+### WowEdit project assets
+
+Set `DataPath` and `ProjectPath` in `bin/Win/WowEdit.ini`. Loose assets in the project folder
+take precedence over the client data. WowEdit watches the project folder and its subdirectories
+for changes to textures, models, and map assets.
+
+Use **Project → Reload Assets** after placing a new patch MPQ or a previously missing optional
+archive in the client Data folder. To edit, replace, or rename an already mounted MPQ, close
+WowEdit first. Storm holds the archive open with read sharing only.
+
 ## Layout
 
 | Path | Contents |

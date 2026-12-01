@@ -2,6 +2,7 @@
 #include "WowEditDoc.h"
 #include <cstdio>
 #include "WowEditApp.h"
+#include "WowEdit/Source/App/WowEditAssets.h"
 #include "WowEdit/Source/App/WowEditMapSession.h"
 #include "WowEdit/Source/App/WowEditSession.h"
 
@@ -14,6 +15,8 @@ IMPLEMENT_DYNCREATE(CWowEditDoc, CDocument)
 
 BEGIN_MESSAGE_MAP(CWowEditDoc, CDocument)
     ON_UPDATE_COMMAND_UI(ID_FILE_SAVE, &CWowEditDoc::OnUpdateFileSave)
+    ON_COMMAND(ID_PROJECT_RELOAD_ASSETS, &CWowEditDoc::OnReloadAssets)
+    ON_UPDATE_COMMAND_UI(ID_PROJECT_RELOAD_ASSETS, &CWowEditDoc::OnUpdateReloadAssets)
     ON_COMMAND(ID_EDIT_UNDO, &CWowEditDoc::OnEditUndo)
     ON_COMMAND(ID_EDIT_REDO, &CWowEditDoc::OnEditRedo)
     ON_UPDATE_COMMAND_UI(ID_EDIT_UNDO, &CWowEditDoc::OnUpdateEditUndo)
@@ -94,6 +97,16 @@ BOOL CWowEditDoc::DoFileSave() {
 
 void CWowEditDoc::OnUpdateFileSave(CCmdUI* cmdUI) {
     cmdUI->Enable(this->IsModified() && !this->m_session->HasPendingActions());
+}
+
+void CWowEditDoc::OnReloadAssets() {
+    if (this->m_session) {
+        WowEditAssetsRequestReload();
+    }
+}
+
+void CWowEditDoc::OnUpdateReloadAssets(CCmdUI* cmdUI) {
+    cmdUI->Enable(this->m_session != nullptr);
 }
 
 // ---- Commands

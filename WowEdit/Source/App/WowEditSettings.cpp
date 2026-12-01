@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include "WowEdit/Source/App/WowEditAssets.h"
 
 // See WowEditSettings.h.
 
@@ -198,7 +199,11 @@ void WowEditGetProjectPathSetting(char* path, uint32_t size) {
 
 void WowEditSetProjectPathSetting(const char* path) {
     if (s_settings.m_iniPath[0]) {
-        WritePrivateProfileStringA(SECTION, "ProjectPath", path, s_settings.m_iniPath);
+        char setting[260];
+        WowEditGetProjectPathSetting(setting, sizeof(setting));
+        if (_stricmp(setting, path) && WritePrivateProfileStringA(SECTION, "ProjectPath", path, s_settings.m_iniPath)) {
+            WowEditAssetsProjectPathChanged();
+        }
     }
 }
 

@@ -148,6 +148,7 @@
 #define ID_PENDING_UNKNOWN13        33258
 #define ID_PENDING_UNKNOWN14        33259
 #define ID_VIEW_PROJECT_SETTINGS        33260
+#define ID_PROJECT_RELOAD_ASSETS        33261
 
 // Control bars. The main toolbar is MFC's (AFX_IDW_TOOLBAR, ID_VIEW_TOOLBAR). New ids for the others, so a bar layout
 // saved by the earlier set of bars (0xE820, the View dialog bar; 0xE821, Brush Settings) is not restored onto these.

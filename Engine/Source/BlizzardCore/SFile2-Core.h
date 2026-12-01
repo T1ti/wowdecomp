@@ -122,6 +122,9 @@ class SFile {
     static int32_t STORMAPI MakeFileLocal(const char* name, int32_t priority, bool wait);
     static int32_t STORMAPI MakeFileLocal(SFileImpl* file, int32_t priority, bool wait);
     static int32_t STORMAPI OpenArchive(const char* archivename, int32_t priority, uint32_t flags, SArchive** archive);
+#ifdef WOWDECOMP_TOOL_FEATURES
+    static bool OpenDirectoryArchive(const char* path, int32_t priority, SArchive** archive);
+#endif
     static int32_t STORMAPI OpenEx(SArchive* archive, const char* name, uint32_t flags, SFileImpl** result);
     static int32_t STORMAPI OpenPathAsArchive(SArchive* archive, const char* path, int32_t priority, uint32_t flags, SArchive** result);
     static int32_t STORMAPI ReadFile(SArchive* archive, const char* name, void** data, uint32_t* size, uint32_t extra, uint32_t flags, SOVERLAPPED* overlapped);

@@ -30,6 +30,7 @@
 #include "WoW/Source/WorldClient/shadow.h"
 #include "WoW/Source/WowSysMessageOutput.h"
 #include "WowEdit/Source/App/WowEditSession.h"
+#include "WowEdit/Source/App/WowEditAssets.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditStartup.h"
 
@@ -54,6 +55,8 @@ static int32_t OnUpdate(const void* data, void* param) {
     if (s_host.idle) {
         s_host.idle(s_host.param);
     }
+
+    WowEditAssetsUpdate();
 
     return 1;
 }
@@ -129,6 +132,8 @@ int32_t WowEditEngineRun(const WowEditHost& host) {
         return 1;
     }
 
+    WowEditAssetsInitialize();
+
     BaseInitializeGlobal();
     EventInitialize(1, 0);
     CVar* timingMethod = CVar::Register("timingMethod", "Desired timing method", CVAR_FLAGS::CVAR_LATCH, "0", nullptr, CATEGORY_DEFAULT, false, nullptr, false);
@@ -158,6 +163,7 @@ int32_t WowEditEngineRun(const WowEditHost& host) {
     CVar::Destroy();
     ConsoleCommandDestroy();
     BaseDestroyGlobal();
+    WowEditAssetsShutdown();
     WowEditStartupCloseData();
     StormDestroy();
 

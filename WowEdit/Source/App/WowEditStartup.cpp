@@ -92,6 +92,7 @@ static const EditArchive s_editArchives[] = {
 static const char* const s_editLocales[NUM_LOCALES] = { "enUS", "koKR", "frFR", "deDE", "zhCN", "zhTW", "esES", "esMX", "ruRU" };
 
 static TSGrowableArray<SArchive*> s_archives;
+static char s_archiveLocale[5];
 
 static const uint32_t ARCHIVE_FLAGS = System_SFile::ARCHIVE_FLAG_CONVERT_LEGACY_TABLES | System_SFile::ARCHIVE_FLAG_INITIALIZE_TABLES_ON_OPEN;
 
@@ -127,7 +128,7 @@ static void ReplaceLocale(char* path, const char* locale) {
 
 static bool LocaleInstalled(const char* locale) {
     char path[260];
-    SStrPrintf(path, sizeof(path), "Data\\%s\\locale-%s.MPQ", locale, locale);
+    SStrPrintf(path, sizeof(path), "%sData\\%s\\locale-%s.MPQ", SFile::m_basePath, locale, locale);
     return OsFileExists(path) != 0;
 }
 
@@ -184,18 +185,27 @@ static int32_t ComparePathsDescending(const void* a, const void* b, void* contex
 // As PatchFiles (WoW/Source/WowServices/PatchFiles.cpp) for an installation without a retail install path: the
 // numbered patches sorted by name, then the unnumbered ones.
 static void FindPatchArchives(const char* locale, TSGrowableArray<char*>& paths) {
+    char data[260];
     char directory[260];
     char pattern[260];
 
-    SStrPrintf(directory, sizeof(directory), "Data\\%s\\", locale);
-    ListPatchArchives("Data\\", "patch-?.MPQ", paths);
+    SStrPrintf(data, sizeof(data), "%sData\\", SFile::m_basePath);
+    SStrPrintf(directory, sizeof(directory), "%s%s\\", data, locale);
+    ListPatchArchives(data, "patch-?.MPQ", paths);
     SStrPrintf(pattern, sizeof(pattern), "patch-%s-?.MPQ", locale);
     ListPatchArchives(directory, pattern, paths);
     quicksort(paths.Ptr(), paths.Count(), sizeof(char*), ComparePathsDescending, nullptr);
 
-    ListPatchArchives("Data\\", "patch.MPQ", paths);
+    ListPatchArchives(data, "patch.MPQ", paths);
     SStrPrintf(pattern, sizeof(pattern), "patch-%s.MPQ", locale);
     ListPatchArchives(directory, pattern, paths);
+}
+
+static void CloseArchives(TSGrowableArray<SArchive*>& archives) {
+    for (uint32_t i = archives.Count(); i; i--) {
+        SFile::CloseArchive(archives[i - 1]);
+    }
+    archives.SetCount(0);
 }
 
 bool WowEditStartupOpenData() {
@@ -217,6 +227,14 @@ bool WowEditStartupOpenData() {
     SStrPrintf(dataPath, sizeof(dataPath), "Data\\%s", locale);
     SFile::SetDataPathAlternate(dataPath);
     SFile::RebuildHash();
+    SStrCopy(s_archiveLocale, locale, sizeof(s_archiveLocale));
+    return WowEditStartupRemountArchives();
+}
+
+bool WowEditStartupRemountArchives() {
+    const char* locale = s_archiveLocale;
+    const bool starting = !s_archives.Count();
+    TSGrowableArray<SArchive*> archives;
 
     // Patches above the base archives, the later ones higher (the client's priorities, from 64).
     TSGrowableArray<char*> patches;
@@ -227,22 +245,27 @@ bool WowEditStartupOpenData() {
         SArchive* archive = nullptr;
 
         if (SFile::OpenArchive(patches[i - 1], priority, ARCHIVE_FLAGS, &archive)) {
-            *s_archives.New() = archive;
+            *archives.New() = archive;
             priority++;
+        } else if (!starting) {
+            // As at startup, a patch that does not open is skipped rather than failing the remount.
+            ConsolePrintf("WowEdit: skipped patch %s, which could not be opened", patches[i - 1]);
         }
 
         SMemFree(patches[i - 1], __FILE__, __LINE__, 0);
     }
 
     // The base archives, from 63 down.
-    const uint32_t availability = OsFileExists("Data\\common.MPQ") ? 2 : 1;
+    char common[260];
+    SStrPrintf(common, sizeof(common), "%sData\\common.MPQ", SFile::m_basePath);
+    const uint32_t availability = OsFileExists(common) ? 2 : 1;
     int32_t basePriority = 63;
     bool hasExpansion = false;
     bool hasLichKing = false;
 
     for (uint32_t i = 0; i < sizeof(s_editArchives) / sizeof(s_editArchives[0]); i++) {
         char path[260];
-        SStrPrintf(path, sizeof(path), "Data\\%s", s_editArchives[i].m_name);
+        SStrPrintf(path, sizeof(path), "%sData\\%s", SFile::m_basePath, s_editArchives[i].m_name);
         ReplaceLocale(path, locale);
 
         SArchive* archive = nullptr;
@@ -250,14 +273,18 @@ bool WowEditStartupOpenData() {
         if (!(s_editArchives[i].m_availabilityMask & availability)) {
             // As the client: not this installation's archive, and no priority taken.
         } else if (SFile::OpenArchive(path, basePriority, ARCHIVE_FLAGS, &archive)) {
-            *s_archives.New() = archive;
+            *archives.New() = archive;
             hasExpansion = hasExpansion || !SStrCmpI(s_editArchives[i].m_name, "expansion.MPQ", STORM_MAX_STR);
             hasLichKing = hasLichKing || !SStrCmpI(s_editArchives[i].m_name, "lichking.MPQ", STORM_MAX_STR);
-        } else if (s_editArchives[i].m_required) {
-            // As the client's message for a missing archive.
-            char message[300];
-            SStrPrintf(message, sizeof(message), "Failed to open archive %s.", path);
-            OsGuiMessageBox(nullptr, OSGUI_MESSAGE_STYLE_OK, message, "Missing or corrupted data");
+        } else if (s_editArchives[i].m_required || (!starting && OsFileExists(path))) {
+            if (starting) {
+                char message[300];
+                SStrPrintf(message, sizeof(message), "Failed to open archive %s.", path);
+                OsGuiMessageBox(nullptr, OSGUI_MESSAGE_STYLE_OK, message, "Missing or corrupted data");
+            } else {
+                ConsolePrintf("WowEdit: could not remount %s", path);
+            }
+            CloseArchives(archives);
             return false;
         }
 
@@ -265,16 +292,14 @@ bool WowEditStartupOpenData() {
     }
 
     // As the client, from the expansion archives installed.
+    CloseArchives(s_archives);
+    s_archives.Set(archives.Count(), archives.Ptr());
     s_expansionLevel = hasLichKing ? EXPANSION_LICH_KING : (hasExpansion ? EXPANSION_BURNING_CRUSADE : EXPANSION_CLASSIC);
     return true;
 }
 
 void WowEditStartupCloseData() {
-    for (uint32_t i = s_archives.Count(); i; i--) {
-        SFile::CloseArchive(s_archives[i - 1]);
-    }
-
-    s_archives.SetCount(0);
+    CloseArchives(s_archives);
     ShutdownStreamingIfTrial();
     StopStreaming();
 }

@@ -46,6 +46,8 @@ class CWowEditDoc : public CDocument {
     BOOL DoFileSave() override;
 
     afx_msg void OnUpdateFileSave(CCmdUI* cmdUI);
+    afx_msg void OnReloadAssets();
+    afx_msg void OnUpdateReloadAssets(CCmdUI* cmdUI);
     afx_msg void OnEditUndo();
     afx_msg void OnEditRedo();
     afx_msg void OnUpdateEditUndo(CCmdUI* cmdUI);

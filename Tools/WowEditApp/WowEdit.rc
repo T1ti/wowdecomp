@@ -22,6 +22,7 @@ BEGIN
         MENUITEM "&World Tool\tCtrl+O",             ID_VIEW_WORLD_TOOL
         MENUITEM "&Project Settings",               ID_VIEW_PROJECT_SETTINGS
         MENUITEM "&Save Area Edits\tCtrl+S",        ID_FILE_SAVE
+        MENUITEM "&Reload Assets",                 ID_PROJECT_RELOAD_ASSETS
         MENUITEM SEPARATOR
         MENUITEM "E&xit",                           ID_APP_EXIT
     END
@@ -290,6 +291,7 @@ STRINGTABLE
 BEGIN
     ID_VIEW_WORLD_TOOL      "Show the world tool\nWorld Tool"
     ID_VIEW_PROJECT_SETTINGS "Show the project settings: paths, terrain tiles, object distances and performance\nProject Settings"
+    ID_PROJECT_RELOAD_ASSETS "Discover new client MPQs and refresh the map. Close WowEdit to replace mounted MPQs.\nReload Assets"
     ID_VIEW_GAME            "Toggle view settings to match in game view\nGame View"
     ID_VIEW_GRID            "Turn Grids on/off\nGrid"
     ID_VIEW_AREAS           "Each terrain chunk in a color of its area ID\nArea IDs"

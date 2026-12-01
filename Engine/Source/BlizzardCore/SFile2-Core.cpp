@@ -1363,3 +1363,24 @@ bool System_SFile2::InitSoundCache(SOUNDCACHECALLBACK callback) {
 
     return result;
 }
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+#include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/MPQGlobals.h"
+
+bool SFile::OpenDirectoryArchive(const char* path, int32_t priority, SArchive** archive) {
+    *archive = nullptr;
+    if (!Blizzard::File::IsDirectory(path)) {
+        return false;
+    }
+
+    // Keep asset readers out until the legacy mount has both linked the archive and assigned its directory.
+    Blizzard::Lock::ScopedMutex lock(System_MPQGlobals::GetArchiveLock()->m_mutex);
+    System_SFile::ARCHIVEREC* handle;
+    if (!System_SFile::OpenDirectPathAsArchive(path, priority, 0, &handle)) {
+        return false;
+    }
+
+    *archive = new (0u, __FILE__, __LINE__) SArchive { SARCHIVE_MPQ, handle };
+    return true;
+}
+#endif

@@ -15,6 +15,7 @@ void WowEditStartupSetDataPath(const char* basePath);
 // After the cvars are loaded: the locale ("locale" cvar, or the first installed one) and the archives, in the client's
 // order and priorities. False with a required archive missing; the error is in the log.
 bool WowEditStartupOpenData();
+bool WowEditStartupRemountArchives();
 void WowEditStartupCloseData();
 
 // In the interactive event context, after the device is created: the client's engine services (textures, models,

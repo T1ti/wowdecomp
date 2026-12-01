@@ -2618,3 +2618,102 @@ CTexture* TextureCreate(const char* fileName, CGxTexFlags texFlags, CStatus* sta
 
     return TextureCreateSolid(s_defaultColor);
 }
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+void TextureInvalidateFileCache() {
+    for (CTexture* texture = s_textureList.Head(); !s_textureList.IsEnd(texture); texture = s_textureList.RawNext(texture)) {
+        if (texture->filename[0]) {
+            s_textureCache.Unlink(texture);
+        }
+    }
+}
+
+bool TextureReloadFile(const char* path) {
+    char stem[260];
+    SStrCopy(stem, path, sizeof(stem));
+    *OsPathFindExtensionWithDot(stem) = '\0';
+    bool rebuild = false;
+
+    for (CTexture* texture = s_textureCache.Head(); texture;) {
+        CTexture* next = s_textureCache.Next(texture);
+        char name[260];
+        SStrCopy(name, texture->filename, sizeof(name));
+        for (char* c = name; *c; c++) {
+            if (*c == '/') {
+                *c = '\\';
+            }
+        }
+        const bool implicit = !SStrCmpI(name, stem, sizeof(name));
+        if (implicit || !SStrCmpI(name, path, sizeof(name))) {
+            AsyncTextureWait(texture);
+            char file[260];
+            SStrCopy(file, path, sizeof(file));
+            char* extension = OsPathFindExtensionWithDot(file);
+            if (implicit) {
+                SStrCopy(extension, ".blp", sizeof(file) - (extension - file));
+                if (!SFile::FileExists(file)) {
+                    SStrCopy(extension, ".tga", sizeof(file) - (extension - file));
+                }
+            }
+
+            CTexture* replacement = nullptr;
+            const uint32_t flags = texture->flags & CTexture::FLAGS::UNKNOWN_2;
+            const bool blp = TextureDiscoverFileType(file) == TEXFILETYPE_BLP;
+            const bool exists = SFile::FileExists(file);
+            if (exists && blp) {
+                void* data = nullptr;
+                uint32_t size = 0;
+                if (SFileLoadFileEx(nullptr, file, &data, &size, 0, flags != 0, nullptr)) {
+                    if (size >= sizeof(BLPHeader)) {
+                        const auto& header = *static_cast<const BLPHeader*>(data);
+                        bool valid = header.width && header.height;
+                        for (uint32_t mip = 0; mip < BLP_MIP_SLOTS; mip++) {
+                            valid &= header.mipOffsets[mip] <= size
+                                && header.mipSizes[mip] <= size - header.mipOffsets[mip];
+                        }
+                        if (valid) {
+                            replacement = new ("HTEXTURE", SLOG_OBJECT) CTexture;
+                            HandleCreate(replacement, "HTEXTURE");
+                            replacement->flags = flags;
+                            replacement->gxTexFlags = texture->m_key.m_texFlags;
+                            if (implicit) {
+                                *extension = '\0';
+                            }
+                            SStrCopy(replacement->filename, file, sizeof(replacement->filename));
+                            PumpBlpTextureAsync(replacement, data);
+                        }
+                    }
+                    SFileUnloadFile(data);
+                }
+            } else if (exists) {
+                CStatus status;
+                replacement = CreateTgaTexture(file, implicit ? extension : nullptr, flags != 0,
+                    texture->m_key.m_texFlags, &status);
+            }
+
+            CGxTex* live = texture->m_gxTex;
+            CGxTex* staged = replacement ? replacement->m_gxTex : nullptr;
+            if (live && staged && staged->m_userArg == replacement &&
+                texture->alphaBits == replacement->alphaBits &&
+                live->m_width == staged->m_width && live->m_height == staged->m_height &&
+                live->m_format == staged->m_format && live->m_dataFormat == staged->m_dataFormat &&
+                live->m_userFunc == staged->m_userFunc && live->m_target == staged->m_target) {
+                s_pumping = blp;
+                GxTexUpdate(live, 0, 0, live->m_width, live->m_height, 1);
+                s_pumping = 0;
+            } else if (!exists || staged) {
+                // Materials with an atlas slot, a changed format, or a missing file must be created again.
+                s_textureCache.Unlink(texture);
+                rebuild = true;
+            }
+
+            if (replacement) {
+                HandleClose(reinterpret_cast<HOBJECT>(replacement));
+            }
+        }
+        texture = next;
+    }
+
+    return rebuild;
+}
+#endif

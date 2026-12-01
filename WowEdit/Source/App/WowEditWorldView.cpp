@@ -3,11 +3,14 @@
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include <cmath>
+#include <cstring>
 #include "Engine/Source/Base/Coordinate.h"
+#include "Engine/Source/BlizzardCore/SFile2-Core.h"
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/ConsoleBase/IConsole.h"
 #include "Engine/Source/Event/Event.h"
 #include "Engine/Source/Model2/M2Model.h"
+#include "Engine/Source/Model2/M2Cache.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Gxu/GxuDebugDraw.h"
@@ -15,6 +18,8 @@
 #include "Engine/Source/Os/Time.h"
 #include "Engine/Source/Scrn/Scrn.h"
 #include "Engine/Source/Services/Camera.h"
+#include "Engine/Source/Services/AsyncFile.h"
+#include "Engine/Source/Services/Texture.h"
 #include "Engine/Source/ShaderEffect/ShaderEffect.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
@@ -25,11 +30,15 @@
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
 #include "WoW/Source/UIUtil/CSimpleCamera.h"
 #include "WoW/Source/WorldClient/Barrier.h"
+#include "WoW/Source/WorldClient/CMapBaseObjLink.h"
 #include "WoW/Source/WorldClient/DayNight.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
 #include "WoW/Source/WorldClient/FrameTime.h"
 #include "WoW/Source/WorldClient/Map.h"
+#include "WoW/Source/WorldClient/MapArea.h"
 #include "WoW/Source/WorldClient/MapChunk.h"
+#include "WoW/Source/WorldClient/MapObj.h"
+#include "WoW/Source/WorldClient/MapObjDef.h"
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
 #include "WoW/Source/WorldClient/MapWeather.h"
 #include "WoW/Source/WorldClient/Types.h"
@@ -614,7 +623,7 @@ int32_t WowEditWorldGetAreaId(const CMapChunk& chunk) {
     return s_areaEdits->AreaId(chunk);
 }
 
-bool WowEditWorldLoadMap(int32_t mapId, const C3Vector* position) {
+static bool LoadMap(int32_t mapId, const C3Vector* position, bool reloadAssets, bool keepPlacement) {
     CSimpleCamera* camera = Camera();
     if (!camera) {
         return false;
@@ -625,8 +634,17 @@ bool WowEditWorldLoadMap(int32_t mapId, const C3Vector* position) {
         return false;
     }
 
-    WowEditPlacementClear();
+    if (!keepPlacement) {
+        WowEditPlacementClear();
+    }
     s_map.Close();
+    if (reloadAssets) {
+        AsyncFileReadWaitAll();
+        if (World::s_m2Scene) {
+            World::s_m2Scene->m_cache->ClearSharedHash();
+        }
+        TextureInvalidateFileCache();
+    }
     WowEditLocationInfoClear();
     s_tileX = -1;
     s_tileY = -1;
@@ -673,6 +691,168 @@ bool WowEditWorldLoadMap(int32_t mapId, const C3Vector* position) {
 
     ConsolePrintf("WowEdit: map %d (%s) at %.1f %.1f %.1f", mapId, map->m_directory, camera->m_position.x, camera->m_position.y, camera->m_position.z);
     return true;
+}
+
+bool WowEditWorldLoadMap(int32_t mapId, const C3Vector* position) {
+    return LoadMap(mapId, position, false, false);
+}
+
+void WowEditWorldReloadAssets() {
+    const MapRec* map = s_map.GetMap();
+    CSimpleCamera* camera = Camera();
+    if (map && camera) {
+        const C3Vector position = camera->m_position;
+        if (LoadMap(map->m_id, &position, true, true)) {
+            WowEditPlacementRefresh();
+            ConsolePrintf("WowEdit: refreshed map assets");
+        }
+    }
+}
+
+static bool MatchAssetPath(const char* path, const char* name, size_t length) {
+    for (size_t i = 0; i < length; i++) {
+        const char a = path[i];
+        char b = name[i];
+        if (b == '/') {
+            b = '\\';
+        } else if (b >= 'A' && b <= 'Z') {
+            b += 'a' - 'A';
+        }
+        if (!a || a != b) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool MatchAssetFamily(const char* path, const char* extension, const char* name) {
+    const char* nameExtension = strrchr(name, '.');
+    if (!nameExtension) {
+        return false;
+    }
+    const size_t stem = nameExtension - name;
+    if (!MatchAssetPath(path, name, stem) || extension < path + stem) {
+        return false;
+    }
+    const char* suffix = path + stem;
+    if (extension == suffix) {
+        return !SStrCmpI(extension, nameExtension, STORM_MAX_STR);
+    }
+    if (!strcmp(extension, ".skin")) {
+        return extension - suffix == 2 && strspn(suffix, "0123456789") == 2;
+    }
+    if (!strcmp(extension, ".anim")) {
+        const size_t idLength = strspn(suffix, "0123456789");
+        return (idLength == 4 || idLength == 5) && extension - suffix == idLength + 3
+            && suffix[idLength] == '-' && strspn(suffix + idLength + 1, "0123456789") == 2;
+    }
+    return !strcmp(extension, ".wmo") && extension - suffix == 4
+        && suffix[0] == '_' && strspn(suffix + 1, "0123456789") == 3;
+}
+
+// A texture by its whole name, or by the name without its extension as TextureCreate keeps an implicit one.
+static bool MatchTexturePath(const char* path, const char* extension, const char* name) {
+    const size_t length = strlen(name);
+    return length && MatchAssetPath(path, name, length) && (!path[length] || path + length == extension);
+}
+
+// Takes the matching models out of the model cache, so the next request loads them again. True if a model other than
+// the placement preview still uses one.
+template <typename Match>
+static bool UnlinkSharedModels(Match match) {
+    if (!World::s_m2Scene) {
+        return false;
+    }
+
+    bool used = false;
+    const CM2Shared* preview = WowEditPlacementSharedModel();
+    for (CM2Shared*& bucket : World::s_m2Scene->m_cache->m_shared) {
+        for (CM2Shared* shared = bucket; shared;) {
+            CM2Shared* next = shared->m_next;
+            if (match(shared)) {
+                used |= shared->m_refCount > (shared == preview ? 1u : 0u);
+                *shared->m_previous = next;
+                if (next) {
+                    next->m_previous = shared->m_previous;
+                }
+                shared->m_previous = nullptr;
+                shared->m_next = nullptr;
+            }
+            shared = next;
+        }
+    }
+    return used;
+}
+
+void WowEditWorldReloadAsset(const char* path, bool& reopenMap, bool& refreshPlacement) {
+    const char* extension = strrchr(path, '.');
+    if (!extension) {
+        return;
+    }
+
+    if (!strcmp(extension, ".blp") || !strcmp(extension, ".tga")) {
+        if (TextureReloadFile(path)) {
+            // A texture created again: the cached models hold the old one, so they are loaded again too.
+            UnlinkSharedModels([&](const CM2Shared* shared) {
+                if (!shared->m_textures || !shared->m_data) {
+                    return false;
+                }
+                for (uint32_t i = 0; i < shared->m_data->textures.count; i++) {
+                    const CTexture* texture = shared->m_textures[i];
+                    if (texture && MatchTexturePath(path, extension, texture->filename)) {
+                        return true;
+                    }
+                }
+                return false;
+            });
+            reopenMap = true;
+            refreshPlacement = true;
+        }
+    } else if (!strcmp(extension, ".m2") || !strcmp(extension, ".skin") || !strcmp(extension, ".anim")) {
+        refreshPlacement |= MatchAssetFamily(path, extension, WowEditPlacementModelPath());
+        reopenMap |= UnlinkSharedModels([&](const CM2Shared* shared) {
+            return MatchAssetFamily(path, extension, shared->m_fileName);
+        });
+    } else if (!strcmp(extension, ".wmo")) {
+        for (CMapObjDef* def = CMap::mapObjDefHash.Head(); def; def = CMap::mapObjDefHash.Next(def)) {
+            if (def->mapObj && MatchAssetFamily(path, extension, def->mapObj->wmoName)) {
+                reopenMap = true;
+                break;
+            }
+        }
+    } else if (s_map.GetMap()) {
+        char name[260];
+        if (!strcmp(extension, ".adt") && SFile::FileExists(path)) {
+            for (CMapBaseObjLink* link = CMap::areaLinkList.Head(); link; link = CMap::areaLinkList.Next(link)) {
+                auto* area = static_cast<CMapArea*>(link->owner);
+                SStrPrintf(name, sizeof(name), "%s\\%s_%d_%d.adt", CMap::mapPath, CMap::mapName, area->index.x, area->index.y);
+                if (!SStrCmpI(name, path, sizeof(name))) {
+                    CMap::FreeBaseObjLink(link);
+                    CMap::PurgeArea(area);
+                    WowEditLocationInfoClear();
+                    ConsolePrintf("WowEdit: refreshing terrain tile %s", path);
+                    break;
+                }
+            }
+        } else if (!strcmp(extension, ".wdt") || !strcmp(extension, ".wdl")) {
+            SStrPrintf(name, sizeof(name), "%s\\%s%s", CMap::mapPath, CMap::mapName, extension);
+            reopenMap |= !SStrCmpI(name, path, sizeof(name));
+        }
+    }
+}
+
+void WowEditWorldFinishAssetReload(bool reopenMap, bool refreshPlacement) {
+    const MapRec* map = s_map.GetMap();
+    CSimpleCamera* camera = Camera();
+    if (reopenMap && map && camera) {
+        const C3Vector position = camera->m_position;
+        if (LoadMap(map->m_id, &position, false, true)) {
+            ConsolePrintf("WowEdit: refreshed map for changed project assets");
+        }
+    }
+    if (refreshPlacement) {
+        WowEditPlacementRefresh();
+    }
 }
 
 int32_t WowEditWorldGetMapId() {

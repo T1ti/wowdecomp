@@ -21,6 +21,8 @@
 
 static CM2Model* s_preview;
 static float s_scale;
+static int32_t s_displayId;
+static char s_modelPath[260];
 
 static CM2Model* CreatePreview(const char* fileName) {
     char path[260];
@@ -76,6 +78,7 @@ static void PreviewLighting(CM2Model* model, CM2Lighting* lighting, void* userAr
 static void SetPreview(CM2Model* model, float scale) {
     WowEditPlacementClear();
     s_preview = model;
+    SStrCopy(s_modelPath, model->m_shared->m_fileName, sizeof(s_modelPath));
     s_scale = scale > 0.0f ? scale : 1.0f;
     model->SetBoneSequence(M2_KEY_BONE_NONE, ANIM_STAND, M2_RANDOM_VARIATION, 0, 1.0f, 1, 1);
     model->m_lightingCallback = PreviewLighting;
@@ -97,6 +100,7 @@ bool WowEditPlacementPreviewCreature(int32_t displayId) {
         model->m_runtimeFlags |= M2_FLAGS::M2_FORCE_PROJECTED_TEXTURES;
     }
     SetPreview(model, display->m_creatureModelScale * modelData->m_modelScale);
+    s_displayId = displayId;
     return true;
 }
 
@@ -111,17 +115,46 @@ bool WowEditPlacementPreviewDoodad(const char* fileName) {
 }
 
 bool WowEditPlacementIsActive() {
-    return s_preview != nullptr;
+    return s_modelPath[0] != '\0';
 }
 
 void WowEditPlacementClear() {
+    s_displayId = 0;
+    s_modelPath[0] = '\0';
     if (s_preview) {
         s_preview->Release();
         s_preview = nullptr;
     }
 }
 
+void WowEditPlacementRefresh() {
+    bool refreshed = false;
+    if (s_displayId) {
+        refreshed = WowEditPlacementPreviewCreature(s_displayId);
+    } else if (s_modelPath[0]) {
+        char path[sizeof(s_modelPath)];
+        SStrCopy(path, s_modelPath, sizeof(path));
+        refreshed = WowEditPlacementPreviewDoodad(path);
+    }
+    if (!refreshed && s_preview) {
+        s_preview->Release();
+        s_preview = nullptr;
+    }
+}
+
+const char* WowEditPlacementModelPath() {
+    return s_modelPath;
+}
+
+const CM2Shared* WowEditPlacementSharedModel() {
+    return s_preview ? s_preview->m_shared : nullptr;
+}
+
 void WowEditPlacementUpdate(const C3Vector* position) {
+    if (!s_preview) {
+        return;
+    }
+
     if (!position) {
         s_preview->SetAnimating(0);
         return;
