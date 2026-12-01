@@ -39,24 +39,8 @@ void CBaseManaged::Validate(float time) {
 }
 
 // INLINED
-template <class T>
-TManaged<T>::TManaged(const T& value) {
-    this->m_data = value;
-}
-
-// INLINED
 CAngle::CAngle(float angle) : TManaged<float>(0.0f) {
     this->Set_(angle);
-}
-
-// VERIFY: 17bd52ca auto
-// OFFSET: [0x004BEB90, 0x004BF580]
-template <class T>
-void TManaged<T>::Set_(const T& value) {
-    if (value != this->m_data) {
-        this->m_flags |= CBaseManaged::UPDATED;
-        this->m_data = value;
-    }
 }
 
 // VERIFY: a5190ff5 manual
@@ -169,37 +153,6 @@ void CameraGetLineSegment(float x, float y, C3Vector* start, C3Vector* end) {
     end->x = farLeftX + (farRightX - farLeftX) * x;
     end->y = farLeftY + (farRightY - farLeftY) * x;
     end->z = farLeftZ + (farRightZ - farLeftZ) * x;
-}
-
-// VERIFY: ad64dcf0 auto
-// OFFSET: [0x004BF410, 0x004BF4B0]
-template <class T>
-void TManaged<T>::Update(float time) {
-    if (this->m_updateFcn) {
-        T value = this->m_data;
-        this->m_updateFcn(time, this->m_updateData, &value);
-        this->Set_(value);
-    }
-
-    this->m_flags &= ~CBaseManaged::REQUIRESUPDATE;
-}
-
-// VERIFY: f9cfcece auto
-// OFFSET: [0x004BF450, 0x004BF5D0]
-template <class T>
-void TManaged<T>::Validate(float time) {
-    if (this->m_updateFcn) {
-        T value = this->m_data;
-        T original = this->m_data;
-        this->m_updateFcn(time, this->m_updateData, &value);
-
-        if (original != value) {
-            SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
-            return;
-        }
-    }
-
-    this->m_flags &= ~CBaseManaged::REQUIRESUPDATE;
 }
 
 // VERIFY: a8b9e377 manual
