@@ -696,28 +696,3 @@ void C3Spline_CatmullRom::ISetPoints(const C3Vector* pts, uint32_t count) {
     C3Spline::ISetPoints(pts, count);
 }
 
-// VERIFY: 4e0fa75c manual
-// OFFSET: 0x004F4AE0
-// 12213 inlines this from SplineMove.h; its assert names the point count numPoints.
-CDataStore& operator>>(CDataStore& msg, C3Spline_CatmullRom& spline) {
-    uint32_t numPoints = 0;
-    msg.Get(numPoints);
-
-    void* points;
-    msg.GetDataInSitu(points, sizeof(C3Vector) * numPoints);
-
-    uint8_t mode;
-    msg.Get(mode);
-    spline.splineMode = static_cast<SPLINE_MODE>(mode);
-
-    if (numPoints) {
-        bool splinePointsFitInPacket = msg.IsValid();
-        STORM_ASSERT(splinePointsFitInPacket); // 12213 (SplineMove.h:135) also prints numPoints
-
-        if (splinePointsFitInPacket) {
-            spline.SetPoints(static_cast<const C3Vector*>(points), numPoints);
-        }
-    }
-
-    return msg;
-}

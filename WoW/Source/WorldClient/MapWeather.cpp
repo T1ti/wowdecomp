@@ -42,7 +42,7 @@
 #include "Engine/Source/Tempest/C2Vector.h"
 #include "Engine/Source/Tempest/C3Spline.h"
 #include "Engine/Source/Tempest/C3Spline_CatmullRom.h"
-#include "WoW/Source/Object/CMoveSpline.h"
+#include "WoW/Source/Object/SplineMove.h"
 #include "WoW/Source/Object/MovementShared.h"
 #include "WoW/Source/Object/ObjectClient/Movement_C.h"
 #include "Sand.h"

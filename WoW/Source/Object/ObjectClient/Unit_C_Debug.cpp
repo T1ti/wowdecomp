@@ -8,7 +8,7 @@
 #include "Engine/Source/Model2/M2Model.h"
 #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
 #include "Engine/Source/Gxu/GxuDebugDraw.h"
-#include "WoW/Source/Object/CMoveSpline.h"
+#include "WoW/Source/Object/SplineMove.h"
 #include "WoW/Source/Object/ObjectClient/Movement_C.h"
 #include "WoW/Source/Ui/GameUI.h"
 #include "WoW/Source/Game/GameClient/ProjectTex.h"

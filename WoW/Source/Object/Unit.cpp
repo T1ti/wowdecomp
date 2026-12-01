@@ -1,7 +1,7 @@
 #include "Unit.h"
 #include "WoW/Source/DB/Rec/EmotesRec.h"
 #include "WoW/Source/Object/Types.h"
-#include "WoW/Source/Object/CMoveSpline.h"
+#include "WoW/Source/Object/SplineMove.h"
 #include "WoW/Source/Object/Movement.h"
 #include "WoW/Source/Object/Object.h"
 

@@ -67,7 +67,7 @@
 #include "WoW/Source/Magic/MagicClient/SpellVisuals.h"
 #include "WoW/Source/Net/NetClient/NetClient.h"
 #include "WoW/Source/Net/Types.h"
-#include "WoW/Source/Object/CMoveSpline.h"
+#include "WoW/Source/Object/SplineMove.h"
 #include "WoW/Source/Object/CreatureStats.h"
 #include "WoW/Source/Object/Object.h"
 #include "WoW/Source/Object/ObjectClient/Corpse_C.h"

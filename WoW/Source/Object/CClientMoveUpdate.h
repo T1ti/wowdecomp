@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include "WoW/Source/Object/CMovementStatus.h"
-#include "WoW/Source/Object/CMoveSpline.h"
+#include "WoW/Source/Object/SplineMove.h"
 
 struct CClientMoveUpdate {
     /* 0000 */ CMovementStatus status;

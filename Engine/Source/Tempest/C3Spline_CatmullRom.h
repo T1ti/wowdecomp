@@ -33,6 +33,4 @@ class C3Spline_CatmullRom : public C3Spline {
     float SegLength(uint32_t seg);
 };
 
-CDataStore& operator>>(CDataStore& msg, C3Spline_CatmullRom& spline);
-
 #endif

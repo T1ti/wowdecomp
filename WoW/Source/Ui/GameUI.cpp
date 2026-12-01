@@ -154,7 +154,7 @@
 #include <malloc.h>
 #include "Engine/Source/Tempest/CMath.h"
 #include "WoW/Source/DB/Rec/WeatherRec.h"
-#include "WoW/Source/Object/CMoveSpline.h"
+#include "WoW/Source/Object/SplineMove.h"
 #include "WoW/Source/Object/ObjectClient/Corpse_C.h"
 #include "WoW/Source/WorldClient/DayNight.h"
 #include "WoW/Source/WorldClient/MapWeather.h"

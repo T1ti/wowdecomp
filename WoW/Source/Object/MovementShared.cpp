@@ -11,7 +11,7 @@
 #include "WoW/Source/Net/Types.h"
 #include "WoW/Source/Object/MovementGlobals.h"
 #include "WoW/Source/Object/CMovementStatus.h"
-#include "WoW/Source/Object/CMoveSpline.h"
+#include "WoW/Source/Object/SplineMove.h"
 #include "WoW/Source/Object/ObjectClient/Movement_C.h"
 #include "WoW/Source/Object/Types.h"
 

@@ -21,7 +21,7 @@
 #include "WoW/Source/DB/Rec/VehicleRec.h"
 #include "WoW/Source/DB/Rec/VehicleSeatRec.h"
 #include "WoW/Source/Magic/MagicClient/Spell_C.h"
-#include "WoW/Source/Object/CMoveSpline.h"
+#include "WoW/Source/Object/SplineMove.h"
 #include "WoW/Source/Object/Movement.h"
 #include "WoW/Source/Object/ObjectClient/Movement_C.h"
 #include "WoW/Source/Object/ObjectClient/Player_C.h"
