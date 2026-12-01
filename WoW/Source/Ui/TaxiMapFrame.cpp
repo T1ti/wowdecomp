@@ -39,7 +39,7 @@ static int32_t s_numNodes;
 static TSGrowableArray<TaxiWaypoint> s_taxiNodes;
 
 // STATIC: 0x00C0DC80
-TSFixedArray<TSGrowableArray<TAXIROUTELINE>> CGTaxiMap::m_routeLines;
+TSFixedArray<RouteLines> CGTaxiMap::m_routeLines;
 
 // STATIC: 0x00C0DBF0
 WOWGUID CGTaxiMap::m_unit;
@@ -78,7 +78,7 @@ static TSHashTable<TAXIPATHNODESCLIENT, HASHKEY_NONE> s_pathNodes;
 static TSGrowableArray<uint64_t> s_nodeMask;
 
 // STATIC: 0x00C0DC50
-static TSFixedArray<TSGrowableArray<TaxiPathRec*>> s_paths;
+static TSFixedArray<TaxiPathCost> s_paths;
 
 // STATIC: 0x00C0DC60
 static TSGrowableArray<TAXILINE> s_taxiLines;
@@ -125,7 +125,7 @@ static TaxiNodesRec* GetNodeMaskBit(int32_t nodeID, uint32_t* word, uint32_t* bi
 // VERIFY: c6845cea manual
 // OFFSET: 0x00590B60
 bool TaxiRouteExists(uint32_t from, uint32_t to) {
-    return from && from <= CGTaxiMap::m_maxNodeID && to && to <= CGTaxiMap::m_maxNodeID && s_paths.m_data[from - 1].m_data[to - 1];
+    return from && from <= CGTaxiMap::m_maxNodeID && to && to <= CGTaxiMap::m_maxNodeID && s_paths.m_data[from - 1].m_paths.m_data[to - 1];
 }
 
 // VERIFY: 88b381ab manual
@@ -209,8 +209,8 @@ int32_t TaxiNodeCost(uint32_t index) {
     TaxiWaypoint& node = s_taxiNodes.m_data[index];
     uint32_t nodeID = node.m_rec->m_ID;
 
-    if (nodeID && nodeID <= CGTaxiMap::m_maxNodeID && s_paths.m_data[s_currentNode->m_ID - 1].m_data[nodeID - 1]) {
-        return static_cast<int32_t>((1.0f - taxiUnit->GetPlayerDiscount(player)) * s_paths.m_data[s_currentNode->m_ID - 1].m_data[nodeID - 1]->m_Cost);
+    if (nodeID && nodeID <= CGTaxiMap::m_maxNodeID && s_paths.m_data[s_currentNode->m_ID - 1].m_paths.m_data[nodeID - 1]) {
+        return static_cast<int32_t>((1.0f - taxiUnit->GetPlayerDiscount(player)) * s_paths.m_data[s_currentNode->m_ID - 1].m_paths.m_data[nodeID - 1]->m_Cost);
     }
 
     if (!node.m_noDirectPath) {
@@ -275,13 +275,13 @@ void CGTaxiMap::TaxiNodeSetCurrent(uint32_t index) {
 
     s_selectedNode = index;
     s_taxiLines.Clear();
-    CGTaxiMap::m_routeLines.m_data[index].Clear();
+    CGTaxiMap::m_routeLines.m_data[index].m_lines.Clear();
 
     if (!s_taxiNodes.m_data[index].m_noDirectPath) {
         TAXILINE* line = s_taxiLines.New();
         line->src = s_currentNode;
         line->dest = s_taxiNodes.m_data[s_selectedNode].m_rec;
-        TAXIROUTELINE* route = CGTaxiMap::m_routeLines.m_data[index].New();
+        TAXIROUTELINE* route = CGTaxiMap::m_routeLines.m_data[index].m_lines.New();
         float srcX = GetNodeX(line->src);
         route->m_src.x = (s_taxiMaxY - GetNodeY(line->src)) / (s_taxiMaxY - s_taxiMinY);
         route->m_src.y = (srcX - s_taxiMinX) / (s_taxiMaxX - s_taxiMinX);
@@ -297,7 +297,7 @@ void CGTaxiMap::TaxiNodeSetCurrent(uint32_t index) {
         TAXILINE* line = s_taxiLines.New();
         line->src = g_taxiNodesDB.GetRecord(s_taxiNodes.m_data[s_selectedNode].m_piPath[i]);
         line->dest = g_taxiNodesDB.GetRecord(s_taxiNodes.m_data[s_selectedNode].m_piPath[i + 1]);
-        TAXIROUTELINE* route = CGTaxiMap::m_routeLines.m_data[index].New();
+        TAXIROUTELINE* route = CGTaxiMap::m_routeLines.m_data[index].m_lines.New();
         TaxiNodesRec* src = s_taxiLines.m_data[i].src;
         int32_t mapID;
         float x;
@@ -342,7 +342,7 @@ static bool LoadMapTexture() {
 // OFFSET: 0x00592580
 float CGTaxiMap::CalculateAccurateDistance(uint32_t index, uint32_t parent) {
     float distance = 0.0f;
-    TaxiPathRec* path = s_paths.m_data[s_taxiNodes.m_data[parent].m_rec->m_ID - 1].m_data[s_taxiNodes.m_data[index].m_rec->m_ID - 1];
+    const TaxiPathRec* path = s_paths.m_data[s_taxiNodes.m_data[parent].m_rec->m_ID - 1].m_paths.m_data[s_taxiNodes.m_data[index].m_rec->m_ID - 1];
 
     if (!path) {
         return 9.9999998e10f;
@@ -461,7 +461,7 @@ void CGTaxiMap::RecursePath(uint32_t iToNode, uint32_t parent, int32_t cost) {
         uint32_t to = s_taxiNodes.m_data[j].m_rec->m_ID;
 
         if (TaxiRouteExists(from, to)) {
-            CGTaxiMap::RecursePath(j, iToNode, s_paths.m_data[from - 1].m_data[to - 1]->m_Cost);
+            CGTaxiMap::RecursePath(j, iToNode, s_paths.m_data[from - 1].m_paths.m_data[to - 1]->m_Cost);
         }
     }
 }
@@ -495,7 +495,7 @@ void CGTaxiMap::GeneratePaths() {
         uint32_t to = s_taxiNodes.m_data[i].m_rec->m_ID;
 
         if (TaxiRouteExists(from, to)) {
-            CGTaxiMap::RecursePath(i, iCurrentID, s_paths.m_data[from - 1].m_data[to - 1]->m_Cost);
+            CGTaxiMap::RecursePath(i, iCurrentID, s_paths.m_data[from - 1].m_paths.m_data[to - 1]->m_Cost);
         }
     }
 }
@@ -539,7 +539,7 @@ void CGTaxiMap::SetupMap(const WOWGUID& unit, int32_t node, const uint64_t* node
     WorldMapTransformPosition(current->m_ContinentID, current->m_pos[0], current->m_pos[1], &s_mapID, &x, &y, &dungeonMapID);
 
     for (uint32_t i = 0; i < CGTaxiMap::m_maxNodeID; i++) {
-        CGTaxiMap::m_routeLines.m_data[i].SetCount(0);
+        CGTaxiMap::m_routeLines.m_data[i].m_lines.SetCount(0);
     }
 
     WorldMapContinentRec* continent = nullptr;
@@ -599,7 +599,7 @@ void CGTaxiMap::SetupMap(const WOWGUID& unit, int32_t node, const uint64_t* node
             info.m_y = (x - s_taxiMinX) / (s_taxiMaxY - s_taxiMinY);
             uint32_t from = s_currentNode->m_ID;
             uint32_t to = nodeRec->m_ID;
-            info.m_noDirectPath = !from || from > CGTaxiMap::m_maxNodeID || !to || to > CGTaxiMap::m_maxNodeID || !s_paths.m_data[from - 1].m_data[to - 1];
+            info.m_noDirectPath = !from || from > CGTaxiMap::m_maxNodeID || !to || to > CGTaxiMap::m_maxNodeID || !s_paths.m_data[from - 1].m_paths.m_data[to - 1];
             info.m_piPath = nullptr;
 
             for (uint32_t j = 0; j < 5; j++) {
@@ -672,10 +672,10 @@ void CGTaxiMap::InitializeGame() {
     s_paths.SetCount(CGTaxiMap::m_maxNodeID);
 
     for (uint32_t i = 0; i < CGTaxiMap::m_maxNodeID; i++) {
-        s_paths.m_data[i].SetCount(CGTaxiMap::m_maxNodeID);
+        s_paths.m_data[i].m_paths.SetCount(CGTaxiMap::m_maxNodeID);
 
         for (uint32_t j = 0; j < CGTaxiMap::m_maxNodeID; j++) {
-            s_paths.m_data[i].m_data[j] = nullptr;
+            s_paths.m_data[i].m_paths.m_data[j] = nullptr;
         }
     }
 
@@ -688,7 +688,7 @@ void CGTaxiMap::InitializeGame() {
         TaxiNodesRec* to = g_taxiNodesDB.GetRecord(path->m_ToTaxiNode);
 
         if (from && to) {
-            s_paths.m_data[from->m_ID - 1].m_data[to->m_ID - 1] = path;
+            s_paths.m_data[from->m_ID - 1].m_paths.m_data[to->m_ID - 1] = path;
         }
     }
 
@@ -721,7 +721,7 @@ void CGTaxiMap::FreeRouteLines() {
     s_taxiLines.Clear();
 
     for (uint32_t i = 0; i < CGTaxiMap::m_maxNodeID; i++) {
-        CGTaxiMap::m_routeLines.m_data[i].Clear();
+        CGTaxiMap::m_routeLines.m_data[i].m_lines.Clear();
     }
 
     s_numNodes = 0;
@@ -824,10 +824,10 @@ static int32_t Script_TaxiGetSrcX(lua_State* L) {
     int32_t node = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
     float value;
 
-    if (node < 0 || node >= CGTaxiMap::GetNumNodes() || line < 0 || line >= static_cast<int32_t>(CGTaxiMap::m_routeLines.m_data[node].Count())) {
+    if (node < 0 || node >= CGTaxiMap::GetNumNodes() || line < 0 || line >= static_cast<int32_t>(CGTaxiMap::m_routeLines.m_data[node].m_lines.Count())) {
         value = 0.0f;
     } else {
-        value = CGTaxiMap::m_routeLines.m_data[node].m_data[line].m_src.x;
+        value = CGTaxiMap::m_routeLines.m_data[node].m_lines.m_data[line].m_src.x;
     }
 
     lua_pushnumber(L, value);
@@ -841,10 +841,10 @@ static int32_t Script_TaxiGetSrcY(lua_State* L) {
     int32_t node = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
     float value;
 
-    if (node < 0 || node >= CGTaxiMap::GetNumNodes() || line < 0 || line >= static_cast<int32_t>(CGTaxiMap::m_routeLines.m_data[node].Count())) {
+    if (node < 0 || node >= CGTaxiMap::GetNumNodes() || line < 0 || line >= static_cast<int32_t>(CGTaxiMap::m_routeLines.m_data[node].m_lines.Count())) {
         value = 0.0f;
     } else {
-        value = CGTaxiMap::m_routeLines.m_data[node].m_data[line].m_src.y;
+        value = CGTaxiMap::m_routeLines.m_data[node].m_lines.m_data[line].m_src.y;
     }
 
     lua_pushnumber(L, value);
@@ -858,10 +858,10 @@ static int32_t Script_TaxiGetDestX(lua_State* L) {
     int32_t node = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
     float value;
 
-    if (node < 0 || node >= CGTaxiMap::GetNumNodes() || line < 0 || line >= static_cast<int32_t>(CGTaxiMap::m_routeLines.m_data[node].Count())) {
+    if (node < 0 || node >= CGTaxiMap::GetNumNodes() || line < 0 || line >= static_cast<int32_t>(CGTaxiMap::m_routeLines.m_data[node].m_lines.Count())) {
         value = 0.0f;
     } else {
-        value = CGTaxiMap::m_routeLines.m_data[node].m_data[line].m_dest.x;
+        value = CGTaxiMap::m_routeLines.m_data[node].m_lines.m_data[line].m_dest.x;
     }
 
     lua_pushnumber(L, value);
@@ -875,10 +875,10 @@ static int32_t Script_TaxiGetDestY(lua_State* L) {
     int32_t node = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
     float value;
 
-    if (node < 0 || node >= CGTaxiMap::GetNumNodes() || line < 0 || line >= static_cast<int32_t>(CGTaxiMap::m_routeLines.m_data[node].Count())) {
+    if (node < 0 || node >= CGTaxiMap::GetNumNodes() || line < 0 || line >= static_cast<int32_t>(CGTaxiMap::m_routeLines.m_data[node].m_lines.Count())) {
         value = 0.0f;
     } else {
-        value = CGTaxiMap::m_routeLines.m_data[node].m_data[line].m_dest.y;
+        value = CGTaxiMap::m_routeLines.m_data[node].m_lines.m_data[line].m_dest.y;
     }
 
     lua_pushnumber(L, value);

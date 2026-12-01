@@ -42,12 +42,25 @@ struct TAXIROUTELINE {
     /* 000C */ C3Vector m_dest;
 };
 
+// 3.3.5 typeid names: CGTaxiMap::m_routeLines is a TSFixedArray<RouteLines> and the
+// node-to-node path table a TSFixedArray<TaxiPathCost>; each element is 16 bytes
+// holding one array (member names inferred).
+class RouteLines {
+    public:
+    /* 0000 */ TSGrowableArray<TAXIROUTELINE> m_lines;
+};
+
+class TaxiPathCost {
+    public:
+    /* 0000 */ TSGrowableArray<const TaxiPathRec*> m_paths;
+};
+
 class CGTaxiMap {
     public:
     static void CloseMap();
     static void LeaveWorld();
     static CTexture* m_mapTexture;
-    static TSFixedArray<TSGrowableArray<TAXIROUTELINE>> m_routeLines;
+    static TSFixedArray<RouteLines> m_routeLines;
     static WOWGUID m_unit;
     static uint32_t m_maxNodeID;
     static uint32_t m_nodeMaskSize;
