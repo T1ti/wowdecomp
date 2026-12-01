@@ -36,7 +36,7 @@ CTexture* CGTaxiMap::m_mapTexture;
 static int32_t s_numNodes;
 
 // STATIC: 0x00C0DC30
-static TSGrowableArray<TaxiNodeInfo> s_taxiNodes;
+static TSGrowableArray<TaxiWaypoint> s_taxiNodes;
 
 // STATIC: 0x00C0DC80
 TSFixedArray<TSGrowableArray<TAXIROUTELINE>> CGTaxiMap::m_routeLines;
@@ -155,7 +155,7 @@ static uint32_t GetRouteSegmentCount(uint32_t index) {
         return 0;
     }
 
-    TaxiNodeInfo& node = s_taxiNodes.m_data[index];
+    TaxiWaypoint& node = s_taxiNodes.m_data[index];
 
     if (node.m_noDirectPath) {
         return node.m_numHops - 1;
@@ -206,7 +206,7 @@ int32_t TaxiNodeCost(uint32_t index) {
         return 0;
     }
 
-    TaxiNodeInfo& node = s_taxiNodes.m_data[index];
+    TaxiWaypoint& node = s_taxiNodes.m_data[index];
     uint32_t nodeID = node.m_rec->m_ID;
 
     if (nodeID && nodeID <= CGTaxiMap::m_maxNodeID && s_paths.m_data[s_currentNode->m_ID - 1].m_data[nodeID - 1]) {
@@ -245,7 +245,7 @@ void CGTaxiMap::TakeTaxiNode(uint32_t index) {
         return;
     }
 
-    TaxiNodeInfo& node = s_taxiNodes.m_data[index];
+    TaxiWaypoint& node = s_taxiNodes.m_data[index];
     uint32_t destination = node.m_rec->m_ID;
     uint32_t source = s_currentNode->m_ID;
 
@@ -420,10 +420,10 @@ void CGTaxiMap::RecursePath(uint32_t iToNode, uint32_t parent, int32_t cost) {
         }
     }
 
-    TaxiNodeInfo& parentNode = s_taxiNodes.m_data[parent];
+    TaxiWaypoint& parentNode = s_taxiNodes.m_data[parent];
     uint32_t hops = parentNode.m_numHops + 1;
     float distance = CGTaxiMap::CalculateAccurateDistance(iToNode, parent) + parentNode.m_distance;
-    TaxiNodeInfo& info = s_taxiNodes.m_data[iToNode];
+    TaxiWaypoint& info = s_taxiNodes.m_data[iToNode];
 
     if (info.m_piPath) {
         if (distance >= info.m_distance) {
@@ -480,7 +480,7 @@ void CGTaxiMap::GeneratePaths() {
 
     // 12213: "s_taxiNodes[iCurrentID].m_piPath == __null"
     STORM_ASSERT(s_taxiNodes[iCurrentID].m_piPath == nullptr);
-    TaxiNodeInfo& node = s_taxiNodes.m_data[iCurrentID];
+    TaxiWaypoint& node = s_taxiNodes.m_data[iCurrentID];
     for (uint32_t i = 0; i < sizeof(node.m_costs) / sizeof(node.m_costs[0]); i++) {
         node.m_costs[i] = 0;
     }
@@ -506,7 +506,7 @@ int32_t CGTaxiMap::GetNumNodes() {
 }
 
 // INLINED
-const TaxiNodeInfo& CGTaxiMap::GetNode(uint32_t index) {
+const TaxiWaypoint& CGTaxiMap::GetNode(uint32_t index) {
     return s_taxiNodes[index];
 }
 
@@ -591,7 +591,7 @@ void CGTaxiMap::SetupMap(const WOWGUID& unit, int32_t node, const uint64_t* node
                 continue;
             }
 
-            TaxiNodeInfo& info = s_taxiNodes.m_data[s_numNodes];
+            TaxiWaypoint& info = s_taxiNodes.m_data[s_numNodes];
             info.m_rec = nodeRec;
             WorldMapTransformPosition(nodeRec->m_ContinentID, nodeRec->m_pos[0], nodeRec->m_pos[1], &mapID, &x, &y, &dungeonMapID);
             info.m_x = (s_taxiMaxY - y) / (s_taxiMaxX - s_taxiMinX);
@@ -793,7 +793,7 @@ static int32_t Script_TaxiNodePosition(lua_State* L) {
         return 0;
     }
 
-    const TaxiNodeInfo* node = &CGTaxiMap::GetNode(index);
+    const TaxiWaypoint* node = &CGTaxiMap::GetNode(index);
     float y = node->m_y;
     lua_pushnumber(L, node->m_x);
     lua_pushnumber(L, y);
@@ -807,7 +807,7 @@ static int32_t Script_GetNumRoutes(lua_State* L) {
     uint32_t routes;
 
     if (index < CGTaxiMap::GetNumNodes()) {
-        const TaxiNodeInfo* node = &CGTaxiMap::GetNode(index);
+        const TaxiWaypoint* node = &CGTaxiMap::GetNode(index);
         routes = node->m_noDirectPath ? node->m_numHops - 1 : 1;
     } else {
         routes = 0;

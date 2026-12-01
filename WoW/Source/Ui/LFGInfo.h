@@ -151,7 +151,7 @@ struct LFGBootProposal {
     /* 0028 */ char m_reason[256];
 };
 
-struct LFGRoleCheckMember {
+struct LFG_ROLE_CHECK_MEMBER_INFO {
     /* 0000 */ WOWGUID m_guid;
     /* 0008 */ int32_t m_confirmed;
     /* 000C */ ROLE_FLAGS m_roles;
@@ -248,7 +248,7 @@ class CGLookingForGroup {
 
     static int32_t m_roleCheckState; // ROLE_CHECK_STATE
     static TSGrowableArray<uint32_t> m_roleCheckSlots;
-    static TSGrowableArray<LFGRoleCheckMember> m_roleCheckMembers;
+    static TSGrowableArray<LFG_ROLE_CHECK_MEMBER_INFO> m_roleCheckMembers;
     static void EnterWorld();
     static void InitializeGame();
     static void ShutdownGame();

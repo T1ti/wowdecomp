@@ -47,7 +47,7 @@
 #include "WoW/Source/Net/Types.h"
 
 // STATIC: 0x00AD0340
-static TSList<CalendarPendingInvite, TSGetLink<CalendarPendingInvite> > s_pendingInvites;
+static TSList<PENDINGINVITENODE, TSGetLink<PENDINGINVITENODE> > s_pendingInvites;
 
 // STATIC: 0x00AD0350
 CalendarEventData s_eventClipboard;
@@ -313,7 +313,7 @@ void CGCalendar::EnterWorld() {
 uint32_t CGCalendar::CountPendingInvites() {
     uint32_t count = 0;
 
-    for (CalendarPendingInvite* invite = s_pendingInvites.Head(); invite; invite = s_pendingInvites.Next(invite)) {
+    for (PENDINGINVITENODE* invite = s_pendingInvites.Head(); invite; invite = s_pendingInvites.Next(invite)) {
         if (invite->m_inviterGuid && !FriendList::s_friendList->IsIgnored(invite->m_inviterGuid, false)) {
             count++;
         }
@@ -2473,7 +2473,7 @@ void CGCalendar::Complain(CalendarDayEvent* event) {
 // VERIFY: 46672b96 manual
 // OFFSET: 0x005BD850
 bool CGCalendar::HasPendingInvite(uint64_t eventID) {
-    for (CalendarPendingInvite* invite = s_pendingInvites.Head(); invite; invite = s_pendingInvites.Next(invite)) {
+    for (PENDINGINVITENODE* invite = s_pendingInvites.Head(); invite; invite = s_pendingInvites.Next(invite)) {
         if (invite->m_eventID == eventID) {
             return true;
         }
@@ -2512,7 +2512,7 @@ void CGCalendar::InvalidatePlayer(WOWGUID guid) {
 // VERIFY: eded04a1 manual
 // OFFSET: 0x005BE590
 void CGCalendar::AddPendingInvite(CalendarDayEvent* event) {
-    CalendarPendingInvite* invite = s_pendingInvites.NewNode(TSLIST_LINK_BEFORE, 0, 0);
+    PENDINGINVITENODE* invite = s_pendingInvites.NewNode(TSLIST_LINK_BEFORE, 0, 0);
 
     if (!invite) {
         return;
@@ -2579,7 +2579,7 @@ CalendarDayEvent* CalendarEventTables::GetEvent(int32_t table, uint32_t date, ui
 // VERIFY: c611b0b3 manual
 // OFFSET: 0x005BECD0
 bool CGCalendar::DeletePendingInvite(uint64_t eventID) {
-    for (CalendarPendingInvite* invite = s_pendingInvites.Head(); invite; invite = s_pendingInvites.Next(invite)) {
+    for (PENDINGINVITENODE* invite = s_pendingInvites.Head(); invite; invite = s_pendingInvites.Next(invite)) {
         if (invite->m_eventID == eventID) {
             s_pendingInvites.DeleteNode(invite);
             return true;
@@ -2618,7 +2618,7 @@ void CGCalendar::ProcessGetEvent(CDataStore* msg) {
     uint64_t eventID = CGCalendar::m_curEvent->m_eventID;
 
     if (!status && CGCalendar::m_curEvent->m_date > g_clientGameTime && !CGCalendar::HasPendingInvite(eventID)) {
-        CalendarPendingInvite* invite = s_pendingInvites.NewNode(TSLIST_LINK_BEFORE, 0, 0);
+        PENDINGINVITENODE* invite = s_pendingInvites.NewNode(TSLIST_LINK_BEFORE, 0, 0);
 
         if (invite) {
             invite->m_eventID = eventID;
@@ -3200,7 +3200,7 @@ void PH_SMSG_CALENDAR_SEND_CALENDAR(CDataStore* msg) {
         SmartGUID inviter;
         *msg >> inviter;
 
-        CalendarPendingInvite* invite = s_pendingInvites.NewNode(TSLIST_LINK_BEFORE, 0, 0);
+        PENDINGINVITENODE* invite = s_pendingInvites.NewNode(TSLIST_LINK_BEFORE, 0, 0);
 
         if (invite) {
             invite->m_eventID = eventID;
@@ -3252,7 +3252,7 @@ void PH_SMSG_CALENDAR_SEND_CALENDAR(CDataStore* msg) {
             continue;
         }
 
-        CalendarPendingInvite* invite = s_pendingInvites.Head();
+        PENDINGINVITENODE* invite = s_pendingInvites.Head();
 
         while (invite && invite->m_eventID != event.m_eventID) {
             invite = s_pendingInvites.Next(invite);
@@ -3312,10 +3312,10 @@ void PH_SMSG_CALENDAR_SEND_CALENDAR(CDataStore* msg) {
         g_nameDBCache.GetRecord(event.m_creatorGUID.m_guid, none, nullptr, nullptr, false);
     }
 
-    CalendarPendingInvite* invite = s_pendingInvites.Head();
+    PENDINGINVITENODE* invite = s_pendingInvites.Head();
 
     while (invite) {
-        CalendarPendingInvite* next = s_pendingInvites.Next(invite);
+        PENDINGINVITENODE* next = s_pendingInvites.Next(invite);
 
         if (!invite->m_valid || !invite->m_inviterGuid) {
             s_pendingInvites.DeleteNode(invite);
@@ -3593,7 +3593,7 @@ void CGCalendar::ProcessInviteAlert(CDataStore* msg) {
     CGCalendar::InsertEvent(event, (event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0);
 
     if (pending) {
-        CalendarPendingInvite* invite = s_pendingInvites.NewNode(TSLIST_LINK_BEFORE, 0, 0);
+        PENDINGINVITENODE* invite = s_pendingInvites.NewNode(TSLIST_LINK_BEFORE, 0, 0);
 
         if (invite) {
             invite->m_eventID = event->m_eventID;

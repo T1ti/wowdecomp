@@ -240,7 +240,7 @@ inline void CRibbonEmitter::AdvanceEdge(uint32_t& edge, uint32_t amount) const {
 // VERIFY: bcdbf864 manual
 // OFFSET: 0x0097FEF0
 void CRibbonEmitter::InterpEdge(float age, float t, uint32_t advance) {
-    CGxVertexPCT* vertex = &this->m_gxVertices.m_data[2 * this->m_writePos];
+    CGxVertexPCT0* vertex = &this->m_gxVertices.m_data[2 * this->m_writePos];
     float s = 1.0f - t;
 
     vertex[0].p.x = (this->m_below1.x - s * this->m_currDirScaled.x) * t + (this->m_prevDirScaled.x * t + this->m_below0.x) * s;
@@ -311,7 +311,7 @@ void CRibbonEmitter::Update(float elapsedSec, int32_t suppressNewEdges) {
         this->m_edgeFraction = target - floor(target);
         this->InterpEdge(0.0f, 1.0f, 0);
 
-        CGxVertexPCT* vertex = &this->m_gxVertices.m_data[2 * this->m_writePos];
+        CGxVertexPCT0* vertex = &this->m_gxVertices.m_data[2 * this->m_writePos];
         vertex[0].tc.x = this->m_texSlotBox.minY;
         vertex[0].tc.y = this->m_texSlotBox.minX;
         vertex[1].tc.x = this->m_texSlotBox.minY;
@@ -328,7 +328,7 @@ void CRibbonEmitter::Update(float elapsedSec, int32_t suppressNewEdges) {
     this->m_worldBounds.t.z = -FLT_MAX;
 
     for (uint32_t i = this->m_readPos; i != this->m_writePos;) {
-        CGxVertexPCT* vertex = &this->m_gxVertices.m_data[2 * i];
+        CGxVertexPCT0* vertex = &this->m_gxVertices.m_data[2 * i];
         float drop = (this->m_edges.m_data[i] * 2.0f + dt) * this->m_gravity * dt;
         vertex[0].p.z = vertex[0].p.z + drop;
         vertex[1].p.z = drop + vertex[1].p.z;
@@ -494,9 +494,9 @@ int32_t CRibbonEmitter::Render(const C44Matrix* frameOfReference) {
     world.d2 = world.d2 - this->m_localPos.z;
     g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
 
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT), this->m_gxVertices.Count());
+    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), this->m_gxVertices.Count());
     CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), this->m_gxIndices.Count());
-    GxBufData(vertexBuf, this->m_gxVertices.m_data, sizeof(CGxVertexPCT) * this->m_gxVertices.Count(), 0);
+    GxBufData(vertexBuf, this->m_gxVertices.m_data, sizeof(CGxVertexPCT0) * this->m_gxVertices.Count(), 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
 
     uint32_t indexCount;

@@ -305,8 +305,8 @@ void FFX::SetupVB_PCT4(const C3Vector* pos, CImVector color, const C2Vector* tex
 // VERIFY: 77a070ff manual
 // OFFSET: 0x008C0DE0
 void FFX::SetupVB_PCT(uint32_t count, const C3Vector* pos, const C2Vector* tex, const float* shade) {
-    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT), count);
-    CGxVertexPCT* vertex = reinterpret_cast<CGxVertexPCT*>(GxBufLock(buf));
+    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), count);
+    CGxVertexPCT0* vertex = reinterpret_cast<CGxVertexPCT0*>(GxBufLock(buf));
 
     for (uint32_t i = 0; i < count; i++) {
         vertex->p = pos[i];

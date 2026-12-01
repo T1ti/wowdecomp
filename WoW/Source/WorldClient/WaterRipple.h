@@ -8,7 +8,7 @@
 
 class CGxShader;
 
-class CWaterRipple {
+class Water0Ripple {
     public:
     // Normalized texture/bucket index; InitRipple still accepts any integer input.
     enum TYPE : int32_t {
@@ -26,12 +26,12 @@ class CWaterRipple {
     /* 0024 */ float m_fadeOut;
     /* 0028 */ float m_endTime;
     /* 002C */ TYPE m_type;
-    /* 0030 */ TSLink<CWaterRipple> m_link;
-    /* 0038 */ TSLink<CWaterRipple> m_bucketLink;
+    /* 0030 */ TSLink<Water0Ripple> m_link;
+    /* 0038 */ TSLink<Water0Ripple> m_bucketLink;
     /* 0040 */ TSGrowableArray<C3Vector> m_verts;
 
-    CWaterRipple();
-    ~CWaterRipple();
+    Water0Ripple();
+    ~Water0Ripple();
 
     void InitRipple(const C3Vector& pos, float rotation, float size, float alpha, float duration, float growth, int32_t type);
 };

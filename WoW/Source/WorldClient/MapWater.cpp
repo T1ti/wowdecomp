@@ -915,8 +915,8 @@ void Particulate::Render() {
         return;
     }
 
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT), 2664);
-    CGxVertexPCT* vertices = reinterpret_cast<CGxVertexPCT*>(g_theGxDevicePtr->BufLock(vertexBuf));
+    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), 2664);
+    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(g_theGxDevicePtr->BufLock(vertexBuf));
     CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), 3996);
     uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
     C44Matrix view;
@@ -1001,7 +1001,7 @@ static const char* s_rippleTextureNames[2] = {
 static float s_rippleFadeFraction[2] = { 0.4f, 0.4f };
 
 // STATIC: 0x00ADFB58
-static TSExplicitList<CWaterRipple, offsetof(CWaterRipple, m_link)> water0RippleList;
+static TSExplicitList<Water0Ripple, offsetof(Water0Ripple, m_link)> water0RippleList;
 
 // STATIC: 0x00CDF7C0
 static CTexture* s_rippleTextures[2];
@@ -1010,7 +1010,7 @@ static CTexture* s_rippleTextures[2];
 static int32_t s_ripplesInitialized;
 
 // STATIC: 0x00CDFFE0
-static TSFixedArray<CWaterRipple> s_ripplePool;
+static TSFixedArray<Water0Ripple> s_ripplePool;
 
 // STATIC: 0x00CDF7C8
 uint32_t WaterRipple::s_nextUnitRipple;
@@ -1025,28 +1025,28 @@ CGxShader* WaterRipple::s_vsWaterRipples;
 CGxShader* WaterRipple::s_psWaterRipples;
 
 // INLINED
-CWaterRipple::CWaterRipple() {
+Water0Ripple::Water0Ripple() {
 }
 
 // VERIFY: 7160b523 manual
 // OFFSET: 0x0079C110
-CWaterRipple::~CWaterRipple() {
+Water0Ripple::~Water0Ripple() {
 }
 
 // VERIFY: 801d27b4 manual
 // OFFSET: 0x0079D5E0
 void CMap::RenderWaterRipples() {
-    CWaterRipple* ripple = water0RippleList.Head();
+    Water0Ripple* ripple = water0RippleList.Head();
 
     if (!ripple) {
         return;
     }
 
     uint32_t vertexCounts[2] = { 0, 0 };
-    TSExplicitList<CWaterRipple, offsetof(CWaterRipple, m_bucketLink)> buckets[2];
+    TSExplicitList<Water0Ripple, offsetof(Water0Ripple, m_bucketLink)> buckets[2];
 
     while (ripple) {
-        CWaterRipple* next = water0RippleList.Next(ripple);
+        Water0Ripple* next = water0RippleList.Next(ripple);
 
         if (ripple->m_endTime <= FrameTime::s_curTimeSec) {
             ripple->m_link.Unlink();
@@ -1082,7 +1082,7 @@ void CMap::RenderWaterRipples() {
         ripple = next;
     }
 
-    if (!vertexCounts[CWaterRipple::SPLASH] && !vertexCounts[CWaterRipple::WAKE]) {
+    if (!vertexCounts[Water0Ripple::SPLASH] && !vertexCounts[Water0Ripple::WAKE]) {
         return;
     }
 
@@ -1137,13 +1137,13 @@ void CMap::RenderWaterRipples() {
             continue;
         }
 
-        CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT), count);
-        CGxVertexPCT* vertices = reinterpret_cast<CGxVertexPCT*>(g_theGxDevicePtr->BufLock(vertexBuf));
+        CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), count);
+        CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(g_theGxDevicePtr->BufLock(vertexBuf));
         CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), count);
         uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
         uint16_t index = 0;
 
-        for (CWaterRipple* bucketRipple = buckets[type].Head(); bucketRipple; bucketRipple = buckets[type].Next(bucketRipple)) {
+        for (Water0Ripple* bucketRipple = buckets[type].Head(); bucketRipple; bucketRipple = buckets[type].Next(bucketRipple)) {
             if (!bucketRipple->m_verts.Count()) {
                 continue;
             }
@@ -1277,7 +1277,7 @@ void WaterRipple::Destroy() {
 
 // VERIFY: 3fca29ac manual
 // OFFSET: 0x0079CF40
-void CWaterRipple::InitRipple(const C3Vector& pos, float rotation, float size, float alpha, float duration, float growth, int32_t type) {
+void Water0Ripple::InitRipple(const C3Vector& pos, float rotation, float size, float alpha, float duration, float growth, int32_t type) {
     TYPE directional = static_cast<TYPE>(type != 0);
     this->m_type = directional;
     this->m_position = pos;
@@ -1340,7 +1340,7 @@ void WaterRipple::Create(const C3Vector& pos, float facing, float size, float al
         }
     }
 
-    CWaterRipple* ripple = &s_ripplePool.m_data[index];
+    Water0Ripple* ripple = &s_ripplePool.m_data[index];
     ripple->InitRipple(pos, -facing, size, alpha, duration, growth, type);
     water0RippleList.LinkToTail(ripple);
 }

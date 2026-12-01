@@ -42,7 +42,7 @@ uint32_t CGReputationInfo::m_numShownFactions;
 TSFixedArray<FactionListEntry*> CGReputationInfo::m_visibleFactions;
 
 // STATIC: 0x00C2348C
-TSGrowableArray<ForcedReaction> CGReputationInfo::m_forcedReactions;
+TSGrowableArray<PlayerForcedReaction> CGReputationInfo::m_forcedReactions;
 
 // STATIC: 0x00C2349C
 TSHashTable<FACTION, HASHKEY_NONE> CGReputationInfo::m_factions;

@@ -8,13 +8,13 @@
 
 class CGameTime;
 
-struct TIMESTAMPCALLBACK : public TSLinkedNode<TIMESTAMPCALLBACK> {
+struct GAMETIMECBSTRUCT : public TSLinkedNode<GAMETIMECBSTRUCT> {
     /* 0008 */ void* m_param;
     /* 000C */ void (__stdcall* m_callback)(CGameTime* time, void* param);
 };
 
 struct TIMESTAMPSTRUCT : public TSHashObject<TIMESTAMPSTRUCT, HASHKEY_NONE> {
-    /* 0018 */ TSList<TIMESTAMPCALLBACK, TSGetLink<TIMESTAMPCALLBACK>> callbacks;
+    /* 0018 */ TSList<GAMETIMECBSTRUCT, TSGetLink<GAMETIMECBSTRUCT>> callbacks;
     /* 0024 */ uint32_t unused_0024[3];
 
     ~TIMESTAMPSTRUCT();
@@ -37,11 +37,11 @@ class CGameTime : public WowTime {
     /* 004C */ float unused_004C;
     /* 0050 */ TSHashTable<TIMESTAMPSTRUCT, HASHKEY_NONE> m_timeStamps;
 
-    static void __stdcall GameTimeUnregisterCallback(TIMESTAMPCALLBACK* callback);
+    static void __stdcall GameTimeUnregisterCallback(GAMETIMECBSTRUCT* callback);
 
     CGameTime();
     float GameTimeGetDayProgression();
-    TIMESTAMPCALLBACK* GameTimeRegisterCallback(const WowTime* time, void (__stdcall* callback)(CGameTime* time, void* param), void* param);
+    GAMETIMECBSTRUCT* GameTimeRegisterCallback(const WowTime* time, void (__stdcall* callback)(CGameTime* time, void* param), void* param);
     float GameTimeSetMinutesPerSecond(float minutesPerSecond);
     void GameTimeSetTime(const WowTime& time, bool tick);
     void GameTimeSync(const WowTime& time, bool force);

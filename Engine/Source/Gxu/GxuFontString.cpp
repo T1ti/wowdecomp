@@ -25,7 +25,7 @@ void CGxString::TexturePageEvicted(uint32_t pageNumber) {
 
 // VERIFY: 491c16e5 manual
 // OFFSET: 0x006C5E90
-void CGxString::WriteGeometry(CGxVertexPCT* buf, int32_t texturePage, int32_t vertIndex, int32_t numVerts) const {
+void CGxString::WriteGeometry(CGxVertexPCT0* buf, int32_t texturePage, int32_t vertIndex, int32_t numVerts) const {
     TEXTLINETEXTURE* textLine = this->m_textLines[texturePage];
 
     if (textLine) {

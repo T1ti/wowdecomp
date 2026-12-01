@@ -37,7 +37,7 @@
 static int32_t s_lastNumber;
 
 // STATIC: 0x00BEB668
-TSGrowableArray<SpellVariable> s_spellVariables;
+TSGrowableArray<SpellVariables> s_spellVariables;
 
 // STATIC: 0x00BEB678
 static CFormula s_mathState;
@@ -1000,13 +1000,13 @@ static int32_t SpellParserExpression(const SpellRec* spell, char* buffer, uint32
 // VERIFY: cdf229c9 auto
 // OFFSET: 0x00579B30
 static void SpellParserVariableExpression(const SpellRec* spell, const char* name, uint32_t nameLength, int32_t parsePet, int32_t parseUnit, int32_t spellLevel, int32_t scale, int32_t noModifiers, const char** cursor, const char* end) {
-    SpellVariable* variable = s_spellVariables.New();
+    SpellVariables* variable = s_spellVariables.New();
 
     if (!variable) {
         return;
     }
 
-    memset(variable, 0, sizeof(SpellVariable));
+    memset(variable, 0, sizeof(SpellVariables));
 
     if (SpellParserExpression(spell, variable->m_text, sizeof(variable->m_text), parsePet, parseUnit, spellLevel, scale, noModifiers, &variable->m_intValue, &variable->m_value, cursor, end)) {
         SStrCopy(variable->m_name, name, nameLength);

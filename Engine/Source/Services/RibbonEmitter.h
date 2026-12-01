@@ -49,7 +49,7 @@ class CRibbonEmitter {
     /* 001C */ float m_edgeFraction; // Fractional edge emission carried between updates.
     /* 0020 */ C3Vector m_prevPos;
     /* 002C */ C3Vector m_localPos; // Translation subtracted from the render world matrix.
-    /* 0038 */ TSGrowableArray<CGxVertexPCT> m_gxVertices;
+    /* 0038 */ TSGrowableArray<CGxVertexPCT0> m_gxVertices;
     /* 0048 */ TSGrowableArray<uint16_t> m_gxIndices;
     /* 0058 */ float m_ooLifeSpan; // "oo" = "one over": 1 / edge lifetime in seconds.
     /* 005C */ float m_tmpDU; // U span of one texture-atlas column.

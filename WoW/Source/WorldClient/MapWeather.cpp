@@ -1092,7 +1092,7 @@ void __stdcall Rain::RealizePacket(Packet<RainParticleBuffer>* packet) {
 // VERIFY: 7ae1056b manual
 // OFFSET: 0x007843E0
 void __stdcall Rain::RealizePacket(Packet<RainPatterParticleBuffer>* packet) {
-    CGxVertexPCT* vertices = reinterpret_cast<CGxVertexPCT*>(g_theGxDevicePtr->BufLock(packet->m_vertexBufHandle));
+    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(g_theGxDevicePtr->BufLock(packet->m_vertexBufHandle));
 
     for (uint32_t i = 0; i < packet->m_currParticle; i++) {
         RainPatterParticle& patter = packet->m_particlesBuffer.m_particles[i];
@@ -2231,8 +2231,8 @@ void Snow::RenderPacketsSW() {
         }
 
         float age = (now - packet->m_packetStartTick) * 0.0009765625f;
-        CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT), 3 * packet->m_currParticle);
-        CGxVertexPCT* vertices = reinterpret_cast<CGxVertexPCT*>(g_theGxDevicePtr->BufLock(buf));
+        CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), 3 * packet->m_currParticle);
+        CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(g_theGxDevicePtr->BufLock(buf));
         uint32_t vertexCount = 0;
 
         for (uint32_t i = 0; i < packet->m_currParticle; i++) {
@@ -2890,8 +2890,8 @@ void Mists::Render() {
         this->m_spawnAccum = static_cast<float>(this->m_mists.Count());
     }
 
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT), 4 * this->m_mists.Count());
-    CGxVertexPCT* vertices = reinterpret_cast<CGxVertexPCT*>(g_theGxDevicePtr->BufLock(vertexBuf));
+    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), 4 * this->m_mists.Count());
+    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(g_theGxDevicePtr->BufLock(vertexBuf));
     CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), 6 * this->m_mists.Count());
     uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
     uint16_t vertexCount = 0;

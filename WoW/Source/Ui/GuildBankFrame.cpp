@@ -75,7 +75,7 @@ uint8_t CGGuildBankInfo::m_logTab = 0xFF;
 int32_t CGGuildBankInfo::m_tabContentsDirty[MAX_GUILDBANK_TABS];
 
 // STATIC: 0x00C1DC38
-TSGrowableArray<GuildBankSlotInfo> CGGuildBankInfo::m_tabSlots[MAX_GUILDBANK_TABS];
+TSGrowableArray<GuildBankItem> CGGuildBankInfo::m_tabSlots[MAX_GUILDBANK_TABS];
 
 // VERIFY: a63db2b3 auto
 // OFFSET: 0x005A77D0
@@ -181,7 +181,7 @@ void CGGuildBankInfo::SwapItems(uint8_t tab, uint32_t slot, WOWGUID item, WOWGUI
 
     CDataStore msg;
     int32_t bankItemId = 0;
-    GuildBankSlotInfo* bankItem = CGGuildBankInfo::GetGuildBankItem(tab, slot);
+    GuildBankItem* bankItem = CGGuildBankInfo::GetGuildBankItem(tab, slot);
 
     if (bankItem) {
         bankItemId = bankItem->m_itemID;
@@ -260,7 +260,7 @@ void CGGuildBankInfo::SwapBankItems(uint8_t tab, uint32_t slot, int32_t itemId, 
     CDataStore msg;
     int32_t bankItemId = 0;
     uint32_t sourceTab = tab;
-    GuildBankSlotInfo* bankItem = CGGuildBankInfo::GetGuildBankItem(tab, slot);
+    GuildBankItem* bankItem = CGGuildBankInfo::GetGuildBankItem(tab, slot);
 
     if (bankItem) {
         bankItemId = bankItem->m_itemID;
@@ -365,12 +365,12 @@ void CGGuildBankInfo::GetTabAndSlotFromVirtual(uint32_t virtualSlot, uint32_t* t
 
 // VERIFY: 0087723a manual
 // OFFSET: 0x005A4C10
-GuildBankSlotInfo* CGGuildBankInfo::GetGuildBankItem(uint32_t tab, uint32_t slot) {
+GuildBankItem* CGGuildBankInfo::GetGuildBankItem(uint32_t tab, uint32_t slot) {
     if (tab >= MAX_GUILDBANK_TABS || slot >= CGGuildBankInfo::m_tabSlots[tab].m_count) {
         return nullptr;
     }
 
-    GuildBankSlotInfo* info = &CGGuildBankInfo::m_tabSlots[tab].m_data[slot];
+    GuildBankItem* info = &CGGuildBankInfo::m_tabSlots[tab].m_data[slot];
     return info->m_itemID ? info : nullptr;
 }
 
@@ -384,7 +384,7 @@ BOOL CGGuildBankInfo::IsLocked(int32_t itemId, uint32_t virtualSlot) {
         return 0;
     }
 
-    GuildBankSlotInfo* info = &CGGuildBankInfo::m_tabSlots[tab].m_data[slot];
+    GuildBankItem* info = &CGGuildBankInfo::m_tabSlots[tab].m_data[slot];
 
     if (itemId != info->m_itemID || !info->m_locked) {
         return 0;
@@ -400,7 +400,7 @@ void CGGuildBankInfo::Lock(int32_t itemId, uint32_t virtualSlot) {
     uint32_t slot = virtualSlot % MAX_GUILDBANK_SLOTS_PER_TAB;
 
     if (tab < MAX_GUILDBANK_TABS && slot < CGGuildBankInfo::m_tabSlots[tab].m_count) {
-        GuildBankSlotInfo* info = &CGGuildBankInfo::m_tabSlots[tab].m_data[slot];
+        GuildBankItem* info = &CGGuildBankInfo::m_tabSlots[tab].m_data[slot];
 
         if (itemId == info->m_itemID) {
             info->m_locked = 1;
@@ -415,7 +415,7 @@ void CGGuildBankInfo::Unlock(int32_t itemId, uint32_t virtualSlot) {
     uint32_t slot = virtualSlot % MAX_GUILDBANK_SLOTS_PER_TAB;
 
     if (tab < MAX_GUILDBANK_TABS && slot < CGGuildBankInfo::m_tabSlots[tab].m_count) {
-        GuildBankSlotInfo* info = &CGGuildBankInfo::m_tabSlots[tab].m_data[slot];
+        GuildBankItem* info = &CGGuildBankInfo::m_tabSlots[tab].m_data[slot];
 
         if (itemId == info->m_itemID) {
             info->m_locked = 0;
@@ -559,7 +559,7 @@ void CGGuildBankInfo::ClearGuildTabList(uint32_t tab) {
     }
 
     for (uint32_t i = 0; i < CGGuildBankInfo::m_tabSlots[tab].m_count; i++) {
-        GuildBankSlotInfo& slot = CGGuildBankInfo::m_tabSlots[tab].m_data[i];
+        GuildBankItem& slot = CGGuildBankInfo::m_tabSlots[tab].m_data[i];
         slot.m_itemID = 0;
         slot.m_randomPropertyID = 0;
         slot.m_suffixFactor = 0;
@@ -764,7 +764,7 @@ int32_t Packet_SMSG_GUILD_BANK_LIST(void* param, NETMESSAGE msgId, uint32_t time
         }
 
         msg->Get(reinterpret_cast<uint32_t&>(CGGuildBankInfo::m_tabSlots[tab].m_data[slotIndex].m_itemID));
-        GuildBankSlotInfo* slot = &CGGuildBankInfo::m_tabSlots[tab].m_data[slotIndex];
+        GuildBankItem* slot = &CGGuildBankInfo::m_tabSlots[tab].m_data[slotIndex];
 
         if (!slot->m_itemID) {
             continue;
@@ -998,7 +998,7 @@ static int32_t Script_GetGuildBankItemLink(lua_State* L) {
         return 0;
     }
 
-    GuildBankSlotInfo* info = &CGGuildBankInfo::m_tabSlots[tab].m_data[slot];
+    GuildBankItem* info = &CGGuildBankInfo::m_tabSlots[tab].m_data[slot];
 
     if (!info->m_itemID) {
         return 0;
@@ -1143,7 +1143,7 @@ static int32_t Script_GetGuildBankItemInfo(lua_State* L) {
     uint8_t tabByte = value - 1;
     uint32_t tab = static_cast<uint8_t>(value - 1);
     uint32_t slot = static_cast<int32_t>(lua_tonumber(L, 2)) - 1;
-    GuildBankSlotInfo* info;
+    GuildBankItem* info;
     ItemRec* rec;
 
     if (tab < MAX_GUILDBANK_TABS && slot < CGGuildBankInfo::m_tabSlots[tabByte].m_count && (info = &CGGuildBankInfo::m_tabSlots[tab].m_data[slot])->m_itemID && info && ClntObjMgrGetActivePlayerObj() && (rec = g_itemDB.GetRecord(info->m_itemID))) {
@@ -1207,7 +1207,7 @@ static int32_t Script_PickupGuildBankItem(lua_State* L) {
         return 0;
     }
 
-    GuildBankSlotInfo* info = CGGuildBankInfo::GetGuildBankItem(tab, slot);
+    GuildBankItem* info = CGGuildBankInfo::GetGuildBankItem(tab, slot);
 
     if (!info) {
         return 0;
@@ -1260,7 +1260,7 @@ static int32_t Script_AutoStoreGuildBankItem(lua_State* L) {
     }
 
     CGGameUI::ClearCursor(1, 1);
-    GuildBankSlotInfo* info = CGGuildBankInfo::GetGuildBankItem(tab, slot);
+    GuildBankItem* info = CGGuildBankInfo::GetGuildBankItem(tab, slot);
 
     if (!info) {
         return 0;
@@ -1323,7 +1323,7 @@ static int32_t Script_SplitGuildBankItem(lua_State* L) {
         CGGameUI::GetCursorVirtualItem(virtualId, virtualSlot);
     }
 
-    GuildBankSlotInfo* info = CGGuildBankInfo::GetGuildBankItem(tab, slot);
+    GuildBankItem* info = CGGuildBankInfo::GetGuildBankItem(tab, slot);
 
     if (!info || info->m_locked) {
         return 0;

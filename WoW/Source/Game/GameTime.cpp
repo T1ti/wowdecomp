@@ -92,10 +92,10 @@ void CGameTime::UpdateTimeStamps(int32_t minutes) {
         return;
     }
 
-    TIMESTAMPCALLBACK* curr = stamp->callbacks.Head();
+    GAMETIMECBSTRUCT* curr = stamp->callbacks.Head();
 
     while (curr) {
-        TIMESTAMPCALLBACK* next = stamp->callbacks.Next(curr);
+        GAMETIMECBSTRUCT* next = stamp->callbacks.Next(curr);
         STORM_ASSERT(curr->m_callback); // 12213: "curr->callback"
         curr->m_callback(this, curr->m_param);
         curr = next;
@@ -233,14 +233,14 @@ void CGameTime::GameTimeSync(const WowTime& time, bool force) {
 
 // VERIFY: 580cfeb5 manual
 // OFFSET: 0x0076D1D0
-void __stdcall CGameTime::GameTimeUnregisterCallback(TIMESTAMPCALLBACK* callback) {
+void __stdcall CGameTime::GameTimeUnregisterCallback(GAMETIMECBSTRUCT* callback) {
     callback->m_link.Unlink();
     delete callback;
 }
 
 // VERIFY: d53477cf manual
 // OFFSET: 0x0076DB30
-TIMESTAMPCALLBACK* CGameTime::GameTimeRegisterCallback(const WowTime* time, void (__stdcall* callback)(CGameTime* time, void* param), void* param) {
+GAMETIMECBSTRUCT* CGameTime::GameTimeRegisterCallback(const WowTime* time, void (__stdcall* callback)(CGameTime* time, void* param), void* param) {
     if (!callback) {
         DebugValidate("callback");
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
@@ -259,7 +259,7 @@ TIMESTAMPCALLBACK* CGameTime::GameTimeRegisterCallback(const WowTime* time, void
         stamp = this->m_timeStamps.New(minutes, key, 0, 0);
     }
 
-    TIMESTAMPCALLBACK* node = stamp->callbacks.NewNode(TSLIST_LINK_BEFORE, 0, 0);
+    GAMETIMECBSTRUCT* node = stamp->callbacks.NewNode(TSLIST_LINK_BEFORE, 0, 0);
     node->m_param = param;
     node->m_callback = callback;
     return node;

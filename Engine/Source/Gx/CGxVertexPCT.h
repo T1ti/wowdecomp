@@ -7,7 +7,7 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
 
-class CGxVertexPCT {
+struct CGxVertexPCT0 {
     public:
     /* 0000 */ C3Vector p;
     /* 000C */ CImVector c;

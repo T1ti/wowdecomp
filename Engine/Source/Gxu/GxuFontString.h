@@ -10,7 +10,7 @@
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/Tempest/CRect.h"
 
-class CGxVertexPCT;
+struct CGxVertexPCT0;
 struct CGxFont;
 struct CGxString;
 struct TEXTLINETEXTURE;
@@ -95,7 +95,7 @@ struct CGxString : public TSLinkedNode<CGxString> {
     void SetStringPosition(const C3Vector& position);
     void TexturePageEvicted(uint32_t pageNumber);
     void Tick();
-    void WriteGeometry(CGxVertexPCT* buf, int32_t texturePage, int32_t vertIndex, int32_t numVerts) const;
+    void WriteGeometry(CGxVertexPCT0* buf, int32_t texturePage, int32_t vertIndex, int32_t numVerts) const;
 
     private:
     void AddEmbeddedTextureParseInfo(GXUEMBEDDEDTEXTUREINFO info);

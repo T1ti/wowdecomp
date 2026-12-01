@@ -52,7 +52,7 @@ struct GuildBankLogEntry {
     /* 0024 */ uint32_t m_time;
 };
 
-struct GuildBankSlotInfo {
+struct GuildBankItem {
     /* 0000 */ int32_t m_itemID;
     /* 0004 */ uint32_t m_suffixFactor;
     /* 0008 */ int32_t m_randomPropertyID;
@@ -88,7 +88,7 @@ class CGGuildBankInfo {
     static uint8_t m_logTab;
     static GuildBankLogEntry m_guildBankLog[MAX_GUILDBANK_TABS + 1][MAX_GUILDBANK_LOG_ENTRIES];
     static int32_t m_tabContentsDirty[MAX_GUILDBANK_TABS];
-    static TSGrowableArray<GuildBankSlotInfo> m_tabSlots[MAX_GUILDBANK_TABS];
+    static TSGrowableArray<GuildBankItem> m_tabSlots[MAX_GUILDBANK_TABS];
 
     static void SetGuildBanker(const WOWGUID& banker);
     static void EnterWorld();
@@ -97,7 +97,7 @@ class CGGuildBankInfo {
     static void ClearAllTabs();
     static void Unlock(int32_t itemId, uint32_t virtualSlot);
     static void GetTabAndSlotFromVirtual(uint32_t virtualSlot, uint32_t* tab, uint32_t* slot);
-    static GuildBankSlotInfo* GetGuildBankItem(uint32_t tab, uint32_t slot);
+    static GuildBankItem* GetGuildBankItem(uint32_t tab, uint32_t slot);
     static BOOL IsLocked(int32_t itemId, uint32_t virtualSlot);
     static void Lock(int32_t itemId, uint32_t virtualSlot);
     static void BuyGuildBankTab();

@@ -55,7 +55,7 @@ struct FactionHeader {
     /* 000C */ int32_t m_collapsed;
 };
 
-struct ForcedReaction {
+struct PlayerForcedReaction {
     /* 0000 */ int32_t m_factionId;
     /* 0004 */ UNIT_REACTION m_reaction;
 };
@@ -106,7 +106,7 @@ class CGReputationInfo {
     static int32_t Packet_SMSG_SET_FORCED_REACTIONS(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg); // (inferred)
     static FactionHeader* m_headers[64];
     static uint32_t m_numHeaders;
-    static TSGrowableArray<ForcedReaction> m_forcedReactions;
+    static TSGrowableArray<PlayerForcedReaction> m_forcedReactions;
     static TSHashTable<FACTION, HASHKEY_NONE> m_factions;
     static uint32_t m_collapsedHeaders;
     static TSFixedArray<FactionListEntry*> m_visibleFactions;

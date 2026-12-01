@@ -13,7 +13,8 @@ class TaxiPathNodeRec;
 class TaxiPathRec;
 struct lua_State;
 
-struct TaxiNodeInfo {
+class TaxiWaypoint {
+    public:
     /* 0000 */ TaxiNodesRec* m_rec;
     /* 0004 */ float m_x;
     /* 0008 */ float m_y;
@@ -59,7 +60,7 @@ class CGTaxiMap {
     static void TakeTaxiNode(uint32_t index);
     static const char* TaxiNodeType(uint32_t index);
     static int32_t GetNumNodes(); // (inferred)
-    static const TaxiNodeInfo& GetNode(uint32_t index); // (inferred)
+    static const TaxiWaypoint& GetNode(uint32_t index); // (inferred)
 
     private:
     static void GeneratePaths();

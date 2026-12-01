@@ -12,7 +12,7 @@ class NameCache;
 class SpellItemEnchantmentRec;
 class SpellRec;
 
-struct SpellVariable {
+struct SpellVariables {
     /* 0000 */ char m_name[16];
     /* 0010 */ char m_text[32];
     /* 0030 */ float m_value;
@@ -24,7 +24,7 @@ struct MathFunction {
     /* 0004 */ int32_t m_argCount;
 };
 
-extern TSGrowableArray<SpellVariable> s_spellVariables;
+extern TSGrowableArray<SpellVariables> s_spellVariables;
 
 void ParseCountDownTimerText(char* buffer, uint32_t size, int32_t time);
 bool QuestParserParseToken(char* buffer, uint32_t size, const NameCache* record, const char* name, int32_t achievement, WOWGUID guid, const CGUnit_C* unit, const char** cursor);

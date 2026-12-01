@@ -421,8 +421,8 @@ void PLAYERNAMEDESC::Render() {
 
     uint8_t alpha = PlayerNameIconAlpha(position);
 
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT), 4);
-    CGxVertexPCT* vertices = reinterpret_cast<CGxVertexPCT*>(g_theGxDevicePtr->BufLock(vertexBuf));
+    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), 4);
+    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(g_theGxDevicePtr->BufLock(vertexBuf));
     float u = static_cast<int32_t>(raidTarget & 3) * 0.25f;
     float v = 0.25f * static_cast<int32_t>(raidTarget >> 2);
 

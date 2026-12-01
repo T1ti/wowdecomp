@@ -11,7 +11,7 @@ class CDataStore;
 class CGCalendarEvent;
 class CGameTime;
 class WowTime;
-struct TIMESTAMPCALLBACK;
+struct GAMETIMECBSTRUCT;
 struct CVar;
 struct EventInviteInfo;
 struct lua_State;
@@ -164,7 +164,7 @@ struct CalendarEventData {
     /* 00A8 */ uint8_t m_inviteStatus;
     /* 00B0 */ uint64_t m_inviteID;
     /* 00B8 */ WOWGUID m_creatorGUID;
-    /* 00C0 */ TIMESTAMPCALLBACK* m_alarmCallback;
+    /* 00C0 */ GAMETIMECBSTRUCT* m_alarmCallback;
     /* 00C4 */ uint32_t m_sequenceIndex;
     /* 00C8 */ uint32_t m_sequenceLength;
 };
@@ -195,7 +195,7 @@ class CalendarEventTables {
     CalendarDayEvent* GetEvent(int32_t table, uint32_t date, uint64_t eventID);
 };
 
-struct CalendarPendingInvite : public TSLinkedNode<CalendarPendingInvite> {
+struct PENDINGINVITENODE : public TSLinkedNode<PENDINGINVITENODE> {
     /* 0008 */ uint64_t m_eventID;
     /* 0010 */ uint64_t m_inviteID;
     /* 0018 */ WOWGUID m_inviterGuid;
@@ -204,11 +204,11 @@ struct CalendarPendingInvite : public TSLinkedNode<CalendarPendingInvite> {
     /* 0022 */ uint8_t m_inviteType; // CALENDAR_INVITE_TYPE
     /* 0023 */ uint8_t m_valid;
 
-    CalendarPendingInvite();
+    PENDINGINVITENODE();
 };
 
 // INLINED
-inline CalendarPendingInvite::CalendarPendingInvite() {
+inline PENDINGINVITENODE::PENDINGINVITENODE() {
     this->m_eventID = 0;
 }
 

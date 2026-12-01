@@ -10580,7 +10580,7 @@ static int32_t Script_SetGuildBankItem(lua_State* L) {
 
     uint32_t tab = static_cast<int32_t>(lua_tonumber(L, 2) - 1.0);
     uint32_t slot = static_cast<int32_t>(lua_tonumber(L, 3) - 1.0);
-    GuildBankSlotInfo* info = CGGuildBankInfo::GetGuildBankItem(tab, slot);
+    GuildBankItem* info = CGGuildBankInfo::GetGuildBankItem(tab, slot);
 
     if (!info) {
         return 0;

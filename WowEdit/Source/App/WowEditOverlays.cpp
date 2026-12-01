@@ -364,9 +364,9 @@ static void DrawFlightBounds41(const C3Vector& camera) {
     GxFormatColor(color);
 
     CGxDevice* device = g_theGxDevicePtr;
-    CGxBuf* vertexBuf = device->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT), FLIGHT_BOUNDS_MAX_TILES * 2 * FLIGHT_BOUNDS_POINTS);
+    CGxBuf* vertexBuf = device->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), FLIGHT_BOUNDS_MAX_TILES * 2 * FLIGHT_BOUNDS_POINTS);
     CGxBuf* indexBuf = device->BufStream(GxPoolTarget_Index, sizeof(uint16_t), FLIGHT_BOUNDS_MAX_TILES * 2 * 8 * 3);
-    CGxVertexPCT* vertices = reinterpret_cast<CGxVertexPCT*>(device->BufLock(vertexBuf));
+    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(device->BufLock(vertexBuf));
     uint16_t* indices = reinterpret_cast<uint16_t*>(device->BufLock(indexBuf));
     uint32_t vertexCount = 0;
     uint32_t indexCount = 0;
@@ -392,7 +392,7 @@ static void DrawFlightBounds41(const C3Vector& camera) {
 
             // Upper plane, then lower: flyingBbox holds them in that order.
             for (uint32_t i = 0; i < 2 * FLIGHT_BOUNDS_POINTS; i++) {
-                CGxVertexPCT& vertex = vertices[vertexCount + i];
+                CGxVertexPCT0& vertex = vertices[vertexCount + i];
                 const uint32_t point = i % FLIGHT_BOUNDS_POINTS;
                 vertex.p = C3Vector(maxX + s_flightVertices[point][0], maxY + s_flightVertices[point][1], static_cast<float>(area->flyingBbox[i]));
                 vertex.c = color;
@@ -411,7 +411,7 @@ static void DrawFlightBounds41(const C3Vector& camera) {
         }
     }
 
-    device->BufUnlock(vertexBuf, vertexCount * sizeof(CGxVertexPCT));
+    device->BufUnlock(vertexBuf, vertexCount * sizeof(CGxVertexPCT0));
     vertexBuf->m_hasData = 1;
     device->BufUnlock(indexBuf, indexCount * sizeof(uint16_t));
     indexBuf->m_hasData = 1;

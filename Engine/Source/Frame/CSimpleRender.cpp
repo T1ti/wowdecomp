@@ -713,7 +713,7 @@ void CSimpleRender::DrawBatch(CRenderBatch* batch) {
 
         CGxBuf* vertexBuf = nullptr;
         CGxBuf* indexBuf = nullptr;
-        CGxVertexPCT* vertices = nullptr;
+        CGxVertexPCT0* vertices = nullptr;
         uint16_t* indices = nullptr;
         uint32_t nBufVertices = 0;
         int32_t nBufIndices = 0;
@@ -777,9 +777,9 @@ void CSimpleRender::DrawBatch(CRenderBatch* batch) {
                 STORM_ASSERT(batchVertices[currentBatchIndex] < 65536);
                 STORM_ASSERT(batchIndices[currentBatchIndex] < 131072);
 
-                vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT), batchVertices[currentBatchIndex]);
+                vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), batchVertices[currentBatchIndex]);
                 indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), batchIndices[currentBatchIndex]);
-                vertices = reinterpret_cast<CGxVertexPCT*>(GxBufLock(vertexBuf));
+                vertices = reinterpret_cast<CGxVertexPCT0*>(GxBufLock(vertexBuf));
                 indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
             }
 
@@ -823,7 +823,7 @@ void CSimpleRender::DrawBatch(CRenderBatch* batch) {
         }
 
         if (nBufIndices > 0) {
-            GxBufUnlock(vertexBuf, sizeof(CGxVertexPCT) * nBufVertices);
+            GxBufUnlock(vertexBuf, sizeof(CGxVertexPCT0) * nBufVertices);
             GxBufUnlock(indexBuf, sizeof(uint16_t) * nBufIndices);
             GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
             g_theGxDevicePtr->PrimIndexPtr(indexBuf);

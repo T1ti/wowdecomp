@@ -147,7 +147,7 @@ int32_t CGLookingForGroup::m_roleCheckState;
 TSGrowableArray<uint32_t> CGLookingForGroup::m_roleCheckSlots;
 
 // STATIC: 0x00BEAA60
-TSGrowableArray<LFGRoleCheckMember> CGLookingForGroup::m_roleCheckMembers;
+TSGrowableArray<LFG_ROLE_CHECK_MEMBER_INFO> CGLookingForGroup::m_roleCheckMembers;
 
 // VERIFY: 0e4c2bfa manual
 // OFFSET: 0x00557260
@@ -950,7 +950,7 @@ int32_t LFGPacketHandler(void* param, NETMESSAGE msgId, uint32_t time, CDataStor
             uint32_t localIndex = 0;
 
             for (uint32_t i = 0; i < memberCount; i++) {
-                LFGRoleCheckMember& member = CGLookingForGroup::m_roleCheckMembers.m_data[i];
+                LFG_ROLE_CHECK_MEMBER_INFO& member = CGLookingForGroup::m_roleCheckMembers.m_data[i];
                 msg->Get(member.m_guid.m_guid);
                 uint8_t confirmed = 0;
                 msg->Get(confirmed);
@@ -970,7 +970,7 @@ int32_t LFGPacketHandler(void* param, NETMESSAGE msgId, uint32_t time, CDataStor
                 SI2::PlayUISound(SOUND_ENTRY_ID_LFG_DUNGEON_READY);
 
                 for (int32_t i = 0; i < memberCount; i++) {
-                    LFGRoleCheckMember& member = CGLookingForGroup::m_roleCheckMembers.m_data[i];
+                    LFG_ROLE_CHECK_MEMBER_INFO& member = CGLookingForGroup::m_roleCheckMembers.m_data[i];
 
                     if (!member.m_confirmed) {
                         continue;
@@ -4234,7 +4234,7 @@ int32_t CGLookingForGroup::GetLFGRoleUpdateMember(lua_State* L) {
         return 0;
     }
 
-    LFGRoleCheckMember* member = &CGLookingForGroup::m_roleCheckMembers.m_data[index];
+    LFG_ROLE_CHECK_MEMBER_INFO* member = &CGLookingForGroup::m_roleCheckMembers.m_data[index];
     lua_pushboolean(L, member->m_confirmed);
     lua_pushnumber(L, member->m_level);
     NameCache* name = g_nameDBCache.GetRecord(member->m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);

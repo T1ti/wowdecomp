@@ -12,7 +12,7 @@
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/Tempest/CRect.h"
 
-class CGxVertexPCT;
+struct CGxVertexPCT0;
 class CTexture;
 struct CGxBuf;
 struct CGxFont;
@@ -68,7 +68,7 @@ struct TEXTLINETEXTURE : public TSLinkedNode<TEXTLINETEXTURE> {
 
     TEXTLINETEXTURE();
     ~TEXTLINETEXTURE();
-    void WriteGeometry(CGxVertexPCT* buf, const CImVector& fontColor, const C2Vector& shadowOffset, const CImVector& shadowColor, const C3Vector& viewTranslation, bool hasShadow, bool hasGradient, int32_t vertIndex, int32_t numVerts) const;
+    void WriteGeometry(CGxVertexPCT0* buf, const CImVector& fontColor, const C2Vector& shadowOffset, const CImVector& shadowColor, const C3Vector& viewTranslation, bool hasShadow, bool hasGradient, int32_t vertIndex, int32_t numVerts) const;
 };
 
 struct BATCHEDRENDERFONTDESC : public TSHashObject<BATCHEDRENDERFONTDESC, HASHKEY_PTR> {
@@ -79,7 +79,7 @@ struct BATCHEDRENDERFONTDESC : public TSHashObject<BATCHEDRENDERFONTDESC, HASHKE
     static void Initialize();
     static void InitializeIndexBuff();
     static void Shutdown();
-    static CGxVertexPCT* UnlockVertexPtrAndRender(CGxBuf*& buf, int32_t numVerts);
+    static CGxVertexPCT0* UnlockVertexPtrAndRender(CGxBuf*& buf, int32_t numVerts);
 
     /* 0018 */ CGxFont* face;
     /* 001C */ TSExplicitList<CGxString, offsetof(CGxString, m_batchedStringLink)> m_strings;

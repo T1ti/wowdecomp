@@ -127,7 +127,7 @@ inline uint32_t CHARCODEDESC::GapToNext() {
 
 // VERIFY: 6fcf1d8c manual
 // OFFSET: 0x006C4440
-void TEXTLINETEXTURE::WriteGeometry(CGxVertexPCT* buf, const CImVector& fontColor, const C2Vector& shadowOffset, const CImVector& shadowColor, const C3Vector& viewTranslation, bool hasShadow, bool hasGradient, int32_t vertIndex, int32_t numVerts) const {
+void TEXTLINETEXTURE::WriteGeometry(CGxVertexPCT0* buf, const CImVector& fontColor, const C2Vector& shadowOffset, const CImVector& shadowColor, const C3Vector& viewTranslation, bool hasShadow, bool hasGradient, int32_t vertIndex, int32_t numVerts) const {
     if (!numVerts) {
         return;
     }
@@ -281,10 +281,10 @@ void BATCHEDRENDERFONTDESC::Shutdown() {
 
 // VERIFY: 36c33614 manual
 // OFFSET: 0x006C48D0
-CGxVertexPCT* BATCHEDRENDERFONTDESC::UnlockVertexPtrAndRender(CGxBuf*& buf, int32_t numVerts) {
+CGxVertexPCT0* BATCHEDRENDERFONTDESC::UnlockVertexPtrAndRender(CGxBuf*& buf, int32_t numVerts) {
     STORM_ASSERT(!( numVerts % 4 ));
 
-    GxBufUnlock(buf, sizeof(CGxVertexPCT) * numVerts);
+    GxBufUnlock(buf, sizeof(CGxVertexPCT0) * numVerts);
 
     if (!BATCHEDRENDERFONTDESC::s_indexBuf->m_hasData || !BATCHEDRENDERFONTDESC::s_indexBuf->m_valid) {
         BATCHEDRENDERFONTDESC::InitializeIndexBuff();
@@ -304,7 +304,7 @@ CGxVertexPCT* BATCHEDRENDERFONTDESC::UnlockVertexPtrAndRender(CGxBuf*& buf, int3
         GxDraw(&batch, 1);
     }
 
-    return reinterpret_cast<CGxVertexPCT*>(GxBufLock(buf));
+    return reinterpret_cast<CGxVertexPCT0*>(GxBufLock(buf));
 }
 
 // VERIFY: 7e6d9f88 manual
@@ -324,8 +324,8 @@ void BATCHEDRENDERFONTDESC::RenderBatch() {
         this->face->m_textureCache[i].UpdateDirty();
     }
 
-    CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT), 2048);
-    CGxVertexPCT* verts = reinterpret_cast<CGxVertexPCT*>(GxBufLock(buf));
+    CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), 2048);
+    CGxVertexPCT0* verts = reinterpret_cast<CGxVertexPCT0*>(GxBufLock(buf));
     int32_t space = 2048;
 
     for (int32_t texturePage = 0; texturePage < 8; texturePage++) {
