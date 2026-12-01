@@ -41,6 +41,11 @@ void WowEditWorldGetCameraPosition(float* position);
 // From a terrain draw pass, while the world's view and projection are active.
 bool WowEditWorldPickTerrain(C3Vector& position);
 
+// Game view (WowEditViewToggles.h): the world drawn with the game camera's clip range and without the editor's view
+// inputs and overlays.
+void WowEditWorldSetGameView(bool on);
+bool WowEditWorldGetGameView();
+
 // Time of day for the lighting, in minutes since midnight (the game takes it from the server).
 void WowEditWorldSetTimeOfDay(int32_t minutes);
 int32_t WowEditWorldGetTimeOfDay();

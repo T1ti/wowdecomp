@@ -8,6 +8,8 @@
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
+#include "WowEdit/Source/App/WowEditViewToggles.h"
+#include "WowEdit/Source/App/WowEditWorldView.h"
 
 // See WowEditRenderDistance.h.
 
@@ -23,6 +25,18 @@ static const WowEditDistanceInfo s_distances[NUM_WOWEDITDISTANCES] = {
     { "TerrainTiles", nullptr, "Terrain: %.0f tiles out", 1.0f, 15.0f, 8.0f, 1.0f },
 };
 
+// FrameXML's GraphicsQualityLevels[1] to [5].
+static const WowEditQualityLevel s_qualityLevels[] = {
+    { "Low", "177", "0.5", "16", 70.0f, "0.1", "0", "0", 0 },
+    { "Fair", "507", "0.75", "24", 80.0f, "0.4", "0", "0", 0 },
+    { "Good", "727", "1.0", "48", 120.0f, "0.6", "2", "1", 1 },
+    { "High", "1057", "1.25", "56", 130.0f, "0.8", "3", "1", 4 },
+    { "Ultra", "1277", "1.5", "64", 140.0f, "1.0", "3", "1", 5 },
+};
+
+static const char* const QUALITY_KEY = "Quality";
+static int32_t s_quality = WOWEDITQUALITY_ULTRA;
+
 static const char* const WHOLE_TILES_KEY = "WholeTiles";
 static const char* const TERRAIN_OCCLUSION_KEY = "TerrainOcclusion";
 static const char* const TEXTURE_LIMIT_KEY = "TextureLimit";
@@ -30,6 +44,7 @@ static const char* const TEXTURE_LIMIT_KEY = "TextureLimit";
 static float s_values[NUM_WOWEDITDISTANCES];
 static bool s_wholeTiles = true;
 static bool s_textureLimit = true;
+static bool s_terrainOcclusion;
 
 const WowEditDistanceInfo& WowEditGetDistanceInfo(int32_t distance) {
     return s_distances[distance];
@@ -39,10 +54,10 @@ float WowEditGetDistance(int32_t distance) {
     return s_values[distance];
 }
 
-void WowEditSetDistance(int32_t distance, float value) {
+// To the world: the doodads' fade distances, or the distance's cvar.
+static void ApplyDistance(int32_t distance) {
     const WowEditDistanceInfo& info = s_distances[distance];
-    value = value < info.min ? info.min : (value > info.max ? info.max : value);
-    s_values[distance] = value;
+    const float value = s_values[distance];
 
     if (distance == WOWEDITDISTANCE_DOODADS) {
         WorldEditScaleFadeDistances(value);
@@ -66,6 +81,25 @@ void WowEditSetDistance(int32_t distance, float value) {
     cvar->Set(text, true, false, false, true);
 }
 
+static void ApplyTerrainOcclusion() {
+    if (s_terrainOcclusion) {
+        CWorld::enables |= Enables::Enable_Culling;
+    } else {
+        CWorld::enables &= ~Enables::Enable_Culling;
+    }
+}
+
+// Game view keeps the values for when it ends: the world has the game's meanwhile.
+void WowEditSetDistance(int32_t distance, float value) {
+    const WowEditDistanceInfo& info = s_distances[distance];
+    value = value < info.min ? info.min : (value > info.max ? info.max : value);
+    s_values[distance] = value;
+
+    if (!WowEditWorldGetGameView()) {
+        ApplyDistance(distance);
+    }
+}
+
 void WowEditSetWholeTiles(bool on) {
     s_wholeTiles = on;
 }
@@ -75,15 +109,15 @@ bool WowEditGetWholeTiles() {
 }
 
 void WowEditSetTerrainOcclusion(bool on) {
-    if (on) {
-        CWorld::enables |= Enables::Enable_Culling;
-    } else {
-        CWorld::enables &= ~Enables::Enable_Culling;
+    s_terrainOcclusion = on;
+
+    if (!WowEditWorldGetGameView()) {
+        ApplyTerrainOcclusion();
     }
 }
 
 bool WowEditGetTerrainOcclusion() {
-    return (CWorld::enables & Enables::Enable_Culling) != 0;
+    return s_terrainOcclusion;
 }
 
 void WowEditSetTextureLimit(bool on) {
@@ -94,13 +128,64 @@ bool WowEditGetTextureLimit() {
     return s_textureLimit;
 }
 
+const WowEditQualityLevel& WowEditGetQualityLevel(int32_t quality) {
+    quality = quality < WOWEDITQUALITY_LOW ? WOWEDITQUALITY_LOW : (quality > WOWEDITQUALITY_ULTRA ? WOWEDITQUALITY_ULTRA : quality);
+    return s_qualityLevels[quality - WOWEDITQUALITY_LOW];
+}
+
+int32_t WowEditGetQuality() {
+    return s_quality;
+}
+
+static void SetCVar(const char* name, const char* value) {
+    if (CVar* cvar = CVar::Lookup(name)) {
+        cvar->Set(value, true, false, false, true);
+    }
+}
+
+// The quality's cvars the editor shares with the game, and the Shadows toggle's quality.
+static void ApplyQuality() {
+    const WowEditQualityLevel& level = WowEditGetQualityLevel(s_quality);
+    SetCVar("groundEffectDensity", level.groundEffectDensity);
+    SetCVar("particleDensity", level.particleDensity);
+    SetCVar("weatherDensity", level.weatherDensity);
+    SetCVar("projectedTextures", level.projectedTextures);
+    WowEditSetShadowQuality(level.shadowQuality);
+}
+
+void WowEditSetQuality(int32_t quality) {
+    s_quality = quality < WOWEDITQUALITY_LOW ? WOWEDITQUALITY_LOW : (quality > WOWEDITQUALITY_ULTRA ? WOWEDITQUALITY_ULTRA : quality);
+
+    if (WowEditWorldGetGameView()) {
+        return;
+    }
+
+    ApplyQuality();
+    WowEditSetDistance(WOWEDITDISTANCE_GROUND_CLUTTER, WowEditGetQualityLevel(s_quality).groundEffectDist);
+}
+
 void WowEditRenderDistanceInitialize() {
     s_wholeTiles = WowEditSettingsGetFloat(WHOLE_TILES_KEY, 1.0f) != 0.0f;
     WowEditSetTerrainOcclusion(WowEditSettingsGetFloat(TERRAIN_OCCLUSION_KEY, 0.0f) != 0.0f);
     s_textureLimit = WowEditSettingsGetFloat(TEXTURE_LIMIT_KEY, 1.0f) != 0.0f;
 
+    s_quality = static_cast<int32_t>(WowEditSettingsGetFloat(QUALITY_KEY, static_cast<float>(WOWEDITQUALITY_ULTRA)) + 0.5f);
+    s_quality = s_quality < WOWEDITQUALITY_LOW ? WOWEDITQUALITY_LOW : (s_quality > WOWEDITQUALITY_ULTRA ? WOWEDITQUALITY_ULTRA : s_quality);
+    ApplyQuality();
+
     for (int32_t i = 0; i < NUM_WOWEDITDISTANCES; i++) {
-        WowEditSetDistance(i, WowEditSettingsGetFloat(s_distances[i].key, s_distances[i].defaultValue));
+        // The ground clutter's radius is the quality's unless WowEdit.ini has one.
+        const float defaultValue = i == WOWEDITDISTANCE_GROUND_CLUTTER ? WowEditGetQualityLevel(s_quality).groundEffectDist : s_distances[i].defaultValue;
+        WowEditSetDistance(i, WowEditSettingsGetFloat(s_distances[i].key, defaultValue));
+    }
+}
+
+void WowEditRenderDistanceApply() {
+    ApplyQuality();
+    ApplyTerrainOcclusion();
+
+    for (int32_t i = 0; i < NUM_WOWEDITDISTANCES; i++) {
+        ApplyDistance(i);
     }
 }
 
@@ -108,6 +193,7 @@ void WowEditRenderDistanceSave() {
     WowEditSettingsSetFloat(WHOLE_TILES_KEY, s_wholeTiles ? 1.0f : 0.0f);
     WowEditSettingsSetFloat(TERRAIN_OCCLUSION_KEY, WowEditGetTerrainOcclusion() ? 1.0f : 0.0f);
     WowEditSettingsSetFloat(TEXTURE_LIMIT_KEY, s_textureLimit ? 1.0f : 0.0f);
+    WowEditSettingsSetFloat(QUALITY_KEY, static_cast<float>(s_quality));
 
     for (int32_t i = 0; i < NUM_WOWEDITDISTANCES; i++) {
         WowEditSettingsSetFloat(s_distances[i].key, s_values[i]);

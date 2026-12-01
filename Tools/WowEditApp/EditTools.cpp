@@ -91,24 +91,28 @@ BEGIN_MESSAGE_MAP(CViewSettings, CCmdTarget)
 END_MESSAGE_MAP()
 
 void CViewSettings::OnViewToggle(UINT id) {
-    if (const WowEditViewToggle* toggle = FindViewToggle(id)) {
+    const WowEditViewToggle* toggle = FindViewToggle(id);
+
+    if (toggle && !WowEditIsViewToggleLocked(toggle->view)) {
         toggle->set(!toggle->get());
     }
 }
 
-// A toggle this build does not have (Collision and Performance Display without WOWDECOMP_DEBUG_FEATURES) is shown disabled.
+// A toggle this build does not have (Collision and Performance Display without WOWDECOMP_DEBUG_FEATURES), or one game
+// view holds, is shown disabled.
 void CViewSettings::OnUpdateViewToggle(CCmdUI* cmdUI) {
     const WowEditViewToggle* toggle = FindViewToggle(cmdUI->m_nID);
-    cmdUI->Enable(toggle != nullptr);
+    cmdUI->Enable(toggle && !WowEditIsViewToggleLocked(toggle->view));
     cmdUI->SetCheck(toggle && toggle->get() ? 1 : 0);
 }
 
 void CViewSettings::OnViewGame() {
-    WowEditMatchGameView();
+    WowEditSetGameView(!WowEditGetGameView());
 }
 
 void CViewSettings::OnUpdateViewGame(CCmdUI* cmdUI) {
     cmdUI->Enable(TRUE);
+    cmdUI->SetCheck(WowEditGetGameView() ? 1 : 0);
 }
 
 void CViewSettings::OnTime(UINT id) {

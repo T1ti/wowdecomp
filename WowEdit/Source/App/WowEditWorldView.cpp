@@ -2,6 +2,7 @@
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
+#include <cfloat>
 #include <cmath>
 #include <cstring>
 #include "Engine/Source/Base/Coordinate.h"
@@ -98,6 +99,11 @@ static CWowEditMapSession s_map;
 static CWowEditAreaEdits* s_areaEdits;
 static CWowEditTerrainEdits* s_terrainEdits;
 static int32_t s_timeOfDay = 12 * 60;
+// How far the fog reaches (DayNight's farClip, which DayNight::UpdateFog ends the fog at): the view distance, or the
+// terrain tiles' nearest edge when it is nearer. Not the camera's far clip, which the editor extends past the tiles'
+// farthest corner and down to the ground: the fog would thin out with it and leave the terrain's edge bare before
+// the horizon.
+static float s_fogReach;
 // Drop the camera onto the ground once the terrain under it has loaded (a map opened without a position).
 static bool s_dropToGround;
 
@@ -135,7 +141,7 @@ static void DropToGround() {
 static void UpdateDayNight(const C3Vector& forward, float elapsedSec) {
     CSimpleCamera* camera = Camera();
     DayNight::DNInfo* info = DayNight::GetInfo();
-    info->farClip = camera->m_clipRange.h;
+    info->farClip = s_fogReach > 0.0f ? s_fogReach : camera->m_clipRange.h;
     info->deltaSec = elapsedSec;
     info->timeSec = OsGetAsyncTimeMs() * 0.001f;
     info->cameraPos = camera->m_position;
@@ -196,6 +202,14 @@ static bool PickCursorTerrain(const C3Vector& viewOrigin, C3Vector& hit) {
     return chunk && s_view.IncludesTerrain(chunk->bbox2);
 }
 
+void WowEditWorldSetGameView(bool on) {
+    s_view.m_gameView = on;
+}
+
+bool WowEditWorldGetGameView() {
+    return s_view.m_gameView;
+}
+
 bool WowEditWorldPickTerrain(C3Vector& position) {
     // The terrain pass uses the active camera-relative world view.
     return PickCursorTerrain(CWorldScene::s_activeWorldView, position);
@@ -207,6 +221,7 @@ struct TerrainTiles {
     CRect bounds; // in world X and Y, just inside the tiles' edges
     float farthest; // horizontally, from the camera to the farthest corner
     float nearest; // to the nearest edge
+    float nearestInside; // to the nearest edge that has map past it (not the map's own edge); FLT_MAX for none
 };
 
 // The tile the terrain tiles are around (-1 before the first), and how far past its edge the camera goes before
@@ -261,6 +276,22 @@ static bool GetTerrainTiles(const C3Vector& position, TerrainTiles& tiles) {
     const float dy = fmaxf(position.y - tiles.bounds.minY, tiles.bounds.maxY - position.y);
     tiles.farthest = sqrtf(dx * dx + dy * dy);
     tiles.nearest = fmaxf(fminf(fminf(position.x - tiles.bounds.minX, tiles.bounds.maxX - position.x), fminf(position.y - tiles.bounds.minY, tiles.bounds.maxY - position.y)), 0.0f);
+
+    // Bounds X from the tiles' Y indices, Y from their X indices (see above).
+    float inside = FLT_MAX;
+    if (maxTileY < MAP_AREAS_PER_AXIS - 1) {
+        inside = fminf(inside, position.x - tiles.bounds.minX);
+    }
+    if (minTileY > 0) {
+        inside = fminf(inside, tiles.bounds.maxX - position.x);
+    }
+    if (maxTileX < MAP_AREAS_PER_AXIS - 1) {
+        inside = fminf(inside, position.y - tiles.bounds.minY);
+    }
+    if (minTileX > 0) {
+        inside = fminf(inside, tiles.bounds.maxY - position.y);
+    }
+    tiles.nearestInside = inside < FLT_MAX ? fmaxf(inside, 0.0f) : FLT_MAX;
     return true;
 }
 
@@ -269,10 +300,12 @@ static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
     const C3Vector& position = camera.m_position;
     const float farZ = camera.m_clipRange.h;
     TerrainTiles tiles;
-    const bool wholeTiles = GetTerrainTiles(position, tiles);
+    const bool gameView = s_view.m_gameView;
+    const bool wholeTiles = !gameView && GetTerrainTiles(position, tiles);
     // The terrain's reach from the camera: the view distance's square, or the tiles' nearest edge.
     const float base = wholeTiles ? tiles.nearest : World::farClip;
     WorldStreamingView streaming = { &camera, World::farClip, position.z - World::farClip };
+    s_fogReach = wholeTiles ? fminf(World::farClip, tiles.nearestInside) : World::farClip;
     s_view.m_horizonFarClip = World::s_horizonFarClipScale * World::farClip + fmaxf(farZ - World::farClip, 0.0f);
 
     if (wholeTiles) {
@@ -289,7 +322,7 @@ static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
     // The sort buckets reach past the farthest corner of the terrain, the tiles' or the view distance's square (they
     // cut the world at 2133 yards along the view otherwise).
     const float farthest = wholeTiles ? tiles.farthest : base * 1.4142136f;
-    s_view.m_sortDistance = fmaxf(64.0f / CBDIVISOR, farthest + 100.0f);
+    s_view.m_sortDistance = gameView ? 0.0f : fmaxf(64.0f / CBDIVISOR, farthest + 100.0f);
     // What the rest of the frame left of the texture limit: the most the rest bound in about the last second (a WMO
     // streaming in adds its textures at once), less a margin.
     static uint32_t s_othersPeak;
@@ -304,7 +337,7 @@ static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
     }
 
     const uint32_t others = s_othersPeak + 64;
-    s_view.m_terrainChunkBudget = WowEditGetTextureLimit() ? (others + 256 < WOWEDIT_TEXTURE_LIMIT ? WOWEDIT_TEXTURE_LIMIT - others : 256) : 0;
+    s_view.m_terrainChunkBudget = !gameView && WowEditGetTextureLimit() ? (others + 256 < WOWEDIT_TEXTURE_LIMIT ? WOWEDIT_TEXTURE_LIMIT - others : 256) : 0;
 
     const C3Vector right = camera.Right();
     const C3Vector up = camera.Up();
@@ -326,7 +359,11 @@ static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
     // Budget for the whole draw square and a paired chunk at each edge, or for the tiles' chunks.
     uint32_t bufferCount;
 
-    if (wholeTiles) {
+    if (gameView) {
+        // CMapRenderChunk::UpdatePools's own count for the far clip.
+        const int32_t radius = 1 - static_cast<int32_t>(World::farClip * -OO_COORD_TO_CHUNK);
+        bufferCount = static_cast<uint32_t>(2 * radius * radius + 1) & ~1u;
+    } else if (wholeTiles) {
         // With a ring of tiles to spare: when the camera crosses into another tile, a row of tiles comes in while
         // the one going out still holds its buffers (CMap::ProcessRenderChunkUpdateList frees them a quarter second later).
         const uint32_t width = static_cast<uint32_t>(tiles.chunkRect.maxX - tiles.chunkRect.minX + 1) + 2 * MAP_CHUNKS_PER_AREA_AXIS;
@@ -361,14 +398,16 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
     const float ground = chunk ? chunk->bbox2.b.z : 0.0f;
     TerrainTiles tiles;
 
-    if (GetTerrainTiles(position, tiles)) {
+    // Game view keeps the game camera's clip range (CGCamera: the near clip and World::farClip), which the fog and
+    // the horizon are made for.
+    if (!s_view.m_gameView && GetTerrainTiles(position, tiles)) {
         // Whole tiles: the far clip reaches past the farthest corner of the tiles, from the camera's height over the
         // ground, so that no tile is cut.
         const float height = fabsf(position.z - ground) + 200.0f;
         camera->m_clipRange.h = fmaxf(camera->m_clipRange.h, sqrtf(tiles.farthest * tiles.farthest + height * height));
     }
 
-    if (forward.z < 0.0f) {
+    if (forward.z < 0.0f && !s_view.m_gameView) {
         // Clip distances are along the view axis. Keep the base range beyond the depth spent reaching the ground.
         float groundDepth = fmaxf(position.z - ground, 0.0f) * -forward.z;
         camera->m_clipRange.h += groundDepth;
@@ -433,6 +472,7 @@ static void DrawM2Pass(CM2Scene* scene, M2PASS pass) {
 
 // The editor's overlays, on the Gxu debug draw: the view toggles' and tools' (WowEditOverlays.h), the selection, the
 // Location Info report, the sample markers and the Area List tool's status.
+// In game view the view toggles' overlays are off, and the tools' displays stay.
 static void QueueEditorOverlays(const CSimpleCamera& camera) {
     if (const MapRec* map = s_map.GetMap()) {
         WowEditDrawOverlays(camera.m_position, map->m_id);

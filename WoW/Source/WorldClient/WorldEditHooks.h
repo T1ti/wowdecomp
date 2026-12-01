@@ -48,6 +48,15 @@ struct WorldEditView {
     // CWorldScene::CullSortTable takes whole tiles nearest to the camera first while they fit; CullChunks stops at the
     // limit whatever is left, in the sort buckets' order.
     uint32_t m_terrainChunkBudget;
+    // Game view: the world draws as the game client does. The hooks that change what it draws step aside (the far
+    // clip's range, the horizon's projection, the terrain occlusion, the terrain bounds); the editor sets the other
+    // inputs to the game's (no whole tiles, the game's sort buckets, no chunk budget).
+    bool m_gameView;
+
+    // The editor's view inputs that the game does not have apply.
+    bool OverridesGame() const {
+        return !m_gameView;
+    }
 
     bool IncludesTerrain(const CAaBox& chunk) const {
         return chunk.t.x >= m_terrainBounds.minX && chunk.b.x <= m_terrainBounds.maxX &&

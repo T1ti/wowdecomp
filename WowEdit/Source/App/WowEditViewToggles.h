@@ -59,8 +59,19 @@ const WowEditViewToggle* WowEditFindViewToggle(int32_t view);
 
 // From the world start-up: remembers the game's view settings for "match in game view".
 void WowEditViewTogglesInitialize();
-// "Toggle view settings to match in game view": the game's switches back, every editor overlay off.
-void WowEditMatchGameView();
+// "Toggle view settings to match in game view": while on, the world draws as the game client at the editor's graphics
+// quality (WowEditRenderDistance.h, FrameXML GraphicsQualityLevels; Ultra by default), its view distance included:
+// the game's switches with every world feature on, fog and the WDL horizon, the sky, the real lights and specular,
+// the game camera's clip range and World::ValidateFarClip's view distance, and none of the editor's overrides (whole tiles, texture limit, terrain occlusion, background color) or
+// view overlays. It holds every other view toggle but Frame Stats and Performance Display (the world's on, the
+// editor's displays off), and the render distances changed meanwhile wait for its end. The tools keep working, with
+// their own displays. Off: the editor's settings as they were, but for a toggle a tool changed meanwhile.
+void WowEditSetGameView(bool on);
+bool WowEditGetGameView();
+// The Shadows toggle's dynamic shadows at a quality level's extShadowQuality, as far as the device takes it.
+void WowEditSetShadowQuality(int32_t quality);
+// A toggle game view holds: it cannot be changed while game view is on.
+bool WowEditIsViewToggleLocked(int32_t view);
 
 // The switches the world view reads as it draws.
 // Animations: the doodads' animations, particles and ribbons play (off: CM2Scene time stands still).

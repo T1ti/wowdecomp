@@ -7,6 +7,7 @@
 #include "WowEditView.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
+#include "WowEdit/Source/App/WowEditViewToggles.h"
 
 // See ProjectSettingsDlg.h.
 
@@ -115,18 +116,20 @@ void CProjectSettingsDlg::Refresh() {
     }
 
     const bool active = HasSession();
+    // Game view has the game's view settings: the editor's wait for its end.
+    const bool editable = active && !WowEditGetGameView();
     const bool wholeTiles = WowEditGetWholeTiles();
-    this->GetDlgItem(IDC_WHOLE_TILES)->EnableWindow(active);
+    this->GetDlgItem(IDC_WHOLE_TILES)->EnableWindow(editable);
     this->CheckDlgButton(IDC_WHOLE_TILES, wholeTiles ? BST_CHECKED : BST_UNCHECKED);
-    this->GetDlgItem(IDC_TERRAIN_OCCLUSION)->EnableWindow(active);
+    this->GetDlgItem(IDC_TERRAIN_OCCLUSION)->EnableWindow(editable);
     this->CheckDlgButton(IDC_TERRAIN_OCCLUSION, active && WowEditGetTerrainOcclusion() ? BST_CHECKED : BST_UNCHECKED);
-    this->GetDlgItem(IDC_TEXTURE_LIMIT)->EnableWindow(active);
+    this->GetDlgItem(IDC_TEXTURE_LIMIT)->EnableWindow(editable);
     this->CheckDlgButton(IDC_TEXTURE_LIMIT, WowEditGetTextureLimit() ? BST_CHECKED : BST_UNCHECKED);
     this->GetDlgItem(IDC_LIVE_RELOAD)->EnableWindow(active);
 
     for (int i = 0; i < NUM_SLIDERS; i++) {
         const SettingSlider& setting = s_sliders[i];
-        const bool enabled = active && (setting.distance != WOWEDITDISTANCE_TERRAIN_TILES || wholeTiles);
+        const bool enabled = editable && (setting.distance != WOWEDITDISTANCE_TERRAIN_TILES || wholeTiles);
         CWnd* slider = this->GetDlgItem(setting.slider);
         slider->EnableWindow(enabled);
 

@@ -51,6 +51,8 @@ CWowEditSession::~CWowEditSession() {
         WowEditSaveStart(mapId, position);
     }
 
+    // The game view's Ultra cvars back to the editor's, which the client may save.
+    WowEditSetGameView(false);
     WowEditRenderDistanceSave();
     WowEditWorldShutdown();
     this->m_members->undoer.Clear();

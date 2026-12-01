@@ -264,19 +264,21 @@ BEGIN
     CONTROL         "", IDC_BRUSH_FALLOFF, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 60, 273, 140, 14
 END
 
-// Docked right, hidden at first: the render distances (WowEditRenderDistance.h).
-IDD_DISTANCE_BAR DIALOGEX 0, 0, 154, 114
+// Docked right, hidden at first: the graphics quality and the render distances (WowEditRenderDistance.h).
+IDD_DISTANCE_BAR DIALOGEX 0, 0, 154, 145
 STYLE DS_SETFONT | WS_CHILD
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
-    LTEXT           "", IDC_DISTANCE_TEXT0, 6, 4, 142, 8
-    CONTROL         "", IDC_DISTANCE_SLIDER0, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 13, 150, 15
-    LTEXT           "", IDC_DISTANCE_TEXT1, 6, 31, 142, 8
-    CONTROL         "", IDC_DISTANCE_SLIDER1, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 40, 150, 15
-    LTEXT           "", IDC_DISTANCE_TEXT2, 6, 58, 142, 8
-    CONTROL         "", IDC_DISTANCE_SLIDER2, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 67, 150, 15
-    LTEXT           "", IDC_DISTANCE_TEXT3, 6, 85, 142, 8
-    CONTROL         "", IDC_DISTANCE_SLIDER3, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 94, 150, 15
+    LTEXT           "", IDC_QUALITY_TEXT, 6, 4, 142, 8
+    CONTROL         "", IDC_QUALITY_SLIDER, "msctls_trackbar32", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 2, 13, 150, 18
+    LTEXT           "", IDC_DISTANCE_TEXT0, 6, 35, 142, 8
+    CONTROL         "", IDC_DISTANCE_SLIDER0, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 44, 150, 15
+    LTEXT           "", IDC_DISTANCE_TEXT1, 6, 62, 142, 8
+    CONTROL         "", IDC_DISTANCE_SLIDER1, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 71, 150, 15
+    LTEXT           "", IDC_DISTANCE_TEXT2, 6, 89, 142, 8
+    CONTROL         "", IDC_DISTANCE_SLIDER2, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 98, 150, 15
+    LTEXT           "", IDC_DISTANCE_TEXT3, 6, 116, 142, 8
+    CONTROL         "", IDC_DISTANCE_SLIDER3, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 2, 125, 150, 15
 END
 
 // ---- Strings: the frame title and document string, then each command's status bar prompt and tooltip

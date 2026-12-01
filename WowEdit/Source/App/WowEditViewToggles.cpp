@@ -2,7 +2,9 @@
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
+#include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Storm/H/storm.h"
 #ifdef WOWDECOMP_DEBUG_FEATURES
 #include "Engine/Source/Scrn/Perf.h"
 #endif
@@ -17,7 +19,9 @@
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WowEdit/Source/App/WowEditOverlays.h"
+#include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditStats.h"
+#include "WowEdit/Source/App/WowEditWorldView.h"
 #include "WowEdit/Source/WowEdit.h"
 #include "WowEdit/Source/WowEditTerrain.h"
 
@@ -25,9 +29,10 @@
 
 // CWorld::enables as the game left it after start-up (cvars applied).
 static uint32_t s_gameEnables;
-static EShadowMode s_gameShadowMode;
 static EShadowMode s_shadowModeBeforeToggle;
 static bool s_fog;
+// The editor's background color, where the game clears to black with the sky off (WoWEdit's light blue).
+static const CImVector EDITOR_BACKGROUND(0xB6, 0x7D, 0x69, 0xFF);
 
 // ---- CWorld::enables switches
 
@@ -44,6 +49,25 @@ static void SetEnable(bool on) {
         CWorld::enables &= ~FLAG;
     }
 }
+
+// A quality level's extShadowQuality on this device: FrameXML's quality levels clamp it to Script_GetCVarMax's, the
+// highest mode the device takes.
+static EShadowMode DeviceShadowMode(int32_t quality) {
+    const uint32_t maxMode = CShadowCache::GetMaxShadowMode();
+    uint32_t mode = 0;
+
+    while (mode <= maxMode && mode < NUM_SHADOW_MODES && CShadowCache::ValidateShadowMode(static_cast<EShadowMode>(mode))) {
+        mode++;
+    }
+
+    const int32_t best = mode ? static_cast<int32_t>(mode) - 1 : 0;
+    return static_cast<EShadowMode>(quality < 0 ? 0 : (quality > best ? best : quality));
+}
+
+// The editor's shadows are dynamic only: the baked ones (the ADT tiles' MCSH maps) were cast by the terrain and
+// objects as they were when the map was last baked, and go stale as they are edited. Their quality is the graphics
+// quality's (WowEditRenderDistance.h); from the full environmental modes up (SHADOW_MEDIUM_HIGH: "Full environmental
+// and PC/NPC shadows", High and Ultra) the world casts them as it is now, the lower modes shadow only characters.
 
 static bool GetShadows() {
     return GetEnable<Enables::Enable_Shadow>() || CShadowCache::s_shadowMode != SHADOW_LOWEST;
@@ -71,7 +95,7 @@ static void SetShadows(bool on) {
         s_shadowModeBeforeToggle = CShadowCache::s_shadowMode;
     }
 
-    ApplyShadows(on, on ? s_shadowModeBeforeToggle : SHADOW_LOWEST);
+    ApplyShadows(false, on ? s_shadowModeBeforeToggle : SHADOW_LOWEST);
 }
 
 // ---- Other switches
@@ -261,7 +285,7 @@ static const WowEditViewToggle s_toggles[] = {
     { WOWEDITVIEW_AREAS, "Area IDs", "Each terrain chunk in a color of its area ID", GetAreas, SetAreas },
     { WOWEDITVIEW_SLOPES, "Impassable", "View impathable polygons based on angle", GetSlopes, SetSlopes },
     { WOWEDITVIEW_TERRAIN, "Terrain", "Turn on/off terrain", GetEnable<Enables::Enable_Chunks>, SetEnable<Enables::Enable_Chunks> },
-    { WOWEDITVIEW_SHADOWS, "Shadows", "Show baked terrain shadows and dynamic shadows", GetShadows, SetShadows },
+    { WOWEDITVIEW_SHADOWS, "Shadows", "Dynamic shadows cast by the terrain and objects as they are now (not the baked ones, which edits leave stale)", GetShadows, SetShadows },
     { WOWEDITVIEW_FOG, "Fog", "Turn Distance Fog on/off", GetFog, SetFog },
     { WOWEDITVIEW_DOODADS, "Doodads", "Turn Doodads on/off", GetEnable<Enables::Enable_Doodads>, SetEnable<Enables::Enable_Doodads> },
     { WOWEDITVIEW_DETAIL_DOODADS, "Detail Doodads", "View Detail Doodads", GetEnable<Enables::Enable_DetailDoodads>, SetEnable<Enables::Enable_DetailDoodads> },
@@ -305,37 +329,202 @@ const WowEditViewToggle* WowEditFindViewToggle(int32_t view) {
 
 void WowEditViewTogglesInitialize() {
     s_gameEnables = static_cast<uint32_t>(CWorld::enables);
-    s_gameShadowMode = CShadowCache::s_shadowMode;
-    s_shadowModeBeforeToggle = s_gameShadowMode;
+    // The editor starts without shadows; the Shadows toggle brings the dynamic ones, at the quality's level
+    // (WowEditSetShadowQuality).
+    s_shadowModeBeforeToggle = SHADOW_LOWEST;
+    ApplyShadows(false, SHADOW_LOWEST);
     // The editor starts without the distance fog (and so without the WDL horizon), to see the terrain as it is;
     // Fog or Game View brings both back as the game draws them.
     SetFog(false);
     // With the sky off, the editor clears to a light blue where the game clears to black (WoWEdit's background).
-    static const CImVector background(0xB6, 0x7D, 0x69, 0xFF);
-    WorldEditSetBackgroundColor(&background);
+    WorldEditSetBackgroundColor(&EDITOR_BACKGROUND);
 }
 
-void WowEditMatchGameView() {
-    s_shadowModeBeforeToggle = s_gameShadowMode;
-    ApplyShadows((s_gameEnables & Enables::Enable_Shadow) != 0, s_gameShadowMode);
-    CWorld::enables = s_gameEnables;
+// ---- Game view
+//
+// The game client at the editor's graphics quality (WowEditRenderDistance.h, FrameXML GraphicsQualityLevels), with the
+// world switches the game starts with and every world feature drawn. The editor's settings come back as they were
+// when it ends.
+
+// What the world draws in the game: the game's switches with every world feature on and the debug displays off.
+static const uint32_t GAME_VIEW_ENABLES = Enables::Enable_Doodads | Enables::Enable_Chunks | Enables::Enable_Sky |
+                                          Enables::Enable_Shadow | Enables::Enable_MapObjs | Enables::Enable_DetailDoodads |
+                                          Enables::Enable_Water | Enables::Enable_Particulates | Enables::Enable_LowDetail;
+static const uint32_t GAME_VIEW_DEBUG_ENABLES = Enables::Enable_Collision | Enables::Enable_DebugBSP | Enables::Enable_ZoneBounds |
+                                                Enables::Enable_CollisionDebug | Enables::Enable_AABoxes |
+                                                Enables::Enable_Wireframe | Enables::Enable_ShowNormals;
+
+// The quality's cvars that apply without a restart or logout, and the horizon's at its default (the Video Options
+// have none). Game view takes the quality's view distance (farclip) too, which the editor otherwise overrides with its
+// own; it goes first, to the game's range: World::ValidateFarClip's (791.7 yards on the old world maps, 1583.3 on the
+// others).
+static const char* const s_qualityCvars[] = {
+    "farclip",
+    "horizonFarclipScale",
+    "environmentDetail",
+    "groundEffectDensity",
+    "groundEffectDist",
+    "particleDensity",
+    "weatherDensity",
+    "projectedTextures",
+};
+
+static const uint32_t NUM_QUALITY_CVARS = sizeof(s_qualityCvars) / sizeof(s_qualityCvars[0]);
+
+// s_qualityCvars[index]'s value at the quality; nullptr: the cvar's default.
+static const char* QualityCvarValue(const WowEditQualityLevel& level, uint32_t index, char* buffer, uint32_t size) {
+    switch (index) {
+        case 0:
+            return level.farClip;
+        case 2:
+            return level.environmentDetail;
+        case 3:
+            return level.groundEffectDensity;
+        case 4:
+            SStrPrintf(buffer, size, "%f", level.groundEffectDist);
+            return buffer;
+        case 5:
+            return level.particleDensity;
+        case 6:
+            return level.weatherDensity;
+        case 7:
+            return level.projectedTextures;
+        default:
+            return nullptr;
+    }
+}
+
+// The editor's state while game view is on.
+static struct {
+    bool toggles[NUM_WOWEDITVIEWS];
+    // As game view set them: one that differs when it ends was changed by a tool (Area List's Area IDs overlay).
+    bool gameViewToggles[NUM_WOWEDITVIEWS];
+    uint32_t enables;
+    bool bakedShadows;
+    EShadowMode shadowMode;
+    EShadowMode shadowModeBeforeToggle;
+    char cvars[NUM_QUALITY_CVARS][32];
+} s_editorView;
+
+// Toggles that game view leaves alone: the frame statistics are drawn over the world, not in it.
+static bool KeepsInGameView(int32_t view) {
+    return view == WOWEDITVIEW_FRAME_STATS || view == WOWEDITVIEW_PERF_DISPLAY;
+}
+
+static void EnterGameView() {
+    for (const WowEditViewToggle& toggle : s_toggles) {
+        s_editorView.toggles[toggle.view] = toggle.get();
+    }
+
+    s_editorView.enables = static_cast<uint32_t>(CWorld::enables);
+    s_editorView.bakedShadows = GetEnable<Enables::Enable_Shadow>();
+    s_editorView.shadowMode = CShadowCache::s_shadowMode;
+    s_editorView.shadowModeBeforeToggle = s_shadowModeBeforeToggle;
+
+    for (const WowEditViewToggle& toggle : s_toggles) {
+        if (!KeepsInGameView(toggle.view)) {
+            toggle.set(false);
+        }
+    }
+
     SetFog(true);
     SetSky(true);
-    SetGrid(false);
-    SetWireframe(false);
-    SetSlopes(false);
-    SetAreas(false);
-    SetMarkers(false);
     SetSun(true);
     SetSpecular(true);
     SetAnimations(true);
-    SetDoodadWireframe(false);
-    WowEditSetLayerCount(false);
-    WowEditSetDeathPlane(false);
-    WowEditSetTaxiPaths(false);
-    WowEditBrushSettings brush = WowEditTerrainGetBrush();
-    brush.enabled = false;
-    WowEditTerrainSetBrush(brush);
+    const WowEditQualityLevel& level = WowEditGetQualityLevel(WowEditGetQuality());
+    ApplyShadows(true, DeviceShadowMode(level.shadowQuality));
+    CWorld::enables = (s_gameEnables | GAME_VIEW_ENABLES) & ~GAME_VIEW_DEBUG_ENABLES;
+    WorldEditSetBackgroundColor(nullptr);
+
+    for (const WowEditViewToggle& toggle : s_toggles) {
+        s_editorView.gameViewToggles[toggle.view] = toggle.get();
+    }
+
+    // Before the cvars: the far clip goes through World::ValidateFarClip, the game's once the world view is in game view.
+    WowEditWorldSetGameView(true);
+
+    for (uint32_t i = 0; i < NUM_QUALITY_CVARS; i++) {
+        s_editorView.cvars[i][0] = '\0';
+        CVar* cvar = CVar::Lookup(s_qualityCvars[i]);
+
+        if (!cvar) {
+            continue;
+        }
+
+        SStrCopy(s_editorView.cvars[i], cvar->m_stringValue.m_str ? cvar->m_stringValue.m_str : "", sizeof(s_editorView.cvars[i]));
+        char buffer[32];
+
+        if (const char* value = QualityCvarValue(level, i, buffer, sizeof(buffer))) {
+            cvar->Set(value, true, false, false, true);
+        } else {
+            cvar->Default();
+        }
+    }
+}
+
+static void LeaveGameView() {
+    WowEditWorldSetGameView(false);
+
+    for (uint32_t i = 0; i < NUM_QUALITY_CVARS; i++) {
+        CVar* cvar = CVar::Lookup(s_qualityCvars[i]);
+
+        if (cvar && s_editorView.cvars[i][0]) {
+            cvar->Set(s_editorView.cvars[i], true, false, false, true);
+        }
+    }
+
+    for (const WowEditViewToggle& toggle : s_toggles) {
+        if (!KeepsInGameView(toggle.view) && toggle.get() == s_editorView.gameViewToggles[toggle.view]) {
+            toggle.set(s_editorView.toggles[toggle.view]);
+        }
+    }
+
+    ApplyShadows(s_editorView.bakedShadows, s_editorView.shadowMode);
+    s_shadowModeBeforeToggle = s_editorView.shadowModeBeforeToggle;
+    CWorld::enables = s_editorView.enables;
+    WorldEditSetBackgroundColor(&EDITOR_BACKGROUND);
+    // The editor's distances over the cvars put back (its view distance, ground clutter, horizon, doodad distance and
+    // terrain occlusion), in case they changed meanwhile.
+    WowEditRenderDistanceApply();
+}
+
+void WowEditSetShadowQuality(int32_t quality) {
+    const EShadowMode mode = DeviceShadowMode(quality);
+
+    if (WowEditGetGameView()) {
+        // For when game view ends.
+        if (s_editorView.shadowMode != SHADOW_LOWEST) {
+            s_editorView.shadowMode = mode;
+        }
+        s_editorView.shadowModeBeforeToggle = mode;
+        return;
+    }
+
+    if (CShadowCache::s_shadowMode != SHADOW_LOWEST) {
+        ApplyShadows(false, mode);
+    }
+    s_shadowModeBeforeToggle = mode;
+}
+
+bool WowEditGetGameView() {
+    return WowEditWorldGetGameView();
+}
+
+bool WowEditIsViewToggleLocked(int32_t view) {
+    return WowEditGetGameView() && !KeepsInGameView(view);
+}
+
+void WowEditSetGameView(bool on) {
+    if (on == WowEditGetGameView()) {
+        return;
+    }
+
+    if (on) {
+        EnterGameView();
+    } else {
+        LeaveGameView();
+    }
 }
 
 bool WowEditGetAnimations() {

@@ -13,7 +13,7 @@
 //   MapId=0                      the map opened at start (Map.dbc ID)
 //   StartX=, StartY=, StartZ=    the camera position on it; empty for a default (Northshire on map 0, the middle
 //                                of the map's terrain on the others)
-//   ViewDistance=, DoodadDistance=, GroundClutter=, HorizonDistance=, TerrainTiles=, WholeTiles=,
+//   Quality=, ViewDistance=, DoodadDistance=, GroundClutter=, HorizonDistance=, TerrainTiles=, WholeTiles=,
 //   TextureLimit=, TerrainOcclusion=
 //                                the render distances and settings (WowEditRenderDistance.h); empty for the
 //                                editor's defaults

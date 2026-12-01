@@ -30,10 +30,12 @@
 #define IDC_DISTANCE_TEXT1              1011
 #define IDC_DISTANCE_TEXT2              1012
 #define IDC_DISTANCE_TEXT3              1013
+#define IDC_QUALITY_TEXT                1014
 #define IDC_DISTANCE_SLIDER0            1020
 #define IDC_DISTANCE_SLIDER1            1021
 #define IDC_DISTANCE_SLIDER2            1022
 #define IDC_DISTANCE_SLIDER3            1023
+#define IDC_QUALITY_SLIDER              1024
 #define IDC_WHOLE_TILES                 1030
 #define IDC_TERRAIN_TILES               1031
 #define IDC_TERRAIN_TILES_TEXT          1032

@@ -1489,7 +1489,7 @@ void World::SetDetailDoodadDist(float dist) {
 // OFFSET: 0x00780770
 float World::ValidateFarClip(float farClip, int32_t mapID) {
 #ifdef WOWDECOMP_TOOL_FEATURES
-    if (const WorldEditView* editorView = WorldEditGetView()) {
+    if (const WorldEditView* editorView = WorldEditGetView(); editorView && editorView->OverridesGame()) {
         return fminf(fmaxf(farClip, editorView->m_minFarClip), editorView->m_maxFarClip);
     }
 #endif

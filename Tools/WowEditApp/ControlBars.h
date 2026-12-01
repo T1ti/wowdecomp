@@ -51,6 +51,7 @@ class CDistanceBar : public CWowEditBar {
 
     private:
     void UpdateText(int distance, float value);
+    void UpdateQualityText(int quality);
 };
 
 #endif

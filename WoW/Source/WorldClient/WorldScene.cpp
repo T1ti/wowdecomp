@@ -611,7 +611,7 @@ void CWorldScene::BuildHorizonProjection(C44Matrix* projection) {
     float farZ = camera->m_clipRange.h;
     float fov = camera->FOV();
 #ifdef WOWDECOMP_TOOL_FEATURES
-    if (const WorldEditView* editorView = WorldEditGetView()) {
+    if (const WorldEditView* editorView = WorldEditGetView(); editorView && editorView->OverridesGame()) {
         GxuXformCreateProjection_Exact(fov * 0.6f, camera->m_aspect, editorView->m_horizonNearClip, editorView->m_horizonFarClip, *projection);
         return;
     }
@@ -3188,7 +3188,7 @@ void CWorldScene::CullChunks(CSortEntry* sortEntry, uint32_t index) {
     C3Vector corner(0.0f, 0.0f, 0.0f);
     int32_t occlude = (CWorld::enables & Enables::Enable_Culling) && index < 63;
 #ifdef WOWDECOMP_TOOL_FEATURES
-    if (const WorldEditView* editorView = WorldEditGetView()) {
+    if (const WorldEditView* editorView = WorldEditGetView(); editorView && editorView->OverridesGame()) {
         occlude = occlude && editorView->m_useTerrainOcclusion;
     }
 #endif

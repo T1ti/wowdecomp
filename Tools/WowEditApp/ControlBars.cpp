@@ -8,6 +8,7 @@
 #include "WowEditDoc.h"
 #include "WowEditView.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
+#include "WowEdit/Source/App/WowEditViewToggles.h"
 
 // See ControlBars.h.
 
@@ -173,6 +174,8 @@ static int ToSlider(const WowEditDistanceInfo& info, float value) {
 }
 
 void CDistanceBar::Initialize() {
+    static_cast<CSliderCtrl*>(this->GetDlgItem(IDC_QUALITY_SLIDER))->SetRange(WOWEDITQUALITY_LOW, WOWEDITQUALITY_ULTRA, TRUE);
+
     for (int i = 0; i < NUM_BAR_DISTANCES; i++) {
         const WowEditDistanceInfo& info = WowEditGetDistanceInfo(i);
         static_cast<CSliderCtrl*>(this->GetDlgItem(s_distanceSliders[i]))->SetRange(ToSlider(info, info.min), ToSlider(info, info.max));
@@ -184,8 +187,17 @@ void CDistanceBar::OnUpdateCmdUI(CFrameWnd* target, BOOL disableIfNoHandler) {
 
     const bool active = HasSession();
 
+    // Game view has the quality it started with.
+    this->GetDlgItem(IDC_QUALITY_SLIDER)->EnableWindow(active && !WowEditGetGameView());
+
+    if (active && !IsDragging(this, IDC_QUALITY_SLIDER)) {
+        SetSlider(this, IDC_QUALITY_SLIDER, WowEditGetQuality());
+        this->UpdateQualityText(WowEditGetQuality());
+    }
+
     for (int i = 0; i < NUM_BAR_DISTANCES; i++) {
-        this->GetDlgItem(s_distanceSliders[i])->EnableWindow(active);
+        // Game view has the game's distances.
+        this->GetDlgItem(s_distanceSliders[i])->EnableWindow(active && !WowEditGetGameView());
 
         if (active && !IsDragging(this, s_distanceSliders[i])) {
             const float value = WowEditGetDistance(i);
@@ -201,12 +213,36 @@ void CDistanceBar::UpdateText(int distance, float value) {
     this->SetDlgItemText(s_distanceTexts[distance], text);
 }
 
+// As the Video Options' quality slider: "Graphics Quality: Ultra".
+void CDistanceBar::UpdateQualityText(int quality) {
+    char text[64];
+    snprintf(text, sizeof(text), "Graphics quality: %s", WowEditGetQualityLevel(quality).name);
+    this->SetDlgItemText(IDC_QUALITY_TEXT, text);
+}
+
 void CDistanceBar::OnHScroll(UINT code, UINT position, CScrollBar* scrollBar) {
     if (!scrollBar || !HasSession()) {
         return;
     }
 
     const int id = scrollBar->GetDlgCtrlID();
+
+    if (id == IDC_QUALITY_SLIDER) {
+        const int quality = reinterpret_cast<CSliderCtrl*>(scrollBar)->GetPos();
+        this->UpdateQualityText(quality);
+
+        // The ground clutter's density rebuilds its pools: once the thumb is let go.
+        if (code != TB_THUMBTRACK && quality != WowEditGetQuality()) {
+            WowEditSetQuality(quality);
+        }
+
+        if (code == TB_ENDTRACK) {
+            this->ReturnFocusToView();
+        }
+
+        return;
+    }
+
     int distance = 0;
 
     while (distance < NUM_BAR_DISTANCES && s_distanceSliders[distance] != id) {

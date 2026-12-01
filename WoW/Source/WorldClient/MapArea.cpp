@@ -255,6 +255,9 @@ CMapChunk* CMapArea::PrepareChunk(int32_t x, int32_t y) {
 void CMapArea::Update(int32_t addToScene, CiRect* chunkRect) {
 #ifdef WOWDECOMP_TOOL_FEATURES
     const WorldEditView* editorView = WorldEditGetView();
+    if (editorView && !editorView->OverridesGame()) {
+        editorView = nullptr;
+    }
 #endif
 
     for (int32_t chunkY = chunkRect->minY; chunkY <= chunkRect->maxY; chunkY++) {
