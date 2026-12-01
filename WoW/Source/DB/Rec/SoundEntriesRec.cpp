@@ -18,9 +18,9 @@ const char* SoundEntriesRec::GetFilename() {
 bool SoundEntriesRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempnameIndices[1];
     uint32_t tempfileIndices[10];
-    uint32_t tempdirectoryBaseIndices[1];
+    uint32_t tempDirectoryBaseIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_soundType)
         | !SFileReadTyped(file, &tempnameIndices[0])
         | !SFileReadTyped(file, &tempfileIndices[0])
@@ -33,13 +33,13 @@ bool SoundEntriesRec::Read(SFileImpl* file, const char* stringBuffer) {
         | !SFileReadTyped(file, &tempfileIndices[7])
         | !SFileReadTyped(file, &tempfileIndices[8])
         | !SFileReadTyped(file, &tempfileIndices[9])
-        | !SFileReadTyped(file, &this->m_freq)
-        | !SFileReadTyped(file, &tempdirectoryBaseIndices[0])
+        | !SFileReadTyped(file, &this->m_Freq)
+        | !SFileReadTyped(file, &tempDirectoryBaseIndices[0])
         | !SFileReadTyped(file, &this->m_volumeFloat)
         | !SFileReadTyped(file, &this->m_flags)
         | !SFileReadTyped(file, &this->m_minDistance)
         | !SFileReadTyped(file, &this->m_distanceCutoff)
-        | !SFileReadTyped(file, &this->m_eaxdef)
+        | !SFileReadTyped(file, &this->m_EAXDef)
         | !SFileReadTyped(file, &this->m_soundEntriesAdvancedID)) {
         return false;
     }
@@ -56,7 +56,7 @@ bool SoundEntriesRec::Read(SFileImpl* file, const char* stringBuffer) {
         this->m_file[7] = &stringBuffer[tempfileIndices[7]];
         this->m_file[8] = &stringBuffer[tempfileIndices[8]];
         this->m_file[9] = &stringBuffer[tempfileIndices[9]];
-        this->m_directoryBase = &stringBuffer[tempdirectoryBaseIndices[0]];
+        this->m_DirectoryBase = &stringBuffer[tempDirectoryBaseIndices[0]];
     } else {
         this->m_name = "";
         this->m_file[0] = "";
@@ -69,7 +69,7 @@ bool SoundEntriesRec::Read(SFileImpl* file, const char* stringBuffer) {
         this->m_file[7] = "";
         this->m_file[8] = "";
         this->m_file[9] = "";
-        this->m_directoryBase = "";
+        this->m_DirectoryBase = "";
     }
 
     return true;

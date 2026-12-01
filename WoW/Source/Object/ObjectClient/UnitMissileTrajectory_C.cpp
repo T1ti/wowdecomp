@@ -471,14 +471,14 @@ void CGUnit_C::UpdateMissileTrajectoryTargeting() {
         s_trajectoryAlpha = 1.0f;
     }
 
-    spell.m_id = 0;
+    spell.m_ID = 0;
     spell.m_spellMissileID = 0;
 
     if (!spellId) {
         spellId = CGUnit_C::s_missileTrajectoryTargetingSpell;
     }
 
-    if (spellId <= 0 || (g_spellDB.GetRecord(spellId, &spell), !spell.m_id)) {
+    if (spellId <= 0 || (g_spellDB.GetRecord(spellId, &spell), !spell.m_ID)) {
         for (uint32_t i = 0; i < 10; i++) {
             PetAction* action = GetPetAction(i);
 
@@ -499,7 +499,7 @@ void CGUnit_C::UpdateMissileTrajectoryTargeting() {
             }
         }
 
-        if (!spell.m_id) {
+        if (!spell.m_ID) {
             s_trajectoryAlpha = 0.0f;
             return;
         }
@@ -1308,7 +1308,7 @@ void CGUnit_C::SendFinalMissileTrajectoryUpdate() {
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_UPDATE_MISSILE_TRAJECTORY));
     msg.Put(this->m_obj->m_guid.m_guid);
-    msg.Put(static_cast<uint32_t>(spell.m_id));
+    msg.Put(static_cast<uint32_t>(spell.m_ID));
     msg.Put(pitch);
     msg.Put(speed);
     msg.Put(launch.x);
@@ -1353,7 +1353,7 @@ void CGUnit_C::SendFinalMissileTrajectoryUpdate() {
         }
     }
 
-    this->StopUpdatingMissileTrajectory(spell.m_id);
+    this->StopUpdatingMissileTrajectory(spell.m_ID);
 }
 
 // VERIFY: 8309b5b1 manual

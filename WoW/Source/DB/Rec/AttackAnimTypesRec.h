@@ -10,7 +10,7 @@ class SFileImpl;
 class AttackAnimTypesRec {
     public:
     /* 0000 */ int32_t m_id;
-    /* 0004 */ const char* m_animName;
+    /* 0004 */ const char* m_AnimName;
 
     AttackAnimTypesRec();
     ~AttackAnimTypesRec();

@@ -7,7 +7,7 @@
 
 class SFileImpl;
 
-// Lock.dbc key discriminators; m_index has a different domain for each type.
+// Lock.dbc key discriminators; m_Index has a different domain for each type.
 // https://github.com/TrinityCore/TrinityCore/blob/3.3.5/src/server/shared/SharedDefines.h
 enum LOCK_KEY_TYPE : int32_t {
     LOCK_KEY_NONE = 0,
@@ -32,11 +32,11 @@ constexpr int32_t NUM_LOCK_KEYS = 8;
 
 class LockRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ LOCK_KEY_TYPE m_type [NUM_LOCK_KEYS];
-    /* 0024 */ int32_t m_index [NUM_LOCK_KEYS];
-    /* 0044 */ int32_t m_skill [NUM_LOCK_KEYS];
-    /* 0064 */ LOCK_ACTION m_action [NUM_LOCK_KEYS];
+    /* 0024 */ int32_t m_Index [NUM_LOCK_KEYS];
+    /* 0044 */ int32_t m_Skill [NUM_LOCK_KEYS];
+    /* 0064 */ LOCK_ACTION m_Action [NUM_LOCK_KEYS];
 
     LockRec();
     ~LockRec();
@@ -56,7 +56,7 @@ class LockRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

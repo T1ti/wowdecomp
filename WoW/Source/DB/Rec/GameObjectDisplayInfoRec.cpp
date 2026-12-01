@@ -18,9 +18,9 @@ const char* GameObjectDisplayInfoRec::GetFilename() {
 bool GameObjectDisplayInfoRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempmodelNameIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &tempmodelNameIndices[0])
-        | !SFileReadTyped(file, &this->m_sound)
+        | !SFileReadTyped(file, &this->m_Sound)
         | !SFileReadTyped(file, &this->m_geoBoxMin[0])
         | !SFileReadTyped(file, &this->m_geoBoxMin[1])
         | !SFileReadTyped(file, &this->m_geoBoxMin[2])

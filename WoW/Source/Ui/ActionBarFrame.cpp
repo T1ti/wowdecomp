@@ -2081,7 +2081,7 @@ void CGActionBar::ReplaceSpell(int32_t oldSpell, int32_t newSpell) {
             bool replace = false;
             SpellRec rec;
 
-            if (found && g_spellDB.GetRecord(spellId, &rec) && !SStrCmp(rec.m_name, newRec.m_name, STORM_MAX_STR) && newRank == CGSpellBook::GetSpellProgressionRank(&rec) + 1) {
+            if (found && g_spellDB.GetRecord(spellId, &rec) && !SStrCmp(rec.m_name_lang, newRec.m_name_lang, STORM_MAX_STR) && newRank == CGSpellBook::GetSpellProgressionRank(&rec) + 1) {
                 replace = true;
             }
 

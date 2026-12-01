@@ -14,7 +14,7 @@ const char* SpellCastTimesRec::GetFilename() {
 }
 
 bool SpellCastTimesRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_base)
         | !SFileReadTyped(file, &this->m_perLevel)
         | !SFileReadTyped(file, &this->m_minimum)) {

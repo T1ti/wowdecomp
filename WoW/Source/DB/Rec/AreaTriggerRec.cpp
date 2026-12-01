@@ -16,8 +16,8 @@ const char* AreaTriggerRec::GetFilename() {
 // VERIFY: b80c185a auto
 // OFFSET: 0x008BBDA0
 bool AreaTriggerRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_continentID)
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_ContinentID)
         | !SFileReadTyped(file, &this->m_pos[0])
         | !SFileReadTyped(file, &this->m_pos[1])
         | !SFileReadTyped(file, &this->m_pos[2])

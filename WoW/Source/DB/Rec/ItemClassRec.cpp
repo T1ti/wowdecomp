@@ -42,9 +42,9 @@ bool ItemClassRec::Read(SFileImpl* file, const char* stringBuffer) {
     }
 
     if (stringBuffer) {
-        this->m_className = &stringBuffer[tempclassName_langIndices[s_locale]];
+        this->m_className_lang = &stringBuffer[tempclassName_langIndices[s_locale]];
     } else {
-        this->m_className = "";
+        this->m_className_lang = "";
     }
 
     return true;

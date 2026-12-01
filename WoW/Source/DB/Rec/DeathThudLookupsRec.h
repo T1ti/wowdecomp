@@ -9,11 +9,11 @@ class SFileImpl;
 
 class DeathThudLookupsRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ int32_t m_sizeClass;
-    /* 0008 */ int32_t m_terrainTypeSoundID;
-    /* 000C */ int32_t m_soundEntryID;
-    /* 0010 */ int32_t m_soundEntryIdwater;
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ int32_t m_SizeClass;
+    /* 0008 */ int32_t m_TerrainTypeSoundID;
+    /* 000C */ int32_t m_SoundEntryID;
+    /* 0010 */ int32_t m_SoundEntryIDWater;
 
     DeathThudLookupsRec();
     ~DeathThudLookupsRec();
@@ -33,7 +33,7 @@ class DeathThudLookupsRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

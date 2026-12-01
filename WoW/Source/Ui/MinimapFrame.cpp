@@ -990,7 +990,7 @@ void CGMinimapFrame::Render() {
             }
 
             s_poiInfo.m_data[i].icon = pois->m_data[i]->m_icon[state];
-            s_poiInfo.m_data[i].name = pois->m_data[i]->m_name;
+            s_poiInfo.m_data[i].name = pois->m_data[i]->m_name_lang;
         }
     }
 
@@ -2653,8 +2653,8 @@ static int32_t Script_GetTrackingInfo(lua_State* L) {
         return 0;
     }
 
-    bool active = CGMinimapFrame::s_trackingSpell == spell.m_id;
-    lua_pushstring(L, spell.m_name);
+    bool active = CGMinimapFrame::s_trackingSpell == spell.m_ID;
+    lua_pushstring(L, spell.m_name_lang);
     SpellIconRec* icon = g_spellIconDB.GetRecord(active && spell.m_activeIconID ? spell.m_activeIconID : spell.m_spellIconID);
 
     if (icon) {

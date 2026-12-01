@@ -26,7 +26,7 @@ bool SpellRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempauraDescription_langIndices[16];
     uint32_t tempauraDescription_flag;
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_category)
         | !SFileReadTyped(file, &this->m_dispelType)
         | !SFileReadTyped(file, &this->m_mechanic)
@@ -199,14 +199,14 @@ bool SpellRec::Read(SFileImpl* file, const char* stringBuffer) {
     }
 
     if (stringBuffer) {
-        this->m_name = &stringBuffer[tempname_langIndices[s_locale]];
-        this->m_nameSubtext = &stringBuffer[tempnameSubtext_langIndices[s_locale]];
-        this->m_description = &stringBuffer[tempdescription_langIndices[s_locale]];
+        this->m_name_lang = &stringBuffer[tempname_langIndices[s_locale]];
+        this->m_nameSubtext_lang = &stringBuffer[tempnameSubtext_langIndices[s_locale]];
+        this->m_description_lang = &stringBuffer[tempdescription_langIndices[s_locale]];
         this->m_auraDescription = &stringBuffer[tempauraDescription_langIndices[s_locale]];
     } else {
-        this->m_name = "";
-        this->m_nameSubtext = "";
-        this->m_description = "";
+        this->m_name_lang = "";
+        this->m_nameSubtext_lang = "";
+        this->m_description_lang = "";
         this->m_auraDescription = "";
     }
 

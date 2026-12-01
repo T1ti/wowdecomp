@@ -999,7 +999,7 @@ static int QSortEvents(const void* a, const void* b) {
         MapRec* map = g_mapDB.GetRecord(left->m_holidayID);
 
         if (map) {
-            leftName = map->m_mapName;
+            leftName = map->m_MapName_lang;
         }
     }
 
@@ -1013,7 +1013,7 @@ static int QSortEvents(const void* a, const void* b) {
         MapRec* map = g_mapDB.GetRecord(right->m_holidayID);
 
         if (map) {
-            rightName = map->m_mapName;
+            rightName = map->m_MapName_lang;
         }
     }
 
@@ -4402,7 +4402,7 @@ static int32_t Script_CalendarGetRaidInfo(lua_State* L) {
     }
 
     MapRec* map = g_mapDB.GetRecord(event->m_holidayID);
-    lua_pushstring(L, map ? map->m_mapName : "");
+    lua_pushstring(L, map ? map->m_MapName_lang : "");
     lua_pushstring(L, CGCalendar::GetCalendarTypeString(event->m_type));
     lua_pushnumber(L, static_cast<int32_t>(event->m_eventID));
     WowTime date;
@@ -4453,7 +4453,7 @@ static int32_t Script_CalendarEventGetInvite(lua_State* L) {
     ChrClassesRec* classRec = name ? g_chrClassesDB.GetRecord(name->m_class) : nullptr;
 
     if (classRec) {
-        lua_pushstring(L, classRec->m_name);
+        lua_pushstring(L, classRec->m_name_lang);
         lua_pushstring(L, classRec->m_filename);
     } else {
         lua_pushstring(L, "");
@@ -5630,7 +5630,7 @@ static int32_t Script_CalendarGetDayEvent(lua_State* L) {
         MapRec* map = g_mapDB.GetRecord(event->m_holidayID);
 
         if (map) {
-            lua_pushstring(L, map->m_mapName);
+            lua_pushstring(L, map->m_MapName_lang);
         } else {
             lua_pushstring(L, "");
         }

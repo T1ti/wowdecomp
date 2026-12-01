@@ -118,7 +118,7 @@ void CCharacterCreation::Initialize() {
                 }
 
                 if (!SStrCmpI(group->m_internalName, faction == 0 ? "Alliance" : "Horde", STORM_MAX_STR)) {
-                    CCharacterCreation::m_races.New(race->m_id);
+                    CCharacterCreation::m_races.New(race->m_ID);
                 }
             }
         }
@@ -230,7 +230,7 @@ void CCharacterCreation::SetCharacterFacing(float facing) {
 // OFFSET: 0x004E01B0
 bool CCharacterCreation::IsClassAvailable(int32_t classID) {
     for (uint32_t i = 0; i < CCharacterCreation::m_classes.Count(); i++) {
-        if (CCharacterCreation::m_classes.m_data[i]->m_id == classID) {
+        if (CCharacterCreation::m_classes.m_data[i]->m_ID == classID) {
             return true;
         }
     }
@@ -397,7 +397,7 @@ int32_t CCharacterCreation::GetExistingClassIndex() {
     for (int32_t i = 0; i < g_chrClassesDB.GetNumRecords(); i++) {
         ChrClassesRec* rec = i >= 0 && i < g_chrClassesDB.GetNumRecords() ? &g_chrClassesDB.m_records[i] : nullptr;
 
-        if (rec->m_id == display->m_characterInfo.classID) {
+        if (rec->m_ID == display->m_characterInfo.classID) {
             return i;
         }
     }
@@ -416,7 +416,7 @@ int32_t CCharacterCreation::GetRandomClassID() {
         ChrClassesRec* rec = CCharacterCreation::m_classes.m_data[i];
 
         if (expansion >= rec->m_requiredExpansion) {
-            classes[count++] = rec->m_id;
+            classes[count++] = rec->m_ID;
         }
     }
 
@@ -498,8 +498,8 @@ void CCharacterCreation::Dress() {
         }
 
         for (int32_t j = 0; j < NUM_CHAR_START_OUTFIT_ITEMS; j++) {
-            int32_t displayID = outfit->m_displayItemID[j];
-            int32_t type = outfit->m_inventoryType[j];
+            int32_t displayID = outfit->m_DisplayItemID[j];
+            int32_t type = outfit->m_InventoryType[j];
 
             if (displayID <= 0 || type == INVTYPE_HEAD) {
                 continue;
@@ -563,7 +563,7 @@ void CCharacterCreation::Dress() {
 void CCharacterCreation::InitCharacterComponents(ComponentData* data, bool randomize) {
     CreatureModelDataRec* modelRec = GetModelDataRec(data->preferences.m_raceID, data->preferences.m_sexID);
 
-    if (!modelRec || !*modelRec->m_modelName) {
+    if (!modelRec || !*modelRec->m_ModelName) {
         return;
     }
 
@@ -576,7 +576,7 @@ void CCharacterCreation::InitCharacterComponents(ComponentData* data, bool rando
     }
 
     CCharacterCreation::m_character = CCharacterComponent::AllocComponent();
-    data->model2 = CCharacterCreation::m_charCustomizeFrame->GetScene()->CreateModel(modelRec->m_modelName, 0);
+    data->model2 = CCharacterCreation::m_charCustomizeFrame->GetScene()->CreateModel(modelRec->m_ModelName, 0);
 
     if (!data->model2) {
         return;
@@ -1047,7 +1047,7 @@ static int32_t Script_GetFactionForRace(lua_State* L) {
                 FactionGroupRec* group = i >= 0 && i < g_factionGroupDB.GetNumRecords() ? &g_factionGroupDB.m_records[i] : nullptr;
 
                 if (group && group->m_maskID && ((1 << group->m_maskID) & factionTemplate->m_factionGroup)) {
-                    lua_pushstring(L, group->m_name);
+                    lua_pushstring(L, group->m_name_lang);
                     lua_pushstring(L, group->m_internalName);
                     return 2;
                 }
@@ -1146,7 +1146,7 @@ static int32_t Script_GetSelectedClass(lua_State* L) {
     for (int32_t i = 0; i < g_chrClassesDB.GetNumRecords(); i++) {
         ChrClassesRec* rec = i >= 0 && i < g_chrClassesDB.GetNumRecords() ? &g_chrClassesDB.m_records[i] : nullptr;
 
-        if (rec->m_id == classID) {
+        if (rec->m_ID == classID) {
             index = i;
         }
     }
@@ -1234,7 +1234,7 @@ static int32_t Script_IsRaceClassValid(lua_State* L) {
         return 0;
     }
 
-    int32_t classID = classRec->m_id;
+    int32_t classID = classRec->m_ID;
     int32_t raceID = raceIndex < CCharacterCreation::m_races.Count() ? CCharacterCreation::m_races.m_data[raceIndex] : 0;
 
     if (IsRaceClassValid(raceID, classID)) {
@@ -1354,7 +1354,7 @@ static int32_t Script_SetSelectedClass(lua_State* L) {
 
     int32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
     ChrClassesRec* classRec = index >= 0 && index < g_chrClassesDB.GetNumRecords() ? &g_chrClassesDB.m_records[index] : nullptr;
-    CCharacterCreation::SetSelectedClass(classRec->m_id);
+    CCharacterCreation::SetSelectedClass(classRec->m_ID);
     return 0;
 }
 

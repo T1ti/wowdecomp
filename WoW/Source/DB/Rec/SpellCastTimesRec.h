@@ -9,7 +9,7 @@ class SFileImpl;
 
 class SpellCastTimesRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_base;
     /* 0008 */ int32_t m_perLevel;
     /* 000C */ int32_t m_minimum;
@@ -32,7 +32,7 @@ class SpellCastTimesRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

@@ -51,7 +51,7 @@ enum SPELL_VISUAL_FOLLOW_GROUND_FLAGS : int32_t {
 
 class SpellVisualRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_precastKit;
     /* 0008 */ int32_t m_castKit;
     /* 000C */ int32_t m_impactKit;
@@ -98,7 +98,7 @@ class SpellVisualRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

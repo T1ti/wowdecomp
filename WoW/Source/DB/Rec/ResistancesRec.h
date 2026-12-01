@@ -15,10 +15,10 @@ enum RESISTANCE_FLAGS : int32_t {
 
 class ResistancesRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ RESISTANCE_FLAGS m_flags;
-    /* 0008 */ int32_t m_fizzleSoundID;
-    /* 000C */ const char* m_name;
+    /* 0008 */ int32_t m_FizzleSoundID;
+    /* 000C */ const char* m_name_lang;
 
     ResistancesRec();
     ~ResistancesRec();
@@ -38,7 +38,7 @@ class ResistancesRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

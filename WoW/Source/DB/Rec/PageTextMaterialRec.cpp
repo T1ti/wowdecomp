@@ -16,7 +16,7 @@ const char* PageTextMaterialRec::GetFilename() {
 bool PageTextMaterialRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempnameIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &tempnameIndices[0])) {
         return false;
     }

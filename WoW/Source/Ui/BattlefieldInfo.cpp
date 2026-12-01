@@ -2245,7 +2245,7 @@ static int32_t Script_GetBattlefieldStatus(lua_State* L) {
     }
 
     if (map) {
-        lua_pushstring(L, map->m_mapName);
+        lua_pushstring(L, map->m_MapName_lang);
     } else {
         BattlemasterListRec* battlemaster = g_battlemasterListDB.GetRecord(status->m_bgTypeID);
 

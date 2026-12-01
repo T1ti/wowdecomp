@@ -18,7 +18,7 @@ const char* CinematicCameraRec::GetFilename() {
 bool CinematicCameraRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempmodelIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &tempmodelIndices[0])
         | !SFileReadTyped(file, &this->m_soundID)
         | !SFileReadTyped(file, &this->m_origin[0])

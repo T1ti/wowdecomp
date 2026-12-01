@@ -24,26 +24,26 @@ static void GetReverbProperties(SoundProviderPreferencesRec* rec, FMOD_REVERB_PR
     }
 
     properties->Instance = 0;
-    properties->Environment = rec->m_eaxenvironmentSelection;
-    properties->EnvSize = rec->m_eax2EnvironmentSize;
-    properties->EnvDiffusion = rec->m_eax2EnvironmentDiffusion;
-    properties->Room = rec->m_eax2Room;
-    properties->RoomHF = rec->m_eax2RoomHf;
-    properties->RoomLF = rec->m_eax3RoomLf;
-    properties->DecayTime = rec->m_eaxdecayTime;
-    properties->DecayHFRatio = rec->m_eax2DecayHfratio;
-    properties->DecayLFRatio = rec->m_eax3DecayLfratio;
-    properties->Reflections = rec->m_eax2Reflections;
-    properties->ReflectionsDelay = rec->m_eax2ReflectionsDelay;
-    properties->Reverb = rec->m_eax2Reverb;
-    properties->ReverbDelay = rec->m_eax2ReverbDelay;
-    properties->EchoTime = rec->m_eax3EchoTime;
-    properties->EchoDepth = rec->m_eax3EchoDepth;
-    properties->ModulationTime = rec->m_eax3ModulationTime;
-    properties->ModulationDepth = rec->m_eax3ModulationDepth;
-    properties->AirAbsorptionHF = rec->m_eax2AirAbsorption;
-    properties->HFReference = rec->m_eax3Hfreference;
-    properties->LFReference = rec->m_eax3Lfreference;
+    properties->Environment = rec->m_EAXEnvironmentSelection;
+    properties->EnvSize = rec->m_EAX2EnvironmentSize;
+    properties->EnvDiffusion = rec->m_EAX2EnvironmentDiffusion;
+    properties->Room = rec->m_EAX2Room;
+    properties->RoomHF = rec->m_EAX2RoomHF;
+    properties->RoomLF = rec->m_EAX3RoomLF;
+    properties->DecayTime = rec->m_EAXDecayTime;
+    properties->DecayHFRatio = rec->m_EAX2DecayHFRatio;
+    properties->DecayLFRatio = rec->m_EAX3DecayLFRatio;
+    properties->Reflections = rec->m_EAX2Reflections;
+    properties->ReflectionsDelay = rec->m_EAX2ReflectionsDelay;
+    properties->Reverb = rec->m_EAX2Reverb;
+    properties->ReverbDelay = rec->m_EAX2ReverbDelay;
+    properties->EchoTime = rec->m_EAX3EchoTime;
+    properties->EchoDepth = rec->m_EAX3EchoDepth;
+    properties->ModulationTime = rec->m_EAX3ModulationTime;
+    properties->ModulationDepth = rec->m_EAX3ModulationDepth;
+    properties->AirAbsorptionHF = rec->m_EAX2AirAbsorption;
+    properties->HFReference = rec->m_EAX3HFReference;
+    properties->LFReference = rec->m_EAX3LFReference;
     properties->Flags = FMOD_REVERB_FLAGS_DECAYTIMESCALE |
         FMOD_REVERB_FLAGS_REFLECTIONSSCALE |
         FMOD_REVERB_FLAGS_REFLECTIONSDELAYSCALE |
@@ -53,7 +53,7 @@ static void GetReverbProperties(SoundProviderPreferencesRec* rec, FMOD_REVERB_PR
         FMOD_REVERB_FLAGS_ECHOTIMESCALE |
         FMOD_REVERB_FLAGS_MODULATIONTIMESCALE |
         FMOD_REVERB_FLAGS_HIGHQUALITYREVERB;
-    properties->RoomRolloffFactor = rec->m_eax2RoomRolloff;
+    properties->RoomRolloffFactor = rec->m_EAX2RoomRolloff;
     properties->Diffusion = 100.0f;
     properties->Density = 100.0f;
     properties->ReflectionsPan[0] = 0.0f;
@@ -63,7 +63,7 @@ static void GetReverbProperties(SoundProviderPreferencesRec* rec, FMOD_REVERB_PR
     properties->ReverbPan[1] = 0.0f;
     properties->ReverbPan[2] = 0.0f;
 
-    s_reverbDescription = rec->m_description;
+    s_reverbDescription = rec->m_Description;
 }
 
 // VERIFY: 881e694d manual

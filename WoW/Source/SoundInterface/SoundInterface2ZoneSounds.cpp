@@ -384,12 +384,12 @@ void SI2::SetZoneMusicID(SI2::ZONE_SOUND_TYPE eType, int32_t zoneMusicId) {
         return;
     }
 
-    s_zoneSounds[eType].m_music[AMB_DAY] = rec->m_sounds[AMB_DAY];
-    s_zoneSounds[eType].m_music[AMB_NIGHT] = rec->m_sounds[AMB_NIGHT];
-    s_zoneSounds[eType].m_silenceMin[AMB_DAY] = rec->m_silenceIntervalMin[AMB_DAY];
-    s_zoneSounds[eType].m_silenceMin[AMB_NIGHT] = rec->m_silenceIntervalMin[AMB_NIGHT];
-    s_zoneSounds[eType].m_silenceMax[AMB_DAY] = rec->m_silenceIntervalMax[AMB_DAY];
-    s_zoneSounds[eType].m_silenceMax[AMB_NIGHT] = rec->m_silenceIntervalMax[AMB_NIGHT];
+    s_zoneSounds[eType].m_music[AMB_DAY] = rec->m_Sounds[AMB_DAY];
+    s_zoneSounds[eType].m_music[AMB_NIGHT] = rec->m_Sounds[AMB_NIGHT];
+    s_zoneSounds[eType].m_silenceMin[AMB_DAY] = rec->m_SilenceIntervalMin[AMB_DAY];
+    s_zoneSounds[eType].m_silenceMin[AMB_NIGHT] = rec->m_SilenceIntervalMin[AMB_NIGHT];
+    s_zoneSounds[eType].m_silenceMax[AMB_DAY] = rec->m_SilenceIntervalMax[AMB_DAY];
+    s_zoneSounds[eType].m_silenceMax[AMB_NIGHT] = rec->m_SilenceIntervalMax[AMB_NIGHT];
 
     int32_t desired = SI2::GetDesiredMusicKitID(nullptr, nullptr, nullptr);
 

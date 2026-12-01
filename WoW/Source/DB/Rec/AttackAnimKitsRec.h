@@ -9,11 +9,11 @@ class SFileImpl;
 
 class AttackAnimKitsRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ int32_t m_itemSubclassID;
-    /* 0008 */ int32_t m_animTypeID;
-    /* 000C */ int32_t m_animFrequency;
-    /* 0010 */ int32_t m_whichHand;
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ int32_t m_ItemSubclassID;
+    /* 0008 */ int32_t m_AnimTypeID;
+    /* 000C */ int32_t m_AnimFrequency;
+    /* 0010 */ int32_t m_WhichHand;
 
     AttackAnimKitsRec();
     ~AttackAnimKitsRec();
@@ -33,7 +33,7 @@ class AttackAnimKitsRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

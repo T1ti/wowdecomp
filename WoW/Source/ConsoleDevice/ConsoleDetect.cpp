@@ -64,7 +64,7 @@ void ConsoleDetectSetDefaults(DefaultSettings& defaults, const Hardware& hardwar
     const CpuHardware* cpu = hardware.cpuHw;
 
     defaults.farClip = s_farClip[2 * video->m_farclipIdx + cpu->farclipIdx];
-    defaults.terrainShadowLOD = video->m_terrainShadowLod;
+    defaults.terrainShadowLOD = video->m_terrainShadowLOD;
     defaults.detailDoodadDensity = s_detailDoodadDensity[video->m_detailDoodadDensityIdx];
     defaults.detailDoodadAlpha = video->m_detailDoodadAlpha;
     defaults.animatingDoodads = s_animatingDoodads[2 * video->m_animatingDoodadIdx + cpu->animatingDoodadIdx];
@@ -72,7 +72,7 @@ void ConsoleDetectSetDefaults(DefaultSettings& defaults, const Hardware& hardwar
     defaults.numLights = video->m_numLights;
     defaults.specular = video->m_specularity != 0;
     defaults.specularity = video->m_specularity != 0;
-    defaults.waterLOD = s_waterLOD[2 * video->m_waterLodidx + cpu->waterLODIdx];
+    defaults.waterLOD = s_waterLOD[2 * video->m_waterLODIdx + cpu->waterLODIdx];
     defaults.particleDensity = s_particleDensity[2 * video->m_particleDensityIdx + cpu->particleDensityIdx];
     defaults.unitDrawDist = s_unitDrawDist[2 * video->m_unitDrawDistIdx + cpu->unitDrawDistIdx];
     defaults.smallCull = s_smallCull[2 * video->m_smallCullDistIdx + cpu->smallCullDistIdx];

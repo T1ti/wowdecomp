@@ -1382,11 +1382,11 @@ BOOL CGItem_C::IsLocked(const LockRec* lock, int32_t itemLevel, int32_t* spellId
                 g_spellDB.GetRecord(s_openLockSpells.m_data[j], &spell);
 
                 for (uint32_t effect = 0; effect < NUM_SPELL_EFFECTS; effect++) {
-                    if (spell.m_effect[effect] != SPELL_EFFECT_OPEN_LOCK || spell.m_effectMiscValue[effect] != lock->m_index[i]) {
+                    if (spell.m_effect[effect] != SPELL_EFFECT_OPEN_LOCK || spell.m_effectMiscValue[effect] != lock->m_Index[i]) {
                         continue;
                     }
 
-                    int32_t required = lock->m_skill[i] ? lock->m_skill[i] : 5 * itemLevel;
+                    int32_t required = lock->m_Skill[i] ? lock->m_Skill[i] : 5 * itemLevel;
                     int32_t minPoints;
                     int32_t maxPoints;
                     Spell_C_GetMinMaxPoints(&spell, effect, &minPoints, &maxPoints, 0, 0, 0, 0);
@@ -1404,7 +1404,7 @@ BOOL CGItem_C::IsLocked(const LockRec* lock, int32_t itemLevel, int32_t* spellId
                     }
 
                     if (lockIndex) {
-                        *lockIndex = lock->m_index[i];
+                        *lockIndex = lock->m_Index[i];
                     }
 
                     if (minPoints >= required) {
@@ -1419,12 +1419,12 @@ BOOL CGItem_C::IsLocked(const LockRec* lock, int32_t itemLevel, int32_t* spellId
         } else if (type == LOCK_KEY_SPELL) {
             locked = 1;
 
-            g_spellDB.GetRecord(lock->m_index[i], &spell);
+            g_spellDB.GetRecord(lock->m_Index[i], &spell);
 
             for (uint32_t effect = 0; effect < NUM_SPELL_EFFECTS; effect++) {
                 if (spell.m_effect[effect] == SPELL_EFFECT_OPEN_LOCK) {
                     if (spellId) {
-                        *spellId = spell.m_id;
+                        *spellId = spell.m_ID;
                     }
 
                     if (entry) {
@@ -1439,7 +1439,7 @@ BOOL CGItem_C::IsLocked(const LockRec* lock, int32_t itemLevel, int32_t* spellId
 
             if (player) {
                 locked = 1;
-                CGItem_C* item = player->m_bag.FindItemOfType(lock->m_index[i], BAG_SEARCH_NONE);
+                CGItem_C* item = player->m_bag.FindItemOfType(lock->m_Index[i], BAG_SEARCH_NONE);
 
                 if (item) {
                     if (spellId) {

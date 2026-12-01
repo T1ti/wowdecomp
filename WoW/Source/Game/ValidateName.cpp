@@ -700,8 +700,8 @@ void ValidateNameInitialize(int32_t localeMask, int32_t charsetMask) {
             NamesProfanityRec* rec = (i < 0 || i >= g_namesProfanityDB.GetNumRecords()) ? nullptr : &g_namesProfanityDB.m_records[i];
 
             if (rec->m_language == language || rec->m_language == -1) {
-                if (regcomp(&profanityTokens.m_data[numProfanityTokens], rec->m_name, REG_ICASE)) {
-                    DebugLog("Warning: invalid profane names filter expression: \"%s\" (record ID %d)\n", rec->m_name, rec->m_id);
+                if (regcomp(&profanityTokens.m_data[numProfanityTokens], rec->m_Name, REG_ICASE)) {
+                    DebugLog("Warning: invalid profane names filter expression: \"%s\" (record ID %d)\n", rec->m_Name, rec->m_ID);
                 } else {
                     numProfanityTokens++;
                 }
@@ -738,8 +738,8 @@ void ValidateNameInitialize(int32_t localeMask, int32_t charsetMask) {
             NamesReservedRec* rec = (i < 0 || i >= g_namesReservedDB.GetNumRecords()) ? nullptr : &g_namesReservedDB.m_records[i];
 
             if (rec->m_language == language || rec->m_language == -1) {
-                if (regcomp(&reservedNameTokens.m_data[numReservedNameTokens], rec->m_name, REG_ICASE)) {
-                    DebugLog("Warning: invalid reserved names filter expression: \"%s\" (record ID %d)\n", rec->m_name, rec->m_id);
+                if (regcomp(&reservedNameTokens.m_data[numReservedNameTokens], rec->m_Name, REG_ICASE)) {
+                    DebugLog("Warning: invalid reserved names filter expression: \"%s\" (record ID %d)\n", rec->m_Name, rec->m_ID);
                 } else {
                     numReservedNameTokens++;
                 }

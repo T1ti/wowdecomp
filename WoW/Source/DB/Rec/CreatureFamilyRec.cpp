@@ -21,7 +21,7 @@ bool CreatureFamilyRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempname_flag;
     uint32_t tempiconFileIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_minScale)
         | !SFileReadTyped(file, &this->m_minScaleLevel)
         | !SFileReadTyped(file, &this->m_maxScale)

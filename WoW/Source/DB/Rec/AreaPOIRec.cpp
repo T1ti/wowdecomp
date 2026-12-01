@@ -22,7 +22,7 @@ bool AreaPOIRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempdescription_langIndices[16];
     uint32_t tempdescription_flag;
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_importance)
         | !SFileReadTyped(file, &this->m_icon)
         | !SFileReadTyped(file, &this->m_factionID)
@@ -72,10 +72,10 @@ bool AreaPOIRec::Read(SFileImpl* file, const char* stringBuffer) {
     }
 
     if (stringBuffer) {
-        this->m_name = &stringBuffer[tempname_langIndices[s_locale]];
+        this->m_name_lang = &stringBuffer[tempname_langIndices[s_locale]];
         this->m_description = &stringBuffer[tempdescription_langIndices[s_locale]];
     } else {
-        this->m_name = "";
+        this->m_name_lang = "";
         this->m_description = "";
     }
 

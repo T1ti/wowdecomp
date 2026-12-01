@@ -1892,7 +1892,7 @@ static int32_t Script_GetLFGDeserterExpiration(lua_State* L) {
 // OFFSET: 0x005548F0
 static int32_t Script_GetAvailableRoles(lua_State* L) {
     ChrClassesRec* rec = g_chrClassesDB.GetRecord(ClientServices::GetCharacterClass());
-    ROLE_FLAGS_8 roles = CGLookingForGroup::GetClassRoles(rec->m_id);
+    ROLE_FLAGS_8 roles = CGLookingForGroup::GetClassRoles(rec->m_ID);
     lua_pushboolean(L, roles & ROLE_FLAGS::TANK);
     lua_pushboolean(L, roles & ROLE_FLAGS::HEALER);
     lua_pushboolean(L, roles & ROLE_FLAGS::DAMAGER);
@@ -1917,7 +1917,7 @@ static int32_t Script_SetLFGRoles(lua_State* L) {
     }
 
     ChrClassesRec* rec = g_chrClassesDB.GetRecord(ClientServices::GetCharacterClass());
-    s_cvLfgSelectedRoles->Set(roles & CGLookingForGroup::GetClassRoles(rec->m_id), true, false, false, true);
+    s_cvLfgSelectedRoles->Set(roles & CGLookingForGroup::GetClassRoles(rec->m_ID), true, false, false, true);
     FrameScript_SignalEvent(SCRIPT_EVENT_LFG_ROLE_UPDATE, nullptr);
     return 0;
 }
@@ -4008,7 +4008,7 @@ int32_t PushDungeonEncounterInfo(lua_State* L, int32_t mapId, int32_t difficulty
 // OFFSET: 0x00553B50
 ROLE_FLAGS FilterRolesByClass(ROLE_FLAGS_8 roles) {
     ChrClassesRec* rec = g_chrClassesDB.GetRecord(ClientServices::GetCharacterClass());
-    return static_cast<ROLE_FLAGS>(roles & s_classRoles[rec->m_id - 1]);
+    return static_cast<ROLE_FLAGS>(roles & s_classRoles[rec->m_ID - 1]);
 }
 
 // VERIFY: 49ccd8f7 manual
@@ -4459,7 +4459,7 @@ static int QSortLFGParty(const void* a, const void* b) {
                 ChrClassesRec* classB;
 
                 if (nameA && nameB && (classA = g_chrClassesDB.GetRecord(nameA->m_class)) && (classB = g_chrClassesDB.GetRecord(nameB->m_class))) {
-                    result = SStrSortUTF8I(classA->m_name, classB->m_name, STORM_MAX_STR);
+                    result = SStrSortUTF8I(classA->m_name_lang, classB->m_name_lang, STORM_MAX_STR);
                 }
 
                 break;
@@ -4523,7 +4523,7 @@ static int QSortLFGPlayer(const void* a, const void* b) {
                 ChrClassesRec* classB;
 
                 if (nameA && nameB && (classA = g_chrClassesDB.GetRecord(nameA->m_class)) && (classB = g_chrClassesDB.GetRecord(nameB->m_class))) {
-                    result = SStrSortUTF8I(classA->m_name, classB->m_name, STORM_MAX_STR);
+                    result = SStrSortUTF8I(classA->m_name_lang, classB->m_name_lang, STORM_MAX_STR);
                 }
 
                 break;

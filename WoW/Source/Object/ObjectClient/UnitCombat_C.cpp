@@ -293,7 +293,7 @@ void CGUnit_C::ShowBloodSpurt(const WOWGUID& attacker, int32_t large) {
     }
 
     const BLOODSPURTSIZES size = large ? BLOODSPURT_LARGE : BLOODSPURT_SMALL;
-    int32_t effectId = attachType == ATTACH_TORSOBLOODFRONT ? blood->m_combatBloodSpurtFront[size] : blood->m_combatBloodSpurtBack[size];
+    int32_t effectId = attachType == ATTACH_TORSOBLOODFRONT ? blood->m_CombatBloodSpurtFront[size] : blood->m_CombatBloodSpurtBack[size];
     SpellVisualEffectNameRec* effectName = g_spellVisualEffectNameDB.GetRecord(effectId);
 
     if (!effectName) {

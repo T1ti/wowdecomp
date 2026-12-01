@@ -16,8 +16,8 @@ const char* SpellEffectCameraShakesRec::GetFilename() {
 // VERIFY: 3a2078f5 auto
 // OFFSET: 0x008BA750
 bool SpellEffectCameraShakesRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_cameraShake)) {
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_CameraShake)) {
         return false;
     }
 

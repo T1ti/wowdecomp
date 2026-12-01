@@ -14,8 +14,8 @@ const char* TransportAnimationRec::GetFilename() {
 }
 
 bool TransportAnimationRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_transportID)
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_TransportID)
         | !SFileReadTyped(file, &this->m_TimeIndex)
         | !SFileReadTyped(file, &this->m_pos[0])
         | !SFileReadTyped(file, &this->m_pos[1])

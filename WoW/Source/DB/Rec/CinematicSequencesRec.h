@@ -12,7 +12,7 @@ constexpr int32_t NUM_CINEMATIC_SEQUENCE_CAMERAS = 8;
 
 class CinematicSequencesRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_soundID;
     /* 0008 */ int32_t m_camera [NUM_CINEMATIC_SEQUENCE_CAMERAS];
 
@@ -34,7 +34,7 @@ class CinematicSequencesRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

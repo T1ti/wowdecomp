@@ -1073,7 +1073,7 @@ static int32_t Script_GetTradeTargetItemInfo(lua_State* L) {
             SpellRec spell;
 
             if (g_spellDB.GetRecord(spellId, &spell)) {
-                lua_pushstring(L, spell.m_name);
+                lua_pushstring(L, spell.m_name_lang);
                 return 6;
             }
         }
@@ -1122,7 +1122,7 @@ static int32_t Script_GetTradePlayerItemInfo(lua_State* L) {
             SpellRec spell;
 
             if (g_spellDB.GetRecord(spellId, &spell)) {
-                lua_pushstring(L, spell.m_name);
+                lua_pushstring(L, spell.m_name_lang);
                 return 5;
             }
         }

@@ -466,15 +466,15 @@ void SI2::InitSoundKitLookup() {
 
             size_t length = strlen(file) + 1;
 
-            if (*rec->m_directoryBase) {
-                length += strlen(rec->m_directoryBase) + 1;
+            if (*rec->m_DirectoryBase) {
+                length += strlen(rec->m_DirectoryBase) + 1;
             }
 
             def->m_files[j] = static_cast<char*>(calloc(1, length));
 
-            if (*rec->m_directoryBase) {
-                bool slash = rec->m_directoryBase[strlen(rec->m_directoryBase) - 1] == '\\';
-                sprintf(def->m_files[j], "%s", rec->m_directoryBase);
+            if (*rec->m_DirectoryBase) {
+                bool slash = rec->m_DirectoryBase[strlen(rec->m_DirectoryBase) - 1] == '\\';
+                sprintf(def->m_files[j], "%s", rec->m_DirectoryBase);
 
                 if (!slash) {
                     strcat(def->m_files[j], "\\");
@@ -484,7 +484,7 @@ void SI2::InitSoundKitLookup() {
             strcat(def->m_files[j], rec->m_file[j]);
 
             def->m_numFiles++;
-            def->m_frequencies[j] = rec->m_freq[j];
+            def->m_frequencies[j] = rec->m_Freq[j];
         }
 
         def->m_flags = rec->m_flags;
@@ -492,7 +492,7 @@ void SI2::InitSoundKitLookup() {
         def->m_minDistance = rec->m_minDistance;
         def->m_distanceCutoff = rec->m_distanceCutoff;
         def->m_volume = rec->m_volumeFloat;
-        def->m_id = rec->m_id;
+        def->m_id = rec->m_ID;
         def->m_advancedId = rec->m_soundEntriesAdvancedID;
         def->m_advanced = nullptr;
 
@@ -500,7 +500,7 @@ void SI2::InitSoundKitLookup() {
             def->m_advanced = g_soundEntriesAdvancedDB.GetRecord(def->m_advancedId);
         }
 
-        s_soundKitDefs[rec->m_id] = def;
+        s_soundKitDefs[rec->m_ID] = def;
 
         SOUNDKITLOOKUP* lookup = s_soundKitLookup.Ptr(rec->m_name);
 
@@ -508,7 +508,7 @@ void SI2::InitSoundKitLookup() {
             lookup = s_soundKitLookup.New(rec->m_name, 0, 0);
         }
 
-        lookup->m_soundKitId = rec->m_id;
+        lookup->m_soundKitId = rec->m_ID;
     }
 }
 

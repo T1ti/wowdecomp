@@ -989,7 +989,7 @@ static float GetExtraDisplayScale(const CreatureDisplayInfoRec* displayInfo) {
         return 1.0f;
     }
 
-    ChrRacesRec* race = g_chrRacesDB.GetRecord(extra->m_displayRaceID);
+    ChrRacesRec* race = g_chrRacesDB.GetRecord(extra->m_DisplayRaceID);
 
     if (!race) {
         return 1.0f;
@@ -997,14 +997,14 @@ static float GetExtraDisplayScale(const CreatureDisplayInfoRec* displayInfo) {
 
     int32_t displayId = 0;
 
-    switch (extra->m_displaySexID) {
+    switch (extra->m_DisplaySexID) {
         case UNITSEX_MALE: {
-            displayId = race->m_maleDisplayID;
+            displayId = race->m_MaleDisplayId;
             break;
         }
 
         case UNITSEX_FEMALE: {
-            displayId = race->m_femaleDisplayID;
+            displayId = race->m_FemaleDisplayId;
             break;
         }
     }
@@ -3523,7 +3523,7 @@ void CGUnit_C::UpdateSmoothFacing(float* facingOffset) {
     if (emoteState) {
         EmotesRec* emote = g_emotesDB.GetRecord(emoteState);
 
-        if (emote && !(emote->m_emoteFlags & EMOTE_FLAGS::EMOTE_FLAG_SUPPRESS_STATE_ON_INTERACTION)) {
+        if (emote && !(emote->m_EmoteFlags & EMOTE_FLAGS::EMOTE_FLAG_SUPPRESS_STATE_ON_INTERACTION)) {
             emoteFacing = true;
         }
     }
@@ -5145,7 +5145,7 @@ void CGUnit_C::OnRightClick() {
                 }
 
                 if (minPoints < required) {
-                    CGGameUI::DisplayError(ERR_USE_LOCKED_WITH_SPELL_KNOWN_SI, spell.m_name, required);
+                    CGGameUI::DisplayError(ERR_USE_LOCKED_WITH_SPELL_KNOWN_SI, spell.m_name_lang, required);
                     return;
                 }
 
@@ -5194,15 +5194,15 @@ static void CacheEmoteRecords() {
         EmotesRec* rec = index >= 0 && index < g_emotesDB.GetNumRecords() ? &g_emotesDB.m_records[index] : nullptr;
         STORM_ASSERT(rec);
 
-        if (rec->m_emoteFlags & EMOTE_FLAGS::EMOTE_FLAG_TALK) {
+        if (rec->m_EmoteFlags & EMOTE_FLAGS::EMOTE_FLAG_TALK) {
             s_talkEmotes[TALKANIM_TALK] = rec;
-        } else if (rec->m_emoteFlags & EMOTE_FLAGS::EMOTE_FLAG_QUESTION) {
+        } else if (rec->m_EmoteFlags & EMOTE_FLAGS::EMOTE_FLAG_QUESTION) {
             s_talkEmotes[TALKANIM_QUESTION] = rec;
-        } else if (rec->m_emoteFlags & EMOTE_FLAGS::EMOTE_FLAG_EXCLAMATION) {
+        } else if (rec->m_EmoteFlags & EMOTE_FLAGS::EMOTE_FLAG_EXCLAMATION) {
             s_talkEmotes[TALKANIM_EXCLAMATION] = rec;
-        } else if (rec->m_emoteFlags & EMOTE_FLAGS::EMOTE_FLAG_SHOUT) {
+        } else if (rec->m_EmoteFlags & EMOTE_FLAGS::EMOTE_FLAG_SHOUT) {
             s_talkEmotes[TALKANIM_SHOUT] = rec;
-        } else if (rec->m_emoteFlags & EMOTE_FLAGS::EMOTE_FLAG_LAUGH) {
+        } else if (rec->m_EmoteFlags & EMOTE_FLAGS::EMOTE_FLAG_LAUGH) {
             s_talkEmotes[TALKANIM_LAUGH] = rec;
         }
     }
@@ -5635,7 +5635,7 @@ const char* CGUnit_C::GetDisplayRaceNameFromRecord(const ChrRacesRec* rec, int32
         }
     }
 
-    return rec->m_name;
+    return rec->m_name_lang;
 }
 
 // VERIFY: a01b044c auto
@@ -5675,7 +5675,7 @@ const char* CGUnit_C::GetDisplayClassNameFromRecord(const ChrClassesRec* rec, in
         }
     }
 
-    return rec->m_name;
+    return rec->m_name_lang;
 }
 
 // VERIFY: 39368271 auto
@@ -6165,7 +6165,7 @@ bool CGUnit_C::IsStandStateSplitBody() const {
 // OFFSET: 0x00715930
 const char* CGUnit_C::GetDisplayBakeName() const {
     if (this->m_displayInfoExtra) {
-        return this->m_displayInfoExtra->m_bakeName;
+        return this->m_displayInfoExtra->m_BakeName;
     }
 
     return nullptr;
@@ -6659,7 +6659,7 @@ BOOL CGUnit_C::HasBakedNpcTexture() const {
 // OFFSET: 0x0071A470
 uint32_t CGUnit_C::GetDisplayRace() const {
     if (this->m_displayInfoExtra) {
-        return this->m_displayInfoExtra->m_displayRaceID;
+        return this->m_displayInfoExtra->m_DisplayRaceID;
     }
 
     return this->m_unit->raceID;
@@ -6669,7 +6669,7 @@ uint32_t CGUnit_C::GetDisplayRace() const {
 // OFFSET: 0x0071A490
 UNIT_SEX CGUnit_C::GetDisplaySex() const {
     if (this->m_displayInfoExtra) {
-        return static_cast<UNIT_SEX>(this->m_displayInfoExtra->m_displaySexID);
+        return static_cast<UNIT_SEX>(this->m_displayInfoExtra->m_DisplaySexID);
     }
 
     return static_cast<UNIT_SEX>(this->m_unit->sex);
@@ -6966,7 +6966,7 @@ BOOL CGUnit_C::ChooseEmoteAnim(uint32_t selectionMask, uint32_t* anim) const {
 
     EmotesRec* emote = g_emotesDB.GetRecord(emoteState);
 
-    if (!emote || (CGGameUI::m_interactTarget == this->m_obj->m_guid && (emote->m_emoteFlags & EMOTE_FLAGS::EMOTE_FLAG_SUPPRESS_STATE_ON_INTERACTION))) {
+    if (!emote || (CGGameUI::m_interactTarget == this->m_obj->m_guid && (emote->m_EmoteFlags & EMOTE_FLAGS::EMOTE_FLAG_SUPPRESS_STATE_ON_INTERACTION))) {
         return (selectionMask & ANIM_SELECTION_FLAGS::EMOTE) == 0;
     }
 
@@ -7159,7 +7159,7 @@ CreatureModelDataRec* CGUnit_C::GetModelData() const {
     CreatureModelDataRec* modelData = g_creatureModelDataDB.GetRecord(displayInfo->m_modelID);
 
     if (!modelData) {
-        SysMsgPrintf(SYSMSG_WARNING, SYSMSG_FILTER_MODELS, "INVALIDDISPLAYMODELRECORD|%d|%d", displayInfo->m_modelID, displayInfo->m_id);
+        SysMsgPrintf(SYSMSG_WARNING, SYSMSG_FILTER_MODELS, "INVALIDDISPLAYMODELRECORD|%d|%d", displayInfo->m_modelID, displayInfo->m_ID);
         return nullptr;
     }
 
@@ -7360,7 +7360,7 @@ BOOL CGUnit_C::CanEquipItemsInThisForm() const {
 // OFFSET: 0x00720AF0
 uint32_t CGUnit_C::GetVoiceSex() const {
     if (this->m_displayInfoExtra) {
-        return this->m_displayInfoExtra->m_displaySexID;
+        return this->m_displayInfoExtra->m_DisplaySexID;
     }
 
     if (this->m_obj->m_type & TYPE_PLAYER) {
@@ -8061,7 +8061,7 @@ int32_t CGUnit_C::GetModelFileName(const char** name) const {
     CreatureModelDataRec* modelData = this->GetModelData();
 
     if (modelData) {
-        *name = modelData->m_modelName;
+        *name = modelData->m_ModelName;
         return *name != nullptr;
     }
 
@@ -8635,7 +8635,7 @@ void CGUnit_C::PlayNPCSound(bool greeting) {
     }
 
     C3Vector position = this->GetPosition();
-    SI2::PlaySoundKit(greeting ? sounds->m_soundID[NPCSOUND_HELLO] : sounds->m_soundID[NPCSOUND_GOODBYE], &position, &this->m_npcInteractSound, nullptr, 0, nullptr, 1, 0);
+    SI2::PlaySoundKit(greeting ? sounds->m_SoundID[NPCSOUND_HELLO] : sounds->m_SoundID[NPCSOUND_GOODBYE], &position, &this->m_npcInteractSound, nullptr, 0, nullptr, 1, 0);
 }
 
 // VERIFY: a3ea8ac7 manual
@@ -8664,7 +8664,7 @@ bool CGUnit_C::CanCurrentFormMount() const {
         }
     }
 
-    ChrRacesRec* race = g_chrRacesDB.GetRecord(extra->m_displayRaceID);
+    ChrRacesRec* race = g_chrRacesDB.GetRecord(extra->m_DisplayRaceID);
     return race && (race->m_flags & ChrRacesRec::RACE_FLAGS::CAN_MOUNT);
 }
 
@@ -9206,7 +9206,7 @@ void CGUnit_C::SetEmoteQueue(const QUESTGIVEREMOTENODE* list, uint32_t num) {
         if (list[i].emoteID) {
             EmotesRec* emote = g_emotesDB.GetRecord(list[i].emoteID);
 
-            if (emote && emote->m_emoteSpecProc == EMOTESPECPROC_NONE) {
+            if (emote && emote->m_EmoteSpecProc == EMOTESPECPROC_NONE) {
                 this->m_emoteQueue[queued].delay = list[i].delay;
                 this->m_emoteQueue[queued].emoteID = list[i].emoteID;
                 queued++;
@@ -10012,7 +10012,7 @@ void CGUnit_C::PostInit(uint32_t time, const CClientObjCreate& create, bool reen
     ChrRacesRec* race = g_chrRacesDB.GetRecord(this->m_unit->raceID);
 
     if (race) {
-        this->m_splashSoundKitId = race->m_splashSoundID;
+        this->m_splashSoundKitId = race->m_SplashSoundID;
     }
 
     this->m_smoothTarget.m_value = CMath::normalizeangle0to2pi_(this->GetRawFacing());
@@ -13897,8 +13897,8 @@ int32_t CGUnit_C::InitializeExtendedDisplay(CGPlayer_C* player, BOOL hasDisplayI
     ComponentData data;
 
     if (hasDisplayInfo) {
-        data.preferences.m_raceID = this->m_displayInfoExtra->m_displayRaceID;
-        data.preferences.m_sexID = this->m_displayInfoExtra->m_displaySexID;
+        data.preferences.m_raceID = this->m_displayInfoExtra->m_DisplayRaceID;
+        data.preferences.m_sexID = this->m_displayInfoExtra->m_DisplaySexID;
     } else {
         data.preferences.m_raceID = this->m_unit->raceID;
         data.preferences.m_sexID = this->m_unit->sex;
@@ -13913,18 +13913,18 @@ int32_t CGUnit_C::InitializeExtendedDisplay(CGPlayer_C* player, BOOL hasDisplayI
         data.preferences.m_hairColorId = player->m_player->hairColorID;
         data.preferences.m_facialHairId = player->m_player->facialHairStyleID;
     } else {
-        data.preferences.m_skinID = this->m_displayInfoExtra->m_skinID;
-        data.preferences.m_faceId = this->m_displayInfoExtra->m_faceID;
-        data.preferences.m_hairStyleId = this->m_displayInfoExtra->m_hairStyleID;
-        data.preferences.m_hairColorId = this->m_displayInfoExtra->m_hairColorID;
-        data.preferences.m_facialHairId = this->m_displayInfoExtra->m_facialHairID;
+        data.preferences.m_skinID = this->m_displayInfoExtra->m_SkinID;
+        data.preferences.m_faceId = this->m_displayInfoExtra->m_FaceID;
+        data.preferences.m_hairStyleId = this->m_displayInfoExtra->m_HairStyleID;
+        data.preferences.m_hairColorId = this->m_displayInfoExtra->m_HairColorID;
+        data.preferences.m_facialHairId = this->m_displayInfoExtra->m_FacialHairID;
 
         if (!CGPlayer_C::IsXRayVisionActive() || !this->UsesNpcBakedTexture()) {
             if (!this->m_displayInfoExtra) {
                 return 0;
             }
 
-            const char* textureName = this->m_displayInfoExtra->m_bakeName;
+            const char* textureName = this->m_displayInfoExtra->m_BakeName;
             STORM_ASSERT(textureName);
 
             if (!textureName || !*textureName) {
@@ -14003,7 +14003,7 @@ int32_t CGUnit_C::InitializeComponent() {
     if (!(this->m_obj->m_type & TYPE_PLAYER) || !static_cast<CGPlayer_C*>(this)->RefreshVisibleItems()) {
         if ((!CGPlayer_C::IsXRayVisionActive() || !this->UsesNpcBakedTexture()) && this->m_characterComponent && this->m_displayInfoExtra) {
             for (uint32_t i = 0; i < NUM_CREATURE_DISPLAY_EXTRA_ITEMS; i++) {
-                int32_t displayId = this->m_displayInfoExtra->m_npcitemDisplay[i];
+                int32_t displayId = this->m_displayInfoExtra->m_NPCItemDisplay[i];
 
                 if (displayId) {
                     this->m_characterComponent->AddItem(static_cast<ITEM_SLOT>(i), displayId, 0);
@@ -15644,7 +15644,7 @@ void CGUnit_C::RequestTalkEmote(TALKANIMATION talkAnim) {
         return;
     }
 
-    this->PlayEmoteAnimation(s_talkEmotes[talkAnim]->m_id);
+    this->PlayEmoteAnimation(s_talkEmotes[talkAnim]->m_ID);
 }
 
 // VERIFY: 0f92b828 auto
@@ -15940,7 +15940,7 @@ bool CGUnit_C::CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const Spe
     } else {
         bool player = this->IsActivePlayer();
 
-        if (Spell_C_GetSpellCooldown(spell->m_id, !player, nullptr, nullptr, nullptr)) {
+        if (Spell_C_GetSpellCooldown(spell->m_ID, !player, nullptr, nullptr, nullptr)) {
             Spell_C_SpellFailed(cast, spell, SPELL_FAILED_NOT_READY, -1, -1, false);
             return false;
         }
@@ -15975,7 +15975,7 @@ bool CGUnit_C::CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const Spe
                 SpellRec known;
 
                 if (g_spellDB.GetRecord(learn, &known)) {
-                    CGGameUI::DisplayError(ERR_SPELL_ALREADY_KNOWN_S, known.m_name);
+                    CGGameUI::DisplayError(ERR_SPELL_ALREADY_KNOWN_S, known.m_name_lang);
                 } else {
                     CGGameUI::DisplayError(ERR_SPELL_ALREADY_KNOWN_S, "UNKNOWN");
                 }
@@ -16028,7 +16028,7 @@ bool CGUnit_C::CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const Spe
                     }
 
                     if (petUnit->IsSpellKnown(learn) || petUnit->IsSpellSuperceded(learn)) {
-                        CGGameUI::DisplayError(ERR_PET_SPELL_ALREADY_KNOWN_S, spell->m_name);
+                        CGGameUI::DisplayError(ERR_PET_SPELL_ALREADY_KNOWN_S, spell->m_name_lang);
                         Spell_C_SpellFailed(cast, spell, SPELL_FAILED_DONT_REPORT, -1, -1, false);
                         return false;
                     }
@@ -16434,7 +16434,7 @@ uint32_t CGUnit_C::GetSortedAuraSlot(int32_t index, const char* name, const char
 
         SpellRec spell;
 
-        if (g_spellDB.GetRecord(this->GetAuraSpellId(auraIndex), &spell) && !SStrCmpUTF8I(name, spell.m_name, STORM_MAX_STR) && (!rank || !SStrCmpUTF8I(rank, spell.m_nameSubtext, STORM_MAX_STR))) {
+        if (g_spellDB.GetRecord(this->GetAuraSpellId(auraIndex), &spell) && !SStrCmpUTF8I(name, spell.m_name_lang, STORM_MAX_STR) && (!rank || !SStrCmpUTF8I(rank, spell.m_nameSubtext_lang, STORM_MAX_STR))) {
             return auraIndex;
         }
     }
@@ -16588,7 +16588,7 @@ void CGUnit_C::AddAuraEffect(uint32_t index, const SpellRec* spell) {
             goto store;
         }
 
-        if (this->m_handItemSpellIds[index] == static_cast<uint32_t>(spell->m_id)) {
+        if (this->m_handItemSpellIds[index] == static_cast<uint32_t>(spell->m_ID)) {
             return;
         }
 
@@ -16679,7 +16679,7 @@ store:
             if (spell->m_effectAura[i] == SPELL_AURA_PERIODIC_TRIGGER_SPELL_FROM_CLIENT) {
                 int32_t period = spell->m_effectAuraPeriod[i];
                 Spell_C_ModifySpellValue(spell, period, SPELLMOD_ACTIVATION_TIME);
-                Spell_C_AddPeriodicClientTrigger(this->m_obj->m_guid, spell->m_id, spell->m_effectTriggerSpell[i], period);
+                Spell_C_AddPeriodicClientTrigger(this->m_obj->m_guid, spell->m_ID, spell->m_effectTriggerSpell[i], period);
             }
         }
     }
@@ -16706,7 +16706,7 @@ store:
 
     for (uint32_t i = 0; i < NUM_SPELL_VISUAL_CHAR_PROCS; i++) {
         if (kit->m_charProc[i] == SPELL_VISUAL_CHAR_PROC_FREEZE_ANIMATION && !this->m_worldModel->IsLoaded(0, 0)) {
-            this->m_pendingModelAuraSpellId = spell->m_id;
+            this->m_pendingModelAuraSpellId = spell->m_ID;
             goto handItems;
         }
     }
@@ -16796,7 +16796,7 @@ void CGUnit_C::RemoveAuraEffect(uint32_t index, const SpellRec* spell) {
     if (this->GetControllingPlayer() == player || this->IsActivePlayer()) {
         for (uint32_t i = 0; i < NUM_SPELL_EFFECTS; i++) {
             if (spell->m_effectAura[i] == SPELL_AURA_PERIODIC_TRIGGER_SPELL_FROM_CLIENT) {
-                Spell_C_RemovePeriodicClientTrigger(this->m_obj->m_guid, spell->m_id);
+                Spell_C_RemovePeriodicClientTrigger(this->m_obj->m_guid, spell->m_ID);
             }
         }
     }
@@ -16979,7 +16979,7 @@ BOOL CGUnit_C::PlaySpellVisualKit_DelayLightningEffects(const SpellRec* spell, c
         return FALSE;
     }
 
-    this->DelaySpellVisualKit(spell->m_id, kit->m_id, type, position, guid, playAnim, harmful, lightningAttachment, DelayedSpellVisualKit::ACTIVATION_TYPE::WAIT_FOR_BEAM, FrameTime::s_curTimeMs + DelayedSpellVisualKit::TIMING::BEAM_WAIT_TIMEOUT_MS);
+    this->DelaySpellVisualKit(spell->m_ID, kit->m_ID, type, position, guid, playAnim, harmful, lightningAttachment, DelayedSpellVisualKit::ACTIVATION_TYPE::WAIT_FOR_BEAM, FrameTime::s_curTimeMs + DelayedSpellVisualKit::TIMING::BEAM_WAIT_TIMEOUT_MS);
     return TRUE;
 }
 
@@ -16989,7 +16989,7 @@ void CGUnit_C::PlaySpellVisualKit_HandleWeapons(const SpellRec* spell, const Spe
     int32_t spellId = 0;
 
     if (spell) {
-        spellId = spell->m_id;
+        spellId = spell->m_ID;
     }
 
     SpellVisualEffectNameRec* effectName = g_spellVisualEffectNameDB.GetRecord(kit->m_leftWeaponEffect);
@@ -17040,7 +17040,7 @@ void CGUnit_C::PlaySpellVisualKit_PlayAnims(const SpellRec* spell, const SpellVi
     int32_t spellId = 0;
 
     if (spell) {
-        spellId = spell->m_id;
+        spellId = spell->m_ID;
     }
 
     this->m_animFlags &= ~UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_RANGED_WEAPON_LOADED;
@@ -18081,7 +18081,7 @@ void CGUnit_C::HandleBloodPool(uint32_t currentTime) {
         return;
     }
 
-    if (!g_unitBloodDB.GetRecord(this->m_bloodRec->m_violencelevel[ViolenceGetLevel()])) {
+    if (!g_unitBloodDB.GetRecord(this->m_bloodRec->m_Violencelevel[ViolenceGetLevel()])) {
         return;
     }
 
@@ -18267,7 +18267,7 @@ void CGUnit_C::RefreshComponentItem(int32_t slot) {
         }
     } else if (this->m_characterComponent && this->m_displayInfoExtra) {
         this->m_characterComponent->RemoveItem(static_cast<ITEM_SLOT>(slot));
-        int32_t displayId = this->m_displayInfoExtra->m_npcitemDisplay[slot];
+        int32_t displayId = this->m_displayInfoExtra->m_NPCItemDisplay[slot];
 
         if (displayId) {
             this->m_characterComponent->AddItem(static_cast<ITEM_SLOT>(slot), displayId, 0);
@@ -19042,7 +19042,7 @@ void CGUnit_C::CreateMissile(const WOWGUID* target, PendingSpellCastData* data, 
     missile->m_model = model;
     missile->m_caster = this->m_obj->m_guid;
     missile->m_targetGuid = *target;
-    missile->m_spellID = spell.m_id;
+    missile->m_spellID = spell.m_ID;
     missile->m_castID = data->m_castCount;
     missile->m_speed = spell.m_speed;
     missile->m_baseSpeed = spell.m_speed;
@@ -19304,7 +19304,7 @@ void CGUnit_C::CreateMissile(const SpellCastTargetPoint* point, PendingSpellCast
     missile->m_model = model;
     missile->m_caster = this->m_obj->m_guid;
     missile->m_targetGuid = WOWGUID();
-    missile->m_spellID = spell.m_id;
+    missile->m_spellID = spell.m_ID;
     missile->m_castID = data->m_castCount;
     missile->m_speed = spell.m_speed;
     missile->m_baseSpeed = spell.m_speed;
@@ -19495,7 +19495,7 @@ void CGUnit_C::CreateMissile(const TSStackArray<SpellCastTargetPoint>* points, P
     missile->m_model = model;
     missile->m_caster = this->m_obj->m_guid;
     missile->m_targetGuid = WOWGUID();
-    missile->m_spellID = spell.m_id;
+    missile->m_spellID = spell.m_ID;
     missile->m_castID = data->m_castCount;
     missile->m_speed = spell.m_speed;
     missile->m_baseSpeed = spell.m_speed;
@@ -21009,7 +21009,7 @@ void CGUnit_C::UpdatePartyMemberPetState() {
 // VERIFY: 81db5902 manual
 // OFFSET: 0x007265C0
 void CGUnit_C::CreateProceduralEffect(const SpellRec* spell, const SpellVisualRec* visual, const SpellVisualKitRec* kit, int32_t expireTime, uint32_t flags, WOWGUID guid) {
-    uint32_t spellId = spell ? spell->m_id : 0;
+    uint32_t spellId = spell ? spell->m_ID : 0;
 
     for (uint32_t i = 0; i < NUM_SPELL_VISUAL_CHAR_PROCS; i++) {
         float param0 = kit->m_charParamZero[i];
@@ -21061,7 +21061,7 @@ void CGUnit_C::CreateProceduralEffect(const SpellRec* spell, const SpellVisualRe
                 SpellVisualsCreateChainLightning(target, effect, static_cast<int32_t>(param0), param2 != 0.0f, param3 != 0.0f, spellId, targets, count, effect->m_lightning, 12, location, this->m_lightningSequence);
                 this->m_chainSpellTargets.SetCount(0);
 
-                if ((this->m_clientFlags & UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_HAS_CHAIN_SPELL_LOCATION) && spell && visual && visual->m_impactAreaKit != kit->m_id) {
+                if ((this->m_clientFlags & UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_HAS_CHAIN_SPELL_LOCATION) && spell && visual && visual->m_impactAreaKit != kit->m_ID) {
                     SpellVisualKitRec* areaKit = g_spellVisualKitDB.GetRecord(visual->m_impactAreaKit);
                     C3Vector position = this->m_chainSpellLocation;
 
@@ -21447,7 +21447,7 @@ void CGUnit_C::CreateUnitMount(BOOL force, int32_t updateCollisionBox) {
         }
 
         this->m_mountScale = displayInfo->m_creatureModelScale;
-        CM2Model* mountModel = World::s_m2Scene->CreateModel(modelData->m_modelName, 0);
+        CM2Model* mountModel = World::s_m2Scene->CreateModel(modelData->m_ModelName, 0);
         STORM_ASSERT(mountModel);
         mountModel->SetSequenceCallback(&CGUnit_C::MountAnimEndCallback, this->m_obj->m_guid.m_guid);
         mountModel->SetEventCallback(&CGUnit_C::AnimEventCallback, this->m_obj->m_guid.m_guid);
@@ -21661,7 +21661,7 @@ void CGUnit_C::FootstepAnimEventHit(const C3Vector* position, int32_t left) {
         return;
     }
 
-    SpellVisualEffectNameRec* effectName = g_spellVisualEffectNameDB.GetRecord(this->IsRunning() ? terrain->m_footstepSprayWalk : terrain->m_footstepSprayRun);
+    SpellVisualEffectNameRec* effectName = g_spellVisualEffectNameDB.GetRecord(this->IsRunning() ? terrain->m_FootstepSprayWalk : terrain->m_FootstepSprayRun);
 
     if (!effectName) {
         return;
@@ -21839,14 +21839,14 @@ CM2Model* CGUnit_C::CreateItemModel(uint32_t displayId, uint32_t inventoryType, 
     char fileName[260];
 
     if (inventoryType == INVTYPE_HEAD) {
-        int32_t sex = this->m_displayInfoExtra ? this->m_displayInfoExtra->m_displaySexID : this->m_unit->sex;
+        int32_t sex = this->m_displayInfoExtra ? this->m_displayInfoExtra->m_DisplaySexID : this->m_unit->sex;
         ChrRacesRec* race = g_chrRacesDB.GetRecord(sex);
 
         if (!race) {
             return nullptr;
         }
 
-        SStrPrintf(fileName, sizeof(fileName), "%s%s_%s%s.mdx", path, rec.m_modelName[index], race->m_clientPrefix, s_genderSuffix[sex]);
+        SStrPrintf(fileName, sizeof(fileName), "%s%s_%s%s.mdx", path, rec.m_modelName[index], race->m_ClientPrefix, s_genderSuffix[sex]);
     } else {
         SStrPrintf(fileName, sizeof(fileName), "%s%s", path, rec.m_modelName[index]);
     }
@@ -21909,7 +21909,7 @@ UnitBloodRec* CGUnit_C::GetBloodRecord() {
         return nullptr;
     }
 
-    return g_unitBloodDB.GetRecord(this->m_bloodRec->m_violencelevel[ViolenceGetLevel()]);
+    return g_unitBloodDB.GetRecord(this->m_bloodRec->m_Violencelevel[ViolenceGetLevel()]);
 }
 
 // VERIFY: ce51319d auto
@@ -23491,7 +23491,7 @@ void CGUnit_C::ConnectToLightningThisFrame(uint32_t spellId, int32_t attachment)
     CGObject_C::ConnectToLightningThisFrame(spellId, attachment);
 
     SpellRec spellRec;
-    spellRec.m_id = 0;
+    spellRec.m_ID = 0;
 
     for (uint32_t i = 0; i < this->m_delayedSpellVisualKits.m_count; i++) {
         DelayedSpellVisualKit* delayed = &this->m_delayedSpellVisualKits.m_data[i];
@@ -23500,7 +23500,7 @@ void CGUnit_C::ConnectToLightningThisFrame(uint32_t spellId, int32_t attachment)
             continue;
         }
 
-        if (spellRec.m_id || g_spellDB.GetRecord(spellId, &spellRec)) {
+        if (spellRec.m_ID || g_spellDB.GetRecord(spellId, &spellRec)) {
             SpellVisualKitRec* kit = g_spellVisualKitDB.GetRecord(delayed->m_kitId);
 
             if (kit) {
@@ -23682,7 +23682,7 @@ void CGUnit_C::CheckApplyPeriodicClientTriggers() {
             if (spell.m_effectAura[effect] == SPELL_AURA_PERIODIC_TRIGGER_SPELL_FROM_CLIENT) {
                 int32_t period = spell.m_effectAuraPeriod[effect];
                 Spell_C_ModifySpellValue(&spell, period, SPELLMOD_ACTIVATION_TIME);
-                Spell_C_AddPeriodicClientTrigger(this->m_obj->m_guid, spell.m_id, spell.m_effectTriggerSpell[effect], period);
+                Spell_C_AddPeriodicClientTrigger(this->m_obj->m_guid, spell.m_ID, spell.m_effectTriggerSpell[effect], period);
             }
         }
     }
@@ -23891,15 +23891,15 @@ void CGUnit_C::OnReceiveMirrorImageDataFromServer(CDataStore* msg) {
         }
 
         const CreatureDisplayInfoExtraRec* extra = this->m_displayInfoExtra;
-        data.preferences.m_raceID = extra->m_displayRaceID;
-        data.preferences.m_sexID = extra->m_displaySexID;
+        data.preferences.m_raceID = extra->m_DisplayRaceID;
+        data.preferences.m_sexID = extra->m_DisplaySexID;
         data.preferences.m_classId = 0;
-        data.preferences.m_skinID = extra->m_skinID;
-        data.preferences.m_faceId = extra->m_faceID;
-        data.preferences.m_hairStyleId = extra->m_hairStyleID;
-        data.preferences.m_hairColorId = extra->m_hairColorID;
+        data.preferences.m_skinID = extra->m_SkinID;
+        data.preferences.m_faceId = extra->m_FaceID;
+        data.preferences.m_hairStyleId = extra->m_HairStyleID;
+        data.preferences.m_hairColorId = extra->m_HairColorID;
         data.flags |= ComponentData::DATA_FLAGS::NPC_SKIN;
-        data.preferences.m_facialHairId = extra->m_facialHairID;
+        data.preferences.m_facialHairId = extra->m_FacialHairID;
         SStrPrintf(data.npcSkinTexture, sizeof(data.npcSkinTexture), "%s%s", "Textures\\BakedNpcTextures\\", textureName);
         data.model2 = this->m_worldModel;
         STORM_ASSERT(data.model2);
@@ -23908,7 +23908,7 @@ void CGUnit_C::OnReceiveMirrorImageDataFromServer(CDataStore* msg) {
 
         if (this->m_characterComponent && this->m_displayInfoExtra) {
             for (uint32_t i = 0; i < NUM_CREATURE_DISPLAY_EXTRA_ITEMS; i++) {
-                int32_t itemDisplay = this->m_displayInfoExtra->m_npcitemDisplay[i];
+                int32_t itemDisplay = this->m_displayInfoExtra->m_NPCItemDisplay[i];
 
                 if (itemDisplay) {
                     this->m_characterComponent->AddItem(static_cast<ITEM_SLOT>(i), itemDisplay, 0);

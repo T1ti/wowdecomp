@@ -18,7 +18,7 @@ const char* EmotesTextRec::GetFilename() {
 bool EmotesTextRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempnameIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &tempnameIndices[0])
         | !SFileReadTyped(file, &this->m_emoteID)
         | !SFileReadTyped(file, &this->m_emoteText)) {

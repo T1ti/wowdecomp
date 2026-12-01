@@ -278,7 +278,7 @@ int32_t CGReputationInfo::AddVisibleFaction(uint32_t repListId, int32_t announce
     }
 
     if (faction && announce) {
-        int32_t id = faction->m_id;
+        int32_t id = faction->m_ID;
         CGChat::LogReactionChanged(id, CGReputationInfo::GetFactionStandingReaction(id));
     }
 
@@ -414,7 +414,7 @@ int CGReputationInfo::QSortFactions(const void* a, const void* b) {
         FactionRec* rightRec = g_factionDB.GetRecord(right->m_factionId);
 
         if (leftRec && rightRec) {
-            return SStrSortUTF8I(leftRec->m_name, rightRec->m_name, STORM_MAX_STR);
+            return SStrSortUTF8I(leftRec->m_name_lang, rightRec->m_name_lang, STORM_MAX_STR);
         }
 
         return 0;
@@ -508,7 +508,7 @@ int CGReputationInfo::QSortFactionHeaders(const void* a, const void* b) {
 
     if (leftRec) {
         if (rightRec) {
-            return SStrSortUTF8I(leftRec->m_name, rightRec->m_name, STORM_MAX_STR);
+            return SStrSortUTF8I(leftRec->m_name_lang, rightRec->m_name_lang, STORM_MAX_STR);
         }
     } else if (!rightRec) {
         return left->m_factionId < right->m_factionId ? 1 : -1;
@@ -740,7 +740,7 @@ void CGReputationInfo::EnterWorld() {
             node->m_children.New(child);
         }
 
-        CGReputationInfo::m_factionStandings[faction->m_reputationIndex].m_factionId = faction->m_id;
+        CGReputationInfo::m_factionStandings[faction->m_reputationIndex].m_factionId = faction->m_ID;
 
         for (uint32_t k = 0; k < NUM_FACTION_REPUTATION_ENTRIES; k++) {
             int32_t raceMask = faction->m_reputationRaceMask[k];
@@ -1086,7 +1086,7 @@ int32_t CGReputationInfo::GetFactionInfoHelper(lua_State* L, int32_t faction) {
         return 13;
     }
 
-    lua_pushstring(L, rec->m_name);
+    lua_pushstring(L, rec->m_name_lang);
     lua_pushstring(L, rec->m_description);
     UNIT_REACTION reaction = CGReputationInfo::GetFactionStandingReaction(faction);
     lua_pushnumber(L, reaction + 1);
@@ -1322,7 +1322,7 @@ static int32_t Script_GetWatchedFactionInfo(lua_State* L) {
         return 5;
     }
 
-    lua_pushstring(L, rec->m_name);
+    lua_pushstring(L, rec->m_name_lang);
     UNIT_REACTION reaction = CGReputationInfo::GetFactionStandingReaction(faction);
     lua_pushnumber(L, reaction + 1);
     int32_t max = CGReputationInfo::m_reactionThresholds[reaction + 1];

@@ -14,17 +14,17 @@ const char* FootprintTexturesRec::GetFilename() {
 }
 
 bool FootprintTexturesRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t tempfootstepFilenameIndices[1];
+    uint32_t tempFootstepFilenameIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &tempfootstepFilenameIndices[0])) {
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &tempFootstepFilenameIndices[0])) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_footstepFilename = &stringBuffer[tempfootstepFilenameIndices[0]];
+        this->m_FootstepFilename = &stringBuffer[tempFootstepFilenameIndices[0]];
     } else {
-        this->m_footstepFilename = "";
+        this->m_FootstepFilename = "";
     }
 
     return true;

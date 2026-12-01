@@ -1607,7 +1607,7 @@ void CGObject_C::PlaySpellVisualKit(const PlaySpellVisuaKitData& data) {
     BOOL hasEffect = FALSE;
 
     if (data.m_spellRec) {
-        spellId = data.m_spellRec->m_id;
+        spellId = data.m_spellRec->m_ID;
     }
 
     if (!data.m_impactVisualKit) {
@@ -1845,10 +1845,10 @@ void CGObject_C::PlaySpellVisualKit(const PlaySpellVisuaKitData& data) {
     hasEffect = TRUE;
 
 attachments:
-    int32_t attachCount = SpellVisualsGetModelAttachRecCount(data.m_impactVisualKit->m_id);
+    int32_t attachCount = SpellVisualsGetModelAttachRecCount(data.m_impactVisualKit->m_ID);
 
     for (int32_t i = 0; i < attachCount; i++) {
-        const SpellVisualKitModelAttachRec* attach = SpellVisualsGetModelAttachRec(data.m_impactVisualKit->m_id, i);
+        const SpellVisualKitModelAttachRec* attach = SpellVisualsGetModelAttachRec(data.m_impactVisualKit->m_ID, i);
         SpellVisualEffectNameRec* attachEffect = attach ? g_spellVisualEffectNameDB.GetRecord(attach->m_spellVisualEffectNameID) : nullptr;
 
         if (!attachEffect) {
@@ -1991,7 +1991,7 @@ void CGObject_C::ClearEffectKit(int32_t spellId, int32_t kitType, int32_t fadeTi
     while (effect) {
         CEffect* next = effect->m_next;
 
-        if (effect->m_kitRec && effect->m_kitRec->m_id == kit->m_id && (!matchSpell || effect->m_spellId == static_cast<uint32_t>(spellId)) && (!matchFadeTime || effect->m_fadeTime == static_cast<uint32_t>(fadeTime))) {
+        if (effect->m_kitRec && effect->m_kitRec->m_ID == kit->m_ID && (!matchSpell || effect->m_spellId == static_cast<uint32_t>(spellId)) && (!matchFadeTime || effect->m_fadeTime == static_cast<uint32_t>(fadeTime))) {
             effect->MoveToDestroyList();
         }
 

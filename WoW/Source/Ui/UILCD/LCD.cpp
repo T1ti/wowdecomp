@@ -270,7 +270,7 @@ void CGLCD::OnBattlefieldReady(const BattlefieldStatus* status) {
 
         if (map) {
             CGLCD::SetScreen(LCD_SCREEN_BATTLEFIELD_ALERT);
-            SStrPrintf(s_battlefieldAlert, sizeof(s_battlefieldAlert), "%s %d", map->m_mapName, status->m_instanceID);
+            SStrPrintf(s_battlefieldAlert, sizeof(s_battlefieldAlert), "%s %d", map->m_MapName_lang, status->m_instanceID);
             s_battlefieldPortExpiration = status->m_portExpiration;
         }
     }
@@ -1718,7 +1718,7 @@ bool CGLCD::GeneratePOIs(XMLNode* node) {
             CGLCD::m_lcd->SetOrigin(lcdBitmap, static_cast<int32_t>(static_cast<float>(x)), static_cast<int32_t>(originY));
 
             char name[64];
-            SStrPrintf(name, sizeof(name), "%s_%s", rec->m_name, rec->m_description);
+            SStrPrintf(name, sizeof(name), "%s_%s", rec->m_name_lang, rec->m_description);
             LCDHANDLE* handle = CGLCD::m_handles.New(name, 0, 0);
             handle->m_handle = handle;
             handle->m_position.x = static_cast<int32_t>(originX);
@@ -1726,7 +1726,7 @@ bool CGLCD::GeneratePOIs(XMLNode* node) {
 
             POIIcon* icon = CGLCD::m_POIIcons.NewNode(TSLIST_LINK_BEFORE, 0, 0);
             icon->m_handle = lcdBitmap;
-            icon->m_id = rec->m_id;
+            icon->m_id = rec->m_ID;
             SStrCopy(icon->m_name, name, STORM_MAX_STR);
             x += 16;
         }

@@ -36,7 +36,7 @@ static uint32_t GetFootstepSound(int32_t terrainType, int32_t footstepId, int32_
         return 0;
     }
 
-    uint32_t terrainSoundID = terrain->m_soundID;
+    uint32_t terrainSoundID = terrain->m_SoundID;
     FOOTSTEPSNDCACHE* cache = s_footstepSounds.Ptr(footstepId, s_footstepKey);
 
     if (!cache) {
@@ -113,16 +113,16 @@ void SI2::InitFootstepSounds() {
 
         FootstepTerrainLookupRec* rec = (i < 0 || i >= g_footstepTerrainLookupDB.GetNumRecords()) ? nullptr : &g_footstepTerrainLookupDB.m_records[i];
 
-        if (!rec || rec->m_terrainSoundID < 0) {
+        if (!rec || rec->m_TerrainSoundID < 0) {
             continue;
         }
 
-        STORM_ASSERT(static_cast<uint32_t>(rec->m_terrainSoundID) < numTerrains); // 12213: "rec->m_TerrainSoundID < numTerrains"
+        STORM_ASSERT(static_cast<uint32_t>(rec->m_TerrainSoundID) < numTerrains); // 12213: "rec->m_TerrainSoundID < numTerrains"
 
-        FOOTSTEPSNDCACHE* cache = s_footstepSounds.Ptr(rec->m_creatureFootstepID, s_footstepKey);
+        FOOTSTEPSNDCACHE* cache = s_footstepSounds.Ptr(rec->m_CreatureFootstepID, s_footstepKey);
 
         if (!cache) {
-            cache = s_footstepSounds.New(rec->m_creatureFootstepID, s_footstepKey, 0, 0);
+            cache = s_footstepSounds.New(rec->m_CreatureFootstepID, s_footstepKey, 0, 0);
             cache->m_sounds.SetCount(numTerrains);
             cache->m_splashSounds.SetCount(numTerrains);
 
@@ -132,7 +132,7 @@ void SI2::InitFootstepSounds() {
             }
         }
 
-        cache->m_sounds[rec->m_terrainSoundID] = rec->m_soundID;
-        cache->m_splashSounds[rec->m_terrainSoundID] = rec->m_soundIdsplash;
+        cache->m_sounds[rec->m_TerrainSoundID] = rec->m_SoundID;
+        cache->m_splashSounds[rec->m_TerrainSoundID] = rec->m_SoundIDSplash;
     }
 }

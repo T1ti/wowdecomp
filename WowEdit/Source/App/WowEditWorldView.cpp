@@ -434,7 +434,7 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
     }
 
     if (const MapRec* map = s_map.GetMap()) {
-        WowEditApplySelect(position, map->m_id);
+        WowEditApplySelect(position, map->m_ID);
     } else {
         WowEditCancelSelect();
     }
@@ -475,8 +475,8 @@ static void DrawM2Pass(CM2Scene* scene, M2PASS pass) {
 // In game view the view toggles' overlays are off, and the tools' displays stay.
 static void QueueEditorOverlays(const CSimpleCamera& camera) {
     if (const MapRec* map = s_map.GetMap()) {
-        WowEditDrawOverlays(camera.m_position, map->m_id);
-        WowEditDrawSelection(map->m_id);
+        WowEditDrawOverlays(camera.m_position, map->m_ID);
+        WowEditDrawSelection(map->m_ID);
     }
 
     if (WowEditGetCursorMode()) {
@@ -740,7 +740,7 @@ static bool LoadMap(int32_t mapId, const C3Vector* position, bool reloadAssets, 
         }
     }
 
-    ConsolePrintf("WowEdit: map %d (%s) at %.1f %.1f %.1f", mapId, map->m_directory, camera->m_position.x, camera->m_position.y, camera->m_position.z);
+    ConsolePrintf("WowEdit: map %d (%s) at %.1f %.1f %.1f", mapId, map->m_Directory, camera->m_position.x, camera->m_position.y, camera->m_position.z);
     return true;
 }
 
@@ -753,7 +753,7 @@ void WowEditWorldReloadAssets() {
     CSimpleCamera* camera = Camera();
     if (map && camera) {
         const C3Vector position = camera->m_position;
-        if (LoadMap(map->m_id, &position, true, true)) {
+        if (LoadMap(map->m_ID, &position, true, true)) {
             WowEditPlacementRefresh();
             ConsolePrintf("WowEdit: refreshed map assets");
         }
@@ -897,7 +897,7 @@ void WowEditWorldFinishAssetReload(bool reopenMap, bool refreshPlacement) {
     CSimpleCamera* camera = Camera();
     if (reopenMap && map && camera) {
         const C3Vector position = camera->m_position;
-        if (LoadMap(map->m_id, &position, false, true)) {
+        if (LoadMap(map->m_ID, &position, false, true)) {
             ConsolePrintf("WowEdit: refreshed map for changed project assets");
         }
     }
@@ -908,7 +908,7 @@ void WowEditWorldFinishAssetReload(bool reopenMap, bool refreshPlacement) {
 
 int32_t WowEditWorldGetMapId() {
     const MapRec* map = s_map.GetMap();
-    return map ? map->m_id : -1;
+    return map ? map->m_ID : -1;
 }
 
 void WowEditWorldGetCameraPosition(float* position) {

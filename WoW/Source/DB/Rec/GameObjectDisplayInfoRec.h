@@ -12,9 +12,9 @@ constexpr int32_t NUM_GAME_OBJECT_DISPLAY_SOUNDS = 10;
 
 class GameObjectDisplayInfoRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ const char* m_modelName;
-    /* 0008 */ int32_t m_sound [NUM_GAME_OBJECT_DISPLAY_SOUNDS];
+    /* 0008 */ int32_t m_Sound [NUM_GAME_OBJECT_DISPLAY_SOUNDS];
     /* 0030 */ float m_geoBoxMin [3];
     /* 003C */ float m_geoBoxMax [3];
     /* 0048 */ int32_t m_objectEffectPackageID;
@@ -37,7 +37,7 @@ class GameObjectDisplayInfoRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

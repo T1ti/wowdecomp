@@ -13,15 +13,15 @@ class VideoHardwareRec {
     /* 0004 */ int32_t m_vendorID;
     /* 0008 */ int32_t m_deviceID;
     /* 000C */ int32_t m_farclipIdx;
-    /* 0010 */ int32_t m_terrainLoddistIdx;
-    /* 0014 */ int32_t m_terrainShadowLod;
+    /* 0010 */ int32_t m_terrainLODDistIdx;
+    /* 0014 */ int32_t m_terrainShadowLOD;
     /* 0018 */ int32_t m_detailDoodadDensityIdx;
     /* 001C */ int32_t m_detailDoodadAlpha;
     /* 0020 */ int32_t m_animatingDoodadIdx;
     /* 0024 */ int32_t m_trilinear;
     /* 0028 */ int32_t m_numLights;
     /* 002C */ int32_t m_specularity;
-    /* 0030 */ int32_t m_waterLodidx;
+    /* 0030 */ int32_t m_waterLODIdx;
     /* 0034 */ int32_t m_particleDensityIdx;
     /* 0038 */ int32_t m_unitDrawDistIdx;
     /* 003C */ int32_t m_smallCullDistIdx;

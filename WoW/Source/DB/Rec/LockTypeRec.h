@@ -9,10 +9,10 @@ class SFileImpl;
 
 class LockTypeRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ const char* m_name;
-    /* 0008 */ const char* m_resourceName;
-    /* 000C */ const char* m_verb;
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ const char* m_name_lang;
+    /* 0008 */ const char* m_resourceName_lang;
+    /* 000C */ const char* m_verb_lang;
     /* 0010 */ const char* m_cursorName;
 
     LockTypeRec();
@@ -33,7 +33,7 @@ class LockTypeRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

@@ -16,7 +16,7 @@ const char* HelmetGeosetVisDataRec::GetFilename() {
 // VERIFY: 522798f8 auto
 // OFFSET: 0x008B0070
 bool HelmetGeosetVisDataRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_hideGeoset)) {
         return false;
     }

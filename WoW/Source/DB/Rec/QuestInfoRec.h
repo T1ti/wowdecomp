@@ -9,8 +9,8 @@ class SFileImpl;
 
 class QuestInfoRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ const char* m_infoName;
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ const char* m_InfoName_lang;
 
     QuestInfoRec();
     ~QuestInfoRec();
@@ -30,7 +30,7 @@ class QuestInfoRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

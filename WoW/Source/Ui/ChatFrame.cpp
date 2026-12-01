@@ -676,7 +676,7 @@ static void SendChatEvent(ChatChannel* channel, uint32_t language, const char* t
     LanguagesRec* languageRec = g_languagesDB.GetRecord(language);
 
     if (languageRec) {
-        languageName = languageRec->m_name;
+        languageName = languageRec->m_name_lang;
     }
 
     if (type == CHAT_MSG_WHISPER) {
@@ -774,8 +774,8 @@ int32_t StringToLanguage(const char* string, uint32_t* language) {
     for (int32_t i = 0; i < g_languagesDB.GetNumRecords(); i++) {
         LanguagesRec* rec = (i < 0 || i >= g_languagesDB.GetNumRecords()) ? nullptr : &g_languagesDB.m_records[i];
 
-        if (rec && !SStrCmpUTF8I(string, rec->m_name, STORM_MAX_STR)) {
-            *language = rec->m_id;
+        if (rec && !SStrCmpUTF8I(string, rec->m_name_lang, STORM_MAX_STR)) {
+            *language = rec->m_ID;
             return 1;
         }
     }
@@ -1431,7 +1431,7 @@ emoteDone:
 
             if (language && player && language != player->GetDefaultLanguage()) {
                 char languageName[256];
-                SStrPrintf(languageName, sizeof(languageName), "[%s] ", g_languagesDB.GetRecord(language)->m_name);
+                SStrPrintf(languageName, sizeof(languageName), "[%s] ", g_languagesDB.GetRecord(language)->m_name_lang);
                 SStrPack(header, languageName, sizeof(header));
             }
 
@@ -2426,7 +2426,7 @@ int32_t CGChat::OnInstanceReset(void* param, NETMESSAGE msgId, uint32_t time, CD
     MapRec* map = g_mapDB.GetRecord(mapId);
 
     if (map) {
-        SStrCopy(mapName, map->m_mapName, sizeof(mapName));
+        SStrCopy(mapName, map->m_MapName_lang, sizeof(mapName));
     } else {
         SStrPrintf(mapName, sizeof(mapName), "%d", mapId);
     }
@@ -2450,7 +2450,7 @@ int32_t CGChat::OnInstanceResetFailed(void* param, NETMESSAGE msgId, uint32_t ti
     MapRec* map = g_mapDB.GetRecord(mapId);
 
     if (map) {
-        SStrCopy(mapName, map->m_mapName, sizeof(mapName));
+        SStrCopy(mapName, map->m_MapName_lang, sizeof(mapName));
     } else {
         SStrPrintf(mapName, sizeof(mapName), "%d", mapId);
     }
@@ -3279,39 +3279,39 @@ void CGChat::AddTextEmoteMessage(const WOWGUID& guid, uint32_t emote, const char
     uint32_t gender = sender->m_sex != UNITSEX_FEMALE ? 0 : EMOTES_TEXT_SLOT_FEMALE;
     EmotesTextDataRec* text = g_emotesTextDataDB.GetRecord(emoteText->m_emoteText[index | gender]);
 
-    if (!text || !*text->m_text) {
+    if (!text || !*text->m_text_lang) {
         text = g_emotesTextDataDB.GetRecord(emoteText->m_emoteText[index]);
     }
 
-    if (!text || !*text->m_text) {
+    if (!text || !*text->m_text_lang) {
         index = (index & ~(EMOTES_TEXT_SLOT_TARGET_IS_PLAYER | EMOTES_TEXT_SLOT_NO_TARGET)) | EMOTES_TEXT_SLOT_NO_TARGET;
         text = g_emotesTextDataDB.GetRecord(emoteText->m_emoteText[index | gender]);
     }
 
-    if (!text || !*text->m_text) {
+    if (!text || !*text->m_text_lang) {
         text = g_emotesTextDataDB.GetRecord(emoteText->m_emoteText[index]);
     }
 
-    if (text && *text->m_text) {
+    if (text && *text->m_text_lang) {
         char buffer[256];
 
         if (hasSender) {
             if (hasTarget) {
-                SStrPrintf(buffer, sizeof(buffer), text->m_text, sender->m_name, target);
+                SStrPrintf(buffer, sizeof(buffer), text->m_text_lang, sender->m_name, target);
             } else {
-                SStrPrintf(buffer, sizeof(buffer), text->m_text, sender->m_name);
+                SStrPrintf(buffer, sizeof(buffer), text->m_text_lang, sender->m_name);
             }
         } else if (hasTarget) {
-            SStrPrintf(buffer, sizeof(buffer), text->m_text, target);
+            SStrPrintf(buffer, sizeof(buffer), text->m_text_lang, target);
         } else {
-            SStrPrintf(buffer, sizeof(buffer), text->m_text);
+            SStrPrintf(buffer, sizeof(buffer), text->m_text_lang);
         }
 
         const char* languageName = "";
         LanguagesRec* language = g_languagesDB.GetRecord(0);
 
         if (language) {
-            languageName = language->m_name;
+            languageName = language->m_name_lang;
         }
 
         char guidString[20] = {};
@@ -4075,7 +4075,7 @@ void CGChat::LogReactionChanged(int32_t faction, UNIT_REACTION reaction) {
     SStrPrintf(token, sizeof(token), "FACTION_STANDING_LABEL%d", reaction + 1);
     const char* label = player->GetFrameScriptText(token, -1);
     char text[3000];
-    SStrPrintf(text, sizeof(text), FrameScript_GetText("FACTION_STANDING_CHANGED", -1, GENDER_NOT_APPLICABLE), label, rec->m_name);
+    SStrPrintf(text, sizeof(text), FrameScript_GetText("FACTION_STANDING_CHANGED", -1, GENDER_NOT_APPLICABLE), label, rec->m_name_lang);
     CGChat::AddChatMessage(text, CHAT_MSG_SYSTEM, nullptr, 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
 }
 
@@ -4091,7 +4091,7 @@ void CGChat::LogFactionChanged(int32_t faction, int32_t delta, int32_t generic, 
     char text[3000];
 
     if (generic) {
-        SStrPrintf(text, sizeof(text), FrameScript_GetText(delta > 0 ? "FACTION_STANDING_INCREASED_GENERIC" : "FACTION_STANDING_DECREASED_GENERIC", -1, GENDER_NOT_APPLICABLE), rec->m_name);
+        SStrPrintf(text, sizeof(text), FrameScript_GetText(delta > 0 ? "FACTION_STANDING_INCREASED_GENERIC" : "FACTION_STANDING_DECREASED_GENERIC", -1, GENDER_NOT_APPLICABLE), rec->m_name_lang);
         CGChat::AddChatMessage(text, CHAT_MSG_COMBAT_FACTION_CHANGE, nullptr, 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
         return;
     }
@@ -4106,9 +4106,9 @@ void CGChat::LogFactionChanged(int32_t faction, int32_t delta, int32_t generic, 
         token = "FACTION_STANDING_INCREASED";
     }
 
-    SStrPrintf(text, sizeof(text), FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE), rec->m_name, abs(delta), bonus);
+    SStrPrintf(text, sizeof(text), FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE), rec->m_name_lang, abs(delta), bonus);
     CGChat::AddChatMessage(text, CHAT_MSG_COMBAT_FACTION_CHANGE, nullptr, 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
-    SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_FACTION, rec->m_name, delta);
+    SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_FACTION, rec->m_name_lang, delta);
 }
 
 // VERIFY: 5920534b auto
@@ -5767,9 +5767,9 @@ void CGRaidInfo::GetMapNameWithDifficulty(char* buffer, uint32_t size, int32_t m
 
     if (entry && entry->m_difficultystring && *entry->m_difficultystring) {
         const char* difficultyName = FrameScript_GetText(entry->m_difficultystring, -1, GENDER_NOT_APPLICABLE);
-        SStrPrintf(buffer, size, FrameScript_GetText("DUNGEON_NAME_WITH_DIFFICULTY", -1, GENDER_NOT_APPLICABLE), map->m_mapName, difficultyName);
+        SStrPrintf(buffer, size, FrameScript_GetText("DUNGEON_NAME_WITH_DIFFICULTY", -1, GENDER_NOT_APPLICABLE), map->m_MapName_lang, difficultyName);
     } else {
-        SStrCopy(buffer, map->m_mapName, size);
+        SStrCopy(buffer, map->m_MapName_lang, size);
     }
 }
 
@@ -6271,10 +6271,10 @@ void CGChat::LogOpenLock(const WOWGUID& guid, const SpellRec* spell, const ItemS
     char text[3000];
 
     if (guid == ClntObjMgrGetActivePlayer()) {
-        SStrPrintf(text, sizeof(text), FrameScript_GetText("OPEN_LOCK_SELF", -1, GENDER_NOT_APPLICABLE), spell->m_name, stats->m_name[0]);
+        SStrPrintf(text, sizeof(text), FrameScript_GetText("OPEN_LOCK_SELF", -1, GENDER_NOT_APPLICABLE), spell->m_name_lang, stats->m_name[0]);
     } else {
         const char* name = GetObjectNameFromGuid(guid);
-        SStrPrintf(text, sizeof(text), FrameScript_GetText("OPEN_LOCK_OTHER", -1, GENDER_NOT_APPLICABLE), name, spell->m_name, stats->m_name[0]);
+        SStrPrintf(text, sizeof(text), FrameScript_GetText("OPEN_LOCK_OTHER", -1, GENDER_NOT_APPLICABLE), name, spell->m_name_lang, stats->m_name[0]);
     }
 
     CGChat::AddChatMessage(text, CHAT_MSG_OPENING, nullptr, 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
@@ -6290,10 +6290,10 @@ void CGChat::LogOpenLock(const WOWGUID& guid, const SpellRec* spell, const GameO
     char text[3000];
 
     if (guid == ClntObjMgrGetActivePlayer()) {
-        SStrPrintf(text, sizeof(text), FrameScript_GetText("OPEN_LOCK_SELF", -1, GENDER_NOT_APPLICABLE), spell->m_name, stats->m_name[0]);
+        SStrPrintf(text, sizeof(text), FrameScript_GetText("OPEN_LOCK_SELF", -1, GENDER_NOT_APPLICABLE), spell->m_name_lang, stats->m_name[0]);
     } else {
         const char* name = GetObjectNameFromGuid(guid);
-        SStrPrintf(text, sizeof(text), FrameScript_GetText("OPEN_LOCK_OTHER", -1, GENDER_NOT_APPLICABLE), name, spell->m_name, stats->m_name[0]);
+        SStrPrintf(text, sizeof(text), FrameScript_GetText("OPEN_LOCK_OTHER", -1, GENDER_NOT_APPLICABLE), name, spell->m_name_lang, stats->m_name[0]);
     }
 
     CGChat::AddChatMessage(text, CHAT_MSG_OPENING, nullptr, 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
@@ -6332,7 +6332,7 @@ void ComplainChat(const char* name, const char* text, uint32_t lineID) {
 void CombatLog::GetSpellLogLinkInfo(const WOWGUID& source, const WOWGUID& dest, int32_t spellId) {
     SpellRec spell;
 
-    if (!g_spellDB.GetRecord(spellId, &spell) || (spell.m_attributes & (SPELL_ATTR0::SPELL_ATTR0_DO_NOT_DISPLAY_SPELLBOOK_AURA_ICON_COMBAT_LOG | SPELL_ATTR0::SPELL_ATTR0_DO_NOT_LOG)) || !*spell.m_name) {
+    if (!g_spellDB.GetRecord(spellId, &spell) || (spell.m_attributes & (SPELL_ATTR0::SPELL_ATTR0_DO_NOT_DISPLAY_SPELLBOOK_AURA_ICON_COMBAT_LOG | SPELL_ATTR0::SPELL_ATTR0_DO_NOT_LOG)) || !*spell.m_name_lang) {
         return;
     }
 
@@ -6651,7 +6651,7 @@ static int32_t Script_GetDefaultLanguage(lua_State* L) {
         return 0;
     }
 
-    lua_pushstring(L, rec->m_name);
+    lua_pushstring(L, rec->m_name_lang);
     return 1;
 }
 
@@ -6969,7 +6969,7 @@ static int32_t Script_GetNumLanguages(lua_State* L) {
         const LanguagesRec* rec = (i >= 0 && i < g_languagesDB.GetNumRecords()) ? &g_languagesDB.m_records[i] : nullptr;
         uint32_t skill;
 
-        if (rec && player->GetLanguageSkill(rec->m_id, skill)) {
+        if (rec && player->GetLanguageSkill(rec->m_ID, skill)) {
             count++;
         }
     }
@@ -7000,8 +7000,8 @@ static int32_t Script_GetLanguageByIndex(lua_State* L) {
         const LanguagesRec* rec = (i >= 0 && i < g_languagesDB.GetNumRecords()) ? &g_languagesDB.m_records[i] : nullptr;
         uint32_t skill;
 
-        if (rec && player->GetLanguageSkill(rec->m_id, skill) && ++found == wanted) {
-            lua_pushstring(L, rec->m_name);
+        if (rec && player->GetLanguageSkill(rec->m_ID, skill) && ++found == wanted) {
+            lua_pushstring(L, rec->m_name_lang);
             return 1;
         }
     }
@@ -8141,7 +8141,7 @@ static int32_t Script_GetSavedInstanceInfo(lua_State* L) {
     RaidInstanceInfo* info = &s_savedInstances.m_data[index];
     int32_t mapId = info->m_mapID;
     int32_t difficulty = info->m_difficulty;
-    lua_pushstring(L, map->m_mapName);
+    lua_pushstring(L, map->m_MapName_lang);
     lua_pushnumber(L, static_cast<uint32_t>(info->m_instanceID));
     lua_pushnumber(L, info->m_resetTime);
     lua_pushnumber(L, difficulty + 1);

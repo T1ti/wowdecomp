@@ -1534,7 +1534,7 @@ static int32_t Script_GetTalentInfo(lua_State* L) {
             SpellRec spell;
 
             if (g_spellDB.GetRecord(rank < 0 ? talent->m_spellRank[0] : talent->m_spellRank[rank], &spell)) {
-                lua_pushstring(L, spell.m_name);
+                lua_pushstring(L, spell.m_name_lang);
                 SpellIconRec* icon = g_spellIconDB.GetRecord(spell.m_spellIconID);
 
                 if (icon) {
@@ -1712,7 +1712,7 @@ static int32_t Script_GetTalentLink(lua_State* L) {
             SpellRec spell;
 
             if (g_spellDB.GetRecord(talent->m_spellRank[rank < 0 ? 0 : rank], &spell)) {
-                lua_pushstring(L, CGTooltip::GetTalentHyperlinkString(talent, spell.m_name, rank));
+                lua_pushstring(L, CGTooltip::GetTalentHyperlinkString(talent, spell.m_name_lang, rank));
                 return 1;
             }
         }

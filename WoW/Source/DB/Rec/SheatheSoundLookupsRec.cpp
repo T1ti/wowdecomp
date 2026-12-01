@@ -16,7 +16,7 @@ const char* SheatheSoundLookupsRec::GetFilename() {
 // VERIFY: f3af1a8b manual
 // OFFSET: 0x008B5B80
 bool SheatheSoundLookupsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_classID)
         | !SFileReadTyped(file, &this->m_subclassID)
         | !SFileReadTyped(file, &this->m_material)

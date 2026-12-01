@@ -12,14 +12,14 @@ constexpr int32_t NUM_CHAR_START_OUTFIT_ITEMS = 24;
 
 class CharStartOutfitRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int8_t m_raceID;
     /* 0005 */ int8_t m_classID;
     /* 0006 */ int8_t m_sexID;
     /* 0007 */ int8_t m_outfitID;
-    /* 0008 */ int32_t m_itemID [NUM_CHAR_START_OUTFIT_ITEMS];
-    /* 0068 */ int32_t m_displayItemID [NUM_CHAR_START_OUTFIT_ITEMS];
-    /* 00C8 */ int32_t m_inventoryType [NUM_CHAR_START_OUTFIT_ITEMS];
+    /* 0008 */ int32_t m_ItemID [NUM_CHAR_START_OUTFIT_ITEMS];
+    /* 0068 */ int32_t m_DisplayItemID [NUM_CHAR_START_OUTFIT_ITEMS];
+    /* 00C8 */ int32_t m_InventoryType [NUM_CHAR_START_OUTFIT_ITEMS];
 
     CharStartOutfitRec();
     ~CharStartOutfitRec();
@@ -39,7 +39,7 @@ class CharStartOutfitRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

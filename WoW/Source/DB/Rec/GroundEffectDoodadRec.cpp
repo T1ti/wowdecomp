@@ -16,7 +16,7 @@ const char* GroundEffectDoodadRec::GetFilename() {
 bool GroundEffectDoodadRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempdoodadpathIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &tempdoodadpathIndices[0])
         | !SFileReadTyped(file, &this->m_flags)) {
         return false;

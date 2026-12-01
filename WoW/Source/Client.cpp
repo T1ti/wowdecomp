@@ -1015,7 +1015,7 @@ static int32_t Packet_SMSG_NEW_WORLD(void* param, NETMESSAGE msgID, uint32_t tim
         return 0;
     }
 
-    s_directory = map->m_directory;
+    s_directory = map->m_Directory;
     EventSetTimer(0, LoadNewWorld, reinterpret_cast<void*>(1));
 
     return 1;
@@ -1049,7 +1049,7 @@ static int32_t Packet_SMSG_LOGIN_VERIFY_WORLD(void* param, NETMESSAGE msgId, uin
         return 0;
     }
 
-    s_directory = map->m_directory;
+    s_directory = map->m_Directory;
     LoadNewWorld(nullptr, nullptr);
 
     return 1;
@@ -1403,7 +1403,7 @@ void ClientInitializeGame(uint32_t mapId, C3Vector position) {
         SetClientInitialized(1);
     }
 
-    CWorld::LoadMap(map->m_directory, &position, mapId, 1);
+    CWorld::LoadMap(map->m_Directory, &position, mapId, 1);
     AsyncFileReadSetProgressCallback(nullptr, nullptr);
     World::SetLoadProgressCallback(nullptr, nullptr);
 
@@ -2032,7 +2032,7 @@ int32_t Packet_SMSG_TRANSFER_ABORTED(void* param, NETMESSAGE msgId, uint32_t tim
             case TRANSFER_ABORT_REASON::TRANSFER_ABORT_DIFFICULTY: {
                 uint8_t difficulty;
                 msg->Get(difficulty);
-                MapDifficultyRec* entry = GetMapDifficultyEntryByMapIdAndDifficulty(map->m_id, difficulty, nullptr);
+                MapDifficultyRec* entry = GetMapDifficultyEntryByMapIdAndDifficulty(map->m_ID, difficulty, nullptr);
 
                 if (!entry || !(text = entry->m_message) || !*text) {
                     char difficultyToken[64];
@@ -2066,7 +2066,7 @@ int32_t Packet_SMSG_TRANSFER_ABORTED(void* param, NETMESSAGE msgId, uint32_t tim
 
         if (text && *text) {
             char buffer[1024];
-            SStrPrintf(buffer, sizeof(buffer), text, map->m_mapName);
+            SStrPrintf(buffer, sizeof(buffer), text, map->m_MapName_lang);
             CGChat::AddChatMessage(buffer, CHAT_MSG_SYSTEM, nullptr, 0, nullptr, nullptr, nullptr, WOWGUID{ 0 }, 0, WOWGUID{ 0 }, 0, false, nullptr);
         }
     }
@@ -3192,7 +3192,7 @@ int32_t CCommand_WorldTeleport(const char* command, const char* arguments) {
         for (i = 0; i < g_worldSafeLocsDB.GetNumRecords(); i++) {
             loc = g_worldSafeLocsDB.GetRecordByIndex(i);
 
-            if (SStrStrI(loc->m_areaName, arguments)) {
+            if (SStrStrI(loc->m_AreaName_lang, arguments)) {
                 break;
             }
         }
@@ -3206,7 +3206,7 @@ int32_t CCommand_WorldTeleport(const char* command, const char* arguments) {
         position.x = loc->m_loc[0];
         position.y = loc->m_loc[1];
         position.z = loc->m_loc[2];
-        ConsolePrintf("Porting to %s", loc->m_areaName);
+        ConsolePrintf("Porting to %s", loc->m_AreaName_lang);
         facing = player->GetFacing();
     }
 

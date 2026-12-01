@@ -24,9 +24,9 @@ class CreatureModelDataRec {
         // UNKNOWN_800 = 0x800, // Unused by client.
     };
 
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ MODEL_FLAGS m_flags;
-    /* 0008 */ const char* m_modelName;
+    /* 0008 */ const char* m_ModelName;
     /* 000C */ int32_t m_sizeClass;
     /* 0010 */ float m_modelScale;
     /* 0014 */ int32_t m_bloodID;
@@ -71,7 +71,7 @@ class CreatureModelDataRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

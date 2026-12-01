@@ -479,11 +479,11 @@ void ProcessQuestRewardFactions(int32_t factionId, int32_t amount, int32_t upper
         float spill = amount * faction->m_parentFactionMod[1];
 
         if (spill != 0.0f) {
-            ProcessQuestRewardFactions(parent, static_cast<int32_t>(spill), faction->m_parentFactionCap[1], -1, faction->m_id, 0);
+            ProcessQuestRewardFactions(parent, static_cast<int32_t>(spill), faction->m_parentFactionCap[1], -1, faction->m_ID, 0);
         }
     }
 
-    TSGrowableArray<const FactionRec*>* children = CGReputationInfo::GetFactionChildren(faction->m_id);
+    TSGrowableArray<const FactionRec*>* children = CGReputationInfo::GetFactionChildren(faction->m_ID);
 
     if (!children) {
         return;
@@ -492,14 +492,14 @@ void ProcessQuestRewardFactions(int32_t factionId, int32_t amount, int32_t upper
     for (uint32_t i = children->m_count; i; i--) {
         const FactionRec* child = children->m_data[i - 1];
 
-        if (child->m_id == source) {
+        if (child->m_ID == source) {
             continue;
         }
 
         float spill = amount * child->m_parentFactionMod[0];
 
         if (spill != 0.0f) {
-            ProcessQuestRewardFactions(child->m_id, static_cast<int32_t>(spill), child->m_parentFactionCap[0], -1, faction->m_id, 0);
+            ProcessQuestRewardFactions(child->m_ID, static_cast<int32_t>(spill), child->m_parentFactionCap[0], -1, faction->m_ID, 0);
         }
     }
 }
@@ -538,7 +538,7 @@ void CGQuestInfo::ProcessQuestLogRewardFactions() {
             amount = 100 * reward->m_difficulty[index];
         }
 
-        ProcessQuestRewardFactions(faction->m_id, amount, -1, -1, 0, (CGQuestInfo::m_rewardFactionMask & s_rewardFactionMaskBits[i]) != 0);
+        ProcessQuestRewardFactions(faction->m_ID, amount, -1, -1, 0, (CGQuestInfo::m_rewardFactionMask & s_rewardFactionMaskBits[i]) != 0);
     }
 }
 
@@ -1465,7 +1465,7 @@ static int32_t Script_GetRewardSpell(lua_State* L) {
                 lua_pushnil(L);
             }
 
-            lua_pushstring(L, spell.m_name);
+            lua_pushstring(L, spell.m_name_lang);
 
             if (spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_IS_TRADESKILL) {
                 lua_pushnumber(L, 1.0);

@@ -16,7 +16,7 @@ const char* SpellIconRec::GetFilename() {
 bool SpellIconRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t temptextureFilenameIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &temptextureFilenameIndices[0])) {
         return false;
     }

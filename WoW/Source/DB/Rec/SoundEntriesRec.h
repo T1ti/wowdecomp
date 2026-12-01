@@ -36,17 +36,17 @@ enum SOUND_ENTRY_ID : int32_t {
 
 class SoundEntriesRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_soundType;
     /* 0008 */ const char* m_name;
     /* 000C */ const char* m_file [NUM_SOUND_ENTRY_FILES];
-    /* 0034 */ int32_t m_freq [NUM_SOUND_ENTRY_FILES];
-    /* 005C */ const char* m_directoryBase;
+    /* 0034 */ int32_t m_Freq [NUM_SOUND_ENTRY_FILES];
+    /* 005C */ const char* m_DirectoryBase;
     /* 0060 */ float m_volumeFloat;
     /* 0064 */ int32_t m_flags; // SOUND_ENTRY_FLAGS
     /* 0068 */ float m_minDistance;
     /* 006C */ float m_distanceCutoff;
-    /* 0070 */ int32_t m_eaxdef;
+    /* 0070 */ int32_t m_EAXDef;
     /* 0074 */ int32_t m_soundEntriesAdvancedID;
 
     SoundEntriesRec();
@@ -67,7 +67,7 @@ class SoundEntriesRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

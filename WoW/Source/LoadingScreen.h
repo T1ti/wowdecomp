@@ -89,9 +89,9 @@ void CLoadingScreenShipInfo<T>::Initialize(WowClientDB<T>* nodeDB, uint32_t path
     for (int32_t i = 0; i < nodeDB->GetNumRecords(); i++) {
         T* node = i >= 0 && i < nodeDB->GetNumRecords() ? &nodeDB->m_records[i] : nullptr;
 
-        if (!prev || prev->m_pathID != node->m_pathID) {
+        if (!prev || prev->m_PathID != node->m_PathID) {
             if (prev && startNodeID > 0) {
-                this->m_paths[prev->m_pathID].m_legs.New(this->m_legs.Count());
+                this->m_paths[prev->m_PathID].m_legs.New(this->m_legs.Count());
 
                 LOADINGSCREENTAXIPATHINFO* info = this->m_legs.New();
                 info->m_endNodeID = endNodeID;
@@ -102,15 +102,15 @@ void CLoadingScreenShipInfo<T>::Initialize(WowClientDB<T>* nodeDB, uint32_t path
         }
 
         if (node->m_flags & 1) {
-            this->m_paths[node->m_pathID].m_legs.New(this->m_legs.Count());
+            this->m_paths[node->m_PathID].m_legs.New(this->m_legs.Count());
 
             LOADINGSCREENTAXIPATHINFO* info = this->m_legs.New();
             info->m_startNodeID = startNodeID;
             info->m_endNodeID = endNodeID;
 
             startNodeID = 0;
-        } else if (prev && prev->m_pathID == node->m_pathID && prev->m_continentID != node->m_continentID) {
-            this->m_paths[prev->m_pathID].m_legs.New(this->m_legs.Count());
+        } else if (prev && prev->m_PathID == node->m_PathID && prev->m_ContinentID != node->m_ContinentID) {
+            this->m_paths[prev->m_PathID].m_legs.New(this->m_legs.Count());
 
             LOADINGSCREENTAXIPATHINFO* info = this->m_legs.New();
             info->m_endNodeID = endNodeID;
@@ -118,10 +118,10 @@ void CLoadingScreenShipInfo<T>::Initialize(WowClientDB<T>* nodeDB, uint32_t path
 
             startNodeID = 0;
         } else if (node->m_flags & 2) {
-            endNodeID = node->m_id;
+            endNodeID = node->m_ID;
 
             if (!startNodeID) {
-                startNodeID = node->m_id;
+                startNodeID = node->m_ID;
             }
         }
 
@@ -174,7 +174,7 @@ int32_t CLoadingScreenShipInfo<T>::FindLeg(WowClientDB<T>* nodeDB, uint32_t path
 
         T* node = nodeDB->GetRecord(startNodeID);
 
-        if (node && node->m_continentID == continentID) {
+        if (node && node->m_ContinentID == continentID) {
             return i;
         }
     }

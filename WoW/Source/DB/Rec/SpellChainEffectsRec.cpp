@@ -19,13 +19,13 @@ bool SpellChainEffectsRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t temptextureIndices[1];
     uint32_t tempcomboIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_AvgSegLen)
-        | !SFileReadTyped(file, &this->m_width)
-        | !SFileReadTyped(file, &this->m_noiseScale)
-        | !SFileReadTyped(file, &this->m_texCoordScale)
-        | !SFileReadTyped(file, &this->m_segDuration)
-        | !SFileReadTyped(file, &this->m_segDelay)
+        | !SFileReadTyped(file, &this->m_Width)
+        | !SFileReadTyped(file, &this->m_NoiseScale)
+        | !SFileReadTyped(file, &this->m_TexCoordScale)
+        | !SFileReadTyped(file, &this->m_SegDuration)
+        | !SFileReadTyped(file, &this->m_SegDelay)
         | !SFileReadTyped(file, &temptextureIndices[0])
         | !SFileReadTyped(file, &this->m_flags)
         | !SFileReadTyped(file, &this->m_jointCount)

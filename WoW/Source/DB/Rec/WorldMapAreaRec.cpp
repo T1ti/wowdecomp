@@ -18,7 +18,7 @@ const char* WorldMapAreaRec::GetFilename() {
 bool WorldMapAreaRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempareaNameIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_mapID)
         | !SFileReadTyped(file, &this->m_areaID)
         | !SFileReadTyped(file, &tempareaNameIndices[0])

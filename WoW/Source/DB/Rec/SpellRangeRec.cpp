@@ -22,7 +22,7 @@ bool SpellRangeRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempdisplayNameShort_langIndices[16];
     uint32_t tempdisplayNameShort_flag;
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_rangeMin)
         | !SFileReadTyped(file, &this->m_rangeMax)
         | !SFileReadTyped(file, &this->m_flags)
@@ -64,11 +64,11 @@ bool SpellRangeRec::Read(SFileImpl* file, const char* stringBuffer) {
     }
 
     if (stringBuffer) {
-        this->m_displayName = &stringBuffer[tempdisplayName_langIndices[s_locale]];
-        this->m_displayNameShort = &stringBuffer[tempdisplayNameShort_langIndices[s_locale]];
+        this->m_displayName_lang = &stringBuffer[tempdisplayName_langIndices[s_locale]];
+        this->m_displayNameShort_lang = &stringBuffer[tempdisplayNameShort_langIndices[s_locale]];
     } else {
-        this->m_displayName = "";
-        this->m_displayNameShort = "";
+        this->m_displayName_lang = "";
+        this->m_displayNameShort_lang = "";
     }
 
     return true;

@@ -103,7 +103,7 @@ class SpellRec {
         CHANNEL_MOVEMENT_OR_TURN_MASK = 0x00000018,
     };
 
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_category;
     /* 0008 */ int32_t m_dispelType;
     /* 000C */ int32_t m_mechanic;
@@ -181,9 +181,9 @@ class SpellRec {
     /* 0214 */ int32_t m_spellIconID;
     /* 0218 */ int32_t m_activeIconID;
     /* 021C */ int32_t m_spellPriority;
-    /* 0220 */ const char* m_name;
-    /* 0224 */ const char* m_nameSubtext;
-    /* 0228 */ const char* m_description;
+    /* 0220 */ const char* m_name_lang;
+    /* 0224 */ const char* m_nameSubtext_lang;
+    /* 0228 */ const char* m_description_lang;
     /* 022C */ const char* m_auraDescription;
     /* 0230 */ int32_t m_manaCostPct;
     /* 0234 */ int32_t m_startRecoveryCategory; // SPELL_RECOVERY_CATEGORY / SpellCategory.dbc ID.
@@ -239,7 +239,7 @@ class SpellRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

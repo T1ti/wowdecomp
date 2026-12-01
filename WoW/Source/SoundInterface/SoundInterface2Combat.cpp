@@ -45,8 +45,8 @@ void SI2::InitWeaponSwingCombatSounds() {
 
         WeaponSwingSounds2Rec* rec = (i < 0 || i >= g_weaponSwingSounds2DB.GetNumRecords()) ? nullptr : &g_weaponSwingSounds2DB.m_records[i];
 
-        if (rec && rec->m_swingType < NUM_WEAPONSWINGSOUNDTYPES && rec->m_crit < NUM_SWINGTYPES) {
-            s_swingSounds[rec->m_swingType][rec->m_crit != SWING_NORMAL] = rec->m_soundID;
+        if (rec && rec->m_SwingType < NUM_WEAPONSWINGSOUNDTYPES && rec->m_Crit < NUM_SWINGTYPES) {
+            s_swingSounds[rec->m_SwingType][rec->m_Crit != SWING_NORMAL] = rec->m_SoundID;
         }
     }
 }

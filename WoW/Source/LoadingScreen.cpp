@@ -1212,7 +1212,7 @@ static bool InitializeSpline(uint32_t path, int32_t leg) {
     end.y = endNode->m_loc[1];
     end.z = 0.0f;
 
-    if (!CGWorldMap::GetContinentPosition(start.x, start.y, startNode->m_continentID, &start.x, &start.y) || !CGWorldMap::GetContinentPosition(end.x, end.y, endNode->m_continentID, &end.x, &end.y)) {
+    if (!CGWorldMap::GetContinentPosition(start.x, start.y, startNode->m_ContinentID, &start.x, &start.y) || !CGWorldMap::GetContinentPosition(end.x, end.y, endNode->m_ContinentID, &end.x, &end.y)) {
         return false;
     }
 

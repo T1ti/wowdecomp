@@ -17,7 +17,7 @@ const char* ChrRacesRec::GetFilename() {
 // VERIFY: 6b0033d2 auto
 // OFFSET: 0x008AC3D0
 bool ChrRacesRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t tempclientPrefixIndices[1];
+    uint32_t tempClientPrefixIndices[1];
     uint32_t tempclientFileStringIndices[1];
     uint32_t tempname_langIndices[16];
     uint32_t tempname_flag;
@@ -28,17 +28,17 @@ bool ChrRacesRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempfacialHairCustomizationIndices[2];
     uint32_t temphairCustomizationIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_flags)
         | !SFileReadTyped(file, &this->m_factionID)
         | !SFileReadTyped(file, &this->m_explorationSoundID)
-        | !SFileReadTyped(file, &this->m_maleDisplayID)
-        | !SFileReadTyped(file, &this->m_femaleDisplayID)
-        | !SFileReadTyped(file, &tempclientPrefixIndices[0])
-        | !SFileReadTyped(file, &this->m_baseLanguage)
+        | !SFileReadTyped(file, &this->m_MaleDisplayId)
+        | !SFileReadTyped(file, &this->m_FemaleDisplayId)
+        | !SFileReadTyped(file, &tempClientPrefixIndices[0])
+        | !SFileReadTyped(file, &this->m_BaseLanguage)
         | !SFileReadTyped(file, &this->m_creatureType)
-        | !SFileReadTyped(file, &this->m_resSicknessSpellID)
-        | !SFileReadTyped(file, &this->m_splashSoundID)
+        | !SFileReadTyped(file, &this->m_ResSicknessSpellID)
+        | !SFileReadTyped(file, &this->m_SplashSoundID)
         | !SFileReadTyped(file, &tempclientFileStringIndices[0])
         | !SFileReadTyped(file, &this->m_cinematicSequenceID)
         | !SFileReadTyped(file, &this->m_alliance)
@@ -101,18 +101,18 @@ bool ChrRacesRec::Read(SFileImpl* file, const char* stringBuffer) {
     }
 
     if (stringBuffer) {
-        this->m_clientPrefix = &stringBuffer[tempclientPrefixIndices[0]];
+        this->m_ClientPrefix = &stringBuffer[tempClientPrefixIndices[0]];
         this->m_clientFileString = &stringBuffer[tempclientFileStringIndices[0]];
-        this->m_name = &stringBuffer[tempname_langIndices[s_locale]];
+        this->m_name_lang = &stringBuffer[tempname_langIndices[s_locale]];
         this->m_nameFemale = &stringBuffer[tempnameFemale_langIndices[s_locale]];
         this->m_nameMale = &stringBuffer[tempnameMale_langIndices[s_locale]];
         this->m_facialHairCustomization[0] = &stringBuffer[tempfacialHairCustomizationIndices[0]];
         this->m_facialHairCustomization[1] = &stringBuffer[tempfacialHairCustomizationIndices[1]];
         this->m_hairCustomization = &stringBuffer[temphairCustomizationIndices[0]];
     } else {
-        this->m_clientPrefix = "";
+        this->m_ClientPrefix = "";
         this->m_clientFileString = "";
-        this->m_name = "";
+        this->m_name_lang = "";
         this->m_nameFemale = "";
         this->m_nameMale = "";
         this->m_facialHairCustomization[0] = "";

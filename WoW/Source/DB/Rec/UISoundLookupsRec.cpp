@@ -14,18 +14,18 @@ const char* UISoundLookupsRec::GetFilename() {
 }
 
 bool UISoundLookupsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t tempsoundNameIndices[1];
+    uint32_t tempSoundNameIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_soundID)
-        | !SFileReadTyped(file, &tempsoundNameIndices[0])) {
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_SoundID)
+        | !SFileReadTyped(file, &tempSoundNameIndices[0])) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_soundName = &stringBuffer[tempsoundNameIndices[0]];
+        this->m_SoundName = &stringBuffer[tempSoundNameIndices[0]];
     } else {
-        this->m_soundName = "";
+        this->m_SoundName = "";
     }
 
     return true;

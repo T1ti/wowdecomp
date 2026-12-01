@@ -1017,7 +1017,7 @@ void Script_SendUnitSpellSignal(const WOWGUID& guid, uint8_t castCount, const Sp
     char** tokens = Script_GetTokenIDsFromGUID(guid, &count);
 
     for (int32_t i = 0; i < count; i++) {
-        FrameScript_SignalEvent(signal, "%s%s%s%d", tokens[i], spell->m_name, spell->m_nameSubtext, castCount);
+        FrameScript_SignalEvent(signal, "%s%s%s%d", tokens[i], spell->m_name_lang, spell->m_nameSubtext_lang, castCount);
     }
 }
 
@@ -1117,8 +1117,8 @@ int32_t PushUnitAura(lua_State* L, ScriptAuraInfo* info) {
             }
 
             SpellIconRec* icon = g_spellIconDB.GetRecord(spell.m_spellIconID);
-            lua_pushstring(L, spell.m_name);
-            lua_pushstring(L, spell.m_nameSubtext);
+            lua_pushstring(L, spell.m_name_lang);
+            lua_pushstring(L, spell.m_nameSubtext_lang);
             lua_pushstring(L, icon ? icon->m_textureFilename : nullptr);
             lua_pushnumber(L, aura->m_stackCount);
             lua_pushstring(L, debuffType);
@@ -1145,7 +1145,7 @@ int32_t PushUnitAura(lua_State* L, ScriptAuraInfo* info) {
                 lua_pushnil(L);
             }
 
-            lua_pushnumber(L, spell.m_id);
+            lua_pushnumber(L, spell.m_ID);
             return 11;
         }
     }
@@ -1196,7 +1196,7 @@ int32_t PushUnitAura(lua_State* L, ScriptAuraInfo* info) {
             continue;
         }
 
-        if ((info->m_index >= 0 && info->m_index == found) || (info->m_name && !SStrCmpUTF8I(info->m_name, spell.m_name, STORM_MAX_STR) && (!info->m_rank || !SStrCmpUTF8I(info->m_rank, spell.m_nameSubtext, STORM_MAX_STR)))) {
+        if ((info->m_index >= 0 && info->m_index == found) || (info->m_name && !SStrCmpUTF8I(info->m_name, spell.m_name_lang, STORM_MAX_STR) && (!info->m_rank || !SStrCmpUTF8I(info->m_rank, spell.m_nameSubtext_lang, STORM_MAX_STR)))) {
             const char* debuffType = nullptr;
 
             if (spell.m_dispelType) {
@@ -1208,8 +1208,8 @@ int32_t PushUnitAura(lua_State* L, ScriptAuraInfo* info) {
             }
 
             SpellIconRec* icon = g_spellIconDB.GetRecord(spell.m_spellIconID);
-            lua_pushstring(L, spell.m_name);
-            lua_pushstring(L, spell.m_nameSubtext);
+            lua_pushstring(L, spell.m_name_lang);
+            lua_pushstring(L, spell.m_nameSubtext_lang);
             lua_pushstring(L, icon ? icon->m_textureFilename : nullptr);
             lua_pushnumber(L, 1.0);
             lua_pushstring(L, debuffType);
@@ -1224,7 +1224,7 @@ int32_t PushUnitAura(lua_State* L, ScriptAuraInfo* info) {
                 lua_pushnil(L);
             }
 
-            lua_pushnumber(L, spell.m_id);
+            lua_pushnumber(L, spell.m_ID);
             return 11;
         }
 
@@ -2279,9 +2279,9 @@ static int32_t Script_UnitFactionGroup(lua_State* L) {
         for (int32_t i = 0; i < g_factionGroupDB.GetNumRecords(); i++) {
             FactionGroupRec* group = i >= 0 && i < g_factionGroupDB.GetNumRecords() ? &g_factionGroupDB.m_records[i] : nullptr;
 
-            if (((1 << group->m_maskID) & faction->m_factionGroup) && *group->m_name) {
+            if (((1 << group->m_maskID) & faction->m_factionGroup) && *group->m_name_lang) {
                 lua_pushstring(L, group->m_internalName);
-                lua_pushstring(L, group->m_name);
+                lua_pushstring(L, group->m_name_lang);
                 return 2;
             }
         }
@@ -2875,7 +2875,7 @@ static int32_t Script_UnitCreatureType(lua_State* L) {
     CreatureTypeRec* rec;
 
     if (unit && (type = unit->GetCreatureType()) && (rec = g_creatureTypeDB.GetRecord(type))) {
-        lua_pushstring(L, rec->m_name);
+        lua_pushstring(L, rec->m_name_lang);
     } else {
         lua_pushnil(L);
     }
@@ -3627,9 +3627,9 @@ static int32_t Script_UnitCastingInfo(lua_State* L) {
         return 0;
     }
 
-    const char* name = spell.m_name;
-    const char* rank = spell.m_nameSubtext;
-    const char* displayName = spell.m_attributesExC & SPELL_ATTR3::SPELL_ATTR3_NO_CASTING_BAR_TEXT ? "" : spell.m_name;
+    const char* name = spell.m_name_lang;
+    const char* rank = spell.m_nameSubtext_lang;
+    const char* displayName = spell.m_attributesExC & SPELL_ATTR3::SPELL_ATTR3_NO_CASTING_BAR_TEXT ? "" : spell.m_name_lang;
     CGGameObject_C* gameObject = static_cast<CGGameObject_C*>(ClntObjMgrObjectPtr(unit->m_castingObject, TYPE_OBJECT, __FILE__, __LINE__));
 
     if (gameObject && (gameObject->m_obj->m_type & TYPE_GAMEOBJECT)) {
@@ -3643,8 +3643,8 @@ static int32_t Script_UnitCastingInfo(lua_State* L) {
                 }
 
                 for (uint32_t j = 0; j < NUM_LOCK_KEYS; j++) {
-                    if (lock->m_type[j] == LOCK_KEY_SKILL && spell.m_effectMiscValue[i] == lock->m_index[j]) {
-                        LOCK_ACTION action = lock->m_action[j];
+                    if (lock->m_type[j] == LOCK_KEY_SKILL && spell.m_effectMiscValue[i] == lock->m_Index[j]) {
+                        LOCK_ACTION action = lock->m_Action[j];
 
                         if (action >= 0) {
                             if (action <= LOCK_ACTION_UNLOCK) {
@@ -4043,8 +4043,8 @@ static int32_t Script_UnitChannelInfo(lua_State* L) {
         return 0;
     }
 
-    const char* name = spell.m_name;
-    const char* rank = spell.m_nameSubtext;
+    const char* name = spell.m_name_lang;
+    const char* rank = spell.m_nameSubtext_lang;
     const char* displayName;
 
     if (SStrCmpI(lua_tolstring(L, 1, nullptr), "player", STORM_MAX_STR) || (spell.m_attributesEx & SPELL_ATTR1::SPELL_ATTR1_NAME_IN_CHANNEL_BAR)) {
@@ -4920,7 +4920,7 @@ static int32_t Script_UnitClassBase(lua_State* L) {
     }
 
     if (rec) {
-        lua_pushstring(L, rec->m_name);
+        lua_pushstring(L, rec->m_name_lang);
         lua_pushstring(L, rec->m_filename);
         return 2;
     }
@@ -5026,7 +5026,7 @@ static int32_t Script_GetResSicknessDuration(lua_State* L) {
         level = player->m_unit->unitFieldLevel;
 
         if (race) {
-            spellId = race->m_resSicknessSpellID;
+            spellId = race->m_ResSicknessSpellID;
         }
     }
 

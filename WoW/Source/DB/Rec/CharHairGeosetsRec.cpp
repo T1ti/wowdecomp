@@ -16,12 +16,12 @@ const char* CharHairGeosetsRec::GetFilename() {
 // VERIFY: ced97cbd manual
 // OFFSET: 0x008B5200
 bool CharHairGeosetsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_raceID)
         | !SFileReadTyped(file, &this->m_sexID)
-        | !SFileReadTyped(file, &this->m_variationID)
-        | !SFileReadTyped(file, &this->m_geosetID)
-        | !SFileReadTyped(file, &this->m_showscalp)) {
+        | !SFileReadTyped(file, &this->m_VariationID)
+        | !SFileReadTyped(file, &this->m_GeosetID)
+        | !SFileReadTyped(file, &this->m_Showscalp)) {
         return false;
     }
 

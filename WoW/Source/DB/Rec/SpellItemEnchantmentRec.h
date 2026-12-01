@@ -35,13 +35,13 @@ enum ITEM_ENCHANTMENT_FLAGS : int32_t {
 
 class SpellItemEnchantmentRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_charges;
     /* 0008 */ ITEM_ENCHANTMENT_EFFECT m_effect [NUM_SPELL_ITEM_ENCHANTMENT_EFFECTS];
     /* 0014 */ int32_t m_effectPointsMin [NUM_SPELL_ITEM_ENCHANTMENT_EFFECTS];
     /* 0020 */ int32_t m_effectPointsMax [NUM_SPELL_ITEM_ENCHANTMENT_EFFECTS];
     /* 002C */ int32_t m_effectArg [NUM_SPELL_ITEM_ENCHANTMENT_EFFECTS];
-    /* 0038 */ const char* m_name;
+    /* 0038 */ const char* m_name_lang;
     /* 003C */ int32_t m_itemVisual;
     /* 0040 */ ITEM_ENCHANTMENT_FLAGS m_flags;
     /* 0044 */ int32_t m_srcItemID;
@@ -68,7 +68,7 @@ class SpellItemEnchantmentRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

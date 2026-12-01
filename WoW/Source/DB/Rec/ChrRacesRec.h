@@ -16,21 +16,21 @@ class ChrRacesRec {
         HAS_BALD = 0x8, // HasBald
     };
 
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ RACE_FLAGS m_flags;
     /* 0008 */ int32_t m_factionID;
     /* 000C */ int32_t m_explorationSoundID;
-    /* 0010 */ int32_t m_maleDisplayID;
-    /* 0014 */ int32_t m_femaleDisplayID;
-    /* 0018 */ const char* m_clientPrefix;
-    /* 001C */ int32_t m_baseLanguage;
+    /* 0010 */ int32_t m_MaleDisplayId;
+    /* 0014 */ int32_t m_FemaleDisplayId;
+    /* 0018 */ const char* m_ClientPrefix;
+    /* 001C */ int32_t m_BaseLanguage;
     /* 0020 */ int32_t m_creatureType;
-    /* 0024 */ int32_t m_resSicknessSpellID;
-    /* 0028 */ int32_t m_splashSoundID;
+    /* 0024 */ int32_t m_ResSicknessSpellID;
+    /* 0028 */ int32_t m_SplashSoundID;
     /* 002C */ const char* m_clientFileString;
     /* 0030 */ int32_t m_cinematicSequenceID;
     /* 0034 */ int32_t m_alliance;
-    /* 0038 */ const char* m_name;
+    /* 0038 */ const char* m_name_lang;
     /* 003C */ const char* m_nameFemale;
     /* 0040 */ const char* m_nameMale;
     /* 0044 */ const char* m_facialHairCustomization [2];
@@ -55,7 +55,7 @@ class ChrRacesRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

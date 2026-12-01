@@ -16,8 +16,8 @@ const char* ItemVisualsRec::GetFilename() {
 // VERIFY: 8e950615 auto
 // OFFSET: 0x008B1950
 bool ItemVisualsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_slot)) {
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_Slot)) {
         return false;
     }
 

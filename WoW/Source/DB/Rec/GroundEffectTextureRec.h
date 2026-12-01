@@ -12,8 +12,8 @@ constexpr int32_t NUM_GROUND_EFFECT_DOODADS = 4;
 
 class GroundEffectTextureRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ int32_t m_doodadID [NUM_GROUND_EFFECT_DOODADS];
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ int32_t m_doodadId [NUM_GROUND_EFFECT_DOODADS];
     /* 0014 */ int32_t m_doodadWeight [NUM_GROUND_EFFECT_DOODADS];
     /* 0024 */ int32_t m_density;
     /* 0028 */ int32_t m_sound;
@@ -36,7 +36,7 @@ class GroundEffectTextureRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

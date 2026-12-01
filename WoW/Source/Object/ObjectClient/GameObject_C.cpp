@@ -2832,21 +2832,21 @@ bool CGGameObject_C::IsValidTargetForSpell(const WOWGUID& item, int32_t spellId)
         for (int32_t j = 0; j < NUM_LOCK_KEYS; j++) {
             switch (lock->m_type[j]) {
                 case LOCK_KEY_ITEM:
-                    if (!key || static_cast<int32_t>(key->m_obj->m_entryID) != lock->m_index[j]) {
+                    if (!key || static_cast<int32_t>(key->m_obj->m_entryID) != lock->m_Index[j]) {
                         continue;
                     }
 
                     break;
 
                 case LOCK_KEY_SKILL:
-                    if (spell.m_effectMiscValue[i] != lock->m_index[j]) {
+                    if (spell.m_effectMiscValue[i] != lock->m_Index[j]) {
                         continue;
                     }
 
                     break;
 
                 case LOCK_KEY_SPELL:
-                    if (spell.m_id != lock->m_index[j]) {
+                    if (spell.m_ID != lock->m_Index[j]) {
                         continue;
                     }
 
@@ -2856,7 +2856,7 @@ bool CGGameObject_C::IsValidTargetForSpell(const WOWGUID& item, int32_t spellId)
                     continue;
             }
 
-            if (this->IsValidOpenAction(lock->m_action[j])) {
+            if (this->IsValidOpenAction(lock->m_Action[j])) {
                 return true;
             }
         }
@@ -3412,7 +3412,7 @@ static void GameObject_C_PlayAnimatedSound(uint32_t displayId, int32_t index, co
         return;
     }
 
-    int32_t soundKitId = displayInfo->m_sound[index];
+    int32_t soundKitId = displayInfo->m_Sound[index];
     SE2SoundKitProperties properties;
 
     if (!SI2::IsSoundKitLooping(soundKitId)) {
@@ -3503,7 +3503,7 @@ void GameObject_C_ProcessAnimEvent(uint32_t eventId, uint32_t displayId, uint32_
 
             if (shakes) {
                 for (int32_t i = 0; i < 3; i++) {
-                    CGWorldFrame::GetActiveCamera()->AddShakeById(shakes->m_cameraShake[i], &position);
+                    CGWorldFrame::GetActiveCamera()->AddShakeById(shakes->m_CameraShake[i], &position);
                 }
             }
 
@@ -3701,7 +3701,7 @@ bool CGGameObject_C::IsLocked(int32_t* spellId, int32_t* skillValue, int32_t* re
         if (type == LOCK_KEY_SKILL) {
             locked = true;
 
-            if (!this->IsValidOpenAction(lock->m_action[i])) {
+            if (!this->IsValidOpenAction(lock->m_Action[i])) {
                 continue;
             }
 
@@ -3712,11 +3712,11 @@ bool CGGameObject_C::IsLocked(int32_t* spellId, int32_t* skillValue, int32_t* re
                 g_spellDB.GetRecord(spells[j], &spell);
 
                 for (uint32_t effect = 0; effect < NUM_SPELL_EFFECTS; effect++) {
-                    if (spell.m_effect[effect] != SPELL_EFFECT_OPEN_LOCK || spell.m_effectMiscValue[effect] != lock->m_index[i]) {
+                    if (spell.m_effect[effect] != SPELL_EFFECT_OPEN_LOCK || spell.m_effectMiscValue[effect] != lock->m_Index[i]) {
                         continue;
                     }
 
-                    int32_t required = lock->m_skill[i] ? lock->m_skill[i] : 5 * this->m_gameObject->m_level;
+                    int32_t required = lock->m_Skill[i] ? lock->m_Skill[i] : 5 * this->m_gameObject->m_level;
                     int32_t minPoints;
                     int32_t maxPoints;
                     Spell_C_GetMinMaxPoints(&spell, effect, &minPoints, &maxPoints, 0, 0, 0, 0);
@@ -3749,11 +3749,11 @@ bool CGGameObject_C::IsLocked(int32_t* spellId, int32_t* skillValue, int32_t* re
                     g_spellDB.GetRecord(castingSpellID, &targeting);
 
                     for (uint32_t effect = 0; effect < NUM_SPELL_EFFECTS; effect++) {
-                        if (targeting.m_effect[effect] != SPELL_EFFECT_OPEN_LOCK || targeting.m_effectMiscValue[effect] != lock->m_index[i]) {
+                        if (targeting.m_effect[effect] != SPELL_EFFECT_OPEN_LOCK || targeting.m_effectMiscValue[effect] != lock->m_Index[i]) {
                             continue;
                         }
 
-                        int32_t required = lock->m_skill[i] ? lock->m_skill[i] : 5 * this->m_gameObject->m_level;
+                        int32_t required = lock->m_Skill[i] ? lock->m_Skill[i] : 5 * this->m_gameObject->m_level;
                         int32_t minPoints;
                         int32_t maxPoints;
                         Spell_C_GetMinMaxPoints(&targeting, effect, &minPoints, &maxPoints, 0, 0, 0, 0);
@@ -3783,17 +3783,17 @@ bool CGGameObject_C::IsLocked(int32_t* spellId, int32_t* skillValue, int32_t* re
         } else if (type == LOCK_KEY_SPELL) {
             locked = true;
 
-            if (!this->IsValidOpenAction(lock->m_action[i])) {
+            if (!this->IsValidOpenAction(lock->m_Action[i])) {
                 continue;
             }
 
             SpellRec spell;
-            g_spellDB.GetRecord(lock->m_index[i], &spell);
+            g_spellDB.GetRecord(lock->m_Index[i], &spell);
 
             for (uint32_t effect = 0; effect < NUM_SPELL_EFFECTS; effect++) {
                 if (spell.m_effect[effect] == SPELL_EFFECT_OPEN_LOCK) {
                     if (spellId) {
-                        *spellId = spell.m_id;
+                        *spellId = spell.m_ID;
                     }
 
                     if (entry) {
@@ -3806,11 +3806,11 @@ bool CGGameObject_C::IsLocked(int32_t* spellId, int32_t* skillValue, int32_t* re
         } else if (type == LOCK_KEY_ITEM) {
             locked = true;
 
-            if (!this->IsValidOpenAction(lock->m_action[i])) {
+            if (!this->IsValidOpenAction(lock->m_Action[i])) {
                 continue;
             }
 
-            CGItem_C* item = player->m_bag.FindItemOfType(lock->m_index[i], BAG_SEARCH_NONE);
+            CGItem_C* item = player->m_bag.FindItemOfType(lock->m_Index[i], BAG_SEARCH_NONE);
 
             if (item) {
                 if (spellId) {
@@ -3919,12 +3919,12 @@ int32_t CGGameObject_C_TypeBase::CanChangeCursor() const {
     LockRec* lock = this->m_owner->GetLockRec();
 
     if (lock) {
-        LockTypeRec* lockType = g_lockTypeDB.GetRecord(lock->m_index[0]);
+        LockTypeRec* lockType = g_lockTypeDB.GetRecord(lock->m_Index[0]);
 
         if (lockType && lockType->m_cursorName && *lockType->m_cursorName) {
             char cursor[32];
 
-            if (lockType->m_id == 1 || canUse) {
+            if (lockType->m_ID == 1 || canUse) {
                 SStrCopy(cursor, lockType->m_cursorName, sizeof(cursor));
             } else {
                 SStrPrintf(cursor, sizeof(cursor), "Unable%s", lockType->m_cursorName);
@@ -4214,7 +4214,7 @@ bool CGGameObject_C_TypeBase::Use() {
         STORM_ASSERT(lock);
         CGGameObject_C* owner = this->m_owner;
 
-        if (!owner->IsValidOpenAction(lock->m_action[0])) {
+        if (!owner->IsValidOpenAction(lock->m_Action[0])) {
             if (owner->m_gameObject->m_typeID == TYPE_CHEST && !owner->m_displayState) {
                 CGGameUI::DisplayError(ERR_CHEST_IN_USE);
             }
@@ -4224,19 +4224,19 @@ bool CGGameObject_C_TypeBase::Use() {
 
         if (lock->m_type[0] != LOCK_KEY_ITEM) {
             if (lock->m_type[0] == LOCK_KEY_SKILL) {
-                LockTypeRec* lockType = g_lockTypeDB.GetRecord(lock->m_index[0]);
-                int32_t required = lock->m_skill[0] ? lock->m_skill[0] : 5 * owner->m_gameObject->m_level;
+                LockTypeRec* lockType = g_lockTypeDB.GetRecord(lock->m_Index[0]);
+                int32_t required = lock->m_Skill[0] ? lock->m_Skill[0] : 5 * owner->m_gameObject->m_level;
 
                 if (spellId) {
-                    CGGameUI::DisplayError(ERR_USE_LOCKED_WITH_SPELL_KNOWN_SI, lockType ? lockType->m_name : "UNKNOWN", required);
+                    CGGameUI::DisplayError(ERR_USE_LOCKED_WITH_SPELL_KNOWN_SI, lockType ? lockType->m_name_lang : "UNKNOWN", required);
                 } else {
-                    CGGameUI::DisplayError(ERR_USE_LOCKED_WITH_SPELL_S, lockType ? lockType->m_name : "UNKNOWN");
+                    CGGameUI::DisplayError(ERR_USE_LOCKED_WITH_SPELL_S, lockType ? lockType->m_name_lang : "UNKNOWN");
                 }
             } else if (lock->m_type[0] == LOCK_KEY_SPELL) {
                 SpellRec spell;
 
-                if (g_spellDB.GetRecord(lock->m_index[0], &spell)) {
-                    CGGameUI::DisplayError(ERR_USE_LOCKED_WITH_SPELL_S, spell.m_name);
+                if (g_spellDB.GetRecord(lock->m_Index[0], &spell)) {
+                    CGGameUI::DisplayError(ERR_USE_LOCKED_WITH_SPELL_S, spell.m_name_lang);
                 }
             } else {
                 CGGameUI::DisplayError(ERR_USE_CANT_OPEN);
@@ -4246,7 +4246,7 @@ bool CGGameObject_C_TypeBase::Use() {
         }
 
         WOWGUID guid = owner->m_obj->m_guid;
-        ItemStats_C* stats = g_itemDBCache.GetRecord(lock->m_index[0], guid, nullptr, nullptr, false);
+        ItemStats_C* stats = g_itemDBCache.GetRecord(lock->m_Index[0], guid, nullptr, nullptr, false);
 
         if (stats) {
             CGGameUI::DisplayError(ERR_USE_LOCKED_WITH_ITEM_S, stats->GetName(0));
@@ -5072,7 +5072,7 @@ static int32_t FindTransportAnimationIndex(int32_t transportId) {
         int32_t mid = (high + low) / 2;
         const TransportAnimationRec* first = (0 >= g_transportAnimationDB.GetNumRecords()) ? nullptr : &g_transportAnimationDB.m_records[0];
 
-        if (first[mid].m_transportID >= transportId) {
+        if (first[mid].m_TransportID >= transportId) {
             high = mid;
         } else {
             low = mid + 1;
@@ -5081,7 +5081,7 @@ static int32_t FindTransportAnimationIndex(int32_t transportId) {
 
     const TransportAnimationRec* first = (0 >= g_transportAnimationDB.GetNumRecords()) ? nullptr : &g_transportAnimationDB.m_records[0];
 
-    if (low < g_transportAnimationDB.GetNumRecords() && first[low].m_transportID == transportId) {
+    if (low < g_transportAnimationDB.GetNumRecords() && first[low].m_TransportID == transportId) {
         return low;
     }
 
@@ -5131,7 +5131,7 @@ CGGameObject_C_Type_Transport::CGGameObject_C_Type_Transport(CGGameObject_C* own
         for (int32_t i = index + 1; i < g_transportAnimationDB.GetNumRecords(); i++) {
             const TransportAnimationRec* rec = (i < 0 || i >= g_transportAnimationDB.GetNumRecords()) ? nullptr : &g_transportAnimationDB.m_records[i];
 
-            if (rec->m_transportID != owner->m_obj->m_entryID) {
+            if (rec->m_TransportID != owner->m_obj->m_entryID) {
                 break;
             }
 

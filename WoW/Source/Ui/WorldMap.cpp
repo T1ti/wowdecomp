@@ -142,7 +142,7 @@ void CGWorldMap::InitializeGame() {
 
         WorldMapContinentInfo* continent = &CGWorldMap::m_continents.m_data[continentIndex];
         continent->mapID = area->m_mapID;
-        continent->areaID = area->m_id;
+        continent->areaID = area->m_ID;
 
         uint32_t numZones = 0;
 
@@ -172,7 +172,7 @@ void CGWorldMap::InitializeGame() {
             }
 
             if (zone->m_areaID && mapID == area->m_mapID) {
-                continent->zones.m_data[zoneIndex++] = zone->m_id;
+                continent->zones.m_data[zoneIndex++] = zone->m_ID;
             }
         }
 
@@ -233,7 +233,7 @@ void CGWorldMap::InitializeGame() {
                         }
 
                         if (mapID == area->m_mapID && zone->m_areaID == areaID) {
-                            continent->m_zoneMap[y][x] = zone->m_id;
+                            continent->m_zoneMap[y][x] = zone->m_ID;
                             break;
                         }
                     }
@@ -296,8 +296,8 @@ void CGWorldMap::InitializeGame() {
                 }
             }
 
-            CGWorldMap::m_orphanZones.m_data[orphanIndex++] = zone->m_id;
-            DebugLog("Orphan Zone Found:  (%d) (%s)\n", zone->m_id, zone->m_areaName);
+            CGWorldMap::m_orphanZones.m_data[orphanIndex++] = zone->m_ID;
+            DebugLog("Orphan Zone Found:  (%d) (%s)\n", zone->m_ID, zone->m_areaName);
         }
     }
 
@@ -609,7 +609,7 @@ void CGWorldMap::SetMap(uint32_t continent, uint32_t zone, int32_t dungeonMap) {
         WorldMapAreaRec* area = g_worldMapAreaDB.GetRecord(CGWorldMap::GetZoneID(continent, zone));
 
         if (area && area->m_defaultDungeonFloor > 0) {
-            CGWorldMap::SetMap(-2, area->m_id, area->m_defaultDungeonFloor);
+            CGWorldMap::SetMap(-2, area->m_ID, area->m_defaultDungeonFloor);
             return;
         }
     } else {
@@ -649,7 +649,7 @@ void CGWorldMap::SetMap(uint32_t continent, uint32_t zone, int32_t dungeonMap) {
         }
 
         WorldMapLandmarkInfo& landmark = CGWorldMap::m_landmarks.m_data[CGWorldMap::m_numLandmarks++];
-        landmark.id = poi->m_id;
+        landmark.id = poi->m_ID;
         landmark.x = x;
         landmark.y = y;
         landmark.isGraveyard = 0;
@@ -764,7 +764,7 @@ void CGWorldMap::SetMapToCurrentZone(int32_t debug) {
 
             if (dungeonMap > 0) {
                 if (!debug) {
-                    CGWorldMap::SetMap(-2, area->m_id, dungeonMap);
+                    CGWorldMap::SetMap(-2, area->m_ID, dungeonMap);
                     return;
                 }
 
@@ -773,21 +773,21 @@ void CGWorldMap::SetMapToCurrentZone(int32_t debug) {
                 dungeonMap = dungeonMapID;
 
                 if (!debug) {
-                    CGWorldMap::SetMap(-2, area->m_id, dungeonMap);
+                    CGWorldMap::SetMap(-2, area->m_ID, dungeonMap);
                     return;
                 }
 
                 SStrPrintf(text, sizeof(text) - 1, "%s, using override dungeon map", text);
             } else {
                 if (!debug) {
-                    CGWorldMap::SetMap(-2, area->m_id, dungeonMap);
+                    CGWorldMap::SetMap(-2, area->m_ID, dungeonMap);
                     return;
                 }
 
                 SStrPrintf(text, sizeof(text) - 1, "%s, NO MAP FOUND (will use terrain)", text);
             }
 
-            SStrPrintf(text, sizeof(text) - 1, "%s, Dungeon Map Info:  WMOGroupID = %d  DMapID = %d  WorldMapAreaRecID = %d  MapID = %d", text, CGGameUI::m_wmoGroupID, dungeonMap, area->m_id, area->m_mapID);
+            SStrPrintf(text, sizeof(text) - 1, "%s, Dungeon Map Info:  WMOGroupID = %d  DMapID = %d  WorldMapAreaRecID = %d  MapID = %d", text, CGGameUI::m_wmoGroupID, dungeonMap, area->m_ID, area->m_mapID);
             CGChat::AddChatMessage(text, CHAT_MSG_SYSTEM, nullptr, 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
             ConsolePrintf("%s\n", text);
             return;
@@ -863,11 +863,11 @@ void CGWorldMap::SetMapToCurrentZone(int32_t debug) {
 
         if (dungeonMap >= 0) {
             if (!debug) {
-                CGWorldMap::SetMap(-2, area->m_id, dungeonMap);
+                CGWorldMap::SetMap(-2, area->m_ID, dungeonMap);
                 return;
             }
 
-            SStrPrintf(text, sizeof(text) - 1, "%s, Dungeon Map Info (continent):  WMOID = %d  DMapID = %d  DMapRec = %d  z = %5.2f", text, CGGameUI::m_wmoGroupID, dungeonMap, area->m_id, player->GetPosition().z);
+            SStrPrintf(text, sizeof(text) - 1, "%s, Dungeon Map Info (continent):  WMOID = %d  DMapID = %d  DMapRec = %d  z = %5.2f", text, CGGameUI::m_wmoGroupID, dungeonMap, area->m_ID, player->GetPosition().z);
             CGChat::AddChatMessage(text, CHAT_MSG_SYSTEM, nullptr, 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
             ConsolePrintf("%s\n", text);
             return;
@@ -1321,7 +1321,7 @@ void CGWorldMap::SetDungeonLevel(int32_t level) {
 
     if (!level) {
         CGWorldMap::m_currentDungeonMap = -1;
-        CGWorldMap::SetMap(-2, area->m_id, -1);
+        CGWorldMap::SetMap(-2, area->m_ID, -1);
         return;
     }
 
@@ -1590,7 +1590,7 @@ static int32_t Script_GetMapContinents(lua_State* L) {
 
     for (uint32_t i = 0; i < count; i++) {
         MapRec* map = i < CGWorldMap::m_continents.Count() ? g_mapDB.GetRecord(CGWorldMap::m_continents.m_data[i].mapID) : nullptr;
-        lua_pushstring(L, map ? map->m_mapName : nullptr);
+        lua_pushstring(L, map ? map->m_MapName_lang : nullptr);
     }
 
     return count;
@@ -1656,7 +1656,7 @@ static int32_t Script_GetCurrentMapZone(lua_State* L) {
                 for (uint32_t zone = 0; zone < numZones; zone++) {
                     int32_t zoneID = continent < CGWorldMap::m_continents.Count() && zone < CGWorldMap::m_continents.m_data[continent].zones.Count() ? CGWorldMap::m_continents.m_data[continent].zones.m_data[zone] : -1;
 
-                    if (zoneID == area->m_id) {
+                    if (zoneID == area->m_ID) {
                         lua_pushnumber(L, zone + 1);
                         return 1;
                     }
@@ -1871,7 +1871,7 @@ static int32_t Script_GetMapLandmarkInfo(lua_State* L) {
             WorldSafeLocsRec* location = g_worldSafeLocsDB.GetRecord(landmark->id);
 
             if (location) {
-                lua_pushstring(L, location->m_areaName);
+                lua_pushstring(L, location->m_AreaName_lang);
                 lua_pushnil(L);
                 lua_pushnumber(L, WORLDMAP_LANDMARK_TEXTURE_GRAVEYARD);
                 lua_pushnumber(L, landmark->x);
@@ -1883,7 +1883,7 @@ static int32_t Script_GetMapLandmarkInfo(lua_State* L) {
             const AreaPOIRec* poi = landmark->isGossip ? MinimapGetGossipPoi() : g_areaPOIDB.GetRecord(landmark->id);
 
             if (poi) {
-                lua_pushstring(L, poi->m_name);
+                lua_pushstring(L, poi->m_name_lang);
                 lua_pushstring(L, poi->m_description);
                 int32_t icon = 0;
 
@@ -2019,7 +2019,7 @@ static int32_t Script_UpdateMapHighlight(lua_State* L) {
         MapRec* map = g_mapDB.GetRecord(area->m_mapID);
 
         if (map) {
-            lua_pushstring(L, map->m_mapName);
+            lua_pushstring(L, map->m_MapName_lang);
         } else {
             lua_pushnil(L);
         }
@@ -2425,7 +2425,7 @@ static int32_t Script_ZoomOut(lua_State* L) {
         }
 
         for (uint32_t zone = 0; zone < entry.zones.Count(); zone++) {
-            if (entry.zones.m_data[zone] == parentArea->m_id) {
+            if (entry.zones.m_data[zone] == parentArea->m_ID) {
                 CGWorldMap::SetMap(continent, zone, -1);
                 return 0;
             }
@@ -2464,7 +2464,7 @@ static int32_t Script_SetMapByID(lua_State* L) {
         }
 
         if (area->m_defaultDungeonFloor > 0) {
-            CGWorldMap::SetMap(-2, area->m_id, area->m_defaultDungeonFloor);
+            CGWorldMap::SetMap(-2, area->m_ID, area->m_defaultDungeonFloor);
             lua_pushboolean(L, 1);
             return 1;
         }
@@ -2476,7 +2476,7 @@ static int32_t Script_SetMapByID(lua_State* L) {
         }
 
         for (uint32_t zone = 0; zone < entry.zones.Count(); zone++) {
-            if (entry.zones.m_data[zone] == area->m_id) {
+            if (entry.zones.m_data[zone] == area->m_ID) {
                 CGWorldMap::SetMap(continent, zone, -1);
                 lua_pushboolean(L, 1);
                 return 1;
@@ -2538,7 +2538,7 @@ static int32_t Script_ClickLandmark(lua_State* L) {
         WorldMapAreaRec* area = g_worldMapAreaDB.GetRecord(CGWorldMap::m_orphanZones.m_data[i]);
 
         if (area && area->m_mapID == dungeonMap->m_mapID) {
-            CGWorldMap::SetMap(-2, area->m_id, id);
+            CGWorldMap::SetMap(-2, area->m_ID, id);
             return 0;
         }
     }

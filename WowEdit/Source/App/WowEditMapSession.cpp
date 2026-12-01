@@ -21,18 +21,18 @@ WowEditMapInfo CWowEditMapSession::GetMapInfo(uint32_t index) {
     }
 
     const MapRec& map = g_mapDB.m_records[index];
-    return { map.m_id, map.m_mapName ? map.m_mapName : "", map.m_directory ? map.m_directory : "" };
+    return { map.m_ID, map.m_MapName_lang ? map.m_MapName_lang : "", map.m_Directory ? map.m_Directory : "" };
 }
 
 const MapRec* CWowEditMapSession::FindAvailableMap(int32_t mapId) {
     const MapRec* map = g_mapDB.GetRecord(mapId);
-    if (!map || !map->m_directory || !map->m_directory[0]) {
+    if (!map || !map->m_Directory || !map->m_Directory[0]) {
         ConsolePrintf("WowEdit: no map directory for map %d in Map.dbc", mapId);
         return nullptr;
     }
 
     char path[256];
-    int length = snprintf(path, sizeof(path), "World\\Maps\\%s\\%s.wdt", map->m_directory, map->m_directory);
+    int length = snprintf(path, sizeof(path), "World\\Maps\\%s\\%s.wdt", map->m_Directory, map->m_Directory);
     if (length < 0 || static_cast<size_t>(length) >= sizeof(path)) {
         ConsolePrintf("WowEdit: WDT path for map %d is too long", mapId);
         return nullptr;
@@ -49,7 +49,7 @@ const MapRec* CWowEditMapSession::FindAvailableMap(int32_t mapId) {
 }
 
 void CWowEditMapSession::Open(const MapRec& map, C3Vector& start, const WorldStreamingView& streaming) {
-    CWorld::LoadMap(map.m_directory, &start, map.m_id, 1, &streaming);
+    CWorld::LoadMap(map.m_Directory, &start, map.m_ID, 1, &streaming);
     this->m_map = &map;
 }
 

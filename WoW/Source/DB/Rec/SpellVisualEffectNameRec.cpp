@@ -19,7 +19,7 @@ bool SpellVisualEffectNameRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempnameIndices[1];
     uint32_t tempfileNameIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &tempnameIndices[0])
         | !SFileReadTyped(file, &tempfileNameIndices[0])
         | !SFileReadTyped(file, &this->m_areaEffectSize)

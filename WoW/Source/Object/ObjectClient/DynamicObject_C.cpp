@@ -282,7 +282,7 @@ void CGDynamicObject_C::HandleAnimEvent(uint32_t eventId, uint32_t data, const C
 
     if (eventId == M2_EVENT_ID::CameraShake_SHK && shakes) {
         for (uint32_t i = 0; i < 3; i++) {
-            CGWorldFrame::GetActiveCamera()->AddShakeById(shakes->m_cameraShake[i], position);
+            CGWorldFrame::GetActiveCamera()->AddShakeById(shakes->m_CameraShake[i], position);
         }
     }
 }
@@ -296,7 +296,7 @@ void CGDynamicObject_C::ModelLoaded(CM2Model* model) {
     g_spellDB.GetRecord(this->m_dynamicObject->m_spellID, &spell);
     SpellVisualEffectNameRec* effect = this->GetVisualEffectNameRec(&spell);
 
-    if (spell.m_id && (spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALWAYS_SHOW_GROUND_TEXTURE)) {
+    if (spell.m_ID && (spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALWAYS_SHOW_GROUND_TEXTURE)) {
         model->m_runtimeFlags |= M2_FLAGS::M2_FORCE_PROJECTED_TEXTURES;
     }
 

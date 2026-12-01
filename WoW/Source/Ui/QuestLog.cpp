@@ -745,7 +745,7 @@ static int32_t QSortQuestSortTypes(const void* a, const void* b) {
         QuestSortRec* sort = g_questSortDB.GetRecord(-sortA);
 
         if (sort) {
-            SStrCopy(nameA, sort->m_sortName, sizeof(nameA));
+            SStrCopy(nameA, sort->m_SortName_lang, sizeof(nameA));
         }
     }
 
@@ -759,7 +759,7 @@ static int32_t QSortQuestSortTypes(const void* a, const void* b) {
         QuestSortRec* sort = g_questSortDB.GetRecord(-sortB);
 
         if (sort) {
-            SStrCopy(nameB, sort->m_sortName, sizeof(nameB));
+            SStrCopy(nameB, sort->m_SortName_lang, sizeof(nameB));
         }
     }
 
@@ -789,7 +789,7 @@ const char* GetQuestTitle(int32_t index) {
         QuestSortRec* sort = g_questSortDB.GetRecord(-id);
 
         if (sort) {
-            return sort->m_sortName;
+            return sort->m_SortName_lang;
         }
     } else {
         return "Missing header! (quest designers)";
@@ -813,7 +813,7 @@ const char* GetQuestTag(int32_t index) {
         return nullptr;
     }
 
-    return info->m_infoName;
+    return info->m_InfoName_lang;
 }
 
 // VERIFY: 074af98c auto
@@ -1588,10 +1588,10 @@ int32_t CGQuestLog::GetQuestLeaderBoardByID(int32_t questId, QuestLogLeaderBoard
         if (showProgress) {
             SStrPrintf(buffer, sizeof(buffer), "FACTION_STANDING_LABEL%d", CGReputationInfo::GetFactionStandingReaction(quest->m_friendlyFactionId) + 1);
             SStrCopy(current, player->GetFrameScriptText(buffer, -1), sizeof(current));
-            SStrPrintf(buffer, sizeof(buffer), FrameScript_GetText("QUEST_FACTION_NEEDED", -1, GENDER_NOT_APPLICABLE), faction->m_name, current, needed);
+            SStrPrintf(buffer, sizeof(buffer), FrameScript_GetText("QUEST_FACTION_NEEDED", -1, GENDER_NOT_APPLICABLE), faction->m_name_lang, current, needed);
             params->m_complete = GetRepListRepValue(quest->m_friendlyFactionId) >= amount;
         } else {
-            SStrPrintf(buffer, sizeof(buffer), FrameScript_GetText("QUEST_FACTION_NEEDED_NOPROGRESS", -1, GENDER_NOT_APPLICABLE), faction->m_name, needed);
+            SStrPrintf(buffer, sizeof(buffer), FrameScript_GetText("QUEST_FACTION_NEEDED_NOPROGRESS", -1, GENDER_NOT_APPLICABLE), faction->m_name_lang, needed);
         }
 
         SStrCopy(text, buffer, STORM_MAX_STR);
@@ -2091,7 +2091,7 @@ int32_t CGQuestLog::UpdateAllQuestPOI() {
             if (dungeonMap) {
                 onMap = CGQuestLog::IsPOIVisibleOnDungeonMap(&blob.m_centerX, blob.m_mapId, blob.m_floor, dungeonMap->m_id);
             } else {
-                if (!area || ((blob.m_flags & QuestPOIBlob::F_WORLD_MAP_AREA_ONLY) && blob.m_worldMapAreaId != area->m_id)) {
+                if (!area || ((blob.m_flags & QuestPOIBlob::F_WORLD_MAP_AREA_ONLY) && blob.m_worldMapAreaId != area->m_ID)) {
                     continue;
                 }
 
@@ -2291,7 +2291,7 @@ void CGQuestLog::UpdatePOIIcons() {
             if (dungeonMap) {
                 visible = CGQuestLog::IsPOIVisibleOnDungeonMap(&blob->m_centerX, blob->m_mapId, blob->m_floor, dungeonMap->m_id);
             } else {
-                if (!area || ((blob->m_flags & QuestPOIBlob::F_WORLD_MAP_AREA_ONLY) && blob->m_worldMapAreaId != area->m_id)) {
+                if (!area || ((blob->m_flags & QuestPOIBlob::F_WORLD_MAP_AREA_ONLY) && blob->m_worldMapAreaId != area->m_ID)) {
                     continue;
                 }
 
@@ -2686,7 +2686,7 @@ int32_t CGQuestLog::GetQuestWorldMapAreaID(int32_t questId, int32_t* floor) {
                     continue;
                 }
 
-                if (current->m_id == blob->m_worldMapAreaId && currentFloor == blob->m_floor) {
+                if (current->m_ID == blob->m_worldMapAreaId && currentFloor == blob->m_floor) {
                     *floor = poi->m_blobs.m_data[i].m_floor;
                     return poi->m_blobs.m_data[i].m_worldMapAreaId;
                 }
@@ -2768,7 +2768,7 @@ int32_t CGQuestLog::GetQuestWorldMapAreaID(int32_t questId, int32_t* floor) {
         WorldMapAreaRec* map = g_worldMapAreaDB.GetRecordByIndex(j);
 
         if (map && map->m_areaID == areaId) {
-            return map->m_id;
+            return map->m_ID;
         }
     }
 
@@ -3758,7 +3758,7 @@ static int32_t Script_GetQuestLogRewardSpell(lua_State* L) {
         lua_pushnil(L);
     }
 
-    lua_pushstring(L, spell.m_name);
+    lua_pushstring(L, spell.m_name_lang);
 
     if (spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_IS_TRADESKILL) {
         lua_pushnumber(L, 1.0);

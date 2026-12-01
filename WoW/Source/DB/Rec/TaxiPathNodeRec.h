@@ -18,10 +18,10 @@ enum TAXI_PATH_NODE_FLAGS : int32_t {
 
 class TaxiPathNodeRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ int32_t m_pathID;
-    /* 0008 */ int32_t m_nodeIndex;
-    /* 000C */ int32_t m_continentID;
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ int32_t m_PathID;
+    /* 0008 */ int32_t m_NodeIndex;
+    /* 000C */ int32_t m_ContinentID;
     /* 0010 */ float m_loc [3];
     /* 001C */ int32_t m_flags; // TAXI_PATH_NODE_FLAGS
     /* 0020 */ int32_t m_delay;
@@ -46,7 +46,7 @@ class TaxiPathNodeRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

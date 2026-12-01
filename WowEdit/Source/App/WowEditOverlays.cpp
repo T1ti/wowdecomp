@@ -567,7 +567,7 @@ static void BuildTaxiPaths(int32_t mapId) {
     for (int32_t i = 0; i <= g_taxiPathNodeDB.GetNumRecords(); i++) {
         const TaxiPathNodeRec* node = i < g_taxiPathNodeDB.GetNumRecords() ? &g_taxiPathNodeDB.m_records[i] : nullptr;
 
-        if (!node || node->m_pathID != legPath || node->m_continentID != legMap || teleport) {
+        if (!node || node->m_PathID != legPath || node->m_ContinentID != legMap || teleport) {
             if (leg.m_count && legMap == mapId) {
                 SampleTaxiLeg(leg.m_data, leg.m_count);
             }
@@ -578,26 +578,26 @@ static void BuildTaxiPaths(int32_t mapId) {
                 break;
             }
 
-            legPath = node->m_pathID;
-            legMap = node->m_continentID;
+            legPath = node->m_PathID;
+            legMap = node->m_ContinentID;
         }
 
         *leg.New() = C3Vector(node->m_loc[0], node->m_loc[1], node->m_loc[2]);
         teleport = (node->m_flags & TAXI_PATH_NODE_FLAG_TELEPORT) != 0;
 
-        if (node->m_continentID == mapId) {
+        if (node->m_ContinentID == mapId) {
             *s_taxiNodes.New() = node;
         }
     }
 
     std::sort(s_taxiNodes.m_data, s_taxiNodes.m_data + s_taxiNodes.m_count, [](const TaxiPathNodeRec* a, const TaxiPathNodeRec* b) {
-        return a->m_pathID != b->m_pathID ? a->m_pathID < b->m_pathID : a->m_nodeIndex < b->m_nodeIndex;
+        return a->m_PathID != b->m_PathID ? a->m_PathID < b->m_PathID : a->m_NodeIndex < b->m_NodeIndex;
     });
 
     for (int32_t i = 0; i < g_taxiNodesDB.GetNumRecords(); i++) {
         const TaxiNodesRec* station = &g_taxiNodesDB.m_records[i];
 
-        if (station->m_continentID == mapId) {
+        if (station->m_ContinentID == mapId) {
             *s_taxiStations.New() = station;
         }
     }
@@ -691,9 +691,9 @@ static void DrawTaxiPaths(const C3Vector& camera, int32_t mapId) {
         const TaxiPathNodeRec* prev = i ? s_taxiNodes.m_data[i - 1] : nullptr;
         C3Vector direction(0.0f, 0.0f, 0.0f);
 
-        if (next && next->m_pathID == node->m_pathID && !(node->m_flags & TAXI_PATH_NODE_FLAG_TELEPORT)) {
+        if (next && next->m_PathID == node->m_PathID && !(node->m_flags & TAXI_PATH_NODE_FLAG_TELEPORT)) {
             direction = NodePosition(next) - position;
-        } else if (prev && prev->m_pathID == node->m_pathID && !(prev->m_flags & TAXI_PATH_NODE_FLAG_TELEPORT)) {
+        } else if (prev && prev->m_PathID == node->m_PathID && !(prev->m_flags & TAXI_PATH_NODE_FLAG_TELEPORT)) {
             direction = position - NodePosition(prev);
         }
 

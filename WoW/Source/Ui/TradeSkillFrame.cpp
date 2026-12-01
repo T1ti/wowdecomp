@@ -822,8 +822,8 @@ int32_t QSortSubClasses(const void* a, const void* b) {
     }
 
     if (recA && recB) {
-        const char* nameA = recA->m_verboseName && *recA->m_verboseName ? recA->m_verboseName : recA->m_displayName;
-        const char* nameB = recB->m_verboseName && *recB->m_verboseName ? recB->m_verboseName : recB->m_displayName;
+        const char* nameA = recA->m_verboseName_lang && *recA->m_verboseName_lang ? recA->m_verboseName_lang : recA->m_displayName_lang;
+        const char* nameB = recB->m_verboseName_lang && *recB->m_verboseName_lang ? recB->m_verboseName_lang : recB->m_displayName_lang;
 
         if (nameA && nameB) {
             return SStrSortUTF8I(nameA, nameB, STORM_MAX_STR);
@@ -949,7 +949,7 @@ int32_t QSortSkills(const void* a, const void* b) {
         return infoA->itemLevel < infoB->itemLevel ? 1 : -1;
     }
 
-    return SStrSortUTF8I(spellA.m_name, spellB.m_name, STORM_MAX_STR);
+    return SStrSortUTF8I(spellA.m_name_lang, spellB.m_name_lang, STORM_MAX_STR);
 }
 
 // VERIFY: 414f239b manual
@@ -977,11 +977,11 @@ bool CGTradeSkillInfo::GetTradeSkillListLink(int32_t spellId, char* buffer, uint
     const SkillLineAbilityRec* ability = nullptr;
     uint32_t count = 0;
 
-    if (!SpellTableGetSkillLineLinkInfo(skillLine->m_id, ability, count)) {
+    if (!SpellTableGetSkillLineLinkInfo(skillLine->m_ID, ability, count)) {
         return false;
     }
 
-    int32_t index = player->GetSkillIndex(skillLine->m_id);
+    int32_t index = player->GetSkillIndex(skillLine->m_ID);
     uint32_t value = player->GetSkillValue(index);
     uint32_t maxRank = player->GetSkillMaxRank(index);
     SStrPrintf(buffer, bufferSize, "|cffffd000|Htrade:%d:%d:%d:%I64X:", spellId, value, maxRank, player->m_obj->m_guid.m_guid);
@@ -1021,7 +1021,7 @@ bool CGTradeSkillInfo::GetTradeSkillListLink(int32_t spellId, char* buffer, uint
     }
 
     *out = 0;
-    SStrPrintf(out, buffer + bufferSize - out, "|h[%s]|h|r", spell.m_name);
+    SStrPrintf(out, buffer + bufferSize - out, "|h[%s]|h|r", spell.m_name_lang);
     return true;
 }
 
@@ -1170,7 +1170,7 @@ bool Profession_FilterSpell(int32_t spellId, int32_t minLevel, int32_t maxLevel,
         SpellItemEnchantmentRec* enchant;
 
         if (stats->m_gemProperties && (gem = g_gemPropertiesDB.GetRecord(stats->m_gemProperties)) && (enchant = g_spellItemEnchantmentDB.GetRecord(abs(gem->m_enchantID)))) {
-            SStrCopy(text, enchant->m_name, sizeof(text));
+            SStrCopy(text, enchant->m_name_lang, sizeof(text));
             CaseAccentInsensitiveParse(text, sizeof(text), s_locale);
 
             if (SStrStr(text, name)) {
@@ -1188,7 +1188,7 @@ bool Profession_FilterSpell(int32_t spellId, int32_t minLevel, int32_t maxLevel,
         }
     }
 
-    SStrCopy(text, spell.m_name, STORM_MAX_STR);
+    SStrCopy(text, spell.m_name_lang, STORM_MAX_STR);
     CaseAccentInsensitiveParse(text, sizeof(text), s_locale);
 
     if (SStrStr(text, name)) {
@@ -1245,7 +1245,7 @@ bool Profession_FilterSpell(int32_t spellId, int32_t minLevel, int32_t maxLevel,
     SpellFocusObjectRec* focus;
 
     if (spell.m_requiresSpellFocus && (focus = g_spellFocusObjectDB.GetRecord(spell.m_requiresSpellFocus))) {
-        SStrCopy(text, focus->m_name, STORM_MAX_STR);
+        SStrCopy(text, focus->m_name_lang, STORM_MAX_STR);
         CaseAccentInsensitiveParse(text, sizeof(text), s_locale);
 
         if (SStrStr(text, name)) {
@@ -1253,7 +1253,7 @@ bool Profession_FilterSpell(int32_t spellId, int32_t minLevel, int32_t maxLevel,
         }
     }
 
-    if (spell.m_description && *spell.m_description) {
+    if (spell.m_description_lang && *spell.m_description_lang) {
         SpellParserParseText(&spell, text, sizeof(text), 0, 0, 0, 0, 1, 0);
         CaseAccentInsensitiveParse(text, sizeof(text), s_locale);
 
@@ -1346,7 +1346,7 @@ void CGTradeSkillInfo::SetTradeSkill(int32_t spellId, const WOWGUID& guid, const
         const SkillLineAbilityRec* ability = nullptr;
         uint32_t count = 0;
 
-        if (!SpellTableGetSkillLineLinkInfo(skillLine->m_id, ability, count)) {
+        if (!SpellTableGetSkillLineLinkInfo(skillLine->m_ID, ability, count)) {
             return;
         }
 
@@ -1369,14 +1369,14 @@ void CGTradeSkillInfo::SetTradeSkill(int32_t spellId, const WOWGUID& guid, const
 
     CGTradeSkillInfo::ClearItemCallbacks();
 
-    if (!link && !CGTradeSkillInfo::m_linkData && skillLine->m_id == CGTradeSkillInfo::m_skillLineID) {
+    if (!link && !CGTradeSkillInfo::m_linkData && skillLine->m_ID == CGTradeSkillInfo::m_skillLineID) {
         CGTradeSkillInfo::Close();
         return;
     }
 
     CGTradeSkillInfo::m_playerGuid = guid;
     CGTradeSkillInfo::m_spellID = spellId;
-    CGTradeSkillInfo::m_skillLineID = skillLine->m_id;
+    CGTradeSkillInfo::m_skillLineID = skillLine->m_ID;
     CGTradeSkillInfo::m_skillRank = skillRank;
     CGTradeSkillInfo::m_skillMaxRank = skillMaxRank;
 
@@ -1657,10 +1657,10 @@ static int32_t Script_GetTradeSkillSubClasses(lua_State* L) {
             ItemSubClassRec* rec = g_itemSubClassDB.GetRecordByIndex(j);
 
             if (rec->m_classID == subClass->itemClass && rec->m_subClassID == subClass->itemSubClass) {
-                if (rec->m_verboseName && *rec->m_verboseName) {
-                    lua_pushstring(L, rec->m_verboseName);
+                if (rec->m_verboseName_lang && *rec->m_verboseName_lang) {
+                    lua_pushstring(L, rec->m_verboseName_lang);
                 } else {
-                    lua_pushstring(L, rec->m_displayName);
+                    lua_pushstring(L, rec->m_displayName_lang);
                 }
 
                 break;
@@ -1758,7 +1758,7 @@ static int32_t Script_GetTradeSkillInfo(lua_State* L) {
                         lua_pushnil(L);
                     }
                 } else {
-                    lua_pushstring(L, rec->m_verboseName && *rec->m_verboseName ? rec->m_verboseName : rec->m_displayName);
+                    lua_pushstring(L, rec->m_verboseName_lang && *rec->m_verboseName_lang ? rec->m_verboseName_lang : rec->m_displayName_lang);
                 }
 
                 lua_pushstring(L, "header");
@@ -1777,7 +1777,7 @@ static int32_t Script_GetTradeSkillInfo(lua_State* L) {
             SpellRec spell;
 
             if (g_spellDB.GetRecord(info->spellID, &spell)) {
-                lua_pushstring(L, spell.m_name);
+                lua_pushstring(L, spell.m_name_lang);
                 lua_pushstring(L, s_difficultyNames[info->difficulty]);
                 lua_pushnumber(L, info->numAvailable);
                 lua_pushnil(L);
@@ -1892,7 +1892,7 @@ static int32_t Script_GetTradeSkillLine(lua_State* L) {
         return 3;
     }
 
-    lua_pushstring(L, skillLine->m_displayName);
+    lua_pushstring(L, skillLine->m_displayName_lang);
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
     int32_t rank;
 
@@ -1938,9 +1938,9 @@ static int32_t Script_GetTradeSkillRecipeLink(lua_State* L) {
     char link[1024];
 
     if (skillLine) {
-        SStrPrintf(link, sizeof(link), "|cffffd000|Henchant:%d|h[%s: %s]|h|r", spell.m_id, skillLine->m_displayName, spell.m_name);
+        SStrPrintf(link, sizeof(link), "|cffffd000|Henchant:%d|h[%s: %s]|h|r", spell.m_ID, skillLine->m_displayName_lang, spell.m_name_lang);
     } else {
-        SStrPrintf(link, sizeof(link), "|cffffd000|Henchant:%d|h[%s]|h|r", spell.m_id, spell.m_name);
+        SStrPrintf(link, sizeof(link), "|cffffd000|Henchant:%d|h[%s]|h|r", spell.m_ID, spell.m_name_lang);
     }
 
     lua_pushstring(L, link);
@@ -1988,7 +1988,7 @@ static int32_t Script_GetTradeSkillItemLink(lua_State* L) {
         }
     }
 
-    SStrPrintf(buffer, sizeof(buffer), "|cffffd000|Henchant:%d|h[%s]|h|r", spell.m_id, spell.m_name);
+    SStrPrintf(buffer, sizeof(buffer), "|cffffd000|Henchant:%d|h[%s]|h|r", spell.m_ID, spell.m_name_lang);
     link = buffer;
     lua_pushstring(L, link);
     return 1;
@@ -2081,7 +2081,7 @@ static int32_t Script_GetTradeSkillDescription(lua_State* L) {
         if (info) {
             SpellRec spell;
 
-            if (g_spellDB.GetRecord(info->spellID, &spell) && spell.m_description && *spell.m_description) {
+            if (g_spellDB.GetRecord(info->spellID, &spell) && spell.m_description_lang && *spell.m_description_lang) {
                 char description[1024];
                 SpellParserParseText(&spell, description, sizeof(description), 0, 0, 0, 0, 1, 0);
                 lua_pushstring(L, description);
@@ -2481,7 +2481,7 @@ static int32_t Script_GetTradeSkillTools(lua_State* L) {
 
             if (focus) {
                 lua_checkstack(L, 2);
-                lua_pushstring(L, focus->m_name);
+                lua_pushstring(L, focus->m_name_lang);
                 lua_pushnumber(L, 1.0);
                 count = 1;
             }

@@ -16,26 +16,26 @@ const char* CreatureDisplayInfoExtraRec::GetFilename() {
 // VERIFY: f714f2d2 auto
 // OFFSET: 0x008AD020
 bool CreatureDisplayInfoExtraRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t tempbakeNameIndices[1];
+    uint32_t tempBakeNameIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_displayRaceID)
-        | !SFileReadTyped(file, &this->m_displaySexID)
-        | !SFileReadTyped(file, &this->m_skinID)
-        | !SFileReadTyped(file, &this->m_faceID)
-        | !SFileReadTyped(file, &this->m_hairStyleID)
-        | !SFileReadTyped(file, &this->m_hairColorID)
-        | !SFileReadTyped(file, &this->m_facialHairID)
-        | !SFileReadTyped(file, &this->m_npcitemDisplay)
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_DisplayRaceID)
+        | !SFileReadTyped(file, &this->m_DisplaySexID)
+        | !SFileReadTyped(file, &this->m_SkinID)
+        | !SFileReadTyped(file, &this->m_FaceID)
+        | !SFileReadTyped(file, &this->m_HairStyleID)
+        | !SFileReadTyped(file, &this->m_HairColorID)
+        | !SFileReadTyped(file, &this->m_FacialHairID)
+        | !SFileReadTyped(file, &this->m_NPCItemDisplay)
         | !SFileReadTyped(file, &this->m_flags)
-        | !SFileReadTyped(file, &tempbakeNameIndices[0])) {
+        | !SFileReadTyped(file, &tempBakeNameIndices[0])) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_bakeName = &stringBuffer[tempbakeNameIndices[0]];
+        this->m_BakeName = &stringBuffer[tempBakeNameIndices[0]];
     } else {
-        this->m_bakeName = "";
+        this->m_BakeName = "";
     }
 
     return true;

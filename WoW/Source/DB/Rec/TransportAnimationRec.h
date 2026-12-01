@@ -9,8 +9,8 @@ class SFileImpl;
 
 class TransportAnimationRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ int32_t m_transportID;
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ int32_t m_TransportID;
     /* 0008 */ int32_t m_TimeIndex;
     /* 000C */ float m_pos [3];
     /* 0018 */ int32_t m_sequenceID;
@@ -33,7 +33,7 @@ class TransportAnimationRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

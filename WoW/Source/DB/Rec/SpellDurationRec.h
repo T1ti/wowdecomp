@@ -9,7 +9,7 @@ class SFileImpl;
 
 class SpellDurationRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_duration;
     /* 0008 */ int32_t m_durationPerLevel;
     /* 000C */ int32_t m_maxDuration;
@@ -32,7 +32,7 @@ class SpellDurationRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

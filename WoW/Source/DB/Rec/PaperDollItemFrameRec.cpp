@@ -16,21 +16,21 @@ const char* PaperDollItemFrameRec::GetFilename() {
 // VERIFY: 64d49e0c auto
 // OFFSET: 0x008B4CC0
 bool PaperDollItemFrameRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t tempitemButtonNameIndices[1];
-    uint32_t tempslotIconIndices[1];
+    uint32_t tempItemButtonNameIndices[1];
+    uint32_t tempSlotIconIndices[1];
 
-    if (!SFileReadTyped(file, &tempitemButtonNameIndices[0])
-        | !SFileReadTyped(file, &tempslotIconIndices[0])
-        | !SFileReadTyped(file, &this->m_slotNumber)) {
+    if (!SFileReadTyped(file, &tempItemButtonNameIndices[0])
+        | !SFileReadTyped(file, &tempSlotIconIndices[0])
+        | !SFileReadTyped(file, &this->m_SlotNumber)) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_itemButtonName = &stringBuffer[tempitemButtonNameIndices[0]];
-        this->m_slotIcon = &stringBuffer[tempslotIconIndices[0]];
+        this->m_ItemButtonName = &stringBuffer[tempItemButtonNameIndices[0]];
+        this->m_SlotIcon = &stringBuffer[tempSlotIconIndices[0]];
     } else {
-        this->m_itemButtonName = "";
-        this->m_slotIcon = "";
+        this->m_ItemButtonName = "";
+        this->m_SlotIcon = "";
     }
 
     return true;

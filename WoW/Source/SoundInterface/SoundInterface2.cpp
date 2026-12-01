@@ -1403,7 +1403,7 @@ void SI2::PlaySpellFizzleSound(uint32_t spellId, const void* object) {
 
         if (resistance) {
             C3Vector position = static_cast<const CGObject_C*>(object)->GetPosition();
-            SI2::PlaySoundKit(resistance->m_fizzleSoundID, &position, nullptr, nullptr, 0, nullptr, 1, 0);
+            SI2::PlaySoundKit(resistance->m_FizzleSoundID, &position, nullptr, nullptr, 0, nullptr, 1, 0);
             return;
         }
     }

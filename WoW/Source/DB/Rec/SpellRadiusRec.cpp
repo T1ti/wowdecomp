@@ -14,7 +14,7 @@ const char* SpellRadiusRec::GetFilename() {
 }
 
 bool SpellRadiusRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_radius)
         | !SFileReadTyped(file, &this->m_radiusPerLevel)
         | !SFileReadTyped(file, &this->m_radiusMax)) {

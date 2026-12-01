@@ -194,8 +194,8 @@ int32_t ResolveInventorySlotArg(lua_State* L, int32_t index, int32_t& slot) {
         for (int32_t i = 0; i < g_paperDollItemFrameDB.GetNumRecords(); i++) {
             PaperDollItemFrameRec* rec = i >= 0 && i < g_paperDollItemFrameDB.GetNumRecords() ? &g_paperDollItemFrameDB.m_records[i] : nullptr;
 
-            if (!SStrCmpI(rec->m_itemButtonName, name, STORM_MAX_STR)) {
-                slot = rec->m_slotNumber;
+            if (!SStrCmpI(rec->m_ItemButtonName, name, STORM_MAX_STR)) {
+                slot = rec->m_SlotNumber;
                 break;
             }
         }
@@ -627,7 +627,7 @@ bool CGCharacterInfo::CanEquipItemInSlot(const ItemStats_C* stats, uint32_t slot
         for (int32_t i = 0; i < g_chrRacesDB.GetNumRecords(); i++) {
             ChrRacesRec* race = g_chrRacesDB.GetRecordByIndex(i);
 
-            if (race && !(race->m_flags & ChrRacesRec::RACE_FLAGS::NON_PLAYABLE) && ((1 << (race->m_id - 1)) & stats->m_allowableRace) && player->m_unit->raceID != race->m_id) {
+            if (race && !(race->m_flags & ChrRacesRec::RACE_FLAGS::NON_PLAYABLE) && ((1 << (race->m_ID - 1)) & stats->m_allowableRace) && player->m_unit->raceID != race->m_ID) {
                 return false;
             }
         }
@@ -635,7 +635,7 @@ bool CGCharacterInfo::CanEquipItemInSlot(const ItemStats_C* stats, uint32_t slot
         for (int32_t i = 0; i < g_chrClassesDB.GetNumRecords(); i++) {
             ChrClassesRec* chrClass = g_chrClassesDB.GetRecordByIndex(i);
 
-            if (chrClass && ((1 << (chrClass->m_id - 1)) & stats->m_allowableClass) && player->m_unit->classId != chrClass->m_id) {
+            if (chrClass && ((1 << (chrClass->m_ID - 1)) & stats->m_allowableClass) && player->m_unit->classId != chrClass->m_ID) {
                 return false;
             }
         }
@@ -649,7 +649,7 @@ bool CGCharacterInfo::CanEquipItemInSlot(const ItemStats_C* stats, uint32_t slot
     for (int32_t i = 0; i < g_chrRacesDB.GetNumRecords(); i++) {
         ChrRacesRec* race = g_chrRacesDB.GetRecordByIndex(i);
 
-        if (race && !(race->m_flags & ChrRacesRec::RACE_FLAGS::NON_PLAYABLE) && !((1 << (race->m_id - 1)) & stats->m_allowableRace)) {
+        if (race && !(race->m_flags & ChrRacesRec::RACE_FLAGS::NON_PLAYABLE) && !((1 << (race->m_ID - 1)) & stats->m_allowableRace)) {
             allRaces = 0;
             break;
         }
@@ -658,7 +658,7 @@ bool CGCharacterInfo::CanEquipItemInSlot(const ItemStats_C* stats, uint32_t slot
     for (int32_t i = 0; i < g_chrClassesDB.GetNumRecords(); i++) {
         ChrClassesRec* chrClass = g_chrClassesDB.GetRecordByIndex(i);
 
-        if (chrClass && !((1 << (chrClass->m_id - 1)) & stats->m_allowableClass)) {
+        if (chrClass && !((1 << (chrClass->m_ID - 1)) & stats->m_allowableClass)) {
             allClasses = 0;
             break;
         }
@@ -670,7 +670,7 @@ bool CGCharacterInfo::CanEquipItemInSlot(const ItemStats_C* stats, uint32_t slot
         for (int32_t i = 0; i < g_chrRacesDB.GetNumRecords(); i++) {
             ChrRacesRec* race = g_chrRacesDB.GetRecordByIndex(i);
 
-            if (race && !(race->m_flags & ChrRacesRec::RACE_FLAGS::NON_PLAYABLE) && ((1 << (race->m_id - 1)) & stats->m_allowableRace) && player->m_unit->raceID == race->m_id) {
+            if (race && !(race->m_flags & ChrRacesRec::RACE_FLAGS::NON_PLAYABLE) && ((1 << (race->m_ID - 1)) & stats->m_allowableRace) && player->m_unit->raceID == race->m_ID) {
                 allowed = 1;
             }
         }
@@ -686,7 +686,7 @@ bool CGCharacterInfo::CanEquipItemInSlot(const ItemStats_C* stats, uint32_t slot
         for (int32_t i = 0; i < g_chrClassesDB.GetNumRecords(); i++) {
             ChrClassesRec* chrClass = g_chrClassesDB.GetRecordByIndex(i);
 
-            if (chrClass && ((1 << (chrClass->m_id - 1)) & stats->m_allowableClass) && player->m_unit->classId == chrClass->m_id) {
+            if (chrClass && ((1 << (chrClass->m_ID - 1)) & stats->m_allowableClass) && player->m_unit->classId == chrClass->m_ID) {
                 allowed = 1;
             }
         }
@@ -1041,12 +1041,12 @@ static int32_t Script_GetInventorySlotInfo(lua_State* L) {
         for (int32_t i = 0; i < count; i++) {
             PaperDollItemFrameRec* rec = i < 0 || i >= g_paperDollItemFrameDB.GetNumRecords() ? nullptr : &g_paperDollItemFrameDB.m_records[i];
 
-            if (rec && !SStrCmpI(rec->m_itemButtonName, name, STORM_MAX_STR)) {
-                lua_pushnumber(L, rec->m_slotNumber);
-                lua_pushstring(L, rec->m_slotIcon);
+            if (rec && !SStrCmpI(rec->m_ItemButtonName, name, STORM_MAX_STR)) {
+                lua_pushnumber(L, rec->m_SlotNumber);
+                lua_pushstring(L, rec->m_SlotIcon);
 
                 // PaperDollItemFrame slot numbers are one-based (the Lua inventory slot IDs).
-                if (rec->m_slotNumber == INVSLOT_RANGED + 1) {
+                if (rec->m_SlotNumber == INVSLOT_RANGED + 1) {
                     lua_pushnumber(L, 1.0);
                 } else {
                     lua_pushnil(L);
@@ -1437,8 +1437,8 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
             for (int32_t i = 0; i < g_paperDollItemFrameDB.GetNumRecords(); i++) {
                 PaperDollItemFrameRec* rec = i >= 0 && i < g_paperDollItemFrameDB.GetNumRecords() ? &g_paperDollItemFrameDB.m_records[i] : nullptr;
 
-                if (rec && !SStrCmpI(rec->m_itemButtonName, name, STORM_MAX_STR)) {
-                    slot = rec->m_slotNumber;
+                if (rec && !SStrCmpI(rec->m_ItemButtonName, name, STORM_MAX_STR)) {
+                    slot = rec->m_SlotNumber;
                 }
             }
         }

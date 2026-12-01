@@ -18,7 +18,7 @@ const char* CharacterFacialHairStylesRec::GetFilename() {
 bool CharacterFacialHairStylesRec::Read(SFileImpl* file, const char* stringBuffer) {
     if (!SFileReadTyped(file, &this->m_raceID)
         | !SFileReadTyped(file, &this->m_sexID)
-        | !SFileReadTyped(file, &this->m_variationID)
+        | !SFileReadTyped(file, &this->m_VariationID)
         | !SFileReadTyped(file, &this->m_geoset)) {
         return false;
     }

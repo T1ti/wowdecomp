@@ -16,7 +16,7 @@ const char* FactionTemplateRec::GetFilename() {
 // VERIFY: 3723d25f manual
 // OFFSET: 0x008AF810
 bool FactionTemplateRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_faction)
         | !SFileReadTyped(file, &this->m_flags)
         | !SFileReadTyped(file, &this->m_factionGroup)

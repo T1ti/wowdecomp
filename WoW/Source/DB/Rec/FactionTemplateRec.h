@@ -28,7 +28,7 @@ enum FACTION_GROUP_MASK : int32_t {
 
 class FactionTemplateRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_faction;
     /* 0008 */ int32_t m_flags; // FACTION_TEMPLATE_FLAGS
     /* 000C */ int32_t m_factionGroup; // FACTION_GROUP_MASK
@@ -55,7 +55,7 @@ class FactionTemplateRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

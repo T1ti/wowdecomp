@@ -53,9 +53,9 @@ static void UnitSoundLoadDeathThuds() {
         i--;
         DeathThudLookupsRec* rec = i >= 0 && i < g_deathThudLookupsDB.GetNumRecords() ? &g_deathThudLookupsDB.m_records[i] : nullptr;
 
-        if (static_cast<uint32_t>(rec->m_sizeClass) < 5 && rec->m_terrainTypeSoundID <= maxSoundId) {
-            s_deathThudSounds[rec->m_sizeClass].m_data[rec->m_terrainTypeSoundID].landSound = rec->m_soundEntryID;
-            s_deathThudSounds[rec->m_sizeClass].m_data[rec->m_terrainTypeSoundID].waterSound = rec->m_soundEntryIdwater;
+        if (static_cast<uint32_t>(rec->m_SizeClass) < 5 && rec->m_TerrainTypeSoundID <= maxSoundId) {
+            s_deathThudSounds[rec->m_SizeClass].m_data[rec->m_TerrainTypeSoundID].landSound = rec->m_SoundEntryID;
+            s_deathThudSounds[rec->m_SizeClass].m_data[rec->m_TerrainTypeSoundID].waterSound = rec->m_SoundEntryIDWater;
         }
     }
 }
@@ -87,7 +87,7 @@ void UnitSoundInitialize() {
         SoundEntriesRec* rec = i >= 0 && i < g_soundEntriesDB.GetNumRecords() ? &g_soundEntriesDB.m_records[i] : nullptr;
 
         if (!SStrCmp(rec->m_name, "SpiritWolf (DONOTRENAME)", STORM_MAX_STR)) {
-            CGUnit_C::s_dismountSoundKitId = rec->m_id;
+            CGUnit_C::s_dismountSoundKitId = rec->m_ID;
             return;
         }
     }
@@ -194,11 +194,11 @@ void CGUnit_C::PlayDeathThud() {
 
     TerrainTypeRec* terrainType = g_terrainTypeDB.GetRecord(this->m_terrainTypeId);
 
-    if (!terrainType || terrainType->m_soundID >= static_cast<int32_t>(s_deathThudSounds[size].m_count)) {
+    if (!terrainType || terrainType->m_SoundID >= static_cast<int32_t>(s_deathThudSounds[size].m_count)) {
         return;
     }
 
-    DEATTHUDSOUNDINFO* info = &s_deathThudSounds[size].m_data[terrainType->m_soundID];
+    DEATTHUDSOUNDINFO* info = &s_deathThudSounds[size].m_data[terrainType->m_SoundID];
     int32_t soundKitId = inLiquid ? info->waterSound : info->landSound;
 
     if (!soundKitId) {
@@ -344,7 +344,7 @@ bool CGUnit_C::GetWeaponSwingType(bool offhand, WEAPONSWING_SOUNDTYPES* swingTyp
     const ItemSubClassRec* subClass = SDBItemSubclassGetSubClassRec(ITEM_CLASS::ITEM_CLASS_WEAPON, item->m_subclassID);
 
     if (subClass) {
-        *swingType = subClass->m_weaponSwingSize;
+        *swingType = subClass->m_WeaponSwingSize;
     }
 
     return subClass != nullptr;
@@ -398,23 +398,23 @@ int32_t CGUnit_C::GetNewNPCSoundCount(int32_t count, int32_t* soundKitId, int32_
 
     NPCSoundsRec* sounds = g_npcSoundsDB.GetRecord(this->m_displayInfo->m_npcsoundID);
 
-    if (!sounds || !sounds->m_soundID[NPCSOUND_HELLO]) {
+    if (!sounds || !sounds->m_SoundID[NPCSOUND_HELLO]) {
         return -1;
     }
 
     if (count < 5) {
-        *soundKitId = sounds->m_soundID[NPCSOUND_HELLO];
+        *soundKitId = sounds->m_SoundID[NPCSOUND_HELLO];
         *soundIndex = -1;
         return count + 1;
     }
 
-    if (count - 5 < SI2::GetNumSoundsInSoundKit(sounds->m_soundID[NPCSOUND_PISSED])) {
+    if (count - 5 < SI2::GetNumSoundsInSoundKit(sounds->m_SoundID[NPCSOUND_PISSED])) {
         *soundIndex = count - 5;
-        *soundKitId = sounds->m_soundID[NPCSOUND_PISSED];
+        *soundKitId = sounds->m_SoundID[NPCSOUND_PISSED];
         return count + 1;
     }
 
-    *soundKitId = sounds->m_soundID[NPCSOUND_HELLO];
+    *soundKitId = sounds->m_SoundID[NPCSOUND_HELLO];
     *soundIndex = -1;
     return 0;
 }
@@ -444,7 +444,7 @@ void CGUnit_C::PlayAISound(int32_t soundKitId) {
 void CGUnit_C::PlayEmoteStateSound(const C3Vector* position) {
     EmotesRec* emote = g_emotesDB.GetRecord(this->m_unit->unitNpcEmotestate);
 
-    if (emote && emote->m_emoteSpecProc == EMOTESPECPROC_EMOTESTATEHANDLER) {
+    if (emote && emote->m_EmoteSpecProc == EMOTESPECPROC_EMOTESTATEHANDLER) {
         SI2::PlaySoundKit(emote->m_eventSoundID, position, nullptr, nullptr, 0, nullptr, 1, 0);
     }
 }

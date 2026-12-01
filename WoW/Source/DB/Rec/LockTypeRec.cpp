@@ -25,7 +25,7 @@ bool LockTypeRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempverb_flag;
     uint32_t tempcursorNameIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &tempname_langIndices[0])
         | !SFileReadTyped(file, &tempname_langIndices[1])
         | !SFileReadTyped(file, &tempname_langIndices[2])
@@ -82,14 +82,14 @@ bool LockTypeRec::Read(SFileImpl* file, const char* stringBuffer) {
     }
 
     if (stringBuffer) {
-        this->m_name = &stringBuffer[tempname_langIndices[s_locale]];
-        this->m_resourceName = &stringBuffer[tempresourceName_langIndices[s_locale]];
-        this->m_verb = &stringBuffer[tempverb_langIndices[s_locale]];
+        this->m_name_lang = &stringBuffer[tempname_langIndices[s_locale]];
+        this->m_resourceName_lang = &stringBuffer[tempresourceName_langIndices[s_locale]];
+        this->m_verb_lang = &stringBuffer[tempverb_langIndices[s_locale]];
         this->m_cursorName = &stringBuffer[tempcursorNameIndices[0]];
     } else {
-        this->m_name = "";
-        this->m_resourceName = "";
-        this->m_verb = "";
+        this->m_name_lang = "";
+        this->m_resourceName_lang = "";
+        this->m_verb_lang = "";
         this->m_cursorName = "";
     }
 

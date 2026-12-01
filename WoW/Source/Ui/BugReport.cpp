@@ -369,7 +369,7 @@ static const char* DisplayModelName(int32_t displayId) {
     }
 
     CreatureModelDataRec* model = g_creatureModelDataDB.GetRecord(display->m_modelID);
-    return model ? model->m_modelName : nullptr;
+    return model ? model->m_ModelName : nullptr;
 }
 
 static void ReportUnit(FILE* file, const char* label, WOWGUID guid) {

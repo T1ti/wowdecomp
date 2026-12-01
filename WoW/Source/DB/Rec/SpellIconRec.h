@@ -14,7 +14,7 @@ enum SPELL_ICON_ID : int32_t {
 
 class SpellIconRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ const char* m_textureFilename;
 
     SpellIconRec();
@@ -35,7 +35,7 @@ class SpellIconRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

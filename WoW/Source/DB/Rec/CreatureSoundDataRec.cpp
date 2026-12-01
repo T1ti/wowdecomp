@@ -16,7 +16,7 @@ const char* CreatureSoundDataRec::GetFilename() {
 // VERIFY: cce59143 auto
 // OFFSET: 0x008ADBC0
 bool CreatureSoundDataRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_soundExertionID)
         | !SFileReadTyped(file, &this->m_soundExertionCriticalID)
         | !SFileReadTyped(file, &this->m_soundInjuryID)
@@ -32,7 +32,7 @@ bool CreatureSoundDataRec::Read(SFileImpl* file, const char* stringBuffer) {
         | !SFileReadTyped(file, &this->m_soundAlertID)
         | !SFileReadTyped(file, &this->m_soundFidget)
         | !SFileReadTyped(file, &this->m_customAttack)
-        | !SFileReadTyped(file, &this->m_npcsoundID)
+        | !SFileReadTyped(file, &this->m_NPCSoundID)
         | !SFileReadTyped(file, &this->m_loopSoundID)
         | !SFileReadTyped(file, &this->m_creatureImpactType)
         | !SFileReadTyped(file, &this->m_soundJumpStartID)

@@ -1426,7 +1426,7 @@ BOOL CGGameUI::CanResetInstance() {
     if (map && (map->m_instanceType == MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_PARTY_DUNGEON || map->m_instanceType == MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_RAID_DUNGEON)) {
         uint32_t difficulty = CGGameUI::GetCurrentDungeonDifficulty();
 
-        if (difficulty > MAX_MAP_DIFFICULTY_ID || !GetMapResetTime(map->m_id, difficulty)) {
+        if (difficulty > MAX_MAP_DIFFICULTY_ID || !GetMapResetTime(map->m_ID, difficulty)) {
             return 0;
         }
     }
@@ -1437,7 +1437,7 @@ BOOL CGGameUI::CanResetInstance() {
 
     uint32_t difficulty = CGGameUI::GetCurrentDungeonDifficulty();
 
-    if ((difficulty > MAX_MAP_DIFFICULTY_ID || !GetMapResetTime(map->m_id, difficulty)) && time(nullptr) - CGGameUI::m_uiLastInstanceTime <= 90000) {
+    if ((difficulty > MAX_MAP_DIFFICULTY_ID || !GetMapResetTime(map->m_ID, difficulty)) && time(nullptr) - CGGameUI::m_uiLastInstanceTime <= 90000) {
         return 1;
     }
 
@@ -1456,7 +1456,7 @@ void CGGameUI::SetLastInstanceTime(uint32_t time, int32_t mapId, int32_t current
     if (map && (map->m_instanceType == MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_PARTY_DUNGEON || map->m_instanceType == MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_RAID_DUNGEON)) {
         uint32_t difficulty = CGGameUI::GetCurrentDungeonDifficulty();
 
-        if (difficulty > MAX_MAP_DIFFICULTY_ID || !GetMapResetTime(map->m_id, difficulty)) {
+        if (difficulty > MAX_MAP_DIFFICULTY_ID || !GetMapResetTime(map->m_ID, difficulty)) {
             CGGameUI::m_uiLastInstanceTime = time;
             CGGameUI::m_iMapID = mapId;
         }
@@ -4285,7 +4285,7 @@ void CGGameUI::TargetTradeItem() {
         SpellItemEnchantmentRec* replacement = g_spellItemEnchantmentDB.GetRecord(spell.m_effectMiscValue[i]);
 
         if (existing && replacement) {
-            FrameScript_SignalEvent(SCRIPT_EVENT_TRADE_REPLACE_ENCHANT, "%s%s", existing->m_name, replacement->m_name);
+            FrameScript_SignalEvent(SCRIPT_EVENT_TRADE_REPLACE_ENCHANT, "%s%s", existing->m_name_lang, replacement->m_name_lang);
             return;
         }
     }
@@ -4299,7 +4299,7 @@ const char* GetMirrorTimerLabel(UNIT_MIRROR_TIMER type, int32_t spellId) {
     SpellRec spell;
 
     if (g_spellDB.GetRecord(spellId, &spell)) {
-        return spell.m_name;
+        return spell.m_name_lang;
     }
 
     char label[128];
@@ -4821,7 +4821,7 @@ void CGGameUI::CastItemSpell(WOWGUID guid, int32_t confirmed) {
 
                     if (existing && enchant) {
                         CGGameUI::m_lastItemSpellTarget = item->m_obj->m_guid;
-                        FrameScript_SignalEvent(SCRIPT_EVENT_REPLACE_ENCHANT, "%s%s", existing->m_name, enchant->m_name);
+                        FrameScript_SignalEvent(SCRIPT_EVENT_REPLACE_ENCHANT, "%s%s", existing->m_name_lang, enchant->m_name_lang);
                         return;
                     }
 
@@ -9333,7 +9333,7 @@ static int32_t Script_GetDamageBonusStat(lua_State* L) {
     const ChrClassesRec* rec;
 
     if (player && (rec = g_chrClassesDB.GetRecord(player->m_unit->classId))) {
-        lua_pushnumber(L, rec->m_damageBonusStat + 1);
+        lua_pushnumber(L, rec->m_DamageBonusStat + 1);
         return 1;
     }
 
@@ -10090,8 +10090,8 @@ static int32_t Script_GetZonePVPInfo(lua_State* L) {
     for (int32_t i = 0; i < g_factionGroupDB.GetNumRecords(); i++) {
         FactionGroupRec* group = i >= 0 && i < g_factionGroupDB.GetNumRecords() ? &g_factionGroupDB.m_records[i] : nullptr;
 
-        if (((1 << group->m_maskID) & area->m_factionGroupMask) && *group->m_name) {
-            factionName = group->m_name;
+        if (((1 << group->m_maskID) & area->m_factionGroupMask) && *group->m_name_lang) {
+            factionName = group->m_name_lang;
             break;
         }
     }
@@ -10453,7 +10453,7 @@ static int32_t Script_GetInstanceInfo(lua_State* L) {
         return 7;
     }
 
-    lua_pushstring(L, map->m_mapName);
+    lua_pushstring(L, map->m_MapName_lang);
     uint32_t type = map->m_instanceType;
     lua_pushstring(L, type < sizeof(s_instanceTypeTokens) / sizeof(*s_instanceTypeTokens)
         ? s_instanceTypeTokens[type]
@@ -10699,7 +10699,7 @@ static int32_t Script_GetItemInfo(lua_State* L) {
     lua_pushnumber(L, static_cast<int32_t>(stats->m_itemLevel));
     lua_pushnumber(L, static_cast<int32_t>(stats->m_requiredLevel));
     ItemClassRec* itemClass = g_itemClassDB.GetRecord(stats->m_class);
-    lua_pushstring(L, itemClass ? itemClass->m_className : "");
+    lua_pushstring(L, itemClass ? itemClass->m_className_lang : "");
     const ItemSubClassRec* subClass = nullptr;
 
     for (int32_t i = 0; i < g_itemSubClassDB.GetNumRecords(); i++) {
@@ -10712,7 +10712,7 @@ static int32_t Script_GetItemInfo(lua_State* L) {
     }
 
     if (subClass) {
-        lua_pushstring(L, *subClass->m_verboseName ? subClass->m_verboseName : subClass->m_displayName);
+        lua_pushstring(L, *subClass->m_verboseName_lang ? subClass->m_verboseName_lang : subClass->m_displayName_lang);
     } else {
         lua_pushstring(L, "");
     }
@@ -10746,8 +10746,8 @@ static int32_t Script_GetItemSpell(lua_State* L) {
     int32_t spellId = item ? item->GetEnchantmentSpell(SPELL_EFFECT_NONE) : CGItem_C::GetUseSpell(itemId);
 
     if (g_spellDB.GetRecord(spellId, &spell)) {
-        lua_pushstring(L, spell.m_name);
-        lua_pushstring(L, spell.m_nameSubtext);
+        lua_pushstring(L, spell.m_name_lang);
+        lua_pushstring(L, spell.m_nameSubtext_lang);
     } else {
         lua_pushnil(L);
         lua_pushnil(L);
@@ -12711,7 +12711,7 @@ static int32_t Script_HasSoulstone(lua_State* L) {
     }
 
     SpellRec spell;
-    lua_pushstring(L, g_spellDB.GetRecord(player->m_player->m_playerSelfResSpell, &spell) ? spell.m_name : "UNKNOWN");
+    lua_pushstring(L, g_spellDB.GetRecord(player->m_player->m_playerSelfResSpell, &spell) ? spell.m_name_lang : "UNKNOWN");
     return 1;
 }
 
@@ -13128,7 +13128,7 @@ int32_t FindItemClassTypeCallback(const CGItem_C* item, void* param) {
 
     ItemClassRec* itemClass = g_itemClassDB.GetRecord(stats->m_class);
 
-    if (itemClass && !SStrCmpUTF8I(itemClass->m_className, type, STORM_MAX_STR)) {
+    if (itemClass && !SStrCmpUTF8I(itemClass->m_className_lang, type, STORM_MAX_STR)) {
         return 1;
     }
 
@@ -13139,7 +13139,7 @@ int32_t FindItemClassTypeCallback(const CGItem_C* item, void* param) {
         const ItemSubClassRec* rec = i >= 0 && i < g_itemSubClassDB.GetNumRecords() ? &g_itemSubClassDB.m_records[i] : nullptr;
 
         if (rec && rec->m_classID == static_cast<int32_t>(stats->m_class) && rec->m_subClassID == static_cast<int32_t>(stats->m_subClass)) {
-            if (!SStrCmpUTF8I(rec->m_verboseName, type, STORM_MAX_STR) || !SStrCmpUTF8I(rec->m_displayName, type, STORM_MAX_STR)) {
+            if (!SStrCmpUTF8I(rec->m_verboseName_lang, type, STORM_MAX_STR) || !SStrCmpUTF8I(rec->m_displayName_lang, type, STORM_MAX_STR)) {
                 return 1;
             }
 
@@ -13370,8 +13370,8 @@ static int32_t Script_EquipItemByName(lua_State* L) {
             for (int32_t i = 0; i < g_paperDollItemFrameDB.GetNumRecords(); i++) {
                 const PaperDollItemFrameRec* rec = i >= 0 && i < g_paperDollItemFrameDB.GetNumRecords() ? &g_paperDollItemFrameDB.m_records[i] : nullptr;
 
-                if (!SStrCmpI(rec->m_itemButtonName, name, STORM_MAX_STR)) {
-                    dstSlot = rec->m_slotNumber;
+                if (!SStrCmpI(rec->m_ItemButtonName, name, STORM_MAX_STR)) {
+                    dstSlot = rec->m_SlotNumber;
                     found = 1;
                     break;
                 }

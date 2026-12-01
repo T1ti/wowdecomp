@@ -24,7 +24,7 @@ bool SkillLineRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempalternateVerb_langIndices[16];
     uint32_t tempalternateVerb_flag;
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_categoryID)
         | !SFileReadTyped(file, &this->m_skillCostsID)
         | !SFileReadTyped(file, &tempdisplayName_langIndices[0])
@@ -84,11 +84,11 @@ bool SkillLineRec::Read(SFileImpl* file, const char* stringBuffer) {
     }
 
     if (stringBuffer) {
-        this->m_displayName = &stringBuffer[tempdisplayName_langIndices[s_locale]];
+        this->m_displayName_lang = &stringBuffer[tempdisplayName_langIndices[s_locale]];
         this->m_description = &stringBuffer[tempdescription_langIndices[s_locale]];
         this->m_alternateVerb = &stringBuffer[tempalternateVerb_langIndices[s_locale]];
     } else {
-        this->m_displayName = "";
+        this->m_displayName_lang = "";
         this->m_description = "";
         this->m_alternateVerb = "";
     }

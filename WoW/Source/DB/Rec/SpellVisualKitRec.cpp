@@ -16,7 +16,7 @@ const char* SpellVisualKitRec::GetFilename() {
 // VERIFY: 78045f5c auto
 // OFFSET: 0x008B9120
 bool SpellVisualKitRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_startAnimID)
         | !SFileReadTyped(file, &this->m_animID)
         | !SFileReadTyped(file, &this->m_headEffect)

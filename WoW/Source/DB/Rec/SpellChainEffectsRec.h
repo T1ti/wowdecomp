@@ -23,13 +23,13 @@ class SpellChainEffectsRec {
         USE_DEFINED_WAVE_PHASE = 0x400,
     };
 
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ float m_AvgSegLen;
-    /* 0008 */ float m_width;
-    /* 000C */ float m_noiseScale;
-    /* 0010 */ float m_texCoordScale;
-    /* 0014 */ int32_t m_segDuration;
-    /* 0018 */ int32_t m_segDelay;
+    /* 0008 */ float m_Width;
+    /* 000C */ float m_NoiseScale;
+    /* 0010 */ float m_TexCoordScale;
+    /* 0014 */ int32_t m_SegDuration;
+    /* 0018 */ int32_t m_SegDelay;
     /* 001C */ const char* m_texture;
     /* 0020 */ int32_t m_flags;
     /* 0024 */ int32_t m_jointCount;
@@ -90,7 +90,7 @@ class SpellChainEffectsRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

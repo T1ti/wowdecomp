@@ -14,11 +14,11 @@ const char* DeathThudLookupsRec::GetFilename() {
 }
 
 bool DeathThudLookupsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_sizeClass)
-        | !SFileReadTyped(file, &this->m_terrainTypeSoundID)
-        | !SFileReadTyped(file, &this->m_soundEntryID)
-        | !SFileReadTyped(file, &this->m_soundEntryIdwater)) {
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_SizeClass)
+        | !SFileReadTyped(file, &this->m_TerrainTypeSoundID)
+        | !SFileReadTyped(file, &this->m_SoundEntryID)
+        | !SFileReadTyped(file, &this->m_SoundEntryIDWater)) {
         return false;
     }
 

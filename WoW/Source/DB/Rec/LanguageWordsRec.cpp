@@ -18,7 +18,7 @@ const char* LanguageWordsRec::GetFilename() {
 bool LanguageWordsRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempwordIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_languageID)
         | !SFileReadTyped(file, &tempwordIndices[0])) {
         return false;

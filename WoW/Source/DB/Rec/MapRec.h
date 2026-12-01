@@ -24,7 +24,7 @@ enum MAP_INSTANCE_TYPE : int32_t {
     MAP_INSTANCE_TYPE_ARENA_BATTLEFIELD  = 4,
 };
 
-// Map.dbc rows the client tests directly, named after m_directory. Maps below
+// Map.dbc rows the client tests directly, named after m_Directory. Maps below
 // MAP_EXPANSION01 (Outland) are the original game's.
 enum MAP_ID : int32_t {
     MAP_PVP_ZONE01       = 30,  // Alterac Valley
@@ -41,12 +41,12 @@ enum MAP_ID : int32_t {
 
 class MapRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ const char* m_directory;
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ const char* m_Directory;
     /* 0008 */ MAP_INSTANCE_TYPE m_instanceType;
     /* 000C */ int32_t m_flags; // MAP_FLAGS
-    /* 0010 */ int32_t m_pvp;
-    /* 0014 */ const char* m_mapName;
+    /* 0010 */ int32_t m_PVP;
+    /* 0014 */ const char* m_MapName_lang;
     /* 0018 */ int32_t m_areaTableID;
     /* 001C */ const char* m_mapDescription0;
     /* 0020 */ const char* m_mapDescription1;
@@ -77,7 +77,7 @@ class MapRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

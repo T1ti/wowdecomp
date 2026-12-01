@@ -16,7 +16,7 @@ const char* WorldMapContinentRec::GetFilename() {
 // VERIFY: b20e2f6c auto
 // OFFSET: 0x008BB9C0
 bool WorldMapContinentRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_mapID)
         | !SFileReadTyped(file, &this->m_leftBoundary)
         | !SFileReadTyped(file, &this->m_rightBoundary)

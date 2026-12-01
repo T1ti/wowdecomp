@@ -9,10 +9,10 @@ class SFileImpl;
 
 class WorldSafeLocsRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_continent;
     /* 0008 */ float m_loc [3];
-    /* 0014 */ const char* m_areaName;
+    /* 0014 */ const char* m_AreaName_lang;
 
     WorldSafeLocsRec();
     ~WorldSafeLocsRec();
@@ -32,7 +32,7 @@ class WorldSafeLocsRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

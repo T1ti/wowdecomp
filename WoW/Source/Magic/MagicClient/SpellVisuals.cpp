@@ -360,7 +360,7 @@ void SpellVisualsFlagMountTransitionFinished(MountTransitionObject* mountTransOb
 // VERIFY: 96ae8133 manual
 // OFFSET: 0x007FA4D0
 void LightningObject::InitializeBolts(CGObject_C* caster, const WOWGUID* targets, uint32_t count, bool reverse, int32_t attachment) {
-    uint32_t time = OsGetAsyncTimeMs() + this->chainEffects->m_segDelay;
+    uint32_t time = OsGetAsyncTimeMs() + this->chainEffects->m_SegDelay;
     this->endTime = time;
 
     for (uint32_t i = 0; static_cast<int32_t>(i) < static_cast<int32_t>(count); i++) {
@@ -370,7 +370,7 @@ void LightningObject::InitializeBolts(CGObject_C* caster, const WOWGUID* targets
         bolt.lightning = 0xFFFFFFFF;
         this->targets[i + 1] = targets[count - i - 1].m_guid;
         bolt.startTime = time;
-        bolt.endTime = time + this->chainEffects->m_segDuration;
+        bolt.endTime = time + this->chainEffects->m_SegDuration;
         bolt.source = reverse ? 0 : i;
         bolt.target = i + 1;
 
@@ -409,8 +409,8 @@ void SpellVisualsPlayCameraShakeID(int32_t id, const C3Vector* position) {
     }
 
     for (uint32_t i = 0; i < 3; i++) {
-        if (rec->m_cameraShake[i]) {
-            CGWorldFrame::GetActiveCamera()->AddShakeById(rec->m_cameraShake[i], position);
+        if (rec->m_CameraShake[i]) {
+            CGWorldFrame::GetActiveCamera()->AddShakeById(rec->m_CameraShake[i], position);
         }
     }
 }

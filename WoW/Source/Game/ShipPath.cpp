@@ -60,7 +60,7 @@ static int32_t FindFirstPathNode(uint32_t pathId) {
         int32_t mid = (high + low) / 2;
         TaxiPathNodeRec* records = g_taxiPathNodeDB.GetNumRecords() <= 0 ? nullptr : g_taxiPathNodeDB.m_records;
 
-        if (records[mid].m_pathID >= static_cast<int32_t>(pathId)) {
+        if (records[mid].m_PathID >= static_cast<int32_t>(pathId)) {
             high = mid;
         } else {
             low = mid + 1;
@@ -70,7 +70,7 @@ static int32_t FindFirstPathNode(uint32_t pathId) {
     if (low < g_taxiPathNodeDB.GetNumRecords()) {
         TaxiPathNodeRec* records = g_taxiPathNodeDB.GetNumRecords() <= 0 ? nullptr : g_taxiPathNodeDB.m_records;
 
-        if (records[low].m_pathID == static_cast<int32_t>(pathId)) {
+        if (records[low].m_PathID == static_cast<int32_t>(pathId)) {
             return low;
         }
     }
@@ -123,14 +123,14 @@ void ShipPath::BuildLegs() {
     int32_t teleport = 0;
 
     while (true) {
-        if (leg < 0 || node->m_continentID != this->m_leg.m_data[leg].m_mapId || teleport) {
+        if (leg < 0 || node->m_ContinentID != this->m_leg.m_data[leg].m_mapId || teleport) {
             if (leg >= 0) {
                 this->AddLeg(points, pauses, events, leg);
             }
 
             leg++;
             this->m_leg.SetCount(leg + 1);
-            this->m_leg.m_data[leg].m_mapId = node->m_continentID;
+            this->m_leg.m_data[leg].m_mapId = node->m_ContinentID;
             points.SetCount(0);
 
             if (pauses.m_count) {
@@ -178,7 +178,7 @@ void ShipPath::BuildLegs() {
 
         node = &g_taxiPathNodeDB.m_records[index];
 
-        if (node->m_pathID != static_cast<int32_t>(this->m_taxiPathId)) {
+        if (node->m_PathID != static_cast<int32_t>(this->m_taxiPathId)) {
             break;
         }
     }

@@ -9,7 +9,7 @@ class SFileImpl;
 
 class TerrainTypeSoundsRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
 
     TerrainTypeSoundsRec();
     ~TerrainTypeSoundsRec();
@@ -29,7 +29,7 @@ class TerrainTypeSoundsRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

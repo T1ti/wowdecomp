@@ -166,7 +166,7 @@ void CGCorpse_C::PostInit(uint32_t time, const CClientObjCreate& create, bool re
                 continue;
             }
 
-            this->m_component->AddItemBySlot(static_cast<INVENTORY_SLOTS>(slot), rec.m_id, 0);
+            this->m_component->AddItemBySlot(static_cast<INVENTORY_SLOTS>(slot), rec.m_ID, 0);
 
             if (slot == INVSLOT_TABARD && (rec.m_flags & ItemDisplayInfoRec::DISPLAY_FLAGS::GUILD_TABARD)) {
                 this->ApplyGuildColor(1);
@@ -441,7 +441,7 @@ int32_t CGCorpse_C::GetModelFileName(const char** name) const {
         return 0;
     }
 
-    *name = model->m_modelName;
+    *name = model->m_ModelName;
     return *name != nullptr;
 }
 

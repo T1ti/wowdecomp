@@ -16,11 +16,11 @@ const char* LockRec::GetFilename() {
 // VERIFY: d57a1635 manual
 // OFFSET: 0x008B2CC0
 bool LockRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_type)
-        | !SFileReadTyped(file, &this->m_index)
-        | !SFileReadTyped(file, &this->m_skill)
-        | !SFileReadTyped(file, &this->m_action)) {
+        | !SFileReadTyped(file, &this->m_Index)
+        | !SFileReadTyped(file, &this->m_Skill)
+        | !SFileReadTyped(file, &this->m_Action)) {
         return false;
     }
 

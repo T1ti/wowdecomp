@@ -20,7 +20,7 @@ class CharacterFacialHairStylesRec {
 
     /* 0000 */ int32_t m_raceID;
     /* 0004 */ int32_t m_sexID;
-    /* 0008 */ int32_t m_variationID;
+    /* 0008 */ int32_t m_VariationID;
     /* 000C */ int32_t m_geoset [GEOSET_INDEX::COUNT];
     /* 0020 */ int32_t m_generatedID;
 

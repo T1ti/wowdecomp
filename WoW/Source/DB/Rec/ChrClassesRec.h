@@ -24,11 +24,11 @@ class ChrClassesRec {
         HAS_RELIC_SLOT_BIT_INDEX = 3,
     };
 
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ int32_t m_damageBonusStat;
-    /* 0008 */ int32_t m_displayPower;
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ int32_t m_DamageBonusStat;
+    /* 0008 */ int32_t m_DisplayPower;
     /* 000C */ const char* m_petNameToken;
-    /* 0010 */ const char* m_name;
+    /* 0010 */ const char* m_name_lang;
     /* 0014 */ const char* m_nameFemale;
     /* 0018 */ const char* m_nameMale;
     /* 001C */ const char* m_filename;
@@ -55,7 +55,7 @@ class ChrClassesRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

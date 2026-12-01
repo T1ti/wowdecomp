@@ -359,7 +359,7 @@ static int32_t QSortInvites(const void* a, const void* b) {
                 ChrClassesRec* rightClass = g_chrClassesDB.GetRecord(rightName->m_class);
 
                 if (leftClass && rightClass) {
-                    result = SStrSortUTF8I(leftClass->m_name, rightClass->m_name, STORM_MAX_STR);
+                    result = SStrSortUTF8I(leftClass->m_name_lang, rightClass->m_name_lang, STORM_MAX_STR);
                 }
             }
 

@@ -384,10 +384,10 @@ int32_t Packet_Group_7(void* param, NETMESSAGE msgId, uint32_t time, CDataStore*
             SpellRec spell;
 
             if (g_spellDB.GetRecord(spellId, &spell)) {
-                if (*spell.m_nameSubtext) {
-                    SStrPrintf(name, sizeof(name), "%s (%s)", spell.m_name, spell.m_nameSubtext);
+                if (*spell.m_nameSubtext_lang) {
+                    SStrPrintf(name, sizeof(name), "%s (%s)", spell.m_name_lang, spell.m_nameSubtext_lang);
                 } else {
-                    SStrCopy(name, spell.m_name, sizeof(name));
+                    SStrCopy(name, spell.m_name_lang, sizeof(name));
                 }
 
                 CGGameUI::DisplayError(static_cast<UIErrors>(ERR_PET_LEARN_SPELL_S + ((spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_IS_ABILITY) != 0)), name);
@@ -401,10 +401,10 @@ int32_t Packet_Group_7(void* param, NETMESSAGE msgId, uint32_t time, CDataStore*
             SpellRec spell;
 
             if (g_spellDB.GetRecord(spellId, &spell)) {
-                if (*spell.m_nameSubtext) {
-                    SStrPrintf(name, sizeof(name), "%s (%s)", spell.m_name, spell.m_nameSubtext);
+                if (*spell.m_nameSubtext_lang) {
+                    SStrPrintf(name, sizeof(name), "%s (%s)", spell.m_name_lang, spell.m_nameSubtext_lang);
                 } else {
-                    SStrCopy(name, spell.m_name, sizeof(name));
+                    SStrCopy(name, spell.m_name_lang, sizeof(name));
                 }
 
                 CGGameUI::DisplayError(ERR_PET_SPELL_UNLEARNED_S, name);
@@ -700,7 +700,7 @@ void CGPetInfo::SendPetAction(const PetAction& action, const WOWGUID& target, BO
             CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
 
             if (Spell_C_IsActiveSpell(&spell, pet)) {
-                if (!Spell_C_WasSpellRecentlyUsed(spell.m_id, 1)) {
+                if (!Spell_C_WasSpellRecentlyUsed(spell.m_ID, 1)) {
                     Spell_C_CancelAura(&spell, pet, -1);
                 }
 
@@ -738,7 +738,7 @@ void CGPetInfo::SendPetAction(const PetAction& action, const WOWGUID& target, BO
                 break;
             }
 
-            Spell_C_CastSpell(pet, spell.m_id, nullptr, actionTarget, nullptr, false);
+            Spell_C_CastSpell(pet, spell.m_ID, nullptr, actionTarget, nullptr, false);
             return;
         }
 
@@ -1306,8 +1306,8 @@ static int32_t Script_GetPetActionInfo(lua_State* L) {
             int32_t found = g_spellDB.GetRecord(id, &spell);
 
             if (found) {
-                lua_pushstring(L, spell.m_name);
-                lua_pushstring(L, spell.m_nameSubtext);
+                lua_pushstring(L, spell.m_name_lang);
+                lua_pushstring(L, spell.m_nameSubtext_lang);
                 CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
                 SpellIconRec* icon = g_spellIconDB.GetRecord(Spell_C_IsActiveSpell(&spell, pet) && spell.m_activeIconID ? spell.m_activeIconID : spell.m_spellIconID);
 
@@ -1586,7 +1586,7 @@ static int32_t Script_GetPossessInfo(lua_State* L) {
                     lua_pushnil(L);
                 }
 
-                lua_pushstring(L, spell.m_name);
+                lua_pushstring(L, spell.m_name_lang);
                 lua_pushboolean(L, 1);
                 return 3;
             }
@@ -1606,7 +1606,7 @@ static int32_t Script_GetPossessInfo(lua_State* L) {
                 enabled = 0;
             }
 
-            lua_pushstring(L, spell.m_name);
+            lua_pushstring(L, spell.m_name_lang);
             lua_pushboolean(L, enabled);
             return 3;
         }

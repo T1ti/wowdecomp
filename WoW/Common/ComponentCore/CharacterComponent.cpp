@@ -477,7 +477,7 @@ int32_t CCharacterComponent::ComposeHelmModelFilePath(const ChrRacesRec* raceRec
     }
 
     *ext = '_';
-    strcpy(ext + 1, raceRec->m_clientPrefix);
+    strcpy(ext + 1, raceRec->m_ClientPrefix);
     strcat(path, s_fileDecorations[this->m_data.preferences.m_sexID]);
     strcat(path, ".mdx");
     strcpy(buffer, path);
@@ -1708,7 +1708,7 @@ static CharacterFacialHairStylesRec* GetConditionalFacialHairStyle(CharacterPref
             return nullptr;
         }
 
-        if (prefs->m_raceID == rec->m_raceID && prefs->m_sexID == rec->m_sexID && prefs->m_facialHairId == rec->m_variationID) {
+        if (prefs->m_raceID == rec->m_raceID && prefs->m_sexID == rec->m_sexID && prefs->m_facialHairId == rec->m_VariationID) {
             return rec;
         }
     }
@@ -1726,9 +1726,9 @@ static int32_t GetConditionalGeoset(CharacterPreferences* prefs) {
             return 1;
         }
 
-        if (prefs->m_raceID == rec->m_raceID && prefs->m_sexID == rec->m_sexID && prefs->m_hairStyleId == rec->m_variationID) {
-            if (rec->m_geosetID > 0) {
-                return rec->m_geosetID;
+        if (prefs->m_raceID == rec->m_raceID && prefs->m_sexID == rec->m_sexID && prefs->m_hairStyleId == rec->m_VariationID) {
+            if (rec->m_GeosetID > 0) {
+                return rec->m_GeosetID;
             }
 
             return 1;
@@ -2013,10 +2013,10 @@ void CCharacterComponent::ComponentUtilAddItemVisual(CM2Model* model, int32_t it
     }
 
     for (uint32_t i = 0; i < 5; i++) {
-        ItemVisualEffectsRec* effectRec = g_itemVisualEffectsDB.GetRecord(visualRec->m_slot[i]);
+        ItemVisualEffectsRec* effectRec = g_itemVisualEffectsDB.GetRecord(visualRec->m_Slot[i]);
 
-        if (effectRec && *effectRec->m_model) {
-            strcpy(s_pathEnd, effectRec->m_model);
+        if (effectRec && *effectRec->m_Model) {
+            strcpy(s_pathEnd, effectRec->m_Model);
             CM2Model* effectModel = model->m_scene->CreateModel(s_path, 0);
 
             if (effectModel) {
@@ -3672,7 +3672,7 @@ int32_t CCharacterComponent::UpdateItemDisplay(COMPONENT_SECTIONS section, const
         sectionData.m_layerTex[priority] = nullptr;
     }
 
-    sectionData.SetItemDisplayID(priority, displayRec->m_id);
+    sectionData.SetItemDisplayID(priority, displayRec->m_ID);
 
     return 1;
 }
@@ -5453,7 +5453,7 @@ void CCharacterComponent::ReplaceMonsterSkin(CM2Model* model, const CreatureDisp
 
     CStatus status;
     char path[260];
-    strcpy(path, modelRec->m_modelName);
+    strcpy(path, modelRec->m_ModelName);
 
     char* fileName = strrchr(path, '\\');
     fileName = fileName ? fileName + 1 : path;
@@ -5613,7 +5613,7 @@ bool CCharacterComponent::Init(ComponentData* data, const char* debug) {
 // OFFSET: 0x004F2640
 void CCharacterComponent::AddItem(ITEM_SLOT itemSlot, const ItemDisplayInfoRec* displayRec, int32_t itemVisual) {
     this->m_flags |= FLAGS::GEOSETS_DIRTY;
-    this->m_itemDisplayID[itemSlot] = displayRec->m_id;
+    this->m_itemDisplayID[itemSlot] = displayRec->m_ID;
 
     switch (itemSlot) {
         case ITEMSLOT_HEAD:

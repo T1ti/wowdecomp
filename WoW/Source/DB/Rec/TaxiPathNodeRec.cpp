@@ -16,10 +16,10 @@ const char* TaxiPathNodeRec::GetFilename() {
 // VERIFY: 7dbb2de8 auto
 // OFFSET: 0x008BA5B0
 bool TaxiPathNodeRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_pathID)
-        | !SFileReadTyped(file, &this->m_nodeIndex)
-        | !SFileReadTyped(file, &this->m_continentID)
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_PathID)
+        | !SFileReadTyped(file, &this->m_NodeIndex)
+        | !SFileReadTyped(file, &this->m_ContinentID)
         | !SFileReadTyped(file, &this->m_loc[0])
         | !SFileReadTyped(file, &this->m_loc[1])
         | !SFileReadTyped(file, &this->m_loc[2])

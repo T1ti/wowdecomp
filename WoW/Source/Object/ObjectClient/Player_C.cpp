@@ -643,7 +643,7 @@ static void InitWeaponSkills() {
         }
 
         if (!s_defenseSpellId && rec.m_effect[0] == SPELL_EFFECT_DEFENSE) {
-            s_defenseSpellId = rec.m_id;
+            s_defenseSpellId = rec.m_ID;
         }
 
         if (rec.m_equippedItemClass != ITEM_CLASS::ITEM_CLASS_WEAPON) {
@@ -670,7 +670,7 @@ static void InitWeaponSkills() {
         }
 
         if (singleBit && subClass < count) {
-            s_weaponSkills.m_data[subClass] = rec.m_id;
+            s_weaponSkills.m_data[subClass] = rec.m_ID;
         }
     }
 }
@@ -1044,11 +1044,11 @@ uint32_t GetDisplayIdFromRaceAndGender(uint32_t race, uint32_t sex) {
 
     switch (sex) {
         case UNITSEX_MALE: {
-            return raceRec->m_maleDisplayID;
+            return raceRec->m_MaleDisplayId;
         }
 
         case UNITSEX_FEMALE: {
-            return raceRec->m_femaleDisplayID;
+            return raceRec->m_FemaleDisplayId;
         }
 
         default: {
@@ -1908,7 +1908,7 @@ void __stdcall CGPlayer_C::ReadItem(uint8_t packSlot, uint8_t slot) {
 uint32_t CGPlayer_C::GetDefaultLanguage() const {
     ChrRacesRec* rec = g_chrRacesDB.GetRecord(this->m_unit->raceID);
 
-    return rec ? rec->m_baseLanguage : 0;
+    return rec ? rec->m_BaseLanguage : 0;
 }
 
 // VERIFY: 3cb1369e manual
@@ -2253,11 +2253,11 @@ int32_t Player_C_SetPlayerRenderDisabled(int32_t disabled) {
 // OFFSET: 0x006D4920
 int32_t CGPlayer_C::SpellUsesWeaponSkill(const SpellRec* spell) {
     if (spell->m_targets & SPELL_TARGET_TYPE::TARGET_FLAG_ITEM) {
-        return spell->m_id;
+        return spell->m_ID;
     }
 
     if ((spell->m_attributesExB & SPELL_ATTR2::SPELL_ATTR2_IGNORE_WEAPONSKILL) || spell->m_effect[0] == SPELL_EFFECT_WEAPON || spell->m_equippedItemClass != ITEM_CLASS::ITEM_CLASS_WEAPON || !spell->m_equippedItemSubclass) {
-        return spell->m_id;
+        return spell->m_ID;
     }
 
     for (uint32_t slot = 0; slot < NUM_VIRTUAL_MONSTER_SLOTS; slot++) {
@@ -2268,7 +2268,7 @@ int32_t CGPlayer_C::SpellUsesWeaponSkill(const SpellRec* spell) {
         }
     }
 
-    return spell->m_id;
+    return spell->m_ID;
 }
 
 // VERIFY: 22b545a2 manual
@@ -3664,7 +3664,7 @@ int32_t Packet_SMSG_DAMAGE_CALC_LOG(void* param, NETMESSAGE msgId, uint32_t time
     const char* spellName;
 
     if (spellId && g_spellDB.GetRecord(spellId, &spell)) {
-        spellName = spell.m_name;
+        spellName = spell.m_name_lang;
     } else {
         spellName = "None";
     }
@@ -4748,18 +4748,18 @@ void CGPlayer_C::AddKnownSpell(int32_t spellID, int32_t slot, BOOL learned, int3
     SkillLineAbilityRec* ability = SpellTableLookupAbility(this->m_unit->raceID, this->m_unit->classId, spellID);
     SkillLineRec* skillLine = ability ? g_skillLineDB.GetRecord(ability->m_skillLine) : nullptr;
 
-    if (skillLine && skillLine->m_id == SKILL_LINE_COMPANIONS) {
+    if (skillLine && skillLine->m_ID == SKILL_LINE_COMPANIONS) {
         this->m_companionSpells.Add(1, &spellID);
     }
 
     if (spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_IS_TRADESKILL) {
         if (skillLine) {
             HASHKEY_NONE key;
-            TRADESKILLLINE* line = this->m_tradeSkillLines.Ptr(skillLine->m_id, key);
+            TRADESKILLLINE* line = this->m_tradeSkillLines.Ptr(skillLine->m_ID, key);
 
             if (!line) {
-                line = this->m_tradeSkillLines.InternalNewNode(skillLine->m_id, 0, 0);
-                line->m_hashval = skillLine->m_id;
+                line = this->m_tradeSkillLines.InternalNewNode(skillLine->m_ID, 0, 0);
+                line->m_hashval = skillLine->m_ID;
             }
 
             *line->spells.New() = spellID;
@@ -4767,7 +4767,7 @@ void CGPlayer_C::AddKnownSpell(int32_t spellID, int32_t slot, BOOL learned, int3
 
         CGTradeSkillInfo::RefreshList(1);
     } else if (spell.m_effect[0] == SPELL_EFFECT_FEED_PET) {
-        SpellSetFeedPetSpell(spell.m_id);
+        SpellSetFeedPetSpell(spell.m_ID);
     } else if (spell.m_effect[0] == SPELL_EFFECT_TITAN_GRIP) {
         if (!this->HasEquipBypassSkill(spellID)) {
             this->m_equipBypassSkills.Add(1, &spellID);
@@ -5696,7 +5696,7 @@ bool CGPlayer_C::CanTrackObject(CGObject_C* object) {
     }
 
     for (uint32_t i = 0; i < NUM_LOCK_KEYS; i++) {
-        if (lock->m_type[i] == LOCK_KEY_SKILL && ((1 << (static_cast<uint8_t>(lock->m_index[i]) - 1)) & trackResources)) {
+        if (lock->m_type[i] == LOCK_KEY_SKILL && ((1 << (static_cast<uint8_t>(lock->m_Index[i]) - 1)) & trackResources)) {
             return true;
         }
     }
@@ -7942,7 +7942,7 @@ void CGPlayer_C::DelKnownSpell(int32_t spellId, BOOL silent) {
 
         if (skillLine) {
             HASHKEY_NONE key;
-            TRADESKILLLINE* line = this->m_tradeSkillLines.Ptr(skillLine->m_id, key);
+            TRADESKILLLINE* line = this->m_tradeSkillLines.Ptr(skillLine->m_ID, key);
 
             if (line) {
                 for (uint32_t i = line->spells.m_count; i; ) {
@@ -7968,12 +7968,12 @@ void CGPlayer_C::DelKnownSpell(int32_t spellId, BOOL silent) {
         }
 
         if (notify && !(spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_DO_NOT_DISPLAY_SPELLBOOK_AURA_ICON_COMBAT_LOG)) {
-            if (*spell.m_nameSubtext) {
+            if (*spell.m_nameSubtext_lang) {
                 char text[512];
-                SStrPrintf(text, sizeof(text), "%s (%s)", spell.m_name, spell.m_nameSubtext);
+                SStrPrintf(text, sizeof(text), "%s (%s)", spell.m_name_lang, spell.m_nameSubtext_lang);
                 CGGameUI::DisplayError(ERR_SPELL_UNLEARNED_S, text);
             } else {
-                CGGameUI::DisplayError(ERR_SPELL_UNLEARNED_S, spell.m_name);
+                CGGameUI::DisplayError(ERR_SPELL_UNLEARNED_S, spell.m_name_lang);
             }
         }
     }
@@ -8838,9 +8838,9 @@ int32_t SkillRankChangeHandler(WOWGUID guid, uint32_t offset, uint32_t count, co
         if (skillLine) {
             if (info && !(info->m_flags & (SKILL_RACE_CLASS_FLAG_HIDDEN | SKILL_RACE_CLASS_FLAG_SINGLE_RANK))) {
                 if (!newRank) {
-                    CGGameUI::DisplayError(ERR_SKILL_GAINED_S, skillLine->m_displayName);
+                    CGGameUI::DisplayError(ERR_SKILL_GAINED_S, skillLine->m_displayName_lang);
                 } else if (static_cast<int32_t>(player->GetSkillValue(index)) > 0) {
-                    CGGameUI::DisplayError(ERR_SKILL_UP_SI, skillLine->m_displayName, player->GetSkillValue(index));
+                    CGGameUI::DisplayError(ERR_SKILL_UP_SI, skillLine->m_displayName_lang, player->GetSkillValue(index));
                 }
             }
 
@@ -9767,7 +9767,7 @@ int32_t Packet_Group_9(void* param, NETMESSAGE msgId, uint32_t time, CDataStore*
 
             if (rec) {
                 for (uint32_t i = 0; i < 3; i++) {
-                    CGWorldFrame::GetActiveCamera()->AddShakeById(rec->m_cameraShake[i], &position);
+                    CGWorldFrame::GetActiveCamera()->AddShakeById(rec->m_CameraShake[i], &position);
                 }
             }
 
@@ -10636,7 +10636,7 @@ int32_t CGPlayer_C::GetAttackPowerContributionFromStat(int32_t stat, int32_t val
         return 0;
     }
 
-    bool strengthClass = classRec->m_damageBonusStat == 1;
+    bool strengthClass = classRec->m_DamageBonusStat == 1;
     int32_t bonus = value - 10 < 0 ? 0 : value - 10;
     int32_t attackPower = 0;
 
@@ -10822,7 +10822,7 @@ int32_t CGPlayer_C::GetSkillLineForSlot(int32_t hand) {
 // VERIFY: caa91b18 manual
 // OFFSET: 0x006CE140
 static bool AreaTriggerContains(const AreaTriggerRec* rec, const C3Vector& position) {
-    if (rec->m_continentID != s_areaTriggerMapID) {
+    if (rec->m_ContinentID != s_areaTriggerMapID) {
         return false;
     }
 
@@ -10867,11 +10867,11 @@ void AreaTriggersInitialize(uint32_t mapId) {
             SErrDisplayAppFatalMessage("", "", 0);
         }
 
-        if (rec->m_continentID == static_cast<int32_t>(mapId)) {
+        if (rec->m_ContinentID == static_cast<int32_t>(mapId)) {
             if (start == -1) {
                 start = i;
             }
-        } else if (rec->m_continentID > static_cast<int32_t>(mapId)) {
+        } else if (rec->m_ContinentID > static_cast<int32_t>(mapId)) {
             break;
         }
     }
@@ -10932,7 +10932,7 @@ int32_t AreaTriggerCheck(const void* data, void* param) {
 
             CDataStore msg;
             msg.Put(static_cast<uint32_t>(CMSG_AREA_TRIGGER));
-            msg.Put(static_cast<uint32_t>(rec->m_id));
+            msg.Put(static_cast<uint32_t>(rec->m_ID));
             msg.Finalize();
             ClientServices::Send2(&msg);
             s_currentAreaTrigger = rec;
@@ -11038,7 +11038,7 @@ int32_t CGPlayer_C::UpdateUnitCollisionBox(int32_t skipFitCheck, BOOL force) {
     float scale = this->GetScaledModelScale(displayInfo, modelData, &modelScale);
 
     if (fabsf(modelData->m_collisionWidth) < 0.00000095367432f || fabsf(modelData->m_collisionHeight) < 0.00000095367432f) {
-        SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_MODELS, "NOCOLLISIONBOX|%s", modelData->m_modelName);
+        SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_MODELS, "NOCOLLISIONBOX|%s", modelData->m_ModelName);
         return 1;
     }
 
@@ -11048,7 +11048,7 @@ int32_t CGPlayer_C::UpdateUnitCollisionBox(int32_t skipFitCheck, BOOL force) {
     }
 
     if (modelData->m_collisionWidth + 0.00000011920929f < 0.4167f) {
-        SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "CreatureModelData record %d (%s) collision width is too small.", displayInfo->m_modelID, modelData->m_modelName);
+        SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "CreatureModelData record %d (%s) collision width is too small.", displayInfo->m_modelID, modelData->m_ModelName);
     }
 
     if (!skipFitCheck && this->IsActivePlayer() && this->m_movementData.CollisionBoxDoesntFit(modelData->m_collisionWidth, modelData->m_collisionHeight, scale)) {
@@ -12645,7 +12645,7 @@ void __stdcall CGPlayer_C::ShowTaxiNodes(CDataStore* msg) {
                 TaxiNodesRec* node;
 
                 if ((nodeMask[i] & (1ull << bit)) && (node = g_taxiNodesDB.GetRecord(nodeID))) {
-                    ConsolePrintf("[%02d]: %s", nodeID, node->m_name);
+                    ConsolePrintf("[%02d]: %s", nodeID, node->m_Name_lang);
                 }
 
                 nodeID++;
@@ -13169,7 +13169,7 @@ void CGPlayer_C::SendTextEmote(const EmotesTextRec* emote, WOWGUID target) {
 
     int32_t standUp;
 
-    if (!this->CanPlayEmote(rec->m_emoteFlags, 1, &standUp)) {
+    if (!this->CanPlayEmote(rec->m_EmoteFlags, 1, &standUp)) {
         return;
     }
 
@@ -13178,7 +13178,7 @@ void CGPlayer_C::SendTextEmote(const EmotesTextRec* emote, WOWGUID target) {
         return;
     }
 
-    if (this->GetClientStandState() == UNIT_SLEEPING && rec->m_emoteSpecProc != EMOTESPECPROC_STANDSTATEHANDLER) {
+    if (this->GetClientStandState() == UNIT_SLEEPING && rec->m_EmoteSpecProc != EMOTESPECPROC_STANDSTATEHANDLER) {
         return;
     }
 
@@ -13188,23 +13188,23 @@ void CGPlayer_C::SendTextEmote(const EmotesTextRec* emote, WOWGUID target) {
 
     this->SetSheatheState(WEAPONMODE_SHEATHEDMODE, TRUE, FALSE);
 
-    if (rec->m_emoteSpecProc == EMOTESPECPROC_STANDSTATEHANDLER && ((1 << rec->m_emoteSpecProcParam) & s_textEmoteStandStates)) {
-        this->ChangeStandState(static_cast<UNITSTANDSTATE>(rec->m_emoteSpecProcParam));
+    if (rec->m_EmoteSpecProc == EMOTESPECPROC_STANDSTATEHANDLER && ((1 << rec->m_EmoteSpecProcParam) & s_textEmoteStandStates)) {
+        this->ChangeStandState(static_cast<UNITSTANDSTATE>(rec->m_EmoteSpecProcParam));
     } else if (rec->m_animID && this->CanPlayEmoteAnim()) {
         this->PlayBaseAnimation(rec->m_animID, ANIM_PLAY_FLAGS::PLAY_NONE);
     }
 
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_SEND_TEXT_EMOTE));
-    msg.Put(static_cast<uint32_t>(emote->m_id));
+    msg.Put(static_cast<uint32_t>(emote->m_ID));
     uint32_t sound;
 
     if (this->m_unit->unitFieldNativedisplayid == this->m_unit->unitFieldDisplayid) {
-        sound = SI2::GetTextEmoteSoundIndex(emote->m_id, this->m_unit->raceID, this->m_unit->sex);
+        sound = SI2::GetTextEmoteSoundIndex(emote->m_ID, this->m_unit->raceID, this->m_unit->sex);
     } else {
         uint32_t sex = this->GetDisplaySex();
         uint32_t race = this->GetDisplayRace();
-        sound = SI2::GetTextEmoteSoundIndex(emote->m_id, race, sex);
+        sound = SI2::GetTextEmoteSoundIndex(emote->m_ID, race, sex);
     }
 
     msg.Put(sound);
@@ -13519,7 +13519,7 @@ int32_t CGPlayer_C::GetSpellRank(const SpellRec* spell) const {
     const SpellRec* rankSpell = spell;
     int32_t spellId = const_cast<CGPlayer_C*>(this)->SpellUsesWeaponSkill(spell);
 
-    if (spellId != spell->m_id) {
+    if (spellId != spell->m_ID) {
         if (!g_spellDB.GetRecord(spellId, &weaponSpell)) {
             return 0;
         }

@@ -12,8 +12,8 @@ constexpr int32_t NUM_ITEM_VISUAL_SLOTS = 5;
 
 class ItemVisualsRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ int32_t m_slot [NUM_ITEM_VISUAL_SLOTS];
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ int32_t m_Slot [NUM_ITEM_VISUAL_SLOTS];
 
     ItemVisualsRec();
     ~ItemVisualsRec();
@@ -33,7 +33,7 @@ class ItemVisualsRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

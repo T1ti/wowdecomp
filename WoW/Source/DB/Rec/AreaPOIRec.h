@@ -32,7 +32,7 @@ enum AREA_POI_FLAGS : int32_t {
 
 class AreaPOIRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_importance;
     /* 0008 */ int32_t m_icon [NUM_AREA_POI_ICONS];
     /* 002C */ int32_t m_factionID;
@@ -40,7 +40,7 @@ class AreaPOIRec {
     /* 003C */ int32_t m_continentID;
     /* 0040 */ int32_t m_flags; // AREA_POI_FLAGS
     /* 0044 */ int32_t m_areaID;
-    /* 0048 */ const char* m_name;
+    /* 0048 */ const char* m_name_lang;
     /* 004C */ const char* m_description;
     /* 0050 */ int32_t m_worldStateID;
     /* 0054 */ int32_t m_worldMapLink;
@@ -63,7 +63,7 @@ class AreaPOIRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

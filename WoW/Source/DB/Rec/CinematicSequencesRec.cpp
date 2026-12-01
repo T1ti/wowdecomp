@@ -16,7 +16,7 @@ const char* CinematicSequencesRec::GetFilename() {
 // VERIFY: abaf627c manual
 // OFFSET: 0x008ACFA0
 bool CinematicSequencesRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_soundID)
         | !SFileReadTyped(file, &this->m_camera)) {
         return false;

@@ -14,17 +14,17 @@ enum SKILL_LINE_CATEGORY_ID : int32_t {
     SKILL_LINE_CATEGORY_PROFESSIONS = 11,
 };
 
-// SkillLine.dbc rows the client tests directly, named after m_displayName.
+// SkillLine.dbc rows the client tests directly, named after m_displayName_lang.
 enum SKILL_LINE_ID : int32_t {
     SKILL_LINE_COMPANIONS = 778,
 };
 
 class SkillLineRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_categoryID;
     /* 0008 */ int32_t m_skillCostsID;
-    /* 000C */ const char* m_displayName;
+    /* 000C */ const char* m_displayName_lang;
     /* 0010 */ const char* m_description;
     /* 0014 */ int32_t m_spellIconID;
     /* 0018 */ const char* m_alternateVerb;
@@ -48,7 +48,7 @@ class SkillLineRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

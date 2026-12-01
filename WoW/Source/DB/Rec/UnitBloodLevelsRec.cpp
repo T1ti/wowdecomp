@@ -14,8 +14,8 @@ const char* UnitBloodLevelsRec::GetFilename() {
 }
 
 bool UnitBloodLevelsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_violencelevel)) {
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_Violencelevel)) {
         return false;
     }
 

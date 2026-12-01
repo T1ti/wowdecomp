@@ -11,10 +11,10 @@ enum WEAPONSWINGTYPES : int32_t;
 
 class WeaponSwingSounds2Rec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ WEAPONSWING_SOUNDTYPES m_swingType;
-    /* 0008 */ WEAPONSWINGTYPES m_crit;
-    /* 000C */ int32_t m_soundID;
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ WEAPONSWING_SOUNDTYPES m_SwingType;
+    /* 0008 */ WEAPONSWINGTYPES m_Crit;
+    /* 000C */ int32_t m_SoundID;
 
     WeaponSwingSounds2Rec();
     ~WeaponSwingSounds2Rec();
@@ -34,7 +34,7 @@ class WeaponSwingSounds2Rec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

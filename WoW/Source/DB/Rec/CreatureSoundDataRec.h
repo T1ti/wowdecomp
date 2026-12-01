@@ -16,7 +16,7 @@ constexpr int32_t NUM_CREATURE_SOUND_FIDGETS = 5;
 
 class CreatureSoundDataRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_soundExertionID;
     /* 0008 */ int32_t m_soundExertionCriticalID;
     /* 000C */ int32_t m_soundInjuryID;
@@ -32,7 +32,7 @@ class CreatureSoundDataRec {
     /* 0034 */ int32_t m_soundAlertID;
     /* 0038 */ int32_t m_soundFidget [NUM_CREATURE_SOUND_FIDGETS];
     /* 004C */ int32_t m_customAttack [NUM_CREATURE_SOUND_CUSTOM_ATTACKS];
-    /* 005C */ int32_t m_npcsoundID;
+    /* 005C */ int32_t m_NPCSoundID;
     /* 0060 */ int32_t m_loopSoundID;
     /* 0064 */ int32_t m_creatureImpactType;
     /* 0068 */ int32_t m_soundJumpStartID;
@@ -65,7 +65,7 @@ class CreatureSoundDataRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

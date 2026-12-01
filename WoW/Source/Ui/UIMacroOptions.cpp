@@ -636,7 +636,7 @@ int32_t EvaluateChanneling(const WOWGUID* unit, const TSGrowableArray<MacroSubst
         memcpy(text, arg.m_start, length);
         text[length] = '\0';
 
-        if (!SStrCmpUTF8I(text, spell.m_name, STORM_MAX_STR)) {
+        if (!SStrCmpUTF8I(text, spell.m_name_lang, STORM_MAX_STR)) {
             return 1;
         }
     }

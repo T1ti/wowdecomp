@@ -14,8 +14,8 @@ const char* NPCSoundsRec::GetFilename() {
 }
 
 bool NPCSoundsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_soundID)) {
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_SoundID)) {
         return false;
     }
 

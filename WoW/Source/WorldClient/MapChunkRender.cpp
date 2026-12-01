@@ -397,7 +397,7 @@ int32_t CMapChunk::LoadDetailDoodadModels() {
         }
 
         for (uint32_t j = 0; j < NUM_GROUND_EFFECT_DOODADS; j++) {
-            if (record->m_doodadID[j] && !CDetailDoodad::LoadModel(record->m_doodadID[j])) {
+            if (record->m_doodadId[j] && !CDetailDoodad::LoadModel(record->m_doodadId[j])) {
                 loaded = 0;
             }
         }
@@ -1207,7 +1207,7 @@ void CMapChunk::CreateDetailDoodads() {
 
         for (uint32_t k = 0; k < NUM_GROUND_EFFECT_DOODADS; k++) {
             int32_t weight = effectTex->m_doodadWeight[k];
-            int32_t id = effectTex->m_doodadID[k];
+            int32_t id = effectTex->m_doodadId[k];
 
             if (weight) {
                 filled += weight;
@@ -1220,7 +1220,7 @@ void CMapChunk::CreateDetailDoodads() {
         }
 
         for (; filled < 16; filled++) {
-            doodads[slot & 15] = effectTex->m_doodadID[filled & 3];
+            doodads[slot & 15] = effectTex->m_doodadId[filled & 3];
             slot += 13;
         }
 

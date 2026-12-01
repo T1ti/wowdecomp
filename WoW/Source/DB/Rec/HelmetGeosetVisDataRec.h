@@ -12,7 +12,7 @@ constexpr int32_t NUM_HELMET_HIDE_GEOSETS = 7;
 
 class HelmetGeosetVisDataRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_hideGeoset [NUM_HELMET_HIDE_GEOSETS];
 
     HelmetGeosetVisDataRec();
@@ -33,7 +33,7 @@ class HelmetGeosetVisDataRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

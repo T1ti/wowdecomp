@@ -9,9 +9,9 @@ class SFileImpl;
 
 class PaperDollItemFrameRec {
     public:
-    /* 0000 */ const char* m_itemButtonName;
-    /* 0004 */ const char* m_slotIcon;
-    /* 0008 */ int32_t m_slotNumber;
+    /* 0000 */ const char* m_ItemButtonName;
+    /* 0004 */ const char* m_SlotIcon;
+    /* 0008 */ int32_t m_SlotNumber;
     /* 000C */ int32_t m_generatedID;
 
     PaperDollItemFrameRec();

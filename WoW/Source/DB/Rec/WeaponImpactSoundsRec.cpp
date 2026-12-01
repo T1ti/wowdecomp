@@ -16,7 +16,7 @@ const char* WeaponImpactSoundsRec::GetFilename() {
 // VERIFY: c4a4da4c manual
 // OFFSET: 0x008BB630
 bool WeaponImpactSoundsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_WeaponSubClassID)
         | !SFileReadTyped(file, &this->m_ParrySoundType)
         | !SFileReadTyped(file, &this->m_impactSoundID)

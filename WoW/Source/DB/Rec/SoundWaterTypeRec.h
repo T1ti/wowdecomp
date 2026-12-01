@@ -9,10 +9,10 @@ class SFileImpl;
 
 class SoundWaterTypeRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_soundType;
     /* 0008 */ int32_t m_soundSubtype;
-    /* 000C */ int32_t m_soundID;
+    /* 000C */ int32_t m_SoundID;
 
     SoundWaterTypeRec();
     ~SoundWaterTypeRec();
@@ -32,7 +32,7 @@ class SoundWaterTypeRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

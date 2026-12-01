@@ -31,7 +31,7 @@ bool ItemSubClassRec::Read(SFileImpl* file, const char* stringBuffer) {
         | !SFileReadTyped(file, &this->m_weaponParrySeq)
         | !SFileReadTyped(file, &this->m_weaponReadySeq)
         | !SFileReadTyped(file, &this->m_weaponAttackSeq)
-        | !SFileReadTyped(file, &this->m_weaponSwingSize)
+        | !SFileReadTyped(file, &this->m_WeaponSwingSize)
         | !SFileReadTyped(file, &tempdisplayName_langIndices[0])
         | !SFileReadTyped(file, &tempdisplayName_langIndices[1])
         | !SFileReadTyped(file, &tempdisplayName_langIndices[2])
@@ -70,11 +70,11 @@ bool ItemSubClassRec::Read(SFileImpl* file, const char* stringBuffer) {
     }
 
     if (stringBuffer) {
-        this->m_displayName = &stringBuffer[tempdisplayName_langIndices[s_locale]];
-        this->m_verboseName = &stringBuffer[tempverboseName_langIndices[s_locale]];
+        this->m_displayName_lang = &stringBuffer[tempdisplayName_langIndices[s_locale]];
+        this->m_verboseName_lang = &stringBuffer[tempverboseName_langIndices[s_locale]];
     } else {
-        this->m_displayName = "";
-        this->m_verboseName = "";
+        this->m_displayName_lang = "";
+        this->m_verboseName_lang = "";
     }
 
     return true;

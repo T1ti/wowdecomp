@@ -14,17 +14,17 @@ const char* StringLookupsRec::GetFilename() {
 }
 
 bool StringLookupsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t tempstringIndices[1];
+    uint32_t tempStringIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &tempstringIndices[0])) {
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &tempStringIndices[0])) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_string = &stringBuffer[tempstringIndices[0]];
+        this->m_String = &stringBuffer[tempStringIndices[0]];
     } else {
-        this->m_string = "";
+        this->m_String = "";
     }
 
     return true;

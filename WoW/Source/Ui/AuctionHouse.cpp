@@ -2335,7 +2335,7 @@ static int32_t Script_GetAuctionItemClasses(lua_State* L) {
         ItemClassRec* rec = g_itemClassDB.GetRecord(s_auctionClasses[i].m_classID);
 
         if (rec) {
-            lua_pushstring(L, rec->m_className);
+            lua_pushstring(L, rec->m_className_lang);
             count++;
         }
     }
@@ -2364,7 +2364,7 @@ static int32_t Script_GetAuctionItemSubClasses(lua_State* L) {
 
         if (rec->m_classID == s_auctionClasses[index].m_classID && !(rec->m_displayFlags & ITEM_SUBCLASS_DISPLAY_FLAG_HIDE_IN_AUCTION)) {
             lua_checkstack(L, 1);
-            lua_pushstring(L, *rec->m_verboseName ? rec->m_verboseName : rec->m_displayName);
+            lua_pushstring(L, *rec->m_verboseName_lang ? rec->m_verboseName_lang : rec->m_displayName_lang);
             count++;
         }
     }

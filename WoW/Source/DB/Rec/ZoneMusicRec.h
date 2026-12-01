@@ -10,11 +10,11 @@ class SFileImpl;
 
 class ZoneMusicRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ const char* m_setName;
-    /* 0008 */ int32_t m_silenceIntervalMin [NUM_AMBIENCES];
-    /* 0010 */ int32_t m_silenceIntervalMax [NUM_AMBIENCES];
-    /* 0018 */ int32_t m_sounds [NUM_AMBIENCES];
+    /* 0008 */ int32_t m_SilenceIntervalMin [NUM_AMBIENCES];
+    /* 0010 */ int32_t m_SilenceIntervalMax [NUM_AMBIENCES];
+    /* 0018 */ int32_t m_Sounds [NUM_AMBIENCES];
 
     ZoneMusicRec();
     ~ZoneMusicRec();
@@ -34,7 +34,7 @@ class ZoneMusicRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

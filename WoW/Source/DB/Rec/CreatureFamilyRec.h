@@ -12,7 +12,7 @@ constexpr int32_t NUM_CREATURE_FAMILY_SKILL_LINES = 2;
 
 class CreatureFamilyRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ float m_minScale;
     /* 0008 */ int32_t m_minScaleLevel;
     /* 000C */ float m_maxScale;
@@ -42,7 +42,7 @@ class CreatureFamilyRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

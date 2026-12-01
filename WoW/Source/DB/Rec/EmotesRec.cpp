@@ -16,12 +16,12 @@ const char* EmotesRec::GetFilename() {
 bool EmotesRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempemoteSlashCommandIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &tempemoteSlashCommandIndices[0])
         | !SFileReadTyped(file, &this->m_animID)
-        | !SFileReadTyped(file, &this->m_emoteFlags)
-        | !SFileReadTyped(file, &this->m_emoteSpecProc)
-        | !SFileReadTyped(file, &this->m_emoteSpecProcParam)
+        | !SFileReadTyped(file, &this->m_EmoteFlags)
+        | !SFileReadTyped(file, &this->m_EmoteSpecProc)
+        | !SFileReadTyped(file, &this->m_EmoteSpecProcParam)
         | !SFileReadTyped(file, &this->m_eventSoundID)) {
         return false;
     }

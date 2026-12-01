@@ -16,7 +16,7 @@ const char* SkillLineAbilityRec::GetFilename() {
 // VERIFY: f02255bf auto
 // OFFSET: 0x008B5D00
 bool SkillLineAbilityRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_skillLine)
         | !SFileReadTyped(file, &this->m_spell)
         | !SFileReadTyped(file, &this->m_raceMask)

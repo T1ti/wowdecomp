@@ -451,7 +451,7 @@ void CCharacterSelection::ShowCharacter() {
 
         CreatureModelDataRec* playerRec = GetModelDataRec(CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.raceID, CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.sexID);
 
-        if (!playerRec || !playerRec->m_modelName) {
+        if (!playerRec || !playerRec->m_ModelName) {
             return;
         }
 
@@ -466,7 +466,7 @@ void CCharacterSelection::ShowCharacter() {
         data.preferences.m_hairStyleId = info.hairStyleID;
         data.preferences.m_hairColorId = info.hairColorID;
         data.preferences.m_facialHairId = info.facialHairStyleID;
-        data.model2 = CCharacterSelection::m_modelFrame->GetScene()->CreateModel(playerRec->m_modelName, 0);
+        data.model2 = CCharacterSelection::m_modelFrame->GetScene()->CreateModel(playerRec->m_ModelName, 0);
         data.flags |= ComponentData::DATA_FLAGS::HIGH_RESOLUTION;
 
         CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_component->Init(&data, nullptr);
@@ -565,7 +565,7 @@ void CCharacterSelection::ShowCharacter() {
                         display->m_petModel->Release();
                     }
 
-                    CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_petModel = CCharacterSelection::m_modelFrame->GetScene()->CreateModel(modelRec->m_modelName, 0);
+                    CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_petModel = CCharacterSelection::m_modelFrame->GetScene()->CreateModel(modelRec->m_ModelName, 0);
                 }
             }
         }

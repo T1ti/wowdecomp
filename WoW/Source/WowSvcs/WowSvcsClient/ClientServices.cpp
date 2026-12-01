@@ -726,15 +726,15 @@ int32_t SendBugOpcode(uint32_t suggestion, const char* text) {
                 CGUnitData* unit = player->m_unit;
                 ChrRacesRec* race = g_chrRacesDB.GetRecord(unit->raceID);
                 ChrClassesRec* playerClass = g_chrClassesDB.GetRecord(unit->classId);
-                const char* className = playerClass ? playerClass->m_name : "Unknown";
-                const char* raceName = race ? race->m_name : "Unknown";
+                const char* className = playerClass ? playerClass->m_name_lang : "Unknown";
+                const char* raceName = race ? race->m_name_lang : "Unknown";
                 SStrPrintf(line, sizeof(line), "Character:\t%s (level %i %s %s %s)\n", player->GetUnitName(nullptr, 1), player->m_unit->unitFieldLevel, raceName, s_sexNames[player->m_unit->sex], className);
                 SStrPack(info, line, sizeof(info));
                 int32_t mapId = CGPlayer_C::GetNewContinentID();
                 MapRec* map = g_mapDB.GetRecord(mapId);
 
                 if (map) {
-                    SStrPrintf(line, sizeof(line), "Map:\t\t%u (%s)\n", mapId, map->m_directory);
+                    SStrPrintf(line, sizeof(line), "Map:\t\t%u (%s)\n", mapId, map->m_Directory);
                 } else {
                     SStrPrintf(line, sizeof(line), "Map:\t\t%u\n", mapId);
                 }
@@ -777,7 +777,7 @@ int32_t SendBugOpcode(uint32_t suggestion, const char* text) {
                         continue;
                     }
 
-                    const char* spellName = g_spellDB.GetRecord(spellId, &spell) ? spell.m_name : "UNKNOWN";
+                    const char* spellName = g_spellDB.GetRecord(spellId, &spell) ? spell.m_name_lang : "UNKNOWN";
                     SStrPrintf(line, sizeof(line), "\t%s(%d)\n", spellName, spellId);
                     SStrPack(info, line, sizeof(info));
                 }

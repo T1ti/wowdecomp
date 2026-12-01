@@ -10,8 +10,8 @@ class SFileImpl;
 
 class NPCSoundsRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ int32_t m_soundID [NPCSOUNDS::NUM_NPCSOUNDS];
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ int32_t m_SoundID [NPCSOUNDS::NUM_NPCSOUNDS];
 
     NPCSoundsRec();
     ~NPCSoundsRec();
@@ -31,7 +31,7 @@ class NPCSoundsRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

@@ -9,7 +9,7 @@ class SFileImpl;
 
 class SpellVisualEffectNameRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ const char* m_name;
     /* 0008 */ const char* m_fileName;
     /* 000C */ float m_areaEffectSize;
@@ -35,7 +35,7 @@ class SpellVisualEffectNameRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

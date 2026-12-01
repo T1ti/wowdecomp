@@ -16,11 +16,11 @@ const char* AttackAnimKitsRec::GetFilename() {
 // VERIFY: 72abedab manual
 // OFFSET: 0x008B8BA0
 bool AttackAnimKitsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_itemSubclassID)
-        | !SFileReadTyped(file, &this->m_animTypeID)
-        | !SFileReadTyped(file, &this->m_animFrequency)
-        | !SFileReadTyped(file, &this->m_whichHand)) {
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_ItemSubclassID)
+        | !SFileReadTyped(file, &this->m_AnimTypeID)
+        | !SFileReadTyped(file, &this->m_AnimFrequency)
+        | !SFileReadTyped(file, &this->m_WhichHand)) {
         return false;
     }
 

@@ -18,7 +18,7 @@ enum EMOTES_TEXT_SLOT : uint32_t {
 
 class EmotesTextRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ const char* m_name;
     /* 0008 */ int32_t m_emoteID;
     /* 000C */ int32_t m_emoteText [NUM_EMOTES_TEXT_SLOTS];
@@ -41,7 +41,7 @@ class EmotesTextRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

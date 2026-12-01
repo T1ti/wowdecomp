@@ -107,7 +107,7 @@ static int32_t QSortRoster(const void* a, const void* b) {
                     continue;
                 }
 
-                result = SStrSortUTF8I(class1->m_name, class2->m_name, STORM_MAX_STR);
+                result = SStrSortUTF8I(class1->m_name_lang, class2->m_name_lang, STORM_MAX_STR);
                 break;
             }
             case CGArenaTeamInfo::SORT_COLUMN::COLUMN_WEEK_GAMES:
@@ -683,7 +683,7 @@ static int32_t Script_GetArenaTeamRosterInfo(lua_State* L) {
         if (className) {
             lua_pushstring(L, className);
         } else {
-            lua_pushstring(L, chrClass->m_name);
+            lua_pushstring(L, chrClass->m_name_lang);
         }
     } else {
         lua_pushnil(L);

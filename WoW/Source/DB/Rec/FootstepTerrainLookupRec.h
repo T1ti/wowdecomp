@@ -9,11 +9,11 @@ class SFileImpl;
 
 class FootstepTerrainLookupRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ int32_t m_creatureFootstepID;
-    /* 0008 */ int32_t m_terrainSoundID;
-    /* 000C */ int32_t m_soundID;
-    /* 0010 */ int32_t m_soundIdsplash;
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ int32_t m_CreatureFootstepID;
+    /* 0008 */ int32_t m_TerrainSoundID;
+    /* 000C */ int32_t m_SoundID;
+    /* 0010 */ int32_t m_SoundIDSplash;
 
     FootstepTerrainLookupRec();
     ~FootstepTerrainLookupRec();
@@ -33,7 +33,7 @@ class FootstepTerrainLookupRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

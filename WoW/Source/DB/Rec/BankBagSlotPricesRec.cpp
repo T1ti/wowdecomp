@@ -16,8 +16,8 @@ const char* BankBagSlotPricesRec::GetFilename() {
 // VERIFY: b107146c auto
 // OFFSET: 0x008B7350
 bool BankBagSlotPricesRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_cost)) {
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_Cost)) {
         return false;
     }
 

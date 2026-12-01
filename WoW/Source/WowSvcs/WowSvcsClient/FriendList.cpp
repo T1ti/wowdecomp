@@ -505,7 +505,7 @@ int32_t CompareWhoResults(const void* a, const void* b) {
                     continue;
                 }
 
-                result = SStrSortUTF8I(leftClass->m_name, rightClass->m_name, STORM_MAX_STR);
+                result = SStrSortUTF8I(leftClass->m_name_lang, rightClass->m_name_lang, STORM_MAX_STR);
                 break;
             }
 
@@ -521,7 +521,7 @@ int32_t CompareWhoResults(const void* a, const void* b) {
                     continue;
                 }
 
-                result = SStrSortUTF8I(leftRace->m_name, rightRace->m_name, STORM_MAX_STR);
+                result = SStrSortUTF8I(leftRace->m_name_lang, rightRace->m_name_lang, STORM_MAX_STR);
                 break;
             }
 
@@ -670,8 +670,8 @@ void FriendList::SendWho(const char* filter) {
                             for (int32_t i = 0; i < g_chrRacesDB.GetNumRecords(); i++) {
                                 ChrRacesRec* race = g_chrRacesDB.GetRecordByIndex(i);
 
-                                if (SStrStrUTF8I(race->m_name, raceText)) {
-                                    raceMask |= 1 << race->m_id;
+                                if (SStrStrUTF8I(race->m_name_lang, raceText)) {
+                                    raceMask |= 1 << race->m_ID;
                                 }
                             }
                         } else {
@@ -687,8 +687,8 @@ void FriendList::SendWho(const char* filter) {
                                 for (int32_t i = 0; i < g_chrClassesDB.GetNumRecords(); i++) {
                                     ChrClassesRec* chrClass = g_chrClassesDB.GetRecordByIndex(i);
 
-                                    if (SStrStrUTF8I(chrClass->m_name, classText)) {
-                                        classMask |= 1 << chrClass->m_id;
+                                    if (SStrStrUTF8I(chrClass->m_name_lang, classText)) {
+                                        classMask |= 1 << chrClass->m_ID;
                                     }
                                 }
                             } else {
@@ -803,13 +803,13 @@ bool __stdcall FriendList::MatchesFilter(CGPlayer_C* player, const char* filter)
 
     ChrRacesRec* race = g_chrRacesDB.GetRecord(player->m_unit->raceID);
 
-    if (race && SStrStrUTF8I(race->m_name, filter)) {
+    if (race && SStrStrUTF8I(race->m_name_lang, filter)) {
         return true;
     }
 
     ChrClassesRec* chrClass = g_chrClassesDB.GetRecord(player->m_unit->classId);
 
-    if (chrClass && SStrStrUTF8I(chrClass->m_name, filter)) {
+    if (chrClass && SStrStrUTF8I(chrClass->m_name_lang, filter)) {
         return true;
     }
 
@@ -2512,7 +2512,7 @@ static int32_t Script_GetFriendInfo(lua_State* L) {
     if (chrClass) {
         WOWGUID none = WOWGUID();
         const char* className = CGUnit_C::GetDisplayClassName(nullptr, g_nameDBCache.GetRecord(info->m_guid.m_guid, none, nullptr, nullptr, false));
-        lua_pushstring(L, className ? className : chrClass->m_name);
+        lua_pushstring(L, className ? className : chrClass->m_name_lang);
     } else {
         lua_pushstring(L, unknown);
     }

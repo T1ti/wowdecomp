@@ -16,11 +16,11 @@ const char* CreatureModelDataRec::GetFilename() {
 // VERIFY: e3868028 auto
 // OFFSET: 0x008AD800
 bool CreatureModelDataRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t tempmodelNameIndices[1];
+    uint32_t tempModelNameIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_flags)
-        | !SFileReadTyped(file, &tempmodelNameIndices[0])
+        | !SFileReadTyped(file, &tempModelNameIndices[0])
         | !SFileReadTyped(file, &this->m_sizeClass)
         | !SFileReadTyped(file, &this->m_modelScale)
         | !SFileReadTyped(file, &this->m_bloodID)
@@ -50,9 +50,9 @@ bool CreatureModelDataRec::Read(SFileImpl* file, const char* stringBuffer) {
     }
 
     if (stringBuffer) {
-        this->m_modelName = &stringBuffer[tempmodelNameIndices[0]];
+        this->m_ModelName = &stringBuffer[tempModelNameIndices[0]];
     } else {
-        this->m_modelName = "";
+        this->m_ModelName = "";
     }
 
     return true;

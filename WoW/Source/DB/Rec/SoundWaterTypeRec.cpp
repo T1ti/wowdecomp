@@ -14,10 +14,10 @@ const char* SoundWaterTypeRec::GetFilename() {
 }
 
 bool SoundWaterTypeRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_soundType)
         | !SFileReadTyped(file, &this->m_soundSubtype)
-        | !SFileReadTyped(file, &this->m_soundID)) {
+        | !SFileReadTyped(file, &this->m_SoundID)) {
         return false;
     }
 

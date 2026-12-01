@@ -97,7 +97,7 @@ static int32_t Script_GetBankSlotCost(lua_State* L) {
     int32_t cost;
 
     if (player && (rec = g_bankBagSlotPricesDB.GetRecord(player->m_player->numBankSlots + 1))) {
-        cost = rec->m_cost;
+        cost = rec->m_Cost;
     } else {
         cost = 0;
     }
@@ -120,7 +120,7 @@ static uint32_t GetBankSlotCost(int32_t slot) {
     BankBagSlotPricesRec* rec = g_bankBagSlotPricesDB.GetRecord(slot);
 
     if (rec) {
-        return rec->m_cost;
+        return rec->m_Cost;
     }
 
     return 0;

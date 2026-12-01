@@ -16,8 +16,8 @@ enum CREATURE_TYPE_REC_FLAGS : int32_t {
 
 class CreatureTypeRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ const char* m_name;
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ const char* m_name_lang;
     /* 0008 */ CREATURE_TYPE_REC_FLAGS m_flags;
 
     CreatureTypeRec();
@@ -38,7 +38,7 @@ class CreatureTypeRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

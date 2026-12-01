@@ -14,8 +14,8 @@ const char* GroundEffectTextureRec::GetFilename() {
 }
 
 bool GroundEffectTextureRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_doodadID)
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_doodadId)
         | !SFileReadTyped(file, &this->m_doodadWeight)
         | !SFileReadTyped(file, &this->m_density)
         | !SFileReadTyped(file, &this->m_sound)) {

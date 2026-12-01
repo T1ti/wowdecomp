@@ -14,10 +14,10 @@ const char* TaxiPathRec::GetFilename() {
 }
 
 bool TaxiPathRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_fromTaxiNode)
-        | !SFileReadTyped(file, &this->m_toTaxiNode)
-        | !SFileReadTyped(file, &this->m_cost)) {
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_FromTaxiNode)
+        | !SFileReadTyped(file, &this->m_ToTaxiNode)
+        | !SFileReadTyped(file, &this->m_Cost)) {
         return false;
     }
 

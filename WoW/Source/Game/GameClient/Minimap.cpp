@@ -740,7 +740,7 @@ int32_t MinimapBuildPOIDirectionData(TSGrowableArray<POIDIRECTIONDATA>* directio
     for (uint32_t i = 0; i < s_numDistantPOI; i++) {
         POIDIRECTIONDATA* direction = &directionData->m_data[i];
         AreaPOIRec* poi = s_pois.m_data[s_closestPOIs[i]];
-        SStrCopy(direction->name, poi->m_name, sizeof(direction->name));
+        SStrCopy(direction->name, poi->m_name_lang, sizeof(direction->name));
         direction->facing = s_closestPOIFacing[i];
         poi = s_pois.m_data[s_closestPOIs[i]];
         direction->alwaysShow = poi == &s_dynamicPOIs[DYNAMIC_POI_GOSSIP] || poi == &s_dynamicPOIs[DYNAMIC_POI_CORPSE] || poi == &s_dynamicPOIs[DYNAMIC_POI_QUEST] || (poi->m_flags & AREA_POI_FLAG_SHOW_WHEN_INDOORS);
@@ -836,12 +836,12 @@ static int32_t MinimapBuildSource(const int32_t* tile, char* buffer, uint32_t si
     *buffer = 0;
     MapRec* map = g_mapDB.GetRecord(s_mapId);
 
-    if (!map || !*map->m_directory) {
+    if (!map || !*map->m_Directory) {
         SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "NOCONTINENTNAME|%d", s_mapId);
         return 0;
     }
 
-    SStrPrintf(buffer, size, s_minimapTileFormat, map->m_directory, tile[0], tile[1]);
+    SStrPrintf(buffer, size, s_minimapTileFormat, map->m_Directory, tile[0], tile[1]);
     MINIMAPMD5NAME* name = s_md5Names.Ptr(buffer);
 
     if (!name) {
@@ -1296,7 +1296,7 @@ void MinimapInitialize(int32_t mapId) {
     for (uint32_t i = 0; i < NUM_DYNAMIC_POIS; i++) {
         s_pois.m_data[s_numPOIs - NUM_DYNAMIC_POIS + i] = &s_dynamicPOIs[i];
         memset(&s_dynamicPOIs[i], 0, sizeof(s_dynamicPOIs[i]));
-        s_dynamicPOIs[i].m_name = s_dynamicPOINames[i];
+        s_dynamicPOIs[i].m_name_lang = s_dynamicPOINames[i];
     }
 
     s_closestPOIFacing[0] = -1.0f;

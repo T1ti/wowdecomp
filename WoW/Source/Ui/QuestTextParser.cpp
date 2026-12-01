@@ -278,7 +278,7 @@ static int32_t SpellParserVariable(char* buffer, uint32_t size, const char** cur
 int32_t SpellItemEnchantmentParseText(const SpellItemEnchantmentRec* enchant, char* buffer, uint32_t size, int32_t value) {
     int32_t failed = 0;
     *buffer = '\0';
-    const char* text = enchant->m_name;
+    const char* text = enchant->m_name_lang;
 
     for (const char* dollar = SStrChr(text, '$'); dollar && *dollar; dollar = SStrChr(text, '$')) {
         int32_t length = dollar - text;
@@ -1641,7 +1641,7 @@ int32_t SpellParserParseText(const SpellRec* spell, char* buffer, uint32_t size,
     const char* description;
 
     if (!useAuraDescription || !*(description = spell->m_auraDescription)) {
-        description = spell->m_description;
+        description = spell->m_description_lang;
     }
 
     const char* cursor = SStrChr(description, '$');

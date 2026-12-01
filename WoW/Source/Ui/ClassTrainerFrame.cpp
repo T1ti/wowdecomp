@@ -268,10 +268,10 @@ static int32_t QSortServices_General(const void* a, const void* b) {
         return static_cast<uint32_t>(serviceB->skillRankReq) < static_cast<uint32_t>(serviceA->skillRankReq) ? 1 : -1;
     }
 
-    int32_t result = SStrSortUTF8I(spellA.m_name, spellB.m_name, STORM_MAX_STR);
+    int32_t result = SStrSortUTF8I(spellA.m_name_lang, spellB.m_name_lang, STORM_MAX_STR);
 
     if (!result) {
-        result = SStrSortUTF8I(spellA.m_nameSubtext, spellB.m_nameSubtext, STORM_MAX_STR);
+        result = SStrSortUTF8I(spellA.m_nameSubtext_lang, spellB.m_nameSubtext_lang, STORM_MAX_STR);
     }
 
     return result;
@@ -310,7 +310,7 @@ static int32_t QSortServices_Tradeskill(const void* a, const void* b) {
         return static_cast<uint32_t>(serviceB->skillRankReq) < static_cast<uint32_t>(serviceA->skillRankReq) ? 1 : -1;
     }
 
-    return SStrSortUTF8I(spellA.m_name, spellB.m_name, STORM_MAX_STR);
+    return SStrSortUTF8I(spellA.m_name_lang, spellB.m_name_lang, STORM_MAX_STR);
 }
 
 // VERIFY: f786a100 manual
@@ -467,7 +467,7 @@ void CGClassTrainer::RefreshList() {
                     continue;
                 }
 
-                spellId = spell.m_id;
+                spellId = spell.m_ID;
             }
 
             total++;
@@ -476,7 +476,7 @@ void CGClassTrainer::RefreshList() {
                 known++;
             }
 
-            if (spellId == spell.m_id) {
+            if (spellId == spell.m_ID) {
                 break;
             }
         }
@@ -632,11 +632,11 @@ const char* CGClassTrainer::GetServiceName(uint32_t index) {
         }
 
         SkillLineRec* skillLine = g_skillLineDB.GetRecord(service->skillLine);
-        return skillLine ? skillLine->m_displayName : nullptr;
+        return skillLine ? skillLine->m_displayName_lang : nullptr;
     }
 
     SpellRec spell;
-    const char* name = g_spellDB.GetRecord(CGClassTrainer::m_services.m_data[index]->spellID, &spell) ? spell.m_name : nullptr;
+    const char* name = g_spellDB.GetRecord(CGClassTrainer::m_services.m_data[index]->spellID, &spell) ? spell.m_name_lang : nullptr;
     return name;
 }
 
@@ -652,7 +652,7 @@ const char* CGClassTrainer::GetServiceSubtext(uint32_t index) {
     }
 
     SpellRec spell;
-    const char* subtext = g_spellDB.GetRecord(CGClassTrainer::m_services.m_data[index]->spellID, &spell) ? spell.m_nameSubtext : nullptr;
+    const char* subtext = g_spellDB.GetRecord(CGClassTrainer::m_services.m_data[index]->spellID, &spell) ? spell.m_nameSubtext_lang : nullptr;
     return subtext;
 }
 
@@ -719,7 +719,7 @@ static int32_t QSortSkillLines(const void* a, const void* b) {
     SkillLineRec* lineB = g_skillLineDB.GetRecord(infoB->skillLine);
 
     if (lineA && lineB) {
-        return SStrSortUTF8I(lineA->m_displayName, lineB->m_displayName, STORM_MAX_STR);
+        return SStrSortUTF8I(lineA->m_displayName_lang, lineB->m_displayName_lang, STORM_MAX_STR);
     }
 
     return 0;
@@ -749,7 +749,7 @@ static int32_t GetSkillLineFromService(int32_t spellId) {
         return 0;
     }
 
-    return player->GetAbilitySkillLine(effect < 0 ? spell.m_id : spell.m_effectTriggerSpell[effect]);
+    return player->GetAbilitySkillLine(effect < 0 ? spell.m_ID : spell.m_effectTriggerSpell[effect]);
 }
 
 // VERIFY: 24a792d1 manual
@@ -1045,7 +1045,7 @@ static int32_t Script_GetTrainerSkillLines(lua_State* L) {
     for (uint32_t i = 0; i < count; i++) {
         int32_t skillLine = i < CGClassTrainer::m_numSkillLines ? CGClassTrainer::m_skillLines.m_data[i]->skillLine : 0;
         SkillLineRec* rec = g_skillLineDB.GetRecord(skillLine);
-        lua_pushstring(L, rec ? rec->m_displayName : nullptr);
+        lua_pushstring(L, rec ? rec->m_displayName_lang : nullptr);
     }
 
     return count;
@@ -1116,7 +1116,7 @@ static int32_t Script_GetTrainerServiceSkillLine(lua_State* L) {
                 if (effect == SPELL_EFFECT_SKILL_STEP) {
                     skill = g_skillLineDB.GetRecord(spell.m_effectMiscValue[i]);
                 } else {
-                    int32_t spellId = effect != SPELL_EFFECT_LEARN_SPELL || spell.m_implicitTargetA[i] == SPELL_IMPLICIT_TARGET::TARGET_UNIT_PET ? spell.m_id : spell.m_effectTriggerSpell[i];
+                    int32_t spellId = effect != SPELL_EFFECT_LEARN_SPELL || spell.m_implicitTargetA[i] == SPELL_IMPLICIT_TARGET::TARGET_UNIT_PET ? spell.m_ID : spell.m_effectTriggerSpell[i];
                     SkillLineAbilityRec* ability = SpellTableLookupAbility(player->m_unit->raceID, player->m_unit->classId, spellId);
 
                     if (!ability) {
@@ -1127,7 +1127,7 @@ static int32_t Script_GetTrainerServiceSkillLine(lua_State* L) {
                 }
 
                 if (skill) {
-                    lua_pushstring(L, skill->m_displayName);
+                    lua_pushstring(L, skill->m_displayName_lang);
                     return 1;
                 }
             }
@@ -1305,8 +1305,8 @@ static int32_t Script_GetTrainerServiceSkillReq(lua_State* L) {
             met = 0;
         }
 
-        if (skillLine->m_displayName && *skillLine->m_displayName) {
-            lua_pushstring(L, skillLine->m_displayName);
+        if (skillLine->m_displayName_lang && *skillLine->m_displayName_lang) {
+            lua_pushstring(L, skillLine->m_displayName_lang);
             lua_pushnumber(L, service->skillRankReq);
 
             if (met) {
@@ -1350,10 +1350,10 @@ static int32_t Script_GetTrainerServiceAbilityReq(lua_State* L) {
         SpellRec spell;
 
         if (g_spellDB.GetRecord(service->abilityReq[ability], &spell)) {
-            if (spell.m_nameSubtext && *spell.m_nameSubtext) {
-                SStrPrintf(text, sizeof(text), "%s (%s)", spell.m_name, spell.m_nameSubtext);
+            if (spell.m_nameSubtext_lang && *spell.m_nameSubtext_lang) {
+                SStrPrintf(text, sizeof(text), "%s (%s)", spell.m_name_lang, spell.m_nameSubtext_lang);
             } else {
-                SStrCopy(text, spell.m_name, sizeof(text));
+                SStrCopy(text, spell.m_name_lang, sizeof(text));
             }
 
             if (!player->IsSpellKnown(service->abilityReq[ability]) && !player->IsSpellSuperceded(service->abilityReq[ability])) {
@@ -1422,7 +1422,7 @@ static int32_t Script_GetTrainerServiceStepReq(lua_State* L) {
                 }
             }
 
-            name = spell.m_name;
+            name = spell.m_name_lang;
         }
     }
 
@@ -1456,7 +1456,7 @@ static int32_t Script_GetTrainerServiceDescription(lua_State* L) {
         SpellRec spell;
 
         if (g_spellDB.GetRecord(service->spellID, &spell)) {
-            if (spell.m_description && *spell.m_description) {
+            if (spell.m_description_lang && *spell.m_description_lang) {
                 char text[1024];
                 SpellParserParseText(&spell, text, sizeof(text), 0, 0, 0, 0, 1, 0);
                 lua_pushstring(L, text);
@@ -1465,7 +1465,7 @@ static int32_t Script_GetTrainerServiceDescription(lua_State* L) {
 
             if ((spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_IS_TRADESKILL) && (spell.m_effect[0] == SPELL_EFFECT_CREATE_ITEM || spell.m_effect[0] == SPELL_EFFECT_CREATE_ITEM_2 || spell.m_effect[0] == SPELL_EFFECT_CREATE_RANDOM_ITEM) && spell.m_effectItemType[0]) {
                 WOWGUID guid;
-                guid.m_guid = static_cast<uint32_t>(spell.m_id) | WOWGUID_SPELL_QUERY_TAG;
+                guid.m_guid = static_cast<uint32_t>(spell.m_ID) | WOWGUID_SPELL_QUERY_TAG;
                 ItemStats_C* stats = g_itemDBCache.GetRecord(spell.m_effectItemType[0], guid, TrainerItemCallback, nullptr, false);
 
                 if (stats && stats->m_description && *stats->m_description) {
@@ -1532,7 +1532,7 @@ static int32_t Script_GetTrainerServiceStepIncrease(lua_State* L) {
                     char format[256];
                     char text[256];
                     SStrCopy(format, FrameScript_GetText("INCREASE_POTENTIAL", -1, GENDER_NOT_APPLICABLE), sizeof(format));
-                    SStrPrintf(text, sizeof(text), format, skillLine->m_displayName, 5 * increase);
+                    SStrPrintf(text, sizeof(text), format, skillLine->m_displayName_lang, 5 * increase);
                     lua_pushstring(L, text);
                     return 1;
                 }

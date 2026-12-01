@@ -61,7 +61,7 @@ class SpellVisualKitRec {
         RAW_ANIMATION_ID_MASK = 0xC,
     };
 
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_startAnimID;
     /* 0008 */ int32_t m_animID;
     /* 000C */ int32_t m_headEffect;
@@ -101,7 +101,7 @@ class SpellVisualKitRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

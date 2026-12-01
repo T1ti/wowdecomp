@@ -34,9 +34,9 @@ class ItemSubClassRec {
     /* 0018 */ int32_t m_weaponParrySeq;
     /* 001C */ int32_t m_weaponReadySeq;
     /* 0020 */ int32_t m_weaponAttackSeq;
-    /* 0024 */ WEAPONSWING_SOUNDTYPES m_weaponSwingSize;
-    /* 0028 */ const char* m_displayName;
-    /* 002C */ const char* m_verboseName;
+    /* 0024 */ WEAPONSWING_SOUNDTYPES m_WeaponSwingSize;
+    /* 0028 */ const char* m_displayName_lang;
+    /* 002C */ const char* m_verboseName_lang;
     /* 0030 */ int32_t m_generatedID;
 
     ItemSubClassRec();

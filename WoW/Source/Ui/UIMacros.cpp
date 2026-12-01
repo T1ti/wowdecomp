@@ -211,7 +211,7 @@ void CGUIMacros::GetFullIconPath(uint32_t id, char* buffer, uint32_t size) {
                         uint32_t count = unit->GetAuraCount();
 
                         for (uint32_t i = 0; i < count; i++) {
-                            if (unit->GetAuraSpellId(i) == spell.m_id && (unit->GetAuraFlags(i) & AURA_FLAG_CANCELABLE)) {
+                            if (unit->GetAuraSpellId(i) == spell.m_ID && (unit->GetAuraFlags(i) & AURA_FLAG_CANCELABLE)) {
                                 iconId = spell.m_activeIconID;
                                 break;
                             }
@@ -1334,8 +1334,8 @@ static int32_t Script_GetMacroSpell(lua_State* L) {
     SpellRec spell;
 
     if (g_spellDB.GetRecord(macro->spellID, &spell)) {
-        lua_pushstring(L, spell.m_name);
-        lua_pushstring(L, spell.m_nameSubtext);
+        lua_pushstring(L, spell.m_name_lang);
+        lua_pushstring(L, spell.m_nameSubtext_lang);
     } else {
         lua_pushnil(L);
         lua_pushnil(L);

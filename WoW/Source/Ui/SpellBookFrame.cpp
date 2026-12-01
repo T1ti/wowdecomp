@@ -178,7 +178,7 @@ void CGSpellBook::UpdateUsable() {
             bool noMana = !power;
 
             if ((usable && power) != (info->usable && !info->noMana) && usable && !noMana) {
-                SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_SPELL_ACTIVE, spell.m_name);
+                SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_SPELL_ACTIVE, spell.m_name_lang);
             }
 
             info->usable = usable;
@@ -228,7 +228,7 @@ void CGSpellBook::InitializeGame() {
 // VERIFY: adefcf10 manual
 // OFFSET: 0x0053B540
 int32_t CGSpellBook::GetSpellProgressionRank(const SpellRec* spell) {
-    const char* subtext = spell->m_nameSubtext;
+    const char* subtext = spell->m_nameSubtext_lang;
     int32_t rank = 0;
     uint32_t length = SStrLen(subtext);
 
@@ -412,7 +412,7 @@ void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t learned) {
             STORM_ASSERT(g_spellDB.RecordExists(m_combatFeedbackSpells[i].spellID));
             g_spellDB.GetRecord(m_combatFeedbackSpells.m_data[i].spellID, &other);
 
-            if (SStrCmp(spell.m_name, other.m_name, STORM_MAX_STR)) {
+            if (SStrCmp(spell.m_name_lang, other.m_name_lang, STORM_MAX_STR)) {
                 continue;
             }
 
@@ -444,7 +444,7 @@ void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t learned) {
     }
 
     if (spell.m_attributesExB & (SPELL_ATTR2::SPELL_ATTR2_INCLUDE_IN_ADVANCED_COMBAT_LOG | SPELL_ATTR2::SPELL_ATTR2_DO_NOT_CONSUME_IF_GAINED_DURING_CAST)) {
-        Spell_C_SetCooldownLeft(spell.m_id, 0, spell.m_category, spell.m_recoveryTime, 0, true, 0);
+        Spell_C_SetCooldownLeft(spell.m_ID, 0, spell.m_category, spell.m_recoveryTime, 0, true, 0);
     }
 
     if (!(spell.m_attributesExB & SPELL_ATTR2::SPELL_ATTR2_NO_SHAPESHIFT_UI)) {
@@ -502,7 +502,7 @@ void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t learned) {
 
     if (spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_IS_TRADESKILL) {
         if (notify) {
-            CGGameUI::DisplayError(ERR_LEARN_RECIPE_S, spell.m_name);
+            CGGameUI::DisplayError(ERR_LEARN_RECIPE_S, spell.m_name_lang);
         }
 
         return;
@@ -541,10 +541,10 @@ void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t learned) {
     if (notify) {
         char name[512];
 
-        if (*spell.m_nameSubtext) {
-            SStrPrintf(name, sizeof(name), "%s (%s)", spell.m_name, spell.m_nameSubtext);
+        if (*spell.m_nameSubtext_lang) {
+            SStrPrintf(name, sizeof(name), "%s (%s)", spell.m_name_lang, spell.m_nameSubtext_lang);
         } else {
-            SStrCopy(name, spell.m_name, sizeof(name));
+            SStrCopy(name, spell.m_name_lang, sizeof(name));
         }
 
         CGGameUI::DisplayError(spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_IS_ABILITY ? ERR_LEARN_ABILITY_S : ERR_LEARN_SPELL_S, name);
@@ -597,7 +597,7 @@ void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t learned) {
                             continue;
                         }
 
-                        if (SStrCmp(spell.m_name, other.m_name, STORM_MAX_STR)) {
+                        if (SStrCmp(spell.m_name_lang, other.m_name_lang, STORM_MAX_STR)) {
                             continue;
                         }
 
@@ -704,7 +704,7 @@ void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t learned) {
 
             for (int32_t slot = offset; slot < offset + 12; slot++) {
                 if (!CGActionBar::HasAction(slot)) {
-                    CGGameUI::SetCursorSpell(spell.m_id);
+                    CGGameUI::SetCursorSpell(spell.m_ID);
                     CGActionBar::PutActionInSlot(slot);
                     break;
                 }
@@ -778,7 +778,7 @@ void CGSpellBook::UpdateSpells(BOOL sortSpells, BOOL sortPetSpells, BOOL updateS
                     break;
                 }
 
-                if (SStrCmp(current.m_name, previous.m_name, STORM_MAX_STR) || !CGSpellBook::GetSpellProgressionRank(&current)) {
+                if (SStrCmp(current.m_name_lang, previous.m_name_lang, STORM_MAX_STR) || !CGSpellBook::GetSpellProgressionRank(&current)) {
                     visible++;
                     STORM_ASSERT(m_numHighestRankSpells >= 0 && m_numHighestRankSpells < ARRSIZE(m_knownHighestRankSpells));
                     STORM_ASSERT(spellOffset + index - 1 < ARRSIZE(m_knownSpells)); // 12213: "spellOffset+index-1 >= 0 && spellOffset+index-1 < ARRSIZE(m_knownSpells)"
@@ -910,7 +910,7 @@ int __cdecl SortSkillInfoByName(const void* a, const void* b) {
         return 0;
     }
 
-    return SStrSortUTF8I(recA->m_displayName, recB->m_displayName, STORM_MAX_STR);
+    return SStrSortUTF8I(recA->m_displayName_lang, recB->m_displayName_lang, STORM_MAX_STR);
 }
 
 // VERIFY: 10561fff manual
@@ -924,7 +924,7 @@ int __cdecl SortSpellUsableInfo(const void* a, const void* b) {
     }
 
     if (spellA.m_stanceBarOrder < 0 && spellB.m_stanceBarOrder < 0) {
-        return spellA.m_id >= spellB.m_id ? 1 : -1;
+        return spellA.m_ID >= spellB.m_ID ? 1 : -1;
     }
 
     if (spellA.m_stanceBarOrder == -1) {
@@ -1222,14 +1222,14 @@ int __cdecl SortSpellsForDisplay(const void* a, const void* b) {
         return 0;
     }
 
-    uint32_t tabA = GetSpellSkillInfoIndex(spellA.m_id);
-    uint32_t tabB = GetSpellSkillInfoIndex(spellB.m_id);
+    uint32_t tabA = GetSpellSkillInfoIndex(spellA.m_ID);
+    uint32_t tabB = GetSpellSkillInfoIndex(spellB.m_ID);
 
     if (tabA != tabB) {
         return tabA < tabB ? -1 : 1;
     }
 
-    int result = SStrSortUTF8I(spellA.m_name, spellB.m_name, STORM_MAX_STR);
+    int result = SStrSortUTF8I(spellA.m_name_lang, spellB.m_name_lang, STORM_MAX_STR);
 
     if (result) {
         return result;
@@ -1248,7 +1248,7 @@ int __cdecl SortSpellsForDisplay(const void* a, const void* b) {
     }
 
     if (!rankA || !rankB) {
-        return SStrSortUTF8I(spellA.m_nameSubtext, spellB.m_nameSubtext, STORM_MAX_STR);
+        return SStrSortUTF8I(spellA.m_nameSubtext_lang, spellB.m_nameSubtext_lang, STORM_MAX_STR);
     }
 
     if (rankA < rankB) {
@@ -1267,10 +1267,10 @@ void CGSpellBook::AddSpellToNameCache(int32_t spellId, BOOL isPet) {
         return;
     }
 
-    SPELLSBYNAME* entry = s_spellsByName.Ptr(spell.m_name);
+    SPELLSBYNAME* entry = s_spellsByName.Ptr(spell.m_name_lang);
 
     if (!entry) {
-        entry = s_spellsByName.New(spell.m_name, 0, 0);
+        entry = s_spellsByName.New(spell.m_name_lang, 0, 0);
     }
 
     uint32_t rank = CGSpellBook::GetSpellProgressionRank(&spell);
@@ -1296,8 +1296,8 @@ void CGSpellBook::AddSpellToNameCache(int32_t spellId, BOOL isPet) {
     node->m_spellId = spellId;
     node->m_petSpell = isPet;
 
-    if (*spell.m_nameSubtext) {
-        node->m_subtext.Copy(spell.m_nameSubtext);
+    if (*spell.m_nameSubtext_lang) {
+        node->m_subtext.Copy(spell.m_nameSubtext_lang);
     }
 
     node->m_rank = rank;
@@ -1308,7 +1308,7 @@ void CGSpellBook::AddSpellToNameCache(int32_t spellId, BOOL isPet) {
         entry->m_spells.LinkToTail(node);
     }
 
-    CGItem_C::RemoveNameFromCache(spell.m_name);
+    CGItem_C::RemoveNameFromCache(spell.m_name_lang);
 }
 
 // VERIFY: 766957c7 auto
@@ -1562,7 +1562,7 @@ BOOL CGSpellBook::IsSelectedSlot(int32_t slot, int32_t petSpell) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
     if (player && spell.m_effect[0] == SPELL_EFFECT_TRADE_SKILL) {
-        SkillLineAbilityRec* ability = player->LookupAbility(spell.m_id);
+        SkillLineAbilityRec* ability = player->LookupAbility(spell.m_ID);
 
         if (ability && !CGTradeSkillInfo::m_linkData && CGTradeSkillInfo::m_skillLineID == ability->m_skillLine) {
             return 1;
@@ -1839,7 +1839,7 @@ void CGSpellBook::DelSpellFromNameCache(int32_t spellId, int32_t petSpell) {
         return;
     }
 
-    SPELLSBYNAME* entry = s_spellsByName.Ptr(spell.m_name);
+    SPELLSBYNAME* entry = s_spellsByName.Ptr(spell.m_name_lang);
 
     if (!entry) {
         return;
@@ -1903,7 +1903,7 @@ void CGSpellBook::UpdateUsablePower() {
 
         if (!havePower != info->noMana) {
             if (havePower) {
-                SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_SPELL_ACTIVE, spell.m_name);
+                SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_SPELL_ACTIVE, spell.m_name_lang);
             }
 
             info->noMana = !havePower;
@@ -2126,9 +2126,9 @@ void CGSpellBook::GetAppropriateSpellRank(uint32_t* spellId, CGUnit_C* caster, C
         for (uint32_t slot = CGSpellBook::m_numPetSpells; slot; ) {
             slot--;
 
-            if (g_spellDB.GetRecord(s_petSpellList[slot], &other) && !SStrCmp(spell.m_name, other.m_name, STORM_MAX_STR)) {
+            if (g_spellDB.GetRecord(s_petSpellList[slot], &other) && !SStrCmp(spell.m_name_lang, other.m_name_lang, STORM_MAX_STR)) {
                 if (other.m_spellLevel <= maxLevel && other.m_spellLevel > bestLevel) {
-                    *spellId = other.m_id;
+                    *spellId = other.m_ID;
                     bestLevel = other.m_spellLevel;
                 }
             }
@@ -2140,9 +2140,9 @@ void CGSpellBook::GetAppropriateSpellRank(uint32_t* spellId, CGUnit_C* caster, C
     for (uint32_t slot = s_numSpells; slot; ) {
         slot--;
 
-        if (g_spellDB.GetRecord(m_knownSpells[slot], &other) && !SStrCmp(spell.m_name, other.m_name, STORM_MAX_STR)) {
+        if (g_spellDB.GetRecord(m_knownSpells[slot], &other) && !SStrCmp(spell.m_name_lang, other.m_name_lang, STORM_MAX_STR)) {
             if (other.m_spellLevel <= maxLevel && other.m_spellLevel > bestLevel) {
-                *spellId = other.m_id;
+                *spellId = other.m_ID;
                 bestLevel = other.m_spellLevel;
             }
         }
@@ -2504,7 +2504,7 @@ static int32_t Script_GetSpellTabInfo(lua_State* L) {
         SkillLineRec* skill = g_skillLineDB.GetRecord(info->m_skillLine);
 
         if (skill) {
-            lua_pushstring(L, skill->m_displayName);
+            lua_pushstring(L, skill->m_displayName_lang);
             SpellIconRec* icon = g_spellIconDB.GetRecord(skill->m_spellIconID);
 
             if (icon) {
@@ -2615,7 +2615,7 @@ static int32_t Script_GetCompanionInfo(lua_State* L) {
         lua_pushnil(L);
     }
 
-    lua_pushinteger(L, spell.m_id);
+    lua_pushinteger(L, spell.m_ID);
     bool active = Spell_C_IsActiveSpell(&spell, ClntObjMgrGetActivePlayerObj());
     SpellIconRec* icon = g_spellIconDB.GetRecord(active && spell.m_activeIconID ? spell.m_activeIconID : spell.m_spellIconID);
 
@@ -2647,8 +2647,8 @@ static int32_t Script_GetSpellName(lua_State* L) {
     SpellRec spell;
 
     if (g_spellDB.GetRecord(GetSpellIdBySlot(slot, petSpell), &spell)) {
-        lua_pushstring(L, spell.m_name);
-        lua_pushstring(L, spell.m_nameSubtext);
+        lua_pushstring(L, spell.m_name_lang);
+        lua_pushstring(L, spell.m_nameSubtext_lang);
     } else {
         lua_pushnil(L);
         lua_pushnil(L);
@@ -3251,7 +3251,7 @@ static int32_t Script_GetShapeshiftFormInfo(lua_State* L) {
         lua_pushnil(L);
     }
 
-    lua_pushstring(L, spell.m_name);
+    lua_pushstring(L, spell.m_name_lang);
 
     if (active) {
         lua_pushnumber(L, 1.0);
@@ -3427,7 +3427,7 @@ static int32_t Script_CastSpellByID(lua_State* L) {
         return 0;
     }
 
-    Spell_C_CastSpell(pet, spell.m_id, nullptr, target, nullptr, false);
+    Spell_C_CastSpell(pet, spell.m_ID, nullptr, target, nullptr, false);
     return 0;
 }
 
@@ -3513,7 +3513,7 @@ static int32_t Script_CastSpellByName(lua_State* L) {
     g_spellDB.GetRecord(spellId, &spell);
 
     if ((spell.m_attributesExD & SPELL_ATTR4::SPELL_ATTR4_ALLOW_CLIENT_TARGETING) || player->GetPossessedUnit() == pet) {
-        Spell_C_CastSpell(pet, spell.m_id, nullptr, target, nullptr, false);
+        Spell_C_CastSpell(pet, spell.m_ID, nullptr, target, nullptr, false);
         return 0;
     }
 
@@ -3594,8 +3594,8 @@ static int32_t Script_GetSpellInfo(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
     CGUnit_C* caster = petSpell ? static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__)) : player;
 
-    lua_pushstring(L, spell.m_name);
-    lua_pushstring(L, spell.m_nameSubtext);
+    lua_pushstring(L, spell.m_name_lang);
+    lua_pushstring(L, spell.m_nameSubtext_lang);
 
     const char* texture = "";
 

@@ -10,11 +10,11 @@ enum VOCALUISOUNDS : int32_t;
 
 class VocalUISoundsRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ VOCALUISOUNDS m_vocalUienum;
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ VOCALUISOUNDS m_vocalUIEnum;
     /* 0008 */ int32_t m_raceID;
-    /* 000C */ int32_t m_normalSoundID [2];
-    /* 0014 */ int32_t m_pissedSoundID [2];
+    /* 000C */ int32_t m_NormalSoundID [2];
+    /* 0014 */ int32_t m_PissedSoundID [2];
 
     VocalUISoundsRec();
     ~VocalUISoundsRec();
@@ -34,7 +34,7 @@ class VocalUISoundsRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

@@ -76,7 +76,7 @@ static int32_t BuildSpecialUnitEffectTable() {
 
         for (uint32_t effect = 0; effect < sizeof(s_specialUnitEffectNames) / sizeof(s_specialUnitEffectNames[0]); effect++) {
             if (!SStrCmp(s_specialUnitEffectNames[effect], rec->m_name, STORM_MAX_STR)) {
-                s_specialUnitEffectIDs[effect] = rec->m_id;
+                s_specialUnitEffectIDs[effect] = rec->m_ID;
                 break;
             }
         }
@@ -414,7 +414,7 @@ void CEffect::AddEffect(int32_t attachType, int32_t spellId, const SpellVisualKi
 
     this->m_effectRec = effectName;
     STORM_ASSERT(m_effectRec);
-    CEffect::DestroyMatchingEffects(object, effectName, attachType, spellId, kit ? kit->m_id : 0, attach);
+    CEffect::DestroyMatchingEffects(object, effectName, attachType, spellId, kit ? kit->m_ID : 0, attach);
 
     if (attachType == MODEL_ATTACHMENT_ID::ATTACH_NONE) {
         DebugLog("**** CEffect::AddEffect called with ATTACH_NONE\n");
@@ -463,7 +463,7 @@ void __stdcall CEffect::DestroyMatchingEffects(CGObject_C* object, const SpellVi
     while (effect) {
         CEffect* next = effect->m_next;
 
-        if (effect->m_effectRec && effect->m_effectRec->m_id == effectName->m_id && (!effect->m_kitRec || effect->m_kitRec->m_id == kitId) && (!effect->m_attachRec || effect->m_attachRec == attach) && (!spellId || effect->m_spellId == static_cast<uint32_t>(spellId)) && effect->m_attachmentId == attachType) {
+        if (effect->m_effectRec && effect->m_effectRec->m_ID == effectName->m_ID && (!effect->m_kitRec || effect->m_kitRec->m_ID == kitId) && (!effect->m_attachRec || effect->m_attachRec == attach) && (!spellId || effect->m_spellId == static_cast<uint32_t>(spellId)) && effect->m_attachmentId == attachType) {
             effect->MoveToDestroyList();
         }
 
@@ -1582,7 +1582,7 @@ int32_t CEffect::LoadMountTransitionModel() {
         return 0;
     }
 
-    this->m_model = World::s_m2Scene->CreateModel(modelData->m_modelName, 0);
+    this->m_model = World::s_m2Scene->CreateModel(modelData->m_ModelName, 0);
     STORM_ASSERT(m_model);
     this->m_model->SetSequenceCallback(&MountTransitionSequenceCB, reinterpret_cast<uintptr_t>(this));
     this->m_model->SetEventCallback(&CEffect::EffectEvent, reinterpret_cast<uintptr_t>(this));

@@ -823,10 +823,10 @@ void CMap::FootprintInitialize() {
         index--;
 
         FootprintTexturesRec* record = (index < 0 || index >= g_footprintTexturesDB.GetNumRecords()) ? nullptr : &g_footprintTexturesDB.m_records[index];
-        CMapFootprintTexture* footprint = &s_footprintTextures[record->m_id];
+        CMapFootprintTexture* footprint = &s_footprintTextures[record->m_ID];
 
         if (!footprint->m_texture) {
-            footprint->m_texture = TextureCreate(record->m_footstepFilename, CGxTexFlags(), &status, 1);
+            footprint->m_texture = TextureCreate(record->m_FootstepFilename, CGxTexFlags(), &status, 1);
         }
     }
 }

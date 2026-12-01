@@ -30,7 +30,7 @@ enum EMOTESPECPROCS : int32_t {
     EMOTESPECPROC_NUMSPECPROCS = 3,
 };
 
-// Bitset indexed by EMOTESPECPROCS, separate from EmotesRec::m_emoteFlags.
+// Bitset indexed by EMOTESPECPROCS, separate from EmotesRec::m_EmoteFlags.
 enum EMOTESPECPROC_MASK : uint32_t {
     allEmoteFlags = (1u << EMOTESPECPROC_NUMSPECPROCS) - 1u,
 };
@@ -39,12 +39,12 @@ class SFileImpl;
 
 class EmotesRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ const char* m_emoteSlashCommand;
     /* 0008 */ int32_t m_animID;
-    /* 000C */ EMOTE_FLAGS m_emoteFlags;
-    /* 0010 */ EMOTESPECPROCS m_emoteSpecProc;
-    /* 0014 */ int32_t m_emoteSpecProcParam;
+    /* 000C */ EMOTE_FLAGS m_EmoteFlags;
+    /* 0010 */ EMOTESPECPROCS m_EmoteSpecProc;
+    /* 0014 */ int32_t m_EmoteSpecProcParam;
     /* 0018 */ int32_t m_eventSoundID;
 
     EmotesRec();
@@ -65,7 +65,7 @@ class EmotesRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

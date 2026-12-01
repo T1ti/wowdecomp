@@ -10,30 +10,30 @@ class SFileImpl;
 
 class SoundProviderPreferencesRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ const char* m_description;
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ const char* m_Description;
     /* 0008 */ int32_t m_flags;
-    /* 000C */ SNDROOMTYPE m_eaxenvironmentSelection;
-    /* 0010 */ float m_eaxdecayTime;
-    /* 0014 */ float m_eax2EnvironmentSize;
-    /* 0018 */ float m_eax2EnvironmentDiffusion;
-    /* 001C */ int32_t m_eax2Room;
-    /* 0020 */ int32_t m_eax2RoomHf;
-    /* 0024 */ float m_eax2DecayHfratio;
-    /* 0028 */ int32_t m_eax2Reflections;
-    /* 002C */ float m_eax2ReflectionsDelay;
-    /* 0030 */ int32_t m_eax2Reverb;
-    /* 0034 */ float m_eax2ReverbDelay;
-    /* 0038 */ float m_eax2RoomRolloff;
-    /* 003C */ float m_eax2AirAbsorption;
-    /* 0040 */ int32_t m_eax3RoomLf;
-    /* 0044 */ float m_eax3DecayLfratio;
-    /* 0048 */ float m_eax3EchoTime;
-    /* 004C */ float m_eax3EchoDepth;
-    /* 0050 */ float m_eax3ModulationTime;
-    /* 0054 */ float m_eax3ModulationDepth;
-    /* 0058 */ float m_eax3Hfreference;
-    /* 005C */ float m_eax3Lfreference;
+    /* 000C */ SNDROOMTYPE m_EAXEnvironmentSelection;
+    /* 0010 */ float m_EAXDecayTime;
+    /* 0014 */ float m_EAX2EnvironmentSize;
+    /* 0018 */ float m_EAX2EnvironmentDiffusion;
+    /* 001C */ int32_t m_EAX2Room;
+    /* 0020 */ int32_t m_EAX2RoomHF;
+    /* 0024 */ float m_EAX2DecayHFRatio;
+    /* 0028 */ int32_t m_EAX2Reflections;
+    /* 002C */ float m_EAX2ReflectionsDelay;
+    /* 0030 */ int32_t m_EAX2Reverb;
+    /* 0034 */ float m_EAX2ReverbDelay;
+    /* 0038 */ float m_EAX2RoomRolloff;
+    /* 003C */ float m_EAX2AirAbsorption;
+    /* 0040 */ int32_t m_EAX3RoomLF;
+    /* 0044 */ float m_EAX3DecayLFRatio;
+    /* 0048 */ float m_EAX3EchoTime;
+    /* 004C */ float m_EAX3EchoDepth;
+    /* 0050 */ float m_EAX3ModulationTime;
+    /* 0054 */ float m_EAX3ModulationDepth;
+    /* 0058 */ float m_EAX3HFReference;
+    /* 005C */ float m_EAX3LFReference;
 
     SoundProviderPreferencesRec();
     ~SoundProviderPreferencesRec();
@@ -53,7 +53,7 @@ class SoundProviderPreferencesRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

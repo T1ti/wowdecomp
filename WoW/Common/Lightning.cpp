@@ -549,7 +549,7 @@ void CLightning::Render(uint32_t boltId, const C3Vector& cameraPos) {
     float dy = this->mDstPos.y - this->mSrcPos.y;
     float dz = this->mDstPos.z - this->mSrcPos.z;
     float length = CMath::sqrt_(dx * dx + dz * dz + dy * dy);
-    float width = chainEffects->m_width;
+    float width = chainEffects->m_Width;
     float step = 1.0f / static_cast<float>(pointCount - 1);
 
     if (!(chainEffects->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::UNKNOWN_80)) {
@@ -1056,8 +1056,8 @@ void CLightning::Update(float elapsed) {
 
     const SpellChainEffectsRec* chainEffects = this->mRec;
 
-    if (chainEffects->m_texCoordScale != 0.0f) {
-        this->mTexOffset = fmodf(chainEffects->m_texCoordScale * elapsed + this->mTexOffset, 1.0f);
+    if (chainEffects->m_TexCoordScale != 0.0f) {
+        this->mTexOffset = fmodf(chainEffects->m_TexCoordScale * elapsed + this->mTexOffset, 1.0f);
     } else {
         this->mTexOffset = 0.0f;
     }
@@ -1071,7 +1071,7 @@ void CLightning::Update(float elapsed) {
         length = 10000.0f;
     }
 
-    float radius = chainEffects->m_noiseScale * length + chainEffects->m_jointOffsetRadius;
+    float radius = chainEffects->m_NoiseScale * length + chainEffects->m_jointOffsetRadius;
     this->UpdateJointCount(length, radius);
 
     uint32_t vertexCount = 2 * this->mJoints.Count();

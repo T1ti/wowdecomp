@@ -18,11 +18,11 @@ const char* ZoneMusicRec::GetFilename() {
 bool ZoneMusicRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempsetNameIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &tempsetNameIndices[0])
-        | !SFileReadTyped(file, &this->m_silenceIntervalMin)
-        | !SFileReadTyped(file, &this->m_silenceIntervalMax)
-        | !SFileReadTyped(file, &this->m_sounds)) {
+        | !SFileReadTyped(file, &this->m_SilenceIntervalMin)
+        | !SFileReadTyped(file, &this->m_SilenceIntervalMax)
+        | !SFileReadTyped(file, &this->m_Sounds)) {
         return false;
     }
 

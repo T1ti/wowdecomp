@@ -16,7 +16,7 @@ const char* SpellVisualRec::GetFilename() {
 // VERIFY: acfbc15c auto
 // OFFSET: 0x008B93F0
 bool SpellVisualRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_precastKit)
         | !SFileReadTyped(file, &this->m_castKit)
         | !SFileReadTyped(file, &this->m_impactKit)

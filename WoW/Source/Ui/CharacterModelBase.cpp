@@ -304,7 +304,7 @@ void CGCharacterModelBase::SetUpModel(const CreatureStats_C* stats) {
         return;
     }
 
-    CM2Model* model = this->GetScene()->CreateModel(modelRec->m_modelName, 0);
+    CM2Model* model = this->GetScene()->CreateModel(modelRec->m_ModelName, 0);
 
     if (!model) {
         return;

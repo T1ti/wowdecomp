@@ -12,10 +12,10 @@ constexpr int32_t NUM_UNIT_BLOOD_GROUND_BLOOD = 5;
 
 class UnitBloodRec {
     public:
-    /* 0000 */ int32_t m_id;
-    /* 0004 */ int32_t m_combatBloodSpurtFront [2];
-    /* 000C */ int32_t m_combatBloodSpurtBack [2];
-    /* 0014 */ const char* m_groundBlood [NUM_UNIT_BLOOD_GROUND_BLOOD];
+    /* 0000 */ int32_t m_ID;
+    /* 0004 */ int32_t m_CombatBloodSpurtFront [2];
+    /* 000C */ int32_t m_CombatBloodSpurtBack [2];
+    /* 0014 */ const char* m_GroundBlood [NUM_UNIT_BLOOD_GROUND_BLOOD];
 
     UnitBloodRec();
     ~UnitBloodRec();
@@ -35,7 +35,7 @@ class UnitBloodRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

@@ -229,7 +229,7 @@ bool CGRuneInfo::ComputeRuneSpellCooldown(const SpellRec* spell, uint32_t* coold
     SpellRuneCostRec* cost = g_spellRuneCostDB.GetRecord(spell->m_runeCostID);
     int32_t needed[NUM_RUNE_TYPES] = { 0, 0, 0, 0 };
 
-    if (!cost || CGRuneInfo::HasRunesForSpell(spell->m_id, needed)) {
+    if (!cost || CGRuneInfo::HasRunesForSpell(spell->m_ID, needed)) {
         return false;
     }
 

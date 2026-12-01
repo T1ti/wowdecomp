@@ -93,7 +93,7 @@ static float GetNodeX(const TaxiNodesRec* node) {
     float x;
     float y;
     int32_t dungeonMapID;
-    WorldMapTransformPosition(node->m_continentID, node->m_pos[0], node->m_pos[1], &mapID, &x, &y, &dungeonMapID);
+    WorldMapTransformPosition(node->m_ContinentID, node->m_pos[0], node->m_pos[1], &mapID, &x, &y, &dungeonMapID);
     return x;
 }
 
@@ -104,7 +104,7 @@ static float GetNodeY(const TaxiNodesRec* node) {
     float x;
     float y;
     int32_t dungeonMapID;
-    WorldMapTransformPosition(node->m_continentID, node->m_pos[0], node->m_pos[1], &mapID, &x, &y, &dungeonMapID);
+    WorldMapTransformPosition(node->m_ContinentID, node->m_pos[0], node->m_pos[1], &mapID, &x, &y, &dungeonMapID);
     return y;
 }
 
@@ -171,9 +171,9 @@ const char* CGTaxiMap::TaxiNodeType(uint32_t index) {
         return "NONE";
     }
 
-    int32_t nodeID = s_taxiNodes.m_data[index].m_rec->m_id;
+    int32_t nodeID = s_taxiNodes.m_data[index].m_rec->m_ID;
 
-    if (nodeID == s_currentNode->m_id) {
+    if (nodeID == s_currentNode->m_ID) {
         return "CURRENT";
     }
 
@@ -207,10 +207,10 @@ int32_t TaxiNodeCost(uint32_t index) {
     }
 
     TaxiNodeInfo& node = s_taxiNodes.m_data[index];
-    uint32_t nodeID = node.m_rec->m_id;
+    uint32_t nodeID = node.m_rec->m_ID;
 
-    if (nodeID && nodeID <= CGTaxiMap::m_maxNodeID && s_paths.m_data[s_currentNode->m_id - 1].m_data[nodeID - 1]) {
-        return static_cast<int32_t>((1.0f - taxiUnit->GetPlayerDiscount(player)) * s_paths.m_data[s_currentNode->m_id - 1].m_data[nodeID - 1]->m_cost);
+    if (nodeID && nodeID <= CGTaxiMap::m_maxNodeID && s_paths.m_data[s_currentNode->m_ID - 1].m_data[nodeID - 1]) {
+        return static_cast<int32_t>((1.0f - taxiUnit->GetPlayerDiscount(player)) * s_paths.m_data[s_currentNode->m_ID - 1].m_data[nodeID - 1]->m_Cost);
     }
 
     if (!node.m_noDirectPath) {
@@ -246,8 +246,8 @@ void CGTaxiMap::TakeTaxiNode(uint32_t index) {
     }
 
     TaxiNodeInfo& node = s_taxiNodes.m_data[index];
-    uint32_t destination = node.m_rec->m_id;
-    uint32_t source = s_currentNode->m_id;
+    uint32_t destination = node.m_rec->m_ID;
+    uint32_t source = s_currentNode->m_ID;
 
     if (source == destination) {
         CGGameUI::DisplayError(ERR_TAXISAMENODE);
@@ -303,16 +303,16 @@ void CGTaxiMap::TaxiNodeSetCurrent(uint32_t index) {
         float x;
         float y;
         int32_t dungeonMapID;
-        WorldMapTransformPosition(src->m_continentID, src->m_pos[0], src->m_pos[1], &mapID, &x, &y, &dungeonMapID);
+        WorldMapTransformPosition(src->m_ContinentID, src->m_pos[0], src->m_pos[1], &mapID, &x, &y, &dungeonMapID);
         float srcY = y;
-        WorldMapTransformPosition(src->m_continentID, src->m_pos[0], src->m_pos[1], &mapID, &x, &y, &dungeonMapID);
+        WorldMapTransformPosition(src->m_ContinentID, src->m_pos[0], src->m_pos[1], &mapID, &x, &y, &dungeonMapID);
         route->m_src.x = (s_taxiMaxY - srcY) / (s_taxiMaxY - s_taxiMinY);
         route->m_src.y = (x - s_taxiMinX) / (s_taxiMaxX - s_taxiMinX);
         route->m_src.z = 0.0f;
         TaxiNodesRec* dest = s_taxiLines.m_data[i].dest;
-        WorldMapTransformPosition(dest->m_continentID, dest->m_pos[0], dest->m_pos[1], &mapID, &x, &y, &dungeonMapID);
+        WorldMapTransformPosition(dest->m_ContinentID, dest->m_pos[0], dest->m_pos[1], &mapID, &x, &y, &dungeonMapID);
         float destY = y;
-        WorldMapTransformPosition(dest->m_continentID, dest->m_pos[0], dest->m_pos[1], &mapID, &x, &y, &dungeonMapID);
+        WorldMapTransformPosition(dest->m_ContinentID, dest->m_pos[0], dest->m_pos[1], &mapID, &x, &y, &dungeonMapID);
         route->m_dest.x = (s_taxiMaxY - destY) / (s_taxiMaxY - s_taxiMinY);
         route->m_dest.y = (x - s_taxiMinX) / (s_taxiMaxX - s_taxiMinX);
         route->m_dest.z = 0.0f;
@@ -342,13 +342,13 @@ static bool LoadMapTexture() {
 // OFFSET: 0x00592580
 float CGTaxiMap::CalculateAccurateDistance(uint32_t index, uint32_t parent) {
     float distance = 0.0f;
-    TaxiPathRec* path = s_paths.m_data[s_taxiNodes.m_data[parent].m_rec->m_id - 1].m_data[s_taxiNodes.m_data[index].m_rec->m_id - 1];
+    TaxiPathRec* path = s_paths.m_data[s_taxiNodes.m_data[parent].m_rec->m_ID - 1].m_data[s_taxiNodes.m_data[index].m_rec->m_ID - 1];
 
     if (!path) {
         return 9.9999998e10f;
     }
 
-    TAXIPATHNODESCLIENT* pathNodes = s_pathNodes.Ptr(path->m_id, HASHKEY_NONE());
+    TAXIPATHNODESCLIENT* pathNodes = s_pathNodes.Ptr(path->m_ID, HASHKEY_NONE());
 
     if (!pathNodes) {
         return 9.9999998e10f;
@@ -365,11 +365,11 @@ float CGTaxiMap::CalculateAccurateDistance(uint32_t index, uint32_t parent) {
         int32_t dungeonMapID;
         float prevX;
         float prevY;
-        WorldMapTransformPosition(prev->m_continentID, prev->m_loc[0], prev->m_loc[1], &mapID, &prevX, &prevY, &dungeonMapID);
+        WorldMapTransformPosition(prev->m_ContinentID, prev->m_loc[0], prev->m_loc[1], &mapID, &prevX, &prevY, &dungeonMapID);
         float prevZ = prev->m_loc[2];
         float x;
         float y;
-        WorldMapTransformPosition(node->m_continentID, node->m_loc[0], node->m_loc[1], &mapID, &x, &y, &dungeonMapID);
+        WorldMapTransformPosition(node->m_ContinentID, node->m_loc[0], node->m_loc[1], &mapID, &x, &y, &dungeonMapID);
         float z = node->m_loc[2];
         distance = CMath::sqrt_((y - prevY) * (y - prevY) + (z - prevZ) * (z - prevZ) + (x - prevX) * (x - prevX)) + distance;
     }
@@ -445,7 +445,7 @@ void CGTaxiMap::RecursePath(uint32_t iToNode, uint32_t parent, int32_t cost) {
         info.m_piPath[i] = parentNode.m_piPath[i];
     }
 
-    info.m_piPath[i] = info.m_rec->m_id;
+    info.m_piPath[i] = info.m_rec->m_ID;
     info.m_numHops = hops;
     float scale = 1.0f;
 
@@ -457,11 +457,11 @@ void CGTaxiMap::RecursePath(uint32_t iToNode, uint32_t parent, int32_t cost) {
     info.m_distance = distance;
 
     for (int32_t j = 0; j < s_numNodes; j++) {
-        uint32_t from = info.m_rec->m_id;
-        uint32_t to = s_taxiNodes.m_data[j].m_rec->m_id;
+        uint32_t from = info.m_rec->m_ID;
+        uint32_t to = s_taxiNodes.m_data[j].m_rec->m_ID;
 
         if (TaxiRouteExists(from, to)) {
-            CGTaxiMap::RecursePath(j, iToNode, s_paths.m_data[from - 1].m_data[to - 1]->m_cost);
+            CGTaxiMap::RecursePath(j, iToNode, s_paths.m_data[from - 1].m_data[to - 1]->m_Cost);
         }
     }
 }
@@ -472,7 +472,7 @@ void CGTaxiMap::GeneratePaths() {
     uint32_t iCurrentID = 0;
 
     for (int32_t i = 0; i < s_numNodes; i++) {
-        if (s_taxiNodes.m_data[i].m_rec->m_id == s_currentNode->m_id) {
+        if (s_taxiNodes.m_data[i].m_rec->m_ID == s_currentNode->m_ID) {
             iCurrentID = i;
             break;
         }
@@ -486,16 +486,16 @@ void CGTaxiMap::GeneratePaths() {
     }
     node.m_numHops = 1;
     node.m_piPath = new (__FILE__, __LINE__) uint32_t[1];
-    node.m_piPath[0] = s_currentNode->m_id;
+    node.m_piPath[0] = s_currentNode->m_ID;
     node.m_reachable = 1;
     node.m_distance = 0.0f;
 
     for (int32_t i = 0; i < s_numNodes; i++) {
-        uint32_t from = s_currentNode->m_id;
-        uint32_t to = s_taxiNodes.m_data[i].m_rec->m_id;
+        uint32_t from = s_currentNode->m_ID;
+        uint32_t to = s_taxiNodes.m_data[i].m_rec->m_ID;
 
         if (TaxiRouteExists(from, to)) {
-            CGTaxiMap::RecursePath(i, iCurrentID, s_paths.m_data[from - 1].m_data[to - 1]->m_cost);
+            CGTaxiMap::RecursePath(i, iCurrentID, s_paths.m_data[from - 1].m_data[to - 1]->m_Cost);
         }
     }
 }
@@ -516,7 +516,7 @@ void CGTaxiMap::SetupMap(const WOWGUID& unit, int32_t node, const uint64_t* node
     if (CGTaxiMap::m_unit == unit) {
         STORM_ASSERT(s_currentNode);
         // 12213: "s_currentNode->m_ID == (int)node"
-        STORM_ASSERT(s_currentNode->m_id == node);
+        STORM_ASSERT(s_currentNode->m_ID == node);
         return;
     }
 
@@ -536,7 +536,7 @@ void CGTaxiMap::SetupMap(const WOWGUID& unit, int32_t node, const uint64_t* node
     int32_t dungeonMapID;
     float x;
     float y;
-    WorldMapTransformPosition(current->m_continentID, current->m_pos[0], current->m_pos[1], &s_mapID, &x, &y, &dungeonMapID);
+    WorldMapTransformPosition(current->m_ContinentID, current->m_pos[0], current->m_pos[1], &s_mapID, &x, &y, &dungeonMapID);
 
     for (uint32_t i = 0; i < CGTaxiMap::m_maxNodeID; i++) {
         CGTaxiMap::m_routeLines.m_data[i].SetCount(0);
@@ -582,9 +582,9 @@ void CGTaxiMap::SetupMap(const WOWGUID& unit, int32_t node, const uint64_t* node
                 continue;
             }
 
-            MapRec* map = g_mapDB.GetRecord(nodeRec->m_continentID);
+            MapRec* map = g_mapDB.GetRecord(nodeRec->m_ContinentID);
             int32_t mapID;
-            WorldMapTransformPosition(nodeRec->m_continentID, nodeRec->m_pos[0], nodeRec->m_pos[1], &mapID, &x, &y, &dungeonMapID);
+            WorldMapTransformPosition(nodeRec->m_ContinentID, nodeRec->m_pos[0], nodeRec->m_pos[1], &mapID, &x, &y, &dungeonMapID);
 
             if (mapID != s_mapID || (map && map->m_expansionID > ClientServices::Connection()->m_accountExpansion)) {
                 s_nodeMask.m_data[word] &= ~mask;
@@ -593,12 +593,12 @@ void CGTaxiMap::SetupMap(const WOWGUID& unit, int32_t node, const uint64_t* node
 
             TaxiNodeInfo& info = s_taxiNodes.m_data[s_numNodes];
             info.m_rec = nodeRec;
-            WorldMapTransformPosition(nodeRec->m_continentID, nodeRec->m_pos[0], nodeRec->m_pos[1], &mapID, &x, &y, &dungeonMapID);
+            WorldMapTransformPosition(nodeRec->m_ContinentID, nodeRec->m_pos[0], nodeRec->m_pos[1], &mapID, &x, &y, &dungeonMapID);
             info.m_x = (s_taxiMaxY - y) / (s_taxiMaxX - s_taxiMinX);
-            WorldMapTransformPosition(nodeRec->m_continentID, nodeRec->m_pos[0], nodeRec->m_pos[1], &mapID, &x, &y, &dungeonMapID);
+            WorldMapTransformPosition(nodeRec->m_ContinentID, nodeRec->m_pos[0], nodeRec->m_pos[1], &mapID, &x, &y, &dungeonMapID);
             info.m_y = (x - s_taxiMinX) / (s_taxiMaxY - s_taxiMinY);
-            uint32_t from = s_currentNode->m_id;
-            uint32_t to = nodeRec->m_id;
+            uint32_t from = s_currentNode->m_ID;
+            uint32_t to = nodeRec->m_ID;
             info.m_noDirectPath = !from || from > CGTaxiMap::m_maxNodeID || !to || to > CGTaxiMap::m_maxNodeID || !s_paths.m_data[from - 1].m_data[to - 1];
             info.m_piPath = nullptr;
 
@@ -684,11 +684,11 @@ void CGTaxiMap::InitializeGame() {
 
     for (int32_t i = g_taxiPathDB.GetNumRecords() - 1; i >= 0; i--) {
         TaxiPathRec* path = i < 0 || i >= g_taxiPathDB.GetNumRecords() ? nullptr : &g_taxiPathDB.m_records[i];
-        TaxiNodesRec* from = g_taxiNodesDB.GetRecord(path->m_fromTaxiNode);
-        TaxiNodesRec* to = g_taxiNodesDB.GetRecord(path->m_toTaxiNode);
+        TaxiNodesRec* from = g_taxiNodesDB.GetRecord(path->m_FromTaxiNode);
+        TaxiNodesRec* to = g_taxiNodesDB.GetRecord(path->m_ToTaxiNode);
 
         if (from && to) {
-            s_paths.m_data[from->m_id - 1].m_data[to->m_id - 1] = path;
+            s_paths.m_data[from->m_ID - 1].m_data[to->m_ID - 1] = path;
         }
     }
 
@@ -697,7 +697,7 @@ void CGTaxiMap::InitializeGame() {
 
     for (int32_t i = 0; i < g_taxiPathNodeDB.GetNumRecords(); i++) {
         TaxiPathNodeRec* node = i < 0 || i >= g_taxiPathNodeDB.GetNumRecords() ? nullptr : &g_taxiPathNodeDB.m_records[i];
-        int32_t pathID = node->m_pathID;
+        int32_t pathID = node->m_PathID;
 
         if (pathID == lastPathID) {
             pathNodes->m_numNodes++;
@@ -705,7 +705,7 @@ void CGTaxiMap::InitializeGame() {
             pathNodes = s_pathNodes.New(pathID, HASHKEY_NONE(), 0, 0);
             pathNodes->m_firstNode = node;
             pathNodes->m_numNodes = 1;
-            lastPathID = node->m_pathID;
+            lastPathID = node->m_PathID;
         }
     }
 }
@@ -772,7 +772,7 @@ static int32_t Script_TaxiNodeName(lua_State* L) {
     if (index >= CGTaxiMap::GetNumNodes()) {
         lua_pushstring(L, "INVALID");
     } else {
-        lua_pushstring(L, CGTaxiMap::GetNode(index).m_rec->m_name);
+        lua_pushstring(L, CGTaxiMap::GetNode(index).m_rec->m_Name_lang);
     }
 
     return 1;

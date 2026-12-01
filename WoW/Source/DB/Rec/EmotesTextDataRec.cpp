@@ -20,7 +20,7 @@ bool EmotesTextDataRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t temptext_langIndices[16];
     uint32_t temptext_flag;
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &temptext_langIndices[0])
         | !SFileReadTyped(file, &temptext_langIndices[1])
         | !SFileReadTyped(file, &temptext_langIndices[2])
@@ -42,9 +42,9 @@ bool EmotesTextDataRec::Read(SFileImpl* file, const char* stringBuffer) {
     }
 
     if (stringBuffer) {
-        this->m_text = &stringBuffer[temptext_langIndices[s_locale]];
+        this->m_text_lang = &stringBuffer[temptext_langIndices[s_locale]];
     } else {
-        this->m_text = "";
+        this->m_text_lang = "";
     }
 
     return true;

@@ -14,7 +14,7 @@ const char* SpellDurationRec::GetFilename() {
 }
 
 bool SpellDurationRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_duration)
         | !SFileReadTyped(file, &this->m_durationPerLevel)
         | !SFileReadTyped(file, &this->m_maxDuration)) {

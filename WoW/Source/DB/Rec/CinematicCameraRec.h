@@ -9,7 +9,7 @@ class SFileImpl;
 
 class CinematicCameraRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ const char* m_model;
     /* 0008 */ int32_t m_soundID;
     /* 000C */ float m_origin [3];
@@ -33,7 +33,7 @@ class CinematicCameraRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

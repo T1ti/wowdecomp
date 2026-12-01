@@ -89,7 +89,7 @@ static void SetPreview(CM2Model* model, float scale) {
 bool WowEditPlacementPreviewCreature(int32_t displayId) {
     const CreatureDisplayInfoRec* display = g_creatureDisplayInfoDB.GetRecord(displayId);
     const CreatureModelDataRec* modelData = display ? g_creatureModelDataDB.GetRecord(display->m_modelID) : nullptr;
-    CM2Model* model = modelData ? CreatePreview(modelData->m_modelName) : nullptr;
+    CM2Model* model = modelData ? CreatePreview(modelData->m_ModelName) : nullptr;
     if (!model) {
         return false;
     }

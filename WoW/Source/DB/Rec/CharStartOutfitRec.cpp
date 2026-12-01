@@ -16,14 +16,14 @@ const char* CharStartOutfitRec::GetFilename() {
 // VERIFY: 72658a34 manual
 // OFFSET: 0x008AAE20
 bool CharStartOutfitRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_raceID)
         | !SFileReadTyped(file, &this->m_classID)
         | !SFileReadTyped(file, &this->m_sexID)
         | !SFileReadTyped(file, &this->m_outfitID)
-        | !SFileReadTyped(file, &this->m_itemID)
-        | !SFileReadTyped(file, &this->m_displayItemID)
-        | !SFileReadTyped(file, &this->m_inventoryType)) {
+        | !SFileReadTyped(file, &this->m_ItemID)
+        | !SFileReadTyped(file, &this->m_DisplayItemID)
+        | !SFileReadTyped(file, &this->m_InventoryType)) {
         return false;
     }
 

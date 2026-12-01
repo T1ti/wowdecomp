@@ -14,10 +14,10 @@ const char* WeaponSwingSounds2Rec::GetFilename() {
 }
 
 bool WeaponSwingSounds2Rec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_swingType)
-        | !SFileReadTyped(file, &this->m_crit)
-        | !SFileReadTyped(file, &this->m_soundID)) {
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_SwingType)
+        | !SFileReadTyped(file, &this->m_Crit)
+        | !SFileReadTyped(file, &this->m_SoundID)) {
         return false;
     }
 

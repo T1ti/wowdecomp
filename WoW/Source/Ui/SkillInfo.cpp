@@ -218,7 +218,7 @@ static int32_t SortSkillLines(const void* a, const void* b) {
         return 0;
     }
 
-    return SStrSortUTF8I(recA->m_displayName, recB->m_displayName, STORM_MAX_STR);
+    return SStrSortUTF8I(recA->m_displayName_lang, recB->m_displayName_lang, STORM_MAX_STR);
 }
 
 // VERIFY: f7f8fa48 auto
@@ -493,7 +493,7 @@ static int32_t Script_GetSkillLineInfo(lua_State* L) {
             const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->raceID, player->m_unit->classId, line->m_skillLineID);
 
             if (skillLine) {
-                lua_pushstring(L, skillLine->m_displayName);
+                lua_pushstring(L, skillLine->m_displayName_lang);
                 lua_pushnil(L);
                 lua_pushnil(L);
 

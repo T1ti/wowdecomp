@@ -16,7 +16,7 @@ const char* CameraShakesRec::GetFilename() {
 // VERIFY: 6380c6e7 manual
 // OFFSET: 0x008BCFA0
 bool CameraShakesRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_shakeType)
         | !SFileReadTyped(file, &this->m_direction)
         | !SFileReadTyped(file, &this->m_amplitude)

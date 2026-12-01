@@ -14,11 +14,11 @@ const char* FootstepTerrainLookupRec::GetFilename() {
 }
 
 bool FootstepTerrainLookupRec::Read(SFileImpl* file, const char* stringBuffer) {
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &this->m_creatureFootstepID)
-        | !SFileReadTyped(file, &this->m_terrainSoundID)
-        | !SFileReadTyped(file, &this->m_soundID)
-        | !SFileReadTyped(file, &this->m_soundIdsplash)) {
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &this->m_CreatureFootstepID)
+        | !SFileReadTyped(file, &this->m_TerrainSoundID)
+        | !SFileReadTyped(file, &this->m_SoundID)
+        | !SFileReadTyped(file, &this->m_SoundIDSplash)) {
         return false;
     }
 

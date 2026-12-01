@@ -12,7 +12,7 @@ constexpr int32_t NUM_CREATURE_TEXTURE_VARIATIONS = 3;
 
 class CreatureDisplayInfoRec {
     public:
-    /* 0000 */ int32_t m_id;
+    /* 0000 */ int32_t m_ID;
     /* 0004 */ int32_t m_modelID;
     /* 0008 */ int32_t m_soundID;
     /* 000C */ int32_t m_extendedDisplayInfoID;
@@ -45,7 +45,7 @@ class CreatureDisplayInfoRec {
     }
 
     int32_t GetID() const {
-        return this->m_id;
+        return this->m_ID;
     }
 
     void SetID(int32_t id) {

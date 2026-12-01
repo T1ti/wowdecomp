@@ -17,36 +17,36 @@ const char* MapRec::GetFilename() {
 // VERIFY: 33a8392a auto
 // OFFSET: 0x008B3AB0
 bool MapRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t tempdirectoryIndices[1];
-    uint32_t tempmapName_langIndices[16];
-    uint32_t tempmapName_flag;
+    uint32_t tempDirectoryIndices[1];
+    uint32_t tempMapName_langIndices[16];
+    uint32_t tempMapName_flag;
     uint32_t tempmapDescription0_langIndices[16];
     uint32_t tempmapDescription0_flag;
     uint32_t tempmapDescription1_langIndices[16];
     uint32_t tempmapDescription1_flag;
 
-    if (!SFileReadTyped(file, &this->m_id)
-        | !SFileReadTyped(file, &tempdirectoryIndices[0])
+    if (!SFileReadTyped(file, &this->m_ID)
+        | !SFileReadTyped(file, &tempDirectoryIndices[0])
         | !SFileReadTyped(file, &this->m_instanceType)
         | !SFileReadTyped(file, &this->m_flags)
-        | !SFileReadTyped(file, &this->m_pvp)
-        | !SFileReadTyped(file, &tempmapName_langIndices[0])
-        | !SFileReadTyped(file, &tempmapName_langIndices[1])
-        | !SFileReadTyped(file, &tempmapName_langIndices[2])
-        | !SFileReadTyped(file, &tempmapName_langIndices[3])
-        | !SFileReadTyped(file, &tempmapName_langIndices[4])
-        | !SFileReadTyped(file, &tempmapName_langIndices[5])
-        | !SFileReadTyped(file, &tempmapName_langIndices[6])
-        | !SFileReadTyped(file, &tempmapName_langIndices[7])
-        | !SFileReadTyped(file, &tempmapName_langIndices[8])
-        | !SFileReadTyped(file, &tempmapName_langIndices[9])
-        | !SFileReadTyped(file, &tempmapName_langIndices[10])
-        | !SFileReadTyped(file, &tempmapName_langIndices[11])
-        | !SFileReadTyped(file, &tempmapName_langIndices[12])
-        | !SFileReadTyped(file, &tempmapName_langIndices[13])
-        | !SFileReadTyped(file, &tempmapName_langIndices[14])
-        | !SFileReadTyped(file, &tempmapName_langIndices[15])
-        | !SFileReadTyped(file, &tempmapName_flag)
+        | !SFileReadTyped(file, &this->m_PVP)
+        | !SFileReadTyped(file, &tempMapName_langIndices[0])
+        | !SFileReadTyped(file, &tempMapName_langIndices[1])
+        | !SFileReadTyped(file, &tempMapName_langIndices[2])
+        | !SFileReadTyped(file, &tempMapName_langIndices[3])
+        | !SFileReadTyped(file, &tempMapName_langIndices[4])
+        | !SFileReadTyped(file, &tempMapName_langIndices[5])
+        | !SFileReadTyped(file, &tempMapName_langIndices[6])
+        | !SFileReadTyped(file, &tempMapName_langIndices[7])
+        | !SFileReadTyped(file, &tempMapName_langIndices[8])
+        | !SFileReadTyped(file, &tempMapName_langIndices[9])
+        | !SFileReadTyped(file, &tempMapName_langIndices[10])
+        | !SFileReadTyped(file, &tempMapName_langIndices[11])
+        | !SFileReadTyped(file, &tempMapName_langIndices[12])
+        | !SFileReadTyped(file, &tempMapName_langIndices[13])
+        | !SFileReadTyped(file, &tempMapName_langIndices[14])
+        | !SFileReadTyped(file, &tempMapName_langIndices[15])
+        | !SFileReadTyped(file, &tempMapName_flag)
         | !SFileReadTyped(file, &this->m_areaTableID)
         | !SFileReadTyped(file, &tempmapDescription0_langIndices[0])
         | !SFileReadTyped(file, &tempmapDescription0_langIndices[1])
@@ -95,13 +95,13 @@ bool MapRec::Read(SFileImpl* file, const char* stringBuffer) {
     }
 
     if (stringBuffer) {
-        this->m_directory = &stringBuffer[tempdirectoryIndices[0]];
-        this->m_mapName = &stringBuffer[tempmapName_langIndices[s_locale]];
+        this->m_Directory = &stringBuffer[tempDirectoryIndices[0]];
+        this->m_MapName_lang = &stringBuffer[tempMapName_langIndices[s_locale]];
         this->m_mapDescription0 = &stringBuffer[tempmapDescription0_langIndices[s_locale]];
         this->m_mapDescription1 = &stringBuffer[tempmapDescription1_langIndices[s_locale]];
     } else {
-        this->m_directory = "";
-        this->m_mapName = "";
+        this->m_Directory = "";
+        this->m_MapName_lang = "";
         this->m_mapDescription0 = "";
         this->m_mapDescription1 = "";
     }

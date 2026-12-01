@@ -19,7 +19,7 @@ bool CreatureDisplayInfoRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t temptextureVariationIndices[3];
     uint32_t tempportraitTextureNameIndices[1];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_modelID)
         | !SFileReadTyped(file, &this->m_soundID)
         | !SFileReadTyped(file, &this->m_extendedDisplayInfoID)

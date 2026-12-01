@@ -23,7 +23,7 @@ bool ItemDisplayInfoRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempinventoryIconIndices[2];
     uint32_t temptextureIndices[8];
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &tempmodelNameIndices[0])
         | !SFileReadTyped(file, &tempmodelNameIndices[1])
         | !SFileReadTyped(file, &tempmodelTextureIndices[0])

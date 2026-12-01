@@ -18,9 +18,9 @@ bool ResistancesRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempname_langIndices[16];
     uint32_t tempname_flag;
 
-    if (!SFileReadTyped(file, &this->m_id)
+    if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_flags)
-        | !SFileReadTyped(file, &this->m_fizzleSoundID)
+        | !SFileReadTyped(file, &this->m_FizzleSoundID)
         | !SFileReadTyped(file, &tempname_langIndices[0])
         | !SFileReadTyped(file, &tempname_langIndices[1])
         | !SFileReadTyped(file, &tempname_langIndices[2])
@@ -42,9 +42,9 @@ bool ResistancesRec::Read(SFileImpl* file, const char* stringBuffer) {
     }
 
     if (stringBuffer) {
-        this->m_name = &stringBuffer[tempname_langIndices[s_locale]];
+        this->m_name_lang = &stringBuffer[tempname_langIndices[s_locale]];
     } else {
-        this->m_name = "";
+        this->m_name_lang = "";
     }
 
     return true;
