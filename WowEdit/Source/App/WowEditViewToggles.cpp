@@ -3,6 +3,9 @@
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#ifdef WOWDECOMP_DEBUG_FEATURES
+#include "Engine/Source/Scrn/Perf.h"
+#endif
 #include "Engine/Source/ShaderEffect/ShadowCache.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/Tempest/CMath.h"
@@ -14,6 +17,7 @@
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WowEdit/Source/App/WowEditOverlays.h"
+#include "WowEdit/Source/App/WowEditStats.h"
 #include "WowEdit/Source/WowEdit.h"
 #include "WowEdit/Source/WowEditTerrain.h"
 
@@ -198,6 +202,18 @@ static void SetSun(bool on) {
     WorldEditSetLights(on ? nullptr : ApplyCheezyLights);
 }
 
+#ifdef WOWDECOMP_DEBUG_FEATURES
+// ---- Performance display: the 0.5.3 client's (Scrn/Perf.h), as its TogglePerformanceDisplay
+
+static bool GetPerfDisplay() {
+    return ScrnPerfIsEnabled() != 0;
+}
+
+static void SetPerfDisplay(bool on) {
+    ScrnPerfEnable(on ? 1 : 0);
+}
+#endif
+
 // ---- Specular: the terrain's specular highlights
 
 static bool s_specular = true;
@@ -266,6 +282,10 @@ static const WowEditViewToggle s_toggles[] = {
     { WOWEDITVIEW_LAYER_COUNT, "Layer Count", "Show the number of textures painted on terrain", WowEditGetLayerCount, WowEditSetLayerCount },
     { WOWEDITVIEW_DEATH_PLANE, "Death Plane", "View Death Plane", WowEditGetDeathPlane, WowEditSetDeathPlane },
     { WOWEDITVIEW_TAXI_PATHS, "Taxi Paths", "Taxi paths", WowEditGetTaxiPaths, WowEditSetTaxiPaths },
+    { WOWEDITVIEW_FRAME_STATS, "Frame Stats", "Frame rate, memory, terrain counts and the textures against the limit (WowEditStats.h)", WowEditGetFrameStats, WowEditSetFrameStats },
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    { WOWEDITVIEW_PERF_DISPLAY, "Performance Display", "The 0.5.3 client's performance display (TogglePerformanceDisplay)", GetPerfDisplay, SetPerfDisplay },
+#endif
 };
 
 const WowEditViewToggle* WowEditGetViewToggles(uint32_t* count) {

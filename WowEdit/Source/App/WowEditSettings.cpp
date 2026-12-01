@@ -12,6 +12,7 @@
 static WowEditSettings s_settings;
 
 static const char* const SECTION = "WowEdit";
+static const char* const DEFAULT_PROJECT_PATH = "data";
 
 static bool DirectoryExists(const char* path) {
     DWORD attributes = GetFileAttributesA(path);
@@ -67,6 +68,9 @@ static void WriteDefaults(const char* iniPath) {
           "; The game's Data folder (holding the MPQs), or the folder holding it.\n"
           "; Empty: the folder of WowEdit64.exe, as the game does.\n"
           "DataPath=\n"
+          "; The editor project's folder: saved files go there in the client's layout (World\\Maps\\...).\n"
+          "; Relative to the folder of WowEdit64.exe, or absolute.\n"
+          "ProjectPath=data\n"
           "; The map opened at start (Map.dbc ID: 0 Eastern Kingdoms, 1 Kalimdor, 530 Outland, 571 Northrend).\n"
           "MapId=0\n"
           "; The camera position at start; empty for a default (Northshire on map 0, the middle of the terrain on others).\n"
@@ -122,6 +126,7 @@ void WowEditLoadSettings() {
         slash[1] = '\0';
     }
 
+    snprintf(s_settings.m_exePath, sizeof(s_settings.m_exePath), "%s", exePath);
     snprintf(s_settings.m_iniPath, sizeof(s_settings.m_iniPath), "%sWowEdit.ini", exePath);
 
     if (GetFileAttributesA(s_settings.m_iniPath) == INVALID_FILE_ATTRIBUTES) {
@@ -171,6 +176,60 @@ void WowEditSaveStart(int32_t mapId, const float* position) {
         snprintf(value, sizeof(value), "%.2f", position[i]);
         WritePrivateProfileStringA(SECTION, keys[i], value, s_settings.m_iniPath);
     }
+}
+
+void WowEditGetDataPathSetting(char* path, uint32_t size) {
+    GetPrivateProfileStringA(SECTION, "DataPath", "", path, size, s_settings.m_iniPath);
+}
+
+void WowEditSetDataPathSetting(const char* path) {
+    if (s_settings.m_iniPath[0]) {
+        WritePrivateProfileStringA(SECTION, "DataPath", path, s_settings.m_iniPath);
+    }
+}
+
+void WowEditGetProjectPathSetting(char* path, uint32_t size) {
+    GetPrivateProfileStringA(SECTION, "ProjectPath", DEFAULT_PROJECT_PATH, path, size, s_settings.m_iniPath);
+
+    if (!path[0]) {
+        snprintf(path, size, "%s", DEFAULT_PROJECT_PATH);
+    }
+}
+
+void WowEditSetProjectPathSetting(const char* path) {
+    if (s_settings.m_iniPath[0]) {
+        WritePrivateProfileStringA(SECTION, "ProjectPath", path, s_settings.m_iniPath);
+    }
+}
+
+// An absolute path (a drive or a UNC path) as it is; a relative one from the executable's folder.
+static void Absolute(const char* path, char* result, uint32_t size) {
+    char joined[520];
+    const bool absolute = (path[0] && path[1] == ':') || (path[0] == '\\' && path[1] == '\\');
+    snprintf(joined, sizeof(joined), "%s%s", absolute ? "" : s_settings.m_exePath, path);
+
+    if (!GetFullPathNameA(joined, size, result, nullptr)) {
+        snprintf(result, size, "%s", joined);
+    }
+
+    const size_t length = strlen(result);
+
+    if (length && length + 1 < size && result[length - 1] != '\\' && result[length - 1] != '/') {
+        result[length] = '\\';
+        result[length + 1] = '\0';
+    }
+}
+
+void WowEditGetProjectPath(char* path, uint32_t size) {
+    char setting[260];
+    WowEditGetProjectPathSetting(setting, sizeof(setting));
+    Absolute(setting, path, size);
+}
+
+void WowEditGetClientDataPath(char* path, uint32_t size) {
+    char data[300];
+    snprintf(data, sizeof(data), "%sData", s_settings.m_basePath[0] ? s_settings.m_basePath : s_settings.m_exePath);
+    Absolute(data, path, size);
 }
 
 float WowEditSettingsGetFloat(const char* key, float fallback) {

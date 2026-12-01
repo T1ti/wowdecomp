@@ -1,7 +1,7 @@
 // WowEdit.rc resource ids.
 //
 // The editor's commands are handled by its tools and view settings (EditTools.h), which take the view toggles
-// (ID_VIEW_GRID..ID_VIEW_MARKERS, then ID_VIEW_SUN..ID_VIEW_TAXI_PATHS) and the times of day as id ranges. Undo, redo, cut, copy and paste use the standard
+// (ID_VIEW_GRID..ID_VIEW_MARKERS, then ID_VIEW_SUN..ID_VIEW_PERF_DISPLAY) and the times of day as id ranges. Undo, redo, cut, copy and paste use the standard
 // MFC ids (ID_EDIT_*). The control bar ids are in the frame's control bar range
 // (AFX_IDW_CONTROLBAR_FIRST..LAST), which CFrameWnd::OnBarCheck needs to show and hide them from the View menu.
 //
@@ -14,6 +14,7 @@
 #define IDD_WORLD_TOOL                  130
 #define IDD_TERRAIN_TOOL                132
 #define IDD_DISTANCE_BAR                133
+#define IDD_PROJECT_SETTINGS            134
 
 #define IDC_MAP_LIST                    1000
 #define IDC_BRUSH_MODES                 1001
@@ -32,6 +33,20 @@
 #define IDC_DISTANCE_SLIDER1            1021
 #define IDC_DISTANCE_SLIDER2            1022
 #define IDC_DISTANCE_SLIDER3            1023
+#define IDC_WHOLE_TILES                 1030
+#define IDC_TERRAIN_TILES               1031
+#define IDC_TERRAIN_TILES_TEXT          1032
+#define IDC_DOODAD_DISTANCE             1033
+#define IDC_DOODAD_DISTANCE_TEXT        1034
+#define IDC_OBJECT_VIEW_DISTANCE        1035
+#define IDC_OBJECT_VIEW_DISTANCE_TEXT   1036
+#define IDC_DATA_PATH                   1039
+#define IDC_DATA_PATH_BROWSE            1040
+#define IDC_PROJECT_PATH                1041
+#define IDC_PROJECT_PATH_BROWSE         1042
+#define IDC_PATHS_NOTE                  1043
+#define IDC_TERRAIN_OCCLUSION           1044
+#define IDC_TEXTURE_LIMIT               1045
 
 #define ID_VIEW_GAME                    33027
 #define ID_VIEW_GRID                    33028
@@ -68,6 +83,8 @@
 #define ID_VIEW_LAYER_COUNT             33064
 #define ID_VIEW_DEATH_PLANE             33065
 #define ID_VIEW_TAXI_PATHS              33066
+#define ID_VIEW_FRAME_STATS             33067
+#define ID_VIEW_PERF_DISPLAY            33068
 
 #define ID_VIEW_WORLD_TOOL              33100
 #define ID_TOOL_NONE                    33101
@@ -126,6 +143,7 @@
 #define ID_PENDING_UNKNOWN12        33257
 #define ID_PENDING_UNKNOWN13        33258
 #define ID_PENDING_UNKNOWN14        33259
+#define ID_VIEW_PROJECT_SETTINGS        33260
 
 // Control bars. The main toolbar is MFC's (AFX_IDW_TOOLBAR, ID_VIEW_TOOLBAR). New ids for the others, so a bar layout
 // saved by the earlier set of bars (0xE820, the View dialog bar; 0xE821, Brush Settings) is not restored onto these.

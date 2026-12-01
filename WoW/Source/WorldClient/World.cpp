@@ -1374,6 +1374,14 @@ void World::PrepareAreaOfInterest(const C3Vector& position
         CWorld::gbChunkRect.minX = (CWorld::gbChunkRect.minX - grow) & ~1;
     }
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+    // Tool features: the editor's whole terrain tiles, loaded and drawn without the margin around them.
+    if (const WorldEditView* editorView = WorldEditGetView(); editorView && editorView->m_useTerrainTiles) {
+        CWorld::chunkRect = editorView->m_terrainChunkRect;
+        CWorld::gbChunkRect = editorView->m_terrainChunkRect;
+    }
+#endif
+
     if (CWorld::chunkRect.minX < 0) {
         CWorld::chunkRect.minX = 0;
     }

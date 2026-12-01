@@ -455,7 +455,9 @@ void CMap::ProcessRenderChunkUpdateList() {
 
 #ifdef WOWDECOMP_TOOL_FEATURES
         bool expired = renderChunk->m_lastUpdateTime > 2.0f;
-        if (!expired && editorView) {
+        // Out of the editor's terrain, once it has not been drawn for a few frames: the buffers are locked with
+        // D3DLOCK_NOOVERWRITE, so a buffer the GPU may still be drawing from must not go straight to another chunk.
+        if (!expired && editorView && renderChunk->m_lastUpdateTime > 0.25f) {
             const CMapChunk* first = renderChunk->m_chunks[0];
             const CMapChunk* second = renderChunk->m_chunks[1];
             expired = (!first || !editorView->IncludesTerrain(first->bbox2)) &&

@@ -15,6 +15,7 @@
 #include "StdAfx.h"
 #include "ControlBars.h"
 #include "TerrainDlg.h"
+#include "ProjectSettingsDlg.h"
 #include "WorldDlg.h"
 
 class CMainFrame : public CFrameWnd {
@@ -36,6 +37,8 @@ class CMainFrame : public CFrameWnd {
     afx_msg void OnTimeOfDay();
     afx_msg void OnViewWorldTool();
     afx_msg void OnUpdateViewWorldTool(CCmdUI* cmdUI);
+    afx_msg void OnViewProjectSettings();
+    afx_msg void OnUpdateViewProjectSettings(CCmdUI* cmdUI);
     afx_msg void OnUpdateTimeOfDay(CCmdUI* cmdUI);
     DECLARE_MESSAGE_MAP()
 
@@ -50,6 +53,7 @@ class CMainFrame : public CFrameWnd {
     CWowEditToolBar m_displayToolBar;
     CTerrainDlg m_terrainDlg;
     CWorldDlg m_worldDlg;
+    CProjectSettingsDlg m_projectSettingsDlg;
     CDistanceBar m_distanceBar;
 
     ULONGLONG m_fpsStart;

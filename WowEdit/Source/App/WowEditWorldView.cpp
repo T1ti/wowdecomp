@@ -19,6 +19,7 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/CRect.h"
+#include "Engine/Source/Tempest/CiRect.h"
 #include "WoW/Common/TextureCache.h"
 #include "WoW/Source/DB/Rec/MapRec.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
@@ -28,6 +29,7 @@
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
 #include "WoW/Source/WorldClient/Map.h"
 #include "WoW/Source/WorldClient/MapChunk.h"
+#include "WoW/Source/WorldClient/MapRenderChunk.h"
 #include "WoW/Source/WorldClient/MapWeather.h"
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/World.h"
@@ -41,6 +43,7 @@
 #include "WowEdit/Source/App/WowEditOverlays.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditSelection.h"
+#include "WowEdit/Source/App/WowEditStats.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
 #include "WowEdit/Source/WowEdit.h"
 
@@ -171,17 +174,110 @@ bool WowEditWorldGetBrushRay(C3Vector& start, C3Vector& end) {
     return true;
 }
 
+// Whole terrain tiles (WowEditRenderDistance.h): the ADT tiles out to TerrainTiles from the camera's.
+struct TerrainTiles {
+    CiRect chunkRect; // as CWorld::chunkRect: x along the ADT files' X (world -Y), y along their Y (world -X)
+    CRect bounds; // in world X and Y, just inside the tiles' edges
+    float farthest; // horizontally, from the camera to the farthest corner
+    float nearest; // to the nearest edge
+};
+
+// The tile the terrain tiles are around (-1 before the first), and how far past its edge the camera goes before
+// they follow it, in yards.
+static int32_t s_tileX = -1;
+static int32_t s_tileY = -1;
+static const float TILE_HYSTERESIS = 64.0f;
+
+static bool GetTerrainTiles(const C3Vector& position, TerrainTiles& tiles) {
+    if (!WowEditGetWholeTiles()) {
+        return false;
+    }
+
+    const int32_t reach = static_cast<int32_t>(WowEditGetDistance(WOWEDITDISTANCE_TERRAIN_TILES) + 0.5f);
+    const float tileSize = HALF_WORLD_SIZE / 32.0f;
+    // World::PrepareAreaOfInterest's indices, by tile: X from world Y, Y from world X, both from the map's corner.
+    const float fromCornerX = (HALF_WORLD_SIZE - position.y) / tileSize;
+    const float fromCornerY = (HALF_WORLD_SIZE - position.x) / tileSize;
+
+    // The tiles follow the camera's tile once the camera is a little past its edge, so that moving along an edge
+    // does not load and drop a row of tiles back and forth.
+    const float margin = TILE_HYSTERESIS / tileSize;
+
+    if (s_tileX < 0 || fromCornerX < s_tileX - margin || fromCornerX > s_tileX + 1 + margin || fromCornerY < s_tileY - margin || fromCornerY > s_tileY + 1 + margin) {
+        s_tileX = static_cast<int32_t>(floorf(fromCornerX));
+        s_tileY = static_cast<int32_t>(floorf(fromCornerY));
+    }
+
+    const int32_t tileX = s_tileX;
+    const int32_t tileY = s_tileY;
+    const int32_t minTileX = tileX - reach < 0 ? 0 : tileX - reach;
+    const int32_t maxTileX = tileX + reach >= MAP_AREAS_PER_AXIS ? MAP_AREAS_PER_AXIS - 1 : tileX + reach;
+    const int32_t minTileY = tileY - reach < 0 ? 0 : tileY - reach;
+    const int32_t maxTileY = tileY + reach >= MAP_AREAS_PER_AXIS ? MAP_AREAS_PER_AXIS - 1 : tileY + reach;
+
+    if (minTileX > maxTileX || minTileY > maxTileY) {
+        return false;
+    }
+
+    tiles.chunkRect.minX = minTileX * MAP_CHUNKS_PER_AREA_AXIS;
+    tiles.chunkRect.maxX = maxTileX * MAP_CHUNKS_PER_AREA_AXIS + MAP_CHUNKS_PER_AREA_AXIS - 1;
+    tiles.chunkRect.minY = minTileY * MAP_CHUNKS_PER_AREA_AXIS;
+    tiles.chunkRect.maxY = maxTileY * MAP_CHUNKS_PER_AREA_AXIS + MAP_CHUNKS_PER_AREA_AXIS - 1;
+
+    // A yard inside, so that a chunk of the next tile, touching the edge, stays out.
+    tiles.bounds.minX = HALF_WORLD_SIZE - (maxTileY + 1) * tileSize + 1.0f;
+    tiles.bounds.maxX = HALF_WORLD_SIZE - minTileY * tileSize - 1.0f;
+    tiles.bounds.minY = HALF_WORLD_SIZE - (maxTileX + 1) * tileSize + 1.0f;
+    tiles.bounds.maxY = HALF_WORLD_SIZE - minTileX * tileSize - 1.0f;
+
+    const float dx = fmaxf(position.x - tiles.bounds.minX, tiles.bounds.maxX - position.x);
+    const float dy = fmaxf(position.y - tiles.bounds.minY, tiles.bounds.maxY - position.y);
+    tiles.farthest = sqrtf(dx * dx + dy * dy);
+    tiles.nearest = fmaxf(fminf(fminf(position.x - tiles.bounds.minX, tiles.bounds.maxX - position.x), fminf(position.y - tiles.bounds.minY, tiles.bounds.maxY - position.y)), 0.0f);
+    return true;
+}
+
 static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
     CSimpleCamera& camera = *Camera();
     const C3Vector& position = camera.m_position;
-    const float base = World::farClip;
     const float farZ = camera.m_clipRange.h;
-    WorldStreamingView streaming = { &camera, base, position.z - base };
-    s_view.m_horizonFarClip = World::s_horizonFarClipScale * base + fmaxf(farZ - base, 0.0f);
-    s_view.m_terrainBounds.minX = position.x - base;
-    s_view.m_terrainBounds.minY = position.y - base;
-    s_view.m_terrainBounds.maxX = position.x + base;
-    s_view.m_terrainBounds.maxY = position.y + base;
+    TerrainTiles tiles;
+    const bool wholeTiles = GetTerrainTiles(position, tiles);
+    // The terrain's reach from the camera: the view distance's square, or the tiles' nearest edge.
+    const float base = wholeTiles ? tiles.nearest : World::farClip;
+    WorldStreamingView streaming = { &camera, World::farClip, position.z - World::farClip };
+    s_view.m_horizonFarClip = World::s_horizonFarClipScale * World::farClip + fmaxf(farZ - World::farClip, 0.0f);
+
+    if (wholeTiles) {
+        s_view.m_terrainBounds = tiles.bounds;
+    } else {
+        s_view.m_terrainBounds.minX = position.x - base;
+        s_view.m_terrainBounds.minY = position.y - base;
+        s_view.m_terrainBounds.maxX = position.x + base;
+        s_view.m_terrainBounds.maxY = position.y + base;
+    }
+
+    s_view.m_useTerrainTiles = wholeTiles;
+    s_view.m_terrainChunkRect = wholeTiles ? tiles.chunkRect : CiRect();
+    // The sort buckets reach past the farthest corner of the terrain, the tiles' or the view distance's square (they
+    // cut the world at 2133 yards along the view otherwise).
+    const float farthest = wholeTiles ? tiles.farthest : base * 1.4142136f;
+    s_view.m_sortDistance = fmaxf(64.0f / CBDIVISOR, farthest + 100.0f);
+    // What the rest of the frame left of the texture limit: the most the rest bound in about the last second (a WMO
+    // streaming in adds its textures at once), less a margin.
+    static uint32_t s_othersPeak;
+    static uint32_t s_othersHold;
+    const uint32_t othersNow = WowEditStatsOtherTextures();
+
+    if (othersNow >= s_othersPeak || !s_othersHold) {
+        s_othersPeak = othersNow;
+        s_othersHold = 60;
+    } else {
+        s_othersHold--;
+    }
+
+    const uint32_t others = s_othersPeak + 64;
+    s_view.m_terrainChunkBudget = WowEditGetTextureLimit() ? (others + 256 < WOWEDIT_TEXTURE_LIMIT ? WOWEDIT_TEXTURE_LIMIT - others : 256) : 0;
 
     const C3Vector right = camera.Right();
     const C3Vector up = camera.Up();
@@ -200,10 +296,26 @@ static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
         streaming.m_objectMinZ = fminf(streaming.m_objectMinZ, bottomZ);
     }
 
-    // Budget for the whole draw square and a paired chunk at each edge.
-    uint32_t radius = 1 + static_cast<uint32_t>(base * OO_COORD_TO_CHUNK);
-    uint32_t diameter = 2 * radius + 4;
-    s_view.m_terrainBufferCount = diameter * diameter;
+    // Budget for the whole draw square and a paired chunk at each edge, or for the tiles' chunks.
+    uint32_t bufferCount;
+
+    if (wholeTiles) {
+        // With a ring of tiles to spare: when the camera crosses into another tile, a row of tiles comes in while
+        // the one going out still holds its buffers (CMap::ProcessRenderChunkUpdateList frees them a quarter second later).
+        const uint32_t width = static_cast<uint32_t>(tiles.chunkRect.maxX - tiles.chunkRect.minX + 1) + 2 * MAP_CHUNKS_PER_AREA_AXIS;
+        const uint32_t height = static_cast<uint32_t>(tiles.chunkRect.maxY - tiles.chunkRect.minY + 1) + 2 * MAP_CHUNKS_PER_AREA_AXIS;
+        bufferCount = width * height;
+    } else {
+        uint32_t radius = 1 + static_cast<uint32_t>(base * OO_COORD_TO_CHUNK);
+        uint32_t diameter = 2 * radius + 4;
+        bufferCount = diameter * diameter;
+    }
+
+    // The terrain buffers are pooled for that many chunks: a new count rebuilds the pools, as a new far clip does.
+    if (bufferCount != s_view.m_terrainBufferCount) {
+        s_view.m_terrainBufferCount = bufferCount;
+        CMapRenderChunk::SetDirty();
+    }
     // The horizontal occlusion buffer is inactive at steep pitches.
     s_view.m_useTerrainOcclusion = fabsf(forward.z) <= 0.9f;
     return streaming;
@@ -217,10 +329,19 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
     camera->m_clipRange.l = World::s_nearClip;
     camera->m_clipRange.h = World::farClip;
 
+    const C2Vector xy(position.x, position.y);
+    const CMapChunk* chunk = World::IsValidPosition(position, 0.0f) ? CMap::GetChunkAtPosition(&xy) : nullptr;
+    const float ground = chunk ? chunk->bbox2.b.z : 0.0f;
+    TerrainTiles tiles;
+
+    if (GetTerrainTiles(position, tiles)) {
+        // Whole tiles: the far clip reaches past the farthest corner of the tiles, from the camera's height over the
+        // ground, so that no tile is cut.
+        const float height = fabsf(position.z - ground) + 200.0f;
+        camera->m_clipRange.h = fmaxf(camera->m_clipRange.h, sqrtf(tiles.farthest * tiles.farthest + height * height));
+    }
+
     if (forward.z < 0.0f) {
-        const C2Vector xy(position.x, position.y);
-        const CMapChunk* chunk = World::IsValidPosition(position, 0.0f) ? CMap::GetChunkAtPosition(&xy) : nullptr;
-        float ground = chunk ? chunk->bbox2.b.z : 0.0f;
         // Clip distances are along the view axis. Keep the base range beyond the depth spent reaching the ground.
         float groundDepth = fmaxf(position.z - ground, 0.0f) * -forward.z;
         camera->m_clipRange.h += groundDepth;
@@ -282,6 +403,8 @@ static void QueueEditorOverlays(const CSimpleCamera& camera) {
     if (WowEditGetCursorMode()) {
         WowEditLocationInfoDraw();
     }
+
+    WowEditStatsDraw();
 
     if (WowEditGetMarkers()) {
         C3Vector ground;
@@ -391,6 +514,7 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
     black.r = 0x00;
     black.a = 0xFF;
     GxSceneClear(GxBufferBit_Color | GxBufferBit_Depth, black);
+    WowEditStatsBeginFrame(elapsedSec);
 
     CSimpleCamera* camera = Camera();
 
@@ -436,8 +560,8 @@ void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits) {
     s_view.m_allowPendingMapAssets = true;
     WorldEditSetView(&s_view);
 
-    // Under the console (6, 7) and the system messages.
-    ScrnLayerCreate(nullptr, 2.0f, SCRN_LAYER_FULLSCREEN_VIEWPORT, nullptr, PaintWorld, &s_layer);
+    // Under the console (6, 7), the system messages and the 0.5.3 performance display (2, Scrn/Perf.h).
+    ScrnLayerCreate(nullptr, 1.5f, SCRN_LAYER_FULLSCREEN_VIEWPORT, nullptr, PaintWorld, &s_layer);
 
     WowEditCameraAttach(s_view.m_camera);
     WowEditInputInitialize(areaEdits);
@@ -472,6 +596,8 @@ bool WowEditWorldLoadMap(int32_t mapId, const C3Vector* position) {
 
     s_map.Close();
     WowEditLocationInfoClear();
+    s_tileX = -1;
+    s_tileY = -1;
 
     C3Vector start = position ? *position : (mapId == 0 ? NORTHSHIRE : C3Vector(0.0f, 0.0f, 300.0f));
     camera->m_position = start;

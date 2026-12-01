@@ -7,6 +7,7 @@
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/Tempest/CRect.h"
+#include "Engine/Source/Tempest/CiRect.h"
 
 // World renderer inputs and terrain geometry callback for WowEdit (port).
 class CSimpleCamera;
@@ -33,6 +34,19 @@ struct WorldEditView {
     uint32_t m_terrainBufferCount;
     bool m_useTerrainOcclusion;
     bool m_allowPendingMapAssets;
+    // Whole terrain tiles: the chunks World::PrepareAreaOfInterest loads and draws are this rect (chunk indices, as
+    // CWorld::chunkRect), not the square the view distance gives.
+    bool m_useTerrainTiles;
+    CiRect m_terrainChunkRect;
+    // How far along the view the 64 sort buckets reach, in yards; 0 for the game's (64 / CBDIVISOR, 2133 yards).
+    // The world drops what lies beyond the last bucket.
+    float m_sortDistance;
+    // The most terrain render chunks drawn in a frame; 0 for no limit. Each render chunk (one chunk, or a pair) binds a
+    // blend texture of its own, and the Direct3D 9 driver draws the textures past about 8192 in a frame black: the
+    // editor gives the terrain what the rest of the last frame left of its limit. With whole terrain tiles,
+    // CWorldScene::CullSortTable takes whole tiles nearest to the camera first while they fit; CullChunks stops at the
+    // limit whatever is left, in the sort buckets' order.
+    uint32_t m_terrainChunkBudget;
 
     bool IncludesTerrain(const CAaBox& chunk) const {
         return chunk.t.x >= m_terrainBounds.minX && chunk.b.x <= m_terrainBounds.maxX &&
@@ -43,6 +57,14 @@ struct WorldEditView {
 // The editor updates this data before loading or drawing a map and keeps it alive until shutdown.
 void WorldEditSetView(const WorldEditView* view);
 const WorldEditView* WorldEditGetView();
+
+// From CWorldScene's sorting (WorldScene.cpp, in place of CBDIVISOR): buckets per yard along the view.
+float WorldEditSortDivisor();
+
+// The doodads' fade distances (CWorldScene::s_fadeDist and the rest): the game's defaults times the scale, for every
+// size class but the smallest, as CWorldScene::ScaleFadeDist does for the middle three within environmentDetail's 0.5
+// to 1.5. Past 1.5 the largest class (1250 yards) would otherwise fade before the smaller ones.
+void WorldEditScaleFadeDistances(float scale);
 
 // After the terrain draws, the callback can redraw its chunks with the same view and projection.
 typedef void (*WORLDEDITTERRAINPASS)(CMapRenderChunk* const* chunks, uint32_t count);
@@ -72,6 +94,17 @@ void WorldEditApplyLights(DayNight::DNInfo* info);
 void WorldEditSetTerrainSpecular(bool on);
 // From the terrain render: CMap::enableSpecularTerrain unless the editor turned specular off.
 bool WorldEditUseTerrainSpecular(bool enableSpecularTerrain);
+
+// The terrain's counts of the last frame against the limit, for the editor's frame stats; cleared by the editor.
+struct WorldEditTerrainStats {
+    // Render chunks drawn.
+    uint32_t renderChunksDrawn;
+    // Chunks in view left out: in the tiles past the limit, and at the limit itself.
+    uint32_t chunksInTilesLeftOut;
+    uint32_t chunksAtLimit;
+};
+
+extern WorldEditTerrainStats g_worldEditTerrainStats;
 
 #endif
 

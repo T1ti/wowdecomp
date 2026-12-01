@@ -11,8 +11,10 @@
 
 // See ControlBars.h.
 
-static const int s_distanceTexts[NUM_WOWEDITDISTANCES] = { IDC_DISTANCE_TEXT0, IDC_DISTANCE_TEXT1, IDC_DISTANCE_TEXT2, IDC_DISTANCE_TEXT3 };
-static const int s_distanceSliders[NUM_WOWEDITDISTANCES] = { IDC_DISTANCE_SLIDER0, IDC_DISTANCE_SLIDER1, IDC_DISTANCE_SLIDER2, IDC_DISTANCE_SLIDER3 };
+// The bar's distances: the first four (the terrain tiles are in the Project Settings window).
+static const int NUM_BAR_DISTANCES = 4;
+static const int s_distanceTexts[NUM_BAR_DISTANCES] = { IDC_DISTANCE_TEXT0, IDC_DISTANCE_TEXT1, IDC_DISTANCE_TEXT2, IDC_DISTANCE_TEXT3 };
+static const int s_distanceSliders[NUM_BAR_DISTANCES] = { IDC_DISTANCE_SLIDER0, IDC_DISTANCE_SLIDER1, IDC_DISTANCE_SLIDER2, IDC_DISTANCE_SLIDER3 };
 
 // The distances are engine state: nothing to show before the session starts.
 static bool HasSession() {
@@ -171,7 +173,7 @@ static int ToSlider(const WowEditDistanceInfo& info, float value) {
 }
 
 void CDistanceBar::Initialize() {
-    for (int i = 0; i < NUM_WOWEDITDISTANCES; i++) {
+    for (int i = 0; i < NUM_BAR_DISTANCES; i++) {
         const WowEditDistanceInfo& info = WowEditGetDistanceInfo(i);
         static_cast<CSliderCtrl*>(this->GetDlgItem(s_distanceSliders[i]))->SetRange(ToSlider(info, info.min), ToSlider(info, info.max));
     }
@@ -182,7 +184,7 @@ void CDistanceBar::OnUpdateCmdUI(CFrameWnd* target, BOOL disableIfNoHandler) {
 
     const bool active = HasSession();
 
-    for (int i = 0; i < NUM_WOWEDITDISTANCES; i++) {
+    for (int i = 0; i < NUM_BAR_DISTANCES; i++) {
         this->GetDlgItem(s_distanceSliders[i])->EnableWindow(active);
 
         if (active && !IsDragging(this, s_distanceSliders[i])) {
@@ -207,11 +209,11 @@ void CDistanceBar::OnHScroll(UINT code, UINT position, CScrollBar* scrollBar) {
     const int id = scrollBar->GetDlgCtrlID();
     int distance = 0;
 
-    while (distance < NUM_WOWEDITDISTANCES && s_distanceSliders[distance] != id) {
+    while (distance < NUM_BAR_DISTANCES && s_distanceSliders[distance] != id) {
         distance++;
     }
 
-    if (distance == NUM_WOWEDITDISTANCES) {
+    if (distance == NUM_BAR_DISTANCES) {
         return;
     }
 

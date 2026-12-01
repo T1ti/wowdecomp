@@ -20,6 +20,7 @@ BEGIN
     POPUP "&Project"
     BEGIN
         MENUITEM "&World Tool\tCtrl+O",             ID_VIEW_WORLD_TOOL
+        MENUITEM "&Project Settings",               ID_VIEW_PROJECT_SETTINGS
         MENUITEM "&Save Area Edits\tCtrl+S",        ID_FILE_SAVE
         MENUITEM SEPARATOR
         MENUITEM "E&xit",                           ID_APP_EXIT
@@ -74,6 +75,9 @@ BEGIN
             MENUITEM "&Layer Count",                ID_VIEW_LAYER_COUNT
             MENUITEM "Death P&lane",                ID_VIEW_DEATH_PLANE
             MENUITEM "Ta&xi Paths",                 ID_VIEW_TAXI_PATHS
+            MENUITEM SEPARATOR
+            MENUITEM "&Frame Stats",                ID_VIEW_FRAME_STATS
+            MENUITEM "Performance Display (0.5.&3)", ID_VIEW_PERF_DISPLAY
         END
         POPUP "Time of Da&y"
         BEGIN
@@ -190,6 +194,37 @@ BEGIN
     DEFPUSHBUTTON   "Open", IDOK, 224, 199, 50, 14
 END
 
+// The Project Settings window (ProjectSettingsDlg.h): a tool window with the editor's rendering settings.
+IDD_PROJECT_SETTINGS DIALOGEX 0, 0, 240, 302
+STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOOLWINDOW
+CAPTION "Project Settings"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    GROUPBOX        "Paths", IDC_STATIC, 6, 4, 228, 86
+    LTEXT           "Client data (the game's Data folder, or the folder holding it):", IDC_STATIC, 12, 16, 216, 8
+    EDITTEXT        IDC_DATA_PATH, 12, 26, 192, 12, ES_AUTOHSCROLL
+    PUSHBUTTON      "...", IDC_DATA_PATH_BROWSE, 208, 26, 20, 12
+    LTEXT           "Editor project (saved files, in the client's layout):", IDC_STATIC, 12, 42, 216, 8
+    EDITTEXT        IDC_PROJECT_PATH, 12, 52, 192, 12, ES_AUTOHSCROLL
+    PUSHBUTTON      "...", IDC_PROJECT_PATH_BROWSE, 208, 52, 20, 12
+    LTEXT           "", IDC_PATHS_NOTE, 12, 68, 216, 18
+    GROUPBOX        "Terrain", IDC_STATIC, 6, 94, 228, 76
+    CONTROL         "Draw whole ADT tiles", IDC_WHOLE_TILES, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 106, 216, 10
+    LTEXT           "", IDC_TERRAIN_TILES_TEXT, 12, 120, 216, 8
+    CONTROL         "", IDC_TERRAIN_TILES, "msctls_trackbar32", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 8, 129, 222, 15
+    LTEXT           "Each tile loads and draws whole or not at all; the far clip reaches past the farthest. Off: the game's square of the view distance.", IDC_STATIC, 12, 146, 216, 20
+    GROUPBOX        "Objects", IDC_STATIC, 6, 174, 228, 68
+    LTEXT           "", IDC_DOODAD_DISTANCE_TEXT, 12, 186, 216, 8
+    CONTROL         "", IDC_DOODAD_DISTANCE, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 8, 195, 222, 15
+    LTEXT           "", IDC_OBJECT_VIEW_DISTANCE_TEXT, 12, 214, 216, 8
+    CONTROL         "", IDC_OBJECT_VIEW_DISTANCE, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 8, 223, 222, 15
+    GROUPBOX        "Performance", IDC_STATIC, 6, 246, 228, 38
+    CONTROL         "Terrain occlusion culling (faster; holes flicker in hills)", IDC_TERRAIN_OCCLUSION, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 257, 216, 10
+    CONTROL         "At most 8000 textures a frame (the farthest terrain left out)", IDC_TEXTURE_LIMIT, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 270, 216, 10
+    DEFPUSHBUTTON   "Close", IDOK, 184, 288, 50, 14
+END
+
 // ---- Control bars (CDialogBar templates: child windows, docked by the frame)
 
 // The Terrain window (TerrainDlg.h): a tool window, out while the terrain tools are, with the brush modes and the
@@ -242,6 +277,7 @@ END
 STRINGTABLE
 BEGIN
     ID_VIEW_WORLD_TOOL      "Show the world tool\nWorld Tool"
+    ID_VIEW_PROJECT_SETTINGS "Show the project settings: paths, terrain tiles, object distances and performance\nProject Settings"
     ID_VIEW_GAME            "Toggle view settings to match in game view\nGame View"
     ID_VIEW_GRID            "Turn Grids on/off\nGrid"
     ID_VIEW_AREAS           "Each terrain chunk in a color of its area ID\nArea IDs"
@@ -266,6 +302,8 @@ BEGIN
     ID_VIEW_LAYER_COUNT     "Show the number of textures painted on terrain\nLayer Count"
     ID_VIEW_DEATH_PLANE     "View Death Plane (the camera floor: the tile flight bounds, or -500)\nDeath Plane"
     ID_VIEW_TAXI_PATHS      "Taxi paths (flight paths and transport routes)\nTaxi Paths"
+    ID_VIEW_FRAME_STATS     "Show the frame rate, memory, terrain counts and the textures against the limit\nFrame Stats"
+    ID_VIEW_PERF_DISPLAY    "Show the 0.5.3 client's performance display (a debug features build only)\nPerformance Display"
     ID_TIME_DAWN            "Light the world as at 6:00\nDawn"
     ID_TIME_NOON            "Light the world as at 12:00\nNoon"
     ID_TIME_DUSK            "Light the world as at 19:00\nDusk"

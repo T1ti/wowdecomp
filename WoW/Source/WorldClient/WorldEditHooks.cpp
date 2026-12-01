@@ -3,10 +3,15 @@
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include "Engine/Source/Storm/H/stpl.h"
+#include "WoW/Source/WorldClient/World.h"
+#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Source/WorldClient/WorldView.h"
 
 // See WorldEditHooks.h. Everything here is a port addition.
 
 static const WorldEditView* s_view;
+
+WorldEditTerrainStats g_worldEditTerrainStats;
 
 void WorldEditSetView(const WorldEditView* view) {
     s_view = view;
@@ -14,6 +19,24 @@ void WorldEditSetView(const WorldEditView* view) {
 
 const WorldEditView* WorldEditGetView() {
     return s_view;
+}
+
+float WorldEditSortDivisor() {
+    if (s_view && s_view->m_sortDistance > 0.0f) {
+        return 64.0f / s_view->m_sortDistance;
+    }
+
+    return CBDIVISOR;
+}
+
+void WorldEditScaleFadeDistances(float scale) {
+    for (uint32_t i = 0; i < 5; i++) {
+        CWorldView::s_fadeSize[i] = CWorldScene::s_fadeSizeDefault[i];
+        CWorldScene::s_fadeDist[i] = CWorldScene::s_fadeDistDefault[i] * (i ? scale : 1.0f);
+        CWorldScene::s_fadeDistMin[i] = CWorldScene::s_fadeDist[i] - CWorldScene::s_fadeRangeDefault[i];
+        CWorldView::s_fadeDistSqr[i] = CWorldScene::s_fadeDist[i] * CWorldScene::s_fadeDist[i];
+        CWorldScene::s_fadeDistMinSqr[i] = CWorldScene::s_fadeDistMin[i] * CWorldScene::s_fadeDistMin[i];
+    }
 }
 
 // ---- Terrain pass

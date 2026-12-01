@@ -1,0 +1,48 @@
+#ifndef TOOLS_WOWEDITAPP_PROJECTSETTINGSDLG_H
+#define TOOLS_WOWEDITAPP_PROJECTSETTINGSDLG_H
+
+// WowEdit application: the Project Settings window (port; see WowEditApp.h). A tool window owned by the frame, out
+// until closed (Project > Project Settings), with the editor's settings, applied as they change and kept in
+// WowEdit.ini (WowEditSettings.h, WowEditRenderDistance.h):
+//   Paths:   the client's data (read at start, so a change applies at the next start) and the editor project's
+//            folder, where saved files go in the client's layout.
+//   Terrain: whole ADT tiles around the camera's, each drawn whole or not at all, and how many tiles out; off, the
+//            game's square the view distance gives.
+//   Objects: the doodads' fade distance scale, and the view distance, within which the WMOs load (shared with the
+//            Render Distance bar).
+//   Performance: the client's terrain occlusion culling, and the texture limit: at most 8000 textures a frame, under
+//                the driver's, the farthest terrain left out (WowEditRenderDistance.h).
+// It follows the settings at idle time when they change elsewhere.
+
+#include "StdAfx.h"
+
+class CProjectSettingsDlg : public CDialog {
+    public:
+    bool Create(CWnd* owner);
+    // The first time it comes out: at the top right of the owner's client area.
+    void Place();
+    void Refresh();
+
+    protected:
+    BOOL OnInitDialog() override;
+    void OnOK() override;
+    void OnCancel() override;
+    afx_msg void OnHScroll(UINT code, UINT position, CScrollBar* scrollBar);
+    afx_msg void OnWholeTiles();
+    afx_msg void OnTerrainOcclusion();
+    afx_msg void OnTextureLimit();
+    afx_msg void OnDataPathChanged();
+    afx_msg void OnProjectPathChanged();
+    afx_msg void OnBrowseDataPath();
+    afx_msg void OnBrowseProjectPath();
+    DECLARE_MESSAGE_MAP()
+
+    private:
+    void UpdateText(int setting, float value);
+    void UpdatePathsNote();
+    bool Browse(int edit);
+
+    bool m_placed = false;
+};
+
+#endif

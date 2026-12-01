@@ -136,6 +136,8 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
     ON_UPDATE_COMMAND_UI(ID_VIEW_DISTANCE_BAR, &CFrameWnd::OnUpdateControlBarMenu)
     ON_COMMAND(ID_VIEW_WORLD_TOOL, &CMainFrame::OnViewWorldTool)
     ON_UPDATE_COMMAND_UI(ID_VIEW_WORLD_TOOL, &CMainFrame::OnUpdateViewWorldTool)
+    ON_COMMAND(ID_VIEW_PROJECT_SETTINGS, &CMainFrame::OnViewProjectSettings)
+    ON_UPDATE_COMMAND_UI(ID_VIEW_PROJECT_SETTINGS, &CMainFrame::OnUpdateViewProjectSettings)
     ON_COMMAND(ID_VIEW_TIME_OF_DAY, &CMainFrame::OnTimeOfDay)
     ON_UPDATE_COMMAND_UI(ID_VIEW_TIME_OF_DAY, &CMainFrame::OnUpdateTimeOfDay)
 END_MESSAGE_MAP()
@@ -270,6 +272,14 @@ void CMainFrame::OnClose() {
 
 // Once per engine frame: the Terrain window is out while the terrain tools are.
 void CMainFrame::UpdateToolWindows() {
+    if (this->m_worldDlg.GetSafeHwnd() && this->m_worldDlg.IsWindowVisible()) {
+        this->m_worldDlg.Refresh();
+    }
+
+    if (this->m_projectSettingsDlg.GetSafeHwnd() && this->m_projectSettingsDlg.IsWindowVisible()) {
+        this->m_projectSettingsDlg.Refresh();
+    }
+
     CWowEditDoc* document = theApp.GetDocument();
     const bool checked = document && document->GetSession() && document->GetTerrainTool().IsUp();
 
@@ -287,10 +297,6 @@ void CMainFrame::UpdateToolWindows() {
 
     if (checked) {
         this->m_terrainDlg.Refresh();
-    }
-
-    if (this->m_worldDlg.GetSafeHwnd() && this->m_worldDlg.IsWindowVisible()) {
-        this->m_worldDlg.Refresh();
     }
 }
 
@@ -315,6 +321,29 @@ void CMainFrame::OnUpdateViewWorldTool(CCmdUI* cmdUI) {
     CWowEditDoc* document = theApp.GetDocument();
     cmdUI->Enable(document && document->GetSession());
     cmdUI->SetCheck(this->m_worldDlg.GetSafeHwnd() && this->m_worldDlg.IsWindowVisible());
+}
+
+// ---- The Project Settings window: Project > Project Settings
+
+void CMainFrame::OnViewProjectSettings() {
+    if (!this->m_projectSettingsDlg.GetSafeHwnd() && !this->m_projectSettingsDlg.Create(this)) {
+        return;
+    }
+
+    if (this->m_projectSettingsDlg.IsWindowVisible()) {
+        this->m_projectSettingsDlg.ShowWindow(SW_HIDE);
+        return;
+    }
+
+    this->m_projectSettingsDlg.Place();
+    this->m_projectSettingsDlg.Refresh();
+    this->m_projectSettingsDlg.ShowWindow(SW_SHOW);
+}
+
+void CMainFrame::OnUpdateViewProjectSettings(CCmdUI* cmdUI) {
+    CWowEditDoc* document = theApp.GetDocument();
+    cmdUI->Enable(document && document->GetSession());
+    cmdUI->SetCheck(this->m_projectSettingsDlg.GetSafeHwnd() && this->m_projectSettingsDlg.IsWindowVisible());
 }
 
 void CMainFrame::CountFrame() {
