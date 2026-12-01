@@ -1,6 +1,6 @@
 // Tool features: the OsGui Win32 control toolkit, ported from the 0.5.3 client.
 //
-// This file is not compiled on its own: Win32/Gui.cpp and Win64/Gui.cpp include it at their end, inside
+// This file is not compiled on its own: W32/OsGui.cpp and W64/OsGui.cpp include it at their end, inside
 // WOWDECOMP_TOOL_FEATURES, so that it shares their file statics (s_appInstance, s_GxDevWindow, s_globalTips,
 // s_dialogs, s_menubars, s_menuHotkeysEnabled, sIsCharacterAllowed) the way the single 0.5.3 OsGui.cpp did.
 //
