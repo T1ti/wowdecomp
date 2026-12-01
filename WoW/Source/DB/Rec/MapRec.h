@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
@@ -40,10 +41,6 @@ enum MAP_ID : int32_t {
 
 class MapRec {
     public:
-    static const int32_t s_numColumns = 66;
-    static const int32_t s_rowSize = 264;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ const char* m_directory;
     /* 0008 */ MAP_INSTANCE_TYPE m_instanceType;
@@ -66,6 +63,26 @@ class MapRec {
     ~MapRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 66;
+    }
+
+    static int32_t GetRowSize() {
+        return 264;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

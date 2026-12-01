@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 #include <windows.h>
 #include "WoW/Source/Magic/MagicClient/SpellEnums.h"
 
@@ -101,10 +102,6 @@ class SpellRec {
         CHANNEL_LEAVING_COMBAT_CANCELS = -2147483648, // 0x80000000; unused by client; later-version label.
         CHANNEL_MOVEMENT_OR_TURN_MASK = 0x00000018,
     };
-
-    static const int32_t s_numColumns = 234;
-    static const int32_t s_rowSize = 936;
-    static const bool s_generatedID = false;
 
     /* 0000 */ int32_t m_id;
     /* 0004 */ int32_t m_category;
@@ -228,6 +225,26 @@ class SpellRec {
     static void GetMinRange(const SpellRec* spell, float* range);
     static bool HasModifier(const SpellRec* spell, SPELL_MOD_OP modifier);
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 234;
+    }
+
+    static int32_t GetRowSize() {
+        return 936;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

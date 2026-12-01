@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
@@ -11,10 +12,6 @@ constexpr int32_t NUM_GAME_OBJECT_DISPLAY_SOUNDS = 10;
 
 class GameObjectDisplayInfoRec {
     public:
-    static const int32_t s_numColumns = 19;
-    static const int32_t s_rowSize = 76;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ const char* m_modelName;
     /* 0008 */ int32_t m_sound [NUM_GAME_OBJECT_DISPLAY_SOUNDS];
@@ -26,6 +23,26 @@ class GameObjectDisplayInfoRec {
     ~GameObjectDisplayInfoRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 19;
+    }
+
+    static int32_t GetRowSize() {
+        return 76;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

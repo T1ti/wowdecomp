@@ -3,15 +3,12 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
 class FactionGroupRec {
     public:
-    static const int32_t s_numColumns = 20;
-    static const int32_t s_rowSize = 80;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ int32_t m_maskID;
     /* 0008 */ const char* m_internalName;
@@ -21,6 +18,26 @@ class FactionGroupRec {
     ~FactionGroupRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 20;
+    }
+
+    static int32_t GetRowSize() {
+        return 80;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

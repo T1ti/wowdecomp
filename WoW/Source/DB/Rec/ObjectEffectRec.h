@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
@@ -22,10 +23,6 @@ enum OBJECT_EFFECT_TRIGGER_TYPE : int32_t {
 
 class ObjectEffectRec {
     public:
-    static const int32_t s_numColumns = 12;
-    static const int32_t s_rowSize = 48;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ const char* m_name;
     /* 0008 */ int32_t m_objectEffectGroupID;
@@ -41,6 +38,26 @@ class ObjectEffectRec {
     ~ObjectEffectRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 12;
+    }
+
+    static int32_t GetRowSize() {
+        return 48;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

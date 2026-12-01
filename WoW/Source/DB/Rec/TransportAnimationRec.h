@@ -3,15 +3,12 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
 class TransportAnimationRec {
     public:
-    static const int32_t s_numColumns = 7;
-    static const int32_t s_rowSize = 28;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ int32_t m_transportID;
     /* 0008 */ int32_t m_TimeIndex;
@@ -22,6 +19,26 @@ class TransportAnimationRec {
     ~TransportAnimationRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 7;
+    }
+
+    static int32_t GetRowSize() {
+        return 28;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

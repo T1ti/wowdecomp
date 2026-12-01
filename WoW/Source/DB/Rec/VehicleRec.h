@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
@@ -51,10 +52,6 @@ class VehicleRec {
         MOUSE_AIM_CAMERA_PITCH_MASK = 0x40040000,
     };
 
-    static const int32_t s_numColumns = 40;
-    static const int32_t s_rowSize = 160;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ int32_t m_flags;
     /* 0008 */ float m_turnSpeed;
@@ -89,6 +86,26 @@ class VehicleRec {
     ~VehicleRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 40;
+    }
+
+    static int32_t GetRowSize() {
+        return 160;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

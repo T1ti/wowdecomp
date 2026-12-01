@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 enum WEAPONSWING_SOUNDTYPES : int32_t;
@@ -10,10 +11,6 @@ enum WEAPONSWINGTYPES : int32_t;
 
 class WeaponSwingSounds2Rec {
     public:
-    static const int32_t s_numColumns = 4;
-    static const int32_t s_rowSize = 16;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ WEAPONSWING_SOUNDTYPES m_swingType;
     /* 0008 */ WEAPONSWINGTYPES m_crit;
@@ -23,6 +20,26 @@ class WeaponSwingSounds2Rec {
     ~WeaponSwingSounds2Rec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 4;
+    }
+
+    static int32_t GetRowSize() {
+        return 16;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
@@ -55,10 +56,6 @@ enum SUMMON_PROPERTIES_FLAGS : int32_t {
 
 class SummonPropertiesRec {
     public:
-    static const int32_t s_numColumns = 6;
-    static const int32_t s_rowSize = 24;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ SUMMON_CONTROL m_control;
     /* 0008 */ int32_t m_faction;
@@ -70,6 +67,26 @@ class SummonPropertiesRec {
     ~SummonPropertiesRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 6;
+    }
+
+    static int32_t GetRowSize() {
+        return 24;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

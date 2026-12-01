@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 enum WEAPONSWING_SOUNDTYPES : int32_t;
@@ -24,10 +25,6 @@ enum ITEM_SUBCLASS_DISPLAY_FLAGS : int32_t {
 
 class ItemSubClassRec {
     public:
-    static const int32_t s_numColumns = 44;
-    static const int32_t s_rowSize = 176;
-    static const bool s_generatedID = true;
-
     /* 0000 */ ITEM_CLASS m_classID;
     /* 0004 */ int32_t m_subClassID;
     /* 0008 */ int32_t m_prerequisiteProficiency;
@@ -46,6 +43,26 @@ class ItemSubClassRec {
     ~ItemSubClassRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 44;
+    }
+
+    static int32_t GetRowSize() {
+        return 176;
+    }
+
+    static bool NeedIDAssigned() {
+        return true;
+    }
+
+    int32_t GetID() const {
+        return this->m_generatedID;
+    }
+
+    void SetID(int32_t id) {
+        this->m_generatedID = id;
+    }
 };
 
 #endif

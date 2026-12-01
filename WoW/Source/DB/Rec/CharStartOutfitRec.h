@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
@@ -11,10 +12,6 @@ constexpr int32_t NUM_CHAR_START_OUTFIT_ITEMS = 24;
 
 class CharStartOutfitRec {
     public:
-    static const int32_t s_numColumns = 77;
-    static const int32_t s_rowSize = 296;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ int8_t m_raceID;
     /* 0005 */ int8_t m_classID;
@@ -28,6 +25,26 @@ class CharStartOutfitRec {
     ~CharStartOutfitRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 77;
+    }
+
+    static int32_t GetRowSize() {
+        return 296;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

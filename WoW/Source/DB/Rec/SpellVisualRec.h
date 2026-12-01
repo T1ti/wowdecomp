@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 #include <windows.h>
 
 class SFileImpl;
@@ -50,10 +51,6 @@ enum SPELL_VISUAL_FOLLOW_GROUND_FLAGS : int32_t {
 
 class SpellVisualRec {
     public:
-    static const int32_t s_numColumns = 32;
-    static const int32_t s_rowSize = 128;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ int32_t m_precastKit;
     /* 0008 */ int32_t m_castKit;
@@ -87,6 +84,26 @@ class SpellVisualRec {
     ~SpellVisualRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 32;
+    }
+
+    static int32_t GetRowSize() {
+        return 128;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

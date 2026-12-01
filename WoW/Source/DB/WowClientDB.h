@@ -41,7 +41,7 @@ class WowClientDB_Base {
 
     protected:
     bool ReadNumRecords(SFileImpl* file) { // (inferred)
-        return SFileReadFile(file, &this->m_nNumRecords, sizeof(this->m_nNumRecords), nullptr, nullptr, 0) != 0;
+        return SFileReadTyped(file, &this->m_nNumRecords) != 0;
     }
 
     void SetNumRecords(int32_t count) { // (inferred)
@@ -61,6 +61,8 @@ class WowClientDB_Base {
     }
 };
 
+// T is a generated record class (<Name>Rec.h): GetFilename, GetNumColumns, GetRowSize, NeedIDAssigned, GetID,
+// SetID and Read. Names from the 0.9.1 Mac symbols; tables without an ID column use m_generatedID.
 template <class T>
 class IDatabase {
     public:
@@ -141,7 +143,7 @@ void WowClientDB_Common<T>::Load(const char* file, int32_t line) {
 
     uint32_t signature;
 
-    if (!SFileReadFile(f, &signature, sizeof(signature), nullptr, nullptr, 0)) {
+    if (!SFileReadTyped(f, &signature)) {
         SErrDisplayAppFatalCustom(0x85100079, "Unable to read signature from %s", T::GetFilename());
     }
 
@@ -160,27 +162,27 @@ void WowClientDB_Common<T>::Load(const char* file, int32_t line) {
 
     int32_t numColumns;
 
-    if (!SFileReadFile(f, &numColumns, sizeof(numColumns), nullptr, nullptr, 0)) {
+    if (!SFileReadTyped(f, &numColumns)) {
         SErrDisplayAppFatalCustom(0x85100079, "Unable to read column count from %s", T::GetFilename());
     }
 
-    if (numColumns != T::s_numColumns) {
-        SErrDisplayAppFatalCustom(0x85100079, "%s has wrong number of columns (found %i, expected %i)", T::GetFilename(), numColumns, T::s_numColumns);
+    if (numColumns != T::GetNumColumns()) {
+        SErrDisplayAppFatalCustom(0x85100079, "%s has wrong number of columns (found %i, expected %i)", T::GetFilename(), numColumns, T::GetNumColumns());
     }
 
     int32_t rowSize;
 
-    if (!SFileReadFile(f, &rowSize, sizeof(rowSize), nullptr, nullptr, 0)) {
+    if (!SFileReadTyped(f, &rowSize)) {
         SErrDisplayAppFatalCustom(0x85100079, "Unable to read row size from %s", T::GetFilename());
     }
 
-    if (rowSize != T::s_rowSize) {
-        SErrDisplayAppFatalCustom(0x85100079, "%s has wrong row size (found %i, expected %i)", T::GetFilename(), rowSize, T::s_rowSize);
+    if (rowSize != T::GetRowSize()) {
+        SErrDisplayAppFatalCustom(0x85100079, "%s has wrong row size (found %i, expected %i)", T::GetFilename(), rowSize, T::GetRowSize());
     }
 
     uint32_t stringSize;
 
-    if (!SFileReadFile(f, &stringSize, sizeof(stringSize), nullptr, nullptr, 0)) {
+    if (!SFileReadTyped(f, &stringSize)) {
         SErrDisplayAppFatalCustom(0x85100079, "Unable to read string size from %s", T::GetFilename());
     }
 
@@ -230,15 +232,11 @@ void WowClientDB<T>::LoadRecords(SFileImpl* f, const char* file, int32_t line) {
         new (&this->m_records[i]) T();
         this->m_records[i].Read(f, this->m_strings);
 
-        int32_t id;
-
-        if constexpr (T::s_generatedID) {
-            this->m_records[i].m_generatedID = i;
-            id = this->m_records[i].m_generatedID;
-        } else {
-            id = this->m_records[i].m_id;
+        if (T::NeedIDAssigned()) {
+            this->m_records[i].SetID(i);
         }
 
+        int32_t id = this->m_records[i].GetID();
         this->SetMaxID(id > this->GetMaxID() ? id : this->GetMaxID());
         this->SetMinID(id < this->GetMinID() ? id : this->GetMinID());
     }
@@ -247,11 +245,7 @@ void WowClientDB<T>::LoadRecords(SFileImpl* f, const char* file, int32_t line) {
     memset(this->m_recordsById, 0, sizeof(T*) * (this->GetMaxID() - this->GetMinID() + 1));
 
     for (int32_t i = 0; i < this->GetNumRecords(); i++) {
-        if constexpr (T::s_generatedID) {
-            this->m_recordsById[this->m_records[i].m_generatedID - this->GetMinID()] = &this->m_records[i];
-        } else {
-            this->m_recordsById[this->m_records[i].m_id - this->GetMinID()] = &this->m_records[i];
-        }
+        this->m_recordsById[this->m_records[i].GetID() - this->GetMinID()] = &this->m_records[i];
     }
 }
 
@@ -355,22 +349,22 @@ void WowClientDB_RLE<T>::LoadRecords(SFileImpl* f, const char* file, int32_t lin
             rec.Read(f, this->m_strings);
             compressedSize += CompressRow(reinterpret_cast<const uint8_t*>(&rec), sizeof(T), nullptr);
 
-            if (rec.m_id > this->GetMaxID()) {
-                this->SetMaxID(rec.m_id);
+            if (rec.GetID() > this->GetMaxID()) {
+                this->SetMaxID(rec.GetID());
             }
 
-            if (rec.m_id < this->GetMinID()) {
-                this->SetMinID(rec.m_id);
+            if (rec.GetID() < this->GetMinID()) {
+                this->SetMinID(rec.GetID());
             }
         } else {
             this->m_data[i].Read(f, this->m_strings);
 
-            if (this->m_data[i].m_id > this->GetMaxID()) {
-                this->SetMaxID(this->m_data[i].m_id);
+            if (this->m_data[i].GetID() > this->GetMaxID()) {
+                this->SetMaxID(this->m_data[i].GetID());
             }
 
-            if (this->m_data[i].m_id < this->GetMinID()) {
-                this->SetMinID(this->m_data[i].m_id);
+            if (this->m_data[i].GetID() < this->GetMinID()) {
+                this->SetMinID(this->m_data[i].GetID());
             }
         }
     }
@@ -391,13 +385,13 @@ void WowClientDB_RLE<T>::LoadRecords(SFileImpl* f, const char* file, int32_t lin
         for (int32_t i = 0; i < this->GetNumRecords(); i++) {
             rec.Read(f, this->m_strings);
             this->m_records[i] = reinterpret_cast<T*>(dst);
-            this->m_papRLErecordsByID[rec.m_id - this->GetMinID()] = reinterpret_cast<T*>(dst);
+            this->m_papRLErecordsByID[rec.GetID() - this->GetMinID()] = reinterpret_cast<T*>(dst);
             dst += CompressRow(reinterpret_cast<const uint8_t*>(&rec), sizeof(T), dst);
         }
     } else {
         for (int32_t i = 0; i < this->GetNumRecords(); i++) {
             this->m_records[i] = &this->m_data[i];
-            this->m_papRLErecordsByID[this->m_data[i].m_id - this->GetMinID()] = &this->m_data[i];
+            this->m_papRLErecordsByID[this->m_data[i].GetID() - this->GetMinID()] = &this->m_data[i];
         }
     }
 }

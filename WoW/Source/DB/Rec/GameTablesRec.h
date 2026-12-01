@@ -3,15 +3,12 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
 class GameTablesRec {
     public:
-    static const int32_t s_numColumns = 3;
-    static const int32_t s_rowSize = 12;
-    static const bool s_generatedID = true;
-
     /* 0000 */ const char* m_name;
     /* 0004 */ int32_t m_numRows;
     /* 0008 */ int32_t m_numColumns;
@@ -21,6 +18,26 @@ class GameTablesRec {
     ~GameTablesRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 3;
+    }
+
+    static int32_t GetRowSize() {
+        return 12;
+    }
+
+    static bool NeedIDAssigned() {
+        return true;
+    }
+
+    int32_t GetID() const {
+        return this->m_generatedID;
+    }
+
+    void SetID(int32_t id) {
+        this->m_generatedID = id;
+    }
 };
 
 #endif

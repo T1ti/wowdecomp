@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
@@ -25,10 +26,6 @@ enum CHAT_CHANNEL_FLAGS : int32_t {
 
 class ChatChannelsRec {
     public:
-    static const int32_t s_numColumns = 37;
-    static const int32_t s_rowSize = 148;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ CHAT_CHANNEL_FLAGS m_flags;
     /* 0008 */ int32_t m_factionGroup;
@@ -39,6 +36,26 @@ class ChatChannelsRec {
     ~ChatChannelsRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 37;
+    }
+
+    static int32_t GetRowSize() {
+        return 148;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

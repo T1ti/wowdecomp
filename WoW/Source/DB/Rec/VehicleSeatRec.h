@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
@@ -91,10 +92,6 @@ enum VEHICLE_SEAT_FLAGS_B : int32_t {
 
 class VehicleSeatRec {
     public:
-    static const int32_t s_numColumns = 58;
-    static const int32_t s_rowSize = 232;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ int32_t m_flags; // VEHICLE_SEAT_FLAGS
     /* 0008 */ int32_t m_attachmentID;
@@ -156,6 +153,26 @@ class VehicleSeatRec {
     ~VehicleSeatRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 58;
+    }
+
+    static int32_t GetRowSize() {
+        return 232;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

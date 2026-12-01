@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
@@ -23,10 +24,6 @@ class ChrClassesRec {
         HAS_RELIC_SLOT_BIT_INDEX = 3,
     };
 
-    static const int32_t s_numColumns = 60;
-    static const int32_t s_rowSize = 240;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ int32_t m_damageBonusStat;
     /* 0008 */ int32_t m_displayPower;
@@ -44,6 +41,26 @@ class ChrClassesRec {
     ~ChrClassesRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 60;
+    }
+
+    static int32_t GetRowSize() {
+        return 240;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

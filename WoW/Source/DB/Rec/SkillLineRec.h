@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 #include <windows.h>
 
 class SFileImpl;
@@ -20,10 +21,6 @@ enum SKILL_LINE_ID : int32_t {
 
 class SkillLineRec {
     public:
-    static const int32_t s_numColumns = 56;
-    static const int32_t s_rowSize = 224;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ int32_t m_categoryID;
     /* 0008 */ int32_t m_skillCostsID;
@@ -37,6 +34,26 @@ class SkillLineRec {
     ~SkillLineRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 56;
+    }
+
+    static int32_t GetRowSize() {
+        return 224;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

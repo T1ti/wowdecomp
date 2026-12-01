@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
@@ -15,10 +16,6 @@ enum TERRAIN_TYPE_FLAGS : int32_t {
 
 class TerrainTypeRec {
     public:
-    static const int32_t s_numColumns = 6;
-    static const int32_t s_rowSize = 24;
-    static const bool s_generatedID = true;
-
     /* 0000 */ int32_t m_terrainID;
     /* 0004 */ const char* m_terrainDesc;
     /* 0008 */ int32_t m_footstepSprayRun;
@@ -31,6 +28,26 @@ class TerrainTypeRec {
     ~TerrainTypeRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 6;
+    }
+
+    static int32_t GetRowSize() {
+        return 24;
+    }
+
+    static bool NeedIDAssigned() {
+        return true;
+    }
+
+    int32_t GetID() const {
+        return this->m_generatedID;
+    }
+
+    void SetID(int32_t id) {
+        this->m_generatedID = id;
+    }
 };
 
 #endif

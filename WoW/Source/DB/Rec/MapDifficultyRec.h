@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
@@ -27,10 +28,6 @@ constexpr int32_t RAID_DIFFICULTY_HEROIC_OFFSET = 2;
 
 class MapDifficultyRec {
     public:
-    static const int32_t s_numColumns = 23;
-    static const int32_t s_rowSize = 92;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ int32_t m_mapID;
     /* 0008 */ int32_t m_difficulty; // MAP_DIFFICULTY
@@ -43,6 +40,26 @@ class MapDifficultyRec {
     ~MapDifficultyRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 23;
+    }
+
+    static int32_t GetRowSize() {
+        return 92;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

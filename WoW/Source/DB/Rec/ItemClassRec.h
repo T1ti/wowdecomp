@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 enum ITEM_CLASS : int32_t;
@@ -15,10 +16,6 @@ enum ITEM_CLASS_FLAGS : int32_t {
 
 class ItemClassRec {
     public:
-    static const int32_t s_numColumns = 20;
-    static const int32_t s_rowSize = 80;
-    static const bool s_generatedID = true;
-
     /* 0000 */ ITEM_CLASS m_classID;
     /* 0004 */ int32_t m_subclassMapID;
     /* 0008 */ ITEM_CLASS_FLAGS m_flags;
@@ -29,6 +26,26 @@ class ItemClassRec {
     ~ItemClassRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 20;
+    }
+
+    static int32_t GetRowSize() {
+        return 80;
+    }
+
+    static bool NeedIDAssigned() {
+        return true;
+    }
+
+    int32_t GetID() const {
+        return this->m_generatedID;
+    }
+
+    void SetID(int32_t id) {
+        this->m_generatedID = id;
+    }
 };
 
 #endif

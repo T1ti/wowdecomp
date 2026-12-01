@@ -3,15 +3,12 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
 class AttackAnimTypesRec {
     public:
-    static const int32_t s_numColumns = 2;
-    static const int32_t s_rowSize = 8;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ const char* m_animName;
 
@@ -19,6 +16,26 @@ class AttackAnimTypesRec {
     ~AttackAnimTypesRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 2;
+    }
+
+    static int32_t GetRowSize() {
+        return 8;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

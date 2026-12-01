@@ -212,6 +212,13 @@ int32_t STORMAPI SFileUnloadFile(void* data);
 int32_t STORMAPI SFileOpenFile(const char* name, SFileImpl** result);
 int32_t STORMAPI SFileReadFile(SFileImpl* file, void* buffer, uint32_t count, uint32_t* bytesRead, SOVERLAPPED* overlapped, uint32_t unused);
 
+// INLINED. Name from the 0.9.1 Mac symbols (SFileReadTyped<int>, SFileReadTyped<unsigned int>), where it also
+// byte-swaps; on little-endian Windows it is a plain sizeof(T) read.
+template <class T>
+int32_t SFileReadTyped(SFileImpl* file, T* value) {
+    return SFileReadFile(file, value, sizeof(T), nullptr, nullptr, 0);
+}
+
 class MD5;
 
 void SFileClearAllFileFlags();

@@ -3,15 +3,12 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
 class WorldChunkSoundsRec {
     public:
-    static const int32_t s_numColumns = 9;
-    static const int32_t s_rowSize = 36;
-    static const bool s_generatedID = true;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ int32_t m_chunkX;
     /* 0008 */ int32_t m_chunkY;
@@ -27,6 +24,26 @@ class WorldChunkSoundsRec {
     ~WorldChunkSoundsRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 9;
+    }
+
+    static int32_t GetRowSize() {
+        return 36;
+    }
+
+    static bool NeedIDAssigned() {
+        return true;
+    }
+
+    int32_t GetID() const {
+        return this->m_generatedID;
+    }
+
+    void SetID(int32_t id) {
+        this->m_generatedID = id;
+    }
 };
 
 #endif

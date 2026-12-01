@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
@@ -17,10 +18,6 @@ enum BATTLEMASTER_LIST_ID : int32_t {
 
 class BattlemasterListRec {
     public:
-    static const int32_t s_numColumns = 32;
-    static const int32_t s_rowSize = 128;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ int32_t m_mapID [NUM_BATTLEMASTER_LIST_MAPS];
     /* 0024 */ int32_t m_instanceType;
@@ -35,6 +32,26 @@ class BattlemasterListRec {
     ~BattlemasterListRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 32;
+    }
+
+    static int32_t GetRowSize() {
+        return 128;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif

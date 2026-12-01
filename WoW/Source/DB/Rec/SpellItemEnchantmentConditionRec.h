@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
@@ -11,10 +12,6 @@ constexpr int32_t NUM_ENCHANTMENT_CONDITIONS = 5;
 
 class SpellItemEnchantmentConditionRec {
     public:
-    static const int32_t s_numColumns = 31;
-    static const int32_t s_rowSize = 64;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ int8_t m_ltOperandType [NUM_ENCHANTMENT_CONDITIONS];
     /* 000C */ int32_t m_ltOperand [NUM_ENCHANTMENT_CONDITIONS];
@@ -27,6 +24,26 @@ class SpellItemEnchantmentConditionRec {
     ~SpellItemEnchantmentConditionRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 31;
+    }
+
+    static int32_t GetRowSize() {
+        return 64;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 
     // The packed file stores five signed bytes; these constants name their
     // comparison meaning without widening the raw m_operator array.

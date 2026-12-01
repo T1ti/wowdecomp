@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Storm/H/storm.h"
 
 class SFileImpl;
 
@@ -19,10 +20,6 @@ enum WORLD_STATE_UI_TYPE : int32_t {
 
 class WorldStateUIRec {
     public:
-    static const int32_t s_numColumns = 63;
-    static const int32_t s_rowSize = 252;
-    static const bool s_generatedID = false;
-
     /* 0000 */ int32_t m_id;
     /* 0004 */ int32_t m_mapID;
     /* 0008 */ int32_t m_areaID;
@@ -41,6 +38,26 @@ class WorldStateUIRec {
     ~WorldStateUIRec();
     static const char* GetFilename();
     bool Read(SFileImpl* file, const char* stringBuffer);
+
+    static int32_t GetNumColumns() {
+        return 63;
+    }
+
+    static int32_t GetRowSize() {
+        return 252;
+    }
+
+    static bool NeedIDAssigned() {
+        return false;
+    }
+
+    int32_t GetID() const {
+        return this->m_id;
+    }
+
+    void SetID(int32_t id) {
+        STORM_ASSERT(0);
+    }
 };
 
 #endif
