@@ -8,11 +8,9 @@
 #include <new>
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
 #include "Engine/Source/Storm/H/storm.h"
+#include "Engine/Source/Base/RLECompress.h"
 
 extern int32_t g_clientDbPerformCompress;
-
-uint8_t* DecompressRow(const uint8_t* src, uint32_t size, uint8_t* dst);
-uint32_t CompressRow(const uint8_t* src, uint32_t size, uint8_t* dst);
 
 // Hierarchy and names confirmed by the 12213 Mac RTTI: WowClientDB<T> : WowClientDB_Common<T>, IDatabase<T> (at +0x18);
 // WowClientDB_RLE<T> : WowClientDB_Common<T>; WowClientDB_Common<T> : WowClientDB_Base.
