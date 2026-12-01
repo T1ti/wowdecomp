@@ -41,6 +41,7 @@
 #include "Engine/Source/FrameXML/LoadXML.h"
 #include "CGMailFrame.h"
 #include "WoW/Source/Ui/MailInfo.h"
+#include "WoW/Source/WowServices/BitField.h"
 
 // STATIC: 0x00BEB038
 SendMailItem CGMailInfo::m_sendItems[CGMailInfo::NUM_SEND_ITEM_SLOTS];

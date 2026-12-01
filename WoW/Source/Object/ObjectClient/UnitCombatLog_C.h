@@ -9,6 +9,7 @@
 #include "WoW/Source/Object/ObjectClient/Types.h"
 #include "Engine/Source/Base/RCString.h"
 #include "Engine/Source/Storm/H/stpl.h"
+#include "WoW/Source/WowServices/BitField.h"
 
 struct ATTACKROUNDINFO;
 class CGUnit_C;

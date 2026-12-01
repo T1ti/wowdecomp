@@ -9,6 +9,7 @@
 #include "Engine/Source/Storm/H/Types.h"
 #include "Engine/Source/Storm/Source/SLock.h"
 #include "WoW/Source/WowServices/Types.h"
+#include "WoW/Source/WowServices/BitField.h"
 
 class CDataStore;
 class WowConnectionResponse;

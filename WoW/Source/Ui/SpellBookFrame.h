@@ -7,6 +7,7 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "WoW/Source/Object/WGUID.h"
 #include "WoW/Source/Ui/TotemInfo.h"
+#include "WoW/Source/WowServices/BitField.h"
 
 struct lua_State;
 class CGUnit_C;
