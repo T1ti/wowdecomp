@@ -4,7 +4,7 @@
 #include <cstring>
 
 // INLINED
-ItemStats_C::ItemStats_C() {
+ItemStats::ItemStats() {
     this->m_description = nullptr;
     for (uint32_t i = 0; i < NUM_NAMES; i++) {
         this->m_name[i] = nullptr;
@@ -13,7 +13,7 @@ ItemStats_C::ItemStats_C() {
 
 // VERIFY: 8d459023 manual
 // OFFSET: [0x00668020, 0x00668860]
-ItemStats_C::~ItemStats_C() {
+ItemStats::~ItemStats() {
     for (uint32_t i = 0; i < NUM_NAMES; i++) {
         if (this->m_name[i]) {
             SMemFree(this->m_name[i], __FILE__, __LINE__, 0);
@@ -169,7 +169,7 @@ void ItemStats_C::Unpack(CDataStore* msg) {
 
 // VERIFY: 4da68567 auto
 // OFFSET: 0x0098DDB0
-void ItemStats_C::Pack(CDataStore* msg) {
+void ItemStats::Pack(CDataStore* msg) {
     msg->Put(this->m_class);
     msg->Put(this->m_subClass);
     msg->Put(this->m_soundOverrideSubclass);

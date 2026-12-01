@@ -10,9 +10,10 @@ class CDataStore;
 
 constexpr int32_t NUM_ITEM_FLAG_FIELDS = 2;
 
-class ItemStats_C {
+// 12213 RTTI: ItemStats_C : ItemStats. ItemStats owns the data and the virtual
+// destructor that frees the strings; 0.5.3 has ItemStats::Pack and ItemStats_C::Unpack.
+class ItemStats {
     public:
-    static const uint32_t s_cacheVersion = 5;
     // Inferred name: length of m_name.
     static const int32_t NUM_NAMES = 4;
 
@@ -86,12 +87,10 @@ class ItemStats_C {
     /* 01F0 */ uint32_t m_holidayId;
     /* 01F4 */ char* m_name [NUM_NAMES];
 
-    virtual ~ItemStats_C();
+    virtual ~ItemStats();
 
-    ItemStats_C();
+    ItemStats();
     void Pack(CDataStore* msg);
-    void Unpack(CDataStore* msg);
-    const char* GetName(int32_t index) const;
 
     // Raw item scaling word: independent budget, armor and damage selectors,
     // plus spell power. Multiple bits within a selector retain the default path.
@@ -122,6 +121,14 @@ class ItemStats_C {
         ARMOR_MASK = 0xF801E0,
         DAMAGE_MASK = 0x7E00,
     };
+};
+
+class ItemStats_C : public ItemStats {
+    public:
+    static const uint32_t s_cacheVersion = 5;
+
+    void Unpack(CDataStore* msg);
+    const char* GetName(int32_t index) const;
 };
 
 #endif
