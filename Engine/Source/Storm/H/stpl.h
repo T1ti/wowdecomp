@@ -95,8 +95,9 @@ class TSLinkedNode {
 };
 
 // 12213 has no TSBaseArray (0.5.3 did): the array members live in TSFixedArray.
-// The Mac build makes MemFileName/MemLineNo virtual; the 3.3.5 Windows layout has
-// no vptr (m_alloc at +0), so they stay non-virtual here.
+// The assert builds (3.0.2 Windows, 12213 Mac) make MemFileName/MemLineNo virtual,
+// adding a vptr; retail 3.3.5 Windows has none (m_alloc at +0), so they stay
+// non-virtual here.
 template <class T>
 class TSFixedArray {
     public:
