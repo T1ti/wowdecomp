@@ -42,6 +42,7 @@
 #include "WowEdit/Source/App/WowEditLocationInfo.h"
 #include "WowEdit/Source/App/WowEditMapSession.h"
 #include "WowEdit/Source/App/WowEditOverlays.h"
+#include "WowEdit/Source/App/WowEditPlacement.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditSelection.h"
 #include "WowEdit/Source/App/WowEditStats.h"
@@ -148,7 +149,7 @@ static void UpdateDayNight(const C3Vector& forward, float elapsedSec) {
     info->weatherIntensity = World::s_weather ? World::s_weather->m_densityBlend * World::s_weather->m_fogIntensity : 0.0f;
 }
 
-bool WowEditWorldGetBrushRay(C3Vector& start, C3Vector& end) {
+static bool PickCursorTerrain(const C3Vector& viewOrigin, C3Vector& hit) {
     if (!WowEditInputHasFocus() || !s_map.GetMap()) {
         return false;
     }
@@ -168,11 +169,25 @@ bool WowEditWorldGetBrushRay(C3Vector& start, C3Vector& end) {
         return false;
     }
 
-    // Terrain passes use the same camera-relative projection as the world this frame.
+    C3Vector start;
+    C3Vector end;
     CameraGetLineSegment(x, y, &start, &end);
-    start += CWorldScene::s_activeWorldView;
-    end += CWorldScene::s_activeWorldView;
-    return true;
+    start += viewOrigin;
+    end += viewOrigin;
+
+    float fraction = 1.0f;
+    if (!World::Intersect(start, end, &hit, &fraction, WORLD_QUERY_TERRAIN, nullptr) || !World::IsValidPosition(hit, 0.0f)) {
+        return false;
+    }
+
+    const C2Vector xy(hit.x, hit.y);
+    const CMapChunk* chunk = CMap::GetChunkAtPosition(&xy);
+    return chunk && s_view.IncludesTerrain(chunk->bbox2);
+}
+
+bool WowEditWorldPickTerrain(C3Vector& position) {
+    // The terrain pass uses the active camera-relative world view.
+    return PickCursorTerrain(CWorldScene::s_activeWorldView, position);
 }
 
 // Whole terrain tiles (WowEditRenderDistance.h): the ADT tiles out to TerrainTiles from the camera's.
@@ -368,6 +383,11 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
     }
 
     const WorldStreamingView streaming = UpdateViewInputs(forward);
+    if (WowEditPlacementIsActive()) {
+        C3Vector hit;
+        const bool valid = !WowEditCameraIsLooking() && PickCursorTerrain(position, hit);
+        WowEditPlacementUpdate(valid ? &hit : nullptr);
+    }
     UpdateDayNight(forward, elapsedSec);
 
     C3Vector target = position + forward;
@@ -581,6 +601,7 @@ void WowEditWorldShutdown() {
     WowEditCameraAttach(nullptr);
     s_areaEdits = nullptr;
 
+    WowEditPlacementClear();
     s_map.Close();
 
     WorldEditSetView(nullptr);
@@ -603,6 +624,7 @@ bool WowEditWorldLoadMap(int32_t mapId, const C3Vector* position) {
         return false;
     }
 
+    WowEditPlacementClear();
     s_map.Close();
     WowEditLocationInfoClear();
     s_tileX = -1;

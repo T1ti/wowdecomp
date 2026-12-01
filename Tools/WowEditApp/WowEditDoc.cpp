@@ -22,7 +22,8 @@ BEGIN_MESSAGE_MAP(CWowEditDoc, CDocument)
     ON_UPDATE_COMMAND_UI(ID_TOOL_NONE, &CWowEditDoc::OnUpdateToolNone)
 END_MESSAGE_MAP()
 
-CWowEditDoc::CWowEditDoc() : m_terrainTool(*this), m_areaTool(*this), m_flightBoundsTool(*this), m_locationInfoTool(*this), m_tools { &m_terrainTool, &m_areaTool, &m_flightBoundsTool, &m_locationInfoTool } {
+CWowEditDoc::CWowEditDoc() : m_terrainTool(*this), m_areaTool(*this), m_flightBoundsTool(*this), m_locationInfoTool(*this),
+                           m_placementPreviewTool(*this), m_tools { &m_terrainTool, &m_areaTool, &m_flightBoundsTool, &m_locationInfoTool, &m_placementPreviewTool } {
     this->m_session = nullptr;
 }
 
@@ -150,9 +151,9 @@ void CWowEditDoc::UpdateUndoText(CCmdUI* cmdUI, const char* verb, const char* na
 // The tools (the left toolbar's modes) are toggles, one at a time: picking one up puts the others down
 // (CEditTool::Toggle), and Esc (the null tool) puts the current one down. The cursor mode (Location Info) is not one
 // of them: it stays on through both.
-void CWowEditDoc::PutDownTools() {
+void CWowEditDoc::PutDownTools(const CEditTool* except) {
     for (CEditTool* tool : this->m_tools) {
-        if (tool->IsExclusive() && tool->IsUp()) {
+        if (tool != except && tool->IsExclusive() && tool->IsUp()) {
             tool->SetUp(false);
         }
     }

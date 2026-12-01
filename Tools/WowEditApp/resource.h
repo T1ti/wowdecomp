@@ -15,6 +15,7 @@
 #define IDD_TERRAIN_TOOL                132
 #define IDD_DISTANCE_BAR                133
 #define IDD_PROJECT_SETTINGS            134
+#define IDD_PLACEMENT_PREVIEW           135
 
 #define IDC_MAP_LIST                    1000
 #define IDC_BRUSH_MODES                 1001
@@ -47,6 +48,8 @@
 #define IDC_PATHS_NOTE                  1043
 #define IDC_TERRAIN_OCCLUSION           1044
 #define IDC_TEXTURE_LIMIT               1045
+#define IDC_PREVIEW_LABEL               1046
+#define IDC_PREVIEW_ASSET               1047
 
 #define ID_VIEW_GAME                    33027
 #define ID_VIEW_GRID                    33028
@@ -91,9 +94,10 @@
 #define ID_VIEW_TIME_OF_DAY             33102
 #define ID_INDICATOR_FPS                33103
 
-// Not there yet (no handler: shown disabled).
+// Not there yet (no handler: shown disabled), but for the two TEST placement previews (EditTools.h), which keep the
+// slots of the Creatures and Doodads buttons.
 #define ID_PENDING_MINIMAP_VIEW     33200
-#define ID_PENDING_CREATURES        33201
+#define ID_TOOL_PREVIEW_CREATURE    33201
 #define ID_PENDING_SPELLS           33202
 #define ID_PENDING_QUESTS           33203
 #define ID_PENDING_LIGHTING         33204
@@ -110,7 +114,7 @@
 #define ID_PENDING_SHOW_LAYERS      33216
 #define ID_PENDING_MULTIPLE_CHUNKS  33217
 #define ID_PENDING_GROUND_EFFECTS   33218
-#define ID_PENDING_DOODADS          33220
+#define ID_TOOL_PREVIEW_DOODAD      33220
 #define ID_PENDING_SOUND_POINTS     33221
 #define ID_PENDING_LIGHTS           33222
 #define ID_PENDING_LIQUIDS          33223

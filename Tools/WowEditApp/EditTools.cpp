@@ -1,9 +1,13 @@
 #include "StdAfx.h"
 #include "EditTools.h"
 #include <cstdint>
+#include <climits>
+#include "WowEditApp.h"
 #include "WowEditDoc.h"
+#include "WowEditView.h"
 #include "resource.h"
 #include "WowEdit/Source/App/WowEditOverlays.h"
+#include "WowEdit/Source/App/WowEditPlacement.h"
 #include "WowEdit/Source/App/WowEditSelection.h"
 #include "WowEdit/Source/App/WowEditSession.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
@@ -265,4 +269,94 @@ void CFlightBoundsTool::OnToolFlightBounds() {
 
 void CFlightBoundsTool::OnUpdateToolFlightBounds(CCmdUI* cmdUI) {
     this->Update(cmdUI);
+}
+
+// ---- Placement preview (TEST: WowEditPlacement.h)
+
+class CPlacementPreviewDlg : public CDialog {
+    public:
+    explicit CPlacementPreviewDlg(bool creature) : CDialog(IDD_PLACEMENT_PREVIEW), m_creature(creature) {
+    }
+
+    protected:
+    BOOL OnInitDialog() override {
+        CDialog::OnInitDialog();
+        this->SetWindowText(this->m_creature ? _T("TEST: Creature Placement Preview") : _T("TEST: Doodad Placement Preview"));
+        this->SetDlgItemText(IDC_PREVIEW_LABEL, this->m_creature ? _T("Creature display ID") : _T("Model path (.m2 or .mdx)"));
+        static_cast<CEdit*>(this->GetDlgItem(IDC_PREVIEW_ASSET))->SetLimitText(this->m_creature ? 10 : 259);
+        return TRUE;
+    }
+
+    void OnOK() override {
+        bool loaded;
+        if (this->m_creature) {
+            BOOL valid;
+            const UINT id = this->GetDlgItemInt(IDC_PREVIEW_ASSET, &valid, FALSE);
+            loaded = valid && id > 0 && id <= INT_MAX && WowEditPlacementPreviewCreature(static_cast<int32_t>(id));
+        } else {
+            CString path;
+            this->GetDlgItemText(IDC_PREVIEW_ASSET, path);
+            path.Trim();
+            loaded = WowEditPlacementPreviewDoodad(CStringA(path));
+        }
+
+        if (!loaded) {
+            AfxMessageBox(this->m_creature ? _T("Enter a CreatureDisplayInfo ID with an available model.")
+                                         : _T("Enter the asset path of an available doodad model."), MB_OK | MB_ICONEXCLAMATION);
+            this->GetDlgItem(IDC_PREVIEW_ASSET)->SetFocus();
+            return;
+        }
+
+        CDialog::OnOK();
+    }
+
+    private:
+    bool m_creature;
+};
+
+BEGIN_MESSAGE_MAP(CPlacementPreviewTool, CEditTool)
+    ON_COMMAND(ID_TOOL_PREVIEW_CREATURE, &CPlacementPreviewTool::OnPreviewCreature)
+    ON_COMMAND(ID_TOOL_PREVIEW_DOODAD, &CPlacementPreviewTool::OnPreviewDoodad)
+    ON_UPDATE_COMMAND_UI(ID_TOOL_PREVIEW_CREATURE, &CPlacementPreviewTool::OnUpdatePreview)
+    ON_UPDATE_COMMAND_UI(ID_TOOL_PREVIEW_DOODAD, &CPlacementPreviewTool::OnUpdatePreview)
+END_MESSAGE_MAP()
+
+bool CPlacementPreviewTool::IsUp() {
+    return WowEditPlacementIsActive();
+}
+
+void CPlacementPreviewTool::SetUp(bool up) {
+    if (!up) {
+        WowEditPlacementClear();
+    }
+}
+
+bool CPlacementPreviewTool::CanUse() {
+    return this->m_document.GetMapId() >= 0;
+}
+
+void CPlacementPreviewTool::OpenPreview(bool creature) {
+    if (!this->CanUse()) {
+        return;
+    }
+
+    CPlacementPreviewDlg dialog(creature);
+    if (dialog.DoModal() == IDOK) {
+        this->m_document.PutDownTools(this);
+        if (CWowEditView* view = theApp.GetView()) {
+            view->SetFocus();
+        }
+    }
+}
+
+void CPlacementPreviewTool::OnPreviewCreature() {
+    this->OpenPreview(true);
+}
+
+void CPlacementPreviewTool::OnPreviewDoodad() {
+    this->OpenPreview(false);
+}
+
+void CPlacementPreviewTool::OnUpdatePreview(CCmdUI* cmdUI) {
+    cmdUI->Enable(this->CanUse());
 }

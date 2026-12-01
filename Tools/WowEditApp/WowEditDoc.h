@@ -40,7 +40,7 @@ class CWowEditDoc : public CDocument {
     CTerrainTool& GetTerrainTool() {
         return this->m_terrainTool;
     }
-    void PutDownTools();
+    void PutDownTools(const CEditTool* except = nullptr);
 
     protected:
     BOOL DoFileSave() override;
@@ -63,7 +63,8 @@ class CWowEditDoc : public CDocument {
     CAreaTool m_areaTool;
     CFlightBoundsTool m_flightBoundsTool;
     CLocationInfoTool m_locationInfoTool;
-    CEditTool* const m_tools[4];
+    CPlacementPreviewTool m_placementPreviewTool;
+    CEditTool* const m_tools[5];
 };
 
 #endif

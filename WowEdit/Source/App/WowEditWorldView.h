@@ -35,7 +35,7 @@ int32_t WowEditWorldGetAreaId(const CMapChunk& chunk);
 int32_t WowEditWorldGetMapId(); // -1 before the first map
 void WowEditWorldGetCameraPosition(float* position);
 // From a terrain draw pass, while the world's view and projection are active.
-bool WowEditWorldGetBrushRay(C3Vector& start, C3Vector& end);
+bool WowEditWorldPickTerrain(C3Vector& position);
 
 // Time of day for the lighting, in minutes since midnight (the game takes it from the server).
 void WowEditWorldSetTimeOfDay(int32_t minutes);

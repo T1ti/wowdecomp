@@ -121,4 +121,24 @@ class CFlightBoundsTool : public CEditTool {
     DECLARE_MESSAGE_MAP()
 };
 
+// TEST: Spawning > Creature and Doodad Placement Preview (WowEditPlacement.h): asks for the asset, then the
+// preview follows the terrain cursor while the tool is up.
+class CPlacementPreviewTool : public CEditTool {
+    public:
+    using CEditTool::CEditTool;
+
+    bool IsUp() override;
+    void SetUp(bool up) override;
+
+    protected:
+    bool CanUse() override;
+    afx_msg void OnPreviewCreature();
+    afx_msg void OnPreviewDoodad();
+    afx_msg void OnUpdatePreview(CCmdUI* cmdUI);
+    DECLARE_MESSAGE_MAP()
+
+    private:
+    void OpenPreview(bool creature);
+};
+
 #endif

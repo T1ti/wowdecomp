@@ -119,8 +119,8 @@ BEGIN
     END
     POPUP "&Spawning"
     BEGIN
-        MENUITEM "&Creatures",                      ID_PENDING_CREATURES
-        MENUITEM "&Doodads",                        ID_PENDING_DOODADS
+        MENUITEM "TEST: &Creature Placement Preview...", ID_TOOL_PREVIEW_CREATURE
+        MENUITEM "TEST: &Doodad Placement Preview...", ID_TOOL_PREVIEW_DOODAD
         MENUITEM "&WMOs",                           ID_PENDING_WMOS
         MENUITEM "&Lights",                         ID_PENDING_LIGHTS
         MENUITEM "&Sound Points",                   ID_PENDING_SOUND_POINTS
@@ -170,6 +170,18 @@ BEGIN
 END
 
 // ---- Dialogs
+
+// TEST: the placement previews' asset prompt (EditTools.h).
+IDD_PLACEMENT_PREVIEW DIALOGEX 0, 0, 250, 63
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "TEST: Placement Preview"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Model", IDC_PREVIEW_LABEL, 8, 8, 234, 8
+    EDITTEXT        IDC_PREVIEW_ASSET, 8, 20, 234, 13, ES_AUTOHSCROLL
+    DEFPUSHBUTTON   "Preview", IDOK, 138, 41, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 192, 41, 50, 14
+END
 
 IDD_ABOUTBOX DIALOGEX 0, 0, 260, 96
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
@@ -324,7 +336,7 @@ END
 STRINGTABLE
 BEGIN
     ID_PENDING_MINIMAP_VIEW     "Select Minimap View Mode for the camera (not available yet)\nMinimap View"
-    ID_PENDING_CREATURES        "Creatures (not available yet)\nCreatures"
+    ID_TOOL_PREVIEW_CREATURE    "TEST: preview a creature at the terrain cursor (places nothing)\nTEST: Creature Placement Preview"
     ID_PENDING_SPELLS           "Spells (not available yet)\nSpells"
     ID_PENDING_QUESTS           "Quests (not available yet)\nQuests"
     ID_PENDING_LIGHTING         "Lighting (not available yet)\nLighting"
@@ -343,7 +355,7 @@ BEGIN
     ID_PENDING_MULTIPLE_CHUNKS  "Edit Multiple Chunks at once. (not available yet)\nMultiple Chunks"
     ID_PENDING_GROUND_EFFECTS   "Ground Effects Tools (not available yet)\nGround Effects"
     ID_TOOL_FLIGHT_BOUNDS   "Flight Bounds: shows the upper and lower flight bounds of the tiles around the camera\nFlight Bounds"
-    ID_PENDING_DOODADS          "Show Doodad Tools (not available yet)\nDoodad Tools"
+    ID_TOOL_PREVIEW_DOODAD      "TEST: preview a doodad at the terrain cursor (places nothing)\nTEST: Doodad Placement Preview"
     ID_PENDING_SOUND_POINTS     "Sound Points (not available yet)\nSound Points"
     ID_PENDING_LIGHTS           "Point/Spot Lights (not available yet)\nLights"
     ID_PENDING_LIQUIDS          "Use this tool to place bodies of liquids (water, lava). (not available yet)\nLiquids"

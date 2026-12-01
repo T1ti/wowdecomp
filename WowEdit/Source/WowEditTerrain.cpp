@@ -148,28 +148,7 @@ static CGxTex* BrushTexture() {
 }
 
 static void UpdateBrushPoint() {
-    C3Vector start;
-    C3Vector end;
-    s_brushPointValid = false;
-    const WorldEditView* editorView = WorldEditGetView();
-    if (!editorView || !WowEditWorldGetBrushRay(start, end)) {
-        return;
-    }
-
-    C3Vector hit;
-    float distance = 1.0f;
-    s_brushPointValid = World::Intersect(start, end, &hit, &distance, WORLD_QUERY_TERRAIN, nullptr) != 0;
-    if (!s_brushPointValid) {
-        return;
-    }
-
-    const C2Vector xy(hit.x, hit.y);
-    const CMapChunk* chunk = CMap::GetChunkAtPosition(&xy);
-    s_brushPointValid = chunk && editorView->IncludesTerrain(chunk->bbox2);
-
-    if (s_brushPointValid) {
-        s_brushPoint = hit;
-    }
+    s_brushPointValid = WowEditWorldPickTerrain(s_brushPoint);
 }
 
 // ---- Overlays
