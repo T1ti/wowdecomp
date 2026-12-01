@@ -91,7 +91,7 @@ CSimpleFontedFrameFont::CSimpleFontedFrameFont(CSimpleFontedFrame* frame) {
 // VERIFY: ab4308a9 auto
 // OFFSET: 0x00963540
 void CSimpleFontedFrameFont::UpdateObjects() {
-    uint32_t flags = this->m_attributes.m_flags;
+    uint32_t flags = this->m_flags;
 
     CSimpleFont::UpdateObjects();
 
@@ -180,7 +180,7 @@ CSimpleEditBox::CSimpleEditBox(CSimpleFrame* parent) : CSimpleFrame(parent) {
     memset(this->m_textInfo, 0, sizeof(uint32_t) * this->m_textSize);
 
     this->m_font = new (SMemAlloc(sizeof(CSimpleFontedFrameFont), __FILE__, __LINE__, 0)) CSimpleFontedFrameFont(this);
-    this->m_font->m_attributes.SetJustifyH(0x1);
+    this->m_font->SetJustifyH(0x1);
 
     void* data = CSimpleFontString::Allocate(sizeof(CSimpleFontString));
     this->m_string = data ? new (data) CSimpleFontString(this, 2, true) : nullptr;
@@ -1813,7 +1813,7 @@ void CSimpleEditBox::FontUpdated(CSimpleFontedFrameFont* font, int32_t flags) {
     }
 
     if (flags & FLAG_COLOR_UPDATE) {
-        this->m_cursor->SetTexture(this->m_font->m_attributes.m_color);
+        this->m_cursor->SetTexture(this->m_font->m_color);
     }
 }
 
@@ -1989,7 +1989,7 @@ void CSimpleEditBox::CreateCandidatesFrame() {
     this->m_candidatesFrame = data ? new (data) CSimpleMessageFrame(nullptr) : nullptr;
     this->m_candidatesFrame->SetFrameStrata(FRAME_STRATA_TOOLTIP);
     this->m_candidatesFrame->m_font->SetFontObject(this->m_font);
-    this->m_candidatesFrame->m_font->m_attributes.SetJustifyH(0x1);
+    this->m_candidatesFrame->m_font->SetJustifyH(0x1);
     this->m_candidatesFrame->SetWidth(fontHeight * 10.0f);
 
     CLayoutFrame* relative = this->m_clauseHighlight ? static_cast<CLayoutFrame*>(this->m_clauseHighlight) : static_cast<CLayoutFrame*>(this->m_highlight[0]);

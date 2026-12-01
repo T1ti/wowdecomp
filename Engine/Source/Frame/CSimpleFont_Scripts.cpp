@@ -59,9 +59,9 @@ static int32_t CSimpleFont_SetAlpha(const char* name, CSimpleFont* font, lua_Sta
 
     uint8_t alpha = static_cast<uint8_t>(lua_tonumber(L, 2) * 255.0);
 
-    if (alpha != font->m_attributes.m_color.a || !(font->m_attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT)) {
-        font->m_attributes.m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_COLOR_UPDATE;
-        font->m_attributes.m_color.a = alpha;
+    if (alpha != font->m_color.a || !(font->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT)) {
+        font->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_COLOR_UPDATE;
+        font->m_color.a = alpha;
     }
 
     font->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_COLOR_UPDATE;
@@ -72,7 +72,7 @@ static int32_t CSimpleFont_SetAlpha(const char* name, CSimpleFont* font, lua_Sta
 
 // INLINED
 static int32_t CSimpleFont_GetAlpha(const char* name, CSimpleFont* font, lua_State* L) {
-    lua_pushnumber(L, font->m_attributes.m_color.a * 0.00392156f);
+    lua_pushnumber(L, font->m_color.a * 0.00392156f);
 
     return 1;
 }
@@ -152,7 +152,7 @@ int32_t CSimpleFont_SetFont(const char* name, CSimpleFont* font, lua_State* L) {
         fontFlags = StringToFontFlags(lua_tolstring(L, 4, nullptr));
     }
 
-    if (font && font->m_attributes.SetFont(fontName, fontHeight, fontFlags)) {
+    if (font && font->SetFont(fontName, fontHeight, fontFlags)) {
         font->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_FONT_UPDATE;
         font->UpdateObjects();
         lua_pushnumber(L, 1.0);
@@ -166,10 +166,10 @@ int32_t CSimpleFont_SetFont(const char* name, CSimpleFont* font, lua_State* L) {
 // VERIFY: dd6aef75 auto
 // OFFSET: 0x004A3B60
 int32_t CSimpleFont_GetFont(const char* name, CSimpleFont* font, lua_State* L) {
-    lua_pushstring(L, font->m_attributes.m_font.m_str);
-    float fontHeight = font->m_attributes.m_fontHeight;
+    lua_pushstring(L, font->m_font.m_str);
+    float fontHeight = font->m_fontHeight;
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * fontHeight));
-    lua_pushstring(L, FontFlagsToString(font->m_attributes.m_fontFlags));
+    lua_pushstring(L, FontFlagsToString(font->m_fontFlags));
 
     return 3;
 }
@@ -180,9 +180,9 @@ int32_t CSimpleFont_SetTextColor(const char* name, CSimpleFont* font, lua_State*
     CImVector color;
     FrameScript_GetColor(L, 2, color);
 
-    if (*reinterpret_cast<uint32_t*>(&color) != *reinterpret_cast<uint32_t*>(&font->m_attributes.m_color) || !(font->m_attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT)) {
-        font->m_attributes.m_color = color;
-        font->m_attributes.m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_COLOR_UPDATE;
+    if (*reinterpret_cast<uint32_t*>(&color) != *reinterpret_cast<uint32_t*>(&font->m_color) || !(font->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT)) {
+        font->m_color = color;
+        font->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_COLOR_UPDATE;
     }
 
     font->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_COLOR_UPDATE;
@@ -194,7 +194,7 @@ int32_t CSimpleFont_SetTextColor(const char* name, CSimpleFont* font, lua_State*
 // VERIFY: 2c3fa748 manual
 // OFFSET: 0x004A3CA0
 int32_t CSimpleFont_GetTextColor(const char* name, CSimpleFont* font, lua_State* L) {
-    CImVector color = font->m_attributes.m_color;
+    CImVector color = font->m_color;
     lua_pushnumber(L, color.r * 0.00392156f);
     lua_pushnumber(L, color.g * 0.00392156f);
     lua_pushnumber(L, color.b * 0.00392156f);
@@ -209,9 +209,9 @@ int32_t CSimpleFont_SetShadowColor(const char* name, CSimpleFont* font, lua_Stat
     CImVector color;
     FrameScript_GetColor(L, 2, color);
 
-    if (*reinterpret_cast<uint32_t*>(&color) != *reinterpret_cast<uint32_t*>(&font->m_attributes.m_shadowColor) || !(font->m_attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SHADOW_PRESENT)) {
-        font->m_attributes.m_shadowColor = color;
-        font->m_attributes.m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SHADOW_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SHADOW_UPDATE;
+    if (*reinterpret_cast<uint32_t*>(&color) != *reinterpret_cast<uint32_t*>(&font->m_shadowColor) || !(font->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SHADOW_PRESENT)) {
+        font->m_shadowColor = color;
+        font->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SHADOW_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SHADOW_UPDATE;
     }
 
     font->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SHADOW_UPDATE;
@@ -223,7 +223,7 @@ int32_t CSimpleFont_SetShadowColor(const char* name, CSimpleFont* font, lua_Stat
 // VERIFY: 3b8d38e5 manual
 // OFFSET: 0x004A3DC0
 int32_t CSimpleFont_GetShadowColor(const char* name, CSimpleFont* font, lua_State* L) {
-    CImVector color = font->m_attributes.m_shadowColor;
+    CImVector color = font->m_shadowColor;
     lua_pushnumber(L, color.r * 0.00392156f);
     lua_pushnumber(L, color.g * 0.00392156f);
     lua_pushnumber(L, color.b * 0.00392156f);
@@ -246,7 +246,7 @@ int32_t CSimpleFont_SetShadowOffset(const char* name, CSimpleFont* font, lua_Sta
     C2Vector offset;
     offset.x = NDCToDDCWidth(x / (CoordinateGetAspectCompensation() * 1024.0f));
     offset.y = NDCToDDCWidth(y / (CoordinateGetAspectCompensation() * 1024.0f));
-    font->m_attributes.SetShadowOffset(offset);
+    font->SetShadowOffset(offset);
 
     font->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SHADOW_UPDATE;
     font->UpdateObjects();
@@ -257,8 +257,8 @@ int32_t CSimpleFont_SetShadowOffset(const char* name, CSimpleFont* font, lua_Sta
 // VERIFY: 55b5c27b auto
 // OFFSET: 0x004A3F20
 int32_t CSimpleFont_GetShadowOffset(const char* name, CSimpleFont* font, lua_State* L) {
-    float x = font->m_attributes.m_shadowOffset.x;
-    float y = font->m_attributes.m_shadowOffset.y;
+    float x = font->m_shadowOffset.x;
+    float y = font->m_shadowOffset.y;
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * x));
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * y));
 
@@ -272,9 +272,9 @@ int32_t CSimpleFont_SetSpacing(const char* name, CSimpleFont* font, lua_State* L
         float value = static_cast<float>(lua_tonumber(L, 2));
         float spacing = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
 
-        if (!(fabsf(spacing - font->m_attributes.m_spacing) < 0.00000023841858f) || !(font->m_attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
-            font->m_attributes.m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;
-            font->m_attributes.m_spacing = spacing;
+        if (!(fabsf(spacing - font->m_spacing) < 0.00000023841858f) || !(font->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
+            font->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;
+            font->m_spacing = spacing;
         }
 
         font->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;
@@ -289,7 +289,7 @@ int32_t CSimpleFont_SetSpacing(const char* name, CSimpleFont* font, lua_State* L
 // VERIFY: c5a6180e auto
 // OFFSET: 0x004A4040
 int32_t CSimpleFont_GetSpacing(const char* name, CSimpleFont* font, lua_State* L) {
-    float spacing = font->m_attributes.m_spacing;
+    float spacing = font->m_spacing;
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * spacing));
 
     return 1;
@@ -298,7 +298,7 @@ int32_t CSimpleFont_GetSpacing(const char* name, CSimpleFont* font, lua_State* L
 // VERIFY: 52a27fbd auto
 // OFFSET: 0x004A4080
 int32_t CSimpleFont_GetJustifyH(const char* name, CSimpleFont* font, lua_State* L) {
-    lua_pushstring(L, JustifyToString(font->m_attributes.m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK));
+    lua_pushstring(L, JustifyToString(font->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK));
 
     return 1;
 }
@@ -306,7 +306,7 @@ int32_t CSimpleFont_GetJustifyH(const char* name, CSimpleFont* font, lua_State* 
 // VERIFY: 8b90d006 auto
 // OFFSET: 0x004A40B0
 int32_t CSimpleFont_GetJustifyV(const char* name, CSimpleFont* font, lua_State* L) {
-    lua_pushstring(L, JustifyToString(font->m_attributes.m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_V_MASK));
+    lua_pushstring(L, JustifyToString(font->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_V_MASK));
 
     return 1;
 }
@@ -314,7 +314,7 @@ int32_t CSimpleFont_GetJustifyV(const char* name, CSimpleFont* font, lua_State* 
 // VERIFY: 5d813183 auto
 // OFFSET: 0x004A40E0
 int32_t CSimpleFont_GetIndentedWordWrap(const char* name, CSimpleFont* font, lua_State* L) {
-    if (font->m_attributes.m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED) {
+    if (font->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -333,11 +333,11 @@ int32_t CSimpleFont_SetJustifyH(const char* name, CSimpleFont* font, lua_State* 
         return 0;
     }
 
-    uint32_t styleFlags = (font->m_attributes.m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) | (justify & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK);
+    uint32_t styleFlags = (font->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) | (justify & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK);
 
-    if (styleFlags != font->m_attributes.m_styleFlags || !(font->m_attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
-        font->m_attributes.m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
-        font->m_attributes.m_styleFlags = styleFlags;
+    if (styleFlags != font->m_styleFlags || !(font->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
+        font->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
+        font->m_styleFlags = styleFlags;
     }
 
     font->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
@@ -356,11 +356,11 @@ int32_t CSimpleFont_SetJustifyV(const char* name, CSimpleFont* font, lua_State* 
         return 0;
     }
 
-    uint32_t styleFlags = (font->m_attributes.m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_V_MASK) | (justify & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_V_MASK);
+    uint32_t styleFlags = (font->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_V_MASK) | (justify & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_V_MASK);
 
-    if (styleFlags != font->m_attributes.m_styleFlags || !(font->m_attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
-        font->m_attributes.m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
-        font->m_attributes.m_styleFlags = styleFlags;
+    if (styleFlags != font->m_styleFlags || !(font->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
+        font->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
+        font->m_styleFlags = styleFlags;
     }
 
     font->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
@@ -373,11 +373,11 @@ int32_t CSimpleFont_SetJustifyV(const char* name, CSimpleFont* font, lua_State* 
 // OFFSET: 0x004A4A50
 int32_t CSimpleFont_SetIndentedWordWrap(const char* name, CSimpleFont* font, lua_State* L) {
     int32_t indented = StringToBOOL(L, 2, 1);
-    uint32_t styleFlags = indented ? font->m_attributes.m_styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED : font->m_attributes.m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED;
+    uint32_t styleFlags = indented ? font->m_styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED : font->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED;
 
-    if (styleFlags != font->m_attributes.m_styleFlags || !(font->m_attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
-        font->m_attributes.m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
-        font->m_attributes.m_styleFlags = styleFlags;
+    if (styleFlags != font->m_styleFlags || !(font->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
+        font->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
+        font->m_styleFlags = styleFlags;
     }
 
     font->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;

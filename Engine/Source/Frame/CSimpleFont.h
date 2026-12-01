@@ -19,7 +19,9 @@ struct SIMPLEFONT : public TSHashObject<SIMPLEFONT, HASHKEY_STRI> {
     ~SIMPLEFONT();
 };
 
-class CSimpleFont : public FrameScript_Object, public CSimpleFontable {
+// 12213 RTTI: the attributes are a base, not a member. MSVC lays the polymorphic
+// bases out first, so on Windows they still sit at 0x28 after CSimpleFontable.
+class CSimpleFont : public FrameScript_Object, public CSimpleFontStringAttributes, public CSimpleFontable {
     public:
     static int32_t s_metatable;
     static int32_t s_objectType;
@@ -32,7 +34,6 @@ class CSimpleFont : public FrameScript_Object, public CSimpleFontable {
     static int32_t GetObjectType();
     static void RegisterScriptMethods(lua_State* L);
 
-    /* 0028 */ CSimpleFontStringAttributes m_attributes;
     /* 0058 */ const char* m_name;
     /* 005C */ uint32_t m_attributeMask;
     /* 0060 */ TSExplicitList<CSimpleFontable, offsetof(CSimpleFontable, m_fontableLink)> m_fontableList;

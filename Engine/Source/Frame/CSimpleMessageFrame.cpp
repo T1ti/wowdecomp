@@ -290,8 +290,8 @@ void CSimpleMessageFrame::UpdateRect() {
     this->m_messageFrameArea.minY = this->m_messageFrameInset.minY * this->m_layoutScale + this->m_rect.minY;
     this->m_messageFrameArea.maxY = this->m_rect.maxY - this->m_messageFrameInset.maxY * this->m_layoutScale;
 
-    float fontHeight = this->m_font->m_attributes.m_fontHeight;
-    float spacing = CSimpleTop::RoundToPixelHeight(this->m_font->m_attributes.m_spacing * this->m_layoutScale);
+    float fontHeight = this->m_font->m_fontHeight;
+    float spacing = CSimpleTop::RoundToPixelHeight(this->m_font->m_spacing * this->m_layoutScale);
     float lineHeight = CSimpleTop::RoundToPixelHeight(this->m_layoutScale * fontHeight) + spacing;
 
     if (lineHeight <= 0.0f) {

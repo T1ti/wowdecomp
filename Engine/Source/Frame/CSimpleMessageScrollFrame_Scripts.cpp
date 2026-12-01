@@ -226,7 +226,7 @@ static int32_t Script_AddMessage(lua_State* L) {
             extraData = static_cast<int32_t>(lua_tonumber(L, 9));
         }
     } else {
-        color = frame->m_font->m_attributes.m_color;
+        color = frame->m_font->m_color;
 
         if (lua_isnumber(L, 3)) {
             typeID = static_cast<int32_t>(lua_tonumber(L, 3));

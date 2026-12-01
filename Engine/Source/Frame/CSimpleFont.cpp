@@ -144,23 +144,23 @@ void CSimpleFont::RemoveFontable(CSimpleFontable* fontable) {
 // VERIFY: 687fcec6 auto
 // OFFSET: 0x004963F0
 void CSimpleFont::UpdateObjects() {
-    if (!this->m_attributes.m_flags) {
+    if (!this->m_flags) {
         return;
     }
 
     for (CSimpleFontable* fontable = this->m_fontableList.Head(); !TSList<CSimpleFontable, TSGetExplicitLink<CSimpleFontable> >::IsEnd(fontable); fontable = this->m_fontableList.RawNext(fontable)) {
-        fontable->FontObjectUpdated(this->m_attributes);
+        fontable->FontObjectUpdated(*this);
     }
 
-    this->m_attributes.m_flags &= ~FLAG_COMPLETE_UPDATE;
+    this->m_flags &= ~FLAG_COMPLETE_UPDATE;
 }
 
 // VERIFY: de3bab57 manual
 // OFFSET: 0x00496440
 CSimpleFont& CSimpleFont::operator=(const CSimpleFont& source) {
     this->m_attributeMask = source.m_attributeMask;
-    this->m_attributes = source.m_attributes;
-    this->m_attributes.m_flags &= this->m_attributeMask;
+    static_cast<CSimpleFontStringAttributes&>(*this) = source;
+    this->m_flags &= this->m_attributeMask;
     this->m_fontableFlags = source.m_fontableFlags;
 
     CSimpleFont* font = source.m_fontObject;
@@ -192,7 +192,7 @@ CSimpleFont& CSimpleFont::operator=(const CSimpleFont& source) {
 // VERIFY: 5c6e0d80 auto
 // OFFSET: 0x004965D0
 void CSimpleFont::FontObjectUpdated(CSimpleFontStringAttributes& attributes) {
-    attributes.Update(this->m_attributes, this->m_fontableFlags);
+    attributes.Update(*this, this->m_fontableFlags);
     this->UpdateObjects();
 }
 
@@ -249,7 +249,7 @@ void CSimpleFont::LoadXML(XMLNode* node, CStatus* status) {
                 fontFlags |= TEXTBLOCK_FONT_MONOCHROME;
             }
 
-            if (this->m_attributes.SetFont(fontName, fontHeight, fontFlags)) {
+            if (this->SetFont(fontName, fontHeight, fontFlags)) {
                 this->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_FONT_UPDATE;
             } else {
                 status->Add(STATUS_WARNING, "Font %s: Unable to load font file %s", this->GetDisplayName(), fontName);
@@ -263,9 +263,9 @@ void CSimpleFont::LoadXML(XMLNode* node, CStatus* status) {
         float spacing = SStrToFloat(spacingAttr);
         float ddcSpacing = NDCToDDCWidth(spacing / (CoordinateGetAspectCompensation() * 1024.0f));
 
-        if (fabsf(ddcSpacing - this->m_attributes.m_spacing) >= 0.00000023841858f || !(this->m_attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
-            this->m_attributes.m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;
-            this->m_attributes.m_spacing = ddcSpacing;
+        if (fabsf(ddcSpacing - this->m_spacing) >= 0.00000023841858f || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
+            this->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;
+            this->m_spacing = ddcSpacing;
         }
 
         this->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;
@@ -275,36 +275,36 @@ void CSimpleFont::LoadXML(XMLNode* node, CStatus* status) {
     const char* justifyV = node->GetAttributeByName("justifyV");
 
     if (justifyV && *justifyV && StringToJustify(justifyV, justify)) {
-        this->m_attributes.SetJustifyV(justify);
+        this->SetJustifyV(justify);
         this->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
     }
 
     const char* justifyH = node->GetAttributeByName("justifyH");
 
     if (justifyH && *justifyH && StringToJustify(justifyH, justify)) {
-        this->m_attributes.SetJustifyH(justify);
+        this->SetJustifyH(justify);
         this->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
     }
 
     const char* nonSpaceWrap = node->GetAttributeByName("nonspacewrap");
 
     if (nonSpaceWrap && *nonSpaceWrap) {
-        uint32_t styleFlags = StringToBOOL(nonSpaceWrap) ? this->m_attributes.m_styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NON_SPACE_WRAP : this->m_attributes.m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NON_SPACE_WRAP;
+        uint32_t styleFlags = StringToBOOL(nonSpaceWrap) ? this->m_styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NON_SPACE_WRAP : this->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NON_SPACE_WRAP;
 
-        if (styleFlags != this->m_attributes.m_styleFlags || !(this->m_attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
-            this->m_attributes.m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
-            this->m_attributes.m_styleFlags = styleFlags;
+        if (styleFlags != this->m_styleFlags || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
+            this->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
+            this->m_styleFlags = styleFlags;
         }
     }
 
     const char* indented = node->GetAttributeByName("indented");
 
     if (indented && *indented) {
-        uint32_t styleFlags = StringToBOOL(indented) ? this->m_attributes.m_styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED : this->m_attributes.m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED;
+        uint32_t styleFlags = StringToBOOL(indented) ? this->m_styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED : this->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED;
 
-        if (styleFlags != this->m_attributes.m_styleFlags || !(this->m_attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
-            this->m_attributes.m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
-            this->m_attributes.m_styleFlags = styleFlags;
+        if (styleFlags != this->m_styleFlags || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
+            this->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
+            this->m_styleFlags = styleFlags;
         }
     }
 
@@ -313,9 +313,9 @@ void CSimpleFont::LoadXML(XMLNode* node, CStatus* status) {
             CImVector color;
             LoadXML_Color(child, color, status);
 
-            if (*reinterpret_cast<uint32_t*>(&color) != *reinterpret_cast<uint32_t*>(&this->m_attributes.m_color) || !(this->m_attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT)) {
-                this->m_attributes.m_color = color;
-                this->m_attributes.m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_COLOR_UPDATE;
+            if (*reinterpret_cast<uint32_t*>(&color) != *reinterpret_cast<uint32_t*>(&this->m_color) || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT)) {
+                this->m_color = color;
+                this->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_COLOR_UPDATE;
             }
 
             this->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_COLOR_UPDATE;
@@ -338,10 +338,10 @@ void CSimpleFont::LoadXML(XMLNode* node, CStatus* status) {
                 LoadXML_Dimensions(offsetNode, offset.x, offset.y, status);
             }
 
-            if (*reinterpret_cast<uint32_t*>(&color) != *reinterpret_cast<uint32_t*>(&this->m_attributes.m_shadowColor) || offset.x != this->m_attributes.m_shadowOffset.x || offset.y != this->m_attributes.m_shadowOffset.y || !(this->m_attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SHADOW_PRESENT)) {
-                this->m_attributes.m_shadowColor = color;
-                this->m_attributes.m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SHADOW_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SHADOW_UPDATE;
-                this->m_attributes.m_shadowOffset = offset;
+            if (*reinterpret_cast<uint32_t*>(&color) != *reinterpret_cast<uint32_t*>(&this->m_shadowColor) || offset.x != this->m_shadowOffset.x || offset.y != this->m_shadowOffset.y || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SHADOW_PRESENT)) {
+                this->m_shadowColor = color;
+                this->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SHADOW_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SHADOW_UPDATE;
+                this->m_shadowOffset = offset;
             }
 
             this->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SHADOW_UPDATE;
