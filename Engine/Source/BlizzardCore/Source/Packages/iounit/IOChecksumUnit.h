@@ -5,7 +5,7 @@
 #include "Engine/Source/BlizzardCore/Include/Blizzard/Util/MD5.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/iounit/IOUnit.h"
 
-class IOChecksumUnit : public IOUnit {
+class IOChecksumUnit : public IOUnitWithIdentifier<'crc '> {
     public:
     struct Job {
         /* 0000 */ IOChecksumUnit* m_unit;
@@ -21,7 +21,6 @@ class IOChecksumUnit : public IOUnit {
     /* 0024 */ bool m_readToEnd;
     /* 0025 */ uint8_t unused_0025[3];
 
-    virtual uint32_t GetType();
     virtual bool Read(void* buffer, int64_t offset, uint32_t count, uint32_t* bytesRead);
     virtual bool Write(const void* buffer, int64_t offset, uint32_t count);
     virtual bool SetFileSize(int64_t size);

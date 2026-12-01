@@ -9,13 +9,12 @@
 #include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/Types.h"
 #include "Engine/Source/BlizzardCore/Source/System/Memory/TempBuffer.h"
 
-class IOMpqUnit : public IOUnit {
+class IOMpqUnit : public IOUnitWithIdentifier<'mpq '> {
     public:
     /* 0010 */ uint32_t m_position;
     /* 0014 */ System_SFile::ARCHIVEREC* m_archive;
     /* 0018 */ Blizzard::Memory::TempBuffer<char, 260> m_name;
 
-    virtual uint32_t GetType();
     virtual ~IOMpqUnit();
     virtual bool Close();
     virtual System_SFile::ARCHIVEREC* GetArchive();
@@ -101,7 +100,7 @@ class IOMpqDiskUnit : public IOMpqUnit {
     IOMpqDiskUnit(System_SFile::ARCHIVEREC* archive, const char* name, const char* path, bool ownsMemory, IOUnit* next);
 };
 
-class IOMpqReadUnit : public IOUnit {
+class IOMpqReadUnit : public IOUnitWithIdentifier<'mpqR'> {
     public:
     struct SectorJob {
         /* 0000 */ IOMpqReadUnit* m_unit;
@@ -131,7 +130,6 @@ class IOMpqReadUnit : public IOUnit {
     /* 0074 */ uint32_t m_key;
     /* 0078 */ uint32_t m_fileSize;
 
-    virtual uint32_t GetType();
     virtual bool Read(void* buffer, int64_t offset, uint32_t count, uint32_t* bytesRead);
     virtual bool Write(const void* buffer, int64_t offset, uint32_t count);
     virtual bool Flush();
@@ -150,7 +148,7 @@ class IOMpqReadUnit : public IOUnit {
     bool VerifyRun(uint32_t first, uint32_t count, uint8_t** dest, uint8_t** scratch, uint32_t* scratchLeft);
 };
 
-class IOMpqWriteUnit : public IOUnit {
+class IOMpqWriteUnit : public IOUnitWithIdentifier<'mpqW'> {
     public:
     typedef void (*Callback)(void* context, uint32_t size);
 
@@ -181,7 +179,6 @@ class IOMpqWriteUnit : public IOUnit {
     /* 0088 */ Callback m_callback;
     /* 008C */ void* m_context;
 
-    virtual uint32_t GetType();
     virtual bool Read(void* buffer, int64_t offset, uint32_t count, uint32_t* bytesRead);
     virtual bool Write(const void* buffer, int64_t offset, uint32_t count);
     virtual bool GetFileSize(int64_t* size);

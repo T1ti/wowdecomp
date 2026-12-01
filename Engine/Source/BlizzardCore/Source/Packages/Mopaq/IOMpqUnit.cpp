@@ -20,18 +20,12 @@ extern "C" {
 
 // VERIFY: ca82d7d9 manual
 // OFFSET: 0x00431DB0
-IOMpqUnit::IOMpqUnit(System_SFile::ARCHIVEREC* archive, const char* name, bool ownsMemory, IOUnit* next) : IOUnit(next, ownsMemory), m_position(0), m_archive(archive), m_name((name ? static_cast<uint32_t>(strlen(name)) : 0) + 1) {
+IOMpqUnit::IOMpqUnit(System_SFile::ARCHIVEREC* archive, const char* name, bool ownsMemory, IOUnit* next) : IOUnitWithIdentifier<'mpq '>(next, ownsMemory), m_position(0), m_archive(archive), m_name((name ? static_cast<uint32_t>(strlen(name)) : 0) + 1) {
     Blizzard::String::Copy(this->m_name.m_data, name, this->m_name.m_count);
 
     if (this->m_archive) {
         this->m_archive->internalRefs.Increment();
     }
-}
-
-// VERIFY: a7d3cb7f auto
-// OFFSET: 0x00429630
-uint32_t IOMpqUnit::GetType() {
-    return 'mpq ';
 }
 
 // VERIFY: 8c3b48ab auto
@@ -515,7 +509,7 @@ bool IOMpqReadUnit::VerifyBlocks(IOMpqReadUnit* unit, uint32_t offset, uint32_t 
 
 // VERIFY: 7713b1e2 manual
 // OFFSET: 0x00430EB0
-IOMpqReadUnit::IOMpqReadUnit(uint32_t fileSize, uint32_t compressedSize, uint32_t sectorCount, uint32_t sectorSize, uint32_t flags, uint32_t key, bool ownsMemory, IOUnit* next) : IOUnit(next, ownsMemory), m_sectorOffsets(sectorCount + 2), m_checksums(0) {
+IOMpqReadUnit::IOMpqReadUnit(uint32_t fileSize, uint32_t compressedSize, uint32_t sectorCount, uint32_t sectorSize, uint32_t flags, uint32_t key, bool ownsMemory, IOUnit* next) : IOUnitWithIdentifier<'mpqR'>(next, ownsMemory), m_sectorOffsets(sectorCount + 2), m_checksums(0) {
     this->m_key = key;
     this->m_flags = flags;
     this->m_fileSize = fileSize;
@@ -532,7 +526,7 @@ IOMpqReadUnit::IOMpqReadUnit(uint32_t fileSize, uint32_t compressedSize, uint32_
 
 // VERIFY: faed398b manual
 // OFFSET: 0x00430FD0
-IOMpqReadUnit::IOMpqReadUnit(uint32_t fileSize, uint32_t compressedSize, uint32_t flags, uint32_t key, bool ownsMemory, IOUnit* next) : IOUnit(next, ownsMemory), m_sectorOffsets(3), m_checksums(0) {
+IOMpqReadUnit::IOMpqReadUnit(uint32_t fileSize, uint32_t compressedSize, uint32_t flags, uint32_t key, bool ownsMemory, IOUnit* next) : IOUnitWithIdentifier<'mpqR'>(next, ownsMemory), m_sectorOffsets(3), m_checksums(0) {
     this->m_sectorSize = fileSize;
     this->m_lastSectorSize = fileSize;
     this->m_flags = flags;
@@ -540,12 +534,6 @@ IOMpqReadUnit::IOMpqReadUnit(uint32_t fileSize, uint32_t compressedSize, uint32_
     this->m_key = key;
     this->m_sectorOffsets.m_data[0] = 0;
     this->m_sectorOffsets.m_data[1] = compressedSize;
-}
-
-// VERIFY: b5e816a0 auto
-// OFFSET: 0x00429770
-uint32_t IOMpqReadUnit::GetType() {
-    return 'mpqR';
 }
 
 // VERIFY: 04968570 manual
@@ -919,12 +907,6 @@ void IOMpqWriteUnit::SetContext(void* context) {
     this->m_context = context;
 }
 
-// VERIFY: 295973cf auto
-// OFFSET: 0x00429780
-uint32_t IOMpqWriteUnit::GetType() {
-    return 'mpqW';
-}
-
 // VERIFY: f1455b0b manual
 // OFFSET: 0x0042BB70
 bool IOMpqWriteUnit::GetFileSize(int64_t* size) {
@@ -946,7 +928,7 @@ bool IOMpqWriteUnit::Close() {
 
 // VERIFY: 00b11648 manual
 // OFFSET: 0x00443AC0
-IOMpqWriteUnit::IOMpqWriteUnit(const std::vector<Blizzard::Mopaq::CompressionAlgorithm>& compression, uint32_t fileSize, uint32_t sectorCount, uint32_t sectorSize, Callback callback, IOMpqWriteUnit** self, bool ownsMemory, IOUnit* next) : IOUnit(next, ownsMemory), m_checksums(sectorCount), m_sectorOffsets(sectorCount + 2), m_compression(compression) {
+IOMpqWriteUnit::IOMpqWriteUnit(const std::vector<Blizzard::Mopaq::CompressionAlgorithm>& compression, uint32_t fileSize, uint32_t sectorCount, uint32_t sectorSize, Callback callback, IOMpqWriteUnit** self, bool ownsMemory, IOUnit* next) : IOUnitWithIdentifier<'mpqW'>(next, ownsMemory), m_checksums(sectorCount), m_sectorOffsets(sectorCount + 2), m_compression(compression) {
     this->m_fileSize = fileSize;
     this->m_hasChecksums = false;
     this->m_sectorSize = sectorSize;
@@ -966,7 +948,7 @@ IOMpqWriteUnit::~IOMpqWriteUnit() {
 
 // VERIFY: 53dd2286 manual
 // OFFSET: 0x00443C90
-IOMpqWriteUnit::IOMpqWriteUnit(const std::vector<Blizzard::Mopaq::CompressionAlgorithm>& compression, uint32_t fileSize, Callback callback, IOMpqWriteUnit** self, bool ownsMemory, IOUnit* next) : IOUnit(next, ownsMemory), m_checksums(0), m_sectorOffsets(0), m_compression(compression) {
+IOMpqWriteUnit::IOMpqWriteUnit(const std::vector<Blizzard::Mopaq::CompressionAlgorithm>& compression, uint32_t fileSize, Callback callback, IOMpqWriteUnit** self, bool ownsMemory, IOUnit* next) : IOUnitWithIdentifier<'mpqW'>(next, ownsMemory), m_checksums(0), m_sectorOffsets(0), m_compression(compression) {
     this->m_fileSize = fileSize;
     this->m_hasChecksums = false;
     this->m_sectorSize = fileSize;

@@ -5,13 +5,12 @@
 #include "Engine/Source/BlizzardCore/Source/Packages/iounit/IOUnit.h"
 #include "Engine/Source/BlizzardCore/Source/System/File/Types.h"
 
-class IOFileUnit : public IOUnit {
+class IOFileUnit : public IOUnitWithIdentifier<'file'> {
     public:
     static IOFileUnit* Create(IOUnitContainer* container, const char* path, int32_t flags);
 
     /* 0010 */ Blizzard::File::StreamRecord* m_stream;
 
-    virtual uint32_t GetType();
     virtual bool Read(void* buffer, int64_t offset, uint32_t count, uint32_t* bytesRead);
     virtual bool Write(const void* buffer, int64_t offset, uint32_t count);
     virtual bool Flush();

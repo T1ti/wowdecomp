@@ -16,7 +16,7 @@ void IOChecksumUnit::ChecksumJob(void* param) {
 }
 
 // INLINED
-IOChecksumUnit::IOChecksumUnit(int64_t size, bool readToEnd, IOChecksumUnit** self, bool ownsMemory, IOUnit* next) : IOUnit(next, ownsMemory) {
+IOChecksumUnit::IOChecksumUnit(int64_t size, bool readToEnd, IOChecksumUnit** self, bool ownsMemory, IOUnit* next) : IOUnitWithIdentifier<'crc '>(next, ownsMemory) {
     this->m_position = 0;
     this->m_size = size;
     this->m_context = nullptr;
@@ -25,12 +25,6 @@ IOChecksumUnit::IOChecksumUnit(int64_t size, bool readToEnd, IOChecksumUnit** se
     if (self) {
         *self = this;
     }
-}
-
-// VERIFY: b072b424 auto
-// OFFSET: 0x00429620
-uint32_t IOChecksumUnit::GetType() {
-    return 'crc ';
 }
 
 // VERIFY: 875dcaaa manual

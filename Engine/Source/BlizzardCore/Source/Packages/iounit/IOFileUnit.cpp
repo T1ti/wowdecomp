@@ -33,14 +33,8 @@ IOFileUnit* IOFileUnit::Create(IOUnitContainer* container, const char* path, int
 }
 
 // INLINED
-IOFileUnit::IOFileUnit(Blizzard::File::StreamRecord* stream, bool ownsMemory) : IOUnit(nullptr, ownsMemory) {
+IOFileUnit::IOFileUnit(Blizzard::File::StreamRecord* stream, bool ownsMemory) : IOUnitWithIdentifier<'file'>(nullptr, ownsMemory) {
     this->m_stream = stream;
-}
-
-// VERIFY: 6ccd3f61 auto
-// OFFSET: 0x004295E0
-uint32_t IOFileUnit::GetType() {
-    return 'file';
 }
 
 // VERIFY: 50aaf91c manual

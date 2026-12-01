@@ -27,14 +27,27 @@ class IOUnit {
     bool Release();
 };
 
-class IORangeUnit : public IOUnit {
+// 12213 RTTI: each concrete unit derives from IOUnitWithIdentifier<fourcc>,
+// whose GetType returns the fourcc.
+template <uint32_t ID>
+class IOUnitWithIdentifier : public IOUnit {
+    public:
+    IOUnitWithIdentifier(IOUnit* next, bool ownsMemory)
+        : IOUnit(next, ownsMemory) {
+    }
+
+    uint32_t GetType() override {
+        return ID;
+    }
+};
+
+class IORangeUnit : public IOUnitWithIdentifier<'rang'> {
     public:
     static IORangeUnit* Create(IOUnitContainer* container, int64_t start, int64_t end, IOUnit* next);
 
     /* 0010 */ int64_t m_start;
     /* 0018 */ int64_t m_end;
 
-    virtual uint32_t GetType();
     virtual bool Read(void* buffer, int64_t offset, uint32_t count, uint32_t* bytesRead);
     virtual bool Write(const void* buffer, int64_t offset, uint32_t count);
     virtual bool GetFileSize(int64_t* size);
@@ -44,7 +57,7 @@ class IORangeUnit : public IOUnit {
     bool Clamp(int64_t* offset, uint32_t* count, uint32_t* bytesRead);
 };
 
-class IOLockUnit : public IOUnit {
+class IOLockUnit : public IOUnitWithIdentifier<'lock'> {
     public:
     static IOLockUnit* Create(IOUnitContainer* container, uint32_t flags, IOUnit* next);
     static IOLockUnit* Create(IOUnitContainer* container, IOUnit* next);
@@ -53,7 +66,6 @@ class IOLockUnit : public IOUnit {
     /* 0010 */ Blizzard::Lock::Mutex* m_mutex;
     /* 0014 */ Blizzard::Lock::Mutex m_ownMutex;
 
-    virtual uint32_t GetType();
     virtual bool Read(void* buffer, int64_t offset, uint32_t count, uint32_t* bytesRead);
     virtual bool Write(const void* buffer, int64_t offset, uint32_t count);
     virtual bool Flush();

@@ -89,15 +89,9 @@ bool IOUnit::Release() {
 
 // VERIFY: 361b842f auto
 // OFFSET: 0x0042B980
-IORangeUnit::IORangeUnit(int64_t start, int64_t end, bool ownsMemory, IOUnit* next) : IOUnit(next, ownsMemory) {
+IORangeUnit::IORangeUnit(int64_t start, int64_t end, bool ownsMemory, IOUnit* next) : IOUnitWithIdentifier<'rang'>(next, ownsMemory) {
     this->m_start = start;
     this->m_end = end;
-}
-
-// VERIFY: f3b88e5a auto
-// OFFSET: 0x004295F0
-uint32_t IORangeUnit::GetType() {
-    return 'rang';
 }
 
 // VERIFY: 9233e4e6 manual
@@ -194,7 +188,7 @@ IOLockUnit* IOLockUnit::Create(IOUnitContainer* container, IOUnit* next) {
 }
 
 // INLINED
-IOLockUnit::IOLockUnit(IOUnit* next, bool ownsMemory) : IOUnit(next, ownsMemory) {
+IOLockUnit::IOLockUnit(IOUnit* next, bool ownsMemory) : IOUnitWithIdentifier<'lock'>(next, ownsMemory) {
     this->m_mutex = &this->m_ownMutex;
     Blizzard::Lock::MutexCreate(this->m_ownMutex);
 }
@@ -203,12 +197,6 @@ IOLockUnit::IOLockUnit(IOUnit* next, bool ownsMemory) : IOUnit(next, ownsMemory)
 // OFFSET: 0x0042B6D0
 IOLockUnit::~IOLockUnit() {
     Blizzard::Lock::MutexDestroy(this->m_ownMutex);
-}
-
-// VERIFY: d4a9ac17 auto
-// OFFSET: 0x00429600
-uint32_t IOLockUnit::GetType() {
-    return 'lock';
 }
 
 // VERIFY: cf5bd377 manual

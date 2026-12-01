@@ -14,7 +14,7 @@ bool IOAlignUnit::CacheBlock::operator<(const CacheBlock& other) const {
 
 // VERIFY: ba556dcf manual
 // OFFSET: 0x00430650
-IOAlignUnit::IOAlignUnit(int64_t base, uint32_t blockSize, uint32_t blockCount, bool largeTransfers, bool exactSize, uint32_t bufferAlign, bool skipCleanOnWrite, int64_t size, bool ownsMemory, IOUnit* next) : IOUnit(next, ownsMemory) {
+IOAlignUnit::IOAlignUnit(int64_t base, uint32_t blockSize, uint32_t blockCount, bool largeTransfers, bool exactSize, uint32_t bufferAlign, bool skipCleanOnWrite, int64_t size, bool ownsMemory, IOUnit* next) : IOUnitWithIdentifier<'alig'>(next, ownsMemory) {
     this->m_largeTransfers = largeTransfers;
     this->m_bufferAlign = bufferAlign;
     this->m_blockSize = blockSize;
@@ -46,12 +46,6 @@ IOAlignUnit::~IOAlignUnit() {
     if (this->m_blocks != &this->m_block) {
         delete[] this->m_blocks;
     }
-}
-
-// VERIFY: c125ece0 auto
-// OFFSET: 0x00429610
-uint32_t IOAlignUnit::GetType() {
-    return 'alig';
 }
 
 // VERIFY: 8f878c27 manual

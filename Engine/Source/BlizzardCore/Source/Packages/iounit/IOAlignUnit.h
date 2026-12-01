@@ -4,7 +4,7 @@
 #include <cstdint>
 #include "Engine/Source/BlizzardCore/Source/Packages/iounit/IOUnit.h"
 
-class IOAlignUnit : public IOUnit {
+class IOAlignUnit : public IOUnitWithIdentifier<'alig'> {
     public:
     struct CacheBlock {
         /* 0000 */ int64_t m_offset;
@@ -31,7 +31,6 @@ class IOAlignUnit : public IOUnit {
     /* 0050 */ uint8_t* m_alignedBuffer;
     /* 0054 */ void* m_buffer;
 
-    virtual uint32_t GetType();
     virtual bool Read(void* buffer, int64_t offset, uint32_t count, uint32_t* bytesRead);
     virtual bool Write(const void* buffer, int64_t offset, uint32_t count);
     virtual bool Flush();
