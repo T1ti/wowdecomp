@@ -127,12 +127,12 @@ class EventSubscriber {
     EventSubscriber();
 };
 
-class EventInterface {
+class EventRouter {
     public:
     virtual void SendEvent(uint8_t eventType, uint32_t adapter, const BSN::EncodedObject* data) = 0;
     virtual void SendEvent(uint8_t eventType, BSN::FourCC eventId, const BSN::EncodedObject* data) = 0;
     virtual void Subscribe(BSN::FourCC eventId, const uint32_t& tendrilId) = 0;
-    virtual ~EventInterface();
+    virtual ~EventRouter();
 };
 
 class Application : public EventSubscriber, public SystemServer {

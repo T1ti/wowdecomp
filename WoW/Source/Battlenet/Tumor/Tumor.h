@@ -44,7 +44,7 @@ class Tumor : public SystemClient {
         Adapter(SystemClient& client, Tumor* tumor, uint32_t index, const uint32_t& tendrilId);
     };
 
-    class EventAdapter : public EventInterface, public EventSubscriber {
+    class EventAdapter : public EventRouter, public EventSubscriber {
         public:
         /* 000C */ uint32_t m_tendrilId;
         /* 0010 */ Tumor* m_tumor;

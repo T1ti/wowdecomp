@@ -20,7 +20,7 @@ class TumorManager {
     public:
     static TumorManager* Create(Application& application, const Authentication::Settings& settings);
 
-    /* 0004 */ EventInterface* m_eventAdapter;
+    /* 0004 */ EventRouter* m_eventAdapter;
     /* 0008 */ Tendril* m_tendrils[20];
     /* 0058 */ Tumor m_tumor;
     /* 0A44 */ uint32_t m_tendrilId;

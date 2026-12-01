@@ -64,7 +64,7 @@ Battlenet::EventSubscriber::~EventSubscriber() {
 
 // VERIFY: 991ad3f1 manual
 // OFFSET: 0x009C0C40
-Battlenet::EventInterface::~EventInterface() {
+Battlenet::EventRouter::~EventRouter() {
 }
 
 // VERIFY: 42a57769 manual

@@ -12,7 +12,7 @@ namespace Service {
 class Interface : public EventSubscriber {
     public:
     /* 0008 */ TumorManager* m_manager;
-    /* 000C */ EventInterface* m_eventAdapter;
+    /* 000C */ EventRouter* m_eventAdapter;
     /* 0010 */ uint32_t m_tendrilId;
 
     void RecvEvent(const Event::Header& header, const BSN::EncodedObject* data) override;
