@@ -14,13 +14,21 @@ class CSimpleAnimGroup;
 class CStatus;
 class XMLNode;
 
-class CSimpleAnimSCurveSmoother {
+// 12213 RTTI: CSimpleAnimSCurveSmoother : CSimpleAnimSmoother, whose vtable has
+// two pure slots that the S-curve smoother overrides.
+class CSimpleAnimSmoother {
+    public:
+    virtual void SetWeights(float in, float out) = 0;
+    virtual float GetSmoothProgress(float progress) = 0;
+};
+
+class CSimpleAnimSCurveSmoother : public CSimpleAnimSmoother {
     public:
     /* 0004 */ float m_in;
     /* 0008 */ float m_out;
 
-    virtual void SetWeights(float in, float out);
-    virtual float GetSmoothProgress(float progress);
+    void SetWeights(float in, float out) override;
+    float GetSmoothProgress(float progress) override;
 
     CSimpleAnimSCurveSmoother();
 };
