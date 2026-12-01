@@ -80,7 +80,7 @@
 #include "WoW/Source/Ui/Calendar.h"
 #include "WoW/Source/Ui/CGAutoCompleteName.h"
 #include "WoW/Source/Ui/CGBankInfo.h"
-#include "WoW/Source/Ui/CGCooldown.h"
+#include "WoW/Source/Ui/Cooldown.h"
 #include "WoW/Source/Ui/CGMinigameInfo.h"
 #include "WoW/Source/Ui/CGQuestPOIFrame.h"
 #include "WoW/Source/Ui/CGTabardCreationFrame.h"

@@ -68,7 +68,7 @@
 #include "WoW/Source/UIUtil/SmartScreenRect.h"
 #include "WoW/Source/UIUtil/Tooltip.h"
 #include "WoW/Source/Ui/BattlefieldInfo.h"
-#include "WoW/Source/Ui/CGCooldown.h"
+#include "WoW/Source/Ui/Cooldown.h"
 #include "WoW/Source/Ui/CGQuestPOIFrame.h"
 #include "WoW/Source/Ui/CGWorldStateInfo.h"
 #include "WoW/Source/Ui/CharacterModelBase.h"

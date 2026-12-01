@@ -1,5 +1,5 @@
-#ifndef WOW_SOURCE_UI_CGCOOLDOWN_H
-#define WOW_SOURCE_UI_CGCOOLDOWN_H
+#ifndef WOW_SOURCE_UI_COOLDOWN_H
+#define WOW_SOURCE_UI_COOLDOWN_H
 
 #include "Engine/Source/Storm/H/storm.h"
 #include <typeinfo>

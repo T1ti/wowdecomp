@@ -1,5 +1,5 @@
 #include "Engine/Source/Tempest/CMath.h"
-#include "CGCooldown.h"
+#include "Cooldown.h"
 #include <cmath>
 #include <new>
 #include <typeinfo>
