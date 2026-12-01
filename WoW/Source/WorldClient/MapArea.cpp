@@ -37,51 +37,6 @@ void CMapArea::FreeAsyncObject(CAsyncObject* object) {
     CMapArea::FreeAsyncLoadBuffer(buffer, size);
 }
 
-// VERIFY: ed92c35f auto
-// OFFSET: 0x007C35D0
-void CMapArea::PurgeChunk(CMapChunk* chunk) {
-    chunk->Purge();
-    CMap::FreeChunk(chunk);
-}
-
-// VERIFY: 3489b6fa manual
-// OFFSET: 0x007C35F0
-void CMapArea::Purge() {
-    if (this->asyncObject) {
-        if (!AsyncFile::Cancel(this->asyncObject, CMapArea::FreeAsyncObject)) {
-            this->rawAreaData = nullptr;
-        }
-
-        this->asyncObject = nullptr;
-        this->adtFile = nullptr;
-    }
-
-    for (CMapBaseObjLink* link = this->chunkLinkList.Head(); link;) {
-        CMapChunk* chunk = static_cast<CMapChunk*>(link->owner);
-        CMapBaseObjLink* next = this->chunkLinkList.Next(link);
-        this->chunkTable[MAP_CHUNKS_PER_AREA_AXIS * chunk->aIndex.y + chunk->aIndex.x] = nullptr;
-        this->chunkInfo[MAP_CHUNKS_PER_AREA_AXIS * chunk->aIndex.y + chunk->aIndex.x].flags = 0;
-        CMap::FreeBaseObjLink(link);
-        chunk->Purge();
-        CMap::FreeChunk(chunk);
-        link = next;
-    }
-
-    for (uint32_t i = 0; i < this->m_textures.m_count; i++) {
-        if (this->m_textures.m_data[i].m_texture) {
-            HandleClose(reinterpret_cast<HOBJECT>(this->m_textures.m_data[i].m_texture));
-        }
-    }
-
-    this->m_textures.m_count = 0;
-
-    for (CMapBaseObjLink* link = this->m_parentLinkList.Head(); link;) {
-        CMapBaseObjLink* next = this->m_parentLinkList.Next(link);
-        CMap::FreeBaseObjLink(link);
-        link = next;
-    }
-}
-
 // VERIFY: bafcd5df auto
 // OFFSET: 0x007D6690
 bool CWorldScene::InsideFrustumRect(CiRect* rect) {

@@ -416,26 +416,6 @@ void CMap::LinkStaticEntityMultiple2(CMapStaticEntity* entity) {
     }
 }
 
-// VERIFY: 5d30506f manual
-// OFFSET: 0x007C3020
-void CMapDoodadDef::Purge(CMapDoodadDef* doodadDef) {
-    if (doodadDef->m_refCount) {
-        return;
-    }
-
-    if (doodadDef->model) {
-        doodadDef->model->SetSequenceCallback(nullptr, 0);
-        doodadDef->model->SetEventCallback(nullptr, 0);
-        doodadDef->model->m_lightingCallback = nullptr;
-        doodadDef->model->m_lightingArg = nullptr;
-        doodadDef->model->Release();
-        doodadDef->model = nullptr;
-    }
-
-    doodadDef->doodadDefLink.Unlink();
-    CMap::FreeDoodadDef(doodadDef);
-}
-
 // VERIFY: 9bd1ba20 manual
 // OFFSET: 0x007BDA70
 void CMapDoodadDef::CreateModel(const char* fileName, CMapDoodadDef* doodadDef, BOOL waitForLoad, BOOL initializeOnDemand) {

@@ -71,75 +71,6 @@ void CMapChunk::GetVertexPosition(int32_t index, C3Vector* pos) {
     pos->z = this->height[index] + this->topLeftCoords.z;
 }
 
-// VERIFY: d0968beb manual
-// OFFSET: 0x007C3370
-void CMapChunk::Purge() {
-    if (this->m_renderChunk) {
-        CMap::FreeRenderChunk(this->m_renderChunk);
-        this->m_renderChunk = nullptr;
-    }
-
-    if (this->detailDoodadInst) {
-        CDetailDoodad::FreeInst(this->detailDoodadInst);
-        this->detailDoodadInst = nullptr;
-    }
-
-    CChunkLiquid* liquid = this->liquidsList.Head();
-
-    while (liquid) {
-        CChunkLiquid* next = this->liquidsList.Next(liquid);
-        liquid->chunkLink.Unlink();
-        liquid->Purge();
-        CMap::FreeChunkLiquid(liquid);
-        liquid = next;
-    }
-
-    this->sortListLink.Unlink();
-
-    for (CMapBaseObjLink* link = this->doodadDefLinkList.Head(); link;) {
-        CMapBaseObjLink* next = this->doodadDefLinkList.Next(link);
-        CMapDoodadDef* doodadDef = static_cast<CMapDoodadDef*>(link->owner);
-        CMap::FreeBaseObjLink(link);
-
-        if (!(doodadDef->flags & MAPOBJ_FLAG_IN_MAPOBJ)) {
-            CMapDoodadDef::Purge(doodadDef);
-        }
-
-        link = next;
-    }
-
-    for (CMapBaseObjLink* link = this->mapObjDefLinkList.Head(); link;) {
-        CMapBaseObjLink* next = this->mapObjDefLinkList.Next(link);
-        CMapObjDef* mapObjDef = static_cast<CMapObjDef*>(link->owner);
-        CMap::FreeBaseObjLink(link);
-        CMap::PurgeMapObjDef(mapObjDef);
-        link = next;
-    }
-
-    for (CMapBaseObjLink* link = this->m_parentLinkList.Head(); link;) {
-        CMapBaseObjLink* next = this->m_parentLinkList.Next(link);
-        CMap::FreeBaseObjLink(link);
-        link = next;
-    }
-
-    for (CMapBaseObjLink* link = this->entityLinkList.Head(); link;) {
-        CMapBaseObjLink* next = this->entityLinkList.Next(link);
-        CMap::FreeBaseObjLink(link);
-        link = next;
-    }
-
-    for (CMapBaseObjLink* link = this->lightLinkList.Head(); link;) {
-        CMapBaseObjLink* next = this->lightLinkList.Next(link);
-        CMap::FreeBaseObjLink(link);
-        link = next;
-    }
-
-    for (SI2SoundHandle* sound = this->soundHandleList.Head(); sound;) {
-        SI2::StopAdvancedSound(sound->m_advancedId);
-        sound = this->soundHandleList.DeleteNode(sound);
-    }
-}
-
 // VERIFY: 3a512c10 auto
 // OFFSET: 0x007C3DB0
 void CMapChunk::SelectLights(CM2Lighting* lighting) {
@@ -273,7 +204,6 @@ void CMapChunk::Initialize() {
 void CMapChunk::Destroy() {
     CMapRenderChunk::Destroy();
 }
-
 
 // VERIFY: 5994fc04 auto
 // OFFSET: 0x007C3B40
@@ -538,7 +468,6 @@ void CMapChunk::CreateVerticesLocal(CGxVertexPN* v) {
         }
     }
 }
-
 
 // VERIFY: 682ff916 manual
 // OFFSET: 0x007C4F10
