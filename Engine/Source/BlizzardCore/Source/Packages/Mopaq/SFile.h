@@ -5,7 +5,7 @@
 #include "Engine/Source/BlizzardCore/Include/Blizzard/Util/Digest.h"
 #include "Engine/Source/BlizzardCore/Source/System/Thread/ThreadLocalStorage.h"
 
-class IOMpqUnit;
+class IOMopaqUnit;
 class IOUnit;
 class IOUnitContainer;
 
@@ -46,26 +46,26 @@ IOUnit* OpenFileUnit(IOUnitContainer* container, const char* path, int32_t mode)
 
 namespace System_Mopaq {
 
-bool CreateDiskFile(const char* name, uint32_t flags, const char* path, System_SFile::ARCHIVEREC* archive, IOMpqUnit** result);
+bool CreateDiskFile(const char* name, uint32_t flags, const char* path, System_SFile::ARCHIVEREC* archive, IOMopaqUnit** result);
 
 }
 
 namespace Blizzard {
 namespace Mopaq {
 
-bool SFileCloseFile(IOMpqUnit* file);
-bool SFileCreateFile(System_SFile::ARCHIVEREC* handle, const char* name, uint32_t size, uint32_t flags, IOMpqUnit** result);
-int32_t SFileFileIsLocal(IOMpqUnit* file, int32_t flags);
+bool SFileCloseFile(IOMopaqUnit* file);
+bool SFileCreateFile(System_SFile::ARCHIVEREC* handle, const char* name, uint32_t size, uint32_t flags, IOMopaqUnit** result);
+int32_t SFileFileIsLocal(IOMopaqUnit* file, int32_t flags);
 bool SFileGetArchiveName(System_SFile::ARCHIVEREC* handle, char* name, uint32_t size);
-uint32_t SFileGetFileSize(IOMpqUnit* file, uint32_t* sizeHigh);
+uint32_t SFileGetFileSize(IOMopaqUnit* file, uint32_t* sizeHigh);
 bool SFileLoadFile(System_SFile::ARCHIVEREC* handle, const char* name, void** data, uint32_t* size, uint32_t extra, uint32_t flags);
-int32_t SFileOpenFileEx(System_SFile::ARCHIVEREC* handle, const char* name, const Blizzard::Util::Digest<16>& md5, uint32_t flags, IOMpqUnit** result);
-int32_t SFileOpenFileEx(System_SFile::ARCHIVEREC* handle, const char* name, uint32_t flags, IOMpqUnit** result);
-bool SFileReadFile(IOMpqUnit* file, void* buffer, uint32_t count, uint32_t* bytesRead);
+int32_t SFileOpenFileEx(System_SFile::ARCHIVEREC* handle, const char* name, const Blizzard::Util::Digest<16>& md5, uint32_t flags, IOMopaqUnit** result);
+int32_t SFileOpenFileEx(System_SFile::ARCHIVEREC* handle, const char* name, uint32_t flags, IOMopaqUnit** result);
+bool SFileReadFile(IOMopaqUnit* file, void* buffer, uint32_t count, uint32_t* bytesRead);
 bool SFileUnloadFile(void* data);
-int32_t SFileSetFilePointer(IOMpqUnit* file, int32_t distance, int32_t* distanceHigh, uint32_t method);
+int32_t SFileSetFilePointer(IOMopaqUnit* file, int32_t distance, int32_t* distanceHigh, uint32_t method);
 void SFileSetThreadingMode(uint32_t mode);
-bool SFileWriteFile(IOMpqUnit* file, const void* data, uint32_t size);
+bool SFileWriteFile(IOMopaqUnit* file, const void* data, uint32_t size);
 
 }
 }

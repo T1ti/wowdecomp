@@ -6,7 +6,7 @@
 #include "Engine/Source/BlizzardCore/Source/Packages/iounit/IOFileUnit.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/iounit/IOUnit.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/iounit/IOUnitContainer.h"
-#include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/IOMpqUnit.h"
+#include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/IOMopaqUnit.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/MPQEncrypt.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/MPQGlobals.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/SFile.h"
@@ -95,8 +95,8 @@ IOUnit* System_SFile::CreateRangeUnit(IOUnitContainer* container, int64_t start,
 
 // VERIFY: 3c889fb5 manual
 // OFFSET: 0x004609B0
-int32_t Blizzard::Mopaq::SFileOpenFileEx(System_SFile::ARCHIVEREC* handle, const char* name, const Blizzard::Util::Digest<16>& md5, uint32_t flags, IOMpqUnit** result) {
-    IOMpqUnit* file = nullptr;
+int32_t Blizzard::Mopaq::SFileOpenFileEx(System_SFile::ARCHIVEREC* handle, const char* name, const Blizzard::Util::Digest<16>& md5, uint32_t flags, IOMopaqUnit** result) {
+    IOMopaqUnit* file = nullptr;
     *result = nullptr;
     System_SFile::ARCHIVEREC* archive = nullptr;
     uint32_t error = 104;
@@ -138,18 +138,18 @@ int32_t Blizzard::Mopaq::SFileOpenFileEx(System_SFile::ARCHIVEREC* handle, const
                 archive->file->m_refCount.Increment();
 
                 if (entry.m_flags & System_SFile::MPQ_FILE_SINGLE_UNIT) {
-                    IOUnitContainer container(sizeof(IOMpqArchiveReadUnit), sizeof(IOCrcUnit), sizeof(IOAlignUnit), sizeof(IOLockUnit), sizeof(IOMpqReadUnit), sizeof(IORangeUnit), 0);
+                    IOUnitContainer container(sizeof(IOMpqArchiveReadUnit), sizeof(IOCrcUnit), sizeof(IOAlignUnit), sizeof(IOLockUnit), sizeof(IOMopaqSectorReadUnit), sizeof(IORangeUnit), 0);
                     IOUnit* range = System_SFile::CreateRangeUnit(&container, entry.m_offset, entry.m_offset + entry.m_compressedSize, archive->file);
-                    IOUnit* read = IOMpqReadUnit::CreateSingle(&container, fileSize, entry.m_compressedSize, entry.m_flags, key, range);
+                    IOUnit* read = IOMopaqSectorReadUnit::CreateSingle(&container, fileSize, entry.m_compressedSize, entry.m_flags, key, range);
                     IOUnit* crc = IOCrcUnit::Create(&container, fileSize, entry.m_crc ? System_SFile::CheckCrc : nullptr, false, &checksum, read);
                     IOUnit* align = IOAlignUnit::Create(&container, 0, fileSize, 1, false, false, 1, crc);
                     IOUnit* lock = IOLockUnit::Create(&container, align);
                     file = IOMpqArchiveReadUnit::Create(&container, archive, name, blockIndex, lock);
                 } else {
                     bool checkCrc = !(entry.m_flags & System_SFile::MPQ_FILE_SECTOR_CRC) && entry.m_crc;
-                    IOUnitContainer container(sizeof(IOMpqArchiveReadUnit), sizeof(IOCrcUnit), sizeof(IOAlignUnit), sizeof(IOLockUnit), sizeof(IOMpqReadUnit), sizeof(IORangeUnit), 0);
+                    IOUnitContainer container(sizeof(IOMpqArchiveReadUnit), sizeof(IOCrcUnit), sizeof(IOAlignUnit), sizeof(IOLockUnit), sizeof(IOMopaqSectorReadUnit), sizeof(IORangeUnit), 0);
                     IOUnit* range = System_SFile::CreateRangeUnit(&container, entry.m_offset, entry.m_offset + entry.m_compressedSize, archive->file);
-                    IOUnit* read = IOMpqReadUnit::Create(&container, fileSize, entry.m_compressedSize, archive->sectorsize, entry.m_flags, key, range);
+                    IOUnit* read = IOMopaqSectorReadUnit::Create(&container, fileSize, entry.m_compressedSize, archive->sectorsize, entry.m_flags, key, range);
                     IOUnit* crc = IOCrcUnit::Create(&container, fileSize, checkCrc ? System_SFile::CheckCrc : nullptr, false, &checksum, read);
                     IOUnit* align = IOAlignUnit::Create(&container, 0, archive->sectorsize, 1, true, true, 1, crc);
                     IOUnit* lock = IOLockUnit::Create(&container, align);
@@ -247,14 +247,14 @@ fail:
 
 // VERIFY: fc7d831c manual
 // OFFSET: 0x00426E60
-int32_t Blizzard::Mopaq::SFileOpenFileEx(System_SFile::ARCHIVEREC* handle, const char* name, uint32_t flags, IOMpqUnit** result) {
+int32_t Blizzard::Mopaq::SFileOpenFileEx(System_SFile::ARCHIVEREC* handle, const char* name, uint32_t flags, IOMopaqUnit** result) {
     Blizzard::Util::Digest<16> md5 = System_SFile::s_emptyMd5;
     return SFileOpenFileEx(handle, name, md5, flags, result);
 }
 
 // VERIFY: 019950a8 manual
 // OFFSET: 0x00426F70
-uint32_t Blizzard::Mopaq::SFileGetFileSize(IOMpqUnit* file, uint32_t* sizeHigh) {
+uint32_t Blizzard::Mopaq::SFileGetFileSize(IOMopaqUnit* file, uint32_t* sizeHigh) {
     int64_t size = 0;
 
     if (file->GetFileSize(&size)) {
@@ -266,7 +266,7 @@ uint32_t Blizzard::Mopaq::SFileGetFileSize(IOMpqUnit* file, uint32_t* sizeHigh) 
 
 // VERIFY: 7d8723e2 auto
 // OFFSET: 0x00426FA0
-bool Blizzard::Mopaq::SFileWriteFile(IOMpqUnit* file, const void* data, uint32_t size) {
+bool Blizzard::Mopaq::SFileWriteFile(IOMopaqUnit* file, const void* data, uint32_t size) {
     if (!file->Write(data, file->m_position, size)) {
         return false;
     }
@@ -277,7 +277,7 @@ bool Blizzard::Mopaq::SFileWriteFile(IOMpqUnit* file, const void* data, uint32_t
 
 // VERIFY: 3d1301e5 auto
 // OFFSET: 0x004321A0
-bool Blizzard::Mopaq::SFileCloseFile(IOMpqUnit* file) {
+bool Blizzard::Mopaq::SFileCloseFile(IOMopaqUnit* file) {
     return file->Release();
 }
 
@@ -307,7 +307,7 @@ bool Blizzard::Mopaq::SFileUnloadFile(void* data) {
 
 // VERIFY: 678ca972 manual
 // OFFSET: 0x0045A4B0
-bool Blizzard::Mopaq::SFileReadFile(IOMpqUnit* file, void* buffer, uint32_t count, uint32_t* bytesRead) {
+bool Blizzard::Mopaq::SFileReadFile(IOMopaqUnit* file, void* buffer, uint32_t count, uint32_t* bytesRead) {
     uint32_t read = 0;
     bool result = file->Read(buffer, file->m_position, count, &read);
 
@@ -350,7 +350,7 @@ bool Blizzard::Mopaq::SFileReadFile(IOMpqUnit* file, void* buffer, uint32_t coun
 
 // VERIFY: dd4a5d22 manual
 // OFFSET: 0x0045A610
-int32_t Blizzard::Mopaq::SFileFileIsLocal(IOMpqUnit* file, int32_t flags) {
+int32_t Blizzard::Mopaq::SFileFileIsLocal(IOMopaqUnit* file, int32_t flags) {
     if (!file) {
         return SFILE_LOCAL_YES;
     }
@@ -389,7 +389,7 @@ bool Blizzard::Mopaq::SFileLoadFile(System_SFile::ARCHIVEREC* handle, const char
     }
 
     Blizzard::Util::Digest<16> md5 = System_SFile::s_emptyMd5;
-    IOMpqUnit* file = nullptr;
+    IOMopaqUnit* file = nullptr;
 
     if (SFileOpenFileEx(handle, name, md5, flags, &file)) {
         uint32_t bytes = SFileGetFileSize(file, nullptr);
@@ -493,7 +493,7 @@ bool System_SFile::ARCHIVEREC::FillNewHashTable(int32_t hashBits) {
 
 // VERIFY: 97ac8f92 manual
 // OFFSET: 0x00426EB0
-int32_t Blizzard::Mopaq::SFileSetFilePointer(IOMpqUnit* file, int32_t distance, int32_t* distanceHigh, uint32_t method) {
+int32_t Blizzard::Mopaq::SFileSetFilePointer(IOMopaqUnit* file, int32_t distance, int32_t* distanceHigh, uint32_t method) {
     if (method == 0) {
         file->m_position = distance;
         return distance;

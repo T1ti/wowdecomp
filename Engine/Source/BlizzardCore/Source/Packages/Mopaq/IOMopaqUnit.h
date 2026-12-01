@@ -9,13 +9,13 @@
 #include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/Types.h"
 #include "Engine/Source/BlizzardCore/Source/System/Memory/TempBuffer.h"
 
-class IOMpqUnit : public IOUnitWithIdentifier<'mpq '> {
+class IOMopaqUnit : public IOUnitWithIdentifier<'mpq '> {
     public:
     /* 0010 */ uint32_t m_position;
     /* 0014 */ System_SFile::ARCHIVEREC* m_archive;
     /* 0018 */ Blizzard::Memory::TempBuffer<char, 260> m_name;
 
-    virtual ~IOMpqUnit();
+    virtual ~IOMopaqUnit();
     virtual bool Close();
     virtual System_SFile::ARCHIVEREC* GetArchive();
     virtual const char* GetName();
@@ -32,10 +32,10 @@ class IOMpqUnit : public IOUnitWithIdentifier<'mpq '> {
     virtual bool MarkDeleted() = 0;
     virtual bool IsEncrypted() = 0;
 
-    IOMpqUnit(System_SFile::ARCHIVEREC* archive, const char* name, bool ownsMemory, IOUnit* next);
+    IOMopaqUnit(System_SFile::ARCHIVEREC* archive, const char* name, bool ownsMemory, IOUnit* next);
 };
 
-class IOMpqArchiveUnit : public IOMpqUnit {
+class IOMpqArchiveUnit : public IOMopaqUnit {
     public:
     /* 0124 */ uint32_t m_blockIndex;
     /* 0128 */ System_SFile::BLOCKENTRY m_blockEntry;
@@ -77,7 +77,7 @@ class IOMpqArchiveWriteUnit : public IOMpqArchiveUnit {
     IOMpqArchiveWriteUnit(System_SFile::ARCHIVEREC* archive, const char* name, uint32_t blockIndex, bool ownsMemory, IOUnit* next);
 };
 
-class IOMpqDiskUnit : public IOMpqUnit {
+class IOMpqDiskUnit : public IOMopaqUnit {
     public:
     static IOMpqDiskUnit* Create(IOUnitContainer* container, System_SFile::ARCHIVEREC* archive, const char* name, const char* path, IOUnit* next);
 
@@ -100,10 +100,10 @@ class IOMpqDiskUnit : public IOMpqUnit {
     IOMpqDiskUnit(System_SFile::ARCHIVEREC* archive, const char* name, const char* path, bool ownsMemory, IOUnit* next);
 };
 
-class IOMpqReadUnit : public IOUnitWithIdentifier<'mpqR'> {
+class IOMopaqSectorReadUnit : public IOUnitWithIdentifier<'mpqR'> {
     public:
     struct SectorJob {
-        /* 0000 */ IOMpqReadUnit* m_unit;
+        /* 0000 */ IOMopaqSectorReadUnit* m_unit;
         /* 0004 */ uint32_t m_first;
         /* 0008 */ uint32_t m_end;
         /* 000C */ uint8_t* m_scratch;
@@ -117,10 +117,10 @@ class IOMpqReadUnit : public IOUnitWithIdentifier<'mpqR'> {
 
     static IOUnit* Create(IOUnitContainer* container, uint32_t fileSize, uint32_t compressedSize, uint32_t sectorSize, uint32_t flags, uint32_t key, IOUnit* next);
     static IOUnit* CreateSingle(IOUnitContainer* container, uint32_t fileSize, uint32_t compressedSize, uint32_t flags, uint32_t key, IOUnit* next);
-    static bool DecompressBlocks(IOMpqReadUnit* unit, uint32_t offset, uint32_t size, uint8_t* source, uint32_t first, uint32_t count, uint8_t* dest);
+    static bool DecompressBlocks(IOMopaqSectorReadUnit* unit, uint32_t offset, uint32_t size, uint8_t* source, uint32_t first, uint32_t count, uint8_t* dest);
     static void DecompressSectors(void* param);
     static void ReadSectors(SectorJob* job);
-    static bool VerifyBlocks(IOMpqReadUnit* unit, uint32_t offset, uint32_t size, uint8_t* source, uint32_t first, uint32_t count, uint8_t* dest);
+    static bool VerifyBlocks(IOMopaqSectorReadUnit* unit, uint32_t offset, uint32_t size, uint8_t* source, uint32_t first, uint32_t count, uint8_t* dest);
 
     /* 0010 */ Blizzard::Memory::TempBuffer<uint32_t, 10> m_sectorOffsets;
     /* 0040 */ Blizzard::Memory::TempBuffer<uint32_t, 8> m_checksums;
@@ -135,11 +135,11 @@ class IOMpqReadUnit : public IOUnitWithIdentifier<'mpqR'> {
     virtual bool Flush();
     virtual bool GetFileSize(int64_t* size);
     virtual bool SetFileSize(int64_t size);
-    virtual ~IOMpqReadUnit();
+    virtual ~IOMopaqSectorReadUnit();
     virtual bool Close();
 
-    IOMpqReadUnit(uint32_t fileSize, uint32_t compressedSize, uint32_t sectorCount, uint32_t sectorSize, uint32_t flags, uint32_t key, bool ownsMemory, IOUnit* next);
-    IOMpqReadUnit(uint32_t fileSize, uint32_t compressedSize, uint32_t flags, uint32_t key, bool ownsMemory, IOUnit* next);
+    IOMopaqSectorReadUnit(uint32_t fileSize, uint32_t compressedSize, uint32_t sectorCount, uint32_t sectorSize, uint32_t flags, uint32_t key, bool ownsMemory, IOUnit* next);
+    IOMopaqSectorReadUnit(uint32_t fileSize, uint32_t compressedSize, uint32_t flags, uint32_t key, bool ownsMemory, IOUnit* next);
     uint32_t CountCompressed(uint32_t first, uint32_t end);
     uint32_t CountUncompressed(uint32_t first, uint32_t end);
     bool DecompressRun(uint32_t first, uint32_t count, uint8_t** dest, uint8_t** scratch, uint32_t* scratchLeft);
@@ -148,12 +148,12 @@ class IOMpqReadUnit : public IOUnitWithIdentifier<'mpqR'> {
     bool VerifyRun(uint32_t first, uint32_t count, uint8_t** dest, uint8_t** scratch, uint32_t* scratchLeft);
 };
 
-class IOMpqWriteUnit : public IOUnitWithIdentifier<'mpqW'> {
+class IOMopaqSectorWriteUnit : public IOUnitWithIdentifier<'mpqW'> {
     public:
     typedef void (*Callback)(void* context, uint32_t size);
 
     struct CompressJob {
-        /* 0000 */ IOMpqWriteUnit* m_unit;
+        /* 0000 */ IOMopaqSectorWriteUnit* m_unit;
         /* 0004 */ const uint8_t* m_src;
         /* 0008 */ uint8_t* m_dst;
         /* 000C */ uint32_t m_sectorSize;
@@ -165,8 +165,8 @@ class IOMpqWriteUnit : public IOUnitWithIdentifier<'mpqW'> {
     };
 
     static void CompressBlock(void* param);
-    static IOUnit* Create(IOUnitContainer* container, const std::vector<Blizzard::Mopaq::CompressionAlgorithm>& compression, uint32_t fileSize, uint32_t sectorSize, Callback callback, IOMpqWriteUnit** self, IOUnit* next);
-    static IOUnit* CreateSingle(IOUnitContainer* container, const std::vector<Blizzard::Mopaq::CompressionAlgorithm>& compression, uint32_t fileSize, Callback callback, IOMpqWriteUnit** self, IOUnit* next);
+    static IOUnit* Create(IOUnitContainer* container, const std::vector<Blizzard::Mopaq::CompressionAlgorithm>& compression, uint32_t fileSize, uint32_t sectorSize, Callback callback, IOMopaqSectorWriteUnit** self, IOUnit* next);
+    static IOUnit* CreateSingle(IOUnitContainer* container, const std::vector<Blizzard::Mopaq::CompressionAlgorithm>& compression, uint32_t fileSize, Callback callback, IOMopaqSectorWriteUnit** self, IOUnit* next);
 
     /* 0010 */ uint32_t m_fileSize;
     /* 0014 */ Blizzard::Memory::TempBuffer<uint32_t, 8> m_checksums;
@@ -183,12 +183,12 @@ class IOMpqWriteUnit : public IOUnitWithIdentifier<'mpqW'> {
     virtual bool Write(const void* buffer, int64_t offset, uint32_t count);
     virtual bool GetFileSize(int64_t* size);
     virtual bool SetFileSize(int64_t size);
-    virtual ~IOMpqWriteUnit();
+    virtual ~IOMopaqSectorWriteUnit();
     virtual bool Close();
     virtual void SetContext(void* context);
 
-    IOMpqWriteUnit(const std::vector<Blizzard::Mopaq::CompressionAlgorithm>& compression, uint32_t fileSize, uint32_t sectorCount, uint32_t sectorSize, Callback callback, IOMpqWriteUnit** self, bool ownsMemory, IOUnit* next);
-    IOMpqWriteUnit(const std::vector<Blizzard::Mopaq::CompressionAlgorithm>& compression, uint32_t fileSize, Callback callback, IOMpqWriteUnit** self, bool ownsMemory, IOUnit* next);
+    IOMopaqSectorWriteUnit(const std::vector<Blizzard::Mopaq::CompressionAlgorithm>& compression, uint32_t fileSize, uint32_t sectorCount, uint32_t sectorSize, Callback callback, IOMopaqSectorWriteUnit** self, bool ownsMemory, IOUnit* next);
+    IOMopaqSectorWriteUnit(const std::vector<Blizzard::Mopaq::CompressionAlgorithm>& compression, uint32_t fileSize, Callback callback, IOMopaqSectorWriteUnit** self, bool ownsMemory, IOUnit* next);
 };
 
 #endif

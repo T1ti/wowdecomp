@@ -4,7 +4,7 @@
 #include <cstring>
 #include <new>
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
-#include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/IOMpqUnit.h"
+#include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/IOMopaqUnit.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/SFile.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/SFileArchives.h"
 #include "Engine/Source/BlizzardCore/Source/System/Debug/Debug.h"
@@ -91,7 +91,7 @@ System_SFile2::SOUNDCACHECALLBACK System_SFile2::s_soundCacheCallback;
 bool System_SFile2::WriteSoundCacheFile(const char* name, const void* data, uint32_t size) {
     Blizzard::Lock::MutexEnter(s_soundCacheLock);
 
-    IOMpqUnit* file;
+    IOMopaqUnit* file;
     bool result = Blizzard::Mopaq::SFileCreateFile(s_soundCacheArchive, name, size, 0, &file);
 
     if (result) {
@@ -355,7 +355,7 @@ int32_t STORMAPI SFileSetFileBlockEntryMD5(const char* name, const MD5& md5) {
 // VERIFY: ddd0a117 auto
 // OFFSET: 0x004223C0
 static bool VerifyArchiveSignature(void* context, const uint8_t* md5) {
-    IOMpqUnit* unit = static_cast<IOMpqUnit*>(context);
+    IOMopaqUnit* unit = static_cast<IOMopaqUnit*>(context);
 
     if (!unit) {
         return false;

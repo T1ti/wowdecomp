@@ -12,7 +12,7 @@
 #include "Engine/Source/BlizzardCore/Source/System/Thread/ThreadLocalStorage.h"
 #include "Engine/Source/Storm/H/Types.h"
 
-class IOMpqUnit;
+class IOMopaqUnit;
 class SEvent;
 
 // SFile::FileIsLocal result (Blizzard::Streaming::CheckFileRange); names inferred from its body.
@@ -81,7 +81,7 @@ class SFileImpl {
     /* 0014 */ uint32_t m_size;
     /* 0018 */ uint8_t* m_data;
     /* 001C */ uint32_t m_position;
-    /* 0020 */ IOMpqUnit* m_file;
+    /* 0020 */ IOMopaqUnit* m_file;
     /* 0024 */ uint32_t unused_0024;
     /* 0028 */ uint32_t unused_0028;
     /* 002C */ SFileLock* m_lock;

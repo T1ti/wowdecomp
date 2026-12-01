@@ -10,7 +10,7 @@
 #include "Engine/Source/BlizzardCore/Source/Packages/iounit/IOChecksumUnit.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/iounit/IOFileUnit.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/iounit/IOUnitContainer.h"
-#include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/IOMpqUnit.h"
+#include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/IOMopaqUnit.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/MPQEncrypt.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/MPQGlobals.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/NewZerofill.h"
@@ -1933,7 +1933,7 @@ bool System_SFile::ARCHIVEREC::IncreaseHashBits(int32_t* hashBits) {
 // OFFSET: 0x00431B50
 bool System_SFile::ARCHIVEREC::ReadAdditionalAttributes() {
     Blizzard::Util::Digest<16> md5 = s_emptyMd5;
-    IOMpqUnit* file;
+    IOMopaqUnit* file;
 
     if (!Blizzard::Mopaq::SFileOpenFileEx(this, "(attributes)", md5, 0x10, &file)) {
         return false;
@@ -2243,7 +2243,7 @@ int64_t System_SFile::GetDataEnd(ARCHIVEREC* archive) {
 
 // VERIFY: 44d2bb50 manual
 // OFFSET: 0x00437730
-bool System_Mopaq::CreateDiskFile(const char* name, uint32_t flags, const char* path, System_SFile::ARCHIVEREC* archive, IOMpqUnit** result) {
+bool System_Mopaq::CreateDiskFile(const char* name, uint32_t flags, const char* path, System_SFile::ARCHIVEREC* archive, IOMopaqUnit** result) {
     char directory[260];
 
     if (path) {
@@ -2365,7 +2365,7 @@ bool System_SFile::ARCHIVEREC::AcquireListfileUncompressedBlockHash() {
     }
 
     Blizzard::Util::Digest<16> md5 = s_emptyMd5;
-    IOMpqUnit* file;
+    IOMopaqUnit* file;
 
     if (Blizzard::Mopaq::SFileOpenFileEx(this, "(listfile)", md5, 16, &file) == 1) {
         uint32_t size = Blizzard::Mopaq::SFileGetFileSize(file, nullptr);
@@ -2572,7 +2572,7 @@ bool System_SFile::ARCHIVEREC::WriteArchiveChanges(ARCHIVEREC* archive) {
         }
 
         uint32_t size = listfile.size();
-        IOMpqUnit* file;
+        IOMopaqUnit* file;
 
         if (Blizzard::Mopaq::SFileCreateFile(archive, "(listfile)", size, 0x200, &file)) {
             if (!listfile.empty() && !file->Write(&listfile[0], 0, size)) {
@@ -2610,7 +2610,7 @@ bool System_SFile::ARCHIVEREC::WriteArchiveChanges(ARCHIVEREC* archive) {
         header[0] = 100;
         header[1] = System_SFile::ATTRIBUTE_FLAGS::ATTRIBUTE_FLAG_ALL;
 
-        IOMpqUnit* file;
+        IOMopaqUnit* file;
 
         if (Blizzard::Mopaq::SFileCreateFile(archive, "(attributes)", 4 * (crcs.size() + 2 * (times.size() + 2 * md5s.size()) + 2), 0x200, &file)) {
             if (!Blizzard::Mopaq::SFileWriteFile(file, header, 8)) {
@@ -2905,7 +2905,7 @@ bool System_SFile::PrepareArchiveForWriting(ARCHIVEREC* archive) {
 
 // VERIFY: 8c9f2d53 manual
 // OFFSET: 0x00460010
-bool Blizzard::Mopaq::SFileCreateFile(System_SFile::ARCHIVEREC* handle, const char* name, uint32_t size, uint32_t flags, IOMpqUnit** result) {
+bool Blizzard::Mopaq::SFileCreateFile(System_SFile::ARCHIVEREC* handle, const char* name, uint32_t size, uint32_t flags, IOMopaqUnit** result) {
     const char* path = name;
     char buffer[260];
 
@@ -2953,7 +2953,7 @@ bool Blizzard::Mopaq::SFileCreateFile(System_SFile::ARCHIVEREC* handle, const ch
         return System_Mopaq::CreateDiskFile(name, flags, path, record, result);
     }
 
-    IOMpqWriteUnit* writer = nullptr;
+    IOMopaqSectorWriteUnit* writer = nullptr;
     IOChecksumUnit* md5Unit = nullptr;
     IOChecksumUnit* crcUnit = nullptr;
 
@@ -3065,18 +3065,18 @@ bool Blizzard::Mopaq::SFileCreateFile(System_SFile::ARCHIVEREC* handle, const ch
     record->file->m_refCount.Increment();
 
     if (size && (flags & System_SFile::MPQ_FILE_COMPRESS_MASK)) {
-        IOUnitContainer container(sizeof(IOMpqArchiveWriteUnit), sizeof(IOAlignUnit), sizeof(IOCrcUnit), sizeof(IOMd5Unit), sizeof(IOMpqWriteUnit), sizeof(IORangeUnit), 0);
+        IOUnitContainer container(sizeof(IOMpqArchiveWriteUnit), sizeof(IOAlignUnit), sizeof(IOCrcUnit), sizeof(IOMd5Unit), sizeof(IOMopaqSectorWriteUnit), sizeof(IORangeUnit), 0);
         IOUnit* unit;
 
         if (flags & System_SFile::MPQ_FILE_SINGLE_UNIT) {
             unit = System_SFile::CreateRangeUnit(&container, dataEnd, dataEnd + size, record->file);
-            unit = IOMpqWriteUnit::CreateSingle(&container, record->compression, size, System_SFile::FinishFileWrite, &writer, unit);
+            unit = IOMopaqSectorWriteUnit::CreateSingle(&container, record->compression, size, System_SFile::FinishFileWrite, &writer, unit);
             unit = IOMd5Unit::Create(&container, size, (record->attributeFlags & System_SFile::ATTRIBUTE_FLAGS::ATTRIBUTE_FLAG_MD5) ? System_SFile::SetFileMd5 : nullptr, false, &md5Unit, unit);
             unit = IOCrcUnit::Create(&container, size, (record->attributeFlags & System_SFile::ATTRIBUTE_FLAGS::ATTRIBUTE_FLAG_CRC32) ? System_SFile::SetFileCrc : nullptr, false, &crcUnit, unit);
             unit = IOAlignUnit::Create(&container, 0, size, 1, false, false, 1, false, unit);
         } else {
             unit = System_SFile::CreateRangeUnit(&container, dataEnd, dataEnd + 0xFFFFFFFF, record->file);
-            unit = IOMpqWriteUnit::Create(&container, record->compression, size, record->sectorsize, System_SFile::FinishFileWrite, &writer, unit);
+            unit = IOMopaqSectorWriteUnit::Create(&container, record->compression, size, record->sectorsize, System_SFile::FinishFileWrite, &writer, unit);
             unit = IOMd5Unit::Create(&container, size, (record->attributeFlags & System_SFile::ATTRIBUTE_FLAGS::ATTRIBUTE_FLAG_MD5) ? System_SFile::SetFileMd5 : nullptr, false, &md5Unit, unit);
             unit = IOCrcUnit::Create(&container, size, (record->attributeFlags & System_SFile::ATTRIBUTE_FLAGS::ATTRIBUTE_FLAG_CRC32) ? System_SFile::SetFileCrc : nullptr, false, &crcUnit, unit);
             unit = IOAlignUnit::Create(&container, 0, record->sectorsize, 1, true, true, 1, false, unit);
