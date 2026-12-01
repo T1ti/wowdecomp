@@ -258,7 +258,7 @@ static TSHashTable<ITEMCOOLDOWNHASHNODE, HASHKEY_NONE> s_itemCooldowns;
 static TSList<PeriodicClientTrigger, TSGetLink<PeriodicClientTrigger>> s_periodicClientTriggers;
 
 // STATIC: 0x00D3F5DC
-static TSHashTable<DESTLOCSPELLCASTINDEXHASHNODE, CHashKeyGUID> s_destLocSpellCasts;
+static TSHashTable<DESTLOCSPELLCASTINDEXHASHNODE, HASHKEY_LONGLONG> s_destLocSpellCasts;
 
 // VERIFY: f852b51c manual
 // OFFSET: 0x008008D0
@@ -7412,8 +7412,8 @@ void Spell_C_RemovePeriodicClientTrigger(WOWGUID caster, int32_t auraSpellId) {
 // VERIFY: e91e9c97 manual
 // OFFSET: 0x0080E100
 void Spell_C_AddProcessedDestLocSpellCast(WOWGUID caster, uint8_t count, uint32_t time) {
-    CHashKeyGUID key;
-    key.m_guid = caster;
+    HASHKEY_LONGLONG key;
+    key.m_key = caster.m_guid;
     DESTLOCSPELLCASTINDEXHASHNODE* node = s_destLocSpellCasts.Ptr(caster.GetLow(), key);
 
     if (!node) {
@@ -7433,8 +7433,8 @@ int32_t Packet_SMSG_NOTIFY_DEST_LOC_SPELL_CAST(void* param, NETMESSAGE msgId, ui
     msg->GetData(&data, sizeof(data));
 
     if (data.m_caster) {
-        CHashKeyGUID key;
-        key.m_guid = data.m_caster;
+        HASHKEY_LONGLONG key;
+        key.m_key = data.m_caster.m_guid;
         DESTLOCSPELLCASTINDEXHASHNODE* node = s_destLocSpellCasts.Ptr(data.m_caster.GetLow(), key);
 
         if (node && static_cast<int8_t>(data.m_destLocCastCount - node->m_castCount) <= 0) {

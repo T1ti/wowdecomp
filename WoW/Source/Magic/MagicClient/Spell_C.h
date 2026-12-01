@@ -123,7 +123,7 @@ struct PeriodicClientTrigger : public TSLinkedNode<PeriodicClientTrigger> {
     /* 0018 */ WOWGUID m_caster;
 };
 
-struct DESTLOCSPELLCASTINDEXHASHNODE : public TSHashObject<DESTLOCSPELLCASTINDEXHASHNODE, CHashKeyGUID> {
+struct DESTLOCSPELLCASTINDEXHASHNODE : public TSHashObject<DESTLOCSPELLCASTINDEXHASHNODE, HASHKEY_LONGLONG> {
     /* 0020 */ uint8_t m_castCount;
     /* 0021 */ uint8_t unused_0021[3];
     /* 0024 */ uint32_t m_time;
