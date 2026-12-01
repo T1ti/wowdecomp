@@ -198,6 +198,7 @@
 #include <cctype>
 #include "WoW/Source/DB/Rec/GMTicketCategoryRec.h"
 #include "WoW/Source/DB/Rec/ItemLimitCategoryRec.h"
+#include "WoW/Source/Game/DeclinedNames.h"
 #include "WoW/Source/Game/ValidateName.h"
 #include "WoW/Source/DB/Rec/PaperDollItemFrameRec.h"
 #include "WoW/Source/Object/WGUID.h"

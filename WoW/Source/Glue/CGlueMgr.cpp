@@ -45,6 +45,7 @@
 #include "WoW/Source/DB/Rec/ChrRacesRec.h"
 #include "WoW/Source/DB/Rec/GameTipsRec.h"
 #include "WoW/Source/Game/GameClient/FFXEffects.h"
+#include "WoW/Source/Game/DeclinedNames.h"
 #include "WoW/Source/Game/ValidateName.h"
 #include "WoW/Source/Glue/CharacterCreation.h"
 #include "WoW/Source/Glue/CharacterSelection.h"

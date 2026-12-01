@@ -9,6 +9,7 @@
 #include "WoW/Source/DB/Rec/DeclinedWordRec.h"
 #include "WoW/Source/Game/GameClient/NameCache.h"
 #include "WoW/Source/Game/GameClient/PetNameCache.h"
+#include "WoW/Source/Game/DeclinedNames.h"
 #include "WoW/Source/Game/ValidateName.h"
 
 // STATIC: 0x00D37DE4

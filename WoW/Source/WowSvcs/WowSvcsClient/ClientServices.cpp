@@ -20,6 +20,7 @@
 #include "WoW/Source/DB/Rec/SpellRec.h"
 #include "WoW/Source/Game/GameClient/WardenClient.h"
 #include "WoW/Source/Game/GameTime.h"
+#include "WoW/Source/Game/DeclinedNames.h"
 #include "WoW/Source/Game/ValidateName.h"
 #include "WoW/Source/GameClientCommands.h"
 #include "WoW/Source/Glue/CGlueMgr.h"

@@ -38,6 +38,7 @@
 #include "WoW/Source/DB/Rec/ItemPetFoodRec.h"
 #include "WoW/Source/DB/Rec/TalentTabRec.h"
 #include "WoW/Source/DB/Rec/PetPersonalityRec.h"
+#include "WoW/Source/Game/DeclinedNames.h"
 #include "WoW/Source/Game/ValidateName.h"
 #include "WoW/Source/Client.h"
 #include "Engine/Source/FrameXML/LoadXML.h"

@@ -32,6 +32,7 @@
 #include "WoW/Source/WowServices/RealmConnection.h"
 #include "Engine/Source/Scrn/Scrn.h"
 #include "Engine/Source/Event/Event.h"
+#include "WoW/Source/Game/DeclinedNames.h"
 #include "WoW/Source/Game/ValidateName.h"
 #include "WoW/Source/Glue/CharacterSelection.h"
 #include "WoW/Source/WowServices/BattlenetLogin.h"
