@@ -331,22 +331,8 @@ void CMap::VectorIntersectDoodadDefs(TSList<CMapBaseObjLink, TSGetExplicitLink<C
             }
         }
 
-        STORM_ASSERT(model->m_scene->IsHitTesting()); // 12213: "m_scene->IsHitTesting()"
-
-        if (mode >= 0 && (model->m_runtimeFlags & M2_FLAGS::M2_INITIALIZED)) {
-            if (!model->m_hitTestPrev) {
-                model->m_hitTestPrev = &model->m_scene->m_hitList;
-                model->m_hitTestNext = model->m_scene->m_hitList;
-                model->m_scene->m_hitList = model;
-
-                if (model->m_hitTestNext) {
-                    model->m_hitTestNext->m_hitTestPrev = &model->m_hitTestNext;
-                }
-            }
-
-            model->m_hitTestMode = mode;
-            model->m_hitTestOwner = doodadDef;
-            model->m_hitTestGroup = 0;
+        if (mode >= 0) {
+            model->AddToHitList(mode, 0, doodadDef);
         }
 
         doodadDef->queryTag = CMap::s_queryTag;
@@ -388,23 +374,7 @@ void CMap::VectorIntersectEntitys(TSList<CMapBaseObjLink, TSGetExplicitLink<CMap
             continue;
         }
 
-        STORM_ASSERT(model->m_scene->IsHitTesting()); // 12213: "m_scene->IsHitTesting()"
-
-        if (model->m_runtimeFlags & M2_FLAGS::M2_INITIALIZED) {
-            if (!model->m_hitTestPrev) {
-                model->m_hitTestPrev = &model->m_scene->m_hitList;
-                model->m_hitTestNext = model->m_scene->m_hitList;
-                model->m_scene->m_hitList = model;
-
-                if (model->m_hitTestNext) {
-                    model->m_hitTestNext->m_hitTestPrev = &model->m_hitTestNext;
-                }
-            }
-
-            model->m_hitTestMode = (flags & WORLD_QUERY_OBJECT_COLLISION) ? CM2Model::HIT_TEST_COLLISION : CM2Model::HIT_TEST_RENDER;
-            model->m_hitTestGroup = 0;
-            model->m_hitTestOwner = entity;
-        }
+        model->AddToHitList((flags & WORLD_QUERY_OBJECT_COLLISION) ? CM2Model::HIT_TEST_COLLISION : CM2Model::HIT_TEST_RENDER, 0, entity);
 
         entity->queryTag = CMap::s_queryTag;
     }

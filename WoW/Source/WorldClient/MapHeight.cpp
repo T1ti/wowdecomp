@@ -207,23 +207,7 @@ void CMap::QueryDoodadDefHitTests(TSList<CMapBaseObjLink, TSGetExplicitLink<CMap
             continue;
         }
 
-        STORM_ASSERT(model->m_scene->IsHitTesting()); // 12213: "m_scene->IsHitTesting()"
-
-        if (model->m_runtimeFlags & M2_FLAGS::M2_INITIALIZED) {
-            if (!model->m_hitTestPrev) {
-                model->m_hitTestPrev = &model->m_scene->m_hitList;
-                model->m_hitTestNext = model->m_scene->m_hitList;
-                model->m_scene->m_hitList = model;
-
-                if (model->m_hitTestNext) {
-                    model->m_hitTestNext->m_hitTestPrev = &model->m_hitTestNext;
-                }
-            }
-
-            model->m_hitTestMode = CM2Model::HIT_TEST_COLLISION;
-            model->m_hitTestGroup = 0;
-            model->m_hitTestOwner = doodadDef;
-        }
+        model->AddToHitList(CM2Model::HIT_TEST_COLLISION, 0, doodadDef);
 
         doodadDef->queryTag = CMap::s_queryTag;
     }
