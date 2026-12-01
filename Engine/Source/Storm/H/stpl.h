@@ -94,8 +94,11 @@ class TSLinkedNode {
     T* RawNext();
 };
 
+// 12213 has no TSBaseArray (0.5.3 did): the array members live in TSFixedArray.
+// The Mac build makes MemFileName/MemLineNo virtual; the 3.3.5 Windows layout has
+// no vptr (m_alloc at +0), so they stay non-virtual here.
 template <class T>
-class TSBaseArray {
+class TSFixedArray {
     public:
     /* 0000 */ uint32_t m_alloc;
     /* 0004 */ uint32_t m_count;
@@ -112,11 +115,7 @@ class TSBaseArray {
     int32_t MemLineNo();
     T* Ptr();
     T* Top();
-};
 
-template <class T>
-class TSFixedArray : public TSBaseArray<T> {
-    public:
     TSFixedArray();
     TSFixedArray(const TSFixedArray<T>& source);
     ~TSFixedArray();
@@ -708,38 +707,38 @@ void TSSwap(T& a, T& b) {
 
 // INLINED
 template <class T>
-T& TSBaseArray<T>::operator[](uint32_t index) {
+T& TSFixedArray<T>::operator[](uint32_t index) {
     return this->m_data[index];
 }
 
 // INLINED
 template <class T>
-uint32_t TSBaseArray<T>::Count() const {
+uint32_t TSFixedArray<T>::Count() const {
     return this->m_count;
 }
 
 // INLINED
 template <class T>
-const char* TSBaseArray<T>::MemFileName() {
+const char* TSFixedArray<T>::MemFileName() {
     return typeid(T).raw_name();
 }
 
 // INLINED
 template <class T>
-int32_t TSBaseArray<T>::MemLineNo() {
+int32_t TSFixedArray<T>::MemLineNo() {
     return -2;
 }
 
 // INLINED
 template <class T>
-T* TSBaseArray<T>::Ptr() {
+T* TSFixedArray<T>::Ptr() {
     return this->m_data;
 }
 
 // VERIFY: af9b80d8 auto
 // OFFSET: 0x0077AC60
 template <class T>
-T* TSBaseArray<T>::Top() {
+T* TSFixedArray<T>::Top() {
     return this->m_count ? &this->m_data[this->m_count - 1] : nullptr;
 }
 
