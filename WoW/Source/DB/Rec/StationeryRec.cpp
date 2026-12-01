@@ -16,22 +16,17 @@ const char* StationeryRec::GetFilename() {
 // VERIFY: bae9ce31 manual
 // OFFSET: 0x008B9800
 bool StationeryRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t textureOffset;
+    uint32_t temptextureIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t itemIDRead = SFileReadFile(file, &this->m_itemID, sizeof(this->m_itemID), nullptr, nullptr, 0);
-    int32_t textureRead = SFileReadFile(file, &textureOffset, sizeof(textureOffset), nullptr, nullptr, 0);
-    int32_t flagsRead = SFileReadFile(file, &this->m_flags, sizeof(this->m_flags), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !itemIDRead
-        | !textureRead
-        | !flagsRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_itemID)
+        | !SFileReadTyped(file, &temptextureIndices[0])
+        | !SFileReadTyped(file, &this->m_flags)) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_texture = &stringBuffer[textureOffset];
+        this->m_texture = &stringBuffer[temptextureIndices[0]];
     } else {
         this->m_texture = "";
     }

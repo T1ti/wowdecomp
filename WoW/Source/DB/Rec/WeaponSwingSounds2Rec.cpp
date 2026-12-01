@@ -14,15 +14,10 @@ const char* WeaponSwingSounds2Rec::GetFilename() {
 }
 
 bool WeaponSwingSounds2Rec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t swingTypeRead = SFileReadFile(file, &this->m_swingType, sizeof(this->m_swingType), nullptr, nullptr, 0);
-    int32_t critRead = SFileReadFile(file, &this->m_crit, sizeof(this->m_crit), nullptr, nullptr, 0);
-    int32_t soundIDRead = SFileReadFile(file, &this->m_soundID, sizeof(this->m_soundID), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !swingTypeRead
-        | !critRead
-        | !soundIDRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_swingType)
+        | !SFileReadTyped(file, &this->m_crit)
+        | !SFileReadTyped(file, &this->m_soundID)) {
         return false;
     }
 

@@ -16,26 +16,20 @@ const char* SpellMissileMotionRec::GetFilename() {
 // VERIFY: 957e3870 auto
 // OFFSET: 0x008B8500
 bool SpellMissileMotionRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t nameOffset;
-    uint32_t scriptBodyOffset;
+    uint32_t tempnameIndices[1];
+    uint32_t tempscriptBodyIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t nameRead = SFileReadFile(file, &nameOffset, sizeof(nameOffset), nullptr, nullptr, 0);
-    int32_t scriptBodyRead = SFileReadFile(file, &scriptBodyOffset, sizeof(scriptBodyOffset), nullptr, nullptr, 0);
-    int32_t flagsRead = SFileReadFile(file, &this->m_flags, sizeof(this->m_flags), nullptr, nullptr, 0);
-    int32_t missileCountRead = SFileReadFile(file, &this->m_missileCount, sizeof(this->m_missileCount), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !nameRead
-        | !scriptBodyRead
-        | !flagsRead
-        | !missileCountRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &tempnameIndices[0])
+        | !SFileReadTyped(file, &tempscriptBodyIndices[0])
+        | !SFileReadTyped(file, &this->m_flags)
+        | !SFileReadTyped(file, &this->m_missileCount)) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_name = &stringBuffer[nameOffset];
-        this->m_scriptBody = &stringBuffer[scriptBodyOffset];
+        this->m_name = &stringBuffer[tempnameIndices[0]];
+        this->m_scriptBody = &stringBuffer[tempscriptBodyIndices[0]];
     } else {
         this->m_name = "";
         this->m_scriptBody = "";

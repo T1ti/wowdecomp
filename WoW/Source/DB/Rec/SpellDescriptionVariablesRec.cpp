@@ -14,18 +14,15 @@ const char* SpellDescriptionVariablesRec::GetFilename() {
 }
 
 bool SpellDescriptionVariablesRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t variablesOffset;
+    uint32_t tempvariablesIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t variablesRead = SFileReadFile(file, &variablesOffset, sizeof(variablesOffset), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !variablesRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &tempvariablesIndices[0])) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_variables = &stringBuffer[variablesOffset];
+        this->m_variables = &stringBuffer[tempvariablesIndices[0]];
     } else {
         this->m_variables = "";
     }

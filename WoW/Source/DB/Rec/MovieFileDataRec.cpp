@@ -14,11 +14,8 @@ const char* MovieFileDataRec::GetFilename() {
 }
 
 bool MovieFileDataRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t resolutionRead = SFileReadFile(file, &this->m_resolution, sizeof(this->m_resolution), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !resolutionRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_resolution)) {
         return false;
     }
 

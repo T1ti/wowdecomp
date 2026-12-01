@@ -14,20 +14,16 @@ const char* NamesProfanityRec::GetFilename() {
 }
 
 bool NamesProfanityRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t nameOffset;
+    uint32_t tempnameIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t nameRead = SFileReadFile(file, &nameOffset, sizeof(nameOffset), nullptr, nullptr, 0);
-    int32_t languageRead = SFileReadFile(file, &this->m_language, sizeof(this->m_language), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !nameRead
-        | !languageRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &tempnameIndices[0])
+        | !SFileReadTyped(file, &this->m_language)) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_name = &stringBuffer[nameOffset];
+        this->m_name = &stringBuffer[tempnameIndices[0]];
     } else {
         this->m_name = "";
     }

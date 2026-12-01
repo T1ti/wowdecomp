@@ -16,30 +16,21 @@ const char* AnimationDataRec::GetFilename() {
 // VERIFY: 2ead5348 manual
 // OFFSET: 0x008A93E0
 bool AnimationDataRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t nameOffset;
+    uint32_t tempnameIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t nameRead = SFileReadFile(file, &nameOffset, sizeof(nameOffset), nullptr, nullptr, 0);
-    int32_t weaponflagsRead = SFileReadFile(file, &this->m_weaponflags, sizeof(this->m_weaponflags), nullptr, nullptr, 0);
-    int32_t bodyflagsRead = SFileReadFile(file, &this->m_bodyflags, sizeof(this->m_bodyflags), nullptr, nullptr, 0);
-    int32_t flagsRead = SFileReadFile(file, &this->m_flags, sizeof(this->m_flags), nullptr, nullptr, 0);
-    int32_t fallbackRead = SFileReadFile(file, &this->m_fallback, sizeof(this->m_fallback), nullptr, nullptr, 0);
-    int32_t behaviorIDRead = SFileReadFile(file, &this->m_behaviorID, sizeof(this->m_behaviorID), nullptr, nullptr, 0);
-    int32_t behaviorTierRead = SFileReadFile(file, &this->m_behaviorTier, sizeof(this->m_behaviorTier), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !nameRead
-        | !weaponflagsRead
-        | !bodyflagsRead
-        | !flagsRead
-        | !fallbackRead
-        | !behaviorIDRead
-        | !behaviorTierRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &tempnameIndices[0])
+        | !SFileReadTyped(file, &this->m_weaponflags)
+        | !SFileReadTyped(file, &this->m_bodyflags)
+        | !SFileReadTyped(file, &this->m_flags)
+        | !SFileReadTyped(file, &this->m_fallback)
+        | !SFileReadTyped(file, &this->m_behaviorID)
+        | !SFileReadTyped(file, &this->m_behaviorTier)) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_name = &stringBuffer[nameOffset];
+        this->m_name = &stringBuffer[tempnameIndices[0]];
     } else {
         this->m_name = "";
     }

@@ -14,11 +14,8 @@ const char* SpellDifficultyRec::GetFilename() {
 }
 
 bool SpellDifficultyRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t difficultySpellIDRead = SFileReadFile(file, this->m_difficultySpellID, sizeof(this->m_difficultySpellID), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !difficultySpellIDRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_difficultySpellID)) {
         return false;
     }
 

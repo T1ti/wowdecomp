@@ -16,33 +16,19 @@ const char* SkillLineAbilityRec::GetFilename() {
 // VERIFY: f02255bf auto
 // OFFSET: 0x008B5D00
 bool SkillLineAbilityRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t skillLineRead = SFileReadFile(file, &this->m_skillLine, sizeof(this->m_skillLine), nullptr, nullptr, 0);
-    int32_t spellRead = SFileReadFile(file, &this->m_spell, sizeof(this->m_spell), nullptr, nullptr, 0);
-    int32_t raceMaskRead = SFileReadFile(file, &this->m_raceMask, sizeof(this->m_raceMask), nullptr, nullptr, 0);
-    int32_t classMaskRead = SFileReadFile(file, &this->m_classMask, sizeof(this->m_classMask), nullptr, nullptr, 0);
-    int32_t excludeRaceRead = SFileReadFile(file, &this->m_excludeRace, sizeof(this->m_excludeRace), nullptr, nullptr, 0);
-    int32_t excludeClassRead = SFileReadFile(file, &this->m_excludeClass, sizeof(this->m_excludeClass), nullptr, nullptr, 0);
-    int32_t minSkillLineRankRead = SFileReadFile(file, &this->m_minSkillLineRank, sizeof(this->m_minSkillLineRank), nullptr, nullptr, 0);
-    int32_t supercededBySpellRead = SFileReadFile(file, &this->m_supercededBySpell, sizeof(this->m_supercededBySpell), nullptr, nullptr, 0);
-    int32_t acquireMethodRead = SFileReadFile(file, &this->m_acquireMethod, sizeof(this->m_acquireMethod), nullptr, nullptr, 0);
-    int32_t trivialSkillLineRankHighRead = SFileReadFile(file, &this->m_trivialSkillLineRankHigh, sizeof(this->m_trivialSkillLineRankHigh), nullptr, nullptr, 0);
-    int32_t trivialSkillLineRankLowRead = SFileReadFile(file, &this->m_trivialSkillLineRankLow, sizeof(this->m_trivialSkillLineRankLow), nullptr, nullptr, 0);
-    int32_t characterPointsRead = SFileReadFile(file, this->m_characterPoints, sizeof(this->m_characterPoints), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !skillLineRead
-        | !spellRead
-        | !raceMaskRead
-        | !classMaskRead
-        | !excludeRaceRead
-        | !excludeClassRead
-        | !minSkillLineRankRead
-        | !supercededBySpellRead
-        | !acquireMethodRead
-        | !trivialSkillLineRankHighRead
-        | !trivialSkillLineRankLowRead
-        | !characterPointsRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_skillLine)
+        | !SFileReadTyped(file, &this->m_spell)
+        | !SFileReadTyped(file, &this->m_raceMask)
+        | !SFileReadTyped(file, &this->m_classMask)
+        | !SFileReadTyped(file, &this->m_excludeRace)
+        | !SFileReadTyped(file, &this->m_excludeClass)
+        | !SFileReadTyped(file, &this->m_minSkillLineRank)
+        | !SFileReadTyped(file, &this->m_supercededBySpell)
+        | !SFileReadTyped(file, &this->m_acquireMethod)
+        | !SFileReadTyped(file, &this->m_trivialSkillLineRankHigh)
+        | !SFileReadTyped(file, &this->m_trivialSkillLineRankLow)
+        | !SFileReadTyped(file, &this->m_characterPoints)) {
         return false;
     }
 

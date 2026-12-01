@@ -16,24 +16,19 @@ const char* LoadingScreensRec::GetFilename() {
 // VERIFY: d86dd03f manual
 // OFFSET: 0x008B2B20
 bool LoadingScreensRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t nameOffset;
-    uint32_t fileNameOffset;
+    uint32_t tempnameIndices[1];
+    uint32_t tempfileNameIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t nameRead = SFileReadFile(file, &nameOffset, sizeof(nameOffset), nullptr, nullptr, 0);
-    int32_t fileNameRead = SFileReadFile(file, &fileNameOffset, sizeof(fileNameOffset), nullptr, nullptr, 0);
-    int32_t hasWideScreenRead = SFileReadFile(file, &this->m_hasWideScreen, sizeof(this->m_hasWideScreen), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !nameRead
-        | !fileNameRead
-        | !hasWideScreenRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &tempnameIndices[0])
+        | !SFileReadTyped(file, &tempfileNameIndices[0])
+        | !SFileReadTyped(file, &this->m_hasWideScreen)) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_name = &stringBuffer[nameOffset];
-        this->m_fileName = &stringBuffer[fileNameOffset];
+        this->m_name = &stringBuffer[tempnameIndices[0]];
+        this->m_fileName = &stringBuffer[tempfileNameIndices[0]];
     } else {
         this->m_name = "";
         this->m_fileName = "";

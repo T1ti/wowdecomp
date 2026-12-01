@@ -16,20 +16,16 @@ const char* GameTablesRec::GetFilename() {
 // VERIFY: a7a21b5f auto
 // OFFSET: 0x008AFD30
 bool GameTablesRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t nameOffset;
+    uint32_t tempnameIndices[1];
 
-    int32_t nameRead = SFileReadFile(file, &nameOffset, sizeof(nameOffset), nullptr, nullptr, 0);
-    int32_t numRowsRead = SFileReadFile(file, &this->m_numRows, sizeof(this->m_numRows), nullptr, nullptr, 0);
-    int32_t numColumnsRead = SFileReadFile(file, &this->m_numColumns, sizeof(this->m_numColumns), nullptr, nullptr, 0);
-
-    if (!nameRead
-        | !numRowsRead
-        | !numColumnsRead) {
+    if (!SFileReadTyped(file, &tempnameIndices[0])
+        | !SFileReadTyped(file, &this->m_numRows)
+        | !SFileReadTyped(file, &this->m_numColumns)) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_name = &stringBuffer[nameOffset];
+        this->m_name = &stringBuffer[tempnameIndices[0]];
     } else {
         this->m_name = "";
     }

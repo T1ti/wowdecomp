@@ -16,22 +16,17 @@ const char* EmotesTextRec::GetFilename() {
 // VERIFY: 893cc732 manual
 // OFFSET: 0x008AEE00
 bool EmotesTextRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t nameOffset;
+    uint32_t tempnameIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t nameRead = SFileReadFile(file, &nameOffset, sizeof(nameOffset), nullptr, nullptr, 0);
-    int32_t emoteIDRead = SFileReadFile(file, &this->m_emoteID, sizeof(this->m_emoteID), nullptr, nullptr, 0);
-    int32_t emoteTextRead = SFileReadFile(file, this->m_emoteText, sizeof(this->m_emoteText), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !nameRead
-        | !emoteIDRead
-        | !emoteTextRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &tempnameIndices[0])
+        | !SFileReadTyped(file, &this->m_emoteID)
+        | !SFileReadTyped(file, &this->m_emoteText)) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_name = &stringBuffer[nameOffset];
+        this->m_name = &stringBuffer[tempnameIndices[0]];
     } else {
         this->m_name = "";
     }

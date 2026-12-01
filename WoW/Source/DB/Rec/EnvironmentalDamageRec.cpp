@@ -16,13 +16,9 @@ const char* EnvironmentalDamageRec::GetFilename() {
 // VERIFY: d43168b5 manual
 // OFFSET: 0x008B2AA0
 bool EnvironmentalDamageRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t enumIDRead = SFileReadFile(file, &this->m_enumID, sizeof(this->m_enumID), nullptr, nullptr, 0);
-    int32_t visualkitIDRead = SFileReadFile(file, &this->m_visualkitID, sizeof(this->m_visualkitID), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !enumIDRead
-        | !visualkitIDRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_enumID)
+        | !SFileReadTyped(file, &this->m_visualkitID)) {
         return false;
     }
 

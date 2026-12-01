@@ -14,17 +14,11 @@ const char* MaterialRec::GetFilename() {
 }
 
 bool MaterialRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t flagsRead = SFileReadFile(file, &this->m_flags, sizeof(this->m_flags), nullptr, nullptr, 0);
-    int32_t foleySoundIDRead = SFileReadFile(file, &this->m_foleySoundID, sizeof(this->m_foleySoundID), nullptr, nullptr, 0);
-    int32_t sheatheSoundIDRead = SFileReadFile(file, &this->m_sheatheSoundID, sizeof(this->m_sheatheSoundID), nullptr, nullptr, 0);
-    int32_t unsheatheSoundIDRead = SFileReadFile(file, &this->m_unsheatheSoundID, sizeof(this->m_unsheatheSoundID), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !flagsRead
-        | !foleySoundIDRead
-        | !sheatheSoundIDRead
-        | !unsheatheSoundIDRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_flags)
+        | !SFileReadTyped(file, &this->m_foleySoundID)
+        | !SFileReadTyped(file, &this->m_sheatheSoundID)
+        | !SFileReadTyped(file, &this->m_unsheatheSoundID)) {
         return false;
     }
 

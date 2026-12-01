@@ -14,15 +14,10 @@ const char* SpellRadiusRec::GetFilename() {
 }
 
 bool SpellRadiusRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t radiusRead = SFileReadFile(file, &this->m_radius, sizeof(this->m_radius), nullptr, nullptr, 0);
-    int32_t radiusPerLevelRead = SFileReadFile(file, &this->m_radiusPerLevel, sizeof(this->m_radiusPerLevel), nullptr, nullptr, 0);
-    int32_t radiusMaxRead = SFileReadFile(file, &this->m_radiusMax, sizeof(this->m_radiusMax), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !radiusRead
-        | !radiusPerLevelRead
-        | !radiusMaxRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_radius)
+        | !SFileReadTyped(file, &this->m_radiusPerLevel)
+        | !SFileReadTyped(file, &this->m_radiusMax)) {
         return false;
     }
 

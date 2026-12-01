@@ -14,23 +14,14 @@ const char* DungeonMapRec::GetFilename() {
 }
 
 bool DungeonMapRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t mapIDRead = SFileReadFile(file, &this->m_mapID, sizeof(this->m_mapID), nullptr, nullptr, 0);
-    int32_t floorIndexRead = SFileReadFile(file, &this->m_floorIndex, sizeof(this->m_floorIndex), nullptr, nullptr, 0);
-    int32_t minXRead = SFileReadFile(file, &this->m_boundsX.l, sizeof(this->m_boundsX.l), nullptr, nullptr, 0);
-    int32_t maxXRead = SFileReadFile(file, &this->m_boundsX.h, sizeof(this->m_boundsX.h), nullptr, nullptr, 0);
-    int32_t minYRead = SFileReadFile(file, &this->m_boundsY.l, sizeof(this->m_boundsY.l), nullptr, nullptr, 0);
-    int32_t maxYRead = SFileReadFile(file, &this->m_boundsY.h, sizeof(this->m_boundsY.h), nullptr, nullptr, 0);
-    int32_t parentWorldMapIDRead = SFileReadFile(file, &this->m_parentWorldMapID, sizeof(this->m_parentWorldMapID), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !mapIDRead
-        | !floorIndexRead
-        | !minXRead
-        | !maxXRead
-        | !minYRead
-        | !maxYRead
-        | !parentWorldMapIDRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_mapID)
+        | !SFileReadTyped(file, &this->m_floorIndex)
+        | !SFileReadTyped(file, &this->m_boundsX.l)
+        | !SFileReadTyped(file, &this->m_boundsX.h)
+        | !SFileReadTyped(file, &this->m_boundsY.l)
+        | !SFileReadTyped(file, &this->m_boundsY.h)
+        | !SFileReadTyped(file, &this->m_parentWorldMapID)) {
         return false;
     }
 

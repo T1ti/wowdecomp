@@ -16,11 +16,8 @@ const char* ItemGroupSoundsRec::GetFilename() {
 // VERIFY: 6a580fc0 auto
 // OFFSET: 0x008B48F0
 bool ItemGroupSoundsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t soundRead = SFileReadFile(file, this->m_sound, sizeof(this->m_sound), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !soundRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_sound)) {
         return false;
     }
 

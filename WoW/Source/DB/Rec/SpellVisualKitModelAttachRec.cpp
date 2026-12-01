@@ -14,27 +14,16 @@ const char* SpellVisualKitModelAttachRec::GetFilename() {
 }
 
 bool SpellVisualKitModelAttachRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t parentSpellVisualKitIDRead = SFileReadFile(file, &this->m_parentSpellVisualKitID, sizeof(this->m_parentSpellVisualKitID), nullptr, nullptr, 0);
-    int32_t spellVisualEffectNameIDRead = SFileReadFile(file, &this->m_spellVisualEffectNameID, sizeof(this->m_spellVisualEffectNameID), nullptr, nullptr, 0);
-    int32_t attachmentIDRead = SFileReadFile(file, &this->m_attachmentID, sizeof(this->m_attachmentID), nullptr, nullptr, 0);
-    int32_t offsetRead0 = SFileReadFile(file, &this->m_offset[0], sizeof(this->m_offset[0]), nullptr, nullptr, 0);
-    int32_t offsetRead1 = SFileReadFile(file, &this->m_offset[1], sizeof(this->m_offset[1]), nullptr, nullptr, 0);
-    int32_t offsetRead2 = SFileReadFile(file, &this->m_offset[2], sizeof(this->m_offset[2]), nullptr, nullptr, 0);
-    int32_t yawRead = SFileReadFile(file, &this->m_yaw, sizeof(this->m_yaw), nullptr, nullptr, 0);
-    int32_t pitchRead = SFileReadFile(file, &this->m_pitch, sizeof(this->m_pitch), nullptr, nullptr, 0);
-    int32_t rollRead = SFileReadFile(file, &this->m_roll, sizeof(this->m_roll), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !parentSpellVisualKitIDRead
-        | !spellVisualEffectNameIDRead
-        | !attachmentIDRead
-        | !offsetRead0
-        | !offsetRead1
-        | !offsetRead2
-        | !yawRead
-        | !pitchRead
-        | !rollRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_parentSpellVisualKitID)
+        | !SFileReadTyped(file, &this->m_spellVisualEffectNameID)
+        | !SFileReadTyped(file, &this->m_attachmentID)
+        | !SFileReadTyped(file, &this->m_offset[0])
+        | !SFileReadTyped(file, &this->m_offset[1])
+        | !SFileReadTyped(file, &this->m_offset[2])
+        | !SFileReadTyped(file, &this->m_yaw)
+        | !SFileReadTyped(file, &this->m_pitch)
+        | !SFileReadTyped(file, &this->m_roll)) {
         return false;
     }
 

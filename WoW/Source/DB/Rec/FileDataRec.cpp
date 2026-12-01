@@ -16,22 +16,18 @@ const char* FileDataRec::GetFilename() {
 // VERIFY: 96ff1384 auto
 // OFFSET: 0x008AF930
 bool FileDataRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t filenameOffset;
-    uint32_t filepathOffset;
+    uint32_t tempfilenameIndices[1];
+    uint32_t tempfilepathIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t filenameRead = SFileReadFile(file, &filenameOffset, sizeof(filenameOffset), nullptr, nullptr, 0);
-    int32_t filepathRead = SFileReadFile(file, &filepathOffset, sizeof(filepathOffset), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !filenameRead
-        | !filepathRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &tempfilenameIndices[0])
+        | !SFileReadTyped(file, &tempfilepathIndices[0])) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_filename = &stringBuffer[filenameOffset];
-        this->m_filepath = &stringBuffer[filepathOffset];
+        this->m_filename = &stringBuffer[tempfilenameIndices[0]];
+        this->m_filepath = &stringBuffer[tempfilepathIndices[0]];
     } else {
         this->m_filename = "";
         this->m_filepath = "";

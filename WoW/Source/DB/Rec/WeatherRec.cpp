@@ -16,26 +16,19 @@ const char* WeatherRec::GetFilename() {
 // VERIFY: fea22a4f manual
 // OFFSET: 0x008BB700
 bool WeatherRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t effectTextureOffset;
+    uint32_t tempeffectTextureIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t ambienceIDRead = SFileReadFile(file, &this->m_ambienceID, sizeof(this->m_ambienceID), nullptr, nullptr, 0);
-    int32_t effectTypeRead = SFileReadFile(file, &this->m_effectType, sizeof(this->m_effectType), nullptr, nullptr, 0);
-    int32_t transitionSkyBoxRead = SFileReadFile(file, &this->m_transitionSkyBox, sizeof(this->m_transitionSkyBox), nullptr, nullptr, 0);
-    int32_t effectColorRead = SFileReadFile(file, this->m_effectColor, sizeof(this->m_effectColor), nullptr, nullptr, 0);
-    int32_t effectTextureRead = SFileReadFile(file, &effectTextureOffset, sizeof(effectTextureOffset), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !ambienceIDRead
-        | !effectTypeRead
-        | !transitionSkyBoxRead
-        | !effectColorRead
-        | !effectTextureRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_ambienceID)
+        | !SFileReadTyped(file, &this->m_effectType)
+        | !SFileReadTyped(file, &this->m_transitionSkyBox)
+        | !SFileReadTyped(file, &this->m_effectColor)
+        | !SFileReadTyped(file, &tempeffectTextureIndices[0])) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_effectTexture = &stringBuffer[effectTextureOffset];
+        this->m_effectTexture = &stringBuffer[tempeffectTextureIndices[0]];
     } else {
         this->m_effectTexture = "";
     }

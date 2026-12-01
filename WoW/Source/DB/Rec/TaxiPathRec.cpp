@@ -14,15 +14,10 @@ const char* TaxiPathRec::GetFilename() {
 }
 
 bool TaxiPathRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t fromTaxiNodeRead = SFileReadFile(file, &this->m_fromTaxiNode, sizeof(this->m_fromTaxiNode), nullptr, nullptr, 0);
-    int32_t toTaxiNodeRead = SFileReadFile(file, &this->m_toTaxiNode, sizeof(this->m_toTaxiNode), nullptr, nullptr, 0);
-    int32_t costRead = SFileReadFile(file, &this->m_cost, sizeof(this->m_cost), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !fromTaxiNodeRead
-        | !toTaxiNodeRead
-        | !costRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_fromTaxiNode)
+        | !SFileReadTyped(file, &this->m_toTaxiNode)
+        | !SFileReadTyped(file, &this->m_cost)) {
         return false;
     }
 

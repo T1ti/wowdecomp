@@ -16,15 +16,10 @@ const char* ScalingStatDistributionRec::GetFilename() {
 // VERIFY: f0b8d343 manual
 // OFFSET: 0x008B5690
 bool ScalingStatDistributionRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t statIDRead = SFileReadFile(file, this->m_statID, sizeof(this->m_statID), nullptr, nullptr, 0);
-    int32_t bonusRead = SFileReadFile(file, this->m_bonus, sizeof(this->m_bonus), nullptr, nullptr, 0);
-    int32_t maxlevelRead = SFileReadFile(file, &this->m_maxlevel, sizeof(this->m_maxlevel), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !statIDRead
-        | !bonusRead
-        | !maxlevelRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_statID)
+        | !SFileReadTyped(file, &this->m_bonus)
+        | !SFileReadTyped(file, &this->m_maxlevel)) {
         return false;
     }
 

@@ -16,9 +16,7 @@ const char* TerrainTypeSoundsRec::GetFilename() {
 // VERIFY: 3523b9e7 auto
 // OFFSET: 0x008AFFD0
 bool TerrainTypeSoundsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-
-    if (!idRead) {
+    if (!SFileReadTyped(file, &this->m_id)) {
         return false;
     }
 

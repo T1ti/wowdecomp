@@ -14,11 +14,8 @@ const char* GMSurveyCurrentSurveyRec::GetFilename() {
 }
 
 bool GMSurveyCurrentSurveyRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t gmsurveyIDRead = SFileReadFile(file, &this->m_gmsurveyID, sizeof(this->m_gmsurveyID), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !gmsurveyIDRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_gmsurveyID)) {
         return false;
     }
 

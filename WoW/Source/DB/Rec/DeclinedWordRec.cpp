@@ -14,18 +14,15 @@ const char* DeclinedWordRec::GetFilename() {
 }
 
 bool DeclinedWordRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t wordOffset;
+    uint32_t tempwordIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t wordRead = SFileReadFile(file, &wordOffset, sizeof(wordOffset), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !wordRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &tempwordIndices[0])) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_word = &stringBuffer[wordOffset];
+        this->m_word = &stringBuffer[tempwordIndices[0]];
     } else {
         this->m_word = "";
     }

@@ -14,18 +14,15 @@ const char* VehicleUIIndicatorRec::GetFilename() {
 }
 
 bool VehicleUIIndicatorRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t backgroundTextureOffset;
+    uint32_t tempbackgroundTextureIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t backgroundTextureRead = SFileReadFile(file, &backgroundTextureOffset, sizeof(backgroundTextureOffset), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !backgroundTextureRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &tempbackgroundTextureIndices[0])) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_backgroundTexture = &stringBuffer[backgroundTextureOffset];
+        this->m_backgroundTexture = &stringBuffer[tempbackgroundTextureIndices[0]];
     } else {
         this->m_backgroundTexture = "";
     }

@@ -14,15 +14,10 @@ const char* GlyphPropertiesRec::GetFilename() {
 }
 
 bool GlyphPropertiesRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t spellIDRead = SFileReadFile(file, &this->m_spellID, sizeof(this->m_spellID), nullptr, nullptr, 0);
-    int32_t glyphSlotFlagsRead = SFileReadFile(file, &this->m_glyphSlotFlags, sizeof(this->m_glyphSlotFlags), nullptr, nullptr, 0);
-    int32_t spellIconIDRead = SFileReadFile(file, &this->m_spellIconID, sizeof(this->m_spellIconID), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !spellIDRead
-        | !glyphSlotFlagsRead
-        | !spellIconIDRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_spellID)
+        | !SFileReadTyped(file, &this->m_glyphSlotFlags)
+        | !SFileReadTyped(file, &this->m_spellIconID)) {
         return false;
     }
 

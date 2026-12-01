@@ -14,18 +14,15 @@ const char* ItemVisualEffectsRec::GetFilename() {
 }
 
 bool ItemVisualEffectsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t modelOffset;
+    uint32_t tempmodelIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t modelRead = SFileReadFile(file, &modelOffset, sizeof(modelOffset), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !modelRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &tempmodelIndices[0])) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_model = &stringBuffer[modelOffset];
+        this->m_model = &stringBuffer[tempmodelIndices[0]];
     } else {
         this->m_model = "";
     }

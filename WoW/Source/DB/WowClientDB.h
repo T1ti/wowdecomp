@@ -63,6 +63,8 @@ class WowClientDB_Base {
 
 // T is a generated record class (<Name>Rec.h): GetFilename, GetNumColumns, GetRowSize, NeedIDAssigned, GetID,
 // SetID and Read. Names from the 0.9.1 Mac symbols; tables without an ID column use m_generatedID.
+// Read checks every column with '|' rather than '||', so all columns are read even after a failure; it relies on
+// MSVC evaluating the operands left to right to keep the file order.
 template <class T>
 class IDatabase {
     public:

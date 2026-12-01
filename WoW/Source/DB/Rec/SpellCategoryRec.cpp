@@ -14,11 +14,8 @@ const char* SpellCategoryRec::GetFilename() {
 }
 
 bool SpellCategoryRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t flagsRead = SFileReadFile(file, &this->m_flags, sizeof(this->m_flags), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !flagsRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_flags)) {
         return false;
     }
 

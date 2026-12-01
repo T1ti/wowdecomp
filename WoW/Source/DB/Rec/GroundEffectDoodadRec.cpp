@@ -14,20 +14,16 @@ const char* GroundEffectDoodadRec::GetFilename() {
 }
 
 bool GroundEffectDoodadRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t doodadpathOffset;
+    uint32_t tempdoodadpathIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t doodadpathRead = SFileReadFile(file, &doodadpathOffset, sizeof(doodadpathOffset), nullptr, nullptr, 0);
-    int32_t flagsRead = SFileReadFile(file, &this->m_flags, sizeof(this->m_flags), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !doodadpathRead
-        | !flagsRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &tempdoodadpathIndices[0])
+        | !SFileReadTyped(file, &this->m_flags)) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_doodadpath = &stringBuffer[doodadpathOffset];
+        this->m_doodadpath = &stringBuffer[tempdoodadpathIndices[0]];
     } else {
         this->m_doodadpath = "";
     }

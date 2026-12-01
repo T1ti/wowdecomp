@@ -14,15 +14,10 @@ const char* CurrencyTypesRec::GetFilename() {
 }
 
 bool CurrencyTypesRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t itemIDRead = SFileReadFile(file, &this->m_itemID, sizeof(this->m_itemID), nullptr, nullptr, 0);
-    int32_t categoryIDRead = SFileReadFile(file, &this->m_categoryID, sizeof(this->m_categoryID), nullptr, nullptr, 0);
-    int32_t bitIndexRead = SFileReadFile(file, &this->m_bitIndex, sizeof(this->m_bitIndex), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !itemIDRead
-        | !categoryIDRead
-        | !bitIndexRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_itemID)
+        | !SFileReadTyped(file, &this->m_categoryID)
+        | !SFileReadTyped(file, &this->m_bitIndex)) {
         return false;
     }
 

@@ -14,19 +14,12 @@ const char* SummonPropertiesRec::GetFilename() {
 }
 
 bool SummonPropertiesRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t controlRead = SFileReadFile(file, &this->m_control, sizeof(this->m_control), nullptr, nullptr, 0);
-    int32_t factionRead = SFileReadFile(file, &this->m_faction, sizeof(this->m_faction), nullptr, nullptr, 0);
-    int32_t titleRead = SFileReadFile(file, &this->m_title, sizeof(this->m_title), nullptr, nullptr, 0);
-    int32_t slotRead = SFileReadFile(file, &this->m_slot, sizeof(this->m_slot), nullptr, nullptr, 0);
-    int32_t flagsRead = SFileReadFile(file, &this->m_flags, sizeof(this->m_flags), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !controlRead
-        | !factionRead
-        | !titleRead
-        | !slotRead
-        | !flagsRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_control)
+        | !SFileReadTyped(file, &this->m_faction)
+        | !SFileReadTyped(file, &this->m_title)
+        | !SFileReadTyped(file, &this->m_slot)
+        | !SFileReadTyped(file, &this->m_flags)) {
         return false;
     }
 

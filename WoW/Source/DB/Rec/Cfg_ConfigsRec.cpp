@@ -16,15 +16,10 @@ const char* Cfg_ConfigsRec::GetFilename() {
 // VERIFY: ddfb4f4a manual
 // OFFSET: 0x008B72B0
 bool Cfg_ConfigsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t realmTypeRead = SFileReadFile(file, &this->m_realmType, sizeof(this->m_realmType), nullptr, nullptr, 0);
-    int32_t playerKillingAllowedRead = SFileReadFile(file, &this->m_playerKillingAllowed, sizeof(this->m_playerKillingAllowed), nullptr, nullptr, 0);
-    int32_t roleplayingRead = SFileReadFile(file, &this->m_roleplaying, sizeof(this->m_roleplaying), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !realmTypeRead
-        | !playerKillingAllowedRead
-        | !roleplayingRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_realmType)
+        | !SFileReadTyped(file, &this->m_playerKillingAllowed)
+        | !SFileReadTyped(file, &this->m_roleplaying)) {
         return false;
     }
 

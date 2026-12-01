@@ -14,9 +14,7 @@ const char* gtNPCManaCostScalerRec::GetFilename() {
 }
 
 bool gtNPCManaCostScalerRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t dataRead = SFileReadFile(file, &this->m_data, sizeof(this->m_data), nullptr, nullptr, 0);
-
-    if (!dataRead) {
+    if (!SFileReadTyped(file, &this->m_data)) {
         return false;
     }
 

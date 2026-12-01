@@ -14,20 +14,16 @@ const char* MovieRec::GetFilename() {
 }
 
 bool MovieRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t filenameOffset;
+    uint32_t tempfilenameIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t filenameRead = SFileReadFile(file, &filenameOffset, sizeof(filenameOffset), nullptr, nullptr, 0);
-    int32_t volumeRead = SFileReadFile(file, &this->m_volume, sizeof(this->m_volume), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !filenameRead
-        | !volumeRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &tempfilenameIndices[0])
+        | !SFileReadTyped(file, &this->m_volume)) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_filename = &stringBuffer[filenameOffset];
+        this->m_filename = &stringBuffer[tempfilenameIndices[0]];
     } else {
         this->m_filename = "";
     }

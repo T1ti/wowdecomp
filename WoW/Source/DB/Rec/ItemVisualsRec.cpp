@@ -16,11 +16,8 @@ const char* ItemVisualsRec::GetFilename() {
 // VERIFY: 8e950615 auto
 // OFFSET: 0x008B1950
 bool ItemVisualsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t slotRead = SFileReadFile(file, this->m_slot, sizeof(this->m_slot), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !slotRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_slot)) {
         return false;
     }
 

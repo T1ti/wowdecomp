@@ -14,11 +14,8 @@ const char* QuestXPRec::GetFilename() {
 }
 
 bool QuestXPRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t difficultyRead = SFileReadFile(file, this->m_difficulty, sizeof(this->m_difficulty), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !difficultyRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_difficulty)) {
         return false;
     }
 

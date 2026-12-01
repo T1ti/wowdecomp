@@ -14,11 +14,8 @@ const char* CreatureMovementInfoRec::GetFilename() {
 }
 
 bool CreatureMovementInfoRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t smoothFacingChaseRateRead = SFileReadFile(file, &this->m_smoothFacingChaseRate, sizeof(this->m_smoothFacingChaseRate), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !smoothFacingChaseRateRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_smoothFacingChaseRate)) {
         return false;
     }
 

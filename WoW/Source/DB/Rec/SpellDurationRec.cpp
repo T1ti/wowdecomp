@@ -14,15 +14,10 @@ const char* SpellDurationRec::GetFilename() {
 }
 
 bool SpellDurationRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t durationRead = SFileReadFile(file, &this->m_duration, sizeof(this->m_duration), nullptr, nullptr, 0);
-    int32_t durationPerLevelRead = SFileReadFile(file, &this->m_durationPerLevel, sizeof(this->m_durationPerLevel), nullptr, nullptr, 0);
-    int32_t maxDurationRead = SFileReadFile(file, &this->m_maxDuration, sizeof(this->m_maxDuration), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !durationRead
-        | !durationPerLevelRead
-        | !maxDurationRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_duration)
+        | !SFileReadTyped(file, &this->m_durationPerLevel)
+        | !SFileReadTyped(file, &this->m_maxDuration)) {
         return false;
     }
 

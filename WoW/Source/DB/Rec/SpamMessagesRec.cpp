@@ -14,18 +14,15 @@ const char* SpamMessagesRec::GetFilename() {
 }
 
 bool SpamMessagesRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t textOffset;
+    uint32_t temptextIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t textRead = SFileReadFile(file, &textOffset, sizeof(textOffset), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !textRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &temptextIndices[0])) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_text = &stringBuffer[textOffset];
+        this->m_text = &stringBuffer[temptextIndices[0]];
     } else {
         this->m_text = "";
     }

@@ -16,22 +16,18 @@ const char* PaperDollItemFrameRec::GetFilename() {
 // VERIFY: 64d49e0c auto
 // OFFSET: 0x008B4CC0
 bool PaperDollItemFrameRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t itemButtonNameOffset;
-    uint32_t slotIconOffset;
+    uint32_t tempitemButtonNameIndices[1];
+    uint32_t tempslotIconIndices[1];
 
-    int32_t itemButtonNameRead = SFileReadFile(file, &itemButtonNameOffset, sizeof(itemButtonNameOffset), nullptr, nullptr, 0);
-    int32_t slotIconRead = SFileReadFile(file, &slotIconOffset, sizeof(slotIconOffset), nullptr, nullptr, 0);
-    int32_t slotNumberRead = SFileReadFile(file, &this->m_slotNumber, sizeof(this->m_slotNumber), nullptr, nullptr, 0);
-
-    if (!itemButtonNameRead
-        | !slotIconRead
-        | !slotNumberRead) {
+    if (!SFileReadTyped(file, &tempitemButtonNameIndices[0])
+        | !SFileReadTyped(file, &tempslotIconIndices[0])
+        | !SFileReadTyped(file, &this->m_slotNumber)) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_itemButtonName = &stringBuffer[itemButtonNameOffset];
-        this->m_slotIcon = &stringBuffer[slotIconOffset];
+        this->m_itemButtonName = &stringBuffer[tempitemButtonNameIndices[0]];
+        this->m_slotIcon = &stringBuffer[tempslotIconIndices[0]];
     } else {
         this->m_itemButtonName = "";
         this->m_slotIcon = "";

@@ -16,26 +16,19 @@ const char* TerrainTypeRec::GetFilename() {
 // VERIFY: c0318443 manual
 // OFFSET: 0x008BA1B0
 bool TerrainTypeRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t terrainDescOffset;
+    uint32_t tempterrainDescIndices[1];
 
-    int32_t terrainIDRead = SFileReadFile(file, &this->m_terrainID, sizeof(this->m_terrainID), nullptr, nullptr, 0);
-    int32_t terrainDescRead = SFileReadFile(file, &terrainDescOffset, sizeof(terrainDescOffset), nullptr, nullptr, 0);
-    int32_t footstepSprayRunRead = SFileReadFile(file, &this->m_footstepSprayRun, sizeof(this->m_footstepSprayRun), nullptr, nullptr, 0);
-    int32_t footstepSprayWalkRead = SFileReadFile(file, &this->m_footstepSprayWalk, sizeof(this->m_footstepSprayWalk), nullptr, nullptr, 0);
-    int32_t soundIDRead = SFileReadFile(file, &this->m_soundID, sizeof(this->m_soundID), nullptr, nullptr, 0);
-    int32_t flagsRead = SFileReadFile(file, &this->m_flags, sizeof(this->m_flags), nullptr, nullptr, 0);
-
-    if (!terrainIDRead
-        | !terrainDescRead
-        | !footstepSprayRunRead
-        | !footstepSprayWalkRead
-        | !soundIDRead
-        | !flagsRead) {
+    if (!SFileReadTyped(file, &this->m_terrainID)
+        | !SFileReadTyped(file, &tempterrainDescIndices[0])
+        | !SFileReadTyped(file, &this->m_footstepSprayRun)
+        | !SFileReadTyped(file, &this->m_footstepSprayWalk)
+        | !SFileReadTyped(file, &this->m_soundID)
+        | !SFileReadTyped(file, &this->m_flags)) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_terrainDesc = &stringBuffer[terrainDescOffset];
+        this->m_terrainDesc = &stringBuffer[tempterrainDescIndices[0]];
     } else {
         this->m_terrainDesc = "";
     }

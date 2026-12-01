@@ -14,13 +14,9 @@ const char* LiquidMaterialRec::GetFilename() {
 }
 
 bool LiquidMaterialRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t lvfRead = SFileReadFile(file, &this->m_lvf, sizeof(this->m_lvf), nullptr, nullptr, 0);
-    int32_t flagsRead = SFileReadFile(file, &this->m_flags, sizeof(this->m_flags), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !lvfRead
-        | !flagsRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_lvf)
+        | !SFileReadTyped(file, &this->m_flags)) {
         return false;
     }
 

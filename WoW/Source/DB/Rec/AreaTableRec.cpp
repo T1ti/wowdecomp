@@ -20,8 +20,6 @@ bool AreaTableRec::Read(SFileImpl* file, const char* stringBuffer) {
     uint32_t tempAreaName_langIndices[16];
     uint32_t tempAreaName_flag;
 
-    // Generated code: every column is read even after a failure ('|', not '||'), relying on MSVC's
-    // left-to-right evaluation to keep the file order.
     if (!SFileReadTyped(file, &this->m_ID)
         | !SFileReadTyped(file, &this->m_ContinentID)
         | !SFileReadTyped(file, &this->m_parentAreaID)

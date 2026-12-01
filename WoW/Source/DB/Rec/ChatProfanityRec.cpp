@@ -16,20 +16,16 @@ const char* ChatProfanityRec::GetFilename() {
 // VERIFY: d01fb327 auto
 // OFFSET: 0x008BCB60
 bool ChatProfanityRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t textOffset;
+    uint32_t temptextIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t textRead = SFileReadFile(file, &textOffset, sizeof(textOffset), nullptr, nullptr, 0);
-    int32_t languageRead = SFileReadFile(file, &this->m_language, sizeof(this->m_language), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !textRead
-        | !languageRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &temptextIndices[0])
+        | !SFileReadTyped(file, &this->m_language)) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_text = &stringBuffer[textOffset];
+        this->m_text = &stringBuffer[temptextIndices[0]];
     } else {
         this->m_text = "";
     }

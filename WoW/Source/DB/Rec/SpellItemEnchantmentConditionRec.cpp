@@ -16,21 +16,13 @@ const char* SpellItemEnchantmentConditionRec::GetFilename() {
 // VERIFY: 24cb0b75 manual
 // OFFSET: 0x008B8200
 bool SpellItemEnchantmentConditionRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t ltOperandTypeRead = SFileReadFile(file, this->m_ltOperandType, sizeof(this->m_ltOperandType), nullptr, nullptr, 0);
-    int32_t ltOperandRead = SFileReadFile(file, this->m_ltOperand, sizeof(this->m_ltOperand), nullptr, nullptr, 0);
-    int32_t operatorRead = SFileReadFile(file, this->m_operator, sizeof(this->m_operator), nullptr, nullptr, 0);
-    int32_t rtOperandTypeRead = SFileReadFile(file, this->m_rtOperandType, sizeof(this->m_rtOperandType), nullptr, nullptr, 0);
-    int32_t rtOperandRead = SFileReadFile(file, this->m_rtOperand, sizeof(this->m_rtOperand), nullptr, nullptr, 0);
-    int32_t logicRead = SFileReadFile(file, this->m_logic, sizeof(this->m_logic), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !ltOperandTypeRead
-        | !ltOperandRead
-        | !operatorRead
-        | !rtOperandTypeRead
-        | !rtOperandRead
-        | !logicRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_ltOperandType)
+        | !SFileReadTyped(file, &this->m_ltOperand)
+        | !SFileReadTyped(file, &this->m_operator)
+        | !SFileReadTyped(file, &this->m_rtOperandType)
+        | !SFileReadTyped(file, &this->m_rtOperand)
+        | !SFileReadTyped(file, &this->m_logic)) {
         return false;
     }
 

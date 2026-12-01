@@ -14,11 +14,8 @@ const char* StableSlotPricesRec::GetFilename() {
 }
 
 bool StableSlotPricesRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t costRead = SFileReadFile(file, &this->m_cost, sizeof(this->m_cost), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !costRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_cost)) {
         return false;
     }
 

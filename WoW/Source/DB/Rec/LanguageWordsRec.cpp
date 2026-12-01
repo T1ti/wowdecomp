@@ -16,20 +16,16 @@ const char* LanguageWordsRec::GetFilename() {
 // VERIFY: 676b08f4 auto
 // OFFSET: 0x008B19B0
 bool LanguageWordsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t wordOffset;
+    uint32_t tempwordIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t languageIDRead = SFileReadFile(file, &this->m_languageID, sizeof(this->m_languageID), nullptr, nullptr, 0);
-    int32_t wordRead = SFileReadFile(file, &wordOffset, sizeof(wordOffset), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !languageIDRead
-        | !wordRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_languageID)
+        | !SFileReadTyped(file, &tempwordIndices[0])) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_word = &stringBuffer[wordOffset];
+        this->m_word = &stringBuffer[tempwordIndices[0]];
     } else {
         this->m_word = "";
     }

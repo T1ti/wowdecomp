@@ -16,36 +16,24 @@ const char* CreatureDisplayInfoExtraRec::GetFilename() {
 // VERIFY: f714f2d2 auto
 // OFFSET: 0x008AD020
 bool CreatureDisplayInfoExtraRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t bakeNameOffset;
+    uint32_t tempbakeNameIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t displayRaceIDRead = SFileReadFile(file, &this->m_displayRaceID, sizeof(this->m_displayRaceID), nullptr, nullptr, 0);
-    int32_t displaySexIDRead = SFileReadFile(file, &this->m_displaySexID, sizeof(this->m_displaySexID), nullptr, nullptr, 0);
-    int32_t skinIDRead = SFileReadFile(file, &this->m_skinID, sizeof(this->m_skinID), nullptr, nullptr, 0);
-    int32_t faceIDRead = SFileReadFile(file, &this->m_faceID, sizeof(this->m_faceID), nullptr, nullptr, 0);
-    int32_t hairStyleIDRead = SFileReadFile(file, &this->m_hairStyleID, sizeof(this->m_hairStyleID), nullptr, nullptr, 0);
-    int32_t hairColorIDRead = SFileReadFile(file, &this->m_hairColorID, sizeof(this->m_hairColorID), nullptr, nullptr, 0);
-    int32_t facialHairIDRead = SFileReadFile(file, &this->m_facialHairID, sizeof(this->m_facialHairID), nullptr, nullptr, 0);
-    int32_t npcitemDisplayRead = SFileReadFile(file, this->m_npcitemDisplay, sizeof(this->m_npcitemDisplay), nullptr, nullptr, 0);
-    int32_t flagsRead = SFileReadFile(file, &this->m_flags, sizeof(this->m_flags), nullptr, nullptr, 0);
-    int32_t bakeNameRead = SFileReadFile(file, &bakeNameOffset, sizeof(bakeNameOffset), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !displayRaceIDRead
-        | !displaySexIDRead
-        | !skinIDRead
-        | !faceIDRead
-        | !hairStyleIDRead
-        | !hairColorIDRead
-        | !facialHairIDRead
-        | !npcitemDisplayRead
-        | !flagsRead
-        | !bakeNameRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_displayRaceID)
+        | !SFileReadTyped(file, &this->m_displaySexID)
+        | !SFileReadTyped(file, &this->m_skinID)
+        | !SFileReadTyped(file, &this->m_faceID)
+        | !SFileReadTyped(file, &this->m_hairStyleID)
+        | !SFileReadTyped(file, &this->m_hairColorID)
+        | !SFileReadTyped(file, &this->m_facialHairID)
+        | !SFileReadTyped(file, &this->m_npcitemDisplay)
+        | !SFileReadTyped(file, &this->m_flags)
+        | !SFileReadTyped(file, &tempbakeNameIndices[0])) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_bakeName = &stringBuffer[bakeNameOffset];
+        this->m_bakeName = &stringBuffer[tempbakeNameIndices[0]];
     } else {
         this->m_bakeName = "";
     }

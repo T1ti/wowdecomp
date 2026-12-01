@@ -16,17 +16,11 @@ const char* WeaponImpactSoundsRec::GetFilename() {
 // VERIFY: c4a4da4c manual
 // OFFSET: 0x008BB630
 bool WeaponImpactSoundsRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t weaponSubClassIDRead = SFileReadFile(file, &this->m_WeaponSubClassID, sizeof(this->m_WeaponSubClassID), nullptr, nullptr, 0);
-    int32_t parrySoundTypeRead = SFileReadFile(file, &this->m_ParrySoundType, sizeof(this->m_ParrySoundType), nullptr, nullptr, 0);
-    int32_t impactSoundIDRead = SFileReadFile(file, this->m_impactSoundID, sizeof(this->m_impactSoundID), nullptr, nullptr, 0);
-    int32_t critImpactSoundIDRead = SFileReadFile(file, this->m_critImpactSoundID, sizeof(this->m_critImpactSoundID), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !weaponSubClassIDRead
-        | !parrySoundTypeRead
-        | !impactSoundIDRead
-        | !critImpactSoundIDRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_WeaponSubClassID)
+        | !SFileReadTyped(file, &this->m_ParrySoundType)
+        | !SFileReadTyped(file, &this->m_impactSoundID)
+        | !SFileReadTyped(file, &this->m_critImpactSoundID)) {
         return false;
     }
 

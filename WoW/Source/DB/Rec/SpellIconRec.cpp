@@ -14,18 +14,15 @@ const char* SpellIconRec::GetFilename() {
 }
 
 bool SpellIconRec::Read(SFileImpl* file, const char* stringBuffer) {
-    uint32_t textureFilenameOffset;
+    uint32_t temptextureFilenameIndices[1];
 
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t textureFilenameRead = SFileReadFile(file, &textureFilenameOffset, sizeof(textureFilenameOffset), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !textureFilenameRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &temptextureFilenameIndices[0])) {
         return false;
     }
 
     if (stringBuffer) {
-        this->m_textureFilename = &stringBuffer[textureFilenameOffset];
+        this->m_textureFilename = &stringBuffer[temptextureFilenameIndices[0]];
     } else {
         this->m_textureFilename = "";
     }

@@ -14,23 +14,14 @@ const char* SkillRaceClassInfoRec::GetFilename() {
 }
 
 bool SkillRaceClassInfoRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t skillIDRead = SFileReadFile(file, &this->m_skillID, sizeof(this->m_skillID), nullptr, nullptr, 0);
-    int32_t raceMaskRead = SFileReadFile(file, &this->m_raceMask, sizeof(this->m_raceMask), nullptr, nullptr, 0);
-    int32_t classMaskRead = SFileReadFile(file, &this->m_classMask, sizeof(this->m_classMask), nullptr, nullptr, 0);
-    int32_t flagsRead = SFileReadFile(file, &this->m_flags, sizeof(this->m_flags), nullptr, nullptr, 0);
-    int32_t minLevelRead = SFileReadFile(file, &this->m_minLevel, sizeof(this->m_minLevel), nullptr, nullptr, 0);
-    int32_t skillTierIDRead = SFileReadFile(file, &this->m_skillTierID, sizeof(this->m_skillTierID), nullptr, nullptr, 0);
-    int32_t skillCostIndexRead = SFileReadFile(file, &this->m_skillCostIndex, sizeof(this->m_skillCostIndex), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !skillIDRead
-        | !raceMaskRead
-        | !classMaskRead
-        | !flagsRead
-        | !minLevelRead
-        | !skillTierIDRead
-        | !skillCostIndexRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_skillID)
+        | !SFileReadTyped(file, &this->m_raceMask)
+        | !SFileReadTyped(file, &this->m_classMask)
+        | !SFileReadTyped(file, &this->m_flags)
+        | !SFileReadTyped(file, &this->m_minLevel)
+        | !SFileReadTyped(file, &this->m_skillTierID)
+        | !SFileReadTyped(file, &this->m_skillCostIndex)) {
         return false;
     }
 

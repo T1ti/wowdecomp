@@ -16,11 +16,8 @@ const char* SoundAmbienceRec::GetFilename() {
 // VERIFY: c0acb3df auto
 // OFFSET: 0x008B67D0
 bool SoundAmbienceRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t ambienceIDRead = SFileReadFile(file, this->m_ambienceID, sizeof(this->m_ambienceID), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !ambienceIDRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_ambienceID)) {
         return false;
     }
 

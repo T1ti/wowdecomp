@@ -14,13 +14,9 @@ const char* GlyphSlotRec::GetFilename() {
 }
 
 bool GlyphSlotRec::Read(SFileImpl* file, const char* stringBuffer) {
-    int32_t idRead = SFileReadFile(file, &this->m_id, sizeof(this->m_id), nullptr, nullptr, 0);
-    int32_t typeRead = SFileReadFile(file, &this->m_type, sizeof(this->m_type), nullptr, nullptr, 0);
-    int32_t tooltipRead = SFileReadFile(file, &this->m_tooltip, sizeof(this->m_tooltip), nullptr, nullptr, 0);
-
-    if (!idRead
-        | !typeRead
-        | !tooltipRead) {
+    if (!SFileReadTyped(file, &this->m_id)
+        | !SFileReadTyped(file, &this->m_type)
+        | !SFileReadTyped(file, &this->m_tooltip)) {
         return false;
     }
 
