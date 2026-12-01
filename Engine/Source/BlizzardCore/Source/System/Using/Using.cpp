@@ -164,13 +164,13 @@ void Blizzard::Using::DependsOn(const char* me, const char* dependsOn) {
 }
 
 // INLINED
-Blizzard::Using::GlobalUse::GlobalUse() {
+Blizzard::Using::GlobalObject::GlobalObject() {
     this->m_name = "Blizzard::Using::GlobalUse";
     Blizzard::Using::StartUsing("Blizzard::Using::GlobalUse");
 }
 
 // INLINED
-Blizzard::Using::GlobalUse::~GlobalUse() {
+Blizzard::Using::GlobalObject::~GlobalObject() {
     Blizzard::Using::StopUsing(this->m_name);
 }
 

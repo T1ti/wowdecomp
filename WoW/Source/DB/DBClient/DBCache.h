@@ -33,8 +33,15 @@ struct DBCACHECALLBACK : public TSLinkedNode<DBCACHECALLBACK> {
     /* 0018 */ void* m_param;
 };
 
+// 12213 RTTI: DBCache<T, K, H> : Blizzard::Using::GlobalObject (+4), DBCache_Base (+0,
+// the polymorphic base; its vtable has the one InvalidateIntKey slot).
+class DBCache_Base {
+    public:
+    virtual void InvalidateIntKey(int32_t key) = 0;
+};
+
 template <class T, class TKey, class THashKey>
-class DBCache : public Blizzard::Using::GlobalUse {
+class DBCache : public Blizzard::Using::GlobalObject, public DBCache_Base {
     private:
     struct DBCACHEHASH : public TSHashObject<DBCACHEHASH, THashKey> {
         T m_record;
@@ -71,7 +78,7 @@ class DBCache : public Blizzard::Using::GlobalUse {
     /* 0060 */ TSHashTable<REVERSEENTRY, HASHKEY_CONSTUTF8I> m_reverse;
 
     public:
-    virtual void InvalidateIntKey(int32_t key);
+    void InvalidateIntKey(int32_t key) override;
 
     DBCache(uint32_t signature, const char* fileName, uint32_t queryOpcode, uint32_t multipleQueryOpcode, bool sendRequester, bool enabled, uint32_t queriesPerMinute);
     ~DBCache();

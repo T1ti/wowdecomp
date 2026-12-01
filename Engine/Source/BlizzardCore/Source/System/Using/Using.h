@@ -60,12 +60,13 @@ void ShutdownUnused();
 namespace Blizzard {
 namespace Using {
 
-class GlobalUse {
+// 12213 RTTI name; "Blizzard::Using::GlobalUse" is only the Using name it registers.
+class GlobalObject {
     public:
     /* 0000 */ const char* m_name;
 
-    GlobalUse();
-    ~GlobalUse();
+    GlobalObject();
+    ~GlobalObject();
 };
 
 class Use {
