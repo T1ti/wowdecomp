@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include "Engine/Source/Base/ObjectAlloc.h"
 #include "Engine/Source/Storm/H/stpl.h"
 #include "WoW/Source/WorldClient/CMapBaseObjLink.h"
 #include "WoW/Source/WorldClient/Types.h"
@@ -10,7 +11,8 @@
 class CM2Lighting;
 class CMapBaseObj;
 
-class CMapBaseObj {
+// 12213 RTTI: CMapBaseObj : TObjectAllocMemHandle (+4, after the vfptr).
+class CMapBaseObj : public TObjectAllocMemHandle {
     public:
     enum : uint16_t {
         Type_BaseObj = 1,
@@ -26,7 +28,6 @@ class CMapBaseObj {
 
     // Caller-created entities survive map unload; StaticEntityEx is a combined factory tag.
     // Historical Type_Area = 0x2 is not set by the current area factory.
-    /* 0004 */ int32_t objectIndex;
     private:
     friend class CMap;
     /* 0008 */ uint16_t type;

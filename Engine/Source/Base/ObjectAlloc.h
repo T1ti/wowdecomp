@@ -9,4 +9,10 @@ uint32_t ObjectAllocAddHeap(uint32_t objectSize, uint32_t objectsPerBlock, const
 void ObjectFree(uint32_t heapId, uint32_t memHandle);
 void* ObjectPtr(uint32_t heapId, uint32_t memHandle);
 
+// Name and member from 12213 RTTI and the 0.5.3 PDB: the ObjectAlloc handle a
+// heap-allocated object keeps for ObjectFree.
+struct TObjectAllocMemHandle {
+    uint32_t memHandle;
+};
+
 #endif

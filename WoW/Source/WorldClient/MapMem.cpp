@@ -115,7 +115,7 @@ void CMap::FreeArea(CMapArea* area) {
 
     area->lameAssLink.Unlink();
     area->~CMapArea();
-    ObjectFree(*CMap::areaHeap, area->objectIndex);
+    ObjectFree(*CMap::areaHeap, area->memHandle);
 }
 
 // VERIFY: 53440967 manual
@@ -125,7 +125,7 @@ void CMap::FreeAreaMed(CMapAreaMed* areaMed) {
 
     areaMed->lameAssLink.Unlink();
     areaMed->~CMapAreaMed();
-    ObjectFree(*CMap::areaMedHeap, areaMed->objectIndex);
+    ObjectFree(*CMap::areaMedHeap, areaMed->memHandle);
 }
 
 // VERIFY: 27b1c9a8 manual
@@ -142,7 +142,7 @@ void CMap::FreeChunk(CMapChunk* chunk) {
 
     chunk->lameAssLink.Unlink();
     chunk->~CMapChunk();
-    ObjectFree(*CMap::chunkHeap, chunk->objectIndex);
+    ObjectFree(*CMap::chunkHeap, chunk->memHandle);
 }
 
 // VERIFY: d1b91d2a auto
@@ -156,7 +156,7 @@ CMapDoodadDef* CMap::AllocDoodadDef() {
     }
 
     CMapDoodadDef* doodadDef = new (object) CMapDoodadDef();
-    doodadDef->objectIndex = memHandle;
+    doodadDef->memHandle = memHandle;
 
     return doodadDef;
 }
@@ -174,7 +174,7 @@ void CMap::FreeDoodadDef(CMapDoodadDef* doodadDef) {
     CMap::doodadDefHash.Unlink(doodadDef);
     uint32_t* heap = CMap::doodadDefHeap;
     doodadDef->~CMapDoodadDef();
-    ObjectFree(*heap, doodadDef->objectIndex);
+    ObjectFree(*heap, doodadDef->memHandle);
 }
 
 // VERIFY: d7c82155 manual
@@ -186,7 +186,7 @@ void CMap::FreeEntity(CMapEntity* entity) {
 
     entity->lameAssLink.Unlink();
     entity->~CMapEntity();
-    ObjectFree(*CMap::entityHeap, entity->objectIndex);
+    ObjectFree(*CMap::entityHeap, entity->memHandle);
 }
 
 // VERIFY: 56cb0afe auto
@@ -196,7 +196,7 @@ void CMap::FreeLight(CMapLight* light) {
     STORM_ASSERT(light->m_parentLinkList.Head() == NULL);
 
     light->~CMapLight();
-    ObjectFree(*CMap::lightHeap, light->objectIndex);
+    ObjectFree(*CMap::lightHeap, light->memHandle);
 }
 
 // VERIFY: eeef95f1 manual
@@ -212,7 +212,7 @@ void CMap::FreeMapObjDefGroup(CMapObjDefGroup* mapObjDefGroup) {
 
     mapObjDefGroup->lameAssLink.Unlink();
     mapObjDefGroup->~CMapObjDefGroup();
-    ObjectFree(*CMap::mapObjDefGroupHeap, mapObjDefGroup->objectIndex);
+    ObjectFree(*CMap::mapObjDefGroupHeap, mapObjDefGroup->memHandle);
 }
 
 // VERIFY: fe23a5b5 auto
@@ -226,7 +226,7 @@ CMapObjDef* CMap::AllocMapObjDef() {
     }
 
     CMapObjDef* mapObjDef = new (object) CMapObjDef();
-    mapObjDef->objectIndex = memHandle;
+    mapObjDef->memHandle = memHandle;
 
     return mapObjDef;
 }
@@ -243,7 +243,7 @@ void CMap::FreeMapObjDef(CMapObjDef* mapObjDef) {
     CMap::mapObjDefHash.Unlink(mapObjDef);
     uint32_t* heap = CMap::mapObjDefHeap;
     mapObjDef->~CMapObjDef();
-    ObjectFree(*heap, mapObjDef->objectIndex);
+    ObjectFree(*heap, mapObjDef->memHandle);
 }
 
 // VERIFY: 37cad926 manual
@@ -292,7 +292,7 @@ CMapEntity* CMap::AllocEntity(int32_t linkToHead) {
 
     if (ObjectAlloc(*CMap::entityHeap, &memHandle, &object, false)) {
         entity = new (object) CMapEntity();
-        entity->objectIndex = memHandle;
+        entity->memHandle = memHandle;
     } else {
         entity = nullptr;
     }
@@ -342,7 +342,7 @@ CMapArea* CMap::AllocArea() {
     }
 
     CMapArea* area = new (object) CMapArea();
-    area->objectIndex = memHandle;
+    area->memHandle = memHandle;
     CMap::areaList.LinkToTail(area);
 
     return area;
@@ -360,7 +360,7 @@ CMapChunk* CMap::AllocMapChunk() {
     }
 
     CMapChunk* chunk = new (object) CMapChunk();
-    chunk->objectIndex = memHandle;
+    chunk->memHandle = memHandle;
     CMap::chunkList.LinkToTail(chunk);
 
     return chunk;
@@ -378,7 +378,7 @@ CMapLight* CMap::AllocLight() {
     }
 
     CMapLight* light = new (object) CMapLight();
-    light->objectIndex = memHandle;
+    light->memHandle = memHandle;
     CMap::lightList.LinkToTail(light);
 
     return light;
@@ -396,7 +396,7 @@ CMapObjDefGroup* CMap::AllocMapObjDefGroup() {
     }
 
     CMapObjDefGroup* group = new (object) CMapObjDefGroup();
-    group->objectIndex = memHandle;
+    group->memHandle = memHandle;
     CMap::mapObjDefGroupList.LinkToTail(group);
 
     return group;
