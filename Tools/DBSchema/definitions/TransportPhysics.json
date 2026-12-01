@@ -1,0 +1,76 @@
+{
+  "table": "TransportPhysics",
+  "file": "DBFilesClient\\TransportPhysics.dbc",
+  "record": "TransportPhysicsRec",
+  "idColumn": "id",
+  "numColumns": 11,
+  "rowSize": 44,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "waveAmp",
+      "member": "m_waveAmp",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "waveTimeScale",
+      "member": "m_waveTimeScale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "rollAmp",
+      "member": "m_rollAmp",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "rollTimeScale",
+      "member": "m_rollTimeScale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pitchAmp",
+      "member": "m_pitchAmp",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pitchTimeScale",
+      "member": "m_pitchTimeScale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "maxBank",
+      "member": "m_maxBank",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "maxBankTurnSpeed",
+      "member": "m_maxBankTurnSpeed",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "speedDampThresh",
+      "member": "m_speedDampThresh",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "speedDamp",
+      "member": "m_speedDamp",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

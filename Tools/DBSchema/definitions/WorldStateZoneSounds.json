@@ -1,0 +1,58 @@
+{
+  "table": "WorldStateZoneSounds",
+  "file": "DBFilesClient\\WorldStateZoneSounds.dbc",
+  "record": "WorldStateZoneSoundsRec",
+  "idColumn": null,
+  "numColumns": 8,
+  "rowSize": 32,
+  "columns": [
+    {
+      "name": "worldStateID",
+      "member": "m_worldStateID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "worldStateValue",
+      "member": "m_worldStateValue",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "areaID",
+      "member": "m_areaID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "wmoareaID",
+      "member": "m_wmoareaID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "zoneIntroMusicID",
+      "member": "m_zoneIntroMusicID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "zoneMusicID",
+      "member": "m_zoneMusicID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundAmbienceID",
+      "member": "m_soundAmbienceID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundProviderPreferencesID",
+      "member": "m_soundProviderPreferencesID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "table": "SoundEntries",
+  "file": "DBFilesClient\\SoundEntries.dbc",
+  "record": "SoundEntriesRec",
+  "idColumn": "ID",
+  "numColumns": 30,
+  "rowSize": 120,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundType",
+      "member": "m_soundType",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "file_0",
+      "member": "m_file[0]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "file_1",
+      "member": "m_file[1]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "file_2",
+      "member": "m_file[2]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "file_3",
+      "member": "m_file[3]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "file_4",
+      "member": "m_file[4]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "file_5",
+      "member": "m_file[5]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "file_6",
+      "member": "m_file[6]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "file_7",
+      "member": "m_file[7]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "file_8",
+      "member": "m_file[8]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "file_9",
+      "member": "m_file[9]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "Freq_0",
+      "member": "m_Freq[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Freq_1",
+      "member": "m_Freq[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Freq_2",
+      "member": "m_Freq[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Freq_3",
+      "member": "m_Freq[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Freq_4",
+      "member": "m_Freq[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Freq_5",
+      "member": "m_Freq[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Freq_6",
+      "member": "m_Freq[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Freq_7",
+      "member": "m_Freq[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Freq_8",
+      "member": "m_Freq[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Freq_9",
+      "member": "m_Freq[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DirectoryBase",
+      "member": "m_DirectoryBase",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "volumeFloat",
+      "member": "m_volumeFloat",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "SOUND_ENTRY_FLAGS"
+    },
+    {
+      "name": "minDistance",
+      "member": "m_minDistance",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "distanceCutoff",
+      "member": "m_distanceCutoff",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAXDef",
+      "member": "m_EAXDef",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundEntriesAdvancedID",
+      "member": "m_soundEntriesAdvancedID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

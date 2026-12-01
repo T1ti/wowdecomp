@@ -1,0 +1,34 @@
+{
+  "table": "DeclinedWordCases",
+  "file": "DBFilesClient\\DeclinedWordCases.dbc",
+  "record": "DeclinedWordCasesRec",
+  "idColumn": "id",
+  "numColumns": 4,
+  "rowSize": 16,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "declinedWordID",
+      "member": "m_declinedWordID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "caseIndex",
+      "member": "m_caseIndex",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "declinedWord",
+      "member": "m_declinedWord",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "table": "Material",
+  "file": "DBFilesClient\\Material.dbc",
+  "record": "MaterialRec",
+  "idColumn": "id",
+  "numColumns": 5,
+  "rowSize": 20,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "MATERIAL_FLAGS"
+    },
+    {
+      "name": "foleySoundID",
+      "member": "m_foleySoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "sheatheSoundID",
+      "member": "m_sheatheSoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "unsheatheSoundID",
+      "member": "m_unsheatheSoundID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

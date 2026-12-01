@@ -1,0 +1,124 @@
+{
+  "table": "GameObjectDisplayInfo",
+  "file": "DBFilesClient\\GameObjectDisplayInfo.dbc",
+  "record": "GameObjectDisplayInfoRec",
+  "idColumn": "ID",
+  "numColumns": 19,
+  "rowSize": 76,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "modelName",
+      "member": "m_modelName",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "Sound_0",
+      "member": "m_Sound[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Sound_1",
+      "member": "m_Sound[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Sound_2",
+      "member": "m_Sound[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Sound_3",
+      "member": "m_Sound[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Sound_4",
+      "member": "m_Sound[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Sound_5",
+      "member": "m_Sound[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Sound_6",
+      "member": "m_Sound[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Sound_7",
+      "member": "m_Sound[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Sound_8",
+      "member": "m_Sound[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Sound_9",
+      "member": "m_Sound[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "geoBoxMin_0",
+      "member": "m_geoBoxMin[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "geoBoxMin_1",
+      "member": "m_geoBoxMin[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "geoBoxMin_2",
+      "member": "m_geoBoxMin[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "geoBoxMax_0",
+      "member": "m_geoBoxMax[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "geoBoxMax_1",
+      "member": "m_geoBoxMax[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "geoBoxMax_2",
+      "member": "m_geoBoxMax[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "objectEffectPackageID",
+      "member": "m_objectEffectPackageID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

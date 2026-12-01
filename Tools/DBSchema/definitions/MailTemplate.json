@@ -1,0 +1,252 @@
+{
+  "table": "MailTemplate",
+  "file": "DBFilesClient\\MailTemplate.dbc",
+  "record": "MailTemplateRec",
+  "idColumn": "id",
+  "numColumns": 35,
+  "rowSize": 140,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "subject_enUS",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "subject_koKR",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "subject_frFR",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "subject_deDE",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "subject_zhCN",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "subject_zhTW",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "subject_esES",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "subject_esMX",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "subject_ruRU",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "subject_loc9",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "subject_loc10",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "subject_loc11",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "subject_loc12",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "subject_loc13",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "subject_loc14",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "subject_loc15",
+      "member": "m_subject",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "subject_flags",
+      "member": "m_subject",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "body_enUS",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "body_koKR",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "body_frFR",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "body_deDE",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "body_zhCN",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "body_zhTW",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "body_esES",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "body_esMX",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "body_ruRU",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "body_loc9",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "body_loc10",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "body_loc11",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "body_loc12",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "body_loc13",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "body_loc14",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "body_loc15",
+      "member": "m_body",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "body_flags",
+      "member": "m_body",
+      "type": "locflags",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "table": "RandPropPoints",
+  "file": "DBFilesClient\\RandPropPoints.dbc",
+  "record": "RandPropPointsRec",
+  "idColumn": "id",
+  "numColumns": 16,
+  "rowSize": 64,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "epic_0",
+      "member": "m_epic[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "epic_1",
+      "member": "m_epic[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "epic_2",
+      "member": "m_epic[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "epic_3",
+      "member": "m_epic[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "epic_4",
+      "member": "m_epic[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "superior_0",
+      "member": "m_superior[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "superior_1",
+      "member": "m_superior[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "superior_2",
+      "member": "m_superior[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "superior_3",
+      "member": "m_superior[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "superior_4",
+      "member": "m_superior[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "good_0",
+      "member": "m_good[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "good_1",
+      "member": "m_good[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "good_2",
+      "member": "m_good[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "good_3",
+      "member": "m_good[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "good_4",
+      "member": "m_good[4]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

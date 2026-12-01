@@ -1,0 +1,60 @@
+{
+  "table": "CameraShakes",
+  "file": "DBFilesClient\\CameraShakes.dbc",
+  "record": "CameraShakesRec",
+  "idColumn": "ID",
+  "numColumns": 8,
+  "rowSize": 32,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "shakeType",
+      "member": "m_shakeType",
+      "type": "int",
+      "size": 4,
+      "enum": "CGCameraShakeType"
+    },
+    {
+      "name": "direction",
+      "member": "m_direction",
+      "type": "int",
+      "size": 4,
+      "enum": "CGCameraDir"
+    },
+    {
+      "name": "amplitude",
+      "member": "m_amplitude",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "frequency",
+      "member": "m_frequency",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "duration",
+      "member": "m_duration",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "phase",
+      "member": "m_phase",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "coefficient",
+      "member": "m_coefficient",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

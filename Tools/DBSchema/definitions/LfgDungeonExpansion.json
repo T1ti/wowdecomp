@@ -1,0 +1,58 @@
+{
+  "table": "LfgDungeonExpansion",
+  "file": "DBFilesClient\\LfgDungeonExpansion.dbc",
+  "record": "LfgDungeonExpansionRec",
+  "idColumn": "id",
+  "numColumns": 8,
+  "rowSize": 32,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "lfgID",
+      "member": "m_lfgID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "expansionLevel",
+      "member": "m_expansionLevel",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "randomID",
+      "member": "m_randomID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "hardLevelMin",
+      "member": "m_hardLevelMin",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "hardLevelMax",
+      "member": "m_hardLevelMax",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "targetLevelMin",
+      "member": "m_targetLevelMin",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "targetLevelMax",
+      "member": "m_targetLevelMax",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

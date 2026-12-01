@@ -1,0 +1,34 @@
+{
+  "table": "SpellRadius",
+  "file": "DBFilesClient\\SpellRadius.dbc",
+  "record": "SpellRadiusRec",
+  "idColumn": "ID",
+  "numColumns": 4,
+  "rowSize": 16,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "radius",
+      "member": "m_radius",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "radiusPerLevel",
+      "member": "m_radiusPerLevel",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "radiusMax",
+      "member": "m_radiusMax",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "table": "SpamMessages",
+  "file": "DBFilesClient\\SpamMessages.dbc",
+  "record": "SpamMessagesRec",
+  "idColumn": "id",
+  "numColumns": 2,
+  "rowSize": 8,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "text",
+      "member": "m_text",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

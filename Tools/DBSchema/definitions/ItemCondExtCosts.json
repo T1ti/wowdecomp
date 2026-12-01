@@ -1,0 +1,34 @@
+{
+  "table": "ItemCondExtCosts",
+  "file": "DBFilesClient\\ItemCondExtCosts.dbc",
+  "record": "ItemCondExtCostsRec",
+  "idColumn": "id",
+  "numColumns": 4,
+  "rowSize": 16,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "condExtendedCost",
+      "member": "m_condExtendedCost",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemExtendedCostEntry",
+      "member": "m_itemExtendedCostEntry",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "arenaSeason",
+      "member": "m_arenaSeason",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

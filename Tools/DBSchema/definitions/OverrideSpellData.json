@@ -1,0 +1,82 @@
+{
+  "table": "OverrideSpellData",
+  "file": "DBFilesClient\\OverrideSpellData.dbc",
+  "record": "OverrideSpellDataRec",
+  "idColumn": "id",
+  "numColumns": 12,
+  "rowSize": 48,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spells_0",
+      "member": "m_spells[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spells_1",
+      "member": "m_spells[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spells_2",
+      "member": "m_spells[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spells_3",
+      "member": "m_spells[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spells_4",
+      "member": "m_spells[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spells_5",
+      "member": "m_spells[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spells_6",
+      "member": "m_spells[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spells_7",
+      "member": "m_spells[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spells_8",
+      "member": "m_spells[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spells_9",
+      "member": "m_spells[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

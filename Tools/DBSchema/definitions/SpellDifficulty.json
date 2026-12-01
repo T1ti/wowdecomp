@@ -1,0 +1,40 @@
+{
+  "table": "SpellDifficulty",
+  "file": "DBFilesClient\\SpellDifficulty.dbc",
+  "record": "SpellDifficultyRec",
+  "idColumn": "id",
+  "numColumns": 5,
+  "rowSize": 20,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficultySpellID_0",
+      "member": "m_difficultySpellID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficultySpellID_1",
+      "member": "m_difficultySpellID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficultySpellID_2",
+      "member": "m_difficultySpellID[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficultySpellID_3",
+      "member": "m_difficultySpellID[3]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "table": "SoundAmbience",
+  "file": "DBFilesClient\\SoundAmbience.dbc",
+  "record": "SoundAmbienceRec",
+  "idColumn": "id",
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ambienceID_0",
+      "member": "m_ambienceID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ambienceID_1",
+      "member": "m_ambienceID[1]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

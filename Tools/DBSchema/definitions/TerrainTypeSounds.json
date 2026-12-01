@@ -1,0 +1,16 @@
+{
+  "table": "TerrainTypeSounds",
+  "file": "DBFilesClient\\TerrainTypeSounds.dbc",
+  "record": "TerrainTypeSoundsRec",
+  "idColumn": "ID",
+  "numColumns": 1,
+  "rowSize": 4,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

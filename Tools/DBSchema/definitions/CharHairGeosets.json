@@ -1,0 +1,46 @@
+{
+  "table": "CharHairGeosets",
+  "file": "DBFilesClient\\CharHairGeosets.dbc",
+  "record": "CharHairGeosetsRec",
+  "idColumn": "ID",
+  "numColumns": 6,
+  "rowSize": 24,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "raceID",
+      "member": "m_raceID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "sexID",
+      "member": "m_sexID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "VariationID",
+      "member": "m_VariationID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "GeosetID",
+      "member": "m_GeosetID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Showscalp",
+      "member": "m_Showscalp",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

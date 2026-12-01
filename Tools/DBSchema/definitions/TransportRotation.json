@@ -1,0 +1,52 @@
+{
+  "table": "TransportRotation",
+  "file": "DBFilesClient\\TransportRotation.dbc",
+  "record": "TransportRotationRec",
+  "idColumn": "id",
+  "numColumns": 7,
+  "rowSize": 28,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "gameObjectsID",
+      "member": "m_gameObjectsID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "TimeIndex",
+      "member": "m_TimeIndex",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rot_0",
+      "member": "m_rot[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "rot_1",
+      "member": "m_rot[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "rot_2",
+      "member": "m_rot[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "rot_3",
+      "member": "m_rot[3]",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "table": "GlyphProperties",
+  "file": "DBFilesClient\\GlyphProperties.dbc",
+  "record": "GlyphPropertiesRec",
+  "idColumn": "id",
+  "numColumns": 4,
+  "rowSize": 16,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellID",
+      "member": "m_spellID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "glyphSlotFlags",
+      "member": "m_glyphSlotFlags",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellIconID",
+      "member": "m_spellIconID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "table": "AreaTrigger",
+  "file": "DBFilesClient\\AreaTrigger.dbc",
+  "record": "AreaTriggerRec",
+  "idColumn": "ID",
+  "numColumns": 10,
+  "rowSize": 40,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ContinentID",
+      "member": "m_ContinentID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "pos_0",
+      "member": "m_pos[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pos_1",
+      "member": "m_pos[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pos_2",
+      "member": "m_pos[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "radius",
+      "member": "m_radius",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "boxLength",
+      "member": "m_boxLength",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "boxWidth",
+      "member": "m_boxWidth",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "boxHeight",
+      "member": "m_boxHeight",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "boxYaw",
+      "member": "m_boxYaw",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

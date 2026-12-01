@@ -1,0 +1,160 @@
+{
+  "table": "ItemDisplayInfo",
+  "file": "DBFilesClient\\ItemDisplayInfo.dbc",
+  "record": "ItemDisplayInfoRec",
+  "idColumn": "ID",
+  "numColumns": 25,
+  "rowSize": 100,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "modelName_0",
+      "member": "m_modelName[0]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "modelName_1",
+      "member": "m_modelName[1]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "modelTexture_0",
+      "member": "m_modelTexture[0]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "modelTexture_1",
+      "member": "m_modelTexture[1]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "inventoryIcon_0",
+      "member": "m_inventoryIcon[0]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "inventoryIcon_1",
+      "member": "m_inventoryIcon[1]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "geosetGroup_0",
+      "member": "m_geosetGroup[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "geosetGroup_1",
+      "member": "m_geosetGroup[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "geosetGroup_2",
+      "member": "m_geosetGroup[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellVisualID",
+      "member": "m_spellVisualID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "groupSoundIndex",
+      "member": "m_groupSoundIndex",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "helmetGeosetVisID_0",
+      "member": "m_helmetGeosetVisID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "helmetGeosetVisID_1",
+      "member": "m_helmetGeosetVisID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "texture_0",
+      "member": "m_texture[0]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "texture_1",
+      "member": "m_texture[1]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "texture_2",
+      "member": "m_texture[2]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "texture_3",
+      "member": "m_texture[3]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "texture_4",
+      "member": "m_texture[4]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "texture_5",
+      "member": "m_texture[5]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "texture_6",
+      "member": "m_texture[6]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "texture_7",
+      "member": "m_texture[7]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "itemVisual",
+      "member": "m_itemVisual",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "particleColorID",
+      "member": "m_particleColorID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

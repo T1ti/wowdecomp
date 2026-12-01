@@ -1,0 +1,40 @@
+{
+  "table": "NPCSounds",
+  "file": "DBFilesClient\\NPCSounds.dbc",
+  "record": "NPCSoundsRec",
+  "idColumn": "ID",
+  "numColumns": 5,
+  "rowSize": 20,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SoundID_0",
+      "member": "m_SoundID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SoundID_1",
+      "member": "m_SoundID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SoundID_2",
+      "member": "m_SoundID[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SoundID_3",
+      "member": "m_SoundID[3]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

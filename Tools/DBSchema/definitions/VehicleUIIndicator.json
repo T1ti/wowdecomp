@@ -1,0 +1,22 @@
+{
+  "table": "VehicleUIIndicator",
+  "file": "DBFilesClient\\VehicleUIIndicator.dbc",
+  "record": "VehicleUIIndicatorRec",
+  "idColumn": "id",
+  "numColumns": 2,
+  "rowSize": 8,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "backgroundTexture",
+      "member": "m_backgroundTexture",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

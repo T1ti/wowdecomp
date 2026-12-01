@@ -1,0 +1,170 @@
+{
+  "table": "TaxiNodes",
+  "file": "DBFilesClient\\TaxiNodes.dbc",
+  "record": "TaxiNodesRec",
+  "idColumn": "ID",
+  "numColumns": 24,
+  "rowSize": 96,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ContinentID",
+      "member": "m_ContinentID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "pos_0",
+      "member": "m_pos[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pos_1",
+      "member": "m_pos[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pos_2",
+      "member": "m_pos[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "Name_lang_enUS",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "Name_lang_koKR",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "Name_lang_frFR",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "Name_lang_deDE",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "Name_lang_zhCN",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "Name_lang_zhTW",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "Name_lang_esES",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "Name_lang_esMX",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "Name_lang_ruRU",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "Name_lang_loc9",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "Name_lang_loc10",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "Name_lang_loc11",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "Name_lang_loc12",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "Name_lang_loc13",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "Name_lang_loc14",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "Name_lang_loc15",
+      "member": "m_Name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "Name_lang_flags",
+      "member": "m_Name_lang",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "mountCreatureID_0",
+      "member": "m_mountCreatureID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mountCreatureID_1",
+      "member": "m_mountCreatureID[1]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

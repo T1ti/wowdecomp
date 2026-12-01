@@ -1,0 +1,58 @@
+{
+  "table": "AreaGroup",
+  "file": "DBFilesClient\\AreaGroup.dbc",
+  "record": "AreaGroupRec",
+  "idColumn": "id",
+  "numColumns": 8,
+  "rowSize": 32,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "areaID_0",
+      "member": "m_areaID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "areaID_1",
+      "member": "m_areaID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "areaID_2",
+      "member": "m_areaID[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "areaID_3",
+      "member": "m_areaID[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "areaID_4",
+      "member": "m_areaID[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "areaID_5",
+      "member": "m_areaID[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "nextAreaID",
+      "member": "m_nextAreaID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

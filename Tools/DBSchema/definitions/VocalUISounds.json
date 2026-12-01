@@ -1,0 +1,53 @@
+{
+  "table": "VocalUISounds",
+  "file": "DBFilesClient\\VocalUISounds.dbc",
+  "record": "VocalUISoundsRec",
+  "idColumn": "ID",
+  "numColumns": 7,
+  "rowSize": 28,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "vocalUIEnum",
+      "member": "m_vocalUIEnum",
+      "type": "int",
+      "size": 4,
+      "enum": "VOCALUISOUNDS"
+    },
+    {
+      "name": "raceID",
+      "member": "m_raceID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NormalSoundID_0",
+      "member": "m_NormalSoundID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NormalSoundID_1",
+      "member": "m_NormalSoundID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "PissedSoundID_0",
+      "member": "m_PissedSoundID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "PissedSoundID_1",
+      "member": "m_PissedSoundID[1]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

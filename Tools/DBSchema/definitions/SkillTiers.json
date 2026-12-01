@@ -1,0 +1,208 @@
+{
+  "table": "SkillTiers",
+  "file": "DBFilesClient\\SkillTiers.dbc",
+  "record": "SkillTiersRec",
+  "idColumn": "id",
+  "numColumns": 33,
+  "rowSize": 132,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_0",
+      "member": "m_cost[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_1",
+      "member": "m_cost[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_2",
+      "member": "m_cost[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_3",
+      "member": "m_cost[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_4",
+      "member": "m_cost[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_5",
+      "member": "m_cost[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_6",
+      "member": "m_cost[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_7",
+      "member": "m_cost[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_8",
+      "member": "m_cost[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_9",
+      "member": "m_cost[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_10",
+      "member": "m_cost[10]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_11",
+      "member": "m_cost[11]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_12",
+      "member": "m_cost[12]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_13",
+      "member": "m_cost[13]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_14",
+      "member": "m_cost[14]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_15",
+      "member": "m_cost[15]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_0",
+      "member": "m_value[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_1",
+      "member": "m_value[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_2",
+      "member": "m_value[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_3",
+      "member": "m_value[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_4",
+      "member": "m_value[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_5",
+      "member": "m_value[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_6",
+      "member": "m_value[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_7",
+      "member": "m_value[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_8",
+      "member": "m_value[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_9",
+      "member": "m_value[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_10",
+      "member": "m_value[10]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_11",
+      "member": "m_value[11]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_12",
+      "member": "m_value[12]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_13",
+      "member": "m_value[13]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_14",
+      "member": "m_value[14]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "value_15",
+      "member": "m_value[15]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

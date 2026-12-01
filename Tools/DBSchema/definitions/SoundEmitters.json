@@ -1,0 +1,70 @@
+{
+  "table": "SoundEmitters",
+  "file": "DBFilesClient\\SoundEmitters.dbc",
+  "record": "SoundEmittersRec",
+  "idColumn": "id",
+  "numColumns": 10,
+  "rowSize": 40,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "position_0",
+      "member": "m_position[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "position_1",
+      "member": "m_position[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "position_2",
+      "member": "m_position[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "direction_0",
+      "member": "m_direction[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "direction_1",
+      "member": "m_direction[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "direction_2",
+      "member": "m_direction[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "soundEntryAdvancedID",
+      "member": "m_soundEntryAdvancedID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mapID",
+      "member": "m_mapID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

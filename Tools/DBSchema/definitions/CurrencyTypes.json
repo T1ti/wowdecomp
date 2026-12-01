@@ -1,0 +1,34 @@
+{
+  "table": "CurrencyTypes",
+  "file": "DBFilesClient\\CurrencyTypes.dbc",
+  "record": "CurrencyTypesRec",
+  "idColumn": "id",
+  "numColumns": 4,
+  "rowSize": 16,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID",
+      "member": "m_itemID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "categoryID",
+      "member": "m_categoryID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "bitIndex",
+      "member": "m_bitIndex",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

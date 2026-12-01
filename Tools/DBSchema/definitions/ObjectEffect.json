@@ -1,0 +1,84 @@
+{
+  "table": "ObjectEffect",
+  "file": "DBFilesClient\\ObjectEffect.dbc",
+  "record": "ObjectEffectRec",
+  "idColumn": "id",
+  "numColumns": 12,
+  "rowSize": 48,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "objectEffectGroupID",
+      "member": "m_objectEffectGroupID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "triggerType",
+      "member": "m_triggerType",
+      "type": "int",
+      "size": 4,
+      "enum": "OBJECT_EFFECT_TRIGGER_TYPE"
+    },
+    {
+      "name": "eventType",
+      "member": "m_eventType",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "effectRecType",
+      "member": "m_effectRecType",
+      "type": "int",
+      "size": 4,
+      "enum": "OBJECT_EFFECT_REC_TYPE"
+    },
+    {
+      "name": "effectRecID",
+      "member": "m_effectRecID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "attachment",
+      "member": "m_attachment",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "offset_0",
+      "member": "m_offset[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "offset_1",
+      "member": "m_offset[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "offset_2",
+      "member": "m_offset[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "objectEffectModifierID",
+      "member": "m_objectEffectModifierID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

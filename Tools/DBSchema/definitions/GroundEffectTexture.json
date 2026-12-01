@@ -1,0 +1,76 @@
+{
+  "table": "GroundEffectTexture",
+  "file": "DBFilesClient\\GroundEffectTexture.dbc",
+  "record": "GroundEffectTextureRec",
+  "idColumn": "ID",
+  "numColumns": 11,
+  "rowSize": 44,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "doodadId_0",
+      "member": "m_doodadId[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "doodadId_1",
+      "member": "m_doodadId[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "doodadId_2",
+      "member": "m_doodadId[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "doodadId_3",
+      "member": "m_doodadId[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "doodadWeight_0",
+      "member": "m_doodadWeight[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "doodadWeight_1",
+      "member": "m_doodadWeight[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "doodadWeight_2",
+      "member": "m_doodadWeight[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "doodadWeight_3",
+      "member": "m_doodadWeight[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "density",
+      "member": "m_density",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "sound",
+      "member": "m_sound",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

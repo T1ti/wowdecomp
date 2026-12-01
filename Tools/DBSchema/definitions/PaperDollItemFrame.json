@@ -1,0 +1,28 @@
+{
+  "table": "PaperDollItemFrame",
+  "file": "DBFilesClient\\PaperDollItemFrame.dbc",
+  "record": "PaperDollItemFrameRec",
+  "idColumn": null,
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "ItemButtonName",
+      "member": "m_ItemButtonName",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "SlotIcon",
+      "member": "m_SlotIcon",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "SlotNumber",
+      "member": "m_SlotNumber",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

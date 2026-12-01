@@ -1,0 +1,124 @@
+{
+  "table": "EmotesText",
+  "file": "DBFilesClient\\EmotesText.dbc",
+  "record": "EmotesTextRec",
+  "idColumn": "ID",
+  "numColumns": 19,
+  "rowSize": 76,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "emoteID",
+      "member": "m_emoteID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_0",
+      "member": "m_emoteText[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_1",
+      "member": "m_emoteText[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_2",
+      "member": "m_emoteText[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_3",
+      "member": "m_emoteText[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_4",
+      "member": "m_emoteText[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_5",
+      "member": "m_emoteText[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_6",
+      "member": "m_emoteText[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_7",
+      "member": "m_emoteText[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_8",
+      "member": "m_emoteText[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_9",
+      "member": "m_emoteText[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_10",
+      "member": "m_emoteText[10]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_11",
+      "member": "m_emoteText[11]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_12",
+      "member": "m_emoteText[12]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_13",
+      "member": "m_emoteText[13]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_14",
+      "member": "m_emoteText[14]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteText_15",
+      "member": "m_emoteText[15]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

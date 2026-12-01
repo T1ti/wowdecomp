@@ -1,0 +1,36 @@
+{
+  "table": "WeaponSwingSounds2",
+  "file": "DBFilesClient\\WeaponSwingSounds2.dbc",
+  "record": "WeaponSwingSounds2Rec",
+  "idColumn": "ID",
+  "numColumns": 4,
+  "rowSize": 16,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SwingType",
+      "member": "m_SwingType",
+      "type": "int",
+      "size": 4,
+      "enum": "WEAPONSWING_SOUNDTYPES"
+    },
+    {
+      "name": "Crit",
+      "member": "m_Crit",
+      "type": "int",
+      "size": 4,
+      "enum": "WEAPONSWINGTYPES"
+    },
+    {
+      "name": "SoundID",
+      "member": "m_SoundID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

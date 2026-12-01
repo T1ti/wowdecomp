@@ -1,0 +1,61 @@
+{
+  "table": "ObjectEffectModifier",
+  "file": "DBFilesClient\\ObjectEffectModifier.dbc",
+  "record": "ObjectEffectModifierRec",
+  "idColumn": "id",
+  "numColumns": 8,
+  "rowSize": 32,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "inputType",
+      "member": "m_inputType",
+      "type": "int",
+      "size": 4,
+      "comment": "CObjectEffectModifier::INPUT_TYPE"
+    },
+    {
+      "name": "mapType",
+      "member": "m_mapType",
+      "type": "int",
+      "size": 4,
+      "comment": "CObjectEffectModifier::MAP_TYPE"
+    },
+    {
+      "name": "outputType",
+      "member": "m_outputType",
+      "type": "int",
+      "size": 4,
+      "comment": "CObjectEffectModifier::OUTPUT_TYPE"
+    },
+    {
+      "name": "param_0",
+      "member": "m_param[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "param_1",
+      "member": "m_param[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "param_2",
+      "member": "m_param[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "param_3",
+      "member": "m_param[3]",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

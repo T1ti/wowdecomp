@@ -1,0 +1,94 @@
+{
+  "table": "WorldMapContinent",
+  "file": "DBFilesClient\\WorldMapContinent.dbc",
+  "record": "WorldMapContinentRec",
+  "idColumn": "ID",
+  "numColumns": 14,
+  "rowSize": 56,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mapID",
+      "member": "m_mapID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "leftBoundary",
+      "member": "m_leftBoundary",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rightBoundary",
+      "member": "m_rightBoundary",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "topBoundary",
+      "member": "m_topBoundary",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "bottomBoundary",
+      "member": "m_bottomBoundary",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "continentOffset_0",
+      "member": "m_continentOffset[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "continentOffset_1",
+      "member": "m_continentOffset[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "scale",
+      "member": "m_scale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "taxiMin_0",
+      "member": "m_taxiMin[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "taxiMin_1",
+      "member": "m_taxiMin[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "taxiMax_0",
+      "member": "m_taxiMax[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "taxiMax_1",
+      "member": "m_taxiMax[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "worldMapID",
+      "member": "m_worldMapID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

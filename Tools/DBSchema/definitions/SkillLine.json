@@ -1,0 +1,394 @@
+{
+  "table": "SkillLine",
+  "file": "DBFilesClient\\SkillLine.dbc",
+  "record": "SkillLineRec",
+  "idColumn": "ID",
+  "numColumns": 56,
+  "rowSize": 224,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "categoryID",
+      "member": "m_categoryID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "skillCostsID",
+      "member": "m_skillCostsID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "displayName_lang_enUS",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "displayName_lang_koKR",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "displayName_lang_frFR",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "displayName_lang_deDE",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "displayName_lang_zhCN",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "displayName_lang_zhTW",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "displayName_lang_esES",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "displayName_lang_esMX",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "displayName_lang_ruRU",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "displayName_lang_loc9",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "displayName_lang_loc10",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "displayName_lang_loc11",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "displayName_lang_loc12",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "displayName_lang_loc13",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "displayName_lang_loc14",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "displayName_lang_loc15",
+      "member": "m_displayName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "displayName_lang_flags",
+      "member": "m_displayName_lang",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "description_enUS",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "description_koKR",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "description_frFR",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "description_deDE",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "description_zhCN",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "description_zhTW",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "description_esES",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "description_esMX",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "description_ruRU",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "description_loc9",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "description_loc10",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "description_loc11",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "description_loc12",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "description_loc13",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "description_loc14",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "description_loc15",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "description_flags",
+      "member": "m_description",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "spellIconID",
+      "member": "m_spellIconID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "alternateVerb_enUS",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "alternateVerb_koKR",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "alternateVerb_frFR",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "alternateVerb_deDE",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "alternateVerb_zhCN",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "alternateVerb_zhTW",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "alternateVerb_esES",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "alternateVerb_esMX",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "alternateVerb_ruRU",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "alternateVerb_loc9",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "alternateVerb_loc10",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "alternateVerb_loc11",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "alternateVerb_loc12",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "alternateVerb_loc13",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "alternateVerb_loc14",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "alternateVerb_loc15",
+      "member": "m_alternateVerb",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "alternateVerb_flags",
+      "member": "m_alternateVerb",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "canLink",
+      "member": "m_canLink",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

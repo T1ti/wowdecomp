@@ -1,0 +1,224 @@
+{
+  "table": "Lock",
+  "file": "DBFilesClient\\Lock.dbc",
+  "record": "LockRec",
+  "idColumn": "ID",
+  "numColumns": 33,
+  "rowSize": 132,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "type_0",
+      "member": "m_type[0]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_KEY_TYPE"
+    },
+    {
+      "name": "type_1",
+      "member": "m_type[1]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_KEY_TYPE"
+    },
+    {
+      "name": "type_2",
+      "member": "m_type[2]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_KEY_TYPE"
+    },
+    {
+      "name": "type_3",
+      "member": "m_type[3]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_KEY_TYPE"
+    },
+    {
+      "name": "type_4",
+      "member": "m_type[4]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_KEY_TYPE"
+    },
+    {
+      "name": "type_5",
+      "member": "m_type[5]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_KEY_TYPE"
+    },
+    {
+      "name": "type_6",
+      "member": "m_type[6]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_KEY_TYPE"
+    },
+    {
+      "name": "type_7",
+      "member": "m_type[7]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_KEY_TYPE"
+    },
+    {
+      "name": "Index_0",
+      "member": "m_Index[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Index_1",
+      "member": "m_Index[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Index_2",
+      "member": "m_Index[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Index_3",
+      "member": "m_Index[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Index_4",
+      "member": "m_Index[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Index_5",
+      "member": "m_Index[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Index_6",
+      "member": "m_Index[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Index_7",
+      "member": "m_Index[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Skill_0",
+      "member": "m_Skill[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Skill_1",
+      "member": "m_Skill[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Skill_2",
+      "member": "m_Skill[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Skill_3",
+      "member": "m_Skill[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Skill_4",
+      "member": "m_Skill[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Skill_5",
+      "member": "m_Skill[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Skill_6",
+      "member": "m_Skill[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Skill_7",
+      "member": "m_Skill[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Action_0",
+      "member": "m_Action[0]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_ACTION"
+    },
+    {
+      "name": "Action_1",
+      "member": "m_Action[1]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_ACTION"
+    },
+    {
+      "name": "Action_2",
+      "member": "m_Action[2]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_ACTION"
+    },
+    {
+      "name": "Action_3",
+      "member": "m_Action[3]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_ACTION"
+    },
+    {
+      "name": "Action_4",
+      "member": "m_Action[4]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_ACTION"
+    },
+    {
+      "name": "Action_5",
+      "member": "m_Action[5]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_ACTION"
+    },
+    {
+      "name": "Action_6",
+      "member": "m_Action[6]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_ACTION"
+    },
+    {
+      "name": "Action_7",
+      "member": "m_Action[7]",
+      "type": "int",
+      "size": 4,
+      "enum": "LOCK_ACTION"
+    }
+  ]
+}

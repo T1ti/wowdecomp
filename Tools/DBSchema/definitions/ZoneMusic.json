@@ -1,0 +1,58 @@
+{
+  "table": "ZoneMusic",
+  "file": "DBFilesClient\\ZoneMusic.dbc",
+  "record": "ZoneMusicRec",
+  "idColumn": "ID",
+  "numColumns": 8,
+  "rowSize": 32,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setName",
+      "member": "m_setName",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "SilenceIntervalMin_0",
+      "member": "m_SilenceIntervalMin[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SilenceIntervalMin_1",
+      "member": "m_SilenceIntervalMin[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SilenceIntervalMax_0",
+      "member": "m_SilenceIntervalMax[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SilenceIntervalMax_1",
+      "member": "m_SilenceIntervalMax[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Sounds_0",
+      "member": "m_Sounds[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Sounds_1",
+      "member": "m_Sounds[1]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

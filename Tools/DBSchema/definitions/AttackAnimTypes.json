@@ -1,0 +1,22 @@
+{
+  "table": "AttackAnimTypes",
+  "file": "DBFilesClient\\AttackAnimTypes.dbc",
+  "record": "AttackAnimTypesRec",
+  "idColumn": "id",
+  "numColumns": 2,
+  "rowSize": 8,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "AnimName",
+      "member": "m_AnimName",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

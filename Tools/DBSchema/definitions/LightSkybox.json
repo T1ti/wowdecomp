@@ -1,0 +1,29 @@
+{
+  "table": "LightSkybox",
+  "file": "DBFilesClient\\LightSkybox.dbc",
+  "record": "LightSkyboxRec",
+  "idColumn": "id",
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "LIGHT_SKYBOX_FLAGS"
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "table": "Achievement_Criteria",
+  "file": "DBFilesClient\\Achievement_Criteria.dbc",
+  "record": "Achievement_CriteriaRec",
+  "idColumn": "id",
+  "numColumns": 31,
+  "rowSize": 124,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "achievementID",
+      "member": "m_achievementID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "type",
+      "member": "m_type",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "assetID",
+      "member": "m_assetID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "quantity",
+      "member": "m_quantity",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "startEvent",
+      "member": "m_startEvent",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "startAsset",
+      "member": "m_startAsset",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "failEvent",
+      "member": "m_failEvent",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "failAsset",
+      "member": "m_failAsset",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "description_enUS",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "description_koKR",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "description_frFR",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "description_deDE",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "description_zhCN",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "description_zhTW",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "description_esES",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "description_esMX",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "description_ruRU",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "description_loc9",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "description_loc10",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "description_loc11",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "description_loc12",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "description_loc13",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "description_loc14",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "description_loc15",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "description_flags",
+      "member": "m_description",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "ACHIEVEMENT_CRITERIA_FLAGS"
+    },
+    {
+      "name": "timerStartEvent",
+      "member": "m_timerStartEvent",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "timerAssetID",
+      "member": "m_timerAssetID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "timerTime",
+      "member": "m_timerTime",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "uiOrder",
+      "member": "m_uiOrder",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

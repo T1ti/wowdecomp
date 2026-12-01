@@ -1,0 +1,29 @@
+{
+  "table": "LiquidMaterial",
+  "file": "DBFilesClient\\LiquidMaterial.dbc",
+  "record": "LiquidMaterialRec",
+  "idColumn": "id",
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "lvf",
+      "member": "m_lvf",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "LIQUID_MATERIAL_FLAGS"
+    }
+  ]
+}

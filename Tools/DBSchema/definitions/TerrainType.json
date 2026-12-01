@@ -1,0 +1,47 @@
+{
+  "table": "TerrainType",
+  "file": "DBFilesClient\\TerrainType.dbc",
+  "record": "TerrainTypeRec",
+  "idColumn": null,
+  "numColumns": 6,
+  "rowSize": 24,
+  "columns": [
+    {
+      "name": "TerrainID",
+      "member": "m_TerrainID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "TerrainDesc",
+      "member": "m_TerrainDesc",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "FootstepSprayRun",
+      "member": "m_FootstepSprayRun",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "FootstepSprayWalk",
+      "member": "m_FootstepSprayWalk",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SoundID",
+      "member": "m_SoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "TERRAIN_TYPE_FLAGS"
+    }
+  ]
+}

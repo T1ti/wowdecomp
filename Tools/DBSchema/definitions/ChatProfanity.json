@@ -1,0 +1,28 @@
+{
+  "table": "ChatProfanity",
+  "file": "DBFilesClient\\ChatProfanity.dbc",
+  "record": "ChatProfanityRec",
+  "idColumn": "id",
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "text",
+      "member": "m_text",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "language",
+      "member": "m_language",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

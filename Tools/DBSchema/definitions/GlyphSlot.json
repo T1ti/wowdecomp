@@ -1,0 +1,28 @@
+{
+  "table": "GlyphSlot",
+  "file": "DBFilesClient\\GlyphSlot.dbc",
+  "record": "GlyphSlotRec",
+  "idColumn": "id",
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "type",
+      "member": "m_type",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "tooltip",
+      "member": "m_tooltip",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

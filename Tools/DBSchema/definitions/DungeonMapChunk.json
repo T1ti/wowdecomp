@@ -1,0 +1,40 @@
+{
+  "table": "DungeonMapChunk",
+  "file": "DBFilesClient\\DungeonMapChunk.dbc",
+  "record": "DungeonMapChunkRec",
+  "idColumn": "id",
+  "numColumns": 5,
+  "rowSize": 20,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mapID",
+      "member": "m_mapID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "wmogroupID",
+      "member": "m_wmogroupID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "dungeonMapID",
+      "member": "m_dungeonMapID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "minZ",
+      "member": "m_minZ",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

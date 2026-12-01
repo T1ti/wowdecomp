@@ -1,0 +1,71 @@
+{
+  "table": "ScreenEffect",
+  "file": "DBFilesClient\\ScreenEffect.dbc",
+  "record": "ScreenEffectRec",
+  "idColumn": "id",
+  "numColumns": 10,
+  "rowSize": 40,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "effect",
+      "member": "m_effect",
+      "type": "int",
+      "size": 4,
+      "enum": "SCREEN_EFFECT_TYPE"
+    },
+    {
+      "name": "param_0",
+      "member": "m_param[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "param_1",
+      "member": "m_param[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "param_2",
+      "member": "m_param[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "param_3",
+      "member": "m_param[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "lightParamsID",
+      "member": "m_lightParamsID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundAmbienceID",
+      "member": "m_soundAmbienceID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "zoneMusicID",
+      "member": "m_zoneMusicID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

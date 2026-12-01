@@ -1,0 +1,136 @@
+{
+  "table": "CreatureDisplayInfoExtra",
+  "file": "DBFilesClient\\CreatureDisplayInfoExtra.dbc",
+  "record": "CreatureDisplayInfoExtraRec",
+  "idColumn": "ID",
+  "numColumns": 21,
+  "rowSize": 84,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayRaceID",
+      "member": "m_DisplayRaceID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplaySexID",
+      "member": "m_DisplaySexID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SkinID",
+      "member": "m_SkinID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "FaceID",
+      "member": "m_FaceID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "HairStyleID",
+      "member": "m_HairStyleID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "HairColorID",
+      "member": "m_HairColorID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "FacialHairID",
+      "member": "m_FacialHairID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NPCItemDisplay_0",
+      "member": "m_NPCItemDisplay[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NPCItemDisplay_1",
+      "member": "m_NPCItemDisplay[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NPCItemDisplay_2",
+      "member": "m_NPCItemDisplay[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NPCItemDisplay_3",
+      "member": "m_NPCItemDisplay[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NPCItemDisplay_4",
+      "member": "m_NPCItemDisplay[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NPCItemDisplay_5",
+      "member": "m_NPCItemDisplay[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NPCItemDisplay_6",
+      "member": "m_NPCItemDisplay[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NPCItemDisplay_7",
+      "member": "m_NPCItemDisplay[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NPCItemDisplay_8",
+      "member": "m_NPCItemDisplay[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NPCItemDisplay_9",
+      "member": "m_NPCItemDisplay[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NPCItemDisplay_10",
+      "member": "m_NPCItemDisplay[10]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "BakeName",
+      "member": "m_BakeName",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

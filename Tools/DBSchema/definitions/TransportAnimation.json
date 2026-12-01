@@ -1,0 +1,52 @@
+{
+  "table": "TransportAnimation",
+  "file": "DBFilesClient\\TransportAnimation.dbc",
+  "record": "TransportAnimationRec",
+  "idColumn": "ID",
+  "numColumns": 7,
+  "rowSize": 28,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "TransportID",
+      "member": "m_TransportID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "TimeIndex",
+      "member": "m_TimeIndex",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "pos_0",
+      "member": "m_pos[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pos_1",
+      "member": "m_pos[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pos_2",
+      "member": "m_pos[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "sequenceID",
+      "member": "m_sequenceID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "table": "GMSurveySurveys",
+  "file": "DBFilesClient\\GMSurveySurveys.dbc",
+  "record": "GMSurveySurveysRec",
+  "idColumn": "id",
+  "numColumns": 11,
+  "rowSize": 44,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "questionIds_0",
+      "member": "m_questionIds[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "questionIds_1",
+      "member": "m_questionIds[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "questionIds_2",
+      "member": "m_questionIds[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "questionIds_3",
+      "member": "m_questionIds[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "questionIds_4",
+      "member": "m_questionIds[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "questionIds_5",
+      "member": "m_questionIds[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "questionIds_6",
+      "member": "m_questionIds[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "questionIds_7",
+      "member": "m_questionIds[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "questionIds_8",
+      "member": "m_questionIds[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "questionIds_9",
+      "member": "m_questionIds[9]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

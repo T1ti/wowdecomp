@@ -1,0 +1,64 @@
+{
+  "table": "LightParams",
+  "file": "DBFilesClient\\LightParams.dbc",
+  "record": "LightParamsRec",
+  "idColumn": "id",
+  "numColumns": 9,
+  "rowSize": 36,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "highlightSky",
+      "member": "m_highlightSky",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "lightSkyboxID",
+      "member": "m_lightSkyboxID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cloudTypeID",
+      "member": "m_cloudTypeID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "glow",
+      "member": "m_glow",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "waterShallowAlpha",
+      "member": "m_waterShallowAlpha",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "waterDeepAlpha",
+      "member": "m_waterDeepAlpha",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "oceanShallowAlpha",
+      "member": "m_oceanShallowAlpha",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "oceanDeepAlpha",
+      "member": "m_oceanDeepAlpha",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

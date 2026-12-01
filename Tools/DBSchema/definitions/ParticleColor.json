@@ -1,0 +1,70 @@
+{
+  "table": "ParticleColor",
+  "file": "DBFilesClient\\ParticleColor.dbc",
+  "record": "ParticleColorRec",
+  "idColumn": "id",
+  "numColumns": 10,
+  "rowSize": 40,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "start_0",
+      "member": "m_start[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "start_1",
+      "member": "m_start[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "start_2",
+      "member": "m_start[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mid_0",
+      "member": "m_mid[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mid_1",
+      "member": "m_mid[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mid_2",
+      "member": "m_mid[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "end_0",
+      "member": "m_end[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "end_1",
+      "member": "m_end[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "end_2",
+      "member": "m_end[2]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

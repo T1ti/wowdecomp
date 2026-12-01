@@ -1,0 +1,96 @@
+{
+  "table": "FactionTemplate",
+  "file": "DBFilesClient\\FactionTemplate.dbc",
+  "record": "FactionTemplateRec",
+  "idColumn": "ID",
+  "numColumns": 14,
+  "rowSize": 56,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "faction",
+      "member": "m_faction",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "FACTION_TEMPLATE_FLAGS"
+    },
+    {
+      "name": "factionGroup",
+      "member": "m_factionGroup",
+      "type": "int",
+      "size": 4,
+      "enum": "FACTION_GROUP_MASK"
+    },
+    {
+      "name": "friendGroup",
+      "member": "m_friendGroup",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "enemyGroup",
+      "member": "m_enemyGroup",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "enemies_0",
+      "member": "m_enemies[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "enemies_1",
+      "member": "m_enemies[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "enemies_2",
+      "member": "m_enemies[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "enemies_3",
+      "member": "m_enemies[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "friend_0",
+      "member": "m_friend[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "friend_1",
+      "member": "m_friend[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "friend_2",
+      "member": "m_friend[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "friend_3",
+      "member": "m_friend[3]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "table": "SpellMissile",
+  "file": "DBFilesClient\\SpellMissile.dbc",
+  "record": "SpellMissileRec",
+  "idColumn": "id",
+  "numColumns": 15,
+  "rowSize": 60,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "SPELL_MISSILE_FLAGS"
+    },
+    {
+      "name": "defaultPitchMin",
+      "member": "m_defaultPitchMin",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "defaultPitchMax",
+      "member": "m_defaultPitchMax",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "defaultSpeedMin",
+      "member": "m_defaultSpeedMin",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "defaultSpeedMax",
+      "member": "m_defaultSpeedMax",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "randomizeFacingMin",
+      "member": "m_randomizeFacingMin",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "randomizeFacingMax",
+      "member": "m_randomizeFacingMax",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "randomizePitchMin",
+      "member": "m_randomizePitchMin",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "randomizePitchMax",
+      "member": "m_randomizePitchMax",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "randomizeSpeedMin",
+      "member": "m_randomizeSpeedMin",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "randomizeSpeedMax",
+      "member": "m_randomizeSpeedMax",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "gravity",
+      "member": "m_gravity",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "maxDuration",
+      "member": "m_maxDuration",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "collisionRadius",
+      "member": "m_collisionRadius",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

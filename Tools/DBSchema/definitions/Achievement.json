@@ -1,0 +1,430 @@
+{
+  "table": "Achievement",
+  "file": "DBFilesClient\\Achievement.dbc",
+  "record": "AchievementRec",
+  "idColumn": "id",
+  "numColumns": 62,
+  "rowSize": 248,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "faction",
+      "member": "m_faction",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "instanceID",
+      "member": "m_instanceID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "supercedes",
+      "member": "m_supercedes",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "title_enUS",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "title_koKR",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "title_frFR",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "title_deDE",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "title_zhCN",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "title_zhTW",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "title_esES",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "title_esMX",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "title_ruRU",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "title_loc9",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "title_loc10",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "title_loc11",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "title_loc12",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "title_loc13",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "title_loc14",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "title_loc15",
+      "member": "m_title",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "title_flags",
+      "member": "m_title",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "description_enUS",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "description_koKR",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "description_frFR",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "description_deDE",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "description_zhCN",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "description_zhTW",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "description_esES",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "description_esMX",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "description_ruRU",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "description_loc9",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "description_loc10",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "description_loc11",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "description_loc12",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "description_loc13",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "description_loc14",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "description_loc15",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "description_flags",
+      "member": "m_description",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "category",
+      "member": "m_category",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "points",
+      "member": "m_points",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "uiOrder",
+      "member": "m_uiOrder",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "iconID",
+      "member": "m_iconID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reward_enUS",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "reward_koKR",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "reward_frFR",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "reward_deDE",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "reward_zhCN",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "reward_zhTW",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "reward_esES",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "reward_esMX",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "reward_ruRU",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "reward_loc9",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "reward_loc10",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "reward_loc11",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "reward_loc12",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "reward_loc13",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "reward_loc14",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "reward_loc15",
+      "member": "m_reward",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "reward_flags",
+      "member": "m_reward",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "minimumCriteria",
+      "member": "m_minimumCriteria",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "sharesCriteria",
+      "member": "m_sharesCriteria",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

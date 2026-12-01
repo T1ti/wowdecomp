@@ -1,0 +1,58 @@
+{
+  "table": "DungeonMap",
+  "file": "DBFilesClient\\DungeonMap.dbc",
+  "record": "DungeonMapRec",
+  "idColumn": "id",
+  "numColumns": 8,
+  "rowSize": 32,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mapID",
+      "member": "m_mapID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "floorIndex",
+      "member": "m_floorIndex",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "boundsX_l",
+      "member": "m_boundsX.l",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "boundsX_h",
+      "member": "m_boundsX.h",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "boundsY_l",
+      "member": "m_boundsY.l",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "boundsY_h",
+      "member": "m_boundsY.h",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "parentWorldMapID",
+      "member": "m_parentWorldMapID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

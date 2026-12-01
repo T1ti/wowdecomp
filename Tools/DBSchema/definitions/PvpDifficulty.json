@@ -1,0 +1,46 @@
+{
+  "table": "PvpDifficulty",
+  "file": "DBFilesClient\\PvpDifficulty.dbc",
+  "record": "PvpDifficultyRec",
+  "idColumn": "id",
+  "numColumns": 6,
+  "rowSize": 24,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mapID",
+      "member": "m_mapID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rangeIndex",
+      "member": "m_rangeIndex",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "minLevel",
+      "member": "m_minLevel",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "maxLevel",
+      "member": "m_maxLevel",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficulty",
+      "member": "m_difficulty",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "table": "FootstepTerrainLookup",
+  "file": "DBFilesClient\\FootstepTerrainLookup.dbc",
+  "record": "FootstepTerrainLookupRec",
+  "idColumn": "ID",
+  "numColumns": 5,
+  "rowSize": 20,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "CreatureFootstepID",
+      "member": "m_CreatureFootstepID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "TerrainSoundID",
+      "member": "m_TerrainSoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SoundID",
+      "member": "m_SoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SoundIDSplash",
+      "member": "m_SoundIDSplash",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "table": "SpellVisualKitModelAttach",
+  "file": "DBFilesClient\\SpellVisualKitModelAttach.dbc",
+  "record": "SpellVisualKitModelAttachRec",
+  "idColumn": "id",
+  "numColumns": 10,
+  "rowSize": 40,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "parentSpellVisualKitID",
+      "member": "m_parentSpellVisualKitID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellVisualEffectNameID",
+      "member": "m_spellVisualEffectNameID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "attachmentID",
+      "member": "m_attachmentID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "offset_0",
+      "member": "m_offset[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "offset_1",
+      "member": "m_offset[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "offset_2",
+      "member": "m_offset[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "yaw",
+      "member": "m_yaw",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pitch",
+      "member": "m_pitch",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "roll",
+      "member": "m_roll",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

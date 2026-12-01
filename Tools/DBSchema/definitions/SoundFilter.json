@@ -1,0 +1,22 @@
+{
+  "table": "SoundFilter",
+  "file": "DBFilesClient\\SoundFilter.dbc",
+  "record": "SoundFilterRec",
+  "idColumn": "id",
+  "numColumns": 2,
+  "rowSize": 8,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

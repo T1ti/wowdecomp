@@ -1,0 +1,112 @@
+{
+  "table": "WorldMapOverlay",
+  "file": "DBFilesClient\\WorldMapOverlay.dbc",
+  "record": "WorldMapOverlayRec",
+  "idColumn": "id",
+  "numColumns": 17,
+  "rowSize": 68,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mapAreaID",
+      "member": "m_mapAreaID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "areaID_0",
+      "member": "m_areaID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "areaID_1",
+      "member": "m_areaID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "areaID_2",
+      "member": "m_areaID[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "areaID_3",
+      "member": "m_areaID[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mapPointX",
+      "member": "m_mapPointX",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mapPointY",
+      "member": "m_mapPointY",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "textureName",
+      "member": "m_textureName",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "textureWidth",
+      "member": "m_textureWidth",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "textureHeight",
+      "member": "m_textureHeight",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "offsetX",
+      "member": "m_offsetX",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "offsetY",
+      "member": "m_offsetY",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "hitRectTop",
+      "member": "m_hitRectTop",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "hitRectLeft",
+      "member": "m_hitRectLeft",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "hitRectBottom",
+      "member": "m_hitRectBottom",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "hitRectRight",
+      "member": "m_hitRectRight",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

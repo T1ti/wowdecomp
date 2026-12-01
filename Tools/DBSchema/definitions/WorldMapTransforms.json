@@ -1,0 +1,70 @@
+{
+  "table": "WorldMapTransforms",
+  "file": "DBFilesClient\\WorldMapTransforms.dbc",
+  "record": "WorldMapTransformsRec",
+  "idColumn": "id",
+  "numColumns": 10,
+  "rowSize": 40,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mapID",
+      "member": "m_mapID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "regionMin_0",
+      "member": "m_regionMin[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "regionMin_1",
+      "member": "m_regionMin[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "regionMax_0",
+      "member": "m_regionMax[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "regionMax_1",
+      "member": "m_regionMax[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "newMapID",
+      "member": "m_newMapID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "regionOffset_0",
+      "member": "m_regionOffset[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "regionOffset_1",
+      "member": "m_regionOffset[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "newDungeonMapID",
+      "member": "m_newDungeonMapID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

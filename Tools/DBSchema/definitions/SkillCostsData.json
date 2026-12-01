@@ -1,0 +1,40 @@
+{
+  "table": "SkillCostsData",
+  "file": "DBFilesClient\\SkillCostsData.dbc",
+  "record": "SkillCostsDataRec",
+  "idColumn": "id",
+  "numColumns": 5,
+  "rowSize": 20,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "skillCostsID",
+      "member": "m_skillCostsID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_0",
+      "member": "m_cost[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_1",
+      "member": "m_cost[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost_2",
+      "member": "m_cost[2]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

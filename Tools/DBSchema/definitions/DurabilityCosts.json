@@ -1,0 +1,190 @@
+{
+  "table": "DurabilityCosts",
+  "file": "DBFilesClient\\DurabilityCosts.dbc",
+  "record": "DurabilityCostsRec",
+  "idColumn": "id",
+  "numColumns": 30,
+  "rowSize": 120,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_0",
+      "member": "m_weaponSubClassCost[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_1",
+      "member": "m_weaponSubClassCost[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_2",
+      "member": "m_weaponSubClassCost[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_3",
+      "member": "m_weaponSubClassCost[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_4",
+      "member": "m_weaponSubClassCost[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_5",
+      "member": "m_weaponSubClassCost[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_6",
+      "member": "m_weaponSubClassCost[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_7",
+      "member": "m_weaponSubClassCost[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_8",
+      "member": "m_weaponSubClassCost[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_9",
+      "member": "m_weaponSubClassCost[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_10",
+      "member": "m_weaponSubClassCost[10]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_11",
+      "member": "m_weaponSubClassCost[11]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_12",
+      "member": "m_weaponSubClassCost[12]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_13",
+      "member": "m_weaponSubClassCost[13]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_14",
+      "member": "m_weaponSubClassCost[14]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_15",
+      "member": "m_weaponSubClassCost[15]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_16",
+      "member": "m_weaponSubClassCost[16]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_17",
+      "member": "m_weaponSubClassCost[17]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_18",
+      "member": "m_weaponSubClassCost[18]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_19",
+      "member": "m_weaponSubClassCost[19]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponSubClassCost_20",
+      "member": "m_weaponSubClassCost[20]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "armorSubClassCost_0",
+      "member": "m_armorSubClassCost[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "armorSubClassCost_1",
+      "member": "m_armorSubClassCost[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "armorSubClassCost_2",
+      "member": "m_armorSubClassCost[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "armorSubClassCost_3",
+      "member": "m_armorSubClassCost[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "armorSubClassCost_4",
+      "member": "m_armorSubClassCost[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "armorSubClassCost_5",
+      "member": "m_armorSubClassCost[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "armorSubClassCost_6",
+      "member": "m_armorSubClassCost[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "armorSubClassCost_7",
+      "member": "m_armorSubClassCost[7]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

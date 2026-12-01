@@ -1,0 +1,59 @@
+{
+  "table": "SkillRaceClassInfo",
+  "file": "DBFilesClient\\SkillRaceClassInfo.dbc",
+  "record": "SkillRaceClassInfoRec",
+  "idColumn": "id",
+  "numColumns": 8,
+  "rowSize": 32,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "skillID",
+      "member": "m_skillID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "raceMask",
+      "member": "m_raceMask",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "classMask",
+      "member": "m_classMask",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "SKILL_RACE_CLASS_FLAGS"
+    },
+    {
+      "name": "minLevel",
+      "member": "m_minLevel",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "skillTierID",
+      "member": "m_skillTierID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "skillCostIndex",
+      "member": "m_skillCostIndex",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

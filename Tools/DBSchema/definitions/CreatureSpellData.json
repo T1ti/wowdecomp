@@ -1,0 +1,64 @@
+{
+  "table": "CreatureSpellData",
+  "file": "DBFilesClient\\CreatureSpellData.dbc",
+  "record": "CreatureSpellDataRec",
+  "idColumn": "id",
+  "numColumns": 9,
+  "rowSize": 36,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spells_0",
+      "member": "m_spells[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spells_1",
+      "member": "m_spells[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spells_2",
+      "member": "m_spells[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spells_3",
+      "member": "m_spells[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "availability_0",
+      "member": "m_availability[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "availability_1",
+      "member": "m_availability[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "availability_2",
+      "member": "m_availability[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "availability_3",
+      "member": "m_availability[3]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

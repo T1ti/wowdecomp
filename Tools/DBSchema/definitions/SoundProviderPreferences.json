@@ -1,0 +1,155 @@
+{
+  "table": "SoundProviderPreferences",
+  "file": "DBFilesClient\\SoundProviderPreferences.dbc",
+  "record": "SoundProviderPreferencesRec",
+  "idColumn": "ID",
+  "numColumns": 24,
+  "rowSize": 96,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Description",
+      "member": "m_Description",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "EAXEnvironmentSelection",
+      "member": "m_EAXEnvironmentSelection",
+      "type": "int",
+      "size": 4,
+      "enum": "SNDROOMTYPE"
+    },
+    {
+      "name": "EAXDecayTime",
+      "member": "m_EAXDecayTime",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX2EnvironmentSize",
+      "member": "m_EAX2EnvironmentSize",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX2EnvironmentDiffusion",
+      "member": "m_EAX2EnvironmentDiffusion",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX2Room",
+      "member": "m_EAX2Room",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "EAX2RoomHF",
+      "member": "m_EAX2RoomHF",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "EAX2DecayHFRatio",
+      "member": "m_EAX2DecayHFRatio",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX2Reflections",
+      "member": "m_EAX2Reflections",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "EAX2ReflectionsDelay",
+      "member": "m_EAX2ReflectionsDelay",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX2Reverb",
+      "member": "m_EAX2Reverb",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "EAX2ReverbDelay",
+      "member": "m_EAX2ReverbDelay",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX2RoomRolloff",
+      "member": "m_EAX2RoomRolloff",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX2AirAbsorption",
+      "member": "m_EAX2AirAbsorption",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX3RoomLF",
+      "member": "m_EAX3RoomLF",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "EAX3DecayLFRatio",
+      "member": "m_EAX3DecayLFRatio",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX3EchoTime",
+      "member": "m_EAX3EchoTime",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX3EchoDepth",
+      "member": "m_EAX3EchoDepth",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX3ModulationTime",
+      "member": "m_EAX3ModulationTime",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX3ModulationDepth",
+      "member": "m_EAX3ModulationDepth",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX3HFReference",
+      "member": "m_EAX3HFReference",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX3LFReference",
+      "member": "m_EAX3LFReference",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

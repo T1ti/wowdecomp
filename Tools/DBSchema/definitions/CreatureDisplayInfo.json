@@ -1,0 +1,106 @@
+{
+  "table": "CreatureDisplayInfo",
+  "file": "DBFilesClient\\CreatureDisplayInfo.dbc",
+  "record": "CreatureDisplayInfoRec",
+  "idColumn": "ID",
+  "numColumns": 16,
+  "rowSize": 64,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "modelID",
+      "member": "m_modelID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundID",
+      "member": "m_soundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "extendedDisplayInfoID",
+      "member": "m_extendedDisplayInfoID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "creatureModelScale",
+      "member": "m_creatureModelScale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "creatureModelAlpha",
+      "member": "m_creatureModelAlpha",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "textureVariation_0",
+      "member": "m_textureVariation[0]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "textureVariation_1",
+      "member": "m_textureVariation[1]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "textureVariation_2",
+      "member": "m_textureVariation[2]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "portraitTextureName",
+      "member": "m_portraitTextureName",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "sizeClass",
+      "member": "m_sizeClass",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "bloodID",
+      "member": "m_bloodID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "npcsoundID",
+      "member": "m_npcsoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "particleColorID",
+      "member": "m_particleColorID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "creatureGeosetData",
+      "member": "m_creatureGeosetData",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "objectEffectPackageID",
+      "member": "m_objectEffectPackageID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

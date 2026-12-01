@@ -1,0 +1,40 @@
+{
+  "table": "VehicleUIIndSeat",
+  "file": "DBFilesClient\\VehicleUIIndSeat.dbc",
+  "record": "VehicleUIIndSeatRec",
+  "idColumn": "id",
+  "numColumns": 5,
+  "rowSize": 20,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "vehicleUiindicatorID",
+      "member": "m_vehicleUiindicatorID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "virtualSeatIndex",
+      "member": "m_virtualSeatIndex",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "xpos",
+      "member": "m_xpos",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "ypos",
+      "member": "m_ypos",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

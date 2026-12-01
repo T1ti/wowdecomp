@@ -1,0 +1,94 @@
+{
+  "table": "SkillLineAbility",
+  "file": "DBFilesClient\\SkillLineAbility.dbc",
+  "record": "SkillLineAbilityRec",
+  "idColumn": "ID",
+  "numColumns": 14,
+  "rowSize": 56,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "skillLine",
+      "member": "m_skillLine",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spell",
+      "member": "m_spell",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "raceMask",
+      "member": "m_raceMask",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "classMask",
+      "member": "m_classMask",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "excludeRace",
+      "member": "m_excludeRace",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "excludeClass",
+      "member": "m_excludeClass",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "minSkillLineRank",
+      "member": "m_minSkillLineRank",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "supercededBySpell",
+      "member": "m_supercededBySpell",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "acquireMethod",
+      "member": "m_acquireMethod",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "trivialSkillLineRankHigh",
+      "member": "m_trivialSkillLineRankHigh",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "trivialSkillLineRankLow",
+      "member": "m_trivialSkillLineRankLow",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "characterPoints_0",
+      "member": "m_characterPoints[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "characterPoints_1",
+      "member": "m_characterPoints[1]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

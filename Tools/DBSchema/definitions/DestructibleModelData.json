@@ -1,0 +1,124 @@
+{
+  "table": "DestructibleModelData",
+  "file": "DBFilesClient\\DestructibleModelData.dbc",
+  "record": "DestructibleModelDataRec",
+  "idColumn": "id",
+  "numColumns": 19,
+  "rowSize": 76,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "state0ImpactEffectDoodadSet",
+      "member": "m_state0ImpactEffectDoodadSet",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "state0AmbientDoodadSet",
+      "member": "m_state0AmbientDoodadSet",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "state1WMO",
+      "member": "m_state1WMO",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "state1DestructionDoodadSet",
+      "member": "m_state1DestructionDoodadSet",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "state1ImpactEffectDoodadSet",
+      "member": "m_state1ImpactEffectDoodadSet",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "state1AmbientDoodadSet",
+      "member": "m_state1AmbientDoodadSet",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "state2WMO",
+      "member": "m_state2WMO",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "state2DestructionDoodadSet",
+      "member": "m_state2DestructionDoodadSet",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "state2ImpactEffectDoodadSet",
+      "member": "m_state2ImpactEffectDoodadSet",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "state2AmbientDoodadSet",
+      "member": "m_state2AmbientDoodadSet",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "state3WMO",
+      "member": "m_state3WMO",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "state3InitDoodadSet",
+      "member": "m_state3InitDoodadSet",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "state3AmbientDoodadSet",
+      "member": "m_state3AmbientDoodadSet",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ejectDirection",
+      "member": "m_ejectDirection",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "repairGroundFx",
+      "member": "m_repairGroundFx",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "doNotHighlight",
+      "member": "m_doNotHighlight",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "healEffect",
+      "member": "m_healEffect",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "healEffectSpeed",
+      "member": "m_healEffectSpeed",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

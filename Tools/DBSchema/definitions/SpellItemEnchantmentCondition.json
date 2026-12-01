@@ -1,0 +1,196 @@
+{
+  "table": "SpellItemEnchantmentCondition",
+  "file": "DBFilesClient\\SpellItemEnchantmentCondition.dbc",
+  "record": "SpellItemEnchantmentConditionRec",
+  "idColumn": "id",
+  "numColumns": 31,
+  "rowSize": 64,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ltOperandType_0",
+      "member": "m_ltOperandType[0]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "ltOperandType_1",
+      "member": "m_ltOperandType[1]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "ltOperandType_2",
+      "member": "m_ltOperandType[2]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "ltOperandType_3",
+      "member": "m_ltOperandType[3]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "ltOperandType_4",
+      "member": "m_ltOperandType[4]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "ltOperand_0",
+      "member": "m_ltOperand[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ltOperand_1",
+      "member": "m_ltOperand[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ltOperand_2",
+      "member": "m_ltOperand[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ltOperand_3",
+      "member": "m_ltOperand[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ltOperand_4",
+      "member": "m_ltOperand[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "operator_0",
+      "member": "m_operator[0]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "operator_1",
+      "member": "m_operator[1]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "operator_2",
+      "member": "m_operator[2]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "operator_3",
+      "member": "m_operator[3]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "operator_4",
+      "member": "m_operator[4]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "rtOperandType_0",
+      "member": "m_rtOperandType[0]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "rtOperandType_1",
+      "member": "m_rtOperandType[1]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "rtOperandType_2",
+      "member": "m_rtOperandType[2]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "rtOperandType_3",
+      "member": "m_rtOperandType[3]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "rtOperandType_4",
+      "member": "m_rtOperandType[4]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "rtOperand_0",
+      "member": "m_rtOperand[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rtOperand_1",
+      "member": "m_rtOperand[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rtOperand_2",
+      "member": "m_rtOperand[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rtOperand_3",
+      "member": "m_rtOperand[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rtOperand_4",
+      "member": "m_rtOperand[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "logic_0",
+      "member": "m_logic[0]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "logic_1",
+      "member": "m_logic[1]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "logic_2",
+      "member": "m_logic[2]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "logic_3",
+      "member": "m_logic[3]",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "logic_4",
+      "member": "m_logic[4]",
+      "type": "int8",
+      "size": 1
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "table": "SpellCastTimes",
+  "file": "DBFilesClient\\SpellCastTimes.dbc",
+  "record": "SpellCastTimesRec",
+  "idColumn": "ID",
+  "numColumns": 4,
+  "rowSize": 16,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "base",
+      "member": "m_base",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "perLevel",
+      "member": "m_perLevel",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "minimum",
+      "member": "m_minimum",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

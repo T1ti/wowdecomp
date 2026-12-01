@@ -1,0 +1,46 @@
+{
+  "table": "PowerDisplay",
+  "file": "DBFilesClient\\PowerDisplay.dbc",
+  "record": "PowerDisplayRec",
+  "idColumn": "id",
+  "numColumns": 6,
+  "rowSize": 15,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "actualType",
+      "member": "m_actualType",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "globalStringBaseTag",
+      "member": "m_globalStringBaseTag",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "red",
+      "member": "m_red",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "green",
+      "member": "m_green",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "blue",
+      "member": "m_blue",
+      "type": "int8",
+      "size": 1
+    }
+  ]
+}

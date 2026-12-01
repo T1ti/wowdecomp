@@ -1,0 +1,472 @@
+{
+  "table": "CharStartOutfit",
+  "file": "DBFilesClient\\CharStartOutfit.dbc",
+  "record": "CharStartOutfitRec",
+  "idColumn": "ID",
+  "numColumns": 77,
+  "rowSize": 296,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "raceID",
+      "member": "m_raceID",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "classID",
+      "member": "m_classID",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "sexID",
+      "member": "m_sexID",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "outfitID",
+      "member": "m_outfitID",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "ItemID_0",
+      "member": "m_ItemID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_1",
+      "member": "m_ItemID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_2",
+      "member": "m_ItemID[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_3",
+      "member": "m_ItemID[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_4",
+      "member": "m_ItemID[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_5",
+      "member": "m_ItemID[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_6",
+      "member": "m_ItemID[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_7",
+      "member": "m_ItemID[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_8",
+      "member": "m_ItemID[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_9",
+      "member": "m_ItemID[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_10",
+      "member": "m_ItemID[10]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_11",
+      "member": "m_ItemID[11]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_12",
+      "member": "m_ItemID[12]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_13",
+      "member": "m_ItemID[13]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_14",
+      "member": "m_ItemID[14]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_15",
+      "member": "m_ItemID[15]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_16",
+      "member": "m_ItemID[16]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_17",
+      "member": "m_ItemID[17]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_18",
+      "member": "m_ItemID[18]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_19",
+      "member": "m_ItemID[19]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_20",
+      "member": "m_ItemID[20]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_21",
+      "member": "m_ItemID[21]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_22",
+      "member": "m_ItemID[22]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemID_23",
+      "member": "m_ItemID[23]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_0",
+      "member": "m_DisplayItemID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_1",
+      "member": "m_DisplayItemID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_2",
+      "member": "m_DisplayItemID[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_3",
+      "member": "m_DisplayItemID[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_4",
+      "member": "m_DisplayItemID[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_5",
+      "member": "m_DisplayItemID[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_6",
+      "member": "m_DisplayItemID[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_7",
+      "member": "m_DisplayItemID[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_8",
+      "member": "m_DisplayItemID[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_9",
+      "member": "m_DisplayItemID[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_10",
+      "member": "m_DisplayItemID[10]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_11",
+      "member": "m_DisplayItemID[11]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_12",
+      "member": "m_DisplayItemID[12]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_13",
+      "member": "m_DisplayItemID[13]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_14",
+      "member": "m_DisplayItemID[14]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_15",
+      "member": "m_DisplayItemID[15]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_16",
+      "member": "m_DisplayItemID[16]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_17",
+      "member": "m_DisplayItemID[17]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_18",
+      "member": "m_DisplayItemID[18]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_19",
+      "member": "m_DisplayItemID[19]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_20",
+      "member": "m_DisplayItemID[20]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_21",
+      "member": "m_DisplayItemID[21]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_22",
+      "member": "m_DisplayItemID[22]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "DisplayItemID_23",
+      "member": "m_DisplayItemID[23]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_0",
+      "member": "m_InventoryType[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_1",
+      "member": "m_InventoryType[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_2",
+      "member": "m_InventoryType[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_3",
+      "member": "m_InventoryType[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_4",
+      "member": "m_InventoryType[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_5",
+      "member": "m_InventoryType[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_6",
+      "member": "m_InventoryType[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_7",
+      "member": "m_InventoryType[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_8",
+      "member": "m_InventoryType[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_9",
+      "member": "m_InventoryType[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_10",
+      "member": "m_InventoryType[10]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_11",
+      "member": "m_InventoryType[11]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_12",
+      "member": "m_InventoryType[12]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_13",
+      "member": "m_InventoryType[13]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_14",
+      "member": "m_InventoryType[14]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_15",
+      "member": "m_InventoryType[15]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_16",
+      "member": "m_InventoryType[16]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_17",
+      "member": "m_InventoryType[17]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_18",
+      "member": "m_InventoryType[18]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_19",
+      "member": "m_InventoryType[19]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_20",
+      "member": "m_InventoryType[20]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_21",
+      "member": "m_InventoryType[21]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_22",
+      "member": "m_InventoryType[22]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "InventoryType_23",
+      "member": "m_InventoryType[23]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

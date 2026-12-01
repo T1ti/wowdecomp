@@ -1,0 +1,342 @@
+{
+  "table": "Holidays",
+  "file": "DBFilesClient\\Holidays.dbc",
+  "record": "HolidaysRec",
+  "idColumn": "id",
+  "numColumns": 55,
+  "rowSize": 220,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "duration_0",
+      "member": "m_duration[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "duration_1",
+      "member": "m_duration[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "duration_2",
+      "member": "m_duration[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "duration_3",
+      "member": "m_duration[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "duration_4",
+      "member": "m_duration[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "duration_5",
+      "member": "m_duration[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "duration_6",
+      "member": "m_duration[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "duration_7",
+      "member": "m_duration[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "duration_8",
+      "member": "m_duration[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "duration_9",
+      "member": "m_duration[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_0",
+      "member": "m_date[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_1",
+      "member": "m_date[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_2",
+      "member": "m_date[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_3",
+      "member": "m_date[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_4",
+      "member": "m_date[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_5",
+      "member": "m_date[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_6",
+      "member": "m_date[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_7",
+      "member": "m_date[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_8",
+      "member": "m_date[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_9",
+      "member": "m_date[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_10",
+      "member": "m_date[10]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_11",
+      "member": "m_date[11]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_12",
+      "member": "m_date[12]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_13",
+      "member": "m_date[13]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_14",
+      "member": "m_date[14]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_15",
+      "member": "m_date[15]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_16",
+      "member": "m_date[16]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_17",
+      "member": "m_date[17]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_18",
+      "member": "m_date[18]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_19",
+      "member": "m_date[19]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_20",
+      "member": "m_date[20]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_21",
+      "member": "m_date[21]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_22",
+      "member": "m_date[22]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_23",
+      "member": "m_date[23]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_24",
+      "member": "m_date[24]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "date_25",
+      "member": "m_date[25]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "region",
+      "member": "m_region",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "looping",
+      "member": "m_looping",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "calendarFlags_0",
+      "member": "m_calendarFlags[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "calendarFlags_1",
+      "member": "m_calendarFlags[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "calendarFlags_2",
+      "member": "m_calendarFlags[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "calendarFlags_3",
+      "member": "m_calendarFlags[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "calendarFlags_4",
+      "member": "m_calendarFlags[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "calendarFlags_5",
+      "member": "m_calendarFlags[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "calendarFlags_6",
+      "member": "m_calendarFlags[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "calendarFlags_7",
+      "member": "m_calendarFlags[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "calendarFlags_8",
+      "member": "m_calendarFlags[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "calendarFlags_9",
+      "member": "m_calendarFlags[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "holidayNameID",
+      "member": "m_holidayNameID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "holidayDescriptionID",
+      "member": "m_holidayDescriptionID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "textureFileName",
+      "member": "m_textureFileName",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "priority",
+      "member": "m_priority",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "calendarFilterType",
+      "member": "m_calendarFilterType",
+      "type": "int",
+      "size": 4,
+      "enum": "ENUM",
+      "comment": "ENUM HOLIDAY_CALENDAR_FILTER_TYPE"
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

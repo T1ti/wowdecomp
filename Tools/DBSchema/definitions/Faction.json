@@ -1,0 +1,388 @@
+{
+  "table": "Faction",
+  "file": "DBFilesClient\\Faction.dbc",
+  "record": "FactionRec",
+  "idColumn": "ID",
+  "numColumns": 57,
+  "rowSize": 228,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reputationIndex",
+      "member": "m_reputationIndex",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reputationRaceMask_0",
+      "member": "m_reputationRaceMask[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reputationRaceMask_1",
+      "member": "m_reputationRaceMask[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reputationRaceMask_2",
+      "member": "m_reputationRaceMask[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reputationRaceMask_3",
+      "member": "m_reputationRaceMask[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reputationClassMask_0",
+      "member": "m_reputationClassMask[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reputationClassMask_1",
+      "member": "m_reputationClassMask[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reputationClassMask_2",
+      "member": "m_reputationClassMask[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reputationClassMask_3",
+      "member": "m_reputationClassMask[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reputationBase_0",
+      "member": "m_reputationBase[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reputationBase_1",
+      "member": "m_reputationBase[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reputationBase_2",
+      "member": "m_reputationBase[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reputationBase_3",
+      "member": "m_reputationBase[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "reputationFlags_0",
+      "member": "m_reputationFlags[0]",
+      "type": "int",
+      "size": 4,
+      "enum": "FACTION_FLAGS"
+    },
+    {
+      "name": "reputationFlags_1",
+      "member": "m_reputationFlags[1]",
+      "type": "int",
+      "size": 4,
+      "enum": "FACTION_FLAGS"
+    },
+    {
+      "name": "reputationFlags_2",
+      "member": "m_reputationFlags[2]",
+      "type": "int",
+      "size": 4,
+      "enum": "FACTION_FLAGS"
+    },
+    {
+      "name": "reputationFlags_3",
+      "member": "m_reputationFlags[3]",
+      "type": "int",
+      "size": 4,
+      "enum": "FACTION_FLAGS"
+    },
+    {
+      "name": "parentFactionID",
+      "member": "m_parentFactionID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "parentFactionMod_0",
+      "member": "m_parentFactionMod[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "parentFactionMod_1",
+      "member": "m_parentFactionMod[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "parentFactionCap_0",
+      "member": "m_parentFactionCap[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "parentFactionCap_1",
+      "member": "m_parentFactionCap[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name_lang_enUS",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "name_lang_koKR",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "name_lang_frFR",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "name_lang_deDE",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "name_lang_zhCN",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "name_lang_zhTW",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "name_lang_esES",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "name_lang_esMX",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "name_lang_ruRU",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "name_lang_loc9",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "name_lang_loc10",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "name_lang_loc11",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "name_lang_loc12",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "name_lang_loc13",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "name_lang_loc14",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "name_lang_loc15",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "name_lang_flags",
+      "member": "m_name_lang",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "description_enUS",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "description_koKR",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "description_frFR",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "description_deDE",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "description_zhCN",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "description_zhTW",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "description_esES",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "description_esMX",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "description_ruRU",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "description_loc9",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "description_loc10",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "description_loc11",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "description_loc12",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "description_loc13",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "description_loc14",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "description_loc15",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "description_flags",
+      "member": "m_description",
+      "type": "locflags",
+      "size": 4
+    }
+  ]
+}

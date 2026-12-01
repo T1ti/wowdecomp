@@ -1,0 +1,456 @@
+{
+  "table": "Map",
+  "file": "DBFilesClient\\Map.dbc",
+  "record": "MapRec",
+  "idColumn": "ID",
+  "numColumns": 66,
+  "rowSize": 264,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Directory",
+      "member": "m_Directory",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "instanceType",
+      "member": "m_instanceType",
+      "type": "int",
+      "size": 4,
+      "enum": "MAP_INSTANCE_TYPE"
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "MAP_FLAGS"
+    },
+    {
+      "name": "PVP",
+      "member": "m_PVP",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "MapName_lang_enUS",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "MapName_lang_koKR",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "MapName_lang_frFR",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "MapName_lang_deDE",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "MapName_lang_zhCN",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "MapName_lang_zhTW",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "MapName_lang_esES",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "MapName_lang_esMX",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "MapName_lang_ruRU",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "MapName_lang_loc9",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "MapName_lang_loc10",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "MapName_lang_loc11",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "MapName_lang_loc12",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "MapName_lang_loc13",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "MapName_lang_loc14",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "MapName_lang_loc15",
+      "member": "m_MapName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "MapName_lang_flags",
+      "member": "m_MapName_lang",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "areaTableID",
+      "member": "m_areaTableID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mapDescription0_enUS",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "mapDescription0_koKR",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "mapDescription0_frFR",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "mapDescription0_deDE",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "mapDescription0_zhCN",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "mapDescription0_zhTW",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "mapDescription0_esES",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "mapDescription0_esMX",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "mapDescription0_ruRU",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "mapDescription0_loc9",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "mapDescription0_loc10",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "mapDescription0_loc11",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "mapDescription0_loc12",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "mapDescription0_loc13",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "mapDescription0_loc14",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "mapDescription0_loc15",
+      "member": "m_mapDescription0",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "mapDescription0_flags",
+      "member": "m_mapDescription0",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "mapDescription1_enUS",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "mapDescription1_koKR",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "mapDescription1_frFR",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "mapDescription1_deDE",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "mapDescription1_zhCN",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "mapDescription1_zhTW",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "mapDescription1_esES",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "mapDescription1_esMX",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "mapDescription1_ruRU",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "mapDescription1_loc9",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "mapDescription1_loc10",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "mapDescription1_loc11",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "mapDescription1_loc12",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "mapDescription1_loc13",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "mapDescription1_loc14",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "mapDescription1_loc15",
+      "member": "m_mapDescription1",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "mapDescription1_flags",
+      "member": "m_mapDescription1",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "loadingScreenID",
+      "member": "m_loadingScreenID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "minimapIconScale",
+      "member": "m_minimapIconScale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "corpseMapID",
+      "member": "m_corpseMapID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "corpse_0",
+      "member": "m_corpse[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "corpse_1",
+      "member": "m_corpse[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "timeOfDayOverride",
+      "member": "m_timeOfDayOverride",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "expansionID",
+      "member": "m_expansionID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "raidOffset",
+      "member": "m_raidOffset",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "maxPlayers",
+      "member": "m_maxPlayers",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

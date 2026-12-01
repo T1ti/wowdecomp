@@ -1,0 +1,77 @@
+{
+  "table": "BannedAddOns",
+  "file": "DBFilesClient\\BannedAddOns.dbc",
+  "record": "BannedAddOnsRec",
+  "idColumn": "id",
+  "numColumns": 11,
+  "rowSize": 44,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "nameMd5_0",
+      "member": "m_nameMd5[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "nameMd5_1",
+      "member": "m_nameMd5[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "nameMd5_2",
+      "member": "m_nameMd5[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "nameMd5_3",
+      "member": "m_nameMd5[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "versionMd5_0",
+      "member": "m_versionMd5[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "versionMd5_1",
+      "member": "m_versionMd5[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "versionMd5_2",
+      "member": "m_versionMd5[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "versionMd5_3",
+      "member": "m_versionMd5[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "lastModified",
+      "member": "m_lastModified",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "BANNED_ADDON_FLAGS"
+    }
+  ]
+}

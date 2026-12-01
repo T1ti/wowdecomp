@@ -1,0 +1,154 @@
+{
+  "table": "ScalingStatValues",
+  "file": "DBFilesClient\\ScalingStatValues.dbc",
+  "record": "ScalingStatValuesRec",
+  "idColumn": "id",
+  "numColumns": 24,
+  "rowSize": 96,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "charlevel",
+      "member": "m_charlevel",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "shoulderBudget",
+      "member": "m_shoulderBudget",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "trinketBudget",
+      "member": "m_trinketBudget",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponBudget1h",
+      "member": "m_weaponBudget1h",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rangedBudget",
+      "member": "m_rangedBudget",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "clothShoulderArmor",
+      "member": "m_clothShoulderArmor",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "leatherShoulderArmor",
+      "member": "m_leatherShoulderArmor",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mailShoulderArmor",
+      "member": "m_mailShoulderArmor",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "plateShoulderArmor",
+      "member": "m_plateShoulderArmor",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponDps1h",
+      "member": "m_weaponDps1h",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "weaponDps2h",
+      "member": "m_weaponDps2h",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellcasterDps1h",
+      "member": "m_spellcasterDps1h",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellcasterDps2h",
+      "member": "m_spellcasterDps2h",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rangedDps",
+      "member": "m_rangedDps",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "wandDps",
+      "member": "m_wandDps",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellPower",
+      "member": "m_spellPower",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "primaryBudget",
+      "member": "m_primaryBudget",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "tertiaryBudget",
+      "member": "m_tertiaryBudget",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "clothCloakArmor",
+      "member": "m_clothCloakArmor",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "clothChestArmor",
+      "member": "m_clothChestArmor",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "leatherChestArmor",
+      "member": "m_leatherChestArmor",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mailChestArmor",
+      "member": "m_mailChestArmor",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "plateChestArmor",
+      "member": "m_plateChestArmor",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

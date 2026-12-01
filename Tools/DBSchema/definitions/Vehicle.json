@@ -1,0 +1,251 @@
+{
+  "table": "Vehicle",
+  "file": "DBFilesClient\\Vehicle.dbc",
+  "record": "VehicleRec",
+  "idColumn": "id",
+  "numColumns": 40,
+  "rowSize": 160,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "turnSpeed",
+      "member": "m_turnSpeed",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pitchSpeed",
+      "member": "m_pitchSpeed",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pitchMin",
+      "member": "m_pitchMin",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pitchMax",
+      "member": "m_pitchMax",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "seatID_0",
+      "member": "m_seatID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "seatID_1",
+      "member": "m_seatID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "seatID_2",
+      "member": "m_seatID[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "seatID_3",
+      "member": "m_seatID[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "seatID_4",
+      "member": "m_seatID[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "seatID_5",
+      "member": "m_seatID[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "seatID_6",
+      "member": "m_seatID[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "seatID_7",
+      "member": "m_seatID[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mouseLookOffsetPitch",
+      "member": "m_mouseLookOffsetPitch",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "cameraFadeDistScalarMin",
+      "member": "m_cameraFadeDistScalarMin",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "cameraFadeDistScalarMax",
+      "member": "m_cameraFadeDistScalarMax",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "cameraPitchOffset",
+      "member": "m_cameraPitchOffset",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "facingLimitRight",
+      "member": "m_facingLimitRight",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "facingLimitLeft",
+      "member": "m_facingLimitLeft",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "msslTrgtTurnLingering",
+      "member": "m_msslTrgtTurnLingering",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "msslTrgtPitchLingering",
+      "member": "m_msslTrgtPitchLingering",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "msslTrgtMouseLingering",
+      "member": "m_msslTrgtMouseLingering",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "msslTrgtEndOpacity",
+      "member": "m_msslTrgtEndOpacity",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "msslTrgtArcSpeed",
+      "member": "m_msslTrgtArcSpeed",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "msslTrgtArcRepeat",
+      "member": "m_msslTrgtArcRepeat",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "msslTrgtArcWidth",
+      "member": "m_msslTrgtArcWidth",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "msslTrgtImpactRadius_0",
+      "member": "m_msslTrgtImpactRadius[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "msslTrgtImpactRadius_1",
+      "member": "m_msslTrgtImpactRadius[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "msslTrgtArcTexture",
+      "member": "m_msslTrgtArcTexture",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "msslTrgtImpactTexture",
+      "member": "m_msslTrgtImpactTexture",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "msslTrgtImpactModel_0",
+      "member": "m_msslTrgtImpactModel[0]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "msslTrgtImpactModel_1",
+      "member": "m_msslTrgtImpactModel[1]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "cameraYawOffset",
+      "member": "m_cameraYawOffset",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "uiLocomotionType",
+      "member": "m_uiLocomotionType",
+      "type": "int",
+      "size": 4,
+      "enum": "VEHICLE_UI_LOCOMOTION_TYPE"
+    },
+    {
+      "name": "msslTrgtImpactTexRadius",
+      "member": "m_msslTrgtImpactTexRadius",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "vehicleUiindicatorID",
+      "member": "m_vehicleUiindicatorID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "powerDisplayID_0",
+      "member": "m_powerDisplayID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "powerDisplayID_1",
+      "member": "m_powerDisplayID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "powerDisplayID_2",
+      "member": "m_powerDisplayID[2]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

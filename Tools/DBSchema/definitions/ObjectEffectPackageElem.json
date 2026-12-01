@@ -1,0 +1,36 @@
+{
+  "table": "ObjectEffectPackageElem",
+  "file": "DBFilesClient\\ObjectEffectPackageElem.dbc",
+  "record": "ObjectEffectPackageElemRec",
+  "idColumn": "id",
+  "numColumns": 4,
+  "rowSize": 16,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "objectEffectPackageID",
+      "member": "m_objectEffectPackageID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "objectEffectGroupID",
+      "member": "m_objectEffectGroupID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "stateType",
+      "member": "m_stateType",
+      "type": "int",
+      "size": 4,
+      "enum": "ENUM",
+      "comment": "ENUM OBJECT_EFFECT_STATE"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "table": "SpellVisualEffectName",
+  "file": "DBFilesClient\\SpellVisualEffectName.dbc",
+  "record": "SpellVisualEffectNameRec",
+  "idColumn": "ID",
+  "numColumns": 7,
+  "rowSize": 28,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "fileName",
+      "member": "m_fileName",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "areaEffectSize",
+      "member": "m_areaEffectSize",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "scale",
+      "member": "m_scale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "minAllowedScale",
+      "member": "m_minAllowedScale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "maxAllowedScale",
+      "member": "m_maxAllowedScale",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

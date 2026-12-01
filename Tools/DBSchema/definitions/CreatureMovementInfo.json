@@ -1,0 +1,22 @@
+{
+  "table": "CreatureMovementInfo",
+  "file": "DBFilesClient\\CreatureMovementInfo.dbc",
+  "record": "CreatureMovementInfoRec",
+  "idColumn": "id",
+  "numColumns": 2,
+  "rowSize": 8,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "smoothFacingChaseRate",
+      "member": "m_smoothFacingChaseRate",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

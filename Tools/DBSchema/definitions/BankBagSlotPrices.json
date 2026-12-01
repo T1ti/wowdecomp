@@ -1,0 +1,22 @@
+{
+  "table": "BankBagSlotPrices",
+  "file": "DBFilesClient\\BankBagSlotPrices.dbc",
+  "record": "BankBagSlotPricesRec",
+  "idColumn": "ID",
+  "numColumns": 2,
+  "rowSize": 8,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Cost",
+      "member": "m_Cost",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

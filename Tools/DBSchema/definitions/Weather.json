@@ -1,0 +1,59 @@
+{
+  "table": "Weather",
+  "file": "DBFilesClient\\Weather.dbc",
+  "record": "WeatherRec",
+  "idColumn": "id",
+  "numColumns": 8,
+  "rowSize": 32,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ambienceID",
+      "member": "m_ambienceID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "effectType",
+      "member": "m_effectType",
+      "type": "int",
+      "size": 4,
+      "comment": "WEATHER_EFFECT_TYPE; raw carrier retained for native code generation."
+    },
+    {
+      "name": "transitionSkyBox",
+      "member": "m_transitionSkyBox",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "effectColor_0",
+      "member": "m_effectColor[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "effectColor_1",
+      "member": "m_effectColor[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "effectColor_2",
+      "member": "m_effectColor[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "effectTexture",
+      "member": "m_effectTexture",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

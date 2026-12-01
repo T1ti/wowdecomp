@@ -1,0 +1,76 @@
+{
+  "table": "QuestFactionReward",
+  "file": "DBFilesClient\\QuestFactionReward.dbc",
+  "record": "QuestFactionRewardRec",
+  "idColumn": "id",
+  "numColumns": 11,
+  "rowSize": 44,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficulty_0",
+      "member": "m_difficulty[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficulty_1",
+      "member": "m_difficulty[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficulty_2",
+      "member": "m_difficulty[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficulty_3",
+      "member": "m_difficulty[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficulty_4",
+      "member": "m_difficulty[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficulty_5",
+      "member": "m_difficulty[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficulty_6",
+      "member": "m_difficulty[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficulty_7",
+      "member": "m_difficulty[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficulty_8",
+      "member": "m_difficulty[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "difficulty_9",
+      "member": "m_difficulty[9]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "table": "WorldMapArea",
+  "file": "DBFilesClient\\WorldMapArea.dbc",
+  "record": "WorldMapAreaRec",
+  "idColumn": "ID",
+  "numColumns": 11,
+  "rowSize": 44,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mapID",
+      "member": "m_mapID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "areaID",
+      "member": "m_areaID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "areaName",
+      "member": "m_areaName",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "locLeft",
+      "member": "m_locLeft",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locRight",
+      "member": "m_locRight",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locTop",
+      "member": "m_locTop",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locBottom",
+      "member": "m_locBottom",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "displayMapID",
+      "member": "m_displayMapID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "defaultDungeonFloor",
+      "member": "m_defaultDungeonFloor",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "parentWorldMapID",
+      "member": "m_parentWorldMapID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "table": "ItemRandomProperties",
+  "file": "DBFilesClient\\ItemRandomProperties.dbc",
+  "record": "ItemRandomPropertiesRec",
+  "idColumn": "id",
+  "numColumns": 24,
+  "rowSize": 96,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "enchantment_0",
+      "member": "m_enchantment[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "enchantment_1",
+      "member": "m_enchantment[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "enchantment_2",
+      "member": "m_enchantment[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "enchantment_3",
+      "member": "m_enchantment[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "enchantment_4",
+      "member": "m_enchantment[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "nameLang_enUS",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "nameLang_koKR",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "nameLang_frFR",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "nameLang_deDE",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "nameLang_zhCN",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "nameLang_zhTW",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "nameLang_esES",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "nameLang_esMX",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "nameLang_ruRU",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "nameLang_loc9",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "nameLang_loc10",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "nameLang_loc11",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "nameLang_loc12",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "nameLang_loc13",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "nameLang_loc14",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "nameLang_loc15",
+      "member": "m_nameLang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "nameLang_flags",
+      "member": "m_nameLang",
+      "type": "locflags",
+      "size": 4
+    }
+  ]
+}

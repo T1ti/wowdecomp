@@ -1,0 +1,58 @@
+{
+  "table": "GameObjectArtKit",
+  "file": "DBFilesClient\\GameObjectArtKit.dbc",
+  "record": "GameObjectArtKitRec",
+  "idColumn": "id",
+  "numColumns": 8,
+  "rowSize": 32,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "textureVariation_0",
+      "member": "m_textureVariation[0]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "textureVariation_1",
+      "member": "m_textureVariation[1]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "textureVariation_2",
+      "member": "m_textureVariation[2]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "attachModel_0",
+      "member": "m_attachModel[0]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "attachModel_1",
+      "member": "m_attachModel[1]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "attachModel_2",
+      "member": "m_attachModel[2]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "attachModel_3",
+      "member": "m_attachModel[3]",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "table": "CreatureModelData",
+  "file": "DBFilesClient\\CreatureModelData.dbc",
+  "record": "CreatureModelDataRec",
+  "idColumn": "ID",
+  "numColumns": 28,
+  "rowSize": 112,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "MODEL_FLAGS"
+    },
+    {
+      "name": "ModelName",
+      "member": "m_ModelName",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "sizeClass",
+      "member": "m_sizeClass",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "modelScale",
+      "member": "m_modelScale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "bloodID",
+      "member": "m_bloodID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "footprintTextureID",
+      "member": "m_footprintTextureID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "footprintTextureLength",
+      "member": "m_footprintTextureLength",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "footprintTextureWidth",
+      "member": "m_footprintTextureWidth",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "footprintParticleScale",
+      "member": "m_footprintParticleScale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "foleyMaterialID",
+      "member": "m_foleyMaterialID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "footstepShakeSize",
+      "member": "m_footstepShakeSize",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "deathThudShakeSize",
+      "member": "m_deathThudShakeSize",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundID",
+      "member": "m_soundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "collisionWidth",
+      "member": "m_collisionWidth",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "collisionHeight",
+      "member": "m_collisionHeight",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "mountHeight",
+      "member": "m_mountHeight",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "geoBoxMinX",
+      "member": "m_geoBoxMinX",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "geoBoxMinY",
+      "member": "m_geoBoxMinY",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "geoBoxMinZ",
+      "member": "m_geoBoxMinZ",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "geoBoxMaxX",
+      "member": "m_geoBoxMaxX",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "geoBoxMaxY",
+      "member": "m_geoBoxMaxY",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "geoBoxMaxZ",
+      "member": "m_geoBoxMaxZ",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "worldEffectScale",
+      "member": "m_worldEffectScale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "attachedEffectScale",
+      "member": "m_attachedEffectScale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "missileCollisionRadius",
+      "member": "m_missileCollisionRadius",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "missileCollisionPush",
+      "member": "m_missileCollisionPush",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "missileCollisionRaise",
+      "member": "m_missileCollisionRaise",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

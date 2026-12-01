@@ -1,0 +1,40 @@
+{
+  "table": "ZoneIntroMusicTable",
+  "file": "DBFilesClient\\ZoneIntroMusicTable.dbc",
+  "record": "ZoneIntroMusicTableRec",
+  "idColumn": "id",
+  "numColumns": 5,
+  "rowSize": 20,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "soundID",
+      "member": "m_soundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "priority",
+      "member": "m_priority",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "minDelayMinutes",
+      "member": "m_minDelayMinutes",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

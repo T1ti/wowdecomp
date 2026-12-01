@@ -1,0 +1,40 @@
+{
+  "table": "EmotesTextSound",
+  "file": "DBFilesClient\\EmotesTextSound.dbc",
+  "record": "EmotesTextSoundRec",
+  "idColumn": "id",
+  "numColumns": 5,
+  "rowSize": 20,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emotesTextID",
+      "member": "m_emotesTextID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "raceID",
+      "member": "m_raceID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "sexID",
+      "member": "m_sexID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundID",
+      "member": "m_soundID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

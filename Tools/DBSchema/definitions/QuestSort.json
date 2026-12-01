@@ -1,0 +1,134 @@
+{
+  "table": "QuestSort",
+  "file": "DBFilesClient\\QuestSort.dbc",
+  "record": "QuestSortRec",
+  "idColumn": "ID",
+  "numColumns": 18,
+  "rowSize": 72,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SortName_lang_enUS",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "SortName_lang_koKR",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "SortName_lang_frFR",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "SortName_lang_deDE",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "SortName_lang_zhCN",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "SortName_lang_zhTW",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "SortName_lang_esES",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "SortName_lang_esMX",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "SortName_lang_ruRU",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "SortName_lang_loc9",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "SortName_lang_loc10",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "SortName_lang_loc11",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "SortName_lang_loc12",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "SortName_lang_loc13",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "SortName_lang_loc14",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "SortName_lang_loc15",
+      "member": "m_SortName_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "SortName_lang_flags",
+      "member": "m_SortName_lang",
+      "type": "locflags",
+      "size": 4
+    }
+  ]
+}

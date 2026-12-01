@@ -1,0 +1,58 @@
+{
+  "table": "HelmetGeosetVisData",
+  "file": "DBFilesClient\\HelmetGeosetVisData.dbc",
+  "record": "HelmetGeosetVisDataRec",
+  "idColumn": "ID",
+  "numColumns": 8,
+  "rowSize": 32,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "hideGeoset_0",
+      "member": "m_hideGeoset[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "hideGeoset_1",
+      "member": "m_hideGeoset[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "hideGeoset_2",
+      "member": "m_hideGeoset[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "hideGeoset_3",
+      "member": "m_hideGeoset[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "hideGeoset_4",
+      "member": "m_hideGeoset[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "hideGeoset_5",
+      "member": "m_hideGeoset[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "hideGeoset_6",
+      "member": "m_hideGeoset[6]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

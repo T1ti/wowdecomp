@@ -1,0 +1,22 @@
+{
+  "table": "GMSurveyCurrentSurvey",
+  "file": "DBFilesClient\\GMSurveyCurrentSurvey.dbc",
+  "record": "GMSurveyCurrentSurveyRec",
+  "idColumn": "id",
+  "numColumns": 2,
+  "rowSize": 8,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "gmsurveyID",
+      "member": "m_gmsurveyID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

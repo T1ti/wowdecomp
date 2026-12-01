@@ -1,0 +1,142 @@
+{
+  "table": "ScalingStatDistribution",
+  "file": "DBFilesClient\\ScalingStatDistribution.dbc",
+  "record": "ScalingStatDistributionRec",
+  "idColumn": "id",
+  "numColumns": 22,
+  "rowSize": 88,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "statID_0",
+      "member": "m_statID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "statID_1",
+      "member": "m_statID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "statID_2",
+      "member": "m_statID[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "statID_3",
+      "member": "m_statID[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "statID_4",
+      "member": "m_statID[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "statID_5",
+      "member": "m_statID[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "statID_6",
+      "member": "m_statID[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "statID_7",
+      "member": "m_statID[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "statID_8",
+      "member": "m_statID[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "statID_9",
+      "member": "m_statID[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "bonus_0",
+      "member": "m_bonus[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "bonus_1",
+      "member": "m_bonus[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "bonus_2",
+      "member": "m_bonus[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "bonus_3",
+      "member": "m_bonus[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "bonus_4",
+      "member": "m_bonus[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "bonus_5",
+      "member": "m_bonus[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "bonus_6",
+      "member": "m_bonus[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "bonus_7",
+      "member": "m_bonus[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "bonus_8",
+      "member": "m_bonus[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "bonus_9",
+      "member": "m_bonus[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "maxlevel",
+      "member": "m_maxlevel",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

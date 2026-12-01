@@ -1,0 +1,28 @@
+{
+  "table": "LanguageWords",
+  "file": "DBFilesClient\\LanguageWords.dbc",
+  "record": "LanguageWordsRec",
+  "idColumn": "ID",
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "languageID",
+      "member": "m_languageID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "word",
+      "member": "m_word",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

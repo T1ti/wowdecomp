@@ -1,0 +1,34 @@
+{
+  "table": "NameGen",
+  "file": "DBFilesClient\\NameGen.dbc",
+  "record": "NameGenRec",
+  "idColumn": "id",
+  "numColumns": 4,
+  "rowSize": 16,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "raceID",
+      "member": "m_raceID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "sex",
+      "member": "m_sex",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

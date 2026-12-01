@@ -1,0 +1,46 @@
+{
+  "table": "ItemVisuals",
+  "file": "DBFilesClient\\ItemVisuals.dbc",
+  "record": "ItemVisualsRec",
+  "idColumn": "ID",
+  "numColumns": 6,
+  "rowSize": 24,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Slot_0",
+      "member": "m_Slot[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Slot_1",
+      "member": "m_Slot[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Slot_2",
+      "member": "m_Slot[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Slot_3",
+      "member": "m_Slot[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Slot_4",
+      "member": "m_Slot[4]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "table": "GameTables",
+  "file": "DBFilesClient\\GameTables.dbc",
+  "record": "GameTablesRec",
+  "idColumn": null,
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "numRows",
+      "member": "m_numRows",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "numColumns",
+      "member": "m_numColumns",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

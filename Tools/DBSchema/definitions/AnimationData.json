@@ -1,0 +1,62 @@
+{
+  "table": "AnimationData",
+  "file": "DBFilesClient\\AnimationData.dbc",
+  "record": "AnimationDataRec",
+  "idColumn": "id",
+  "numColumns": 8,
+  "rowSize": 32,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4,
+      "comment": "Global ANIMATION_ID."
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "weaponflags",
+      "member": "m_weaponflags",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "bodyflags",
+      "member": "m_bodyflags",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "comment": "FallbackFlags"
+    },
+    {
+      "name": "fallback",
+      "member": "m_fallback",
+      "type": "int",
+      "size": 4,
+      "comment": "Global ANIMATION_ID."
+    },
+    {
+      "name": "behaviorID",
+      "member": "m_behaviorID",
+      "type": "int",
+      "size": 4,
+      "comment": "Base ANIMATION_ID shared by behavior tiers."
+    },
+    {
+      "name": "behaviorTier",
+      "member": "m_behaviorTier",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

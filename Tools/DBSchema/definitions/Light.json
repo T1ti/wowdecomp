@@ -1,0 +1,100 @@
+{
+  "table": "Light",
+  "file": "DBFilesClient\\Light.dbc",
+  "record": "LightRec",
+  "idColumn": "id",
+  "numColumns": 15,
+  "rowSize": 60,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "continentID",
+      "member": "m_continentID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "gameCoords_0",
+      "member": "m_gameCoords[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "gameCoords_1",
+      "member": "m_gameCoords[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "gameCoords_2",
+      "member": "m_gameCoords[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "gameFalloff_l",
+      "member": "m_gameFalloff.l",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "gameFalloff_h",
+      "member": "m_gameFalloff.h",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "lightParamsID_0",
+      "member": "m_lightParamsID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "lightParamsID_1",
+      "member": "m_lightParamsID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "lightParamsID_2",
+      "member": "m_lightParamsID[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "lightParamsID_3",
+      "member": "m_lightParamsID[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "lightParamsID_4",
+      "member": "m_lightParamsID[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "lightParamsID_5",
+      "member": "m_lightParamsID[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "lightParamsID_6",
+      "member": "m_lightParamsID[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "lightParamsID_7",
+      "member": "m_lightParamsID[7]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

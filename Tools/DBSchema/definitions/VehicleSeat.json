@@ -1,0 +1,378 @@
+{
+  "table": "VehicleSeat",
+  "file": "DBFilesClient\\VehicleSeat.dbc",
+  "record": "VehicleSeatRec",
+  "idColumn": "id",
+  "numColumns": 58,
+  "rowSize": 232,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "VEHICLE_SEAT_FLAGS"
+    },
+    {
+      "name": "attachmentID",
+      "member": "m_attachmentID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "attachmentOffset_0",
+      "member": "m_attachmentOffset[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "attachmentOffset_1",
+      "member": "m_attachmentOffset[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "attachmentOffset_2",
+      "member": "m_attachmentOffset[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "enterPreDelay",
+      "member": "m_enterPreDelay",
+      "type": "float",
+      "size": 4,
+      "enum": "STATE_ENTER_DELAY",
+      "comment": "STATE_ENTER_DELAY length (name inferred)"
+    },
+    {
+      "name": "enterSpeed",
+      "member": "m_enterSpeed",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "enterGravity",
+      "member": "m_enterGravity",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "enterMinDuration",
+      "member": "m_enterMinDuration",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "enterMaxDuration",
+      "member": "m_enterMaxDuration",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "enterMinArcHeight",
+      "member": "m_enterMinArcHeight",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "enterMaxArcHeight",
+      "member": "m_enterMaxArcHeight",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "enterAnimStart",
+      "member": "m_enterAnimStart",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "enterAnimLoop",
+      "member": "m_enterAnimLoop",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rideAnimStart",
+      "member": "m_rideAnimStart",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rideAnimLoop",
+      "member": "m_rideAnimLoop",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rideUpperAnimStart",
+      "member": "m_rideUpperAnimStart",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rideUpperAnimLoop",
+      "member": "m_rideUpperAnimLoop",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "exitPreDelay",
+      "member": "m_exitPreDelay",
+      "type": "float",
+      "size": 4,
+      "enum": "STATE_EXIT_DELAY",
+      "comment": "STATE_EXIT_DELAY length (name inferred)"
+    },
+    {
+      "name": "exitSpeed",
+      "member": "m_exitSpeed",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "exitGravity",
+      "member": "m_exitGravity",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "exitMinDuration",
+      "member": "m_exitMinDuration",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "exitMaxDuration",
+      "member": "m_exitMaxDuration",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "exitMinArcHeight",
+      "member": "m_exitMinArcHeight",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "exitMaxArcHeight",
+      "member": "m_exitMaxArcHeight",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "exitAnimStart",
+      "member": "m_exitAnimStart",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "exitAnimLoop",
+      "member": "m_exitAnimLoop",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "exitAnimEnd",
+      "member": "m_exitAnimEnd",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "passengerYaw",
+      "member": "m_passengerYaw",
+      "type": "float",
+      "size": 4,
+      "comment": "subtracted from the facing before RotateAroundZ (name inferred)"
+    },
+    {
+      "name": "passengerPitch",
+      "member": "m_passengerPitch",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "passengerRoll",
+      "member": "m_passengerRoll",
+      "type": "float",
+      "size": 4,
+      "comment": "RotateAroundX (name inferred)"
+    },
+    {
+      "name": "passengerAttachmentID",
+      "member": "m_passengerAttachmentID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "vehicleEnterAnim",
+      "member": "m_vehicleEnterAnim",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "vehicleExitAnim",
+      "member": "m_vehicleExitAnim",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "vehicleRideAnimLoop",
+      "member": "m_vehicleRideAnimLoop",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "field33512213034",
+      "member": "m_field33512213034",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "vehicleExitAnimBone",
+      "member": "m_vehicleExitAnimBone",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "vehicleEnterAnimBone",
+      "member": "m_vehicleEnterAnimBone",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "enterTransitionAnimTimeout",
+      "member": "m_enterTransitionAnimTimeout",
+      "type": "float",
+      "size": 4,
+      "comment": "seconds, with VEHICLE_SEAT_FLAG_TRANSITION_ANIM_ENTER_TIMER (name inferred)"
+    },
+    {
+      "name": "exitTransitionAnimTimeout",
+      "member": "m_exitTransitionAnimTimeout",
+      "type": "float",
+      "size": 4,
+      "comment": "seconds, with VEHICLE_SEAT_FLAG_TRANSITION_ANIM_EXIT_TIMER (name inferred)"
+    },
+    {
+      "name": "vehicleAbilityDisplay",
+      "member": "m_vehicleAbilityDisplay",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "enterUisoundID",
+      "member": "m_enterUisoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "exitUisoundID",
+      "member": "m_exitUisoundID",
+      "type": "int",
+      "size": 4,
+      "comment": "sound passed with UNIT_EXITED_VEHICLE (name inferred)"
+    },
+    {
+      "name": "uiSkin",
+      "member": "m_uiSkin",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flagsB",
+      "member": "m_flagsB",
+      "type": "int",
+      "size": 4,
+      "enum": "VEHICLE_SEAT_FLAGS_B"
+    },
+    {
+      "name": "cameraEnterDelay",
+      "member": "m_cameraEnterDelay",
+      "type": "float",
+      "size": 4,
+      "comment": "with VEHICLE_SEAT_FLAG_B_CAMERA_ENTER_TIMING (name inferred)"
+    },
+    {
+      "name": "cameraEnterDuration",
+      "member": "m_cameraEnterDuration",
+      "type": "float",
+      "size": 4,
+      "comment": "with VEHICLE_SEAT_FLAG_B_CAMERA_ENTER_TIMING (name inferred)"
+    },
+    {
+      "name": "cameraExitDelay",
+      "member": "m_cameraExitDelay",
+      "type": "float",
+      "size": 4,
+      "comment": "with VEHICLE_SEAT_FLAG_B_CAMERA_EXIT_TIMING (name inferred)"
+    },
+    {
+      "name": "cameraExitDuration",
+      "member": "m_cameraExitDuration",
+      "type": "float",
+      "size": 4,
+      "comment": "with VEHICLE_SEAT_FLAG_B_CAMERA_EXIT_TIMING (name inferred)"
+    },
+    {
+      "name": "field33512213048",
+      "member": "m_field33512213048",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "field33512213049",
+      "member": "m_field33512213049",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "field33512213050",
+      "member": "m_field33512213050",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "cameraPosChaseRate",
+      "member": "m_cameraPosChaseRate",
+      "type": "float",
+      "size": 4,
+      "comment": "position chaser time is 20 / rate (name inferred)"
+    },
+    {
+      "name": "cameraFacingChaseRate",
+      "member": "m_cameraFacingChaseRate",
+      "type": "float",
+      "size": 4,
+      "comment": "facing chaser time is 20 / rate (name inferred)"
+    },
+    {
+      "name": "cameraEnteringZoom",
+      "member": "m_cameraEnteringZoom",
+      "type": "float",
+      "size": 4,
+      "comment": "with VEHICLE_SEAT_FLAG_B_CAMERA_HAS_ENTER_ZOOM (name inferred)"
+    },
+    {
+      "name": "cameraSeatZoomMin",
+      "member": "m_cameraSeatZoomMin",
+      "type": "float",
+      "size": 4,
+      "comment": "with VEHICLE_SEAT_FLAG_B_CAMERA_HAS_ZOOM_MIN (name inferred)"
+    },
+    {
+      "name": "cameraSeatZoomMax",
+      "member": "m_cameraSeatZoomMax",
+      "type": "float",
+      "size": 4,
+      "comment": "with VEHICLE_SEAT_FLAG_B_CAMERA_HAS_ZOOM_MAX (name inferred)"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "table": "SoundEntriesAdvanced",
+  "file": "DBFilesClient\\SoundEntriesAdvanced.dbc",
+  "record": "SoundEntriesAdvancedRec",
+  "idColumn": "id",
+  "numColumns": 24,
+  "rowSize": 96,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundEntryID",
+      "member": "m_soundEntryID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "innerRadius2d",
+      "member": "m_innerRadius2d",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "timeA",
+      "member": "m_timeA",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "timeB",
+      "member": "m_timeB",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "timeC",
+      "member": "m_timeC",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "timeD",
+      "member": "m_timeD",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "randomOffsetRange",
+      "member": "m_randomOffsetRange",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "usage",
+      "member": "m_usage",
+      "type": "int",
+      "size": 4,
+      "enum": "SI2_SOUND_USAGE"
+    },
+    {
+      "name": "timeIntervalMin",
+      "member": "m_timeIntervalMin",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "timeIntervalMax",
+      "member": "m_timeIntervalMax",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "volumeSliderCategory",
+      "member": "m_volumeSliderCategory",
+      "type": "int",
+      "size": 4,
+      "enum": "SI2_SOUND_GROUP"
+    },
+    {
+      "name": "duckToSfx",
+      "member": "m_duckToSfx",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "duckToMusic",
+      "member": "m_duckToMusic",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "duckToAmbience",
+      "member": "m_duckToAmbience",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "innerRadiusOfInfluence",
+      "member": "m_innerRadiusOfInfluence",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "outerRadiusOfInfluence",
+      "member": "m_outerRadiusOfInfluence",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "timeToDuck",
+      "member": "m_timeToDuck",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "timeToUnduck",
+      "member": "m_timeToUnduck",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "insideAngle",
+      "member": "m_insideAngle",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "outsideAngle",
+      "member": "m_outsideAngle",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "outsideVolume",
+      "member": "m_outsideVolume",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "outerRadius2d",
+      "member": "m_outerRadius2d",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

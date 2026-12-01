@@ -1,0 +1,284 @@
+{
+  "table": "BarberShopStyle",
+  "file": "DBFilesClient\\BarberShopStyle.dbc",
+  "record": "BarberShopStyleRec",
+  "idColumn": "id",
+  "numColumns": 40,
+  "rowSize": 160,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "type",
+      "member": "m_type",
+      "type": "int",
+      "size": 4,
+      "enum": "ENUM",
+      "comment": "ENUM BARBER_SHOP_STYLE_TYPE"
+    },
+    {
+      "name": "displayName_enUS",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "displayName_koKR",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "displayName_frFR",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "displayName_deDE",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "displayName_zhCN",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "displayName_zhTW",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "displayName_esES",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "displayName_esMX",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "displayName_ruRU",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "displayName_loc9",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "displayName_loc10",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "displayName_loc11",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "displayName_loc12",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "displayName_loc13",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "displayName_loc14",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "displayName_loc15",
+      "member": "m_displayName",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "displayName_flags",
+      "member": "m_displayName",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "description_enUS",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "description_koKR",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "description_frFR",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "description_deDE",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "description_zhCN",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "description_zhTW",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "description_esES",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "description_esMX",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "description_ruRU",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "description_loc9",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "description_loc10",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "description_loc11",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "description_loc12",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "description_loc13",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "description_loc14",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "description_loc15",
+      "member": "m_description",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "description_flags",
+      "member": "m_description",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "costModifier",
+      "member": "m_costModifier",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "race",
+      "member": "m_race",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "sex",
+      "member": "m_sex",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data",
+      "member": "m_data",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

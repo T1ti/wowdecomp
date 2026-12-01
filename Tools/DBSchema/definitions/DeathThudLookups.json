@@ -1,0 +1,40 @@
+{
+  "table": "DeathThudLookups",
+  "file": "DBFilesClient\\DeathThudLookups.dbc",
+  "record": "DeathThudLookupsRec",
+  "idColumn": "ID",
+  "numColumns": 5,
+  "rowSize": 20,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SizeClass",
+      "member": "m_SizeClass",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "TerrainTypeSoundID",
+      "member": "m_TerrainTypeSoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SoundEntryID",
+      "member": "m_SoundEntryID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SoundEntryIDWater",
+      "member": "m_SoundEntryIDWater",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

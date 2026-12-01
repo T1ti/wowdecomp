@@ -1,0 +1,34 @@
+{
+  "table": "Cfg_Configs",
+  "file": "DBFilesClient\\Cfg_Configs.dbc",
+  "record": "Cfg_ConfigsRec",
+  "idColumn": null,
+  "numColumns": 4,
+  "rowSize": 16,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "realmType",
+      "member": "m_realmType",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "playerKillingAllowed",
+      "member": "m_playerKillingAllowed",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "roleplaying",
+      "member": "m_roleplaying",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

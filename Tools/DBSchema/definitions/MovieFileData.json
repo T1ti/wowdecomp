@@ -1,0 +1,22 @@
+{
+  "table": "MovieFileData",
+  "file": "DBFilesClient\\MovieFileData.dbc",
+  "record": "MovieFileDataRec",
+  "idColumn": "id",
+  "numColumns": 2,
+  "rowSize": 8,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "resolution",
+      "member": "m_resolution",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "table": "Stationery",
+  "file": "DBFilesClient\\Stationery.dbc",
+  "record": "StationeryRec",
+  "idColumn": "id",
+  "numColumns": 4,
+  "rowSize": 16,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID",
+      "member": "m_itemID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "texture",
+      "member": "m_texture",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

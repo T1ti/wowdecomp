@@ -1,0 +1,40 @@
+{
+  "table": "AttackAnimKits",
+  "file": "DBFilesClient\\AttackAnimKits.dbc",
+  "record": "AttackAnimKitsRec",
+  "idColumn": "ID",
+  "numColumns": 5,
+  "rowSize": 20,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ItemSubclassID",
+      "member": "m_ItemSubclassID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "AnimTypeID",
+      "member": "m_AnimTypeID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "AnimFrequency",
+      "member": "m_AnimFrequency",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "WhichHand",
+      "member": "m_WhichHand",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

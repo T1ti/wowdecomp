@@ -1,0 +1,146 @@
+{
+  "table": "GMSurveyAnswers",
+  "file": "DBFilesClient\\GMSurveyAnswers.dbc",
+  "record": "GMSurveyAnswersRec",
+  "idColumn": "id",
+  "numColumns": 20,
+  "rowSize": 80,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "sortIndex",
+      "member": "m_sortIndex",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "gmsurveyQuestionID",
+      "member": "m_gmsurveyQuestionID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "answer_enUS",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "answer_koKR",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "answer_frFR",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "answer_deDE",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "answer_zhCN",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "answer_zhTW",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "answer_esES",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "answer_esMX",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "answer_ruRU",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "answer_loc9",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "answer_loc10",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "answer_loc11",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "answer_loc12",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "answer_loc13",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "answer_loc14",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "answer_loc15",
+      "member": "m_answer",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "answer_flags",
+      "member": "m_answer",
+      "type": "locflags",
+      "size": 4
+    }
+  ]
+}

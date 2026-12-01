@@ -1,0 +1,149 @@
+{
+  "table": "Talent",
+  "file": "DBFilesClient\\Talent.dbc",
+  "record": "TalentRec",
+  "idColumn": "id",
+  "numColumns": 23,
+  "rowSize": 92,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "tabID",
+      "member": "m_tabID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "tierID",
+      "member": "m_tierID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "columnIndex",
+      "member": "m_columnIndex",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellRank_0",
+      "member": "m_spellRank[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellRank_1",
+      "member": "m_spellRank[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellRank_2",
+      "member": "m_spellRank[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellRank_3",
+      "member": "m_spellRank[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellRank_4",
+      "member": "m_spellRank[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellRank_5",
+      "member": "m_spellRank[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellRank_6",
+      "member": "m_spellRank[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellRank_7",
+      "member": "m_spellRank[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellRank_8",
+      "member": "m_spellRank[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "prereqTalent_0",
+      "member": "m_prereqTalent[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "prereqTalent_1",
+      "member": "m_prereqTalent[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "prereqTalent_2",
+      "member": "m_prereqTalent[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "prereqRank_0",
+      "member": "m_prereqRank[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "prereqRank_1",
+      "member": "m_prereqRank[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "prereqRank_2",
+      "member": "m_prereqRank[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "TALENT_FLAGS"
+    },
+    {
+      "name": "requiredSpellID",
+      "member": "m_requiredSpellID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "categoryMask_0",
+      "member": "m_categoryMask[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "categoryMask_1",
+      "member": "m_categoryMask[1]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

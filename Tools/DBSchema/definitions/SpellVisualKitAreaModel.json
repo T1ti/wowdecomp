@@ -1,0 +1,28 @@
+{
+  "table": "SpellVisualKitAreaModel",
+  "file": "DBFilesClient\\SpellVisualKitAreaModel.dbc",
+  "record": "SpellVisualKitAreaModelRec",
+  "idColumn": "id",
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "enumID",
+      "member": "m_enumID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

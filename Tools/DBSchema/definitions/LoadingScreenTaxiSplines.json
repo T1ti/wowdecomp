@@ -1,0 +1,124 @@
+{
+  "table": "LoadingScreenTaxiSplines",
+  "file": "DBFilesClient\\LoadingScreenTaxiSplines.dbc",
+  "record": "LoadingScreenTaxiSplinesRec",
+  "idColumn": "id",
+  "numColumns": 19,
+  "rowSize": 76,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "pathID",
+      "member": "m_pathID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "locx_0",
+      "member": "m_locx[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locx_1",
+      "member": "m_locx[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locx_2",
+      "member": "m_locx[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locx_3",
+      "member": "m_locx[3]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locx_4",
+      "member": "m_locx[4]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locx_5",
+      "member": "m_locx[5]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locx_6",
+      "member": "m_locx[6]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locx_7",
+      "member": "m_locx[7]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locy_0",
+      "member": "m_locy[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locy_1",
+      "member": "m_locy[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locy_2",
+      "member": "m_locy[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locy_3",
+      "member": "m_locy[3]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locy_4",
+      "member": "m_locy[4]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locy_5",
+      "member": "m_locy[5]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locy_6",
+      "member": "m_locy[6]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "locy_7",
+      "member": "m_locy[7]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "legIndex",
+      "member": "m_legIndex",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

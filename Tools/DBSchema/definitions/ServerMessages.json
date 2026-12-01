@@ -1,0 +1,134 @@
+{
+  "table": "ServerMessages",
+  "file": "DBFilesClient\\ServerMessages.dbc",
+  "record": "ServerMessagesRec",
+  "idColumn": "id",
+  "numColumns": 18,
+  "rowSize": 72,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "text_enUS",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "text_koKR",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "text_frFR",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "text_deDE",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "text_zhCN",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "text_zhTW",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "text_esES",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "text_esMX",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "text_ruRU",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "text_loc9",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "text_loc10",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "text_loc11",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "text_loc12",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "text_loc13",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "text_loc14",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "text_loc15",
+      "member": "m_text",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "text_flags",
+      "member": "m_text",
+      "type": "locflags",
+      "size": 4
+    }
+  ]
+}

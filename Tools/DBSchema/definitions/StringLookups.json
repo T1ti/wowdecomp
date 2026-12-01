@@ -1,0 +1,22 @@
+{
+  "table": "StringLookups",
+  "file": "DBFilesClient\\StringLookups.dbc",
+  "record": "StringLookupsRec",
+  "idColumn": "ID",
+  "numColumns": 2,
+  "rowSize": 8,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "String",
+      "member": "m_String",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

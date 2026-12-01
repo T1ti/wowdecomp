@@ -1,0 +1,51 @@
+{
+  "table": "SummonProperties",
+  "file": "DBFilesClient\\SummonProperties.dbc",
+  "record": "SummonPropertiesRec",
+  "idColumn": "id",
+  "numColumns": 6,
+  "rowSize": 24,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "control",
+      "member": "m_control",
+      "type": "int",
+      "size": 4,
+      "enum": "SUMMON_CONTROL"
+    },
+    {
+      "name": "faction",
+      "member": "m_faction",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "title",
+      "member": "m_title",
+      "type": "int",
+      "size": 4,
+      "enum": "SUMMON_TYPE",
+      "comment": "-1 selects the default creature title."
+    },
+    {
+      "name": "slot",
+      "member": "m_slot",
+      "type": "int",
+      "size": 4,
+      "enum": "SUMMON_SLOT"
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "SUMMON_PROPERTIES_FLAGS"
+    }
+  ]
+}

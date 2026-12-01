@@ -1,0 +1,106 @@
+{
+  "table": "ItemExtendedCost",
+  "file": "DBFilesClient\\ItemExtendedCost.dbc",
+  "record": "ItemExtendedCostRec",
+  "idColumn": "id",
+  "numColumns": 16,
+  "rowSize": 64,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "honorPoints",
+      "member": "m_honorPoints",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "arenaPoints",
+      "member": "m_arenaPoints",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "arenaBracket",
+      "member": "m_arenaBracket",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_0",
+      "member": "m_itemID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_1",
+      "member": "m_itemID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_2",
+      "member": "m_itemID[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_3",
+      "member": "m_itemID[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_4",
+      "member": "m_itemID[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemCount_0",
+      "member": "m_itemCount[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemCount_1",
+      "member": "m_itemCount[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemCount_2",
+      "member": "m_itemCount[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemCount_3",
+      "member": "m_itemCount[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemCount_4",
+      "member": "m_itemCount[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "requiredArenaRating",
+      "member": "m_requiredArenaRating",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemPurchaseGroup",
+      "member": "m_itemPurchaseGroup",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

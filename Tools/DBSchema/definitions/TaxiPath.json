@@ -1,0 +1,34 @@
+{
+  "table": "TaxiPath",
+  "file": "DBFilesClient\\TaxiPath.dbc",
+  "record": "TaxiPathRec",
+  "idColumn": "ID",
+  "numColumns": 4,
+  "rowSize": 16,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "FromTaxiNode",
+      "member": "m_FromTaxiNode",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ToTaxiNode",
+      "member": "m_ToTaxiNode",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Cost",
+      "member": "m_Cost",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "table": "DeclinedWord",
+  "file": "DBFilesClient\\DeclinedWord.dbc",
+  "record": "DeclinedWordRec",
+  "idColumn": "id",
+  "numColumns": 2,
+  "rowSize": 8,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "word",
+      "member": "m_word",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

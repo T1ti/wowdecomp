@@ -1,0 +1,28 @@
+{
+  "table": "NamesProfanity",
+  "file": "DBFilesClient\\NamesProfanity.dbc",
+  "record": "NamesProfanityRec",
+  "idColumn": "ID",
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "Name",
+      "member": "m_Name",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "language",
+      "member": "m_language",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

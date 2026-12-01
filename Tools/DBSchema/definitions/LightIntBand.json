@@ -1,0 +1,214 @@
+{
+  "table": "LightIntBand",
+  "file": "DBFilesClient\\LightIntBand.dbc",
+  "record": "LightIntBandRec",
+  "idColumn": "id",
+  "numColumns": 34,
+  "rowSize": 136,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "num",
+      "member": "m_num",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_0",
+      "member": "m_time[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_1",
+      "member": "m_time[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_2",
+      "member": "m_time[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_3",
+      "member": "m_time[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_4",
+      "member": "m_time[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_5",
+      "member": "m_time[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_6",
+      "member": "m_time[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_7",
+      "member": "m_time[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_8",
+      "member": "m_time[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_9",
+      "member": "m_time[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_10",
+      "member": "m_time[10]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_11",
+      "member": "m_time[11]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_12",
+      "member": "m_time[12]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_13",
+      "member": "m_time[13]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_14",
+      "member": "m_time[14]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "time_15",
+      "member": "m_time[15]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_0",
+      "member": "m_data[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_1",
+      "member": "m_data[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_2",
+      "member": "m_data[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_3",
+      "member": "m_data[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_4",
+      "member": "m_data[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_5",
+      "member": "m_data[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_6",
+      "member": "m_data[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_7",
+      "member": "m_data[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_8",
+      "member": "m_data[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_9",
+      "member": "m_data[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_10",
+      "member": "m_data[10]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_11",
+      "member": "m_data[11]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_12",
+      "member": "m_data[12]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_13",
+      "member": "m_data[13]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_14",
+      "member": "m_data[14]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data_15",
+      "member": "m_data[15]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

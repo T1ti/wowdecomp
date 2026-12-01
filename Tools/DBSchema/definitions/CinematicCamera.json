@@ -1,0 +1,52 @@
+{
+  "table": "CinematicCamera",
+  "file": "DBFilesClient\\CinematicCamera.dbc",
+  "record": "CinematicCameraRec",
+  "idColumn": "ID",
+  "numColumns": 7,
+  "rowSize": 28,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "model",
+      "member": "m_model",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "soundID",
+      "member": "m_soundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "origin_0",
+      "member": "m_origin[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "origin_1",
+      "member": "m_origin[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "origin_2",
+      "member": "m_origin[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "originFacing",
+      "member": "m_originFacing",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

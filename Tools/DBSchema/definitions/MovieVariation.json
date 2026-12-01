@@ -1,0 +1,28 @@
+{
+  "table": "MovieVariation",
+  "file": "DBFilesClient\\MovieVariation.dbc",
+  "record": "MovieVariationRec",
+  "idColumn": "id",
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "movieID",
+      "member": "m_movieID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "fileDataID",
+      "member": "m_fileDataID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

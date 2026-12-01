@@ -1,0 +1,22 @@
+{
+  "table": "FootprintTextures",
+  "file": "DBFilesClient\\FootprintTextures.dbc",
+  "record": "FootprintTexturesRec",
+  "idColumn": "ID",
+  "numColumns": 2,
+  "rowSize": 8,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "FootstepFilename",
+      "member": "m_FootstepFilename",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

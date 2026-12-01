@@ -1,0 +1,70 @@
+{
+  "table": "UnitBlood",
+  "file": "DBFilesClient\\UnitBlood.dbc",
+  "record": "UnitBloodRec",
+  "idColumn": "ID",
+  "numColumns": 10,
+  "rowSize": 40,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "CombatBloodSpurtFront_0",
+      "member": "m_CombatBloodSpurtFront[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "CombatBloodSpurtFront_1",
+      "member": "m_CombatBloodSpurtFront[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "CombatBloodSpurtBack_0",
+      "member": "m_CombatBloodSpurtBack[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "CombatBloodSpurtBack_1",
+      "member": "m_CombatBloodSpurtBack[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "GroundBlood_0",
+      "member": "m_GroundBlood[0]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "GroundBlood_1",
+      "member": "m_GroundBlood[1]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "GroundBlood_2",
+      "member": "m_GroundBlood[2]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "GroundBlood_3",
+      "member": "m_GroundBlood[3]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "GroundBlood_4",
+      "member": "m_GroundBlood[4]",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

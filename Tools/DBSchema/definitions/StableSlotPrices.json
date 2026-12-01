@@ -1,0 +1,22 @@
+{
+  "table": "StableSlotPrices",
+  "file": "DBFilesClient\\StableSlotPrices.dbc",
+  "record": "StableSlotPricesRec",
+  "idColumn": "id",
+  "numColumns": 2,
+  "rowSize": 8,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "cost",
+      "member": "m_cost",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

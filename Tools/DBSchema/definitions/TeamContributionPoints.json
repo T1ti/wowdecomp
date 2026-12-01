@@ -1,0 +1,22 @@
+{
+  "table": "TeamContributionPoints",
+  "file": "DBFilesClient\\TeamContributionPoints.dbc",
+  "record": "TeamContributionPointsRec",
+  "idColumn": "id",
+  "numColumns": 2,
+  "rowSize": 8,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "data",
+      "member": "m_data",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

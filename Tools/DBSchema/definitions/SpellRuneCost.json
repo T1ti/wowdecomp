@@ -1,0 +1,40 @@
+{
+  "table": "SpellRuneCost",
+  "file": "DBFilesClient\\SpellRuneCost.dbc",
+  "record": "SpellRuneCostRec",
+  "idColumn": "id",
+  "numColumns": 5,
+  "rowSize": 20,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "blood",
+      "member": "m_blood",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "unholy",
+      "member": "m_unholy",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "frost",
+      "member": "m_frost",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "runicPower",
+      "member": "m_runicPower",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

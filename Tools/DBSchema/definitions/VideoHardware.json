@@ -1,0 +1,148 @@
+{
+  "table": "VideoHardware",
+  "file": "DBFilesClient\\VideoHardware.dbc",
+  "record": "VideoHardwareRec",
+  "idColumn": "id",
+  "numColumns": 23,
+  "rowSize": 92,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "vendorID",
+      "member": "m_vendorID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "deviceID",
+      "member": "m_deviceID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "farclipIdx",
+      "member": "m_farclipIdx",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "terrainLODDistIdx",
+      "member": "m_terrainLODDistIdx",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "terrainShadowLOD",
+      "member": "m_terrainShadowLOD",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "detailDoodadDensityIdx",
+      "member": "m_detailDoodadDensityIdx",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "detailDoodadAlpha",
+      "member": "m_detailDoodadAlpha",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "animatingDoodadIdx",
+      "member": "m_animatingDoodadIdx",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "trilinear",
+      "member": "m_trilinear",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "numLights",
+      "member": "m_numLights",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "specularity",
+      "member": "m_specularity",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "waterLODIdx",
+      "member": "m_waterLODIdx",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "particleDensityIdx",
+      "member": "m_particleDensityIdx",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "unitDrawDistIdx",
+      "member": "m_unitDrawDistIdx",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "smallCullDistIdx",
+      "member": "m_smallCullDistIdx",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "resolutionIdx",
+      "member": "m_resolutionIdx",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "baseMipLevel",
+      "member": "m_baseMipLevel",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "oglOverrides",
+      "member": "m_oglOverrides",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "d3DOverrides",
+      "member": "m_d3DOverrides",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "fixLag",
+      "member": "m_fixLag",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "multisample",
+      "member": "m_multisample",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "atlasdisable",
+      "member": "m_atlasdisable",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

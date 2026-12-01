@@ -1,0 +1,28 @@
+{
+  "table": "GroundEffectDoodad",
+  "file": "DBFilesClient\\GroundEffectDoodad.dbc",
+  "record": "GroundEffectDoodadRec",
+  "idColumn": "ID",
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "doodadpath",
+      "member": "m_doodadpath",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "table": "CharSections",
+  "file": "DBFilesClient\\CharSections.dbc",
+  "record": "CharSectionsRec",
+  "idColumn": "id",
+  "numColumns": 10,
+  "rowSize": 40,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "raceID",
+      "member": "m_raceID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "sexID",
+      "member": "m_sexID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "baseSection",
+      "member": "m_baseSection",
+      "type": "int",
+      "size": 4,
+      "enum": "COMPONENT_VARIATIONS"
+    },
+    {
+      "name": "textureName_0",
+      "member": "m_textureName[0]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "textureName_1",
+      "member": "m_textureName[1]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "textureName_2",
+      "member": "m_textureName[2]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "SECTION_FLAGS"
+    },
+    {
+      "name": "variationIndex",
+      "member": "m_variationIndex",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "colorIndex",
+      "member": "m_colorIndex",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

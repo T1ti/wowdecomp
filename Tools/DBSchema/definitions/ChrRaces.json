@@ -1,0 +1,473 @@
+{
+  "table": "ChrRaces",
+  "file": "DBFilesClient\\ChrRaces.dbc",
+  "record": "ChrRacesRec",
+  "idColumn": "ID",
+  "numColumns": 69,
+  "rowSize": 276,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "RACE_FLAGS"
+    },
+    {
+      "name": "factionID",
+      "member": "m_factionID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "explorationSoundID",
+      "member": "m_explorationSoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "MaleDisplayId",
+      "member": "m_MaleDisplayId",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "FemaleDisplayId",
+      "member": "m_FemaleDisplayId",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ClientPrefix",
+      "member": "m_ClientPrefix",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "BaseLanguage",
+      "member": "m_BaseLanguage",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "creatureType",
+      "member": "m_creatureType",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ResSicknessSpellID",
+      "member": "m_ResSicknessSpellID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SplashSoundID",
+      "member": "m_SplashSoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "clientFileString",
+      "member": "m_clientFileString",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "cinematicSequenceID",
+      "member": "m_cinematicSequenceID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "alliance",
+      "member": "m_alliance",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name_lang_enUS",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "name_lang_koKR",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "name_lang_frFR",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "name_lang_deDE",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "name_lang_zhCN",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "name_lang_zhTW",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "name_lang_esES",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "name_lang_esMX",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "name_lang_ruRU",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "name_lang_loc9",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "name_lang_loc10",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "name_lang_loc11",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "name_lang_loc12",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "name_lang_loc13",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "name_lang_loc14",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "name_lang_loc15",
+      "member": "m_name_lang",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "name_lang_flags",
+      "member": "m_name_lang",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "nameFemale_enUS",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "nameFemale_koKR",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "nameFemale_frFR",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "nameFemale_deDE",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "nameFemale_zhCN",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "nameFemale_zhTW",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "nameFemale_esES",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "nameFemale_esMX",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "nameFemale_ruRU",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "nameFemale_loc9",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "nameFemale_loc10",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "nameFemale_loc11",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "nameFemale_loc12",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "nameFemale_loc13",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "nameFemale_loc14",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "nameFemale_loc15",
+      "member": "m_nameFemale",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "nameFemale_flags",
+      "member": "m_nameFemale",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "nameMale_enUS",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "nameMale_koKR",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "nameMale_frFR",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "nameMale_deDE",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "nameMale_zhCN",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "nameMale_zhTW",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "nameMale_esES",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "nameMale_esMX",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "nameMale_ruRU",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "nameMale_loc9",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "nameMale_loc10",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "nameMale_loc11",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "nameMale_loc12",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "nameMale_loc13",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "nameMale_loc14",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "nameMale_loc15",
+      "member": "m_nameMale",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "nameMale_flags",
+      "member": "m_nameMale",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "facialHairCustomization_0",
+      "member": "m_facialHairCustomization[0]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "facialHairCustomization_1",
+      "member": "m_facialHairCustomization[1]",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "hairCustomization",
+      "member": "m_hairCustomization",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "requiredExpansion",
+      "member": "m_requiredExpansion",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "table": "EnvironmentalDamage",
+  "file": "DBFilesClient\\EnvironmentalDamage.dbc",
+  "record": "EnvironmentalDamageRec",
+  "idColumn": "id",
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "enumID",
+      "member": "m_enumID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "visualkitID",
+      "member": "m_visualkitID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

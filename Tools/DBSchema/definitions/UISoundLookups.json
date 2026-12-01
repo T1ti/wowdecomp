@@ -1,0 +1,28 @@
+{
+  "table": "UISoundLookups",
+  "file": "DBFilesClient\\UISoundLookups.dbc",
+  "record": "UISoundLookupsRec",
+  "idColumn": "ID",
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SoundID",
+      "member": "m_SoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SoundName",
+      "member": "m_SoundName",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

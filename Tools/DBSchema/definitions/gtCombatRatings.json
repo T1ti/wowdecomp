@@ -1,0 +1,16 @@
+{
+  "table": "gtCombatRatings",
+  "file": "DBFilesClient\\gtCombatRatings.dbc",
+  "record": "gtCombatRatingsRec",
+  "idColumn": null,
+  "numColumns": 1,
+  "rowSize": 4,
+  "columns": [
+    {
+      "name": "data",
+      "member": "m_data",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

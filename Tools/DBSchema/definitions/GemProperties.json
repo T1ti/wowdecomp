@@ -1,0 +1,41 @@
+{
+  "table": "GemProperties",
+  "file": "DBFilesClient\\GemProperties.dbc",
+  "record": "GemPropertiesRec",
+  "idColumn": "id",
+  "numColumns": 5,
+  "rowSize": 20,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "enchantID",
+      "member": "m_enchantID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "maxcountInv",
+      "member": "m_maxcountInv",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "maxcountItem",
+      "member": "m_maxcountItem",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "type",
+      "member": "m_type",
+      "type": "int",
+      "size": 4,
+      "enum": "SOCKET_COLOR"
+    }
+  ]
+}

@@ -1,0 +1,344 @@
+{
+  "table": "ItemSet",
+  "file": "DBFilesClient\\ItemSet.dbc",
+  "record": "ItemSetRec",
+  "idColumn": "id",
+  "numColumns": 53,
+  "rowSize": 212,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name_enUS",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "name_koKR",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "name_frFR",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "name_deDE",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "name_zhCN",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "name_zhTW",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "name_esES",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "name_esMX",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "name_ruRU",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "name_loc9",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "name_loc10",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "name_loc11",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "name_loc12",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "name_loc13",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "name_loc14",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "name_loc15",
+      "member": "m_name",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "name_flags",
+      "member": "m_name",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "itemID_0",
+      "member": "m_itemID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_1",
+      "member": "m_itemID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_2",
+      "member": "m_itemID[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_3",
+      "member": "m_itemID[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_4",
+      "member": "m_itemID[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_5",
+      "member": "m_itemID[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_6",
+      "member": "m_itemID[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_7",
+      "member": "m_itemID[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_8",
+      "member": "m_itemID[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_9",
+      "member": "m_itemID[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_10",
+      "member": "m_itemID[10]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_11",
+      "member": "m_itemID[11]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_12",
+      "member": "m_itemID[12]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_13",
+      "member": "m_itemID[13]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_14",
+      "member": "m_itemID[14]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_15",
+      "member": "m_itemID[15]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "itemID_16",
+      "member": "m_itemID[16]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setSpellID_0",
+      "member": "m_setSpellID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setSpellID_1",
+      "member": "m_setSpellID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setSpellID_2",
+      "member": "m_setSpellID[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setSpellID_3",
+      "member": "m_setSpellID[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setSpellID_4",
+      "member": "m_setSpellID[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setSpellID_5",
+      "member": "m_setSpellID[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setSpellID_6",
+      "member": "m_setSpellID[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setSpellID_7",
+      "member": "m_setSpellID[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setThreshold_0",
+      "member": "m_setThreshold[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setThreshold_1",
+      "member": "m_setThreshold[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setThreshold_2",
+      "member": "m_setThreshold[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setThreshold_3",
+      "member": "m_setThreshold[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setThreshold_4",
+      "member": "m_setThreshold[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setThreshold_5",
+      "member": "m_setThreshold[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setThreshold_6",
+      "member": "m_setThreshold[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "setThreshold_7",
+      "member": "m_setThreshold[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "requiredSkill",
+      "member": "m_requiredSkill",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "requiredSkillRank",
+      "member": "m_requiredSkillRank",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

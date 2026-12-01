@@ -1,0 +1,203 @@
+{
+  "table": "SpellVisual",
+  "file": "DBFilesClient\\SpellVisual.dbc",
+  "record": "SpellVisualRec",
+  "idColumn": "ID",
+  "numColumns": 32,
+  "rowSize": 128,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "precastKit",
+      "member": "m_precastKit",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "castKit",
+      "member": "m_castKit",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "impactKit",
+      "member": "m_impactKit",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "stateKit",
+      "member": "m_stateKit",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "stateDoneKit",
+      "member": "m_stateDoneKit",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "channelKit",
+      "member": "m_channelKit",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "hasMissile",
+      "member": "m_hasMissile",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "missileModel",
+      "member": "m_missileModel",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "missilePathType",
+      "member": "m_missilePathType",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "missileDestinationAttachment",
+      "member": "m_missileDestinationAttachment",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "missileSound",
+      "member": "m_missileSound",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "animEventSoundID",
+      "member": "m_animEventSoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "SPELL_VISUAL_FLAGS"
+    },
+    {
+      "name": "casterImpactKit",
+      "member": "m_casterImpactKit",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "targetImpactKit",
+      "member": "m_targetImpactKit",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "missileAttachment",
+      "member": "m_missileAttachment",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "missileFollowGroundHeight",
+      "member": "m_missileFollowGroundHeight",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "missileFollowGroundDropSpeed",
+      "member": "m_missileFollowGroundDropSpeed",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "missileFollowGroundApproach",
+      "member": "m_missileFollowGroundApproach",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "missileFollowGroundFlags",
+      "member": "m_missileFollowGroundFlags",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "missileMotion",
+      "member": "m_missileMotion",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "missileTargetingKit",
+      "member": "m_missileTargetingKit",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "instantAreaKit",
+      "member": "m_instantAreaKit",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "impactAreaKit",
+      "member": "m_impactAreaKit",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "persistentAreaKit",
+      "member": "m_persistentAreaKit",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "missileCastOffset_0",
+      "member": "m_missileCastOffset[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "missileCastOffset_1",
+      "member": "m_missileCastOffset[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "missileCastOffset_2",
+      "member": "m_missileCastOffset[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "missileImpactOffset_0",
+      "member": "m_missileImpactOffset[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "missileImpactOffset_1",
+      "member": "m_missileImpactOffset[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "missileImpactOffset_2",
+      "member": "m_missileImpactOffset[2]",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

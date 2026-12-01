@@ -1,0 +1,134 @@
+{
+  "table": "GMSurveyQuestions",
+  "file": "DBFilesClient\\GMSurveyQuestions.dbc",
+  "record": "GMSurveyQuestionsRec",
+  "idColumn": "id",
+  "numColumns": 18,
+  "rowSize": 72,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "question_enUS",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "question_koKR",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "question_frFR",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "question_deDE",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "question_zhCN",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "question_zhTW",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "question_esES",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "question_esMX",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "question_ruRU",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "question_loc9",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "question_loc10",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "question_loc11",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "question_loc12",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "question_loc13",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "question_loc14",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "question_loc15",
+      "member": "m_question",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "question_flags",
+      "member": "m_question",
+      "type": "locflags",
+      "size": 4
+    }
+  ]
+}

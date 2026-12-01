@@ -1,0 +1,149 @@
+{
+  "table": "WeaponImpactSounds",
+  "file": "DBFilesClient\\WeaponImpactSounds.dbc",
+  "record": "WeaponImpactSoundsRec",
+  "idColumn": "ID",
+  "numColumns": 23,
+  "rowSize": 92,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "WeaponSubClassID",
+      "member": "m_WeaponSubClassID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ParrySoundType",
+      "member": "m_ParrySoundType",
+      "type": "int",
+      "size": 4,
+      "enum": "PARRYMATERIALS"
+    },
+    {
+      "name": "impactSoundID_0",
+      "member": "m_impactSoundID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "impactSoundID_1",
+      "member": "m_impactSoundID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "impactSoundID_2",
+      "member": "m_impactSoundID[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "impactSoundID_3",
+      "member": "m_impactSoundID[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "impactSoundID_4",
+      "member": "m_impactSoundID[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "impactSoundID_5",
+      "member": "m_impactSoundID[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "impactSoundID_6",
+      "member": "m_impactSoundID[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "impactSoundID_7",
+      "member": "m_impactSoundID[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "impactSoundID_8",
+      "member": "m_impactSoundID[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "impactSoundID_9",
+      "member": "m_impactSoundID[9]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "critImpactSoundID_0",
+      "member": "m_critImpactSoundID[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "critImpactSoundID_1",
+      "member": "m_critImpactSoundID[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "critImpactSoundID_2",
+      "member": "m_critImpactSoundID[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "critImpactSoundID_3",
+      "member": "m_critImpactSoundID[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "critImpactSoundID_4",
+      "member": "m_critImpactSoundID[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "critImpactSoundID_5",
+      "member": "m_critImpactSoundID[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "critImpactSoundID_6",
+      "member": "m_critImpactSoundID[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "critImpactSoundID_7",
+      "member": "m_critImpactSoundID[7]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "critImpactSoundID_8",
+      "member": "m_critImpactSoundID[8]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "critImpactSoundID_9",
+      "member": "m_critImpactSoundID[9]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

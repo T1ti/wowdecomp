@@ -1,0 +1,58 @@
+{
+  "table": "CharacterFacialHairStyles",
+  "file": "DBFilesClient\\CharacterFacialHairStyles.dbc",
+  "record": "CharacterFacialHairStylesRec",
+  "idColumn": null,
+  "numColumns": 8,
+  "rowSize": 32,
+  "columns": [
+    {
+      "name": "raceID",
+      "member": "m_raceID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "sexID",
+      "member": "m_sexID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "VariationID",
+      "member": "m_VariationID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "geoset_0",
+      "member": "m_geoset[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "geoset_1",
+      "member": "m_geoset[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "geoset_2",
+      "member": "m_geoset[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "geoset_3",
+      "member": "m_geoset[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "geoset_4",
+      "member": "m_geoset[4]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

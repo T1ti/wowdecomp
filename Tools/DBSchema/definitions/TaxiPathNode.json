@@ -1,0 +1,77 @@
+{
+  "table": "TaxiPathNode",
+  "file": "DBFilesClient\\TaxiPathNode.dbc",
+  "record": "TaxiPathNodeRec",
+  "idColumn": "ID",
+  "numColumns": 11,
+  "rowSize": 44,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "PathID",
+      "member": "m_PathID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NodeIndex",
+      "member": "m_NodeIndex",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "ContinentID",
+      "member": "m_ContinentID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "loc_0",
+      "member": "m_loc[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "loc_1",
+      "member": "m_loc[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "loc_2",
+      "member": "m_loc[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "TAXI_PATH_NODE_FLAGS"
+    },
+    {
+      "name": "delay",
+      "member": "m_delay",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "arrivalEventID",
+      "member": "m_arrivalEventID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "departureEventID",
+      "member": "m_departureEventID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

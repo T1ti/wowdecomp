@@ -1,0 +1,437 @@
+{
+  "table": "WorldStateUI",
+  "file": "DBFilesClient\\WorldStateUI.dbc",
+  "record": "WorldStateUIRec",
+  "idColumn": "id",
+  "numColumns": 63,
+  "rowSize": 252,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "mapID",
+      "member": "m_mapID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "areaID",
+      "member": "m_areaID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "phaseShift",
+      "member": "m_phaseShift",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "icon",
+      "member": "m_icon",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "string_enUS",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "string_koKR",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "string_frFR",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "string_deDE",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "string_zhCN",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "string_zhTW",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "string_esES",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "string_esMX",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "string_ruRU",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "string_loc9",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "string_loc10",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "string_loc11",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "string_loc12",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "string_loc13",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "string_loc14",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "string_loc15",
+      "member": "m_string",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "string_flags",
+      "member": "m_string",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "tooltip_enUS",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "tooltip_koKR",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "tooltip_frFR",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "tooltip_deDE",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "tooltip_zhCN",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "tooltip_zhTW",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "tooltip_esES",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "tooltip_esMX",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "tooltip_ruRU",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "tooltip_loc9",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "tooltip_loc10",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "tooltip_loc11",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "tooltip_loc12",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "tooltip_loc13",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "tooltip_loc14",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "tooltip_loc15",
+      "member": "m_tooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "tooltip_flags",
+      "member": "m_tooltip",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "stateVariable",
+      "member": "m_stateVariable",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "type",
+      "member": "m_type",
+      "type": "int",
+      "size": 4,
+      "enum": "WORLD_STATE_UI_TYPE"
+    },
+    {
+      "name": "dynamicIcon",
+      "member": "m_dynamicIcon",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "dynamicTooltip_enUS",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "enUS"
+    },
+    {
+      "name": "dynamicTooltip_koKR",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "koKR"
+    },
+    {
+      "name": "dynamicTooltip_frFR",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "frFR"
+    },
+    {
+      "name": "dynamicTooltip_deDE",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "deDE"
+    },
+    {
+      "name": "dynamicTooltip_zhCN",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "zhCN"
+    },
+    {
+      "name": "dynamicTooltip_zhTW",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "zhTW"
+    },
+    {
+      "name": "dynamicTooltip_esES",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "esES"
+    },
+    {
+      "name": "dynamicTooltip_esMX",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "esMX"
+    },
+    {
+      "name": "dynamicTooltip_ruRU",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "ruRU"
+    },
+    {
+      "name": "dynamicTooltip_loc9",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "loc9"
+    },
+    {
+      "name": "dynamicTooltip_loc10",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "loc10"
+    },
+    {
+      "name": "dynamicTooltip_loc11",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "loc11"
+    },
+    {
+      "name": "dynamicTooltip_loc12",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "loc12"
+    },
+    {
+      "name": "dynamicTooltip_loc13",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "loc13"
+    },
+    {
+      "name": "dynamicTooltip_loc14",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "loc14"
+    },
+    {
+      "name": "dynamicTooltip_loc15",
+      "member": "m_dynamicTooltip",
+      "type": "string",
+      "size": 4,
+      "locale": "loc15"
+    },
+    {
+      "name": "dynamicTooltip_flags",
+      "member": "m_dynamicTooltip",
+      "type": "locflags",
+      "size": 4
+    },
+    {
+      "name": "extendedUi",
+      "member": "m_extendedUi",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "extendedUistateVariable_0",
+      "member": "m_extendedUistateVariable[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "extendedUistateVariable_1",
+      "member": "m_extendedUistateVariable[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "extendedUistateVariable_2",
+      "member": "m_extendedUistateVariable[2]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

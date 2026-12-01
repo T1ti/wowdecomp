@@ -1,0 +1,89 @@
+{
+  "table": "SoundFilterElem",
+  "file": "DBFilesClient\\SoundFilterElem.dbc",
+  "record": "SoundFilterElemRec",
+  "idColumn": "id",
+  "numColumns": 13,
+  "rowSize": 52,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundFilterID",
+      "member": "m_soundFilterID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "orderIndex",
+      "member": "m_orderIndex",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "filterType",
+      "member": "m_filterType",
+      "type": "int",
+      "size": 4,
+      "enum": "SI2_DSP_TYPE"
+    },
+    {
+      "name": "params_0",
+      "member": "m_params[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "params_1",
+      "member": "m_params[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "params_2",
+      "member": "m_params[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "params_3",
+      "member": "m_params[3]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "params_4",
+      "member": "m_params[4]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "params_5",
+      "member": "m_params[5]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "params_6",
+      "member": "m_params[6]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "params_7",
+      "member": "m_params[7]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "params_8",
+      "member": "m_params[8]",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

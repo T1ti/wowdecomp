@@ -1,0 +1,22 @@
+{
+  "table": "PageTextMaterial",
+  "file": "DBFilesClient\\PageTextMaterial.dbc",
+  "record": "PageTextMaterialRec",
+  "idColumn": "ID",
+  "numColumns": 2,
+  "rowSize": 8,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "name",
+      "member": "m_name",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

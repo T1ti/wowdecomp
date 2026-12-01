@@ -1,0 +1,40 @@
+{
+  "table": "ItemGroupSounds",
+  "file": "DBFilesClient\\ItemGroupSounds.dbc",
+  "record": "ItemGroupSoundsRec",
+  "idColumn": "ID",
+  "numColumns": 5,
+  "rowSize": 20,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "sound_0",
+      "member": "m_sound[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "sound_1",
+      "member": "m_sound[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "sound_2",
+      "member": "m_sound[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "sound_3",
+      "member": "m_sound[3]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "table": "CreatureSoundData",
+  "file": "DBFilesClient\\CreatureSoundData.dbc",
+  "record": "CreatureSoundDataRec",
+  "idColumn": "ID",
+  "numColumns": 38,
+  "rowSize": 152,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundExertionID",
+      "member": "m_soundExertionID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundExertionCriticalID",
+      "member": "m_soundExertionCriticalID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundInjuryID",
+      "member": "m_soundInjuryID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundInjuryCriticalID",
+      "member": "m_soundInjuryCriticalID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundInjuryCrushingBlowID",
+      "member": "m_soundInjuryCrushingBlowID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundDeathID",
+      "member": "m_soundDeathID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundStunID",
+      "member": "m_soundStunID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundStandID",
+      "member": "m_soundStandID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundFootstepID",
+      "member": "m_soundFootstepID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundAggroID",
+      "member": "m_soundAggroID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundWingFlapID",
+      "member": "m_soundWingFlapID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundWingGlideID",
+      "member": "m_soundWingGlideID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundAlertID",
+      "member": "m_soundAlertID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundFidget_0",
+      "member": "m_soundFidget[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundFidget_1",
+      "member": "m_soundFidget[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundFidget_2",
+      "member": "m_soundFidget[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundFidget_3",
+      "member": "m_soundFidget[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundFidget_4",
+      "member": "m_soundFidget[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "customAttack_0",
+      "member": "m_customAttack[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "customAttack_1",
+      "member": "m_customAttack[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "customAttack_2",
+      "member": "m_customAttack[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "customAttack_3",
+      "member": "m_customAttack[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "NPCSoundID",
+      "member": "m_NPCSoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "loopSoundID",
+      "member": "m_loopSoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "creatureImpactType",
+      "member": "m_creatureImpactType",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundJumpStartID",
+      "member": "m_soundJumpStartID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundJumpEndID",
+      "member": "m_soundJumpEndID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundPetAttackID",
+      "member": "m_soundPetAttackID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundPetOrderID",
+      "member": "m_soundPetOrderID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundPetDismissID",
+      "member": "m_soundPetDismissID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "fidgetDelaySeconds_l",
+      "member": "m_fidgetDelaySeconds.l",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "fidgetDelaySeconds_h",
+      "member": "m_fidgetDelaySeconds.h",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "birthSoundID",
+      "member": "m_birthSoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "spellCastDirectedSoundID",
+      "member": "m_spellCastDirectedSoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "submergeSoundID",
+      "member": "m_submergeSoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "submergedSoundID",
+      "member": "m_submergedSoundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "creatureSoundDataIdpet",
+      "member": "m_creatureSoundDataIdpet",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

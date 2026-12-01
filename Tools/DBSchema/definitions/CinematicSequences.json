@@ -1,0 +1,70 @@
+{
+  "table": "CinematicSequences",
+  "file": "DBFilesClient\\CinematicSequences.dbc",
+  "record": "CinematicSequencesRec",
+  "idColumn": "ID",
+  "numColumns": 10,
+  "rowSize": 40,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundID",
+      "member": "m_soundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "camera_0",
+      "member": "m_camera[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "camera_1",
+      "member": "m_camera[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "camera_2",
+      "member": "m_camera[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "camera_3",
+      "member": "m_camera[3]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "camera_4",
+      "member": "m_camera[4]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "camera_5",
+      "member": "m_camera[5]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "camera_6",
+      "member": "m_camera[6]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "camera_7",
+      "member": "m_camera[7]",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

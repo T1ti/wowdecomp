@@ -1,0 +1,60 @@
+{
+  "table": "Item",
+  "file": "DBFilesClient\\Item.dbc",
+  "record": "ItemRec",
+  "idColumn": "id",
+  "numColumns": 8,
+  "rowSize": 32,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "classID",
+      "member": "m_classID",
+      "type": "int",
+      "size": 4,
+      "enum": "ITEM_CLASS"
+    },
+    {
+      "name": "subclassID",
+      "member": "m_subclassID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundOverrideSubclassID",
+      "member": "m_soundOverrideSubclassID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "material",
+      "member": "m_material",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "displayInfoID",
+      "member": "m_displayInfoID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "inventoryType",
+      "member": "m_inventoryType",
+      "type": "int",
+      "size": 4,
+      "enum": "INVENTORY_TYPES"
+    },
+    {
+      "name": "sheatheType",
+      "member": "m_sheatheType",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

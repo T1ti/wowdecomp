@@ -1,0 +1,243 @@
+{
+  "table": "SpellVisualKit",
+  "file": "DBFilesClient\\SpellVisualKit.dbc",
+  "record": "SpellVisualKitRec",
+  "idColumn": "ID",
+  "numColumns": 38,
+  "rowSize": 152,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "startAnimID",
+      "member": "m_startAnimID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "animID",
+      "member": "m_animID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "headEffect",
+      "member": "m_headEffect",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "chestEffect",
+      "member": "m_chestEffect",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "baseEffect",
+      "member": "m_baseEffect",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "leftHandEffect",
+      "member": "m_leftHandEffect",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rightHandEffect",
+      "member": "m_rightHandEffect",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "breathEffect",
+      "member": "m_breathEffect",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "leftWeaponEffect",
+      "member": "m_leftWeaponEffect",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "rightWeaponEffect",
+      "member": "m_rightWeaponEffect",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "specialEffect_0",
+      "member": "m_specialEffect[0]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "specialEffect_1",
+      "member": "m_specialEffect[1]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "specialEffect_2",
+      "member": "m_specialEffect[2]",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "worldEffect",
+      "member": "m_worldEffect",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "soundID",
+      "member": "m_soundID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "shakeID",
+      "member": "m_shakeID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "charProc_0",
+      "member": "m_charProc[0]",
+      "type": "int",
+      "size": 4,
+      "enum": "SPELL_VISUAL_CHAR_PROC"
+    },
+    {
+      "name": "charProc_1",
+      "member": "m_charProc[1]",
+      "type": "int",
+      "size": 4,
+      "enum": "SPELL_VISUAL_CHAR_PROC"
+    },
+    {
+      "name": "charProc_2",
+      "member": "m_charProc[2]",
+      "type": "int",
+      "size": 4,
+      "enum": "SPELL_VISUAL_CHAR_PROC"
+    },
+    {
+      "name": "charProc_3",
+      "member": "m_charProc[3]",
+      "type": "int",
+      "size": 4,
+      "enum": "SPELL_VISUAL_CHAR_PROC"
+    },
+    {
+      "name": "charParamZero_0",
+      "member": "m_charParamZero[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamZero_1",
+      "member": "m_charParamZero[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamZero_2",
+      "member": "m_charParamZero[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamZero_3",
+      "member": "m_charParamZero[3]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamOne_0",
+      "member": "m_charParamOne[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamOne_1",
+      "member": "m_charParamOne[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamOne_2",
+      "member": "m_charParamOne[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamOne_3",
+      "member": "m_charParamOne[3]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamTwo_0",
+      "member": "m_charParamTwo[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamTwo_1",
+      "member": "m_charParamTwo[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamTwo_2",
+      "member": "m_charParamTwo[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamTwo_3",
+      "member": "m_charParamTwo[3]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamThree_0",
+      "member": "m_charParamThree[0]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamThree_1",
+      "member": "m_charParamThree[1]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamThree_2",
+      "member": "m_charParamThree[2]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "charParamThree_3",
+      "member": "m_charParamThree[3]",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4,
+      "enum": "KIT_FLAGS"
+    }
+  ]
+}

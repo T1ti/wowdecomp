@@ -1,0 +1,112 @@
+{
+  "table": "SoundSamplePreferences",
+  "file": "DBFilesClient\\SoundSamplePreferences.dbc",
+  "record": "SoundSamplePreferencesRec",
+  "idColumn": "ID",
+  "numColumns": 17,
+  "rowSize": 68,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "field0603592001",
+      "member": "m_field0603592001",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "field0603592002",
+      "member": "m_field0603592002",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "EAX2SampleRoom",
+      "member": "m_EAX2SampleRoom",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "field0603592004",
+      "member": "m_field0603592004",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "field0603592005",
+      "member": "m_field0603592005",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "field0603592006",
+      "member": "m_field0603592006",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "field0603592007",
+      "member": "m_field0603592007",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "EAX2SampleOcclusionLFRatio",
+      "member": "m_EAX2SampleOcclusionLFRatio",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX2SampleOcclusionRoomRatio",
+      "member": "m_EAX2SampleOcclusionRoomRatio",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "field0603592010",
+      "member": "m_field0603592010",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "EAX1EffectLevel",
+      "member": "m_EAX1EffectLevel",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "field0603592012",
+      "member": "m_field0603592012",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "field0603592013",
+      "member": "m_field0603592013",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "EAX3SampleExclusion",
+      "member": "m_EAX3SampleExclusion",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "field0603592015",
+      "member": "m_field0603592015",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "field0603592016",
+      "member": "m_field0603592016",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

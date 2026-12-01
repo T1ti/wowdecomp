@@ -1,0 +1,54 @@
+{
+  "table": "Emotes",
+  "file": "DBFilesClient\\Emotes.dbc",
+  "record": "EmotesRec",
+  "idColumn": "ID",
+  "numColumns": 7,
+  "rowSize": 28,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "emoteSlashCommand",
+      "member": "m_emoteSlashCommand",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "animID",
+      "member": "m_animID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "EmoteFlags",
+      "member": "m_EmoteFlags",
+      "type": "int",
+      "size": 4,
+      "enum": "EMOTE_FLAGS"
+    },
+    {
+      "name": "EmoteSpecProc",
+      "member": "m_EmoteSpecProc",
+      "type": "int",
+      "size": 4,
+      "enum": "EMOTESPECPROCS"
+    },
+    {
+      "name": "EmoteSpecProcParam",
+      "member": "m_EmoteSpecProcParam",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "eventSoundID",
+      "member": "m_eventSoundID",
+      "type": "int",
+      "size": 4
+    }
+  ]
+}

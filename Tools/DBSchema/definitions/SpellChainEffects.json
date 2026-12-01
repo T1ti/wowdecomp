@@ -1,0 +1,298 @@
+{
+  "table": "SpellChainEffects",
+  "file": "DBFilesClient\\SpellChainEffects.dbc",
+  "record": "SpellChainEffectsRec",
+  "idColumn": "ID",
+  "numColumns": 48,
+  "rowSize": 177,
+  "columns": [
+    {
+      "name": "ID",
+      "member": "m_ID",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "AvgSegLen",
+      "member": "m_AvgSegLen",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "Width",
+      "member": "m_Width",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "NoiseScale",
+      "member": "m_NoiseScale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "TexCoordScale",
+      "member": "m_TexCoordScale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "SegDuration",
+      "member": "m_SegDuration",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "SegDelay",
+      "member": "m_SegDelay",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "texture",
+      "member": "m_texture",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "flags",
+      "member": "m_flags",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "jointCount",
+      "member": "m_jointCount",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "jointOffsetRadius",
+      "member": "m_jointOffsetRadius",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "jointsPerMinorJoint",
+      "member": "m_jointsPerMinorJoint",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "minorJointsPerMajorJoint",
+      "member": "m_minorJointsPerMajorJoint",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "minorJointScale",
+      "member": "m_minorJointScale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "majorJointScale",
+      "member": "m_majorJointScale",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "jointMoveSpeed",
+      "member": "m_jointMoveSpeed",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "jointSmoothness",
+      "member": "m_jointSmoothness",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "minDurationBetweenJointJumps",
+      "member": "m_minDurationBetweenJointJumps",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "maxDurationBetweenJointJumps",
+      "member": "m_maxDurationBetweenJointJumps",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "waveHeight",
+      "member": "m_waveHeight",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "waveFreq",
+      "member": "m_waveFreq",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "waveSpeed",
+      "member": "m_waveSpeed",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "minWaveAngle",
+      "member": "m_minWaveAngle",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "maxWaveAngle",
+      "member": "m_maxWaveAngle",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "minWaveSpin",
+      "member": "m_minWaveSpin",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "maxWaveSpin",
+      "member": "m_maxWaveSpin",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "arcHeight",
+      "member": "m_arcHeight",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "minArcAngle",
+      "member": "m_minArcAngle",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "maxArcAngle",
+      "member": "m_maxArcAngle",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "minArcSpin",
+      "member": "m_minArcSpin",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "maxArcSpin",
+      "member": "m_maxArcSpin",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "delayBetweenEffects",
+      "member": "m_delayBetweenEffects",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "minFlickerOnDuration",
+      "member": "m_minFlickerOnDuration",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "maxFlickerOnDuration",
+      "member": "m_maxFlickerOnDuration",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "minFlickerOffDuration",
+      "member": "m_minFlickerOffDuration",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "maxFlickerOffDuration",
+      "member": "m_maxFlickerOffDuration",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pulseSpeed",
+      "member": "m_pulseSpeed",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pulseOnLength",
+      "member": "m_pulseOnLength",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "pulseFadeLength",
+      "member": "m_pulseFadeLength",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "alpha",
+      "member": "m_alpha",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "red",
+      "member": "m_red",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "green",
+      "member": "m_green",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "blue",
+      "member": "m_blue",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "blendMode",
+      "member": "m_blendMode",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "combo",
+      "member": "m_combo",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "renderLayer",
+      "member": "m_renderLayer",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "textureLength",
+      "member": "m_textureLength",
+      "type": "float",
+      "size": 4
+    },
+    {
+      "name": "wavePhase",
+      "member": "m_wavePhase",
+      "type": "float",
+      "size": 4
+    }
+  ]
+}

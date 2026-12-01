@@ -1,0 +1,28 @@
+{
+  "table": "FileData",
+  "file": "DBFilesClient\\FileData.dbc",
+  "record": "FileDataRec",
+  "idColumn": "id",
+  "numColumns": 3,
+  "rowSize": 12,
+  "columns": [
+    {
+      "name": "id",
+      "member": "m_id",
+      "type": "int",
+      "size": 4
+    },
+    {
+      "name": "filename",
+      "member": "m_filename",
+      "type": "string",
+      "size": 4
+    },
+    {
+      "name": "filepath",
+      "member": "m_filepath",
+      "type": "string",
+      "size": 4
+    }
+  ]
+}

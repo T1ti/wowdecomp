@@ -1,0 +1,22 @@
+{
+  "table": "CharBaseInfo",
+  "file": "DBFilesClient\\CharBaseInfo.dbc",
+  "record": "CharBaseInfoRec",
+  "idColumn": null,
+  "numColumns": 2,
+  "rowSize": 2,
+  "columns": [
+    {
+      "name": "raceID",
+      "member": "m_raceID",
+      "type": "int8",
+      "size": 1
+    },
+    {
+      "name": "classID",
+      "member": "m_classID",
+      "type": "int8",
+      "size": 1
+    }
+  ]
+}
