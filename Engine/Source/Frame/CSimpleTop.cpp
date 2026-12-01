@@ -151,8 +151,8 @@ void CSimpleTop::SetCursor(MipBits* image) {
 // VERIFY: 5547f677 auto
 // OFFSET: 0x00493CE0
 void CSimpleTop::MoveOrResizeFrame(const CMouseEvent& evt) {
-    float offsetX = evt.m_data.m_mousePosition.x - this->m_moveResizeLast.x;
-    float offsetY = evt.m_data.m_mousePosition.y - this->m_moveResizeLast.y;
+    float offsetX = evt.x - this->m_moveResizeLast.x;
+    float offsetY = evt.y - this->m_moveResizeLast.y;
 
     if (offsetX != 0.0f || offsetY != 0.0f) {
         this->m_moveResizeFrame->DragBy(offsetX, offsetY, this->m_moveResizePoint);
@@ -240,8 +240,8 @@ void CSimpleTop::SetMouseFocus(CSimpleFrame* frame) {
     if (this->m_mouseCapture && this->m_mouseCapture != frame) {
         CMouseEvent evt;
         evt = this->m_mousePosition;
-        evt.m_data.m_mousePosition.x = 0.0f;
-        evt.m_data.m_mousePosition.y = 0.0f;
+        evt.x = 0.0f;
+        evt.y = 0.0f;
         evt.id = EVENT_MOUSE_UP;
         this->m_mouseCapture->OnLayerMouseUp(evt, nullptr);
         this->m_mouseCapture = nullptr;
@@ -326,7 +326,7 @@ int32_t CSimpleTop::OnChar(const void* data, void* param) {
     int32_t handled = 0;
 
     CCharEvent evt;
-    evt.m_data = *charData;
+    static_cast<EVENT_DATA_CHAR&>(evt) = *charData;
     evt.id = EVENT_CHAR;
 
     for (int32_t strata = FRAME_STRATA_TOOLTIP; strata >= 0; strata--) {
@@ -359,7 +359,7 @@ int32_t CSimpleTop::OnIme(const void* data, void* param) {
     int32_t handled = 0;
 
     CImeEvent evt;
-    evt.m_data = *imeData;
+    static_cast<EVENT_DATA_IME&>(evt) = *imeData;
     evt.id = EVENT_IME;
 
     for (int32_t strata = FRAME_STRATA_TOOLTIP; strata >= 0; strata--) {
@@ -392,8 +392,8 @@ int32_t CSimpleTop::OnKeyDown(const void* data, void* param) {
     int32_t handled = 0;
 
     CKeyEvent evt;
-    evt.m_data = *keyData;
-    CSimpleTop::s_eventTime = evt.m_data.time;
+    static_cast<EVENT_DATA_KEY&>(evt) = *keyData;
+    CSimpleTop::s_eventTime = evt.time;
     evt.id = EVENT_KEY_DOWN;
 
     if (top->m_keyDownCallback) {
@@ -439,7 +439,7 @@ int32_t CSimpleTop::OnKeyUp(const void* data, void* param) {
 
     if (frame) {
         CKeyEvent evt;
-        evt.m_data = *keyData;
+        static_cast<EVENT_DATA_KEY&>(evt) = *keyData;
         evt.id = EVENT_KEY_UP;
         frame->OnLayerKeyUp(evt);
         handled = 1;
@@ -462,7 +462,7 @@ int32_t CSimpleTop::OnKeyDownRepeat(const void* data, void* param) {
 
     if (frame) {
         CKeyEvent evt;
-        evt.m_data = *keyData;
+        static_cast<EVENT_DATA_KEY&>(evt) = *keyData;
         evt.id = EVENT_KEY_REPEAT;
         frame->OnLayerKeyDownRepeat(evt);
         handled = 1;
@@ -593,7 +593,7 @@ int32_t CSimpleTop::OnMouseUp(const void* data, void* param) {
         capture->OnLayerMouseUp(evt, nullptr);
         handled = 1;
 
-        if (!evt.m_data.m_buttonState) {
+        if (!evt.buttonState) {
             top->m_mouseCapture = nullptr;
             return 0;
         }
@@ -654,7 +654,7 @@ int32_t CSimpleTop::OnFocusChanged(const void* data, void* param) {
 
     if (callback) {
         CFocusEvent evt;
-        evt.m_data = *focusData;
+        static_cast<EVENT_DATA_FOCUS&>(evt) = *focusData;
         evt.id = EVENT_WINDOW_FOCUS;
         callback(evt);
     }
@@ -904,8 +904,8 @@ int32_t CSimpleTop::StartMoveOrResizeFrame(const CMouseEvent& evt, MOVERESIZE_RE
         }
 
         C2Vector pt;
-        pt.x = evt.m_data.m_mousePosition.x;
-        pt.y = evt.m_data.m_mousePosition.y;
+        pt.x = evt.x;
+        pt.y = evt.y;
         frame = this->m_strata[strata]->GetHitFrame(pt);
     }
 
@@ -921,7 +921,7 @@ int32_t CSimpleTop::StartMoveOrResizeFrame(const CMouseEvent& evt, MOVERESIZE_RE
         return 0;
     }
 
-    return this->StartMoveOrResizeFrame(frame, reason, evt.m_data.m_mousePosition.x, evt.m_data.m_mousePosition.y, resize);
+    return this->StartMoveOrResizeFrame(frame, reason, evt.x, evt.y, resize);
 }
 
 // VERIFY: 09bbf45a auto
@@ -1000,11 +1000,11 @@ int32_t CSimpleTop::OnMouseDown(const void* data, void* param) {
 
     if (frame->m_titleRegion) {
         C2Vector pt;
-        pt.x = evt.m_data.m_mousePosition.x;
-        pt.y = evt.m_data.m_mousePosition.y;
+        pt.x = evt.x;
+        pt.y = evt.y;
 
         if (frame->m_titleRegion->PtInFrameRect(pt)) {
-            top->StartMoveOrResizeFrame(frame, MOVERESIZE_REASON_TITLE, evt.m_data.m_mousePosition.x, evt.m_data.m_mousePosition.y, FRAMEPOINT_CENTER);
+            top->StartMoveOrResizeFrame(frame, MOVERESIZE_REASON_TITLE, evt.x, evt.y, FRAMEPOINT_CENTER);
             return 0;
         }
     }
@@ -1030,7 +1030,7 @@ int32_t CSimpleTop::OnDisplaySizeChanged(const void* data, void* param) {
 
     if (callback) {
         CSizeEvent evt;
-        evt.m_data = *sizeData;
+        static_cast<EVENT_DATA_SIZE&>(evt) = *sizeData;
         evt.id = EVENT_WINDOW_SIZE;
         callback(evt);
     }

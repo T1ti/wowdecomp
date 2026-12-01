@@ -2229,8 +2229,8 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
         return 0;
     }
 
-    float mouseX = evt.m_data.m_mousePosition.x;
-    float mouseY = evt.m_data.m_mousePosition.y;
+    float mouseX = evt.x;
+    float mouseY = evt.y;
     CRect baseRect;
     this->GetRect(&baseRect);
     float half = CGMinimapFrame::s_blipHalfSize1;

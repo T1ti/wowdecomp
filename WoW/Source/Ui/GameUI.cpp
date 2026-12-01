@@ -1847,8 +1847,8 @@ void CGGameUI::InitializeFrameXML() {
     CSimpleScriptManager::Create();
 
     CSizeEvent sizeEvent;
-    sizeEvent.m_data.w = static_cast<int32_t>(windowRect.maxX - windowRect.minX);
-    sizeEvent.m_data.h = static_cast<int32_t>(windowRect.maxY - windowRect.minY);
+    sizeEvent.w = static_cast<int32_t>(windowRect.maxX - windowRect.minX);
+    sizeEvent.h = static_cast<int32_t>(windowRect.maxY - windowRect.minY);
     CGGameUI::HandleDisplaySizeChanged(sizeEvent);
 
     CGGameUI::m_initialized = 1;
@@ -2280,7 +2280,7 @@ void CGGameUI::HandleDisplaySizeChanged(const CSizeEvent& evt) {
         }
     }
 
-    CGGameUI::ScaleToScreenSize(evt.m_data.w, evt.m_data.h, 0);
+    CGGameUI::ScaleToScreenSize(evt.w, evt.h, 0);
     FrameScript_SignalEvent(SCRIPT_EVENT_DISPLAY_SIZE_CHANGED, nullptr);
 }
 
@@ -3850,14 +3850,14 @@ void CGGameUI::UnitModelUpdate(const WOWGUID& guid, uint32_t flags) {
 // VERIFY: 6cededd1 auto
 // OFFSET: 0x0051FA50
 int32_t CGGameUI::FilterMouseDown(CMouseEvent* evt) {
-    if (evt->id == EVENT_MOUSE_DOWN && evt->m_data.m_button == MOUSE_BUTTON_RIGHT) {
+    if (evt->id == EVENT_MOUSE_DOWN && evt->button == MOUSE_BUTTON_RIGHT) {
         if (CGGameUI::m_cursorItem || CGGameUI::m_cursorVirtualID || CGGameUI::m_cursorMoney || CGGameUI::m_cursorSpell || CGGameUI::m_cursorPetAction.m_action || CGGameUI::m_cursorMacro || CGGameUI::m_cursorPet || CGPlayer_C::IsGiftWrapping()) {
             CGGameUI::ClearCursor(1, 1);
             return 1;
         }
     }
 
-    if (evt->m_data.m_mode != MOUSE_MODE_RELATIVE) {
+    if (evt->mode != MOUSE_MODE_RELATIVE) {
         return 0;
     }
 
@@ -3873,7 +3873,7 @@ int32_t CGGameUI::FilterMouseDown(CMouseEvent* evt) {
 // VERIFY: 27d36d58 auto
 // OFFSET: 0x0051FB00
 int32_t CGGameUI::HandleMouseDown(const CMouseEvent& evt) {
-    if (evt.m_data.m_button != MOUSE_BUTTON_RIGHT) {
+    if (evt.button != MOUSE_BUTTON_RIGHT) {
         return 0;
     }
 

@@ -250,7 +250,7 @@ void CSimpleColorSelect::RepositionValueThumb() {
 // VERIFY: 2805e2d6 auto
 // OFFSET: 0x0096E1D0
 int32_t CSimpleColorSelect::OnLayerMouseDown(const CMouseEvent& evt, const char* btn) {
-    C2Vector point = evt.m_data.m_mousePosition;
+    C2Vector point(evt.x, evt.y);
 
     if (this->m_wheelTexture && this->m_wheelTexture->PtInFrameRect(point)) {
         this->m_wheelTracking = true;
@@ -357,7 +357,7 @@ void CSimpleColorSelect::UpdateColor() {
 int32_t CSimpleColorSelect::OnLayerTrackUpdate(const CMouseEvent& evt) {
     if (this->m_wheelTracking || this->m_valueTracking) {
         if (this->m_wheelTracking) {
-            C2Vector point = evt.m_data.m_mousePosition;
+            C2Vector point(evt.x, evt.y);
             CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
             this->m_wheelTexture->GetRect(&rect);
 
@@ -375,7 +375,7 @@ int32_t CSimpleColorSelect::OnLayerTrackUpdate(const CMouseEvent& evt) {
         }
 
         if (this->m_valueTracking) {
-            float y = evt.m_data.m_mousePosition.y;
+            float y = evt.y;
             CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
             this->m_valueTexture->GetRect(&rect);
 

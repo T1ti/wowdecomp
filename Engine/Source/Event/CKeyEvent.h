@@ -15,9 +15,8 @@ enum : uint32_t {
     EVENT_IME = 0x40060068,
 };
 
-class CKeyEvent : public CEvent {
-    public:
-    /* 0010 */ EVENT_DATA_KEY m_data;
+// Bases from the 0.5.3 types and the 12213 RTTI; the event data sits at 0x10.
+class CKeyEvent : public CEvent, public EVENT_DATA_KEY {
 };
 
 #endif

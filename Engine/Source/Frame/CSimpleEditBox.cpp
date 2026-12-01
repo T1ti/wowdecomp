@@ -1960,7 +1960,7 @@ int32_t CSimpleEditBox::OnLayerTrackUpdate(const CMouseEvent& evt) {
     if (this->m_highlightDrag) {
         int32_t index;
 
-        if (this->ConvertCoordinateToIndex(evt.m_data.m_mousePosition.x, evt.m_data.m_mousePosition.y, index)) {
+        if (this->ConvertCoordinateToIndex(evt.x, evt.y, index)) {
             this->ExtendHighlight(index - this->m_cursorPos);
             this->SetCursorPosition(index);
         }
@@ -2333,7 +2333,7 @@ int32_t CSimpleEditBox::OnLayerChar(const CCharEvent& evt) {
     }
 
     this->m_imeComposition = 0;
-    this->Insert(static_cast<uint32_t>(evt.m_data.ch));
+    this->Insert(static_cast<uint32_t>(evt.ch));
     return 1;
 }
 
@@ -2408,7 +2408,7 @@ int32_t CSimpleEditBox::OnLayerIme(const CImeEvent& evt) {
         return 1;
     }
 
-    switch (evt.m_data.action) {
+    switch (evt.message) {
         case OS_INPUT_IME_NOTIFYLANGUAGE:
             this->UpdateLanguageIndicator();
             return 1;
@@ -2421,7 +2421,7 @@ int32_t CSimpleEditBox::OnLayerIme(const CImeEvent& evt) {
         case OS_INPUT_IME_COMPOSITION: {
             char buffer[512];
 
-            if (evt.m_data.param & 0x4) {
+            if (evt.lParam & 0x4) {
                 OsIMEGetCompositionResult(buffer, sizeof(buffer));
 
                 int32_t chars;
@@ -2431,13 +2431,13 @@ int32_t CSimpleEditBox::OnLayerIme(const CImeEvent& evt) {
                 }
             }
 
-            if (evt.m_data.param & 0x2) {
+            if (evt.lParam & 0x2) {
                 OsIMEGetCompositionString(buffer, sizeof(buffer));
                 this->Insert(buffer, nullptr, 0, 1, 0);
                 this->RunOnCharCompositionScript(buffer);
             }
 
-            if (evt.m_data.param & 0x1) {
+            if (evt.lParam & 0x1) {
                 this->UpdateClauseInfo();
             }
 
@@ -2446,7 +2446,7 @@ int32_t CSimpleEditBox::OnLayerIme(const CImeEvent& evt) {
 
         case OS_INPUT_IME_OPENCANDIDATES:
         case OS_INPUT_IME_CHANGECANDIDATES:
-            if (this->PopulateCandidates(evt.m_data.param)) {
+            if (this->PopulateCandidates(evt.lParam)) {
                 if (this->m_candidatesFrame) {
                     this->m_candidatesFrame->Show();
                 }
@@ -2880,7 +2880,7 @@ int32_t CSimpleEditBox::OnLayerKeyDown(const CKeyEvent& evt) {
         return 0;
     }
 
-    KEY key = evt.m_data.key;
+    KEY key = evt.key;
 
     if (key == KEY_PRINTSCREEN || ((this->m_editBoxFlags & EDITBOX_FLAGS::EDITBOX_ALT_ARROW_KEY_MODE) && (key == KEY_LEFT || key == KEY_RIGHT || key == KEY_UP || key == KEY_DOWN) && !EventIsKeyDown(KEY_LALT) && !EventIsKeyDown(KEY_RALT))) {
         return 0;
@@ -2894,7 +2894,7 @@ int32_t CSimpleEditBox::OnLayerKeyDown(const CKeyEvent& evt) {
 
     this->UpdateDirtyBits();
 
-    switch (evt.m_data.key) {
+    switch (evt.key) {
         case KEY_ESCAPE:
             this->RunOnEscapePressedScript();
             break;
@@ -3025,7 +3025,7 @@ int32_t CSimpleEditBox::OnLayerKeyDown(const CKeyEvent& evt) {
             if (IsControlDown() && this->m_highlightLeft != this->m_highlightRight) {
                 this->CopyToClipboard();
 
-                if (evt.m_data.key == KEY_X || evt.m_data.key == 'x') {
+                if (evt.key == KEY_X || evt.key == 'x') {
                     this->DeleteHighlight(0);
                 }
             }
@@ -3113,7 +3113,7 @@ int32_t CSimpleEditBox::OnLayerMouseDown(const CMouseEvent& evt, const char* btn
 
     int32_t index;
 
-    if (!this->m_imeComposition && this->ConvertCoordinateToIndex(evt.m_data.m_mousePosition.x, evt.m_data.m_mousePosition.y, index)) {
+    if (!this->m_imeComposition && this->ConvertCoordinateToIndex(evt.x, evt.y, index)) {
         if (this->m_highlightLeft != this->m_highlightRight) {
             this->m_dirtyBits |= DIRTY_BITS::DIRTY_HIGHLIGHT;
             this->m_highlightRight = 0;

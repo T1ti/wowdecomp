@@ -2428,7 +2428,7 @@ int32_t CGWorldFrame::OnLayerKeyDown(const CKeyEvent& evt) {
         return 1;
     }
 
-    KEY key = evt.m_data.key;
+    KEY key = evt.key;
 
     if (key >= KEY_LAST) {
         return 0;
@@ -2445,7 +2445,7 @@ int32_t CGWorldFrame::OnLayerKeyDown(const CKeyEvent& evt) {
         return 0;
     }
 
-    state.m_modifiers = evt.m_data.metaKeyState;
+    state.m_modifiers = evt.metaKeyState;
     return CGUIBindings::s_bindings->ExecKey(state.m_modifiers, state.m_keyString, 1, 1, BINDING_MODE_ACTIVE);
 }
 
@@ -2456,7 +2456,7 @@ int32_t CGWorldFrame::OnLayerKeyUp(const CKeyEvent& evt) {
         return 1;
     }
 
-    KEY key = evt.m_data.key;
+    KEY key = evt.key;
 
     if (key >= KEY_LAST) {
         return 0;
@@ -2476,7 +2476,7 @@ int32_t CGWorldFrame::OnLayerKeyUp(const CKeyEvent& evt) {
     }
 
     if (state.m_keyString[0]) {
-        state.m_modifiers |= evt.m_data.metaKeyState;
+        state.m_modifiers |= evt.metaKeyState;
         result = CGUIBindings::s_bindings->ExecKey(state.m_modifiers, state.m_keyString, 0, 1, BINDING_MODE_ACTIVE);
         state.m_keyString[0] = 0;
     }
@@ -2491,13 +2491,13 @@ int32_t CGWorldFrame::OnLayerMouseDown(const CMouseEvent& evt, const char* btn) 
         return 1;
     }
 
-    KEYDOWNSTATE& state = this->m_mouseDown[MouseButtonToIndex(evt.m_data.m_button)];
+    KEYDOWNSTATE& state = this->m_mouseDown[MouseButtonToIndex(evt.button)];
 
     if (!CGUIBindings::MouseEventToString(evt, state.m_keyString, sizeof(state.m_keyString))) {
         return 0;
     }
 
-    state.m_modifiers = evt.m_data.m_metaKeyState;
+    state.m_modifiers = evt.metaKeyState;
     return CGUIBindings::s_bindings->ExecKey(state.m_modifiers, state.m_keyString, 1, 1, BINDING_MODE_ACTIVE);
 }
 
@@ -2508,7 +2508,7 @@ int32_t CGWorldFrame::OnLayerMouseUp(const CMouseEvent& evt, const char* btn) {
         return 1;
     }
 
-    KEYDOWNSTATE& state = this->m_mouseDown[MouseButtonToIndex(evt.m_data.m_button)];
+    KEYDOWNSTATE& state = this->m_mouseDown[MouseButtonToIndex(evt.button)];
     int32_t result = 0;
 
     if (!state.m_keyString[0]) {
@@ -2517,7 +2517,7 @@ int32_t CGWorldFrame::OnLayerMouseUp(const CMouseEvent& evt, const char* btn) {
     }
 
     if (state.m_keyString[0]) {
-        state.m_modifiers |= evt.m_data.m_metaKeyState;
+        state.m_modifiers |= evt.metaKeyState;
         result = CGUIBindings::s_bindings->ExecKey(state.m_modifiers, state.m_keyString, 0, 1, BINDING_MODE_ACTIVE);
         state.m_keyString[0] = 0;
     }
@@ -2536,7 +2536,7 @@ int32_t CGWorldFrame::SetupDefaultAction() {
 // VERIFY: 4cfa29e1 manual
 // OFFSET: 0x004F5C80
 int32_t CGWorldFrame::OnLayerMouseWheel(const CMouseEvent& evt) {
-    if (this->CSimpleFrame::OnLayerMouseWheel(evt) || !evt.m_data.m_wheelAmount) {
+    if (this->CSimpleFrame::OnLayerMouseWheel(evt) || !evt.wheelDistance) {
         return 1;
     }
 
@@ -2546,8 +2546,8 @@ int32_t CGWorldFrame::OnLayerMouseWheel(const CMouseEvent& evt) {
         return 0;
     }
 
-    int32_t down = CGUIBindings::s_bindings->ExecKey(evt.m_data.m_metaKeyState, binding, 1, 1, BINDING_MODE_ACTIVE);
-    return CGUIBindings::s_bindings->ExecKey(evt.m_data.m_metaKeyState, binding, 0, 1, BINDING_MODE_ACTIVE) + down;
+    int32_t down = CGUIBindings::s_bindings->ExecKey(evt.metaKeyState, binding, 1, 1, BINDING_MODE_ACTIVE);
+    return CGUIBindings::s_bindings->ExecKey(evt.metaKeyState, binding, 0, 1, BINDING_MODE_ACTIVE) + down;
 }
 
 // VERIFY: 548e1cb9 manual

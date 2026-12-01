@@ -378,9 +378,9 @@ void IEvtDispatchInput(EvtContext* context, OSINPUT id, int32_t* param, int32_t*
 
         case OS_INPUT_IME: {
             EVENT_DATA_IME data;
-            data.action = param[0];
-            data.unused_0004 = param[1];
-            data.param = param[2];
+            data.message = param[0];
+            data.wParam = param[1];
+            data.lParam = param[2];
             data.codepage = GetACP();
 
             IEvtQueueDispatch(context, EVENT_ID_IME, &data);

@@ -329,10 +329,10 @@ int32_t CSimpleSlider::OnLayerTrackUpdate(const CMouseEvent& evt) {
 
         if (this->m_orientation != ORIENTATION_HORIZONTAL) {
             length = this->m_rect.maxY - this->m_rect.minY - this->m_thumbTexture->GetHeight();
-            offset = this->m_rect.maxY - this->m_thumbTexture->GetHeight() * 0.5f - evt.m_data.m_mousePosition.y;
+            offset = this->m_rect.maxY - this->m_thumbTexture->GetHeight() * 0.5f - evt.y;
         } else {
             length = this->m_rect.maxX - this->m_rect.minX - this->m_thumbTexture->GetWidth();
-            offset = evt.m_data.m_mousePosition.x - (this->m_thumbTexture->GetWidth() * 0.5f + this->m_rect.minX);
+            offset = evt.x - (this->m_thumbTexture->GetWidth() * 0.5f + this->m_rect.minX);
         }
 
         this->SetValue((this->m_range + this->m_baseValue - this->m_baseValue) * (offset / length) + this->m_baseValue);

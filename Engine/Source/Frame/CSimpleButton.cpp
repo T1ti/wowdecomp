@@ -744,8 +744,8 @@ int32_t CSimpleButton::OnLayerMouseDown(const CMouseEvent& evt, const char* btn)
 
     if (!btn) {
         C2Vector pt;
-        pt.x = evt.m_data.m_mousePosition.x;
-        pt.y = evt.m_data.m_mousePosition.y;
+        pt.x = evt.x;
+        pt.y = evt.y;
 
         if (!this->TestHitRect(pt)) {
             return 0;
@@ -756,11 +756,11 @@ int32_t CSimpleButton::OnLayerMouseDown(const CMouseEvent& evt, const char* btn)
         return 1;
     }
 
-    uint32_t button = btn ? static_cast<uint32_t>(CLICK_ON_ANYDOWN) : evt.m_data.m_button;
+    uint32_t button = btn ? static_cast<uint32_t>(CLICK_ON_ANYDOWN) : evt.button;
 
     if (this->m_clickAction & button) {
         if (!btn) {
-            btn = GetMouseButtonName(evt.m_data.m_button);
+            btn = GetMouseButtonName(evt.button);
         }
 
         this->m_simpleTop->unused_1250 = 1;
@@ -794,17 +794,17 @@ int32_t CSimpleButton::OnLayerMouseUp(const CMouseEvent& evt, const char* btn) {
         button = CLICK_ON_ANYUP;
     } else {
         C2Vector pt;
-        pt.x = evt.m_data.m_mousePosition.x;
-        pt.y = evt.m_data.m_mousePosition.y;
+        pt.x = evt.x;
+        pt.y = evt.y;
 
         if (this->TestHitRect(pt)) {
-            button = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(evt.m_data.m_button)) << 31);
+            button = static_cast<uint64_t>(static_cast<int64_t>(static_cast<int32_t>(evt.button)) << 31);
         }
     }
 
     if (this->m_clickAction & button) {
         if (!btn) {
-            btn = GetMouseButtonName(evt.m_data.m_button);
+            btn = GetMouseButtonName(evt.button);
         }
 
         this->m_simpleTop->unused_1250 = 1;

@@ -667,8 +667,8 @@ void CGInputControl::OnMouseMoveRel(const CMouseEvent& evt) {
     }
 
     uint32_t frame = g_theGxDevicePtr->m_frameCount;
-    float x = evt.m_data.m_mousePosition.x;
-    float y = evt.m_data.m_mousePosition.y;
+    float x = evt.x;
+    float y = evt.y;
     CGUnit_C* mover = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
 
     if (mover && (mover->m_obj->m_type & TYPE_PLAYER) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena()) {
@@ -1373,12 +1373,12 @@ void DescendStart() {
 // VERIFY: c131355d auto
 // OFFSET: 0x005FC960
 void CGInputControl::OnFocusChange(const CFocusEvent& event) {
-    if (!event.m_data.focus) {
+    if (!event.focus) {
         this->m_flags &= ~INPUT_DIRECTION_KEYS_MASK;
         this->UpdatePlayer(OsGetAsyncTimeMs(), 1);
     }
 
-    if (event.m_data.focus) {
+    if (event.focus) {
         this->m_mouseModeFlags &= ~INPUT_MOUSE_MODE_FLAGS::INPUT_MOUSE_MODE_FORCE_CURSOR_ON;
     } else {
         this->m_mouseModeFlags |= INPUT_MOUSE_MODE_FLAGS::INPUT_MOUSE_MODE_FORCE_CURSOR_ON;

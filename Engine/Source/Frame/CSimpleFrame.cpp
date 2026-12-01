@@ -926,7 +926,7 @@ void CSimpleFrame::AddAnimAlpha(int16_t alpha) {
 // VERIFY: de9aeb94 auto
 // OFFSET: 0x0048F950
 int32_t CSimpleFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
-    C2Vector pt = evt.m_data.m_mousePosition;
+    C2Vector pt(evt.x, evt.y);
 
     if (this->m_isMouseDown && !this->m_isMouseDragging) {
         float dx = pt.x - this->m_mousePosition.x;
@@ -993,7 +993,7 @@ int32_t CSimpleFrame::OnLayerChar(const CCharEvent& evt) {
     }
 
     char text[8];
-    sputu8(evt.m_data.ch, text);
+    sputu8(evt.ch, text);
 
     this->RunOnCharScript(text);
 
@@ -1007,7 +1007,7 @@ int32_t CSimpleFrame::OnLayerKeyDown(const CKeyEvent& evt) {
         return 0;
     }
 
-    const char* key = KeyCodeToString(evt.m_data.key);
+    const char* key = KeyCodeToString(evt.key);
 
     STORM_ASSERT(!m_loading);
     if (this->m_onKeyDown.m_luaRef) {
@@ -1026,7 +1026,7 @@ int32_t CSimpleFrame::OnLayerKeyUp(const CKeyEvent& evt) {
         return 0;
     }
 
-    this->RunOnKeyUpScript(KeyCodeToString(evt.m_data.key));
+    this->RunOnKeyUpScript(KeyCodeToString(evt.key));
     return 1;
 }
 
@@ -1034,14 +1034,15 @@ int32_t CSimpleFrame::OnLayerKeyUp(const CKeyEvent& evt) {
 // OFFSET: 0x0048FC30
 int32_t CSimpleFrame::OnLayerMouseDown(const CMouseEvent& evt, const char* btn) {
     if (!btn) {
-        if (this->m_dragButtons & evt.m_data.m_button) {
+        if (this->m_dragButtons & evt.button) {
             this->m_isMouseDown = 1;
             this->m_isMouseDragging = 0;
-            this->m_mouseDragButton = evt.m_data.m_button;
-            this->m_mousePosition = evt.m_data.m_mousePosition;
+            this->m_mouseDragButton = evt.button;
+            this->m_mousePosition.x = evt.x;
+            this->m_mousePosition.y = evt.y;
         }
 
-        btn = GetMouseButtonName(evt.m_data.m_button);
+        btn = GetMouseButtonName(evt.button);
     }
 
     const char* savedButton = this->m_simpleTop->m_mouseButtonName;
@@ -1062,7 +1063,7 @@ int32_t CSimpleFrame::OnLayerMouseDown(const CMouseEvent& evt, const char* btn) 
 // OFFSET: 0x0048FCE0
 int32_t CSimpleFrame::OnLayerMouseUp(const CMouseEvent& evt, const char* btn) {
     if (!btn) {
-        if (this->m_dragButtons & evt.m_data.m_button) {
+        if (this->m_dragButtons & evt.button) {
             this->m_isMouseDown = 0;
 
             if (this->m_isMouseDragging) {
@@ -1079,7 +1080,7 @@ int32_t CSimpleFrame::OnLayerMouseUp(const CMouseEvent& evt, const char* btn) {
             }
         }
 
-        btn = GetMouseButtonName(evt.m_data.m_button);
+        btn = GetMouseButtonName(evt.button);
     }
 
     const char* savedButton = this->m_simpleTop->m_mouseButtonName;
@@ -1103,7 +1104,7 @@ int32_t CSimpleFrame::OnLayerMouseWheel(const CMouseEvent& evt) {
         return 0;
     }
 
-    this->RunOnMouseWheelScript(static_cast<int32_t>(evt.m_data.m_wheelAmount) >= 0 ? 1 : -1);
+    this->RunOnMouseWheelScript(static_cast<int32_t>(evt.wheelDistance) >= 0 ? 1 : -1);
     return 1;
 }
 
@@ -1113,7 +1114,7 @@ void CSimpleFrame::OnDragStart(const CMouseEvent& evt) {
     uint32_t button = 0;
 
     for (int32_t i = 0; i < 31; i++) {
-        if (evt.m_data.m_buttonState & (1 << i)) {
+        if (evt.buttonState & (1 << i)) {
             button = 1 << i;
             break;
         }

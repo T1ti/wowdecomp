@@ -455,11 +455,11 @@ void CGUIBindings::Initialize() {
 // VERIFY: d92b1b48 auto
 // OFFSET: 0x0055E2C0
 char* CGUIBindings::KeyEventToString(const CKeyEvent& evt, char* binding, int32_t maxLen) {
-    uint32_t modifiers = evt.m_data.metaKeyState;
-    KEY key = evt.m_data.key;
+    uint32_t modifiers = evt.metaKeyState;
+    KEY key = evt.key;
     char* result = binding;
 
-    if (evt.m_data.repeat > 1) {
+    if (evt.repeat > 1) {
         return nullptr;
     }
 
@@ -604,12 +604,12 @@ void CGUIBindings::LoadBindingsCallback(HOSFILE localFile, HOSFILE file, void* p
 char* CGUIBindings::MouseEventToString(const CMouseEvent& evt, char* string, int32_t maxLen) {
     char* result = string;
 
-    if (!CGUIBindings::AddMetaPrefix(evt.m_data.m_metaKeyState, string, maxLen)) {
+    if (!CGUIBindings::AddMetaPrefix(evt.metaKeyState, string, maxLen)) {
         return nullptr;
     }
 
     if (evt.id == EVENT_MOUSE_DOWN || evt.id == EVENT_MOUSE_UP) {
-        switch (evt.m_data.m_button) {
+        switch (evt.button) {
             case MOUSE_BUTTON_LEFT:
                 SStrCopy(string, "BUTTON1", maxLen);
                 return result;
@@ -623,11 +623,11 @@ char* CGUIBindings::MouseEventToString(const CMouseEvent& evt, char* string, int
                 return result;
 
             default:
-                STORM_ASSERT(evt.m_data.m_button > MOUSE_BUTTON_RIGHT);  // 12213: "evt.button > MOUSE_BUTTON_RIGHT"
+                STORM_ASSERT(evt.button > MOUSE_BUTTON_RIGHT);
                 *string = '\0';
 
                 for (int32_t i = 4; i < 32; i++) {
-                    if (evt.m_data.m_button == (1u << (i - 1))) {
+                    if (evt.button == (1u << (i - 1))) {
                         SStrPrintf(string, maxLen, "BUTTON%d", i);
                         break;
                     }
@@ -639,7 +639,7 @@ char* CGUIBindings::MouseEventToString(const CMouseEvent& evt, char* string, int
     }
 
     if (evt.id == EVENT_MOUSE_WHEEL) {
-        if (static_cast<int32_t>(evt.m_data.m_wheelAmount) < 0) {
+        if (static_cast<int32_t>(evt.wheelDistance) < 0) {
             SStrCopy(string, "MOUSEWHEELDOWN", maxLen);
         } else {
             SStrCopy(string, "MOUSEWHEELUP", maxLen);
@@ -1117,8 +1117,9 @@ int32_t CGUIBindings::ExecKey(uint32_t modifiers, const char* key, BOOL isDown, 
                 CMouseEvent evt;
                 C2Vector position;
                 frame->m_simpleTop->GetCursorPosition(position);
-                evt.m_data.m_mousePosition = position;
-                evt.m_data.m_button = StringToMouseButton(button);
+                evt.x = position.x;
+                evt.y = position.y;
+                evt.button = StringToMouseButton(button);
 
                 CGUIMacros::m_macroRunning = button;
 

@@ -182,17 +182,6 @@ enum SCHEDSTATE : uint32_t {
     _UNIQUE_SYMBOL_SCHEDSTATE_96 = 0xFFFFFFFFFFFFFFFF,
 };
 
-struct MouseEventData {
-    /* 0000 */ MOUSEMODE m_mode;
-    /* 0004 */ MOUSEBUTTON m_button;
-    /* 0008 */ uint32_t m_buttonState;
-    /* 000C */ uint32_t m_metaKeyState;
-    /* 0010 */ uint32_t m_flags;
-    /* 0014 */ C2Vector m_mousePosition;
-    /* 001C */ int32_t m_wheelAmount; // Signed wheel delta copied from EVENT_DATA_MOUSE.
-    /* 0020 */ uint32_t m_eventTime;
-};
-
 enum EVENTID {
     EVENT_ID_0 = 0,
     EVENT_ID_CHAR = 1,
@@ -275,10 +264,11 @@ struct EVENT_DATA_TIMER {
     /* 0004 */ uint32_t currTime;
 };
 
+// Field names from the 0.5.3 types (the window message and its parameters).
 struct EVENT_DATA_IME {
-    /* 0000 */ int32_t action;
-    /* 0004 */ int32_t unused_0004;
-    /* 0008 */ int32_t param;
+    /* 0000 */ int32_t message;
+    /* 0004 */ int32_t wParam;
+    /* 0008 */ int32_t lParam;
     /* 000C */ uint32_t codepage;
 };
 

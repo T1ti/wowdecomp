@@ -15,10 +15,9 @@ enum : uint32_t {
     EVENT_MOUSE_WHEEL = 0x400500CD,
 };
 
-class CMouseEvent : public CEvent {
+// Bases from the 0.5.3 types and the 12213 RTTI; the event data sits at 0x10.
+class CMouseEvent : public CEvent, public EVENT_DATA_MOUSE {
     public:
-    /* 0010 */ MouseEventData m_data;
-
     CMouseEvent();
     CMouseEvent& operator=(const EVENT_DATA_MOUSE& data);
 };
