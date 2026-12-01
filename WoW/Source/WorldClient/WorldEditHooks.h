@@ -62,8 +62,9 @@ const WorldEditView* WorldEditGetView();
 float WorldEditSortDivisor();
 
 // The doodads' fade distances (CWorldScene::s_fadeDist and the rest): the game's defaults times the scale, for every
-// size class but the smallest, as CWorldScene::ScaleFadeDist does for the middle three within environmentDetail's 0.5
-// to 1.5. Past 1.5 the largest class (1250 yards) would otherwise fade before the smaller ones.
+// size class. CWorldScene::ScaleFadeDist scales only the middle three, within environmentDetail's 0.5 to 1.5: past
+// that the largest class (1250 yards) would fade before the smaller ones, and the smallest (under a yard across) stays
+// at 30 yards, out of sight from the editor's raised camera.
 void WorldEditScaleFadeDistances(float scale);
 
 // After the terrain draws, the callback can redraw its chunks with the same view and projection.

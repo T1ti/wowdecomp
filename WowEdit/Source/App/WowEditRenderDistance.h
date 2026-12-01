@@ -10,8 +10,8 @@
 //                    terrain buffer sizing use the base distance. With whole terrain tiles, it is the WMOs' load
 //                    range (CWorld::s_objectAreaOfInterest) and the far clip short of the tiles'.
 //   DoodadDistance   the scale of the doodads' fade distances by size class, 0.5 to 8 (the game's environmentDetail
-//                    goes from 0.5 to 1.5 and leaves the largest class at 1250 yards; WorldEditScaleFadeDistances
-//                    scales them all but the smallest). Default 3.
+//                    goes from 0.5 to 1.5 and leaves the smallest class at 30 yards, the largest at 1250;
+//                    WorldEditScaleFadeDistances scales them all). Default 3.
 //   GroundClutter    groundEffectDist: the detail doodads (grass), in yards, 0 to 140. Default 70, the game's.
 //   HorizonDistance  horizonFarclipScale: how far the low detail terrain (WDL) reaches, times the view distance,
 //                    3 to 6; drawn only with the fog on (WowEditViewToggles.h). Default 4, the game's.
