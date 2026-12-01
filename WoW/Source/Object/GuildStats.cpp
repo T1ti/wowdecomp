@@ -1,4 +1,4 @@
-#include "GuildStats_C.h"
+#include "GuildStats.h"
 #include "Engine/Source/Base/CDataStore.h"
 
 // VERIFY: 9781c6fd auto

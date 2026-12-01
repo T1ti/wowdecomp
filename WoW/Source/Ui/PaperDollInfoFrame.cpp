@@ -38,7 +38,7 @@
 #include "WoW/Source/DB/Rec/ItemSubClassRec.h"
 #include "WoW/Source/Object/Item.h"
 #include "WoW/Source/Object/Types.h"
-#include "WoW/Source/Object/ObjectClient/GuildStats_C.h"
+#include "WoW/Source/Object/GuildStats.h"
 #include <cstdlib>
 #include "WoW/Source/DB/Rec/SpellItemEnchantmentRec.h"
 #include "WoW/Source/Object/ArenaTeamCache.h"

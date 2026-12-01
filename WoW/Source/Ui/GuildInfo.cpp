@@ -26,7 +26,7 @@
 #include "Engine/Source/FrameScript/FrameScript_Object.h"
 #include "Engine/Source/FrameXML/LoadXML.h"
 #include "WoW/Source/Ui/GameUI.h"
-#include "WoW/Source/Object/ObjectClient/GuildStats_C.h"
+#include "WoW/Source/Object/GuildStats.h"
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"
 
 // STATIC: 0x00C211E0

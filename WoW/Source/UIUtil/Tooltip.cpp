@@ -63,7 +63,7 @@
 #include "WoW/Source/Object/ObjectClient/AuraData.h"
 #include "WoW/Source/Object/ObjectClient/Bag_C.h"
 #include "WoW/Source/Object/ObjectClient/Corpse_C.h"
-#include "WoW/Source/Object/ObjectClient/GuildStats_C.h"
+#include "WoW/Source/Object/GuildStats.h"
 #include "WoW/Source/Object/ObjectClient/Item_C.h"
 #include "WoW/Source/Object/ObjectClient/Player_C.h"
 #include "WoW/Source/Object/QuestCache.h"

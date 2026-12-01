@@ -130,7 +130,7 @@
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "WoW/Source/Client.h"
 #include "WoW/Source/DB/Rec/SpellShapeshiftFormRec.h"
-#include "WoW/Source/Object/ObjectClient/GuildStats_C.h"
+#include "WoW/Source/Object/GuildStats.h"
 #include "WoW/Source/Object/ObjectClient/VisibleItem_C.h"
 #include "WoW/Source/Ui/TradeFrame.h"
 #include <cmath>

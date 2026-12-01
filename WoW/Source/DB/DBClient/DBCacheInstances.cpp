@@ -15,7 +15,7 @@
 #include "WoW/Source/Object/ItemStats.h"
 #include "WoW/Source/Object/ItemTextCache.h"
 #include "WoW/Source/Object/NPCText.h"
-#include "WoW/Source/Object/ObjectClient/GuildStats_C.h"
+#include "WoW/Source/Object/GuildStats.h"
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/Object/PageTextCache.h"
 #include "WoW/Source/Object/QuestCache.h"

@@ -6,7 +6,7 @@
 #include "Engine/Source/Model2/M2Light.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "WoW/Source/DB/DBClient/DBCacheInstances.h"
-#include "WoW/Source/Object/ObjectClient/GuildStats_C.h"
+#include "WoW/Source/Object/GuildStats.h"
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"
 
 // VERIFY: b6048102 manual
