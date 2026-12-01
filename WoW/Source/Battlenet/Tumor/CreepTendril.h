@@ -7,11 +7,13 @@
 #include "WoW/Source/Battlenet/Tumor/Tendril.h"
 #include "WoW/Source/Battlenet/Tumor/TumorManager.h"
 
-namespace Battlenet {
-namespace CreepTendril {
-class Host {
+// 12213 RTTI: Battlenet::CreepTendril::Instance : Tendril, Creep::Interface::Remote.
+// Remote is the host side the creep module calls back into.
+namespace Creep {
+namespace Interface {
+class Remote {
     public:
-    virtual ~Host();
+    virtual ~Remote();
     virtual uint32_t Resolve(uint32_t token, const char* hostname) = 0;
     virtual uint32_t Connect(const void* address, uint32_t addressSize) = 0;
     virtual void Disconnect(uint32_t connection) = 0;
@@ -23,10 +25,15 @@ class Host {
     virtual uint64_t GetCurrentTick() const = 0;
     virtual void LogLevel(const char* message, int32_t level) = 0;
     virtual void Log(const char* message);
-    virtual ApplicationFile* OpenApplicationFile(const char* name) = 0;
-    virtual void CloseApplicationFile(ApplicationFile* file) = 0;
+    virtual Battlenet::ApplicationFile* OpenApplicationFile(const char* name) = 0;
+    virtual void CloseApplicationFile(Battlenet::ApplicationFile* file) = 0;
     virtual void SendEvent(const BSN::EncodedObject* header, const BSN::EncodedObject* data) = 0;
 };
+}
+}
+
+namespace Battlenet {
+namespace CreepTendril {
 
 class Creep {
     public:
@@ -44,7 +51,7 @@ class Creep {
 
 typedef bool (*CreepInitializeFunc)();
 typedef void (*CreepTeardownFunc)();
-typedef Creep* (*CreepCreateFunc)(Host* host, const void* settings, uint32_t size);
+typedef Creep* (*CreepCreateFunc)(::Creep::Interface::Remote* host, const void* settings, uint32_t size);
 typedef void (*CreepDestroyFunc)(Creep* creep);
 
 extern uint32_t s_instances;
@@ -56,7 +63,7 @@ extern Library* s_creepModule;
 
 bool Initialize();
 
-class Instance : public Tendril, public Host {
+class Instance : public Tendril, public ::Creep::Interface::Remote {
     public:
     typedef int32_t (Instance::*EventHandler)(const Event::Header& header, const BSN::EncodedObject* data);
 

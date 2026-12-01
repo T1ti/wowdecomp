@@ -26,12 +26,12 @@ Battlenet::Library* Battlenet::CreepTendril::s_creepModule;
 
 // VERIFY: 6aafdbb2 manual
 // OFFSET: 0x009C18D0
-Battlenet::CreepTendril::Host::~Host() {
+Creep::Interface::Remote::~Remote() {
 }
 
 // VERIFY: db46cbc5 auto
 // OFFSET: 0x009C18B0
-void Battlenet::CreepTendril::Host::Log(const char* message) {
+void Creep::Interface::Remote::Log(const char* message) {
     this->LogLevel(message, 5);
 }
 
