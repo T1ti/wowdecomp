@@ -135,7 +135,13 @@ struct DNClouds {
 }
 
 namespace DayNight {
-struct DNGlare {
+// 12213 RTTI: DNGlare : GlareBase. 0.5.3 puts the vtable and the common glare
+// state in GlareBase (Update, Render, IsVisible) and the fade curve and ranges in
+// DNGlare; GetOcclusionFade takes the IsVisible slot here.
+class GlareBase {
+    public:
+    static int32_t m_masterEnable;
+
     /* 0004 */ CGxQuery* m_occlusionQuery;
     /* 0008 */ uint32_t m_enable;
     /* 000C */ C3Vector m_position;
@@ -151,6 +157,13 @@ struct DNGlare {
     /* 003C */ float unused_003C[8];
     /* 005C */ uint32_t unused_005C[4];
     /* 006C */ uint32_t m_occlusionPixels;
+
+    virtual void Update(float deltaSec) = 0;
+    virtual void Render() = 0;
+    virtual float GetOcclusionFade() = 0;
+};
+
+struct DNGlare : public GlareBase {
     /* 0070 */ DNKeyframe m_alphaCurve [4];
     /* 0090 */ CRange m_scaleRange;
     /* 0098 */ float m_minDot;
@@ -158,9 +171,9 @@ struct DNGlare {
     /* 00A4 */ float m_screenGlow;
     /* 00A8 */ DayNight::DNPlanet* m_planet;
 
-    virtual void Update(float deltaSec);
-    virtual void Render();
-    virtual float GetOcclusionFade();
+    virtual void Update(float deltaSec) override;
+    virtual void Render() override;
+    virtual float GetOcclusionFade() override;
     virtual float GetCloudDensityFade() = 0;
     virtual float GetLiquidDepthFade();
 
@@ -363,11 +376,6 @@ class LightQueue : public CPriorityQ<LightQE> {
     LightQueue(const uint32_t* params);
     LightQE Pop();
     void Push(LightQE entry);
-};
-
-class GlareBase {
-    public:
-    static int32_t m_masterEnable;
 };
 
 extern int32_t s_mapId;
