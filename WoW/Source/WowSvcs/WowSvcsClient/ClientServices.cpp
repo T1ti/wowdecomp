@@ -22,7 +22,7 @@
 #include "WoW/Source/Game/GameTime.h"
 #include "WoW/Source/Game/DeclinedNames.h"
 #include "WoW/Source/Game/ValidateName.h"
-#include "WoW/Source/GameClientCommands.h"
+#include "WoW/Source/ClientCommands.h"
 #include "WoW/Source/Glue/CGlueMgr.h"
 #include "WoW/Source/Glue/Types.h"
 #include "WoW/Source/Magic/MagicClient/SpellTable.h"

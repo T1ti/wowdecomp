@@ -4,7 +4,7 @@
 
 #include "Engine/Source/Event/Event.h"
 #include "WoW/Source/Client.h"
-#include "WoW/Source/GameClientCommands.h"
+#include "WoW/Source/ClientCommands.h"
 #include "WoW/Source/LoadingScreen.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/AccountData.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/FriendList.h"
