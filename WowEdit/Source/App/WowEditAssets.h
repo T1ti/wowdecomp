@@ -9,7 +9,8 @@ void WowEditAssetsUpdate();
 void WowEditAssetsProjectPathChanged();
 void WowEditAssetsRequestReload();
 void WowEditAssetsSetLiveReload(bool enabled);
-void WowEditAssetsSavedAsset(const char* path);
+// A file the editor wrote (path relative to the project folder): the watcher does not reload it.
+void WowEditAssetsOwnWrite(const char* path);
 
 #endif
 

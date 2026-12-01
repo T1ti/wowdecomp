@@ -97,13 +97,13 @@ overrides the MPQ copy and removing it restores the MPQ version.
 
 **Save Area Edits** writes each edited tile as a loose ADT in the project folder: the project's
 own copy when it has one, otherwise the client's copy with the edits applied. WowEdit writes every
-tile to a staging file first and replaces the targets only once all of them are written, then
-refreshes the edited tiles. Area edits from older builds (`WowEdit.ini.map-*.areas`) open as
+tile to a staging file first and replaces the targets only once all of them are written. The
+loaded tiles take the saved IDs in memory, and the watcher skips the files Save wrote, so nothing
+is read again. Area edits from older builds (`WowEdit.ini.map-*.areas`) open as
 unsaved edits; once saved, the file is renamed to `*.areas.imported`.
 
 **Automatically reload changed project files** is on by default (`LiveReload=1`). Turn it off
-to stop watching the project folder. Manual reload and refresh after Save are available in
-either mode.
+to stop watching the project folder; **Project → Reload Assets** still refreshes by hand.
 
 Use **Project → Reload Assets** after placing a new patch MPQ or a previously missing optional
 archive in the client Data folder. For external edits to an already mounted MPQ, close WowEdit

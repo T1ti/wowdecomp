@@ -29,7 +29,27 @@ struct ProjectAssetPath {
 };
 
 static TSGrowableArray<ProjectAssetPath> s_changedPaths;
-static TSGrowableArray<ProjectAssetPath> s_savedPaths;
+
+// Files the editor wrote itself (Save), lowercased and relative to the project folder: what is in memory already has
+// their changes, so the watcher skips them and the folders created for them until the notifications are in.
+struct OwnWrite {
+    char name[260];
+    DWORD expiry;
+};
+
+static TSGrowableArray<OwnWrite> s_ownWrites;
+
+static bool IsOwnWrite(const char* name, DWORD now) {
+    const size_t length = strlen(name);
+    for (uint32_t i = 0; i < s_ownWrites.Count(); i++) {
+        const OwnWrite& write = s_ownWrites[i];
+        if (static_cast<int32_t>(write.expiry - now) > 0 && !strncmp(write.name, name, length)
+            && (!write.name[length] || write.name[length] == '\\')) {
+            return true;
+        }
+    }
+    return false;
+}
 static bool s_liveReload;
 
 // Without ReadDirectoryChangesExW the notifications carry no attributes, and a removed or renamed entry is gone by the
@@ -154,7 +174,7 @@ static void OpenProjectWatch() {
     }
 }
 
-static bool CollectProjectChanges(DWORD bytes) {
+static bool CollectProjectChanges(DWORD bytes, DWORD now) {
     if (!bytes) {
         // Windows discarded the changes after the notification buffer overflowed.
         s_rescan = true;
@@ -172,8 +192,17 @@ static bool CollectProjectChanges(DWORD bytes) {
         const bool utf8 = GetACP() == CP_UTF8;
         const int length = WideCharToMultiByte(CP_ACP, utf8 ? 0 : WC_NO_BEST_FIT_CHARS, name,
             nameBytes / sizeof(wchar_t), path.name, sizeof(path.name) - 1, nullptr, utf8 ? nullptr : &usedDefault);
-        if (length && !usedDefault) {
+        const bool converted = length && !usedDefault;
+        if (converted) {
             SStrLower(path.name);
+        }
+        if (converted && IsOwnWrite(path.name, now)) {
+            // A folder Save created: still listed, so a later rename or removal of it is seen.
+            if (!s_readDirectoryChangesEx && change->Action != FILE_ACTION_REMOVED && change->Action != FILE_ACTION_RENAMED_OLD_NAME
+                && IsProjectDirectory(path.name, change->Action)) {
+                ListProjectDirectories();
+            }
+        } else if (converted) {
             const char* extension = strrchr(path.name, '.');
             const bool hasExtension = extension && !strchr(extension, '\\');
             const bool directory = s_readDirectoryChangesEx ? (extended->FileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0
@@ -242,7 +271,7 @@ void WowEditAssetsShutdown() {
     s_projectPath[0] = '\0';
     s_projectPathChanged = false;
     s_changedPaths.SetCount(0);
-    s_savedPaths.SetCount(0);
+    s_ownWrites.SetCount(0);
     s_directories.SetCount(0);
     s_rescan = false;
     s_remountRequested = false;
@@ -268,10 +297,20 @@ void WowEditAssetsSetLiveReload(bool enabled) {
     }
 }
 
-void WowEditAssetsSavedAsset(const char* path) {
-    ProjectAssetPath* saved = s_savedPaths.New();
-    SStrCopy(saved->name, path, sizeof(saved->name));
-    SStrLower(saved->name);
+void WowEditAssetsOwnWrite(const char* path) {
+    // Long enough for the notifications of a save, short enough not to hide a later edit of the file.
+    const DWORD now = GetTickCount();
+    for (uint32_t i = s_ownWrites.Count(); i; i--) {
+        if (static_cast<int32_t>(s_ownWrites[i - 1].expiry - now) <= 0) {
+            s_ownWrites[i - 1] = s_ownWrites[s_ownWrites.Count() - 1];
+            s_ownWrites.SetCount(s_ownWrites.Count() - 1);
+        }
+    }
+
+    OwnWrite* write = s_ownWrites.New();
+    SStrCopy(write->name, path, sizeof(write->name));
+    SStrLower(write->name);
+    write->expiry = now + 3000;
 }
 
 void WowEditAssetsUpdate() {
@@ -290,7 +329,7 @@ void WowEditAssetsUpdate() {
     if (s_projectWatch != INVALID_HANDLE_VALUE) {
         DWORD bytes;
         if (GetOverlappedResult(s_projectWatch, &s_watchRequest, &bytes, FALSE)) {
-            if (CollectProjectChanges(bytes)) {
+            if (CollectProjectChanges(bytes, now)) {
                 s_lastChange = now;
             }
             if (!ReadProjectChanges()) {
@@ -324,27 +363,18 @@ void WowEditAssetsUpdate() {
         reload = true;
     }
 
-    const bool settled = now - s_lastChange >= 500;
-    const bool reloadPaths = !s_rescan && s_changedPaths.Count() && settled;
-    if (reload || (s_rescan && settled)) {
+    if (reload || (s_rescan && now - s_lastChange >= 500)) {
         WowEditWorldReloadAssets();
         s_rescan = false;
         s_changedPaths.SetCount(0);
-        s_savedPaths.SetCount(0);
-    } else if (s_savedPaths.Count() || reloadPaths) {
+    } else if (!s_rescan && s_changedPaths.Count() && now - s_lastChange >= 500) {
         bool reopenMap = false;
         bool refreshPlacement = false;
-        for (uint32_t i = 0; i < s_savedPaths.Count(); i++) {
-            WowEditWorldReloadAsset(s_savedPaths[i].name, reopenMap, refreshPlacement);
-        }
-        s_savedPaths.SetCount(0);
-        if (reloadPaths) {
-            for (uint32_t i = 0; i < s_changedPaths.Count(); i++) {
-                WowEditWorldReloadAsset(s_changedPaths[i].name, reopenMap, refreshPlacement);
-            }
-            s_changedPaths.SetCount(0);
+        for (uint32_t i = 0; i < s_changedPaths.Count(); i++) {
+            WowEditWorldReloadAsset(s_changedPaths[i].name, reopenMap, refreshPlacement);
         }
         WowEditWorldFinishAssetReload(reopenMap, refreshPlacement);
+        s_changedPaths.SetCount(0);
     }
 }
 

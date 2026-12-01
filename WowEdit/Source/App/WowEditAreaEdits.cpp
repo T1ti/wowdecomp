@@ -13,6 +13,7 @@
 #include "Engine/Source/Services/Camera.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
+#include "WoW/Source/WorldClient/CMapBaseObjLink.h"
 #include "WoW/Source/WorldClient/Map.h"
 #include "WoW/Source/WorldClient/MapArea.h"
 #include "WoW/Source/WorldClient/MapChunk.h"
@@ -445,9 +446,42 @@ bool CWowEditAreaEdits::Save() {
         *tiles.New() = tile;
     }
 
+    // The watcher would only reload what is already in memory.
+    for (uint32_t i = 0; i < tiles.Count(); i++) {
+        char path[260];
+        TilePath(tiles[i], path);
+        WowEditAssetsOwnWrite(path);
+    }
+
     if (!save.Publish()) {
         ConsolePrintf("WowEdit: could not save every ADT; the area edits stay unsaved");
         return false;
+    }
+
+    // The saved IDs into the loaded tiles, rather than reading them again: each area's copy of its ADT, which its
+    // chunks are created from (complete, as Publish waited for the reads in flight), and the chunks already created.
+    for (CMapBaseObjLink* link = CMap::areaLinkList.Head(); link; link = CMap::areaLinkList.Next(link)) {
+        auto* area = static_cast<CMapArea*>(link->owner);
+        auto* data = static_cast<uint8_t*>(area->rawAreaData);
+        const uint32_t tile = area->index.x + area->index.y * MAP_AREAS_PER_AXIS;
+        const uint8_t* index = data ? FindChunkIndex(data, area->rawAreaDataSize) : nullptr;
+
+        for (uint32_t i = 0; i < this->m_overrides.Count(); i++) {
+            const Override& edit = this->m_overrides[i];
+            if (TileKey(edit.key) != tile) {
+                continue;
+            }
+
+            if (index) {
+                PatchAreaId(data, area->rawAreaDataSize, index, edit.key, edit.areaId);
+            }
+
+            const uint32_t x = edit.key % MAP_CHUNKS_PER_AREA_AXIS;
+            const uint32_t y = (edit.key / MAP_CHUNKS_PER_MAP_AXIS) % MAP_CHUNKS_PER_AREA_AXIS;
+            if (CMapChunk* chunk = area->chunkTable[x + y * MAP_CHUNKS_PER_AREA_AXIS]) {
+                chunk->areaId = edit.areaId;
+            }
+        }
     }
 
     for (uint32_t i = 0; i < this->m_overrides.Count(); i++) {
@@ -455,11 +489,6 @@ bool CWowEditAreaEdits::Save() {
         Set(this->m_saved, edit.key, edit.areaId);
     }
     this->m_overrides.SetCount(0);
-    for (uint32_t i = 0; i < tiles.Count(); i++) {
-        char path[260];
-        TilePath(tiles[i], path);
-        WowEditAssetsSavedAsset(path);
-    }
 
     // The old sidecar's edits were among the ones saved: set it aside so the next open does not load them again.
     if (this->m_sidecarPath[0] && GetFileAttributesA(this->m_sidecarPath) != INVALID_FILE_ATTRIBUTES) {
