@@ -9,7 +9,7 @@
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Tempest/CAaSphere.h"
 #include "WoW/Source/WorldClient/FVBBList.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 
 class CMapObjDef;
 struct SMMapObjDef;

@@ -12,7 +12,7 @@
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/C4Vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include "Engine/Source/Services/Types.h"
 
 class CMapArea;

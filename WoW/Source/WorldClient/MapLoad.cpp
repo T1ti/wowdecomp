@@ -12,7 +12,7 @@
 #include "CMap.h"
 #include "WoW/Source/Object/ObjectClient/Types.h"
 #include "WoW/Source/WorldClient/WorldLightingConstants.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include "Engine/Source/ShaderEffect/ShadowCache.h"
 #if defined(_MSC_VER)
 #include <cfloat>

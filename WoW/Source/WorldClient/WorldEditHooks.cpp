@@ -4,7 +4,7 @@
 
 #include "Engine/Source/Storm/H/stpl.h"
 #include "WoW/Source/WorldClient/World.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include "WoW/Source/WorldClient/WorldView.h"
 
 // See WorldEditHooks.h. Everything here is a port addition.

@@ -31,7 +31,7 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "WoW/Source/WorldClient/MapObjGroup.h"
 #include "MapObjGroup.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include "WoW/Source/WorldClient/BspQuery_SegmentLink.h"
 #include "Engine/Source/Tempest/CFacet.h"
 #include <cfloat>

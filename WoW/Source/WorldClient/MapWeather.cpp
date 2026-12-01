@@ -1,5 +1,5 @@
 #include "MapWeather.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include <cfloat>
 #include <new>
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"

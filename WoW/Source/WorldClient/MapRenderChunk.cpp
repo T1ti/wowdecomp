@@ -1,6 +1,6 @@
 #include "MapRenderChunk.h"
 #include "Engine/Source/Tempest/Color.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include <cmath>
 #include <cstring>
 #include "Engine/Source/Gx/CGxBuf.h"

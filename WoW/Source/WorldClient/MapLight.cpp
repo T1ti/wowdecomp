@@ -10,7 +10,7 @@
 #include "WoW/Source/WorldClient/CMapChunk.h"
 #include "WoW/Source/WorldClient/CMapObj.h"
 #include "WoW/Source/WorldClient/MapObjDef.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 
 // VERIFY: e1002a60 manual
 // OFFSET: 0x007D9B10

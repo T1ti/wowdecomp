@@ -9,7 +9,7 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/LiquidSystem/Liquid.h"
 #include "WoW/Source/WorldClient/MapBaseObj.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include "Engine/Source/Tempest/C2iVector.h"
 #include "WoW/Source/WorldClient/World.h"
 

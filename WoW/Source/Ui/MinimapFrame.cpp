@@ -1,4 +1,4 @@
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include "WoW/Common/Types.h"
 #include "MinimapFrame.h"
 #include "WoW/Source/Game/GameClient/Minimap.h"

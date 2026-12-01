@@ -20,7 +20,7 @@
 #include <cstdint>
 #include <windows.h>
 #include "Engine/Source/Storm/H/stpl.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 
 struct SMChunk;
 

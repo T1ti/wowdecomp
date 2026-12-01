@@ -24,7 +24,7 @@
 #include "WoW/Source/WorldClient/DayNight.h"
 #include "Engine/Source/Tempest/C3Segment.h"
 #include "CMap.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include "Engine/Source/ShaderEffect/ShadowCache.h"
 #if defined(_MSC_VER)
 #include <cfloat>

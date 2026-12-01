@@ -18,7 +18,7 @@
 #include "WoW/Source/WorldClient/CMapObj.h"
 #include "WoW/Source/WorldClient/MapObjDef.h"
 #include "World.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include <cfloat>
 #include <cstdlib>
 #include <algorithm>
@@ -143,7 +143,7 @@
 #include <bitset>
 #include <unordered_set>
 #include <vector>
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 
 // Tool features: the editor's texture limit (WorldEditView::m_terrainChunkBudget), worked out once a frame by
 // EditorComputeTerrainBudget for CullChunks. The doodads, WMOs and water go with the terrain they stand on: none past

@@ -18,7 +18,7 @@
 #include "WoW/Source/Ui/MinimapFrame.h"
 #include "WoW/Source/WorldClient/CWorldMath.h"
 #include "World.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include <cfloat>
 #include <cstdlib>
 #include <new>

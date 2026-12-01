@@ -9,7 +9,7 @@
 #include "Engine/Source/Tempest/CImVector.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "WoW/Source/WorldClient/CMapChunk.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include "WowEdit/Source/App/WowEditPick.h"
 #include "WowEdit/Source/App/WowEditWorldView.h"
 

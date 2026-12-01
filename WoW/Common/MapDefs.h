@@ -1,5 +1,5 @@
-#ifndef WOW_SOURCE_WORLDCLIENT_WORLDCONSTANTS_H
-#define WOW_SOURCE_WORLDCLIENT_WORLDCONSTANTS_H
+#ifndef WOW_COMMON_MAPDEFS_H
+#define WOW_COMMON_MAPDEFS_H
 
 // The world map is a 64 x 64 grid of areas (ADT tiles).
 static const int MAP_AREAS_PER_AXIS = 64;
@@ -57,8 +57,14 @@ static const int TERRAIN_INDEX_COUNT_PER_CHUNK = TERRAIN_TILE_COUNT_PER_CHUNK * 
 // 3.3.5 render buffer capacity for two chunks: 2 x 768 = 1536 indices.
 static const int TERRAIN_RENDER_BATCH_INDEX_COUNT = TERRAIN_INDEX_COUNT_PER_CHUNK * MAP_CHUNKS_PER_RENDER_BATCH;
 
-// 3.3.5 MCLQ flag and terrain-liquid loops use an 8 x 8 tile grid per chunk.
-static const int LIQUID_TILES_PER_CHUNK_AXIS = 8;
+// 3.3.5 MCLQ flag and terrain-liquid loops use an 8 x 8 tile grid per chunk;
+// 12213 asserts name the axes Liquid::CHUNK_TILES_X and Liquid::CHUNK_TILES_Y.
+namespace Liquid {
+static const int CHUNK_TILES_X = 8;
+static const int CHUNK_TILES_Y = 8;
+}
+
+static const int LIQUID_TILES_PER_CHUNK_AXIS = Liquid::CHUNK_TILES_X;
 // 8 x 8 liquid cells = 64 tiles per chunk.
 static const int LIQUID_TILE_COUNT_PER_CHUNK = LIQUID_TILES_PER_CHUNK_AXIS * LIQUID_TILES_PER_CHUNK_AXIS;
 // Liquid vertex grids add the edge sample: 8 tile intervals + 1 = 9 per axis.

@@ -1,6 +1,6 @@
 #include "MapObjGroup.h"
 #include "Engine/Source/Storm/H/storm.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include "WoW/Source/WorldClient/BspQuery_SegmentLink.h"
 #include "WoW/Source/WorldClient/CMap.h"
 #include "Engine/Source/Tempest/CFacet.h"

@@ -1,5 +1,5 @@
 #include "MapChunkLiquid.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include <cmath>
 #include "Engine/Source/Gx/CGxBuf.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
@@ -137,8 +137,8 @@ bool CChunkLiquid::GetTileInfo(const C2iVector& pos, int32_t* type, int32_t* fla
         return false;
     }
 
-    STORM_ASSERT(pos.x >= 0 && pos.x < LIQUID_TILES_PER_CHUNK_AXIS && pos.y >= 0 && pos.y < LIQUID_TILES_PER_CHUNK_AXIS); // 12213: "pos.x >= 0 && pos.x < Liquid::CHUNK_TILES_X && pos.y >= 0 && pos.y < Liquid::CHUNK_TILES_Y"
-    const uint8_t* entry = &reinterpret_cast<const uint8_t*>(this->tiles)[pos.x + LIQUID_TILES_PER_CHUNK_AXIS * pos.y];
+    STORM_ASSERT(pos.x >= 0 && pos.x < Liquid::CHUNK_TILES_X && pos.y >= 0 && pos.y < Liquid::CHUNK_TILES_Y);
+    const uint8_t* entry = &reinterpret_cast<const uint8_t*>(this->tiles)[pos.x + Liquid::CHUNK_TILES_X * pos.y];
     *type = *entry & 0xF;
     *flag6 = (*entry >> 6) & 1;
     *flag7 = *entry >> 7;

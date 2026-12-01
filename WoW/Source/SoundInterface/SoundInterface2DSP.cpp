@@ -9,7 +9,7 @@
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
 #include "WoW/Source/Client.h"
 #include "WoW/Common/Types.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include <cstdio>
 #include <cstring>
 #include "Engine/Source/Base/CmdLine.h"

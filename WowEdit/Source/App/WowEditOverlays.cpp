@@ -25,7 +25,7 @@
 #include "WoW/Source/WorldClient/CMapArea.h"
 #include "WoW/Source/WorldClient/CMapChunk.h"
 #include "WoW/Source/WorldClient/World.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 
 // See WowEditOverlays.h.
 

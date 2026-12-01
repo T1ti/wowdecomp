@@ -1,5 +1,5 @@
 #include "Minimap.h"
-#include "WoW/Source/WorldClient/WorldConstants.h"
+#include "WoW/Common/MapDefs.h"
 #include "WoW/Common/Types.h"
 #include "WoW/Source/Ui/MinimapFrame.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
