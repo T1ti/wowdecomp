@@ -23,15 +23,23 @@ class StaticSingleton {
     }
 };
 
-class GameClientCommands {
+// 12213 RTTI: GameClientCommands : CommandContainer; CommandContainer's vtable is
+// two pure slots.
+class CommandContainer {
     public:
-    virtual void Install();
-    virtual void Uninstall();
+    virtual void Install() = 0;
+    virtual void Uninstall() = 0;
+};
+
+class GameClientCommands : public CommandContainer {
+    public:
+    void Install() override;
+    void Uninstall() override;
 };
 
 class CommandManager {
     public:
-    /* 0000 */ GameClientCommands* m_containers[8];
+    /* 0000 */ CommandContainer* m_containers[8];
     /* 0020 */ uint32_t m_containerCount;
     /* 0024 */ ClientConnection* m_rc;
 
@@ -40,7 +48,7 @@ class CommandManager {
     }
 
     // INLINED (name inferred): 12213 ClientCommands.h.
-    void AddContainer(GameClientCommands* container) {
+    void AddContainer(CommandContainer* container) {
         STORM_ASSERT(container);
         STORM_ASSERT(this->m_containerCount <= sizeof(this->m_containers) / sizeof(this->m_containers[0]));
         this->m_containers[this->m_containerCount++] = container;
