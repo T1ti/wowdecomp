@@ -81,15 +81,26 @@ BOOL CWowEditDoc::SaveModified() {
     return TRUE;
 }
 
-// File > Save Area Edits (CDocument::OnFileSave) and the "Yes" of SaveModified.
+// File > Save Edits (CDocument::OnFileSave) and the "Yes" of SaveModified; the status bar confirms it.
 BOOL CWowEditDoc::DoFileSave() {
     if (!this->m_session) {
         return FALSE;
     }
 
-    if (!this->m_session->SaveChanges()) {
-        AfxMessageBox(_T("Area edits could not be saved. Check the console for details and try again."), MB_OK | MB_ICONEXCLAMATION);
+    uint32_t savedTiles = 0;
+    if (!this->m_session->SaveChanges(&savedTiles)) {
+        AfxMessageBox(_T("Edits could not be saved. Check the console for details and try again."), MB_OK | MB_ICONEXCLAMATION);
         return FALSE;
+    }
+
+    if (auto* frame = dynamic_cast<CFrameWnd*>(AfxGetMainWnd())) {
+        TCHAR text[64];
+        if (savedTiles) {
+            _stprintf_s(text, _T("Saved %u ADT%s"), savedTiles, savedTiles == 1 ? _T("") : _T("s"));
+        } else {
+            _stprintf_s(text, _T("Nothing to save"));
+        }
+        frame->SetMessageText(text);
     }
 
     return TRUE;

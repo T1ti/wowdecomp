@@ -268,6 +268,11 @@ static void ReadChunk(const CMapChunk* chunk, WowEditChunkTerrain& data) {
     memcpy(data.normals, chunk->normals, sizeof(data.normals));
 }
 
+// By their data: the struct has padding after the normals, which memcmp would compare too.
+static bool SameTerrain(const WowEditChunkTerrain& a, const WowEditChunkTerrain& b) {
+    return !memcmp(a.height, b.height, sizeof(a.height)) && !memcmp(a.normals, b.normals, sizeof(a.normals));
+}
+
 static void WriteChunk(CMapChunk* chunk, const WowEditChunkTerrain& data) {
     memcpy(chunk->height, data.height, sizeof(data.height));
     memcpy(chunk->normals, data.normals, sizeof(data.normals));
@@ -431,7 +436,7 @@ void CWowEditTerrainEdits::UpdateEdit(uint32_t key, const WowEditChunkTerrain& c
     Edit& edit = this->m_edits[index];
     *edit.current = current;
 
-    if (!memcmp(edit.saved, edit.current, sizeof(WowEditChunkTerrain))) {
+    if (SameTerrain(*edit.saved, *edit.current)) {
         delete edit.saved;
         delete edit.current;
 
@@ -549,7 +554,7 @@ void CWowEditTerrainEdits::EndStroke() {
             change->m_after = change->m_before;
         }
 
-        if (memcmp(&change->m_before, &change->m_after, sizeof(WowEditChunkTerrain))) {
+        if (!SameTerrain(change->m_before, change->m_after)) {
             this->m_stroke->Add(change);
         } else {
             delete change;

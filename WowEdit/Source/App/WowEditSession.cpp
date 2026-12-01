@@ -119,9 +119,13 @@ bool CWowEditSession::HasPendingActions() {
 // Each edited tile read once (the project's loose ADT when there is one, as the project folder is read first, otherwise
 // the client's), every store's edits written into it, and written whole to the project folder. The files are replaced
 // together once all are written; only then do the edits become the saved state.
-bool CWowEditSession::SaveChanges() {
+bool CWowEditSession::SaveChanges(uint32_t* savedTiles) {
     CWowEditAreaEdits& areaEdits = this->m_members->areaEdits;
     CWowEditTerrainEdits& terrainEdits = this->m_members->terrainEdits;
+
+    if (savedTiles) {
+        *savedTiles = 0;
+    }
 
     if (this->HasPendingActions()) {
         return false;
@@ -184,6 +188,9 @@ bool CWowEditSession::SaveChanges() {
 
     areaEdits.CommitSave();
     terrainEdits.CommitSave();
+    if (savedTiles) {
+        *savedTiles = tiles.Count();
+    }
     ConsolePrintf("WowEdit: saved %u ADT%s to %s", tiles.Count(), tiles.Count() == 1 ? "" : "s", project);
     return true;
 }
