@@ -7,6 +7,7 @@
 #include "WoW/Common/Types.h"
 #include "WoW/Source/Magic/MagicClient/SpellEnums.h"
 #include "WoW/Source/Magic/Types.h"
+#include "Engine/Source/Base/CUnreal.h"
 #include "Engine/Source/Base/CDataStore.h"
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/Tempest/CMath.h"
@@ -175,7 +176,7 @@ static int32_t s_spellClassSet;
 
 // STATIC: 0x00DCE234
 // Exact IEEE-754 bits of 0.01f; keep the native soft-float representation.
-static const CSoftFloat s_softPercent = { 0x3C23D70A };
+static const CUnreal s_softPercent = { 0x3C23D70A };
 
 // STATIC: 0x00D397B8
 static uint32_t s_feedPetSpell;
@@ -3434,7 +3435,7 @@ bool Spell_C_ModifySpellValue(const SpellRec* spell, float& value, SPELL_MOD_OP 
 
 // VERIFY: f7b1dbf5 manual
 // OFFSET: 0x007FDBE0
-static bool Spell_C_ModifySpellValue(const SpellRec* spell, CSoftFloat& value, SPELL_MOD_OP modifier) {
+static bool Spell_C_ModifySpellValue(const SpellRec* spell, CUnreal& value, SPELL_MOD_OP modifier) {
     int32_t flat;
     int32_t pct;
 
@@ -3442,7 +3443,7 @@ static bool Spell_C_ModifySpellValue(const SpellRec* spell, CSoftFloat& value, S
         return false;
     }
 
-    value = (value + CSoftFloat::FromInt(flat)) * CSoftFloat::FromInt(pct) * s_softPercent;
+    value = (value + CUnreal::FromInt(flat)) * CUnreal::FromInt(pct) * s_softPercent;
     return true;
 }
 
@@ -3744,9 +3745,9 @@ void Spell_C_GetMinMaxPoints(const SpellRec* spell, uint32_t effectIndex, float*
         level = 0;
     }
 
-    CSoftFloat perLevel = *reinterpret_cast<const CSoftFloat*>(&spell->m_effectRealPointsPerLevel[effectIndex]);
-    CSoftFloat minValue = CSoftFloat::FromInt(spell->m_effectBasePoints[effectIndex] + 1) + perLevel * CSoftFloat::FromInt(level);
-    CSoftFloat maxValue = CSoftFloat::FromInt(spell->m_effectBasePoints[effectIndex] + spell->m_effectDieSides[effectIndex]) + perLevel * CSoftFloat::FromInt(level);
+    CUnreal perLevel = *reinterpret_cast<const CUnreal*>(&spell->m_effectRealPointsPerLevel[effectIndex]);
+    CUnreal minValue = CUnreal::FromInt(spell->m_effectBasePoints[effectIndex] + 1) + perLevel * CUnreal::FromInt(level);
+    CUnreal maxValue = CUnreal::FromInt(spell->m_effectBasePoints[effectIndex] + spell->m_effectDieSides[effectIndex]) + perLevel * CUnreal::FromInt(level);
 
     if (!noModifiers) {
         Spell_C_ModifySpellValue(spell, minValue, SPELLMOD_ALL_EFFECTS);
@@ -3781,17 +3782,17 @@ void Spell_C_GetMinMaxPoints(const SpellRec* spell, uint32_t effectIndex, float*
         }
     }
 
-    minValue.bits += (minValue.bits & CSoftFloat::EXPONENT_MASK) ? SPELL_EFFECT_ROUND_EXPONENT_BIAS : 0;
-    minValue = CSoftFloat::Round(minValue);
+    minValue.bits += (minValue.bits & CUnreal::EXPONENT_MASK) ? SPELL_EFFECT_ROUND_EXPONENT_BIAS : 0;
+    minValue = CUnreal::Round(minValue);
     minValue.bits = (minValue.bits - SPELL_EFFECT_ROUND_EXPONENT_BIAS) & ~static_cast<uint32_t>(static_cast<int32_t>((minValue.bits - SPELL_EFFECT_ROUND_SIGN_GUARD_OFFSET) ^ minValue.bits) >> SPELL_EFFECT_ROUND_SIGN_SHIFT);
-    maxValue.bits += (maxValue.bits & CSoftFloat::EXPONENT_MASK) ? SPELL_EFFECT_ROUND_EXPONENT_BIAS : 0;
-    maxValue = CSoftFloat::Round(maxValue);
+    maxValue.bits += (maxValue.bits & CUnreal::EXPONENT_MASK) ? SPELL_EFFECT_ROUND_EXPONENT_BIAS : 0;
+    maxValue = CUnreal::Round(maxValue);
     maxValue.bits = (maxValue.bits - SPELL_EFFECT_ROUND_EXPONENT_BIAS) & ~static_cast<uint32_t>(static_cast<int32_t>((maxValue.bits - SPELL_EFFECT_ROUND_SIGN_GUARD_OFFSET) ^ maxValue.bits) >> SPELL_EFFECT_ROUND_SIGN_SHIFT);
 
     if (rounded) {
-        CSoftFloat low = CSoftFloat::Floor(minValue);
+        CUnreal low = CUnreal::Floor(minValue);
         *minPoints = *reinterpret_cast<float*>(&low);
-        CSoftFloat high = CSoftFloat::Ceil(maxValue);
+        CUnreal high = CUnreal::Ceil(maxValue);
         *maxPoints = *reinterpret_cast<float*>(&high);
     } else {
         *minPoints = *reinterpret_cast<float*>(&minValue);

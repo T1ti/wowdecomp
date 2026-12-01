@@ -56,23 +56,6 @@ class CMath {
     static float sqrtinv_(float x);
 };
 
-class CSoftFloat {
-    public:
-    static constexpr int32_t EXPONENT_MASK = 0x7F800000;
-    static CSoftFloat Ceil(const CSoftFloat& value);
-    static uint32_t CountLeadingZeros(uint32_t value);
-    static CSoftFloat Floor(const CSoftFloat& value);
-    static CSoftFloat FromInt(int32_t value);
-    static CSoftFloat FromRatio(int32_t numerator, int32_t denominator);
-    static CSoftFloat Reciprocal(const CSoftFloat& a);
-    static CSoftFloat Round(const CSoftFloat& value);
-
-    /* 0000 */ uint32_t bits;
-};
-
-CSoftFloat operator*(const CSoftFloat& l, const CSoftFloat& r);
-CSoftFloat operator+(const CSoftFloat& l, const CSoftFloat& r);
-
 float fclamp(float value, float min, float max);
 bool fequal(float a, float b);
 int32_t fequalz(float a, float b, float z);
