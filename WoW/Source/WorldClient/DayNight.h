@@ -29,6 +29,12 @@ class CPortalView;
 namespace DayNight { class DNPlanet; }
 class LightRec;
 
+// 3.3.5 typeid name: g_areaLights is a TSGrowableArray<LightRef> of 4-byte
+// elements (member name inferred).
+struct LightRef {
+    /* 0000 */ const LightRec* m_rec;
+};
+
 struct DNKeyframe {
     /* 0000 */ float m_time;
     /* 0004 */ float m_value;
@@ -270,7 +276,7 @@ namespace DayNight {
     void SetLightColors();
     DNOverrideSky* GetOverrideSky(const char* path, uint32_t flags);
     void LoadMap(int32_t mapId);
-    void LightLoad(TSGrowableArray<const LightRec*>& lights, int32_t mapId);
+    void LightLoad(TSGrowableArray<LightRef>& lights, int32_t mapId);
     void ColorLerpBytes(CImVector* out, const CImVector* a, const CImVector* b, float t);
     void BlendOutputs(CurrentLight* dst, const CurrentLight* src, float t);
     void BlendAreaLightColors(CurrentLight* dst, const LightRec* light, int32_t underwater);
@@ -368,7 +374,7 @@ class LightQE {
     static bool HasHigherPriority(const LightQE& a, const LightQE& b);
 
     /* 0000 */ float dist;
-    /* 0004 */ const LightRec** subscript;
+    /* 0004 */ LightRef* subscript;
 };
 
 class LightQueue : public CPriorityQ<LightQE, LightQE> {
@@ -399,7 +405,7 @@ extern DNClouds g_clouds;
 extern DNPlanets g_planets;
 extern DNSunGlare g_sunGlare;
 extern DNMoonGlare g_moonGlare;
-extern TSGrowableArray<const LightRec*> g_areaLights;
+extern TSGrowableArray<LightRef> g_areaLights;
 extern TSHashTable<DNOverrideSky, HASHKEY_STRI> g_overrideSky;
 }
 

@@ -131,7 +131,7 @@ TSHashTable<DayNight::DNOverrideSky, HASHKEY_STRI> DayNight::g_overrideSky;
 static CDataAllocator s_lightAllocator(sizeof(LightRec), 16);
 
 // STATIC: 0x00D39004
-TSGrowableArray<const LightRec*> DayNight::g_areaLights;
+TSGrowableArray<LightRef> DayNight::g_areaLights;
 
 // STATIC: 0x00D39014
 static TSGrowableArray<DayNight::AreaLightOverride> s_areaLightOverrides;
@@ -258,8 +258,8 @@ static C2Vector s_cloudLightCurve[8] = { C2Vector(0.16666667f, 1.0f), C2Vector(0
 
 // VERIFY: bd10d666 manual
 // OFFSET: 0x007EB160
-static C3Vector GetLightPosition(const LightRec* const* light) {
-    return C3Vector((*light)->m_gameCoords[0], (*light)->m_gameCoords[1], (*light)->m_gameCoords[2]);
+static C3Vector GetLightPosition(const LightRef* light) {
+    return C3Vector(light->m_rec->m_gameCoords[0], light->m_rec->m_gameCoords[1], light->m_rec->m_gameCoords[2]);
 }
 
 // VERIFY: 28940a59 auto
@@ -368,7 +368,7 @@ void DayNight::BlendColors(CurrentLight* dst, const CurrentLight* src, float t) 
 
 // VERIFY: 14c1a79f manual
 // OFFSET: 0x007ECB30
-void DayNight::LightLoad(TSGrowableArray<const LightRec*>& lights, int32_t mapId) {
+void DayNight::LightLoad(TSGrowableArray<LightRef>& lights, int32_t mapId) {
     uint32_t count = 1;
 
     for (int32_t i = 0; i < g_lightDB.GetNumRecords(); i++) {
@@ -392,14 +392,14 @@ void DayNight::LightLoad(TSGrowableArray<const LightRec*>& lights, int32_t mapId
 
         if (light->m_gameCoords[0] == 0.0f && light->m_gameCoords[1] == 0.0f && light->m_gameCoords[2] == 0.0f) {
             hasDefault = 1;
-            lights.m_data[0] = light;
+            lights.m_data[0].m_rec = light;
         } else {
-            lights.m_data[index++] = light;
+            lights.m_data[index++].m_rec = light;
         }
     }
 
     if (!hasDefault) {
-        lights.m_data[0] = g_lightDB.GetRecord(LIGHT_ID_DEFAULT);
+        lights.m_data[0].m_rec = g_lightDB.GetRecord(LIGHT_ID_DEFAULT);
     }
 }
 
@@ -564,7 +564,7 @@ bool DayNight::LightQE::HasHigherPriority(const LightQE& a, const LightQE& b) {
         return b.dist <= a.dist;
     }
 
-    return (*b.subscript)->m_gameFalloff.l <= (*a.subscript)->m_gameFalloff.l;
+    return b.subscript->m_rec->m_gameFalloff.l <= a.subscript->m_rec->m_gameFalloff.l;
 }
 
 // VERIFY: 464db582 auto
@@ -2008,9 +2008,9 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
 
     if (s_useAreaLights) {
         for (uint32_t i = 1; i < DayNight::g_areaLights.m_count; i++) {
-            const LightRec** areaLight = &DayNight::g_areaLights.m_data[i];
+            LightRef* areaLight = &DayNight::g_areaLights.m_data[i];
 
-            if (s_useZoneLights && (*areaLight)->m_gameFalloff.h < 3.0f) {
+            if (s_useZoneLights && areaLight->m_rec->m_gameFalloff.h < 3.0f) {
                 continue;
             }
 
@@ -2020,7 +2020,7 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
             float dz = DayNight::g_dnInfo.lightRefPos.z - position.z;
             float distanceSq = dx * dx + dz * dz + dy * dy;
 
-            if ((*areaLight)->m_gameFalloff.h * (*areaLight)->m_gameFalloff.h > distanceSq) {
+            if (areaLight->m_rec->m_gameFalloff.h * areaLight->m_rec->m_gameFalloff.h > distanceSq) {
                 LightQE entry;
                 entry.dist = distanceSq;
                 entry.subscript = areaLight;
@@ -2031,7 +2031,7 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
 
     while (!queue.Empty()) {
         LightQE entry = queue.Pop();
-        DayNight::BlendAreaLight(light, *entry.subscript, underwater, 1.0f);
+        DayNight::BlendAreaLight(light, entry.subscript->m_rec, underwater, 1.0f);
     }
 
     uint32_t count = s_areaLightOverrides.m_count;
@@ -2596,14 +2596,14 @@ void DayNight::SetColors() {
             CurrentLight light;
             float progression = info.dayProgression * 2880.0f;
             int32_t time = CMath::fint_(progression - 0.5f);
-            const LightParamsRec* params = DayNight::GetLightParams(DayNight::g_areaLights.m_data[0], liquidStatus != 0);
+            const LightParamsRec* params = DayNight::GetLightParams(DayNight::g_areaLights.m_data[0].m_rec, liquidStatus != 0);
             DayNight::CalcColors(time, &light, params);
 
             if (info.stormBlend > 0.0f) {
                 CurrentLight storm;
                 progression = info.dayProgression * 2880.0f;
                 time = CMath::fint_(progression - 0.5f);
-                params = DayNight::GetLightParams(DayNight::g_areaLights.m_data[0], (liquidStatus != 0) + 2);
+                params = DayNight::GetLightParams(DayNight::g_areaLights.m_data[0].m_rec, (liquidStatus != 0) + 2);
                 DayNight::CalcColors(time, &storm, params);
                 DayNight::BlendColors(&light, &storm, info.stormBlend);
             }
@@ -2612,7 +2612,7 @@ void DayNight::SetColors() {
 
             const LightParamsRec* override;
 
-            if (info.overrideLightParamsId == -1 || !(override = DayNight::GetLightParams(DayNight::g_areaLights.m_data[0], info.overrideLightParamsId))) {
+            if (info.overrideLightParamsId == -1 || !(override = DayNight::GetLightParams(DayNight::g_areaLights.m_data[0].m_rec, info.overrideLightParamsId))) {
                 info.bands = light;
             } else {
                 progression = info.dayProgression * 2880.0f;
