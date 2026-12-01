@@ -53,6 +53,34 @@
 #define IDC_PREVIEW_LABEL               1046
 #define IDC_PREVIEW_ASSET               1047
 #define IDC_LIVE_RELOAD                 1049
+// Project Settings: the page tabs, then the Database page's controls (IDC_DATABASE_FIRST..IDC_DATABASE_LAST,
+// shown with its tab). Each database's fields follow its HOST id in WOWEDITDATABASEFIELD order.
+#define IDC_SETTINGS_TABS               1099
+#define IDC_DATABASE_FIRST              1100
+#define IDC_DATABASE_NOTE               1100
+#define IDC_DBC_GROUP                   1101
+#define IDC_EMULATOR_GROUP              1102
+#define IDC_DBC_HOST                    1110
+#define IDC_DBC_PORT                    1111
+#define IDC_DBC_NAME                    1112
+#define IDC_DBC_USER                    1113
+#define IDC_DBC_PASSWORD                1114
+#define IDC_DBC_HOST_LABEL              1115
+#define IDC_DBC_PORT_LABEL              1116
+#define IDC_DBC_NAME_LABEL              1117
+#define IDC_DBC_USER_LABEL              1118
+#define IDC_DBC_PASSWORD_LABEL          1119
+#define IDC_EMULATOR_HOST               1120
+#define IDC_EMULATOR_PORT               1121
+#define IDC_EMULATOR_NAME               1122
+#define IDC_EMULATOR_USER               1123
+#define IDC_EMULATOR_PASSWORD           1124
+#define IDC_EMULATOR_HOST_LABEL         1125
+#define IDC_EMULATOR_PORT_LABEL         1126
+#define IDC_EMULATOR_NAME_LABEL         1127
+#define IDC_EMULATOR_USER_LABEL         1128
+#define IDC_EMULATOR_PASSWORD_LABEL     1129
+#define IDC_DATABASE_LAST               1129
 
 #define ID_VIEW_GAME                    33027
 #define ID_VIEW_GRID                    33028

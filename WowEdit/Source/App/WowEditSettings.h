@@ -19,6 +19,11 @@
 //                                editor's defaults
 //   Keyboard=AZERTY              the movement keys: QWERTY (W A S D) or AZERTY (Z Q S D); empty for the layout
 //                                Windows has at start (View > AZERTY Movement Keys sets it)
+//   [DbcDatabase], [EmulatorDatabase]
+//   Host=localhost, Port=3306, Database=, User=, Password=
+//                                the MySQL/MariaDB connections (Project Settings > Database): the client tables
+//                                imported from the DBC files, and the server emulator's world database. The
+//                                password is kept encrypted for the Windows user (DPAPI, hex).
 //
 // The editor keeps its cvars (video settings...) in WTF\WowEdit.wtf in the game folder, apart from the game's
 // Config.wtf; the first run writes it with a 1600 x 900 window.
@@ -66,6 +71,27 @@ void WowEditGetProjectPath(char* path, uint32_t size);
 void WowEditGetClientDataPath(char* path, uint32_t size);
 bool WowEditGetLiveReload();
 void WowEditSetLiveReload(bool enabled);
+
+// The MySQL/MariaDB connections.
+enum WOWEDITDATABASE {
+    WOWEDITDATABASE_DBC, // the client tables, imported from the DBC files and exported back to them
+    WOWEDITDATABASE_EMULATOR, // the server emulator's world database (creatures, spawns...)
+    NUM_WOWEDITDATABASES
+};
+
+static const uint32_t WOWEDIT_DATABASE_DEFAULT_PORT = 3306;
+
+struct WowEditDatabaseSettings {
+    char m_host[256];
+    uint32_t m_port;
+    char m_name[64];
+    char m_user[64];
+    char m_password[128];
+};
+
+// The database's settings in WowEdit.ini: missing keys give localhost, 3306, root and the database's default name.
+void WowEditGetDatabaseSettings(int32_t database, WowEditDatabaseSettings& settings);
+void WowEditSetDatabaseSettings(int32_t database, const WowEditDatabaseSettings& settings);
 
 #endif
 

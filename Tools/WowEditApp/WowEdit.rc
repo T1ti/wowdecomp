@@ -207,37 +207,62 @@ BEGIN
     DEFPUSHBUTTON   "Open", IDOK, 224, 199, 50, 14
 END
 
-// The Project Settings window (ProjectSettingsDlg.h): a tool window with the editor's rendering settings.
-IDD_PROJECT_SETTINGS DIALOGEX 0, 0, 240, 338
+// The Project Settings window (ProjectSettingsDlg.h): a tool window with the editor's settings, on two pages: General
+// (paths, rendering) and Database (IDC_DATABASE_FIRST..IDC_DATABASE_LAST, laid over General's place).
+IDD_PROJECT_SETTINGS DIALOGEX 0, 0, 240, 356
 STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_TOOLWINDOW
 CAPTION "Project Settings"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
-    GROUPBOX        "Paths", IDC_STATIC, 6, 4, 228, 86
-    LTEXT           "Client data (the game's Data folder, or the folder holding it):", IDC_STATIC, 12, 16, 216, 8
-    EDITTEXT        IDC_DATA_PATH, 12, 26, 192, 12, ES_AUTOHSCROLL
-    PUSHBUTTON      "...", IDC_DATA_PATH_BROWSE, 208, 26, 20, 12
-    LTEXT           "Editor project (loose assets and project saves):", IDC_STATIC, 12, 42, 216, 8
-    EDITTEXT        IDC_PROJECT_PATH, 12, 52, 192, 12, ES_AUTOHSCROLL
-    PUSHBUTTON      "...", IDC_PROJECT_PATH_BROWSE, 208, 52, 20, 12
-    LTEXT           "", IDC_PATHS_NOTE, 12, 68, 216, 18
-    GROUPBOX        "Terrain", IDC_STATIC, 6, 94, 228, 76
-    CONTROL         "Draw whole ADT tiles", IDC_WHOLE_TILES, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 106, 216, 10
-    LTEXT           "", IDC_TERRAIN_TILES_TEXT, 12, 120, 216, 8
-    CONTROL         "", IDC_TERRAIN_TILES, "msctls_trackbar32", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 8, 129, 222, 15
-    LTEXT           "Each tile loads and draws whole or not at all; the far clip reaches past the farthest. Off: the game's square of the view distance.", IDC_STATIC, 12, 146, 216, 20
-    GROUPBOX        "Objects", IDC_STATIC, 6, 174, 228, 68
-    LTEXT           "", IDC_DOODAD_DISTANCE_TEXT, 12, 186, 216, 8
-    CONTROL         "", IDC_DOODAD_DISTANCE, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 8, 195, 222, 15
-    LTEXT           "", IDC_OBJECT_VIEW_DISTANCE_TEXT, 12, 214, 216, 8
-    CONTROL         "", IDC_OBJECT_VIEW_DISTANCE, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 8, 223, 222, 15
-    GROUPBOX        "Performance", IDC_STATIC, 6, 246, 228, 38
-    CONTROL         "Terrain occlusion culling (faster; holes flicker in hills)", IDC_TERRAIN_OCCLUSION, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 257, 216, 10
-    CONTROL         "At most 8000 textures a frame (the farthest terrain left out)", IDC_TEXTURE_LIMIT, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 270, 216, 10
-    GROUPBOX        "Project Files", IDC_STATIC, 6, 288, 228, 26
-    CONTROL         "Automatically reload changed project files", IDC_LIVE_RELOAD, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 299, 216, 10
-    DEFPUSHBUTTON   "Close", IDOK, 184, 320, 50, 14
+    CONTROL         "", IDC_SETTINGS_TABS, "SysTabControl32", WS_TABSTOP, 6, 4, 228, 14
+    GROUPBOX        "Paths", IDC_STATIC, 6, 22, 228, 86
+    LTEXT           "Client data (the game's Data folder, or the folder holding it):", IDC_STATIC, 12, 34, 216, 8
+    EDITTEXT        IDC_DATA_PATH, 12, 44, 192, 12, ES_AUTOHSCROLL
+    PUSHBUTTON      "...", IDC_DATA_PATH_BROWSE, 208, 44, 20, 12
+    LTEXT           "Editor project (loose assets and project saves):", IDC_STATIC, 12, 60, 216, 8
+    EDITTEXT        IDC_PROJECT_PATH, 12, 70, 192, 12, ES_AUTOHSCROLL
+    PUSHBUTTON      "...", IDC_PROJECT_PATH_BROWSE, 208, 70, 20, 12
+    LTEXT           "", IDC_PATHS_NOTE, 12, 86, 216, 18
+    GROUPBOX        "Terrain", IDC_STATIC, 6, 112, 228, 76
+    CONTROL         "Draw whole ADT tiles", IDC_WHOLE_TILES, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 124, 216, 10
+    LTEXT           "", IDC_TERRAIN_TILES_TEXT, 12, 138, 216, 8
+    CONTROL         "", IDC_TERRAIN_TILES, "msctls_trackbar32", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 8, 147, 222, 15
+    LTEXT           "Each tile loads and draws whole or not at all; the far clip reaches past the farthest. Off: the game's square of the view distance.", IDC_STATIC, 12, 164, 216, 20
+    GROUPBOX        "Objects", IDC_STATIC, 6, 192, 228, 68
+    LTEXT           "", IDC_DOODAD_DISTANCE_TEXT, 12, 204, 216, 8
+    CONTROL         "", IDC_DOODAD_DISTANCE, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 8, 213, 222, 15
+    LTEXT           "", IDC_OBJECT_VIEW_DISTANCE_TEXT, 12, 232, 216, 8
+    CONTROL         "", IDC_OBJECT_VIEW_DISTANCE, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 8, 241, 222, 15
+    GROUPBOX        "Performance", IDC_STATIC, 6, 264, 228, 38
+    CONTROL         "Terrain occlusion culling (faster; holes flicker in hills)", IDC_TERRAIN_OCCLUSION, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 275, 216, 10
+    CONTROL         "At most 8000 textures a frame (the farthest terrain left out)", IDC_TEXTURE_LIMIT, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 288, 216, 10
+    GROUPBOX        "Project Files", IDC_STATIC, 6, 306, 228, 26
+    CONTROL         "Automatically reload changed project files", IDC_LIVE_RELOAD, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 317, 216, 10
+    GROUPBOX        "DBC database (the client tables)", IDC_DBC_GROUP, 6, 22, 228, 84
+    LTEXT           "Server:", IDC_DBC_HOST_LABEL, 12, 36, 40, 8
+    EDITTEXT        IDC_DBC_HOST, 56, 34, 108, 12, ES_AUTOHSCROLL
+    LTEXT           "Port:", IDC_DBC_PORT_LABEL, 170, 36, 20, 8
+    EDITTEXT        IDC_DBC_PORT, 192, 34, 36, 12, ES_NUMBER
+    LTEXT           "Database:", IDC_DBC_NAME_LABEL, 12, 52, 40, 8
+    EDITTEXT        IDC_DBC_NAME, 56, 50, 172, 12, ES_AUTOHSCROLL
+    LTEXT           "User:", IDC_DBC_USER_LABEL, 12, 68, 40, 8
+    EDITTEXT        IDC_DBC_USER, 56, 66, 172, 12, ES_AUTOHSCROLL
+    LTEXT           "Password:", IDC_DBC_PASSWORD_LABEL, 12, 84, 40, 8
+    EDITTEXT        IDC_DBC_PASSWORD, 56, 82, 172, 12, ES_AUTOHSCROLL | ES_PASSWORD
+    GROUPBOX        "Emulator database (the server's world data)", IDC_EMULATOR_GROUP, 6, 110, 228, 84
+    LTEXT           "Server:", IDC_EMULATOR_HOST_LABEL, 12, 124, 40, 8
+    EDITTEXT        IDC_EMULATOR_HOST, 56, 122, 108, 12, ES_AUTOHSCROLL
+    LTEXT           "Port:", IDC_EMULATOR_PORT_LABEL, 170, 124, 20, 8
+    EDITTEXT        IDC_EMULATOR_PORT, 192, 122, 36, 12, ES_NUMBER
+    LTEXT           "Database:", IDC_EMULATOR_NAME_LABEL, 12, 140, 40, 8
+    EDITTEXT        IDC_EMULATOR_NAME, 56, 138, 172, 12, ES_AUTOHSCROLL
+    LTEXT           "User:", IDC_EMULATOR_USER_LABEL, 12, 156, 40, 8
+    EDITTEXT        IDC_EMULATOR_USER, 56, 154, 172, 12, ES_AUTOHSCROLL
+    LTEXT           "Password:", IDC_EMULATOR_PASSWORD_LABEL, 12, 172, 40, 8
+    EDITTEXT        IDC_EMULATOR_PASSWORD, 56, 170, 172, 12, ES_AUTOHSCROLL | ES_PASSWORD
+    LTEXT           "MySQL or MariaDB. Applied as they change, kept in WowEdit.ini; the passwords are encrypted for this Windows user.", IDC_DATABASE_NOTE, 12, 198, 216, 18
+    DEFPUSHBUTTON   "Close", IDOK, 184, 338, 50, 14
 END
 
 // ---- Control bars (CDialogBar templates: child windows, docked by the frame)

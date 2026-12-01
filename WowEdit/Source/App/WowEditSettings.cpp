@@ -3,6 +3,7 @@
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include <windows.h>
+#include <wincrypt.h>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -284,6 +285,118 @@ void WowEditSaveKeyboard(bool azerty) {
     if (s_settings.m_iniPath[0]) {
         WritePrivateProfileStringA(SECTION, "Keyboard", azerty ? "AZERTY" : "QWERTY", s_settings.m_iniPath);
     }
+}
+
+// ---- Databases
+
+#pragma comment(lib, "crypt32.lib")
+
+struct DatabaseSection {
+    const char* section;
+    const char* defaultName;
+};
+
+static const DatabaseSection s_databases[NUM_WOWEDITDATABASES] = {
+    { "DbcDatabase", "dbc" },
+    { "EmulatorDatabase", "world" },
+};
+
+// The password, encrypted for the Windows user (DPAPI) and written as hex: WowEdit.ini can be copied or shown
+// without giving it away. Another user or machine reads it as empty.
+static void EncryptPassword(const char* password, char* hex, uint32_t size) {
+    hex[0] = '\0';
+
+    if (!password[0]) {
+        return;
+    }
+
+    DATA_BLOB in = { static_cast<DWORD>(strlen(password)), reinterpret_cast<BYTE*>(const_cast<char*>(password)) };
+    DATA_BLOB out = {};
+
+    if (!CryptProtectData(&in, L"WowEdit database", nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out)) {
+        return;
+    }
+
+    if (out.cbData * 2 < size) {
+        for (DWORD i = 0; i < out.cbData; i++) {
+            snprintf(hex + i * 2, 3, "%02x", out.pbData[i]);
+        }
+    }
+
+    LocalFree(out.pbData);
+}
+
+static void DecryptPassword(const char* hex, char* password, uint32_t size) {
+    password[0] = '\0';
+    const size_t length = strlen(hex);
+
+    if (!length || length % 2) {
+        return;
+    }
+
+    BYTE* bytes = static_cast<BYTE*>(malloc(length / 2));
+
+    if (!bytes) {
+        return;
+    }
+
+    for (size_t i = 0; i < length / 2; i++) {
+        char pair[3] = { hex[i * 2], hex[i * 2 + 1], '\0' };
+        bytes[i] = static_cast<BYTE>(strtoul(pair, nullptr, 16));
+    }
+
+    DATA_BLOB in = { static_cast<DWORD>(length / 2), bytes };
+    DATA_BLOB out = {};
+
+    if (CryptUnprotectData(&in, nullptr, nullptr, nullptr, nullptr, CRYPTPROTECT_UI_FORBIDDEN, &out)) {
+        if (out.cbData < size) {
+            memcpy(password, out.pbData, out.cbData);
+            password[out.cbData] = '\0';
+        }
+
+        SecureZeroMemory(out.pbData, out.cbData);
+        LocalFree(out.pbData);
+    }
+
+    free(bytes);
+}
+
+void WowEditGetDatabaseSettings(int32_t database, WowEditDatabaseSettings& settings) {
+    memset(&settings, 0, sizeof(settings));
+
+    if (database < 0 || database >= NUM_WOWEDITDATABASES) {
+        return;
+    }
+
+    const DatabaseSection& section = s_databases[database];
+    const char* ini = s_settings.m_iniPath;
+    GetPrivateProfileStringA(section.section, "Host", "localhost", settings.m_host, sizeof(settings.m_host), ini);
+    settings.m_port = GetPrivateProfileIntA(section.section, "Port", WOWEDIT_DATABASE_DEFAULT_PORT, ini);
+    GetPrivateProfileStringA(section.section, "Database", section.defaultName, settings.m_name, sizeof(settings.m_name), ini);
+    GetPrivateProfileStringA(section.section, "User", "root", settings.m_user, sizeof(settings.m_user), ini);
+
+    char hex[1024];
+    GetPrivateProfileStringA(section.section, "Password", "", hex, sizeof(hex), ini);
+    DecryptPassword(hex, settings.m_password, sizeof(settings.m_password));
+}
+
+void WowEditSetDatabaseSettings(int32_t database, const WowEditDatabaseSettings& settings) {
+    if (database < 0 || database >= NUM_WOWEDITDATABASES || !s_settings.m_iniPath[0]) {
+        return;
+    }
+
+    const char* section = s_databases[database].section;
+    const char* ini = s_settings.m_iniPath;
+    char port[16];
+    snprintf(port, sizeof(port), "%u", settings.m_port ? settings.m_port : WOWEDIT_DATABASE_DEFAULT_PORT);
+    WritePrivateProfileStringA(section, "Host", settings.m_host[0] ? settings.m_host : "localhost", ini);
+    WritePrivateProfileStringA(section, "Port", port, ini);
+    WritePrivateProfileStringA(section, "Database", settings.m_name, ini);
+    WritePrivateProfileStringA(section, "User", settings.m_user, ini);
+
+    char hex[1024];
+    EncryptPassword(settings.m_password, hex, sizeof(hex));
+    WritePrivateProfileStringA(section, "Password", hex, ini);
 }
 
 #endif

@@ -25,6 +25,23 @@ static const SettingSlider s_sliders[] = {
 
 static const int NUM_SLIDERS = sizeof(s_sliders) / sizeof(s_sliders[0]);
 
+enum SETTINGSPAGE {
+    SETTINGSPAGE_GENERAL,
+    SETTINGSPAGE_DATABASE,
+};
+
+// A database's boxes, from its HOST id (resource.h).
+enum DATABASEFIELD {
+    DATABASEFIELD_HOST,
+    DATABASEFIELD_PORT,
+    DATABASEFIELD_NAME,
+    DATABASEFIELD_USER,
+    DATABASEFIELD_PASSWORD,
+    NUM_DATABASEFIELDS
+};
+
+static const int s_databaseHosts[NUM_WOWEDITDATABASES] = { IDC_DBC_HOST, IDC_EMULATOR_HOST };
+
 BEGIN_MESSAGE_MAP(CProjectSettingsDlg, CDialog)
     ON_WM_HSCROLL()
     ON_BN_CLICKED(IDC_WHOLE_TILES, &CProjectSettingsDlg::OnWholeTiles)
@@ -35,6 +52,8 @@ BEGIN_MESSAGE_MAP(CProjectSettingsDlg, CDialog)
     ON_BN_CLICKED(IDC_DATA_PATH_BROWSE, &CProjectSettingsDlg::OnBrowseDataPath)
     ON_BN_CLICKED(IDC_PROJECT_PATH_BROWSE, &CProjectSettingsDlg::OnBrowseProjectPath)
     ON_BN_CLICKED(IDC_LIVE_RELOAD, &CProjectSettingsDlg::OnLiveReloadChanged)
+    ON_NOTIFY(TCN_SELCHANGE, IDC_SETTINGS_TABS, &CProjectSettingsDlg::OnTabChanged)
+    ON_CONTROL_RANGE(EN_KILLFOCUS, IDC_DBC_HOST, IDC_EMULATOR_PASSWORD, &CProjectSettingsDlg::OnDatabaseChanged)
 END_MESSAGE_MAP()
 
 // The settings are engine state: nothing to change before the session starts.
@@ -59,6 +78,16 @@ bool CProjectSettingsDlg::Create(CWnd* owner) {
 
 BOOL CProjectSettingsDlg::OnInitDialog() {
     CDialog::OnInitDialog();
+
+    CTabCtrl* tabs = static_cast<CTabCtrl*>(this->GetDlgItem(IDC_SETTINGS_TABS));
+    tabs->InsertItem(SETTINGSPAGE_GENERAL, _T("General"));
+    tabs->InsertItem(SETTINGSPAGE_DATABASE, _T("Database"));
+
+    for (int database = 0; database < NUM_WOWEDITDATABASES; database++) {
+        this->LoadDatabase(database);
+    }
+
+    this->ShowPage(SETTINGSPAGE_GENERAL);
 
     for (const SettingSlider& setting : s_sliders) {
         const WowEditDistanceInfo& info = WowEditGetDistanceInfo(setting.distance);
@@ -287,9 +316,87 @@ void CProjectSettingsDlg::OnLiveReloadChanged() {
     this->CheckDlgButton(IDC_LIVE_RELOAD, WowEditGetLiveReload() ? BST_CHECKED : BST_UNCHECKED);
 }
 
-// Enter in a path box applies it, Escape hides the window.
+// ---- Pages
+
+// The pages share the window's place: Database is its control range, General the rest (the tabs and Close are on
+// both).
+void CProjectSettingsDlg::ShowPage(int page) {
+    for (CWnd* child = this->GetWindow(GW_CHILD); child; child = child->GetNextWindow()) {
+        const int id = child->GetDlgCtrlID();
+
+        if (id == IDC_SETTINGS_TABS || id == IDOK) {
+            continue;
+        }
+
+        const bool database = id >= IDC_DATABASE_FIRST && id <= IDC_DATABASE_LAST;
+        child->ShowWindow(database == (page == SETTINGSPAGE_DATABASE) ? SW_SHOW : SW_HIDE);
+    }
+}
+
+void CProjectSettingsDlg::OnTabChanged(NMHDR* header, LRESULT* result) {
+    this->ShowPage(static_cast<CTabCtrl*>(this->GetDlgItem(IDC_SETTINGS_TABS))->GetCurSel());
+    *result = 0;
+}
+
+// ---- Databases
+
+void CProjectSettingsDlg::LoadDatabase(int database) {
+    WowEditDatabaseSettings settings;
+    WowEditGetDatabaseSettings(database, settings);
+    const int host = s_databaseHosts[database];
+    this->SetDlgItemText(host + DATABASEFIELD_HOST, CString(settings.m_host));
+    this->SetDlgItemInt(host + DATABASEFIELD_PORT, settings.m_port, FALSE);
+    this->SetDlgItemText(host + DATABASEFIELD_NAME, CString(settings.m_name));
+    this->SetDlgItemText(host + DATABASEFIELD_USER, CString(settings.m_user));
+    this->SetDlgItemText(host + DATABASEFIELD_PASSWORD, CString(settings.m_password));
+    SecureZeroMemory(settings.m_password, sizeof(settings.m_password));
+}
+
+void CProjectSettingsDlg::OnDatabaseChanged(UINT id) {
+    int database = 0;
+
+    while (database + 1 < NUM_WOWEDITDATABASES && static_cast<int>(id) >= s_databaseHosts[database + 1]) {
+        database++;
+    }
+
+    const int host = s_databaseHosts[database];
+
+    if (static_cast<int>(id) >= host + NUM_DATABASEFIELDS) {
+        return; // a label
+    }
+
+    WowEditDatabaseSettings settings = {};
+    GetText(this, host + DATABASEFIELD_HOST, settings.m_host, sizeof(settings.m_host));
+    settings.m_port = this->GetDlgItemInt(host + DATABASEFIELD_PORT, nullptr, FALSE);
+    GetText(this, host + DATABASEFIELD_NAME, settings.m_name, sizeof(settings.m_name));
+    GetText(this, host + DATABASEFIELD_USER, settings.m_user, sizeof(settings.m_user));
+    // The password as typed: spaces can be part of it.
+    CString password;
+    this->GetDlgItemText(host + DATABASEFIELD_PASSWORD, password);
+    snprintf(settings.m_password, sizeof(settings.m_password), "%s", CStringA(password).GetString());
+
+    WowEditDatabaseSettings saved;
+    WowEditGetDatabaseSettings(database, saved);
+
+    // Only when it changed: the password's encryption differs at every write.
+    if (memcmp(&settings, &saved, sizeof(settings))) {
+        WowEditSetDatabaseSettings(database, settings);
+        // The defaults it filled in (an empty server, port 0).
+        this->LoadDatabase(database);
+    }
+
+    SecureZeroMemory(settings.m_password, sizeof(settings.m_password));
+    SecureZeroMemory(saved.m_password, sizeof(saved.m_password));
+}
+
+// Enter in a path or database box applies it, Escape hides the window.
 void CProjectSettingsDlg::OnOK() {
     CWnd* focus = CWnd::GetFocus();
+
+    if (focus && focus->GetDlgCtrlID() >= IDC_DBC_HOST && focus->GetDlgCtrlID() <= IDC_EMULATOR_PASSWORD) {
+        this->OnDatabaseChanged(focus->GetDlgCtrlID());
+        return;
+    }
 
     if (focus && (focus->GetDlgCtrlID() == IDC_DATA_PATH || focus->GetDlgCtrlID() == IDC_PROJECT_PATH)) {
         focus->GetDlgCtrlID() == IDC_DATA_PATH ? this->OnDataPathChanged() : this->OnProjectPathChanged();
