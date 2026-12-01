@@ -746,7 +746,7 @@ int32_t CMapEntity::QueryMapObjZoneName(const char** zoneName) {
     WMOAreaTableRec* rec = GetWMOAreaRec(mapObjDef->mapObj->header->wmoID, mapObjDef->nameSet, -1);
 
     if (rec) {
-        const char* name = rec->m_areaName;
+        const char* name = rec->m_AreaName_lang;
 
         if (!*name) {
             int32_t areaId = rec->m_areaTableID;
@@ -765,7 +765,7 @@ int32_t CMapEntity::QueryMapObjZoneName(const char** zoneName) {
                 return 1;
             }
 
-            name = area->m_areaName;
+            name = area->m_AreaName_lang;
         }
 
         *zoneName = name;
@@ -788,7 +788,7 @@ int32_t CMapEntity::QueryMapObjSubzoneName(const char** subzoneName, int32_t* ar
 
     if (!mapObjDefGroup->subzoneName) {
         WMOAreaTableRec* rec = GetWMOAreaRec(mapObj->header->wmoID, mapObjDef->nameSet, mapObjGroup->wmoGroupId);
-        mapObjDefGroup->subzoneName = rec ? rec->m_areaName : "";
+        mapObjDefGroup->subzoneName = rec ? rec->m_AreaName_lang : "";
     }
 
     *subzoneName = mapObjDefGroup->subzoneName;

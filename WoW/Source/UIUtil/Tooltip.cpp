@@ -4417,7 +4417,7 @@ static const LockRec* AddItemBindLines(CGTooltip* tooltip, const ItemStats_C* st
         AreaTableRec* area = g_areaTableDB.GetRecord(stats->m_area);
 
         if (area) {
-            tooltip->AddLine(area->m_areaName, nullptr, textColor, textColor, 0);
+            tooltip->AddLine(area->m_AreaName_lang, nullptr, textColor, textColor, 0);
         }
     }
 

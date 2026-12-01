@@ -6074,7 +6074,7 @@ void CGPlayer_C::TalkToBinder(const WOWGUID& guid) {
     if (guid) {
         s_binder = guid;
         AreaTableRec* area = CGGameUI::GetCurrentSubzoneRec();
-        const char* name = area ? area->m_areaName : FrameScript_GetText("HOME_INN", -1, GENDER_NOT_APPLICABLE);
+        const char* name = area ? area->m_AreaName_lang : FrameScript_GetText("HOME_INN", -1, GENDER_NOT_APPLICABLE);
         FrameScript_SignalEvent(SCRIPT_EVENT_CONFIRM_BINDER, "%s", name);
         return;
     }
@@ -9145,7 +9145,7 @@ int32_t Packet_Group_9(void* param, NETMESSAGE msgId, uint32_t time, CDataStore*
             AreaTableRec* area = g_areaTableDB.GetRecord(areaId);
 
             if (area) {
-                CGGameUI::DisplayError(ERR_DEATHBIND_SUCCESS_S, area->m_areaName);
+                CGGameUI::DisplayError(ERR_DEATHBIND_SUCCESS_S, area->m_AreaName_lang);
             }
 
             return 1;
@@ -9362,7 +9362,7 @@ int32_t Packet_Group_9(void* param, NETMESSAGE msgId, uint32_t time, CDataStore*
                 return 1;
             }
 
-            CGGameUI::DisplayError(ERR_ZONE_EXPLORED, area->m_areaName);
+            CGGameUI::DisplayError(ERR_ZONE_EXPLORED, area->m_AreaName_lang);
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
             if (experience > 0) {
@@ -9371,7 +9371,7 @@ int32_t Packet_Group_9(void* param, NETMESSAGE msgId, uint32_t time, CDataStore*
                 }
 
                 if (!(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_NO_XP_GAIN)) {
-                    CGGameUI::DisplayError(ERR_ZONE_EXPLORED_XP, area->m_areaName, experience);
+                    CGGameUI::DisplayError(ERR_ZONE_EXPLORED_XP, area->m_AreaName_lang, experience);
                 }
             }
 

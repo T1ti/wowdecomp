@@ -1607,7 +1607,7 @@ static int32_t Script_GetRaidRosterInfo(lua_State* L) {
         AreaTableRec* area = g_areaTableDB.GetRecord(zoneID);
 
         if (area) {
-            lua_pushstring(L, area->m_areaName);
+            lua_pushstring(L, area->m_AreaName_lang);
         } else {
             lua_pushnil(L);
         }

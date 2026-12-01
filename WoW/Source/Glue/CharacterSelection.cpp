@@ -805,7 +805,7 @@ static int32_t Script_GetCharacterInfo(lua_State* L) {
     AreaTableRec* areaRec = g_areaTableDB.GetRecord(display->m_characterInfo.zoneID);
 
     if (areaRec) {
-        lua_pushstring(L, areaRec->m_areaName);
+        lua_pushstring(L, areaRec->m_AreaName_lang);
     } else {
         lua_pushnil(L);
     }

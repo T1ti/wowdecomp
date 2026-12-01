@@ -739,7 +739,7 @@ static int32_t QSortQuestSortTypes(const void* a, const void* b) {
         AreaTableRec* area = g_areaTableDB.GetRecord(sortA);
 
         if (area) {
-            SStrCopy(nameA, area->m_areaName, sizeof(nameA));
+            SStrCopy(nameA, area->m_AreaName_lang, sizeof(nameA));
         }
     } else {
         QuestSortRec* sort = g_questSortDB.GetRecord(-sortA);
@@ -753,7 +753,7 @@ static int32_t QSortQuestSortTypes(const void* a, const void* b) {
         AreaTableRec* area = g_areaTableDB.GetRecord(sortB);
 
         if (area) {
-            SStrCopy(nameB, area->m_areaName, sizeof(nameB));
+            SStrCopy(nameB, area->m_AreaName_lang, sizeof(nameB));
         }
     } else {
         QuestSortRec* sort = g_questSortDB.GetRecord(-sortB);
@@ -783,7 +783,7 @@ const char* GetQuestTitle(int32_t index) {
         AreaTableRec* area = g_areaTableDB.GetRecord(id);
 
         if (area) {
-            return area->m_areaName;
+            return area->m_AreaName_lang;
         }
     } else if (id < 0) {
         QuestSortRec* sort = g_questSortDB.GetRecord(-id);

@@ -108,7 +108,7 @@ static int32_t QSortZones(const void* a, const void* b) {
         AreaTableRec* areaB = g_areaTableDB.GetRecord(zoneB->m_areaID);
 
         if (areaA && areaB) {
-            return SStrSortUTF8I(areaA->m_areaName, areaB->m_areaName, STORM_MAX_STR);
+            return SStrSortUTF8I(areaA->m_AreaName_lang, areaB->m_AreaName_lang, STORM_MAX_STR);
         }
     }
 
@@ -635,7 +635,7 @@ void CGWorldMap::SetMap(uint32_t continent, uint32_t zone, int32_t dungeonMap) {
         if (poi->m_areaID > 0) {
             AreaTableRec* area = g_areaTableDB.GetRecord(poi->m_areaID);
 
-            if (!area || !player || (area->m_explorationLevel >= 0 && !player->HasZoneExplored(area->m_areaBit))) {
+            if (!area || !player || (area->m_explorationLevel >= 0 && !player->HasZoneExplored(area->m_AreaBit))) {
                 continue;
             }
         }
@@ -700,7 +700,7 @@ void CGWorldMap::SetMap(uint32_t continent, uint32_t zone, int32_t dungeonMap) {
             for (uint32_t j = 0; j < NUM_WORLD_MAP_OVERLAY_AREAS; j++) {
                 AreaTableRec* area = overlay->m_areaID[j] ? g_areaTableDB.GetRecord(overlay->m_areaID[j]) : nullptr;
 
-                if (!area || (area->m_explorationLevel >= 0 && !player->HasZoneExplored(area->m_areaBit))) {
+                if (!area || (area->m_explorationLevel >= 0 && !player->HasZoneExplored(area->m_AreaBit))) {
                     continue;
                 }
 
@@ -1122,7 +1122,7 @@ bool CGWorldMap::GetPlayerPosition(WOWGUID guid, float* x, float* y) {
         }
 
         C3Vector position = { static_cast<float>(state->m_posX), static_cast<float>(state->m_posY), 0.0f };
-        result = CGWorldMap::GetWorldPosition(position, area->m_continentID, x, y, &outland, false, 0);
+        result = CGWorldMap::GetWorldPosition(position, area->m_ContinentID, x, y, &outland, false, 0);
     }
 
     if (outland) {
@@ -1226,7 +1226,7 @@ const char* CGWorldMap::GetZoneName(uint32_t continent, uint32_t zone) {
         return nullptr;
     }
 
-    return areaRec->m_areaName;
+    return areaRec->m_AreaName_lang;
 }
 
 // VERIFY: b5a7a84c auto
@@ -1963,7 +1963,7 @@ static int32_t Script_UpdateMapHighlight(lua_State* L) {
             AreaTableRec* areaRec = g_areaTableDB.GetRecord(overlay->m_areaID[0]);
 
             if (areaRec) {
-                lua_pushstring(L, areaRec->m_areaName);
+                lua_pushstring(L, areaRec->m_AreaName_lang);
                 lua_pushnil(L);
 
                 for (int32_t j = 0; j < 6; j++) {
@@ -1982,7 +1982,7 @@ static int32_t Script_UpdateMapHighlight(lua_State* L) {
         AreaTableRec* areaRec = g_areaTableDB.GetRecord(area->m_areaID);
 
         if (areaRec) {
-            lua_pushstring(L, areaRec->m_areaName);
+            lua_pushstring(L, areaRec->m_AreaName_lang);
         } else {
             lua_pushnil(L);
         }
@@ -2011,7 +2011,7 @@ static int32_t Script_UpdateMapHighlight(lua_State* L) {
         AreaTableRec* areaRec = g_areaTableDB.GetRecord(area->m_areaID);
 
         if (areaRec) {
-            lua_pushstring(L, areaRec->m_areaName);
+            lua_pushstring(L, areaRec->m_AreaName_lang);
         } else {
             lua_pushnil(L);
         }

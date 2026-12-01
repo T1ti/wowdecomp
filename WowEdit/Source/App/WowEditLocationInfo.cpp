@@ -70,9 +70,9 @@ void WowEditLocationInfoReport(const C3Vector& start, const C3Vector& end) {
         const AreaTableRec* zone = area && area->m_parentAreaID ? g_areaTableDB.GetRecord(area->m_parentAreaID) : nullptr;
 
         if (zone) {
-            AddLine("Area %s (%d), in %s (%d)", Name(area->m_areaName), areaId, Name(zone->m_areaName), zone->m_id);
+            AddLine("Area %s (%d), in %s (%d)", Name(area->m_AreaName_lang), areaId, Name(zone->m_AreaName_lang), zone->m_ID);
         } else {
-            AddLine("Area %s (%d)", area ? Name(area->m_areaName) : "none", areaId);
+            AddLine("Area %s (%d)", area ? Name(area->m_AreaName_lang) : "none", areaId);
         }
     }
 

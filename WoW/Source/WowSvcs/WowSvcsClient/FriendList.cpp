@@ -485,7 +485,7 @@ int32_t CompareWhoResults(const void* a, const void* b) {
                     continue;
                 }
 
-                result = SStrSortUTF8I(leftArea->m_areaName, rightArea->m_areaName, STORM_MAX_STR);
+                result = SStrSortUTF8I(leftArea->m_AreaName_lang, rightArea->m_AreaName_lang, STORM_MAX_STR);
                 break;
             }
 
@@ -557,7 +557,7 @@ static void PrintWho(const char* name, int32_t race, int32_t classId, const char
     }
 
     AreaTableRec* area = g_areaTableDB.GetRecord(zone);
-    const char* zoneName = area ? area->m_areaName : FrameScript_GetText("UNKNOWN", -1, GENDER_NOT_APPLICABLE);
+    const char* zoneName = area ? area->m_AreaName_lang : FrameScript_GetText("UNKNOWN", -1, GENDER_NOT_APPLICABLE);
     char text[3000];
 
     if (guild && *guild) {
@@ -647,8 +647,8 @@ void FriendList::SendWho(const char* filter) {
                             for (int32_t i = 0; i < g_areaTableDB.GetNumRecords(); i++) {
                                 AreaTableRec* area = g_areaTableDB.GetRecordByIndex(i);
 
-                                if (!area->m_parentAreaID && zoneCount < 10 && SStrStrUTF8I(area->m_areaName, zoneText)) {
-                                    zones[zoneCount++] = area->m_id;
+                                if (!area->m_parentAreaID && zoneCount < 10 && SStrStrUTF8I(area->m_AreaName_lang, zoneText)) {
+                                    zones[zoneCount++] = area->m_ID;
                                 }
                             }
                         }
@@ -815,7 +815,7 @@ bool __stdcall FriendList::MatchesFilter(CGPlayer_C* player, const char* filter)
 
     AreaTableRec* area = g_areaTableDB.GetRecord(CGGameUI::m_areaID);
 
-    if (area && SStrStrUTF8I(area->m_areaName, filter)) {
+    if (area && SStrStrUTF8I(area->m_AreaName_lang, filter)) {
         return true;
     }
 
@@ -2435,7 +2435,7 @@ static int32_t Script_GetWhoInfo(lua_State* L) {
 
     lua_pushstring(L, className);
     AreaTableRec* area = g_areaTableDB.GetRecord(result.m_zone);
-    lua_pushstring(L, area ? area->m_areaName : FrameScript_GetText("UNKNOWN", -1, GENDER_NOT_APPLICABLE));
+    lua_pushstring(L, area ? area->m_AreaName_lang : FrameScript_GetText("UNKNOWN", -1, GENDER_NOT_APPLICABLE));
 
     if (chrClass) {
         lua_pushstring(L, chrClass->m_filename);
@@ -2527,7 +2527,7 @@ static int32_t Script_GetFriendInfo(lua_State* L) {
             area = parent;
         }
 
-        areaName = area->m_areaName;
+        areaName = area->m_AreaName_lang;
     } else {
         areaName = unknown;
     }

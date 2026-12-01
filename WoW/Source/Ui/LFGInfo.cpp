@@ -3458,7 +3458,7 @@ static int32_t Script_SearchLFGGetResults(lua_State* L) {
     lua_pushstring(L, name ? name->m_name : FrameScript_GetText("UNKNOWN", -1, GENDER_NOT_APPLICABLE));
     lua_pushnumber(L, player->level);
     AreaTableRec* area = g_areaTableDB.GetRecord(player->areaID);
-    lua_pushstring(L, area ? area->m_areaName : FrameScript_GetText("UNKNOWN", -1, GENDER_NOT_APPLICABLE));
+    lua_pushstring(L, area ? area->m_AreaName_lang : FrameScript_GetText("UNKNOWN", -1, GENDER_NOT_APPLICABLE));
     const char* className;
 
     if (name && (className = CGUnit_C::GetDisplayClassName(nullptr, name))) {
@@ -3531,7 +3531,7 @@ static int32_t Script_SearchLFGGetPartyResults(lua_State* L) {
         const char* className = CGUnit_C::GetDisplayClassName(nullptr, name);
         lua_pushstring(L, className ? className : "");
         AreaTableRec* area = g_areaTableDB.GetRecord(player->areaID);
-        lua_pushstring(L, area ? area->m_areaName : FrameScript_GetText("UNKNOWN", -1, GENDER_NOT_APPLICABLE));
+        lua_pushstring(L, area ? area->m_AreaName_lang : FrameScript_GetText("UNKNOWN", -1, GENDER_NOT_APPLICABLE));
         char comment[256];
         SStrCopy(comment, player->comment, STORM_MAX_STR);
         ProfanityFilter(comment, false, false);
@@ -4439,7 +4439,7 @@ static int QSortLFGParty(const void* a, const void* b) {
                 AreaTableRec* areaB = g_areaTableDB.GetRecord(leaderB->areaID);
 
                 if (areaA && areaB) {
-                    result = SStrSortUTF8I(areaA->m_areaName, areaB->m_areaName, STORM_MAX_STR);
+                    result = SStrSortUTF8I(areaA->m_AreaName_lang, areaB->m_AreaName_lang, STORM_MAX_STR);
                 }
 
                 break;
@@ -4503,7 +4503,7 @@ static int QSortLFGPlayer(const void* a, const void* b) {
                 AreaTableRec* areaB = g_areaTableDB.GetRecord(playerB->areaID);
 
                 if (areaA && areaB) {
-                    result = SStrSortUTF8I(areaA->m_areaName, areaB->m_areaName, STORM_MAX_STR);
+                    result = SStrSortUTF8I(areaA->m_AreaName_lang, areaB->m_AreaName_lang, STORM_MAX_STR);
                 }
 
                 break;

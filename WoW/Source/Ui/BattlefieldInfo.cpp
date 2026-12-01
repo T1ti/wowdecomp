@@ -2522,7 +2522,7 @@ static int32_t Script_GetWorldPVPQueueStatus(lua_State* L) {
     AreaTableRec* area = g_areaTableDB.GetRecord(queue->m_areaID);
 
     if (area) {
-        lua_pushstring(L, area->m_areaName);
+        lua_pushstring(L, area->m_AreaName_lang);
     } else {
         lua_pushnil(L);
     }

@@ -9043,7 +9043,7 @@ bool __stdcall CGUnit_C::IsAreaInAreaGroup(int32_t areaId, int32_t areaGroupId, 
                 (*checked)++;
             }
 
-            if (area->m_id == group->m_areaID[i] || area->m_parentAreaID == group->m_areaID[i]) {
+            if (area->m_ID == group->m_areaID[i] || area->m_parentAreaID == group->m_areaID[i]) {
                 return true;
             }
         }
@@ -16211,7 +16211,7 @@ bool CGUnit_C::CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const Spe
         int32_t group = spell->m_requiredAreasID;
         int32_t checked;
 
-        if (!CGUnit_C::IsAreaInAreaGroup(area->m_id, group, &checked)) {
+        if (!CGUnit_C::IsAreaInAreaGroup(area->m_ID, group, &checked)) {
             if (checked == 1) {
                 AreaGroupRec* groupRec = g_areaGroupDB.GetRecord(group);
 

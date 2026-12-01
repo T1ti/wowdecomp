@@ -271,9 +271,9 @@ static void DrawAreaLabel() {
     char text[256];
 
     if (zone) {
-        SStrPrintf(text, sizeof(text), "%s (%d), in %s (%d)", area->m_areaName ? area->m_areaName : "?", areaId, zone->m_areaName ? zone->m_areaName : "?", zone->m_id);
+        SStrPrintf(text, sizeof(text), "%s (%d), in %s (%d)", area->m_AreaName_lang ? area->m_AreaName_lang : "?", areaId, zone->m_AreaName_lang ? zone->m_AreaName_lang : "?", zone->m_ID);
     } else {
-        SStrPrintf(text, sizeof(text), "%s (%d)", area && area->m_areaName ? area->m_areaName : "?", areaId);
+        SStrPrintf(text, sizeof(text), "%s (%d)", area && area->m_AreaName_lang ? area->m_AreaName_lang : "?", areaId);
     }
 
     float color[4];

@@ -2267,7 +2267,7 @@ int32_t CGChat::OnZoneUnderAttack(void* param, NETMESSAGE msgId, uint32_t time, 
     }
 
     char text[3000];
-    SStrPrintf(text, sizeof(text), FrameScript_GetText("ZONE_UNDER_ATTACK", -1, GENDER_NOT_APPLICABLE), area->m_areaName);
+    SStrPrintf(text, sizeof(text), FrameScript_GetText("ZONE_UNDER_ATTACK", -1, GENDER_NOT_APPLICABLE), area->m_AreaName_lang);
 
     if (area->m_parentAreaID) {
         areaId = area->m_parentAreaID;
@@ -4336,7 +4336,7 @@ bool InternalJoinChannel(const char* channelName, const char* password, uint32_t
             continue;
         }
 
-        const char* text = area && (rec->m_flags & CHAT_CHANNEL_FLAG_LINKED_CHANNEL) && (area->m_flags & AREA_FLAG_LINKED_CHAT_SET_IN_CITIES) && s_cityArea ? s_cityArea->m_areaName : zoneText;
+        const char* text = area && (rec->m_flags & CHAT_CHANNEL_FLAG_LINKED_CHANNEL) && (area->m_flags & AREA_FLAG_LINKED_CHAT_SET_IN_CITIES) && s_cityArea ? s_cityArea->m_AreaName_lang : zoneText;
 
         if (!text || !*text) {
             return false;
@@ -4929,7 +4929,7 @@ int32_t InternalLeaveChannel(const char* channelName, bool clearRecruitment, boo
             continue;
         }
 
-        const char* text = area && (rec->m_flags & CHAT_CHANNEL_FLAG_LINKED_CHANNEL) && (area->m_flags & AREA_FLAG_LINKED_CHAT_SET_IN_CITIES) && s_cityArea ? s_cityArea->m_areaName : zoneText;
+        const char* text = area && (rec->m_flags & CHAT_CHANNEL_FLAG_LINKED_CHANNEL) && (area->m_flags & AREA_FLAG_LINKED_CHAT_SET_IN_CITIES) && s_cityArea ? s_cityArea->m_AreaName_lang : zoneText;
 
         if (!text || !*text) {
             return 0;

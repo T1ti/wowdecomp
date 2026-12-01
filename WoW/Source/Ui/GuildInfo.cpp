@@ -448,7 +448,7 @@ int32_t QSortRoster(const void* a, const void* b) {
                     continue;
                 }
 
-                result = SStrSortUTF8I(leftArea->m_areaName, rightArea->m_areaName, STORM_MAX_STR);
+                result = SStrSortUTF8I(leftArea->m_AreaName_lang, rightArea->m_AreaName_lang, STORM_MAX_STR);
                 break;
             }
 
@@ -602,7 +602,7 @@ void CGGuildInfo::SaveToFile() {
             GuildMemberInfo* member = CGGuildInfo::m_roster.m_data[i];
             ChrClassesRec* chrClass = g_chrClassesDB.GetRecord(member->m_class);
             AreaTableRec* area = g_areaTableDB.GetRecord(member->m_zoneID);
-            SStrPrintf(line, sizeof(line), "%s\t%i\t%s\t%s\t%s\t%s\t%s\t%i\r\n", member->m_name, member->m_level, chrClass ? chrClass->m_name : "", area ? area->m_areaName : "", stats->m_rankNames[member->m_rank], member->m_note, member->m_officerNote, member->m_lastOnline);
+            SStrPrintf(line, sizeof(line), "%s\t%i\t%s\t%s\t%s\t%s\t%s\t%i\r\n", member->m_name, member->m_level, chrClass ? chrClass->m_name : "", area ? area->m_AreaName_lang : "", stats->m_rankNames[member->m_rank], member->m_note, member->m_officerNote, member->m_lastOnline);
             OsWriteFile(file, line, SStrLen(line), &written);
         }
 
@@ -1110,7 +1110,7 @@ static int32_t Script_GetGuildRosterInfo(lua_State* L) {
     AreaTableRec* area = g_areaTableDB.GetRecord(member->m_zoneID);
 
     if (area) {
-        lua_pushstring(L, area->m_areaName);
+        lua_pushstring(L, area->m_AreaName_lang);
     } else {
         lua_pushnil(L);
     }

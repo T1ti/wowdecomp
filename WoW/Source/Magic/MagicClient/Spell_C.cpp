@@ -5989,7 +5989,7 @@ void ShowPetSpellFailed(PendingSpellCast* cast, const SpellRec* spell, int32_t r
             AreaTableRec* area = g_areaTableDB.GetRecord(misc1);
 
             if (area) {
-                SStrPrintf(format, sizeof(format), text, area->m_areaName);
+                SStrPrintf(format, sizeof(format), text, area->m_AreaName_lang);
                 CGGameUI::DisplayError(ERR_SPELL_FAILED_S, format);
             }
 
@@ -6694,7 +6694,7 @@ void Spell_C_SpellFailed(PendingSpellCast* cast, const SpellRec* spell, int32_t 
             AreaTableRec* area = g_areaTableDB.GetRecord(misc1);
 
             if (area) {
-                SStrPrintf(text, sizeof(text), format, area->m_areaName);
+                SStrPrintf(text, sizeof(text), format, area->m_AreaName_lang);
                 message = text;
             }
 

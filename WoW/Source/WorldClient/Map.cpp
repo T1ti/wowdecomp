@@ -2010,13 +2010,13 @@ const LiquidTypeRec* GetLiquidTypeRecForArea(uint32_t areaId, uint16_t liquidTyp
 static int32_t CompareWMOAreaRec(const void* a, const void* b) {
     const WMOAreaTableRec* ra = static_cast<const WMOAreaTableRec*>(a);
     const WMOAreaTableRec* rb = static_cast<const WMOAreaTableRec*>(b);
-    int32_t result = ra->m_wmoid - rb->m_wmoid;
+    int32_t result = ra->m_WMOID - rb->m_WMOID;
 
     if (!result) {
-        result = ra->m_nameSetID - rb->m_nameSetID;
+        result = ra->m_NameSetID - rb->m_NameSetID;
 
         if (!result) {
-            return ra->m_wmogroupID - rb->m_wmogroupID;
+            return ra->m_WMOGroupID - rb->m_WMOGroupID;
         }
     }
 
@@ -2027,9 +2027,9 @@ static int32_t CompareWMOAreaRec(const void* a, const void* b) {
 // OFFSET: 0x00990560
 WMOAreaTableRec* GetWMOAreaRec(int32_t wmoId, int32_t nameSet, int32_t groupId) {
     WMOAreaTableRec key;
-    key.m_nameSetID = nameSet;
-    key.m_wmoid = wmoId;
-    key.m_wmogroupID = groupId;
+    key.m_NameSetID = nameSet;
+    key.m_WMOID = wmoId;
+    key.m_WMOGroupID = groupId;
     return static_cast<WMOAreaTableRec*>(bsearch(&key, g_wmoAreaTableDB.GetNumRecords() <= 0 ? nullptr : g_wmoAreaTableDB.m_records, g_wmoAreaTableDB.GetNumRecords(), sizeof(WMOAreaTableRec), CompareWMOAreaRec));
 }
 

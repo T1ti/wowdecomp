@@ -4063,7 +4063,7 @@ void CGGameObject_C_Type_MeetingStone::AddToolTipInfo(CGTooltip* tip) {
     AreaTableRec* area = g_areaTableDB.GetRecord(owner->GetPropertyValue(CGameObjectDef::GetPropNum(owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_AREAID)));
 
     if (area) {
-        tip->AddLine(area->m_areaName, nullptr, 0);
+        tip->AddLine(area->m_AreaName_lang, nullptr, 0);
     }
 }
 

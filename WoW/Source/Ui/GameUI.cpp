@@ -8798,7 +8798,7 @@ static int32_t Script_GetSummonConfirmAreaName(lua_State* L) {
     const AreaTableRec* area = g_areaTableDB.GetRecord(CGGameUI::m_summonConfirmArea);
 
     if (area) {
-        lua_pushstring(L, area->m_areaName);
+        lua_pushstring(L, area->m_AreaName_lang);
         return 1;
     }
 
@@ -9038,7 +9038,7 @@ static int32_t Script_GetBindLocation(lua_State* L) {
     const AreaTableRec* area = g_areaTableDB.GetRecord(CGPlayer_C::GetBindAreaID());
 
     if (area) {
-        lua_pushstring(L, area->m_areaName);
+        lua_pushstring(L, area->m_AreaName_lang);
         return 1;
     }
 

@@ -2802,11 +2802,11 @@ int32_t World::QueryOutdoors(CMapEntity* entity) {
             return outdoors;
         }
 
-        if (rec->m_flags & WMO_AREA_FLAG_FORCE_OUTDOORS) {
+        if (rec->m_Flags & WMO_AREA_FLAG_FORCE_OUTDOORS) {
             return 1;
         }
 
-        return (rec->m_flags & WMO_AREA_FLAG_FORCE_INDOORS) ? 0 : outdoors;
+        return (rec->m_Flags & WMO_AREA_FLAG_FORCE_INDOORS) ? 0 : outdoors;
     }
 
     int32_t areaId = CMap::QueryAreaIdTerrain(&entity->position);

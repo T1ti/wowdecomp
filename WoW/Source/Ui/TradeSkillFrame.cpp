@@ -2495,7 +2495,7 @@ static int32_t Script_GetTradeSkillTools(lua_State* L) {
 
                 if (area) {
                     lua_checkstack(L, 2);
-                    lua_pushstring(L, area->m_areaName);
+                    lua_pushstring(L, area->m_AreaName_lang);
                     lua_pushnumber(L, 1.0);
                     count++;
                 }

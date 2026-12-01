@@ -53,11 +53,11 @@ int32_t AreaListGetName(uint32_t areaId, char* buffer, uint32_t size, int32_t in
     AreaTableRec* parent;
 
     if (includeParent && area->m_parentAreaID && (parent = g_areaTableDB.GetRecord(area->m_parentAreaID)) != nullptr) {
-        SStrPrintf(buffer, size, "%s, %s", area->m_areaName, parent->m_areaName);
+        SStrPrintf(buffer, size, "%s, %s", area->m_AreaName_lang, parent->m_AreaName_lang);
         return 1;
     }
 
-    SStrCopy(buffer, area->m_areaName, size);
+    SStrCopy(buffer, area->m_AreaName_lang, size);
     return 1;
 }
 
@@ -85,22 +85,22 @@ void AreaListUpdateSounds(const AreaTableRec* zone, const AreaTableRec* area, co
     int32_t underwater;
 
     if (inside) {
-        introSound = groupRec && groupRec->m_introSound ? groupRec->m_introSound : (rootRec ? rootRec->m_introSound : 0);
-        zoneMusic = groupRec && groupRec->m_zoneMusic ? groupRec->m_zoneMusic : (rootRec ? rootRec->m_zoneMusic : 0);
+        introSound = groupRec && groupRec->m_IntroSound ? groupRec->m_IntroSound : (rootRec ? rootRec->m_IntroSound : 0);
+        zoneMusic = groupRec && groupRec->m_ZoneMusic ? groupRec->m_ZoneMusic : (rootRec ? rootRec->m_ZoneMusic : 0);
         ambience = groupRec && groupRec->m_ambienceID ? groupRec->m_ambienceID : (rootRec ? rootRec->m_ambienceID : 0);
-        reverb = groupRec && groupRec->m_soundProviderPref ? groupRec->m_soundProviderPref : (rootRec ? rootRec->m_soundProviderPref : 0);
-        underwater = groupRec && groupRec->m_soundProviderPrefUnderwater ? groupRec->m_soundProviderPrefUnderwater : (rootRec ? rootRec->m_soundProviderPrefUnderwater : 0);
+        reverb = groupRec && groupRec->m_SoundProviderPref ? groupRec->m_SoundProviderPref : (rootRec ? rootRec->m_SoundProviderPref : 0);
+        underwater = groupRec && groupRec->m_SoundProviderPrefUnderwater ? groupRec->m_SoundProviderPrefUnderwater : (rootRec ? rootRec->m_SoundProviderPrefUnderwater : 0);
     } else {
-        if ((groupRec && groupRec->m_introSound) || (rootRec && rootRec->m_introSound)) {
-            introSound = groupRec && groupRec->m_introSound ? groupRec->m_introSound : (rootRec ? rootRec->m_introSound : 0);
+        if ((groupRec && groupRec->m_IntroSound) || (rootRec && rootRec->m_IntroSound)) {
+            introSound = groupRec && groupRec->m_IntroSound ? groupRec->m_IntroSound : (rootRec ? rootRec->m_IntroSound : 0);
         } else {
-            introSound = area && area->m_introSound ? area->m_introSound : (zone ? zone->m_introSound : 0);
+            introSound = area && area->m_IntroSound ? area->m_IntroSound : (zone ? zone->m_IntroSound : 0);
         }
 
-        if ((groupRec && groupRec->m_zoneMusic) || (rootRec && rootRec->m_zoneMusic)) {
-            zoneMusic = groupRec && groupRec->m_zoneMusic ? groupRec->m_zoneMusic : (rootRec ? rootRec->m_zoneMusic : 0);
+        if ((groupRec && groupRec->m_ZoneMusic) || (rootRec && rootRec->m_ZoneMusic)) {
+            zoneMusic = groupRec && groupRec->m_ZoneMusic ? groupRec->m_ZoneMusic : (rootRec ? rootRec->m_ZoneMusic : 0);
         } else {
-            zoneMusic = area && area->m_zoneMusic ? area->m_zoneMusic : (zone ? zone->m_zoneMusic : 0);
+            zoneMusic = area && area->m_ZoneMusic ? area->m_ZoneMusic : (zone ? zone->m_ZoneMusic : 0);
         }
 
         if ((groupRec && groupRec->m_ambienceID) || (rootRec && rootRec->m_ambienceID)) {
@@ -109,20 +109,20 @@ void AreaListUpdateSounds(const AreaTableRec* zone, const AreaTableRec* area, co
             ambience = area && area->m_ambienceID ? area->m_ambienceID : (zone ? zone->m_ambienceID : 0);
         }
 
-        if ((groupRec && groupRec->m_soundProviderPref) || (rootRec && rootRec->m_soundProviderPref)) {
-            reverb = groupRec && groupRec->m_soundProviderPref ? groupRec->m_soundProviderPref : (rootRec ? rootRec->m_soundProviderPref : 0);
+        if ((groupRec && groupRec->m_SoundProviderPref) || (rootRec && rootRec->m_SoundProviderPref)) {
+            reverb = groupRec && groupRec->m_SoundProviderPref ? groupRec->m_SoundProviderPref : (rootRec ? rootRec->m_SoundProviderPref : 0);
         } else {
-            reverb = area && area->m_soundProviderPref ? area->m_soundProviderPref : (zone ? zone->m_soundProviderPref : 0);
+            reverb = area && area->m_SoundProviderPref ? area->m_SoundProviderPref : (zone ? zone->m_SoundProviderPref : 0);
         }
 
-        if ((groupRec && groupRec->m_soundProviderPrefUnderwater) || (rootRec && rootRec->m_soundProviderPrefUnderwater)) {
-            underwater = groupRec && groupRec->m_soundProviderPrefUnderwater ? groupRec->m_soundProviderPrefUnderwater : (rootRec ? rootRec->m_soundProviderPrefUnderwater : 0);
+        if ((groupRec && groupRec->m_SoundProviderPrefUnderwater) || (rootRec && rootRec->m_SoundProviderPrefUnderwater)) {
+            underwater = groupRec && groupRec->m_SoundProviderPrefUnderwater ? groupRec->m_SoundProviderPrefUnderwater : (rootRec ? rootRec->m_SoundProviderPrefUnderwater : 0);
         } else {
-            underwater = area && area->m_soundProviderPrefUnderwater ? area->m_soundProviderPrefUnderwater : (zone ? zone->m_soundProviderPrefUnderwater : 0);
+            underwater = area && area->m_SoundProviderPrefUnderwater ? area->m_SoundProviderPrefUnderwater : (zone ? zone->m_SoundProviderPrefUnderwater : 0);
         }
     }
 
-    SI2::UpdateZoneSoundsForWorldState(zone ? zone->m_id : 0, area ? area->m_id : 0, rootRec ? rootRec->m_id : 0, groupRec ? groupRec->m_id : 0, inside);
+    SI2::UpdateZoneSoundsForWorldState(zone ? zone->m_ID : 0, area ? area->m_ID : 0, rootRec ? rootRec->m_ID : 0, groupRec ? groupRec->m_ID : 0, inside);
     SI2::SetZoneReverb(SI2::ZONE_SOUND_TYPE::SOURCE_AREA, reverb);
     SI2::SetZoneUnderwaterReverb(underwater);
     SI2::SetZoneAmbienceID(SI2::ZONE_SOUND_TYPE::SOURCE_AREA, ambience);
@@ -180,12 +180,12 @@ static bool AreaListUpdateReverbForLocation(int32_t mapId, int32_t areaId, int32
     s_wmoGroupID = 0;
     AreaTableRec* area = g_areaTableDB.GetRecord(areaId);
     AreaTableRec* zone = g_areaTableDB.GetRecord(zoneId);
-    int32_t introSound = area && area->m_introSound ? area->m_introSound : (zone ? zone->m_introSound : 0);
-    int32_t zoneMusic = area && area->m_zoneMusic ? area->m_zoneMusic : (zone ? zone->m_zoneMusic : 0);
+    int32_t introSound = area && area->m_IntroSound ? area->m_IntroSound : (zone ? zone->m_IntroSound : 0);
+    int32_t zoneMusic = area && area->m_ZoneMusic ? area->m_ZoneMusic : (zone ? zone->m_ZoneMusic : 0);
     int32_t ambience = area && area->m_ambienceID ? area->m_ambienceID : (zone ? zone->m_ambienceID : 0);
-    int32_t reverb = area && area->m_soundProviderPref ? area->m_soundProviderPref : (zone ? zone->m_soundProviderPref : 0);
-    int32_t underwater = area && area->m_soundProviderPrefUnderwater ? area->m_soundProviderPrefUnderwater : (zone ? zone->m_soundProviderPrefUnderwater : 0);
-    SI2::UpdateZoneSoundsForWorldState(zone ? zone->m_id : 0, area ? area->m_id : 0, 0, 0, 0);
+    int32_t reverb = area && area->m_SoundProviderPref ? area->m_SoundProviderPref : (zone ? zone->m_SoundProviderPref : 0);
+    int32_t underwater = area && area->m_SoundProviderPrefUnderwater ? area->m_SoundProviderPrefUnderwater : (zone ? zone->m_SoundProviderPrefUnderwater : 0);
+    SI2::UpdateZoneSoundsForWorldState(zone ? zone->m_ID : 0, area ? area->m_ID : 0, 0, 0, 0);
     SI2::SetZoneReverb(SI2::ZONE_SOUND_TYPE::SOURCE_AREA, reverb);
     SI2::SetZoneUnderwaterReverb(underwater);
     SI2::SetZoneAmbienceID(SI2::ZONE_SOUND_TYPE::SOURCE_AREA, ambience);
@@ -220,7 +220,7 @@ void AreaListRegisterLocation(int32_t mapId, CMapEntity* entity) {
 
     if (area->m_parentAreaID) {
         zone = g_areaTableDB.GetRecord(area->m_parentAreaID);
-        zoneId = zone->m_id;
+        zoneId = zone->m_ID;
     } else {
         zone = area;
         zoneId = areaId;
@@ -232,8 +232,8 @@ void AreaListRegisterLocation(int32_t mapId, CMapEntity* entity) {
         return;
     }
 
-    const char* subzoneName = area ? area->m_areaName : nullptr;
-    const char* realZoneName = zone->m_areaName;
+    const char* subzoneName = area ? area->m_AreaName_lang : nullptr;
+    const char* realZoneName = zone->m_AreaName_lang;
     const char* zoneName = realZoneName;
     int32_t wmoId = -1;
     int32_t wmoHash = -1;
@@ -244,7 +244,7 @@ void AreaListRegisterLocation(int32_t mapId, CMapEntity* entity) {
     bool updated;
 
     if (!inMapObj && !changed) {
-        updated = AreaListUpdateReverbForLocation(mapId, area ? area->m_id : 0, zone->m_id);
+        updated = AreaListUpdateReverbForLocation(mapId, area ? area->m_ID : 0, zone->m_ID);
     } else {
         updated = AreaListUpdateCurrentZone(entity, &zoneName, &subzoneName, wmoId, wmoHash, wmoGroupNum, areaId ? areaId : zoneId, zone, area);
     }
@@ -259,8 +259,8 @@ void AreaListRegisterLocation(int32_t mapId, CMapEntity* entity) {
     const char* realZoneText = realZoneName && *realZoneName ? realZoneName : nullptr;
     const char* subZoneText = subzoneName && *subzoneName ? subzoneName : nullptr;
     const char* zoneText = zoneName && *zoneName ? zoneName : nullptr;
-    int32_t subzoneId = area ? area->m_id : 0;
-    CGGameUI::NewZoneFeedback(zone->m_id, subzoneId, s_wmoGroupID, zoneText, subZoneText, realZoneText, World::QueryObjectInside(entity));
+    int32_t subzoneId = area ? area->m_ID : 0;
+    CGGameUI::NewZoneFeedback(zone->m_ID, subzoneId, s_wmoGroupID, zoneText, subZoneText, realZoneText, World::QueryObjectInside(entity));
 }
 
 // VERIFY: cc53ae16 auto
