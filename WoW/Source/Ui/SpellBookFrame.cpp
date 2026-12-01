@@ -1279,9 +1279,9 @@ void CGSpellBook::AddSpellToNameCache(int32_t spellId, BOOL isPet) {
         rank = spell.m_spellLevel;
     }
 
-    SPELLRANKNODE* next = nullptr;
+    SPELLBYNAME* next = nullptr;
 
-    for (SPELLRANKNODE* node = entry->m_spells.Head(); node; node = node->m_link.Next()) {
+    for (SPELLBYNAME* node = entry->m_spells.Head(); node; node = node->m_link.Next()) {
         if (node->m_spellId == spellId) {
             return;
         }
@@ -1292,7 +1292,7 @@ void CGSpellBook::AddSpellToNameCache(int32_t spellId, BOOL isPet) {
         }
     }
 
-    SPELLRANKNODE* node = new (SMemAlloc(sizeof(SPELLRANKNODE), __FILE__, __LINE__, 0)) SPELLRANKNODE;
+    SPELLBYNAME* node = new (SMemAlloc(sizeof(SPELLBYNAME), __FILE__, __LINE__, 0)) SPELLBYNAME;
     node->m_spellId = spellId;
     node->m_petSpell = isPet;
 
@@ -1396,7 +1396,7 @@ int32_t CGSpellBook::FindSpellByName(const char* name, const char* subtext, int3
         return 0;
     }
 
-    SPELLRANKNODE* node = entry->m_spells.Head();
+    SPELLBYNAME* node = entry->m_spells.Head();
 
     if (subtext && *subtext) {
         for (; node; node = node->m_link.Next()) {
@@ -1845,7 +1845,7 @@ void CGSpellBook::DelSpellFromNameCache(int32_t spellId, int32_t petSpell) {
         return;
     }
 
-    for (SPELLRANKNODE* node = entry->m_spells.Head(); node; node = node->m_link.Next()) {
+    for (SPELLBYNAME* node = entry->m_spells.Head(); node; node = node->m_link.Next()) {
         if (node->m_spellId == spellId && node->m_petSpell == petSpell) {
             entry->m_spells.DeleteNode(node);
             break;

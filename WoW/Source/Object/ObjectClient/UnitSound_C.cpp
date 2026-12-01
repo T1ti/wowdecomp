@@ -727,7 +727,7 @@ void CGUnit_C::OnAiReaction(int32_t reaction) {
         return;
     }
 
-    SE2SoundKitObject* object = &this->m_npcSound;
+    SI2SoundHandle* object = &this->m_npcSound;
 
     if (SI2::IsPlaying(object) && reaction <= static_cast<int32_t>(this->m_reactionSoundPriority)) {
         return;

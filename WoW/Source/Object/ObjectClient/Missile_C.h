@@ -158,7 +158,7 @@ class CMissile {
     /* 006C */ int32_t m_attachmentID;
     /* 0070 */ C3Vector m_attachOffset;
     /* 007C */ int32_t m_soundKitID;
-    /* 0080 */ SE2SoundKitObject m_missileSound;
+    /* 0080 */ SI2SoundHandle m_missileSound;
     /* 0094 */ MISS_REASON m_hitResult;
     /* 0098 */ MISS_REASON m_missReason;
     /* 009C */ uint32_t m_destroyTime;

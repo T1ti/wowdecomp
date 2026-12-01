@@ -134,7 +134,7 @@ void CMapChunk::Purge() {
         link = next;
     }
 
-    for (SE2SoundKitObject* sound = this->soundHandleList.Head(); sound;) {
+    for (SI2SoundHandle* sound = this->soundHandleList.Head(); sound;) {
         SI2::StopAdvancedSound(sound->m_advancedId);
         sound = this->soundHandleList.DeleteNode(sound);
     }
@@ -939,7 +939,7 @@ void CMapChunk::CreateSoundEmitters(bool firstUse) {
     }
 
     for (uint32_t i = 0; i < this->header->nSndEmitters; i++, emitter++) {
-        SE2SoundKitObject* object = new (__FILE__, __LINE__) SE2SoundKitObject();
+        SI2SoundHandle* object = new (__FILE__, __LINE__) SI2SoundHandle();
         this->soundHandleList.LinkToTail(object);
 
         SE2SoundKitProperties properties;

@@ -46,7 +46,7 @@ int32_t SI2::GetTextEmoteSoundIndex(uint32_t emotesTextId, uint32_t race, uint32
         soundKitId = 0;
     }
 
-    VSOUNDKITDEF* def = SI2::GetSoundKitDef(soundKitId);
+    SOUNDKITDEF* def = SI2::GetSoundKitDef(soundKitId);
 
     if (!def || !def->m_numFiles) {
         return -1;

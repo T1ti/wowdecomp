@@ -96,7 +96,7 @@ class CEffect {
     /* 0020 */ const SpellVisualEffectNameRec* m_effectRec;
     /* 0024 */ int32_t m_attachmentId;
     /* 0028 */ C3Vector m_offset;
-    /* 0034 */ SE2SoundKitObject m_soundKitObject;
+    /* 0034 */ SI2SoundHandle m_soundKitObject;
     /* 0048 */ uint32_t m_flags;
     /* 004C */ LightningObject* m_lightning [12];
     /* 007C */ uint32_t unknown_007C;

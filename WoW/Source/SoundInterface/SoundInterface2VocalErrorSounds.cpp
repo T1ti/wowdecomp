@@ -12,7 +12,7 @@
 static int32_t s_vocalErrorSounds[NUM_VOCALUISOUNDS];
 
 // STATIC: 0x00DCEC08
-static SE2SoundKitObject s_vocalErrorObject;
+static SI2SoundHandle s_vocalErrorObject;
 
 // VERIFY: 2b3e2ff2 manual
 // OFFSET: 0x00986C90

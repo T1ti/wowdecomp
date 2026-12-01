@@ -12,13 +12,13 @@
 
 // VERIFY: 88e41fa1 auto
 // OFFSET: 0x004CFB50
-void SI2::SetPitch(SE2SoundKitObject* object, float pitch) {
+void SI2::SetPitch(SI2SoundHandle* object, float pitch) {
     object->m_sound.SetPitch(pitch);
 }
 
 // VERIFY: f573d0ba auto
 // OFFSET: 0x004CFB70
-void SI2::Detach(SE2SoundKitObject* object) {
+void SI2::Detach(SI2SoundHandle* object) {
     object->m_sound.Detach();
 }
 

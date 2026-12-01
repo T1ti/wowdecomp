@@ -174,7 +174,7 @@ SI2AdvancedSound::~SI2AdvancedSound() {
         this->m_pSoundHandle->m_advancedId = 0;
     }
 
-    SE2SoundKitObject* object = this->m_pSoundHandle;
+    SI2SoundHandle* object = this->m_pSoundHandle;
 
     if (object && !this->m_externalObject) {
         delete object;
@@ -642,7 +642,7 @@ void SI2::StopAdvancedSound(uint32_t id, int32_t remove, float fadeOutTime) {
 
 // VERIFY: 87c34bf4 manual
 // OFFSET: 0x004CB580
-SI2_RESULT SI2::AddAdvancedSound(SoundEntriesAdvancedRec* rec, int32_t soundKitId, const C3Vector* position, const C3Vector* orientation, SE2SoundKitObject* object, int32_t quickFade, int32_t unknown7, int32_t checkDistance, BOOL forceLoop) {
+SI2_RESULT SI2::AddAdvancedSound(SoundEntriesAdvancedRec* rec, int32_t soundKitId, const C3Vector* position, const C3Vector* orientation, SI2SoundHandle* object, int32_t quickFade, int32_t unknown7, int32_t checkDistance, BOOL forceLoop) {
     if (!rec) {
         return SI2_ERR_NO_ADVANCED_RECORD;
     }
@@ -676,7 +676,7 @@ SI2_RESULT SI2::AddAdvancedSound(SoundEntriesAdvancedRec* rec, int32_t soundKitI
         sound->m_externalObject = 1;
     } else {
         sound->m_externalObject = 0;
-        sound->m_pSoundHandle = new (SMemAlloc(sizeof(SE2SoundKitObject), __FILE__, __LINE__, 0)) SE2SoundKitObject();
+        sound->m_pSoundHandle = new (SMemAlloc(sizeof(SI2SoundHandle), __FILE__, __LINE__, 0)) SI2SoundHandle();
         STORM_ASSERT(sound->m_pSoundHandle); // 12213: "pNewVSound->m_pSoundHandle"
 
         if (!sound->m_pSoundHandle) {

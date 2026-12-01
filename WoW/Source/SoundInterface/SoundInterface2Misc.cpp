@@ -62,7 +62,7 @@ void SI2::PlayItemSound(ITEMSOUNDTYPE soundType, int32_t displayId) {
 // OFFSET: 0x004D0110
 void SI2::UpdateTaxiSounds(float elapsed) {
     // STATIC: 0x00B4AE5C
-    static SE2SoundKitObject s_taxiSound;
+    static SI2SoundHandle s_taxiSound;
 
     if (elapsed <= 0.0f) {
         return;

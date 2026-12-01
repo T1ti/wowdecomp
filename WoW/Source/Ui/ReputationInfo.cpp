@@ -39,13 +39,13 @@ uint32_t CGReputationInfo::m_numFactions;
 uint32_t CGReputationInfo::m_numShownFactions;
 
 // STATIC: 0x00C23480
-TSFixedArray<FactionListEntry*> CGReputationInfo::m_visibleFactions;
+TSFixedArray<ReputationInfo*> CGReputationInfo::m_visibleFactions;
 
 // STATIC: 0x00C2348C
 TSGrowableArray<PlayerForcedReaction> CGReputationInfo::m_forcedReactions;
 
 // STATIC: 0x00C2349C
-TSHashTable<FACTION, HASHKEY_NONE> CGReputationInfo::m_factions;
+TSHashTable<CGReputationInfo::FACTION, HASHKEY_NONE> CGReputationInfo::m_factions;
 
 // STATIC: 0x00AD0AE4
 uint32_t CGReputationInfo::m_collapsedHeaders = 0xFFFFFFFF;
@@ -144,7 +144,7 @@ uint32_t CGReputationInfo::AddFactionHeader(int32_t factionId) {
     }
 
     for (uint32_t i = 0; i < CGReputationInfo::m_numFactions; i++) {
-        FactionListEntry* entry = CGReputationInfo::m_visibleFactions.m_data[i];
+        ReputationInfo* entry = CGReputationInfo::m_visibleFactions.m_data[i];
 
         if (entry->m_isHeader && entry->m_factionId == factionId) {
             return i;
@@ -258,7 +258,7 @@ int32_t CGReputationInfo::AddVisibleFaction(uint32_t repListId, int32_t announce
     }
 
     STORM_ASSERT(m_numFactions < m_visibleFactions.Count());
-    FactionListEntry* entry = CGReputationInfo::m_visibleFactions.m_data[CGReputationInfo::m_numFactions];
+    ReputationInfo* entry = CGReputationInfo::m_visibleFactions.m_data[CGReputationInfo::m_numFactions];
     entry->m_repListId = repListId;
     entry->m_factionId = repListId >= MAX_REPUTATION_FACTIONS ? 0 : CGReputationInfo::m_factionStandings[repListId].m_factionId;
     entry->m_isHeader = (CGReputationInfo::m_factionStandings[repListId].m_flags & FACTION_FLAG_HEADER) != 0;
@@ -400,8 +400,8 @@ int CGReputationInfo::QSortFactions(const void* a, const void* b) {
     STORM_ASSERT(a);
     STORM_ASSERT(b);
 
-    const FactionListEntry* left = *static_cast<FactionListEntry* const*>(a);
-    const FactionListEntry* right = *static_cast<FactionListEntry* const*>(b);
+    const ReputationInfo* left = *static_cast<ReputationInfo* const*>(a);
+    const ReputationInfo* right = *static_cast<ReputationInfo* const*>(b);
     uint32_t leftHeader = left->m_headerIndex;
     uint32_t rightHeader = right->m_headerIndex;
 
@@ -525,7 +525,7 @@ void CGReputationInfo::SortFactions() {
         header->m_count = 0;
 
         for (uint32_t i = 0; i < CGReputationInfo::m_numFactions; i++) {
-            FactionListEntry* entry = CGReputationInfo::m_visibleFactions.m_data[i];
+            ReputationInfo* entry = CGReputationInfo::m_visibleFactions.m_data[i];
             FactionRec* faction = g_factionDB.GetRecord(entry->m_factionId);
             int32_t parent = faction && static_cast<uint32_t>(faction->m_reputationIndex) < MAX_REPUTATION_FACTIONS && (CGReputationInfo::m_factionStandings[faction->m_reputationIndex].m_flags & FACTION_FLAG_INACTIVE) ? -1 : entry->m_parent;
 
@@ -595,7 +595,7 @@ void CGReputationInfo::SortFactions() {
         }
 
         if (h < sortedHeaders) {
-            FactionListEntry* entry = CGReputationInfo::m_visibleFactions.m_data[i];
+            ReputationInfo* entry = CGReputationInfo::m_visibleFactions.m_data[i];
             entry->m_headerIndex = h;
 
             if (!entry->m_isHeader && ((h < 64 && !(CGReputationInfo::m_collapsedHeaders & (1 << h))) || CGReputationInfo::m_headers[h]->m_collapsed)) {
@@ -670,7 +670,7 @@ void CGReputationInfo::CollapseHeader(uint32_t index, int32_t collapse) {
         return;
     }
 
-    FactionListEntry* entry = CGReputationInfo::m_visibleFactions.m_data[index];
+    ReputationInfo* entry = CGReputationInfo::m_visibleFactions.m_data[index];
     uint32_t h;
 
     for (h = 0; h < CGReputationInfo::m_numHeaders; h++) {
@@ -730,7 +730,7 @@ void CGReputationInfo::EnterWorld() {
         }
 
         if (faction->m_parentFactionID) {
-            FACTION* node = CGReputationInfo::m_factions.Ptr(faction->m_parentFactionID, HASHKEY_NONE());
+            CGReputationInfo::FACTION* node = CGReputationInfo::m_factions.Ptr(faction->m_parentFactionID, HASHKEY_NONE());
 
             if (!node) {
                 node = CGReputationInfo::m_factions.New(faction->m_parentFactionID, HASHKEY_NONE(), 0, 0);
@@ -805,7 +805,7 @@ int32_t CGReputationInfo::OnInitializeFactions(void* param, NETMESSAGE msgId, ui
 // OFFSET: 0x005D06E0
 bool CGReputationInfo::IsChildFaction(int32_t faction) {
     for (uint32_t i = 0; i < CGReputationInfo::m_numShownFactions; i++) {
-        FactionListEntry* entry = CGReputationInfo::m_visibleFactions.m_data[i];
+        ReputationInfo* entry = CGReputationInfo::m_visibleFactions.m_data[i];
 
         if (entry->m_factionId == faction && static_cast<int32_t>(entry->m_headerIndex) >= 0) {
             return CGReputationInfo::m_headers[entry->m_headerIndex]->m_parent != 0;
@@ -889,7 +889,7 @@ void CGReputationInfo::InitializeGame() {
     CGReputationInfo::m_visibleFactions.SetCount(193);
 
     for (uint32_t i = 0; i < CGReputationInfo::m_visibleFactions.m_count; i++) {
-        CGReputationInfo::m_visibleFactions.m_data[i] = static_cast<FactionListEntry*>(SMemAlloc(sizeof(FactionListEntry), __FILE__, __LINE__, 0));
+        CGReputationInfo::m_visibleFactions.m_data[i] = static_cast<ReputationInfo*>(SMemAlloc(sizeof(ReputationInfo), __FILE__, __LINE__, 0));
     }
 
     for (uint32_t i = 0; i < sizeof(CGReputationInfo::m_headers) / sizeof(CGReputationInfo::m_headers[0]); i++) {
@@ -1181,7 +1181,7 @@ void CGReputationInfo::ShutdownGame() {
 // VERIFY: 0221e7b8 manual
 // OFFSET: 0x005D2680
 TSGrowableArray<const FactionRec*>* CGReputationInfo::GetFactionChildren(int32_t faction) {
-    FACTION* node = CGReputationInfo::m_factions.Ptr(faction, HASHKEY_NONE());
+    CGReputationInfo::FACTION* node = CGReputationInfo::m_factions.Ptr(faction, HASHKEY_NONE());
     return node ? &node->m_children : nullptr;
 }
 

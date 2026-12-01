@@ -3401,7 +3401,7 @@ void CGGameObject_C_TypeAnimated::HandleAnimFinished() {
 
 // VERIFY: 96d91adb auto
 // OFFSET: 0x0070BF70
-static void GameObject_C_PlayAnimatedSound(uint32_t displayId, int32_t index, const C3Vector& position, SE2SoundKitObject* sound) {
+static void GameObject_C_PlayAnimatedSound(uint32_t displayId, int32_t index, const C3Vector& position, SI2SoundHandle* sound) {
     if (index == -1) {
         return;
     }
@@ -3436,7 +3436,7 @@ static void GameObject_C_PlayAnimatedSound(uint32_t displayId, int32_t index, co
 
 // VERIFY: cfabb88c auto
 // OFFSET: 0x0070C050
-void GameObject_C_ProcessAnimEvent(uint32_t eventId, uint32_t displayId, uint32_t data, const C3Vector& position, SE2SoundKitObject* sound) {
+void GameObject_C_ProcessAnimEvent(uint32_t eventId, uint32_t displayId, uint32_t data, const C3Vector& position, SI2SoundHandle* sound) {
     switch (eventId) {
         case M2_EVENT_ID::GameObjectSound_GO0:
             GameObject_C_PlayAnimatedSound(displayId, 0, position, sound);

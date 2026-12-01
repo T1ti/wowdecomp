@@ -35,7 +35,7 @@ struct ITEMPORTRAIT : public TSHashObject<ITEMPORTRAIT, HASHKEY_STR> {
     ~ITEMPORTRAIT();
 };
 
-struct PORTRAITREQUEST : public TSLinkedNode<PORTRAITREQUEST> {
+struct DIRTYFACE : public TSLinkedNode<DIRTYFACE> {
     /* 0008 */ WOWGUID m_guid;
     /* 0010 */ uint32_t m_flags;
 };

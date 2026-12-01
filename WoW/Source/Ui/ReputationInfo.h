@@ -40,7 +40,7 @@ struct FactionStanding {
     /* 000C */ int32_t m_standing;
 };
 
-struct FactionListEntry {
+struct ReputationInfo {
     /* 0000 */ int32_t m_repListId;
     /* 0004 */ int32_t m_factionId;
     /* 0008 */ BOOL m_isHeader;
@@ -60,12 +60,12 @@ struct PlayerForcedReaction {
     /* 0004 */ UNIT_REACTION m_reaction;
 };
 
-struct FACTION : public TSHashObject<FACTION, HASHKEY_NONE> {
-    /* 0018 */ TSGrowableArray<const FactionRec*> m_children;
-};
-
 class CGReputationInfo {
     public:
+    struct FACTION : public TSHashObject<FACTION, HASHKEY_NONE> {
+        /* 0018 */ TSGrowableArray<const FactionRec*> m_children;
+    };
+
     static TSGrowableArray<const FactionRec*>* GetFactionChildren(int32_t faction);
     static FactionStanding m_factionStandings[MAX_REPUTATION_FACTIONS];
     static const int32_t m_reactionThresholds[NUM_UNIT_REACTIONS + 1];
@@ -109,7 +109,7 @@ class CGReputationInfo {
     static TSGrowableArray<PlayerForcedReaction> m_forcedReactions;
     static TSHashTable<FACTION, HASHKEY_NONE> m_factions;
     static uint32_t m_collapsedHeaders;
-    static TSFixedArray<FactionListEntry*> m_visibleFactions;
+    static TSFixedArray<ReputationInfo*> m_visibleFactions;
     static int32_t m_selectedFaction;
     static uint32_t m_numShownFactions;
 

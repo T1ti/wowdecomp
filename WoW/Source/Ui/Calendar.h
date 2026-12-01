@@ -13,14 +13,14 @@ class CGameTime;
 class WowTime;
 struct GAMETIMECBSTRUCT;
 struct CVar;
-struct EventInviteInfo;
+class EventInviteInfo;
 struct lua_State;
 
 int32_t PH_CALENDAR_GROUP(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
 void PH_SMSG_CALENDAR_SEND_CALENDAR(CDataStore* msg);
 
 class HolidaysRec;
-struct CalendarDayEvent;
+class EventListInfo;
 
 // SMSG_CALENDAR_COMMAND_RESULT result word, separate from calendar command IDs.
 // Gaps 15/18/23/30..35 and unknown values retain the silent default.
@@ -112,7 +112,7 @@ struct DYNAMICHOLIDAYHASH : public TSHashObject<DYNAMICHOLIDAYHASH, HASHKEY_NONE
 };
 
 struct CALENDAREVENTHASH : public TSHashObject<CALENDAREVENTHASH, HASHKEY_NONE> {
-    /* 0018 */ TSGrowableArray<CalendarDayEvent*> m_events;
+    /* 0018 */ TSGrowableArray<EventListInfo*> m_events;
 
     ~CALENDAREVENTHASH();
 };
@@ -169,9 +169,10 @@ struct CalendarEventData {
     /* 00C8 */ uint32_t m_sequenceLength;
 };
 
-struct CalendarDayEvent : public CalendarEventData {
-    CalendarDayEvent();
-    ~CalendarDayEvent();
+class EventListInfo : public CalendarEventData {
+    public:
+    EventListInfo();
+    ~EventListInfo();
     int32_t GetSequenceType() const;
     void ScheduleAlarm();
 };
@@ -192,7 +193,7 @@ class CalendarEventTables {
     CalendarEventTables();
     void Clear();
     bool Delete(int32_t table, uint32_t date, uint64_t eventID);
-    CalendarDayEvent* GetEvent(int32_t table, uint32_t date, uint64_t eventID);
+    EventListInfo* GetEvent(int32_t table, uint32_t date, uint64_t eventID);
 };
 
 struct PENDINGINVITENODE : public TSLinkedNode<PENDINGINVITENODE> {
@@ -225,7 +226,7 @@ class CGCalendar {
     static uint8_t m_initialize;
     static uint8_t m_openedCalendar;
     static uint8_t m_calendarReceived;
-    static CalendarDayEvent* m_contextEventInfo;
+    static EventListInfo* m_contextEventInfo;
     static uint32_t m_lastEventTime;
     static int32_t m_numInitialPending;
 
@@ -274,7 +275,7 @@ class CGCalendar {
     static void SetActionPending(uint8_t pending);
     static const char* GetCalendarTypeString(uint32_t flags);
     static uint32_t GetDateKey(uint32_t time);
-    static CalendarDayEvent* GetDayEvent(uint32_t offset, uint32_t day, uint32_t index);
+    static EventListInfo* GetDayEvent(uint32_t offset, uint32_t day, uint32_t index);
     static void GetEvent(uint32_t offset, uint32_t day, uint32_t index);
     static bool SetEventDate(uint32_t month, uint32_t monthDay, uint32_t year);
     static bool SetEventTime(uint32_t hour, uint32_t minute);
@@ -286,7 +287,7 @@ class CGCalendar {
     static EventInviteInfo* GetCurrentEventInvite(WOWGUID guid);
     static void RemoveInvite(uint32_t index);
     static void SelectContextEvent(uint32_t offset, uint32_t day, uint32_t index);
-    static void ContextMenuInviteRSVP(CalendarDayEvent* event, uint32_t status);
+    static void ContextMenuInviteRSVP(EventListInfo* event, uint32_t status);
     static void GetCalendar();
     static void AddEvent();
     static void CreatePlayerEvent();
@@ -298,23 +299,23 @@ class CGCalendar {
     static void Invite(const char* name);
     static void InviteRSVP(uint32_t status);
     static void EventSignUp();
-    static void ContextMenuInviteRemove(CalendarDayEvent* event);
-    static void ContextMenuEventSignUp(CalendarDayEvent* event, uint8_t tentative);
-    static void ContextMenuEventRemove(CalendarDayEvent* event);
-    static void ContextMenuEventCopy(CalendarDayEvent* event);
+    static void ContextMenuInviteRemove(EventListInfo* event);
+    static void ContextMenuEventSignUp(EventListInfo* event, uint8_t tentative);
+    static void ContextMenuEventRemove(EventListInfo* event);
+    static void ContextMenuEventCopy(EventListInfo* event);
     static void ContextMenuEventPaste(int32_t offset, uint32_t day);
-    static bool CanComplainAboutEvent(CalendarDayEvent* event);
-    static void Complain(CalendarDayEvent* event);
+    static bool CanComplainAboutEvent(EventListInfo* event);
+    static void Complain(EventListInfo* event);
     static bool HasPendingInvite(uint64_t eventID);
     static void InvalidatePlayer(WOWGUID guid);
-    static void AddPendingInvite(CalendarDayEvent* event);
+    static void AddPendingInvite(EventListInfo* event);
     static bool DeletePendingInvite(uint64_t eventID);
     static void SetInviteFlag(uint64_t eventID, uint32_t flag, bool set);
     static void InsertLockoutEvent(int32_t mapID, int32_t difficulty, uint64_t instanceID, uint32_t time);
 
     private:
     friend void PH_SMSG_CALENDAR_SEND_CALENDAR(CDataStore* msg); // (inferred)
-    static void InsertEvent(CalendarDayEvent* eventInfo, int32_t table);
+    static void InsertEvent(EventListInfo* eventInfo, int32_t table);
 };
 
 void CalendarRegisterScriptFunctions();

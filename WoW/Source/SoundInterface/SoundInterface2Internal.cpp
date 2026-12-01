@@ -14,7 +14,7 @@
 #include "WoW/Source/Ui/CGWorldStateInfo.h"
 
 // STATIC: 0x00B4AD3C
-static TSGrowableArray<VSOUNDKITDEF*> s_soundKitDefs;
+static TSGrowableArray<SOUNDKITDEF*> s_soundKitDefs;
 
 // STATIC: 0x00B4AD4C
 static TSHashTable<SOUNDKITLOOKUP, HASHKEY_STRI> s_soundKitLookup;
@@ -27,7 +27,7 @@ static TSHashTable<ZONESOUNDOVERRIDELOOKUP, HASHKEY_STRI> s_zoneSoundOverrides;
 
 // VERIFY: 14413abb auto
 // OFFSET: 0x004CB8C0
-VSOUNDKITDEF::~VSOUNDKITDEF() {
+SOUNDKITDEF::~SOUNDKITDEF() {
     for (int32_t i = 0; i < 10; i++) {
         if (this->m_files[i]) {
             free(this->m_files[i]);
@@ -41,7 +41,7 @@ VSOUNDKITDEF::~VSOUNDKITDEF() {
 
 // VERIFY: cca97730 auto
 // OFFSET: 0x004CB8F0
-void VSOUNDKITDEF::ResetWeights() {
+void SOUNDKITDEF::ResetWeights() {
     for (int32_t i = 0; i < 10; i++) {
         this->m_weights[i] = 0;
     }
@@ -49,7 +49,7 @@ void VSOUNDKITDEF::ResetWeights() {
 
 // VERIFY: eb26f6c8 auto
 // OFFSET: 0x004CBA50
-VSOUNDKITDEF::VSOUNDKITDEF() {
+SOUNDKITDEF::SOUNDKITDEF() {
     this->m_numFiles = 0;
     this->m_advancedId = 0;
 
@@ -68,7 +68,7 @@ VSOUNDKITDEF::VSOUNDKITDEF() {
 
 // VERIFY: 229de6de manual
 // OFFSET: 0x004CBAC0
-const char* VSOUNDKITDEF::SelectFile(SE2_FILE_SELECT_MODE mode, int32_t* index, int32_t fileIndex, int32_t priority) {
+const char* SOUNDKITDEF::SelectFile(SE2_FILE_SELECT_MODE mode, int32_t* index, int32_t fileIndex, int32_t priority) {
     if (static_cast<uint32_t>(mode) > SE2_FILE_SELECT_WEIGHTED_CYCLE) {
         return nullptr;
     }
@@ -222,7 +222,7 @@ const char* VSOUNDKITDEF::SelectFile(SE2_FILE_SELECT_MODE mode, int32_t* index, 
 // OFFSET: 0x004CBDB0
 void SI2::CreateSoundGroups() {
     for (uint32_t i = 0; i < s_soundKitDefs.Count(); i++) {
-        VSOUNDKITDEF* def = s_soundKitDefs[i];
+        SOUNDKITDEF* def = s_soundKitDefs[i];
 
         if (def && def->m_name) {
             def->m_pInitialSoundGroup = SE2::CreateSoundGroup(def->m_name, 3);
@@ -235,7 +235,7 @@ void SI2::CreateSoundGroups() {
 // OFFSET: 0x004CBE00
 void SI2::ReleaseSoundGroups() {
     for (uint32_t i = 0; i < s_soundKitDefs.Count(); i++) {
-        VSOUNDKITDEF* def = s_soundKitDefs[i];
+        SOUNDKITDEF* def = s_soundKitDefs[i];
 
         if (def) {
             if (def->m_pInitialSoundGroup) {
@@ -348,7 +348,7 @@ int32_t SI2::UpdateZoneSoundsForWorldState(int32_t areaId, int32_t zoneId, int32
 
 // VERIFY: 6f1b3998 auto
 // OFFSET: 0x004CC180
-VSOUNDKITDEF* SI2::GetSoundKitDef(int32_t soundKitId) {
+SOUNDKITDEF* SI2::GetSoundKitDef(int32_t soundKitId) {
     if (soundKitId >= static_cast<int32_t>(s_soundKitDefs.Count()) || soundKitId <= 0) {
         return nullptr;
     }
@@ -446,7 +446,7 @@ int32_t SI2::LookupSoundKitId(const char* name) {
 void SI2::InitSoundKitLookup() {
     uint32_t count = g_soundEntriesDB.GetMaxID() + 1;
     s_soundKitDefs.SetCount(count);
-    memset(s_soundKitDefs.Ptr(), 0, sizeof(VSOUNDKITDEF*) * count);
+    memset(s_soundKitDefs.Ptr(), 0, sizeof(SOUNDKITDEF*) * count);
 
     for (int32_t i = 0; i < g_soundEntriesDB.GetNumRecords(); i++) {
         SoundEntriesRec* rec = g_soundEntriesDB.GetRecordByIndex(i);
@@ -455,7 +455,7 @@ void SI2::InitSoundKitLookup() {
             continue;
         }
 
-        VSOUNDKITDEF* def = new (SMemAlloc(sizeof(VSOUNDKITDEF), __FILE__, __LINE__, 0)) VSOUNDKITDEF();
+        SOUNDKITDEF* def = new (SMemAlloc(sizeof(SOUNDKITDEF), __FILE__, __LINE__, 0)) SOUNDKITDEF();
 
         for (int32_t j = 0; j < NUM_SOUND_ENTRY_FILES; j++) {
             const char* file = rec->m_file[j];

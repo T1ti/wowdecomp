@@ -17,13 +17,13 @@ static char s_glueMusicName[128];
 static char s_glueAmbienceName[128];
 
 // STATIC: 0x00DCEA68
-static SE2SoundKitObject s_creditsMusic;
+static SI2SoundHandle s_creditsMusic;
 
 // STATIC: 0x00DCEA7C
-static SE2SoundKitObject s_glueMusic;
+static SI2SoundHandle s_glueMusic;
 
 // STATIC: 0x00DCEA90
-static SE2SoundKitObject s_glueAmbience;
+static SI2SoundHandle s_glueAmbience;
 
 // VERIFY: f19203b8 auto
 // OFFSET: 0x00985F70
@@ -39,7 +39,7 @@ void SI2::StopGlueAmbience(float fadeOutTime) {
 // OFFSET: 0x00985FB0
 void SI2::StartGlueAmbience(const char* name, float fadeInTime) {
     if (SI2::IsPlaying(&s_glueAmbience)) {
-        VSOUNDKITDEF* def = SI2::GetSoundKitDef(SI2::LookupSoundKitId(name));
+        SOUNDKITDEF* def = SI2::GetSoundKitDef(SI2::LookupSoundKitId(name));
         SI2SoundUserData* userData = static_cast<SI2SoundUserData*>(s_glueAmbience.m_sound.GetUserData());
 
         if (def && userData && def->m_id == userData->m_soundKitId) {
@@ -119,7 +119,7 @@ void SI2::StopCreditsMusic() {
 // OFFSET: 0x009861C0
 void SI2::StartGlueMusic(const char* name) {
     if (SI2::IsPlaying(&s_glueMusic)) {
-        VSOUNDKITDEF* def = SI2::GetSoundKitDef(SI2::LookupSoundKitId(name));
+        SOUNDKITDEF* def = SI2::GetSoundKitDef(SI2::LookupSoundKitId(name));
         SI2SoundUserData* userData = static_cast<SI2SoundUserData*>(s_glueMusic.m_sound.GetUserData());
 
         if (def && userData && def->m_id == userData->m_soundKitId) {

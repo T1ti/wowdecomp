@@ -34,7 +34,7 @@ class CMapChunkMapObjDefLink;
 class CMapObjDef;
 class CMapRenderChunk;
 class CWSoundEmitter;
-class SE2SoundKitObject;
+class SI2SoundHandle;
 struct SMChunk;
 struct SMLayer;
 struct SMLiquidChunk;
@@ -94,7 +94,7 @@ class CMapChunk : public CMapBaseObj {
     /* 00D0 */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > mapObjDefLinkList;
     /* 00DC */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > entityLinkList;
     /* 00E8 */ TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> > lightLinkList;
-    /* 00F4 */ TSList<SE2SoundKitObject, TSGetExplicitLink<SE2SoundKitObject> > soundHandleList;
+    /* 00F4 */ TSList<SI2SoundHandle, TSGetExplicitLink<SI2SoundHandle> > soundHandleList;
     /* 0100 */ TSExplicitList<CChunkLiquid, offsetof(CChunkLiquid, chunkLink)> liquidsList;
     /* 010C */ uint8_t* chunkInfoBeginPtr;
     /* 0110 */ SMChunk* header;

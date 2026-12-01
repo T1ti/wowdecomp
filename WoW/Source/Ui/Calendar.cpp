@@ -63,7 +63,7 @@ static TSList<CALENDARRAIDRESETNODE, TSGetLink<CALENDARRAIDRESETNODE> > s_raidRe
 static const uint32_t CALENDAR_VISIBLE_MONTHS = 3;
 static const uint32_t MAX_DAYS_PER_MONTH = 31;
 
-static TSGrowableArray<CalendarDayEvent*> s_days[CALENDAR_VISIBLE_MONTHS][MAX_DAYS_PER_MONTH];
+static TSGrowableArray<EventListInfo*> s_days[CALENDAR_VISIBLE_MONTHS][MAX_DAYS_PER_MONTH];
 
 // STATIC: 0x00C20DD8
 static CalendarEventTables s_eventTables;
@@ -87,7 +87,7 @@ uint8_t CGCalendar::m_openedCalendar;
 uint8_t CGCalendar::m_calendarReceived;
 
 // STATIC: 0x00C207E8
-CalendarDayEvent* CGCalendar::m_contextEventInfo;
+EventListInfo* CGCalendar::m_contextEventInfo;
 
 // STATIC: 0x00C207FC
 uint32_t CGCalendar::m_lastEventTime;
@@ -650,10 +650,10 @@ bool CGCalendar::ComputeEventIndex(const CalendarEventSelection* selection, int3
         return false;
     }
 
-    TSGrowableArray<CalendarDayEvent*>* info = &s_days[month][date.m_monthDay];
+    TSGrowableArray<EventListInfo*>* info = &s_days[month][date.m_monthDay];
 
     for (uint32_t i = 0; i < info->Count(); i++) {
-        CalendarDayEvent* event = info->m_data[i];
+        EventListInfo* event = info->m_data[i];
 
         if (!event) {
             continue;
@@ -716,7 +716,7 @@ static CVar** s_eventFilters[NUM_CALENDAR_EVENT_TABLES] = { nullptr, nullptr, &s
 
 // VERIFY: f0f4c3be auto
 // OFFSET: 0x005B7820
-CalendarDayEvent::CalendarDayEvent() {
+EventListInfo::EventListInfo() {
     this->m_eventID = 0;
     this->m_startTime = 0;
     this->m_alarmTime = 0;
@@ -736,7 +736,7 @@ CalendarDayEvent::CalendarDayEvent() {
 
 // VERIFY: 5c4f6f0e manual
 // OFFSET: 0x005B7890
-int32_t CalendarDayEvent::GetSequenceType() const {
+int32_t EventListInfo::GetSequenceType() const {
     if (this->m_sequenceLength <= 1) {
         return 4;
     }
@@ -905,8 +905,8 @@ found:
 // VERIFY: 649c97da manual
 // OFFSET: 0x005BFD20
 static int QSortEvents(const void* a, const void* b) {
-    const CalendarDayEvent* left = *static_cast<CalendarDayEvent* const*>(a);
-    const CalendarDayEvent* right = *static_cast<CalendarDayEvent* const*>(b);
+    const EventListInfo* left = *static_cast<EventListInfo* const*>(a);
+    const EventListInfo* right = *static_cast<EventListInfo* const*>(b);
 
     if ((left->m_flags & CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_PENDING_INVITE) && !(right->m_flags & CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_PENDING_INVITE)) {
         return -1;
@@ -1055,7 +1055,7 @@ void CGCalendar::UpdateDisplayList(bool signal) {
 
     for (uint32_t m = 0; m < CALENDAR_VISIBLE_MONTHS; m++) {
         for (uint32_t d = 0; d < MAX_DAYS_PER_MONTH; d++) {
-            TSGrowableArray<CalendarDayEvent*>& list = s_days[m][d];
+            TSGrowableArray<EventListInfo*>& list = s_days[m][d];
             uint32_t count = 0;
             list.m_count = 0;
 
@@ -1083,7 +1083,7 @@ void CGCalendar::UpdateDisplayList(bool signal) {
                 list.SetCount(count + numEvents);
 
                 for (uint32_t k = 0; k < numEvents; k++) {
-                    CalendarDayEvent* event = entry->m_events.m_data[k];
+                    EventListInfo* event = entry->m_events.m_data[k];
 
                     if (!FriendList::s_friendList->IsIgnored(event->m_creatorGUID, false)) {
                         list.m_data[count++] = event;
@@ -1095,7 +1095,7 @@ void CGCalendar::UpdateDisplayList(bool signal) {
         }
 
         for (uint32_t d = 0; d < MAX_DAYS_PER_MONTH; d++) {
-            qsort(s_days[m][d].m_data, s_days[m][d].Count(), sizeof(CalendarDayEvent*), QSortEvents);
+            qsort(s_days[m][d].m_data, s_days[m][d].Count(), sizeof(EventListInfo*), QSortEvents);
         }
 
         month = (month + 1) % 12;
@@ -1122,7 +1122,7 @@ void CGCalendar::SetFilter(CVar* var, int32_t value) {
 
     for (uint32_t m = 0; m < CALENDAR_VISIBLE_MONTHS; m++) {
         for (uint32_t d = 0; d < MAX_DAYS_PER_MONTH; d++) {
-            TSGrowableArray<CalendarDayEvent*>& list = s_days[m][d];
+            TSGrowableArray<EventListInfo*>& list = s_days[m][d];
             uint32_t count = 0;
             list.m_count = 0;
 
@@ -1150,7 +1150,7 @@ void CGCalendar::SetFilter(CVar* var, int32_t value) {
                 list.SetCount(count + numEvents);
 
                 for (uint32_t k = 0; k < numEvents; k++) {
-                    CalendarDayEvent* event = entry->m_events.m_data[k];
+                    EventListInfo* event = entry->m_events.m_data[k];
 
                     if (!FriendList::s_friendList->IsIgnored(event->m_creatorGUID, false)) {
                         list.m_data[count++] = event;
@@ -1162,7 +1162,7 @@ void CGCalendar::SetFilter(CVar* var, int32_t value) {
         }
 
         for (uint32_t d = 0; d < MAX_DAYS_PER_MONTH; d++) {
-            qsort(s_days[m][d].m_data, s_days[m][d].Count(), sizeof(CalendarDayEvent*), QSortEvents);
+            qsort(s_days[m][d].m_data, s_days[m][d].Count(), sizeof(EventListInfo*), QSortEvents);
         }
 
         month = (month + 1) % 12;
@@ -1272,7 +1272,7 @@ void CGCalendar::InitHolidays() {
 
 // VERIFY: 0650d640 manual
 // OFFSET: 0x005C2030
-void CGCalendar::InsertEvent(CalendarDayEvent* eventInfo, int32_t table) {
+void CGCalendar::InsertEvent(EventListInfo* eventInfo, int32_t table) {
     STORM_ASSERT(eventInfo);
 
     uint32_t originalEnd = eventInfo->m_endTime;
@@ -1318,11 +1318,11 @@ void CGCalendar::InsertEvent(CalendarDayEvent* eventInfo, int32_t table) {
         }
 
         if (!first) {
-            void* mem = SMemAlloc(sizeof(CalendarDayEvent), __FILE__, __LINE__, 0);
+            void* mem = SMemAlloc(sizeof(EventListInfo), __FILE__, __LINE__, 0);
 
             if (mem) {
-                memcpy(mem, eventInfo, sizeof(CalendarDayEvent));
-                eventInfo = static_cast<CalendarDayEvent*>(mem);
+                memcpy(mem, eventInfo, sizeof(EventListInfo));
+                eventInfo = static_cast<EventListInfo*>(mem);
             } else {
                 eventInfo = nullptr;
             }
@@ -1332,7 +1332,7 @@ void CGCalendar::InsertEvent(CalendarDayEvent* eventInfo, int32_t table) {
         eventInfo->m_sequenceLength = numDays;
         sequence++;
 
-        CalendarDayEvent** slot = entry->m_events.New();
+        EventListInfo** slot = entry->m_events.New();
 
         if (slot) {
             *slot = eventInfo;
@@ -1444,8 +1444,8 @@ void CGCalendar::CalculateEvents(bool signal) {
                 WowTime::WowEncodeTime(startTime, &start);
                 WowTime::WowEncodeTime(endTime, &end);
 
-                void* mem = SMemAlloc(sizeof(CalendarDayEvent), __FILE__, __LINE__, 0);
-                CalendarDayEvent* event = mem ? new (mem) CalendarDayEvent() : nullptr;
+                void* mem = SMemAlloc(sizeof(EventListInfo), __FILE__, __LINE__, 0);
+                EventListInfo* event = mem ? new (mem) EventListInfo() : nullptr;
                 event->m_eventID = node->m_holiday->m_id;
                 event->m_title[0] = '\0';
                 event->m_startTime = startTime;
@@ -1460,8 +1460,8 @@ void CGCalendar::CalculateEvents(bool signal) {
                 }
             }
         } else {
-            void* mem = SMemAlloc(sizeof(CalendarDayEvent), __FILE__, __LINE__, 0);
-            CalendarDayEvent* event = mem ? new (mem) CalendarDayEvent() : nullptr;
+            void* mem = SMemAlloc(sizeof(EventListInfo), __FILE__, __LINE__, 0);
+            EventListInfo* event = mem ? new (mem) EventListInfo() : nullptr;
             event->m_eventID = node->m_holiday->m_id;
             event->m_title[0] = '\0';
             event->m_startTime = node->m_startTime;
@@ -1483,8 +1483,8 @@ void CGCalendar::CalculateEvents(bool signal) {
 
         while (reset < rangeEnd && reset.m_year < 31) {
             if (reset > rangeStart) {
-                void* mem = SMemAlloc(sizeof(CalendarDayEvent), __FILE__, __LINE__, 0);
-                CalendarDayEvent* event = mem ? new (mem) CalendarDayEvent() : nullptr;
+                void* mem = SMemAlloc(sizeof(EventListInfo), __FILE__, __LINE__, 0);
+                EventListInfo* event = mem ? new (mem) EventListInfo() : nullptr;
                 event->m_holidayID = node->m_mapID;
                 event->m_title[0] = '\0';
                 event->m_type = CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_RAID_RESET;
@@ -1560,7 +1560,7 @@ int32_t CGCalendar::GetFirstPendingInviteIndex(uint32_t offset, uint32_t day) {
         return -1;
     }
 
-    TSGrowableArray<CalendarDayEvent*>& list = s_days[offset + 1][day];
+    TSGrowableArray<EventListInfo*>& list = s_days[offset + 1][day];
 
     for (uint32_t i = 0; i < list.Count(); i++) {
         if (list.m_data[i] && (list.m_data[i]->m_flags & CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_PENDING_INVITE)) {
@@ -1574,7 +1574,7 @@ int32_t CGCalendar::GetFirstPendingInviteIndex(uint32_t offset, uint32_t day) {
 // VERIFY: b580c245 auto
 // OFFSET: 0x005B7910
 static void __stdcall FireEventAlarm(CGameTime* time, void* param) {
-    CalendarDayEvent* event = static_cast<CalendarDayEvent*>(param);
+    EventListInfo* event = static_cast<EventListInfo*>(param);
     WowTime alarm;
     WowTime::WowDecodeTime(event->m_alarmTime, &alarm);
     alarm.m_tzHours = 0;
@@ -1590,7 +1590,7 @@ static void __stdcall FireEventAlarm(CGameTime* time, void* param) {
 
 // VERIFY: fecc7261 auto
 // OFFSET: 0x005B79B0
-void CalendarDayEvent::ScheduleAlarm() {
+void EventListInfo::ScheduleAlarm() {
     WowTime alarm;
     WowTime::WowDecodeTime(this->m_startTime, &alarm);
     alarm.m_tzHours = 0;
@@ -1601,7 +1601,7 @@ void CalendarDayEvent::ScheduleAlarm() {
 
 // VERIFY: 4db791b6 manual
 // OFFSET: 0x005B8D10
-CalendarDayEvent::~CalendarDayEvent() {
+EventListInfo::~EventListInfo() {
     if (this->m_alarmCallback) {
         CGameTime::GameTimeUnregisterCallback(this->m_alarmCallback);
         this->m_alarmCallback = nullptr;
@@ -1751,7 +1751,7 @@ uint32_t CGCalendar::GetDateKey(uint32_t time) {
 
 // VERIFY: 9cf4e561 auto
 // OFFSET: 0x005B9260
-CalendarDayEvent* CGCalendar::GetDayEvent(uint32_t offset, uint32_t day, uint32_t index) {
+EventListInfo* CGCalendar::GetDayEvent(uint32_t offset, uint32_t day, uint32_t index) {
     if (CGCalendar::GetDayEvent(offset, day) && index < s_days[offset + 1][day].Count()) {
         return s_days[offset + 1][day].m_data[index];
     }
@@ -1766,7 +1766,7 @@ void CGCalendar::GetEvent(uint32_t offset, uint32_t day, uint32_t index) {
         return;
     }
 
-    CalendarDayEvent* event = CGCalendar::GetDayEvent(offset, day, index);
+    EventListInfo* event = CGCalendar::GetDayEvent(offset, day, index);
 
     if (event && (event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_SORT_PRIORITY_MASK)) {
         CDataStore msg;
@@ -1952,7 +1952,7 @@ void CGCalendar::SelectContextEvent(uint32_t offset, uint32_t day, uint32_t inde
         return;
     }
 
-    CalendarDayEvent* event = s_days[offset + 1][day].m_data[index];
+    EventListInfo* event = s_days[offset + 1][day].m_data[index];
 
     if (!event) {
         return;
@@ -1968,7 +1968,7 @@ void CGCalendar::SelectContextEvent(uint32_t offset, uint32_t day, uint32_t inde
 
 // VERIFY: 11d7b720 manual
 // OFFSET: 0x005B9860
-void CGCalendar::ContextMenuInviteRSVP(CalendarDayEvent* event, uint32_t status) {
+void CGCalendar::ContextMenuInviteRSVP(EventListInfo* event, uint32_t status) {
     if (!event || CGCalendar::m_actionPending) {
         return;
     }
@@ -2289,7 +2289,7 @@ void CGCalendar::EventSignUp() {
 
 // VERIFY: be3b8c9d manual
 // OFFSET: 0x005BC4D0
-void CGCalendar::ContextMenuInviteRemove(CalendarDayEvent* event) {
+void CGCalendar::ContextMenuInviteRemove(EventListInfo* event) {
     if (!event || CGCalendar::m_actionPending) {
         return;
     }
@@ -2316,7 +2316,7 @@ void CGCalendar::ContextMenuInviteRemove(CalendarDayEvent* event) {
 
 // VERIFY: 3bea9afb manual
 // OFFSET: 0x005BC5E0
-void CGCalendar::ContextMenuEventSignUp(CalendarDayEvent* event, uint8_t tentative) {
+void CGCalendar::ContextMenuEventSignUp(EventListInfo* event, uint8_t tentative) {
     if (!event || CGCalendar::m_actionPending || ((event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_EVENT) && event->m_inviteStatus != CALENDAR_STATUS::CALENDAR_STATUS_NOT_SIGNEDUP)) {
         return;
     }
@@ -2337,7 +2337,7 @@ void CGCalendar::ContextMenuEventSignUp(CalendarDayEvent* event, uint8_t tentati
 
 // VERIFY: 4ead8e12 manual
 // OFFSET: 0x005BC6D0
-void CGCalendar::ContextMenuEventRemove(CalendarDayEvent* event) {
+void CGCalendar::ContextMenuEventRemove(EventListInfo* event) {
     if (!event || CGCalendar::m_actionPending) {
         return;
     }
@@ -2359,7 +2359,7 @@ void CGCalendar::ContextMenuEventRemove(CalendarDayEvent* event) {
 
 // VERIFY: aab52edd auto
 // OFFSET: 0x005BC7C0
-void CGCalendar::ContextMenuEventCopy(CalendarDayEvent* event) {
+void CGCalendar::ContextMenuEventCopy(EventListInfo* event) {
     if (!event) {
         return;
     }
@@ -2425,7 +2425,7 @@ void CGCalendar::ContextMenuEventPaste(int32_t offset, uint32_t day) {
 
 // VERIFY: 38ca5713 manual
 // OFFSET: 0x005BC9D0
-bool CGCalendar::CanComplainAboutEvent(CalendarDayEvent* event) {
+bool CGCalendar::CanComplainAboutEvent(EventListInfo* event) {
     if (!event) {
         return false;
     }
@@ -2437,7 +2437,7 @@ bool CGCalendar::CanComplainAboutEvent(CalendarDayEvent* event) {
 
 // VERIFY: 9cab6517 manual
 // OFFSET: 0x005BCA50
-void CGCalendar::Complain(CalendarDayEvent* event) {
+void CGCalendar::Complain(EventListInfo* event) {
     if (CGCalendar::m_actionPending || !CGCalendar::CanComplainAboutEvent(event)) {
         return;
     }
@@ -2511,7 +2511,7 @@ void CGCalendar::InvalidatePlayer(WOWGUID guid) {
 
 // VERIFY: eded04a1 manual
 // OFFSET: 0x005BE590
-void CGCalendar::AddPendingInvite(CalendarDayEvent* event) {
+void CGCalendar::AddPendingInvite(EventListInfo* event) {
     PENDINGINVITENODE* invite = s_pendingInvites.NewNode(TSLIST_LINK_BEFORE, 0, 0);
 
     if (!invite) {
@@ -2560,7 +2560,7 @@ bool CalendarEventTables::Delete(int32_t table, uint32_t date, uint64_t eventID)
 
 // VERIFY: 7034ef82 manual
 // OFFSET: 0x005BEA50
-CalendarDayEvent* CalendarEventTables::GetEvent(int32_t table, uint32_t date, uint64_t eventID) {
+EventListInfo* CalendarEventTables::GetEvent(int32_t table, uint32_t date, uint64_t eventID) {
     CALENDAREVENTHASH* entry = this->m_tables[table].Ptr(date, HASHKEY_NONE());
 
     if (!entry) {
@@ -2622,7 +2622,7 @@ void CGCalendar::ProcessGetEvent(CDataStore* msg) {
 
         if (invite) {
             invite->m_eventID = eventID;
-            CalendarDayEvent* event = s_eventTables.GetEvent((CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0, EncodeDate(CGCalendar::m_curEvent->m_date.m_month, CGCalendar::m_curEvent->m_date.m_monthDay, CGCalendar::m_curEvent->m_date.m_year), eventID);
+            EventListInfo* event = s_eventTables.GetEvent((CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0, EncodeDate(CGCalendar::m_curEvent->m_date.m_month, CGCalendar::m_curEvent->m_date.m_monthDay, CGCalendar::m_curEvent->m_date.m_year), eventID);
 
             if (event) {
                 event->m_flags |= CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_PENDING_INVITE;
@@ -2687,7 +2687,7 @@ void CGCalendar::ProcessInvite(CDataStore* msg, uint8_t* clearPending) {
 
     if (inviteType == 1) {
         if (CGCalendar::m_curEvent && eventID == CGCalendar::m_curEvent->m_eventID) {
-            CalendarDayEvent* event = s_eventTables.GetEvent((CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0, EncodeDate(CGCalendar::m_curEvent->m_date.m_month, CGCalendar::m_curEvent->m_date.m_monthDay, CGCalendar::m_curEvent->m_date.m_year), eventID);
+            EventListInfo* event = s_eventTables.GetEvent((CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0, EncodeDate(CGCalendar::m_curEvent->m_date.m_month, CGCalendar::m_curEvent->m_date.m_monthDay, CGCalendar::m_curEvent->m_date.m_year), eventID);
 
             if (event) {
                 event->m_inviteID = inviteID;
@@ -2731,7 +2731,7 @@ void CGCalendar::ProcessInviteRemoved(CDataStore* msg, uint8_t* clearPending) {
 
     if (flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_EVENT) {
         if (CGCalendar::m_curEvent && eventID == CGCalendar::m_curEvent->m_eventID) {
-            CalendarDayEvent* event = s_eventTables.GetEvent((CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0, EncodeDate(CGCalendar::m_curEvent->m_date.m_month, CGCalendar::m_curEvent->m_date.m_monthDay, CGCalendar::m_curEvent->m_date.m_year), eventID);
+            EventListInfo* event = s_eventTables.GetEvent((CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0, EncodeDate(CGCalendar::m_curEvent->m_date.m_month, CGCalendar::m_curEvent->m_date.m_monthDay, CGCalendar::m_curEvent->m_date.m_year), eventID);
 
             if (event) {
                 event->m_inviteID = 0;
@@ -2787,7 +2787,7 @@ void CGCalendar::ProcessInviteStatus(CDataStore* msg, uint8_t* clearPending) {
         *clearPending = 0;
     }
 
-    CalendarDayEvent* event = s_eventTables.GetEvent((flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0, CGCalendar::GetDateKey(date), eventID);
+    EventListInfo* event = s_eventTables.GetEvent((flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0, CGCalendar::GetDateKey(date), eventID);
 
     if (!event) {
         return;
@@ -2832,7 +2832,7 @@ void CGCalendar::ProcessInviteStatusAlert(CDataStore* msg) {
     uint8_t status;
     msg->Get(status);
 
-    CalendarDayEvent* event = s_eventTables.GetEvent((flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0, CGCalendar::GetDateKey(date), eventID);
+    EventListInfo* event = s_eventTables.GetEvent((flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0, CGCalendar::GetDateKey(date), eventID);
 
     if (!event) {
         if (!CGCalendar::m_calendarReceived) {
@@ -2865,7 +2865,7 @@ void CGCalendar::ProcessInviteStatusAlert(CDataStore* msg) {
 // VERIFY: 10b40153 manual
 // OFFSET: 0x005BF6F0
 void CGCalendar::SetInviteFlag(uint64_t eventID, uint32_t flag, bool set) {
-    CalendarDayEvent* event = nullptr;
+    EventListInfo* event = nullptr;
 
     if (CGCalendar::m_curEvent && eventID == CGCalendar::m_curEvent->m_eventID) {
         uint32_t flags = CGCalendar::m_curEvent->m_flags;
@@ -2921,11 +2921,11 @@ void CGCalendar::ProcessLockoutRemoved(CDataStore* msg) {
                 continue;
             }
 
-            CalendarDayEvent** keep = static_cast<CalendarDayEvent**>(alloca(count * sizeof(CalendarDayEvent*)));
+            EventListInfo** keep = static_cast<EventListInfo**>(alloca(count * sizeof(EventListInfo*)));
             uint32_t kept = 0;
 
             for (uint32_t i = 0; i < count; i++) {
-                CalendarDayEvent* event = entry->m_events.m_data[i];
+                EventListInfo* event = entry->m_events.m_data[i];
 
                 if (event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_RAID_LOCKOUT) {
                     delete event;
@@ -2961,11 +2961,11 @@ void CGCalendar::ProcessLockoutRemoved(CDataStore* msg) {
             uint32_t count = entry->m_events.Count();
 
             if (count) {
-                CalendarDayEvent** keep = static_cast<CalendarDayEvent**>(alloca(count * sizeof(CalendarDayEvent*)));
+                EventListInfo** keep = static_cast<EventListInfo**>(alloca(count * sizeof(EventListInfo*)));
                 uint32_t kept = 0;
 
                 for (uint32_t i = 0; i < count; i++) {
-                    CalendarDayEvent* event = entry->m_events.m_data[i];
+                    EventListInfo* event = entry->m_events.m_data[i];
 
                     if ((event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_RAID_LOCKOUT) && event->m_holidayID == static_cast<uint32_t>(mapID) && (difficulty == -1 || event->m_endTime == static_cast<uint32_t>(difficulty)) && (instanceID == ~0ull || event->m_eventID == instanceID)) {
                         delete event;
@@ -3002,7 +3002,7 @@ void CGCalendar::ProcessInviteRemovedAlert(CDataStore* msg) {
 
     bool remove = true;
     uint32_t key = CGCalendar::GetDateKey(date);
-    CalendarDayEvent* event = s_eventTables.GetEvent((flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0, key, eventID);
+    EventListInfo* event = s_eventTables.GetEvent((flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0, key, eventID);
 
     if (event && (event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_EVENT) && (event->m_flags & CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_GUILD_INVITE)) {
         event->m_inviteStatus = CALENDAR_STATUS::CALENDAR_STATUS_NOT_SIGNEDUP;
@@ -3166,8 +3166,8 @@ void CGCalendar::GuildChanged() {
 // VERIFY: cdc89b97 manual
 // OFFSET: 0x005C2350
 void CGCalendar::InsertLockoutEvent(int32_t mapID, int32_t difficulty, uint64_t instanceID, uint32_t time) {
-    void* mem = SMemAlloc(sizeof(CalendarDayEvent), __FILE__, __LINE__, 0);
-    CalendarDayEvent* event = mem ? new (mem) CalendarDayEvent() : nullptr;
+    void* mem = SMemAlloc(sizeof(EventListInfo), __FILE__, __LINE__, 0);
+    EventListInfo* event = mem ? new (mem) EventListInfo() : nullptr;
     event->m_holidayID = mapID;
     event->m_endTime = difficulty;
     event->m_eventID = instanceID;
@@ -3223,7 +3223,7 @@ void PH_SMSG_CALENDAR_SEND_CALENDAR(CDataStore* msg) {
     msg->Get(numEvents);
 
     for (uint32_t i = 0; i < numEvents; i++) {
-        CalendarDayEvent event;
+        EventListInfo event;
         msg->Get(event.m_eventID);
         msg->GetString(event.m_title, sizeof(event.m_title));
         msg->Get(reinterpret_cast<uint32_t&>(event.m_eventType));
@@ -3238,8 +3238,8 @@ void PH_SMSG_CALENDAR_SEND_CALENDAR(CDataStore* msg) {
         event.m_creatorGUID = WOWGUID();
 
         if (event.m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_ANNOUNCEMENT) {
-            void* mem = SMemAlloc(sizeof(CalendarDayEvent), __FILE__, __LINE__, 0);
-            CalendarDayEvent* copy = mem ? new (mem) CalendarDayEvent() : nullptr;
+            void* mem = SMemAlloc(sizeof(EventListInfo), __FILE__, __LINE__, 0);
+            EventListInfo* copy = mem ? new (mem) EventListInfo() : nullptr;
             static_cast<CalendarEventData&>(*copy) = event;
             WowTime alarm;
             WowTime::WowDecodeTime(copy->m_startTime, &alarm);
@@ -3298,8 +3298,8 @@ void PH_SMSG_CALENDAR_SEND_CALENDAR(CDataStore* msg) {
             event.m_inviteStatus = CALENDAR_STATUS::CALENDAR_STATUS_NOT_SIGNEDUP;
         }
 
-        void* mem = SMemAlloc(sizeof(CalendarDayEvent), __FILE__, __LINE__, 0);
-        CalendarDayEvent* copy = mem ? new (mem) CalendarDayEvent() : nullptr;
+        void* mem = SMemAlloc(sizeof(EventListInfo), __FILE__, __LINE__, 0);
+        EventListInfo* copy = mem ? new (mem) EventListInfo() : nullptr;
         static_cast<CalendarEventData&>(*copy) = event;
         WowTime alarm;
         WowTime::WowDecodeTime(copy->m_startTime, &alarm);
@@ -3511,11 +3511,11 @@ void CGCalendar::ProcessLockoutUpdated(CDataStore* msg) {
         uint32_t count = entry->m_events.Count();
 
         if (count) {
-            CalendarDayEvent** keep = static_cast<CalendarDayEvent**>(alloca(count * sizeof(CalendarDayEvent*)));
+            EventListInfo** keep = static_cast<EventListInfo**>(alloca(count * sizeof(EventListInfo*)));
             uint32_t kept = 0;
 
             for (uint32_t i = 0; i < count; i++) {
-                CalendarDayEvent* event = entry->m_events.m_data[i];
+                EventListInfo* event = entry->m_events.m_data[i];
 
                 if ((event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_RAID_LOCKOUT) && event->m_holidayID == static_cast<uint32_t>(mapID) && event->m_endTime == static_cast<uint32_t>(difficulty) && EncodeDate(newDate.m_month, newDate.m_monthDay, newDate.m_year) != hash) {
                     WowTime::WowEncodeTime(time, &newDate);
@@ -3548,8 +3548,8 @@ void CGCalendar::ProcessInviteAlert(CDataStore* msg) {
         return;
     }
 
-    void* mem = SMemAlloc(sizeof(CalendarDayEvent), __FILE__, __LINE__, 0);
-    CalendarDayEvent* event = mem ? new (mem) CalendarDayEvent() : nullptr;
+    void* mem = SMemAlloc(sizeof(EventListInfo), __FILE__, __LINE__, 0);
+    EventListInfo* event = mem ? new (mem) EventListInfo() : nullptr;
     event->m_flags = CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_NONE;
     msg->Get(event->m_eventID);
     msg->GetString(event->m_title, sizeof(event->m_title));
@@ -3636,14 +3636,14 @@ void CGCalendar::ProcessEventUpdatedAlert(CDataStore* msg, uint8_t* clearPending
 
     int32_t table = (flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0;
     uint32_t key = CGCalendar::GetDateKey(oldDate);
-    CalendarDayEvent* event = s_eventTables.GetEvent(table, key, eventID);
+    EventListInfo* event = s_eventTables.GetEvent(table, key, eventID);
 
     if (event) {
         bool locked = (event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_INVITES_LOCKED) != 0;
 
         if (oldDate != newDate) {
-            void* mem = SMemAlloc(sizeof(CalendarDayEvent), __FILE__, __LINE__, 0);
-            CalendarDayEvent* moved = mem ? new (mem) CalendarDayEvent() : nullptr;
+            void* mem = SMemAlloc(sizeof(EventListInfo), __FILE__, __LINE__, 0);
+            EventListInfo* moved = mem ? new (mem) EventListInfo() : nullptr;
             moved->m_eventID = eventID;
             moved->m_startTime = newDate;
             moved->m_endTime = 0;
@@ -4033,7 +4033,7 @@ static const char* GetInviteRoleLabel(uint32_t flags) {
 
 // VERIFY: 38d50b7e auto
 // OFFSET: 0x005B80B0
-static bool IsSignUpInvite(const CalendarDayEvent* event) {
+static bool IsSignUpInvite(const EventListInfo* event) {
     return (event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_EVENT) && (event->m_flags & CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_GUILD_INVITE);
 }
 
@@ -4347,7 +4347,7 @@ static int32_t Script_CalendarGetDayEventSequenceInfo(lua_State* L) {
     uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
     uint32_t day = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 3)) - 1;
-    CalendarDayEvent* event = CGCalendar::GetDayEvent(offset, day, index);
+    EventListInfo* event = CGCalendar::GetDayEvent(offset, day, index);
 
     if (event) {
         lua_pushnumber(L, event->m_sequenceIndex);
@@ -4388,7 +4388,7 @@ static int32_t Script_CalendarGetRaidInfo(lua_State* L) {
     uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
     uint32_t day = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 3)) - 1;
-    CalendarDayEvent* event = CGCalendar::GetDayEvent(offset, day, index);
+    EventListInfo* event = CGCalendar::GetDayEvent(offset, day, index);
 
     if (!event) {
         lua_pushnil(L);
@@ -4543,7 +4543,7 @@ static int32_t Script_CalendarContextInviteIsPending(lua_State* L) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
         uint32_t day = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
         uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 3)) - 1;
-        CalendarDayEvent* event = CGCalendar::GetDayEvent(offset, day, index);
+        EventListInfo* event = CGCalendar::GetDayEvent(offset, day, index);
 
         if (event && (event->m_flags & CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_PENDING_INVITE)) {
             pending = 1;
@@ -4563,7 +4563,7 @@ static int32_t Script_CalendarContextInviteModeratorStatus(lua_State* L) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
         uint32_t day = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
         uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 3)) - 1;
-        CalendarDayEvent* event = CGCalendar::GetDayEvent(offset, day, index);
+        EventListInfo* event = CGCalendar::GetDayEvent(offset, day, index);
 
         if (event) {
             if (event->m_flags & CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_CREATOR) {
@@ -4587,7 +4587,7 @@ static int32_t Script_CalendarContextInviteModeratorStatus(lua_State* L) {
 // VERIFY: 96a9b84e manual
 // OFFSET: 0x005BA910
 static int32_t Script_CalendarContextInviteStatus(lua_State* L) {
-    CalendarDayEvent* event;
+    EventListInfo* event;
 
     if (lua_isnumber(L, 1) && lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
@@ -4615,7 +4615,7 @@ static int32_t Script_CalendarContextInviteStatus(lua_State* L) {
 // VERIFY: 0d48cc71 manual
 // OFFSET: 0x005BAA20
 static int32_t Script_CalendarContextInviteType(lua_State* L) {
-    CalendarDayEvent* event;
+    EventListInfo* event;
 
     if (lua_isnumber(L, 1) && lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
@@ -4648,7 +4648,7 @@ static int32_t Script_CalendarContextInviteType(lua_State* L) {
 // VERIFY: 68a1b131 manual
 // OFFSET: 0x005BAB50
 static int32_t Script_CalendarContextInviteAvailable(lua_State* L) {
-    CalendarDayEvent* event;
+    EventListInfo* event;
 
     if (lua_isnumber(L, 1) && lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
@@ -4686,7 +4686,7 @@ static int32_t Script_CalendarContextInviteAvailable(lua_State* L) {
 // VERIFY: 93c40940 manual
 // OFFSET: 0x005BAD00
 static int32_t Script_CalendarContextInviteDecline(lua_State* L) {
-    CalendarDayEvent* event;
+    EventListInfo* event;
 
     if (lua_isnumber(L, 1) && lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
@@ -4724,7 +4724,7 @@ static int32_t Script_CalendarContextInviteDecline(lua_State* L) {
 // VERIFY: 519921f4 manual
 // OFFSET: 0x005BAEB0
 static int32_t Script_CalendarContextEventCanEdit(lua_State* L) {
-    CalendarDayEvent* event;
+    EventListInfo* event;
 
     if (lua_isnumber(L, 1) && lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
@@ -4752,7 +4752,7 @@ static int32_t Script_CalendarContextEventCanEdit(lua_State* L) {
 // VERIFY: 7a11a5c5 manual
 // OFFSET: 0x005BAFC0
 static int32_t Script_CalendarContextEventGetCalendarType(lua_State* L) {
-    CalendarDayEvent* event;
+    EventListInfo* event;
 
     if (lua_isnumber(L, 1) && lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
@@ -5185,7 +5185,7 @@ static int32_t Script_CalendarEventInvite(lua_State* L) {
 // VERIFY: 758a8bea manual
 // OFFSET: 0x005BCF30
 static int32_t Script_CalendarContextInviteTentative(lua_State* L) {
-    CalendarDayEvent* event;
+    EventListInfo* event;
 
     if (lua_isnumber(L, 1) && lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
@@ -5217,7 +5217,7 @@ static int32_t Script_CalendarContextInviteTentative(lua_State* L) {
 // VERIFY: ff942296 manual
 // OFFSET: 0x005BD040
 static int32_t Script_CalendarContextInviteRemove(lua_State* L) {
-    CalendarDayEvent* event;
+    EventListInfo* event;
 
     if (lua_isnumber(L, 1) && lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
@@ -5247,7 +5247,7 @@ static int32_t Script_CalendarContextInviteRemove(lua_State* L) {
 // VERIFY: 40eb314d manual
 // OFFSET: 0x005BD130
 static int32_t Script_CalendarContextEventSignUp(lua_State* L) {
-    CalendarDayEvent* event;
+    EventListInfo* event;
 
     if (lua_isnumber(L, 1) && lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
@@ -5277,7 +5277,7 @@ static int32_t Script_CalendarContextEventSignUp(lua_State* L) {
 // VERIFY: 117fedbb manual
 // OFFSET: 0x005BD220
 static int32_t Script_CalendarContextEventRemove(lua_State* L) {
-    CalendarDayEvent* event;
+    EventListInfo* event;
 
     if (lua_isnumber(L, 1) && lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
@@ -5311,7 +5311,7 @@ static int32_t Script_CalendarContextEventRemove(lua_State* L) {
 // VERIFY: 5ba74e47 manual
 // OFFSET: 0x005BD340
 static int32_t Script_CalendarContextEventCopy(lua_State* L) {
-    CalendarDayEvent* event;
+    EventListInfo* event;
 
     if (lua_isnumber(L, 1) && lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
@@ -5359,7 +5359,7 @@ static int32_t Script_CalendarContextEventPaste(lua_State* L) {
 // VERIFY: 4eace431 manual
 // OFFSET: 0x005BD4F0
 static int32_t Script_CalendarContextEventCanComplain(lua_State* L) {
-    CalendarDayEvent* event;
+    EventListInfo* event;
 
     if (lua_isnumber(L, 1) && lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
@@ -5387,7 +5387,7 @@ static int32_t Script_CalendarContextEventCanComplain(lua_State* L) {
 // VERIFY: 084e34b8 manual
 // OFFSET: 0x005BD600
 static int32_t Script_CalendarContextEventComplain(lua_State* L) {
-    CalendarDayEvent* event;
+    EventListInfo* event;
 
     if (lua_isnumber(L, 1) && lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
         uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
@@ -5559,7 +5559,7 @@ static int32_t Script_CalendarEventHasPendingInvite(lua_State* L) {
 
 // VERIFY: a3de76cf manual
 // OFFSET: 0x005C0FB0
-static void PushDayEventTexture(lua_State* L, CalendarDayEvent* event) {
+static void PushDayEventTexture(lua_State* L, EventListInfo* event) {
     const char* texture = "";
 
     if (event) {
@@ -5600,7 +5600,7 @@ static int32_t Script_CalendarGetDayEvent(lua_State* L) {
     uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
     uint32_t day = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 3)) - 1;
-    CalendarDayEvent* event = CGCalendar::GetDayEvent(offset, day, index);
+    EventListInfo* event = CGCalendar::GetDayEvent(offset, day, index);
 
     if (!event) {
         lua_pushnil(L);
@@ -5678,7 +5678,7 @@ static int32_t Script_CalendarGetHolidayInfo(lua_State* L) {
     uint32_t offset = static_cast<int32_t>(lua_tonumber(L, 1));
     uint32_t day = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 3)) - 1;
-    CalendarDayEvent* event = CGCalendar::GetDayEvent(offset, day, index);
+    EventListInfo* event = CGCalendar::GetDayEvent(offset, day, index);
     const char* name;
     const char* description;
 

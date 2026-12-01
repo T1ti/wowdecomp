@@ -38,7 +38,8 @@ enum CALENDAR_INVITE_TYPE : uint8_t {
     CALENDAR_INVITE_TYPE_GUILD = 1, // Guild event entry: CALENDAR_DAY_FLAG_GUILD_INVITE, cannot be moderated.
 };
 
-struct EventInviteInfo {
+class EventInviteInfo {
+    public:
     /* 0000 */ uint64_t m_inviteID;
     /* 0008 */ WOWGUID m_guid;
     /* 0010 */ uint32_t m_responseTime;

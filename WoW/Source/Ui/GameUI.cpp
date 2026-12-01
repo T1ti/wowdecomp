@@ -1027,10 +1027,10 @@ WOWGUID CGGameUI::m_cursorItem;
 CGTooltip* CGGameUI::m_gameTooltip;
 
 // STATIC: 0x00BD0C0C
-static TAINTEVENT s_lastTaintEvent;
+static TaintEvent s_lastTaintEvent;
 
 // STATIC: 0x00BD0C40
-static TSHashTable<TAINTEVENT, HASHKEY_STR> s_taintEvents;
+static TSHashTable<TaintEvent, HASHKEY_STR> s_taintEvents;
 
 // STATIC: 0x00BD0778
 CSimpleFrame* CGGameUI::m_UISimpleParent;
@@ -7361,7 +7361,7 @@ static void GetTaintContext(TaintStackFrame* frame, char* buffer, uint32_t size)
 
 // VERIFY: b1647a49 manual
 // OFFSET: 0x00518920
-static void PrintTaintEvent(TAINTEVENT* event) {
+static void PrintTaintEvent(TaintEvent* event) {
     char context[1024];
     char text[4096];
 
@@ -7416,7 +7416,7 @@ void TaintEventCallback(lua_State* L, int32_t event, const char* name, const cha
     }
 
     if (g_taintLogCVar->m_intValue == 1 && (event == LUA_TAINTEVENT_ACTION_BLOCKED || event == LUA_TAINTEVENT_ACTION_BLOCKED_COMBAT) && s_lastTaintEvent.m_type == LUA_TAINTEVENT_EXECUTION_TAINTED && s_lastTaintEvent.m_taint == taint) {
-        TAINTEVENT* global = s_taintEvents.Ptr(s_lastTaintEvent.m_name);
+        TaintEvent* global = s_taintEvents.Ptr(s_lastTaintEvent.m_name);
 
         if (global) {
             PrintTaintEvent(global);
@@ -7425,7 +7425,7 @@ void TaintEventCallback(lua_State* L, int32_t event, const char* name, const cha
         PrintTaintEvent(&s_lastTaintEvent);
     }
 
-    TAINTEVENT* record;
+    TaintEvent* record;
 
     if (event == LUA_TAINTEVENT_GLOBAL_TAINTED) {
         record = s_taintEvents.Ptr(name);

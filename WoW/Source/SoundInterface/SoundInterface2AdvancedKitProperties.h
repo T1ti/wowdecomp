@@ -9,7 +9,7 @@
 #include "Engine/Source/Tempest/CRange.h"
 #include "WoW/Source/SoundInterface/Types.h"
 
-class SE2SoundKitObject;
+class SI2SoundHandle;
 class SI2AdvancedSound;
 class SoundEntriesAdvancedRec;
 
@@ -27,7 +27,7 @@ class SI2AdvancedSound {
     /* 0008 */ int32_t unused_0008;
     /* 000C */ int32_t m_stopped;
     /* 0010 */ int32_t m_finished;
-    /* 0014 */ SE2SoundKitObject* m_pSoundHandle;
+    /* 0014 */ SI2SoundHandle* m_pSoundHandle;
     /* 0018 */ int32_t m_externalObject;
     /* 001C */ SoundEntriesAdvancedRec* m_rec;
     /* 0020 */ int32_t m_soundKitId;

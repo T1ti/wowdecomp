@@ -10,7 +10,7 @@ enum SE2_FILE_SELECT_MODE : int32_t;
 
 class SoundEntriesAdvancedRec;
 
-class VSOUNDKITDEF {
+class SOUNDKITDEF {
     public:
     /* 0000 */ const char* m_name;
     /* 0004 */ char* m_files[10];
@@ -30,8 +30,8 @@ class VSOUNDKITDEF {
     /* 00A8 */ int32_t m_advancedId;
     /* 00AC */ SoundEntriesAdvancedRec* m_advanced;
 
-    VSOUNDKITDEF();
-    ~VSOUNDKITDEF();
+    SOUNDKITDEF();
+    ~SOUNDKITDEF();
     void ResetWeights();
     const char* SelectFile(SE2_FILE_SELECT_MODE mode, int32_t* index, int32_t fileIndex, int32_t priority);
 };

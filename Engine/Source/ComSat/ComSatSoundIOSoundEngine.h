@@ -73,7 +73,7 @@ class CaptureChannel : public SECaptureCallbacks {
 class OutputChannel : public SEStreamCallbacks {
     public:
     /* 0004 */ Allocator* m_allocator;
-    /* 0008 */ SE2SoundKitObject m_object;
+    /* 0008 */ SI2SoundHandle m_object;
     /* 001C */ RingBuffer<float> m_buffer;
 
     virtual ~OutputChannel();

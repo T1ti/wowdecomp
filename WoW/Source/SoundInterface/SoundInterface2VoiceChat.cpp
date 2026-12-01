@@ -29,7 +29,7 @@ static uint8_t* s_loopbackWrite;
 static uint32_t s_loopbackSize;
 
 // STATIC: 0x00DCEAB4
-static SE2SoundKitObject s_loopbackSound;
+static SI2SoundHandle s_loopbackSound;
 
 // VERIFY: 5c71868e auto
 // OFFSET: 0x00986390
@@ -153,7 +153,7 @@ int32_t SI2::VoiceChat_GetCurrentMicrophoneSignalLevel() {
 
 // VERIFY: 124ffd5f auto
 // OFFSET: 0x00986680
-SI2_RESULT SI2::VoiceChat_CreateChatSound(SE2SoundKitObject* object, SEStreamCallbacks* callbacks, int32_t chatSystem) {
+SI2_RESULT SI2::VoiceChat_CreateChatSound(SI2SoundHandle* object, SEStreamCallbacks* callbacks, int32_t chatSystem) {
     if (!SE2::IsChatSoundInitialized()) {
         return SI2_ERR_SOUND_DISABLED;
     }
@@ -164,7 +164,7 @@ SI2_RESULT SI2::VoiceChat_CreateChatSound(SE2SoundKitObject* object, SEStreamCal
 
 // VERIFY: 73c312f2 auto
 // OFFSET: 0x009866B0
-SI2_RESULT SI2::VoiceChat_Play(SE2SoundKitObject* object) {
+SI2_RESULT SI2::VoiceChat_Play(SI2SoundHandle* object) {
     if (!SE2::IsChatSoundInitialized()) {
         return SI2_ERR_SOUND_DISABLED;
     }

@@ -142,7 +142,7 @@ class CGGameObject_C_TypeAnimated : public CGGameObject_C_TypeBase {
     /* 0010 */ int32_t m_animState;
     /* 0014 */ int32_t m_pendingAnimState;
     /* 0018 */ int32_t m_nextAnimTime;
-    /* 001C */ SE2SoundKitObject m_sound;
+    /* 001C */ SI2SoundHandle m_sound;
 
     public:
     virtual ~CGGameObject_C_TypeAnimated();
@@ -274,7 +274,7 @@ class CGGameObject_C_Type_DestructibleBuilding : public CGGameObject_C_Type_Worl
     /* 0068 */ CMapEntity* m_baseCollision;
     /* 006C */ float m_sinkDepth;
     /* 0070 */ float m_previousSinkDepth;
-    /* 0074 */ SE2SoundKitObject m_sound;
+    /* 0074 */ SI2SoundHandle m_sound;
     /* 0088 */ CDestructibleProxy m_proxy;
     /* 00A8 */ const DestructibleModelDataRec* m_modelData;
     /* 00AC */ uint8_t m_loadPending;
@@ -457,7 +457,7 @@ class CGGameObject_C : public CGObject_C, public CGGameObject {
 };
 
 void ApplyGameObjectArtKit(CM2Model* model, int32_t artKit);
-void GameObject_C_ProcessAnimEvent(uint32_t eventId, uint32_t displayId, uint32_t data, const C3Vector& position, SE2SoundKitObject* sound);
+void GameObject_C_ProcessAnimEvent(uint32_t eventId, uint32_t displayId, uint32_t data, const C3Vector& position, SI2SoundHandle* sound);
 int32_t Packet_SMSG_GAMEOBJECT_CUSTOM_ANIM(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
 int32_t Packet_SMSG_GAMEOBJECT_DESPAWN_ANIM(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
 int32_t Packet_SMSG_GAMEOBJECT_PAGETEXT(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);

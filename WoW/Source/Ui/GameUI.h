@@ -144,16 +144,16 @@ struct UIErrorInfo {
 struct SAVEDVARIABLE : public TSHashObject<SAVEDVARIABLE, HASHKEY_STR> {
 };
 
-class SE2SoundKitObject;
+class SI2SoundHandle;
 class CM2Model;
 class CinematicCameraRec;
 class CinematicSequencesRec;
 struct CinematicInfo {
     /* 0000 */ CinematicSequencesRec* m_sequence;
-    /* 0004 */ SE2SoundKitObject m_music;
+    /* 0004 */ SI2SoundHandle m_music;
     /* 0018 */ uint32_t m_cameraIndex;
     /* 001C */ CinematicCameraRec* m_camera;
-    /* 0020 */ SE2SoundKitObject m_cameraMusic;
+    /* 0020 */ SI2SoundHandle m_cameraMusic;
     /* 0034 */ uint32_t unused_0034;
 };
 
@@ -540,7 +540,7 @@ struct TaintStackFrame {
     /* 0064 */ const char* m_objectName;
 };
 
-struct TAINTEVENT : public TSHashObject<TAINTEVENT, HASHKEY_STR> {
+struct TaintEvent : public TSHashObject<TaintEvent, HASHKEY_STR> {
     /* 0018 */ int32_t m_type; // LUA_TAINTEVENT_*
     /* 001C */ const char* m_name;
     /* 0020 */ const char* m_taint;

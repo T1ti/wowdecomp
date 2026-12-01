@@ -26,7 +26,7 @@ struct SI2ZoneMusicTimer {
 };
 
 // STATIC: 0x00B4AC3C
-static SE2SoundKitObject s_scriptMusic;
+static SI2SoundHandle s_scriptMusic;
 
 // STATIC: 0x00B4AC50
 static SI2ZoneSoundPair s_zoneAmbience;

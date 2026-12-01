@@ -25,7 +25,7 @@ class SI2ZoneSound {
     friend class SI2ZoneSoundPair; // (inferred)
     /* 0000 */ int32_t m_soundKitId;
     /* 0004 */ SI2::ZONE_SOUND_TYPE m_type;
-    /* 0008 */ SE2SoundKitObject m_object;
+    /* 0008 */ SI2SoundHandle m_object;
 
     public:
     SI2ZoneSound();

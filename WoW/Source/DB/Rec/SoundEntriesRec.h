@@ -10,7 +10,7 @@ class SFileImpl;
 // Inferred name: files of a SoundEntries.dbc record.
 constexpr int32_t NUM_SOUND_ENTRY_FILES = 10;
 
-// SoundEntries.dbc flags tested by the client (copied into VSOUNDKITDEF).
+// SoundEntries.dbc flags tested by the client (copied into SOUNDKITDEF).
 enum SOUND_ENTRY_FLAGS : uint32_t {
     SOUND_ENTRY_FLAG_NONE          = 0x00000000,
     // Playback is limited by the active suppressor list; SE2_SUPPRESSOR_MODE can force it on or off.

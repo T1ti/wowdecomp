@@ -253,7 +253,7 @@ void SI2::StopAllSounds() {
 
 // VERIFY: 696f4de8 auto
 // OFFSET: 0x004C5B90
-int32_t SI2::Set3DPosition(SE2SoundKitObject* object, const C3Vector* position) {
+int32_t SI2::Set3DPosition(SI2SoundHandle* object, const C3Vector* position) {
     if (object->m_advancedId) {
         SI2::SetAdvancedSoundPosition(object->m_advancedId, position);
     }
@@ -264,21 +264,21 @@ int32_t SI2::Set3DPosition(SE2SoundKitObject* object, const C3Vector* position) 
 
 // VERIFY: 8ab4a07a auto
 // OFFSET: 0x004C5BC0
-int32_t SI2::SetVolume(SE2SoundKitObject* object, float volume) {
+int32_t SI2::SetVolume(SI2SoundHandle* object, float volume) {
     object->m_sound.SetVolume(volume);
     return 0;
 }
 
 // VERIFY: ff3bc1d9 auto
 // OFFSET: 0x004C5BE0
-bool SI2::IsPlaying(SE2SoundKitObject* object) {
+bool SI2::IsPlaying(SI2SoundHandle* object) {
     return object->m_sound.IsPlaying();
 }
 
 // VERIFY: 2a2ff92d auto
 // OFFSET: 0x004C5BF0
 uint32_t SI2::IsSoundKitLooping(int32_t soundKitId) {
-    VSOUNDKITDEF* def = SI2::GetSoundKitDef(soundKitId);
+    SOUNDKITDEF* def = SI2::GetSoundKitDef(soundKitId);
 
     if (!def) {
         return 0;
@@ -290,7 +290,7 @@ uint32_t SI2::IsSoundKitLooping(int32_t soundKitId) {
 // VERIFY: dd9e9845 manual
 // OFFSET: 0x004C5C10
 SI2_SOUND_USAGE SI2::GetSoundKitUsage(int32_t soundKitId) {
-    VSOUNDKITDEF* def = SI2::GetSoundKitDef(soundKitId);
+    SOUNDKITDEF* def = SI2::GetSoundKitDef(soundKitId);
 
     if (def && def->m_advanced) {
         return def->m_advanced->m_usage;
@@ -301,14 +301,14 @@ SI2_SOUND_USAGE SI2::GetSoundKitUsage(int32_t soundKitId) {
 
 // VERIFY: 9ff69350 manual
 // OFFSET: 0x004C5C40
-bool SI2::IsLooping(SE2SoundKitObject* object) {
+bool SI2::IsLooping(SI2SoundHandle* object) {
     return object->m_sound.IsLooping();
 }
 
 // VERIFY: 3dddcdd1 auto
 // OFFSET: 0x004C5C60
 int32_t SI2::GetNumSoundsInSoundKit(int32_t soundKitId) {
-    VSOUNDKITDEF* def = SI2::GetSoundKitDef(soundKitId);
+    SOUNDKITDEF* def = SI2::GetSoundKitDef(soundKitId);
 
     if (!def) {
         return 0;
@@ -319,7 +319,7 @@ int32_t SI2::GetNumSoundsInSoundKit(int32_t soundKitId) {
 
 // VERIFY: c2c19ed1 auto
 // OFFSET: 0x004C5C80
-SI2_RESULT SI2::AttachToObject(SE2SoundKitObject* object, WOWGUID guid) {
+SI2_RESULT SI2::AttachToObject(SI2SoundHandle* object, WOWGUID guid) {
     if (!object->m_sound.Is3D()) {
         return SI2_ERR_NOT_3D;
     }
@@ -511,7 +511,7 @@ void SI2::SoundFinished(SESound* sound, void* param) {
         SI2::MarkAdvancedSoundStopped(userData->m_advancedId);
     }
 
-    VSOUNDKITDEF* def = userData->m_def;
+    SOUNDKITDEF* def = userData->m_def;
 
     if (def && (def->m_flags & SOUND_ENTRY_FLAG_SUPPRESSIBLE)) {
         int32_t id = def->m_id;
@@ -534,7 +534,7 @@ SI2_RESULT SI2::ResetSoundKitVariants(const char* name) {
         return SI2_ERR_SOUND_KIT_NOT_FOUND;
     }
 
-    VSOUNDKITDEF* def = SI2::GetSoundKitDef(soundKitId);
+    SOUNDKITDEF* def = SI2::GetSoundKitDef(soundKitId);
 
     if (!def) {
         return SI2_ERR_INVALID_SOUND_KIT;
@@ -551,11 +551,11 @@ SI2_RESULT SI2::ResetSoundKitVariants(const char* name) {
 
 // VERIFY: 2c0f24c2 auto
 // OFFSET: 0x004C6390
-int32_t SI2::StopSound(SE2SoundKitObject* object, BOOL immediate, float fadeOutTime, int32_t stopAdvanced) {
+int32_t SI2::StopSound(SI2SoundHandle* object, BOOL immediate, float fadeOutTime, int32_t stopAdvanced) {
     SI2SoundUserData* userData = static_cast<SI2SoundUserData*>(object->m_sound.GetUserData());
 
     if (userData) {
-        VSOUNDKITDEF* def = userData->m_def;
+        SOUNDKITDEF* def = userData->m_def;
 
         if (def && (def->m_flags & SOUND_ENTRY_FLAG_SUPPRESSIBLE)) {
             int32_t id = def->m_id;
@@ -664,12 +664,12 @@ void SI2::RegisterDeviceChangeHandler() {
 
 // VERIFY: 5c43095a manual
 // OFFSET: 0x004C6A40
-SI2_RESULT SI2::PlaySoundKit(int32_t soundKitId, const C3Vector* position, SE2SoundKitObject* object, SE2SoundKitProperties* properties, uint32_t advancedId, uint32_t* soundId, int32_t checkDistance, BOOL keepPlaying) {
+SI2_RESULT SI2::PlaySoundKit(int32_t soundKitId, const C3Vector* position, SI2SoundHandle* object, SE2SoundKitProperties* properties, uint32_t advancedId, uint32_t* soundId, int32_t checkDistance, BOOL keepPlaying) {
     if (soundKitId <= 0) {
         return SI2_ERR_INVALID_SOUND_KIT;
     }
 
-    VSOUNDKITDEF* def = SI2::GetSoundKitDef(soundKitId);
+    SOUNDKITDEF* def = SI2::GetSoundKitDef(soundKitId);
 
     if (!def) {
         return SI2_ERR_INVALID_SOUND_KIT;
@@ -980,14 +980,14 @@ SI2_RESULT SI2ZoneSoundPair::Transition(int32_t soundKitId, SI2::ZONE_SOUND_TYPE
 
 // VERIFY: 212be192 auto
 // OFFSET: 0x004C7410
-SE2SoundKitObject::SE2SoundKitObject() {
+SI2SoundHandle::SI2SoundHandle() {
     this->m_advancedId = 0;
     this->unused_0010 = 0;
 }
 
 // VERIFY: 19a1e756 auto
 // OFFSET: 0x004C7440
-SE2SoundKitObject::~SE2SoundKitObject() {
+SI2SoundHandle::~SI2SoundHandle() {
     if (this->m_advancedId) {
         SI2::StopAdvancedSound(this->m_advancedId);
     }
@@ -995,7 +995,7 @@ SE2SoundKitObject::~SE2SoundKitObject() {
 
 // VERIFY: cf497004 auto
 // OFFSET: 0x004C74A0
-SI2_RESULT SI2::PlaySoundKit(const char* name, const C3Vector* position, SE2SoundKitObject* object, SE2SoundKitProperties* properties) {
+SI2_RESULT SI2::PlaySoundKit(const char* name, const C3Vector* position, SI2SoundHandle* object, SE2SoundKitProperties* properties) {
     if (!SE2::IsInitialized()) {
         return SI2_ERR_SOUND_DISABLED;
     }
@@ -1029,9 +1029,9 @@ int32_t SI2::ChaosModeUpdate(const void* data, void* param) {
 
     uint32_t soundKitId = CRandom::dice_(s_maxSoundKitId, 1, g_rndSeed); // 12213 inlines the rolls form here
 
-    static SE2SoundKitObject s_object2D;
-    static SE2SoundKitObject s_object3D;
-    static SE2SoundKitObject s_loopObjects[80];
+    static SI2SoundHandle s_object2D;
+    static SI2SoundHandle s_object3D;
+    static SI2SoundHandle s_loopObjects[80];
     static uint32_t s_lastTime = OsGetAsyncTimeMs();
 
     uint32_t now = OsGetAsyncTimeMs();
@@ -1151,7 +1151,7 @@ int32_t SI2::ChaosModeUpdate(const void* data, void* param) {
                 break;
             }
 
-            for (SE2SoundKitObject* object = s_loopObjects; object < &s_loopObjects[80]; object++) {
+            for (SI2SoundHandle* object = s_loopObjects; object < &s_loopObjects[80]; object++) {
                 if (!object->m_sound.IsPlaying()) {
                     position = RandomListenerOffset();
                     SI2::PlaySoundKit(soundKitId, &position, object, &loopProperties, 0, nullptr, 1, 0);

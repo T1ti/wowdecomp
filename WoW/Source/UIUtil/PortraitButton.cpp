@@ -66,10 +66,10 @@ static TSHashTable<ITEMPORTRAIT, HASHKEY_STR> s_itemPortraits;
 static TSGrowableArray<CTexture*> s_freePortraitTextures;
 
 // STATIC: 0x00AD28E4
-static TSList<PORTRAITREQUEST, TSGetLink<PORTRAITREQUEST>> s_pendingPortraits;
+static TSList<DIRTYFACE, TSGetLink<DIRTYFACE>> s_pendingPortraits;
 
 // STATIC: 0x00AD28F0
-static TSList<PORTRAITREQUEST, TSGetLink<PORTRAITREQUEST>> s_freePortraits;
+static TSList<DIRTYFACE, TSGetLink<DIRTYFACE>> s_freePortraits;
 
 static void PortraitDepthTextureCallback(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t depth, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
 }
@@ -174,9 +174,9 @@ void UpdatePendingPortraits() {
         return;
     }
 
-    PORTRAITREQUEST* next;
+    DIRTYFACE* next;
 
-    for (PORTRAITREQUEST* request = s_pendingPortraits.Head(); !s_pendingPortraits.IsEnd(request); request = next) {
+    for (DIRTYFACE* request = s_pendingPortraits.Head(); !s_pendingPortraits.IsEnd(request); request = next) {
         next = s_pendingPortraits.RawNext(request);
         WOWGUID guid = request->m_guid;
         CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
@@ -343,11 +343,11 @@ static int32_t QueuePortraitUpdate(CGUnit_C* unit, uint32_t flags) {
         return 0;
     }
 
-    PORTRAITREQUEST* request = s_freePortraits.Head();
+    DIRTYFACE* request = s_freePortraits.Head();
 
     if (!request) {
-        void* memory = SMemAlloc(sizeof(PORTRAITREQUEST), __FILE__, __LINE__, 0);
-        request = memory ? new (memory) PORTRAITREQUEST() : nullptr;
+        void* memory = SMemAlloc(sizeof(DIRTYFACE), __FILE__, __LINE__, 0);
+        request = memory ? new (memory) DIRTYFACE() : nullptr;
     }
 
     s_pendingPortraits.LinkToTail(request);
@@ -433,7 +433,7 @@ static TSFixedArray<uint8_t>* GetAlphaMask(uint32_t size) {
 // VERIFY: 06d7ef51 manual
 // OFFSET: 0x00617A10
 static int32_t AddPendingPortraitFlags(CGUnit_C* unit, uint32_t flags) {
-    for (PORTRAITREQUEST* request = s_pendingPortraits.Head(); request; request = s_pendingPortraits.Next(request)) {
+    for (DIRTYFACE* request = s_pendingPortraits.Head(); request; request = s_pendingPortraits.Next(request)) {
         if (request->m_guid == unit->m_obj->m_guid) {
             request->m_flags |= flags;
             return 1;

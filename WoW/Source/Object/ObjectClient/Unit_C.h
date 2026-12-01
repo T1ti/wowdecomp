@@ -335,11 +335,11 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     /* 08E0 */ int32_t unknown_08E0;
     /* 08E4 */ float unknown_08E4 [3];
     /* 08F0 */ int32_t m_splashSoundKitId;
-    /* 08F4 */ SE2SoundKitObject m_npcInteractSound;
-    /* 0908 */ SE2SoundKitObject m_npcSound;
-    /* 091C */ SE2SoundKitObject m_aiSound;
+    /* 08F4 */ SI2SoundHandle m_npcInteractSound;
+    /* 0908 */ SI2SoundHandle m_npcSound;
+    /* 091C */ SI2SoundHandle m_aiSound;
     /* 0930 */ uint32_t m_reactionSoundPriority;
-    /* 0934 */ SE2SoundKitObject m_reactionSound;
+    /* 0934 */ SI2SoundHandle m_reactionSound;
     /* 0948 */ uint32_t m_floodsafeTurnPitch [4];
     /* 0958 */ OBJECT_EFFECT_STATE m_animEffectStates [3];
     /* 0964 */ const CreatureStats_C* m_stats;
@@ -407,7 +407,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     /* 0AB8 */ float m_scriptedFacing;
     /* 0ABC */ uint32_t m_lastTurnTimeMs;
     /* 0AC0 */ uint32_t m_lootableTime;
-    /* 0AC4 */ SE2SoundKitObject m_loopSound;
+    /* 0AC4 */ SI2SoundHandle m_loopSound;
     /* 0AD8 */ int32_t m_mountFootprintTextureId;
     /* 0ADC */ float m_mountFootprintLength;
     /* 0AE0 */ float m_mountFootprintWidth;

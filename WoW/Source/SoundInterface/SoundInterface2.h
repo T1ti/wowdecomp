@@ -14,9 +14,9 @@ class CGUnit_C;
 class CGUnitVirtualItem;
 struct CVar;
 class SoundEntriesAdvancedRec;
-class SE2SoundKitObject;
+class SI2SoundHandle;
 class SE2SoundKitProperties;
-class VSOUNDKITDEF;
+class SOUNDKITDEF;
 
 // Native property overrides for the sound kit's suppressor-check flag.
 enum SE2_SUPPRESSOR_MODE : int32_t {
@@ -82,22 +82,22 @@ class SE2SoundKitProperties {
     void ResetToDefaults();
 };
 
-class SE2SoundKitObject {
+class SI2SoundHandle {
     public:
-    /* 0000 */ TSLink<SE2SoundKitObject> m_link;
+    /* 0000 */ TSLink<SI2SoundHandle> m_link;
     /* 0008 */ SESound m_sound;
     /* 000C */ uint32_t m_advancedId;
     /* 0010 */ uint32_t unused_0010;
 
-    SE2SoundKitObject();
-    ~SE2SoundKitObject();
+    SI2SoundHandle();
+    ~SI2SoundHandle();
 };
 
 class SI2SoundUserData : public SESoundUserData {
     public:
     /* 0004 */ const char* m_name;
     /* 0008 */ int32_t m_soundKitId;
-    /* 000C */ VSOUNDKITDEF* m_def;
+    /* 000C */ SOUNDKITDEF* m_def;
     /* 0010 */ SI2_SOUND_GROUP m_group;
     /* 0014 */ uint32_t unused_0014;
     /* 0018 */ uint32_t m_advancedId;
@@ -154,9 +154,9 @@ class SI2 {
     static int32_t s_channelGroupNumSounds[SI2_SOUND_GROUP_COUNT];
     static TSGrowableArray<uint32_t> s_suppressors;
 
-    static SI2_RESULT AddAdvancedSound(SoundEntriesAdvancedRec* rec, int32_t soundKitId, const C3Vector* position, const C3Vector* orientation, SE2SoundKitObject* object, int32_t quickFade, int32_t unknown7, int32_t checkDistance, BOOL forceLoop);
+    static SI2_RESULT AddAdvancedSound(SoundEntriesAdvancedRec* rec, int32_t soundKitId, const C3Vector* position, const C3Vector* orientation, SI2SoundHandle* object, int32_t quickFade, int32_t unknown7, int32_t checkDistance, BOOL forceLoop);
     static void ApplyReverbSettings();
-    static SI2_RESULT AttachToObject(SE2SoundKitObject* object, WOWGUID guid);
+    static SI2_RESULT AttachToObject(SI2SoundHandle* object, WOWGUID guid);
     static int32_t ChaosModeUpdate(const void* data, void* param);
     static void ClearSuppressors();
     static void ClearSuppressorSounds();
@@ -164,7 +164,7 @@ class SI2 {
     static void CreateVSoundLookup();
     static int32_t CreditsMusicUpdate(const void* data, void* param);
     static void DestroyVSoundLookup();
-    static void Detach(SE2SoundKitObject* object);
+    static void Detach(SI2SoundHandle* object);
     static void DSP_AttachCustomDspChain(FMOD::Channel* pFmodChannel, char* name);
     private:
     static void AIMusicFinished(SESound* sound, void* param);
@@ -204,7 +204,7 @@ class SI2 {
     static bool GetObjectPosition(uint64_t guid, C3Vector* position);
     static bool GetOutputDriverName(int32_t index, char* name, int32_t nameLength, int32_t chatSystem);
     static bool GetOutputDriverName_Cached(int32_t index, char* name, int32_t nameLength, int32_t chatSystem);
-    static VSOUNDKITDEF* GetSoundKitDef(int32_t soundKitId);
+    static SOUNDKITDEF* GetSoundKitDef(int32_t soundKitId);
     static SI2_SOUND_USAGE GetSoundKitUsage(int32_t soundKitId);
     static float GetSoundVolume(SESoundUserData* userData);
     static int32_t GetTextEmoteSoundID(uint32_t emotesTextId, uint32_t race, uint32_t sex);
@@ -228,8 +228,8 @@ class SI2 {
     static void InitZoneSoundsHandler();
     static int32_t IntroMusicOkToPlay(int32_t soundKitId, ZONE_SOUND_TYPE type);
     static BOOL IsAdvancedSoundNear(int32_t soundKitId, const C3Vector* position);
-    static bool IsLooping(SE2SoundKitObject* object);
-    static bool IsPlaying(SE2SoundKitObject* object);
+    static bool IsLooping(SI2SoundHandle* object);
+    static bool IsPlaying(SI2SoundHandle* object);
     static uint32_t IsSoundKitLooping(int32_t soundKitId);
     static BOOL IsTooCloseToExistingSoundKit(int32_t soundKitId, const C3Vector* position);
     static BOOL IsUnderwater();
@@ -245,11 +245,11 @@ class SI2 {
     static void PlayParrySound(const CGUnitVirtualItem* weapon, const CGUnitVirtualItem* defender, int32_t crit, const C3Vector* position, int32_t self);
     static SI2_RESULT PlaySheatheSound(const CGUnitVirtualItem* item, int32_t sheathe, const C3Vector* position, int32_t self);
     static SI2_RESULT PlaySoundFile(const char* filename, SI2_SOUND_GROUP group);
-    static SI2_RESULT PlaySoundKit(const char* name, const C3Vector* position, SE2SoundKitObject* object, SE2SoundKitProperties* properties);
+    static SI2_RESULT PlaySoundKit(const char* name, const C3Vector* position, SI2SoundHandle* object, SE2SoundKitProperties* properties);
     static void PlayVocalErrorSound(VOCALUISOUNDS error);
     static void PlaySpellFizzleSound(uint32_t spellId, const void* object);
     static void DK_GetPlayerFilterName(const CGUnit_C* pUnit, char* pszFilterName, uint32_t size);
-    static SI2_RESULT PlaySoundKit(int32_t soundKitId, const C3Vector* position, SE2SoundKitObject* object, SE2SoundKitProperties* properties, uint32_t advancedId, uint32_t* soundId, int32_t checkDistance, BOOL keepPlaying);
+    static SI2_RESULT PlaySoundKit(int32_t soundKitId, const C3Vector* position, SI2SoundHandle* object, SE2SoundKitProperties* properties, uint32_t advancedId, uint32_t* soundId, int32_t checkDistance, BOOL keepPlaying);
     static SI2_RESULT PlayUISound(int32_t soundKitId);
     static SI2_RESULT PlayWeaponSwooshSound(WEAPONSWING_SOUNDTYPES type, int32_t crit, const C3Vector* position, int32_t quiet, int32_t self);
     static void RegisterCVars();
@@ -258,16 +258,16 @@ class SI2 {
     static void RegisterSoundEngineCVars();
     static void ReleaseSoundGroups();
     static SI2_RESULT ResetSoundKitVariants(const char* name);
-    static int32_t Set3DPosition(SE2SoundKitObject* object, const C3Vector* position);
+    static int32_t Set3DPosition(SI2SoundHandle* object, const C3Vector* position);
     static void SetAdvancedSoundPosition(uint32_t id, const C3Vector* position);
     static void SetChannelGroupVolume(SI2_SOUND_GROUP group, float volume);
     static int32_t SetListenerAttributes(const C3Vector* position, const C3Vector* forward, const C3Vector* up, const C3Vector* velocity);
     static void OverrideZoneSounds();
     static void SetOverrideZoneSounds(int32_t soundAmbienceId, int32_t zoneMusicId);
-    static void SetPitch(SE2SoundKitObject* object, float pitch);
+    static void SetPitch(SI2SoundHandle* object, float pitch);
     static void SetPlayerInside(bool inside);
     static void SetUnderwaterStatus(int32_t underwater);
-    static int32_t SetVolume(SE2SoundKitObject* object, float volume);
+    static int32_t SetVolume(SI2SoundHandle* object, float volume);
     static void SetWeatherKitID(int32_t soundKitId);
     static void ForceUpdateZoneSounds();
     static void SetZoneAmbienceID(ZONE_SOUND_TYPE type, int32_t soundAmbienceId);
@@ -291,7 +291,7 @@ class SI2 {
     static void StopGlueAmbience(float fadeOutTime);
     static void StopGlueMusic(float fadeOutTime);
     static void StopLuaMusic();
-    static int32_t StopSound(SE2SoundKitObject* object, BOOL immediate, float fadeOutTime, int32_t stopAdvanced);
+    static int32_t StopSound(SI2SoundHandle* object, BOOL immediate, float fadeOutTime, int32_t stopAdvanced);
     static void StopZoneAmbience();
     static void UnregisterScriptFunctions();
     static int32_t UpdateAdvancedSounds(const void* data, void* param);
@@ -304,14 +304,14 @@ class SI2 {
     static void VoiceChat_ActivatePrimaryCaptureCallback();
     static void VoiceChat_AmplifyMicrophoneInput(int16_t* data, uint32_t samples);
     static void VoiceChat_CleanUpLoopbackSound();
-    static SI2_RESULT VoiceChat_CreateChatSound(SE2SoundKitObject* object, SEStreamCallbacks* callbacks, int32_t chatSystem);
+    static SI2_RESULT VoiceChat_CreateChatSound(SI2SoundHandle* object, SEStreamCallbacks* callbacks, int32_t chatSystem);
     static void VoiceChat_DestroyChatSystem();
     static int32_t VoiceChat_GetCurrentMicrophoneSignalLevel();
     static void VoiceChat_InitCapture(float sampleRate);
     static bool VoiceChat_IsPlayingLoopbackSound();
     static bool VoiceChat_IsRecordingLoopbackSound();
     static int32_t VoiceChat_IsVoiceChatInitialized();
-    static SI2_RESULT VoiceChat_Play(SE2SoundKitObject* object);
+    static SI2_RESULT VoiceChat_Play(SI2SoundHandle* object);
     static void VoiceChat_PlayLoopbackSound();
     static void VoiceChat_RecordLoopbackSound(int32_t seconds);
     static void VoiceChat_SetCaptureDevice(int32_t index);

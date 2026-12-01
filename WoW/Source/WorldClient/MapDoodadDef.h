@@ -29,7 +29,7 @@ class CMapDoodadDef : public CMapStaticEntity, public TSHashObject<CMapDoodadDef
     /* 00C0 */ CAaBox collideExt;
     /* 00D8 */ C44Matrix mat;
     /* 0118 */ C44Matrix lMat; // Local-to-WMO transform, composed with the parent into m_mat.
-    /* 0158 */ SE2SoundKitObject soundKitObject;
+    /* 0158 */ SI2SoundHandle soundKitObject;
     /* 016C */ uint16_t wmoSpecialDoodadSet;
     /* 016E */ uint8_t unused_016E[2];
 

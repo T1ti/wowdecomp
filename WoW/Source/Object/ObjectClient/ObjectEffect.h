@@ -18,7 +18,7 @@ class ObjectEffectModifierRec;
 
 class CObjectEffect : public TSLinkedNode<CObjectEffect> {
     public:
-    /* 0008 */ SE2SoundKitObject m_soundKitObject;
+    /* 0008 */ SI2SoundHandle m_soundKitObject;
     /* 001C */ CObjectEffectDef* m_def;
     /* 0020 */ CObjectEffectManager* m_pManager;
     /* 0024 */ int32_t m_nRefCount;

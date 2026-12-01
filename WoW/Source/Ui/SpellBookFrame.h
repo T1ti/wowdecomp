@@ -29,7 +29,7 @@ struct SpellBookSkillInfo {
     /* 0008 */ uint32_t m_visibleCount;
 };
 
-struct SPELLRANKNODE : public TSLinkedNode<SPELLRANKNODE> {
+struct SPELLBYNAME : public TSLinkedNode<SPELLBYNAME> {
     /* 0008 */ int32_t m_spellId;
     /* 000C */ int32_t m_petSpell;
     /* 0010 */ RCString m_subtext;
@@ -37,7 +37,7 @@ struct SPELLRANKNODE : public TSLinkedNode<SPELLRANKNODE> {
 };
 
 struct SPELLSBYNAME : public TSHashObject<SPELLSBYNAME, HASHKEY_UTF8I> {
-    /* 0018 */ TSList<SPELLRANKNODE> m_spells;
+    /* 0018 */ TSList<SPELLBYNAME> m_spells;
 
     ~SPELLSBYNAME();
 };

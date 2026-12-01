@@ -69,13 +69,13 @@ void CGArenaTeamInfo::UpdateRoster(uint32_t index, int32_t reset) {
 
 // VERIFY: 7c92b868 auto
 // OFFSET: 0x005A2B80
-ArenaTeamMember* CGArenaTeamInfo::SelectMember(uint32_t team, uint32_t index) {
+ArenaTeamMemberInfo* CGArenaTeamInfo::SelectMember(uint32_t team, uint32_t index) {
     if (team >= MAX_ARENA_TEAMS || index >= CGArenaTeamInfo::m_arenaTeams[team].m_numMembers) {
         CGArenaTeamInfo::m_selectedMember = WOWGUID();
         return nullptr;
     }
 
-    ArenaTeamMember* member = CGArenaTeamInfo::m_arenaTeams[team].m_members.m_data[index];
+    ArenaTeamMemberInfo* member = CGArenaTeamInfo::m_arenaTeams[team].m_members.m_data[index];
     CGArenaTeamInfo::m_selectedMember = member->m_guid;
     return member;
 }
@@ -83,8 +83,8 @@ ArenaTeamMember* CGArenaTeamInfo::SelectMember(uint32_t team, uint32_t index) {
 // VERIFY: 3ead1611 manual
 // OFFSET: 0x005A2BD0
 static int32_t QSortRoster(const void* a, const void* b) {
-    const ArenaTeamMember* member1 = *static_cast<ArenaTeamMember* const*>(a);
-    const ArenaTeamMember* member2 = *static_cast<ArenaTeamMember* const*>(b);
+    const ArenaTeamMemberInfo* member1 = *static_cast<ArenaTeamMemberInfo* const*>(a);
+    const ArenaTeamMemberInfo* member2 = *static_cast<ArenaTeamMemberInfo* const*>(b);
 
     if (!CGArenaTeamInfo::m_showOffline && (!member1->m_online || !member2->m_online) && member1->m_online != member2->m_online) {
         return member1->m_online ? -1 : 1;
@@ -253,7 +253,7 @@ int32_t Packet_SMSG_ARENA_TEAM_ROSTER(void* param, NETMESSAGE msgId, uint32_t ti
         team->m_members.SetCount(team->m_numMembers);
 
         for (uint32_t i = oldCount; i < team->m_numMembers; i++) {
-            team->m_members.m_data[i] = static_cast<ArenaTeamMember*>(SMemAlloc(sizeof(ArenaTeamMember), __FILE__, __LINE__, 0));
+            team->m_members.m_data[i] = static_cast<ArenaTeamMemberInfo*>(SMemAlloc(sizeof(ArenaTeamMemberInfo), __FILE__, __LINE__, 0));
         }
     }
 
@@ -289,7 +289,7 @@ int32_t Packet_SMSG_ARENA_TEAM_ROSTER(void* param, NETMESSAGE msgId, uint32_t ti
         }
     }
 
-    qsort(team->m_members.m_data, team->m_numMembers, sizeof(ArenaTeamMember*), QSortRoster);
+    qsort(team->m_members.m_data, team->m_numMembers, sizeof(ArenaTeamMemberInfo*), QSortRoster);
     FrameScript_SignalEvent(SCRIPT_EVENT_ARENA_TEAM_ROSTER_UPDATE, nullptr);
     return 1;
 }
@@ -366,7 +366,7 @@ void CGArenaTeamInfo::SetRosterShowOffline(BOOL showOffline) {
 
     for (uint32_t i = 0; i < MAX_ARENA_TEAMS; i++) {
         if (CGArenaTeamInfo::m_arenaTeams[i].m_numMembers) {
-            qsort(CGArenaTeamInfo::m_arenaTeams[i].m_members.m_data, CGArenaTeamInfo::m_arenaTeams[i].m_numMembers, sizeof(ArenaTeamMember*), QSortRoster);
+            qsort(CGArenaTeamInfo::m_arenaTeams[i].m_members.m_data, CGArenaTeamInfo::m_arenaTeams[i].m_numMembers, sizeof(ArenaTeamMemberInfo*), QSortRoster);
 
             if (i < MAX_ARENA_TEAMS) {
                 FrameScript_SignalEvent(SCRIPT_EVENT_ARENA_TEAM_ROSTER_UPDATE, nullptr);
@@ -400,7 +400,7 @@ void CGArenaTeamInfo::SortRoster(int32_t column) {
 
     for (uint32_t i = 0; i < MAX_ARENA_TEAMS; i++) {
         if (CGArenaTeamInfo::m_arenaTeams[i].m_numMembers) {
-            qsort(CGArenaTeamInfo::m_arenaTeams[i].m_members.m_data, CGArenaTeamInfo::m_arenaTeams[i].m_numMembers, sizeof(ArenaTeamMember*), QSortRoster);
+            qsort(CGArenaTeamInfo::m_arenaTeams[i].m_members.m_data, CGArenaTeamInfo::m_arenaTeams[i].m_numMembers, sizeof(ArenaTeamMemberInfo*), QSortRoster);
 
             if (i < MAX_ARENA_TEAMS) {
                 FrameScript_SignalEvent(SCRIPT_EVENT_ARENA_TEAM_ROSTER_UPDATE, nullptr);
@@ -423,7 +423,7 @@ int32_t CGArenaTeamInfo::GetSelectedMemberIndex(uint32_t team) {
         return -1;
     }
 
-    for (ArenaTeamMember** member = CGArenaTeamInfo::m_arenaTeams[team].m_members.m_data; (*member)->m_guid != CGArenaTeamInfo::m_selectedMember; member++) {
+    for (ArenaTeamMemberInfo** member = CGArenaTeamInfo::m_arenaTeams[team].m_members.m_data; (*member)->m_guid != CGArenaTeamInfo::m_selectedMember; member++) {
         if (++index >= count) {
             return -1;
         }
@@ -556,7 +556,7 @@ static int32_t Script_GetArenaTeamGdfInfo(lua_State* L) {
 
     uint32_t team = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
-    ArenaTeamMember* member;
+    ArenaTeamMemberInfo* member;
 
     if (team < MAX_ARENA_TEAMS && index < CGArenaTeamInfo::m_arenaTeams[team].m_numMembers && (member = CGArenaTeamInfo::m_arenaTeams[team].m_members.m_data[index])) {
         lua_pushnumber(L, member->m_matchmakerRatingBefore);
@@ -655,7 +655,7 @@ static int32_t Script_GetArenaTeamRosterInfo(lua_State* L) {
 
     uint32_t team = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
-    ArenaTeamMember* member;
+    ArenaTeamMemberInfo* member;
 
     if (team >= MAX_ARENA_TEAMS || index >= CGArenaTeamInfo::m_arenaTeams[team].m_numMembers || !(member = CGArenaTeamInfo::m_arenaTeams[team].m_members.m_data[index])) {
         lua_pushnil(L);
