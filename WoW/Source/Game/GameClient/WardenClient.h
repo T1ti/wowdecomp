@@ -44,19 +44,32 @@ namespace WardenClient {
     struct Id;
     struct Key;
 
-    class OurLibrary {
+    // 12213 RTTI: OurLibrary : Library. Library is the interface the module
+    // sees; no vtable of its own is emitted.
+    class Library {
         public:
-        virtual void Data(const void* data, uint32_t size);
-        virtual bool ModuleUse(const WardenClient::Id& id, const WardenClient::Key& key);
-        virtual void ModuleCache(const WardenClient::Id& id, const void* data, uint32_t size);
-        virtual void* MemoryAlloc(uint32_t size);
-        virtual void MemoryFree(void* ptr);
-        virtual void StateSave(const void* data, uint32_t size);
-        virtual bool StateLoad(void* data, uint32_t& size);
+        virtual void Data(const void* data, uint32_t size) = 0;
+        virtual bool ModuleUse(const WardenClient::Id& id, const WardenClient::Key& key) = 0;
+        virtual void ModuleCache(const WardenClient::Id& id, const void* data, uint32_t size) = 0;
+        virtual void* MemoryAlloc(uint32_t size) = 0;
+        virtual void MemoryFree(void* ptr) = 0;
+        virtual void StateSave(const void* data, uint32_t size) = 0;
+        virtual bool StateLoad(void* data, uint32_t& size) = 0;
+    };
+
+    class OurLibrary : public Library {
+        public:
+        void Data(const void* data, uint32_t size) override;
+        bool ModuleUse(const WardenClient::Id& id, const WardenClient::Key& key) override;
+        void ModuleCache(const WardenClient::Id& id, const void* data, uint32_t size) override;
+        void* MemoryAlloc(uint32_t size) override;
+        void MemoryFree(void* ptr) override;
+        void StateSave(const void* data, uint32_t size) override;
+        bool StateLoad(void* data, uint32_t& size) override;
     };
 }
 
-typedef WardenModule* (__fastcall* WARDENMODULEEXPORT)(WardenClient::OurLibrary* library);
+typedef WardenModule* (__fastcall* WARDENMODULEEXPORT)(WardenClient::Library* library);
 
 void WardenClient_Destroy();
 bool WardenClient_Initialize();
