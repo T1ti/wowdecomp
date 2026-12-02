@@ -57,7 +57,7 @@ The layout follows Blizzard's ItemAppearance and CreatureDisplayInfo lists:
 | Row | Shared or per table | What |
 |---|---|---|
 | Filter, ID | shared | the text in any *searched* column (`*` any text, `?` one character, matched anywhere, ignoring case), with a history; the ID exactly |
-| table filters | per table | `AddChoiceFilter`: a label over a drop list, `-NONE-` first, applied when chosen; `AddRangeFilter`: a label over `[from] To [to]` (whole numbers, either end optional), applied with Filter |
+| table filters | per table | `AddChoiceFilter`: a label over a drop list, `-NONE-` first, applied when chosen; a list of more than 20 choices (effects, auras) is searchable: typing narrows the list to the names containing the text, and picking one, or Enter/Tab on an exact name, applies it (an empty box is `-NONE-`, anything else snaps back); `AddRangeFilter`: a label over `[from] To [to]` (whole numbers, either end optional), applied with Filter |
 | Clear Filters, Show IDs Only for Foreign Keys, Modified By, Flag Filter, SQL Where, Filter | shared | Filter is the default button (Enter) |
 | rows | per table | `AddColumn` / `AddTableColumn` / `AddReferenceColumn` / `AddEnumColumn`; the ID is always first; a header click sorts on the server |
 | status | shared | `N records where <the WHERE clause as it ran>`, `1 records selected by parent`, or the query's error |

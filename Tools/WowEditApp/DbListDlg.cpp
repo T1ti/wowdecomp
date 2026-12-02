@@ -16,6 +16,9 @@
 static const size_t MAX_FILTER_HISTORY = 20;
 static std::map<std::string, std::vector<CString>> s_filterHistory;
 
+// A drop list longer than this can be searched (CDbListDlg::AddChoiceFilter).
+static const size_t SEARCHABLE_CHOICES = 20;
+
 // The browsing windows open.
 static std::vector<CDbListDlg*> s_browsers;
 
@@ -205,6 +208,7 @@ void CDbListDlg::AddChoiceFilter(const CString& label, const std::vector<DbListC
     filter->labelText = label;
     filter->choices.push_back(DbListChoice{ _T("-NONE-"), std::string() });
     filter->choices.insert(filter->choices.end(), choices.begin(), choices.end());
+    filter->searchable = choices.size() > SEARCHABLE_CHOICES;
     filter->width = width;
     this->m_filters.push_back(std::move(filter));
 }
@@ -220,7 +224,7 @@ void CDbListDlg::AddRangeFilter(const CString& label, const std::string& express
 
 std::string CDbListDlg::GetFilterCondition(Filter& filter) const {
     if (filter.kind == FILTERKIND_CHOICE) {
-        const int choice = filter.combo.GetCurSel();
+        const int choice = filter.chosen;
         return choice > 0 && choice < static_cast<int>(filter.choices.size()) ? filter.choices[choice].condition
                                                                               : std::string();
     }
@@ -248,11 +252,78 @@ std::string CDbListDlg::GetFilterCondition(Filter& filter) const {
 
 void CDbListDlg::ClearFilter(Filter& filter) {
     if (filter.kind == FILTERKIND_CHOICE) {
-        filter.combo.SetCurSel(0);
+        filter.chosen = 0;
+        this->ShowChoice(filter);
     } else {
         filter.from.SetWindowText(_T(""));
         filter.to.SetWindowText(_T(""));
     }
+}
+
+CDbListDlg::Filter* CDbListDlg::FindChoiceFilter(UINT comboId) {
+    for (std::unique_ptr<Filter>& filter : this->m_filters) {
+        if (filter->kind == FILTERKIND_CHOICE && filter->combo.GetSafeHwnd()
+            && static_cast<UINT>(filter->combo.GetDlgCtrlID()) == comboId) {
+            return filter.get();
+        }
+    }
+
+    return nullptr;
+}
+
+void CDbListDlg::FillChoices(Filter& filter, const CString& text) {
+    CString search = text;
+    search.Trim();
+    search.MakeLower();
+    this->m_fillingChoices = true;
+    filter.combo.ResetContent();
+
+    for (size_t i = 0; i < filter.choices.size(); i++) {
+        CString name = filter.choices[i].text;
+        name.MakeLower();
+
+        if (search.IsEmpty() || name.Find(search) >= 0) {
+            const int item = filter.combo.AddString(filter.choices[i].text);
+            filter.combo.SetItemData(item, i);
+        }
+    }
+
+    this->m_fillingChoices = false;
+}
+
+void CDbListDlg::ShowChoice(Filter& filter) {
+    this->FillChoices(filter, CString());
+    this->m_fillingChoices = true;
+    filter.combo.SetCurSel(filter.chosen);
+    this->m_fillingChoices = false;
+}
+
+bool CDbListDlg::SettleChoice(Filter& filter, bool picked) {
+    CString text;
+    filter.combo.GetWindowText(text);
+    text.Trim();
+    int chosen = filter.chosen;
+    const int item = filter.combo.GetCurSel();
+
+    if (picked && item >= 0) {
+        // An item picked from the list.
+        chosen = static_cast<int>(filter.combo.GetItemData(item));
+    } else if (text.IsEmpty()) {
+        chosen = 0;
+    } else {
+        // The typed text, when it is a choice's whole name.
+        for (size_t i = 0; i < filter.choices.size(); i++) {
+            if (!filter.choices[i].text.CompareNoCase(text)) {
+                chosen = static_cast<int>(i);
+                break;
+            }
+        }
+    }
+
+    const bool changed = chosen != filter.chosen;
+    filter.chosen = chosen;
+    this->ShowChoice(filter);
+    return changed;
 }
 
 UINT CDbListDlg::AddHelperButton(const CString& text, int width) {
@@ -341,15 +412,12 @@ void CDbListDlg::CreateCustomControls() {
         follow(filter->label);
 
         if (filter->kind == FILTERKIND_CHOICE) {
-            filter->combo.Create(WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST,
-                CRect(0, 0, 10, 200), this, id++);
+            // A searchable one has an edit box to type into.
+            const DWORD comboStyle = filter->searchable ? CBS_DROPDOWN | CBS_AUTOHSCROLL : CBS_DROPDOWNLIST;
+            filter->combo.Create(WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | comboStyle, CRect(0, 0, 10, 200),
+                this, id++);
             follow(filter->combo);
-
-            for (const DbListChoice& choice : filter->choices) {
-                filter->combo.AddString(choice.text);
-            }
-
-            filter->combo.SetCurSel(0);
+            this->ShowChoice(*filter);
         } else {
             // Whole numbers only (ES_NUMBER: digits, no sign).
             const DWORD editStyle = WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL | ES_NUMBER;
@@ -792,6 +860,13 @@ void CDbListDlg::UpdateButtons() {
 // ---- The filters
 
 void CDbListDlg::OnApply() {
+    // What is typed in the searchable drop lists counts too.
+    for (std::unique_ptr<Filter>& filter : this->m_filters) {
+        if (filter->kind == FILTERKIND_CHOICE && filter->searchable) {
+            this->SettleChoice(*filter, false);
+        }
+    }
+
     CString text;
     this->GetDlgItemText(IDC_LIST_FILTER, text);
     this->RememberFilter(text);
@@ -841,10 +916,40 @@ BOOL CDbListDlg::OnCommand(WPARAM wParam, LPARAM lParam) {
     const UINT id = LOWORD(wParam);
     const UINT code = HIWORD(wParam);
 
-    // A table's filter applies when chosen.
-    if (id >= IDC_LIST_CUSTOM_FIRST && id <= IDC_LIST_CUSTOM_LAST && code == CBN_SELCHANGE) {
-        this->m_byParent = false;
-        this->Refresh();
+    Filter* filter = id >= IDC_LIST_CUSTOM_FIRST && id <= IDC_LIST_CUSTOM_LAST ? this->FindChoiceFilter(id) : nullptr;
+
+    if (filter && !this->m_fillingChoices) {
+        bool apply = false;
+
+        if (!filter->searchable) {
+            // A table's filter applies when chosen.
+            if (code == CBN_SELCHANGE) {
+                filter->chosen = std::max(0, filter->combo.GetCurSel());
+                apply = true;
+            }
+        } else if (code == CBN_EDITCHANGE) {
+            // Typing: the list narrows to the choices containing the text, open under it.
+            CString text;
+            filter->combo.GetWindowText(text);
+            const DWORD selection = filter->combo.GetEditSel();
+            this->FillChoices(*filter, text);
+            this->m_fillingChoices = true;
+            filter->combo.ShowDropDown(filter->combo.GetCount() > 0);
+            filter->combo.SetWindowText(text);
+            filter->combo.SetEditSel(LOWORD(selection), HIWORD(selection));
+            this->m_fillingChoices = false;
+            // Opening the list hides the cursor until the mouse moves.
+            SetCursor(LoadCursor(nullptr, IDC_ARROW));
+        } else if (code == CBN_SELENDOK || code == CBN_KILLFOCUS) {
+            // Picked, or left: the choice it names, or back to the one in force.
+            apply = this->SettleChoice(*filter, code == CBN_SELENDOK);
+        }
+
+        if (apply) {
+            this->m_byParent = false;
+            this->Refresh();
+        }
+
         return TRUE;
     }
 

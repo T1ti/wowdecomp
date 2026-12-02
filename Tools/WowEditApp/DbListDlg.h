@@ -86,7 +86,9 @@ class CDbListDlg : public CDialog {
         bool searched = false);
     // An enumerated column by its readable names (DbEnums.h), or its number with Show IDs Only for Foreign Keys.
     bool AddEnumColumn(const CString& title, const std::string& column, const DbEnum& values, int width);
-    // The table's own filter: a label over a drop list, "-NONE-" first. Applies when chosen.
+    // The table's own filter: a label over a drop list, "-NONE-" first. Applies when chosen. A long one (more than
+    // SEARCHABLE_CHOICES) can be searched: typing narrows the list to the choices containing the text, anywhere in
+    // them, ignoring case; a choice is taken when picked, on Enter, or when the text is a choice's whole name.
     void AddChoiceFilter(const CString& label, const std::vector<DbListChoice>& choices, int width = 90);
     // A range: a label over "[from] To [to]" (the old Item List's Level), each end optional; 'expression' between
     // them, inclusive. Applies with Filter (or Enter).
@@ -158,6 +160,8 @@ class CDbListDlg : public CDialog {
         FILTERKIND kind;
         CString labelText;
         std::vector<DbListChoice> choices; // a choice
+        bool searchable = false;
+        int chosen = 0; // the choice in force (0: -NONE-)
         std::string expression; // a range
         int width;
         CStatic label;
@@ -170,6 +174,15 @@ class CDbListDlg : public CDialog {
     // The condition the filter adds; empty for none.
     std::string GetFilterCondition(Filter& filter) const;
     void ClearFilter(Filter& filter);
+    Filter* FindChoiceFilter(UINT comboId);
+    // A searchable choice's list: the choices containing 'text' (all of them for empty text).
+    void FillChoices(Filter& filter, const CString& text);
+    // A searchable choice settled: the item picked from its list ('picked'), else the choice its text names, else
+    // back to the one in force. True when the choice changed.
+    bool SettleChoice(Filter& filter, bool picked);
+    // The choice in force, shown (and the whole list back).
+    void ShowChoice(Filter& filter);
+    bool m_fillingChoices = false;
 
     struct Helper {
         CString text;
