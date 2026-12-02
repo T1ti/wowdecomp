@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <shlobj.h>
 #include "DatabaseDlgs.h"
+#include "DbAccess.h"
 #include "resource.h"
 #include "WowEditApp.h"
 #include "WowEditDoc.h"
@@ -717,6 +718,8 @@ void CProjectSettingsDlg::OnImportDbcs() {
     }
 
     transfer.DoModal();
+    // The import may have recreated tables: the editor windows read their columns again.
+    WowEditDbForget();
 
     CString status;
     status.Format(_T("Imported %u tables, %u failed%s."), transfer.GetDone(), transfer.GetFailed(),

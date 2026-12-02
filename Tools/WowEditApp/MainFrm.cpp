@@ -4,6 +4,7 @@
 #include "WowEditApp.h"
 #include "WowEditDoc.h"
 #include "DatabaseDlgs.h"
+#include "DbTables.h"
 #include "WowEdit/Source/App/WowEditEngine.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditSession.h"
@@ -35,7 +36,7 @@ static const WowEditToolButton s_mainButtons[] = {
     BUTTON(ID_PENDING_MINIMAP_VIEW, 1),
     SEPARATOR,
     BUTTON(ID_TOOL_PREVIEW_CREATURE, 4),
-    BUTTON(ID_PENDING_SPELLS, 6),
+    BUTTON(ID_LIST_SPELLS, 6),
     BUTTON(ID_PENDING_UNKNOWN1, 39),    // A blue face; placeholder icon.
     BUTTON(ID_PENDING_QUESTS, 7),
     BUTTON(ID_PENDING_UNKNOWN2, 8),
@@ -143,6 +144,7 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
     ON_MESSAGE(WM_WOWEDIT_DATABASE_STARTUP, &CMainFrame::OnDatabaseStartup)
     ON_MESSAGE(WM_WOWEDIT_DATABASE_TEST, &CMainFrame::OnDatabaseTested)
     ON_COMMAND(ID_VIEW_TIME_OF_DAY, &CMainFrame::OnTimeOfDay)
+    ON_COMMAND(ID_LIST_SPELLS, &CMainFrame::OnListSpells)
     ON_UPDATE_COMMAND_UI(ID_VIEW_TIME_OF_DAY, &CMainFrame::OnUpdateTimeOfDay)
 END_MESSAGE_MAP()
 
@@ -407,6 +409,12 @@ LRESULT CMainFrame::OnDatabaseTested(WPARAM, LPARAM result) {
 
     delete test;
     return 0;
+}
+
+// ---- The data tables' list windows (DbListDlg.h)
+
+void CMainFrame::OnListSpells() {
+    WowEditShowList(this, WOWEDITDATABASE_DBC, "Spell");
 }
 
 void CMainFrame::OnUpdateViewProjectSettings(CCmdUI* cmdUI) {

@@ -105,6 +105,49 @@
 #define IDC_TRANSFER_TEXT               1160
 #define IDC_TRANSFER_PROGRESS           1161
 #define IDC_TRANSFER_LOG                1162
+// The list windows (DbListDlg.h): the shared controls, then the ones a table's list adds at run time (its filters,
+// IDC_LIST_CUSTOM_FIRST..LAST; its helper buttons, IDC_LIST_HELPER_FIRST..LAST).
+#define IDD_DB_LIST                     138
+#define IDC_LIST_FILTER_LABEL           1200
+#define IDC_LIST_FILTER                 1201
+#define IDC_LIST_ID_LABEL               1202
+#define IDC_LIST_ID                     1203
+#define IDC_LIST_CLEAR                  1204
+#define IDC_LIST_IDS_ONLY               1205
+#define IDC_LIST_MODIFIED_LABEL         1206
+#define IDC_LIST_MODIFIED               1207
+#define IDC_LIST_FLAG_FILTER            1208
+#define IDC_LIST_SQL_WHERE              1209
+#define IDC_LIST_APPLY                  1210
+#define IDC_LIST_ROWS                   1211
+#define IDC_LIST_STATUS                 1212
+#define IDC_LIST_ADD                    1213
+#define IDC_LIST_EDIT                   1214
+#define IDC_LIST_COPY                   1215
+#define IDC_LIST_DELETE                 1216
+#define IDC_LIST_EXPORT                 1217
+#define IDC_LIST_IMPORT                 1218
+#define IDC_LIST_PREVIEW_LABEL          1219
+#define IDC_LIST_PREVIEW                1220
+#define IDC_LIST_SELECTING              1221
+#define IDC_LIST_HISTORY                1222
+#define IDC_LIST_VALIDATE               1223
+#define IDC_LIST_SELECT_NONE            1224
+#define IDC_LIST_SELECT                 1225
+#define IDC_LIST_CUSTOM_FIRST           1300
+#define IDC_LIST_CUSTOM_LAST            1339
+#define IDC_LIST_HELPER_FIRST           1340
+#define IDC_LIST_HELPER_LAST            1379
+// The record editor (DbRecordDlg.h) and the text prompt (SQL Where).
+#define IDD_DB_RECORD                   139
+#define IDC_RECORD_FIELDS               1230
+#define IDC_RECORD_FIELD_LABEL          1231
+#define IDC_RECORD_VALUE                1232
+#define IDC_RECORD_PICK                 1233
+#define IDC_RECORD_REFERENCE            1234
+#define IDD_DB_TEXT_PROMPT              140
+#define IDC_PROMPT_LABEL                1240
+#define IDC_PROMPT_TEXT                 1241
 
 #define ID_VIEW_GAME                    33027
 #define ID_VIEW_GRID                    33028
@@ -150,10 +193,10 @@
 #define ID_INDICATOR_FPS                33103
 
 // Not there yet (no handler: shown disabled), but for the two TEST placement previews (EditTools.h), which keep the
-// slots of the Creatures and Doodads buttons.
+// slots of the Creatures and Doodads buttons, and the Spells list (ID_LIST_SPELLS, DbListDlg.h).
 #define ID_PENDING_MINIMAP_VIEW     33200
 #define ID_TOOL_PREVIEW_CREATURE    33201
-#define ID_PENDING_SPELLS           33202
+#define ID_LIST_SPELLS              33202
 #define ID_PENDING_QUESTS           33203
 #define ID_PENDING_LIGHTING         33204
 #define ID_PENDING_MISC             33205

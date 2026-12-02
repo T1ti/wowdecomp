@@ -56,6 +56,7 @@ target_link_libraries(WowEditApp
     PRIVATE
         WowEdit
         DbcSql
+        DbObject
         WowClientShared
         BLPFile
         Base

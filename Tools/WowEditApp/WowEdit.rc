@@ -138,7 +138,7 @@ BEGIN
     END
     POPUP "Spe&lls"
     BEGIN
-        MENUITEM "&Spells",                         ID_PENDING_SPELLS
+        MENUITEM "&Spells",                         ID_LIST_SPELLS
         MENUITEM "Spell &Visual Preview",           ID_PENDING_SPELL_VISUALS
     END
     POPUP "&Items"
@@ -304,6 +304,74 @@ BEGIN
     PUSHBUTTON      "Cancel", IDCANCEL, 242, 176, 50, 14
 END
 
+// A table's list window (DbListDlg.h), after Blizzard's list windows (ItemAppearance List, CreatureDisplayInfo List):
+// the filter and ID, the table's own filters (made at run time), the shared filter buttons, the rows, the query that
+// gave them, the record buttons, the preview and the table's helpers (made at run time), then, when another tool
+// asked for a row, what it is selecting for and Select None / Select / Cancel. CDbListDlg::Layout places every
+// control; the positions here are only their order.
+IDD_DB_LIST DIALOGEX 0, 0, 420, 330
+STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX
+CAPTION "List"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Filter:", IDC_LIST_FILTER_LABEL, 6, 4, 60, 8
+    COMBOBOX        IDC_LIST_FILTER, 6, 13, 312, 120, CBS_DROPDOWN | CBS_AUTOHSCROLL | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "ID:", IDC_LIST_ID_LABEL, 324, 4, 50, 8
+    EDITTEXT        IDC_LIST_ID, 324, 13, 50, 12, ES_AUTOHSCROLL | ES_NUMBER
+    PUSHBUTTON      "Clear Filters", IDC_LIST_CLEAR, 6, 30, 48, 14
+    CONTROL         "Show IDs Only for Foreign Keys", IDC_LIST_IDS_ONLY, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 58, 32, 116, 10
+    LTEXT           "Modified By:", IDC_LIST_MODIFIED_LABEL, 176, 32, 40, 8
+    EDITTEXT        IDC_LIST_MODIFIED, 216, 30, 36, 12, ES_AUTOHSCROLL | WS_DISABLED
+    PUSHBUTTON      "Flag Filter", IDC_LIST_FLAG_FILTER, 256, 30, 40, 14, WS_DISABLED
+    PUSHBUTTON      "SQL Where", IDC_LIST_SQL_WHERE, 298, 30, 40, 14
+    DEFPUSHBUTTON   "Filter", IDC_LIST_APPLY, 340, 30, 34, 14
+    CONTROL         "", IDC_LIST_ROWS, "SysListView32", LVS_REPORT | LVS_OWNERDATA | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 6, 48, 368, 200
+    EDITTEXT        IDC_LIST_STATUS, 6, 252, 368, 10, ES_AUTOHSCROLL | ES_READONLY | NOT WS_BORDER
+    PUSHBUTTON      "Add", IDC_LIST_ADD, 6, 266, 44, 14
+    PUSHBUTTON      "Edit", IDC_LIST_EDIT, 54, 266, 44, 14
+    PUSHBUTTON      "Copy", IDC_LIST_COPY, 102, 266, 44, 14
+    PUSHBUTTON      "Delete", IDC_LIST_DELETE, 150, 266, 44, 14
+    PUSHBUTTON      "Export", IDC_LIST_EXPORT, 198, 266, 44, 14, WS_DISABLED
+    PUSHBUTTON      "Import", IDC_LIST_IMPORT, 246, 266, 44, 14, WS_DISABLED
+    LTEXT           "Show Preview:", IDC_LIST_PREVIEW_LABEL, 6, 288, 48, 8
+    CONTROL         "Preview", IDC_LIST_PREVIEW, "Button", BS_AUTOCHECKBOX | BS_PUSHLIKE | WS_DISABLED | WS_TABSTOP, 56, 285, 40, 14
+    RTEXT           "", IDC_LIST_SELECTING, 174, 302, 200, 8
+    PUSHBUTTON      "History", IDC_LIST_HISTORY, 6, 312, 40, 14, WS_DISABLED
+    // BS_SPLITBUTTON (0xC): Validate has a drop-down of checks.
+    CONTROL         "Validate", IDC_LIST_VALIDATE, "Button", 0x0000000C | WS_DISABLED | WS_TABSTOP, 50, 312, 48, 14
+    PUSHBUTTON      "Select None", IDC_LIST_SELECT_NONE, 246, 312, 50, 14
+    PUSHBUTTON      "Select", IDC_LIST_SELECT, 300, 312, 36, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 340, 312, 34, 14
+END
+
+// A row's fields, every column of its table (DbRecordDlg.h): the table's own editor stands in for it once written.
+// Resizable: the fields take the room.
+IDD_DB_RECORD DIALOGEX 0, 0, 320, 300
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+CAPTION "Record"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    CONTROL         "", IDC_RECORD_FIELDS, "SysListView32", LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 6, 6, 308, 196
+    LTEXT           "", IDC_RECORD_FIELD_LABEL, 6, 208, 308, 8
+    EDITTEXT        IDC_RECORD_VALUE, 6, 218, 264, 36, ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Pick...", IDC_RECORD_PICK, 274, 218, 40, 14, WS_DISABLED
+    LTEXT           "", IDC_RECORD_REFERENCE, 6, 258, 308, 16
+    DEFPUSHBUTTON   "Save", IDOK, 210, 280, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 264, 280, 50, 14
+END
+
+// A line of text to enter (a list's SQL Where).
+IDD_DB_TEXT_PROMPT DIALOGEX 0, 0, 300, 96
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "SQL Where"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "", IDC_PROMPT_LABEL, 8, 6, 284, 18
+    EDITTEXT        IDC_PROMPT_TEXT, 8, 26, 284, 44, ES_MULTILINE | ES_AUTOVSCROLL | WS_VSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON   "OK", IDOK, 188, 76, 50, 14
+    PUSHBUTTON      "Cancel", IDCANCEL, 242, 76, 50, 14
+END
+
 // ---- Control bars (CDialogBar templates: child windows, docked by the frame)
 
 // The Terrain window (TerrainDlg.h): a tool window, out while the terrain tools are, with the brush modes and the
@@ -392,6 +460,7 @@ BEGIN
     ID_TIME_MIDNIGHT        "Light the world as at 0:00\nMidnight"
     ID_VIEW_AZERTY          "Move the camera with Z Q S D (AZERTY) instead of W A S D\nKeyboard (AZERTY)"
     ID_TOOL_BRUSH           "Show Terrain Tools: the terrain brush under the cursor\nTerrain Tools"
+    ID_LIST_SPELLS          "Spell List: find, edit and add spells (the DBC database's Spell table)\nSpells"
     ID_TOOL_AREA_PAINT      "Area List: Ctrl+click on the terrain to sample an area ID, click to paint it\nArea List"
     ID_VIEW_DISTANCE_BAR    "Show or hide the render distances\nRender Distance"
     ID_VIEW_TOOLS_TOOLBAR   "Show or hide the tools toolbar\nToggle Tools Toolbar"
@@ -407,7 +476,6 @@ STRINGTABLE
 BEGIN
     ID_PENDING_MINIMAP_VIEW     "Select Minimap View Mode for the camera (not available yet)\nMinimap View"
     ID_TOOL_PREVIEW_CREATURE    "TEST: preview a creature at the terrain cursor (places nothing)\nTEST: Creature Placement Preview"
-    ID_PENDING_SPELLS           "Spells (not available yet)\nSpells"
     ID_PENDING_QUESTS           "Quests (not available yet)\nQuests"
     ID_PENDING_LIGHTING         "Lighting (not available yet)\nLighting"
     ID_PENDING_MISC             "Misc (not available yet)\nMisc"

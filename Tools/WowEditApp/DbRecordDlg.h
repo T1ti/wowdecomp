@@ -1,0 +1,66 @@
+#ifndef TOOLS_WOWEDITAPP_DBRECORDDLG_H
+#define TOOLS_WOWEDITAPP_DBRECORDDLG_H
+
+// WowEdit application: a row's editor showing every column of its table, the one a list's Edit, Add and Copy open
+// (CDbListDlg::EditRecord) until the table has an editor of its own. A field selected in the list is edited below it
+// (a number checked against the column's type when another field is chosen or on Save: decimal, or 0x hexadecimal
+// for flags); a field referring to another table (DbTables.h) shows that row's name and picks another through the
+// table's list (Pick..., "Selecting for Spell 133: effectTriggerSpell_0").
+//
+// Save writes the changed columns (a new row: every column, DbRecord::Insert); Cancel leaves the table as it was.
+// The value is edited in a Unicode edit box: the database's text is UTF-8, which the ANSI windows of the application
+// could not all hold.
+
+#include "StdAfx.h"
+#include <cstdint>
+#include <string>
+#include <vector>
+#include "Tools/DbObject/DbObject.h"
+
+class CDbRecordDlg : public CDialog {
+    public:
+    CDbRecordDlg(CWnd* parent, int32_t database, DbRecord& record, bool isNew);
+
+    protected:
+    BOOL OnInitDialog() override;
+    void OnOK() override;
+    void OnCancel() override;
+    afx_msg void OnSize(UINT type, int cx, int cy);
+    afx_msg void OnGetMinMaxInfo(MINMAXINFO* info);
+    afx_msg void OnFieldChanged(NMHDR* header, LRESULT* result);
+    afx_msg void OnPick();
+    DECLARE_MESSAGE_MAP()
+
+    private:
+    struct Child {
+        HWND window;
+        CRect rect;
+    };
+
+    void CreateValueEdit();
+    // The edit box's text into the field shown. False (said in a message box) when it does not fit the column.
+    bool CommitValue();
+    void ShowField(int column);
+    void UpdateRow(int column);
+    // The referenced row's name, read again.
+    void LookUpReference(int column);
+    bool LookUpReferences(MySqlConnection& connection, int first, int last, std::string& error);
+    CString GetCaption(const std::string& name) const;
+
+    int32_t m_database;
+    DbRecord& m_record;
+    bool m_isNew;
+    CListCtrl m_fields;
+    HWND m_value = nullptr;
+    int m_current = -1;
+    bool m_currentLf = false; // the field's text breaks lines with \n alone: given back so
+    bool m_reselecting = false;
+    std::vector<const char*> m_targets; // per column, the referenced table or null
+    std::vector<CString> m_references; // per column, the referenced row's name
+
+    std::vector<Child> m_children;
+    CSize m_initialClient;
+    CSize m_minimumSize;
+};
+
+#endif

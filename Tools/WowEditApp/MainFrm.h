@@ -7,7 +7,7 @@
 // menus and accelerators come from WowEdit.rc, the buttons from the tables in MainFrm.cpp. The Render Distance bar
 // docks on the right, hidden until asked for; the Terrain window (TerrainDlg.h) is out while the terrain tools are,
 // the World window (WorldDlg.h) until closed. The bar layout and the window placement are kept
-// in WowEdit.ini.
+// in WowEdit.ini. The data tables' list windows (Spells > Spells...) are DbTables.h's.
 //
 // WoWEdit's toolbars are plain MFC toolbars (CToolBar, with grippers): their grip is a raised bar under the classic
 // Windows look of 2010 screenshots and a column of dots under the visual styles of later Windows, as here.
@@ -42,6 +42,7 @@ class CMainFrame : public CFrameWnd {
     afx_msg void OnViewProjectSettings();
     afx_msg void OnUpdateViewProjectSettings(CCmdUI* cmdUI);
     afx_msg void OnUpdateTimeOfDay(CCmdUI* cmdUI);
+    afx_msg void OnListSpells();
     afx_msg LRESULT OnDatabaseStartup(WPARAM, LPARAM);
     afx_msg LRESULT OnDatabaseTested(WPARAM, LPARAM result);
     DECLARE_MESSAGE_MAP()
