@@ -489,3 +489,178 @@ bool DbcSqlExport(MySqlConnection& connection, const DbcSqlTable& table, std::ve
 
     return true;
 }
+
+// ---- Inspection
+
+bool DbcSqlDropTable(MySqlConnection& connection, const DbcSqlTable& table, std::string& error) {
+    if (!connection.Execute("DROP TABLE IF EXISTS " + Identifier(table.name))) {
+        error = std::string(table.name) + ": " + connection.GetError();
+        return false;
+    }
+
+    return true;
+}
+
+static std::string Lower(const char* text) {
+    std::string result(text);
+
+    for (char& c : result) {
+        if (c >= 'A' && c <= 'Z') {
+            c = static_cast<char>(c - 'A' + 'a');
+        }
+    }
+
+    return result;
+}
+
+bool DbcSqlInspect(MySqlConnection& connection, const std::string& database, DbcSqlDatabaseState& state, std::string& error) {
+    state = DbcSqlDatabaseState();
+    error.clear();
+
+    std::string sql = "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name = ";
+    connection.AppendQuoted(sql, database.data(), database.size());
+    std::string value;
+
+    if (!connection.QueryValue(sql, value)) {
+        error = connection.GetError();
+        return false;
+    }
+
+    if (value == "0") {
+        return true;
+    }
+
+    state.exists = true;
+
+    // Every table's columns in one query (MySQL on Windows keeps the names in lower case: compared so).
+    sql = "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = ";
+    connection.AppendQuoted(sql, database.data(), database.size());
+    MySqlResult result;
+
+    if (!connection.Query(sql, result)) {
+        error = connection.GetError();
+        return false;
+    }
+
+    std::unordered_map<std::string, std::vector<std::string>> columns;
+
+    while (result.Next()) {
+        const char* table = result.GetField(0);
+        const char* column = result.GetField(1);
+
+        if (table && column) {
+            columns[Lower(table)].push_back(Lower(column));
+        }
+    }
+
+    if (connection.GetErrorNumber()) {
+        error = connection.GetError();
+        return false;
+    }
+
+    result.Free();
+
+    std::vector<const DbcSqlTable*> present;
+    size_t known = 0;
+
+    for (int32_t i = 0; i < NUM_DBCSQL_TABLES; i++) {
+        const DbcSqlTable& table = g_dbcSqlTables[i];
+        auto found = columns.find(Lower(table.name));
+
+        if (found == columns.end()) {
+            state.missing.push_back(&table);
+            continue;
+        }
+
+        known++;
+        const std::vector<std::string>& have = found->second;
+        auto has = [&](const char* name) {
+            const std::string lower = Lower(name);
+
+            for (const std::string& column : have) {
+                if (column == lower) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+
+        bool matches = !table.rowOrder || has(DBCSQL_ROW_ORDER);
+
+        for (int32_t c = 0; matches && c < table.numColumns; c++) {
+            matches = has(table.columns[c].name);
+        }
+
+        if (matches) {
+            present.push_back(&table);
+        } else {
+            state.mismatched.push_back(&table);
+        }
+    }
+
+    state.otherTables = static_cast<int32_t>(columns.size() - known);
+
+    if (present.empty()) {
+        return true;
+    }
+
+    // Which have rows: one statement, EXISTS stops at the first row.
+    sql.clear();
+
+    for (size_t i = 0; i < present.size(); i++) {
+        sql += i ? " UNION ALL SELECT " : "SELECT ";
+        char index[16];
+        snprintf(index, sizeof(index), "%zu", i);
+        sql += index;
+        sql += ", EXISTS(SELECT 1 FROM " + Identifier(database.c_str()) + "." + Identifier(present[i]->name) + ")";
+    }
+
+    if (!connection.Query(sql, result)) {
+        error = connection.GetError();
+        return false;
+    }
+
+    std::vector<bool> hasRows(present.size(), false);
+
+    while (result.Next()) {
+        const char* index = result.GetField(0);
+        const char* exists = result.GetField(1);
+
+        if (index && exists) {
+            const size_t i = strtoul(index, nullptr, 10);
+
+            if (i < hasRows.size()) {
+                hasRows[i] = exists[0] == '1';
+            }
+        }
+    }
+
+    if (connection.GetErrorNumber()) {
+        error = connection.GetError();
+        return false;
+    }
+
+    for (size_t i = 0; i < present.size(); i++) {
+        (hasRows[i] ? state.filled : state.empty).push_back(present[i]);
+    }
+
+    return true;
+}
+
+std::string DbcSqlListNames(const std::vector<const DbcSqlTable*>& tables, size_t shown) {
+    std::string text;
+
+    for (size_t i = 0; i < tables.size() && i < shown; i++) {
+        text += i ? ", " : "";
+        text += tables[i]->name;
+    }
+
+    if (tables.size() > shown) {
+        char more[32];
+        snprintf(more, sizeof(more), "... (%zu)", tables.size());
+        text += more;
+    }
+
+    return text;
+}

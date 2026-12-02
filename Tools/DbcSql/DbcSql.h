@@ -42,4 +42,29 @@ bool DbcSqlImport(MySqlConnection& connection, const DbcSqlTable& table, const u
 bool DbcSqlExport(MySqlConnection& connection, const DbcSqlTable& table, std::vector<uint8_t>& file, uint32_t* rows,
     std::string& error);
 
+bool DbcSqlDropTable(MySqlConnection& connection, const DbcSqlTable& table, std::string& error);
+
+// What a database holds, against the table definitions.
+struct DbcSqlDatabaseState {
+    bool exists = false;
+    std::vector<const DbcSqlTable*> missing; // no table
+    std::vector<const DbcSqlTable*> mismatched; // the table lacks columns of its definition (made by an older one)
+    std::vector<const DbcSqlTable*> empty; // the table has no rows (some client files have none)
+    std::vector<const DbcSqlTable*> filled; // matches its definition and has rows
+    int32_t otherTables = 0; // tables that are not the client's
+
+    // Every table there and matching (empty ones included: the client has empty files).
+    bool IsReady() const {
+        return this->exists && this->missing.empty() && this->mismatched.empty();
+    }
+    bool IsEmpty() const {
+        return this->exists && this->filled.empty() && this->mismatched.empty();
+    }
+};
+
+// Inspects 'database' (on a connection made with or without one): a few queries, whatever the number of rows.
+bool DbcSqlInspect(MySqlConnection& connection, const std::string& database, DbcSqlDatabaseState& state, std::string& error);
+// "Spell, Item, ... (12)": the first few names of a list, for reports.
+std::string DbcSqlListNames(const std::vector<const DbcSqlTable*>& tables, size_t shown = 4);
+
 #endif

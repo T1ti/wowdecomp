@@ -533,33 +533,6 @@ static void ShowError(CWnd* owner, const CString& what, const std::string& error
     owner->MessageBox(what + _T("\n\n") + Utf8ToCString(error), _T("WowEdit"), MB_OK | MB_ICONERROR);
 }
 
-// The tables the database has, by name (MySQL on Windows keeps them in lower case).
-static bool ListTables(MySqlConnection& connection, std::vector<std::string>& names) {
-    MySqlResult result;
-
-    if (!connection.Query("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()", result)) {
-        return false;
-    }
-
-    while (result.Next()) {
-        if (const char* name = result.GetField(0)) {
-            names.push_back(name);
-        }
-    }
-
-    return connection.GetErrorNumber() == 0;
-}
-
-static bool HasTable(const std::vector<std::string>& names, const char* name) {
-    for (const std::string& existing : names) {
-        if (!_stricmp(existing.c_str(), name)) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
 // The client's file as the game reads it: the MPQs, the project's loose files above them.
 static bool ReadClientFile(const char* name, std::vector<uint8_t>& data) {
     SFileImpl* file = nullptr;
@@ -576,20 +549,56 @@ static bool ReadClientFile(const char* name, std::vector<uint8_t>& data) {
     return ok;
 }
 
+// The database's state, made if missing (the DBC database only), on a connection to the server.
+static bool InspectDbcDatabase(CWnd* owner, MySqlConnection& connection, const MySqlSettings& settings,
+    DbcSqlDatabaseState& state, bool create, bool* created) {
+    std::string error;
+
+    if (!DbcSqlInspect(connection, settings.database, state, error)) {
+        ShowError(owner, _T("Could not read the DBC database."), error);
+        return false;
+    }
+
+    if (!state.exists && create) {
+        if (!DbcSqlCreateDatabase(connection, settings.database, error) || !DbcSqlInspect(connection, settings.database, state, error)) {
+            ShowError(owner, _T("Could not create the DBC database."), error);
+            return false;
+        }
+
+        *created = true;
+    }
+
+    return true;
+}
+
+static bool In(const std::vector<const DbcSqlTable*>& tables, const DbcSqlTable* table) {
+    for (const DbcSqlTable* t : tables) {
+        if (t == table) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+static CString CountedNames(const TCHAR* format, const std::vector<const DbcSqlTable*>& tables) {
+    CString text;
+    text.Format(format, static_cast<int>(tables.size()));
+    return text + Utf8ToCString(DbcSqlListNames(tables, tables.size()));
+}
+
 void CProjectSettingsDlg::OnImportDbcs() {
     this->ApplyFocusedBox();
     WowEditApplyClientLibrary();
     const MySqlSettings settings = WowEditGetMySqlSettings(WOWEDITDATABASE_DBC);
 
     if (settings.database.empty()) {
-        this->MessageBox(_T("Enter the DBC database's name first."), _T("WowEdit"), MB_OK | MB_ICONINFORMATION);
+        this->MessageBox(_T("Enter the DBC database's name first."), _T("Import Client DBCs"), MB_OK | MB_ICONINFORMATION);
         return;
     }
 
     std::vector<DbcTransferItem> items;
-    CString missingFiles;
-    CString skipped;
-    int keptCount = 0;
+    std::vector<CString> notes;
 
     {
         CWaitCursor wait;
@@ -602,82 +611,46 @@ void CProjectSettingsDlg::OnImportDbcs() {
             return;
         }
 
-        std::string sql = "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name = ";
-        connection.AppendQuoted(sql, settings.database.c_str(), settings.database.size());
-        std::string exists;
+        DbcSqlDatabaseState state;
+        bool created = false;
 
-        if (!connection.QueryValue(sql, exists)) {
-            ShowError(this, _T("Could not read the server's databases."), connection.GetError());
+        if (!InspectDbcDatabase(this, connection, settings, state, true, &created)) {
             return;
         }
 
-        if (exists == "0") {
+        if (created) {
+            notes.push_back(_T("Created the database '") + Utf8ToCString(settings.database) + _T("'."));
+        }
+
+        // Tables made by older definitions: recreated from the client's files, or left as they are.
+        bool recreate = false;
+
+        if (!state.mismatched.empty()) {
             CString question;
-            question.Format(_T("The database '%s' does not exist on %s. Create it?"), Utf8ToCString(settings.database).GetString(),
-                Utf8ToCString(settings.host).GetString());
+            question.Format(_T("Outdated tables: %d (%s). An older WowEdit made them; they do not match the current ")
+                            _T("definitions and cannot be exported.\n\n")
+                            _T("Yes: recreate them from the client's DBCs (their rows are lost).\n")
+                            _T("No: leave them as they are, and import the other tables."),
+                static_cast<int>(state.mismatched.size()), Utf8ToCString(DbcSqlListNames(state.mismatched)).GetString());
+            const int answer = this->MessageBox(question, _T("Import Client DBCs"), MB_YESNOCANCEL | MB_ICONWARNING | MB_DEFBUTTON2);
 
-            if (this->MessageBox(question, _T("Import Client DBCs"), MB_YESNO | MB_ICONQUESTION) != IDYES) {
+            if (answer == IDCANCEL) {
                 return;
             }
 
-            std::string error;
-
-            if (!DbcSqlCreateDatabase(connection, settings.database, error)) {
-                ShowError(this, _T("Could not create the database."), error);
-                return;
-            }
+            recreate = answer == IDYES;
         }
 
-        connection.Close();
-
-        if (!connection.Connect(settings)) {
-            ShowError(this, _T("Could not connect to the DBC database."), connection.GetError());
-            return;
-        }
-
-        // The tables that already have rows: a team's edits, which an import replaces only when told to.
-        std::vector<std::string> tables;
-
-        if (!ListTables(connection, tables)) {
-            ShowError(this, _T("Could not list the database's tables."), connection.GetError());
-            return;
-        }
-
-        std::vector<bool> filled(NUM_DBCSQL_TABLES, false);
-        CString filledNames;
-        int filledCount = 0;
-
-        for (int32_t i = 0; i < NUM_DBCSQL_TABLES; i++) {
-            if (!HasTable(tables, g_dbcSqlTables[i].name)) {
-                continue;
-            }
-
-            std::string error;
-            const int64_t rows = DbcSqlCountRows(connection, g_dbcSqlTables[i], error);
-
-            if (!error.empty()) {
-                ShowError(this, _T("Could not count a table's rows."), error);
-                return;
-            }
-
-            if (rows > 0) {
-                filled[i] = true;
-
-                if (filledCount++ < 8) {
-                    filledNames += CString(filledCount > 1 ? ", " : "") + g_dbcSqlTables[i].name;
-                }
-            }
-        }
-
+        // Tables with rows: a team's edits, replaced only when told to.
         bool replace = false;
 
-        if (filledCount) {
+        if (!state.filled.empty()) {
             CString question;
-            question.Format(_T("%d of the %d tables already have rows in '%s' (%s%s).\n\n")
+            question.Format(_T("%d of the %d tables already have rows in '%s' (%s).\n\n")
                             _T("Yes: replace their rows with the client's (their edits are lost).\n")
                             _T("No: import only the tables that are missing or empty."),
-                filledCount, NUM_DBCSQL_TABLES, Utf8ToCString(settings.database).GetString(), filledNames.GetString(),
-                filledCount > 8 ? _T(", ...") : _T(""));
+                static_cast<int>(state.filled.size()), NUM_DBCSQL_TABLES, Utf8ToCString(settings.database).GetString(),
+                Utf8ToCString(DbcSqlListNames(state.filled)).GetString());
             const int answer = this->MessageBox(question, _T("Import Client DBCs"), MB_YESNOCANCEL | MB_ICONWARNING | MB_DEFBUTTON2);
 
             if (answer == IDCANCEL) {
@@ -687,39 +660,57 @@ void CProjectSettingsDlg::OnImportDbcs() {
             replace = answer == IDYES;
         }
 
+        std::vector<const DbcSqlTable*> kept;
+        std::vector<const DbcSqlTable*> outdated;
+        std::vector<const DbcSqlTable*> noFile;
+
         for (int32_t i = 0; i < NUM_DBCSQL_TABLES; i++) {
-            if (filled[i] && !replace) {
-                skipped += CString(skipped.IsEmpty() ? "" : ", ") + g_dbcSqlTables[i].name;
-                keptCount++;
+            const DbcSqlTable* table = &g_dbcSqlTables[i];
+            const bool mismatched = In(state.mismatched, table);
+
+            if (mismatched && !recreate) {
+                outdated.push_back(table);
                 continue;
             }
 
-            DbcTransferItem item = { &g_dbcSqlTables[i], {}, replace };
+            if (In(state.filled, table) && !replace) {
+                kept.push_back(table);
+                continue;
+            }
 
-            if (!ReadClientFile(g_dbcSqlTables[i].file, item.data)) {
-                missingFiles += CString(missingFiles.IsEmpty() ? "" : ", ") + g_dbcSqlTables[i].name;
+            DbcTransferItem item = { table, {}, replace, mismatched };
+
+            if (!ReadClientFile(table->file, item.data)) {
+                noFile.push_back(table);
                 continue;
             }
 
             items.push_back(std::move(item));
         }
+
+        if (!kept.empty()) {
+            notes.push_back(CountedNames(_T("Kept %d tables that already have rows: "), kept));
+        }
+
+        if (!outdated.empty()) {
+            notes.push_back(CountedNames(_T("Left %d outdated tables as they are: "), outdated));
+        }
+
+        if (!noFile.empty()) {
+            notes.push_back(CountedNames(_T("%d tables are not in the client's data: "), noFile));
+        }
     }
 
     if (items.empty()) {
         this->SetDlgItemText(IDC_DBC_TABLES_STATUS, _T("Nothing to import: every table already has rows."));
+        this->OnTestDatabase(IDC_DBC_TEST);
         return;
     }
 
     CDbcTransferDlg transfer(this, CDbcTransferDlg::MODE_IMPORT, settings, std::move(items), std::string());
 
-    if (!skipped.IsEmpty()) {
-        CString note;
-        note.Format(_T("Kept %d tables that already have rows: "), keptCount);
-        transfer.AddNote(note + skipped);
-    }
-
-    if (!missingFiles.IsEmpty()) {
-        transfer.AddNote(_T("Not in the client's data: ") + missingFiles);
+    for (const CString& note : notes) {
+        transfer.AddNote(note);
     }
 
     transfer.DoModal();
@@ -727,13 +718,8 @@ void CProjectSettingsDlg::OnImportDbcs() {
     CString status;
     status.Format(_T("Imported %u tables, %u failed%s."), transfer.GetDone(), transfer.GetFailed(),
         transfer.WasCancelled() ? _T(" (cancelled)") : _T(""));
-
-    if (!missingFiles.IsEmpty()) {
-        status += _T(" Not in the client's data: ") + missingFiles + _T(".");
-    }
-
     this->SetDlgItemText(IDC_DBC_TABLES_STATUS, status);
-    // The connection's status line again (it may have said the database did not exist).
+    // The database's state again (it may have said the database was empty).
     this->OnTestDatabase(IDC_DBC_TEST);
 }
 
@@ -742,47 +728,65 @@ void CProjectSettingsDlg::OnExportDbcs() {
     WowEditApplyClientLibrary();
     const MySqlSettings settings = WowEditGetMySqlSettings(WOWEDITDATABASE_DBC);
     std::vector<DbcTransferItem> items;
+    std::vector<CString> notes;
 
     {
         CWaitCursor wait;
         MySqlConnection connection;
+        MySqlSettings server = settings;
+        server.database.clear();
 
-        if (!connection.Connect(settings)) {
-            ShowError(this, _T("Could not connect to the DBC database."), connection.GetError());
+        if (!connection.Connect(server)) {
+            ShowError(this, _T("Could not connect to the DBC database's server."), connection.GetError());
             return;
         }
 
-        std::vector<std::string> tables;
+        DbcSqlDatabaseState state;
 
-        if (!ListTables(connection, tables)) {
-            ShowError(this, _T("Could not list the database's tables."), connection.GetError());
+        if (!InspectDbcDatabase(this, connection, settings, state, false, nullptr)) {
             return;
         }
 
+        if (!state.exists || (state.filled.empty() && state.empty.empty())) {
+            this->MessageBox(_T("The DBC database has no tables yet: import the client's DBCs first."), _T("Export DBC Tables"),
+                MB_OK | MB_ICONINFORMATION);
+            return;
+        }
+
+        // The tables in the database; a missing one stays the client's own file.
         for (int32_t i = 0; i < NUM_DBCSQL_TABLES; i++) {
-            if (HasTable(tables, g_dbcSqlTables[i].name)) {
-                items.push_back({ &g_dbcSqlTables[i], {}, false });
+            const DbcSqlTable* table = &g_dbcSqlTables[i];
+
+            if (In(state.filled, table) || In(state.empty, table)) {
+                items.push_back({ table, {}, false, false });
             }
         }
-    }
 
-    if (items.empty()) {
-        this->MessageBox(_T("The DBC database has no tables yet: import the client's DBCs first."), _T("Export DBC Tables"),
-            MB_OK | MB_ICONINFORMATION);
-        return;
+        if (!state.mismatched.empty()) {
+            notes.push_back(CountedNames(_T("Skipped %d outdated tables (Import Client DBCs recreates them): "), state.mismatched));
+        }
+
+        if (!state.missing.empty()) {
+            notes.push_back(CountedNames(_T("%d tables are not in the database (the client keeps its own): "), state.missing));
+        }
     }
 
     char project[260];
     WowEditGetProjectPath(project, sizeof(project));
     const std::string folder = std::string(project) + "DBFilesClient\\";
 
-    if (SHCreateDirectoryExA(nullptr, folder.c_str(), nullptr) != ERROR_SUCCESS && GetLastError() != ERROR_ALREADY_EXISTS
+    if (SHCreateDirectoryExA(nullptr, folder.c_str(), nullptr) != ERROR_SUCCESS
         && GetFileAttributesA(folder.c_str()) == INVALID_FILE_ATTRIBUTES) {
         ShowError(this, _T("Could not make the project's DBFilesClient folder."), folder);
         return;
     }
 
     CDbcTransferDlg transfer(this, CDbcTransferDlg::MODE_EXPORT, settings, std::move(items), folder);
+
+    for (const CString& note : notes) {
+        transfer.AddNote(note);
+    }
+
     transfer.DoModal();
 
     CString status;

@@ -6,7 +6,10 @@
 //
 // - The first start asks where the data tables come from (CDatabaseSetupDlg): set up the databases, use the DBC files
 //   only (world editing), or ask again next time.
-// - A connection test runs on its own thread and posts its result (WowEditTestDatabase).
+// - A connection test runs on its own thread and posts its result (WowEditTestDatabase): the server first (address,
+//   user, password), then the database's state and the next step. The DBC database is created when missing (an empty
+//   database: harmless, and the test then never depends on an import); the emulator's is left to the emulator's
+//   setup.
 // - Import Client DBCs reads the client's DBC files (MPQs, then the project's loose files) into the DBC database;
 //   Export to Project writes the database's tables to <project>\DBFilesClient, which the client reads above the MPQs
 //   at the next start. Both run on a worker thread in CDbcTransferDlg, a table at a time, with Cancel.
@@ -24,8 +27,9 @@ static const UINT WM_WOWEDIT_DATABASE_TEST = WM_APP + 40;
 
 struct DatabaseTestResult {
     int32_t database; // WOWEDITDATABASE
-    bool ok;
-    std::string text; // the server and library, or the error
+    bool ok; // the server took the connection
+    bool ready; // and the database is ready (DBC: every table, matching its definition)
+    std::string text; // what was found and the next step, or the error
 };
 
 // The connection settings of a database, as WowEdit.ini has them.
@@ -66,6 +70,7 @@ struct DbcTransferItem {
     const DbcSqlTable* table;
     std::vector<uint8_t> data; // import: the file
     bool replace; // import: replace the rows already there
+    bool recreate; // import: drop the table first (made by an older definition)
 };
 
 class CDbcTransferDlg : public CDialog {

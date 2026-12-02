@@ -49,25 +49,117 @@ struct DatabaseTestJob {
     HWND notify;
 };
 
+// The connection's failure, with what to check.
+static std::string ConnectError(const MySqlConnection& connection) {
+    std::string text = connection.GetError();
+
+    switch (connection.GetErrorNumber()) {
+    case MYSQL_ER_ACCESS_DENIED_ERROR:
+        text += " Check the user and password.";
+        break;
+    case MYSQL_CR_CONNECTION_ERROR:
+    case MYSQL_CR_CONN_HOST_ERROR:
+    case MYSQL_CR_UNKNOWN_HOST:
+        text += " Check the server and port, and that the server runs.";
+        break;
+    default:
+        break;
+    }
+
+    return text;
+}
+
+// The DBC database: made if missing, then its tables against the definitions.
+static void TestDbcDatabase(MySqlConnection& connection, const std::string& name, DatabaseTestResult& result) {
+    DbcSqlDatabaseState state;
+    std::string error;
+    bool created = false;
+
+    if (DbcSqlInspect(connection, name, state, error) && !state.exists) {
+        created = DbcSqlCreateDatabase(connection, name, error) && DbcSqlInspect(connection, name, state, error);
+    }
+
+    if (!error.empty()) {
+        result.text += " The database '" + name + "' could not be " + (state.exists ? "read: " : "created: ") + error;
+        return;
+    }
+
+    char count[64];
+
+    if (created) {
+        result.text += " Created the database '" + name + "'; it is empty: Import Client DBCs fills it.";
+    } else if (!state.mismatched.empty()) {
+        const size_t outdated = state.mismatched.size();
+        snprintf(count, sizeof(count), " %zu %s", outdated, outdated == 1 ? "table does not match" : "tables do not match");
+        result.text += count + std::string(" the current definitions (") + DbcSqlListNames(state.mismatched)
+            + "): Import Client DBCs recreates " + (outdated == 1 ? "it." : "them.");
+
+        if (!state.missing.empty()) {
+            snprintf(count, sizeof(count), " %zu more %s missing.", state.missing.size(), state.missing.size() == 1 ? "is" : "are");
+            result.text += count;
+        }
+    } else if (state.IsEmpty()) {
+        result.text += " '" + name + "' is empty: Import Client DBCs fills it.";
+    } else if (!state.missing.empty()) {
+        snprintf(count, sizeof(count), " %zu of %d tables missing (", state.missing.size(), NUM_DBCSQL_TABLES);
+        result.text += " '" + name + "' is incomplete:" + count + DbcSqlListNames(state.missing) + "): Import Client DBCs adds them.";
+    } else {
+        snprintf(count, sizeof(count), "%d tables.", NUM_DBCSQL_TABLES);
+        result.text += " '" + name + "' is ready: " + count;
+        result.ready = true;
+    }
+}
+
+// The emulator's database: there or not (its setup makes it), and whether it looks like world data.
+static void TestEmulatorDatabase(MySqlConnection& connection, const std::string& name, DatabaseTestResult& result) {
+    std::string sql = "SELECT COUNT(*), SUM(table_name = 'creature_template') FROM information_schema.tables WHERE table_schema = ";
+    connection.AppendQuoted(sql, name.data(), name.size());
+    MySqlResult rows;
+    std::string tables = "0";
+    bool world = false;
+
+    if (connection.Query(sql, rows) && rows.Next()) {
+        tables = rows.GetField(0) ? rows.GetField(0) : "0";
+        world = rows.GetField(1) && atoi(rows.GetField(1)) > 0;
+    }
+
+    rows.Free();
+    std::string exists;
+    sql = "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name = ";
+    connection.AppendQuoted(sql, name.data(), name.size());
+    connection.QueryValue(sql, exists);
+
+    if (exists == "0") {
+        result.text += " The database '" + name + "' does not exist: your emulator's setup creates it.";
+    } else if (world) {
+        result.text += " '" + name + "': " + tables + " tables, the emulator's world data.";
+        result.ready = true;
+    } else {
+        result.text += " '" + name + "': " + tables + " tables, but no creature_template: is it the world database?";
+    }
+}
+
 static DWORD WINAPI TestDatabase(void* param) {
     DatabaseTestJob* job = static_cast<DatabaseTestJob*>(param);
-    DatabaseTestResult* result = new DatabaseTestResult;
-    result->database = job->database;
+    DatabaseTestResult* result = new DatabaseTestResult{ job->database, false, false, std::string() };
 
+    // The server first, without the database: whether the address, user and password work.
+    MySqlSettings server = job->settings;
+    server.database.clear();
     MySqlConnection connection;
-    result->ok = connection.Connect(job->settings);
 
-    if (result->ok) {
-        std::string tables;
-        connection.QueryValue("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()", tables);
-        const char* library = MySqlGetClientPath();
-        const char* name = strrchr(library, '\\');
-        result->text = "Connected: server " + connection.GetServerVersion() + ", " + tables + " tables (" + (name ? name + 1 : library) + ")";
+    if (job->settings.database.empty()) {
+        result->text = "Enter the database's name.";
+    } else if (!connection.Connect(server)) {
+        result->text = ConnectError(connection);
     } else {
-        result->text = connection.GetError();
+        result->ok = true;
+        result->text = "Connected (server " + connection.GetServerVersion() + ").";
 
-        if (connection.GetErrorNumber() == MYSQL_ER_BAD_DB_ERROR) {
-            result->text += " Import Client DBCs creates it.";
+        if (job->database == WOWEDITDATABASE_DBC) {
+            TestDbcDatabase(connection, job->settings.database, *result);
+        } else {
+            TestEmulatorDatabase(connection, job->settings.database, *result);
         }
     }
 
@@ -210,7 +302,14 @@ void CDbcTransferDlg::Run() {
         char text[64];
 
         if (this->m_mode == MODE_IMPORT) {
-            if (DbcSqlImport(connection, table, item.data.data(), item.data.size(), item.replace, &rows, error)) {
+            // An outdated table goes first: CREATE TABLE IF NOT EXISTS then makes it as the definition has it.
+            if (item.recreate && !DbcSqlDropTable(connection, table, error)) {
+                this->Post(i + 1, "FAILED " + error);
+                this->m_failed++;
+                continue;
+            }
+
+            if (DbcSqlImport(connection, table, item.data.data(), item.data.size(), item.replace || item.recreate, &rows, error)) {
                 snprintf(text, sizeof(text), ": %u rows", rows);
                 this->Post(i + 1, table.name + std::string(text));
                 this->m_done++;

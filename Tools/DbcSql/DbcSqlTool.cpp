@@ -9,8 +9,10 @@
 //     roundtrip <dbcdir> <dir>   imports <dbcdir> (replacing), exports to <dir>, compares the files byte for byte;
 //                                use a scratch database
 //     list                       the tables and their row counts
+//     status                     whether the database is ready: its missing, outdated, empty and filled tables
+//                                (exit code 0 when ready)
 //   options:
-//     --host <h> (localhost)  --port <p> (3306)  --user <u> (root)  --password <p>  --database <d> (dbc)
+//     --host <h> (localhost)  --port <p> (3306)  --user <u> (root)  --password <p>  --database <d> (wowedit_dbc)
 //     --table <name>          only this table (repeatable)
 //     --client-lib <path>     libmariadb.dll / libmysql.dll to load (default: searched, MySqlClient.h)
 //   The password can also come from the DBCSQL_PASSWORD environment variable.
@@ -26,7 +28,7 @@
 #include "Tools/DbcSql/DbcSql.h"
 
 static void Usage() {
-    fputs("usage: DbcSqlTool create|import <dir> [--replace]|export <dir>|roundtrip <dbcdir> <dir>|list\n"
+    fputs("usage: DbcSqlTool create|import <dir> [--replace]|export <dir>|roundtrip <dbcdir> <dir>|list|status\n"
           "       [--host h] [--port p] [--user u] [--password p] [--database d] [--table name]... [--client-lib path]\n",
         stderr);
 }
@@ -74,7 +76,7 @@ int main(int argc, char** argv) {
     MySqlSettings settings;
     settings.host = "localhost";
     settings.user = "root";
-    settings.database = "dbc";
+    settings.database = "wowedit_dbc";
     bool replace = false;
 
     if (const char* password = getenv("DBCSQL_PASSWORD")) {
@@ -119,10 +121,56 @@ int main(int argc, char** argv) {
 
     const size_t needed = command == "import" || command == "export" ? 1 : command == "roundtrip" ? 2 : 0;
 
-    if ((command != "create" && command != "import" && command != "export" && command != "roundtrip" && command != "list")
+    if ((command != "create" && command != "import" && command != "export" && command != "roundtrip" && command != "list"
+            && command != "status")
         || positional.size() != needed) {
         Usage();
         return 2;
+    }
+
+    // The database's state, on a connection to the server (the database may not exist).
+    if (command == "status") {
+        MySqlSettings server = settings;
+        server.database.clear();
+        MySqlConnection connection;
+        DbcSqlDatabaseState state;
+        std::string error;
+
+        if (!connection.Connect(server)) {
+            fprintf(stderr, "%s\n", connection.GetError().c_str());
+            return 2;
+        }
+
+        if (!DbcSqlInspect(connection, settings.database, state, error)) {
+            fprintf(stderr, "%s\n", error.c_str());
+            return 2;
+        }
+
+        printf("%s, server %s, database %s\n", MySqlGetClientPath(), connection.GetServerVersion().c_str(),
+            settings.database.c_str());
+
+        if (!state.exists) {
+            printf("the database does not exist (create or import makes it)\n");
+            return 1;
+        }
+
+        printf("%zu filled, %zu empty, %zu missing, %zu outdated (columns of an older definition), %d other tables\n",
+            state.filled.size(), state.empty.size(), state.missing.size(), state.mismatched.size(), state.otherTables);
+
+        if (!state.missing.empty()) {
+            printf("missing: %s\n", DbcSqlListNames(state.missing, state.missing.size()).c_str());
+        }
+
+        if (!state.mismatched.empty()) {
+            printf("outdated: %s\n", DbcSqlListNames(state.mismatched, state.mismatched.size()).c_str());
+        }
+
+        if (!state.empty.empty()) {
+            printf("empty: %s\n", DbcSqlListNames(state.empty, state.empty.size()).c_str());
+        }
+
+        printf("%s\n", state.IsReady() ? "ready" : "not ready");
+        return state.IsReady() ? 0 : 1;
     }
 
     if (tables.empty()) {

@@ -109,5 +109,9 @@ class MySqlResult {
 static const uint32_t MYSQL_ER_BAD_DB_ERROR = 1049; // unknown database
 static const uint32_t MYSQL_ER_ACCESS_DENIED_ERROR = 1045;
 static const uint32_t MYSQL_ER_NO_SUCH_TABLE = 1146;
+// Client error numbers.
+static const uint32_t MYSQL_CR_CONNECTION_ERROR = 2002; // no server on the socket or pipe
+static const uint32_t MYSQL_CR_CONN_HOST_ERROR = 2003; // no server at the address and port
+static const uint32_t MYSQL_CR_UNKNOWN_HOST = 2005;
 
 #endif

@@ -386,8 +386,16 @@ LRESULT CMainFrame::OnDatabaseStartup(WPARAM, LPARAM) {
 LRESULT CMainFrame::OnDatabaseTested(WPARAM, LPARAM result) {
     DatabaseTestResult* test = reinterpret_cast<DatabaseTestResult*>(result);
 
-    if (test->ok) {
+    if (test->ok && test->ready) {
         this->SetMessageText(Utf8ToCString("DBC database: " + test->text));
+    } else if (test->ok) {
+        // Reachable, but empty, incomplete or made by older definitions: the import is the next step.
+        const CString message = _T("The DBC database needs an import:\n\n") + Utf8ToCString(test->text)
+            + _T("\n\nOpen Project Settings > Database?");
+
+        if (this->MessageBox(message, _T("WowEdit"), MB_YESNO | MB_ICONINFORMATION) == IDYES) {
+            this->ShowDatabaseSettings();
+        }
     } else {
         const CString message = _T("The DBC database cannot be reached:\n\n") + Utf8ToCString(test->text)
             + _T("\n\nOpen Project Settings > Database?");

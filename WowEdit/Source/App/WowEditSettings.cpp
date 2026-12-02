@@ -297,7 +297,7 @@ struct DatabaseSection {
 };
 
 static const DatabaseSection s_databases[NUM_WOWEDITDATABASES] = {
-    { "DbcDatabase", "dbc" },
+    { "DbcDatabase", "wowedit_dbc" },
     { "EmulatorDatabase", "world" },
 };
 
