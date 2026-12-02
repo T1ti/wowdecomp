@@ -41,6 +41,8 @@ static TSGrowableArray<WowEditSelectEntry> s_selection;
 static TSGrowableArray<PendingSelect> s_pendingSelects;
 static const WowEditSelectProvider* s_providers[MAX_PROVIDERS];
 static uint32_t s_providerCount;
+static bool s_builtInRegistered;
+static uint32_t s_serial;
 static bool s_cursorMode;
 static uint32_t s_toolSelectKinds;
 
@@ -128,7 +130,10 @@ static const WowEditSelectProvider s_mapObjectProvider = { WOWEDITSELECT_MAP_OBJ
 
 // ---- Providers and modes
 
+static void RegisterBuiltInProviders();
+
 void WowEditRegisterSelectProvider(const WowEditSelectProvider* provider) {
+    RegisterBuiltInProviders();
     STORM_ASSERT(s_providerCount < MAX_PROVIDERS);
 
     for (uint32_t i = 0; i < s_providerCount; i++) {
@@ -141,7 +146,8 @@ void WowEditRegisterSelectProvider(const WowEditSelectProvider* provider) {
 }
 
 static void RegisterBuiltInProviders() {
-    if (!s_providerCount) {
+    if (!s_builtInRegistered) {
+        s_builtInRegistered = true;
         WowEditRegisterSelectProvider(&s_mapObjectProvider);
     }
 }
@@ -166,17 +172,20 @@ static void RemoveEntry(uint32_t index) {
     }
 
     s_selection.SetCount(s_selection.Count() - 1);
+    s_serial++;
+}
+
+void WowEditDeselectKinds(uint32_t kinds) {
+    for (uint32_t i = s_selection.Count(); i-- > 0;) {
+        if (kinds & s_selection.m_data[i].kind) {
+            RemoveEntry(i);
+        }
+    }
 }
 
 // The entries of kinds no longer selectable go.
 static void DropUnselectable() {
-    const uint32_t kinds = WowEditGetSelectKinds();
-
-    for (uint32_t i = s_selection.Count(); i-- > 0;) {
-        if (!(kinds & s_selection.m_data[i].kind)) {
-            RemoveEntry(i);
-        }
-    }
+    WowEditDeselectKinds(~WowEditGetSelectKinds());
 }
 
 void WowEditSetCursorMode(bool on) {
@@ -213,7 +222,27 @@ void WowEditCancelSelect() {
 }
 
 void WowEditClearSelection() {
+    if (s_selection.Count()) {
+        s_selection.SetCount(0);
+        s_serial++;
+    }
+}
+
+void WowEditSetSelection(const WowEditSelectEntry* entries, uint32_t count) {
+    const uint32_t kinds = WowEditGetSelectKinds();
     s_selection.SetCount(0);
+
+    for (uint32_t i = 0; i < count; i++) {
+        if (kinds & entries[i].kind) {
+            *s_selection.New() = entries[i];
+        }
+    }
+
+    s_serial++;
+}
+
+uint32_t WowEditGetSelectionSerial() {
+    return s_serial;
 }
 
 uint32_t WowEditGetSelectionCount() {
@@ -234,6 +263,18 @@ static const char* FileName(const char* path) {
     }
 
     return name;
+}
+
+// "unique ID 1234" for a map object, "creature 1234" for a spawn (its GUID).
+static const char* KeyName(const WowEditSelectEntry& entry) {
+    switch (entry.kind) {
+        case WOWEDITSELECT_CREATURE:
+            return "creature";
+        case WOWEDITSELECT_GAMEOBJECT:
+            return "gameobject";
+        default:
+            return "unique ID";
+    }
 }
 
 static bool SameObject(const WowEditSelectEntry& a, const WowEditSelectEntry& b) {
@@ -284,8 +325,10 @@ static void ApplySelect(const PendingSelect& pick, const C3Vector& cameraPositio
 
         if (hit) {
             *s_selection.New() = entry;
-            ConsolePrintf("WowEdit: selected %s (unique ID %u)", FileName(entry.name), entry.id);
+            s_serial++;
+            ConsolePrintf("WowEdit: selected %s (%s %u)", FileName(entry.name), KeyName(entry), entry.id);
         } else if (had) {
+            s_serial++;
             ConsolePrintf("WowEdit: selection cleared");
         }
 
@@ -305,6 +348,7 @@ static void ApplySelect(const PendingSelect& pick, const C3Vector& cameraPositio
     }
 
     *s_selection.New() = entry;
+    s_serial++;
     ConsolePrintf("WowEdit: added %s (%u selected)", FileName(entry.name), s_selection.Count());
 }
 

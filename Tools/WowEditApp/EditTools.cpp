@@ -219,6 +219,31 @@ void CAreaTool::OnUpdateToolAreaPaint(CCmdUI* cmdUI) {
     this->Update(cmdUI);
 }
 
+// ---- Spawn Tool
+
+BEGIN_MESSAGE_MAP(CSpawnTool, CEditTool)
+    ON_COMMAND(ID_VIEW_SPAWN_TOOL, &CSpawnTool::OnToolSpawn)
+    ON_UPDATE_COMMAND_UI(ID_VIEW_SPAWN_TOOL, &CSpawnTool::OnUpdateToolSpawn)
+END_MESSAGE_MAP()
+
+bool CSpawnTool::IsUp() {
+    return this->m_up;
+}
+
+// The frame brings the window out and puts it away to match (CMainFrame::UpdateToolWindows).
+void CSpawnTool::SetUp(bool up) {
+    this->m_up = up;
+    WowEditSetToolSelectKinds(up ? WOWEDITSELECT_SPAWNS : WOWEDITSELECT_NONE);
+}
+
+void CSpawnTool::OnToolSpawn() {
+    this->Toggle();
+}
+
+void CSpawnTool::OnUpdateToolSpawn(CCmdUI* cmdUI) {
+    this->Update(cmdUI);
+}
+
 // ---- Location Info
 
 BEGIN_MESSAGE_MAP(CLocationInfoTool, CEditTool)

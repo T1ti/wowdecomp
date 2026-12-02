@@ -24,14 +24,25 @@
 //   [ ] Show Region Threshold Popout        [Dynamic Tags]
 //   [Wiki] [History] [Validate]
 //
-// It opens on the region the camera is in. The checked spawns are drawn in the world near the camera (WowEditSpawns.h), the selected ones highlighted with their
-// names. Snap Camera (or selecting, with Snap Camera On Select, or a middle click on an entry) brings the camera to the selection's first spawn. Show
-// Paths draws the selected creatures' waypoint paths. Edit Selection opens a spawn's row (creature or gameobject) in
-// the row editor.
+// The window is the Spawn Tool's (CSpawnTool, EditTools.h): out while the tool is up, which puts the other tools down;
+// closing it puts the tool down. It opens on the region the camera is in. The checked spawns are drawn in the world
+// near the camera (WowEditSpawns.h), as their models with Show Spawn Models (on at first), the selected ones with their
+// orientation and names. Snap Camera (or selecting, with Snap Camera On Select, or a middle click on an entry) brings
+// the camera to the selection's first spawn. Show Paths draws the selected creatures' waypoint paths. Edit Selection
+// opens a spawn's row (creature or gameobject) in the row editor.
+//
+// Selection: the editor's (WowEditSelection.h), the one a left click in the world sets, is the selection here. A click
+// on a spawn selects it (Shift adds or takes it out), a click on the ground or the sky clears it; choosing a group or
+// a spawn in the tree selects its spawns, a region or a folder none. The tree follows the clicks: it opens to the
+// clicked spawn's entry (its group's, for a whole group), without the camera snap; with spawns of several entries
+// selected, or of none the filter shows, no entry is.
+//
+// The world click actions (Move, Copy, Face) are to act on the selection where the click lands on the ground, in
+// place of clearing it; a click on a spawn still selects it. They are not there yet.
 //
 // Not there yet (shown disabled, as the editor's other pending commands): the edits of the tree (regions, folders and
 // groups are made from the database, not kept: see SpawnTree.h), copying, deleting and undo, the live server
-// (Force Live Update, Respawn), the world click actions but None, the radii, models, area triggers and the rest.
+// (Force Live Update, Respawn), the world click actions but None, the radii, area triggers and the rest.
 
 #include "StdAfx.h"
 #include <cstdint>
@@ -65,6 +76,7 @@ class CSpawnToolDlg : public CDialog {
     afx_msg void OnCollapseAll();
     afx_msg void OnEditSelection();
     afx_msg void OnShowPaths();
+    afx_msg void OnShowModels();
     afx_msg void OnItemExpanding(NMHDR* header, LRESULT* result);
     afx_msg void OnTreeClick(NMHDR* header, LRESULT* result);
     afx_msg void OnTreeKeyDown(NMHDR* header, LRESULT* result);
@@ -107,7 +119,16 @@ class CSpawnToolDlg : public CDialog {
     void UpdateChecks(HTREEITEM first);
     void ExpandAll(HTREEITEM first);
     void PushPoints();
-    void UpdateSelection();
+    // The tree's entry chosen: its spawns become the selection.
+    void SelectFromTree();
+    // The selection's spawns (m_selected), from the editor's.
+    void ReadSelection();
+    // The tree's entry for the selection, opened to and chosen (without the camera snap).
+    void FollowSelection();
+    HTREEITEM FindChild(HTREEITEM parent, LPARAM node);
+    HTREEITEM OpenTo(uint32_t spawn, bool group);
+    // What the selection shows: its paths, the Edit button.
+    void ShowSelection();
     void SnapCamera();
     // The region the camera is in, opened and selected (the camera stays).
     void SelectCameraRegion();
@@ -117,8 +138,10 @@ class CSpawnToolDlg : public CDialog {
     CImageList m_images;
     SpawnTree m_spawns;
     std::vector<bool> m_groupMatches;
-    std::vector<uint32_t> m_selected; // the selected node's spawns
+    std::vector<uint32_t> m_selected; // the selected spawns
+    uint32_t m_selectionSerial; // the editor's selection as last read (WowEditGetSelectionSerial)
     std::string m_pattern;
+    CString m_treeStatus; // the tree's counts
     CSize m_minimumSize;
     int m_folderImage;
     int32_t m_triedMapId;

@@ -20,6 +20,7 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "WoW/Source/WorldClient/World.h"
 
+class CM2Model;
 class CMapBaseObj;
 class CMapChunk;
 class CMapObjDef;
@@ -38,6 +39,14 @@ struct WowEditMapObjectHit {
     CMapBaseObj* doodad; // the M2's owner (a CMapDoodadDef), or nullptr
 };
 bool WowEditPickMapObject(const C3Vector& start, const C3Vector& end, bool wmos, bool m2s, float* distance, WowEditMapObjectHit& hit);
+
+// The editor's own models (WowEditModels.h) along the ray, as the game picks the units and game objects under the
+// cursor (CGWorldFrame::FindClosestModel): each model the caller adds between the begin and the end is tested by its
+// render triangles in its current pose. A model not loaded yet is left out (CM2Model::AddToHitList). The end returns
+// the owner of the nearest hit nearer than *distance (which it lowers), or null.
+void WowEditBeginModelPick();
+void WowEditAddModelPick(CM2Model* model, void* owner);
+void* WowEditEndModelPick(const C3Vector& start, const C3Vector& end, float* distance);
 
 // What the game's world hit test reports along the ray (World::Intersect with the hit-test debug info, as the
 // client's debug display fills it), for Location Info.

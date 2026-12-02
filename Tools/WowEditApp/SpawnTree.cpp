@@ -54,6 +54,17 @@ static float ToFloat(const char* text) {
     return strtof(text, nullptr);
 }
 
+// The first of creature_template's display IDs (modelid1 to modelid4) that is set. The server picks one of them for
+// each spawn as it comes; the first stands for them here. 0 in a schema without those columns (a newer TrinityCore's
+// creature_template_model, not read): such a spawn shows a model only through its own creature.modelid.
+static std::string TemplateModel(const DbTable& creatureTemplate) {
+    if (creatureTemplate.FindColumn("modelid1") < 0) {
+        return "0";
+    }
+
+    return "COALESCE(NULLIF(modelid1, 0), NULLIF(modelid2, 0), NULLIF(modelid3, 0), NULLIF(modelid4, 0), 0)";
+}
+
 // On a continent the zone (Elwynn Forest, with Northshire and Goldshire in it); in an instance the area itself.
 std::string SpawnTree::AreaRegion(int32_t areaId) {
     const int32_t area = this->m_continent ? WowEditGetZoneOf(areaId) : areaId;
@@ -90,7 +101,13 @@ void SpawnTree::Clear() {
     this->folders.clear();
     this->regions.clear();
     this->m_areaTitles.clear();
+    this->m_byKey.clear();
     this->m_mapId = -1;
+}
+
+int32_t SpawnTree::Find(SPAWNTYPE type, uint32_t guid) const {
+    const auto found = this->m_byKey.find(SpawnKey(type, guid));
+    return found != this->m_byKey.end() ? static_cast<int32_t>(found->second) : -1;
 }
 
 static const char* PoseName(const Spawn& spawn, const SpawnFacts& facts, bool pooled) {
@@ -157,7 +174,7 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
     const DbTable& poolTemplate = *tables[9];
 
     std::vector<SpawnFacts> facts;
-    std::unordered_map<uint64_t, uint32_t> byKey;
+    std::unordered_map<uint64_t, uint32_t>& byKey = this->m_byKey;
 
     // ---- The spawns, creatures then game objects, each by GUID.
     {
@@ -176,6 +193,9 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
         query.AddColumn(DbLookup(creatureTemplate, "type", entry));
         query.AddColumn(DbLookup(creatureAddon, "StandState", guid));
         query.AddColumn(DbLookup(creatureAddon, "path_id", guid));
+        query.AddColumn(creature.Qualify("modelid"));
+        query.AddColumn(DbLookup(creatureTemplate, TemplateModel(creatureTemplate), entry));
+        query.AddColumn(DbLookup(creatureTemplate, "scale", entry));
         query.AddCondition(DbEquals(creature.Qualify("map"), mapId));
         query.SetOrder(guid, false);
 
@@ -196,6 +216,10 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
             spawn.facing = ToFloat(rows.Get(row, 5));
             spawn.name = rows.Get(row, 8);
             spawn.pathId = static_cast<uint32_t>(rows.GetInt(row, 11));
+            const int64_t model = rows.GetInt(row, 12);
+            spawn.displayId = static_cast<int32_t>(model ? model : rows.GetInt(row, 13));
+            spawn.scale = ToFloat(rows.Get(row, 14));
+            spawn.rotation[0] = spawn.rotation[1] = spawn.rotation[2] = spawn.rotation[3] = 0.0f;
             spawn.group = 0;
             spawn.shown = true;
 
@@ -230,6 +254,12 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
         query.AddColumn(DbLookup(gameObjectTemplate, "name", entry));
         query.AddColumn(DbLookup(gameObjectTemplate, "type", entry));
         query.AddColumn(DbLookup(gameObjectTemplate, "Data0", entry));
+        query.AddColumn(DbLookup(gameObjectTemplate, "displayId", entry));
+        query.AddColumn(DbLookup(gameObjectTemplate, "size", entry));
+        query.AddColumn(gameObject.Qualify("rotation0"));
+        query.AddColumn(gameObject.Qualify("rotation1"));
+        query.AddColumn(gameObject.Qualify("rotation2"));
+        query.AddColumn(gameObject.Qualify("rotation3"));
         query.AddCondition(DbEquals(gameObject.Qualify("map"), mapId));
         query.SetOrder(guid, false);
 
@@ -250,6 +280,13 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
             spawn.facing = ToFloat(rows.Get(row, 5));
             spawn.name = rows.Get(row, 7);
             spawn.pathId = 0;
+            spawn.displayId = static_cast<int32_t>(rows.GetInt(row, 10));
+            spawn.scale = ToFloat(rows.Get(row, 11));
+
+            for (int i = 0; i < 4; i++) {
+                spawn.rotation[i] = ToFloat(rows.Get(row, 12 + i));
+            }
+
             spawn.group = 0;
             spawn.shown = true;
 

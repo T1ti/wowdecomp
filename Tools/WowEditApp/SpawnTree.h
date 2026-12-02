@@ -30,6 +30,7 @@
 #include <cstdint>
 #include <map>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 class MySqlConnection;
@@ -50,6 +51,12 @@ struct Spawn {
     float facing;
     std::string name;
     uint32_t pathId; // creature_addon.path_id: its waypoints (waypoint_data)
+    // How it shows (WowEditSpawns.h): a creature's display (creature.modelid, else its template's first) and object
+    // scale (creature_template.scale); a game object's (gameobject_template.displayId and size) and its rotation
+    // (gameobject.rotation0 to rotation3).
+    int32_t displayId;
+    float scale;
+    float rotation[4];
     uint32_t group;
     bool shown; // drawn in the world (its check box)
 };
@@ -84,6 +91,8 @@ class SpawnTree {
     }
     // The area region a place on the map is in (the camera's), as the spawns there are sorted; -1 for none.
     int32_t FindRegionAt(float x, float y);
+    // A spawn by its GUID; -1 when the map has none.
+    int32_t Find(SPAWNTYPE type, uint32_t guid) const;
 
     std::vector<Spawn> spawns;
     std::vector<SpawnGroup> groups;
@@ -97,6 +106,7 @@ class SpawnTree {
     bool m_continent = false;
     std::string m_mapRegion;
     std::map<int32_t, std::string> m_areaTitles;
+    std::unordered_map<uint64_t, uint32_t> m_byKey; // the spawns by type and GUID
 };
 
 // Blizzard's filter: the pattern anywhere in the text, ignoring case; '*' any text, '?' one character.

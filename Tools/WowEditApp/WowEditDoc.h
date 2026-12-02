@@ -40,6 +40,9 @@ class CWowEditDoc : public CDocument {
     CTerrainTool& GetTerrainTool() {
         return this->m_terrainTool;
     }
+    CSpawnTool& GetSpawnTool() {
+        return this->m_spawnTool;
+    }
     void PutDownTools(const CEditTool* except = nullptr);
 
     protected:
@@ -66,7 +69,8 @@ class CWowEditDoc : public CDocument {
     CFlightBoundsTool m_flightBoundsTool;
     CLocationInfoTool m_locationInfoTool;
     CPlacementPreviewTool m_placementPreviewTool;
-    CEditTool* const m_tools[5];
+    CSpawnTool m_spawnTool;
+    CEditTool* const m_tools[6];
 };
 
 #endif

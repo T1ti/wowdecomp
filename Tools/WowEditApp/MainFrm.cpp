@@ -35,7 +35,7 @@ static const WowEditToolButton s_mainButtons[] = {
     BUTTON(ID_VIEW_WORLD_TOOL, 0),
     BUTTON(ID_PENDING_MINIMAP_VIEW, 1),
     SEPARATOR,
-    BUTTON(ID_VIEW_SPAWN_TOOL, 4),
+    TOGGLE(ID_VIEW_SPAWN_TOOL, 4),
     BUTTON(ID_LIST_SPELLS, 6),
     BUTTON(ID_PENDING_UNKNOWN1, 39),    // A blue face; placeholder icon.
     BUTTON(ID_PENDING_QUESTS, 7),
@@ -139,8 +139,6 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
     ON_UPDATE_COMMAND_UI(ID_VIEW_DISTANCE_BAR, &CFrameWnd::OnUpdateControlBarMenu)
     ON_COMMAND(ID_VIEW_WORLD_TOOL, &CMainFrame::OnViewWorldTool)
     ON_UPDATE_COMMAND_UI(ID_VIEW_WORLD_TOOL, &CMainFrame::OnUpdateViewWorldTool)
-    ON_COMMAND(ID_VIEW_SPAWN_TOOL, &CMainFrame::OnViewSpawnTool)
-    ON_UPDATE_COMMAND_UI(ID_VIEW_SPAWN_TOOL, &CMainFrame::OnUpdateViewSpawnTool)
     ON_COMMAND(ID_VIEW_PROJECT_SETTINGS, &CMainFrame::OnViewProjectSettings)
     ON_UPDATE_COMMAND_UI(ID_VIEW_PROJECT_SETTINGS, &CMainFrame::OnUpdateViewProjectSettings)
     ON_MESSAGE(WM_WOWEDIT_DATABASE_STARTUP, &CMainFrame::OnDatabaseStartup)
@@ -278,7 +276,7 @@ void CMainFrame::OnClose() {
     CFrameWnd::OnClose();
 }
 
-// Once per engine frame: the Terrain window is out while the terrain tools are.
+// Once per engine frame: the Terrain window is out while the terrain tools are, the Spawn Tool while it is up.
 void CMainFrame::UpdateToolWindows() {
     if (this->m_worldDlg.GetSafeHwnd() && this->m_worldDlg.IsWindowVisible()) {
         this->m_worldDlg.Refresh();
@@ -288,12 +286,11 @@ void CMainFrame::UpdateToolWindows() {
         this->m_projectSettingsDlg.Refresh();
     }
 
-    if (this->m_spawnDlg.GetSafeHwnd() && this->m_spawnDlg.IsWindowVisible()) {
-        this->m_spawnDlg.Refresh();
-    }
-
     CWowEditDoc* document = theApp.GetDocument();
-    const bool checked = document && document->GetSession() && document->GetTerrainTool().IsUp();
+    const bool session = document && document->GetSession();
+    this->UpdateSpawnTool(session && document->GetSpawnTool().IsUp());
+
+    const bool checked = session && document->GetTerrainTool().IsUp();
 
     if (!this->m_terrainDlg.GetSafeHwnd() && (!checked || !this->m_terrainDlg.Create(this))) {
         return;
@@ -335,27 +332,25 @@ void CMainFrame::OnUpdateViewWorldTool(CCmdUI* cmdUI) {
     cmdUI->SetCheck(this->m_worldDlg.GetSafeHwnd() && this->m_worldDlg.IsWindowVisible());
 }
 
-// ---- The Spawn Tool: Spawning > Spawn Tool, the main toolbar's third button
+// ---- The Spawn Tool: Spawning > Spawn Tool, the main toolbar's third button (CSpawnTool)
 
-void CMainFrame::OnViewSpawnTool() {
-    if (!this->m_spawnDlg.GetSafeHwnd() && !this->m_spawnDlg.Create(this)) {
+// Out, in front, when the tool is picked up; put away when it is put down (another tool picked up, Esc).
+void CMainFrame::UpdateSpawnTool(bool up) {
+    if (!this->m_spawnDlg.GetSafeHwnd() && (!up || !this->m_spawnDlg.Create(this))) {
         return;
     }
 
-    if (this->m_spawnDlg.IsWindowVisible()) {
-        this->m_spawnDlg.ShowWindow(SW_HIDE);
-        return;
+    if (up != (this->m_spawnDlg.IsWindowVisible() != FALSE)) {
+        if (up) {
+            this->m_spawnDlg.Place();
+        }
+
+        this->m_spawnDlg.ShowWindow(up ? SW_SHOW : SW_HIDE);
     }
 
-    this->m_spawnDlg.Place();
-    this->m_spawnDlg.ShowWindow(SW_SHOW);
-    this->m_spawnDlg.Refresh();
-}
-
-void CMainFrame::OnUpdateViewSpawnTool(CCmdUI* cmdUI) {
-    CWowEditDoc* document = theApp.GetDocument();
-    cmdUI->Enable(document && document->GetSession());
-    cmdUI->SetCheck(this->m_spawnDlg.GetSafeHwnd() && this->m_spawnDlg.IsWindowVisible());
+    if (up) {
+        this->m_spawnDlg.Refresh();
+    }
 }
 
 // ---- The Project Settings window: Project > Project Settings

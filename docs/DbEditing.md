@@ -178,8 +178,19 @@ Spells editor does with its spell buttons.
 The Spawn Tool (Spawning > Spawn Tool, the main toolbar's third button) is not a list window: it shows the server's
 spawns of the open map (the emulator database's `creature` and `gameobject`) as a tree, after Blizzard's. It reads
 the map's spawns when a map opens (about 50,000 on a continent, a few seconds), and draws the checked ones in the
-world near the camera (`WowEditSpawns.h`): cyan for creatures, gold for game objects, the selection in white with its
-orientation ring and name, out to 500 yards. It opens on the region the camera is in, expanded.
+world near the camera (`WowEditSpawns.h`), out to 500 yards: as their models with Show Spawn Models (on at first),
+else as markers, cyan for creatures and gold for game objects. A creature shows its display (`creature.modelid`, else
+the first of its template's `modelid1`-`4`) at its template's scale, dressed as the game dresses it (a humanoid NPC's
+baked skin, hair and items); a game object its `displayId` at its `size`, turned by its `rotation0`-`3`. A spawn
+with no M2 to show (no display, a WMO display, a missing file) keeps its marker. It opens on the region the camera is
+in, expanded.
+
+The Spawn Tool is one of the editor's tools: picking it up puts the others (the terrain brush, Area List...) down
+and puts its window out; picking another up, Esc, or closing the window puts it down. While it is up, a left click in
+the world selects a spawn (by the model's triangles, or the marker), Shift+click adds or removes one, and a click on
+the ground or the sky clears the selection. The selection is the editor's own (`WowEditSelection.h`, shared with
+Location Info's map objects): the tree opens to a clicked spawn, and choosing a group or a spawn in the tree selects
+its spawns. The selected spawns show their box, orientation ring and name.
 
 Blizzard's server stores regions, folders and spawn groups; TrinityCore's world database has no regions or folders,
 so `SpawnTree` makes them from what is there:
@@ -199,7 +210,8 @@ What works: the filter (names, region and folder names, or a GUID), Show Empty R
 spawns in the world), Check/Uncheck All, Expand/Collapse All, Snap Camera (also on select, or a middle click on an entry), Show Paths (the selected
 creatures' `waypoint_data` path, through `creature_addon.path_id`), and Edit Selection (one spawn's row in the row
 editor). The rest is disabled until it exists: tree edits (regions and folders need a table of their own), copy,
-delete, undo, the live server buttons, the world click actions, the radii, spawn models and the other displays.
+delete, undo, the live server buttons, the world click actions (Move, Copy, Face: meant to act on the selection
+where a click lands on the ground, in place of clearing it), the radii and the other displays.
 
 ## Connections and threads
 

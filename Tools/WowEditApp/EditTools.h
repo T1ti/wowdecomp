@@ -13,8 +13,11 @@
 //                   the in-game view, the time of day, the movement keys.
 //   CTerrainTool    the terrain brush (WowEdit/Source/WowEditTerrain.h), with the Terrain window (TerrainDlg.h).
 //   CAreaTool       Area List: painting chunk area overrides, with the Area IDs overlay out.
+//   CSpawnTool      the Spawn Tool: the server's spawns, with the Spawn Tool window (SpawnToolDlg.h).
 //
-// The tools (CEditTool) are the left toolbar's modes: one up at a time, which the document sees to.
+// The tools (CEditTool) are the modes of the toolbars: one up at a time, which the document sees to. Each one up owns
+// the left click in the world (a stroke, a paint, a spawn picked): making them exclusive keeps a click to one meaning,
+// and a tool's window comes out and goes away with it, as the Terrain window with the brush (MainFrm.h).
 
 #include "StdAfx.h"
 
@@ -85,6 +88,25 @@ class CAreaTool : public CEditTool {
 
     private:
     bool m_overlayWasOn = false;
+};
+
+// The Spawn Tool, the main toolbar's third button (Spawning > Spawn Tool): up while its window is out. Left clicks
+// select the spawns (WowEditSetToolSelectKinds; WowEditSpawns.h), which the window's tree follows; putting it down
+// takes them out of the selection and the spawns out of the world.
+class CSpawnTool : public CEditTool {
+    public:
+    using CEditTool::CEditTool;
+
+    bool IsUp() override;
+    void SetUp(bool up) override;
+
+    protected:
+    afx_msg void OnToolSpawn();
+    afx_msg void OnUpdateToolSpawn(CCmdUI* cmdUI);
+    DECLARE_MESSAGE_MAP()
+
+    private:
+    bool m_up = false;
 };
 
 // Location Info, the cursor mode: left clicks select any map object (WowEditSetCursorMode). Not exclusive: it stays

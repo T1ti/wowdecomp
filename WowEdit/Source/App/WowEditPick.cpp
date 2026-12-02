@@ -3,6 +3,7 @@
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include <cstring>
+#include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Model2/M2Scene.h"
 #include "Engine/Source/Services/Camera.h"
 #include "Engine/Source/Tempest/C2Vector.h"
@@ -101,6 +102,29 @@ bool WowEditPickMapObject(const C3Vector& start, const C3Vector& end, bool wmos,
     }
 
     return found && (hit.mapObjDef || hit.doodad);
+}
+
+void WowEditBeginModelPick() {
+    World::s_m2Scene->BeginHitTest();
+}
+
+void WowEditAddModelPick(CM2Model* model, void* owner) {
+    model->AddToHitList(CM2Model::HIT_TEST_RENDER, 0, owner);
+}
+
+// In the M2 scene's view space, as CMap::VectorIntersect ends its model pass.
+void* WowEditEndModelPick(const C3Vector& start, const C3Vector& end, float* distance) {
+    const C3Vector viewStart = start * CWorldScene::camTransportView;
+    const C3Vector viewEnd = end * CWorldScene::camTransportView;
+    float t = *distance;
+    void* owner = World::s_m2Scene->EndHitTest(viewStart, viewEnd, t, 0);
+
+    if (!owner || t >= *distance) {
+        return nullptr;
+    }
+
+    *distance = t;
+    return owner;
 }
 
 bool WowEditPickLocation(const C3Vector& start, const C3Vector& end, WowEditLocation& location) {

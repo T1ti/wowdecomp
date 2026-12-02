@@ -528,8 +528,7 @@ END
 STRINGTABLE
 BEGIN
     ID_PENDING_MINIMAP_VIEW     "Select Minimap View Mode for the camera (not available yet)\nMinimap View"
-    ID_VIEW_SPAWN_TOOL          "Show the spawn tool: the server's creatures and game objects on this map
-Spawn Tool"
+    ID_VIEW_SPAWN_TOOL          "Pick up the spawn tool: show and select the server's creatures and game objects on this map\nSpawn Tool"
     ID_TOOL_PREVIEW_CREATURE    "TEST: preview a creature at the terrain cursor (places nothing)\nTEST: Creature Placement Preview"
     ID_PENDING_QUESTS           "Quests (not available yet)\nQuests"
     ID_PENDING_LIGHTING         "Lighting (not available yet)\nLighting"

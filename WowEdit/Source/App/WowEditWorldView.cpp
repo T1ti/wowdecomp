@@ -84,7 +84,8 @@
 //   CM2Model::SetDebugWorldCollision (debug builds)      the same
 //   CWorld::Render                                       CWorldScene::Render: not CheckAndSendBotDetected, which
 //                                                        reports to the server
-//   RenderFootprints, units, name plates, spells         skipped: no game objects
+//   RenderFootprints, units, name plates, spells         skipped: no game objects (the Spawn Tool's models,
+//                                                        WowEditSpawns.h, are the editor's own in the M2 scene)
 //   the M2 passes, detail doodads, liquids, weather,     the same, in the same order
 //   barriers, particulates, glares
 //   WorldDebugRenderLate (debug builds)                  the same (it draws the portal planes CMapObj defers)
@@ -441,6 +442,10 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
     }
 
     const WorldStreamingView streaming = UpdateViewInputs(forward);
+    if (const MapRec* map = s_map.GetMap()) {
+        WowEditUpdateSpawnModels(position, map->m_ID);
+    }
+
     if (WowEditPlacementIsActive()) {
         C3Vector hit;
         const bool valid = !WowEditCameraIsLooking() && PickCursorTerrain(position, hit);
@@ -665,6 +670,7 @@ void WowEditWorldShutdown() {
     s_terrainEdits = nullptr;
 
     WowEditPlacementClear();
+    WowEditReleaseSpawnModels();
     s_map.Close();
 
     WorldEditSetView(nullptr);
@@ -692,6 +698,7 @@ static bool LoadMap(int32_t mapId, const C3Vector* position, bool reloadAssets, 
     }
     s_map.Close();
     if (reloadAssets) {
+        WowEditReleaseSpawnModels();
         AsyncFileReadWaitAll();
         if (World::s_m2Scene) {
             World::s_m2Scene->m_cache->ClearSharedHash();
@@ -854,6 +861,10 @@ static bool UnlinkSharedModels(Match match) {
 }
 
 void WowEditWorldReloadAsset(const char* path, bool& reopenMap, bool& refreshPlacement) {
+    // The spawns' models let go of theirs first, so they do not hold the map open: they are made again from the files
+    // as they are drawn.
+    WowEditReleaseSpawnModels();
+
     const char* extension = strrchr(path, '.');
     if (!extension) {
         return;

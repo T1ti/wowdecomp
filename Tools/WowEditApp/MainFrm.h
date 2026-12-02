@@ -5,9 +5,9 @@
 // Edit, View, Terrain, World, Spawning, State Control, Text, Spells, Items, Misc, Help), three docked toolbars (the
 // main toolbar along the top, the tools down the left, the display toggles along the bottom) and the status bar. The
 // menus and accelerators come from WowEdit.rc, the buttons from the tables in MainFrm.cpp. The Render Distance bar
-// docks on the right, hidden until asked for; the Terrain window (TerrainDlg.h) is out while the terrain tools are,
-// the World window (WorldDlg.h) and the Spawn Tool (SpawnToolDlg.h) until closed. The bar layout and the window placement are kept
-// in WowEdit.ini. The data tables' list windows (Spells > Spells...) are DbTables.h's.
+// docks on the right, hidden until asked for; the Terrain window (TerrainDlg.h) is out while the terrain tools are, the
+// Spawn Tool (SpawnToolDlg.h) while its tool is (CSpawnTool), the World window (WorldDlg.h) until closed. The bar
+// layout and the window placement are kept in WowEdit.ini. The data tables' list windows (Spells > Spells...) are DbTables.h's.
 //
 // WoWEdit's toolbars are plain MFC toolbars (CToolBar, with grippers): their grip is a raised bar under the classic
 // Windows look of 2010 screenshots and a column of dots under the visual styles of later Windows, as here.
@@ -40,8 +40,6 @@ class CMainFrame : public CFrameWnd {
     afx_msg void OnTimeOfDay();
     afx_msg void OnViewWorldTool();
     afx_msg void OnUpdateViewWorldTool(CCmdUI* cmdUI);
-    afx_msg void OnViewSpawnTool();
-    afx_msg void OnUpdateViewSpawnTool(CCmdUI* cmdUI);
     afx_msg void OnViewProjectSettings();
     afx_msg void OnUpdateViewProjectSettings(CCmdUI* cmdUI);
     afx_msg void OnUpdateTimeOfDay(CCmdUI* cmdUI);
@@ -52,6 +50,7 @@ class CMainFrame : public CFrameWnd {
 
     private:
     void SavePlacement();
+    void UpdateSpawnTool(bool up);
     void ShowTimeOfDayMenu(const CPoint& screen);
 
     CImageList m_icons;
