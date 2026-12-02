@@ -1,6 +1,7 @@
 #include "StdAfx.h"
 #include "DbEnumNames.h"
 #include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "WoW/Source/Object/GameObjectDef.h"
 #include "WoW/Source/Object/Types.h"
 
 // See DbEnumNames.h. One line per enumerator of the code's enum: when one is renamed or added there, do the same here
@@ -539,5 +540,65 @@ static const DbEnumValue s_spellClassSets[] = {
 };
 
 const DbEnum g_spellClassSetNames = { "spellClassSet", s_spellClassSets, COUNT(s_spellClassSets) };
+
+// ---- creature_template.type: the client's CreatureType.dbc names. 0 (no type) has no enumerator.
+static const DbEnumValue s_creatureTypes[] = {
+    { 0, "None" },
+    { CREATURE_TYPE_BEAST, "Beast" },
+    { CREATURE_TYPE_DRAGONKIN, "Dragonkin" },
+    { CREATURE_TYPE_DEMON, "Demon" },
+    { CREATURE_TYPE_ELEMENTAL, "Elemental" },
+    { CREATURE_TYPE_GIANT, "Giant" },
+    { CREATURE_TYPE_UNDEAD, "Undead" },
+    { CREATURE_TYPE_HUMANOID, "Humanoid" },
+    { CREATURE_TYPE_CRITTER, "Critter" },
+    { CREATURE_TYPE_MECHANICAL, "Mechanical" },
+    { CREATURE_TYPE_NOT_SPECIFIED, "Not specified" },
+    { CREATURE_TYPE_TOTEM, "Totem" },
+    { CREATURE_TYPE_NON_COMBAT_PET, "Non-combat Pet" },
+    { CREATURE_TYPE_GAS_CLOUD, "Gas Cloud" },
+};
+
+const DbEnum g_creatureTypeNames = { "CREATURE_TYPE", s_creatureTypes, COUNT(s_creatureTypes) };
+
+// ---- gameobject_template.type: made from the code's names (GameObjectDef.h); 20 and 28 are unused slots.
+static const DbEnumValue s_gameObjectTypes[] = {
+    { TYPE_DOOR, "Door" },
+    { TYPE_BUTTON, "Button" },
+    { TYPE_QUESTGIVER, "Quest Giver" },
+    { TYPE_CHEST, "Chest" },
+    { TYPE_BINDER, "Binder" },
+    { TYPE_GENERIC, "Generic" },
+    { TYPE_TRAP, "Trap" },
+    { TYPE_CHAIR, "Chair" },
+    { TYPE_SPELL_FOCUS, "Spell Focus" },
+    { TYPE_TEXT, "Text" },
+    { TYPE_GOOBER, "Goober" },
+    { TYPE_TRANSPORT, "Transport" },
+    { TYPE_AREADAMAGE, "Area Damage" },
+    { TYPE_CAMERA, "Camera" },
+    { TYPE_MAP_OBJECT, "Map Object" },
+    { TYPE_MO_TRANSPORT, "Map Object Transport" },
+    { TYPE_DUEL_ARBITER, "Duel Arbiter" },
+    { TYPE_FISHINGNODE, "Fishing Node" },
+    { TYPE_RITUAL, "Ritual" },
+    { TYPE_MAILBOX, "Mailbox" },
+    { TYPE_GUARDPOST, "Guard Post" },
+    { TYPE_SPELLCASTER, "Spell Caster" },
+    { TYPE_MEETINGSTONE, "Meeting Stone" },
+    { TYPE_FLAGSTAND, "Flag Stand" },
+    { TYPE_FISHINGHOLE, "Fishing Hole" },
+    { TYPE_FLAGDROP, "Flag Drop" },
+    { TYPE_MINIGAME, "Mini Game" },
+    { TYPE_CAPTUREPOINT, "Capture Point" },
+    { TYPE_AURAGENERATOR, "Aura Generator" },
+    { TYPE_DUNGEON_DIFFICULTY, "Dungeon Difficulty" },
+    { TYPE_BARBER_CHAIR, "Barber Chair" },
+    { TYPE_DESTRUCTIBLE_BUILDING, "Destructible Building" },
+    { TYPE_GUILD_BANK, "Guild Bank" },
+    { TYPE_TRAPDOOR, "Trapdoor" },
+};
+
+const DbEnum g_gameObjectTypeNames = { "GAMEOBJECT_TYPE", s_gameObjectTypes, COUNT(s_gameObjectTypes) };
 
 #undef COUNT

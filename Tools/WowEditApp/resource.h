@@ -148,6 +148,50 @@
 #define IDD_DB_TEXT_PROMPT              140
 #define IDC_PROMPT_LABEL                1240
 #define IDC_PROMPT_TEXT                 1241
+// The Spawn Tool (SpawnToolDlg.h).
+#define IDD_SPAWN_TOOL                  141
+#define IDC_SPAWN_FILTER_LABEL          1400
+#define IDC_SPAWN_FILTER                1401
+#define IDC_SPAWN_FILTER_APPLY          1402
+#define IDC_SPAWN_SHOW_EMPTY            1403
+#define IDC_SPAWN_SNAP_ON_SELECT        1404
+#define IDC_SPAWN_SNAP                  1405
+#define IDC_SPAWN_CHECK_ALL             1406
+#define IDC_SPAWN_UNCHECK_ALL           1407
+#define IDC_SPAWN_EXPAND_ALL            1408
+#define IDC_SPAWN_COLLAPSE_ALL          1409
+#define IDC_SPAWN_TREE                  1410
+#define IDC_SPAWN_STATUS                1411
+#define IDC_SPAWN_EDIT                  1412
+#define IDC_SPAWN_COPY                  1413
+#define IDC_SPAWN_DELETE                1414
+#define IDC_SPAWN_UNDO                  1415
+#define IDC_SPAWN_ADD_REGION            1416
+#define IDC_SPAWN_ADD_FOLDER            1417
+#define IDC_SPAWN_ADD_GROUP             1418
+#define IDC_SPAWN_ADD_POINT             1419
+#define IDC_SPAWN_LIVE_UPDATE           1420
+#define IDC_SPAWN_RESPAWN               1421
+#define IDC_SPAWN_ADD_LOCATION          1422
+#define IDC_SPAWN_ADD_SQUAD             1423
+#define IDC_SPAWN_ACTION_LABEL          1424
+#define IDC_SPAWN_ACTION_NONE           1425
+#define IDC_SPAWN_ACTION_MOVE           1426
+#define IDC_SPAWN_ACTION_COPY           1427
+#define IDC_SPAWN_ACTION_FACE           1428
+#define IDC_SPAWN_SHOW_AGGRO            1429
+#define IDC_SPAWN_SHOW_CALL_FOR_HELP    1430
+#define IDC_SPAWN_SHOW_PATHS            1431
+#define IDC_SPAWN_LOCK_UNSELECTED       1432
+#define IDC_SPAWN_SHOW_REGION_THRESHOLD 1433
+#define IDC_SPAWN_SHOW_SPAWN_MODELS     1434
+#define IDC_SPAWN_SHOW_EMPTY_MODELS     1435
+#define IDC_SPAWN_SHOW_AREA_TRIGGERS    1436
+#define IDC_SPAWN_SNAP_TO_WATER         1437
+#define IDC_SPAWN_DYNAMIC_TAGS          1438
+#define IDC_SPAWN_WIKI                  1439
+#define IDC_SPAWN_HISTORY               1440
+#define IDC_SPAWN_VALIDATE              1441
 
 #define ID_VIEW_GAME                    33027
 #define ID_VIEW_GRID                    33028
@@ -247,6 +291,7 @@
 #define ID_PENDING_UNKNOWN14        33259
 #define ID_VIEW_PROJECT_SETTINGS        33260
 #define ID_PROJECT_RELOAD_ASSETS        33261
+#define ID_VIEW_SPAWN_TOOL              33262
 
 // Control bars. The main toolbar is MFC's (AFX_IDW_TOOLBAR, ID_VIEW_TOOLBAR). New ids for the others, so a bar layout
 // saved by the earlier set of bars (0xE820, the View dialog bar; 0xE821, Brush Settings) is not restored onto these.

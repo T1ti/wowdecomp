@@ -56,6 +56,7 @@
 #include "WowEdit/Source/App/WowEditPlacement.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditSelection.h"
+#include "WowEdit/Source/App/WowEditSpawns.h"
 #include "WowEdit/Source/App/WowEditStats.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
 #include "WowEdit/Source/WowEdit.h"
@@ -477,6 +478,7 @@ static void QueueEditorOverlays(const CSimpleCamera& camera) {
     if (const MapRec* map = s_map.GetMap()) {
         WowEditDrawOverlays(camera.m_position, map->m_ID);
         WowEditDrawSelection(map->m_ID);
+        WowEditDrawSpawnPoints(camera.m_position, map->m_ID);
     }
 
     if (WowEditGetCursorMode()) {
@@ -742,6 +744,22 @@ static bool LoadMap(int32_t mapId, const C3Vector* position, bool reloadAssets, 
 
     ConsolePrintf("WowEdit: map %d (%s) at %.1f %.1f %.1f", mapId, map->m_Directory, camera->m_position.x, camera->m_position.y, camera->m_position.z);
     return true;
+}
+
+void WowEditWorldLookAt(const C3Vector& target) {
+    CSimpleCamera* camera = Camera();
+
+    if (!camera || !s_map.GetMap()) {
+        return;
+    }
+
+    // High enough to see the spawns around it and a patrol's path.
+    const float back = 22.0f;
+    const float up = 14.0f;
+    const float yaw = WowEditCameraYaw();
+    camera->m_position = C3Vector(target.x - cosf(yaw) * back, target.y - sinf(yaw) * back, target.z + up);
+    WowEditCameraSetFacing(yaw, -atan2f(up, back));
+    s_dropToGround = false;
 }
 
 bool WowEditWorldLoadMap(int32_t mapId, const C3Vector* position) {

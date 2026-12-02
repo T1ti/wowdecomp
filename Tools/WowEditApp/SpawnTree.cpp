@@ -1,0 +1,518 @@
+#include "StdAfx.h"
+#include "SpawnTree.h"
+#include <algorithm>
+#include <cctype>
+#include <cstdlib>
+#include <map>
+#include <unordered_map>
+#include "DbAccess.h"
+#include "DbEnumNames.h"
+#include "Tools/DbObject/DbQuery.h"
+#include "WoW/Source/Object/GameObjectDef.h"
+#include "WoW/Source/Object/ObjectClient/Types.h"
+#include "WowEdit/Source/App/WowEditSettings.h"
+#include "WowEdit/Source/App/WowEditSpawns.h"
+
+// See SpawnTree.h.
+
+// TrinityCore's SpawnGroupFlags: the server's own groups (every spawn's default group, the dynamic spawn rates).
+static const uint32_t SPAWNGROUP_FLAG_SYSTEM = 0x1;
+// LockType.dbc: the skills a gathering node's lock asks for.
+static const int32_t LOCKTYPE_HERBALISM = 2;
+static const int32_t LOCKTYPE_MINING = 3;
+// TrinityCore's creature.MovementType.
+static const int64_t MOVEMENT_RANDOM = 1;
+static const int64_t MOVEMENT_WAYPOINT = 2;
+
+namespace {
+
+struct NoCase {
+    bool operator()(const std::string& a, const std::string& b) const {
+        return _stricmp(a.c_str(), b.c_str()) < 0;
+    }
+};
+
+// What placing a spawn in the tree needs, beyond what the tree keeps.
+struct SpawnFacts {
+    int32_t category; // the creature or game object type
+    int32_t areaId; // as the server stored it
+    int32_t lockId; // a game object's data0 (a chest's lock)
+    int64_t movement;
+    int64_t standState;
+    int32_t pool; // -1: in none
+    int32_t leader; // the spawn leading its formation; -1: in none
+    int32_t encounter; // in s_encounters; -1: in none
+};
+
+} // namespace
+
+static uint64_t SpawnKey(uint32_t type, uint32_t guid) {
+    return (static_cast<uint64_t>(type) << 32) | guid;
+}
+
+static float ToFloat(const char* text) {
+    return strtof(text, nullptr);
+}
+
+void SpawnTree::Clear() {
+    this->spawns.clear();
+    this->groups.clear();
+    this->folders.clear();
+    this->regions.clear();
+    this->m_mapId = -1;
+}
+
+static const char* PoseName(const Spawn& spawn, const SpawnFacts& facts, bool pooled) {
+    if (pooled) {
+        return "Random";
+    }
+
+    if (spawn.type != SPAWNTYPE_CREATURE) {
+        return nullptr;
+    }
+
+    if (facts.movement == MOVEMENT_WAYPOINT) {
+        return "Patrol";
+    }
+
+    if (facts.movement == MOVEMENT_RANDOM) {
+        return "Wander";
+    }
+
+    switch (facts.standState) {
+        case UNIT_SITTING:
+        case UNIT_SITTINGCHAIR:
+        case UNIT_SITTINGCHAIRLOW:
+        case UNIT_SITTINGCHAIRMEDIUM:
+        case UNIT_SITTINGCHAIRHIGH:
+            return "Sitting";
+        case UNIT_SLEEPING:
+            return "Sleeping";
+        case UNIT_DEAD:
+            return "Dead";
+        case UNIT_KNEEL:
+            return "Kneeling";
+        case UNIT_SUBMERGED:
+            return "Submerged";
+        default:
+            return "Standing";
+    }
+}
+
+bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& error) {
+    this->Clear();
+
+    const char* names[] = { "creature", "creature_template", "creature_addon", "gameobject", "gameobject_template",
+        "spawn_group", "spawn_group_template", "pool_members", "creature_formations" };
+    const DbTable* tables[sizeof(names) / sizeof(names[0])];
+
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        tables[i] = WowEditDbGetTable(WOWEDITDATABASE_EMULATOR, names[i], error);
+
+        if (!tables[i]) {
+            return false;
+        }
+    }
+
+    const DbTable& creature = *tables[0];
+    const DbTable& creatureTemplate = *tables[1];
+    const DbTable& creatureAddon = *tables[2];
+    const DbTable& gameObject = *tables[3];
+    const DbTable& gameObjectTemplate = *tables[4];
+    const DbTable& spawnGroup = *tables[5];
+    const DbTable& spawnGroupTemplate = *tables[6];
+    const DbTable& poolMembers = *tables[7];
+    const DbTable& formations = *tables[8];
+
+    std::vector<SpawnFacts> facts;
+    std::unordered_map<uint64_t, uint32_t> byKey;
+
+    // ---- The spawns, creatures then game objects, each by GUID.
+    {
+        DbQuery query(creature);
+        const std::string guid = creature.Qualify("guid");
+        const std::string entry = creature.Qualify("id");
+        query.AddColumn(guid);
+        query.AddColumn(entry);
+        query.AddColumn(creature.Qualify("position_x"));
+        query.AddColumn(creature.Qualify("position_y"));
+        query.AddColumn(creature.Qualify("position_z"));
+        query.AddColumn(creature.Qualify("orientation"));
+        query.AddColumn(creature.Qualify("areaId"));
+        query.AddColumn(creature.Qualify("MovementType"));
+        query.AddColumn(DbLookup(creatureTemplate, "name", entry));
+        query.AddColumn(DbLookup(creatureTemplate, "type", entry));
+        query.AddColumn(DbLookup(creatureAddon, "StandState", guid));
+        query.AddColumn(DbLookup(creatureAddon, "path_id", guid));
+        query.AddCondition(DbEquals(creature.Qualify("map"), mapId));
+        query.SetOrder(guid, false);
+
+        DbRows rows;
+
+        if (!query.Run(connection, rows, error)) {
+            return false;
+        }
+
+        for (size_t row = 0; row < rows.GetNumRows(); row++) {
+            Spawn spawn;
+            spawn.type = SPAWNTYPE_CREATURE;
+            spawn.guid = static_cast<uint32_t>(rows.GetInt(row, 0));
+            spawn.entry = static_cast<uint32_t>(rows.GetInt(row, 1));
+            spawn.x = ToFloat(rows.Get(row, 2));
+            spawn.y = ToFloat(rows.Get(row, 3));
+            spawn.z = ToFloat(rows.Get(row, 4));
+            spawn.facing = ToFloat(rows.Get(row, 5));
+            spawn.name = rows.Get(row, 8);
+            spawn.pathId = static_cast<uint32_t>(rows.GetInt(row, 11));
+            spawn.group = 0;
+            spawn.shown = true;
+
+            if (spawn.name.empty()) {
+                spawn.name = "Creature " + std::to_string(spawn.entry);
+            }
+
+            SpawnFacts fact = {};
+            fact.areaId = static_cast<int32_t>(rows.GetInt(row, 6));
+            fact.movement = rows.GetInt(row, 7);
+            fact.category = static_cast<int32_t>(rows.GetInt(row, 9));
+            fact.standState = rows.GetInt(row, 10);
+            fact.pool = fact.leader = fact.encounter = -1;
+
+            byKey[SpawnKey(SPAWNTYPE_CREATURE, spawn.guid)] = static_cast<uint32_t>(this->spawns.size());
+            this->spawns.push_back(std::move(spawn));
+            facts.push_back(fact);
+        }
+    }
+
+    {
+        DbQuery query(gameObject);
+        const std::string guid = gameObject.Qualify("guid");
+        const std::string entry = gameObject.Qualify("id");
+        query.AddColumn(guid);
+        query.AddColumn(entry);
+        query.AddColumn(gameObject.Qualify("position_x"));
+        query.AddColumn(gameObject.Qualify("position_y"));
+        query.AddColumn(gameObject.Qualify("position_z"));
+        query.AddColumn(gameObject.Qualify("orientation"));
+        query.AddColumn(gameObject.Qualify("areaId"));
+        query.AddColumn(DbLookup(gameObjectTemplate, "name", entry));
+        query.AddColumn(DbLookup(gameObjectTemplate, "type", entry));
+        query.AddColumn(DbLookup(gameObjectTemplate, "Data0", entry));
+        query.AddCondition(DbEquals(gameObject.Qualify("map"), mapId));
+        query.SetOrder(guid, false);
+
+        DbRows rows;
+
+        if (!query.Run(connection, rows, error)) {
+            return false;
+        }
+
+        for (size_t row = 0; row < rows.GetNumRows(); row++) {
+            Spawn spawn;
+            spawn.type = SPAWNTYPE_GAMEOBJECT;
+            spawn.guid = static_cast<uint32_t>(rows.GetInt(row, 0));
+            spawn.entry = static_cast<uint32_t>(rows.GetInt(row, 1));
+            spawn.x = ToFloat(rows.Get(row, 2));
+            spawn.y = ToFloat(rows.Get(row, 3));
+            spawn.z = ToFloat(rows.Get(row, 4));
+            spawn.facing = ToFloat(rows.Get(row, 5));
+            spawn.name = rows.Get(row, 7);
+            spawn.pathId = 0;
+            spawn.group = 0;
+            spawn.shown = true;
+
+            if (spawn.name.empty()) {
+                spawn.name = "Object " + std::to_string(spawn.entry);
+            }
+
+            SpawnFacts fact = {};
+            fact.areaId = static_cast<int32_t>(rows.GetInt(row, 6));
+            fact.category = static_cast<int32_t>(rows.GetInt(row, 8));
+            fact.lockId = static_cast<int32_t>(rows.GetInt(row, 9));
+            fact.pool = fact.leader = fact.encounter = -1;
+
+            byKey[SpawnKey(SPAWNTYPE_GAMEOBJECT, spawn.guid)] = static_cast<uint32_t>(this->spawns.size());
+            this->spawns.push_back(std::move(spawn));
+            facts.push_back(fact);
+        }
+    }
+
+    // ---- The spawn groups the spawns are in: the designers' (not the server's system groups).
+    std::vector<std::string> encounters;
+    {
+        DbQuery query(spawnGroup);
+        const std::string groupId = spawnGroup.Qualify("groupId");
+        query.AddColumn(groupId);
+        query.AddColumn(spawnGroup.Qualify("spawnType"));
+        query.AddColumn(spawnGroup.Qualify("spawnId"));
+        query.AddColumn(DbLookup(spawnGroupTemplate, "groupName", groupId));
+        query.AddCondition(DbFlags(DbLookup(spawnGroupTemplate, "groupFlags", groupId), SPAWNGROUP_FLAG_SYSTEM,
+            DBFLAGMATCH_NONE));
+
+        DbRows rows;
+
+        if (!query.Run(connection, rows, error)) {
+            return false;
+        }
+
+        std::map<int64_t, int32_t> encounterIndex;
+
+        for (size_t row = 0; row < rows.GetNumRows(); row++) {
+            const auto found = byKey.find(
+                SpawnKey(static_cast<uint32_t>(rows.GetInt(row, 1)), static_cast<uint32_t>(rows.GetInt(row, 2))));
+
+            if (found == byKey.end()) {
+                continue;
+            }
+
+            const int64_t id = rows.GetInt(row, 0);
+            auto known = encounterIndex.find(id);
+
+            if (known == encounterIndex.end()) {
+                std::string name = rows.Get(row, 3);
+                known = encounterIndex.emplace(id, static_cast<int32_t>(encounters.size())).first;
+                encounters.push_back(name.empty() ? "Spawn Group " + std::to_string(id) : name);
+            }
+
+            facts[found->second].encounter = known->second;
+        }
+    }
+
+    // ---- Pools (one member spawned at a time) and formations (members following their leader).
+    {
+        DbQuery query(poolMembers);
+        query.AddColumn(poolMembers.Qualify("type"));
+        query.AddColumn(poolMembers.Qualify("spawnId"));
+        query.AddColumn(poolMembers.Qualify("poolSpawnId"));
+
+        DbRows rows;
+
+        if (!query.Run(connection, rows, error)) {
+            return false;
+        }
+
+        for (size_t row = 0; row < rows.GetNumRows(); row++) {
+            const int64_t type = rows.GetInt(row, 0);
+
+            // Type 2 puts a pool in another pool: its spawns are grouped by their own pool.
+            if (type != SPAWNTYPE_CREATURE && type != SPAWNTYPE_GAMEOBJECT) {
+                continue;
+            }
+
+            const auto found = byKey.find(
+                SpawnKey(static_cast<uint32_t>(type), static_cast<uint32_t>(rows.GetInt(row, 1))));
+
+            if (found != byKey.end()) {
+                facts[found->second].pool = static_cast<int32_t>(rows.GetInt(row, 2));
+            }
+        }
+    }
+
+    {
+        DbQuery query(formations);
+        query.AddColumn(formations.Qualify("leaderGUID"));
+        query.AddColumn(formations.Qualify("memberGUID"));
+
+        DbRows rows;
+
+        if (!query.Run(connection, rows, error)) {
+            return false;
+        }
+
+        for (size_t row = 0; row < rows.GetNumRows(); row++) {
+            const auto leader = byKey.find(SpawnKey(SPAWNTYPE_CREATURE, static_cast<uint32_t>(rows.GetInt(row, 0))));
+            const auto member = byKey.find(SpawnKey(SPAWNTYPE_CREATURE, static_cast<uint32_t>(rows.GetInt(row, 1))));
+
+            if (leader != byKey.end() && member != byKey.end()) {
+                facts[member->second].leader = static_cast<int32_t>(leader->second);
+                facts[leader->second].leader = static_cast<int32_t>(leader->second);
+            }
+        }
+    }
+
+    // ---- Groups: a pool's spawns, a formation's, or a spawn alone, in the order their first spawn comes.
+    {
+        std::map<int64_t, uint32_t> poolGroups;
+        std::map<int32_t, uint32_t> formationGroups;
+
+        for (uint32_t i = 0; i < this->spawns.size(); i++) {
+            const SpawnFacts& fact = facts[i];
+            uint32_t group = static_cast<uint32_t>(this->groups.size());
+
+            if (fact.pool >= 0) {
+                group = poolGroups.emplace(fact.pool, group).first->second;
+            } else if (fact.leader >= 0) {
+                group = formationGroups.emplace(fact.leader, group).first->second;
+            }
+
+            if (group == this->groups.size()) {
+                this->groups.emplace_back();
+                this->groups.back().region = 0;
+                this->groups.back().folder = -1;
+            }
+
+            // A formation's leader first.
+            std::vector<uint32_t>& members = this->groups[group].spawns;
+
+            if (fact.pool < 0 && fact.leader == static_cast<int32_t>(i)) {
+                members.insert(members.begin(), i);
+            } else {
+                members.push_back(i);
+            }
+
+            this->spawns[i].group = group;
+        }
+    }
+
+    // ---- Each group's region, folder and name, from its first spawn.
+    std::map<std::string, uint32_t, NoCase> regionIndex;
+    std::map<std::pair<uint32_t, std::string>, uint32_t> folderIndex;
+    std::map<std::pair<uint32_t, std::string>, uint32_t> nameCounts;
+    std::map<int32_t, std::string> areaTitles;
+    std::vector<std::string> regionOf(this->groups.size());
+    std::vector<std::string> folderOf(this->groups.size());
+
+    const char* mapName = WowEditGetMapName(mapId);
+    const std::string mapRegion = mapName[0] ? mapName : "Map " + std::to_string(mapId);
+
+    for (uint32_t g = 0; g < this->groups.size(); g++) {
+        SpawnGroup& group = this->groups[g];
+        const Spawn& first = this->spawns[group.spawns.front()];
+        const SpawnFacts& fact = facts[group.spawns.front()];
+        std::string& region = regionOf[g];
+        std::string& folder = folderOf[g];
+
+        if (fact.encounter >= 0) {
+            region = encounters[fact.encounter];
+        } else if (first.type == SPAWNTYPE_GAMEOBJECT && fact.category == TYPE_CHEST
+            && WowEditGetLockSkill(fact.lockId) == LOCKTYPE_HERBALISM) {
+            region = "Herbs";
+            folder = first.name;
+        } else if (first.type == SPAWNTYPE_GAMEOBJECT && fact.category == TYPE_CHEST
+            && WowEditGetLockSkill(fact.lockId) == LOCKTYPE_MINING) {
+            region = "Mining";
+            folder = first.name;
+        } else if (first.type == SPAWNTYPE_GAMEOBJECT && fact.category == TYPE_FISHINGHOLE) {
+            region = "Fishing Pools";
+            folder = first.name;
+        } else {
+            const int32_t area = fact.areaId ? fact.areaId : WowEditGetTerrainArea(first.x, first.y);
+            auto title = areaTitles.find(area);
+
+            if (title == areaTitles.end()) {
+                char text[256];
+                title = areaTitles.emplace(area, WowEditGetAreaTitle(area, text, sizeof(text)) ? text : mapRegion).first;
+            }
+
+            region = title->second;
+            const DbEnum& types = first.type == SPAWNTYPE_CREATURE ? g_creatureTypeNames : g_gameObjectTypeNames;
+            const char* typeName = DbEnumFind(types, fact.category);
+            folder = typeName ? typeName : "Type " + std::to_string(fact.category);
+        }
+
+        regionIndex.emplace(region, 0);
+    }
+
+    // The regions in order of name.
+    for (auto& entry : regionIndex) {
+        entry.second = static_cast<uint32_t>(this->regions.size());
+        this->regions.emplace_back();
+        this->regions.back().name = entry.first;
+    }
+
+    for (uint32_t g = 0; g < this->groups.size(); g++) {
+        SpawnGroup& group = this->groups[g];
+        group.region = regionIndex[regionOf[g]];
+        SpawnRegion& region = this->regions[group.region];
+
+        if (!folderOf[g].empty()) {
+            const auto key = std::make_pair(group.region, folderOf[g]);
+            auto folder = folderIndex.find(key);
+
+            if (folder == folderIndex.end()) {
+                folder = folderIndex.emplace(key, static_cast<uint32_t>(this->folders.size())).first;
+                this->folders.emplace_back();
+                this->folders.back().name = folderOf[g];
+                this->folders.back().region = group.region;
+                region.folders.push_back(folder->second);
+            }
+
+            group.folder = static_cast<int32_t>(folder->second);
+            this->folders[folder->second].groups.push_back(g);
+        } else {
+            region.groups.push_back(g);
+        }
+
+        // "Drakkari Deathknight (2) Standing 000": numbered among the groups of that name in the region.
+        const Spawn& first = this->spawns[group.spawns.front()];
+        const SpawnFacts& fact = facts[group.spawns.front()];
+        std::string name = first.name + " (" + std::to_string(group.spawns.size()) + ")";
+
+        if (const char* pose = PoseName(first, fact, fact.pool >= 0)) {
+            name += ' ';
+            name += pose;
+        }
+
+        const uint32_t number = nameCounts[std::make_pair(group.region, name)]++;
+        char suffix[16];
+        snprintf(suffix, sizeof(suffix), " %03u", number);
+        group.name = name + suffix;
+    }
+
+    // Folders and groups in order of name.
+    const auto byGroupName = [this](uint32_t a, uint32_t b) {
+        return NoCase()(this->groups[a].name, this->groups[b].name);
+    };
+
+    for (SpawnRegion& region : this->regions) {
+        std::sort(region.groups.begin(), region.groups.end(), byGroupName);
+        std::sort(region.folders.begin(), region.folders.end(),
+            [this](uint32_t a, uint32_t b) { return NoCase()(this->folders[a].name, this->folders[b].name); });
+    }
+
+    for (SpawnFolder& folder : this->folders) {
+        std::sort(folder.groups.begin(), folder.groups.end(), byGroupName);
+    }
+
+    this->m_mapId = mapId;
+    return true;
+}
+
+// ---- The filter
+
+static bool MatchFrom(const char* text, const char* pattern) {
+    // Iterative wildcard match, remembering the last '*' to back up to.
+    const char* star = nullptr;
+    const char* resume = nullptr;
+
+    while (*text) {
+        if (*pattern == '*') {
+            star = pattern++;
+            resume = text;
+        } else if (*pattern == '?'
+            || tolower(static_cast<unsigned char>(*pattern)) == tolower(static_cast<unsigned char>(*text))) {
+            pattern++;
+            text++;
+        } else if (star) {
+            pattern = star + 1;
+            text = ++resume;
+        } else {
+            return false;
+        }
+    }
+
+    while (*pattern == '*') {
+        pattern++;
+    }
+
+    return !*pattern;
+}
+
+bool SpawnMatch(const std::string& text, const std::string& pattern) {
+    if (pattern.empty()) {
+        return true;
+    }
+
+    // Anywhere in the text.
+    return MatchFrom(text.c_str(), ("*" + pattern + "*").c_str());
+}

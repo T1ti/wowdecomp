@@ -35,7 +35,7 @@ static const WowEditToolButton s_mainButtons[] = {
     BUTTON(ID_VIEW_WORLD_TOOL, 0),
     BUTTON(ID_PENDING_MINIMAP_VIEW, 1),
     SEPARATOR,
-    BUTTON(ID_TOOL_PREVIEW_CREATURE, 4),
+    BUTTON(ID_VIEW_SPAWN_TOOL, 4),
     BUTTON(ID_LIST_SPELLS, 6),
     BUTTON(ID_PENDING_UNKNOWN1, 39),    // A blue face; placeholder icon.
     BUTTON(ID_PENDING_QUESTS, 7),
@@ -139,6 +139,8 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
     ON_UPDATE_COMMAND_UI(ID_VIEW_DISTANCE_BAR, &CFrameWnd::OnUpdateControlBarMenu)
     ON_COMMAND(ID_VIEW_WORLD_TOOL, &CMainFrame::OnViewWorldTool)
     ON_UPDATE_COMMAND_UI(ID_VIEW_WORLD_TOOL, &CMainFrame::OnUpdateViewWorldTool)
+    ON_COMMAND(ID_VIEW_SPAWN_TOOL, &CMainFrame::OnViewSpawnTool)
+    ON_UPDATE_COMMAND_UI(ID_VIEW_SPAWN_TOOL, &CMainFrame::OnUpdateViewSpawnTool)
     ON_COMMAND(ID_VIEW_PROJECT_SETTINGS, &CMainFrame::OnViewProjectSettings)
     ON_UPDATE_COMMAND_UI(ID_VIEW_PROJECT_SETTINGS, &CMainFrame::OnUpdateViewProjectSettings)
     ON_MESSAGE(WM_WOWEDIT_DATABASE_STARTUP, &CMainFrame::OnDatabaseStartup)
@@ -286,6 +288,10 @@ void CMainFrame::UpdateToolWindows() {
         this->m_projectSettingsDlg.Refresh();
     }
 
+    if (this->m_spawnDlg.GetSafeHwnd() && this->m_spawnDlg.IsWindowVisible()) {
+        this->m_spawnDlg.Refresh();
+    }
+
     CWowEditDoc* document = theApp.GetDocument();
     const bool checked = document && document->GetSession() && document->GetTerrainTool().IsUp();
 
@@ -327,6 +333,29 @@ void CMainFrame::OnUpdateViewWorldTool(CCmdUI* cmdUI) {
     CWowEditDoc* document = theApp.GetDocument();
     cmdUI->Enable(document && document->GetSession());
     cmdUI->SetCheck(this->m_worldDlg.GetSafeHwnd() && this->m_worldDlg.IsWindowVisible());
+}
+
+// ---- The Spawn Tool: Spawning > Spawn Tool, the main toolbar's third button
+
+void CMainFrame::OnViewSpawnTool() {
+    if (!this->m_spawnDlg.GetSafeHwnd() && !this->m_spawnDlg.Create(this)) {
+        return;
+    }
+
+    if (this->m_spawnDlg.IsWindowVisible()) {
+        this->m_spawnDlg.ShowWindow(SW_HIDE);
+        return;
+    }
+
+    this->m_spawnDlg.Place();
+    this->m_spawnDlg.ShowWindow(SW_SHOW);
+    this->m_spawnDlg.Refresh();
+}
+
+void CMainFrame::OnUpdateViewSpawnTool(CCmdUI* cmdUI) {
+    CWowEditDoc* document = theApp.GetDocument();
+    cmdUI->Enable(document && document->GetSession());
+    cmdUI->SetCheck(this->m_spawnDlg.GetSafeHwnd() && this->m_spawnDlg.IsWindowVisible());
 }
 
 // ---- The Project Settings window: Project > Project Settings

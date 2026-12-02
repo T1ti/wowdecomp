@@ -1,0 +1,883 @@
+#include "StdAfx.h"
+#include "SpawnToolDlg.h"
+#include <algorithm>
+#include <shellapi.h>
+#include "ControlBars.h"
+#include "DatabaseDlgs.h"
+#include "DbAccess.h"
+#include "DbRecordDlg.h"
+#include "resource.h"
+#include "WowEditApp.h"
+#include "WowEditDoc.h"
+#include "Engine/Source/Tempest/C3Vector.h"
+#include "Tools/DbObject/DbQuery.h"
+#include "WowEdit/Source/App/WowEditSettings.h"
+#include "WowEdit/Source/App/WowEditSpawns.h"
+#include "WowEdit/Source/App/WowEditWorldView.h"
+
+// See SpawnToolDlg.h.
+
+// The tree's icons: the toolbar sheet's (res/ToolbarIcons.png) and the shell's folder.
+static const int TREE_ICON_SIZE = 16;
+static const int ICON_REGION = 0; // the World tool's
+static const int ICON_CREATURE = 4; // the creature preview's
+static const int ICON_GAMEOBJECT = 41; // a crate (the doodad preview's)
+
+// A check box clicked: the tree toggles it after the click's notification, so the change is read after.
+static const UINT WM_SPAWN_CHECK_TOGGLED = WM_APP + 1;
+
+// Paths are drawn for this many selected creatures at most.
+static const size_t MAX_PATHS = 64;
+
+// What the tool does not do yet.
+static const UINT s_pendingControls[] = {
+    IDC_SPAWN_COPY, IDC_SPAWN_DELETE, IDC_SPAWN_UNDO, IDC_SPAWN_ADD_REGION, IDC_SPAWN_ADD_FOLDER, IDC_SPAWN_ADD_GROUP,
+    IDC_SPAWN_ADD_POINT, IDC_SPAWN_LIVE_UPDATE, IDC_SPAWN_RESPAWN, IDC_SPAWN_ADD_LOCATION, IDC_SPAWN_ADD_SQUAD,
+    IDC_SPAWN_ACTION_MOVE, IDC_SPAWN_ACTION_COPY, IDC_SPAWN_ACTION_FACE, IDC_SPAWN_SHOW_AGGRO,
+    IDC_SPAWN_SHOW_CALL_FOR_HELP, IDC_SPAWN_LOCK_UNSELECTED, IDC_SPAWN_SHOW_REGION_THRESHOLD,
+    IDC_SPAWN_SHOW_SPAWN_MODELS, IDC_SPAWN_SHOW_EMPTY_MODELS, IDC_SPAWN_SHOW_AREA_TRIGGERS, IDC_SPAWN_SNAP_TO_WATER,
+    IDC_SPAWN_DYNAMIC_TAGS, IDC_SPAWN_WIKI, IDC_SPAWN_HISTORY, IDC_SPAWN_VALIDATE,
+};
+
+BEGIN_MESSAGE_MAP(CSpawnToolDlg, CDialog)
+    ON_WM_SHOWWINDOW()
+    ON_WM_GETMINMAXINFO()
+    ON_BN_CLICKED(IDC_SPAWN_FILTER_APPLY, &CSpawnToolDlg::OnFilter)
+    ON_BN_CLICKED(IDC_SPAWN_SHOW_EMPTY, &CSpawnToolDlg::OnShowEmpty)
+    ON_BN_CLICKED(IDC_SPAWN_SNAP, &CSpawnToolDlg::OnSnapCamera)
+    ON_BN_CLICKED(IDC_SPAWN_CHECK_ALL, &CSpawnToolDlg::OnCheckAll)
+    ON_BN_CLICKED(IDC_SPAWN_UNCHECK_ALL, &CSpawnToolDlg::OnUncheckAll)
+    ON_BN_CLICKED(IDC_SPAWN_EXPAND_ALL, &CSpawnToolDlg::OnExpandAll)
+    ON_BN_CLICKED(IDC_SPAWN_COLLAPSE_ALL, &CSpawnToolDlg::OnCollapseAll)
+    ON_BN_CLICKED(IDC_SPAWN_EDIT, &CSpawnToolDlg::OnEditSelection)
+    ON_BN_CLICKED(IDC_SPAWN_SHOW_PATHS, &CSpawnToolDlg::OnShowPaths)
+    ON_NOTIFY(TVN_ITEMEXPANDING, IDC_SPAWN_TREE, &CSpawnToolDlg::OnItemExpanding)
+    ON_NOTIFY(NM_CLICK, IDC_SPAWN_TREE, &CSpawnToolDlg::OnTreeClick)
+    ON_NOTIFY(TVN_KEYDOWN, IDC_SPAWN_TREE, &CSpawnToolDlg::OnTreeKeyDown)
+    ON_MESSAGE(WM_SPAWN_CHECK_TOGGLED, &CSpawnToolDlg::OnCheckToggled)
+    ON_NOTIFY(TVN_SELCHANGED, IDC_SPAWN_TREE, &CSpawnToolDlg::OnSelChanged)
+    ON_NOTIFY(NM_DBLCLK, IDC_SPAWN_TREE, &CSpawnToolDlg::OnTreeDblClick)
+END_MESSAGE_MAP()
+
+CSpawnToolDlg::CSpawnToolDlg() {
+    this->m_triedMapId = -1;
+    this->m_placed = false;
+    this->m_updating = false;
+    this->m_folderImage = 0;
+    this->m_minimumSize = CSize(0, 0);
+}
+
+bool CSpawnToolDlg::Create(CWnd* owner) {
+    return CDialog::Create(IDD_SPAWN_TOOL, owner) != FALSE;
+}
+
+BOOL CSpawnToolDlg::OnInitDialog() {
+    CDialog::OnInitDialog();
+
+    this->m_tree.SubclassDlgItem(IDC_SPAWN_TREE, this);
+    // Set after the control is made, so it builds its check box images (TVS_CHECKBOXES).
+    this->m_tree.ModifyStyle(0, TVS_CHECKBOXES);
+
+    if (LoadToolbarIcons(this->m_images, TREE_ICON_SIZE)) {
+        SHSTOCKICONINFO folder = {};
+        folder.cbSize = sizeof(folder);
+
+        if (SUCCEEDED(SHGetStockIconInfo(SIID_FOLDER, SHGSI_ICON | SHGSI_SMALLICON, &folder))) {
+            this->m_folderImage = this->m_images.Add(folder.hIcon);
+            DestroyIcon(folder.hIcon);
+        }
+
+        this->m_tree.SetImageList(&this->m_images, TVSIL_NORMAL);
+    }
+
+    this->CheckRadioButton(IDC_SPAWN_ACTION_NONE, IDC_SPAWN_ACTION_FACE, IDC_SPAWN_ACTION_NONE);
+
+    for (UINT id : s_pendingControls) {
+        this->GetDlgItem(id)->EnableWindow(FALSE);
+    }
+
+    this->GetDlgItem(IDC_SPAWN_EDIT)->EnableWindow(FALSE);
+
+    CRect window;
+    this->GetWindowRect(&window);
+    this->m_minimumSize = window.Size();
+    this->SetUpLayout();
+    return TRUE;
+}
+
+// The tree takes what the window grows by; the rows of buttons share the width.
+void CSpawnToolDlg::SetUpLayout() {
+    this->EnableDynamicLayout(TRUE);
+    CMFCDynamicLayout* layout = this->GetDynamicLayout();
+
+    if (!layout || !layout->Create(this)) {
+        return;
+    }
+
+    const auto none = CMFCDynamicLayout::MoveNone();
+    const auto right = CMFCDynamicLayout::MoveHorizontal(100);
+    const auto down = CMFCDynamicLayout::MoveVertical(100);
+    const auto keep = CMFCDynamicLayout::SizeNone();
+    const auto wide = CMFCDynamicLayout::SizeHorizontal(100);
+
+    layout->AddItem(IDC_SPAWN_FILTER_LABEL, none, keep);
+    layout->AddItem(IDC_SPAWN_FILTER, none, wide);
+    layout->AddItem(IDC_SPAWN_FILTER_APPLY, right, keep);
+    layout->AddItem(IDC_SPAWN_SHOW_EMPTY, none, keep);
+    layout->AddItem(IDC_SPAWN_SNAP_ON_SELECT, none, keep);
+    layout->AddItem(IDC_SPAWN_SNAP, right, keep);
+    layout->AddItem(IDC_SPAWN_CHECK_ALL, none, keep);
+    layout->AddItem(IDC_SPAWN_UNCHECK_ALL, none, keep);
+    layout->AddItem(IDC_SPAWN_EXPAND_ALL, right, keep);
+    layout->AddItem(IDC_SPAWN_COLLAPSE_ALL, right, keep);
+    layout->AddItem(IDC_SPAWN_TREE, none, CMFCDynamicLayout::SizeHorizontalAndVertical(100, 100));
+    layout->AddItem(IDC_SPAWN_STATUS, down, wide);
+
+    // Four buttons a row, each a quarter of the width.
+    const UINT rows[3][4] = {
+        { IDC_SPAWN_EDIT, IDC_SPAWN_COPY, IDC_SPAWN_DELETE, IDC_SPAWN_UNDO },
+        { IDC_SPAWN_ADD_REGION, IDC_SPAWN_ADD_FOLDER, IDC_SPAWN_ADD_GROUP, IDC_SPAWN_ADD_POINT },
+        { IDC_SPAWN_LIVE_UPDATE, IDC_SPAWN_RESPAWN, IDC_SPAWN_ADD_LOCATION, IDC_SPAWN_ADD_SQUAD },
+    };
+
+    for (const auto& row : rows) {
+        for (int column = 0; column < 4; column++) {
+            layout->AddItem(row[column], CMFCDynamicLayout::MoveHorizontalAndVertical(25 * column, 100),
+                CMFCDynamicLayout::SizeHorizontal(25));
+        }
+    }
+
+    layout->AddItem(IDC_SPAWN_ACTION_LABEL, down, wide);
+    const UINT actions[4] = { IDC_SPAWN_ACTION_NONE, IDC_SPAWN_ACTION_MOVE, IDC_SPAWN_ACTION_COPY, IDC_SPAWN_ACTION_FACE };
+
+    for (int column = 0; column < 4; column++) {
+        layout->AddItem(actions[column], CMFCDynamicLayout::MoveHorizontalAndVertical(25 * column, 100), keep);
+    }
+
+    // Two columns of check boxes: the second follows the middle.
+    const UINT left[] = { IDC_SPAWN_SHOW_AGGRO, IDC_SPAWN_SHOW_CALL_FOR_HELP, IDC_SPAWN_SHOW_PATHS,
+        IDC_SPAWN_LOCK_UNSELECTED, IDC_SPAWN_SHOW_REGION_THRESHOLD, IDC_SPAWN_WIKI, IDC_SPAWN_HISTORY,
+        IDC_SPAWN_VALIDATE };
+    const UINT middle[] = { IDC_SPAWN_SHOW_SPAWN_MODELS, IDC_SPAWN_SHOW_EMPTY_MODELS, IDC_SPAWN_SHOW_AREA_TRIGGERS,
+        IDC_SPAWN_SNAP_TO_WATER, IDC_SPAWN_DYNAMIC_TAGS };
+
+    for (UINT id : left) {
+        layout->AddItem(id, down, keep);
+    }
+
+    for (UINT id : middle) {
+        layout->AddItem(id, CMFCDynamicLayout::MoveHorizontalAndVertical(50, 100), keep);
+    }
+}
+
+void CSpawnToolDlg::Place() {
+    if (this->m_placed || !this->GetOwner()) {
+        return;
+    }
+
+    CRect owner;
+    this->GetOwner()->GetClientRect(&owner);
+    this->GetOwner()->ClientToScreen(&owner);
+
+    CRect window;
+    this->GetWindowRect(&window);
+
+    const int margin = 24;
+    this->SetWindowPos(nullptr, owner.right - window.Width() - margin * 3, owner.top + margin * 3, 0, 0,
+        SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+    this->m_placed = true;
+}
+
+void CSpawnToolDlg::OnGetMinMaxInfo(MINMAXINFO* info) {
+    CDialog::OnGetMinMaxInfo(info);
+
+    // As narrow as it was made; shorter by some of the tree.
+    if (this->m_minimumSize.cx) {
+        info->ptMinTrackSize.x = this->m_minimumSize.cx;
+        info->ptMinTrackSize.y = this->m_minimumSize.cy * 3 / 4;
+    }
+}
+
+// Enter: the Filter button is the default.
+void CSpawnToolDlg::OnOK() {
+    this->OnFilter();
+}
+
+// Esc or the close button: put away, as the frame's other tool windows.
+void CSpawnToolDlg::OnCancel() {
+    this->ShowWindow(SW_HIDE);
+}
+
+void CSpawnToolDlg::OnShowWindow(BOOL show, UINT status) {
+    CDialog::OnShowWindow(show, status);
+
+    if (!show) {
+        WowEditClearSpawnPoints();
+        return;
+    }
+
+    // Shown again: the settings may have changed since a map failed to load.
+    this->m_triedMapId = -1;
+
+    if (this->m_spawns.GetMapId() >= 0) {
+        this->PushPoints();
+        this->UpdateSelection();
+    }
+}
+
+void CSpawnToolDlg::ShowStatus(const CString& text) {
+    this->SetDlgItemText(IDC_SPAWN_STATUS, text);
+}
+
+// ---- Loading
+
+void CSpawnToolDlg::Refresh() {
+    if (!this->GetSafeHwnd()) {
+        return;
+    }
+
+    CWowEditDoc* document = theApp.GetDocument();
+    const int32_t mapId = document ? document->GetMapId() : -1;
+
+    if (mapId == this->m_spawns.GetMapId() || mapId == this->m_triedMapId) {
+        return;
+    }
+
+    this->LoadMap(mapId);
+}
+
+void CSpawnToolDlg::LoadMap(int32_t mapId) {
+    this->m_triedMapId = mapId;
+    this->m_spawns.Clear();
+    this->m_selected.clear();
+    WowEditClearSpawnPoints();
+    this->m_tree.DeleteAllItems();
+
+    if (mapId < 0) {
+        this->ShowStatus(_T("Open a map to see its spawns."));
+        return;
+    }
+
+    if (WowEditGetDataSource() != WOWEDITDATASOURCE_DATABASE) {
+        this->ShowStatus(_T("The spawns are in the emulator database: set it up in Project Settings > Database."));
+        return;
+    }
+
+    // Painted now: reading a continent's spawns and the areas under them takes a few seconds.
+    CString reading;
+    reading.Format(_T("Reading the spawns of %s..."), static_cast<LPCTSTR>(Utf8ToCString(WowEditGetMapName(mapId))));
+    this->ShowStatus(reading);
+    this->UpdateWindow();
+
+    CWaitCursor wait;
+    std::string error;
+    const bool loaded = WowEditDbRun(WOWEDITDATABASE_EMULATOR, DBACCESS_READ, error,
+        [&](MySqlConnection& connection, std::string& failure) {
+            return this->m_spawns.Load(connection, mapId, failure);
+        });
+
+    if (!loaded) {
+        this->m_spawns.Clear();
+        this->ShowStatus(_T("The spawns could not be read: ") + Utf8ToCString(error));
+        return;
+    }
+
+    this->ApplyFilter();
+    this->FillTree();
+    this->PushPoints();
+}
+
+// ---- The filter
+
+void CSpawnToolDlg::OnFilter() {
+    CString pattern;
+    this->GetDlgItemText(IDC_SPAWN_FILTER, pattern);
+    this->m_pattern = CStringToUtf8(pattern.Trim());
+    this->ApplyFilter();
+    this->FillTree();
+}
+
+void CSpawnToolDlg::OnShowEmpty() {
+    this->FillTree();
+}
+
+static bool IsNumber(const std::string& text) {
+    if (text.empty()) {
+        return false;
+    }
+
+    for (char c : text) {
+        if (c < '0' || c > '9') {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+// A group shows when the filter is in its name, a spawn's name, its folder's or its region's, or is a spawn's GUID.
+void CSpawnToolDlg::ApplyFilter() {
+    const SpawnTree& tree = this->m_spawns;
+    const std::string& pattern = this->m_pattern;
+    const bool guid = IsNumber(pattern);
+    this->m_groupMatches.assign(tree.groups.size(), pattern.empty());
+
+    if (pattern.empty()) {
+        return;
+    }
+
+    std::vector<bool> regions(tree.regions.size());
+    std::vector<bool> folders(tree.folders.size());
+
+    for (size_t i = 0; i < tree.regions.size(); i++) {
+        regions[i] = SpawnMatch(tree.regions[i].name, pattern);
+    }
+
+    for (size_t i = 0; i < tree.folders.size(); i++) {
+        folders[i] = SpawnMatch(tree.folders[i].name, pattern);
+    }
+
+    for (size_t g = 0; g < tree.groups.size(); g++) {
+        const SpawnGroup& group = tree.groups[g];
+        bool match = regions[group.region] || (group.folder >= 0 && folders[group.folder])
+            || SpawnMatch(group.name, pattern);
+
+        for (size_t i = 0; i < group.spawns.size() && !match; i++) {
+            const Spawn& spawn = tree.spawns[group.spawns[i]];
+            match = SpawnMatch(spawn.name, pattern) || (guid && std::to_string(spawn.guid) == pattern);
+        }
+
+        this->m_groupMatches[g] = match;
+    }
+}
+
+// ---- The tree (filled as it is opened: a map has tens of thousands of groups)
+
+bool CSpawnToolDlg::HasChildren(NODE kind, uint32_t index) const {
+    const SpawnTree& tree = this->m_spawns;
+
+    switch (kind) {
+        case NODE_REGION: {
+            const SpawnRegion& region = tree.regions[index];
+
+            for (uint32_t folder : region.folders) {
+                if (this->HasChildren(NODE_FOLDER, folder)) {
+                    return true;
+                }
+            }
+
+            for (uint32_t group : region.groups) {
+                if (this->m_groupMatches[group]) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+        case NODE_FOLDER:
+            for (uint32_t group : tree.folders[index].groups) {
+                if (this->m_groupMatches[group]) {
+                    return true;
+                }
+            }
+
+            return false;
+        case NODE_GROUP:
+            return tree.groups[index].spawns.size() > 1;
+        default:
+            return false;
+    }
+}
+
+CString CSpawnToolDlg::NodeText(NODE kind, uint32_t index) const {
+    const SpawnTree& tree = this->m_spawns;
+
+    switch (kind) {
+        case NODE_REGION:
+            return Utf8ToCString(tree.regions[index].name);
+        case NODE_FOLDER:
+            return Utf8ToCString(tree.folders[index].name);
+        case NODE_GROUP:
+            return Utf8ToCString(tree.groups[index].name);
+        default: {
+            const Spawn& spawn = tree.spawns[index];
+            CString text;
+            text.Format(_T(" - %s %u"), spawn.type == SPAWNTYPE_CREATURE ? _T("creature") : _T("gameobject"),
+                spawn.guid);
+            return Utf8ToCString(spawn.name) + text;
+        }
+    }
+}
+
+HTREEITEM CSpawnToolDlg::InsertNode(HTREEITEM parent, NODE kind, uint32_t index) {
+    int image = ICON_REGION;
+
+    if (kind == NODE_FOLDER) {
+        image = this->m_folderImage;
+    } else if (kind == NODE_GROUP || kind == NODE_SPAWN) {
+        const uint32_t spawn = kind == NODE_GROUP ? this->m_spawns.groups[index].spawns.front() : index;
+        image = this->m_spawns.spawns[spawn].type == SPAWNTYPE_CREATURE ? ICON_CREATURE : ICON_GAMEOBJECT;
+    }
+
+    const CString text = this->NodeText(kind, index);
+    TVINSERTSTRUCT insert = {};
+    insert.hParent = parent;
+    insert.hInsertAfter = TVI_LAST;
+    insert.item.mask = TVIF_TEXT | TVIF_PARAM | TVIF_CHILDREN | TVIF_IMAGE | TVIF_SELECTEDIMAGE;
+    insert.item.pszText = const_cast<LPTSTR>(static_cast<LPCTSTR>(text));
+    insert.item.lParam = MakeNode(kind, index);
+    insert.item.cChildren = this->HasChildren(kind, index) ? 1 : 0;
+    insert.item.iImage = image;
+    insert.item.iSelectedImage = image;
+    return this->m_tree.InsertItem(&insert);
+}
+
+void CSpawnToolDlg::InsertChildren(HTREEITEM item) {
+    const LPARAM node = static_cast<LPARAM>(this->m_tree.GetItemData(item));
+    const uint32_t index = NodeIndex(node);
+    const SpawnTree& tree = this->m_spawns;
+
+    switch (NodeKind(node)) {
+        case NODE_REGION:
+            for (uint32_t folder : tree.regions[index].folders) {
+                if (this->HasChildren(NODE_FOLDER, folder)) {
+                    this->InsertNode(item, NODE_FOLDER, folder);
+                }
+            }
+
+            for (uint32_t group : tree.regions[index].groups) {
+                if (this->m_groupMatches[group]) {
+                    this->InsertNode(item, NODE_GROUP, group);
+                }
+            }
+
+            break;
+        case NODE_FOLDER:
+            for (uint32_t group : tree.folders[index].groups) {
+                if (this->m_groupMatches[group]) {
+                    this->InsertNode(item, NODE_GROUP, group);
+                }
+            }
+
+            break;
+        case NODE_GROUP:
+            for (uint32_t spawn : tree.groups[index].spawns) {
+                this->InsertNode(item, NODE_SPAWN, spawn);
+            }
+
+            break;
+        default:
+            break;
+    }
+
+    this->UpdateChecks(this->m_tree.GetChildItem(item));
+}
+
+void CSpawnToolDlg::FillTree() {
+    const SpawnTree& tree = this->m_spawns;
+    const bool showEmpty = this->IsDlgButtonChecked(IDC_SPAWN_SHOW_EMPTY) == BST_CHECKED;
+
+    this->m_tree.SetRedraw(FALSE);
+    this->m_updating = true;
+    this->m_tree.DeleteAllItems();
+    this->m_updating = false;
+    this->m_selected.clear();
+
+    for (uint32_t r = 0; r < tree.regions.size(); r++) {
+        if (showEmpty || this->HasChildren(NODE_REGION, r)) {
+            this->InsertNode(TVI_ROOT, NODE_REGION, r);
+        }
+    }
+
+    this->UpdateChecks(this->m_tree.GetRootItem());
+    this->m_tree.SetRedraw(TRUE);
+    this->m_tree.Invalidate();
+    this->UpdateSelection();
+
+    size_t groups = 0;
+    size_t spawns = 0;
+
+    for (size_t g = 0; g < tree.groups.size(); g++) {
+        if (this->m_groupMatches[g]) {
+            groups++;
+            spawns += tree.groups[g].spawns.size();
+        }
+    }
+
+    CString status;
+
+    if (this->m_pattern.empty()) {
+        status.Format(_T("%zu spawns in %zu groups, %zu regions"), spawns, groups, tree.regions.size());
+    } else {
+        status.Format(_T("%zu spawns in %zu groups match (of %zu spawns)"), spawns, groups, tree.spawns.size());
+    }
+
+    this->ShowStatus(status);
+}
+
+void CSpawnToolDlg::OnItemExpanding(NMHDR* header, LRESULT* result) {
+    const NMTREEVIEW* view = reinterpret_cast<NMTREEVIEW*>(header);
+    *result = 0;
+
+    if (view->action == TVE_EXPAND && !this->m_tree.GetChildItem(view->itemNew.hItem)) {
+        this->InsertChildren(view->itemNew.hItem);
+    }
+}
+
+void CSpawnToolDlg::ExpandAll(HTREEITEM item) {
+    for (; item; item = this->m_tree.GetNextSiblingItem(item)) {
+        const LPARAM node = static_cast<LPARAM>(this->m_tree.GetItemData(item));
+
+        // Regions and folders, not the groups' spawns.
+        if (NodeKind(node) == NODE_REGION || NodeKind(node) == NODE_FOLDER) {
+            this->m_tree.Expand(item, TVE_EXPAND);
+            this->ExpandAll(this->m_tree.GetChildItem(item));
+        }
+    }
+}
+
+void CSpawnToolDlg::OnExpandAll() {
+    CWaitCursor wait;
+    this->m_tree.SetRedraw(FALSE);
+    this->ExpandAll(this->m_tree.GetRootItem());
+    this->m_tree.SetRedraw(TRUE);
+    this->m_tree.Invalidate();
+}
+
+void CSpawnToolDlg::OnCollapseAll() {
+    this->m_tree.SetRedraw(FALSE);
+
+    for (HTREEITEM item = this->m_tree.GetRootItem(); item; item = this->m_tree.GetNextSiblingItem(item)) {
+        this->m_tree.Expand(item, TVE_COLLAPSE);
+    }
+
+    this->m_tree.SetRedraw(TRUE);
+    this->m_tree.Invalidate();
+}
+
+// ---- Check boxes: which spawns are drawn in the world
+
+void CSpawnToolDlg::CollectSpawns(LPARAM node, std::vector<uint32_t>& spawns) const {
+    const SpawnTree& tree = this->m_spawns;
+    const uint32_t index = NodeIndex(node);
+
+    switch (NodeKind(node)) {
+        case NODE_REGION:
+            for (uint32_t folder : tree.regions[index].folders) {
+                this->CollectSpawns(MakeNode(NODE_FOLDER, folder), spawns);
+            }
+
+            for (uint32_t group : tree.regions[index].groups) {
+                if (this->m_groupMatches[group]) {
+                    this->CollectSpawns(MakeNode(NODE_GROUP, group), spawns);
+                }
+            }
+
+            break;
+        case NODE_FOLDER:
+            for (uint32_t group : tree.folders[index].groups) {
+                if (this->m_groupMatches[group]) {
+                    this->CollectSpawns(MakeNode(NODE_GROUP, group), spawns);
+                }
+            }
+
+            break;
+        case NODE_GROUP:
+            spawns.insert(spawns.end(), tree.groups[index].spawns.begin(), tree.groups[index].spawns.end());
+            break;
+        case NODE_SPAWN:
+            spawns.push_back(index);
+            break;
+    }
+}
+
+bool CSpawnToolDlg::IsChecked(NODE kind, uint32_t index) const {
+    std::vector<uint32_t> spawns;
+    this->CollectSpawns(MakeNode(kind, index), spawns);
+
+    for (uint32_t spawn : spawns) {
+        if (!this->m_spawns.spawns[spawn].shown) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+void CSpawnToolDlg::UpdateChecks(HTREEITEM item) {
+    const bool updating = this->m_updating;
+    this->m_updating = true;
+
+    for (; item; item = this->m_tree.GetNextSiblingItem(item)) {
+        const LPARAM node = static_cast<LPARAM>(this->m_tree.GetItemData(item));
+        const bool checked = this->IsChecked(NodeKind(node), NodeIndex(node));
+
+        if ((this->m_tree.GetCheck(item) != FALSE) != checked) {
+            this->m_tree.SetCheck(item, checked);
+        }
+
+        this->UpdateChecks(this->m_tree.GetChildItem(item));
+    }
+
+    this->m_updating = updating;
+}
+
+static uint8_t SpawnFlags(bool shown, bool selected) {
+    return static_cast<uint8_t>((shown ? WOWEDITSPAWN_SHOWN : 0) | (selected ? WOWEDITSPAWN_SELECTED : 0));
+}
+
+void CSpawnToolDlg::SetShown(LPARAM node, bool shown) {
+    std::vector<uint32_t> spawns;
+    this->CollectSpawns(node, spawns);
+
+    for (uint32_t index : spawns) {
+        Spawn& spawn = this->m_spawns.spawns[index];
+        spawn.shown = shown;
+        const bool selected = std::find(this->m_selected.begin(), this->m_selected.end(), index) != this->m_selected.end();
+        WowEditSetSpawnFlags(index, SpawnFlags(shown, selected));
+    }
+}
+
+void CSpawnToolDlg::OnTreeClick(NMHDR* header, LRESULT* result) {
+    *result = 0;
+    CPoint point;
+    GetCursorPos(&point);
+    this->m_tree.ScreenToClient(&point);
+    UINT flags = 0;
+    const HTREEITEM item = this->m_tree.HitTest(point, &flags);
+
+    if (item && (flags & TVHT_ONITEMSTATEICON)) {
+        this->PostMessage(WM_SPAWN_CHECK_TOGGLED, reinterpret_cast<WPARAM>(item));
+    }
+}
+
+// Space toggles the selected item's check box, as a click does.
+void CSpawnToolDlg::OnTreeKeyDown(NMHDR* header, LRESULT* result) {
+    const NMTVKEYDOWN* key = reinterpret_cast<NMTVKEYDOWN*>(header);
+    *result = 0;
+
+    if (key->wVKey == VK_SPACE) {
+        if (const HTREEITEM item = this->m_tree.GetSelectedItem()) {
+            this->PostMessage(WM_SPAWN_CHECK_TOGGLED, reinterpret_cast<WPARAM>(item));
+        }
+    }
+}
+
+// The item's box as the tree left it: its spawns shown or not, and the boxes above and below it to match.
+LRESULT CSpawnToolDlg::OnCheckToggled(WPARAM item, LPARAM) {
+    const HTREEITEM toggled = reinterpret_cast<HTREEITEM>(item);
+    this->SetShown(static_cast<LPARAM>(this->m_tree.GetItemData(toggled)), this->m_tree.GetCheck(toggled) != FALSE);
+    this->UpdateChecks(this->m_tree.GetRootItem());
+    return 0;
+}
+
+void CSpawnToolDlg::OnCheckAll() {
+    for (HTREEITEM item = this->m_tree.GetRootItem(); item; item = this->m_tree.GetNextSiblingItem(item)) {
+        this->SetShown(static_cast<LPARAM>(this->m_tree.GetItemData(item)), true);
+    }
+
+    this->UpdateChecks(this->m_tree.GetRootItem());
+}
+
+void CSpawnToolDlg::OnUncheckAll() {
+    for (HTREEITEM item = this->m_tree.GetRootItem(); item; item = this->m_tree.GetNextSiblingItem(item)) {
+        this->SetShown(static_cast<LPARAM>(this->m_tree.GetItemData(item)), false);
+    }
+
+    this->UpdateChecks(this->m_tree.GetRootItem());
+}
+
+// ---- The world: the spawns drawn, the selection, the camera
+
+void CSpawnToolDlg::PushPoints() {
+    const SpawnTree& tree = this->m_spawns;
+    std::vector<WowEditSpawnPoint> points(tree.spawns.size());
+
+    for (size_t i = 0; i < tree.spawns.size(); i++) {
+        const Spawn& spawn = tree.spawns[i];
+        WowEditSpawnPoint& point = points[i];
+        point.x = spawn.x;
+        point.y = spawn.y;
+        point.z = spawn.z;
+        point.facing = spawn.facing;
+        point.kind = spawn.type == SPAWNTYPE_CREATURE ? WOWEDITSPAWN_CREATURE : WOWEDITSPAWN_GAMEOBJECT;
+        point.flags = SpawnFlags(spawn.shown, false);
+        point.name = spawn.name.c_str();
+    }
+
+    WowEditSetSpawnPoints(tree.GetMapId(), points.data(), static_cast<uint32_t>(points.size()));
+
+    for (uint32_t index : this->m_selected) {
+        WowEditSetSpawnFlags(index, SpawnFlags(tree.spawns[index].shown, true));
+    }
+}
+
+// The selected group's or spawn's spawns are highlighted (a region's or folder's are too many to).
+void CSpawnToolDlg::UpdateSelection() {
+    const SpawnTree& tree = this->m_spawns;
+
+    for (uint32_t index : this->m_selected) {
+        WowEditSetSpawnFlags(index, SpawnFlags(tree.spawns[index].shown, false));
+    }
+
+    this->m_selected.clear();
+    WowEditClearSpawnPaths();
+
+    const HTREEITEM item = this->m_tree.GetSelectedItem();
+    const LPARAM node = item ? static_cast<LPARAM>(this->m_tree.GetItemData(item)) : 0;
+    const NODE kind = item ? NodeKind(node) : NODE_REGION;
+
+    if (item && (kind == NODE_GROUP || kind == NODE_SPAWN)) {
+        this->CollectSpawns(node, this->m_selected);
+    }
+
+    for (uint32_t index : this->m_selected) {
+        WowEditSetSpawnFlags(index, SpawnFlags(tree.spawns[index].shown, true));
+    }
+
+    this->GetDlgItem(IDC_SPAWN_EDIT)->EnableWindow(this->m_selected.size() == 1);
+
+    if (this->IsDlgButtonChecked(IDC_SPAWN_SHOW_PATHS) != BST_CHECKED) {
+        return;
+    }
+
+    // The selected creatures' waypoints (creature_addon.path_id), in order.
+    std::string error;
+    WowEditDbRun(WOWEDITDATABASE_EMULATOR, DBACCESS_READ, error, [&](MySqlConnection& connection, std::string& failure) {
+        const DbTable* waypoints = WowEditDbGetTable(WOWEDITDATABASE_EMULATOR, "waypoint_data", failure);
+
+        if (!waypoints) {
+            return false;
+        }
+
+        size_t drawn = 0;
+
+        for (uint32_t index : this->m_selected) {
+            const Spawn& spawn = tree.spawns[index];
+
+            if (!spawn.pathId || drawn++ >= MAX_PATHS) {
+                continue;
+            }
+
+            DbQuery query(*waypoints);
+            query.AddColumn(waypoints->Qualify("position_x"));
+            query.AddColumn(waypoints->Qualify("position_y"));
+            query.AddColumn(waypoints->Qualify("position_z"));
+            query.AddCondition(DbEquals(waypoints->Qualify("id"), spawn.pathId));
+            query.SetOrder(waypoints->Qualify("point"), false);
+
+            DbRows rows;
+
+            if (!query.Run(connection, rows, failure)) {
+                return false;
+            }
+
+            std::vector<C3Vector> path;
+
+            for (size_t row = 0; row < rows.GetNumRows(); row++) {
+                path.emplace_back(strtof(rows.Get(row, 0), nullptr), strtof(rows.Get(row, 1), nullptr),
+                    strtof(rows.Get(row, 2), nullptr));
+            }
+
+            WowEditAddSpawnPath(path.data(), static_cast<uint32_t>(path.size()));
+        }
+
+        return true;
+    });
+
+    if (!error.empty()) {
+        this->ShowStatus(_T("The paths could not be read: ") + Utf8ToCString(error));
+    }
+}
+
+void CSpawnToolDlg::OnSelChanged(NMHDR* header, LRESULT* result) {
+    *result = 0;
+
+    if (this->m_updating) {
+        return;
+    }
+
+    this->UpdateSelection();
+
+    if (this->IsDlgButtonChecked(IDC_SPAWN_SNAP_ON_SELECT) == BST_CHECKED) {
+        this->SnapCamera();
+    }
+}
+
+void CSpawnToolDlg::OnShowPaths() {
+    this->UpdateSelection();
+}
+
+// To the selection's first spawn (a region's or a folder's first, for those).
+void CSpawnToolDlg::SnapCamera() {
+    std::vector<uint32_t> spawns = this->m_selected;
+    const HTREEITEM item = this->m_tree.GetSelectedItem();
+
+    if (spawns.empty() && item) {
+        this->CollectSpawns(static_cast<LPARAM>(this->m_tree.GetItemData(item)), spawns);
+    }
+
+    if (spawns.empty()) {
+        return;
+    }
+
+    const Spawn& spawn = this->m_spawns.spawns[spawns.front()];
+    WowEditWorldLookAt(C3Vector(spawn.x, spawn.y, spawn.z));
+}
+
+void CSpawnToolDlg::OnSnapCamera() {
+    this->SnapCamera();
+}
+
+// ---- Editing
+
+// One spawn's row (creature or gameobject), in the row editor.
+void CSpawnToolDlg::OnEditSelection() {
+    if (this->m_selected.size() != 1) {
+        return;
+    }
+
+    const uint32_t index = this->m_selected.front();
+    Spawn& spawn = this->m_spawns.spawns[index];
+    const char* tableName = spawn.type == SPAWNTYPE_CREATURE ? "creature" : "gameobject";
+    std::string error;
+    const DbTable* table = WowEditDbGetTable(WOWEDITDATABASE_EMULATOR, tableName, error);
+
+    if (!table) {
+        WowEditDbReport(this, _T("Reading the spawn"), error);
+        return;
+    }
+
+    DbRecord record(*table);
+    const bool loaded = WowEditDbRun(WOWEDITDATABASE_EMULATOR, DBACCESS_READ, error,
+        [&](MySqlConnection& connection, std::string& failure) { return record.Load(connection, spawn.guid, failure); });
+
+    if (!loaded) {
+        WowEditDbReport(this, _T("Reading the spawn"), error);
+        return;
+    }
+
+    CDbRecordDlg editor(this, WOWEDITDATABASE_EMULATOR, record, false);
+
+    if (editor.DoModal() != IDOK) {
+        return;
+    }
+
+    // Saved: where it stands now. A change of map or entry shows once the map is read again.
+    spawn.x = static_cast<float>(record.GetFloat("position_x"));
+    spawn.y = static_cast<float>(record.GetFloat("position_y"));
+    spawn.z = static_cast<float>(record.GetFloat("position_z"));
+    spawn.facing = static_cast<float>(record.GetFloat("orientation"));
+    this->PushPoints();
+}
+
+void CSpawnToolDlg::OnTreeDblClick(NMHDR* header, LRESULT* result) {
+    *result = 0;
+    const HTREEITEM item = this->m_tree.GetSelectedItem();
+
+    // A spawn, or a group of one: its row. Others open and close as the tree's own double click does.
+    if (item && !this->m_tree.ItemHasChildren(item) && this->m_selected.size() == 1) {
+        this->OnEditSelection();
+        *result = 1;
+    }
+}

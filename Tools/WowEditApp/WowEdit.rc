@@ -120,6 +120,8 @@ BEGIN
     END
     POPUP "&Spawning"
     BEGIN
+        MENUITEM "&Spawn Tool",                     ID_VIEW_SPAWN_TOOL
+        MENUITEM SEPARATOR
         MENUITEM "TEST: &Creature Placement Preview...", ID_TOOL_PREVIEW_CREATURE
         MENUITEM "TEST: &Doodad Placement Preview...", ID_TOOL_PREVIEW_DOODAD
         MENUITEM "&WMOs",                           ID_PENDING_WMOS
@@ -205,6 +207,57 @@ FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
     CONTROL         "", IDC_MAP_LIST, "SysListView32", LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 6, 6, 268, 186
     DEFPUSHBUTTON   "Open", IDOK, 224, 199, 50, 14
+END
+
+// The Spawn Tool (SpawnToolDlg.h): a window of its own, as Blizzard's (rounded, with a maximize button and no minimize
+// button), laid out after its screenshots. It grows from this size (SetUpLayout).
+IDD_SPAWN_TOOL DIALOGEX 0, 0, 262, 395
+STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MAXIMIZEBOX
+CAPTION "Spawn Tool"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Filter:", IDC_SPAWN_FILTER_LABEL, 6, 8, 22, 8
+    EDITTEXT        IDC_SPAWN_FILTER, 30, 6, 174, 12, ES_AUTOHSCROLL
+    DEFPUSHBUTTON   "Filter", IDC_SPAWN_FILTER_APPLY, 208, 5, 48, 14
+    CONTROL         "Show Empty Regions", IDC_SPAWN_SHOW_EMPTY, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 6, 23, 84, 10
+    CONTROL         "Snap Camera On Select", IDC_SPAWN_SNAP_ON_SELECT, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 94, 23, 100, 10
+    PUSHBUTTON      "Snap Camera", IDC_SPAWN_SNAP, 208, 21, 48, 14
+    PUSHBUTTON      "Check All", IDC_SPAWN_CHECK_ALL, 6, 38, 46, 14
+    PUSHBUTTON      "Uncheck All", IDC_SPAWN_UNCHECK_ALL, 55, 38, 46, 14
+    PUSHBUTTON      "Expand All", IDC_SPAWN_EXPAND_ALL, 161, 38, 46, 14
+    PUSHBUTTON      "Collapse All", IDC_SPAWN_COLLAPSE_ALL, 210, 38, 46, 14
+    CONTROL         "", IDC_SPAWN_TREE, "SysTreeView32", TVS_HASBUTTONS | TVS_HASLINES | TVS_LINESATROOT | TVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 6, 56, 250, 150
+    LTEXT           "", IDC_SPAWN_STATUS, 6, 209, 250, 8, SS_ENDELLIPSIS
+    PUSHBUTTON      "Edit Selection", IDC_SPAWN_EDIT, 6, 220, 60, 14
+    PUSHBUTTON      "Copy In Place", IDC_SPAWN_COPY, 69, 220, 60, 14
+    PUSHBUTTON      "Delete Selection", IDC_SPAWN_DELETE, 132, 220, 60, 14
+    PUSHBUTTON      "Undo", IDC_SPAWN_UNDO, 195, 220, 60, 14
+    PUSHBUTTON      "Add Region", IDC_SPAWN_ADD_REGION, 6, 237, 60, 14
+    PUSHBUTTON      "Add Folder", IDC_SPAWN_ADD_FOLDER, 69, 237, 60, 14
+    PUSHBUTTON      "Add Group", IDC_SPAWN_ADD_GROUP, 132, 237, 60, 14
+    PUSHBUTTON      "Add Point", IDC_SPAWN_ADD_POINT, 195, 237, 60, 14
+    PUSHBUTTON      "Force Live Update", IDC_SPAWN_LIVE_UPDATE, 6, 254, 60, 14
+    PUSHBUTTON      "Respawn", IDC_SPAWN_RESPAWN, 69, 254, 60, 14
+    PUSHBUTTON      "Add Location", IDC_SPAWN_ADD_LOCATION, 132, 254, 60, 14
+    PUSHBUTTON      "Add Squad", IDC_SPAWN_ADD_SQUAD, 195, 254, 60, 14
+    CTEXT           "Left-click in world action:", IDC_SPAWN_ACTION_LABEL, 6, 274, 250, 8
+    CONTROL         "None", IDC_SPAWN_ACTION_NONE, "Button", BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP, 18, 285, 40, 10
+    CONTROL         "Move", IDC_SPAWN_ACTION_MOVE, "Button", BS_AUTORADIOBUTTON, 81, 285, 40, 10
+    CONTROL         "Copy", IDC_SPAWN_ACTION_COPY, "Button", BS_AUTORADIOBUTTON, 144, 285, 40, 10
+    CONTROL         "Face", IDC_SPAWN_ACTION_FACE, "Button", BS_AUTORADIOBUTTON, 207, 285, 40, 10
+    CONTROL         "Show Aggro Radius", IDC_SPAWN_SHOW_AGGRO, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 6, 301, 120, 10
+    CONTROL         "Show Call For Help Radius", IDC_SPAWN_SHOW_CALL_FOR_HELP, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 6, 313, 120, 10
+    CONTROL         "Show Paths", IDC_SPAWN_SHOW_PATHS, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 6, 325, 120, 10
+    CONTROL         "Lock Unselected (Ctrl + Shift to Select/Unselect)", IDC_SPAWN_LOCK_UNSELECTED, "Button", BS_AUTOCHECKBOX | WS_TABSTOP | BS_MULTILINE, 6, 337, 120, 18
+    CONTROL         "Show Region Threshold Popout", IDC_SPAWN_SHOW_REGION_THRESHOLD, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 6, 357, 120, 10
+    CONTROL         "Show Spawn Models", IDC_SPAWN_SHOW_SPAWN_MODELS, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 133, 301, 123, 10
+    CONTROL         "Show Models in Empty Locations", IDC_SPAWN_SHOW_EMPTY_MODELS, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 133, 313, 123, 10
+    CONTROL         "Show Area Trigger Shapes", IDC_SPAWN_SHOW_AREA_TRIGGERS, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 133, 325, 123, 10
+    CONTROL         "Snap To Water", IDC_SPAWN_SNAP_TO_WATER, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 133, 337, 123, 10
+    PUSHBUTTON      "Dynamic Tags", IDC_SPAWN_DYNAMIC_TAGS, 153, 353, 60, 14
+    PUSHBUTTON      "Wiki", IDC_SPAWN_WIKI, 6, 375, 44, 14
+    PUSHBUTTON      "History", IDC_SPAWN_HISTORY, 53, 375, 44, 14
+    PUSHBUTTON      "Validate", IDC_SPAWN_VALIDATE, 100, 375, 44, 14
 END
 
 // The Project Settings window (ProjectSettingsDlg.h): a tool window with the editor's settings, on two pages: General
@@ -475,6 +528,8 @@ END
 STRINGTABLE
 BEGIN
     ID_PENDING_MINIMAP_VIEW     "Select Minimap View Mode for the camera (not available yet)\nMinimap View"
+    ID_VIEW_SPAWN_TOOL          "Show the spawn tool: the server's creatures and game objects on this map
+Spawn Tool"
     ID_TOOL_PREVIEW_CREATURE    "TEST: preview a creature at the terrain cursor (places nothing)\nTEST: Creature Placement Preview"
     ID_PENDING_QUESTS           "Quests (not available yet)\nQuests"
     ID_PENDING_LIGHTING         "Lighting (not available yet)\nLighting"
