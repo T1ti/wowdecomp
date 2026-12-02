@@ -2,6 +2,7 @@
 #include "SpawnToolDlg.h"
 #include <algorithm>
 #include <shellapi.h>
+#include <windowsx.h>
 #include "ControlBars.h"
 #include "DatabaseDlgs.h"
 #include "DbAccess.h"
@@ -19,9 +20,11 @@
 
 // The tree's icons: the toolbar sheet's (res/ToolbarIcons.png) and the shell's folder.
 static const int TREE_ICON_SIZE = 16;
-static const int ICON_REGION = 0; // the World tool's
-static const int ICON_CREATURE = 4; // the creature preview's
-static const int ICON_GAMEOBJECT = 41; // a crate (the doodad preview's)
+static const int ICON_REGION = 24; // a landscape, as Blizzard's regions have
+static const int ICON_CREATURE = 4; // one creature (the creature preview's)
+static const int ICON_GAMEOBJECT = 41; // one object: a crate (the doodad preview's)
+static const int ICON_CREATURE_GROUP = 5; // a group of several: another figure
+static const int ICON_GAMEOBJECT_GROUP = 61; // a stack of boxes
 
 // A check box clicked: the tree toggles it after the click's notification, so the change is read after.
 static const UINT WM_SPAWN_CHECK_TOGGLED = WM_APP + 1;
@@ -198,6 +201,23 @@ void CSpawnToolDlg::OnGetMinMaxInfo(MINMAXINFO* info) {
     }
 }
 
+// A middle click on an entry: selected, and the camera brought to it.
+BOOL CSpawnToolDlg::PreTranslateMessage(MSG* message) {
+    if (message->message == WM_MBUTTONDOWN && message->hwnd == this->m_tree.GetSafeHwnd()) {
+        const CPoint point(GET_X_LPARAM(message->lParam), GET_Y_LPARAM(message->lParam));
+        UINT flags = 0;
+        const HTREEITEM item = this->m_tree.HitTest(point, &flags);
+
+        if (item && (flags & TVHT_ONITEM)) {
+            this->m_tree.SelectItem(item);
+            this->SnapCamera();
+            return TRUE;
+        }
+    }
+
+    return CDialog::PreTranslateMessage(message);
+}
+
 // Enter: the Filter button is the default.
 void CSpawnToolDlg::OnOK() {
     this->OnFilter();
@@ -221,6 +241,7 @@ void CSpawnToolDlg::OnShowWindow(BOOL show, UINT status) {
 
     if (this->m_spawns.GetMapId() >= 0) {
         this->PushPoints();
+        this->SelectCameraRegion();
         this->UpdateSelection();
     }
 }
@@ -285,6 +306,32 @@ void CSpawnToolDlg::LoadMap(int32_t mapId) {
     this->ApplyFilter();
     this->FillTree();
     this->PushPoints();
+    this->SelectCameraRegion();
+}
+
+void CSpawnToolDlg::SelectCameraRegion() {
+    float camera[3];
+    WowEditWorldGetCameraPosition(camera);
+    const int32_t region = this->m_spawns.FindRegionAt(camera[0], camera[1]);
+
+    if (region < 0) {
+        return;
+    }
+
+    const LPARAM node = MakeNode(NODE_REGION, static_cast<uint32_t>(region));
+
+    for (HTREEITEM item = this->m_tree.GetRootItem(); item; item = this->m_tree.GetNextSiblingItem(item)) {
+        if (static_cast<LPARAM>(this->m_tree.GetItemData(item)) == node) {
+            // Selected without the selection's camera snap.
+            this->m_updating = true;
+            this->m_tree.Expand(item, TVE_EXPAND);
+            this->m_tree.SelectItem(item);
+            this->m_tree.SelectSetFirstVisible(item);
+            this->m_updating = false;
+            this->UpdateSelection();
+            return;
+        }
+    }
 }
 
 // ---- The filter
@@ -415,8 +462,12 @@ HTREEITEM CSpawnToolDlg::InsertNode(HTREEITEM parent, NODE kind, uint32_t index)
     if (kind == NODE_FOLDER) {
         image = this->m_folderImage;
     } else if (kind == NODE_GROUP || kind == NODE_SPAWN) {
+        // A group of several apart from a single spawn (a group of one, or a group's spawn).
         const uint32_t spawn = kind == NODE_GROUP ? this->m_spawns.groups[index].spawns.front() : index;
-        image = this->m_spawns.spawns[spawn].type == SPAWNTYPE_CREATURE ? ICON_CREATURE : ICON_GAMEOBJECT;
+        const bool several = kind == NODE_GROUP && this->m_spawns.groups[index].spawns.size() > 1;
+        const bool creature = this->m_spawns.spawns[spawn].type == SPAWNTYPE_CREATURE;
+        image = several ? (creature ? ICON_CREATURE_GROUP : ICON_GAMEOBJECT_GROUP)
+                        : (creature ? ICON_CREATURE : ICON_GAMEOBJECT);
     }
 
     const CString text = this->NodeText(kind, index);

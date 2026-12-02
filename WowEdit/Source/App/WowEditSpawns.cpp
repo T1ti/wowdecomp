@@ -239,6 +239,28 @@ bool WowEditGetAreaTitle(int32_t areaId, char* title, size_t size) {
     return true;
 }
 
+int32_t WowEditGetZoneOf(int32_t areaId) {
+    const AreaTableRec* area = areaId > 0 ? g_areaTableDB.GetRecord(areaId) : nullptr;
+
+    // A few levels at most; the bound only guards against a loop in edited data.
+    for (int32_t depth = 0; area && area->m_parentAreaID > 0 && depth < 8; depth++) {
+        const AreaTableRec* parent = g_areaTableDB.GetRecord(area->m_parentAreaID);
+
+        if (!parent) {
+            break;
+        }
+
+        area = parent;
+    }
+
+    return area ? area->m_ID : 0;
+}
+
+bool WowEditIsContinent(int32_t mapId) {
+    const MapRec* map = mapId >= 0 ? g_mapDB.GetRecord(mapId) : nullptr;
+    return map && map->m_instanceType == MAP_INSTANCE_TYPE_NOT_INSTANCED;
+}
+
 const char* WowEditGetMapName(int32_t mapId) {
     const MapRec* map = mapId >= 0 ? g_mapDB.GetRecord(mapId) : nullptr;
     return map && map->m_MapName_lang ? map->m_MapName_lang : "";

@@ -21,7 +21,7 @@
 
 class C3Vector;
 
-static const float WOWEDIT_SPAWN_DRAW_RANGE = 150.0f;
+static const float WOWEDIT_SPAWN_DRAW_RANGE = 500.0f;
 
 enum WOWEDITSPAWNKIND : uint8_t {
     WOWEDITSPAWN_CREATURE = 0,
@@ -61,6 +61,11 @@ void WowEditDrawSpawnPoints(const C3Vector& camera, int32_t mapId);
 int32_t WowEditGetTerrainArea(float x, float y);
 // "Zone - Area" for an area in a zone, the zone's name for a zone; false when the area is unknown.
 bool WowEditGetAreaTitle(int32_t areaId, char* title, size_t size);
+// The zone an area is in: its topmost parent (Northshire Valley: Elwynn Forest); the area itself for a zone, 0 for an
+// unknown area.
+int32_t WowEditGetZoneOf(int32_t areaId);
+// A continent (Map.dbc: not instanced), whose spawns the tool sorts by zone rather than by subzone.
+bool WowEditIsContinent(int32_t mapId);
 // The map's name (Map.dbc); empty when unknown.
 const char* WowEditGetMapName(int32_t mapId);
 // The LockType a gathering lock asks the skill of (Lock.dbc: a key of type skill), 0 otherwise.

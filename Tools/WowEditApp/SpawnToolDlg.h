@@ -24,8 +24,8 @@
 //   [ ] Show Region Threshold Popout        [Dynamic Tags]
 //   [Wiki] [History] [Validate]
 //
-// The checked spawns are drawn in the world near the camera (WowEditSpawns.h), the selected ones highlighted with their
-// names. Snap Camera (or selecting, with Snap Camera On Select) brings the camera to the selection's first spawn. Show
+// It opens on the region the camera is in. The checked spawns are drawn in the world near the camera (WowEditSpawns.h), the selected ones highlighted with their
+// names. Snap Camera (or selecting, with Snap Camera On Select, or a middle click on an entry) brings the camera to the selection's first spawn. Show
 // Paths draws the selected creatures' waypoint paths. Edit Selection opens a spawn's row (creature or gameobject) in
 // the row editor.
 //
@@ -51,6 +51,7 @@ class CSpawnToolDlg : public CDialog {
 
     protected:
     BOOL OnInitDialog() override;
+    BOOL PreTranslateMessage(MSG* message) override;
     void OnOK() override;
     void OnCancel() override;
     afx_msg void OnShowWindow(BOOL show, UINT status);
@@ -108,6 +109,8 @@ class CSpawnToolDlg : public CDialog {
     void PushPoints();
     void UpdateSelection();
     void SnapCamera();
+    // The region the camera is in, opened and selected (the camera stays).
+    void SelectCameraRegion();
     void ShowStatus(const CString& text);
 
     CTreeCtrl m_tree;

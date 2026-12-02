@@ -10,15 +10,17 @@
 // has none of the first two, so this tree makes them from what it has:
 //
 //   region   the spawn_group_template group a spawn is in, when it is not one of the server's own system groups
-//            ("Onyxia's Lair - Onyxia", as Blizzard's "Boss 1 - Trollgore" regions are); else Herbs, Mining or
-//            Fishing Pools for a gathering node (its lock's skill; a fishing hole); else the spawn's area,
-//            "Zone - Area": the areaId column when the server filled it, else the terrain's area under the spawn
-//            (WowEditGetTerrainArea); else the map.
-//   folder   in an area: the creature type ("Humanoid", "Beast") or the game object type ("Door", "Chest"); in a
-//            gathering region: the node ("Peacebloom"); none in a spawn group's region.
+//            ("Onyxia's Lair - Onyxia", as Blizzard's "Boss 1 - Trollgore" regions are); else the spawn's area: the
+//            areaId column when the server filled it, else the terrain's area under the spawn
+//            (WowEditGetTerrainArea). On a continent its zone ("Elwynn Forest", Northshire Valley and Goldshire in it);
+//            in an instance the area itself ("Zone - Area"). Else the map.
+//   folder   Herbs, Mining or Fishing Pools for a gathering node (its lock's skill; a fishing hole), as Blizzard
+//            gathers them in a Herbs region; else the creature type ("Humanoid", "Beast") or the game object type
+//            ("Door", "Chest"); none in a spawn group's region.
 //   group    the spawns that spawn together: a pool's (pool_members, one of them at a time: Blizzard's random
 //            locations), else a formation's (creature_formations, which move with their leader: Blizzard's squads),
-//            else one spawn alone. Named as Blizzard's tool names them: the first spawn's name, the spawn count,
+//            else one spawn alone. Named as Blizzard's tool names them: the first spawn's name (for a pool of several
+//            kinds, its folder's for gathering nodes, "Herbs (164) Random 000", else the pool's description), the spawn count,
 //            the pose (Patrol and Wander from the movement type; Sitting, Sleeping, Kneeling, Dead or Submerged from
 //            creature_addon's stand state; Random for a pool; else Standing; none for a game object), and a number
 //            among the groups of that name in the region.
@@ -26,6 +28,7 @@
 // The tree is read for one map at a time, from the emulator database (WOWEDITDATABASE_EMULATOR).
 
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -79,6 +82,8 @@ class SpawnTree {
     int32_t GetMapId() const {
         return this->m_mapId;
     }
+    // The area region a place on the map is in (the camera's), as the spawns there are sorted; -1 for none.
+    int32_t FindRegionAt(float x, float y);
 
     std::vector<Spawn> spawns;
     std::vector<SpawnGroup> groups;
@@ -86,7 +91,12 @@ class SpawnTree {
     std::vector<SpawnRegion> regions; // sorted by name, as their folders and groups
 
     private:
+    std::string AreaRegion(int32_t areaId);
+
     int32_t m_mapId = -1;
+    bool m_continent = false;
+    std::string m_mapRegion;
+    std::map<int32_t, std::string> m_areaTitles;
 };
 
 // Blizzard's filter: the pattern anywhere in the text, ignoring case; '*' any text, '?' one character.

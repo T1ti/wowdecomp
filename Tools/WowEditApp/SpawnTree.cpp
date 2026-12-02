@@ -54,11 +54,42 @@ static float ToFloat(const char* text) {
     return strtof(text, nullptr);
 }
 
+// On a continent the zone (Elwynn Forest, with Northshire and Goldshire in it); in an instance the area itself.
+std::string SpawnTree::AreaRegion(int32_t areaId) {
+    const int32_t area = this->m_continent ? WowEditGetZoneOf(areaId) : areaId;
+    auto title = this->m_areaTitles.find(area);
+
+    if (title == this->m_areaTitles.end()) {
+        char text[256];
+        title = this->m_areaTitles.emplace(area, WowEditGetAreaTitle(area, text, sizeof(text)) ? text : this->m_mapRegion)
+            .first;
+    }
+
+    return title->second;
+}
+
+int32_t SpawnTree::FindRegionAt(float x, float y) {
+    if (this->m_mapId < 0) {
+        return -1;
+    }
+
+    const std::string name = this->AreaRegion(WowEditGetTerrainArea(x, y));
+
+    for (size_t i = 0; i < this->regions.size(); i++) {
+        if (!_stricmp(this->regions[i].name.c_str(), name.c_str())) {
+            return static_cast<int32_t>(i);
+        }
+    }
+
+    return -1;
+}
+
 void SpawnTree::Clear() {
     this->spawns.clear();
     this->groups.clear();
     this->folders.clear();
     this->regions.clear();
+    this->m_areaTitles.clear();
     this->m_mapId = -1;
 }
 
@@ -103,7 +134,7 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
     this->Clear();
 
     const char* names[] = { "creature", "creature_template", "creature_addon", "gameobject", "gameobject_template",
-        "spawn_group", "spawn_group_template", "pool_members", "creature_formations" };
+        "spawn_group", "spawn_group_template", "pool_members", "creature_formations", "pool_template" };
     const DbTable* tables[sizeof(names) / sizeof(names[0])];
 
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
@@ -123,6 +154,7 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
     const DbTable& spawnGroupTemplate = *tables[6];
     const DbTable& poolMembers = *tables[7];
     const DbTable& formations = *tables[8];
+    const DbTable& poolTemplate = *tables[9];
 
     std::vector<SpawnFacts> facts;
     std::unordered_map<uint64_t, uint32_t> byKey;
@@ -279,11 +311,13 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
     }
 
     // ---- Pools (one member spawned at a time) and formations (members following their leader).
+    std::map<int64_t, std::string> poolNames; // pool_template.description
     {
         DbQuery query(poolMembers);
         query.AddColumn(poolMembers.Qualify("type"));
         query.AddColumn(poolMembers.Qualify("spawnId"));
         query.AddColumn(poolMembers.Qualify("poolSpawnId"));
+        query.AddColumn(DbLookup(poolTemplate, "description", poolMembers.Qualify("poolSpawnId")));
 
         DbRows rows;
 
@@ -304,6 +338,7 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
 
             if (found != byKey.end()) {
                 facts[found->second].pool = static_cast<int32_t>(rows.GetInt(row, 2));
+                poolNames.emplace(rows.GetInt(row, 2), rows.Get(row, 3));
             }
         }
     }
@@ -368,12 +403,12 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
     std::map<std::string, uint32_t, NoCase> regionIndex;
     std::map<std::pair<uint32_t, std::string>, uint32_t> folderIndex;
     std::map<std::pair<uint32_t, std::string>, uint32_t> nameCounts;
-    std::map<int32_t, std::string> areaTitles;
     std::vector<std::string> regionOf(this->groups.size());
     std::vector<std::string> folderOf(this->groups.size());
 
     const char* mapName = WowEditGetMapName(mapId);
-    const std::string mapRegion = mapName[0] ? mapName : "Map " + std::to_string(mapId);
+    this->m_mapRegion = mapName[0] ? mapName : "Map " + std::to_string(mapId);
+    this->m_continent = WowEditIsContinent(mapId);
 
     for (uint32_t g = 0; g < this->groups.size(); g++) {
         SpawnGroup& group = this->groups[g];
@@ -384,30 +419,24 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
 
         if (fact.encounter >= 0) {
             region = encounters[fact.encounter];
-        } else if (first.type == SPAWNTYPE_GAMEOBJECT && fact.category == TYPE_CHEST
-            && WowEditGetLockSkill(fact.lockId) == LOCKTYPE_HERBALISM) {
-            region = "Herbs";
-            folder = first.name;
-        } else if (first.type == SPAWNTYPE_GAMEOBJECT && fact.category == TYPE_CHEST
-            && WowEditGetLockSkill(fact.lockId) == LOCKTYPE_MINING) {
-            region = "Mining";
-            folder = first.name;
-        } else if (first.type == SPAWNTYPE_GAMEOBJECT && fact.category == TYPE_FISHINGHOLE) {
-            region = "Fishing Pools";
-            folder = first.name;
         } else {
-            const int32_t area = fact.areaId ? fact.areaId : WowEditGetTerrainArea(first.x, first.y);
-            auto title = areaTitles.find(area);
+            region = this->AreaRegion(fact.areaId ? fact.areaId : WowEditGetTerrainArea(first.x, first.y));
 
-            if (title == areaTitles.end()) {
-                char text[256];
-                title = areaTitles.emplace(area, WowEditGetAreaTitle(area, text, sizeof(text)) ? text : mapRegion).first;
+            // Gathering nodes together in their zone; the others by type.
+            const int32_t skill = first.type == SPAWNTYPE_GAMEOBJECT && fact.category == TYPE_CHEST
+                ? WowEditGetLockSkill(fact.lockId) : 0;
+
+            if (skill == LOCKTYPE_HERBALISM) {
+                folder = "Herbs";
+            } else if (skill == LOCKTYPE_MINING) {
+                folder = "Mining";
+            } else if (first.type == SPAWNTYPE_GAMEOBJECT && fact.category == TYPE_FISHINGHOLE) {
+                folder = "Fishing Pools";
+            } else {
+                const DbEnum& types = first.type == SPAWNTYPE_CREATURE ? g_creatureTypeNames : g_gameObjectTypeNames;
+                const char* typeName = DbEnumFind(types, fact.category);
+                folder = typeName ? typeName : "Type " + std::to_string(fact.category);
             }
-
-            region = title->second;
-            const DbEnum& types = first.type == SPAWNTYPE_CREATURE ? g_creatureTypeNames : g_gameObjectTypeNames;
-            const char* typeName = DbEnumFind(types, fact.category);
-            folder = typeName ? typeName : "Type " + std::to_string(fact.category);
         }
 
         regionIndex.emplace(region, 0);
@@ -446,7 +475,26 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
         // "Drakkari Deathknight (2) Standing 000": numbered among the groups of that name in the region.
         const Spawn& first = this->spawns[group.spawns.front()];
         const SpawnFacts& fact = facts[group.spawns.front()];
-        std::string name = first.name + " (" + std::to_string(group.spawns.size()) + ")";
+        std::string name = first.name;
+
+        // A pool of several kinds (a zone's herbs: Peacebloom, Silverleaf, Earthroot...) is named after its folder
+        // when it is a gathering one, else after the pool.
+        for (uint32_t spawn : group.spawns) {
+            if (this->spawns[spawn].name != first.name) {
+                const auto pool = poolNames.find(fact.pool);
+                const bool gathering = folderOf[g] == "Herbs" || folderOf[g] == "Mining" || folderOf[g] == "Fishing Pools";
+
+                if (gathering) {
+                    name = folderOf[g];
+                } else if (pool != poolNames.end() && !pool->second.empty()) {
+                    name = pool->second;
+                }
+
+                break;
+            }
+        }
+
+        name += " (" + std::to_string(group.spawns.size()) + ")";
 
         if (const char* pose = PoseName(first, fact, fact.pool >= 0)) {
             name += ' ';

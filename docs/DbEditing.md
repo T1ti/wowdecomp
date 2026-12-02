@@ -179,23 +179,24 @@ The Spawn Tool (Spawning > Spawn Tool, the main toolbar's third button) is not a
 spawns of the open map (the emulator database's `creature` and `gameobject`) as a tree, after Blizzard's. It reads
 the map's spawns when a map opens (about 50,000 on a continent, a few seconds), and draws the checked ones in the
 world near the camera (`WowEditSpawns.h`): cyan for creatures, gold for game objects, the selection in white with its
-orientation ring and name.
+orientation ring and name, out to 500 yards. It opens on the region the camera is in, expanded.
 
 Blizzard's server stores regions, folders and spawn groups; TrinityCore's world database has no regions or folders,
 so `SpawnTree` makes them from what is there:
 
 | Level | Made from |
 |---|---|
-| region | a designer's `spawn_group_template` group (not a system one), else Herbs / Mining / Fishing Pools for gathering nodes (the lock's skill), else the area: `areaId` when the server filled it, else the terrain's MCNK area under the spawn (read from the map's ADT files), as "Zone - Area"; else the map |
-| folder | in an area: the creature type or game object type (readable names, `DbEnumNames.cpp`); in a gathering region: the node's name |
-| group | a pool (`pool_members`: one location at a time, Blizzard's random locations), else a formation (`creature_formations`: Blizzard's squads), else one spawn; named "Name (count) Pose 000" |
+| region | a designer's `spawn_group_template` group (not a system one), else the area: `areaId` when the server filled it, else the terrain's MCNK area under the spawn (read from the map's ADT files); on a continent its zone ("Elwynn Forest", Northshire in it), in an instance the area ("Zone - Area"); else the map |
+| folder | Herbs, Mining or Fishing Pools for gathering nodes (the lock's skill), else the creature type or game object type (readable names, `DbEnumNames.cpp`) |
+| group | a pool (`pool_members`: one location at a time, Blizzard's random locations), else a formation (`creature_formations`: Blizzard's squads), else one spawn; named "Name (count) Pose 000"; a pool of several kinds is named after its gathering folder ("Herbs (164) Random 000": a zone's herb pool) or its `pool_template` description |
 
 The pose comes from the movement type (Patrol, Wander) or `creature_addon.StandState` (Sitting, Sleeping, Kneeling...).
-WMO interiors have no terrain area of their own here (WMOAreaTable is not read), so their spawns go to the terrain's
+A group goes in its first spawn's region: a herb pool whose locations span zones shows in one of them. The tree's
+icons tell a group of several (a figure, a stack of boxes) from a single spawn (a creature, a crate). WMO interiors have no terrain area of their own here (WMOAreaTable is not read), so their spawns go to the terrain's
 area around them, or to the map.
 
 What works: the filter (names, region and folder names, or a GUID), Show Empty Regions, check boxes (show or hide
-spawns in the world), Check/Uncheck All, Expand/Collapse All, Snap Camera (and on select), Show Paths (the selected
+spawns in the world), Check/Uncheck All, Expand/Collapse All, Snap Camera (also on select, or a middle click on an entry), Show Paths (the selected
 creatures' `waypoint_data` path, through `creature_addon.path_id`), and Edit Selection (one spawn's row in the row
 editor). The rest is disabled until it exists: tree edits (regions and folders need a table of their own), copy,
 delete, undo, the live server buttons, the world click actions, the radii, spawn models and the other displays.
