@@ -1,17 +1,18 @@
 # DbcSql: the client's DBC files to MySQL/MariaDB tables and back (DbcSql.h), linked by the editor, and DbcSqlTool, its
-# command line. No MySQL SDK is needed: the client library is loaded when first used (MySqlClient.h). The table
-# definitions (DbcSqlTables.generated.cpp) come from Tools/DBSchema/generate_dbc_schema.py.
+# command line, over a MySQL/MariaDB connection (Tools/MySqlClient). The table definitions (DbcSqlTables.generated.cpp)
+# come from Tools/DBSchema/generate_dbc_schema.py.
 
 add_library(DbcSql STATIC
     DbcSql.cpp
     DbcSqlTables.generated.cpp
-    MySqlClient.cpp
 )
 
 target_include_directories(DbcSql
     PUBLIC
         ${CMAKE_SOURCE_DIR}
 )
+
+target_link_libraries(DbcSql PUBLIC MySqlClient)
 
 add_executable(DbcSqlTool
     DbcSqlTool.cpp

@@ -20,7 +20,7 @@
 #include <string>
 #include <vector>
 #include "Tools/DbcSql/DbcSqlTables.h"
-#include "Tools/DbcSql/MySqlClient.h"
+#include "Tools/MySqlClient/MySqlClient.h"
 
 static const char* const DBCSQL_ROW_ORDER = "_RowOrder";
 // An import replacing a big table's rows fills <Table>__import, then renames the table to <Table>__replaced and the

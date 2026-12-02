@@ -1,7 +1,7 @@
-#ifndef TOOLS_DBCSQL_MYSQLCLIENT_H
-#define TOOLS_DBCSQL_MYSQLCLIENT_H
+#ifndef TOOLS_MYSQLCLIENT_MYSQLCLIENT_H
+#define TOOLS_MYSQLCLIENT_MYSQLCLIENT_H
 
-// DbcSql: a MySQL/MariaDB connection through the client library (libmariadb.dll or libmysql.dll), loaded when first
+// MySqlClient: a MySQL/MariaDB connection through the client library (libmariadb.dll or libmysql.dll), loaded when first
 // needed rather than linked: building needs no SDK, and without the library the editor still runs (DBC files only).
 // Both libraries export the same C API; only the calls below are used.
 //
@@ -33,6 +33,13 @@ const char* MySqlGetClientPath();
 // its connections are closed. The library and MySqlLoadClient are thread-safe; a connection is used by one thread
 // at a time.
 void MySqlThreadEnd();
+
+// Client error numbers (the same in MySQL and MariaDB).
+static const uint32_t MYSQL_CR_CONNECTION_ERROR = 2002; // no server on the socket or pipe
+static const uint32_t MYSQL_CR_CONN_HOST_ERROR = 2003; // no server at the address and port
+static const uint32_t MYSQL_CR_UNKNOWN_HOST = 2005;
+static const uint32_t MYSQL_CR_SERVER_GONE_ERROR = 2006;
+static const uint32_t MYSQL_CR_SERVER_LOST = 2013;
 
 class MySqlResult;
 
@@ -71,6 +78,13 @@ class MySqlConnection {
         return this->m_errorNumber;
     }
     std::string GetServerVersion();
+    // The rows the last INSERT, UPDATE or DELETE changed (an UPDATE that sets a row's values to what they were does
+    // not count it).
+    uint64_t GetAffectedRows();
+    // The connection is gone (the server restarted, or closed it after its wait_timeout): connect again.
+    bool IsConnectionLost() const {
+        return this->m_errorNumber == MYSQL_CR_SERVER_GONE_ERROR || this->m_errorNumber == MYSQL_CR_SERVER_LOST;
+    }
 
     private:
     void SetError();
@@ -113,9 +127,5 @@ class MySqlResult {
 static const uint32_t MYSQL_ER_BAD_DB_ERROR = 1049; // unknown database
 static const uint32_t MYSQL_ER_ACCESS_DENIED_ERROR = 1045;
 static const uint32_t MYSQL_ER_NO_SUCH_TABLE = 1146;
-// Client error numbers.
-static const uint32_t MYSQL_CR_CONNECTION_ERROR = 2002; // no server on the socket or pipe
-static const uint32_t MYSQL_CR_CONN_HOST_ERROR = 2003; // no server at the address and port
-static const uint32_t MYSQL_CR_UNKNOWN_HOST = 2005;
 
 #endif

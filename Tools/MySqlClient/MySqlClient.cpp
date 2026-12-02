@@ -1,4 +1,4 @@
-#include "Tools/DbcSql/MySqlClient.h"
+#include "Tools/MySqlClient/MySqlClient.h"
 #include <windows.h>
 #include <cstdio>
 #include <cstring>
@@ -23,6 +23,7 @@ typedef void (__stdcall* MysqlFreeResultFn)(void*);
 typedef unsigned long (__stdcall* MysqlRealEscapeStringFn)(void*, char*, const char*, unsigned long);
 typedef int (__stdcall* MysqlSetCharacterSetFn)(void*, const char*);
 typedef const char* (__stdcall* MysqlGetServerInfoFn)(void*);
+typedef unsigned long long (__stdcall* MysqlAffectedRowsFn)(void*);
 typedef int (__stdcall* MysqlServerInitFn)(int, char**, char**);
 typedef void (__stdcall* MysqlThreadEndFn)();
 
@@ -47,6 +48,7 @@ struct MySqlApi {
     MysqlRealEscapeStringFn realEscapeString;
     MysqlSetCharacterSetFn setCharacterSet;
     MysqlGetServerInfoFn getServerInfo;
+    MysqlAffectedRowsFn affectedRows;
     // Optional: mysql_library_init (a macro for mysql_server_init) and mysql_thread_end.
     MysqlServerInitFn serverInit;
     MysqlThreadEndFn threadEnd;
@@ -169,6 +171,7 @@ static bool Resolve(HMODULE library) {
     api.realEscapeString = reinterpret_cast<MysqlRealEscapeStringFn>(get("mysql_real_escape_string"));
     api.setCharacterSet = reinterpret_cast<MysqlSetCharacterSetFn>(get("mysql_set_character_set"));
     api.getServerInfo = reinterpret_cast<MysqlGetServerInfoFn>(get("mysql_get_server_info"));
+    api.affectedRows = reinterpret_cast<MysqlAffectedRowsFn>(get("mysql_affected_rows"));
 
     // Not needed to connect: looked up without failing.
     api.serverInit = reinterpret_cast<MysqlServerInitFn>(GetProcAddress(library, "mysql_server_init"));
@@ -436,6 +439,10 @@ void MySqlConnection::AppendIdentifier(std::string& out, const char* name) {
     }
 
     out += '`';
+}
+
+uint64_t MySqlConnection::GetAffectedRows() {
+    return this->m_mysql ? s_api.affectedRows(this->m_mysql) : 0;
 }
 
 std::string MySqlConnection::GetServerVersion() {

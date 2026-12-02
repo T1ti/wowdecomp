@@ -17,7 +17,7 @@
 //   Data tables: DBC files only, or the databases (WowEditGetDataSource); the rest of the page needs the databases.
 //   The MySQL/MariaDB connections, the DBC database (the client tables) and the emulator's world database: server,
 //   port, database, user and password, each applied when its box loses focus, and a connection test.
-//   The MySQL client library, empty to search (Tools/DbcSql/MySqlClient.h).
+//   The MySQL client library, empty to search (Tools/MySqlClient/MySqlClient.h).
 //   DBC tables: Import Client DBCs into the DBC database, Export to Project (DatabaseDlgs.h).
 // It follows the settings at idle time when they change elsewhere.
 

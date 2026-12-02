@@ -109,7 +109,7 @@ enum WOWEDITDATASOURCE {
 
 WOWEDITDATASOURCE WowEditGetDataSource();
 void WowEditSetDataSource(WOWEDITDATASOURCE source);
-// The MySQL client library to load ([Databases] ClientLibrary); empty to search (Tools/DbcSql/MySqlClient.h).
+// The MySQL client library to load ([Databases] ClientLibrary); empty to search (Tools/MySqlClient/MySqlClient.h).
 void WowEditGetClientLibrary(char* path, uint32_t size);
 void WowEditSetClientLibrary(const char* path);
 // Whether Import Client DBCs relaxes the server's log flushing while it runs ([Databases] FastImport; off by default:
