@@ -4,7 +4,8 @@ WowEdit edits the client's data tables (the DBC files, imported into MySQL/Maria
 Blizzard's: one shared list window that each table extends, a row editor, and a way for any tool to pick a row of
 any table. This page describes the layers and walks through adding a list or an editor for a new table.
 
-The Spell list (Spells > Spells) is the first one.
+The Spell list (Spells > Spells) is the first one: ID, name, rank, level, schools, class set and cast time; filters by
+school, class set, effect, aura (by readable names) and a level range.
 
 ## Layers
 
@@ -56,9 +57,9 @@ The layout follows Blizzard's ItemAppearance and CreatureDisplayInfo lists:
 | Row | Shared or per table | What |
 |---|---|---|
 | Filter, ID | shared | the text in any *searched* column (`*` any text, `?` one character, matched anywhere, ignoring case), with a history; the ID exactly |
-| table filters | per table | `AddChoiceFilter`: a label over a drop list, `-NONE-` first; applies when chosen |
+| table filters | per table | `AddChoiceFilter`: a label over a drop list, `-NONE-` first, applied when chosen; `AddRangeFilter`: a label over `[from] To [to]` (whole numbers, either end optional), applied with Filter |
 | Clear Filters, Show IDs Only for Foreign Keys, Modified By, Flag Filter, SQL Where, Filter | shared | Filter is the default button (Enter) |
-| rows | per table | `AddColumn` / `AddTableColumn` / `AddReferenceColumn`; the ID is always first; a header click sorts on the server |
+| rows | per table | `AddColumn` / `AddTableColumn` / `AddReferenceColumn` / `AddEnumColumn`; the ID is always first; a header click sorts on the server |
 | status | shared | `N records where <the WHERE clause as it ran>`, `1 records selected by parent`, or the query's error |
 | Add, Edit, Copy, Delete, Export, Import | shared | Add and Copy take `MAX(ID)+1`; Delete asks first and takes several rows |
 | Show Preview, helpers | per table | `EnablePreview` + `ShowPreview(id)`; `AddHelperButton` + `OnHelperButton(id)` |
@@ -90,6 +91,31 @@ A row's name comes from `s_tables` (an SQL expression over the table's bare colu
 `name (rank)`), or else is guessed: the first text column with "name" in it (the enUS one of a localized string),
 otherwise the first text column. A table with nothing to name its rows shows its first columns in the generic list.
 
+### Readable enum names
+
+The editor shows enumerated values by readable names, not by the code's enumerators: "School Damage", not
+`SPELL_EFFECT_SCHOOL_DAMAGE`. That is how Blizzard's tools named them, first with tables such as
+SpellEffectNames.dbc, later with their EnumeratedString table. `DbEnumNames.cpp` keeps one table per enum,
+`{ code enumerator, "Readable Name" }`. Because each entry uses the code's enumerator, a renamed enumerator stops
+the build instead of drifting:
+
+- spell effects: Blizzard's own SpellEffectNames names (an earlier client's table) where the effect still means the
+  same in 3.3.5; the effects added or reassigned since get names made from the code's (`TITAN_GRIP`: "Titan Grip")
+- spell auras: made from the code's names (no Blizzard table survives for them)
+- schools: the client's `SPELL_SCHOOL<n>_CAP` strings; class sets: the ChrClasses names, the rest inferred
+
+The tables were generated once from `SpellEnums.h` and the SpellEffectNames CSV; keep them in step with the code's
+enums by hand. Use them through `DbEnums.h`:
+
+- `AddEnumColumn(title, column, names, width)`: the column by name, or its number with Show IDs Only for Foreign
+  Keys (an SQL `CASE`).
+- `DbEnumChoices(names, { expressions })`: a filter's choices, sorted by name, matching any of the expressions
+  (a spell's three effects).
+- `s_enumColumns` in `DbTables.cpp`: an enumerated column, so the row editor shows the value's name beside it.
+
+When a better source turns up (a Blizzard table, the client's strings), replace the names in the table; the code
+does not change.
+
 ## The row editor (`CDbRecordDlg`)
 
 This is the generic editor every table gets until it has its own. It lists every column with its value and what it
@@ -113,6 +139,7 @@ Cancel asks before throwing changes away.
            this->AddTableColumn(_T("Icon"), "inventoryIcon_0", 100);
            this->AddReferenceColumn(connection, _T("Visual"), "spellVisualID", 80);   // needs an s_references entry
            this->AddChoiceFilter(_T("Geoset:"), { { _T("Has geosets"), "(" + table.Qualify("geosetGroup_0") + " <> 0)" } });
+           this->AddRangeFilter(_T("Flags:"), table.Qualify("flags"));                // [from] To [to]
            const UINT clearId = this->AddHelperButton(_T("Clear Appearances"), 70);  // OnHelperButton(clearId)
            this->EnablePreview();                                                     // ShowPreview(id)
            return true;

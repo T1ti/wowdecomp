@@ -2,6 +2,7 @@
 #include "DbRecordDlg.h"
 #include "resource.h"
 #include "DbAccess.h"
+#include "DbEnums.h"
 #include "DbTables.h"
 #include "DatabaseDlgs.h"
 
@@ -78,7 +79,7 @@ BOOL CDbRecordDlg::OnInitDialog() {
 
     const DbTable& table = this->m_record.GetTable();
     this->m_fields.SubclassDlgItem(IDC_RECORD_FIELDS, this);
-    this->m_fields.SetExtendedStyle(LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES | LVS_EX_DOUBLEBUFFER);
+    this->m_fields.SetExtendedStyle(LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER);
 
     CRect unit(0, 0, 4, 8);
     this->MapDialogRect(&unit);
@@ -89,10 +90,12 @@ BOOL CDbRecordDlg::OnInitDialog() {
 
     const int count = static_cast<int>(table.GetNumColumns());
     this->m_targets.assign(count, nullptr);
+    this->m_enums.assign(count, nullptr);
     this->m_references.assign(count, CString());
 
     for (int i = 0; i < count; i++) {
         this->m_targets[i] = WowEditFindReference(this->m_database, table.GetName(), table.GetColumn(i).name);
+        this->m_enums[i] = WowEditFindEnum(this->m_database, table.GetName(), table.GetColumn(i).name);
         this->m_fields.InsertItem(i, _T(""));
     }
 
@@ -144,14 +147,20 @@ bool CDbRecordDlg::LookUpReferences(MySqlConnection& connection, int first, int 
     for (int i = first; i <= last; i++) {
         this->m_references[i].Empty();
 
+        // An enumerated value: its name.
+        if (this->m_enums[i] && !this->m_record.IsNull(i)) {
+            this->m_references[i] = DbEnumText(*this->m_enums[i], _strtoi64(this->m_record.GetValue(i).c_str(), nullptr, 10));
+            continue;
+        }
+
         if (!this->m_targets[i] || this->m_record.IsNull(i)) {
             continue;
         }
 
-        // 0 refers to nothing.
+        // 0 (or -1, as equippedItemClass has it) refers to nothing.
         const int64_t id = _strtoi64(this->m_record.GetValue(i).c_str(), nullptr, 10);
 
-        if (!id) {
+        if (id <= 0) {
             continue;
         }
 
@@ -265,7 +274,7 @@ bool CDbRecordDlg::CommitValue() {
         return false;
     }
 
-    if (this->m_targets[column]) {
+    if (this->m_targets[column] || this->m_enums[column]) {
         this->LookUpReference(column);
         this->SetDlgItemText(IDC_RECORD_REFERENCE, this->m_references[column]);
     }

@@ -2,6 +2,7 @@
 #include "DbTables.h"
 #include <memory>
 #include "DbAccess.h"
+#include "DbEnumNames.h"
 #include "DbListDlg.h"
 #include "DatabaseDlgs.h"
 #include "MainFrm.h"
@@ -185,6 +186,32 @@ const char* WowEditFindReference(int32_t database, const std::string& table, con
         if (reference.database == database && EqualsNoCase(table, reference.table)
             && MatchesColumn(reference.column, column)) {
             return reference.target;
+        }
+    }
+
+    return nullptr;
+}
+
+// ---- Enumerated columns
+
+struct DbEnumColumn {
+    int32_t database;
+    const char* table;
+    const char* column; // '#' as in s_references
+    const DbEnum* values;
+};
+
+static const DbEnumColumn s_enumColumns[] = {
+    { WOWEDITDATABASE_DBC, "Spell", "effect_#", &g_spellEffectNames },
+    { WOWEDITDATABASE_DBC, "Spell", "effectAura_#", &g_spellAuraNames },
+    { WOWEDITDATABASE_DBC, "Spell", "spellClassSet", &g_spellClassSetNames },
+    { WOWEDITDATABASE_DBC, "ChrClasses", "spellClassSet", &g_spellClassSetNames },
+};
+
+const DbEnum* WowEditFindEnum(int32_t database, const std::string& table, const std::string& column) {
+    for (const DbEnumColumn& entry : s_enumColumns) {
+        if (entry.database == database && EqualsNoCase(table, entry.table) && MatchesColumn(entry.column, column)) {
+            return entry.values;
         }
     }
 

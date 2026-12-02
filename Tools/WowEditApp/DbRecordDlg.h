@@ -4,8 +4,9 @@
 // WowEdit application: a row's editor showing every column of its table, the one a list's Edit, Add and Copy open
 // (CDbListDlg::EditRecord) until the table has an editor of its own. A field selected in the list is edited below it
 // (a number checked against the column's type when another field is chosen or on Save: decimal, or 0x hexadecimal
-// for flags); a field referring to another table (DbTables.h) shows that row's name and picks another through the
-// table's list (Pick..., "Selecting for Spell 133: effectTriggerSpell_0").
+// for flags); an enumerated field shows its value's name (DbEnums.h); a field referring to another table
+// (DbTables.h) shows that row's name and picks another through the table's list (Pick..., "Selecting for Spell 133:
+// effectTriggerSpell_0").
 //
 // Save writes the changed columns (a new row: every column, DbRecord::Insert); Cancel leaves the table as it was.
 // The value is edited in a Unicode edit box: the database's text is UTF-8, which the ANSI windows of the application
@@ -16,6 +17,8 @@
 #include <string>
 #include <vector>
 #include "Tools/DbObject/DbObject.h"
+
+struct DbEnum;
 
 class CDbRecordDlg : public CDialog {
     public:
@@ -56,6 +59,7 @@ class CDbRecordDlg : public CDialog {
     bool m_currentLf = false; // the field's text breaks lines with \n alone: given back so
     bool m_reselecting = false;
     std::vector<const char*> m_targets; // per column, the referenced table or null
+    std::vector<const DbEnum*> m_enums; // per column, its values' names or null
     std::vector<CString> m_references; // per column, the referenced row's name
 
     std::vector<Child> m_children;

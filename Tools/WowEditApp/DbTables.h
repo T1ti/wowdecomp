@@ -13,6 +13,8 @@
 // - References (WowEditFindReference): a column holding another table's key. The DBC files declare none (no foreign
 //   keys either in the database: rows may refer to rows that are not there, which show as missing); they are listed
 //   in DbTables.cpp from the column names and the client's lookups of them.
+// - Enumerated columns (WowEditFindEnum): a column whose values have readable names (DbEnumNames.h), which the record
+//   editor shows beside the number.
 // - List windows (WowEditShowList, WowEditPickRecord): a table with a list window of its own (CSpellListDlg for
 //   Spell...) uses it; any other table gets the generic list (CDbListDlg: the ID and the row's name).
 
@@ -27,6 +29,10 @@ CString WowEditGetTableTitle(int32_t database, const std::string& table);
 std::string WowEditGetDisplay(const DbTable& table);
 // The table a column refers to (its key), or null. Spell's effectTriggerSpell_1 refers to Spell.
 const char* WowEditFindReference(int32_t database, const std::string& table, const std::string& column);
+
+struct DbEnum;
+// The readable names of an enumerated column's values (DbEnumNames.h), or null. Spell's effect_1: SPELL_EFFECT.
+const DbEnum* WowEditFindEnum(int32_t database, const std::string& table, const std::string& column);
 
 // The table's list window, to browse and edit its rows (modeless; one per table: a second ask brings it to the front).
 // With the DBC files as the data source, offers Project Settings > Database instead.

@@ -4,6 +4,7 @@
 #include <map>
 #include "resource.h"
 #include "DbAccess.h"
+#include "DbEnums.h"
 #include "DbRecordDlg.h"
 #include "DbTables.h"
 #include "DatabaseDlgs.h"
@@ -179,20 +180,79 @@ bool CDbListDlg::AddReferenceColumn(MySqlConnection& connection, const CString& 
         return true;
     }
 
-    // 0 refers to nothing; a key no row has shows as missing.
-    const std::string expression = "IF(" + reference + " = 0, '', COALESCE(" + DbLookup(*target, display, reference)
+    // 0 (or -1) refers to nothing; a key no row has shows as missing.
+    const std::string expression = "IF(" + reference + " <= 0, '', COALESCE(" + DbLookup(*target, display, reference)
         + ", CONCAT(" + reference + ", ' (missing)')))";
     this->m_columns.push_back(Column{ title, expression, reference, width, LVCFMT_LEFT, searched });
     return true;
 }
 
+bool CDbListDlg::AddEnumColumn(const CString& title, const std::string& column, const DbEnum& values, int width) {
+    const int32_t index = this->m_table->FindColumn(column);
+
+    if (index < 0) {
+        return false;
+    }
+
+    const std::string raw = this->m_table->Qualify(index);
+    this->m_columns.push_back(Column{ title, DbEnumCase(values, raw), raw, width, LVCFMT_LEFT, false });
+    return true;
+}
+
 void CDbListDlg::AddChoiceFilter(const CString& label, const std::vector<DbListChoice>& choices, int width) {
-    std::unique_ptr<ChoiceFilter> filter(new ChoiceFilter());
+    std::unique_ptr<Filter> filter(new Filter());
+    filter->kind = FILTERKIND_CHOICE;
     filter->labelText = label;
     filter->choices.push_back(DbListChoice{ _T("-NONE-"), std::string() });
     filter->choices.insert(filter->choices.end(), choices.begin(), choices.end());
     filter->width = width;
     this->m_filters.push_back(std::move(filter));
+}
+
+void CDbListDlg::AddRangeFilter(const CString& label, const std::string& expression, int width) {
+    std::unique_ptr<Filter> filter(new Filter());
+    filter->kind = FILTERKIND_RANGE;
+    filter->labelText = label;
+    filter->expression = expression;
+    filter->width = width;
+    this->m_filters.push_back(std::move(filter));
+}
+
+std::string CDbListDlg::GetFilterCondition(Filter& filter) const {
+    if (filter.kind == FILTERKIND_CHOICE) {
+        const int choice = filter.combo.GetCurSel();
+        return choice > 0 && choice < static_cast<int>(filter.choices.size()) ? filter.choices[choice].condition
+                                                                              : std::string();
+    }
+
+    // Each end when typed.
+    CString from;
+    CString to;
+    filter.from.GetWindowText(from);
+    filter.to.GetWindowText(to);
+    from.Trim();
+    to.Trim();
+    std::string condition;
+
+    if (!from.IsEmpty()) {
+        condition = "(" + filter.expression + " >= " + std::to_string(_ttoi64(from)) + ")";
+    }
+
+    if (!to.IsEmpty()) {
+        condition += (condition.empty() ? "" : " AND ") + std::string("(") + filter.expression
+            + " <= " + std::to_string(_ttoi64(to)) + ")";
+    }
+
+    return condition.empty() ? condition : "(" + condition + ")";
+}
+
+void CDbListDlg::ClearFilter(Filter& filter) {
+    if (filter.kind == FILTERKIND_CHOICE) {
+        filter.combo.SetCurSel(0);
+    } else {
+        filter.from.SetWindowText(_T(""));
+        filter.to.SetWindowText(_T(""));
+    }
 }
 
 UINT CDbListDlg::AddHelperButton(const CString& text, int width) {
@@ -264,25 +324,42 @@ void CDbListDlg::CreateCustomControls() {
     CFont* font = this->GetFont();
     int id = IDC_LIST_CUSTOM_FIRST;
 
-    for (std::unique_ptr<ChoiceFilter>& filter : this->m_filters) {
-        if (id + 1 > IDC_LIST_CUSTOM_LAST) {
+    // In the tab order after the ID, in their order.
+    CWnd* last = this->GetDlgItem(IDC_LIST_ID);
+    auto follow = [&](CWnd& window) {
+        window.SetFont(font);
+        window.SetWindowPos(last, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        last = &window;
+    };
+
+    for (std::unique_ptr<Filter>& filter : this->m_filters) {
+        if (id + 3 > IDC_LIST_CUSTOM_LAST) {
             break;
         }
 
         filter->label.Create(filter->labelText, WS_CHILD | WS_VISIBLE | SS_LEFT, CRect(0, 0, 10, 10), this, id++);
-        filter->combo.Create(WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST, CRect(0, 0, 10, 200),
-            this, id++);
-        filter->label.SetFont(font);
-        filter->combo.SetFont(font);
+        follow(filter->label);
 
-        for (const DbListChoice& choice : filter->choices) {
-            filter->combo.AddString(choice.text);
+        if (filter->kind == FILTERKIND_CHOICE) {
+            filter->combo.Create(WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST,
+                CRect(0, 0, 10, 200), this, id++);
+            follow(filter->combo);
+
+            for (const DbListChoice& choice : filter->choices) {
+                filter->combo.AddString(choice.text);
+            }
+
+            filter->combo.SetCurSel(0);
+        } else {
+            // Whole numbers only (ES_NUMBER: digits, no sign).
+            const DWORD editStyle = WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL | ES_NUMBER;
+            filter->from.CreateEx(WS_EX_CLIENTEDGE, _T("EDIT"), _T(""), editStyle, CRect(0, 0, 10, 10), this, id++);
+            follow(filter->from);
+            filter->toLabel.Create(_T("To"), WS_CHILD | WS_VISIBLE | SS_CENTER, CRect(0, 0, 10, 10), this, id++);
+            follow(filter->toLabel);
+            filter->to.CreateEx(WS_EX_CLIENTEDGE, _T("EDIT"), _T(""), editStyle, CRect(0, 0, 10, 10), this, id++);
+            follow(filter->to);
         }
-
-        filter->combo.SetCurSel(0);
-        // In the tab order after the ID.
-        filter->label.SetWindowPos(this->GetDlgItem(IDC_LIST_ID), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
-        filter->combo.SetWindowPos(&filter->label, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
     }
 
     CWnd* previous = this->GetDlgItem(IDC_LIST_PREVIEW);
@@ -318,7 +395,7 @@ BOOL CDbListDlg::OnInitDialog() {
     }
 
     this->m_list.SubclassDlgItem(IDC_LIST_ROWS, this);
-    this->m_list.SetExtendedStyle(LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES | LVS_EX_DOUBLEBUFFER | LVS_EX_HEADERDRAGDROP);
+    this->m_list.SetExtendedStyle(LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | LVS_EX_HEADERDRAGDROP);
 
     // Single selection when picking a row for a tool.
     if (this->m_selecting) {
@@ -412,7 +489,7 @@ void CDbListDlg::Layout() {
     if (!this->m_filters.empty()) {
         int left = margin;
 
-        for (std::unique_ptr<ChoiceFilter>& filter : this->m_filters) {
+        for (std::unique_ptr<Filter>& filter : this->m_filters) {
             const int filterWidth = x(filter->width);
 
             if (left > margin && left + filterWidth > width - margin) {
@@ -421,7 +498,17 @@ void CDbListDlg::Layout() {
             }
 
             place(&filter->label, left, top, filterWidth, y(8));
-            place(&filter->combo, left, top + y(9), filterWidth, y(200));
+
+            if (filter->kind == FILTERKIND_CHOICE) {
+                place(&filter->combo, left, top + y(9), filterWidth, y(200));
+            } else {
+                // [from] To [to]
+                const int edit = (filterWidth - x(16)) / 2;
+                place(&filter->from, left, top + y(9), edit, y(12));
+                place(&filter->toLabel, left + edit, top + y(11), x(16), y(8));
+                place(&filter->to, left + edit + x(16), top + y(9), edit, y(12));
+            }
+
             left += filterWidth + x(6);
         }
 
@@ -539,12 +626,8 @@ bool CDbListDlg::BuildQuery(MySqlConnection& connection, DbQuery& query, std::st
     query.AddCondition(DbMatchText(connection, searched,
         GetWindowTextUtf8(this->GetDlgItem(IDC_LIST_FILTER)->GetSafeHwnd())));
 
-    for (std::unique_ptr<ChoiceFilter>& filter : this->m_filters) {
-        const int choice = filter->combo.GetCurSel();
-
-        if (choice > 0 && choice < static_cast<int>(filter->choices.size())) {
-            query.AddCondition(filter->choices[choice].condition);
-        }
+    for (std::unique_ptr<Filter>& filter : this->m_filters) {
+        query.AddCondition(this->GetFilterCondition(*filter));
     }
 
     if (!this->m_sqlWhere.empty()) {
@@ -725,8 +808,8 @@ void CDbListDlg::OnClearFilters() {
     this->SetDlgItemText(IDC_LIST_FILTER, _T(""));
     this->SetDlgItemText(IDC_LIST_ID, _T(""));
 
-    for (std::unique_ptr<ChoiceFilter>& filter : this->m_filters) {
-        filter->combo.SetCurSel(0);
+    for (std::unique_ptr<Filter>& filter : this->m_filters) {
+        this->ClearFilter(*filter);
     }
 
     this->m_sqlWhere.clear();

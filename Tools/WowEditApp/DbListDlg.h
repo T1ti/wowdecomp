@@ -7,7 +7,7 @@
 //
 //   Filter: [text, with its history]                         ID: [   ]   the text in any searched column ('*' any
 //                                                                        text, '?' one character); the ID exactly
-//   [the table's own filters: a label over a drop list each]             AddChoiceFilter
+//   [the table's own filters: a label over a drop list or a range each]  AddChoiceFilter, AddRangeFilter
 //   [Clear Filters] [x Show IDs Only for Foreign Keys] Modified By: [ ] [Flag Filter] [SQL Where] [Filter]
 //   | ID | the table's columns ...                                       AddColumn, AddTableColumn, AddReferenceColumn
 //   9 records where (...)                                                the query that gave the rows, as it ran
@@ -39,6 +39,8 @@
 #include <string>
 #include <vector>
 #include "Tools/DbObject/DbQuery.h"
+
+struct DbEnum;
 
 // A choice of a table's own filter: its text, and the condition it adds (empty: no filter).
 struct DbListChoice {
@@ -82,8 +84,13 @@ class CDbListDlg : public CDialog {
     // Foreign Keys.
     bool AddReferenceColumn(MySqlConnection& connection, const CString& title, const std::string& column, int width,
         bool searched = false);
-    // The table's own filter: a label over a drop list, "-NONE-" first.
+    // An enumerated column by its readable names (DbEnums.h), or its number with Show IDs Only for Foreign Keys.
+    bool AddEnumColumn(const CString& title, const std::string& column, const DbEnum& values, int width);
+    // The table's own filter: a label over a drop list, "-NONE-" first. Applies when chosen.
     void AddChoiceFilter(const CString& label, const std::vector<DbListChoice>& choices, int width = 90);
+    // A range: a label over "[from] To [to]" (the old Item List's Level), each end optional; 'expression' between
+    // them, inclusive. Applies with Filter (or Enter).
+    void AddRangeFilter(const CString& label, const std::string& expression, int width = 60);
     // A helper button, after the preview; its command comes to OnHelperButton.
     UINT AddHelperButton(const CString& text, int width = 60);
     // The table has a preview: the Preview button shows the selected row (ShowPreview).
@@ -142,13 +149,27 @@ class CDbListDlg : public CDialog {
         bool searched;
     };
 
-    struct ChoiceFilter {
+    enum FILTERKIND {
+        FILTERKIND_CHOICE,
+        FILTERKIND_RANGE,
+    };
+
+    struct Filter {
+        FILTERKIND kind;
         CString labelText;
-        std::vector<DbListChoice> choices;
+        std::vector<DbListChoice> choices; // a choice
+        std::string expression; // a range
         int width;
         CStatic label;
         CComboBox combo;
+        CEdit from;
+        CStatic toLabel;
+        CEdit to;
     };
+
+    // The condition the filter adds; empty for none.
+    std::string GetFilterCondition(Filter& filter) const;
+    void ClearFilter(Filter& filter);
 
     struct Helper {
         CString text;
@@ -173,7 +194,7 @@ class CDbListDlg : public CDialog {
     std::string m_tableName;
     const DbTable* m_table = nullptr;
     std::vector<Column> m_columns;
-    std::vector<std::unique_ptr<ChoiceFilter>> m_filters;
+    std::vector<std::unique_ptr<Filter>> m_filters;
     std::vector<std::unique_ptr<Helper>> m_helpers;
     bool m_hasPreview = false;
     std::string m_sqlWhere;
