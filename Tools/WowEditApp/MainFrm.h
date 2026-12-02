@@ -30,6 +30,8 @@ class CMainFrame : public CFrameWnd {
     void CountFrame();
     // Once per engine frame: the tool windows follow their tools.
     void UpdateToolWindows();
+    // Project Settings, out on its Database page.
+    void ShowDatabaseSettings();
 
     protected:
     afx_msg int OnCreate(LPCREATESTRUCT createStruct);
@@ -40,6 +42,8 @@ class CMainFrame : public CFrameWnd {
     afx_msg void OnViewProjectSettings();
     afx_msg void OnUpdateViewProjectSettings(CCmdUI* cmdUI);
     afx_msg void OnUpdateTimeOfDay(CCmdUI* cmdUI);
+    afx_msg LRESULT OnDatabaseStartup(WPARAM, LPARAM);
+    afx_msg LRESULT OnDatabaseTested(WPARAM, LPARAM result);
     DECLARE_MESSAGE_MAP()
 
     private:

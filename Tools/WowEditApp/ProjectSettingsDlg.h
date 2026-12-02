@@ -13,8 +13,12 @@
 //            Render Distance bar).
 //   Performance: the client's terrain occlusion culling, and the texture limit: at most 8000 textures a frame, under
 //                the driver's, the farthest terrain left out (WowEditRenderDistance.h).
-// Database: the MySQL/MariaDB connections, the DBC database (the client tables) and the emulator's world database:
-//   server, port, database, user and password, each applied when its box loses focus.
+// Database:
+//   Data tables: DBC files only, or the databases (WowEditGetDataSource); the rest of the page needs the databases.
+//   The MySQL/MariaDB connections, the DBC database (the client tables) and the emulator's world database: server,
+//   port, database, user and password, each applied when its box loses focus, and a connection test.
+//   The MySQL client library, empty to search (Tools/DbcSql/MySqlClient.h).
+//   DBC tables: Import Client DBCs into the DBC database, Export to Project (DatabaseDlgs.h).
 // It follows the settings at idle time when they change elsewhere.
 
 #include "StdAfx.h"
@@ -25,6 +29,7 @@ class CProjectSettingsDlg : public CDialog {
     // The first time it comes out: at the top right of the owner's client area.
     void Place();
     void Refresh();
+    void ShowDatabasePage();
 
     protected:
     BOOL OnInitDialog() override;
@@ -41,6 +46,13 @@ class CProjectSettingsDlg : public CDialog {
     afx_msg void OnLiveReloadChanged();
     afx_msg void OnTabChanged(NMHDR* header, LRESULT* result);
     afx_msg void OnDatabaseChanged(UINT id);
+    afx_msg void OnDataSource(UINT id);
+    afx_msg void OnTestDatabase(UINT id);
+    afx_msg LRESULT OnDatabaseTested(WPARAM, LPARAM result);
+    afx_msg void OnClientLibraryChanged();
+    afx_msg void OnBrowseClientLibrary();
+    afx_msg void OnImportDbcs();
+    afx_msg void OnExportDbcs();
     DECLARE_MESSAGE_MAP()
 
     private:
@@ -48,9 +60,14 @@ class CProjectSettingsDlg : public CDialog {
     void UpdatePathsNote();
     bool Browse(int edit);
     void ShowPage(int page);
+    void FitPage();
     void LoadDatabase(int database);
+    // Applies the box with the focus (a click on a button does not take it away first in every case).
+    void ApplyFocusedBox();
+    void UpdateDatabaseControls();
 
     bool m_placed = false;
+    int m_page = 0;
 };
 
 #endif

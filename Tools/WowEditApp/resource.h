@@ -54,12 +54,14 @@
 #define IDC_PREVIEW_ASSET               1047
 #define IDC_LIVE_RELOAD                 1049
 // Project Settings: the page tabs, then the Database page's controls (IDC_DATABASE_FIRST..IDC_DATABASE_LAST,
-// shown with its tab). Each database's fields follow its HOST id in WOWEDITDATABASEFIELD order.
+// shown with its tab). Each database's fields follow its HOST id in DATABASEFIELD order (ProjectSettingsDlg.cpp).
 #define IDC_SETTINGS_TABS               1099
 #define IDC_DATABASE_FIRST              1100
-#define IDC_DATABASE_NOTE               1100
+#define IDC_DATA_SOURCE_GROUP           1100
 #define IDC_DBC_GROUP                   1101
 #define IDC_EMULATOR_GROUP              1102
+#define IDC_DATA_SOURCE_FILES           1103
+#define IDC_DATA_SOURCE_DATABASE        1104
 #define IDC_DBC_HOST                    1110
 #define IDC_DBC_PORT                    1111
 #define IDC_DBC_NAME                    1112
@@ -80,7 +82,28 @@
 #define IDC_EMULATOR_NAME_LABEL         1127
 #define IDC_EMULATOR_USER_LABEL         1128
 #define IDC_EMULATOR_PASSWORD_LABEL     1129
-#define IDC_DATABASE_LAST               1129
+#define IDC_DBC_TEST                    1130
+#define IDC_DBC_STATUS                  1131
+#define IDC_EMULATOR_TEST               1132
+#define IDC_EMULATOR_STATUS             1133
+#define IDC_CLIENT_LIBRARY_LABEL        1134
+#define IDC_CLIENT_LIBRARY              1135
+#define IDC_CLIENT_LIBRARY_BROWSE       1136
+#define IDC_DBC_TABLES_GROUP            1137
+#define IDC_DBC_IMPORT                  1138
+#define IDC_DBC_EXPORT                  1139
+#define IDC_DBC_TABLES_STATUS           1140
+#define IDC_DATABASE_LAST               1140
+// The first-start database prompt (DatabaseDlgs.h).
+#define IDD_DATABASE_SETUP              136
+#define IDC_SETUP_TEXT                  1150
+#define IDC_SETUP_DATABASES             1151
+#define IDC_SETUP_FILES                 1152
+// The DBC import/export window (DatabaseDlgs.h).
+#define IDD_DBC_TRANSFER                137
+#define IDC_TRANSFER_TEXT               1160
+#define IDC_TRANSFER_PROGRESS           1161
+#define IDC_TRANSFER_LOG                1162
 
 #define ID_VIEW_GAME                    33027
 #define ID_VIEW_GRID                    33028

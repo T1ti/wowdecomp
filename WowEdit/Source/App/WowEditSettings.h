@@ -24,6 +24,9 @@
 //                                the MySQL/MariaDB connections (Project Settings > Database): the client tables
 //                                imported from the DBC files, and the server emulator's world database. The
 //                                password is kept encrypted for the Windows user (DPAPI, hex).
+//   [Databases]
+//   DataSource=Database          Database or Files (WOWEDITDATASOURCE); empty: asked at the next start
+//   ClientLibrary=               the MySQL client library (libmariadb.dll, libmysql.dll); empty to search
 //
 // The editor keeps its cvars (video settings...) in WTF\WowEdit.wtf in the game folder, apart from the game's
 // Config.wtf; the first run writes it with a 1600 x 900 window.
@@ -92,6 +95,21 @@ struct WowEditDatabaseSettings {
 // The database's settings in WowEdit.ini: missing keys give localhost, 3306, root and the database's default name.
 void WowEditGetDatabaseSettings(int32_t database, WowEditDatabaseSettings& settings);
 void WowEditSetDatabaseSettings(int32_t database, const WowEditDatabaseSettings& settings);
+
+// Where the editor's data tables come from ([Databases] DataSource): asked at the first start (Project Settings >
+// Database sets it later). The world editing works the same with either; the data tables are edited only in the
+// database, which exports them back to DBC files for the client.
+enum WOWEDITDATASOURCE {
+    WOWEDITDATASOURCE_UNSET, // not chosen yet: the editor asks
+    WOWEDITDATASOURCE_FILES, // the client's DBC files only; no data table editing
+    WOWEDITDATASOURCE_DATABASE, // the MySQL/MariaDB databases
+};
+
+WOWEDITDATASOURCE WowEditGetDataSource();
+void WowEditSetDataSource(WOWEDITDATASOURCE source);
+// The MySQL client library to load ([Databases] ClientLibrary); empty to search (Tools/DbcSql/MySqlClient.h).
+void WowEditGetClientLibrary(char* path, uint32_t size);
+void WowEditSetClientLibrary(const char* path);
 
 #endif
 

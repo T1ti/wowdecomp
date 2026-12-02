@@ -3,7 +3,9 @@
 #include <cstdio>
 #include "WowEditApp.h"
 #include "WowEditDoc.h"
+#include "DatabaseDlgs.h"
 #include "WowEdit/Source/App/WowEditEngine.h"
+#include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditSession.h"
 
 // See MainFrm.h.
@@ -138,6 +140,8 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
     ON_UPDATE_COMMAND_UI(ID_VIEW_WORLD_TOOL, &CMainFrame::OnUpdateViewWorldTool)
     ON_COMMAND(ID_VIEW_PROJECT_SETTINGS, &CMainFrame::OnViewProjectSettings)
     ON_UPDATE_COMMAND_UI(ID_VIEW_PROJECT_SETTINGS, &CMainFrame::OnUpdateViewProjectSettings)
+    ON_MESSAGE(WM_WOWEDIT_DATABASE_STARTUP, &CMainFrame::OnDatabaseStartup)
+    ON_MESSAGE(WM_WOWEDIT_DATABASE_TEST, &CMainFrame::OnDatabaseTested)
     ON_COMMAND(ID_VIEW_TIME_OF_DAY, &CMainFrame::OnTimeOfDay)
     ON_UPDATE_COMMAND_UI(ID_VIEW_TIME_OF_DAY, &CMainFrame::OnUpdateTimeOfDay)
 END_MESSAGE_MAP()
@@ -338,6 +342,63 @@ void CMainFrame::OnViewProjectSettings() {
     this->m_projectSettingsDlg.Place();
     this->m_projectSettingsDlg.Refresh();
     this->m_projectSettingsDlg.ShowWindow(SW_SHOW);
+}
+
+void CMainFrame::ShowDatabaseSettings() {
+    if (!this->m_projectSettingsDlg.GetSafeHwnd() && !this->m_projectSettingsDlg.Create(this)) {
+        return;
+    }
+
+    this->m_projectSettingsDlg.Place();
+    this->m_projectSettingsDlg.Refresh();
+    this->m_projectSettingsDlg.ShowDatabasePage();
+    this->m_projectSettingsDlg.ShowWindow(SW_SHOW);
+    this->m_projectSettingsDlg.SetForegroundWindow();
+}
+
+// Once the first session is up (CWowEditApp::OnSessionCreated): the first start asks where the data tables come
+// from; with the databases, their connection is checked (on a worker thread: OnDatabaseTested).
+LRESULT CMainFrame::OnDatabaseStartup(WPARAM, LPARAM) {
+    switch (WowEditGetDataSource()) {
+    case WOWEDITDATASOURCE_UNSET: {
+        CDatabaseSetupDlg setup(this);
+        setup.DoModal();
+
+        if (setup.GetResult() == CDatabaseSetupDlg::RESULT_DATABASES) {
+            WowEditSetDataSource(WOWEDITDATASOURCE_DATABASE);
+            this->ShowDatabaseSettings();
+        } else if (setup.GetResult() == CDatabaseSetupDlg::RESULT_FILES) {
+            WowEditSetDataSource(WOWEDITDATASOURCE_FILES);
+        }
+
+        break;
+    }
+    case WOWEDITDATASOURCE_DATABASE:
+        WowEditTestDatabase(WOWEDITDATABASE_DBC, this->GetSafeHwnd());
+        break;
+    default:
+        break;
+    }
+
+    return 0;
+}
+
+LRESULT CMainFrame::OnDatabaseTested(WPARAM, LPARAM result) {
+    DatabaseTestResult* test = reinterpret_cast<DatabaseTestResult*>(result);
+
+    if (test->ok) {
+        this->SetMessageText(Utf8ToCString("DBC database: " + test->text));
+    } else {
+        const CString message = _T("The DBC database cannot be reached:\n\n") + Utf8ToCString(test->text)
+            + _T("\n\nOpen Project Settings > Database?");
+
+        if (this->MessageBox(message, _T("WowEdit"), MB_YESNO | MB_ICONWARNING) == IDYES) {
+            this->ShowDatabaseSettings();
+        }
+    }
+
+    delete test;
+    return 0;
 }
 
 void CMainFrame::OnUpdateViewProjectSettings(CCmdUI* cmdUI) {

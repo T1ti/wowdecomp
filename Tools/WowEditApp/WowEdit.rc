@@ -209,7 +209,7 @@ END
 
 // The Project Settings window (ProjectSettingsDlg.h): a tool window with the editor's settings, on two pages: General
 // (paths, rendering) and Database (IDC_DATABASE_FIRST..IDC_DATABASE_LAST, laid over General's place).
-IDD_PROJECT_SETTINGS DIALOGEX 0, 0, 240, 356
+IDD_PROJECT_SETTINGS DIALOGEX 0, 0, 240, 406
 STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_TOOLWINDOW
 CAPTION "Project Settings"
@@ -239,30 +239,68 @@ BEGIN
     CONTROL         "At most 8000 textures a frame (the farthest terrain left out)", IDC_TEXTURE_LIMIT, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 288, 216, 10
     GROUPBOX        "Project Files", IDC_STATIC, 6, 306, 228, 26
     CONTROL         "Automatically reload changed project files", IDC_LIVE_RELOAD, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 317, 216, 10
-    GROUPBOX        "DBC database (the client tables)", IDC_DBC_GROUP, 6, 22, 228, 84
-    LTEXT           "Server:", IDC_DBC_HOST_LABEL, 12, 36, 40, 8
-    EDITTEXT        IDC_DBC_HOST, 56, 34, 108, 12, ES_AUTOHSCROLL
-    LTEXT           "Port:", IDC_DBC_PORT_LABEL, 170, 36, 20, 8
-    EDITTEXT        IDC_DBC_PORT, 192, 34, 36, 12, ES_NUMBER
-    LTEXT           "Database:", IDC_DBC_NAME_LABEL, 12, 52, 40, 8
-    EDITTEXT        IDC_DBC_NAME, 56, 50, 172, 12, ES_AUTOHSCROLL
-    LTEXT           "User:", IDC_DBC_USER_LABEL, 12, 68, 40, 8
-    EDITTEXT        IDC_DBC_USER, 56, 66, 172, 12, ES_AUTOHSCROLL
-    LTEXT           "Password:", IDC_DBC_PASSWORD_LABEL, 12, 84, 40, 8
-    EDITTEXT        IDC_DBC_PASSWORD, 56, 82, 172, 12, ES_AUTOHSCROLL | ES_PASSWORD
-    GROUPBOX        "Emulator database (the server's world data)", IDC_EMULATOR_GROUP, 6, 110, 228, 84
-    LTEXT           "Server:", IDC_EMULATOR_HOST_LABEL, 12, 124, 40, 8
-    EDITTEXT        IDC_EMULATOR_HOST, 56, 122, 108, 12, ES_AUTOHSCROLL
-    LTEXT           "Port:", IDC_EMULATOR_PORT_LABEL, 170, 124, 20, 8
-    EDITTEXT        IDC_EMULATOR_PORT, 192, 122, 36, 12, ES_NUMBER
-    LTEXT           "Database:", IDC_EMULATOR_NAME_LABEL, 12, 140, 40, 8
-    EDITTEXT        IDC_EMULATOR_NAME, 56, 138, 172, 12, ES_AUTOHSCROLL
-    LTEXT           "User:", IDC_EMULATOR_USER_LABEL, 12, 156, 40, 8
-    EDITTEXT        IDC_EMULATOR_USER, 56, 154, 172, 12, ES_AUTOHSCROLL
-    LTEXT           "Password:", IDC_EMULATOR_PASSWORD_LABEL, 12, 172, 40, 8
-    EDITTEXT        IDC_EMULATOR_PASSWORD, 56, 170, 172, 12, ES_AUTOHSCROLL | ES_PASSWORD
-    LTEXT           "MySQL or MariaDB. Applied as they change, kept in WowEdit.ini; the passwords are encrypted for this Windows user.", IDC_DATABASE_NOTE, 12, 198, 216, 18
-    DEFPUSHBUTTON   "Close", IDOK, 184, 338, 50, 14
+    GROUPBOX        "Data tables", IDC_DATA_SOURCE_GROUP, 6, 22, 228, 40
+    CONTROL         "DBC files only (world editing; the data tables are not edited)", IDC_DATA_SOURCE_FILES, "Button", BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP, 12, 34, 216, 10
+    CONTROL         "Databases (MySQL or MariaDB): edit the data tables", IDC_DATA_SOURCE_DATABASE, "Button", BS_AUTORADIOBUTTON, 12, 47, 216, 10
+    GROUPBOX        "DBC database (the client tables)", IDC_DBC_GROUP, 6, 66, 228, 110
+    LTEXT           "Server:", IDC_DBC_HOST_LABEL, 12, 80, 40, 8
+    EDITTEXT        IDC_DBC_HOST, 56, 78, 108, 12, ES_AUTOHSCROLL
+    LTEXT           "Port:", IDC_DBC_PORT_LABEL, 170, 80, 20, 8
+    EDITTEXT        IDC_DBC_PORT, 192, 78, 36, 12, ES_NUMBER
+    LTEXT           "Database:", IDC_DBC_NAME_LABEL, 12, 96, 40, 8
+    EDITTEXT        IDC_DBC_NAME, 56, 94, 172, 12, ES_AUTOHSCROLL
+    LTEXT           "User:", IDC_DBC_USER_LABEL, 12, 112, 40, 8
+    EDITTEXT        IDC_DBC_USER, 56, 110, 172, 12, ES_AUTOHSCROLL
+    LTEXT           "Password:", IDC_DBC_PASSWORD_LABEL, 12, 128, 40, 8
+    EDITTEXT        IDC_DBC_PASSWORD, 56, 126, 172, 12, ES_AUTOHSCROLL | ES_PASSWORD
+    PUSHBUTTON      "Test", IDC_DBC_TEST, 12, 144, 40, 14
+    LTEXT           "", IDC_DBC_STATUS, 56, 144, 172, 26
+    GROUPBOX        "Emulator database (the server's world data)", IDC_EMULATOR_GROUP, 6, 180, 228, 110
+    LTEXT           "Server:", IDC_EMULATOR_HOST_LABEL, 12, 194, 40, 8
+    EDITTEXT        IDC_EMULATOR_HOST, 56, 192, 108, 12, ES_AUTOHSCROLL
+    LTEXT           "Port:", IDC_EMULATOR_PORT_LABEL, 170, 194, 20, 8
+    EDITTEXT        IDC_EMULATOR_PORT, 192, 192, 36, 12, ES_NUMBER
+    LTEXT           "Database:", IDC_EMULATOR_NAME_LABEL, 12, 210, 40, 8
+    EDITTEXT        IDC_EMULATOR_NAME, 56, 208, 172, 12, ES_AUTOHSCROLL
+    LTEXT           "User:", IDC_EMULATOR_USER_LABEL, 12, 226, 40, 8
+    EDITTEXT        IDC_EMULATOR_USER, 56, 224, 172, 12, ES_AUTOHSCROLL
+    LTEXT           "Password:", IDC_EMULATOR_PASSWORD_LABEL, 12, 242, 40, 8
+    EDITTEXT        IDC_EMULATOR_PASSWORD, 56, 240, 172, 12, ES_AUTOHSCROLL | ES_PASSWORD
+    PUSHBUTTON      "Test", IDC_EMULATOR_TEST, 12, 258, 40, 14
+    LTEXT           "", IDC_EMULATOR_STATUS, 56, 258, 172, 26
+    LTEXT           "MySQL client library (empty: libmariadb.dll or libmysql.dll, searched):", IDC_CLIENT_LIBRARY_LABEL, 6, 296, 228, 8
+    EDITTEXT        IDC_CLIENT_LIBRARY, 6, 306, 202, 12, ES_AUTOHSCROLL
+    PUSHBUTTON      "...", IDC_CLIENT_LIBRARY_BROWSE, 212, 306, 22, 12
+    GROUPBOX        "DBC tables", IDC_DBC_TABLES_GROUP, 6, 322, 228, 56
+    PUSHBUTTON      "Import Client DBCs...", IDC_DBC_IMPORT, 12, 334, 100, 14
+    PUSHBUTTON      "Export to Project", IDC_DBC_EXPORT, 116, 334, 100, 14
+    LTEXT           "", IDC_DBC_TABLES_STATUS, 12, 352, 216, 22
+    DEFPUSHBUTTON   "Close", IDOK, 184, 386, 50, 14
+END
+
+// The first-start question (DatabaseDlgs.h): where the data tables come from. No close box: one of the three answers
+// (Escape is Ask Me Next Time).
+IDD_DATABASE_SETUP DIALOGEX 0, 0, 280, 128
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION
+CAPTION "Data Tables"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "", IDC_SETUP_TEXT, 8, 8, 264, 88
+    DEFPUSHBUTTON   "Set Up Databases...", IDC_SETUP_DATABASES, 8, 106, 84, 14
+    PUSHBUTTON      "Use DBC Files Only", IDC_SETUP_FILES, 98, 106, 84, 14
+    PUSHBUTTON      "Ask Me Next Time", IDCANCEL, 188, 106, 84, 14
+END
+
+// The DBC import and export (DatabaseDlgs.h): progress, the log, Cancel until done, then Close.
+IDD_DBC_TRANSFER DIALOGEX 0, 0, 300, 196
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION
+CAPTION "DBC Tables"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "", IDC_TRANSFER_TEXT, 8, 8, 284, 8
+    CONTROL         "", IDC_TRANSFER_PROGRESS, "msctls_progress32", WS_BORDER, 8, 20, 284, 10
+    EDITTEXT        IDC_TRANSFER_LOG, 8, 36, 284, 134, ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL
+    PUSHBUTTON      "Cancel", IDCANCEL, 242, 176, 50, 14
 END
 
 // ---- Control bars (CDialogBar templates: child windows, docked by the frame)

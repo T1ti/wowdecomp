@@ -1,6 +1,8 @@
 #include "StdAfx.h"
 #include "ProjectSettingsDlg.h"
 #include <cstdio>
+#include <shlobj.h>
+#include "DatabaseDlgs.h"
 #include "resource.h"
 #include "WowEditApp.h"
 #include "WowEditDoc.h"
@@ -8,6 +10,7 @@
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
+#include "Engine/Source/BlizzardCore/SFile2-Core.h"
 
 // See ProjectSettingsDlg.h.
 
@@ -54,6 +57,13 @@ BEGIN_MESSAGE_MAP(CProjectSettingsDlg, CDialog)
     ON_BN_CLICKED(IDC_LIVE_RELOAD, &CProjectSettingsDlg::OnLiveReloadChanged)
     ON_NOTIFY(TCN_SELCHANGE, IDC_SETTINGS_TABS, &CProjectSettingsDlg::OnTabChanged)
     ON_CONTROL_RANGE(EN_KILLFOCUS, IDC_DBC_HOST, IDC_EMULATOR_PASSWORD, &CProjectSettingsDlg::OnDatabaseChanged)
+    ON_CONTROL_RANGE(BN_CLICKED, IDC_DATA_SOURCE_FILES, IDC_DATA_SOURCE_DATABASE, &CProjectSettingsDlg::OnDataSource)
+    ON_CONTROL_RANGE(BN_CLICKED, IDC_DBC_TEST, IDC_EMULATOR_TEST, &CProjectSettingsDlg::OnTestDatabase)
+    ON_MESSAGE(WM_WOWEDIT_DATABASE_TEST, &CProjectSettingsDlg::OnDatabaseTested)
+    ON_EN_KILLFOCUS(IDC_CLIENT_LIBRARY, &CProjectSettingsDlg::OnClientLibraryChanged)
+    ON_BN_CLICKED(IDC_CLIENT_LIBRARY_BROWSE, &CProjectSettingsDlg::OnBrowseClientLibrary)
+    ON_BN_CLICKED(IDC_DBC_IMPORT, &CProjectSettingsDlg::OnImportDbcs)
+    ON_BN_CLICKED(IDC_DBC_EXPORT, &CProjectSettingsDlg::OnExportDbcs)
 END_MESSAGE_MAP()
 
 // The settings are engine state: nothing to change before the session starts.
@@ -87,7 +97,14 @@ BOOL CProjectSettingsDlg::OnInitDialog() {
         this->LoadDatabase(database);
     }
 
+    char library[260];
+    WowEditGetClientLibrary(library, sizeof(library));
+    this->SetDlgItemText(IDC_CLIENT_LIBRARY, CString(library));
+    const WOWEDITDATASOURCE source = WowEditGetDataSource();
+    this->CheckRadioButton(IDC_DATA_SOURCE_FILES, IDC_DATA_SOURCE_DATABASE,
+        source == WOWEDITDATASOURCE_DATABASE ? IDC_DATA_SOURCE_DATABASE : source == WOWEDITDATASOURCE_FILES ? IDC_DATA_SOURCE_FILES : 0);
     this->ShowPage(SETTINGSPAGE_GENERAL);
+    this->UpdateDatabaseControls();
 
     for (const SettingSlider& setting : s_sliders) {
         const WowEditDistanceInfo& info = WowEditGetDistanceInfo(setting.distance);
@@ -331,6 +348,48 @@ void CProjectSettingsDlg::ShowPage(int page) {
         const bool database = id >= IDC_DATABASE_FIRST && id <= IDC_DATABASE_LAST;
         child->ShowWindow(database == (page == SETTINGSPAGE_DATABASE) ? SW_SHOW : SW_HIDE);
     }
+
+    this->m_page = page;
+    this->FitPage();
+}
+
+// The window as tall as its page: Close under the page's lowest control.
+void CProjectSettingsDlg::FitPage() {
+    int bottom = 0;
+
+    for (CWnd* child = this->GetWindow(GW_CHILD); child; child = child->GetNextWindow()) {
+        const int id = child->GetDlgCtrlID();
+
+        if (id != IDOK && id != IDC_SETTINGS_TABS && (child->GetStyle() & WS_VISIBLE)) {
+            CRect rect;
+            child->GetWindowRect(&rect);
+            this->ScreenToClient(&rect);
+            bottom = rect.bottom > bottom ? static_cast<int>(rect.bottom) : bottom;
+        }
+    }
+
+    CRect spacing(0, 0, 6, 8); // dialog units: the gap above Close, the margin under it
+    this->MapDialogRect(&spacing);
+    CWnd* close = this->GetDlgItem(IDOK);
+    CRect closeRect;
+    close->GetWindowRect(&closeRect);
+    this->ScreenToClient(&closeRect);
+    close->SetWindowPos(nullptr, closeRect.left, bottom + spacing.bottom, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+
+    CRect client(0, 0, 0, bottom + spacing.bottom + closeRect.Height() + spacing.bottom);
+    AdjustWindowRectEx(&client, this->GetStyle(), FALSE, this->GetExStyle());
+    CRect window;
+    this->GetWindowRect(&window);
+    this->SetWindowPos(nullptr, 0, 0, window.Width(), client.Height(), SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+void CProjectSettingsDlg::ShowDatabasePage() {
+    static_cast<CTabCtrl*>(this->GetDlgItem(IDC_SETTINGS_TABS))->SetCurSel(SETTINGSPAGE_DATABASE);
+    this->ShowPage(SETTINGSPAGE_DATABASE);
+    this->CheckRadioButton(IDC_DATA_SOURCE_FILES, IDC_DATA_SOURCE_DATABASE,
+        WowEditGetDataSource() == WOWEDITDATASOURCE_DATABASE ? IDC_DATA_SOURCE_DATABASE
+        : WowEditGetDataSource() == WOWEDITDATASOURCE_FILES ? IDC_DATA_SOURCE_FILES : 0);
+    this->UpdateDatabaseControls();
 }
 
 void CProjectSettingsDlg::OnTabChanged(NMHDR* header, LRESULT* result) {
@@ -389,12 +448,357 @@ void CProjectSettingsDlg::OnDatabaseChanged(UINT id) {
     SecureZeroMemory(saved.m_password, sizeof(saved.m_password));
 }
 
+// With the DBC files only, the connections and the tables wait for the databases.
+void CProjectSettingsDlg::UpdateDatabaseControls() {
+    const bool databases = WowEditGetDataSource() == WOWEDITDATASOURCE_DATABASE;
+
+    for (int id = IDC_DATABASE_FIRST; id <= IDC_DATABASE_LAST; id++) {
+        if (id == IDC_DATA_SOURCE_GROUP || id == IDC_DATA_SOURCE_FILES || id == IDC_DATA_SOURCE_DATABASE) {
+            continue;
+        }
+
+        if (CWnd* control = this->GetDlgItem(id)) {
+            control->EnableWindow(databases);
+        }
+    }
+
+    if (!databases) {
+        this->SetDlgItemText(IDC_DBC_TABLES_STATUS, WowEditGetDataSource() == WOWEDITDATASOURCE_FILES
+                ? _T("DBC files only: the client's tables are used as they are.")
+                : _T("Choose where the data tables come from."));
+    }
+}
+
+void CProjectSettingsDlg::OnDataSource(UINT id) {
+    WowEditSetDataSource(id == IDC_DATA_SOURCE_DATABASE ? WOWEDITDATASOURCE_DATABASE : WOWEDITDATASOURCE_FILES);
+    this->SetDlgItemText(IDC_DBC_TABLES_STATUS, _T(""));
+    this->UpdateDatabaseControls();
+}
+
+void CProjectSettingsDlg::ApplyFocusedBox() {
+    CWnd* focus = CWnd::GetFocus();
+    const int id = focus ? focus->GetDlgCtrlID() : 0;
+
+    if (id >= IDC_DBC_HOST && id <= IDC_EMULATOR_PASSWORD) {
+        this->OnDatabaseChanged(id);
+    } else if (id == IDC_CLIENT_LIBRARY) {
+        this->OnClientLibraryChanged();
+    }
+}
+
+void CProjectSettingsDlg::OnTestDatabase(UINT id) {
+    this->ApplyFocusedBox();
+    const int database = id == IDC_DBC_TEST ? WOWEDITDATABASE_DBC : WOWEDITDATABASE_EMULATOR;
+    this->SetDlgItemText(database == WOWEDITDATABASE_DBC ? IDC_DBC_STATUS : IDC_EMULATOR_STATUS, _T("Connecting..."));
+    this->GetDlgItem(database == WOWEDITDATABASE_DBC ? IDC_DBC_TEST : IDC_EMULATOR_TEST)->EnableWindow(FALSE);
+    WowEditTestDatabase(database, this->GetSafeHwnd());
+}
+
+LRESULT CProjectSettingsDlg::OnDatabaseTested(WPARAM, LPARAM result) {
+    DatabaseTestResult* test = reinterpret_cast<DatabaseTestResult*>(result);
+    this->SetDlgItemText(test->database == WOWEDITDATABASE_DBC ? IDC_DBC_STATUS : IDC_EMULATOR_STATUS, Utf8ToCString(test->text));
+    this->GetDlgItem(test->database == WOWEDITDATABASE_DBC ? IDC_DBC_TEST : IDC_EMULATOR_TEST)
+        ->EnableWindow(WowEditGetDataSource() == WOWEDITDATASOURCE_DATABASE);
+    delete test;
+    return 0;
+}
+
+void CProjectSettingsDlg::OnClientLibraryChanged() {
+    char path[260];
+    GetText(this, IDC_CLIENT_LIBRARY, path, sizeof(path));
+    char saved[260];
+    WowEditGetClientLibrary(saved, sizeof(saved));
+
+    if (strcmp(path, saved)) {
+        WowEditSetClientLibrary(path);
+
+        // A library once loaded stays.
+        if (MySqlGetClientPath()[0]) {
+            this->SetDlgItemText(IDC_DBC_TABLES_STATUS, _T("The client library applies at the next start."));
+        }
+    }
+}
+
+void CProjectSettingsDlg::OnBrowseClientLibrary() {
+    CFileDialog picker(TRUE, _T("dll"), nullptr, OFN_FILEMUSTEXIST | OFN_HIDEREADONLY,
+        _T("MySQL client library (libmariadb.dll, libmysql.dll)|libmariadb.dll;libmysql.dll|DLL files (*.dll)|*.dll||"), this);
+
+    if (picker.DoModal() == IDOK) {
+        this->SetDlgItemText(IDC_CLIENT_LIBRARY, picker.GetPathName());
+        this->OnClientLibraryChanged();
+    }
+}
+
+static void ShowError(CWnd* owner, const CString& what, const std::string& error) {
+    owner->MessageBox(what + _T("\n\n") + Utf8ToCString(error), _T("WowEdit"), MB_OK | MB_ICONERROR);
+}
+
+// The tables the database has, by name (MySQL on Windows keeps them in lower case).
+static bool ListTables(MySqlConnection& connection, std::vector<std::string>& names) {
+    MySqlResult result;
+
+    if (!connection.Query("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()", result)) {
+        return false;
+    }
+
+    while (result.Next()) {
+        if (const char* name = result.GetField(0)) {
+            names.push_back(name);
+        }
+    }
+
+    return connection.GetErrorNumber() == 0;
+}
+
+static bool HasTable(const std::vector<std::string>& names, const char* name) {
+    for (const std::string& existing : names) {
+        if (!_stricmp(existing.c_str(), name)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// The client's file as the game reads it: the MPQs, the project's loose files above them.
+static bool ReadClientFile(const char* name, std::vector<uint8_t>& data) {
+    SFileImpl* file = nullptr;
+
+    if (!SFileOpenFile(name, &file)) {
+        return false;
+    }
+
+    const uint32_t size = SFileGetFileSize(file, nullptr);
+    data.resize(size);
+    uint32_t read = 0;
+    const bool ok = size == 0 || (SFileReadFile(file, data.data(), size, &read, nullptr, 0) && read == size);
+    SFileCloseFile(file);
+    return ok;
+}
+
+void CProjectSettingsDlg::OnImportDbcs() {
+    this->ApplyFocusedBox();
+    WowEditApplyClientLibrary();
+    const MySqlSettings settings = WowEditGetMySqlSettings(WOWEDITDATABASE_DBC);
+
+    if (settings.database.empty()) {
+        this->MessageBox(_T("Enter the DBC database's name first."), _T("WowEdit"), MB_OK | MB_ICONINFORMATION);
+        return;
+    }
+
+    std::vector<DbcTransferItem> items;
+    CString missingFiles;
+    CString skipped;
+    int keptCount = 0;
+
+    {
+        CWaitCursor wait;
+        MySqlConnection connection;
+        MySqlSettings server = settings;
+        server.database.clear();
+
+        if (!connection.Connect(server)) {
+            ShowError(this, _T("Could not connect to the DBC database's server."), connection.GetError());
+            return;
+        }
+
+        std::string sql = "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name = ";
+        connection.AppendQuoted(sql, settings.database.c_str(), settings.database.size());
+        std::string exists;
+
+        if (!connection.QueryValue(sql, exists)) {
+            ShowError(this, _T("Could not read the server's databases."), connection.GetError());
+            return;
+        }
+
+        if (exists == "0") {
+            CString question;
+            question.Format(_T("The database '%s' does not exist on %s. Create it?"), Utf8ToCString(settings.database).GetString(),
+                Utf8ToCString(settings.host).GetString());
+
+            if (this->MessageBox(question, _T("Import Client DBCs"), MB_YESNO | MB_ICONQUESTION) != IDYES) {
+                return;
+            }
+
+            std::string error;
+
+            if (!DbcSqlCreateDatabase(connection, settings.database, error)) {
+                ShowError(this, _T("Could not create the database."), error);
+                return;
+            }
+        }
+
+        connection.Close();
+
+        if (!connection.Connect(settings)) {
+            ShowError(this, _T("Could not connect to the DBC database."), connection.GetError());
+            return;
+        }
+
+        // The tables that already have rows: a team's edits, which an import replaces only when told to.
+        std::vector<std::string> tables;
+
+        if (!ListTables(connection, tables)) {
+            ShowError(this, _T("Could not list the database's tables."), connection.GetError());
+            return;
+        }
+
+        std::vector<bool> filled(NUM_DBCSQL_TABLES, false);
+        CString filledNames;
+        int filledCount = 0;
+
+        for (int32_t i = 0; i < NUM_DBCSQL_TABLES; i++) {
+            if (!HasTable(tables, g_dbcSqlTables[i].name)) {
+                continue;
+            }
+
+            std::string error;
+            const int64_t rows = DbcSqlCountRows(connection, g_dbcSqlTables[i], error);
+
+            if (!error.empty()) {
+                ShowError(this, _T("Could not count a table's rows."), error);
+                return;
+            }
+
+            if (rows > 0) {
+                filled[i] = true;
+
+                if (filledCount++ < 8) {
+                    filledNames += CString(filledCount > 1 ? ", " : "") + g_dbcSqlTables[i].name;
+                }
+            }
+        }
+
+        bool replace = false;
+
+        if (filledCount) {
+            CString question;
+            question.Format(_T("%d of the %d tables already have rows in '%s' (%s%s).\n\n")
+                            _T("Yes: replace their rows with the client's (their edits are lost).\n")
+                            _T("No: import only the tables that are missing or empty."),
+                filledCount, NUM_DBCSQL_TABLES, Utf8ToCString(settings.database).GetString(), filledNames.GetString(),
+                filledCount > 8 ? _T(", ...") : _T(""));
+            const int answer = this->MessageBox(question, _T("Import Client DBCs"), MB_YESNOCANCEL | MB_ICONWARNING | MB_DEFBUTTON2);
+
+            if (answer == IDCANCEL) {
+                return;
+            }
+
+            replace = answer == IDYES;
+        }
+
+        for (int32_t i = 0; i < NUM_DBCSQL_TABLES; i++) {
+            if (filled[i] && !replace) {
+                skipped += CString(skipped.IsEmpty() ? "" : ", ") + g_dbcSqlTables[i].name;
+                keptCount++;
+                continue;
+            }
+
+            DbcTransferItem item = { &g_dbcSqlTables[i], {}, replace };
+
+            if (!ReadClientFile(g_dbcSqlTables[i].file, item.data)) {
+                missingFiles += CString(missingFiles.IsEmpty() ? "" : ", ") + g_dbcSqlTables[i].name;
+                continue;
+            }
+
+            items.push_back(std::move(item));
+        }
+    }
+
+    if (items.empty()) {
+        this->SetDlgItemText(IDC_DBC_TABLES_STATUS, _T("Nothing to import: every table already has rows."));
+        return;
+    }
+
+    CDbcTransferDlg transfer(this, CDbcTransferDlg::MODE_IMPORT, settings, std::move(items), std::string());
+
+    if (!skipped.IsEmpty()) {
+        CString note;
+        note.Format(_T("Kept %d tables that already have rows: "), keptCount);
+        transfer.AddNote(note + skipped);
+    }
+
+    if (!missingFiles.IsEmpty()) {
+        transfer.AddNote(_T("Not in the client's data: ") + missingFiles);
+    }
+
+    transfer.DoModal();
+
+    CString status;
+    status.Format(_T("Imported %u tables, %u failed%s."), transfer.GetDone(), transfer.GetFailed(),
+        transfer.WasCancelled() ? _T(" (cancelled)") : _T(""));
+
+    if (!missingFiles.IsEmpty()) {
+        status += _T(" Not in the client's data: ") + missingFiles + _T(".");
+    }
+
+    this->SetDlgItemText(IDC_DBC_TABLES_STATUS, status);
+    // The connection's status line again (it may have said the database did not exist).
+    this->OnTestDatabase(IDC_DBC_TEST);
+}
+
+void CProjectSettingsDlg::OnExportDbcs() {
+    this->ApplyFocusedBox();
+    WowEditApplyClientLibrary();
+    const MySqlSettings settings = WowEditGetMySqlSettings(WOWEDITDATABASE_DBC);
+    std::vector<DbcTransferItem> items;
+
+    {
+        CWaitCursor wait;
+        MySqlConnection connection;
+
+        if (!connection.Connect(settings)) {
+            ShowError(this, _T("Could not connect to the DBC database."), connection.GetError());
+            return;
+        }
+
+        std::vector<std::string> tables;
+
+        if (!ListTables(connection, tables)) {
+            ShowError(this, _T("Could not list the database's tables."), connection.GetError());
+            return;
+        }
+
+        for (int32_t i = 0; i < NUM_DBCSQL_TABLES; i++) {
+            if (HasTable(tables, g_dbcSqlTables[i].name)) {
+                items.push_back({ &g_dbcSqlTables[i], {}, false });
+            }
+        }
+    }
+
+    if (items.empty()) {
+        this->MessageBox(_T("The DBC database has no tables yet: import the client's DBCs first."), _T("Export DBC Tables"),
+            MB_OK | MB_ICONINFORMATION);
+        return;
+    }
+
+    char project[260];
+    WowEditGetProjectPath(project, sizeof(project));
+    const std::string folder = std::string(project) + "DBFilesClient\\";
+
+    if (SHCreateDirectoryExA(nullptr, folder.c_str(), nullptr) != ERROR_SUCCESS && GetLastError() != ERROR_ALREADY_EXISTS
+        && GetFileAttributesA(folder.c_str()) == INVALID_FILE_ATTRIBUTES) {
+        ShowError(this, _T("Could not make the project's DBFilesClient folder."), folder);
+        return;
+    }
+
+    CDbcTransferDlg transfer(this, CDbcTransferDlg::MODE_EXPORT, settings, std::move(items), folder);
+    transfer.DoModal();
+
+    CString status;
+    status.Format(_T("Exported %u tables to %s, %u failed%s. The client reads them at the next start."), transfer.GetDone(),
+        CString(folder.c_str()).GetString(), transfer.GetFailed(), transfer.WasCancelled() ? _T(" (cancelled)") : _T(""));
+    this->SetDlgItemText(IDC_DBC_TABLES_STATUS, status);
+    this->OnTestDatabase(IDC_DBC_TEST);
+}
+
 // Enter in a path or database box applies it, Escape hides the window.
 void CProjectSettingsDlg::OnOK() {
     CWnd* focus = CWnd::GetFocus();
 
-    if (focus && focus->GetDlgCtrlID() >= IDC_DBC_HOST && focus->GetDlgCtrlID() <= IDC_EMULATOR_PASSWORD) {
-        this->OnDatabaseChanged(focus->GetDlgCtrlID());
+    if (focus && ((focus->GetDlgCtrlID() >= IDC_DBC_HOST && focus->GetDlgCtrlID() <= IDC_EMULATOR_PASSWORD)
+                     || focus->GetDlgCtrlID() == IDC_CLIENT_LIBRARY)) {
+        this->ApplyFocusedBox();
         return;
     }
 

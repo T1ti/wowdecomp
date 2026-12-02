@@ -3,6 +3,7 @@
 #include "MainFrm.h"
 #include "WowEditDoc.h"
 #include "WowEditView.h"
+#include "DatabaseDlgs.h"
 #include "WowEdit/Source/App/WowEditEngine.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 
@@ -89,6 +90,14 @@ void CWowEditApp::OnSessionCreated(CWowEditSession& session, void* param) {
     CWowEditApp* app = static_cast<CWowEditApp*>(param);
     app->GetView()->AttachDeviceWindow();
     app->GetDocument()->AttachSession(&session);
+
+    // The data tables' question or check, once, after this callback (DatabaseDlgs.h).
+    static bool asked = false;
+
+    if (!asked && app->m_pMainWnd) {
+        asked = true;
+        app->m_pMainWnd->PostMessage(WM_WOWEDIT_DATABASE_STARTUP);
+    }
 }
 
 void CWowEditApp::OnSessionDestroying(CWowEditSession& session, void* param) {

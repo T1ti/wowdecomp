@@ -399,4 +399,38 @@ void WowEditSetDatabaseSettings(int32_t database, const WowEditDatabaseSettings&
     WritePrivateProfileStringA(section, "Password", hex, ini);
 }
 
+static const char* const DATABASES_SECTION = "Databases";
+
+WOWEDITDATASOURCE WowEditGetDataSource() {
+    char value[32];
+    GetPrivateProfileStringA(DATABASES_SECTION, "DataSource", "", value, sizeof(value), s_settings.m_iniPath);
+
+    if (!_stricmp(value, "Database")) {
+        return WOWEDITDATASOURCE_DATABASE;
+    }
+
+    if (!_stricmp(value, "Files")) {
+        return WOWEDITDATASOURCE_FILES;
+    }
+
+    return WOWEDITDATASOURCE_UNSET;
+}
+
+void WowEditSetDataSource(WOWEDITDATASOURCE source) {
+    if (s_settings.m_iniPath[0]) {
+        const char* value = source == WOWEDITDATASOURCE_DATABASE ? "Database" : source == WOWEDITDATASOURCE_FILES ? "Files" : "";
+        WritePrivateProfileStringA(DATABASES_SECTION, "DataSource", value, s_settings.m_iniPath);
+    }
+}
+
+void WowEditGetClientLibrary(char* path, uint32_t size) {
+    GetPrivateProfileStringA(DATABASES_SECTION, "ClientLibrary", "", path, size, s_settings.m_iniPath);
+}
+
+void WowEditSetClientLibrary(const char* path) {
+    if (s_settings.m_iniPath[0]) {
+        WritePrivateProfileStringA(DATABASES_SECTION, "ClientLibrary", path, s_settings.m_iniPath);
+    }
+}
+
 #endif

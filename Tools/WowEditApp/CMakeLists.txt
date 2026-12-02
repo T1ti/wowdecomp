@@ -55,6 +55,7 @@ target_link_options(WowEditApp PRIVATE "/INCREMENTAL:NO" "/ENTRY:start" "/MAP")
 target_link_libraries(WowEditApp
     PRIVATE
         WowEdit
+        DbcSql
         WowClientShared
         BLPFile
         Base
