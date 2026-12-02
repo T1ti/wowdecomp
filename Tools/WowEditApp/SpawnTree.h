@@ -25,6 +25,13 @@
 //            creature_addon's stand state; Random for a pool; else Standing; none for a game object), and a number
 //            among the groups of that name in the region.
 //
+// A spawn that is not always there goes in a region of its own beside its place's, named after what it is there
+// with, and is not checked (drawn) at first: an event's ("Stormwind City - Hallow's End": game_event_creature,
+// game_event_gameobject, or its pool's game_event_pool, with a positive entry; a negative one takes a spawn away
+// during the event, so it stays with the others), or a phase's when it is not in the normal phase ("Dragonblight -
+// Phase 2": phaseMask without bit 1, seen only by players a quest phased). Without that, a city's holiday spawns
+// stand on top of each other and of the city's own.
+//
 // The tree is read for one map at a time, from the emulator database (WOWEDITDATABASE_EMULATOR).
 
 #include <cstdint>

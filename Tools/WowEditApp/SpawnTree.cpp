@@ -23,6 +23,8 @@ static const int32_t LOCKTYPE_MINING = 3;
 // TrinityCore's creature.MovementType.
 static const int64_t MOVEMENT_RANDOM = 1;
 static const int64_t MOVEMENT_WAYPOINT = 2;
+// TrinityCore's PHASEMASK_NORMAL: the phase every player is in until a quest phases them.
+static const uint32_t PHASEMASK_NORMAL = 0x1;
 
 namespace {
 
@@ -42,6 +44,8 @@ struct SpawnFacts {
     int32_t pool; // -1: in none
     int32_t leader; // the spawn leading its formation; -1: in none
     int32_t encounter; // in s_encounters; -1: in none
+    int32_t event; // the game event it spawns in (game_event_creature, _gameobject, _pool); 0: always there
+    uint32_t phaseMask; // the phases it is in
 };
 
 } // namespace
@@ -147,11 +151,38 @@ static const char* PoseName(const Spawn& spawn, const SpawnFacts& facts, bool po
     }
 }
 
+// What a spawn that is not always there is there with: its event ("Hallow's End"), and the phases it is in when it is
+// not in the normal one ("Phases 2, 4"). Empty for the others.
+static std::string LayerName(const SpawnFacts& fact, const std::map<int64_t, std::string>& events) {
+    std::string layer;
+
+    if (fact.event > 0) {
+        const auto found = events.find(fact.event);
+        layer = found != events.end() && !found->second.empty() ? found->second : "Event " + std::to_string(fact.event);
+    }
+
+    if (fact.phaseMask && !(fact.phaseMask & PHASEMASK_NORMAL)) {
+        std::string phases;
+        uint32_t count = 0;
+
+        for (uint32_t bit = 0; bit < 32; bit++) {
+            if (fact.phaseMask & (1u << bit)) {
+                phases += (count++ ? ", " : " ") + std::to_string(bit + 1);
+            }
+        }
+
+        layer += (layer.empty() ? "" : ", ") + std::string(count > 1 ? "Phases" : "Phase") + phases;
+    }
+
+    return layer;
+}
+
 bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& error) {
     this->Clear();
 
     const char* names[] = { "creature", "creature_template", "creature_addon", "gameobject", "gameobject_template",
-        "spawn_group", "spawn_group_template", "pool_members", "creature_formations", "pool_template" };
+        "spawn_group", "spawn_group_template", "pool_members", "creature_formations", "pool_template", "game_event",
+        "game_event_creature", "game_event_gameobject", "game_event_pool" };
     const DbTable* tables[sizeof(names) / sizeof(names[0])];
 
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
@@ -172,6 +203,10 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
     const DbTable& poolMembers = *tables[7];
     const DbTable& formations = *tables[8];
     const DbTable& poolTemplate = *tables[9];
+    const DbTable& gameEvent = *tables[10];
+    const DbTable& gameEventCreature = *tables[11];
+    const DbTable& gameEventGameObject = *tables[12];
+    const DbTable& gameEventPool = *tables[13];
 
     std::vector<SpawnFacts> facts;
     std::unordered_map<uint64_t, uint32_t>& byKey = this->m_byKey;
@@ -196,6 +231,7 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
         query.AddColumn(creature.Qualify("modelid"));
         query.AddColumn(DbLookup(creatureTemplate, TemplateModel(creatureTemplate), entry));
         query.AddColumn(DbLookup(creatureTemplate, "scale", entry));
+        query.AddColumn(creature.Qualify("phaseMask"));
         query.AddCondition(DbEquals(creature.Qualify("map"), mapId));
         query.SetOrder(guid, false);
 
@@ -232,6 +268,7 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
             fact.movement = rows.GetInt(row, 7);
             fact.category = static_cast<int32_t>(rows.GetInt(row, 9));
             fact.standState = rows.GetInt(row, 10);
+            fact.phaseMask = static_cast<uint32_t>(rows.GetInt(row, 15));
             fact.pool = fact.leader = fact.encounter = -1;
 
             byKey[SpawnKey(SPAWNTYPE_CREATURE, spawn.guid)] = static_cast<uint32_t>(this->spawns.size());
@@ -260,6 +297,7 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
         query.AddColumn(gameObject.Qualify("rotation1"));
         query.AddColumn(gameObject.Qualify("rotation2"));
         query.AddColumn(gameObject.Qualify("rotation3"));
+        query.AddColumn(gameObject.Qualify("phaseMask"));
         query.AddCondition(DbEquals(gameObject.Qualify("map"), mapId));
         query.SetOrder(guid, false);
 
@@ -298,6 +336,7 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
             fact.areaId = static_cast<int32_t>(rows.GetInt(row, 6));
             fact.category = static_cast<int32_t>(rows.GetInt(row, 8));
             fact.lockId = static_cast<int32_t>(rows.GetInt(row, 9));
+            fact.phaseMask = static_cast<uint32_t>(rows.GetInt(row, 16));
             fact.pool = fact.leader = fact.encounter = -1;
 
             byKey[SpawnKey(SPAWNTYPE_GAMEOBJECT, spawn.guid)] = static_cast<uint32_t>(this->spawns.size());
@@ -349,6 +388,7 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
 
     // ---- Pools (one member spawned at a time) and formations (members following their leader).
     std::map<int64_t, std::string> poolNames; // pool_template.description
+    std::map<int64_t, int64_t> motherPools; // a pool in another pool (pool_members type 2): the other
     {
         DbQuery query(poolMembers);
         query.AddColumn(poolMembers.Qualify("type"));
@@ -367,6 +407,7 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
 
             // Type 2 puts a pool in another pool: its spawns are grouped by their own pool.
             if (type != SPAWNTYPE_CREATURE && type != SPAWNTYPE_GAMEOBJECT) {
+                motherPools.emplace(rows.GetInt(row, 1), rows.GetInt(row, 2));
                 continue;
             }
 
@@ -398,6 +439,89 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
             if (leader != byKey.end() && member != byKey.end()) {
                 facts[member->second].leader = static_cast<int32_t>(leader->second);
                 facts[leader->second].leader = static_cast<int32_t>(leader->second);
+            }
+        }
+    }
+
+    // ---- Game events. A spawn listed with an event spawns only while it runs (a negative entry: the spawn goes away
+    // while it runs, and is there the rest of the time). A pool's event is its spawns', or its mother pool's.
+    std::map<int64_t, std::string> events; // game_event.description
+    {
+        DbQuery query(gameEvent);
+        query.AddColumn(gameEvent.Qualify("eventEntry"));
+        query.AddColumn(gameEvent.Qualify("description"));
+
+        DbRows rows;
+
+        if (!query.Run(connection, rows, error)) {
+            return false;
+        }
+
+        for (size_t row = 0; row < rows.GetNumRows(); row++) {
+            events.emplace(rows.GetInt(row, 0), rows.Get(row, 1));
+        }
+    }
+
+    const std::pair<const DbTable*, SPAWNTYPE> eventSpawns[] = {
+        { &gameEventCreature, SPAWNTYPE_CREATURE },
+        { &gameEventGameObject, SPAWNTYPE_GAMEOBJECT },
+    };
+
+    for (const auto& table : eventSpawns) {
+        DbQuery query(*table.first);
+        query.AddColumn(table.first->Qualify("eventEntry"));
+        query.AddColumn(table.first->Qualify("guid"));
+
+        DbRows rows;
+
+        if (!query.Run(connection, rows, error)) {
+            return false;
+        }
+
+        for (size_t row = 0; row < rows.GetNumRows(); row++) {
+            const int64_t event = rows.GetInt(row, 0);
+            const auto found = byKey.find(SpawnKey(table.second, static_cast<uint32_t>(rows.GetInt(row, 1))));
+
+            // In several events: the first stands for them.
+            if (event > 0 && found != byKey.end() && !facts[found->second].event) {
+                facts[found->second].event = static_cast<int32_t>(event);
+            }
+        }
+    }
+
+    {
+        DbQuery query(gameEventPool);
+        query.AddColumn(gameEventPool.Qualify("eventEntry"));
+        query.AddColumn(gameEventPool.Qualify("pool_entry"));
+
+        DbRows rows;
+
+        if (!query.Run(connection, rows, error)) {
+            return false;
+        }
+
+        std::map<int64_t, int32_t> poolEvents;
+
+        for (size_t row = 0; row < rows.GetNumRows(); row++) {
+            if (rows.GetInt(row, 0) > 0) {
+                poolEvents.emplace(rows.GetInt(row, 1), static_cast<int32_t>(rows.GetInt(row, 0)));
+            }
+        }
+
+        for (SpawnFacts& fact : facts) {
+            if (fact.event || fact.pool < 0) {
+                continue;
+            }
+
+            auto found = poolEvents.find(fact.pool);
+            const auto mother = motherPools.find(fact.pool);
+
+            if (found == poolEvents.end() && mother != motherPools.end()) {
+                found = poolEvents.find(mother->second);
+            }
+
+            if (found != poolEvents.end()) {
+                fact.event = found->second;
             }
         }
     }
@@ -473,6 +597,18 @@ bool SpawnTree::Load(MySqlConnection& connection, int32_t mapId, std::string& er
                 const DbEnum& types = first.type == SPAWNTYPE_CREATURE ? g_creatureTypeNames : g_gameObjectTypeNames;
                 const char* typeName = DbEnumFind(types, fact.category);
                 folder = typeName ? typeName : "Type " + std::to_string(fact.category);
+            }
+        }
+
+        // An event's or a phase's spawns in a region of their own beside the place's, not drawn at first: a city's
+        // Hallow's End, Winter Veil and Midsummer spawns stand on top of each other and of the city's own.
+        const std::string layer = LayerName(fact, events);
+
+        if (!layer.empty()) {
+            region += " - " + layer;
+
+            for (uint32_t spawn : group.spawns) {
+                this->spawns[spawn].shown = false;
             }
         }
 

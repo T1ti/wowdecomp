@@ -201,6 +201,12 @@ so `SpawnTree` makes them from what is there:
 | folder | Herbs, Mining or Fishing Pools for gathering nodes (the lock's skill), else the creature type or game object type (readable names, `DbEnumNames.cpp`) |
 | group | a pool (`pool_members`: one location at a time, Blizzard's random locations), else a formation (`creature_formations`: Blizzard's squads), else one spawn; named "Name (count) Pose 000"; a pool of several kinds is named after its gathering folder ("Herbs (164) Random 000": a zone's herb pool) or its `pool_template` description |
 
+Spawns that are not always there get regions of their own next to their place's, unchecked (not drawn) at first:
+a game event's ("Stormwind City - Hallow's End", from `game_event_creature`, `game_event_gameobject` or the pool's
+`game_event_pool` with a positive entry; a negative entry only removes a spawn during the event, so it stays with
+the others), and a quest phase's ("Dragonblight - Phase 2", a `phaseMask` without the normal phase's bit 1).
+Check a region to see its spawns.
+
 The pose comes from the movement type (Patrol, Wander) or `creature_addon.StandState` (Sitting, Sleeping, Kneeling...).
 A group goes in its first spawn's region: a herb pool whose locations span zones shows in one of them. The tree's
 icons tell a group of several (a figure, a stack of boxes) from a single spawn (a creature, a crate). WMO interiors have no terrain area of their own here (WMOAreaTable is not read), so their spawns go to the terrain's
