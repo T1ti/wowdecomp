@@ -23,7 +23,8 @@
       "name": "ModelName",
       "member": "m_ModelName",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 259 bytes: strcpy into a 260-byte path"
     },
     {
       "name": "sizeClass",

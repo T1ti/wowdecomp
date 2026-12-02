@@ -22,7 +22,7 @@ class ChrRacesRec {
     /* 000C */ int32_t m_explorationSoundID;
     /* 0010 */ int32_t m_MaleDisplayId;
     /* 0014 */ int32_t m_FemaleDisplayId;
-    /* 0018 */ const char* m_ClientPrefix;
+    /* 0018 */ const char* m_ClientPrefix; // max 230 bytes with the longest head model's ItemDisplayInfo modelName: strcpy into a 260-byte path
     /* 001C */ int32_t m_BaseLanguage;
     /* 0020 */ int32_t m_creatureType;
     /* 0024 */ int32_t m_ResSicknessSpellID;

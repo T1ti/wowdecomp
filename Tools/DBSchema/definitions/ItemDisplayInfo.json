@@ -16,25 +16,29 @@
       "name": "modelName_0",
       "member": "m_modelName[0]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 227 bytes: strcat after Item\\ObjectComponents\\<folder>\\ into a 260-byte path (head models add _<ChrRaces ClientPrefix><M/F>.mdx)"
     },
     {
       "name": "modelName_1",
       "member": "m_modelName[1]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 227 bytes: strcat after Item\\ObjectComponents\\<folder>\\ into a 260-byte path (head models add _<ChrRaces ClientPrefix><M/F>.mdx)"
     },
     {
       "name": "modelTexture_0",
       "member": "m_modelTexture[0]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 224 bytes: strcat as Item\\ObjectComponents\\<folder>\\<name>.blp into a 260-byte path"
     },
     {
       "name": "modelTexture_1",
       "member": "m_modelTexture[1]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 224 bytes: strcat as Item\\ObjectComponents\\<folder>\\<name>.blp into a 260-byte path"
     },
     {
       "name": "inventoryIcon_0",
@@ -100,49 +104,57 @@
       "name": "texture_0",
       "member": "m_texture[0]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 126 bytes as Item\\TextureComponents\\<section>\\<name>_U.blp (TextureCacheCreateTexture asserts): name max 79 in the Torso sections, 81 in Arm and Leg, 85 in Hand and Foot"
     },
     {
       "name": "texture_1",
       "member": "m_texture[1]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 126 bytes as Item\\TextureComponents\\<section>\\<name>_U.blp (TextureCacheCreateTexture asserts): name max 79 in the Torso sections, 81 in Arm and Leg, 85 in Hand and Foot"
     },
     {
       "name": "texture_2",
       "member": "m_texture[2]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 126 bytes as Item\\TextureComponents\\<section>\\<name>_U.blp (TextureCacheCreateTexture asserts): name max 79 in the Torso sections, 81 in Arm and Leg, 85 in Hand and Foot"
     },
     {
       "name": "texture_3",
       "member": "m_texture[3]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 126 bytes as Item\\TextureComponents\\<section>\\<name>_U.blp (TextureCacheCreateTexture asserts): name max 79 in the Torso sections, 81 in Arm and Leg, 85 in Hand and Foot"
     },
     {
       "name": "texture_4",
       "member": "m_texture[4]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 126 bytes as Item\\TextureComponents\\<section>\\<name>_U.blp (TextureCacheCreateTexture asserts): name max 79 in the Torso sections, 81 in Arm and Leg, 85 in Hand and Foot"
     },
     {
       "name": "texture_5",
       "member": "m_texture[5]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 126 bytes as Item\\TextureComponents\\<section>\\<name>_U.blp (TextureCacheCreateTexture asserts): name max 79 in the Torso sections, 81 in Arm and Leg, 85 in Hand and Foot"
     },
     {
       "name": "texture_6",
       "member": "m_texture[6]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 126 bytes as Item\\TextureComponents\\<section>\\<name>_U.blp (TextureCacheCreateTexture asserts): name max 79 in the Torso sections, 81 in Arm and Leg, 85 in Hand and Foot"
     },
     {
       "name": "texture_7",
       "member": "m_texture[7]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 126 bytes as Item\\TextureComponents\\<section>\\<name>_U.blp (TextureCacheCreateTexture asserts): name max 79 in the Torso sections, 81 in Arm and Leg, 85 in Hand and Foot"
     },
     {
       "name": "itemVisual",

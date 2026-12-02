@@ -46,19 +46,22 @@
       "name": "textureVariation_0",
       "member": "m_textureVariation[0]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 259 bytes with the folder of CreatureModelData ModelName: strcpy into a 260-byte path"
     },
     {
       "name": "textureVariation_1",
       "member": "m_textureVariation[1]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 259 bytes with the folder of CreatureModelData ModelName: strcpy into a 260-byte path"
     },
     {
       "name": "textureVariation_2",
       "member": "m_textureVariation[2]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 259 bytes with the folder of CreatureModelData ModelName: strcpy into a 260-byte path"
     },
     {
       "name": "portraitTextureName",

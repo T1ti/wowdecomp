@@ -10,7 +10,7 @@ class SFileImpl;
 class ItemVisualEffectsRec {
     public:
     /* 0000 */ int32_t m_ID;
-    /* 0004 */ const char* m_Model;
+    /* 0004 */ const char* m_Model; // max 259 bytes: strcpy into a 260-byte path
 
     ItemVisualEffectsRec();
     ~ItemVisualEffectsRec();

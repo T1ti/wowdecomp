@@ -11,7 +11,7 @@ class SpellVisualEffectNameRec {
     public:
     /* 0000 */ int32_t m_ID;
     /* 0004 */ const char* m_name;
-    /* 0008 */ const char* m_fileName;
+    /* 0008 */ const char* m_fileName; // max 259 bytes: strcpy into a 260-byte path
     /* 000C */ float m_areaEffectSize;
     /* 0010 */ float m_scale;
     /* 0014 */ float m_minAllowedScale;

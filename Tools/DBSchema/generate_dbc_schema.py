@@ -245,6 +245,14 @@ def column_name(member):
 
 def build_table(rec_name, constants, enum_types):
     cls, members, meta = parse_header(os.path.join(REC_DIR, rec_name + ".h"), constants, enum_types)
+
+    def with_comment(col, member):
+        # A string member's comment (its length limit in the client) goes to its columns.
+        comment = members.get(member, {}).get("comment")
+        if comment:
+            col["comment"] = comment
+        return col
+
     dbc_path, reads, assigns = parse_cpp(os.path.join(REC_DIR, rec_name + ".cpp"))
     table = os.path.splitext(os.path.basename(dbc_path.replace("\\", "/")))[0]
     columns = []
@@ -292,8 +300,9 @@ def build_table(rec_name, constants, enum_types):
             mapped = assigns.get(temp + "_langIndices")
             if not mapped or mapped[0] != "loc":
                 raise GenError("localized string %s has no member" % temp)
-            columns.append({"name": "%s_%s" % (column_name(mapped[1]), LOCALES[int(slot)]),
-                            "member": mapped[1], "type": "string", "size": 4, "locale": LOCALES[int(slot)]})
+            columns.append(with_comment({"name": "%s_%s" % (column_name(mapped[1]), LOCALES[int(slot)]),
+                                         "member": mapped[1], "type": "string", "size": 4,
+                                         "locale": LOCALES[int(slot)]}, mapped[1]))
             seen_loc.add(mapped[1])
         elif suffix == "_flag":
             mapped = assigns.get(temp + "_langIndices")
@@ -306,9 +315,9 @@ def build_table(rec_name, constants, enum_types):
             if not mapped or mapped[0] != "str" or int(slot) not in mapped[2]:
                 raise GenError("string %s[%s] has no member" % (temp, slot))
             member, index = mapped[1], mapped[2][int(slot)]
-            columns.append({"name": column_name(member) if index is None else "%s_%d" % (column_name(member), index),
-                            "member": member if index is None else "%s[%d]" % (member, index),
-                            "type": "string", "size": 4})
+            columns.append(with_comment({"name": column_name(member) if index is None else "%s_%d" % (column_name(member), index),
+                                         "member": member if index is None else "%s[%d]" % (member, index),
+                                         "type": "string", "size": 4}, member))
 
     names = [c["name"].lower() for c in columns]  # MySQL column names ignore case
     dupes = {n for n in names if names.count(n) > 1}

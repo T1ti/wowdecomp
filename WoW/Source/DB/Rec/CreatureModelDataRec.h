@@ -26,7 +26,7 @@ class CreatureModelDataRec {
 
     /* 0000 */ int32_t m_ID;
     /* 0004 */ MODEL_FLAGS m_flags;
-    /* 0008 */ const char* m_ModelName;
+    /* 0008 */ const char* m_ModelName; // max 259 bytes: strcpy into a 260-byte path
     /* 000C */ int32_t m_sizeClass;
     /* 0010 */ float m_modelScale;
     /* 0014 */ int32_t m_bloodID;

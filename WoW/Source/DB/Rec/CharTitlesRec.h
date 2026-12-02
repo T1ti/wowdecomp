@@ -11,8 +11,8 @@ class CharTitlesRec {
     public:
     /* 0000 */ int32_t m_id;
     /* 0004 */ int32_t m_conditionID;
-    /* 0008 */ const char* m_name;
-    /* 000C */ const char* m_name1;
+    /* 0008 */ const char* m_name; // max 255 bytes: strcpy into 256-byte buffers
+    /* 000C */ const char* m_name1; // max 255 bytes: strcpy into 256-byte buffers
     /* 0010 */ int32_t m_maskID;
 
     CharTitlesRec();

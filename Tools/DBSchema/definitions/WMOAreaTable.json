@@ -78,112 +78,128 @@
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "enUS"
+      "locale": "enUS",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_koKR",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "koKR"
+      "locale": "koKR",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_frFR",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "frFR"
+      "locale": "frFR",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_deDE",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "deDE"
+      "locale": "deDE",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_zhCN",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "zhCN"
+      "locale": "zhCN",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_zhTW",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "zhTW"
+      "locale": "zhTW",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_esES",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "esES"
+      "locale": "esES",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_esMX",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "esMX"
+      "locale": "esMX",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_ruRU",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "ruRU"
+      "locale": "ruRU",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_loc9",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "loc9"
+      "locale": "loc9",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_loc10",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "loc10"
+      "locale": "loc10",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_loc11",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "loc11"
+      "locale": "loc11",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_loc12",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "loc12"
+      "locale": "loc12",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_loc13",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "loc13"
+      "locale": "loc13",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_loc14",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "loc14"
+      "locale": "loc14",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_loc15",
       "member": "m_AreaName_lang",
       "type": "string",
       "size": 4,
-      "locale": "loc15"
+      "locale": "loc15",
+      "comment": "the current locale's string"
     },
     {
       "name": "AreaName_lang_flags",

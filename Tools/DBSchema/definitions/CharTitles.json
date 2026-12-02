@@ -23,112 +23,128 @@
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "enUS"
+      "locale": "enUS",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_koKR",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "koKR"
+      "locale": "koKR",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_frFR",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "frFR"
+      "locale": "frFR",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_deDE",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "deDE"
+      "locale": "deDE",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_zhCN",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "zhCN"
+      "locale": "zhCN",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_zhTW",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "zhTW"
+      "locale": "zhTW",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_esES",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "esES"
+      "locale": "esES",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_esMX",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "esMX"
+      "locale": "esMX",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_ruRU",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "ruRU"
+      "locale": "ruRU",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_loc9",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "loc9"
+      "locale": "loc9",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_loc10",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "loc10"
+      "locale": "loc10",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_loc11",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "loc11"
+      "locale": "loc11",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_loc12",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "loc12"
+      "locale": "loc12",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_loc13",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "loc13"
+      "locale": "loc13",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_loc14",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "loc14"
+      "locale": "loc14",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_loc15",
       "member": "m_name",
       "type": "string",
       "size": 4,
-      "locale": "loc15"
+      "locale": "loc15",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name_flags",
@@ -141,112 +157,128 @@
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "enUS"
+      "locale": "enUS",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_koKR",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "koKR"
+      "locale": "koKR",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_frFR",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "frFR"
+      "locale": "frFR",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_deDE",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "deDE"
+      "locale": "deDE",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_zhCN",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "zhCN"
+      "locale": "zhCN",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_zhTW",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "zhTW"
+      "locale": "zhTW",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_esES",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "esES"
+      "locale": "esES",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_esMX",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "esMX"
+      "locale": "esMX",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_ruRU",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "ruRU"
+      "locale": "ruRU",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_loc9",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "loc9"
+      "locale": "loc9",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_loc10",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "loc10"
+      "locale": "loc10",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_loc11",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "loc11"
+      "locale": "loc11",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_loc12",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "loc12"
+      "locale": "loc12",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_loc13",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "loc13"
+      "locale": "loc13",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_loc14",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "loc14"
+      "locale": "loc14",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_loc15",
       "member": "m_name1",
       "type": "string",
       "size": 4,
-      "locale": "loc15"
+      "locale": "loc15",
+      "comment": "max 255 bytes: strcpy into 256-byte buffers"
     },
     {
       "name": "name1_flags",

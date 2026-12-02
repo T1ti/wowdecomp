@@ -35,19 +35,22 @@
       "name": "textureName_0",
       "member": "m_textureName[0]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 126 bytes: TextureCacheCreateTexture asserts on a longer name (128-byte buffer)"
     },
     {
       "name": "textureName_1",
       "member": "m_textureName[1]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 126 bytes: TextureCacheCreateTexture asserts on a longer name (128-byte buffer)"
     },
     {
       "name": "textureName_2",
       "member": "m_textureName[2]",
       "type": "string",
-      "size": 4
+      "size": 4,
+      "comment": "max 126 bytes: TextureCacheCreateTexture asserts on a longer name (128-byte buffer)"
     },
     {
       "name": "flags",
