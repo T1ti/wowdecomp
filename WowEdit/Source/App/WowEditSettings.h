@@ -27,6 +27,8 @@
 //   [Databases]
 //   DataSource=Database          Database or Files (WOWEDITDATASOURCE); empty: asked at the next start
 //   ClientLibrary=               the MySQL client library (libmariadb.dll, libmysql.dll); empty to search
+//   FastImport=0                 1: Import Client DBCs relaxes the DBC server's log flushing while it runs
+//                                (DbcSqlRunOptions::fastImport: the whole server's setting, needs admin rights)
 //
 // The editor keeps its cvars (video settings...) in WTF\WowEdit.wtf in the game folder, apart from the game's
 // Config.wtf; the first run writes it with a 1600 x 900 window.
@@ -110,6 +112,10 @@ void WowEditSetDataSource(WOWEDITDATASOURCE source);
 // The MySQL client library to load ([Databases] ClientLibrary); empty to search (Tools/DbcSql/MySqlClient.h).
 void WowEditGetClientLibrary(char* path, uint32_t size);
 void WowEditSetClientLibrary(const char* path);
+// Whether Import Client DBCs relaxes the server's log flushing while it runs ([Databases] FastImport; off by default:
+// it is the whole server's setting, which on a shared server is every user's).
+bool WowEditGetFastImport();
+void WowEditSetFastImport(bool fast);
 
 #endif
 

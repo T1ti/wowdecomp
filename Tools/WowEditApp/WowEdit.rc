@@ -209,7 +209,7 @@ END
 
 // The Project Settings window (ProjectSettingsDlg.h): a tool window with the editor's settings, on two pages: General
 // (paths, rendering) and Database (IDC_DATABASE_FIRST..IDC_DATABASE_LAST, laid over General's place).
-IDD_PROJECT_SETTINGS DIALOGEX 0, 0, 240, 406
+IDD_PROJECT_SETTINGS DIALOGEX 0, 0, 240, 428
 STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_TOOLWINDOW
 CAPTION "Project Settings"
@@ -271,11 +271,12 @@ BEGIN
     LTEXT           "MySQL client library (empty: libmariadb.dll or libmysql.dll, searched):", IDC_CLIENT_LIBRARY_LABEL, 6, 296, 228, 8
     EDITTEXT        IDC_CLIENT_LIBRARY, 6, 306, 202, 12, ES_AUTOHSCROLL
     PUSHBUTTON      "...", IDC_CLIENT_LIBRARY_BROWSE, 212, 306, 22, 12
-    GROUPBOX        "DBC tables", IDC_DBC_TABLES_GROUP, 6, 322, 228, 56
+    GROUPBOX        "DBC tables", IDC_DBC_TABLES_GROUP, 6, 322, 228, 80
     PUSHBUTTON      "Import Client DBCs...", IDC_DBC_IMPORT, 12, 334, 100, 14
     PUSHBUTTON      "Export to Project", IDC_DBC_EXPORT, 116, 334, 100, 14
-    LTEXT           "", IDC_DBC_TABLES_STATUS, 12, 352, 216, 22
-    DEFPUSHBUTTON   "Close", IDOK, 184, 386, 50, 14
+    CONTROL         "Fast import: the server syncs its log once a second while importing (the whole server's setting; needs admin rights)", IDC_DBC_FAST_IMPORT, "Button", BS_AUTOCHECKBOX | BS_MULTILINE | BS_TOP | WS_TABSTOP, 12, 352, 216, 18
+    LTEXT           "", IDC_DBC_TABLES_STATUS, 12, 374, 216, 22
+    DEFPUSHBUTTON   "Close", IDOK, 184, 408, 50, 14
 END
 
 // The first-start question (DatabaseDlgs.h): where the data tables come from. No close box: one of the three answers

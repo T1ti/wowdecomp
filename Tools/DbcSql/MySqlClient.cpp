@@ -23,6 +23,8 @@ typedef void (__stdcall* MysqlFreeResultFn)(void*);
 typedef unsigned long (__stdcall* MysqlRealEscapeStringFn)(void*, char*, const char*, unsigned long);
 typedef int (__stdcall* MysqlSetCharacterSetFn)(void*, const char*);
 typedef const char* (__stdcall* MysqlGetServerInfoFn)(void*);
+typedef int (__stdcall* MysqlServerInitFn)(int, char**, char**);
+typedef void (__stdcall* MysqlThreadEndFn)();
 
 // mysql_option values (the same in both libraries).
 static const int MYSQL_OPT_CONNECT_TIMEOUT = 0;
@@ -45,12 +47,17 @@ struct MySqlApi {
     MysqlRealEscapeStringFn realEscapeString;
     MysqlSetCharacterSetFn setCharacterSet;
     MysqlGetServerInfoFn getServerInfo;
+    // Optional: mysql_library_init (a macro for mysql_server_init) and mysql_thread_end.
+    MysqlServerInitFn serverInit;
+    MysqlThreadEndFn threadEnd;
 };
 
 static MySqlApi s_api;
 static HMODULE s_library;
 static std::string s_libraryPath;
 static std::string s_configuredPath;
+// Loading happens once, whichever thread connects first.
+static SRWLOCK s_loadLock = SRWLOCK_INIT;
 
 void MySqlSetClientLibrary(const char* path) {
     s_configuredPath = path ? path : "";
@@ -163,6 +170,10 @@ static bool Resolve(HMODULE library) {
     api.setCharacterSet = reinterpret_cast<MysqlSetCharacterSetFn>(get("mysql_set_character_set"));
     api.getServerInfo = reinterpret_cast<MysqlGetServerInfoFn>(get("mysql_get_server_info"));
 
+    // Not needed to connect: looked up without failing.
+    api.serverInit = reinterpret_cast<MysqlServerInitFn>(GetProcAddress(library, "mysql_server_init"));
+    api.threadEnd = reinterpret_cast<MysqlThreadEndFn>(GetProcAddress(library, "mysql_thread_end"));
+
     if (ok) {
         s_api = api;
     }
@@ -170,10 +181,22 @@ static bool Resolve(HMODULE library) {
     return ok;
 }
 
+static bool LoadClient(std::string& error);
+
 bool MySqlLoadClient(std::string& error) {
-    if (s_library) {
-        return true;
+    AcquireSRWLockExclusive(&s_loadLock);
+    const bool loaded = s_library || LoadClient(error);
+    ReleaseSRWLockExclusive(&s_loadLock);
+    return loaded;
+}
+
+void MySqlThreadEnd() {
+    if (s_library && s_api.threadEnd) {
+        s_api.threadEnd();
     }
+}
+
+static bool LoadClient(std::string& error) {
 
     std::vector<std::wstring> candidates;
 
@@ -225,6 +248,13 @@ bool MySqlLoadClient(std::string& error) {
         if (!Resolve(library)) {
             FreeLibrary(library);
             tried += "\n  " + Narrow(candidate) + " (not a MySQL client library)";
+            continue;
+        }
+
+        // The library's global state, set up here rather than by the first mysql_init, which is not thread-safe.
+        if (s_api.serverInit && s_api.serverInit(0, nullptr, nullptr)) {
+            FreeLibrary(library);
+            tried += "\n  " + Narrow(candidate) + " (mysql_library_init failed)";
             continue;
         }
 

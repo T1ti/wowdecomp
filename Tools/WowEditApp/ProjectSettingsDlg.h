@@ -53,6 +53,7 @@ class CProjectSettingsDlg : public CDialog {
     afx_msg void OnBrowseClientLibrary();
     afx_msg void OnImportDbcs();
     afx_msg void OnExportDbcs();
+    afx_msg void OnFastImport();
     DECLARE_MESSAGE_MAP()
 
     private:

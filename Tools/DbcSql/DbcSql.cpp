@@ -1,7 +1,12 @@
 #include "Tools/DbcSql/DbcSql.h"
+#include <algorithm>
+#include <atomic>
+#include <charconv>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <mutex>
+#include <thread>
 #include <unordered_map>
 
 // See DbcSql.h.
@@ -10,6 +15,8 @@ static const uint32_t WDBC_MAGIC = 0x43424457; // 'WDBC'
 static const size_t WDBC_HEADER_SIZE = 20;
 // One INSERT statement's size, under the server's max_allowed_packet (16 MB in MariaDB, 64 MB in MySQL 8).
 static const size_t MAX_STATEMENT = 1024 * 1024;
+// A replacing import fills a copy of a table whose file is at least this big, rather than deleting its rows (DbcSqlImport).
+static const size_t DBCSQL_COPY_ABOVE = 1024 * 1024;
 
 struct WdbcHeader {
     uint32_t magic;
@@ -198,61 +205,103 @@ bool DbcSqlValidateFile(const DbcSqlTable& table, const uint8_t* data, size_t si
 
 // ---- Import
 
-static void AppendValue(std::string& out, MySqlConnection& connection, const DbcSqlColumn& column, const uint8_t* field,
-    const char* strings, uint32_t stringSize) {
-    char text[64];
-
-    switch (column.type) {
-    case DBCSQL_INT: {
-        int32_t value;
-        memcpy(&value, field, 4);
-        snprintf(text, sizeof(text), "%d", value);
-        break;
-    }
-    case DBCSQL_UINT: {
-        uint32_t value;
-        memcpy(&value, field, 4);
-        snprintf(text, sizeof(text), "%u", value);
-        break;
-    }
-    case DBCSQL_FLOAT: {
-        float value;
-        memcpy(&value, field, 4);
-        snprintf(text, sizeof(text), "%.9g", value);
-        break;
-    }
-    case DBCSQL_INT8:
-        snprintf(text, sizeof(text), "%d", static_cast<int8_t>(*field));
-        break;
-    case DBCSQL_UINT8:
-        snprintf(text, sizeof(text), "%u", *field);
-        break;
-    case DBCSQL_INT16: {
-        int16_t value;
-        memcpy(&value, field, 2);
-        snprintf(text, sizeof(text), "%d", value);
-        break;
-    }
-    case DBCSQL_UINT16: {
-        uint16_t value;
-        memcpy(&value, field, 2);
-        snprintf(text, sizeof(text), "%u", value);
-        break;
-    }
-    case DBCSQL_STRING: {
-        uint32_t offset;
-        memcpy(&offset, field, 4);
-        const char* string = offset < stringSize ? strings + offset : "";
-        connection.AppendQuoted(out, string, strlen(string));
-        return;
-    }
-    }
-
-    out += text;
+template <typename T>
+static T Load(const uint8_t* field) {
+    T value;
+    memcpy(&value, field, sizeof(value));
+    return value;
 }
 
-static std::string InsertPrefix(const DbcSqlTable& table) {
-    std::string prefix = "INSERT INTO " + Identifier(table.name) + " (";
+// A file's strings, quoted once each: the same offset comes back in many rows (Spell's tooltips, empty names).
+class QuotedStrings {
+    public:
+    QuotedStrings(MySqlConnection& connection, const char* strings, uint32_t size)
+        : m_connection(connection), m_strings(strings), m_size(size) {
+    }
+
+    void Append(std::string& out, uint32_t offset) {
+        auto found = this->m_quoted.find(offset);
+
+        if (found == this->m_quoted.end()) {
+            std::string quoted;
+            const char* string = offset < this->m_size ? this->m_strings + offset : "";
+            this->m_connection.AppendQuoted(quoted, string, strlen(string));
+            found = this->m_quoted.emplace(offset, std::move(quoted)).first;
+        }
+
+        out += found->second;
+    }
+
+    private:
+    MySqlConnection& m_connection;
+    const char* m_strings;
+    uint32_t m_size;
+    std::unordered_map<uint32_t, std::string> m_quoted;
+};
+
+static void AppendValue(std::string& out, QuotedStrings& strings, const DbcSqlColumn& column, const uint8_t* field) {
+    char text[32];
+    std::to_chars_result result = { text, std::errc() };
+
+    switch (column.type) {
+    case DBCSQL_INT:
+        result = std::to_chars(text, text + sizeof(text), Load<int32_t>(field));
+        break;
+    case DBCSQL_UINT:
+        result = std::to_chars(text, text + sizeof(text), Load<uint32_t>(field));
+        break;
+    case DBCSQL_FLOAT:
+        // The shortest text that reads back as the same float.
+        result = std::to_chars(text, text + sizeof(text), Load<float>(field));
+        break;
+    case DBCSQL_INT8:
+        result = std::to_chars(text, text + sizeof(text), static_cast<int32_t>(static_cast<int8_t>(*field)));
+        break;
+    case DBCSQL_UINT8:
+        result = std::to_chars(text, text + sizeof(text), static_cast<uint32_t>(*field));
+        break;
+    case DBCSQL_INT16:
+        result = std::to_chars(text, text + sizeof(text), Load<int16_t>(field));
+        break;
+    case DBCSQL_UINT16:
+        result = std::to_chars(text, text + sizeof(text), Load<uint16_t>(field));
+        break;
+    case DBCSQL_STRING:
+        strings.Append(out, Load<uint32_t>(field));
+        return;
+    }
+
+    out.append(text, result.ptr);
+}
+
+static bool Fail(MySqlConnection& connection, const DbcSqlTable& table, std::string& error, bool rollback) {
+    error = std::string(table.name) + ": " + connection.GetError();
+
+    if (rollback) {
+        connection.Execute("ROLLBACK");
+    }
+
+    return false;
+}
+
+// The file's rows into 'target' in one transaction, after deleting the rows there when 'deleteFirst'.
+static bool InsertRows(MySqlConnection& connection, const DbcSqlTable& table, const char* target, const uint8_t* data,
+    bool deleteFirst, std::string& error) {
+    WdbcHeader header;
+    memcpy(&header, data, sizeof(header));
+    const uint8_t* records = data + WDBC_HEADER_SIZE;
+    QuotedStrings strings(connection, reinterpret_cast<const char*>(records + header.records * header.recordSize),
+        header.stringSize);
+
+    if (!connection.Execute("START TRANSACTION")) {
+        return Fail(connection, table, error, false);
+    }
+
+    if (deleteFirst && !connection.Execute("DELETE FROM " + Identifier(target))) {
+        return Fail(connection, table, error, true);
+    }
+
+    std::string prefix = "INSERT INTO " + Identifier(target) + " (";
 
     if (table.rowOrder) {
         prefix += Identifier(DBCSQL_ROW_ORDER) + ",";
@@ -266,17 +315,47 @@ static std::string InsertPrefix(const DbcSqlTable& table) {
         MySqlConnection::AppendIdentifier(prefix, table.columns[i].name);
     }
 
-    return prefix + ") VALUES ";
-}
+    prefix += ") VALUES ";
+    std::string statement;
+    statement.reserve(MAX_STATEMENT + 64 * 1024);
 
-static bool Fail(MySqlConnection& connection, const DbcSqlTable& table, std::string& error, bool rollback) {
-    error = std::string(table.name) + ": " + connection.GetError();
+    for (uint32_t row = 0; row < header.records; row++) {
+        statement += statement.empty() ? prefix : ",";
+        statement += '(';
 
-    if (rollback) {
-        connection.Execute("ROLLBACK");
+        if (table.rowOrder) {
+            char order[16];
+            statement.append(order, std::to_chars(order, order + sizeof(order), row + 1).ptr);
+            statement += ',';
+        }
+
+        const uint8_t* field = records + row * header.recordSize;
+
+        for (int32_t i = 0; i < table.numColumns; i++) {
+            if (i) {
+                statement += ',';
+            }
+
+            AppendValue(statement, strings, table.columns[i], field);
+            field += table.columns[i].size;
+        }
+
+        statement += ')';
+
+        if (statement.size() >= MAX_STATEMENT || row + 1 == header.records) {
+            if (!connection.Execute(statement)) {
+                return Fail(connection, table, error, true);
+            }
+
+            statement.clear();
+        }
     }
 
-    return false;
+    if (!connection.Execute("COMMIT")) {
+        return Fail(connection, table, error, true);
+    }
+
+    return true;
 }
 
 bool DbcSqlImport(MySqlConnection& connection, const DbcSqlTable& table, const uint8_t* data, size_t size, bool replace,
@@ -295,70 +374,47 @@ bool DbcSqlImport(MySqlConnection& connection, const DbcSqlTable& table, const u
 
     WdbcHeader header;
     memcpy(&header, data, sizeof(header));
-    const uint8_t* records = data + WDBC_HEADER_SIZE;
-    const char* strings = reinterpret_cast<const char*>(records + header.records * header.recordSize);
+    std::string any;
 
-    if (!connection.Execute("START TRANSACTION")) {
+    if (!connection.QueryValue("SELECT EXISTS(SELECT 1 FROM " + Identifier(table.name) + ")", any)) {
         return Fail(connection, table, error, false);
     }
 
-    // The count inside the transaction: nothing slips in between it and the delete.
-    std::string count;
-
-    if (!connection.QueryValue("SELECT COUNT(*) FROM " + Identifier(table.name) + " FOR UPDATE", count)) {
-        return Fail(connection, table, error, true);
+    if (any != "0" && !replace) {
+        error = std::string(table.name) + " already has rows";
+        return false;
     }
 
-    if (atoll(count.c_str()) > 0) {
-        if (!replace) {
-            connection.Execute("ROLLBACK");
-            error = std::string(table.name) + " already has " + count + " rows";
+    if (any == "0" || size < DBCSQL_COPY_ABOVE) {
+        // The rows go straight in, the old ones (if any) deleted in the same transaction.
+        if (!InsertRows(connection, table, table.name, data, any != "0", error)) {
+            return false;
+        }
+    } else {
+        // A big table's rows: the new ones fill a copy of the table, which takes its place in one RENAME. Deleting
+        // the old rows costs about as much as inserting them (Spell: seconds); the copy costs three statements that
+        // change tables (tens of milliseconds), and readers still see the old rows or the new ones, never none.
+        const std::string staging = std::string(table.name) + DBCSQL_STAGING_SUFFIX;
+        const std::string replaced = std::string(table.name) + DBCSQL_REPLACED_SUFFIX;
+
+        if (!connection.Execute("DROP TABLE IF EXISTS " + Identifier(staging.c_str()) + "," + Identifier(replaced.c_str()))
+            || !connection.Execute("CREATE TABLE " + Identifier(staging.c_str()) + " LIKE " + Identifier(table.name))) {
+            return Fail(connection, table, error, false);
+        }
+
+        if (!InsertRows(connection, table, staging.c_str(), data, false, error)
+            || !connection.Execute("RENAME TABLE " + Identifier(table.name) + " TO " + Identifier(replaced.c_str()) + ","
+                + Identifier(staging.c_str()) + " TO " + Identifier(table.name))) {
+            if (error.empty()) {
+                Fail(connection, table, error, false);
+            }
+
+            connection.Execute("DROP TABLE IF EXISTS " + Identifier(staging.c_str()));
             return false;
         }
 
-        if (!connection.Execute("DELETE FROM " + Identifier(table.name))) {
-            return Fail(connection, table, error, true);
-        }
-    }
-
-    const std::string prefix = InsertPrefix(table);
-    std::string statement;
-    statement.reserve(MAX_STATEMENT + 64 * 1024);
-
-    for (uint32_t row = 0; row < header.records; row++) {
-        statement += statement.empty() ? prefix : ",";
-        statement += '(';
-
-        if (table.rowOrder) {
-            char order[16];
-            snprintf(order, sizeof(order), "%u,", row + 1);
-            statement += order;
-        }
-
-        const uint8_t* field = records + row * header.recordSize;
-
-        for (int32_t i = 0; i < table.numColumns; i++) {
-            if (i) {
-                statement += ',';
-            }
-
-            AppendValue(statement, connection, table.columns[i], field, strings, header.stringSize);
-            field += table.columns[i].size;
-        }
-
-        statement += ')';
-
-        if (statement.size() >= MAX_STATEMENT || row + 1 == header.records) {
-            if (!connection.Execute(statement)) {
-                return Fail(connection, table, error, true);
-            }
-
-            statement.clear();
-        }
-    }
-
-    if (!connection.Execute("COMMIT")) {
-        return Fail(connection, table, error, true);
+        // The old rows; left behind if this fails, which only costs space (DbcSqlInspect counts it as another table).
+        connection.Execute("DROP TABLE " + Identifier(replaced.c_str()));
     }
 
     if (rows) {
@@ -485,6 +541,205 @@ bool DbcSqlExport(MySqlConnection& connection, const DbcSqlTable& table, std::ve
 
     if (rows) {
         *rows = count;
+    }
+
+    return true;
+}
+
+// ---- Many tables at once
+
+static void RunJob(DBCSQL_RUN mode, MySqlConnection& connection, DbcSqlJob& job) {
+    const DbcSqlTable& table = *job.table;
+
+    if (mode == DBCSQL_RUN_EXPORT) {
+        job.ok = DbcSqlExport(connection, table, job.data, &job.rows, job.error);
+        return;
+    }
+
+    // An outdated table goes first: the import's CREATE TABLE IF NOT EXISTS then makes it as the definition has it.
+    job.ok = (!job.recreate || DbcSqlDropTable(connection, table, job.error))
+        && DbcSqlImport(connection, table, job.data.data(), job.data.size(), job.replace || job.recreate, &job.rows,
+            job.error);
+    // The file is no longer needed.
+    std::vector<uint8_t>().swap(job.data);
+}
+
+// The tables' sizes in the database, for an export's order: name (lower case, as MySQL on Windows keeps it) to bytes.
+static std::unordered_map<std::string, uint64_t> TableSizes(MySqlConnection& connection, const std::string& database) {
+    std::unordered_map<std::string, uint64_t> sizes;
+    std::string sql = "SELECT LOWER(table_name), data_length FROM information_schema.tables WHERE table_schema=";
+    connection.AppendQuoted(sql, database.data(), database.size());
+    MySqlResult result;
+
+    if (connection.Query(sql, result)) {
+        while (result.Next()) {
+            const char* name = result.GetField(0);
+            const char* size = result.GetField(1);
+
+            if (name && size) {
+                sizes[name] = _strtoui64(size, nullptr, 10);
+            }
+        }
+    }
+
+    return sizes;
+}
+
+static std::string Lower(const char* text);
+
+// Fast import (DbcSqlRunOptions::fastImport): relaxes the server's log flushing on 'connection', which then holds the
+// lock until RestoreFlushing. False (with a note) when it is left as it is.
+static bool RelaxFlushing(MySqlConnection& connection, std::string& previous, DbcSqlListener* listener) {
+    const std::string lockName = std::string("'") + DBCSQL_FAST_IMPORT_LOCK + "'";
+    std::string locked;
+
+    if (!connection.QueryValue("SELECT GET_LOCK(" + lockName + ",0)", locked)) {
+        listener->OnNote("Fast import is off: " + connection.GetError());
+        return false;
+    }
+
+    if (locked != "1") {
+        listener->OnNote("Fast import: another import is running with it; the server's log flushing stays as that one "
+                         "set it.");
+        return false;
+    }
+
+    std::string reason;
+
+    if (!connection.QueryValue("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit", previous)) {
+        reason = "Fast import is off: " + connection.GetError();
+    } else if (previous != "1") {
+        reason = "Fast import: the server already syncs its log lazily (innodb_flush_log_at_trx_commit=" + previous + ").";
+    } else if (!connection.Execute("SET GLOBAL innodb_flush_log_at_trx_commit=2")) {
+        reason = "Fast import is off: the server's user cannot change innodb_flush_log_at_trx_commit (it needs "
+                 "SYSTEM_VARIABLES_ADMIN or SUPER): " + connection.GetError();
+    }
+
+    if (!reason.empty()) {
+        std::string released;
+        connection.QueryValue("SELECT RELEASE_LOCK(" + lockName + ")", released);
+        listener->OnNote(reason);
+        return false;
+    }
+
+    listener->OnNote("Fast import: the server syncs its log to disk once a second until the import ends "
+                     "(innodb_flush_log_at_trx_commit=2, then 1 again).");
+    return true;
+}
+
+static void RestoreFlushing(MySqlConnection& connection, const MySqlSettings& settings, const std::string& previous,
+    DbcSqlListener* listener) {
+    const std::string sql = "SET GLOBAL innodb_flush_log_at_trx_commit=" + previous;
+
+    // The connection may have dropped during a long import: then once more on a new one.
+    if (!connection.Execute(sql) && (!connection.Connect(settings) || !connection.Execute(sql))) {
+        listener->OnNote("Could not put the server's log flushing back (" + connection.GetError() + "): run \"" + sql
+            + "\" as its administrator, or restart the server.");
+        return;
+    }
+
+    std::string released;
+    connection.QueryValue(std::string("SELECT RELEASE_LOCK('") + DBCSQL_FAST_IMPORT_LOCK + "')", released);
+}
+
+bool DbcSqlRun(DBCSQL_RUN mode, const MySqlSettings& settings, std::vector<DbcSqlJob>& jobs,
+    const DbcSqlRunOptions& options, DbcSqlListener* listener, std::string& error) {
+    DbcSqlListener none;
+
+    if (!listener) {
+        listener = &none;
+    }
+
+    // A first connection: the server is there (or the reason it is not), an export's table sizes, and a fast import's
+    // setting, held until the end.
+    std::vector<uint64_t> sizes(jobs.size());
+    MySqlConnection control;
+
+    if (!control.Connect(settings)) {
+        error = control.GetError();
+        return false;
+    }
+
+    if (mode == DBCSQL_RUN_EXPORT) {
+        const std::unordered_map<std::string, uint64_t> found = TableSizes(control, settings.database);
+
+        for (size_t i = 0; i < jobs.size(); i++) {
+            auto size = found.find(Lower(jobs[i].table->name));
+            sizes[i] = size == found.end() ? 0 : size->second;
+        }
+    } else {
+        for (size_t i = 0; i < jobs.size(); i++) {
+            sizes[i] = jobs[i].data.size();
+        }
+    }
+
+    std::string previousFlushing;
+    const bool relaxed = mode == DBCSQL_RUN_IMPORT && options.fastImport && !jobs.empty()
+        && RelaxFlushing(control, previousFlushing, listener);
+
+    // The biggest first; otherwise in the caller's order.
+    std::vector<size_t> order(jobs.size());
+
+    for (size_t i = 0; i < order.size(); i++) {
+        order[i] = i;
+    }
+
+    std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) {
+        return sizes[a] > sizes[b];
+    });
+
+    std::atomic<size_t> next(0);
+    std::mutex errorLock;
+    std::string connectError;
+    auto work = [&]() {
+        MySqlConnection connection;
+
+        if (!connection.Connect(settings)) {
+            std::lock_guard<std::mutex> lock(errorLock);
+            connectError = connection.GetError();
+        } else {
+            while (!listener->IsCancelled()) {
+                const size_t index = next++;
+
+                if (index >= order.size()) {
+                    break;
+                }
+
+                DbcSqlJob& job = jobs[order[index]];
+                listener->OnStarting(order[index]);
+                RunJob(mode, connection, job);
+                listener->OnDone(order[index]);
+
+                if (mode == DBCSQL_RUN_EXPORT) {
+                    std::vector<uint8_t>().swap(job.data);
+                }
+            }
+
+            connection.Close();
+        }
+
+        MySqlThreadEnd();
+    };
+
+    const size_t count = std::min<size_t>(options.connections > 1 ? options.connections : 1, jobs.size());
+    std::vector<std::thread> threads;
+
+    for (size_t i = 0; i < count; i++) {
+        threads.emplace_back(work);
+    }
+
+    for (std::thread& thread : threads) {
+        thread.join();
+    }
+
+    if (relaxed) {
+        RestoreFlushing(control, settings, previousFlushing, listener);
+    }
+
+    // Every worker failing to connect leaves jobs untaken, not cancelled.
+    if (!listener->IsCancelled() && next < order.size()) {
+        error = connectError;
+        return false;
     }
 
     return true;

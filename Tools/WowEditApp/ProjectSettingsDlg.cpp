@@ -64,6 +64,7 @@ BEGIN_MESSAGE_MAP(CProjectSettingsDlg, CDialog)
     ON_BN_CLICKED(IDC_CLIENT_LIBRARY_BROWSE, &CProjectSettingsDlg::OnBrowseClientLibrary)
     ON_BN_CLICKED(IDC_DBC_IMPORT, &CProjectSettingsDlg::OnImportDbcs)
     ON_BN_CLICKED(IDC_DBC_EXPORT, &CProjectSettingsDlg::OnExportDbcs)
+    ON_BN_CLICKED(IDC_DBC_FAST_IMPORT, &CProjectSettingsDlg::OnFastImport)
 END_MESSAGE_MAP()
 
 // The settings are engine state: nothing to change before the session starts.
@@ -100,6 +101,7 @@ BOOL CProjectSettingsDlg::OnInitDialog() {
     char library[260];
     WowEditGetClientLibrary(library, sizeof(library));
     this->SetDlgItemText(IDC_CLIENT_LIBRARY, CString(library));
+    this->CheckDlgButton(IDC_DBC_FAST_IMPORT, WowEditGetFastImport() ? BST_CHECKED : BST_UNCHECKED);
     const WOWEDITDATASOURCE source = WowEditGetDataSource();
     this->CheckRadioButton(IDC_DATA_SOURCE_FILES, IDC_DATA_SOURCE_DATABASE,
         source == WOWEDITDATASOURCE_DATABASE ? IDC_DATA_SOURCE_DATABASE : source == WOWEDITDATASOURCE_FILES ? IDC_DATA_SOURCE_FILES : 0);
@@ -708,6 +710,7 @@ void CProjectSettingsDlg::OnImportDbcs() {
     }
 
     CDbcTransferDlg transfer(this, CDbcTransferDlg::MODE_IMPORT, settings, std::move(items), std::string());
+    transfer.SetFastImport(WowEditGetFastImport());
 
     for (const CString& note : notes) {
         transfer.AddNote(note);
@@ -721,6 +724,33 @@ void CProjectSettingsDlg::OnImportDbcs() {
     this->SetDlgItemText(IDC_DBC_TABLES_STATUS, status);
     // The database's state again (it may have said the database was empty).
     this->OnTestDatabase(IDC_DBC_TEST);
+}
+
+// Fast import changes the server's setting for everyone on it: on a shared server, worth a word first.
+void CProjectSettingsDlg::OnFastImport() {
+    const bool fast = this->IsDlgButtonChecked(IDC_DBC_FAST_IMPORT) == BST_CHECKED;
+
+    if (fast) {
+        const MySqlSettings settings = WowEditGetMySqlSettings(WOWEDITDATABASE_DBC);
+        const bool local = settings.host.empty() || !_stricmp(settings.host.c_str(), "localhost")
+            || settings.host == "127.0.0.1" || settings.host == "::1";
+        const int answer = this->MessageBox(
+            CString(local ? _T("") : _T("The DBC server is not this computer: other people may use it.\n\n"))
+                + _T("While an import runs, the server writes its log to disk once a second rather than at every ")
+                  _T("change (innodb_flush_log_at_trx_commit 2 instead of 1), for all of its databases. If the ")
+                  _T("machine running the server crashes meanwhile, up to a second of everyone's changes can be ")
+                  _T("lost. The setting is put back when the import ends, or when the server restarts.\n\n")
+                  _T("The server's user needs the SYSTEM_VARIABLES_ADMIN (or SUPER) right; without it the import ")
+                  _T("runs at the usual speed.\n\nUse fast import?"),
+            _T("Fast Import"), MB_YESNO | (local ? MB_ICONQUESTION : MB_ICONWARNING) | MB_DEFBUTTON2);
+
+        if (answer != IDYES) {
+            this->CheckDlgButton(IDC_DBC_FAST_IMPORT, BST_UNCHECKED);
+            return;
+        }
+    }
+
+    WowEditSetFastImport(fast);
 }
 
 void CProjectSettingsDlg::OnExportDbcs() {

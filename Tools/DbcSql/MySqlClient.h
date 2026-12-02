@@ -29,6 +29,10 @@ void MySqlSetClientLibrary(const char* path);
 bool MySqlLoadClient(std::string& error);
 // The path of the loaded client library; empty when none.
 const char* MySqlGetClientPath();
+// Frees the calling thread's client state (mysql_thread_end): a thread that connected calls it before it ends, once
+// its connections are closed. The library and MySqlLoadClient are thread-safe; a connection is used by one thread
+// at a time.
+void MySqlThreadEnd();
 
 class MySqlResult;
 

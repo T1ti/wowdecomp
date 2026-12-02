@@ -433,4 +433,14 @@ void WowEditSetClientLibrary(const char* path) {
     }
 }
 
+bool WowEditGetFastImport() {
+    return GetPrivateProfileIntA(DATABASES_SECTION, "FastImport", 0, s_settings.m_iniPath) != 0;
+}
+
+void WowEditSetFastImport(bool fast) {
+    if (s_settings.m_iniPath[0]) {
+        WritePrivateProfileStringA(DATABASES_SECTION, "FastImport", fast ? "1" : "0", s_settings.m_iniPath);
+    }
+}
+
 #endif

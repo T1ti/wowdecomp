@@ -65,15 +65,11 @@ class CDatabaseSetupDlg : public CDialog {
     RESULT m_result = RESULT_LATER;
 };
 
-// One table of an import or export.
-struct DbcTransferItem {
-    const DbcSqlTable* table;
-    std::vector<uint8_t> data; // import: the file
-    bool replace; // import: replace the rows already there
-    bool recreate; // import: drop the table first (made by an older definition)
-};
+// One table of an import or export: { table, file (import), replace, recreate }.
+typedef DbcSqlJob DbcTransferItem;
 
-class CDbcTransferDlg : public CDialog {
+// Imports or exports tables over several connections at once (DbcSqlRun), on worker threads.
+class CDbcTransferDlg : public CDialog, private DbcSqlListener {
     public:
     enum MODE {
         MODE_IMPORT,
@@ -86,13 +82,17 @@ class CDbcTransferDlg : public CDialog {
     ~CDbcTransferDlg() override;
 
     uint32_t GetDone() const {
-        return this->m_done;
+        return static_cast<uint32_t>(this->m_done);
     }
     uint32_t GetFailed() const {
-        return this->m_failed;
+        return static_cast<uint32_t>(this->m_failed);
     }
     bool WasCancelled() const {
         return this->m_cancelled;
+    }
+    // Import: relaxes the server's log flushing while it runs (DbcSqlRunOptions::fastImport).
+    void SetFastImport(bool fast) {
+        this->m_options.fastImport = fast;
     }
     // A line for the log before the work starts (tables skipped...).
     void AddNote(const CString& note) {
@@ -104,28 +104,39 @@ class CDbcTransferDlg : public CDialog {
     void OnCancel() override;
     void OnOK() override;
     afx_msg LRESULT OnProgress(WPARAM index, LPARAM line);
-    afx_msg LRESULT OnStarting(WPARAM index, LPARAM name);
+    afx_msg LRESULT OnTableStarting(WPARAM job, LPARAM);
     afx_msg LRESULT OnFinished(WPARAM, LPARAM);
     DECLARE_MESSAGE_MAP()
 
     private:
     static DWORD WINAPI Work(void* param);
     void Run();
-    void Post(uint32_t index, const std::string& line);
+    void Post(size_t job, const std::string& line);
     void AppendLog(const CString& line);
+    void ShowActive();
+
+    // DbcSqlListener, on the run's worker threads.
+    void OnStarting(size_t job) override;
+    void OnDone(size_t job) override;
+    bool IsCancelled() override;
+    void OnNote(const std::string& note) override;
 
     MODE m_mode;
     MySqlSettings m_settings;
     std::vector<DbcTransferItem> m_items;
     std::string m_folder;
+    DbcSqlRunOptions m_options;
     std::vector<CString> m_notes;
     HANDLE m_thread = nullptr;
     volatile LONG m_cancel = 0;
     bool m_running = false;
     bool m_cancelled = false;
-    uint32_t m_done = 0;
-    uint32_t m_failed = 0;
+    volatile LONG m_done = 0;
+    volatile LONG m_failed = 0;
     DWORD m_start = 0;
+    // The window's side: the tables in progress, and how many finished.
+    std::vector<size_t> m_active;
+    uint32_t m_finished = 0;
 };
 
 #endif

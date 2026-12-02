@@ -93,7 +93,8 @@
 #define IDC_DBC_IMPORT                  1138
 #define IDC_DBC_EXPORT                  1139
 #define IDC_DBC_TABLES_STATUS           1140
-#define IDC_DATABASE_LAST               1140
+#define IDC_DBC_FAST_IMPORT             1141
+#define IDC_DATABASE_LAST               1141
 // The first-start database prompt (DatabaseDlgs.h).
 #define IDD_DATABASE_SETUP              136
 #define IDC_SETUP_TEXT                  1150

@@ -1,5 +1,7 @@
 #include "StdAfx.h"
 #include "DatabaseDlgs.h"
+#include <algorithm>
+#include <cstdint>
 #include <cstdio>
 #include "resource.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
@@ -222,7 +224,7 @@ void CDatabaseSetupDlg::OnFiles() {
 BEGIN_MESSAGE_MAP(CDbcTransferDlg, CDialog)
     ON_MESSAGE(WM_TRANSFER_PROGRESS, &CDbcTransferDlg::OnProgress)
     ON_MESSAGE(WM_TRANSFER_FINISHED, &CDbcTransferDlg::OnFinished)
-    ON_MESSAGE(WM_TRANSFER_STARTING, &CDbcTransferDlg::OnStarting)
+    ON_MESSAGE(WM_TRANSFER_STARTING, &CDbcTransferDlg::OnTableStarting)
 END_MESSAGE_MAP()
 
 CDbcTransferDlg::CDbcTransferDlg(CWnd* parent, MODE mode, const MySqlSettings& settings, std::vector<DbcTransferItem>&& items,
@@ -269,91 +271,74 @@ DWORD WINAPI CDbcTransferDlg::Work(void* param) {
     return 0;
 }
 
-void CDbcTransferDlg::Post(uint32_t index, const std::string& line) {
+void CDbcTransferDlg::Post(size_t job, const std::string& line) {
     std::string* copy = new std::string(line);
 
-    if (!this->PostMessage(WM_TRANSFER_PROGRESS, index, reinterpret_cast<LPARAM>(copy))) {
+    if (!this->PostMessage(WM_TRANSFER_PROGRESS, job, reinterpret_cast<LPARAM>(copy))) {
         delete copy;
     }
 }
 
-// The worker: its own connection, a table at a time, Cancel between tables (a table's import is one transaction).
+// The worker: DbcSqlRun's connections, several tables at once; Cancel starts no more (a table's import is one
+// transaction, finished or rolled back).
 void CDbcTransferDlg::Run() {
-    MySqlConnection connection;
+    std::string error;
 
-    if (!connection.Connect(this->m_settings)) {
-        this->Post(0, "Could not connect: " + connection.GetError());
-        this->m_failed = static_cast<uint32_t>(this->m_items.size());
-        this->PostMessage(WM_TRANSFER_FINISHED);
-        return;
+    if (!DbcSqlRun(this->m_mode == MODE_IMPORT ? DBCSQL_RUN_IMPORT : DBCSQL_RUN_EXPORT, this->m_settings, this->m_items,
+            this->m_options, this, error)) {
+        this->Post(SIZE_MAX, "Could not connect: " + error);
+        InterlockedExchange(&this->m_failed, static_cast<LONG>(this->m_items.size()) - this->m_done);
     }
 
-    for (uint32_t i = 0; i < this->m_items.size(); i++) {
-        if (InterlockedCompareExchange(&this->m_cancel, 0, 0)) {
-            this->m_cancelled = true;
-            break;
-        }
+    this->m_cancelled = InterlockedCompareExchange(&this->m_cancel, 0, 0) != 0
+        && static_cast<size_t>(this->m_done + this->m_failed) < this->m_items.size();
+    this->PostMessage(WM_TRANSFER_FINISHED);
+}
 
-        DbcTransferItem& item = this->m_items[i];
-        const DbcSqlTable& table = *item.table;
-        this->PostMessage(WM_TRANSFER_STARTING, i, reinterpret_cast<LPARAM>(table.name));
-        std::string error;
-        uint32_t rows = 0;
-        char text[64];
+void CDbcTransferDlg::OnStarting(size_t job) {
+    this->PostMessage(WM_TRANSFER_STARTING, job);
+}
 
-        if (this->m_mode == MODE_IMPORT) {
-            // An outdated table goes first: CREATE TABLE IF NOT EXISTS then makes it as the definition has it.
-            if (item.recreate && !DbcSqlDropTable(connection, table, error)) {
-                this->Post(i + 1, "FAILED " + error);
-                this->m_failed++;
-                continue;
-            }
+void CDbcTransferDlg::OnNote(const std::string& note) {
+    this->Post(SIZE_MAX, note);
+}
 
-            if (DbcSqlImport(connection, table, item.data.data(), item.data.size(), item.replace || item.recreate, &rows, error)) {
-                snprintf(text, sizeof(text), ": %u rows", rows);
-                this->Post(i + 1, table.name + std::string(text));
-                this->m_done++;
-            } else {
-                this->Post(i + 1, "FAILED " + error);
-                this->m_failed++;
-            }
+bool CDbcTransferDlg::IsCancelled() {
+    return InterlockedCompareExchange(&this->m_cancel, 0, 0) != 0;
+}
 
-            // The file is no longer needed.
-            std::vector<uint8_t>().swap(item.data);
-            continue;
-        }
+void CDbcTransferDlg::OnDone(size_t job) {
+    DbcTransferItem& item = this->m_items[job];
+    const DbcSqlTable& table = *item.table;
 
-        std::vector<uint8_t> file;
-
-        if (!DbcSqlExport(connection, table, file, &rows, error)) {
-            this->Post(i + 1, "FAILED " + error);
-            this->m_failed++;
-            continue;
-        }
-
-        // Written beside, then moved over the old file: the client never reads half a file.
+    // An export's file: written beside, then moved over the old one, so the client never reads half a file.
+    if (item.ok && this->m_mode == MODE_EXPORT) {
         const std::string path = this->m_folder + table.name + ".dbc";
         const std::string temporary = path + ".tmp";
         FILE* out = fopen(temporary.c_str(), "wb");
-        const bool written = out && fwrite(file.data(), 1, file.size(), out) == file.size();
+        bool written = out && fwrite(item.data.data(), 1, item.data.size(), out) == item.data.size();
 
         if (out && fclose(out) != 0) {
-            out = nullptr;
+            written = false;
         }
 
         if (!written || !MoveFileExA(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
             DeleteFileA(temporary.c_str());
-            this->Post(i + 1, "FAILED " + std::string(table.name) + ": cannot write " + path);
-            this->m_failed++;
-            continue;
+            item.ok = false;
+            item.error = std::string(table.name) + ": cannot write " + path;
         }
-
-        snprintf(text, sizeof(text), ": %u rows", rows);
-        this->Post(i + 1, table.name + std::string(text));
-        this->m_done++;
     }
 
-    this->PostMessage(WM_TRANSFER_FINISHED);
+    if (!item.ok) {
+        InterlockedIncrement(&this->m_failed);
+        this->Post(job, "FAILED " + item.error);
+        return;
+    }
+
+    InterlockedIncrement(&this->m_done);
+    char text[64];
+    snprintf(text, sizeof(text), ": %u rows", item.rows);
+    this->Post(job, table.name + std::string(text));
 }
 
 void CDbcTransferDlg::AppendLog(const CString& line) {
@@ -363,25 +348,46 @@ void CDbcTransferDlg::AppendLog(const CString& line) {
     log->ReplaceSel(line + _T("\r\n"));
 }
 
-LRESULT CDbcTransferDlg::OnProgress(WPARAM index, LPARAM line) {
+// "Importing Spell, Item (12 of 241 done)...": the tables in progress, for the big ones (Spell takes seconds).
+void CDbcTransferDlg::ShowActive() {
+    if (this->m_cancel || !this->m_running) {
+        return;
+    }
+
+    CString names;
+
+    for (size_t i = 0; i < this->m_active.size(); i++) {
+        if (i) {
+            names += _T(", ");
+        }
+
+        names += CString(this->m_items[this->m_active[i]].table->name);
+    }
+
+    CString status;
+    status.Format(_T("%s %s (%u of %u done)..."), this->m_mode == MODE_IMPORT ? _T("Importing") : _T("Exporting"),
+        names.GetString(), this->m_finished, static_cast<unsigned>(this->m_items.size()));
+    this->SetDlgItemText(IDC_TRANSFER_TEXT, status);
+}
+
+LRESULT CDbcTransferDlg::OnProgress(WPARAM job, LPARAM line) {
     std::string* text = reinterpret_cast<std::string*>(line);
     this->AppendLog(Utf8ToCString(*text));
     delete text;
 
-    static_cast<CProgressCtrl*>(this->GetDlgItem(IDC_TRANSFER_PROGRESS))->SetPos(static_cast<int>(index));
+    if (job != SIZE_MAX) {
+        this->m_active.erase(std::remove(this->m_active.begin(), this->m_active.end(), job), this->m_active.end());
+        this->m_finished++;
+        static_cast<CProgressCtrl*>(this->GetDlgItem(IDC_TRANSFER_PROGRESS))->SetPos(static_cast<int>(this->m_finished));
+        this->ShowActive();
+    }
+
     return 0;
 }
 
-// A table starts: its name, for the big ones (Spell takes seconds).
-LRESULT CDbcTransferDlg::OnStarting(WPARAM index, LPARAM name) {
-    if (!this->m_cancel) {
-        CString status;
-        status.Format(_T("%s %s (%u of %u)..."), this->m_mode == MODE_IMPORT ? _T("Importing") : _T("Exporting"),
-            CString(reinterpret_cast<const char*>(name)).GetString(), static_cast<unsigned>(index + 1),
-            static_cast<unsigned>(this->m_items.size()));
-        this->SetDlgItemText(IDC_TRANSFER_TEXT, status);
-    }
-
+LRESULT CDbcTransferDlg::OnTableStarting(WPARAM job, LPARAM) {
+    this->m_active.push_back(job);
+    this->ShowActive();
     return 0;
 }
 
@@ -389,7 +395,7 @@ LRESULT CDbcTransferDlg::OnFinished(WPARAM, LPARAM) {
     this->m_running = false;
     CString summary;
     summary.Format(_T("%s: %u tables, %u failed%s, %.1f s."), this->m_mode == MODE_IMPORT ? _T("Import") : _T("Export"),
-        this->m_done, this->m_failed, this->m_cancelled ? _T(", cancelled") : _T(""), (GetTickCount() - this->m_start) / 1000.0);
+        this->GetDone(), this->GetFailed(), this->m_cancelled ? _T(", cancelled") : _T(""), (GetTickCount() - this->m_start) / 1000.0);
     this->SetDlgItemText(IDC_TRANSFER_TEXT, summary);
     this->AppendLog(summary);
     this->SetDlgItemText(IDCANCEL, _T("Close"));
@@ -397,11 +403,11 @@ LRESULT CDbcTransferDlg::OnFinished(WPARAM, LPARAM) {
     return 0;
 }
 
-// Cancel stops after the table in progress; once done, the button closes.
+// Cancel stops after the tables in progress; once done, the button closes.
 void CDbcTransferDlg::OnCancel() {
     if (this->m_running) {
         InterlockedExchange(&this->m_cancel, 1);
-        this->SetDlgItemText(IDC_TRANSFER_TEXT, _T("Cancelling after the current table..."));
+        this->SetDlgItemText(IDC_TRANSFER_TEXT, _T("Cancelling after the tables in progress..."));
         this->GetDlgItem(IDCANCEL)->EnableWindow(FALSE);
         return;
     }
