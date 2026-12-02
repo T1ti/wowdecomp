@@ -333,5 +333,9 @@
       "type": "locflags",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "typeID"
+  ],
+  "rowOrder": false
 }

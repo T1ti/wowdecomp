@@ -55,5 +55,9 @@
       "type": "int",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "skillID"
+  ],
+  "rowOrder": false
 }

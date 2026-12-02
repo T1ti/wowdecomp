@@ -145,5 +145,11 @@
       "type": "int",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "tabID",
+    "tierID",
+    "columnIndex"
+  ],
+  "rowOrder": false
 }

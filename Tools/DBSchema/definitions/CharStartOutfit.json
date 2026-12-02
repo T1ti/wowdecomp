@@ -468,5 +468,11 @@
       "type": "int",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "raceID",
+    "classID",
+    "sexID"
+  ],
+  "rowOrder": false
 }

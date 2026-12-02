@@ -191,5 +191,11 @@
       "type": "locflags",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "WMOID",
+    "NameSetID",
+    "WMOGroupID"
+  ],
+  "rowOrder": false
 }

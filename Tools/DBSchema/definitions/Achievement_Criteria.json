@@ -209,5 +209,9 @@
       "type": "int",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "uiOrder"
+  ],
+  "rowOrder": false
 }

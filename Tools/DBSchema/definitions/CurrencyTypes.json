@@ -30,5 +30,9 @@
       "type": "int",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "categoryID"
+  ],
+  "rowOrder": false
 }

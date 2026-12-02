@@ -142,5 +142,7 @@
       "type": "int",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": "id",
+  "rowOrder": false
 }

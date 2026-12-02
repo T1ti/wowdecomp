@@ -363,5 +363,10 @@
       "type": "int",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "continentID",
+    "name_lang_enUS"
+  ],
+  "rowOrder": false
 }

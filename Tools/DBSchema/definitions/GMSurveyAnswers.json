@@ -142,5 +142,10 @@
       "type": "locflags",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "gmsurveyQuestionID",
+    "sortIndex"
+  ],
+  "rowOrder": false
 }

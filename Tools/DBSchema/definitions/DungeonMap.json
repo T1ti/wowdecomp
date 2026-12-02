@@ -54,5 +54,10 @@
       "type": "int",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "mapID",
+    "floorIndex"
+  ],
+  "rowOrder": false
 }

@@ -137,5 +137,9 @@
       "type": "locflags",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "flags"
+  ],
+  "rowOrder": false
 }

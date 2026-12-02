@@ -43,5 +43,7 @@
       "size": 4,
       "enum": "TERRAIN_TYPE_FLAGS"
     }
-  ]
+  ],
+  "orderBy": "file",
+  "rowOrder": true
 }

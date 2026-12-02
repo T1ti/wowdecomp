@@ -90,5 +90,10 @@
       "type": "int",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "skillLine",
+    "minSkillLineRank"
+  ],
+  "rowOrder": false
 }

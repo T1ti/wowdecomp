@@ -20,6 +20,8 @@ case, as MySQL compares them.
 Outputs (default: next to this script):
   definitions/<Table>.json   one definition per table: columns in file order, types, arrays, enum hints
   dbc_schema.sql             CREATE TABLE statements for every table
+  ../DbcSql/DbcSqlTables.generated.cpp
+                             the same, compiled into the importer/exporter (Tools/DbcSql)
 
 Usage:
   python Tools/DBSchema/generate_dbc_schema.py [--dbc-dir <DBFilesClient>] [--out <dir>] [--check]
@@ -52,7 +54,7 @@ SQL_TYPES = {
     "int": "INT NOT NULL DEFAULT 0", "uint": "INT UNSIGNED NOT NULL DEFAULT 0",
     "int8": "TINYINT NOT NULL DEFAULT 0", "uint8": "TINYINT UNSIGNED NOT NULL DEFAULT 0",
     "int16": "SMALLINT NOT NULL DEFAULT 0", "uint16": "SMALLINT UNSIGNED NOT NULL DEFAULT 0",
-    "float": "FLOAT NOT NULL DEFAULT 0", "string": "TEXT NOT NULL", "locflags": "INT UNSIGNED NOT NULL DEFAULT 0",
+    "float": "FLOAT NOT NULL DEFAULT 0", "string": "TEXT NOT NULL DEFAULT ('')", "locflags": "INT UNSIGNED NOT NULL DEFAULT 0",
 }
 # Structs whose fields Read() reads one by one (this->m_x.field).
 STRUCT_FIELDS = {"CRange": {"l": "float", "h": "float"}}
@@ -360,6 +362,72 @@ def check_strings(table, wdbc):
 
 
 CHECKED_FILES = []  # the tables checked against a WDBC file
+UNORDERED = []  # (table, rows): files whose order no rule explains, for --discover-order
+
+ROW_FORMATS = {"int": "i", "uint": "I", "float": "f", "string": "I", "locflags": "I", "int8": "b", "uint8": "B",
+               "int16": "h", "uint16": "H"}
+
+
+def decode_rows(table, wdbc):
+    """The file's rows as tuples, strings as bytes (the export's ORDER BY compares them as bytes too)."""
+    fmt = "<" + "".join(ROW_FORMATS[c["type"]] for c in table["columns"])
+    strings = wdbc["strings"]
+    is_string = [c["type"] == "string" for c in table["columns"]]
+    rows = []
+    for row in range(wdbc["records"]):
+        values = list(struct.unpack_from(fmt, wdbc["data"], 20 + row * wdbc["recordSize"]))
+        for i, s in enumerate(is_string):
+            if s:
+                values[i] = strings[values[i]:strings.index(b"\0", values[i])]
+        rows.append(values)
+    return rows
+
+
+def nondecreasing(seq):
+    return all(a <= b for a, b in zip(seq, seq[1:]))
+
+
+def check_order(table, rows):
+    """The table's order rule must give the file's row order."""
+    if table["idColumn"] is None or table["orderBy"] == "file":
+        return None
+    names = [c["name"] for c in table["columns"]]
+    key = [names.index(n) for n in (table["orderBy"] if isinstance(table["orderBy"], list) else [])]
+    key.append(names.index(table["idColumn"]))
+    for i in range(1, len(rows)):
+        if tuple(rows[i - 1][k] for k in key) > tuple(rows[i][k] for k in key):
+            if table["orderBy"] == "id":
+                UNORDERED.append((table, rows))
+                return ("rows are not in ID order (row %d): add a rule to row_order.json (--discover-order suggests one)"
+                        % i)
+            return "row %d breaks the order rule %s" % (i, " > ".join(table["orderBy"]))
+    return None
+
+
+def discover_order(table, rows, max_columns=6):
+    """Column lists that, then the ID, reproduce the file's order: the shortest first."""
+    names = [c["name"] for c in table["columns"]]
+    idc = names.index(table["idColumn"])
+    # Not the ID, not the other locales' strings, not the locale flags, not constant columns.
+    candidates = [i for i, c in enumerate(table["columns"]) if i != idc and c["type"] != "locflags"
+                  and not ("locale" in c and c["locale"] != "enUS") and len({r[i] for r in rows}) > 1]
+    found = []
+
+    def search(prefix):
+        if len(found) >= 3:
+            return
+        keys = [tuple(r[c] for c in prefix) for r in rows]
+        if prefix and nondecreasing([k + (r[idc],) for k, r in zip(keys, rows)]):
+            found.append([names[c] for c in prefix])
+            return
+        if len(prefix) == max_columns:
+            return
+        for c in candidates:
+            if c not in prefix and nondecreasing([tuple(r[x] for x in prefix + [c]) for r in rows]):
+                search(prefix + [c])
+
+    search([])
+    return sorted(found, key=len)
 
 
 def check(table, dbc_dir):
@@ -384,26 +452,115 @@ def check(table, dbc_dir):
                     bad = check_strings(table, wdbc)
                     if bad:
                         problems.append(bad)
+                if not problems:
+                    bad = check_order(table, decode_rows(table, wdbc))
+                    if bad:
+                        problems.append(bad)
     return problems
+
+
+def apply_order(table, rules):
+    """The table's row order (row_order.json): "id", a column list, or "file" (kept in _RowOrder). Tables without an ID
+    column always keep the file's order."""
+    rule = rules.get(table["table"], "id")
+    if table["idColumn"] is None:
+        rule = "file"
+    elif isinstance(rule, list):
+        names = [c["name"] for c in table["columns"]]
+        unknown = [n for n in rule if n not in names]
+        if unknown or not rule:
+            raise GenError("row_order.json: unknown columns %s" % ", ".join(unknown) if unknown else "row_order.json: empty rule")
+    elif rule not in ("id", "file"):
+        raise GenError("row_order.json: the rule must be a column list, \"id\" or \"file\"")
+    table["orderBy"] = rule
+    table["rowOrder"] = rule == "file"
 
 
 # ---- SQL
 
-def sql_for(table):
+# The client walks some tables in file order, so the export writes rows in the order Blizzard's did: by ID, or by the
+# table's rule (row_order.json). Where no rule gives the file's order, and in tables without an ID column (whose row
+# place is the identity), _RowOrder keeps it: NULL in a row added in the database, which goes after the others by ID.
+ROW_ORDER = "_RowOrder"
+
+
+def order_by_sql(table):
+    """The export's ORDER BY."""
+    if table["idColumn"] is None:
+        return "`%s`" % ROW_ORDER
+    if table["orderBy"] == "file":
+        return "`%s` IS NULL,`%s`,`%s`" % (ROW_ORDER, ROW_ORDER, table["idColumn"])
+    types = {c["name"]: c["type"] for c in table["columns"]}
+    parts = []
+    for name in (table["orderBy"] if isinstance(table["orderBy"], list) else []):
+        parts.append("`%s`%s" % (name, " COLLATE utf8mb4_bin" if types[name] == "string" else ""))
+    parts.append("`%s`" % table["idColumn"])
+    return ",".join(parts)
+
+
+def create_table_sql(table):
     lines = []
     if table["idColumn"] is None:
-        # No ID column on disk (NeedIDAssigned): the row's place in the file is its identity.
-        lines.append("  `_RowIndex` INT UNSIGNED NOT NULL COMMENT 'row order in the file (no ID column)'")
+        lines.append("  `%s` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)'"
+                     % ROW_ORDER)
+    elif table["rowOrder"]:
+        lines.append("  `%s` INT UNSIGNED NULL COMMENT 'row order in the file; NULL: after the others, by ID'" % ROW_ORDER)
     for c in table["columns"]:
         sql = SQL_TYPES[c["type"]]
-        notes = [n for n in (c.get("enum"), c.get("comment") if c.get("comment") != c.get("enum") else None) if n]
+        notes = [n for n in (c.get("enum"), c.get("comment")) if n]
         comment = " COMMENT '%s'" % "; ".join(notes).replace("\\", "\\\\").replace("'", "''")[:1024] if notes else ""
         lines.append("  `%s` %s%s" % (c["name"], sql, comment))
-    lines.append("  PRIMARY KEY (`%s`)" % (table["idColumn"] or "_RowIndex"))
-    return ("-- %s (%s, %s): %d columns, %d bytes a row\n"
-            "CREATE TABLE IF NOT EXISTS `%s` (\n%s\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;\n"
+    if table["idColumn"] is None:
+        lines.append("  PRIMARY KEY (`%s`)" % ROW_ORDER)
+    else:
+        lines.append("  PRIMARY KEY (`%s`)" % table["idColumn"])
+        if table["rowOrder"]:
+            lines.append("  KEY `%s` (`%s`)" % (ROW_ORDER, ROW_ORDER))
+    return ("CREATE TABLE IF NOT EXISTS `%s` (\n%s\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
+            % (table["table"], ",\n".join(lines)))
+
+
+def sql_for(table):
+    return ("-- %s (%s, %s): %d columns, %d bytes a row; exported ORDER BY %s\n%s;\n"
             % (table["table"], table["file"], table["record"], table["numColumns"], table["rowSize"],
-               table["table"], ",\n".join(lines)))
+               order_by_sql(table), create_table_sql(table)))
+
+
+# ---- C++ (Tools/DbcSql/DbcSqlTables.h)
+
+CPP_TYPES = {"int": "DBCSQL_INT", "uint": "DBCSQL_UINT", "float": "DBCSQL_FLOAT", "string": "DBCSQL_STRING",
+             "locflags": "DBCSQL_UINT", "int8": "DBCSQL_INT8", "uint8": "DBCSQL_UINT8", "int16": "DBCSQL_INT16",
+             "uint16": "DBCSQL_UINT16"}
+
+
+def c_string(text):
+    return '"%s"' % text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+
+
+def write_cpp(tables, path):
+    out = ["// Generated by Tools/DBSchema/generate_dbc_schema.py from WoW/Source/DB/Rec. Do not edit.",
+           "", '#include "Tools/DbcSql/DbcSqlTables.h"', ""]
+    for t in tables:
+        out.append("static const DbcSqlColumn s_%s_columns[] = {" % t["table"])
+        for c in t["columns"]:
+            out.append("    { %s, %s, %d }," % (c_string(c["name"]), CPP_TYPES[c["type"]], c["size"]))
+        out.append("};")
+        out.append("")
+    out.append("const DbcSqlTable g_dbcSqlTables[] = {")
+    for t in tables:
+        sql = create_table_sql(t).split("\n")
+        out.append("    { %s, %s, %d, s_%s_columns, %d, %d, %s, %s," % (
+            c_string(t["table"]), c_string(t["file"]),
+            [c["name"] for c in t["columns"]].index(t["idColumn"]) if t["idColumn"] else -1,
+            t["table"], t["numColumns"], t["rowSize"], "true" if t["rowOrder"] else "false",
+            c_string(order_by_sql(t))))
+        for i, line in enumerate(sql):
+            out.append("        %s%s" % (c_string(line + ("\n" if i + 1 < len(sql) else "")), " }," if i + 1 == len(sql) else ""))
+    out.append("};")
+    out.append("")
+    out.append("const int32_t NUM_DBCSQL_TABLES = %d;" % len(tables))
+    with open(path, "w", newline="\n") as f:
+        f.write("\n".join(out) + "\n")
 
 
 def main():
@@ -411,7 +568,14 @@ def main():
     parser.add_argument("--dbc-dir", help="a DBFilesClient folder of extracted WDBC files to check against")
     parser.add_argument("--out", default=os.path.dirname(os.path.abspath(__file__)), help="output folder")
     parser.add_argument("--check", action="store_true", help="report problems only, write nothing")
+    parser.add_argument("--cpp-out", default=os.path.join(REPO, "Tools", "DbcSql", "DbcSqlTables.generated.cpp"),
+                        help="the C++ table definitions for Tools/DbcSql")
+    parser.add_argument("--discover-order", action="store_true",
+                        help="with --dbc-dir: suggest row_order.json rules for files not in ID order")
     args = parser.parse_args()
+
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "row_order.json")) as f:
+        rules = {k: v for k, v in json.load(f).items() if not k.startswith("_")}
 
     texts = header_texts()
     constants = load_constants(texts)
@@ -424,6 +588,7 @@ def main():
     for rec in recs:
         try:
             table = build_table(rec, constants, enum_types)
+            apply_order(table, rules)
         except GenError as e:
             print("%s: %s" % (rec, e))
             failed += 1
@@ -435,9 +600,25 @@ def main():
             continue
         tables.append(table)
 
+    unknown = sorted(set(rules) - {t["table"] for t in tables} - {t["table"] for t, _ in UNORDERED})
+    if unknown:
+        print("row_order.json names tables that do not exist: %s" % ", ".join(unknown))
+        failed += 1
+
     print("%d tables generated, %d failed" % (len(tables), failed))
     if args.dbc_dir:
         print("%d checked against the WDBC files in %s" % (len(CHECKED_FILES), args.dbc_dir))
+        ordered = [t for t in tables if isinstance(t["orderBy"], list)]
+        kept = [t for t in tables if t["rowOrder"]]
+        print("row order: %d by ID, %d by a rule, %d kept from the file (%d without an ID column)"
+              % (len(tables) - len(ordered) - len(kept), len(ordered), len(kept),
+                 sum(1 for t in kept if t["idColumn"] is None)))
+    if args.discover_order:
+        for table, rows in UNORDERED:
+            found = discover_order(table, rows)
+            print('  "%s": %s' % (table["table"], json.dumps(found[0]) if found else '"file"   (no rule found)'))
+            for other in found[1:]:
+                print("      or %s" % json.dumps(other))
     if args.check:
         return 1 if failed else 0
 
@@ -451,9 +632,11 @@ def main():
     with open(os.path.join(args.out, "dbc_schema.sql"), "w", newline="\n") as f:
         f.write("-- Generated by Tools/DBSchema/generate_dbc_schema.py from WoW/Source/DB/Rec. Do not edit.\n"
                 "-- One table per DBC file, columns in file order. Localized strings: one column per locale slot,\n"
-                "-- then <Name>_flags. Tables without an ID column are keyed by _RowIndex, their order in the file.\n\n")
+                "-- then <Name>_flags. Rows are exported by ID, or by the table's rule in row_order.json; _RowOrder\n"
+                "-- keeps the file's order where no rule gives it (the key when there is no ID column).\n\n")
         for table in tables:
             f.write(sql_for(table) + "\n")
+    write_cpp(tables, args.cpp_out)
     return 1 if failed else 0
 
 

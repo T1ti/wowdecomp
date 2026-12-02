@@ -192,5 +192,7 @@
       "type": "int8",
       "size": 1
     }
-  ]
+  ],
+  "orderBy": "id",
+  "rowOrder": false
 }

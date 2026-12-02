@@ -374,5 +374,7 @@
       "size": 4,
       "comment": "with VEHICLE_SEAT_FLAG_B_CAMERA_HAS_ZOOM_MAX (name inferred)"
     }
-  ]
+  ],
+  "orderBy": "id",
+  "rowOrder": false
 }

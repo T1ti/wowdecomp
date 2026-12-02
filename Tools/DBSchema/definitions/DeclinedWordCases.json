@@ -30,5 +30,10 @@
       "type": "string",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "declinedWordID",
+    "caseIndex"
+  ],
+  "rowOrder": false
 }

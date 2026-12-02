@@ -148,5 +148,9 @@
       "type": "int",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "orderIndex"
+  ],
+  "rowOrder": false
 }

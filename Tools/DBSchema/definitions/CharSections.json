@@ -68,5 +68,13 @@
       "type": "int",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "raceID",
+    "sexID",
+    "baseSection",
+    "variationIndex",
+    "colorIndex"
+  ],
+  "rowOrder": false
 }

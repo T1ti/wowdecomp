@@ -36,5 +36,11 @@
       "type": "float",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "mapID",
+    "wmogroupID",
+    "minZ"
+  ],
+  "rowOrder": false
 }

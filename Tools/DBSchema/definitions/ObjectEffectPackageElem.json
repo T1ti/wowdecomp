@@ -32,5 +32,7 @@
       "enum": "ENUM",
       "comment": "ENUM OBJECT_EFFECT_STATE"
     }
-  ]
+  ],
+  "orderBy": "id",
+  "rowOrder": false
 }

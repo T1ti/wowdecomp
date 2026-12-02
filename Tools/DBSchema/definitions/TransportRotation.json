@@ -48,5 +48,9 @@
       "type": "float",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "gameObjectsID"
+  ],
+  "rowOrder": false
 }

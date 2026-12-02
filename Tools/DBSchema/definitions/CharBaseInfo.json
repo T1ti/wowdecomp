@@ -18,5 +18,7 @@
       "type": "int8",
       "size": 1
     }
-  ]
+  ],
+  "orderBy": "file",
+  "rowOrder": true
 }

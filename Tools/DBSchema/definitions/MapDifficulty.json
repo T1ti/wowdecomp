@@ -161,5 +161,9 @@
       "type": "string",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "mapID"
+  ],
+  "rowOrder": false
 }

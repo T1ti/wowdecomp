@@ -73,5 +73,10 @@
       "type": "int",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "PathID",
+    "NodeIndex"
+  ],
+  "rowOrder": false
 }

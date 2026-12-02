@@ -30,5 +30,10 @@
       "type": "int",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "raceID",
+    "sex"
+  ],
+  "rowOrder": false
 }

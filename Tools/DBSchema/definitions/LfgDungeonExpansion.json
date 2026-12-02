@@ -54,5 +54,10 @@
       "type": "int",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": [
+    "lfgID",
+    "expansionLevel"
+  ],
+  "rowOrder": false
 }

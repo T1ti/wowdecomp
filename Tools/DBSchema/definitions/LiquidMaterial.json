@@ -25,5 +25,7 @@
       "size": 4,
       "enum": "LIQUID_MATERIAL_FLAGS"
     }
-  ]
+  ],
+  "orderBy": "id",
+  "rowOrder": false
 }

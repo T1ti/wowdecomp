@@ -48,5 +48,7 @@
       "type": "float",
       "size": 4
     }
-  ]
+  ],
+  "orderBy": "id",
+  "rowOrder": false
 }
