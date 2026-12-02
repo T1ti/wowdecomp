@@ -19,6 +19,7 @@
 #include "Engine/Source/Services/SysMessage.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/crandom.h"
+#include "WoW/Common/ComponentCore/CharacterComponent.h"
 #include "WoW/Source/Client.h"
 #include "WoW/Source/DB/Rec/Startup_StringsRec.h"
 #include "WoW/Source/ConsoleDevice/ConsoleDevice.h"
@@ -71,6 +72,8 @@ static int32_t InitializeContext(const void* data, void* param) {
     // reads its strings from: the map's sounds and the editor's previews.
     FrameScript_Initialize(0);
     SI2::Init(0);
+    // The dressed models of humanoid NPCs (the Spawn Tool's: WowEditModels.h), as the client starts it (InitializeGame).
+    CCharacterComponent::Initialize();
     CWorldParam::Initialize();
     CWorld::Initialize();
     ShadowInit();
@@ -96,6 +99,7 @@ static int32_t DestroyContext(const void* data, void* param) {
     delete s_session;
     s_session = nullptr;
 
+    CCharacterComponent::Destroy();
     SI2::ShutDown(0);
     FrameScript_Destroy();
     WowSysMessageOutput::Shutdown();
