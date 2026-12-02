@@ -216,8 +216,14 @@ What works: the filter (names, region and folder names, or a GUID), Show Empty R
 spawns in the world), Check/Uncheck All, Expand/Collapse All, Snap Camera (also on select, or a middle click on an entry), Show Paths (the selected
 creatures' `waypoint_data` path, through `creature_addon.path_id`), and Edit Selection (one spawn's row in the row
 editor). The rest is disabled until it exists: tree edits (regions and folders need a table of their own), copy,
-delete, undo, the live server buttons, the world click actions (Move, Copy, Face: meant to act on the selection
-where a click lands on the ground, in place of clearing it), the radii and the other displays.
+delete, the live server buttons, the Copy and Face click actions, the radii and the other displays.
+
+**Move** (Left-click in world action): with spawns selected, a click on the ground (terrain, a WMO floor, a doodad)
+moves them there: the first selected spawn to the point, the others keeping their places around it, each set on the
+ground near its height. A click on a spawn still selects it; clear the selection from the tree or with the action
+None. The rows' `position_x`, `_y`, `_z` are written at once (not the facing, the area columns or a creature's
+waypoints). Each move is a step of the editor's undo stack: Edit > Undo, Ctrl+Z, or the Spawn Tool's Undo button
+while the next step is a spawn edit write the rows back, and Redo writes them again.
 
 ## Connections and threads
 

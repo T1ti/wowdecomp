@@ -88,6 +88,14 @@ const char* CWowEditSession::GetRedoName() {
     return this->m_members->undoer.GetRedoName();
 }
 
+void CWowEditSession::AddUndo(CWowEditUndoable* undoable) {
+    this->m_members->undoer.Add(undoable);
+}
+
+CWowEditUndoable* CWowEditSession::GetNextUndo() {
+    return this->m_members->undoer.GetNextUndo();
+}
+
 bool CWowEditSession::OpenMap(int32_t mapId, const C3Vector* position) {
     if (this->m_members->terrainEdits.HasUnsavedChanges() || this->m_members->terrainEdits.IsStroking()) {
         ConsolePrintf("WowEdit: save the current map's terrain edits before opening another map");

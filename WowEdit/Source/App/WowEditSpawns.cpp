@@ -534,6 +534,22 @@ void WowEditDrawSpawnPoints(const C3Vector& camera, int32_t mapId) {
 
 // ---- Places
 
+// A spawn moved with others keeps its height over theirs: its ground is looked for from this far over that height
+// (a step up), down to this far under it (a slope down).
+static const float GROUND_ABOVE = 5.0f;
+static const float GROUND_BELOW = 50.0f;
+
+bool WowEditGetGroundNear(float x, float y, float z, float* ground) {
+    WowEditLocation location;
+
+    if (!WowEditPickLocation(C3Vector(x, y, z + GROUND_ABOVE), C3Vector(x, y, z - GROUND_BELOW), location)) {
+        return false;
+    }
+
+    *ground = location.point.z;
+    return true;
+}
+
 // The area IDs of a tile's 256 chunks, read from its file once per map (row by row: chunk x + chunk y * 16).
 struct TileAreas {
     uint32_t area[MAP_CHUNKS_PER_AREA];

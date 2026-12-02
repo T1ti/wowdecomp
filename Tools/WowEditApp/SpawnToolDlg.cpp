@@ -13,6 +13,8 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Tools/DbObject/DbQuery.h"
 #include "WowEdit/Source/App/WowEditSelection.h"
+#include "WowEdit/Source/App/WowEditSession.h"
+#include "WowEdit/Source/App/WowEditUndo.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditSpawns.h"
 #include "WowEdit/Source/App/WowEditWorldView.h"
@@ -35,9 +37,9 @@ static const size_t MAX_PATHS = 64;
 
 // What the tool does not do yet.
 static const UINT s_pendingControls[] = {
-    IDC_SPAWN_COPY, IDC_SPAWN_DELETE, IDC_SPAWN_UNDO, IDC_SPAWN_ADD_REGION, IDC_SPAWN_ADD_FOLDER, IDC_SPAWN_ADD_GROUP,
+    IDC_SPAWN_COPY, IDC_SPAWN_DELETE, IDC_SPAWN_ADD_REGION, IDC_SPAWN_ADD_FOLDER, IDC_SPAWN_ADD_GROUP,
     IDC_SPAWN_ADD_POINT, IDC_SPAWN_LIVE_UPDATE, IDC_SPAWN_RESPAWN, IDC_SPAWN_ADD_LOCATION, IDC_SPAWN_ADD_SQUAD,
-    IDC_SPAWN_ACTION_MOVE, IDC_SPAWN_ACTION_COPY, IDC_SPAWN_ACTION_FACE, IDC_SPAWN_SHOW_AGGRO,
+    IDC_SPAWN_ACTION_COPY, IDC_SPAWN_ACTION_FACE, IDC_SPAWN_SHOW_AGGRO,
     IDC_SPAWN_SHOW_CALL_FOR_HELP, IDC_SPAWN_LOCK_UNSELECTED, IDC_SPAWN_SHOW_REGION_THRESHOLD,
     IDC_SPAWN_SHOW_EMPTY_MODELS, IDC_SPAWN_SHOW_AREA_TRIGGERS, IDC_SPAWN_SNAP_TO_WATER,
     IDC_SPAWN_DYNAMIC_TAGS, IDC_SPAWN_WIKI, IDC_SPAWN_HISTORY, IDC_SPAWN_VALIDATE,
@@ -56,6 +58,9 @@ BEGIN_MESSAGE_MAP(CSpawnToolDlg, CDialog)
     ON_BN_CLICKED(IDC_SPAWN_EDIT, &CSpawnToolDlg::OnEditSelection)
     ON_BN_CLICKED(IDC_SPAWN_SHOW_PATHS, &CSpawnToolDlg::OnShowPaths)
     ON_BN_CLICKED(IDC_SPAWN_SHOW_SPAWN_MODELS, &CSpawnToolDlg::OnShowModels)
+    ON_BN_CLICKED(IDC_SPAWN_ACTION_NONE, &CSpawnToolDlg::OnAction)
+    ON_BN_CLICKED(IDC_SPAWN_ACTION_MOVE, &CSpawnToolDlg::OnAction)
+    ON_BN_CLICKED(IDC_SPAWN_UNDO, &CSpawnToolDlg::OnUndo)
     ON_NOTIFY(TVN_ITEMEXPANDING, IDC_SPAWN_TREE, &CSpawnToolDlg::OnItemExpanding)
     ON_NOTIFY(NM_CLICK, IDC_SPAWN_TREE, &CSpawnToolDlg::OnTreeClick)
     ON_NOTIFY(TVN_KEYDOWN, IDC_SPAWN_TREE, &CSpawnToolDlg::OnTreeKeyDown)
@@ -104,6 +109,7 @@ BOOL CSpawnToolDlg::OnInitDialog() {
     }
 
     this->GetDlgItem(IDC_SPAWN_EDIT)->EnableWindow(FALSE);
+    this->GetDlgItem(IDC_SPAWN_UNDO)->EnableWindow(FALSE);
 
     CRect window;
     this->GetWindowRect(&window);
@@ -240,9 +246,12 @@ void CSpawnToolDlg::OnShowWindow(BOOL show, UINT status) {
     CDialog::OnShowWindow(show, status);
 
     if (!show) {
+        WowEditSetGroundClicks(false);
         WowEditClearSpawnPoints();
         return;
     }
+
+    this->UpdateGroundClicks();
 
     // Shown again: the settings may have changed since a map failed to load.
     this->m_triedMapId = -1;
@@ -277,6 +286,14 @@ void CSpawnToolDlg::Refresh() {
         this->FollowSelection();
         this->ShowSelection();
     }
+
+    float point[3];
+
+    while (WowEditTakeGroundClick(point)) {
+        this->MoveSelection(point);
+    }
+
+    this->UpdateUndoButton();
 }
 
 void CSpawnToolDlg::LoadMap(int32_t mapId) {
@@ -1012,6 +1029,188 @@ void CSpawnToolDlg::OnShowPaths() {
 
 void CSpawnToolDlg::OnShowModels() {
     WowEditSetSpawnModels(this->IsDlgButtonChecked(IDC_SPAWN_SHOW_SPAWN_MODELS) == BST_CHECKED);
+}
+
+// ---- The world click actions
+
+void CSpawnToolDlg::UpdateGroundClicks() {
+    WowEditSetGroundClicks(this->IsWindowVisible() && this->IsDlgButtonChecked(IDC_SPAWN_ACTION_MOVE) == BST_CHECKED);
+}
+
+void CSpawnToolDlg::OnAction() {
+    this->UpdateGroundClicks();
+}
+
+// A move of spawns, undone and redone by writing their rows back and again.
+class CSpawnMoveUndo : public CWowEditUndoable {
+    public:
+    CSpawnMoveUndo(CSpawnToolDlg& tool, std::vector<SpawnMove>&& moves) : m_tool(tool), m_moves(std::move(moves)) {
+    }
+
+    const char* GetName() override {
+        return this->m_moves.size() == 1 ? "Move Spawn" : "Move Spawns";
+    }
+
+    void Undo() override {
+        this->Write(true);
+    }
+
+    void Redo() override {
+        this->Write(false);
+    }
+
+    private:
+    void Write(bool back) {
+        std::string error;
+        this->m_tool.WriteMoves(this->m_moves, back, error);
+
+        if (!error.empty()) {
+            WowEditDbReport(&this->m_tool, back ? _T("Undoing the move") : _T("Redoing the move"), error);
+        }
+    }
+
+    CSpawnToolDlg& m_tool;
+    std::vector<SpawnMove> m_moves;
+};
+
+static CWowEditSession* Session() {
+    CWowEditDoc* document = theApp.GetDocument();
+    return document ? document->GetSession() : nullptr;
+}
+
+std::vector<SpawnMove> CSpawnToolDlg::WriteMoves(const std::vector<SpawnMove>& moves, bool back, std::string& error) {
+    std::vector<SpawnMove> written;
+    static const char* const columns[3] = { "position_x", "position_y", "position_z" };
+
+    WowEditDbRun(WOWEDITDATABASE_EMULATOR, DBACCESS_WRITE, error, [&](MySqlConnection& connection, std::string& failure) {
+        for (const SpawnMove& move : moves) {
+            const char* tableName = move.type == SPAWNTYPE_CREATURE ? "creature" : "gameobject";
+            const DbTable* table = WowEditDbGetTable(WOWEDITDATABASE_EMULATOR, tableName, failure);
+
+            if (!table) {
+                return false;
+            }
+
+            DbRecord record(*table);
+
+            if (!record.Load(connection, move.guid, failure)) {
+                if (failure.empty()) {
+                    failure = std::string(tableName) + " " + std::to_string(move.guid) + " is not in the database any more.";
+                }
+
+                return false;
+            }
+
+            const float* position = back ? move.from : move.to;
+
+            for (int i = 0; i < 3; i++) {
+                char value[32];
+                snprintf(value, sizeof(value), "%.9g", position[i]);
+                const int32_t column = table->FindColumn(columns[i]);
+
+                if (column < 0 || !record.SetValue(static_cast<size_t>(column), value, failure)) {
+                    return false;
+                }
+            }
+
+            if (!record.Update(connection, failure)) {
+                return false;
+            }
+
+            written.push_back(move);
+
+            // On the map read: moved in the tree and the world.
+            const int32_t index = this->m_spawns.Find(move.type, move.guid);
+
+            if (index >= 0) {
+                Spawn& spawn = this->m_spawns.spawns[index];
+                spawn.x = position[0];
+                spawn.y = position[1];
+                spawn.z = position[2];
+                WowEditMoveSpawnPoint(static_cast<uint32_t>(index), spawn.x, spawn.y, spawn.z, spawn.facing);
+            }
+        }
+
+        return true;
+    });
+
+    return written;
+}
+
+// The first selected spawn to the point; the others keep their places around it, each on the ground near its height
+// (or at its height where there is none).
+void CSpawnToolDlg::MoveSelection(const float* point) {
+    CWowEditSession* session = Session();
+
+    if (!session) {
+        return;
+    }
+
+    if (this->m_selected.empty()) {
+        this->ShowStatus(_T("Move: select the spawns to move, then click where they go."));
+        return;
+    }
+
+    const Spawn& anchor = this->m_spawns.spawns[this->m_selected.front()];
+    std::vector<SpawnMove> moves;
+
+    for (uint32_t index : this->m_selected) {
+        const Spawn& spawn = this->m_spawns.spawns[index];
+        SpawnMove move;
+        move.type = spawn.type;
+        move.guid = spawn.guid;
+        move.from[0] = spawn.x;
+        move.from[1] = spawn.y;
+        move.from[2] = spawn.z;
+        move.to[0] = point[0] + (spawn.x - anchor.x);
+        move.to[1] = point[1] + (spawn.y - anchor.y);
+        move.to[2] = point[2] + (spawn.z - anchor.z);
+
+        if (index != this->m_selected.front()) {
+            float ground;
+
+            if (WowEditGetGroundNear(move.to[0], move.to[1], move.to[2], &ground)) {
+                move.to[2] = ground;
+            }
+        }
+
+        moves.push_back(move);
+    }
+
+    std::string error;
+    std::vector<SpawnMove> written = this->WriteMoves(moves, false, error);
+    const size_t count = written.size();
+
+    // What was written undoes, a failure part way included.
+    if (count) {
+        session->AddUndo(new CSpawnMoveUndo(*this, std::move(written)));
+    }
+
+    if (!error.empty()) {
+        WowEditDbReport(this, _T("Moving the spawns"), error);
+        return;
+    }
+
+    CString status;
+    status.Format(count == 1 ? _T("Moved %zu spawn") : _T("Moved %zu spawns"), count);
+    this->ShowStatus(status);
+}
+
+void CSpawnToolDlg::UpdateUndoButton() {
+    CWowEditSession* session = Session();
+    const bool spawnEdit = session && dynamic_cast<CSpawnMoveUndo*>(session->GetNextUndo()) != nullptr;
+    CWnd* button = this->GetDlgItem(IDC_SPAWN_UNDO);
+
+    if ((button->IsWindowEnabled() != FALSE) != spawnEdit) {
+        button->EnableWindow(spawnEdit);
+    }
+}
+
+// The editor's Undo, as Edit > Undo runs it.
+void CSpawnToolDlg::OnUndo() {
+    if (CWnd* frame = AfxGetMainWnd()) {
+        frame->SendMessage(WM_COMMAND, ID_EDIT_UNDO);
+    }
 }
 
 // To the selection's first spawn (a region's or a folder's first, for those).

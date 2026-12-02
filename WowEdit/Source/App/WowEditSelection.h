@@ -14,7 +14,10 @@
 // doodad set, as the client's own hit test finds them. The spawns' is WowEditSpawns.h's.
 //
 // A click replaces the selection with what it hits, or clears it on terrain or nothing; a Shift+click adds what it hits
-// to the selection, or takes it out if it is in. Each selected object is drawn with its bounding box (the WMO's MOHD
+// to the selection, or takes it out if it is in. A tool that acts where the ground is clicked (the Spawn Tool's Move)
+// turns ground clicks on: then a plain click picks the tool's kinds only, and one that hits none of them keeps the
+// selection and leaves the point the world's hit test finds (the terrain, a WMO's floor, a doodad) for the tool to take
+// (WowEditTakeGroundClick); a click on the sky does nothing. Each selected object is drawn with its bounding box (the WMO's MOHD
 // box or the M2's bounds, in its placement) and its three local axes from its base (the bottom face's center), x red,
 // y green, z blue (up), each 5 yards longer than the box along it; box and axes are depth tested.
 //
@@ -79,6 +82,10 @@ bool WowEditGetCursorMode();
 // The kinds the active tool selects, on top of the cursor mode's.
 void WowEditSetToolSelectKinds(uint32_t kinds);
 uint32_t WowEditGetSelectKinds();
+// The active tool's ground clicks (see above); off drops those not taken.
+void WowEditSetGroundClicks(bool on);
+// The oldest ground click not taken yet, as x y z; false when there is none.
+bool WowEditTakeGroundClick(float* point);
 
 // additive: Shift+click, toggles the object in the selection.
 void WowEditQueueSelect(float x, float y, bool additive);

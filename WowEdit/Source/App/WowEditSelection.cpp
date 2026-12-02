@@ -39,6 +39,8 @@ struct PendingSelect {
 
 static TSGrowableArray<WowEditSelectEntry> s_selection;
 static TSGrowableArray<PendingSelect> s_pendingSelects;
+static TSGrowableArray<C3Vector> s_groundClicks;
+static bool s_groundClicksOn;
 static const WowEditSelectProvider* s_providers[MAX_PROVIDERS];
 static uint32_t s_providerCount;
 static bool s_builtInRegistered;
@@ -206,6 +208,32 @@ void WowEditSetToolSelectKinds(uint32_t kinds) {
     DropUnselectable();
 }
 
+void WowEditSetGroundClicks(bool on) {
+    s_groundClicksOn = on;
+
+    if (!on) {
+        s_groundClicks.SetCount(0);
+    }
+}
+
+bool WowEditTakeGroundClick(float* point) {
+    if (!s_groundClicks.Count()) {
+        return false;
+    }
+
+    const C3Vector& click = s_groundClicks[0];
+    point[0] = click.x;
+    point[1] = click.y;
+    point[2] = click.z;
+
+    for (uint32_t i = 1; i < s_groundClicks.Count(); i++) {
+        s_groundClicks[i - 1] = s_groundClicks[i];
+    }
+
+    s_groundClicks.SetCount(s_groundClicks.Count() - 1);
+    return true;
+}
+
 // ---- Clicks
 
 void WowEditQueueSelect(float x, float y, bool additive) {
@@ -283,8 +311,7 @@ static bool SameObject(const WowEditSelectEntry& a, const WowEditSelectEntry& b)
 
 // Each provider of a selectable kind is asked for a hit nearer than the nearest so far, starting from the terrain's:
 // the nearest wins, and nothing behind the terrain does.
-static bool Pick(const C3Vector& start, const C3Vector& end, int32_t mapId, WowEditSelectEntry& entry) {
-    const uint32_t kinds = WowEditGetSelectKinds();
+static bool Pick(const C3Vector& start, const C3Vector& end, int32_t mapId, uint32_t kinds, WowEditSelectEntry& entry) {
     float distance = WowEditPickTerrain(start, end);
     bool hit = false;
 
@@ -317,7 +344,27 @@ static void ApplySelect(const PendingSelect& pick, const C3Vector& cameraPositio
     }
 
     WowEditSelectEntry entry;
-    const bool hit = Pick(start, end, mapId, entry);
+
+    // A ground click: the tool's kinds select, anything else is ground.
+    if (s_groundClicksOn && !pick.additive) {
+        if (Pick(start, end, mapId, s_toolSelectKinds, entry)) {
+            s_selection.SetCount(0);
+            *s_selection.New() = entry;
+            s_serial++;
+            ConsolePrintf("WowEdit: selected %s (%s %u)", FileName(entry.name), KeyName(entry), entry.id);
+            return;
+        }
+
+        WowEditLocation location;
+
+        if (WowEditPickLocation(start, end, location)) {
+            *s_groundClicks.New() = location.point;
+        }
+
+        return;
+    }
+
+    const bool hit = Pick(start, end, mapId, WowEditGetSelectKinds(), entry);
 
     if (!pick.additive) {
         const bool had = s_selection.Count() != 0;

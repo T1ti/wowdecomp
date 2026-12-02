@@ -94,6 +94,10 @@ const char* CWowEditUndoer::GetRedoName() {
     return this->CanRedo() ? this->m_redo[this->m_redo.Count() - 1]->GetName() : nullptr;
 }
 
+CWowEditUndoable* CWowEditUndoer::GetNextUndo() {
+    return this->CanUndo() ? this->m_undo[this->m_undo.Count() - 1] : nullptr;
+}
+
 void CWowEditUndoer::Undo() {
     if (!this->CanUndo()) {
         return;

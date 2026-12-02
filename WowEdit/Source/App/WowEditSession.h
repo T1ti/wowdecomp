@@ -14,6 +14,7 @@
 #include <cstdint>
 
 class C3Vector;
+class CWowEditUndoable;
 
 class CWowEditSession {
     public:
@@ -31,6 +32,9 @@ class CWowEditSession {
     // For the Edit menu ("Undo Paint Area"); nullptr when there is nothing to undo or redo.
     const char* GetUndoName();
     const char* GetRedoName();
+    // A step of the application's own (the Spawn Tool's database edits), which the stack then owns.
+    void AddUndo(CWowEditUndoable* undoable);
+    CWowEditUndoable* GetNextUndo();
 
     // False when the map's data or its saved edits cannot be read, or the current map has unsaved edits.
     bool OpenMap(int32_t mapId, const C3Vector* position);

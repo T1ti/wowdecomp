@@ -56,6 +56,8 @@ class CWowEditUndoer {
     bool CanRedo();
     const char* GetUndoName(); // nullptr when there is nothing to undo
     const char* GetRedoName();
+    // The step Undo would undo; nullptr when there is none.
+    CWowEditUndoable* GetNextUndo();
     void Undo();
     void Redo();
     void Clear();

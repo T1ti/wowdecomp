@@ -37,12 +37,16 @@
 // clicked spawn's entry (its group's, for a whole group), without the camera snap; with spawns of several entries
 // selected, or of none the filter shows, no entry is.
 //
-// The world click actions (Move, Copy, Face) are to act on the selection where the click lands on the ground, in
-// place of clearing it; a click on a spawn still selects it. They are not there yet.
+// The world click actions act on the selection where a click lands on the ground, in place of clearing it; a click
+// on a spawn still selects it, and with spawns selected the selection is cleared from the tree (a region) or with the
+// action None. Move: the selection goes there, the first selected spawn to the point, the others keeping their places
+// around it, each on the ground near its height; their rows are written at once (position_x, _y, _z; the facing,
+// the area columns and a creature's waypoints stay as they are). Each move is a step of the editor's undo stack
+// (Edit > Undo, Ctrl+Z, or the tool's Undo button while the next step is a spawn edit), which writes the rows back.
 //
 // Not there yet (shown disabled, as the editor's other pending commands): the edits of the tree (regions, folders and
-// groups are made from the database, not kept: see SpawnTree.h), copying, deleting and undo, the live server
-// (Force Live Update, Respawn), the world click actions but None, the radii, area triggers and the rest.
+// groups are made from the database, not kept: see SpawnTree.h), copying and deleting, the live server (Force Live
+// Update, Respawn), the Copy and Face actions, the radii, area triggers and the rest.
 
 #include "StdAfx.h"
 #include <cstdint>
@@ -50,9 +54,21 @@
 #include <vector>
 #include "SpawnTree.h"
 
+// A spawn moved: from where to where.
+struct SpawnMove {
+    SPAWNTYPE type;
+    uint32_t guid;
+    float from[3];
+    float to[3];
+};
+
 class CSpawnToolDlg : public CDialog {
     public:
     CSpawnToolDlg();
+
+    // The spawns' rows written to where they were moved (or back, 'back'), and the spawns of the map moved with them.
+    // The moves written; with a failure, the reason in 'error'.
+    std::vector<SpawnMove> WriteMoves(const std::vector<SpawnMove>& moves, bool back, std::string& error);
 
     bool Create(CWnd* owner);
     // The first time it comes out: at the right of the owner's client area.
@@ -77,6 +93,8 @@ class CSpawnToolDlg : public CDialog {
     afx_msg void OnEditSelection();
     afx_msg void OnShowPaths();
     afx_msg void OnShowModels();
+    afx_msg void OnAction();
+    afx_msg void OnUndo();
     afx_msg void OnItemExpanding(NMHDR* header, LRESULT* result);
     afx_msg void OnTreeClick(NMHDR* header, LRESULT* result);
     afx_msg void OnTreeKeyDown(NMHDR* header, LRESULT* result);
@@ -129,6 +147,12 @@ class CSpawnToolDlg : public CDialog {
     HTREEITEM OpenTo(uint32_t spawn, bool group);
     // What the selection shows: its paths, the Edit button.
     void ShowSelection();
+    // The world click action's ground clicks (WowEditSetGroundClicks), on while the tool is out with Move chosen.
+    void UpdateGroundClicks();
+    // Move: the selection to a point on the ground.
+    void MoveSelection(const float* point);
+    // The Undo button: while the editor's next undo step is a spawn edit.
+    void UpdateUndoButton();
     void SnapCamera();
     // The region the camera is in, opened and selected (the camera stays).
     void SelectCameraRegion();
