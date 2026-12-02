@@ -68,11 +68,21 @@ bool DbcSqlCreateDatabase(MySqlConnection& connection, const std::string& name, 
 }
 
 bool DbcSqlCreateTable(MySqlConnection& connection, const DbcSqlTable& table, std::string& error) {
-    if (!connection.Execute(table.createSql)) {
-        error = std::string(table.name) + ": " + connection.GetError();
+    if (connection.Execute(table.createSql)) {
+        return true;
+    }
+
+    error = std::string(table.name) + ": " + connection.GetError();
+
+    // A server that refuses compressed tables (innodb_file_per_table off, a page size over 16 KB, MariaDB 10.6's
+    // innodb_read_only_compressed) gets the table uncompressed: twice the size, otherwise the same.
+    const char* options = strstr(table.createSql, " ROW_FORMAT=COMPRESSED");
+
+    if (!options || !connection.Execute(std::string(table.createSql, options))) {
         return false;
     }
 
+    error.clear();
     return true;
 }
 

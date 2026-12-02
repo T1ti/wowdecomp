@@ -4799,7 +4799,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `minimumCriteria` INT NOT NULL DEFAULT 0,\n"
         "  `sharesCriteria` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Achievement_Category", "DBFilesClient\\Achievement_Category.dbc", 0, s_Achievement_Category_columns, 20, 80, false, "`uiOrder`,`id`",
         "CREATE TABLE IF NOT EXISTS `Achievement_Category` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -4823,7 +4823,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  `uiOrder` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Achievement_Criteria", "DBFilesClient\\Achievement_Criteria.dbc", 0, s_Achievement_Criteria_columns, 31, 124, false, "`uiOrder`,`id`",
         "CREATE TABLE IF NOT EXISTS `Achievement_Criteria` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -4858,7 +4858,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `timerTime` INT NOT NULL DEFAULT 0,\n"
         "  `uiOrder` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "AnimationData", "DBFilesClient\\AnimationData.dbc", 0, s_AnimationData_columns, 8, 32, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `AnimationData` (\n"
         "  `id` INT NOT NULL DEFAULT 0 COMMENT 'Global ANIMATION_ID.',\n"
@@ -4870,7 +4870,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `behaviorID` INT NOT NULL DEFAULT 0 COMMENT 'Base ANIMATION_ID shared by behavior tiers.',\n"
         "  `behaviorTier` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "AreaGroup", "DBFilesClient\\AreaGroup.dbc", 0, s_AreaGroup_columns, 8, 32, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `AreaGroup` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -4882,7 +4882,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `areaID_5` INT NOT NULL DEFAULT 0,\n"
         "  `nextAreaID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "AreaPOI", "DBFilesClient\\AreaPOI.dbc", 0, s_AreaPOI_columns, 54, 216, false, "`continentID`,`name_lang_enUS` COLLATE utf8mb4_bin,`ID`",
         "CREATE TABLE IF NOT EXISTS `AreaPOI` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -4940,7 +4940,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `worldStateID` INT NOT NULL DEFAULT 0,\n"
         "  `worldMapLink` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "AreaTable", "DBFilesClient\\AreaTable.dbc", 0, s_AreaTable_columns, 36, 144, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `AreaTable` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -4980,7 +4980,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `ambientMultiplier` FLOAT NOT NULL DEFAULT 0,\n"
         "  `lightID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "AreaTrigger", "DBFilesClient\\AreaTrigger.dbc", 0, s_AreaTrigger_columns, 10, 40, false, "`ContinentID`,`ID`",
         "CREATE TABLE IF NOT EXISTS `AreaTrigger` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -4994,7 +4994,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `boxHeight` FLOAT NOT NULL DEFAULT 0,\n"
         "  `boxYaw` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "AttackAnimKits", "DBFilesClient\\AttackAnimKits.dbc", 0, s_AttackAnimKits_columns, 5, 20, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `AttackAnimKits` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5003,13 +5003,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `AnimFrequency` INT NOT NULL DEFAULT 0,\n"
         "  `WhichHand` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "AttackAnimTypes", "DBFilesClient\\AttackAnimTypes.dbc", 0, s_AttackAnimTypes_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `AttackAnimTypes` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `AnimName` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "AuctionHouse", "DBFilesClient\\AuctionHouse.dbc", 0, s_AuctionHouse_columns, 21, 84, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `AuctionHouse` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5034,13 +5034,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "BankBagSlotPrices", "DBFilesClient\\BankBagSlotPrices.dbc", 0, s_BankBagSlotPrices_columns, 2, 8, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `BankBagSlotPrices` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
         "  `Cost` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "BannedAddOns", "DBFilesClient\\BannedAddOns.dbc", 0, s_BannedAddOns_columns, 11, 44, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `BannedAddOns` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5055,7 +5055,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `lastModified` INT NOT NULL DEFAULT 0,\n"
         "  `flags` INT NOT NULL DEFAULT 0 COMMENT 'BANNED_ADDON_FLAGS',\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "BarberShopStyle", "DBFilesClient\\BarberShopStyle.dbc", 0, s_BarberShopStyle_columns, 40, 160, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `BarberShopStyle` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5099,7 +5099,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `sex` INT NOT NULL DEFAULT 0,\n"
         "  `data` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "BattlemasterList", "DBFilesClient\\BattlemasterList.dbc", 0, s_BattlemasterList_columns, 32, 128, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `BattlemasterList` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5135,7 +5135,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `minLevel` INT NOT NULL DEFAULT 0,\n"
         "  `maxLevel` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CameraShakes", "DBFilesClient\\CameraShakes.dbc", 0, s_CameraShakes_columns, 8, 32, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `CameraShakes` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5147,7 +5147,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `phase` FLOAT NOT NULL DEFAULT 0,\n"
         "  `coefficient` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Cfg_Categories", "DBFilesClient\\Cfg_Categories.dbc", 0, s_Cfg_Categories_columns, 21, 84, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `Cfg_Categories` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5172,7 +5172,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Cfg_Configs", "DBFilesClient\\Cfg_Configs.dbc", -1, s_Cfg_Configs_columns, 4, 16, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `Cfg_Configs` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
@@ -5181,14 +5181,14 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `playerKillingAllowed` INT NOT NULL DEFAULT 0,\n"
         "  `roleplaying` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CharBaseInfo", "DBFilesClient\\CharBaseInfo.dbc", -1, s_CharBaseInfo_columns, 2, 2, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `CharBaseInfo` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
         "  `raceID` TINYINT NOT NULL DEFAULT 0,\n"
         "  `classID` TINYINT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CharHairGeosets", "DBFilesClient\\CharHairGeosets.dbc", 0, s_CharHairGeosets_columns, 6, 24, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `CharHairGeosets` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5198,7 +5198,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `GeosetID` INT NOT NULL DEFAULT 0,\n"
         "  `Showscalp` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CharSections", "DBFilesClient\\CharSections.dbc", 0, s_CharSections_columns, 10, 40, false, "`raceID`,`sexID`,`baseSection`,`variationIndex`,`colorIndex`,`id`",
         "CREATE TABLE IF NOT EXISTS `CharSections` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5212,7 +5212,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `variationIndex` INT NOT NULL DEFAULT 0,\n"
         "  `colorIndex` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CharStartOutfit", "DBFilesClient\\CharStartOutfit.dbc", 0, s_CharStartOutfit_columns, 77, 296, false, "`raceID`,`classID`,`sexID`,`ID`",
         "CREATE TABLE IF NOT EXISTS `CharStartOutfit` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5293,7 +5293,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `InventoryType_22` INT NOT NULL DEFAULT 0,\n"
         "  `InventoryType_23` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CharTitles", "DBFilesClient\\CharTitles.dbc", 0, s_CharTitles_columns, 37, 148, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `CharTitles` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5334,7 +5334,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name1_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  `maskID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CharacterFacialHairStyles", "DBFilesClient\\CharacterFacialHairStyles.dbc", -1, s_CharacterFacialHairStyles_columns, 8, 32, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `CharacterFacialHairStyles` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
@@ -5347,7 +5347,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `geoset_3` INT NOT NULL DEFAULT 0,\n"
         "  `geoset_4` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ChatChannels", "DBFilesClient\\ChatChannels.dbc", 0, s_ChatChannels_columns, 37, 148, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ChatChannels` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5388,14 +5388,14 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `shortcut_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `shortcut_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ChatProfanity", "DBFilesClient\\ChatProfanity.dbc", 0, s_ChatProfanity_columns, 3, 12, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ChatProfanity` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `text` TEXT NOT NULL DEFAULT (''),\n"
         "  `language` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ChrClasses", "DBFilesClient\\ChrClasses.dbc", 0, s_ChrClasses_columns, 60, 240, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `ChrClasses` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5459,7 +5459,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `cinematicSequenceID` INT NOT NULL DEFAULT 0,\n"
         "  `requiredExpansion` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ChrRaces", "DBFilesClient\\ChrRaces.dbc", 0, s_ChrRaces_columns, 69, 276, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `ChrRaces` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5532,7 +5532,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `hairCustomization` TEXT NOT NULL DEFAULT (''),\n"
         "  `requiredExpansion` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CinematicCamera", "DBFilesClient\\CinematicCamera.dbc", 0, s_CinematicCamera_columns, 7, 28, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `CinematicCamera` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5543,7 +5543,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `origin_2` FLOAT NOT NULL DEFAULT 0,\n"
         "  `originFacing` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CinematicSequences", "DBFilesClient\\CinematicSequences.dbc", 0, s_CinematicSequences_columns, 10, 40, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `CinematicSequences` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5557,7 +5557,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `camera_6` INT NOT NULL DEFAULT 0,\n"
         "  `camera_7` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CreatureDisplayInfoExtra", "DBFilesClient\\CreatureDisplayInfoExtra.dbc", 0, s_CreatureDisplayInfoExtra_columns, 21, 84, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `CreatureDisplayInfoExtra` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5582,7 +5582,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `flags` INT NOT NULL DEFAULT 0,\n"
         "  `BakeName` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CreatureDisplayInfo", "DBFilesClient\\CreatureDisplayInfo.dbc", 0, s_CreatureDisplayInfo_columns, 16, 64, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `CreatureDisplayInfo` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5602,7 +5602,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `creatureGeosetData` INT NOT NULL DEFAULT 0,\n"
         "  `objectEffectPackageID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CreatureFamily", "DBFilesClient\\CreatureFamily.dbc", 0, s_CreatureFamily_columns, 28, 112, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `CreatureFamily` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5634,7 +5634,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  `iconFile` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CreatureModelData", "DBFilesClient\\CreatureModelData.dbc", 0, s_CreatureModelData_columns, 28, 112, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `CreatureModelData` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5666,13 +5666,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `missileCollisionPush` FLOAT NOT NULL DEFAULT 0,\n"
         "  `missileCollisionRaise` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CreatureMovementInfo", "DBFilesClient\\CreatureMovementInfo.dbc", 0, s_CreatureMovementInfo_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `CreatureMovementInfo` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `smoothFacingChaseRate` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CreatureSoundData", "DBFilesClient\\CreatureSoundData.dbc", 0, s_CreatureSoundData_columns, 38, 152, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `CreatureSoundData` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5714,7 +5714,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `submergedSoundID` INT NOT NULL DEFAULT 0,\n"
         "  `creatureSoundDataIdpet` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CreatureSpellData", "DBFilesClient\\CreatureSpellData.dbc", 0, s_CreatureSpellData_columns, 9, 36, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `CreatureSpellData` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5727,7 +5727,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `availability_2` INT NOT NULL DEFAULT 0,\n"
         "  `availability_3` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CreatureType", "DBFilesClient\\CreatureType.dbc", 0, s_CreatureType_columns, 19, 76, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `CreatureType` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5750,7 +5750,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  `flags` INT NOT NULL DEFAULT 0 COMMENT 'CREATURE_TYPE_REC_FLAGS',\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CurrencyCategory", "DBFilesClient\\CurrencyCategory.dbc", 0, s_CurrencyCategory_columns, 19, 76, false, "`flags`,`id`",
         "CREATE TABLE IF NOT EXISTS `CurrencyCategory` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5773,7 +5773,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "CurrencyTypes", "DBFilesClient\\CurrencyTypes.dbc", 0, s_CurrencyTypes_columns, 4, 16, false, "`categoryID`,`id`",
         "CREATE TABLE IF NOT EXISTS `CurrencyTypes` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5781,7 +5781,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `categoryID` INT NOT NULL DEFAULT 0,\n"
         "  `bitIndex` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "DanceMoves", "DBFilesClient\\DanceMoves.dbc", 0, s_DanceMoves_columns, 24, 96, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `DanceMoves` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5809,7 +5809,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  `lockID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "DeathThudLookups", "DBFilesClient\\DeathThudLookups.dbc", 0, s_DeathThudLookups_columns, 5, 20, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `DeathThudLookups` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5818,7 +5818,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `SoundEntryID` INT NOT NULL DEFAULT 0,\n"
         "  `SoundEntryIDWater` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "DeclinedWordCases", "DBFilesClient\\DeclinedWordCases.dbc", 0, s_DeclinedWordCases_columns, 4, 16, false, "`declinedWordID`,`caseIndex`,`id`",
         "CREATE TABLE IF NOT EXISTS `DeclinedWordCases` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5826,13 +5826,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `caseIndex` INT NOT NULL DEFAULT 0,\n"
         "  `declinedWord` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "DeclinedWord", "DBFilesClient\\DeclinedWord.dbc", 0, s_DeclinedWord_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `DeclinedWord` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `word` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "DestructibleModelData", "DBFilesClient\\DestructibleModelData.dbc", 0, s_DestructibleModelData_columns, 19, 76, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `DestructibleModelData` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5855,7 +5855,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `healEffect` INT NOT NULL DEFAULT 0,\n"
         "  `healEffectSpeed` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "DungeonEncounter", "DBFilesClient\\DungeonEncounter.dbc", 0, s_DungeonEncounter_columns, 23, 92, false, "`mapID`,`orderIndex`,`id`",
         "CREATE TABLE IF NOT EXISTS `DungeonEncounter` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5882,7 +5882,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  `spellIconID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "DungeonMapChunk", "DBFilesClient\\DungeonMapChunk.dbc", 0, s_DungeonMapChunk_columns, 5, 20, false, "`mapID`,`wmogroupID`,`minZ`,`id`",
         "CREATE TABLE IF NOT EXISTS `DungeonMapChunk` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5891,7 +5891,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `dungeonMapID` INT NOT NULL DEFAULT 0,\n"
         "  `minZ` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "DungeonMap", "DBFilesClient\\DungeonMap.dbc", 0, s_DungeonMap_columns, 8, 32, false, "`mapID`,`floorIndex`,`id`",
         "CREATE TABLE IF NOT EXISTS `DungeonMap` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5903,7 +5903,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `boundsY_h` FLOAT NOT NULL DEFAULT 0,\n"
         "  `parentWorldMapID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "DurabilityCosts", "DBFilesClient\\DurabilityCosts.dbc", 0, s_DurabilityCosts_columns, 30, 120, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `DurabilityCosts` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -5937,13 +5937,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `armorSubClassCost_6` INT NOT NULL DEFAULT 0,\n"
         "  `armorSubClassCost_7` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "DurabilityQuality", "DBFilesClient\\DurabilityQuality.dbc", 0, s_DurabilityQuality_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `DurabilityQuality` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `data` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Emotes", "DBFilesClient\\Emotes.dbc", 0, s_Emotes_columns, 7, 28, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `Emotes` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5954,7 +5954,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `EmoteSpecProcParam` INT NOT NULL DEFAULT 0,\n"
         "  `eventSoundID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "EmotesTextData", "DBFilesClient\\EmotesTextData.dbc", 0, s_EmotesTextData_columns, 18, 72, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `EmotesTextData` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5976,7 +5976,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `text_lang_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `text_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "EmotesText", "DBFilesClient\\EmotesText.dbc", 0, s_EmotesText_columns, 19, 76, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `EmotesText` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -5999,7 +5999,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `emoteText_14` INT NOT NULL DEFAULT 0,\n"
         "  `emoteText_15` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "EmotesTextSound", "DBFilesClient\\EmotesTextSound.dbc", 0, s_EmotesTextSound_columns, 5, 20, false, "`emotesTextID`,`id`",
         "CREATE TABLE IF NOT EXISTS `EmotesTextSound` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6008,14 +6008,14 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `sexID` INT NOT NULL DEFAULT 0,\n"
         "  `soundID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "EnvironmentalDamage", "DBFilesClient\\EnvironmentalDamage.dbc", 0, s_EnvironmentalDamage_columns, 3, 12, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `EnvironmentalDamage` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `enumID` INT NOT NULL DEFAULT 0,\n"
         "  `visualkitID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Exhaustion", "DBFilesClient\\Exhaustion.dbc", 0, s_Exhaustion_columns, 23, 92, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `Exhaustion` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6042,7 +6042,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  `threshold` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "FactionGroup", "DBFilesClient\\FactionGroup.dbc", 0, s_FactionGroup_columns, 20, 80, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `FactionGroup` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -6066,7 +6066,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_lang_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `name_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Faction", "DBFilesClient\\Faction.dbc", 0, s_Faction_columns, 57, 228, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `Faction` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -6127,7 +6127,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `description_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `description_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "FactionTemplate", "DBFilesClient\\FactionTemplate.dbc", 0, s_FactionTemplate_columns, 14, 56, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `FactionTemplate` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -6145,20 +6145,20 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `friend_2` INT NOT NULL DEFAULT 0,\n"
         "  `friend_3` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "FileData", "DBFilesClient\\FileData.dbc", 0, s_FileData_columns, 3, 12, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `FileData` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `filename` TEXT NOT NULL DEFAULT (''),\n"
         "  `filepath` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "FootprintTextures", "DBFilesClient\\FootprintTextures.dbc", 0, s_FootprintTextures_columns, 2, 8, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `FootprintTextures` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
         "  `FootstepFilename` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "FootstepTerrainLookup", "DBFilesClient\\FootstepTerrainLookup.dbc", 0, s_FootstepTerrainLookup_columns, 5, 20, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `FootstepTerrainLookup` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -6167,7 +6167,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `SoundID` INT NOT NULL DEFAULT 0,\n"
         "  `SoundIDSplash` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "GMSurveyAnswers", "DBFilesClient\\GMSurveyAnswers.dbc", 0, s_GMSurveyAnswers_columns, 20, 80, false, "`gmsurveyQuestionID`,`sortIndex`,`id`",
         "CREATE TABLE IF NOT EXISTS `GMSurveyAnswers` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6191,13 +6191,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `answer_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `answer_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "GMSurveyCurrentSurvey", "DBFilesClient\\GMSurveyCurrentSurvey.dbc", 0, s_GMSurveyCurrentSurvey_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `GMSurveyCurrentSurvey` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `gmsurveyID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "GMSurveyQuestions", "DBFilesClient\\GMSurveyQuestions.dbc", 0, s_GMSurveyQuestions_columns, 18, 72, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `GMSurveyQuestions` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6219,7 +6219,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `question_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `question_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "GMSurveySurveys", "DBFilesClient\\GMSurveySurveys.dbc", 0, s_GMSurveySurveys_columns, 11, 44, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `GMSurveySurveys` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6234,7 +6234,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `questionIds_8` INT NOT NULL DEFAULT 0,\n"
         "  `questionIds_9` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "GMTicketCategory", "DBFilesClient\\GMTicketCategory.dbc", 0, s_GMTicketCategory_columns, 18, 72, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `GMTicketCategory` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6256,7 +6256,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `category_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `category_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "GameObjectArtKit", "DBFilesClient\\GameObjectArtKit.dbc", 0, s_GameObjectArtKit_columns, 8, 32, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `GameObjectArtKit` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6268,7 +6268,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `attachModel_2` TEXT NOT NULL DEFAULT (''),\n"
         "  `attachModel_3` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "GameObjectDisplayInfo", "DBFilesClient\\GameObjectDisplayInfo.dbc", 0, s_GameObjectDisplayInfo_columns, 19, 76, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `GameObjectDisplayInfo` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -6291,7 +6291,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `geoBoxMax_2` FLOAT NOT NULL DEFAULT 0,\n"
         "  `objectEffectPackageID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "GameTables", "DBFilesClient\\GameTables.dbc", -1, s_GameTables_columns, 3, 12, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `GameTables` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
@@ -6299,7 +6299,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `numRows` INT NOT NULL DEFAULT 0,\n"
         "  `numColumns` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "GameTips", "DBFilesClient\\GameTips.dbc", 0, s_GameTips_columns, 18, 72, true, "`_RowOrder` IS NULL,`_RowOrder`,`id`",
         "CREATE TABLE IF NOT EXISTS `GameTips` (\n"
         "  `_RowOrder` INT UNSIGNED NULL COMMENT 'row order in the file; NULL: after the others, by ID',\n"
@@ -6323,7 +6323,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `text_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`),\n"
         "  KEY `_RowOrder` (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "GemProperties", "DBFilesClient\\GemProperties.dbc", 0, s_GemProperties_columns, 5, 20, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `GemProperties` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6332,7 +6332,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `maxcountItem` INT NOT NULL DEFAULT 0,\n"
         "  `type` INT NOT NULL DEFAULT 0 COMMENT 'SOCKET_COLOR',\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "GlyphProperties", "DBFilesClient\\GlyphProperties.dbc", 0, s_GlyphProperties_columns, 4, 16, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `GlyphProperties` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6340,21 +6340,21 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `glyphSlotFlags` INT NOT NULL DEFAULT 0,\n"
         "  `spellIconID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "GlyphSlot", "DBFilesClient\\GlyphSlot.dbc", 0, s_GlyphSlot_columns, 3, 12, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `GlyphSlot` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `type` INT NOT NULL DEFAULT 0,\n"
         "  `tooltip` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "GroundEffectDoodad", "DBFilesClient\\GroundEffectDoodad.dbc", 0, s_GroundEffectDoodad_columns, 3, 12, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `GroundEffectDoodad` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
         "  `doodadpath` TEXT NOT NULL DEFAULT (''),\n"
         "  `flags` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "GroundEffectTexture", "DBFilesClient\\GroundEffectTexture.dbc", 0, s_GroundEffectTexture_columns, 11, 44, true, "`_RowOrder` IS NULL,`_RowOrder`,`ID`",
         "CREATE TABLE IF NOT EXISTS `GroundEffectTexture` (\n"
         "  `_RowOrder` INT UNSIGNED NULL COMMENT 'row order in the file; NULL: after the others, by ID',\n"
@@ -6371,7 +6371,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `sound` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`),\n"
         "  KEY `_RowOrder` (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "HelmetGeosetVisData", "DBFilesClient\\HelmetGeosetVisData.dbc", 0, s_HelmetGeosetVisData_columns, 8, 32, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `HelmetGeosetVisData` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -6383,7 +6383,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `hideGeoset_5` INT NOT NULL DEFAULT 0,\n"
         "  `hideGeoset_6` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "HolidayDescriptions", "DBFilesClient\\HolidayDescriptions.dbc", 0, s_HolidayDescriptions_columns, 18, 72, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `HolidayDescriptions` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6405,7 +6405,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `description_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `description_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "HolidayNames", "DBFilesClient\\HolidayNames.dbc", 0, s_HolidayNames_columns, 18, 72, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `HolidayNames` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6427,7 +6427,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Holidays", "DBFilesClient\\Holidays.dbc", 0, s_Holidays_columns, 55, 220, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `Holidays` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6486,7 +6486,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `calendarFilterType` INT NOT NULL DEFAULT 0 COMMENT 'ENUM; ENUM HOLIDAY_CALENDAR_FILTER_TYPE',\n"
         "  `flags` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemBagFamily", "DBFilesClient\\ItemBagFamily.dbc", 0, s_ItemBagFamily_columns, 18, 72, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ItemBagFamily` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6508,7 +6508,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemClass", "DBFilesClient\\ItemClass.dbc", -1, s_ItemClass_columns, 20, 80, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `ItemClass` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
@@ -6533,7 +6533,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `className_lang_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `className_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemCondExtCosts", "DBFilesClient\\ItemCondExtCosts.dbc", 0, s_ItemCondExtCosts_columns, 4, 16, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ItemCondExtCosts` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6541,7 +6541,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `itemExtendedCostEntry` INT NOT NULL DEFAULT 0,\n"
         "  `arenaSeason` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemDisplayInfo", "DBFilesClient\\ItemDisplayInfo.dbc", 0, s_ItemDisplayInfo_columns, 25, 100, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `ItemDisplayInfo` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -6570,7 +6570,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `itemVisual` INT NOT NULL DEFAULT 0,\n"
         "  `particleColorID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemExtendedCost", "DBFilesClient\\ItemExtendedCost.dbc", 0, s_ItemExtendedCost_columns, 16, 64, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ItemExtendedCost` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6590,7 +6590,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `requiredArenaRating` INT NOT NULL DEFAULT 0,\n"
         "  `itemPurchaseGroup` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemGroupSounds", "DBFilesClient\\ItemGroupSounds.dbc", 0, s_ItemGroupSounds_columns, 5, 20, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `ItemGroupSounds` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -6599,7 +6599,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `sound_2` INT NOT NULL DEFAULT 0,\n"
         "  `sound_3` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemLimitCategory", "DBFilesClient\\ItemLimitCategory.dbc", 0, s_ItemLimitCategory_columns, 20, 80, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ItemLimitCategory` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6623,7 +6623,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `quantity` INT NOT NULL DEFAULT 0,\n"
         "  `flags` INT NOT NULL DEFAULT 0 COMMENT 'ITEM_LIMIT_CATEGORY_FLAGS',\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemPetFood", "DBFilesClient\\ItemPetFood.dbc", 0, s_ItemPetFood_columns, 18, 72, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ItemPetFood` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6645,7 +6645,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemPurchaseGroup", "DBFilesClient\\ItemPurchaseGroup.dbc", 0, s_ItemPurchaseGroup_columns, 26, 104, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ItemPurchaseGroup` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6675,7 +6675,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemRandomProperties", "DBFilesClient\\ItemRandomProperties.dbc", 0, s_ItemRandomProperties_columns, 24, 96, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ItemRandomProperties` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6703,7 +6703,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `nameLang_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `nameLang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemRandomSuffix", "DBFilesClient\\ItemRandomSuffix.dbc", 0, s_ItemRandomSuffix_columns, 29, 116, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ItemRandomSuffix` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6736,7 +6736,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `allocationPct_3` INT NOT NULL DEFAULT 0,\n"
         "  `allocationPct_4` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Item", "DBFilesClient\\Item.dbc", 0, s_Item_columns, 8, 32, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `Item` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6748,7 +6748,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `inventoryType` INT NOT NULL DEFAULT 0 COMMENT 'INVENTORY_TYPES',\n"
         "  `sheatheType` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemSet", "DBFilesClient\\ItemSet.dbc", 0, s_ItemSet_columns, 53, 212, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ItemSet` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6805,7 +6805,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `requiredSkill` INT NOT NULL DEFAULT 0,\n"
         "  `requiredSkillRank` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemSubClassMask", "DBFilesClient\\ItemSubClassMask.dbc", -1, s_ItemSubClassMask_columns, 19, 76, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `ItemSubClassMask` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
@@ -6829,7 +6829,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemSubClass", "DBFilesClient\\ItemSubClass.dbc", -1, s_ItemSubClass_columns, 44, 176, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `ItemSubClass` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
@@ -6878,13 +6878,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `verboseName_lang_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `verboseName_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemVisualEffects", "DBFilesClient\\ItemVisualEffects.dbc", 0, s_ItemVisualEffects_columns, 2, 8, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `ItemVisualEffects` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
         "  `Model` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ItemVisuals", "DBFilesClient\\ItemVisuals.dbc", 0, s_ItemVisuals_columns, 6, 24, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `ItemVisuals` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -6894,14 +6894,14 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `Slot_3` INT NOT NULL DEFAULT 0,\n"
         "  `Slot_4` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "LanguageWords", "DBFilesClient\\LanguageWords.dbc", 0, s_LanguageWords_columns, 3, 12, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `LanguageWords` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
         "  `languageID` INT NOT NULL DEFAULT 0,\n"
         "  `word` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Languages", "DBFilesClient\\Languages.dbc", 0, s_Languages_columns, 18, 72, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `Languages` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -6923,7 +6923,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_lang_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `name_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "LfgDungeonExpansion", "DBFilesClient\\LfgDungeonExpansion.dbc", 0, s_LfgDungeonExpansion_columns, 8, 32, false, "`lfgID`,`expansionLevel`,`id`",
         "CREATE TABLE IF NOT EXISTS `LfgDungeonExpansion` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6935,7 +6935,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `targetLevelMin` INT NOT NULL DEFAULT 0,\n"
         "  `targetLevelMax` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "LfgDungeonGroup", "DBFilesClient\\LfgDungeonGroup.dbc", 0, s_LfgDungeonGroup_columns, 21, 84, false, "`orderIndex`,`id`",
         "CREATE TABLE IF NOT EXISTS `LfgDungeonGroup` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -6960,7 +6960,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `parentGroupID` INT NOT NULL DEFAULT 0,\n"
         "  `typeID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "LfgDungeons", "DBFilesClient\\LfgDungeons.dbc", 0, s_LfgDungeons_columns, 49, 196, false, "`typeID`,`id`",
         "CREATE TABLE IF NOT EXISTS `LfgDungeons` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7013,7 +7013,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `description_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `description_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "LightFloatBand", "DBFilesClient\\LightFloatBand.dbc", 0, s_LightFloatBand_columns, 34, 136, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `LightFloatBand` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7051,7 +7051,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `data_14` FLOAT NOT NULL DEFAULT 0,\n"
         "  `data_15` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "LightIntBand", "DBFilesClient\\LightIntBand.dbc", 0, s_LightIntBand_columns, 34, 136, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `LightIntBand` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7089,7 +7089,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `data_14` INT NOT NULL DEFAULT 0,\n"
         "  `data_15` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "LightParams", "DBFilesClient\\LightParams.dbc", 0, s_LightParams_columns, 9, 36, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `LightParams` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7102,7 +7102,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `oceanShallowAlpha` FLOAT NOT NULL DEFAULT 0,\n"
         "  `oceanDeepAlpha` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Light", "DBFilesClient\\Light.dbc", 0, s_Light_columns, 15, 60, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `Light` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7121,21 +7121,21 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `lightParamsID_6` INT NOT NULL DEFAULT 0,\n"
         "  `lightParamsID_7` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "LightSkybox", "DBFilesClient\\LightSkybox.dbc", 0, s_LightSkybox_columns, 3, 12, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `LightSkybox` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `name` TEXT NOT NULL DEFAULT (''),\n"
         "  `flags` INT NOT NULL DEFAULT 0 COMMENT 'LIGHT_SKYBOX_FLAGS',\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "LiquidMaterial", "DBFilesClient\\LiquidMaterial.dbc", 0, s_LiquidMaterial_columns, 3, 12, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `LiquidMaterial` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `lvf` INT NOT NULL DEFAULT 0,\n"
         "  `flags` INT NOT NULL DEFAULT 0 COMMENT 'LIQUID_MATERIAL_FLAGS',\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "LiquidType", "DBFilesClient\\LiquidType.dbc", 0, s_LiquidType_columns, 45, 180, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `LiquidType` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7184,7 +7184,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `int_2` INT NOT NULL DEFAULT 0,\n"
         "  `int_3` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "LoadingScreenTaxiSplines", "DBFilesClient\\LoadingScreenTaxiSplines.dbc", 0, s_LoadingScreenTaxiSplines_columns, 19, 76, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `LoadingScreenTaxiSplines` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7207,7 +7207,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `locy_7` FLOAT NOT NULL DEFAULT 0,\n"
         "  `legIndex` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "LoadingScreens", "DBFilesClient\\LoadingScreens.dbc", 0, s_LoadingScreens_columns, 4, 16, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `LoadingScreens` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7215,7 +7215,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `fileName` TEXT NOT NULL DEFAULT (''),\n"
         "  `hasWideScreen` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Lock", "DBFilesClient\\Lock.dbc", 0, s_Lock_columns, 33, 132, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `Lock` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -7252,7 +7252,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `Action_6` INT NOT NULL DEFAULT 0 COMMENT 'LOCK_ACTION',\n"
         "  `Action_7` INT NOT NULL DEFAULT 0 COMMENT 'LOCK_ACTION',\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "LockType", "DBFilesClient\\LockType.dbc", 0, s_LockType_columns, 53, 212, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `LockType` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -7309,7 +7309,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `verb_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  `cursorName` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "MailTemplate", "DBFilesClient\\MailTemplate.dbc", 0, s_MailTemplate_columns, 35, 140, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `MailTemplate` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7348,7 +7348,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `body_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `body_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "MapDifficulty", "DBFilesClient\\MapDifficulty.dbc", 0, s_MapDifficulty_columns, 23, 92, false, "`mapID`,`id`",
         "CREATE TABLE IF NOT EXISTS `MapDifficulty` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7375,7 +7375,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `maxPlayers` INT NOT NULL DEFAULT 0,\n"
         "  `difficultystring` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Map", "DBFilesClient\\Map.dbc", 0, s_Map_columns, 66, 264, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `Map` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -7445,7 +7445,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `raidOffset` INT NOT NULL DEFAULT 0,\n"
         "  `maxPlayers` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Material", "DBFilesClient\\Material.dbc", 0, s_Material_columns, 5, 20, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `Material` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7454,27 +7454,27 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `sheatheSoundID` INT NOT NULL DEFAULT 0,\n"
         "  `unsheatheSoundID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "MovieFileData", "DBFilesClient\\MovieFileData.dbc", 0, s_MovieFileData_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `MovieFileData` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `resolution` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Movie", "DBFilesClient\\Movie.dbc", 0, s_Movie_columns, 3, 12, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `Movie` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `filename` TEXT NOT NULL DEFAULT (''),\n"
         "  `volume` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "MovieVariation", "DBFilesClient\\MovieVariation.dbc", 0, s_MovieVariation_columns, 3, 12, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `MovieVariation` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `movieID` INT NOT NULL DEFAULT 0,\n"
         "  `fileDataID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "NPCSounds", "DBFilesClient\\NPCSounds.dbc", 0, s_NPCSounds_columns, 5, 20, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `NPCSounds` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -7483,7 +7483,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `SoundID_2` INT NOT NULL DEFAULT 0,\n"
         "  `SoundID_3` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "NameGen", "DBFilesClient\\NameGen.dbc", 0, s_NameGen_columns, 4, 16, false, "`raceID`,`sex`,`id`",
         "CREATE TABLE IF NOT EXISTS `NameGen` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7491,27 +7491,27 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `raceID` INT NOT NULL DEFAULT 0,\n"
         "  `sex` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "NamesProfanity", "DBFilesClient\\NamesProfanity.dbc", 0, s_NamesProfanity_columns, 3, 12, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `NamesProfanity` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
         "  `Name` TEXT NOT NULL DEFAULT (''),\n"
         "  `language` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "NamesReserved", "DBFilesClient\\NamesReserved.dbc", 0, s_NamesReserved_columns, 3, 12, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `NamesReserved` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
         "  `Name` TEXT NOT NULL DEFAULT (''),\n"
         "  `language` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ObjectEffectGroup", "DBFilesClient\\ObjectEffectGroup.dbc", 0, s_ObjectEffectGroup_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ObjectEffectGroup` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `name` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ObjectEffectModifier", "DBFilesClient\\ObjectEffectModifier.dbc", 0, s_ObjectEffectModifier_columns, 8, 32, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ObjectEffectModifier` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7523,7 +7523,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `param_2` FLOAT NOT NULL DEFAULT 0,\n"
         "  `param_3` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ObjectEffectPackageElem", "DBFilesClient\\ObjectEffectPackageElem.dbc", 0, s_ObjectEffectPackageElem_columns, 4, 16, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ObjectEffectPackageElem` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7531,13 +7531,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `objectEffectGroupID` INT NOT NULL DEFAULT 0,\n"
         "  `stateType` INT NOT NULL DEFAULT 0 COMMENT 'ENUM; ENUM OBJECT_EFFECT_STATE',\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ObjectEffectPackage", "DBFilesClient\\ObjectEffectPackage.dbc", 0, s_ObjectEffectPackage_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ObjectEffectPackage` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `name` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ObjectEffect", "DBFilesClient\\ObjectEffect.dbc", 0, s_ObjectEffect_columns, 12, 48, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ObjectEffect` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7553,7 +7553,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `offset_2` FLOAT NOT NULL DEFAULT 0,\n"
         "  `objectEffectModifierID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "OverrideSpellData", "DBFilesClient\\OverrideSpellData.dbc", 0, s_OverrideSpellData_columns, 12, 48, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `OverrideSpellData` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7569,7 +7569,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `spells_9` INT NOT NULL DEFAULT 0,\n"
         "  `flags` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Package", "DBFilesClient\\Package.dbc", 0, s_Package_columns, 20, 80, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `Package` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7593,13 +7593,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "PageTextMaterial", "DBFilesClient\\PageTextMaterial.dbc", 0, s_PageTextMaterial_columns, 2, 8, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `PageTextMaterial` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
         "  `name` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "PaperDollItemFrame", "DBFilesClient\\PaperDollItemFrame.dbc", -1, s_PaperDollItemFrame_columns, 3, 12, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `PaperDollItemFrame` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
@@ -7607,7 +7607,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `SlotIcon` TEXT NOT NULL DEFAULT (''),\n"
         "  `SlotNumber` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ParticleColor", "DBFilesClient\\ParticleColor.dbc", 0, s_ParticleColor_columns, 10, 40, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ParticleColor` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7621,7 +7621,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `end_1` INT NOT NULL DEFAULT 0,\n"
         "  `end_2` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "PetPersonality", "DBFilesClient\\PetPersonality.dbc", 0, s_PetPersonality_columns, 24, 96, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `PetPersonality` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7649,7 +7649,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `happinessDamage_1` FLOAT NOT NULL DEFAULT 0,\n"
         "  `happinessDamage_2` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "PowerDisplay", "DBFilesClient\\PowerDisplay.dbc", 0, s_PowerDisplay_columns, 6, 15, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `PowerDisplay` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7659,7 +7659,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `green` TINYINT NOT NULL DEFAULT 0,\n"
         "  `blue` TINYINT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "PvpDifficulty", "DBFilesClient\\PvpDifficulty.dbc", 0, s_PvpDifficulty_columns, 6, 24, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `PvpDifficulty` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7669,7 +7669,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `maxLevel` INT NOT NULL DEFAULT 0,\n"
         "  `difficulty` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "QuestFactionReward", "DBFilesClient\\QuestFactionReward.dbc", 0, s_QuestFactionReward_columns, 11, 44, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `QuestFactionReward` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7684,7 +7684,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `difficulty_8` INT NOT NULL DEFAULT 0,\n"
         "  `difficulty_9` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "QuestInfo", "DBFilesClient\\QuestInfo.dbc", 0, s_QuestInfo_columns, 18, 72, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `QuestInfo` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -7706,7 +7706,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `InfoName_lang_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `InfoName_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "QuestSort", "DBFilesClient\\QuestSort.dbc", 0, s_QuestSort_columns, 18, 72, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `QuestSort` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -7728,7 +7728,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `SortName_lang_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `SortName_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "QuestXP", "DBFilesClient\\QuestXP.dbc", 0, s_QuestXP_columns, 11, 44, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `QuestXP` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7743,7 +7743,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `difficulty_8` INT NOT NULL DEFAULT 0,\n"
         "  `difficulty_9` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "RandPropPoints", "DBFilesClient\\RandPropPoints.dbc", 0, s_RandPropPoints_columns, 16, 64, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `RandPropPoints` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7763,7 +7763,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `good_3` INT NOT NULL DEFAULT 0,\n"
         "  `good_4` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Resistances", "DBFilesClient\\Resistances.dbc", 0, s_Resistances_columns, 20, 80, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `Resistances` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -7787,7 +7787,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_lang_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `name_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ScalingStatDistribution", "DBFilesClient\\ScalingStatDistribution.dbc", 0, s_ScalingStatDistribution_columns, 22, 88, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ScalingStatDistribution` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7813,7 +7813,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `bonus_9` INT NOT NULL DEFAULT 0,\n"
         "  `maxlevel` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ScalingStatValues", "DBFilesClient\\ScalingStatValues.dbc", 0, s_ScalingStatValues_columns, 24, 96, false, "`charlevel`,`id`",
         "CREATE TABLE IF NOT EXISTS `ScalingStatValues` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7841,7 +7841,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `mailChestArmor` INT NOT NULL DEFAULT 0,\n"
         "  `plateChestArmor` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ScreenEffect", "DBFilesClient\\ScreenEffect.dbc", 0, s_ScreenEffect_columns, 10, 40, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ScreenEffect` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7855,7 +7855,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `soundAmbienceID` INT NOT NULL DEFAULT 0,\n"
         "  `zoneMusicID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ServerMessages", "DBFilesClient\\ServerMessages.dbc", 0, s_ServerMessages_columns, 18, 72, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ServerMessages` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7877,7 +7877,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `text_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `text_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SheatheSoundLookups", "DBFilesClient\\SheatheSoundLookups.dbc", 0, s_SheatheSoundLookups_columns, 7, 28, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SheatheSoundLookups` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -7888,7 +7888,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `sheatheSound` INT NOT NULL DEFAULT 0,\n"
         "  `unsheatheSound` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SkillCostsData", "DBFilesClient\\SkillCostsData.dbc", 0, s_SkillCostsData_columns, 5, 20, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SkillCostsData` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7897,7 +7897,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `cost_1` INT NOT NULL DEFAULT 0,\n"
         "  `cost_2` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SkillLineAbility", "DBFilesClient\\SkillLineAbility.dbc", 0, s_SkillLineAbility_columns, 14, 56, false, "`skillLine`,`minSkillLineRank`,`ID`",
         "CREATE TABLE IF NOT EXISTS `SkillLineAbility` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -7915,7 +7915,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `characterPoints_0` INT NOT NULL DEFAULT 0,\n"
         "  `characterPoints_1` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SkillLineCategory", "DBFilesClient\\SkillLineCategory.dbc", 0, s_SkillLineCategory_columns, 19, 76, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SkillLineCategory` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -7938,7 +7938,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  `sortIndex` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SkillLine", "DBFilesClient\\SkillLine.dbc", 0, s_SkillLine_columns, 56, 224, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SkillLine` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -7998,7 +7998,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `alternateVerb_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  `canLink` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SkillRaceClassInfo", "DBFilesClient\\SkillRaceClassInfo.dbc", 0, s_SkillRaceClassInfo_columns, 8, 32, false, "`skillID`,`id`",
         "CREATE TABLE IF NOT EXISTS `SkillRaceClassInfo` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8010,7 +8010,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `skillTierID` INT NOT NULL DEFAULT 0,\n"
         "  `skillCostIndex` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SkillTiers", "DBFilesClient\\SkillTiers.dbc", 0, s_SkillTiers_columns, 33, 132, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SkillTiers` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8047,14 +8047,14 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `value_14` INT NOT NULL DEFAULT 0,\n"
         "  `value_15` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SoundAmbience", "DBFilesClient\\SoundAmbience.dbc", 0, s_SoundAmbience_columns, 3, 12, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SoundAmbience` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `ambienceID_0` INT NOT NULL DEFAULT 0,\n"
         "  `ambienceID_1` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SoundEmitters", "DBFilesClient\\SoundEmitters.dbc", 0, s_SoundEmitters_columns, 10, 40, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SoundEmitters` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8068,7 +8068,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `mapID` INT NOT NULL DEFAULT 0,\n"
         "  `name` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SoundEntriesAdvanced", "DBFilesClient\\SoundEntriesAdvanced.dbc", 0, s_SoundEntriesAdvanced_columns, 24, 96, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SoundEntriesAdvanced` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8096,7 +8096,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `outerRadius2d` FLOAT NOT NULL DEFAULT 0,\n"
         "  `name` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SoundEntries", "DBFilesClient\\SoundEntries.dbc", 0, s_SoundEntries_columns, 30, 120, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SoundEntries` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8130,7 +8130,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `EAXDef` INT NOT NULL DEFAULT 0,\n"
         "  `soundEntriesAdvancedID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SoundFilterElem", "DBFilesClient\\SoundFilterElem.dbc", 0, s_SoundFilterElem_columns, 13, 52, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SoundFilterElem` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8147,13 +8147,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `params_7` FLOAT NOT NULL DEFAULT 0,\n"
         "  `params_8` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SoundFilter", "DBFilesClient\\SoundFilter.dbc", 0, s_SoundFilter_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SoundFilter` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `name` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SoundProviderPreferences", "DBFilesClient\\SoundProviderPreferences.dbc", 0, s_SoundProviderPreferences_columns, 24, 96, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SoundProviderPreferences` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8181,7 +8181,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `EAX3HFReference` FLOAT NOT NULL DEFAULT 0,\n"
         "  `EAX3LFReference` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SoundSamplePreferences", "DBFilesClient\\SoundSamplePreferences.dbc", 0, s_SoundSamplePreferences_columns, 17, 68, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SoundSamplePreferences` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8202,7 +8202,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `field0603592015` FLOAT NOT NULL DEFAULT 0,\n"
         "  `field0603592016` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SoundWaterType", "DBFilesClient\\SoundWaterType.dbc", 0, s_SoundWaterType_columns, 4, 16, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SoundWaterType` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8210,13 +8210,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `soundSubtype` INT NOT NULL DEFAULT 0,\n"
         "  `SoundID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpamMessages", "DBFilesClient\\SpamMessages.dbc", 0, s_SpamMessages_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SpamMessages` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `text` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellCastTimes", "DBFilesClient\\SpellCastTimes.dbc", 0, s_SpellCastTimes_columns, 4, 16, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SpellCastTimes` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8224,13 +8224,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `perLevel` INT NOT NULL DEFAULT 0,\n"
         "  `minimum` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellCategory", "DBFilesClient\\SpellCategory.dbc", 0, s_SpellCategory_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SpellCategory` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `flags` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellChainEffects", "DBFilesClient\\SpellChainEffects.dbc", 0, s_SpellChainEffects_columns, 48, 177, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SpellChainEffects` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8282,13 +8282,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `textureLength` FLOAT NOT NULL DEFAULT 0,\n"
         "  `wavePhase` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellDescriptionVariables", "DBFilesClient\\SpellDescriptionVariables.dbc", 0, s_SpellDescriptionVariables_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SpellDescriptionVariables` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `variables` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellDifficulty", "DBFilesClient\\SpellDifficulty.dbc", 0, s_SpellDifficulty_columns, 5, 20, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SpellDifficulty` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8297,7 +8297,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `difficultySpellID_2` INT NOT NULL DEFAULT 0,\n"
         "  `difficultySpellID_3` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellDispelType", "DBFilesClient\\SpellDispelType.dbc", 0, s_SpellDispelType_columns, 21, 84, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SpellDispelType` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8322,7 +8322,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `immunityPossible` INT NOT NULL DEFAULT 0,\n"
         "  `internalName` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellDuration", "DBFilesClient\\SpellDuration.dbc", 0, s_SpellDuration_columns, 4, 16, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SpellDuration` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8330,7 +8330,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `durationPerLevel` INT NOT NULL DEFAULT 0,\n"
         "  `maxDuration` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellEffectCameraShakes", "DBFilesClient\\SpellEffectCameraShakes.dbc", 0, s_SpellEffectCameraShakes_columns, 4, 16, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SpellEffectCameraShakes` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8338,7 +8338,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `CameraShake_1` INT NOT NULL DEFAULT 0,\n"
         "  `CameraShake_2` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellFocusObject", "DBFilesClient\\SpellFocusObject.dbc", 0, s_SpellFocusObject_columns, 18, 72, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SpellFocusObject` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8360,13 +8360,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `name_lang_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `name_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellIcon", "DBFilesClient\\SpellIcon.dbc", 0, s_SpellIcon_columns, 2, 8, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SpellIcon` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
         "  `textureFilename` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellItemEnchantmentCondition", "DBFilesClient\\SpellItemEnchantmentCondition.dbc", 0, s_SpellItemEnchantmentCondition_columns, 31, 64, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SpellItemEnchantmentCondition` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8401,7 +8401,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `logic_3` TINYINT NOT NULL DEFAULT 0,\n"
         "  `logic_4` TINYINT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellItemEnchantment", "DBFilesClient\\SpellItemEnchantment.dbc", 0, s_SpellItemEnchantment_columns, 38, 152, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SpellItemEnchantment` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8443,7 +8443,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `requiredSkillRank` INT NOT NULL DEFAULT 0,\n"
         "  `minLevel` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellMechanic", "DBFilesClient\\SpellMechanic.dbc", 0, s_SpellMechanic_columns, 18, 72, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SpellMechanic` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8465,7 +8465,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `stateName_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `stateName_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellMissileMotion", "DBFilesClient\\SpellMissileMotion.dbc", 0, s_SpellMissileMotion_columns, 5, 20, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SpellMissileMotion` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8474,7 +8474,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `flags` INT NOT NULL DEFAULT 0,\n"
         "  `missileCount` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellMissile", "DBFilesClient\\SpellMissile.dbc", 0, s_SpellMissile_columns, 15, 60, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SpellMissile` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8493,7 +8493,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `maxDuration` FLOAT NOT NULL DEFAULT 0,\n"
         "  `collisionRadius` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellRadius", "DBFilesClient\\SpellRadius.dbc", 0, s_SpellRadius_columns, 4, 16, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SpellRadius` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8501,7 +8501,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `radiusPerLevel` FLOAT NOT NULL DEFAULT 0,\n"
         "  `radiusMax` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellRange", "DBFilesClient\\SpellRange.dbc", 0, s_SpellRange_columns, 40, 160, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SpellRange` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8545,7 +8545,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `displayNameShort_lang_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `displayNameShort_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Spell", "DBFilesClient\\Spell.dbc", 0, s_Spell_columns, 234, 936, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `Spell` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8783,7 +8783,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `descriptionVariablesID` INT NOT NULL DEFAULT 0,\n"
         "  `difficulty` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellRuneCost", "DBFilesClient\\SpellRuneCost.dbc", 0, s_SpellRuneCost_columns, 5, 20, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SpellRuneCost` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8792,7 +8792,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `frost` INT NOT NULL DEFAULT 0,\n"
         "  `runicPower` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellShapeshiftForm", "DBFilesClient\\SpellShapeshiftForm.dbc", 0, s_SpellShapeshiftForm_columns, 35, 140, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SpellShapeshiftForm` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8831,7 +8831,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `presetSpellID_6` INT NOT NULL DEFAULT 0,\n"
         "  `presetSpellID_7` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellVisualEffectName", "DBFilesClient\\SpellVisualEffectName.dbc", 0, s_SpellVisualEffectName_columns, 7, 28, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SpellVisualEffectName` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8842,14 +8842,14 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `minAllowedScale` FLOAT NOT NULL DEFAULT 0,\n"
         "  `maxAllowedScale` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellVisualKitAreaModel", "DBFilesClient\\SpellVisualKitAreaModel.dbc", 0, s_SpellVisualKitAreaModel_columns, 3, 12, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SpellVisualKitAreaModel` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `name` TEXT NOT NULL DEFAULT (''),\n"
         "  `enumID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellVisualKitModelAttach", "DBFilesClient\\SpellVisualKitModelAttach.dbc", 0, s_SpellVisualKitModelAttach_columns, 10, 40, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SpellVisualKitModelAttach` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8863,7 +8863,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `pitch` FLOAT NOT NULL DEFAULT 0,\n"
         "  `roll` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellVisualKit", "DBFilesClient\\SpellVisualKit.dbc", 0, s_SpellVisualKit_columns, 38, 152, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SpellVisualKit` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8905,7 +8905,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `charParamThree_3` FLOAT NOT NULL DEFAULT 0,\n"
         "  `flags` INT NOT NULL DEFAULT 0 COMMENT 'KIT_FLAGS',\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SpellVisual", "DBFilesClient\\SpellVisual.dbc", 0, s_SpellVisual_columns, 32, 128, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `SpellVisual` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -8941,13 +8941,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `missileImpactOffset_1` FLOAT NOT NULL DEFAULT 0,\n"
         "  `missileImpactOffset_2` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "StableSlotPrices", "DBFilesClient\\StableSlotPrices.dbc", 0, s_StableSlotPrices_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `StableSlotPrices` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `cost` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Startup_Strings", "DBFilesClient\\Startup_Strings.dbc", 0, s_Startup_Strings_columns, 19, 76, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `Startup_Strings` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8970,7 +8970,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `message_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `message_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Stationery", "DBFilesClient\\Stationery.dbc", 0, s_Stationery_columns, 4, 16, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `Stationery` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8978,13 +8978,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `texture` TEXT NOT NULL DEFAULT (''),\n"
         "  `flags` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "StringLookups", "DBFilesClient\\StringLookups.dbc", 0, s_StringLookups_columns, 2, 8, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `StringLookups` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
         "  `String` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "SummonProperties", "DBFilesClient\\SummonProperties.dbc", 0, s_SummonProperties_columns, 6, 24, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `SummonProperties` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -8994,7 +8994,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `slot` INT NOT NULL DEFAULT 0 COMMENT 'SUMMON_SLOT',\n"
         "  `flags` INT NOT NULL DEFAULT 0 COMMENT 'SUMMON_PROPERTIES_FLAGS',\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Talent", "DBFilesClient\\Talent.dbc", 0, s_Talent_columns, 23, 92, false, "`tabID`,`tierID`,`columnIndex`,`id`",
         "CREATE TABLE IF NOT EXISTS `Talent` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -9021,7 +9021,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `categoryMask_0` INT NOT NULL DEFAULT 0,\n"
         "  `categoryMask_1` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "TalentTab", "DBFilesClient\\TalentTab.dbc", 0, s_TalentTab_columns, 24, 96, false, "`orderIndex`,`id`",
         "CREATE TABLE IF NOT EXISTS `TalentTab` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -9049,7 +9049,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `orderIndex` INT NOT NULL DEFAULT 0,\n"
         "  `backgroundFile` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "TaxiNodes", "DBFilesClient\\TaxiNodes.dbc", 0, s_TaxiNodes_columns, 24, 96, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `TaxiNodes` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -9077,7 +9077,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `mountCreatureID_0` INT NOT NULL DEFAULT 0,\n"
         "  `mountCreatureID_1` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "TaxiPathNode", "DBFilesClient\\TaxiPathNode.dbc", 0, s_TaxiPathNode_columns, 11, 44, false, "`PathID`,`NodeIndex`,`ID`",
         "CREATE TABLE IF NOT EXISTS `TaxiPathNode` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -9092,7 +9092,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `arrivalEventID` INT NOT NULL DEFAULT 0,\n"
         "  `departureEventID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "TaxiPath", "DBFilesClient\\TaxiPath.dbc", 0, s_TaxiPath_columns, 4, 16, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `TaxiPath` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -9100,13 +9100,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `ToTaxiNode` INT NOT NULL DEFAULT 0,\n"
         "  `Cost` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "TeamContributionPoints", "DBFilesClient\\TeamContributionPoints.dbc", 0, s_TeamContributionPoints_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `TeamContributionPoints` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `data` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "TerrainType", "DBFilesClient\\TerrainType.dbc", -1, s_TerrainType_columns, 6, 24, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `TerrainType` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
@@ -9117,12 +9117,12 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `SoundID` INT NOT NULL DEFAULT 0,\n"
         "  `flags` INT NOT NULL DEFAULT 0 COMMENT 'TERRAIN_TYPE_FLAGS',\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "TerrainTypeSounds", "DBFilesClient\\TerrainTypeSounds.dbc", 0, s_TerrainTypeSounds_columns, 1, 4, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `TerrainTypeSounds` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "TotemCategory", "DBFilesClient\\TotemCategory.dbc", 0, s_TotemCategory_columns, 20, 80, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `TotemCategory` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -9146,7 +9146,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `totemCategoryType` INT NOT NULL DEFAULT 0,\n"
         "  `totemCategoryMask` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "TransportAnimation", "DBFilesClient\\TransportAnimation.dbc", 0, s_TransportAnimation_columns, 7, 28, false, "`TransportID`,`ID`",
         "CREATE TABLE IF NOT EXISTS `TransportAnimation` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -9157,7 +9157,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `pos_2` FLOAT NOT NULL DEFAULT 0,\n"
         "  `sequenceID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "TransportPhysics", "DBFilesClient\\TransportPhysics.dbc", 0, s_TransportPhysics_columns, 11, 44, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `TransportPhysics` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -9172,7 +9172,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `speedDampThresh` FLOAT NOT NULL DEFAULT 0,\n"
         "  `speedDamp` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "TransportRotation", "DBFilesClient\\TransportRotation.dbc", 0, s_TransportRotation_columns, 7, 28, false, "`gameObjectsID`,`id`",
         "CREATE TABLE IF NOT EXISTS `TransportRotation` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -9183,14 +9183,14 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `rot_2` FLOAT NOT NULL DEFAULT 0,\n"
         "  `rot_3` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "UISoundLookups", "DBFilesClient\\UISoundLookups.dbc", 0, s_UISoundLookups_columns, 3, 12, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `UISoundLookups` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
         "  `SoundID` INT NOT NULL DEFAULT 0,\n"
         "  `SoundName` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "UnitBloodLevels", "DBFilesClient\\UnitBloodLevels.dbc", 0, s_UnitBloodLevels_columns, 4, 16, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `UnitBloodLevels` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -9198,7 +9198,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `Violencelevel_1` INT NOT NULL DEFAULT 0,\n"
         "  `Violencelevel_2` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "UnitBlood", "DBFilesClient\\UnitBlood.dbc", 0, s_UnitBlood_columns, 10, 40, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `UnitBlood` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -9212,7 +9212,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `GroundBlood_3` TEXT NOT NULL DEFAULT (''),\n"
         "  `GroundBlood_4` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Vehicle", "DBFilesClient\\Vehicle.dbc", 0, s_Vehicle_columns, 40, 160, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `Vehicle` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -9256,7 +9256,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `powerDisplayID_1` INT NOT NULL DEFAULT 0,\n"
         "  `powerDisplayID_2` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "VehicleSeat", "DBFilesClient\\VehicleSeat.dbc", 0, s_VehicleSeat_columns, 58, 232, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `VehicleSeat` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -9318,7 +9318,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `cameraSeatZoomMin` FLOAT NOT NULL DEFAULT 0 COMMENT 'with VEHICLE_SEAT_FLAG_B_CAMERA_HAS_ZOOM_MIN (name inferred)',\n"
         "  `cameraSeatZoomMax` FLOAT NOT NULL DEFAULT 0 COMMENT 'with VEHICLE_SEAT_FLAG_B_CAMERA_HAS_ZOOM_MAX (name inferred)',\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "VehicleUIIndSeat", "DBFilesClient\\VehicleUIIndSeat.dbc", 0, s_VehicleUIIndSeat_columns, 5, 20, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `VehicleUIIndSeat` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -9327,13 +9327,13 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `xpos` FLOAT NOT NULL DEFAULT 0,\n"
         "  `ypos` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "VehicleUIIndicator", "DBFilesClient\\VehicleUIIndicator.dbc", 0, s_VehicleUIIndicator_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `VehicleUIIndicator` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `backgroundTexture` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "VideoHardware", "DBFilesClient\\VideoHardware.dbc", 0, s_VideoHardware_columns, 23, 92, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `VideoHardware` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -9360,7 +9360,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `multisample` INT NOT NULL DEFAULT 0,\n"
         "  `atlasdisable` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "VocalUISounds", "DBFilesClient\\VocalUISounds.dbc", 0, s_VocalUISounds_columns, 7, 28, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `VocalUISounds` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -9371,7 +9371,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `PissedSoundID_0` INT NOT NULL DEFAULT 0,\n"
         "  `PissedSoundID_1` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "WMOAreaTable", "DBFilesClient\\WMOAreaTable.dbc", 0, s_WMOAreaTable_columns, 28, 112, false, "`WMOID`,`NameSetID`,`WMOGroupID`,`ID`",
         "CREATE TABLE IF NOT EXISTS `WMOAreaTable` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -9403,7 +9403,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `AreaName_lang_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `AreaName_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "WeaponImpactSounds", "DBFilesClient\\WeaponImpactSounds.dbc", 0, s_WeaponImpactSounds_columns, 23, 92, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `WeaponImpactSounds` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -9430,7 +9430,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `critImpactSoundID_8` INT NOT NULL DEFAULT 0,\n"
         "  `critImpactSoundID_9` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "WeaponSwingSounds2", "DBFilesClient\\WeaponSwingSounds2.dbc", 0, s_WeaponSwingSounds2_columns, 4, 16, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `WeaponSwingSounds2` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -9438,7 +9438,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `Crit` INT NOT NULL DEFAULT 0 COMMENT 'WEAPONSWINGTYPES',\n"
         "  `SoundID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "Weather", "DBFilesClient\\Weather.dbc", 0, s_Weather_columns, 8, 32, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `Weather` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -9450,7 +9450,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `effectColor_2` FLOAT NOT NULL DEFAULT 0,\n"
         "  `effectTexture` TEXT NOT NULL DEFAULT (''),\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "WorldChunkSounds", "DBFilesClient\\WorldChunkSounds.dbc", -1, s_WorldChunkSounds_columns, 9, 36, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `WorldChunkSounds` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
@@ -9464,7 +9464,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `soundAmbienceID` INT NOT NULL DEFAULT 0,\n"
         "  `soundProviderPreferencesID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "WorldMapArea", "DBFilesClient\\WorldMapArea.dbc", 0, s_WorldMapArea_columns, 11, 44, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `WorldMapArea` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -9479,7 +9479,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `defaultDungeonFloor` INT NOT NULL DEFAULT 0,\n"
         "  `parentWorldMapID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "WorldMapContinent", "DBFilesClient\\WorldMapContinent.dbc", 0, s_WorldMapContinent_columns, 14, 56, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `WorldMapContinent` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -9497,7 +9497,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `taxiMax_1` FLOAT NOT NULL DEFAULT 0,\n"
         "  `worldMapID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "WorldMapOverlay", "DBFilesClient\\WorldMapOverlay.dbc", 0, s_WorldMapOverlay_columns, 17, 68, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `WorldMapOverlay` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -9518,7 +9518,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `hitRectBottom` INT NOT NULL DEFAULT 0,\n"
         "  `hitRectRight` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "WorldMapTransforms", "DBFilesClient\\WorldMapTransforms.dbc", 0, s_WorldMapTransforms_columns, 10, 40, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `WorldMapTransforms` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -9532,7 +9532,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `regionOffset_1` FLOAT NOT NULL DEFAULT 0,\n"
         "  `newDungeonMapID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "WorldSafeLocs", "DBFilesClient\\WorldSafeLocs.dbc", 0, s_WorldSafeLocs_columns, 22, 88, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `WorldSafeLocs` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -9558,7 +9558,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `AreaName_lang_loc15` TEXT NOT NULL DEFAULT (''),\n"
         "  `AreaName_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "WorldStateUI", "DBFilesClient\\WorldStateUI.dbc", 0, s_WorldStateUI_columns, 63, 252, true, "`_RowOrder` IS NULL,`_RowOrder`,`id`",
         "CREATE TABLE IF NOT EXISTS `WorldStateUI` (\n"
         "  `_RowOrder` INT UNSIGNED NULL COMMENT 'row order in the file; NULL: after the others, by ID',\n"
@@ -9627,7 +9627,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `extendedUistateVariable_2` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`),\n"
         "  KEY `_RowOrder` (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "WorldStateZoneSounds", "DBFilesClient\\WorldStateZoneSounds.dbc", -1, s_WorldStateZoneSounds_columns, 8, 32, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `WorldStateZoneSounds` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
@@ -9640,7 +9640,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `soundAmbienceID` INT NOT NULL DEFAULT 0,\n"
         "  `soundProviderPreferencesID` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ZoneIntroMusicTable", "DBFilesClient\\ZoneIntroMusicTable.dbc", 0, s_ZoneIntroMusicTable_columns, 5, 20, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `ZoneIntroMusicTable` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
@@ -9649,7 +9649,7 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `priority` INT NOT NULL DEFAULT 0,\n"
         "  `minDelayMinutes` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "ZoneMusic", "DBFilesClient\\ZoneMusic.dbc", 0, s_ZoneMusic_columns, 8, 32, false, "`ID`",
         "CREATE TABLE IF NOT EXISTS `ZoneMusic` (\n"
         "  `ID` INT NOT NULL DEFAULT 0,\n"
@@ -9661,79 +9661,79 @@ const DbcSqlTable g_dbcSqlTables[] = {
         "  `Sounds_0` INT NOT NULL DEFAULT 0,\n"
         "  `Sounds_1` INT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`ID`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "gtBarberShopCostBase", "DBFilesClient\\gtBarberShopCostBase.dbc", -1, s_gtBarberShopCostBase_columns, 1, 4, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `gtBarberShopCostBase` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
         "  `data` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "gtChanceToMeleeCritBase", "DBFilesClient\\gtChanceToMeleeCritBase.dbc", -1, s_gtChanceToMeleeCritBase_columns, 1, 4, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `gtChanceToMeleeCritBase` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
         "  `data` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "gtChanceToMeleeCrit", "DBFilesClient\\gtChanceToMeleeCrit.dbc", -1, s_gtChanceToMeleeCrit_columns, 1, 4, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `gtChanceToMeleeCrit` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
         "  `data` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "gtChanceToSpellCritBase", "DBFilesClient\\gtChanceToSpellCritBase.dbc", -1, s_gtChanceToSpellCritBase_columns, 1, 4, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `gtChanceToSpellCritBase` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
         "  `data` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "gtChanceToSpellCrit", "DBFilesClient\\gtChanceToSpellCrit.dbc", -1, s_gtChanceToSpellCrit_columns, 1, 4, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `gtChanceToSpellCrit` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
         "  `data` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "gtCombatRatings", "DBFilesClient\\gtCombatRatings.dbc", -1, s_gtCombatRatings_columns, 1, 4, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `gtCombatRatings` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
         "  `data` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "gtNPCManaCostScaler", "DBFilesClient\\gtNPCManaCostScaler.dbc", -1, s_gtNPCManaCostScaler_columns, 1, 4, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `gtNPCManaCostScaler` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
         "  `data` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "gtOCTClassCombatRatingScalar", "DBFilesClient\\gtOCTClassCombatRatingScalar.dbc", 0, s_gtOCTClassCombatRatingScalar_columns, 2, 8, false, "`id`",
         "CREATE TABLE IF NOT EXISTS `gtOCTClassCombatRatingScalar` (\n"
         "  `id` INT NOT NULL DEFAULT 0,\n"
         "  `data` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`id`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "gtOCTRegenHP", "DBFilesClient\\gtOCTRegenHP.dbc", -1, s_gtOCTRegenHP_columns, 1, 4, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `gtOCTRegenHP` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
         "  `data` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "gtOCTRegenMP", "DBFilesClient\\gtOCTRegenMP.dbc", -1, s_gtOCTRegenMP_columns, 1, 4, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `gtOCTRegenMP` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
         "  `data` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "gtRegenHPPerSpt", "DBFilesClient\\gtRegenHPPerSpt.dbc", -1, s_gtRegenHPPerSpt_columns, 1, 4, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `gtRegenHPPerSpt` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
         "  `data` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
     { "gtRegenMPPerSpt", "DBFilesClient\\gtRegenMPPerSpt.dbc", -1, s_gtRegenMPPerSpt_columns, 1, 4, true, "`_RowOrder`",
         "CREATE TABLE IF NOT EXISTS `gtRegenMPPerSpt` (\n"
         "  `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',\n"
         "  `data` FLOAT NOT NULL DEFAULT 0,\n"
         "  PRIMARY KEY (`_RowOrder`)\n"
-        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" },
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8" },
 };
 
 const int32_t NUM_DBCSQL_TABLES = 241;

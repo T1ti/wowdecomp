@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS `Achievement` (
   `minimumCriteria` INT NOT NULL DEFAULT 0,
   `sharesCriteria` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Achievement_Category (DBFilesClient\Achievement_Category.dbc, Achievement_CategoryRec): 20 columns, 80 bytes a row; exported ORDER BY `uiOrder`,`id`
 CREATE TABLE IF NOT EXISTS `Achievement_Category` (
@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS `Achievement_Category` (
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   `uiOrder` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Achievement_Criteria (DBFilesClient\Achievement_Criteria.dbc, Achievement_CriteriaRec): 31 columns, 124 bytes a row; exported ORDER BY `uiOrder`,`id`
 CREATE TABLE IF NOT EXISTS `Achievement_Criteria` (
@@ -129,7 +129,7 @@ CREATE TABLE IF NOT EXISTS `Achievement_Criteria` (
   `timerTime` INT NOT NULL DEFAULT 0,
   `uiOrder` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- AnimationData (DBFilesClient\AnimationData.dbc, AnimationDataRec): 8 columns, 32 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `AnimationData` (
@@ -142,7 +142,7 @@ CREATE TABLE IF NOT EXISTS `AnimationData` (
   `behaviorID` INT NOT NULL DEFAULT 0 COMMENT 'Base ANIMATION_ID shared by behavior tiers.',
   `behaviorTier` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- AreaGroup (DBFilesClient\AreaGroup.dbc, AreaGroupRec): 8 columns, 32 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `AreaGroup` (
@@ -155,7 +155,7 @@ CREATE TABLE IF NOT EXISTS `AreaGroup` (
   `areaID_5` INT NOT NULL DEFAULT 0,
   `nextAreaID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- AreaPOI (DBFilesClient\AreaPOI.dbc, AreaPOIRec): 54 columns, 216 bytes a row; exported ORDER BY `continentID`,`name_lang_enUS` COLLATE utf8mb4_bin,`ID`
 CREATE TABLE IF NOT EXISTS `AreaPOI` (
@@ -214,7 +214,7 @@ CREATE TABLE IF NOT EXISTS `AreaPOI` (
   `worldStateID` INT NOT NULL DEFAULT 0,
   `worldMapLink` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- AreaTable (DBFilesClient\AreaTable.dbc, AreaTableRec): 36 columns, 144 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `AreaTable` (
@@ -255,7 +255,7 @@ CREATE TABLE IF NOT EXISTS `AreaTable` (
   `ambientMultiplier` FLOAT NOT NULL DEFAULT 0,
   `lightID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- AreaTrigger (DBFilesClient\AreaTrigger.dbc, AreaTriggerRec): 10 columns, 40 bytes a row; exported ORDER BY `ContinentID`,`ID`
 CREATE TABLE IF NOT EXISTS `AreaTrigger` (
@@ -270,7 +270,7 @@ CREATE TABLE IF NOT EXISTS `AreaTrigger` (
   `boxHeight` FLOAT NOT NULL DEFAULT 0,
   `boxYaw` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- AttackAnimKits (DBFilesClient\AttackAnimKits.dbc, AttackAnimKitsRec): 5 columns, 20 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `AttackAnimKits` (
@@ -280,14 +280,14 @@ CREATE TABLE IF NOT EXISTS `AttackAnimKits` (
   `AnimFrequency` INT NOT NULL DEFAULT 0,
   `WhichHand` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- AttackAnimTypes (DBFilesClient\AttackAnimTypes.dbc, AttackAnimTypesRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `AttackAnimTypes` (
   `id` INT NOT NULL DEFAULT 0,
   `AnimName` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- AuctionHouse (DBFilesClient\AuctionHouse.dbc, AuctionHouseRec): 21 columns, 84 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `AuctionHouse` (
@@ -313,14 +313,14 @@ CREATE TABLE IF NOT EXISTS `AuctionHouse` (
   `name_loc15` TEXT NOT NULL DEFAULT (''),
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- BankBagSlotPrices (DBFilesClient\BankBagSlotPrices.dbc, BankBagSlotPricesRec): 2 columns, 8 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `BankBagSlotPrices` (
   `ID` INT NOT NULL DEFAULT 0,
   `Cost` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- BannedAddOns (DBFilesClient\BannedAddOns.dbc, BannedAddOnsRec): 11 columns, 44 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `BannedAddOns` (
@@ -336,7 +336,7 @@ CREATE TABLE IF NOT EXISTS `BannedAddOns` (
   `lastModified` INT NOT NULL DEFAULT 0,
   `flags` INT NOT NULL DEFAULT 0 COMMENT 'BANNED_ADDON_FLAGS',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- BarberShopStyle (DBFilesClient\BarberShopStyle.dbc, BarberShopStyleRec): 40 columns, 160 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `BarberShopStyle` (
@@ -381,7 +381,7 @@ CREATE TABLE IF NOT EXISTS `BarberShopStyle` (
   `sex` INT NOT NULL DEFAULT 0,
   `data` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- BattlemasterList (DBFilesClient\BattlemasterList.dbc, BattlemasterListRec): 32 columns, 128 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `BattlemasterList` (
@@ -418,7 +418,7 @@ CREATE TABLE IF NOT EXISTS `BattlemasterList` (
   `minLevel` INT NOT NULL DEFAULT 0,
   `maxLevel` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CameraShakes (DBFilesClient\CameraShakes.dbc, CameraShakesRec): 8 columns, 32 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `CameraShakes` (
@@ -431,7 +431,7 @@ CREATE TABLE IF NOT EXISTS `CameraShakes` (
   `phase` FLOAT NOT NULL DEFAULT 0,
   `coefficient` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Cfg_Categories (DBFilesClient\Cfg_Categories.dbc, Cfg_CategoriesRec): 21 columns, 84 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `Cfg_Categories` (
@@ -457,7 +457,7 @@ CREATE TABLE IF NOT EXISTS `Cfg_Categories` (
   `name_loc15` TEXT NOT NULL DEFAULT (''),
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Cfg_Configs (DBFilesClient\Cfg_Configs.dbc, Cfg_ConfigsRec): 4 columns, 16 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `Cfg_Configs` (
@@ -467,7 +467,7 @@ CREATE TABLE IF NOT EXISTS `Cfg_Configs` (
   `playerKillingAllowed` INT NOT NULL DEFAULT 0,
   `roleplaying` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CharBaseInfo (DBFilesClient\CharBaseInfo.dbc, CharBaseInfoRec): 2 columns, 2 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `CharBaseInfo` (
@@ -475,7 +475,7 @@ CREATE TABLE IF NOT EXISTS `CharBaseInfo` (
   `raceID` TINYINT NOT NULL DEFAULT 0,
   `classID` TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CharHairGeosets (DBFilesClient\CharHairGeosets.dbc, CharHairGeosetsRec): 6 columns, 24 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `CharHairGeosets` (
@@ -486,7 +486,7 @@ CREATE TABLE IF NOT EXISTS `CharHairGeosets` (
   `GeosetID` INT NOT NULL DEFAULT 0,
   `Showscalp` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CharSections (DBFilesClient\CharSections.dbc, CharSectionsRec): 10 columns, 40 bytes a row; exported ORDER BY `raceID`,`sexID`,`baseSection`,`variationIndex`,`colorIndex`,`id`
 CREATE TABLE IF NOT EXISTS `CharSections` (
@@ -501,7 +501,7 @@ CREATE TABLE IF NOT EXISTS `CharSections` (
   `variationIndex` INT NOT NULL DEFAULT 0,
   `colorIndex` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CharStartOutfit (DBFilesClient\CharStartOutfit.dbc, CharStartOutfitRec): 77 columns, 296 bytes a row; exported ORDER BY `raceID`,`classID`,`sexID`,`ID`
 CREATE TABLE IF NOT EXISTS `CharStartOutfit` (
@@ -583,7 +583,7 @@ CREATE TABLE IF NOT EXISTS `CharStartOutfit` (
   `InventoryType_22` INT NOT NULL DEFAULT 0,
   `InventoryType_23` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CharTitles (DBFilesClient\CharTitles.dbc, CharTitlesRec): 37 columns, 148 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `CharTitles` (
@@ -625,7 +625,7 @@ CREATE TABLE IF NOT EXISTS `CharTitles` (
   `name1_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   `maskID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CharacterFacialHairStyles (DBFilesClient\CharacterFacialHairStyles.dbc, CharacterFacialHairStylesRec): 8 columns, 32 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `CharacterFacialHairStyles` (
@@ -639,7 +639,7 @@ CREATE TABLE IF NOT EXISTS `CharacterFacialHairStyles` (
   `geoset_3` INT NOT NULL DEFAULT 0,
   `geoset_4` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ChatChannels (DBFilesClient\ChatChannels.dbc, ChatChannelsRec): 37 columns, 148 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ChatChannels` (
@@ -681,7 +681,7 @@ CREATE TABLE IF NOT EXISTS `ChatChannels` (
   `shortcut_loc15` TEXT NOT NULL DEFAULT (''),
   `shortcut_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ChatProfanity (DBFilesClient\ChatProfanity.dbc, ChatProfanityRec): 3 columns, 12 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ChatProfanity` (
@@ -689,7 +689,7 @@ CREATE TABLE IF NOT EXISTS `ChatProfanity` (
   `text` TEXT NOT NULL DEFAULT (''),
   `language` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ChrClasses (DBFilesClient\ChrClasses.dbc, ChrClassesRec): 60 columns, 240 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `ChrClasses` (
@@ -754,7 +754,7 @@ CREATE TABLE IF NOT EXISTS `ChrClasses` (
   `cinematicSequenceID` INT NOT NULL DEFAULT 0,
   `requiredExpansion` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ChrRaces (DBFilesClient\ChrRaces.dbc, ChrRacesRec): 69 columns, 276 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `ChrRaces` (
@@ -828,7 +828,7 @@ CREATE TABLE IF NOT EXISTS `ChrRaces` (
   `hairCustomization` TEXT NOT NULL DEFAULT (''),
   `requiredExpansion` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CinematicCamera (DBFilesClient\CinematicCamera.dbc, CinematicCameraRec): 7 columns, 28 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `CinematicCamera` (
@@ -840,7 +840,7 @@ CREATE TABLE IF NOT EXISTS `CinematicCamera` (
   `origin_2` FLOAT NOT NULL DEFAULT 0,
   `originFacing` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CinematicSequences (DBFilesClient\CinematicSequences.dbc, CinematicSequencesRec): 10 columns, 40 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `CinematicSequences` (
@@ -855,7 +855,7 @@ CREATE TABLE IF NOT EXISTS `CinematicSequences` (
   `camera_6` INT NOT NULL DEFAULT 0,
   `camera_7` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CreatureDisplayInfoExtra (DBFilesClient\CreatureDisplayInfoExtra.dbc, CreatureDisplayInfoExtraRec): 21 columns, 84 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `CreatureDisplayInfoExtra` (
@@ -881,7 +881,7 @@ CREATE TABLE IF NOT EXISTS `CreatureDisplayInfoExtra` (
   `flags` INT NOT NULL DEFAULT 0,
   `BakeName` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CreatureDisplayInfo (DBFilesClient\CreatureDisplayInfo.dbc, CreatureDisplayInfoRec): 16 columns, 64 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `CreatureDisplayInfo` (
@@ -902,7 +902,7 @@ CREATE TABLE IF NOT EXISTS `CreatureDisplayInfo` (
   `creatureGeosetData` INT NOT NULL DEFAULT 0,
   `objectEffectPackageID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CreatureFamily (DBFilesClient\CreatureFamily.dbc, CreatureFamilyRec): 28 columns, 112 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `CreatureFamily` (
@@ -935,7 +935,7 @@ CREATE TABLE IF NOT EXISTS `CreatureFamily` (
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   `iconFile` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CreatureModelData (DBFilesClient\CreatureModelData.dbc, CreatureModelDataRec): 28 columns, 112 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `CreatureModelData` (
@@ -968,14 +968,14 @@ CREATE TABLE IF NOT EXISTS `CreatureModelData` (
   `missileCollisionPush` FLOAT NOT NULL DEFAULT 0,
   `missileCollisionRaise` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CreatureMovementInfo (DBFilesClient\CreatureMovementInfo.dbc, CreatureMovementInfoRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `CreatureMovementInfo` (
   `id` INT NOT NULL DEFAULT 0,
   `smoothFacingChaseRate` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CreatureSoundData (DBFilesClient\CreatureSoundData.dbc, CreatureSoundDataRec): 38 columns, 152 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `CreatureSoundData` (
@@ -1018,7 +1018,7 @@ CREATE TABLE IF NOT EXISTS `CreatureSoundData` (
   `submergedSoundID` INT NOT NULL DEFAULT 0,
   `creatureSoundDataIdpet` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CreatureSpellData (DBFilesClient\CreatureSpellData.dbc, CreatureSpellDataRec): 9 columns, 36 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `CreatureSpellData` (
@@ -1032,7 +1032,7 @@ CREATE TABLE IF NOT EXISTS `CreatureSpellData` (
   `availability_2` INT NOT NULL DEFAULT 0,
   `availability_3` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CreatureType (DBFilesClient\CreatureType.dbc, CreatureTypeRec): 19 columns, 76 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `CreatureType` (
@@ -1056,7 +1056,7 @@ CREATE TABLE IF NOT EXISTS `CreatureType` (
   `name_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   `flags` INT NOT NULL DEFAULT 0 COMMENT 'CREATURE_TYPE_REC_FLAGS',
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CurrencyCategory (DBFilesClient\CurrencyCategory.dbc, CurrencyCategoryRec): 19 columns, 76 bytes a row; exported ORDER BY `flags`,`id`
 CREATE TABLE IF NOT EXISTS `CurrencyCategory` (
@@ -1080,7 +1080,7 @@ CREATE TABLE IF NOT EXISTS `CurrencyCategory` (
   `name_loc15` TEXT NOT NULL DEFAULT (''),
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- CurrencyTypes (DBFilesClient\CurrencyTypes.dbc, CurrencyTypesRec): 4 columns, 16 bytes a row; exported ORDER BY `categoryID`,`id`
 CREATE TABLE IF NOT EXISTS `CurrencyTypes` (
@@ -1089,7 +1089,7 @@ CREATE TABLE IF NOT EXISTS `CurrencyTypes` (
   `categoryID` INT NOT NULL DEFAULT 0,
   `bitIndex` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- DanceMoves (DBFilesClient\DanceMoves.dbc, DanceMovesRec): 24 columns, 96 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `DanceMoves` (
@@ -1118,7 +1118,7 @@ CREATE TABLE IF NOT EXISTS `DanceMoves` (
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   `lockID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- DeathThudLookups (DBFilesClient\DeathThudLookups.dbc, DeathThudLookupsRec): 5 columns, 20 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `DeathThudLookups` (
@@ -1128,7 +1128,7 @@ CREATE TABLE IF NOT EXISTS `DeathThudLookups` (
   `SoundEntryID` INT NOT NULL DEFAULT 0,
   `SoundEntryIDWater` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- DeclinedWordCases (DBFilesClient\DeclinedWordCases.dbc, DeclinedWordCasesRec): 4 columns, 16 bytes a row; exported ORDER BY `declinedWordID`,`caseIndex`,`id`
 CREATE TABLE IF NOT EXISTS `DeclinedWordCases` (
@@ -1137,14 +1137,14 @@ CREATE TABLE IF NOT EXISTS `DeclinedWordCases` (
   `caseIndex` INT NOT NULL DEFAULT 0,
   `declinedWord` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- DeclinedWord (DBFilesClient\DeclinedWord.dbc, DeclinedWordRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `DeclinedWord` (
   `id` INT NOT NULL DEFAULT 0,
   `word` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- DestructibleModelData (DBFilesClient\DestructibleModelData.dbc, DestructibleModelDataRec): 19 columns, 76 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `DestructibleModelData` (
@@ -1168,7 +1168,7 @@ CREATE TABLE IF NOT EXISTS `DestructibleModelData` (
   `healEffect` INT NOT NULL DEFAULT 0,
   `healEffectSpeed` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- DungeonEncounter (DBFilesClient\DungeonEncounter.dbc, DungeonEncounterRec): 23 columns, 92 bytes a row; exported ORDER BY `mapID`,`orderIndex`,`id`
 CREATE TABLE IF NOT EXISTS `DungeonEncounter` (
@@ -1196,7 +1196,7 @@ CREATE TABLE IF NOT EXISTS `DungeonEncounter` (
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   `spellIconID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- DungeonMapChunk (DBFilesClient\DungeonMapChunk.dbc, DungeonMapChunkRec): 5 columns, 20 bytes a row; exported ORDER BY `mapID`,`wmogroupID`,`minZ`,`id`
 CREATE TABLE IF NOT EXISTS `DungeonMapChunk` (
@@ -1206,7 +1206,7 @@ CREATE TABLE IF NOT EXISTS `DungeonMapChunk` (
   `dungeonMapID` INT NOT NULL DEFAULT 0,
   `minZ` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- DungeonMap (DBFilesClient\DungeonMap.dbc, DungeonMapRec): 8 columns, 32 bytes a row; exported ORDER BY `mapID`,`floorIndex`,`id`
 CREATE TABLE IF NOT EXISTS `DungeonMap` (
@@ -1219,7 +1219,7 @@ CREATE TABLE IF NOT EXISTS `DungeonMap` (
   `boundsY_h` FLOAT NOT NULL DEFAULT 0,
   `parentWorldMapID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- DurabilityCosts (DBFilesClient\DurabilityCosts.dbc, DurabilityCostsRec): 30 columns, 120 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `DurabilityCosts` (
@@ -1254,14 +1254,14 @@ CREATE TABLE IF NOT EXISTS `DurabilityCosts` (
   `armorSubClassCost_6` INT NOT NULL DEFAULT 0,
   `armorSubClassCost_7` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- DurabilityQuality (DBFilesClient\DurabilityQuality.dbc, DurabilityQualityRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `DurabilityQuality` (
   `id` INT NOT NULL DEFAULT 0,
   `data` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Emotes (DBFilesClient\Emotes.dbc, EmotesRec): 7 columns, 28 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `Emotes` (
@@ -1273,7 +1273,7 @@ CREATE TABLE IF NOT EXISTS `Emotes` (
   `EmoteSpecProcParam` INT NOT NULL DEFAULT 0,
   `eventSoundID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- EmotesTextData (DBFilesClient\EmotesTextData.dbc, EmotesTextDataRec): 18 columns, 72 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `EmotesTextData` (
@@ -1296,7 +1296,7 @@ CREATE TABLE IF NOT EXISTS `EmotesTextData` (
   `text_lang_loc15` TEXT NOT NULL DEFAULT (''),
   `text_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- EmotesText (DBFilesClient\EmotesText.dbc, EmotesTextRec): 19 columns, 76 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `EmotesText` (
@@ -1320,7 +1320,7 @@ CREATE TABLE IF NOT EXISTS `EmotesText` (
   `emoteText_14` INT NOT NULL DEFAULT 0,
   `emoteText_15` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- EmotesTextSound (DBFilesClient\EmotesTextSound.dbc, EmotesTextSoundRec): 5 columns, 20 bytes a row; exported ORDER BY `emotesTextID`,`id`
 CREATE TABLE IF NOT EXISTS `EmotesTextSound` (
@@ -1330,7 +1330,7 @@ CREATE TABLE IF NOT EXISTS `EmotesTextSound` (
   `sexID` INT NOT NULL DEFAULT 0,
   `soundID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- EnvironmentalDamage (DBFilesClient\EnvironmentalDamage.dbc, EnvironmentalDamageRec): 3 columns, 12 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `EnvironmentalDamage` (
@@ -1338,7 +1338,7 @@ CREATE TABLE IF NOT EXISTS `EnvironmentalDamage` (
   `enumID` INT NOT NULL DEFAULT 0,
   `visualkitID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Exhaustion (DBFilesClient\Exhaustion.dbc, ExhaustionRec): 23 columns, 92 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `Exhaustion` (
@@ -1366,7 +1366,7 @@ CREATE TABLE IF NOT EXISTS `Exhaustion` (
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   `threshold` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- FactionGroup (DBFilesClient\FactionGroup.dbc, FactionGroupRec): 20 columns, 80 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `FactionGroup` (
@@ -1391,7 +1391,7 @@ CREATE TABLE IF NOT EXISTS `FactionGroup` (
   `name_lang_loc15` TEXT NOT NULL DEFAULT (''),
   `name_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Faction (DBFilesClient\Faction.dbc, FactionRec): 57 columns, 228 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `Faction` (
@@ -1453,7 +1453,7 @@ CREATE TABLE IF NOT EXISTS `Faction` (
   `description_loc15` TEXT NOT NULL DEFAULT (''),
   `description_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- FactionTemplate (DBFilesClient\FactionTemplate.dbc, FactionTemplateRec): 14 columns, 56 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `FactionTemplate` (
@@ -1472,7 +1472,7 @@ CREATE TABLE IF NOT EXISTS `FactionTemplate` (
   `friend_2` INT NOT NULL DEFAULT 0,
   `friend_3` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- FileData (DBFilesClient\FileData.dbc, FileDataRec): 3 columns, 12 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `FileData` (
@@ -1480,14 +1480,14 @@ CREATE TABLE IF NOT EXISTS `FileData` (
   `filename` TEXT NOT NULL DEFAULT (''),
   `filepath` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- FootprintTextures (DBFilesClient\FootprintTextures.dbc, FootprintTexturesRec): 2 columns, 8 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `FootprintTextures` (
   `ID` INT NOT NULL DEFAULT 0,
   `FootstepFilename` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- FootstepTerrainLookup (DBFilesClient\FootstepTerrainLookup.dbc, FootstepTerrainLookupRec): 5 columns, 20 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `FootstepTerrainLookup` (
@@ -1497,7 +1497,7 @@ CREATE TABLE IF NOT EXISTS `FootstepTerrainLookup` (
   `SoundID` INT NOT NULL DEFAULT 0,
   `SoundIDSplash` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- GMSurveyAnswers (DBFilesClient\GMSurveyAnswers.dbc, GMSurveyAnswersRec): 20 columns, 80 bytes a row; exported ORDER BY `gmsurveyQuestionID`,`sortIndex`,`id`
 CREATE TABLE IF NOT EXISTS `GMSurveyAnswers` (
@@ -1522,14 +1522,14 @@ CREATE TABLE IF NOT EXISTS `GMSurveyAnswers` (
   `answer_loc15` TEXT NOT NULL DEFAULT (''),
   `answer_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- GMSurveyCurrentSurvey (DBFilesClient\GMSurveyCurrentSurvey.dbc, GMSurveyCurrentSurveyRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `GMSurveyCurrentSurvey` (
   `id` INT NOT NULL DEFAULT 0,
   `gmsurveyID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- GMSurveyQuestions (DBFilesClient\GMSurveyQuestions.dbc, GMSurveyQuestionsRec): 18 columns, 72 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `GMSurveyQuestions` (
@@ -1552,7 +1552,7 @@ CREATE TABLE IF NOT EXISTS `GMSurveyQuestions` (
   `question_loc15` TEXT NOT NULL DEFAULT (''),
   `question_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- GMSurveySurveys (DBFilesClient\GMSurveySurveys.dbc, GMSurveySurveysRec): 11 columns, 44 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `GMSurveySurveys` (
@@ -1568,7 +1568,7 @@ CREATE TABLE IF NOT EXISTS `GMSurveySurveys` (
   `questionIds_8` INT NOT NULL DEFAULT 0,
   `questionIds_9` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- GMTicketCategory (DBFilesClient\GMTicketCategory.dbc, GMTicketCategoryRec): 18 columns, 72 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `GMTicketCategory` (
@@ -1591,7 +1591,7 @@ CREATE TABLE IF NOT EXISTS `GMTicketCategory` (
   `category_loc15` TEXT NOT NULL DEFAULT (''),
   `category_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- GameObjectArtKit (DBFilesClient\GameObjectArtKit.dbc, GameObjectArtKitRec): 8 columns, 32 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `GameObjectArtKit` (
@@ -1604,7 +1604,7 @@ CREATE TABLE IF NOT EXISTS `GameObjectArtKit` (
   `attachModel_2` TEXT NOT NULL DEFAULT (''),
   `attachModel_3` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- GameObjectDisplayInfo (DBFilesClient\GameObjectDisplayInfo.dbc, GameObjectDisplayInfoRec): 19 columns, 76 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `GameObjectDisplayInfo` (
@@ -1628,7 +1628,7 @@ CREATE TABLE IF NOT EXISTS `GameObjectDisplayInfo` (
   `geoBoxMax_2` FLOAT NOT NULL DEFAULT 0,
   `objectEffectPackageID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- GameTables (DBFilesClient\GameTables.dbc, GameTablesRec): 3 columns, 12 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `GameTables` (
@@ -1637,7 +1637,7 @@ CREATE TABLE IF NOT EXISTS `GameTables` (
   `numRows` INT NOT NULL DEFAULT 0,
   `numColumns` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- GameTips (DBFilesClient\GameTips.dbc, GameTipsRec): 18 columns, 72 bytes a row; exported ORDER BY `_RowOrder` IS NULL,`_RowOrder`,`id`
 CREATE TABLE IF NOT EXISTS `GameTips` (
@@ -1662,7 +1662,7 @@ CREATE TABLE IF NOT EXISTS `GameTips` (
   `text_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `_RowOrder` (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- GemProperties (DBFilesClient\GemProperties.dbc, GemPropertiesRec): 5 columns, 20 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `GemProperties` (
@@ -1672,7 +1672,7 @@ CREATE TABLE IF NOT EXISTS `GemProperties` (
   `maxcountItem` INT NOT NULL DEFAULT 0,
   `type` INT NOT NULL DEFAULT 0 COMMENT 'SOCKET_COLOR',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- GlyphProperties (DBFilesClient\GlyphProperties.dbc, GlyphPropertiesRec): 4 columns, 16 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `GlyphProperties` (
@@ -1681,7 +1681,7 @@ CREATE TABLE IF NOT EXISTS `GlyphProperties` (
   `glyphSlotFlags` INT NOT NULL DEFAULT 0,
   `spellIconID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- GlyphSlot (DBFilesClient\GlyphSlot.dbc, GlyphSlotRec): 3 columns, 12 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `GlyphSlot` (
@@ -1689,7 +1689,7 @@ CREATE TABLE IF NOT EXISTS `GlyphSlot` (
   `type` INT NOT NULL DEFAULT 0,
   `tooltip` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- GroundEffectDoodad (DBFilesClient\GroundEffectDoodad.dbc, GroundEffectDoodadRec): 3 columns, 12 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `GroundEffectDoodad` (
@@ -1697,7 +1697,7 @@ CREATE TABLE IF NOT EXISTS `GroundEffectDoodad` (
   `doodadpath` TEXT NOT NULL DEFAULT (''),
   `flags` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- GroundEffectTexture (DBFilesClient\GroundEffectTexture.dbc, GroundEffectTextureRec): 11 columns, 44 bytes a row; exported ORDER BY `_RowOrder` IS NULL,`_RowOrder`,`ID`
 CREATE TABLE IF NOT EXISTS `GroundEffectTexture` (
@@ -1715,7 +1715,7 @@ CREATE TABLE IF NOT EXISTS `GroundEffectTexture` (
   `sound` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`),
   KEY `_RowOrder` (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- HelmetGeosetVisData (DBFilesClient\HelmetGeosetVisData.dbc, HelmetGeosetVisDataRec): 8 columns, 32 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `HelmetGeosetVisData` (
@@ -1728,7 +1728,7 @@ CREATE TABLE IF NOT EXISTS `HelmetGeosetVisData` (
   `hideGeoset_5` INT NOT NULL DEFAULT 0,
   `hideGeoset_6` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- HolidayDescriptions (DBFilesClient\HolidayDescriptions.dbc, HolidayDescriptionsRec): 18 columns, 72 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `HolidayDescriptions` (
@@ -1751,7 +1751,7 @@ CREATE TABLE IF NOT EXISTS `HolidayDescriptions` (
   `description_loc15` TEXT NOT NULL DEFAULT (''),
   `description_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- HolidayNames (DBFilesClient\HolidayNames.dbc, HolidayNamesRec): 18 columns, 72 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `HolidayNames` (
@@ -1774,7 +1774,7 @@ CREATE TABLE IF NOT EXISTS `HolidayNames` (
   `name_loc15` TEXT NOT NULL DEFAULT (''),
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Holidays (DBFilesClient\Holidays.dbc, HolidaysRec): 55 columns, 220 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `Holidays` (
@@ -1834,7 +1834,7 @@ CREATE TABLE IF NOT EXISTS `Holidays` (
   `calendarFilterType` INT NOT NULL DEFAULT 0 COMMENT 'ENUM; ENUM HOLIDAY_CALENDAR_FILTER_TYPE',
   `flags` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemBagFamily (DBFilesClient\ItemBagFamily.dbc, ItemBagFamilyRec): 18 columns, 72 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ItemBagFamily` (
@@ -1857,7 +1857,7 @@ CREATE TABLE IF NOT EXISTS `ItemBagFamily` (
   `name_loc15` TEXT NOT NULL DEFAULT (''),
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemClass (DBFilesClient\ItemClass.dbc, ItemClassRec): 20 columns, 80 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `ItemClass` (
@@ -1883,7 +1883,7 @@ CREATE TABLE IF NOT EXISTS `ItemClass` (
   `className_lang_loc15` TEXT NOT NULL DEFAULT (''),
   `className_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemCondExtCosts (DBFilesClient\ItemCondExtCosts.dbc, ItemCondExtCostsRec): 4 columns, 16 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ItemCondExtCosts` (
@@ -1892,7 +1892,7 @@ CREATE TABLE IF NOT EXISTS `ItemCondExtCosts` (
   `itemExtendedCostEntry` INT NOT NULL DEFAULT 0,
   `arenaSeason` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemDisplayInfo (DBFilesClient\ItemDisplayInfo.dbc, ItemDisplayInfoRec): 25 columns, 100 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `ItemDisplayInfo` (
@@ -1922,7 +1922,7 @@ CREATE TABLE IF NOT EXISTS `ItemDisplayInfo` (
   `itemVisual` INT NOT NULL DEFAULT 0,
   `particleColorID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemExtendedCost (DBFilesClient\ItemExtendedCost.dbc, ItemExtendedCostRec): 16 columns, 64 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ItemExtendedCost` (
@@ -1943,7 +1943,7 @@ CREATE TABLE IF NOT EXISTS `ItemExtendedCost` (
   `requiredArenaRating` INT NOT NULL DEFAULT 0,
   `itemPurchaseGroup` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemGroupSounds (DBFilesClient\ItemGroupSounds.dbc, ItemGroupSoundsRec): 5 columns, 20 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `ItemGroupSounds` (
@@ -1953,7 +1953,7 @@ CREATE TABLE IF NOT EXISTS `ItemGroupSounds` (
   `sound_2` INT NOT NULL DEFAULT 0,
   `sound_3` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemLimitCategory (DBFilesClient\ItemLimitCategory.dbc, ItemLimitCategoryRec): 20 columns, 80 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ItemLimitCategory` (
@@ -1978,7 +1978,7 @@ CREATE TABLE IF NOT EXISTS `ItemLimitCategory` (
   `quantity` INT NOT NULL DEFAULT 0,
   `flags` INT NOT NULL DEFAULT 0 COMMENT 'ITEM_LIMIT_CATEGORY_FLAGS',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemPetFood (DBFilesClient\ItemPetFood.dbc, ItemPetFoodRec): 18 columns, 72 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ItemPetFood` (
@@ -2001,7 +2001,7 @@ CREATE TABLE IF NOT EXISTS `ItemPetFood` (
   `name_loc15` TEXT NOT NULL DEFAULT (''),
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemPurchaseGroup (DBFilesClient\ItemPurchaseGroup.dbc, ItemPurchaseGroupRec): 26 columns, 104 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ItemPurchaseGroup` (
@@ -2032,7 +2032,7 @@ CREATE TABLE IF NOT EXISTS `ItemPurchaseGroup` (
   `name_loc15` TEXT NOT NULL DEFAULT (''),
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemRandomProperties (DBFilesClient\ItemRandomProperties.dbc, ItemRandomPropertiesRec): 24 columns, 96 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ItemRandomProperties` (
@@ -2061,7 +2061,7 @@ CREATE TABLE IF NOT EXISTS `ItemRandomProperties` (
   `nameLang_loc15` TEXT NOT NULL DEFAULT (''),
   `nameLang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemRandomSuffix (DBFilesClient\ItemRandomSuffix.dbc, ItemRandomSuffixRec): 29 columns, 116 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ItemRandomSuffix` (
@@ -2095,7 +2095,7 @@ CREATE TABLE IF NOT EXISTS `ItemRandomSuffix` (
   `allocationPct_3` INT NOT NULL DEFAULT 0,
   `allocationPct_4` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Item (DBFilesClient\Item.dbc, ItemRec): 8 columns, 32 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `Item` (
@@ -2108,7 +2108,7 @@ CREATE TABLE IF NOT EXISTS `Item` (
   `inventoryType` INT NOT NULL DEFAULT 0 COMMENT 'INVENTORY_TYPES',
   `sheatheType` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemSet (DBFilesClient\ItemSet.dbc, ItemSetRec): 53 columns, 212 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ItemSet` (
@@ -2166,7 +2166,7 @@ CREATE TABLE IF NOT EXISTS `ItemSet` (
   `requiredSkill` INT NOT NULL DEFAULT 0,
   `requiredSkillRank` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemSubClassMask (DBFilesClient\ItemSubClassMask.dbc, ItemSubClassMaskRec): 19 columns, 76 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `ItemSubClassMask` (
@@ -2191,7 +2191,7 @@ CREATE TABLE IF NOT EXISTS `ItemSubClassMask` (
   `name_loc15` TEXT NOT NULL DEFAULT (''),
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemSubClass (DBFilesClient\ItemSubClass.dbc, ItemSubClassRec): 44 columns, 176 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `ItemSubClass` (
@@ -2241,14 +2241,14 @@ CREATE TABLE IF NOT EXISTS `ItemSubClass` (
   `verboseName_lang_loc15` TEXT NOT NULL DEFAULT (''),
   `verboseName_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemVisualEffects (DBFilesClient\ItemVisualEffects.dbc, ItemVisualEffectsRec): 2 columns, 8 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `ItemVisualEffects` (
   `ID` INT NOT NULL DEFAULT 0,
   `Model` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ItemVisuals (DBFilesClient\ItemVisuals.dbc, ItemVisualsRec): 6 columns, 24 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `ItemVisuals` (
@@ -2259,7 +2259,7 @@ CREATE TABLE IF NOT EXISTS `ItemVisuals` (
   `Slot_3` INT NOT NULL DEFAULT 0,
   `Slot_4` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- LanguageWords (DBFilesClient\LanguageWords.dbc, LanguageWordsRec): 3 columns, 12 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `LanguageWords` (
@@ -2267,7 +2267,7 @@ CREATE TABLE IF NOT EXISTS `LanguageWords` (
   `languageID` INT NOT NULL DEFAULT 0,
   `word` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Languages (DBFilesClient\Languages.dbc, LanguagesRec): 18 columns, 72 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `Languages` (
@@ -2290,7 +2290,7 @@ CREATE TABLE IF NOT EXISTS `Languages` (
   `name_lang_loc15` TEXT NOT NULL DEFAULT (''),
   `name_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- LfgDungeonExpansion (DBFilesClient\LfgDungeonExpansion.dbc, LfgDungeonExpansionRec): 8 columns, 32 bytes a row; exported ORDER BY `lfgID`,`expansionLevel`,`id`
 CREATE TABLE IF NOT EXISTS `LfgDungeonExpansion` (
@@ -2303,7 +2303,7 @@ CREATE TABLE IF NOT EXISTS `LfgDungeonExpansion` (
   `targetLevelMin` INT NOT NULL DEFAULT 0,
   `targetLevelMax` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- LfgDungeonGroup (DBFilesClient\LfgDungeonGroup.dbc, LfgDungeonGroupRec): 21 columns, 84 bytes a row; exported ORDER BY `orderIndex`,`id`
 CREATE TABLE IF NOT EXISTS `LfgDungeonGroup` (
@@ -2329,7 +2329,7 @@ CREATE TABLE IF NOT EXISTS `LfgDungeonGroup` (
   `parentGroupID` INT NOT NULL DEFAULT 0,
   `typeID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- LfgDungeons (DBFilesClient\LfgDungeons.dbc, LfgDungeonsRec): 49 columns, 196 bytes a row; exported ORDER BY `typeID`,`id`
 CREATE TABLE IF NOT EXISTS `LfgDungeons` (
@@ -2383,7 +2383,7 @@ CREATE TABLE IF NOT EXISTS `LfgDungeons` (
   `description_loc15` TEXT NOT NULL DEFAULT (''),
   `description_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- LightFloatBand (DBFilesClient\LightFloatBand.dbc, LightFloatBandRec): 34 columns, 136 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `LightFloatBand` (
@@ -2422,7 +2422,7 @@ CREATE TABLE IF NOT EXISTS `LightFloatBand` (
   `data_14` FLOAT NOT NULL DEFAULT 0,
   `data_15` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- LightIntBand (DBFilesClient\LightIntBand.dbc, LightIntBandRec): 34 columns, 136 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `LightIntBand` (
@@ -2461,7 +2461,7 @@ CREATE TABLE IF NOT EXISTS `LightIntBand` (
   `data_14` INT NOT NULL DEFAULT 0,
   `data_15` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- LightParams (DBFilesClient\LightParams.dbc, LightParamsRec): 9 columns, 36 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `LightParams` (
@@ -2475,7 +2475,7 @@ CREATE TABLE IF NOT EXISTS `LightParams` (
   `oceanShallowAlpha` FLOAT NOT NULL DEFAULT 0,
   `oceanDeepAlpha` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Light (DBFilesClient\Light.dbc, LightRec): 15 columns, 60 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `Light` (
@@ -2495,7 +2495,7 @@ CREATE TABLE IF NOT EXISTS `Light` (
   `lightParamsID_6` INT NOT NULL DEFAULT 0,
   `lightParamsID_7` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- LightSkybox (DBFilesClient\LightSkybox.dbc, LightSkyboxRec): 3 columns, 12 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `LightSkybox` (
@@ -2503,7 +2503,7 @@ CREATE TABLE IF NOT EXISTS `LightSkybox` (
   `name` TEXT NOT NULL DEFAULT (''),
   `flags` INT NOT NULL DEFAULT 0 COMMENT 'LIGHT_SKYBOX_FLAGS',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- LiquidMaterial (DBFilesClient\LiquidMaterial.dbc, LiquidMaterialRec): 3 columns, 12 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `LiquidMaterial` (
@@ -2511,7 +2511,7 @@ CREATE TABLE IF NOT EXISTS `LiquidMaterial` (
   `lvf` INT NOT NULL DEFAULT 0,
   `flags` INT NOT NULL DEFAULT 0 COMMENT 'LIQUID_MATERIAL_FLAGS',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- LiquidType (DBFilesClient\LiquidType.dbc, LiquidTypeRec): 45 columns, 180 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `LiquidType` (
@@ -2561,7 +2561,7 @@ CREATE TABLE IF NOT EXISTS `LiquidType` (
   `int_2` INT NOT NULL DEFAULT 0,
   `int_3` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- LoadingScreenTaxiSplines (DBFilesClient\LoadingScreenTaxiSplines.dbc, LoadingScreenTaxiSplinesRec): 19 columns, 76 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `LoadingScreenTaxiSplines` (
@@ -2585,7 +2585,7 @@ CREATE TABLE IF NOT EXISTS `LoadingScreenTaxiSplines` (
   `locy_7` FLOAT NOT NULL DEFAULT 0,
   `legIndex` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- LoadingScreens (DBFilesClient\LoadingScreens.dbc, LoadingScreensRec): 4 columns, 16 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `LoadingScreens` (
@@ -2594,7 +2594,7 @@ CREATE TABLE IF NOT EXISTS `LoadingScreens` (
   `fileName` TEXT NOT NULL DEFAULT (''),
   `hasWideScreen` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Lock (DBFilesClient\Lock.dbc, LockRec): 33 columns, 132 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `Lock` (
@@ -2632,7 +2632,7 @@ CREATE TABLE IF NOT EXISTS `Lock` (
   `Action_6` INT NOT NULL DEFAULT 0 COMMENT 'LOCK_ACTION',
   `Action_7` INT NOT NULL DEFAULT 0 COMMENT 'LOCK_ACTION',
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- LockType (DBFilesClient\LockType.dbc, LockTypeRec): 53 columns, 212 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `LockType` (
@@ -2690,7 +2690,7 @@ CREATE TABLE IF NOT EXISTS `LockType` (
   `verb_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   `cursorName` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- MailTemplate (DBFilesClient\MailTemplate.dbc, MailTemplateRec): 35 columns, 140 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `MailTemplate` (
@@ -2730,7 +2730,7 @@ CREATE TABLE IF NOT EXISTS `MailTemplate` (
   `body_loc15` TEXT NOT NULL DEFAULT (''),
   `body_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- MapDifficulty (DBFilesClient\MapDifficulty.dbc, MapDifficultyRec): 23 columns, 92 bytes a row; exported ORDER BY `mapID`,`id`
 CREATE TABLE IF NOT EXISTS `MapDifficulty` (
@@ -2758,7 +2758,7 @@ CREATE TABLE IF NOT EXISTS `MapDifficulty` (
   `maxPlayers` INT NOT NULL DEFAULT 0,
   `difficultystring` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Map (DBFilesClient\Map.dbc, MapRec): 66 columns, 264 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `Map` (
@@ -2829,7 +2829,7 @@ CREATE TABLE IF NOT EXISTS `Map` (
   `raidOffset` INT NOT NULL DEFAULT 0,
   `maxPlayers` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Material (DBFilesClient\Material.dbc, MaterialRec): 5 columns, 20 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `Material` (
@@ -2839,14 +2839,14 @@ CREATE TABLE IF NOT EXISTS `Material` (
   `sheatheSoundID` INT NOT NULL DEFAULT 0,
   `unsheatheSoundID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- MovieFileData (DBFilesClient\MovieFileData.dbc, MovieFileDataRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `MovieFileData` (
   `id` INT NOT NULL DEFAULT 0,
   `resolution` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Movie (DBFilesClient\Movie.dbc, MovieRec): 3 columns, 12 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `Movie` (
@@ -2854,7 +2854,7 @@ CREATE TABLE IF NOT EXISTS `Movie` (
   `filename` TEXT NOT NULL DEFAULT (''),
   `volume` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- MovieVariation (DBFilesClient\MovieVariation.dbc, MovieVariationRec): 3 columns, 12 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `MovieVariation` (
@@ -2862,7 +2862,7 @@ CREATE TABLE IF NOT EXISTS `MovieVariation` (
   `movieID` INT NOT NULL DEFAULT 0,
   `fileDataID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- NPCSounds (DBFilesClient\NPCSounds.dbc, NPCSoundsRec): 5 columns, 20 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `NPCSounds` (
@@ -2872,7 +2872,7 @@ CREATE TABLE IF NOT EXISTS `NPCSounds` (
   `SoundID_2` INT NOT NULL DEFAULT 0,
   `SoundID_3` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- NameGen (DBFilesClient\NameGen.dbc, NameGenRec): 4 columns, 16 bytes a row; exported ORDER BY `raceID`,`sex`,`id`
 CREATE TABLE IF NOT EXISTS `NameGen` (
@@ -2881,7 +2881,7 @@ CREATE TABLE IF NOT EXISTS `NameGen` (
   `raceID` INT NOT NULL DEFAULT 0,
   `sex` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- NamesProfanity (DBFilesClient\NamesProfanity.dbc, NamesProfanityRec): 3 columns, 12 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `NamesProfanity` (
@@ -2889,7 +2889,7 @@ CREATE TABLE IF NOT EXISTS `NamesProfanity` (
   `Name` TEXT NOT NULL DEFAULT (''),
   `language` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- NamesReserved (DBFilesClient\NamesReserved.dbc, NamesReservedRec): 3 columns, 12 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `NamesReserved` (
@@ -2897,14 +2897,14 @@ CREATE TABLE IF NOT EXISTS `NamesReserved` (
   `Name` TEXT NOT NULL DEFAULT (''),
   `language` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ObjectEffectGroup (DBFilesClient\ObjectEffectGroup.dbc, ObjectEffectGroupRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ObjectEffectGroup` (
   `id` INT NOT NULL DEFAULT 0,
   `name` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ObjectEffectModifier (DBFilesClient\ObjectEffectModifier.dbc, ObjectEffectModifierRec): 8 columns, 32 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ObjectEffectModifier` (
@@ -2917,7 +2917,7 @@ CREATE TABLE IF NOT EXISTS `ObjectEffectModifier` (
   `param_2` FLOAT NOT NULL DEFAULT 0,
   `param_3` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ObjectEffectPackageElem (DBFilesClient\ObjectEffectPackageElem.dbc, ObjectEffectPackageElemRec): 4 columns, 16 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ObjectEffectPackageElem` (
@@ -2926,14 +2926,14 @@ CREATE TABLE IF NOT EXISTS `ObjectEffectPackageElem` (
   `objectEffectGroupID` INT NOT NULL DEFAULT 0,
   `stateType` INT NOT NULL DEFAULT 0 COMMENT 'ENUM; ENUM OBJECT_EFFECT_STATE',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ObjectEffectPackage (DBFilesClient\ObjectEffectPackage.dbc, ObjectEffectPackageRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ObjectEffectPackage` (
   `id` INT NOT NULL DEFAULT 0,
   `name` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ObjectEffect (DBFilesClient\ObjectEffect.dbc, ObjectEffectRec): 12 columns, 48 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ObjectEffect` (
@@ -2950,7 +2950,7 @@ CREATE TABLE IF NOT EXISTS `ObjectEffect` (
   `offset_2` FLOAT NOT NULL DEFAULT 0,
   `objectEffectModifierID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- OverrideSpellData (DBFilesClient\OverrideSpellData.dbc, OverrideSpellDataRec): 12 columns, 48 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `OverrideSpellData` (
@@ -2967,7 +2967,7 @@ CREATE TABLE IF NOT EXISTS `OverrideSpellData` (
   `spells_9` INT NOT NULL DEFAULT 0,
   `flags` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Package (DBFilesClient\Package.dbc, PackageRec): 20 columns, 80 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `Package` (
@@ -2992,14 +2992,14 @@ CREATE TABLE IF NOT EXISTS `Package` (
   `name_loc15` TEXT NOT NULL DEFAULT (''),
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- PageTextMaterial (DBFilesClient\PageTextMaterial.dbc, PageTextMaterialRec): 2 columns, 8 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `PageTextMaterial` (
   `ID` INT NOT NULL DEFAULT 0,
   `name` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- PaperDollItemFrame (DBFilesClient\PaperDollItemFrame.dbc, PaperDollItemFrameRec): 3 columns, 12 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `PaperDollItemFrame` (
@@ -3008,7 +3008,7 @@ CREATE TABLE IF NOT EXISTS `PaperDollItemFrame` (
   `SlotIcon` TEXT NOT NULL DEFAULT (''),
   `SlotNumber` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ParticleColor (DBFilesClient\ParticleColor.dbc, ParticleColorRec): 10 columns, 40 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ParticleColor` (
@@ -3023,7 +3023,7 @@ CREATE TABLE IF NOT EXISTS `ParticleColor` (
   `end_1` INT NOT NULL DEFAULT 0,
   `end_2` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- PetPersonality (DBFilesClient\PetPersonality.dbc, PetPersonalityRec): 24 columns, 96 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `PetPersonality` (
@@ -3052,7 +3052,7 @@ CREATE TABLE IF NOT EXISTS `PetPersonality` (
   `happinessDamage_1` FLOAT NOT NULL DEFAULT 0,
   `happinessDamage_2` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- PowerDisplay (DBFilesClient\PowerDisplay.dbc, PowerDisplayRec): 6 columns, 15 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `PowerDisplay` (
@@ -3063,7 +3063,7 @@ CREATE TABLE IF NOT EXISTS `PowerDisplay` (
   `green` TINYINT NOT NULL DEFAULT 0,
   `blue` TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- PvpDifficulty (DBFilesClient\PvpDifficulty.dbc, PvpDifficultyRec): 6 columns, 24 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `PvpDifficulty` (
@@ -3074,7 +3074,7 @@ CREATE TABLE IF NOT EXISTS `PvpDifficulty` (
   `maxLevel` INT NOT NULL DEFAULT 0,
   `difficulty` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- QuestFactionReward (DBFilesClient\QuestFactionReward.dbc, QuestFactionRewardRec): 11 columns, 44 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `QuestFactionReward` (
@@ -3090,7 +3090,7 @@ CREATE TABLE IF NOT EXISTS `QuestFactionReward` (
   `difficulty_8` INT NOT NULL DEFAULT 0,
   `difficulty_9` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- QuestInfo (DBFilesClient\QuestInfo.dbc, QuestInfoRec): 18 columns, 72 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `QuestInfo` (
@@ -3113,7 +3113,7 @@ CREATE TABLE IF NOT EXISTS `QuestInfo` (
   `InfoName_lang_loc15` TEXT NOT NULL DEFAULT (''),
   `InfoName_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- QuestSort (DBFilesClient\QuestSort.dbc, QuestSortRec): 18 columns, 72 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `QuestSort` (
@@ -3136,7 +3136,7 @@ CREATE TABLE IF NOT EXISTS `QuestSort` (
   `SortName_lang_loc15` TEXT NOT NULL DEFAULT (''),
   `SortName_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- QuestXP (DBFilesClient\QuestXP.dbc, QuestXPRec): 11 columns, 44 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `QuestXP` (
@@ -3152,7 +3152,7 @@ CREATE TABLE IF NOT EXISTS `QuestXP` (
   `difficulty_8` INT NOT NULL DEFAULT 0,
   `difficulty_9` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- RandPropPoints (DBFilesClient\RandPropPoints.dbc, RandPropPointsRec): 16 columns, 64 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `RandPropPoints` (
@@ -3173,7 +3173,7 @@ CREATE TABLE IF NOT EXISTS `RandPropPoints` (
   `good_3` INT NOT NULL DEFAULT 0,
   `good_4` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Resistances (DBFilesClient\Resistances.dbc, ResistancesRec): 20 columns, 80 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `Resistances` (
@@ -3198,7 +3198,7 @@ CREATE TABLE IF NOT EXISTS `Resistances` (
   `name_lang_loc15` TEXT NOT NULL DEFAULT (''),
   `name_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ScalingStatDistribution (DBFilesClient\ScalingStatDistribution.dbc, ScalingStatDistributionRec): 22 columns, 88 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ScalingStatDistribution` (
@@ -3225,7 +3225,7 @@ CREATE TABLE IF NOT EXISTS `ScalingStatDistribution` (
   `bonus_9` INT NOT NULL DEFAULT 0,
   `maxlevel` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ScalingStatValues (DBFilesClient\ScalingStatValues.dbc, ScalingStatValuesRec): 24 columns, 96 bytes a row; exported ORDER BY `charlevel`,`id`
 CREATE TABLE IF NOT EXISTS `ScalingStatValues` (
@@ -3254,7 +3254,7 @@ CREATE TABLE IF NOT EXISTS `ScalingStatValues` (
   `mailChestArmor` INT NOT NULL DEFAULT 0,
   `plateChestArmor` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ScreenEffect (DBFilesClient\ScreenEffect.dbc, ScreenEffectRec): 10 columns, 40 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ScreenEffect` (
@@ -3269,7 +3269,7 @@ CREATE TABLE IF NOT EXISTS `ScreenEffect` (
   `soundAmbienceID` INT NOT NULL DEFAULT 0,
   `zoneMusicID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ServerMessages (DBFilesClient\ServerMessages.dbc, ServerMessagesRec): 18 columns, 72 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ServerMessages` (
@@ -3292,7 +3292,7 @@ CREATE TABLE IF NOT EXISTS `ServerMessages` (
   `text_loc15` TEXT NOT NULL DEFAULT (''),
   `text_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SheatheSoundLookups (DBFilesClient\SheatheSoundLookups.dbc, SheatheSoundLookupsRec): 7 columns, 28 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SheatheSoundLookups` (
@@ -3304,7 +3304,7 @@ CREATE TABLE IF NOT EXISTS `SheatheSoundLookups` (
   `sheatheSound` INT NOT NULL DEFAULT 0,
   `unsheatheSound` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SkillCostsData (DBFilesClient\SkillCostsData.dbc, SkillCostsDataRec): 5 columns, 20 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SkillCostsData` (
@@ -3314,7 +3314,7 @@ CREATE TABLE IF NOT EXISTS `SkillCostsData` (
   `cost_1` INT NOT NULL DEFAULT 0,
   `cost_2` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SkillLineAbility (DBFilesClient\SkillLineAbility.dbc, SkillLineAbilityRec): 14 columns, 56 bytes a row; exported ORDER BY `skillLine`,`minSkillLineRank`,`ID`
 CREATE TABLE IF NOT EXISTS `SkillLineAbility` (
@@ -3333,7 +3333,7 @@ CREATE TABLE IF NOT EXISTS `SkillLineAbility` (
   `characterPoints_0` INT NOT NULL DEFAULT 0,
   `characterPoints_1` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SkillLineCategory (DBFilesClient\SkillLineCategory.dbc, SkillLineCategoryRec): 19 columns, 76 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SkillLineCategory` (
@@ -3357,7 +3357,7 @@ CREATE TABLE IF NOT EXISTS `SkillLineCategory` (
   `name_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   `sortIndex` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SkillLine (DBFilesClient\SkillLine.dbc, SkillLineRec): 56 columns, 224 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SkillLine` (
@@ -3418,7 +3418,7 @@ CREATE TABLE IF NOT EXISTS `SkillLine` (
   `alternateVerb_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   `canLink` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SkillRaceClassInfo (DBFilesClient\SkillRaceClassInfo.dbc, SkillRaceClassInfoRec): 8 columns, 32 bytes a row; exported ORDER BY `skillID`,`id`
 CREATE TABLE IF NOT EXISTS `SkillRaceClassInfo` (
@@ -3431,7 +3431,7 @@ CREATE TABLE IF NOT EXISTS `SkillRaceClassInfo` (
   `skillTierID` INT NOT NULL DEFAULT 0,
   `skillCostIndex` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SkillTiers (DBFilesClient\SkillTiers.dbc, SkillTiersRec): 33 columns, 132 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SkillTiers` (
@@ -3469,7 +3469,7 @@ CREATE TABLE IF NOT EXISTS `SkillTiers` (
   `value_14` INT NOT NULL DEFAULT 0,
   `value_15` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SoundAmbience (DBFilesClient\SoundAmbience.dbc, SoundAmbienceRec): 3 columns, 12 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SoundAmbience` (
@@ -3477,7 +3477,7 @@ CREATE TABLE IF NOT EXISTS `SoundAmbience` (
   `ambienceID_0` INT NOT NULL DEFAULT 0,
   `ambienceID_1` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SoundEmitters (DBFilesClient\SoundEmitters.dbc, SoundEmittersRec): 10 columns, 40 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SoundEmitters` (
@@ -3492,7 +3492,7 @@ CREATE TABLE IF NOT EXISTS `SoundEmitters` (
   `mapID` INT NOT NULL DEFAULT 0,
   `name` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SoundEntriesAdvanced (DBFilesClient\SoundEntriesAdvanced.dbc, SoundEntriesAdvancedRec): 24 columns, 96 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SoundEntriesAdvanced` (
@@ -3521,7 +3521,7 @@ CREATE TABLE IF NOT EXISTS `SoundEntriesAdvanced` (
   `outerRadius2d` FLOAT NOT NULL DEFAULT 0,
   `name` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SoundEntries (DBFilesClient\SoundEntries.dbc, SoundEntriesRec): 30 columns, 120 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SoundEntries` (
@@ -3556,7 +3556,7 @@ CREATE TABLE IF NOT EXISTS `SoundEntries` (
   `EAXDef` INT NOT NULL DEFAULT 0,
   `soundEntriesAdvancedID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SoundFilterElem (DBFilesClient\SoundFilterElem.dbc, SoundFilterElemRec): 13 columns, 52 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SoundFilterElem` (
@@ -3574,14 +3574,14 @@ CREATE TABLE IF NOT EXISTS `SoundFilterElem` (
   `params_7` FLOAT NOT NULL DEFAULT 0,
   `params_8` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SoundFilter (DBFilesClient\SoundFilter.dbc, SoundFilterRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SoundFilter` (
   `id` INT NOT NULL DEFAULT 0,
   `name` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SoundProviderPreferences (DBFilesClient\SoundProviderPreferences.dbc, SoundProviderPreferencesRec): 24 columns, 96 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SoundProviderPreferences` (
@@ -3610,7 +3610,7 @@ CREATE TABLE IF NOT EXISTS `SoundProviderPreferences` (
   `EAX3HFReference` FLOAT NOT NULL DEFAULT 0,
   `EAX3LFReference` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SoundSamplePreferences (DBFilesClient\SoundSamplePreferences.dbc, SoundSamplePreferencesRec): 17 columns, 68 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SoundSamplePreferences` (
@@ -3632,7 +3632,7 @@ CREATE TABLE IF NOT EXISTS `SoundSamplePreferences` (
   `field0603592015` FLOAT NOT NULL DEFAULT 0,
   `field0603592016` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SoundWaterType (DBFilesClient\SoundWaterType.dbc, SoundWaterTypeRec): 4 columns, 16 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SoundWaterType` (
@@ -3641,14 +3641,14 @@ CREATE TABLE IF NOT EXISTS `SoundWaterType` (
   `soundSubtype` INT NOT NULL DEFAULT 0,
   `SoundID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpamMessages (DBFilesClient\SpamMessages.dbc, SpamMessagesRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SpamMessages` (
   `id` INT NOT NULL DEFAULT 0,
   `text` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellCastTimes (DBFilesClient\SpellCastTimes.dbc, SpellCastTimesRec): 4 columns, 16 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SpellCastTimes` (
@@ -3657,14 +3657,14 @@ CREATE TABLE IF NOT EXISTS `SpellCastTimes` (
   `perLevel` INT NOT NULL DEFAULT 0,
   `minimum` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellCategory (DBFilesClient\SpellCategory.dbc, SpellCategoryRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SpellCategory` (
   `id` INT NOT NULL DEFAULT 0,
   `flags` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellChainEffects (DBFilesClient\SpellChainEffects.dbc, SpellChainEffectsRec): 48 columns, 177 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SpellChainEffects` (
@@ -3717,14 +3717,14 @@ CREATE TABLE IF NOT EXISTS `SpellChainEffects` (
   `textureLength` FLOAT NOT NULL DEFAULT 0,
   `wavePhase` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellDescriptionVariables (DBFilesClient\SpellDescriptionVariables.dbc, SpellDescriptionVariablesRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SpellDescriptionVariables` (
   `id` INT NOT NULL DEFAULT 0,
   `variables` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellDifficulty (DBFilesClient\SpellDifficulty.dbc, SpellDifficultyRec): 5 columns, 20 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SpellDifficulty` (
@@ -3734,7 +3734,7 @@ CREATE TABLE IF NOT EXISTS `SpellDifficulty` (
   `difficultySpellID_2` INT NOT NULL DEFAULT 0,
   `difficultySpellID_3` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellDispelType (DBFilesClient\SpellDispelType.dbc, SpellDispelTypeRec): 21 columns, 84 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SpellDispelType` (
@@ -3760,7 +3760,7 @@ CREATE TABLE IF NOT EXISTS `SpellDispelType` (
   `immunityPossible` INT NOT NULL DEFAULT 0,
   `internalName` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellDuration (DBFilesClient\SpellDuration.dbc, SpellDurationRec): 4 columns, 16 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SpellDuration` (
@@ -3769,7 +3769,7 @@ CREATE TABLE IF NOT EXISTS `SpellDuration` (
   `durationPerLevel` INT NOT NULL DEFAULT 0,
   `maxDuration` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellEffectCameraShakes (DBFilesClient\SpellEffectCameraShakes.dbc, SpellEffectCameraShakesRec): 4 columns, 16 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SpellEffectCameraShakes` (
@@ -3778,7 +3778,7 @@ CREATE TABLE IF NOT EXISTS `SpellEffectCameraShakes` (
   `CameraShake_1` INT NOT NULL DEFAULT 0,
   `CameraShake_2` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellFocusObject (DBFilesClient\SpellFocusObject.dbc, SpellFocusObjectRec): 18 columns, 72 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SpellFocusObject` (
@@ -3801,14 +3801,14 @@ CREATE TABLE IF NOT EXISTS `SpellFocusObject` (
   `name_lang_loc15` TEXT NOT NULL DEFAULT (''),
   `name_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellIcon (DBFilesClient\SpellIcon.dbc, SpellIconRec): 2 columns, 8 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SpellIcon` (
   `ID` INT NOT NULL DEFAULT 0,
   `textureFilename` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellItemEnchantmentCondition (DBFilesClient\SpellItemEnchantmentCondition.dbc, SpellItemEnchantmentConditionRec): 31 columns, 64 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SpellItemEnchantmentCondition` (
@@ -3844,7 +3844,7 @@ CREATE TABLE IF NOT EXISTS `SpellItemEnchantmentCondition` (
   `logic_3` TINYINT NOT NULL DEFAULT 0,
   `logic_4` TINYINT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellItemEnchantment (DBFilesClient\SpellItemEnchantment.dbc, SpellItemEnchantmentRec): 38 columns, 152 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SpellItemEnchantment` (
@@ -3887,7 +3887,7 @@ CREATE TABLE IF NOT EXISTS `SpellItemEnchantment` (
   `requiredSkillRank` INT NOT NULL DEFAULT 0,
   `minLevel` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellMechanic (DBFilesClient\SpellMechanic.dbc, SpellMechanicRec): 18 columns, 72 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SpellMechanic` (
@@ -3910,7 +3910,7 @@ CREATE TABLE IF NOT EXISTS `SpellMechanic` (
   `stateName_loc15` TEXT NOT NULL DEFAULT (''),
   `stateName_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellMissileMotion (DBFilesClient\SpellMissileMotion.dbc, SpellMissileMotionRec): 5 columns, 20 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SpellMissileMotion` (
@@ -3920,7 +3920,7 @@ CREATE TABLE IF NOT EXISTS `SpellMissileMotion` (
   `flags` INT NOT NULL DEFAULT 0,
   `missileCount` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellMissile (DBFilesClient\SpellMissile.dbc, SpellMissileRec): 15 columns, 60 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SpellMissile` (
@@ -3940,7 +3940,7 @@ CREATE TABLE IF NOT EXISTS `SpellMissile` (
   `maxDuration` FLOAT NOT NULL DEFAULT 0,
   `collisionRadius` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellRadius (DBFilesClient\SpellRadius.dbc, SpellRadiusRec): 4 columns, 16 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SpellRadius` (
@@ -3949,7 +3949,7 @@ CREATE TABLE IF NOT EXISTS `SpellRadius` (
   `radiusPerLevel` FLOAT NOT NULL DEFAULT 0,
   `radiusMax` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellRange (DBFilesClient\SpellRange.dbc, SpellRangeRec): 40 columns, 160 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SpellRange` (
@@ -3994,7 +3994,7 @@ CREATE TABLE IF NOT EXISTS `SpellRange` (
   `displayNameShort_lang_loc15` TEXT NOT NULL DEFAULT (''),
   `displayNameShort_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Spell (DBFilesClient\Spell.dbc, SpellRec): 234 columns, 936 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `Spell` (
@@ -4233,7 +4233,7 @@ CREATE TABLE IF NOT EXISTS `Spell` (
   `descriptionVariablesID` INT NOT NULL DEFAULT 0,
   `difficulty` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellRuneCost (DBFilesClient\SpellRuneCost.dbc, SpellRuneCostRec): 5 columns, 20 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SpellRuneCost` (
@@ -4243,7 +4243,7 @@ CREATE TABLE IF NOT EXISTS `SpellRuneCost` (
   `frost` INT NOT NULL DEFAULT 0,
   `runicPower` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellShapeshiftForm (DBFilesClient\SpellShapeshiftForm.dbc, SpellShapeshiftFormRec): 35 columns, 140 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SpellShapeshiftForm` (
@@ -4283,7 +4283,7 @@ CREATE TABLE IF NOT EXISTS `SpellShapeshiftForm` (
   `presetSpellID_6` INT NOT NULL DEFAULT 0,
   `presetSpellID_7` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellVisualEffectName (DBFilesClient\SpellVisualEffectName.dbc, SpellVisualEffectNameRec): 7 columns, 28 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SpellVisualEffectName` (
@@ -4295,7 +4295,7 @@ CREATE TABLE IF NOT EXISTS `SpellVisualEffectName` (
   `minAllowedScale` FLOAT NOT NULL DEFAULT 0,
   `maxAllowedScale` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellVisualKitAreaModel (DBFilesClient\SpellVisualKitAreaModel.dbc, SpellVisualKitAreaModelRec): 3 columns, 12 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SpellVisualKitAreaModel` (
@@ -4303,7 +4303,7 @@ CREATE TABLE IF NOT EXISTS `SpellVisualKitAreaModel` (
   `name` TEXT NOT NULL DEFAULT (''),
   `enumID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellVisualKitModelAttach (DBFilesClient\SpellVisualKitModelAttach.dbc, SpellVisualKitModelAttachRec): 10 columns, 40 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SpellVisualKitModelAttach` (
@@ -4318,7 +4318,7 @@ CREATE TABLE IF NOT EXISTS `SpellVisualKitModelAttach` (
   `pitch` FLOAT NOT NULL DEFAULT 0,
   `roll` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellVisualKit (DBFilesClient\SpellVisualKit.dbc, SpellVisualKitRec): 38 columns, 152 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SpellVisualKit` (
@@ -4361,7 +4361,7 @@ CREATE TABLE IF NOT EXISTS `SpellVisualKit` (
   `charParamThree_3` FLOAT NOT NULL DEFAULT 0,
   `flags` INT NOT NULL DEFAULT 0 COMMENT 'KIT_FLAGS',
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SpellVisual (DBFilesClient\SpellVisual.dbc, SpellVisualRec): 32 columns, 128 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `SpellVisual` (
@@ -4398,14 +4398,14 @@ CREATE TABLE IF NOT EXISTS `SpellVisual` (
   `missileImpactOffset_1` FLOAT NOT NULL DEFAULT 0,
   `missileImpactOffset_2` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- StableSlotPrices (DBFilesClient\StableSlotPrices.dbc, StableSlotPricesRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `StableSlotPrices` (
   `id` INT NOT NULL DEFAULT 0,
   `cost` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Startup_Strings (DBFilesClient\Startup_Strings.dbc, Startup_StringsRec): 19 columns, 76 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `Startup_Strings` (
@@ -4429,7 +4429,7 @@ CREATE TABLE IF NOT EXISTS `Startup_Strings` (
   `message_loc15` TEXT NOT NULL DEFAULT (''),
   `message_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Stationery (DBFilesClient\Stationery.dbc, StationeryRec): 4 columns, 16 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `Stationery` (
@@ -4438,14 +4438,14 @@ CREATE TABLE IF NOT EXISTS `Stationery` (
   `texture` TEXT NOT NULL DEFAULT (''),
   `flags` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- StringLookups (DBFilesClient\StringLookups.dbc, StringLookupsRec): 2 columns, 8 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `StringLookups` (
   `ID` INT NOT NULL DEFAULT 0,
   `String` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- SummonProperties (DBFilesClient\SummonProperties.dbc, SummonPropertiesRec): 6 columns, 24 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `SummonProperties` (
@@ -4456,7 +4456,7 @@ CREATE TABLE IF NOT EXISTS `SummonProperties` (
   `slot` INT NOT NULL DEFAULT 0 COMMENT 'SUMMON_SLOT',
   `flags` INT NOT NULL DEFAULT 0 COMMENT 'SUMMON_PROPERTIES_FLAGS',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Talent (DBFilesClient\Talent.dbc, TalentRec): 23 columns, 92 bytes a row; exported ORDER BY `tabID`,`tierID`,`columnIndex`,`id`
 CREATE TABLE IF NOT EXISTS `Talent` (
@@ -4484,7 +4484,7 @@ CREATE TABLE IF NOT EXISTS `Talent` (
   `categoryMask_0` INT NOT NULL DEFAULT 0,
   `categoryMask_1` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- TalentTab (DBFilesClient\TalentTab.dbc, TalentTabRec): 24 columns, 96 bytes a row; exported ORDER BY `orderIndex`,`id`
 CREATE TABLE IF NOT EXISTS `TalentTab` (
@@ -4513,7 +4513,7 @@ CREATE TABLE IF NOT EXISTS `TalentTab` (
   `orderIndex` INT NOT NULL DEFAULT 0,
   `backgroundFile` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- TaxiNodes (DBFilesClient\TaxiNodes.dbc, TaxiNodesRec): 24 columns, 96 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `TaxiNodes` (
@@ -4542,7 +4542,7 @@ CREATE TABLE IF NOT EXISTS `TaxiNodes` (
   `mountCreatureID_0` INT NOT NULL DEFAULT 0,
   `mountCreatureID_1` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- TaxiPathNode (DBFilesClient\TaxiPathNode.dbc, TaxiPathNodeRec): 11 columns, 44 bytes a row; exported ORDER BY `PathID`,`NodeIndex`,`ID`
 CREATE TABLE IF NOT EXISTS `TaxiPathNode` (
@@ -4558,7 +4558,7 @@ CREATE TABLE IF NOT EXISTS `TaxiPathNode` (
   `arrivalEventID` INT NOT NULL DEFAULT 0,
   `departureEventID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- TaxiPath (DBFilesClient\TaxiPath.dbc, TaxiPathRec): 4 columns, 16 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `TaxiPath` (
@@ -4567,14 +4567,14 @@ CREATE TABLE IF NOT EXISTS `TaxiPath` (
   `ToTaxiNode` INT NOT NULL DEFAULT 0,
   `Cost` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- TeamContributionPoints (DBFilesClient\TeamContributionPoints.dbc, TeamContributionPointsRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `TeamContributionPoints` (
   `id` INT NOT NULL DEFAULT 0,
   `data` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- TerrainType (DBFilesClient\TerrainType.dbc, TerrainTypeRec): 6 columns, 24 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `TerrainType` (
@@ -4586,13 +4586,13 @@ CREATE TABLE IF NOT EXISTS `TerrainType` (
   `SoundID` INT NOT NULL DEFAULT 0,
   `flags` INT NOT NULL DEFAULT 0 COMMENT 'TERRAIN_TYPE_FLAGS',
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- TerrainTypeSounds (DBFilesClient\TerrainTypeSounds.dbc, TerrainTypeSoundsRec): 1 columns, 4 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `TerrainTypeSounds` (
   `ID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- TotemCategory (DBFilesClient\TotemCategory.dbc, TotemCategoryRec): 20 columns, 80 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `TotemCategory` (
@@ -4617,7 +4617,7 @@ CREATE TABLE IF NOT EXISTS `TotemCategory` (
   `totemCategoryType` INT NOT NULL DEFAULT 0,
   `totemCategoryMask` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- TransportAnimation (DBFilesClient\TransportAnimation.dbc, TransportAnimationRec): 7 columns, 28 bytes a row; exported ORDER BY `TransportID`,`ID`
 CREATE TABLE IF NOT EXISTS `TransportAnimation` (
@@ -4629,7 +4629,7 @@ CREATE TABLE IF NOT EXISTS `TransportAnimation` (
   `pos_2` FLOAT NOT NULL DEFAULT 0,
   `sequenceID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- TransportPhysics (DBFilesClient\TransportPhysics.dbc, TransportPhysicsRec): 11 columns, 44 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `TransportPhysics` (
@@ -4645,7 +4645,7 @@ CREATE TABLE IF NOT EXISTS `TransportPhysics` (
   `speedDampThresh` FLOAT NOT NULL DEFAULT 0,
   `speedDamp` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- TransportRotation (DBFilesClient\TransportRotation.dbc, TransportRotationRec): 7 columns, 28 bytes a row; exported ORDER BY `gameObjectsID`,`id`
 CREATE TABLE IF NOT EXISTS `TransportRotation` (
@@ -4657,7 +4657,7 @@ CREATE TABLE IF NOT EXISTS `TransportRotation` (
   `rot_2` FLOAT NOT NULL DEFAULT 0,
   `rot_3` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- UISoundLookups (DBFilesClient\UISoundLookups.dbc, UISoundLookupsRec): 3 columns, 12 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `UISoundLookups` (
@@ -4665,7 +4665,7 @@ CREATE TABLE IF NOT EXISTS `UISoundLookups` (
   `SoundID` INT NOT NULL DEFAULT 0,
   `SoundName` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- UnitBloodLevels (DBFilesClient\UnitBloodLevels.dbc, UnitBloodLevelsRec): 4 columns, 16 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `UnitBloodLevels` (
@@ -4674,7 +4674,7 @@ CREATE TABLE IF NOT EXISTS `UnitBloodLevels` (
   `Violencelevel_1` INT NOT NULL DEFAULT 0,
   `Violencelevel_2` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- UnitBlood (DBFilesClient\UnitBlood.dbc, UnitBloodRec): 10 columns, 40 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `UnitBlood` (
@@ -4689,7 +4689,7 @@ CREATE TABLE IF NOT EXISTS `UnitBlood` (
   `GroundBlood_3` TEXT NOT NULL DEFAULT (''),
   `GroundBlood_4` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Vehicle (DBFilesClient\Vehicle.dbc, VehicleRec): 40 columns, 160 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `Vehicle` (
@@ -4734,7 +4734,7 @@ CREATE TABLE IF NOT EXISTS `Vehicle` (
   `powerDisplayID_1` INT NOT NULL DEFAULT 0,
   `powerDisplayID_2` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- VehicleSeat (DBFilesClient\VehicleSeat.dbc, VehicleSeatRec): 58 columns, 232 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `VehicleSeat` (
@@ -4797,7 +4797,7 @@ CREATE TABLE IF NOT EXISTS `VehicleSeat` (
   `cameraSeatZoomMin` FLOAT NOT NULL DEFAULT 0 COMMENT 'with VEHICLE_SEAT_FLAG_B_CAMERA_HAS_ZOOM_MIN (name inferred)',
   `cameraSeatZoomMax` FLOAT NOT NULL DEFAULT 0 COMMENT 'with VEHICLE_SEAT_FLAG_B_CAMERA_HAS_ZOOM_MAX (name inferred)',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- VehicleUIIndSeat (DBFilesClient\VehicleUIIndSeat.dbc, VehicleUIIndSeatRec): 5 columns, 20 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `VehicleUIIndSeat` (
@@ -4807,14 +4807,14 @@ CREATE TABLE IF NOT EXISTS `VehicleUIIndSeat` (
   `xpos` FLOAT NOT NULL DEFAULT 0,
   `ypos` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- VehicleUIIndicator (DBFilesClient\VehicleUIIndicator.dbc, VehicleUIIndicatorRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `VehicleUIIndicator` (
   `id` INT NOT NULL DEFAULT 0,
   `backgroundTexture` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- VideoHardware (DBFilesClient\VideoHardware.dbc, VideoHardwareRec): 23 columns, 92 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `VideoHardware` (
@@ -4842,7 +4842,7 @@ CREATE TABLE IF NOT EXISTS `VideoHardware` (
   `multisample` INT NOT NULL DEFAULT 0,
   `atlasdisable` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- VocalUISounds (DBFilesClient\VocalUISounds.dbc, VocalUISoundsRec): 7 columns, 28 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `VocalUISounds` (
@@ -4854,7 +4854,7 @@ CREATE TABLE IF NOT EXISTS `VocalUISounds` (
   `PissedSoundID_0` INT NOT NULL DEFAULT 0,
   `PissedSoundID_1` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- WMOAreaTable (DBFilesClient\WMOAreaTable.dbc, WMOAreaTableRec): 28 columns, 112 bytes a row; exported ORDER BY `WMOID`,`NameSetID`,`WMOGroupID`,`ID`
 CREATE TABLE IF NOT EXISTS `WMOAreaTable` (
@@ -4887,7 +4887,7 @@ CREATE TABLE IF NOT EXISTS `WMOAreaTable` (
   `AreaName_lang_loc15` TEXT NOT NULL DEFAULT (''),
   `AreaName_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- WeaponImpactSounds (DBFilesClient\WeaponImpactSounds.dbc, WeaponImpactSoundsRec): 23 columns, 92 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `WeaponImpactSounds` (
@@ -4915,7 +4915,7 @@ CREATE TABLE IF NOT EXISTS `WeaponImpactSounds` (
   `critImpactSoundID_8` INT NOT NULL DEFAULT 0,
   `critImpactSoundID_9` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- WeaponSwingSounds2 (DBFilesClient\WeaponSwingSounds2.dbc, WeaponSwingSounds2Rec): 4 columns, 16 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `WeaponSwingSounds2` (
@@ -4924,7 +4924,7 @@ CREATE TABLE IF NOT EXISTS `WeaponSwingSounds2` (
   `Crit` INT NOT NULL DEFAULT 0 COMMENT 'WEAPONSWINGTYPES',
   `SoundID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- Weather (DBFilesClient\Weather.dbc, WeatherRec): 8 columns, 32 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `Weather` (
@@ -4937,7 +4937,7 @@ CREATE TABLE IF NOT EXISTS `Weather` (
   `effectColor_2` FLOAT NOT NULL DEFAULT 0,
   `effectTexture` TEXT NOT NULL DEFAULT (''),
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- WorldChunkSounds (DBFilesClient\WorldChunkSounds.dbc, WorldChunkSoundsRec): 9 columns, 36 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `WorldChunkSounds` (
@@ -4952,7 +4952,7 @@ CREATE TABLE IF NOT EXISTS `WorldChunkSounds` (
   `soundAmbienceID` INT NOT NULL DEFAULT 0,
   `soundProviderPreferencesID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- WorldMapArea (DBFilesClient\WorldMapArea.dbc, WorldMapAreaRec): 11 columns, 44 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `WorldMapArea` (
@@ -4968,7 +4968,7 @@ CREATE TABLE IF NOT EXISTS `WorldMapArea` (
   `defaultDungeonFloor` INT NOT NULL DEFAULT 0,
   `parentWorldMapID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- WorldMapContinent (DBFilesClient\WorldMapContinent.dbc, WorldMapContinentRec): 14 columns, 56 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `WorldMapContinent` (
@@ -4987,7 +4987,7 @@ CREATE TABLE IF NOT EXISTS `WorldMapContinent` (
   `taxiMax_1` FLOAT NOT NULL DEFAULT 0,
   `worldMapID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- WorldMapOverlay (DBFilesClient\WorldMapOverlay.dbc, WorldMapOverlayRec): 17 columns, 68 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `WorldMapOverlay` (
@@ -5009,7 +5009,7 @@ CREATE TABLE IF NOT EXISTS `WorldMapOverlay` (
   `hitRectBottom` INT NOT NULL DEFAULT 0,
   `hitRectRight` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- WorldMapTransforms (DBFilesClient\WorldMapTransforms.dbc, WorldMapTransformsRec): 10 columns, 40 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `WorldMapTransforms` (
@@ -5024,7 +5024,7 @@ CREATE TABLE IF NOT EXISTS `WorldMapTransforms` (
   `regionOffset_1` FLOAT NOT NULL DEFAULT 0,
   `newDungeonMapID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- WorldSafeLocs (DBFilesClient\WorldSafeLocs.dbc, WorldSafeLocsRec): 22 columns, 88 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `WorldSafeLocs` (
@@ -5051,7 +5051,7 @@ CREATE TABLE IF NOT EXISTS `WorldSafeLocs` (
   `AreaName_lang_loc15` TEXT NOT NULL DEFAULT (''),
   `AreaName_lang_flags` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- WorldStateUI (DBFilesClient\WorldStateUI.dbc, WorldStateUIRec): 63 columns, 252 bytes a row; exported ORDER BY `_RowOrder` IS NULL,`_RowOrder`,`id`
 CREATE TABLE IF NOT EXISTS `WorldStateUI` (
@@ -5121,7 +5121,7 @@ CREATE TABLE IF NOT EXISTS `WorldStateUI` (
   `extendedUistateVariable_2` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `_RowOrder` (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- WorldStateZoneSounds (DBFilesClient\WorldStateZoneSounds.dbc, WorldStateZoneSoundsRec): 8 columns, 32 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `WorldStateZoneSounds` (
@@ -5135,7 +5135,7 @@ CREATE TABLE IF NOT EXISTS `WorldStateZoneSounds` (
   `soundAmbienceID` INT NOT NULL DEFAULT 0,
   `soundProviderPreferencesID` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ZoneIntroMusicTable (DBFilesClient\ZoneIntroMusicTable.dbc, ZoneIntroMusicTableRec): 5 columns, 20 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `ZoneIntroMusicTable` (
@@ -5145,7 +5145,7 @@ CREATE TABLE IF NOT EXISTS `ZoneIntroMusicTable` (
   `priority` INT NOT NULL DEFAULT 0,
   `minDelayMinutes` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- ZoneMusic (DBFilesClient\ZoneMusic.dbc, ZoneMusicRec): 8 columns, 32 bytes a row; exported ORDER BY `ID`
 CREATE TABLE IF NOT EXISTS `ZoneMusic` (
@@ -5158,89 +5158,89 @@ CREATE TABLE IF NOT EXISTS `ZoneMusic` (
   `Sounds_0` INT NOT NULL DEFAULT 0,
   `Sounds_1` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- gtBarberShopCostBase (DBFilesClient\gtBarberShopCostBase.dbc, gtBarberShopCostBaseRec): 1 columns, 4 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `gtBarberShopCostBase` (
   `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',
   `data` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- gtChanceToMeleeCritBase (DBFilesClient\gtChanceToMeleeCritBase.dbc, gtChanceToMeleeCritBaseRec): 1 columns, 4 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `gtChanceToMeleeCritBase` (
   `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',
   `data` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- gtChanceToMeleeCrit (DBFilesClient\gtChanceToMeleeCrit.dbc, gtChanceToMeleeCritRec): 1 columns, 4 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `gtChanceToMeleeCrit` (
   `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',
   `data` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- gtChanceToSpellCritBase (DBFilesClient\gtChanceToSpellCritBase.dbc, gtChanceToSpellCritBaseRec): 1 columns, 4 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `gtChanceToSpellCritBase` (
   `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',
   `data` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- gtChanceToSpellCrit (DBFilesClient\gtChanceToSpellCrit.dbc, gtChanceToSpellCritRec): 1 columns, 4 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `gtChanceToSpellCrit` (
   `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',
   `data` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- gtCombatRatings (DBFilesClient\gtCombatRatings.dbc, gtCombatRatingsRec): 1 columns, 4 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `gtCombatRatings` (
   `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',
   `data` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- gtNPCManaCostScaler (DBFilesClient\gtNPCManaCostScaler.dbc, gtNPCManaCostScalerRec): 1 columns, 4 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `gtNPCManaCostScaler` (
   `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',
   `data` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- gtOCTClassCombatRatingScalar (DBFilesClient\gtOCTClassCombatRatingScalar.dbc, gtOCTClassCombatRatingScalarRec): 2 columns, 8 bytes a row; exported ORDER BY `id`
 CREATE TABLE IF NOT EXISTS `gtOCTClassCombatRatingScalar` (
   `id` INT NOT NULL DEFAULT 0,
   `data` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- gtOCTRegenHP (DBFilesClient\gtOCTRegenHP.dbc, gtOCTRegenHPRec): 1 columns, 4 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `gtOCTRegenHP` (
   `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',
   `data` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- gtOCTRegenMP (DBFilesClient\gtOCTRegenMP.dbc, gtOCTRegenMPRec): 1 columns, 4 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `gtOCTRegenMP` (
   `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',
   `data` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- gtRegenHPPerSpt (DBFilesClient\gtRegenHPPerSpt.dbc, gtRegenHPPerSptRec): 1 columns, 4 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `gtRegenHPPerSpt` (
   `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',
   `data` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
 -- gtRegenMPPerSpt (DBFilesClient\gtRegenMPPerSpt.dbc, gtRegenMPPerSptRec): 1 columns, 4 bytes a row; exported ORDER BY `_RowOrder`
 CREATE TABLE IF NOT EXISTS `gtRegenMPPerSpt` (
   `_RowOrder` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'row order in the file; the key (no ID column)',
   `data` FLOAT NOT NULL DEFAULT 0,
   PRIMARY KEY (`_RowOrder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPRESSED KEY_BLOCK_SIZE=8;
 
