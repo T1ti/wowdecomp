@@ -1,3 +1,4 @@
+#include "Engine/Source/Os/OsBotDetection.h"
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>

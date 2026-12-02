@@ -225,7 +225,6 @@ void InitTokenSeed(const uint8_t* key);
 void* Client_MemAlloc(uint32_t bytes);
 void Client_MemFree(void* ptr);
 void SendBotDetected2(uint32_t msgId, uint32_t code);
-int32_t GatherAdditionalChecks(uint8_t* check1, uint8_t* check2, uint8_t* check3);
 void ClientUpdateTaxiBenchmarkMode();
 void ClientKillTimer(uint32_t id, EVENTHANDLERFUNC handler, const char* name);
 void ListInterfaceArchive(const char* prefix, int32_t (*callback)(const char* fileName, void* param), void* param);

@@ -52,15 +52,6 @@ int32_t Packet_SMSG_CHECK_FOR_BOTS(void* param, NETMESSAGE msgId, uint32_t time,
     return 1;
 }
 
-// OFFSET: 0x0086C3C0
-int32_t GatherAdditionalChecks(uint8_t* check1, uint8_t* check2, uint8_t* check3) {
-    *check1 = 0;
-    *check2 = 0;
-    *check3 = 0;
-
-    return 0;
-}
-
 uint8_t AdditionalCheck1Scan(const AdditionalCheckInterface* iface, int32_t unused2) {
     return 0;
 }
