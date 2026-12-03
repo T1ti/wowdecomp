@@ -347,6 +347,9 @@ void WowEditViewTogglesInitialize() {
     // The editor starts without the distance fog (and so without the WDL horizon), to see the terrain as it is;
     // Fog or Game View brings both back as the game draws them.
     SetFog(false);
+    // The editor starts without the detail doodads (ground clutter), which hide the terrain being edited; the Detail
+    // Doodads toggle or Game View brings them back.
+    SetEnable<Enables::Enable_DetailDoodads>(false);
     // With the sky off, the editor clears to a light blue where the game clears to black (WoWEdit's background).
     WorldEditSetBackgroundColor(&EDITOR_BACKGROUND);
 }
