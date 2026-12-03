@@ -1,5 +1,7 @@
 #include "StdAfx.h"
 #include "ChangeLog.h"
+#include <algorithm>
+#include <map>
 #include <random>
 #include "DbAccess.h"
 #include "DatabaseDlgs.h"
@@ -189,58 +191,202 @@ void CWowEditChange::AddUpdate(int32_t database, const DbRecord& record) {
     }
 }
 
-// The row as a JSON object of its columns' values: {"ID": "133", "name_lang_enUS": "Fireball", ...}, null for NULL.
-static std::string RowJson(const DbRecord& record) {
-    auto append = [](std::string& json, const std::string& text) {
-        json += '"';
+// A whole row's values as the log keeps them: its columns in order, each NULL or its text.
+struct RowValue {
+    std::string column;
+    bool null;
+    std::string value;
+};
+typedef std::vector<RowValue> RowValues;
 
-        for (const char c : text) {
-            switch (c) {
-                case '"':
-                    json += "\\\"";
-                    break;
-                case '\\':
-                    json += "\\\\";
-                    break;
-                case '\n':
-                    json += "\\n";
-                    break;
-                case '\r':
-                    json += "\\r";
-                    break;
-                case '\t':
-                    json += "\\t";
-                    break;
-                default:
-                    if (static_cast<unsigned char>(c) < 0x20) {
-                        char escape[8];
-                        snprintf(escape, sizeof(escape), "\\u%04x", static_cast<unsigned char>(c));
-                        json += escape;
-                    } else {
-                        json += c;
-                    }
-            }
+static void AppendJsonString(std::string& json, const std::string& text) {
+    json += '"';
+
+    for (const char c : text) {
+        switch (c) {
+            case '"':
+                json += "\\\"";
+                break;
+            case '\\':
+                json += "\\\\";
+                break;
+            case '\n':
+                json += "\\n";
+                break;
+            case '\r':
+                json += "\\r";
+                break;
+            case '\t':
+                json += "\\t";
+                break;
+            default:
+                if (static_cast<unsigned char>(c) < 0x20) {
+                    char escape[8];
+                    snprintf(escape, sizeof(escape), "\\u%04x", static_cast<unsigned char>(c));
+                    json += escape;
+                } else {
+                    json += c;
+                }
         }
+    }
 
-        json += '"';
-    };
+    json += '"';
+}
 
-    const DbTable& table = record.GetTable();
+// {"ID": "133", "name_lang_enUS": "Fireball", ...}, null for NULL.
+static std::string RowValuesJson(const RowValues& values) {
     std::string json = "{";
 
-    for (size_t i = 0; i < table.GetNumColumns(); i++) {
+    for (size_t i = 0; i < values.size(); i++) {
         json += i ? ", " : "";
-        append(json, table.GetColumn(i).name);
+        AppendJsonString(json, values[i].column);
         json += ": ";
 
-        if (record.IsNull(i)) {
+        if (values[i].null) {
             json += "null";
         } else {
-            append(json, record.GetValue(i));
+            AppendJsonString(json, values[i].value);
         }
     }
 
     return json + "}";
+}
+
+// Back from RowValuesJson (a flat object of strings and nulls, as the log writes it); false for anything else.
+static bool ParseRowValues(const std::string& json, RowValues& values) {
+    values.clear();
+    size_t at = 0;
+
+    auto space = [&]() {
+        while (at < json.size() && isspace(static_cast<unsigned char>(json[at]))) {
+            at++;
+        }
+    };
+
+    auto string = [&](std::string& text) {
+        if (at >= json.size() || json[at] != '"') {
+            return false;
+        }
+
+        text.clear();
+
+        for (at++; at < json.size(); at++) {
+            char c = json[at];
+
+            if (c == '"') {
+                at++;
+                return true;
+            }
+
+            if (c == '\\') {
+                if (++at >= json.size()) {
+                    return false;
+                }
+
+                switch (json[at]) {
+                    case 'n':
+                        c = '\n';
+                        break;
+                    case 'r':
+                        c = '\r';
+                        break;
+                    case 't':
+                        c = '\t';
+                        break;
+                    case 'u':
+                        // Only control characters are written so (\u0001).
+                        if (at + 4 >= json.size()) {
+                            return false;
+                        }
+
+                        c = static_cast<char>(strtoul(json.substr(at + 1, 4).c_str(), nullptr, 16));
+                        at += 4;
+                        break;
+                    default:
+                        c = json[at];
+                }
+            }
+
+            text += c;
+        }
+
+        return false;
+    };
+
+    space();
+
+    if (at >= json.size() || json[at++] != '{') {
+        return false;
+    }
+
+    space();
+
+    if (at < json.size() && json[at] == '}') {
+        return true;
+    }
+
+    while (true) {
+        RowValue value;
+        space();
+
+        if (!string(value.column)) {
+            return false;
+        }
+
+        space();
+
+        if (at >= json.size() || json[at++] != ':') {
+            return false;
+        }
+
+        space();
+        value.null = !json.compare(at, 4, "null");
+
+        if (value.null) {
+            at += 4;
+        } else if (!string(value.value)) {
+            return false;
+        }
+
+        values.push_back(value);
+        space();
+
+        if (at >= json.size()) {
+            return false;
+        }
+
+        if (json[at] == '}') {
+            return true;
+        }
+
+        if (json[at++] != ',') {
+            return false;
+        }
+    }
+}
+
+// A column's value in a whole row's, set (added at the end when the row has no such column).
+static void SetRowValue(RowValues& values, const std::string& column, bool null, const std::string& value) {
+    for (RowValue& entry : values) {
+        if (entry.column == column) {
+            entry.null = null;
+            entry.value = value;
+            return;
+        }
+    }
+
+    values.push_back({ column, null, value });
+}
+
+static std::string RowJson(const DbRecord& record) {
+    const DbTable& table = record.GetTable();
+    RowValues values;
+
+    for (size_t i = 0; i < table.GetNumColumns(); i++) {
+        values.push_back({ table.GetColumn(i).name, record.IsNull(i), record.IsNull(i) ? std::string() : record.GetValue(i) });
+    }
+
+    return RowValuesJson(values);
 }
 
 void CWowEditChange::AddInsert(int32_t database, const DbRecord& record) {
@@ -253,11 +399,46 @@ void CWowEditChange::AddDelete(int32_t database, const DbRecord& record) {
         false, true, RowJson(record), std::string() });
 }
 
+static CHANGEACTION ParseAction(const char* text) {
+    for (int i = 0; i < 3; i++) {
+        if (text && !strcmp(text, s_actions[i])) {
+            return static_cast<CHANGEACTION>(i);
+        }
+    }
+
+    return CHANGEACTION_CHANGE;
+}
+
+static bool SameValue(bool aNull, const std::string& a, bool bNull, const std::string& b) {
+    return aNull == bNull && (aNull || a == b);
+}
+
 void CWowEditChange::Write(CWnd* owner) {
     if (this->m_rows.empty()) {
         return;
     }
 
+    // A column changed twice in this edit: one change, from the first value to the last.
+    std::vector<Row> rows;
+
+    for (const Row& row : this->m_rows) {
+        if (row.action == CHANGEACTION_CHANGE) {
+            auto same = std::find_if(rows.begin(), rows.end(), [&](const Row& other) {
+                return other.action == CHANGEACTION_CHANGE && other.database == row.database
+                    && other.table == row.table && other.key == row.key && other.column == row.column;
+            });
+
+            if (same != rows.end()) {
+                same->newNull = row.newNull;
+                same->newValue = row.newValue;
+                continue;
+            }
+        }
+
+        rows.push_back(row);
+    }
+
+    this->m_rows.clear();
     const uint32_t edit = ++s_edits;
     std::string names[NUM_WOWEDITDATABASES];
 
@@ -268,26 +449,229 @@ void CWowEditChange::Write(CWnd* owner) {
     std::string error;
     const bool written = WowEditDbRun(WOWEDITDATABASE_EDITOR, DBACCESS_WRITE, error,
         [&](MySqlConnection& connection, std::string& failure) {
-            // In statements of up to 200 rows, one time for the edit.
-            static const size_t BATCH = 200;
-            std::string time;
-
-            if (!connection.QueryValue("SELECT NOW(3)", time)) {
+            auto fail = [&]() {
                 failure = connection.GetError();
                 return false;
-            }
-
+            };
             auto quote = [&](std::string& sql, const std::string& text) {
                 connection.AppendQuoted(sql, text.data(), text.size());
             };
+            auto value = [&](std::string& sql, bool null, const std::string& text) {
+                if (null) {
+                    sql += "NULL";
+                } else {
+                    quote(sql, text);
+                }
+            };
 
-            for (size_t start = 0; start < this->m_rows.size(); start += BATCH) {
+            std::string time;
+
+            if (!connection.QueryValue("SELECT NOW(3)", time)) {
+                return fail();
+            }
+
+            // This session's entries for these rows, oldest first.
+            struct Logged {
+                uint64_t id;
+                CHANGEACTION action;
+                std::string column;
+                bool oldNull;
+                bool newNull;
+                std::string oldValue;
+                std::string newValue;
+                bool removed;
+            };
+
+            std::map<std::string, std::vector<Logged>> logged;
+            auto rowName = [](const std::string& database, const std::string& table, const std::string& key) {
+                return database + '\n' + table + '\n' + key;
+            };
+
+            std::map<std::pair<std::string, std::string>, std::vector<int64_t>> keys;
+
+            for (const Row& row : rows) {
+                keys[{ names[row.database], row.table }].push_back(row.key);
+            }
+
+            std::string sql = "SELECT `id`, `database_name`, `table_name`, `row_key`, `action`, `column_name`, "
+                              "`old_value`, `new_value` FROM `change_log` WHERE `session` = ";
+            quote(sql, WowEditGetSessionId());
+            sql += " AND (";
+
+            for (auto group = keys.begin(); group != keys.end(); ++group) {
+                sql += group == keys.begin() ? "(`database_name` = " : " OR (`database_name` = ";
+                quote(sql, group->first.first);
+                sql += " AND `table_name` = ";
+                quote(sql, group->first.second);
+                sql += " AND `row_key` IN (";
+
+                for (size_t i = 0; i < group->second.size(); i++) {
+                    sql += (i ? "," : "") + ToText(group->second[i]);
+                }
+
+                sql += "))";
+            }
+
+            sql += ") ORDER BY `id`";
+            MySqlResult result;
+
+            if (!connection.Query(sql, result)) {
+                return fail();
+            }
+
+            while (result.Next()) {
+                auto text = [&](uint32_t field) {
+                    const char* fieldText = result.GetField(field);
+                    return std::string(fieldText ? fieldText : "");
+                };
+
+                Logged entry;
+                entry.id = _strtoui64(text(0).c_str(), nullptr, 10);
+                entry.action = ParseAction(result.GetField(4));
+                entry.column = text(5);
+                entry.oldNull = result.GetField(6) == nullptr;
+                entry.newNull = result.GetField(7) == nullptr;
+                entry.oldValue = text(6);
+                entry.newValue = text(7);
+                entry.removed = false;
+                logged[rowName(text(1), text(2), text(3))].push_back(entry);
+            }
+
+            result.Free();
+
+            // Each row's entries of this session say what the session did to it: from the value before the session to
+            // the latest. A column changed again updates its entry (removed when back to where it was); a row added
+            // this session keeps its values in its add; a row deleted keeps the values it had before the session.
+            std::vector<uint64_t> removals;
+            std::vector<Row> inserts;
+
+            // An add keeps its tool ("Spell: Add", not the Save that changed it since).
+            auto update = [&](const Logged& entry) {
+                std::string sql = "UPDATE `change_log` SET `time` = ";
+                quote(sql, time);
+                sql += ", `edit` = " + ToText(edit);
+
+                if (entry.action != CHANGEACTION_ADD) {
+                    sql += ", `tool` = ";
+                    quote(sql, this->m_tool);
+                }
+
+                sql += ", `old_value` = ";
+                value(sql, entry.oldNull, entry.oldValue);
+                sql += ", `new_value` = ";
+                value(sql, entry.newNull, entry.newValue);
+                sql += " WHERE `id` = " + ToText(static_cast<int64_t>(entry.id));
+                return connection.Execute(sql);
+            };
+
+            auto remove = [&](Logged& entry) {
+                entry.removed = true;
+                removals.push_back(entry.id);
+            };
+
+            for (const Row& row : rows) {
+                std::vector<Logged>& entries = logged[rowName(names[row.database], row.table, ToText(row.key))];
+                // The session's latest add or delete of the row; its changes since.
+                Logged* whole = nullptr;
+
+                for (Logged& entry : entries) {
+                    if (!entry.removed && entry.action != CHANGEACTION_CHANGE) {
+                        whole = &entry;
+                    }
+                }
+
+                auto since = [&](const Logged& entry) {
+                    return !entry.removed && entry.action == CHANGEACTION_CHANGE && (!whole || entry.id > whole->id);
+                };
+
+                if (row.action == CHANGEACTION_CHANGE) {
+                    RowValues values;
+
+                    // Added this session: its add holds the row as it is now.
+                    if (whole && whole->action == CHANGEACTION_ADD && ParseRowValues(whole->newValue, values)) {
+                        SetRowValue(values, row.column, row.newNull, row.newValue);
+                        whole->newValue = RowValuesJson(values);
+
+                        if (!update(*whole)) {
+                            return fail();
+                        }
+
+                        continue;
+                    }
+
+                    auto change = std::find_if(entries.begin(), entries.end(), [&](const Logged& entry) {
+                        return since(entry) && entry.column == row.column;
+                    });
+
+                    if (change != entries.end()) {
+                        change->newNull = row.newNull;
+                        change->newValue = row.newValue;
+
+                        if (SameValue(change->oldNull, change->oldValue, change->newNull, change->newValue)) {
+                            remove(*change);
+                        } else if (!update(*change)) {
+                            return fail();
+                        }
+
+                        continue;
+                    }
+                } else if (row.action == CHANGEACTION_DELETE) {
+                    // Added and deleted this session: nothing to say.
+                    if (whole && whole->action == CHANGEACTION_ADD) {
+                        for (Logged& entry : entries) {
+                            if (since(entry)) {
+                                remove(entry);
+                            }
+                        }
+
+                        remove(*whole);
+                        continue;
+                    }
+
+                    // Changed this session, then deleted: the delete, with the values from before the session.
+                    Row deleted = row;
+                    RowValues values;
+
+                    if (ParseRowValues(deleted.oldValue, values)) {
+                        for (Logged& entry : entries) {
+                            if (since(entry)) {
+                                SetRowValue(values, entry.column, entry.oldNull, entry.oldValue);
+                                remove(entry);
+                            }
+                        }
+
+                        deleted.oldValue = RowValuesJson(values);
+                    }
+
+                    inserts.push_back(deleted);
+                    continue;
+                }
+
+                inserts.push_back(row);
+            }
+
+            // In statements of up to 200 rows.
+            static const size_t BATCH = 200;
+
+            for (size_t start = 0; start < removals.size(); start += BATCH) {
+                std::string sql = "DELETE FROM `change_log` WHERE `id` IN (";
+
+                for (size_t i = start; i < removals.size() && i < start + BATCH; i++) {
+                    sql += (i != start ? "," : "") + ToText(static_cast<int64_t>(removals[i]));
+                }
+
+                if (!connection.Execute(sql + ")")) {
+                    return fail();
+                }
+            }
+
+            for (size_t start = 0; start < inserts.size(); start += BATCH) {
                 std::string sql = "INSERT INTO `change_log` (`time`, `user`, `computer`, `session`, `edit`, `tool`, "
                                   "`database_name`, `table_name`, `row_key`, `action`, `column_name`, `old_value`, "
                                   "`new_value`) VALUES ";
 
-                for (size_t i = start; i < this->m_rows.size() && i < start + BATCH; i++) {
-                    const Row& row = this->m_rows[i];
+                for (size_t i = start; i < inserts.size() && i < start + BATCH; i++) {
+                    const Row& row = inserts[i];
                     sql += i == start ? "(" : ", (";
                     quote(sql, time);
                     sql += ", ";
@@ -303,41 +687,21 @@ void CWowEditChange::Write(CWnd* owner) {
                     sql += ", ";
                     quote(sql, row.table);
                     sql += ", " + ToText(row.key) + ", '" + s_actions[row.action] + "', ";
-
-                    if (row.column.empty()) {
-                        sql += "NULL, ";
-                    } else {
-                        quote(sql, row.column);
-                        sql += ", ";
-                    }
-
-                    if (row.oldNull) {
-                        sql += "NULL";
-                    } else {
-                        quote(sql, row.oldValue);
-                    }
-
+                    value(sql, row.column.empty(), row.column);
                     sql += ", ";
-
-                    if (row.newNull) {
-                        sql += "NULL";
-                    } else {
-                        quote(sql, row.newValue);
-                    }
-
+                    value(sql, row.oldNull, row.oldValue);
+                    sql += ", ";
+                    value(sql, row.newNull, row.newValue);
                     sql += ")";
                 }
 
                 if (!connection.Execute(sql)) {
-                    failure = connection.GetError();
-                    return false;
+                    return fail();
                 }
             }
 
             return true;
         });
-
-    this->m_rows.clear();
 
     if (!written && !s_failureSaid && owner) {
         s_failureSaid = true;
@@ -349,16 +713,6 @@ void CWowEditChange::Write(CWnd* owner) {
 }
 
 // ---- Reading
-
-static CHANGEACTION ParseAction(const char* text) {
-    for (int i = 0; i < 3; i++) {
-        if (text && !strcmp(text, s_actions[i])) {
-            return static_cast<CHANGEACTION>(i);
-        }
-    }
-
-    return CHANGEACTION_CHANGE;
-}
 
 bool WowEditReadHistory(const std::vector<HistoryTarget>& targets, bool sessionOnly, size_t limit,
     std::vector<HistoryEntry>& entries, std::string& error) {

@@ -21,7 +21,9 @@
 // A change writes a log row per changed column. An added or deleted row writes one log row, without a column: the
 // whole row as a JSON object of its columns' values (as text, null for NULL) as its new value (added) or its old one
 // (deleted), so what was deleted can be read back. The log's history is by row key: a key deleted and added again
-// keeps the log of the row it had before. The edits are made whether or not the log can be written: a log that
+// keeps the log of the row it had before. A session keeps one entry per change, from the value before the session to
+// the latest (a column changed ten times: one entry, removed when back to its value; a row added this session: its
+// add, holding its latest values; added then deleted: nothing). The edits are made whether or not the log can be written: a log that
 // cannot be written is said once a session.
 //
 // The editor database's tables are compressed (InnoDB ROW_FORMAT=COMPRESSED; tables made before are converted once),

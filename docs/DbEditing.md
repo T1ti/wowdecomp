@@ -159,6 +159,15 @@ can be read back (`JSON_EXTRACT(old_value, '$.name_lang_enUS')`). History shows 
 the selected entries with their values whole. History is by row key: a key deleted and added again keeps the log of
 the row it had before, with the delete and the add in between.
 
+A session keeps one entry per change, from the value before the session to the latest, so testing the same edit
+again and again (ten Moves of a creature, a field typed over and over) logs one line:
+- a column changed again updates its entry (time, tool, new value); back to its value before the session, the entry
+  is removed;
+- a row added this session: its later changes go into the add's JSON; deleted again, its entries are removed;
+- a row changed this session, then deleted: one delete, its JSON holding the values from before the session.
+
+Other sessions' entries are never touched: History still shows who changed what, session by session.
+
 The editor database's tables are compressed (`ROW_FORMAT=COMPRESSED`, made with `innodb_strict_mode` on so a server
 that cannot compress refuses rather than rebuilding each start); tables made before are converted once. A server that
 cannot (MariaDB 10.6.0-10.6.5 keep compressed tables read-only) keeps them uncompressed. Code writes it with
