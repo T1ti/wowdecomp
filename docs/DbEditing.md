@@ -130,7 +130,8 @@ does not change.
 
 This is the generic editor every table gets until it has its own. It lists every column with its value and what it
 refers to. The selected field is edited below in a Unicode edit box (the app is ANSI; the data is UTF-8). A value is
-checked when another field is chosen or on Save.
+checked when another field is chosen or on Save. The key (ID) is never edited: its box is read-only, and a new row's
+ID comes from the list's Add or Copy (`MAX(ID)+1`).
 
 As in Blizzard's editors, unsaved changes are tracked: a changed field is drawn blue until it is saved, and goes back
 to normal when its value does (typed back, or **Revert**). `DbRecord` keeps the values it was loaded or last written

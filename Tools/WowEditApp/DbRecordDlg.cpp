@@ -278,7 +278,9 @@ void CDbRecordDlg::ShowField(int column) {
     this->m_currentLf = value.find('\n') != std::string::npos && value.find('\r') == std::string::npos;
     SetWindowTextUtf8(this->m_value, this->m_currentLf ? Replace(value, "\n", "\r\n") : value);
 
-    this->GetDlgItem(IDC_RECORD_PICK)->EnableWindow(this->m_targets[column] != nullptr);
+    // The key is never edited: a new row's comes from the list (the next free ID, or Copy's).
+    ::SendMessage(this->m_value, EM_SETREADONLY, info.key, 0);
+    this->GetDlgItem(IDC_RECORD_PICK)->EnableWindow(this->m_targets[column] != nullptr && !info.key);
     this->SetDlgItemText(IDC_RECORD_REFERENCE, this->m_references[column]);
     this->UpdateRevert();
 }
@@ -334,8 +336,8 @@ bool CDbRecordDlg::CommitValue() {
 
     const int column = this->m_current;
 
-    // Unchanged: nothing to check (a NULL stays NULL).
-    if (text == this->m_record.GetValue(column)) {
+    // Unchanged: nothing to check (a NULL stays NULL). The key is read-only.
+    if (text == this->m_record.GetValue(column) || this->m_record.GetTable().GetColumn(column).key) {
         return true;
     }
 
