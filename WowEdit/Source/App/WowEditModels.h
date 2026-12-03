@@ -38,6 +38,9 @@ bool WowEditCreateCreatureModel(int32_t displayId, WowEditModel& model, float* s
 // (transports, some buildings) is not made.
 bool WowEditCreateGameObjectModel(int32_t displayId, WowEditModel& model);
 void WowEditReleaseModel(WowEditModel& model);
+// Whether a display has a model file to show (the Spawn Tool's Validate): its record, its model's, and the file.
+bool WowEditCreatureModelExists(int32_t displayId);
+bool WowEditGameObjectModelExists(int32_t displayId);
 // Drawn this frame (see above); a dressed model once its textures are ready.
 void WowEditShowModel(WowEditModel& model);
 

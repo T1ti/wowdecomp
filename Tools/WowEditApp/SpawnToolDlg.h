@@ -43,10 +43,23 @@
 // around it, each on the ground near its height; their rows are written at once (position_x, _y, _z; the facing,
 // the area columns and a creature's waypoints stay as they are). Each move is a step of the editor's undo stack
 // (Edit > Undo, Ctrl+Z, or the tool's Undo button while the next step is a spawn edit), which writes the rows back.
+// Moves, their undoing and redoing, and Edit Selection's saves go to the change log (ChangeLog.h).
+//
+// History: the selected spawns' change log (HistoryDlg.h). Validate (ValidationDlg.h) checks the selected spawns, or
+// with none the checked ones:
+//   - errors: no template; spawnMask or phaseMask 0 (spawned in no difficulty, seen in no phase); no display, or one
+//     without a model file; a waypoint path without waypoints
+//   - warnings: under the ground (a surface over it and none under it: or in a cave whose building the editor has
+//     not loaded); a creature over 4 yards above the ground, unless it flies (TrinityCore's creature_movement_override and
+//     creature_template_movement Flight, where the database has them); waypoint movement without a path; a game
+//     object's rotation that is not a unit quaternion; a spawn of the same entry standing in the same place in the
+//     same region (a duplicate row)
+// The ground is checked within the spawns' draw range of the camera (WOWEDIT_SPAWN_DRAW_RANGE), where the world's
+// buildings and models are loaded: farther, a spawn on a building's floor would look floating. The others are counted.
 //
 // Not there yet (shown disabled, as the editor's other pending commands): the edits of the tree (regions, folders and
 // groups are made from the database, not kept: see SpawnTree.h), copying and deleting, the live server (Force Live
-// Update, Respawn), the Copy and Face actions, the radii, area triggers and the rest.
+// Update, Respawn), the Copy and Face actions, the radii, area triggers, Wiki and the rest.
 
 #include "StdAfx.h"
 #include <cstdint>
@@ -68,7 +81,9 @@ class CSpawnToolDlg : public CDialog {
 
     // The spawns' rows written to where they were moved (or back, 'back'), and the spawns of the map moved with them.
     // The moves written; with a failure, the reason in 'error'.
-    std::vector<SpawnMove> WriteMoves(const std::vector<SpawnMove>& moves, bool back, std::string& error);
+    // 'tool': what the change log says made it.
+    std::vector<SpawnMove> WriteMoves(const std::vector<SpawnMove>& moves, bool back, const char* tool,
+        std::string& error);
 
     bool Create(CWnd* owner);
     // The first time it comes out: at the right of the owner's client area.
@@ -95,6 +110,8 @@ class CSpawnToolDlg : public CDialog {
     afx_msg void OnShowModels();
     afx_msg void OnAction();
     afx_msg void OnUndo();
+    afx_msg void OnHistory();
+    afx_msg void OnValidate();
     afx_msg void OnItemExpanding(NMHDR* header, LRESULT* result);
     afx_msg void OnTreeClick(NMHDR* header, LRESULT* result);
     afx_msg void OnTreeKeyDown(NMHDR* header, LRESULT* result);
@@ -154,6 +171,8 @@ class CSpawnToolDlg : public CDialog {
     // The Undo button: while the editor's next undo step is a spawn edit.
     void UpdateUndoButton();
     void SnapCamera();
+    // One spawn selected, the tree opened to it and the camera on it.
+    void SelectSpawn(uint32_t index);
     // The region the camera is in, opened and selected (the camera stays).
     void SelectCameraRegion();
     void ShowStatus(const CString& text);

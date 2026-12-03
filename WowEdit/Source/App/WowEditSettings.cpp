@@ -299,6 +299,7 @@ struct DatabaseSection {
 static const DatabaseSection s_databases[NUM_WOWEDITDATABASES] = {
     { "DbcDatabase", "wowedit_dbc" },
     { "EmulatorDatabase", "world" },
+    { "EditorDatabase", "wowedit" },
 };
 
 // The password, encrypted for the Windows user (DPAPI) and written as hex: WowEdit.ini can be copied or shown

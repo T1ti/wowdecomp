@@ -262,6 +262,52 @@ DbRecord::DbRecord(const DbTable& table) : m_table(&table) {
     this->m_values.resize(count);
     this->m_null.resize(count);
     this->m_modified.resize(count);
+    this->m_saved.resize(count);
+    this->m_savedNull.resize(count);
+}
+
+void DbRecord::Remember() {
+    this->m_saved = this->m_values;
+    this->m_savedNull = this->m_null;
+    std::fill(this->m_modified.begin(), this->m_modified.end(), 0);
+}
+
+void DbRecord::UpdateModified(size_t column) {
+    this->m_modified[column] = this->m_null[column] != this->m_savedNull[column]
+        || (!this->m_null[column] && this->m_values[column] != this->m_saved[column]);
+}
+
+void DbRecord::Revert(size_t column) {
+    this->m_values[column] = this->m_saved[column];
+    this->m_null[column] = this->m_savedNull[column];
+    this->m_modified[column] = 0;
+}
+
+void DbRecord::Revert() {
+    for (size_t i = 0; i < this->m_values.size(); i++) {
+        this->Revert(i);
+    }
+}
+
+void DbRecord::GetChanges(std::vector<DbChange>& changes) const {
+    changes.clear();
+
+    for (size_t i = 0; i < this->m_values.size(); i++) {
+        if (this->m_modified[i]) {
+            changes.push_back({ i, this->m_savedNull[i] != 0, this->m_null[i] != 0, this->m_saved[i], this->m_values[i] });
+        }
+    }
+}
+
+void DbRecord::GetValues(std::vector<DbChange>& values, bool asOld) const {
+    values.clear();
+
+    for (size_t i = 0; i < this->m_values.size(); i++) {
+        DbChange change = { i, true, true, std::string(), std::string() };
+        (asOld ? change.oldNull : change.newNull) = this->m_null[i] != 0;
+        (asOld ? change.oldValue : change.newValue) = this->m_values[i];
+        values.push_back(change);
+    }
 }
 
 void DbRecord::SetDefaults() {
@@ -274,10 +320,9 @@ void DbRecord::SetDefaults() {
         } else {
             this->m_values[i] = column.type == DBCOLUMN_INT || column.type == DBCOLUMN_FLOAT ? "0" : "";
         }
-
-        this->m_modified[i] = 0;
     }
 
+    this->Remember();
     this->m_loaded = false;
 }
 
@@ -324,9 +369,9 @@ bool DbRecord::Load(MySqlConnection& connection, int64_t id, std::string& error)
         const char* field = result.GetField(static_cast<uint32_t>(i), &length);
         this->m_null[i] = field == nullptr;
         this->m_values[i] = DbFormatValue(this->m_table->GetColumn(i), field, length);
-        this->m_modified[i] = 0;
     }
 
+    this->Remember();
     this->m_loaded = true;
     this->m_loadedKey = id;
     return true;
@@ -347,7 +392,7 @@ void DbRecord::SetId(int64_t id) {
     if (key >= 0) {
         this->m_values[key] = ToText(id);
         this->m_null[key] = 0;
-        this->m_modified[key] = 1;
+        this->UpdateModified(key);
     }
 }
 
@@ -409,11 +454,9 @@ bool DbRecord::SetValue(size_t column, const std::string& value, std::string& er
         }
     }
 
-    if (this->m_null[column] || this->m_values[column] != text) {
-        this->m_values[column] = text;
-        this->m_null[column] = 0;
-        this->m_modified[column] = 1;
-    }
+    this->m_values[column] = text;
+    this->m_null[column] = 0;
+    this->UpdateModified(column);
 
     return true;
 }
@@ -430,11 +473,9 @@ bool DbRecord::SetInt(const std::string& column, int64_t value, std::string& err
 }
 
 void DbRecord::SetNull(size_t column) {
-    if (!this->m_null[column]) {
-        this->m_null[column] = 1;
-        this->m_values[column].clear();
-        this->m_modified[column] = 1;
-    }
+    this->m_null[column] = 1;
+    this->m_values[column].clear();
+    this->UpdateModified(column);
 }
 
 bool DbRecord::IsModified() const {
@@ -495,7 +536,7 @@ bool DbRecord::Insert(MySqlConnection& connection, std::string& error) {
         return false;
     }
 
-    std::fill(this->m_modified.begin(), this->m_modified.end(), 0);
+    this->Remember();
     this->m_loaded = true;
     this->m_loadedKey = this->GetId();
     return true;
@@ -548,7 +589,7 @@ bool DbRecord::Update(MySqlConnection& connection, std::string& error) {
         }
     }
 
-    std::fill(this->m_modified.begin(), this->m_modified.end(), 0);
+    this->Remember();
     this->m_loadedKey = this->GetId();
     return true;
 }

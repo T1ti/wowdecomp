@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <cstdio>
 #include "resource.h"
+#include "ChangeLog.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 
 // See DatabaseDlgs.h.
@@ -141,6 +142,23 @@ static void TestEmulatorDatabase(MySqlConnection& connection, const std::string&
     }
 }
 
+// The editor's database: made if missing, with its tables (ChangeLog.h).
+static void TestEditorDatabase(MySqlConnection& connection, const std::string& name, DatabaseTestResult& result) {
+    bool created = false;
+    std::string error;
+
+    if (!WowEditPrepareEditorDatabase(connection, name, created, error)) {
+        result.text += " The database '" + name + "' could not be made ready: " + error;
+        return;
+    }
+
+    std::string count = "0";
+    connection.QueryValue("SELECT COUNT(*) FROM `change_log`", count);
+    result.text += created ? " Created the database '" + name + "': the change log starts with the next edit."
+                           : " '" + name + "' is ready: " + count + " changes logged.";
+    result.ready = true;
+}
+
 static DWORD WINAPI TestDatabase(void* param) {
     DatabaseTestJob* job = static_cast<DatabaseTestJob*>(param);
     DatabaseTestResult* result = new DatabaseTestResult{ job->database, false, false, std::string() };
@@ -160,6 +178,8 @@ static DWORD WINAPI TestDatabase(void* param) {
 
         if (job->database == WOWEDITDATABASE_DBC) {
             TestDbcDatabase(connection, job->settings.database, *result);
+        } else if (job->database == WOWEDITDATABASE_EDITOR) {
+            TestEditorDatabase(connection, job->settings.database, *result);
         } else {
             TestEmulatorDatabase(connection, job->settings.database, *result);
         }

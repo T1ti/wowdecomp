@@ -8,7 +8,14 @@
 // (DbTables.h) shows that row's name and picks another through the table's list (Pick..., "Selecting for Spell 133:
 // effectTriggerSpell_0").
 //
-// Save writes the changed columns (a new row: every column, DbRecord::Insert); Cancel leaves the table as it was.
+// Blizzard's editors track their unsaved changes: a changed field shows in blue until it is saved, and back as it was
+// when its value is (typed back, or Revert). Save writes the changed columns (a new row: every column,
+// DbRecord::Insert) and stays open; Save and Close, then closes; Close (Escape, the close box) with unsaved changes
+// asks as theirs does: "This record contains unsaved changes. Do you want to save now?" (Save, Discard Changes,
+// Cancel). Each save goes to the change log (ChangeLog.h). Wiki, History and Validate, at the bottom left as in their
+// editors: History shows the row's change log (HistoryDlg.h), Validate checks the row as edited (ValidationDlg.h);
+// Wiki is not there yet.
+//
 // The value is edited in a Unicode edit box: the database's text is UTF-8, which the ANSI windows of the application
 // could not all hold.
 
@@ -28,6 +35,11 @@ class CDbRecordDlg : public CDialog {
     BOOL OnInitDialog() override;
     void OnOK() override;
     void OnCancel() override;
+    afx_msg void OnSave();
+    afx_msg void OnRevert();
+    afx_msg void OnHistory();
+    afx_msg void OnValidate();
+    afx_msg void OnCustomDrawFields(NMHDR* header, LRESULT* result);
     afx_msg void OnSize(UINT type, int cx, int cy);
     afx_msg void OnGetMinMaxInfo(MINMAXINFO* info);
     afx_msg void OnFieldChanged(NMHDR* header, LRESULT* result);
@@ -49,10 +61,17 @@ class CDbRecordDlg : public CDialog {
     void LookUpReference(int column);
     bool LookUpReferences(MySqlConnection& connection, int first, int last, std::string& error);
     CString GetCaption(const std::string& name) const;
+    // Writes the row and logs it. False (said) when it could not.
+    bool Save();
+    // The edit box's text differs from its field's value.
+    bool IsEditing() const;
+    void UpdateRevert();
 
     int32_t m_database;
     DbRecord& m_record;
     bool m_isNew;
+    bool m_savedOnce = false; // a Save wrote the row: the list refreshes even when closed with Close
+    std::string m_name; // the row's, for the caption
     CListCtrl m_fields;
     HWND m_value = nullptr;
     int m_current = -1;

@@ -94,7 +94,20 @@
 #define IDC_DBC_EXPORT                  1139
 #define IDC_DBC_TABLES_STATUS           1140
 #define IDC_DBC_FAST_IMPORT             1141
-#define IDC_DATABASE_LAST               1141
+#define IDC_EDITOR_HOST                 1170
+#define IDC_EDITOR_PORT                 1171
+#define IDC_EDITOR_NAME                 1172
+#define IDC_EDITOR_USER                 1173
+#define IDC_EDITOR_PASSWORD             1174
+#define IDC_EDITOR_HOST_LABEL           1175
+#define IDC_EDITOR_PORT_LABEL           1176
+#define IDC_EDITOR_NAME_LABEL           1177
+#define IDC_EDITOR_USER_LABEL           1178
+#define IDC_EDITOR_PASSWORD_LABEL       1179
+#define IDC_EDITOR_TEST                 1180
+#define IDC_EDITOR_STATUS               1181
+#define IDC_EDITOR_GROUP                1182
+#define IDC_DATABASE_LAST               1182
 // The first-start database prompt (DatabaseDlgs.h).
 #define IDD_DATABASE_SETUP              136
 #define IDC_SETUP_TEXT                  1150
@@ -145,6 +158,19 @@
 #define IDC_RECORD_VALUE                1232
 #define IDC_RECORD_PICK                 1233
 #define IDC_RECORD_REFERENCE            1234
+#define IDC_RECORD_WIKI                 1235
+#define IDC_RECORD_HISTORY              1236
+#define IDC_RECORD_VALIDATE             1237
+#define IDC_RECORD_SAVE                 1238
+#define IDC_RECORD_REVERT               1239
+// A row's change log (HistoryDlg.h) and a validation's problems (ValidationDlg.h).
+#define IDD_HISTORY                     142
+#define IDC_HISTORY_LIST                1500
+#define IDC_HISTORY_SESSION             1501
+#define IDC_HISTORY_STATUS              1502
+#define IDD_VALIDATION                  143
+#define IDC_VALIDATION_LIST             1510
+#define IDC_VALIDATION_STATUS           1511
 #define IDD_DB_TEXT_PROMPT              140
 #define IDC_PROMPT_LABEL                1240
 #define IDC_PROMPT_TEXT                 1241

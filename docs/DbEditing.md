@@ -21,6 +21,9 @@ Tools/WowEditApp    DbAccess      the UI thread's connection per database, the s
                     CDbListDlg    the shared list window (browse, or select for another tool)
                     CDbRecordDlg  the generic row editor (every column)
                     CSpellListDlg the Spell table's list
+                    ChangeLog     every edit written, logged in the editor database (History, Modified By)
+                    CHistoryDlg   a row's change log
+                    CValidationDlg Validate's checks and their problems
 ```
 
 ### Why our own object interface (not an ORM, not SQL in each window)
@@ -74,8 +77,12 @@ Two modes:
   the caller's current row ("1 records selected by parent"); Select or a double-click returns the row, Select None
   returns 0.
 
-Not there yet, shown disabled: Modified By and History (both need a change log), Flag Filter, Export/Import, Validate.
-The preview is disabled too unless a table supplies one.
+**Modified By** lists the rows a user changed (the Windows user name as the change log has it). **History** shows the
+selected rows' change log, or the whole table's with none selected. **Validate** checks the selected rows (all those
+listed with none selected); its drop-down has Validate Selected and Validate All Listed (the whole Spell table takes
+about 20 seconds against a local server).
+
+Not there yet, shown disabled: Flag Filter, Export/Import. The preview is disabled too unless a table supplies one.
 
 ### References ("foreign keys")
 
@@ -120,8 +127,43 @@ does not change.
 
 This is the generic editor every table gets until it has its own. It lists every column with its value and what it
 refers to. The selected field is edited below in a Unicode edit box (the app is ANSI; the data is UTF-8). A value is
-checked when another field is chosen or on Save. Save writes only the changed columns (a new row: all of them).
-Cancel asks before throwing changes away.
+checked when another field is chosen or on Save.
+
+As in Blizzard's editors, unsaved changes are tracked: a changed field is drawn blue until it is saved, and goes back
+to normal when its value does (typed back, or **Revert**). `DbRecord` keeps the values it was loaded or last written
+with, so "modified" means "differs from the saved value". The bottom row follows their editors:
+`[Wiki] [History] [Validate] ... [Save] [Save and Close] [Close]`. Save writes only the changed columns (a new row:
+all of them) and stays open. Close with unsaved changes asks "This record contains unsaved changes. Do you want to
+save now?" (Save, Discard Changes, Cancel). Validate checks the row as edited, unsaved values included; double-click
+a problem to select its field. Wiki is not there yet.
+
+## Change log, History and Validate
+
+Blizzard's tools logged every edit: "there was a DB table that every time someone did anything, it wrote a record to
+that table" (a developer of the tools). WowEdit writes its log to the **editor database** (Project Settings >
+Database > Editor database, `wowedit` by default), made with its tables when missing (the Test button or the first
+edit). It is kept apart from the DBC and emulator databases so those stay as their own tools make them, and so
+several users or projects can share one log. The editor's other data (the terrain objects' unique IDs...) belongs
+there too.
+
+`change_log`: one row per changed column, with the server's time, the Windows user and computer, the session (one
+editor run) and edit number (the rows of one Save, Move or Undo), the tool ("Spell: Save", "Spawn Tool: Move",
+"Spawn Tool: Undo Move"), the edited database, table and row, the action, and the value before and after. An added
+row logs one row; a deleted row logs all its columns as old values. Code writes it with `CWowEditChange`:
+
+```cpp
+CWowEditChange change("Spell: Save");
+change.AddUpdate(database, record);   // before record.Update(): the changed columns
+// ... write ...
+change.Write(this);                   // after the write succeeded
+```
+
+The edit is made even if the log cannot be written; that is said once per session.
+
+Validate is a check of the data, not a commit: Blizzard's editors have it beside Save. Every table gets
+`WowEditValidateRows` / `WowEditValidateRecord`: a reference (`DbTables.cpp`) to a row that is not there, and an
+enumerated value without a name. A tool adds its own (the Spawn Tool's). Problems go to a modeless Validation window
+owned by the tool, where a double-click shows the row.
 
 ## Adding a list for a table
 
@@ -223,7 +265,20 @@ moves them there: the first selected spawn to the point, the others keeping thei
 ground near its height. A click on a spawn still selects it; clear the selection from the tree or with the action
 None. The rows' `position_x`, `_y`, `_z` are written at once (not the facing, the area columns or a creature's
 waypoints). Each move is a step of the editor's undo stack: Edit > Undo, Ctrl+Z, or the Spawn Tool's Undo button
-while the next step is a spawn edit write the rows back, and Redo writes them again.
+while the next step is a spawn edit write the rows back, and Redo writes them again. Moves, undos, redos and Edit
+Selection's saves go to the change log.
+
+**History** shows the selected spawns' change log. **Validate** checks the selected spawns, or the checked ones with
+none selected:
+
+| | |
+|---|---|
+| errors | no template; `spawnMask` or `phaseMask` 0; no display, or a display without a model file; a path (`creature_addon.path_id`) without waypoints |
+| warnings | a creature over 4 yards above the ground unless it flies (`creature_movement_override` / `creature_template_movement` Flight, where they exist); under the ground (a surface over it and none under it: also what a cave the editor has not loaded looks like); waypoint movement without a path; a game object rotation that is not a unit quaternion; another spawn of the same entry in the same place and region |
+
+The ground is only checked within 500 yards of the camera (the spawns' draw range), where the buildings and models
+are loaded; the others are counted in the status. Double-click a problem to select the spawn and bring the camera to
+it.
 
 ## Connections and threads
 

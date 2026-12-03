@@ -2,11 +2,19 @@
 #include "DbRecordDlg.h"
 #include "resource.h"
 #include "DbAccess.h"
+#include "ChangeLog.h"
 #include "DbEnums.h"
+#include "HistoryDlg.h"
+#include "ValidationDlg.h"
 #include "DbTables.h"
 #include "DatabaseDlgs.h"
 
 // See DbRecordDlg.h.
+
+#pragma comment(lib, "comctl32.lib")
+
+// An unsaved field's colour, the blue of Blizzard's editors.
+static const COLORREF UNSAVED_COLOR = RGB(200, 225, 255);
 
 enum RECORDFIELDCOLUMN {
     RECORDFIELDCOLUMN_NAME = 0,
@@ -36,6 +44,11 @@ BEGIN_MESSAGE_MAP(CDbRecordDlg, CDialog)
     ON_WM_GETMINMAXINFO()
     ON_NOTIFY(LVN_ITEMCHANGED, IDC_RECORD_FIELDS, &CDbRecordDlg::OnFieldChanged)
     ON_BN_CLICKED(IDC_RECORD_PICK, &CDbRecordDlg::OnPick)
+    ON_BN_CLICKED(IDC_RECORD_SAVE, &CDbRecordDlg::OnSave)
+    ON_BN_CLICKED(IDC_RECORD_REVERT, &CDbRecordDlg::OnRevert)
+    ON_BN_CLICKED(IDC_RECORD_HISTORY, &CDbRecordDlg::OnHistory)
+    ON_BN_CLICKED(IDC_RECORD_VALIDATE, &CDbRecordDlg::OnValidate)
+    ON_NOTIFY(NM_CUSTOMDRAW, IDC_RECORD_FIELDS, &CDbRecordDlg::OnCustomDrawFields)
 END_MESSAGE_MAP()
 
 CDbRecordDlg::CDbRecordDlg(CWnd* parent, int32_t database, DbRecord& record, bool isNew)
@@ -118,7 +131,10 @@ BOOL CDbRecordDlg::OnInitDialog() {
         this->UpdateRow(i);
     }
 
+    this->m_name = name;
     this->SetWindowText(this->GetCaption(name));
+    // A new row has no log yet.
+    this->GetDlgItem(IDC_RECORD_HISTORY)->EnableWindow(!this->m_isNew);
 
     // The layout it grows from.
     CRect client;
@@ -210,13 +226,7 @@ void CDbRecordDlg::LookUpReference(int column) {
 
 void CDbRecordDlg::UpdateRow(int column) {
     const DbColumn& info = this->m_record.GetTable().GetColumn(column);
-    CString name = Utf8ToCString(info.name);
-
-    // A changed field shows it.
-    if (this->m_record.IsModified(column) && !this->m_isNew) {
-        name += _T(" *");
-    }
-
+    const CString name = Utf8ToCString(info.name);
     CString value = this->m_record.IsNull(column) ? CString(_T("NULL")) : Utf8ToCString(this->m_record.GetValue(column));
     value.Replace(_T("\r"), _T(""));
     value.Replace(_T("\n"), _T(" | "));
@@ -247,6 +257,45 @@ void CDbRecordDlg::ShowField(int column) {
 
     this->GetDlgItem(IDC_RECORD_PICK)->EnableWindow(this->m_targets[column] != nullptr);
     this->SetDlgItemText(IDC_RECORD_REFERENCE, this->m_references[column]);
+    this->UpdateRevert();
+}
+
+void CDbRecordDlg::UpdateRevert() {
+    this->GetDlgItem(IDC_RECORD_REVERT)->EnableWindow(this->m_current >= 0 && this->m_record.IsModified(this->m_current));
+}
+
+// Revert: the field back to its saved value.
+void CDbRecordDlg::OnRevert() {
+    const int column = this->m_current;
+
+    if (column < 0) {
+        return;
+    }
+
+    this->m_record.Revert(column);
+    this->ShowField(column);
+
+    if (this->m_targets[column] || this->m_enums[column]) {
+        this->LookUpReference(column);
+        this->SetDlgItemText(IDC_RECORD_REFERENCE, this->m_references[column]);
+    } else {
+        this->UpdateRow(column);
+    }
+}
+
+void CDbRecordDlg::OnCustomDrawFields(NMHDR* header, LRESULT* result) {
+    NMLVCUSTOMDRAW* draw = reinterpret_cast<NMLVCUSTOMDRAW*>(header);
+    *result = CDRF_DODEFAULT;
+
+    if (draw->nmcd.dwDrawStage == CDDS_PREPAINT) {
+        *result = CDRF_NOTIFYITEMDRAW;
+    } else if (draw->nmcd.dwDrawStage == CDDS_ITEMPREPAINT) {
+        const size_t column = static_cast<size_t>(draw->nmcd.dwItemSpec);
+
+        if (column < this->m_record.GetTable().GetNumColumns() && this->m_record.IsModified(column)) {
+            draw->clrTextBk = UNSAVED_COLOR;
+        }
+    }
 }
 
 bool CDbRecordDlg::CommitValue() {
@@ -280,6 +329,7 @@ bool CDbRecordDlg::CommitValue() {
     }
 
     this->UpdateRow(column);
+    this->UpdateRevert();
     return true;
 }
 
@@ -335,10 +385,22 @@ void CDbRecordDlg::OnPick() {
     this->SetDlgItemText(IDC_RECORD_REFERENCE, this->m_references[column]);
 }
 
-// Save: the changed columns, or the whole row when it is new.
-void CDbRecordDlg::OnOK() {
+// The changed columns, or the whole row when it is new; then the change log.
+bool CDbRecordDlg::Save() {
     if (!this->CommitValue()) {
-        return;
+        return false;
+    }
+
+    // Nothing to write.
+    if (!this->m_isNew && !this->m_record.IsModified()) {
+        return true;
+    }
+
+    const CString title = WowEditGetTableTitle(this->m_database, this->m_record.GetTable().GetName());
+    CWowEditChange change(CStringToUtf8(title) + (this->m_isNew ? ": Add" : ": Save"));
+
+    if (!this->m_isNew) {
+        change.AddUpdate(this->m_database, this->m_record);
     }
 
     std::string error;
@@ -350,28 +412,123 @@ void CDbRecordDlg::OnOK() {
 
     if (!saved) {
         WowEditDbReport(this, _T("The row could not be saved:"), error);
-        return;
+        return false;
     }
 
-    CDialog::OnOK();
+    if (this->m_isNew) {
+        change.AddInsert(this->m_database, this->m_record);
+    }
+
+    change.Write(this);
+    this->m_isNew = false;
+    this->m_savedOnce = true;
+    this->SetWindowText(this->GetCaption(this->m_name));
+    this->GetDlgItem(IDC_RECORD_HISTORY)->EnableWindow(TRUE);
+    this->m_fields.Invalidate();
+    this->UpdateRevert();
+    return true;
 }
 
-void CDbRecordDlg::OnCancel() {
+void CDbRecordDlg::OnSave() {
+    this->Save();
+}
+
+// Save and Close (Enter).
+void CDbRecordDlg::OnOK() {
+    if (this->Save()) {
+        CDialog::OnOK();
+    }
+}
+
+bool CDbRecordDlg::IsEditing() const {
     std::string text = GetWindowTextUtf8(this->m_value);
 
     if (this->m_currentLf) {
         text = Replace(text, "\r\n", "\n");
     }
 
-    const bool editing = this->m_current >= 0 && text != this->m_record.GetValue(this->m_current);
+    return this->m_current >= 0 && text != this->m_record.GetValue(this->m_current);
+}
 
-    if ((this->m_record.IsModified() || editing) && !this->m_isNew
-        && this->MessageBox(_T("Close without saving the changes?"), _T("WowEdit"), MB_YESNO | MB_ICONQUESTION)
-            != IDYES) {
+// Close, Escape or the close box: with unsaved changes, Blizzard's question.
+void CDbRecordDlg::OnCancel() {
+    if (this->m_isNew || this->m_record.IsModified() || this->IsEditing()) {
+        static const int SAVE = 100;
+        static const int DISCARD = 101;
+        const TASKDIALOG_BUTTON buttons[] = {
+            { SAVE, L"Save" },
+            { DISCARD, L"Discard Changes" },
+            { IDCANCEL, L"Cancel" },
+        };
+        CString caption;
+        this->GetWindowText(caption);
+        const CStringW title(caption);
+        TASKDIALOGCONFIG config = {};
+        config.cbSize = sizeof(config);
+        config.hwndParent = this->GetSafeHwnd();
+        config.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_POSITION_RELATIVE_TO_WINDOW;
+        config.pszWindowTitle = title.GetString();
+        config.pszMainIcon = TD_INFORMATION_ICON;
+        config.pszContent = L"This record contains unsaved changes. Do you want to save now?";
+        config.pButtons = buttons;
+        config.cButtons = 3;
+        config.nDefaultButton = SAVE;
+        int choice = IDCANCEL;
+
+        if (FAILED(TaskDialogIndirect(&config, &choice, nullptr, nullptr)) || choice == IDCANCEL) {
+            return;
+        }
+
+        if (choice == SAVE) {
+            if (this->Save()) {
+                CDialog::OnOK();
+            }
+
+            return;
+        }
+    }
+
+    // Saved before: the list shows the row as it is.
+    this->EndDialog(this->m_savedOnce ? IDOK : IDCANCEL);
+}
+
+void CDbRecordDlg::OnHistory() {
+    if (this->m_isNew) {
         return;
     }
 
-    CDialog::OnCancel();
+    HistoryTarget target = { this->m_database, this->m_record.GetTable().GetName(), { this->m_record.GetId() } };
+    CString caption;
+    this->GetWindowText(caption);
+    CHistoryDlg history(this, caption, { target });
+    history.DoModal();
+}
+
+// The row as edited, unsaved changes included.
+void CDbRecordDlg::OnValidate() {
+    if (!this->CommitValue()) {
+        return;
+    }
+
+    std::vector<ValidationIssue> issues;
+    std::string error;
+
+    if (!WowEditDbRun(this->m_database, DBACCESS_READ, error, [&](MySqlConnection& connection, std::string& failure) {
+            return WowEditValidateRecord(connection, this->m_database, this->m_record, issues, failure);
+        })) {
+        WowEditDbReport(this, _T("The row could not be validated:"), error);
+        return;
+    }
+
+    CString caption;
+    this->GetWindowText(caption);
+    CValidationDlg::Show(this, caption, std::move(issues), 1, [this](const ValidationIssue& issue) {
+        if (issue.columnIndex >= 0 && issue.columnIndex < this->m_fields.GetItemCount()) {
+            this->m_fields.SetItemState(issue.columnIndex, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+            this->m_fields.EnsureVisible(issue.columnIndex, FALSE);
+            this->SetForegroundWindow();
+        }
+    });
 }
 
 void CDbRecordDlg::OnSize(UINT type, int cx, int cy) {
@@ -398,6 +555,12 @@ void CDbRecordDlg::OnSize(UINT type, int cx, int cy) {
         case IDC_RECORD_VALUE:
         case IDC_RECORD_REFERENCE:
             rect.right += dx;
+            rect.OffsetRect(0, dy);
+            break;
+        // Wiki, History and Validate keep to the left.
+        case IDC_RECORD_WIKI:
+        case IDC_RECORD_HISTORY:
+        case IDC_RECORD_VALIDATE:
             rect.OffsetRect(0, dy);
             break;
         default:

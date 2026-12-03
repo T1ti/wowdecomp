@@ -35,13 +35,13 @@ static void ExteriorLighting(CM2Model* model, CM2Lighting* lighting, void* userA
     lighting->SetFog(C3Vector(dayNight->fog.color), dayNight->fog.start, dayNight->fog.end, dayNight->fog.density);
 }
 
-static CM2Model* CreateModel(const char* fileName) {
-    char path[260];
-    if (!World::s_m2Scene || !fileName || strlen(fileName) >= sizeof(path)) {
-        return nullptr;
+// The .m2 a model name stands for, when the file is there.
+static bool ModelPath(const char* fileName, char* path, size_t size) {
+    if (!fileName || strlen(fileName) >= size) {
+        return false;
     }
 
-    SStrCopy(path, fileName, sizeof(path));
+    SStrCopy(path, fileName, static_cast<uint32_t>(size));
     for (char* c = path; *c; c++) {
         if (*c == '/') {
             *c = '\\';
@@ -51,14 +51,19 @@ static CM2Model* CreateModel(const char* fileName) {
     // MDDF and the display tables can name .mdx files. Model2 opens the corresponding .m2.
     char* extension = strrchr(path, '.');
     if (!extension) {
-        return nullptr;
+        return false;
     }
     if (!SStrCmpI(extension, ".mdx", STORM_MAX_STR) || !SStrCmpI(extension, ".mdl", STORM_MAX_STR)) {
-        SStrCopy(extension, ".m2", sizeof(path) - (extension - path));
+        SStrCopy(extension, ".m2", static_cast<uint32_t>(size - (extension - path)));
     } else if (SStrCmpI(extension, ".m2", STORM_MAX_STR)) {
-        return nullptr;
+        return false;
     }
-    if (!SFile::FileExists(path)) {
+    return SFile::FileExists(path) != 0;
+}
+
+static CM2Model* CreateModel(const char* fileName) {
+    char path[260];
+    if (!World::s_m2Scene || !ModelPath(fileName, path, sizeof(path))) {
         return nullptr;
     }
 
@@ -149,6 +154,19 @@ bool WowEditCreateGameObjectModel(int32_t displayId, WowEditModel& model) {
     model.model = display ? CreateModel(display->m_modelName) : nullptr;
     model.component = nullptr;
     return model.model != nullptr;
+}
+
+bool WowEditCreatureModelExists(int32_t displayId) {
+    const CreatureDisplayInfoRec* display = displayId > 0 ? g_creatureDisplayInfoDB.GetRecord(displayId) : nullptr;
+    const CreatureModelDataRec* modelData = display ? g_creatureModelDataDB.GetRecord(display->m_modelID) : nullptr;
+    char path[260];
+    return modelData && ModelPath(modelData->m_ModelName, path, sizeof(path));
+}
+
+bool WowEditGameObjectModelExists(int32_t displayId) {
+    const GameObjectDisplayInfoRec* display = displayId > 0 ? g_gameObjectDisplayInfoDB.GetRecord(displayId) : nullptr;
+    char path[260];
+    return display && ModelPath(display->m_modelName, path, sizeof(path));
 }
 
 void WowEditReleaseModel(WowEditModel& model) {

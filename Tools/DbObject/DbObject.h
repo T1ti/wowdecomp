@@ -97,7 +97,18 @@ class DbSchema {
     std::vector<std::unique_ptr<DbTable>> m_tables;
 };
 
-// One row of a table with a key (DbTable::GetKeyColumn).
+// A column's value before and after a change (DbRecord::GetChanges), as the change log keeps it.
+struct DbChange {
+    size_t column;
+    bool oldNull;
+    bool newNull;
+    std::string oldValue;
+    std::string newValue;
+};
+
+// One row of a table with a key (DbTable::GetKeyColumn). It keeps the values it was loaded (or last written, or given
+// as a new row's defaults) with: a column is modified while its value differs from that one, so a value changed back
+// is not.
 class DbRecord {
     public:
     explicit DbRecord(const DbTable& table);
@@ -140,6 +151,20 @@ class DbRecord {
         return this->m_modified[column] != 0;
     }
     bool IsModified() const;
+    // The value it was loaded or last written with.
+    const std::string& GetSavedValue(size_t column) const {
+        return this->m_saved[column];
+    }
+    bool IsSavedNull(size_t column) const {
+        return this->m_savedNull[column] != 0;
+    }
+    // Back to the saved value: one column, or all of them.
+    void Revert(size_t column);
+    void Revert();
+    // The modified columns, from their saved values to the current ones (before Update writes them).
+    void GetChanges(std::vector<DbChange>& changes) const;
+    // Every column's current value, as the new value of a change (an insert) or the old one (a delete).
+    void GetValues(std::vector<DbChange>& values, bool asOld) const;
 
     // Writes it as a new row (every column). Then it is loaded, unmodified.
     bool Insert(MySqlConnection& connection, std::string& error);
@@ -150,11 +175,16 @@ class DbRecord {
     private:
     void AppendLiteral(MySqlConnection& connection, std::string& sql, size_t column) const;
     std::string KeyCondition(int64_t key) const;
+    // The current values become the saved ones.
+    void Remember();
+    void UpdateModified(size_t column);
 
     const DbTable* m_table;
     std::vector<std::string> m_values;
     std::vector<uint8_t> m_null;
     std::vector<uint8_t> m_modified;
+    std::vector<std::string> m_saved;
+    std::vector<uint8_t> m_savedNull;
     bool m_loaded = false;
     int64_t m_loadedKey = 0;
 };

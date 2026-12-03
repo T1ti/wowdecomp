@@ -262,7 +262,7 @@ END
 
 // The Project Settings window (ProjectSettingsDlg.h): a tool window with the editor's settings, on two pages: General
 // (paths, rendering) and Database (IDC_DATABASE_FIRST..IDC_DATABASE_LAST, laid over General's place).
-IDD_PROJECT_SETTINGS DIALOGEX 0, 0, 240, 428
+IDD_PROJECT_SETTINGS DIALOGEX 0, 0, 240, 510
 STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_TOOLWINDOW
 CAPTION "Project Settings"
@@ -321,15 +321,28 @@ BEGIN
     EDITTEXT        IDC_EMULATOR_PASSWORD, 56, 240, 172, 12, ES_AUTOHSCROLL | ES_PASSWORD
     PUSHBUTTON      "Test", IDC_EMULATOR_TEST, 12, 258, 40, 14
     LTEXT           "", IDC_EMULATOR_STATUS, 56, 258, 172, 26
-    LTEXT           "MySQL client library (empty: libmariadb.dll or libmysql.dll, searched):", IDC_CLIENT_LIBRARY_LABEL, 6, 296, 228, 8
-    EDITTEXT        IDC_CLIENT_LIBRARY, 6, 306, 202, 12, ES_AUTOHSCROLL
-    PUSHBUTTON      "...", IDC_CLIENT_LIBRARY_BROWSE, 212, 306, 22, 12
-    GROUPBOX        "DBC tables", IDC_DBC_TABLES_GROUP, 6, 322, 228, 80
-    PUSHBUTTON      "Import Client DBCs...", IDC_DBC_IMPORT, 12, 334, 100, 14
-    PUSHBUTTON      "Export to Project", IDC_DBC_EXPORT, 116, 334, 100, 14
-    CONTROL         "Fast import: the server syncs its log once a second while importing (the whole server's setting; needs admin rights)", IDC_DBC_FAST_IMPORT, "Button", BS_AUTOCHECKBOX | BS_MULTILINE | BS_TOP | WS_TABSTOP, 12, 352, 216, 18
-    LTEXT           "", IDC_DBC_TABLES_STATUS, 12, 374, 216, 22
-    DEFPUSHBUTTON   "Close", IDOK, 184, 408, 50, 14
+    GROUPBOX        "Editor database (the change log, shared by the editor's users)", IDC_EDITOR_GROUP, 6, 294, 228, 78
+    LTEXT           "Server:", IDC_EDITOR_HOST_LABEL, 12, 308, 40, 8
+    EDITTEXT        IDC_EDITOR_HOST, 56, 306, 108, 12, ES_AUTOHSCROLL
+    LTEXT           "Port:", IDC_EDITOR_PORT_LABEL, 170, 308, 20, 8
+    EDITTEXT        IDC_EDITOR_PORT, 192, 306, 36, 12, ES_NUMBER
+    LTEXT           "Database:", IDC_EDITOR_NAME_LABEL, 12, 324, 40, 8
+    EDITTEXT        IDC_EDITOR_NAME, 56, 322, 64, 12, ES_AUTOHSCROLL
+    LTEXT           "User:", IDC_EDITOR_USER_LABEL, 126, 324, 20, 8
+    EDITTEXT        IDC_EDITOR_USER, 150, 322, 78, 12, ES_AUTOHSCROLL
+    LTEXT           "Password:", IDC_EDITOR_PASSWORD_LABEL, 12, 340, 40, 8
+    EDITTEXT        IDC_EDITOR_PASSWORD, 56, 338, 126, 12, ES_AUTOHSCROLL | ES_PASSWORD
+    PUSHBUTTON      "Test", IDC_EDITOR_TEST, 188, 337, 40, 14
+    LTEXT           "", IDC_EDITOR_STATUS, 12, 354, 216, 16
+    LTEXT           "MySQL client library (empty: libmariadb.dll or libmysql.dll, searched):", IDC_CLIENT_LIBRARY_LABEL, 6, 378, 228, 8
+    EDITTEXT        IDC_CLIENT_LIBRARY, 6, 388, 202, 12, ES_AUTOHSCROLL
+    PUSHBUTTON      "...", IDC_CLIENT_LIBRARY_BROWSE, 212, 388, 22, 12
+    GROUPBOX        "DBC tables", IDC_DBC_TABLES_GROUP, 6, 404, 228, 80
+    PUSHBUTTON      "Import Client DBCs...", IDC_DBC_IMPORT, 12, 416, 100, 14
+    PUSHBUTTON      "Export to Project", IDC_DBC_EXPORT, 116, 416, 100, 14
+    CONTROL         "Fast import: the server syncs its log once a second while importing (the whole server's setting; needs admin rights)", IDC_DBC_FAST_IMPORT, "Button", BS_AUTOCHECKBOX | BS_MULTILINE | BS_TOP | WS_TABSTOP, 12, 434, 216, 18
+    LTEXT           "", IDC_DBC_TABLES_STATUS, 12, 456, 216, 22
+    DEFPUSHBUTTON   "Close", IDOK, 184, 490, 50, 14
 END
 
 // The first-start question (DatabaseDlgs.h): where the data tables come from. No close box: one of the three answers
@@ -374,7 +387,7 @@ BEGIN
     PUSHBUTTON      "Clear Filters", IDC_LIST_CLEAR, 6, 30, 48, 14
     CONTROL         "Show IDs Only for Foreign Keys", IDC_LIST_IDS_ONLY, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 58, 32, 116, 10
     LTEXT           "Modified By:", IDC_LIST_MODIFIED_LABEL, 176, 32, 40, 8
-    EDITTEXT        IDC_LIST_MODIFIED, 216, 30, 36, 12, ES_AUTOHSCROLL | WS_DISABLED
+    EDITTEXT        IDC_LIST_MODIFIED, 216, 30, 36, 12, ES_AUTOHSCROLL
     PUSHBUTTON      "Flag Filter", IDC_LIST_FLAG_FILTER, 256, 30, 40, 14, WS_DISABLED
     PUSHBUTTON      "SQL Where", IDC_LIST_SQL_WHERE, 298, 30, 40, 14
     DEFPUSHBUTTON   "Filter", IDC_LIST_APPLY, 340, 30, 34, 14
@@ -389,9 +402,9 @@ BEGIN
     LTEXT           "Show Preview:", IDC_LIST_PREVIEW_LABEL, 6, 288, 48, 8
     CONTROL         "Preview", IDC_LIST_PREVIEW, "Button", BS_AUTOCHECKBOX | BS_PUSHLIKE | WS_DISABLED | WS_TABSTOP, 56, 285, 40, 14
     RTEXT           "", IDC_LIST_SELECTING, 174, 302, 200, 8
-    PUSHBUTTON      "History", IDC_LIST_HISTORY, 6, 312, 40, 14, WS_DISABLED
-    // BS_SPLITBUTTON (0xC): Validate has a drop-down of checks.
-    CONTROL         "Validate", IDC_LIST_VALIDATE, "Button", 0x0000000C | WS_DISABLED | WS_TABSTOP, 50, 312, 48, 14
+    PUSHBUTTON      "History", IDC_LIST_HISTORY, 6, 312, 40, 14
+    // BS_SPLITBUTTON (0xC): Validate has a drop-down (which rows: the selected ones, or all those listed).
+    CONTROL         "Validate", IDC_LIST_VALIDATE, "Button", 0x0000000C | WS_TABSTOP, 50, 312, 48, 14
     PUSHBUTTON      "Select None", IDC_LIST_SELECT_NONE, 246, 312, 50, 14
     PUSHBUTTON      "Select", IDC_LIST_SELECT, 300, 312, 36, 14
     PUSHBUTTON      "Cancel", IDCANCEL, 340, 312, 34, 14
@@ -408,9 +421,38 @@ BEGIN
     LTEXT           "", IDC_RECORD_FIELD_LABEL, 6, 208, 308, 8
     EDITTEXT        IDC_RECORD_VALUE, 6, 218, 264, 36, ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL | WS_TABSTOP
     PUSHBUTTON      "Pick...", IDC_RECORD_PICK, 274, 218, 40, 14, WS_DISABLED
+    PUSHBUTTON      "Revert", IDC_RECORD_REVERT, 274, 236, 40, 14, WS_DISABLED
     LTEXT           "", IDC_RECORD_REFERENCE, 6, 258, 308, 16
-    DEFPUSHBUTTON   "Save", IDOK, 210, 280, 50, 14
-    PUSHBUTTON      "Cancel", IDCANCEL, 264, 280, 50, 14
+    PUSHBUTTON      "Wiki", IDC_RECORD_WIKI, 6, 280, 34, 14, WS_DISABLED
+    PUSHBUTTON      "History", IDC_RECORD_HISTORY, 42, 280, 34, 14
+    PUSHBUTTON      "Validate", IDC_RECORD_VALIDATE, 78, 280, 38, 14
+    PUSHBUTTON      "Save", IDC_RECORD_SAVE, 146, 280, 50, 14
+    DEFPUSHBUTTON   "Save and Close", IDOK, 200, 280, 60, 14
+    PUSHBUTTON      "Close", IDCANCEL, 264, 280, 50, 14
+END
+
+// A row's change log (HistoryDlg.h): resizable.
+IDD_HISTORY DIALOGEX 0, 0, 480, 240
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+CAPTION "History"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    CONTROL         "", IDC_HISTORY_LIST, "SysListView32", LVS_REPORT | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 6, 6, 468, 204
+    CONTROL         "This Session Only", IDC_HISTORY_SESSION, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 6, 220, 80, 10
+    LTEXT           "", IDC_HISTORY_STATUS, 90, 221, 320, 8
+    DEFPUSHBUTTON   "Close", IDCANCEL, 424, 218, 50, 14
+END
+
+// A validation's problems (ValidationDlg.h): a modeless, resizable window beside the tool that asked.
+IDD_VALIDATION DIALOGEX 0, 0, 400, 200
+STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+EXSTYLE WS_EX_TOOLWINDOW
+CAPTION "Validation"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    CONTROL         "", IDC_VALIDATION_LIST, "SysListView32", LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 6, 6, 388, 164
+    LTEXT           "", IDC_VALIDATION_STATUS, 6, 177, 330, 16
+    DEFPUSHBUTTON   "Close", IDCANCEL, 344, 178, 50, 14
 END
 
 // A line of text to enter (a list's SQL Where).

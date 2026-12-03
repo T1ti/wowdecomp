@@ -4,7 +4,10 @@
 #include <map>
 #include "resource.h"
 #include "DbAccess.h"
+#include "ChangeLog.h"
 #include "DbEnums.h"
+#include "HistoryDlg.h"
+#include "ValidationDlg.h"
 #include "DbRecordDlg.h"
 #include "DbTables.h"
 #include "DatabaseDlgs.h"
@@ -80,6 +83,9 @@ BEGIN_MESSAGE_MAP(CDbListDlg, CDialog)
     ON_BN_CLICKED(IDC_LIST_PREVIEW, &CDbListDlg::OnPreview)
     ON_BN_CLICKED(IDC_LIST_SELECT, &CDbListDlg::OnSelectRow)
     ON_BN_CLICKED(IDC_LIST_SELECT_NONE, &CDbListDlg::OnSelectNone)
+    ON_BN_CLICKED(IDC_LIST_HISTORY, &CDbListDlg::OnHistory)
+    ON_BN_CLICKED(IDC_LIST_VALIDATE, &CDbListDlg::OnValidate)
+    ON_NOTIFY(BCN_DROPDOWN, IDC_LIST_VALIDATE, &CDbListDlg::OnValidateDropDown)
     ON_NOTIFY(LVN_GETDISPINFO, IDC_LIST_ROWS, &CDbListDlg::OnGetDispInfo)
     ON_NOTIFY(LVN_ITEMCHANGED, IDC_LIST_ROWS, &CDbListDlg::OnItemChanged)
     ON_NOTIFY(LVN_ODSTATECHANGED, IDC_LIST_ROWS, &CDbListDlg::OnItemChanged)
@@ -702,6 +708,30 @@ bool CDbListDlg::BuildQuery(MySqlConnection& connection, DbQuery& query, std::st
         query.AddCondition("(" + this->m_sqlWhere + ")");
     }
 
+    // Modified By: the rows the change log has that user changing.
+    const std::string modifiedBy = GetWindowTextUtf8(this->GetDlgItem(IDC_LIST_MODIFIED)->GetSafeHwnd());
+
+    if (modifiedBy.find_first_not_of(" \t") != std::string::npos) {
+        std::vector<int64_t> keys;
+        std::string logError;
+
+        if (!WowEditFindModifiedBy(this->m_database, this->m_tableName, modifiedBy, keys, logError)) {
+            error = "Modified By: the change log cannot be read: " + logError;
+            return false;
+        }
+
+        std::string condition = keys.empty() ? std::string("FALSE")
+                                              : this->m_table->Qualify(this->m_table->GetKeyColumn()) + " IN (";
+
+        for (size_t i = 0; i < keys.size(); i++) {
+            char key[32];
+            snprintf(key, sizeof(key), "%s%lld", i ? "," : "", keys[i]);
+            condition += key;
+        }
+
+        query.AddCondition(keys.empty() ? condition : condition + ")");
+    }
+
     const size_t sort = static_cast<size_t>(this->m_sortColumn) < this->m_columns.size() ? this->m_sortColumn : 0;
     query.SetOrder(this->GetShownExpression(this->m_columns[sort]), this->m_sortDescending);
     return true;
@@ -734,7 +764,11 @@ void CDbListDlg::Refresh(int64_t select) {
     const bool ok = WowEditDbRun(this->m_database, DBACCESS_READ, error,
         [&](MySqlConnection& connection, std::string& failure) {
             DbQuery query(*this->m_table);
-            this->BuildQuery(connection, query, failure);
+
+            if (!this->BuildQuery(connection, query, failure)) {
+                return false;
+            }
+
             where = query.GetWhere();
 
             if (!query.Run(connection, this->m_rows, failure)) {
@@ -882,6 +916,7 @@ void CDbListDlg::OnOK() {
 void CDbListDlg::OnClearFilters() {
     this->SetDlgItemText(IDC_LIST_FILTER, _T(""));
     this->SetDlgItemText(IDC_LIST_ID, _T(""));
+    this->SetDlgItemText(IDC_LIST_MODIFIED, _T(""));
 
     for (std::unique_ptr<Filter>& filter : this->m_filters) {
         this->ClearFilter(*filter);
@@ -1141,14 +1176,122 @@ void CDbListDlg::OnDelete() {
     }
 
     std::string error;
+    // The rows as they were, for the change log.
+    CWowEditChange change(CStringToUtf8(WowEditGetTableTitle(this->m_database, this->m_tableName)) + ": Delete");
 
     if (!WowEditDbRun(this->m_database, DBACCESS_WRITE, error, [&](MySqlConnection& connection, std::string& failure) {
+            for (int64_t id : ids) {
+                DbRecord record(*this->m_table);
+
+                if (record.Load(connection, id, failure)) {
+                    change.AddDelete(this->m_database, record);
+                } else if (!failure.empty()) {
+                    return false;
+                }
+            }
+
             return DbDeleteRows(connection, *this->m_table, ids, nullptr, failure);
         })) {
         WowEditDbReport(this, _T("The rows could not be deleted:"), error);
+    } else {
+        change.Write(this);
     }
 
     this->Refresh();
+}
+
+// ---- History and Validate
+
+void CDbListDlg::OnHistory() {
+    const std::vector<int64_t> ids = this->GetSelectedIds();
+    const CString title = WowEditGetTableTitle(this->m_database, this->m_tableName);
+    CString caption = title;
+
+    if (ids.size() == 1) {
+        caption = WowEditRowName(this->m_database, this->m_tableName, ids[0]);
+    } else if (!ids.empty()) {
+        caption.Format(_T("%u %s rows"), static_cast<uint32_t>(ids.size()), static_cast<LPCTSTR>(title));
+    }
+
+    CHistoryDlg history(this, caption, { HistoryTarget{ this->m_database, this->m_tableName, ids } });
+    history.DoModal();
+}
+
+void CDbListDlg::ValidateRows(const std::vector<int64_t>& ids, const CString& what) {
+    std::vector<ValidationIssue> issues;
+    std::string error;
+    CWaitCursor wait;
+
+    if (!WowEditDbRun(this->m_database, DBACCESS_READ, error, [&](MySqlConnection& connection, std::string& failure) {
+            return WowEditValidateRows(connection, this->m_database, *this->m_table, ids, issues, failure);
+        })) {
+        WowEditDbReport(this, _T("The rows could not be validated:"), error);
+        return;
+    }
+
+    CValidationDlg::Show(this, what, std::move(issues), ids.size(), [this](const ValidationIssue& issue) {
+        int row = this->FindRow(issue.key);
+
+        // Filtered out: the row alone.
+        if (row < 0) {
+            this->OnClearFilters();
+            this->SetDlgItemText(IDC_LIST_ID, FormatId(issue.key));
+            this->Refresh();
+            row = this->FindRow(issue.key);
+        }
+
+        if (row >= 0) {
+            this->m_list.SetItemState(-1, 0, LVIS_SELECTED);
+            this->m_list.SetItemState(row, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+            this->m_list.EnsureVisible(row, FALSE);
+        }
+    });
+}
+
+// The button: the selected rows (all those listed with none selected).
+void CDbListDlg::OnValidate() {
+    std::vector<int64_t> ids = this->GetSelectedIds();
+    const CString title = WowEditGetTableTitle(this->m_database, this->m_tableName);
+
+    if (ids.empty()) {
+        for (size_t i = 0; i < this->m_rows.GetNumRows(); i++) {
+            ids.push_back(this->m_rows.GetInt(i, 0));
+        }
+    }
+
+    CString what;
+    what.Format(_T("%u %s rows"), static_cast<uint32_t>(ids.size()), static_cast<LPCTSTR>(title));
+    this->ValidateRows(ids, ids.size() == 1 ? WowEditRowName(this->m_database, this->m_tableName, ids[0]) : what);
+}
+
+void CDbListDlg::OnValidateDropDown(NMHDR* header, LRESULT* result) {
+    *result = 0;
+    enum { VALIDATE_SELECTED = 1, VALIDATE_LISTED = 2 };
+    CMenu menu;
+    menu.CreatePopupMenu();
+    menu.AppendMenu(MF_STRING | (this->m_list.GetSelectedCount() ? 0 : MF_GRAYED), VALIDATE_SELECTED,
+        _T("Validate Selected"));
+    menu.AppendMenu(MF_STRING | (this->m_rows.GetNumRows() ? 0 : MF_GRAYED), VALIDATE_LISTED,
+        _T("Validate All Listed"));
+    CRect button;
+    this->GetDlgItem(IDC_LIST_VALIDATE)->GetWindowRect(&button);
+    const UINT choice = menu.TrackPopupMenu(TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD | TPM_NONOTIFY, button.left,
+        button.bottom, this);
+
+    if (choice == VALIDATE_SELECTED) {
+        this->OnValidate();
+    } else if (choice == VALIDATE_LISTED) {
+        std::vector<int64_t> ids;
+
+        for (size_t i = 0; i < this->m_rows.GetNumRows(); i++) {
+            ids.push_back(this->m_rows.GetInt(i, 0));
+        }
+
+        CString what;
+        what.Format(_T("%u %s rows"), static_cast<uint32_t>(ids.size()),
+            static_cast<LPCTSTR>(WowEditGetTableTitle(this->m_database, this->m_tableName)));
+        this->ValidateRows(ids, what);
+    }
 }
 
 // ---- Selecting for another tool

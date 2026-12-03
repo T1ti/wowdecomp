@@ -540,9 +540,13 @@ static const float GROUND_ABOVE = 5.0f;
 static const float GROUND_BELOW = 50.0f;
 
 bool WowEditGetGroundNear(float x, float y, float z, float* ground) {
+    return WowEditGetGroundBetween(x, y, z + GROUND_ABOVE, z - GROUND_BELOW, ground);
+}
+
+bool WowEditGetGroundBetween(float x, float y, float top, float bottom, float* ground) {
     WowEditLocation location;
 
-    if (!WowEditPickLocation(C3Vector(x, y, z + GROUND_ABOVE), C3Vector(x, y, z - GROUND_BELOW), location)) {
+    if (!WowEditPickLocation(C3Vector(x, y, top), C3Vector(x, y, bottom), location)) {
         return false;
     }
 

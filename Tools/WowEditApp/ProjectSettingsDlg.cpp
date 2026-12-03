@@ -44,7 +44,13 @@ enum DATABASEFIELD {
     NUM_DATABASEFIELDS
 };
 
-static const int s_databaseHosts[NUM_WOWEDITDATABASES] = { IDC_DBC_HOST, IDC_EMULATOR_HOST };
+static const int s_databaseHosts[NUM_WOWEDITDATABASES] = { IDC_DBC_HOST, IDC_EMULATOR_HOST, IDC_EDITOR_HOST };
+static const int s_databaseTests[NUM_WOWEDITDATABASES] = { IDC_DBC_TEST, IDC_EMULATOR_TEST, IDC_EDITOR_TEST };
+static const int s_databaseStatus[NUM_WOWEDITDATABASES] = { IDC_DBC_STATUS, IDC_EMULATOR_STATUS, IDC_EDITOR_STATUS };
+
+static bool IsDatabaseBox(int id) {
+    return (id >= IDC_DBC_HOST && id <= IDC_EMULATOR_PASSWORD) || (id >= IDC_EDITOR_HOST && id <= IDC_EDITOR_PASSWORD);
+}
 
 BEGIN_MESSAGE_MAP(CProjectSettingsDlg, CDialog)
     ON_WM_HSCROLL()
@@ -58,8 +64,10 @@ BEGIN_MESSAGE_MAP(CProjectSettingsDlg, CDialog)
     ON_BN_CLICKED(IDC_LIVE_RELOAD, &CProjectSettingsDlg::OnLiveReloadChanged)
     ON_NOTIFY(TCN_SELCHANGE, IDC_SETTINGS_TABS, &CProjectSettingsDlg::OnTabChanged)
     ON_CONTROL_RANGE(EN_KILLFOCUS, IDC_DBC_HOST, IDC_EMULATOR_PASSWORD, &CProjectSettingsDlg::OnDatabaseChanged)
+    ON_CONTROL_RANGE(EN_KILLFOCUS, IDC_EDITOR_HOST, IDC_EDITOR_PASSWORD, &CProjectSettingsDlg::OnDatabaseChanged)
     ON_CONTROL_RANGE(BN_CLICKED, IDC_DATA_SOURCE_FILES, IDC_DATA_SOURCE_DATABASE, &CProjectSettingsDlg::OnDataSource)
     ON_CONTROL_RANGE(BN_CLICKED, IDC_DBC_TEST, IDC_EMULATOR_TEST, &CProjectSettingsDlg::OnTestDatabase)
+    ON_CONTROL_RANGE(BN_CLICKED, IDC_EDITOR_TEST, IDC_EDITOR_TEST, &CProjectSettingsDlg::OnTestDatabase)
     ON_MESSAGE(WM_WOWEDIT_DATABASE_TEST, &CProjectSettingsDlg::OnDatabaseTested)
     ON_EN_KILLFOCUS(IDC_CLIENT_LIBRARY, &CProjectSettingsDlg::OnClientLibraryChanged)
     ON_BN_CLICKED(IDC_CLIENT_LIBRARY_BROWSE, &CProjectSettingsDlg::OnBrowseClientLibrary)
@@ -482,7 +490,7 @@ void CProjectSettingsDlg::ApplyFocusedBox() {
     CWnd* focus = CWnd::GetFocus();
     const int id = focus ? focus->GetDlgCtrlID() : 0;
 
-    if (id >= IDC_DBC_HOST && id <= IDC_EMULATOR_PASSWORD) {
+    if (IsDatabaseBox(id)) {
         this->OnDatabaseChanged(id);
     } else if (id == IDC_CLIENT_LIBRARY) {
         this->OnClientLibraryChanged();
@@ -491,16 +499,21 @@ void CProjectSettingsDlg::ApplyFocusedBox() {
 
 void CProjectSettingsDlg::OnTestDatabase(UINT id) {
     this->ApplyFocusedBox();
-    const int database = id == IDC_DBC_TEST ? WOWEDITDATABASE_DBC : WOWEDITDATABASE_EMULATOR;
-    this->SetDlgItemText(database == WOWEDITDATABASE_DBC ? IDC_DBC_STATUS : IDC_EMULATOR_STATUS, _T("Connecting..."));
-    this->GetDlgItem(database == WOWEDITDATABASE_DBC ? IDC_DBC_TEST : IDC_EMULATOR_TEST)->EnableWindow(FALSE);
+    int database = 0;
+
+    while (database + 1 < NUM_WOWEDITDATABASES && s_databaseTests[database] != static_cast<int>(id)) {
+        database++;
+    }
+
+    this->SetDlgItemText(s_databaseStatus[database], _T("Connecting..."));
+    this->GetDlgItem(s_databaseTests[database])->EnableWindow(FALSE);
     WowEditTestDatabase(database, this->GetSafeHwnd());
 }
 
 LRESULT CProjectSettingsDlg::OnDatabaseTested(WPARAM, LPARAM result) {
     DatabaseTestResult* test = reinterpret_cast<DatabaseTestResult*>(result);
-    this->SetDlgItemText(test->database == WOWEDITDATABASE_DBC ? IDC_DBC_STATUS : IDC_EMULATOR_STATUS, Utf8ToCString(test->text));
-    this->GetDlgItem(test->database == WOWEDITDATABASE_DBC ? IDC_DBC_TEST : IDC_EMULATOR_TEST)
+    this->SetDlgItemText(s_databaseStatus[test->database], Utf8ToCString(test->text));
+    this->GetDlgItem(s_databaseTests[test->database])
         ->EnableWindow(WowEditGetDataSource() == WOWEDITDATASOURCE_DATABASE);
     delete test;
     return 0;
@@ -833,8 +846,7 @@ void CProjectSettingsDlg::OnExportDbcs() {
 void CProjectSettingsDlg::OnOK() {
     CWnd* focus = CWnd::GetFocus();
 
-    if (focus && ((focus->GetDlgCtrlID() >= IDC_DBC_HOST && focus->GetDlgCtrlID() <= IDC_EMULATOR_PASSWORD)
-                     || focus->GetDlgCtrlID() == IDC_CLIENT_LIBRARY)) {
+    if (focus && (IsDatabaseBox(focus->GetDlgCtrlID()) || focus->GetDlgCtrlID() == IDC_CLIENT_LIBRARY)) {
         this->ApplyFocusedBox();
         return;
     }

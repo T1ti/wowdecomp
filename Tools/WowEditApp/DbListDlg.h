@@ -9,6 +9,7 @@
 //                                                                        text, '?' one character); the ID exactly
 //   [the table's own filters: a label over a drop list or a range each]  AddChoiceFilter, AddRangeFilter
 //   [Clear Filters] [x Show IDs Only for Foreign Keys] Modified By: [ ] [Flag Filter] [SQL Where] [Filter]
+//                                                      (the rows a user changed, by the change log: ChangeLog.h)
 //   | ID | the table's columns ...                                       AddColumn, AddTableColumn, AddReferenceColumn
 //   9 records where (...)                                                the query that gave the rows, as it ran
 //   [Add] [Edit] [Copy] [Delete] [Export] [Import]
@@ -27,8 +28,12 @@
 // subquery, DbLookup), or its ID with Show IDs Only for Foreign Keys. A row's editor is CDbRecordDlg (every column)
 // until the table has its own (EditRecord).
 //
-// Not there yet (shown disabled, as the editor's other pending commands): Modified By and History (they need a change
-// log), Flag Filter, Export and Import, Validate, and the preview where a table has none.
+// History shows the selected rows' change log (the whole table's with none selected: HistoryDlg.h). Validate checks
+// the selected rows (ValidationDlg.h); its drop-down checks all the rows listed instead. Add, Copy, Delete and the
+// row editor's saves go to the change log.
+//
+// Not there yet (shown disabled, as the editor's other pending commands): Flag Filter, Export and Import, and the
+// preview where a table has none.
 //
 // A table's list: derive from CDbListDlg, set the columns, filters and helpers up in OnInitList, and name it in
 // DbTables.cpp's list windows. docs/DbEditing.md walks through it.
@@ -135,6 +140,9 @@ class CDbListDlg : public CDialog {
     afx_msg void OnPreview();
     afx_msg void OnSelectRow();
     afx_msg void OnSelectNone();
+    afx_msg void OnHistory();
+    afx_msg void OnValidate();
+    afx_msg void OnValidateDropDown(NMHDR* header, LRESULT* result);
     afx_msg void OnGetDispInfo(NMHDR* header, LRESULT* result);
     afx_msg void OnItemChanged(NMHDR* header, LRESULT* result);
     afx_msg void OnActivateRow(NMHDR* header, LRESULT* result);
@@ -202,6 +210,8 @@ class CDbListDlg : public CDialog {
     int FindRow(int64_t id) const;
     // A row's editor, then the list again, on the saved row.
     void EditAndRefresh(DbRecord& record, bool isNew);
+    // Validate: these rows' checks, in the Validation window.
+    void ValidateRows(const std::vector<int64_t>& ids, const CString& what);
 
     int32_t m_database;
     std::string m_tableName;

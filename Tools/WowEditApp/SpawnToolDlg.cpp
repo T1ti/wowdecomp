@@ -3,8 +3,13 @@
 #include <algorithm>
 #include <shellapi.h>
 #include <windowsx.h>
+#include <cmath>
+#include <unordered_map>
+#include "ChangeLog.h"
 #include "ControlBars.h"
 #include "DatabaseDlgs.h"
+#include "HistoryDlg.h"
+#include "ValidationDlg.h"
 #include "DbAccess.h"
 #include "DbRecordDlg.h"
 #include "resource.h"
@@ -12,6 +17,7 @@
 #include "WowEditDoc.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Tools/DbObject/DbQuery.h"
+#include "WowEdit/Source/App/WowEditModels.h"
 #include "WowEdit/Source/App/WowEditSelection.h"
 #include "WowEdit/Source/App/WowEditSession.h"
 #include "WowEdit/Source/App/WowEditUndo.h"
@@ -42,7 +48,7 @@ static const UINT s_pendingControls[] = {
     IDC_SPAWN_ACTION_COPY, IDC_SPAWN_ACTION_FACE, IDC_SPAWN_SHOW_AGGRO,
     IDC_SPAWN_SHOW_CALL_FOR_HELP, IDC_SPAWN_LOCK_UNSELECTED, IDC_SPAWN_SHOW_REGION_THRESHOLD,
     IDC_SPAWN_SHOW_EMPTY_MODELS, IDC_SPAWN_SHOW_AREA_TRIGGERS, IDC_SPAWN_SNAP_TO_WATER,
-    IDC_SPAWN_DYNAMIC_TAGS, IDC_SPAWN_WIKI, IDC_SPAWN_HISTORY, IDC_SPAWN_VALIDATE,
+    IDC_SPAWN_DYNAMIC_TAGS, IDC_SPAWN_WIKI,
 };
 
 BEGIN_MESSAGE_MAP(CSpawnToolDlg, CDialog)
@@ -56,6 +62,8 @@ BEGIN_MESSAGE_MAP(CSpawnToolDlg, CDialog)
     ON_BN_CLICKED(IDC_SPAWN_EXPAND_ALL, &CSpawnToolDlg::OnExpandAll)
     ON_BN_CLICKED(IDC_SPAWN_COLLAPSE_ALL, &CSpawnToolDlg::OnCollapseAll)
     ON_BN_CLICKED(IDC_SPAWN_EDIT, &CSpawnToolDlg::OnEditSelection)
+    ON_BN_CLICKED(IDC_SPAWN_HISTORY, &CSpawnToolDlg::OnHistory)
+    ON_BN_CLICKED(IDC_SPAWN_VALIDATE, &CSpawnToolDlg::OnValidate)
     ON_BN_CLICKED(IDC_SPAWN_SHOW_PATHS, &CSpawnToolDlg::OnShowPaths)
     ON_BN_CLICKED(IDC_SPAWN_SHOW_SPAWN_MODELS, &CSpawnToolDlg::OnShowModels)
     ON_BN_CLICKED(IDC_SPAWN_ACTION_NONE, &CSpawnToolDlg::OnAction)
@@ -1062,7 +1070,7 @@ class CSpawnMoveUndo : public CWowEditUndoable {
     private:
     void Write(bool back) {
         std::string error;
-        this->m_tool.WriteMoves(this->m_moves, back, error);
+        this->m_tool.WriteMoves(this->m_moves, back, back ? "Spawn Tool: Undo Move" : "Spawn Tool: Redo Move", error);
 
         if (!error.empty()) {
             WowEditDbReport(&this->m_tool, back ? _T("Undoing the move") : _T("Redoing the move"), error);
@@ -1078,8 +1086,10 @@ static CWowEditSession* Session() {
     return document ? document->GetSession() : nullptr;
 }
 
-std::vector<SpawnMove> CSpawnToolDlg::WriteMoves(const std::vector<SpawnMove>& moves, bool back, std::string& error) {
+std::vector<SpawnMove> CSpawnToolDlg::WriteMoves(const std::vector<SpawnMove>& moves, bool back, const char* tool,
+    std::string& error) {
     std::vector<SpawnMove> written;
+    CWowEditChange change(tool);
     static const char* const columns[3] = { "position_x", "position_y", "position_z" };
 
     WowEditDbRun(WOWEDITDATABASE_EMULATOR, DBACCESS_WRITE, error, [&](MySqlConnection& connection, std::string& failure) {
@@ -1113,10 +1123,14 @@ std::vector<SpawnMove> CSpawnToolDlg::WriteMoves(const std::vector<SpawnMove>& m
                 }
             }
 
+            std::vector<DbChange> changes;
+            record.GetChanges(changes);
+
             if (!record.Update(connection, failure)) {
                 return false;
             }
 
+            change.Add(WOWEDITDATABASE_EMULATOR, *table, move.guid, CHANGEACTION_CHANGE, changes);
             written.push_back(move);
 
             // On the map read: moved in the tree and the world.
@@ -1134,6 +1148,7 @@ std::vector<SpawnMove> CSpawnToolDlg::WriteMoves(const std::vector<SpawnMove>& m
         return true;
     });
 
+    change.Write(this);
     return written;
 }
 
@@ -1178,7 +1193,7 @@ void CSpawnToolDlg::MoveSelection(const float* point) {
     }
 
     std::string error;
-    std::vector<SpawnMove> written = this->WriteMoves(moves, false, error);
+    std::vector<SpawnMove> written = this->WriteMoves(moves, false, "Spawn Tool: Move", error);
     const size_t count = written.size();
 
     // What was written undoes, a failure part way included.
@@ -1274,6 +1289,355 @@ void CSpawnToolDlg::OnEditSelection() {
     spawn.z = static_cast<float>(record.GetFloat("position_z"));
     spawn.facing = static_cast<float>(record.GetFloat("orientation"));
     WowEditMoveSpawnPoint(index, spawn.x, spawn.y, spawn.z, spawn.facing);
+}
+
+// ---- History and Validate
+
+void CSpawnToolDlg::OnHistory() {
+    HistoryTarget creatures = { WOWEDITDATABASE_EMULATOR, "creature", {} };
+    HistoryTarget gameObjects = { WOWEDITDATABASE_EMULATOR, "gameobject", {} };
+
+    for (uint32_t index : this->m_selected) {
+        const Spawn& spawn = this->m_spawns.spawns[index];
+        (spawn.type == SPAWNTYPE_CREATURE ? creatures : gameObjects).keys.push_back(spawn.guid);
+    }
+
+    if (creatures.keys.empty() && gameObjects.keys.empty()) {
+        this->ShowStatus(_T("History: select the spawns to show the changes of."));
+        return;
+    }
+
+    std::vector<HistoryTarget> targets;
+
+    for (const HistoryTarget* target : { &creatures, &gameObjects }) {
+        if (!target->keys.empty()) {
+            targets.push_back(*target);
+        }
+    }
+
+    CString caption;
+
+    if (this->m_selected.size() == 1) {
+        const Spawn& spawn = this->m_spawns.spawns[this->m_selected.front()];
+        caption.Format(_T("%s %u: %s"), spawn.type == SPAWNTYPE_CREATURE ? _T("creature") : _T("gameobject"), spawn.guid,
+            static_cast<LPCTSTR>(Utf8ToCString(spawn.name)));
+    } else {
+        caption.Format(_T("%u spawns"), static_cast<uint32_t>(this->m_selected.size()));
+    }
+
+    CHistoryDlg history(this, caption, targets);
+    history.DoModal();
+}
+
+void CSpawnToolDlg::SelectSpawn(uint32_t index) {
+    WowEditSelectSpawns(&index, 1);
+    this->ReadSelection();
+    this->FollowSelection();
+    this->ShowSelection();
+    this->SnapCamera();
+}
+
+// What the server takes, from the spawns' rows.
+struct SpawnRowFacts {
+    bool found = false;
+    bool template_ = false;
+    int64_t spawnMask = 1;
+    int64_t phaseMask = 1;
+    int64_t movementType = 0;
+    int64_t pathId = 0;
+    int64_t waypoints = 0;
+    bool flies = false; // creature_movement_override or creature_template_movement Flight
+    double rotation[4] = {};
+};
+
+// A creature over this much above the ground is said (a flyer may be).
+static const float FLOATING_HEIGHT = 4.0f;
+// Spawns of the same entry nearer than this stand in the same place.
+static const float DUPLICATE_DISTANCE = 0.5f;
+
+void CSpawnToolDlg::OnValidate() {
+    if (this->m_spawns.GetMapId() < 0) {
+        return;
+    }
+
+    // The selection, or the checked spawns.
+    std::vector<uint32_t> spawns = this->m_selected;
+    const bool selection = !spawns.empty();
+
+    if (!selection) {
+        for (uint32_t i = 0; i < this->m_spawns.spawns.size(); i++) {
+            if (this->m_spawns.spawns[i].shown) {
+                spawns.push_back(i);
+            }
+        }
+    }
+
+    if (spawns.empty()) {
+        this->ShowStatus(_T("Validate: select or check the spawns to check."));
+        return;
+    }
+
+    CWaitCursor wait;
+    std::unordered_map<uint64_t, SpawnRowFacts> facts; // by type << 32 | guid
+    std::vector<ValidationIssue> issues;
+    std::string error;
+
+    const bool read = WowEditDbRun(WOWEDITDATABASE_EMULATOR, DBACCESS_READ, error, [&](MySqlConnection& connection,
+                                                                                        std::string& failure) {
+        // Whether a creature flies, where the server's tables say (TrinityCore's movement tables; older ones have none).
+        std::string flight = "0";
+        std::string flightJoins;
+        std::string missing;
+        const DbTable* override = WowEditDbGetTable(WOWEDITDATABASE_EMULATOR, "creature_movement_override", missing);
+        const DbTable* movement = WowEditDbGetTable(WOWEDITDATABASE_EMULATOR, "creature_template_movement", missing);
+
+        if (override && override->FindColumn("Flight") >= 0) {
+            flightJoins += " LEFT JOIN creature_movement_override o ON o.SpawnId = c.guid";
+            flight = "o.Flight";
+        }
+
+        if (movement && movement->FindColumn("Flight") >= 0) {
+            flightJoins += " LEFT JOIN creature_template_movement m ON m.CreatureId = c.id";
+            flight = flight == "0" ? std::string("m.Flight") : "COALESCE(" + flight + ", m.Flight)";
+        }
+
+        for (int type = 0; type < 2; type++) {
+            std::vector<int64_t> guids;
+
+            for (uint32_t index : spawns) {
+                if (this->m_spawns.spawns[index].type == type) {
+                    guids.push_back(this->m_spawns.spawns[index].guid);
+                }
+            }
+
+            // The tables' own checks (their references).
+            const char* tableName = type == SPAWNTYPE_CREATURE ? "creature" : "gameobject";
+            const DbTable* table = WowEditDbGetTable(WOWEDITDATABASE_EMULATOR, tableName, failure);
+
+            const size_t first = issues.size();
+
+            if (!table || !WowEditValidateRows(connection, WOWEDITDATABASE_EMULATOR, *table, guids, issues, failure)) {
+                return false;
+            }
+
+            for (size_t i = first; i < issues.size(); i++) {
+                issues[i].tag = static_cast<uint32_t>(type);
+            }
+
+            static const size_t BATCH = 1000;
+
+            for (size_t start = 0; start < guids.size(); start += BATCH) {
+                std::string list;
+
+                for (size_t i = start; i < guids.size() && i < start + BATCH; i++) {
+                    list += (i != start ? "," : "") + std::to_string(guids[i]);
+                }
+
+                const std::string sql = type == SPAWNTYPE_CREATURE
+                    ? "SELECT c.guid, t.entry IS NOT NULL, c.spawnMask, c.phaseMask, c.MovementType, "
+                      "COALESCE(a.path_id, 0), (SELECT COUNT(*) FROM waypoint_data w WHERE w.id = a.path_id), 0, 0, 0, 0, "
+                      "COALESCE(" + flight + ", 0) FROM creature c LEFT JOIN creature_template t ON t.entry = c.id "
+                      "LEFT JOIN creature_addon a ON a.guid = c.guid" + flightJoins + " WHERE c.guid IN (" + list + ")"
+                    : "SELECT g.guid, t.entry IS NOT NULL, g.spawnMask, g.phaseMask, 0, 0, 0, g.rotation0, g.rotation1, "
+                      "g.rotation2, g.rotation3, 0 FROM gameobject g LEFT JOIN gameobject_template t ON t.entry = g.id "
+                      "WHERE g.guid IN (" + list + ")";
+                MySqlResult result;
+
+                if (!connection.Query(sql, result)) {
+                    failure = connection.GetError();
+                    return false;
+                }
+
+                while (result.Next()) {
+                    auto number = [&](uint32_t field) {
+                        const char* text = result.GetField(field);
+                        return text ? _strtoi64(text, nullptr, 10) : 0;
+                    };
+
+                    SpawnRowFacts row;
+                    row.found = true;
+                    row.template_ = number(1) != 0;
+                    row.spawnMask = number(2);
+                    row.phaseMask = number(3);
+                    row.movementType = number(4);
+                    row.pathId = number(5);
+                    row.waypoints = number(6);
+                    row.flies = number(11) != 0;
+
+                    for (int i = 0; i < 4; i++) {
+                        const char* text = result.GetField(7 + i);
+                        row.rotation[i] = text ? atof(text) : 0.0;
+                    }
+
+                    facts[(static_cast<uint64_t>(type) << 32) | static_cast<uint64_t>(number(0))] = row;
+                }
+            }
+        }
+
+        return true;
+    });
+
+    if (!read) {
+        WowEditDbReport(this, _T("The spawns could not be validated:"), error);
+        return;
+    }
+
+    // The map's spawns by entry and place, for the duplicates.
+    std::unordered_map<uint64_t, std::vector<uint32_t>> cells;
+    auto cellKey = [](const Spawn& spawn, int dx, int dy) {
+        const int64_t x = static_cast<int64_t>(std::floor(spawn.x)) + dx;
+        const int64_t y = static_cast<int64_t>(std::floor(spawn.y)) + dy;
+        return (static_cast<uint64_t>(spawn.entry) * 0x9E3779B97F4A7C15ull) ^ (static_cast<uint64_t>(spawn.type) << 63)
+            ^ (static_cast<uint64_t>(x & 0xFFFFF) << 20) ^ static_cast<uint64_t>(y & 0xFFFFF);
+    };
+
+    for (uint32_t i = 0; i < this->m_spawns.spawns.size(); i++) {
+        cells[cellKey(this->m_spawns.spawns[i], 0, 0)].push_back(i);
+    }
+
+    // The ground where the world around is loaded (its models and buildings too): near the camera, where the spawns
+    // are drawn. Farther, a spawn on a building's floor would look floating over the terrain.
+    float camera[3];
+    WowEditWorldGetCameraPosition(camera);
+    size_t groundUnchecked = 0;
+
+    for (uint32_t index : spawns) {
+        const Spawn& spawn = this->m_spawns.spawns[index];
+        const bool creature = spawn.type == SPAWNTYPE_CREATURE;
+        ValidationIssue issue;
+        issue.row.Format(_T("%s %u: %s"), creature ? _T("creature") : _T("gameobject"), spawn.guid,
+            static_cast<LPCTSTR>(Utf8ToCString(spawn.name)));
+        issue.key = spawn.guid;
+        issue.columnIndex = -1;
+        issue.tag = spawn.type;
+
+        auto add = [&](VALIDATIONSEVERITY severity, const TCHAR* column, const CString& problem) {
+            issue.severity = severity;
+            issue.column = column;
+            issue.problem = problem;
+            issues.push_back(issue);
+        };
+
+        CString problem;
+        const auto found = facts.find((static_cast<uint64_t>(spawn.type) << 32) | spawn.guid);
+
+        if (found == facts.end()) {
+            add(VALIDATION_ERROR, _T(""), _T("The row is not in the database any more."));
+            continue;
+        }
+
+        const SpawnRowFacts& row = found->second;
+
+        if (!row.template_) {
+            problem.Format(_T("No %s %u: the server does not spawn it."),
+                creature ? _T("creature_template") : _T("gameobject_template"), spawn.entry);
+            add(VALIDATION_ERROR, _T("id"), problem);
+        }
+
+        if (!row.spawnMask) {
+            add(VALIDATION_ERROR, _T("spawnMask"), _T("0: it spawns in no difficulty."));
+        }
+
+        if (!row.phaseMask) {
+            add(VALIDATION_ERROR, _T("phaseMask"), _T("0: it is in no phase, no player sees it."));
+        }
+
+        if (spawn.displayId <= 0) {
+            add(VALIDATION_ERROR, creature ? _T("modelid") : _T(""), _T("No display: nothing shows."));
+        } else if (creature ? !WowEditCreatureModelExists(spawn.displayId)
+                            : !WowEditGameObjectModelExists(spawn.displayId)) {
+            problem.Format(_T("Display %d has no model file."), spawn.displayId);
+            add(VALIDATION_ERROR, creature ? _T("modelid") : _T(""), problem);
+        }
+
+        if (creature && row.pathId && !row.waypoints) {
+            problem.Format(_T("Its path %lld has no waypoints (waypoint_data)."), row.pathId);
+            add(VALIDATION_ERROR, _T("path_id"), problem);
+        } else if (creature && row.movementType == 2 && !row.pathId) {
+            add(VALIDATION_WARNING, _T("MovementType"), _T("Waypoint movement, but no path (creature_addon.path_id)."));
+        }
+
+        if (!creature) {
+            const double length = row.rotation[0] * row.rotation[0] + row.rotation[1] * row.rotation[1]
+                + row.rotation[2] * row.rotation[2] + row.rotation[3] * row.rotation[3];
+
+            if (std::fabs(length - 1.0) > 0.01) {
+                problem.Format(_T("Not a unit quaternion (length %.3f): the object is drawn scaled or not at all."),
+                    std::sqrt(length));
+                add(VALIDATION_WARNING, _T("rotation0-3"), problem);
+            }
+        }
+
+        // The ground, near the camera.
+        const float dx = spawn.x - camera[0];
+        const float dy = spawn.y - camera[1];
+        float below = 0.0f;
+        float above = 0.0f;
+        const bool nearby = dx * dx + dy * dy <= WOWEDIT_SPAWN_DRAW_RANGE * WOWEDIT_SPAWN_DRAW_RANGE;
+        const bool hasBelow = nearby && WowEditGetGroundBetween(spawn.x, spawn.y, spawn.z + 0.5f, spawn.z - 500.0f, &below);
+        const bool hasAbove = nearby && !hasBelow
+            && WowEditGetGroundBetween(spawn.x, spawn.y, spawn.z + 500.0f, spawn.z + 0.5f, &above);
+
+        if (!hasBelow && !hasAbove) {
+            groundUnchecked++;
+        } else if (!hasBelow) {
+            problem.Format(_T("Under the ground? A surface %.1f yards over it and none loaded under it (or a cave the ")
+                           _T("editor has not loaded)."),
+                above - spawn.z);
+            add(VALIDATION_WARNING, _T("position_z"), problem);
+        } else if (creature && !row.flies && spawn.z - below > FLOATING_HEIGHT) {
+            problem.Format(_T("%.1f yards above the ground (fine for a swimmer)."), spawn.z - below);
+            add(VALIDATION_WARNING, _T("position_z"), problem);
+        }
+
+        // A duplicate: another spawn of the entry in the same place and region.
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                const auto cell = cells.find(cellKey(spawn, dx, dy));
+
+                if (cell == cells.end()) {
+                    continue;
+                }
+
+                for (uint32_t other : cell->second) {
+                    const Spawn& neighbour = this->m_spawns.spawns[other];
+
+                    if (other == index || neighbour.type != spawn.type || neighbour.entry != spawn.entry
+                        || this->m_spawns.groups[neighbour.group].region != this->m_spawns.groups[spawn.group].region) {
+                        continue;
+                    }
+
+                    const float distance = std::sqrt((neighbour.x - spawn.x) * (neighbour.x - spawn.x)
+                        + (neighbour.y - spawn.y) * (neighbour.y - spawn.y) + (neighbour.z - spawn.z) * (neighbour.z - spawn.z));
+
+                    if (distance < DUPLICATE_DISTANCE) {
+                        problem.Format(_T("Stands where %s %u stands (the same entry): a duplicate?"),
+                            creature ? _T("creature") : _T("gameobject"), neighbour.guid);
+                        add(VALIDATION_WARNING, _T("position"), problem);
+                    }
+                }
+            }
+        }
+    }
+
+    CString what;
+    what.Format(selection ? (spawns.size() == 1 ? _T("%u selected spawn") : _T("%u selected spawns"))
+                          : (spawns.size() == 1 ? _T("%u checked spawn") : _T("%u checked spawns")),
+        static_cast<uint32_t>(spawns.size()));
+    CString note;
+
+    if (groundUnchecked) {
+        note.Format(_T("Ground not checked for %u (farther than %.0f yards from the camera)."),
+            static_cast<uint32_t>(groundUnchecked), WOWEDIT_SPAWN_DRAW_RANGE);
+    }
+
+    CValidationDlg::Show(this, what, std::move(issues), spawns.size(), [this](const ValidationIssue& issue) {
+        const int32_t index = this->m_spawns.Find(static_cast<SPAWNTYPE>(issue.tag), static_cast<uint32_t>(issue.key));
+
+        if (index >= 0) {
+            this->SelectSpawn(static_cast<uint32_t>(index));
+        }
+    }, note);
 }
 
 void CSpawnToolDlg::OnTreeDblClick(NMHDR* header, LRESULT* result) {

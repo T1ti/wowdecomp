@@ -19,11 +19,12 @@
 //                                editor's defaults
 //   Keyboard=AZERTY              the movement keys: QWERTY (W A S D) or AZERTY (Z Q S D); empty for the layout
 //                                Windows has at start (View > AZERTY Movement Keys sets it)
-//   [DbcDatabase], [EmulatorDatabase]
+//   [DbcDatabase], [EmulatorDatabase], [EditorDatabase]
 //   Host=localhost, Port=3306, Database=, User=, Password=
 //                                the MySQL/MariaDB connections (Project Settings > Database): the client tables
-//                                imported from the DBC files, and the server emulator's world database. The
-//                                password is kept encrypted for the Windows user (DPAPI, hex).
+//                                imported from the DBC files, the server emulator's world database, and the
+//                                editor's own (the change log; default wowedit). The password is kept encrypted for
+//                                the Windows user (DPAPI, hex).
 //   [Databases]
 //   DataSource=Database          Database or Files (WOWEDITDATASOURCE); empty: asked at the next start
 //   ClientLibrary=               the MySQL client library (libmariadb.dll, libmysql.dll); empty to search
@@ -81,6 +82,7 @@ void WowEditSetLiveReload(bool enabled);
 enum WOWEDITDATABASE {
     WOWEDITDATABASE_DBC, // the client tables, imported from the DBC files and exported back to them
     WOWEDITDATABASE_EMULATOR, // the server emulator's world database (creatures, spawns...)
+    WOWEDITDATABASE_EDITOR, // the editor's own: the change log (WowEditApp's ChangeLog.h), shared by its users
     NUM_WOWEDITDATABASES
 };
 

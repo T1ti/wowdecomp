@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "DbAccess.h"
+#include "ChangeLog.h"
 #include "DatabaseDlgs.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 
@@ -9,6 +10,7 @@ struct DbAccessState {
     MySqlConnection connection;
     MySqlSettings settings; // what the connection was made with
     DbSchema schema;
+    bool prepared = false; // the editor database: made, with its tables, for these settings
 };
 
 static DbAccessState s_databases[NUM_WOWEDITDATABASES];
@@ -41,6 +43,7 @@ MySqlConnection* WowEditDbConnect(int32_t database, std::string& error) {
     // Another server or database: other tables.
     if (!SameSettings(settings, state.settings)) {
         state.schema.Clear();
+        state.prepared = false;
     }
 
     if (settings.database.empty()) {
@@ -50,6 +53,29 @@ MySqlConnection* WowEditDbConnect(int32_t database, std::string& error) {
 
     WowEditApplyClientLibrary();
     CWaitCursor wait;
+
+    // The editor's own database is made when missing, with its tables (ChangeLog.h).
+    if (database == WOWEDITDATABASE_EDITOR && !state.prepared) {
+        MySqlSettings server = settings;
+        server.database.clear();
+        bool created = false;
+
+        if (!state.connection.Connect(server)
+            || !WowEditPrepareEditorDatabase(state.connection, settings.database, created, error)) {
+            if (error.empty()) {
+                error = state.connection.GetError();
+            }
+
+            state.connection.Close();
+            SecureZeroMemory(&settings.password[0], settings.password.size());
+            SecureZeroMemory(&server.password[0], server.password.size());
+            return nullptr;
+        }
+
+        state.connection.Close();
+        SecureZeroMemory(&server.password[0], server.password.size());
+        state.prepared = true;
+    }
 
     if (!state.connection.Connect(settings)) {
         error = state.connection.GetError();
@@ -79,6 +105,7 @@ const DbTable* WowEditDbGetTable(int32_t database, const std::string& name, std:
 void WowEditDbForget() {
     for (DbAccessState& state : s_databases) {
         state.schema.Clear();
+        state.prepared = false;
         state.connection.Close();
     }
 }
