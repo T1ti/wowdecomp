@@ -295,7 +295,9 @@ waypoints). Each move is a step of the editor's undo stack: Edit > Undo, Ctrl+Z,
 while the next step is a spawn edit write the rows back, and Redo writes them again. Moves, undos, redos and Edit
 Selection's saves go to the change log.
 
-**History** shows the selected spawns' change log. **Validate** checks the selected spawns, or the checked ones with
+**History** shows the selected spawns' change log; a Move logs the position as one change, "position" with "x, y, z"
+before and after (`CWowEditChange::AddNamed`), as it always changes the three together, and the facing and rotation
+as their columns. **Validate** checks the selected spawns, or the checked ones with
 none selected:
 
 | | |

@@ -1150,14 +1150,40 @@ std::vector<SpawnMove> CSpawnToolDlg::WriteMoves(const std::vector<SpawnMove>& m
                 }
             }
 
+            // The position logged as one change ("position": "x, y, z"), as a move changes it whole; the facing and
+            // rotation as their columns.
             std::vector<DbChange> changes;
             record.GetChanges(changes);
+            std::string oldPosition;
+            std::string newPosition;
+            bool moved = false;
+
+            for (int i = 0; i < 3; i++) {
+                const size_t column = static_cast<size_t>(table->FindColumn(columns[i]));
+                oldPosition += (i ? ", " : "") + record.GetSavedValue(column);
+                newPosition += (i ? ", " : "") + record.GetValue(column);
+            }
+
+            changes.erase(std::remove_if(changes.begin(), changes.end(),
+                              [&](const DbChange& changed) {
+                                  const std::string& name = table->GetColumn(changed.column).name;
+                                  const bool position = name == columns[0] || name == columns[1] || name == columns[2];
+                                  moved |= position;
+                                  return position;
+                              }),
+                changes.end());
 
             if (!record.Update(connection, failure)) {
                 return false;
             }
 
-            change.Add(WOWEDITDATABASE_EMULATOR, *table, move.guid, CHANGEACTION_CHANGE, changes);
+            if (moved) {
+                change.AddNamed(WOWEDITDATABASE_EMULATOR, *table, move.guid, "position", oldPosition, newPosition);
+            }
+
+            if (!changes.empty()) {
+                change.Add(WOWEDITDATABASE_EMULATOR, *table, move.guid, CHANGEACTION_CHANGE, changes);
+            }
             written.push_back(move);
 
             // On the map read: moved in the tree and the world.

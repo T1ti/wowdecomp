@@ -63,6 +63,10 @@ class CWowEditChange {
     void AddUpdate(int32_t database, const DbRecord& record);
     void AddInsert(int32_t database, const DbRecord& record);
     void AddDelete(int32_t database, const DbRecord& record);
+    // Columns a tool always changes together, as one change under a name of its own: the Spawn Tool's position_x,
+    // position_y and position_z as "position", "x, y, z" before and after.
+    void AddNamed(int32_t database, const DbTable& table, int64_t key, const std::string& name,
+        const std::string& oldValue, const std::string& newValue);
     bool IsEmpty() const {
         return this->m_rows.empty();
     }

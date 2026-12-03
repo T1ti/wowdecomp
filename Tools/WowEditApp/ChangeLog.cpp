@@ -358,17 +358,17 @@ bool WowEditParseRowValues(const std::string& json, RowValues& values) {
     }
 }
 
-// A column's value in a whole row's, set (added at the end when the row has no such column).
-static void SetRowValue(RowValues& values, const std::string& column, bool null, const std::string& value) {
+// A column's value in a whole row's, set; false when the row has no such column (a tool's named change: AddNamed).
+static bool SetRowValue(RowValues& values, const std::string& column, bool null, const std::string& value) {
     for (RowValue& entry : values) {
         if (entry.column == column) {
             entry.null = null;
             entry.value = value;
-            return;
+            return true;
         }
     }
 
-    values.push_back({ column, null, value });
+    return false;
 }
 
 static std::string RowJson(const DbRecord& record) {
@@ -385,6 +385,12 @@ static std::string RowJson(const DbRecord& record) {
 void CWowEditChange::AddInsert(int32_t database, const DbRecord& record) {
     this->m_rows.push_back({ database, record.GetTable().GetName(), record.GetId(), CHANGEACTION_ADD, std::string(),
         true, false, std::string(), RowJson(record) });
+}
+
+void CWowEditChange::AddNamed(int32_t database, const DbTable& table, int64_t key, const std::string& name,
+    const std::string& oldValue, const std::string& newValue) {
+    this->m_rows.push_back(
+        { database, table.GetName(), key, CHANGEACTION_CHANGE, name, false, false, oldValue, newValue });
 }
 
 void CWowEditChange::AddDelete(int32_t database, const DbRecord& record) {
@@ -581,8 +587,8 @@ void CWowEditChange::Write(CWnd* owner) {
                     RowValues values;
 
                     // Added this session: its add holds the row as it is now.
-                    if (whole && whole->action == CHANGEACTION_ADD && WowEditParseRowValues(whole->newValue, values)) {
-                        SetRowValue(values, row.column, row.newNull, row.newValue);
+                    if (whole && whole->action == CHANGEACTION_ADD && WowEditParseRowValues(whole->newValue, values)
+                        && SetRowValue(values, row.column, row.newNull, row.newValue)) {
                         whole->newValue = RowValuesJson(values);
 
                         if (!update(*whole)) {
@@ -627,8 +633,8 @@ void CWowEditChange::Write(CWnd* owner) {
 
                     if (WowEditParseRowValues(deleted.oldValue, values)) {
                         for (Logged& entry : entries) {
-                            if (since(entry)) {
-                                SetRowValue(values, entry.column, entry.oldNull, entry.oldValue);
+                            // A named change (not a column) stays as it is.
+                            if (since(entry) && SetRowValue(values, entry.column, entry.oldNull, entry.oldValue)) {
                                 remove(entry);
                             }
                         }
