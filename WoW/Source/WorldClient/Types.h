@@ -51,41 +51,96 @@ class CMapObjDefMapObjDefGroupLink {
     /* 0014 */ TSLink<CMapObjDefMapObjDefGroupLink> m_ownerLink;
 };
 
-// CWorld::enables. Labels below are retained unless current consumers establish a correction.
+// CWorld::enables. The names come from the 0.5.3 symbols (CWorld::Enables), except where a bit's meaning changed by
+// 3.3.5; the comments give the 0.5.3 name and use of those. "Unread in 3.3.5": no release code tests the bit (the cvar
+// or command that sets it may remain); the port's debug and tool features may read it.
+// The switches around the word, client by client:
+// - 0.5.3 and 0.8: the CWorld::ConsoleCommand_* render modes (World_Debug.cpp), compiled in but never registered. The
+//   Lua ToggleTris, TogglePortals, ToggleCollision and ToggleCollisionDisplay were already return-0 stubs (GameUI.cpp).
+// - 0.9.1: the unregistered render modes are gone. The cvars lightMaps (CWorldParam::LightMapsCallback, a return-0
+//   stub since 0.5.3), fullAlpha, doodadAnim, triangleStrips, trilinear and anisotropic still exist; 3.3.5 dropped
+//   them. showSimpleDoodads sets CWorld::bShowSimpleDoodads, read by nothing in 0.5.3, 0.9.1 or 3.3.5.
+// - 3.3.5: the commands left that switch this word are showDetailDoodads, showCull, showShadow, showLowDetail and
+//   waterParticulates (CWorld::Initialize registers them, with showSimpleDoodads). The Lua debug toggles, the performance display and GetDebugStats fold
+//   into one return-0 stub (0x008E5250). The bits CWorldParam::Initialize's cvars set are Lod, Shadow, Footprints,
+//   ObjectFade, ObjectFadeZFill and Specular, plus PixelShaders from the hardware.
+// - 4.1: no world console commands are left. World::s_enables (World::GetEnables/SetEnables, initial mask 0xB7FF)
+//   renumbers the word and takes in enables2's switches. Matched by their readers and cvar callbacks: ProjectedTextures
+//   0x8, ObjectFade 0x20, ObjectFadeZFill 0x40, the detail doodads 0x80, the occlusion as a whole 0x1000 (3.3.5 gates
+//   it on Enable_Culling), HwPcf 0x20000, the occluder display 0x100000. The other 4.1 bits are not matched here.
 enum Enables : uint32_t {
     Enable_Doodads = 1,
     Enable_Chunks = 2,
+    // 0.5.3 CMap::UpdateChunks and CMapChunk::Render, 0.9.1 CMapChunk::Update and Render read it. Unread in 3.3.5
+    // (CWorldParam::LodCallback still sets it).
     Enable_Lod = 4,
+    // Unread in 0.5.3, 0.9.1 and 3.3.5.
     Enable_Texture = 8,
+    // Unread in 0.5.3, 0.9.1 and 3.3.5.
     Enable_Sky = 16,
     Enable_Culling = 32,
     Enable_Shadow = 64,
+    // 0.5.3 CWorldScene::RenderDoodads and CGGameObject_C::ObjectPostAnimate drew the doodads' collision. Unread in 3.3.5.
     Enable_Collision = 128,
     Enable_MapObjs = 0x100,
     Enable_MapObjLight = 0x200,
+    // 0.5.3 Enable_VertexLight: CMapObj::PrepareUpdate lit WMOs by vertex color instead of lightmaps
+    // (CWorld::ConsoleCommand_MapObjLightMode). Repurposed by 0.9.1 for footprints (CWorldParam::ShowFootPrintsCallback,
+    // CMap::RenderFootprints), as in 3.3.5.
     Enable_Footprints = 0x400,
     Enable_MapObjTex = 0x800,
+    // The portal display: CMapObj::RenderGroup draws the WMO portals (0.5.3 CWorld::ConsoleCommand_ShowPortals).
     Enable_Portals = 0x1000,
-    Enable_PortalVis = 0x2000,
+    // 0.5.3 Enable_PortalVis: CWorld::ConsoleCommand_PortalVis ("Portal vis enabled/disabled.") toggled it, and nothing
+    // in 0.5.3 or 0.8 read it; 0.9.1 dropped the command, and no client has a portal culling switch since. Repurposed
+    // with the occluders (in 3.0.2, absent from 0.9.1): CWorldScene::UpdateOcclusion keeps the occluders it used for
+    // CWorldScene::RenderOccluders to draw, and CWorldScene::RenderClipVolumes draws the occlusion volumes. Nothing in
+    // 3.0.2 or 3.3.5 sets it; no name for the new use survives. 4.1 keeps it as 0x100000 (CWorldView::UpdateOcclusion,
+    // CWorldScene::RenderClipVolumes), still never set. The port's showOccluders command sets it; portalVis is now a
+    // port switch of its own (DebugEnable_NoPortalCulling).
+    Enable_ShowOccluders = 0x2000,
+    // 0.5.3 Enable_NoFullAlpha (CWorldParam::FullAlphaCallback; CMap::LoadDoodadModel). The same switch by 3.3.5, the
+    // objectFade cvar (CWorldParam::ObjectFadeCallback; CWorldScene::AddDoodadDefModelToModelScene).
     Enable_ObjectFade = 0x4000,
+    // 0.5.3 Enable_NoAnimation (CWorldParam::DoodadAnimCallback; nothing in 0.5.3 read it, 0.9.1 CMap::LoadDoodadModel
+    // did). Repurposed in 3.3.5 for the objectFadeZFill cvar (CWorldParam::ObjectFadeZFillCallback; CMapDoodadDef::UpdateBounds).
     Enable_ObjectFadeZFill = 0x8000,
+    // Set by 0.5.3 CWorld::ConsoleCommand_DebugBSP, read by nothing; 0.9.1 reads it as CMap::enableTriangleStrips
+    // (CWorldParam::TriangleStripsCallback, CMap::Load). Unread in 3.3.5.
     Enable_DebugBSP = 0x10000,
+    // Unread in 0.5.3 (only CWorld::ConsoleCommand_ShowCrappyBatches tests it) and in 3.3.5.
     Enable_CrappyBatches = 0x20000,
+    // 0.5.3 CMapChunk::RenderLayers drew the zone display (CWorld::ConsoleCommand_DebugZones). Unread in 3.3.5.
     Enable_ZoneBounds = 0x40000,
+    // 0.5.3 CMapObj::PrepareUpdate drew WMOs with RenderGroupBsp (CWorld::ConsoleCommand_ShowMapObjBSP). Unread in 3.3.5.
     Enable_MapObjBSP = 0x80000,
     Enable_DetailDoodads = 0x100000,
+    // 0.5.3 Enable_ShowQuery (CWorld::ConsoleCommand_ShowQuery): the same use in 3.3.5 (CMapObjGroup::GetTrisFromQuery,
+    // CMapChunk::Intersect, CWorldScene::Render).
     Enable_CollisionDebug = 0x200000,
+    // 0.5.3 CWorldScene::RenderDoodads drew the doodads' boxes (CWorld::ConsoleCommand_ShowAABoxes). Unread in 3.3.5.
     Enable_AABoxes = 0x400000,
+    // 0.5.3 CWorldParam::TrilinearCallback; 0.9.1 ObjectModelCreate and CMap::LoadDoodadModel read it. Unread in 3.3.5.
     Enable_Trilinear = 0x800000,
     Enable_Water = 0x1000000,
     Enable_Particulates = 0x2000000,
     Enable_LowDetail = 0x4000000,
     Enable_Specular = 0x8000000,
     Enable_PixelShaders = 0x10000000,
+    // 0.5.3 Enable_ShowTris (CWorld::ConsoleCommand_ShowTris): the same use in 3.3.5 (CGWorldFrame::OnWorldRender).
     Enable_Wireframe = 0x20000000,
     Enable_ShowNormals = 0x40000000,
+    // 0.5.3 CWorldParam::AnisotropicCallback; 0.5.3 and 0.9.1 read it when loading textures. Unread in 3.3.5.
     Enable_Anisotropic = 0xFFFFFFFF80000000,
+    // 0.9.1's was 0x7100B73: 3.3.5 adds Enable_ObjectFade.
     Enable_InitialMask = 0x7104B73,
+};
+
+// Port: CWorld::debugEnables, the switches of the debug and tool builds that CWorld::enables has no bit for.
+enum DebugEnables : uint32_t {
+    // Portal culling off: WMO groups draw without being culled to the portals the camera sees them through (the editor's
+    // See-Through WMOs, the portalVis command); see CWorld::debugEnables.
+    DebugEnable_NoPortalCulling = 1,
 };
 
 // CWorld::enables2 is a separate feature word.

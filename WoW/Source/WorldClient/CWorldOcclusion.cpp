@@ -887,8 +887,11 @@ void CWorldOcclusion::ClearVolumes() {
 
 // VERIFY: 1ad39c5b manual
 // OFFSET: 0x007CD930
-void CWorldScene::RenderOcclusionVolumes() {
-    if (!(CWorld::enables & Enables::Enable_PortalVis)) {
+// The name is 4.1's (CWorldScene::RenderClipVolumes(CWorldView*), next to CreateClipVolumes). A debug display: the
+// occlusion volumes of the current map, while Enable_ShowOccluders is set, which nothing in 3.3.5 sets (the port's
+// showOccluders command does).
+void CWorldScene::RenderClipVolumes() {
+    if (!(CWorld::enables & Enables::Enable_ShowOccluders)) {
         return;
     }
 

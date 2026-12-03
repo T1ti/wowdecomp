@@ -1115,11 +1115,11 @@ void CWorldScene::AddMapObjDefGroup(CMapObjDef* mapObjDef, CMapObjDefGroup* mapO
     STORM_ASSERT(mapObjDef);
     STORM_ASSERT(mapObjDefGroup);
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-    // Tool features: the editor's see-through WMOs (WorldEditHooks.h): the interior groups are sorted with the
-    // exterior ones, and the shells around them left out.
-    if (WorldEditGetSeeThroughMapObjs()) {
-        if (WorldEditHidesMapObjGroup(mapObjDef->mapObj, mapObjDefGroup->groupNum)) {
+#if defined(WOWDECOMP_DEBUG_FEATURES) || defined(WOWDECOMP_TOOL_FEATURES)
+    // Debug and tool features: portal culling off (CWorld::NoPortalCulling, the editor's See-Through WMOs): the
+    // interior groups are sorted with the exterior ones, and the shells around them left out.
+    if (CWorld::NoPortalCulling()) {
+        if (CWorld::NoPortalCullingHidesGroup(mapObjDef->mapObj, mapObjDefGroup->groupNum)) {
             return;
         }
     } else
@@ -1559,7 +1559,9 @@ void CWorldScene::UpdateOcclusion(CSortEntry* entry) {
         CWorldOccluder* next = entry->occluderList.Next(occluder);
         occluder->ClipBufferUpdate();
 
-        if (CWorld::enables & Enables::Enable_PortalVis) {
+        // The occluder display (Enable_ShowOccluders, never set in 3.3.5): CWorldScene::RenderOccluders draws the
+        // occluders kept here.
+        if (CWorld::enables & Enables::Enable_ShowOccluders) {
             CWorldScene::sortTable.visOccluderList.LinkToTail(occluder);
         } else {
             occluder->Recycle();
@@ -1940,9 +1942,9 @@ void CWorldScene::LocateViewer3() {
         return;
     }
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-    // Tool features: with the editor's see-through WMOs (WorldEditHooks.h) the camera is always outside.
-    if (WorldEditGetSeeThroughMapObjs()) {
+#if defined(WOWDECOMP_DEBUG_FEATURES) || defined(WOWDECOMP_TOOL_FEATURES)
+    // Debug and tool features: with portal culling off (CWorld::NoPortalCulling) the camera is always outside.
+    if (CWorld::NoPortalCulling()) {
         return;
     }
 #endif
@@ -2718,7 +2720,7 @@ void CWorldScene::RenderDetailDoodads() {
     g_theGxDevicePtr->RsPop();
 
     CWorldScene::RenderOccluders();
-    CWorldScene::RenderOcclusionVolumes();
+    CWorldScene::RenderClipVolumes();
     CWorldScene::RenderDebugFrustum();
 }
 
@@ -3354,11 +3356,11 @@ void CWorldScene::CullMapObjDefGroups(CSortEntry* sortEntry, CRect* rect, uint32
         }
 #endif
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-        // Tool features: the editor's see-through WMOs (WorldEditHooks.h) sort the interior groups here too. Neither
-        // occlusion hides them (a dungeon under the terrain is what it shows), and their doodads are culled to the
-        // group's frustums as the game culls an interior group's (CullMapObjDefGroup).
-        if (WorldEditGetSeeThroughMapObjs() && !(mapObjDef->mapObj->GetGroupFlags(group->groupNum) & (CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW | CMapObjGroup::MOGP_FLAGS::F_EXTERIOR))) {
+#if defined(WOWDECOMP_DEBUG_FEATURES) || defined(WOWDECOMP_TOOL_FEATURES)
+        // Debug and tool features: with portal culling off (CWorld::NoPortalCulling) the interior groups are sorted
+        // here too. Neither occlusion hides them (a dungeon under the terrain is what it shows), and their doodads are
+        // culled to the group's frustums as the game culls an interior group's (CullMapObjDefGroup).
+        if (CWorld::NoPortalCulling() && !(mapObjDef->mapObj->GetGroupFlags(group->groupNum) & (CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW | CMapObjGroup::MOGP_FLAGS::F_EXTERIOR))) {
             if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(group->aaBox)) {
                 mapObjDef->CullMapObjDefGroupFromExterior(group, rect, 1);
             }

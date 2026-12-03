@@ -3,8 +3,6 @@
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include "Engine/Source/Storm/H/stpl.h"
-#include "WoW/Source/WorldClient/CMapObj.h"
-#include "WoW/Source/WorldClient/MapObjGroup.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Common/MapDefs.h"
 #include "WoW/Source/WorldClient/WorldView.h"
@@ -121,39 +119,14 @@ bool WorldEditUseTerrainSpecular(bool enableSpecularTerrain) {
     return enableSpecularTerrain && s_terrainSpecular;
 }
 
-// ---- See-through WMOs
-
-static bool s_seeThroughMapObjs;
+// ---- See-through WMOs: the world's portal culling switch (CWorld::NoPortalCulling), shared with portalVis.
 
 void WorldEditSetSeeThroughMapObjs(bool on) {
-    s_seeThroughMapObjs = on;
+    CWorld::SetNoPortalCulling(on);
 }
 
 bool WorldEditGetSeeThroughMapObjs() {
-    return s_seeThroughMapObjs;
-}
-
-// Both bounds are the WMO's own (MOGI), in its space.
-bool WorldEditHidesMapObjGroup(const CMapObj* mapObj, uint32_t groupNum) {
-    if (!s_seeThroughMapObjs || !mapObj->isGroupLoaded) {
-        return false;
-    }
-
-    const SMOGroupInfo& group = mapObj->groupInfo[groupNum];
-
-    if ((group.flags & (CMapObjGroup::MOGP_FLAGS::F_EXTERIOR | CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW)) != CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) {
-        return false;
-    }
-
-    for (int32_t i = 0; i < mapObj->groupInfoCount; i++) {
-        const SMOGroupInfo& other = mapObj->groupInfo[i];
-
-        if (!(other.flags & (CMapObjGroup::MOGP_FLAGS::F_EXTERIOR | CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW)) && other.boundingBox.Intersects(group.boundingBox)) {
-            return true;
-        }
-    }
-
-    return false;
+    return CWorld::NoPortalCulling();
 }
 
 #endif

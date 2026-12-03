@@ -264,6 +264,46 @@ uint32_t CWorld::enables;
 // STATIC: 0x00CD7750
 uint32_t CWorld::enables2;
 
+#if defined(WOWDECOMP_DEBUG_FEATURES) || defined(WOWDECOMP_TOOL_FEATURES)
+// Port: see World.h.
+uint32_t CWorld::debugEnables;
+
+bool CWorld::NoPortalCulling() {
+    return (CWorld::debugEnables & DebugEnables::DebugEnable_NoPortalCulling) != 0;
+}
+
+void CWorld::SetNoPortalCulling(bool on) {
+    if (on) {
+        CWorld::debugEnables |= DebugEnables::DebugEnable_NoPortalCulling;
+    } else {
+        CWorld::debugEnables &= ~DebugEnables::DebugEnable_NoPortalCulling;
+    }
+}
+
+// Both bounds are the WMO's own (MOGI), in its space.
+bool CWorld::NoPortalCullingHidesGroup(const CMapObj* mapObj, uint32_t groupNum) {
+    if (!CWorld::NoPortalCulling() || !mapObj->isGroupLoaded) {
+        return false;
+    }
+
+    const SMOGroupInfo& group = mapObj->groupInfo[groupNum];
+
+    if ((group.flags & (CMapObjGroup::MOGP_FLAGS::F_EXTERIOR | CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW)) != CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) {
+        return false;
+    }
+
+    for (int32_t i = 0; i < mapObj->groupInfoCount; i++) {
+        const SMOGroupInfo& other = mapObj->groupInfo[i];
+
+        if (!(other.flags & (CMapObjGroup::MOGP_FLAGS::F_EXTERIOR | CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW)) && other.boundingBox.Intersects(group.boundingBox)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+#endif
+
 // STATIC: 0x00CD7754
 uint32_t CWorld::m_M2PassMask;
 
@@ -3013,6 +3053,8 @@ int32_t CWorld::ConsoleCommand_ShowShadow(const char* command, const char* argum
 
 // VERIFY: c47cd1e6 auto
 // OFFSET: 0x0077F870
+// A switch with no effect: nothing reads CWorld::bShowSimpleDoodads in 0.5.3, 0.9.1 or 3.3.5 (only CWorld::Initialize
+// and this command write it). 4.1 has neither the flag nor the command.
 int32_t CWorld::ConsoleCommand_ShowSimpleDoodads(const char* command, const char* arguments) {
     if (CWorld::bShowSimpleDoodads) {
         ConsoleWrite("Simple doodads disabled.", DEFAULT_COLOR);

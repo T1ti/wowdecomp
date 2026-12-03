@@ -113,22 +113,10 @@ void WorldEditSetTerrainSpecular(bool on);
 // From the terrain render: CMap::enableSpecularTerrain unless the editor turned specular off.
 bool WorldEditUseTerrainSpecular(bool enableSpecularTerrain);
 
-// See-through WMOs: the editor sees into buildings and dungeons from outside them. A WMO's interior groups face
-// inward (a room's walls, floor and ceiling face into the room) and its exterior groups are the shell around them,
-// facing out; without the shell, the near walls of a room seen from outside are back faces and drop out, and the room
-// shows as in a doll's house. While on:
-// - the exterior groups that enclose interior ones (WorldEditHidesMapObjGroup) are not drawn, with their doodads;
-// - every other group in view draws without its portals, the interior ones too (CWorldScene::AddMapObjDefGroup puts
-//   them in the sort table, CMapObjDef::CullMapObjDefGroupFromExterior draws them directly), and the terrain and
-//   object occlusion leave the interior groups alone;
-// - the camera always counts as outside (CWorldScene::LocateViewer3 finds no viewer group), so nothing is culled to
-//   the portals of the group it is in.
-// Off by default. The editor's picking (WowEdit/Source/App/WowEditPick.h) follows the same rules.
+// See-through WMOs: the world's portal culling switch, CWorld::NoPortalCulling (World.h), which the portalVis console
+// command of the debug build toggles too. The editor's picking (WowEdit/Source/App/WowEditPick.h) follows its rules.
 void WorldEditSetSeeThroughMapObjs(bool on);
 bool WorldEditGetSeeThroughMapObjs();
-// While see-through WMOs is on, the groups that do not draw: an exterior group (not always drawn) whose bounds meet
-// those of an interior group of the same WMO.
-bool WorldEditHidesMapObjGroup(const CMapObj* mapObj, uint32_t groupNum);
 
 // The terrain's counts of the last frame against the limit, for the editor's frame stats; cleared by the editor.
 struct WorldEditTerrainStats {

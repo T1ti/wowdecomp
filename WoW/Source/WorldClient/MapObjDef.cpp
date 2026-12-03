@@ -165,10 +165,10 @@ void CMapObjDef::CullMapObjDefGroupFromExterior(CMapObjDefGroup* mapObjDefGroup,
     uint32_t groupFlags = this->mapObj->GetGroupFlags(mapObjDefGroup->groupNum);
 
     if (!CWorldScene::FrustumCull(&mapObjDefGroup->aaBox) && (skipOcclusion || !CWorldOcclusion::QueryBuffer(&mapObjDefGroup->aaBox, CWorldOcclusion::QUERY_FLAG_UNKNOWN_1))) {
-#ifdef WOWDECOMP_TOOL_FEATURES
-        // Tool features: the editor's see-through WMOs (WorldEditHooks.h): each group draws on its own, not through
-        // its portals, an interior one with the interior fog as RenderThruPortals gives it.
-        if (WorldEditGetSeeThroughMapObjs()) {
+#if defined(WOWDECOMP_DEBUG_FEATURES) || defined(WOWDECOMP_TOOL_FEATURES)
+        // Debug and tool features: with portal culling off (CWorld::NoPortalCulling) each group draws on its own, not
+        // through its portals, an interior one with the interior fog as RenderThruPortals gives it.
+        if (CWorld::NoPortalCulling()) {
             const int32_t wasInterior = s_curGroupIsInterior;
             s_curGroupIsInterior = !(groupFlags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK);
             this->mapObj->InvokeRenderCallback(mapObjDefGroup->groupNum);

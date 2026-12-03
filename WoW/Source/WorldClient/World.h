@@ -354,7 +354,7 @@ class CWorldScene {
     static void RenderDetailDoodads();
     static void RenderOccluders();
     static void RenderDebugFrustum();
-    static void RenderOcclusionVolumes();
+    static void RenderClipVolumes();
     static void SetWorldProjection(C44Matrix& mat);
     static void RenderChunksSolid();
     static void RenderChunksZoneDebug();
@@ -641,6 +641,27 @@ class CWorld {
     static float s_elapsedTimeSec;
     static uint32_t enables;
     static uint32_t enables2;
+#if defined(WOWDECOMP_DEBUG_FEATURES) || defined(WOWDECOMP_TOOL_FEATURES)
+    // Port: the debug and tool builds' own switches (DebugEnables in Types.h), shared by the console commands and the
+    // editor's view toggles.
+    static uint32_t debugEnables;
+    // DebugEnable_NoPortalCulling (the editor's See-Through WMOs, the portalVis command): the editor sees into buildings
+    // and dungeons from outside them. A WMO's interior groups face inward (a room's walls, floor and ceiling face into
+    // the room) and its exterior groups are the shell around them, facing out; without the shell, the near walls of a
+    // room seen from outside are back faces and drop out, and the room shows as in a doll's house. While on:
+    // - the exterior groups that enclose interior ones (NoPortalCullingHidesGroup) are not drawn, with their doodads;
+    // - every other group in view draws without its portals, the interior ones too (CWorldScene::AddMapObjDefGroup puts
+    //   them in the sort table, CMapObjDef::CullMapObjDefGroupFromExterior draws them directly), and the terrain and
+    //   object occlusion leave the interior groups alone;
+    // - the camera always counts as outside (CWorldScene::LocateViewer3 finds no viewer group), so nothing is culled to
+    //   the portals of the group it is in.
+    // Off by default. The editor's picking (WowEdit/Source/App/WowEditPick.h) follows the same rules.
+    static bool NoPortalCulling();
+    static void SetNoPortalCulling(bool on);
+    // While portal culling is off, the groups that do not draw: an exterior group (not always drawn) whose bounds meet
+    // those of an interior group of the same WMO.
+    static bool NoPortalCullingHidesGroup(const CMapObj* mapObj, uint32_t groupNum);
+#endif
     static uint32_t m_M2PassMask;
     static CAaBox s_groupAreaOfInterest;
     static CAaBox s_objectAreaOfInterest;
@@ -689,6 +710,7 @@ class CWorld {
     static int32_t ConsoleCommand_ShowMapObjTex(const char* command, const char* arguments);
     static int32_t ConsoleCommand_ShowMapObjs(const char* command, const char* arguments);
     static int32_t ConsoleCommand_ShowNormals(const char* command, const char* arguments);
+    static int32_t ConsoleCommand_ShowOccluders(const char* command, const char* arguments);
     static int32_t ConsoleCommand_ShowPortals(const char* command, const char* arguments);
     static int32_t ConsoleCommand_ShowQuery(const char* command, const char* arguments);
     static int32_t ConsoleCommand_ShowTerrain(const char* command, const char* arguments);

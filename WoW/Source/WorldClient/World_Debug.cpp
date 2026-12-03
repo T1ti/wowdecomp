@@ -216,14 +216,34 @@ int32_t CWorld::ConsoleCommand_ShowPortals(const char* command, const char* argu
 }
 
 // Debug feature: world render mode.
-// 0.5.3 reference: CWorld::ConsoleCommand_PortalVis (0x00665C60).
+// 0.5.3 reference: CWorld::ConsoleCommand_PortalVis (0x00665C60). 0.5.3 toggled enables bit 0x2000 (Enable_PortalVis),
+// which nothing in 0.5.3 or 0.8 reads; whatever it switched was already gone, and 3.0 reused the bit for the occluder
+// display (Enable_ShowOccluders, the port's showOccluders command). Port: the command switches the portal culling of
+// WMO groups (CWorld::NoPortalCulling, the editor's See-Through WMOs, the same switch), on a port bit of its own.
+// "Portal vis enabled" is the game's culling, as at start-up.
 int32_t CWorld::ConsoleCommand_PortalVis(const char* command, const char* arguments) {
-    if (CWorld::enables & Enables::Enable_PortalVis) {
-        ConsoleWrite("Portal vis disabled.", DEFAULT_COLOR);
-        CWorld::enables &= ~Enables::Enable_PortalVis;
-    } else {
+    if (CWorld::NoPortalCulling()) {
         ConsoleWrite("Portal vis enabled.", DEFAULT_COLOR);
-        CWorld::enables |= Enables::Enable_PortalVis;
+        CWorld::SetNoPortalCulling(false);
+    } else {
+        ConsoleWrite("Portal vis disabled: WMO groups draw without portal culling.", DEFAULT_COLOR);
+        CWorld::SetNoPortalCulling(true);
+    }
+
+    return 1;
+}
+
+// Debug feature: world render mode.
+// Port: no client has a command for Enable_ShowOccluders (nothing in 3.0.2, 3.3.5 or 4.1 sets the bit). It shows the
+// occluders CWorldScene::UpdateOcclusion keeps for CWorldScene::RenderOccluders and the occlusion volumes
+// CWorldScene::RenderClipVolumes draws. Modeled on the 0.5.3 render-mode commands.
+int32_t CWorld::ConsoleCommand_ShowOccluders(const char* command, const char* arguments) {
+    if (CWorld::enables & Enables::Enable_ShowOccluders) {
+        ConsoleWrite("Occluder display disabled.", DEFAULT_COLOR);
+        CWorld::enables &= ~Enables::Enable_ShowOccluders;
+    } else {
+        ConsoleWrite("Occluder display enabled.", DEFAULT_COLOR);
+        CWorld::enables |= Enables::Enable_ShowOccluders;
     }
 
     return 1;
@@ -343,9 +363,10 @@ int32_t CWorld::ConsoleCommand_GroupOnly(const char* command, const char* argume
 
 // Debug feature: world console command.
 // 0.5.3 reference: CWorld::ConsoleCommand_MapObjLightMode (0x00665B10).
-// 0.5.3 toggled enables bit 0x400 ("MapObj vertex light enabled." / "MapObj lightmaps enabled."), but nothing in 0.5.3
-// reads that bit, and 3.3.5 reuses it as Enable_Footprints. The port keeps the switch and its messages on a flag of
-// its own, so the command has no visible effect, as in 0.5.3, and leaves the footprints alone.
+// 0.5.3 toggled enables bit 0x400, Enable_VertexLight ("MapObj vertex light enabled." / "MapObj lightmaps enabled."),
+// which 0.5.3 CMapObj::PrepareUpdate read with Enable_MapObjLight to light WMOs by vertex color instead of their
+// lightmaps. 3.3.5 WMOs have no lightmaps, and 0.9.1 already reused the bit as Enable_Footprints. The port keeps the
+// switch and its messages on a flag of its own, with no visible effect, and leaves the footprints alone.
 static bool s_mapObjVertexLight;
 
 int32_t CWorld::ConsoleCommand_MapObjLightMode(const char* command, const char* arguments) {
@@ -469,6 +490,9 @@ void CWorld::DebugRegisterConsoleCommands() {
     ConsoleCommandRegister("proj", CWorld::ConsoleCommand_Proj, CATEGORY_GRAPHICS, nullptr);
     ConsoleCommandRegister("detailDoodadTest", CWorld::ConsoleCommand_DetailDoodadTest, CATEGORY_GRAPHICS, nullptr);
     ConsoleCommandRegister("groupOnly", CWorld::ConsoleCommand_GroupOnly, CATEGORY_GRAPHICS, nullptr);
+
+    // Port additions, with names of the port's.
+    ConsoleCommandRegister("showOccluders", CWorld::ConsoleCommand_ShowOccluders, CATEGORY_GRAPHICS, nullptr);
 }
 
 #endif

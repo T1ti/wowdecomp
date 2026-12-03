@@ -119,7 +119,7 @@ static bool IntersectMapObjFaces(const C3Vector& start, const C3Vector& end, uin
         const uint32_t groupCount = def->defGroups.m_count == 0xFFFFFFFF ? def->defGroups.m_dynamic.m_count : def->defGroups.m_count;
 
         for (uint32_t i = 0; i < groupCount; i++) {
-            if (!mapObj->IsGroupLoaded(i) || WorldEditHidesMapObjGroup(mapObj, i) || !CWorldMath::VectorIntersectAABox2(def->defGroups[i]->aaBox, s, e)) {
+            if (!mapObj->IsGroupLoaded(i) || CWorld::NoPortalCullingHidesGroup(mapObj, i) || !CWorldMath::VectorIntersectAABox2(def->defGroups[i]->aaBox, s, e)) {
                 continue;
             }
 
