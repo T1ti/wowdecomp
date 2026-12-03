@@ -49,7 +49,7 @@ extern const CImVector WOWEDIT_COLOR_PATH_POINT; // orange
 extern const CImVector WOWEDIT_COLOR_PATH_LINE; // red
 extern const CImVector WOWEDIT_COLOR_FLY_POINT; // red
 
-// Ground under a position: the first collision surface (terrain, WMO and M2 collision) on a vertical ray from 2 yards
+// Ground under a position: the first collision surface (WowEditPickGround: terrain, WMO and M2 collision) on a vertical ray from 2 yards
 // above it down to 100 yards below, and its normal from two more rays half a yard away. Returns false when nothing is
 // hit; position and normal (straight up) are then left as given.
 bool WowEditGetGround(const C3Vector& position, C3Vector* ground, C3Vector* normal);

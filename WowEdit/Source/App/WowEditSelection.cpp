@@ -355,10 +355,10 @@ static void ApplySelect(const PendingSelect& pick, const C3Vector& cameraPositio
             return;
         }
 
-        WowEditLocation location;
+        C3Vector ground;
 
-        if (WowEditPickLocation(start, end, location)) {
-            *s_groundClicks.New() = location.point;
+        if (WowEditPickGround(start, end, ground)) {
+            *s_groundClicks.New() = ground;
         }
 
         return;

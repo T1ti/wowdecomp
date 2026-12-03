@@ -19,7 +19,7 @@
 
 // ---- View settings
 
-// The View menu's toggles, from Grid to Markers and from Sun to Performance Display (resource.h keeps their ids in those ranges).
+// The View menu's toggles, from Grid to Markers and from Sun to See-Through WMOs (resource.h keeps their ids in those ranges).
 static const struct {
     UINT id;
     int32_t view;
@@ -49,6 +49,7 @@ static const struct {
     { ID_VIEW_TAXI_PATHS, WOWEDITVIEW_TAXI_PATHS },
     { ID_VIEW_FRAME_STATS, WOWEDITVIEW_FRAME_STATS },
     { ID_VIEW_PERF_DISPLAY, WOWEDITVIEW_PERF_DISPLAY },
+    { ID_VIEW_SEE_THROUGH_WMOS, WOWEDITVIEW_SEE_THROUGH_WMOS },
 };
 
 static_assert(sizeof(s_viewToggles) / sizeof(s_viewToggles[0]) == NUM_WOWEDITVIEWS, "an id for each view toggle");
@@ -80,8 +81,8 @@ static int32_t TimeOfDay(UINT id) {
 BEGIN_MESSAGE_MAP(CViewSettings, CCmdTarget)
     ON_COMMAND_RANGE(ID_VIEW_GRID, ID_VIEW_MARKERS, &CViewSettings::OnViewToggle)
     ON_UPDATE_COMMAND_UI_RANGE(ID_VIEW_GRID, ID_VIEW_MARKERS, &CViewSettings::OnUpdateViewToggle)
-    ON_COMMAND_RANGE(ID_VIEW_SUN, ID_VIEW_PERF_DISPLAY, &CViewSettings::OnViewToggle)
-    ON_UPDATE_COMMAND_UI_RANGE(ID_VIEW_SUN, ID_VIEW_PERF_DISPLAY, &CViewSettings::OnUpdateViewToggle)
+    ON_COMMAND_RANGE(ID_VIEW_SUN, ID_VIEW_SEE_THROUGH_WMOS, &CViewSettings::OnViewToggle)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_VIEW_SUN, ID_VIEW_SEE_THROUGH_WMOS, &CViewSettings::OnUpdateViewToggle)
     ON_COMMAND(ID_VIEW_GAME, &CViewSettings::OnViewGame)
     ON_UPDATE_COMMAND_UI(ID_VIEW_GAME, &CViewSettings::OnUpdateViewGame)
     ON_COMMAND_RANGE(ID_TIME_DAWN, ID_TIME_MIDNIGHT, &CViewSettings::OnTime)

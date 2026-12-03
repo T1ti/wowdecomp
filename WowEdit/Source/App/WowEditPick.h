@@ -13,6 +13,10 @@
 //
 // Call these from the world update, with the editor camera's projection set (CameraGetLineSegment reads it) and
 // after CWorldScene::SetCameraTarget, which sets the view the M2 hit test takes its rays into.
+//
+// With see-through WMOs on (WoW/Source/WorldClient/WorldEditHooks.h), the WMOs are picked as they are drawn: the
+// exterior groups left out are not hit, and a WMO face is hit only from its front, so a ray from outside goes through
+// the walls the view sees through and on to what is behind them (the client's queries hit a face from either side).
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
@@ -30,6 +34,12 @@ bool WowEditPickRay(float x, float y, const C3Vector& cameraPosition, C3Vector& 
 
 // The terrain's distance along the ray, 1 if the ray misses it.
 float WowEditPickTerrain(const C3Vector& start, const C3Vector& end, const CMapChunk** chunk = nullptr);
+
+// The ground along the ray, for what stands on it (a spawn moved or dropped, a marker): the terrain and the game's
+// collision, the WMOs' collision faces and the M2s' collision meshes, as the game puts units on them, not the render
+// faces. Only the WMO faces that face up count, from either side: a click on a bridge's underside lands on its top.
+// False on a miss; *distance, if given, the fraction of the ray.
+bool WowEditPickGround(const C3Vector& start, const C3Vector& end, C3Vector& point, float* distance = nullptr);
 
 // The nearest map object along the ray, nearer than *distance (which it lowers): the WMOs (their render faces) and the
 // M2 doodads, those placed in the ADTs and in the WMOs' doodad sets (their render batches), as the game's mouse hit

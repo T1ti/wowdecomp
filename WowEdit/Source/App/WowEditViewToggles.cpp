@@ -272,6 +272,16 @@ static void SetDoodadWireframe(bool on) {
     s_doodadWireframe = on;
 }
 
+// ---- See-through WMOs (WorldEditHooks.h)
+
+static bool GetSeeThroughMapObjs() {
+    return WorldEditGetSeeThroughMapObjs();
+}
+
+static void SetSeeThroughMapObjs(bool on) {
+    WorldEditSetSeeThroughMapObjs(on);
+}
+
 static bool GetMarkers() {
     return WowEditGetMarkers();
 }
@@ -310,6 +320,7 @@ static const WowEditViewToggle s_toggles[] = {
 #ifdef WOWDECOMP_DEBUG_FEATURES
     { WOWEDITVIEW_PERF_DISPLAY, "Performance Display", "The 0.5.3 client's performance display (TogglePerformanceDisplay)", GetPerfDisplay, SetPerfDisplay },
 #endif
+    { WOWEDITVIEW_SEE_THROUGH_WMOS, "See-Through WMOs", "See into WMO interiors through their exterior walls; picking and placement go through them too", GetSeeThroughMapObjs, SetSeeThroughMapObjs },
 };
 
 const WowEditViewToggle* WowEditGetViewToggles(uint32_t* count) {
@@ -513,6 +524,15 @@ bool WowEditGetGameView() {
 
 bool WowEditIsViewToggleLocked(int32_t view) {
     return WowEditGetGameView() && !KeepsInGameView(view);
+}
+
+void WowEditViewTogglesMapOpened(bool wmoOnly) {
+    if (WowEditGetGameView()) {
+        s_editorView.toggles[WOWEDITVIEW_SEE_THROUGH_WMOS] = wmoOnly;
+        return;
+    }
+
+    SetSeeThroughMapObjs(wmoOnly);
 }
 
 void WowEditSetGameView(bool on) {

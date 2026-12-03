@@ -1115,6 +1115,15 @@ void CWorldScene::AddMapObjDefGroup(CMapObjDef* mapObjDef, CMapObjDefGroup* mapO
     STORM_ASSERT(mapObjDef);
     STORM_ASSERT(mapObjDefGroup);
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+    // Tool features: the editor's see-through WMOs (WorldEditHooks.h): the interior groups are sorted with the
+    // exterior ones, and the shells around them left out.
+    if (WorldEditGetSeeThroughMapObjs()) {
+        if (WorldEditHidesMapObjGroup(mapObjDef->mapObj, mapObjDefGroup->groupNum)) {
+            return;
+        }
+    } else
+#endif
     if (!(mapObjDef->mapObj->GetGroupFlags(mapObjDefGroup->groupNum) & (CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW | CMapObjGroup::MOGP_FLAGS::F_EXTERIOR))) {
         return;
     }
@@ -1930,6 +1939,13 @@ void CWorldScene::LocateViewer3() {
     if (!(CWorld::enables & Enables::Enable_MapObjs)) {
         return;
     }
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+    // Tool features: with the editor's see-through WMOs (WorldEditHooks.h) the camera is always outside.
+    if (WorldEditGetSeeThroughMapObjs()) {
+        return;
+    }
+#endif
 
     C3Vector start = CWorldScene::s_activeWorldView;
     C3Vector end(CWorldScene::s_activeWorldView.x, CWorldScene::s_activeWorldView.y, CWorldScene::s_activeWorldView.z - 1760.0f);
@@ -3333,6 +3349,20 @@ void CWorldScene::CullMapObjDefGroups(CSortEntry* sortEntry, CRect* rect, uint32
 #ifdef WOWDECOMP_TOOL_FEATURES
         // Tool features: the editor's texture limit: no WMO past the terrain it leaves out.
         if (EditorMapObjGroupLeftOut(group)) {
+            group = next;
+            continue;
+        }
+#endif
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+        // Tool features: the editor's see-through WMOs (WorldEditHooks.h) sort the interior groups here too. Neither
+        // occlusion hides them (a dungeon under the terrain is what it shows), and their doodads are culled to the
+        // group's frustums as the game culls an interior group's (CullMapObjDefGroup).
+        if (WorldEditGetSeeThroughMapObjs() && !(mapObjDef->mapObj->GetGroupFlags(group->groupNum) & (CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW | CMapObjGroup::MOGP_FLAGS::F_EXTERIOR))) {
+            if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(group->aaBox)) {
+                mapObjDef->CullMapObjDefGroupFromExterior(group, rect, 1);
+            }
+
             group = next;
             continue;
         }

@@ -696,6 +696,7 @@ static bool LoadMap(int32_t mapId, const C3Vector* position, bool reloadAssets, 
     if (!keepPlacement) {
         WowEditPlacementClear();
     }
+    const int32_t previousMapId = s_map.GetMap() ? s_map.GetMap()->m_ID : -1;
     s_map.Close();
     if (reloadAssets) {
         WowEditReleaseSpawnModels();
@@ -721,6 +722,11 @@ static bool LoadMap(int32_t mapId, const C3Vector* position, bool reloadAssets, 
     const WorldStreamingView streaming = UpdateViewInputs(WowEditCameraForward());
     s_map.Open(*map, start, streaming);
     s_dropToGround = false;
+
+    // Another map (not the same one opened again for its assets): WMO-only maps start seen through their walls.
+    if (mapId != previousMapId) {
+        WowEditViewTogglesMapOpened((CMap::header.flags & SMMapHeader::MAP_FLAGS::HAS_GLOBAL_WMO) != 0);
+    }
 
     // No position on a map other than Azeroth: the middle of the terrain the map's WDT lists, then the ground.
     if (!position && mapId != 0) {

@@ -42,6 +42,7 @@ enum WOWEDITVIEW : int32_t {
     WOWEDITVIEW_TAXI_PATHS,
     WOWEDITVIEW_FRAME_STATS,
     WOWEDITVIEW_PERF_DISPLAY, // WOWDECOMP_DEBUG_FEATURES only
+    WOWEDITVIEW_SEE_THROUGH_WMOS,
     NUM_WOWEDITVIEWS,
 };
 
@@ -72,6 +73,9 @@ bool WowEditGetGameView();
 void WowEditSetShadowQuality(int32_t quality);
 // A toggle game view holds: it cannot be changed while game view is on.
 bool WowEditIsViewToggleLocked(int32_t view);
+// From the map's opening: See-Through WMOs (WorldEditHooks.h) on for a map without terrain, whose world is its
+// WMOs (the WDT's global WMO: dungeons and other instances), off for the others. During game view, for when it ends.
+void WowEditViewTogglesMapOpened(bool wmoOnly);
 
 // The switches the world view reads as it draws.
 // Animations: the doodads' animations, particles and ribbons play (off: CM2Scene time stands still).

@@ -86,10 +86,10 @@ void WowEditUpdateSpawnModels(const C3Vector& camera, int32_t mapId);
 // From the world view, with the overlays: queues the markers, rings and names of the shown spawns near the camera.
 void WowEditDrawSpawnPoints(const C3Vector& camera, int32_t mapId);
 
-// The surface nearest under a point, as the world's hit test finds it (the terrain, a WMO's floor, a doodad) from a
-// little over the point down to well under it, where the tiles are loaded; false when there is none.
+// The ground nearest under a point (WowEditPickGround: the terrain, a WMO's collision floor, an M2's collision mesh)
+// from a little over the point down to well under it, where the tiles are loaded; false when there is none.
 bool WowEditGetGroundNear(float x, float y, float z, float* ground);
-// The highest surface between two heights at a place (the world's hit test, from 'top' down to 'bottom'); false when
+// The highest ground between two heights at a place (WowEditPickGround, from 'top' down to 'bottom'); false when
 // there is none, or the tiles there are not loaded.
 bool WowEditGetGroundBetween(float x, float y, float top, float bottom, float* ground);
 // The area (AreaTable ID) of the open map's terrain under a point; 0 off the map's tiles. Reads each tile file once

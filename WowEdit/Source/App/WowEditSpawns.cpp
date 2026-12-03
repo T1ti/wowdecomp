@@ -544,13 +544,13 @@ bool WowEditGetGroundNear(float x, float y, float z, float* ground) {
 }
 
 bool WowEditGetGroundBetween(float x, float y, float top, float bottom, float* ground) {
-    WowEditLocation location;
+    C3Vector point;
 
-    if (!WowEditPickLocation(C3Vector(x, y, top), C3Vector(x, y, bottom), location)) {
+    if (!WowEditPickGround(C3Vector(x, y, top), C3Vector(x, y, bottom), point)) {
         return false;
     }
 
-    *ground = location.point.z;
+    *ground = point.z;
     return true;
 }
 

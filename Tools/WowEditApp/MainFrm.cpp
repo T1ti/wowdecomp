@@ -83,9 +83,11 @@ static const WowEditToolButton s_toolsButtons[] = {
 };
 
 // The view toggles. The keyboard pair's second button is this editor's AZERTY toggle; the view toggles WoWEdit's bar
-// does not have (area IDs, particulates, normals, WMO collision, markers) are in View > Display only.
+// does not have (area IDs, particulates, normals, WMO collision, markers) are in View > Display only. Game view is
+// this editor's own button, with the camera icon; WoWEdit's first button, the green eye, is See-Through WMOs.
 static const WowEditToolButton s_displayButtons[] = {
-    TOGGLE(ID_VIEW_GAME, 51),
+    TOGGLE(ID_VIEW_GAME, 71),
+    TOGGLE(ID_VIEW_SEE_THROUGH_WMOS, 51),
     SEPARATOR,
     BUTTON(ID_PENDING_UNKNOWN9, 52),
     TOGGLE(ID_VIEW_AZERTY, 53),

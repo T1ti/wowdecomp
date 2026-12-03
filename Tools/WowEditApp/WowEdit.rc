@@ -47,6 +47,7 @@ BEGIN
         MENUITEM "&Render Distance",                ID_VIEW_DISTANCE_BAR
         MENUITEM SEPARATOR
         MENUITEM "Match In-&Game View",             ID_VIEW_GAME
+        MENUITEM "See-T&hrough WMOs",               ID_VIEW_SEE_THROUGH_WMOS
         POPUP "D&isplay"
         BEGIN
             MENUITEM "Chunk &Grid\tCtrl+G",         ID_VIEW_GRID
@@ -524,6 +525,7 @@ BEGIN
     ID_VIEW_PROJECT_SETTINGS "Show project paths, live reload, and render settings\nProject Settings"
     ID_PROJECT_RELOAD_ASSETS "Discover new client MPQs and refresh the map. Close WowEdit to replace mounted MPQs.\nReload Assets"
     ID_VIEW_GAME            "Toggle view settings to match in game view\nGame View"
+    ID_VIEW_SEE_THROUGH_WMOS "See into WMO interiors through their exterior walls (on by default on WMO-only maps); picking and placement go through them too\nSee-Through WMOs"
     ID_VIEW_GRID            "Turn Grids on/off\nGrid"
     ID_VIEW_AREAS           "Each terrain chunk in a color of its area ID\nArea IDs"
     ID_VIEW_SLOPES          "View impathable polygons based on angle\nImpathable Polygons"

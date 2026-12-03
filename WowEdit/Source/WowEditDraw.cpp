@@ -8,6 +8,7 @@
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "Engine/Source/Tempest/cmath.h"
+#include "WowEdit/Source/App/WowEditPick.h"
 
 // See WowEditDraw.h. Everything here is a port addition.
 
@@ -68,11 +69,7 @@ static const float GROUND_RAY_BELOW = 100.0f;
 static const float GROUND_NORMAL_STEP = 0.5f;
 
 static bool GroundHeight(float x, float y, float z, C3Vector* hit) {
-    C3Vector start(x, y, z + GROUND_RAY_ABOVE);
-    C3Vector end(x, y, z - GROUND_RAY_BELOW);
-    float distance = 1.0f;
-
-    return World::Intersect(start, end, hit, &distance, WORLD_QUERY_COLLISION_MASK, nullptr) != 0;
+    return WowEditPickGround(C3Vector(x, y, z + GROUND_RAY_ABOVE), C3Vector(x, y, z - GROUND_RAY_BELOW), *hit);
 }
 
 bool WowEditGetGround(const C3Vector& position, C3Vector* ground, C3Vector* normal) {
