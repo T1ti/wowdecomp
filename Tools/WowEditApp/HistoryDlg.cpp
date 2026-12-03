@@ -20,6 +20,10 @@ enum HISTORYCOLUMN {
     HISTORYCOLUMN_TOOL,
 };
 
+static const TCHAR* const s_actions[] = { _T("Added"), _T("Changed"), _T("Deleted") };
+// An added or deleted row's column cell: its values are the whole row's.
+static const TCHAR* const WHOLE_ROW = _T("(whole row)");
+
 static CString ValueText(bool null, const std::string& value) {
     if (null) {
         return _T("NULL");
@@ -35,6 +39,7 @@ BEGIN_MESSAGE_MAP(CHistoryDlg, CDialog)
     ON_WM_SIZE()
     ON_WM_GETMINMAXINFO()
     ON_BN_CLICKED(IDC_HISTORY_SESSION, &CHistoryDlg::OnSessionOnly)
+    ON_NOTIFY(LVN_KEYDOWN, IDC_HISTORY_LIST, &CHistoryDlg::OnListKeyDown)
 END_MESSAGE_MAP()
 
 CHistoryDlg::CHistoryDlg(CWnd* parent, const CString& caption, const std::vector<HistoryTarget>& targets)
@@ -71,14 +76,13 @@ BOOL CHistoryDlg::OnInitDialog() {
 
 void CHistoryDlg::Fill() {
     CWaitCursor wait;
-    std::vector<HistoryEntry> entries;
+    std::vector<HistoryEntry>& entries = this->m_entries;
     std::string error;
     const bool sessionOnly = this->IsDlgButtonChecked(IDC_HISTORY_SESSION) == BST_CHECKED;
     const bool read = WowEditReadHistory(this->m_targets, sessionOnly, HISTORY_LIMIT, entries, error);
 
     this->m_list.SetRedraw(FALSE);
     this->m_list.DeleteAllItems();
-    static const TCHAR* const actions[] = { _T("Added"), _T("Changed"), _T("Deleted") };
 
     for (size_t i = 0; i < entries.size(); i++) {
         const HistoryEntry& entry = entries[i];
@@ -92,11 +96,15 @@ void CHistoryDlg::Fill() {
         }
 
         this->m_list.SetItemText(item, HISTORYCOLUMN_USER, user);
-        this->m_list.SetItemText(item, HISTORYCOLUMN_ACTION, actions[entry.action]);
+        this->m_list.SetItemText(item, HISTORYCOLUMN_ACTION, s_actions[entry.action]);
         this->m_list.SetItemText(item, HISTORYCOLUMN_ROW, row);
-        this->m_list.SetItemText(item, HISTORYCOLUMN_COLUMN, Utf8ToCString(entry.column));
+        // An add of the first logs: no values at all.
+        const bool wholeRow = entry.column.empty();
+        const bool values = !wholeRow || !entry.oldNull || !entry.newNull;
 
-        if (!entry.column.empty()) {
+        if (values) {
+            this->m_list.SetItemText(item, HISTORYCOLUMN_COLUMN, wholeRow ? WHOLE_ROW : Utf8ToCString(entry.column));
+
             if (entry.action != CHANGEACTION_ADD) {
                 this->m_list.SetItemText(item, HISTORYCOLUMN_OLD, ValueText(entry.oldNull, entry.oldValue));
             }
@@ -130,6 +138,55 @@ void CHistoryDlg::Fill() {
 
 void CHistoryDlg::OnSessionOnly() {
     this->Fill();
+}
+
+void CHistoryDlg::OnListKeyDown(NMHDR* header, LRESULT* result) {
+    *result = 0;
+    const NMLVKEYDOWN* key = reinterpret_cast<const NMLVKEYDOWN*>(header);
+
+    if (key->wVKey != 'C' || GetKeyState(VK_CONTROL) >= 0) {
+        return;
+    }
+
+    // A line per selected entry, its cells tab-separated, the values whole (the list cuts them); Unicode, as the log
+    // is (the list shows it in the app's code page).
+    static const char* const actions[] = { "Added", "Changed", "Deleted" };
+    std::string text;
+
+    for (int item = this->m_list.GetNextItem(-1, LVNI_SELECTED); item >= 0;
+         item = this->m_list.GetNextItem(item, LVNI_SELECTED)) {
+        const HistoryEntry& entry = this->m_entries[item];
+        auto value = [](bool null, const std::string& raw) {
+            return null ? std::string("NULL") : raw;
+        };
+        char key[32];
+        snprintf(key, sizeof(key), " %lld", entry.key);
+        text += entry.time + "\t" + entry.user + (entry.computer.empty() ? "" : " (" + entry.computer + ")") + "\t"
+            + actions[entry.action] + "\t" + entry.table + key + "\t"
+            + (entry.column.empty() ? std::string("(whole row)") : entry.column) + "\t"
+            + (entry.action == CHANGEACTION_ADD ? std::string() : value(entry.oldNull, entry.oldValue)) + "\t"
+            + (entry.action == CHANGEACTION_DELETE ? std::string() : value(entry.newNull, entry.newValue)) + "\t"
+            + entry.tool + "\r\n";
+    }
+
+    const int length = MultiByteToWideChar(CP_UTF8, 0, text.c_str(), -1, nullptr, 0);
+
+    if (text.empty() || length <= 0 || !this->OpenClipboard()) {
+        return;
+    }
+
+    EmptyClipboard();
+
+    if (HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE, length * sizeof(wchar_t))) {
+        MultiByteToWideChar(CP_UTF8, 0, text.c_str(), -1, static_cast<wchar_t*>(GlobalLock(memory)), length);
+        GlobalUnlock(memory);
+
+        if (!SetClipboardData(CF_UNICODETEXT, memory)) {
+            GlobalFree(memory);
+        }
+    }
+
+    CloseClipboard();
 }
 
 void CHistoryDlg::OnSize(UINT type, int cx, int cy) {

@@ -4,7 +4,8 @@
 // WowEdit application: the History window, the change log (ChangeLog.h) of some rows: a list's selected rows (its
 // whole table with none), a record editor's row, the Spawn Tool's selected spawns. The latest change first, a line
 // per changed column: when, who, what (added, changed, deleted), the row, the column, its value before and after, and
-// the tool that made it; This Session Only keeps this editor run's. Modal.
+// the tool that made it; This Session Only keeps this editor run's. An added or deleted row is one line, its values
+// as JSON (ChangeLog.h). Ctrl+C copies the selected lines whole (tab-separated, values not cut). Modal.
 
 #include "StdAfx.h"
 #include <vector>
@@ -19,6 +20,7 @@ class CHistoryDlg : public CDialog {
     afx_msg void OnSize(UINT type, int cx, int cy);
     afx_msg void OnGetMinMaxInfo(MINMAXINFO* info);
     afx_msg void OnSessionOnly();
+    afx_msg void OnListKeyDown(NMHDR* header, LRESULT* result);
     DECLARE_MESSAGE_MAP()
 
     private:
@@ -26,6 +28,7 @@ class CHistoryDlg : public CDialog {
 
     CString m_caption;
     std::vector<HistoryTarget> m_targets;
+    std::vector<HistoryEntry> m_entries; // as listed
     CListCtrl m_list;
     CSize m_minimumSize;
 };

@@ -18,9 +18,15 @@
 //               Move"), database_name and table_name (the edited row's), row_key, action (add, change, delete),
 //               column_name, old_value, new_value
 //
-// A change writes a log row per changed column; an added row one log row (its values are in its table); a deleted
-// row a log row per column, with its values as the old ones (what it was can be read back). The edits are made
-// whether or not the log can be written: a log that cannot be written is said once a session.
+// A change writes a log row per changed column. An added or deleted row writes one log row, without a column: the
+// whole row as a JSON object of its columns' values (as text, null for NULL) as its new value (added) or its old one
+// (deleted), so what was deleted can be read back. The log's history is by row key: a key deleted and added again
+// keeps the log of the row it had before. The edits are made whether or not the log can be written: a log that
+// cannot be written is said once a session.
+//
+// The editor database's tables are compressed (InnoDB ROW_FORMAT=COMPRESSED; tables made before are converted once),
+// unless the server cannot (innodb_file_per_table off, a MariaDB that keeps compressed tables read-only): then they
+// stay as they are.
 
 #include "StdAfx.h"
 #include <cstdint>
@@ -67,7 +73,7 @@ class CWowEditChange {
         std::string table;
         int64_t key;
         CHANGEACTION action;
-        std::string column; // empty: the row (an add)
+        std::string column; // empty: the row (an add or a delete; its values as JSON)
         bool oldNull;
         bool newNull;
         std::string oldValue;
@@ -90,7 +96,7 @@ struct HistoryEntry {
     std::string table;
     int64_t key;
     CHANGEACTION action;
-    std::string column;
+    std::string column; // empty: the whole row (old or new value: JSON)
     bool oldNull;
     bool newNull;
     std::string oldValue;

@@ -29,6 +29,11 @@ static const char* const CHANGE_LOG_TABLE =
     "KEY `session` (`session`)"
     ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='WowEdit: every edit the editor wrote (Tools/WowEditApp/ChangeLog.h)'";
 
+// The editor database's tables (each made by its CREATE TABLE IF NOT EXISTS).
+static const char* const s_editorTables[][2] = {
+    { "change_log", CHANGE_LOG_TABLE },
+};
+
 static const char* const s_actions[] = { "add", "change", "delete" };
 
 static std::string ToText(int64_t value) {
@@ -61,9 +66,34 @@ bool WowEditPrepareEditorDatabase(MySqlConnection& connection, const std::string
         created = true;
     }
 
-    if (!connection.Execute("USE " + identifier) || !connection.Execute(CHANGE_LOG_TABLE)) {
+    if (!connection.Execute("USE " + identifier)) {
         error = connection.GetError();
         return false;
+    }
+
+    // Strict: a ROW_FORMAT the server cannot make fails, rather than making another (and rebuilding at each start).
+    connection.Execute("SET SESSION innodb_strict_mode = ON");
+
+    for (const auto& table : s_editorTables) {
+        // Compressed when the server can; else as it is.
+        if (!connection.Execute(std::string(table[1]) + " ROW_FORMAT=COMPRESSED")
+            && !connection.Execute(table[1])) {
+            error = connection.GetError();
+            return false;
+        }
+
+        // A table made before (uncompressed): converted once, if the server can.
+        std::string format;
+        std::string sql = "SELECT ROW_FORMAT FROM information_schema.tables WHERE table_schema = ";
+        connection.AppendQuoted(sql, name.data(), name.size());
+        sql += " AND table_name = ";
+        connection.AppendQuoted(sql, table[0], strlen(table[0]));
+
+        if (connection.QueryValue(sql, format) && _stricmp(format.c_str(), "Compressed")) {
+            std::string tableIdentifier;
+            MySqlConnection::AppendIdentifier(tableIdentifier, table[0]);
+            connection.Execute("ALTER TABLE " + tableIdentifier + " ROW_FORMAT=COMPRESSED");
+        }
     }
 
     return true;
@@ -159,14 +189,68 @@ void CWowEditChange::AddUpdate(int32_t database, const DbRecord& record) {
     }
 }
 
+// The row as a JSON object of its columns' values: {"ID": "133", "name_lang_enUS": "Fireball", ...}, null for NULL.
+static std::string RowJson(const DbRecord& record) {
+    auto append = [](std::string& json, const std::string& text) {
+        json += '"';
+
+        for (const char c : text) {
+            switch (c) {
+                case '"':
+                    json += "\\\"";
+                    break;
+                case '\\':
+                    json += "\\\\";
+                    break;
+                case '\n':
+                    json += "\\n";
+                    break;
+                case '\r':
+                    json += "\\r";
+                    break;
+                case '\t':
+                    json += "\\t";
+                    break;
+                default:
+                    if (static_cast<unsigned char>(c) < 0x20) {
+                        char escape[8];
+                        snprintf(escape, sizeof(escape), "\\u%04x", static_cast<unsigned char>(c));
+                        json += escape;
+                    } else {
+                        json += c;
+                    }
+            }
+        }
+
+        json += '"';
+    };
+
+    const DbTable& table = record.GetTable();
+    std::string json = "{";
+
+    for (size_t i = 0; i < table.GetNumColumns(); i++) {
+        json += i ? ", " : "";
+        append(json, table.GetColumn(i).name);
+        json += ": ";
+
+        if (record.IsNull(i)) {
+            json += "null";
+        } else {
+            append(json, record.GetValue(i));
+        }
+    }
+
+    return json + "}";
+}
+
 void CWowEditChange::AddInsert(int32_t database, const DbRecord& record) {
-    this->Add(database, record.GetTable(), record.GetId(), CHANGEACTION_ADD);
+    this->m_rows.push_back({ database, record.GetTable().GetName(), record.GetId(), CHANGEACTION_ADD, std::string(),
+        true, false, std::string(), RowJson(record) });
 }
 
 void CWowEditChange::AddDelete(int32_t database, const DbRecord& record) {
-    std::vector<DbChange> values;
-    record.GetValues(values, true);
-    this->Add(database, record.GetTable(), record.GetId(), CHANGEACTION_DELETE, values);
+    this->m_rows.push_back({ database, record.GetTable().GetName(), record.GetId(), CHANGEACTION_DELETE, std::string(),
+        false, true, RowJson(record), std::string() });
 }
 
 void CWowEditChange::Write(CWnd* owner) {
@@ -221,12 +305,11 @@ void CWowEditChange::Write(CWnd* owner) {
                     sql += ", " + ToText(row.key) + ", '" + s_actions[row.action] + "', ";
 
                     if (row.column.empty()) {
-                        sql += "NULL, NULL, NULL)";
-                        continue;
+                        sql += "NULL, ";
+                    } else {
+                        quote(sql, row.column);
+                        sql += ", ";
                     }
-
-                    quote(sql, row.column);
-                    sql += ", ";
 
                     if (row.oldNull) {
                         sql += "NULL";

@@ -83,6 +83,41 @@ static void ParseType(DbColumn& column) {
     }
 }
 
+// MySQL 8 shows an expression default (a TEXT column's DEFAULT ('')) as its SQL, quotes escaped, flagged
+// DEFAULT_GENERATED: _utf8mb4\'\' for ''. The text a quoted one stands for; others (CURRENT_TIMESTAMP) as shown.
+static std::string LiteralDefault(const std::string& shown) {
+    std::string sql;
+
+    for (size_t i = 0; i < shown.size(); i++) {
+        sql += shown[i] == '\\' && i + 1 < shown.size() ? shown[++i] : shown[i];
+    }
+
+    // A character set introducer: _utf8mb4'...'.
+    size_t start = 0;
+
+    if (!sql.empty() && sql[0] == '_') {
+        while (start < sql.size() && (isalnum(static_cast<unsigned char>(sql[start])) || sql[start] == '_')) {
+            start++;
+        }
+    }
+
+    if (sql.size() < start + 2 || sql[start] != '\'' || sql.back() != '\'') {
+        return shown;
+    }
+
+    std::string text;
+
+    for (size_t i = start + 1; i + 1 < sql.size(); i++) {
+        if ((sql[i] == '\\' || (sql[i] == '\'' && sql[i + 1] == '\'')) && i + 2 < sql.size()) {
+            i++;
+        }
+
+        text += sql[i];
+    }
+
+    return text;
+}
+
 bool DbTable::Load(MySqlConnection& connection, const std::string& name, std::string& error) {
     this->m_name = name;
     this->m_columns.clear();
@@ -109,6 +144,10 @@ bool DbTable::Load(MySqlConnection& connection, const std::string& name, std::st
         column.key = result.GetField(3) && !strcmp(result.GetField(3), "PRI");
         column.hasDefault = result.GetField(4) != nullptr;
         column.defaultValue = column.hasDefault ? result.GetField(4) : "";
+
+        if (column.hasDefault && result.GetField(5) && strstr(result.GetField(5), "DEFAULT_GENERATED")) {
+            column.defaultValue = LiteralDefault(column.defaultValue);
+        }
         ParseType(column);
 
         if (column.key) {

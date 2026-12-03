@@ -152,7 +152,16 @@ there too.
 `change_log`: one row per changed column, with the server's time, the Windows user and computer, the session (one
 editor run) and edit number (the rows of one Save, Move or Undo), the tool ("Spell: Save", "Spawn Tool: Move",
 "Spawn Tool: Undo Move"), the edited database, table and row, the action, and the value before and after. An added
-row logs one row; a deleted row logs all its columns as old values. Code writes it with `CWowEditChange`:
+or deleted row logs one row without a column: the whole row as a JSON object (`{"ID": "7", "name_lang_enUS":
+"Suicide", ...}`, values as text, `null` for NULL) as its new value (added) or old value (deleted), so a deleted row
+can be read back (`JSON_EXTRACT(old_value, '$.name_lang_enUS')`). History shows it as "(whole row)"; Ctrl+C copies
+the selected entries with their values whole. History is by row key: a key deleted and added again keeps the log of
+the row it had before, with the delete and the add in between.
+
+The editor database's tables are compressed (`ROW_FORMAT=COMPRESSED`, made with `innodb_strict_mode` on so a server
+that cannot compress refuses rather than rebuilding each start); tables made before are converted once. A server that
+cannot (MariaDB 10.6.0-10.6.5 keep compressed tables read-only) keeps them uncompressed. Code writes it with
+`CWowEditChange`:
 
 ```cpp
 CWowEditChange change("Spell: Save");
