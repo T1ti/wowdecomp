@@ -121,20 +121,33 @@ bool WorldEditUseTerrainSpecular(bool enableSpecularTerrain) {
     return enableSpecularTerrain && s_terrainSpecular;
 }
 
-// ---- See-through WMOs: the world's portal culling switch (CWorld::NoPortalCulling), shared with portalVis, and in
-// the editor the shells hidden.
+// ---- See-through WMOs: the world's portal culling switch (CWorld::NoPortalCulling), and on top of it the shells
+// hidden, which only this toggle asks for (portalVis turns the culling off alone).
+
+static bool s_seeThroughMapObjs;
+
+// On while the toggle is on and the culling still off: whatever turns the culling back on (portalVis) ends it too, so a
+// later portalVis does not bring the shell hiding back.
+static bool SeeThroughMapObjs() {
+    if (s_seeThroughMapObjs && !CWorld::NoPortalCulling()) {
+        s_seeThroughMapObjs = false;
+    }
+
+    return s_seeThroughMapObjs;
+}
 
 void WorldEditSetSeeThroughMapObjs(bool on) {
+    s_seeThroughMapObjs = on;
     CWorld::SetNoPortalCulling(on);
 }
 
 bool WorldEditGetSeeThroughMapObjs() {
-    return CWorld::NoPortalCulling();
+    return SeeThroughMapObjs();
 }
 
 // Both bounds are the WMO's own (MOGI), in its space.
 bool WorldEditHidesMapObjGroup(const CMapObj* mapObj, uint32_t groupNum) {
-    if (!s_view || !CWorld::NoPortalCulling() || !mapObj->isGroupLoaded) {
+    if (!SeeThroughMapObjs() || !mapObj->isGroupLoaded) {
         return false;
     }
 

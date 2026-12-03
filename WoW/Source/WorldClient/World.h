@@ -645,16 +645,16 @@ class CWorld {
     // Port: the debug and tool builds' own switches (DebugEnables in Types.h), shared by the console commands and the
     // editor's view toggles.
     static uint32_t debugEnables;
-    // DebugEnable_NoPortalCulling (the portalVis command, the editor's See-Through WMOs): WMO groups draw without being
-    // culled to portals. While on:
+    // DebugEnable_NoPortalCulling (the portalVis command; the editor's See-Through WMOs turns it on too): WMO groups draw
+    // without being culled to portals. While on:
     // - every WMO group in view draws on its own, the interior ones too (CWorldScene::AddMapObjDefGroup puts them in the
     //   sort table, CMapObjDef::CullMapObjDefGroupFromExterior draws them directly), and the terrain and object
     //   occlusion leave the interior groups alone;
     // - the camera always counts as outside (CWorldScene::LocateViewer3 finds no viewer group), so nothing is culled to
     //   the portals of the group it is in.
     // The exterior shells still draw, so from outside a building looks as before and its interior draws behind its
-    // walls. The editor alone also hides the shells that enclose interior groups, to see inside (WorldEditHooks.h,
-    // WorldEditHidesMapObjGroup). Off by default.
+    // walls. Only the editor's See-Through WMOs, built on this switch, also hides the shells that enclose interior
+    // groups, to see inside (WorldEditHooks.h); portalVis alone never does. Off by default.
     static bool NoPortalCulling();
     static void SetNoPortalCulling(bool on);
 #endif

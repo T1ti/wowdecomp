@@ -320,7 +320,7 @@ static const WowEditViewToggle s_toggles[] = {
 #ifdef WOWDECOMP_DEBUG_FEATURES
     { WOWEDITVIEW_PERF_DISPLAY, "Performance Display", "The 0.5.3 client's performance display (TogglePerformanceDisplay)", GetPerfDisplay, SetPerfDisplay },
 #endif
-    { WOWEDITVIEW_SEE_THROUGH_WMOS, "See-Through WMOs", "See into WMO interiors through their exterior walls, without portal culling (the portalVis command); picking and placement go through them too", GetSeeThroughMapObjs, SetSeeThroughMapObjs },
+    { WOWEDITVIEW_SEE_THROUGH_WMOS, "See-Through WMOs", "See into WMO interiors through their exterior walls: portal culling off (as the portalVis command) and the exterior shells hidden; picking and placement go through them too", GetSeeThroughMapObjs, SetSeeThroughMapObjs },
 };
 
 const WowEditViewToggle* WowEditGetViewToggles(uint32_t* count) {

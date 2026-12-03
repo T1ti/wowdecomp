@@ -156,8 +156,8 @@ enum Enables : uint32_t {
 
 // Port: CWorld::debugEnables, the switches of the debug and tool builds that CWorld::enables has no bit for.
 enum DebugEnables : uint32_t {
-    // Portal culling off: WMO groups draw without being culled to the portals the camera sees them through (the editor's
-    // See-Through WMOs, the portalVis command); see CWorld::debugEnables.
+    // Portal culling off: WMO groups draw without being culled to the portals the camera sees them through (the portalVis
+    // command; the editor's See-Through WMOs builds on it); see CWorld::debugEnables.
     DebugEnable_NoPortalCulling = 1,
 };
 
