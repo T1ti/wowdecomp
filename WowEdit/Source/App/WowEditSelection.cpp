@@ -19,6 +19,7 @@
 #include "WowEdit/Source/App/WowEditCamera.h"
 #include "WowEdit/Source/App/WowEditLocationInfo.h"
 #include "WowEdit/Source/App/WowEditPick.h"
+#include "WowEdit/Source/WowEditDraw.h"
 
 // See WowEditSelection.h.
 
@@ -591,14 +592,30 @@ void WowEditApplySelect(const C3Vector& cameraPosition, int32_t mapId) {
 
 // The box, depth tested like the world around it, and the local axes from the base (the bottom face's center), each
 // along its placement axis (the matrix rows) only, as long as the box along it plus the overhang: z goes up.
+// A creature (the Spawn Tool's) is a translucent blue sphere around its box instead, without axes: the Spawn Tool draws
+// them from its feet out to its ring (WowEditSpawns.cpp).
 static void DrawEntry(const WowEditSelectEntry& entry) {
+    const C44Matrix& m = entry.transform;
+    const float extents[3] = { entry.boxMax.x - entry.boxMin.x, entry.boxMax.y - entry.boxMin.y, entry.boxMax.z - entry.boxMin.z };
+
+    if (entry.kind == WOWEDITSELECT_CREATURE) {
+        // Uniformly scaled: the first row's length is the scale.
+        const float scale = sqrtf(m.a0 * m.a0 + m.a1 * m.a1 + m.a2 * m.a2);
+        const float radius = 0.5f * sqrtf(extents[0] * extents[0] + extents[1] * extents[1] + extents[2] * extents[2]) * scale;
+        const C3Vector localCenter((entry.boxMin.x + entry.boxMax.x) * 0.5f, (entry.boxMin.y + entry.boxMax.y) * 0.5f, (entry.boxMin.z + entry.boxMax.z) * 0.5f);
+        C44Matrix transform;
+        transform.Identity();
+        transform.Translate(localCenter * entry.transform);
+        transform.Scale(radius);
+        GxuDebugDrawShape(GXUDEBUGSHAPE_SPHERE, transform, WOWEDIT_COLOR_SELECTION_SPHERE, GXUDEBUGSTYLE_SOLID);
+        return;
+    }
+
     GxuDebugDrawBoxLines(entry.boxMin, entry.boxMax, entry.transform, SELECTION_BOX_COLOR, GXUDEBUGSTYLE_SOLID);
 
     const C3Vector localBase((entry.boxMin.x + entry.boxMax.x) * 0.5f, (entry.boxMin.y + entry.boxMax.y) * 0.5f, entry.boxMin.z);
     const C3Vector base = localBase * entry.transform;
-    const C44Matrix& m = entry.transform;
     const C3Vector rows[3] = { C3Vector(m.a0, m.a1, m.a2), C3Vector(m.b0, m.b1, m.b2), C3Vector(m.c0, m.c1, m.c2) };
-    const float extents[3] = { entry.boxMax.x - entry.boxMin.x, entry.boxMax.y - entry.boxMin.y, entry.boxMax.z - entry.boxMin.z };
 
     for (uint32_t axis = 0; axis < 3; axis++) {
         const C3Vector& row = rows[axis];

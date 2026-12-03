@@ -48,6 +48,11 @@ extern const CImVector WOWEDIT_COLOR_FACING; // red facing line
 extern const CImVector WOWEDIT_COLOR_PATH_POINT; // orange
 extern const CImVector WOWEDIT_COLOR_PATH_LINE; // red
 extern const CImVector WOWEDIT_COLOR_FLY_POINT; // red
+// Port: the Spawn Tool's selection (a translucent blue sphere around a creature, the ring at its base, the disc
+// under it).
+extern const CImVector WOWEDIT_COLOR_SELECTION_SPHERE;
+extern const CImVector WOWEDIT_COLOR_SELECTION_RING;
+extern const CImVector WOWEDIT_COLOR_GROUND_DISC;
 
 // Ground under a position: the first collision surface (WowEditPickGround: terrain, WMO and M2 collision) on a vertical ray from 2 yards
 // above it down to 100 yards below, and its normal from two more rays half a yard away. Returns false when nothing is
@@ -58,6 +63,11 @@ bool WowEditGetGround(const C3Vector& position, C3Vector* ground, C3Vector* norm
 void WowEditDrawSpawn(const C3Vector& position, float facing, float radius, const CImVector& color, uint32_t placement);
 // Orientation ring: flat ring of the given radius around position, with a facing line out to it.
 void WowEditDrawOrientation(const C3Vector& position, float facing, float radius, const CImVector& ringColor, const CImVector& lineColor, uint32_t placement);
+// Port: a flat circle of lines of the given radius around position, with a facing line out to it, drawn over
+// everything (no depth test): a selection's ring, readable from any angle.
+void WowEditDrawRingOnTop(const C3Vector& position, float facing, float radius, const CImVector& ringColor, const CImVector& lineColor);
+// Port: a thin translucent disc of the given radius at position, lying in the plane of normal (the ground's).
+void WowEditDrawGroundDisc(const C3Vector& position, const C3Vector& normal, float radius, const CImVector& color);
 // Path: a half sphere of the given radius at each point and a line between consecutive points.
 void WowEditDrawPath(const C3Vector* points, uint32_t count, float radius, const CImVector& pointColor, const CImVector& lineColor, uint32_t placement);
 // Flying path point: a directional diamond lying flat (wide side horizontal), pointing along direction.

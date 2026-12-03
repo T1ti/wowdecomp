@@ -111,6 +111,8 @@ BOOL CSpawnToolDlg::OnInitDialog() {
 
     this->CheckRadioButton(IDC_SPAWN_ACTION_NONE, IDC_SPAWN_ACTION_FACE, IDC_SPAWN_ACTION_NONE);
     this->CheckDlgButton(IDC_SPAWN_SHOW_SPAWN_MODELS, WowEditGetSpawnModels() ? BST_CHECKED : BST_UNCHECKED);
+    // Paths on by default: a selected creature shows where it walks.
+    this->CheckDlgButton(IDC_SPAWN_SHOW_PATHS, BST_CHECKED);
 
     for (UINT id : s_pendingControls) {
         this->GetDlgItem(id)->EnableWindow(FALSE);

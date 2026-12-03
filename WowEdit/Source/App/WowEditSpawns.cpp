@@ -22,6 +22,8 @@
 #include "WoW/Source/DB/Rec/MapRec.h"
 #include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/CMapChunk.h"
+#include "WoW/Source/WorldClient/World.h"
+#include "WoW/Source/WorldClient/WorldView.h"
 #include "WowEdit/Source/App/WowEditAdtFile.h"
 #include "WowEdit/Source/App/WowEditModels.h"
 #include "WowEdit/Source/App/WowEditPick.h"
@@ -53,6 +55,9 @@ struct SpawnPoint {
     uint32_t name; // offset in s_names
     WowEditModel model;
     float modelScale; // the display's
+    bool modelShown; // the model drawn this frame (made, loaded, and within its fade distance), else the marker
+    bool groundKnown; // the ground's normal under the point looked for (the disc at a near creature's feet)
+    C3Vector groundNormal;
 };
 
 static int32_t s_spawnMapId = -1;
@@ -69,7 +74,23 @@ static const CImVector SPAWN_COLOR_GAMEOBJECT(0x20, 0xC0, 0xFF, 0x90); // B G R 
 static const CImVector SPAWN_COLOR_SELECTED(0xFF, 0xFF, 0xFF, 0xC0);
 static const float SPAWN_PATH_LIFT = 0.5f;
 static const float SPAWN_MARKER_RADIUS = 0.6f;
-static const float SPAWN_SELECTED_MARKER_RADIUS = 0.9f;
+static const float SPAWN_SELECTED_MARKER_SCALE = 1.5f;
+// A far model's marker: this much of the model's size, from the plain marker's radius up to this.
+static const float SPAWN_MARKER_SIZE_RATIO = 0.25f;
+static const float SPAWN_MARKER_MAX_RADIUS = 5.0f;
+// The selected spawn's ring: around the model's feet up close, and this many yards wide per yard away beyond, so it
+// stays as easy to see far off.
+static const float SPAWN_RING_PER_DISTANCE = 0.035f;
+static const float SPAWN_FOOT_MIN_RADIUS = 0.4f;
+static const float SPAWN_FOOT_MAX_RADIUS = 4.0f;
+// The disc at the feet of creatures this near.
+static const float SPAWN_DISC_RANGE = 50.0f;
+// A dot between the feet, a fifth of a yard across.
+static const float SPAWN_DISC_RADIUS = 0.1f;
+// A selected creature's axes, from its base out to its ring (x along the facing is the ring's facing line), drawn
+// over everything: y green, z blue (B, G, R, A), as the selection's.
+static const CImVector SPAWN_AXIS_Y_COLOR(0x30, 0xFF, 0x30, 0xE0);
+static const CImVector SPAWN_AXIS_Z_COLOR(0xFF, 0x60, 0x30, 0xE0);
 // A model is let go this far past the draw range, so one at the edge is not made again and again.
 static const float SPAWN_MODEL_KEEP_RANGE = WOWEDIT_SPAWN_DRAW_RANGE + 50.0f;
 // Models made a frame at most: a city's thousand come in over a second or so, not in one long frame.
@@ -111,6 +132,7 @@ static int32_t FindPoint(WOWEDITSPAWNKIND kind, uint32_t guid) {
 
 static void ReleaseModel(SpawnPoint& point) {
     WowEditReleaseModel(point.model);
+    point.modelShown = false;
 
     if (point.modelState == SPAWNMODEL_MADE) {
         point.modelState = SPAWNMODEL_NONE;
@@ -126,6 +148,67 @@ static void ReleaseModels() {
 // The model is drawn in place of the marker once it has loaded.
 static bool HasModel(const SpawnPoint& point) {
     return point.model.model && (point.model.model->m_runtimeFlags & M2_FLAGS::M2_INITIALIZED);
+}
+
+// The loaded model's box: its stand animation's (the pose the spawns are shown in), which is close around it, rather
+// than the model's own, which covers every animation (a dwarf's reaches yards under its feet). The model's when it has
+// no stand.
+static const CAaBox& ModelBox(const SpawnPoint& point) {
+    const M2Data* data = point.model.model->m_shared->m_data;
+
+    for (uint32_t i = 0; i < data->sequences.count; i++) {
+        const M2Sequence& sequence = data->sequences[i];
+        const CAaBox& box = sequence.bounds.m_extent;
+
+        if (sequence.id == ANIM_STAND && box.t.x > box.b.x && box.t.y > box.b.y && box.t.z > box.b.z) {
+            return box;
+        }
+    }
+
+    return data->bounds.m_extent;
+}
+
+// The model's largest extent in yards, as placed; 0 before it has loaded.
+static float ModelSize(const SpawnPoint& point) {
+    if (!HasModel(point)) {
+        return 0.0f;
+    }
+
+    const CAaBox& box = ModelBox(point);
+    const float size = std::max(box.t.x - box.b.x, std::max(box.t.y - box.b.y, box.t.z - box.b.z));
+    return size * point.scale * point.modelScale;
+}
+
+// How far the model is drawn before its marker takes over: the distance the world fades a doodad of its size out at
+// (CMapDoodadDef's fade level, CWorldScene's fade distances, which the view's render distance scales).
+static float ModelFadeDistance(float size) {
+    uint32_t fadeLevel;
+
+    for (fadeLevel = 0; fadeLevel < 4; fadeLevel++) {
+        if (size <= CWorldView::s_fadeSize[fadeLevel]) {
+            break;
+        }
+    }
+
+    // The smallest level unscaled, as the game keeps it (CWorldScene::ScaleFadeDist): small models are their larger
+    // markers soon, so they are easy to see and pick from afar.
+    return fadeLevel == 0 ? CWorldScene::s_fadeDistDefault[0] : CWorldScene::s_fadeDist[fadeLevel];
+}
+
+// The marker grows with the model, so a far giant is not a speck.
+static float MarkerRadius(const SpawnPoint& point) {
+    return std::min(std::max(SPAWN_MARKER_RADIUS, ModelSize(point) * SPAWN_MARKER_SIZE_RATIO), SPAWN_MARKER_MAX_RADIUS);
+}
+
+// Half the model's width (x, y) as placed: the disc at its feet, the ring up close; the marker's radius without one.
+static float FootRadius(const SpawnPoint& point) {
+    if (!HasModel(point)) {
+        return SPAWN_MARKER_RADIUS;
+    }
+
+    const CAaBox& box = ModelBox(point);
+    const float width = std::max(box.t.x - box.b.x, box.t.y - box.b.y) * 0.5f * point.scale * point.modelScale;
+    return std::min(std::max(width, SPAWN_FOOT_MIN_RADIUS), SPAWN_FOOT_MAX_RADIUS);
 }
 
 // The model's placement: as CGGameObject_C::UpdateWorldObject builds a game object's, a unit's turned by its facing.
@@ -166,14 +249,15 @@ static void DescribeSpawn(uint32_t index, WowEditSelectEntry& entry) {
     SStrCopy(entry.name, &s_names[point.name], sizeof(entry.name));
 
     if (HasModel(point)) {
-        entry.boxMin = point.model.model->m_shared->m_data->bounds.m_extent.b;
-        entry.boxMax = point.model.model->m_shared->m_data->bounds.m_extent.t;
+        entry.boxMin = ModelBox(point).b;
+        entry.boxMax = ModelBox(point).t;
         entry.transform = ModelTransform(point);
         return;
     }
 
-    entry.boxMin = C3Vector(-SPAWN_MARKER_RADIUS, -SPAWN_MARKER_RADIUS, -SPAWN_MARKER_RADIUS);
-    entry.boxMax = C3Vector(SPAWN_MARKER_RADIUS, SPAWN_MARKER_RADIUS, SPAWN_MARKER_RADIUS);
+    const float radius = SPAWN_MARKER_RADIUS * SPAWN_SELECTED_MARKER_SCALE;
+    entry.boxMin = C3Vector(-radius, -radius, -radius);
+    entry.boxMax = C3Vector(radius, radius, radius);
     entry.transform.Identity();
     entry.transform.Translate(point.position);
     entry.transform.RotateAroundZ(point.facing);
@@ -206,7 +290,7 @@ static bool IsPickable(const SpawnPoint& point, uint32_t kinds, const C3Vector& 
     return offset.x * offset.x + offset.y * offset.y + offset.z * offset.z <= range * range;
 }
 
-// The shown spawns near the camera: the models by their triangles first, then the markers of the others.
+// The shown spawns near the camera: the drawn models by their triangles first, then the markers of the others.
 static bool PickSpawn(const C3Vector& start, const C3Vector& end, uint32_t kinds, float* distance, WowEditSelectEntry& entry) {
     if (s_viewMapId != s_spawnMapId || !s_points.Count()) {
         return false;
@@ -218,7 +302,7 @@ static bool PickSpawn(const C3Vector& start, const C3Vector& end, uint32_t kinds
     for (uint32_t i = 0; i < s_points.Count(); i++) {
         const SpawnPoint& point = s_points[i];
 
-        if (HasModel(point) && IsPickable(point, kinds, start)) {
+        if (point.modelShown && IsPickable(point, kinds, start)) {
             WowEditAddModelPick(point.model.model, reinterpret_cast<void*>(static_cast<uintptr_t>(i) + 1));
         }
     }
@@ -232,11 +316,11 @@ static bool PickSpawn(const C3Vector& start, const C3Vector& end, uint32_t kinds
     for (uint32_t i = 0; i < s_points.Count(); i++) {
         const SpawnPoint& point = s_points[i];
 
-        if (HasModel(point) || !IsPickable(point, kinds, start)) {
+        if (point.modelShown || !IsPickable(point, kinds, start)) {
             continue;
         }
 
-        const float t = IntersectSphere(start, ray, point.position, SPAWN_MARKER_RADIUS);
+        const float t = IntersectSphere(start, ray, point.position, MarkerRadius(point));
 
         if (t >= 0.0f && t < *distance) {
             *distance = t;
@@ -315,6 +399,7 @@ static void MarkSelection() {
 static void PlacePoint(SpawnPoint& point, float x, float y, float z, float facing) {
     point.position = C3Vector(x, y, z);
     point.facing = facing;
+    point.groundKnown = false;
 }
 
 void WowEditSetSpawnPoints(int32_t mapId, const WowEditSpawnPoint* points, uint32_t count) {
@@ -347,6 +432,7 @@ void WowEditSetSpawnPoints(int32_t mapId, const WowEditSpawnPoint* points, uint3
         point.modelState = SPAWNMODEL_NONE;
         point.model = WowEditModel();
         point.modelScale = 1.0f;
+        point.modelShown = false;
         point.name = s_names.Count();
         s_byKey[i] = i;
 
@@ -407,9 +493,10 @@ bool WowEditGetSpawnModels() {
 void WowEditReleaseSpawnModels() {
     ReleaseModels();
 
-    // Tried again: the files may be there now.
+    // Tried again: the files may be there now (and the ground under them).
     for (uint32_t i = 0; i < s_points.Count(); i++) {
         s_points[i].modelState = SPAWNMODEL_NONE;
+        s_points[i].groundKnown = false;
     }
 }
 
@@ -451,30 +538,49 @@ void WowEditUpdateSpawnModels(const C3Vector& camera, int32_t mapId) {
     const float keep = SPAWN_MODEL_KEEP_RANGE * SPAWN_MODEL_KEEP_RANGE;
     const bool onMap = mapId == s_spawnMapId;
     uint32_t budget = SPAWN_MODELS_PER_FRAME;
+    MarkSelection();
 
     for (uint32_t i = 0; i < s_points.Count(); i++) {
         SpawnPoint& point = s_points[i];
         const C3Vector offset = point.position - camera;
         const float distance = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
 
-        if (!s_showModels || !onMap || !(point.flags & WOWEDITSPAWN_SHOWN) || point.displayId <= 0 || distance > keep) {
+        // With the models off, the selected spawns still show theirs.
+        if (!(s_showModels || point.selected) || !onMap || !(point.flags & WOWEDITSPAWN_SHOWN) || point.displayId <= 0 || distance > keep) {
             ReleaseModel(point);
             continue;
         }
+
+        point.modelShown = false;
 
         if (distance > range) {
             continue;
         }
 
-        if (point.modelState == SPAWNMODEL_NONE && budget) {
-            budget--;
+        // The selection's first, not waiting for the budget.
+        if (point.modelState == SPAWNMODEL_NONE && (budget || point.selected)) {
+            budget -= budget ? 1 : 0;
             MakeModel(point);
         }
 
-        if (point.model.model) {
-            point.model.model->SetWorldTransform(ModelTransform(point));
-            WowEditShowModel(point.model);
+        if (!point.model.model) {
+            continue;
         }
+
+        // Past its fade distance a model is its marker, but a selected one; one still loading is shown, so it loads
+        // and its size is known.
+        if (HasModel(point)) {
+            const float fade = ModelFadeDistance(ModelSize(point));
+
+            if (!point.selected && distance > fade * fade) {
+                continue;
+            }
+
+            point.modelShown = true;
+        }
+
+        point.model.model->SetWorldTransform(ModelTransform(point));
+        WowEditShowModel(point.model);
     }
 }
 
@@ -482,11 +588,22 @@ void WowEditUpdateSpawnModels(const C3Vector& camera, int32_t mapId) {
 static C3Vector LabelPosition(const SpawnPoint& point) {
     float height = 2.5f;
 
-    if (HasModel(point)) {
-        height = point.model.model->m_shared->m_data->bounds.m_extent.t.z * point.scale * point.modelScale + 0.75f;
+    if (point.modelShown) {
+        height = ModelBox(point).t.z * point.scale * point.modelScale + 0.75f;
     }
 
     return C3Vector(point.position.x, point.position.y, point.position.z + height);
+}
+
+// The ground under a near creature, looked for once (three ground picks) and kept until it moves.
+static const C3Vector& GroundNormal(SpawnPoint& point) {
+    if (!point.groundKnown) {
+        C3Vector ground;
+        WowEditGetGround(point.position, &ground, &point.groundNormal);
+        point.groundKnown = true;
+    }
+
+    return point.groundNormal;
 }
 
 void WowEditDrawSpawnPoints(const C3Vector& camera, int32_t mapId) {
@@ -496,9 +613,10 @@ void WowEditDrawSpawnPoints(const C3Vector& camera, int32_t mapId) {
 
     MarkSelection();
     const float range = WOWEDIT_SPAWN_DRAW_RANGE * WOWEDIT_SPAWN_DRAW_RANGE;
+    const float discRange = SPAWN_DISC_RANGE * SPAWN_DISC_RANGE;
 
     for (uint32_t i = 0; i < s_points.Count(); i++) {
-        const SpawnPoint& point = s_points[i];
+        SpawnPoint& point = s_points[i];
 
         if (!(point.flags & WOWEDITSPAWN_SHOWN)) {
             continue;
@@ -507,27 +625,39 @@ void WowEditDrawSpawnPoints(const C3Vector& camera, int32_t mapId) {
         const float dx = point.position.x - camera.x;
         const float dy = point.position.y - camera.y;
         const float dz = point.position.z - camera.z;
+        const float distance = dx * dx + dy * dy + dz * dz;
 
-        if (dx * dx + dy * dy + dz * dz > range) {
+        if (distance > range) {
             continue;
         }
 
-        const bool model = HasModel(point);
+        const bool model = point.modelShown;
 
         // At the spawn's own height: the server's position is on the ground already, and probing the ground for
-        // hundreds of markers each frame costs more than it shows.
+        // hundreds of markers each frame costs more than it shows. The near creatures' discs probe it once each.
+        if (point.kind == WOWEDITSPAWN_CREATURE && model && !point.selected && distance <= discRange) {
+            WowEditDrawGroundDisc(point.position, GroundNormal(point), SPAWN_DISC_RADIUS, WOWEDIT_COLOR_GROUND_DISC);
+        }
+
         if (point.selected) {
             if (!model) {
-                WowEditDrawSpawn(point.position, point.facing, SPAWN_SELECTED_MARKER_RADIUS, SPAWN_COLOR_SELECTED,
-                    WOWEDIT_PLACE_AS_GIVEN);
+                WowEditDrawSpawn(point.position, point.facing, MarkerRadius(point) * SPAWN_SELECTED_MARKER_SCALE,
+                    SPAWN_COLOR_SELECTED, WOWEDIT_PLACE_AS_GIVEN);
             }
 
-            WowEditDrawOrientation(point.position, point.facing, 2.0f, WOWEDIT_COLOR_ORIENTATION, WOWEDIT_COLOR_FACING,
-                WOWEDIT_PLACE_AS_GIVEN);
+            const float ring = std::max(FootRadius(point), sqrtf(distance) * SPAWN_RING_PER_DISTANCE);
+            WowEditDrawRingOnTop(point.position, point.facing, ring, WOWEDIT_COLOR_SELECTION_RING, WOWEDIT_COLOR_FACING);
+
+            if (point.kind == WOWEDITSPAWN_CREATURE) {
+                const C3Vector& base = point.position;
+                const C3Vector side(base.x - sinf(point.facing) * ring, base.y + cosf(point.facing) * ring, base.z);
+                GxuDebugDrawLine(base, side, SPAWN_AXIS_Y_COLOR, GXUDEBUGSTYLE_SOLID_NODEPTH);
+                GxuDebugDrawLine(base, C3Vector(base.x, base.y, base.z + ring), SPAWN_AXIS_Z_COLOR, GXUDEBUGSTYLE_SOLID_NODEPTH);
+            }
             GxuDebugDrawText3D(&s_names[point.name], LabelPosition(point), SPAWN_COLOR_SELECTED);
         } else if (!model) {
             const CImVector& color = point.kind == WOWEDITSPAWN_GAMEOBJECT ? SPAWN_COLOR_GAMEOBJECT : WOWEDIT_COLOR_SPAWN;
-            WowEditDrawSpawn(point.position, point.facing, SPAWN_MARKER_RADIUS, color, WOWEDIT_PLACE_AS_GIVEN);
+            WowEditDrawSpawn(point.position, point.facing, MarkerRadius(point), color, WOWEDIT_PLACE_AS_GIVEN);
         }
     }
 

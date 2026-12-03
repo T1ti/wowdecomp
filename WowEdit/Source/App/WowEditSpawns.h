@@ -8,8 +8,12 @@
 // tool shows models (WowEditSetSpawnModels, on by default), else as Blizzard's editor draws a spawn (WowEditDraw.h): a
 // directional sphere pointing along the spawn's facing, cyan for a creature and gold for a game object. A spawn
 // without a model to show (no display, a WMO display, a missing file), or whose model is still loading, keeps its
-// marker. A selected spawn has its orientation ring and its name over it, and its marker larger, in white. A selected
-// creature's waypoint path is drawn too, when the tool shows paths (WowEditAddSpawnPath).
+// marker. A model past the distance the world fades a doodad of its size out at (CWorldView::s_fadeSize,
+// CWorldScene::s_fadeDist) is its marker too, sized after the model. A near creature shown as its model has a small
+// translucent blue disc at its feet, in the ground's slope. A selected spawn has a ring at its feet, wider the farther
+// it is and drawn over everything, and its name over it, and its marker larger, in white; a selected creature's
+// selection is a translucent blue sphere around it (WowEditSelection.cpp). A selected creature's waypoint path is
+// drawn too, when the tool shows paths (WowEditAddSpawnPath).
 //
 // Models (WowEditModels.h): a creature's display is posed and scaled as a unit's (the display's scale times the
 // server's object scale) and turned by its facing; a game object's by its rotation quaternion, as CGGameObject_C

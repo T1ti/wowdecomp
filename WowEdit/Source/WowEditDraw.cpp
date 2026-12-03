@@ -19,6 +19,9 @@ const CImVector WOWEDIT_COLOR_FACING(0x20, 0x20, 0xFF, 0xFF);
 const CImVector WOWEDIT_COLOR_PATH_POINT(0x00, 0xA0, 0xFF, 0xFF);
 const CImVector WOWEDIT_COLOR_PATH_LINE(0x20, 0x20, 0xFF, 0xFF);
 const CImVector WOWEDIT_COLOR_FLY_POINT(0x20, 0x20, 0xFF, 0xFF);
+const CImVector WOWEDIT_COLOR_SELECTION_SPHERE(0xFF, 0x40, 0x20, 0x60);
+const CImVector WOWEDIT_COLOR_SELECTION_RING(0xFF, 0x40, 0x20, 0xE0);
+const CImVector WOWEDIT_COLOR_GROUND_DISC(0xFF, 0x40, 0x20, 0x50);
 
 // ---- Vector helpers
 
@@ -162,6 +165,44 @@ void WowEditDrawOrientation(const C3Vector& position, float facing, float radius
 
     C3Vector tip(frame.position.x + frame.facing.x * radius, frame.position.y + frame.facing.y * radius, frame.position.z + frame.facing.z * radius);
     GxuDebugDrawLine(frame.position, tip, lineColor);
+}
+
+static const uint32_t RING_SEGMENTS = 48;
+
+void WowEditDrawRingOnTop(const C3Vector& position, float facing, float radius, const CImVector& ringColor, const CImVector& lineColor) {
+    C3Vector previous(position.x + radius, position.y, position.z);
+
+    for (uint32_t k = 1; k <= RING_SEGMENTS; k++) {
+        const float angle = static_cast<float>(k) / static_cast<float>(RING_SEGMENTS) * 2.0f * PI;
+        const C3Vector next(position.x + cosf(angle) * radius, position.y + sinf(angle) * radius, position.z);
+        GxuDebugDrawLine(previous, next, ringColor, GXUDEBUGSTYLE_SOLID_NODEPTH);
+        previous = next;
+    }
+
+    const C3Vector tip(position.x + cosf(facing) * radius, position.y + sinf(facing) * radius, position.z);
+    GxuDebugDrawLine(position, tip, lineColor, GXUDEBUGSTYLE_SOLID_NODEPTH);
+}
+
+// A sphere flattened along the normal, lifted a little off the ground so the slope under it does not cut through.
+static const float GROUND_DISC_THICKNESS = 0.02f;
+static const float GROUND_DISC_LIFT = 0.04f;
+
+void WowEditDrawGroundDisc(const C3Vector& position, const C3Vector& normal, float radius, const CImVector& color) {
+    C3Vector up = normal;
+
+    if (!Normalize(up)) {
+        up = C3Vector(0.0f, 0.0f, 1.0f);
+    }
+
+    C3Vector side = Cross(up, C3Vector(1.0f, 0.0f, 0.0f));
+
+    if (!Normalize(side)) {
+        side = C3Vector(0.0f, 1.0f, 0.0f);
+    }
+
+    const C3Vector forward = Cross(side, up);
+    const C3Vector center(position.x + up.x * GROUND_DISC_LIFT, position.y + up.y * GROUND_DISC_LIFT, position.z + up.z * GROUND_DISC_LIFT);
+    GxuDebugDrawShape(GXUDEBUGSHAPE_SPHERE, AxesTransform(center, forward, side, up, C3Vector(radius, radius, GROUND_DISC_THICKNESS)), color, GXUDEBUGSTYLE_SOLID);
 }
 
 void WowEditDrawPath(const C3Vector* points, uint32_t count, float radius, const CImVector& pointColor, const CImVector& lineColor, uint32_t placement) {
