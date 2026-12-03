@@ -8,6 +8,7 @@
 #include "Engine/Source/Model2/M2Data.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Model2/M2Shared.h"
+#include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Tempest/CImVector.h"
@@ -15,6 +16,7 @@
 #include "WoW/Source/WorldClient/MapDoodadDef.h"
 #include "WoW/Source/WorldClient/CMapObj.h"
 #include "WoW/Source/WorldClient/MapObjDef.h"
+#include "WowEdit/Source/App/WowEditCamera.h"
 #include "WowEdit/Source/App/WowEditLocationInfo.h"
 #include "WowEdit/Source/App/WowEditPick.h"
 
@@ -238,11 +240,24 @@ bool WowEditTakeGroundClick(float* point) {
 
 static const float DRAG_TURN_STEP = 0.2617994f; // 15 degrees
 static const float DRAG_TURN_FINE_STEP = 0.017453292f; // 1 degree
+// How long after its last notch a turn with the wheel alone ends, in milliseconds.
+static const uint32_t WHEEL_TURN_END_MS = 750;
 
 static bool s_dragOn;
 static WowEditDrag s_drag;
 static float s_dragX;
 static float s_dragY;
+static uint32_t s_lastWheelMs;
+
+// The wheel over the world with the middle button up, not taken yet: it turns the selection under the cursor, or sets
+// the camera's speed.
+struct PendingWheel {
+    float x;
+    float y;
+    float distance;
+    bool fine;
+};
+static TSGrowableArray<PendingWheel> s_pendingWheels;
 
 void WowEditSetDragOn(bool on) {
     s_dragOn = on;
@@ -257,18 +272,30 @@ bool WowEditGetDragOn() {
 }
 
 void WowEditBeginDrag(float x, float y) {
-    if (!s_dragOn || (s_drag.active && !s_drag.released && !s_drag.cancelled)) {
+    if (!s_dragOn) {
+        return;
+    }
+
+    // A turn with the wheel alone goes on as a drag.
+    if (WowEditIsDragging()) {
+        if (!s_drag.held) {
+            s_drag.held = true;
+            s_dragX = x;
+            s_dragY = y;
+        }
+
         return;
     }
 
     s_drag = WowEditDrag();
     s_drag.active = true;
+    s_drag.held = true;
     s_dragX = x;
     s_dragY = y;
 }
 
 void WowEditDragCursor(float x, float y) {
-    if (WowEditIsDragging() && (x != s_dragX || y != s_dragY)) {
+    if (WowEditIsDragging() && s_drag.held && (x != s_dragX || y != s_dragY)) {
         s_dragX = x;
         s_dragY = y;
         s_drag.moved = true;
@@ -279,18 +306,37 @@ void WowEditDragWheel(float distance, bool fine) {
     if (WowEditIsDragging() && distance != 0.0f) {
         const float step = fine ? DRAG_TURN_FINE_STEP : DRAG_TURN_STEP;
         s_drag.turn += distance > 0.0f ? step : -step;
+        s_lastWheelMs = OsGetAsyncTimeMs();
     }
 }
 
-void WowEditReleaseDrag() {
+void WowEditQueueDragWheel(float x, float y, float distance, bool fine) {
     if (WowEditIsDragging()) {
+        WowEditDragWheel(distance, fine);
+        return;
+    }
+
+    PendingWheel* wheel = s_pendingWheels.New();
+    wheel->x = x;
+    wheel->y = y;
+    wheel->distance = distance;
+    wheel->fine = fine;
+}
+
+void WowEditReleaseDrag() {
+    if (WowEditIsDragging() && s_drag.held) {
         s_drag.released = true;
     }
 }
 
+// A turn with the wheel alone is kept: the focus goes to a control bar right after it.
 void WowEditCancelDrag() {
     if (WowEditIsDragging()) {
-        s_drag.cancelled = true;
+        if (s_drag.held) {
+            s_drag.cancelled = true;
+        } else {
+            s_drag.released = true;
+        }
     }
 }
 
@@ -306,15 +352,53 @@ void WowEditTakeDrag() {
     s_drag = WowEditDrag();
 }
 
-// The ground under the cursor, with the pick ray of this frame's projection.
-static void UpdateDrag(const C3Vector& cameraPosition) {
+static bool IsSelected(const WowEditSelectEntry& entry);
+static bool Pick(const C3Vector& start, const C3Vector& end, int32_t mapId, uint32_t kinds, WowEditSelectEntry& entry);
+
+// A wheel notch over a selected object (the first notch of a turn, later ones go to the drag): the turn begins. Over
+// anything else, the camera's speed.
+static void ApplyWheel(const PendingWheel& wheel, const C3Vector& cameraPosition, int32_t mapId) {
+    if (WowEditIsDragging()) {
+        WowEditDragWheel(wheel.distance, wheel.fine);
+        return;
+    }
+
+    C3Vector start;
+    C3Vector end;
+    WowEditSelectEntry entry;
+
+    if (s_dragOn && WowEditPickRay(wheel.x, wheel.y, cameraPosition, start, end) && Pick(start, end, mapId, WowEditGetSelectKinds(), entry) && IsSelected(entry)) {
+        s_drag = WowEditDrag();
+        s_drag.active = true;
+        s_dragX = wheel.x;
+        s_dragY = wheel.y;
+        WowEditDragWheel(wheel.distance, wheel.fine);
+        return;
+    }
+
+    WowEditCameraWheel(wheel.distance);
+}
+
+// The wheel's turns, the end of a turn with the wheel alone once it stops, and the ground under the cursor while the
+// button is held, with the pick ray of this frame's projection.
+static void UpdateDrag(const C3Vector& cameraPosition, int32_t mapId) {
+    for (uint32_t i = 0; i < s_pendingWheels.Count(); i++) {
+        ApplyWheel(s_pendingWheels.m_data[i], cameraPosition, mapId);
+    }
+
+    s_pendingWheels.SetCount(0);
+
+    if (WowEditIsDragging() && !s_drag.held && OsGetAsyncTimeMs() - s_lastWheelMs > WHEEL_TURN_END_MS) {
+        s_drag.released = true;
+    }
+
     if (!WowEditIsDragging() || !s_drag.moved) {
         return;
     }
 
     C3Vector start;
     C3Vector end;
-    s_drag.hasGround = WowEditPickRay(s_dragX, s_dragY, cameraPosition, start, end) && WowEditPickGround(start, end, s_drag.ground);
+    s_drag.hasGround = WowEditPickRay(s_dragX, s_dragY, cameraPosition, start, end) && WowEditPickCursorGround(start, end, s_drag.ground);
 }
 
 // ---- Clicks
@@ -392,6 +476,16 @@ static bool SameObject(const WowEditSelectEntry& a, const WowEditSelectEntry& b)
     return a.kind == b.kind && a.mapId == b.mapId && a.id == b.id && a.parentKey == b.parentKey;
 }
 
+static bool IsSelected(const WowEditSelectEntry& entry) {
+    for (uint32_t i = 0; i < s_selection.Count(); i++) {
+        if (SameObject(s_selection.m_data[i], entry)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 // Each provider of a selectable kind is asked for a hit nearer than the nearest so far, starting from the terrain's:
 // the nearest wins, and nothing behind the terrain does.
 static bool Pick(const C3Vector& start, const C3Vector& end, int32_t mapId, uint32_t kinds, WowEditSelectEntry& entry) {
@@ -440,7 +534,7 @@ static void ApplySelect(const PendingSelect& pick, const C3Vector& cameraPositio
 
         C3Vector ground;
 
-        if (WowEditPickGround(start, end, ground)) {
+        if (WowEditPickCursorGround(start, end, ground)) {
             *s_groundClicks.New() = ground;
         }
 
@@ -490,7 +584,7 @@ void WowEditApplySelect(const C3Vector& cameraPosition, int32_t mapId) {
     }
 
     s_pendingSelects.SetCount(0);
-    UpdateDrag(cameraPosition);
+    UpdateDrag(cameraPosition, mapId);
 }
 
 // ---- Drawing

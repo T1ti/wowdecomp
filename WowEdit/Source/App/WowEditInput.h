@@ -6,7 +6,8 @@
 // The engine's input events (keys, mouse, focus) for the world view, routed to what uses them:
 //   - the camera controls (WowEditCamera.h): the movement keys, right mouse button held to look around, the wheel;
 //   - the middle button: held, drags the selection for a tool that has the drag on (the Spawn Tool), the wheel turning
-//     it meanwhile (WowEditSelection.h, WowEditDrag);
+//     it meanwhile (WowEditSelection.h, WowEditDrag); for such a tool the wheel alone over a selected object turns
+//     the selection too, and sets the camera's speed over anything else;
 //   - the left button: a click selects what the editor's modes make selectable (WowEditSelection.h; Shift adds or
 //     removes), and goes on to the tool that is up (the Area List tool paints or, with Ctrl, samples) — the cursor
 //     mode works alongside the other tools. With the terrain brush on, the button held is a stroke

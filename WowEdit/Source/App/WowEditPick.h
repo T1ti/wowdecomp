@@ -37,9 +37,15 @@ float WowEditPickTerrain(const C3Vector& start, const C3Vector& end, const CMapC
 
 // The ground along the ray, for what stands on it (a spawn moved or dropped, a marker): the terrain and the game's
 // collision, the WMOs' collision faces and the M2s' collision meshes, as the game puts units on them, not the render
-// faces. Only the WMO faces that face up count, from either side: a click on a bridge's underside lands on its top.
-// False on a miss; *distance, if given, the fraction of the ray.
+// faces. Only where a creature can stand counts, up to the client's walkable slope (50 degrees): the WMO faces that
+// face up, from either side, and the terrain and M2 collision whose slope (from two rays beside it) faces the ray's
+// start; steeper surfaces let the ray go on. False on a miss; *distance, if given, the fraction of the ray.
 bool WowEditPickGround(const C3Vector& start, const C3Vector& end, C3Vector& point, float* distance = nullptr);
+
+// The ground under the cursor: WowEditPickGround up to just past the first surface the view sees along the ray (the
+// terrain, the WMOs as drawn, the M2s' collision), never behind a wall. False when there is no ground there: then
+// nothing moves.
+bool WowEditPickCursorGround(const C3Vector& start, const C3Vector& end, C3Vector& point, float* distance = nullptr);
 
 // The nearest map object along the ray, nearer than *distance (which it lowers): the WMOs (their render faces) and the
 // M2 doodads, those placed in the ADTs and in the WMOs' doodad sets (their render batches), as the game's mouse hit

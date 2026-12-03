@@ -46,12 +46,14 @@
 // Moves, their undoing and redoing, and Edit Selection's saves go to the change log (ChangeLog.h).
 //
 // Dragging, whatever the click action: the middle button held over the world drags the selection along the ground
-// under the cursor (the terrain, a WMO's floor, a model's collision: WowEditPickGround), the first selected spawn under
-// the cursor and the others keeping their places around it, each on the ground near its height; the wheel turned
-// meanwhile turns them, 15 degrees a notch (1 with Shift), about the first one. The spawns move in the world as they
-// are dragged, and their rows are written once the button is let go (the position, and when turned the facing,
-// "orientation", and a game object's rotation, "rotation0" to "rotation3", turned with it when it is a unit
-// quaternion), as one undo step. Losing the focus meanwhile puts them back.
+// under the cursor (WowEditPickCursorGround: the terrain, a WMO's floor, a model's collision, where a creature can stand,
+// never behind the wall the cursor is on; where there is none they stay), the first selected spawn under the cursor and
+// the others keeping their places around it, each on the ground near its height; the wheel turned meanwhile turns them,
+// 15 degrees a notch (1 with Shift), about the first one. The wheel alone over a selected spawn turns them in place
+// too, until it stops for a moment. The spawns move in the world as they are dragged, and their rows are written once
+// the button is let go or the wheel stops (the position, and when turned the facing, "orientation", and a game
+// object's rotation, "rotation0" to "rotation3", turned with it when it is a unit quaternion), as one undo step.
+// Losing the focus while the button is held puts them back.
 //
 // History: the selected spawns' change log (HistoryDlg.h). Validate (ValidationDlg.h) checks the selected spawns, or
 // with none the checked ones:

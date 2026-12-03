@@ -124,12 +124,19 @@ static int32_t OnMouseMove(const void* data, void* param) {
     return WowEditCameraLookTo(mouse->x, mouse->y) || WowEditIsDragging() ? 0 : 1;
 }
 
-// While dragging, the wheel turns what is dragged; otherwise it sets the camera's speed.
+// While dragging, the wheel turns what is dragged; over a selected object it turns it too (the world update tells);
+// otherwise it sets the camera's speed.
 static int32_t OnMouseWheel(const void* data, void* param) {
     const EVENT_DATA_MOUSE* mouse = static_cast<const EVENT_DATA_MOUSE*>(data);
+    const bool fine = (mouse->metaKeyState & META_KEY_SHIFT) != 0;
 
     if (WowEditIsDragging()) {
-        WowEditDragWheel(static_cast<float>(mouse->wheelDistance), (mouse->metaKeyState & META_KEY_SHIFT) != 0);
+        WowEditDragWheel(static_cast<float>(mouse->wheelDistance), fine);
+        return 0;
+    }
+
+    if (WowEditGetDragOn() && s_hasFocus && !WowEditCameraIsLooking() && WowEditWorldGetMapId() >= 0) {
+        WowEditQueueDragWheel(mouse->x, mouse->y, static_cast<float>(mouse->wheelDistance), fine);
         return 0;
     }
 

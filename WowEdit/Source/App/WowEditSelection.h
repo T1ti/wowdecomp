@@ -16,7 +16,7 @@
 // A click replaces the selection with what it hits, or clears it on terrain or nothing; a Shift+click adds what it hits
 // to the selection, or takes it out if it is in. A tool that acts where the ground is clicked (the Spawn Tool's Move)
 // turns ground clicks on: then a plain click picks the tool's kinds only, and one that hits none of them keeps the
-// selection and leaves the ground it hits (WowEditPickGround: the terrain, a WMO's or a doodad's collision) for the tool to take
+// selection and leaves the ground it hits (WowEditPickCursorGround: walkable collision, never behind what the view sees) for the tool to take
 // (WowEditTakeGroundClick); a click on the sky does nothing. Each selected object is drawn with its bounding box (the WMO's MOHD
 // box or the M2's bounds, in its placement) and its three local axes from its base (the bottom face's center), x red,
 // y green, z blue (up), each 5 yards longer than the box along it; box and axes are depth tested.
@@ -87,14 +87,16 @@ void WowEditSetGroundClicks(bool on);
 // The oldest ground click not taken yet, as x y z; false when there is none.
 bool WowEditTakeGroundClick(float* point);
 
-// The drag: the middle button held over the world, the wheel turned meanwhile (WowEditInput.h). A tool that moves its
-// selection by dragging turns it on (the Spawn Tool). While the button is held, the world update finds the ground under
-// the cursor once it has moved (WowEditPickGround: the terrain, the WMOs' floors, the models' collision); the tool
-// reads it each frame and takes the drag once it is let go or cancelled.
+// The drag: the middle button held over the world, the wheel turned meanwhile (WowEditInput.h); or the wheel alone over a
+// selected object, which turns the selection in place until the wheel stops for a moment (a middle press then goes on
+// as a held drag). A tool that moves its selection by dragging turns it on (the Spawn Tool). While the button is held,
+// the world update finds the ground under the cursor once it has moved (WowEditPickCursorGround: walkable collision,
+// never behind what the view sees); the tool reads it each frame and takes the drag once it is let go or cancelled.
 struct WowEditDrag {
-    bool active; // held, or let go and not taken yet
+    bool active; // held or turning, or let go and not taken yet
+    bool held; // the middle button is down (not a turn with the wheel alone)
     bool released; // let go: the tool keeps what it did
-    bool cancelled; // the focus lost: the tool puts back what it did
+    bool cancelled; // the focus lost while held: the tool puts back what it did
     bool moved; // the cursor moved since the button went down
     bool hasGround; // the ground under the cursor (not the sky)
     C3Vector ground;
@@ -107,9 +109,12 @@ void WowEditBeginDrag(float x, float y);
 void WowEditDragCursor(float x, float y);
 // A wheel notch: 15 degrees, or 1 degree fine (Shift).
 void WowEditDragWheel(float distance, bool fine);
+// A wheel notch with the middle button up: the drag's turn, or, in the world update, a turn of the selection under the
+// cursor, or the camera's speed (WowEditCameraWheel) over anything else.
+void WowEditQueueDragWheel(float x, float y, float distance, bool fine);
 void WowEditReleaseDrag();
 void WowEditCancelDrag();
-// The button is held.
+// The button is held, or the wheel alone is turning the selection.
 bool WowEditIsDragging();
 const WowEditDrag& WowEditGetDrag();
 // The tool has acted on the drag's end.

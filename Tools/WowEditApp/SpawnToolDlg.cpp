@@ -1357,7 +1357,7 @@ void CSpawnToolDlg::BeginDrag() {
     std::copy(this->m_dragMoves.front().from, this->m_dragMoves.front().from + 3, this->m_dragAnchor);
     std::copy(this->m_dragAnchor, this->m_dragAnchor + 3, this->m_dragShownAnchor);
     this->m_dragShownTurn = 0.0f;
-    this->ShowStatus(_T("Dragging: let go of the middle button to place, turn the wheel to turn (Shift: finer)."));
+    this->ShowStatus(WowEditGetDrag().held ? _T("Dragging: let go of the middle button to place, turn the wheel to turn (Shift: finer).") : _T("Turning: the wheel turns (Shift: finer), kept once it stops; hold the middle button to drag."));
 }
 
 // The first spawn on the ground under the cursor (where it last was over the sky), the others around it turned by the
