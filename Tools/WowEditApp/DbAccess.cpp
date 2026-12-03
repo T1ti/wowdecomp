@@ -150,6 +150,28 @@ void SetWindowTextUtf8(HWND window, const std::string& text) {
     SetWindowTextW(window, Utf8ToWide(text).c_str());
 }
 
+void WowEditCopyText(CWnd* owner, const std::string& text) {
+    const std::wstring wide = Utf8ToWide(text);
+
+    if (wide.empty() || !owner->OpenClipboard()) {
+        return;
+    }
+
+    EmptyClipboard();
+    const size_t bytes = (wide.size() + 1) * sizeof(wchar_t);
+
+    if (HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE, bytes)) {
+        memcpy(GlobalLock(memory), wide.c_str(), bytes);
+        GlobalUnlock(memory);
+
+        if (!SetClipboardData(CF_UNICODETEXT, memory)) {
+            GlobalFree(memory);
+        }
+    }
+
+    CloseClipboard();
+}
+
 void Utf8ToAnsiBuffer(const char* text, char* buffer, int size) {
     if (size <= 0) {
         return;

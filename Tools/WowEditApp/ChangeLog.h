@@ -88,6 +88,17 @@ class CWowEditChange {
 
 // ---- Reading the log
 
+// A whole row's values as an add or delete logs them (JSON): its columns in order, each NULL or its text.
+struct RowValue {
+    std::string column;
+    bool null;
+    std::string value;
+};
+typedef std::vector<RowValue> RowValues;
+
+// The values of an add's new value or a delete's old one; false for text the log did not write so.
+bool WowEditParseRowValues(const std::string& json, RowValues& values);
+
 struct HistoryEntry {
     std::string time;
     std::string user;

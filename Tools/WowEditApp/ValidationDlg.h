@@ -12,7 +12,8 @@
 //
 // The Validation window is modeless, beside the tool that asked (owned by it, closed with it): one per tool, filled
 // again at each Validate. Double-clicking a problem gives it back to the tool, which shows its row (a list selects it,
-// an editor its field, the Spawn Tool its spawn).
+// an editor its field, the Spawn Tool its spawn). A column header sorts by it (again: the other way); Ctrl+A selects
+// every problem, Ctrl+C copies the selected ones (tab-separated).
 
 #include "StdAfx.h"
 #include <cstdint>
@@ -60,16 +61,21 @@ class CValidationDlg : public CDialog {
     void PostNcDestroy() override;
     afx_msg void OnSize(UINT type, int cx, int cy);
     afx_msg void OnActivateIssue(NMHDR* header, LRESULT* result);
+    afx_msg void OnListKeyDown(NMHDR* header, LRESULT* result);
+    afx_msg void OnListColumnClick(NMHDR* header, LRESULT* result);
     DECLARE_MESSAGE_MAP()
 
     private:
     CValidationDlg();
     void Fill(const CString& what, std::vector<ValidationIssue>&& issues, size_t checked, Activate activate,
         const CString& note);
+    void Sort();
 
     HWND m_owner = nullptr;
     CListCtrl m_list;
-    std::vector<ValidationIssue> m_issues;
+    std::vector<ValidationIssue> m_issues; // each list line's item data is its index here
+    int m_sortColumn = -1; // -1: as found (by row, then column)
+    bool m_sortAscending = true;
     Activate m_activate;
 };
 

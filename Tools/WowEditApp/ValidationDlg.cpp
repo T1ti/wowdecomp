@@ -42,6 +42,55 @@ bool WowEditValidateRows(MySqlConnection& connection, int32_t database, const Db
 
     const std::string key = table.Qualify(table.GetKeyColumn());
     static const size_t BATCH = 1000;
+    static const char* const KEYS_TABLE = "`wowedit_validate_keys`";
+
+    // The rows' keys: in a temporary table when many (a query per column, not one per column and thousand rows: a
+    // whole Spell list, 50,000 rows, in seconds); else, or when the server will not make one, in batches.
+    std::vector<std::string> filters;
+
+    const bool temporary = keys.size() > BATCH
+        && connection.Execute(std::string("CREATE TEMPORARY TABLE IF NOT EXISTS ") + KEYS_TABLE
+            + " (`k` BIGINT NOT NULL PRIMARY KEY) ENGINE=MEMORY");
+
+    if (temporary) {
+        bool filled = connection.Execute(std::string("DELETE FROM ") + KEYS_TABLE);
+
+        for (size_t start = 0; filled && start < keys.size(); start += BATCH) {
+            std::string sql = std::string("INSERT IGNORE INTO ") + KEYS_TABLE + " VALUES ";
+
+            for (size_t i = start; i < keys.size() && i < start + BATCH; i++) {
+                sql += (i != start ? ",(" : "(") + ToText(keys[i]) + ")";
+            }
+
+            filled = connection.Execute(sql);
+        }
+
+        if (filled) {
+            filters.push_back(std::string("IN (SELECT `k` FROM ") + KEYS_TABLE + ")");
+        }
+    }
+
+    if (filters.empty()) {
+        for (size_t start = 0; start < keys.size(); start += BATCH) {
+            std::string filter = "IN (";
+
+            for (size_t i = start; i < keys.size() && i < start + BATCH; i++) {
+                filter += (i != start ? "," : "") + ToText(keys[i]);
+            }
+
+            filters.push_back(filter + ")");
+        }
+    }
+
+    struct DropKeys {
+        MySqlConnection& connection;
+        bool made;
+        ~DropKeys() {
+            if (made) {
+                this->connection.Execute(std::string("DROP TEMPORARY TABLE IF EXISTS ") + KEYS_TABLE);
+            }
+        }
+    } dropKeys = { connection, temporary };
 
     for (size_t column = 0; column < table.GetNumColumns(); column++) {
         const std::string& name = table.GetColumn(column).name;
@@ -94,15 +143,9 @@ bool WowEditValidateRows(MySqlConnection& connection, int32_t database, const Db
             condition += values->count ? ")" : "0)";
         }
 
-        for (size_t start = 0; start < keys.size(); start += BATCH) {
-            std::string sql = "SELECT " + key + ", " + value + " FROM " + table.GetIdentifier() + " WHERE " + key
-                + " IN (";
-
-            for (size_t i = start; i < keys.size() && i < start + BATCH; i++) {
-                sql += (i != start ? "," : "") + ToText(keys[i]);
-            }
-
-            sql += ") AND " + condition;
+        for (const std::string& filter : filters) {
+            const std::string sql = "SELECT " + key + ", " + value + " FROM " + table.GetIdentifier() + " WHERE " + key
+                + " " + filter + " AND " + condition;
             MySqlResult result;
 
             if (!connection.Query(sql, result)) {
@@ -205,6 +248,8 @@ BEGIN_MESSAGE_MAP(CValidationDlg, CDialog)
     ON_WM_SIZE()
     ON_NOTIFY(NM_DBLCLK, IDC_VALIDATION_LIST, &CValidationDlg::OnActivateIssue)
     ON_NOTIFY(NM_RETURN, IDC_VALIDATION_LIST, &CValidationDlg::OnActivateIssue)
+    ON_NOTIFY(LVN_KEYDOWN, IDC_VALIDATION_LIST, &CValidationDlg::OnListKeyDown)
+    ON_NOTIFY(LVN_COLUMNCLICK, IDC_VALIDATION_LIST, &CValidationDlg::OnListColumnClick)
 END_MESSAGE_MAP()
 
 CValidationDlg::CValidationDlg() : CDialog(IDD_VALIDATION) {
@@ -232,6 +277,8 @@ void CValidationDlg::Show(CWnd* owner, const CString& what, std::vector<Validati
         s_windows.push_back(window);
         window->m_list.SubclassDlgItem(IDC_VALIDATION_LIST, window);
         window->m_list.SetExtendedStyle(LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | LVS_EX_LABELTIP);
+        // Several selected, to copy them.
+        window->m_list.ModifyStyle(LVS_SINGLESEL, 0);
         CRect unit(0, 0, 4, 8);
         window->MapDialogRect(&unit);
         auto width = [&](int units) {
@@ -278,11 +325,13 @@ void CValidationDlg::Fill(const CString& what, std::vector<ValidationIssue>&& is
         const ValidationIssue& issue = this->m_issues[i];
         const int item = this->m_list.InsertItem(static_cast<int>(i),
             issue.severity == VALIDATION_ERROR ? _T("Error") : _T("Warning"));
+        this->m_list.SetItemData(item, i);
         this->m_list.SetItemText(item, VALIDATIONCOLUMN_ROW, issue.row);
         this->m_list.SetItemText(item, VALIDATIONCOLUMN_COLUMN, issue.column);
         this->m_list.SetItemText(item, VALIDATIONCOLUMN_PROBLEM, issue.problem);
     }
 
+    this->Sort();
     this->m_list.SetRedraw(TRUE);
     this->m_list.Invalidate();
 
@@ -306,14 +355,99 @@ void CValidationDlg::Fill(const CString& what, std::vector<ValidationIssue>&& is
 
 void CValidationDlg::OnActivateIssue(NMHDR* header, LRESULT* result) {
     *result = 0;
-    const int item = this->m_list.GetNextItem(-1, LVNI_SELECTED);
+    const int item = this->m_list.GetNextItem(-1, LVNI_FOCUSED);
 
-    if (item >= 0 && static_cast<size_t>(item) < this->m_issues.size() && this->m_activate
-        && ::IsWindow(this->m_owner)) {
+    if (item >= 0 && this->m_activate && ::IsWindow(this->m_owner)) {
         // A copy: showing the row may validate again, refilling this.
-        const ValidationIssue issue = this->m_issues[item];
+        const ValidationIssue issue = this->m_issues[this->m_list.GetItemData(item)];
         this->m_activate(issue);
     }
+}
+
+void CValidationDlg::Sort() {
+    this->m_list.SortItems(
+        [](LPARAM a, LPARAM b, LPARAM data) -> int {
+            const CValidationDlg* dialog = reinterpret_cast<CValidationDlg*>(data);
+            const ValidationIssue& first = dialog->m_issues[a];
+            const ValidationIssue& second = dialog->m_issues[b];
+            int order = 0;
+
+            switch (dialog->m_sortColumn) {
+                case VALIDATIONCOLUMN_SEVERITY:
+                    order = static_cast<int>(first.severity) - static_cast<int>(second.severity);
+                    break;
+                case VALIDATIONCOLUMN_ROW:
+                    // The tool's kind of row (the Spawn Tool's spawn type), then the key.
+                    order = first.tag != second.tag ? (first.tag < second.tag ? -1 : 1)
+                        : first.key != second.key   ? (first.key < second.key ? -1 : 1)
+                                                    : 0;
+                    break;
+                case VALIDATIONCOLUMN_COLUMN:
+                    order = first.column.CompareNoCase(second.column);
+                    break;
+                case VALIDATIONCOLUMN_PROBLEM:
+                    order = first.problem.CompareNoCase(second.problem);
+                    break;
+            }
+
+            // Then as found.
+            order = order ? order : (a < b ? -1 : a > b);
+            return dialog->m_sortAscending ? order : -order;
+        },
+        reinterpret_cast<LPARAM>(this));
+
+    CHeaderCtrl* header = this->m_list.GetHeaderCtrl();
+
+    for (int i = 0; i < header->GetItemCount(); i++) {
+        HDITEM item = { HDI_FORMAT };
+        header->GetItem(i, &item);
+        item.fmt &= ~(HDF_SORTUP | HDF_SORTDOWN);
+
+        if (i == this->m_sortColumn) {
+            item.fmt |= this->m_sortAscending ? HDF_SORTUP : HDF_SORTDOWN;
+        }
+
+        header->SetItem(i, &item);
+    }
+}
+
+void CValidationDlg::OnListColumnClick(NMHDR* header, LRESULT* result) {
+    *result = 0;
+    const int column = reinterpret_cast<NMLISTVIEW*>(header)->iSubItem;
+    this->m_sortAscending = column == this->m_sortColumn ? !this->m_sortAscending : true;
+    this->m_sortColumn = column;
+    this->Sort();
+}
+
+void CValidationDlg::OnListKeyDown(NMHDR* header, LRESULT* result) {
+    *result = 0;
+    const NMLVKEYDOWN* key = reinterpret_cast<const NMLVKEYDOWN*>(header);
+
+    if (GetKeyState(VK_CONTROL) >= 0) {
+        return;
+    }
+
+    if (key->wVKey == 'A') {
+        this->m_list.SetItemState(-1, LVIS_SELECTED, LVIS_SELECTED);
+        return;
+    }
+
+    if (key->wVKey != 'C') {
+        return;
+    }
+
+    // The selected problems, in the list's order: severity, row, column, problem.
+    std::string text;
+
+    for (int item = this->m_list.GetNextItem(-1, LVNI_SELECTED); item >= 0;
+         item = this->m_list.GetNextItem(item, LVNI_SELECTED)) {
+        const ValidationIssue& issue = this->m_issues[this->m_list.GetItemData(item)];
+        text += std::string(issue.severity == VALIDATION_ERROR ? "Error" : "Warning") + "\t"
+            + CStringToUtf8(issue.row) + "\t" + CStringToUtf8(issue.column) + "\t" + CStringToUtf8(issue.problem)
+            + "\r\n";
+    }
+
+    WowEditCopyText(this, text);
 }
 
 void CValidationDlg::OnSize(UINT type, int cx, int cy) {

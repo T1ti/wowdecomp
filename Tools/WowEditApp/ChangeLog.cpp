@@ -191,13 +191,6 @@ void CWowEditChange::AddUpdate(int32_t database, const DbRecord& record) {
     }
 }
 
-// A whole row's values as the log keeps them: its columns in order, each NULL or its text.
-struct RowValue {
-    std::string column;
-    bool null;
-    std::string value;
-};
-typedef std::vector<RowValue> RowValues;
 
 static void AppendJsonString(std::string& json, const std::string& text) {
     json += '"';
@@ -252,8 +245,8 @@ static std::string RowValuesJson(const RowValues& values) {
     return json + "}";
 }
 
-// Back from RowValuesJson (a flat object of strings and nulls, as the log writes it); false for anything else.
-static bool ParseRowValues(const std::string& json, RowValues& values) {
+// See ChangeLog.h.
+bool WowEditParseRowValues(const std::string& json, RowValues& values) {
     values.clear();
     size_t at = 0;
 
@@ -588,7 +581,7 @@ void CWowEditChange::Write(CWnd* owner) {
                     RowValues values;
 
                     // Added this session: its add holds the row as it is now.
-                    if (whole && whole->action == CHANGEACTION_ADD && ParseRowValues(whole->newValue, values)) {
+                    if (whole && whole->action == CHANGEACTION_ADD && WowEditParseRowValues(whole->newValue, values)) {
                         SetRowValue(values, row.column, row.newNull, row.newValue);
                         whole->newValue = RowValuesJson(values);
 
@@ -632,7 +625,7 @@ void CWowEditChange::Write(CWnd* owner) {
                     Row deleted = row;
                     RowValues values;
 
-                    if (ParseRowValues(deleted.oldValue, values)) {
+                    if (WowEditParseRowValues(deleted.oldValue, values)) {
                         for (Logged& entry : entries) {
                             if (since(entry)) {
                                 SetRowValue(values, entry.column, entry.oldNull, entry.oldValue);

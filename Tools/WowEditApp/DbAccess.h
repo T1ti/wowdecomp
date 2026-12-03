@@ -71,6 +71,8 @@ std::string CStringToUtf8(const CString& text);
 std::string GetWindowTextUtf8(HWND window);
 // Sets a window's text from UTF-8, as Unicode.
 void SetWindowTextUtf8(HWND window, const std::string& text);
+// UTF-8 text to the clipboard, as Unicode; nothing when empty.
+void WowEditCopyText(CWnd* owner, const std::string& text);
 // UTF-8 into an ANSI buffer (a list's cell), cut to fit.
 void Utf8ToAnsiBuffer(const char* text, char* buffer, int size);
 

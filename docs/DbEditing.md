@@ -80,7 +80,8 @@ Two modes:
 **Modified By** lists the rows a user changed (the Windows user name as the change log has it). **History** shows the
 selected rows' change log, or the whole table's with none selected. **Validate** checks the selected rows (all those
 listed with none selected); its drop-down has Validate Selected and Validate All Listed (the whole Spell table takes
-about 20 seconds against a local server).
+about 4 seconds against a local server: past 1000 rows the keys go into a temporary table, a query per column, or in
+batches of 1000 when the server will not make one).
 
 Not there yet, shown disabled: Flag Filter, Export/Import. The preview is disabled too unless a table supplies one.
 
@@ -155,9 +156,13 @@ editor run) and edit number (the rows of one Save, Move or Undo), the tool ("Spe
 "Spawn Tool: Undo Move"), the edited database, table and row, the action, and the value before and after. An added
 or deleted row logs one row without a column: the whole row as a JSON object (`{"ID": "7", "name_lang_enUS":
 "Suicide", ...}`, values as text, `null` for NULL) as its new value (added) or old value (deleted), so a deleted row
-can be read back (`JSON_EXTRACT(old_value, '$.name_lang_enUS')`). History shows it as "(whole row)"; Ctrl+C copies
-the selected entries with their values whole. History is by row key: a key deleted and added again keeps the log of
-the row it had before, with the delete and the add in between.
+can be read back (`JSON_EXTRACT(old_value, '$.name_lang_enUS')`, or `WowEditParseRowValues`). History is by row key: a
+key deleted and added again keeps the log of the row it had before, with the delete and the add in between.
+
+The History window lists the entries, the latest first; a column header sorts by it (again: the other way). Below, the
+selected entry's values: every column of an added or deleted row ("(whole row)" in the list), or the changed column,
+and beside them the selected value whole, as the lists cut long text. Ctrl+A selects every entry, Ctrl+C copies the
+selected ones (tab-separated, values whole, Unicode). The Validation window sorts the same way, and copies too.
 
 A session keeps one entry per change, from the value before the session to the latest, so testing the same edit
 again and again (ten Moves of a creature, a field typed over and over) logs one line:
