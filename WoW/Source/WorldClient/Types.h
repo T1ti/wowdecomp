@@ -64,10 +64,28 @@ class CMapObjDefMapObjDefGroupLink {
 //   waterParticulates (CWorld::Initialize registers them, with showSimpleDoodads). The Lua debug toggles, the performance display and GetDebugStats fold
 //   into one return-0 stub (0x008E5250). The bits CWorldParam::Initialize's cvars set are Lod, Shadow, Footprints,
 //   ObjectFade, ObjectFadeZFill and Specular, plus PixelShaders from the hardware.
-// - 4.1: no world console commands are left. World::s_enables (World::GetEnables/SetEnables, initial mask 0xB7FF)
-//   renumbers the word and takes in enables2's switches. Matched by their readers and cvar callbacks: ProjectedTextures
-//   0x8, ObjectFade 0x20, ObjectFadeZFill 0x40, the detail doodads 0x80, the occlusion as a whole 0x1000 (3.3.5 gates
-//   it on Enable_Culling), HwPcf 0x20000, the occluder display 0x100000. The other 4.1 bits are not matched here.
+// - 4.1: no world console commands are left, and nothing but World::Initialize and four cvar callbacks sets the word.
+//   World::s_enables (World::GetEnables/SetEnables, initial mask 0xB7FF) renumbers it and takes in enables2's switches.
+//   Matched by their readers (World::GetEnables tests) and cvar callbacks, 4.1 bit = 3.3.5 bit:
+//     0x1 Doodads (CWorldView::CullDoodads), 0x2 Chunks (CWorldScene::RenderChunks*), 0x10 Shadow
+//     (CMapRenderChunk::AllocShadowTexture), 0x20 MapObjs (CWorldView::GatherMapObjDefGroup), 0x80 DetailDoodads
+//     (CWorldScene::RenderDetailDoodads), 0x200 Water (GatherMapObjDefGroupLiquids, CullChunks), 0x400 Particulates
+//     (CWorldView::UpdateViewerLiquid), 0x800 enables2 ProjectedTextures (ProjectedTexturesCallback), 0x1000 Culling
+//     (gates CWorldView::UpdateOcclusion, as Enable_Culling does UpdateOcclusion in 3.3.5), 0x2000 ObjectFade
+//     (ObjectFadeCallback, AddDoodadDefModelToModelScene), 0x4000 ObjectFadeZFill (CMapDoodadDef::UpdateBounds),
+//     0x20000 enables2 HwPcf (HWPCFCallback, World::InitializeShaderEffects), 0x40000 Portals (CMapObj::RenderGroupDebug
+//     draws CMapObj::RenderPortals), 0x100000 ShowOccluders, 0x1000000 CollisionDebug (CMap::TestQueryRender in
+//     CWorldScene::Render), 0x2000000 Wireframe (World::Render turns polygon fill off), 0x4000000 ShowNormals
+//     (RenderGroupDebug draws CMapObj::RenderNormals).
+//   New in 4.1: 0x8000000 draws CWorldMap::RenderFlightBounds. Unmatched: 0x4 and 0x40 (GatherMapObjDefGroup,
+//   CWorldView::RenderAlpha's draw-list flush) and 0x200000 (with a CWorldView flag, UpdateOcclusion). No 4.1 reader
+//   tests the bits for the 3.3.5 Lod, Texture, Sky, Collision, MapObjLight, Footprints, MapObjTex, DebugBSP,
+//   CrappyBatches, ZoneBounds, MapObjBSP, AABoxes, Trilinear, LowDetail, Specular, PixelShaders or Anisotropic.
+//   4.1 has no separate debug switch system: its debug displays are these bits and CMapObj::s_renderMode (8 WMO
+//   renderers, read by CMapObj::RenderGroupDebug, set by nothing). Its other debug code has no switch left:
+//   CMapObjRender::RenderDebug is empty, DepthCache's depth-range dump keeps its own two floats that only World::Destroy
+//   sets (DepthCache::SetDepthRangeDump), and CWorldMap::SetHitTestDebug runs only for a caller that passes
+//   CWorldMap::VectorIntersect a World::HitTestDebugItem.
 enum Enables : uint32_t {
     Enable_Doodads = 1,
     Enable_Chunks = 2,

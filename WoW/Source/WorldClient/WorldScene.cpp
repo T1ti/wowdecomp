@@ -1116,12 +1116,15 @@ void CWorldScene::AddMapObjDefGroup(CMapObjDef* mapObjDef, CMapObjDefGroup* mapO
     STORM_ASSERT(mapObjDefGroup);
 
 #if defined(WOWDECOMP_DEBUG_FEATURES) || defined(WOWDECOMP_TOOL_FEATURES)
-    // Debug and tool features: portal culling off (CWorld::NoPortalCulling, the editor's See-Through WMOs): the
-    // interior groups are sorted with the exterior ones, and the shells around them left out.
+    // Debug and tool features: portal culling off (CWorld::NoPortalCulling): the interior groups are sorted with the
+    // exterior ones.
     if (CWorld::NoPortalCulling()) {
-        if (CWorld::NoPortalCullingHidesGroup(mapObjDef->mapObj, mapObjDefGroup->groupNum)) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+        // Tool features: the editor's See-Through WMOs also leave out the shells around them (WorldEditHooks.h).
+        if (WorldEditHidesMapObjGroup(mapObjDef->mapObj, mapObjDefGroup->groupNum)) {
             return;
         }
+#endif
     } else
 #endif
     if (!(mapObjDef->mapObj->GetGroupFlags(mapObjDefGroup->groupNum) & (CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW | CMapObjGroup::MOGP_FLAGS::F_EXTERIOR))) {

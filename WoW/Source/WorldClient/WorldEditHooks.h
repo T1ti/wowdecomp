@@ -113,10 +113,18 @@ void WorldEditSetTerrainSpecular(bool on);
 // From the terrain render: CMap::enableSpecularTerrain unless the editor turned specular off.
 bool WorldEditUseTerrainSpecular(bool enableSpecularTerrain);
 
-// See-through WMOs: the world's portal culling switch, CWorld::NoPortalCulling (World.h), which the portalVis console
-// command of the debug build toggles too. The editor's picking (WowEdit/Source/App/WowEditPick.h) follows its rules.
+// See-through WMOs: the editor sees into buildings and dungeons from outside them. The switch is the world's portal
+// culling, CWorld::NoPortalCulling (World.h), which the debug build's portalVis command toggles too. A WMO's interior
+// groups face inward (a room's walls, floor and ceiling face into the room) and its exterior groups are the shell
+// around them, facing out; without the shell, the near walls of a room seen from outside are back faces and drop out,
+// and the room shows as in a doll's house. Editor only: while portal culling is off and the editor has set its view
+// (WorldEditSetView), the shells are left out (WorldEditHidesMapObjGroup); the game client keeps them, whatever turned
+// the culling off. The editor's picking (WowEdit/Source/App/WowEditPick.h) follows the same rules.
 void WorldEditSetSeeThroughMapObjs(bool on);
 bool WorldEditGetSeeThroughMapObjs();
+// The groups the editor leaves out while portal culling is off: an exterior group (not always drawn) whose bounds meet
+// those of an interior group of the same WMO.
+bool WorldEditHidesMapObjGroup(const CMapObj* mapObj, uint32_t groupNum);
 
 // The terrain's counts of the last frame against the limit, for the editor's frame stats; cleared by the editor.
 struct WorldEditTerrainStats {
