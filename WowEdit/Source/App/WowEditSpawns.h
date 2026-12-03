@@ -63,8 +63,8 @@ struct WowEditSpawnPoint {
 // They are drawn on that map only.
 void WowEditSetSpawnPoints(int32_t mapId, const WowEditSpawnPoint* points, uint32_t count);
 void WowEditSetSpawnFlags(uint32_t index, uint8_t flags);
-// The spawn moved (its row edited).
-void WowEditMoveSpawnPoint(uint32_t index, float x, float y, float z, float facing);
+// The spawn moved or turned (its row edited, or dragged); a game object's rotation (x y z w) with it, or nullptr.
+void WowEditMoveSpawnPoint(uint32_t index, float x, float y, float z, float facing, const float* rotation = nullptr);
 // No spawns drawn (the tool closed).
 void WowEditClearSpawnPoints();
 

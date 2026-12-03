@@ -255,11 +255,15 @@ void CSpawnToolDlg::OnShowWindow(BOOL show, UINT status) {
 
     if (!show) {
         WowEditSetGroundClicks(false);
+        WowEditSetDragOn(false);
+        this->EndDrag(false);
+        WowEditTakeDrag();
         WowEditClearSpawnPoints();
         return;
     }
 
     this->UpdateGroundClicks();
+    WowEditSetDragOn(true);
 
     // Shown again: the settings may have changed since a map failed to load.
     this->m_triedMapId = -1;
@@ -301,10 +305,15 @@ void CSpawnToolDlg::Refresh() {
         this->MoveSelection(point);
     }
 
+    this->UpdateDrag();
     this->UpdateUndoButton();
 }
 
 void CSpawnToolDlg::LoadMap(int32_t mapId) {
+    // The spawns dragged are the old map's: their rows were not written.
+    this->m_dragging = false;
+    this->m_dragSpawns.clear();
+    this->m_dragMoves.clear();
     this->m_triedMapId = mapId;
     this->m_treeStatus.Empty();
     this->m_spawns.Clear();
@@ -1112,14 +1121,32 @@ std::vector<SpawnMove> CSpawnToolDlg::WriteMoves(const std::vector<SpawnMove>& m
             }
 
             const float* position = back ? move.from : move.to;
+            const float facing = back ? move.fromFacing : move.toFacing;
+            const float* rotation = back ? move.fromRotation : move.toRotation;
+            const auto setColumn = [&](const char* name, float number) {
+                char value[32];
+                snprintf(value, sizeof(value), "%.9g", number);
+                const int32_t column = table->FindColumn(name);
+                return column >= 0 && record.SetValue(static_cast<size_t>(column), value, failure);
+            };
 
             for (int i = 0; i < 3; i++) {
-                char value[32];
-                snprintf(value, sizeof(value), "%.9g", position[i]);
-                const int32_t column = table->FindColumn(columns[i]);
-
-                if (column < 0 || !record.SetValue(static_cast<size_t>(column), value, failure)) {
+                if (!setColumn(columns[i], position[i])) {
                     return false;
+                }
+            }
+
+            if (move.turned && !setColumn("orientation", facing)) {
+                return false;
+            }
+
+            if (move.turned && move.rotated) {
+                static const char* const rotationColumns[4] = { "rotation0", "rotation1", "rotation2", "rotation3" };
+
+                for (int i = 0; i < 4; i++) {
+                    if (!setColumn(rotationColumns[i], rotation[i])) {
+                        return false;
+                    }
                 }
             }
 
@@ -1141,7 +1168,16 @@ std::vector<SpawnMove> CSpawnToolDlg::WriteMoves(const std::vector<SpawnMove>& m
                 spawn.x = position[0];
                 spawn.y = position[1];
                 spawn.z = position[2];
-                WowEditMoveSpawnPoint(static_cast<uint32_t>(index), spawn.x, spawn.y, spawn.z, spawn.facing);
+
+                if (move.turned) {
+                    spawn.facing = facing;
+
+                    if (move.rotated) {
+                        std::copy(rotation, rotation + 4, spawn.rotation);
+                    }
+                }
+
+                WowEditMoveSpawnPoint(static_cast<uint32_t>(index), spawn.x, spawn.y, spawn.z, spawn.facing, move.rotated ? spawn.rotation : nullptr);
             }
         }
 
@@ -1203,6 +1239,201 @@ void CSpawnToolDlg::MoveSelection(const float* point) {
 
     if (!error.empty()) {
         WowEditDbReport(this, _T("Moving the spawns"), error);
+        return;
+    }
+
+    CString status;
+    status.Format(count == 1 ? _T("Moved %zu spawn") : _T("Moved %zu spawns"), count);
+    this->ShowStatus(status);
+}
+
+// ---- The drag
+
+static const float TWO_PI = 6.2831853f;
+
+// Within [0, 2 pi), as the server keeps an orientation.
+static float WrapFacing(float facing) {
+    facing = fmodf(facing, TWO_PI);
+    return facing < 0.0f ? facing + TWO_PI : facing;
+}
+
+// A game object's rotation the client draws it with (WowEditSpawns.h): a unit quaternion.
+static bool IsUnitRotation(const float* q) {
+    return fabsf(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3] - 1.0f) < 0.01f;
+}
+
+// q turned by 'angle' about the world's up axis: the turn's quaternion (0, 0, sin, cos of half the angle) times q.
+static void TurnRotation(const float* q, float angle, float* out) {
+    const float s = sinf(angle * 0.5f);
+    const float c = cosf(angle * 0.5f);
+    out[0] = c * q[0] - s * q[1];
+    out[1] = c * q[1] + s * q[0];
+    out[2] = c * q[2] + s * q[3];
+    out[3] = c * q[3] - s * q[2];
+}
+
+void CSpawnToolDlg::UpdateDrag() {
+    const WowEditDrag& drag = WowEditGetDrag();
+
+    if (!drag.active) {
+        return;
+    }
+
+    if (!this->m_dragging) {
+        // Nothing selected: the drag does nothing, and is taken once it ends.
+        if (this->m_selected.empty()) {
+            if (drag.released || drag.cancelled) {
+                WowEditTakeDrag();
+            } else {
+                this->ShowStatus(_T("Drag: select the spawns to drag first."));
+            }
+
+            return;
+        }
+
+        this->BeginDrag();
+    }
+
+    if (drag.cancelled) {
+        this->EndDrag(false);
+        WowEditTakeDrag();
+        return;
+    }
+
+    this->ShowDrag(drag);
+
+    if (drag.released) {
+        this->EndDrag(true);
+        WowEditTakeDrag();
+    }
+}
+
+void CSpawnToolDlg::BeginDrag() {
+    this->m_dragging = true;
+    this->m_dragSpawns = this->m_selected;
+    this->m_dragMoves.clear();
+
+    for (uint32_t index : this->m_dragSpawns) {
+        const Spawn& spawn = this->m_spawns.spawns[index];
+        SpawnMove move;
+        move.type = spawn.type;
+        move.guid = spawn.guid;
+        move.from[0] = move.to[0] = spawn.x;
+        move.from[1] = move.to[1] = spawn.y;
+        move.from[2] = move.to[2] = spawn.z;
+        move.fromFacing = move.toFacing = spawn.facing;
+        move.rotated = spawn.type == SPAWNTYPE_GAMEOBJECT && IsUnitRotation(spawn.rotation);
+        std::copy(spawn.rotation, spawn.rotation + 4, move.fromRotation);
+        std::copy(spawn.rotation, spawn.rotation + 4, move.toRotation);
+        this->m_dragMoves.push_back(move);
+    }
+
+    std::copy(this->m_dragMoves.front().from, this->m_dragMoves.front().from + 3, this->m_dragAnchor);
+    std::copy(this->m_dragAnchor, this->m_dragAnchor + 3, this->m_dragShownAnchor);
+    this->m_dragShownTurn = 0.0f;
+    this->ShowStatus(_T("Dragging: let go of the middle button to place, turn the wheel to turn (Shift: finer)."));
+}
+
+// The first spawn on the ground under the cursor (where it last was over the sky), the others around it turned by the
+// wheel, each on the ground near its height.
+void CSpawnToolDlg::ShowDrag(const WowEditDrag& drag) {
+    if (drag.moved && drag.hasGround) {
+        this->m_dragAnchor[0] = drag.ground.x;
+        this->m_dragAnchor[1] = drag.ground.y;
+        this->m_dragAnchor[2] = drag.ground.z;
+    }
+
+    if (std::equal(this->m_dragAnchor, this->m_dragAnchor + 3, this->m_dragShownAnchor) && drag.turn == this->m_dragShownTurn) {
+        return;
+    }
+
+    std::copy(this->m_dragAnchor, this->m_dragAnchor + 3, this->m_dragShownAnchor);
+    this->m_dragShownTurn = drag.turn;
+    const SpawnMove& first = this->m_dragMoves.front();
+    const float c = cosf(drag.turn);
+    const float s = sinf(drag.turn);
+
+    for (size_t i = 0; i < this->m_dragMoves.size(); i++) {
+        SpawnMove& move = this->m_dragMoves[i];
+        const float dx = move.from[0] - first.from[0];
+        const float dy = move.from[1] - first.from[1];
+        move.to[0] = this->m_dragAnchor[0] + dx * c - dy * s;
+        move.to[1] = this->m_dragAnchor[1] + dx * s + dy * c;
+        move.to[2] = this->m_dragAnchor[2] + (move.from[2] - first.from[2]);
+
+        if (i) {
+            float ground;
+
+            if (WowEditGetGroundNear(move.to[0], move.to[1], move.to[2], &ground)) {
+                move.to[2] = ground;
+            }
+        }
+
+        move.turned = drag.turn != 0.0f;
+        move.toFacing = move.turned ? WrapFacing(move.fromFacing + drag.turn) : move.fromFacing;
+
+        if (move.rotated) {
+            TurnRotation(move.fromRotation, drag.turn, move.toRotation);
+        }
+
+        WowEditMoveSpawnPoint(this->m_dragSpawns[i], move.to[0], move.to[1], move.to[2], move.toFacing, move.rotated ? move.toRotation : nullptr);
+    }
+}
+
+// Kept: the rows written, as one undo step; or the spawns put back where they were.
+void CSpawnToolDlg::EndDrag(bool keep) {
+    if (!this->m_dragging) {
+        return;
+    }
+
+    this->m_dragging = false;
+    std::vector<SpawnMove> moves;
+
+    for (size_t i = 0; i < this->m_dragMoves.size(); i++) {
+        const SpawnMove& move = this->m_dragMoves[i];
+
+        if (keep && (move.turned || !std::equal(move.from, move.from + 3, move.to))) {
+            moves.push_back(move);
+        } else {
+            WowEditMoveSpawnPoint(this->m_dragSpawns[i], move.from[0], move.from[1], move.from[2], move.fromFacing, move.rotated ? move.fromRotation : nullptr);
+        }
+    }
+
+    this->m_dragSpawns.clear();
+    this->m_dragMoves.clear();
+
+    if (!keep) {
+        this->ShowStatus(_T("Drag cancelled."));
+        return;
+    }
+
+    CWowEditSession* session = Session();
+
+    if (moves.empty() || !session) {
+        this->ShowStatus(_T(""));
+        return;
+    }
+
+    std::string error;
+    std::vector<SpawnMove> written = this->WriteMoves(moves, false, "Spawn Tool: Drag", error);
+    const size_t count = written.size();
+
+    if (count) {
+        session->AddUndo(new CSpawnMoveUndo(*this, std::move(written)));
+    }
+
+    if (!error.empty()) {
+        // Those not written back where their rows say.
+        for (size_t i = count; i < moves.size(); i++) {
+            const int32_t index = this->m_spawns.Find(moves[i].type, moves[i].guid);
+
+            if (index >= 0) {
+                const Spawn& spawn = this->m_spawns.spawns[index];
+                WowEditMoveSpawnPoint(static_cast<uint32_t>(index), spawn.x, spawn.y, spawn.z, spawn.facing, moves[i].rotated ? spawn.rotation : nullptr);
+            }
+        }
+
+        WowEditDbReport(this, _T("Dragging the spawns"), error);
         return;
     }
 

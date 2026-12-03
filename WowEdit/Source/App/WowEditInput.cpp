@@ -47,6 +47,7 @@ static int32_t OnFocus(const void* data, void* param) {
 
     if (!s_hasFocus) {
         CancelClicks();
+        WowEditCancelDrag();
         WowEditCameraReleaseKeys();
         WowEditCameraStopLook();
     }
@@ -60,6 +61,15 @@ static int32_t OnMouseDown(const void* data, void* param) {
     if (mouse->button == MOUSE_BUTTON_RIGHT) {
         CancelClicks();
         WowEditCameraStartLook(mouse->x, mouse->y);
+        return 0;
+    }
+
+    if (mouse->button == MOUSE_BUTTON_MIDDLE) {
+        if (!WowEditGetDragOn() || !s_hasFocus || WowEditCameraIsLooking() || WowEditWorldGetMapId() < 0) {
+            return 1;
+        }
+
+        WowEditBeginDrag(mouse->x, mouse->y);
         return 0;
     }
 
@@ -95,6 +105,11 @@ static int32_t OnMouseUp(const void* data, void* param) {
         return 0;
     }
 
+    if (mouse->button == MOUSE_BUTTON_MIDDLE && WowEditIsDragging()) {
+        WowEditReleaseDrag();
+        return 0;
+    }
+
     if (mouse->button == MOUSE_BUTTON_LEFT && s_terrainEdits && s_terrainEdits->IsStroking()) {
         s_terrainEdits->EndStroke();
         return 0;
@@ -105,11 +120,20 @@ static int32_t OnMouseUp(const void* data, void* param) {
 
 static int32_t OnMouseMove(const void* data, void* param) {
     const EVENT_DATA_MOUSE* mouse = static_cast<const EVENT_DATA_MOUSE*>(data);
-    return WowEditCameraLookTo(mouse->x, mouse->y) ? 0 : 1;
+    WowEditDragCursor(mouse->x, mouse->y);
+    return WowEditCameraLookTo(mouse->x, mouse->y) || WowEditIsDragging() ? 0 : 1;
 }
 
+// While dragging, the wheel turns what is dragged; otherwise it sets the camera's speed.
 static int32_t OnMouseWheel(const void* data, void* param) {
-    WowEditCameraWheel(static_cast<float>(static_cast<const EVENT_DATA_MOUSE*>(data)->wheelDistance));
+    const EVENT_DATA_MOUSE* mouse = static_cast<const EVENT_DATA_MOUSE*>(data);
+
+    if (WowEditIsDragging()) {
+        WowEditDragWheel(static_cast<float>(mouse->wheelDistance), (mouse->metaKeyState & META_KEY_SHIFT) != 0);
+        return 0;
+    }
+
+    WowEditCameraWheel(static_cast<float>(mouse->wheelDistance));
     return 0;
 }
 

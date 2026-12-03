@@ -45,6 +45,14 @@
 // (Edit > Undo, Ctrl+Z, or the tool's Undo button while the next step is a spawn edit), which writes the rows back.
 // Moves, their undoing and redoing, and Edit Selection's saves go to the change log (ChangeLog.h).
 //
+// Dragging, whatever the click action: the middle button held over the world drags the selection along the ground
+// under the cursor (the terrain, a WMO's floor, a model's collision: WowEditPickGround), the first selected spawn under
+// the cursor and the others keeping their places around it, each on the ground near its height; the wheel turned
+// meanwhile turns them, 15 degrees a notch (1 with Shift), about the first one. The spawns move in the world as they
+// are dragged, and their rows are written once the button is let go (the position, and when turned the facing,
+// "orientation", and a game object's rotation, "rotation0" to "rotation3", turned with it when it is a unit
+// quaternion), as one undo step. Losing the focus meanwhile puts them back.
+//
 // History: the selected spawns' change log (HistoryDlg.h). Validate (ValidationDlg.h) checks the selected spawns, or
 // with none the checked ones:
 //   - errors: no template; spawnMask or phaseMask 0 (spawned in no difficulty, seen in no phase); no display, or one
@@ -67,12 +75,21 @@
 #include <vector>
 #include "SpawnTree.h"
 
-// A spawn moved: from where to where.
+struct WowEditDrag;
+
+// A spawn moved: from where to where, and turned (by a drag's wheel): its facing, and a game object's rotation (x y z
+// w) when it has one (a unit quaternion).
 struct SpawnMove {
     SPAWNTYPE type;
     uint32_t guid;
     float from[3];
     float to[3];
+    bool turned = false;
+    bool rotated = false;
+    float fromFacing = 0.0f;
+    float toFacing = 0.0f;
+    float fromRotation[4] = {};
+    float toRotation[4] = {};
 };
 
 class CSpawnToolDlg : public CDialog {
@@ -168,6 +185,11 @@ class CSpawnToolDlg : public CDialog {
     void UpdateGroundClicks();
     // Move: the selection to a point on the ground.
     void MoveSelection(const float* point);
+    // The drag (WowEditGetDrag): begun, shown as it goes, written when let go, put back when cancelled.
+    void UpdateDrag();
+    void BeginDrag();
+    void ShowDrag(const WowEditDrag& drag);
+    void EndDrag(bool keep);
     // The Undo button: while the editor's next undo step is a spawn edit.
     void UpdateUndoButton();
     void SnapCamera();
@@ -182,6 +204,14 @@ class CSpawnToolDlg : public CDialog {
     SpawnTree m_spawns;
     std::vector<bool> m_groupMatches;
     std::vector<uint32_t> m_selected; // the selected spawns
+    // The drag's spawns (their indices, first the one under the cursor) and their moves; where the first one goes and
+    // the turn, as last shown.
+    std::vector<uint32_t> m_dragSpawns;
+    std::vector<SpawnMove> m_dragMoves;
+    float m_dragAnchor[3];
+    float m_dragShownAnchor[3];
+    float m_dragShownTurn;
+    bool m_dragging = false;
     uint32_t m_selectionSerial; // the editor's selection as last read (WowEditGetSelectionSerial)
     std::string m_pattern;
     CString m_treeStatus; // the tree's counts

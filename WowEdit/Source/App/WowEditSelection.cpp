@@ -234,6 +234,89 @@ bool WowEditTakeGroundClick(float* point) {
     return true;
 }
 
+// ---- The drag
+
+static const float DRAG_TURN_STEP = 0.2617994f; // 15 degrees
+static const float DRAG_TURN_FINE_STEP = 0.017453292f; // 1 degree
+
+static bool s_dragOn;
+static WowEditDrag s_drag;
+static float s_dragX;
+static float s_dragY;
+
+void WowEditSetDragOn(bool on) {
+    s_dragOn = on;
+
+    if (!on && s_drag.active && !s_drag.released) {
+        WowEditCancelDrag();
+    }
+}
+
+bool WowEditGetDragOn() {
+    return s_dragOn;
+}
+
+void WowEditBeginDrag(float x, float y) {
+    if (!s_dragOn || (s_drag.active && !s_drag.released && !s_drag.cancelled)) {
+        return;
+    }
+
+    s_drag = WowEditDrag();
+    s_drag.active = true;
+    s_dragX = x;
+    s_dragY = y;
+}
+
+void WowEditDragCursor(float x, float y) {
+    if (WowEditIsDragging() && (x != s_dragX || y != s_dragY)) {
+        s_dragX = x;
+        s_dragY = y;
+        s_drag.moved = true;
+    }
+}
+
+void WowEditDragWheel(float distance, bool fine) {
+    if (WowEditIsDragging() && distance != 0.0f) {
+        const float step = fine ? DRAG_TURN_FINE_STEP : DRAG_TURN_STEP;
+        s_drag.turn += distance > 0.0f ? step : -step;
+    }
+}
+
+void WowEditReleaseDrag() {
+    if (WowEditIsDragging()) {
+        s_drag.released = true;
+    }
+}
+
+void WowEditCancelDrag() {
+    if (WowEditIsDragging()) {
+        s_drag.cancelled = true;
+    }
+}
+
+bool WowEditIsDragging() {
+    return s_drag.active && !s_drag.released && !s_drag.cancelled;
+}
+
+const WowEditDrag& WowEditGetDrag() {
+    return s_drag;
+}
+
+void WowEditTakeDrag() {
+    s_drag = WowEditDrag();
+}
+
+// The ground under the cursor, with the pick ray of this frame's projection.
+static void UpdateDrag(const C3Vector& cameraPosition) {
+    if (!WowEditIsDragging() || !s_drag.moved) {
+        return;
+    }
+
+    C3Vector start;
+    C3Vector end;
+    s_drag.hasGround = WowEditPickRay(s_dragX, s_dragY, cameraPosition, start, end) && WowEditPickGround(start, end, s_drag.ground);
+}
+
 // ---- Clicks
 
 void WowEditQueueSelect(float x, float y, bool additive) {
@@ -407,6 +490,7 @@ void WowEditApplySelect(const C3Vector& cameraPosition, int32_t mapId) {
     }
 
     s_pendingSelects.SetCount(0);
+    UpdateDrag(cameraPosition);
 }
 
 // ---- Drawing

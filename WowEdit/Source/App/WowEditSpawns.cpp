@@ -368,9 +368,17 @@ void WowEditSetSpawnFlags(uint32_t index, uint8_t flags) {
     }
 }
 
-void WowEditMoveSpawnPoint(uint32_t index, float x, float y, float z, float facing) {
+void WowEditMoveSpawnPoint(uint32_t index, float x, float y, float z, float facing, const float* rotation) {
     if (index < s_points.Count()) {
-        PlacePoint(s_points[index], x, y, z, facing);
+        SpawnPoint& point = s_points[index];
+        PlacePoint(point, x, y, z, facing);
+
+        if (rotation) {
+            point.rotation.x = rotation[0];
+            point.rotation.y = rotation[1];
+            point.rotation.z = rotation[2];
+            point.rotation.w = rotation[3];
+        }
     }
 }
 
