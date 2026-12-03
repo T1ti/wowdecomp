@@ -7,6 +7,7 @@
 #include "DatabaseDlgs.h"
 #include "MainFrm.h"
 #include "SpellListDlg.h"
+#include "WoW/Source/Magic/MagicClient/SpellEnums.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 
 // See DbTables.h.
@@ -123,6 +124,21 @@ struct DbReference {
     const char* table;
     const char* column; // a trailing '#' stands for an array's index (effectTriggerSpell_0.._2)
     const char* target;
+    // Null, or the column whose value says whether this one refers ('#': the same index), and those values.
+    const char* when = nullptr;
+    const int32_t* whenValues = nullptr;
+    int32_t whenCount = 0;
+};
+
+// The effects whose effectItemType is the item they make (Enchant Item: the scroll an enchantment onto vellum makes);
+// for others (auras above all) the column is a mask or a script's value.
+static const int32_t s_createItemEffects[] = {
+    SPELL_EFFECT_CREATE_ITEM,
+    SPELL_EFFECT_SUMMON_CHANGE_ITEM,
+    SPELL_EFFECT_ENCHANT_ITEM,
+    SPELL_EFFECT_CREATE_RANDOM_ITEM,
+    SPELL_EFFECT_CREATE_MANA_GEM,
+    SPELL_EFFECT_CREATE_ITEM_2,
 };
 
 // From the column names and the client's lookups of them (the DBC files declare no references). Spell first.
@@ -144,7 +160,8 @@ static const DbReference s_references[] = {
     { WOWEDITDATABASE_DBC, "Spell", "equippedItemClass", "ItemClass" },
     { WOWEDITDATABASE_DBC, "Spell", "effectMechanic_#", "SpellMechanic" },
     { WOWEDITDATABASE_DBC, "Spell", "effectRadiusIndex_#", "SpellRadius" },
-    { WOWEDITDATABASE_DBC, "Spell", "effectItemType_#", "Item" },
+    { WOWEDITDATABASE_DBC, "Spell", "effectItemType_#", "Item", "effect_#", s_createItemEffects,
+        static_cast<int32_t>(_countof(s_createItemEffects)) },
     { WOWEDITDATABASE_DBC, "Spell", "effectTriggerSpell_#", "Spell" },
     { WOWEDITDATABASE_DBC, "Spell", "spellVisualID_#", "SpellVisual" },
     { WOWEDITDATABASE_DBC, "Spell", "spellIconID", "SpellIcon" },
@@ -181,15 +198,70 @@ static bool MatchesColumn(const char* pattern, const std::string& column) {
     return EqualsNoCase(column, pattern);
 }
 
-const char* WowEditFindReference(int32_t database, const std::string& table, const std::string& column) {
+static const DbReference* FindReference(int32_t database, const std::string& table, const std::string& column) {
     for (const DbReference& reference : s_references) {
         if (reference.database == database && EqualsNoCase(table, reference.table)
             && MatchesColumn(reference.column, column)) {
-            return reference.target;
+            return &reference;
         }
     }
 
     return nullptr;
+}
+
+const char* WowEditFindReference(int32_t database, const std::string& table, const std::string& column) {
+    const DbReference* reference = FindReference(database, table, column);
+    return reference ? reference->target : nullptr;
+}
+
+bool WowEditFindReferenceCondition(int32_t database, const std::string& table, const std::string& column,
+    DbReferenceCondition& condition) {
+    const DbReference* reference = FindReference(database, table, column);
+
+    if (!reference || !reference->when) {
+        return false;
+    }
+
+    condition.column = reference->when;
+
+    // effectItemType_1's '#' is effect_1's.
+    if (!condition.column.empty() && condition.column.back() == '#') {
+        condition.column.pop_back();
+        condition.column += column.substr(strlen(reference->column) - 1);
+    }
+
+    condition.values = reference->whenValues;
+    condition.count = reference->whenCount;
+    return true;
+}
+
+bool DbReferenceConditionHolds(const DbReferenceCondition& condition, int64_t value) {
+    for (int32_t i = 0; i < condition.count; i++) {
+        if (condition.values[i] == value) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool WowEditReferenceApplies(int32_t database, const DbRecord& record, size_t column) {
+    const DbTable& table = record.GetTable();
+    const std::string& name = table.GetColumn(column).name;
+
+    if (!WowEditFindReference(database, table.GetName(), name)) {
+        return false;
+    }
+
+    DbReferenceCondition condition;
+
+    if (!WowEditFindReferenceCondition(database, table.GetName(), name, condition)) {
+        return true;
+    }
+
+    const int32_t when = table.FindColumn(condition.column);
+    return when >= 0 && !record.IsNull(when)
+        && DbReferenceConditionHolds(condition, _strtoi64(record.GetValue(when).c_str(), nullptr, 10));
 }
 
 // ---- Enumerated columns

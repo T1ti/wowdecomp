@@ -88,7 +88,10 @@ Not there yet, shown disabled: Flag Filter, Export/Import. The preview is disabl
 
 The database has no SQL foreign keys (rows may point at rows that are not there). `DbTables.cpp` lists the
 references instead (`s_references`: table, column, target; a trailing `#` matches an array index, as in
-`effectTriggerSpell_#`). They come from the column names and the client's lookups. One list serves:
+`effectTriggerSpell_#`). They come from the column names and the client's lookups. A reference may hold only for
+some values of another column of the row (`when`: `effectItemType_#` is an Item only when `effect_#` is a create-item
+or Enchant Item effect; for auras it is a mask): Validate skips the other rows, and the record editor shows no target
+for them (`WowEditReferenceApplies`). One list serves:
 
 - the list's reference columns (the target row's name; with **Show IDs Only for Foreign Keys**, the raw ID; a key no
   row has shows as `N (missing)`),

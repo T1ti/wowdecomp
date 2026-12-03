@@ -66,6 +66,24 @@ bool WowEditValidateRows(MySqlConnection& connection, int32_t database, const Db
         if (target) {
             condition = value + " > 0 AND NOT EXISTS (SELECT 1 FROM " + target->GetIdentifier() + " WHERE "
                 + target->Qualify(target->GetKeyColumn()) + " = " + value + ")";
+            DbReferenceCondition when;
+
+            // Only the rows where the column refers (Spell's effectItemType_1 for create-item effects).
+            if (WowEditFindReferenceCondition(database, table.GetName(), name, when)) {
+                const int32_t whenColumn = table.FindColumn(when.column);
+
+                if (whenColumn < 0 || !when.count) {
+                    continue;
+                }
+
+                condition += " AND " + table.Qualify(whenColumn) + " IN (";
+
+                for (int32_t i = 0; i < when.count; i++) {
+                    condition += (i ? "," : "") + ToText(when.values[i]);
+                }
+
+                condition += ")";
+            }
         } else {
             condition = value + " <> 0 AND " + value + " NOT IN (";
 
@@ -134,6 +152,10 @@ bool WowEditValidateRecord(MySqlConnection& connection, int32_t database, const 
         issue.tag = 0;
 
         if (const char* targetName = WowEditFindReference(database, table.GetName(), name)) {
+            if (!WowEditReferenceApplies(database, record, column)) {
+                continue;
+            }
+
             const DbTable* target = value > 0 ? WowEditDbGetTable(database, targetName, error) : nullptr;
 
             if (!target || target->GetKeyColumn() < 0) {

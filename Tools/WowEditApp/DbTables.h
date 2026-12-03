@@ -30,6 +30,21 @@ std::string WowEditGetDisplay(const DbTable& table);
 // The table a column refers to (its key), or null. Spell's effectTriggerSpell_1 refers to Spell.
 const char* WowEditFindReference(int32_t database, const std::string& table, const std::string& column);
 
+// A column that refers to its table only for some values of another column of its row: Spell's effectItemType_1
+// holds an item for effect_1's create-item effects, a mask for the others. That column ("effect_1") and its values.
+struct DbReferenceCondition {
+    std::string column;
+    const int32_t* values;
+    int32_t count;
+};
+// False when the column refers to its table whatever its row holds (or refers to none).
+bool WowEditFindReferenceCondition(int32_t database, const std::string& table, const std::string& column,
+    DbReferenceCondition& condition);
+bool DbReferenceConditionHolds(const DbReferenceCondition& condition, int64_t value);
+// Whether the record's column refers to its table as the row stands: it has a reference, and its condition, if any,
+// holds (a condition column the table lacks: it does not).
+bool WowEditReferenceApplies(int32_t database, const DbRecord& record, size_t column);
+
 struct DbEnum;
 // The readable names of an enumerated column's values (DbEnumNames.h), or null. Spell's effect_1: SPELL_EFFECT.
 const DbEnum* WowEditFindEnum(int32_t database, const std::string& table, const std::string& column);

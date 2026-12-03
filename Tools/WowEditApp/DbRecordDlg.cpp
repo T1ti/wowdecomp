@@ -169,7 +169,8 @@ bool CDbRecordDlg::LookUpReferences(MySqlConnection& connection, int first, int 
             continue;
         }
 
-        if (!this->m_targets[i] || this->m_record.IsNull(i)) {
+        if (!this->m_targets[i] || this->m_record.IsNull(i)
+            || !WowEditReferenceApplies(this->m_database, this->m_record, i)) {
             continue;
         }
 
@@ -216,12 +217,34 @@ bool CDbRecordDlg::LookUpReferences(MySqlConnection& connection, int first, int 
 }
 
 void CDbRecordDlg::LookUpReference(int column) {
+    // The column, and those it says whether they refer (effect_1: effectItemType_1).
+    const DbTable& table = this->m_record.GetTable();
+    std::vector<int> columns(1, column);
+
+    for (int i = 0; i < static_cast<int>(table.GetNumColumns()); i++) {
+        DbReferenceCondition condition;
+
+        if (i != column
+            && WowEditFindReferenceCondition(this->m_database, table.GetName(), table.GetColumn(i).name, condition)
+            && table.FindColumn(condition.column) == column) {
+            columns.push_back(i);
+        }
+    }
+
     std::string error;
     WowEditDbRun(this->m_database, DBACCESS_READ, error, [&](MySqlConnection& connection, std::string& failure) {
-        return this->LookUpReferences(connection, column, column, failure);
+        for (int i : columns) {
+            if (!this->LookUpReferences(connection, i, i, failure)) {
+                return false;
+            }
+        }
+
+        return true;
     });
 
-    this->UpdateRow(column);
+    for (int i : columns) {
+        this->UpdateRow(i);
+    }
 }
 
 void CDbRecordDlg::UpdateRow(int column) {
