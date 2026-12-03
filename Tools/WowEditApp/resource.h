@@ -52,6 +52,7 @@
 #define IDC_TEXTURE_LIMIT               1045
 #define IDC_PREVIEW_LABEL               1046
 #define IDC_PREVIEW_ASSET               1047
+#define IDC_PORTAL_CULLING              1048
 #define IDC_LIVE_RELOAD                 1049
 // Project Settings: the page tabs, then the Database page's controls (IDC_DATABASE_FIRST..IDC_DATABASE_LAST,
 // shown with its tab). Each database's fields follow its HOST id in DATABASEFIELD order (ProjectSettingsDlg.cpp).

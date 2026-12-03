@@ -38,6 +38,7 @@ class CProjectSettingsDlg : public CDialog {
     afx_msg void OnHScroll(UINT code, UINT position, CScrollBar* scrollBar);
     afx_msg void OnWholeTiles();
     afx_msg void OnTerrainOcclusion();
+    afx_msg void OnPortalCulling();
     afx_msg void OnTextureLimit();
     afx_msg void OnDataPathChanged();
     afx_msg void OnProjectPathChanged();

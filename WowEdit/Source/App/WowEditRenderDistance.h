@@ -29,6 +29,10 @@
 //                    flips): the terrain, water and objects a horizon of nearer terrain hides are skipped. Faster when
 //                    looking along the ground, but it leaves holes that flicker while moving in hilly terrain at the
 //                    editor's distances. Default 0.
+//   PortalCulling    1: the client's WMO portal culling, as the game draws (WorldEditSetPortalCulling,
+//                    WorldEditHooks.h); 0: every WMO group in view draws, as with the debug build's portalVis command,
+//                    the exterior shells kept. See-Through WMOs turns it off while on and puts this back when it ends;
+//                    game view turns it on. The portalVis command can still flip it at any time. Default 0.
 //   Quality          the client's graphics quality (Video Options, FrameXML GraphicsQualityLevels), 1 Low to 5
 //                    Ultra: its ground clutter density and radius, particle density, weather density, projected
 //                    textures and the dynamic shadows' quality (the Shadows toggle's). The view and doodad distances
@@ -71,6 +75,8 @@ void WowEditSetWholeTiles(bool on);
 bool WowEditGetWholeTiles();
 void WowEditSetTerrainOcclusion(bool on);
 bool WowEditGetTerrainOcclusion();
+void WowEditSetPortalCulling(bool on);
+bool WowEditGetPortalCulling();
 // The textures a frame may bind (TextureLimit).
 static const uint32_t WOWEDIT_TEXTURE_LIMIT = 8000;
 void WowEditSetTextureLimit(bool on);
@@ -105,7 +111,8 @@ void WowEditSetQuality(int32_t quality);
 
 // Before the first map: set the editor view distance limit and apply the distances from WowEdit.ini.
 void WowEditRenderDistanceInitialize();
-// After game view (WowEditViewToggles.h), which has the game's distances while on: the editor's back.
+// After game view (WowEditViewToggles.h), which has the game's distances while on: the editor's back (the portal
+// culling setting among them).
 void WowEditRenderDistanceApply();
 // At exit: into WowEdit.ini.
 void WowEditRenderDistanceSave();

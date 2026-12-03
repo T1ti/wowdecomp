@@ -283,16 +283,17 @@ BEGIN
     LTEXT           "", IDC_TERRAIN_TILES_TEXT, 12, 138, 216, 8
     CONTROL         "", IDC_TERRAIN_TILES, "msctls_trackbar32", TBS_HORZ | TBS_AUTOTICKS | WS_TABSTOP, 8, 147, 222, 15
     LTEXT           "Each tile loads and draws whole or not at all; the far clip reaches past the farthest. Off: the game's square of the view distance.", IDC_STATIC, 12, 164, 216, 20
-    GROUPBOX        "Objects", IDC_STATIC, 6, 192, 228, 68
+    GROUPBOX        "Objects", IDC_STATIC, 6, 192, 228, 81
     LTEXT           "", IDC_DOODAD_DISTANCE_TEXT, 12, 204, 216, 8
     CONTROL         "", IDC_DOODAD_DISTANCE, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 8, 213, 222, 15
     LTEXT           "", IDC_OBJECT_VIEW_DISTANCE_TEXT, 12, 232, 216, 8
     CONTROL         "", IDC_OBJECT_VIEW_DISTANCE, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 8, 241, 222, 15
-    GROUPBOX        "Performance", IDC_STATIC, 6, 264, 228, 38
-    CONTROL         "Terrain occlusion culling (faster; holes flicker in hills)", IDC_TERRAIN_OCCLUSION, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 275, 216, 10
-    CONTROL         "At most 8000 textures a frame (the farthest terrain left out)", IDC_TEXTURE_LIMIT, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 288, 216, 10
-    GROUPBOX        "Project Files", IDC_STATIC, 6, 306, 228, 26
-    CONTROL         "Automatically reload changed project files", IDC_LIVE_RELOAD, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 317, 216, 10
+    CONTROL         "WMO portal culling (off: every WMO group in view draws)", IDC_PORTAL_CULLING, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 259, 216, 10
+    GROUPBOX        "Performance", IDC_STATIC, 6, 277, 228, 38
+    CONTROL         "Terrain occlusion culling (faster; holes flicker in hills)", IDC_TERRAIN_OCCLUSION, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 288, 216, 10
+    CONTROL         "At most 8000 textures a frame (the farthest terrain left out)", IDC_TEXTURE_LIMIT, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 301, 216, 10
+    GROUPBOX        "Project Files", IDC_STATIC, 6, 319, 228, 26
+    CONTROL         "Automatically reload changed project files", IDC_LIVE_RELOAD, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 12, 330, 216, 10
     GROUPBOX        "Data tables", IDC_DATA_SOURCE_GROUP, 6, 22, 228, 40
     CONTROL         "DBC files only (world editing; the data tables are not edited)", IDC_DATA_SOURCE_FILES, "Button", BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP, 12, 34, 216, 10
     CONTROL         "Databases (MySQL or MariaDB): edit the data tables", IDC_DATA_SOURCE_DATABASE, "Button", BS_AUTORADIOBUTTON, 12, 47, 216, 10

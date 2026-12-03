@@ -14,7 +14,7 @@
 //   StartX=, StartY=, StartZ=    the camera position on it; empty for a default (Northshire on map 0, the middle
 //                                of the map's terrain on the others)
 //   Quality=, ViewDistance=, DoodadDistance=, GroundClutter=, HorizonDistance=, TerrainTiles=, WholeTiles=,
-//   TextureLimit=, TerrainOcclusion=
+//   TextureLimit=, TerrainOcclusion=, PortalCulling=
 //                                the render distances and settings (WowEditRenderDistance.h); empty for the
 //                                editor's defaults
 //   Keyboard=AZERTY              the movement keys: QWERTY (W A S D) or AZERTY (Z Q S D); empty for the layout

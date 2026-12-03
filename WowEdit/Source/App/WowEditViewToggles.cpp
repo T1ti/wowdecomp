@@ -449,6 +449,9 @@ static void EnterGameView() {
     const WowEditQualityLevel& level = WowEditGetQualityLevel(WowEditGetQuality());
     ApplyShadows(true, DeviceShadowMode(level.shadowQuality));
     CWorld::enables = (s_gameEnables | GAME_VIEW_ENABLES) & ~GAME_VIEW_DEBUG_ENABLES;
+    // The game culls WMO groups through their portals, whatever the editor's PortalCulling setting (See-Through WMOs,
+    // turned off above, put that back): WowEditRenderDistanceApply puts the setting back when game view ends.
+    WorldEditSetPortalCulling(true);
     WorldEditSetBackgroundColor(nullptr);
 
     for (const WowEditViewToggle& toggle : s_toggles) {
@@ -499,7 +502,8 @@ static void LeaveGameView() {
     CWorld::enables = s_editorView.enables;
     WorldEditSetBackgroundColor(&EDITOR_BACKGROUND);
     // The editor's distances over the cvars put back (its view distance, ground clutter, horizon, doodad distance and
-    // terrain occlusion), in case they changed meanwhile.
+    // terrain occlusion, portal culling), in case they changed meanwhile. See-Through WMOs, if put back on above, keeps
+    // the culling off and the setting for when it ends.
     WowEditRenderDistanceApply();
 }
 

@@ -119,10 +119,16 @@ bool WorldEditUseTerrainSpecular(bool enableSpecularTerrain);
 // (WorldEditHidesMapObjGroup). A WMO's interior groups face inward (a room's walls, floor and ceiling face into the
 // room) and its exterior groups are the shell around them, facing out; without the shell, the near walls of a room seen
 // from outside are back faces and drop out, and the room shows as in a doll's house. portalVis never hides the
-// shells, in the editor either; turning the culling back on, from either side, ends See-Through WMOs. The editor's
-// picking (WowEdit/Source/App/WowEditPick.h) follows See-Through WMOs.
+// shells, in the editor either. Turning See-Through WMOs off puts the culling back as it was before it was turned on
+// (the editor's PortalCulling setting, or what portalVis left), not always on; turning the culling back on with portalVis
+// meanwhile ends See-Through WMOs and leaves the culling on. The editor's picking (WowEdit/Source/App/WowEditPick.h)
+// follows See-Through WMOs.
 void WorldEditSetSeeThroughMapObjs(bool on);
 bool WorldEditGetSeeThroughMapObjs();
+// The editor's portal culling setting (WowEditRenderDistance.h): on, the world culls WMO groups through their portals
+// as the game does. While See-Through WMOs is on, the culling stays off and the setting is what See-Through WMOs puts
+// back when it ends.
+void WorldEditSetPortalCulling(bool on);
 // The groups See-Through WMOs leaves out: an exterior group (not always drawn) whose bounds meet those of an interior
 // group of the same WMO.
 bool WorldEditHidesMapObjGroup(const CMapObj* mapObj, uint32_t groupNum);

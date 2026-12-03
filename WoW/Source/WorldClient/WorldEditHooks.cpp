@@ -125,9 +125,11 @@ bool WorldEditUseTerrainSpecular(bool enableSpecularTerrain) {
 // hidden, which only this toggle asks for (portalVis turns the culling off alone).
 
 static bool s_seeThroughMapObjs;
+// The culling switch as it was before See-Through WMOs turned it off (CWorld::NoPortalCulling), put back when it ends.
+static bool s_noPortalCullingBeforeSeeThrough;
 
 // On while the toggle is on and the culling still off: whatever turns the culling back on (portalVis) ends it too, so a
-// later portalVis does not bring the shell hiding back.
+// later portalVis does not bring the shell hiding back (and the culling stays as portalVis left it).
 static bool SeeThroughMapObjs() {
     if (s_seeThroughMapObjs && !CWorld::NoPortalCulling()) {
         s_seeThroughMapObjs = false;
@@ -136,9 +138,28 @@ static bool SeeThroughMapObjs() {
     return s_seeThroughMapObjs;
 }
 
+void WorldEditSetPortalCulling(bool on) {
+    if (SeeThroughMapObjs()) {
+        s_noPortalCullingBeforeSeeThrough = !on;
+        return;
+    }
+
+    CWorld::SetNoPortalCulling(!on);
+}
+
 void WorldEditSetSeeThroughMapObjs(bool on) {
-    s_seeThroughMapObjs = on;
-    CWorld::SetNoPortalCulling(on);
+    if (on == SeeThroughMapObjs()) {
+        return;
+    }
+
+    if (on) {
+        s_noPortalCullingBeforeSeeThrough = CWorld::NoPortalCulling();
+        s_seeThroughMapObjs = true;
+        CWorld::SetNoPortalCulling(true);
+    } else {
+        s_seeThroughMapObjs = false;
+        CWorld::SetNoPortalCulling(s_noPortalCullingBeforeSeeThrough);
+    }
 }
 
 bool WorldEditGetSeeThroughMapObjs() {

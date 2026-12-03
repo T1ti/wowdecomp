@@ -221,7 +221,8 @@ int32_t CWorld::ConsoleCommand_ShowPortals(const char* command, const char* argu
 // display (Enable_ShowOccluders, the port's showOccluders command). Port: the command switches the portal culling of
 // WMO groups (CWorld::NoPortalCulling, on a port bit of its own), and nothing else, in the editor too: the editor's
 // See-Through WMOs turns the same switch off and hides the exterior shells on top of it; turning the culling back on
-// here ends See-Through WMOs as well. "Portal vis enabled" is the game's culling, as at start-up.
+// here ends See-Through WMOs as well. "Portal vis enabled" is the game's culling, as at start-up in the client; the
+// editor starts from its PortalCulling setting (off by default; WowEdit/Source/App/WowEditRenderDistance.h).
 int32_t CWorld::ConsoleCommand_PortalVis(const char* command, const char* arguments) {
     if (CWorld::NoPortalCulling()) {
         ConsoleWrite("Portal vis enabled.", DEFAULT_COLOR);

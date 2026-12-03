@@ -56,6 +56,7 @@ BEGIN_MESSAGE_MAP(CProjectSettingsDlg, CDialog)
     ON_WM_HSCROLL()
     ON_BN_CLICKED(IDC_WHOLE_TILES, &CProjectSettingsDlg::OnWholeTiles)
     ON_BN_CLICKED(IDC_TERRAIN_OCCLUSION, &CProjectSettingsDlg::OnTerrainOcclusion)
+    ON_BN_CLICKED(IDC_PORTAL_CULLING, &CProjectSettingsDlg::OnPortalCulling)
     ON_BN_CLICKED(IDC_TEXTURE_LIMIT, &CProjectSettingsDlg::OnTextureLimit)
     ON_EN_KILLFOCUS(IDC_DATA_PATH, &CProjectSettingsDlg::OnDataPathChanged)
     ON_EN_KILLFOCUS(IDC_PROJECT_PATH, &CProjectSettingsDlg::OnProjectPathChanged)
@@ -180,6 +181,8 @@ void CProjectSettingsDlg::Refresh() {
     this->CheckDlgButton(IDC_WHOLE_TILES, wholeTiles ? BST_CHECKED : BST_UNCHECKED);
     this->GetDlgItem(IDC_TERRAIN_OCCLUSION)->EnableWindow(editable);
     this->CheckDlgButton(IDC_TERRAIN_OCCLUSION, active && WowEditGetTerrainOcclusion() ? BST_CHECKED : BST_UNCHECKED);
+    this->GetDlgItem(IDC_PORTAL_CULLING)->EnableWindow(editable);
+    this->CheckDlgButton(IDC_PORTAL_CULLING, active && WowEditGetPortalCulling() ? BST_CHECKED : BST_UNCHECKED);
     this->GetDlgItem(IDC_TEXTURE_LIMIT)->EnableWindow(editable);
     this->CheckDlgButton(IDC_TEXTURE_LIMIT, WowEditGetTextureLimit() ? BST_CHECKED : BST_UNCHECKED);
     this->GetDlgItem(IDC_LIVE_RELOAD)->EnableWindow(active);
@@ -242,6 +245,15 @@ void CProjectSettingsDlg::OnHScroll(UINT code, UINT position, CScrollBar* scroll
 void CProjectSettingsDlg::OnTerrainOcclusion() {
     if (HasSession()) {
         WowEditSetTerrainOcclusion(this->IsDlgButtonChecked(IDC_TERRAIN_OCCLUSION) == BST_CHECKED);
+    }
+
+    this->Refresh();
+    ReturnFocusToView();
+}
+
+void CProjectSettingsDlg::OnPortalCulling() {
+    if (HasSession()) {
+        WowEditSetPortalCulling(this->IsDlgButtonChecked(IDC_PORTAL_CULLING) == BST_CHECKED);
     }
 
     this->Refresh();

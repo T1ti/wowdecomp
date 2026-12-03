@@ -40,11 +40,13 @@ static int32_t s_quality = WOWEDITQUALITY_ULTRA;
 static const char* const WHOLE_TILES_KEY = "WholeTiles";
 static const char* const TERRAIN_OCCLUSION_KEY = "TerrainOcclusion";
 static const char* const TEXTURE_LIMIT_KEY = "TextureLimit";
+static const char* const PORTAL_CULLING_KEY = "PortalCulling";
 
 static float s_values[NUM_WOWEDITDISTANCES];
 static bool s_wholeTiles = true;
 static bool s_textureLimit = true;
 static bool s_terrainOcclusion;
+static bool s_portalCulling;
 
 const WowEditDistanceInfo& WowEditGetDistanceInfo(int32_t distance) {
     return s_distances[distance];
@@ -89,6 +91,11 @@ static void ApplyTerrainOcclusion() {
     }
 }
 
+// Through the hooks: while See-Through WMOs is on, it becomes the state See-Through WMOs puts back when it ends.
+static void ApplyPortalCulling() {
+    WorldEditSetPortalCulling(s_portalCulling);
+}
+
 // Game view keeps the values for when it ends: the world has the game's meanwhile.
 void WowEditSetDistance(int32_t distance, float value) {
     const WowEditDistanceInfo& info = s_distances[distance];
@@ -118,6 +125,18 @@ void WowEditSetTerrainOcclusion(bool on) {
 
 bool WowEditGetTerrainOcclusion() {
     return s_terrainOcclusion;
+}
+
+void WowEditSetPortalCulling(bool on) {
+    s_portalCulling = on;
+
+    if (!WowEditWorldGetGameView()) {
+        ApplyPortalCulling();
+    }
+}
+
+bool WowEditGetPortalCulling() {
+    return s_portalCulling;
 }
 
 void WowEditSetTextureLimit(bool on) {
@@ -167,6 +186,7 @@ void WowEditSetQuality(int32_t quality) {
 void WowEditRenderDistanceInitialize() {
     s_wholeTiles = WowEditSettingsGetFloat(WHOLE_TILES_KEY, 1.0f) != 0.0f;
     WowEditSetTerrainOcclusion(WowEditSettingsGetFloat(TERRAIN_OCCLUSION_KEY, 0.0f) != 0.0f);
+    WowEditSetPortalCulling(WowEditSettingsGetFloat(PORTAL_CULLING_KEY, 0.0f) != 0.0f);
     s_textureLimit = WowEditSettingsGetFloat(TEXTURE_LIMIT_KEY, 1.0f) != 0.0f;
 
     s_quality = static_cast<int32_t>(WowEditSettingsGetFloat(QUALITY_KEY, static_cast<float>(WOWEDITQUALITY_ULTRA)) + 0.5f);
@@ -183,6 +203,7 @@ void WowEditRenderDistanceInitialize() {
 void WowEditRenderDistanceApply() {
     ApplyQuality();
     ApplyTerrainOcclusion();
+    ApplyPortalCulling();
 
     for (int32_t i = 0; i < NUM_WOWEDITDISTANCES; i++) {
         ApplyDistance(i);
@@ -192,6 +213,7 @@ void WowEditRenderDistanceApply() {
 void WowEditRenderDistanceSave() {
     WowEditSettingsSetFloat(WHOLE_TILES_KEY, s_wholeTiles ? 1.0f : 0.0f);
     WowEditSettingsSetFloat(TERRAIN_OCCLUSION_KEY, WowEditGetTerrainOcclusion() ? 1.0f : 0.0f);
+    WowEditSettingsSetFloat(PORTAL_CULLING_KEY, s_portalCulling ? 1.0f : 0.0f);
     WowEditSettingsSetFloat(TEXTURE_LIMIT_KEY, s_textureLimit ? 1.0f : 0.0f);
     WowEditSettingsSetFloat(QUALITY_KEY, static_cast<float>(s_quality));
 
