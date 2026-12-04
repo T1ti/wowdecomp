@@ -9,12 +9,15 @@
 #include "WowEdit/Source/App/WowEditAdtFile.h"
 #include "WowEdit/Source/App/WowEditAreaEdits.h"
 #include "WowEdit/Source/App/WowEditAssets.h"
+#include "WowEdit/Source/App/WowEditChunkEdits.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditTerrainEdits.h"
 #include "WowEdit/Source/App/WowEditUndo.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
 #include "WowEdit/Source/App/WowEditWorldView.h"
+#include "WowEdit/Source/WowEditTerrain.h"
+#include "WoW/Source/WorldClient/WorldEditHooks.h"
 
 // See WowEditSession.h.
 
@@ -23,16 +26,29 @@ struct CWowEditSession::Members {
     CWowEditUndoer undoer;
     CWowEditAreaEdits areaEdits;
     CWowEditTerrainEdits terrainEdits;
+    CWowEditChunkEdits chunkEdits;
 
-    Members() : areaEdits(undoer), terrainEdits(undoer) {
+    Members() : areaEdits(undoer), terrainEdits(undoer), chunkEdits(undoer) {
     }
 };
 
+// The client's one chunk-created hook, for every edit store that keeps chunk data in memory.
+static CWowEditSession::Members* s_members;
+
+static void OnChunkCreated(CMapChunk* chunk) {
+    if (s_members) {
+        s_members->terrainEdits.ChunkCreated(chunk);
+        s_members->chunkEdits.ChunkCreated(chunk);
+    }
+}
+
 CWowEditSession::CWowEditSession() {
     this->m_members = new Members();
+    s_members = this->m_members;
+    WorldEditSetChunkCreated(OnChunkCreated);
 
     const WowEditSettings& settings = WowEditGetSettings();
-    WowEditWorldInitialize(this->m_members->areaEdits, this->m_members->terrainEdits);
+    WowEditWorldInitialize(this->m_members->areaEdits, this->m_members->terrainEdits, this->m_members->chunkEdits);
     WowEditWorldSetAzerty(settings.m_azerty);
     WowEditViewTogglesInitialize();
     WowEditRenderDistanceInitialize();
@@ -55,6 +71,9 @@ CWowEditSession::~CWowEditSession() {
     WowEditSetGameView(false);
     WowEditRenderDistanceSave();
     WowEditWorldShutdown();
+    WorldEditSetChunkCreated(nullptr);
+    s_members = nullptr;
+    WowEditTerrainSetChunkTool(WOWEDITCHUNKTOOL_NONE);
     this->m_members->undoer.Clear();
     delete this->m_members;
 }
@@ -71,12 +90,14 @@ bool CWowEditSession::CanRedo() {
 void CWowEditSession::Undo() {
     this->m_members->areaEdits.CancelPicks();
     this->m_members->terrainEdits.EndStroke();
+    this->m_members->chunkEdits.EndStroke();
     this->m_members->undoer.Undo();
 }
 
 void CWowEditSession::Redo() {
     this->m_members->areaEdits.CancelPicks();
     this->m_members->terrainEdits.EndStroke();
+    this->m_members->chunkEdits.EndStroke();
     this->m_members->undoer.Redo();
 }
 
@@ -102,6 +123,11 @@ bool CWowEditSession::OpenMap(int32_t mapId, const C3Vector* position) {
         return false;
     }
 
+    if (this->m_members->chunkEdits.HasUnsavedChanges() || this->m_members->chunkEdits.IsStroking()) {
+        ConsolePrintf("WowEdit: save the current map's hole and impassable edits before opening another map");
+        return false;
+    }
+
     return this->m_members->areaEdits.OpenMap(mapId, position, WowEditGetSettings().m_iniPath);
 }
 
@@ -119,11 +145,13 @@ void CWowEditSession::SetAreaPainting(bool painting) {
 }
 
 bool CWowEditSession::HasUnsavedChanges() {
-    return this->m_members->areaEdits.HasUnsavedChanges() || this->m_members->terrainEdits.HasUnsavedChanges();
+    return this->m_members->areaEdits.HasUnsavedChanges() || this->m_members->terrainEdits.HasUnsavedChanges()
+        || this->m_members->chunkEdits.HasUnsavedChanges();
 }
 
 bool CWowEditSession::HasPendingActions() {
-    return this->m_members->areaEdits.HasPendingActions() || this->m_members->terrainEdits.IsStroking();
+    return this->m_members->areaEdits.HasPendingActions() || this->m_members->terrainEdits.IsStroking()
+        || this->m_members->chunkEdits.IsStroking();
 }
 
 // Each edited tile read once (the project's loose ADT when there is one, as the project folder is read first, otherwise
@@ -132,6 +160,7 @@ bool CWowEditSession::HasPendingActions() {
 bool CWowEditSession::SaveChanges(uint32_t* savedTiles) {
     CWowEditAreaEdits& areaEdits = this->m_members->areaEdits;
     CWowEditTerrainEdits& terrainEdits = this->m_members->terrainEdits;
+    CWowEditChunkEdits& chunkEdits = this->m_members->chunkEdits;
 
     if (savedTiles) {
         *savedTiles = 0;
@@ -156,6 +185,7 @@ bool CWowEditSession::SaveChanges(uint32_t* savedTiles) {
     TSGrowableArray<uint32_t> tiles;
     areaEdits.CollectTiles(tiles);
     terrainEdits.CollectTiles(tiles);
+    chunkEdits.CollectTiles(tiles);
 
     CWowEditTileWriter writer;
     for (uint32_t i = 0; i < tiles.Count(); i++) {
@@ -176,7 +206,7 @@ bool CWowEditSession::SaveChanges(uint32_t* savedTiles) {
 
         CWowEditAdtView adt;
         const bool written = adt.Open(data, size) && areaEdits.WriteTile(tiles[i], adt) && terrainEdits.WriteTile(tiles[i], adt)
-            && writer.Stage(target, data, size);
+            && chunkEdits.WriteTile(tiles[i], adt) && writer.Stage(target, data, size);
         SFileUnloadFile(data);
         if (!written) {
             ConsolePrintf("WowEdit: could not save ADT %s", target);
@@ -198,6 +228,7 @@ bool CWowEditSession::SaveChanges(uint32_t* savedTiles) {
 
     areaEdits.CommitSave();
     terrainEdits.CommitSave();
+    chunkEdits.CommitSave();
     if (savedTiles) {
         *savedTiles = tiles.Count();
     }
@@ -208,6 +239,7 @@ bool CWowEditSession::SaveChanges(uint32_t* savedTiles) {
 void CWowEditSession::DiscardChanges() {
     // The terrain first: a stroke in progress ends as an undo step, which the area edits' discard then clears.
     this->m_members->terrainEdits.DiscardChanges();
+    this->m_members->chunkEdits.DiscardChanges();
     this->m_members->areaEdits.DiscardChanges();
 }
 

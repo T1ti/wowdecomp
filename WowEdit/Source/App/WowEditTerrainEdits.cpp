@@ -31,8 +31,6 @@ static const int32_t INNER_PER_AXIS = MAP_CHUNKS_PER_MAP_AXIS * CELLS_PER_CHUNK;
 static const float RAISE_SPEED = 30.0f;
 static const float LEVEL_RATE = 4.0f;
 
-static CWowEditTerrainEdits* s_instance;
-
 // ---- The vertex grid
 
 struct VertexRef {
@@ -364,13 +362,9 @@ class CWowEditTerrainChange : public CWowEditUndoable {
 // ---- CWowEditTerrainEdits
 
 CWowEditTerrainEdits::CWowEditTerrainEdits(CWowEditUndoer& undoer) : m_undoer(undoer) {
-    s_instance = this;
-    WorldEditSetChunkCreated(OnChunkCreated);
 }
 
 CWowEditTerrainEdits::~CWowEditTerrainEdits() {
-    WorldEditSetChunkCreated(nullptr);
-    s_instance = nullptr;
 
     for (uint32_t i = 0; i < this->m_strokeChunks.Count(); i++) {
         delete this->m_strokeChunks[i].change;
@@ -384,13 +378,13 @@ CWowEditTerrainEdits::~CWowEditTerrainEdits() {
 }
 
 // A chunk created from its area's copy of the file, read again from the file when the tile streamed out: the edits back.
-void CWowEditTerrainEdits::OnChunkCreated(CMapChunk* chunk) {
+void CWowEditTerrainEdits::ChunkCreated(CMapChunk* chunk) {
     uint32_t index;
-    if (!s_instance || !s_instance->FindEdit(WowEditChunkKey(chunk->cOffset.x, chunk->cOffset.y), &index)) {
+    if (!this->FindEdit(WowEditChunkKey(chunk->cOffset.x, chunk->cOffset.y), &index)) {
         return;
     }
 
-    WriteChunk(chunk, *s_instance->m_edits[index].current);
+    WriteChunk(chunk, *this->m_edits[index].current);
     chunk->CreateBounds();
 }
 

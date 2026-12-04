@@ -13,6 +13,7 @@
 #include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
 #include "WowEdit/Source/App/WowEditWorldView.h"
+#include "WowEdit/Source/WowEdit.h"
 #include "WowEdit/Source/WowEditTerrain.h"
 
 // See EditTools.h.
@@ -217,6 +218,84 @@ void CAreaTool::OnToolAreaPaint() {
 }
 
 void CAreaTool::OnUpdateToolAreaPaint(CCmdUI* cmdUI) {
+    this->Update(cmdUI);
+}
+
+// ---- Holes and Impassable Terrain
+
+bool CChunkTool::IsUp() {
+    return WowEditTerrainGetChunkTool() == this->m_tool;
+}
+
+void CChunkTool::SetUp(bool up) {
+    if (up) {
+        WowEditTerrainSetChunkTool(this->m_tool);
+    } else if (this->IsUp()) {
+        WowEditTerrainSetChunkTool(WOWEDITCHUNKTOOL_NONE);
+    }
+}
+
+// Not before a map is open.
+bool CChunkTool::CanUse() {
+    return this->m_document.GetMapId() >= 0;
+}
+
+BEGIN_MESSAGE_MAP(CHolesTool, CChunkTool)
+    ON_COMMAND(ID_TOOL_HOLES, &CHolesTool::OnToolHoles)
+    ON_UPDATE_COMMAND_UI(ID_TOOL_HOLES, &CHolesTool::OnUpdateToolHoles)
+END_MESSAGE_MAP()
+
+CHolesTool::CHolesTool(CWowEditDoc& document) : CChunkTool(document, WOWEDITCHUNKTOOL_HOLES) {
+}
+
+void CHolesTool::OnToolHoles() {
+    this->Toggle();
+}
+
+void CHolesTool::OnUpdateToolHoles(CCmdUI* cmdUI) {
+    this->Update(cmdUI);
+}
+
+BEGIN_MESSAGE_MAP(CImpassableTool, CChunkTool)
+    ON_COMMAND(ID_TOOL_IMPASSABLE, &CImpassableTool::OnToolImpassable)
+    ON_UPDATE_COMMAND_UI(ID_TOOL_IMPASSABLE, &CImpassableTool::OnUpdateToolImpassable)
+END_MESSAGE_MAP()
+
+CImpassableTool::CImpassableTool(CWowEditDoc& document) : CChunkTool(document, WOWEDITCHUNKTOOL_IMPASSABLE) {
+}
+
+void CImpassableTool::SetUp(bool up) {
+    if (up == this->IsUp()) {
+        return;
+    }
+
+    CChunkTool::SetUp(up);
+    const WowEditViewToggle* grid = WowEditFindViewToggle(WOWEDITVIEW_GRID);
+
+    if (up) {
+        this->m_gridWasOn = grid->get();
+        this->m_overlayWas = WowEditTerrainGetOverlay();
+        grid->set(true);
+        WowEditTerrainSetOverlay(WOWEDITOVERLAY_IMPASSABLE);
+        WowEditPrepareTerrainOverlays();
+        return;
+    }
+
+    if (!this->m_gridWasOn) {
+        grid->set(false);
+    }
+
+    // Unless another overlay was turned on meanwhile.
+    if (WowEditTerrainGetOverlay() == WOWEDITOVERLAY_IMPASSABLE) {
+        WowEditTerrainSetOverlay(this->m_overlayWas);
+    }
+}
+
+void CImpassableTool::OnToolImpassable() {
+    this->Toggle();
+}
+
+void CImpassableTool::OnUpdateToolImpassable(CCmdUI* cmdUI) {
     this->Update(cmdUI);
 }
 

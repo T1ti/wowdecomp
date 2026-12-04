@@ -44,7 +44,7 @@ class CWowEditSession {
     bool IsAreaPainting();
     void SetAreaPainting(bool painting);
 
-    // The current map's edits (WowEditAreaEdits.h, WowEditTerrainEdits.h).
+    // The current map's edits (WowEditAreaEdits.h, WowEditTerrainEdits.h, WowEditChunkEdits.h).
     bool HasUnsavedChanges();
     // Clicks not yet applied (they apply in the next frame); nothing can be saved until then.
     bool HasPendingActions();
@@ -52,8 +52,9 @@ class CWowEditSession {
     bool SaveChanges(uint32_t* savedTiles = nullptr);
     void DiscardChanges();
 
-    private:
     struct Members;
+
+    private:
     Members* m_members;
 };
 

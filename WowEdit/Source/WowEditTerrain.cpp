@@ -18,6 +18,7 @@
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
+#include "WoW/Common/MapDefs.h"
 #include "WowEdit/Source/WowEditShaders.h"
 #include "Engine/Source/Tempest/cmath.h"
 
@@ -27,6 +28,9 @@ static int32_t s_grid = WOWEDITGRID_OFF;
 static bool s_slopes;
 static int32_t s_overlay = WOWEDITOVERLAY_OFF;
 static WowEditBrushSettings s_brush = { false, 10.0f, 0.5f, WOWEDITBRUSHMODE_HILL_SOFT, 0.5f };
+static int32_t s_chunkTool = WOWEDITCHUNKTOOL_NONE;
+// By tool (port defaults): a hole under the cursor, a few chunks.
+static float s_chunkBrushRadius[NUM_WOWEDITCHUNKTOOLS] = { 0.0f, 4.0f, 20.0f };
 static C3Vector s_brushPoint; // the terrain point under the cursor
 static bool s_brushPointValid;
 static CGxTex* s_brushTexture;
@@ -147,8 +151,9 @@ static CGxTex* BrushTexture() {
     return s_brushTexture;
 }
 
+// The Holes tool's cursor sees through holes, as its strokes do (App/WowEditChunkEdits.h).
 static void UpdateBrushPoint() {
-    s_brushPointValid = WowEditWorldPickTerrain(s_brushPoint);
+    s_brushPointValid = WowEditWorldPickTerrain(s_brushPoint, s_chunkTool == WOWEDITCHUNKTOOL_HOLES);
 }
 
 // ---- Overlays
@@ -201,8 +206,9 @@ static void AreaColor(int32_t areaId, float* color) {
     color[3] = OVERLAY_ALPHA;
 }
 
-// Per render chunk: the block corner and the chunk colors. False when no map chunk of it has an area.
-static bool SetAreaOverlayConstants(CMapRenderChunk* renderChunk) {
+// Per render chunk: the block corner and the chunk colors, each map chunk's from color (false: clear). False when no
+// map chunk of it has a color.
+static bool SetOverlayChunkColors(CMapRenderChunk* renderChunk, bool (*color)(const CMapChunk& chunk, float* rgba)) {
     float constants[NUM_WOWEDITCONSTS][4] = {};
     constants[WOWEDITCONST_PROJECT_X][0] = 1.0f;
     constants[WOWEDITCONST_PROJECT_Y][1] = 1.0f;
@@ -227,9 +233,9 @@ static bool SetAreaOverlayConstants(CMapRenderChunk* renderChunk) {
 
     for (uint32_t i = 0; i < MAP_CHUNKS_PER_RENDER_BATCH; i++) {
         CMapChunk* chunk = renderChunk->m_chunks[i];
+        float rgba[4];
 
-        const int32_t areaId = chunk ? WowEditWorldGetAreaId(*chunk) : 0;
-        if (!areaId) {
+        if (!chunk || !color(*chunk, rgba)) {
             continue;
         }
 
@@ -241,7 +247,10 @@ static bool SetAreaOverlayConstants(CMapRenderChunk* renderChunk) {
             continue;
         }
 
-        AreaColor(areaId, constants[WOWEDITCONST_OVERLAY_CHUNK_COLOR + blockX + 2 * blockY]);
+        for (uint32_t j = 0; j < 4; j++) {
+            constants[WOWEDITCONST_OVERLAY_CHUNK_COLOR + blockX + 2 * blockY][j] = rgba[j];
+        }
+
         any = true;
     }
 
@@ -250,6 +259,35 @@ static bool SetAreaOverlayConstants(CMapRenderChunk* renderChunk) {
     }
 
     return any;
+}
+
+static bool AreaChunkColor(const CMapChunk& chunk, float* rgba) {
+    const int32_t areaId = WowEditWorldGetAreaId(chunk);
+
+    if (!areaId) {
+        return false;
+    }
+
+    AreaColor(areaId, rgba);
+    return true;
+}
+
+// Impassable chunks (WOWEDITOVERLAY_IMPASSABLE): each map chunk whose MCNK flags have IMPASSABLE (the header the
+// Impassable Terrain tool edits, App/WowEditChunkEdits.h) in translucent red; the others stay clear.
+static bool ImpassableChunkColor(const CMapChunk& chunk, float* rgba) {
+    if (!(chunk.header->flags & SMChunk::FLAGS::IMPASSABLE)) {
+        return false;
+    }
+
+    rgba[0] = 1.0f;
+    rgba[1] = 0.1f;
+    rgba[2] = 0.1f;
+    rgba[3] = OVERLAY_ALPHA;
+    return true;
+}
+
+static bool SetOverlayConstants(CMapRenderChunk* renderChunk) {
+    return SetOverlayChunkColors(renderChunk, s_overlay == WOWEDITOVERLAY_IMPASSABLE ? ImpassableChunkColor : AreaChunkColor);
 }
 
 // The area under the cursor, as a label above the ground: its name and ID, and its zone's when it is a subzone.
@@ -302,14 +340,14 @@ static void SetBrushConstants(float radius, const float* tint) {
 }
 
 // The chunks the brush reaches, from their bounding spheres (world coordinates), seen from above.
-static uint32_t BrushChunks(CMapRenderChunk* const* chunks, uint32_t count, TSGrowableArray<CMapRenderChunk*>& reached) {
+static uint32_t BrushChunks(CMapRenderChunk* const* chunks, uint32_t count, float radius, TSGrowableArray<CMapRenderChunk*>& reached) {
     reached.SetCount(0);
 
     for (uint32_t i = 0; i < count; i++) {
         const CAaSphere& sphere = chunks[i]->m_sphere;
         float dx = sphere.c.x - s_brushPoint.x;
         float dy = sphere.c.y - s_brushPoint.y;
-        float reach = sphere.r + s_brush.radius;
+        float reach = sphere.r + radius;
 
         if (dx * dx + dy * dy <= reach * reach) {
             *reached.New() = chunks[i];
@@ -393,12 +431,14 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
     CGxShader* brushShader = nullptr;
     CGxShader* overlaysShader = s_overlay != WOWEDITOVERLAY_OFF ? WowEditShaderGet(WOWEDITSHADER_OVERLAYS) : nullptr;
 
-    // The cursor's terrain point, for the brush and the area label.
-    if (s_brush.enabled || s_overlay == WOWEDITOVERLAY_AREAS) {
+    // The cursor's terrain point, for the brushes and the area label.
+    const bool chunkBrush = s_chunkTool != WOWEDITCHUNKTOOL_NONE;
+
+    if (s_brush.enabled || chunkBrush || s_overlay == WOWEDITOVERLAY_AREAS) {
         UpdateBrushPoint();
     }
 
-    if (s_brush.enabled) {
+    if (s_brush.enabled || chunkBrush) {
         brushShader = s_brushPointValid ? WowEditShaderGet(WOWEDITSHADER_BRUSH) : nullptr;
     }
 
@@ -434,7 +474,7 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
     if (cellTexture) {
         device->RsSet(GxRs_PixelShader, overlaysShader);
         device->RsSet(GxRs_Texture0, cellTexture);
-        DrawChunks(chunks, count, view, projection, SetAreaOverlayConstants);
+        DrawChunks(chunks, count, view, projection, SetOverlayConstants);
         device->RsSet(GxRs_Texture0, static_cast<void*>(nullptr));
 
         if (s_overlay == WOWEDITOVERLAY_AREAS) {
@@ -454,11 +494,21 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
         DrawChunks(chunks, count, view, projection);
     }
 
-    // The brush last, over the other overlays, on the chunks it reaches.
+    // The brush last, over the other overlays, on the chunks it reaches. A chunk tool's brush is its outer circle alone,
+    // at least a hole wide so that it shows.
     static TSGrowableArray<CMapRenderChunk*> s_brushChunks;
     CGxTex* brushTexture = brushShader ? BrushTexture() : nullptr;
 
-    if (brushTexture && BrushChunks(chunks, count, s_brushChunks)) {
+    if (brushTexture && chunkBrush) {
+        const float radius = fmaxf(s_chunkBrushRadius[s_chunkTool], SMOLTILE_SIZE);
+
+        if (BrushChunks(chunks, count, radius, s_brushChunks)) {
+            device->RsSet(GxRs_PixelShader, brushShader);
+            device->RsSet(GxRs_Texture0, brushTexture);
+            SetBrushConstants(radius, s_brushOuterTint);
+            DrawChunks(s_brushChunks.m_data, s_brushChunks.Count(), view, projection);
+        }
+    } else if (brushTexture && BrushChunks(chunks, count, s_brush.radius, s_brushChunks)) {
         device->RsSet(GxRs_PixelShader, brushShader);
         device->RsSet(GxRs_Texture0, brushTexture);
         CMapRenderChunk* const* reached = s_brushChunks.m_data;
@@ -476,7 +526,8 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
 }
 
 static void UpdateTerrainPass() {
-    WorldEditSetTerrainPass(s_grid >= 0 || s_slopes || s_brush.enabled || s_overlay != WOWEDITOVERLAY_OFF ? TerrainPass : nullptr);
+    const bool any = s_grid >= 0 || s_slopes || s_brush.enabled || s_chunkTool != WOWEDITCHUNKTOOL_NONE || s_overlay != WOWEDITOVERLAY_OFF;
+    WorldEditSetTerrainPass(any ? TerrainPass : nullptr);
 }
 
 bool WowEditTerrainPrepare() {
@@ -490,7 +541,7 @@ bool WowEditTerrainPrepare() {
         ready = WowEditShaderGet(WOWEDITSHADER_SLOPES) != nullptr && ready;
     }
 
-    if (s_brush.enabled) {
+    if (s_brush.enabled || s_chunkTool != WOWEDITCHUNKTOOL_NONE) {
         ready = WowEditShaderGet(WOWEDITSHADER_BRUSH) != nullptr && ready;
     }
 
@@ -547,4 +598,30 @@ void WowEditTerrainSetBrush(const WowEditBrushSettings& settings) {
 
 WowEditBrushSettings WowEditTerrainGetBrush() {
     return s_brush;
+}
+
+void WowEditTerrainSetChunkTool(int32_t tool) {
+    const int32_t chunkTool = tool > WOWEDITCHUNKTOOL_NONE && tool < NUM_WOWEDITCHUNKTOOLS ? tool : WOWEDITCHUNKTOOL_NONE;
+    const bool starting = chunkTool != WOWEDITCHUNKTOOL_NONE && s_chunkTool == WOWEDITCHUNKTOOL_NONE;
+    s_chunkTool = chunkTool;
+    s_brushPointValid = false;
+    UpdateTerrainPass();
+
+    if (starting) {
+        WowEditPrepareTerrainOverlays();
+    }
+}
+
+int32_t WowEditTerrainGetChunkTool() {
+    return s_chunkTool;
+}
+
+void WowEditTerrainSetChunkBrushRadius(int32_t tool, float radius) {
+    if (tool > WOWEDITCHUNKTOOL_NONE && tool < NUM_WOWEDITCHUNKTOOLS && radius >= 0.0f) {
+        s_chunkBrushRadius[tool] = radius < WOWEDITCHUNKBRUSH_MAX_RADIUS ? radius : WOWEDITCHUNKBRUSH_MAX_RADIUS;
+    }
+}
+
+float WowEditTerrainGetChunkBrushRadius(int32_t tool) {
+    return tool > WOWEDITCHUNKTOOL_NONE && tool < NUM_WOWEDITCHUNKTOOLS ? s_chunkBrushRadius[tool] : 0.0f;
 }

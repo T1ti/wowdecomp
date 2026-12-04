@@ -6,6 +6,7 @@
 // main toolbar along the top, the tools down the left, the display toggles along the bottom) and the status bar. The
 // menus and accelerators come from WowEdit.rc, the buttons from the tables in MainFrm.cpp. The Render Distance bar
 // docks on the right, hidden until asked for; the Terrain window (TerrainDlg.h) is out while the terrain tools are, the
+// Holes and Impassable Terrain window (ChunkToolDlg.h) while one of those tools is, the
 // Spawn Tool (SpawnToolDlg.h) while its tool is (CSpawnTool), the World window (WorldDlg.h) until closed. The bar
 // layout and the window placement are kept in WowEdit.ini. The data tables' list windows (Spells > Spells...) are DbTables.h's.
 //
@@ -13,6 +14,7 @@
 // Windows look of 2010 screenshots and a column of dots under the visual styles of later Windows, as here.
 
 #include "StdAfx.h"
+#include "ChunkToolDlg.h"
 #include "ControlBars.h"
 #include "TerrainDlg.h"
 #include "ProjectSettingsDlg.h"
@@ -51,6 +53,7 @@ class CMainFrame : public CFrameWnd {
     private:
     void SavePlacement();
     void UpdateSpawnTool(bool up);
+    void UpdateChunkTool(int32_t tool);
     void ShowTimeOfDayMenu(const CPoint& screen);
 
     CImageList m_icons;
@@ -59,6 +62,7 @@ class CMainFrame : public CFrameWnd {
     CWowEditToolBar m_toolsToolBar;
     CWowEditToolBar m_displayToolBar;
     CTerrainDlg m_terrainDlg;
+    CChunkToolDlg m_chunkDlg;
     CWorldDlg m_worldDlg;
     CSpawnToolDlg m_spawnDlg;
     CProjectSettingsDlg m_projectSettingsDlg;

@@ -5,6 +5,7 @@
 #include "Engine/Source/Event/Event.h"
 #include "WowEdit/Source/App/WowEditAreaEdits.h"
 #include "WowEdit/Source/App/WowEditCamera.h"
+#include "WowEdit/Source/App/WowEditChunkEdits.h"
 #include "WowEdit/Source/App/WowEditSelection.h"
 #include "WowEdit/Source/App/WowEditTerrainEdits.h"
 #include "WowEdit/Source/App/WowEditWorldView.h"
@@ -14,6 +15,7 @@
 
 static CWowEditAreaEdits* s_areaEdits;
 static CWowEditTerrainEdits* s_terrainEdits;
+static CWowEditChunkEdits* s_chunkEdits;
 static bool s_hasFocus = true;
 
 bool WowEditInputHasFocus() {
@@ -28,6 +30,10 @@ static void CancelClicks() {
     // The button's release goes elsewhere: the stroke ends here, as an undo step.
     if (s_terrainEdits) {
         s_terrainEdits->EndStroke();
+    }
+
+    if (s_chunkEdits) {
+        s_chunkEdits->EndStroke();
     }
 
     WowEditCancelSelect();
@@ -94,6 +100,12 @@ static int32_t OnMouseDown(const void* data, void* param) {
         handled = true;
     }
 
+    // The Holes and Impassable Terrain tools: Shift sets, Ctrl clears; a plain click leaves the ground as it is.
+    if (s_chunkEdits && WowEditTerrainGetChunkTool() != WOWEDITCHUNKTOOL_NONE && (mouse->metaKeyState & (META_KEY_SHIFT | META_KEY_CONTROL))) {
+        s_chunkEdits->BeginStroke((mouse->metaKeyState & META_KEY_CONTROL) != 0);
+        handled = true;
+    }
+
     return handled ? 0 : 1;
 }
 
@@ -110,8 +122,15 @@ static int32_t OnMouseUp(const void* data, void* param) {
         return 0;
     }
 
-    if (mouse->button == MOUSE_BUTTON_LEFT && s_terrainEdits && s_terrainEdits->IsStroking()) {
-        s_terrainEdits->EndStroke();
+    if (mouse->button == MOUSE_BUTTON_LEFT && ((s_terrainEdits && s_terrainEdits->IsStroking()) || (s_chunkEdits && s_chunkEdits->IsStroking()))) {
+        if (s_terrainEdits) {
+            s_terrainEdits->EndStroke();
+        }
+
+        if (s_chunkEdits) {
+            s_chunkEdits->EndStroke();
+        }
+
         return 0;
     }
 
@@ -144,9 +163,10 @@ static int32_t OnMouseWheel(const void* data, void* param) {
     return 0;
 }
 
-void WowEditInputInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& terrainEdits) {
+void WowEditInputInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& terrainEdits, CWowEditChunkEdits& chunkEdits) {
     s_areaEdits = &areaEdits;
     s_terrainEdits = &terrainEdits;
+    s_chunkEdits = &chunkEdits;
     s_hasFocus = true;
 
     EventRegisterEx(EVENT_ID_KEYDOWN, OnKeyDown, nullptr, EVENT_PRIORITY_NORMAL);
@@ -173,6 +193,7 @@ void WowEditInputShutdown() {
     WowEditCameraReleaseKeys();
     s_areaEdits = nullptr;
     s_terrainEdits = nullptr;
+    s_chunkEdits = nullptr;
 }
 
 #endif

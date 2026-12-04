@@ -22,7 +22,7 @@
 // Undo: one step per stroke, with one undoable per chunk the stroke touched (its heights, or along the stroke's edge
 // only normals) holding the chunk's heights and normals before and after; undo and redo put those back with no new
 // computation. Unsaved: each edited chunk's data is kept here with its saved state, so that a tile read again from its
-// file (streaming, an asset reload) gets the edits back when its chunks are created (WorldEditSetChunkCreated), and Save
+// file (streaming, an asset reload) gets the edits back when its chunks are created (ChunkCreated), and Save
 // writes them into the tiles' MCVT and MCNR (CWowEditSession::SaveChanges, with the area edits). Strokes edit memory
 // only; files change on save.
 
@@ -70,6 +70,10 @@ class CWowEditTerrainEdits {
     bool WriteTile(uint32_t tile, const CWowEditAdtView& adt) const;
     void CommitSave();
 
+    // From the session's chunk-created hook (WorldEditSetChunkCreated): a chunk created from its area's copy of its
+    // file, read again from the file when its tile streamed out, gets its edits back.
+    void ChunkCreated(CMapChunk* chunk);
+
     private:
     friend class CWowEditTerrainChange;
 
@@ -83,8 +87,6 @@ class CWowEditTerrainEdits {
         uint32_t key;
         CWowEditTerrainChange* change;
     };
-
-    static void OnChunkCreated(CMapChunk* chunk);
 
     bool FindEdit(uint32_t key, uint32_t* index) const;
     // The chunk's data is now current, and before was its data before the change (its saved state when it had no

@@ -48,7 +48,9 @@
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WowEdit/Source/App/WowEditAreaEdits.h"
 #include "WowEdit/Source/App/WowEditTerrainEdits.h"
+#include "WowEdit/Source/App/WowEditChunkEdits.h"
 #include "WowEdit/Source/App/WowEditCamera.h"
+#include "WowEdit/Source/App/WowEditPick.h"
 #include "WowEdit/Source/App/WowEditInput.h"
 #include "WowEdit/Source/App/WowEditLocationInfo.h"
 #include "WowEdit/Source/App/WowEditMapSession.h"
@@ -60,6 +62,7 @@
 #include "WowEdit/Source/App/WowEditStats.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
 #include "WowEdit/Source/WowEdit.h"
+#include "WowEdit/Source/WowEditTerrain.h"
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
 #include "WoW/Source/DebugFeatures.h"
@@ -100,6 +103,7 @@ static HLAYER s_layer;
 static CWowEditMapSession s_map;
 static CWowEditAreaEdits* s_areaEdits;
 static CWowEditTerrainEdits* s_terrainEdits;
+static CWowEditChunkEdits* s_chunkEdits;
 static int32_t s_timeOfDay = 12 * 60;
 // How far the fog reaches (DayNight's farClip, which DayNight::UpdateFog ends the fog at): the view distance, or the
 // terrain tiles' nearest edge when it is nearer. Not the camera's far clip, which the editor extends past the tiles'
@@ -168,7 +172,8 @@ static void UpdateDayNight(const C3Vector& forward, float elapsedSec) {
     info->weatherIntensity = World::s_weather ? World::s_weather->m_densityBlend * World::s_weather->m_fogIntensity : 0.0f;
 }
 
-static bool PickCursorTerrain(const C3Vector& viewOrigin, C3Vector& hit) {
+// Through holes: the Holes tool's cursor (WowEditPickTerrainThroughHoles), which can point at a hole to fill it.
+static bool PickCursorTerrain(const C3Vector& viewOrigin, C3Vector& hit, bool throughHoles = false) {
     if (!WowEditInputHasFocus() || !s_map.GetMap()) {
         return false;
     }
@@ -195,7 +200,11 @@ static bool PickCursorTerrain(const C3Vector& viewOrigin, C3Vector& hit) {
     end += viewOrigin;
 
     float fraction = 1.0f;
-    if (!World::Intersect(start, end, &hit, &fraction, WORLD_QUERY_TERRAIN, nullptr) || !World::IsValidPosition(hit, 0.0f)) {
+    if (throughHoles) {
+        if (!WowEditPickTerrainThroughHoles(start, end, hit)) {
+            return false;
+        }
+    } else if (!World::Intersect(start, end, &hit, &fraction, WORLD_QUERY_TERRAIN, nullptr) || !World::IsValidPosition(hit, 0.0f)) {
         return false;
     }
 
@@ -212,9 +221,9 @@ bool WowEditWorldGetGameView() {
     return s_view.m_gameView;
 }
 
-bool WowEditWorldPickTerrain(C3Vector& position) {
+bool WowEditWorldPickTerrain(C3Vector& position, bool throughHoles) {
     // The terrain pass uses the active camera-relative world view.
-    return PickCursorTerrain(CWorldScene::s_activeWorldView, position);
+    return PickCursorTerrain(CWorldScene::s_activeWorldView, position, throughHoles);
 }
 
 // Whole terrain tiles (WowEditRenderDistance.h): the ADT tiles out to TerrainTiles from the camera's.
@@ -435,6 +444,13 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
         s_terrainEdits->ApplyStroke(valid ? &hit : nullptr, elapsedSec);
     }
 
+    // The Holes or Impassable Terrain tool's stroke, at the ground under the cursor seen through holes.
+    if (s_chunkEdits->IsStroking()) {
+        C3Vector hit;
+        const bool valid = !WowEditCameraIsLooking() && PickCursorTerrain(position, hit, true);
+        s_chunkEdits->ApplyStroke(valid ? &hit : nullptr);
+    }
+
     if (const MapRec* map = s_map.GetMap()) {
         WowEditApplySelect(position, map->m_ID);
     } else {
@@ -511,6 +527,19 @@ static void QueueEditorOverlays(const CSimpleCamera& camera) {
         }
 
         GxuDebugDrawText(status, 0.02f, 0.14f, CImVector(0xFF, 0xFF, 0xFF, 0xFF));
+    }
+
+    switch (WowEditTerrainGetChunkTool()) {
+        case WOWEDITCHUNKTOOL_HOLES:
+            GxuDebugDrawText("Holes: Shift+drag to cut holes. Ctrl+drag to fill them.", 0.02f, 0.14f, CImVector(0xFF, 0xFF, 0xFF, 0xFF));
+            break;
+
+        case WOWEDITCHUNKTOOL_IMPASSABLE:
+            GxuDebugDrawText("Impassable Terrain: Shift+drag to set chunks impassable. Ctrl+drag to clear them.", 0.02f, 0.14f, CImVector(0xFF, 0xFF, 0xFF, 0xFF));
+            break;
+
+        default:
+            break;
     }
 }
 
@@ -644,9 +673,10 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
 
 // ---- Set-up
 
-void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& terrainEdits) {
+void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& terrainEdits, CWowEditChunkEdits& chunkEdits) {
     s_areaEdits = &areaEdits;
     s_terrainEdits = &terrainEdits;
+    s_chunkEdits = &chunkEdits;
 
     // A free camera, as the game's (CGCamera) without a target: the world's clip range and a 90 degree field of view.
     s_view.m_camera = new (__FILE__, __LINE__) CSimpleCamera(World::s_nearClip, World::farClip, HALF_PI);
@@ -660,7 +690,7 @@ void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& 
     ScrnLayerCreate(nullptr, 1.5f, SCRN_LAYER_FULLSCREEN_VIEWPORT, nullptr, PaintWorld, &s_layer);
 
     WowEditCameraAttach(s_view.m_camera);
-    WowEditInputInitialize(areaEdits, terrainEdits);
+    WowEditInputInitialize(areaEdits, terrainEdits, chunkEdits);
 }
 
 void WowEditWorldShutdown() {
@@ -668,6 +698,7 @@ void WowEditWorldShutdown() {
     WowEditCameraAttach(nullptr);
     s_areaEdits = nullptr;
     s_terrainEdits = nullptr;
+    s_chunkEdits = nullptr;
 
     WowEditPlacementClear();
     WowEditReleaseSpawnModels();

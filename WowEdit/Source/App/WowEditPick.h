@@ -35,6 +35,11 @@ bool WowEditPickRay(float x, float y, const C3Vector& cameraPosition, C3Vector& 
 // The terrain's distance along the ray, 1 if the ray misses it.
 float WowEditPickTerrain(const C3Vector& start, const C3Vector& end, const CMapChunk** chunk = nullptr);
 
+// The terrain along the ray as if it had no holes (the Holes tool's cursor, WowEditChunkEdits.h): the first point
+// where the ray goes under the loaded chunks' heights, found by samples about a yard apart, or the terrain's hit when
+// that is nearer. False on a miss.
+bool WowEditPickTerrainThroughHoles(const C3Vector& start, const C3Vector& end, C3Vector& point);
+
 // The ground along the ray, for what stands on it (a spawn moved or dropped, a marker): the terrain and the game's
 // collision, the WMOs' collision faces and the M2s' collision meshes, as the game puts units on them, not the render
 // faces. Only where a creature can stand counts, up to the client's walkable slope (50 degrees): the WMO faces that

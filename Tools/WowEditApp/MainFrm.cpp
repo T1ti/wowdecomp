@@ -8,6 +8,7 @@
 #include "WowEdit/Source/App/WowEditEngine.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditSession.h"
+#include "WowEdit/Source/WowEditTerrain.h"
 
 // See MainFrm.h.
 
@@ -62,8 +63,8 @@ static const WowEditToolButton s_toolsButtons[] = {
     BUTTON(ID_PENDING_GRADE, 25),
     BUTTON(ID_PENDING_TERRAIN_COPY, 26),
     BUTTON(ID_PENDING_TERRAIN_PASTE, 27),
-    BUTTON(ID_PENDING_HOLES, 28),
-    BUTTON(ID_PENDING_IMPASSABLE, 29),
+    TOGGLE(ID_TOOL_HOLES, 28),
+    TOGGLE(ID_TOOL_IMPASSABLE, 29),
     SEPARATOR,
     BUTTON(ID_PENDING_TEXTURE_TOOLS, 32),
     BUTTON(ID_PENDING_LAYER_ALPHAS, 33),
@@ -292,6 +293,8 @@ void CMainFrame::UpdateToolWindows() {
     const bool session = document && document->GetSession();
     this->UpdateSpawnTool(session && document->GetSpawnTool().IsUp());
 
+    this->UpdateChunkTool(session ? WowEditTerrainGetChunkTool() : WOWEDITCHUNKTOOL_NONE);
+
     const bool checked = session && document->GetTerrainTool().IsUp();
 
     if (!this->m_terrainDlg.GetSafeHwnd() && (!checked || !this->m_terrainDlg.Create(this))) {
@@ -308,6 +311,32 @@ void CMainFrame::UpdateToolWindows() {
 
     if (checked) {
         this->m_terrainDlg.Refresh();
+    }
+}
+
+// ---- The Holes and Impassable Terrain window (ChunkToolDlg.h), out while one of the two tools is up
+
+void CMainFrame::UpdateChunkTool(int32_t tool) {
+    const bool up = tool != WOWEDITCHUNKTOOL_NONE;
+
+    if (!this->m_chunkDlg.GetSafeHwnd() && (!up || !this->m_chunkDlg.Create(this))) {
+        return;
+    }
+
+    if (up) {
+        this->m_chunkDlg.SetTool(tool);
+    }
+
+    if (up != (this->m_chunkDlg.IsWindowVisible() != FALSE)) {
+        if (up) {
+            this->m_chunkDlg.Place();
+        }
+
+        this->m_chunkDlg.ShowWindow(up ? SW_SHOWNOACTIVATE : SW_HIDE);
+    }
+
+    if (up) {
+        this->m_chunkDlg.Refresh();
     }
 }
 

@@ -96,8 +96,8 @@ BEGIN
         MENUITEM "&Grade",                          ID_PENDING_GRADE
         MENUITEM "Terrain &Copy",                   ID_PENDING_TERRAIN_COPY
         MENUITEM "Terrain &Paste",                  ID_PENDING_TERRAIN_PASTE
-        MENUITEM "&Holes",                          ID_PENDING_HOLES
-        MENUITEM "&Impassable Terrain",             ID_PENDING_IMPASSABLE
+        MENUITEM "&Holes",                          ID_TOOL_HOLES
+        MENUITEM "&Impassable Terrain",             ID_TOOL_IMPASSABLE
         MENUITEM SEPARATOR
         MENUITEM "Te&xture Tools",                  ID_PENDING_TEXTURE_TOOLS
         MENUITEM "Layer &Alphas",                   ID_PENDING_LAYER_ALPHAS
@@ -174,6 +174,20 @@ BEGIN
 END
 
 // ---- Dialogs
+
+// The Holes and Impassable Terrain tools' window (ChunkToolDlg.h): the brush size, in yards. The caption and the help
+// line are the tool's.
+IDD_CHUNK_TOOL DIALOGEX 0, 0, 200, 46
+STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOOLWINDOW
+CAPTION "Holes"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "", IDC_CHUNK_TOOL_HELP, 6, 6, 188, 16
+    LTEXT           "Size", IDC_STATIC, 6, 29, 24, 8
+    CONTROL         "", IDC_CHUNK_BRUSH_SIZE, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 30, 27, 130, 14
+    EDITTEXT        IDC_CHUNK_BRUSH_SIZE_VALUE, 164, 27, 30, 12, ES_AUTOHSCROLL
+END
 
 // TEST: the placement previews' asset prompt (EditTools.h).
 IDD_PLACEMENT_PREVIEW DIALOGEX 0, 0, 250, 63
@@ -584,8 +598,8 @@ BEGIN
     ID_PENDING_GRADE            "Create a grade between two points (not available yet)\nGrade"
     ID_PENDING_TERRAIN_COPY     "Terrain Copy and Paste (not available yet)\nTerrain Copy"
     ID_PENDING_TERRAIN_PASTE    "Terrain Copy and Paste (not available yet)\nTerrain Paste"
-    ID_PENDING_HOLES            "Cut a hole in the terrain. (not available yet)\nHoles"
-    ID_PENDING_IMPASSABLE       "Impassable Terrain (not available yet)\nImpassable Terrain"
+    ID_TOOL_HOLES               "Holes: Shift+drag on the terrain cuts holes, Ctrl+drag fills them\nHoles"
+    ID_TOOL_IMPASSABLE          "Impassable Terrain: Shift+drag on the terrain sets chunks impassable, Ctrl+drag clears them\nImpassable Terrain"
     ID_PENDING_TEXTURE_TOOLS    "Show Texture Tools (not available yet)\nTexture Tools"
     ID_PENDING_LAYER_ALPHAS     "Edit the alphas of a particular layer in a single chunk. (not available yet)\nLayer Alphas"
     ID_PENDING_SHOW_LAYERS      "Show Layers (not available yet)\nShow Layers"

@@ -2,6 +2,8 @@
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
+#include <algorithm>
+#include <cmath>
 #include <cstring>
 #include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Model2/M2Scene.h"
@@ -18,6 +20,7 @@
 #include "WoW/Source/WorldClient/MapObjGroup.h"
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
+#include "WoW/Common/MapDefs.h"
 
 // See WowEditPick.h.
 
@@ -55,6 +58,126 @@ float WowEditPickTerrain(const C3Vector& start, const C3Vector& end, const CMapC
     }
 
     return distance;
+}
+
+// ---- The terrain through its holes
+
+// How far apart the samples along the ray are, in yards, and the most of them (past that they spread out), then the
+// halvings that close in on the crossing between the last sample above the ground and the first below.
+static const float THROUGH_HOLES_STEP = 1.0f;
+static const int32_t THROUGH_HOLES_MAX_SAMPLES = 4096;
+static const int32_t THROUGH_HOLES_HALVINGS = 16;
+
+// The terrain's height at a point from the loaded chunk's heights, as if it had no holes: the cell's four triangles
+// around its center vertex, as CMapChunk::CreateIndices builds them (left C TL BL, top C TR TL, right C BR TR, bottom
+// C BL BR). False off the loaded terrain.
+static bool HeightThroughHoles(float x, float y, float* height) {
+    if (!(fabsf(x) < HALF_WORLD_SIZE && fabsf(y) < HALF_WORLD_SIZE)) {
+        return false;
+    }
+
+    const C2Vector xy(x, y);
+    const CMapChunk* chunk = CMap::GetChunkAtPosition(&xy);
+    if (!chunk || !chunk->height) {
+        return false;
+    }
+
+    // In cells from the chunk's top left corner: u along world -y (the columns), v along world -x (the rows).
+    const float u = (chunk->topLeftCoords.y - y) / SMOLTILE_SIZE;
+    const float v = (chunk->topLeftCoords.x - x) / SMOLTILE_SIZE;
+    const int32_t col = std::min(TERRAIN_TILES_PER_CHUNK_AXIS - 1, std::max(0, static_cast<int32_t>(floorf(u))));
+    const int32_t row = std::min(TERRAIN_TILES_PER_CHUNK_AXIS - 1, std::max(0, static_cast<int32_t>(floorf(v))));
+    const float dx = std::min(1.0f, std::max(0.0f, u - col)) - 0.5f;
+    const float dy = std::min(1.0f, std::max(0.0f, v - row)) - 0.5f;
+
+    const float* cell = chunk->height + row * TERRAIN_CHUNK_VERTEX_ROW_STRIDE + col;
+    const float topLeft = cell[0];
+    const float topRight = cell[1];
+    const float center = cell[TERRAIN_VERTICES_PER_CHUNK_AXIS];
+    const float bottomLeft = cell[TERRAIN_CHUNK_VERTEX_ROW_STRIDE];
+    const float bottomRight = cell[TERRAIN_CHUNK_VERTEX_ROW_STRIDE + 1];
+
+    // Within the triangle toward the nearest edge: s from the center (0) to the edge (1), t along the edge from its first
+    // corner (0) to its second (1); s * t is linear in dx and dy, so the height is the triangle's plane.
+    float local = center;
+    const float ax = fabsf(dx);
+    const float ay = fabsf(dy);
+
+    if (ax >= ay && ax > 0.0f) {
+        const float first = dx < 0.0f ? topLeft : topRight;
+        const float second = dx < 0.0f ? bottomLeft : bottomRight;
+        const float s = 2.0f * ax;
+        const float st = ax + dy;
+        local = center + s * (first - center) + st * (second - first);
+    } else if (ay > 0.0f) {
+        const float first = dy < 0.0f ? topLeft : bottomLeft;
+        const float second = dy < 0.0f ? topRight : bottomRight;
+        const float s = 2.0f * ay;
+        const float st = ay + dx;
+        local = center + s * (first - center) + st * (second - first);
+    }
+
+    *height = chunk->topLeftCoords.z + local;
+    return true;
+}
+
+bool WowEditPickTerrainThroughHoles(const C3Vector& start, const C3Vector& end, C3Vector& point) {
+    // The solid terrain bounds the search: a crossing through a hole can only be nearer.
+    C3Vector hit;
+    float limit = 1.0f;
+    const bool solid = World::Intersect(start, end, &hit, &limit, WORLD_QUERY_TERRAIN, nullptr) && World::IsValidPosition(hit, 0.0f);
+    if (!solid) {
+        limit = 1.0f;
+    }
+
+    const C3Vector ray = end - start;
+    const float length = ray.Mag() * limit;
+    const int32_t samples = std::max(1, std::min(THROUGH_HOLES_MAX_SAMPLES, static_cast<int32_t>(length / THROUGH_HOLES_STEP)));
+    float aboveAt = -1.0f; // the last sample above the ground, as a fraction of the ray
+
+    for (int32_t i = 0; i <= samples; i++) {
+        const float t = limit * static_cast<float>(i) / static_cast<float>(samples);
+        const C3Vector sample = start + ray * t;
+        float ground;
+
+        if (!HeightThroughHoles(sample.x, sample.y, &ground)) {
+            aboveAt = -1.0f;
+            continue;
+        }
+
+        if (sample.z > ground) {
+            aboveAt = t;
+            continue;
+        }
+
+        if (aboveAt < 0.0f) {
+            continue;
+        }
+
+        float low = aboveAt;
+        float high = t;
+
+        for (int32_t j = 0; j < THROUGH_HOLES_HALVINGS; j++) {
+            const float middle = 0.5f * (low + high);
+            const C3Vector probe = start + ray * middle;
+
+            if (HeightThroughHoles(probe.x, probe.y, &ground) && probe.z > ground) {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+
+        point = start + ray * high;
+        HeightThroughHoles(point.x, point.y, &point.z);
+        return true;
+    }
+
+    if (solid) {
+        point = hit;
+    }
+
+    return solid;
 }
 
 // ---- WMO faces by the side they face

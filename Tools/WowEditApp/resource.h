@@ -172,6 +172,11 @@
 #define IDD_VALIDATION                  143
 #define IDC_VALIDATION_LIST             1510
 #define IDC_VALIDATION_STATUS           1511
+// The Holes and Impassable Terrain window (ChunkToolDlg.h).
+#define IDD_CHUNK_TOOL                  144
+#define IDC_CHUNK_BRUSH_SIZE            1520
+#define IDC_CHUNK_BRUSH_SIZE_VALUE      1521
+#define IDC_CHUNK_TOOL_HELP             1522
 #define IDD_DB_TEXT_PROMPT              140
 #define IDC_PROMPT_LABEL                1240
 #define IDC_PROMPT_TEXT                 1241
@@ -277,8 +282,8 @@
 #define ID_PENDING_GRADE            33209
 #define ID_PENDING_TERRAIN_COPY     33210
 #define ID_PENDING_TERRAIN_PASTE    33211
-#define ID_PENDING_HOLES            33212
-#define ID_PENDING_IMPASSABLE       33213
+#define ID_TOOL_HOLES               33212
+#define ID_TOOL_IMPASSABLE          33213
 #define ID_PENDING_TEXTURE_TOOLS    33214
 #define ID_PENDING_LAYER_ALPHAS     33215
 #define ID_PENDING_SHOW_LAYERS      33216

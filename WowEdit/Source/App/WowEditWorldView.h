@@ -23,10 +23,11 @@
 class C3Vector;
 class CMapChunk;
 class CWowEditAreaEdits;
+class CWowEditChunkEdits;
 class CWowEditTerrainEdits;
 
 // The session owns the camera and the screen layer, and sets up the input layer.
-void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& terrainEdits);
+void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& terrainEdits, CWowEditChunkEdits& chunkEdits);
 void WowEditWorldShutdown();
 
 // Opens a map (Map.dbc ID); position nullptr picks a default (Northshire on map 0, the middle of the map's terrain on
@@ -41,8 +42,9 @@ void WowEditWorldGetCameraPosition(float* position);
 // Puts the camera a few yards back from a point of the open map, looking down at it along the camera's heading (the
 // Spawn Tool's Snap Camera).
 void WowEditWorldLookAt(const C3Vector& target);
-// From a terrain draw pass, while the world's view and projection are active.
-bool WowEditWorldPickTerrain(C3Vector& position);
+// From a terrain draw pass, while the world's view and projection are active. Through holes: the terrain as if it had
+// none (WowEditPickTerrainThroughHoles).
+bool WowEditWorldPickTerrain(C3Vector& position, bool throughHoles = false);
 
 // Game view (WowEditViewToggles.h): the world drawn with the game camera's clip range and without the editor's view
 // inputs and overlays.

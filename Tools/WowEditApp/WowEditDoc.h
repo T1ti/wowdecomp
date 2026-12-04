@@ -10,7 +10,7 @@
 // The document wraps the editor session (WowEdit/Source/App/WowEditSession.h) once the engine has created it, and
 // holds the editor's tools and view settings (EditTools.h): it hands them the commands MFC routes to it (OnCmdMsg)
 // while the session is there. Edit > Undo / Redo are the document's own, on the session's undo stack. The document's
-// modified state is the session's unsaved edits (areas, terrain), so MFC's SaveModified asks to save them before
+// modified state is the session's unsaved edits (areas, terrain, holes and impassable chunks), so MFC's SaveModified asks to save them before
 // another map opens or the editor closes.
 
 #include "StdAfx.h"
@@ -43,6 +43,12 @@ class CWowEditDoc : public CDocument {
     CSpawnTool& GetSpawnTool() {
         return this->m_spawnTool;
     }
+    CHolesTool& GetHolesTool() {
+        return this->m_holesTool;
+    }
+    CImpassableTool& GetImpassableTool() {
+        return this->m_impassableTool;
+    }
     void PutDownTools(const CEditTool* except = nullptr);
 
     protected:
@@ -70,7 +76,9 @@ class CWowEditDoc : public CDocument {
     CLocationInfoTool m_locationInfoTool;
     CPlacementPreviewTool m_placementPreviewTool;
     CSpawnTool m_spawnTool;
-    CEditTool* const m_tools[6];
+    CHolesTool m_holesTool;
+    CImpassableTool m_impassableTool;
+    CEditTool* const m_tools[8];
 };
 
 #endif

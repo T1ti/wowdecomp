@@ -13,6 +13,8 @@
 //                   the in-game view, the time of day, the movement keys.
 //   CTerrainTool    the terrain brush (WowEdit/Source/WowEditTerrain.h), with the Terrain window (TerrainDlg.h).
 //   CAreaTool       Area List: painting chunk area overrides, with the Area IDs overlay out.
+//   CHolesTool      Holes and Impassable Terrain (WowEdit/Source/App/WowEditChunkEdits.h), with their window
+//   CImpassableTool (ChunkToolDlg.h); Impassable Terrain brings out the grid and the impassable chunks overlay.
 //   CSpawnTool      the Spawn Tool: the server's spawns, with the Spawn Tool window (SpawnToolDlg.h).
 //
 // The tools (CEditTool) are the modes of the toolbars: one up at a time, which the document sees to. Each one up owns
@@ -88,6 +90,51 @@ class CAreaTool : public CEditTool {
 
     private:
     bool m_overlayWasOn = false;
+};
+
+// The Holes and Impassable Terrain tools (Terrain > Holes, Terrain > Impassable Terrain, and their tools bar buttons):
+// up while the editor's chunk tool is theirs (WowEditTerrainSetChunkTool). Shift+drag sets, Ctrl+drag clears; the frame
+// brings out their window, the brush size, while one is up (CMainFrame::UpdateToolWindows).
+class CChunkTool : public CEditTool {
+    public:
+    CChunkTool(CWowEditDoc& document, int32_t tool) : CEditTool(document), m_tool(tool) {
+    }
+
+    bool IsUp() override;
+    void SetUp(bool up) override;
+
+    protected:
+    bool CanUse() override;
+
+    int32_t m_tool; // WOWEDITCHUNKTOOL
+};
+
+class CHolesTool : public CChunkTool {
+    public:
+    explicit CHolesTool(CWowEditDoc& document);
+
+    protected:
+    afx_msg void OnToolHoles();
+    afx_msg void OnUpdateToolHoles(CCmdUI* cmdUI);
+    DECLARE_MESSAGE_MAP()
+};
+
+// Impassable Terrain brings out the grid and the impassable chunks overlay while it is up, and leaves them as it found
+// them.
+class CImpassableTool : public CChunkTool {
+    public:
+    explicit CImpassableTool(CWowEditDoc& document);
+
+    void SetUp(bool up) override;
+
+    protected:
+    afx_msg void OnToolImpassable();
+    afx_msg void OnUpdateToolImpassable(CCmdUI* cmdUI);
+    DECLARE_MESSAGE_MAP()
+
+    private:
+    bool m_gridWasOn = false;
+    int32_t m_overlayWas = 0;
 };
 
 // The Spawn Tool, the main toolbar's third button (Spawning > Spawn Tool): up while its window is out. Left clicks
