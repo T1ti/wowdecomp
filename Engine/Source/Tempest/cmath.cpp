@@ -341,3 +341,46 @@ void CMath::sincos_(float x, float* s, float* c) {
     value = 1.0f - frac * ((6.0f - 4.0f * frac) * frac);
     *c = (whole & 1) ? -value : value;
 }
+
+#if defined(WOWDECOMP_ASSERTIONS)
+static const uint32_t MAX_CHECK_FLOATS = 32;
+
+// Checks that every value is finite and in [minimum, maximum]. When one is not, reports each value with its bytes
+// ("ok" or " X") through a failed assertion and returns 0.
+// 12213 reference: sub_A12820 (cmath.cpp lines 633 and 669). Called from CGUnit_C::OnMonsterMove (16 checks),
+// CLightning, CGUnit_C::CorrectTrajectoryOfPendingMissiles, CWorldScene::FrustumSet / Update,
+// CGxDevice::XformSetViewport and CM2Model / CM2Scene animation; only the OnMonsterMove checks are restored.
+int32_t CMath::checkfloats(const float* values, uint32_t count, const char* name, float minimum, float maximum) {
+    STORM_ASSERT(count <= MAX_CHECK_FLOATS);
+
+    if (!count) {
+        return 1;
+    }
+
+    uint32_t bad = 0;
+
+    for (uint32_t i = 0; i < count; i++) {
+        if (!CMath::finite_(values[i]) || values[i] < minimum || maximum < values[i]) {
+            bad++;
+        }
+    }
+
+    if (!bad) {
+        return 1;
+    }
+
+    char report[1152];
+    report[0] = '\0';
+    SStrPrintf(report, sizeof(report), "%s FP value check; %d of %d bad, addr %08X : ", name ? name : "", bad, count, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(values)));
+
+    for (uint32_t i = 0; i < count; i++) {
+        size_t length = SStrLen(report);
+        const uint8_t* bytes = reinterpret_cast<const uint8_t*>(&values[i]);
+        const char* state = (!CMath::finite_(values[i]) || values[i] < minimum || maximum < values[i]) ? " X" : "ok";
+        SStrPrintf(&report[length], sizeof(report) - length, "\n\t\t%2d %s [%02X%02X%02X%02X] = %f", i, state, bytes[0], bytes[1], bytes[2], bytes[3], static_cast<double>(values[i]));
+    }
+
+    SErrDisplayErrorFmt(STORM_ERROR_ASSERTION, __FILE__, __LINE__, 0, 1, "\"%s\", %s = \"%s\"", "false", "report", report);
+    return 0;
+}
+#endif

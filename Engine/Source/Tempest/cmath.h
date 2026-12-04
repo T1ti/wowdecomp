@@ -54,6 +54,11 @@ class CMath {
     static float sqrt_(float x);
     static uint32_t sqrt_(uint32_t n);
     static float sqrtinv_(float x);
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds only (12213 and 3.0.2 keep it, the 3.3.5a Windows release compiles it out). Name from the 4.1
+    // Mac symbols (CMath::checkfloats(float*, unsigned int, char*, float, float)).
+    static int32_t checkfloats(const float* values, uint32_t count, const char* name, float minimum, float maximum);
+#endif
 };
 
 float fclamp(float value, float min, float max);

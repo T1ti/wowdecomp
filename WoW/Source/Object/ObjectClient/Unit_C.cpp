@@ -12998,6 +12998,15 @@ enum MONSTER_MOVE_TYPE : uint8_t {
     MONSTER_MOVE_FACE_ANGLE = 4,
 };
 
+// Assertion builds: 12213 checks every float OnMonsterMove reads or builds with CMath::checkfloats against
+// +-9.9999996e24 (0xE9045951 / 0x69045951), named "OnMonsterMove_<value>"; 3.0.2 and 4.1 have the same checks.
+// The 3.3.5a Windows release compiles them out.
+#if defined(WOWDECOMP_ASSERTIONS)
+#define MONSTER_MOVE_CHECK_FLOATS(values, count, name) CMath::checkfloats(reinterpret_cast<const float*>(values), count, name, -9.9999996e24f, 9.9999996e24f)
+#else
+#define MONSTER_MOVE_CHECK_FLOATS(values, count, name) ((void)0)
+#endif
+
 // VERIFY: 6e6a311e manual
 // OFFSET: 0x0073C8E0
 void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transport, uint8_t seat, int32_t flush) {
@@ -13020,6 +13029,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
     msg->Get(start.x);
     msg->Get(start.y);
     msg->Get(start.z);
+    MONSTER_MOVE_CHECK_FLOATS(&start, 3, "OnMonsterMove_serverLoc");
     uint32_t splineId;
     msg->Get(splineId);
     uint8_t faceType;
@@ -13031,8 +13041,11 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
     switch (faceType) {
         case MONSTER_MOVE_STOP: {
             C3Vector position = this->GetRawPosition();
+            MONSTER_MOVE_CHECK_FLOATS(&position, 3, "OnMonsterMove_rawpos");
+            float squaredDist = (start.x - position.x) * (start.x - position.x) + (start.y - position.y) * (start.y - position.y) + (start.z - position.z) * (start.z - position.z);
+            MONSTER_MOVE_CHECK_FLOATS(&squaredDist, 1, "OnMonsterMove_squaredDist");
 
-            if (CGUnit_C::s_cvPathingDistTolerance->m_floatValue * CGUnit_C::s_cvPathingDistTolerance->m_floatValue > (start.x - position.x) * (start.x - position.x) + (start.y - position.y) * (start.y - position.y) + (start.z - position.z) * (start.z - position.z)) {
+            if (CGUnit_C::s_cvPathingDistTolerance->m_floatValue * CGUnit_C::s_cvPathingDistTolerance->m_floatValue > squaredDist) {
                 this->m_movementData.OnSplineSnap(splineId, start, 0, 1);
                 this->UpdateBaseAnimation(ANIM_PLAY_FLAGS::PLAY_NONE, ANIM_SELECTION_FLAGS::ALL);
                 return;
@@ -13042,12 +13055,14 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
         }
         case MONSTER_MOVE_FACE_POINT:
             *msg >> facePoint;
+            MONSTER_MOVE_CHECK_FLOATS(&facePoint, 3, "OnMonsterMove_final_facingSpot");
             break;
         case MONSTER_MOVE_FACE_TARGET:
             msg->Get(faceTarget.m_guid);
             break;
         case MONSTER_MOVE_FACE_ANGLE:
             msg->Get(faceAngle);
+            MONSTER_MOVE_CHECK_FLOATS(&faceAngle, 1, "OnMonsterMove_final_facingAngle");
             break;
     }
 
@@ -13094,6 +13109,8 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
     if (faceType == MONSTER_MOVE_STOP) {
         C3Vector position = this->GetRawPosition();
         points[0] = position - direction;
+        MONSTER_MOVE_CHECK_FLOATS(&position, 3, "OnMonsterMove_position1");
+        MONSTER_MOVE_CHECK_FLOATS(&points[0], 3, "OnMonsterMove_behind1");
         points[1] = position;
         points[2] = start;
         points[3] = start;
@@ -13101,6 +13118,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
         pointCount = 4;
     } else if (!(splineFlags & (SPLINEFLAG_FLYING | SPLINEFLAG_CATMULLROM))) {
         *msg >> end;
+        MONSTER_MOVE_CHECK_FLOATS(&end, 3, "OnMonsterMove_endPoint1");
         C3Vector* path = &points[2];
         path[0] = start;
         uint32_t count = 1;
@@ -13117,6 +13135,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
                 C3Vector offset;
                 ReadPackedVector3(msg, middle, &offset);
                 path[count] = offset;
+                MONSTER_MOVE_CHECK_FLOATS(&path[count], 3, "OnMonsterMove_pathPoints_compressed");
                 count++;
             }
 
@@ -13132,19 +13151,28 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
             pointCount = 0;
         } else {
             spline[count + 1] = spline[count];
+            MONSTER_MOVE_CHECK_FLOATS(&spline[count + 1], 3, "OnMonsterMove_pathPoints_n");
             pointCount = count + 2;
             points = spline;
+#if defined(WOWDECOMP_ASSERTIONS)
+            C3Vector behindDir = spline[2] - spline[1];
+            MONSTER_MOVE_CHECK_FLOATS(&behindDir, 3, "OnMonsterMove_behindDir");
+#endif
             spline[0] = spline[1] - (spline[2] - spline[1]);
+            MONSTER_MOVE_CHECK_FLOATS(&spline[0], 3, "OnMonsterMove_pathPoints0");
         }
     } else {
         C3Vector position = this->GetRawPosition();
         points[0] = position - direction;
+        MONSTER_MOVE_CHECK_FLOATS(&position, 3, "OnMonsterMove_position2");
+        MONSTER_MOVE_CHECK_FLOATS(&points[0], 3, "OnMonsterMove_behind2");
         points[1] = position;
         uint32_t count = 2;
         C3Vector point = { 0.0f, 0.0f, 0.0f };
         msg->Get(point.x);
         msg->Get(point.y);
         msg->Get(point.z);
+        MONSTER_MOVE_CHECK_FLOATS(&point, 3, "OnMonsterMove_point1");
 
         if ((point.x - position.x) * (point.x - position.x) + (point.y - position.y) * (point.y - position.y) + (point.z - position.z) * (point.z - position.z) >= 0.00077160494f) {
             points[2] = point;
@@ -13155,6 +13183,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
             msg->Get(point.x);
             msg->Get(point.y);
             msg->Get(point.z);
+            MONSTER_MOVE_CHECK_FLOATS(&point, 3, "OnMonsterMove_point2");
             points[count] = point;
             count++;
         }
@@ -13178,6 +13207,8 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
         float length = 0.0f;
 
         for (uint32_t i = pointCount - 3; i > 0; i--) {
+            MONSTER_MOVE_CHECK_FLOATS(&points[i + 1], 3, "msgPoints[i]");
+            MONSTER_MOVE_CHECK_FLOATS(&points[i], 3, "msgPoints[i-1]");
             length += CMath::sqrt_((points[i + 1].x - points[i].x) * (points[i + 1].x - points[i].x) + (points[i + 1].y - points[i].y) * (points[i + 1].y - points[i].y) + (points[i + 1].z - points[i].z) * (points[i + 1].z - points[i].z));
         }
 
