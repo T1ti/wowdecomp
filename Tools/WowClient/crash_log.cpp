@@ -128,6 +128,39 @@ static int CrtReportHook(int type, char* message, int* returnValue) {
     return TRUE;
 }
 
+// The program's main windows: visible, top-level and owned by no other window (the editor's tool windows are owned by
+// its frame), the console left out.
+static BOOL CALLBACK PostCloseToMainWindow(HWND window, LPARAM param) {
+    DWORD processId = 0;
+    GetWindowThreadProcessId(window, &processId);
+
+    if (processId == GetCurrentProcessId() && window != GetConsoleWindow() && IsWindowVisible(window) && !GetWindow(window, GW_OWNER)) {
+        PostMessageA(window, WM_CLOSE, 0, 0);
+    }
+
+    return TRUE;
+}
+
+// The console is a log, not the program's window: Ctrl+C and Ctrl+Break in it do nothing. By default they, and closing
+// the console, end the process from the console's thread (ExitProcess) while the program runs on, unloading MFC under
+// the editor's windows (it throws, and the process aborts) and dropping its unsaved edits. Closing the console (its
+// close button is removed, but it can still be closed from the taskbar) closes the main window instead, as its own
+// close button would; Windows ends the process anyway if it is still running a few seconds later.
+static BOOL WINAPI ConsoleCtrlHandler(DWORD type) {
+    if (type == CTRL_C_EVENT || type == CTRL_BREAK_EVENT) {
+        return TRUE;
+    }
+
+    if (type == CTRL_CLOSE_EVENT) {
+        EnumWindows(PostCloseToMainWindow, 0);
+
+        // Returning would end the process here: the main thread closes and exits it.
+        Sleep(INFINITE);
+    }
+
+    return FALSE;
+}
+
 static struct CrashLogInit {
     CrashLogInit() {
         GetModuleFileNameA(nullptr, s_logPath, sizeof(s_logPath));
@@ -143,6 +176,11 @@ static struct CrashLogInit {
         if (AllocConsole()) {
             SetConsoleTitleA("WowClient");
             s_console = CreateFileA("CONOUT$", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
+            SetConsoleCtrlHandler(ConsoleCtrlHandler, TRUE);
+
+            if (HMENU menu = GetSystemMenu(GetConsoleWindow(), FALSE)) {
+                DeleteMenu(menu, SC_CLOSE, MF_BYCOMMAND);
+            }
         }
 
         AddVectoredExceptionHandler(1, FirstChanceHandler);
