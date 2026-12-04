@@ -49,6 +49,18 @@ float WowEditCameraYaw() {
     return s_yaw;
 }
 
+float WowEditCameraPitch() {
+    return s_pitch;
+}
+
+float WowEditCameraSpeed() {
+    return s_speed;
+}
+
+void WowEditCameraSetSpeed(float yardsPerSecond) {
+    s_speed = yardsPerSecond < 2.0f ? 2.0f : (yardsPerSecond > 2000.0f ? 2000.0f : yardsPerSecond);
+}
+
 static void ApplyFacing() {
     if (s_camera) {
         s_camera->SetFacing(WowEditCameraForward(), C3Vector(0.0f, 0.0f, 1.0f));

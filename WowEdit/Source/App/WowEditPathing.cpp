@@ -1,0 +1,897 @@
+#include "WowEdit/Source/App/WowEditPathing.h"
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include "Engine/Source/BlizzardCore/SFile2-Core.h"
+#include "Engine/Source/Gx/CGxBuf.h"
+#include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Gx/CGxVertexPC.h"
+#include "Engine/Source/Gx/Gx.h"
+#include "Engine/Source/Gxu/GxuDebugDraw.h"
+#include "Engine/Source/Storm/H/stpl.h"
+#include "Engine/Source/Tempest/C44Matrix.h"
+#include "Engine/Source/Tempest/CImVector.h"
+#include "WoW/Common/MapDefs.h"
+#include "WoW/Source/WorldClient/CMap.h"
+#include "WoW/Source/WorldClient/CMapArea.h"
+#include "WoW/Source/WorldClient/CMapChunk.h"
+#include "WoW/Source/WorldClient/World.h"
+
+// See WowEditPathing.h.
+
+static bool s_pathing;
+
+// ---- Tiles
+
+static const float TILE_SIZE = MD_AREA_POLY_SIZE;
+// The map's corner the PM4 coordinates count from: 32 tiles from its center.
+static const float PM4_ORIGIN = TILE_SIZE * (MAP_AREAS_PER_AXIS / 2);
+// The terrain grid (MPRR): 512 cells a tile side, 4 to an ADT cell (the outer vertices' spacing).
+static const int32_t GRID_CELLS = 512;
+static const int32_t GRID_CELLS_PER_ADT_CELL = GRID_CELLS / (MAP_CHUNKS_PER_AREA_AXIS * TERRAIN_TILES_PER_CHUNK_AXIS);
+static const float GRID_CELL_SIZE = TILE_SIZE / GRID_CELLS;
+static const int32_t CHUNK_CELLS = GRID_CELLS / MAP_CHUNKS_PER_AREA_AXIS;
+// The vertices a part's 16-bit indices reach.
+static const uint32_t PART_VERTICES = 0xFFFF;
+// Files read per frame, and tiles' terrain layers built, against the hitch of many tiles coming into view at once.
+static const uint32_t LOADS_PER_FRAME = 2;
+static const uint32_t TERRAIN_LEAVES_PER_FRAME = 8000;
+// Over the ground, against fighting the terrain for depth.
+static const float TERRAIN_LIFT = 0.08f;
+// The tick standing on a terrain contact point.
+static const float CONTACT_TICK = 0.6f;
+
+// Colors (CImVector is b, g, r, a).
+static CImVector Rgba(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
+    return CImVector(b, g, r, a);
+}
+
+static CImVector WithAlpha(CImVector color, uint8_t a) {
+    color.a = a;
+    return color;
+}
+
+static const uint8_t FILL_ALPHA = 0x48;
+static const uint8_t OUTLINE_ALPHA = 0xC0;
+static const uint8_t TERRAIN_FILL_ALPHA = 0x30;
+static const uint8_t TERRAIN_OUTLINE_ALPHA = 0x70;
+
+// A floor polygon's color, by its class (MSUR byte 0, a flag byte: 0x10 a WMO's, 0x02 an outdoor group's).
+static CImVector FloorColor(uint8_t surfaceClass, uint8_t alpha) {
+    switch (surfaceClass) {
+        case 0x03: // no object (M2 doodads)
+            return Rgba(0x3C, 0xC8, 0xFF, alpha);
+        case 0x10: // WMO, indoor group
+            return Rgba(0xFF, 0xDC, 0x3C, alpha);
+        case 0x11:
+            return Rgba(0xFF, 0x8C, 0x28, alpha);
+        case 0x12: // WMO, outdoor group
+            return Rgba(0x50, 0xFF, 0x50, alpha);
+        case 0x13:
+            return Rgba(0xFF, 0x3C, 0xC8, alpha);
+        default:
+            return Rgba(0xC0, 0xC0, 0xC0, alpha);
+    }
+}
+
+// A terrain cell's color, by its type (MPRR leaf byte 3, the same flag bits as the floor classes).
+static CImVector TerrainColor(uint8_t type) {
+    switch (type) {
+        case 0x03: // walkable ground
+            return Rgba(0xB4, 0xFF, 0xB4, 0xFF);
+        case 0x05: // ground too steep to walk (normal z under 0.6)
+            return Rgba(0xFF, 0x30, 0x30, 0xFF);
+        case 0x09: // liquid
+            return Rgba(0x30, 0x88, 0xFF, 0xFF);
+        case 0x29: // liquid with an object in it (bit 0x20: M2 collision in the water, working reading; docs/PM4.md)
+            return Rgba(0x40, 0x40, 0xFF, 0xFF);
+        case 0x11: // under an object
+            return Rgba(0xFF, 0xB4, 0x20, 0xFF);
+        case 0x19: // liquid under an object
+            return Rgba(0x20, 0xE0, 0xE0, 0xFF);
+        default:
+            return Rgba(0xFF, 0xFF, 0xFF, 0xFF);
+    }
+}
+
+static const CImVector WALL_FILL = Rgba(0xFF, 0x28, 0x28, 0x50);
+static const CImVector WALL_OUTLINE = Rgba(0xFF, 0x28, 0x28, 0xE0);
+static const CImVector LINK_OUTLINE = Rgba(0xFF, 0xFF, 0xFF, 0xF0);
+static const CImVector CONTACT_EDGE = Rgba(0xFF, 0xFF, 0x40, 0xE0);
+static const CImVector CONTACT_INSIDE = Rgba(0xFF, 0x90, 0x20, 0xE0);
+
+// Up to PART_VERTICES vertices and their triangles, then lines, in static buffers (rebuilt from the copies kept here
+// when the device loses them).
+struct PathingPart {
+    TSGrowableArray<CGxVertexPC> vertices;
+    TSGrowableArray<uint16_t> indices; // triangleIndices triangle indices, then the line indices
+    TSGrowableArray<uint16_t> lines; // while the part is built: the line indices, appended to indices at its end
+    uint32_t triangleIndices = 0;
+    bool finished = false;
+    uint32_t vertexHandle = GxuBufferCache::INVALID_HANDLE;
+    uint32_t indexHandle = GxuBufferCache::INVALID_HANDLE;
+};
+
+// A leaf of the terrain quadtree (MPRR), kept from the file until the tile's ground is loaded to drape it on.
+struct TerrainLeaf {
+    uint16_t x; // in grid cells, x along the file's x (world -y), y along world -x
+    uint16_t y;
+    uint16_t size;
+    uint8_t type;
+    int16_t liquid; // the liquid's height in quarter yards, for the types with bit 0x08
+};
+
+struct PathingTile {
+    bool read = false; // the file was looked for
+    bool found = false;
+    bool terrainBuilt = false;
+    uint32_t tileX = 0;
+    uint32_t tileY = 0;
+    C3Vector origin; // the tile's corner of largest x and y, which the vertices are relative to
+    TSGrowableArray<PathingPart*> parts;
+    TSGrowableArray<TerrainLeaf> leaves; // by chunk: chunk c's from chunkFirst[c] to chunkFirst[c + 1]
+    uint32_t chunkFirst[MAP_CHUNKS_PER_AREA + 1] = {};
+    uint8_t chunkBuilt[MAP_CHUNKS_PER_AREA] = {};
+    uint32_t chunksPending = 0;
+    uint32_t floors = 0;
+    uint32_t walls = 0;
+    uint32_t links = 0; // floor polygons linked to a neighboring tile
+    uint32_t terrainLeaves = 0;
+    uint32_t contacts = 0; // MPRL points
+
+    ~PathingTile() {
+        for (uint32_t i = 0; i < this->parts.m_count; i++) {
+            delete this->parts.m_data[i];
+        }
+    }
+};
+
+static PathingTile* s_tiles[MAP_AREA_COUNT];
+static char s_tilesMap[256]; // CMap::mapName the tiles are of
+static GxuBufferCache s_buffers;
+
+static void ReleaseTiles() {
+    s_buffers.ReleaseCache();
+
+    for (PathingTile*& tile : s_tiles) {
+        delete tile;
+        tile = nullptr;
+    }
+
+    s_tilesMap[0] = '\0';
+}
+
+// ---- PM4
+
+static uint32_t Token(const char (&name)[5]) {
+    return static_cast<uint32_t>(name[0]) << 24 | static_cast<uint32_t>(name[1]) << 16 | static_cast<uint32_t>(name[2]) << 8 | static_cast<uint32_t>(name[3]);
+}
+
+struct Pm4Chunk {
+    const uint8_t* data = nullptr;
+    uint32_t size = 0;
+};
+
+// The first chunk of each token the view reads (the files hold one of each).
+struct Pm4File {
+    Pm4Chunk msvt;
+    Pm4Chunk msvi;
+    Pm4Chunk msur;
+    Pm4Chunk mspv;
+    Pm4Chunk mspi;
+    Pm4Chunk mslk;
+    Pm4Chunk mscn;
+    Pm4Chunk mprl;
+    Pm4Chunk mprr;
+};
+
+static bool ParsePm4(const uint8_t* data, uint32_t size, Pm4File& file) {
+    struct {
+        uint32_t token;
+        Pm4Chunk* chunk;
+    } wanted[] = {
+        { Token("MSVT"), &file.msvt },
+        { Token("MSVI"), &file.msvi },
+        { Token("MSUR"), &file.msur },
+        { Token("MSPV"), &file.mspv },
+        { Token("MSPI"), &file.mspi },
+        { Token("MSLK"), &file.mslk },
+        { Token("MSCN"), &file.mscn },
+        { Token("MPRL"), &file.mprl },
+        { Token("MPRR"), &file.mprr },
+    };
+
+    uint32_t offset = 0;
+    bool version = false;
+
+    while (offset + 8 <= size) {
+        uint32_t header[2];
+        memcpy(header, data + offset, sizeof(header));
+        offset += 8;
+
+        if (header[1] > size - offset) {
+            return false;
+        }
+
+        if (header[0] == Token("MVER")) {
+            version = true;
+        }
+
+        for (auto& entry : wanted) {
+            if (header[0] == entry.token && !entry.chunk->data) {
+                entry.chunk->data = data + offset;
+                entry.chunk->size = header[1];
+            }
+        }
+
+        offset += header[1];
+    }
+
+    return version;
+}
+
+static uint32_t ReadU32(const uint8_t* data) {
+    uint32_t value;
+    memcpy(&value, data, sizeof(value));
+    return value;
+}
+
+static uint16_t ReadU16(const uint8_t* data) {
+    uint16_t value;
+    memcpy(&value, data, sizeof(value));
+    return value;
+}
+
+// A stored vertex (MSVT, MSPV, MSCN: 17066.67 - world x, 17066.67 - world y, z) relative to the tile's origin.
+static C3Vector ReadVertex(const Pm4Chunk& chunk, uint32_t index, const C3Vector& origin) {
+    float v[3];
+    memcpy(v, chunk.data + index * 12, sizeof(v));
+    return C3Vector(PM4_ORIGIN - v[0] - origin.x, PM4_ORIGIN - v[1] - origin.y, v[2]);
+}
+
+// A part with room for count more vertices.
+static PathingPart* PartFor(PathingTile& tile, uint32_t count) {
+    PathingPart* part = tile.parts.m_count ? tile.parts.m_data[tile.parts.m_count - 1] : nullptr;
+
+    if (!part || part->finished || part->vertices.m_count + count > PART_VERTICES) {
+        part = new PathingPart();
+        *tile.parts.New() = part;
+    }
+
+    return part;
+}
+
+// Ends the parts being built: their lines go after their triangles, and nothing is added to them after (they may be
+// uploaded).
+static void FinishParts(PathingTile& tile) {
+    for (uint32_t i = 0; i < tile.parts.m_count; i++) {
+        PathingPart* part = tile.parts.m_data[i];
+
+        if (part->finished) {
+            continue;
+        }
+
+        part->triangleIndices = part->indices.m_count;
+
+        if (part->lines.m_count) {
+            part->indices.Add(part->lines.m_count, part->lines.m_data);
+            part->lines.SetCount(0);
+        }
+
+        part->finished = true;
+    }
+}
+
+static uint16_t AddVertex(PathingPart& part, const C3Vector& position, CImVector color) {
+    GxFormatColor(color);
+    CGxVertexPC* vertex = part.vertices.New();
+    vertex->p = position;
+    vertex->c = color;
+    return static_cast<uint16_t>(part.vertices.m_count - 1);
+}
+
+// A polygon: fan triangles in fill, edges in outline.
+static void AddPolygon(PathingTile& tile, const C3Vector* points, uint32_t count, CImVector fill, CImVector outline) {
+    PathingPart* part = PartFor(tile, 2 * count);
+    uint16_t first = 0;
+    uint16_t edgeFirst = 0;
+
+    for (uint32_t i = 0; i < count; i++) {
+        const uint16_t index = AddVertex(*part, points[i], fill);
+        first = i ? first : index;
+
+        if (i >= 2) {
+            *part->indices.New() = first;
+            *part->indices.New() = static_cast<uint16_t>(index - 1);
+            *part->indices.New() = index;
+        }
+    }
+
+    for (uint32_t i = 0; i < count; i++) {
+        const uint16_t index = AddVertex(*part, points[i], outline);
+        edgeFirst = i ? edgeFirst : index;
+        *part->lines.New() = index;
+        *part->lines.New() = i + 1 < count ? static_cast<uint16_t>(index + 1) : edgeFirst;
+    }
+}
+
+static void AddLine(PathingTile& tile, const C3Vector& a, const C3Vector& b, CImVector color) {
+    PathingPart* part = PartFor(tile, 2);
+    *part->lines.New() = AddVertex(*part, a, color);
+    *part->lines.New() = AddVertex(*part, b, color);
+}
+
+static const uint32_t MSUR_SIZE = 32;
+static const uint32_t MSLK_SIZE = 20;
+static const uint32_t MPRL_SIZE = 24;
+static const uint32_t MPRR_NODE_SIZE = 16;
+static const uint32_t MAX_POLYGON = 64;
+
+// The terrain quadtree (MPRR): 16-byte nodes, the first 256 the tile's ADT chunks (row by row), the others reached
+// from them. An inner node holds its four children's node indices (x, y; x + 1, y; x + 1, y + 1; x, y + 1). A leaf:
+//   0x00 u16 its first MPRL index, 0x02 u8 its MPRL count, 0x03 u8 its type (never 0, which tells it from an inner
+//   node); 0x04 i16 the liquid's height in quarter yards (types with bit 0x08; 0xFFFF otherwise); 0x08 u16 x, y,
+//   0x0C u16 x, y: its first and last grid cell.
+// The tree is minimal by type: a leaf is the largest aligned square of one type (docs/PM4.md, "Terrain: MPRR").
+// Only the leaves are kept here, by chunk: their rects hold where they are.
+static void ReadTerrain(PathingTile& tile, const Pm4File& file) {
+    const uint32_t nodes = file.mprr.size / MPRR_NODE_SIZE;
+    TSGrowableArray<TerrainLeaf> leaves;
+
+    for (uint32_t i = 0; i < nodes; i++) {
+        const uint8_t* node = file.mprr.data + i * MPRR_NODE_SIZE;
+        const uint8_t type = node[3];
+
+        if (!type) {
+            continue;
+        }
+
+        const uint16_t x0 = ReadU16(node + 0x08);
+        const uint16_t y0 = ReadU16(node + 0x0A);
+        const uint16_t x1 = ReadU16(node + 0x0C);
+        const uint16_t y1 = ReadU16(node + 0x0E);
+        const uint32_t size = static_cast<uint32_t>(x1) - x0 + 1;
+
+        if (x1 < x0 || y1 < y0 || x1 >= GRID_CELLS || y1 >= GRID_CELLS || static_cast<uint32_t>(y1) - y0 + 1 != size || (size & (size - 1)) || size > CHUNK_CELLS) {
+            continue;
+        }
+
+        TerrainLeaf* leaf = leaves.New();
+        leaf->x = x0;
+        leaf->y = y0;
+        leaf->size = static_cast<uint16_t>(size);
+        leaf->type = type;
+        leaf->liquid = static_cast<int16_t>(ReadU16(node + 0x04));
+    }
+
+    auto chunkOf = [](const TerrainLeaf& leaf) {
+        return static_cast<uint32_t>(leaf.y / CHUNK_CELLS * MAP_CHUNKS_PER_AREA_AXIS + leaf.x / CHUNK_CELLS);
+    };
+
+    for (uint32_t i = 0; i < leaves.m_count; i++) {
+        tile.chunkFirst[chunkOf(leaves.m_data[i]) + 1]++;
+    }
+
+    for (uint32_t c = 0; c < MAP_CHUNKS_PER_AREA; c++) {
+        tile.chunkFirst[c + 1] += tile.chunkFirst[c];
+        tile.chunkBuilt[c] = tile.chunkFirst[c + 1] == tile.chunkFirst[c];
+        tile.chunksPending += !tile.chunkBuilt[c];
+    }
+
+    uint32_t next[MAP_CHUNKS_PER_AREA];
+    memcpy(next, tile.chunkFirst, sizeof(next));
+    tile.leaves.SetCount(leaves.m_count);
+
+    for (uint32_t i = 0; i < leaves.m_count; i++) {
+        tile.leaves.m_data[next[chunkOf(leaves.m_data[i])]++] = leaves.m_data[i];
+    }
+}
+
+// The terrain contacts (MPRL, 24 bytes): points on the ground where it meets a floor polygon.
+//   0x00 u16 the tile (y << 8 | x), 0x02 i16 -1, 0x04 u16 the MSUR polygon, 0x06 u16 0x8000,
+//   0x08 float[3] the position, stored as the placements' (MODF, MDDF) are: 17066.67 - world y, z, 17066.67 - world x;
+//   0x14 i16 the polygon's edge the point lies on, -1 for a point inside the polygon (0x16 is then 0x3FFF, else 0).
+// Drawn as a tick on the point and a line to the polygon's center (its MSCN point).
+static void AddContacts(PathingTile& tile, const Pm4File& file) {
+    const uint32_t contacts = file.mprl.size / MPRL_SIZE;
+    const uint32_t surfaces = file.msur.size / MSUR_SIZE;
+    const uint32_t centers = file.mscn.size / 12;
+
+    for (uint32_t i = 0; i < contacts; i++) {
+        const uint8_t* contact = file.mprl.data + i * MPRL_SIZE;
+        const uint16_t surface = ReadU16(contact + 0x04);
+        const int16_t edge = static_cast<int16_t>(ReadU16(contact + 0x14));
+        float p[3];
+        memcpy(p, contact + 0x08, sizeof(p));
+
+        const C3Vector point(PM4_ORIGIN - p[2] - tile.origin.x, PM4_ORIGIN - p[0] - tile.origin.y, p[1]);
+        const CImVector color = edge < 0 ? CONTACT_INSIDE : CONTACT_EDGE;
+        AddLine(tile, point, C3Vector(point.x, point.y, point.z + CONTACT_TICK), color);
+
+        if (surface < surfaces && surface < centers) {
+            AddLine(tile, point, ReadVertex(file.mscn, surface, tile.origin), color);
+        }
+
+        tile.contacts++;
+    }
+}
+
+static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, uint32_t tileY) {
+    const uint32_t floorVertices = file.msvt.size / 12;
+    const uint32_t floorIndices = file.msvi.size / 4;
+    const uint32_t surfaces = file.msur.size / MSUR_SIZE;
+    const uint32_t wallVertices = file.mspv.size / 12;
+    const uint32_t wallIndices = file.mspi.size / 4;
+    const uint32_t links = file.mslk.size / MSLK_SIZE;
+
+    // The floor polygons whose links lead to another tile.
+    TSGrowableArray<uint8_t> linked;
+    linked.SetCount(surfaces);
+
+    if (surfaces) {
+        memset(linked.m_data, 0, surfaces);
+    }
+
+    for (uint32_t i = 0; i < links; i++) {
+        const uint8_t* link = file.mslk.data + i * MSLK_SIZE;
+        const uint32_t linkTile = ReadU32(link + 0x0C);
+        const uint16_t surface = ReadU16(link + 0x10);
+
+        if ((linkTile & 0xFFFF) != (tileY << 8 | tileX) && surface < surfaces) {
+            linked.m_data[surface] = 1;
+        }
+    }
+
+    C3Vector points[MAX_POLYGON];
+
+    for (uint32_t i = 0; i < surfaces; i++) {
+        const uint8_t* surface = file.msur.data + i * MSUR_SIZE;
+        const uint32_t count = surface[1];
+        const uint32_t first = ReadU32(surface + 0x14);
+
+        if (count < 3 || count > MAX_POLYGON || first > floorIndices || count > floorIndices - first) {
+            continue;
+        }
+
+        bool valid = true;
+
+        for (uint32_t v = 0; v < count && valid; v++) {
+            const uint32_t index = ReadU32(file.msvi.data + (first + v) * 4);
+            valid = index < floorVertices;
+            points[v] = valid ? ReadVertex(file.msvt, index, tile.origin) : C3Vector();
+        }
+
+        if (!valid) {
+            continue;
+        }
+
+        AddPolygon(tile, points, count, FloorColor(surface[0], FILL_ALPHA), linked.m_data[i] ? LINK_OUTLINE : FloorColor(surface[0], OUTLINE_ALPHA));
+        tile.floors++;
+        tile.links += linked.m_data[i];
+    }
+
+    // The walls: the links' MSPI windows.
+    for (uint32_t i = 0; i < links; i++) {
+        const uint8_t* link = file.mslk.data + i * MSLK_SIZE;
+        int32_t first = static_cast<int32_t>(link[0x08] | link[0x09] << 8 | link[0x0A] << 16);
+        first = first & 0x800000 ? first - 0x1000000 : first;
+        const uint32_t count = link[0x0B];
+
+        if (first < 0 || count < 3 || count > MAX_POLYGON || static_cast<uint32_t>(first) > wallIndices || count > wallIndices - first) {
+            continue;
+        }
+
+        bool valid = true;
+
+        for (uint32_t v = 0; v < count && valid; v++) {
+            const uint32_t index = ReadU32(file.mspi.data + (first + v) * 4);
+            valid = index < wallVertices;
+            points[v] = valid ? ReadVertex(file.mspv, index, tile.origin) : C3Vector();
+        }
+
+        if (!valid) {
+            continue;
+        }
+
+        AddPolygon(tile, points, count, WALL_FILL, WALL_OUTLINE);
+        tile.walls++;
+    }
+
+    AddContacts(tile, file);
+    FinishParts(tile);
+
+    ReadTerrain(tile, file);
+    tile.terrainLeaves = tile.leaves.m_count;
+    tile.terrainBuilt = tile.chunksPending == 0;
+}
+
+// ---- Terrain
+
+// The ground's height at a grid point of a chunk (cells from the chunk's corner, 0 to 32), on the ADT's triangles:
+// four to an ADT cell, each from an edge to the cell's inner vertex.
+static float GroundHeight(const CMapChunk* chunk, int32_t cellX, int32_t cellY) {
+    const int32_t last = TERRAIN_TILES_PER_CHUNK_AXIS - 1;
+    const int32_t c = cellX / GRID_CELLS_PER_ADT_CELL > last ? last : cellX / GRID_CELLS_PER_ADT_CELL;
+    const int32_t r = cellY / GRID_CELLS_PER_ADT_CELL > last ? last : cellY / GRID_CELLS_PER_ADT_CELL;
+    const float fx = static_cast<float>(cellX - c * GRID_CELLS_PER_ADT_CELL) / GRID_CELLS_PER_ADT_CELL;
+    const float fy = static_cast<float>(cellY - r * GRID_CELLS_PER_ADT_CELL) / GRID_CELLS_PER_ADT_CELL;
+    const float* h = chunk->height;
+    const float a = h[r * TERRAIN_CHUNK_VERTEX_ROW_STRIDE + c];
+    const float b = h[r * TERRAIN_CHUNK_VERTEX_ROW_STRIDE + c + 1];
+    const float d = h[(r + 1) * TERRAIN_CHUNK_VERTEX_ROW_STRIDE + c];
+    const float e = h[(r + 1) * TERRAIN_CHUNK_VERTEX_ROW_STRIDE + c + 1];
+    const float m = h[r * TERRAIN_CHUNK_VERTEX_ROW_STRIDE + TERRAIN_VERTICES_PER_CHUNK_AXIS + c];
+
+    // The triangle: along the edge (s, 0 to 1) and towards the center (t, 0 to 1).
+    float p0;
+    float p1;
+    float s;
+    float t;
+
+    if (fy <= fx && fy <= 1.0f - fx) {
+        p0 = a, p1 = b, s = fx, t = 2.0f * fy;
+    } else if (fy >= fx && fy >= 1.0f - fx) {
+        p0 = d, p1 = e, s = fx, t = 2.0f * (1.0f - fy);
+    } else if (fx <= fy && fx <= 1.0f - fy) {
+        p0 = a, p1 = d, s = fy, t = 2.0f * fx;
+    } else {
+        p0 = b, p1 = e, s = fy, t = 2.0f * (1.0f - fx);
+    }
+
+    return chunk->topLeftCoords.z + p0 * (1.0f - s - 0.5f * t) + p1 * (s - 0.5f * t) + m * t;
+}
+
+// A leaf: on the ground in squares of up to 2 cells (an ADT cell's triangles have their corners on that grid), or flat
+// on its liquid; an outline around it.
+static void AddLeaf(PathingTile& tile, const CMapChunk* chunk, const TerrainLeaf& leaf) {
+    const int32_t chunkX = leaf.x / CHUNK_CELLS * CHUNK_CELLS;
+    const int32_t chunkY = leaf.y / CHUNK_CELLS * CHUNK_CELLS;
+    const int32_t step = leaf.size > 2 ? 2 : leaf.size;
+    const int32_t squares = leaf.size / step;
+    const int32_t side = squares + 1;
+    const bool liquid = (leaf.type & 0x08) != 0;
+    const CImVector color = TerrainColor(leaf.type);
+    const CImVector fill = WithAlpha(color, TERRAIN_FILL_ALPHA);
+    const CImVector outline = WithAlpha(color, TERRAIN_OUTLINE_ALPHA);
+
+    PathingPart* part = PartFor(tile,static_cast<uint32_t>(side * side + 4 * squares));
+    const uint16_t first = static_cast<uint16_t>(part->vertices.m_count);
+
+    for (int32_t j = 0; j < side; j++) {
+        for (int32_t i = 0; i < side; i++) {
+            const int32_t cellX = leaf.x + i * step;
+            const int32_t cellY = leaf.y + j * step;
+            const float z = liquid ? leaf.liquid / 4.0f : GroundHeight(chunk, cellX - chunkX, cellY - chunkY);
+            AddVertex(*part, C3Vector(-cellY * GRID_CELL_SIZE, -cellX * GRID_CELL_SIZE, z + TERRAIN_LIFT), fill);
+        }
+    }
+
+    for (int32_t j = 0; j < squares; j++) {
+        for (int32_t i = 0; i < squares; i++) {
+            const uint16_t v00 = static_cast<uint16_t>(first + j * side + i);
+            const uint16_t v10 = static_cast<uint16_t>(v00 + 1);
+            const uint16_t v01 = static_cast<uint16_t>(v00 + side);
+            const uint16_t v11 = static_cast<uint16_t>(v01 + 1);
+            // The diagonal through the ADT cell's center, as its triangles run.
+            const int32_t cellX = leaf.x + i * step;
+            const int32_t cellY = leaf.y + j * step;
+            const bool lowX = cellX % GRID_CELLS_PER_ADT_CELL < GRID_CELLS_PER_ADT_CELL / 2;
+            const bool lowY = cellY % GRID_CELLS_PER_ADT_CELL < GRID_CELLS_PER_ADT_CELL / 2;
+            const uint16_t mainDiagonal[6] = { v00, v10, v11, v00, v11, v01 };
+            const uint16_t otherDiagonal[6] = { v00, v10, v01, v10, v11, v01 };
+            const uint16_t* triangles = lowX == lowY ? mainDiagonal : otherDiagonal;
+
+            for (int32_t k = 0; k < 6; k++) {
+                *part->indices.New() = triangles[k];
+            }
+        }
+    }
+
+    // The outline: the border's grid points, around.
+    const uint16_t ring = static_cast<uint16_t>(part->vertices.m_count);
+    const int32_t perimeter = 4 * squares;
+
+    for (int32_t k = 0; k < perimeter; k++) {
+        const int32_t edge = k / squares;
+        const int32_t along = k % squares;
+        const int32_t i = edge == 0 ? along : edge == 1 ? squares : edge == 2 ? squares - along : 0;
+        const int32_t j = edge == 0 ? 0 : edge == 1 ? along : edge == 2 ? squares : squares - along;
+        CGxVertexPC vertex = part->vertices.m_data[first + j * side + i];
+        AddVertex(*part, vertex.p, outline);
+        *part->lines.New() = static_cast<uint16_t>(ring + k);
+        *part->lines.New() = static_cast<uint16_t>(ring + (k + 1) % perimeter);
+    }
+}
+
+// Drapes the tile's terrain leaves on its ground, a chunk at a time as the client loads the ADT's chunks (each leaf
+// lies in one: the quadtree's roots are the chunks). Returns the leaves built.
+static uint32_t BuildTerrain(PathingTile& tile, uint32_t budget) {
+    CMapArea* area = CMap::GetArea(static_cast<int32_t>(tile.tileX), static_cast<int32_t>(tile.tileY));
+
+    if (!area) {
+        return 0;
+    }
+
+    uint32_t built = 0;
+
+    for (uint32_t c = 0; c < MAP_CHUNKS_PER_AREA && built < budget; c++) {
+        if (tile.chunkBuilt[c]) {
+            continue;
+        }
+
+        const CMapChunk* chunk = area->GetChunk(static_cast<int32_t>(c % MAP_CHUNKS_PER_AREA_AXIS), static_cast<int32_t>(c / MAP_CHUNKS_PER_AREA_AXIS));
+
+        if (!chunk || !chunk->height) {
+            continue;
+        }
+
+        for (uint32_t i = tile.chunkFirst[c]; i < tile.chunkFirst[c + 1]; i++) {
+            AddLeaf(tile, chunk, tile.leaves.m_data[i]);
+        }
+
+        built += tile.chunkFirst[c + 1] - tile.chunkFirst[c];
+        tile.chunkBuilt[c] = 1;
+        tile.chunksPending--;
+    }
+
+    FinishParts(tile);
+
+    if (!tile.chunksPending) {
+        tile.leaves.SetCount(0);
+        tile.terrainBuilt = true;
+    }
+
+    return built;
+}
+
+// World\Maps\<map>\<map>_<x>_<y>.pm4, as WowEditTilePath names the ADT.
+static void TilePath(uint32_t tileX, uint32_t tileY, char (&path)[260]) {
+    snprintf(path, sizeof(path), "%s\\%s_%u_%u.pm4", CMap::mapPath, CMap::mapName, tileX, tileY);
+}
+
+static void ReadTile(PathingTile& tile, uint32_t tileX, uint32_t tileY) {
+    tile.read = true;
+    tile.tileX = tileX;
+    tile.tileY = tileY;
+    // File x counts tiles along world y, file y along world x, both down from the map's corner.
+    tile.origin = C3Vector(PM4_ORIGIN - static_cast<float>(tileY) * TILE_SIZE, PM4_ORIGIN - static_cast<float>(tileX) * TILE_SIZE, 0.0f);
+
+    char path[260];
+    TilePath(tileX, tileY, path);
+    SFileImpl* file = nullptr;
+
+    if (!SFileOpenFile(path, &file)) {
+        return;
+    }
+
+    const uint32_t size = SFileGetFileSize(file, nullptr);
+    uint8_t* data = size ? new uint8_t[size] : nullptr;
+    uint32_t read = 0;
+    const bool complete = data && SFileReadFile(file, data, size, &read, nullptr, 0) && read == size;
+    SFileCloseFile(file);
+
+    Pm4File pm4;
+
+    if (complete && ParsePm4(data, size, pm4)) {
+        tile.found = true;
+        BuildTile(tile, pm4, tileX, tileY);
+    }
+
+    delete[] data;
+}
+
+// ---- Drawing
+
+static void UploadPart(PathingPart& part) {
+    if (!s_buffers.Exists(part.vertexHandle)) {
+        part.vertexHandle = s_buffers.CreateBuffer(part.vertexHandle, GxPoolTarget_Vertex, sizeof(CGxVertexPC), part.vertices.m_count);
+        CGxBuf* buf = s_buffers.AcquireBuffer(part.vertexHandle);
+
+        if (char* data = g_theGxDevicePtr->BufLock(buf)) {
+            memcpy(data, part.vertices.m_data, part.vertices.m_count * sizeof(CGxVertexPC));
+        }
+
+        g_theGxDevicePtr->BufUnlock(buf, 0);
+        buf->m_hasData = 1;
+        s_buffers.ReleaseBuffer(part.vertexHandle);
+    }
+
+    if (!s_buffers.Exists(part.indexHandle)) {
+        part.indexHandle = s_buffers.CreateBuffer(part.indexHandle, GxPoolTarget_Index, sizeof(uint16_t), part.indices.m_count);
+        CGxBuf* buf = s_buffers.AcquireBuffer(part.indexHandle);
+
+        if (char* data = g_theGxDevicePtr->BufLock(buf)) {
+            memcpy(data, part.indices.m_data, part.indices.m_count * sizeof(uint16_t));
+        }
+
+        g_theGxDevicePtr->BufUnlock(buf, 0);
+        buf->m_hasData = 1;
+        s_buffers.ReleaseBuffer(part.indexHandle);
+    }
+}
+
+static void DrawPart(PathingPart& part) {
+    if (!part.finished || !part.vertices.m_count || !part.indices.m_count) {
+        return;
+    }
+
+    UploadPart(part);
+
+    if (!s_buffers.Exists(part.vertexHandle) || !s_buffers.Exists(part.indexHandle)) {
+        return;
+    }
+
+    CGxBuf* vertexBuf = s_buffers.AcquireBuffer(part.vertexHandle);
+    CGxBuf* indexBuf = s_buffers.AcquireBuffer(part.indexHandle);
+    GxPrimVertexPtr(vertexBuf, GxVBF_PC);
+    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+
+    CGxBatch batch;
+    batch.m_minIndex = 0;
+    batch.m_maxIndex = part.vertices.m_count - 1;
+
+    if (part.triangleIndices) {
+        batch.m_primType = GxPrim_Triangles;
+        batch.m_start = 0;
+        batch.m_count = part.triangleIndices;
+        g_theGxDevicePtr->Draw(&batch, 1);
+    }
+
+    if (part.indices.m_count > part.triangleIndices) {
+        batch.m_primType = GxPrim_Lines;
+        batch.m_start = part.triangleIndices;
+        batch.m_count = part.indices.m_count - part.triangleIndices;
+        g_theGxDevicePtr->Draw(&batch, 1);
+    }
+
+    s_buffers.ReleaseBuffer(part.indexHandle);
+    s_buffers.ReleaseBuffer(part.vertexHandle);
+}
+
+// Depth bias against the surfaces the floor runs along (GxRs_PolygonOffset units, as the debug draw's lines).
+static const float PATHING_DEPTH_BIAS = 2.0f / 65536.0f;
+
+void WowEditSetPathing(bool show) {
+    s_pathing = show;
+
+    // Read the files again when turned on, for the ones copied in meanwhile.
+    if (show) {
+        ReleaseTiles();
+    }
+}
+
+bool WowEditGetPathing() {
+    return s_pathing;
+}
+
+static int32_t TileIndex(float coordinate) {
+    return static_cast<int32_t>(floorf((PM4_ORIGIN - coordinate) / TILE_SIZE));
+}
+
+void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
+    if (!s_pathing) {
+        return;
+    }
+
+    if (strcmp(s_tilesMap, CMap::mapName) != 0) {
+        ReleaseTiles();
+        snprintf(s_tilesMap, sizeof(s_tilesMap), "%s", CMap::mapName);
+    }
+
+    // The tiles within the far clip, around the camera's.
+    const float reach = World::farClip;
+    const int32_t minX = TileIndex(camera.y + reach) < 0 ? 0 : TileIndex(camera.y + reach);
+    const int32_t maxX = TileIndex(camera.y - reach) >= MAP_AREAS_PER_AXIS ? MAP_AREAS_PER_AXIS - 1 : TileIndex(camera.y - reach);
+    const int32_t minY = TileIndex(camera.x + reach) < 0 ? 0 : TileIndex(camera.x + reach);
+    const int32_t maxY = TileIndex(camera.x - reach) >= MAP_AREAS_PER_AXIS ? MAP_AREAS_PER_AXIS - 1 : TileIndex(camera.x - reach);
+    const int32_t cameraX = TileIndex(camera.y);
+    const int32_t cameraY = TileIndex(camera.x);
+    uint32_t loads = 0;
+    uint32_t terrainBuilds = 0;
+    uint32_t tiles = 0;
+    uint32_t floors = 0;
+    uint32_t walls = 0;
+    uint32_t leaves = 0;
+
+    CGxDevice* device = g_theGxDevicePtr;
+    device->RsPush();
+    device->RsSet(GxRs_DepthTest, 1);
+    device->RsSet(GxRs_DepthFunc, static_cast<int32_t>(GxCmp_LEqual));
+    device->RsSet(GxRs_DepthWrite, 0);
+    device->RsSet(GxRs_PolygonOffset, PATHING_DEPTH_BIAS);
+    device->RsSet(GxRs_Lighting, 0);
+    device->RsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_All));
+    device->RsSet(GxRs_Fog, 0);
+    device->RsSet(GxRs_Culling, 0);
+    device->RsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
+    device->RsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
+    device->RsSet(GxRs_Texture0, static_cast<void*>(nullptr));
+    device->RsSet(GxRs_BlendingMode, static_cast<int32_t>(GxBlend_Alpha));
+    GxRsDefault(GxRs_AlphaRef);
+
+    // Nearest tiles first, so those load first.
+    const int32_t radius = (maxX - minX > maxY - minY ? maxX - minX : maxY - minY) + 1;
+
+    for (int32_t ring = 0; ring <= radius; ring++) {
+        for (int32_t y = cameraY - ring; y <= cameraY + ring; y++) {
+            for (int32_t x = cameraX - ring; x <= cameraX + ring; x++) {
+                const bool edge = y == cameraY - ring || y == cameraY + ring || x == cameraX - ring || x == cameraX + ring;
+
+                if (!edge || x < minX || x > maxX || y < minY || y > maxY) {
+                    continue;
+                }
+
+                PathingTile*& tile = s_tiles[x + y * MAP_AREAS_PER_AXIS];
+
+                if (!tile) {
+                    if (loads >= LOADS_PER_FRAME) {
+                        continue;
+                    }
+
+                    tile = new PathingTile();
+                    ReadTile(*tile, static_cast<uint32_t>(x), static_cast<uint32_t>(y));
+                    loads++;
+                }
+
+                if (!tile->found) {
+                    continue;
+                }
+
+                if (!tile->terrainBuilt && terrainBuilds < TERRAIN_LEAVES_PER_FRAME) {
+                    terrainBuilds += BuildTerrain(*tile, TERRAIN_LEAVES_PER_FRAME - terrainBuilds);
+                }
+
+                C44Matrix world;
+                world.Translate(C3Vector(tile->origin.x - viewOrigin.x, tile->origin.y - viewOrigin.y, -viewOrigin.z));
+                device->XformPushAndSet(GxXform_World, world);
+
+                for (uint32_t i = 0; i < tile->parts.m_count; i++) {
+                    DrawPart(*tile->parts.m_data[i]);
+                }
+
+                GxXformPop(GxXform_World);
+                tiles++;
+                floors += tile->floors;
+                walls += tile->walls;
+                leaves += tile->terrainLeaves;
+            }
+        }
+    }
+
+    device->RsPop();
+
+    // GxuDebugDrawText's text holds 128 characters: a line each.
+    char status[2][128];
+    status[1][0] = '\0';
+
+    if (cameraX >= 0 && cameraX < MAP_AREAS_PER_AXIS && cameraY >= 0 && cameraY < MAP_AREAS_PER_AXIS) {
+        const PathingTile* here = s_tiles[cameraX + cameraY * MAP_AREAS_PER_AXIS];
+
+        if (here && here->read && !here->found) {
+            char path[260];
+            TilePath(static_cast<uint32_t>(cameraX), static_cast<uint32_t>(cameraY), path);
+            snprintf(status[0], sizeof(status[0]), "Pathing: no file for this tile (project folder or MPQs), %u tiles in view", tiles);
+            snprintf(status[1], sizeof(status[1]), "%s", path);
+        } else if (here && here->found) {
+            snprintf(status[0], sizeof(status[0]), "Pathing tile %d_%d: %u floors (%u to a neighbor), %u portals, %u terrain cells (%u chunks waiting), %u contacts",
+                cameraX, cameraY, here->floors, here->links, here->walls, here->terrainLeaves, here->chunksPending, here->contacts);
+            snprintf(status[1], sizeof(status[1]), "In view: %u tiles, %u floors, %u portals, %u terrain cells", tiles, floors, walls, leaves);
+        } else {
+            snprintf(status[0], sizeof(status[0]), "Pathing: reading...");
+        }
+    } else {
+        snprintf(status[0], sizeof(status[0]), "Pathing: outside the map's tiles.");
+    }
+
+    // With a shadow, for light ground.
+    for (int32_t i = 0; i < 2; i++) {
+        const float y = 0.925f + 0.025f * i;
+        GxuDebugDrawText(status[i], 0.0215f, y + 0.0015f, CImVector(0x00, 0x00, 0x00, 0xFF));
+        GxuDebugDrawText(status[i], 0.02f, y, CImVector(0xFF, 0xFF, 0xFF, 0xFF));
+    }
+}
+
+#endif

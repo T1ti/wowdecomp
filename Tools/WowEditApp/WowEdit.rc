@@ -77,6 +77,8 @@ BEGIN
             MENUITEM "&Layer Count",                ID_VIEW_LAYER_COUNT
             MENUITEM "Death P&lane",                ID_VIEW_DEATH_PLANE
             MENUITEM "Ta&xi Paths",                 ID_VIEW_TAXI_PATHS
+            MENUITEM "&Pathing (PM4)",              ID_VIEW_PATHING
+            MENUITEM "&Camera Position",            ID_VIEW_CAMERA_INFO
             MENUITEM SEPARATOR
             MENUITEM "&Frame Stats",                ID_VIEW_FRAME_STATS
             MENUITEM "Performance Display (0.5.&3)", ID_VIEW_PERF_DISPLAY
@@ -542,6 +544,8 @@ BEGIN
     ID_VIEW_PROJECT_SETTINGS "Show project paths, live reload, and render settings\nProject Settings"
     ID_PROJECT_RELOAD_ASSETS "Discover new client MPQs and refresh the map. Close WowEdit to replace mounted MPQs.\nReload Assets"
     ID_VIEW_GAME            "Toggle view settings to match in game view\nGame View"
+    ID_VIEW_PATHING         "View Pathing: the server's navigation data, from the map's PM4 files (World\\Maps\\<map>\\<map>_<x>_<y>.pm4): object floors, portals, terrain cells and ground contacts\nPathing"
+    ID_VIEW_CAMERA_INFO     "Show the camera's position, facing, ADT tile, chunk and PM4 cell on the view (camera console commands: see WowEditCameraTools.h)\nCamera Position"
     ID_VIEW_SEE_THROUGH_WMOS "See into WMO interiors through their exterior walls (on by default on WMO-only maps); picking and placement go through them too\nSee-Through WMOs"
     ID_VIEW_GRID            "Turn Grids on/off\nGrid"
     ID_VIEW_AREAS           "Each terrain chunk in a color of its area ID\nArea IDs"
@@ -616,7 +620,6 @@ BEGIN
     ID_PENDING_SEA_LEVEL        "View Sea Level (not available yet)\nSea Level"
     ID_PENDING_CREATURE_DISPLAY "Not identified yet, most likely the creatures on/off\nCreatures"
     ID_PENDING_IDLE             "Not identified yet (idle)\nIdle"
-    ID_PENDING_PATHING          "View Pathing (not available yet)\nPathing"
     ID_PENDING_GOTO             "Go to a position on the map (not available yet)\nGo To Location"
     ID_PENDING_TEXT             "Browse and edit game text (not available yet)\nText"
     ID_PENDING_OBJECT_INFO      "Information on the object under the cursor (not available yet)\nObject Info"

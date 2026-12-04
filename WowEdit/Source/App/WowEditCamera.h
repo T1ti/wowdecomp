@@ -20,7 +20,11 @@ void WowEditCameraAttach(CSimpleCamera* camera);
 
 C3Vector WowEditCameraForward();
 float WowEditCameraYaw();
+float WowEditCameraPitch();
 void WowEditCameraSetFacing(float yaw, float pitch);
+// Movement speed in yards per second (2 to 2000; the mouse wheel scales it).
+float WowEditCameraSpeed();
+void WowEditCameraSetSpeed(float yardsPerSecond);
 // Moves the camera by the movement keys held, over elapsedSec.
 void WowEditCameraMove(float elapsedSec);
 

@@ -9,8 +9,8 @@
 // terrain", "View impathable polygons based on angle", "View Detail Doodads", ... Each is a command (View menu) and
 // a button of the application's View bar, made from the 3.3.5 world's own switches (CWorld::enables, the
 // sky and fog states) and the WowEdit library's overlays. Toolbar buttons with no 3.3.5 counterpart (area share
-// mappings, texture counts, vertex colors, point lights, baked shadows, sea level, death plane, pathing, ...) are
-// left out until there is something to show.
+// mappings, texture counts, vertex colors, point lights, baked shadows, sea level, death plane, ...) are left out
+// until there is something to show.
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
@@ -43,6 +43,8 @@ enum WOWEDITVIEW : int32_t {
     WOWEDITVIEW_FRAME_STATS,
     WOWEDITVIEW_PERF_DISPLAY, // WOWDECOMP_DEBUG_FEATURES only
     WOWEDITVIEW_SEE_THROUGH_WMOS,
+    WOWEDITVIEW_PATHING,
+    WOWEDITVIEW_CAMERA_INFO,
     NUM_WOWEDITVIEWS,
 };
 

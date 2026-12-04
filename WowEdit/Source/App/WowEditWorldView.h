@@ -42,6 +42,9 @@ void WowEditWorldGetCameraPosition(float* position);
 // Puts the camera a few yards back from a point of the open map, looking down at it along the camera's heading (the
 // Spawn Tool's Snap Camera).
 void WowEditWorldLookAt(const C3Vector& target);
+// Moves the camera (WowEditCameraTools.h); with aboveGround 0 or more, it is then dropped onto the ground under it,
+// once loaded, and lifted that many yards.
+void WowEditWorldGoTo(const C3Vector& position, float aboveGround);
 // From a terrain draw pass, while the world's view and projection are active. Through holes: the terrain as if it had
 // none (WowEditPickTerrainThroughHoles).
 bool WowEditWorldPickTerrain(C3Vector& position, bool throughHoles = false);

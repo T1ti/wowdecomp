@@ -50,6 +50,7 @@
 #include "WowEdit/Source/App/WowEditTerrainEdits.h"
 #include "WowEdit/Source/App/WowEditChunkEdits.h"
 #include "WowEdit/Source/App/WowEditCamera.h"
+#include "WowEdit/Source/App/WowEditCameraTools.h"
 #include "WowEdit/Source/App/WowEditPick.h"
 #include "WowEdit/Source/App/WowEditInput.h"
 #include "WowEdit/Source/App/WowEditLocationInfo.h"
@@ -57,6 +58,7 @@
 #include "WowEdit/Source/App/WowEditOverlays.h"
 #include "WowEdit/Source/App/WowEditPlacement.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
+#include "WowEdit/Source/App/WowEditPathing.h"
 #include "WowEdit/Source/App/WowEditSelection.h"
 #include "WowEdit/Source/App/WowEditSpawns.h"
 #include "WowEdit/Source/App/WowEditStats.h"
@@ -117,6 +119,8 @@ static bool s_dropToGround;
 static const C3Vector NORTHSHIRE(-8949.95f, -132.49f, 103.53f);
 static const float NORTHSHIRE_YAW = 0.0f;
 static const float DROP_HEIGHT = 40.0f; // yards above the ground after a drop
+// The height above the ground of the pending drop (DROP_HEIGHT, or WowEditWorldGoTo's).
+static float s_dropHeight = DROP_HEIGHT;
 
 static CSimpleCamera* Camera() {
     return s_view.m_camera;
@@ -137,7 +141,7 @@ static void DropToGround() {
     C3Vector hit;
 
     if (FindGroundBelow(camera->m_position, hit)) {
-        camera->m_position.z = hit.z + DROP_HEIGHT;
+        camera->m_position.z = hit.z + s_dropHeight;
         s_dropToGround = false;
     }
 }
@@ -508,6 +512,7 @@ static void QueueEditorOverlays(const CSimpleCamera& camera) {
     }
 
     WowEditStatsDraw();
+    WowEditCameraToolsDraw(camera);
 
     if (WowEditGetMarkers()) {
         C3Vector ground;
@@ -616,6 +621,10 @@ static void RenderWorld(float elapsedSec) {
         WorldDebugRenderLate();
 #endif
 
+        if (s_map.GetMap()) {
+            WowEditDrawPathing(camera->m_position, CWorldScene::s_activeWorldView);
+        }
+
         QueueEditorOverlays(*camera);
         GxuDebugDrawRender(CWorldScene::s_activeWorldView);
     }
@@ -661,6 +670,7 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
     }
 
     WowEditCameraMove(elapsedSec);
+    WowEditCameraToolsUpdate(*camera);
 
     if (s_dropToGround) {
         DropToGround();
@@ -697,6 +707,7 @@ void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& 
     ScrnLayerCreate(nullptr, 1.5f, SCRN_LAYER_FULLSCREEN_VIEWPORT, nullptr, PaintWorld, &s_layer);
 
     WowEditCameraAttach(s_view.m_camera);
+    WowEditCameraToolsInitialize();
     WowEditInputInitialize(areaEdits, terrainEdits, chunkEdits);
 }
 
@@ -790,6 +801,7 @@ static bool LoadMap(int32_t mapId, const C3Vector* position, bool reloadAssets, 
             camera->m_position.y = HALF_WORLD_SIZE - (sumX / count + 0.5f) * areaSize;
             camera->m_position.z = 300.0f;
             s_dropToGround = true;
+            s_dropHeight = DROP_HEIGHT;
         }
     }
 
@@ -977,6 +989,18 @@ void WowEditWorldFinishAssetReload(bool reopenMap, bool refreshPlacement) {
     if (refreshPlacement) {
         WowEditPlacementRefresh();
     }
+}
+
+void WowEditWorldGoTo(const C3Vector& position, float aboveGround) {
+    CSimpleCamera* camera = Camera();
+
+    if (!camera) {
+        return;
+    }
+
+    camera->m_position = position;
+    s_dropToGround = aboveGround >= 0.0f;
+    s_dropHeight = aboveGround;
 }
 
 int32_t WowEditWorldGetMapId() {

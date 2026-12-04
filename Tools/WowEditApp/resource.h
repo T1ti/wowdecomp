@@ -1,7 +1,7 @@
 // WowEdit.rc resource ids.
 //
 // The editor's commands are handled by its tools and view settings (EditTools.h), which take the view toggles
-// (ID_VIEW_GRID..ID_VIEW_MARKERS, then ID_VIEW_SUN..ID_VIEW_SEE_THROUGH_WMOS) and the times of day as id ranges. Undo, redo, cut, copy and paste use the standard
+// (ID_VIEW_GRID..ID_VIEW_MARKERS, then ID_VIEW_SUN..ID_VIEW_CAMERA_INFO) and the times of day as id ranges. Undo, redo, cut, copy and paste use the standard
 // MFC ids (ID_EDIT_*). The control bar ids are in the frame's control bar range
 // (AFX_IDW_CONTROLBAR_FIRST..LAST), which CFrameWnd::OnBarCheck needs to show and hide them from the View menu.
 //
@@ -265,6 +265,8 @@
 #define ID_VIEW_FRAME_STATS             33067
 #define ID_VIEW_PERF_DISPLAY            33068
 #define ID_VIEW_SEE_THROUGH_WMOS        33069
+#define ID_VIEW_PATHING                 33070
+#define ID_VIEW_CAMERA_INFO             33071
 
 #define ID_VIEW_WORLD_TOOL              33100
 #define ID_TOOL_NONE                    33101
@@ -299,7 +301,6 @@
 #define ID_PENDING_SEA_LEVEL        33227
 #define ID_PENDING_CREATURE_DISPLAY 33230
 #define ID_PENDING_IDLE             33233
-#define ID_PENDING_PATHING          33234
 #define ID_PENDING_GOTO             33236
 #define ID_PENDING_TEXT             33237
 #define ID_PENDING_OBJECT_INFO      33238

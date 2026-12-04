@@ -19,6 +19,8 @@
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WowEdit/Source/App/WowEditOverlays.h"
+#include "WowEdit/Source/App/WowEditCameraTools.h"
+#include "WowEdit/Source/App/WowEditPathing.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditStats.h"
 #include "WowEdit/Source/App/WowEditWorldView.h"
@@ -321,6 +323,8 @@ static const WowEditViewToggle s_toggles[] = {
     { WOWEDITVIEW_PERF_DISPLAY, "Performance Display", "The 0.5.3 client's performance display (TogglePerformanceDisplay)", GetPerfDisplay, SetPerfDisplay },
 #endif
     { WOWEDITVIEW_SEE_THROUGH_WMOS, "See-Through WMOs", "See into WMO interiors through their exterior walls: portal culling off (as the portalVis command) and the exterior shells hidden; picking and placement go through them too", GetSeeThroughMapObjs, SetSeeThroughMapObjs },
+    { WOWEDITVIEW_PATHING, "Pathing", "View Pathing: the server's navigation data from the map's PM4 files: object floors, portals, terrain cells and ground contacts", WowEditGetPathing, WowEditSetPathing },
+    { WOWEDITVIEW_CAMERA_INFO, "Camera Position", "The camera's position, facing, ADT tile and chunk and PM4 cell (port addition; see WowEditCameraTools.h for the camera commands)", WowEditGetCameraInfo, WowEditSetCameraInfo },
 };
 
 const WowEditViewToggle* WowEditGetViewToggles(uint32_t* count) {
