@@ -14,9 +14,14 @@
 // by line. The brush reads a brush texture, which the port generates (a dashed ring, WowEditTerrain.cpp), the 8.1 ones
 // being unknown. The overlays shader is ported with one change: its 256 per-cell colors (8.1 cb12) do not fit in the
 // 224 pixel shader constants of Shader Model 3 and cannot be indexed there, so they come from a 16 x 16 texture; the
-// editor data it showed is unknown, and the port fills it with 3.3.5 terrain data (area IDs). The pathing shader is not
-// ported: 3.3.5 has no pathing data to show. One shader is the port's own, with no 8.1 counterpart: the hole grid, the
-// Holes tool's lines at the MCNK holes' size (2 x 2 cells), which none of the 8.1 grid frequencies has.
+// editor data it showed is unknown, and the port fills it with 3.3.5 terrain data (area IDs). The pathing shader is
+// not ported: it drapes one picture per chunk of a 2 x 2 block (a texture each), a raster seen from above, which suits
+// the later pathing data. 3.3.5's was the server's floor polygons, which the Pathing view draws as geometry instead
+// (App/WowEditPathing.cpp). One shader is the port's own, with no 8.1 counterpart: the hole grid, the Holes tool's lines
+// at the MCNK holes' size (2 x 2 cells), which none of the 8.1 grid frequencies has.
+//
+// The HLSL uses 8.1's own names for the inputs, constants and samplers, from the Metal builds of the same shaders (see
+// WowEditShaders.cpp); the constants below are named after them.
 //
 // Instead of BLS files, the HLSL text is compiled when first needed with D3DCompile from the system's
 // d3dcompiler_47.dll, and the bytecode goes into ordinary CGxShader objects (CGxShader::m_code, then
@@ -30,29 +35,30 @@ class CGxShader;
 enum WOWEDITSHADER : uint32_t {
     WOWEDITSHADER_TERRAIN_VS = 0, // vs_3_0: terrain chunk vertices to clip space, world position, chunk grid coordinates
     WOWEDITSHADER_GRID0 = 1, // 8.1 woweditgrid_internal permutation 0: chunk border band, transparent black
-    WOWEDITSHADER_GRID1 = 2, // permutation 1: cell grid with both diagonals, color c7
-    WOWEDITSHADER_GRID2 = 3, // permutation 2: chunk border band only, chunk (c5) and tile (c6) lines
-    WOWEDITSHADER_GRID3 = 4, // permutation 3: cell grid with diagonals (c7), chunk (c5) and tile (c6) lines
+    WOWEDITSHADER_GRID1 = 2, // permutation 1: cell grid with both diagonals, wireframeLineColor
+    WOWEDITSHADER_GRID2 = 3, // permutation 2: chunk border band only, chunkLineColor and areaLineColor (map tile) lines
+    WOWEDITSHADER_GRID3 = 4, // permutation 3: cell grid with diagonals, chunk and map tile lines
     WOWEDITSHADER_SLOPES = 5, // 8.1 woweditimpassableslopes_internal: red at 25% where steeper than 50 degrees
-    WOWEDITSHADER_BRUSH = 6, // 8.1 woweditterrainbrush_internal: the brush texture (s0) around c4.xy, radius c6.x, tint c5
-    WOWEDITSHADER_OVERLAYS = 7, // 8.1 woweditoverlays_internal: per-chunk colors c5..c8 plus per-cell colors (s0)
-    WOWEDITSHADER_HOLE_GRID = 8, // port: the MCNK holes' lines alone (c7), for the Holes tool
+    WOWEDITSHADER_BRUSH = 6, // 8.1 woweditterrainbrush_internal: s_brushTex around brushCenter, brushRadius, brushColor
+    WOWEDITSHADER_OVERLAYS = 7, // 8.1 woweditoverlays_internal: per-chunk colors (overlay) plus per-cell colors (s0)
+    WOWEDITSHADER_HOLE_GRID = 8, // port: the MCNK holes' lines alone (wireframeLineColor), for the Holes tool
     NUM_WOWEDITSHADERS = 9,
 };
 
-// Pixel shader constant registers, after 8.1 cb11.
+// Pixel shader constant registers: 8.1 cb11, the members of each shader's PSC structure (names from the Metal builds).
 enum WOWEDITSHADERCONST : uint32_t {
-    WOWEDITCONST_PROJECT_X = 0, // grid: row giving the world x of a position (slopes: the comparison direction)
-    WOWEDITCONST_PROJECT_Y = 1, // grid: row giving the world y of a position
-    WOWEDITCONST_GRID_SCALE = 4, // grid: scale of the chunk grid coordinates (xy)
-    WOWEDITCONST_CHUNK_COLOR = 5, // grid: chunk lines (8.1 "medium")
-    WOWEDITCONST_TILE_COLOR = 6, // grid: map tile lines (8.1 "coarse")
-    WOWEDITCONST_CELL_COLOR = 7, // grid: cell lines and diagonals (8.1 "fine"); hole grid: hole lines
+    WOWEDITCONST_VIEW_INV = 0, // grid, overlays (brush: viewMatInv): c0..c3, the rows of the inverse view;
+                               // the first two give a position's world x and y
+    WOWEDITCONST_UP_VECTOR = 0, // slopes: the comparison direction
+    WOWEDITCONST_BLEND_SCALE = 4, // grid: scale of the blend (chunk grid) coordinates (xy)
+    WOWEDITCONST_CHUNK_LINE_COLOR = 5, // grid: chunk lines
+    WOWEDITCONST_AREA_LINE_COLOR = 6, // grid: map tile lines
+    WOWEDITCONST_WIREFRAME_LINE_COLOR = 7, // grid: cell lines and diagonals; hole grid: hole lines
     WOWEDITCONST_BRUSH_CENTER = 4, // brush: world xy of the brush center
-    WOWEDITCONST_BRUSH_TINT = 5, // brush: color the texture is multiplied by
+    WOWEDITCONST_BRUSH_COLOR = 5, // brush: color the texture is multiplied by
     WOWEDITCONST_BRUSH_RADIUS = 6, // brush: radius in yards (x)
-    WOWEDITCONST_OVERLAY_ORIGIN = 4, // overlays: world xy of the 2 x 2 chunk block's corner the cells count from
-    WOWEDITCONST_OVERLAY_CHUNK_COLOR = 5, // overlays: c5..c8, the color of each chunk of the block (x + 2 y)
+    WOWEDITCONST_CORNER = 4, // overlays: world xy of the 2 x 2 chunk block's corner the cells count from
+    WOWEDITCONST_OVERLAY = 5, // overlays: c5..c8, the color of each chunk of the block (x + 2 y)
     NUM_WOWEDITCONSTS = 9,
 };
 

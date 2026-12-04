@@ -40,10 +40,10 @@ static bool s_brushPointValid;
 static CGxTex* s_brushTexture;
 
 // Grid colors (RGBA), port defaults: the 8.1 editor sets them from its options, which are not known.
-static const float s_cellColor[4] = { 1.0f, 1.0f, 1.0f, 0.35f }; // c7, cell lines and diagonals
-static const float s_chunkColor[4] = { 1.0f, 0.85f, 0.1f, 0.8f }; // c5, chunk lines
-static const float s_tileColor[4] = { 1.0f, 0.2f, 0.2f, 1.0f }; // c6, map tile lines
-static const float s_holeColor[4] = { 0.3f, 0.9f, 1.0f, 0.6f }; // c7 of the hole grid (port), hole lines
+static const float s_wireframeLineColor[4] = { 1.0f, 1.0f, 1.0f, 0.35f }; // cell lines and diagonals
+static const float s_chunkLineColor[4] = { 1.0f, 0.85f, 0.1f, 0.8f }; // chunk lines
+static const float s_areaLineColor[4] = { 1.0f, 0.2f, 0.2f, 1.0f }; // map tile lines (8.1 "area")
+static const float s_holeColor[4] = { 0.3f, 0.9f, 1.0f, 0.6f }; // the hole grid's wireframeLineColor (port), hole lines
 
 // Depth bias against the terrain the pass repeats (GxRs_PolygonOffset units, see GxuDebugDrawShapes.cpp), only when
 // the terrain went through the fixed-function pipeline, whose depths the editor vertex shader cannot reproduce to the
@@ -53,31 +53,31 @@ static const float s_holeColor[4] = { 0.3f, 0.9f, 1.0f, 0.6f }; // c7 of the hol
 // through the hill in front.
 static const float TERRAIN_OVERLAY_DEPTH_BIAS = 2.0f / 65536.0f;
 
-static void SetGridConstants(const float* fineColor = s_cellColor) {
+static void SetGridConstants(const float* fineColor = s_wireframeLineColor) {
     float constants[NUM_WOWEDITCONSTS][4] = {};
-    // ProjectPosition rows: the position is already the world position, so they pick its x and y.
-    constants[WOWEDITCONST_PROJECT_X][0] = 1.0f;
-    constants[WOWEDITCONST_PROJECT_Y][1] = 1.0f;
-    // The vertex shader already gives the grid coordinates in chunks.
-    constants[WOWEDITCONST_GRID_SCALE][0] = 1.0f;
-    constants[WOWEDITCONST_GRID_SCALE][1] = 1.0f;
+    // viewInv's rows for ProjectPosition: the position is already the world position, so they pick its x and y.
+    constants[WOWEDITCONST_VIEW_INV][0] = 1.0f;
+    constants[WOWEDITCONST_VIEW_INV + 1][1] = 1.0f;
+    // The vertex shader already gives the blend (grid) coordinates in chunks.
+    constants[WOWEDITCONST_BLEND_SCALE][0] = 1.0f;
+    constants[WOWEDITCONST_BLEND_SCALE][1] = 1.0f;
 
     for (uint32_t i = 0; i < 4; i++) {
-        constants[WOWEDITCONST_CHUNK_COLOR][i] = s_chunkColor[i];
-        constants[WOWEDITCONST_TILE_COLOR][i] = s_tileColor[i];
-        constants[WOWEDITCONST_CELL_COLOR][i] = fineColor[i];
+        constants[WOWEDITCONST_CHUNK_LINE_COLOR][i] = s_chunkLineColor[i];
+        constants[WOWEDITCONST_AREA_LINE_COLOR][i] = s_areaLineColor[i];
+        constants[WOWEDITCONST_WIREFRAME_LINE_COLOR][i] = fineColor[i];
     }
 
     g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, &constants[0][0], NUM_WOWEDITCONSTS);
 }
 
-// The comparison direction. The 8.1 constant's space is unknown; here the normal is cross(ddx, ddy) of the world
+// upVector, the comparison direction. 8.1's is probably in view space (its position input, in_vpos, is); here the normal is cross(ddx, ddy) of the world
 // position on a Direct3D 9 screen (x to the right, y down), which for ground seen from above points down: for a
 // camera facing +x, moving right on screen goes along -y and moving down goes along -x, and (0, -1, 0) x (-1, 0, 0) is
 // (0, 0, -1). So the direction is straight down, and flat ground compares as 1.
 static void SetSlopesConstants() {
     float constants[NUM_WOWEDITCONSTS][4] = {};
-    constants[0][2] = -1.0f;
+    constants[WOWEDITCONST_UP_VECTOR][2] = -1.0f;
     g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, &constants[0][0], NUM_WOWEDITCONSTS);
 }
 
@@ -211,49 +211,56 @@ static void AreaColor(int32_t areaId, float* color) {
     color[3] = OVERLAY_ALPHA;
 }
 
-// Per render chunk: the block corner and the chunk colors, each map chunk's from color (false: clear). False when no
-// map chunk of it has a color.
-static bool SetOverlayChunkColors(CMapRenderChunk* renderChunk, bool (*color)(const CMapChunk& chunk, float* rgba)) {
-    float constants[NUM_WOWEDITCONSTS][4] = {};
-    constants[WOWEDITCONST_PROJECT_X][0] = 1.0f;
-    constants[WOWEDITCONST_PROJECT_Y][1] = 1.0f;
-
-    // The block corner: the largest x and y of the map chunks (CMapChunk::m_bbox.t, the corner world coordinates count
-    // down from), so that every cell lies on the same side of it.
-    float originX = -1.0e30f;
-    float originY = -1.0e30f;
+// The overlays shader's block constants: viewInv's rows picking the world x and y, and the block
+// corner (corner): the largest x and y of the render chunk's map chunks (CMapChunk::m_bbox.t, the corner world
+// coordinates count down from), so that every cell lies on the same side of it.
+static void SetBlockConstants(CMapRenderChunk* renderChunk, float (&constants)[NUM_WOWEDITCONSTS][4]) {
+    constants[WOWEDITCONST_VIEW_INV][0] = 1.0f;
+    constants[WOWEDITCONST_VIEW_INV + 1][1] = 1.0f;
+    float cornerX = -1.0e30f;
+    float cornerY = -1.0e30f;
 
     for (uint32_t i = 0; i < MAP_CHUNKS_PER_RENDER_BATCH; i++) {
         CMapChunk* chunk = renderChunk->m_chunks[i];
 
         if (chunk) {
-            originX = chunk->bbox.t.x > originX ? chunk->bbox.t.x : originX;
-            originY = chunk->bbox.t.y > originY ? chunk->bbox.t.y : originY;
+            cornerX = chunk->bbox.t.x > cornerX ? chunk->bbox.t.x : cornerX;
+            cornerY = chunk->bbox.t.y > cornerY ? chunk->bbox.t.y : cornerY;
         }
     }
 
-    constants[WOWEDITCONST_OVERLAY_ORIGIN][0] = originX;
-    constants[WOWEDITCONST_OVERLAY_ORIGIN][1] = originY;
+    constants[WOWEDITCONST_CORNER][0] = cornerX;
+    constants[WOWEDITCONST_CORNER][1] = cornerY;
+}
+
+// A map chunk's place in the block, as the shaders count it from corner: x along world y, y along world x. False
+// outside the 2 x 2 block.
+static bool BlockPlace(const CMapChunk& chunk, const float (&constants)[NUM_WOWEDITCONSTS][4], int32_t& blockX, int32_t& blockY) {
+    blockX = static_cast<int32_t>((constants[WOWEDITCONST_CORNER][1] - chunk.bbox.t.y) / CHUNK_SIZE + 0.5f);
+    blockY = static_cast<int32_t>((constants[WOWEDITCONST_CORNER][0] - chunk.bbox.t.x) / CHUNK_SIZE + 0.5f);
+    return blockX >= 0 && blockX <= 1 && blockY >= 0 && blockY <= 1;
+}
+
+// Per render chunk: the block corner and the chunk colors, each map chunk's from color (false: clear). False when no
+// map chunk of it has a color.
+static bool SetOverlayChunkColors(CMapRenderChunk* renderChunk, bool (*color)(const CMapChunk& chunk, float* rgba)) {
+    float constants[NUM_WOWEDITCONSTS][4] = {};
+    SetBlockConstants(renderChunk, constants);
     bool any = false;
 
     for (uint32_t i = 0; i < MAP_CHUNKS_PER_RENDER_BATCH; i++) {
         CMapChunk* chunk = renderChunk->m_chunks[i];
         float rgba[4];
+        int32_t blockX;
+        int32_t blockY;
 
-        if (!chunk || !color(*chunk, rgba)) {
+        if (!chunk || !color(*chunk, rgba) || !BlockPlace(*chunk, constants, blockX, blockY)) {
             continue;
         }
 
-        // The chunk's place in the block, as the shader counts it: x along world y, y along world x.
-        int32_t blockX = static_cast<int32_t>((originY - chunk->bbox.t.y) / CHUNK_SIZE + 0.5f);
-        int32_t blockY = static_cast<int32_t>((originX - chunk->bbox.t.x) / CHUNK_SIZE + 0.5f);
-
-        if (blockX < 0 || blockX > 1 || blockY < 0 || blockY > 1) {
-            continue;
-        }
-
+        // overlay[x + 2 y].
         for (uint32_t j = 0; j < 4; j++) {
-            constants[WOWEDITCONST_OVERLAY_CHUNK_COLOR + blockX + 2 * blockY][j] = rgba[j];
+            constants[WOWEDITCONST_OVERLAY + blockX + 2 * blockY][j] = rgba[j];
         }
 
         any = true;
@@ -331,14 +338,14 @@ static void DrawAreaLabel() {
 
 static void SetBrushConstants(const C2Vector& center, float radius, const float* tint) {
     float constants[NUM_WOWEDITCONSTS][4] = {};
-    constants[WOWEDITCONST_PROJECT_X][0] = 1.0f;
-    constants[WOWEDITCONST_PROJECT_Y][1] = 1.0f;
+    constants[WOWEDITCONST_VIEW_INV][0] = 1.0f;
+    constants[WOWEDITCONST_VIEW_INV + 1][1] = 1.0f;
     constants[WOWEDITCONST_BRUSH_CENTER][0] = center.x;
     constants[WOWEDITCONST_BRUSH_CENTER][1] = center.y;
     constants[WOWEDITCONST_BRUSH_RADIUS][0] = radius;
 
     for (uint32_t i = 0; i < 4; i++) {
-        constants[WOWEDITCONST_BRUSH_TINT][i] = tint[i];
+        constants[WOWEDITCONST_BRUSH_COLOR][i] = tint[i];
     }
 
     g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, &constants[0][0], NUM_WOWEDITCONSTS);
@@ -497,7 +504,7 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
 
     if (gridShader) {
         device->RsSet(GxRs_PixelShader, gridShader);
-        SetGridConstants(s_cellColor);
+        SetGridConstants(s_wireframeLineColor);
         DrawChunks(chunks, count, view, projection);
     }
 
