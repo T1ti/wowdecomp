@@ -27,7 +27,7 @@ class CMovementGlobals {
     /* 0128 */ uint32_t lastUpdateTime;
 
     public:
-    /* 012C */ uint32_t m_idleTime;
+    /* 012C */ uint32_t currUpdateTime; // 3.0.2 assert "int(currUpdateTime - time) >= 0"; 4.1 CMovement_C::GetCurrUpdateTime
     /* 0130 */ uint32_t m_transportTime;
     /* 0134 */ uint32_t m_hasTransportTime2;
     /* 0138 */ uint32_t m_transportTime2;
@@ -51,11 +51,11 @@ class CMovementGlobals {
         this->lastUpdateTime = time;
     }
 
-    // INLINED: asserted at MovementGlobals.h:37 in 12213, where it writes m_idleTime (0x12C) against lastUpdateTime
+    // INLINED: asserted at MovementGlobals.h:37 in 12213, where it writes currUpdateTime against lastUpdateTime
     // (MovementInitialize, MoveUnits and ExecuteMovement).
-    void SetIdleTime(uint32_t time) { // (inferred)
+    void SetCurrUpdateTime(uint32_t time) { // (inferred)
         STORM_ASSERT(!(this->m_flags & FLAG_INITIALIZED) || static_cast<int32_t>(time - this->lastUpdateTime) >= 0); // 12213: "!initialized || (int(time - lastUpdateTime) >= 0)"
-        this->m_idleTime = time;
+        this->currUpdateTime = time;
     }
 
     // INLINED

@@ -13312,7 +13312,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
 // VERIFY: c47943c5 auto
 // OFFSET: 0x00724E70
 int32_t CGUnit_C::SendMovementUpdate(uint32_t messageId) {
-    return this->SendMovementUpdate(MovementGetIdleTime(), messageId, 0.0f, 0, 0, 0xFF);
+    return this->SendMovementUpdate(CMovement_C::GetCurrUpdateTime(), messageId, 0.0f, 0, 0, 0xFF);
 }
 
 // VERIFY: 7db16a4b manual
@@ -15792,7 +15792,7 @@ void WriteMovementPacket(CGUnit_C* unit, uint32_t msgId, CDataStore* msg, int32_
     }
 
     msg->Put(static_cast<uint8_t>(1));
-    unit->BuildMovementUpdate(MovementGetIdleTime(), msgId, msg, 0.0f, 0);
+    unit->BuildMovementUpdate(CMovement_C::GetCurrUpdateTime(), msgId, msg, 0.0f, 0);
 }
 
 // VERIFY: 0ca23980 manual

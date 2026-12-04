@@ -16,7 +16,6 @@ class CPassenger;
 void MovementAddTransport(CGGameObject_C* transport);
 int32_t MovementAddToTransport(CPassenger* passenger, WOWGUID transport, int32_t reason);
 CMovementGlobals* MovementGetGlobals();
-uint32_t MovementGetIdleTime();
 void MovementSetGlobals(CMovementGlobals* globals);
 int32_t MovementGetLastUpdateTime(uint32_t* time);
 float MovementGetTransportFacing(WOWGUID transport);

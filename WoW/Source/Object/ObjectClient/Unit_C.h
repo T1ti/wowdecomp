@@ -711,6 +711,10 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     const CGUnitVirtualItem* GetAttackingWeapon(COMBATHAND hand, bool requireLoadedModel) const;
     void StopAttack();
     bool IsInVehicle() const;
+    // INLINED: 4.1 keeps it out of line (CGUnit_C::IsVehicleExitVoluntary() const).
+    uint32_t IsVehicleExitVoluntary() const {
+        return this->m_movementData.m_moveFlags2 & MovementFlags2::MOVEFLAG2_VEHICLE_EXIT_VOLUNTARY;
+    }
     float GetTorsoAnimProgress() const;
     void BuildSmoothMatrix(C44Matrix& matrix) const;
     BOOL IsLooting() const;

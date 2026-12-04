@@ -124,7 +124,7 @@ void MovementInitialize(const char* logFile) {
 
     uint32_t now = OsGetAsyncTimeMs();
     // 12213 checks the update time before marking the globals initialized.
-    globals->SetIdleTime(now);
+    globals->SetCurrUpdateTime(now);
     globals->SetLastUpdateTime(now);
     globals->m_flags |= CMovementGlobals::FLAG_INITIALIZED;
 
@@ -414,7 +414,7 @@ int32_t MovementIdleMoveUnits(const void* data, void* param) {
             mover->UpdateFloodsafeMoveEvents(now);
         }
 
-        globals->SetIdleTime(now);
+        globals->SetCurrUpdateTime(now);
         globals->SetLastUpdateTime(now);
     }
 
@@ -1257,7 +1257,7 @@ int32_t CMovement_C::DisplayAssertion(const char* expression, const char* fileNa
     int32_t simTime = 0;
 
     if (globals) {
-        simTime = static_cast<int32_t>(globals->m_idleTime - globals->GetLastUpdateTime());
+        simTime = static_cast<int32_t>(globals->currUpdateTime - globals->GetLastUpdateTime());
     }
 
     const char* mover = this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover ? "active mover" : "not active mover";
@@ -1990,7 +1990,7 @@ void CMovement_C::RemoveFromMoversList(BOOL stopSpline) {
 
     if (spline && !(spline->flags & SPLINEFLAG_NO_SPLINE)) {
         if (stopSpline) {
-            this->OnSplineStop(MovementGetGlobals()->m_idleTime);
+            this->OnSplineStop(MovementGetGlobals()->currUpdateTime);
 
             if (this->m_flags & MOVEMENTFLAG_ACTIVE_MASK) {
                 return;
@@ -2730,7 +2730,7 @@ void CMovement_C::ExecuteMovement(uint32_t time, uint32_t lastTime) {
         }
 
         cursor += step;
-        globals->SetIdleTime(cursor);
+        globals->SetCurrUpdateTime(cursor);
 
         if (step) {
             uint32_t flags = this->m_flags;
@@ -3113,7 +3113,7 @@ void CMovement_C::AddPlayerSpeedEvent(uint32_t eventTime, MoveEventId eventType,
 // VERIFY: b4c52bb1 manual
 // OFFSET: 0x006ED0F0
 void CMovement_C::FlushMoveEvent(CPlayerMoveEvent* event, BOOL removeSpline) {
-    uint32_t time = MovementGetGlobals()->m_idleTime;
+    uint32_t time = MovementGetGlobals()->currUpdateTime;
     event->link.Unlink();
 
     switch (event->eventId) {
@@ -3780,7 +3780,7 @@ int32_t CMovement_C::OnTeleport(uint32_t time, const CMovementStatus& status) {
     }
 
     if (this->m_flags & MOVEMENTFLAG_MOVING_MASK) {
-        this->UpdateHeartbeatTimerA(MovementGetGlobals()->m_idleTime);
+        this->UpdateHeartbeatTimerA(MovementGetGlobals()->currUpdateTime);
     }
 
     return 1;
@@ -3969,7 +3969,7 @@ void CMovement_C::OnSplineSnap(uint32_t splineId, const C3Vector& destination, u
     this->SnapToSpline(this->m_spline->finalDestination, splineFlags & SPLINEFLAG_TRANSPORT_MASK);
     this->m_spline->start = this->m_spline->duration;
     this->m_spline->flags |= SPLINEFLAG_DONE;
-    this->OnSplineStop(MovementGetGlobals()->m_idleTime);
+    this->OnSplineStop(MovementGetGlobals()->currUpdateTime);
 }
 
 // VERIFY: ada38338 manual

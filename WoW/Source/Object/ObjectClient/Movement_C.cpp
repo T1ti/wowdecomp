@@ -223,8 +223,9 @@ CMoveSpline* MovementNewSpline() {
 
 // VERIFY: 4acb61d0 auto
 // OFFSET: 0x006E9230
-uint32_t MovementGetIdleTime() {
-    return ClntObjMgrGetMovementGlobals()->m_idleTime;
+// Name from the 4.1 symbols (CMovement_C::GetCurrUpdateTime(void), static).
+uint32_t CMovement_C::GetCurrUpdateTime() {
+    return ClntObjMgrGetMovementGlobals()->currUpdateTime;
 }
 
 // VERIFY: 0fa1ac26 auto
