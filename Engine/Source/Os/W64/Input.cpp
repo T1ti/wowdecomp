@@ -1227,9 +1227,20 @@ int32_t OsInputGet(OSINPUT* id, int32_t* param0, int32_t* param1, int32_t* param
                 return 1;
             }
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+            // Tool features: 3.3.5 also stops here, without dispatching the message it took, when the queue is no
+            // longer empty: GetMessageA can call window procedures for messages sent while it waits (the focus and
+            // activation a click brings, WM_MOUSEACTIVATE first), and their queued input then dropped the click itself.
+            // The game never has that case (one window); a tool's view, focused again by a click from one of its own
+            // windows, lost the click's button-down, so its first click did nothing. The message is dispatched always.
+            if (OsGuiProcessMessage(&msg)) {
+                break;
+            }
+#else
             if (OsGuiProcessMessage(&msg) || s_queueHead != s_queueTail) {
                 break;
             }
+#endif
 
             TranslateMessage(&msg);
             DispatchMessageA(&msg);

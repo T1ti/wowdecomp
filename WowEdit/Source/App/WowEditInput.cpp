@@ -3,6 +3,7 @@
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include "Engine/Source/Event/Event.h"
+#include "Engine/Source/Os/Gui.h"
 #include "WowEdit/Source/App/WowEditAreaEdits.h"
 #include "WowEdit/Source/App/WowEditCamera.h"
 #include "WowEdit/Source/App/WowEditChunkEdits.h"
@@ -61,6 +62,28 @@ static int32_t OnFocus(const void* data, void* param) {
     return 1;
 }
 
+// The modifiers held at a click. The event layer forgets them when the focus changes (IEvtDispatchFocusChanged) and
+// learns them again from key-downs only, so Shift or Ctrl pressed while a tool window had the keyboard, held through
+// the click that brings the focus back, would be missing from the click: the keyboard's own state is added to the
+// event's.
+static uint32_t ClickMetaKeys(const EVENT_DATA_MOUSE* mouse) {
+    uint32_t keys = mouse->metaKeyState;
+
+    if (OsGuiIsModifierKeyDown(OSGUI_KEY_SHIFT)) {
+        keys |= META_KEY_LSHIFT;
+    }
+
+    if (OsGuiIsModifierKeyDown(OSGUI_KEY_CONTROL)) {
+        keys |= META_KEY_LCONTROL;
+    }
+
+    if (OsGuiIsModifierKeyDown(OSGUI_KEY_ALT)) {
+        keys |= META_KEY_LALT;
+    }
+
+    return keys;
+}
+
 static int32_t OnMouseDown(const void* data, void* param) {
     const EVENT_DATA_MOUSE* mouse = static_cast<const EVENT_DATA_MOUSE*>(data);
 
@@ -84,19 +107,20 @@ static int32_t OnMouseDown(const void* data, void* param) {
     }
 
     bool handled = false;
+    const uint32_t metaKeys = ClickMetaKeys(mouse);
 
     if (WowEditGetSelectKinds()) {
-        WowEditQueueSelect(mouse->x, mouse->y, (mouse->metaKeyState & META_KEY_SHIFT) != 0);
+        WowEditQueueSelect(mouse->x, mouse->y, (metaKeys & META_KEY_SHIFT) != 0);
         handled = true;
     }
 
     if (s_areaEdits && s_areaEdits->IsPainting()) {
-        s_areaEdits->QueuePick(mouse->x, mouse->y, (mouse->metaKeyState & META_KEY_CONTROL) != 0);
+        s_areaEdits->QueuePick(mouse->x, mouse->y, (metaKeys & META_KEY_CONTROL) != 0);
         handled = true;
     }
 
     if (s_terrainEdits && WowEditTerrainGetBrush().enabled) {
-        s_terrainEdits->BeginStroke((mouse->metaKeyState & META_KEY_CONTROL) != 0);
+        s_terrainEdits->BeginStroke((metaKeys & META_KEY_CONTROL) != 0);
         handled = true;
     }
 
@@ -104,8 +128,8 @@ static int32_t OnMouseDown(const void* data, void* param) {
     // ground as it is; with it off, any click toggles the hole or chunk under the cursor.
     const int32_t chunkTool = WowEditTerrainGetChunkTool();
     if (s_chunkEdits && chunkTool != WOWEDITCHUNKTOOL_NONE
-        && (!WowEditTerrainGetChunkBrushOn(chunkTool) || (mouse->metaKeyState & (META_KEY_SHIFT | META_KEY_CONTROL)))) {
-        s_chunkEdits->BeginStroke((mouse->metaKeyState & META_KEY_CONTROL) != 0);
+        && (!WowEditTerrainGetChunkBrushOn(chunkTool) || (metaKeys & (META_KEY_SHIFT | META_KEY_CONTROL)))) {
+        s_chunkEdits->BeginStroke((metaKeys & META_KEY_CONTROL) != 0);
         handled = true;
     }
 
