@@ -122,15 +122,14 @@ static int32_t OnMouseUp(const void* data, void* param) {
         return 0;
     }
 
-    if (mouse->button == MOUSE_BUTTON_LEFT && ((s_terrainEdits && s_terrainEdits->IsStroking()) || (s_chunkEdits && s_chunkEdits->IsStroking()))) {
-        if (s_terrainEdits) {
-            s_terrainEdits->EndStroke();
-        }
+    if (mouse->button == MOUSE_BUTTON_LEFT && s_terrainEdits && s_terrainEdits->IsStroking()) {
+        s_terrainEdits->EndStroke();
+        return 0;
+    }
 
-        if (s_chunkEdits) {
-            s_chunkEdits->EndStroke();
-        }
-
+    // Applied once more, then ended, in the next world update (CWowEditChunkEdits::ReleaseStroke).
+    if (mouse->button == MOUSE_BUTTON_LEFT && s_chunkEdits && s_chunkEdits->IsStroking()) {
+        s_chunkEdits->ReleaseStroke();
         return 0;
     }
 

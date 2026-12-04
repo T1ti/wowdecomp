@@ -63,11 +63,14 @@ class CWowEditChunkEdits {
     bool IsStroking() const;
 
     // The left button down (with Shift or Ctrl, for the tool that is up) and up in the world view; the stroke applies
-    // each frame in between (ApplyStroke). Erase: Ctrl, clearing rather than setting.
+    // each frame in between (ApplyStroke). Erase: Ctrl, clearing rather than setting. The button's release applies the
+    // stroke once more in the next world update before it ends, so that a quick click, down and up between two frames,
+    // still edits; EndStroke ends it at once (a lost focus, a right click, undo).
     void BeginStroke(bool erase);
+    void ReleaseStroke();
     void EndStroke();
     // With the editor camera's projection set: the terrain point under the cursor, holes seen through (nullptr when
-    // there is none).
+    // there is none). Ends a released stroke.
     void ApplyStroke(const C3Vector* point);
 
     // Back to the saved state (the application's "don't save").
@@ -104,6 +107,8 @@ class CWowEditChunkEdits {
     // Undo and redo: the chunk's state in memory (when its tile is loaded) and in the edits.
     void SetChunk(uint32_t key, const WowEditChunkFlags& flags);
     CWowEditChunkChange* StrokeChange(CMapChunk* chunk);
+    // The brush at the point, for the stroke's tool.
+    void ApplyBrush(const C3Vector& point);
     // One chunk of the stroke: the change recorded before it is made, then made.
     void ChangeChunk(CMapChunk* chunk, const WowEditChunkFlags& flags);
 
@@ -114,6 +119,7 @@ class CWowEditChunkEdits {
     TSGrowableArray<StrokeChunk> m_strokeChunks; // sorted by key
     int32_t m_strokeTool = 0; // WOWEDITCHUNKTOOL
     bool m_strokeErase = false;
+    bool m_strokeReleased = false;
 };
 
 #endif

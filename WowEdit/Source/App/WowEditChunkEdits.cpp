@@ -306,10 +306,17 @@ void CWowEditChunkEdits::BeginStroke(bool erase) {
 
     this->m_strokeTool = tool;
     this->m_strokeErase = erase;
+    this->m_strokeReleased = false;
     this->m_stroke = new CWowEditUndoableGroup(StrokeName(tool, erase));
 }
 
+void CWowEditChunkEdits::ReleaseStroke() {
+    this->m_strokeReleased = this->m_stroke != nullptr;
+}
+
 void CWowEditChunkEdits::EndStroke() {
+    this->m_strokeReleased = false;
+
     if (!this->m_stroke) {
         return;
     }
@@ -382,15 +389,25 @@ static void ForEachUnderBrush(const C3Vector& point, float radius, float size, i
 }
 
 void CWowEditChunkEdits::ApplyStroke(const C3Vector* point) {
-    if (!this->m_stroke || !point || WowEditTerrainGetChunkTool() != this->m_strokeTool) {
+    if (!this->m_stroke) {
         return;
     }
 
+    if (point && WowEditTerrainGetChunkTool() == this->m_strokeTool) {
+        this->ApplyBrush(*point);
+    }
+
+    if (this->m_strokeReleased) {
+        this->EndStroke();
+    }
+}
+
+void CWowEditChunkEdits::ApplyBrush(const C3Vector& point) {
     const float radius = WowEditTerrainGetChunkBrushRadius(this->m_strokeTool);
     const bool set = !this->m_strokeErase;
 
     if (this->m_strokeTool == WOWEDITCHUNKTOOL_HOLES) {
-        ForEachUnderBrush(*point, radius, HOLE_SIZE, HOLES_PER_MAP_AXIS, [this, set](int32_t x, int32_t y) {
+        ForEachUnderBrush(point, radius, HOLE_SIZE, HOLES_PER_MAP_AXIS, [this, set](int32_t x, int32_t y) {
             CMapChunk* chunk = LoadedChunk(x / HOLES_PER_CHUNK_AXIS, y / HOLES_PER_CHUNK_AXIS);
             if (!chunk) {
                 return;
@@ -402,7 +419,7 @@ void CWowEditChunkEdits::ApplyStroke(const C3Vector* point) {
             this->ChangeChunk(chunk, flags);
         });
     } else {
-        ForEachUnderBrush(*point, radius, CHUNK_SIZE, MAP_CHUNKS_PER_MAP_AXIS, [this, set](int32_t x, int32_t y) {
+        ForEachUnderBrush(point, radius, CHUNK_SIZE, MAP_CHUNKS_PER_MAP_AXIS, [this, set](int32_t x, int32_t y) {
             CMapChunk* chunk = LoadedChunk(x, y);
             if (!chunk) {
                 return;

@@ -444,7 +444,8 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
         s_terrainEdits->ApplyStroke(valid ? &hit : nullptr, elapsedSec);
     }
 
-    // The Holes or Impassable Terrain tool's stroke, at the ground under the cursor seen through holes.
+    // The Holes or Impassable Terrain tool's stroke, at the ground under the cursor seen through holes (it ends here
+    // once the button is released).
     if (s_chunkEdits->IsStroking()) {
         C3Vector hit;
         const bool valid = !WowEditCameraIsLooking() && PickCursorTerrain(position, hit, true);
