@@ -1,5 +1,6 @@
 #include <cstddef>
 #include <cstdint>
+#include <cctype>
 #include <cstring>
 #include "WoW/Source/ObjectAlloc/ObjectAlloc.h"
 #include "Engine/Source/Storm/H/storm.h"
@@ -16,6 +17,9 @@ CObjectHeap::CObjectHeap() {
     this->m_obj = nullptr;
     this->m_indexStack = nullptr;
     this->m_allocated = 0;
+#if defined(WOWDECOMP_ASSERTIONS)
+    this->m_bytes = 0;
+#endif
 }
 
 // INLINED
@@ -25,6 +29,9 @@ CObjectHeap::CObjectHeap(const CObjectHeap& source) {
     const_cast<CObjectHeap&>(source).m_obj = nullptr;
     const_cast<CObjectHeap&>(source).m_indexStack = nullptr;
     this->m_allocated = source.m_allocated;
+#if defined(WOWDECOMP_ASSERTIONS)
+    this->m_bytes = source.m_bytes;
+#endif
 }
 
 // INLINED
@@ -50,6 +57,26 @@ void CObjectHeap::Delete(uint32_t index, uint32_t objSize, uint32_t count) {
 void* CObjectHeap::Ptr(uint32_t index, uint32_t objSize, uint32_t count) const {
     // 12213: "m_obj != __null"
     STORM_ASSERT(m_obj != nullptr);
+
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds only: 3.0.2 ObjectAlloc.cpp:395/399, 4.1 ObjectAlloc.cpp:416/420. The first is a value assert
+    // that prints the index, as a four-character code too when every byte is printable.
+    if (index >= count) {
+        const char* format = "\"%s\", %s = %ld (0x%08X)";
+
+        if (isprint(index >> 24) && isprint((index >> 16) & 0xFF) && isprint((index >> 8) & 0xFF) && isprint(index & 0xFF)) {
+            format = "\"%s\", %s = %ld (0x%08X, '%c%c%c%c')";
+        }
+
+        SErrDisplayErrorFmt(STORM_ERROR_ASSERTION, __FILE__, __LINE__, 0, 1, format, "(index < heapObjects)", "index", index, index, index >> 24, (index >> 16) & 0xFF, (index >> 8) & 0xFF, index & 0xFF);
+    }
+
+    if (index * objSize >= this->m_bytes) {
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("CObjectHeap::Ptr(): index(%u), objSize(%u), m_bytes(%u)", index, objSize, this->m_bytes);
+    }
+#endif
+    (void)count;
 
     return static_cast<char*>(this->m_obj) + index * objSize;
 }
@@ -80,6 +107,9 @@ bool CObjectHeap::Allocate(uint32_t objSize, uint32_t count, const char* name) {
     }
 
     this->m_indexStack = reinterpret_cast<uint32_t*>(static_cast<char*>(this->m_obj) + count * objSize);
+#if defined(WOWDECOMP_ASSERTIONS)
+    this->m_bytes = count * objSize;
+#endif
 
     for (uint32_t i = 0; i < count; i++) {
         this->m_indexStack[i] = i;

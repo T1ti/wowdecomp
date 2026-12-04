@@ -65,7 +65,21 @@ class CDataStore {
 
     protected:
     int32_t FetchWrite(uint32_t pos, uint32_t bytes, const char* fileName, int32_t lineNumber);
+    void AssertFetchWrite(uint32_t pos, uint32_t bytes);
 };
+
+// INLINED: named by its 12213 message (CDataStore.h:398), used by Put, Set and PutArray's copy loop. Assertion builds
+// stop when the write cannot be fetched; the release just fetches.
+inline void CDataStore::AssertFetchWrite(uint32_t pos, uint32_t bytes) {
+#if defined(WOWDECOMP_ASSERTIONS)
+    if (!this->FetchWrite(pos, bytes, nullptr, 0)) {
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("CDataStore::AssertFetchWrite(%u, %u) failed", pos, bytes);
+    }
+#else
+    this->FetchWrite(pos, bytes, nullptr, 0);
+#endif
+}
 
 // INLINED
 // A finalized store is being read (m_read is valid); an unfinalized one is being written.

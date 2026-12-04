@@ -146,7 +146,7 @@ int32_t CDataStore::InternalFetchWrite(uint32_t pos, uint32_t bytes, uint8_t*& d
 CDataStore& CDataStore::Set(uint32_t pos, uint8_t val) {
     STORM_ASSERT(!this->IsFinal());
     STORM_ASSERT(pos + sizeof(val) <= this->m_size);
-    this->FetchWrite(pos, sizeof(val), nullptr, 0);
+    this->AssertFetchWrite(pos, sizeof(val));
     this->m_data[pos - this->m_base] = val;
 
     return *this;
@@ -157,7 +157,7 @@ CDataStore& CDataStore::Set(uint32_t pos, uint8_t val) {
 CDataStore& CDataStore::Set(uint32_t pos, uint16_t val) {
     STORM_ASSERT(!this->IsFinal());
     STORM_ASSERT(pos + sizeof(val) <= this->m_size);
-    this->FetchWrite(pos, sizeof(val), nullptr, 0);
+    this->AssertFetchWrite(pos, sizeof(val));
     *reinterpret_cast<uint16_t*>(&this->m_data[pos - this->m_base]) = val;
 
     return *this;
@@ -168,7 +168,7 @@ CDataStore& CDataStore::Set(uint32_t pos, uint16_t val) {
 CDataStore& CDataStore::Set(uint32_t pos, uint32_t val) {
     STORM_ASSERT(!this->IsFinal());
     STORM_ASSERT(pos + sizeof(val) <= this->m_size);
-    this->FetchWrite(pos, sizeof(val), nullptr, 0);
+    this->AssertFetchWrite(pos, sizeof(val));
     *reinterpret_cast<uint32_t*>(&this->m_data[pos - this->m_base]) = val;
 
     return *this;
@@ -178,7 +178,7 @@ CDataStore& CDataStore::Set(uint32_t pos, uint32_t val) {
 // OFFSET: 0x0047AFE0
 CDataStore& CDataStore::Put(uint8_t val) {
     STORM_ASSERT(!this->IsFinal());
-    this->FetchWrite(this->m_size, sizeof(val), nullptr, 0);
+    this->AssertFetchWrite(this->m_size, sizeof(val));
     this->m_data[this->m_size - this->m_base] = val;
     this->m_size += sizeof(val);
 
@@ -189,7 +189,7 @@ CDataStore& CDataStore::Put(uint8_t val) {
 // OFFSET: 0x0047B040
 CDataStore& CDataStore::Put(uint16_t val) {
     STORM_ASSERT(!this->IsFinal());
-    this->FetchWrite(this->m_size, sizeof(val), nullptr, 0);
+    this->AssertFetchWrite(this->m_size, sizeof(val));
     *reinterpret_cast<uint16_t*>(&this->m_data[this->m_size - this->m_base]) = val;
     this->m_size += sizeof(val);
 
@@ -200,7 +200,7 @@ CDataStore& CDataStore::Put(uint16_t val) {
 // OFFSET: 0x0047B0A0
 CDataStore& CDataStore::Put(uint32_t val) {
     STORM_ASSERT(!this->IsFinal());
-    this->FetchWrite(this->m_size, sizeof(val), nullptr, 0);
+    this->AssertFetchWrite(this->m_size, sizeof(val));
     *reinterpret_cast<uint32_t*>(&this->m_data[this->m_size - this->m_base]) = val;
     this->m_size += sizeof(val);
 
@@ -211,7 +211,7 @@ CDataStore& CDataStore::Put(uint32_t val) {
 // OFFSET: 0x0047B100
 CDataStore& CDataStore::Put(uint64_t val) {
     STORM_ASSERT(!this->IsFinal());
-    this->FetchWrite(this->m_size, sizeof(val), nullptr, 0);
+    this->AssertFetchWrite(this->m_size, sizeof(val));
     *reinterpret_cast<uint64_t*>(&this->m_data[this->m_size - this->m_base]) = val;
     this->m_size += sizeof(val);
 
@@ -222,7 +222,7 @@ CDataStore& CDataStore::Put(uint64_t val) {
 // OFFSET: 0x0047B160
 CDataStore& CDataStore::Put(float val) {
     STORM_ASSERT(!this->IsFinal());
-    this->FetchWrite(this->m_size, sizeof(val), nullptr, 0);
+    this->AssertFetchWrite(this->m_size, sizeof(val));
     *reinterpret_cast<float*>(&this->m_data[this->m_size - this->m_base]) = val;
     this->m_size += sizeof(val);
 
@@ -236,6 +236,11 @@ CDataStore& CDataStore::PutArray(const uint8_t* pval, uint32_t count) {
 
     if (!pval) {
         if (count) {
+#if defined(WOWDECOMP_ASSERTIONS)
+            // Assertion builds only: 12213 stops here first (CDataStore.cpp:257).
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("pval || !count");
+#endif
             SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         }
 
@@ -251,7 +256,7 @@ CDataStore& CDataStore::PutArray(const uint8_t* pval, uint32_t count) {
             bytes = 1;
         }
 
-        this->FetchWrite(this->m_size, bytes, nullptr, 0);
+        this->AssertFetchWrite(this->m_size, bytes);
         uint8_t* dest = &this->m_data[this->m_size - this->m_base];
 
         if (dest != pval) {
