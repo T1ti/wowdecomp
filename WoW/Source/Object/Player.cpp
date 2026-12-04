@@ -1,4 +1,5 @@
 #include "Player.h"
+#include "WoW/Source/Object/MirrorCheck.h"
 #include "WoW/Source/Object/Unit.h"
 
 // STATIC: 0x00AC4BC8
@@ -1063,20 +1064,37 @@ uint32_t CGPlayer::DescriptorToMirrorOffset(uint32_t offset, uint32_t size, int3
 // VERIFY: f6210798 auto
 // OFFSET: 0x004F5550
 uint32_t CGPlayer::GetSavedIndexFromDataIndex(uint32_t index, uint32_t count, int32_t local) {
-    for (uint32_t i = 0; i < sizeof(CGPlayer::s_mirrorFields) / sizeof(CGPlayer::s_mirrorFields[0]); i++) {
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds only: the playermirror.h checks, see MirrorCheck.h. 12213 checks the local list the same way.
+    const uint32_t base = (sizeof(CGObjectData) + sizeof(CGUnitData)) / sizeof(uint32_t);
+    const CGFieldDescriptor* names = &s_playerDescriptors[base];
+    const uint32_t numNames = ARRSIZE(s_playerDescriptors) - base;
+#endif
+
+    for (uint32_t i = 0; i < ARRSIZE(CGPlayer::s_mirrorFields); i++) {
         if (CGPlayer::s_mirrorFields[i] == index) {
+#if defined(WOWDECOMP_ASSERTIONS)
+            MirrorCheckSavedRange(CGPlayer::s_mirrorFields, ARRSIZE(CGPlayer::s_mirrorFields), i, index, count, "playermirror.h", names, numNames, __FILE__, __LINE__);
+#endif
             return i;
         }
     }
 
     if (local) {
-        for (uint32_t i = 0; i < sizeof(CGPlayer::s_localMirrorFields) / sizeof(CGPlayer::s_localMirrorFields[0]); i++) {
+        for (uint32_t i = 0; i < ARRSIZE(CGPlayer::s_localMirrorFields); i++) {
             if (CGPlayer::s_localMirrorFields[i] == index) {
-                return i + sizeof(CGPlayer::s_mirrorFields) / sizeof(CGPlayer::s_mirrorFields[0]);
+#if defined(WOWDECOMP_ASSERTIONS)
+                MirrorCheckSavedRange(CGPlayer::s_localMirrorFields, ARRSIZE(CGPlayer::s_localMirrorFields), i, index, count, "playermirror.h", names, numNames, __FILE__, __LINE__);
+#endif
+                return i + ARRSIZE(CGPlayer::s_mirrorFields);
             }
         }
     }
 
+#if defined(WOWDECOMP_ASSERTIONS)
+    MirrorReportUnmarked("playermirror.h", names, numNames, index, __FILE__, __LINE__);
+#endif
+    (void)count;
     return CGPlayer::MIRROR_INDEX_NOT_FOUND;
 }
 

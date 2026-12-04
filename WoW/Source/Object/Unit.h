@@ -20,7 +20,7 @@ class CGUnit {
     static const uint32_t MIRROR_INDEX_NOT_FOUND = 142;
     static const uint32_t s_mirrorFieldIndices[NUM_MIRROR_FIELDS];
 
-    static uint32_t GetSavedIndexFromDataIndex(uint32_t fieldIndex, uint32_t unused_count, uint32_t unused_local);
+    static uint32_t GetSavedIndexFromDataIndex(uint32_t fieldIndex, uint32_t count, uint32_t unused_local);
     static uint32_t DescriptorToMirrorOffset(uint32_t offset, uint32_t size, uint32_t local, uint32_t base);
     static int32_t TotalFieldsSaved();
     static uint32_t GetDataSize();

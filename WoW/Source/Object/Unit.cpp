@@ -1,4 +1,5 @@
 #include "Unit.h"
+#include "WoW/Source/Object/MirrorCheck.h"
 #include "WoW/Source/DB/Rec/EmotesRec.h"
 #include "WoW/Source/Object/Types.h"
 #include "WoW/Source/Object/SplineMove.h"
@@ -134,13 +135,26 @@ const uint32_t CGUnit::s_mirrorFieldIndices[CGUnit::NUM_MIRROR_FIELDS] = {
 
 // VERIFY: af22e65c auto
 // OFFSET: 0x004F52D0
-uint32_t CGUnit::GetSavedIndexFromDataIndex(uint32_t fieldIndex, uint32_t unused_count, uint32_t unused_local) {
-    for (uint32_t i = 0; i < sizeof(s_mirrorFieldIndices) / sizeof(s_mirrorFieldIndices[0]); i++) {
-        if (s_mirrorFieldIndices[i] == fieldIndex) {
+uint32_t CGUnit::GetSavedIndexFromDataIndex(uint32_t fieldIndex, uint32_t count, uint32_t unused_local) {
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds only: the unitmirror.h checks, see MirrorCheck.h.
+    const CGFieldDescriptor* names = &s_unitDescriptors[sizeof(CGObjectData) / sizeof(uint32_t)];
+    const uint32_t numNames = ARRSIZE(s_unitDescriptors) - sizeof(CGObjectData) / sizeof(uint32_t);
+#endif
+
+    for (uint32_t i = 0; i < ARRSIZE(CGUnit::s_mirrorFieldIndices); i++) {
+        if (CGUnit::s_mirrorFieldIndices[i] == fieldIndex) {
+#if defined(WOWDECOMP_ASSERTIONS)
+            MirrorCheckSavedRange(CGUnit::s_mirrorFieldIndices, ARRSIZE(CGUnit::s_mirrorFieldIndices), i, fieldIndex, count, "unitmirror.h", names, numNames, __FILE__, __LINE__);
+#endif
             return i;
         }
     }
 
+#if defined(WOWDECOMP_ASSERTIONS)
+    MirrorReportUnmarked("unitmirror.h", names, numNames, fieldIndex, __FILE__, __LINE__);
+#endif
+    (void)count;
     return CGUnit::MIRROR_INDEX_NOT_FOUND;
 }
 

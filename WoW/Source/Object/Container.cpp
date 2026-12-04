@@ -1,4 +1,5 @@
 #include "Container.h"
+#include "WoW/Source/Object/MirrorCheck.h"
 #include "WoW/Source/Object/Item.h"
 #include "WoW/Source/Object/Object.h"
 
@@ -80,13 +81,26 @@ const uint32_t CGContainer::s_mirrorFields[CGContainer::NUM_MIRROR_FIELDS] = {
 
 // VERIFY: b88982c6 auto
 // OFFSET: 0x004F5210
-uint32_t CGContainer::GetSavedIndexFromDataIndex(uint32_t index, uint32_t unused_count, int32_t unused_local) {
-    for (uint32_t i = 0; i < sizeof(CGContainer::s_mirrorFields) / sizeof(CGContainer::s_mirrorFields[0]); i++) {
+uint32_t CGContainer::GetSavedIndexFromDataIndex(uint32_t index, uint32_t count, int32_t unused_local) {
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds only: the containermirror.h checks, see MirrorCheck.h.
+    const CGFieldDescriptor* names = &s_containerDescriptors[(sizeof(CGObjectData) + sizeof(CGItemData)) / sizeof(uint32_t)];
+    const uint32_t numNames = ARRSIZE(s_containerDescriptors) - (sizeof(CGObjectData) + sizeof(CGItemData)) / sizeof(uint32_t);
+#endif
+
+    for (uint32_t i = 0; i < ARRSIZE(CGContainer::s_mirrorFields); i++) {
         if (CGContainer::s_mirrorFields[i] == index) {
+#if defined(WOWDECOMP_ASSERTIONS)
+            MirrorCheckSavedRange(CGContainer::s_mirrorFields, ARRSIZE(CGContainer::s_mirrorFields), i, index, count, "containermirror.h", names, numNames, __FILE__, __LINE__);
+#endif
             return i;
         }
     }
 
+#if defined(WOWDECOMP_ASSERTIONS)
+    MirrorReportUnmarked("containermirror.h", names, numNames, index, __FILE__, __LINE__);
+#endif
+    (void)count;
     return CGContainerData::NUM_FIELDS;
 }
 

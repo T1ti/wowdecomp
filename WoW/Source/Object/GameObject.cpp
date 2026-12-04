@@ -1,4 +1,5 @@
 #include "GameObject.h"
+#include "WoW/Source/Object/MirrorCheck.h"
 #include "WoW/Source/Object/Object.h"
 #include "WoW/Source/Object/ObjectClient/GameObject_C.h"
 #include "WoW/Source/Object/Types.h"
@@ -119,13 +120,26 @@ uint32_t CGGameObject::DescriptorToMirrorOffset(uint32_t offset, uint32_t size, 
 
 // VERIFY: bd7b79e2 auto
 // OFFSET: 0x004F55C0
-uint32_t CGGameObject::GetSavedIndexFromDataIndex(uint32_t fieldIndex, uint32_t unused_count, int32_t unused_local) {
-    for (uint32_t i = 0; i < CGGameObject::NUM_MIRROR_FIELDS; i++) {
-        if (s_mirrorFieldIndex[i] == fieldIndex) {
+uint32_t CGGameObject::GetSavedIndexFromDataIndex(uint32_t fieldIndex, uint32_t count, int32_t unused_local) {
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds only: the gameobjectmirror.h checks, see MirrorCheck.h.
+    const CGFieldDescriptor* names = &s_gameObjectDescriptors[sizeof(CGObjectData) / sizeof(uint32_t)];
+    const uint32_t numNames = ARRSIZE(s_gameObjectDescriptors) - sizeof(CGObjectData) / sizeof(uint32_t);
+#endif
+
+    for (uint32_t i = 0; i < ARRSIZE(CGGameObject::s_mirrorFieldIndex); i++) {
+        if (CGGameObject::s_mirrorFieldIndex[i] == fieldIndex) {
+#if defined(WOWDECOMP_ASSERTIONS)
+            MirrorCheckSavedRange(CGGameObject::s_mirrorFieldIndex, ARRSIZE(CGGameObject::s_mirrorFieldIndex), i, fieldIndex, count, "gameobjectmirror.h", names, numNames, __FILE__, __LINE__);
+#endif
             return i;
         }
     }
 
+#if defined(WOWDECOMP_ASSERTIONS)
+    MirrorReportUnmarked("gameobjectmirror.h", names, numNames, fieldIndex, __FILE__, __LINE__);
+#endif
+    (void)count;
     return CGGameObjectData::NUM_FIELDS;
 }
 

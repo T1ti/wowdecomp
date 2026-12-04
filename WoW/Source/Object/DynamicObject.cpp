@@ -1,4 +1,5 @@
 #include "DynamicObject.h"
+#include "WoW/Source/Object/MirrorCheck.h"
 #include "WoW/Source/Object/Object.h"
 
 // VERIFY: 1c11978c auto
@@ -11,7 +12,13 @@ uint32_t CGDynamicObject::DescriptorToMirrorOffset(uint32_t offset, uint32_t siz
 
 // VERIFY: dfd94fc0 auto
 // OFFSET: 0x007F3B60
-uint32_t CGDynamicObject::GetSavedIndexFromDataIndex(uint32_t unused_index, uint32_t unused_count, int32_t unused_local) {
+uint32_t CGDynamicObject::GetSavedIndexFromDataIndex(uint32_t index, uint32_t unused_count, int32_t unused_local) {
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds only: dynamic objects mirror nothing, so 12213 always reports the field (see MirrorCheck.h).
+    const uint32_t base = sizeof(CGObjectData) / sizeof(uint32_t);
+    MirrorReportUnmarked("dynamicobjectmirror.h", &s_dynamicObjectDescriptors[base], ARRSIZE(s_dynamicObjectDescriptors) - base, index, __FILE__, __LINE__);
+#endif
+    (void)index;
     return CGDynamicObjectData::NUM_FIELDS;
 }
 

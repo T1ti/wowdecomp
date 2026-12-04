@@ -11,7 +11,7 @@ class CGDynamicObjectData;
 class CGDynamicObject {
     public:
     static uint32_t DescriptorToMirrorOffset(uint32_t offset, uint32_t size, int32_t local, uint32_t base);
-    static uint32_t GetSavedIndexFromDataIndex(uint32_t unused_index, uint32_t unused_count, int32_t unused_local);
+    static uint32_t GetSavedIndexFromDataIndex(uint32_t index, uint32_t unused_count, int32_t unused_local);
     static int32_t TotalFieldsSaved();
     static uint32_t GetDataSize();
     static uint32_t TotalFields() {

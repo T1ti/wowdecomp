@@ -1,4 +1,5 @@
 #include "Corpse.h"
+#include "WoW/Source/Object/MirrorCheck.h"
 #include "WoW/Source/Object/Object.h"
 
 // STATIC: 0x00AC5C34
@@ -24,12 +25,25 @@ int32_t CGCorpse::TotalFieldsSaved() {
 
 // VERIFY: 04bd9804 auto
 // OFFSET: 0x004F5690
-uint32_t CGCorpse::GetSavedIndexFromDataIndex(uint32_t index, uint32_t unused_count, int32_t unused_local) {
-    for (uint32_t i = 0; i < sizeof(CGCorpse::s_mirrorFields) / sizeof(CGCorpse::s_mirrorFields[0]); i++) {
+uint32_t CGCorpse::GetSavedIndexFromDataIndex(uint32_t index, uint32_t count, int32_t unused_local) {
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds only: the corpsemirror.h checks, see MirrorCheck.h.
+    const CGFieldDescriptor* names = &s_corpseDescriptors[sizeof(CGObjectData) / sizeof(uint32_t)];
+    const uint32_t numNames = ARRSIZE(s_corpseDescriptors) - sizeof(CGObjectData) / sizeof(uint32_t);
+#endif
+
+    for (uint32_t i = 0; i < ARRSIZE(CGCorpse::s_mirrorFields); i++) {
         if (CGCorpse::s_mirrorFields[i] == index) {
+#if defined(WOWDECOMP_ASSERTIONS)
+            MirrorCheckSavedRange(CGCorpse::s_mirrorFields, ARRSIZE(CGCorpse::s_mirrorFields), i, index, count, "corpsemirror.h", names, numNames, __FILE__, __LINE__);
+#endif
             return i;
         }
     }
 
+#if defined(WOWDECOMP_ASSERTIONS)
+    MirrorReportUnmarked("corpsemirror.h", names, numNames, index, __FILE__, __LINE__);
+#endif
+    (void)count;
     return CGCorpseData::NUM_FIELDS;
 }
