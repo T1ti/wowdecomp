@@ -3,7 +3,9 @@
 
 // WowEdit application: the Holes and Impassable Terrain window (port; see MainFrm.h): a tool window owned by the frame,
 // out while one of the two tools is up (CMainFrame::UpdateToolWindows), with the tool's name as its caption, a line on
-// how to use it, a Brush checkbox and the brush size (the radius, in yards: a slider and a box to type it in). Each
+// how to use it, a Brush checkbox, for Holes a Hole lines checkbox (the holes' lines drawn on the terrain, shared by
+// every use of the tool: WowEditTerrainSetHoleLines) and the brush size (the radius, in yards: a slider and a box to
+// type it in). Each
 // tool keeps its own brush setting and size (WowEditTerrainSetChunkBrushOn, WowEditTerrainSetChunkBrushRadius); with
 // the brush off a click toggles one hole or chunk, and the size is greyed. Closing the window puts the tool down. WoWEdit's own windows for these tools
 // are not known.
@@ -30,6 +32,7 @@ class CChunkToolDlg : public CDialog {
     afx_msg void OnHScroll(UINT code, UINT position, CScrollBar* scrollBar);
     afx_msg void OnSizeValueKillFocus();
     afx_msg void OnBrushClicked();
+    afx_msg void OnHoleLinesClicked();
     DECLARE_MESSAGE_MAP()
 
     private:

@@ -36,7 +36,7 @@ enum WOWEDITSHADER : uint32_t {
     WOWEDITSHADER_SLOPES = 5, // 8.1 woweditimpassableslopes_internal: red at 25% where steeper than 50 degrees
     WOWEDITSHADER_BRUSH = 6, // 8.1 woweditterrainbrush_internal: the brush texture (s0) around c4.xy, radius c6.x, tint c5
     WOWEDITSHADER_OVERLAYS = 7, // 8.1 woweditoverlays_internal: per-chunk colors c5..c8 plus per-cell colors (s0)
-    WOWEDITSHADER_HOLE_GRID = 8, // port: the MCNK holes' grid (c7), with chunk (c5) and tile (c6) lines, for the Holes tool
+    WOWEDITSHADER_HOLE_GRID = 8, // port: the MCNK holes' lines alone (c7), for the Holes tool
     NUM_WOWEDITSHADERS = 9,
 };
 

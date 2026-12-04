@@ -33,6 +33,8 @@ static int32_t s_chunkTool = WOWEDITCHUNKTOOL_NONE;
 static float s_chunkBrushRadius[NUM_WOWEDITCHUNKTOOLS] = { 0.0f, 4.0f, 20.0f };
 // By tool: the brush on (Shift+drag sets, Ctrl+drag clears), or off (a click toggles the hole or chunk under it).
 static bool s_chunkBrushOn[NUM_WOWEDITCHUNKTOOLS] = { false, true, true };
+// The Holes tool's lines shown while it is up (its window's Hole lines checkbox).
+static bool s_holeLines = true;
 static C3Vector s_brushPoint; // the terrain point under the cursor
 static bool s_brushPointValid;
 static CGxTex* s_brushTexture;
@@ -429,10 +431,9 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
     }
 
     CGxShader* vertexShader = WowEditShaderGet(WOWEDITSHADER_TERRAIN_VS);
-    // The Holes tool's grid stands in for the grid while it is up: it has the chunk and tile lines too.
-    const bool holeGrid = s_chunkTool == WOWEDITCHUNKTOOL_HOLES;
-    CGxShader* gridShader = holeGrid ? WowEditShaderGet(WOWEDITSHADER_HOLE_GRID)
-        : s_grid >= 0 ? WowEditShaderGet(static_cast<WOWEDITSHADER>(WOWEDITSHADER_GRID0 + s_grid)) : nullptr;
+    CGxShader* gridShader = s_grid >= 0 ? WowEditShaderGet(static_cast<WOWEDITSHADER>(WOWEDITSHADER_GRID0 + s_grid)) : nullptr;
+    // The Holes tool's lines, while it is up, over the grid when the grid is on.
+    CGxShader* holeGridShader = s_chunkTool == WOWEDITCHUNKTOOL_HOLES && s_holeLines ? WowEditShaderGet(WOWEDITSHADER_HOLE_GRID) : nullptr;
     CGxShader* slopesShader = s_slopes ? WowEditShaderGet(WOWEDITSHADER_SLOPES) : nullptr;
     CGxShader* brushShader = nullptr;
     CGxShader* overlaysShader = s_overlay != WOWEDITOVERLAY_OFF ? WowEditShaderGet(WOWEDITSHADER_OVERLAYS) : nullptr;
@@ -448,7 +449,7 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
         brushShader = s_brushPointValid ? WowEditShaderGet(WOWEDITSHADER_BRUSH) : nullptr;
     }
 
-    if (!vertexShader || (!gridShader && !slopesShader && !brushShader && !overlaysShader)) {
+    if (!vertexShader || (!gridShader && !holeGridShader && !slopesShader && !brushShader && !overlaysShader)) {
         return;
     }
 
@@ -496,7 +497,13 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
 
     if (gridShader) {
         device->RsSet(GxRs_PixelShader, gridShader);
-        SetGridConstants(holeGrid ? s_holeColor : s_cellColor);
+        SetGridConstants(s_cellColor);
+        DrawChunks(chunks, count, view, projection);
+    }
+
+    if (holeGridShader) {
+        device->RsSet(GxRs_PixelShader, holeGridShader);
+        SetGridConstants(s_holeColor);
         DrawChunks(chunks, count, view, projection);
     }
 
@@ -560,7 +567,7 @@ bool WowEditTerrainPrepare() {
         ready = WowEditShaderGet(WOWEDITSHADER_BRUSH) != nullptr && ready;
     }
 
-    if (s_chunkTool == WOWEDITCHUNKTOOL_HOLES) {
+    if (s_chunkTool == WOWEDITCHUNKTOOL_HOLES && s_holeLines) {
         ready = WowEditShaderGet(WOWEDITSHADER_HOLE_GRID) != nullptr && ready;
     }
 
@@ -649,6 +656,14 @@ void WowEditTerrainSetChunkBrushOn(int32_t tool, bool on) {
     if (tool > WOWEDITCHUNKTOOL_NONE && tool < NUM_WOWEDITCHUNKTOOLS) {
         s_chunkBrushOn[tool] = on;
     }
+}
+
+void WowEditTerrainSetHoleLines(bool on) {
+    s_holeLines = on;
+}
+
+bool WowEditTerrainGetHoleLines() {
+    return s_holeLines;
 }
 
 bool WowEditTerrainGetChunkBrushOn(int32_t tool) {

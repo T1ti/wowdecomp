@@ -173,30 +173,21 @@ float4 GridPS3(PixelInput input) : COLOR0 {
     return coarseFade * (fineMediumColor - cb11[6]) + cb11[6];
 }
 
-// Port (no 8.1 counterpart): the MCNK holes' grid, a line every 2 cells (0.12 = 1 / 8.3333, 4 x 4 to a chunk) in c7,
-// with the chunk (c5) and tile (c6) lines; no diagonals, no discard. Written as GridPS3 with the hole lines in place
-// of the cell lines, their width scaled to the hole size (4 to a chunk) as GridPS3 scales the cells' (8).
+// Port (no 8.1 counterpart): the MCNK holes' lines alone, one every 2 cells (0.12 = 1 / 8.3333, 4 x 4 to a chunk) in
+// c7, transparent between them; drawn over the grid, when it is on. Written as GridPS3's cell lines, their width
+// scaled to the hole size (4 to a chunk) as GridPS3 scales the cells' (8).
 static const float HoleFrequency = 0.1200000047683715820312500f; // one hole, 2 cells
 
 float4 HoleGridPS(PixelInput input) : COLOR0 {
     float2 projected = ProjectPosition(input.position);
     float2 scaledCoord = input.gridCoord.yx * cb11[4].xy;
     float2 width = abs(ddy(scaledCoord)) + abs(ddx(scaledCoord));
-    float2 coarseWidth = width * 0.125f;
     float2 holeWidth = width * 4.0f;
-    float2 mediumWidth = width + width;
 
-    float4 coarseMediumDistances = abs(CenteredRepeat(projected.xyxy * float4(CoarseFrequency, CoarseFrequency, MediumFrequency, MediumFrequency)));
     float2 holeRatios = abs(CenteredRepeat(projected * HoleFrequency)) / holeWidth;
-    float2 coarseRatios = coarseMediumDistances.xy / coarseWidth;
-    float2 mediumRatios = coarseMediumDistances.zw / mediumWidth;
     float holeFade = min(min(holeRatios.y, holeRatios.x), 1.0f);
-    float mediumFade = min(min(mediumRatios.y, mediumRatios.x), 1.0f);
-    float coarseFade = min(min(coarseRatios.y, coarseRatios.x), 1.0f);
 
-    float4 holeColor = holeFade * -cb11[7] + cb11[7];
-    float4 holeMediumColor = mediumFade * (holeColor - cb11[5]) + cb11[5];
-    return coarseFade * (holeMediumColor - cb11[6]) + cb11[6];
+    return holeFade * -cb11[7] + cb11[7];
 }
 
 // Impassable slopes: the face normal from the position's screen-space derivatives, compared with c0.xyz against

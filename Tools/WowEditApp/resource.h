@@ -178,6 +178,7 @@
 #define IDC_CHUNK_BRUSH_SIZE_VALUE      1521
 #define IDC_CHUNK_TOOL_HELP             1522
 #define IDC_CHUNK_BRUSH                 1523
+#define IDC_CHUNK_HOLE_LINES            1524
 #define IDD_DB_TEXT_PROMPT              140
 #define IDC_PROMPT_LABEL                1240
 #define IDC_PROMPT_TEXT                 1241

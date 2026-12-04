@@ -22,6 +22,7 @@ BEGIN_MESSAGE_MAP(CChunkToolDlg, CDialog)
     ON_WM_HSCROLL()
     ON_EN_KILLFOCUS(IDC_CHUNK_BRUSH_SIZE_VALUE, &CChunkToolDlg::OnSizeValueKillFocus)
     ON_BN_CLICKED(IDC_CHUNK_BRUSH, &CChunkToolDlg::OnBrushClicked)
+    ON_BN_CLICKED(IDC_CHUNK_HOLE_LINES, &CChunkToolDlg::OnHoleLinesClicked)
 END_MESSAGE_MAP()
 
 CChunkToolDlg::CChunkToolDlg() {
@@ -92,9 +93,30 @@ void CChunkToolDlg::UpdateBrush() {
         this->SetDlgItemText(IDC_CHUNK_TOOL_HELP, help);
     }
 
+    // Holes alone has lines to show.
+    CButton* holeLines = static_cast<CButton*>(this->GetDlgItem(IDC_CHUNK_HOLE_LINES));
+    const bool holes = this->m_tool == WOWEDITCHUNKTOOL_HOLES;
+
+    if ((holeLines->IsWindowVisible() != FALSE) != holes) {
+        holeLines->ShowWindow(holes ? SW_SHOW : SW_HIDE);
+    }
+
+    if ((holeLines->GetCheck() == BST_CHECKED) != WowEditTerrainGetHoleLines()) {
+        holeLines->SetCheck(WowEditTerrainGetHoleLines() ? BST_CHECKED : BST_UNCHECKED);
+    }
+
     const BOOL enable = on ? TRUE : FALSE;
     this->GetDlgItem(IDC_CHUNK_BRUSH_SIZE)->EnableWindow(enable);
     this->GetDlgItem(IDC_CHUNK_BRUSH_SIZE_VALUE)->EnableWindow(enable);
+}
+
+void CChunkToolDlg::OnHoleLinesClicked() {
+    if (HasSession()) {
+        WowEditTerrainSetHoleLines(static_cast<CButton*>(this->GetDlgItem(IDC_CHUNK_HOLE_LINES))->GetCheck() == BST_CHECKED);
+    }
+
+    this->UpdateBrush();
+    this->ReturnFocusToView();
 }
 
 void CChunkToolDlg::OnBrushClicked() {
