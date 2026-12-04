@@ -758,12 +758,22 @@ bool CMap::GetFacets(CAaBox* queryBox, CAaBox* box, World::FacetData* facetData,
     float bottomX = -(box->b.x - HALF_WORLD_SIZE);
 
     if (topY < 0.0f) {
+#if defined(WOWDECOMP_ASSERTIONS)
+        // Assertion builds only (12213 MapFacet.cpp:407).
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("Request for facets off edge of map: (%g,%g,%g,%g)", box->b.x, box->b.y, box->t.x, box->t.y);
+#endif
         return false;
     }
 
     float bottomY = -(box->b.y - HALF_WORLD_SIZE);
 
     if (topX < 0.0f || bottomY >= 34133.332f || bottomX >= 34133.332f) {
+#if defined(WOWDECOMP_ASSERTIONS)
+        // Assertion builds only (12213 MapFacet.cpp:407).
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("Request for facets off edge of map: (%g,%g,%g,%g)", box->b.x, box->b.y, box->t.x, box->t.y);
+#endif
         return false;
     }
 

@@ -179,6 +179,11 @@ void CMap::VectorIntersectDX(C3Vector& start, C3Vector& end, CiRect& sRect) {
 
     while (x != sRect.maxX + step) {
         if (CMap::cCount >= CMap::COLLIDE_LIST_SIZE - 4) {
+#if defined(WOWDECOMP_ASSERTIONS)
+            // Assertion builds only (12213 MapIntersect.cpp; the message spelling is the build's).
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("CMap::VectorIntersectDX() to many iterations.  (%f,%f,%f) to (%f,%f,%f)", start.x, start.y, start.z, end.x, end.y, end.z);
+#endif
             return;
         }
 
@@ -227,6 +232,11 @@ void CMap::VectorIntersectDY(C3Vector& start, C3Vector& end, CiRect& sRect) {
 
     while (y != sRect.maxY + step) {
         if (CMap::cCount >= CMap::COLLIDE_LIST_SIZE - 4) {
+#if defined(WOWDECOMP_ASSERTIONS)
+            // Assertion builds only (12213 MapIntersect.cpp; the message spelling is the build's).
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("CMap::VectorIntersectDY() too many iterations.  (%f,%f,%f) to (%f,%f,%f)", start.x, start.y, start.z, end.x, end.y, end.z);
+#endif
             return;
         }
 

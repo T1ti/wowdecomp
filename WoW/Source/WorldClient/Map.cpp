@@ -1006,6 +1006,20 @@ void CMap::Load(const char* mapName, int32_t zoneID) {
     CMap::EnableLight(CMap::s_mapLight);
     CMap::UpdateLight(CMap::s_mapLight);
     CMap::PurgeMaps();
+
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds only (12213 MapLoad.cpp:336/342, also in 3.0.2).
+    if (CMap::doodadDefHash.Head()) {
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("CMap::Load() doodadDefHash not empty");
+    }
+
+    if (CMap::mapObjDefHash.Head()) {
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("CMap::Load() mapObjDefHash not empty");
+    }
+#endif
+
     CMapObj::ClearCache(1);
     CMap::ClearAllFootprints();
 
