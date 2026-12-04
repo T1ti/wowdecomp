@@ -187,8 +187,10 @@ static const float SKIPPED_FACE_STEP = 0.01f;
 // The most faces that do not count along a ray in one group.
 static const uint32_t MAX_SKIPPED_FACES = 64;
 
-// The steepest ground a creature stands on: the cosine of 50 degrees, the client's walkable slope (Collide.cpp).
-static const float WALKABLE_COS = 0.64278764f;
+// The steepest ground a creature stands on: the cosine of 80 degrees. The client moves the units the server controls
+// (creatures) with a limit of their own (Collide.cpp: IsTooSteepForUnit, IsSlopeFallable): they stand and land on
+// surfaces up to 80 degrees steep, where the player (client controlled) slides off past 50 (cos 0.64278764).
+static const float WALKABLE_COS = 0.17364818f;
 
 static float Dot(const C3Vector& a, const C3Vector& b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;

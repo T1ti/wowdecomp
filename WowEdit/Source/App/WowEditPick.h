@@ -42,7 +42,7 @@ bool WowEditPickTerrainThroughHoles(const C3Vector& start, const C3Vector& end, 
 
 // The ground along the ray, for what stands on it (a spawn moved or dropped, a marker): the terrain and the game's
 // collision, the WMOs' collision faces and the M2s' collision meshes, as the game puts units on them, not the render
-// faces. Only where a creature can stand counts, up to the client's walkable slope (50 degrees): the WMO faces that
+// faces. Only where a creature can stand counts, up to the client's slope limit for creatures (80 degrees; players 50): the WMO faces that
 // face up, from either side, and the terrain and M2 collision whose slope (from two rays beside it) faces the ray's
 // start; steeper surfaces let the ray go on. False on a miss; *distance, if given, the fraction of the ray.
 bool WowEditPickGround(const C3Vector& start, const C3Vector& end, C3Vector& point, float* distance = nullptr);
