@@ -162,9 +162,13 @@ int32_t STORMAPI SErrDisplayError(uint32_t errorcode, const char* filename, int3
 #if defined(WOWDECOMP_ASSERTIONS)
 #define STORM_ASSERT(x) ((x) ? (void)0 : (void)SErrDisplayError(STORM_ERROR_ASSERTION, __FILE__, __LINE__, #x, 0, 1, 0x11111111))
 #define STORM_ASSERT_RECOVERABLE(x) ((x) ? (void)0 : (void)SErrDisplayError(STORM_ERROR_ASSERTION, __FILE__, __LINE__, #x, 1, 1, 0x11111111))
+// Value assert: 12213 reports the expression with the float it checked ("\"%s\", %s = %f"), e.g. cmath.h's
+// "x >= .0f" or Gxu.cpp's "CMath::finite_(zMin)". Macro name inferred.
+#define STORM_ASSERT_FLOAT(x, value) ((x) ? (void)0 : (void)SErrDisplayErrorFmt(STORM_ERROR_ASSERTION, __FILE__, __LINE__, 0, 1, "\"%s\", %s = %f", #x, #value, static_cast<double>(value)))
 #else
 #define STORM_ASSERT(x) ((void)0)
 #define STORM_ASSERT_RECOVERABLE(x) ((void)0)
+#define STORM_ASSERT_FLOAT(x, value) ((void)0)
 #endif
 
 // Asserts the 3.3.5a Windows release keeps: the check stays and a failure calls SErrDisplayAppFatalMessage("", "", 0).

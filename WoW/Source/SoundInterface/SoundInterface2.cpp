@@ -1462,6 +1462,11 @@ bool SI2::GetObjectPosition(uint64_t guid, C3Vector* position) {
         *position = object->GetPosition();
     }
 
+    // 12213 checks the position even when the object is gone (SoundInterface2.cpp:176-178).
+    STORM_ASSERT_FLOAT(!CMath::isnan_(position->x), position->x);
+    STORM_ASSERT_FLOAT(!CMath::isnan_(position->y), position->y);
+    STORM_ASSERT_FLOAT(!CMath::isnan_(position->z), position->z);
+
     return object != nullptr;
 }
 

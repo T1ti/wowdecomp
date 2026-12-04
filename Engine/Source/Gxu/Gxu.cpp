@@ -152,55 +152,57 @@ void GxuXformCalcFrustumCorners(const C44Matrix& view, const C44Matrix& proj, C3
     C4Vector v;
 
     if (fabs(proj.d3 - 1.0f) >= 0.00000023841858f) {
-        float nearW = -proj.d2 / (proj.c2 + 1.0f);
-        float farW = -proj.d2 / (proj.c2 - 1.0f);
+        float zMin = -proj.d2 / (proj.c2 + 1.0f);
+        float zMax = -proj.d2 / (proj.c2 - 1.0f);
+        STORM_ASSERT_FLOAT(CMath::finite_(zMin), zMin); // Names from the 12213 asserts.
+        STORM_ASSERT_FLOAT(CMath::finite_(zMax), zMax);
 
-        v.x = -nearW;
-        v.y = -nearW;
-        v.z = -nearW;
-        v.w = nearW;
+        v.x = -zMin;
+        v.y = -zMin;
+        v.z = -zMin;
+        v.w = zMin;
         corners[0] = C3Vector(v * toWorld);
 
-        v.x = -nearW;
-        v.y = nearW;
-        v.z = -nearW;
-        v.w = nearW;
+        v.x = -zMin;
+        v.y = zMin;
+        v.z = -zMin;
+        v.w = zMin;
         corners[1] = C3Vector(v * toWorld);
 
-        v.x = nearW;
-        v.y = nearW;
-        v.z = -nearW;
-        v.w = nearW;
+        v.x = zMin;
+        v.y = zMin;
+        v.z = -zMin;
+        v.w = zMin;
         corners[2] = C3Vector(v * toWorld);
 
-        v.x = nearW;
-        v.y = -nearW;
-        v.z = -nearW;
-        v.w = nearW;
+        v.x = zMin;
+        v.y = -zMin;
+        v.z = -zMin;
+        v.w = zMin;
         corners[3] = C3Vector(v * toWorld);
 
-        v.x = -farW;
-        v.y = -farW;
-        v.z = farW;
-        v.w = farW;
+        v.x = -zMax;
+        v.y = -zMax;
+        v.z = zMax;
+        v.w = zMax;
         corners[4] = C3Vector(v * toWorld);
 
-        v.x = -farW;
-        v.y = farW;
-        v.z = farW;
-        v.w = farW;
+        v.x = -zMax;
+        v.y = zMax;
+        v.z = zMax;
+        v.w = zMax;
         corners[5] = C3Vector(v * toWorld);
 
-        v.x = farW;
-        v.y = farW;
-        v.z = farW;
-        v.w = farW;
+        v.x = zMax;
+        v.y = zMax;
+        v.z = zMax;
+        v.w = zMax;
         corners[6] = C3Vector(v * toWorld);
 
-        v.x = farW;
-        v.y = -farW;
-        v.z = farW;
-        v.w = farW;
+        v.x = zMax;
+        v.y = -zMax;
+        v.z = zMax;
+        v.w = zMax;
         corners[7] = C3Vector(v * toWorld);
     } else {
         v.x = -1.0f;

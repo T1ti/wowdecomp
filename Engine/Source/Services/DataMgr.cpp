@@ -111,7 +111,8 @@ void DataMgrSetCoord(HDATAMGR mgr, uint32_t fieldId, const C3Vector& value, uint
 
 // VERIFY: ef5a2ea9 manual
 // OFFSET: 0x004C1360
-void DataMgrSetFloat(HDATAMGR mgr, uint32_t fieldId, float value) {
+void DataMgrSetFloat(HDATAMGR mgr, uint32_t fieldId, float val) {
+    STORM_ASSERT_FLOAT(CMath::finite_(val), val); // 12213 DataMgr.cpp:258; parameter name from it.
     STORM_ASSERT(mgr);
     CDataMgr* mgrPtr = reinterpret_cast<CDataMgr*>(mgr);
     CBaseManaged* manage = mgrPtr ? mgrPtr->GetManagedField(fieldId) : nullptr;
@@ -122,7 +123,7 @@ void DataMgrSetFloat(HDATAMGR mgr, uint32_t fieldId, float value) {
 
     TManaged<float>* data = static_cast<TManaged<float>*>(manage);
     data->ClearUpdate();
-    data->Set_(value);
+    data->Set_(val);
 }
 
 // VERIFY: 8e9f0604 manual

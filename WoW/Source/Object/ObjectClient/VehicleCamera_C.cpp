@@ -1191,6 +1191,7 @@ CVehicleCamera_C* CVehicleCamera_C::Create(CGUnit_C* unit, uint32_t time) {
         return camera;
     }
 
+    STORM_ASSERT(!camera->IsLocked()); // 12213 inlines Destroy here, assert included.
     CVehicleCamera_C::s_cameraCount--;
     ObjectFree(CVehicleCamera_C::s_cameraPool->m_heapId, camera->m_memHandle);
     return nullptr;

@@ -30,6 +30,10 @@ class CMath {
     static bool finite_(float x) {
         return std::isfinite(x);
     }
+    // INLINED: named by 12213's SoundInterface2.cpp asserts ("!CMath::isnan_(pos.x)").
+    static bool isnan_(float x) {
+        return std::isnan(x);
+    }
     static int32_t fint_(float f);
     static int32_t fint_n(float f);
     static int32_t ftrunc(float f);
