@@ -39,6 +39,13 @@ class CMovementShared : public CPassenger {
     static void StopAllLogging();
     static float TimeToFallDistance(float distance, int32_t safeFall);
 
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Debug features (CollisionInfo_Debug.cpp): the 0.5.3 / 0.9.1 CMovement movement logs, stripped from 3.3.5.
+    static void LogWrite(const char* format, ...);
+    static void FallLogWrite(const char* format, ...);
+    static void BothLogWrite(const char* format, ...);
+#endif
+
     /* 0030 */ TSLink<void> m_globalUnitsLink;
     /* 0038 */ C3Vector m_groundNormal;
     /* 0044 */ uint32_t m_flags; // MovementFlags

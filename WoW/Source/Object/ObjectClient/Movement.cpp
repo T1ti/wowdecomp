@@ -2607,6 +2607,13 @@ int32_t CMovement_C::PlotUnitSplineMovement(uint32_t time, uint32_t elapsed, C3V
         return 1;
     }
 
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Debug feature: movement logs. 0.9.1 CMovement::PlotUnitSplineMovement (0x003534A4) wrote this to the fall log
+    // when the unit was more than 3 yards from its spline point; 3.3.5 also snaps a unit moving faster than 60 yards
+    // per second, which logs the same line.
+    CMovementShared::FallLogWrite("0x%016I64X: %g away from path, forcing to (%.7g,%.7g,%.7g)\n", this->m_unit->m_obj->m_guid.m_guid, sqrt(dz * dz + distSq), position->x, position->y, position->z);
+#endif
+
     this->m_position = *position;
 
     if (flags & MOVEMENTFLAG_FALLING) {
@@ -3667,6 +3674,12 @@ int32_t CMovement_C::TryStartFallingLocal() {
 // VERIFY: b800678d manual
 // OFFSET: 0x006EB680
 int32_t CMovement_C::OnSpline(const C3Vector* points, uint32_t pointCount, uint32_t duration, uint32_t splineFlags, uint32_t splineId) {
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Debug feature: movement logs. 0.9.1 CMovement::OnSpline (0x004672F8) wrote this first and "Done receiving new
+    // spline path" last, to both logs. A spline 3.3.5 rejects below logs no "Done" line.
+    CMovementShared::BothLogWrite("0x%016I64X: Receiving new spline path\n", this->m_unit->m_obj->m_guid.m_guid);
+#endif
+
     if (splineFlags & SPLINEFLAG_TRANSPORT_MASK) {
         return 0;
     }
@@ -3683,6 +3696,11 @@ int32_t CMovement_C::OnSpline(const C3Vector* points, uint32_t pointCount, uint3
     this->AddToMoversList();
 
     this->m_spline->spline.Pos(1.0f, this->m_spline->finalDestination, C3Spline::EVAL_ARCLENGTH);
+
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    CMovementShared::BothLogWrite("0x%016I64X: Done receiving new spline path\n", this->m_unit->m_obj->m_guid.m_guid);
+#endif
+
     return 1;
 }
 

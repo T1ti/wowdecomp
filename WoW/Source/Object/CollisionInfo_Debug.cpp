@@ -1,6 +1,10 @@
 #include "WoW/Source/DebugFeatures.h"
 #include "WoW/Source/Object/Movement.h"
+#include "WoW/Source/Object/MovementGlobals.h"
+#include "WoW/Source/Object/ObjectClient/Movement_C.h"
 #include "WoW/Source/Object/WGUID.h"
+#include <cstdarg>
+#include <cstdio>
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "Engine/Source/Gx/Gx.h"
@@ -306,18 +310,138 @@ void CMovement_C::ShowCollisionBox(const C3Vector& position, const C3Vector& mov
     CollisionInfoAddVector(middle, move);
 }
 
-// Debug feature: movement logging.
-// 0.5.3 reference: CMovement::ToggleLogging (0x004CAF70).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
-int32_t CMovement_C::ToggleLogging() {
-    return 0;
+// Debug feature: movement logs.
+// 0.5.3 references: CMovement::StartLogging (0x004CAF20), StopLogging (0x004CB070), ToggleLogging (0x004CAF70),
+// IsLoggingOn (0x004CAFC0), LogWrite (0x004CB000), StartFallLogging (0x004CAD00), StopFallLogging (0x004CAEF0),
+// ToggleFallLogging (0x004CADC0), IsFallLoggingOn (0x004CADF0), FallLogWrite (0x004CAE90), BothLogWrite (0x004CAE10).
+// 0.9.1 has the same functions (CMovement::ToggleFallLogging 0x0049B958, FallLogWrite 0x0023A02C).
+//
+// Two text files: the movement log, CMovementGlobals::logFileName (ClientMovement<pid>.txt, from the MoveLogFile
+// registry value read by MovementInit), and the fall log, the same name with "__fall" before the extension
+// (ClientMovement<pid>__fall.txt). Each write is flushed at once. 3.3.5 keeps the file name, the two FILE pointers,
+// the destructor that closes them and CMovementShared::StopAllLogging, but nothing opens or writes the files; 0.5.3
+// had about 60 LogWrite, 160 FallLogWrite and 20 BothLogWrite calls through movement. 0.5.3 also passed each line to
+// WVLog (a debug log viewer with no 3.3.5 counterpart); this writes the files only.
+//
+// The writes that are restored are the spline path ones (CMovement_C::OnSpline, CMovement_C::PlotUnitSplineMovement).
+
+// INLINED in 0.5.3 ToggleLogging
+static void MovementStartLogging(CMovementGlobals* globals) {
+    if (!globals->movementLog) {
+        globals->movementLog = fopen(globals->logFileName, "wt");
+    }
 }
 
-// Debug feature: fall logging.
+// INLINED in 0.5.3 ToggleFallLogging
+static void MovementStartFallLogging(CMovementGlobals* globals) {
+    char fileName[260];
+    char exten[8] = "";
+
+    SStrCopy(fileName, globals->logFileName, sizeof(fileName));
+    char* dot = SStrChrR(fileName, '.');
+
+    if (dot) {
+        SStrCopy(exten, dot, 5);
+        *dot = '\0';
+    }
+
+    SStrPack(fileName, "__fall", sizeof(fileName));
+    SStrPack(fileName, exten, sizeof(fileName));
+
+    if (!globals->fallingLog) {
+        globals->fallingLog = fopen(fileName, "wt");
+    }
+}
+
+// Debug feature: movement log toggle. Returns whether the log is open after the toggle.
+// 0.5.3 reference: CMovement::ToggleLogging (0x004CAF70).
+int32_t CMovement_C::ToggleLogging() {
+    CMovementGlobals* globals = MovementGetGlobals();
+    STORM_ASSERT(globals);
+
+    if (globals->movementLog) {
+        CMovementShared::StopAllLogging(); // 3.3.5 StopAllLogging closes only the movement log, as 0.5.3 StopLogging
+    } else {
+        MovementStartLogging(globals);
+    }
+
+    return globals->movementLog != nullptr;
+}
+
+// Debug feature: fall log toggle. Returns whether the log is open after the toggle.
 // 0.5.3 reference: CMovement::ToggleFallLogging (0x004CADC0).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
 int32_t CMovement_C::ToggleFallLogging() {
-    return 0;
+    CMovementGlobals* globals = MovementGetGlobals();
+
+    if (!globals) {
+        return 0;
+    }
+
+    if (globals->fallingLog) {
+        fclose(globals->fallingLog);
+        globals->fallingLog = nullptr;
+    } else {
+        MovementStartFallLogging(globals);
+    }
+
+    return globals->fallingLog != nullptr;
+}
+
+static void MovementLogVWrite(FILE* file, const char* format, va_list args) {
+    vfprintf(file, format, args);
+    fflush(file);
+}
+
+// 0.5.3 reference: CMovement::LogWrite (0x004CB000).
+void CMovementShared::LogWrite(const char* format, ...) {
+    CMovementGlobals* globals = MovementGetGlobals();
+
+    if (!globals || !globals->movementLog) {
+        return;
+    }
+
+    va_list args;
+    va_start(args, format);
+    MovementLogVWrite(globals->movementLog, format, args);
+    va_end(args);
+}
+
+// 0.5.3 reference: CMovement::FallLogWrite (0x004CAE90).
+void CMovementShared::FallLogWrite(const char* format, ...) {
+    CMovementGlobals* globals = MovementGetGlobals();
+
+    if (!globals || !globals->fallingLog) {
+        return;
+    }
+
+    va_list args;
+    va_start(args, format);
+    MovementLogVWrite(globals->fallingLog, format, args);
+    va_end(args);
+}
+
+// Writes to both logs: the fall log first, then the movement log.
+// 0.5.3 reference: CMovement::BothLogWrite (0x004CAE10).
+void CMovementShared::BothLogWrite(const char* format, ...) {
+    CMovementGlobals* globals = MovementGetGlobals();
+
+    if (!globals) {
+        return;
+    }
+
+    va_list args;
+
+    if (globals->fallingLog) {
+        va_start(args, format);
+        MovementLogVWrite(globals->fallingLog, format, args);
+        va_end(args);
+    }
+
+    if (globals->movementLog) {
+        va_start(args, format);
+        MovementLogVWrite(globals->movementLog, format, args);
+        va_end(args);
+    }
 }
 
 #endif

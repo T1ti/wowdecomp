@@ -10,6 +10,10 @@
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
 #include "WoW/Source/Ui/GameUI.h"
+#include "Engine/Source/Services/SysMessage.h"
+#include "WoW/Source/Object/Movement.h"
+#include "WoW/Source/Object/ObjectClient/Unit_C.h"
+#include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
 
@@ -297,23 +301,77 @@ static bool DebugShowGUIDsCallback(CVar* var, const char* oldValue, const char* 
     return true;
 }
 
-// Debug feature: server debug message handler, not registered (0.5.3 opcodes do not map to 3.3.5).
+// Debug feature: movement log toggle (see CMovement_C::ToggleLogging). Writes the active mover's guid at the top of a
+// new log. 0.5.3 posted the messages as "MOVEMENT|Movement logging started" (a 0.5.3 system message category prefix
+// that 3.3.5 SysMsgAdd does not parse); here they also go to the console.
 // 0.5.3 reference: MovementLoggingHandler (0x00401730).
-// Registered with ClientServices_SetMessageHandler by 0.5.3 ClientInitializeGame.
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+static void MovementToggleLogging() {
+    if (CMovement_C::ToggleLogging()) {
+        SysMsgAdd("Movement logging started", SYSMSG_INFO);
+        ConsoleWrite("Movement logging started", DEFAULT_COLOR);
+
+        if (CGUnit_C::s_activeMover) {
+            CMovementShared::LogWrite("Local mover guid (0x%016I64X)\n", CGUnit_C::s_activeMover.m_guid);
+        }
+    } else {
+        SysMsgAdd("Movement logging stopped", SYSMSG_INFO);
+        ConsoleWrite("Movement logging stopped", DEFAULT_COLOR);
+    }
+}
+
+// Debug feature: fall log toggle (see CMovement_C::ToggleFallLogging). Writes the active mover's and the target's
+// guids at the top of a new log. 0.5.3 took the target from the active player (a CGUnit_C virtual returning its
+// target); this uses CGGameUI::m_lockedTarget, the 3.3.5 current target.
+// 0.5.3 reference: MovementFallLoggingHandler (0x004016A0); 0.9.1 sub_49B84C does the same.
+static void MovementToggleFallLogging() {
+    if (CMovement_C::ToggleFallLogging()) {
+        SysMsgAdd("Movement fall logging started", SYSMSG_INFO);
+        ConsoleWrite("Movement fall logging started", DEFAULT_COLOR);
+
+        if (CGUnit_C::s_activeMover) {
+            CMovementShared::FallLogWrite("Local mover guid (0x%016I64X)\n", CGUnit_C::s_activeMover.m_guid);
+        }
+
+        if (ClntObjMgrGetActivePlayer()) {
+            CMovementShared::FallLogWrite("Local target guid (0x%016I64X)\n", CGGameUI::m_lockedTarget.m_guid);
+        }
+    } else {
+        SysMsgAdd("Movement fall logging stopped", SYSMSG_INFO);
+        ConsoleWrite("Movement fall logging stopped", DEFAULT_COLOR);
+    }
+}
+
+// Debug feature: server debug message handler for MSG_MOVE_TOGGLE_LOGGING (0x0C4, the same opcode in 0.5.3 and
+// 3.3.5). The message has no payload. 3.3.5 registers no handler for it.
+// 0.5.3 reference: MovementLoggingHandler (0x00401730), registered by 0.5.3 ClientInitializeGame.
 static int32_t MovementLoggingHandler(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
-    return 0;
+    MovementToggleLogging();
+    return 1;
 }
 
-// Debug feature: server debug message handler, not registered (0.5.3 opcodes do not map to 3.3.5).
-// 0.5.3 reference: MovementFallLoggingHandler (0x004016A0).
-// Registered with ClientServices_SetMessageHandler by 0.5.3 ClientInitializeGame.
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// Debug feature: server debug message handler for MSG_MOVE_TOGGLE_FALL_LOGGING (0x0C8, the same opcode in 0.5.3 and
+// 3.3.5). The message has no payload. 3.3.5 registers no handler for it.
+// 0.5.3 reference: MovementFallLoggingHandler (0x004016A0), registered by 0.5.3 ClientInitializeGame.
 static int32_t MovementFallLoggingHandler(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
-    return 0;
+    MovementToggleFallLogging();
+    return 1;
 }
 
-// Debug feature: server debug message handler, not registered (0.5.3 opcodes do not map to 3.3.5).
+// Debug feature: console command "movelog". Port addition (port-made name): no client had a console command for the
+// movement logs, only the server messages above, which 3.3.5 servers do not send.
+static int32_t CCommand_MoveLog(const char* command, const char* arguments) {
+    MovementToggleLogging();
+    return 1;
+}
+
+// Debug feature: console command "falllog". Port addition (port-made name), as "movelog".
+static int32_t CCommand_FallLog(const char* command, const char* arguments) {
+    MovementToggleFallLogging();
+    return 1;
+}
+
+// Debug feature: server debug message handler for SMSG_DEBUG_AISTATE (0x02F, the same opcode in 0.5.3 and 3.3.5), not
+// registered. 0.5.3 added the message's text lines to the game tooltip shown for CGTooltip::m_debugUnit.
 // 0.5.3 reference: DebugAIStateHandler (0x004015D0).
 // Registered with ClientServices_SetMessageHandler by 0.5.3 ClientInitializeGame.
 // TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
@@ -356,6 +414,11 @@ void GameClientCommandsDebugInstall() {
     ConsoleCommandRegister("forceanim", CCommand_ForceMonsterAnim, CATEGORY_DEBUG, nullptr);
     ConsoleCommandRegister("resetanim", CCommand_ResetMonsterAnim, CATEGORY_DEBUG, nullptr);
     ConsoleCommandRegister("dirwtf", ConsoleCommand_DirWtf, CATEGORY_DEBUG, nullptr);
+    ConsoleCommandRegister("movelog", CCommand_MoveLog, CATEGORY_DEBUG, "Toggles the movement log (ClientMovement<pid>.txt)");
+    ConsoleCommandRegister("falllog", CCommand_FallLog, CATEGORY_DEBUG, "Toggles the movement fall log (ClientMovement<pid>__fall.txt)");
+    // 0.5.3 registered these from ClientInitializeGame, with the other game message handlers.
+    ClientServices::SetMessageHandler(MSG_MOVE_TOGGLE_LOGGING, MovementLoggingHandler, nullptr);
+    ClientServices::SetMessageHandler(MSG_MOVE_TOGGLE_FALL_LOGGING, MovementFallLoggingHandler, nullptr);
 }
 
 void GameClientCommandsDebugUninstall() {
@@ -374,6 +437,10 @@ void GameClientCommandsDebugUninstall() {
     ConsoleCommandUnregister("forceanim");
     ConsoleCommandUnregister("resetanim");
     ConsoleCommandUnregister("dirwtf");
+    ConsoleCommandUnregister("movelog");
+    ConsoleCommandUnregister("falllog");
+    ClientServices::ClearMessageHandler(MSG_MOVE_TOGGLE_LOGGING);
+    ClientServices::ClearMessageHandler(MSG_MOVE_TOGGLE_FALL_LOGGING);
 }
 
 #endif
