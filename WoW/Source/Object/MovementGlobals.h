@@ -33,6 +33,12 @@ class CMovementGlobals {
     /* 0138 */ uint32_t m_transportTime2;
     private:
     /* 013C */ uint32_t m_nextHeartBeatTime; // (inferred)
+#if defined(WOWDECOMP_ASSERTIONS)
+    public:
+    // Assertion builds only (12213 keeps them right after the heartbeat time and zeroes them in MovementInitialize).
+    /* 0140 */ const char* m_nextHeartBeatFile; // (inferred)
+    /* 0144 */ int32_t m_nextHeartBeatLine; // (inferred)
+#endif
 
     public:
     // INLINED
@@ -42,8 +48,14 @@ class CMovementGlobals {
 
     // INLINED
     void SetLastUpdateTime(uint32_t time) { // (inferred)
-        STORM_ASSERT(!(this->m_flags & FLAG_INITIALIZED) || static_cast<int32_t>(time - this->lastUpdateTime) >= 0); // 12213: "!initialized || (int(time - lastUpdateTime) >= 0)"
         this->lastUpdateTime = time;
+    }
+
+    // INLINED: asserted at MovementGlobals.h:37 in 12213, where it writes m_idleTime (0x12C) against lastUpdateTime
+    // (MovementInitialize, MoveUnits and ExecuteMovement).
+    void SetIdleTime(uint32_t time) { // (inferred)
+        STORM_ASSERT(!(this->m_flags & FLAG_INITIALIZED) || static_cast<int32_t>(time - this->lastUpdateTime) >= 0); // 12213: "!initialized || (int(time - lastUpdateTime) >= 0)"
+        this->m_idleTime = time;
     }
 
     // INLINED
@@ -52,9 +64,19 @@ class CMovementGlobals {
     }
 
     // INLINED
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds also record who set the time, for ExecuteMovement's "Heart beat time fell behind" report
+    // (12213 stores __FILE__/__LINE__ next to it; the default arguments stand in for its macro).
+    void SetNextHeartBeatTime(uint32_t time, const char* fileName = __builtin_FILE(), int32_t lineNumber = __builtin_LINE()) { // (inferred)
+        this->m_nextHeartBeatTime = time;
+        this->m_nextHeartBeatFile = fileName;
+        this->m_nextHeartBeatLine = lineNumber;
+    }
+#else
     void SetNextHeartBeatTime(uint32_t time) { // (inferred)
         this->m_nextHeartBeatTime = time;
     }
+#endif
 
     CMovementGlobals();
     ~CMovementGlobals();

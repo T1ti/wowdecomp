@@ -105,6 +105,10 @@ CMovementGlobals::CMovementGlobals() {
     this->movers.SetLinkOffset(offsetof(CMovementShared, m_globalUnitsLink));
     this->m_flags &= ~FLAG_INITIALIZED;
     this->m_hasTransportTime2 = 0;
+#if defined(WOWDECOMP_ASSERTIONS)
+    this->m_nextHeartBeatFile = nullptr;
+    this->m_nextHeartBeatLine = 0;
+#endif
 }
 
 // VERIFY: 67bd1f8c manual
@@ -120,7 +124,7 @@ void MovementInitialize(const char* logFile) {
 
     uint32_t now = OsGetAsyncTimeMs();
     // 12213 checks the update time before marking the globals initialized.
-    globals->m_idleTime = now;
+    globals->SetIdleTime(now);
     globals->SetLastUpdateTime(now);
     globals->m_flags |= CMovementGlobals::FLAG_INITIALIZED;
 
@@ -410,7 +414,7 @@ int32_t MovementIdleMoveUnits(const void* data, void* param) {
             mover->UpdateFloodsafeMoveEvents(now);
         }
 
-        globals->m_idleTime = now;
+        globals->SetIdleTime(now);
         globals->SetLastUpdateTime(now);
     }
 
@@ -499,7 +503,7 @@ void CMovement_C::SetInterpolation(uint32_t time) {
 // VERIFY: 0eac7dea auto
 // OFFSET: 0x006E96A0
 void CMovement_C::SetSplineFaceAngle(float facing) {
-    STORM_ASSERT(IsSplineMover());
+    CMOVEMENT_ASSERT(IsSplineMover());
 
     this->m_spline->flags |= SPLINEFLAG_FINAL_ANGLE;
     this->m_spline->face.m_angle = facing;
@@ -508,7 +512,7 @@ void CMovement_C::SetSplineFaceAngle(float facing) {
 // VERIFY: 8b3481cb manual
 // OFFSET: 0x006E9640
 void CMovement_C::SetSplineFacePoint(const C3Vector& point) {
-    STORM_ASSERT(IsSplineMover());
+    CMOVEMENT_ASSERT(IsSplineMover());
 
     this->m_spline->flags |= SPLINEFLAG_FINAL_POINT;
     CMoveSplineFaceData& face = this->m_spline->face;
@@ -520,7 +524,7 @@ void CMovement_C::SetSplineFacePoint(const C3Vector& point) {
 // VERIFY: 42b61ef1 auto
 // OFFSET: 0x006E9670
 void CMovement_C::SetSplineFaceTarget(const WOWGUID& target) {
-    STORM_ASSERT(IsSplineMover());
+    CMOVEMENT_ASSERT(IsSplineMover());
 
     this->m_spline->flags |= SPLINEFLAG_FINAL_TARGET;
     this->m_spline->face.m_target = target;
@@ -530,7 +534,7 @@ void CMovement_C::SetSplineFaceTarget(const WOWGUID& target) {
 // OFFSET: 0x006ECAE0
 void CMovement_C::AddPlayerChangeSeatsEvent(uint32_t eventTime, MoveEventId eventType, bool needAck, WOWGUID transport, uint8_t seat) {
     // 12213: "uint(eventType) < NUM_PMOVE_EVTS"
-    STORM_ASSERT(uint32_t(eventType) < NUM_PMOVE_EVTS);
+    CMOVEMENT_ASSERT(uint32_t(eventType) < NUM_PMOVE_EVTS);
 
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, eventType);
     event->facing = 0.0f;
@@ -548,7 +552,7 @@ void CMovement_C::AddPlayerChangeSeatsEvent(uint32_t eventTime, MoveEventId even
 // OFFSET: 0x006EC840
 void CMovement_C::AddPlayerMoveEvent(uint32_t eventTime, MoveEventId eventType, bool needAck, uint32_t ackCounter, float facing, float pitch, uint16_t extraFlags) {
     // 12213: "uint(eventType) < NUM_PMOVE_EVTS"
-    STORM_ASSERT(uint32_t(eventType) < NUM_PMOVE_EVTS);
+    CMOVEMENT_ASSERT(uint32_t(eventType) < NUM_PMOVE_EVTS);
 
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, eventType);
     event->facing = facing;
@@ -868,7 +872,7 @@ void CMovement_C::OnPitchRateChangeLocal(uint32_t eventTime, uint32_t ackCounter
 // VERIFY: 85716caa auto
 // OFFSET: 0x006EECA0
 void CMovement_C::OnPitchStopLocal(uint32_t eventTime) {
-    STORM_ASSERT(IsSwimmingOrFlying() || IsAlwaysAllowPitching());
+    CMOVEMENT_ASSERT(IsSwimmingOrFlying() || IsAlwaysAllowPitching());
 
     this->AddPlayerMoveEvent(eventTime, PMOVE_PITCH_STOP, true, 0, 0.0f, 0.0f, 0);
     this->m_moveQueue.UnlinkEventById(MOVEEVENT_STOP_PITCH_AT_ANGLE);
@@ -1237,7 +1241,211 @@ void CMovement_C::SnapToSpline(const C3Vector& position, BOOL force) {
 // VERIFY: bec49cf6 auto
 // OFFSET: 0x00632050
 void CMovement_C::ValidateWorldPosition(const C3Vector& position) const {
+    // Empty in the 3.3.5a Windows release. 12213 keeps the check (Collide.cpp:1228) and inlines it into GetMoveFacets
+    // and PassengerMove as well; 4.1 names the caller CMovement_C::ValidateWorldPosition(C3Vector const&) const.
+    CMOVEMENT_ASSERT(World::IsValidPosition(position.x, position.y, position.z, 0.0f));
+    (void)position;
 }
+
+#if defined(WOWDECOMP_ASSERTIONS)
+// Assertion builds only. 12213 0x003B5530 (wow-patch-3_3_5-BNet branch), 11 callers; 3.0.2 0x0061F4D0 has the same
+// report without the move flags and spline lines; 4.1 moves it to CMovementData_C::DisplayAssertion(char const*, char
+// const*, int) const. 12213 prints the guids with %016llX (Mac), 3.0.2 Windows with %016I64X. "facing (%g degrees)"
+// gets the raw facing in radians in every build.
+int32_t CMovement_C::DisplayAssertion(const char* expression, const char* fileName, int32_t lineNumber) const {
+    CMovementGlobals* globals = MovementGetGlobals();
+    int32_t simTime = 0;
+
+    if (globals) {
+        simTime = static_cast<int32_t>(globals->m_idleTime - globals->GetLastUpdateTime());
+    }
+
+    const char* mover = this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover ? "active mover" : "not active mover";
+
+    if (this->m_spline) {
+        return SErrDisplayErrorFmt(
+            STORM_ERROR_ASSERTION,
+            fileName,
+            lineNumber,
+            0,
+            1,
+            "\"%s\"\n"
+            "guid (0x%016I64X) (%s)\n"
+            "move flags (0x%08X) (0x%04hX)\n"
+            "loc (%.7g, %.7g, %.7g) facing (%g degrees)\n"
+            "transport (0x%016I64X)\n"
+            "time moved (%u), time fallen (%u), sim time (%d)\n"
+            "fall start elevation (%.7g), jump velocity (%.7g)\n"
+            "spline {\n"
+            "    flags (0x%08X)\n"
+            "    elapsed (%d)\n"
+            "    duration (%u)\n"
+            "    destination (%g,%g,%g)\n"
+            "}",
+            expression,
+            this->m_ownerGuid->m_guid,
+            mover,
+            this->m_flags,
+            this->m_moveFlags2,
+            this->m_position.x,
+            this->m_position.y,
+            this->m_position.z,
+            this->m_facing,
+            this->m_transportGUID.m_guid,
+            this->m_anchorElapsedMs,
+            this->m_fallTimeMs,
+            simTime,
+            this->m_fallStartZ,
+            this->m_fallVelocity,
+            this->m_spline->flags,
+            static_cast<int32_t>(this->m_spline->start),
+            this->m_spline->duration,
+            this->m_spline->finalDestination.x,
+            this->m_spline->finalDestination.y,
+            this->m_spline->finalDestination.z);
+    }
+
+    return SErrDisplayErrorFmt(
+        STORM_ERROR_ASSERTION,
+        fileName,
+        lineNumber,
+        0,
+        1,
+        "\"%s\"\n"
+        "guid (0x%016I64X) (%s)\n"
+        "move flags (0x%08X) (0x%04hX)\n"
+        "loc (%.7g, %.7g, %.7g) facing (%g degrees)\n"
+        "transport (0x%016I64X)\n"
+        "time moved (%u), time fallen (%u), sim time (%d)\n"
+        "fall start elevation (%.7g), jump velocity (%.7g)\n"
+        "spline (none)",
+        expression,
+        this->m_ownerGuid->m_guid,
+        mover,
+        this->m_flags,
+        this->m_moveFlags2,
+        this->m_position.x,
+        this->m_position.y,
+        this->m_position.z,
+        this->m_facing,
+        this->m_transportGUID.m_guid,
+        this->m_anchorElapsedMs,
+        this->m_fallTimeMs,
+        simTime,
+        this->m_fallStartZ,
+        this->m_fallVelocity);
+}
+
+// Assertion builds only. 12213 0x00361700 (callers RequestMove and the GetMoveFacets check below); 4.1 names it
+// CMovement_C::DisplayVectorAssertion(char const*, unsigned int, C3Vector const&, unsigned int, C3Vector const&) const.
+// The "sim time" line prints the time argument here, not the globals' clock.
+int32_t CMovement_C::DisplayVectorAssertion(const char* fileName, int32_t lineNumber, const C3Vector& position, uint32_t time, const C3Vector& move) const {
+    const char* mover = this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover ? "active mover" : "not active mover";
+
+    if (this->m_spline) {
+        return SErrDisplayErrorFmt(
+            STORM_ERROR_ASSERTION,
+            fileName,
+            lineNumber,
+            0,
+            1,
+            "Move vector out of bounds:\n"
+            "guid (%#018I64x) (%s)\n"
+            "flags (%#010x)(%#06hx)\n"
+            "current speed (%.7g)\n"
+            "loc (%.7g, %.7g, %.7g) facing (%g degrees)\n"
+            "transport (%#018I64x)\n"
+            "time moved (%u), time fallen (%u), sim time (%d)\n"
+            "fall start elevation (%.7g), jump velocity (%.7g)\n"
+            "move (%.7g, %.7g, %.7g)\n"
+            "spline {\n"
+            "    flags (%#010x)\n"
+            "    elapsed (%d)\n"
+            "    duration (%u)\n"
+            "    destination (%g,%g,%g)\n"
+            "}",
+            this->m_ownerGuid->m_guid,
+            mover,
+            this->m_flags,
+            this->m_moveFlags2,
+            this->m_currentSpeed,
+            position.x,
+            position.y,
+            position.z,
+            this->m_facing,
+            this->m_transportGUID.m_guid,
+            this->m_anchorElapsedMs,
+            this->m_fallTimeMs,
+            time,
+            this->m_fallStartZ,
+            this->m_fallVelocity,
+            move.x,
+            move.y,
+            move.z,
+            this->m_spline->flags,
+            static_cast<int32_t>(this->m_spline->start),
+            this->m_spline->duration,
+            this->m_spline->finalDestination.x,
+            this->m_spline->finalDestination.y,
+            this->m_spline->finalDestination.z);
+    }
+
+    return SErrDisplayErrorFmt(
+        STORM_ERROR_ASSERTION,
+        fileName,
+        lineNumber,
+        0,
+        1,
+        "Move vector out of bounds:\n"
+        "guid (%#018I64x) (%s)\n"
+        "flags (%#010x)(%#06hx)\n"
+        "current speed (%.7g)\n"
+        "loc (%.7g, %.7g, %.7g) facing (%g degrees)\n"
+        "transport (%#018I64x)\n"
+        "time moved (%u), time fallen (%u), sim time (%d)\n"
+        "fall start elevation (%.7g), jump velocity (%.7g)\n"
+        "move (%.7g, %.7g, %.7g)\n"
+        "spline (none)",
+        this->m_ownerGuid->m_guid,
+        mover,
+        this->m_flags,
+        this->m_moveFlags2,
+        this->m_currentSpeed,
+        position.x,
+        position.y,
+        position.z,
+        this->m_facing,
+        this->m_transportGUID.m_guid,
+        this->m_anchorElapsedMs,
+        this->m_fallTimeMs,
+        time,
+        this->m_fallStartZ,
+        this->m_fallVelocity,
+        move.x,
+        move.y,
+        move.z);
+}
+
+// Assertion builds only (name inferred). 12213 0x00361C70, called once from GetMoveFacets (Collide.cpp:1413): the
+// moved position must be finite and inside the 17066.666 yard world square.
+void CMovement_C::CheckMoveVector(const char* fileName, int32_t lineNumber, const C3Vector& position, uint32_t time, const C3Vector& move) const {
+    float x = position.x + move.x;
+    float y = position.y + move.y;
+    float z = position.z + move.z;
+
+    if (!CMath::finite_(x) || !CMath::finite_(y) || !CMath::finite_(z)) {
+        this->DisplayVectorAssertion(fileName, lineNumber, position, time, move);
+        return;
+    }
+
+    float gridY = -(y - 17066.666f);
+    float gridX = -(x - 17066.666f);
+
+    if (gridY < 0.0f || gridY >= 34133.332f || gridX < 0.0f || gridX >= 34133.332f) {
+        this->DisplayVectorAssertion(fileName, lineNumber, position, time, move);
+    }
+}
+#endif
 
 // VERIFY: 9474deaa manual
 // OFFSET: 0x0072FE00
@@ -1921,6 +2129,12 @@ uint32_t CMovement_C::RequestMove(uint32_t time, uint32_t elapsed, const C3Vecto
 
     if (unit->m_obj->m_guid == CGUnit_C::s_activeMover || !this->m_spline || (unit->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_COLLIDE_MOVEMENT)) {
         C3Vector delta(target.x - this->m_position.x, target.y - this->m_position.y, target.z - this->m_position.z);
+#if defined(WOWDECOMP_ASSERTIONS)
+        // Assertion builds only: 12213 checks the delta here (Movement.cpp:1215).
+        if (!CMath::finite_(delta.x) || !CMath::finite_(delta.y) || !CMath::finite_(delta.z)) {
+            this->DisplayVectorAssertion(__FILE__, __LINE__, this->m_position, elapsed, delta);
+        }
+#endif
         return this->CollideRequestMove(time, elapsed, delta);
     }
 
@@ -2492,13 +2706,31 @@ void CMovement_C::ExecuteMovement(uint32_t time, uint32_t lastTime) {
         }
 
         if (this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover && !this->IsSplineMover() && (this->m_flags & MOVEMENTFLAG_MOVING_MASK)) {
+#if defined(WOWDECOMP_ASSERTIONS)
+            // Assertion builds only: 12213 Movement.cpp:789, 3.0.2 Movement.cpp:779 (without the move flags line).
+            if (static_cast<int32_t>(cursor - globals->GetNextHeartBeatTime()) >= 0) {
+                SErrPrepareAppFatal(__FILE__, __LINE__);
+                SErrDisplayAppFatal(
+                    "Heart beat time fell behind:\n"
+                    "updateTime(%#010x), next heart beat time(%#010x)\n"
+                    "last set by %s(%d)\n"
+                    "move flags(%#010x)(%#010x)",
+                    cursor,
+                    globals->GetNextHeartBeatTime(),
+                    globals->m_nextHeartBeatFile,
+                    globals->m_nextHeartBeatLine,
+                    this->m_flags,
+                    this->m_moveFlags2);
+            }
+#endif
+
             if (globals->GetNextHeartBeatTime() - cursor < step) {
                 step = globals->GetNextHeartBeatTime() - cursor;
             }
         }
 
         cursor += step;
-        globals->m_idleTime = cursor;
+        globals->SetIdleTime(cursor);
 
         if (step) {
             uint32_t flags = this->m_flags;
@@ -2857,7 +3089,7 @@ int32_t CMovement_C::UpdateStatusInternal(uint32_t time, const CMovementStatus& 
 // OFFSET: 0x006EC8B0
 void CMovement_C::AddPlayerSpeedEvent(uint32_t eventTime, MoveEventId eventType, bool needAck, uint32_t ackCounter, float value, const CMovementStatus* status) {
     // 12213: "uint(eventType) < NUM_PMOVE_EVTS"
-    STORM_ASSERT(uint32_t(eventType) < NUM_PMOVE_EVTS);
+    CMOVEMENT_ASSERT(uint32_t(eventType) < NUM_PMOVE_EVTS);
 
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, eventType);
     event->value = value;
@@ -3624,7 +3856,7 @@ void CMovement_C::OnSplineStartSwim() {
 // VERIFY: 7c5d2bd6 manual
 // OFFSET: 0x006E96C0
 void CMovement_C::SetSplineParabolic(float verticalAcceleration, uint32_t effectStartTime) {
-    STORM_ASSERT(IsSplineMover());
+    CMOVEMENT_ASSERT(IsSplineMover());
     STORM_ASSERT(m_spline->flags & 0x00000800);
 
     this->m_spline->verticalAcceleration = verticalAcceleration;
@@ -3647,7 +3879,7 @@ void CMovement_C::SetSplineParabolic(float verticalAcceleration, uint32_t effect
 // VERIFY: e1e1b87f auto
 // OFFSET: 0x006E9780
 void CMovement_C::SetSplineAnimation(uint8_t animType, uint32_t effectStartTime) {
-    STORM_ASSERT(IsSplineMover());
+    CMOVEMENT_ASSERT(IsSplineMover());
     STORM_ASSERT(m_spline->flags & 0x00200000);
 
     this->m_spline->flags = (this->m_spline->flags & ~(SPLINEFLAG_ANIMATION_ID_MASK)) | animType;
@@ -3804,7 +4036,7 @@ void CMovement_C::Extrapolate(uint32_t time, uint32_t elapsed) {
 // OFFSET: 0x006EC950
 void CMovement_C::AddPlayerMoveEvent(uint32_t eventTime, MoveEventId eventType, bool needAck, uint32_t ackCounter, const C2Vector& direction, float speed, float verticalSpeed, const CMovementStatus* status) {
     // 12213: "uint(eventType) < NUM_PMOVE_EVTS"
-    STORM_ASSERT(uint32_t(eventType) < NUM_PMOVE_EVTS);
+    CMOVEMENT_ASSERT(uint32_t(eventType) < NUM_PMOVE_EVTS);
 
     CPlayerMoveEvent* event = CPlayerMoveQueue::AllocEvent(eventTime, eventType);
     event->ackCounter = ackCounter;

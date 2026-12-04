@@ -59,10 +59,16 @@ struct CClippedTriangle {
     CClippedTriangle(const CClippedTriangle& source);
 };
 
-// INLINED
-static inline void ValidateCollisionPosition(const C3Vector& position) { // (inferred)
+// INLINED: 12213 inlines CMovement_C::ValidateWorldPosition here (Collide.cpp:1228), and its assert goes through the
+// movement report (4.1 lists GetMoveFacets and PassengerMove among CMovementData_C::DisplayAssertion's callers).
+static inline void ValidateCollisionPosition(const CMovement_C* mover, const C3Vector& position) { // (inferred)
     const bool valid = World::IsValidPosition(position.x, position.y, position.z, 0.0f);
-    STORM_ASSERT(valid); // 12213: "CWorld::IsValidPosition(position)"
+#if defined(WOWDECOMP_ASSERTIONS)
+    if (!valid) {
+        mover->DisplayAssertion("CWorld::IsValidPosition(position)", __FILE__, __LINE__);
+    }
+#endif
+    (void)mover;
     (void)valid;
 }
 
@@ -1625,7 +1631,7 @@ int32_t CMovement_C::GetMoveFacets(float distance, uint32_t elapsed, C3Vector di
         direction = rotated;
     }
 
-    ValidateCollisionPosition(position);
+    ValidateCollisionPosition(this, position);
     CAaBox box;
     this->BuildCollisionBox(position, box);
     s_queryBox = box;
@@ -1634,6 +1640,11 @@ int32_t CMovement_C::GetMoveFacets(float distance, uint32_t elapsed, C3Vector di
     if (this->m_flags & MOVEMENTFLAG_FALLING) {
         move.z = move.z - this->RelDistanceFallen(elapsed + this->m_fallTimeMs);
     }
+
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds only: 12213 checks the moved position here (Collide.cpp:1413).
+    this->CheckMoveVector(__FILE__, __LINE__, position, elapsed, move);
+#endif
 
     uint32_t flags = this->m_flags;
 
@@ -1756,7 +1767,7 @@ void CMovement_C::PassengerMove(uint32_t time, uint32_t elapsed, float distance,
     STORM_ASSERT(m_transportGUID);
 
     C3Vector position = this->m_position * transportMatrix;
-    ValidateCollisionPosition(position);
+    ValidateCollisionPosition(this, position);
     CAaBox box;
     box.b = C3Vector(0.0f, 0.0f, 0.0f);
     box.t = C3Vector(0.0f, 0.0f, 0.0f);

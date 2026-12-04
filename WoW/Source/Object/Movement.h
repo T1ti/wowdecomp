@@ -180,6 +180,12 @@ class CMovement_C : public CMovementShared {
     void UpdateHeartbeatTimerA(uint32_t time);
     void WriteMovementStatusToPacket(uint32_t msgId, uint32_t time, CDataStore* msg) const;
     void ValidateWorldPosition(const C3Vector& position) const;
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds only (Movement.cpp): the movement assert that dumps the mover's state, see CMOVEMENT_ASSERT.
+    int32_t DisplayAssertion(const char* expression, const char* fileName, int32_t lineNumber) const;
+    int32_t DisplayVectorAssertion(const char* fileName, int32_t lineNumber, const C3Vector& position, uint32_t time, const C3Vector& move) const;
+    void CheckMoveVector(const char* fileName, int32_t lineNumber, const C3Vector& position, uint32_t time, const C3Vector& move) const;
+#endif
     int32_t UpdateTransportStatus(const CClientObjCreate& create);
     int32_t UpdateTransportStatus(WOWGUID transport, uint8_t seat);
     void FlushMoveQueue(BOOL removeSpline, BOOL halt);
@@ -322,5 +328,14 @@ class CMovement_C : public CMovementShared {
         return (this->m_moveFlags2 & MOVEFLAG2_ALWAYS_ALLOW_PITCHING) != 0;
     }
 };
+
+// Assertion builds only. 12213 routes the CMovement_C asserts through DisplayAssertion instead of SErrDisplayError, so
+// the report carries the mover's guid, flags, position, fall state and spline. 12213 also falls back to the plain assert
+// when this is null, which is left out here. The macro name is inferred (the build keeps no macro names).
+#if defined(WOWDECOMP_ASSERTIONS)
+#define CMOVEMENT_ASSERT(x) ((x) ? (void)0 : (void)this->DisplayAssertion(#x, __FILE__, __LINE__))
+#else
+#define CMOVEMENT_ASSERT(x) ((void)0)
+#endif
 
 #endif
