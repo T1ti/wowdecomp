@@ -749,7 +749,8 @@ void CMissileCollision::ComputeHitSpheres(CAaSphere* spheres) {
 
 // VERIFY: fb1f96a2 auto
 // OFFSET: 0x006FC210
-void CGUnit_C::RecordMissileTrajectoryUpdate(uint8_t castId, const C3Vector* impact, float pitch, float speed, float time) {
+// Name from the 12213 checkfloats label "CGUnit_C::CorrectTrajectoryOfPendingMissiles: curMissile->m_impactPos".
+void CGUnit_C::CorrectTrajectoryOfPendingMissiles(uint8_t castId, const C3Vector* impact, float pitch, float speed, float time) {
     uint32_t now = FrameTime::s_curTimeMs;
 
     for (CMissile* missile = this->m_missileList; missile; missile = missile->m_next) {
@@ -759,6 +760,9 @@ void CGUnit_C::RecordMissileTrajectoryUpdate(uint8_t castId, const C3Vector* imp
             missile->m_pitch = pitch;
             missile->m_trajectorySpeed = speed;
             missile->m_arrivalTime = now + static_cast<uint32_t>(time * 1000.0f);
+#if defined(WOWDECOMP_ASSERTIONS)
+            CMath::checkfloats(&missile->m_impactPos.x, 3, "CGUnit_C::CorrectTrajectoryOfPendingMissiles: curMissile->m_impactPos", -9.9999996e24f, 9.9999996e24f);
+#endif
         }
     }
 }
@@ -1340,7 +1344,7 @@ void CGUnit_C::SendFinalMissileTrajectoryUpdate() {
         cast->m_isTrajectoryCast = 1;
 
         if (this->m_missileTrajectoryReleased) {
-            this->RecordMissileTrajectoryUpdate(cast->m_data.m_castCount, &impact, pitch, speed, arrival);
+            this->CorrectTrajectoryOfPendingMissiles(cast->m_data.m_castCount, &impact, pitch, speed, arrival);
         } else {
             cast->m_data.m_elevation = pitch;
             cast->m_data.m_missileSpeed = speed;

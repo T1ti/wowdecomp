@@ -1733,6 +1733,9 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
     C3Vector move(-cameraPos.x, -cameraPos.y, -cameraPos.z);
     this->m_view.Translate(move);
     this->m_viewInv = this->m_view.Inverse(this->m_view.Determinant());
+#if defined(WOWDECOMP_ASSERTIONS)
+    CMath::checkfloats(reinterpret_cast<const float*>(&this->m_viewInv), 16, "CM2Scene::Animate: m_viewInv", -9.9999996e24f, 9.9999996e24f); // 12213
+#endif
 
     if (this->m_cache->m_flags & CM2Cache::CACHE_FLAGS::CACHE_ANIMATION_THREADS) {
         this->m_cache->BeginThread(&CM2Scene::AnimateThread, this);

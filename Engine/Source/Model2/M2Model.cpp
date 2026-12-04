@@ -5805,12 +5805,20 @@ void CM2Model::AnimateParticleST(float deltaTime, uint32_t index) {
     }
 
     C44Matrix transform = this->m_boneMatrices[particleData->m_boneIndex];
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds only: 12213 inlines this into AnimateST, hence the labels.
+    CMath::checkfloats(reinterpret_cast<const float*>(&transform), 16, "AnimateST: m_boneMatrices[shared->boneIndex]", -9.9999996e24f, 9.9999996e24f);
+    CMath::checkfloats(reinterpret_cast<const float*>(&particleData->m_position), 3, "AnimateST: shared->position", -9.9999996e24f, 9.9999996e24f);
+#endif
     transform.Translate(particleData->m_position);
     transform *= this->m_scene->m_viewInv;
 
     static C44Matrix s_emitterRotation(0.0f, 1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 
     transform = s_emitterRotation * transform;
+#if defined(WOWDECOMP_ASSERTIONS)
+    CMath::checkfloats(reinterpret_cast<const float*>(&transform), 16, "AnimateST: rotated matrix", -9.9999996e24f, 9.9999996e24f);
+#endif
     emitter->Update(deltaTime, transform, *reinterpret_cast<const C3Vector*>(&this->m_scene->m_viewInv.d0), this->m_frameOfReference);
 
     uint32_t modelCount = emitter->GetNumParticleModels();
@@ -5818,6 +5826,11 @@ void CM2Model::AnimateParticleST(float deltaTime, uint32_t index) {
     for (uint32_t i = 0; i < modelCount; i++) {
         uint32_t modelIndex = i;
         CM2Model* model = emitter->GetParticleModelInternal(modelIndex);
+#if defined(WOWDECOMP_ASSERTIONS)
+        CMath::checkfloats(reinterpret_cast<const float*>(&this->m_scene->m_view), 16, "CM2Model::AnimateST: m_scene->m_view", -9.9999996e24f, 9.9999996e24f);
+        CMath::checkfloats(reinterpret_cast<const float*>(&this->m_diffuseColor), 3, "CM2Model::AnimateST: m_currentDiffuse", -9.9999996e24f, 9.9999996e24f);
+        CMath::checkfloats(reinterpret_cast<const float*>(&this->m_emissiveColor), 3, "CM2Model::AnimateST: m_currentEmissive", -9.9999996e24f, 9.9999996e24f);
+#endif
         model->AnimateMT(&this->m_scene->m_view, this->m_diffuseColor, this->m_emissiveColor, this->m_effectiveAlpha, this->m_alpha);
         model->AnimateST();
         model->m_currentLighting = this->m_currentLighting;
@@ -5868,7 +5881,13 @@ void CM2Model::Animate() {
             M2Attachment* attachment = &parent->m_shared->m_data->attachments[this->m_attachmentIndex];
             matrix = parent->m_boneMatrices[attachment->boneIndex];
             C3Vector position = attachment->position;
+#if defined(WOWDECOMP_ASSERTIONS)
+            CMath::checkfloats(&position.x, 3, "CM2Model::Animate: position", -9.9999996e24f, 9.9999996e24f); // 12213
+#endif
             matrix.Translate(position);
+#if defined(WOWDECOMP_ASSERTIONS)
+            CMath::checkfloats(reinterpret_cast<const float*>(&matrix), 16, "CM2Model::Animate: matrix", -9.9999996e24f, 9.9999996e24f);
+#endif
             transform = &matrix;
         }
 

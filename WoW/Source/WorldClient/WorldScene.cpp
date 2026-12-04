@@ -541,6 +541,13 @@ void CWorldScene::FrustumSet(CRect* rect) {
         corners[i + 2] = C3Vector(right.x * rect->maxY + bottomRight.x, right.y * rect->maxY + bottomRight.y, right.z * rect->maxY + bottomRight.z);
     }
 
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds only (12213).
+    CMath::checkfloats(reinterpret_cast<const float*>(rect), 4, "CWorldScene::FrustumSet (sRect)", -9.9999996e24f, 9.9999996e24f);
+    CMath::checkfloats(&CWorldScene::s_frustumCorners[0].x, 24, "CWorldScene::FrustumSet (camFrustumCorners)", -9.9999996e24f, 9.9999996e24f);
+    CMath::checkfloats(&corners[0].x, 24, "CWorldScene::FrustumSet (newCorners)", -9.9999996e24f, 9.9999996e24f);
+#endif
+
     CWorldScene::frustumStack[CWorldScene::frustumIndex].CalcPlanesFromCorners(corners);
 }
 
@@ -1807,6 +1814,8 @@ void CSortTable::Clear() {
 // OFFSET: 0x00795400
 void CWorldScene::Update(C3Vector* camPos, C3Vector* camTarget) {
 #if defined(WOWDECOMP_ASSERTIONS)
+    CMath::checkfloats(&camPos->x, 3, "CWorldScene::Update: position", -9.9999996e24f, 9.9999996e24f); // 12213
+    CMath::checkfloats(&camTarget->x, 3, "CWorldScene::Update: target", -9.9999996e24f, 9.9999996e24f);
     CWorldScene::sortTable.AssertEmpty();
 #endif
 
@@ -1858,6 +1867,11 @@ void CWorldScene::Update(C3Vector* camPos, C3Vector* camTarget) {
     CWorldScene::viewMatrix = view.m_mtx[view.m_level];
     CWorldScene::projMatrix = g_theGxDevicePtr->m_projection;
     CWorldScene::viewPort = g_theGxDevicePtr->m_viewport;
+
+#if defined(WOWDECOMP_ASSERTIONS)
+    CMath::checkfloats(reinterpret_cast<const float*>(&CWorldScene::viewMatrix), 16, "CWorldScene::Update: mv", -9.9999996e24f, 9.9999996e24f); // 12213
+    CMath::checkfloats(reinterpret_cast<const float*>(&CWorldScene::projMatrix), 16, "CWorldScene::Update: mp", -9.9999996e24f, 9.9999996e24f);
+#endif
 
     GxuXformCalcFrustumCorners(CWorldScene::viewMatrix, CWorldScene::projMatrix, CWorldScene::s_frustumCorners);
 

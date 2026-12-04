@@ -5,6 +5,7 @@
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/CGxPool.h"
 #include "Engine/Source/Gx/Gx.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Tempest/C2Vector.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
@@ -460,6 +461,16 @@ BlitFormat GxGetBlitFormat(EGxTexFormat format) {
 // VERIFY: 286a063f auto
 // OFFSET: 0x00681890
 void CGxDevice::XformSetViewport(float minX, float maxX, float minY, float maxY, float minZ, float maxZ) {
+#if defined(WOWDECOMP_ASSERTIONS)
+    // Assertion builds only (12213, inlined into GxXformSetViewport).
+    CMath::checkfloats(&minX, 1, "CGxDevice::XformSetViewport: minX", -9.9999996e24f, 9.9999996e24f);
+    CMath::checkfloats(&maxX, 1, "CGxDevice::XformSetViewport: maxX", -9.9999996e24f, 9.9999996e24f);
+    CMath::checkfloats(&minY, 1, "CGxDevice::XformSetViewport: minY", -9.9999996e24f, 9.9999996e24f);
+    CMath::checkfloats(&maxY, 1, "CGxDevice::XformSetViewport: maxY", -9.9999996e24f, 9.9999996e24f);
+    CMath::checkfloats(&minZ, 1, "CGxDevice::XformSetViewport: minZ", -9.9999996e24f, 9.9999996e24f);
+    CMath::checkfloats(&maxZ, 1, "CGxDevice::XformSetViewport: maxZ", -9.9999996e24f, 9.9999996e24f);
+#endif
+
     if (minX == this->m_viewport.x.l && maxX == this->m_viewport.x.h && minY == this->m_viewport.y.l && maxY == this->m_viewport.y.h && minZ == this->m_viewport.z.l && maxZ == this->m_viewport.z.h) {
         return;
     }
