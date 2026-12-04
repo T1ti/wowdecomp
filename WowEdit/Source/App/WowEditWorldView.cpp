@@ -530,13 +530,19 @@ static void QueueEditorOverlays(const CSimpleCamera& camera) {
         GxuDebugDrawText(status, 0.02f, 0.14f, CImVector(0xFF, 0xFF, 0xFF, 0xFF));
     }
 
-    switch (WowEditTerrainGetChunkTool()) {
+    const int32_t chunkTool = WowEditTerrainGetChunkTool();
+    const bool chunkBrush = WowEditTerrainGetChunkBrushOn(chunkTool);
+
+    switch (chunkTool) {
         case WOWEDITCHUNKTOOL_HOLES:
-            GxuDebugDrawText("Holes: Shift+drag to cut holes. Ctrl+drag to fill them.", 0.02f, 0.14f, CImVector(0xFF, 0xFF, 0xFF, 0xFF));
+            GxuDebugDrawText(chunkBrush ? "Holes: Shift+drag to cut holes. Ctrl+drag to fill them." : "Holes: Click to cut or fill a hole.",
+                0.02f, 0.14f, CImVector(0xFF, 0xFF, 0xFF, 0xFF));
             break;
 
         case WOWEDITCHUNKTOOL_IMPASSABLE:
-            GxuDebugDrawText("Impassable Terrain: Shift+drag to set chunks impassable. Ctrl+drag to clear them.", 0.02f, 0.14f, CImVector(0xFF, 0xFF, 0xFF, 0xFF));
+            GxuDebugDrawText(chunkBrush ? "Impassable Terrain: Shift+drag to set chunks impassable. Ctrl+drag to clear them."
+                                        : "Impassable Terrain: Click to toggle a chunk impassable.",
+                0.02f, 0.14f, CImVector(0xFF, 0xFF, 0xFF, 0xFF));
             break;
 
         default:

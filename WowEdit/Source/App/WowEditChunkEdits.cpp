@@ -288,7 +288,11 @@ void CWowEditChunkEdits::ChangeChunk(CMapChunk* chunk, const WowEditChunkFlags& 
 
 // ---- Strokes
 
-static const char* StrokeName(int32_t tool, bool erase) {
+static const char* StrokeName(int32_t tool, bool erase, bool toggle) {
+    if (toggle) {
+        return tool == WOWEDITCHUNKTOOL_HOLES ? "Toggle Hole" : "Toggle Impassable Terrain";
+    }
+
     if (tool == WOWEDITCHUNKTOOL_HOLES) {
         return erase ? "Fill Holes" : "Cut Holes";
     }
@@ -307,7 +311,9 @@ void CWowEditChunkEdits::BeginStroke(bool erase) {
     this->m_strokeTool = tool;
     this->m_strokeErase = erase;
     this->m_strokeReleased = false;
-    this->m_stroke = new CWowEditUndoableGroup(StrokeName(tool, erase));
+    this->m_strokeToggle = !WowEditTerrainGetChunkBrushOn(tool);
+    this->m_strokeApplied = false;
+    this->m_stroke = new CWowEditUndoableGroup(StrokeName(tool, erase, this->m_strokeToggle));
 }
 
 void CWowEditChunkEdits::ReleaseStroke() {
@@ -393,8 +399,10 @@ void CWowEditChunkEdits::ApplyStroke(const C3Vector* point) {
         return;
     }
 
-    if (point && WowEditTerrainGetChunkTool() == this->m_strokeTool) {
+    // A toggle at the first point the cursor has on the terrain, then no more until the button is released.
+    if (point && WowEditTerrainGetChunkTool() == this->m_strokeTool && !(this->m_strokeToggle && this->m_strokeApplied)) {
         this->ApplyBrush(*point);
+        this->m_strokeApplied = true;
     }
 
     if (this->m_strokeReleased) {
@@ -402,12 +410,14 @@ void CWowEditChunkEdits::ApplyStroke(const C3Vector* point) {
     }
 }
 
+// A toggle takes the hole or chunk under the cursor alone (a radius of 0) and flips it.
 void CWowEditChunkEdits::ApplyBrush(const C3Vector& point) {
-    const float radius = WowEditTerrainGetChunkBrushRadius(this->m_strokeTool);
+    const bool toggle = this->m_strokeToggle;
+    const float radius = toggle ? 0.0f : WowEditTerrainGetChunkBrushRadius(this->m_strokeTool);
     const bool set = !this->m_strokeErase;
 
     if (this->m_strokeTool == WOWEDITCHUNKTOOL_HOLES) {
-        ForEachUnderBrush(point, radius, HOLE_SIZE, HOLES_PER_MAP_AXIS, [this, set](int32_t x, int32_t y) {
+        ForEachUnderBrush(point, radius, HOLE_SIZE, HOLES_PER_MAP_AXIS, [this, set, toggle](int32_t x, int32_t y) {
             CMapChunk* chunk = LoadedChunk(x / HOLES_PER_CHUNK_AXIS, y / HOLES_PER_CHUNK_AXIS);
             if (!chunk) {
                 return;
@@ -415,18 +425,18 @@ void CWowEditChunkEdits::ApplyBrush(const C3Vector& point) {
 
             const uint16_t bit = static_cast<uint16_t>(CMap::s_holeMask[HOLES_PER_CHUNK_AXIS * (y % HOLES_PER_CHUNK_AXIS) + x % HOLES_PER_CHUNK_AXIS]);
             WowEditChunkFlags flags = HeaderFlags(chunk->header);
-            flags.holes = static_cast<uint16_t>(set ? flags.holes | bit : flags.holes & ~bit);
+            flags.holes = static_cast<uint16_t>(toggle ? flags.holes ^ bit : set ? flags.holes | bit : flags.holes & ~bit);
             this->ChangeChunk(chunk, flags);
         });
     } else {
-        ForEachUnderBrush(point, radius, CHUNK_SIZE, MAP_CHUNKS_PER_MAP_AXIS, [this, set](int32_t x, int32_t y) {
+        ForEachUnderBrush(point, radius, CHUNK_SIZE, MAP_CHUNKS_PER_MAP_AXIS, [this, set, toggle](int32_t x, int32_t y) {
             CMapChunk* chunk = LoadedChunk(x, y);
             if (!chunk) {
                 return;
             }
 
             WowEditChunkFlags flags = HeaderFlags(chunk->header);
-            flags.impassable = set;
+            flags.impassable = toggle ? !flags.impassable : set;
             this->ChangeChunk(chunk, flags);
         });
     }

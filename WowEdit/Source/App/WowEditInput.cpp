@@ -100,8 +100,11 @@ static int32_t OnMouseDown(const void* data, void* param) {
         handled = true;
     }
 
-    // The Holes and Impassable Terrain tools: Shift sets, Ctrl clears; a plain click leaves the ground as it is.
-    if (s_chunkEdits && WowEditTerrainGetChunkTool() != WOWEDITCHUNKTOOL_NONE && (mouse->metaKeyState & (META_KEY_SHIFT | META_KEY_CONTROL))) {
+    // The Holes and Impassable Terrain tools: with the brush on, Shift sets and Ctrl clears, a plain click leaving the
+    // ground as it is; with it off, any click toggles the hole or chunk under the cursor.
+    const int32_t chunkTool = WowEditTerrainGetChunkTool();
+    if (s_chunkEdits && chunkTool != WOWEDITCHUNKTOOL_NONE
+        && (!WowEditTerrainGetChunkBrushOn(chunkTool) || (mouse->metaKeyState & (META_KEY_SHIFT | META_KEY_CONTROL)))) {
         s_chunkEdits->BeginStroke((mouse->metaKeyState & META_KEY_CONTROL) != 0);
         handled = true;
     }

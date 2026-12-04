@@ -177,16 +177,17 @@ END
 
 // The Holes and Impassable Terrain tools' window (ChunkToolDlg.h): the brush size, in yards. The caption and the help
 // line are the tool's.
-IDD_CHUNK_TOOL DIALOGEX 0, 0, 200, 46
+IDD_CHUNK_TOOL DIALOGEX 0, 0, 200, 60
 STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
 EXSTYLE WS_EX_TOOLWINDOW
 CAPTION "Holes"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
     LTEXT           "", IDC_CHUNK_TOOL_HELP, 6, 6, 188, 16
-    LTEXT           "Size", IDC_STATIC, 6, 29, 24, 8
-    CONTROL         "", IDC_CHUNK_BRUSH_SIZE, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 30, 27, 130, 14
-    EDITTEXT        IDC_CHUNK_BRUSH_SIZE_VALUE, 164, 27, 30, 12, ES_AUTOHSCROLL
+    AUTOCHECKBOX    "Brush", IDC_CHUNK_BRUSH, 6, 26, 60, 10, WS_TABSTOP
+    LTEXT           "Size", IDC_STATIC, 6, 43, 24, 8
+    CONTROL         "", IDC_CHUNK_BRUSH_SIZE, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 30, 41, 130, 14
+    EDITTEXT        IDC_CHUNK_BRUSH_SIZE_VALUE, 164, 41, 30, 12, ES_AUTOHSCROLL
 END
 
 // TEST: the placement previews' asset prompt (EditTools.h).

@@ -58,9 +58,11 @@ static const float WOWEDITBRUSH_MAX_RADIUS = 533.33333f; // one map tile
 void WowEditTerrainSetBrush(const WowEditBrushSettings& settings);
 WowEditBrushSettings WowEditTerrainGetBrush();
 
-// The Holes and Impassable Terrain tools (App/WowEditChunkEdits.h): the one up, if any, and each one's brush radius in
-// yards, kept while it is down. The tool's brush draws as the terrain brush's outer circle, at the cursor's terrain point
-// seen through holes. Port (WoWEdit's tools are known by name only).
+// The Holes and Impassable Terrain tools (App/WowEditChunkEdits.h): the one up, if any, and each one's brush, on or
+// off, and radius in yards, kept while it is down. The tool's brush draws as the terrain brush's outer circle, at the
+// cursor's terrain point seen through holes; with the brush off, a circle fills the hole or chunk a click toggles.
+// While Holes is up, the hole grid (WOWEDITSHADER_HOLE_GRID) stands in for the grid. Port (WoWEdit's tools are known by
+// name only).
 enum WOWEDITCHUNKTOOL : int32_t {
     WOWEDITCHUNKTOOL_NONE = 0,
     WOWEDITCHUNKTOOL_HOLES = 1,
@@ -73,6 +75,8 @@ void WowEditTerrainSetChunkTool(int32_t tool);
 int32_t WowEditTerrainGetChunkTool();
 void WowEditTerrainSetChunkBrushRadius(int32_t tool, float radius);
 float WowEditTerrainGetChunkBrushRadius(int32_t tool);
+void WowEditTerrainSetChunkBrushOn(int32_t tool, bool on);
+bool WowEditTerrainGetChunkBrushOn(int32_t tool);
 
 // Builds the shaders the enabled overlays need, so a failure shows in the console when the overlay is turned on;
 // false when one is missing.

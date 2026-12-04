@@ -4,10 +4,12 @@
 // WowEdit: terrain holes and impassable chunks (port).
 //
 // WoWEdit 4.0.0's Terrain menu and tools bar have Holes and Impassable Terrain (seen in screenshots, no behaviour
-// known); these are the port's take on them: two tools that set or clear MCNK data with a round brush whose only
-// setting is its size, the radius in yards (WowEditTerrain.h: WowEditTerrainSetChunkTool). While the left button is
-// held, Shift sets and Ctrl clears (Ctrl wins when both are down) under the brush each frame; a plain click does
-// nothing, so a stray click edits nothing.
+// known); these are the port's take on them: two tools that set or clear MCNK data, each with a round brush whose
+// only setting is its size, the radius in yards, and which can be turned off (WowEditTerrain.h:
+// WowEditTerrainSetChunkTool, WowEditTerrainSetChunkBrushOn).
+//   - Brush on: while the left button is held, Shift sets and Ctrl clears (Ctrl wins when both are down) under the
+//     brush each frame; a plain click does nothing, so a stray click edits nothing.
+//   - Brush off: a click, with or without Shift or Ctrl, toggles the one hole or chunk under the cursor, once.
 //   - Holes: the MCNK holes mask (SMChunk::holes), 4 x 4 bits per chunk, each bit a hole of 2 x 2 terrain cells, as
 //     the client tests them (CMap::s_holeMask[4 * (row >> 1) + (col >> 1)] in CMapChunk::CreateIndices and the
 //     terrain queries). The brush takes the hole cells whose center lies within its radius, and always the one under
@@ -62,8 +64,9 @@ class CWowEditChunkEdits {
     bool HasUnsavedChanges() const;
     bool IsStroking() const;
 
-    // The left button down (with Shift or Ctrl, for the tool that is up) and up in the world view; the stroke applies
-    // each frame in between (ApplyStroke). Erase: Ctrl, clearing rather than setting. The button's release applies the
+    // The left button down (with Shift or Ctrl, for the tool that is up, or any click with its brush off) and up in
+    // the world view; the stroke applies each frame in between (ApplyStroke), or once with the brush off, toggling.
+    // Erase: Ctrl, clearing rather than setting (the brush on). The button's release applies the
     // stroke once more in the next world update before it ends, so that a quick click, down and up between two frames,
     // still edits; EndStroke ends it at once (a lost focus, a right click, undo).
     void BeginStroke(bool erase);
@@ -120,6 +123,8 @@ class CWowEditChunkEdits {
     int32_t m_strokeTool = 0; // WOWEDITCHUNKTOOL
     bool m_strokeErase = false;
     bool m_strokeReleased = false;
+    bool m_strokeToggle = false; // the tool's brush off: one hole or chunk toggled
+    bool m_strokeApplied = false; // the toggle made
 };
 
 #endif

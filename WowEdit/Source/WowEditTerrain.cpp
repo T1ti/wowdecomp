@@ -31,6 +31,8 @@ static WowEditBrushSettings s_brush = { false, 10.0f, 0.5f, WOWEDITBRUSHMODE_HIL
 static int32_t s_chunkTool = WOWEDITCHUNKTOOL_NONE;
 // By tool (port defaults): a hole under the cursor, a few chunks.
 static float s_chunkBrushRadius[NUM_WOWEDITCHUNKTOOLS] = { 0.0f, 4.0f, 20.0f };
+// By tool: the brush on (Shift+drag sets, Ctrl+drag clears), or off (a click toggles the hole or chunk under it).
+static bool s_chunkBrushOn[NUM_WOWEDITCHUNKTOOLS] = { false, true, true };
 static C3Vector s_brushPoint; // the terrain point under the cursor
 static bool s_brushPointValid;
 static CGxTex* s_brushTexture;
@@ -39,6 +41,7 @@ static CGxTex* s_brushTexture;
 static const float s_cellColor[4] = { 1.0f, 1.0f, 1.0f, 0.35f }; // c7, cell lines and diagonals
 static const float s_chunkColor[4] = { 1.0f, 0.85f, 0.1f, 0.8f }; // c5, chunk lines
 static const float s_tileColor[4] = { 1.0f, 0.2f, 0.2f, 1.0f }; // c6, map tile lines
+static const float s_holeColor[4] = { 0.3f, 0.9f, 1.0f, 0.6f }; // c7 of the hole grid (port), hole lines
 
 // Depth bias against the terrain the pass repeats (GxRs_PolygonOffset units, see GxuDebugDrawShapes.cpp), only when
 // the terrain went through the fixed-function pipeline, whose depths the editor vertex shader cannot reproduce to the
@@ -48,7 +51,7 @@ static const float s_tileColor[4] = { 1.0f, 0.2f, 0.2f, 1.0f }; // c6, map tile 
 // through the hill in front.
 static const float TERRAIN_OVERLAY_DEPTH_BIAS = 2.0f / 65536.0f;
 
-static void SetGridConstants() {
+static void SetGridConstants(const float* fineColor = s_cellColor) {
     float constants[NUM_WOWEDITCONSTS][4] = {};
     // ProjectPosition rows: the position is already the world position, so they pick its x and y.
     constants[WOWEDITCONST_PROJECT_X][0] = 1.0f;
@@ -60,7 +63,7 @@ static void SetGridConstants() {
     for (uint32_t i = 0; i < 4; i++) {
         constants[WOWEDITCONST_CHUNK_COLOR][i] = s_chunkColor[i];
         constants[WOWEDITCONST_TILE_COLOR][i] = s_tileColor[i];
-        constants[WOWEDITCONST_CELL_COLOR][i] = s_cellColor[i];
+        constants[WOWEDITCONST_CELL_COLOR][i] = fineColor[i];
     }
 
     g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, &constants[0][0], NUM_WOWEDITCONSTS);
@@ -324,12 +327,12 @@ static void DrawAreaLabel() {
     GxuDebugDrawText3D(text, C3Vector(s_brushPoint.x, s_brushPoint.y, s_brushPoint.z + 1.5f), textColor);
 }
 
-static void SetBrushConstants(float radius, const float* tint) {
+static void SetBrushConstants(const C2Vector& center, float radius, const float* tint) {
     float constants[NUM_WOWEDITCONSTS][4] = {};
     constants[WOWEDITCONST_PROJECT_X][0] = 1.0f;
     constants[WOWEDITCONST_PROJECT_Y][1] = 1.0f;
-    constants[WOWEDITCONST_BRUSH_CENTER][0] = s_brushPoint.x;
-    constants[WOWEDITCONST_BRUSH_CENTER][1] = s_brushPoint.y;
+    constants[WOWEDITCONST_BRUSH_CENTER][0] = center.x;
+    constants[WOWEDITCONST_BRUSH_CENTER][1] = center.y;
     constants[WOWEDITCONST_BRUSH_RADIUS][0] = radius;
 
     for (uint32_t i = 0; i < 4; i++) {
@@ -339,14 +342,14 @@ static void SetBrushConstants(float radius, const float* tint) {
     g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, &constants[0][0], NUM_WOWEDITCONSTS);
 }
 
-// The chunks the brush reaches, from their bounding spheres (world coordinates), seen from above.
-static uint32_t BrushChunks(CMapRenderChunk* const* chunks, uint32_t count, float radius, TSGrowableArray<CMapRenderChunk*>& reached) {
+// The chunks a brush at center reaches, from their bounding spheres (world coordinates), seen from above.
+static uint32_t BrushChunks(CMapRenderChunk* const* chunks, uint32_t count, const C2Vector& center, float radius, TSGrowableArray<CMapRenderChunk*>& reached) {
     reached.SetCount(0);
 
     for (uint32_t i = 0; i < count; i++) {
         const CAaSphere& sphere = chunks[i]->m_sphere;
-        float dx = sphere.c.x - s_brushPoint.x;
-        float dy = sphere.c.y - s_brushPoint.y;
+        float dx = sphere.c.x - center.x;
+        float dy = sphere.c.y - center.y;
         float reach = sphere.r + radius;
 
         if (dx * dx + dy * dy <= reach * reach) {
@@ -426,7 +429,10 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
     }
 
     CGxShader* vertexShader = WowEditShaderGet(WOWEDITSHADER_TERRAIN_VS);
-    CGxShader* gridShader = s_grid >= 0 ? WowEditShaderGet(static_cast<WOWEDITSHADER>(WOWEDITSHADER_GRID0 + s_grid)) : nullptr;
+    // The Holes tool's grid stands in for the grid while it is up: it has the chunk and tile lines too.
+    const bool holeGrid = s_chunkTool == WOWEDITCHUNKTOOL_HOLES;
+    CGxShader* gridShader = holeGrid ? WowEditShaderGet(WOWEDITSHADER_HOLE_GRID)
+        : s_grid >= 0 ? WowEditShaderGet(static_cast<WOWEDITSHADER>(WOWEDITSHADER_GRID0 + s_grid)) : nullptr;
     CGxShader* slopesShader = s_slopes ? WowEditShaderGet(WOWEDITSHADER_SLOPES) : nullptr;
     CGxShader* brushShader = nullptr;
     CGxShader* overlaysShader = s_overlay != WOWEDITOVERLAY_OFF ? WowEditShaderGet(WOWEDITSHADER_OVERLAYS) : nullptr;
@@ -490,34 +496,43 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
 
     if (gridShader) {
         device->RsSet(GxRs_PixelShader, gridShader);
-        SetGridConstants();
+        SetGridConstants(holeGrid ? s_holeColor : s_cellColor);
         DrawChunks(chunks, count, view, projection);
     }
 
     // The brush last, over the other overlays, on the chunks it reaches. A chunk tool's brush is its outer circle alone,
-    // at least a hole wide so that it shows.
+    // at least a hole wide so that it shows; with the brush off, a circle in the hole or chunk a click toggles.
     static TSGrowableArray<CMapRenderChunk*> s_brushChunks;
     CGxTex* brushTexture = brushShader ? BrushTexture() : nullptr;
 
     if (brushTexture && chunkBrush) {
-        const float radius = fmaxf(s_chunkBrushRadius[s_chunkTool], SMOLTILE_SIZE);
+        float radius = fmaxf(s_chunkBrushRadius[s_chunkTool], SMOLTILE_SIZE);
+        C2Vector center(s_brushPoint.x, s_brushPoint.y);
 
-        if (BrushChunks(chunks, count, radius, s_brushChunks)) {
+        if (!s_chunkBrushOn[s_chunkTool]) {
+            const float size = s_chunkTool == WOWEDITCHUNKTOOL_HOLES ? 2.0f * SMOLTILE_SIZE : CHUNK_SIZE;
+            radius = 0.5f * size;
+            center.x = HALF_WORLD_SIZE - (floorf((HALF_WORLD_SIZE - s_brushPoint.x) / size) + 0.5f) * size;
+            center.y = HALF_WORLD_SIZE - (floorf((HALF_WORLD_SIZE - s_brushPoint.y) / size) + 0.5f) * size;
+        }
+
+        if (BrushChunks(chunks, count, center, radius, s_brushChunks)) {
             device->RsSet(GxRs_PixelShader, brushShader);
             device->RsSet(GxRs_Texture0, brushTexture);
-            SetBrushConstants(radius, s_brushOuterTint);
+            SetBrushConstants(center, radius, s_brushOuterTint);
             DrawChunks(s_brushChunks.m_data, s_brushChunks.Count(), view, projection);
         }
-    } else if (brushTexture && BrushChunks(chunks, count, s_brush.radius, s_brushChunks)) {
+    } else if (brushTexture && BrushChunks(chunks, count, C2Vector(s_brushPoint.x, s_brushPoint.y), s_brush.radius, s_brushChunks)) {
         device->RsSet(GxRs_PixelShader, brushShader);
         device->RsSet(GxRs_Texture0, brushTexture);
         CMapRenderChunk* const* reached = s_brushChunks.m_data;
         uint32_t reachedCount = s_brushChunks.Count();
-        SetBrushConstants(s_brush.radius, s_brushOuterTint);
+        const C2Vector center(s_brushPoint.x, s_brushPoint.y);
+        SetBrushConstants(center, s_brush.radius, s_brushOuterTint);
         DrawChunks(reached, reachedCount, view, projection);
 
         if (s_brush.innerFraction > 0.0f && s_brush.innerFraction < 1.0f) {
-            SetBrushConstants(s_brush.radius * s_brush.innerFraction, s_brushInnerTint);
+            SetBrushConstants(center, s_brush.radius * s_brush.innerFraction, s_brushInnerTint);
             DrawChunks(reached, reachedCount, view, projection);
         }
     }
@@ -543,6 +558,10 @@ bool WowEditTerrainPrepare() {
 
     if (s_brush.enabled || s_chunkTool != WOWEDITCHUNKTOOL_NONE) {
         ready = WowEditShaderGet(WOWEDITSHADER_BRUSH) != nullptr && ready;
+    }
+
+    if (s_chunkTool == WOWEDITCHUNKTOOL_HOLES) {
+        ready = WowEditShaderGet(WOWEDITSHADER_HOLE_GRID) != nullptr && ready;
     }
 
     if (s_overlay != WOWEDITOVERLAY_OFF) {
@@ -624,4 +643,14 @@ void WowEditTerrainSetChunkBrushRadius(int32_t tool, float radius) {
 
 float WowEditTerrainGetChunkBrushRadius(int32_t tool) {
     return tool > WOWEDITCHUNKTOOL_NONE && tool < NUM_WOWEDITCHUNKTOOLS ? s_chunkBrushRadius[tool] : 0.0f;
+}
+
+void WowEditTerrainSetChunkBrushOn(int32_t tool, bool on) {
+    if (tool > WOWEDITCHUNKTOOL_NONE && tool < NUM_WOWEDITCHUNKTOOLS) {
+        s_chunkBrushOn[tool] = on;
+    }
+}
+
+bool WowEditTerrainGetChunkBrushOn(int32_t tool) {
+    return tool > WOWEDITCHUNKTOOL_NONE && tool < NUM_WOWEDITCHUNKTOOLS && s_chunkBrushOn[tool];
 }

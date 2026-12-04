@@ -15,7 +15,8 @@
 // being unknown. The overlays shader is ported with one change: its 256 per-cell colors (8.1 cb12) do not fit in the
 // 224 pixel shader constants of Shader Model 3 and cannot be indexed there, so they come from a 16 x 16 texture; the
 // editor data it showed is unknown, and the port fills it with 3.3.5 terrain data (area IDs). The pathing shader is not
-// ported: 3.3.5 has no pathing data to show.
+// ported: 3.3.5 has no pathing data to show. One shader is the port's own, with no 8.1 counterpart: the hole grid, the
+// Holes tool's lines at the MCNK holes' size (2 x 2 cells), which none of the 8.1 grid frequencies has.
 //
 // Instead of BLS files, the HLSL text is compiled when first needed with D3DCompile from the system's
 // d3dcompiler_47.dll, and the bytecode goes into ordinary CGxShader objects (CGxShader::m_code, then
@@ -35,7 +36,8 @@ enum WOWEDITSHADER : uint32_t {
     WOWEDITSHADER_SLOPES = 5, // 8.1 woweditimpassableslopes_internal: red at 25% where steeper than 50 degrees
     WOWEDITSHADER_BRUSH = 6, // 8.1 woweditterrainbrush_internal: the brush texture (s0) around c4.xy, radius c6.x, tint c5
     WOWEDITSHADER_OVERLAYS = 7, // 8.1 woweditoverlays_internal: per-chunk colors c5..c8 plus per-cell colors (s0)
-    NUM_WOWEDITSHADERS = 8,
+    WOWEDITSHADER_HOLE_GRID = 8, // port: the MCNK holes' grid (c7), with chunk (c5) and tile (c6) lines, for the Holes tool
+    NUM_WOWEDITSHADERS = 9,
 };
 
 // Pixel shader constant registers, after 8.1 cb11.
@@ -45,7 +47,7 @@ enum WOWEDITSHADERCONST : uint32_t {
     WOWEDITCONST_GRID_SCALE = 4, // grid: scale of the chunk grid coordinates (xy)
     WOWEDITCONST_CHUNK_COLOR = 5, // grid: chunk lines (8.1 "medium")
     WOWEDITCONST_TILE_COLOR = 6, // grid: map tile lines (8.1 "coarse")
-    WOWEDITCONST_CELL_COLOR = 7, // grid: cell lines and diagonals (8.1 "fine")
+    WOWEDITCONST_CELL_COLOR = 7, // grid: cell lines and diagonals (8.1 "fine"); hole grid: hole lines
     WOWEDITCONST_BRUSH_CENTER = 4, // brush: world xy of the brush center
     WOWEDITCONST_BRUSH_TINT = 5, // brush: color the texture is multiplied by
     WOWEDITCONST_BRUSH_RADIUS = 6, // brush: radius in yards (x)

@@ -21,6 +21,7 @@ static bool HasSession() {
 BEGIN_MESSAGE_MAP(CChunkToolDlg, CDialog)
     ON_WM_HSCROLL()
     ON_EN_KILLFOCUS(IDC_CHUNK_BRUSH_SIZE_VALUE, &CChunkToolDlg::OnSizeValueKillFocus)
+    ON_BN_CLICKED(IDC_CHUNK_BRUSH, &CChunkToolDlg::OnBrushClicked)
 END_MESSAGE_MAP()
 
 CChunkToolDlg::CChunkToolDlg() {
@@ -60,23 +61,58 @@ void CChunkToolDlg::SetTool(int32_t tool) {
     }
 
     this->m_tool = tool;
+    this->SetWindowText(tool == WOWEDITCHUNKTOOL_HOLES ? _T("Holes") : _T("Impassable Terrain"));
 
-    if (tool == WOWEDITCHUNKTOOL_HOLES) {
-        this->SetWindowText(_T("Holes"));
-        this->SetDlgItemText(IDC_CHUNK_TOOL_HELP, _T("Shift+drag on the terrain to cut holes, Ctrl+drag to fill them. Size: the holes within it are taken."));
-    } else {
-        this->SetWindowText(_T("Impassable Terrain"));
-        this->SetDlgItemText(IDC_CHUNK_TOOL_HELP, _T("Shift+drag on the terrain to set chunks impassable, Ctrl+drag to clear them. Size: the chunks within it are taken."));
+    // The new tool's brush and size, typed text or not.
+    this->UpdateBrush();
+    this->UpdateSizeValue();
+}
+
+void CChunkToolDlg::UpdateBrush() {
+    const bool on = WowEditTerrainGetChunkBrushOn(this->m_tool);
+    CButton* check = static_cast<CButton*>(this->GetDlgItem(IDC_CHUNK_BRUSH));
+
+    if ((check->GetCheck() == BST_CHECKED) != on) {
+        check->SetCheck(on ? BST_CHECKED : BST_UNCHECKED);
     }
 
-    // The new tool's size, typed text or not.
-    this->UpdateSizeValue();
+    const TCHAR* help;
+    if (this->m_tool == WOWEDITCHUNKTOOL_HOLES) {
+        help = on ? _T("Shift+drag on the terrain to cut holes, Ctrl+drag to fill them. Size: the holes within it are taken.")
+                  : _T("Click on the terrain to cut or fill the hole under the cursor.");
+    } else {
+        help = on ? _T("Shift+drag on the terrain to set chunks impassable, Ctrl+drag to clear them. Size: the chunks within it are taken.")
+                  : _T("Click on the terrain to toggle the chunk under the cursor impassable.");
+    }
+
+    CString current;
+    this->GetDlgItemText(IDC_CHUNK_TOOL_HELP, current);
+
+    if (current != help) {
+        this->SetDlgItemText(IDC_CHUNK_TOOL_HELP, help);
+    }
+
+    const BOOL enable = on ? TRUE : FALSE;
+    this->GetDlgItem(IDC_CHUNK_BRUSH_SIZE)->EnableWindow(enable);
+    this->GetDlgItem(IDC_CHUNK_BRUSH_SIZE_VALUE)->EnableWindow(enable);
+}
+
+void CChunkToolDlg::OnBrushClicked() {
+    if (HasSession() && this->m_tool != WOWEDITCHUNKTOOL_NONE) {
+        const bool on = static_cast<CButton*>(this->GetDlgItem(IDC_CHUNK_BRUSH))->GetCheck() == BST_CHECKED;
+        WowEditTerrainSetChunkBrushOn(this->m_tool, on);
+    }
+
+    this->UpdateBrush();
+    this->ReturnFocusToView();
 }
 
 void CChunkToolDlg::Refresh() {
     if (!this->GetSafeHwnd() || !HasSession() || this->m_tool == WOWEDITCHUNKTOOL_NONE) {
         return;
     }
+
+    this->UpdateBrush();
 
     CSliderCtrl* slider = static_cast<CSliderCtrl*>(this->GetDlgItem(IDC_CHUNK_BRUSH_SIZE));
     CWnd* capture = CWnd::GetCapture();
