@@ -165,10 +165,15 @@ int32_t STORMAPI SErrDisplayError(uint32_t errorcode, const char* filename, int3
 // Value assert: 12213 reports the expression with the float it checked ("\"%s\", %s = %f"), e.g. cmath.h's
 // "x >= .0f" or Gxu.cpp's "CMath::finite_(zMin)". Macro name inferred.
 #define STORM_ASSERT_FLOAT(x, value) ((x) ? (void)0 : (void)SErrDisplayErrorFmt(STORM_ERROR_ASSERTION, __FILE__, __LINE__, 0, 1, "\"%s\", %s = %f", #x, #value, static_cast<double>(value)))
+// Integer value assert: 12213 prints the value in decimal and hex, plus as a four-character code when every byte is
+// printable (e.g. ObjectAlloc.cpp's "(index < heapObjects)", ParticleSystem2.cpp's "*nextKey < keyTimes.count").
+// Macro and helper names inferred.
+#define STORM_ASSERT_INT(x, value) ((x) ? (void)0 : StormAssertIntFailed(__FILE__, __LINE__, #x, #value, static_cast<int32_t>(value)))
 #else
 #define STORM_ASSERT(x) ((void)0)
 #define STORM_ASSERT_RECOVERABLE(x) ((void)0)
 #define STORM_ASSERT_FLOAT(x, value) ((void)0)
+#define STORM_ASSERT_INT(x, value) ((void)0)
 #endif
 
 // Asserts the 3.3.5a Windows release keeps: the check stays and a failure calls SErrDisplayAppFatalMessage("", "", 0).
@@ -180,6 +185,21 @@ int32_t STORMAPI SErrDisplayError(uint32_t errorcode, const char* filename, int3
 #endif
 
 int32_t SErrDisplayErrorFmt(uint32_t errorcode, const char* filename, int32_t linenumber, int32_t recoverable, uint32_t exitcode, const char* format, ...);
+
+#if defined(WOWDECOMP_ASSERTIONS)
+// INLINED (inferred): the report behind STORM_ASSERT_INT.
+inline void StormAssertIntFailed(const char* filename, int32_t linenumber, const char* expression, const char* name, int32_t value) {
+    uint32_t bits = static_cast<uint32_t>(value);
+    auto printable = [](uint32_t c) { return c >= 0x20 && c < 0x7F; };
+    const char* format = "\"%s\", %s = %ld (0x%08X)";
+
+    if (printable(bits >> 24) && printable((bits >> 16) & 0xFF) && printable((bits >> 8) & 0xFF) && printable(bits & 0xFF)) {
+        format = "\"%s\", %s = %ld (0x%08X, '%c%c%c%c')";
+    }
+
+    SErrDisplayErrorFmt(STORM_ERROR_ASSERTION, filename, linenumber, 0, 1, format, expression, name, value, bits, bits >> 24, (bits >> 16) & 0xFF, (bits >> 8) & 0xFF, bits & 0xFF);
+}
+#endif
 int32_t STORMAPI SErrGetErrorStr(uint32_t errorcode, char* buffer, uint32_t bufferchars);
 uint32_t STORMAPI SErrGetLastError();
 int32_t STORMAPI SErrGetLogLastPath(char* buf, uint32_t size);

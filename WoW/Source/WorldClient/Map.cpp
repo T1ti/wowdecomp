@@ -1271,6 +1271,8 @@ void CMap::LinkObjectToMapObjDefGroup(CMapStaticEntity* object, CMapObjDefGroup*
 
         mapObjDefGroup->entityLinkList.LinkToTail(link);
     } else if (object->GetType() & CMapBaseObj::Type_DoodadDef) {
+        // 12213: "entity->flagExternal" (MapDoodadDef.cpp:705, in the link helper it inlines here).
+        STORM_ASSERT(object->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_EXTERNAL);
         mapObjDefGroup->doodadDefLinkList.LinkToTail(link);
     } else {
         STORM_ASSERT(0);
@@ -1319,6 +1321,8 @@ bool CMap::LinkObjectToMapExterior(CMapStaticEntity* object) {
                     chunk->entityLinkList.LinkToTail(link);
                 }
             } else if (object->GetType() & CMapBaseObj::Type_DoodadDef) {
+                // 12213: "entity->flagExternal" (MapDoodadDef.cpp:705, in the link helper it inlines here).
+                STORM_ASSERT(object->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_EXTERNAL);
                 chunk->doodadDefLinkList.LinkToTail(link);
             } else {
                 STORM_ASSERT(0);

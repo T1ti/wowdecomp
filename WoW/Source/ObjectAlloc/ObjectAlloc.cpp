@@ -1,6 +1,5 @@
 #include <cstddef>
 #include <cstdint>
-#include <cctype>
 #include <cstring>
 #include "WoW/Source/ObjectAlloc/ObjectAlloc.h"
 #include "Engine/Source/Storm/H/storm.h"
@@ -59,18 +58,8 @@ void* CObjectHeap::Ptr(uint32_t index, uint32_t objSize, uint32_t count) const {
     STORM_ASSERT(m_obj != nullptr);
 
 #if defined(WOWDECOMP_ASSERTIONS)
-    // Assertion builds only: 3.0.2 ObjectAlloc.cpp:395/399, 4.1 ObjectAlloc.cpp:416/420. The first is a value assert
-    // that prints the index, as a four-character code too when every byte is printable.
-    if (index >= count) {
-        const char* format = "\"%s\", %s = %ld (0x%08X)";
-
-        if (isprint(index >> 24) && isprint((index >> 16) & 0xFF) && isprint((index >> 8) & 0xFF) && isprint(index & 0xFF)) {
-            format = "\"%s\", %s = %ld (0x%08X, '%c%c%c%c')";
-        }
-
-        SErrDisplayErrorFmt(STORM_ERROR_ASSERTION, __FILE__, __LINE__, 0, 1, format, "(index < heapObjects)", "index", index, index, index >> 24, (index >> 16) & 0xFF, (index >> 8) & 0xFF, index & 0xFF);
-    }
-
+    // Assertion builds only: 3.0.2 ObjectAlloc.cpp:395/399, 4.1 ObjectAlloc.cpp:416/420.
+    STORM_ASSERT_INT(index < count, index); // 3.0.2/4.1 text: "(index < heapObjects)"
     if (index * objSize >= this->m_bytes) {
         SErrPrepareAppFatal(__FILE__, __LINE__);
         SErrDisplayAppFatal("CObjectHeap::Ptr(): index(%u), objSize(%u), m_bytes(%u)", index, objSize, this->m_bytes);

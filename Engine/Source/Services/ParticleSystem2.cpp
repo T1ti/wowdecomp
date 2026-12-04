@@ -113,31 +113,37 @@ static uint32_t PartTrackSearch(const M2Array<fixed16>& times, float t) {
 
 // VERIFY: e650aa30 manual
 // OFFSET: 0x009793B0
-static float PartTrackKeys(const M2Array<fixed16>& times, float t, uint32_t& key0, uint32_t& key1) {
-    if (times.count == 2) {
-        key0 = 0;
-        key1 = 1;
+// Parameter names keyTimes and nextKey from the 12213 asserts (ParticleSystem2.cpp:439/444).
+static float PartTrackKeys(const M2Array<fixed16>& keyTimes, float t, uint32_t& prevKey, uint32_t& nextKey) {
+    if (keyTimes.count == 2) {
+        prevKey = 0;
+        nextKey = 1;
         return t;
     }
 
-    if (times.count == 3) {
-        float mid = times[1].m_value * 0.000030518509f;
+    if (keyTimes.count == 3) {
+        float mid = keyTimes[1].m_value * 0.000030518509f;
 
         if (t >= mid) {
-            key0 = 1;
-            key1 = 2;
+            prevKey = 1;
+            nextKey = 2;
             return (t - mid) / (1.0f - mid);
         }
 
-        key0 = 0;
-        key1 = 1;
+        prevKey = 0;
+        nextKey = 1;
         return t / mid;
     }
 
-    key0 = PartTrackSearch(times, t);
-    key1 = key0 + 1;
+    prevKey = PartTrackSearch(keyTimes, t);
+    nextKey = prevKey + 1;
+    STORM_ASSERT_INT(nextKey < keyTimes.count, nextKey);
+#if defined(WOWDECOMP_ASSERTIONS)
+    int32_t interpTime = keyTimes[nextKey].m_value - keyTimes[prevKey].m_value;
+    STORM_ASSERT_FLOAT(interpTime > 0, interpTime * 0.000030518509f);
+#endif
 
-    return (t - times[key0].m_value * 0.000030518509f) / (0.000030518509f * (times[key1].m_value - times[key0].m_value));
+    return (t - keyTimes[prevKey].m_value * 0.000030518509f) / (0.000030518509f * (keyTimes[nextKey].m_value - keyTimes[prevKey].m_value));
 }
 
 // VERIFY: 91ba216a auto
