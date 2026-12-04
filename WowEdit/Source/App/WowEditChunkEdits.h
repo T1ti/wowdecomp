@@ -12,11 +12,11 @@
 //   - Brush off: a click, with or without Shift or Ctrl, toggles the one hole or chunk under the cursor, once.
 //   - Holes: the MCNK holes mask (SMChunk::holes), 4 x 4 bits per chunk, each bit a hole of 2 x 2 terrain cells, as
 //     the client tests them (CMap::s_holeMask[4 * (row >> 1) + (col >> 1)] in CMapChunk::CreateIndices and the
-//     terrain queries). The brush takes the hole cells whose center lies within its radius, and always the one under
-//     the cursor. The cursor sees through holes (WowEditPickTerrainThroughHoles), so a hole can be clicked to fill it.
+//     terrain queries). The brush takes every hole it touches (seen from above), the one under the cursor included.
+//     The cursor sees through holes (WowEditPickTerrainThroughHoles), so a hole can be clicked to fill it.
 //   - Impassable Terrain: the MCNK IMPASSABLE flag (SMChunk::FLAGS::IMPASSABLE), which CMapChunk::Create turns into
 //     MAPOBJ_FLAG_IMPASSABLE: the client's collision then walls the chunk in (CMap::CreateImpassableFacets). The brush
-//     takes the chunks whose center lies within its radius, and always the one under the cursor.
+//     takes every chunk it touches (seen from above), the one under the cursor included.
 //
 // The edits change the loaded tiles' ADT data in memory, which the client reads them from (CMapChunk::header points
 // into its area's copy of its file), and the chunk's MAPOBJ_FLAG_IMPASSABLE; a chunk whose holes changed gets its

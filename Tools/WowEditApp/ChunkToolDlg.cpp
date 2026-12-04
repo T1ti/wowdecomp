@@ -79,10 +79,10 @@ void CChunkToolDlg::UpdateBrush() {
 
     const TCHAR* help;
     if (this->m_tool == WOWEDITCHUNKTOOL_HOLES) {
-        help = on ? _T("Shift+drag on the terrain to cut holes, Ctrl+drag to fill them. Size: the holes within it are taken.")
+        help = on ? _T("Shift+drag to cut holes, Ctrl+drag to fill them, every hole the brush touches.")
                   : _T("Click on the terrain to cut or fill the hole under the cursor.");
     } else {
-        help = on ? _T("Shift+drag on the terrain to set chunks impassable, Ctrl+drag to clear them. Size: the chunks within it are taken.")
+        help = on ? _T("Shift+drag to set chunks impassable, Ctrl+drag to clear them, every chunk the brush touches.")
                   : _T("Click on the terrain to toggle the chunk under the cursor impassable.");
     }
 

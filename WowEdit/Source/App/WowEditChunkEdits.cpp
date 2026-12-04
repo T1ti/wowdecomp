@@ -364,8 +364,9 @@ static float GridCoordinate(float world, float size) {
     return (HALF_WORLD_SIZE - world) / size;
 }
 
-// The grid cells (holes or chunks) the brush takes: those whose center lies within its radius, and the one under the
-// cursor. Calls take(x, y) for each, x and y map-wide.
+// The grid cells (holes or chunks) the brush takes: every one its circle touches, seen from above (the cell's nearest
+// point to the brush center within its radius), so the one under the cursor too. Calls take(x, y) for each, x and y
+// map-wide.
 template <typename Take>
 static void ForEachUnderBrush(const C3Vector& point, float radius, float size, int32_t perAxis, Take take) {
     const int32_t cursorX = static_cast<int32_t>(floorf(GridCoordinate(point.y, size)));
@@ -377,8 +378,11 @@ static void ForEachUnderBrush(const C3Vector& point, float radius, float size, i
 
     for (int32_t y = minY; y <= maxY; y++) {
         for (int32_t x = minX; x <= maxX; x++) {
-            const float dx = HALF_WORLD_SIZE - (static_cast<float>(y) + 0.5f) * size - point.x;
-            const float dy = HALF_WORLD_SIZE - (static_cast<float>(x) + 0.5f) * size - point.y;
+            // The cell's extent in world x and y, and its nearest point's distance to the brush center.
+            const float maxWorldX = HALF_WORLD_SIZE - static_cast<float>(y) * size;
+            const float maxWorldY = HALF_WORLD_SIZE - static_cast<float>(x) * size;
+            const float dx = point.x - std::max(maxWorldX - size, std::min(point.x, maxWorldX));
+            const float dy = point.y - std::max(maxWorldY - size, std::min(point.y, maxWorldY));
 
             if (dx * dx + dy * dy <= radius * radius || (x == cursorX && y == cursorY)) {
                 take(x, y);
