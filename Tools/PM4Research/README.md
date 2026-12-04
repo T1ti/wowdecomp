@@ -7,6 +7,7 @@ Python readers and checks behind `docs/PM4.md` (the PM4 format reference). Needs
 | `pm4lib.py` | PM4 reader (records as numpy structured arrays, the MPRR quadtree, coordinate transforms) and ADT readers (MCNK heights and holes, the exact ADT triangle surface, per-cell slope, MH2O liquid, `_obj0` placements) |
 | `models.py` | WMO group and M2 collision meshes from an extracted client, placed as MODF/MDDF place them |
 | `verify.py` | Re-checks the "verified" claims of `docs/PM4.md`, one line per claim with passed/total |
+| `odd_cases.py` | Writes `docs/PM4-odd-cases.md`: the unexplained cases with world positions and `camGoto` lines |
 
 ## Set-up
 

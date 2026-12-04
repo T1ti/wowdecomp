@@ -33,7 +33,9 @@
 // Vertices are stored as (17066.67 - world x, 17066.67 - world y, world z), in yards.
 //
 // Drawn: the floor polygons, translucent and outlined, in a color per class (3 blue; 0x10, 0x11, 0x12, 0x13 yellow,
-// orange, green, magenta); the portals in red; the outline of a polygon linked to a neighboring tile in white; the
+// orange, green, magenta; brown for the steep 0x14/0x15); the portals as outlines (not collision: the crossings
+// between two polygons, a 2-yard frame on the part of the edge they share; red for a partly shared edge or a step down, blue for
+// a step up (drawn over its step down), pale cyan for a target edge that is not collinear), as the 1.9.0 WoWEdit screenshot's red frames; the outline of a polygon linked to a neighboring tile in white; the
 // terrain cells on the ground (walkable pale green, steep red, liquid blue on the liquid and darker blue with an object
 // in it, under an object amber, liquid under an object cyan), and the ground contacts as a yellow tick with a line to
 // their polygon's center (orange for a point inside the polygon). Depth tested, so a floor sunk into its object is
@@ -50,6 +52,9 @@ class C3Vector;
 
 void WowEditSetPathing(bool show);
 bool WowEditGetPathing();
+// Registers the console commands: pathingState [n] (the destructible building state drawn, 0 intact by default, -1 all)
+// and pathingGraph [0|1] (the MSCN path graph: each polygon's point to its connections' portal points).
+void WowEditPathingInitialize();
 
 // From the world view each frame, after the scene and before GxuDebugDrawRender: draws the pathing of the tiles
 // around the camera (viewOrigin: the view's origin, CWorldScene::s_activeWorldView) and queues its status line.

@@ -4,8 +4,11 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
+#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
+#include "Engine/Source/ConsoleBase/IConsole.h"
 #include "Engine/Source/Gx/CGxBuf.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/CGxVertexPC.h"
@@ -23,6 +26,10 @@
 // See WowEditPathing.h.
 
 static bool s_pathing;
+// Destructible buildings (MDOS/MDSF): the state whose surfaces are drawn, -1 for all (the states overlap in space).
+static int32_t s_buildingState;
+// The path graph (MSCN): lines from each polygon's point to its connections' portal points.
+static bool s_graph;
 
 // ---- Tiles
 
@@ -72,6 +79,9 @@ static CImVector FloorColor(uint8_t surfaceClass, uint8_t alpha) {
             return Rgba(0x50, 0xFF, 0x50, alpha);
         case 0x13:
             return Rgba(0xFF, 0x3C, 0xC8, alpha);
+        case 0x14: // WMO, too steep (normal z under 0.6)
+        case 0x15:
+            return Rgba(0xA0, 0x50, 0x28, alpha);
         default:
             return Rgba(0xC0, 0xC0, 0xC0, alpha);
     }
@@ -97,11 +107,23 @@ static CImVector TerrainColor(uint8_t type) {
     }
 }
 
-static const CImVector WALL_FILL = Rgba(0xFF, 0x28, 0x28, 0x50);
-static const CImVector WALL_OUTLINE = Rgba(0xFF, 0x28, 0x28, 0xE0);
+// A portal's outline, by its link's flags (MSLK 0x00): not collision but the crossing between two floor polygons, a
+// 2-yard frame on the part of the edge they share (the 1.9.0 WoWEdit screenshot draws such frames as red outlines).
+static CImVector PortalColor(uint8_t flags) {
+    if (flags & 0x08) { // a step up onto the target (about 1 yard higher; the way back down is a 0x02 link)
+        return Rgba(0x40, 0x60, 0xFF, 0xF0);
+    }
+
+    if (flags & 0x04) { // the target's edge is not collinear with this one
+        return Rgba(0xA0, 0xFF, 0xFF, 0xE0);
+    }
+
+    return Rgba(0xFF, 0x28, 0x28, 0xE0); // 0x02: the edge is partly shared
+}
 static const CImVector LINK_OUTLINE = Rgba(0xFF, 0xFF, 0xFF, 0xF0);
 static const CImVector CONTACT_EDGE = Rgba(0xFF, 0xFF, 0x40, 0xE0);
 static const CImVector CONTACT_INSIDE = Rgba(0xFF, 0x90, 0x20, 0xE0);
+static const CImVector GRAPH_LINE = Rgba(0xE0, 0xE0, 0xFF, 0xA0);
 
 // Up to PART_VERTICES vertices and their triangles, then lines, in static buffers (rebuilt from the copies kept here
 // when the device loses them).
@@ -137,7 +159,7 @@ struct PathingTile {
     uint8_t chunkBuilt[MAP_CHUNKS_PER_AREA] = {};
     uint32_t chunksPending = 0;
     uint32_t floors = 0;
-    uint32_t walls = 0;
+    uint32_t portals = 0;
     uint32_t links = 0; // floor polygons linked to a neighboring tile
     uint32_t terrainLeaves = 0;
     uint32_t contacts = 0; // MPRL points
@@ -186,6 +208,8 @@ struct Pm4File {
     Pm4Chunk mscn;
     Pm4Chunk mprl;
     Pm4Chunk mprr;
+    Pm4Chunk mdos;
+    Pm4Chunk mdsf;
 };
 
 static bool ParsePm4(const uint8_t* data, uint32_t size, Pm4File& file) {
@@ -202,6 +226,8 @@ static bool ParsePm4(const uint8_t* data, uint32_t size, Pm4File& file) {
         { Token("MSCN"), &file.mscn },
         { Token("MPRL"), &file.mprl },
         { Token("MPRR"), &file.mprr },
+        { Token("MDOS"), &file.mdos },
+        { Token("MDSF"), &file.mdsf },
     };
 
     uint32_t offset = 0;
@@ -315,6 +341,19 @@ static void AddPolygon(PathingTile& tile, const C3Vector* points, uint32_t count
         edgeFirst = i ? edgeFirst : index;
         *part->lines.New() = index;
         *part->lines.New() = i + 1 < count ? static_cast<uint16_t>(index + 1) : edgeFirst;
+    }
+}
+
+// A polygon's edges alone.
+static void AddOutline(PathingTile& tile, const C3Vector* points, uint32_t count, CImVector color) {
+    PathingPart* part = PartFor(tile, count);
+    uint16_t first = 0;
+
+    for (uint32_t i = 0; i < count; i++) {
+        const uint16_t index = AddVertex(*part, points[i], color);
+        first = i ? first : index;
+        *part->lines.New() = index;
+        *part->lines.New() = i + 1 < count ? static_cast<uint16_t>(index + 1) : first;
     }
 }
 
@@ -445,6 +484,44 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
         }
     }
 
+    // Destructible buildings (00_00): MDSF (u32 MSUR index, u32 MDOS index) lists their surfaces, MDOS (u32 MODF
+    // uniqueId, u32 state: 0 intact, then MDBH's alternative models) the building state each belongs to. The states
+    // overlap: only s_buildingState's are drawn (all with -1).
+    TSGrowableArray<uint8_t> hidden;
+    hidden.SetCount(surfaces);
+
+    if (surfaces) {
+        memset(hidden.m_data, 0, surfaces);
+    }
+
+    const uint32_t states = file.mdos.size / 8;
+
+    for (uint32_t i = 0; s_buildingState >= 0 && i < file.mdsf.size / 8; i++) {
+        const uint32_t surface = ReadU32(file.mdsf.data + i * 8);
+        const uint32_t state = ReadU32(file.mdsf.data + i * 8 + 4);
+
+        if (surface < surfaces && state < states && ReadU32(file.mdos.data + state * 8 + 4) != static_cast<uint32_t>(s_buildingState)) {
+            hidden.m_data[surface] = 1;
+        }
+    }
+
+    // Each link's owner: the MSUR windows of MSLK (0x18 first, 0x02 count) are contiguous.
+    TSGrowableArray<uint32_t> owner;
+    owner.SetCount(links);
+
+    for (uint32_t i = 0; i < links; i++) {
+        owner.m_data[i] = UINT32_MAX;
+    }
+
+    for (uint32_t i = 0; i < surfaces; i++) {
+        const uint8_t* surface = file.msur.data + i * MSUR_SIZE;
+        const uint32_t firstLink = ReadU32(surface + 0x18);
+
+        for (uint32_t k = firstLink; k < firstLink + surface[2] && k < links; k++) {
+            owner.m_data[k] = i;
+        }
+    }
+
     C3Vector points[MAX_POLYGON];
 
     for (uint32_t i = 0; i < surfaces; i++) {
@@ -452,7 +529,7 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
         const uint32_t count = surface[1];
         const uint32_t first = ReadU32(surface + 0x14);
 
-        if (count < 3 || count > MAX_POLYGON || first > floorIndices || count > floorIndices - first) {
+        if (hidden.m_data[i] || count < 3 || count > MAX_POLYGON || first > floorIndices || count > floorIndices - first) {
             continue;
         }
 
@@ -473,14 +550,22 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
         tile.links += linked.m_data[i];
     }
 
-    // The walls: the links' MSPI windows.
+    // The portals: the links' MSPI windows (outlines only). Both directions of a step have a portal at the same place,
+    // the step up (0x08) and the step down (0x02): the steps up are drawn last, over the others.
+    for (uint32_t pass = 0; pass < 2; pass++)
     for (uint32_t i = 0; i < links; i++) {
         const uint8_t* link = file.mslk.data + i * MSLK_SIZE;
+
+        if (((link[0x00] & 0x08) != 0) != (pass == 1)) {
+            continue;
+        }
+
         int32_t first = static_cast<int32_t>(link[0x08] | link[0x09] << 8 | link[0x0A] << 16);
         first = first & 0x800000 ? first - 0x1000000 : first;
         const uint32_t count = link[0x0B];
+        const bool ownerHidden = owner.m_data[i] < surfaces && hidden.m_data[owner.m_data[i]];
 
-        if (first < 0 || count < 3 || count > MAX_POLYGON || static_cast<uint32_t>(first) > wallIndices || count > wallIndices - first) {
+        if (ownerHidden || first < 0 || count < 3 || count > MAX_POLYGON || static_cast<uint32_t>(first) > wallIndices || count > wallIndices - first) {
             continue;
         }
 
@@ -496,8 +581,21 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
             continue;
         }
 
-        AddPolygon(tile, points, count, WALL_FILL, WALL_OUTLINE);
-        tile.walls++;
+        AddOutline(tile, points, count, PortalColor(link[0x00]));
+        tile.portals++;
+    }
+
+    // The path graph: MSCN holds each polygon's point (its area centroid, mostly), then each connection's portal point
+    // (MSLK 0x04 is the connection, MSCN[surfaces + connection]).
+    const uint32_t graphPoints = file.mscn.size / 12;
+
+    for (uint32_t i = 0; s_graph && i < links; i++) {
+        const uint32_t from = owner.m_data[i];
+        const uint32_t connection = surfaces + ReadU32(file.mslk.data + i * MSLK_SIZE + 0x04);
+
+        if (from < surfaces && from < graphPoints && connection < graphPoints && !hidden.m_data[from]) {
+            AddLine(tile, ReadVertex(file.mscn, from, tile.origin), ReadVertex(file.mscn, connection, tile.origin), GRAPH_LINE);
+        }
     }
 
     AddContacts(tile, file);
@@ -647,9 +745,10 @@ static uint32_t BuildTerrain(PathingTile& tile, uint32_t budget) {
     return built;
 }
 
-// World\Maps\<map>\<map>_<x>_<y>.pm4, as WowEditTilePath names the ADT.
-static void TilePath(uint32_t tileX, uint32_t tileY, char (&path)[260]) {
-    snprintf(path, sizeof(path), "%s\\%s_%u_%u.pm4", CMap::mapPath, CMap::mapName, tileX, tileY);
+// World\Maps\<map>\<map>_<xx>_<yy>.pm4: Blizzard's server data names the tiles with two digits (development_00_00.pm4),
+// where the ADTs have none (development_0_0.adt); with adtNaming, the ADT's way (WowEditTilePath).
+static void TilePath(uint32_t tileX, uint32_t tileY, char (&path)[260], bool adtNaming = false) {
+    snprintf(path, sizeof(path), adtNaming ? "%s\\%s_%u_%u.pm4" : "%s\\%s_%02u_%02u.pm4", CMap::mapPath, CMap::mapName, tileX, tileY);
 }
 
 static void ReadTile(PathingTile& tile, uint32_t tileX, uint32_t tileY) {
@@ -664,7 +763,11 @@ static void ReadTile(PathingTile& tile, uint32_t tileX, uint32_t tileY) {
     SFileImpl* file = nullptr;
 
     if (!SFileOpenFile(path, &file)) {
-        return;
+        TilePath(tileX, tileY, path, true);
+
+        if (!SFileOpenFile(path, &file)) {
+            return;
+        }
     }
 
     const uint32_t size = SFileGetFileSize(file, nullptr);
@@ -767,6 +870,35 @@ bool WowEditGetPathing() {
     return s_pathing;
 }
 
+// pathingState [n]: the destructible building state drawn (0 intact, 1..3 the MDBH alternatives, -1 all).
+static int32_t CommandPathingState(const char* command, const char* arguments) {
+    if (arguments && *arguments) {
+        s_buildingState = atoi(arguments);
+        ReleaseTiles();
+    }
+
+    ConsolePrintf("pathingState %d (0 intact, 1-3 the alternative models, -1 all states)", s_buildingState);
+    return 1;
+}
+
+// pathingGraph [0|1]: the MSCN path graph on or off; without a value it flips.
+static int32_t CommandPathingGraph(const char* command, const char* arguments) {
+    s_graph = arguments && *arguments ? atoi(arguments) != 0 : !s_graph;
+    ReleaseTiles();
+    ConsolePrintf("pathingGraph %d", s_graph ? 1 : 0);
+    return 1;
+}
+
+void WowEditPathingInitialize() {
+    static bool registered;
+
+    if (!registered) {
+        registered = true;
+        ConsoleCommandRegister("pathingState", CommandPathingState, CATEGORY_DEBUG, "WowEdit: pathingState [n]: destructible state drawn (-1 all)");
+        ConsoleCommandRegister("pathingGraph", CommandPathingGraph, CATEGORY_DEBUG, "WowEdit: pathingGraph [0|1]: the MSCN path graph");
+    }
+}
+
 static int32_t TileIndex(float coordinate) {
     return static_cast<int32_t>(floorf((PM4_ORIGIN - coordinate) / TILE_SIZE));
 }
@@ -793,7 +925,7 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
     uint32_t terrainBuilds = 0;
     uint32_t tiles = 0;
     uint32_t floors = 0;
-    uint32_t walls = 0;
+    uint32_t portals = 0;
     uint32_t leaves = 0;
 
     CGxDevice* device = g_theGxDevicePtr;
@@ -855,7 +987,7 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
                 GxXformPop(GxXform_World);
                 tiles++;
                 floors += tile->floors;
-                walls += tile->walls;
+                portals += tile->portals;
                 leaves += tile->terrainLeaves;
             }
         }
@@ -877,8 +1009,8 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
             snprintf(status[1], sizeof(status[1]), "%s", path);
         } else if (here && here->found) {
             snprintf(status[0], sizeof(status[0]), "Pathing tile %d_%d: %u floors (%u to a neighbor), %u portals, %u terrain cells (%u chunks waiting), %u contacts",
-                cameraX, cameraY, here->floors, here->links, here->walls, here->terrainLeaves, here->chunksPending, here->contacts);
-            snprintf(status[1], sizeof(status[1]), "In view: %u tiles, %u floors, %u portals, %u terrain cells", tiles, floors, walls, leaves);
+                cameraX, cameraY, here->floors, here->links, here->portals, here->terrainLeaves, here->chunksPending, here->contacts);
+            snprintf(status[1], sizeof(status[1]), "In view: %u tiles, %u floors, %u portals, %u terrain cells", tiles, floors, portals, leaves);
         } else {
             snprintf(status[0], sizeof(status[0]), "Pathing: reading...");
         }
