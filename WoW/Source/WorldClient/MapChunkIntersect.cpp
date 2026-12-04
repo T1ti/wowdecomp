@@ -133,6 +133,18 @@ void CMapChunk::Intersect(CiRect* rect, CAaBox* box, TSGrowableArray<CFacet>* fa
                 facet->vertices[1] = vertices[indices[1]] + this->topLeftCoords;
                 facet->vertices[2] = vertices[indices[2]] + this->topLeftCoords;
 
+#if defined(WOWDECOMP_ASSERTIONS)
+                // Assertion builds only (12213 MapChunkIntersect.cpp:180-182).
+                for (uint32_t v = 0; v < 3; v++) {
+                    const C3Vector& vertex = facet->vertices[v];
+
+                    if (!CMath::finite_(vertex.x) || !CMath::finite_(vertex.y) || !CMath::finite_(vertex.z)) {
+                        SErrPrepareAppFatal(__FILE__, __LINE__);
+                        SErrDisplayAppFatal("CMapChunk::Intersect: bad vertex (%f,%f,%f)", vertex.x, vertex.y, vertex.z);
+                    }
+                }
+#endif
+
                 if (CMap::s_useSSE) {
                     C3Vector e1 = facet->vertices[1] - facet->vertices[0];
                     C3Vector e2 = facet->vertices[2] - facet->vertices[0];
@@ -147,6 +159,14 @@ void CMapChunk::Intersect(CiRect* rect, CAaBox* box, TSGrowableArray<CFacet>* fa
                 } else {
                     facet->plane.From3Pos(facet->vertices[0], facet->vertices[1], facet->vertices[2]);
                 }
+
+#if defined(WOWDECOMP_ASSERTIONS)
+                // Assertion builds only (12213 MapChunkIntersect.cpp:194).
+                if (!CMath::finite_(facet->plane.n.x) || !CMath::finite_(facet->plane.d)) {
+                    SErrPrepareAppFatal(__FILE__, __LINE__);
+                    SErrDisplayAppFatal("CMapChunk::Intersect: bad plane eq (%f,%f,%f,%f)", facet->plane.n.x, facet->plane.n.y, facet->plane.n.z, facet->plane.d);
+                }
+#endif
 
                 if (CWorld::enables & Enables::Enable_CollisionDebug) {
                     CImVector color;

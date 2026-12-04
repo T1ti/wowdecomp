@@ -5010,11 +5010,40 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
         facet->vertices[1] = CM2Model::s_collisionPositions.m_data[indices[1]];
         facet->vertices[2] = CM2Model::s_collisionPositions.m_data[indices[2]];
 
+#if defined(WOWDECOMP_ASSERTIONS)
+        // Assertion builds only (12213 M2Model.cpp:5153-5155).
+        for (uint32_t v = 0; v < 3; v++) {
+            const C3Vector& vertex = facet->vertices[v];
+
+            if (!CMath::finite_(vertex.x) || !CMath::finite_(vertex.y) || !CMath::finite_(vertex.z)) {
+                SErrPrepareAppFatal(__FILE__, __LINE__);
+                SErrDisplayAppFatal("GetCollisionFacets: bad vertex (%f,%f,%f)", vertex.x, vertex.y, vertex.z);
+            }
+        }
+#endif
+
         C3Vector& normal = data->collisionFaceNormals[i];
         facet->plane.n.x = normal.y * rotation.b0 + normal.z * rotation.c0 + normal.x * rotation.a0;
         facet->plane.n.y = normal.z * rotation.c1 + normal.x * rotation.a1 + normal.y * rotation.b1;
         facet->plane.n.z = normal.x * rotation.a2 + normal.y * rotation.b2 + normal.z * rotation.c2;
+
+#if defined(WOWDECOMP_ASSERTIONS)
+        // Assertion builds only: 12213 checks the rotated normal with the vertex message (M2Model.cpp:5158).
+        if (!CMath::finite_(facet->plane.n.x) || !CMath::finite_(facet->plane.n.y) || !CMath::finite_(facet->plane.n.z)) {
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("GetCollisionFacets: bad vertex (%f,%f,%f)", facet->plane.n.x, facet->plane.n.y, facet->plane.n.z);
+        }
+#endif
+
         facet->plane.d = -(facet->vertices[0].z * facet->plane.n.z + facet->vertices[0].y * facet->plane.n.y + facet->vertices[0].x * facet->plane.n.x);
+
+#if defined(WOWDECOMP_ASSERTIONS)
+        // Assertion builds only (12213 M2Model.cpp:5163).
+        if (!CMath::finite_(facet->plane.d)) {
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("GetCollisionFacets: bad plane eq (%f,%f,%f,%f)", facet->plane.n.x, facet->plane.n.y, facet->plane.n.z, facet->plane.d);
+        }
+#endif
         codes = CM2Model::s_collisionCodes.m_data;
     }
 }

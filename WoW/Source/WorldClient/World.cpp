@@ -2268,6 +2268,15 @@ uint32_t World::TriDataToFacetData(void* unused, FacetData* facets, WOWGUID guid
             }
 
             facet->plane.d = -(facet->vertices[0].z * facet->plane.n.z + facet->vertices[0].y * facet->plane.n.y + facet->vertices[0].x * facet->plane.n.x);
+
+#if defined(WOWDECOMP_ASSERTIONS)
+            // Assertion builds only. 12213 builds the facets in two loops and checks each (World.cpp:2726 on d alone,
+            // :2780 on n.x and d); the one loop here takes the second form.
+            if (!CMath::finite_(facet->plane.n.x) || !CMath::finite_(facet->plane.d)) {
+                SErrPrepareAppFatal(__FILE__, __LINE__);
+                SErrDisplayAppFatal("TriDataToFacetData: bad plane eq (%f,%f,%f,%f)", facet->plane.n.x, facet->plane.n.y, facet->plane.n.z, facet->plane.d);
+            }
+#endif
         }
     }
 

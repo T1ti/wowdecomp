@@ -59,6 +59,35 @@ struct CClippedTriangle {
     CClippedTriangle(const CClippedTriangle& source);
 };
 
+#if defined(WOWDECOMP_ASSERTIONS)
+// Assertion builds only. 12213 reads and grows CClippedTriangle through checked accessors (Collide.cpp:68 index,
+// :130 Add, :52 copy constructor); the release reaches the arrays directly, so the checks stand alone here.
+// INLINED (inferred)
+static inline void CheckClippedIndex(const CClippedTriangle* poly, uint32_t index) {
+    if (index >= static_cast<uint32_t>(poly->m_count)) {
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("CClippedTriangle index violation: (0x%08x >= 0x%08x)", index, poly->m_count);
+    }
+}
+
+// INLINED (inferred)
+static inline void CheckClippedAdd(const CClippedTriangle* poly) {
+    if (static_cast<uint32_t>(poly->m_count) >= ARRSIZE(poly->m_v)) {
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("CClippedTriangle::Add overflow: already has 0x%08x verts (limit is 0x%08x)", poly->m_count, ARRSIZE(poly->m_v));
+    }
+}
+
+// INLINED (inferred): the plane-normal length checks of ExtrudeTriangle (Collide.cpp:416) and ExtrudeQuad (:456,
+// ComputeDistanceToMoveImpl here).
+static inline void CheckExtrudeMagnitude(const char* function, float mag, float x, float y, float z) {
+    if (!CMath::finite_(mag)) {
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("%s: value error, mag=  (0x%08x -> %f) (%f,%f,%f)", function, *reinterpret_cast<const uint32_t*>(&mag), mag, x, y, z);
+    }
+}
+#endif
+
 // INLINED: 12213 inlines CMovement_C::ValidateWorldPosition here (Collide.cpp:1228), and its assert goes through the
 // movement report (4.1 lists GetMoveFacets and PassengerMove among CMovementData_C::DisplayAssertion's callers).
 static inline void ValidateCollisionPosition(const CMovement_C* mover, const C3Vector& position) { // (inferred)
@@ -83,6 +112,12 @@ static void Swap(C4Plane& a, C4Plane& b) {
 // VERIFY: 216c2ed6 manual
 // OFFSET: 0x0075B610
 CClippedTriangle::CClippedTriangle(const CClippedTriangle& source) {
+#if defined(WOWDECOMP_ASSERTIONS)
+    if (static_cast<uint32_t>(source.m_count) > ARRSIZE(source.m_v)) {
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("CClippedTriangle() overflow: 0x%08x verts is too many (limit is 0x%08x)", source.m_count, ARRSIZE(source.m_v));
+    }
+#endif
     this->m_count = source.m_count;
     memcpy(this->m_v, source.m_v, sizeof(C3Vector) * source.m_count);
     memcpy(this->m_flags, source.m_flags, sizeof(int32_t) * source.m_count);
@@ -116,7 +151,18 @@ static void ClipPolygonToPlane(CClippedTriangle* poly, int32_t planeIndex, const
     STORM_ASSERT(vertexCount <= ARRSIZE(vertexDist));
 
     for (int32_t i = 0; i < vertexCount; i++) {
+#if defined(WOWDECOMP_ASSERTIONS)
+        CheckClippedIndex(poly, i);
+#endif
         float d = -(poly->m_v[i].x * plane.n.x + poly->m_v[i].z * plane.n.z + poly->m_v[i].y * plane.n.y + plane.d);
+
+#if defined(WOWDECOMP_ASSERTIONS)
+        // Assertion builds only (12213 Collide.cpp:229).
+        if (!CMath::finite_(d)) {
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("ClipPolygonToPlane: value error, dist=  (0x%08x -> %f) (%f,%f,%f,%f) (%f,%f,%f)", *reinterpret_cast<const uint32_t*>(&d), d, plane.n.x, plane.n.y, plane.n.z, plane.d, poly->m_v[i].x, poly->m_v[i].y, poly->m_v[i].z);
+        }
+#endif
 
         if (d < minDist) {
             minDist = d;
@@ -149,6 +195,9 @@ static void ClipPolygonToPlane(CClippedTriangle* poly, int32_t planeIndex, const
             if (cur < 0.0f) {
                 if (prv > 0.0013888889f) {
                     float t = prv / (cur - prv);
+#if defined(WOWDECOMP_ASSERTIONS)
+                    CheckClippedAdd(poly);
+#endif
                     poly->m_flags[poly->m_count] = planeIndex;
                     poly->m_v[poly->m_count] = C3Vector(source.m_v[prev].x - (source.m_v[i].x - source.m_v[prev].x) * t, source.m_v[prev].y - (source.m_v[i].y - source.m_v[prev].y) * t, source.m_v[prev].z - (source.m_v[i].z - source.m_v[prev].z) * t);
                     poly->m_count++;
@@ -163,12 +212,18 @@ static void ClipPolygonToPlane(CClippedTriangle* poly, int32_t planeIndex, const
 
             if (cur > 0.0013888889f) {
                 float t = prv / (cur - prv);
+#if defined(WOWDECOMP_ASSERTIONS)
+                CheckClippedAdd(poly);
+#endif
                 poly->m_flags[poly->m_count] = planeIndex;
                 poly->m_v[poly->m_count] = C3Vector(source.m_v[prev].x - (source.m_v[i].x - source.m_v[prev].x) * t, source.m_v[prev].y - (source.m_v[i].y - source.m_v[prev].y) * t, source.m_v[prev].z - (source.m_v[i].z - source.m_v[prev].z) * t);
                 poly->m_count++;
             }
         }
 
+#if defined(WOWDECOMP_ASSERTIONS)
+        CheckClippedAdd(poly);
+#endif
         poly->m_flags[poly->m_count] = source.m_flags[i];
         poly->m_v[poly->m_count] = source.m_v[i];
         poly->m_count++;
@@ -255,7 +310,11 @@ static int32_t ExtrudeTriangle(const C3Vector* vertices, const uint8_t* indices,
             return 0;
         }
 
-        float scale = 1.0f / CMath::sqrt_(lengthSq);
+        float mag = CMath::sqrt_(lengthSq);
+#if defined(WOWDECOMP_ASSERTIONS)
+        CheckExtrudeMagnitude("ExtrudeTriangle", mag, nx, ny, nz);
+#endif
+        float scale = 1.0f / mag;
         C4Plane& plane = planes[i];
         plane.n.x = nx * scale;
         plane.n.y = ny * scale;
@@ -302,7 +361,11 @@ static int32_t ComputeDistanceToMoveImpl(const C3Vector* vertices, const C3Vecto
             return 0;
         }
 
-        float scale = 1.0f / CMath::sqrt_(lengthSq);
+        float mag = CMath::sqrt_(lengthSq);
+#if defined(WOWDECOMP_ASSERTIONS)
+        CheckExtrudeMagnitude("ExtrudeQuad", mag, nx, ny, nz);
+#endif
+        float scale = 1.0f / mag;
         C4Plane& plane = planes[i];
         plane.n.x = nx * scale;
         plane.n.y = ny * scale;
