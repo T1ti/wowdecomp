@@ -39,9 +39,9 @@
 // terrain cells on the ground (walkable pale green, steep red, liquid blue on the liquid and darker blue with an object
 // in it, under an object amber, liquid under an object cyan), and the ground contacts as a yellow tick with a line to
 // their polygon's center (orange for a point inside the polygon). Depth tested, so a floor sunk into its object is
-// hidden where it is inside it. A tile's floors are built once, when it first comes into view, its terrain a chunk at
-// a time as the client loads the ADT's chunks, and both kept in static vertex buffers; turning the view on reads the
-// files again.
+// hidden where it is inside it. A tile's floors are built once, when it first comes into view, its terrain a block of
+// 4x4 chunks at a time as the client loads the ADT's chunks, and both kept in static vertex buffers, each with its box:
+// the boxes outside the view frustum are not drawn. Turning the view on reads the files again.
 //
 // How Blizzard's editor drew it is not known; the 1.9.0 WoWEdit screenshot shows a WMO's pathing as outlined
 // polygons, with white, dashed and red edges.
@@ -102,11 +102,19 @@ struct WowEditPathingInfo {
     uint32_t floorsInView = 0;
     uint32_t portalsInView = 0;
     uint32_t terrainCellsInView = 0;
+    // The parts (vertex buffers) of the layers on in the tiles in view, those drawn (the others are out of the view
+    // frustum), and what they drew.
+    uint32_t partsInView = 0;
+    uint32_t partsDrawn = 0;
+    uint32_t drawCalls = 0;
+    uint32_t trianglesDrawn = 0;
+    uint32_t linesDrawn = 0;
 };
 
 const WowEditPathingInfo& WowEditGetPathingInfo();
-// Registers the console commands: pathingState [n] (the destructible building state drawn, 0 intact by default, -1 all)
-// and pathingGraph [0|1] (the MSCN path graph layer: each polygon's point to its connections' portal points).
+// Registers the console commands: pathingState [n] (the destructible building state drawn, 0 intact by default, -1 all),
+// pathingGraph [0|1] (the MSCN path graph layer: each polygon's point to its connections' portal points) and pathingCull
+// [0|1] (the view frustum test, on by default; off draws every part within the far clip, to compare).
 void WowEditPathingInitialize();
 
 // From the world view each frame, after the scene and before GxuDebugDrawRender: draws the pathing of the tiles

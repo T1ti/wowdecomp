@@ -215,8 +215,11 @@ void CPathingDlg::UpdateInfo() {
             text += line;
         }
 
-        line.Format(_T("\r\nIn view: %u tiles, %u floors, %u portals, %u terrain cells\r\n\r\n"), info.tilesInView, info.floorsInView,
+        line.Format(_T("\r\nIn view: %u tiles, %u floors, %u portals, %u terrain cells\r\n"), info.tilesInView, info.floorsInView,
             info.portalsInView, info.terrainCellsInView);
+        text += line;
+        line.Format(_T("Drawn: %u of %u parts (the others out of view), %u draw calls, %u triangles, %u lines\r\n\r\n"), info.partsDrawn,
+            info.partsInView, info.drawCalls, info.trianglesDrawn, info.linesDrawn);
         text += line;
     }
 

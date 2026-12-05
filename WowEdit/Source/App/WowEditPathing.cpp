@@ -36,6 +36,8 @@ static bool s_portalPlanes = false; // portals as translucent planes, besides th
 // The layer the parts being built belong to.
 static int32_t s_buildLayer;
 static WowEditPathingInfo s_info;
+// Parts outside the view frustum are skipped (pathingCull 0 draws them all, to compare).
+static bool s_cull = true;
 
 // ---- Tiles
 
@@ -50,8 +52,12 @@ static const int32_t CHUNK_CELLS = GRID_CELLS / MAP_CHUNKS_PER_AREA_AXIS;
 // The vertices a part's 16-bit indices reach.
 static const uint32_t PART_VERTICES = 0xFFFF;
 // Files read per frame, and tiles' terrain layers built, against the hitch of many tiles coming into view at once.
-static const uint32_t LOADS_PER_FRAME = 2;
+static const uint32_t LOADS_PER_FRAME = 4; // a tile builds in about 2 ms
 static const uint32_t TERRAIN_LEAVES_PER_FRAME = 8000;
+// The terrain is draped a block of chunks at a time (once all of them are loaded): its parts then cover one block, few
+// and compact, which the frustum test can skip as a whole.
+static const int32_t BLOCK_CHUNKS = 4; // chunks a block side
+static const int32_t BLOCKS_PER_AXIS = MAP_CHUNKS_PER_AREA_AXIS / BLOCK_CHUNKS;
 // Over the ground, against fighting the terrain for depth.
 static const float TERRAIN_LIFT = 0.08f;
 // The tick standing on a terrain contact point.
@@ -154,6 +160,8 @@ struct PathingPart {
     uint32_t triangleIndices = 0;
     int32_t layer = 0; // WOWEDITPATHINGLAYER
     bool finished = false;
+    C3Vector boundsMin; // the vertices' box, relative to the tile's origin as they are (set when finished)
+    C3Vector boundsMax;
     uint32_t vertexHandle = GxuBufferCache::INVALID_HANDLE;
     uint32_t indexHandle = GxuBufferCache::INVALID_HANDLE;
 };
@@ -185,6 +193,9 @@ struct PathingTile {
     uint32_t terrainLeaves = 0;
     uint32_t contacts = 0; // MPRL points
     uint32_t typeLeaves[4] = {}; // terrain leaves by layer: walkable, steep, liquid, under an object
+    bool hasBounds = false; // the finished parts' box
+    C3Vector boundsMin;
+    C3Vector boundsMax;
     uint32_t header[3] = {}; // MSHD a, b, c
 
     ~PathingTile() {
@@ -303,6 +314,17 @@ static C3Vector ReadVertex(const Pm4Chunk& chunk, uint32_t index, const C3Vector
     return C3Vector(PM4_ORIGIN - v[0] - origin.x, PM4_ORIGIN - v[1] - origin.y, v[2]);
 }
 
+// A new element at the array's end. TSGrowableArray::New grows by a fixed chunk (256 bytes' worth), which makes filling a
+// part of tens of thousands of vertices quadratic (a tile took tens of milliseconds to build): this doubles instead.
+template <class T>
+static T* Grow(TSGrowableArray<T>& array) {
+    if (array.m_count == array.m_alloc) {
+        array.Reserve(array.m_alloc > 64 ? array.m_alloc : 64, 0);
+    }
+
+    return array.New();
+}
+
 // A part of the layer being built (s_buildLayer) with room for count more vertices.
 static PathingPart* PartFor(PathingTile& tile, uint32_t count) {
     for (uint32_t i = tile.parts.m_count; i-- > 0;) {
@@ -341,12 +363,37 @@ static void FinishParts(PathingTile& tile) {
         }
 
         part->finished = true;
+
+        if (!part->vertices.m_count) {
+            continue;
+        }
+
+        C3Vector& lo = part->boundsMin;
+        C3Vector& hi = part->boundsMax;
+        lo = hi = part->vertices.m_data[0].p;
+
+        for (uint32_t v = 1; v < part->vertices.m_count; v++) {
+            const C3Vector& p = part->vertices.m_data[v].p;
+            lo.x = p.x < lo.x ? p.x : lo.x, lo.y = p.y < lo.y ? p.y : lo.y, lo.z = p.z < lo.z ? p.z : lo.z;
+            hi.x = p.x > hi.x ? p.x : hi.x, hi.y = p.y > hi.y ? p.y : hi.y, hi.z = p.z > hi.z ? p.z : hi.z;
+        }
+
+        if (!tile.hasBounds) {
+            tile.boundsMin = lo;
+            tile.boundsMax = hi;
+            tile.hasBounds = true;
+        } else {
+            C3Vector& tlo = tile.boundsMin;
+            C3Vector& thi = tile.boundsMax;
+            tlo.x = lo.x < tlo.x ? lo.x : tlo.x, tlo.y = lo.y < tlo.y ? lo.y : tlo.y, tlo.z = lo.z < tlo.z ? lo.z : tlo.z;
+            thi.x = hi.x > thi.x ? hi.x : thi.x, thi.y = hi.y > thi.y ? hi.y : thi.y, thi.z = hi.z > thi.z ? hi.z : thi.z;
+        }
     }
 }
 
 static uint16_t AddVertex(PathingPart& part, const C3Vector& position, CImVector color) {
     GxFormatColor(color);
-    CGxVertexPC* vertex = part.vertices.New();
+    CGxVertexPC* vertex = Grow(part.vertices);
     vertex->p = position;
     vertex->c = color;
     return static_cast<uint16_t>(part.vertices.m_count - 1);
@@ -363,24 +410,24 @@ static void AddPolygon(PathingTile& tile, const C3Vector* points, uint32_t count
         first = i ? first : index;
 
         if (i >= 2) {
-            *part->indices.New() = first;
-            *part->indices.New() = static_cast<uint16_t>(index - 1);
-            *part->indices.New() = index;
+            *Grow(part->indices) = first;
+            *Grow(part->indices) = static_cast<uint16_t>(index - 1);
+            *Grow(part->indices) = index;
         }
     }
 
     for (uint32_t i = 0; i < count; i++) {
         const uint16_t index = AddVertex(*part, points[i], outline);
         edgeFirst = i ? edgeFirst : index;
-        *part->lines.New() = index;
-        *part->lines.New() = i + 1 < count ? static_cast<uint16_t>(index + 1) : edgeFirst;
+        *Grow(part->lines) = index;
+        *Grow(part->lines) = i + 1 < count ? static_cast<uint16_t>(index + 1) : edgeFirst;
     }
 }
 
 static void AddLine(PathingTile& tile, const C3Vector& a, const C3Vector& b, CImVector color) {
     PathingPart* part = PartFor(tile, 2);
-    *part->lines.New() = AddVertex(*part, a, color);
-    *part->lines.New() = AddVertex(*part, b, color);
+    *Grow(part->lines) = AddVertex(*part, a, color);
+    *Grow(part->lines) = AddVertex(*part, b, color);
 }
 
 static const uint32_t MSUR_SIZE = 32;
@@ -419,7 +466,7 @@ static void ReadTerrain(PathingTile& tile, const Pm4File& file) {
         }
 
         tile.typeLeaves[TerrainLayer(type) - WOWEDITPATHINGLAYER_TERRAIN_WALKABLE]++;
-        TerrainLeaf* leaf = leaves.New();
+        TerrainLeaf* leaf = Grow(leaves);
         leaf->x = x0;
         leaf->y = y0;
         leaf->size = static_cast<uint16_t>(size);
@@ -716,7 +763,7 @@ static void AddLeaf(PathingTile& tile, const CMapChunk* chunk, const TerrainLeaf
             const uint16_t* triangles = lowX == lowY ? mainDiagonal : otherDiagonal;
 
             for (int32_t k = 0; k < 6; k++) {
-                *part->indices.New() = triangles[k];
+                *Grow(part->indices) = triangles[k];
             }
         }
     }
@@ -732,13 +779,13 @@ static void AddLeaf(PathingTile& tile, const CMapChunk* chunk, const TerrainLeaf
         const int32_t j = edge == 0 ? 0 : edge == 1 ? along : edge == 2 ? squares : squares - along;
         CGxVertexPC vertex = part->vertices.m_data[first + j * side + i];
         AddVertex(*part, vertex.p, outline);
-        *part->lines.New() = static_cast<uint16_t>(ring + k);
-        *part->lines.New() = static_cast<uint16_t>(ring + (k + 1) % perimeter);
+        *Grow(part->lines) = static_cast<uint16_t>(ring + k);
+        *Grow(part->lines) = static_cast<uint16_t>(ring + (k + 1) % perimeter);
     }
 }
 
-// Drapes the tile's terrain leaves on its ground, a chunk at a time as the client loads the ADT's chunks (each leaf
-// lies in one: the quadtree's roots are the chunks). Returns the leaves built.
+// Drapes the tile's terrain leaves on its ground, a block of chunks at a time once the client has loaded all of the
+// block's chunks (each leaf lies in one chunk: the quadtree's roots are the chunks). Returns the leaves built.
 static uint32_t BuildTerrain(PathingTile& tile, uint32_t budget) {
     CMapArea* area = CMap::GetArea(static_cast<int32_t>(tile.tileX), static_cast<int32_t>(tile.tileY));
 
@@ -748,27 +795,48 @@ static uint32_t BuildTerrain(PathingTile& tile, uint32_t budget) {
 
     uint32_t built = 0;
 
-    for (uint32_t c = 0; c < MAP_CHUNKS_PER_AREA && built < budget; c++) {
-        if (tile.chunkBuilt[c]) {
+    for (int32_t block = 0; block < BLOCKS_PER_AXIS * BLOCKS_PER_AXIS && built < budget; block++) {
+        const int32_t x0 = block % BLOCKS_PER_AXIS * BLOCK_CHUNKS;
+        const int32_t y0 = block / BLOCKS_PER_AXIS * BLOCK_CHUNKS;
+        const CMapChunk* chunks[BLOCK_CHUNKS * BLOCK_CHUNKS] = {};
+        bool pending = false;
+        bool ready = true;
+
+        for (int32_t k = 0; k < BLOCK_CHUNKS * BLOCK_CHUNKS && ready; k++) {
+            const int32_t cx = x0 + k % BLOCK_CHUNKS;
+            const int32_t cy = y0 + k / BLOCK_CHUNKS;
+
+            if (tile.chunkBuilt[cx + cy * MAP_CHUNKS_PER_AREA_AXIS]) {
+                continue;
+            }
+
+            pending = true;
+            chunks[k] = area->GetChunk(cx, cy);
+            ready = chunks[k] && chunks[k]->height;
+        }
+
+        if (!pending || !ready) {
             continue;
         }
 
-        const CMapChunk* chunk = area->GetChunk(static_cast<int32_t>(c % MAP_CHUNKS_PER_AREA_AXIS), static_cast<int32_t>(c / MAP_CHUNKS_PER_AREA_AXIS));
+        for (int32_t k = 0; k < BLOCK_CHUNKS * BLOCK_CHUNKS; k++) {
+            if (!chunks[k]) {
+                continue;
+            }
 
-        if (!chunk || !chunk->height) {
-            continue;
+            const uint32_t c = static_cast<uint32_t>(x0 + k % BLOCK_CHUNKS + (y0 + k / BLOCK_CHUNKS) * MAP_CHUNKS_PER_AREA_AXIS);
+
+            for (uint32_t i = tile.chunkFirst[c]; i < tile.chunkFirst[c + 1]; i++) {
+                AddLeaf(tile, chunks[k], tile.leaves.m_data[i]);
+            }
+
+            built += tile.chunkFirst[c + 1] - tile.chunkFirst[c];
+            tile.chunkBuilt[c] = 1;
+            tile.chunksPending--;
         }
 
-        for (uint32_t i = tile.chunkFirst[c]; i < tile.chunkFirst[c + 1]; i++) {
-            AddLeaf(tile, chunk, tile.leaves.m_data[i]);
-        }
-
-        built += tile.chunkFirst[c + 1] - tile.chunkFirst[c];
-        tile.chunkBuilt[c] = 1;
-        tile.chunksPending--;
+        FinishParts(tile);
     }
-
-    FinishParts(tile);
 
     if (!tile.chunksPending) {
         tile.leaves.SetCount(0);
@@ -849,8 +917,66 @@ static void UploadPart(PathingPart& part) {
     }
 }
 
-static void DrawPart(PathingPart& part) {
+// The view frustum's side and far planes, in the view-origin-relative space the tiles are drawn in: a point p is
+// inside a plane when n.p + d >= 0. Taken from the view-projection matrix (row vectors: clip = p * M), whose clip
+// space has -w <= x, y <= w and z <= w whatever the API's near plane convention (the near plane is left out: the
+// side planes meet behind the camera).
+struct PathingPlane {
+    float x, y, z, d;
+};
+
+static PathingPlane s_planes[5];
+
+static void SetFrustum() {
+    C44Matrix m;
+    GxXformViewProj(m);
+    const float col[4][4] = {
+        { m.a0, m.b0, m.c0, m.d0 },
+        { m.a1, m.b1, m.c1, m.d1 },
+        { m.a2, m.b2, m.c2, m.d2 },
+        { m.a3, m.b3, m.c3, m.d3 },
+    };
+    const float sign[5] = { 1.0f, -1.0f, 1.0f, -1.0f, -1.0f };
+    const int32_t axis[5] = { 0, 0, 1, 1, 2 };
+
+    for (int32_t i = 0; i < 5; i++) {
+        const float* w = col[3];
+        const float* a = col[axis[i]];
+        s_planes[i] = { w[0] + sign[i] * a[0], w[1] + sign[i] * a[1], w[2] + sign[i] * a[2], w[3] + sign[i] * a[3] };
+    }
+}
+
+// Whether the box, moved by offset, is entirely outside a frustum plane.
+static bool OutsideFrustum(const C3Vector& lo, const C3Vector& hi, const C3Vector& offset) {
+    for (const PathingPlane& plane : s_planes) {
+        // The box's corner farthest along the plane's normal.
+        const float x = (plane.x >= 0.0f ? hi.x : lo.x) + offset.x;
+        const float y = (plane.y >= 0.0f ? hi.y : lo.y) + offset.y;
+        const float z = (plane.z >= 0.0f ? hi.z : lo.z) + offset.z;
+
+        if (plane.x * x + plane.y * y + plane.z * z + plane.d < 0.0f) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// This frame's drawing, for the status line and the Pathing tool window.
+static uint32_t s_partsInView;
+static uint32_t s_partsDrawn;
+static uint32_t s_drawCalls;
+static uint32_t s_trianglesDrawn;
+static uint32_t s_linesDrawn;
+
+static void DrawPart(PathingPart& part, const C3Vector& offset) {
     if (!part.finished || !part.vertices.m_count || !part.indices.m_count || !s_layers[part.layer]) {
+        return;
+    }
+
+    s_partsInView++;
+
+    if (s_cull && OutsideFrustum(part.boundsMin, part.boundsMax, offset)) {
         return;
     }
 
@@ -864,6 +990,7 @@ static void DrawPart(PathingPart& part) {
     }
 
     UploadPart(part);
+    s_partsDrawn++;
 
     if (!s_buffers.Exists(part.vertexHandle) || !s_buffers.Exists(part.indexHandle)) {
         return;
@@ -883,6 +1010,8 @@ static void DrawPart(PathingPart& part) {
         batch.m_start = 0;
         batch.m_count = part.triangleIndices;
         g_theGxDevicePtr->Draw(&batch, 1);
+        s_drawCalls++;
+        s_trianglesDrawn += part.triangleIndices / 3;
     }
 
     if (lines && part.indices.m_count > part.triangleIndices) {
@@ -890,6 +1019,8 @@ static void DrawPart(PathingPart& part) {
         batch.m_start = part.triangleIndices;
         batch.m_count = part.indices.m_count - part.triangleIndices;
         g_theGxDevicePtr->Draw(&batch, 1);
+        s_drawCalls++;
+        s_linesDrawn += batch.m_count / 2;
     }
 
     s_buffers.ReleaseBuffer(part.indexHandle);
@@ -979,6 +1110,14 @@ static int32_t CommandPathingGraph(const char* command, const char* arguments) {
     return 1;
 }
 
+// pathingCull [0|1]: the frustum test on or off (off draws every part of the tiles within the far clip); without a
+// value it flips.
+static int32_t CommandPathingCull(const char* command, const char* arguments) {
+    s_cull = arguments && *arguments ? atoi(arguments) != 0 : !s_cull;
+    ConsolePrintf("pathingCull %d", s_cull ? 1 : 0);
+    return 1;
+}
+
 void WowEditPathingInitialize() {
     static bool registered;
 
@@ -986,6 +1125,7 @@ void WowEditPathingInitialize() {
         registered = true;
         ConsoleCommandRegister("pathingState", CommandPathingState, CATEGORY_DEBUG, "WowEdit: pathingState [n]: destructible state drawn (-1 all)");
         ConsoleCommandRegister("pathingGraph", CommandPathingGraph, CATEGORY_DEBUG, "WowEdit: pathingGraph [0|1]: the MSCN path graph");
+        ConsoleCommandRegister("pathingCull", CommandPathingCull, CATEGORY_DEBUG, "WowEdit: pathingCull [0|1]: skip the parts out of view");
     }
 }
 
@@ -1034,6 +1174,13 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
     device->RsSet(GxRs_BlendingMode, static_cast<int32_t>(GxBlend_Alpha));
     GxRsDefault(GxRs_AlphaRef);
 
+    SetFrustum();
+    s_partsInView = 0;
+    s_partsDrawn = 0;
+    s_drawCalls = 0;
+    s_trianglesDrawn = 0;
+    s_linesDrawn = 0;
+
     // Nearest tiles first, so those load first.
     const int32_t radius = (maxX - minX > maxY - minY ? maxX - minX : maxY - minY) + 1;
 
@@ -1066,19 +1213,32 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
                     terrainBuilds += BuildTerrain(*tile, TERRAIN_LEAVES_PER_FRAME - terrainBuilds);
                 }
 
-                C44Matrix world;
-                world.Translate(C3Vector(tile->origin.x - viewOrigin.x, tile->origin.y - viewOrigin.y, -viewOrigin.z));
-                device->XformPushAndSet(GxXform_World, world);
-
-                for (uint32_t i = 0; i < tile->parts.m_count; i++) {
-                    DrawPart(*tile->parts.m_data[i]);
-                }
-
-                GxXformPop(GxXform_World);
                 tiles++;
                 floors += tile->floors;
                 portals += tile->portals;
                 leaves += tile->terrainLeaves;
+
+                // The tile's box first, then each part's.
+                const C3Vector offset(tile->origin.x - viewOrigin.x, tile->origin.y - viewOrigin.y, -viewOrigin.z);
+
+                if (!tile->hasBounds) {
+                    continue;
+                }
+
+                if (s_cull && OutsideFrustum(tile->boundsMin, tile->boundsMax, offset)) {
+                    s_partsInView += tile->parts.m_count;
+                    continue;
+                }
+
+                C44Matrix world;
+                world.Translate(offset);
+                device->XformPushAndSet(GxXform_World, world);
+
+                for (uint32_t i = 0; i < tile->parts.m_count; i++) {
+                    DrawPart(*tile->parts.m_data[i], offset);
+                }
+
+                GxXformPop(GxXform_World);
             }
         }
     }
@@ -1094,6 +1254,11 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
     info.floorsInView = floors;
     info.portalsInView = portals;
     info.terrainCellsInView = leaves;
+    info.partsInView = s_partsInView;
+    info.partsDrawn = s_partsDrawn;
+    info.drawCalls = s_drawCalls;
+    info.trianglesDrawn = s_trianglesDrawn;
+    info.linesDrawn = s_linesDrawn;
 
     // GxuDebugDrawText's text holds 128 characters: a line each.
     char status[2][128];
@@ -1124,7 +1289,8 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
         } else if (here && here->found) {
             snprintf(status[0], sizeof(status[0]), "Pathing tile %d_%d: %u floors (%u to a neighbor), %u portals, %u terrain cells (%u chunks waiting), %u contacts",
                 cameraX, cameraY, here->floors, here->links, here->portals, here->terrainLeaves, here->chunksPending, here->contacts);
-            snprintf(status[1], sizeof(status[1]), "In view: %u tiles, %u floors, %u portals, %u terrain cells", tiles, floors, portals, leaves);
+            snprintf(status[1], sizeof(status[1]), "In view: %u tiles, %u floors, %u portals, %u cells; drawn: %u/%u parts, %u calls, %uk tris, %uk lines",
+                tiles, floors, portals, leaves, s_partsDrawn, s_partsInView, s_drawCalls, s_trianglesDrawn / 1000, s_linesDrawn / 1000);
         } else {
             snprintf(status[0], sizeof(status[0]), "Pathing: reading...");
         }
