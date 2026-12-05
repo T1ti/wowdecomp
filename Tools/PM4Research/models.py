@@ -1,6 +1,6 @@
 """WMO and M2 collision geometry from an extracted client (WOW_CLIENT_ROOT), placed as the ADT places them.
 
-Placement (checked against PM4 vertices, docs/PM4.md "How MSUR was generated"): world = R_z(rot[1] + 180 deg) *
+Placement (checked against PM4 vertices, docs/PM4.md "How the data was generated"): world = R_z(rot[1] + 180 deg) *
 (scale * local) + placement_world(pos). Only the yaw is applied; rot[0]/rot[2] are 0 on the objects compared.
 """
 import os
