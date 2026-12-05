@@ -51,8 +51,8 @@ static const WowEditToolButton s_mainButtons[] = {
     BUTTON(ID_PENDING_MISC, 12),
     BUTTON(ID_PENDING_ZONE_MUSIC, 44),
     BUTTON(ID_PENDING_FLIGHT_PATHS, 16),
-    BUTTON(ID_PENDING_UNKNOWN5, 39),    // A map; placeholder icon.
-    BUTTON(ID_PENDING_UNKNOWN6, 39),    // A download arrow over the ground; placeholder icon.
+    TOGGLE(ID_TOOL_PATHING, 91),        // A map with paths: the Pathing Tool (port's meaning; icon from WoWEdit 1.9.0).
+    BUTTON(ID_PENDING_UNKNOWN6, 92),    // A download arrow over the ground (icon from WoWEdit 1.9.0), not identified.
 };
 
 static const WowEditToolButton s_toolsButtons[] = {
@@ -292,6 +292,7 @@ void CMainFrame::UpdateToolWindows() {
     CWowEditDoc* document = theApp.GetDocument();
     const bool session = document && document->GetSession();
     this->UpdateSpawnTool(session && document->GetSpawnTool().IsUp());
+    this->UpdatePathingTool(session && document->GetPathingTool().IsUp());
 
     this->UpdateChunkTool(session ? WowEditTerrainGetChunkTool() : WOWEDITCHUNKTOOL_NONE);
 
@@ -337,6 +338,26 @@ void CMainFrame::UpdateChunkTool(int32_t tool) {
 
     if (up) {
         this->m_chunkDlg.Refresh();
+    }
+}
+
+// ---- The Pathing Tool window (PathingDlg.h), out while its tool is up (CPathingTool)
+
+void CMainFrame::UpdatePathingTool(bool up) {
+    if (!this->m_pathingDlg.GetSafeHwnd() && (!up || !this->m_pathingDlg.Create(this))) {
+        return;
+    }
+
+    if (up != (this->m_pathingDlg.IsWindowVisible() != FALSE)) {
+        if (up) {
+            this->m_pathingDlg.Place();
+        }
+
+        this->m_pathingDlg.ShowWindow(up ? SW_SHOWNOACTIVATE : SW_HIDE);
+    }
+
+    if (up) {
+        this->m_pathingDlg.Refresh();
     }
 }
 

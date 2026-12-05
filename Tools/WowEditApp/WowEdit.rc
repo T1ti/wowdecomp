@@ -118,6 +118,7 @@ BEGIN
         MENUITEM "Li&quids",                        ID_PENDING_LIQUIDS
         MENUITEM "&Flight Paths",                   ID_PENDING_FLIGHT_PATHS
         MENUITEM "Flight &Bounds",                  ID_TOOL_FLIGHT_BOUNDS
+        MENUITEM "&Pathing Tool",                   ID_TOOL_PATHING
         MENUITEM SEPARATOR
         MENUITEM "&Model Viewer",                   ID_PENDING_MODEL_VIEWER
     END
@@ -191,6 +192,34 @@ BEGIN
     LTEXT           "Size", IDC_STATIC, 6, 43, 24, 8
     CONTROL         "", IDC_CHUNK_BRUSH_SIZE, "msctls_trackbar32", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 30, 41, 130, 14
     EDITTEXT        IDC_CHUNK_BRUSH_SIZE_VALUE, 164, 41, 30, 12, ES_AUTOHSCROLL
+END
+
+// The Pathing Tool window (PathingDlg.h): the layers drawn, the portal style, the destructible building state, what the
+// tile under the camera holds, and PM4 generation (not implemented yet).
+IDD_PATHING_TOOL DIALOGEX 0, 0, 230, 316
+STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOOLWINDOW
+CAPTION "Pathing Tool"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    GROUPBOX        "Show", IDC_STATIC, 6, 4, 218, 118
+    AUTOCHECKBOX    "M2 floors (class 3)", IDC_PATHING_FLOORS_M2, 12, 16, 100, 10, WS_TABSTOP
+    AUTOCHECKBOX    "WMO floors (0x10-0x15)", IDC_PATHING_FLOORS_WMO, 116, 16, 104, 10, WS_TABSTOP
+    AUTOCHECKBOX    "Portals", IDC_PATHING_PORTALS, 12, 29, 50, 10, WS_TABSTOP
+    COMBOBOX        IDC_PATHING_PORTAL_STYLE, 64, 27, 80, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    AUTOCHECKBOX    "Path graph (MSCN)", IDC_PATHING_GRAPH, 12, 42, 100, 10, WS_TABSTOP
+    AUTOCHECKBOX    "Ground contacts (MPRL)", IDC_PATHING_CONTACTS, 116, 42, 104, 10, WS_TABSTOP
+    LTEXT           "Terrain cells (MPRR):", IDC_STATIC, 12, 57, 100, 8
+    AUTOCHECKBOX    "Walkable", IDC_PATHING_TERRAIN_WALKABLE, 12, 69, 60, 10, WS_TABSTOP
+    AUTOCHECKBOX    "Steep", IDC_PATHING_TERRAIN_STEEP, 76, 69, 40, 10, WS_TABSTOP
+    AUTOCHECKBOX    "Liquid", IDC_PATHING_TERRAIN_LIQUID, 120, 69, 40, 10, WS_TABSTOP
+    AUTOCHECKBOX    "Under objects", IDC_PATHING_TERRAIN_OBJECT, 162, 69, 60, 10, WS_TABSTOP
+    AUTOCHECKBOX    "Fills", IDC_PATHING_FILL, 12, 85, 40, 10, WS_TABSTOP
+    AUTOCHECKBOX    "Outlines", IDC_PATHING_OUTLINES, 56, 85, 50, 10, WS_TABSTOP
+    LTEXT           "Building state:", IDC_STATIC, 12, 103, 50, 8
+    COMBOBOX        IDC_PATHING_STATE, 64, 101, 110, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    EDITTEXT        IDC_PATHING_INFO, 6, 126, 218, 166, ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
+    PUSHBUTTON      "Generate PM4... (not implemented yet)", IDC_PATHING_GENERATE, 6, 296, 218, 14, WS_DISABLED
 END
 
 // TEST: the placement previews' asset prompt (EditTools.h).
@@ -634,8 +663,8 @@ BEGIN
     ID_PENDING_UNKNOWN2         "A WoWEdit button not identified yet\nUnidentified"
     ID_PENDING_UNKNOWN3         "A WoWEdit button not identified yet\nUnidentified"
     ID_PENDING_UNKNOWN4         "A WoWEdit button not identified yet\nUnidentified"
-    ID_PENDING_UNKNOWN5         "A WoWEdit button not identified yet\nUnidentified"
-    ID_PENDING_UNKNOWN6         "A WoWEdit button not identified yet\nUnidentified"
+    ID_TOOL_PATHING             "Pathing Tool: the server's pathing data (PM4) drawn in the world, its layers and what they hold; PM4 generation to come\nPathing Tool"
+    ID_PENDING_UNKNOWN6         "A WoWEdit button not identified yet (a download arrow over the ground)\nUnidentified"
     ID_PENDING_UNKNOWN7         "A WoWEdit button not identified yet\nUnidentified"
     ID_PENDING_UNKNOWN8         "A WoWEdit button not identified yet\nUnidentified"
     ID_PENDING_UNKNOWN9         "A WoWEdit button not identified yet\nUnidentified"

@@ -33,7 +33,7 @@
 // Vertices are stored as (17066.67 - world x, 17066.67 - world y, world z), in yards.
 //
 // Drawn: the floor polygons, translucent and outlined, in a color per class (3 blue; 0x10, 0x11, 0x12, 0x13 yellow,
-// orange, green, magenta; brown for the steep 0x14/0x15); the portals as outlines (not collision: the crossings
+// orange, green, magenta; brown for the steep 0x14/0x15); the portals as outlines, with translucent planes on request (not collision: the crossings
 // between two polygons, a 2-yard frame on the part of the edge they share; red for a partly shared edge or a step down, blue for
 // a step up (drawn over its step down), pale cyan for a target edge that is not collinear), as the 1.9.0 WoWEdit screenshot's red frames; the outline of a polygon linked to a neighboring tile in white; the
 // terrain cells on the ground (walkable pale green, steep red, liquid blue on the liquid and darker blue with an object
@@ -48,12 +48,65 @@
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
+#include <cstdint>
+
 class C3Vector;
 
 void WowEditSetPathing(bool show);
 bool WowEditGetPathing();
+
+// The layers of the view, each on or off without reading the files again (the Pathing tool window's checkboxes).
+enum WOWEDITPATHINGLAYER : int32_t {
+    WOWEDITPATHINGLAYER_FLOORS_M2, // MSUR class 3: M2 doodads' floors
+    WOWEDITPATHINGLAYER_FLOORS_WMO, // MSUR classes 0x10..0x15: WMOs' floors
+    WOWEDITPATHINGLAYER_PORTALS, // MSPV/MSPI: the crossings between floors
+    WOWEDITPATHINGLAYER_GRAPH, // MSCN: each floor's point to its connections' portal points (off at first)
+    WOWEDITPATHINGLAYER_CONTACTS, // MPRL: where the ground meets a floor
+    WOWEDITPATHINGLAYER_TERRAIN_WALKABLE, // MPRR cells, by type: 0x03
+    WOWEDITPATHINGLAYER_TERRAIN_STEEP, // 0x05
+    WOWEDITPATHINGLAYER_TERRAIN_LIQUID, // types with bit 0x08
+    WOWEDITPATHINGLAYER_TERRAIN_OBJECT, // types with bit 0x10 and no 0x08
+    NUM_WOWEDITPATHINGLAYERS,
+};
+
+void WowEditSetPathingLayer(int32_t layer, bool on);
+bool WowEditGetPathingLayer(int32_t layer);
+// The floors' and terrain cells' translucent fills and their outlines.
+void WowEditSetPathingFill(bool on);
+bool WowEditGetPathingFill();
+void WowEditSetPathingOutlines(bool on);
+bool WowEditGetPathingOutlines();
+// Portals as translucent planes, besides their rectangle outlines (off: the rectangles alone).
+void WowEditSetPathingPortalPlanes(bool on);
+bool WowEditGetPathingPortalPlanes();
+// The destructible building state drawn (00_00): 0 intact, 1..3 the MDBH alternatives, -1 all. Rebuilds the tiles.
+void WowEditSetPathingBuildingState(int32_t state);
+int32_t WowEditGetPathingBuildingState();
+
+// The tile under the camera and the tiles in view, as of the last frame drawn.
+struct WowEditPathingInfo {
+    int32_t tileX = -1;
+    int32_t tileY = -1;
+    bool read = false; // the tile's file was looked for
+    bool found = false;
+    char path[260] = {};
+    uint32_t floors = 0;
+    uint32_t neighborLinks = 0; // floors linked to a neighboring tile
+    uint32_t portals = 0;
+    uint32_t terrainCells = 0;
+    uint32_t terrainCellsByKind[4] = {}; // walkable, steep, liquid, under an object
+    uint32_t chunksWaiting = 0; // ADT chunks not loaded yet, whose cells are not draped yet
+    uint32_t contacts = 0;
+    uint32_t header[3] = {}; // MSHD a, b, c (meaning open; docs/PM4.md)
+    uint32_t tilesInView = 0;
+    uint32_t floorsInView = 0;
+    uint32_t portalsInView = 0;
+    uint32_t terrainCellsInView = 0;
+};
+
+const WowEditPathingInfo& WowEditGetPathingInfo();
 // Registers the console commands: pathingState [n] (the destructible building state drawn, 0 intact by default, -1 all)
-// and pathingGraph [0|1] (the MSCN path graph: each polygon's point to its connections' portal points).
+// and pathingGraph [0|1] (the MSCN path graph layer: each polygon's point to its connections' portal points).
 void WowEditPathingInitialize();
 
 // From the world view each frame, after the scene and before GxuDebugDrawRender: draws the pathing of the tiles

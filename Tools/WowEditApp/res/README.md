@@ -7,6 +7,10 @@ recreation of Blizzard's WoWEdit interface whose icons were taken from
 toolbar image list at start-up (`ControlBars.cpp`, `LoadToolbarIcons`); the button tables in `MainFrm.cpp` name an icon
 by its index in the sheet, row by row from 0.
 
+Icons 91 and 92 (the Pathing Tool's map and the unidentified download arrow over the ground, right of the flight
+paths on the main toolbar) are not from that sheet: they were cut from a screenshot of Blizzard's WoWEdit 1.9.0
+toolbar, their beige background removed, and upscaled to 64x64.
+
 WoWEdit.GUI's licence:
 
 ```

@@ -46,6 +46,9 @@ class CWowEditDoc : public CDocument {
     CHolesTool& GetHolesTool() {
         return this->m_holesTool;
     }
+    CPathingTool& GetPathingTool() {
+        return this->m_pathingTool;
+    }
     CImpassableTool& GetImpassableTool() {
         return this->m_impassableTool;
     }
@@ -78,7 +81,8 @@ class CWowEditDoc : public CDocument {
     CSpawnTool m_spawnTool;
     CHolesTool m_holesTool;
     CImpassableTool m_impassableTool;
-    CEditTool* const m_tools[8];
+    CPathingTool m_pathingTool;
+    CEditTool* const m_tools[9];
 };
 
 #endif

@@ -7,6 +7,7 @@
 #include "WowEditView.h"
 #include "resource.h"
 #include "WowEdit/Source/App/WowEditOverlays.h"
+#include "WowEdit/Source/App/WowEditPathing.h"
 #include "WowEdit/Source/App/WowEditPlacement.h"
 #include "WowEdit/Source/App/WowEditSelection.h"
 #include "WowEdit/Source/App/WowEditSession.h"
@@ -379,6 +380,49 @@ void CFlightBoundsTool::OnToolFlightBounds() {
 }
 
 void CFlightBoundsTool::OnUpdateToolFlightBounds(CCmdUI* cmdUI) {
+    this->Update(cmdUI);
+}
+
+// ---- Pathing Tool
+
+BEGIN_MESSAGE_MAP(CPathingTool, CEditTool)
+    ON_COMMAND(ID_TOOL_PATHING, &CPathingTool::OnToolPathing)
+    ON_UPDATE_COMMAND_UI(ID_TOOL_PATHING, &CPathingTool::OnUpdateToolPathing)
+END_MESSAGE_MAP()
+
+bool CPathingTool::IsUp() {
+    return this->m_up;
+}
+
+// Up: the Pathing view on; down: back to what it was.
+void CPathingTool::SetUp(bool up) {
+    if (up == this->m_up) {
+        return;
+    }
+
+    this->m_up = up;
+
+    if (up) {
+        this->m_viewWasOn = WowEditGetPathing();
+
+        if (!this->m_viewWasOn) {
+            WowEditSetPathing(true);
+        }
+    } else if (!this->m_viewWasOn) {
+        WowEditSetPathing(false);
+    }
+}
+
+// Not before a map is open.
+bool CPathingTool::CanUse() {
+    return this->m_document.GetMapId() >= 0;
+}
+
+void CPathingTool::OnToolPathing() {
+    this->Toggle();
+}
+
+void CPathingTool::OnUpdateToolPathing(CCmdUI* cmdUI) {
     this->Update(cmdUI);
 }
 

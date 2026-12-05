@@ -7,7 +7,8 @@
 // menus and accelerators come from WowEdit.rc, the buttons from the tables in MainFrm.cpp. The Render Distance bar
 // docks on the right, hidden until asked for; the Terrain window (TerrainDlg.h) is out while the terrain tools are, the
 // Holes and Impassable Terrain window (ChunkToolDlg.h) while one of those tools is, the
-// Spawn Tool (SpawnToolDlg.h) while its tool is (CSpawnTool), the World window (WorldDlg.h) until closed. The bar
+// Spawn Tool (SpawnToolDlg.h) while its tool is (CSpawnTool), the Pathing Tool (PathingDlg.h) while its tool is
+// (CPathingTool), the World window (WorldDlg.h) until closed. The bar
 // layout and the window placement are kept in WowEdit.ini. The data tables' list windows (Spells > Spells...) are DbTables.h's.
 //
 // WoWEdit's toolbars are plain MFC toolbars (CToolBar, with grippers): their grip is a raised bar under the classic
@@ -16,6 +17,7 @@
 #include "StdAfx.h"
 #include "ChunkToolDlg.h"
 #include "ControlBars.h"
+#include "PathingDlg.h"
 #include "TerrainDlg.h"
 #include "ProjectSettingsDlg.h"
 #include "SpawnToolDlg.h"
@@ -54,6 +56,7 @@ class CMainFrame : public CFrameWnd {
     void SavePlacement();
     void UpdateSpawnTool(bool up);
     void UpdateChunkTool(int32_t tool);
+    void UpdatePathingTool(bool up);
     void ShowTimeOfDayMenu(const CPoint& screen);
 
     CImageList m_icons;
@@ -65,6 +68,7 @@ class CMainFrame : public CFrameWnd {
     CChunkToolDlg m_chunkDlg;
     CWorldDlg m_worldDlg;
     CSpawnToolDlg m_spawnDlg;
+    CPathingDlg m_pathingDlg;
     CProjectSettingsDlg m_projectSettingsDlg;
     CDistanceBar m_distanceBar;
 

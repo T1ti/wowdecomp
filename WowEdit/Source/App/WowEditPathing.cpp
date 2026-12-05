@@ -28,8 +28,14 @@
 static bool s_pathing;
 // Destructible buildings (MDOS/MDSF): the state whose surfaces are drawn, -1 for all (the states overlap in space).
 static int32_t s_buildingState;
-// The path graph (MSCN): lines from each polygon's point to its connections' portal points.
-static bool s_graph;
+// The layers drawn (WOWEDITPATHINGLAYER); all are built, so switching one needs no reload. The path graph starts off.
+static bool s_layers[NUM_WOWEDITPATHINGLAYERS] = { true, true, true, false, true, true, true, true, true };
+static bool s_fill = true; // floors' and terrain cells' fills
+static bool s_outlines = true; // floors' and terrain cells' outlines
+static bool s_portalPlanes = false; // portals as translucent planes, besides their rectangle outlines
+// The layer the parts being built belong to.
+static int32_t s_buildLayer;
+static WowEditPathingInfo s_info;
 
 // ---- Tiles
 
@@ -124,6 +130,20 @@ static const CImVector LINK_OUTLINE = Rgba(0xFF, 0xFF, 0xFF, 0xF0);
 static const CImVector CONTACT_EDGE = Rgba(0xFF, 0xFF, 0x40, 0xE0);
 static const CImVector CONTACT_INSIDE = Rgba(0xFF, 0x90, 0x20, 0xE0);
 static const CImVector GRAPH_LINE = Rgba(0xE0, 0xE0, 0xFF, 0xA0);
+static const uint8_t PORTAL_PLANE_ALPHA = 0x50;
+
+// The layer a terrain cell type is drawn in.
+static int32_t TerrainLayer(uint8_t type) {
+    if (type & 0x08) {
+        return WOWEDITPATHINGLAYER_TERRAIN_LIQUID;
+    }
+
+    if (type & 0x10) {
+        return WOWEDITPATHINGLAYER_TERRAIN_OBJECT;
+    }
+
+    return (type & 0x04) ? WOWEDITPATHINGLAYER_TERRAIN_STEEP : WOWEDITPATHINGLAYER_TERRAIN_WALKABLE;
+}
 
 // Up to PART_VERTICES vertices and their triangles, then lines, in static buffers (rebuilt from the copies kept here
 // when the device loses them).
@@ -132,6 +152,7 @@ struct PathingPart {
     TSGrowableArray<uint16_t> indices; // triangleIndices triangle indices, then the line indices
     TSGrowableArray<uint16_t> lines; // while the part is built: the line indices, appended to indices at its end
     uint32_t triangleIndices = 0;
+    int32_t layer = 0; // WOWEDITPATHINGLAYER
     bool finished = false;
     uint32_t vertexHandle = GxuBufferCache::INVALID_HANDLE;
     uint32_t indexHandle = GxuBufferCache::INVALID_HANDLE;
@@ -163,6 +184,8 @@ struct PathingTile {
     uint32_t links = 0; // floor polygons linked to a neighboring tile
     uint32_t terrainLeaves = 0;
     uint32_t contacts = 0; // MPRL points
+    uint32_t typeLeaves[4] = {}; // terrain leaves by layer: walkable, steep, liquid, under an object
+    uint32_t header[3] = {}; // MSHD a, b, c
 
     ~PathingTile() {
         for (uint32_t i = 0; i < this->parts.m_count; i++) {
@@ -210,6 +233,7 @@ struct Pm4File {
     Pm4Chunk mprr;
     Pm4Chunk mdos;
     Pm4Chunk mdsf;
+    Pm4Chunk mshd;
 };
 
 static bool ParsePm4(const uint8_t* data, uint32_t size, Pm4File& file) {
@@ -228,6 +252,7 @@ static bool ParsePm4(const uint8_t* data, uint32_t size, Pm4File& file) {
         { Token("MPRR"), &file.mprr },
         { Token("MDOS"), &file.mdos },
         { Token("MDSF"), &file.mdsf },
+        { Token("MSHD"), &file.mshd },
     };
 
     uint32_t offset = 0;
@@ -278,15 +303,23 @@ static C3Vector ReadVertex(const Pm4Chunk& chunk, uint32_t index, const C3Vector
     return C3Vector(PM4_ORIGIN - v[0] - origin.x, PM4_ORIGIN - v[1] - origin.y, v[2]);
 }
 
-// A part with room for count more vertices.
+// A part of the layer being built (s_buildLayer) with room for count more vertices.
 static PathingPart* PartFor(PathingTile& tile, uint32_t count) {
-    PathingPart* part = tile.parts.m_count ? tile.parts.m_data[tile.parts.m_count - 1] : nullptr;
+    for (uint32_t i = tile.parts.m_count; i-- > 0;) {
+        PathingPart* part = tile.parts.m_data[i];
 
-    if (!part || part->finished || part->vertices.m_count + count > PART_VERTICES) {
-        part = new PathingPart();
-        *tile.parts.New() = part;
+        if (part->finished) {
+            break;
+        }
+
+        if (part->layer == s_buildLayer && part->vertices.m_count + count <= PART_VERTICES) {
+            return part;
+        }
     }
 
+    PathingPart* part = new PathingPart();
+    part->layer = s_buildLayer;
+    *tile.parts.New() = part;
     return part;
 }
 
@@ -344,19 +377,6 @@ static void AddPolygon(PathingTile& tile, const C3Vector* points, uint32_t count
     }
 }
 
-// A polygon's edges alone.
-static void AddOutline(PathingTile& tile, const C3Vector* points, uint32_t count, CImVector color) {
-    PathingPart* part = PartFor(tile, count);
-    uint16_t first = 0;
-
-    for (uint32_t i = 0; i < count; i++) {
-        const uint16_t index = AddVertex(*part, points[i], color);
-        first = i ? first : index;
-        *part->lines.New() = index;
-        *part->lines.New() = i + 1 < count ? static_cast<uint16_t>(index + 1) : first;
-    }
-}
-
 static void AddLine(PathingTile& tile, const C3Vector& a, const C3Vector& b, CImVector color) {
     PathingPart* part = PartFor(tile, 2);
     *part->lines.New() = AddVertex(*part, a, color);
@@ -398,6 +418,7 @@ static void ReadTerrain(PathingTile& tile, const Pm4File& file) {
             continue;
         }
 
+        tile.typeLeaves[TerrainLayer(type) - WOWEDITPATHINGLAYER_TERRAIN_WALKABLE]++;
         TerrainLeaf* leaf = leaves.New();
         leaf->x = x0;
         leaf->y = y0;
@@ -438,6 +459,7 @@ static void AddContacts(PathingTile& tile, const Pm4File& file) {
     const uint32_t contacts = file.mprl.size / MPRL_SIZE;
     const uint32_t surfaces = file.msur.size / MSUR_SIZE;
     const uint32_t centers = file.mscn.size / 12;
+    s_buildLayer = WOWEDITPATHINGLAYER_CONTACTS;
 
     for (uint32_t i = 0; i < contacts; i++) {
         const uint8_t* contact = file.mprl.data + i * MPRL_SIZE;
@@ -545,13 +567,17 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
             continue;
         }
 
+        s_buildLayer = (surface[0] & 0x10) ? WOWEDITPATHINGLAYER_FLOORS_WMO : WOWEDITPATHINGLAYER_FLOORS_M2;
         AddPolygon(tile, points, count, FloorColor(surface[0], FILL_ALPHA), linked.m_data[i] ? LINK_OUTLINE : FloorColor(surface[0], OUTLINE_ALPHA));
         tile.floors++;
         tile.links += linked.m_data[i];
     }
 
-    // The portals: the links' MSPI windows (outlines only). Both directions of a step have a portal at the same place,
-    // the step up (0x08) and the step down (0x02): the steps up are drawn last, over the others.
+    // The portals: the links' MSPI windows, a rectangle outline and a translucent plane (drawn with s_portalPlanes).
+    // Both directions of a step have a portal at the same place, the step up (0x08) and the step down (0x02): the steps
+    // up are drawn last, over the others.
+    s_buildLayer = WOWEDITPATHINGLAYER_PORTALS;
+
     for (uint32_t pass = 0; pass < 2; pass++)
     for (uint32_t i = 0; i < links; i++) {
         const uint8_t* link = file.mslk.data + i * MSLK_SIZE;
@@ -581,15 +607,17 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
             continue;
         }
 
-        AddOutline(tile, points, count, PortalColor(link[0x00]));
+        const CImVector color = PortalColor(link[0x00]);
+        AddPolygon(tile, points, count, WithAlpha(color, PORTAL_PLANE_ALPHA), color);
         tile.portals++;
     }
 
     // The path graph: MSCN holds each polygon's point (its area centroid, mostly), then each connection's portal point
     // (MSLK 0x04 is the connection, MSCN[surfaces + connection]).
     const uint32_t graphPoints = file.mscn.size / 12;
+    s_buildLayer = WOWEDITPATHINGLAYER_GRAPH;
 
-    for (uint32_t i = 0; s_graph && i < links; i++) {
+    for (uint32_t i = 0; i < links; i++) {
         const uint32_t from = owner.m_data[i];
         const uint32_t connection = surfaces + ReadU32(file.mslk.data + i * MSLK_SIZE + 0x04);
 
@@ -600,6 +628,10 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
 
     AddContacts(tile, file);
     FinishParts(tile);
+
+    for (uint32_t i = 0; i < 3 && i < file.mshd.size / 4; i++) {
+        tile.header[i] = ReadU32(file.mshd.data + i * 4);
+    }
 
     ReadTerrain(tile, file);
     tile.terrainLeaves = tile.leaves.m_count;
@@ -655,7 +687,8 @@ static void AddLeaf(PathingTile& tile, const CMapChunk* chunk, const TerrainLeaf
     const CImVector fill = WithAlpha(color, TERRAIN_FILL_ALPHA);
     const CImVector outline = WithAlpha(color, TERRAIN_OUTLINE_ALPHA);
 
-    PathingPart* part = PartFor(tile,static_cast<uint32_t>(side * side + 4 * squares));
+    s_buildLayer = TerrainLayer(leaf.type);
+    PathingPart* part = PartFor(tile, static_cast<uint32_t>(side * side + 4 * squares));
     const uint16_t first = static_cast<uint16_t>(part->vertices.m_count);
 
     for (int32_t j = 0; j < side; j++) {
@@ -817,7 +850,16 @@ static void UploadPart(PathingPart& part) {
 }
 
 static void DrawPart(PathingPart& part) {
-    if (!part.finished || !part.vertices.m_count || !part.indices.m_count) {
+    if (!part.finished || !part.vertices.m_count || !part.indices.m_count || !s_layers[part.layer]) {
+        return;
+    }
+
+    // Portals: always their rectangles, their planes on request; the other layers' fills and outlines on their switches.
+    const bool portals = part.layer == WOWEDITPATHINGLAYER_PORTALS;
+    const bool triangles = portals ? s_portalPlanes : s_fill;
+    const bool lines = portals || s_outlines;
+
+    if (!triangles && !lines) {
         return;
     }
 
@@ -836,14 +878,14 @@ static void DrawPart(PathingPart& part) {
     batch.m_minIndex = 0;
     batch.m_maxIndex = part.vertices.m_count - 1;
 
-    if (part.triangleIndices) {
+    if (triangles && part.triangleIndices) {
         batch.m_primType = GxPrim_Triangles;
         batch.m_start = 0;
         batch.m_count = part.triangleIndices;
         g_theGxDevicePtr->Draw(&batch, 1);
     }
 
-    if (part.indices.m_count > part.triangleIndices) {
+    if (lines && part.indices.m_count > part.triangleIndices) {
         batch.m_primType = GxPrim_Lines;
         batch.m_start = part.triangleIndices;
         batch.m_count = part.indices.m_count - part.triangleIndices;
@@ -870,11 +912,59 @@ bool WowEditGetPathing() {
     return s_pathing;
 }
 
+void WowEditSetPathingLayer(int32_t layer, bool on) {
+    if (layer >= 0 && layer < NUM_WOWEDITPATHINGLAYERS) {
+        s_layers[layer] = on;
+    }
+}
+
+bool WowEditGetPathingLayer(int32_t layer) {
+    return layer >= 0 && layer < NUM_WOWEDITPATHINGLAYERS && s_layers[layer];
+}
+
+void WowEditSetPathingFill(bool on) {
+    s_fill = on;
+}
+
+bool WowEditGetPathingFill() {
+    return s_fill;
+}
+
+void WowEditSetPathingOutlines(bool on) {
+    s_outlines = on;
+}
+
+bool WowEditGetPathingOutlines() {
+    return s_outlines;
+}
+
+void WowEditSetPathingPortalPlanes(bool on) {
+    s_portalPlanes = on;
+}
+
+bool WowEditGetPathingPortalPlanes() {
+    return s_portalPlanes;
+}
+
+void WowEditSetPathingBuildingState(int32_t state) {
+    if (state != s_buildingState) {
+        s_buildingState = state;
+        ReleaseTiles(); // the hidden surfaces are left out when a tile is built
+    }
+}
+
+int32_t WowEditGetPathingBuildingState() {
+    return s_buildingState;
+}
+
+const WowEditPathingInfo& WowEditGetPathingInfo() {
+    return s_info;
+}
+
 // pathingState [n]: the destructible building state drawn (0 intact, 1..3 the MDBH alternatives, -1 all).
 static int32_t CommandPathingState(const char* command, const char* arguments) {
     if (arguments && *arguments) {
-        s_buildingState = atoi(arguments);
-        ReleaseTiles();
+        WowEditSetPathingBuildingState(atoi(arguments));
     }
 
     ConsolePrintf("pathingState %d (0 intact, 1-3 the alternative models, -1 all states)", s_buildingState);
@@ -883,9 +973,9 @@ static int32_t CommandPathingState(const char* command, const char* arguments) {
 
 // pathingGraph [0|1]: the MSCN path graph on or off; without a value it flips.
 static int32_t CommandPathingGraph(const char* command, const char* arguments) {
-    s_graph = arguments && *arguments ? atoi(arguments) != 0 : !s_graph;
-    ReleaseTiles();
-    ConsolePrintf("pathingGraph %d", s_graph ? 1 : 0);
+    bool& graph = s_layers[WOWEDITPATHINGLAYER_GRAPH];
+    graph = arguments && *arguments ? atoi(arguments) != 0 : !graph;
+    ConsolePrintf("pathingGraph %d", graph ? 1 : 0);
     return 1;
 }
 
@@ -995,12 +1085,36 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
 
     device->RsPop();
 
+    // What the Pathing tool window shows (WowEditGetPathingInfo).
+    WowEditPathingInfo& info = s_info;
+    info = WowEditPathingInfo();
+    info.tileX = cameraX;
+    info.tileY = cameraY;
+    info.tilesInView = tiles;
+    info.floorsInView = floors;
+    info.portalsInView = portals;
+    info.terrainCellsInView = leaves;
+
     // GxuDebugDrawText's text holds 128 characters: a line each.
     char status[2][128];
     status[1][0] = '\0';
 
     if (cameraX >= 0 && cameraX < MAP_AREAS_PER_AXIS && cameraY >= 0 && cameraY < MAP_AREAS_PER_AXIS) {
         const PathingTile* here = s_tiles[cameraX + cameraY * MAP_AREAS_PER_AXIS];
+        info.read = here && here->read;
+        info.found = here && here->found;
+        TilePath(static_cast<uint32_t>(cameraX), static_cast<uint32_t>(cameraY), info.path);
+
+        if (here && here->found) {
+            info.floors = here->floors;
+            info.neighborLinks = here->links;
+            info.portals = here->portals;
+            info.terrainCells = here->terrainLeaves;
+            info.chunksWaiting = here->chunksPending;
+            info.contacts = here->contacts;
+            memcpy(info.terrainCellsByKind, here->typeLeaves, sizeof(info.terrainCellsByKind));
+            memcpy(info.header, here->header, sizeof(info.header));
+        }
 
         if (here && here->read && !here->found) {
             char path[260];

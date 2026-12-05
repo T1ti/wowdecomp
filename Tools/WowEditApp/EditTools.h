@@ -16,6 +16,7 @@
 //   CHolesTool      Holes and Impassable Terrain (WowEdit/Source/App/WowEditChunkEdits.h), with their window
 //   CImpassableTool (ChunkToolDlg.h); Impassable Terrain brings out the grid and the impassable chunks overlay.
 //   CSpawnTool      the Spawn Tool: the server's spawns, with the Spawn Tool window (SpawnToolDlg.h).
+//   CPathingTool    the Pathing Tool: the server's pathing data (PM4), with its window (PathingDlg.h).
 //
 // The tools (CEditTool) are the modes of the toolbars: one up at a time, which the document sees to. Each one up owns
 // the left click in the world (a stroke, a paint, a spawn picked): making them exclusive keeps a click to one meaning,
@@ -188,6 +189,30 @@ class CFlightBoundsTool : public CEditTool {
     afx_msg void OnToolFlightBounds();
     afx_msg void OnUpdateToolFlightBounds(CCmdUI* cmdUI);
     DECLARE_MESSAGE_MAP()
+};
+
+// The Pathing Tool (World > Pathing Tool, the main toolbar's map button, right of the flight paths): up while its
+// window is out (PathingDlg.h). It turns the Pathing view on while it is up and leaves it as it found it when put down.
+// Not exclusive: it takes no clicks, so it stays up with the other tools. PM4 generation will be its own work.
+class CPathingTool : public CEditTool {
+    public:
+    using CEditTool::CEditTool;
+
+    bool IsUp() override;
+    void SetUp(bool up) override;
+    bool IsExclusive() override {
+        return false;
+    }
+
+    protected:
+    bool CanUse() override;
+    afx_msg void OnToolPathing();
+    afx_msg void OnUpdateToolPathing(CCmdUI* cmdUI);
+    DECLARE_MESSAGE_MAP()
+
+    private:
+    bool m_up = false;
+    bool m_viewWasOn = false;
 };
 
 // TEST: Spawning > Creature and Doodad Placement Preview (WowEditPlacement.h): asks for the asset, then the
