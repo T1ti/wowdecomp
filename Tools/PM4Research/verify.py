@@ -41,10 +41,17 @@ for x, y, f in tiles():
               int(m['n'].sum()) == len(p.msvi) and bool(np.all(m['first'][1:] == m['first'][:-1] + m['n'][:-1])), 1)
         count('MSUR 0x18/0x02: MSLK windows contiguous, sum = len(MSLK)',
               int(m['nlinks'].sum()) == len(p.mslk) and bool(np.all(m['firstLink'][1:] == m['firstLink'][:-1] + m['nlinks'][:-1])), 1)
+        _, first_use = np.unique(p.msvi, return_index=True)
+        count('MSVT: every vertex used, in order of first use in MSVI',
+              len(first_use) == len(p.msvt) and bool(np.all(np.diff(first_use) > 0)), 1)
+        count('MSVT: no two vertices at the same position (not on 22_18, 42_49)', len(np.unique(p.msvt, axis=0)) == len(p.msvt), 1)
         nconn = int(p.mslk['conn'].max()) + 1 if len(p.mslk) else 0
         count('MSCN count = len(MSUR) + MSLK connection ids', len(p.mscn) == len(m) + nconn, 1)
         count('MSLK 0x12 = 0x8000, 0x02 = 0', bool(np.all(p.mslk['x8000'] == 0x8000) and np.all(p.mslk['pad'] == 0)), 1)
         count('MSLK 0x0C high word 0xFFFF', bool(np.all((p.mslk['tile'] >> 16) == 0xFFFF)), 1)
+        dry = (m['cls'] & 0x04) == 0
+        count('MSUR without bit 0x04: normal z >= cos 53 deg (0.601815), the terrain limit too',
+              int(np.sum(m['nrm'][dry][:, 2] >= WALKABLE_NZ - 1e-6)), int(dry.sum()))
 
     if len(p.mprl):
         r = p.mprl
@@ -86,6 +93,20 @@ for x, y, f in tiles():
         count('MPRR leaf (0x00, 0x02) covers every MPRL record once', int(np.sum(mprl_cover == 1)), len(p.mprl))
         nonliq = leaf & (((raw[:, 0] >> 24) & 0x08) == 0)
         count('MPRR non-liquid leaf 0x04 = 0xFFFF', int(np.sum((raw[nonliq, 1] & 0xFFFF) == 0xFFFF)), int(nonliq.sum()))
+        if len(p.mprl):
+            owner = np.full(len(p.mprl), -1)
+            for k in np.where(leaf)[0]:
+                owner[int(raw[k][0] & 0xFFFF):int(raw[k][0] & 0xFFFF) + int((raw[k][0] >> 16) & 0xFF)] = k
+            pairs = collections.Counter(zip(p.mprl['surface'].tolist(), owner.tolist()))
+            count('MPRL: at most one contact per (MSUR polygon, MPRR leaf)', sum(v == 1 for v in pairs.values()), len(pairs))
+            q = p.mprl['p'].astype(np.float64)
+            fx = ((q[:, 0] - x * TILE) / (TILE / 512)) % 1
+            fy = ((q[:, 2] - y * TILE) / (TILE / 512)) % 1
+            centre = (np.abs(fx - 0.5) < 0.01) & (np.abs(fy - 0.5) < 0.01)
+            wet = ((raw[owner, 0] >> 24) & 0x08) > 0
+            ins = p.mprl['edge'] < 0
+            count('MPRL interior points: at a 512-cell centre, or in a liquid leaf (on the water surface)',
+                  int(np.sum(ins & (centre | wet))), int(ins.sum()))
 
 # ---- geometry and ADT comparisons on a sample
 for (x, y) in ADT_TILES:
@@ -105,8 +126,23 @@ for (x, y) in ADT_TILES:
             if abs(A) < 1e-6:
                 continue
             c = np.array([((X + X1) * cr).sum() / (6 * A), ((Y + Y1) * cr).sum() / (6 * A)])
-            ok += np.linalg.norm(c - p.mscn[i, :2]) < 0.05
-        count('MSCN[i] = area centroid of MSUR i (< 0.05 yd; ~68% expected, the rest shifted, see PM4.md)', ok, len(p.msur))
+            if len(P) == 3:
+                c3 = P.sum(0)[:2] * 0.33333     # the triangle routine: vertex sum times 0.33333, not / 3
+                ok += min(np.linalg.norm(c - p.mscn[i, :2]), np.linalg.norm(c3 - p.mscn[i, :2])) < 0.006
+            else:
+                ok += np.linalg.norm(c - p.mscn[i, :2]) < 0.05
+        count('MSCN[i] = centroid of MSUR i: triangles (a+b+c)*0.33333 or exact, others area centroid (~93% expected)', ok, len(p.msur))
+        newell_ok = d_ok = 0
+        for i in range(len(p.msur)):
+            P = cen[i].astype(np.float64)
+            Q = np.roll(P, -1, 0)
+            w = np.array([((P[:, 1] - Q[:, 1]) * (P[:, 2] + Q[:, 2])).sum(), ((P[:, 2] - Q[:, 2]) * (P[:, 0] + Q[:, 0])).sum(),
+                          ((P[:, 0] - Q[:, 0]) * (P[:, 1] + Q[:, 1])).sum()])
+            n = p.msur['nrm'][i].astype(np.float64)
+            newell_ok += w @ n > np.cos(np.radians(0.5)) * np.linalg.norm(w)
+            d_ok += abs(n @ P[0] + float(p.msur['d'][i])) < 0.01
+        count('MSUR plane normal = Newell normal of the polygon (< 0.5 deg)', newell_ok, len(p.msur))
+        count('MSUR plane d puts polygon vertex 0 on the plane (< 0.01 yd)', d_ok, len(p.msur))
         shared = total = portal_ok = portals = 0
         for j in range(len(p.mslk)):
             r = p.mslk[j]
@@ -137,6 +173,41 @@ for (x, y) in ADT_TILES:
             n_e += 1
             on += np.linalg.norm(P[:2] - A_[:2] - t * AB) < 0.05
         count('MPRL edge points lie on MSUR edge 0x14 (< 0.05 yd)', on, n_e)
+        # Contact rule: the leaf cell nearest the polygon's MSCN point (its stored centroid); inside the polygon the
+        # cell centre itself, else the perpendicular foot on the line of the edge the centre is furthest outside of
+        # (not clamped to the segment), with that edge's index.
+        raw, leaf = p.mprr_nodes()
+        owner = np.full(len(p.mprl), -1)
+        for k in np.where(leaf)[0]:
+            owner[int(raw[k][0] & 0xFFFF):int(raw[k][0] & 0xFFFF) + int((raw[k][0] >> 16) & 0xFF)] = k
+        hit = n_c = 0
+        for j, r in enumerate(p.mprl):
+            if owner[j] < 0 or ((raw[owner[j], 0] >> 24) & 0x08):
+                continue                                   # liquid leaves: water-surface contacts
+            s_ = int(r['surface'])
+            S = p.polygon(s_)
+            u = (S[:, 1] - x * TILE) / (TILE / 512)   # cell column (stored y = ORIGIN - world y)
+            v = (S[:, 0] - y * TILE) / (TILE / 512)   # cell row (stored x = ORIGIN - world x)
+            area = (u * np.roll(v, -1) - np.roll(u, -1) * v).sum()
+            if abs(area) < 1e-9:
+                continue
+            gu = (p.mscn[s_, 1] - x * TILE) / (TILE / 512)
+            gv = (p.mscn[s_, 0] - y * TILE) / (TILE / 512)
+            x0, y0, x1, y1 = leaf_rect(raw[owner[j]])
+            U = np.clip(np.floor(gu), x0, x1) + 0.5
+            V = np.clip(np.floor(gv), y0, y1) + 0.5
+            du, dv = np.roll(u, -1) - u, np.roll(v, -1) - v
+            out = -(du * (V - v) - dv * (U - u)) * np.sign(area) / np.maximum(np.hypot(du, dv), 1e-12)   # > 0 outside
+            k = int(np.argmax(out))
+            if out[k] <= 0:
+                qu, qv, ek = U, V, -1
+            else:
+                t = ((U - u[k]) * du[k] + (V - v[k]) * dv[k]) / max(du[k] ** 2 + dv[k] ** 2, 1e-12)
+                qu, qv, ek = u[k] + t * du[k], v[k] + t * dv[k], k
+            q = r['p'].astype(np.float64)
+            n_c += 1
+            hit += (np.hypot((q[0] - x * TILE) / (TILE / 512) - qu, (q[2] - y * TILE) / (TILE / 512) - qv) < 0.02) and int(r['edge']) == ek
+        count('MPRL dry contacts = MSCN-nearest leaf cell, inside or foot on its most-outside edge line (~97% expected)', hit, n_c)
     g = adt_grid(x, y)
     if g and p.mprr_bytes:
         H, inner, holes, flags = g
@@ -145,7 +216,9 @@ for (x, y) in ADT_TILES:
         m = (T == 3) | (T == 5)
         pred = np.where(mn >= 0.6, 3, 5)
         count('terrain: walkable (0x03) cells have no interior ADT triangle under normal z 0.6', int(np.sum(m & (T == 3) & (pred == 3))), int(np.sum(m & (T == 3))))
-        count('terrain: cell type 0x03/0x05 = ADT slope rule (99.4% expected)', int(np.sum((pred == T)[m])), int(m.sum()))
+        count('terrain: cell type 0x03/0x05 = per-cell slope rule (99.4% expected)', int(np.sum((pred == T)[m])), int(m.sum()))
+        pred = np.where(quad_min_normal_z(H, inner) >= WALKABLE_NZ, 3, 5)
+        count('terrain: cell type 0x03/0x05 = per-quadrant slope rule, 53 deg (99.98% expected)', int(np.sum((pred == T)[m])), int(m.sum()))
         R = adt_liquid(x, y)
         M = np.kron(R['mask'], np.ones((4, 4), bool))
         W = np.kron(R['hmax'], np.ones((4, 4)))
@@ -168,6 +241,89 @@ for (x, y) in ADT_TILES:
                     zs |= set(np.float32(m_['pos'][1]).view(np.uint32).item() for m_ in oo['modf'])
         keys = set(p.msur['objZ'].tolist()) - {0}
         count('MSUR 0x1C = a MODF height (float bits) of the tile or a neighbour', len(keys & zs), len(keys))
+
+# ---- MSUR bit 0x04 against the map's MODF placements (every tile with an _obj0)
+placed = set()
+for x, y, f in tiles():
+    o = objects(x, y)
+    if o:
+        placed |= set(np.float32(m_['pos'][1]).view(np.uint32).item() for m_ in o['modf'])
+for x, y, f in tiles():
+    p = Pm4(f)
+    if not len(p.msur) or not os.path.exists(adt_path(x, y, '_obj0')):
+        continue
+    for key in set(p.msur['objZ'].tolist()) - {0}:
+        bits = p.msur['cls'][p.msur['objZ'] == key] & 0x04
+        count('MSUR bit 0x04 (under WMO liquid, 0x1C = liquid height): exactly the keys that match no MODF',
+              bool(np.all(bits)) if key not in placed else not np.any(bits), 1)
+
+# ---- WMO floor removal (needs WOW_CLIENT_ROOT): the barracks battlements. The three barracks share their geometry (same
+# local coordinates, different triangle orders). Their battlement tops are 2-triangle squares at local z 24.83-24.86: the
+# outer rows (|local y| 25.6-27.6, every side a 1.6-2.3 yd drop) have no floor, the inner rows (|local y| 14.4-16.6, one
+# side 1.35 yd above the walkway down a sloped face) are kept. docs/PM4.md, "Removed floor".
+if os.environ.get('WOW_CLIENT_ROOT'):
+    import wmo_floors as wf
+    for tile, uid in [('48_18', 2727133), ('48_37', 1138381), ('50_29', 2420864)]:
+        m = wf.placement(tile, uid)
+        ids, V = wf.collision_triangles(m)
+        N = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0])
+        nz = N[:, 2] / np.maximum(np.linalg.norm(N, axis=1), 1e-12)
+        a = np.radians(m['rot'][1] + 180.0)
+        W = V.mean(1) - placement_world(np.array(m['pos']))
+        lx, ly, lz = np.cos(a) * W[:, 0] + np.sin(a) * W[:, 1], -np.sin(a) * W[:, 0] + np.cos(a) * W[:, 1], W[:, 2]
+        tops = (nz > 0.999) & (lz > 24.8) & (lz < 24.9) & (lx < -20)
+        allv = V.reshape(-1, 3)
+        kept = wf.covered(V.mean(1), wf.tile_polygons(tile, allv.mean(0), np.ptp(allv[:, :2], 0).max() + 20))
+        outer, inner = tops & (np.abs(ly) > 25), tops & (np.abs(ly) > 14) & (np.abs(ly) < 17)
+        count('barracks battlement tops, outer rows: no floor (WMO triangles)', int(np.sum(outer & ~kept)), int(outer.sum()))
+        count('barracks battlement tops, inner rows: kept (WMO triangles)', int(np.sum(inner & kept)), int(inner.sum()))
+        if tile != '48_18':   # step-connected groups (walk_groups.py): outer tops unreachable, inner tops reachable
+            import walk_groups as wg
+            R = wg.analyse(tile, uid, np.random.default_rng(0))
+            reach = np.zeros(len(V), bool)
+            for i, js in enumerate(R['PC']):
+                reach[js] = R['reach'][i]
+            count('barracks battlement tops, outer rows: not reachable at a 1.6 yd step', int(np.sum(outer & ~reach)), int(outer.sum()))
+            count('barracks battlement tops, inner rows: reachable at a 1.6 yd step', int(np.sum(inner & reach)), int(inner.sum()))
+    # lone-polygon rule on the original tile 32_23 (all placements original): a step group (1.6 yd step, 0.5 yd gap)
+    # that the merge makes into one polygon is dropped; groups of several polygons are kept. Groups mostly removed by
+    # the 2-yd / solid rules are left out (docs/PM4.md, "Removed floor", rule 3).
+    import walk_groups as wg
+    lone_drop = lone = multi_keep = multi = 0
+    for m in objects(32, 23)['modf']:
+        R = wg.analyse('32_23', m['uid'], np.random.default_rng(0))
+        if not len(R['PC']):
+            continue
+        V = R['V']
+        N = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0])
+        nz = N[:, 2] / np.maximum(np.linalg.norm(N, axis=1), 1e-12)
+        P, pid, edge = wg.piece_points(V, R['PC'], np.random.default_rng(2), density=3.0)
+        P, pid = P[~edge], pid[~edge]
+        Tu, Iu = wf.raycast(P + [0, 0, 0.02], [0, 0, 1.0], V)
+        ex = (Iu >= 0) & (nz[np.maximum(Iu, 0)] >= wf.WALKABLE) & (Tu < 2.0)
+        back = np.zeros(len(P), int)
+        for ang in np.arange(8) * np.pi / 4:
+            d = np.array([np.cos(ang), np.sin(ang), 0.0])
+            T_, I_ = wf.raycast(P + [0, 0, 0.5], d, V)
+            back += (I_ >= 0) & ((N[np.maximum(I_, 0)] @ d) > 0)
+        ex |= back >= 6
+        for g in set(R['comp'].tolist()):
+            sel = np.where(R['comp'] == g)[0]
+            a = R['area'][sel].sum()
+            pts = np.isin(pid, sel)
+            if a < 0.5 or (pts.any() and ex[pts].mean() >= 0.5):
+                continue
+            kf = (R['kf'][sel] * R['area'][sel]).sum() / a
+            if 0.02 <= kf <= 0.5:
+                continue
+            if R['npoly'][sel].sum() == 1:
+                lone += 1
+                lone_drop += kf < 0.02
+            else:
+                multi += 1
+                multi_keep += kf > 0.5
+    count('32_23 WMOs: step groups of one polygon dropped (~90% expected)', lone_drop, lone)
+    count('32_23 WMOs: step groups of several polygons kept (~95% expected)', multi_keep, multi)
 
 width = max(len(k) for k in results)
 for k, (a, b) in results.items():

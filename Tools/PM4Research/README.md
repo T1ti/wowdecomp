@@ -1,20 +1,28 @@
 # PM4 research toolkit
 
-Python readers and checks behind `docs/PM4.md` (the PM4 format reference). Needs Python 3 and numpy.
+Python readers and checks behind `docs/PM4.md` (the PM4 format reference). Needs Python 3 and numpy; run every
+script with `python -I`.
 
 | File | What it is |
 |---|---|
 | `pm4lib.py` | PM4 reader (records as numpy structured arrays, the MPRR quadtree, coordinate transforms) and ADT readers (MCNK heights and holes, the exact ADT triangle surface, per-cell slope, MH2O liquid, `_obj0` placements) |
 | `models.py` | WMO group and M2 collision meshes from an extracted client, placed as MODF/MDDF place them |
-| `verify.py` | Re-checks the "verified" claims of `docs/PM4.md`, one line per claim with passed/total |
+| `verify.py` | Re-checks the "verified" claims of `docs/PM4.md`, one line per claim with passed/total. With `WOW_CLIENT_ROOT` set it also checks the barracks battlements and the lone-polygon rule on the original tile 32_23 |
+| `wmo_floors.py` | First WMO floor study: the plane rule (Newell normal, d through vertex 0), a greedy convex merge in WMO triangle order scored against the PM4 polygons, floor edges clipped by walls, and the removed floor against removal rules 1–2 (walkable face < 2 yd above; inside a solid). Its `raycast(O, d, V)` bins the triangles per direction: use it for any ray test (seconds per building) |
+| `wmo_floor_merge.py` | The current merge model: directed convex merge, straight-edge simplification and tile clipping, scored on the terrain-checked tiles 46_52 and 60_1 by complete 3D corner loops |
+| `wmo_floor_clearance.py` | The 2-yd cuts under sloping walkable faces on 46_52 and 60_1, and which side keeps the lower floor |
+| `walk_groups.py` | Removal rule 3: step groups of a placed WMO's walkable pieces (0.5 yd gap, 1.6 yd step, level wall test 0.6 yd above the higher point, the terrain as one more node), their simulated polygon count, reachability from the ground, against kept/dropped; lists the pieces the lone-polygon rule gets wrong. `python -I walk_groups.py [tile:uid ...] [--step --gap --drop --lift]`. Objects straddling a tile border get the PM4 polygons of every tile they touch. About 20 s per barracks |
+| `wmo_liquid.py` | Floors under WMO liquid (MSUR bit 0x04): traces Stormwind's and the Undead Ziggurat's polygons to their WMO triangles and prints how deep each kind lies |
 | `odd_cases.py` | Writes `docs/PM4-odd-cases.md`: the unexplained cases with world positions and `camGoto` lines |
+
+The geometry scripts need `WOW_CLIENT_ROOT`.
 
 ## Set-up
 
 ```powershell
 $env:PM4_DATA = "<folder with <map>_<x>_<y>.pm4 and the split ADTs>"
 $env:PM4_MAP = "development"                      # default
-$env:WOW_CLIENT_ROOT = "<extracted client root>"  # only for models.py
+$env:WOW_CLIENT_ROOT = "<extracted client root>"  # for models.py and the geometry scripts
 python -I Tools\PM4Research\verify.py --quick
 ```
 
@@ -23,10 +31,15 @@ the comparisons run on 14 tiles (a few minutes).
 
 ## Conventions worth knowing before writing a new experiment
 
+- Only the Cataclysm split ADTs next to the PM4s are a reliable comparison source; the WotLK models are right for most
+  objects but some changed (boats, dock pieces). Compare objects the `_obj0` places and that still match their model
+  (check that PM4 corners lie on the placed collision faces; corner-on-vertex undercounts cut floors).
+- 29_18, 29_19 and 32_23 have their original object placements: check rules there first. 29_18 and 29_19 have no
+  terrain ADT. 46_52 and 60_1 are terrain- and placement-checked (the merge study).
 - PM4 file `X_Y` = ADT `X_Y`. MPRR cell `(cx, cy)`: `cx` along the file's x (world −Y), `cy` along world −X.
   ADT outer-grid column = `cx / 4`, row = `cy / 4`.
 - Use `adt_height` (the ADT's 4-triangles-per-cell surface), not a bilinear surface. MPRL points sit exactly on it.
 - The Cataclysm ADTs are newer than the PM4s. Pick tiles where MPRL matches the ground (median |dz| < 0.1),
-  e.g. 22_18, 23_18, 31_22, 47_38, 34_24, before blaming a rule.
-- Tiles with both a root ADT and `_obj0` (needed for object comparisons) include 19_39, 31_23, 32_23, 20_38, 48_39.
+  e.g. 22_18, 23_18, 31_22, 47_38, 34_24, before blaming a rule. 48_18's terrain does not match its objects.
+- MSUR 0x1C is the WMO's MODF height as a float; select an object's polygons by that key and its bounding box.
 - 00_00 is the only tile with destructible-building data.

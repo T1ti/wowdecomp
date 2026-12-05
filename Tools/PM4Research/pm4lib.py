@@ -246,6 +246,35 @@ def cell_min_normal_z(H, inner):
     return out
 
 
+WALKABLE_NZ = 0.6018150  # cos(53 degrees): the terrain's walkable limit (best separation of the 0x03/0x05 quadrants)
+
+
+def quad_min_normal_z(H, inner):
+    """Per MPRR cell (512x512): the smaller normal z of the two ADT triangles of the cell's 2x2-cell square. Each ADT
+    cell (4x4 MPRR cells) has four such squares, one per corner, and each holds the two triangles meeting at that
+    corner. The bake decides walkable/steep per square: steep when either triangle is under WALKABLE_NZ."""
+    t, r, b, l = triangle_normals(H, inner)
+    q = np.zeros((256, 256))
+    q[0::2, 0::2] = np.minimum(t, l)
+    q[0::2, 1::2] = np.minimum(t, r)
+    q[1::2, 0::2] = np.minimum(b, l)
+    q[1::2, 1::2] = np.minimum(b, r)
+    return np.kron(q, np.ones((2, 2)))
+
+
+def adt_normal_z(H, inner, gx, gy):
+    """Normal z of the ADT triangle under fractional outer-grid coordinates (gx column, gy row), arrays."""
+    N = triangle_normals(H, inner)
+    gx = np.asarray(gx, np.float64)
+    gy = np.asarray(gy, np.float64)
+    c = np.clip(np.floor(gx).astype(int), 0, 127)
+    r = np.clip(np.floor(gy).astype(int), 0, 127)
+    fx = gx - c
+    fy = gy - r
+    k = np.where((fy <= fx) & (fy <= 1 - fx), 0, np.where((fy >= fx) & (fy >= 1 - fx), 2, np.where(fx <= fy, 3, 1)))
+    return N[k, r, c]
+
+
 def adt_liquid(x, y):
     """MH2O per ADT cell (128x128): mask, liquid type, highest vertex height, MH2O 'deep' bit."""
     path = adt_path(x, y)

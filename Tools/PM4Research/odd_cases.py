@@ -70,6 +70,42 @@ def poly_centroid(P):
 
 sections = collections.OrderedDict()
 
+# What to look at in the editor for each category, printed under its heading.
+NOTES = {
+    'Terrain changed since the bake (MPRL median |dz| > 1 yd)':
+        'Ground contacts (ticks) floating above or sunk into the ground: the ADT was edited after the bake.',
+    'Type 0x19 cells (liquid under an object floor)':
+        'Liquid under object floors (0x08 + 0x10, as 0x11 is ground under an object). In the editor most of these are '
+        'boats, docks and buildings that are not in the ADT any more, or never were (on 34_24 and 34_25, Undead Ziggurats).',
+    'Type 0x29 cells (liquid, object in it)':
+        'M2 collision standing in the water (bit 0x20). Look for rocks or doodads in the water; empty water means the '
+        'object was removed since the bake.',
+    'Extra steep cells (type 0x05 on ground the quadrant rule calls walkable)':
+        'Red cells with no ADT triangle steeper than 53 degrees in their 2x2-cell square. Expected: none but the '
+        'threshold cases (normal z 0.600-0.602) and squares next to liquid or objects.',
+    'Liquid cells with no MH2O under them':
+        'Water in the pathing data with no MH2O: mostly water removed or cropped when the ADTs were rebuilt.',
+    'Liquid cells whose stored height is off the MH2O height':
+        'Sloped liquid (waterfalls): a pathing leaf holds one flat height; MH2O slopes.',
+    'MSUR bit 0x04: floors under WMO liquid':
+        "Violet floors on the Pathing Tool's Under WMO liquid layer: the bottom of a WMO's water or slime. 0x1C on "
+        "them is the liquid's surface height (MODF height + MLIQ height). Look for WMO liquid with no violet floor "
+        "under it, or violet with no liquid above.",
+    'MSCN polygon points off the area centroid':
+        'Path graph lines (pathingGraph 1) starting away from the middle of their floor polygon.',
+    'MSLK flag 0x04 (target edge not collinear)':
+        'Pale cyan portals, on objects that are still placed. What the two polygons share at that edge.',
+    'MSLK bit 0x10 (WMO-only, unexplained)':
+        'Portals on WMOs that are still placed (bit 0x10 has no colour of its own; the portal is red, blue or pale '
+        'cyan by its other bits). What sets these edges apart: doors, thresholds, group boundaries?',
+    'MPRL contacts far from the ground (> 2 yd along the ground normal)':
+        'Ground contacts well off a not-too-steep ground. On near-vertical cliffs a vertical gap is expected, so '
+        'the distance is measured along the ground normal; contacts on a liquid surface are left out.',
+    'Destructible buildings on 00_00 (states with surfaces)':
+        'With pathingState 0..3, the floors of each state (intact, damaged, destroyed, rebuilding) where the '
+        'building stands. The model itself may be missing in the editor: the placement comes from the newer _obj0.',
+}
+
 
 def add(section, line):
     sections.setdefault(section, []).append(line)
@@ -104,11 +140,12 @@ for (x, y) in good:
         continue
     H, inner, holes, flags = adt_grid(x, y)
     T, L = p.type_raster()
-    mn = cell_min_normal_z(H, inner)
-    extra = (T == 5) & (mn >= 0.6)
+    qn = quad_min_normal_z(H, inner)
+    near = ((T != 3) & (T != 5)).reshape(256, 2, 256, 2).any(axis=(1, 3))
+    extra = (T == 5) & (qn >= WALKABLE_NZ + 0.0005) & ~np.kron(near, np.ones((2, 2), bool))
     for size, w in clusters(extra, x, y, H, inner, 4):
-        if size >= 6:
-            add('Extra steep cells (type 0x05 on ground the slope rule calls walkable)',
+        if size >= 4:
+            add('Extra steep cells (type 0x05 on ground the quadrant rule calls walkable)',
                 'tile %d_%d: %d cells around %.1f %.1f %.1f; `%s`' % (x, y, size, w[0], w[1], w[2], goto(w)))
     R = adt_liquid(x, y)
     M = np.kron(R['mask'], np.ones((4, 4), bool))
@@ -120,21 +157,32 @@ for (x, y) in good:
     for size, w in clusters(bad, x, y, H, inner, 3):
         add('Liquid cells whose stored height is off the MH2O height',
             'tile %d_%d: %d cells around %.1f %.1f %.1f; `%s`' % (x, y, size, w[0], w[1], w[2], goto(w)))
-    for tv, name in ((0x19, 'Type 0x19 cells (liquid + object, unexplained)'), (0x29, 'Type 0x29 cells (liquid, object in it)')):
+    for tv, name in ((0x19, 'Type 0x19 cells (liquid under an object floor)'), (0x29, 'Type 0x29 cells (liquid, object in it)')):
         for size, w in clusters(T == tv, x, y, H, inner, 2):
             add(name, 'tile %d_%d: %d cells around %.1f %.1f %.1f; `%s`' % (x, y, size, w[0], w[1], w[2], goto(w)))
 
 # ---- objects and contacts
+placed = set()
+for x, y, f in tiles():
+    o = objects(x, y)
+    if o:
+        placed |= set(np.float32(m['pos'][1]).view(np.uint32).item() for m in o['modf'])
 miss_tiles = collections.Counter()
+mslk_tiles = collections.Counter()
 for x, y, f in tiles():
     p = Pm4(f)
     if not len(p.msur):
         continue
     me = 0xFFFF0000 | (y << 8) | x
-    for i in np.where(p.msur['cls'] >= 20)[0][:LIMIT]:
-        w = world(p.polygon(i)).mean(0)
-        add('MSUR classes 20/21 (steep bit 0x04 on a WMO surface)',
-            'tile %d_%d: MSUR %d class %d at %.1f %.1f %.1f; `%s`' % (x, y, i, p.msur['cls'][i], w[0], w[1], w[2], goto(w)))
+    for key in sorted(set(p.msur['objZ'][(p.msur['cls'] & 0x04) > 0].tolist())):
+        ii = np.where(p.msur['objZ'] == key)[0]
+        P = np.concatenate([world(p.polygon(i)) for i in ii])
+        lo, hi = P.min(0), P.max(0)
+        w = (lo + hi) / 2
+        add('MSUR bit 0x04: floors under WMO liquid',
+            'tile %d_%d: class %s, 0x1C = %.3f, %d surfaces, %.0f x %.0f yd, z %.1f to %.1f, centre %.1f %.1f; `%s`' % (
+                x, y, '/'.join(str(c) for c in sorted(set(p.msur['cls'][ii].tolist()))), np.uint32(key).view(np.float32),
+                len(ii), hi[0] - lo[0], hi[1] - lo[1], lo[2], hi[2], w[0], w[1], 'camGoto %.1f %.1f %.1f 0 -35' % (w[0] - 40, w[1], hi[2] + 30)))
     # MSCN centroid shifts, the largest per tile
     shifts = []
     for i in range(len(p.msur)):
@@ -150,10 +198,14 @@ for x, y, f in tiles():
                     x, y, i, d, len(shifts), len(p.msur), w[0], w[1], w[2], goto(w)))
     own = p.link_owner()
     first, cnt = p.portal_window()
+    have_obj = os.path.exists(adt_path(x, y, '_obj0'))
     for flag, name in ((0x04, 'MSLK flag 0x04 (target edge not collinear)'), (0x10, 'MSLK bit 0x10 (WMO-only, unexplained)')):
-        js = np.where((p.mslk['flags'] & flag) > 0)[0]
-        if len(js) and (x, y) in [(0, 0), (22, 18), (42, 49), (17, 51)]:
-            for j in js[:3]:
+        # only links whose polygon belongs to a WMO that is still placed, so the object is there to look at
+        ok = np.isin(p.msur['objZ'][own], np.array(sorted(placed), np.uint32)) if have_obj else np.zeros(len(own), bool)
+        js = np.where(((p.mslk['flags'] & flag) > 0) & ok & (p.mslk['tile'] == me))[0]
+        if len(js) and mslk_tiles[flag] < 6:
+            mslk_tiles[flag] += 1
+            for j in js[::max(1, len(js) // 3)][:3]:
                 w = world(p.polygon(own[j])).mean(0)
                 add(name, 'tile %d_%d: MSLK %d (flags 0x%02x) from MSUR %d to %d at %.1f %.1f %.1f; `%s`' % (
                     x, y, j, p.mslk['flags'][j], own[j], p.mslk['ref'][j], w[0], w[1], w[2], goto(w)))
@@ -167,34 +219,24 @@ for x, y, f in tiles():
         q = p.mprl['p'].astype(np.float64)
         gz = adt_height(H, inner, (q[:, 0] - x * TILE) / ADT_CELL, (q[:, 2] - y * TILE) / ADT_CELL)
         dz = q[:, 1] - gz
-        for k in np.argsort(-np.abs(dz))[:3]:
-            if abs(dz[k]) > 2:
+        dn = dz * adt_normal_z(H, inner, (q[:, 0] - x * TILE) / ADT_CELL, (q[:, 2] - y * TILE) / ADT_CELL)
+        # contacts in liquid cells sit on the liquid surface (docs/PM4.md, MPRL): leave those out
+        raw, leaf = p.mprr_nodes()
+        on_liquid = np.zeros(len(q), bool)
+        for k in np.where(leaf & (((raw[:, 0] >> 24) & 0x08) > 0))[0]:
+            f0, c0 = int(raw[k][0] & 0xFFFF), int((raw[k][0] >> 16) & 0xFF)
+            on_liquid[f0:f0 + c0] = np.abs(q[f0:f0 + c0, 1] - np.int16(raw[k][1] & 0xFFFF) / 4.0) < 0.3
+        dn[on_liquid] = 0
+        for k in np.argsort(-np.abs(dn))[:3]:
+            if abs(dn[k]) > 2:
                 w = placement_world(q[k])
-                add('MPRL contacts far from the ADT ground (> 2 yd)',
-                    'tile %d_%d: MPRL %d (MSUR %d, edge %d) %.1f yd from the ground at %.1f %.1f %.1f; `%s`' % (
-                        x, y, k, p.mprl['surface'][k], p.mprl['edge'][k], dz[k], w[0], w[1], w[2], goto(w)))
+                add('MPRL contacts far from the ground (> 2 yd along the ground normal)',
+                    'tile %d_%d: MPRL %d (MSUR %d, edge %d) %.1f yd from the ground (%.1f vertically) at %.1f %.1f %.1f; `%s`' % (
+                        x, y, k, p.mprl['surface'][k], p.mprl['edge'][k], dn[k], dz[k], w[0], w[1], w[2], goto(w)))
 for ((x, y), (tx, ty)), n in sorted(miss_tiles.items(), key=lambda kv: -kv[1])[:20]:
     add('Cross-tile links to missing or empty tiles', 'tile %d_%d -> %d_%d: %d links' % (x, y, tx, ty, n))
 
-# ---- MSUR 0x1C without a MODF match, and the destructibles' gaps (00_00)
-for x, y, f in tiles():
-    p = Pm4(f)
-    o = objects(x, y)
-    if not len(p.msur) or o is None:
-        continue
-    zs = set()
-    for dx in (-1, 0, 1):
-        for dy in (-1, 0, 1):
-            oo = objects(x + dx, y + dy)
-            if oo:
-                zs |= set(np.float32(m['pos'][1]).view(np.uint32).item() for m in oo['modf'])
-    for key in set(p.msur['objZ'].tolist()) - {0} - zs:
-        i = int(np.where(p.msur['objZ'] == key)[0][0])
-        w = world(p.polygon(i)).mean(0)
-        add('MSUR 0x1C with no MODF height in the tile or its neighbours (object moved or removed since the bake?)',
-            'tile %d_%d: 0x1C = %.3f (%d surfaces) at %.1f %.1f %.1f; `%s`' % (
-                x, y, np.uint32(key).view(np.float32), int(np.sum(p.msur['objZ'] == key)), w[0], w[1], w[2], goto(w)))
-
+# ---- the destructibles on 00_00
 p = Pm4(pm4_path(0, 0))
 o = objects(0, 0)
 uid = {m['uid']: m for m in o['modf']}
@@ -223,8 +265,12 @@ print('# PM4 odd cases\n')
 print('Generated by `Tools/PM4Research/odd_cases.py`; see `docs/PM4.md` for each category. To look at one, put its')
 print('`camGoto` line (with `viewToggle Pathing 1`) in `WowEditCommands.txt` next to WowEdit64.exe, or type it in the')
 print('console. Tiles where the terrain matches the bake: %s.\n' % ', '.join('%d_%d' % t for t in good))
-for name, lines in sections.items():
+# The categories in the order of NOTES (an empty one says so), then the others as they came
+order = [(name, sections.get(name, ['none'])) for name in NOTES] + [(n, l) for n, l in sections.items() if n not in NOTES]
+for name, lines in order:
     print('## %s\n' % name)
+    if name in NOTES:
+        print(NOTES[name] + '\n')
     for line in lines[:40]:
         print('- ' + line)
     if len(lines) > 40:

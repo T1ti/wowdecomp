@@ -32,10 +32,14 @@ Labels:
 6. [Ground contacts: MPRL](#ground-contacts-mprl)
 7. [Destructible buildings: MDBH, MDBI, MDBF, MDOS, MDSF](#destructible-buildings)
 8. [MSHD](#mshd)
-9. [How the data was generated](#how-the-data-was-generated)
+9. [How the data was generated](#how-the-data-was-generated): the recipe, then
+   [comparison sources and test objects](#comparison-sources-and-test-objects),
+   [source faces and groups](#source-faces-and-groups), [removed floor](#removed-floor), [merging](#merging),
+   [cuts inside floors](#cuts-inside-floors), [M2 floors](#m2-floors), [unlinked polygons](#unlinked-polygons)
 10. [Community claims](#community-claims)
 11. [Open questions](#open-questions)
-12. [Editor support](#editor-support)
+12. [Checked in the editor (2026-12-05)](#checked-in-the-editor-2026-12-05)
+13. [Editor support](#editor-support)
 
 ## Overview
 
@@ -78,15 +82,15 @@ Chunk ids are stored byte-reversed, as in ADTs. MDBI/MDBF appear only on tile 00
 
 | Off | Type | Meaning | Status |
 |---|---|---|---|
-| 0x00 | u8 | class: a flag byte, below | Verified (bits 0x10, 0x02, 0x04); Working (0x01) |
+| 0x00 | u8 | class: a flag byte, below | Verified (bits 0x10, 0x02, 0x04 "under WMO liquid"); Working (0x01) |
 | 0x01 | u8 | vertex count, 3–24 (10 or fewer in nearly all) | Verified |
 | 0x02 | u8 | MSLK count | Verified 309/309 (windows contiguous, sum = len(MSLK)) |
 | 0x03 | u8 | 0 | Verified |
-| 0x04 | f32[3] | unit plane normal | Verified |
-| 0x10 | f32 | plane distance d (n·p + d = 0) | Verified |
+| 0x04 | f32[3] | unit plane normal: the polygon's **Newell normal** | Verified: 99.8% within 0.5° on the verify tiles (48211/48316), the rest float noise on small polygons |
+| 0x10 | f32 | plane distance d (n·p + d = 0), through **vertex 0** (d = −n·v0) | Verified: 48315/48316 within 0.01 yd. The polygons are not exactly planar (corners up to ~0.1 yd off), so d through the vertex mean fails for about 30% of them |
 | 0x14 | u32 | first MSVI index | Verified 309/309 (contiguous) |
 | 0x18 | u32 | first MSLK index | Verified 309/309 (contiguous). Not an MSCN index (an earlier reading) |
-| 0x1C | f32 | the WMO's MODF `position[1]` (height), as a float; 0 for M2 doodads | Verified: 1057/1061 objects bit-exact against the MODF rows of the tile and its 8 neighbours |
+| 0x1C | f32 | the WMO's MODF `position[1]` (height), as a float; 0 for M2 doodads. On bit 0x04 surfaces: the WMO liquid's surface height (MODF height + MLIQ height) | Verified: 1057/1061 keys bit-exact against the MODF rows of the tile and its 8 neighbours; the other 4 are the bit 0x04 liquid heights (below) |
 
 Class bits, which use the same bit set as the MPRR leaf types:
 
@@ -94,15 +98,57 @@ Class bits, which use the same bit set as the MPRR leaf types:
   including whole-tile doodad navmeshes like 42_49's Tauren camp).
 - `0x02`: outdoor. Verified on 154 objects by placing their surfaces into WMO groups: class 18/19 lies in
   exterior groups (MOGP flag 0x8) 99–100%; class 16/17 lies in interior groups (0x2000) 90–100%.
-- `0x04`: too steep. Class 20 (0x14) has normal z around 0.3; every other class has normal z ≥ 0.6.
+- `0x04`: a floor **under WMO liquid**: the bottom of a WMO's water or slime, where an agent swims. Verified: on
+  these surfaces 0x1C is the liquid's surface height, not the MODF height. Stormwind's canals: MLIQ height −6.483 +
+  Stormwind's MODF 101.957 = 95.474, the key of the large class 21 floor over 14_37 to 16_37. Its moonwell: the
+  5 × 5-tile liquid group (21 yd) at −7.636 gives 94.321, the key of the 18 × 20 yd class 21 floor on 14_37. The
+  Undead Ziggurat's slime pool: MLIQ 4.709 + each ziggurat's height gives the 5 class 20 keys (34_24 twice, 34_25,
+  49_28, 49_51), and those tiles hold the ziggurat's own floors under its MODF height. Found by the user in the
+  editor: the violet floors fill the canals and the moonwell exactly. That is why these keys match no MODF (the
+  bit is on every surface whose key matches no MODF, and on none of the others: 1061/1061 on the tiles with an
+  `_obj0`) and why the floors keep steep polygons (normal z 0.3 in the slime pool, its walls: swimming ignores
+  the slope). They are the only steep polygons in the corpus. Two earlier readings were wrong: "too steep", and
+  "a WMO the ADT does not place".
+  **Which triangles** (`Tools/PM4Research/wmo_liquid.py`): an up-facing triangle of a WMO group, under that
+  group's own liquid, becomes a bit 0x04 floor when its **deepest vertex is more than about 1.5 yd under the
+  surface**; it is then kept even when steep. Otherwise it is an ordinary floor and the walkable filter applies.
+  Verified per triangle, tracing each PM4 polygon to the WMO triangles whose vertices it uses: Stormwind (moonwell
+  and canals) 705 bit 0x04 triangles at 1.61–9.72 yd, 97 normal ones at 0.05–1.45 yd, none on the wrong side; the
+  ziggurat 150 at 1.87–3.59 yd. The limit lies between 1.45 and 1.61 yd (1.5 likely). Steep triangles: 158 and 72
+  kept under deep liquid.
+  - This is what the user saw in the editor: the moonwell's gently sloped rim, under less than 1.5 yd of water,
+    stays an ordinary (orange) floor, while the rim next to a steep drop reaches deeper and turns violet; in the
+    canals, steps under shallow water stay ordinary and the ramp, which runs down to the canal bottom (9.6 yd),
+    is violet.
+  - Only the liquid's own group: floors of other groups under the canals (rooms and tunnels 16–25 yd down) stay
+    ordinary.
+  - WMOs whose liquid is nowhere deeper than about 1 yd get no such floors (ND_WinterTauren_BigWall 1.03 yd,
+    ND_NerubianEntrance01 1.00 and 0.59, NightElfSmallHouse 0.44), whatever the liquid type: ND_NerubianEntrance01
+    has the canals' Slow Water id and none. Stormwind Harbor, whose liquid also has none, is not on the map the
+    user's editor loads (no docks): its MODF is only in the newer `_obj0`, so it was most likely added after the
+    bake.
+  - Links: floors under liquid join the rest of the mesh with ordinary links (flags 0x01, 0x02, and 0x0A climbing
+    out, the target 2.9 yd higher on average); there is no special link for entering the water.
+  - Stormwind.wmo has no MODF row in this corpus; StormwindHarbor.wmo's placement (same place) puts its vertices
+    exactly on the floors (13181 of 15295 polygons on 15_37).
 - `0x01`: Working. It tracks WMO group flag 0x8000: 96% (class 17) and 83% (class 19), against 21% and 0%
   without the bit. Terrain cells and M2 surfaces always carry it. Meaning unknown.
 
-Walkable means normal z ≥ 0.6 (53.13°). This is the same limit for objects and for terrain (MPRR).
+Walkable means normal z ≥ cos 53° = 0.6018, for objects and terrain alike. Objects: the lowest normal z of the
+517744 polygons without bit 0x04 is 0.60182, and none is below 0.601815 (715 lie between 0.6018 and 0.603).
+Terrain: MPRR, below.
 
 ### MSVT, MSVI
 
 Polygon vertices (vec3) and u32 indices. Polygons are convex and planar, with 3–24 vertices.
+
+**Layout (verified, 309 files with polygons).** MSUR windows into MSVI and MSLK are back to back in MSUR order.
+MSVT holds every vertex once, in order of first use in MSVI (309/309), and no two vertices share a position except on
+22_18 (16,660 of 126,596: the unplaced WMO, [Unlinked polygons](#unlinked-polygons)) and 42_49 (2 of 50,357): the
+writer shares vertices by position. **MSUR order across objects (working, three tiles):** the main body is the M2 floors,
+then the WMOs in MODF order; before it comes a short prefix of polygons from several WMOs in another order (46_52: 29
+polygons in 6 runs, MODF rows 7, 6, 5, 4, 3, 2; 32_23: 15 polygons in 7 runs). Within an object, MSUR follows the merge's
+seed order ([Merging](#merging)). What the prefix is remains open.
 
 ### MSLK (20 bytes): polygon adjacency
 
@@ -151,10 +197,23 @@ Count = `len(MSUR) + number of MSLK connection ids`, verified 309/309.
 
 - `MSCN[len(MSUR) + MSLK.0x04]` is the connection's portal point: the portal quad's centre in xy within
   0.001 yd (32538/32538), on the edge.
-- `MSCN[i]` for `i < len(MSUR)` is polygon i's point. 68% are the polygon's area centroid within 0.02 yd,
-  on its plane. The rest are shifted in xy with z unchanged. Most shifts are small and near-constant: about 30%
-  of polygons by (−0.20, −0.19) yd and 1% by (−0.10, −0.12) yd in the stored axes. A few are large: up to 28 yd on
-  22_18 and 10–20 yd on 23_18 and 31_22 (see `docs/PM4-odd-cases.md`). Cause open.
+- `MSCN[i]` for `i < len(MSUR)` is polygon i's centroid, computed on the final PM4 polygon (on trimmed polygons it
+  is the trimmed shape's centroid, not the source WMO triangles': 607 of 633 checked) by **two routines**:
+  - **triangles**: `(a + b + c) × 0.33333` (xyz) for 80% of the 3-vertex polygons (178345; 43179 exact, 59 other).
+    The 0.33333 constant scales the stored coordinates by 1 − 10⁻⁵: this is the "shift", growing with the tile
+    index (−0.0054 yd per tile in each stored axis: (−0.20, −0.26) on 48_37, (−0.10, −0.12) on 22_18, 0 on 00_00),
+    the same for every object on a tile. On clean WMOs 596 of 603 triangles use it, whole WMO triangles and
+    clipped ones alike, so the switch is the vertex count, not the source. The exact ones are 3.7 times as likely
+    to have another polygon's vertex on an edge (35% against 9.6%): perhaps triangles that had a collinear corner
+    when the point was computed.
+  - **4 or more vertices**: the area centroid (89% within 0.006 yd, the float32 grain at these coordinates; 11%
+    are 0.01–0.1 yd off, not explained by float32 shoelace or fan sums, by the vertex mean or by untrimmed source
+    triangles).
+  A few are far off: up to 28 yd on 22_18 and 10–20 yd on 23_18 and 31_22 (see `docs/PM4-odd-cases.md`).
+  Which triangles use the exact centroid varies within objects, not between them: on 13 tiles, 58 objects have none,
+  most have 10–30%, 22_18's largest WMO 87% (of 11123 triangles) and the M2 surfaces of 42_49 77%. On the clean test
+  objects only 6 of 641 triangles do (none of the triangles the merge simulation reproduces), so the clean objects
+  cannot tell what switches it.
 - The community's "MSCN[0..7] and [8..15] are the same 8 points translated by (−114.52, −5.49, +12.39)" on 00_00
   is the two GuardTower placements: their MODF positions differ by exactly that, so those are the two towers'
   polygon centroids, not a separate MSCN pattern.
@@ -191,28 +250,36 @@ Compared on tiles where MPRL matches the ADT ground, so the terrain is unchanged
 
 | Type | Meaning | Evidence |
 |---|---|---|
-| 0x03 | walkable ground | every cell has normal z ≥ 0.6 on all ADT triangles crossing its interior (360531/360531) |
-| 0x05 | too steep | see the rule below |
+| 0x03 | walkable ground | every cell has normal z ≥ 0.6 on all ADT triangles crossing its interior (2435686/2435686) |
+| 0x05 | too steep | an ADT triangle of the cell's 2 × 2-cell square is steeper than 53°; the rule below |
 | 0x09 | liquid, deep enough to swim | 99.1% of liquid-type cells lie over MH2O (14 tiles); depth ≥ ~2.7 yd (1st percentile). Shallow water stays 0x03 (depth ≤ ~1.1 yd, 95th percentile) |
 | 0x29 | liquid with an object in it | 93–98% of these cells have M2 collision below or across the water surface, against 13–25% of 0x09 cells. 0x20 is not the liquid type (types 2 and 5 both appear) and not MH2O "deep" (no deep bits set in these ADTs). Working |
-| 0x11 | ground covered by an object | best match: M2 collision above ground − 1 yd at any height, xy footprint (19_39: IoU 0.71, recall 0.88, precision 0.79). Doodads changed since the bake limit the fit. WMOs not tested. Working |
-| 0x19 | liquid + 0x10 | 86–100% under MSUR polygons; M2 collision in only 16%. Open |
+| 0x11 | ground covered by an object | best match: M2 collision above ground − 1 yd at any height, xy footprint (19_39: IoU 0.71, recall 0.88, precision 0.79). Doodads changed since the bake limit the fit. **WMOs: taken from the WMO collision triangles, not from the PM4 polygons** (better on all 12 test objects: WG_Gate01 0.84 against 0.67, DSNightElfMoonwell 0.86 against 0.71, Redridge_Barracks 0.91 against 0.87; WG_Gate01's ramps have no PM4 floor but their ground is 0x11). By the height of the lowest WMO collision surface over the cell centre: 0–2.5 yd above the ground 98–100% marked, 3–4 yd 94%, 4–6 yd 80%, 6–10 yd 59%; just under the ground (−0.5–0) 33%. Working |
+| 0x19 | liquid under an object floor (0x08 + 0x10, as 0x11 is ground under one) | 86–100% under MSUR polygons; M2 collision in only 16%. In the editor nearly every cluster is under a boat, dock or building that is no longer in the ADT, or never was (on 34_24 and 34_25, Undead Ziggurats with their slime-pool floors). Working |
 
-**Steep rule.** A cell is steep when an ADT triangle crossing its interior has normal z < 0.6. This
-reproduces 99.4% of the 0x03/0x05 cells on 18 tiles, and the threshold 0.6 is the best fit on every tile.
-It never calls a walkable cell steep. The remaining 0.6% are extra steep cells, all within 1–2 cells of
-steep ground. No local rule explains them:
+**Steep rule.** The type is decided per **2 × 2-cell square**: each ADT cell (4 × 4 MPRR cells) has four, one per
+corner, and each square holds exactly the two ADT triangles that meet at that corner. The square's cells are steep
+(0x05) when either triangle has normal z < cos 53° = 0.6018, else walkable (0x03). Verified: 99.98% of the 0x03/0x05
+cells on the 14 comparison tiles (2795386/2795927); on 27 tiles where the terrain matches the bake, the residue is
+2292 cells whose normal z is 0.600–0.602 (height precision at the limit) and 513 walkable cells, 92% of them in
+squares that also hold liquid or object cells. `pm4lib.quad_min_normal_z`.
 
-- the closed cell or a margin (adds false steep cells);
-- an agent-radius disc or square;
-- the cell's corner-height slope (plane, two triangles);
-- the step height to neighbours.
-
-None beats the baseline. Candidates: a different heightmap at bake time (older terrain, or the internal
-`.dat` terrain), or a dilation that we cannot see.
+- The threshold: steep squares reach normal z 0.60200 and walkable ones go down to 0.60172; 0.6018 (53°) splits
+  them with 39 errors among the squares within 0.01 of it. 0.6 (53.13°), the earlier reading, leaves 570 steep
+  squares on the walkable side.
+- How it was found: the old per-cell rule (an ADT triangle crossing the cell's interior is steeper than 0.6) left
+  0.6% of the cells as "extra steep", 96% of them next to a rule-steep cell, with no preferred direction. Counting
+  triangles that touch a cell only at a corner explained them, but only for the 8 cells around each ADT cell's
+  outer ring (97–99% steep when the touching triangle is) and never for the 4 centre cells (2%). That is the
+  per-square rule. The user saw it in the editor first: red squares where only one of the square's two triangles
+  is steep.
+- Rejected on the way: vertex normals (MCNR, or smoothed from the heights), per vertex or interpolated (3× more
+  false steep cells); a 2 × 2 or 3 × 3 morphological opening of the walkable cells (the 2 × 2 one explains 15% of
+  the extras, all of which the per-square rule also explains).
 
 The terrain triangulation is the ADT's (4 triangles per ADT cell, from each edge to the inner vertex). The
-editor drapes leaves on it in 2-cell squares, whose diagonals follow those triangles.
+editor drapes leaves on it in 2-cell squares, whose diagonals follow those triangles: the same squares as the
+steep rule.
 
 ## Ground contacts: MPRL
 
@@ -220,22 +287,51 @@ editor drapes leaves on it in 2-cell squares, whose diagonals follow those trian
 |---|---|---|---|
 | 0x00 | u16 | tile id `y << 8 \| x` | Verified 265/265 (community "zone id": refuted) |
 | 0x02 | i16 | −1 | Verified |
-| 0x04 | u16 | the MSUR polygon touched | Verified: always < len(MSUR); on that polygon's plane |
+| 0x04 | u16 | the MSUR polygon touched | Verified: always < len(MSUR); edge points lie on its edge; interior points lie inside it, at the ground height (0–1 yd above its plane) or on the water surface |
 | 0x06 | u16 | 0x8000 | Verified |
 | 0x08 | f32[3] | position, placement frame | Verified |
 | 0x14 | i16 | the polygon's edge the point lies on; −1 for a point inside the polygon | Verified: 97.8% of 129,701 edge records lie on that edge within 0.05 yd. Values reach 15 (on polygons of up to 24 vertices); none is ≥ its polygon's vertex count |
 | 0x16 | u16 | 0x3FFF when 0x14 = −1, else 0 | Verified 265/265 |
 
-Each record belongs to exactly one MPRR leaf (the leaf's range). Edge points sit within about 0.6 cell of
-their leaf; interior points lie inside it. An MPRL record is a **terrain cell → object polygon
-connection**:
+Each record belongs to exactly one MPRR leaf (the leaf's range). An MPRL record is a **terrain leaf → object
+polygon connection**, and there are no record kinds beyond edge/interior: 0x02, 0x06 and 0x16 never vary (read
+as one u32, 0x14 is the edge index, or 0x3FFFFFFF for an interior point).
 
-- **Interior points** (0x14 = −1): on the ADT surface (60–75% within 0.01 yd), inside the polygon, where
-  the polygon lies just under the ground (median 0.4 yd below).
-- **Edge points**: exactly on the polygon edge (xy and z). Their height above the ADT ground: 22% exact
-  crossings; 10–90% range −0.09 to +1.33 yd, a step-on margin. They are not on the 512-grid lines, not on
-  ADT triangle edges, and not crossings with a resampled terrain (bilinear, cell triangles). Spacing along
-  an edge is irregular (median 0.92 yd). Their sampling rule is open.
+**Position (verified).** At most **one record per (polygon, leaf)** (178588/178588 on all tiles). Take the leaf
+cell whose centre is nearest the polygon's **MSCN point** (its stored centroid, with the triangle routine's
+shift; for a 1 × 1 leaf, its only cell). When that centre lies inside the polygon it is the contact, an
+**interior point** (0x14 = −1). Otherwise take the edge whose line the centre is **furthest outside of** (the
+polygon as a set of edge half-planes) and drop a perpendicular onto that line, **not clamped to the segment**:
+that foot is the **edge point**, with that edge's index. On ten clean tiles this places 98.1% of the edge points
+(6125/6241, point and index) and 96% of the interior points within 0.02 cell. Weaker variants: the nearest point
+of the polygon (clamped to the edges) 95.3%; the area centroid instead of the MSCN point loses 9 of 2121 cell
+choices; first or last outward edge 91–93%. Edge points can therefore lie beyond their edge's end, on its line
+(about 2% lie more than 5% of the edge length past an end). Every interior point off a cell centre is in a liquid leaf
+(below): 48887/48887 on all tiles.
+
+**Height and existence (working).** No contact ever attaches to a leaf under an object (0x11). In walkable
+leaves (0x03, 0x05):
+
+- **Interior points**: stored at the **ground height** of the cell centre (exact on clean terrain), and present
+  when the polygon lies **0 to 1 yd under the ground** there (contact z − plane z runs 0.007–0.986 yd; 98%
+  of such cells with a gap under 1 cell have one, 1044/1066). Where the polygon is above the ground, or more than
+  1 yd under it, almost none (0.1–1%).
+- **Edge points**: on the edge (plane height), present when the edge point lies from about **1.6 yd under to
+  1.5 yd over the ground**: a step height, both ways (ground up onto the object, object down onto the ground),
+  as the user predicted from the editor view. Along unlinked floor edges with walkable ground just outside,
+  77–96% of the edge has a contact within 1 yd from −1.0 to +1.45 yd, then 32% at 1.50–1.55, 20% at 1.6,
+  7% at 1.75, 2% at 2.0; below the ground 60% at −1.5, 20% at −1.7, 5% at −2.0. Reach: falls with the gap
+  between the cell centre and the edge (57% within half a cell, 27% at 1.5 cells, 4% at 2.5). On unlinked edges
+  (no MSLK) 76% of candidates within a cell and the step band have a contact, on seam edges (MSLK flag 0x01)
+  26%: the rest of the rule is open.
+- **In liquid leaves** the contact is on the water surface, not the ground: interior points off the cell
+  centres, at the leaf's liquid height (within 0.2 yd, quarter-yard steps; 2492 points) or, in liquid leaves
+  that store no height (0x09/0x29 on 48–49_39–40), at the MH2O height (713 points). These are where a polygon
+  crosses the water line (Redridge_LumberMill's piers and the shore at −0.89 yd on 20_38). Edge points in
+  liquid leaves stay on the edge.
+- On near-vertical cliffs a contact can be many yards off the ground vertically and still touch it (user's
+  check, 2026-12-05): measure the gap along the ground normal (`pm4lib.adt_normal_z`). Of the 18952 contacts in
+  dry leaves, 584 are more than 2 yd off vertically; most are objects moved since the bake or such cliffs.
 
 ## Destructible buildings
 
@@ -273,35 +369,354 @@ Present only on 00_00 (Wintergrasp-style walls and towers: the community's "phas
 
 ## How the data was generated
 
-What the files pin down (the generation recipe so far):
+The recipe as far as the files pin it down. The subsections give the evidence; [Open questions](#open-questions)
+lists what is still missing for a faithful generator.
 
-1. **Object polygons.** For each WMO, take its collision triangles. MOPY flag 0x04 triangles are left out;
-   those with normal z ≥ 0.6 are walkable, and they are merged into convex polygons of up to 10 vertices.
-   The vertices are the WMO's own vertices placed by MODF (`world = Rz(rot[1] + 180°) · local + position`):
-   for GuardTower, MSVT matches WMO vertices within 0.001 yd for 98–100% of them. Area check: WG_Wall01
-   MSUR 381.6 yd² against 381.5 for its walkable triangles; GuardTower 3600 against 3609. ND_Human_Wall
-   486 against 768 is unexplained (4.x data changes, or removal of unreachable floors). M2 doodads were not
-   compared (no PD4/M2 matching done).
-2. **Plane.** Each polygon's exact normal and d.
-3. **Adjacency.** MSLK links per edge (full share: flag 1), portals on partly shared or stepped edges (2-yard
-   quads), connection ids shared by both directions, linking also across objects and states. Cross-tile
-   links address the neighbour file's MSUR index.
-4. **Graph points.** MSCN: polygon centroids (mostly area centroids), then portal centres in connection-id
-   order.
-5. **Terrain.** Per 1.04-yard cell of the ADT surface: type from slope (normal z ≥ 0.6 on the triangles in
-   the cell), MH2O liquid and depth (swim threshold between ~1.1 and ~2.7 yd), object collision over the
-   ground (0x10) or in the water (0x20). Then a minimal quadtree per ADT chunk, merging aligned squares of one
-   type, nodes written root-first (256 chunk nodes, then children).
-6. **Contacts.** MPRL: points where object polygons meet the terrain (edge crossings within a step margin, and
-   interior points where a polygon lies just under the ground), each attached to a terrain leaf and listed in
-   that leaf's range.
+1. **WMO floors.** For each placed WMO (MODF), group by group:
+   1. take the collidable faces (`F_COLLISION`, or `F_RENDER` without `F_DETAIL`) and keep the walkable ones
+      (normal z ≥ cos 53° = 0.601815); under the group's own liquid, also faces more than about 1.5 yd down
+      (MSUR bit 0x04, 0x1C = the liquid height);
+   2. remove covered floor (a walkable face less than 2 yd above), floor inside solids, and every step group the
+      merge would make into a single polygon ([Removed floor](#removed-floor));
+   3. cut floors where walls pass through them, 2 yd under sloping walkable faces, and at the ADT tile border
+      ([Cuts inside floors](#cuts-inside-floors));
+   4. merge into convex polygons of up to 10 corners, in WMO triangle order ([Merging](#merging)).
 
-Still missing for a faithful generator: the extra steep cells (0.6%), the MPRL edge sampling, the exact 0x10
-footprint rule (M2 and WMO), the MSCN centroid shifts, and MSHD.
+   The vertices are the WMO's own vertices placed by MODF (`world = Rz(rot[1] + 180°) · local + position`): for
+   GuardTower, MSVT matches WMO vertices within 0.001 yd for 98–100% of them. Area check: WG_Wall01 MSUR 381.6 yd²
+   against 381.5 for its walkable triangles; GuardTower 3600 against 3609. The WMO's own doodads (MODD) are not used.
+2. **M2 floors.** The walkable collision faces of the ADT's M2 placements (MDDF), as class 3 polygons with key 0.
+   Lone polygons are kept ([M2 floors](#m2-floors)); not studied further.
+3. **Plane.** The polygon's Newell normal, and d through its vertex 0.
+4. **Adjacency.** MSLK links per edge (full share: flag 1), portals on partly shared or stepped edges (2-yard
+   quads; steps up to 1.95 yd), connection ids shared by both directions, linking also across objects and states.
+   Cross-tile links address the neighbour file's MSUR index.
+5. **Graph points.** MSCN: polygon centroids (triangles: vertex sum × 0.33333; others: area centroid), then
+   portal centres in connection-id order.
+6. **Terrain.** Per 1.04-yard cell of the ADT surface: type from slope (per 2 × 2-cell square, steep when one of
+   its two ADT triangles is steeper than 53°), MH2O liquid and depth (swim threshold between ~1.1 and ~2.7 yd),
+   object collision over the ground or the liquid (0x10) or in the water (0x20). Then a minimal quadtree per ADT
+   chunk, merging aligned squares of one type, nodes written root-first (256 chunk nodes, then children).
+7. **Contacts.** MPRL: for each walkable terrain leaf and each polygon within reach, one point: the leaf cell
+   nearest the polygon's MSCN point; that centre if inside the polygon, else its perpendicular foot on the line of
+   the edge it is furthest outside of. Inside the polygon it is kept at ground height when the polygon is 0–1 yd
+   under the ground; on an edge, when the edge is within a step (about ±1.5 yd) of the ground; in liquid leaves,
+   on the water surface. Listed in that leaf's range.
 
 The internal `.dat` terrain (community draft `dat-draft.md`): its height grid is the ADT's (129 × 129 outer
 + 128 × 128 inner per tile, 4.1667 yd spacing, heights in inches). MPRL interior points sit exactly on the
 ADT triangles, so the bake used the same heights or ones equal to them where objects stand.
+
+### Comparison sources and test objects
+
+**What to trust (user, 2026-12-05).** Only the Cataclysm split ADTs in the development folder are a reliable
+comparison source. The WotLK models are right for most objects, but some changed since the bake (small boats, dock
+pieces). Compare only objects that the Cataclysm ADTs place and that still match their WotLK model. The user's
+editor loads "restored" ADTs with missing objects put back, so what it shows can include objects that are not in
+the `_obj0`.
+
+**Original tiles.** 29_18, 29_19 and 32_23 have their original object placements; rules are checked there first.
+Matching is judged by whether each PM4 corner lies on a collision face of the placed model (3 cm); "corner on a
+model vertex" undercounts, since floors are cut (roofs at every dormer and chimney: 50% of HumanTwoStory's corners
+are vertices, 97–100% lie on its faces):
+
+- all 56 WMO placements with polygons match, 0.91–1.00 (FARM.WMO and HUMANTWOSTORY.WMO on 29_18/29_19, five FARMs
+  straddling the two tiles; the Westfall buildings and WetlandsFootbridge01 on 32_23). The two BleachersWood02 on
+  32_23 have no polygons;
+- M2 floors: 0.99 of corners on 32_23, 0.75 on 29_19, 0.49 on 29_18. The unmatched ones lie on Redridge dock pieces
+  (beam, boardwalk, plank: 74 polygons), some trees, fallen trees and wagons: models changed since the bake;
+- 29_18 and 29_19 have only `_obj0` and `.pm4` files, no terrain ADT, but their MPRR has walkable and steep cells
+  (0x03/0x05), so there was terrain at the bake. Reachability from the ground cannot be tested there.
+
+**Terrain-checked tiles (merge study).** Every ordinary WMO floor on 46_52 and 60_1: each of the 13 MODF rows has a
+distinct height key in MSUR and every MSUR key has a placement. Of the unique corners counted per placement,
+19,154/19,187 on 46_52 and 1,284/1,284 on 60_1 match a placed collision vertex within 0.006 yd or lie on a placed
+upward face within 0.04 yd. 46_52 has no MDDF rows; the only MDDF on 60_1 is a smoke emitter with zero collision
+triangles. The ADT predicts all 228,500 and 237,336 dry walkable/steep cells, and across 110 and 206 dry interior
+MPRL contacts the largest height errors are 0.02876 yd and under 0.00001 yd. 49_28 and 49_30 lack a comparable
+terrain check and are left out of these scores.
+
+**Test objects, simplest first.** Only 15 placed WMOs (of 280 with PM4 floors on tiles that have both a terrain ADT
+and an `_obj0`) have 90% or more of their polygon corners on WMO vertices; the others need the face check above.
+A tile's terrain is usable when its walkable/steep cells (MPRR 0x03/0x05) agree with the 53° rule on the current
+ADT: 0.9999–1.0000 on every tile checked here, 20_38 included. (Interior contacts on the ADT are not a terrain test:
+the lumber mill's lake gives 20_38 900 water-surface contacts.) By complexity:
+
+| Step | Objects | Merge reproduced |
+|---|---|---|
+| Lone exterior, flat ground | TaurenTallHut (40_16, on stilts), WG_Gate01 (00_00), WG walls (00_00), TrollTentDesert01 (36_24), DSNightElfMoonwell (1_1, with liquid) | 12/12, 7/7, 239/288, 32/36, 89/139 |
+| Small interior | BlackrockOrcTwoStory (35_22), HighElf_SmallHouse01 (48_37), ND_Nerubian_Temple03 (29_41) | 48/54, 96/106, 98/126 |
+| Buildings with clipping | GuardTower (49_28), Westfall_HumanTwoStory (32_23) | 151/214, 97/202 |
+| Interior rooms, one model three times | Duskwood_Barracks (48_18), Human_Barracks (48_37), Redridge_Barracks (50_29) | 403/610, 475/723, 458/723 |
+
+The table's numbers are for growth by lowest triangle index (the first simulation). 48_18's terrain does not match
+its objects (floors 172 yd under the ADT), so it is left out of ground tests.
+
+### Source faces and groups
+
+**Source faces (verified).** The floors come from the client's collidable faces: `F_COLLISION`, or `F_RENDER`
+without `F_DETAIL` (the test in `MapObjRender.cpp`), from MOVI/MOPY directly. Invisible collision-only faces
+(material 255) count; the BSP's face list (MOBR) adds nothing, since it references every face (158844 of
+158844 on ten objects, detail faces included) and the queries filter by flag. Adding the render + detail faces
+(0x24, 0x25, 0x64, 0x65) makes 8400 extra floor polygons on the 16 objects and loses 195 matches. No polygon is
+steeper than 53° (the lowest normal z of 517744 polygons without bit 0x04 is 0.60182).
+
+**WMO groups.** The bake worked on the split groups, as the client has them: PM4 polygons stop at portals like the
+groups do (2 of 880 polygons on five multi-group buildings pass through a portal opening, and 4 of the Westfall
+house's 186 span two groups). Single-group buildings (lumber mill, stable) miss as often as multi-group ones.
+
+**Exterior transitions (checked).** Interior groups with a portal to an exterior group behave like the others. On
+eleven buildings (portal links from MOPT/MOPR and the group headers), matched polygons: exterior groups 74%,
+interior groups with an exterior portal 69%, interior-only groups 64%; removed walkable area 5.7%, 7.2%, 6.3%. At
+the doorways floor is kept up to the portal: 93% of the floor within 0.5 yd of a portal plane is kept, as away from
+portals (93.5%; 95–98% at 0.5–3 yd), and polygons with a corner on a portal match as often as the rest (74%, 68%).
+The polygons on the two sides of a doorway are linked like any seam: 162 of 166 polygon edges inside portal
+openings carry an MSLK link to the other side (122 flag 0x01, 37 flag 0x02, 3 flag 0x04); the other 4 have no
+floor beyond them.
+
+**Not used.** The WMO's own BSP (MOBN/MOBR): every merged polygon lies in one BSP leaf, but so do all neighbouring
+triangle pairs, so the leaves split nothing. The WMO's doodads (MODD): on the three original tiles, 242 doodads
+with collision (default set plus the MODF set) match no class-3 corner at all. Doodads and the ADT terrain cut
+nothing (4 of about 7400 corners on 32_23, 20_38, 31_23 and 48_39 lie on the ground, all on moved shipwrecks or a
+log machine).
+
+### Removed floor
+
+Some walkable collision floor gets no polygon: 0.1% of GuardTower's walkable area, 4–5% on the Westfall buildings
+and the Redridge lumber mill (sampled at 4 points per yd², a point counted as kept when any PM4 polygon of the tile
+covers it). Before the step-group rule was found, by area on 13 buildings: whole connected pieces dropped 67% (1682
+yd²), trims (triangles partly kept) 27% (669 yd², 63% explained by the first two rules below), whole triangles
+inside kept pieces 6%. Three rules explain most of it; `wmo_floors.py` measures the first two, `walk_groups.py` the
+third.
+
+**1. Covered floor (verified).** Floor with a **walkable face less than 2 yd above it** is removed. Found by
+another agent (floor edges that follow the line exactly 2 yd under a sloping walkable face, the side with more
+room kept); checked here by casting straight up against the walkable faces only. On 12 objects it accounts for
+916 of 7335 removed sample points and wrongly removes 56 of 87307 kept ones (Westfall_HumanTwoStory 212/282,
+Westfall_Stable 207/307, Westfall_Barn 165/509, GuardTower 16/18; 1.8 yd: 826/49, 2.2 yd: 946/113). Only
+walkable faces count: a headroom limit against any geometry fails, since kept floor under leaning walls has
+0.01–0.5 yd of room (257 sample points on GuardTower).
+
+**2. Inside solid geometry (working).** From 0.5 yd above a floor point, cast 8 horizontal rays: when 6 or more
+first hit a face from behind, the point is inside a closed solid (under a wall, a bench, a bed). On nine
+buildings this flags 1498 of 4286 removed sample points and 1.8% of kept ones; with rule 1 (mostly the same
+points: solids with a walkable top) 1557 removed (36%). The rest of the removed floor sits in strips along walls
+and under ceilings less than 1 yd up, where as much floor is kept as removed.
+
+**3. Lone polygons (working; `walk_groups.py`, checked in `verify.py`).** Join the walkable pieces of an object
+(walkable triangles sharing edges) into **step groups**: a point of one within **0.5 yd** in xy of a point of the
+other, at most **1.6 yd** higher or lower, with no collidable face across a level segment 0.6 yd above the higher
+point; the terrain counts as one more node. **A group that the merge makes into a single polygon is removed**;
+groups of two or more polygons are kept. Per group, floor removed by rules 1–2 left out, on the three original
+tiles (58 WMOs) and the 11 test objects:
+
+| group | kept | dropped |
+|---|---|---|
+| one polygon | 4 (27 yd²) | 125 (1411 yd²) |
+| two one-polygon pieces | 1 (187 yd²) | 3 (217 yd²) |
+| one piece of two polygons | 53 (663 yd²) | 2 (4 yd²) |
+| three or more polygons | 262 (92518 yd²) | 2 (37 yd²) |
+
+On 32_23 alone (`verify.py`): 12 of 13 one-polygon groups dropped, 39 of 41 larger groups kept.
+
+- **The limits are measured.** The step is between 1.59 and 1.62 yd: at 1.6 the barracks' 5.9 yd² pieces (their
+  neighbour 1.59 yd away) join a group and are kept, as in the PM4, while the outer battlement tops (1.62 yd above
+  the floor beside them) stay alone and are dropped; at 1.65 the 24 battlement pieces join the walkway and the rule
+  fails on them. The gap is between 0.25 and 0.70 yd: at 1.0 yd, one-polygon pieces 0.70–0.93 yd from another
+  floor (a Redridge_Barracks pair, five BlackrockOrcTwoStory pairs) count as joined but are dropped; at 0.25 yd,
+  20 kept pieces fall out of their groups. The PM4 links (steps up to 1.95 yd, the 2 yd portal height) are made
+  later with a looser height limit; links were not the test.
+- **The wall test.** A level segment above the higher point, not a slanted one between the two lifted points (that
+  cuts through the riser of every step, so stair landings found no neighbour), and many candidate pairs per piece
+  pair (the closest ones are often blocked). With both, the HumanTwoStory landings on 29_18 (4.2, 1.2, 0.9 yd², the
+  same on every copy) join their floors and are kept, as in the PM4 (polygon 4667 at 413.03 links to 4658/1790 at
+  411.61 with flag 2). Without any wall test, the barracks' crenel floors pair with the battlement tops through the
+  parapet.
+- **Exceptions.** Kept one-polygon groups: GuardTower's two 9.2 yd² tops (their nearest floor 1.83 yd down, linked
+  in the PM4), a 5.1 yd² lumber mill piece, a 3.9 yd² Westfall_Barn piece. Dropped groups of several polygons:
+  WG_Gate01's ramps (grouped only through the terrain; see below), the two Nerubian pairs at z 47 (two one-polygon
+  pieces of 11.7 yd² touching at one corner, 0.10 yd of contact, MOPY 0x60; the kept pair at −26 also touches at
+  one corner, 0.25 yd, MOPY 0x48), two 1.8 yd² open-sky pieces on Westfall_Human_Farm, a 15.3 yd² HumanTwoStory roof
+  top (four polygons, open sky) and one four-piece group of barracks floor at z 175.9 (21.5 yd²).
+
+**Case studies.** The cases that led to rule 3, with places to look at in the editor:
+
+- **Barracks battlements (verified, a clean pair).** Identical 2.8 × 2.0 yd squares (2 triangles, MOPY 0x20, local
+  z 24.83) in four rows along the two long walls. The two **outer** rows (local |y| 25.6–27.6) have no floor, the two
+  **inner** rows (|y| 14.4–16.6, along the main roof) are kept: 12 and 12 squares on each of the three barracks,
+  whatever the triangle order (`verify.py`: 60/60 triangles each way; outer tops alone and inner tops in the roof's
+  group, 40/40 each on Human_ and Duskwood_Barracks). Same group, flags and material, open sky over both. An outer
+  square drops 1.62 yd to the floor beside it and 2.27 yd outside; an inner square goes down 1.35 yd to the walkway
+  over a sloped 0x60 face. In the editor (user): the inner squares are linked to the roof by portals, the outer ones
+  are a drop to the terrain. Look at: Human_Barracks (48_37, uid 1138381), dropped square (−3113.1, −8888.2, 194.8),
+  kept square (−3114.7, −8875.9, 194.8).
+- **Nerubian balconies.** ND_Nerubian_Temple03 (29_41) has two 318 yd² invisible collision squares (MOPY 0x08) at
+  z 15 (−5202.5, 1186.6; −5248.2, 1206.0): the side balconies, one polygon each, 11.3 yd from the next floor, dropped.
+  The user confirms they cannot normally be reached. The floating obelisk over each is part of the WMO mesh:
+  collidable faces (MOPY 0x60, materials 6 and 11), an inverted pyramid whose down-facing sides are 1.7–7.5 yd over
+  the balcony and cover 25% of it (not walkable, so rule 1 does not fire). The temple's 1465.9 yd² roof, also out of
+  reach, is many polygons and kept, as are the barracks' four tower roofs (345.8 yd² each, 7.5 yd from anything).
+- **WG_Gate01's ramps.** Two 85 yd² ramps (four invisible collision-only triangles, MOPY 0x08, material 255, normal
+  z 0.72–0.73; the visible ramp faces are 0x24, not collidable) are dropped at every height: they dip up to 0.7 yd
+  under the terrain and rise 1.8 yd above it, 22 × 2.8 yd each. The ground under them is marked covered (0x11: 178 of
+  240 sample points), so the bake saw them when it marked the terrain. Each is one polygon; they join a group only
+  through the terrain. The gate is a destructible building with only its state 0 baked
+  ([Destructible buildings](#destructible-buildings)); its top (7 polygons at z 51.97) is kept. Floor at terrain
+  level is otherwise kept: on the 15 test objects 95–100% of walkable floor area in every band from 1 yd under the
+  terrain to 2 yd over it.
+- **The barracks' narrow strips.** 0.65–0.70 yd wide raised strips along the ground floor's outer walls, 0.78 yd above
+  the room floor, 3.75 yd under the ceiling (an invisible 16.7 yd² collision strip and visible 11.6 / 6.4 / 4.9 yd²
+  ones), mostly dropped; identical strips one storey up (3.3 yd²) are kept on all three barracks. Look at:
+  Human_Barracks, dropped strip (−3118.2, −8886.4, 168.86), kept upper strip (−3118.7, −8843.1, 177.68). With
+  rule 3 they sit in the ground floor's group, so they are among the open cases below.
+
+**Still open.**
+
+- **MOPY 0x40.** The client ignores faces with MOPY flag 0x40 in walkable-only world queries
+  (`CMapObj::CreateWmoIgnoreFlags`, `WORLD_QUERY_WALKABLE_ONLY`), and walkable 0x40 faces are mostly dropped: 0x60
+  faces lose 88% of their area and 0x48 faces 26%, against 1–8% for flags without 0x40. Not a rule as it stands:
+  47 of 115 walkable 0x40 triangles are in polygons, with the same slopes (0.602–0.642) and neighbours as the dropped
+  ones. The Tauren hut's six big roof triangles (normal z 0.603–0.604, 0x60) are dropped while their 0x20 neighbours
+  stay. FARM.WMO's 1.9 yd² piece, dropped on all 34 copies while it is in a large group, is three 0x60 faces at the
+  slope limit (normal z 0.602–0.62) and a flat 0x08 strip 0.35 yd wide.
+- **Narrow and low pieces.** A whole piece is dropped when no point of it has 1.5 yd of room above (against any
+  geometry): 43 of the 86 dropped pieces on seven buildings, with 4 of 204 kept pieces wrong. The barracks' strips,
+  WG_Wall02D's two 1 × 3.6 yd strips (geometry 1.6 and 2.4 yd above), TrollTentDesert01's 0.25 yd² peg tops and the
+  Westfall barn's post tops. Some of these may now be rule 3; not re-measured.
+- **Trims along walls.** Below ([Cuts inside floors](#cuts-inside-floors)).
+
+**Ruled out for whole pieces** (2026-12-05, 17 objects, 2615 yd² dropped against 55717 kept):
+
+- **Reachability alone.** With 1 yd / 1.5 yd groups and the terrain as the source, 98% of the reachable area is kept
+  but so is 86% of the unreachable area (roofs, wall tops). On 32_23 the MSLK link graph has 221 components, and 156
+  of them (9616 yd², against 3729 yd² for the rest) touch neither the ground (MPRL) nor another tile. Falling from
+  any height changes little (14 more kept pieces, 723 yd², and 6 more dropped ones, 74 yd², become reachable).
+- **Size**, of pieces or of step groups (no area threshold: the balconies, 318.4 yd², are dropped and the tower
+  roofs, 345.8 yd², kept), and island size in the final mesh (it keeps link islands down to 0.01 yd²: 116 under
+  2 yd² on 48_37).
+- Among unreachable pieces: the perimeter (rising into a wall 0.22 vs 0.24, dropping away 0.75 vs 0.75, dropped vs
+  kept, by area), face flags and material (MOPY 0x08 with material 255 is the largest share of both), slope (flat
+  open tops are kept too: GuardTower's 8.7 yd² tops, WG_Gate01's 193.5 yd² top).
+- WMO group flags (no group has 0x80 "unreachable"), the MOHD and MOGI bounding boxes (every dropped piece is inside
+  both), the WMO's BSP (descending MOBN from 0.05 yd above any walkable triangle reaches a leaf whose MOBR list holds
+  that triangle, dropped and kept alike).
+- An agent footprint (a disk of radius 0.3–1.25 yd fully supported within a 1–2 yd step) or a clearance radius
+  from the piece's borders: at every radius as much kept floor fails as dropped (r 0.5: 277 yd² of 2239 dropped
+  caught, 1167 yd² of 55717 kept wrongly). The kept gutter round the barracks roof (123.6 yd², 0.8 yd wide, 0.7 yd
+  of room) is narrower and lower than the dropped wall strips.
+- Render-only faces as cover (a non-collidable face less than 2 yd above: 15% of removed points, 2.9% of kept; 45%
+  of the HighElf house's kept floor is under its canopy); a coincident down-facing face (zero-thickness floors: 15%
+  of removed points against 0.6%, but these are tower stairs with 1.1–1.4 yd of room, and the Tauren hut's deck is
+  kept with 95% of its floor double-sided).
+
+### Merging
+
+Studied on placed WMOs whose PM4 floors still match the WMO (`wmo_floors.py`, then `wmo_floor_merge.py`). The
+cleanest are the Wintergrasp walls on 00_00 (WG_Wall01C, WG_Wall01D, WG_Wall02D): every polygon corner is a WMO
+vertex. Polygons run counterclockwise viewed from above.
+
+**The current model: a directed merge (working).** For a convex pair of adjacent source triangles, measure each far
+corner's perpendicular distance to the other triangle's plane. In 1,860 of 1,862 identifiable merged quads on the
+terrain-checked tiles the smaller distance is at most 1/6 yd (the other two are within 0.000019 yd of the limit and
+pass when measured on the stored PM4 corners); all 1,351 convex pairs emitted as two separate triangles exceed it
+(smallest 0.167127 yd). In 91 merged pairs only the later triangle's plane accepts the earlier one, and in 90 of
+those the quad starts at the later triangle's first vertex. The simulation visits faces in MOVI order and tries the
+receiving polygon's edges in cyclic order from vertex 0; a previously visited polygon stays available to be
+absorbed; every corner of the donor must fit within 1/6 yd of the receiver's current Newell plane through vertex 0;
+the receiver keeps its order after the splice. It merges within one WMO group, checks convexity in horizontal
+projection and drops corners within 0.001 yd of the segment between their neighbours (fitted). The two-triangle test
+has stronger support than its extension to larger polygons.
+
+| Tile | Recorded floors | Previous merge | Directed merge | After clipping to the tile |
+|---|---:|---:|---:|---:|
+| 46_52 | 9,189 | 4,536 | 4,834 | 4,968 |
+| 60_1 | 1,048 | 871 | 906 | 950 |
+
+A match requires the same number of corners, the same winding and every corresponding XYZ position within
+0.006 yd, one-to-one, initially allowing a cyclic shift. All 5,740 directed-merge matches before tile clipping also
+start at the stored vertex 0. Of the remaining 4,319 unmatched floors, 3,679 have a corner away from a tile boundary
+and farther than 0.006 yd from every source vertex: merge order or plane tolerance cannot produce those corners, so
+the open part is the cuts ([Cuts inside floors](#cuts-inside-floors)).
+
+**Earlier experiments (first simulation, `wmo_floors.py`).** MSUR order followed seed order in 586/592 adjacent
+matched pairs, and vertex 0 matched the earliest triangle's first vertex in 561/598 rings (the later-receiver cases
+above explain the rest). Growth across the polygon's **own edges in order from vertex 0** (the first edge with an
+acceptable neighbour wins; lowest triangle index only among triangles on the same edge), while:
+
+- it stays **convex** seen from above, with a tiny tolerance: a corner may bend inward by a sine of about 0.001
+  (0.06°), and such corners are kept (the barracks' stair and ramp polygons bend in by 8×10⁻⁵ to 3×10⁻⁴). On the 16
+  objects: strict 2343 matches, 0.0001 2375, 0.001 2467, 0.002 2472, 0.005 2449, 0.01 2428; a distance tolerance
+  peaks lower (0.002 yd: 2462). Only the WG walls lose with any tolerance (WG_Wall01C 79 → 76);
+- it has **at most 10 vertices** once collinear vertices are dropped (a few polygons elsewhere have up to 24).
+  Collinear vertices are dropped even when a neighbour has a corner there (T-junctions are not kept; MSLK's partial
+  links cover them);
+- its corners stay within about **0.08–0.1 yd of the plane** (Newell normal through the seed's vertex 0). Triangle
+  normals do not matter: merged triangles differ by up to 33°. Sweep on the walls (matches of 288): 0.05 yd 222,
+  0.08 239, 0.1 230, 0.15 208, 0.2 188. The 1/6 yd pair rule generalised to a growing polygon does as well (walls
+  238/288, buildings 371/603).
+
+Edge-order growth gives 2343 of the 16 objects' 3427 polygons (2284 by lowest index), 2467 with the convexity
+tolerance (the barracks 439, 497 and 498, 69%). **The barracks experiment** led to it: Duskwood_Barracks,
+Human_Barracks and Redridge_Barracks have the same rooms in **different triangle orders**, and their PM4 floors
+differ exactly where the orders differ (group 3: Duskwood's seed t560 = (A, B, D) joins t597 across its first edge
+A→B, not the lower-index t561 across B→D, while Human's t588 and Redridge's t436 = (C, D, B) join across D→B).
+Variants that did no better: global merge orders (longest shared edge first, largest area first, as in Tozour's
+merge), breadth-first or depth-first growth, distance to the seed triangle's plane, vertical distance,
+normal-angle limits (5–45°), region growing with ear clipping (Ratcliff's FlipCode triangulator) or Hertel–Mehlhorn
+(70/87, 81/129).
+
+### Cuts inside floors
+
+- **The ADT tile border (verified).** Clipping the placed outline against the four tile boundaries, interpolating
+  height along the crossed edges, recovers 178 more complete polygons and loses none (126 on the Winter Orc
+  fortress). The standard Sutherland–Hodgman construction
+  ([Sutherland and Hodgman, 1974](https://doi.org/10.1145/360767.360802)).
+- **Two yards under sloping walkable faces (working).** On the terrain-checked tiles, 213 of 11,297 tested interior
+  edge segments run 2.00 yd vertically below an oblique walkable face of the same WMO (one at 1.90, one at 2.10).
+  For 146 of them, where the clearance crosses 2 yd within 0.12 yd on either side, 143 keep floor only on the side
+  with more room, none only on the other. At 194 of the 213 an upper PM4 floor also survives within 0.08 yd. This is
+  rule 1's edge. Which upper faces take part is open (cutting under every qualifying overhead triangle gains three
+  outlines and loses nine). Another agent's current lead: splitting a floor against the sides of an overhead
+  polygon makes intermediate pieces, and clipping against the footprint sides before the height planes explains
+  more corners than the reverse order (23 of 89 new interior corners on DragonIsles_C).
+- **Trims along walls (working).** Floors that run into or under a wall are cut along it: of the polygon edges that
+  cut across WMO triangles, GuardTower 23 of 62, Westfall_HumanTwoStory 29/125 and Redridge_LumberMill 55/182 lie
+  inside a wall triangle, against 0–4 for random chords of the same polygons. Nearly always only one side is kept,
+  and it is not the wall's front. The inside test tells them apart: raised 0.5 yd, a removed point usually sees a
+  back face first straight above it (house 58% of removed points against 0.5% of kept, lumber mill 56% / 1.0%, barn
+  38% / 2.2%; GuardTower 72% / 1.9% at 0.05 yd). In one barracks room a triangle pair becomes a triangle with one
+  corner cut off where a wall passes (Redridge #1527).
+- **Missing WMO vertices.** A few WMO vertices are missing from the polygons with the area around them split along a
+  different diagonal (5 of 164 walkable vertices on WG_Wall01C, 22 of 227 on WG_Wall02D). Not Schroeder decimation
+  nor Delaunay flipping. On the 17 test objects most walkable WMO vertices that are not corners lie on a straight
+  polygon edge (261 dropped as collinear against 101 kept where a seam starts); only 22 of 359 interior vertices
+  disappear, flat and bent ones alike, while 30 perfectly flat ones stay corners. One case reads as a merged polygon
+  **cut at a reflex corner**: WG_Wall02D (0_0, uid 2540841) P1351 + P1352 are exactly the union of t406–t409 and
+  t412, a pentagon whose corner bends inward by sine −0.0015, just over the merge's 0.001, split there; as a general
+  rule it gains 2–4 of 3551 polygons and loses beyond.
+- **Slivers.** Near-zero-area collinear WMO triangles along an edge join the first polygon they touch; a few keep a
+  vertex 0.01 yd off a straight edge.
+
+### M2 floors
+
+Class 3 polygons (key 0) on the M2 placements' collision. On the original tiles 0.49–0.99 of their corners lie on a
+placed M2 (changed models above). Unlike WMO floors they keep lone polygons: tree collision tops have no link at all
+(WinterSpringTree02: 33 unlinked polygons on 29_18, 22 on 29_19; WinterTree01: 14 of 15), and 6.9–34% of each
+original tile's M2 polygons are unlinked (11.1% over the corpus), against 8 of 2384 polygons on the clean WMOs, all
+slivers of 0.23 yd² or less. The M2 floor rules (source faces, merge, removal) were not studied further.
+
+### Unlinked polygons
+
+Across the corpus 48348 of 518092 polygons (9.3%) have no MSLK entry. About half are one object on tile 22_18,
+which has no `_obj0` (no Cataclysm ADT places it, so it is out of scope): 29084 class-19 polygons at z 173 over
+about 140 × 147 yd, 73.7% unlinked, the unlinked share falling along the MSUR list from 92% to 3%. It is almost all
+of class 19's 31.5% unlinked; M2 polygons make most of the rest.
+
+### What it resembles
+
+Greedy merging of triangles into convex polygons, as in the navigation meshes of the time (Snook, Game Programming
+Gems 1, 2000; Tozour, AI Game Programming Wisdom, 2002), with Newell's normal for the polygon planes, floors clipped
+by the walls that pass through them, and small disconnected regions culled.
 
 ## Community claims
 
@@ -309,7 +724,7 @@ ADT triangles, so the bake used the same heights or ones equal to them where obj
 |---|---|
 | MSUR 0x02 = MSLK count, 0x18 = first MSLK | Confirmed |
 | MSUR 0x1C = placement Z | Confirmed (WMO MODF height; 0 for M2s) |
-| MSUR class 0x10..0x15 "height strata" | Refuted: flag bits (WMO, outdoor, steep) |
+| MSUR class 0x10..0x15 "height strata" | Refuted: flag bits (WMO, outdoor, not placed by the ADT) |
 | MSLK 0x01 = edge ordinal | Confirmed |
 | MSLK 0x04 = object group id, matches MPRL 0x04 | Refuted: connection id; MPRL 0x04 is an MSUR index |
 | MPRL 0x00 = region/zone id | Refuted: the tile id |
@@ -332,29 +747,59 @@ nodes holding 4 child indices, and leaves carrying an MPRL range. Their remainin
 | Leaves are blocks with e2 = 0xFFFF: 3,171,410. "Anomaly M1": 76,463 blocks of type 0x09/0x19/0x29 with e2 ≠ 0xFFFF (values 0, 60, 9, 239, −3, −13...) | These are the liquid leaves: e2 is the liquid height in quarter yards (239 = 59.75 yd on 22_18). 3,171,410 + 76,463 = 3,247,873, the leaf count found here |
 | "Anomaly M2": on 00_00, 32.7% of a leaf's MPRL points lie in the leaf, 71.3% in its parent | Edge contacts lie on the polygon edge, within about 0.6 cell of their leaf; interior contacts lie inside it |
 | MPRL 0x14 values 0..15, meaning open | The polygon's edge index (polygons have up to 24 vertices); −1 inside |
-| MPRL 0x04 matches MSLK 0x04 for 98.97% | Refuted: MPRL 0x04 is an MSUR index (always < len(MSUR), point on its plane) |
+| MPRL 0x04 matches MSLK 0x04 for 98.97% | Refuted: MPRL 0x04 is an MSUR index (always < len(MSUR), the point on or over that polygon) |
 | MSCN repeated, translated 8-point patterns on 00_00 | The two GuardTower instances' polygon centroids (see MSCN) |
 | MSLK bit 3 (0x08) = height step / ledge | Agrees: the target is about 1 yd higher |
 | MSLK bit 4 (0x10) = local WMO-only | Confirmed (counts identical), meaning still open |
-| MSUR 0x00 has 7 values; the 0x10..0x13 role labels unsupported | Agrees on the values; decoded here as flags (WMO, outdoor, steep) |
+| MSUR 0x00 has 7 values; the 0x10..0x13 role labels unsupported | Agrees on the values; decoded here as flags (WMO, outdoor, not placed by the ADT) |
 | MSHD a/c overshoot the MSVT/MSCN extents, r = 0.78/0.85 | Agrees (r = 0.72 here, +28 yd median) |
-| MSUR 0x1C map-wide match 69.7% of surfaces | Matching against the tile and its 8 neighbours gives 1057/1061 objects; 4 objects unmatched (in the odd-cases list) |
+| MSUR 0x1C map-wide match 69.7% of surfaces | Matching against the tile and its 8 neighbours gives 1057/1061 objects; the 4 unmatched are bit 0x04 floors, whose 0x1C is a WMO liquid height |
 | "34.4% unlinked MSLK" retracted | Agrees |
 | WL* liquids (.wlw/.wlm/.wll): heights match MH2O | Not in this corpus; not checked here |
 
 ## Open questions
 
 1. MSHD a/b/c.
-2. MSUR class bit 0x01; MPRR type bit 0x20 (beyond "object in liquid"); type 0x19.
+2. MSUR class bit 0x01; MPRR type bit 0x20 (beyond "object in liquid").
 3. MSLK flag 4 and bit 0x10.
-4. The 0.6% extra steep cells near cliffs.
-5. MPRL edge point sampling.
-6. MSCN centroid shifts (about 32% of polygons; some by 10–28 yd).
-9. 4 objects whose MSUR 0x1C matches no MODF nearby (objects moved or removed since the bake?).
-10. Liquid cells with no MH2O under them (0.9%): sea-level areas at z 0 on 23_17, 23_18, 36_24, probably water removed
-    since the bake.
-7. The exact object footprint rule for 0x10 (M2 and WMO).
-8. ND_Human_Wall's missing walkable area.
+4. MPRL edge points: which (polygon, leaf) pairs get one (reach from the cell, seam edges); the position rule is known.
+5. MSCN: why 19% of triangles get the exact centroid instead of × 0.33333; the 11% of larger polygons 0.01–0.1 yd off; the 10–28 yd outliers. (The common 0.1–0.26 yd shift is solved: the triangle routine's 0.33333.)
+6. The exact object footprint rule for 0x10 (M2 and WMO).
+7. ND_Human_Wall's missing walkable area.
+8. The exact depth limit for bit 0x04 floors under WMO liquid (between 1.45 and 1.61 yd, per triangle), and whether
+   the terrain's swim depth (0x09) uses the same limit (the rebuilt MH2O is too noisy to tell).
+9. Liquid cells with no MH2O under them (0.9%): sea-level areas at z 0 on 23_17, 23_18, 36_24. The user's check
+   agrees: water removed, or cropped below the terrain when the ADTs were rebuilt.
+10. Cuts inside WMO floors: which overhead faces make the 2-yd cuts and in what order they are clipped (footprint sides,
+    height planes), the exact inside test for trims along walls, and the re-split diagonals around missing WMO vertices.
+11. The merge past two triangles: how the 1/6 yd pair test extends to a growing polygon.
+12. The removal leftovers: MOPY 0x40 faces (dropped mostly, not always), narrow and low pieces (the barracks' strips,
+    peg and post tops), and the exceptions to the lone-polygon rule (corner-contact pairs, GuardTower's 9.2 yd² tops).
+13. M2 floors: source faces, merge and removal (lone polygons are kept) were not studied.
+14. MSUR order across objects: the short prefix before the M2-then-MODF-order body (MSVT/MSVI/MSLK layout is known).
+
+Answered on 2026-12-05: the extra steep cells (per-square rule, 53°), type 0x19 (liquid under an object floor), the
+objects whose 0x1C matches no MODF (bit 0x04: floors under WMO liquid, 0x1C the liquid height), why whole WMO floor
+pieces are dropped (step groups made into one polygon), the step and gap of those groups (1.6 yd, 0.5 yd).
+
+## Checked in the editor (2026-12-05)
+
+The user went through `docs/PM4-odd-cases.md` in WowEdit, one case per area. What they saw, and what came of it:
+
+| Category | Seen in the editor | Result |
+|---|---|---|
+| Type 0x19 | Leftovers of boats in frozen water (14_50), a big boat (31_22, 5033 467), docks moved since the bake (31_22, 5172 459), a missing building (34_24, 3869 −1212), a missing boat (43_25) | 0x19 is liquid under an object floor; the objects are gone from the ADT. On 34_24 and 34_25 they are Undead Ziggurats |
+| Type 0x29 | Missing cliff rocks like those nearby (17_51) | M2 collision in the water, removed since the bake |
+| Extra steep cells | Red squares where the Impassable overlay marks only one of the square's two triangles, or only part of a triangle | The per-square rule; the list is now empty. The overlay is a different test (below) |
+| Liquid with no MH2O | Deleted or cut water; MH2O is cropped below the terrain when the ADTs are built | Not a format question |
+| Liquid height off MH2O | Steep, waterfall-like liquid: the pathing leaf stays flat at the top | A leaf holds one height; MH2O slopes |
+| MSCN off the centroid | Mostly deleted objects | The list now only uses objects still placed where it can |
+| MSLK flag 0x04, bit 0x10 | Objects deleted at the listed places | The list now takes links on WMOs that are still placed |
+| MSUR classes 20/21 | With the bit 0x04 floors alone (the layer now called Under WMO liquid): the violet floors fill Stormwind's canals and its moonwell exactly, wherever there is WMO water | Bit 0x04 is a floor under WMO liquid; 0x1C on it is the liquid height (MLIQ checked: canals 95.474, moonwell 94.321, ziggurat slime) |
+| MPRL far from the ground | Near-vertical cliffs, contact lines through the terrain; objects slightly moved | Gap measured along the ground normal; liquid-surface contacts left out |
+| Cross-tile links to missing tiles | Many tiles were never released | Not a format question |
+| MSUR 0x1C with no MODF | Blue portals near the slime flow on 49_28, near undercityslimebubbles01 and skullspout01 | It is the Undead Ziggurat's slime pool floor (class 20, 0x1C = the ziggurat's 167.567 + 4.709) |
+| Destructibles on 00_00 | GuardTower uid 2156383 has no model in the editor | The placement is in the Cataclysm `_obj0`; the editor's ADT may not have it |
 
 ## Editor support
 
@@ -365,8 +810,8 @@ nodes holding 4 child indices, and leaves carrying an MPRL range. Their remainin
   MPQs at `World\Maps\<map>\<map>_<x>_<y>.pm4`.
 - **World > Pathing Tool** (the main toolbar's map button, right of the flight paths): turns the Pathing view on
   while it is up (and back to how it was when put down) and opens its window (`Tools/WowEditApp/PathingDlg.h`):
-  each layer on or off without reading the files again (M2 floors, WMO floors, portals, path graph, ground
-  contacts, and the terrain cells as walkable, steep, liquid and under objects), fills and outlines separately,
+  each layer on or off without reading the files again (M2 floors, WMO floors, floors under WMO liquid (bit 0x04, violet),
+  portals, path graph, ground contacts, and the terrain cells as walkable, steep, liquid and under objects), fills and outlines separately,
   portals as rectangles or as rectangles and translucent planes, and the destructible building state. It shows the
   tile under the camera (its file, floors and neighbour links, portals, terrain cells by kind, ADT chunks still
   loading, ground contacts, the MSHD values), what is in view, and the colour legend. Its Generate PM4 button is
@@ -379,7 +824,11 @@ nodes holding 4 child indices, and leaves carrying an MPRL range. Their remainin
   alternatives, −1 all); `pathingGraph 1` draws the MSCN path graph layer (the Pathing Tool's Path graph checkbox) (each polygon's point to its connections'
   portal points).
 - `docs/PM4-odd-cases.md` (generated by `Tools/PM4Research/odd_cases.py`) lists every unexplained case with its
-  world position and a `camGoto` line to look at it.
+  world position, a `camGoto` line to look at it, and what to look for.
+- The **Impassable** overlay (View > Display, "Impathable Polygons") is not the PM4 rule: it is Blizzard's 8.1
+  editor shader, red per pixel where the face is steeper than **50°** (normal z < cos 50° = 0.643), from the screen
+  derivatives of the position. PM4 terrain uses 53° per 2-cell square. So faces of 50–53° are red in the overlay
+  and walkable in the pathing data, and faces near 50° look sprayed (the derivatives are noisy there).
 
 - Portals are drawn as outlines, coloured by link flag: red for a partly shared edge or a step down, blue for a step
   up (drawn over the matching step-down portal at the same place), pale cyan for a target edge that is not
