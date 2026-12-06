@@ -531,6 +531,8 @@ OTHERS_PLANE0 = True    # the other objects' faces may cross the floor: they als
 OTHERS_CUTTERS = 'polygons'  # M2 cut by other objects: their uncut merged floor polygons (cutter_polygons; 'triangles':
                              # their walkable triangles of at least OTHERS_MIN_TRI, the earlier rule)
 OTHERS_ORDER = 'height'  # the other objects' cutter polygons act lowest first (mean corner height; 'list': MDDF/MODF order)
+CUTTER_MIN_TRI = M2_MIN_TRIANGLE  # yd2: walkable M2 triangles that go into the cutter polygons (own and as another object's)
+CUTTER_MIN_POLY = 0.0  # yd2: merged cutter polygons smaller than this do not cut
 MIN_REMOVED = 0.005     # yd2: a cutter that would take away less than this (3D area) leaves the piece whole
 WMO_MIN_REMOVED = 0.0   # yd2: the same on WMO floors (0.005 there: 32_23 712 against 716, 46 more polygons)
 M2_CUT_DZ = 0.1         # yd: faces less than this above the floor do not cut (32_23 and 29_19 best from 0.1 to 0.3)
@@ -923,10 +925,11 @@ def cutter_polygons(o):
             T = snap32(models.place(c[0], o['m']))[c[1].astype(int)]
             n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
             a = 0.5 * np.linalg.norm(n, axis=1)
-            walk = (n[:, 2] / np.maximum(2 * a, 1e-12) >= WALKABLE) & (a >= M2_MIN_TRIANGLE)
+            walk = (n[:, 2] / np.maximum(2 * a, 1e-12) >= WALKABLE) & (a >= CUTTER_MIN_TRI)
             if walk.any():
                 vw, inv = np.unique(np.round(T.reshape(-1, 3), 6), axis=0, return_inverse=True)
                 out = [vw[r] for r in directed_merge(vw, inv.reshape(-1, 3), np.zeros(len(T), int), walk, 'strict')]
+                out = [P for P in out if area3d(P) >= CUTTER_MIN_POLY]
     else:
         g, t, L, f, gs = wmo_collision(o['m']['file'])
         if len(L):
@@ -1007,7 +1010,12 @@ def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_ARE
             # the cutters are the model's own merged floor polygons (the first pass), other objects' faces as triangles
             vw, inv = np.unique(np.round(T.reshape(-1, 3), 6), axis=0, return_inverse=True)
             tw = inv.reshape(-1, 3)
-            own = [vw[r] for r in directed_merge(vw, tw, np.zeros(len(tw), int), walk, straight)]
+            if CUTTER_MIN_TRI == min_tri:
+                own = [vw[r] for r in directed_merge(vw, tw, np.zeros(len(tw), int), walk, straight)]
+            else:
+                cw_ = (n[:, 2] / np.maximum(2 * area, 1e-12) >= WALKABLE) & (area >= CUTTER_MIN_TRI)
+                own = [vw[r] for r in directed_merge(vw, tw, np.zeros(len(tw), int), cw_, straight)]
+            own = [P for P in own if area3d(P) >= CUTTER_MIN_POLY]
             if OTHERS_CUTTERS == 'polygons':
                 Co = _other_cutters(o, others or [], T)
                 clr, dzm = np.full(len(Co), M2_CLEARANCE if others_clearance is None else others_clearance),                     np.full(len(Co), M2_CUT_DZ if others_dz is None else others_dz)

@@ -771,7 +771,12 @@ On 32_23 alone (`verify.py`): 12 of 13 one-polygon groups dropped, 39 of 41 larg
 - **Narrow and low pieces.** A whole piece is dropped when no point of it has 1.5 yd of room above (against any
   geometry): 43 of the 86 dropped pieces on seven buildings, with 4 of 204 kept pieces wrong. The barracks' strips,
   WG_Wall02D's two 1 × 3.6 yd strips (geometry 1.6 and 2.4 yd above), TrollTentDesert01's 0.25 yd² peg tops and the
-  Westfall barn's post tops. Some of these may now be rule 3; not re-measured.
+  Westfall barn's post tops. Some of these may now be rule 3; not re-measured. A clean pair on Westfall_HumanTwoStory
+  (32_23 uid 1113033, `camGoto 4612.0 -362.0 287 0 -60`): two ledges at z 277.87 along the same wall, both with
+  1.93–1.98 yd of room up to the faces above and both in the ground step group. The file keeps t1782 + t1783 (polygon
+  1049, 0.33 yd wide, group 3, MOPY 0x08) and drops t541 + t707 and t558 + t559 (0.23 and 0.30 yd wide, 1.4 yd² as
+  one polygon, group 0, MOPY 0x20); the generator keeps both. This ledge also decides the cut of WestfallShed 1113214
+  ([M2 floors](#m2-floors)).
 - **Trims along walls.** Below ([Cuts inside floors](#cuts-inside-floors)).
 
 **Ruled out for whole pieces** (2026-12-05, 17 objects, 2615 yd² dropped against 55717 kept):
@@ -1050,8 +1055,8 @@ cutters with the fit plane 508; the 0.2 mm limit 517; welding 520; the clip befo
   - Cutter triangles under 1 yd² add 29_18 extras and gain nothing.
   - **The other object's merged floors cut, lowest first (working, 2026-12-06).** WestfallShed 1113214 against
     Westfall_HumanTwoStory 1113033 (32_23, `camGoto 4607.4 -360.4 287 0 -60`; 0 of 6 before, now 3: file polygons 4, 6,
-    20). The user saw the house's roof slab cut the shed's eave with its vertical side, not its top. A section across
-    the eave (`scratch` render, normal (0.67, 0.74)) shows what that side is: the house wall, 0.9 yd thick, from its
+    19). The user saw the house's roof slab cut the shed's eave with its vertical side, not its top. A section across
+    the eave (vertical section along (0.67, 0.74)) shows what that side is: the house wall, 0.9 yd thick, from its
     outer face (t1003/t1056) to its inner face (t1628/t1813, the side the user saw), topped by two flat faces at
     z 277.87 (t1782 + t1783, 1.0 yd over the shed roof, 0.43 yd² each) and by two beams; the shed roof runs through the
     whole wall and comes out over the house's upper floor (z 276.5). The file removes only the 0.33 yd strip under the
@@ -1081,23 +1086,41 @@ cutters with the fit plane 508; the 0.2 mm limit 517; welding 520; the clip befo
     - **What is left on 1113214.** Polygons 5 and 7 (the strip along the ridge) need 993 to cut before 1049: in the
       file the ridge strip is split along C2, here along 1049's edge L2 (1049 is lower: 277.87 against 278.00 for the
       merged polygon holding t387). No simple order puts 993 first (by highest corner, lowest corner, area, corner
-      count or list order: at most 2 of 6 with the file's polygons as cutters). Polygon 19 comes out only when the
-      house drops its beam-top strip, which the generator keeps (a WMO rule-3 case). The near edge of the cut at the
+      count or list order: at most 2 of 6 with the file's polygons as cutters). Polygon 20 comes out only when the
+      house drops its beam-top strip, which the generator keeps and which cuts a second strip out of 20 (a WMO case). The near edge of the cut at the
       ridge corner, from (4604.964, −355.794) to (4606.032, −355.275), follows the 2 yd line under the single triangle
       t117 (2.000 and 2.018 yd), not under the polygon it is merged into (908: 1.968 and 2.058 by its fit plane).
   - On WestfallShed 1113213 the user sees three edges on the farmhouse roof (its top edge, the slab's thickness, the
     underside); the cut follows the edges of the top's walkable triangles (1 of 2 with either cutter rule).
-  - Still open: the church 1113034 (1 of 4); on 29_18 RedridgeDocksPlank01 1098341, cut into 9 pieces by the boardwalk boards it
-    crosses (1 of 9), and the boardwalks (1098166: 26 of 31, 1098167: 21 of 29), whose leftovers are slivers 1.5–6 cm
-    wide along plank seams and the sides of the cross boards (the boards' side faces lean, normal z ±0.08, so a plank
-    passing through a board meets its side about 1.5 cm outside the board's top edge), and a thin wedge-shaped gap
-    between two planks that the file leaves empty (between 2350 and 2353, `camGoto 7042.4 1408.6 400 0 -60`). An inside
-    rule for solids may be what is missing there.
+  - Still open: the church 1113034 (1 of 4); on 29_18 RedridgeDocksPlank01 1098341 (1 of 9) and the boardwalks
+    (1098166: 28 of 31, 1098167: 23 of 29 with the merged-floor cutters; 26 and 21 before).
+  - **RedridgeDocksPlank01 1098341 (29_18, `camGoto 6993.0 1461.0 411 0 -60`).** A 17 × 0.4 yd plank, tilted (z 399.4 at
+    one end, 403.8 at the other), running under and over the boardwalks 1098166/1098167. Where the file removes it is
+    where a boardwalk floor lies 0.1–2 yd above, but only when the boardwalks' *file* polygons are the cutters: sampled
+    at 1500 points per yd², the 2 yd zone under the file's polygons ends on the file's own cut lines (polygon 1009 kept
+    and clear, 211's long slanted top edge), while under the boardwalks' uncut merged floors it reaches into 1009 and
+    39 and runs board by board, and the generated pieces stop at every board edge (13 pieces). So the plank is cut by
+    the boardwalks' cut floors, and the boardwalks themselves are not right yet. Processing the M2s in MDDF order, each
+    cut by the final floors of the ones already done (and the uncut floors, or nothing, of the rest), or in reverse
+    order: 32_23 524–530, 29_18 211–213, no gain (the boardwalks feeding the cut are the wrong ones). The two small
+    kept triangles 2214 and 1003 lie inside the 2 yd zone even under the file's cutters.
+  - **Boardwalk slivers.** 10 of the 63 generated M2 polygons that the file lacks on the three tiles are 1.4–3.1 cm wide,
+    all on the 29_18 boardwalks; the file's M2 polygons there are never narrower than 3.6 cm (two under 5 cm). One of
+    them (1098167, `camGoto 6988.7 1461.8 412 0 -60`, at (6988.71, 1461.84, 402.80)) lies on a lower layer (t197, the
+    top of a stringer 2–3 cm under the planks' undersides and 0.26 yd under their tops), in the 1.4 cm gap between the
+    merged top polygons of two planks. The gap is closed by a small bump of the planks' tops at the seam (t181–t183;
+    t183 walkable, 0.057 yd²), which the 1 yd² filter keeps out of the cutters. Building the cutters from all walkable
+    triangles and dropping merged cutters under 1 yd² (`CUTTER_MIN_TRI`, `CUTTER_MIN_POLY`) removes slivers (29_18 255 →
+    250 polygons generated) but gains no match there and costs 32_23 six (four windmills, the waterwheel, a wagon):
+    524 / 213 / 82; other limits (triangles 0.05–0.1, polygons 0.5–2 yd²) 523–526 / 208–213. A width limit is not the
+    rule either: the corpus has 45 M2 polygons narrower than 3 cm (of 184356; 4 under 2 cm). The wedge-shaped gap
+    between two planks that the file leaves empty (between 2350 and 2353, `camGoto 7042.4 1408.6 400 0 -60`) is still
+    open.
 - **No terrain cut.** M2 floors under the ground stay: on 32_23 all 77 generated M2 polygons wholly under the ADT surface
   (WestfallWindmill footings up to 4 yd down) and all 43 partly under it are in the file. The user saw IronStump04
   (29_19 uid 1099041) half sunk into the terrain; its top comes out right without any terrain test.
-- **What is left** (32_23 527 / 551): the 14 windmill polygons of the float32 crossings above; the sheds and the church
-  (10); on 29_18 the plank and the boardwalks (23).
+- **What is left** (32_23 530 / 551): the 13 windmill polygons of the float32 crossings above; the sheds and the church
+  (8); on 29_18 the plank and the boardwalks (19).
 - **ExcavationRope:** on 29_18 its 32 placements give 92 polygons and the file has none; the cells under the ropes carry
   the cover bit only 27 times in 104. Not baked, or no collision in the 2005 model (open question 15).
 - Check in the editor (32_23 and 29_19):

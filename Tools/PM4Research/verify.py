@@ -405,7 +405,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
         sh_n += len(mine_)
     count('32_23 sheds 1103921, 1113211 cut by the church roofs (merged floors of another object, crossing split); polygons reproduced (6 of 7 expected: one corner 1 cm off)', sh_ok, sh_n)
     # shed 1113214 under the HumanTwoStory's wall top (polygon 1049, 1.0 yd up, 0.86 yd2: too small as triangles) and
-    # roof (993, whose edge cuts the whole roof triangle): 4, 6 and 20 come out; 5, 7 need 993 before 1049, 19 the house
+    # roof (993, whose edge cuts the whole roof triangle): 4, 6 and 19 come out; 5, 7 need 993 before 1049, 20 the house
     # without its beam-top strip (t541/t707, no file polygon)
     o_ = next(o for o in objs if o['m']['uid'] == 1113214)
     S_ = pg.to_stored(o_['tris'])
