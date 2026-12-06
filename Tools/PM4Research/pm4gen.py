@@ -528,6 +528,10 @@ CUT_MODE = 'subtract'   # M2 cut: subtract_cut ('tree': the earlier polygon_cut,
 WMO_CUTTER_MIN_POLY = 0.0  # yd2: smaller merged WMO polygons do not cut its floors
 M2_CUT_POLYGONS = False  # M2 floors: merge the (tile-clipped) triangles, cut the merged polygons, merge again (off: the windmills keep the triangle's vertex 0)
 WMO_CUT_POLYGONS = True  # WMO floors: cut the merged polygons (then merge the pieces again) instead of the triangles
+WMO_CUTTER_SKIP_FLAGS = 0  # MOPY bits whose walkable faces do not cut the WMO's own floors (0x40: 32_23 743, 46_52 5518)
+WMO_FLOOR_SKIP_FLAGS = 0  # MOPY bits whose walkable faces are not WMO floors (0x40: 32_23 736)
+WMO_CUTTER_MIN_NZ = 0.0  # normal z a walkable face needs to cut the WMO's own floors (0.63: 32_23 743, 46_52 5549)
+
 TJUNCTIONS = False       # WMO cut pieces: insert_tjunctions before the merge
 TJUNCTIONS_M2 = False    # the same for M2 cut pieces
 SUBTRACT_FACES = False   # subtract_cut: split only along the planes the removed part has a face on
@@ -1236,7 +1240,7 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True):
     walk = nz >= WALKABLE
     if not walk.any():
         return []
-    keep = walk.copy()
+    keep = walk & ((f & WMO_FLOOR_SKIP_FLAGS) == 0)
     if 1 in rules or 2 in rules:
         js = np.flatnonzero(walk)
         pts, owner = [], []
@@ -1322,11 +1326,18 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True):
     return out
 
 
+def _nz(T):
+    """Normal z of each triangle."""
+    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    return n[:, 2] / np.maximum(np.linalg.norm(n, axis=1), 1e-12)
+
+
 def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip):
     """wmo_floors' 'cut' path: the kept triangles merged per group (WMO_CUT_POLYGONS; else the triangles themselves), cut
     under the WMO's own merged floors (all its walkable triangles, merged per group without cuts), in model coordinates;
     pieces welded within WELD and merged per group again. MSCN sources: an uncut merged polygon keeps its triangles."""
-    own = [vertices[r] for r in directed_merge(vertices, tris, g, walk, 'drop')]
+    fl = wmo_collision(o['m']['file'])[3]
+    own = [vertices[r] for r in directed_merge(vertices, tris, g, walk & ((fl & WMO_CUTTER_SKIP_FLAGS) == 0) & (_nz(o['tris']) >= WMO_CUTTER_MIN_NZ), 'drop')]
     own = [P for P in own if area3d(P) >= WMO_CUTTER_MIN_POLY]
     if WMO_CUT_POLYGONS:
         # merge the kept triangles first, cut the merged polygons, merge the pieces again

@@ -935,6 +935,21 @@ normal-angle limits (5–45°), region growing with ear clipping (Ratcliff's Fli
   - leaving small merged polygons out of the WMO's cutters (`WMO_CUTTER_MIN_POLY`): 0.3 yd² 731, 0.5 704, 1 682, 2 671
     (with the triangle cut: 0.5 693, 1 676). The deck panel is still split along the extended edge of two 0.28 yd²
     rail-end tops 1.9 yd up (cutters 44 and 68), which the file does not show.
+  - The user's view of the footbridge (2026-12-06) shows two dark strips across the deck where the PM4 polygons go under
+    the planks. They are not holes: the deck is an arch folded at z 274.151 (t75/t76 from 273.755 up to the fold, t77/t78
+    from the fold to 274.395, each with a duplicate t85–t88), and the file's panel 1579 is one 4-corner polygon from
+    273.755 to 274.395 with no corner on the fold, so the fan triangulation of the drawn polygon runs up to 0.24 yd under
+    the planks there. The merge drops corners that are straight in top view across a fold; the generator does too (its
+    pieces cross the fold), so this is not what splits the panel.
+  - The rail-end tops are MOPY 0x60 (the deck 0x20), and the client ignores 0x40 faces in walkable-only queries (see
+    MOPY 0x40 under [Removed floor](#removed-floor)). Leaving walkable 0x40 faces out of a WMO's own cutters
+    (`WMO_CUTTER_SKIP_FLAGS`) gives the footbridges 38 → 41 each (32_23 743, 60_1 986, 29_18 1708 and 29_19 254
+    unchanged) but costs 46_52 105 (5518: the Tuskarr huts 32 to 0 each, the forge 32, the fortress 23), where walkable
+    0x60 faces are large (the fortress 3147 yd², the forge 352 yd²). With 0x01 faces left out too: 32_23 743, 29_18
+    1725 (261 fewer polygons), 29_19 259, 46_52 5482. Dropping 0x40 faces as floors too (`WMO_FLOOR_SKIP_FLAGS`): 32_23
+    736 (HumanTwoStory keeps 3 polygons on 0x40 faces). A steeper slope for cutters than for floors
+    (`WMO_CUTTER_MIN_NZ`; the rail-end tops are 0.600 and 0.623, so only one triangle of each is walkable): 0.63 gives
+    32_23 743 but 46_52 5549, 0.65 743 / 5508, 0.7 743 / 5416. So neither the flag nor the slope is the rule.
   The same order on M2 floors (`M2_CUT_POLYGONS`, the triangles clipped to the tile first) gives 530 / 217 / 82 (29_18's
   boardwalks +4) but loses vertex 0 on 11 polygons of 32_23: the windmill floor 2 yd under the top floor (polygon 42 on
   uid 1113215, and its copies) starts at the vertex of the triangle it was cut from in the file, which the triangle cut
@@ -1143,13 +1158,15 @@ cutters with the fit plane 508; the 0.2 mm limit 517; welding 520; the clip befo
     rule either: the corpus has 45 M2 polygons narrower than 3 cm (of 184356; 4 under 2 cm). The wedge-shaped gap
     between two planks that the file leaves empty (between 2350 and 2353, `camGoto 7042.4 1408.6 400 0 -60`) is still
     open.
-  - **A beam over the boardwalk end.** On 1098167 the dock beam 1098339 (top at z 405.9–406.0) is about 2 yd over the
-    boardwalk's end (polygon 2217, `camGoto 6985.9 1459.6 414 0 -60`). The file cuts off the boardwalk's corner vertex
+  - **A post through the boardwalk end.** On 1098167 the dock beam 1098339 (RedridgeDocksBeam01, a post from z 382.6 up
+    to its top at 405.9–406.0, seen by the user standing up through the boardwalk) is about 2 yd over the boardwalk's end (polygon 2217, `camGoto 6985.9 1459.6 414 0 -60`). The file cuts off the boardwalk's corner vertex
     (6985.436, 1459.524, 1.92 yd under the beam) with one straight edge from the beam's edge (6985.325, 1460.053) to
     (6985.898, 1459.564); the second point lies 2.01 yd under the beam by its fit plane, its Newell plane and both top
     triangles, the first 1.98, so that edge is not the 2 yd line, which the generator cuts 6 cm closer to the corner and
     bounds by the beam's corner (6986.188, 1460.146). Other-object clearances of 1.9–2.02 yd change nothing on the
-    three tiles (529–530 / 212–213).
+    three tiles (529–530 / 212–213). The cut's first corner lies on the post's north side face (t5, 0.8 mm), the second
+    inside the post's footprint, and the floor inside the post east of the cut is kept: so the floor inside the post is
+    not removed as inside a solid; only the corner under the post's top goes.
 - **No terrain cut.** M2 floors under the ground stay: on 32_23 all 77 generated M2 polygons wholly under the ADT surface
   (WestfallWindmill footings up to 4 yd down) and all 43 partly under it are in the file. The user saw IronStump04
   (29_19 uid 1099041) half sunk into the terrain; its top comes out right without any terrain test.
