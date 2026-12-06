@@ -1,0 +1,766 @@
+"""Reference PM4 generator: rebuilds a tile's PM4 chunks from the ADT, the WMOs and the M2s, with the rules of
+docs/PM4.md ("How the data was generated"). Research code: it builds the chunks in memory for pm4diff.py to compare
+with Blizzard's file; it writes no PM4 file.
+
+    set PM4_DATA=...  and  WOW_CLIENT_ROOT=<extracted client>
+    python -I pm4diff.py 32_23
+
+Coordinates: everything here is in the stored (MSVT) frame, s = (ORIGIN - worldX, ORIGIN - worldY, worldZ), unless a
+name says world. s[1] runs along the file's x (MPRR cell x), s[0] along the file's y (MPRR cell y).
+
+Stages (each takes its inputs as plain arrays, so pm4diff.py can feed it Blizzard's own upstream data and score one
+stage at a time):
+  objects()        placed collision triangles of the tile's MODF and MDDF rows (and their neighbours' when asked)
+  terrain_types()  the 512 x 512 MPRR cell types and liquid heights
+  build_mprr()     the minimal quadtree, nodes in depth-first order per chunk
+  centroids()      MSCN polygon points
+  contacts()       MPRL records for given leaves and polygons
+  wmo_floors()     WMO floor polygons (walkable filter, removal rules 1-3, directed merge, tile clipping)
+  m2_floors()      M2 floor polygons (triangles >= 1 yd2, directed merge)
+  link_candidates() MSLK adjacency candidates and their flags
+Not written yet: the layout writer (MSVT/MSVI/MSUR order) and the portal quads.
+"""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import collections
+import numpy as np
+from pm4lib import *
+import pm4lib
+import models
+
+WALKABLE = 0.601815          # cos 53 degrees
+CELLS = 512
+
+
+def to_stored(w):
+    w = np.asarray(w, np.float64)
+    return np.stack([ORIGIN - w[..., 0], ORIGIN - w[..., 1], w[..., 2]], -1)
+
+
+# ---------------------------------------------------------------- placed objects
+
+_wmo_cache = {}
+
+
+def wmo_collision(file):
+    """Collidable triangles of a WMO, model-local: (group index per triangle, MOVI index, local vertices (n,3,3), MOPY
+    flags). Collidable = F_COLLISION (0x08), or F_RENDER (0x20) without F_DETAIL (0x04)."""
+    if file in _wmo_cache:
+        return _wmo_cache[file]
+    gs = models.wmo_groups(file) or []
+    G, T, L, F = [], [], [], []
+    for k, g in enumerate(gs):
+        if g['V'] is None:
+            continue
+        f = g['F'][:, 0].astype(int)
+        coll = ((f & 0x08) > 0) | (((f & 0x20) > 0) & ((f & 0x04) == 0))
+        for t in np.flatnonzero(coll):
+            G.append(k)
+            T.append(int(t))
+            L.append(g['V'][g['I'][t].astype(int)])
+            F.append(int(f[t]))
+    r = (np.array(G, int), np.array(T, int), np.array(L).reshape(-1, 3, 3), np.array(F, int), gs)
+    _wmo_cache[file] = r
+    return r
+
+
+def objects(x, y):
+    """The tile's placements with their collision triangles in world coordinates:
+    [{'kind': 'wmo'|'m2', 'row': index in MODF/MDDF, 'm': placement, 'tris': (n,3,3) world, ...}]."""
+    o = pm4lib.objects(x, y)
+    out = []
+    if o is None:
+        return out
+    for i, m in enumerate(o['modf']):
+        g, t, L, f, gs = wmo_collision(m['file'])
+        tris = models.place(L.reshape(-1, 3), m).reshape(-1, 3, 3) if len(L) else np.zeros((0, 3, 3))
+        out.append(dict(kind='wmo', row=i, m=m, tris=tris, group=g, movi=t, mopy=f, groups=gs,
+                        key=np.float32(m['pos'][1]).view(np.uint32).item()))
+    for i, m in enumerate(o['mddf']):
+        c = models.m2_collision(m['file'])
+        if c is None or not len(c[1]):
+            out.append(dict(kind='m2', row=i, m=m, tris=np.zeros((0, 3, 3)), key=0))
+            continue
+        V, I = c
+        out.append(dict(kind='m2', row=i, m=m, tris=models.place(V, m)[I.astype(int)], key=0, tri_index=np.arange(len(I))))
+    return out
+
+
+def normals(tris):
+    n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    ln = np.linalg.norm(n, axis=1)
+    return n / np.maximum(ln, 1e-12)[:, None], 0.5 * ln
+
+
+# ---------------------------------------------------------------- terrain
+
+def cell_centres(x, y):
+    """Stored-frame xy of the 512 x 512 cell centres: arrays (s0, s1) indexed [cy, cx]."""
+    c = (np.arange(CELLS) + 0.5) * CELL
+    return y * TILE + c[:, None] + 0 * c[None, :], x * TILE + c[None, :] + 0 * c[:, None]
+
+
+def ground_at(H, inner, x, y, s0, s1):
+    return adt_height(H, inner, (s1 - x * TILE) / ADT_CELL, (s0 - y * TILE) / ADT_CELL)
+
+
+def rasterize(tris_s, x, y, mode='centre'):
+    """(cell index cy*512+cx, triangle index, plane z at the cell centre) for every cell centre inside a triangle's xy
+    projection (stored frame triangles). Vertical triangles are skipped."""
+    C, J, Z = [], [], []
+    base0, base1 = y * TILE, x * TILE
+    for j, t in enumerate(tris_s):
+        lo = np.floor((t[:, :2].min(0) - [base0, base1]) / CELL - 0.5).astype(int)
+        hi = np.ceil((t[:, :2].max(0) - [base0, base1]) / CELL - 0.5).astype(int)
+        lo = np.maximum(lo, 0)
+        hi = np.minimum(hi, CELLS - 1)
+        if np.any(hi < lo):
+            continue
+        cy, cx = np.mgrid[lo[0]:hi[0] + 1, lo[1]:hi[1] + 1]
+        p0 = base0 + (cy.ravel() + 0.5) * CELL
+        p1 = base1 + (cx.ravel() + 0.5) * CELL
+        a, b, c = t
+        d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+        if abs(d) < 1e-9:
+            continue
+        u = ((p0 - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (p1 - a[1])) / d
+        v = ((b[0] - a[0]) * (p1 - a[1]) - (p0 - a[0]) * (b[1] - a[1])) / d
+        ins = (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9)
+        if not ins.any():
+            continue
+        z = a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2])
+        C.append((cy.ravel() * CELLS + cx.ravel())[ins])
+        J.append(np.full(ins.sum(), j))
+        Z.append(z[ins])
+    if not C:
+        return np.zeros(0, int), np.zeros(0, int), np.zeros(0)
+    return np.concatenate(C), np.concatenate(J), np.concatenate(Z)
+
+
+def tri_box(c, h, t):
+    """Triangle t (3,3) against axis-aligned boxes (centres c (n,3), half sizes h (n,3)): overlap mask, by the
+    separating axis test of Akenine-Moller ("Fast 3D triangle-box overlap testing", 2001): the 3 box axes, the
+    triangle normal and the 9 edge cross products."""
+    v = t[None, :, :] - c[:, None, :]                       # (n,3,3) triangle relative to each box centre
+    ok = np.all(v.min(1) <= h, 1) & np.all(v.max(1) >= -h, 1)
+    e = np.array([t[1] - t[0], t[2] - t[1], t[0] - t[2]])
+    n = np.cross(e[0], e[1])
+    if np.any(n):
+        d = (v[:, 0] * n).sum(1)
+        r = (h * np.abs(n)).sum(1)
+        ok &= np.abs(d) <= r
+    for k in range(3):
+        for ax in np.eye(3):
+            a = np.cross(ax, e[k])
+            if not np.any(np.abs(a) > 1e-12):
+                continue
+            p = v @ a                                            # (n,3)
+            r = (h * np.abs(a)).sum(1)
+            ok &= (p.min(1) <= r) & (p.max(1) >= -r)
+    return ok
+
+
+def cover_cells(tris_s, x, y, zlo, zhi, shrink=0.0):
+    """Cells whose column box [cell square shrunk by `shrink` yd] x [zlo, zhi] (512 x 512 arrays, yd) any triangle
+    overlaps (stored frame triangles). Returns a boolean 512 x 512 raster and the per-cell first triangle index."""
+    out = np.zeros((CELLS, CELLS), bool)
+    base0, base1 = y * TILE, x * TILE
+    hw = CELL / 2 - shrink
+    lo_all = tris_s.min(1)
+    hi_all = tris_s.max(1)
+    for j, t in enumerate(tris_s):
+        lo = np.floor((lo_all[j, :2] - [base0, base1]) / CELL).astype(int)
+        hi = np.floor((hi_all[j, :2] - [base0, base1]) / CELL).astype(int)
+        lo = np.maximum(lo, 0)
+        hi = np.minimum(hi, CELLS - 1)
+        if np.any(hi < lo):
+            continue
+        cy, cx = np.mgrid[lo[0]:hi[0] + 1, lo[1]:hi[1] + 1]
+        cy, cx = cy.ravel(), cx.ravel()
+        zl, zh = zlo[cy, cx], zhi[cy, cx]
+        m = (zh >= lo_all[j, 2]) & (zl <= hi_all[j, 2])
+        if not m.any():
+            continue
+        cy, cx, zl, zh = cy[m], cx[m], zl[m], zh[m]
+        c = np.c_[base0 + (cy + 0.5) * CELL, base1 + (cx + 0.5) * CELL, (zl + zh) / 2]
+        h = np.c_[np.full(len(cy), hw), np.full(len(cy), hw), (zh - zl) / 2]
+        ok = tri_box(c, h, t)
+        out[cy[ok], cx[ok]] = True
+    return out
+
+
+def clip_ranges(tris_s, x, y):
+    """For every (cell, triangle) pair whose xy footprints overlap: the triangle's z range over the cell square (the
+    triangle clipped to the square, Sutherland-Hodgman). Returns (cell index cy*512+cx, triangle index, zmin, zmax)."""
+    C, J, ZL, ZH = [], [], [], []
+    base0, base1 = y * TILE, x * TILE
+    for j, t in enumerate(tris_s):
+        lo = np.maximum(np.floor((t[:, :2].min(0) - [base0, base1]) / CELL).astype(int), 0)
+        hi = np.minimum(np.floor((t[:, :2].max(0) - [base0, base1]) / CELL).astype(int), CELLS - 1)
+        if np.any(hi < lo):
+            continue
+        cy, cx = np.mgrid[lo[0]:hi[0] + 1, lo[1]:hi[1] + 1]
+        cy, cx = cy.ravel(), cx.ravel()
+        n = len(cy)
+        P = np.zeros((n, 8, 3))
+        P[:, :3] = t
+        cnt = np.full(n, 3)
+        bounds = [(0, base0 + cy * CELL, 1), (0, base0 + (cy + 1) * CELL, -1), (1, base1 + cx * CELL, 1), (1, base1 + (cx + 1) * CELL, -1)]
+        for axis, lim, sgn in bounds:
+            Q = np.zeros_like(P)
+            qn = np.zeros(n, int)
+            for k in range(8):
+                valid = k < cnt
+                a = P[:, k]
+                b = P[np.arange(n), np.where(k + 1 < cnt, k + 1, 0)]
+                da = sgn * (a[:, axis] - lim)
+                db = sgn * (b[:, axis] - lim)
+                keep = valid & (da >= 0)
+                idx = np.minimum(qn, 7)
+                Q[np.arange(n)[keep], idx[keep]] = a[keep]
+                qn = qn + keep
+                cross = valid & ((da >= 0) != (db >= 0))
+                tt = np.where(cross, da / np.where(cross, da - db, 1), 0)
+                idx = np.minimum(qn, 7)
+                Q[np.arange(n)[cross], idx[cross]] = (a + tt[:, None] * (b - a))[cross]
+                qn = qn + cross
+            P, cnt = Q, np.minimum(qn, 8)
+        ok = cnt >= 1
+        if not ok.any():
+            continue
+        z = np.where(np.arange(8)[None, :] < cnt[:, None], P[:, :, 2], np.nan)
+        C.append((cy * CELLS + cx)[ok])
+        J.append(np.full(ok.sum(), j))
+        ZL.append(np.nanmin(z[ok], 1))
+        ZH.append(np.nanmax(z[ok], 1))
+    if not C:
+        e = np.zeros(0)
+        return e.astype(int), e.astype(int), e, e
+    return np.concatenate(C), np.concatenate(J), np.concatenate(ZL), np.concatenate(ZH)
+
+
+def object_cover(x, y, objs, gz, band=2.0, inside_mode='parity+first-back'):
+    """Cells covered by an object (MPRR bit 0x10), two tests per object (docs/PM4.md, "Terrain: MPRR", object cover):
+      band:   a collision triangle crosses the cell's column box [cell square] x [ground, ground + band] (ground at the
+              cell centre; triangle-box overlap);
+      inside: the cell centre's ground point is inside the object: an odd number of the object's triangles lie over
+              the centre above the ground (a vertical ray up from the ground point crosses the shell an odd number of
+              times; per object, so overlapping objects do not cancel), and the first of them is hit from behind (an
+              up-facing face; inside_mode='parity' drops this second condition: one-sided overhangs then count).
+    Returns (cover 512 x 512 bool, band-only mask, inside-only mask)."""
+    bandm = np.zeros((CELLS, CELLS), bool)
+    inside = np.zeros((CELLS, CELLS), bool)
+    for o in objs:
+        if not len(o['tris']):
+            continue
+        S = to_stored(o['tris'])
+        bandm |= cover_cells(S, x, y, gz, gz + band)
+        c, j, z = rasterize(S, x, y)
+        up = z >= gz.ravel()[c]
+        n = np.bincount(c[up], minlength=CELLS * CELLS)
+        odd = n % 2 == 1
+        if inside_mode == 'parity+first-back':
+            # the first triangle above the ground must be hit from behind (an up-facing face)
+            nzt = np.cross(S[:, 1] - S[:, 0], S[:, 2] - S[:, 0])[:, 2]
+            first = np.full(CELLS * CELLS, -1)
+            zf = np.full(CELLS * CELLS, np.inf)
+            order = np.argsort(-z[up])
+            cc, jj, zz = c[up][order], j[up][order], z[up][order]
+            first[cc] = jj
+            odd &= (first >= 0) & (nzt[np.maximum(first, 0)] > 0)
+        inside |= odd.reshape(CELLS, CELLS)
+    return bandm | inside, bandm, inside
+
+
+def terrain_types(x, y, objs=None, swim=2.0, band=2.0, inside_mode='parity+first-back'):
+    """The MPRR cell types (512 x 512) and liquid heights in quarter yards (int, -1 = none; stored as 0xFFFF).
+
+    0x03 walkable / 0x05 steep: per 2 x 2-cell square, steep when either of its two ADT triangles has normal z under
+    cos 53 deg (pm4lib.quad_min_normal_z). 0x09: MH2O liquid at least `swim` yd deep at the cell centre (the depth
+    rule is open). 0x10: ADT holes, and object_cover(); with liquid it gives 0x29 (0x19, liquid under an object
+    floor, is not generated yet). Returns (types, liquid quarter-yards, details dict)."""
+    g = adt_grid(x, y)
+    if g is None:
+        return None, None, {}
+    H, inner, holes, flags = g
+    T = np.where(quad_min_normal_z(H, inner) >= WALKABLE, 3, 5).astype(np.int32)
+    s0, s1 = cell_centres(x, y)
+    gz = ground_at(H, inner, x, y, s0.ravel(), s1.ravel()).reshape(CELLS, CELLS)
+    R = adt_liquid(x, y)
+    wl = np.kron(R['hmax'], np.ones((4, 4)))
+    liq = np.kron(R['mask'], np.ones((4, 4), bool)) & (wl - gz >= swim)
+    Lq = np.where(liq, np.floor(4 * np.nan_to_num(wl)), -1).astype(np.int32)
+    det = dict(gz=gz, wl=wl, liq=liq)
+    cover = np.kron(holes, np.ones((4, 4), bool))     # ADT holes: always covered (3328/3328 cells on 4 tiles)
+    det['band'] = det['inside'] = np.zeros((CELLS, CELLS), bool)
+    if objs:
+        c2, det['band'], det['inside'] = object_cover(x, y, objs, gz, band, inside_mode)
+        cover = cover | c2
+    T = np.where(liq, np.where(cover, 0x29, 0x09), np.where(cover, 0x11, T))
+    det['cover'] = cover
+    return T, Lq, det
+
+
+def build_mprr(T, Lq):
+    """Minimal quadtree per ADT chunk (32 x 32 cells): an aligned square of one type (and one liquid height) is one leaf.
+    Nodes: the 256 chunk roots in rows, then each root's subtree depth-first (children allocated in quadrant order
+    (x, y), (x+1, y), (x+1, y+1), (x, y+1), each child's subtree written before the next child). Returns (nodes (n,4)
+    uint32 without MPRL ranges, leaf order (node indices in depth-first order))."""
+    nodes = [None] * 256
+    leaves = []
+
+    def same(x0, y0, s):
+        t = T[y0:y0 + s, x0:x0 + s]
+        return np.all(t == t[0, 0])
+
+    def leaf(x0, y0, s):
+        t = int(T[y0, x0])
+        lq = int(Lq[y0, x0]) if t & 8 else -1
+        return [t << 24, (lq & 0xFFFF), x0 | y0 << 16, (x0 + s - 1) | (y0 + s - 1) << 16]
+
+    def make(k, x0, y0, s):
+        if same(x0, y0, s):
+            nodes[k] = leaf(x0, y0, s)
+            leaves.append(k)
+            return
+        h = s // 2
+        kids = []
+        nodes[k] = kids
+        for dx, dy in ((0, 0), (1, 0), (1, 1), (0, 1)):
+            c = len(nodes)
+            nodes.append(None)
+            kids.append(c)
+            make(c, x0 + dx * h, y0 + dy * h, h)
+
+    order = []
+    for r in range(256):
+        make(r, (r % 16) * 32, (r // 16) * 32, 32)
+    # depth-first leaf order over the whole tree: the MPRL order
+    lv = set(leaves)
+
+    def walk(k):
+        if k in lv:
+            order.append(k)
+            return
+        for c in nodes[k]:
+            walk(c)
+    for r in range(256):
+        walk(r)
+    arr = np.zeros((len(nodes), 4), np.uint32)
+    for k, n in enumerate(nodes):
+        arr[k] = n
+    return arr, order
+
+
+# ---------------------------------------------------------------- MSCN polygon points
+
+def centroid(P):
+    """MSCN point of a polygon (stored frame, float64 in, float32 out): triangles (a + b + c) * 0.33333 (the routine's
+    constant, which shifts the point by 1e-5 of the coordinates), other polygons the area centroid in xy, z from the
+    fan triangles. docs/PM4.md, "MSCN"."""
+    P = np.asarray(P, np.float64)
+    if len(P) == 3:
+        return (P.sum(0) * 0.33333).astype(np.float32)
+    X, Y = P[:, 0], P[:, 1]
+    X1, Y1 = np.roll(X, -1), np.roll(Y, -1)
+    cr = X * Y1 - X1 * Y
+    A = cr.sum() / 2
+    if abs(A) < 1e-12:
+        return P.mean(0).astype(np.float32)
+    cx, cy = ((X + X1) * cr).sum() / (6 * A), ((Y + Y1) * cr).sum() / (6 * A)
+    # z: the fan triangles from vertex 0, weighted by their xy areas (polygons are not exactly planar; best of the
+    # tested formulas, 0.81-0.83 within 0.01 yd on 32_23 and 46_52)
+    a = P[0]
+    b, c = P[1:-1], P[2:]
+    w = 0.5 * ((b[:, 0] - a[0]) * (c[:, 1] - a[1]) - (c[:, 0] - a[0]) * (b[:, 1] - a[1]))
+    z = ((a[2] + b[:, 2] + c[:, 2]) / 3 * w).sum() / w.sum() if abs(w.sum()) > 1e-12 else P[:, 2].mean()
+    return np.array([cx, cy, z], np.float32)
+
+
+def newell(P):
+    P = np.asarray(P, np.float64)
+    Q = np.roll(P, -1, 0)
+    n = np.array([((P[:, 1] - Q[:, 1]) * (P[:, 2] + Q[:, 2])).sum(), ((P[:, 2] - Q[:, 2]) * (P[:, 0] + Q[:, 0])).sum(),
+                  ((P[:, 0] - Q[:, 0]) * (P[:, 1] + Q[:, 1])).sum()])
+    return n / max(np.linalg.norm(n), 1e-30)
+
+
+def plane(P):
+    """MSUR normal and d: the Newell normal, d through vertex 0 (n . v0 + d = 0)."""
+    n = newell(P)
+    return n.astype(np.float32), np.float32(-(n @ np.asarray(P[0], np.float64)))
+
+
+# ---------------------------------------------------------------- MPRL contacts
+
+def leaf_list(nodes, order):
+    """[(node index, type, (x0, y0, x1, y1), liquid quarter-yards or None)] in depth-first (MPRL) order."""
+    out = []
+    for k in order:
+        n = nodes[k]
+        t = int(n[0] >> 24) & 0xFF
+        r = (int(n[2] & 0xFFFF), int(n[2] >> 16), int(n[3] & 0xFFFF), int(n[3] >> 16))
+        lq = np.int16(n[1] & 0xFFFF) if t & 8 else None
+        out.append((k, t, r, lq))
+    return out
+
+
+def contact_point(x, y, P, mscn, rect):
+    """The contact of polygon P (stored frame) in a leaf (rect in cells): the leaf cell nearest the polygon's MSCN
+    point; its centre if inside the polygon (edge -1), else the perpendicular foot on the line of the edge the centre
+    is furthest outside of, not clamped to the segment. Returns (point v, u in cells, edge index, outside distance
+    in cells, the foot's parameter t along the edge)."""
+    u = (P[:, 1] - x * TILE) / CELL
+    v = (P[:, 0] - y * TILE) / CELL
+    area = (u * np.roll(v, -1) - np.roll(u, -1) * v).sum()
+    gu = (float(mscn[1]) - x * TILE) / CELL
+    gv = (float(mscn[0]) - y * TILE) / CELL
+    x0, y0, x1, y1 = rect
+    U = np.clip(np.floor(gu), x0, x1) + 0.5
+    V = np.clip(np.floor(gv), y0, y1) + 0.5
+    du, dv = np.roll(u, -1) - u, np.roll(v, -1) - v
+    out = -(du * (V - v) - dv * (U - u)) * np.sign(area) / np.maximum(np.hypot(du, dv), 1e-12)
+    k = int(np.argmax(out))
+    if out[k] <= 0:
+        return V, U, -1, 0.0, 0.0
+    t = ((U - u[k]) * du[k] + (V - v[k]) * dv[k]) / max(du[k] ** 2 + dv[k] ** 2, 1e-12)
+    return v[k] + t * dv[k], u[k] + t * du[k], k, float(out[k]), float(t)
+
+
+def plane_z(n, d, s0, s1):
+    return -(n[0] * s0 + n[1] * s1 + d) / n[2] if abs(n[2]) > 1e-9 else np.nan
+
+
+def contacts(x, y, leaves, polys, mscn, normals_, ds, H, inner, linked=frozenset(), reach=2.5, below=1.0, edge_lo=-1.6,
+             edge_hi=1.5, candidates=False):
+    """MPRL records: for every terrain leaf that is not under an object (no bit 0x10) and every polygon whose xy box
+    comes within `reach` cells of the leaf, the contact_point(); kept when
+      interior (edge -1): the polygon lies 0 to `below` yd under the ground at the cell centre (stored at ground height);
+      edge point: the foot lies on the edge segment (not on its extension), the edge has no MSLK link ((polygon,
+                  edge) not in `linked`), the foot is within [edge_lo, edge_hi] yd of the ground there and within `reach`
+                  cells of the cell centre; stored at the foot's plane height, or at the ground when the plane is
+                  under it. Working: Jaccard 0.56 against the dry edge contacts of 5 tiles (docs/PM4.md, MPRL).
+    Liquid leaves: not generated yet (water-surface contacts). Returns a list of dicts in MPRL order (leaf order,
+    then polygon index), or every candidate with its measures when candidates=True."""
+    boxes = np.array([[(P[:, 1].min() - x * TILE) / CELL, (P[:, 0].min() - y * TILE) / CELL,
+                       (P[:, 1].max() - x * TILE) / CELL, (P[:, 0].max() - y * TILE) / CELL] for P in polys]) if polys else np.zeros((0, 4))
+    out = []
+    for k, t, rect, lq in leaves:
+        if t & 0x10:
+            continue
+        x0, y0, x1, y1 = rect
+        near = np.flatnonzero((boxes[:, 0] <= x1 + 1 + reach) & (boxes[:, 2] >= x0 - reach) &
+                              (boxes[:, 1] <= y1 + 1 + reach) & (boxes[:, 3] >= y0 - reach))
+        for i in near:
+            V, U, e, dist, tt = contact_point(x, y, polys[i], mscn[i], rect)
+            s0, s1 = y * TILE + V * CELL, x * TILE + U * CELL
+            # ground at the chosen cell's centre
+            gc_u = np.clip(np.floor((float(mscn[i][1]) - x * TILE) / CELL), x0, x1) + 0.5
+            gc_v = np.clip(np.floor((float(mscn[i][0]) - y * TILE) / CELL), y0, y1) + 0.5
+            g = float(adt_height(H, inner, np.array([gc_u / 4]), np.array([gc_v / 4]))[0])
+            z = plane_z(normals_[i], ds[i], s0, s1)
+            gf = float(adt_height(H, inner, np.array([U / 4]), np.array([V / 4]))[0]) if e >= 0 else g
+            reach_d = np.hypot(V - gc_v, U - gc_u)
+            rec = dict(leaf=k, type=t, surface=int(i), edge=e, s=(s0, s1), z=z, ground=g, gfoot=gf, dist=dist, reach=reach_d,
+                       wet=bool(t & 8), cell=(gc_u, gc_v), t=tt)
+            if candidates:
+                out.append(rec)
+                continue
+            if t & 8:
+                continue
+            if e < 0:
+                if 0 <= g - z <= below:
+                    rec['p'] = (s0, s1, g)
+                    out.append(rec)
+            elif 0 <= tt <= 1 and (int(i), e) not in linked and edge_lo <= z - gf <= edge_hi and reach_d <= reach:
+                rec['p'] = (s0, s1, max(z, gf))      # an edge under the ground is stored at the ground
+                out.append(rec)
+    return out
+
+
+# ---------------------------------------------------------------- floors
+
+M2_MIN_TRIANGLE = 1.0   # yd2: smaller walkable M2 triangles are dropped before the merge (32_23: kept down to 1.035, dropped up to 0.918)
+M2_MIN_AREA = 0.0       # yd2: merged polygons under this are dropped (none needed once small triangles go first)
+M2_MIN_PIECE = 0.0      # yd2: pieces under this are dropped (likewise)
+
+
+def _pieces(tris_idx, walk, area):
+    """Walkable triangles joined by shared edges: (piece id per triangle (-1 if not walkable), piece areas)."""
+    par = {j: j for j in np.flatnonzero(walk)}
+
+    def find(a):
+        while par[a] != a:
+            par[a] = par[par[a]]
+            a = par[a]
+        return a
+    be = collections.defaultdict(list)
+    for j in par:
+        for k in range(3):
+            be[frozenset((tris_idx[j][k], tris_idx[j][(k + 1) % 3]))].append(j)
+    for js in be.values():
+        for a in js[1:]:
+            par[find(a)] = find(js[0])
+    pid = np.full(len(tris_idx), -1)
+    pa = collections.Counter()
+    for j in par:
+        pid[j] = find(j)
+        pa[pid[j]] += area[j]
+    return pid, pa
+
+
+def tile_clip(P, x, y):
+    import wmo_floor_merge as M
+    return M.tile_clip(np.asarray(P, np.float64), x, y)
+
+
+def m2_floors(x, y, o, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_AREA, min_piece=M2_MIN_PIECE, clip=True, straight='drop'):
+    """Class-3 polygons of one MDDF placement (stored frame, in seed order): its walkable collision triangles of at
+    least `min_tri` yd2, merged by the directed merge (wmo_floor_merge.directed_merge, one group), clipped to the
+    tile. Lone polygons are kept."""
+    import wmo_floor_merge as M
+    c = models.m2_collision(o['m']['file'])
+    if c is None or not len(c[1]):
+        return []
+    V, I = c
+    I = I.astype(int)
+    W = models.place(V, o['m'])
+    T = W[I]
+    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    area = 0.5 * np.linalg.norm(n, axis=1)
+    walk = (n[:, 2] / np.maximum(2 * area, 1e-12) >= WALKABLE) & (area >= min_tri)
+    if not walk.any():
+        return []
+    vw, inv = np.unique(np.round(W, 6), axis=0, return_inverse=True)
+    tw = inv.reshape(-1)[I]
+    pid, pa = _pieces(tw, walk, area)
+    vpiece = {int(v): pid[j] for j in np.flatnonzero(walk) for v in tw[j]}
+    out = []
+    for r in directed_merge(vw, tw, np.zeros(len(tw), int), walk, straight):
+        P = vw[r]
+        a = abs(0.5 * (P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1]).sum())
+        if a < min_area or pa[vpiece[int(r[0])]] < min_piece:
+            continue
+        S = to_stored(P)
+        if clip:
+            S = tile_clip(S, x, y)
+            if len(S) < 3:
+                continue
+        out.append(dict(P=S, cls=3, key=0, obj=o))
+    return out
+
+
+def wmo_floors(x, y, o, rng=None, rules=(1, 2, 3), clip=True):
+    """Polygons of one MODF placement (stored frame, in seed order), docs/PM4.md "How the data was generated" step 1:
+    walkable collidable triangles; rule 1 (a walkable face of the WMO less than 2 yd above) and rule 2 (inside a
+    solid: 6 of 8 level rays from 0.5 yd up see a back face first) drop a triangle when half its sample points are
+    removed (the real bake cuts the triangle instead: other agent's area); rule 3 drops step groups
+    (walk_groups) that the merge makes into one polygon; directed merge per WMO group; tile clipping.
+    Class: 0x10 | 0x02 for an exterior group (MOGP 0x8) | 0x01 for MOGP 0x8000 (working)."""
+    import wmo_floor_merge as M
+    import wmo_floors as WF
+    import walk_groups as WG
+    rng = rng or np.random.default_rng(0)
+    g, t, L, f, gs = wmo_collision(o['m']['file'])
+    if not len(L):
+        return []
+    Wt = o['tris']                                           # placed world triangles
+    n = np.cross(Wt[:, 1] - Wt[:, 0], Wt[:, 2] - Wt[:, 0])
+    area = 0.5 * np.linalg.norm(n, axis=1)
+    nz = n[:, 2] / np.maximum(2 * area, 1e-12)
+    walk = nz >= WALKABLE
+    if not walk.any():
+        return []
+    keep = walk.copy()
+    if 1 in rules or 2 in rules:
+        js = np.flatnonzero(walk)
+        pts, owner = [], []
+        for j in js:
+            k = max(3, int(area[j] * 4))
+            r = rng.random((k, 2))
+            r[r.sum(1) > 1] = 1 - r[r.sum(1) > 1]
+            pts.append(Wt[j][0] + r[:, :1] * (Wt[j][1] - Wt[j][0]) + r[:, 1:] * (Wt[j][2] - Wt[j][0]))
+            owner += [j] * k
+        pts = np.concatenate(pts)
+        owner = np.array(owner)
+        rem = np.zeros(len(pts), bool)
+        if 1 in rules:
+            Tu, Iu = WF.raycast(pts + [0, 0, 0.02], [0, 0, 1.0], Wt)
+            rem |= (Iu >= 0) & (nz[np.maximum(Iu, 0)] >= WALKABLE) & (Tu < 2.0)
+        if 2 in rules:
+            back = np.zeros(len(pts), int)
+            for ang in np.arange(8) * np.pi / 4:
+                d = np.array([np.cos(ang), np.sin(ang), 0.0])
+                T_, I_ = WF.raycast(pts + [0, 0, 0.5], d, Wt)
+                back += (I_ >= 0) & ((n[np.maximum(I_, 0)] @ d) > 0)
+            rem |= back >= 6
+        frac = np.bincount(owner, rem, minlength=len(Wt)) / np.maximum(np.bincount(owner, minlength=len(Wt)), 1)
+        keep &= frac < 0.5
+    vertices, inv = np.unique(L.reshape(-1, 3), axis=0, return_inverse=True)
+    tris = inv.reshape(-1, 3)
+    if 3 in rules and keep.any():
+        PC = WG.pieces(Wt, np.where(keep, nz, -1.0))
+        P, pid, edge = WG.piece_points(Wt, PC, rng)
+        Lk = WG.links(P, pid, Wt)
+        gz = WG.ground_heights(P)
+        Lk.update(WG.ground_links(P, pid, edge, gz, len(PC)))
+        comp = WG.components(len(PC) + 1, Lk)
+        owner = {j: i for i, js in enumerate(PC) for j in js}
+        rings = M.directed_merge(vertices, tris, g, keep)
+        npoly = collections.Counter()
+        # polygons per step group: each ring counted for the group of a kept triangle on one of its edges
+        edge_tri = {}
+        for j in np.flatnonzero(keep):
+            for k in range(3):
+                edge_tri[(tris[j][k], tris[j][(k + 1) % 3])] = j
+        for r in rings:
+            j = None
+            for k in range(len(r)):
+                j = edge_tri.get((r[k], r[(k + 1) % len(r)]))
+                if j is not None:
+                    break
+            if j is not None:
+                npoly[comp[owner[j]]] += 1
+        for i, js in enumerate(PC):
+            if npoly[comp[i]] == 1:
+                keep[js] = False
+    out = []
+    for r in M.directed_merge(vertices, tris, g, keep):
+        S = to_stored(models.place(vertices[r], o['m']))
+        if clip:
+            S = tile_clip(S, x, y)
+            if len(S) < 3:
+                continue
+        out.append(dict(P=S, ring=r, obj=o))
+    # class bits from the ring's group
+    edge_g = {}
+    for j in np.flatnonzero(keep):
+        for k in range(3):
+            edge_g[(tris[j][k], tris[j][(k + 1) % 3])] = g[j]
+    for q in out:
+        r = q.pop('ring')
+        gi = next((edge_g[(r[k], r[(k + 1) % len(r)])] for k in range(len(r)) if (r[k], r[(k + 1) % len(r)]) in edge_g), 0)
+        fl = gs[gi]['flags'] if gi < len(gs) else 0
+        q['cls'] = 0x10 | (0x02 if fl & 0x8 else 0) | (0x01 if fl & 0x8000 else 0)
+        q['key'] = o['key']
+        q['group'] = int(gi)
+    return out
+
+
+def directed_merge(vertices, triangles, groups, walkable, straight='drop'):
+    """wmo_floor_merge.directed_merge (the other agent's model) with one switch for the experiments here:
+    straight='drop' is that model (a corner within 0.001 yd of the segment between its neighbours is allowed and
+    dropped); 'reject' refuses a merge that would create such a straight corner, except where the receiver already
+    had it."""
+    import wmo_floor_merge as M
+    if straight == 'drop':
+        return M.directed_merge(vertices, triangles, groups, walkable)
+    loops = {i: tuple(triangles[i]) for i in np.flatnonzero(walkable)}
+    adjacent = collections.defaultdict(set)
+
+    def index(i, add):
+        for edge in M.edges(loops[i]):
+            (adjacent[edge].add if add else adjacent[edge].discard)(i)
+    for i in loops:
+        index(i, True)
+    for i in list(loops):
+        while i in loops:
+            loop = loops[i]
+            p = vertices[list(loop)]
+            n = M.plane_normal(p)
+            joined = False
+            for k, (a, b) in enumerate(M.edges(loop)):
+                for j in sorted(adjacent.get((b, a), ())):
+                    donor = loops[j]
+                    if i == j or groups[i] != groups[j] or len(set(loop).intersection(donor)) != 2:
+                        continue
+                    if np.max(abs((vertices[list(donor)] - p[0]) @ n)) > M.PLANE_TOL:
+                        continue
+                    start = (donor.index(a) + 1) % len(donor)
+                    extra = (donor[start:] + donor[:start])[:-2]
+                    merged = loop[:k + 1] + extra + loop[k + 1:]
+                    t = M.boundary_turns(vertices[list(merged)])
+                    if np.any(t < 0) or not 3 <= np.count_nonzero(t) <= 10:
+                        continue
+                    if np.any(t == 0):
+                        continue
+                    index(i, False)
+                    index(j, False)
+                    del loops[j]
+                    loops[i] = tuple(merged)
+                    index(i, True)
+                    joined = True
+                    break
+                if joined:
+                    break
+            if not joined:
+                break
+    out = []
+    for loop in loops.values():
+        idx = np.array(loop)
+        keep = M.boundary_turns(vertices[idx]) != 0
+        out.append(idx[keep] if np.count_nonzero(keep) >= 3 else idx)
+    return out
+
+
+# ---------------------------------------------------------------- MSLK adjacency (working baseline)
+
+def link_candidates(polys, max_offset=1.5, max_step=1.95, min_overlap=0.01):
+    """Edge-to-polygon adjacency (stored frame polygons, one tile): for polygon A's edge e and another polygon B with
+    an edge f lying outside A along e (horizontal offset of f's ends from e's line at most `max_offset`, overlapping
+    e by at least `min_overlap` yd, B's centroid on e's outer side), the step dz = B's edge height minus A's at the
+    middle of the overlap, kept within +-`max_step`. Returns [(A, e, B, flags, offset, overlap, dz, s0, s1)] (s0..s1:
+    the overlap along e, yd from its start) with the flags
+    of docs/PM4.md: 1 when f is e reversed (both ends within 1 mm), else 2 when collinear (offset <= 0.1 yd) or 4,
+    plus 8 when B is higher (dz > 0.5)."""
+    n = len(polys)
+    lo = np.array([P.min(0) for P in polys])
+    hi = np.array([P.max(0) for P in polys])
+    cen = np.array([P.mean(0) for P in polys])
+    out = []
+    for A in range(n):
+        PA = polys[A]
+        sa = (PA[:, 0] * np.roll(PA[:, 1], -1) - np.roll(PA[:, 0], -1) * PA[:, 1]).sum()
+        near = np.flatnonzero(np.all(lo[:, :2] <= hi[A, :2] + max_offset, 1) & np.all(hi[:, :2] >= lo[A, :2] - max_offset, 1) &
+                              (lo[:, 2] <= hi[A, 2] + max_step + 0.1) & (hi[:, 2] >= lo[A, 2] - max_step - 0.1))
+        for e in range(len(PA)):
+            a, b = PA[e], PA[(e + 1) % len(PA)]
+            d = b[:2] - a[:2]
+            L = np.linalg.norm(d)
+            if L < 1e-6:
+                continue
+            u = d / L
+            out_n = np.array([u[1], -u[0]]) * np.sign(sa)        # points away from A's interior
+            for B in near:
+                if B == A:
+                    continue
+                if (cen[B, :2] - a[:2]) @ out_n <= 0:
+                    continue
+                PB = polys[B]
+                best = None
+                for k in range(len(PB)):
+                    c, dd = PB[k], PB[(k + 1) % len(PB)]
+                    off = max(abs((c[:2] - a[:2]) @ out_n), abs((dd[:2] - a[:2]) @ out_n))
+                    if off > max_offset:
+                        continue
+                    t0, t1 = sorted([(c[:2] - a[:2]) @ u, (dd[:2] - a[:2]) @ u])
+                    ov = min(L, t1) - max(0.0, t0)
+                    if ov < min_overlap:
+                        continue
+                    tm = (max(0.0, t0) + min(L, t1)) / 2
+                    za = a[2] + (b[2] - a[2]) * tm / L
+                    cd = dd[:2] - c[:2]
+                    tb = np.clip(((a[:2] + u * tm - c[:2]) @ cd) / max(cd @ cd, 1e-12), 0, 1)
+                    dz = c[2] + (dd[2] - c[2]) * tb - za
+                    if abs(dz) > max_step:
+                        continue
+                    if best is None or off < best[0]:
+                        exact = np.linalg.norm(c - b) < 1e-3 and np.linalg.norm(dd - a) < 1e-3
+                        best = (off, ov, dz, exact, max(0.0, t0), min(L, t1))
+                if best is None:
+                    continue
+                off, ov, dz, exact, s0, s1 = best
+                fl = 1 if exact else (2 if off <= 0.1 else 4) | (8 if dz > 0.5 else 0)
+                out.append((A, e, int(B), fl, off, ov, dz, s0, s1))
+    return out

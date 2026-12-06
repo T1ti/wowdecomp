@@ -49,6 +49,28 @@ for x, y, f in tiles():
         count('MSCN count = len(MSUR) + MSLK connection ids', len(p.mscn) == len(m) + nconn, 1)
         count('MSLK 0x12 = 0x8000, 0x02 = 0', bool(np.all(p.mslk['x8000'] == 0x8000) and np.all(p.mslk['pad'] == 0)), 1)
         count('MSLK 0x0C high word 0xFFFF', bool(np.all((p.mslk['tile'] >> 16) == 0xFFFF)), 1)
+        # link order inside a polygon's window: exact (flag 1) links first, then the others by edge index
+        lo_ok = lo_n = 0
+        for i in np.flatnonzero(m['nlinks'] > 1):
+            f0, nl = int(m['firstLink'][i]), int(m['nlinks'][i])
+            kk = [(int(p.mslk['flags'][j]) != 1, int(p.mslk['edge'][j])) for j in range(f0, f0 + nl)]
+            lo_n += 1
+            lo_ok += all(kk[a] <= kk[a + 1] for a in range(nl - 1))
+        count('MSLK order in a polygon: flag-1 links first, then by edge index (~95% expected)', lo_ok, lo_n)
+        conn = p.mslk['conn'].astype(np.int64)
+        _, first_at = np.unique(conn, return_index=True)
+        count('MSLK connection ids numbered in order of first use', bool(np.all(np.diff(np.sort(first_at)) > 0) and
+              np.array_equal(conn[np.sort(first_at)], np.arange(len(first_at)))), 1)
+        own_ = p.link_owner()
+        by_id = collections.defaultdict(list)
+        for j, c_ in enumerate(conn.tolist()):
+            by_id[c_].append(j)
+        two = [js for js in by_id.values() if len(js) == 2]
+        count('MSLK connection id used by 1 or 2 links; a shared id joins the two directions of one link',
+              sum(1 for js in two if p.mslk['tile'][js[0]] == me and p.mslk['tile'][js[1]] == me and
+                  int(p.mslk['ref'][js[0]]) == own_[js[1]] and int(p.mslk['ref'][js[1]]) == own_[js[0]]) +
+              sum(1 for js in two if not (p.mslk['tile'][js[0]] == me and p.mslk['tile'][js[1]] == me)),
+              len(two) + sum(1 for js in by_id.values() if len(js) > 2))
         dry = (m['cls'] & 0x04) == 0
         count('MSUR without bit 0x04: normal z >= cos 53 deg (0.601815), the terrain limit too',
               int(np.sum(m['nrm'][dry][:, 2] >= WALKABLE_NZ - 1e-6)), int(dry.sum()))
@@ -91,6 +113,16 @@ for x, y, f in tiles():
         count('MPRR leaf rect = its place in the tree', ok_rect, nleaves)
         count('MPRR minimal: siblings that are all leaves differ in type', minimal, bottom)
         count('MPRR leaf (0x00, 0x02) covers every MPRL record once', int(np.sum(mprl_cover == 1)), len(p.mprl))
+        dfs, st = [], list(range(255, -1, -1)) if n >= 256 else []
+        while st:
+            k = st.pop()
+            if leaf[k]:
+                dfs.append(k)
+            else:
+                st += [int(c) for c in raw[k][::-1]]
+        firsts = [(int(raw[k][0] & 0xFFFF), int((raw[k][0] >> 16) & 0xFF)) for k in dfs if (raw[k][0] >> 16) & 0xFF]
+        count('MPRL records in depth-first leaf order (chunk roots in rows, quadrants in order)',
+              bool(all(b[0] == a[0] + a[1] for a, b in zip(firsts, firsts[1:]))), 1)
         nonliq = leaf & (((raw[:, 0] >> 24) & 0x08) == 0)
         count('MPRR non-liquid leaf 0x04 = 0xFFFF', int(np.sum((raw[nonliq, 1] & 0xFFFF) == 0xFFFF)), int(nonliq.sum()))
         if len(p.mprl):
@@ -219,6 +251,14 @@ for (x, y) in ADT_TILES:
         count('terrain: cell type 0x03/0x05 = per-cell slope rule (99.4% expected)', int(np.sum((pred == T)[m])), int(m.sum()))
         pred = np.where(quad_min_normal_z(H, inner) >= WALKABLE_NZ, 3, 5)
         count('terrain: cell type 0x03/0x05 = per-quadrant slope rule, 53 deg (99.98% expected)', int(np.sum((pred == T)[m])), int(m.sum()))
+        hm = np.kron(holes, np.ones((4, 4), bool))
+        count('terrain: cells in ADT holes carry the object bit 0x10 (0x11/0x19)', int(np.sum((T[hm] & 0x10) > 0)), int(hm.sum()))
+        import pm4gen as _pg
+        raw_, leaf_ = p.mprr_nodes()
+        n2, _ = _pg.build_mprr(T, np.where((T & 8) > 0, L, -1))
+        same = len(n2) == len(raw_) and bool(np.all(n2[~leaf_] == raw_[~leaf_])) and bool(np.all(n2[leaf_][:, 1:] == raw_[leaf_][:, 1:])) \
+            and bool(np.all((n2[leaf_, 0] >> 24) == (raw_[leaf_, 0] >> 24)))
+        count('MPRR rebuilt from the cell types (minimal quadtree, depth-first per chunk): identical nodes', same, 1)
         R = adt_liquid(x, y)
         M = np.kron(R['mask'], np.ones((4, 4), bool))
         W = np.kron(R['hmax'], np.ones((4, 4)))
@@ -324,6 +364,22 @@ if os.environ.get('WOW_CLIENT_ROOT'):
                 multi_keep += kf > 0.5
     count('32_23 WMOs: step groups of one polygon dropped (~90% expected)', lone_drop, lone)
     count('32_23 WMOs: step groups of several polygons kept (~95% expected)', multi_keep, multi)
+
+# ---- reference generator (pm4gen.py) on the original tile 32_23: object cover of the terrain, and the M2 floors
+if os.environ.get('WOW_CLIENT_ROOT'):
+    import pm4gen as pg
+    import pm4diff as pd
+    p = Pm4(pm4_path(32, 23))
+    objs = pd.baked_objects(32, 23)
+    T, Lq, det = pg.terrain_types(32, 23, objs)
+    A, _ = p.type_raster()
+    r_, g_ = (A & 0x10) > 0, (T & 0x10) > 0
+    count('32_23 cover bit 0x10: band 0-2 yd above ground or inside an object, IoU (~0.97 expected)', int((r_ & g_).sum()), int((r_ | g_).sum()))
+    pd.refit_m2_scales(32, 23, p, objs)
+    gl = [q for o in objs if o['kind'] == 'm2' for q in pg.m2_floors(32, 23, o)]
+    obs = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3)]
+    mp, _ = pd.match_polygons(obs, [q['P'] for q in gl])
+    count('32_23 M2 floors: triangles >= 1 yd2, directed merge, full rotation; polygons reproduced (~85% expected)', len(mp), len(obs))
 
 width = max(len(k) for k in results)
 for k, (a, b) in results.items():

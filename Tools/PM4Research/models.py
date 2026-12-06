@@ -1,7 +1,7 @@
 """WMO and M2 collision geometry from an extracted client (WOW_CLIENT_ROOT), placed as the ADT places them.
 
 Placement (checked against PM4 vertices, docs/PM4.md "How the data was generated"): world = R_z(rot[1] + 180 deg) *
-(scale * local) + placement_world(pos). Only the yaw is applied; rot[0]/rot[2] are 0 on the objects compared.
+R_y(rot[0]) * R_x(rot[2]) * (scale * local) + placement_world(pos).
 """
 import os
 import math
@@ -86,10 +86,26 @@ def wmo_groups(name):
     return groups
 
 
+def rotation(placement):
+    """The placement's rotation in world axes: R_z(rot[1] + 180) . R_y(rot[0]) . R_x(rot[2]) (degrees). Fitted on the
+    tilted M2s of the original tiles (dock beams, fallen trees, wagons, fences): with it 569 of 617 class-3 corners on
+    29_18 and all 1326 on 32_23 lie on the placed collision (yaw only: 0.49 on 29_18). docs/PM4.md, "M2 floors"."""
+    def R(axis, deg):
+        a = math.radians(deg)
+        c, s = math.cos(a), math.sin(a)
+        return {0: np.array([[1, 0, 0], [0, c, -s], [0, s, c]]), 1: np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]),
+                2: np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])}[axis]
+    rx, ry, rz = placement['rot']
+    return R(2, ry + 180.0) @ R(1, rx) @ R(0, rz)
+
+
 def place(V, placement):
-    """Model-local vertices to world, as MODF/MDDF place them (yaw + 180 degrees, scale / 1024)."""
-    a = math.radians(placement['rot'][1] + 180.0)
-    ca, sa = math.cos(a), math.sin(a)
+    """Model-local vertices to world, as MODF/MDDF place them (rotation() above, scale / 1024)."""
     W = V * (placement.get('scale', 1024) / 1024.0)
-    Wr = np.c_[ca * W[:, 0] - sa * W[:, 1], sa * W[:, 0] + ca * W[:, 1], W[:, 2]]
+    if placement['rot'][0] or placement['rot'][2]:
+        Wr = W @ rotation(placement).T
+    else:   # yaw only: the exact arithmetic the earlier studies used
+        a = math.radians(placement['rot'][1] + 180.0)
+        ca, sa = math.cos(a), math.sin(a)
+        Wr = np.c_[ca * W[:, 0] - sa * W[:, 1], sa * W[:, 0] + ca * W[:, 1], W[:, 2]]
     return Wr + placement_world(np.array(placement['pos']))
