@@ -1042,8 +1042,16 @@ cutters with the fit plane 508; the 0.2 mm limit 517; welding 520; the clip befo
   - Using the file's own polygons of the other objects as cutters instead (as a test: `m2_floors(other_polys=...)`)
     gives 529 / 210 / 82: the merged polygons do no better than the triangles.
   - Cutter triangles under 1 yd² add 29_18 extras and gain nothing.
-  - Still open: WestfallShed 1113214 against Westfall_HumanTwoStory 1113033 (strips along the house's walls, 0 of 6,
-    `camGoto 4607.4 -360.4 287 0 -60`);
+  - Still open: WestfallShed 1113214 against Westfall_HumanTwoStory 1113033 (0 of 6, `camGoto 4607.4 -360.4 287 0 -60`).
+    Seen by the user (2026-12-06): the house's roof cuts through the shed's eave, not with its top surface but with
+    the roof slab's vertical side. Measured: three cut corners lie on the house's vertical faces t1628, t1813, t1585
+    (normal (-0.67, -0.74, 0), z 276.5-277.4, the side of a slab the shed roof at z 276.9 runs into) within 1-11 mm;
+    others lie in xy on edges of walkable house faces above it: t1782 and t1783 (flat, 1.0 yd up, only 0.43 yd²
+    each, so below the 1 yd² cutter limit), t387 (1.64 yd up), t117 (2.00 yd up). Letting cutters of any size in
+    still gives 0 of 6 (9 pieces generated): this shed needs the inside-solid rule across objects (floor inside
+    another object's solid goes, cut along the solid's side faces). On WestfallShed 1113213 the user sees three
+    edges on the farmhouse roof (its top edge, the slab's thickness, the underside); the cut follows the edges of
+    the top's walkable triangles;
     the church 1113034 (1 of 4); on 29_18 RedridgeDocksPlank01 1098341, cut into 9 pieces by the boardwalk boards it
     crosses (1 of 9), and the boardwalks (1098166: 26 of 31, 1098167: 21 of 29), whose leftovers are slivers 1.5–6 cm
     wide along plank seams and the sides of the cross boards (the boards' side faces lean, normal z ±0.08, so a plank
