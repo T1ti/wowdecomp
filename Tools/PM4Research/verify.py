@@ -379,7 +379,16 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     gl = [q for o in objs if o['kind'] == 'm2' for q in pg.m2_floors(32, 23, o)]
     obs = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3)]
     mp, _ = pd.match_polygons(obs, [q['P'] for q in gl])
-    count('32_23 M2 floors: triangles >= 1 yd2, directed merge, full rotation; polygons reproduced (~85% expected)', len(mp), len(obs))
+    count('32_23 M2 floors: triangles >= 1 yd2, cut 2 yd under its walkable faces >= 1 yd2, directed merge, full rotation; polygons reproduced (~91% expected)', len(mp), len(obs))
+    # reference filter on 29_18 (scale refit): only the ExcavationRopes are left out, none of the file's polygons
+    p = Pm4(pm4_path(29, 18))
+    objs = pd.baked_objects(29, 18)
+    pd.refit_m2_scales(29, 18, p, objs)
+    st_, drop_ = pd.reference_m2s(29, 18, p, objs)
+    names_ = {o['m']['uid']: o['m']['file'].split(chr(92))[-1].upper() for o in objs}
+    out_ = [u for u, v in st_.items() if v != 'reference']
+    count('29_18 M2 references: left out only the 32 ExcavationRopes (no file polygon), no file polygon dropped',
+          bool(len(out_) == 32 and all(names_[u] == 'EXCAVATIONROPE.M2' and st_[u] == 'no file polygon' for u in out_) and not drop_), 1)
 
 width = max(len(k) for k in results)
 for k, (a, b) in results.items():

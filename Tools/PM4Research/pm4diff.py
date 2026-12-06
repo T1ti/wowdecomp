@@ -31,6 +31,84 @@ def baked_objects(x, y):
             and o['m']['file'].split('\\')[-1].upper() not in NOT_BAKED_MODELS]
 
 
+def point_triangle_distance(P, T):
+    """Distance from each point (n, 3) to the nearest of the triangles (m, 3, 3): (n,)."""
+    best = np.full(len(P), np.inf)
+    if not len(P) or not len(T):
+        return best
+    a, b, c = T[:, 0], T[:, 1], T[:, 2]
+    n = np.cross(b - a, c - a)
+    ln = np.linalg.norm(n, axis=1)
+    ok = ln > 1e-12
+    a, b, c, n = a[ok], b[ok], c[ok], n[ok] / ln[ok, None]
+    for i, q in enumerate(P):
+        d = q - a
+        h = np.einsum('ij,ij->i', d, n)
+        f = q - h[:, None] * n
+        inside = np.ones(len(a), bool)
+        for u, v in ((a, b), (b, c), (c, a)):
+            inside &= np.einsum('ij,ij->i', np.cross(v - u, f - u), n) >= -1e-9
+        dist = np.where(inside, np.abs(h), np.inf)
+        for u, v in ((a, b), (b, c), (c, a)):
+            e = v - u
+            t = np.clip(np.einsum('ij,ij->i', q - u, e) / np.maximum(np.einsum('ij,ij->i', e, e), 1e-18), 0, 1)
+            dist = np.minimum(dist, np.linalg.norm(u + t[:, None] * e - q, axis=1))
+        best[i] = dist.min()
+    return best
+
+
+REFERENCE_TOL = 0.03       # yd: a file corner lies on the placed collision
+REFERENCE_SHARE = 0.95     # share of an object's file polygons that must lie on it
+
+
+def reference_m2s(x, y, p, objs):
+    """docs/PM4.md "Comparison sources": an M2 is a usable reference only where the _obj0 placement still matches the
+    model the bake used. A file class-3 polygon is explained by an M2 when all its corners lie within REFERENCE_TOL of
+    that M2's placed collision faces (cut corners lie on the faces too); an unexplained polygon goes to the M2 whose
+    faces are nearest to its corners (mean distance) among those whose box holds its centroid. Status per M2:
+    'reference' when it explains at least REFERENCE_SHARE of its polygons; 'model changed' when not; 'no file polygon'
+    when it has none but floors are generated for it (not baked, or no walkable collision in the bake's model).
+    Returns ({uid: status}, set of MSUR indices of the polygons that belong to the left-out M2s)."""
+    oi = np.flatnonzero(p.msur['cls'] == 3)
+    polys = [p.polygon(i) for i in oi]
+    cen = np.array([P.mean(0) for P in polys]) if polys else np.zeros((0, 3))
+    m2 = [o for o in objs if o['kind'] == 'm2' and len(o['tris'])]
+    stored = [G.to_stored(o['tris']) for o in m2]
+    boxes = [(S.reshape(-1, 3).min(0) - 0.05, S.reshape(-1, 3).max(0) + 0.05) for S in stored]
+    E = collections.Counter()
+    U = collections.defaultdict(list)
+    for k, P in enumerate(polys):
+        cand = [j for j, (lo, hi) in enumerate(boxes) if np.all((cen[k] >= lo) & (cen[k] <= hi))]
+        if not cand:
+            continue
+        d = {j: point_triangle_distance(P, stored[j]) for j in cand}
+        ok = [j for j in cand if np.all(d[j] <= REFERENCE_TOL)]
+        if ok:
+            for j in ok:
+                E[j] += 1
+        else:
+            U[min(cand, key=lambda j: d[j].mean())].append(int(oi[k]))
+    status, drop = {}, set()
+    for j, o in enumerate(m2):
+        e, u = E[j], len(U[j])
+        if e + u == 0:
+            if G.m2_floors(x, y, o):
+                status[o['m']['uid']] = 'no file polygon'
+        elif e / (e + u) >= REFERENCE_SHARE:
+            status[o['m']['uid']] = 'reference'
+        else:
+            status[o['m']['uid']] = 'model changed'
+            drop.update(U[j])
+    # the polygons a left-out M2 explains go too, unless a reference M2 explains them as well
+    ref = [j for j, o in enumerate(m2) if status.get(o['m']['uid']) == 'reference']
+    for k, P in enumerate(polys):
+        owners = [j for j, (lo, hi) in enumerate(boxes) if np.all((cen[k] >= lo) & (cen[k] <= hi))
+                  and np.all(point_triangle_distance(P, stored[j]) <= REFERENCE_TOL)]
+        if owners and not any(j in ref for j in owners) and any(status.get(m2[j]['m']['uid']) != 'reference' for j in owners):
+            drop.add(int(oi[k]))
+    return status, drop
+
+
 def line(name, a, b, extra=''):
     print('  %-58s %8d / %-8d %6.4f %s' % (name, a, b, a / b if b else 0, extra))
 
@@ -181,12 +259,12 @@ def refit_m2_scales(x, y, p, objs):
     return changed
 
 
-def generate_floors(x, y, objs, verbose=True):
-    """All generated floors of a tile: M2s (MDDF order), then WMOs (MODF order)."""
+def generate_floors(x, y, objs, verbose=True, skip=frozenset()):
+    """All generated floors of a tile: M2s (MDDF order, leaving out the uids in skip), then WMOs (MODF order)."""
     out = []
     t0 = time.time()
     for o in objs:
-        if o['kind'] == 'm2':
+        if o['kind'] == 'm2' and o['m']['uid'] not in skip:
             out += G.m2_floors(x, y, o)
     t1 = time.time()
     for o in objs:
@@ -221,10 +299,18 @@ def match_polygons(observed, generated):
 
 def diff_floors(x, y, p, objs, floors=None):
     print('Floors (generated from the models)')
-    floors = floors if floors is not None else generate_floors(x, y, objs)
+    status, drop = reference_m2s(x, y, p, objs)
+    skip = {u for u, st in status.items() if st != 'reference'}
+    names = {o['m']['uid']: o['m']['file'].split(chr(92))[-1] for o in objs}
+    excl = collections.Counter((names[u], st) for u, st in status.items() if st != 'reference')
+    print('  M2 references: %d placements; left out: %s; %d file polygons on them' % (
+        sum(st == 'reference' for st in status.values()),
+        ', '.join('%s %d (%s)' % (n, c, st) for (n, st), c in excl.most_common()) or 'none', len(drop)))
+    floors = floors if floors is not None else generate_floors(x, y, objs, skip=skip)
     obs = [p.polygon(i) for i in range(len(p.msur))]
     cls = p.msur['cls']
-    for name, osel, gsel in (('M2 (class 3)', cls == 3, lambda q: q['cls'] == 3),
+    m2sel = (cls == 3) & ~np.isin(np.arange(len(cls)), sorted(drop))
+    for name, osel, gsel in (('M2 (class 3, references)', m2sel, lambda q: q['cls'] == 3),
                              ('WMO (bit 0x10, not 0x04)', ((cls & 0x10) > 0) & ((cls & 0x04) == 0), lambda q: q['cls'] != 3)):
         oi = np.flatnonzero(osel)
         gl = [q for q in floors if gsel(q)]

@@ -16,7 +16,7 @@ stage at a time):
   centroids()      MSCN polygon points
   contacts()       MPRL records for given leaves and polygons
   wmo_floors()     WMO floor polygons (walkable filter, removal rules 1-3, directed merge, tile clipping)
-  m2_floors()      M2 floor polygons (triangles >= 1 yd2, directed merge)
+  m2_floors()      M2 floor polygons (triangles >= 1 yd2, cut 2 yd under walkable faces, directed merge)
   link_candidates() MSLK adjacency candidates and their flags
 Not written yet: the layout writer (MSVT/MSVI/MSUR order) and the portal quads.
 """
@@ -484,6 +484,8 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, H, inner, linked=frozenset
 M2_MIN_TRIANGLE = 1.0   # yd2: smaller walkable M2 triangles are dropped before the merge (32_23: kept down to 1.035, dropped up to 0.918)
 M2_MIN_AREA = 0.0       # yd2: merged polygons under this are dropped (none needed once small triangles go first)
 M2_MIN_PIECE = 0.0      # yd2: pieces under this are dropped (likewise)
+M2_CLEARANCE = 2.0      # yd: a floor less than this under a walkable face of at least M2_MIN_TRIANGLE is cut away
+M2_CUT_DZ = 0.1         # yd: faces less than this above the floor do not cut (32_23 and 29_19 best from 0.1 to 0.3)
 
 
 def _pieces(tris_idx, walk, area):
@@ -515,10 +517,166 @@ def tile_clip(P, x, y):
     return M.tile_clip(np.asarray(P, np.float64), x, y)
 
 
-def m2_floors(x, y, o, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_AREA, min_piece=M2_MIN_PIECE, clip=True, straight='drop'):
+def _split(poly, n, d, eps=1e-5):
+    """Split a convex polygon (list of 3D points) by the plane n.q = d: (front, back); a side is None when empty.
+    A crossing point is computed from the edge's endpoints in a fixed order, so two triangles sharing the edge get the
+    same point."""
+    s = [float(n @ q - d) for q in poly]
+    if all(v >= -eps for v in s) or all(v <= eps for v in s):
+        return (poly, None) if sum(s) >= 0 else (None, poly)
+    f, b = [], []
+    for k in range(len(poly)):
+        p, q, sp, sq = poly[k], poly[(k + 1) % len(poly)], s[k], s[(k + 1) % len(poly)]
+        if sp >= -eps:
+            f.append(p)
+        if sp <= eps:
+            b.append(p)
+        if (sp > eps and sq < -eps) or (sp < -eps and sq > eps):
+            if tuple(p) > tuple(q):
+                p, q, sp, sq = q, p, sq, sp
+            c = p + (q - p) * (sp / (sp - sq))
+            f.append(c)
+            b.append(c)
+    return (f if len(f) >= 3 else None), (b if len(b) >= 3 else None)
+
+
+def _crossing(A, n, d, eps=1e-5):
+    """The segment where the plane n.q = d crosses triangle A, or None."""
+    s = A @ n - d
+    if np.all(s > -eps) or np.all(s < eps):
+        return None
+    pts = []
+    for k in range(3):
+        p, q, sp, sq = A[k], A[(k + 1) % 3], s[k], s[(k + 1) % 3]
+        if abs(sp) <= eps:
+            pts.append(p)
+        elif sp * sq < 0 and abs(sq) > eps:
+            pts.append(p + (q - p) * (sp / (sp - sq)))
+    return (pts[0], pts[1]) if len(pts) >= 2 else None
+
+
+def _segment_in_xy(P0, P1, t):
+    """Does the segment P0-P1 overlap triangle t in xy?"""
+    a0, a1 = np.array([P0[0], P0[1]]), np.array([P1[0], P1[1]])
+    tt = t[:, :2]
+    if (tt[1, 0] - tt[0, 0]) * (tt[2, 1] - tt[0, 1]) - (tt[1, 1] - tt[0, 1]) * (tt[2, 0] - tt[0, 0]) < 0:
+        tt = tt[::-1]
+    lo, hi = 0.0, 1.0
+    for k in range(3):
+        u, v = tt[k], tt[(k + 1) % 3]
+        inw = np.array([-(v[1] - u[1]), v[0] - u[0]])
+        f0, f1 = inw @ (a0 - u), inw @ (a1 - u)
+        if f0 < -1e-6 and f1 < -1e-6:
+            return False
+        if f0 < -1e-6 or f1 < -1e-6:
+            r = f0 / (f0 - f1)
+            if f0 < 0:
+                lo = max(lo, r)
+            else:
+                hi = min(hi, r)
+    return hi - lo > 1e-4
+
+
+def clearance_cut(T, walk, C, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ):
+    """Cut walkable triangles where a walkable face (cutter) is less than `clearance` above them.
+    T: triangles (world), walk: indices of the floor triangles, C: cutter triangles (world, walkable, upward).
+    Each floor triangle is split by the vertical planes through the edges of every cutter above it (higher by more
+    than dz_min, less than clearance somewhere) and by the cutter's plane moved down by `clearance`; a piece goes when
+    a cutter covers its centroid at a height between dz_min and clearance above it; a split whose two sides both stay
+    is undone, so only the edges of the removed region remain. Returns [(triangle index, polygon (k, 3))]."""
+    if not len(C):
+        return [(j, T[j]) for j in walk]
+    Cn = np.cross(C[:, 1] - C[:, 0], C[:, 2] - C[:, 0])
+    Cn /= np.linalg.norm(Cn, axis=1)[:, None]
+    clo, chi = C.min(1), C.max(1)
+    out = []
+    for j in walk:
+        A = T[j]
+        alo, ahi = A.min(0), A.max(0)
+        cand = np.flatnonzero(np.all(chi[:, :2] >= alo[:2] - 1e-4, 1) & np.all(clo[:, :2] <= ahi[:2] + 1e-4, 1) &
+                              (chi[:, 2] > alo[2] + dz_min) & (clo[:, 2] < ahi[2] + clearance))
+        cand = [w for w in cand if not np.allclose(C[w], A)]
+        if not cand:
+            out.append((j, A))
+            continue
+        planes = []
+        for w in cand:
+            d = Cn[w] @ (C[w, 0] - [0, 0, clearance])
+            sg = _crossing(A, Cn[w], d)
+            if sg is not None and _segment_in_xy(sg[0], sg[1], C[w]):
+                planes.append((Cn[w], d))
+            for k in range(3):
+                a, b = C[w, k], C[w, (k + 1) % 3]
+                nv = np.array([-(b[1] - a[1]), b[0] - a[0], 0.0])
+                if np.linalg.norm(nv) < 1e-9:
+                    continue
+                nv /= np.linalg.norm(nv)
+                if _crossing(A, nv, nv @ a) is not None:
+                    planes.append((nv, nv @ a))
+        leaves = []
+
+        def build(P, k):
+            while k < len(planes):
+                f, b = _split(P, *planes[k])
+                if f is not None and b is not None:
+                    return ('node', P, build(f, k + 1), build(b, k + 1))
+                k += 1
+            leaves.append(np.array(P))
+            return ('leaf', P, len(leaves) - 1)
+        tree = build(list(A), 0)
+        Cs = C[cand]
+        Cns = Cn[cand]
+        gone = []
+        for P in leaves:
+            q = P.mean(0)
+            a, b, c = Cs[:, 0, :2], Cs[:, 1, :2], Cs[:, 2, :2]
+            det = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+            det = np.where(np.abs(det) < 1e-12, 1e-12, det)
+            u = ((q[0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (q[1] - a[:, 1]) * (c[:, 0] - a[:, 0])) / det
+            v = ((b[:, 0] - a[:, 0]) * (q[1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (q[0] - a[:, 0])) / det
+            inside = (u > 1e-6) & (v > 1e-6) & (u + v < 1 - 1e-6)
+            z = Cs[:, 0, 2] - (Cns[:, 0] * (q[0] - Cs[:, 0, 0]) + Cns[:, 1] * (q[1] - Cs[:, 0, 1])) / Cns[:, 2]
+            gone.append(bool(np.any(inside & (z - q[2] > dz_min) & (z - q[2] < clearance))))
+
+        def collapse(nd):
+            if nd[0] == 'leaf':
+                return (not gone[nd[2]]), ([np.array(nd[1])] if not gone[nd[2]] else [])
+            fa, fl = collapse(nd[2])
+            ba, bl = collapse(nd[3])
+            if fa and ba:
+                return True, [np.array(nd[1])]
+            return False, fl + bl
+        out += [(j, P) for P in collapse(tree)[1]]
+    return out
+
+
+def _m2_cutters(o, others, min_tri):
+    """Walkable triangles of at least min_tri yd2 (world) of this placement and of the other objects near it."""
+    T = o['tris']
+    lo, hi = T.reshape(-1, 3).min(0) - 3, T.reshape(-1, 3).max(0) + 3
+    out = []
+    for q in [o] + [q for q in others if q is not o and q['m']['uid'] != o['m']['uid']]:
+        Q = q['tris']
+        if not len(Q):
+            continue
+        m = np.all((Q.max(1) >= lo) & (Q.min(1) <= hi), 1)
+        if not m.any():
+            continue
+        Q = Q[m]
+        n = np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0])
+        a = 0.5 * np.linalg.norm(n, axis=1)
+        ok = (a >= min_tri) & (n[:, 2] / np.maximum(2 * a, 1e-12) >= WALKABLE)
+        out.append(Q[ok])
+    return np.concatenate(out) if out else np.zeros((0, 3, 3))
+
+
+def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_AREA, min_piece=M2_MIN_PIECE, clip=True,
+              straight='drop', cuts=True):
     """Class-3 polygons of one MDDF placement (stored frame, in seed order): its walkable collision triangles of at
-    least `min_tri` yd2, merged by the directed merge (wmo_floor_merge.directed_merge, one group), clipped to the
-    tile. Lone polygons are kept."""
+    least `min_tri` yd2; with cuts, each is cut away where a walkable face of at least min_tri yd2 of this model (with
+    `others`, also of those objects: 32_23 +3, 29_18 -2, many more pieces) is less than 2 yd above it (clearance_cut);
+    merged by the directed merge (wmo_floor_merge.directed_merge, one group), clipped to the tile. Lone polygons are
+    kept."""
     import wmo_floor_merge as M
     c = models.m2_collision(o['m']['file'])
     if c is None or not len(c[1]):
@@ -532,6 +690,40 @@ def m2_floors(x, y, o, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_AREA, min_piece=
     walk = (n[:, 2] / np.maximum(2 * area, 1e-12) >= WALKABLE) & (area >= min_tri)
     if not walk.any():
         return []
+    if cuts:
+        if not len(o['tris']):
+            o = dict(o, tris=T)
+        pieces = clearance_cut(T, np.flatnonzero(walk), _m2_cutters(o, others or [], min_tri))
+        vid, verts, loops = {}, [], []
+        for _, P in pieces:
+            lp = []
+            for q in P:
+                k = tuple(np.round(q, 4))
+                if k not in vid:
+                    vid[k] = len(verts)
+                    verts.append(q)
+                if not lp or lp[-1] != vid[k]:
+                    lp.append(vid[k])
+            if len(lp) > 1 and lp[0] == lp[-1]:
+                lp = lp[:-1]
+            if len(set(lp)) >= 3:
+                loops.append(tuple(lp))
+        if not loops:
+            return []
+        verts = np.array(verts)
+        out = []
+        for r in directed_merge(verts, loops, np.zeros(len(loops), int), np.ones(len(loops), bool), straight):
+            P = verts[r]
+            a = abs(0.5 * (P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1]).sum())
+            if a < min_area:
+                continue
+            S = to_stored(P)
+            if clip:
+                S = tile_clip(S, x, y)
+                if len(S) < 3:
+                    continue
+            out.append(dict(P=S, cls=3, key=0, obj=o))
+        return out
     vw, inv = np.unique(np.round(W, 6), axis=0, return_inverse=True)
     tw = inv.reshape(-1)[I]
     pid, pa = _pieces(tw, walk, area)

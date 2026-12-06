@@ -213,6 +213,25 @@ flags right on 4662 (99.5%: 0x01 2730/2730, 0x02 1325/1338, 0x04 174/183, 0x0A 3
 (blocked: 53 real of 175; clear: 1665 of 2084). Non-collinear candidates are mostly false (178 of 4161 for flag 4), even the
 nearest one on an edge that has no collinear neighbour (762 of 4158 on 32_23 and 46_52).
 
+**What does not decide existence (measured 2026-12-06, 32_23 and 46_52, candidates from the file's polygons).** Links
+come in reciprocal pairs, so the decision is per polygon pair, not per edge. None of these splits the flag-4 candidates
+(1568 real of 45597): offset (best F1 0.18), overlap, height step, edge length, edge angle, polygon areas, being the
+nearest candidate on the edge (795 real, 3687 false), being each other's nearest (543 / 1927), an exact or collinear
+link on the same edge. Walkable collision under the middle of the gap: 184 real / 3294 false against 52 / 1809 without
+(32_23). Mesh topology, per object (M2 references and WMOs, triangles shared by position, chains through triangles in
+no file polygon):
+
+| | flag 2, 32_23 | flag 2, 46_52 | flag 4, 32_23 | flag 4, 46_52 |
+|---|---|---|---|---|
+| a triangle of A shares an edge with one of B | 234 real / 23 false | 1368 / 320 | 2 / 194 | 19 / 1014 |
+| joined through walkable triangles in no polygon | 21 / 4 | 120 / 42 | 63 / 95 | 14 / 383 |
+| joined through any triangles | 350 / 76 | 620 / 432 | 92 / 1701 | 482 / 5765 |
+| not joined | 838 / 259 | 5004 / 3169 | 63 / 2538 | 652 / 23688 |
+
+On the M2 floors alone (three original tiles), flag-4 pairs joined through triangles the 1 yd² filter dropped are 49
+real / 68 false, against 47 / 271 joined otherwise and 21 / 208 not joined: the dropped slivers explain part of the
+flag-4 links on M2s, not those on WMOs. The links were not taken from the mesh adjacency.
+
 **Order and connection ids (verified).** Inside a polygon's window, the flag-1 links come first, then the others by edge
 index (95.7% of the 380068 windows with two or more links; 99.7% on 60_1, 93.7% on 46_52); same-edge links are not
 ordered by target index. Connection ids are numbered in order of first use along MSLK (309/309 files), and an id is
@@ -474,8 +493,9 @@ lists what is still missing for a faithful generator.
    GuardTower, MSVT matches WMO vertices within 0.001 yd for 98–100% of them. Area check: WG_Wall01 MSUR 381.6 yd²
    against 381.5 for its walkable triangles; GuardTower 3600 against 3609. The WMO's own doodads (MODD) are not used.
 2. **M2 floors.** The walkable collision faces of the ADT's M2 placements (MDDF, full rotation), as class 3 polygons
-   with key 0: triangles under 1 yd² dropped first, then the same directed merge; lone polygons are kept, rules 1–2 do
-   not apply ([M2 floors](#m2-floors)).
+   with key 0: triangles under 1 yd² dropped first; each cut away where a walkable face of the model of at least 1 yd²
+   is 0.1–2 yd above it (rule 1, cut exactly); then the same directed merge; lone polygons are kept, rule 2 does not
+   apply ([M2 floors](#m2-floors)).
 3. **Plane.** The polygon's Newell normal, and d through its vertex 0.
 4. **Adjacency.** MSLK links per edge (full share: flag 1), portals on partly shared or stepped edges (2-yard
    quads; steps up to 1.95 yd), connection ids shared by both directions, linking also across objects and states.
@@ -530,8 +550,24 @@ are vertices, 97–100% lie on its faces):
 - not baked: the 39 FENCE_GHOSTLANDS fences of 32_23 (no polygon on their 300 walkable triangles, no terrain cover) and
   its 11 WestfallBarrel01 at scale 8714 (10 inside the windmill caps, uid 1103920 on the ground at (4731.0, −100.6,
   277.0)): no polygon on their 24 yd² tops, no cover under the one on the ground. Either added after the bake or ignored
-  by it; `pm4diff.NOT_BAKED_*` leaves them out. ElwynnTreeCanopy01 was baked (it covers its cells) but its 1.9 yd² tops
+  by it; `pm4diff.NOT_BAKED_*` leaves them out. **Not a scale limit** (2026-12-06, every tile with an `_obj0`: an M2
+  counts as baked when a file class-3 corner lies within 0.05 yd of a corner of its generated floors): large M2s of
+  other models are baked, DarkIronThrone 45 of 45 at scales 9338–14714, AquaductStone_LongPillar 4 of 4 at 8714 (the
+  barrels' own scale), the Un'Goro crystals 13 of 13 at 9166–13070. Baked share per scale band: 82–92% up to 8192,
+  53 / 73 at 8192–12000, 51 / 65 at 12000–20000, 1 / 47 above 20000. The unbaked large ones are whole models, each
+  found only at large scale: WestfallBarrel01 0 / 14 (32_22 and 32_23, all at 8714), Harpoon01 0 / 45 (19199–23736),
+  AquaductStone_Pillar1 1 / 11, DuskwallowStoneWallPost 0 / 6, AhnQirajSconce01 0 / 4, Barrel01 0 / 1 (27538). Reads as
+  models that had no walkable collision in 2005, not a size cut-off. ElwynnTreeCanopy01 was baked (it covers its cells) but its 1.9 yd² tops
   are made of triangles under 1 yd² ([M2 floors](#m2-floors));
+- **Reference filter (2026-12-06, `pm4diff.reference_m2s`, used by the floors stage).** Models whose data differ from
+  the 3.3.5 files are not references and are left out on both sides of the M2 floor score. A file class-3 polygon is
+  explained by an M2 when all its corners lie within 3 cm of that M2's placed collision faces (cut corners lie on the
+  faces too); an unexplained polygon goes to the M2 whose faces are nearest. An M2 is a reference when it explains at
+  least 95% of its polygons; 'model changed' when not (its polygons leave the score); 'no file polygon' when floors are
+  generated for it but the file has none (its floors leave the score). With the scale refit: 32_23 44 references, none
+  left out; 29_19 35, none; 29_18 75, and the 32 ExcavationRopes left out (no file polygon). Without the refit it also
+  catches 12 re-quantized WinterSpringTree02 on 29_18. A bounding-box attribution does not work: the windmills and the
+  lighthouse, and neighbouring tree canopies, hold each other's polygons in their boxes;
 - 29_18 and 29_19 have only `_obj0` and `.pm4` files, no terrain ADT, but their MPRR has walkable and steep cells
   (0x03/0x05), so there was terrain at the bake. Reachability from the ground cannot be tested there.
 
@@ -814,14 +850,17 @@ slivers of 0.23 yd² or less.
 
 **The rules (working, 2026-12-06; `pm4gen.m2_floors`, checked in `verify.py`).** The walkable triangles of the M2's
 collision mesh (normal z ≥ 0.601815), placed with the full rotation; **triangles under 1 yd² are dropped before the
-merge**; the rest merged by the WMO directed merge ([Merging](#merging)) as one group; clipped to the tile. No removal
-rule 1 or 2 (kept tops have walkable faces 1.2 yd above and 8 of 8 inside rays) and no lone-polygon rule.
+merge**; **each kept triangle is cut away where a walkable face of the same model, of at least 1 yd², lies 0.1–2 yd
+above it** (`pm4gen.clearance_cut`); the pieces merged by the WMO directed merge ([Merging](#merging)) as one group;
+clipped to the tile. No inside rule (rule 2) and no lone-polygon rule.
 
-| tile | file M2 polygons | reproduced exactly | generated | with `--refit-scale` |
+| tile | file M2 polygons | full rotation | with `--refit-scale` | with the cut (and the refit) |
 |---|---|---|---|---|
-| 32_23 | 551 | 453 (vertex 0 right: 452) | 518 | 469 |
-| 29_18 | 232 | 114 | 264 | 202 |
-| 29_19 | 82 | 47 | 81 | 77 |
+| 32_23 | 551 | 453 (vertex 0 right: 452) | 469 (518 generated) | 503 (555 generated) |
+| 29_18 | 232 | 114 | 202 (264) | 206 (278) |
+| 29_19 | 82 | 47 | 77 (81) | 77 (81) |
+
+The cut gains 34 + 4 + 0 polygons and loses none.
 
 - **How the threshold was found.** With every walkable triangle merged, 375 of 551 match on 32_23, and the generated
   polygons under 1 yd² are absent from the file (667 absent against 9 present; narrower than 0.5 yd: 716 against 1). The
@@ -830,14 +869,40 @@ rule 1 or 2 (kept tops have walkable faces 1.2 yd above and 8 of 8 inside rays) 
   filter acts on triangles, not merged polygons. Kept triangles go down to 1.035 yd² (the waterwheel's t68), dropped ones
   up to 0.918 (t132): the limit lies between them; sweeping 0.95–1.03 gives the same matches on all three tiles.
   Polygon-area (1.25 yd², 92.8%) and piece-area filters fit less well.
-- **What is left on 32_23** (with the scale refit, 82 file polygons): (1) cuts, corners off the model's vertices by up to
-  1.1 yd (the windmills' upper floors at 296 and 311 yd, the waterwheel's planks): M2 floors are cut too; (2) merges the
-  file does not do: on each windmill t210 (1.84 yd²) stays alone next to the three-triangle pentagon t199 + t200 + t209,
-  where the merge would make their shared corner exactly straight (it lies on the line of its neighbours, ratio 0.254
-  both ways). Refusing merges that create a straight corner (`pm4gen.directed_merge(straight='reject')`) gains 3 on 29_18
-  and loses 2 on 32_23: not the rule as it stands.
-- Check in the editor: WestfallWindmill, 32_23 uid 1113215 at (4455.8, −407.9, 295.4), roof polygons 301 and 305 at
-  z 313.7 (`camGoto 4455.8 -407.9 330 0 -35`).
+- **The cut (working, 2026-12-06).** Of the 187 corners of M2 polygons on 32_23, 29_18 and 29_19 that are not model
+  vertices (tile borders apart), 84 lie on a model floor edge where a wall of the same model crosses it, 19 more are also
+  2.00 yd under a walkable face of the model, 29 lie on a floor edge only, 11 on a wall only, 17 involve another object,
+  27 nothing tested. Cutting along every crossing
+  wall makes it worse, though (32_23: 425 of 551, 809 polygons generated): those walls are the sides of the upper floor
+  itself. What reproduces the file: split the floor triangle by the vertical planes through the edges of each walkable
+  face above it, and by that face's plane moved down 2 yd; drop a piece when such a face lies 0.1–2 yd over its
+  centroid; undo every split whose two sides both stay, so only the edges of the removed region remain. On the windmill
+  balcony (uid 1113215) the lower plank strip is cut along the edges of the upper strip where it runs under it
+  (polygons 39–41 now exact). Measured against it:
+  - walls as cutters too: 32_23 484 against 501 without (prototype);
+  - an inside test on the pieces (rule 2): parity 424–449, eight level rays 393–427: no rule 2;
+  - cutters under 1 yd²: the WestfallWagon01 axle and wheel tops (0.6 yd², 29_18 uid 1098327) would cut the wagon bed,
+    which the file keeps whole in two polygons; with only cutters of 1 yd² or more, 32_23 goes from 501 to 506 and 29_18
+    from 200 to 207 (prototype, cutters from every object), the same limit as the floor triangles';
+  - the thresholds are flat: lower height 0.05–0.3 yd and clearance 1.9–2.05 yd give the same 32_23 score (0.1 and 2.0
+    kept, as for WMO rule 1);
+  - faces of the other objects as cutters (`m2_floors(..., others)`): 32_23 +3 (the Westfall shed 1113213 runs under
+    the farm WMO's ground, and the file cuts it there), 29_18 −2 and 83 more pieces (crossing dock planks): open.
+- **What is left** (503 / 551 on 32_23): the windmills (35: the 2 yd cut under the top floor, z 311, comes out 0.02 yd
+  off and split along the seam between the two faces above it; the roof polygons at z 313.7 merge differently, below),
+  the sheds under the farm (8), the church (2); 29_18: the crossing dock planks of RedridgeDocksBoardwalk02 (22) and
+  Beam01 (4).
+- **Merges the file does not do:** on each windmill t210 (1.84 yd²) stays alone next to the three-triangle pentagon
+  t199 + t200 + t209, where the merge would make their shared corner exactly straight (it lies on the line of its
+  neighbours, ratio 0.254 both ways). Refusing merges that create a straight corner
+  (`pm4gen.directed_merge(straight='reject')`) gains 3 on 29_18 and loses 2 on 32_23: not the rule as it stands. These
+  roof polygons (301 and 305, z 313.7) are inside the windmill's cap, which is one of the giant WestfallBarrel01 (scale
+  8714, not baked), so the editor cannot show them.
+- **ExcavationRope:** on 29_18 its 32 placements give 92 polygons and the file has none; the cells under the ropes carry
+  the cover bit only 27 times in 104. Not baked, or no collision in the 2005 model (open question 15).
+- Check in the editor: WestfallWindmill, 32_23 uid 1113215, the balcony walkway at z 296: where the two plank strips
+  meet at the corner (4459.1, −409.5, 296.0) the lower strip's pathing stops at the edge of the upper strip instead of
+  running under it (`camGoto 4459.1 -409.5 306 0 -60`).
 
 ### Reference generator and chunk diff
 
@@ -856,7 +921,7 @@ within 0.006 yd). 32_23, `python -I pm4diff.py 32_23 --refit-scale` (19 s):
 | MPRL interior contacts | 85 / 99 (2 extra) | |
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open; positions of matched pairs 661 / 826 (terrain drift; 60_1: 283 / 283) |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
-| M2 floors | 469 / 551 (518 generated) | cuts and a few merges |
+| M2 floors (references) | 503 / 551 (555 generated) | rule 1 cut exactly; left: cuts by other objects, the windmill top floor, a few merges; 29_18 206 / 232 with the ropes left out |
 | WMO floors | 633 / 1349 (1129 generated) | the cuts (other agent's study); class byte right on all 633 |
 
 Layout follows the verified rules: MSVT in order of first use with vertices shared by position, MSVI and MSLK windows back to
@@ -919,7 +984,8 @@ nodes holding 4 child indices, and leaves carrying an MPRL range. Their remainin
 1. MSHD a/b/c.
 2. MSUR class bit 0x01 (= MOGP 0x8000 on every reproduced WMO polygon of 32_23, meaning unknown); MPRR type bit 0x20
    (liquid + object cover in the reference generator) and 0x19 (liquid under an object floor: not reproduced).
-3. MSLK: which link candidates become links (the flags follow the geometry: 99.5%), flag 4's partner choice, bit 0x10.
+3. MSLK: which link candidates become links (the flags follow the geometry: 99.5%; offset, overlap, step, nearest
+   candidate and mesh topology do not decide it), flag 4's partner choice, bit 0x10.
 4. MPRL edge points: which (polygon, leaf) pairs get one (best rule so far Jaccard 0.56); the position and height rules
    are known.
 5. MSCN: why 19% of triangles get the exact centroid instead of × 0.33333; the 11% of larger polygons 0.01–0.1 yd off; the 10–28 yd outliers. (The common 0.1–0.26 yd shift is solved: the triangle routine's 0.33333.)
@@ -934,14 +1000,16 @@ nodes holding 4 child indices, and leaves carrying an MPRL range. Their remainin
 11. The merge past two triangles: how the 1/6 yd pair test extends to a growing polygon.
 12. The removal leftovers: MOPY 0x40 faces (dropped mostly, not always), narrow and low pieces (the barracks' strips,
     peg and post tops), and the exceptions to the lone-polygon rule (corner-contact pairs, GuardTower's 9.2 yd² tops).
-13. M2 floors: the cuts (corners off the model's vertices, windmill upper floors) and the merges the file does not do
-    (a merge that would make a straight corner); the triangle filter (1 yd²) and full rotation are known.
+13. M2 floors: cuts by the other objects' faces (the sheds under the farm WMO; crossing dock planks must not cut), the
+    0.02 yd offset and the seam split of the windmill's 2 yd cut, and the merges the file does not do (a merge that
+    would make a straight corner); the triangle filter, full rotation and the rule 1 cut are known.
 14. MSUR order: which pass re-cuts the prefix polygons (where objects meet) and in what order it writes them.
-15. Why the bake's M2 scales differ from the Cataclysm `_obj0`'s (up to 0.3%), and why the 32_23 fences and giant barrels
-    were not baked.
+15. Why the bake's M2 scales differ from the Cataclysm `_obj0`'s (up to 0.3%), and why the 32_23 fences, the giant
+    barrels (not a scale limit: other models are baked at 8714–14714) and the 29_18 ExcavationRopes were not baked.
 16. MSCN z for polygons of 4 or more corners (best formula 81–83%).
 
-Answered on 2026-12-06: the M2 placement rotation (full, not yaw only), the M2 triangle filter (1 yd²), the object cover
+Answered on 2026-12-06: the M2 placement rotation (full, not yaw only), the M2 triangle filter (1 yd²), the M2 floor
+cut (rule 1, exact, by the model's own walkable faces of 1 yd² or more), the object cover
 rule (band + inside), ADT holes (covered), the MPRL order (depth-first leaves) and edge-point height, MSLK flag geometry,
 link order and connection ids, what the MSUR prefix holds (re-cut polygons).
 
