@@ -379,7 +379,94 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     gl = [q for o in objs if o['kind'] == 'm2' for q in pg.m2_floors(32, 23, o)]
     obs = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3)]
     mp, _ = pd.match_polygons(obs, [q['P'] for q in gl])
-    count('32_23 M2 floors: triangles >= 1 yd2, cut 2 yd under its walkable faces >= 1 yd2, directed merge, full rotation; polygons reproduced (~91% expected)', len(mp), len(obs))
+    count('32_23 M2 floors: float32 placement, triangles >= 1 yd2, cut 0.1-2 yd under the own merged floors (fit plane), tile clip, strict merge; polygons reproduced (~94% expected)', len(mp), len(obs))
+    # MSCN of M2 triangles: the exact mean for cut pieces (a corner off the model vertices), (a+b+c)*0.33333 otherwise
+    cut_ = pd.m2_cut_triangles(32, 23, p, objs)
+    t3 = np.flatnonzero((p.msur['cls'] == 3) & (p.msur['n'] == 3))
+    count('32_23 MSCN of M2 triangles: exact mean for cut pieces, else (a+b+c)*0.33333 (< 0.003 yd)',
+          sum(np.linalg.norm(pg.centroid(p.polygon(i), i in cut_).astype(np.float64) - p.mscn[i]) < 0.003 for i in t3), len(t3))
+    # MSCN of merged WMO polygons of 4+ corners: the 3D-area-weighted centroid of the triangles the merge joined
+    gw = [q for o in objs if o['kind'] == 'wmo' for q in pg.wmo_floors(32, 23, o)]
+    ow = [int(i) for i in np.flatnonzero((p.msur['cls'] & 0x14) == 0x10)]
+    mw, _ = pd.match_polygons([p.polygon(i) for i in ow], [q['P'] for q in gw])
+    m4 = [(ow[i], gw[j]) for i, j in mw.items() if len(gw[j]['P']) >= 4]
+    count('32_23 MSCN of WMO polygons (4+ corners): 3D-area centroid of the merged source triangles, xy < 0.006 yd (~87% expected)',
+          sum(np.linalg.norm(q['mscn'][:2].astype(np.float64) - p.mscn[i][:2]) < 0.006 for i, q in m4), len(m4))
+    count('32_23 MSCN of WMO polygons (4+ corners): the outline area centroid instead, xy < 0.006 yd (~82% expected)',
+          sum(np.linalg.norm(pg.centroid(q['P'])[:2].astype(np.float64) - p.mscn[i][:2]) < 0.006 for i, q in m4), len(m4))
+    # MSUR order of the M2 section: a head of cut polygons (objects in descending MDDF order), then the uncut ones
+    names_m2 = [o for o in objs if o['kind'] == 'm2' and len(o['tris'])]
+    owner_ = {}
+    for o in names_m2:
+        S_ = pg.to_stored(o['tris'])
+        lo_, hi_ = S_.reshape(-1, 3).min(0) - 0.05, S_.reshape(-1, 3).max(0) + 0.05
+        for i in np.flatnonzero(p.msur['cls'] == 3):
+            P_ = p.polygon(i)
+            if i not in owner_ and np.all((P_.mean(0) >= lo_) & (P_.mean(0) <= hi_)) and np.all(pd.point_triangle_distance(P_, S_) <= 0.03):
+                owner_[int(i)] = o
+    m2i = sorted(owner_)
+    rows_ = {i: owner_[i]['row'] for i in m2i}
+    b_ = m2i[-1]
+    while b_ - 1 in rows_ and rows_[b_ - 1] <= rows_[b_]:
+        b_ -= 1
+    h_ = b_
+    while h_ - 1 in rows_ and rows_[h_ - 1] >= rows_[h_]:
+        h_ -= 1
+    head_ok = head_n = body_ok = body_n = 0
+    for o in names_m2:
+        mine = [i for i in m2i if owner_[i] is o and i >= h_]
+        if not mine:
+            continue
+        g_cut = [q['P'] for q in pg.m2_floors(32, 23, o)]
+        g_raw = [q['P'] for q in pg.m2_floors(32, 23, o, cuts=False)]
+        mc, _ = pd.match_polygons([p.polygon(i) for i in mine], g_cut)
+        mr, _ = pd.match_polygons([p.polygon(i) for i in mine], g_raw)
+        for k, i in enumerate(mine):
+            if k not in mc or i == b_ - 1 or rows_[i] == rows_[b_]:
+                continue                          # not reproduced, or the turning object (its head and body touch)
+            if i < b_:
+                head_n += 1
+                head_ok += k not in mr
+            else:
+                body_n += 1
+                body_ok += k in mr
+    count('32_23 MSUR M2 section: polygons in the head (descending MDDF rows) are the cut ones', head_ok, head_n)
+    count('32_23 MSUR M2 section: polygons in the body (ascending rows) are the uncut ones', body_ok, body_n)
+    # straight corners: the 11 windmills keep t210 alone exactly when the merged corner bends inward by more than
+    # pm4gen.STRICT_EPS in float32 stored xy
+    import models as md
+    import wmo_floor_merge as wfm
+    mills_ = [o for o in objs if 'WESTFALLWINDMILL' in o['m']['file'].upper()]
+    Vm, Im = md.m2_collision(mills_[0]['m']['file'])
+    Im = Im.astype(int)
+    t210_ok = 0
+    for o in mills_:
+        S32_ = pg.to_stored(md.place(Vm, o['m'])).astype(np.float32).astype(np.float64)
+        a_, c_, d_ = S32_[Im[200][0]], S32_[Im[210][0]], S32_[Im[210][1]]
+        bend = pg.reflex_offset(np.array([a_, c_, d_]))[1]
+        alone = any(len(p.polygon(i)) == 3 and np.min(np.linalg.norm(p.polygon(i) - S32_[Im[210][0]], axis=1)) < 0.01 and
+                    np.min(np.linalg.norm(p.polygon(i) - S32_[Im[210][1]], axis=1)) < 0.01 for i in np.flatnonzero(p.msur['cls'] == 3))
+        t210_ok += alone == (bend > pg.STRICT_EPS)
+    count('32_23 windmills: t210 left alone exactly when the merge would bend a corner inward > 0.2 mm (float32 xy)', t210_ok, len(mills_))
+    # the 2 yd cut under the windmill's top floor: cut by the upper polygon's least-squares plane
+    top_ok = 0
+    for o in mills_:
+        g_ = [q['P'] for q in pg.m2_floors(32, 23, o)]
+        S32_ = pg.to_stored(md.place(Vm, o['m']))
+        tops = [i for i in np.flatnonzero(p.msur['cls'] == 3) if len(p.polygon(i)) == 4 and
+                np.min(np.linalg.norm(p.polygon(i) - S32_[Im[82][1]], axis=1)) < 0.006 and
+                np.min(np.linalg.norm(p.polygon(i) - S32_[Im[82][0]], axis=1)) < 0.006]
+        mt, _ = pd.match_polygons([p.polygon(i) for i in tops], g_)
+        top_ok += len(tops) == 1 and len(mt) == 1
+    count('32_23 windmills: top-floor 2 yd cut reproduced (upper polygon fit plane)', top_ok, len(mills_))
+    # tile clip before the merge, keeping vertex 0: 29_19
+    p19 = Pm4(pm4_path(29, 19))
+    objs19 = pd.baked_objects(29, 19)
+    pd.refit_m2_scales(29, 19, p19, objs19)
+    g19 = [q['P'] for o in objs19 if o['kind'] == 'm2' for q in pg.m2_floors(29, 19, o)]
+    o19 = [p19.polygon(i) for i in np.flatnonzero(p19.msur['cls'] == 3)]
+    m19, _ = pd.match_polygons(o19, g19)
+    count('29_19 M2 floors (pieces clipped to the tile before the merge); polygons reproduced (~98% expected)', len(m19), len(o19))
     # reference filter on 29_18 (scale refit): only the ExcavationRopes are left out, none of the file's polygons
     p = Pm4(pm4_path(29, 18))
     objs = pd.baked_objects(29, 18)

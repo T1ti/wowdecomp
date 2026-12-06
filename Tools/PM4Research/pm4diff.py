@@ -171,13 +171,35 @@ def mprl_owner(p, raw, leaf):
     return owner
 
 
-def diff_mscn(x, y, p):
+def m2_cut_triangles(x, y, p, objs):
+    """File class-3 triangles with a corner that is no placed M2 collision vertex (tile borders apart): the cut pieces."""
+    V = np.unique(np.round(np.vstack([G.to_stored(o['tris']).reshape(-1, 3) for o in objs if o['kind'] == 'm2' and len(o['tris'])]), 3), axis=0)         if any(o['kind'] == 'm2' and len(o['tris']) for o in objs) else np.zeros((0, 3))
+    grid = collections.defaultdict(list)
+    for k, v in enumerate(V):
+        grid[tuple(np.floor(v[:2] / 0.01).astype(int))].append(k)
+
+    def on_vertex(q):
+        c = np.floor(q[:2] / 0.01).astype(int)
+        return any(np.linalg.norm(V[k] - q) < 0.006 for dx in (-1, 0, 1) for dy in (-1, 0, 1) for k in grid.get((c[0] + dx, c[1] + dy), ()))
+    b0, b1 = y * TILE, x * TILE
+    out = set()
+    for i in np.flatnonzero((p.msur['cls'] == 3) & (p.msur['n'] == 3)):
+        if any(not on_vertex(q) and min(abs(q[0] - b0), abs(q[0] - b0 - TILE), abs(q[1] - b1), abs(q[1] - b1 - TILE)) > 0.01
+               for q in p.polygon(i)):
+            out.add(int(i))
+    return out
+
+
+def diff_mscn(x, y, p, objs=None):
     """MSCN polygon points from Blizzard's polygons."""
     n = len(p.msur)
-    d = np.array([np.linalg.norm(G.centroid(p.polygon(i)).astype(np.float64) - p.mscn[i]) for i in range(n)])
+    cut = m2_cut_triangles(x, y, p, objs) if objs else set()
+    d = np.array([np.linalg.norm(G.centroid(p.polygon(i), i in cut).astype(np.float64) - p.mscn[i]) for i in range(n)])
     tri = p.msur['n'] == 3
     print('MSCN (polygon points, from Blizzard polygons)')
-    line('triangles: (a+b+c)*0.33333 within 0.002 yd', int((d[tri] < 0.002).sum()), int(tri.sum()))
+    line('triangles: (a+b+c)*0.33333, exact for M2 cut pieces, within 0.003 yd (float32 grain)', int((d[tri] < 0.003).sum()), int(tri.sum()))
+    m2t = tri & (p.msur['cls'] == 3)
+    line('  M2 triangles', int((d[m2t] < 0.003).sum()), int(m2t.sum()), '%d cut pieces' % len(cut))
     line('4+ corners: area centroid within 0.006 yd (xy) ', int(sum(np.linalg.norm(G.centroid(p.polygon(i))[:2] - p.mscn[i, :2]) < 0.006
                                                                 for i in np.flatnonzero(~tri))), int((~tri).sum()))
     line('4+ corners: z on the plane within 0.01 yd', int(sum(abs(float(G.centroid(p.polygon(i))[2]) - float(p.mscn[i, 2])) < 0.01
@@ -317,6 +339,10 @@ def diff_floors(x, y, p, objs, floors=None):
         mp, same0 = match_polygons([obs[i] for i in oi], [q['P'] for q in gl])
         line('%s: file polygons reproduced exactly' % name, len(mp), len(oi), 'generated %d (%d unmatched); vertex 0 kept %d' % (
             len(gl), len(gl) - len(mp), len(same0)))
+        pt = [np.linalg.norm(gl[j]['mscn'].astype(np.float64) - p.mscn[oi[i]]) for i, j in mp.items() if 'mscn' in gl[j]]
+        n3 = [len(gl[j]['P']) == 3 for i, j in mp.items() if 'mscn' in gl[j]]
+        line('%s: MSCN point of matched polygons (triangles 0.003, others 0.006 yd)' % name.split(' ')[0],
+             sum(d_ < (0.003 if t3 else 0.006) for d_, t3 in zip(pt, n3)), len(pt))
         if name.startswith('WMO'):
             ok = sum(int(cls[oi[i]]) == gl[j]['cls'] for i, j in mp.items())
             line('WMO: class byte equal on matched polygons', ok, len(mp))
@@ -373,7 +399,7 @@ def main():
     if stage in (None, 'mprr'):
         diff_mprr(x, y, p, objs)
     if stage in (None, 'mscn'):
-        diff_mscn(x, y, p)
+        diff_mscn(x, y, p, objs)
     if stage in (None, 'mprl'):
         diff_mprl(x, y, p)
     if stage in (None, 'mslk'):
