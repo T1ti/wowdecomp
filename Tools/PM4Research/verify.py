@@ -421,7 +421,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     gw = [q for o in objs if o['kind'] == 'wmo' for q in pg.wmo_floors(32, 23, o)]
     ow = [int(i) for i in np.flatnonzero((p.msur['cls'] & 0x14) == 0x10)]
     mw, _ = pd.match_polygons([p.polygon(i) for i in ow], [q['P'] for q in gw])
-    count('32_23 WMO floors: rule-1 cut under the own merged floors (fit plane, model coordinates), step groups, merge per group; polygons reproduced (~53% expected; sampled rules 1-3: 47%)', len(mw), len(ow))
+    count('32_23 WMO floors: kept triangles merged, rule-1 cut under the own merged floors (fit plane, model coordinates), merged again per group, step groups; polygons reproduced (~55% expected; cutting the triangles: 53%, sampled rules 1-3: 47%)', len(mw), len(ow))
     m4 = [(ow[i], gw[j]) for i, j in mw.items() if len(gw[j]['P']) >= 4]
     count('32_23 MSCN of WMO polygons (4+ corners): 3D-area centroid of the merged source triangles, xy < 0.006 yd (~89% expected)',
           sum(np.linalg.norm(q['mscn'][:2].astype(np.float64) - p.mscn[i][:2]) < 0.006 for i, q in m4), len(m4))

@@ -525,6 +525,12 @@ M2_MIN_AREA = 0.0       # yd2: merged polygons under this are dropped (none need
 M2_MIN_PIECE = 0.0      # yd2: pieces under this are dropped (likewise)
 M2_CLEARANCE = 2.0      # yd: a floor less than this under a walkable face of at least M2_MIN_TRIANGLE is cut away
 CUT_MODE = 'subtract'   # M2 cut: subtract_cut ('tree': the earlier polygon_cut, splits undone where both sides stay)
+WMO_CUTTER_MIN_POLY = 0.0  # yd2: smaller merged WMO polygons do not cut its floors
+M2_CUT_POLYGONS = False  # M2 floors: merge the (tile-clipped) triangles, cut the merged polygons, merge again (off: the windmills keep the triangle's vertex 0)
+WMO_CUT_POLYGONS = True  # WMO floors: cut the merged polygons (then merge the pieces again) instead of the triangles
+TJUNCTIONS = False       # WMO cut pieces: insert_tjunctions before the merge
+TJUNCTIONS_M2 = False    # the same for M2 cut pieces
+SUBTRACT_FACES = False   # subtract_cut: split only along the planes the removed part has a face on
 SUBTRACT_ORDER = 'edges'  # subtract_cut: the cutter's edge planes before its height planes
 OTHERS_MIN_TRI = M2_MIN_TRIANGLE  # yd2: the other objects' walkable triangles that cut (0 adds 29_18 extras, no gain)
 OTHERS_PLANE0 = True    # the other objects' faces may cross the floor: they also split it along their own plane
@@ -872,7 +878,18 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
             nxt = []
             for P in pieces:
                 rest, inside = [], P
-                for n_, d_ in hs[w]:
+                planes = hs[w]
+                if SUBTRACT_FACES:
+                    # only the planes the removed part R has a face on (R found first)
+                    R = P
+                    for n_, d_ in planes:
+                        R, _ = _split(R, -n_, -d_)
+                        if R is None:
+                            break
+                    if R is not None:
+                        Ra = np.asarray(R)
+                        planes = [(n_, d_) for n_, d_ in planes if np.sum(np.abs(Ra @ n_ - d_) <= 1e-4) >= 2]
+                for n_, d_ in planes:
                     f, b = _split(inside, -n_, -d_)      # front of (-n): n.q - d < 0 side is "inside"
                     if f is None:
                         inside = None
@@ -909,6 +926,44 @@ def _m2_cutters(o, others, min_tri):
         out.append(Q[ok])
         oth.append(np.full(ok.sum(), q is not o))
     return (np.concatenate(out), np.concatenate(oth)) if out else (np.zeros((0, 3, 3)), np.zeros(0, bool))
+
+
+def insert_tjunctions(verts, loops, tol=None):
+    """Loops (vertex ids) with every other loop vertex that lies on one of their edges (within tol, WELD by default)
+    inserted into that edge, so pieces that meet at a T-junction share the sub-edge and the merge can join them."""
+    tol = WELD if tol is None else tol
+    V = np.asarray(verts, np.float64)
+    used = sorted({k for lp in loops for k in lp})
+    cell = 1.0
+    grid = collections.defaultdict(list)
+    for k in used:
+        grid[tuple(np.floor(V[k] / cell).astype(int))].append(k)
+    out = []
+    for lp in loops:
+        new = []
+        for i in range(len(lp)):
+            a, b = lp[i], lp[(i + 1) % len(lp)]
+            new.append(a)
+            A, B = V[a], V[b]
+            e = B - A
+            L2 = e @ e
+            if L2 < 1e-12:
+                continue
+            lo = np.floor(np.minimum(A, B) / cell - 1e-9).astype(int) - 0
+            hi = np.floor(np.maximum(A, B) / cell).astype(int)
+            on = []
+            for cx in range(lo[0], hi[0] + 1):
+                for cy in range(lo[1], hi[1] + 1):
+                    for cz in range(lo[2], hi[2] + 1):
+                        for k in grid.get((cx, cy, cz), ()):
+                            if k == a or k == b:
+                                continue
+                            t = (V[k] - A) @ e / L2
+                            if 1e-6 < t < 1 - 1e-6 and np.linalg.norm(A + t * e - V[k]) <= tol:
+                                on.append((t, k))
+            new += [k for t, k in sorted(on)]
+        out.append(tuple(new))
+    return out
 
 
 def cutter_polygons(o):
@@ -1032,7 +1087,41 @@ def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_ARE
             cclr = np.r_[np.full(len(own), M2_CLEARANCE), clr[oth], np.full(len(op), M2_CLEARANCE)]
             cdz = np.r_[np.full(len(own), M2_CUT_DZ), dzm[oth], np.full(len(op), M2_CUT_DZ if others_dz is None else others_dz)]
             p0 = np.r_[np.zeros(len(own), bool), np.full(int(oth.sum()), OTHERS_PLANE0), np.full(len(op), OTHERS_PLANE0)]
-            if CUT_MODE == 'subtract':
+            if CUT_MODE == 'subtract' and M2_CUT_POLYGONS:
+                # the walkable triangles clipped to the tile (vertex 0 kept first), welded, merged
+                cv, cl_loops, cgrid = [], [], collections.defaultdict(list)
+
+                def cid(q):
+                    c = np.floor(q / WELD).astype(int)
+                    for dx in (-1, 0, 1):
+                        for dy in (-1, 0, 1):
+                            for dz in (-1, 0, 1):
+                                for i in cgrid[(c[0] + dx, c[1] + dy, c[2] + dz)]:
+                                    if np.linalg.norm(cv[i] - q) <= WELD:
+                                        return i
+                    cgrid[tuple(c)].append(len(cv))
+                    cv.append(q)
+                    return len(cv) - 1
+                for j in np.flatnonzero(walk & (area >= min_tri)):
+                    P = T[j]
+                    if clip == 'first':
+                        Sx = tile_clip_ordered(to_stored(P), x, y)
+                        if len(Sx) < 3:
+                            continue
+                        P = np.stack([ORIGIN - Sx[:, 0], ORIGIN - Sx[:, 1], Sx[:, 2]], -1)
+                    lp = []
+                    for q in P:
+                        k = cid(np.asarray(q, np.float64))
+                        if not lp or lp[-1] != k:
+                            lp.append(k)
+                    if len(lp) > 1 and lp[0] == lp[-1]:
+                        lp = lp[:-1]
+                    if len(set(lp)) >= 3:
+                        cl_loops.append(tuple(lp))
+                cv = np.array(cv)
+                fl = [cv[r] for r in directed_merge(cv, cl_loops, np.zeros(len(cl_loops), int), np.ones(len(cl_loops), bool), straight)] if cl_loops else []
+                pieces = subtract_cut(fl, np.arange(len(fl)), cl, cclr, cdz, p0, SUBTRACT_ORDER)
+            elif CUT_MODE == 'subtract':
                 pieces = subtract_cut(T, np.flatnonzero(walk), cl, cclr, cdz, p0, SUBTRACT_ORDER)
             else:
                 pieces = polygon_cut(T, np.flatnonzero(walk), cl, cclr, cdz, p0)
@@ -1072,6 +1161,8 @@ def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_ARE
                 loops.append(tuple(lp))
         if not loops:
             return []
+        if TJUNCTIONS_M2:
+            loops = insert_tjunctions(verts, loops)
         verts = np.array(verts)
         # vertices that are neither model vertices nor on the tile border come from a cut
         S_all = to_stored(verts)
@@ -1232,10 +1323,22 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True):
 
 
 def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip):
-    """wmo_floors' 'cut' path: the kept triangles cut under the WMO's own merged floors (all its walkable triangles,
-    merged per group without cuts), in model coordinates; pieces welded within WELD and merged per group."""
+    """wmo_floors' 'cut' path: the kept triangles merged per group (WMO_CUT_POLYGONS; else the triangles themselves), cut
+    under the WMO's own merged floors (all its walkable triangles, merged per group without cuts), in model coordinates;
+    pieces welded within WELD and merged per group again. MSCN sources: an uncut merged polygon keeps its triangles."""
     own = [vertices[r] for r in directed_merge(vertices, tris, g, walk, 'drop')]
-    pieces = subtract_cut(L.astype(np.float64), np.flatnonzero(keep), own, min_removed=WMO_MIN_REMOVED)
+    own = [P for P in own if area3d(P) >= WMO_CUTTER_MIN_POLY]
+    if WMO_CUT_POLYGONS:
+        # merge the kept triangles first, cut the merged polygons, merge the pieces again
+        tr0 = []
+        rings = directed_merge(vertices, tris, g, keep, 'drop', track=tr0)
+        polys = [vertices[r].astype(np.float64) for r in rings]
+        members0 = [info['members'] for info in tr0]
+        g = np.array([g[m[0]] for m in members0])
+        pieces = subtract_cut(polys, np.arange(len(polys)), own, min_removed=WMO_MIN_REMOVED)
+    else:
+        pieces = subtract_cut(L.astype(np.float64), np.flatnonzero(keep), own, min_removed=WMO_MIN_REMOVED)
+    lsrc = []
     grid, verts, loops, lg = collections.defaultdict(list), [], [], []
 
     def vertex_id(q):
@@ -1260,8 +1363,15 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip):
         if len(set(lp)) >= 3:
             loops.append(tuple(lp))
             lg.append(int(g[j]))
+            # MSCN sources: an uncut merged polygon keeps its triangles, a cut piece is its own source
+            if WMO_CUT_POLYGONS and len(P) == len(polys[j]) and np.allclose(np.asarray(P), polys[j]):
+                lsrc.append([L[m] for m in members0[j]])
+            else:
+                lsrc.append([np.asarray(P, np.float64)])
     if not loops:
         return []
+    if TJUNCTIONS:
+        loops = insert_tjunctions(verts, loops)
     verts = np.array(verts)
     lg = np.array(lg)
     out = []
@@ -1278,7 +1388,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip):
                 continue
         if area3d(S) < MIN_AREA_3D:
             continue
-        src = [to_stored(models.place(verts[list(loops[m])], o['m'])) for m in info['members']]
+        src = [to_stored(models.place(q, o['m'])) for m in info['members'] for q in lsrc[m]]
         gi = int(lg[info['members'][0]])
         fl = gs[gi]['flags'] if gi < len(gs) else 0
         out.append(dict(P=S, obj=o, mscn=polygon_point(S, False, src, clipped), group=gi, key=o['key'],
