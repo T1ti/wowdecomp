@@ -531,6 +531,7 @@ WMO_CUT_POLYGONS = True  # WMO floors: cut the merged polygons (then merge the p
 WMO_CUTTER_SKIP_FLAGS = 0  # MOPY bits whose walkable faces do not cut the WMO's own floors (0x40: 32_23 743, 46_52 5518)
 WMO_FLOOR_SKIP_FLAGS = 0  # MOPY bits whose walkable faces are not WMO floors (0x40: 32_23 736)
 WMO_CUTTER_MIN_NZ = 0.0  # normal z a walkable face needs to cut the WMO's own floors (0.63: 32_23 743, 46_52 5549)
+WMO_OWN_ORDER = 'list'  # order of a WMO's own cutters: 'list' (merge order; 'height' 32_23 735, 29_18 1508), 'highest', 'area', 'reverse'
 
 TJUNCTIONS = False       # WMO cut pieces: insert_tjunctions before the merge
 TJUNCTIONS_M2 = False    # the same for M2 cut pieces
@@ -1339,6 +1340,14 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip):
     fl = wmo_collision(o['m']['file'])[3]
     own = [vertices[r] for r in directed_merge(vertices, tris, g, walk & ((fl & WMO_CUTTER_SKIP_FLAGS) == 0) & (_nz(o['tris']) >= WMO_CUTTER_MIN_NZ), 'drop')]
     own = [P for P in own if area3d(P) >= WMO_CUTTER_MIN_POLY]
+    if WMO_OWN_ORDER == 'height':
+        own = sorted(own, key=lambda P: P[:, 2].mean())
+    elif WMO_OWN_ORDER == 'highest':
+        own = sorted(own, key=lambda P: -P[:, 2].mean())
+    elif WMO_OWN_ORDER == 'area':
+        own = sorted(own, key=area3d)
+    elif WMO_OWN_ORDER == 'reverse':
+        own = own[::-1]
     if WMO_CUT_POLYGONS:
         # merge the kept triangles first, cut the merged polygons, merge the pieces again
         tr0 = []

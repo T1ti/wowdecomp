@@ -950,6 +950,23 @@ normal-angle limits (5–45°), region growing with ear clipping (Ratcliff's Fli
     736 (HumanTwoStory keeps 3 polygons on 0x40 faces). A steeper slope for cutters than for floors
     (`WMO_CUTTER_MIN_NZ`; the rail-end tops are 0.600 and 0.623, so only one triangle of each is walkable): 0.63 gives
     32_23 743 but 46_52 5549, 0.65 743 / 5508, 0.7 743 / 5416. So neither the flag nor the slope is the rule.
+  - **What the file does along the rail** (measured across from the panel's side line, positive towards the deck, and
+    along it from the near end). The deck merged polygon reaches across −0.291, under the rail. The rail is a sloped
+    beam whose walkable top spans −0.185 to −0.73 (cutters 11 and 13, meeting at along 2.443, 1.1–1.4 yd over the deck);
+    its inner side leans in to a bottom edge at −0.092 to −0.099; over the strip from −0.092 to 0 nothing lies above the
+    deck. The posts carry pyramid caps (walkable faces of 0.28–0.30 yd², about 1.9 yd over the deck): one with faces
+    t517 / t520 (along 1.03–1.89, an edge on across 0.000), one with t498 / t501 (along 4.42–5.29, an edge on −0.053).
+    The file has panel 1579 with its side on across 0 over its whole length (along 0 to 5.246, the line of t520's edge),
+    and keeps the strip under the rail's leaning side as separate polygons: 1563 (along −1.81 to 1.18, out to −0.184)
+    and 1568 (along 1.88 to 4.53, out to −0.186). 1568's inner side runs from (−0.097, 1.879) to (−0.024, 4.401), a line
+    that meets across 0 at the panel's far corner; it is no cutter's edge (t501's edge is 1.7° off it, at −0.053) and no
+    2 yd line (1.83–1.97 yd under the nearest cap faces at its ends), and the thin wedge between it and the panel
+    (about 0.16 yd², nothing above it) is in no file polygon.
+  - The generator cuts the rails first (lower), and their edge planes and 2 yd planes split the deck panel inside;
+    with the cap that has the across-0 edge first, the panel's near side comes out right (its first two corners match the
+    file's). The order of a WMO's own cutters (`WMO_OWN_ORDER`): list 737 (32_23), lowest mean corner first 735 (the
+    footbridge unchanged, 17 fewer polygons; 29_18 1708 → 1508, 60_1 984 either way), highest first 724, smallest
+    first 722, list reversed 720. So the own cutters act in merge order; what keeps the panel whole is still open.
   The same order on M2 floors (`M2_CUT_POLYGONS`, the triangles clipped to the tile first) gives 530 / 217 / 82 (29_18's
   boardwalks +4) but loses vertex 0 on 11 polygons of 32_23: the windmill floor 2 yd under the top floor (polygon 42 on
   uid 1113215, and its copies) starts at the vertex of the triangle it was cut from in the file, which the triangle cut
