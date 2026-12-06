@@ -518,13 +518,14 @@ lists what is still missing for a faithful generator.
    1. take the collidable faces (`F_COLLISION`, or `F_RENDER` without `F_DETAIL`) and keep the walkable ones
       (normal z ≥ cos 53° = 0.601815); under the group's own liquid, also faces more than about 1.5 yd down
       (MSUR bit 0x04, 0x1C = the liquid height);
-   2. remove covered floor: the kept walkable triangles are merged first (step 4), each merged polygon is fanned from
-      its vertex 0 and the fan triangles are merged again, and each resulting polygon loses what
+   2. remove covered floor: the kept walkable triangles are merged first (step 4), and each merged polygon loses what
       lies 0.1–2 yd under one of the WMO's own merged floor polygons (its least-squares plane), in model coordinates, as
       for M2s; the pieces are merged again; remove floor inside solids, and every step group the merge would make into
       a single polygon ([Removed floor](#removed-floor));
    3. cut floors where walls pass through them and at the ADT tile border ([Cuts inside floors](#cuts-inside-floors));
-   4. merge into convex polygons of up to 10 corners, in WMO triangle order ([Merging](#merging)).
+   4. merge into convex polygons of up to 10 corners, in WMO triangle order ([Merging](#merging)); after the last
+      merge, each polygon is fanned from its vertex 0 and the fan triangles are merged once more
+      ([M2 floors](#m2-floors), "merged twice").
 
    The vertices are the WMO's own vertices placed by MODF (`world = Rz(rot[1] + 180°) · local + position`): for
    GuardTower, MSVT matches WMO vertices within 0.001 yd for 98–100% of them. Area check: WG_Wall01 MSUR 381.6 yd²
@@ -972,18 +973,18 @@ normal-angle limits (5–45°), region growing with ear clipping (Ratcliff's Fli
   boardwalks +4) but loses vertex 0 on 11 polygons of 32_23: the windmill floor 2 yd under the top floor (polygon 42 on
   uid 1113215, and its copies) starts at the vertex of the triangle it was cut from in the file, which the triangle cut
   reproduces and the polygon cut does not. So the M2 bake cut triangles, the WMO bake merged polygons; it stays off for M2s.
-- **WMO floors are merged twice: fanned from vertex 0 in between (working, 2026-12-06; `pm4gen.WMO_FAN_REMERGE`).**
-  After the first directed merge of the kept triangles, each merged polygon is split into a fan of triangles from its
-  vertex 0, and the fan triangles (in polygon order, then fan order) go through the same directed merge again; the cut
-  and the last merge follow as before.
+- **WMO floors are merged twice: fanned from vertex 0 in between (working, 2026-12-06; `pm4gen.WMO_FAN_AFTER`).**
+  After the last directed merge (the one after the cut), each polygon is split into a fan of triangles from its vertex 0,
+  and the fan triangles (in polygon order, then fan order) go through the same directed merge again. Placing the fan
+  pass before the cut instead (after the first merge, `WMO_FAN_REMERGE`) was found first and gains less:
 
-  | tile | file WMO polygons | one merge | fan from vertex 0, merge again |
-  |---|---|---|---|
-  | 32_23 | 1349 | 737 (1477 generated) | 850 (1479) |
-  | 29_18 | 5734 | 1708 (4755) | 1940 |
-  | 29_19 | 766 | 254 (683) | 286 |
-  | 46_52 | 9189 | 5623 (9755) | 5843 |
-  | 60_1 | 1048 | 984 (1122) | 998 (1125) |
+  | tile | file WMO polygons | no fan pass | fan pass before the cut | after the last merge |
+  |---|---|---|---|---|
+  | 32_23 | 1349 | 737 (1477 generated) | 850 (1479) | 860 (1469) |
+  | 29_18 | 5734 | 1708 (4755) | 1940 | 1953 |
+  | 29_19 | 766 | 254 (683) | 286 | 292 |
+  | 46_52 | 9189 | 5623 (9755) | 5843 | 5873 |
+  | 60_1 | 1048 | 984 (1122) | 998 (1125) | 1003 (1126) |
 
   Found on Westfall_Barn (32_23 uid 1113039, the floor strip at (4497.3, −88.0, 273.34)): six triangles in a row
   (t4, t5, t10, t11, t15, t142) are polygons 596 (vertices 482, 200, 199, 639) and 597 (482, 639, 640) in the file. The
@@ -995,11 +996,15 @@ normal-angle limits (5–45°), region growing with ear clipping (Ratcliff's Fli
   fan from 482 has the diagonal 482–639, and the second merge joins one fan triangle to t10–t142. On uncut floors alone
   the second merge gives 32_23 647 → 767. On 32_23 and 46_52 every building gains or stays (the footbridges, 46_52's
   forge, hovel and stables unchanged).
-  - Not more passes: two 821, three 814. Not on the WMO's own cutters (845), not on M2 floors (`M2_FAN_REMERGE`:
-    32_23 527, 29_18 201).
-  - MSCN: an uncut polygon of the second merge takes as sources the source triangles of each first-pass polygon wholly
-    inside it and the fan triangles of the others: 423 of 499 matched polygons of 4+ corners within 0.006 yd (fan
-    triangles only: 410; outline centroid 395). The misses are about 1 cm (median 0.0098 yd, two over 0.05), all on
+  - Measured on 32_23: two passes before the cut 821, three 814; before the cut and after the last merge 820;
+    fanning the cut pieces themselves before the last merge 852. Not on the WMO's own cutters (845), not on M2 floors
+    (`M2_FAN_REMERGE`: 32_23 527, 29_18 201). The order of the fan triangles: polygon output order 850 (with the pass
+    before the cut), by each polygon's first MOVI triangle 848, fans reversed 764, polygons reversed 710, all reversed
+    687. Keeping lone triangles out of the second merge: 806. The merge's plane tolerance stays at 1/6 yd (0.1: 712,
+    0.25: 683).
+  - MSCN: a polygon of the second merge takes as sources the sources of each first merged polygon wholly inside it and
+    the fan triangles of the others: 429 of 505 matched polygons of 4+ corners within 0.006 yd (with the pass before the
+    cut: 423 of 499, fan triangles only 410; outline centroid 399). The misses are about 1 cm (median 0.0098 yd, two over 0.05), all on
     polygons 0.01–0.12 yd out of plane, where the centroid depends on how the inside was triangulated.
   - Whether the bake really fanned the merged polygons or the development-time WMOs had those quads split the other way
     is open; the fan rule reproduces most of them from the 3.3.5 files.
@@ -1257,7 +1262,7 @@ within 0.006 yd). 32_23, `python -I pm4diff.py 32_23 --refit-scale` (19 s):
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open; positions of matched pairs 661 / 826 (terrain drift; 60_1: 283 / 283) |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 (551 generated) | left: float32 crossings at cut corners (13), cuts by other objects (8: the sheds 1113214, 1113213, 1113211 (one corner 1 cm off), the church); 29_18 213 / 232 with the ropes left out (the dock plank and boardwalks), 29_19 82 / 82 |
-| WMO floors | 850 / 1349 (1479 generated) | merged, fanned from vertex 0 and merged again, then the rule-1 cut as on M2s, merged again (46_52 5843 / 9189, 60_1 998 / 1048, 29_18 1940 / 5734, 29_19 286 / 766); trims along walls and the merge of the pieces open |
+| WMO floors | 860 / 1349 (1469 generated) | merged, the rule-1 cut as on M2s, merged again, fanned from vertex 0 and merged again (46_52 5873 / 9189, 60_1 1003 / 1048, 29_18 1953 / 5734, 29_19 292 / 766); trims along walls open |
 
 **Floor rules tested and ruled out** (each a `pm4gen` flag left at its default, so it can be rerun; scores are matched
 file polygons, 32_23 / 29_18 / 29_19 M2 references and WMO floors per tile; details in the sections linked):
@@ -1281,7 +1286,8 @@ file polygons, 32_23 / 29_18 / 29_19 M2 references and WMO floors per tile; deta
 | walkable 0x40 faces dropped as WMO floors (`WMO_FLOOR_SKIP_FLAGS`) | 32_23 736 | [M2 floors](#m2-floors) |
 | a steeper slope for WMO cutters than floors (`WMO_CUTTER_MIN_NZ` 0.63–0.7) | 32_23 743, 46_52 5549–5416 | [M2 floors](#m2-floors) |
 | a WMO's own cutters by height, highest first, by area, reversed (`WMO_OWN_ORDER`) | 735 / 724 / 722 / 720 on 32_23; 29_18 1508 by height | [M2 floors](#m2-floors) |
-| the fan-and-merge pass repeated, on the WMO's cutters, on M2 floors (`WMO_FAN_REMERGE` 2–3, `WMO_FAN_CUTTERS`, `M2_FAN_REMERGE`) | 821–814; 845; M2 527 / 201 | [M2 floors](#m2-floors) |
+| the fan-and-merge pass before the cut (`WMO_FAN_REMERGE`), repeated, on the cut pieces, on the WMO's cutters, on M2 floors (`WMO_FAN_CUTTERS`, `M2_FAN_REMERGE`) | 850 (both places 820, 2–3 passes 821–814), pieces 852; 845; M2 527 / 201 | [M2 floors](#m2-floors) |
+| other orders of the fan triangles, lone triangles kept out (`WMO_FAN_ORDER`, `WMO_FAN_SKIP_TRIANGLES`) | 848–687; 806 | [M2 floors](#m2-floors) |
 
 Layout follows the verified rules: MSVT in order of first use with vertices shared by position, MSVI and MSLK windows back to
 back, MSUR the re-cut prefix (open), then the cut M2 polygons pushed to the front (descending MDDF order, each object's in
