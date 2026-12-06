@@ -47,9 +47,10 @@ def boundary_turns(points):
     return np.where(np.linalg.norm(xy - projected, axis=1) <= STRAIGHT_TOL, 0., turns(points))
 
 
-def directed_merge(vertices, triangles, groups, walkable):
+def directed_merge(vertices, faces, groups, walkable=None):
     """Visit receivers in MOVI order. Earlier surviving polygons remain eligible donors."""
-    loops = {i: tuple(triangles[i]) for i in np.flatnonzero(walkable)}
+    indices = range(len(faces)) if walkable is None else np.flatnonzero(walkable)
+    loops = {i: tuple(faces[i]) for i in indices}
     adjacent = defaultdict(set)
 
     def index(i, add):
@@ -97,6 +98,89 @@ def directed_merge(vertices, triangles, groups, walkable):
         keep = boundary_turns(vertices[idx]) != 0
         result.append(idx[keep] if np.count_nonzero(keep) >= 3 else idx)
     return result
+
+
+def horizontal_area(p):
+    if len(p) < 3:
+        return 0.
+    xy = p[:, :2] - p[0, :2]
+    q = np.roll(xy, -1, axis=0)
+    return abs(np.sum(xy[:, 0] * q[:, 1] - xy[:, 1] * q[:, 0])) / 2
+
+
+def split_face(poly, distances):
+    inside, outside = [], []
+    a, da = poly[-1], distances[-1]
+    for b, db in zip(poly, distances):
+        if da * db < 0:
+            hit = a + (da / (da - db)) * (b - a)
+            inside.append(hit)
+            outside.append(hit)
+        if db >= 0:
+            inside.append(b)
+        if db <= 0:
+            outside.append(b)
+        a, da = b, db
+    return np.array(inside), np.array(outside)
+
+
+def outside_pieces(lower, planes, gap_plane):
+    """Convex subtraction. Keep the piece outside each plane and split the remainder."""
+    inside = lower
+    outside = []
+    for plane in planes:
+        distance = inside @ plane[:3] + plane[3]
+        if distance.max() <= 1e-7:
+            return [lower]
+        if distance.min() < -1e-7:
+            inside, piece = split_face(inside, distance)
+            if horizontal_area(piece) > 1e-7:
+                outside.append(piece)
+    # Empirical guards against shallow or tiny overlaps of nearly coincident faces.
+    if horizontal_area(inside) < .01 or np.max(inside @ gap_plane[:3] + gap_plane[3]) < .03:
+        return [lower]
+    return outside
+
+
+def carve_overlaps(rings, height_first=False):
+    """Subtract upper walkable polygons from lower polygons within one placed WMO."""
+    if not rings:
+        return []
+    bounds_lo = np.array([p.min(0) for p in rings])
+    bounds_hi = np.array([p.max(0) for p in rings])
+    obstacles = []
+    for p in rings:
+        normal = plane_normal(p)
+        gap = np.r_[-normal[:2] / normal[2], -1., p[0] @ normal / normal[2]]
+        low = gap - [0, 0, 0, .001]
+        high = -gap + [0, 0, 0, 2.]
+        edge = np.roll(p, -1, axis=0) - p
+        sides = np.column_stack((-edge[:, 1], edge[:, 0], np.zeros(len(p))))
+        xy = np.column_stack((sides, -np.sum(sides * p, axis=1)))
+        planes = [low, high, *xy] if height_first else [*xy, low, high]
+        obstacles.append((planes, low))
+    out = []
+    for i, p in enumerate(rings):
+        lo, hi = bounds_lo[i], bounds_hi[i]
+        near = np.flatnonzero(np.all((bounds_lo[:, :2] < hi[:2]) & (bounds_hi[:, :2] > lo[:2]), axis=1)
+                              & (bounds_lo[:, 2] < hi[2] + 2.) & (bounds_hi[:, 2] > lo[2] + .0005))
+        pieces = [p]
+        for j in near:
+            if i != j:
+                pieces = [part for piece in pieces for part in outside_pieces(piece, *obstacles[j])]
+        if len(pieces) <= 1:
+            out.extend(pieces)
+            continue
+        pieces = [piece for piece in pieces if horizontal_area(piece) > .00001]
+        if not pieces:
+            continue
+        points = np.vstack(pieces)
+        _, first, indices = np.unique(np.round(points, 6), axis=0, return_index=True, return_inverse=True)
+        vertices = points[first]
+        loops = np.split(indices.reshape(-1), np.cumsum([len(piece) for piece in pieces])[:-1])
+        loops = [loop for loop in loops if horizontal_area(vertices[loop]) > .00001]
+        out.extend(vertices[loop] for loop in directed_merge(vertices, loops, [0] * len(loops)))
+    return out
 
 
 def tile_clip(points, x, y):
@@ -262,7 +346,7 @@ def terrain_report(p, x, y):
           f'{len(q)} dry interior contacts, max |dz| {max(abs(z - q[:, 1])):.5f} yd')
 
 
-def run(tile):
+def run(tile, overlap=None):
     x, y = map(int, tile.split('_'))
     p = pm.Pm4(pm.pm4_path(x, y))
     obj = pm.objects(x, y)
@@ -308,11 +392,13 @@ def run(tile):
             on_model += any(floors.point_in_triangle_3d(v, placed[j], .04) for j in near)
         legacy = floors.merge(placed, nz)
         old = [pm.world(floors.drop_collinear(floors.outline(faces, placed))) for faces in legacy]
-        rings = [source[idx] for idx in directed_merge(vertices, tris, groups, walkable)]
+        outlines = directed_merge(vertices, tris, groups, walkable)
+        rings = [source[idx] for idx in outlines]
         cuts = [tile_clip(poly, x, y) for poly in rings]
         baseline, _ = ring_matches(observed, old)
         merged, anchored = ring_matches(observed, rings)
-        clipped, _ = ring_matches(observed, [poly for poly in cuts if len(poly) >= 3])
+        cuts = [poly for poly in cuts if len(poly) >= 3]
+        clipped, _ = ring_matches(observed, cuts)
         off_seam = 0
         edge_xy = np.array([y, x]) * 1600 / 3
         for i, (poly, target) in enumerate(zip(observed, targets)):
@@ -322,8 +408,15 @@ def run(tile):
             seam_dist = np.minimum(abs(new - edge_xy), abs(new - (edge_xy + 1600 / 3)))
             off_seam += int(np.any(np.min(seam_dist, axis=1) > CORNER_TOL))
         counts = dict(observed=len(observed), baseline=len(baseline), directed=len(merged), first=anchored,
-                      clipped=len(clipped), gained=len(clipped - merged), lost=len(merged - clipped),
+                      clipped=len(clipped), predictions=len(cuts), gained=len(clipped - merged), lost=len(merged - clipped),
                       misses_with_new_interior_corner=off_seam, registered=on_model, unique_corners=len(points))
+        if overlap:
+            pieces = carve_overlaps([vertices[idx] for idx in outlines], height_first=(overlap == 'height-first'))
+            predicted = [tile_clip(pm.world(models.place(piece, m)), x, y) for piece in pieces]
+            predicted = [piece for piece in predicted if len(piece) >= 3]
+            carved, first = ring_matches(observed, predicted)
+            counts.update(overlap_matches=len(carved), overlap_predictions=len(predicted), overlap_first=first,
+                          overlap_gained=len(carved - clipped), overlap_lost=len(clipped - carved))
         totals.update(counts)
         print(f'  {m["uid"]} {m["file"].split(chr(92))[-1]}: {counts}')
     print(f'  Totals {dict(totals)}')
@@ -333,5 +426,8 @@ def run(tile):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--tile', action='append', choices=TILES, help='repeat to select multiple checked tiles')
-    for name in parser.parse_args().tile or TILES:
-        run(name)
+    parser.add_argument('--overlap', choices=('footprint-first', 'height-first'),
+                        help='also score subtraction of upper walkable polygons in the indicated plane order')
+    args = parser.parse_args()
+    for name in args.tile or TILES:
+        run(name, args.overlap)

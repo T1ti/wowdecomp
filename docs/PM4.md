@@ -781,6 +781,25 @@ start at the stored vertex 0. Of the remaining 4,319 unmatched floors, 3,679 hav
 and farther than 0.006 yd from every source vertex: merge order or plane tolerance cannot produce those corners, so
 the open part is the cuts ([Cuts inside floors](#cuts-inside-floors)).
 
+**Reconstructing the overlap fragments.** The `--overlap footprint-first` experiment visits the
+other merged walkable floors of the same WMO in source order. It splits the lower floor against each
+vertical side of the upper footprint, starting at its vertex 0, then against the two height planes.
+Each split saves the outside piece and passes the inside piece to the next plane. Pieces from the
+same lower floor can subsequently merge across shared edges. A cut must cover at least 0.01 square
+yards and reach a vertical gap of 0.031 yd. These guards are empirical.
+
+| Tile | Recorded | Tile clipping alone | Height planes first | Footprint sides first | Footprint-first predictions |
+|---|---:|---:|---:|---:|---:|
+| 46_52 | 9,189 | 4,968 | 5,604 | 5,979 | 11,918 |
+| 60_1 | 1,048 | 950 | 959 | 984 | 1,136 |
+
+Processing the footprint first recovers 400 more complete rings than changing only the plane order.
+Relative to tile clipping alone it gains 1,103 matches and loses 58. The extra vertices created on
+intermediate outside pieces therefore explain some recorded subdivisions. The selection of blockers
+and the recombination of fragments are still incomplete. Across both tiles, 6,963 of 13,054 predicted
+rings match, compared with 5,918 of 9,185 before carving. Use `--overlap height-first` for the
+controlled comparison. Both modes use WMO geometry and the ADT placement to make predictions.
+
 **Earlier experiments (first simulation, `wmo_floors.py`).** MSUR order followed seed order in 586/592 adjacent
 matched pairs, and vertex 0 matched the earliest triangle's first vertex in 561/598 rings (the later-receiver cases
 above explain the rest). Growth across the polygon's **own edges in order from vertex 0** (the first edge with an
