@@ -1227,6 +1227,29 @@ within 0.006 yd). 32_23, `python -I pm4diff.py 32_23 --refit-scale` (19 s):
 | M2 floors (references) | 530 / 551 (551 generated) | left: float32 crossings at cut corners (13), cuts by other objects (8: the sheds 1113214, 1113213, 1113211 (one corner 1 cm off), the church); 29_18 213 / 232 with the ropes left out (the dock plank and boardwalks), 29_19 82 / 82 |
 | WMO floors | 737 / 1349 (1477 generated) | merged, then the rule-1 cut as on M2s, merged again (46_52 5623 / 9189, 60_1 984 / 1048); trims along walls and the merge of the pieces open; class byte right on all 737 |
 
+**Floor rules tested and ruled out** (each a `pm4gen` flag left at its default, so it can be rerun; scores are matched
+file polygons, 32_23 / 29_18 / 29_19 M2 references and WMO floors per tile; details in the sections linked):
+
+| tried | result | where |
+|---|---|---|
+| inside-solid test (8 level rays) on WMO floors, or across objects | WMO 692 against 716 dropping triangles, 664–679 cutting along walls; 1113214's roof runs through a wall and is kept | [Removed floor](#removed-floor) |
+| other objects' walkable triangles as M2 cutters | 527 / 209 against 530 / 213 with their merged floors | [M2 floors](#m2-floors) |
+| other objects' cutters in list order / highest first | 527 / 213, 527 / 212 (lowest first: 530 / 213) | [M2 floors](#m2-floors) |
+| no 0.005 yd² minimum cut on M2s; the same minimum on WMOs | 527 / 211; WMOs 712 against 716 | [M2 floors](#m2-floors) |
+| WMO cutters rounded to float32 | 528 | [M2 floors](#m2-floors) |
+| the other M2s' cut floors as cutters; M2s in MDDF order cut by the ones done | 528 / 212; 524–530 / 211–213 | [M2 floors](#m2-floors) |
+| cutters from all walkable triangles, merged cutters under 1 yd² dropped (`CUTTER_MIN_TRI`, `CUTTER_MIN_POLY`) | 524 / 213 / 82 | [M2 floors](#m2-floors) |
+| other-object clearance 1.9–2.02 yd | no change | [M2 floors](#m2-floors) |
+| M2 floors merged before the cut (`M2_CUT_POLYGONS`) | 530 / 217 / 82, but vertex 0 lost on 11 windmill polygons | [M2 floors](#m2-floors) |
+| WMO floors: cutting the triangles instead of the merged polygons | 716 / 5374 / 981 (32_23 / 46_52 / 60_1) against 737 / 5623 / 984 | [M2 floors](#m2-floors) |
+| T-junction vertices before the merge (`TJUNCTIONS`) | WMO 716 (triangle cut) | [M2 floors](#m2-floors) |
+| splitting only along the removed part's faces (`SUBTRACT_FACES`) | WMO 703, M2 528 | [M2 floors](#m2-floors) |
+| small merged polygons left out of a WMO's cutters (`WMO_CUTTER_MIN_POLY` 0.3–2 yd²) | 731–671 | [M2 floors](#m2-floors) |
+| walkable MOPY 0x40 faces left out of a WMO's cutters (`WMO_CUTTER_SKIP_FLAGS`) | 32_23 743, 46_52 5518 (−105) | [M2 floors](#m2-floors) |
+| walkable 0x40 faces dropped as WMO floors (`WMO_FLOOR_SKIP_FLAGS`) | 32_23 736 | [M2 floors](#m2-floors) |
+| a steeper slope for WMO cutters than floors (`WMO_CUTTER_MIN_NZ` 0.63–0.7) | 32_23 743, 46_52 5549–5416 | [M2 floors](#m2-floors) |
+| a WMO's own cutters by height, highest first, by area, reversed (`WMO_OWN_ORDER`) | 735 / 724 / 722 / 720 on 32_23; 29_18 1508 by height | [M2 floors](#m2-floors) |
+
 Layout follows the verified rules: MSVT in order of first use with vertices shared by position, MSVI and MSLK windows back to
 back, MSUR the re-cut prefix (open), then the cut M2 polygons pushed to the front (descending MDDF order, each object's in
 reverse), the uncut M2 polygons in MDDF order, then the WMOs in MODF order, each in seed order (the writer is not built
