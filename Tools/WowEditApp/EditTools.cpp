@@ -6,6 +6,7 @@
 #include "WowEditDoc.h"
 #include "WowEditView.h"
 #include "resource.h"
+#include "WowEdit/Source/App/WowEditDoodads.h"
 #include "WowEdit/Source/App/WowEditOverlays.h"
 #include "WowEdit/Source/App/WowEditPathing.h"
 #include "WowEdit/Source/App/WowEditPlacement.h"
@@ -423,6 +424,34 @@ void CPathingTool::OnToolPathing() {
 }
 
 void CPathingTool::OnUpdateToolPathing(CCmdUI* cmdUI) {
+    this->Update(cmdUI);
+}
+
+// ---- Doodads tool
+
+BEGIN_MESSAGE_MAP(CDoodadsTool, CEditTool)
+    ON_COMMAND(ID_TOOL_DOODADS, &CDoodadsTool::OnToolDoodads)
+    ON_UPDATE_COMMAND_UI(ID_TOOL_DOODADS, &CDoodadsTool::OnUpdateToolDoodads)
+END_MESSAGE_MAP()
+
+bool CDoodadsTool::IsUp() {
+    return WowEditGetMouseOverOn();
+}
+
+void CDoodadsTool::SetUp(bool up) {
+    WowEditSetMouseOverOn(up);
+}
+
+// Not before a map is open.
+bool CDoodadsTool::CanUse() {
+    return this->m_document.GetMapId() >= 0;
+}
+
+void CDoodadsTool::OnToolDoodads() {
+    this->Toggle();
+}
+
+void CDoodadsTool::OnUpdateToolDoodads(CCmdUI* cmdUI) {
     this->Update(cmdUI);
 }
 

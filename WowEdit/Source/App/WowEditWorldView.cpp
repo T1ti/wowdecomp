@@ -51,6 +51,7 @@
 #include "WowEdit/Source/App/WowEditChunkEdits.h"
 #include "WowEdit/Source/App/WowEditCamera.h"
 #include "WowEdit/Source/App/WowEditCameraTools.h"
+#include "WowEdit/Source/App/WowEditDoodads.h"
 #include "WowEdit/Source/App/WowEditPick.h"
 #include "WowEdit/Source/App/WowEditInput.h"
 #include "WowEdit/Source/App/WowEditLocationInfo.h"
@@ -176,8 +177,8 @@ static void UpdateDayNight(const C3Vector& forward, float elapsedSec) {
     info->weatherIntensity = World::s_weather ? World::s_weather->m_densityBlend * World::s_weather->m_fogIntensity : 0.0f;
 }
 
-// Through holes: the Holes tool's cursor (WowEditPickTerrainThroughHoles), which can point at a hole to fill it.
-static bool PickCursorTerrain(const C3Vector& viewOrigin, C3Vector& hit, bool throughHoles = false) {
+// The world ray under the cursor, from the view's origin; false off the view, without the focus or a map.
+static bool CursorRay(const C3Vector& viewOrigin, C3Vector& start, C3Vector& end) {
     if (!WowEditInputHasFocus() || !s_map.GetMap()) {
         return false;
     }
@@ -197,11 +198,19 @@ static bool PickCursorTerrain(const C3Vector& viewOrigin, C3Vector& hit, bool th
         return false;
     }
 
-    C3Vector start;
-    C3Vector end;
     CameraGetLineSegment(x, y, &start, &end);
     start += viewOrigin;
     end += viewOrigin;
+    return true;
+}
+
+// Through holes: the Holes tool's cursor (WowEditPickTerrainThroughHoles), which can point at a hole to fill it.
+static bool PickCursorTerrain(const C3Vector& viewOrigin, C3Vector& hit, bool throughHoles = false) {
+    C3Vector start;
+    C3Vector end;
+    if (!CursorRay(viewOrigin, start, end)) {
+        return false;
+    }
 
     float fraction = 1.0f;
     if (throughHoles) {
@@ -460,6 +469,14 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
         WowEditApplySelect(position, map->m_ID);
     } else {
         WowEditCancelSelect();
+    }
+
+    // The Doodads tool's mouse over (WowEditDoodads.h), at the cursor's ray now that it has the camera's projection.
+    if (WowEditGetMouseOverOn()) {
+        C3Vector start;
+        C3Vector end;
+        const bool valid = !WowEditCameraIsLooking() && CursorRay(position, start, end);
+        WowEditUpdateMouseOver(valid ? &start : nullptr, valid ? &end : nullptr);
     }
 
     const WorldStreamingView streaming = UpdateViewInputs(forward);

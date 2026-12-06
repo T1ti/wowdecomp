@@ -52,6 +52,9 @@ class CWowEditDoc : public CDocument {
     CImpassableTool& GetImpassableTool() {
         return this->m_impassableTool;
     }
+    CDoodadsTool& GetDoodadsTool() {
+        return this->m_doodadsTool;
+    }
     void PutDownTools(const CEditTool* except = nullptr);
 
     protected:
@@ -82,7 +85,8 @@ class CWowEditDoc : public CDocument {
     CHolesTool m_holesTool;
     CImpassableTool m_impassableTool;
     CPathingTool m_pathingTool;
-    CEditTool* const m_tools[9];
+    CDoodadsTool m_doodadsTool;
+    CEditTool* const m_tools[10];
 };
 
 #endif

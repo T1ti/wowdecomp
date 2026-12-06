@@ -29,7 +29,7 @@ static bool s_pathing;
 // Destructible buildings (MDOS/MDSF): the state whose surfaces are drawn, -1 for all (the states overlap in space).
 static int32_t s_buildingState;
 // The layers drawn (WOWEDITPATHINGLAYER); all are built, so switching one needs no reload. The path graph starts off.
-static bool s_layers[NUM_WOWEDITPATHINGLAYERS] = { true, true, true, false, true, true, true, true, true };
+static bool s_layers[NUM_WOWEDITPATHINGLAYERS] = { true, true, true, true, false, true, true, true, true, true };
 static bool s_fill = true; // floors' and terrain cells' fills
 static bool s_outlines = true; // floors' and terrain cells' outlines
 static bool s_portalPlanes = false; // portals as translucent planes, besides their rectangle outlines
@@ -91,9 +91,9 @@ static CImVector FloorColor(uint8_t surfaceClass, uint8_t alpha) {
             return Rgba(0x50, 0xFF, 0x50, alpha);
         case 0x13:
             return Rgba(0xFF, 0x3C, 0xC8, alpha);
-        case 0x14: // WMO, too steep (normal z under 0.6)
+        case 0x14: // bit 0x04: the floor under a WMO's liquid (water, slime), where agents swim; docs/PM4.md
         case 0x15:
-            return Rgba(0xA0, 0x50, 0x28, alpha);
+            return Rgba(0x9A, 0x40, 0xFF, alpha); // violet: unlike the other floors and the terrain cells
         default:
             return Rgba(0xC0, 0xC0, 0xC0, alpha);
     }
@@ -104,7 +104,7 @@ static CImVector TerrainColor(uint8_t type) {
     switch (type) {
         case 0x03: // walkable ground
             return Rgba(0xB4, 0xFF, 0xB4, 0xFF);
-        case 0x05: // ground too steep to walk (normal z under 0.6)
+        case 0x05: // ground too steep to walk (a triangle of its 2-cell square steeper than 53 degrees)
             return Rgba(0xFF, 0x30, 0x30, 0xFF);
         case 0x09: // liquid
             return Rgba(0x30, 0x88, 0xFF, 0xFF);
@@ -112,7 +112,7 @@ static CImVector TerrainColor(uint8_t type) {
             return Rgba(0x40, 0x40, 0xFF, 0xFF);
         case 0x11: // under an object
             return Rgba(0xFF, 0xB4, 0x20, 0xFF);
-        case 0x19: // liquid under an object
+        case 0x19: // liquid under an object floor (0x08 + 0x10)
             return Rgba(0x20, 0xE0, 0xE0, 0xFF);
         default:
             return Rgba(0xFF, 0xFF, 0xFF, 0xFF);
@@ -188,6 +188,7 @@ struct PathingTile {
     uint8_t chunkBuilt[MAP_CHUNKS_PER_AREA] = {};
     uint32_t chunksPending = 0;
     uint32_t floors = 0;
+    uint32_t underLiquidFloors = 0; // floors under a WMO's liquid (MSUR bit 0x04)
     uint32_t portals = 0;
     uint32_t links = 0; // floor polygons linked to a neighboring tile
     uint32_t terrainLeaves = 0;
@@ -614,9 +615,11 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
             continue;
         }
 
-        s_buildLayer = (surface[0] & 0x10) ? WOWEDITPATHINGLAYER_FLOORS_WMO : WOWEDITPATHINGLAYER_FLOORS_M2;
+        s_buildLayer = !(surface[0] & 0x10) ? WOWEDITPATHINGLAYER_FLOORS_M2
+                     : (surface[0] & 0x04) ? WOWEDITPATHINGLAYER_FLOORS_UNDER_LIQUID : WOWEDITPATHINGLAYER_FLOORS_WMO;
         AddPolygon(tile, points, count, FloorColor(surface[0], FILL_ALPHA), linked.m_data[i] ? LINK_OUTLINE : FloorColor(surface[0], OUTLINE_ALPHA));
         tile.floors++;
+        tile.underLiquidFloors += s_buildLayer == WOWEDITPATHINGLAYER_FLOORS_UNDER_LIQUID;
         tile.links += linked.m_data[i];
     }
 
@@ -1272,6 +1275,7 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
 
         if (here && here->found) {
             info.floors = here->floors;
+            info.underLiquidFloors = here->underLiquidFloors;
             info.neighborLinks = here->links;
             info.portals = here->portals;
             info.terrainCells = here->terrainLeaves;

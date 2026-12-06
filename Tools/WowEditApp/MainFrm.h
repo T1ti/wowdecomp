@@ -8,7 +8,7 @@
 // docks on the right, hidden until asked for; the Terrain window (TerrainDlg.h) is out while the terrain tools are, the
 // Holes and Impassable Terrain window (ChunkToolDlg.h) while one of those tools is, the
 // Spawn Tool (SpawnToolDlg.h) while its tool is (CSpawnTool), the Pathing Tool (PathingDlg.h) while its tool is
-// (CPathingTool), the World window (WorldDlg.h) until closed. The bar
+// (CPathingTool), the Doodads tool (DoodadsDlg.h) while its tool is (CDoodadsTool), the World window (WorldDlg.h) until closed. The bar
 // layout and the window placement are kept in WowEdit.ini. The data tables' list windows (Spells > Spells...) are DbTables.h's.
 //
 // WoWEdit's toolbars are plain MFC toolbars (CToolBar, with grippers): their grip is a raised bar under the classic
@@ -17,6 +17,7 @@
 #include "StdAfx.h"
 #include "ChunkToolDlg.h"
 #include "ControlBars.h"
+#include "DoodadsDlg.h"
 #include "PathingDlg.h"
 #include "TerrainDlg.h"
 #include "ProjectSettingsDlg.h"
@@ -57,6 +58,7 @@ class CMainFrame : public CFrameWnd {
     void UpdateSpawnTool(bool up);
     void UpdateChunkTool(int32_t tool);
     void UpdatePathingTool(bool up);
+    void UpdateDoodadsTool(bool up);
     void ShowTimeOfDayMenu(const CPoint& screen);
 
     CImageList m_icons;
@@ -69,6 +71,7 @@ class CMainFrame : public CFrameWnd {
     CWorldDlg m_worldDlg;
     CSpawnToolDlg m_spawnDlg;
     CPathingDlg m_pathingDlg;
+    CDoodadsDlg m_doodadsDlg;
     CProjectSettingsDlg m_projectSettingsDlg;
     CDistanceBar m_distanceBar;
 

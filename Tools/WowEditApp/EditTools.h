@@ -17,6 +17,7 @@
 //   CImpassableTool (ChunkToolDlg.h); Impassable Terrain brings out the grid and the impassable chunks overlay.
 //   CSpawnTool      the Spawn Tool: the server's spawns, with the Spawn Tool window (SpawnToolDlg.h).
 //   CPathingTool    the Pathing Tool: the server's pathing data (PM4), with its window (PathingDlg.h).
+//   CDoodadsTool    the Doodads tool, with its window (DoodadsDlg.h): the doodad under the cursor in the status bar.
 //
 // The tools (CEditTool) are the modes of the toolbars: one up at a time, which the document sees to. Each one up owns
 // the left click in the world (a stroke, a paint, a spawn picked): making them exclusive keeps a click to one meaning,
@@ -213,6 +214,24 @@ class CPathingTool : public CEditTool {
     private:
     bool m_up = false;
     bool m_viewWasOn = false;
+};
+
+// The Doodads tool (Spawning > Doodads, the tools bar's crate, which was the TEST doodad preview's): up while its
+// window is out (DoodadsDlg.h). Port addition: WoWEdit's doodad tools are not known yet, and the window has none yet.
+// While it is up, the map object under the cursor is picked each frame (WowEdit/Source/App/WowEditDoodads.h) for the
+// status bar. Exclusive: placing doodads will take the left click.
+class CDoodadsTool : public CEditTool {
+    public:
+    using CEditTool::CEditTool;
+
+    bool IsUp() override;
+    void SetUp(bool up) override;
+
+    protected:
+    bool CanUse() override;
+    afx_msg void OnToolDoodads();
+    afx_msg void OnUpdateToolDoodads(CCmdUI* cmdUI);
+    DECLARE_MESSAGE_MAP()
 };
 
 // TEST: Spawning > Creature and Doodad Placement Preview (WowEditPlacement.h): asks for the asset, then the

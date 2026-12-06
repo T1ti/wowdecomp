@@ -196,7 +196,8 @@ void CPathingDlg::UpdateInfo() {
         } else if (!info.found) {
             text += _T("No PM4 file for this tile.\r\n");
         } else {
-            line.Format(_T("Floors: %u (%u linked to a neighboring tile)\r\n"), info.floors, info.neighborLinks);
+            line.Format(_T("Floors: %u (%u linked to a neighboring tile, %u under WMO liquid)\r\n"), info.floors, info.neighborLinks,
+                        info.underLiquidFloors);
             text += line;
             line.Format(_T("Portals: %u\r\n"), info.portals);
             text += line;
@@ -227,14 +228,14 @@ void CPathingDlg::UpdateInfo() {
             _T("  blue: M2 doodads (3)\r\n")
             _T("  yellow / orange: WMO indoor groups (0x10 / 0x11)\r\n")
             _T("  green / magenta: WMO outdoor groups (0x12 / 0x13)\r\n")
-            _T("  brown: WMO, too steep (0x14 / 0x15)\r\n")
+            _T("  violet: under WMO liquid (0x14 / 0x15)\r\n")
             _T("  white outline: linked to a neighboring tile\r\n")
             _T("Portals (MSLK flags):\r\n")
             _T("  red: edge partly shared, or a step down (0x02)\r\n")
             _T("  blue: a step up (0x08)\r\n")
             _T("  pale cyan: target edge not collinear (0x04)\r\n")
             _T("Terrain cells (MPRR):\r\n")
-            _T("  pale green: walkable; red: too steep\r\n")
+            _T("  pale green: walkable; red: too steep (53 degrees, per 2-cell square)\r\n")
             _T("  blue: liquid; dark blue: liquid with an object in it\r\n")
             _T("  amber: under an object; cyan: liquid under an object\r\n")
             _T("Ground contacts (MPRL):\r\n")

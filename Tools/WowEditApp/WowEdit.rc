@@ -125,6 +125,7 @@ BEGIN
     POPUP "&Spawning"
     BEGIN
         MENUITEM "&Spawn Tool",                     ID_VIEW_SPAWN_TOOL
+        MENUITEM "&Doodads",                       ID_TOOL_DOODADS
         MENUITEM SEPARATOR
         MENUITEM "TEST: &Creature Placement Preview...", ID_TOOL_PREVIEW_CREATURE
         MENUITEM "TEST: &Doodad Placement Preview...", ID_TOOL_PREVIEW_DOODAD
@@ -204,7 +205,8 @@ FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
     GROUPBOX        "Show", IDC_STATIC, 6, 4, 218, 118
     AUTOCHECKBOX    "M2 floors (class 3)", IDC_PATHING_FLOORS_M2, 12, 16, 100, 10, WS_TABSTOP
-    AUTOCHECKBOX    "WMO floors (0x10-0x15)", IDC_PATHING_FLOORS_WMO, 116, 16, 104, 10, WS_TABSTOP
+    AUTOCHECKBOX    "WMO floors (0x10-0x13)", IDC_PATHING_FLOORS_WMO, 116, 16, 104, 10, WS_TABSTOP
+    AUTOCHECKBOX    "Under WMO liquid", IDC_PATHING_FLOORS_UNDER_LIQUID, 150, 29, 72, 10, WS_TABSTOP
     AUTOCHECKBOX    "Portals", IDC_PATHING_PORTALS, 12, 29, 50, 10, WS_TABSTOP
     COMBOBOX        IDC_PATHING_PORTAL_STYLE, 64, 27, 80, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     AUTOCHECKBOX    "Path graph (MSCN)", IDC_PATHING_GRAPH, 12, 42, 100, 10, WS_TABSTOP
@@ -220,6 +222,15 @@ BEGIN
     COMBOBOX        IDC_PATHING_STATE, 64, 101, 110, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     EDITTEXT        IDC_PATHING_INFO, 6, 126, 218, 166, ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
     PUSHBUTTON      "Generate PM4... (not implemented yet)", IDC_PATHING_GENERATE, 6, 296, 218, 14, WS_DISABLED
+END
+
+// The Doodads tool window (DoodadsDlg.h): empty for now, no doodad tools yet.
+IDD_DOODADS_TOOL DIALOGEX 0, 0, 180, 120
+STYLE DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOOLWINDOW
+CAPTION "Doodads"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
 END
 
 // TEST: the placement previews' asset prompt (EditTools.h).
@@ -642,6 +653,7 @@ BEGIN
     ID_PENDING_GROUND_EFFECTS   "Ground Effects Tools (not available yet)\nGround Effects"
     ID_TOOL_FLIGHT_BOUNDS   "Flight Bounds: shows the upper and lower flight bounds of the tiles around the camera\nFlight Bounds"
     ID_TOOL_PREVIEW_DOODAD      "TEST: preview a doodad at the terrain cursor (places nothing)\nTEST: Doodad Placement Preview"
+    ID_TOOL_DOODADS             "Show Doodad Tools\nDoodads"
     ID_PENDING_SOUND_POINTS     "Sound Points (not available yet)\nSound Points"
     ID_PENDING_LIGHTS           "Point/Spot Lights (not available yet)\nLights"
     ID_PENDING_LIQUIDS          "Use this tool to place bodies of liquids (water, lava). (not available yet)\nLiquids"

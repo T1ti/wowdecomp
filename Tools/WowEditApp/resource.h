@@ -183,19 +183,22 @@
 #define IDD_PATHING_TOOL                145
 #define IDC_PATHING_FLOORS_M2           1530
 #define IDC_PATHING_FLOORS_WMO          1531
-#define IDC_PATHING_PORTALS             1532
-#define IDC_PATHING_GRAPH               1533
-#define IDC_PATHING_CONTACTS            1534
-#define IDC_PATHING_TERRAIN_WALKABLE    1535
-#define IDC_PATHING_TERRAIN_STEEP       1536
-#define IDC_PATHING_TERRAIN_LIQUID      1537
-#define IDC_PATHING_TERRAIN_OBJECT      1538
-#define IDC_PATHING_FILL                1539
-#define IDC_PATHING_OUTLINES            1540
-#define IDC_PATHING_PORTAL_STYLE        1541
-#define IDC_PATHING_STATE               1542
-#define IDC_PATHING_INFO                1543
-#define IDC_PATHING_GENERATE            1544
+#define IDC_PATHING_FLOORS_UNDER_LIQUID     1532
+#define IDC_PATHING_PORTALS             1533
+#define IDC_PATHING_GRAPH               1534
+#define IDC_PATHING_CONTACTS            1535
+#define IDC_PATHING_TERRAIN_WALKABLE    1536
+#define IDC_PATHING_TERRAIN_STEEP       1537
+#define IDC_PATHING_TERRAIN_LIQUID      1538
+#define IDC_PATHING_TERRAIN_OBJECT      1539
+#define IDC_PATHING_FILL                1540
+#define IDC_PATHING_OUTLINES            1541
+#define IDC_PATHING_PORTAL_STYLE        1542
+#define IDC_PATHING_STATE               1543
+#define IDC_PATHING_INFO                1544
+#define IDC_PATHING_GENERATE            1545
+// The Doodads tool window (DoodadsDlg.h).
+#define IDD_DOODADS_TOOL                146
 #define IDD_DB_TEXT_PROMPT              140
 #define IDC_PROMPT_LABEL                1240
 #define IDC_PROMPT_TEXT                 1241
@@ -346,6 +349,7 @@
 #define ID_PROJECT_RELOAD_ASSETS        33261
 #define ID_VIEW_SPAWN_TOOL              33262
 #define ID_TOOL_PATHING                 33263
+#define ID_TOOL_DOODADS                 33264
 
 // Control bars. The main toolbar is MFC's (AFX_IDW_TOOLBAR, ID_VIEW_TOOLBAR). New ids for the others, so a bar layout
 // saved by the earlier set of bars (0xE820, the View dialog bar; 0xE821, Brush Settings) is not restored onto these.

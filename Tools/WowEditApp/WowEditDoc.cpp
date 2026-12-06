@@ -27,8 +27,9 @@ END_MESSAGE_MAP()
 
 CWowEditDoc::CWowEditDoc() : m_terrainTool(*this), m_areaTool(*this), m_flightBoundsTool(*this), m_locationInfoTool(*this),
                            m_placementPreviewTool(*this), m_spawnTool(*this), m_holesTool(*this), m_impassableTool(*this), m_pathingTool(*this),
+                           m_doodadsTool(*this),
                            m_tools { &m_terrainTool, &m_areaTool, &m_flightBoundsTool, &m_locationInfoTool, &m_placementPreviewTool, &m_spawnTool,
-                                     &m_holesTool, &m_impassableTool, &m_pathingTool } {
+                                     &m_holesTool, &m_impassableTool, &m_pathingTool, &m_doodadsTool } {
     this->m_session = nullptr;
 }
 

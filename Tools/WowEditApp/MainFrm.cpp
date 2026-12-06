@@ -73,7 +73,7 @@ static const WowEditToolButton s_toolsButtons[] = {
     BUTTON(ID_PENDING_GROUND_EFFECTS, 37),
     TOGGLE(ID_TOOL_FLIGHT_BOUNDS, 38),
     SEPARATOR,
-    BUTTON(ID_TOOL_PREVIEW_DOODAD, 41),
+    TOGGLE(ID_TOOL_DOODADS, 41),        // The crate: the Doodads tool (port's meaning; was the TEST doodad preview).
     BUTTON(ID_PENDING_UNKNOWN7, 41),    // A second crate.
     SEPARATOR,
     TOGGLE(ID_TOOL_AREA_PAINT, 42),
@@ -293,6 +293,7 @@ void CMainFrame::UpdateToolWindows() {
     const bool session = document && document->GetSession();
     this->UpdateSpawnTool(session && document->GetSpawnTool().IsUp());
     this->UpdatePathingTool(session && document->GetPathingTool().IsUp());
+    this->UpdateDoodadsTool(session && document->GetDoodadsTool().IsUp());
 
     this->UpdateChunkTool(session ? WowEditTerrainGetChunkTool() : WOWEDITCHUNKTOOL_NONE);
 
@@ -358,6 +359,31 @@ void CMainFrame::UpdatePathingTool(bool up) {
 
     if (up) {
         this->m_pathingDlg.Refresh();
+    }
+}
+
+// ---- The Doodads tool window (DoodadsDlg.h), out while its tool is up (CDoodadsTool)
+
+void CMainFrame::UpdateDoodadsTool(bool up) {
+    if (!this->m_doodadsDlg.GetSafeHwnd() && (!up || !this->m_doodadsDlg.Create(this))) {
+        return;
+    }
+
+    if (up != (this->m_doodadsDlg.IsWindowVisible() != FALSE)) {
+        if (up) {
+            this->m_doodadsDlg.Place();
+        }
+
+        this->m_doodadsDlg.ShowWindow(up ? SW_SHOWNOACTIVATE : SW_HIDE);
+
+        // Put down: the status bar back to its idle message.
+        if (!up) {
+            this->SetMessageText(AFX_IDS_IDLEMESSAGE);
+        }
+    }
+
+    if (up) {
+        this->m_doodadsDlg.Refresh();
     }
 }
 

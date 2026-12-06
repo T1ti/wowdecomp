@@ -13,10 +13,11 @@
 // Tools/PM4Research has the Python readers and verify.py, which re-checks it against the files. Two parts:
 //   - The objects' floors (WMOs and M2 doodads): a navigation mesh of flat convex polygons.
 //     - MSVT: the floor vertices, MSVI: indices into it;
-//     - MSUR (32 bytes): a floor polygon: its class (byte 0, flags: 0x10 a WMO's, 0x02 in an outdoor group, 0x04 too
-//       steep; 3 for an M2's), its vertex count (byte 1, 3 to 10), its link count (byte 2), its plane (a unit normal
-//       and the distance, n.p + d = 0, walkable when the normal's z is 0.6 or more), its first MSVI index (0x14), its
-//       first MSLK index (0x18), and its WMO's MODF height as a float (0x1C, 0 for an M2's);
+//     - MSUR (32 bytes): a floor polygon: its class (byte 0, flags: 0x10 a WMO's, 0x02 in an outdoor group, 0x04 under a
+//       WMO's liquid; 3 for an M2's), its vertex count (byte 1, 3 to 10), its link count (byte 2), its plane (a unit
+//       normal and the distance, n.p + d = 0, walkable when the normal's z is cos 53 deg = 0.6018 or more), its first MSVI index
+//       (0x14), its first MSLK index (0x18), and its WMO's MODF height as a float (0x1C, 0 for an M2's; under liquid,
+//       the liquid's surface height);
 //     - MSLK (20 bytes): a polygon's links to its neighbors, one per shared edge part: byte 1 the polygon's edge,
 //       0x04 the connection (shared by the two directions), the neighbor's MSUR index at 0x10, its tile at 0x0C
 //       (0xFFFF followed by the tile's y and x bytes). Links on a partly shared or stepped edge carry a window of MSPI
@@ -58,7 +59,8 @@ bool WowEditGetPathing();
 // The layers of the view, each on or off without reading the files again (the Pathing tool window's checkboxes).
 enum WOWEDITPATHINGLAYER : int32_t {
     WOWEDITPATHINGLAYER_FLOORS_M2, // MSUR class 3: M2 doodads' floors
-    WOWEDITPATHINGLAYER_FLOORS_WMO, // MSUR classes 0x10..0x15: WMOs' floors
+    WOWEDITPATHINGLAYER_FLOORS_WMO, // MSUR classes 0x10..0x13: placed WMOs' floors
+    WOWEDITPATHINGLAYER_FLOORS_UNDER_LIQUID, // MSUR bit 0x04 (classes 0x14, 0x15): floors under a WMO's liquid
     WOWEDITPATHINGLAYER_PORTALS, // MSPV/MSPI: the crossings between floors
     WOWEDITPATHINGLAYER_GRAPH, // MSCN: each floor's point to its connections' portal points (off at first)
     WOWEDITPATHINGLAYER_CONTACTS, // MPRL: where the ground meets a floor
@@ -91,6 +93,7 @@ struct WowEditPathingInfo {
     bool found = false;
     char path[260] = {};
     uint32_t floors = 0;
+    uint32_t underLiquidFloors = 0; // under a WMO's liquid (MSUR bit 0x04)
     uint32_t neighborLinks = 0; // floors linked to a neighboring tile
     uint32_t portals = 0;
     uint32_t terrainCells = 0;
