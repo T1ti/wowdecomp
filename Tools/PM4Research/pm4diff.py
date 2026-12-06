@@ -287,7 +287,7 @@ def generate_floors(x, y, objs, verbose=True, skip=frozenset()):
     t0 = time.time()
     for o in objs:
         if o['kind'] == 'm2' and o['m']['uid'] not in skip:
-            out += G.m2_floors(x, y, o)
+            out += G.m2_floors(x, y, o, objs)
     t1 = time.time()
     for o in objs:
         if o['kind'] == 'wmo':

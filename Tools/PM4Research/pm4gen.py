@@ -15,7 +15,7 @@ stage at a time):
   build_mprr()     the minimal quadtree, nodes in depth-first order per chunk
   centroids()      MSCN polygon points
   contacts()       MPRL records for given leaves and polygons
-  wmo_floors()     WMO floor polygons (walkable filter, removal rules 1-3, directed merge, tile clipping)
+  wmo_floors()     WMO floor polygons (walkable filter, rule-1 cut under the own merged floors, step-group rule, directed merge, tile clipping)
   m2_floors()      M2 floor polygons (float32 placement, triangles >= 1 yd2, cut 2 yd under the own merged floors,
                    tile clip, directed merge with a 0.2 mm convexity limit)
   link_candidates() MSLK adjacency candidates and their flags
@@ -356,6 +356,13 @@ def build_mprr(T, Lq):
 
 # ---------------------------------------------------------------- MSCN polygon points
 
+def area3d(P):
+    """3D area of a polygon (corners in order)."""
+    P = np.asarray(P, np.float64)
+    c = P.mean(0)
+    return 0.5 * np.linalg.norm(np.cross(P - c, np.roll(P, -1, 0) - c).sum(0))
+
+
 def centroid(P, cut=False):
     """MSCN point of a polygon (stored frame, float64 in, float32 out): triangles (a + b + c) * 0.33333 (the routine's
     constant, which shifts the point by 1e-5 of the coordinates), or the exact mean for a triangle made by a cut (cut=True:
@@ -511,10 +518,16 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, H, inner, linked=frozenset
 
 # ---------------------------------------------------------------- floors
 
+MIN_AREA_3D = 0.01      # yd2: no output polygon is smaller (3D area; every one of 333736 WMO and all but 3 of 184356 M2
+                        # polygons in the corpus, the 3 at 0.0098-0.00996)
 M2_MIN_TRIANGLE = 1.0   # yd2: smaller walkable M2 triangles are dropped before the merge (32_23: kept down to 1.035, dropped up to 0.918)
 M2_MIN_AREA = 0.0       # yd2: merged polygons under this are dropped (none needed once small triangles go first)
 M2_MIN_PIECE = 0.0      # yd2: pieces under this are dropped (likewise)
 M2_CLEARANCE = 2.0      # yd: a floor less than this under a walkable face of at least M2_MIN_TRIANGLE is cut away
+CUT_MODE = 'subtract'   # M2 cut: subtract_cut ('tree': the earlier polygon_cut, splits undone where both sides stay)
+SUBTRACT_ORDER = 'edges'  # subtract_cut: the cutter's edge planes before its height planes
+OTHERS_MIN_TRI = M2_MIN_TRIANGLE  # yd2: the other objects' walkable triangles that cut (0 adds 29_18 extras, no gain)
+OTHERS_PLANE0 = True    # the other objects' faces may cross the floor: they also split it along their own plane
 M2_CUT_DZ = 0.1         # yd: faces less than this above the floor do not cut (32_23 and 29_19 best from 0.1 to 0.3)
 
 
@@ -728,7 +741,7 @@ def fit_plane(P):
     return n / ln, c / ln
 
 
-def polygon_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ):
+def polygon_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, plane0=None):
     """clearance_cut() with convex polygon cutters (world (k,3) loops, counterclockwise or not): each floor triangle is
     split by the vertical planes through the cutter's edges and by its fit_plane() moved down `clearance`; a piece
     goes when a cutter covers its centroid between dz_min and `clearance` above it; splits whose two sides both stay
@@ -754,6 +767,8 @@ def polygon_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ):
         for w in cand:
             n, d = pl[w]
             planes.append((n, d - clr[w] * n[2]))
+            if plane0 is not None and plane0[w]:
+                planes.append((n, d))
             P = cutters[w]
             for k in range(len(P)):
                 a, b = P[k], P[(k + 1) % len(P)]
@@ -803,6 +818,68 @@ def polygon_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ):
     return out
 
 
+def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, plane0=None, order='edges'):
+    """The M2 cut (docs/PM4.md, "M2 floors"): each floor piece loses the part R that lies inside a cutter's outline (xy) and
+    less than `clearance` under its fit plane (and above it, where plane0 marks a cutter that may cross the floor); R
+    goes when its centroid lies more than dz_min under the cutter. Only a piece that loses something is split: the
+    rest of it is cut along R's bounding planes in turn, one convex part per plane. Returns [(triangle index, polygon)]."""
+    if not len(cutters):
+        return [(j, T[j]) for j in walk]
+    m = len(cutters)
+    clr = np.broadcast_to(np.asarray(clearance, np.float64), (m,))
+    dzm = np.broadcast_to(np.asarray(dz_min, np.float64), (m,))
+    pl = [fit_plane(P) for P in cutters]
+    clo = np.array([P.min(0) for P in cutters])
+    chi = np.array([P.max(0) for P in cutters])
+    hs = []
+    for w, C in enumerate(cutters):
+        n, d = pl[w]
+        sa = np.sum(C[:, 0] * np.roll(C[:, 1], -1) - np.roll(C[:, 0], -1) * C[:, 1])
+        edges = []
+        for k in range(len(C)):
+            a, b = C[k], C[(k + 1) % len(C)]
+            nv = np.array([-(b[1] - a[1]), b[0] - a[0], 0.0])
+            ln = np.linalg.norm(nv)
+            if ln < 1e-9:
+                continue
+            nv = nv / ln * (1 if sa > 0 else -1)       # points into the cutter
+            edges.append((-nv, -(nv @ a)))             # inside: n.q - d < 0
+        height = [(-n, -(d - clr[w] * n[2]))]
+        if plane0 is not None and plane0[w]:
+            height.append((n, d))
+        hs.append(edges + height if order == 'edges' else height + edges)
+
+    def h_at(w, q):
+        n, d = pl[w]
+        return (d - n @ q) / n[2]
+    out = []
+    for j in walk:
+        A = T[j]
+        alo, ahi = A.min(0), A.max(0)
+        cand = np.flatnonzero(np.all(chi[:, :2] >= alo[:2] - 1e-4, 1) & np.all(clo[:, :2] <= ahi[:2] + 1e-4, 1) &
+                              (chi[:, 2] > alo[2] + np.minimum(dzm, 0) - 1e-3) & (clo[:, 2] < ahi[2] + clr))
+        pieces = [list(A)]
+        for w in cand:
+            nxt = []
+            for P in pieces:
+                rest, inside = [], P
+                for n_, d_ in hs[w]:
+                    f, b = _split(inside, -n_, -d_)      # front of (-n): n.q - d < 0 side is "inside"
+                    if f is None:
+                        inside = None
+                        break
+                    if b is not None:
+                        rest.append(b)
+                    inside = f
+                if inside is None or not dzm[w] < h_at(w, np.mean(inside, 0)) < clr[w]:
+                    nxt.append(P)
+                    continue
+                nxt += rest
+            pieces = nxt
+        out += [(j, np.array(P)) for P in pieces]
+    return out
+
+
 def _m2_cutters(o, others, min_tri):
     """Walkable triangles of at least min_tri yd2 (world) of this placement and of the other objects near it:
     (triangles, True where the triangle is another object's)."""
@@ -819,7 +896,7 @@ def _m2_cutters(o, others, min_tri):
         Q = Q[m]
         n = np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0])
         a = 0.5 * np.linalg.norm(n, axis=1)
-        ok = (a >= min_tri) & (n[:, 2] / np.maximum(2 * a, 1e-12) >= WALKABLE)
+        ok = (a >= (min_tri if q is o else OTHERS_MIN_TRI)) & (n[:, 2] / np.maximum(2 * a, 1e-12) >= WALKABLE)
         out.append(Q[ok])
         oth.append(np.full(ok.sum(), q is not o))
     return (np.concatenate(out), np.concatenate(oth)) if out else (np.zeros((0, 3, 3)), np.zeros(0, bool))
@@ -833,19 +910,22 @@ def snap32(W):
 
 
 def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_AREA, min_piece=M2_MIN_PIECE, clip='first',
-              straight='strict', cuts=True, snap=True, others_clearance=None, others_dz=None, cutter='polygons'):
+              straight='strict', cuts=True, snap=True, others_clearance=None, others_dz=None, cutter='polygons',
+              other_polys=None):
     """Class-3 polygons of one MDDF placement (stored frame, in seed order), docs/PM4.md "M2 floors":
       1. the placed collision (full rotation), rounded to float32 in the stored frame (snap: the bake's coordinates;
          its merge decisions depend on them);
       2. the walkable triangles of at least `min_tri` yd2;
-      3. cuts: each triangle is cut away where one of the model's own merged floor polygons (step 4 without cuts) lies
-         0.1-2 yd above it, its height taken from the polygon's least-squares plane (polygon_cut; cutter='triangles' is
-         the earlier clearance_cut with the walkable triangles >= 1 yd2). With `others`, the other objects' walkable
-         faces cut too (not the rule: the file's cross-object cuts follow walls, see the notes);
+      3. cuts (rule 1): each triangle loses what lies 0.1-2 yd under one of the model's own merged floor polygons
+         (step 4 without cuts), its height taken from the polygon's least-squares plane, and with `others` (the tile's
+         objects) what lies 0.1-2 yd under another object's walkable triangle of at least OTHERS_MIN_TRI yd2, those
+         also splitting it where the two surfaces cross (OTHERS_PLANE0); subtract_cut (CUT_MODE 'tree': polygon_cut;
+         cutter='triangles': the earlier clearance_cut). other_polys: extra cutters (world loops), e.g. the file's
+         polygons for a test;
       4. each piece clipped to the tile (clip='first', tile_clip_ordered; clip=True clips the merged polygons instead),
          vertices closer than WELD welded, then the directed merge with the strict convexity test (a merged corner may
          bend inward by at most STRICT_EPS) as one group.
-    Lone polygons are kept."""
+    Lone polygons are kept; polygons under MIN_AREA_3D go."""
     import wmo_floor_merge as M
     c = models.m2_collision(o['m']['file'])
     if c is None or not len(c[1]):
@@ -873,10 +953,20 @@ def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_ARE
             tw = inv.reshape(-1, 3)
             own = [vw[r] for r in directed_merge(vw, tw, np.zeros(len(tw), int), walk, straight)]
             Co = snap32(Cut[oth]) if snap else Cut[oth]
-            cl = own + list(Co)
-            cclr = np.r_[np.full(len(own), M2_CLEARANCE), clr[oth]]
-            cdz = np.r_[np.full(len(own), M2_CUT_DZ), dzm[oth]]
-            pieces = polygon_cut(T, np.flatnonzero(walk), cl, cclr, cdz)
+            op = []
+            if other_polys is not None:
+                lo_, hi_ = T.reshape(-1, 3).min(0), T.reshape(-1, 3).max(0)
+                op = [np.asarray(P, np.float64) for P in other_polys
+                      if np.all(np.max(P, 0)[:2] >= lo_[:2]) and np.all(np.min(P, 0)[:2] <= hi_[:2])
+                      and np.max(P, 0)[2] > lo_[2] and np.min(P, 0)[2] < hi_[2] + M2_CLEARANCE]
+            cl = own + list(Co) + op
+            cclr = np.r_[np.full(len(own), M2_CLEARANCE), clr[oth], np.full(len(op), M2_CLEARANCE)]
+            cdz = np.r_[np.full(len(own), M2_CUT_DZ), dzm[oth], np.full(len(op), M2_CUT_DZ if others_dz is None else others_dz)]
+            p0 = np.r_[np.zeros(len(own), bool), np.full(int(oth.sum()), OTHERS_PLANE0), np.full(len(op), OTHERS_PLANE0)]
+            if CUT_MODE == 'subtract':
+                pieces = subtract_cut(T, np.flatnonzero(walk), cl, cclr, cdz, p0, SUBTRACT_ORDER)
+            else:
+                pieces = polygon_cut(T, np.flatnonzero(walk), cl, cclr, cdz, p0)
         else:
             pieces = clearance_cut(T, np.flatnonzero(walk), snap32(Cut) if snap else Cut, clr, dzm)
         grid, verts, loops = collections.defaultdict(list), [], []
@@ -934,6 +1024,8 @@ def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_ARE
                 S = tile_clip(S, x, y)
                 if len(S) < 3:
                     continue
+            if area3d(S) < MIN_AREA_3D:
+                continue
             out.append(dict(P=S, cls=3, key=0, obj=o, cut=is_cut, mscn=polygon_point(S, is_cut, src, clip is True)))
         return out
     vw, inv = np.unique(np.round(W, 6), axis=0, return_inverse=True)
@@ -951,21 +1043,29 @@ def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_ARE
             S = tile_clip(S, x, y)
             if len(S) < 3:
                 continue
+        if area3d(S) < MIN_AREA_3D:
+            continue
         out.append(dict(P=S, cls=3, key=0, obj=o))
     return out
 
 
-def wmo_floors(x, y, o, rng=None, rules=(1, 2, 3), clip=True):
+WMO_RULES = ('cut', 3)   # wmo_floors: the rule-1 cut (as on M2s) and the step-group rule; (1, 2, 3) = the sampled rules
+
+
+def wmo_floors(x, y, o, rng=None, rules=None, clip=True):
     """Polygons of one MODF placement (stored frame, in seed order), docs/PM4.md "How the data was generated" step 1:
-    walkable collidable triangles; rule 1 (a walkable face of the WMO less than 2 yd above) and rule 2 (inside a
-    solid: 6 of 8 level rays from 0.5 yd up see a back face first) drop a triangle when half its sample points are
-    removed (the real bake cuts the triangle instead: other agent's area); rule 3 drops step groups
-    (walk_groups) that the merge makes into one polygon; directed merge per WMO group; tile clipping.
+    walkable collidable triangles; 'cut': rule 1 as on M2s, in model coordinates (each kept triangle loses what lies
+    0.1-2 yd under one of the WMO's own merged floor polygons, by its least-squares plane: subtract_cut), the pieces
+    welded and merged per group; or the sampled rules: rule 1 (a walkable face of the WMO less than 2 yd above) and
+    rule 2 (inside a solid: 6 of 8 level rays from 0.5 yd up see a back face first) drop a triangle when half its
+    sample points are removed; rule 3 drops step groups (walk_groups) that the merge makes into one polygon; directed
+    merge per WMO group; tile clipping; polygons under MIN_AREA_3D dropped.
     Class: 0x10 | 0x02 for an exterior group (MOGP 0x8) | 0x01 for MOGP 0x8000 (working)."""
     import wmo_floor_merge as M
     import wmo_floors as WF
     import walk_groups as WG
     rng = rng or np.random.default_rng(0)
+    rules = WMO_RULES if rules is None else rules
     g, t, L, f, gs = wmo_collision(o['m']['file'])
     if not len(L):
         return []
@@ -1029,6 +1129,8 @@ def wmo_floors(x, y, o, rng=None, rules=(1, 2, 3), clip=True):
         for i, js in enumerate(PC):
             if npoly[comp[i]] == 1:
                 keep[js] = False
+    if 'cut' in rules:
+        return _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip)
     out = []
     tr = []
     for r, info in zip(directed_merge(vertices, tris, g, keep, 'drop', track=tr), tr):
@@ -1042,6 +1144,8 @@ def wmo_floors(x, y, o, rng=None, rules=(1, 2, 3), clip=True):
             if len(S) < 3:
                 continue
         src = [to_stored(models.place(vertices[tris[m]], o['m'])) for m in info['members']]
+        if area3d(S) < MIN_AREA_3D:
+            continue
         out.append(dict(P=S, ring=r, obj=o, mscn=polygon_point(S, False, src, clipped)))
     # class bits from the ring's group
     edge_g = {}
@@ -1055,6 +1159,61 @@ def wmo_floors(x, y, o, rng=None, rules=(1, 2, 3), clip=True):
         q['cls'] = 0x10 | (0x02 if fl & 0x8 else 0) | (0x01 if fl & 0x8000 else 0)
         q['key'] = o['key']
         q['group'] = int(gi)
+    return out
+
+
+def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip):
+    """wmo_floors' 'cut' path: the kept triangles cut under the WMO's own merged floors (all its walkable triangles,
+    merged per group without cuts), in model coordinates; pieces welded within WELD and merged per group."""
+    own = [vertices[r] for r in directed_merge(vertices, tris, g, walk, 'drop')]
+    pieces = subtract_cut(L.astype(np.float64), np.flatnonzero(keep), own)
+    grid, verts, loops, lg = collections.defaultdict(list), [], [], []
+
+    def vertex_id(q):
+        c = np.floor(q / WELD).astype(int)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    for i in grid[(c[0] + dx, c[1] + dy, c[2] + dz)]:
+                        if np.linalg.norm(verts[i] - q) <= WELD:
+                            return i
+        grid[tuple(c)].append(len(verts))
+        verts.append(q)
+        return len(verts) - 1
+    for j, P in pieces:
+        lp = []
+        for q in P:
+            k = vertex_id(np.asarray(q, np.float64))
+            if not lp or lp[-1] != k:
+                lp.append(k)
+        if len(lp) > 1 and lp[0] == lp[-1]:
+            lp = lp[:-1]
+        if len(set(lp)) >= 3:
+            loops.append(tuple(lp))
+            lg.append(int(g[j]))
+    if not loops:
+        return []
+    verts = np.array(verts)
+    lg = np.array(lg)
+    out = []
+    tr = []
+    for r, info in zip(directed_merge(verts, loops, lg, np.ones(len(loops), bool), 'drop', track=tr), tr):
+        S = to_stored(models.place(verts[r], o['m']))
+        n0 = len(S)
+        clipped = False
+        if clip:
+            S2 = tile_clip(S, x, y)
+            clipped = len(S2) != n0 or not np.allclose(S2, S)
+            S = S2
+            if len(S) < 3:
+                continue
+        if area3d(S) < MIN_AREA_3D:
+            continue
+        src = [to_stored(models.place(verts[list(loops[m])], o['m'])) for m in info['members']]
+        gi = int(lg[info['members'][0]])
+        fl = gs[gi]['flags'] if gi < len(gs) else 0
+        out.append(dict(P=S, obj=o, mscn=polygon_point(S, False, src, clipped), group=gi, key=o['key'],
+                        cls=0x10 | (0x02 if fl & 0x8 else 0) | (0x01 if fl & 0x8000 else 0)))
     return out
 
 

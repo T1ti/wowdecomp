@@ -141,6 +141,12 @@ Walkable means normal z ≥ cos 53° = 0.6018, for objects and terrain alike. Ob
 517744 polygons without bit 0x04 is 0.60182, and none is below 0.601815 (715 lie between 0.6018 and 0.603).
 Terrain: MPRR, below.
 
+**No polygon is smaller than 0.01 yd² (verified, 2026-12-06).** Measured as a 3D area, none of the 333736 WMO polygons
+of the corpus is under 0.01 yd², and 3 of the 184356 M2 polygons are, all triangles at 0.0098–0.00996 yd² (41_50
+polygons 3928 and 3944, 42_49 polygon 13866, far from tile borders): a limit of 0.01 tested on slightly different
+coordinates. The xy area has no such floor (the smallest are 0.0063 yd²). Smaller polygons are dropped
+(`pm4gen.MIN_AREA_3D`, `verify.py`: 518089 of 518092).
+
 ### MSVT, MSVI
 
 Polygon vertices (vec3) and u32 indices. Polygons are convex and planar, with 3–24 vertices.
@@ -512,10 +518,10 @@ lists what is still missing for a faithful generator.
    1. take the collidable faces (`F_COLLISION`, or `F_RENDER` without `F_DETAIL`) and keep the walkable ones
       (normal z ≥ cos 53° = 0.601815); under the group's own liquid, also faces more than about 1.5 yd down
       (MSUR bit 0x04, 0x1C = the liquid height);
-   2. remove covered floor (a walkable face less than 2 yd above), floor inside solids, and every step group the
-      merge would make into a single polygon ([Removed floor](#removed-floor));
-   3. cut floors where walls pass through them, 2 yd under sloping walkable faces, and at the ADT tile border
-      ([Cuts inside floors](#cuts-inside-floors));
+   2. remove covered floor: each walkable triangle loses what lies 0.1–2 yd under one of the WMO's own merged floor
+      polygons (its least-squares plane), in model coordinates, as for M2s; remove floor inside solids, and every step
+      group the merge would make into a single polygon ([Removed floor](#removed-floor));
+   3. cut floors where walls pass through them and at the ADT tile border ([Cuts inside floors](#cuts-inside-floors));
    4. merge into convex polygons of up to 10 corners, in WMO triangle order ([Merging](#merging)).
 
    The vertices are the WMO's own vertices placed by MODF (`world = Rz(rot[1] + 180°) · local + position`): for
@@ -523,9 +529,9 @@ lists what is still missing for a faithful generator.
    against 381.5 for its walkable triangles; GuardTower 3600 against 3609. The WMO's own doodads (MODD) are not used.
 2. **M2 floors.** The walkable collision faces of the ADT's M2 placements (MDDF, full rotation, float32 stored
    coordinates), as class 3 polygons with key 0: triangles under 1 yd² dropped first; each cut away where one of the
-   model's own merged floor polygons is 0.1–2 yd above it (its least-squares plane); the pieces clipped to the tile;
-   then the same directed merge, refusing corners that bend inward by more than 0.2 mm; lone polygons are kept, rule 2
-   does not apply ([M2 floors](#m2-floors)). Cut polygons are written at the front of the list, in reverse
+   model's own merged floor polygons (its least-squares plane) or another object's walkable triangle is 0.1–2 yd above
+   it; the pieces clipped to the tile; then the same directed merge, refusing corners that bend inward by more than
+   0.2 mm; polygons under 0.01 yd² dropped; lone polygons are kept, rule 2 does not apply ([M2 floors](#m2-floors)). Cut polygons are written at the front of the list, in reverse
    ([MSVT, MSVI](#msvt-msvi)).
 3. **Plane.** The polygon's Newell normal, and d through its vertex 0.
 4. **Adjacency.** MSLK links per edge (full share: flag 1), portals on partly shared or stepped edges (2-yard
@@ -664,7 +670,9 @@ yd²), trims (triangles partly kept) 27% (669 yd², 63% explained by the first t
 inside kept pieces 6%. Three rules explain most of it; `wmo_floors.py` measures the first two, `walk_groups.py` the
 third.
 
-**1. Covered floor (verified).** Floor with a **walkable face less than 2 yd above it** is removed. Found by
+**1. Covered floor (verified; the cut: working, 2026-12-06).** Floor with a **walkable face less than 2 yd above it**
+is removed. In the generator this is now the M2 cut ([Cuts inside floors](#cuts-inside-floors)): the cutters are the
+WMO's own merged floor polygons with their least-squares planes. Found by
 another agent (floor edges that follow the line exactly 2 yd under a sloping walkable face, the side with more
 room kept); checked here by casting straight up against the walkable faces only. On 12 objects it accounts for
 916 of 7335 removed sample points and wrongly removes 56 of 87307 kept ones (Westfall_HumanTwoStory 212/282,
@@ -676,7 +684,10 @@ walkable faces count: a headroom limit against any geometry fails, since kept fl
 first hit a face from behind, the point is inside a closed solid (under a wall, a bench, a bed). On nine
 buildings this flags 1498 of 4286 removed sample points and 1.8% of kept ones; with rule 1 (mostly the same
 points: solids with a walkable top) 1557 removed (36%). The rest of the removed floor sits in strips along walls
-and under ceilings less than 1 yd up, where as much floor is kept as removed.
+and under ceilings less than 1 yd up, where as much floor is kept as removed. Once rule 1 cuts exactly, dropping
+whole triangles by this test costs more than it gains (32_23 716 polygons without it, 692 with it; 46_52 5374 against
+4526), so the generator leaves it out. Cutting each piece along the planes of the walls that cross it and dropping
+the parts the test calls inside is worse too (32_23 664–679, rays from 0.05, 0.5 or 1 yd, 6 or 8 rays of 8).
 
 **3. Lone polygons (working; `walk_groups.py`, checked in `verify.py`).** Join the walkable pieces of an object
 (walkable triangles sharing edges) into **step groups**: a point of one within **0.5 yd** in xy of a point of the
@@ -875,6 +886,24 @@ normal-angle limits (5–45°), region growing with ear clipping (Ratcliff's Fli
   outlines and loses nine). Another agent's current lead: splitting a floor against the sides of an overhead
   polygon makes intermediate pieces, and clipping against the footprint sides before the height planes explains
   more corners than the reverse order (23 of 89 new interior corners on DragonIsles_C).
+- **The M2 cut fits WMOs too (working, 2026-12-06; `pm4gen.wmo_floors`, `verify.py`).** The cutters are the WMO's own
+  merged floor polygons (all its walkable triangles merged per group, no cuts), each at its least-squares plane; each
+  kept triangle loses what lies 0.1–2 yd under one of them (`subtract_cut`), in model coordinates; the pieces are welded
+  within 2 mm and merged per group as before. Polygons reproduced exactly, against the sampled rules 1–3:
+
+  | tile | file WMO polygons | sampled rules 1–3 | the cut, rule 2 kept | the cut, no rule 2 |
+  |---|---|---|---|---|
+  | 32_23 | 1349 | 633 (1129 generated) | 692 (1518) | 716 (1543) |
+  | 46_52 | 9189 | 4216 (6697) | 4526 (8987) | 5374 (10183) |
+  | 60_1 | 1048 | 948 (1076) | 978 (1121) | 981 (1124) |
+
+  The class byte stays right on all 716 of 32_23, and the MSCN point of the 4+ corner polygons improves with them
+  (359 of 403 by the source triangles). Cutters from the merged polygons of the kept triangles only: 32_23 692 against
+  716 from all walkable ones. Thresholds flat (32_23: lower bound 0.05 720, 0.2 716; clearance 1.95 / 2.05 717). Other
+  objects' walkable triangles as more cutters (in this WMO's coordinates, as for M2s) change nothing (32_23 716, 46_52
+  5376): WMO floors are made per model. Without the step-group rule 32_23 has 717, so with the cut that rule decides
+  little there. The cut generates too many polygons (46_52 10183 against 9189): the trims along walls and the merge of
+  the pieces are what is left.
 - **Trims along walls (working).** Floors that run into or under a wall are cut along it: of the polygon edges that
   cut across WMO triangles, GuardTower 23 of 62, Westfall_HumanTwoStory 29/125 and Redridge_LumberMill 55/182 lie
   inside a wall triangle, against 0–4 for random chords of the same polygons. Nearly always only one side is kept,
@@ -907,23 +936,26 @@ slivers of 0.23 yd² or less.
    coordinates (on 32_23, 993 of the 1115 file corners on uncut M2 vertices are the float32 of the exact placement bit for
    bit, the rest one ulp off). The merge decisions below depend on these values.
 2. Its walkable triangles (normal z ≥ 0.601815) of at least 1 yd².
-3. **The cut:** each triangle is cut away where one of the model's own merged floor polygons (step 5 run once without
-   cuts) lies 0.1–2 yd above it, the polygon's height taken from its **least-squares plane through its corners**
-   (`pm4gen.polygon_cut`, `fit_plane`): split by the vertical planes through the polygon's edges and by the fit plane
-   moved down 2 yd, pieces under the polygon dropped, splits whose two sides both stay undone.
+3. **The cut:** each triangle loses what lies 0.1–2 yd under one of the model's own merged floor polygons (step 5 run
+   once without cuts), the polygon's height taken from its **least-squares plane through its corners** (`fit_plane`),
+   and what lies 0.1–2 yd under a **walkable triangle (1 yd² or more) of another object**, the same thresholds; the
+   other object's faces may cross the floor, so they also split it along their own plane. A piece is split only where
+   it loses something: the part inside the cutter's outline (xy) and in the height band is taken out and the rest is
+   cut along that part's bounding planes, one convex piece per plane (`pm4gen.subtract_cut`; the earlier
+   `polygon_cut` split by every plane and undid the splits whose two sides both stayed).
 4. Each piece **clipped to the tile before the merge**, by a Sutherland–Hodgman pass that walks each edge from its start
    vertex, so a triangle's vertex 0 stays first (`pm4gen.tile_clip_ordered`); piece vertices closer than 2 mm welded.
 5. The directed merge ([Merging](#merging)) as one group, with a **strict convexity test**: a merge is refused when a
    corner of the merged polygon bends inward by more than 0.2 mm in float32 stored xy (`pm4gen.STRICT_EPS`); corners
    within 1 mm of straight on the convex side are dropped as before.
 
-No inside rule (rule 2) and no lone-polygon rule.
+No inside rule (rule 2) and no lone-polygon rule. Polygons under 0.01 yd² go ([MSUR](#msur-32-bytes-a-polygon)).
 
-| tile | file M2 polygons | full rotation | with `--refit-scale` | rule 1 cut, triangle cutters | the rules above |
-|---|---|---|---|---|---|
-| 32_23 | 551 | 453 (vertex 0 right: 452) | 469 (518 generated) | 503 (555 generated) | 520 (536 generated, vertex 0 right 513) |
-| 29_18 | 232 | 114 | 202 (264) | 206 (278) | 209 (240) |
-| 29_19 | 82 | 47 | 77 (81) | 77 (81) | 81 (82) |
+| tile | file M2 polygons | full rotation | with `--refit-scale` | rule 1 cut, triangle cutters | own cutters only | the rules above |
+|---|---|---|---|---|---|---|
+| 32_23 | 551 | 453 (vertex 0 right: 452) | 469 (518 generated) | 503 (555 generated) | 520 (536 generated) | 527 (549 generated, vertex 0 right 526) |
+| 29_18 | 232 | 114 | 202 (264) | 206 (278) | 210 (237) | 209 (259) |
+| 29_19 | 82 | 47 | 77 (81) | 77 (81) | 81 (82) | 82 (82) |
 
 (references only, [Comparison sources](#comparison-sources-and-test-objects); 29_18 without the ExcavationRopes.) Each
 step measured as it was added, three tiles: float32 coordinates with a sign-only convexity test 505 / 209 / 77; polygon
@@ -969,7 +1001,15 @@ cutters with the fit plane 508; the 0.2 mm limit 517; welding 520; the clip befo
   corners lie on their edges within 0.7 mm but 1–6 ulps (x) and up to 31 ulps (z) along them from the exact crossing, so
   the split parameter was computed in float32; on the 6 split copies the stored corner lies 1.5–3 mm off the line of its
   neighbours. Ten float32 formulas for the crossing reproduce at most 1 of 26 stored crossings bit for bit, so which
-  copies split cannot be predicted (12 polygons on 32_23, and 2 more on 1111405).
+  copies split cannot be predicted (12 polygons on 32_23, and 2 more on 1111405). The 11 copies fall into two groups by
+  the shape of the cut polygon only because of that corner: where the file keeps it (the 6 split copies) it is 1.5–3 mm
+  off the line, 1–1.5 float32 steps in y at stored y ≈ 17200 (one step there is 0.00195 yd); where it is gone, it was
+  within 1 mm. Computing the crossing in model space and placing it afterwards matches no better (2 of 26 bit for bit,
+  6 within one step, against 1 and 9), so the bake cut the placed, float32 copy.
+- **Bind pose, not an animation frame.** The windmill's head turns in its stand animation (the user's question), but the
+  placed raw collision vertices are what the file holds (993 of 1115 corners bit for bit on 32_23), and the 2 yd cut under
+  the head lands within 0.6 and 2.4 mm of the file on all 11 copies with the head in its bind pose: M2 collision has no
+  bones. The waterwheel (1117456) likewise.
 - **Clip before the merge.** IronStump04 on the 29_18/29_19 border (29_19 uid 1099041): the file has t36 + t37 + t38 as
   one polygon (308) and t39 apart (309). Clipped, t39's far corner is 0.1696 yd from the receiver's plane (limit 1/6),
   unclipped 0.1589, so the merge saw clipped pieces. The usual Sutherland–Hodgman output starts at the border crossing;
@@ -981,22 +1021,40 @@ cutters with the fit plane 508; the 0.2 mm limit 517; welding 520; the clip befo
   vertices within 1–3 mm gains these 3 and changes nothing else; at 5 mm 29_18 gets 2 more polygons.
 - Tried and dropped: cutting the merged polygons instead of the triangles, without merging again (the top floor comes
   right, the balcony breaks: 32_23 509 with 581 generated); the old triangle cutters with float32 coordinates (505).
-- **What is left** (32_23 520 / 551): the 14 windmill polygons of the float32 crossings above; the sheds and the church
-  (18), on 29_18 the plank and the boardwalks (22), on 29_19 a boardwalk (1): all cut by other objects (below).
-- **Cuts by other objects (working).** Faces of the other objects as more rule-1 cutters (walkable, 1 yd² or more,
-  0.1–2 yd above) are not the rule: 32_23 +4, 29_18 −2 with 30 more polygons generated; a clearance of 1.9 or 1.95 yd or a
-  lower bound of 0.2 or 0.3 yd for them changes 1 or 2. What the file shows:
-  - WestfallShed 1113214 against Westfall_HumanTwoStory 1113033 (32_23): its floor is split into thin strips along the
-    house's walls (non-walkable faces) that cross it, one strip is removed, and the pieces are not merged again (19 and
-    20 are the two coplanar halves of one triangle);
-  - RedridgeDocksBoardwalk02 1098167 (29_18) has a notch where the tilted RedridgeDocksPlank01 1098341 passes through
-    it (polygons 207, 1004, 1008);
-  - the boardwalks are not cut under the RedridgeDocksBeam01 tops at the dock corners (2347 under 1098320, 2389 under
-    1098337, about 1.96 yd above where my version cuts), nor under another RedridgeDocksBoardwalk03 0.10 yd above (2428
-    under 1098941).
-  That reads as the WMO wall trims and inside test ([Cuts inside floors](#cuts-inside-floors), [Removed
-  floor](#removed-floor) rule 2) applied across objects, and is open with them. These polygons sit in the MSUR prefix and
-  head ([MSVT, MSVI](#msvt-msvi)).
+- **Cuts by other objects: rule 1 with the other objects' walkable triangles (working, 2026-12-06).** The Westfall
+  sheds lean against the church and the houses, and their roofs (two triangles) are cut where they run under those
+  buildings' roofs:
+  - WestfallShed 1113213 against Westfall_Human_Farm 1113212 (32_23, `camGoto 4631.3 -314.2 284 0 -60`): the cut corners
+    of polygon 0 lie on edges (xy) of the farmhouse's raw walkable triangles 0.24–0.33 yd above them (t642, t647 and
+    t184, t190: normal z 0.80–0.83, within 0.2–1 mm), not on its merged polygons (one corner of file polygon 1328 bends
+    2 cm away from the cut) nor on any face in 3D (3–10 cm off). The farmhouse is a clean reference (134 of 134 polygons
+    on its faces).
+  - WestfallShed 1113211 against WestfallChurch 1113034 (`camGoto 4588.1 -309.2 287 0 -60`): one cut edge runs under the
+    church's eave edge (x 12483.46–12483.51), and three corners lie on the church roof face t22 (normal z 0.745) within
+    1 mm, where the shed roof passes through it: the part above the church roof stays (polygon 22). So the cutter also
+    splits the floor along its own plane where the two cross.
+  - With these cutters (1 yd² or more, the thresholds of the own cut: 0.1 and 2 yd were best again against 0 / 0.05 /
+    0.2 and 1.5 / 2.5) and the subtraction above: 32_23 520 → 527, 29_19 81 → 82 (all), 29_18 209 (210 without), with
+    22 more polygons generated on 29_18; sheds 1103921 and 1113211 6 of 7 (`verify.py`; the seventh has one corner
+    1.1 cm off). Splitting every piece by every cutter plane and undoing the splits where both sides stay (the old cut)
+    left T-junctions the merge could not join (1113213: 16 pieces for 2 polygons). The cut polygons go to the head of
+    the M2 section like the others: 43 of 43 (37 of 37 before, `verify.py`).
+  - Using the file's own polygons of the other objects as cutters instead (as a test: `m2_floors(other_polys=...)`)
+    gives 529 / 210 / 82: the merged polygons do no better than the triangles.
+  - Cutter triangles under 1 yd² add 29_18 extras and gain nothing.
+  - Still open: WestfallShed 1113214 against Westfall_HumanTwoStory 1113033 (strips along the house's walls, 0 of 6,
+    `camGoto 4607.4 -360.4 287 0 -60`);
+    the church 1113034 (1 of 4); on 29_18 RedridgeDocksPlank01 1098341, cut into 9 pieces by the boardwalk boards it
+    crosses (1 of 9), and the boardwalks (1098166: 26 of 31, 1098167: 21 of 29), whose leftovers are slivers 1.5–6 cm
+    wide along plank seams and the sides of the cross boards (the boards' side faces lean, normal z ±0.08, so a plank
+    passing through a board meets its side about 1.5 cm outside the board's top edge), and a thin wedge-shaped gap
+    between two planks that the file leaves empty (between 2350 and 2353, `camGoto 7042.4 1408.6 400 0 -60`). An inside
+    rule for solids may be what is missing there.
+- **No terrain cut.** M2 floors under the ground stay: on 32_23 all 77 generated M2 polygons wholly under the ADT surface
+  (WestfallWindmill footings up to 4 yd down) and all 43 partly under it are in the file. The user saw IronStump04
+  (29_19 uid 1099041) half sunk into the terrain; its top comes out right without any terrain test.
+- **What is left** (32_23 527 / 551): the 14 windmill polygons of the float32 crossings above; the sheds and the church
+  (10); on 29_18 the plank and the boardwalks (23).
 - **ExcavationRope:** on 29_18 its 32 placements give 92 polygons and the file has none; the cells under the ropes carry
   the cover bit only 27 times in 104. Not baked, or no collision in the 2005 model (open question 15).
 - Check in the editor (32_23 and 29_19):
@@ -1004,11 +1062,16 @@ cutters with the fit plane 508; the 0.2 mm limit 517; welding 520; the clip befo
     296.0) the lower strip's pathing stops at the edge of the upper strip instead of running under it
     (`camGoto 4459.1 -409.5 306 0 -60`);
   - the same windmill, the floor 2 yd under the top floor (polygon 42 at (4455.9, −405.3, 311.3)): its upper edge is one
-    straight line, not kinked under the seam of the floor above (`camGoto 4455.9 -405.3 321 0 -60`);
+    straight line, not kinked under the seam of the floor above (`camGoto 4455.9 -405.3 321 0 -60`). Seen by the user
+    (2026-12-06): the floor is two pieces on either side of the head, and their upper edges line up on one straight line;
   - WestfallWindmill uid 1103917, the walkway at (4751.4, −112.6, 291.3): a small triangle (polygon 74) apart from its
-    neighbour where the same spot on 1113215 is one polygon (`camGoto 4751.4 -112.6 301 0 -60`);
+    neighbour where the same spot on 1113215 is one polygon (`camGoto 4751.4 -112.6 301 0 -60`). The user suggested the
+    placement's rotation and position (the rounding above: yes, through float32) or reachability (a pillar foot off the
+    ground); the file keeps unreachable floors (the windmill head's top, roofs), and reachability would drop a polygon,
+    not split it;
   - IronStump04 on 29_19, uid 1099041, at (6932.3, 1318.5, 400): the stump's top is two polygons, the small triangle
-    on the high side apart (`camGoto 6932.3 1318.5 410 0 -60`).
+    on the high side apart (`camGoto 6932.3 1318.5 410 0 -60`). The user saw it sunk through the terrain (no terrain
+    cut, above).
 
 ### Reference generator and chunk diff
 
@@ -1027,8 +1090,8 @@ within 0.006 yd). 32_23, `python -I pm4diff.py 32_23 --refit-scale` (19 s):
 | MPRL interior contacts | 85 / 99 (2 extra) | |
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open; positions of matched pairs 661 / 826 (terrain drift; 60_1: 283 / 283) |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
-| M2 floors (references) | 520 / 551 (536 generated) | left: float32 crossings at cut corners (14), cuts by other objects (18); 29_18 209 / 232 with the ropes left out, 29_19 81 / 82 |
-| WMO floors | 633 / 1349 (1129 generated) | the cuts (other agent's study); class byte right on all 633 |
+| M2 floors (references) | 527 / 551 (549 generated) | left: float32 crossings at cut corners (14), cuts by other objects (10: a shed along house walls, the church); 29_18 209 / 232 with the ropes left out (the dock plank and boardwalks), 29_19 82 / 82 |
+| WMO floors | 716 / 1349 (1543 generated) | the rule-1 cut as on M2s (46_52 5374 / 9189, 60_1 981 / 1048); trims along walls and the merge of the pieces open; class byte right on all 716 |
 
 Layout follows the verified rules: MSVT in order of first use with vertices shared by position, MSVI and MSLK windows back to
 back, MSUR the re-cut prefix (open), then the cut M2 polygons pushed to the front (descending MDDF order, each object's in
@@ -1105,15 +1168,16 @@ nodes holding 4 child indices, and leaves carrying an MPRL range. Their remainin
    terrain's swim rule for 0x09 (no single depth fits 32_23's river shores: best 93.6%).
 9. Liquid cells with no MH2O under them (0.9%): sea-level areas at z 0 on 23_17, 23_18, 36_24. The user's check
    agrees: water removed, or cropped below the terrain when the ADTs were rebuilt.
-10. Cuts inside WMO floors: which overhead faces make the 2-yd cuts and in what order they are clipped (footprint sides,
-    height planes), the exact inside test for trims along walls, and the re-split diagonals around missing WMO vertices.
+10. Cuts inside WMO floors: the exact inside test for trims along walls (the sampled rule 2 hurts once rule 1 cuts),
+    the merge of cut pieces (the cut over-generates), and the re-split diagonals around missing WMO vertices; the 2 yd
+    cut itself is the M2 one (own merged polygons, fit plane).
 11. The merge past two triangles: how the 1/6 yd pair test extends to a growing polygon.
 12. The removal leftovers: MOPY 0x40 faces (dropped mostly, not always), narrow and low pieces (the barracks' strips,
     peg and post tops), and the exceptions to the lone-polygon rule (corner-contact pairs, GuardTower's 9.2 yd² tops).
-13. M2 floors: the cuts by other objects (walls crossing the floor and other objects' solids, as the WMO trims: the
-    Westfall sheds against the houses, the 29_18 dock planks), and the float32 arithmetic of the cut crossings (which
-    windmill copies keep the t153 piece apart); the triangle filter, full rotation, the cut (own merged polygons, fit
-    plane), the clip before the merge and the 0.2 mm convexity limit are known.
+13. M2 floors: the cuts along walls and inside solids (WestfallShed 1113214 against the house, the 29_18 dock plank and
+    boardwalk slivers), and the float32 arithmetic of the cut crossings (which windmill copies keep the t153 piece
+    apart); the triangle filter, full rotation, the cut (own merged polygons with their fit planes, other objects'
+    walkable triangles), the clip before the merge, the 0.2 mm convexity limit and the 0.01 yd² floor are known.
 14. MSUR order: which pass re-cuts the prefix polygons (where objects meet) and in what order it writes them; the M2
     section is a deque (cut pieces pushed to the front), the WMO sections on 29_18/29_19 look the same.
 15. Why the bake's M2 scales differ from the Cataclysm `_obj0`'s (up to 0.3%), and why the 32_23 fences, the giant
@@ -1123,7 +1187,8 @@ nodes holding 4 child indices, and leaves carrying an MPRL range. Their remainin
 Answered on 2026-12-06: the M2 placement rotation (full, not yaw only), the M2 triangle filter (1 yd²), the M2 floor
 cut (rule 1, exact, by the model's own merged floor polygons and their least-squares planes), M2 merges in float32 with a
 0.2 mm convexity limit (the windmill's t210), the tile clip before the M2 merge, the M2 part of the MSUR order (cut
-pieces pushed to the front), the object cover
+pieces pushed to the front), M2 cuts by the other objects' walkable triangles, the 0.01 yd² polygon floor, no terrain cut
+on M2 floors, the WMO 2 yd cut (the M2 rule, per model), the object cover
 rule (band + inside), ADT holes (covered), the MPRL order (depth-first leaves) and edge-point height, MSLK flag geometry,
 link order and connection ids, what the MSUR prefix holds (re-cut polygons).
 

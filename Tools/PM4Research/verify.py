@@ -71,6 +71,18 @@ for x, y, f in tiles():
                   int(p.mslk['ref'][js[0]]) == own_[js[1]] and int(p.mslk['ref'][js[1]]) == own_[js[0]]) +
               sum(1 for js in two if not (p.mslk['tile'][js[0]] == me and p.mslk['tile'][js[1]] == me)),
               len(two) + sum(1 for js in by_id.values() if len(js) > 2))
+        # no polygon under 0.01 yd2 (3D area): every WMO polygon and all but 3 M2 triangles (0.0098-0.00996 on 41_50, 42_49)
+        Vp = p.msvt[p.msvi].astype(np.float64)
+        st_ = m['first'].astype(np.int64)
+        nn_ = m['n'].astype(np.int64)
+        cen_ = np.add.reduceat(Vp, st_, axis=0) / nn_[:, None]
+        own_i = np.repeat(np.arange(len(m)), nn_)
+        nxt_ = np.arange(len(Vp)) + 1
+        last_ = st_ + nn_ - 1
+        nxt_[last_] = st_
+        a3_ = 0.5 * np.linalg.norm(np.add.reduceat(np.cross(Vp - cen_[own_i], Vp[nxt_] - cen_[own_i]), st_, axis=0), axis=1)
+        count('MSUR polygons: 3D area >= 0.01 yd2, smaller ones are dropped (all but 3 M2 triangles at 0.0098-0.00996)',
+              int((a3_ >= 0.01).sum()), len(m))
         dry = (m['cls'] & 0x04) == 0
         count('MSUR without bit 0x04: normal z >= cos 53 deg (0.601815), the terrain limit too',
               int(np.sum(m['nrm'][dry][:, 2] >= WALKABLE_NZ - 1e-6)), int(dry.sum()))
@@ -376,10 +388,22 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     r_, g_ = (A & 0x10) > 0, (T & 0x10) > 0
     count('32_23 cover bit 0x10: band 0-2 yd above ground or inside an object, IoU (~0.97 expected)', int((r_ & g_).sum()), int((r_ | g_).sum()))
     pd.refit_m2_scales(32, 23, p, objs)
-    gl = [q for o in objs if o['kind'] == 'm2' for q in pg.m2_floors(32, 23, o)]
+    gl = [q for o in objs if o['kind'] == 'm2' for q in pg.m2_floors(32, 23, o, objs)]
     obs = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3)]
     mp, _ = pd.match_polygons(obs, [q['P'] for q in gl])
-    count('32_23 M2 floors: float32 placement, triangles >= 1 yd2, cut 0.1-2 yd under the own merged floors (fit plane), tile clip, strict merge; polygons reproduced (~94% expected)', len(mp), len(obs))
+    count('32_23 M2 floors: float32 placement, triangles >= 1 yd2, cut 0.1-2 yd under the own merged floors (fit plane) and the walkable triangles of the other objects, tile clip, strict merge; polygons reproduced (~96% expected)', len(mp), len(obs))
+    # rule 1 across objects: sheds under the church roofs (cut along the roof triangles' edges and where the surfaces cross)
+    sh_ok = sh_n = 0
+    for uid_ in (1103921, 1113211):
+        o_ = next(o for o in objs if o['m']['uid'] == uid_)
+        S_ = pg.to_stored(o_['tris'])
+        lo_, hi_ = S_.reshape(-1, 3).min(0) - 0.05, S_.reshape(-1, 3).max(0) + 0.05
+        mine_ = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3) if np.all((p.polygon(i).mean(0) >= lo_) & (p.polygon(i).mean(0) <= hi_))
+                 and np.all(pd.point_triangle_distance(p.polygon(i), S_) <= 0.03)]
+        ms_, _ = pd.match_polygons(mine_, [q['P'] for q in pg.m2_floors(32, 23, o_, objs)])
+        sh_ok += len(ms_)
+        sh_n += len(mine_)
+    count('32_23 sheds 1103921, 1113211 cut by the church roofs (walkable triangles of another object, crossing split); polygons reproduced (6 of 7 expected: one corner 1 cm off)', sh_ok, sh_n)
     # MSCN of M2 triangles: the exact mean for cut pieces (a corner off the model vertices), (a+b+c)*0.33333 otherwise
     cut_ = pd.m2_cut_triangles(32, 23, p, objs)
     t3 = np.flatnonzero((p.msur['cls'] == 3) & (p.msur['n'] == 3))
@@ -389,10 +413,11 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     gw = [q for o in objs if o['kind'] == 'wmo' for q in pg.wmo_floors(32, 23, o)]
     ow = [int(i) for i in np.flatnonzero((p.msur['cls'] & 0x14) == 0x10)]
     mw, _ = pd.match_polygons([p.polygon(i) for i in ow], [q['P'] for q in gw])
+    count('32_23 WMO floors: rule-1 cut under the own merged floors (fit plane, model coordinates), step groups, merge per group; polygons reproduced (~53% expected; sampled rules 1-3: 47%)', len(mw), len(ow))
     m4 = [(ow[i], gw[j]) for i, j in mw.items() if len(gw[j]['P']) >= 4]
-    count('32_23 MSCN of WMO polygons (4+ corners): 3D-area centroid of the merged source triangles, xy < 0.006 yd (~87% expected)',
+    count('32_23 MSCN of WMO polygons (4+ corners): 3D-area centroid of the merged source triangles, xy < 0.006 yd (~89% expected)',
           sum(np.linalg.norm(q['mscn'][:2].astype(np.float64) - p.mscn[i][:2]) < 0.006 for i, q in m4), len(m4))
-    count('32_23 MSCN of WMO polygons (4+ corners): the outline area centroid instead, xy < 0.006 yd (~82% expected)',
+    count('32_23 MSCN of WMO polygons (4+ corners): the outline area centroid instead, xy < 0.006 yd (~84% expected)',
           sum(np.linalg.norm(pg.centroid(q['P'])[:2].astype(np.float64) - p.mscn[i][:2]) < 0.006 for i, q in m4), len(m4))
     # MSUR order of the M2 section: a head of cut polygons (objects in descending MDDF order), then the uncut ones
     names_m2 = [o for o in objs if o['kind'] == 'm2' and len(o['tris'])]
@@ -417,7 +442,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
         mine = [i for i in m2i if owner_[i] is o and i >= h_]
         if not mine:
             continue
-        g_cut = [q['P'] for q in pg.m2_floors(32, 23, o)]
+        g_cut = [q['P'] for q in pg.m2_floors(32, 23, o, objs)]
         g_raw = [q['P'] for q in pg.m2_floors(32, 23, o, cuts=False)]
         mc, _ = pd.match_polygons([p.polygon(i) for i in mine], g_cut)
         mr, _ = pd.match_polygons([p.polygon(i) for i in mine], g_raw)
@@ -463,10 +488,10 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     p19 = Pm4(pm4_path(29, 19))
     objs19 = pd.baked_objects(29, 19)
     pd.refit_m2_scales(29, 19, p19, objs19)
-    g19 = [q['P'] for o in objs19 if o['kind'] == 'm2' for q in pg.m2_floors(29, 19, o)]
+    g19 = [q['P'] for o in objs19 if o['kind'] == 'm2' for q in pg.m2_floors(29, 19, o, objs19)]
     o19 = [p19.polygon(i) for i in np.flatnonzero(p19.msur['cls'] == 3)]
     m19, _ = pd.match_polygons(o19, g19)
-    count('29_19 M2 floors (pieces clipped to the tile before the merge); polygons reproduced (~98% expected)', len(m19), len(o19))
+    count('29_19 M2 floors (pieces clipped to the tile before the merge, cut by the other objects too); polygons reproduced (all expected)', len(m19), len(o19))
     # reference filter on 29_18 (scale refit): only the ExcavationRopes are left out, none of the file's polygons
     p = Pm4(pm4_path(29, 18))
     objs = pd.baked_objects(29, 18)
