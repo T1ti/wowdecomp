@@ -418,10 +418,10 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     count('32_23 MSCN of M2 triangles: exact mean for cut pieces, else (a+b+c)*0.33333 (< 0.003 yd)',
           sum(np.linalg.norm(pg.centroid(p.polygon(i), i in cut_).astype(np.float64) - p.mscn[i]) < 0.003 for i in t3), len(t3))
     # MSCN of merged WMO polygons of 4+ corners: the 3D-area-weighted centroid of the triangles the merge joined
-    gw = [q for o in objs if o['kind'] == 'wmo' for q in pg.wmo_floors(32, 23, o)]
+    gw = [q for o in objs if o['kind'] == 'wmo' for q in pg.wmo_floors(32, 23, o, others=objs)]
     ow = [int(i) for i in np.flatnonzero((p.msur['cls'] & 0x14) == 0x10)]
     mw, _ = pd.match_polygons([p.polygon(i) for i in ow], [q['P'] for q in gw])
-    count('32_23 WMO floors: kept triangles merged, rule-1 cut under the own merged floors (fit plane, model coordinates), merged again per group, each polygon fanned from its vertex 0 and merged again, step groups; polygons reproduced (~64% expected; fan pass before the cut 63%, none 55%, cutting the triangles 53%, sampled rules 1-3 47%)', len(mw), len(ow))
+    count('32_23 WMO floors: per model: kept triangles merged, rule-1 cut under the own merged floors (fit plane), merged again; per placement as for M2s: polygons fanned from vertex 0, placed in float32, cut by the other objects, clipped to the tile, merged (0.2 mm limit); polygons reproduced (~65% expected; fan pass before the cut 63%, none 55%, cutting the triangles 53%)', len(mw), len(ow))
     m4 = [(ow[i], gw[j]) for i, j in mw.items() if len(gw[j]['P']) >= 4]
     count('32_23 MSCN of WMO polygons (4+ corners): 3D-area centroid of the merged source triangles (the own sources of a first merged polygon wholly inside, else its fan triangles), xy < 0.006 yd (~85% expected; misses are 1 cm on polygons out of plane)',
           sum(np.linalg.norm(q['mscn'][:2].astype(np.float64) - p.mscn[i][:2]) < 0.006 for i, q in m4), len(m4))

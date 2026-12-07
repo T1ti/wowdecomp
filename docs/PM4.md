@@ -32,7 +32,8 @@ Labels:
 6. [Ground contacts: MPRL](#ground-contacts-mprl)
 7. [Destructible buildings: MDBH, MDBI, MDBF, MDOS, MDSF](#destructible-buildings)
 8. [MSHD](#mshd)
-9. [How the data was generated](#how-the-data-was-generated): the recipe, then
+9. [How the data was generated](#how-the-data-was-generated): the recipe,
+   [how the generator was built](#how-the-generator-was-built) (the two-stage reconstruction), then
    [comparison sources and test objects](#comparison-sources-and-test-objects),
    [source faces and groups](#source-faces-and-groups), [removed floor](#removed-floor), [merging](#merging),
    [cuts inside floors](#cuts-inside-floors), [M2 floors](#m2-floors), [unlinked polygons](#unlinked-polygons),
@@ -523,9 +524,10 @@ lists what is still missing for a faithful generator.
       for M2s; the pieces are merged again; remove floor inside solids, and every step group the merge would make into
       a single polygon ([Removed floor](#removed-floor));
    3. cut floors where walls pass through them and at the ADT tile border ([Cuts inside floors](#cuts-inside-floors));
-   4. merge into convex polygons of up to 10 corners, in WMO triangle order ([Merging](#merging)); after the last
-      merge, each polygon is fanned from its vertex 0 and the fan triangles are merged once more
-      ([M2 floors](#m2-floors), "merged twice").
+   4. merge into convex polygons of up to 10 corners, in WMO triangle order ([Merging](#merging));
+   5. per placement, as for M2s (step 2): each polygon fanned from its vertex 0, placed in float32, cut by the other
+      objects' merged floors, clipped to the tile and merged with the M2 merge ([How the generator was
+      built](#how-the-generator-was-built)).
 
    The vertices are the WMO's own vertices placed by MODF (`world = Rz(rot[1] + 180°) · local + position`): for
    GuardTower, MSVT matches WMO vertices within 0.001 yd for 98–100% of them. Area check: WG_Wall01 MSUR 381.6 yd²
@@ -557,6 +559,53 @@ lists what is still missing for a faithful generator.
    under the ground; on an edge, when the edge is within a step (about ±1.5 yd) of the ground (stored at the higher
    of plane and ground); in liquid leaves, on the water surface. Listed in that leaf's range, leaves in depth-first
    order.
+
+### How the generator was built
+
+A reconstruction from the evidence (2026-12-07), each step tested against the files. Scores are matched WMO polygons
+(32_23 / 29_18 / 29_19 / 46_52 / 60_1; the file has 1349 / 5734 / 766 / 9189 / 1048).
+
+**One merge, one cut, two stages.** The tool has one directed merge (convex, up to 10 corners, receivers in list order,
+straight corners dropped, refusing a corner that bends inward by more than 0.2 mm) and one cut (subtraction of what lies
+0.1–2 yd under a cutter polygon's fit plane, cutters lowest first for other objects, cuts under 0.005 yd² skipped).
+They run in two stages:
+
+1. **Per model, in model coordinates, WMOs only** (computed once, shared by every placement): merge the kept walkable
+   triangles per group, cut the merged polygons under the WMO's own merged floors, merge the pieces.
+2. **Per placement, in float32 world coordinates, every object**: a triangle list is cut under the object's own
+   merged floors (M2s; a WMO did that in stage 1) and under the other objects' merged floors, clipped to the tile and
+   merged. For an M2 the list is its walkable triangles of 1 yd² or more; for a WMO it is the stage-1 polygons, each
+   triangulated as a fan from its vertex 0.
+
+This explains why WMO polygons look merged twice with a fan in between (the fan is how stage 2 gets triangles from
+stage 1's polygons), why M2s show no fan (their input already is triangles; fanning their merged floors: 32_23 527,
+29_18 203 against 530 / 213), and the quads the 3.3.5 mesh splits along the other diagonal. Tested one step at a
+time, each prediction holds (clean runs, every other flag at its default):
+
+| step | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
+|---|---|---|---|---|---|
+| fan and merge after stage 1 (model coordinates, WMO merge) | 860 | 1953 | 292 | 5873 | 1003 |
+| the stage-2 merge is the M2 merge (0.2 mm) | 865 | 1974 | 293 | 5874 | 1003 |
+| the stage-1 merges are the M2 merge too | 863 | 1980 | 290 | 5884 | 1003 |
+| the fan triangles clipped to the tile before the merge | 860 | 1959 | 290 | 5875 | 1005 |
+| all of these, placed in float32 | 876 | 2025 | 291 | 5923 | 1001 |
+| and cut by the other objects' merged floors | 876 | 2199 | 326 | 5926 | 1001 |
+
+The last row is the generator now (`pm4gen.WMO_CLIP_FIRST`, `WMO_FINAL_SNAP32`, `WMO_FINAL_STRAIGHT`,
+`WMO_MODEL_STRAIGHT`, `WMO_OTHERS_CUT`). The other-object cut shows on 29_18 and 29_19, where FARM and HumanTwoStory
+placements stand close together: on 29_18, 36 of 42 placements gain (HumanTwoStory 1092742 71 → 91 of 242).
+
+**Variants that do not fit** (32_23 unless noted):
+- WMO faces as authored n-gons: the stage-1 polygons fanned and the fan triangles cut, then merged once (836); with the
+  fan-and-merge after (802).
+- The merge keeping the receiver's vertex 0 even when it becomes straight: 847 (fan after), 733 (no fan).
+- Stage 2 merging across WMO groups: 856.
+- The WMO's own cutters built with the M2 merge: 874 (876).
+
+**Open in this picture:** M2s are cut under their own merged floors in stage 2 (float32 world), WMOs in stage 1 (model
+coordinates); whether stage 1 also ran for M2s is untested. The trims along walls and the step-group rule belong to
+stage 1. The MSCN point of a stage-2 polygon follows the stage-1 polygons wholly inside it (436 of 515 within
+0.006 yd on 32_23).
 
 The internal `.dat` terrain (community draft `dat-draft.md`): its height grid is the ADT's (129 × 129 outer
 + 128 × 128 inner per tile, 4.1667 yd spacing, heights in inches). MPRL interior points sit exactly on the
@@ -1262,7 +1311,7 @@ within 0.006 yd). 32_23, `python -I pm4diff.py 32_23 --refit-scale` (19 s):
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open; positions of matched pairs 661 / 826 (terrain drift; 60_1: 283 / 283) |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 (551 generated) | left: float32 crossings at cut corners (13), cuts by other objects (8: the sheds 1113214, 1113213, 1113211 (one corner 1 cm off), the church); 29_18 213 / 232 with the ropes left out (the dock plank and boardwalks), 29_19 82 / 82 |
-| WMO floors | 860 / 1349 (1469 generated) | merged, the rule-1 cut as on M2s, merged again, fanned from vertex 0 and merged again (46_52 5873 / 9189, 60_1 1003 / 1048, 29_18 1953 / 5734, 29_19 292 / 766); trims along walls open |
+| WMO floors | 876 / 1349 (1494 generated) | per model merged, cut, merged; per placement fanned from vertex 0 and run through the M2 stage ([How the generator was built](#how-the-generator-was-built); 29_18 2199 / 5734, 29_19 326 / 766, 46_52 5926 / 9189, 60_1 1001 / 1048); trims along walls open |
 
 **Floor rules tested and ruled out** (each a `pm4gen` flag left at its default, so it can be rerun; scores are matched
 file polygons, 32_23 / 29_18 / 29_19 M2 references and WMO floors per tile; details in the sections linked):
@@ -1288,6 +1337,7 @@ file polygons, 32_23 / 29_18 / 29_19 M2 references and WMO floors per tile; deta
 | a WMO's own cutters by height, highest first, by area, reversed (`WMO_OWN_ORDER`) | 735 / 724 / 722 / 720 on 32_23; 29_18 1508 by height | [M2 floors](#m2-floors) |
 | the fan-and-merge pass before the cut (`WMO_FAN_REMERGE`), repeated, on the cut pieces, on the WMO's cutters, on M2 floors (`WMO_FAN_CUTTERS`, `M2_FAN_REMERGE`) | 850 (both places 820, 2–3 passes 821–814), pieces 852; 845; M2 527 / 201 | [M2 floors](#m2-floors) |
 | other orders of the fan triangles, lone triangles kept out (`WMO_FAN_ORDER`, `WMO_FAN_SKIP_TRIANGLES`) | 848–687; 806 | [M2 floors](#m2-floors) |
+| WMO faces as n-gons (fan, cut the triangles, merge: `WMO_FAN_CUT_TRIS`); vertex 0 never dropped (`MERGE_KEEP_V0`); stage 2 across groups (`WMO_FINAL_GROUPS`); strict cutter merge | 836; 847; 856; 874 | [How the generator was built](#how-the-generator-was-built) |
 
 Layout follows the verified rules: MSVT in order of first use with vertices shared by position, MSVI and MSLK windows back to
 back, MSUR the re-cut prefix (open), then the cut M2 polygons pushed to the front (descending MDDF order, each object's in

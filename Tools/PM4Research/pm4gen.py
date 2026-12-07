@@ -15,7 +15,8 @@ stage at a time):
   build_mprr()     the minimal quadtree, nodes in depth-first order per chunk
   centroids()      MSCN polygon points
   contacts()       MPRL records for given leaves and polygons
-  wmo_floors()     WMO floor polygons (walkable filter, step-group rule, directed merge, rule-1 cut under the own merged floors, merge again, fan from vertex 0 and merge again, tile clipping)
+  wmo_floors()     WMO floor polygons: per model (walkable filter, step-group rule, merge, rule-1 cut under the own merged floors, merge),
+                   then per placement as M2s (fan from vertex 0, float32 placement, cut by other objects, tile clip, merge)
   m2_floors()      M2 floor polygons (float32 placement, triangles >= 1 yd2, cut 2 yd under the own merged floors,
                    tile clip, directed merge with a 0.2 mm convexity limit)
   link_candidates() MSLK adjacency candidates and their flags
@@ -539,6 +540,16 @@ WMO_FAN_MSCN_PARTS = True  # MSCN sources of a re-merged WMO polygon: whole firs
 WMO_FAN_ORDER = 'rings'  # order of the fan triangles in the second merge: first-pass polygons in output order, then fan order
 WMO_FAN_SKIP_TRIANGLES = False  # first-pass polygons that are lone triangles stay out of the second merge
 WMO_FAN_AFTER = True  # WMO floors: after the last merge, fan each polygon from its vertex 0 and merge again (32_23 860, 'pieces' 852; with WMO_FAN_REMERGE too 820)
+WMO_FAN_CUT_TRIS = False  # experiment: fan the merged polygons from vertex 0 and cut the fan triangles (the n-gon hypothesis)
+MERGE_KEEP_V0 = False  # experiment: the directed merge ('drop') refuses a join that would make the receiver's vertex 0 straight
+WMO_CLIP_FIRST = True  # WMO fan triangles placed and clipped to the tile before the last merge, as M2 pieces (the per-placement stage)
+WMO_FINAL_STRAIGHT = 'strict'  # the merge after the fan pass: the M2 merge (0.2 mm convexity limit)
+WMO_FINAL_GROUPS = True  # experiment: False lets the merge after the fan pass join polygons of different groups
+WMO_FINAL_SNAP32 = True  # with WMO_CLIP_FIRST, the placed fan vertices rounded to float32 stored coordinates, as M2s
+WMO_MODEL_STRAIGHT = 'strict'  # the two model-space WMO merges (before and after the cut): the same M2 merge
+WMO_CUTTER_STRAIGHT = 'drop'  # the merge that builds a WMO's own cutters ('strict': 32_23 874 against 876)
+WMO_OTHERS_CUT = True  # with WMO_CLIP_FIRST, the placed fan triangles are cut by the other objects' merged floors (wmo_floors(others=))
+WMO_OTHERS_OBJS = None  # test hook: objects to cut by when wmo_floors gets no others
 
 TJUNCTIONS = False       # WMO cut pieces: insert_tjunctions before the merge
 TJUNCTIONS_M2 = False    # the same for M2 cut pieces
@@ -1227,7 +1238,7 @@ def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_ARE
 WMO_RULES = ('cut', 3)   # wmo_floors: the rule-1 cut (as on M2s) and the step-group rule; (1, 2, 3) = the sampled rules
 
 
-def wmo_floors(x, y, o, rng=None, rules=None, clip=True):
+def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None):
     """Polygons of one MODF placement (stored frame, in seed order), docs/PM4.md "How the data was generated" step 1:
     walkable collidable triangles; 'cut': rule 1 as on M2s, in model coordinates (each kept triangle loses what lies
     0.1-2 yd under one of the WMO's own merged floor polygons, by its least-squares plane: subtract_cut), the pieces
@@ -1305,7 +1316,7 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True):
             if npoly[comp[i]] == 1:
                 keep[js] = False
     if 'cut' in rules:
-        return _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip)
+        return _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others)
     out = []
     tr = []
     for r, info in zip(directed_merge(vertices, tris, g, keep, 'drop', track=tr), tr):
@@ -1343,17 +1354,18 @@ def _nz(T):
     return n[:, 2] / np.maximum(np.linalg.norm(n, axis=1), 1e-12)
 
 
-def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip):
+def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=None):
     """wmo_floors' 'cut' path: the kept triangles merged per group (WMO_CUT_POLYGONS; else the triangles themselves),
     (WMO_FAN_REMERGE, off: each merged polygon fanned from its vertex 0 and merged again), cut
     under the WMO's own merged floors (all its walkable triangles, merged per group without cuts), in model coordinates;
-    pieces welded within WELD and merged per group again; then each polygon fanned from its vertex 0 and the fans merged
-    again (WMO_FAN_AFTER). MSCN sources: an uncut merged polygon keeps its triangles; after the fan pass, a first merged
+    pieces welded within WELD and merged per group again; then, as the per-placement stage of M2s, each polygon fanned
+    from its vertex 0, placed in float32 (WMO_FINAL_SNAP32), cut by the other objects' merged floors (WMO_OTHERS_CUT),
+    clipped to the tile (WMO_CLIP_FIRST) and merged with the M2 merge (WMO_FAN_AFTER, WMO_FINAL_STRAIGHT). MSCN sources: an uncut merged polygon keeps its triangles; after the fan pass, a first merged
     polygon wholly inside keeps its sources, else its fan triangles count."""
     fl = wmo_collision(o['m']['file'])[3]
     cw = walk & ((fl & WMO_CUTTER_SKIP_FLAGS) == 0) & (_nz(o['tris']) >= WMO_CUTTER_MIN_NZ)
     tro = []
-    orings = directed_merge(vertices, tris, g, cw, 'drop', track=tro)
+    orings = directed_merge(vertices, tris, g, cw, WMO_CUTTER_STRAIGHT, track=tro)
     if WMO_FAN_CUTTERS:
         ft = [[r[0], r[k], r[k + 1]] for r in orings for k in range(1, len(r) - 1)]
         fg = [g[info['members'][0]] for r, info in zip(orings, tro) for k in range(1, len(r) - 1)]
@@ -1371,7 +1383,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip):
     if WMO_CUT_POLYGONS:
         # merge the kept triangles first, cut the merged polygons, merge the pieces again
         tr0 = []
-        rings = directed_merge(vertices, tris, g, keep, 'drop', track=tr0)
+        rings = directed_merge(vertices, tris, g, keep, WMO_MODEL_STRAIGHT, track=tr0)
         polys = [vertices[r].astype(np.float64) for r in rings]
         members0 = [info['members'] for info in tr0]
         Lsrc = L
@@ -1413,6 +1425,16 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip):
                                                     list(vertices[ft[[f for f in mm if fring[f] == ri]]]))])
             Lsrc = srcs
             polys = [vertices[r].astype(np.float64) for r in rings]
+        if WMO_FAN_CUT_TRIS:
+            # the n-gon hypothesis: fan each merged polygon from its vertex 0 and cut the fan triangles, as on M2s
+            ft, fm = [], []
+            for r, m in zip(rings, members0):
+                for k in range(1, len(r) - 1):
+                    ft.append([r[0], r[k], r[k + 1]])
+                    fm.append(m)
+            polys = [vertices[f].astype(np.float64) for f in ft]
+            Lsrc = [[vertices[f]] for f in ft]
+            members0 = fm
         g = np.array([g[m[0]] for m in members0])
         pieces = subtract_cut(polys, np.arange(len(polys)), own, min_removed=WMO_MIN_REMOVED)
     else:
@@ -1455,13 +1477,14 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip):
     lg = np.array(lg)
     out = []
     tr = []
+    placed = False
     if WMO_FAN_AFTER:
         # experiment: fan the merged pieces (or, 'pieces', the cut pieces themselves) from vertex 0 and merge again
         tra = []
         if WMO_FAN_AFTER == 'pieces':
             ra, tra = loops, [dict(members=[k]) for k in range(len(loops))]
         else:
-            ra = directed_merge(verts, loops, lg, np.ones(len(loops), bool), 'drop', track=tra)
+            ra = directed_merge(verts, loops, lg, np.ones(len(loops), bool), WMO_MODEL_STRAIGHT, track=tra)
         nl_, ng_, fring, ring_src = [], [], [], []
         for ri, (r, info) in enumerate(zip(ra, tra)):
             ring_src.append([q for m in info['members'] for q in lsrc[m]])
@@ -1469,14 +1492,64 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip):
                 nl_.append((r[0], r[k], r[k + 1]))
                 ng_.append(lg[info['members'][0]])
                 fring.append(ri)
-        nfan = collections.Counter(fring)
         loops, lg = nl_, np.array(ng_)
         lsrc = [[verts[list(lp)]] for lp in loops]
-    for r, info in zip(directed_merge(verts, loops, lg, np.ones(len(loops), bool), 'drop', track=tr), tr):
-        S = to_stored(models.place(verts[r], o['m']))
+        if clip and WMO_CLIP_FIRST:
+            # the per-placement stage as for M2s: the fan triangles placed, clipped to the tile, welded, merged
+            Wv = models.place(verts, o['m'])
+            if WMO_FINAL_SNAP32:
+                Wv = snap32(Wv)
+            ring_src = [[models.place(q, o['m']) for q in rs] for rs in ring_src]
+            grid2, vw, l2, g2, f2, s2 = collections.defaultdict(list), [], [], [], [], []
+            def wid(q):
+                c = np.floor(q / WELD).astype(int)
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        for dz in (-1, 0, 1):
+                            for i in grid2[(c[0] + dx, c[1] + dy, c[2] + dz)]:
+                                if np.linalg.norm(vw[i] - q) <= WELD:
+                                    return i
+                grid2[tuple(c)].append(len(vw))
+                vw.append(q)
+                return len(vw) - 1
+            fanw = [Wv[list(lp)] for lp in loops]
+            cut_by = others if (others is not None and WMO_OTHERS_CUT) else WMO_OTHERS_OBJS
+            if cut_by:
+                # the fan triangles cut by the other objects' merged floors, lowest first, as M2 floors are
+                Tf = np.array(fanw)
+                Co = _other_cutters(o, cut_by, Tf)
+                if Co:
+                    pcs = subtract_cut(fanw, np.arange(len(fanw)), Co, np.full(len(Co), M2_CLEARANCE),
+                                       np.full(len(Co), M2_CUT_DZ), np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER)
+                    loops, lg, fring = [loops[j] for j, _ in pcs], np.array([lg[j] for j, _ in pcs]), [fring[j] for j, _ in pcs]
+                    fanw = [np.asarray(P) for _, P in pcs]
+            for lp, gg, fr, Fw in zip(loops, lg, fring, fanw):
+                Sx = tile_clip_ordered(to_stored(Fw), x, y)
+                if len(Sx) < 3:
+                    continue
+                Pw = np.stack([ORIGIN - Sx[:, 0], ORIGIN - Sx[:, 1], Sx[:, 2]], -1)
+                ids = []
+                for q in Pw:
+                    k = wid(np.asarray(q, np.float64))
+                    if not ids or ids[-1] != k:
+                        ids.append(k)
+                if len(ids) > 1 and ids[0] == ids[-1]:
+                    ids = ids[:-1]
+                if len(set(ids)) >= 3:
+                    l2.append(tuple(ids)); g2.append(gg); f2.append(fr); s2.append([Pw])
+            if not l2:
+                return []
+            verts, loops, lg, fring, lsrc, placed = np.array(vw), l2, np.array(g2), f2, s2, True
+        nfan = collections.Counter(fring)
+    lgm = lg if (WMO_FINAL_GROUPS or not WMO_FAN_AFTER) else np.zeros(len(lg), int)
+    for r, info in zip(directed_merge(verts, loops, lgm, np.ones(len(loops), bool), WMO_FINAL_STRAIGHT if WMO_FAN_AFTER else 'drop', track=tr), tr):
+        S = to_stored(verts[r]) if placed else to_stored(models.place(verts[r], o['m']))
         n0 = len(S)
         clipped = False
-        if clip:
+        if placed:
+            b0, b1 = y * TILE, x * TILE
+            clipped = bool(np.any(np.minimum.reduce([abs(S[:, 0] - b0), abs(S[:, 0] - b0 - TILE), abs(S[:, 1] - b1), abs(S[:, 1] - b1 - TILE)]) < 1e-3))
+        elif clip:
             S2 = tile_clip(S, x, y)
             clipped = len(S2) != n0 or not np.allclose(S2, S)
             S = S2
@@ -1491,7 +1564,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip):
                                             [lsrc[m][0] for m in info['members'] if fring[m] == ri])]
         else:
             sq = [q for m in info['members'] for q in lsrc[m]]
-        src = [to_stored(models.place(q, o['m'])) for q in sq]
+        src = [to_stored(q) if placed else to_stored(models.place(q, o['m'])) for q in sq]
         gi = int(lg[info['members'][0]])
         fl = gs[gi]['flags'] if gi < len(gs) else 0
         out.append(dict(P=S, obj=o, mscn=polygon_point(S, False, src, clipped), group=gi, key=o['key'],
@@ -1520,7 +1593,7 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
     dropped); 'reject' refuses a merge that would create such a straight corner, except where the receiver already
     had it."""
     import wmo_floor_merge as M
-    if straight == 'drop' and track is None:
+    if straight == 'drop' and track is None and not MERGE_KEEP_V0:
         return M.directed_merge(vertices, triangles, groups, walkable)
     loops = {i: tuple(triangles[i]) for i in np.flatnonzero(walkable)}
     members = {i: [i] for i in loops}
@@ -1552,6 +1625,8 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                     if np.any(t < 0) or not 3 <= np.count_nonzero(t) <= 10:
                         continue
                     if straight == 'reject' and np.any(t == 0):
+                        continue
+                    if MERGE_KEEP_V0 and straight == 'drop' and t[0] == 0:
                         continue
                     if straight == 'strict' and np.any(reflex_offset(vertices[list(merged)]) > STRICT_EPS):
                         continue

@@ -291,7 +291,7 @@ def generate_floors(x, y, objs, verbose=True, skip=frozenset()):
     t1 = time.time()
     for o in objs:
         if o['kind'] == 'wmo':
-            out += G.wmo_floors(x, y, o)
+            out += G.wmo_floors(x, y, o, others=objs)
     if verbose:
         print('  floors generated: %d M2 polygons (%.1f s), %d WMO polygons (%.1f s)' % (
             sum(q['cls'] == 3 for q in out), t1 - t0, sum(q['cls'] != 3 for q in out), time.time() - t1))
