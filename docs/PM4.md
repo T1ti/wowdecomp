@@ -15,6 +15,11 @@ can be redone with the readers in `pm4lib.py`.
 Labels: **Verified** (measured on the files, figure given), **Working** (what the numbers support, not proven),
 **Open** (not known).
 
+**For agents:** start at [What is left](#what-is-left). Before testing an idea, look it up in
+[Ruled out: do not retry](#ruled-out-do-not-retry); most obvious ideas have been measured and lost. When a test fails,
+add one line there (what, result, flag or script); when one works, update the rule and its numbers in place. Keep
+this file to current rules: no narratives of failed attempts.
+
 ## Contents
 
 1. [Overview](#overview)
@@ -30,8 +35,9 @@ Labels: **Verified** (measured on the files, figure given), **Working** (what th
    [comparison sources](#comparison-sources-and-test-objects), [source faces](#source-faces-and-groups),
    [removed floor](#removed-floor), [merging](#merging), [cuts inside floors](#cuts-inside-floors),
    [M2 floors](#m2-floors), [reference generator and chunk diff](#reference-generator-and-chunk-diff)
-10. [Open questions](#open-questions)
-11. [Editor support](#editor-support)
+10. [What is left](#what-is-left): the floor misses by kind, the work in order, [open questions](#open-questions)
+11. [Ruled out: do not retry](#ruled-out-do-not-retry)
+12. [Editor support](#editor-support)
 
 ## Overview
 
@@ -415,8 +421,7 @@ GuardTower's two 9.2 yd² tops kept, WG_Gate01's ramps dropped.
   same wall; the file keeps t1782 + t1783 (polygon 1049, 0.33 yd wide, MOPY 0x08) and drops t541 + t707 and
   t558 + t559 (0.23 and 0.30 yd wide, MOPY 0x20); the generator keeps both.
 
-**Ruled out for whole pieces:** reachability, piece or group size, perimeter, face flags and material, slope, WMO group
-flags and bounding boxes, the BSP, an agent footprint or clearance radius, render-only faces as cover.
+What was tried for whole pieces and failed: [Ruled out](#ruled-out-do-not-retry).
 
 ### Merging
 
@@ -546,31 +551,45 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
-**Ruled out** (each a `pm4gen` flag left at its default, so it can be rerun; 32_23 unless noted):
-
-| tried | result (best now) |
-|---|---|
-| inside-solid test (8 rays) on WMO floors, or across objects | 692, 664–679 (716 at the time) |
-| other objects' walkable triangles as cutters; their cut floors as cutters | M2 527 / 209; 528 / 212 (530 / 213) |
-| other objects' cutters in list order / highest first | M2 527 / 213, 527 / 212 |
-| no 0.005 yd² minimum on M2 cuts; the same minimum on WMOs | M2 527 / 211; WMO 712 (716) |
-| WMO cutters rounded to float32 | M2 528 |
-| M2s in MDDF order cut by the ones done | 524–530 / 211–213 |
-| cutters from all walkable triangles, small merged cutters dropped (`CUTTER_MIN_TRI`, `CUTTER_MIN_POLY`) | M2 524 / 213 / 82 |
-| M2 floors merged before the cut (`M2_CUT_POLYGONS`) | 530 / 217 / 82 but vertex 0 lost on 11 windmill polygons |
-| T-junction vertices before the merge (`TJUNCTIONS`); splitting only along the removed part's faces (`SUBTRACT_FACES`) | WMO 716; 703 |
-| small polygons out of a WMO's cutters (`WMO_CUTTER_MIN_POLY` 0.3–2 yd²) | 731–671 (737) |
-| walkable MOPY 0x40 faces out of the cutters or the floors (`WMO_CUTTER_SKIP_FLAGS`, `WMO_FLOOR_SKIP_FLAGS`); steeper cutters (`WMO_CUTTER_MIN_NZ`) | 743 but 46_52 −105; 736; 743 but 46_52 5549–5416 |
-| a WMO's own cutters by height, area, reversed (`WMO_OWN_ORDER`) | 735 / 724 / 722 / 720 (737) |
-| the fan pass before the cut, repeated, on the cut pieces, on the cutters, on M2s (`WMO_FAN_REMERGE`, `WMO_FAN_CUTTERS`, `M2_FAN_REMERGE`) | 850, 821–814, 852, 845, M2 527 / 201 (860) |
-| other fan orders, lone triangles kept out (`WMO_FAN_ORDER`, `WMO_FAN_SKIP_TRIANGLES`) | 848–687; 806 (850) |
-| WMO faces as n-gons (`WMO_FAN_CUT_TRIS`); vertex 0 never dropped (`MERGE_KEEP_V0`); stage 2 across groups (`WMO_FINAL_GROUPS`); strict cutter merge | 836; 847; 856; 874 (876) |
-| merge plane tolerance 0.1 / 0.25 yd | 712 / 683 |
-
 Layout follows the verified rules (MSVT by first use, MSVI and MSLK back to back, MSUR prefix then the deque); the
 writer is not built yet.
 
-## Open questions
+## What is left
+
+Scores now (exact rings): WMO floors 32_23 876 / 1349 (65%), 29_18 2199 / 5734, 29_19 326 / 766, 46_52 5926 / 9189,
+60_1 1001 / 1048; M2 floors 530 / 551, 213 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
+(from the file's polygons). The PM4 writer is not built.
+
+**WMO floor misses, by kind** (`python -I floor_misses.py 32_23`, 8 s; 2026-12-07):
+
+| kind of miss | 32_23 | 29_19 | what it needs |
+|---|---|---|---|
+| cut: a cut corner the generator never makes | 149 | 153 | a missing cut line: trims along walls, or a wrong cutter |
+| cut: a cut corner only on a generated edge | 123 | 119 | the cut line is there; the pieces are split or merged differently |
+| cut: every cut corner made | 71 | 67 | the partition of the cut pieces |
+| uncut: an edge along no mesh edge | 68 | 68 | a quad split along the other diagonal that the fan does not produce |
+| uncut: every edge on mesh edges | 62 | 33 | merge order |
+| generated, no file floor at its centre | 99 (119 yd²) | 68 (28 yd²) | removal (small) |
+
+The generator has floor under almost every missed file polygon (all but 9 and 14): what is wrong is mostly the shapes,
+not which floor exists. So of 473 misses on 32_23, 343 are cut polygons, but only 149 lack a cut line; the other 194 have
+the right cut lines and a different partition. Whether the bake really fanned the merged polygons, or the 2005 WMOs had
+those quads split the other way, is **not settled**: the two-stage design gives the fan a reason (stage 2 takes
+triangles), and it is what reproduces most such quads from the 3.3.5 files, but 68 uncut misses still have an edge on no
+mesh edge, and without the 2005 models it cannot be proven.
+
+**The work, in order of payoff:**
+
+1. Missing cut lines (149 on 32_23): the trims along walls, in stage 1 ([Cuts inside floors](#cuts-inside-floors));
+   start from the footbridge and Westfall_HumanTwoStory.
+2. The partition of cut pieces (194): which planes `subtract_cut` splits along and in what order, and how the pieces
+   merge again; the other agent's overlap-fragment work ([Merging](#merging)) is on this.
+3. The uncut partition (130): merge order, and the 68 other-diagonal edges.
+4. The M2 cases in [M2 floors](#m2-floors) (21 polygons on 32_23, 19 on 29_18).
+5. MSUR order (the prefix and the WMO head), then the writer.
+6. The rest of the open questions below.
+
+### Open questions
 
 1. MSHD a/b/c.
 2. MSUR class bit 0x01; MPRR types 0x20/0x29 and 0x19 (not reproduced).
@@ -586,6 +605,120 @@ writer is not built yet.
 10. MSUR order: the prefix rule and order, and the WMO head on 29_18/29_19.
 11. Why the bake's M2 scales differ from the `_obj0`'s, and why the fences, giant barrels and ExcavationRopes were not
     baked.
+
+## Ruled out: do not retry
+
+Each line was measured and lost against the rule now in place. Scores are matched polygons (32_23 unless noted; M2
+scores 32_23 / 29_18 / 29_19). Where a flag is named, it is a `pm4gen` flag left at its default so the test can be
+rerun; restore every flag to its default before the next run.
+
+**Terrain (MPRR)**
+- Steep test per cell (a triangle crossing the cell's interior) instead of per 2 × 2 square: 0.6% of cells wrong.
+  Vertex normals (MCNR or smoothed) per vertex or interpolated: 3× more false steep cells. A 2 × 2 or 3 × 3 opening of the
+  walkable cells: explains 15% of the extras. Threshold 0.6 instead of 0.6018: 570 squares wrong.
+- Cover: a cell-centre test inside the triangles' xy projection (IoU 0.74); the column box with no height limit (2337
+  extra cells); bands of 1.75 or 2.25 yd, a lower bound of ±0.25 yd; WMO cover from the PM4 polygons instead of the
+  collision (worse on all 12 test objects); parity alone without the first-face condition (46_52 0.74).
+- Swim depth: ground minimum, maximum or mean over the cell or its 2 × 2 square, the nearest ADT vertex, sample-point
+  offsets: at most 95.5% on 32_23.
+
+**Contacts (MPRL)**
+- Position: the nearest point of the polygon (clamped to the edges) 95.3%; the area centroid instead of the MSCN point
+  (9 of 2121 cells wrong); the first or last outward edge 91–93%.
+- Existence: distance from the polygon or from its unlinked edges to the leaf (Jaccard 0.37).
+
+**Links (MSLK existence)** — none of these splits real from false candidates: offset (best F1 0.18), overlap, height
+step, edge length, edge angle, polygon areas, being the nearest candidate on the edge, being each other's nearest, an
+exact or collinear link on the same edge, walkable collision under the gap, mesh topology (shared triangle edges, chains
+through walkable or any triangles), triangles dropped by the 1 yd² filter (explains part of the M2 flag-4 links only).
+
+**MSCN points**
+- 4+ corners: the outline's area centroid (float64, float32 shoelace or fan sums), the vertex mean, untrimmed source
+  triangles; weights by xy area (46_52 1404 against 1541), the outline's fan with 3D areas (1444); a float32 sum (no
+  change). z: the plane at the centroid 72%, the vertex mean 52–78%, the 3D area centroid 80% (best: the fan weighted by
+  xy area, 81–83%).
+
+**MSHD** — MSUR/MSLK/MSVT/leaf counts, geometry or MPRL spans, ADT height range, MH2O extents, terrain regions, MODF
+objects: all |r| < 0.3. b is not a region id (the same value on tiles far apart).
+
+**Source faces** — render + detail faces (0x24, 0x25, 0x64, 0x65): 8400 extra polygons, 195 matches lost. The BSP face
+list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
+
+**Removed floor**
+- Rule 1 against any geometry (a headroom limit): kept floor under leaning walls has 0.01–0.5 yd of room. 1.8 or 2.2 yd
+  instead of 2: worse.
+- The inside-solid test (rule 2), dropping whole triangles or cutting along the crossing walls, on WMOs or across
+  objects: 692, 664–679 (716 at the time); WestfallShed 1113214's roof runs through a wall and is kept.
+- Step groups: a step of 1.65 yd (the battlement tops join the walkway), a gap of 1.0 or 0.25 yd, a slanted wall-test
+  segment between the two lifted points (blocked by every stair riser), no wall test.
+- Whole pieces: reachability from the ground or through the link graph (86% of the unreachable area is kept), piece or
+  group size, island size, perimeter, face flags and material, slope, WMO group flags (no 0x80), MOHD/MOGI boxes, the
+  BSP leaves, an agent footprint (radius 0.3–1.25 yd) or clearance radius, render-only faces as cover, a coincident
+  down-facing face, "no point with 1.5 yd of room" (43 of 86 dropped pieces, 4 kept ones wrong).
+- MOPY 0x40 as a rule: 47 of 115 walkable 0x40 triangles are in polygons. As cutters or floors see the floor lines below.
+
+**Merge**
+- Global orders (longest shared edge first, largest area first), breadth- or depth-first growth, lowest triangle index
+  first, distance to the seed's plane or vertical distance, normal-angle limits (5–45°), ear clipping, Hertel–Mehlhorn.
+- Plane tolerance other than 1/6 yd: 0.05–0.2 yd on the walls; 0.1 / 0.25 now 712 / 683.
+- Convexity: a sine tolerance of 0.001 (the first simulation's), sign only (M2 505), refusing every straight corner
+  (`straight='reject'`: +3 on 29_18, −2 on 32_23); the 0.2 mm limit is right on all 11 windmills.
+- Stage 1 (the WMO merge) in float32 world coordinates: 46_52 −32.
+- Splitting merged polygons at a reflex corner: +2–4 of 3551, losses beyond. Schroeder decimation, Delaunay flipping
+  (for the missing vertices).
+
+**Cuts**
+- Cutters: the floor's own triangles (the cut line kinks at the triangle seam); a polygon's Newell plane through a
+  corner (5–23 mm off) or through the corner mean (5 mm) instead of the least-squares plane; walls as cutters (484);
+  cutting along every crossing wall (425, 809 generated); cutting under every qualifying overhead triangle (+3, −9).
+- Inside tests on the cut pieces: parity 424–449, eight level rays 393–427.
+- Thresholds: lower bound 0.05–0.3 yd, clearance 1.9–2.05 yd (flat); other-object clearance 1.9–2.02 yd (no change).
+- Splitting by every cutter plane and undoing the splits where both sides stay (the old `polygon_cut`): T-junctions the
+  merge cannot join. Splitting only along the removed part's faces (`SUBTRACT_FACES`): WMO 703, M2 528. T-junction
+  vertices before the merge (`TJUNCTIONS`): 716.
+- Welding at 5 mm instead of 1–3 mm: 2 more polygons on 29_18.
+- Float32 crossings: ten float32 formulas for the cut crossing reproduce at most 1 of 26 stored crossings bit for bit;
+  computing the crossing in model space then placing it: 2 of 26.
+
+**M2 floors**
+- Yaw-only rotation, the six other rotation orders and signs (6–129 of 310 corners on the faces, against 249).
+- Polygon-area (1.25 yd²) or piece-area filters instead of the 1 yd² triangle filter; a width limit for the boardwalk
+  slivers (45 corpus polygons are under 3 cm).
+- Cutters under 1 yd² (the wagon's 0.6 yd² axle tops would cut its bed); cutters from all walkable triangles with small
+  merged cutters dropped (`CUTTER_MIN_TRI`, `CUTTER_MIN_POLY`): 524 / 213 / 82.
+- Other objects' walkable triangles as cutters (527 / 209); their cut floors (528 / 212); the file's own polygons as
+  cutters (529 / 210 / 82: no better); cutters in list order (527 / 213) or highest first (527 / 212); each cutter's
+  height plane before its edges (524 / 211); triangle cutters of any size (0 of 6 on 1113214); any simple order (highest
+  or lowest corner, area, corner count, list) putting 993 before 1049 on 1113214 (at most 2 of 6).
+- No 0.005 yd² minimum cut (527 / 211; 0.002: 530 / 212; 0.01: 32_23 loses 11); the minimum on the own cutters only.
+- WMO cutters rounded to float32 (528).
+- M2s in MDDF or reverse order, each cut by the finished floors of those done (524–530 / 211–213).
+- Merging the M2 floors before the cut (`M2_CUT_POLYGONS`): 530 / 217 / 82 but vertex 0 lost on 11 windmill polygons.
+  Cutting merged polygons without merging again: 509. Fanning the merged M2 floors (`M2_FAN_REMERGE`): 527 / 201.
+- The tile clip after the merge, or a clip whose output starts at the border crossing (IronStump04 merges wrongly).
+- A terrain cut (M2 floors under the ground are all in the file); reachability (the file keeps unreachable floors); an
+  animation frame instead of the bind pose.
+
+**WMO floor pipeline** (WMO scores 32_23, at the time / now)
+- Cutting the triangles instead of the merged polygons: 716 against 737.
+- Cutters from the kept triangles only: 692 against 716. Other objects' triangles as cutters in stage 1 (model
+  coordinates): no change (the other-object cut belongs to stage 2).
+- The 0.005 yd² minimum on WMO cuts in stage 1: 712 against 716.
+- Small merged polygons out of the own cutters (`WMO_CUTTER_MIN_POLY` 0.3–2 yd²): 731–671 (737).
+- Walkable MOPY 0x40 faces out of the cutters (`WMO_CUTTER_SKIP_FLAGS`): footbridges +3 each but 46_52 −105; out of the
+  floors (`WMO_FLOOR_SKIP_FLAGS`): 736. A steeper slope for cutters (`WMO_CUTTER_MIN_NZ` 0.63–0.7): 743 but 46_52
+  5549–5416.
+- The own cutters by height (735; 29_18 −200), highest first (724), smallest first (722), reversed (720)
+  (`WMO_OWN_ORDER`): list order 737.
+- The fan pass before the cut (`WMO_FAN_REMERGE`: 850), in both places (820), two or three passes (821–814), on the cut
+  pieces before the last merge (852), on the cutters (`WMO_FAN_CUTTERS`: 845): after the last merge 860.
+- Fan triangle orders (`WMO_FAN_ORDER`): by first MOVI triangle 848, fans reversed 764, polygons reversed 710, all
+  reversed 687; lone triangles kept out (`WMO_FAN_SKIP_TRIANGLES`): 806.
+- WMO faces as n-gons, fan triangles cut then merged once (`WMO_FAN_CUT_TRIS`): 836 (802 with the fan after); the merge
+  never dropping vertex 0 (`MERGE_KEEP_V0`): 847; stage 2 across groups (`WMO_FINAL_GROUPS=False`): 856; the own cutters
+  with the strict merge (`WMO_CUTTER_STRAIGHT`): 874 (876).
+
+**MSUR order** — "cut by another object" as the 29_18 WMO head rule: 213 body polygons are cut too (`cut2`).
 
 ## Editor support
 
