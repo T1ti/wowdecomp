@@ -10,6 +10,13 @@ File polygons the generator does not reproduce exactly:
     differently), or never makes one (a cut line is missing: trims along walls, or a wrong cutter);
   - and whether the generator has any floor at its centre (0.3 yd in height).
 Generated polygons that match nothing: whether the file has floor at their centre (removal differences when not).
+
+    python -I floor_misses.py 32_23 --corners
+
+also sorts the cut corners of the missed polygons that the generator never makes (not a vertex, not on an edge, in 3D):
+made in xy with another height (a different pre-cut polygon: the height is interpolated along its edges); on an edge of
+one of the WMO's own cutters 0.05-2.1 yd above; on the extension of such an edge (a split of the whole piece); 2 yd
+under a cutter's fit plane; on another object's cutter edge above; on another object's face (its floor crossing, or a wall); none of these.
 """
 import os
 import sys
@@ -17,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import collections
 import numpy as np
 import pm4diff as D
+import models
 import pm4gen as G
 import wmo_floor_merge as M
 from pm4lib import Pm4, pm4_path
@@ -111,6 +119,104 @@ def main():
     print('%s: file WMO polygons %d, reproduced %d, generated %d' % (tile, len(obs), len(mp), len(gen)))
     for k in sorted(count):
         print('  %-75s %5d %9.1f yd2' % (k, count[k], area[k]))
+    if '--corners' in sys.argv:
+        corners(p, objs, obs, mp, gen, model_corner, gen_vertex, gseg)
+
+
+def corners(p, objs, obs, mp, gen, model_corner, gen_vertex, gseg):
+    cls = p.msur['cls']
+    oi = np.flatnonzero(((cls & 0x10) > 0) & ((cls & 0x04) == 0))
+    bykey = {o['key']: o for o in objs if o['kind'] == 'wmo'}
+    GC = np.concatenate(gen)
+    placed = [(o, G.to_stored(o['tris'])) for o in objs if len(o['tris'])]
+    cache = {}
+
+    def own_cutters(o):
+        u = o['m']['uid']
+        if u not in cache:
+            g, t, L, f, gs = G.wmo_collision(o['m']['file'])
+            n = np.cross(L[:, 1] - L[:, 0], L[:, 2] - L[:, 0])
+            walk = n[:, 2] / np.maximum(np.linalg.norm(n, axis=1), 1e-12) >= G.WALKABLE
+            V, inv = np.unique(L.reshape(-1, 3), axis=0, return_inverse=True)
+            cache[u] = [V[r] for r in G.directed_merge(V, inv.reshape(-1, 3), g, walk, G.WMO_CUTTER_STRAIGHT)]
+        return cache[u]
+
+    def local(v, o):
+        w = np.array([G.ORIGIN - v[0], G.ORIGIN - v[1], v[2]])
+        return (w - models.placement_world(np.array(o['m']['pos']))) @ models.rotation(o['m']) / (o['m'].get('scale', 1024) / 1024)
+
+    def made_xy(v):
+        if ((np.linalg.norm(GC[:, :2] - v[:2], axis=1) <= TOL) & (np.abs(GC[:, 2] - v[2]) < 0.3)).any():
+            return True
+        A, B = gseg[:, 0], gseg[:, 1]
+        e = B - A
+        t = np.clip(np.einsum('ij,ij->i', v[:2] - A[:, :2], e[:, :2]) / np.maximum(np.einsum('ij,ij->i', e[:, :2], e[:, :2]), 1e-12), 0, 1)
+        q = A + t[:, None] * e
+        return bool(((np.linalg.norm(q[:, :2] - v[:2], axis=1) <= TOL) & (np.abs(q[:, 2] - v[2]) < 0.3)).any())
+
+    def kind(v, o):
+        if made_xy(v):
+            return 'made in xy, height off (a different pre-cut polygon)'
+        q = local(v, o)
+        ext = False
+        for P in own_cutters(o):
+            fn, fd = G.fit_plane(P)
+            h = (fd - fn[:2] @ q[:2]) / fn[2] - q[2]
+            for k in range(len(P)):
+                A, B = P[k], P[(k + 1) % len(P)]
+                e = B[:2] - A[:2]
+                l2 = e @ e
+                if l2 < 1e-10 or abs(e[0] * (q[1] - A[1]) - e[1] * (q[0] - A[0])) / np.sqrt(l2) >= TOL:
+                    continue
+                t = (q[:2] - A[:2]) @ e / l2
+                if -0.01 <= t <= 1.01 and 0.05 < h < 2.1:
+                    return 'on an own cutter edge 0.05-2.1 yd above'
+                if P[:, 2].min() - q[2] < 2.1 and P[:, 2].max() - q[2] > 0.05:
+                    ext = True
+        if ext:
+            return 'on the extension of an own cutter edge'
+        for P in own_cutters(o):
+            fn, fd = G.fit_plane(P)
+            if inside(np.r_[q[:2], (fd - fn[:2] @ q[:2]) / fn[2]], P) and abs((fd - fn[:2] @ q[:2]) / fn[2] - q[2] - 2.0) < 0.02:
+                return '2 yd under an own cutter'
+        for o2, T in placed:
+            if o2 is o:
+                continue
+            for C in G.cutter_polygons(o2):
+                C = G.to_stored(C)
+                if C[:, 0].max() < v[0] - 0.01 or C[:, 0].min() > v[0] + 0.01 or C[:, 1].max() < v[1] - 0.01 or C[:, 1].min() > v[1] + 0.01:
+                    continue
+                for k in range(len(C)):
+                    A, B = C[k], C[(k + 1) % len(C)]
+                    e = B[:2] - A[:2]
+                    l2 = e @ e
+                    if l2 < 1e-10:
+                        continue
+                    t = (v[:2] - A[:2]) @ e / l2
+                    if (-0.01 <= t <= 1.01 and abs(e[0] * (v[1] - A[1]) - e[1] * (v[0] - A[0])) / np.sqrt(l2) < TOL and
+                            0.05 < A[2] + t * (B[2] - A[2]) - v[2] < 2.05):
+                        return "on another object's cutter edge above"
+        for o2, T in placed:
+            if o2 is o:
+                continue
+            sel = ((T[:, :, 0].min(1) <= v[0] + 0.02) & (T[:, :, 0].max(1) >= v[0] - 0.02) &
+                   (T[:, :, 1].min(1) <= v[1] + 0.02) & (T[:, :, 1].max(1) >= v[1] - 0.02))
+            if sel.any() and D.point_triangle_distance(v[None], T[sel])[0] < 0.01:
+                return "on another object's face"
+        return 'none of these'
+
+    cnt = collections.Counter()
+    for k, P in enumerate(obs):
+        if k in mp:
+            continue
+        o = bykey.get(p.msur['objZ'][oi[k]])
+        for v in P:
+            if o is None or model_corner(v) or gen_vertex(v) or on_segment(v, gseg):
+                continue
+            cnt[kind(v, o)] += 1
+    print('  cut corners of missed polygons that the generator never makes: %d' % sum(cnt.values()))
+    for k, n in cnt.most_common():
+        print('    %-60s %5d' % (k, n))
 
 
 if __name__ == '__main__':

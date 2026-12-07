@@ -549,6 +549,8 @@ WMO_FINAL_SNAP32 = True  # with WMO_CLIP_FIRST, the placed fan vertices rounded 
 WMO_MODEL_STRAIGHT = 'strict'  # the two model-space WMO merges (before and after the cut): the same M2 merge
 WMO_CUTTER_STRAIGHT = 'drop'  # the merge that builds a WMO's own cutters ('strict': 32_23 874 against 876)
 WMO_OTHERS_CUT = True  # with WMO_CLIP_FIRST, the placed fan triangles are cut by the other objects' merged floors (wmo_floors(others=))
+WMO_CUTTERS_KEPT = False  # experiment: a WMO's own cutters only from the triangles the removal rules keep (rule 3)
+WMO_OWN_CUTTER_FILTER = None  # test hook: f(placement, model-space cutter polygon) -> keep it as a cutter
 WMO_OTHERS_OBJS = None  # test hook: objects to cut by when wmo_floors gets no others
 
 TJUNCTIONS = False       # WMO cut pieces: insert_tjunctions before the merge
@@ -563,7 +565,7 @@ OTHERS_ORDER = 'height'  # the other objects' cutter polygons act lowest first (
 CUTTER_MIN_TRI = M2_MIN_TRIANGLE  # yd2: walkable M2 triangles that go into the cutter polygons (own and as another object's)
 CUTTER_MIN_POLY = 0.0  # yd2: merged cutter polygons smaller than this do not cut
 MIN_REMOVED = 0.005     # yd2: a cutter that would take away less than this (3D area) leaves the piece whole
-WMO_MIN_REMOVED = 0.0   # yd2: the same on WMO floors (0.005 there: 32_23 712 against 716, 46 more polygons)
+WMO_MIN_REMOVED = 0.01  # yd2: the same in a WMO's own (stage-1) cut; the PM4 polygon floor (0: 32_23 876, 46_52 5926; 0.01: 892, 6104)
 M2_CUT_DZ = 0.1         # yd: faces less than this above the floor do not cut (32_23 and 29_19 best from 0.1 to 0.3)
 
 
@@ -1364,6 +1366,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
     polygon wholly inside keeps its sources, else its fan triangles count."""
     fl = wmo_collision(o['m']['file'])[3]
     cw = walk & ((fl & WMO_CUTTER_SKIP_FLAGS) == 0) & (_nz(o['tris']) >= WMO_CUTTER_MIN_NZ)
+    if WMO_CUTTERS_KEPT:
+        cw = cw & keep
     tro = []
     orings = directed_merge(vertices, tris, g, cw, WMO_CUTTER_STRAIGHT, track=tro)
     if WMO_FAN_CUTTERS:
@@ -1372,6 +1376,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         orings = directed_merge(vertices, np.array(ft, int).reshape(-1, 3), np.array(fg, int), np.ones(len(ft), bool), 'drop')
     own = [vertices[r] for r in orings]
     own = [P for P in own if area3d(P) >= WMO_CUTTER_MIN_POLY]
+    if WMO_OWN_CUTTER_FILTER is not None:
+        own = [P for P in own if WMO_OWN_CUTTER_FILTER(o, P)]
     if WMO_OWN_ORDER == 'height':
         own = sorted(own, key=lambda P: P[:, 2].mean())
     elif WMO_OWN_ORDER == 'highest':
