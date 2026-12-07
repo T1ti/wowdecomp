@@ -559,6 +559,7 @@ WMO_FAN_ORDER = 'rings'  # order of the fan triangles in the second merge: first
 WMO_FAN_SKIP_TRIANGLES = False  # first-pass polygons that are lone triangles stay out of the second merge
 WMO_FAN_AFTER = True  # WMO floors: after the last merge, fan each polygon from its vertex 0 and merge again (32_23 860, 'pieces' 852; with WMO_FAN_REMERGE too 820)
 WMO_FAN_CUT_TRIS = False  # experiment: fan the merged polygons from vertex 0 and cut the fan triangles (the n-gon hypothesis)
+WMO_TRIANGULATION = 'fan'  # how stage 2 receives each stage-1 polygon: 'fan' from vertex 0; 'strip' the NvTriStrip-style zigzag v0 v1 vn-1 v2 vn-2 ... (Stripifyae comparison)
 MERGE_KEEP_V0 = False  # experiment: the directed merge ('drop') refuses a join that would make the receiver's vertex 0 straight
 WMO_CLIP_FIRST = True  # WMO fan triangles placed and clipped to the tile before the last merge, as M2 pieces (the per-placement stage)
 WMO_FINAL_STRAIGHT = 'strict'  # the merge after the fan pass: the M2 merge (0.2 mm convexity limit)
@@ -574,6 +575,13 @@ WMO_SUBTRACT_FACES = True  # the stage-1 (own) WMO cut splits a piece only along
 WMO_OTHERS_SUBTRACT_FACES = True  # the same in the WMO stage-2 cut by other objects (29_18 2390 off, 2411 on)
 WMO_PRECUT_ORDER = 'movi'  # receiver order of the stage-1 merge before the cut: 'movi', 'reverse', 'zmin', 'zmean', 'zmax'
 WMO_PROTECT_CUTS = False  # experiment (the other agent's 'protect-cuts'): cut pieces merge again only with pieces of their own source
+WMO_CUT_DZ = 0.03  # yd: a WMO's own (stage-1) cut removes a part whose centroid lies more than this under the cutter
+                  # (the other agent's 0.03 yd gap guard; 0.1 as on M2s: 32_23 922, 46_52 6420; 0.01: 799, 6126)
+WMO_CUT_PLANE = 'fit'  # experiment: 'newell0' puts a WMO's own cutters at their Newell plane through vertex 0
+WMO_REMERGE_EACH = True  # after each cutter that changes them, the pieces of one source merge again (the other agent's; +2 on 32_23 and 46_52)
+WMO_ANCHOR_V0 = False  # experiment: a merged stage-1 polygon starts at its first source polygon's vertex 0 when it has it
+WMO_OWN_PLANE0 = True  # a WMO's own cutters bound the removed part by their own plane too: a floor crossing its cutter keeps
+                       # what lies above it (the other agent's low plane; off: 46_52 6270, on 6497)
 WMO_OTHERS_OBJS = None  # test hook: objects to cut by when wmo_floors gets no others
 
 TJUNCTIONS = False       # WMO cut pieces: insert_tjunctions before the merge
@@ -582,6 +590,7 @@ SUBTRACT_FACES = False   # subtract_cut: split only along the planes the removed
 SUBTRACT_ORDER = 'edges'  # subtract_cut: the cutter's edge planes before its height planes
 OTHERS_MIN_TRI = M2_MIN_TRIANGLE  # yd2: the other objects' walkable triangles that cut (0 adds 29_18 extras, no gain)
 OTHERS_PLANE0 = True    # the other objects' faces may cross the floor: they also split it along their own plane
+M2_OWN_PLANE0 = True    # the same for an M2's own cutters (no change on the M2 references: one cut rule for every object)
 OTHERS_CUTTERS = 'polygons'  # M2 cut by other objects: their uncut merged floor polygons (cutter_polygons; 'triangles':
                              # their walkable triangles of at least OTHERS_MIN_TRI, the earlier rule)
 OTHERS_ORDER = 'height'  # the other objects' cutter polygons act lowest first (mean corner height; 'list': MDDF/MODF order)
@@ -879,8 +888,34 @@ def polygon_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, plan
     return out
 
 
+
+def _newell0_plane(P):
+    """A cutter's plane as (unit normal n, d) with n.q = d: its Newell normal through vertex 0 (WMO_CUT_PLANE='newell0')."""
+    n = newell(P)
+    n = n / np.linalg.norm(n)
+    return n, float(n @ P[0])
+
+
+def _remerge_pieces(pieces):
+    """The pieces of one source polygon merged again with the directed merge (WMO_REMERGE_EACH, the other agent's join
+    after each cutter)."""
+    pts = np.vstack([np.asarray(P, np.float64) for P in pieces])
+    _, first, inv = np.unique(np.round(pts, 6), axis=0, return_index=True, return_inverse=True)
+    V = pts[first]
+    inv = inv.reshape(-1)
+    loops, k = [], 0
+    for P in pieces:
+        lp = [int(i) for i in inv[k:k + len(P)]]
+        k += len(P)
+        lp = [v for i, v in enumerate(lp) if v != lp[i - 1]]
+        if len(set(lp)) >= 3:
+            loops.append(tuple(lp))
+    if not loops:
+        return pieces
+    return [list(V[r]) for r in directed_merge(V, loops, np.zeros(len(loops), int), np.ones(len(loops), bool), 'drop')]
+
 def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, plane0=None, order='edges', min_removed=None,
-                 faces=None):
+                 faces=None, plane='fit', remerge=False):
     """The M2 cut (docs/PM4.md, "M2 floors"): each floor piece loses the part R that lies inside a cutter's outline (xy) and
     less than `clearance` under its fit plane (and above it, where plane0 marks a cutter that may cross the floor); R
     goes when its centroid lies more than dz_min under the cutter and its 3D area is at least min_removed (MIN_REMOVED).
@@ -893,7 +928,7 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
     m = len(cutters)
     clr = np.broadcast_to(np.asarray(clearance, np.float64), (m,))
     dzm = np.broadcast_to(np.asarray(dz_min, np.float64), (m,))
-    pl = [fit_plane(P) for P in cutters]
+    pl = [fit_plane(P) if plane == 'fit' else _newell0_plane(P) for P in cutters]
     clo = np.array([P.min(0) for P in cutters])
     chi = np.array([P.max(0) for P in cutters])
     hs = []
@@ -951,6 +986,8 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                     nxt.append(P)
                     continue
                 nxt += rest
+            if remerge and len(nxt) > 1 and (len(nxt) != len(pieces) or any(a_ is not b_ for a_, b_ in zip(nxt, pieces))):
+                nxt = _remerge_pieces(nxt)
             pieces = nxt
         out += [(j, np.array(P)) for P in pieces]
     return out
@@ -1136,7 +1173,7 @@ def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_ARE
             cl = own + list(Co) + op
             cclr = np.r_[np.full(len(own), M2_CLEARANCE), clr[oth], np.full(len(op), M2_CLEARANCE)]
             cdz = np.r_[np.full(len(own), M2_CUT_DZ), dzm[oth], np.full(len(op), M2_CUT_DZ if others_dz is None else others_dz)]
-            p0 = np.r_[np.zeros(len(own), bool), np.full(int(oth.sum()), OTHERS_PLANE0), np.full(len(op), OTHERS_PLANE0)]
+            p0 = np.r_[np.full(len(own), M2_OWN_PLANE0), np.full(int(oth.sum()), OTHERS_PLANE0), np.full(len(op), OTHERS_PLANE0)]
             if CUT_MODE == 'subtract' and M2_CUT_POLYGONS:
                 # the walkable triangles clipped to the tile (vertex 0 kept first), welded, merged
                 cv, cl_loops, cgrid = [], [], collections.defaultdict(list)
@@ -1487,11 +1524,15 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             Lsrc = [[vertices[f]] for f in ft]
             members0 = fm
         g = np.array([g[m[0]] for m in members0])
-        pieces = subtract_cut(polys, np.arange(len(polys)), own, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES)
+        pieces = subtract_cut(polys, np.arange(len(polys)), own, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
+                              dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
+                              plane0=np.full(len(own), WMO_OWN_PLANE0) if own else None)
     else:
-        pieces = subtract_cut(L.astype(np.float64), np.flatnonzero(keep), own, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES)
+        pieces = subtract_cut(L.astype(np.float64), np.flatnonzero(keep), own, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
+                              dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
+                              plane0=np.full(len(own), WMO_OWN_PLANE0) if own else None)
     lsrc = []
-    grid, verts, loops, lg, mk = collections.defaultdict(list), [], [], [], []
+    grid, verts, loops, lg, mk, psrc = collections.defaultdict(list), [], [], [], [], []
 
     def vertex_id(q):
         c = np.floor(q / WELD).astype(int)
@@ -1515,6 +1556,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         if len(set(lp)) >= 3:
             loops.append(tuple(lp))
             lg.append(int(g[j]))
+            psrc.append(j)
             whole = WMO_CUT_POLYGONS and len(P) == len(polys[j]) and np.allclose(np.asarray(P), polys[j])
             # merge key: with WMO_PROTECT_CUTS a cut piece only merges again with pieces of its own source polygon
             mk.append(int(g[j]) * 1000003 + (0 if (whole or not WMO_PROTECT_CUTS) else j + 1))
@@ -1540,11 +1582,19 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             ra, tra = loops, [dict(members=[k]) for k in range(len(loops))]
         else:
             ra = directed_merge(verts, loops, mk, np.ones(len(loops), bool), WMO_MODEL_STRAIGHT, track=tra)
+            if WMO_ANCHOR_V0 and WMO_CUT_POLYGONS:
+                # start each merged polygon at its first source polygon's vertex 0 when it kept that vertex
+                ra2 = []
+                for r, info in zip(ra, tra):
+                    v0 = polys[psrc[info['members'][0]]][0]
+                    d0 = np.linalg.norm(verts[np.asarray(r)] - v0, axis=1)
+                    ra2.append(np.roll(np.asarray(r), -int(d0.argmin())) if d0.min() <= WELD else r)
+                ra = ra2
         nl_, ng_, nm_, fring, ring_src = [], [], [], [], []
         for ri, (r, info) in enumerate(zip(ra, tra)):
             ring_src.append([q for m in info['members'] for q in lsrc[m]])
-            for k in range(1, len(r) - 1):
-                nl_.append((r[0], r[k], r[k + 1]))
+            for tri in triangulate_ring(r):
+                nl_.append(tri)
                 ng_.append(lg[info['members'][0]])
                 nm_.append(mk[info['members'][0]])
                 fring.append(ri)
@@ -1652,6 +1702,28 @@ def reflex_offset(P):
     t = M.turns(P)
     return np.where(t < 0, np.abs(ac[:, 0] * (xy[:, 1] - a[:, 1]) - ac[:, 1] * (xy[:, 0] - a[:, 0])) / L, 0.0)
 
+
+
+def triangulate_ring(r):
+    """Triangles of a convex ring for the stage-2 list: the fan from vertex 0, or (WMO_TRIANGULATION 'strip' /
+    'strip1') the zigzag strip order a stripifier emits for a convex polygon, starting at vertex 0 (or 1), with the
+    strip's alternating winding restored so every triangle keeps the ring's winding."""
+    n = len(r)
+    if WMO_TRIANGULATION == 'fan' or n == 3:
+        return [(r[0], r[k], r[k + 1]) for k in range(1, n - 1)]
+    s = 1 if WMO_TRIANGULATION == 'strip1' else 0
+    lo, hi, seq = s, s + n, [s]
+    while len(seq) < n:
+        lo += 1
+        seq.append(lo % n)
+        if len(seq) < n:
+            hi -= 1
+            seq.append(hi % n)
+    out = []
+    for k in range(n - 2):
+        a, b, c = seq[k], seq[k + 1], seq[k + 2]
+        out.append((r[a], r[b], r[c]) if k % 2 == 0 else (r[b], r[a], r[c]))
+    return out
 
 def directed_merge(vertices, triangles, groups, walkable, straight='drop', track=None):
     """wmo_floor_merge.directed_merge (the other agent's model) with one switch for the experiments here:

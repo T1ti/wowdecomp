@@ -381,6 +381,21 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     count('32_23 WMOs: step groups of one polygon dropped (~90% expected)', lone_drop, lone)
     count('32_23 WMOs: step groups of several polygons kept (~95% expected)', multi_keep, multi)
 
+# ---- WMO vertex order (needs WOW_CLIENT_ROOT): MOVT numbered by first use in MOVI, the rule MSVT follows and the
+# default vertex remap of Blizzard's Warcraft III stripifier (Stripifyae RemapVertices). Checked on 32_23's baked WMOs.
+if os.environ.get('WOW_CLIENT_ROOT'):
+    import models as mo_
+    import pm4diff as pd_
+    fu_ok = fu_n = 0
+    for name_ in sorted({o['m']['file'] for o in pd_.baked_objects(32, 23) if o['kind'] == 'wmo'}):
+        for g_ in mo_.wmo_groups(name_) or []:
+            if g_['V'] is None or g_['I'] is None or not len(g_['I']):
+                continue
+            _, f_ = np.unique(g_['I'].ravel(), return_index=True)
+            fu_n += 1
+            fu_ok += len(f_) == len(g_['V']) and bool(np.all(np.diff(f_) > 0))
+    count('32_23 WMO groups: MOVT every vertex used, in order of first use in MOVI (as MSVT)', fu_ok, fu_n)
+
 # ---- reference generator (pm4gen.py) on the original tile 32_23: object cover of the terrain, and the M2 floors
 if os.environ.get('WOW_CLIENT_ROOT'):
     import pm4gen as pg
@@ -425,7 +440,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     gw = [q for o in objs if o['kind'] == 'wmo' for q in pg.wmo_floors(32, 23, o, others=objs)]
     ow = [int(i) for i in np.flatnonzero((p.msur['cls'] & 0x14) == 0x10)]
     mw, _ = pd.match_polygons([p.polygon(i) for i in ow], [q['P'] for q in gw])
-    count('32_23 WMO floors: per model: kept triangles merged, rule-1 cut under the own merged floors (fit plane, cuts under 0.01 yd2 skipped), merged again; per placement as for M2s: polygons fanned from vertex 0, placed in float32, cut by the other objects, clipped to the tile, merged (0.2 mm limit); polygons reproduced (~68% expected with the 0.1 yd edge collapse and supported sides; no minimum cut 65%, fan pass before the cut 63%, none 55%, cutting the triangles 53%)', len(mw), len(ow))
+    count('32_23 WMO floors: per model: kept triangles merged, rule-1 cut under the own merged floors (between the cutter plane and 2 yd under its fit plane, centroid 0.03 yd down, split along supported sides only, pieces re-merged after each cutter, cuts under 0.01 yd2 skipped), merged again; per placement as for M2s: polygons fanned from vertex 0, placed in float32, cut by the other objects, clipped to the tile, merged (0.2 mm limit); polygons reproduced (~69% expected; without the cutter-plane bound and 0.03 yd 68%, no minimum cut 65%, fan pass before the cut 63%, none 55%, cutting the triangles 53%)', len(mw), len(ow))
     m4 = [(ow[i], gw[j]) for i, j in mw.items() if len(gw[j]['P']) >= 4]
     count('32_23 MSCN of WMO polygons (4+ corners): 3D-area centroid of the merged source triangles (the own sources of a first merged polygon wholly inside, else its fan triangles), xy < 0.006 yd (~85% expected; misses are 1 cm on polygons out of plane)',
           sum(np.linalg.norm(q['mscn'][:2].astype(np.float64) - p.mscn[i][:2]) < 0.006 for i, q in m4), len(m4))
