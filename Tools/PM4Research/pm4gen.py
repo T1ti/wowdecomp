@@ -603,6 +603,15 @@ WMO_SUBTRACT_FACES = True  # the stage-1 (own) WMO cut splits a piece only along
 WMO_OTHERS_SUBTRACT_FACES = True  # the same in the WMO stage-2 cut by other objects (29_18 2390 off, 2411 on)
 WMO_PRECUT_ORDER = 'movi'  # receiver order of the stage-1 merge before the cut: 'movi', 'reverse', 'zmin', 'zmean', 'zmax'; NvTriStrip seed rules 'nvseed', 'open_first', 'open_last'
 WMO_PROTECT_CUTS = False  # experiment (the other agent's 'protect-cuts'): cut pieces merge again only with pieces of their own source
+WMO_CLEARANCE = None  # experiment: yd, the clearance of a WMO's own (stage-1) cut (None: M2_CLEARANCE)
+WMO_MIN_REST_WIDTH = 0.0  # experiment: yd, in a WMO's own (stage-1) cut a part split off the piece (kept side) thinner than this goes with the removed part
+FOLD_TOL = None  # experiment: yd, the WMO merges (those with a straight tolerance) refuse a join that makes a corner straight in xy but more than this off the neighbours' segment in height
+WMO_SPLIT_CLEARANCE = True  # experiment: False makes the 2 yd plane of a WMO's own (stage-1) cut a test on the inside part's centroid only, not a split
+WMO_CLEARANCE_STRIP = 0.0  # experiment: yd, a WMO's own (stage-1) cut does not split at the 2 yd plane when the part inside the cutter's outline beyond it is thinner than this
+OTHERS_CLEARANCE_STRIP = 0.0  # experiment: the same in the WMOs' stage-2 cut by other objects
+STRIP_PLANES = 'clearance'  # experiment: the planes WMO_CLEARANCE_STRIP tests: 'clearance', 'heights' (and the cutter's own plane), 'all' (and its edges)
+STRIP_ANY = False  # experiment: WMO_CLEARANCE_STRIP also where the part within the clearance alone would not be cut (46_52 6603)
+STRIP_WIDTH = 'thickness'  # experiment: how WMO_CLEARANCE_STRIP measures the strip: 'thickness' (2 x area / longest edge) or 'calipers' (smallest width)
 WMO_CUT_DZ = 0.03  # yd: a WMO's own (stage-1) cut removes a part whose centroid lies more than this under the cutter
                   # (the other agent's 0.03 yd gap guard; 0.1 as on M2s: 32_23 922, 46_52 6420; 0.01: 799, 6126)
 WMO_CUT_PLANE = 'fit'  # experiment: 'newell0' puts a WMO's own cutters at their Newell plane through vertex 0
@@ -961,7 +970,8 @@ def _remerge_pieces(pieces):
     return [list(V[r]) for r in directed_merge(V, loops, np.zeros(len(loops), int), np.ones(len(loops), bool), 'drop')]
 
 def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, plane0=None, order='edges', min_removed=None,
-                 faces=None, plane='fit', remerge=False, min_width=0.0):
+                 faces=None, plane='fit', remerge=False, min_width=0.0, min_rest=0.0, split_clearance=True,
+                 strip=0.0):
     """The M2 cut (docs/PM4.md, "M2 floors"): each floor piece loses the part R that lies inside a cutter's outline (xy) and
     less than `clearance` under its fit plane (and above it, where plane0 marks a cutter that may cross the floor); R
     goes when its centroid lies more than dz_min under the cutter and its 3D area is at least min_removed (MIN_REMOVED).
@@ -977,7 +987,7 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
     pl = [fit_plane(P) if plane == 'fit' else _newell0_plane(P) for P in cutters]
     clo = np.array([P.min(0) for P in cutters])
     chi = np.array([P.max(0) for P in cutters])
-    hs = []
+    hs, ne = [], []
     for w, C in enumerate(cutters):
         n, d = pl[w]
         sa = np.sum(C[:, 0] * np.roll(C[:, 1], -1) - np.roll(C[:, 0], -1) * C[:, 1])
@@ -990,10 +1000,11 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                 continue
             nv = nv / ln * (1 if sa > 0 else -1)       # points into the cutter
             edges.append((-nv, -(nv @ a)))             # inside: n.q - d < 0
-        height = [(-n, -(d - clr[w] * n[2]))]
+        height = [(-n, -(d - clr[w] * n[2]))] if split_clearance else []
         if plane0 is not None and plane0[w]:
             height.append((n, d))
         hs.append(edges + height if order == 'edges' else height + edges)
+        ne.append(len(edges))
 
     def h_at(w, q):
         n, d = pl[w]
@@ -1020,12 +1031,39 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                     if R is not None:
                         Ra = np.asarray(R)
                         planes = [(n_, d_) for n_, d_ in planes if np.sum(np.abs(Ra @ n_ - d_) <= 1e-4) >= 2]
+                        if strip > 0 and (STRIP_ANY or (dzm[w] < h_at(w, np.mean(Ra, 0)) < clr[w] and
+                                          not (min_removed > 0 and area3d(Ra) < min_removed) and
+                                          not (min_width > 0 and _thickness(Ra) < min_width))):
+                            # a part of the piece inside the outline but beyond one of these planes (the clearance; with STRIP_PLANES
+                            # 'heights' the cutter's own plane too, 'all' also the edges) that is thinner than strip goes with R
+                            cand_ = [ne[w]] if STRIP_PLANES == 'clearance' else list(range(ne[w], len(hs[w]))) if STRIP_PLANES == 'heights' else list(range(len(hs[w])))
+                            drop_ = set()
+                            for c_ in cand_:
+                                if c_ >= len(hs[w]):
+                                    continue
+                                S = P
+                                for q_, (n_, d_) in enumerate(hs[w]):
+                                    S, _ = (_split(S, n_, d_) if q_ == c_ else _split(S, -n_, -d_))
+                                    if S is None:
+                                        break
+                                if S is not None and (_thickness(np.asarray(S)) if STRIP_WIDTH == 'thickness' else _min_width(np.asarray(S))) < strip:
+                                    drop_.add(c_)
+                            if drop_:
+                                hw = [pl_ for q_, pl_ in enumerate(hs[w]) if q_ not in drop_]
+                                R2 = P
+                                for n_, d_ in hw:
+                                    R2, _ = _split(R2, -n_, -d_)
+                                    if R2 is None:
+                                        break
+                                if R2 is not None:
+                                    Ra = np.asarray(R2)
+                                    planes = [(n_, d_) for n_, d_ in hw if np.sum(np.abs(Ra @ n_ - d_) <= 1e-4) >= 2]
                 for n_, d_ in planes:
                     f, b = _split(inside, -n_, -d_)      # front of (-n): n.q - d < 0 side is "inside"
                     if f is None:
                         inside = None
                         break
-                    if b is not None:
+                    if b is not None and not (min_rest > 0 and _thickness(np.array(b)) < min_rest):
                         rest.append(b)
                     inside = f
                 if inside is None or not dzm[w] < h_at(w, np.mean(inside, 0)) < clr[w] or                         (min_removed > 0 and area3d(np.array(inside)) < min_removed) or                         (min_width > 0 and _thickness(np.array(inside)) < min_width):
@@ -1037,6 +1075,19 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
             pieces = nxt
         out += [(j, np.array(P)) for P in pieces]
     return out
+
+
+def _min_width(P):
+    """Smallest xy width of a convex polygon (rotating calipers: over its edges, the farthest corner from the edge's line)."""
+    xy = P[:, :2]
+    best = np.inf
+    for k in range(len(xy)):
+        e = xy[(k + 1) % len(xy)] - xy[k]
+        ln = np.linalg.norm(e)
+        if ln < 1e-9:
+            continue
+        best = min(best, np.max(np.abs(e[0] * (xy[:, 1] - xy[k, 1]) - e[1] * (xy[:, 0] - xy[k, 0]))) / ln)
+    return best
 
 
 def _thickness(P):
@@ -1625,8 +1676,11 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         skey = np.array([mkey[m[0]] for m in members0]) if WMO_MAT_SPLIT else None
         g = np.array([g[m[0]] for m in members0])
         pieces = subtract_cut(polys, np.arange(len(polys)), own, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
+                              clearance=M2_CLEARANCE if WMO_CLEARANCE is None else WMO_CLEARANCE,
                               dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
-                              plane0=np.full(len(own), WMO_OWN_PLANE0) if own else None, min_width=WMO_MIN_REMOVED_WIDTH)
+                              plane0=np.full(len(own), WMO_OWN_PLANE0) if own else None, min_width=WMO_MIN_REMOVED_WIDTH,
+                              min_rest=WMO_MIN_REST_WIDTH, split_clearance=WMO_SPLIT_CLEARANCE,
+                              strip=WMO_CLEARANCE_STRIP)
     else:
         pieces = subtract_cut(L.astype(np.float64), np.flatnonzero(keep), own, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
                               dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
@@ -1734,7 +1788,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 if Co:
                     pcs = subtract_cut(fanw, np.arange(len(fanw)), Co, np.full(len(Co), M2_CLEARANCE),
                                        np.full(len(Co), M2_CUT_DZ), np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
-                                       faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH)
+                                       faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH,
+                                       strip=OTHERS_CLEARANCE_STRIP)
                     cnt_j = collections.Counter(j for j, _ in pcs)
                     cut2 = [cnt_j[j] > 1 or len(P) != len(fanw[j]) or not np.allclose(np.asarray(P), fanw[j]) for j, P in pcs]
                     loops, lg, fring = [loops[j] for j, _ in pcs], np.array([lg[j] for j, _ in pcs]), [fring[j] for j, _ in pcs]
@@ -2001,6 +2056,14 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                         continue
                     if straight == 'reject' and np.any(t == 0):
                         continue
+                    if FOLD_TOL is not None and stol is not None and np.any(t == 0):
+                        q = tv[list(merged)]
+                        z0 = t == 0
+                        pr, nx = np.roll(q, 1, 0)[z0], np.roll(q, -1, 0)[z0]
+                        sp = nx[:, :2] - pr[:, :2]
+                        al = np.sum((q[z0, :2] - pr[:, :2]) * sp, 1) / np.maximum(np.sum(sp * sp, 1), 1e-24)
+                        if np.any(np.abs(q[z0, 2] - (pr[:, 2] + al * (nx[:, 2] - pr[:, 2]))) > FOLD_TOL):
+                            continue
                     if straight == 'keep':
                         ro = reflex_offset(tv[list(merged)])
                         lim = STRICT_EPS if eps is None else eps

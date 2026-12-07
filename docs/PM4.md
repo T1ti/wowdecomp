@@ -575,6 +575,26 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
   sub-millimetre bends; the re-merge order that gives t452's piece to the slope; the sliver.
 - **Missing WMO vertices.** A few walkable vertices vanish, their area split along another diagonal (5 of 164 on
   WG_Wall01C). Most are explained by the fan between the two merges.
+- **Near misses (2026-12-07, open).** 36 missed file polygons on 32_23 have one unmatched generated polygon with the
+  same corner count and every corner within 0.1 yd. None comes from the 0.1 yd edge collapse or the weld: the two
+  differ in which floor is kept. Where the generator keeps floor the file drops, a downward face lies over it (beam
+  undersides 1.3–1.8 yd up, a leaning wall 0.8 yd) and no walkable face within 2 yd. Two kinds:
+  - **Strips beyond the 2 yd line under a beam.** Westfall_Human_Farm 32_23 uid 1113040, polygon 1437 at world
+    (4564.4, −264.0, 270.5) (`camGoto 4564.4 -264.0 295 0 -60`): the beam top (own cutter, z 6.01–6.23 local) crosses
+    the 2 yd line 27–63 mm inside its edge; the file cuts along the edge (the strip lies 2.016–2.036 yd under it) and
+    keeps no polygon over the strip. Not splitting at the 2 yd plane when the part inside the cutter's outline beyond
+    it is thin (`WMO_CLEARANCE_STRIP`, 2 × area / longest edge under 0.1, only where the cut happens anyway) gives
+    32_23 990, 29_19 409, 29_18 2667, 60_1 1008, but 46_52 6602: the file keeps 8 such pieces (0.079) as their own
+    polygons on ND_WinterOrc_Forge 46_52 uid 1326674 (polygon 4135 at (−11069.7, −7740.6, 16.0),
+    `camGoto -11069.7 -7740.6 40 0 -60`) and loses 2 on ND_Tuskarr_Hut01 1327517. Left off; what tells the forge's
+    triangles from the farm's bands is open (smallest width does not: 0.065–0.09 never wins everywhere).
+  - **A strip under a leaning wall.** The same farm, polygon 1531 at (4559.6, −272.0, 271.8): the slope t859 + t860 ends
+    at the fold to the 9.6 cm flat strip t750 + t751 (local x −6.172 to −6.076, z 5.533); the file has no polygon on
+    the strip, under wall t918 (MOPY 0x60, nz −0.05, 0.82 yd up). The generator merges strip and slope (the fold
+    corners are straight in xy) and keeps it. The narrow-pieces case of [Removed floor](#removed-floor).
+
+  The others: the footbridge deck (8, [The footbridge](#cuts-inside-floors)), and floor the generator cuts that the
+  file keeps under a solid 0–0.1 yd up (Barn 1113039 polygons 565/589, Farm 1310/1443).
 - **The footbridge (open).** WetlandsFootbridge01 (32_23 uid 1113551, `camGoto 4741.4 -197.5 284 0 -60`): the file's
   deck panel 1579 is the deck triangles t75–t78 as one quad trimmed along both long sides; the generator splits it
   along the extended edges of the rail-end tops (0.28 yd², MOPY 0x60, 1.9 yd up). Leaving 0x40 faces or steep faces out
@@ -882,6 +902,17 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 - WMO faces as n-gons, fan triangles cut then merged once (`WMO_FAN_CUT_TRIS`): 836 (802 with the fan after); the merge
   never dropping vertex 0 (`MERGE_KEEP_V0`): 847; stage 2 across groups (`WMO_FINAL_GROUPS=False`): 856; the own cutters
   with the strict merge (`WMO_CUTTER_STRAIGHT`): 874 (876).
+- Near-miss tests (2026-12-07, 984 / 407 then): the stage-1 clearance (`WMO_CLEARANCE`) 1.98 / 2.02 / 2.04 / 2.06 / 2.1:
+  975 / 977 / 979 / 979 / 957, 29_19 392 / 388 / 389 / 389 / 385. Split-off parts thinner than 0.01–0.1 dropped with
+  the removed part (`WMO_MIN_REST_WIDTH`): 984–981, 29_19 407. The 2 yd plane as a test only, never a split
+  (`WMO_SPLIT_CLEARANCE=False`): 968 / 391 (+6, −22). Refusing a WMO merge whose dropped straight corner is folded in
+  height (`FOLD_TOL` 1 / 3 / 6 / 10 / 20 mm): 901 / 921 / 930 / 928 / 942, 29_19 344–389 (folds merge across almost
+  everywhere). The thin-strip rule (`WMO_CLEARANCE_STRIP` 0.1): 46_52 6602, also for any cut (`STRIP_ANY`) 6603; with
+  the smallest width (`STRIP_WIDTH='calipers'`) 0.07 / 0.075: 32_23 984 / 990, 46_52 6610 / 6599; on the cutter's own
+  plane too (`STRIP_PLANES='heights'`) no change, on its edges ('all') 962 / 390; in the stage-2 cut by other objects
+  (`OTHERS_CLEARANCE_STRIP`) no change. Headroom under the first face above (32_23 walkable WMO floor sampled):
+  kept 17–90% in each 0.1 yd band from 0 to 2 yd under downward faces, so no headroom limit separates kept from
+  removed floor.
 
 **MSUR order** — "cut by another object" as the 29_18 WMO head rule: 213 body polygons are cut too (`cut2`).
 
