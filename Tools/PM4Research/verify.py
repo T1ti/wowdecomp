@@ -395,6 +395,23 @@ if os.environ.get('WOW_CLIENT_ROOT'):
             fu_ok += len(f_) == len(g_['V']) and bool(np.all(np.diff(f_) > 0))
     count('32_23 WMO groups: MOVT every vertex used, in order of first use in MOVI (as MSVT)', fu_ok, fu_n)
 
+# ---- the HumanTwoStory bench (docs/PM4.md "Cuts inside floors"): forward MOVI order makes the file's three stage-1
+# polygons when the flat polygon may not bend inward at all (v369 lies 0.135 mm inside v353-v371)
+if os.environ.get('WOW_CLIENT_ROOT'):
+    import pm4gen as pg_
+    name_ = chr(92).join(['WORLD', 'WMO', 'AZEROTH', 'BUILDINGS', 'WESTFALL_HUMANTWOSTORY', 'WESTFALL_HUMANTWOSTORY.WMO'])
+    g_, t_, L_, f_, gs_ = pg_.wmo_collision(name_)
+    if len(L_):
+        V_, inv_ = np.unique(L_.reshape(-1, 3), axis=0, return_inverse=True)
+        res_ = {}
+        for eps_ in (0.0, None):
+            tr_ = []
+            pg_.directed_merge(V_, inv_.reshape(-1, 3), g_, pg_._nz(L_) >= pg_.WALKABLE, 'strict', track=tr_, eps=eps_)
+            res_[eps_] = {frozenset(int(m) for m in d['members']) for d in tr_ if {446, 448, 450, 452} & set(d['members'])}
+        want_ = {frozenset({448, 450, 451, 453}), frozenset({452}), frozenset({438, 446, 447, 449})}
+        count('HumanTwoStory bench: no inward bend gives the file stage-1 polygons (slope t448+t450+t451+t453, t452 '
+              'alone, flat t438+t446+t447+t449); the 0.2 mm limit does not', int(res_[0.0] == want_) + int(res_[None] != want_), 2)
+
 # ---- reference generator (pm4gen.py) on the original tile 32_23: object cover of the terrain, and the M2 floors
 if os.environ.get('WOW_CLIENT_ROOT'):
     import pm4gen as pg

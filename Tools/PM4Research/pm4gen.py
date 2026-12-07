@@ -567,6 +567,13 @@ WMO_FINAL_STRAIGHT = 'strict'  # the merge after the fan pass: the M2 merge (0.2
 WMO_FINAL_GROUPS = True  # experiment: False lets the merge after the fan pass join polygons of different groups
 WMO_FINAL_SNAP32 = True  # with WMO_CLIP_FIRST, the placed fan vertices rounded to float32 stored coordinates, as M2s
 WMO_MODEL_STRAIGHT = 'strict'  # the two model-space WMO merges (before and after the cut): the same M2 merge
+WMO_MAT_SPLIT = None  # experiment (material lead): keep faces apart by MOPY material in the WMO merges: 'coll' render vs
+# collision-only (0xFF), 'mat' per material, 'solo255' every 0xFF face alone; where: WMO_MAT_SPLIT_STAGES
+WMO_MAT_SPLIT_STAGES = 'precut'  # 'precut' (the merge before the cut), 'stage1' (and the merge after it), 'all' (and stage 2)
+WMO_MAT_DONOR = None  # experiment (material lead), the merge before the cut: 'render_no255' a render-seeded polygon does
+# not absorb a collision-only-seeded one; '255_norender' the reverse; 'both' neither
+WMO_PRECUT_EPS = None  # yd: inward-bend limit of the stage-1 merge before the cut (None: STRICT_EPS)
+WMO_REMERGE_EPS = None  # yd: the same for the stage-1 merge after the cut
 WMO_CUTTER_STRAIGHT = 'drop'  # the merge that builds a WMO's own cutters ('strict': 32_23 874 against 876)
 WMO_OTHERS_CUT = True  # with WMO_CLIP_FIRST, the placed fan triangles are cut by the other objects' merged floors (wmo_floors(others=))
 WMO_CUTTERS_KEPT = False  # experiment: a WMO's own cutters only from the triangles the removal rules keep (rule 3)
@@ -1519,8 +1526,18 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         _g, _t, _, _, _gs = wmo_collision(o['m']['file'])
         _PRECUT_MAT = np.array([int(_gs[a]['F'][b, 1]) for a, b in zip(_g, _t)])
         perm = _precut_order(L, keep)
+        mkey = g
+        if WMO_MAT_SPLIT == 'coll':
+            mkey = g * 2 + (_PRECUT_MAT == 255)
+        elif WMO_MAT_SPLIT == 'mat':
+            mkey = g * 256 + _PRECUT_MAT
+        elif WMO_MAT_SPLIT == 'solo255':
+            mkey = np.where(_PRECUT_MAT == 255, 10 ** 6 + np.arange(len(g)), g)
         _SEAM_ON = bool(WMO_SEAM_ADJACENCY) and _SEAM_EDGES is not None
-        rings = directed_merge(vertices, tris[perm], g[perm], keep[perm], WMO_MODEL_STRAIGHT, track=tr0)
+        global _DONOR_MAT
+        _DONOR_MAT = _PRECUT_MAT[perm] if WMO_MAT_DONOR else None
+        rings = directed_merge(vertices, tris[perm], mkey[perm], keep[perm], WMO_MODEL_STRAIGHT, track=tr0, eps=WMO_PRECUT_EPS)
+        _DONOR_MAT = None
         _SEAM_ON = False
         for info in tr0:
             info['members'] = [int(perm[m]) for m in info['members']]
@@ -1575,6 +1592,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             polys = [vertices[f].astype(np.float64) for f in ft]
             Lsrc = [[vertices[f]] for f in ft]
             members0 = fm
+        skey = np.array([mkey[m[0]] for m in members0]) if WMO_MAT_SPLIT else None
         g = np.array([g[m[0]] for m in members0])
         pieces = subtract_cut(polys, np.arange(len(polys)), own, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
                               dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
@@ -1611,7 +1629,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             psrc.append(j)
             whole = WMO_CUT_POLYGONS and len(P) == len(polys[j]) and np.allclose(np.asarray(P), polys[j])
             # merge key: with WMO_PROTECT_CUTS a cut piece only merges again with pieces of its own source polygon
-            mk.append(int(g[j]) * 1000003 + (0 if (whole or not WMO_PROTECT_CUTS) else j + 1))
+            sk = int(skey[j]) if (WMO_MAT_SPLIT and WMO_MAT_SPLIT_STAGES != 'precut') else int(g[j])
+            mk.append(sk * 1000003 + (0 if (whole or not WMO_PROTECT_CUTS) else j + 1))
             # MSCN sources: an uncut merged polygon keeps its triangles, a cut piece is its own source
             if WMO_CUT_POLYGONS and len(P) == len(polys[j]) and np.allclose(np.asarray(P), polys[j]):
                 lsrc.append(list(Lsrc[j]) if isinstance(Lsrc, list) else [Lsrc[m] for m in members0[j]])
@@ -1633,7 +1652,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         if WMO_FAN_AFTER == 'pieces':
             ra, tra = loops, [dict(members=[k]) for k in range(len(loops))]
         else:
-            ra = directed_merge(verts, loops, mk, np.ones(len(loops), bool), WMO_MODEL_STRAIGHT, track=tra)
+            ra = directed_merge(verts, loops, mk, np.ones(len(loops), bool), WMO_MODEL_STRAIGHT, track=tra, eps=WMO_REMERGE_EPS)
             if WMO_ANCHOR_V0 and WMO_CUT_POLYGONS:
                 # start each merged polygon at its first source polygon's vertex 0 when it kept that vertex
                 ra2 = []
@@ -1648,7 +1667,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             for tri in triangulate_ring(r):
                 nl_.append(tri)
                 ng_.append(lg[info['members'][0]])
-                nm_.append(mk[info['members'][0]])
+                nm_.append(int(lg[info['members'][0]]) * 1000003 if (WMO_MAT_SPLIT and WMO_MAT_SPLIT_STAGES == 'stage1' and not WMO_PROTECT_CUTS) else mk[info['members'][0]])
                 fring.append(ri)
         loops, lg, mk = nl_, np.array(ng_), np.array(nm_)
         lsrc = [[verts[list(lp)]] for lp in loops]
@@ -1850,6 +1869,7 @@ def reflex_offset(P):
 
 
 _SEAM_EDGES = None
+_DONOR_MAT = None
 _PRECUT_MAT = None
 _SEAM_ON = False
 
@@ -1875,14 +1895,15 @@ def triangulate_ring(r):
         out.append((r[a], r[b], r[c]) if k % 2 == 0 else (r[b], r[a], r[c]))
     return out
 
-def directed_merge(vertices, triangles, groups, walkable, straight='drop', track=None):
+def directed_merge(vertices, triangles, groups, walkable, straight='drop', track=None, eps=None):
     """The directed merge. Receivers are visited in triangle (MOVI) order; each grows while it can: across its edges
     in order from vertex 0, the donor is the lowest-index polygon of the same group sharing exactly that edge, whose
     vertices all lie within PLANE_TOL of the receiver's Newell plane through its vertex 0, and the merged loop must stay
     convex in xy with 3-10 corners. straight='drop': a corner within STRAIGHT_TOL of the segment between its
     neighbours counts as straight and is dropped; 'reject' refuses a merge that would create one (except where the
     receiver already had it); 'strict' also refuses an inward bend over STRICT_EPS. Earlier surviving polygons stay
-    eligible donors. track: per output loop, its member triangles."""
+    eligible donors. track: per output loop, its member triangles. eps: the inward-bend limit for 'strict' (None:
+    STRICT_EPS)."""
     loops = {i: tuple(triangles[i]) for i in np.flatnonzero(walkable)}
     members = {i: [i] for i in loops}
     dropped = {i: 0 for i in loops}
@@ -1904,6 +1925,10 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                     donor = loops[j]
                     if i == j or groups[i] != groups[j] or len(set(loop).intersection(donor)) != 2:
                         continue
+                    if _DONOR_MAT is not None:
+                        ci, cj = _DONOR_MAT[i] == 255, _DONOR_MAT[j] == 255
+                        if ci != cj and (WMO_MAT_DONOR == 'both' or (WMO_MAT_DONOR == 'render_no255') == cj):
+                            continue
                     if np.max(abs((vertices[list(donor)] - p[0]) @ n)) > PLANE_TOL:
                         continue
                     if _SEAM_ON:
@@ -1920,7 +1945,7 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                         continue
                     if MERGE_KEEP_V0 and straight == 'drop' and t[0] == 0:
                         continue
-                    if straight == 'strict' and np.any(reflex_offset(vertices[list(merged)]) > STRICT_EPS):
+                    if straight == 'strict' and np.any(reflex_offset(vertices[list(merged)]) > (STRICT_EPS if eps is None else eps)):
                         continue
                     index(i, False)
                     index(j, False)

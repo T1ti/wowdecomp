@@ -13,9 +13,12 @@ script with `python -I`.
 | `pm4gen.py` | Reference generator (research): rebuilds a tile's chunks in memory from the ADT, WMOs and M2s: placed collision, MPRR cell types (slope, liquid, object cover: band + inside test, ADT holes) and the minimal quadtree, MSCN points, MPRL contacts, M2 floors (float32 placement, triangles >= 1 yd2, cut 2 yd under the model's own merged floors by their least-squares planes, then under the other objects' uncut merged floors lowest first, by subtraction (cuts under 0.005 yd2 skipped), tile clip before the merge, directed merge with a 0.2 mm convexity limit, polygons under 0.01 yd2 dropped), WMO floors (per model: kept triangles merged per group, the M2 rule-1 cut under the WMO's own merged floors, merged again; per placement as M2s: fanned from vertex 0, float32 placement, cut by the other objects' merged floors, clipped to the tile, merged with the 0.2 mm limit; step-group rule, tile clipping, class byte), MSLK link candidates and flags. The only generator: the directed merge, tile clips, corner lookup (`NearPoints`) and the binned `raycast(O, d, V)` (use it for any ray test, seconds per building) live here too. Writes no PM4 file |
 | `pm4diff.py` | Chunk-by-chunk diff of `pm4gen.py` against the file: `python -I pm4diff.py 32_23 [--stage mprr\|mscn\|mprl\|mslk\|floors] [--refit-scale]`. Each stage is fed the file's own upstream chunks; floors are scored by exact corner rings, M2s only on references (`reference_m2s`: models whose data differ from 3.3.5 are left out on both sides). About 20 s for 32_23 |
 | `floor_misses.py` | Sorts a tile's unmatched WMO floor polygons by kind of miss (uncut or cut; cut corners made, on a generated edge only, or never made; floor present or not): `python -I floor_misses.py 32_23`, 8 s. The table in `docs/PM4.md` "What is left" |
+| `material_mix.py` | Materials under the file's WMO floor polygons, matched against missed by size; `--list` gives the large mixed-material misses with `camGoto` lines: `python -I material_mix.py 32_23 --list`, 10 s. `docs/PM4.md` "Merging" (lead: mixed materials) |
 | `odd_cases.py` | Writes `docs/PM4-odd-cases.md`: the unexplained cases with world positions and `camGoto` lines |
 
 The geometry scripts need `WOW_CLIENT_ROOT`.
+With `PM4_WMO_ROOT` set to another extracted client, WMO files are read from there first (the 0.6 comparison in
+`docs/PM4.md`, "Comparison sources"; WMO v16 reads too).
 
 ## Set-up
 

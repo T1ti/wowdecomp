@@ -13,12 +13,20 @@ ROOT = os.environ.get('WOW_CLIENT_ROOT', '')
 _m2_cache = {}
 
 
-def find_file(name):
-    """Case-insensitive lookup of a client path under WOW_CLIENT_ROOT (.mdx/.mdl names map to .m2)."""
+WMO_ROOT = os.environ.get('PM4_WMO_ROOT', '')   # experiment: WMO files from another client first (e.g. 0.6, WMO v16)
+
+
+def find_file(name, root=None):
+    """Case-insensitive lookup of a client path under WOW_CLIENT_ROOT (.mdx/.mdl names map to .m2). With PM4_WMO_ROOT
+    set, .wmo files are looked up there first (docs/PM4.md "Comparison sources": the 0.6 models)."""
     name = name.replace(chr(92), '/')
+    if root is None and WMO_ROOT and name.lower().endswith('.wmo'):
+        r = find_file(name, WMO_ROOT)
+        if r:
+            return r
     if name.lower().endswith(('.mdx', '.mdl')):
         name = name[:-4] + '.m2'
-    d = ROOT
+    d = ROOT if root is None else root
     for part in name.split('/'):
         try:
             m = [e for e in os.listdir(d) if e.lower() == part.lower()]
@@ -79,8 +87,11 @@ def wmo_groups(name):
                     elif c2 == 'MOVI':
                         I = np.frombuffer(d2, '<u2').reshape(-1, 3)
                     elif c2 == 'MOPY':
-                        F = np.frombuffer(d2, 'u1').reshape(-1, 2)
+                        F = np.frombuffer(d2, 'u1')
                     q += 8 + s2
+                if F is not None and I is not None:
+                    # v17 (0.7 on) MOPY: flags, material; v16 (0.6): flags, material, 0, 0
+                    F = F.reshape(len(I), -1)[:, :2]
                 groups.append(dict(flags=flags, V=V, I=I, F=F, index=i))
             p += 8 + sz
     return groups

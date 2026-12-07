@@ -118,7 +118,9 @@ instead loses: 32_23 894 against 899).
 Polygon vertices (vec3) and u32 indices.
 
 **Layout (verified, 309 files).** MSVI and MSLK windows are back to back in MSUR order. MSVT holds every vertex once,
-in order of first use in MSVI; the writer shares vertices by position.
+in order of first use in MSVI; the writer shares vertices by position. The 3.3.5 WMOs number MOVT the same way against
+MOVI (1316 of 1316 groups of `World\wmo\Azeroth\Buildings`; `verify.py` 16 / 16 on 32_23), as does the default vertex
+remap of Blizzard's Warcraft III stripifier: a Blizzard tool convention.
 
 **MSUR order (working).** A short prefix, then the main body. Within an object, MSUR follows the merge's seed order.
 
@@ -396,6 +398,14 @@ other walkable floors pass over them.
   references, 29_19 35, 29_18 75 (the 32 ExcavationRopes have no file polygon).
 - **M2 scales were re-quantized:** the bake used scales the `_obj0` does not store (fitted factors depend on the stored
   value, e.g. 224.64 for 225). Scaled M2s need `pm4diff.py --refit-scale` (a correction of the source, not a rule).
+- **The bake read the 3.3.5-era WMO files (verified on the original tiles).** The same tiles generated from the 0.6
+  client's WMOs (March 2004, WMO v16; `pm4gen` reads them since `models.py` takes 4-byte MOPY) score 850 / 298 against
+  932 / 351 (32_23 / 29_19); every changed model loses (HumanTwoStory 305 → 285, FARM 181 → 141, Barn 101 → 82), and only
+  5 / 12 file polygons match with the 0.6 models alone against 87 / 65 with the 3.3.5 ones. The 1.12 files are
+  byte-identical to 3.3.5. Between 0.6 and 1.12 the exporter changed: MOVT numbered by first use in MOVI (0.6 does not,
+  3.3.5 does in every group, as MSVT), MOPY bit 0x40 added (0.6 has none), more faces per group; the triangle order of
+  the HumanTwoStory bench (t436–t459) and the 0.135 mm vertex offsets below are the same in both. MVER 12304 lies
+  between the 3.3.5 builds 12213 and 12340. So the generator's input is the right data: the misses are the algorithm.
 - **Not baked:** the 39 FENCE_GHOSTLANDS fences and 11 WestfallBarrel01 (scale 8714) of 32_23 (no polygon, no cover),
   and the 29_18 ExcavationRopes. Not a scale limit (other models are baked at 9338–14714); reads as models with no
   walkable collision in 2005 (`pm4diff.NOT_BAKED_*`).
@@ -454,13 +464,29 @@ The simulation:
   the receiver keeps its order after the splice;
 - requires every donor corner within 1/6 yd of the receiver's Newell plane through vertex 0;
 - requires convexity in top view (refusing a corner bent inward by more than 0.2 mm in float32 stored xy) and at most
-  10 corners; straight corners are dropped (T-junctions are not kept; MSLK's partial links cover them).
+  10 corners; straight corners are dropped (T-junctions are not kept; MSLK's partial links cover them);
+- joins across render seams: adjacency is by position, not by MOVT index (refusing edges whose two triangles use
+  different MOVT vertices, `WMO_SEAM_ADJACENCY`: 32_23 878, 29_19 322, 60_1 999 against 932 / 351 / 1008). The bake
+  worked on position-welded geometry, not on the exported render vertices.
 
 Found on the three barracks (48_18, 48_37, 50_29): the same rooms in different triangle orders give PM4 floors that
 differ exactly where the orders differ. Global orders (longest edge, largest area), breadth/depth-first growth,
 normal-angle limits, ear clipping and Hertel–Mehlhorn do worse.
 
 A match requires the same corner count, winding and every XYZ corner within 0.006 yd, one-to-one.
+
+**Lead: mixed materials (open; `material_mix.py`).** Missed file polygons over 5 or more triangles lie on two or more
+MOPY materials far more often than matched ones (32_23 57% of 35 against 29% of 24; 29_19 65% of 26 against 15% of 20);
+at 2–4 triangles there is no difference. Almost all are a render material plus 0xFF, the collision-only faces, which
+the 3.3.5 exporter puts in one block at the end of MOVI (13 of 13 groups on 32_23). On these floors the render faces are
+thin strips along the walls early in MOVI and the interior is a collision-only fan (HumanTwoStory group 3, z 4.26: render
+t1555–t1566 at MOVI 14–173, collision-only from 1371), so the misses sit where a few render strips seed polygons that
+swallow long collision-only fans; the material is a marker of that shape, not a merge rule. Their merge order, their
+connection, merging per material, 0xFF faces alone and one-way donor rules all lose (Ruled out); the 0.6 models have the
+0xFF faces too. `python -I material_mix.py 32_23 --list` gives the cases with `camGoto` lines; HumanTwoStory 1113033
+polygons 1042 and 1053 (11 and 9 triangles, material 8 + 0xFF) are the clearest: the file's 1042 is a fan of one stage-1
+polygon with vertex 0 at local (19.688, −7.751, 4.261), the first corner of t1561, t1562 and t1728, while the generator's
+polygon there grows from t1560's strip.
 
 **One generator (2026-12-07).** A second WMO pipeline was built independently (deleted after 66b12542:
 `wmo_floor_merge.py --overlap`, `wmo_placement_fan.py`, `scratch_*.py`) and folded into `pm4gen`. That covers the
@@ -516,10 +542,17 @@ Its 16-polygon lead on 46_52 is open.
   kept although it is straight in top view (it bends in 3D): the split points are interpolated along that polygon's
   edges. Measured more closely: the slope polygon must end at (17.901, −2.876), so it is t448 + t450 + t451 + t453, the
   flat one t446 + t447 + t449 + t452 (t452 lies 0.21 yd off the slope polygon's plane, over 1/6), and after the cut a
-  slope piece and a flat piece merge into 879. The merge with receivers in reverse MOVI order, or lowest first, makes
-  exactly these two polygons; forward MOVI order (under 'drop', 'strict' or 'reject') puts t450 with the flat polygon.
-  But those orders lose over the tile (`WMO_PRECUT_ORDER`: reverse 676, lowest first 811 against 922), so what keeps
-  t450 out of the flat polygon is open (perhaps the 2005 triangle order).
+  slope piece and a flat piece merge into 879.
+  **What keeps t450 out (2026-12-07):** forward MOVI order makes the file's stage-1 polygons exactly when the flat
+  receiver t446 cannot take t452: v369 (17.9014664, 0.2291226, −0.2036) lies 0.135 mm inside the line v353–v371 (x
+  17.9013309, z 1.1 mm lower; v352 is the same kind of vertex), so t452 would make an inward bend. The flat polygon then
+  stops at v369 (t438 + t446 + t447 + t449), t448's polygon takes t453, t451 and t450, and t452 stays alone (its far
+  corner is 0.18–0.19 yd off the slope polygon's plane). With these three polygons forced (a test hook), 879 comes out
+  exactly once t452's cut piece re-merges with the slope piece rather than the flat one; 880 still lacks a 0.004 yd²
+  sliver at the bench corner (18.075, −2.898), where the file follows the bench triangle's edge. Refusing every
+  inward bend reproduces the three polygons but loses over the tiles, and no bend limit separates the merges the file
+  makes from those it refuses (`WMO_PRECUT_EPS`, Ruled out). Open: which test refuses t452 but accepts the other
+  sub-millimetre bends; the re-merge order that gives t452's piece to the slope; the sliver.
 - **Missing WMO vertices.** A few walkable vertices vanish, their area split along another diagonal (5 of 164 on
   WG_Wall01C). Most are explained by the fan between the two merges.
 - **The footbridge (open).** WetlandsFootbridge01 (32_23 uid 1113551, `camGoto 4741.4 -197.5 284 0 -60`): the file's
@@ -625,13 +658,15 @@ The generator has floor under almost every missed file polygon: what is wrong is
 The never-made cut corners (`--corners`): on 32_23 208, of which 91 on an own cutter's edge, 40 on an extended edge, 66
 made in xy at another height, 4 on a 2 yd line, 6 unexplained, 1 by another object; on 29_19 (houses that stand
 together) 245, of which 70 unexplained and 27 on another object's face or cutter. Whether the bake fanned the merged
-polygons, or the 2005 WMOs had those quads split the other way, is **not settled**: the two-stage design gives the fan a
-reason (stage 2 takes triangles) and it reproduces most such quads from the 3.3.5 files, but 64 uncut misses still have
-an edge on no mesh edge, and without the 2005 models it cannot be proven.
+polygons, or the baked WMOs had those quads split the other way, is **not settled**: the two-stage design gives the fan
+a reason (stage 2 takes triangles) and it reproduces most such quads from the 3.3.5 files, but 64 uncut misses still have
+an edge on no mesh edge. The 0.6 models (2004) score worse on every changed building, and 1.12 is identical to 3.3.5, so
+the baked models were the 3.3.5 ones: work on the algorithm, not on guessing other model data.
 
 **The work, in order of payoff:**
 
-1. The pre-cut polygons: what keeps t450 out of the flat polygon on the HumanTwoStory bench
+1. The pre-cut polygons: on the HumanTwoStory bench the flat polygon must refuse t452 (a 0.135 mm inward bend at v369)
+   while the tile needs most such bends accepted; then t452's piece must re-merge with the slope
    ([Cuts inside floors](#cuts-inside-floors)); then the cut corners it explains (66 height-off, 40 extensions, 91 on
    cutter edges on 32_23). On 29_19, the cuts between the buildings that stand together.
 2. The partition of cut pieces (167 on 32_23) and the uncut partition (119): merge order, the 64 other-diagonal edges,
@@ -649,8 +684,8 @@ an edge on no mesh edge, and without the 2005 models it cannot be proven.
 5. MSCN: the 4+ corner polygons 0.01–0.02 yd off; their z; the 10–28 yd outliers.
 6. Object cover on 46_52's big WMOs (IoU 0.80).
 7. The swim depth for 0x09 and the exact 1.45–1.61 yd limit for bit 0x04 floors.
-8. WMO floors: the pre-cut polygons the file cut (the trims along walls are the cut); the footbridge panel; MOPY 0x40 and narrow-piece exceptions to the removal
-   rules; whether the bake fanned the merged polygons or the 2005 WMOs had those quads split the other way.
+8. WMO floors: the pre-cut polygons the file cut (the trims along walls are the cut; the bench's t452 refusal); the
+   footbridge panel; MOPY 0x40 and narrow-piece exceptions to the removal rules; the other-diagonal quads.
 9. M2 floors: the order of other objects' cutters (WestfallShed 1113214), the 29_18 plank and boardwalks, the float32
    crossings; whether M2s have a stage 1.
 10. MSUR order: the prefix rule and order, and the WMO head on 29_18/29_19.
@@ -773,6 +808,21 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   pieces before the last merge (852), on the cutters (`WMO_FAN_CUTTERS`: 845): after the last merge 860.
 - Fan triangle orders (`WMO_FAN_ORDER`): by first MOVI triangle 848, fans reversed 764, polygons reversed 710, all
   reversed 687; lone triangles kept out (`WMO_FAN_SKIP_TRIANGLES`): 806.
+- NvTriStrip (Warcraft III `Stripifyae.exe`) rules: its seed choice as receiver order (`WMO_PRECUT_ORDER` 'nvseed',
+  'open_first', 'open_last': 931 / 816 / 851); stage-1 polygons as strips instead of fans (`WMO_TRIANGULATION`:
+  701 / 869); collision-only faces first ('coll_first', 'coll_cyclic': 931 / 913); its first-two-faces edge table and
+  duplicate filter change nothing here. Render and collision floors share exact edges under all 30 mixed misses of
+  32_23 (932 then).
+- Inward-bend limit of the stage-1 merges (`WMO_PRECUT_EPS`, `WMO_REMERGE_EPS`; 0.2 mm now): before the cut 0 / 0.01 /
+  0.05 / 0.1 / 0.14 mm give 32_23 923 / 928 / 929 / 932 / 926, 29_19 332 / 346 / 346 / 349 / 351 (29_18 2252 at
+  0); after the cut 0 / 0.1 / 0.5 / 1 mm: 911 (with 0 before), 932, 932 / 352
+  but 29_18 2429, 29_18 2406. Refused one at a time on HumanTwoStory, the
+  gaining merges bend 0.002–0.136 mm and the losing ones 0.000–0.157 mm (a one-off scan).
+- Material rules in the WMO merges (`WMO_MAT_SPLIT`, `WMO_MAT_DONOR`): render and collision-only faces apart before the
+  cut 928 / 29_19 351, also after it 926 / 350, also in stage 2 893 / 324; per material 916 / 351; each 0xFF face alone
+  913 / 343; render-seeded polygons not absorbing 0xFF faces 911 / 346 (with 'coll_first' 931 / 340); the reverse is a
+  no-op (render faces always come first in MOVI).
+- The 0.6 client's WMOs as input (`PM4_WMO_ROOT`): 850 / 298 (see [Comparison sources](#comparison-sources-and-test-objects)).
 - Receiver orders for the stage-1 merge (`WMO_PRECUT_ORDER`): reverse 676, lowest corner first 811, mean height 740,
   highest corner 760 (MOVI 922), although reverse and lowest first reproduce the HumanTwoStory bench polygons.
 - Cut pieces merging only with pieces of their own source (`WMO_PROTECT_CUTS`, the other agent's "protect-cuts"): 899,
