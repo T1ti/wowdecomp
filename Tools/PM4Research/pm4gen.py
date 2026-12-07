@@ -572,6 +572,17 @@ WMO_MAT_SPLIT = None  # experiment (material lead): keep faces apart by MOPY mat
 WMO_MAT_SPLIT_STAGES = 'precut'  # 'precut' (the merge before the cut), 'stage1' (and the merge after it), 'all' (and stage 2)
 WMO_MAT_DONOR = None  # experiment (material lead), the merge before the cut: 'render_no255' a render-seeded polygon does
 # not absorb a collision-only-seeded one; '255_norender' the reverse; 'both' neither
+WMO_PRECUT_STRAIGHT = None  # experiment: the merge mode before the cut (None: WMO_MODEL_STRAIGHT); 'keep' keeps straight
+# corners in the loop while merging (dropped at the end) and tests only the two splice corners against their neighbours
+WMO_MODEL_STRAIGHT_TOL = 0.007  # yd: the WMO merges count a corner within this (xy) of its neighbours' segment as straight and
+# drop it, losing the sliver (stage 1 before and after the cut; 1 mm: 32_23 932, 29_19 351, 29_18 2431, 46_52 6499)
+WMO_FAN_MIN_AREA = 0.01  # yd2: stage-2 input triangles (placed, cut, clipped) under this 3D area are dropped before the merge,
+# the PM4 polygon floor (0: 32_23 976, 29_19 390)
+WMO_CUTTER_STRAIGHT_TOL = None  # experiment: the same for the merge that builds a WMO's own cutters (0.007: 32_23 975, 29_19 387)
+WMO_FINAL_STRAIGHT_TOL = 0.007  # yd: the same in the stage-2 (per placement) WMO merge (None, 1 mm: 32_23 971, 29_18 2574)
+STRAIGHT_MODE = 'dist'  # experiment, with a tol given to boundary_turns: 'dist' (yd from the neighbours' segment), 'sine' (of
+# the turn angle), 'ratio' (distance over the neighbours' span), 'dist3' (3D distance from the neighbours' segment), 'cross'
+# (|cross product of the two edges|, yd2)
 WMO_PRECUT_EPS = None  # yd: inward-bend limit of the stage-1 merge before the cut (None: STRICT_EPS)
 WMO_REMERGE_EPS = None  # yd: the same for the stage-1 merge after the cut
 WMO_CUTTER_STRAIGHT = 'drop'  # the merge that builds a WMO's own cutters ('strict': 32_23 874 against 876)
@@ -1501,7 +1512,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
     tro = []
     global _SEAM_ON
     _SEAM_ON = WMO_SEAM_ADJACENCY == 'all' and _SEAM_EDGES is not None
-    orings = directed_merge(vertices, tris, g, cw, WMO_CUTTER_STRAIGHT, track=tro)
+    orings = directed_merge(vertices, tris, g, cw, WMO_CUTTER_STRAIGHT, track=tro, stol=WMO_CUTTER_STRAIGHT_TOL)
     _SEAM_ON = False
     if WMO_FAN_CUTTERS:
         ft = [[r[0], r[k], r[k + 1]] for r in orings for k in range(1, len(r) - 1)]
@@ -1536,7 +1547,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         _SEAM_ON = bool(WMO_SEAM_ADJACENCY) and _SEAM_EDGES is not None
         global _DONOR_MAT
         _DONOR_MAT = _PRECUT_MAT[perm] if WMO_MAT_DONOR else None
-        rings = directed_merge(vertices, tris[perm], mkey[perm], keep[perm], WMO_MODEL_STRAIGHT, track=tr0, eps=WMO_PRECUT_EPS)
+        rings = directed_merge(vertices, tris[perm], mkey[perm], keep[perm], WMO_PRECUT_STRAIGHT or WMO_MODEL_STRAIGHT, track=tr0,
+                               eps=WMO_PRECUT_EPS, stol=WMO_MODEL_STRAIGHT_TOL)
         _DONOR_MAT = None
         _SEAM_ON = False
         for info in tr0:
@@ -1652,7 +1664,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         if WMO_FAN_AFTER == 'pieces':
             ra, tra = loops, [dict(members=[k]) for k in range(len(loops))]
         else:
-            ra = directed_merge(verts, loops, mk, np.ones(len(loops), bool), WMO_MODEL_STRAIGHT, track=tra, eps=WMO_REMERGE_EPS)
+            ra = directed_merge(verts, loops, mk, np.ones(len(loops), bool), WMO_MODEL_STRAIGHT, track=tra, eps=WMO_REMERGE_EPS, stol=WMO_MODEL_STRAIGHT_TOL)
             if WMO_ANCHOR_V0 and WMO_CUT_POLYGONS:
                 # start each merged polygon at its first source polygon's vertex 0 when it kept that vertex
                 ra2 = []
@@ -1711,6 +1723,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 if len(Sx) < 3:
                     continue
                 Pw = np.stack([ORIGIN - Sx[:, 0], ORIGIN - Sx[:, 1], Sx[:, 2]], -1)
+                if WMO_FAN_MIN_AREA and area3d(Pw) < WMO_FAN_MIN_AREA:
+                    continue
                 ids = []
                 for q in Pw:
                     k = wid(np.asarray(q, np.float64))
@@ -1727,7 +1741,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             cut2 = c2
         nfan = collections.Counter(fring)
     lgm = mk if (WMO_FINAL_GROUPS or not WMO_FAN_AFTER) else np.zeros(len(lg), int)
-    for r, info in zip(directed_merge(verts, loops, lgm, np.ones(len(loops), bool), WMO_FINAL_STRAIGHT if WMO_FAN_AFTER else 'drop', track=tr), tr):
+    for r, info in zip(directed_merge(verts, loops, lgm, np.ones(len(loops), bool), WMO_FINAL_STRAIGHT if WMO_FAN_AFTER else 'drop', track=tr,
+                                      stol=WMO_FINAL_STRAIGHT_TOL), tr):
         S = to_stored(verts[r]) if placed else to_stored(models.place(verts[r], o['m']))
         n0 = len(S)
         clipped = False
@@ -1782,14 +1797,30 @@ def plane_normal(points):
     return n / np.linalg.norm(n)
 
 
-def boundary_turns(points):
-    """turns(), with 0 for a corner within STRAIGHT_TOL of the segment between its neighbours."""
+def boundary_turns(points, tol=None):
+    """turns(), with 0 for a corner within STRAIGHT_TOL (or tol) of the segment between its neighbours."""
     xy = points[:, :2]
     prev = np.roll(xy, 1, axis=0)
     span = np.roll(xy, -1, axis=0) - prev
     along = np.sum((xy - prev) * span, axis=1) / np.maximum(np.sum(span * span, axis=1), 1e-24)
     projected = prev + np.clip(along, 0, 1)[:, None] * span
-    return np.where(np.linalg.norm(xy - projected, axis=1) <= STRAIGHT_TOL, 0., turns(points))
+    tu = turns(points)
+    if tol is not None and STRAIGHT_MODE != 'dist':
+        e1 = np.linalg.norm(xy - prev, axis=1)
+        e2 = np.linalg.norm(np.roll(xy, -1, axis=0) - xy, axis=1)
+        if STRAIGHT_MODE == 'sine':
+            m = np.abs(tu) / np.maximum(e1 * e2, 1e-24)
+        elif STRAIGHT_MODE == 'cross':
+            m = np.abs(tu)
+        elif STRAIGHT_MODE == 'dist3':
+            P3, Q3 = np.roll(points, 1, axis=0), np.roll(points, -1, axis=0)
+            sp3 = Q3 - P3
+            a3 = np.sum((points - P3) * sp3, axis=1) / np.maximum(np.sum(sp3 * sp3, axis=1), 1e-24)
+            m = np.linalg.norm(points - (P3 + a3[:, None] * sp3), axis=1)
+        else:
+            m = np.linalg.norm(xy - projected, axis=1) / np.maximum(np.sqrt(np.sum(span * span, axis=1)), 1e-12)
+        return np.where((m <= tol) & (along >= 0) & (along <= 1), 0., tu)
+    return np.where(np.linalg.norm(xy - projected, axis=1) <= (STRAIGHT_TOL if tol is None else tol), 0., tu)
 
 
 class NearPoints:
@@ -1895,7 +1926,7 @@ def triangulate_ring(r):
         out.append((r[a], r[b], r[c]) if k % 2 == 0 else (r[b], r[a], r[c]))
     return out
 
-def directed_merge(vertices, triangles, groups, walkable, straight='drop', track=None, eps=None):
+def directed_merge(vertices, triangles, groups, walkable, straight='drop', track=None, eps=None, stol=None):
     """The directed merge. Receivers are visited in triangle (MOVI) order; each grows while it can: across its edges
     in order from vertex 0, the donor is the lowest-index polygon of the same group sharing exactly that edge, whose
     vertices all lie within PLANE_TOL of the receiver's Newell plane through its vertex 0, and the merged loop must stay
@@ -1938,11 +1969,16 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                     start = (donor.index(a) + 1) % len(donor)
                     extra = (donor[start:] + donor[:start])[:-2]
                     merged = loop[:k + 1] + extra + loop[k + 1:]
-                    t = boundary_turns(vertices[list(merged)])
+                    t = boundary_turns(vertices[list(merged)], stol)
                     if np.any(t < 0) or not 3 <= np.count_nonzero(t) <= 10:
                         continue
                     if straight == 'reject' and np.any(t == 0):
                         continue
+                    if straight == 'keep':
+                        ro = reflex_offset(vertices[list(merged)])
+                        lim = STRICT_EPS if eps is None else eps
+                        if ro[k] > lim or ro[(k + len(extra) + 1) % len(merged)] > lim:
+                            continue
                     if MERGE_KEEP_V0 and straight == 'drop' and t[0] == 0:
                         continue
                     if straight == 'strict' and np.any(reflex_offset(vertices[list(merged)]) > (STRICT_EPS if eps is None else eps)):
@@ -1950,9 +1986,9 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                     index(i, False)
                     index(j, False)
                     del loops[j]
-                    loops[i] = tuple(merged) if straight == 'reject' else tuple(np.asarray(merged)[t != 0])
+                    loops[i] = tuple(merged) if straight in ('reject', 'keep') else tuple(np.asarray(merged)[t != 0])
                     members[i] += members.pop(j)
-                    dropped[i] += dropped.pop(j) + (0 if straight == 'reject' else int(np.count_nonzero(t == 0)))
+                    dropped[i] += dropped.pop(j) + (0 if straight in ('reject', 'keep') else int(np.count_nonzero(t == 0)))
                     index(i, True)
                     joined = True
                     break
@@ -1963,7 +1999,7 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
     out = []
     for i, loop in loops.items():
         idx = np.array(loop)
-        keep = boundary_turns(vertices[idx]) != 0
+        keep = boundary_turns(vertices[idx], stol) != 0
         out.append(idx[keep] if np.count_nonzero(keep) >= 3 else idx)
         if track is not None:
             track.append(dict(members=members[i], dropped=dropped[i] + int(np.count_nonzero(~keep)) if np.count_nonzero(keep) >= 3 else dropped[i],

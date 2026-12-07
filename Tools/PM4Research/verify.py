@@ -27,6 +27,7 @@ ORDER = ['MVER', 'MPRL', 'MPRR', 'MDBH', 'MSHD', 'MSPV', 'MSPI', 'MSCN', 'MSLK',
 ADT_TILES = [(22, 18), (23, 18), (31, 22)] if QUICK else [(30, 40), (34, 24), (31, 23), (17, 51), (47, 38), (34, 25), (61, 2),
                                                           (23, 18), (31, 22), (22, 18), (26, 34), (49, 38), (23, 17), (42, 24)]
 
+straight_hist = {}
 for x, y, f in tiles():
     p = Pm4(f)
     ids = [c for c, _ in p.raw]
@@ -37,6 +38,22 @@ for x, y, f in tiles():
 
     if len(p.msur):
         m = p.msur
+        # distance of each polygon corner (xy) from the segment joining its neighbours, per class (WMO / M2)
+        n_ = m['n'].astype(int)
+        own_ = np.repeat(np.arange(len(m)), n_)
+        k_ = np.arange(len(own_)) - np.repeat(np.cumsum(n_) - n_, n_)
+        base_ = np.repeat(m['first'].astype(int), n_)
+        xy_ = p.msvt[:, :2].astype(np.float64)
+        P_ = xy_[p.msvi[base_ + k_]]
+        A_ = xy_[p.msvi[base_ + (k_ - 1) % n_[own_]]]
+        C_ = xy_[p.msvi[base_ + (k_ + 1) % n_[own_]]]
+        sp_ = C_ - A_
+        t_ = np.clip(np.sum((P_ - A_) * sp_, 1) / np.maximum(np.sum(sp_ * sp_, 1), 1e-24), 0, 1)
+        d_ = np.linalg.norm(P_ - (A_ + t_[:, None] * sp_), axis=1)
+        c_ = m['cls'][own_]
+        for key_, sel_ in (('wmo', (c_ & 0x14) == 0x10), ('m2', c_ == 3)):
+            straight_hist.setdefault(key_, np.zeros(3))
+            straight_hist[key_] += [np.count_nonzero(sel_ & (d_ < 0.005)), np.count_nonzero(sel_ & (d_ >= 0.01) & (d_ < 0.02)), 0]
         count('MSUR 0x14: MSVI windows contiguous, sum of 0x01 = len(MSVI)',
               int(m['n'].sum()) == len(p.msvi) and bool(np.all(m['first'][1:] == m['first'][:-1] + m['n'][:-1])), 1)
         count('MSUR 0x18/0x02: MSLK windows contiguous, sum = len(MSLK)',
@@ -155,6 +172,11 @@ for x, y, f in tiles():
             ins = p.mprl['edge'] < 0
             count('MPRL interior points: at a 512-cell centre, or in a liquid leaf (on the water surface)',
                   int(np.sum(ins & (centre | wet))), int(ins.sum()))
+
+# corners within 5 mm of straight per mm, against 10-20 mm (docs/PM4.md "Merging": the WMO merges drop corners within 7 mm)
+w_, m_ = straight_hist.get('wmo', np.zeros(3)), straight_hist.get('m2', np.zeros(3))
+count('WMO polygons: corners 0-5 mm from straight are rare (per mm under half the 10-20 mm density); M2 polygons: not',
+      int(w_[0] / 5 < 0.5 * w_[1] / 10) + int(m_[0] / 5 >= 0.5 * m_[1] / 10), 2)
 
 # ---- geometry and ADT comparisons on a sample
 for (x, y) in ADT_TILES:
@@ -406,7 +428,8 @@ if os.environ.get('WOW_CLIENT_ROOT'):
         res_ = {}
         for eps_ in (0.0, None):
             tr_ = []
-            pg_.directed_merge(V_, inv_.reshape(-1, 3), g_, pg_._nz(L_) >= pg_.WALKABLE, 'strict', track=tr_, eps=eps_)
+            pg_.directed_merge(V_, inv_.reshape(-1, 3), g_, pg_._nz(L_) >= pg_.WALKABLE, 'strict', track=tr_, eps=eps_,
+                               stol=pg_.WMO_MODEL_STRAIGHT_TOL)
             res_[eps_] = {frozenset(int(m) for m in d['members']) for d in tr_ if {446, 448, 450, 452} & set(d['members'])}
         want_ = {frozenset({448, 450, 451, 453}), frozenset({452}), frozenset({438, 446, 447, 449})}
         count('HumanTwoStory bench: no inward bend gives the file stage-1 polygons (slope t448+t450+t451+t453, t452 '
@@ -456,7 +479,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     gw = [q for o in objs if o['kind'] == 'wmo' for q in pg.wmo_floors(32, 23, o, others=objs)]
     ow = [int(i) for i in np.flatnonzero((p.msur['cls'] & 0x14) == 0x10)]
     mw, _ = pd.match_polygons([p.polygon(i) for i in ow], [q['P'] for q in gw])
-    count('32_23 WMO floors: per model: kept triangles merged, rule-1 cut under the own merged floors (between the cutter plane and 2 yd under its fit plane, centroid 0.03 yd down, split along supported sides only, pieces re-merged after each cutter, cuts under 0.01 yd2 skipped), merged again; per placement as for M2s: polygons fanned from vertex 0, placed in float32, cut by the other objects, clipped to the tile, merged (0.2 mm limit); polygons reproduced (~69% expected; without the cutter-plane bound and 0.03 yd 68%, no minimum cut 65%, fan pass before the cut 63%, none 55%, cutting the triangles 53%)', len(mw), len(ow))
+    count('32_23 WMO floors: per model: kept triangles merged, rule-1 cut under the own merged floors (between the cutter plane and 2 yd under its fit plane, centroid 0.03 yd down, split along supported sides only, pieces re-merged after each cutter, cuts under 0.01 yd2 skipped), merged again; per placement as for M2s: polygons fanned from vertex 0, placed in float32, cut by the other objects, clipped to the tile, merged (0.2 mm limit); corners within 7 mm of straight dropped in the WMO merges, stage-2 input triangles under 0.01 yd2 dropped; polygons reproduced (~72% expected; 1 mm straight 69%; without the cutter-plane bound and 0.03 yd 68%, no minimum cut 65%, fan pass before the cut 63%, none 55%, cutting the triangles 53%)', len(mw), len(ow))
     m4 = [(ow[i], gw[j]) for i, j in mw.items() if len(gw[j]['P']) >= 4]
     count('32_23 MSCN of WMO polygons (4+ corners): 3D-area centroid of the merged source triangles (the own sources of a first merged polygon wholly inside, else its fan triangles), xy < 0.006 yd (~85% expected; misses are 1 cm on polygons out of plane)',
           sum(np.linalg.norm(q['mscn'][:2].astype(np.float64) - p.mscn[i][:2]) < 0.006 for i, q in m4), len(m4))
