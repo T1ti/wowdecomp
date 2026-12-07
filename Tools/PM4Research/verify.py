@@ -83,6 +83,10 @@ for x, y, f in tiles():
         a3_ = 0.5 * np.linalg.norm(np.add.reduceat(np.cross(Vp - cen_[own_i], Vp[nxt_] - cen_[own_i]), st_, axis=0), axis=1)
         count('MSUR polygons: 3D area >= 0.01 yd2, smaller ones are dropped (all but 3 M2 triangles at 0.0098-0.00996)',
               int((a3_ >= 0.01).sum()), len(m))
+        # no polygon edge shorter than 0.1 yd (3D): 22 of 518092 polygons over the corpus, shortest 0.093
+        e3_ = np.linalg.norm(Vp[nxt_] - Vp, axis=1)
+        count('MSUR polygons: every 3D edge >= 0.1 yd, shorter edges are collapsed (22 of 518092 in the corpus have one)',
+              int((np.minimum.reduceat(e3_, st_) >= 0.1).sum()), len(m))
         dry = (m['cls'] & 0x04) == 0
         count('MSUR without bit 0x04: normal z >= cos 53 deg (0.601815), the terrain limit too',
               int(np.sum(m['nrm'][dry][:, 2] >= WALKABLE_NZ - 1e-6)), int(dry.sum()))
@@ -421,7 +425,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     gw = [q for o in objs if o['kind'] == 'wmo' for q in pg.wmo_floors(32, 23, o, others=objs)]
     ow = [int(i) for i in np.flatnonzero((p.msur['cls'] & 0x14) == 0x10)]
     mw, _ = pd.match_polygons([p.polygon(i) for i in ow], [q['P'] for q in gw])
-    count('32_23 WMO floors: per model: kept triangles merged, rule-1 cut under the own merged floors (fit plane, cuts under 0.01 yd2 skipped), merged again; per placement as for M2s: polygons fanned from vertex 0, placed in float32, cut by the other objects, clipped to the tile, merged (0.2 mm limit); polygons reproduced (~66% expected; no minimum cut 65%, fan pass before the cut 63%, none 55%, cutting the triangles 53%)', len(mw), len(ow))
+    count('32_23 WMO floors: per model: kept triangles merged, rule-1 cut under the own merged floors (fit plane, cuts under 0.01 yd2 skipped), merged again; per placement as for M2s: polygons fanned from vertex 0, placed in float32, cut by the other objects, clipped to the tile, merged (0.2 mm limit); polygons reproduced (~68% expected with the 0.1 yd edge collapse and supported sides; no minimum cut 65%, fan pass before the cut 63%, none 55%, cutting the triangles 53%)', len(mw), len(ow))
     m4 = [(ow[i], gw[j]) for i, j in mw.items() if len(gw[j]['P']) >= 4]
     count('32_23 MSCN of WMO polygons (4+ corners): 3D-area centroid of the merged source triangles (the own sources of a first merged polygon wholly inside, else its fan triangles), xy < 0.006 yd (~85% expected; misses are 1 cm on polygons out of plane)',
           sum(np.linalg.norm(q['mscn'][:2].astype(np.float64) - p.mscn[i][:2]) < 0.006 for i, q in m4), len(m4))
