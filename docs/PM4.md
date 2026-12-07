@@ -177,7 +177,10 @@ cut piece onto its front. The head also holds the cross-object cuts of row 67 (W
 WestfallChurch 1103919) and rows 63/24 (WestfallShed 1113211 and WestfallChurch 1113034, each under the other). 29_18
 and 29_19 put the WMOs first, in the same shape (29_18: a descending head W45 … W0 at 83–205, a few M2 polygons, then
 W0 … ascending), with the M2 deque after them; the prefixes before hold more cross-object cuts. The complete order
-(prefix, and which list each object type goes to) is open.
+(prefix, and which list each object type goes to) is open. Tested with the two-stage generator ([How the generator was
+built](#how-the-generator-was-built)): on 29_18 all 9 matched head polygons (MSUR 83–205) and the 1 matched prefix
+polygon have a vertex made by the stage-2 cut under another WMO, but so do 213 matched body polygons (190 of them under a
+WMO as well), so the WMO head is not "cut by other objects" (`pm4gen` marks such polygons `cut2`).
 
 ### MSLK (20 bytes): polygon adjacency
 

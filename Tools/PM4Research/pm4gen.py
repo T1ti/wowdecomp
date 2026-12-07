@@ -1513,6 +1513,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 vw.append(q)
                 return len(vw) - 1
             fanw = [Wv[list(lp)] for lp in loops]
+            cut2 = [False] * len(loops)
             cut_by = others if (others is not None and WMO_OTHERS_CUT) else WMO_OTHERS_OBJS
             if cut_by:
                 # the fan triangles cut by the other objects' merged floors, lowest first, as M2 floors are
@@ -1521,9 +1522,12 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 if Co:
                     pcs = subtract_cut(fanw, np.arange(len(fanw)), Co, np.full(len(Co), M2_CLEARANCE),
                                        np.full(len(Co), M2_CUT_DZ), np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER)
+                    cnt_j = collections.Counter(j for j, _ in pcs)
+                    cut2 = [cnt_j[j] > 1 or len(P) != len(fanw[j]) or not np.allclose(np.asarray(P), fanw[j]) for j, P in pcs]
                     loops, lg, fring = [loops[j] for j, _ in pcs], np.array([lg[j] for j, _ in pcs]), [fring[j] for j, _ in pcs]
                     fanw = [np.asarray(P) for _, P in pcs]
-            for lp, gg, fr, Fw in zip(loops, lg, fring, fanw):
+            c2 = []
+            for lp, gg, fr, Fw, cc in zip(loops, lg, fring, fanw, cut2):
                 Sx = tile_clip_ordered(to_stored(Fw), x, y)
                 if len(Sx) < 3:
                     continue
@@ -1536,10 +1540,11 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 if len(ids) > 1 and ids[0] == ids[-1]:
                     ids = ids[:-1]
                 if len(set(ids)) >= 3:
-                    l2.append(tuple(ids)); g2.append(gg); f2.append(fr); s2.append([Pw])
+                    l2.append(tuple(ids)); g2.append(gg); f2.append(fr); s2.append([Pw]); c2.append(cc)
             if not l2:
                 return []
             verts, loops, lg, fring, lsrc, placed = np.array(vw), l2, np.array(g2), f2, s2, True
+            cut2 = c2
         nfan = collections.Counter(fring)
     lgm = lg if (WMO_FINAL_GROUPS or not WMO_FAN_AFTER) else np.zeros(len(lg), int)
     for r, info in zip(directed_merge(verts, loops, lgm, np.ones(len(loops), bool), WMO_FINAL_STRAIGHT if WMO_FAN_AFTER else 'drop', track=tr), tr):
@@ -1568,6 +1573,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         gi = int(lg[info['members'][0]])
         fl = gs[gi]['flags'] if gi < len(gs) else 0
         out.append(dict(P=S, obj=o, mscn=polygon_point(S, False, src, clipped), group=gi, key=o['key'],
+                        cut2=bool(placed and any(cut2[m] for m in info['members'])),
                         cls=0x10 | (0x02 if fl & 0x8 else 0) | (0x01 if fl & 0x8000 else 0)))
     return out
 
