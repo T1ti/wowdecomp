@@ -110,6 +110,18 @@ def rotation(placement):
     return R(2, ry + 180.0) @ R(1, rx) @ R(0, rz)
 
 
+def unplace(W, placement):
+    """World to model-local (float64), the inverse of place()."""
+    W = np.asarray(W, np.float64) - placement_world(np.array(placement['pos']))
+    if placement['rot'][0] or placement['rot'][2]:
+        L = W @ rotation(placement)
+    else:
+        a = math.radians(placement['rot'][1] + 180.0)
+        ca, sa = math.cos(a), math.sin(a)
+        L = np.c_[ca * W[:, 0] + sa * W[:, 1], -sa * W[:, 0] + ca * W[:, 1], W[:, 2]]
+    return L / (placement.get('scale', 1024) / 1024.0)
+
+
 def place(V, placement):
     """Model-local vertices to world, as MODF/MDDF place them (rotation() above, scale / 1024)."""
     W = V * (placement.get('scale', 1024) / 1024.0)
