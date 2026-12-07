@@ -607,11 +607,14 @@ WMO_CLEARANCE = None  # experiment: yd, the clearance of a WMO's own (stage-1) c
 WMO_MIN_REST_WIDTH = 0.0  # experiment: yd, in a WMO's own (stage-1) cut a part split off the piece (kept side) thinner than this goes with the removed part
 FOLD_TOL = None  # experiment: yd, the WMO merges (those with a straight tolerance) refuse a join that makes a corner straight in xy but more than this off the neighbours' segment in height
 WMO_SPLIT_CLEARANCE = True  # experiment: False makes the 2 yd plane of a WMO's own (stage-1) cut a test on the inside part's centroid only, not a split
-WMO_CLEARANCE_STRIP = 0.0  # experiment: yd, a WMO's own (stage-1) cut does not split at the 2 yd plane when the part inside the cutter's outline beyond it is thinner than this
+WMO_CLEARANCE_STRIP = 0.1  # yd: a WMO's own (stage-1) cut does not split at the 2 yd plane when the part inside the cutter's outline beyond it is thinner than this (2 x area / longest edge) and the removed part is at least STRIP_MIN_R (0: 32_23 984, 29_19 407, 29_18 2658)
 OTHERS_CLEARANCE_STRIP = 0.0  # experiment: the same in the WMOs' stage-2 cut by other objects
 STRIP_PLANES = 'clearance'  # experiment: the planes WMO_CLEARANCE_STRIP tests: 'clearance', 'heights' (and the cutter's own plane), 'all' (and its edges)
 STRIP_ANY = False  # experiment: WMO_CLEARANCE_STRIP also where the part within the clearance alone would not be cut (46_52 6603)
 STRIP_WIDTH = 'thickness'  # experiment: how WMO_CLEARANCE_STRIP measures the strip: 'thickness' (2 x area / longest edge) or 'calipers' (smallest width)
+_STRIP_LOG = None  # debug hook: a list collecting the WMO_CLEARANCE_STRIP cases
+STRIP_MAX_RATIO = np.inf  # experiment: WMO_CLEARANCE_STRIP only for a strip at most this times the removed part's area
+STRIP_MIN_R = 0.3  # yd2: WMO_CLEARANCE_STRIP only next to a removed part of at least this area (0: 46_52 6602, the forge's 8 tip strips kept by the file; 0.06 6609; 0.1-0.6 flat)
 WMO_CUT_DZ = 0.03  # yd: a WMO's own (stage-1) cut removes a part whose centroid lies more than this under the cutter
                   # (the other agent's 0.03 yd gap guard; 0.1 as on M2s: 32_23 922, 46_52 6420; 0.01: 799, 6126)
 WMO_CUT_PLANE = 'fit'  # experiment: 'newell0' puts a WMO's own cutters at their Newell plane through vertex 0
@@ -1046,8 +1049,11 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                                     S, _ = (_split(S, n_, d_) if q_ == c_ else _split(S, -n_, -d_))
                                     if S is None:
                                         break
-                                if S is not None and (_thickness(np.asarray(S)) if STRIP_WIDTH == 'thickness' else _min_width(np.asarray(S))) < strip:
+                                if S is not None and (_thickness(np.asarray(S)) if STRIP_WIDTH == 'thickness' else _min_width(np.asarray(S))) < strip and \
+                                area3d(np.asarray(S)) <= STRIP_MAX_RATIO * area3d(Ra) and area3d(Ra) >= STRIP_MIN_R:
                                     drop_.add(c_)
+                                    if _STRIP_LOG is not None:
+                                        _STRIP_LOG.append(dict(P=np.asarray(P), S=np.asarray(S), R=Ra, C=cutters[w], w=int(w), j=int(j)))
                             if drop_:
                                 hw = [pl_ for q_, pl_ in enumerate(hs[w]) if q_ not in drop_]
                                 R2 = P
