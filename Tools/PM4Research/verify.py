@@ -318,10 +318,11 @@ for x, y, f in tiles():
 # outer rows (|local y| 25.6-27.6, every side a 1.6-2.3 yd drop) have no floor, the inner rows (|local y| 14.4-16.6, one
 # side 1.35 yd above the walkway down a sloped face) are kept. docs/PM4.md, "Removed floor".
 if os.environ.get('WOW_CLIENT_ROOT'):
-    import wmo_floors as wf
+    import walk_groups as wg
+    import pm4gen as pg
     for tile, uid in [('48_18', 2727133), ('48_37', 1138381), ('50_29', 2420864)]:
-        m = wf.placement(tile, uid)
-        ids, V = wf.collision_triangles(m)
+        m = wg.placement(tile, uid)
+        ids, V = wg.collision_triangles(m)
         N = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0])
         nz = N[:, 2] / np.maximum(np.linalg.norm(N, axis=1), 1e-12)
         a = np.radians(m['rot'][1] + 180.0)
@@ -329,12 +330,11 @@ if os.environ.get('WOW_CLIENT_ROOT'):
         lx, ly, lz = np.cos(a) * W[:, 0] + np.sin(a) * W[:, 1], -np.sin(a) * W[:, 0] + np.cos(a) * W[:, 1], W[:, 2]
         tops = (nz > 0.999) & (lz > 24.8) & (lz < 24.9) & (lx < -20)
         allv = V.reshape(-1, 3)
-        kept = wf.covered(V.mean(1), wf.tile_polygons(tile, allv.mean(0), np.ptp(allv[:, :2], 0).max() + 20))
+        kept = wg.covered(V.mean(1), wg.tile_polygons(tile, allv.mean(0), np.ptp(allv[:, :2], 0).max() + 20))
         outer, inner = tops & (np.abs(ly) > 25), tops & (np.abs(ly) > 14) & (np.abs(ly) < 17)
         count('barracks battlement tops, outer rows: no floor (WMO triangles)', int(np.sum(outer & ~kept)), int(outer.sum()))
         count('barracks battlement tops, inner rows: kept (WMO triangles)', int(np.sum(inner & kept)), int(inner.sum()))
         if tile != '48_18':   # step-connected groups (walk_groups.py): outer tops unreachable, inner tops reachable
-            import walk_groups as wg
             R = wg.analyse(tile, uid, np.random.default_rng(0))
             reach = np.zeros(len(V), bool)
             for i, js in enumerate(R['PC']):
@@ -344,7 +344,6 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     # lone-polygon rule on the original tile 32_23 (all placements original): a step group (1.6 yd step, 0.5 yd gap)
     # that the merge makes into one polygon is dropped; groups of several polygons are kept. Groups mostly removed by
     # the 2-yd / solid rules are left out (docs/PM4.md, "Removed floor", rule 3).
-    import walk_groups as wg
     lone_drop = lone = multi_keep = multi = 0
     for m in objects(32, 23)['modf']:
         R = wg.analyse('32_23', m['uid'], np.random.default_rng(0))
@@ -355,12 +354,12 @@ if os.environ.get('WOW_CLIENT_ROOT'):
         nz = N[:, 2] / np.maximum(np.linalg.norm(N, axis=1), 1e-12)
         P, pid, edge = wg.piece_points(V, R['PC'], np.random.default_rng(2), density=3.0)
         P, pid = P[~edge], pid[~edge]
-        Tu, Iu = wf.raycast(P + [0, 0, 0.02], [0, 0, 1.0], V)
-        ex = (Iu >= 0) & (nz[np.maximum(Iu, 0)] >= wf.WALKABLE) & (Tu < 2.0)
+        Tu, Iu = pg.raycast(P + [0, 0, 0.02], [0, 0, 1.0], V)
+        ex = (Iu >= 0) & (nz[np.maximum(Iu, 0)] >= pg.WALKABLE) & (Tu < 2.0)
         back = np.zeros(len(P), int)
         for ang in np.arange(8) * np.pi / 4:
             d = np.array([np.cos(ang), np.sin(ang), 0.0])
-            T_, I_ = wf.raycast(P + [0, 0, 0.5], d, V)
+            T_, I_ = pg.raycast(P + [0, 0, 0.5], d, V)
             back += (I_ >= 0) & ((N[np.maximum(I_, 0)] @ d) > 0)
         ex |= back >= 6
         for g in set(R['comp'].tolist()):
@@ -487,7 +486,6 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     # straight corners: the 11 windmills keep t210 alone exactly when the merged corner bends inward by more than
     # pm4gen.STRICT_EPS in float32 stored xy
     import models as md
-    import wmo_floor_merge as wfm
     mills_ = [o for o in objs if 'WESTFALLWINDMILL' in o['m']['file'].upper()]
     Vm, Im = md.m2_collision(mills_[0]['m']['file'])
     Im = Im.astype(int)

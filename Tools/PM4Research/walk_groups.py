@@ -16,7 +16,7 @@ Definitions:
   reach   pieces reachable from the ground by climbing at most STEP and dropping at most DROP per link.
 
 For each piece the output gives: area, the kept fraction (sample points inside a PM4 polygon of the tile), the
-number of polygons the simulated merge (wmo_floors.merge) makes of it, its group (id, area, number of pieces,
+number of polygons pm4gen's directed merge makes of it, its group (id, area, number of pieces,
 touches ground), and whether it is reachable from the ground. The removal rule (docs/PM4.md, "Removed floor",
 rule 3): a group whose pieces make a single polygon is dropped, so the summary splits pieces by their group's
 polygon count and lists the pieces the rule gets wrong. Floor the 2-yd and solid rules remove is not tested here,
@@ -30,7 +30,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import collections
 import numpy as np
 from pm4lib import *
-from wmo_floors import placement, collision_triangles, tile_polygons, covered, key, merge, WALKABLE
+import models
+from pm4gen import WALKABLE, directed_merge
 
 OBJECTS = [('48_37', 1138381),   # Human_Barracks
            ('50_29', 2420864),   # Duskwood barracks
@@ -43,6 +44,61 @@ OBJECTS = [('48_37', 1138381),   # Human_Barracks
            ('36_24', 1093428),   # troll tent
            ('29_41', 1147909),   # ND_Nerubian_Temple03
            ('0_0', 3050888)]     # WG_Gate01
+
+
+def key(v, r=3):
+    return tuple(np.round(v, r))
+
+
+def placement(tile, uid):
+    x, y = map(int, tile.split('_'))
+    return [r for r in objects(x, y)['modf'] if r['uid'] == uid][0]
+
+
+def collision_triangles(m):
+    """Placed collidable triangles of a WMO: (group, triangle index) list and an (n, 3, 3) array, in WMO order."""
+    ids, tris = [], []
+    for k, g in enumerate(models.wmo_groups(m['file'])):
+        if g['V'] is None:
+            continue
+        W = models.place(g['V'], m)
+        f = g['F'][:, 0].astype(int)
+        coll = ((f & 0x08) > 0) | (((f & 0x20) > 0) & ((f & 0x04) == 0))
+        for t in np.where(coll)[0]:
+            ids.append((k, int(t)))
+            tris.append(W[g['I'][t].astype(int)])
+    return ids, np.array(tris)
+
+
+def tile_polygons(tile, centre, radius):
+    """Every PM4 polygon of the tile near the object, whatever its key (floors under liquid, other objects)."""
+    x, y = map(int, tile.split('_'))
+    p = Pm4(pm4_path(x, y))
+    out = []
+    for i in range(len(p.msur)):
+        W = world(p.polygon(i))
+        if np.linalg.norm(W.mean(0)[:2] - centre[:2]) <= radius:
+            n = p.msur['nrm'][i].astype(float)
+            out.append(dict(i=i, P=W, n=np.array([-n[0], -n[1], n[2]]), d=float(p.msur['d'][i]) + n[0] * ORIGIN + n[1] * ORIGIN))
+    return out
+
+
+def covered(pts, polys):
+    """Points lying on some polygon (inside in xy, within 0.3 yd of its plane)."""
+    cov = np.zeros(len(pts), bool)
+    for q in polys:
+        Q = q['P']
+        idx = np.where(np.all((pts[:, :2] >= Q.min(0)[:2] - 0.01) & (pts[:, :2] <= Q.max(0)[:2] + 0.01), 1))[0]
+        if not len(idx):
+            continue
+        X = pts[idx]
+        ins = np.ones(len(idx), bool)
+        for k in range(len(Q)):
+            a, b = Q[k], Q[(k + 1) % len(Q)]
+            ins &= (b[0] - a[0]) * (X[:, 1] - a[1]) - (b[1] - a[1]) * (X[:, 0] - a[0]) >= -1e-4
+        z = -(q['n'][0] * X[:, 0] + q['n'][1] * X[:, 1] + q['d']) / q['n'][2]
+        cov[idx[ins & (np.abs(z - X[:, 2]) < 0.3)]] = True
+    return cov
 
 
 def pieces(V, nz):
@@ -310,7 +366,15 @@ def analyse(tile, uid, rng, gap=0.5, step=1.6, drop=1.6, lift=0.6):
     kf = np.array([kept[pid == i].mean() for i in range(n)])
     cen = np.array([P[pid == i].mean(0) for i in range(n)])
     owner = {j: i for i, js in enumerate(PC) for j in js}
-    npoly = np.bincount([owner[c[0]] for c in merge(V, nz)], minlength=n)   # simulated merge polygons per piece
+    # polygons per piece: pm4gen's directed merge of the walkable triangles per WMO group, each loop counted for the
+    # piece of a triangle on one of its edges
+    ids, _ = collision_triangles(m)
+    verts, inv = np.unique(V.reshape(-1, 3), axis=0, return_inverse=True)
+    tris = inv.reshape(-1, 3)
+    edge_tri = {(tris[j][k], tris[j][(k + 1) % 3]): j for j in owner for k in range(3)}
+    rings = directed_merge(verts, tris, [g for g, t in ids], nz >= WALKABLE)
+    hit = [next((edge_tri[e] for e in zip(r, np.roll(r, -1)) if e in edge_tri), None) for r in rings]
+    npoly = np.bincount([owner[j] for j in hit if j is not None], minlength=n)
     gp = collections.Counter()
     for i in range(n):
         gp[comp[i]] += npoly[i]

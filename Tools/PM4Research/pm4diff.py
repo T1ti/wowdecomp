@@ -301,17 +301,16 @@ def generate_floors(x, y, objs, verbose=True, skip=frozenset()):
 def match_polygons(observed, generated):
     """{observed index: generated index}: same corner count, same winding, corners within 0.006 yd after a cyclic
     shift; and the set of those that start at the same vertex 0."""
-    import wmo_floor_merge as M
     if not observed or not generated:
         return {}, set()
-    first = M.NearPoints(np.array([q[0] for q in observed]))
+    first = G.NearPoints(np.array([q[0] for q in observed]))
     out, same0 = {}, set()
     for j, P in enumerate(generated):
         for k, v in enumerate(P):
             for i in first.nearby(v):
                 if i in out or len(P) != len(observed[i]):
                     continue
-                if np.all(np.linalg.norm(np.roll(P, -k, axis=0) - observed[i], axis=1) <= M.CORNER_TOL):
+                if np.all(np.linalg.norm(np.roll(P, -k, axis=0) - observed[i], axis=1) <= G.CORNER_TOL):
                     out[i] = j
                     if k == 0:
                         same0.add(i)

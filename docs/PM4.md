@@ -462,27 +462,25 @@ normal-angle limits, ear clipping and Hertel–Mehlhorn do worse.
 
 A match requires the same corner count, winding and every XYZ corner within 0.006 yd, one-to-one.
 
-**The other agent's line (`wmo_floor_merge.py --overlap`, `wmo_placement_fan.py`; 46_52 and 60_1).** The same
-stages built independently: each merged lower floor is cut by every other merged floor of the WMO in list order (the
-cutter's footprint sides, then its plane and the plane 2 yd under it), pieces of the same lower floor merged again after
-each cutter that changes them, then the placement fan, the other objects' cut, the ordered tile clip and the strict
-merge. Two of its rules are now in `pm4gen`: the 0.1 yd edge collapse and "supported sides" (`--overlap
-supported-sides`: a footprint side splits the lower floor only if it bounds an edge of the removed part). The vertex-0
-anchoring of its pieces, its "edge-walk" order (a split's crossing on the closing edge goes last), a 0.01 yd plane snap and
-"protect-cuts" (cut pieces merge only with pieces of their own lower floor) complete it.
+**One generator (2026-12-07).** A second WMO pipeline was built independently (deleted after 66b12542:
+`wmo_floor_merge.py --overlap`, `wmo_placement_fan.py`, `scratch_*.py`) and folded into `pm4gen`. That covers the
+0.1 yd edge collapse, supported sides, the removed part bounded by the cutter's own plane (46_52 6270 → 6497), the
+0.03 yd gap guard as the stage-1 lower bound, and the re-merge after each cutter.
 
 | WMO floors | 32_23 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|
-| `wmo_placement_fan.py --other-objects --plane-epsilon .01` | 903 | 342 | **6515** | **1009** |
+| the other pipeline (`--other-objects --plane-epsilon .01`) | 903 | 342 | **6515** | **1009** |
 | `pm4gen` | **932** | **351** | 6499 | 1008 |
 
-Ported from it (2026-12-07): the removed part bounded by the cutter's own plane (46_52 6270 → 6497), its 0.03 yd gap
-guard as the stage-1 lower bound, and the re-merge after each cutter. Not the difference: protect-cuts
-(`pm4gen.WMO_PROTECT_CUTS`), the snap (`CUT_EPS`), the step-group rule, vertex-0 anchoring (`WMO_ANCHOR_V0`, no change;
-`pm4gen`'s pieces already start there), cutter planes through vertex 0 (`WMO_CUT_PLANE`, lost). The 16 polygons it still
-leads by on 46_52 are open (its edge-walk order is what `pm4gen._split` already does). Its blocker
-gate (a minimum gap under 1.9 yd over the overlap) stayed a diagnostic. Traces: `scratch_fragment_recombination.py
---trace`, `scratch_blocker_selection.py --detailed`.
+Its remaining parts made no difference in `pm4gen`:
+- protect-cuts (`WMO_PROTECT_CUTS`);
+- the 0.01 yd plane snap (`CUT_EPS`);
+- vertex-0 anchoring (`WMO_ANCHOR_V0`);
+- cutter planes through vertex 0 (`WMO_CUT_PLANE`, which lost);
+- its edge-walk order, which `pm4gen._split` already does;
+- its blocker gate (a minimum gap under 1.9 yd), which was a diagnostic only.
+
+Its 16-polygon lead on 46_52 is open.
 
 ### Cuts inside floors
 
@@ -637,7 +635,7 @@ an edge on no mesh edge, and without the 2005 models it cannot be proven.
    ([Cuts inside floors](#cuts-inside-floors)); then the cut corners it explains (66 height-off, 40 extensions, 91 on
    cutter edges on 32_23). On 29_19, the cuts between the buildings that stand together.
 2. The partition of cut pieces (167 on 32_23) and the uncut partition (119): merge order, the 64 other-diagonal edges,
-   and the 16 polygons the other agent's pipeline still leads by on 46_52.
+   and the 16 polygons the deleted second pipeline led by on 46_52 ([Merging](#merging)).
 3. The M2 cases in [M2 floors](#m2-floors) (21 polygons on 32_23, 19 on 29_18).
 4. MSUR order (the prefix and the WMO head), then the writer.
 5. The rest of the open questions below.

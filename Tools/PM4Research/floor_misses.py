@@ -26,7 +26,6 @@ import numpy as np
 import pm4diff as D
 import models
 import pm4gen as G
-import wmo_floor_merge as M
 from pm4lib import Pm4, pm4_path
 
 TOL = 0.006
@@ -78,10 +77,10 @@ def main():
 
     W = np.concatenate([G.to_stored(o['tris'].reshape(-1, 3)).reshape(-1, 3, 3) for o in objs if o['kind'] == 'wmo'])
     V = W.reshape(-1, 3)
-    vnear = M.NearPoints(V)
+    vnear = G.NearPoints(V)
     mesh = np.concatenate([np.stack([W[:, i], W[:, (i + 1) % 3]], 1) for i in range(3)])
     GC = np.concatenate(gen)
-    gnear = M.NearPoints(GC)
+    gnear = G.NearPoints(GC)
     gseg = segments(gen)
 
     def model_corner(v):

@@ -559,6 +559,7 @@ WMO_FAN_ORDER = 'rings'  # order of the fan triangles in the second merge: first
 WMO_FAN_SKIP_TRIANGLES = False  # first-pass polygons that are lone triangles stay out of the second merge
 WMO_FAN_AFTER = True  # WMO floors: after the last merge, fan each polygon from its vertex 0 and merge again (32_23 860, 'pieces' 852; with WMO_FAN_REMERGE too 820)
 WMO_FAN_CUT_TRIS = False  # experiment: fan the merged polygons from vertex 0 and cut the fan triangles (the n-gon hypothesis)
+WMO_SEAM_ADJACENCY = False  # experiment (NvTriStrip-style index adjacency): the stage-1 merge joins only across edges that share MOVT indices, not across render seams; 'precut' that merge, 'all' the own cutters' merge too
 WMO_TRIANGULATION = 'fan'  # how stage 2 receives each stage-1 polygon: 'fan' from vertex 0; 'strip' the NvTriStrip-style zigzag v0 v1 vn-1 v2 vn-2 ... (Stripifyae comparison)
 MERGE_KEEP_V0 = False  # experiment: the directed merge ('drop') refuses a join that would make the receiver's vertex 0 straight
 WMO_CLIP_FIRST = True  # WMO fan triangles placed and clipped to the tile before the last merge, as M2 pieces (the per-placement stage)
@@ -573,7 +574,7 @@ WMO_OWN_CUTTER_FILTER = None  # test hook: f(placement, model-space cutter polyg
 WMO_SUBTRACT_FACES = True  # the stage-1 (own) WMO cut splits a piece only along the planes the removed part has a face on
                           # (the other agent's 'supported sides'; off: 32_23 899, 46_52 6178; on 922, 6255); None = SUBTRACT_FACES
 WMO_OTHERS_SUBTRACT_FACES = True  # the same in the WMO stage-2 cut by other objects (29_18 2390 off, 2411 on)
-WMO_PRECUT_ORDER = 'movi'  # receiver order of the stage-1 merge before the cut: 'movi', 'reverse', 'zmin', 'zmean', 'zmax'
+WMO_PRECUT_ORDER = 'movi'  # receiver order of the stage-1 merge before the cut: 'movi', 'reverse', 'zmin', 'zmean', 'zmax'; NvTriStrip seed rules 'nvseed', 'open_first', 'open_last'
 WMO_PROTECT_CUTS = False  # experiment (the other agent's 'protect-cuts'): cut pieces merge again only with pieces of their own source
 WMO_CUT_DZ = 0.03  # yd: a WMO's own (stage-1) cut removes a part whose centroid lies more than this under the cutter
                   # (the other agent's 0.03 yd gap guard; 0.1 as on M2s: 32_23 922, 46_52 6420; 0.01: 799, 6126)
@@ -626,13 +627,31 @@ def _pieces(tris_idx, walk, area):
 
 
 def tile_clip(P, x, y):
-    import wmo_floor_merge as M
-    return M.tile_clip(np.asarray(P, np.float64), x, y)
+    """Sutherland-Hodgman against the tile's four borders (stored frame; the file's x is coordinate 1), each pass
+    starting from the last vertex, so the output starts at a crossing when vertex 0 is inside (see tile_clip_ordered)."""
+    poly = list(np.asarray(P, np.float64))
+    for axis, tile in ((0, y), (1, x)):
+        for end, sign in ((tile, 1), (tile + 1, -1)):
+            if not poly:
+                return np.empty((0, 3))
+            limit = float(np.float32(end * 1600 / 3))
+            result = []
+            a = poly[-1]
+            da = sign * (a[axis] - limit)
+            for b in poly:
+                db = sign * (b[axis] - limit)
+                if da * db < 0:
+                    result.append(a + (da / (da - db)) * (b - a))
+                if db >= 0:
+                    result.append(b)
+                a, da = b, db
+            poly = result
+    return np.asarray(poly)
 
 
 def tile_clip_ordered(P, x, y):
     """Sutherland-Hodgman against the tile's four borders (stored frame, limits as float32), walking each edge from its
-    start vertex, so a polygon whose vertex 0 is inside keeps it first (wmo_floor_merge.tile_clip starts at the crossing
+    start vertex, so a polygon whose vertex 0 is inside keeps it first (tile_clip starts at the crossing
     instead). The crossing on a shared edge is computed from its endpoints in a fixed order, so neighbouring pieces get
     the same point. The M2 floors are clipped this way before the merge (29_19's IronStump04 uid 1099041: the merge
     then starts from vertex 0 as in the file)."""
@@ -1127,7 +1146,6 @@ def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_ARE
          vertices closer than WELD welded, then the directed merge with the strict convexity test (a merged corner may
          bend inward by at most STRICT_EPS) as one group.
     Lone polygons are kept; polygons under MIN_AREA_3D go."""
-    import wmo_floor_merge as M
     c = models.m2_collision(o['m']['file'])
     if c is None or not len(c[1]):
         return []
@@ -1313,8 +1331,6 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None):
     sample points are removed; rule 3 drops step groups (walk_groups) that the merge makes into one polygon; directed
     merge per WMO group; tile clipping; polygons under MIN_AREA_3D dropped.
     Class: 0x10 | 0x02 for an exterior group (MOGP 0x8) | 0x01 for MOGP 0x8000 (working)."""
-    import wmo_floor_merge as M
-    import wmo_floors as WF
     import walk_groups as WG
     rng = rng or np.random.default_rng(0)
     rules = WMO_RULES if rules is None else rules
@@ -1342,19 +1358,27 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None):
         owner = np.array(owner)
         rem = np.zeros(len(pts), bool)
         if 1 in rules:
-            Tu, Iu = WF.raycast(pts + [0, 0, 0.02], [0, 0, 1.0], Wt)
+            Tu, Iu = raycast(pts + [0, 0, 0.02], [0, 0, 1.0], Wt)
             rem |= (Iu >= 0) & (nz[np.maximum(Iu, 0)] >= WALKABLE) & (Tu < 2.0)
         if 2 in rules:
             back = np.zeros(len(pts), int)
             for ang in np.arange(8) * np.pi / 4:
                 d = np.array([np.cos(ang), np.sin(ang), 0.0])
-                T_, I_ = WF.raycast(pts + [0, 0, 0.5], d, Wt)
+                T_, I_ = raycast(pts + [0, 0, 0.5], d, Wt)
                 back += (I_ >= 0) & ((n[np.maximum(I_, 0)] @ d) > 0)
             rem |= back >= 6
         frac = np.bincount(owner, rem, minlength=len(Wt)) / np.maximum(np.bincount(owner, minlength=len(Wt)), 1)
         keep &= frac < 0.5
     vertices, inv = np.unique(L.reshape(-1, 3), axis=0, return_inverse=True)
     tris = inv.reshape(-1, 3)
+    global _SEAM_EDGES
+    _SEAM_EDGES = None
+    if WMO_SEAM_ADJACENCY:
+        _SEAM_EDGES = {}
+        for j in range(len(tris)):
+            mv = gs[g[j]]['I'][t[j]]
+            for k in range(3):
+                _SEAM_EDGES[(tris[j][k], tris[j][(k + 1) % 3])] = (int(g[j]), int(mv[k]), int(mv[(k + 1) % 3]))
     if 3 in rules and keep.any():
         PC = WG.pieces(Wt, np.where(keep, nz, -1.0))
         P, pid, edge = WG.piece_points(Wt, PC, rng)
@@ -1363,7 +1387,7 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None):
         Lk.update(WG.ground_links(P, pid, edge, gz, len(PC)))
         comp = WG.components(len(PC) + 1, Lk)
         owner = {j: i for i, js in enumerate(PC) for j in js}
-        rings = M.directed_merge(vertices, tris, g, keep)
+        rings = directed_merge(vertices, tris, g, keep)
         npoly = collections.Counter()
         # polygons per step group: each ring counted for the group of a kept triangle on one of its edges
         edge_tri = {}
@@ -1425,6 +1449,26 @@ def _nz(T):
 def _precut_order(L, keep):
     """Receiver order of the stage-1 (pre-cut) WMO merge (WMO_PRECUT_ORDER): a permutation of the triangles."""
     idx = np.arange(len(L))
+    if WMO_PRECUT_ORDER in ('coll_first', 'coll_cyclic') and _PRECUT_MAT is not None:
+        # the 3.3.5 exporter puts the collision-only faces (MOPY material 0xFF) in one block at the end of MOVI
+        c = _PRECUT_MAT == 255
+        if WMO_PRECUT_ORDER == 'coll_first':
+            return np.concatenate([idx[c], idx[~c]])
+        return np.concatenate([idx[c][::-1], idx[~c]])
+    if WMO_PRECUT_ORDER in ('nvseed', 'open_first', 'open_last'):
+        # NvTriStrip's seed preference (Stripifyae FindStartPoint): faces with 2+ open edges among the kept faces
+        P = np.round(L, 5)
+        ec = collections.Counter()
+        keys = [[tuple(sorted((tuple(P[j][k]), tuple(P[j][(k + 1) % 3])))) for k in range(3)] for j in range(len(L))]
+        for j in np.flatnonzero(keep):
+            ec.update(keys[j])
+        opn = np.array([sum(ec[e] == 1 for e in keys[j]) if keep[j] else 0 for j in range(len(L))])
+        if WMO_PRECUT_ORDER == 'nvseed':
+            first = np.flatnonzero(keep & (opn >= 2))
+            if not len(first):
+                return idx
+            return np.concatenate([[first[0]], np.delete(idx, first[0])])
+        return np.lexsort((idx, -opn if WMO_PRECUT_ORDER == 'open_first' else opn))
     if WMO_PRECUT_ORDER == 'reverse':
         return idx[::-1].copy()
     if WMO_PRECUT_ORDER == 'zmin':
@@ -1448,7 +1492,10 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
     if WMO_CUTTERS_KEPT:
         cw = cw & keep
     tro = []
+    global _SEAM_ON
+    _SEAM_ON = WMO_SEAM_ADJACENCY == 'all' and _SEAM_EDGES is not None
     orings = directed_merge(vertices, tris, g, cw, WMO_CUTTER_STRAIGHT, track=tro)
+    _SEAM_ON = False
     if WMO_FAN_CUTTERS:
         ft = [[r[0], r[k], r[k + 1]] for r in orings for k in range(1, len(r) - 1)]
         fg = [g[info['members'][0]] for r, info in zip(orings, tro) for k in range(1, len(r) - 1)]
@@ -1468,8 +1515,13 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
     if WMO_CUT_POLYGONS:
         # merge the kept triangles first, cut the merged polygons, merge the pieces again
         tr0 = []
+        global _PRECUT_MAT
+        _g, _t, _, _, _gs = wmo_collision(o['m']['file'])
+        _PRECUT_MAT = np.array([int(_gs[a]['F'][b, 1]) for a, b in zip(_g, _t)])
         perm = _precut_order(L, keep)
+        _SEAM_ON = bool(WMO_SEAM_ADJACENCY) and _SEAM_EDGES is not None
         rings = directed_merge(vertices, tris[perm], g[perm], keep[perm], WMO_MODEL_STRAIGHT, track=tr0)
+        _SEAM_ON = False
         for info in tr0:
             info['members'] = [int(perm[m]) for m in info['members']]
         polys = [vertices[r].astype(np.float64) for r in rings]
@@ -1691,17 +1743,115 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
 STRICT_EPS = 2e-4   # yd: straight="strict" refuses a merged corner that bends inward by more than this (float32 stored xy)
 
 
+PLANE_TOL = 1 / 6       # yd: a donor's vertices within this of the receiver's plane
+STRAIGHT_TOL = .001     # yd (xy): a corner this close to the segment between its neighbours is straight
+CORNER_TOL = .006       # yd: measurement tolerance when matching corners to the file (not used by the merge)
+
+
+def edges(loop):
+    return zip(loop, loop[1:] + loop[:1])
+
+
+def turns(points):
+    delta = np.roll(points, -1, axis=0) - points
+    return np.cross(np.roll(delta, 1, axis=0), delta)[:, 2]
+
+
+def plane_normal(points):
+    """Newell normal, translation-invariant form."""
+    n = np.cross(points[1:-1] - points[0], points[2:] - points[0]).sum(0)
+    return n / np.linalg.norm(n)
+
+
+def boundary_turns(points):
+    """turns(), with 0 for a corner within STRAIGHT_TOL of the segment between its neighbours."""
+    xy = points[:, :2]
+    prev = np.roll(xy, 1, axis=0)
+    span = np.roll(xy, -1, axis=0) - prev
+    along = np.sum((xy - prev) * span, axis=1) / np.maximum(np.sum(span * span, axis=1), 1e-24)
+    projected = prev + np.clip(along, 0, 1)[:, None] * span
+    return np.where(np.linalg.norm(xy - projected, axis=1) <= STRAIGHT_TOL, 0., turns(points))
+
+
+class NearPoints:
+    """Grid lookup of points within CORNER_TOL."""
+    def __init__(self, points):
+        self.points = points
+        self.cells = collections.defaultdict(list)
+        for i, cell in enumerate(np.floor(points / CORNER_TOL).astype(int)):
+            self.cells[tuple(cell)].append(i)
+
+    def nearby(self, point):
+        import itertools
+        lo = np.floor(point / CORNER_TOL - 1).astype(int)
+        hi = np.floor(point / CORNER_TOL + 1).astype(int)
+        for cell in itertools.product(*(range(a, b + 1) for a, b in zip(lo, hi))):
+            for i in self.cells.get(cell, ()):
+                if np.linalg.norm(self.points[i] - point) <= CORNER_TOL:
+                    yield i
+
+
+def raycast(O, d, V, cell=2.0):
+    """First hit along direction d from each origin: (t, triangle index), (inf, -1) for none. Moller-Trumbore, two-sided.
+    The triangles are binned on a grid in the plane perpendicular to d, so each ray is tested only against the
+    triangles of its cell: 40-50 times faster than testing every triangle (same hits; the 8-ray inside test on a
+    barracks went from minutes to seconds)."""
+    d = np.asarray(d, float)
+    d = d / np.linalg.norm(d)
+    a = np.array([1.0, 0, 0]) if abs(d[0]) < 0.9 else np.array([0, 1.0, 0])
+    u = np.cross(d, a)
+    u /= np.linalg.norm(u)
+    w = np.cross(d, u)
+    Pu, Pw, Ou, Ow = V @ u, V @ w, O @ u, O @ w
+    lo_u, lo_w = min(Pu.min(), Ou.min()), min(Pw.min(), Ow.min())
+    iu0, iu1 = np.floor((Pu.min(1) - lo_u) / cell).astype(int), np.floor((Pu.max(1) - lo_u) / cell).astype(int)
+    iw0, iw1 = np.floor((Pw.min(1) - lo_w) / cell).astype(int), np.floor((Pw.max(1) - lo_w) / cell).astype(int)
+    bins = collections.defaultdict(list)
+    for j in range(len(V)):
+        for i in range(iu0[j], iu1[j] + 1):
+            for k in range(iw0[j], iw1[j] + 1):
+                bins[(i, k)].append(j)
+    e1, e2 = V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]
+    p = np.cross(d, e2)
+    det = (e1 * p).sum(1)
+    ok = np.abs(det) > 1e-12
+    inv = np.where(ok, 1 / np.where(ok, det, 1), 0)
+    T, I = np.full(len(O), np.inf), np.full(len(O), -1)
+    rays = collections.defaultdict(list)
+    for i, c in enumerate(zip(np.floor((Ou - lo_u) / cell).astype(int).tolist(), np.floor((Ow - lo_w) / cell).astype(int).tolist())):
+        rays[c].append(i)
+    for c, idx in rays.items():
+        js = bins.get(c)
+        if not js:
+            continue
+        js, idx = np.array(js), np.array(idx)
+        tv = O[idx][:, None, :] - V[js, 0][None]
+        uu = (tv * p[js][None]).sum(2) * inv[js]
+        q = np.cross(tv, e1[js][None])
+        vv = (q * d).sum(2) * inv[js]
+        t = (q * e2[js][None]).sum(2) * inv[js]
+        t = np.where(ok[js] & (uu >= 0) & (vv >= 0) & (uu + vv <= 1) & (t > 1e-4), t, np.inf)
+        k = t.argmin(1)
+        T[idx] = t[np.arange(len(k)), k]
+        I[idx] = np.where(np.isfinite(T[idx]), js[k], -1)
+    return T, I
+
+
 def reflex_offset(P):
     """Per corner of a counterclockwise loop: how far it lies inside the segment joining its neighbours (yd, xy);
     0 for convex corners."""
-    import wmo_floor_merge as M
     xy = P[:, :2]
     a, c = np.roll(xy, 1, 0), np.roll(xy, -1, 0)
     ac = c - a
     L = np.maximum(np.hypot(ac[:, 0], ac[:, 1]), 1e-12)
-    t = M.turns(P)
+    t = turns(P)
     return np.where(t < 0, np.abs(ac[:, 0] * (xy[:, 1] - a[:, 1]) - ac[:, 1] * (xy[:, 0] - a[:, 0])) / L, 0.0)
 
+
+
+_SEAM_EDGES = None
+_PRECUT_MAT = None
+_SEAM_ON = False
 
 
 def triangulate_ring(r):
@@ -1726,20 +1876,20 @@ def triangulate_ring(r):
     return out
 
 def directed_merge(vertices, triangles, groups, walkable, straight='drop', track=None):
-    """wmo_floor_merge.directed_merge (the other agent's model) with one switch for the experiments here:
-    straight='drop' is that model (a corner within 0.001 yd of the segment between its neighbours is allowed and
-    dropped); 'reject' refuses a merge that would create such a straight corner, except where the receiver already
-    had it."""
-    import wmo_floor_merge as M
-    if straight == 'drop' and track is None and not MERGE_KEEP_V0:
-        return M.directed_merge(vertices, triangles, groups, walkable)
+    """The directed merge. Receivers are visited in triangle (MOVI) order; each grows while it can: across its edges
+    in order from vertex 0, the donor is the lowest-index polygon of the same group sharing exactly that edge, whose
+    vertices all lie within PLANE_TOL of the receiver's Newell plane through its vertex 0, and the merged loop must stay
+    convex in xy with 3-10 corners. straight='drop': a corner within STRAIGHT_TOL of the segment between its
+    neighbours counts as straight and is dropped; 'reject' refuses a merge that would create one (except where the
+    receiver already had it); 'strict' also refuses an inward bend over STRICT_EPS. Earlier surviving polygons stay
+    eligible donors. track: per output loop, its member triangles."""
     loops = {i: tuple(triangles[i]) for i in np.flatnonzero(walkable)}
     members = {i: [i] for i in loops}
     dropped = {i: 0 for i in loops}
     adjacent = collections.defaultdict(set)
 
     def index(i, add):
-        for edge in M.edges(loops[i]):
+        for edge in edges(loops[i]):
             (adjacent[edge].add if add else adjacent[edge].discard)(i)
     for i in loops:
         index(i, True)
@@ -1747,19 +1897,23 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
         while i in loops:
             loop = loops[i]
             p = vertices[list(loop)]
-            n = M.plane_normal(p)
+            n = plane_normal(p)
             joined = False
-            for k, (a, b) in enumerate(M.edges(loop)):
+            for k, (a, b) in enumerate(edges(loop)):
                 for j in sorted(adjacent.get((b, a), ())):
                     donor = loops[j]
                     if i == j or groups[i] != groups[j] or len(set(loop).intersection(donor)) != 2:
                         continue
-                    if np.max(abs((vertices[list(donor)] - p[0]) @ n)) > M.PLANE_TOL:
+                    if np.max(abs((vertices[list(donor)] - p[0]) @ n)) > PLANE_TOL:
                         continue
+                    if _SEAM_ON:
+                        e1, e2 = _SEAM_EDGES.get((a, b)), _SEAM_EDGES.get((b, a))
+                        if e1 and e2 and (e1[0] != e2[0] or {e1[1], e1[2]} != {e2[1], e2[2]}):
+                            continue
                     start = (donor.index(a) + 1) % len(donor)
                     extra = (donor[start:] + donor[:start])[:-2]
                     merged = loop[:k + 1] + extra + loop[k + 1:]
-                    t = M.boundary_turns(vertices[list(merged)])
+                    t = boundary_turns(vertices[list(merged)])
                     if np.any(t < 0) or not 3 <= np.count_nonzero(t) <= 10:
                         continue
                     if straight == 'reject' and np.any(t == 0):
@@ -1784,7 +1938,7 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
     out = []
     for i, loop in loops.items():
         idx = np.array(loop)
-        keep = M.boundary_turns(vertices[idx]) != 0
+        keep = boundary_turns(vertices[idx]) != 0
         out.append(idx[keep] if np.count_nonzero(keep) >= 3 else idx)
         if track is not None:
             track.append(dict(members=members[i], dropped=dropped[i] + int(np.count_nonzero(~keep)) if np.count_nonzero(keep) >= 3 else dropped[i],
