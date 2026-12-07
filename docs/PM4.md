@@ -303,7 +303,7 @@ The recipe as far as the files pin it down; the subsections give the evidence.
       the group's own liquid also faces more than about 1.5 yd down (bit 0x04);
    2. merge them per group into convex polygons, dropping corners within 7 mm of straight ([Merging](#merging));
    3. cut each merged polygon under the WMO's own merged floors (0.1–2 yd under their least-squares planes; a cut that
-      would remove less than 0.01 yd² is skipped) and merge the pieces again; drop step groups the merge makes into a single polygon ([Removed floor](#removed-floor));
+      would remove less than 0.01 yd², or a part thinner than 4 cm, is skipped) and merge the pieces again; drop step groups the merge makes into a single polygon ([Removed floor](#removed-floor));
    4. per placement: fan each polygon from vertex 0, place in float32, cut under the other objects' merged floors,
       clip to the tile, drop triangles under 0.01 yd², merge with the M2 merge (but 7 mm straight); collapse edges
       under 0.1 yd, drop polygons under 0.01 yd².
@@ -316,7 +316,7 @@ The recipe as far as the files pin it down; the subsections give the evidence.
    set.
 2. **M2 floors.** The walkable collision triangles of the MDDF placements (full rotation, float32 stored coordinates)
    of at least 1 yd², as class 3 with key 0; cut under the model's own merged floors, then under the other objects'
-   merged floors lowest first (cuts under 0.005 yd² skipped); clipped to the tile; merged (0.2 mm convexity limit);
+   merged floors lowest first (cuts under 0.005 yd² or thinner than 4 cm skipped); clipped to the tile; merged (0.2 mm convexity limit);
    edges under 0.1 yd collapsed and polygons under 0.01 yd² dropped; lone polygons kept ([M2 floors](#m2-floors)). Cut pieces go to the front of the
    list.
 3. **Plane.** Newell normal, d through vertex 0.
@@ -368,9 +368,10 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and corners within 7 mm of straight dropped in the stage-1 merges | 971 | 2574 | 387 | 6557 | 1008 |
 | and in the stage-2 merge | 976 | 2605 | 390 | 6566 | 1008 |
 | and stage-2 input triangles under 0.01 yd² dropped | 978 | 2612 | 398 | 6580 | 1008 |
-| and cut-piece vertices welded within 5 mm (2 before) | **980** | **2612** | **399** | **6582** | **1008** |
+| and cut-piece vertices welded within 5 mm (2 before) | 980 | 2612 | 399 | 6582 | 1008 |
+| and stage-1 cuts skipped when the removed part is thinner than 4 cm | **984** | **2658** | **407** | **6611** | **1008** |
 
-The last row is the generator now (`pm4gen.WELD`, `WMO_MODEL_STRAIGHT_TOL`, `WMO_FINAL_STRAIGHT_TOL`, `WMO_FAN_MIN_AREA`, `WMO_CLIP_FIRST`, `WMO_FINAL_SNAP32`, `WMO_FINAL_STRAIGHT`,
+The last row is the generator now (`pm4gen.WMO_MIN_REMOVED_WIDTH`, `WELD`, `WMO_MODEL_STRAIGHT_TOL`, `WMO_FINAL_STRAIGHT_TOL`, `WMO_FAN_MIN_AREA`, `WMO_CLIP_FIRST`, `WMO_FINAL_SNAP32`, `WMO_FINAL_STRAIGHT`,
 `WMO_MODEL_STRAIGHT`, `WMO_OTHERS_CUT`, `WMO_MIN_REMOVED`, `MIN_EDGE`, `WMO_SUBTRACT_FACES`,
 `WMO_OTHERS_SUBTRACT_FACES`, `WMO_OWN_PLANE0`, `M2_OWN_PLANE0`, `WMO_CUT_DZ`, `WMO_REMERGE_EACH`; all but the first
 few found by the other agent. The cutter-plane bound alone takes 46_52 from 6270 to 6497: the tower's roofs cross
@@ -512,7 +513,7 @@ polygon there grows from t1560's strip.
 | WMO floors | 32_23 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|
 | the other pipeline (`--other-objects --plane-epsilon .01`) | 903 | 342 | **6515** | **1009** |
-| `pm4gen` | **980** | **399** | **6582** | 1008 |
+| `pm4gen` | **984** | **407** | **6611** | 1008 |
 
 Its remaining parts made no difference in `pm4gen`:
 - protect-cuts (`WMO_PROTECT_CUTS`);
@@ -533,7 +534,10 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
 - **The 2 yd cut (working; `pm4gen.subtract_cut`).** The part of a piece inside the cutter's outline (xy), under the
   cutter's plane and less than 2 yd under its least-squares plane, is taken out when its centroid lies more than 0.1 yd
   down (0.03 in a WMO's stage-1 cut; a floor that crosses its cutter keeps what lies above it); the rest is cut along that part's bounding planes, one convex piece per
-  plane; cuts under 0.005 yd² are skipped (0.01 in a WMO's stage-1 cut); vertices within 5 mm welded. The cutter is a **merged polygon with its fit
+  plane; cuts under 0.005 yd² are skipped (0.01 in a WMO's stage-1 cut), and so are cuts whose removed part is
+  thinner than 4 cm (2 × xy area / longest edge; WMO stage 1 and M2s, not the WMOs' stage-2 cut by other objects:
+  29_19 405 against 407). Westfall_HumanTwoStory 1113033 polygon 1059 (`camGoto 4630.0 -354.0 297 0 -60`): the floor
+  0.49 yd above ends 14 mm short of the floor's edge, and the file keeps that 0.025 yd² sliver; vertices within 5 mm welded. The cutter is a **merged polygon with its fit
   plane**: under the windmill's top floor (32_23 uid 1113215, polygon 42) the file's cut is one straight segment, within
   0.6–2.4 mm of the fit plane's 2 yd line on all 11 windmills (`verify.py`), not kinked at the triangle seam.
   Thresholds are flat (0.05–0.3 and 1.9–2.05 yd change nothing).
@@ -590,7 +594,7 @@ link at all).
    not merged polygons: windmill t9 is lone because its neighbour t8 was dropped).
 3. **The cut**: under the model's own merged floors, then under the other objects' merged floors, lowest first (an M2's
    triangles of 1 yd² or more merged, a WMO's walkable triangles merged per group and placed); 0.005 yd² minimum cut
-   (`pm4gen.MIN_REMOVED`).
+   (`pm4gen.MIN_REMOVED`), no cut of a part thinner than 4 cm (`M2_MIN_REMOVED_WIDTH`).
 4. Each piece clipped to the tile, vertices within 5 mm welded (2 mm gives the same M2 scores).
 5. The directed merge as one group with the **0.2 mm convexity limit** (`pm4gen.STRICT_EPS`): on all 11 windmills,
    merging t210 makes a corner exactly straight in the model, bent inward 0.26–0.63 mm in float32 on the three copies
@@ -600,7 +604,7 @@ link at all).
 | tile | file M2 polygons | full rotation | `--refit-scale` | own cut | + other objects | now |
 |---|---|---|---|---|---|---|
 | 32_23 | 551 | 453 | 469 | 520 | 527 (triangle cutters) | **530** (551 generated) |
-| 29_18 | 232 | 114 | 202 | 210 | 209 | **213** (255) |
+| 29_18 | 232 | 114 | 202 | 210 | 209 | **214** (255; 213 before the 4 cm rule) |
 | 29_19 | 82 | 47 | 77 | 81 | 82 | **82** (82) |
 
 (references only; 29_18 without the ExcavationRopes.)
@@ -645,8 +649,8 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL interior contacts | 85 / 99 (2 extra) | |
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
-| M2 floors (references) | 530 / 551 | 29_18 213 / 232, 29_19 82 / 82 |
-| WMO floors | 980 / 1349 (1434 generated) | 29_18 2612 / 5734, 29_19 399 / 766, 46_52 6582 / 9189, 60_1 1008 / 1048 |
+| M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
+| WMO floors | 984 / 1349 (1436 generated) | 29_18 2658 / 5734, 29_19 407 / 766, 46_52 6611 / 9189, 60_1 1008 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -655,23 +659,23 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 980 / 1349 (73%), 29_18 2612 / 5734, 29_19 399 / 766, 46_52 6582 / 9189,
-60_1 1008 / 1048; M2 floors 530 / 551, 213 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
+Scores now (exact rings): WMO floors 32_23 984 / 1349 (73%), 29_18 2658 / 5734, 29_19 407 / 766, 46_52 6611 / 9189,
+60_1 1008 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
 **WMO floor misses, by kind** (`python -I floor_misses.py 32_23 [--corners]`, 8 s; 2026-12-07):
 
 | kind of miss | 32_23 | 29_19 | what it needs |
 |---|---|---|---|
-| cut: a cut corner the generator never makes | 107 | 157 | the cut applied to other pieces (below) |
+| cut: a cut corner the generator never makes | 102 | 157 | the cut applied to other pieces (below) |
 | cut: a cut corner only on a generated edge | 124 | 109 | the cut line is there; the pieces are split or merged differently |
-| cut: every cut corner made | 63 | 46 | the partition of the cut pieces |
-| uncut: an edge along no mesh edge | 47 | 44 | a fan diagonal kept, or another vertex 0 (below) |
-| uncut: every edge on mesh edges | 30 | 12 | merge order |
+| cut: every cut corner made | 64 | 45 | the partition of the cut pieces |
+| uncut: an edge along no mesh edge | 45 | 39 | a fan diagonal kept, or another vertex 0 (below) |
+| uncut: every edge on mesh edges | 30 | 9 | merge order |
 | generated, no file floor at its centre | 82 (117 yd²) | 55 (26 yd²) | removal (small) |
 
 The generator has floor under almost every missed file polygon: what is wrong is the shapes, not which floor exists.
-The never-made cut corners (`--corners`): on 32_23 172, of which 89 on an own cutter's edge, 40 on an extended edge, 32
+The never-made cut corners (`--corners`): on 32_23 165, of which 83 on an own cutter's edge, 40 on an extended edge, 31
 made in xy at another height, 4 on a 2 yd line, 6 unexplained, 1 by another object; on 29_19 (houses that stand
 together) 247, of which 70 unexplained and 27 on another object's face or cutter. The edges on no mesh edge of the
 uncut misses (32_23 before the 7 mm rule: 85) are mostly fan diagonals of the generator's own stage-1 polygons from
@@ -679,7 +683,7 @@ their vertex 0 (43), so the stage-2 merge decides those; 18 are diagonals from a
 22 have one end off the generator's polygon. Whether the bake fanned the merged
 polygons, or the baked WMOs had those quads split the other way, is **not settled**: the two-stage design gives the fan
 a reason (stage 2 takes triangles) and it reproduces most such quads from the 3.3.5 files, but 64 uncut misses still have
-an edge on no mesh edge (47 now). The 0.6 models (2004) score worse on every changed building, and 1.12 is identical to 3.3.5, so
+an edge on no mesh edge (45 now). The 0.6 models (2004) score worse on every changed building, and 1.12 is identical to 3.3.5, so
 the baked models were the 3.3.5 ones: work on the algorithm, not on guessing other model data.
 
 **The work, in order of payoff:**
@@ -859,6 +863,13 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   976 / 398, protect-cuts 954 / 383, vertex-0 anchoring and `MERGE_KEEP_V0` no change, strict cutters 976 / 396,
   stage 2 across groups 977 / 391, `WMO_CUT_DZ` 0.06 976 / 398, `WMO_MIN_REMOVED` 0.015 977 / 404, edge collapse to
   the end vertex 971 / 395, fan order by MOVI no change.
+- The removed-part width limit at other values (stage 1, 980 / 399 without it): 0.01 / 0.02 / 0.03 / 0.05 / 0.06 / 0.08 /
+  0.1 / 0.15 yd give 980 / 982 / 982 / 984 / 982 / 977 / 979 / 967, 29_19 399 / 401 / 407 / 407 / 407 / 408 / 408 / 404;
+  it does not replace the 0.01 yd² minimum (both needed: 0.05 alone 980). In the WMOs' stage-2 cut by other objects
+  (`OTHERS_MIN_REMOVED_WIDTH` 0.02 / 0.04): 980 / 984, 29_19 399 / 405.
+- Wider welds and plane snaps after the 7 mm rule: `WELD` 0.01 / 0.015 / 0.025 974 / 966 / 963; `CUT_EPS` 0.005 / 0.015
+  979 / 975 (29_19 393 / 399). The inward-bend limit of the WMO stage-2 merge (`WMO_FINAL_EPS`) 0.1 / 0.3 / 0.5 mm: 981 /
+  981 / 975, 29_19 399 / 400 / 396; of stage 1 again 0.3 / 0.5 / 1 mm: 980 / 982 / 974, 397 each (980 / 399 then).
 - The 0.6 client's WMOs as input (`PM4_WMO_ROOT`): 850 / 298 (see [Comparison sources](#comparison-sources-and-test-objects)).
 - Receiver orders for the stage-1 merge (`WMO_PRECUT_ORDER`): reverse 676, lowest corner first 811, mean height 740,
   highest corner 760 (MOVI 922), although reverse and lowest first reproduce the HumanTwoStory bench polygons.

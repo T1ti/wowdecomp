@@ -580,7 +580,12 @@ WMO_FAN_MIN_AREA = 0.01  # yd2: stage-2 input triangles (placed, cut, clipped) u
 # the PM4 polygon floor (0: 32_23 976, 29_19 390)
 M2_PIECE_MIN_AREA = 0.0  # experiment: M2 cut and clipped pieces under this 3D area are dropped before the merge
 WMO_PIECE_MIN_AREA = 0.0  # experiment: WMO stage-1 cut pieces under this 3D area are dropped before the merge after the cut
+WMO_MIN_REMOVED_WIDTH = 0.04  # yd: a WMO's own (stage-1) cut is skipped when the removed part is thinner than this
+# (2 x xy area / longest xy edge; 0: 32_23 980, 29_19 399, 29_18 2612; 0.02 / 0.06 / 0.1: 982 / 982 / 979)
+M2_MIN_REMOVED_WIDTH = 0.04  # yd: the same in the M2 cut (0: M2 29_18 213 against 214)
+OTHERS_MIN_REMOVED_WIDTH = 0.0  # experiment: the same in the WMOs' stage-2 cut by other objects (0.04: 29_19 405 against 407)
 WMO_CUTTER_STRAIGHT_TOL = None  # experiment: the same for the merge that builds a WMO's own cutters (0.007: 32_23 975, 29_19 387)
+WMO_FINAL_EPS = None  # experiment: inward-bend limit of the stage-2 WMO merge (None: STRICT_EPS)
 WMO_FINAL_TEST_FRAME = 'placed'  # experiment: 'raw' runs the stage-2 merge's convexity and straightness tests on the
 # placed vertices before the float32 rounding (the output stays rounded)
 WMO_FINAL_STRAIGHT_TOL = 0.007  # yd: the same in the stage-2 (per placement) WMO merge (None, 1 mm: 32_23 971, 29_18 2574)
@@ -956,7 +961,7 @@ def _remerge_pieces(pieces):
     return [list(V[r]) for r in directed_merge(V, loops, np.zeros(len(loops), int), np.ones(len(loops), bool), 'drop')]
 
 def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, plane0=None, order='edges', min_removed=None,
-                 faces=None, plane='fit', remerge=False):
+                 faces=None, plane='fit', remerge=False, min_width=0.0):
     """The M2 cut (docs/PM4.md, "M2 floors"): each floor piece loses the part R that lies inside a cutter's outline (xy) and
     less than `clearance` under its fit plane (and above it, where plane0 marks a cutter that may cross the floor); R
     goes when its centroid lies more than dz_min under the cutter and its 3D area is at least min_removed (MIN_REMOVED).
@@ -1023,7 +1028,7 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                     if b is not None:
                         rest.append(b)
                     inside = f
-                if inside is None or not dzm[w] < h_at(w, np.mean(inside, 0)) < clr[w] or                         (min_removed > 0 and area3d(np.array(inside)) < min_removed):
+                if inside is None or not dzm[w] < h_at(w, np.mean(inside, 0)) < clr[w] or                         (min_removed > 0 and area3d(np.array(inside)) < min_removed) or                         (min_width > 0 and _thickness(np.array(inside)) < min_width):
                     nxt.append(P)
                     continue
                 nxt += rest
@@ -1032,6 +1037,13 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
             pieces = nxt
         out += [(j, np.array(P)) for P in pieces]
     return out
+
+
+def _thickness(P):
+    """2 x xy area / longest xy edge: the width of a thin polygon."""
+    xy = P[:, :2]
+    a = abs(np.sum(xy[:, 0] * np.roll(xy[:, 1], -1) - np.roll(xy[:, 0], -1) * xy[:, 1]))
+    return a / max(np.max(np.linalg.norm(np.roll(xy, -1, 0) - xy, axis=1)), 1e-12)
 
 
 def _m2_cutters(o, others, min_tri):
@@ -1247,9 +1259,9 @@ def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_ARE
                         cl_loops.append(tuple(lp))
                 cv = np.array(cv)
                 fl = [cv[r] for r in directed_merge(cv, cl_loops, np.zeros(len(cl_loops), int), np.ones(len(cl_loops), bool), straight)] if cl_loops else []
-                pieces = subtract_cut(fl, np.arange(len(fl)), cl, cclr, cdz, p0, SUBTRACT_ORDER)
+                pieces = subtract_cut(fl, np.arange(len(fl)), cl, cclr, cdz, p0, SUBTRACT_ORDER, min_width=M2_MIN_REMOVED_WIDTH)
             elif CUT_MODE == 'subtract':
-                pieces = subtract_cut(T, np.flatnonzero(walk), cl, cclr, cdz, p0, SUBTRACT_ORDER)
+                pieces = subtract_cut(T, np.flatnonzero(walk), cl, cclr, cdz, p0, SUBTRACT_ORDER, min_width=M2_MIN_REMOVED_WIDTH)
             else:
                 pieces = polygon_cut(T, np.flatnonzero(walk), cl, cclr, cdz, p0)
         else:
@@ -1614,11 +1626,11 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         g = np.array([g[m[0]] for m in members0])
         pieces = subtract_cut(polys, np.arange(len(polys)), own, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
                               dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
-                              plane0=np.full(len(own), WMO_OWN_PLANE0) if own else None)
+                              plane0=np.full(len(own), WMO_OWN_PLANE0) if own else None, min_width=WMO_MIN_REMOVED_WIDTH)
     else:
         pieces = subtract_cut(L.astype(np.float64), np.flatnonzero(keep), own, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
                               dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
-                              plane0=np.full(len(own), WMO_OWN_PLANE0) if own else None)
+                              plane0=np.full(len(own), WMO_OWN_PLANE0) if own else None, min_width=WMO_MIN_REMOVED_WIDTH)
     lsrc = []
     grid, verts, loops, lg, mk, psrc = collections.defaultdict(list), [], [], [], [], []
 
@@ -1722,7 +1734,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 if Co:
                     pcs = subtract_cut(fanw, np.arange(len(fanw)), Co, np.full(len(Co), M2_CLEARANCE),
                                        np.full(len(Co), M2_CUT_DZ), np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
-                                       faces=WMO_OTHERS_SUBTRACT_FACES)
+                                       faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH)
                     cnt_j = collections.Counter(j for j, _ in pcs)
                     cut2 = [cnt_j[j] > 1 or len(P) != len(fanw[j]) or not np.allclose(np.asarray(P), fanw[j]) for j, P in pcs]
                     loops, lg, fring = [loops[j] for j, _ in pcs], np.array([lg[j] for j, _ in pcs]), [fring[j] for j, _ in pcs]
@@ -1756,7 +1768,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
     if placed and WMO_FINAL_TEST_FRAME == 'raw':
         tverts = np.array([raw_of.get(tuple(np.round(v, 5)), v) for v in verts])
     for r, info in zip(directed_merge(verts, loops, lgm, np.ones(len(loops), bool), WMO_FINAL_STRAIGHT if WMO_FAN_AFTER else 'drop', track=tr,
-                                      stol=WMO_FINAL_STRAIGHT_TOL, tverts=tverts), tr):
+                                      stol=WMO_FINAL_STRAIGHT_TOL, tverts=tverts, eps=WMO_FINAL_EPS), tr):
         S = to_stored(verts[r]) if placed else to_stored(models.place(verts[r], o['m']))
         n0 = len(S)
         clipped = False
