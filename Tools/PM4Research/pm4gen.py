@@ -626,6 +626,8 @@ M2_CUT_PIECES_FIRST = False  # experiment: the M2 merge takes the cut pieces fir
 _CUT_TAGS = []  # subtract_cut's last call: per output piece (last cutter index that changed it, first one), (-1, -1) if never cut
 WMO_FINAL_REFUSE_TJ = False  # experiment: the stage-2 merge refuses a join that drops a straight corner another polygon still uses (a T-junction)
 WMO_FINAL_CUT_FIRST = False  # experiment: the stage-2 merge takes the pieces cut by other objects first
+REFUSE_STRAIGHT_DZ = None  # experiment: with WMO_FINAL_REFUSE_STRAIGHT, only corners flat in height (within this of the neighbours' 3D segment) are refused
+REFUSE_STRAIGHT_MIN = 0.0  # experiment: with WMO_FINAL_REFUSE_STRAIGHT, corners closer than this to straight are not refused
 WMO_CUT_DZ = 0.03  # yd: a WMO's own (stage-1) cut removes a part whose centroid lies more than this under the cutter
                   # (the other agent's 0.03 yd gap guard; 0.1 as on M2s: 32_23 922, 46_52 6420; 0.01: 799, 6126)
 WMO_CUT_PLANE = 'fit'  # experiment: 'newell0' puts a WMO's own cutters at their Newell plane through vertex 0
@@ -2153,7 +2155,13 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                         ax, cx = np.roll(qx, 1, 0), np.roll(qx, -1, 0)
                         acx = cx - ax
                         offx = np.abs(acx[:, 0] * (qx[:, 1] - ax[:, 1]) - acx[:, 1] * (qx[:, 0] - ax[:, 0])) / np.maximum(np.hypot(acx[:, 0], acx[:, 1]), 1e-12)
-                        bad_ = (t == 0) & (offx < refuse_straight)
+                        bad_ = (t == 0) & (offx < refuse_straight) & (offx >= REFUSE_STRAIGHT_MIN)
+                        if REFUSE_STRAIGHT_DZ is not None:
+                            q3 = tv[list(merged)]
+                            pa, pc = np.roll(q3, 1, 0), np.roll(q3, -1, 0)
+                            sp = pc[:, :2] - pa[:, :2]
+                            al_ = np.sum((q3[:, :2] - pa[:, :2]) * sp, 1) / np.maximum(np.sum(sp * sp, 1), 1e-24)
+                            bad_ &= np.abs(q3[:, 2] - (pa[:, 2] + al_ * (pc[:, 2] - pa[:, 2]))) < REFUSE_STRAIGHT_DZ
                         if _REFUSE_BORDER is not None and bad_.any():
                             sx = to_stored(vertices[list(merged)])
                             b0, b1 = _REFUSE_BORDER

@@ -953,6 +953,13 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   protect-cuts 966 / 395, 'nvseed' 1006 / 410, `WMO_REMERGE_EPS` 0.1 mm and `WMO_ANCHOR_V0` no change. The last FarmB
   miss (1113038 polygon 1858, fan triangle 0 alone) is a join that drops an exactly straight corner at local
   (5.798, 2.183), which the file refuses, while it accepts other such joins.
+- Refusing only flat near-straight joins in stage 2 (`WMO_FINAL_REFUSE_STRAIGHT` 0.2–0.9 mm with `REFUSE_STRAIGHT_DZ`
+  0.3–1 mm, `REFUSE_STRAIGHT_MIN` 0.005–0.02 mm): 32_23 1006–1010, 29_19 397–404. On 32_23 the joins the file refuses
+  drop a corner flat in height (dz under 1 mm) and 0.03–1.1 mm from straight, while most it accepts are folded
+  (dz 3–142 mm) or bent more; the rule makes Westfall_Stable 1103922 polygons 874/875 and FarmB 1774/1775/1857, but
+  loses the FarmB lone triangle 1862, two HumanTwoStory ones and five 29_19 FARM polygons. The bake-time test is
+  something else; `python -I sjoins.py`-style listings (stage-2 joins via `pm4gen._JOIN_LOG`) show the cases.
+  The stage-2 test frame rechecked after cut-first: 'raw' 991 / 409, no float32 snap 991 / 408.
 
 **MSUR order** — "cut by another object" as the 29_18 WMO head rule: 213 body polygons are cut too (`cut2`).
 
