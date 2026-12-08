@@ -615,6 +615,15 @@ STRIP_WIDTH = 'thickness'  # experiment: how WMO_CLEARANCE_STRIP measures the st
 _STRIP_LOG = None  # debug hook: a list collecting the WMO_CLEARANCE_STRIP cases
 STRIP_MAX_RATIO = np.inf  # experiment: WMO_CLEARANCE_STRIP only for a strip at most this times the removed part's area
 STRIP_MIN_R = 0.3  # yd2: WMO_CLEARANCE_STRIP only next to a removed part of at least this area (0: 46_52 6602, the forge's 8 tip strips kept by the file; 0.06 6609; 0.1-0.6 flat)
+_STAGE2_LOG = None  # debug hook: a list collecting each WMO's stage-2 merge input (and, via tr, its output members)
+_JOIN_LOG = None  # debug hook: a list collecting every join of directed_merge (receiver and donor members, merged loop, turns)
+WMO_FINAL_REFUSE_STRAIGHT = None  # experiment: yd, the stage-2 merge refuses a join that makes a corner straighter than this (xy distance from its neighbours' segment)
+_REFUSE_BORDER = None  # the tile's stored-frame origin for WMO_FINAL_REFUSE_STRAIGHT (border corners exempt)
+WMO_FINAL_PLANE_TOL = None  # experiment: yd, the plane tolerance of the stage-2 WMO merge (None: PLANE_TOL)
+WMO_FAN_CUT_FIRST = False  # experiment: stage 2 takes the fans of stage-1 polygons holding a cut piece first (True) or last ('last')
+WMO_CUT_PIECES_FIRST = 'w1asc'  # the stage-1 re-merge takes the cut pieces first, ordered by the first own cutter that cut their source (stable), then the whole polygons (False: 32_23 990, 29_19 409, 29_18 2667, 46_52 6611; True, cut order: 1000 / 410 / 2712 / 6668); other orders 'last', 'rev', 'revsrc', 'srcrev', 'wasc', 'wdesc', 'w1desc', 'area_asc', 'area_desc', 'n_desc'
+M2_CUT_PIECES_FIRST = False  # experiment: the M2 merge takes the cut pieces first (True) or last ('last')
+_CUT_TAGS = []  # subtract_cut's last call: per output piece (last cutter index that changed it, first one), (-1, -1) if never cut
 WMO_CUT_DZ = 0.03  # yd: a WMO's own (stage-1) cut removes a part whose centroid lies more than this under the cutter
                   # (the other agent's 0.03 yd gap guard; 0.1 as on M2s: 32_23 922, 46_52 6420; 0.01: 799, 6126)
 WMO_CUT_PLANE = 'fit'  # experiment: 'newell0' puts a WMO's own cutters at their Newell plane through vertex 0
@@ -1013,12 +1022,15 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
         n, d = pl[w]
         return (d - n @ q) / n[2]
     out = []
+    global _CUT_TAGS
+    _CUT_TAGS = []
     for j in walk:
         A = T[j]
         alo, ahi = A.min(0), A.max(0)
         cand = np.flatnonzero(np.all(chi[:, :2] >= alo[:2] - 1e-4, 1) & np.all(clo[:, :2] <= ahi[:2] + 1e-4, 1) &
                               (chi[:, 2] > alo[2] + np.minimum(dzm, 0) - 1e-3) & (clo[:, 2] < ahi[2] + clr))
         pieces = [list(A)]
+        tag = {}
         for w in cand:
             nxt = []
             for P in pieces:
@@ -1075,11 +1087,17 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                 if inside is None or not dzm[w] < h_at(w, np.mean(inside, 0)) < clr[w] or                         (min_removed > 0 and area3d(np.array(inside)) < min_removed) or                         (min_width > 0 and _thickness(np.array(inside)) < min_width):
                     nxt.append(P)
                     continue
+                for b_ in rest:
+                    tag[id(b_)] = (int(w), tag.get(id(P), (int(w),))[0])
                 nxt += rest
             if remerge and len(nxt) > 1 and (len(nxt) != len(pieces) or any(a_ is not b_ for a_, b_ in zip(nxt, pieces))):
+                old_first = min([tag[id(a_)][1] for a_ in nxt if id(a_) in tag] or [int(w)])
                 nxt = _remerge_pieces(nxt)
+                for a_ in nxt:
+                    tag[id(a_)] = (int(w), old_first)
             pieces = nxt
         out += [(j, np.array(P)) for P in pieces]
+        _CUT_TAGS += [tag.get(id(P), (-1, -1)) for P in pieces]
     return out
 
 
@@ -1094,6 +1112,36 @@ def _min_width(P):
             continue
         best = min(best, np.max(np.abs(e[0] * (xy[:, 1] - xy[k, 1]) - e[1] * (xy[:, 0] - xy[k, 0]))) / ln)
     return best
+
+
+def _cut_order(pieces, iscut, mode, tags=None):
+    """Pieces reordered by cut: True cut pieces first, 'last' last, 'rev' first in reverse order (pushed to the front of a
+    deque one by one), 'revall' cut pieces reversed in front and the rest after."""
+    cut = [pc for c, pc in zip(iscut, pieces) if c]
+    whole = [pc for c, pc in zip(iscut, pieces) if not c]
+    if mode == 'last':
+        return whole + cut
+    if mode == 'rev':
+        return cut[::-1] + whole
+    if mode in ('revsrc', 'srcrev'):
+        blocks = collections.OrderedDict()
+        for pc in cut:
+            blocks.setdefault(pc[0], []).append(pc)
+        bl = list(blocks.values())
+        if mode == 'revsrc':
+            return [pc for b in bl[::-1] for pc in b] + whole
+        return [pc for b in bl for pc in b[::-1]] + whole
+    if mode in ('wdesc', 'wasc', 'w1desc', 'w1asc') and tags is not None:
+        ct = [t for c, t in zip(iscut, tags) if c]
+        k_ = 0 if mode[1] != '1' else 1
+        idx = sorted(range(len(cut)), key=lambda q: (-ct[q][k_] if mode.endswith('desc') else ct[q][k_]))
+        return [cut[q] for q in idx] + whole
+    if mode in ('area_asc', 'area_desc', 'n_desc'):
+        key = (lambda pc: area3d(np.asarray(pc[1], np.float64))) if mode.startswith('area') else (lambda pc: -len(pc[1]))
+        return sorted(pieces, key=key, reverse=(mode == 'area_desc'))
+    if mode == 'lastrev':
+        return whole + cut[::-1]
+    return cut + whole
 
 
 def _thickness(P):
@@ -1337,6 +1385,10 @@ def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_ARE
             grid[tuple(c)].append(len(verts))
             verts.append(q)
             return len(verts) - 1
+        if M2_CUT_PIECES_FIRST and not M2_CUT_POLYGONS:
+            cntp = collections.Counter(j for j, _ in pieces)
+            iscut_ = [cntp[j] > 1 or len(P) != 3 or not np.allclose(np.asarray(P), T[j]) for j, P in pieces]
+            pieces = _cut_order(pieces, iscut_, M2_CUT_PIECES_FIRST)
         if clip == 'first':
             # clip each piece to the tile before the merge
             cp = []
@@ -1691,8 +1743,14 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         pieces = subtract_cut(L.astype(np.float64), np.flatnonzero(keep), own, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
                               dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
                               plane0=np.full(len(own), WMO_OWN_PLANE0) if own else None, min_width=WMO_MIN_REMOVED_WIDTH)
+    if WMO_CUT_PIECES_FIRST and WMO_CUT_POLYGONS:
+        # the cut pieces before the whole polygons (as M2 cut pieces go to the front of the list), each stable
+        cntp = collections.Counter(j for j, _ in pieces)
+        iscut_ = [cntp[j] > 1 or len(P) != len(polys[j]) or not np.allclose(np.asarray(P), polys[j]) for j, P in pieces]
+        pieces = _cut_order(pieces, iscut_, WMO_CUT_PIECES_FIRST, list(_CUT_TAGS))
     lsrc = []
     grid, verts, loops, lg, mk, psrc = collections.defaultdict(list), [], [], [], [], []
+    pwhole = []
 
     def vertex_id(q):
         c = np.floor(q / WELD).astype(int)
@@ -1720,6 +1778,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             lg.append(int(g[j]))
             psrc.append(j)
             whole = WMO_CUT_POLYGONS and len(P) == len(polys[j]) and np.allclose(np.asarray(P), polys[j])
+            pwhole.append(bool(whole))
             # merge key: with WMO_PROTECT_CUTS a cut piece only merges again with pieces of its own source polygon
             sk = int(skey[j]) if (WMO_MAT_SPLIT and WMO_MAT_SPLIT_STAGES != 'precut') else int(g[j])
             mk.append(sk * 1000003 + (0 if (whole or not WMO_PROTECT_CUTS) else j + 1))
@@ -1754,6 +1813,11 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                     ra2.append(np.roll(np.asarray(r), -int(d0.argmin())) if d0.min() <= WELD else r)
                 ra = ra2
         nl_, ng_, nm_, fring, ring_src = [], [], [], [], []
+        if WMO_FAN_CUT_FIRST and WMO_FAN_AFTER != 'pieces':
+            # stage-1 polygons holding a cut piece first (as M2 cut pieces go to the front), each group stable
+            iscut = [not all(pwhole[m] for m in info['members']) for info in tra]
+            order_ = sorted(range(len(ra)), key=lambda q: (not iscut[q]) if WMO_FAN_CUT_FIRST is True else iscut[q])
+            ra, tra = [ra[q] for q in order_], [tra[q] for q in order_]
         for ri, (r, info) in enumerate(zip(ra, tra)):
             ring_src.append([q for m in info['members'] for q in lsrc[m]])
             for tri in triangulate_ring(r):
@@ -1828,8 +1892,13 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
     tverts = None
     if placed and WMO_FINAL_TEST_FRAME == 'raw':
         tverts = np.array([raw_of.get(tuple(np.round(v, 5)), v) for v in verts])
+    global _REFUSE_BORDER
+    _REFUSE_BORDER = (y * TILE, x * TILE) if placed else None
+    if _STAGE2_LOG is not None:
+        _STAGE2_LOG.append(dict(obj=o, verts=np.array(verts), loops=list(loops), groups=np.array(lgm), fring=list(fring) if WMO_FAN_AFTER else None, placed=placed, tr=tr))
     for r, info in zip(directed_merge(verts, loops, lgm, np.ones(len(loops), bool), WMO_FINAL_STRAIGHT if WMO_FAN_AFTER else 'drop', track=tr,
-                                      stol=WMO_FINAL_STRAIGHT_TOL, tverts=tverts, eps=WMO_FINAL_EPS), tr):
+                                      stol=WMO_FINAL_STRAIGHT_TOL, tverts=tverts, eps=WMO_FINAL_EPS,
+                                      refuse_straight=WMO_FINAL_REFUSE_STRAIGHT, plane_tol=WMO_FINAL_PLANE_TOL), tr):
         S = to_stored(verts[r]) if placed else to_stored(models.place(verts[r], o['m']))
         n0 = len(S)
         clipped = False
@@ -2013,7 +2082,8 @@ def triangulate_ring(r):
         out.append((r[a], r[b], r[c]) if k % 2 == 0 else (r[b], r[a], r[c]))
     return out
 
-def directed_merge(vertices, triangles, groups, walkable, straight='drop', track=None, eps=None, stol=None, tverts=None):
+def directed_merge(vertices, triangles, groups, walkable, straight='drop', track=None, eps=None, stol=None, tverts=None,
+                   refuse_straight=None, plane_tol=None):
     """The directed merge. Receivers are visited in triangle (MOVI) order; each grows while it can: across its edges
     in order from vertex 0, the donor is the lowest-index polygon of the same group sharing exactly that edge, whose
     vertices all lie within PLANE_TOL of the receiver's Newell plane through its vertex 0, and the merged loop must stay
@@ -2048,7 +2118,7 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                         ci, cj = _DONOR_MAT[i] == 255, _DONOR_MAT[j] == 255
                         if ci != cj and (WMO_MAT_DONOR == 'both' or (WMO_MAT_DONOR == 'render_no255') == cj):
                             continue
-                    if np.max(abs((vertices[list(donor)] - p[0]) @ n)) > PLANE_TOL:
+                    if np.max(abs((vertices[list(donor)] - p[0]) @ n)) > (PLANE_TOL if plane_tol is None else plane_tol):
                         continue
                     if _SEAM_ON:
                         e1, e2 = _SEAM_EDGES.get((a, b)), _SEAM_EDGES.get((b, a))
@@ -2062,6 +2132,19 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                         continue
                     if straight == 'reject' and np.any(t == 0):
                         continue
+                    if refuse_straight is not None and np.any(t == 0):
+                        qx = tv[list(merged)][:, :2]
+                        ax, cx = np.roll(qx, 1, 0), np.roll(qx, -1, 0)
+                        acx = cx - ax
+                        offx = np.abs(acx[:, 0] * (qx[:, 1] - ax[:, 1]) - acx[:, 1] * (qx[:, 0] - ax[:, 0])) / np.maximum(np.hypot(acx[:, 0], acx[:, 1]), 1e-12)
+                        bad_ = (t == 0) & (offx < refuse_straight)
+                        if _REFUSE_BORDER is not None and bad_.any():
+                            sx = to_stored(vertices[list(merged)])
+                            b0, b1 = _REFUSE_BORDER
+                            onb = np.minimum.reduce([abs(sx[:, 0] - b0), abs(sx[:, 0] - b0 - TILE), abs(sx[:, 1] - b1), abs(sx[:, 1] - b1 - TILE)]) < 1e-3
+                            bad_ &= ~onb
+                        if np.any(bad_):
+                            continue
                     if FOLD_TOL is not None and stol is not None and np.any(t == 0):
                         q = tv[list(merged)]
                         z0 = t == 0
@@ -2083,6 +2166,8 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                     index(j, False)
                     del loops[j]
                     loops[i] = tuple(merged) if straight in ('reject', 'keep') else tuple(np.asarray(merged)[t != 0])
+                    if _JOIN_LOG is not None:
+                        _JOIN_LOG.append(dict(recv=list(members[i]), donor=list(members[j]), merged=list(merged), t=t.copy(), tv=tv, k=k))
                     members[i] += members.pop(j)
                     dropped[i] += dropped.pop(j) + (0 if straight in ('reject', 'keep') else int(np.count_nonzero(t == 0)))
                     index(i, True)
