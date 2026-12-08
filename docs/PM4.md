@@ -947,6 +947,12 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   'wdesc' 1005 / 409; by the first cutter descending 'w1desc' 999 / 396; all pieces by area ascending / descending
   850 / 965, by corner count 979. M2 cut pieces (`M2_CUT_PIECES_FIRST`) first: M2 530 / 82 / 211; last 530 / 82 / 216
   (a +2 lead on 29_18, opposite to the WMO rule, not adopted); first reversed 525 / 213; last reversed 525 / 82 / 218.
+- After the cut-first rule (1008 / 410 / 2712): the stage-2 merge refusing a join that drops a straight corner another
+  polygon still uses (`WMO_FINAL_REFUSE_TJ`): 1003 / 404; stage 2 taking the pieces cut by other objects first
+  (`WMO_FINAL_CUT_FIRST`): 1008 / 407, 29_18 2705. Rechecked, no change or worse: no re-merge per cutter 1006 / 410,
+  protect-cuts 966 / 395, 'nvseed' 1006 / 410, `WMO_REMERGE_EPS` 0.1 mm and `WMO_ANCHOR_V0` no change. The last FarmB
+  miss (1113038 polygon 1858, fan triangle 0 alone) is a join that drops an exactly straight corner at local
+  (5.798, 2.183), which the file refuses, while it accepts other such joins.
 
 **MSUR order** — "cut by another object" as the 29_18 WMO head rule: 213 body polygons are cut too (`cut2`).
 

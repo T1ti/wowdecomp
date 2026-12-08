@@ -624,6 +624,8 @@ WMO_FAN_CUT_FIRST = False  # experiment: stage 2 takes the fans of stage-1 polyg
 WMO_CUT_PIECES_FIRST = 'w1asc'  # the stage-1 re-merge takes the cut pieces first, ordered by the first own cutter that cut their source (stable), then the whole polygons (False: 32_23 990, 29_19 409, 29_18 2667, 46_52 6611; True, cut order: 1000 / 410 / 2712 / 6668); other orders 'last', 'rev', 'revsrc', 'srcrev', 'wasc', 'wdesc', 'w1desc', 'area_asc', 'area_desc', 'n_desc'
 M2_CUT_PIECES_FIRST = False  # experiment: the M2 merge takes the cut pieces first (True) or last ('last')
 _CUT_TAGS = []  # subtract_cut's last call: per output piece (last cutter index that changed it, first one), (-1, -1) if never cut
+WMO_FINAL_REFUSE_TJ = False  # experiment: the stage-2 merge refuses a join that drops a straight corner another polygon still uses (a T-junction)
+WMO_FINAL_CUT_FIRST = False  # experiment: the stage-2 merge takes the pieces cut by other objects first
 WMO_CUT_DZ = 0.03  # yd: a WMO's own (stage-1) cut removes a part whose centroid lies more than this under the cutter
                   # (the other agent's 0.03 yd gap guard; 0.1 as on M2s: 32_23 922, 46_52 6420; 0.01: 799, 6126)
 WMO_CUT_PLANE = 'fit'  # experiment: 'newell0' puts a WMO's own cutters at their Newell plane through vertex 0
@@ -1888,6 +1890,10 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             mk = np.array(m2)
             cut2 = c2
         nfan = collections.Counter(fring)
+    if WMO_FINAL_CUT_FIRST and placed and any(cut2):
+        o_ = sorted(range(len(loops)), key=lambda q: not cut2[q])
+        loops, lg, mk = [loops[q] for q in o_], lg[o_], mk[o_]
+        fring, lsrc, cut2 = [fring[q] for q in o_], [lsrc[q] for q in o_], [cut2[q] for q in o_]
     lgm = mk if (WMO_FINAL_GROUPS or not WMO_FAN_AFTER) else np.zeros(len(lg), int)
     tverts = None
     if placed and WMO_FINAL_TEST_FRAME == 'raw':
@@ -1898,7 +1904,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         _STAGE2_LOG.append(dict(obj=o, verts=np.array(verts), loops=list(loops), groups=np.array(lgm), fring=list(fring) if WMO_FAN_AFTER else None, placed=placed, tr=tr))
     for r, info in zip(directed_merge(verts, loops, lgm, np.ones(len(loops), bool), WMO_FINAL_STRAIGHT if WMO_FAN_AFTER else 'drop', track=tr,
                                       stol=WMO_FINAL_STRAIGHT_TOL, tverts=tverts, eps=WMO_FINAL_EPS,
-                                      refuse_straight=WMO_FINAL_REFUSE_STRAIGHT, plane_tol=WMO_FINAL_PLANE_TOL), tr):
+                                      refuse_straight=WMO_FINAL_REFUSE_STRAIGHT, plane_tol=WMO_FINAL_PLANE_TOL,
+                                      refuse_tjunction=WMO_FINAL_REFUSE_TJ), tr):
         S = to_stored(verts[r]) if placed else to_stored(models.place(verts[r], o['m']))
         n0 = len(S)
         clipped = False
@@ -2083,7 +2090,7 @@ def triangulate_ring(r):
     return out
 
 def directed_merge(vertices, triangles, groups, walkable, straight='drop', track=None, eps=None, stol=None, tverts=None,
-                   refuse_straight=None, plane_tol=None):
+                   refuse_straight=None, plane_tol=None, refuse_tjunction=False):
     """The directed merge. Receivers are visited in triangle (MOVI) order; each grows while it can: across its edges
     in order from vertex 0, the donor is the lowest-index polygon of the same group sharing exactly that edge, whose
     vertices all lie within PLANE_TOL of the receiver's Newell plane through its vertex 0, and the merged loop must stay
@@ -2098,9 +2105,14 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
     dropped = {i: 0 for i in loops}
     adjacent = collections.defaultdict(set)
 
+    vloops = collections.defaultdict(set)
+
     def index(i, add):
         for edge in edges(loops[i]):
             (adjacent[edge].add if add else adjacent[edge].discard)(i)
+        if refuse_tjunction:
+            for v in loops[i]:
+                (vloops[v].add if add else vloops[v].discard)(i)
     for i in loops:
         index(i, True)
     for i in list(loops):
@@ -2132,6 +2144,10 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                         continue
                     if straight == 'reject' and np.any(t == 0):
                         continue
+                    if refuse_tjunction and np.any(t == 0):
+                        mv_ = np.asarray(merged)[t == 0]
+                        if any(vloops[v] - {i, j} for v in mv_):
+                            continue
                     if refuse_straight is not None and np.any(t == 0):
                         qx = tv[list(merged)][:, :2]
                         ax, cx = np.roll(qx, 1, 0), np.roll(qx, -1, 0)
