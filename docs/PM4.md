@@ -958,7 +958,7 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   drop a corner flat in height (dz under 1 mm) and 0.03–1.1 mm from straight, while most it accepts are folded
   (dz 3–142 mm) or bent more; the rule makes Westfall_Stable 1103922 polygons 874/875 and FarmB 1774/1775/1857, but
   loses the FarmB lone triangle 1862, two HumanTwoStory ones and five 29_19 FARM polygons. The bake-time test is
-  something else; `python -I sjoins.py`-style listings (stage-2 joins via `pm4gen._JOIN_LOG`) show the cases.
+  something else; the stage-2 joins can be listed through the debug hooks `pm4gen._STAGE2_LOG` and `_JOIN_LOG`.
   The stage-2 test frame rechecked after cut-first: 'raw' 991 / 409, no float32 snap 991 / 408.
 
 **MSUR order** — "cut by another object" as the 29_18 WMO head rule: 213 body polygons are cut too (`cut2`).
