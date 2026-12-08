@@ -306,7 +306,8 @@ The recipe as far as the files pin it down; the subsections give the evidence.
       would remove less than 0.01 yd², or a part thinner than 4 cm, is skipped; a thin strip between the 2 yd line and
       the cutter's edge goes with a removed part of 0.3 yd² or more) and merge the pieces again, the cut pieces first
       (ordered by the first cutter that cut their polygon), then the uncut polygons; drop step groups the merge makes into a single polygon ([Removed floor](#removed-floor));
-   4. per placement: fan each polygon from vertex 0, place in float32, cut under the other objects' merged floors,
+   4. per placement: fan each polygon from vertex 0, place in float32, cut under the other objects' floors (a WMO cuts
+      with its stage-1 polygons fanned and merged again, an M2 with its merged triangles),
       clip to the tile, drop triangles under 0.01 yd², merge with the M2 merge (but 7 mm straight); collapse edges
       under 0.1 yd, drop polygons under 0.01 yd².
 
@@ -374,9 +375,10 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and stage-1 cuts skipped when the removed part is thinner than 4 cm | 984 | 2658 | 407 | 6611 | 1008 |
 | and a thin strip beyond the 2 yd line, inside the cutter, goes with a removed part of 0.3 yd² or more | 990 | 2667 | 409 | 6611 | 1008 |
 | and the re-merge after the cut takes the cut pieces first (in cut order) | 1000 | 2712 | 410 | 6668 | 1008 |
-| and the cut pieces ordered by the first cutter that cut their polygon | **1008** | **2712** | **410** | **6682** | **1008** |
+| and the cut pieces ordered by the first cutter that cut their polygon | 1008 | 2712 | 410 | 6682 | 1008 |
+| and a WMO cuts other objects with its stage-1 polygons, fanned and merged again, not its uncut floors | **1008** | **2758** | **414** | **6682** | **1008** |
 
-The last row is the generator now (`pm4gen.WMO_CUT_PIECES_FIRST`, `WMO_CLEARANCE_STRIP`, `STRIP_MIN_R`, `WMO_MIN_REMOVED_WIDTH`, `WELD`, `WMO_MODEL_STRAIGHT_TOL`, `WMO_FINAL_STRAIGHT_TOL`, `WMO_FAN_MIN_AREA`, `WMO_CLIP_FIRST`, `WMO_FINAL_SNAP32`, `WMO_FINAL_STRAIGHT`,
+The last row is the generator now (`pm4gen.OTHERS_CUTTER_SOURCE`, `FANNED_GROUPS`, `WMO_CUT_PIECES_FIRST`, `WMO_CLEARANCE_STRIP`, `STRIP_MIN_R`, `WMO_MIN_REMOVED_WIDTH`, `WELD`, `WMO_MODEL_STRAIGHT_TOL`, `WMO_FINAL_STRAIGHT_TOL`, `WMO_FAN_MIN_AREA`, `WMO_CLIP_FIRST`, `WMO_FINAL_SNAP32`, `WMO_FINAL_STRAIGHT`,
 `WMO_MODEL_STRAIGHT`, `WMO_OTHERS_CUT`, `WMO_MIN_REMOVED`, `MIN_EDGE`, `WMO_SUBTRACT_FACES`,
 `WMO_OTHERS_SUBTRACT_FACES`, `WMO_OWN_PLANE0`, `M2_OWN_PLANE0`, `WMO_CUT_DZ`, `WMO_REMERGE_EACH`; all but the first
 few found by the other agent. The cutter-plane bound alone takes 46_52 from 6270 to 6497: the tower's roofs cross
@@ -528,7 +530,7 @@ alone and gives triangle 1 to a neighbouring cut polygon, which needs that polyg
 | WMO floors | 32_23 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|
 | the other pipeline (`--other-objects --plane-epsilon .01`) | 903 | 342 | **6515** | **1009** |
-| `pm4gen` | **1008** | **410** | **6682** | 1008 |
+| `pm4gen` | **1008** | **414** | **6682** | 1008 |
 
 Its remaining parts made no difference in `pm4gen`:
 - protect-cuts (`WMO_PROTECT_CUTS`);
@@ -559,10 +561,18 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
 - **WMOs: merged before the cut.** Cutting the merged polygons instead of the triangles gains everywhere (32_23 716 →
   737, 46_52 5374 → 5623). M2s cut triangles: their cut pieces keep the vertex 0 of the triangle they came from (11
   windmill polygons lose it with the polygon cut).
-- **Other objects' cuts.** Floors under another object's merged floors are cut the same way, cutters **lowest first**
+- **Other objects' cuts.** Floors under another object's floors are cut the same way, cutters **lowest first**
   (mean corner height). The other object's faces may cross the floor, so it is also split along their plane (WestfallShed
   1113211 under WestfallChurch 1113034: the part above the church roof stays). WMO cutters are placed in float64, not
-  rounded.
+  rounded. **A WMO cuts with its stage-1 polygons, fanned and merged again (working, 2026-12-08;
+  `OTHERS_CUTTER_SOURCE='fanned'`)**, not with its walkable triangles merged without cuts: 29_19 410 → 414, 29_18
+  2712 → 2758, the rest and the M2s unchanged. Found on 29_19, where 70 never-made cut corners fitted no category:
+  34 lie on an edge of another object's *file* polygon 0.1–2.3 yd above, and cutting with the other WMOs' file
+  polygons (an oracle) gives 431. The HumanTwoStory placements next to the farms gain most (29_19 uid 1092293 at
+  (6920, 1465, 424), `camGoto 6920.0 1465.0 450 0 -60`, and 1098938). Variants: the stage-1 polygons unfanned 413 /
+  2743; the other WMO's placed, clipped stage-2 floors 410 / 2758; its finished floors (cut by the others too) 410;
+  objects in MODF order cutting later ones with their finished floors 411, reversed 409; the merge mode 'drop' 413 /
+  2761.
 - **Trims along walls are mostly the 2 yd cut (working, 2026-12-07).** Floor edges along walls are cut lines under the
   walkable tops of those walls, benches and beams, not a separate wall rule: of the 196 cut corners of missed 32_23
   polygons that the generator never makes, 69 lie on an edge of one of the WMO's own cutters 0.05–2.1 yd above, 45 on
@@ -634,7 +644,7 @@ link at all).
 2. Walkable triangles of at least **1 yd²** (kept ones down to 1.035, dropped up to 0.918; the filter acts on triangles,
    not merged polygons: windmill t9 is lone because its neighbour t8 was dropped).
 3. **The cut**: under the model's own merged floors, then under the other objects' merged floors, lowest first (an M2's
-   triangles of 1 yd² or more merged, a WMO's walkable triangles merged per group and placed); 0.005 yd² minimum cut
+   triangles of 1 yd² or more merged, a WMO's stage-1 polygons fanned and merged again, placed; with its uncut merged floors the M2 scores are the same); 0.005 yd² minimum cut
    (`pm4gen.MIN_REMOVED`), no cut of a part thinner than 4 cm (`M2_MIN_REMOVED_WIDTH`).
 4. Each piece clipped to the tile, vertices within 5 mm welded (2 mm gives the same M2 scores).
 5. The directed merge as one group with the **0.2 mm convexity limit** (`pm4gen.STRICT_EPS`): on all 11 windmills,
@@ -691,7 +701,7 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1008 / 1349 (1438 generated) | 29_18 2712 / 5734, 29_19 410 / 766, 46_52 6682 / 9189, 60_1 1008 / 1048 |
+| WMO floors | 1008 / 1349 (1438 generated) | 29_18 2758 / 5734, 29_19 414 / 766, 46_52 6682 / 9189, 60_1 1008 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -700,7 +710,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1008 / 1349 (75%), 29_18 2712 / 5734, 29_19 410 / 766, 46_52 6682 / 9189,
+Scores now (exact rings): WMO floors 32_23 1008 / 1349 (75%), 29_18 2758 / 5734, 29_19 414 / 766, 46_52 6682 / 9189,
 60_1 1008 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -708,9 +718,9 @@ Scores now (exact rings): WMO floors 32_23 1008 / 1349 (75%), 29_18 2712 / 5734,
 
 | kind of miss | 32_23 | 29_19 | what it needs |
 |---|---|---|---|
-| cut: a cut corner the generator never makes | 99 | 152 | the cut applied to other pieces (below) |
-| cut: a cut corner only on a generated edge | 120 | 109 | the cut line is there; the pieces are split or merged differently |
-| cut: every cut corner made | 55 | 40 | the partition of the cut pieces |
+| cut: a cut corner the generator never makes | 99 | 154 | the cut applied to other pieces (below) |
+| cut: a cut corner only on a generated edge | 120 | 105 | the cut line is there; the pieces are split or merged differently |
+| cut: every cut corner made | 55 | 38 | the partition of the cut pieces |
 | uncut: an edge along no mesh edge | 41 | 46 | a fan diagonal kept, or another vertex 0 (below) |
 | uncut: every edge on mesh edges | 26 | 9 | merge order |
 | generated, no file floor at its centre | 80 (117 yd²) | 53 (25 yd²) | removal (small) |

@@ -628,6 +628,10 @@ WMO_FINAL_REFUSE_TJ = False  # experiment: the stage-2 merge refuses a join that
 WMO_FINAL_CUT_FIRST = False  # experiment: the stage-2 merge takes the pieces cut by other objects first
 REFUSE_STRAIGHT_DZ = None  # experiment: with WMO_FINAL_REFUSE_STRAIGHT, only corners flat in height (within this of the neighbours' 3D segment) are refused
 REFUSE_STRAIGHT_MIN = 0.0  # experiment: with WMO_FINAL_REFUSE_STRAIGHT, corners closer than this to straight are not refused
+OTHERS_CUTTER_SOURCE = 'fanned'  # a WMO as another object's cutter: its stage-1 polygons (own cut, lone-polygon rule, re-merge) fanned from vertex 0 and merged again per group (the stage-2 merge, in model space), placed. 'uncut' (its walkable triangles merged without cuts): 29_19 410, 29_18 2712; 'stage1' (not fanned): 413 / 2743; 'stage2' (its placed stage-2 floors, clipped): 410 / 2758
+_CUR_XY = None  # the tile of the wmo_floors call that cuts by other objects (OTHERS_CUTTER_SOURCE 'stage2')
+FANNED_GROUPS = True  # OTHERS_CUTTER_SOURCE 'fanned' merges per WMO group (False: the same scores)
+FANNED_MERGE = 'strict'  # the merge mode of OTHERS_CUTTER_SOURCE 'fanned' ('drop': 29_19 413, 29_18 2761)
 WMO_CUT_DZ = 0.03  # yd: a WMO's own (stage-1) cut removes a part whose centroid lies more than this under the cutter
                   # (the other agent's 0.03 yd gap guard; 0.1 as on M2s: 32_23 922, 46_52 6420; 0.01: 799, 6126)
 WMO_CUT_PLANE = 'fit'  # experiment: 'newell0' puts a WMO's own cutters at their Newell plane through vertex 0
@@ -1222,6 +1226,28 @@ def cutter_polygons(o):
     in model coordinates, then placed. World loops, cached on the object."""
     if '_cutter_polygons' in o:
         return o['_cutter_polygons']
+    if o['kind'] == 'wmo' and OTHERS_CUTTER_SOURCE == 'stage1':
+        if '_stage1' not in o:
+            wmo_floors(0, 0, o, clip=False, others=None)
+        o['_cutter_polygons'] = list(o.get('_stage1', []))
+        return o['_cutter_polygons']
+    if o['kind'] == 'wmo' and OTHERS_CUTTER_SOURCE == 'stage2' and _CUR_XY is not None:
+        key_ = ('_stage2', _CUR_XY)
+        if key_ not in o:
+            o[key_] = [np.stack([ORIGIN - q['P'][:, 0], ORIGIN - q['P'][:, 1], q['P'][:, 2]], -1) for q in wmo_floors(_CUR_XY[0], _CUR_XY[1], o, others=None)]
+        return o[key_]
+    if o['kind'] == 'wmo' and OTHERS_CUTTER_SOURCE == 'fanned':
+        if '_stage1' not in o:
+            wmo_floors(0, 0, o, clip=False, others=None)
+        Ps = o.get('_stage1', [])
+        vw, inv = np.unique(np.round(np.vstack(Ps), 6), axis=0, return_inverse=True) if Ps else (np.zeros((0, 3)), [])
+        ft, fg, k_ = [], [], 0
+        for P, gp in zip(Ps, o.get('_stage1_g', [0] * len(Ps))):
+            ids = inv[k_:k_ + len(P)]; k_ += len(P)
+            ft += [[ids[0], ids[q], ids[q + 1]] for q in range(1, len(P) - 1)]
+            fg += [gp if FANNED_GROUPS else 0] * (len(P) - 2)
+        o['_cutter_polygons'] = [vw[r] for r in directed_merge(vw, np.array(ft, int).reshape(-1, 3), np.array(fg, int), np.ones(len(ft), bool), FANNED_MERGE, stol=WMO_FINAL_STRAIGHT_TOL)] if ft else []
+        return o['_cutter_polygons']
     out = []
     if o['kind'] == 'm2':
         c = models.m2_collision(o['m']['file'])
@@ -1481,6 +1507,9 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None):
     merge per WMO group; tile clipping; polygons under MIN_AREA_3D dropped.
     Class: 0x10 | 0x02 for an exterior group (MOGP 0x8) | 0x01 for MOGP 0x8000 (working)."""
     import walk_groups as WG
+    global _CUR_XY
+    if others is not None:
+        _CUR_XY = (x, y)
     rng = rng or np.random.default_rng(0)
     rules = WMO_RULES if rules is None else rules
     g, t, L, f, gs = wmo_collision(o['m']['file'])
@@ -1816,6 +1845,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                     d0 = np.linalg.norm(verts[np.asarray(r)] - v0, axis=1)
                     ra2.append(np.roll(np.asarray(r), -int(d0.argmin())) if d0.min() <= WELD else r)
                 ra = ra2
+        o['_stage1'] = [models.place(verts[np.asarray(r)], o['m']) for r in ra]
+        o['_stage1_g'] = [int(lg[info['members'][0]]) for info in tra]
         nl_, ng_, nm_, fring, ring_src = [], [], [], [], []
         if WMO_FAN_CUT_FIRST and WMO_FAN_AFTER != 'pieces':
             # stage-1 polygons holding a cut piece first (as M2 cut pieces go to the front), each group stable
