@@ -618,10 +618,12 @@ STRIP_MIN_R = 0.3  # yd2: WMO_CLEARANCE_STRIP only next to a removed part of at 
 _STAGE2_LOG = None  # debug hook: a list collecting each WMO's stage-2 merge input (and, via tr, its output members)
 _JOIN_LOG = None  # debug hook: a list collecting every join of directed_merge (receiver and donor members, merged loop, turns)
 WMO_FINAL_REFUSE_STRAIGHT = None  # experiment: yd, the stage-2 merge refuses a join that makes a corner straighter than this (xy distance from its neighbours' segment)
-_REFUSE_BORDER = None  # the tile's stored-frame origin for WMO_FINAL_REFUSE_STRAIGHT (border corners exempt)
+_REFUSE_BORDER = None  # (x, y) for WMO_FINAL_REFUSE_STRAIGHT (border corners exempt)
 WMO_FINAL_PLANE_TOL = None  # experiment: yd, the plane tolerance of the stage-2 WMO merge (None: PLANE_TOL)
 WMO_FAN_CUT_FIRST = False  # experiment: stage 2 takes the fans of stage-1 polygons holding a cut piece first (True) or last ('last')
-WMO_CUT_PIECES_FIRST = 'w1asc'  # the stage-1 re-merge takes the cut pieces first, ordered by the first own cutter that cut their source (stable), then the whole polygons (False: 32_23 990, 29_19 409, 29_18 2667, 46_52 6611; True, cut order: 1000 / 410 / 2712 / 6668); other orders 'last', 'rev', 'revsrc', 'srcrev', 'wasc', 'wdesc', 'w1desc', 'area_asc', 'area_desc', 'n_desc'
+WMO_CUT_PIECES_FIRST = 'first_last'  # cut pieces by first cutter, ties by last cutter, then whole polygons ('w1asc': first cutter
+                                    # only, stable; False / True: no cut-first / cut order; also 'last', 'rev', 'revsrc', 'srcrev',
+                                    # 'wasc', 'wdesc', 'w1desc', 'area_asc', 'area_desc', 'n_desc'; docs/PM4.md)
 M2_CUT_PIECES_FIRST = False  # experiment: the M2 merge takes the cut pieces first (True) or last ('last')
 _CUT_TAGS = []  # subtract_cut's last call: per output piece (last cutter index that changed it, first one), (-1, -1) if never cut
 WMO_FINAL_REFUSE_TJ = False  # experiment: the stage-2 merge refuses a join that drops a straight corner another polygon still uses (a T-junction)
@@ -632,6 +634,9 @@ OTHERS_CUTTER_SOURCE = 'fanned'  # a WMO as another object's cutter: its stage-1
 _CUR_XY = None  # the tile of the wmo_floors call that cuts by other objects (OTHERS_CUTTER_SOURCE 'stage2')
 FANNED_GROUPS = True  # OTHERS_CUTTER_SOURCE 'fanned' merges per WMO group (False: the same scores)
 FANNED_MERGE = 'strict'  # the merge mode of OTHERS_CUTTER_SOURCE 'fanned' ('drop': 29_19 413, 29_18 2761)
+M2_CUTTER_SOURCE = 'merged'  # experiment: an M2 as a WMO's other-object cutter: 'merged' triangles, 'final' its finished (cut, clipped) floors
+_IN_M2FINAL = False  # M2_CUTTER_SOURCE 'final': set while an M2's finished floors are built (no recursion)
+_CUR_OBJS = None  # the object list of the wmo_floors call that cuts by other objects (M2_CUTTER_SOURCE 'final')
 WMO_CUT_DZ = 0.03  # yd: a WMO's own (stage-1) cut removes a part whose centroid lies more than this under the cutter
                   # (the other agent's 0.03 yd gap guard; 0.1 as on M2s: 32_23 922, 46_52 6420; 0.01: 799, 6126)
 WMO_CUT_PLANE = 'fit'  # experiment: 'newell0' puts a WMO's own cutters at their Newell plane through vertex 0
@@ -655,6 +660,7 @@ CUTTER_MIN_TRI = M2_MIN_TRIANGLE  # yd2: walkable M2 triangles that go into the 
 CUTTER_MIN_POLY = 0.0  # yd2: merged cutter polygons smaller than this do not cut
 MIN_REMOVED = 0.005     # yd2: a cutter that would take away less than this (3D area) leaves the piece whole
 WMO_MIN_REMOVED = 0.01  # yd2: the same in a WMO's own (stage-1) cut; the PM4 polygon floor (0: 32_23 876, 46_52 5926; 0.01: 892, 6104)
+WMO_PARTITION_CELLS = True  # use the collision-derived partitions in the own cut
 M2_CUT_DZ = 0.1         # yd: faces less than this above the floor do not cut (32_23 and 29_19 best from 0.1 to 0.3)
 
 
@@ -682,6 +688,17 @@ def _pieces(tris_idx, walk, area):
     return pid, pa
 
 
+def tile_limit(index):
+    """Stored-frame clip plane. The bake rounds the tile width before multiplying by the tile index."""
+    return float(np.float32(index * float(np.float32(TILE))))
+
+
+def border_distance(S, x, y):
+    """Distance of each stored-frame point to the nearest tile clip plane."""
+    return np.minimum.reduce([abs(S[:, 0] - tile_limit(y)), abs(S[:, 0] - tile_limit(y + 1)),
+                              abs(S[:, 1] - tile_limit(x)), abs(S[:, 1] - tile_limit(x + 1))])
+
+
 def tile_clip(P, x, y):
     """Sutherland-Hodgman against the tile's four borders (stored frame; the file's x is coordinate 1), each pass
     starting from the last vertex, so the output starts at a crossing when vertex 0 is inside (see tile_clip_ordered)."""
@@ -690,7 +707,7 @@ def tile_clip(P, x, y):
         for end, sign in ((tile, 1), (tile + 1, -1)):
             if not poly:
                 return np.empty((0, 3))
-            limit = float(np.float32(end * 1600 / 3))
+            limit = tile_limit(end)
             result = []
             a = poly[-1]
             da = sign * (a[axis] - limit)
@@ -702,7 +719,7 @@ def tile_clip(P, x, y):
                     result.append(b)
                 a, da = b, db
             poly = result
-    return np.asarray(poly)
+    return np.asarray(poly).reshape(-1, 3)
 
 
 def tile_clip_ordered(P, x, y):
@@ -716,7 +733,7 @@ def tile_clip_ordered(P, x, y):
         for end, sign in ((tile, 1), (tile + 1, -1)):
             if not poly:
                 return np.empty((0, 3))
-            limit = float(np.float32(end * 1600 / 3))
+            limit = tile_limit(end)
             out = []
             m = len(poly)
             for k in range(m):
@@ -730,10 +747,11 @@ def tile_clip_ordered(P, x, y):
                     c[axis] = limit
                     out.append(c)
             poly = out
-    return np.asarray(poly)
+    return np.asarray(poly).reshape(-1, 3)
 
 
 CUT_EPS = 1e-5     # yd: a point this close to a cutting plane counts as on it
+CUT_FACE_EPS = 1e-4  # yd: two corners this close to a plane support a cut along it
 WELD = 5e-3        # yd: cut-piece vertices closer than this are one vertex in the merge (2 mm: 32_23 978, 29_19 398, 46_52 6580; M2s unchanged)
 
 
@@ -759,6 +777,18 @@ def _split(poly, n, d, eps=None):
             f.append(c)
             b.append(c)
     return (f if len(f) >= 3 else None), (b if len(b) >= 3 else None)
+
+
+def _inside_planes(piece, planes):
+    for normal, distance in planes:
+        piece, _ = _split(piece, -normal, -distance)
+        if piece is None:
+            break
+    return piece
+
+
+def _supports_cut_face(ring, normal, distance):
+    return np.count_nonzero(abs(ring @ normal - distance) <= CUT_FACE_EPS) >= 2
 
 
 def _crossing(A, n, d, eps=None):
@@ -971,7 +1001,7 @@ def _newell0_plane(P):
     return n, float(n @ P[0])
 
 
-def _remerge_pieces(pieces):
+def _remerge_pieces(pieces, bends=None):
     """The pieces of one source polygon merged again with the directed merge (WMO_REMERGE_EACH, the other agent's join
     after each cutter)."""
     pts = np.vstack([np.asarray(P, np.float64) for P in pieces])
@@ -987,26 +1017,78 @@ def _remerge_pieces(pieces):
             loops.append(tuple(lp))
     if not loops:
         return pieces
-    return [list(V[r]) for r in directed_merge(V, loops, np.zeros(len(loops), int), np.ones(len(loops), bool), 'drop')]
+    trace = [] if bends is not None else None
+    rings = directed_merge(V, loops, np.zeros(len(loops), int), np.ones(len(loops), bool), 'drop', track=trace)
+    if trace is not None:
+        for i, (ring, info) in enumerate(zip(rings, trace)):
+            raw = info['loop']
+            if len(raw) == len(ring):
+                # This also preserves the fallback for cleanup with fewer than three corners.
+                continue
+            repaired = raw[_cut_bend_turns(V[raw]) != 0]
+            if len(repaired) <= len(ring):
+                continue
+            polygon = V[repaired]
+            perimeter = np.linalg.norm(polygon[:, :2] - np.roll(polygon[:, :2], 1, axis=0), axis=1).sum()
+            if _area_xy(polygon) - _area_xy(V[ring]) > WELD * perimeter:
+                rings[i] = repaired
+                bends.extend(V[repaired[~np.isin(repaired, ring)]])
+    return [list(V[ring]) for ring in rings]
+
+
+def _cut_bend_turns(points):
+    """Keep one corner of a nearly coincident pair that together form a convex bend."""
+    turns = boundary_turns(points)
+    straight = turns == 0
+    if np.count_nonzero(straight) < 2:
+        return turns
+    pairs = straight & np.roll(straight, -1) & ~np.roll(straight, 1) & ~np.roll(straight, -2)
+    for i in np.flatnonzero(pairs):
+        pair = points[[i, (i + 1) % len(points)], :2]
+        if np.linalg.norm(pair[0] - pair[1]) > STRAIGHT_TOL:
+            continue
+        a, b = points[[(i - 1) % len(points), (i + 2) % len(points)], :2]
+        edge = b - a
+        length = np.linalg.norm(edge)
+        if length <= STRAIGHT_TOL:
+            continue
+        offset = pair - a
+        bend = offset[:, 0] * edge[1] - offset[:, 1] * edge[0]
+        corner = int(np.argmax(bend))
+        if bend[corner] > STRAIGHT_TOL * length:
+            turns[(i + corner) % len(points)] = bend[corner]
+    return turns
 
 def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, plane0=None, order='edges', min_removed=None,
                  faces=None, plane='fit', remerge=False, min_width=0.0, min_rest=0.0, split_clearance=True,
-                 strip=0.0):
+                 strip=0.0, skip_same_surface=False, cutter_planes=None, allow_cutter=None, allow_piece=None, on_cut=None,
+                 remerge_pieces=None, prefer_long_cut_side=None, keep_overlap=None, history=None, connect=None):
     """The M2 cut (docs/PM4.md, "M2 floors"): each floor piece loses the part R that lies inside a cutter's outline (xy) and
     less than `clearance` under its fit plane (and above it, where plane0 marks a cutter that may cross the floor); R
     goes when its centroid lies more than dz_min under the cutter and its 3D area is at least min_removed (MIN_REMOVED).
     Only a piece that loses something is split: the rest of it is cut along R's bounding planes in turn, one convex part
-    per plane. The cutters act in list order. Returns [(triangle index, polygon)]."""
+    per plane. The cutters act in list order. The WMO cell pass can supply the original planes for trimmed cutter
+    outlines, filter candidate pairs and pieces, and collect accepted cuts. A proposal can also supply a re-merge
+    function for the receiver's surviving pieces and select cuts that split a long supported side first.
+    With supported faces, keep_overlap can spare the original intersection before any strip extension.
+    Returns [(triangle index, polygon)]."""
     min_removed = MIN_REMOVED if min_removed is None else min_removed
     faces = SUBTRACT_FACES if faces is None else faces
+    global _CUT_TAGS
     if not len(cutters):
-        return [(j, T[j]) for j in walk]
+        whole = [(j, T[j]) for j in walk]
+        _CUT_TAGS = [(-1, -1)] * len(whole)
+        return whole
     m = len(cutters)
     clr = np.broadcast_to(np.asarray(clearance, np.float64), (m,))
     dzm = np.broadcast_to(np.asarray(dz_min, np.float64), (m,))
-    pl = [fit_plane(P) if plane == 'fit' else _newell0_plane(P) for P in cutters]
+    pl = ([fit_plane(P) if plane == 'fit' else _newell0_plane(P) for P in cutters]
+          if cutter_planes is None else cutter_planes)
     clo = np.array([P.min(0) for P in cutters])
     chi = np.array([P.max(0) for P in cutters])
+    if skip_same_surface:
+        # A nonplanar WMO ring can lie below its own fitted plane. Compare 3D corners independent of vertex 0.
+        cutter_corners = [frozenset(map(tuple, P)) for P in cutters]
     hs, ne = [], []
     for w, C in enumerate(cutters):
         n, d = pl[w]
@@ -1030,30 +1112,37 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
         n, d = pl[w]
         return (d - n @ q) / n[2]
     out = []
-    global _CUT_TAGS
     _CUT_TAGS = []
     for j in walk:
         A = T[j]
         alo, ahi = A.min(0), A.max(0)
         cand = np.flatnonzero(np.all(chi[:, :2] >= alo[:2] - 1e-4, 1) & np.all(clo[:, :2] <= ahi[:2] + 1e-4, 1) &
                               (chi[:, 2] > alo[2] + np.minimum(dzm, 0) - 1e-3) & (clo[:, 2] < ahi[2] + clr))
+        if skip_same_surface:
+            corners = frozenset(map(tuple, A))
+            cand = [w for w in cand if cutter_corners[w] != corners]
+        if allow_cutter is not None:
+            cand = [w for w in cand if allow_cutter(j, w)]
         pieces = [list(A)]
         tag = {}
         for w in cand:
             nxt = []
+            fragments = [] if history is not None else None
             for P in pieces:
+                if allow_piece is not None and not allow_piece(j, w, P, hs):
+                    nxt.append(P)
+                    continue
                 rest, inside = [], P
                 planes = hs[w]
                 if faces:
                     # only the planes the removed part R has a face on (R found first)
-                    R = P
-                    for n_, d_ in planes:
-                        R, _ = _split(R, -n_, -d_)
-                        if R is None:
-                            break
+                    R = _inside_planes(P, planes)
                     if R is not None:
                         Ra = np.asarray(R)
-                        planes = [(n_, d_) for n_, d_ in planes if np.sum(np.abs(Ra @ n_ - d_) <= 1e-4) >= 2]
+                        if keep_overlap is not None and keep_overlap(j, w, Ra):
+                            nxt.append(P)
+                            continue
+                        planes = [(n_, d_) for n_, d_ in planes if _supports_cut_face(Ra, n_, d_)]
                         if strip > 0 and (STRIP_ANY or (dzm[w] < h_at(w, np.mean(Ra, 0)) < clr[w] and
                                           not (min_removed > 0 and area3d(Ra) < min_removed) and
                                           not (min_width > 0 and _thickness(Ra) < min_width))):
@@ -1076,14 +1165,12 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                                         _STRIP_LOG.append(dict(P=np.asarray(P), S=np.asarray(S), R=Ra, C=cutters[w], w=int(w), j=int(j)))
                             if drop_:
                                 hw = [pl_ for q_, pl_ in enumerate(hs[w]) if q_ not in drop_]
-                                R2 = P
-                                for n_, d_ in hw:
-                                    R2, _ = _split(R2, -n_, -d_)
-                                    if R2 is None:
-                                        break
+                                R2 = _inside_planes(P, hw)
                                 if R2 is not None:
                                     Ra = np.asarray(R2)
-                                    planes = [(n_, d_) for n_, d_ in hw if np.sum(np.abs(Ra @ n_ - d_) <= 1e-4) >= 2]
+                                    planes = [(n_, d_) for n_, d_ in hw if _supports_cut_face(Ra, n_, d_)]
+                        if prefer_long_cut_side is not None and prefer_long_cut_side(j, w):
+                            planes = _long_cut_side_first(Ra, planes)
                 for n_, d_ in planes:
                     f, b = _split(inside, -n_, -d_)      # front of (-n): n.q - d < 0 side is "inside"
                     if f is None:
@@ -1092,21 +1179,895 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                     if b is not None and not (min_rest > 0 and _thickness(np.array(b)) < min_rest):
                         rest.append(b)
                     inside = f
-                if inside is None or not dzm[w] < h_at(w, np.mean(inside, 0)) < clr[w] or                         (min_removed > 0 and area3d(np.array(inside)) < min_removed) or                         (min_width > 0 and _thickness(np.array(inside)) < min_width):
+                if inside is None or not dzm[w] < h_at(w, np.mean(inside, 0)) < clr[w]:
                     nxt.append(P)
                     continue
+                removed = np.asarray(inside)
+                accepted = not ((min_removed > 0 and area3d(removed) < min_removed) or
+                                (min_width > 0 and _thickness(removed) < min_width))
+                if fragments is not None:
+                    fragments.append(_CutFragment(P, removed, rest, accepted, False))
+                if not accepted:
+                    nxt.append(P)
+                    continue
+                if on_cut is not None:
+                    on_cut(j, w, P, inside)
+                first = tag.get(id(P), (int(w), int(w)))[1]
                 for b_ in rest:
-                    tag[id(b_)] = (int(w), tag.get(id(P), (int(w),))[0])
+                    tag[id(b_)] = (int(w), first)
                 nxt += rest
+            if fragments:
+                if connect is not None and connect(j, w):
+                    for part in _connected_wmo_cuts(fragments, min_removed):
+                        pos = next(i for i, ring in enumerate(nxt) if ring is part.parent)
+                        nxt[pos:pos+1] = part.outside
+                        first = tag.get(id(part.parent), (int(w), int(w)))[1]
+                        for ring in part.outside:
+                            tag[id(ring)] = (int(w), first)
+                        if on_cut is not None:
+                            on_cut(j, w, part.parent, part.removed)
+                        index = next(i for i, f in enumerate(fragments) if f is part)
+                        fragments[index] = part._replace(accepted=True, extended=True)
+                history[j].append((w, fragments))
             if remerge and len(nxt) > 1 and (len(nxt) != len(pieces) or any(a_ is not b_ for a_, b_ in zip(nxt, pieces))):
                 old_first = min([tag[id(a_)][1] for a_ in nxt if id(a_) in tag] or [int(w)])
-                nxt = _remerge_pieces(nxt)
+                nxt = _remerge_pieces(nxt) if remerge_pieces is None else remerge_pieces(j, nxt)
                 for a_ in nxt:
                     tag[id(a_)] = (int(w), old_first)
             pieces = nxt
         out += [(j, np.array(P)) for P in pieces]
         _CUT_TAGS += [tag.get(id(P), (-1, -1)) for P in pieces]
     return out
+
+
+# ---------------------------------------------------------------- model-space WMO floor cells
+
+def _side_planes(ring):
+    """Outward vertical planes for a counterclockwise outline."""
+    span = np.roll(ring, -1, axis=0) - ring
+    normal = np.column_stack([span[:, 1], -span[:, 0], np.zeros(len(ring))])
+    normal /= np.maximum(np.linalg.norm(normal, axis=1)[:, None], 1e-12)
+    return list(zip(normal, np.einsum('ij,ij->i', normal, ring)))
+
+
+def _projected_span(points):
+    if len(points) < 2:
+        return 0.
+    return np.linalg.norm(points[:, None, :2] - points[None, :, :2], axis=2).max()
+
+
+def _long_cut_side_first(removed, planes):
+    """Split the longest supported cutter side first when the leading side is very short."""
+    if len(planes) < 2 or planes[0][0][2] != 0:
+        return planes
+    supports = []
+    for i, (normal, distance) in enumerate(planes):
+        if normal[2] != 0:
+            continue
+        edge = removed[abs(removed @ normal - distance) <= CUT_EPS]
+        if len(edge) >= 2:
+            supports.append((i, _projected_span(edge)))
+    if not supports or supports[0][0] != 0 or supports[0][1] >= MIN_EDGE:
+        return planes
+    best, length = max(supports, key=lambda pair: pair[1])
+    return [planes[best], *planes[:best], *planes[best + 1:]] if best and length >= MIN_EDGE else planes
+
+
+def _projected_overlap(ring, outlines):
+    """Sum the projected overlap of a ring and the convex pieces of a cutter."""
+    return sum(_area_xy(np.asarray(part)) for outline in outlines
+               if (part := _inside_planes(list(ring), outline)) is not None)
+
+
+def _distance_to_edges(points, starts, spans):
+    offset = np.asarray(points)[..., None, :] - starts
+    length2 = np.maximum(np.einsum('ij,ij->i', spans, spans), 1e-18)
+    fraction = np.clip(np.sum(offset * spans, axis=-1) / length2, 0, 1)
+    return np.linalg.norm(offset - fraction[..., None] * spans, axis=-1).min(axis=-1)
+
+
+def _within_cutter_overlap(original, trimmed):
+    """Keep the old split if a single trimmed overlap leaves no difference wider than the weld."""
+    if len(trimmed) < 3 or area3d(trimmed) <= CUT_EPS:
+        return False
+    normal = newell(trimmed)
+    spans = np.roll(trimmed, -1, axis=0) - trimmed
+    offsets = original[:, None, :] - trimmed
+    inside = (np.cross(spans, offsets) @ normal >= -1e-10).all(1)
+    near_plane = abs((original - trimmed[0]) @ normal) <= WELD
+    return bool(((inside & near_plane) | (_distance_to_edges(original, trimmed, spans) <= WELD)).all())
+
+
+def _keep_wmo_seams(pieces, cutters, remnants, active, min_area):
+    """Carry intact cutter edges across the new boundary left by an earlier covering floor."""
+    seams = []
+    for w in sorted(active):
+        outline = cutters[w]
+        old_planes = _side_planes(outline)
+        for remnant in remnants[w]:
+            intact, cover = [], []
+            for normal, distance in _side_planes(remnant):
+                side = next((i for i, (n, d) in enumerate(old_planes)
+                             if abs(n @ normal - 1) <= CUT_EPS and abs(d - distance) <= CUT_EPS), None)
+                if side is None:
+                    cover.append((normal, distance))
+                else:
+                    ends = outline[[side, (side + 1) % len(outline)]]
+                    if (np.linalg.norm(ends[:, None, :] - remnant, axis=2).min(1) <= CUT_EPS).all():
+                        intact.append((normal, distance))
+            for normal, distance in intact:
+                split = []
+                for ring, tag in pieces:
+                    signed = ring @ normal - distance
+                    crosses = False
+                    for cover_normal, cover_distance in cover:
+                        on = abs(ring @ cover_normal - cover_distance) <= CUT_EPS
+                        if np.any(on & np.roll(on, -1)) and np.any(signed[on] < -CUT_EPS) and np.any(signed[on] > CUT_EPS):
+                            crosses = True
+                            break
+                    if crosses:
+                        a, b = _split(list(ring), normal, distance)
+                        if a is not None and b is not None:
+                            a, b = np.asarray(a), np.asarray(b)
+                            if min(area3d(a), area3d(b)) >= min_area:
+                                on = a[abs(a @ normal - distance) <= CUT_EPS]
+                                if len(on) >= 2:
+                                    along = on[:, 0] * normal[1] - on[:, 1] * normal[0]
+                                    seams.append(on[[along.argmin(), along.argmax()]])
+                                split.extend([(a, tag), (b, tag)])
+                                continue
+                    split.append((ring, tag))
+                pieces = split
+    return pieces, seams
+
+
+def _wmo_floor_corner(side1, side2, rings):
+    """Intersect two cut planes on a receiver face, allowing weld error at the face boundary."""
+    best, closest = None, np.inf
+    for ring in rings:
+        for indices in triangulate_ring(range(len(ring))):
+            face = ring[list(indices)]
+            spans = np.roll(face, -1, axis=0) - face
+            normal = np.cross(spans[0], spans[1])
+            length = np.linalg.norm(normal)
+            if length <= 1e-12:
+                continue
+            normals_, distances = zip(side1, side2, fit_plane(face))
+            if abs(np.linalg.det(normals_)) < CUT_EPS:
+                continue
+            point = np.linalg.solve(normals_, distances)
+            normal /= length
+            height = (point - face[0]) @ normal
+            offset = point - height * normal - face
+            error = _distance_to_edges(point, face, spans)
+            if np.all(np.cross(spans, offset) @ normal >= -1e-9):
+                error = min(error, abs(height))
+            if error <= WELD and error < closest:
+                best, closest = point, error
+    return best
+
+
+def _area_xy(ring):
+    xy = np.asarray(ring)[:, :2]
+    x, y = (xy - xy[0]).T
+    return abs(np.sum(x * np.roll(y, -1) - y * np.roll(x, -1))) / 2
+
+
+def _wmo_cell(cutters, groups, fit, clearance, kept, remnants, changed, cuts):
+    """Find a unique convex cell bounded by a trimmed diagonal, two cutter sides and an earlier clearance face."""
+    used = sorted({w for w, _, _ in cuts})
+    clipped_triangles = [w for w in used if len(cutters[w]) == 3 and any(len(p) == 4 for p in remnants[w])]
+    if not clipped_triangles:
+        return None
+    clearance_faces, cutter_sides = [], []
+    for w, before, removed in cuts:
+        normal, distance = fit[w]
+        below = distance - clearance * normal[2]
+        if _supports_cut_face(removed, normal, below):
+            clearance_faces.append((w, (normal, below + WELD), before))
+        if changed[w]:
+            for side in _side_planes(cutters[w]):
+                if _supports_cut_face(removed, *side):
+                    cutter_sides.append((w, side, before))
+
+    cell = None
+    for w in clipped_triangles:
+        outline = cutters[w]
+        for remnant in remnants[w]:
+            if len(remnant) != 4:
+                continue
+            short = int(np.linalg.norm(remnant[1] - remnant[3]) < np.linalg.norm(remnant[0] - remnant[2]))
+            anchor, end = remnant[[short, short + 2]]
+            if np.linalg.norm(outline - anchor, axis=1).min() > CUT_EPS:
+                anchor, end = end, anchor
+                if np.linalg.norm(outline - anchor, axis=1).min() > CUT_EPS:
+                    continue
+            direction = end[:2] - anchor[:2]
+            length = np.linalg.norm(direction)
+            if length <= WELD:
+                continue
+            normal = np.array([direction[1], -direction[0], 0]) / length
+            diagonal = normal, normal @ anchor
+            for i, side in enumerate(_side_planes(outline)):
+                endpoints = outline[[i, (i + 1) % len(outline)]]
+                if np.linalg.norm(endpoints - anchor, axis=1).min() > CUT_EPS:
+                    continue
+                if (np.linalg.norm(endpoints[:, None, :] - remnant, axis=2).min(1) > CUT_EPS).any():
+                    continue
+                a = _wmo_floor_corner(side, diagonal, kept)
+                if a is None:
+                    continue
+                for older, other_side, floor in cutter_sides:
+                    if older >= w or groups[older] != groups[w]:
+                        continue
+                    d = _wmo_floor_corner(other_side, diagonal, [floor])
+                    if d is None or (d[:2] - end[:2]) @ direction <= 0:
+                        continue
+                    for first, band, support in clearance_faces:
+                        if first >= older or groups[first] != groups[w]:
+                            continue
+                        b = _wmo_floor_corner(side, band, kept)
+                        c = _wmo_floor_corner(other_side, band, [support])
+                        if b is None or c is None:
+                            continue
+                        ring = np.array([a, b, c, d])
+                        if np.any(boundary_turns(ring) <= 0) or newell(ring)[2] < WALKABLE:
+                            continue
+                        planes = _side_planes(ring)
+                        covered = sum(_area_xy(overlap) for piece in kept if (overlap := _inside_planes(list(piece), planes)) is not None)
+                        perimeter = np.linalg.norm(ring - np.roll(ring, -1, axis=0), axis=1).sum()
+                        if abs(_area_xy(ring) - covered) <= WELD * perimeter:
+                            if cell is not None:
+                                return None
+                            cell = ring
+    return cell
+
+
+def _replace_wmo_cell(pieces, cell):
+    """Put the cell first so welding keeps its corners, then retain the outside of its siblings."""
+    planes = _side_planes(cell)
+    lo, hi = cell.min(0), cell.max(0)
+    outside, replaced = [], []
+    for ring, tag in pieces:
+        if np.any(ring.max(0) < lo) or np.any(ring.min(0) > hi):
+            outside.append((ring, tag))
+            continue
+        overlap = _inside_planes(list(ring), planes)
+        if overlap is None or area3d(np.asarray(overlap)) <= CUT_EPS:
+            outside.append((ring, tag))
+            continue
+        replaced.append(tag)
+        inside = list(ring)
+        for normal, distance in planes:
+            inside, rest = _split(inside, -normal, -distance)
+            if rest is not None:
+                outside.append((np.asarray(rest), tag))
+            if inside is None:
+                break
+    if replaced:
+        return [(cell, min(replaced, key=lambda pair: pair[::-1]))] + outside
+    return None
+
+
+def _wmo_shallow_rim(raw, groups, receivers, receiver_groups, cutters, cutter_groups, planes):
+    """Recognize a shallow underlap joined by two downward collision triangles in the same group."""
+    def edges(ring):
+        points = list(map(tuple, ring))
+        return {frozenset((a, b)) for a, b in zip(points, points[1:] + points[:1])}
+
+    neighbors = collections.defaultdict(set)
+    borders = {}
+    for i in np.flatnonzero(_nz(raw) < 0):
+        borders[i] = edges(raw[i])
+        for edge in borders[i]:
+            neighbors[groups[i], edge].add(i)
+
+    def contacts(ring, group):
+        return {i for edge in edges(ring) for i in neighbors.get((group, edge), ())}
+
+    lower = [contacts(p, g) for p, g in zip(receivers, receiver_groups)]
+    upper = [contacts(p, g) for p, g in zip(cutters, cutter_groups)]
+
+    def keep(j, w, removed):
+        if receiver_groups[j] != cutter_groups[w] or not lower[j] or not upper[w]:
+            return False
+        normal, distance = planes[w]
+        if np.max((distance - removed @ normal) / normal[2]) >= M2_CUT_DZ:
+            return False
+        area = _area_xy(removed)
+        if area <= CUT_EPS:
+            return False
+        xy = removed[:, :2]
+        perimeter = np.linalg.norm(xy - np.roll(xy, 1, axis=0), axis=1).sum()
+        for a in lower[j] - upper[w]:
+            for b in upper[w] - lower[j]:
+                if not borders[a] & borders[b]:
+                    continue
+                # Reverse downward winding for outward side planes. Count the strip only once.
+                left, right = raw[a, ::-1].astype(float), raw[b, ::-1].astype(float)
+                side = _side_planes(right)
+                if _projected_overlap(left, [side]) > CUT_EPS:
+                    continue
+                covered = _projected_overlap(removed, [_side_planes(left), side])
+                if covered > 0 and area - covered <= WELD * perimeter:
+                    return True
+        return False
+
+    return keep
+
+
+# A proposal is local to one input fragment. Keep the actual split, including
+# rejected pieces, until all fragments have seen the same cutter.
+_CutFragment = collections.namedtuple('_CutFragment', 'parent removed outside accepted extended')
+
+
+def _shared_side(a, b):
+    """Positive-length common side of two convex cells, allowing a partial overlap."""
+    for normal, distance in _side_planes(a):
+        other = b[abs(b @ normal - distance) <= CUT_EPS]
+        if len(other) < 2:
+            continue
+        along = np.array([normal[1], -normal[0], 0.])
+        x = a[abs(a @ normal - distance) <= CUT_EPS] @ along
+        y = other @ along
+        if min(x.max(), y.max()) - max(x.min(), y.min()) > CUT_EPS:
+            return normal, distance
+    return None
+
+
+def _connected_wmo_cuts(fragments, min_area):
+    """Continue a cut across an artificial split only when both sides of
+    its boundary continue and the accepted side leaves a sub-floor sliver."""
+    if len(fragments) < 2:
+        return
+    small = [f for f in fragments if f.accepted and len(f.outside) == 1
+             and area3d(np.asarray(f.outside[0])) < min_area]
+    for part in fragments:
+        if part.accepted or len(part.outside) != 1:
+            continue
+        for other in small:
+            if (_shared_side(part.removed, other.removed) is not None and
+                    _shared_side(np.asarray(part.outside[0]), np.asarray(other.outside[0])) is not None):
+                yield part
+                break
+
+
+class _WmoSubdivision:
+    """One model-space pass. Indices refer to original merged outlines,
+    never the expanded list of alternate cutters. Keep ordered histories
+    separately for cutter-on-cutter and cutter-on-floor subtraction."""
+    def __init__(self, receivers, receiver_groups, cutters, cutter_groups, planes, clearance):
+        self.receivers, self.receiver_groups = receivers, receiver_groups
+        self.cutters, self.cutter_groups = cutters, cutter_groups
+        self.caps = [(n, d - clearance * n[2]) for n, d in planes]
+        self.upper = collections.defaultdict(list)
+        self.lower = collections.defaultdict(list)
+        self.remnants = [[] for _ in cutters]
+        self.cells = {}
+        self.enabled = False
+        self.sources = None
+
+    def source_faces(self, index, cutter=False):
+        """Group, MOVI and original collision triangle, before outline merging."""
+        src = self.sources
+        for i in src['cutter_sources' if cutter else 'receiver_sources'][index]:
+            yield src['groups'][i], src['movi'][i], src['raw'][i]
+
+    @property
+    def connected(self):
+        return any(f.extended for events in self.lower.values() for _, parts in events for f in parts)
+
+    def inherited(self, a):
+        # A shared edge must still have two incident pieces and come from
+        # an earlier cutter. Don't transfer an arbitrary fan diagonal.
+        parts = [r for r in self.remnants[a] if area3d(r) >= WMO_MIN_REMOVED]
+        for i, p in enumerate(parts):
+            for q in parts[i+1:]:
+                seam = _shared_side(p, q)
+                if seam is None or _supports_cut_face(self.cutters[a], *seam):
+                    continue
+                for source, fragments in self.upper[a]:
+                    if any(f.accepted for f in fragments) and _supports_cut_face(self.cutters[source], *seam):
+                        yield seam
+                        break
+
+    def rim_regions(self, j):
+        """Two neighboring roof faces meet at clearance on the same side of
+        a receiver. Follow the first split to the rim before re-merge drops
+        that endpoint. Join the shared cap point to the rim and its corner."""
+        events = self.lower[j]
+        if len(events) < 2:
+            return
+        group = self.receiver_groups[j]
+        first, fragments = events[0]
+        if group != self.cutter_groups[first] or len(fragments) != 1:
+            return
+        initial = fragments[0]
+        if not initial.accepted or len(initial.outside) != 3:
+            return
+        normal, distance = self.caps[first]
+        strip = np.asarray(initial.outside[-1])
+        if not _supports_cut_face(initial.removed, normal, distance):
+            return
+        on_cap = abs(strip @ normal - distance) <= CUT_EPS
+        cap, rim = strip[on_cap], strip[~on_cap]
+        if len(cap) != 2 or len(rim) != 2:
+            return
+        receiver = self.receivers[j]
+
+        def shared(points, ring):
+            return np.linalg.norm(points[:, None] - ring, axis=2).min(1) < CUT_EPS
+
+        def triangle(a, b, c):
+            return np.array([a, b, c] if np.cross(b - a, c - a)[2] > 0 else [c, b, a])
+
+        for side in initial.outside[:-1]:
+            side = np.asarray(side)
+            corners = side[shared(side, receiver)]
+            far = rim[~shared(rim, side)]
+            if len(side) != 3 or len(corners) != 1 or len(far) != 1:
+                continue
+            edge = np.vstack([rim, corners])
+            if not any(np.max(abs(edge @ n - d)) < CUT_EPS for n, d in _side_planes(receiver)):
+                continue
+            for w, parts in events[1:]:
+                if self.cutter_groups[w] != group or len(parts) != 1:
+                    continue
+                part = parts[0]
+                if not part.accepted or len(part.outside) != 1 or not shared(side, part.parent).all():
+                    continue
+                if not self.adjacent(first, w) or not _supports_cut_face(part.removed, *self.caps[w]):
+                    continue
+                at = shared(cap, part.removed)
+                if at.sum() != 1:
+                    continue
+                apex = cap[at][0]
+                n, d = self.caps[w]
+                if abs(apex @ n - d) > CUT_FACE_EPS:
+                    continue
+                if np.cross(far[0] - apex, corners[0] - apex)[2] * np.cross(far[0] - apex, cap[~at][0] - apex)[2] >= 0:
+                    continue
+                yield triangle(corners[0], far[0], apex), triangle(apex, far[0], cap[~at][0])
+
+    def adjacent(self, a, b):
+        return len(set(map(tuple, self.cutters[a])) & set(map(tuple, self.cutters[b]))) == 2
+
+    def supported_regions(self, j, survivors):
+        """Use only connected cells backed by the surviving floor, allowing
+        the same perimeter-scaled weld error on both kinds of subdivision."""
+        def supported(ring):
+            area = _area_xy(ring)
+            if area < WMO_MIN_REMOVED or _thickness(ring) < WMO_MIN_REMOVED_WIDTH:
+                return False
+            perimeter = np.linalg.norm(np.roll(ring[:, :2], 1, axis=0) - ring[:, :2], axis=1).sum()
+            return abs(area - _projected_overlap(ring, outlines)) <= WELD * perimeter
+
+        for proposals in (self.regions(j), self.rim_regions(j)):
+            for cells in proposals:
+                outlines = [_side_planes(p) for p in survivors]
+                if all(map(supported, cells)):
+                    yield cells
+
+    def regions(self, j):
+        """Trace a continuous clearance boundary to a wall on the receiver.
+        Form both sides of the inherited seam by half-space intersection."""
+        receiver = self.receivers[j]
+        group = self.receiver_groups[j]
+        events = {w: [f.removed for f in parts if f.accepted] for w, parts in self.lower[j]}
+        across = [w for w in events if group != self.cutter_groups[w]
+                  and any(_supports_cut_face(r, *self.caps[w]) for r in events[w])]
+        if len(across) < 2:
+            return
+        base = fit_plane(receiver)
+        error = receiver @ base[0] - base[1]
+        if np.max(abs(error)) > WELD:
+            return
+        flat = receiver.copy()
+        flat[:, 2] -= error / base[0][2]
+
+        def cross(a, b):
+            lhs, rhs = zip(base, a, b)
+            return np.linalg.solve(lhs, rhs) if abs(np.linalg.det(lhs)) > CUT_EPS else None
+
+        def inside(point, ring):
+            return point is not None and all(n @ point - d <= WELD for n, d in _side_planes(ring))
+
+        def on_cut(point, w):
+            return any(inside(point, r) for r in events[w])
+
+        def region(planes, start):
+            # Reject open chains, unsupported extensions and slivers.
+            clip = _inside_planes(list(flat), planes)
+            if clip is None:
+                return None
+            ring = np.asarray(clip)
+            if not all(_supports_cut_face(ring, *plane) for plane in planes):
+                return None
+            if any(_supports_cut_face(ring, *plane) for plane in _side_planes(receiver)):
+                return None
+            return np.roll(ring, -np.linalg.norm(ring - start, axis=1).argmin(), axis=0)
+
+        def opposite(side):
+            n, d = side
+            return -n, -d
+
+        def chain(path):
+            # Follow adjacent source faces while the clearance contours
+            # actually meet on the accepted removals of both cutters.
+            a = path[-1]
+            following = []
+            for b in across:
+                if b in path or self.cutter_groups[b] != self.cutter_groups[a]:
+                    continue
+                if not self.adjacent(a, b):
+                    continue
+                mid = cross(self.caps[a], self.caps[b])
+                if on_cut(mid, a) and on_cut(mid, b):
+                    following.append(b)
+            # Two directions from the initial split. Stop at any later branch.
+            if len(path) > 1 and len(following) > 1:
+                return
+            for b in following:
+                extended = path + [b]
+                yield extended
+                yield from chain(extended)
+
+        for a in across:
+            for seam in self.inherited(a):
+                if not on_cut(cross(seam, self.caps[a]), a):
+                    continue
+                for path in chain([a]):
+                    b = path[-1]
+                    for edge in _side_planes(self.cutters[b]):
+                        end = cross(edge, self.caps[b])
+                        if not on_cut(end, b):
+                            continue
+                        side = seam if seam[0] @ end < seam[1] else opposite(seam)
+                        for w, removed in events.items():
+                            if self.cutter_groups[w] != group:
+                                continue
+                            sides = _side_planes(self.cutters[w])
+                            for k, face in enumerate(sides):
+                                if not any(_supports_cut_face(r, *face) for r in removed):
+                                    continue
+                                join = cross(face, side)
+                                if not inside(join, self.cutters[w]):
+                                    continue
+                                cell = region([edge, opposite(face), side] + [self.caps[t] for t in path], end)
+                                if cell is None:
+                                    continue
+                                for neighbor in (sides[k-1], sides[(k+1) % len(sides)]):
+                                    turn = cross(side, neighbor)
+                                    if turn is None:
+                                        continue
+                                    adjacent = region([opposite(side), opposite(face), neighbor], turn)
+                                    if adjacent is not None:
+                                        yield cell, adjacent
+
+    def partition(self, pieces, seams):
+        global _CUT_TAGS
+        rows = collections.defaultdict(list)
+        for (j, ring), tag in zip(pieces, _CUT_TAGS):
+            rows[j].append((ring, tag))
+        for j, row in rows.items():
+            if len(self.lower.get(j, ())) < 2:
+                continue
+            choices = self.supported_regions(j, [p for p, _ in row])
+            cells = next(choices, None)
+            if cells is None or next(choices, None) is not None:
+                continue
+            for cell in cells:
+                row = _replace_wmo_cell(row, cell)
+                if not row:
+                    break
+            if row:
+                rows[j] = row
+                self.cells[j] = cells
+                for cell in cells:
+                    seams.extend(np.stack([cell, np.roll(cell, -1, axis=0)], axis=1))
+        if not self.cells:
+            return pieces
+        _CUT_TAGS = [tag for row in rows.values() for _, tag in row]
+        return [(j, p) for j, row in rows.items() for p, _ in row]
+
+
+def _subtract_wmo_cells(receivers, receiver_groups, cutters, cutter_groups, *, raw, groups, subdivision=None, **options):
+    """Partition own cuts using collision-derived support, bends and receiver boundaries."""
+    walk = np.arange(len(receivers))
+    if not cutters or not options['split_clearance'] or not WMO_PARTITION_CELLS:
+        return subtract_cut(receivers, walk, cutters, **options), []
+    fit = fit_plane if options['plane'] == 'fit' else _newell0_plane
+    planes = [fit(p) for p in cutters]
+    rim = _wmo_shallow_rim(raw, groups, receivers, receiver_groups, cutters, cutter_groups, planes)
+    state = _WmoSubdivision(receivers, receiver_groups, cutters, cutter_groups, planes, options['clearance'])
+    state.enabled = subdivision is not None
+    if state.enabled:
+        state.sources = subdivision
+    same_group_cuts = collections.defaultdict(list)
+    later_cuts = collections.defaultdict(list)
+    first_cuts = {}
+
+    def remember_cut(j, w, before, removed):
+        removal = (w, np.asarray(removed))
+        first_cuts.setdefault(j, removal)
+        if receiver_groups[j] == cutter_groups[w]:
+            same_group_cuts[j].append(removal)
+            if w != first_cuts[j][0]:
+                later_cuts[j, w].append((np.asarray(before), removal[1]))
+
+    baseline, seams = _subtract_cross_group_wmo_cells(receivers, receiver_groups, cutters, cutter_groups,
+                                                     planes, remember_cut, rim, state, **options)
+    pieces = baseline
+    if same_group_cuts:
+        pieces = _replay_wmo_bends(receivers, cutters, cutter_groups, planes, baseline, same_group_cuts, rim, **options)
+        first = {(j, w): [(receivers[j], removed)] for j, (w, removed) in first_cuts.items()
+                 if receiver_groups[j] == cutter_groups[w]}
+        for cuts, is_first in ((first, True), (later_cuts, False)):
+            pieces = _replay_wmo_perimeter_cuts(receivers, receiver_groups, cutters, cutter_groups, planes,
+                                                baseline, pieces, cuts, rim, is_first, **options)
+    if subdivision is not None:
+        pieces = state.partition(pieces, seams)
+        subdivision['changed'] = bool(state.cells) or state.connected
+        if subdivision.get('trace') is not None:
+            subdivision['trace'](state)
+    return pieces, seams
+
+
+def _subtract_cross_group_wmo_cells(receivers, receiver_groups, cutters, cutter_groups, planes, on_cut, rim, state, **options):
+    """Retain a cross-group partition when trimmed outlines define one supported cell."""
+    global _CUT_TAGS
+    walk = np.arange(len(receivers))
+    remnants = state.remnants
+    for w, piece in subtract_cut(cutters, range(len(cutters)), cutters, **options, cutter_planes=planes, history=state.upper,
+                                 allow_cutter=lambda j, w: w < j and cutter_groups[j] == cutter_groups[w]):
+        remnants[w].append(piece)
+    def connect(j, w):
+        return receiver_groups[j] == cutter_groups[w]
+
+    def lower(indices):
+        return subtract_cut(receivers, indices, cutters, **options, cutter_planes=planes,
+                            on_cut=on_cut, keep_overlap=rim, history=state.lower,
+                            connect=connect if state.enabled else None)
+
+    if not any(len(p) == 3 and any(len(r) == 4 for r in rest) for p, rest in zip(cutters, remnants)):
+        return lower(walk), []
+
+    changed = [len(rest) != 1 or not np.array_equal(rest[0], p) for p, rest in zip(cutters, remnants)]
+    expanded, indices, replacement, alternatives = [], [], [], []
+    for w, outline in enumerate(cutters):
+        rest = remnants[w] if changed[w] else []
+        alternatives.append(range(len(expanded) + 1, len(expanded) + 1 + len(rest)))
+        expanded.extend([outline, *rest])
+        indices.extend([w] * (1 + len(rest)))
+        replacement.extend([False] + [True] * len(rest))
+
+    def cross_group(j, source):
+        return receiver_groups[j] != cutter_groups[source]
+
+    def permit_piece(j, w, piece, halfspaces):
+        source = indices[w]
+        if replacement[w] or not changed[source] or not cross_group(j, source):
+            return True
+        original = _inside_planes(piece, halfspaces[w])
+        if original is None:
+            return False
+        for alternate in alternatives[source]:
+            trimmed = _inside_planes(piece, halfspaces[alternate])
+            if trimmed is not None and _within_cutter_overlap(np.asarray(original), np.asarray(trimmed)):
+                return True
+        return False
+
+    cuts = collections.defaultdict(list)
+
+    def remember(j, w, before, removed):
+        cuts[j].append((indices[w], np.asarray(before), np.asarray(removed)))
+
+    expanded_options = dict(options, plane0=options['plane0'][indices])
+    proposal = subtract_cut(receivers, walk, expanded, **expanded_options, cutter_planes=[planes[w] for w in indices],
+                            allow_cutter=lambda j, w: not replacement[w] or cross_group(j, indices[w]),
+                            keep_overlap=lambda j, w, r: rim(j, indices[w], r), allow_piece=permit_piece, on_cut=remember)
+    by_receiver = collections.defaultdict(list)
+    for (j, ring), (last, first) in zip(proposal, _CUT_TAGS):
+        if j in cuts:
+            by_receiver[j].append((ring, (indices[last] if last >= 0 else last, indices[first] if first >= 0 else first)))
+    selected, seams = {}, []
+    for j, pieces in by_receiver.items():
+        used = {w for w, _, _ in cuts[j]}
+        if not any(len(cutters[w]) == 3 and any(len(p) == 4 for p in remnants[w]) for w in used):
+            continue
+        active = {w for w in used if changed[w] and cross_group(j, w)}
+        pieces, borders = _keep_wmo_seams(pieces, cutters, remnants, active, options['min_removed'])
+        cell = _wmo_cell(cutters, cutter_groups, planes, options['clearance'], [p for p, _ in pieces], remnants, changed, cuts[j])
+        if cell is None:
+            continue
+        replaced = _replace_wmo_cell(pieces, cell)
+        if replaced is not None:
+            selected[j] = replaced
+            seams.extend(borders)
+            seams.extend(np.stack([cell, np.roll(cell, -1, axis=0)], axis=1))
+
+    baseline = lower([j for j in walk if j not in selected])
+    if not selected:
+        return baseline, []
+    combined = [(*piece, tag) for piece, tag in zip(baseline, _CUT_TAGS)]
+    combined.extend((j, ring, tag) for j, pieces in selected.items() for ring, tag in pieces)
+    combined.sort(key=lambda row: row[0])
+    _CUT_TAGS = [tag for _, _, tag in combined]
+    return [(j, ring) for j, ring, _ in combined], seams
+
+
+def _replay_wmo_bends(receivers, cutters, groups, planes, baseline, cuts, rim, **options):
+    """Try all same-group cover, keeping a replay only if it preserves a material bend."""
+    global _CUT_TAGS
+    tags = _CUT_TAGS
+    exposed = collections.defaultdict(list)
+    used = sorted({w for events in cuts.values() for w, _ in events})
+    for w, ring in subtract_cut(cutters, used, cutters, **options, cutter_planes=planes,
+                                allow_cutter=lambda j, w: groups[j] == groups[w]):
+        exposed[w].append(ring)
+    changed = {w for w in used if len(exposed[w]) != 1 or not np.array_equal(exposed[w][0], cutters[w])}
+    sides = {w: [_side_planes(ring) for ring in exposed[w]] for w in changed}
+    chosen = collections.defaultdict(set)
+    for j, events in cuts.items():
+        for w, removed in events:
+            if w not in changed or w in chosen[j]:
+                continue
+            overlap = _projected_overlap(removed, sides[w])
+            xy = removed[:, :2]
+            perimeter = np.linalg.norm(xy - np.roll(xy, 1, axis=0), axis=1).sum()
+            if _area_xy(removed) - overlap > WELD * perimeter:
+                chosen[j].add(w)
+    chosen = {j: sources for j, sources in chosen.items() if sources}
+    if not chosen:
+        _CUT_TAGS = tags
+        return baseline
+
+    expanded, indices, originals, alternatives = [], [], [], {}
+    active = {w for sources in chosen.values() for w in sources}
+    for w, cutter in enumerate(cutters):
+        originals.append(len(expanded))
+        expanded.append(cutter)
+        indices.append(w)
+        if w in active:
+            alternatives[w] = range(len(expanded), len(expanded) + len(exposed[w]))
+            expanded.extend(exposed[w])
+            indices.extend([w] * len(exposed[w]))
+
+    def permit_piece(j, w, piece, halfspaces):
+        source = indices[w]
+        if source not in chosen[j]:
+            return w == originals[source]
+        original = _inside_planes(piece, halfspaces[originals[source]])
+        equivalent = False
+        if original is not None:
+            for other in alternatives[source]:
+                trimmed = _inside_planes(piece, halfspaces[other])
+                if trimmed is not None and _within_cutter_overlap(np.asarray(original), np.asarray(trimmed)):
+                    equivalent = True
+                    break
+        return (w == originals[source]) == equivalent
+
+    bends = collections.defaultdict(list)
+    replay_options = dict(options, plane0=options['plane0'][indices])
+    proposal = subtract_cut(receivers, sorted(chosen), expanded, **replay_options,
+                            cutter_planes=[planes[w] for w in indices],
+                            allow_cutter=lambda j, w: w == originals[indices[w]] or indices[w] in chosen[j],
+                            keep_overlap=lambda j, w, r: rim(j, indices[w], r), allow_piece=permit_piece,
+                            remerge_pieces=lambda j, pieces: _remerge_pieces(pieces, bends[j]))
+    selected = {j for j, ring in proposal if bends[j] and
+                np.min(np.linalg.norm(ring[:, None] - np.asarray(bends[j])[None, :], axis=2)) <= WELD}
+    if not selected:
+        _CUT_TAGS = tags
+        return baseline
+    rows = [(j, ring, tag) for (j, ring), tag in zip(baseline, tags) if j not in selected]
+    rows.extend((j, ring, (indices[last] if last >= 0 else last, indices[first] if first >= 0 else first))
+                for (j, ring), (last, first) in zip(proposal, _CUT_TAGS) if j in selected)
+    rows.sort(key=lambda row: row[0])
+    _CUT_TAGS = [tag for _, _, tag in rows]
+    return [(j, ring) for j, ring, _ in rows]
+
+
+def _is_wmo_corner_graze(receiver, cutter, removed, plane, clearance):
+    """Detect a shallow overlap along one side that only grazes a neighboring side."""
+    if len(removed) < 4:
+        return False
+    receiver_sides = _side_planes(receiver)
+    contacts = []
+    for k, (normal, distance) in enumerate(receiver_sides):
+        edge = removed[abs(removed @ normal - distance) <= CUT_EPS]
+        if len(edge) >= 2:
+            contacts.append((k, _projected_span(edge)))
+    if len(contacts) != 2 or contacts[1][0] - contacts[0][0] not in (1, len(receiver) - 1):
+        return False
+    primary, length = max(contacts, key=lambda pair: pair[1])
+    if not min(span for _, span in contacts) < MIN_EDGE <= length:
+        return False
+    normal, distance = receiver_sides[primary]
+    if np.max(distance - removed @ normal) >= length:
+        return False
+
+    def inside(point, sides):
+        return all(n @ point - d <= CUT_EPS for n, d in sides)
+
+    cutter_sides = _side_planes(cutter)
+    if inside(cutter.mean(0), receiver_sides) or inside(receiver.mean(0), cutter_sides):
+        return False
+    if sum(inside(point, receiver_sides) for point in cutter) != 1:
+        return False
+    normal, distance = plane
+    return not any(inside(point, cutter_sides) and
+                   CUT_EPS < (distance - normal @ point) / normal[2] < clearance - CUT_EPS for point in receiver)
+
+
+def _replay_wmo_perimeter_cuts(receivers, receiver_groups, cutters, cutter_groups, planes,
+                               baseline, pieces, cuts, rim, first, **options):
+    """Spare exposed grazes. Later cuts must graze both the original and every affected fragment."""
+    global _CUT_TAGS
+    selected = collections.defaultdict(dict)
+    for (j, w), events in cuts.items():
+        if all(_is_wmo_corner_graze(receivers[j], cutters[w], r, planes[w], options['clearance']) and
+               (first or _is_wmo_corner_graze(before, cutters[w], r, planes[w], options['clearance']))
+               for before, r in events):
+            selected[j][w] = events
+    if not selected:
+        return pieces
+    if pieces is not baseline:
+        # A receiver already partitioned by a supported bend or first graze keeps that partition.
+        original, revised = collections.defaultdict(list), collections.defaultdict(list)
+        for j, ring in baseline:
+            if j in selected:
+                original[j].append(ring)
+        for j, ring in pieces:
+            if j in selected:
+                revised[j].append(ring)
+        selected = {j: w for j, w in selected.items() if len(original[j]) == len(revised[j]) and
+                    all(np.array_equal(a, b) for a, b in zip(original[j], revised[j]))}
+        if not selected:
+            return pieces
+
+    tags = _CUT_TAGS
+    outlines = collections.defaultdict(list)
+    for w, ring in subtract_cut(cutters, sorted({w for sources in selected.values() for w in sources}), cutters, **options, cutter_planes=planes,
+                                allow_cutter=lambda j, w: cutter_groups[j] == cutter_groups[w]):
+        outlines[w].append(_side_planes(ring))
+
+    def exposed(w, removed):
+        xy = removed[:, :2]
+        perimeter = np.linalg.norm(xy - np.roll(xy, 1, axis=0), axis=1).sum()
+        return _area_xy(removed) - _projected_overlap(removed, outlines[w]) <= CUT_EPS * perimeter
+
+    selected = {j: {w for w, events in sources.items() if all(exposed(w, r) for _, r in events)}
+                for j, sources in selected.items()}
+    selected = {j: sources for j, sources in selected.items() if sources}
+    if not selected:
+        _CUT_TAGS = tags
+        return pieces
+
+    replay = subtract_cut(receivers, sorted(selected), cutters, **options, cutter_planes=planes,
+                          keep_overlap=rim, allow_cutter=lambda j, w: w not in selected[j],
+                          prefer_long_cut_side=(lambda j, w: receiver_groups[j] == cutter_groups[w]) if first else None)
+    rows = [(piece, tag) for piece, tag in zip(pieces, tags) if piece[0] not in selected]
+    rows.extend(zip(replay, _CUT_TAGS))
+    rows.sort(key=lambda row: row[0][0])
+    _CUT_TAGS = [tag for _, tag in rows]
+    return [piece for piece, _ in rows]
+
+
+def _wmo_partition_edges(vertices, rings, segments):
+    """Find welded edges on cell seams, including edges shortened by tile clipping."""
+    protected = set()
+    for a, b in segments:
+        span = b - a
+        length = np.linalg.norm(span)
+        if length <= WELD:
+            continue
+        near = np.flatnonzero(np.all(vertices >= np.minimum(a, b) - WELD, axis=1) &
+                              np.all(vertices <= np.maximum(a, b) + WELD, axis=1))
+        distance = _distance_to_edges(vertices[near], a[None], span[None])
+        on = set(near[distance <= WELD])
+        if len(on) >= 2:
+            protected.update((min(i, j), max(i, j)) for ring in rings for i, j in edges(ring) if i in on and j in on)
+    return protected
 
 
 def _min_width(P):
@@ -1139,6 +2100,10 @@ def _cut_order(pieces, iscut, mode, tags=None):
         if mode == 'revsrc':
             return [pc for b in bl[::-1] for pc in b] + whole
         return [pc for b in bl for pc in b[::-1]] + whole
+    if mode == 'first_last' and tags is not None:
+        tagged = [((first, last), pc) for pc, changed, (last, first) in zip(pieces, iscut, tags) if changed]
+        tagged.sort(key=lambda item: item[0])
+        return [pc for _, pc in tagged] + whole
     if mode in ('wdesc', 'wasc', 'w1desc', 'w1asc') and tags is not None:
         ct = [t for c, t in zip(iscut, tags) if c]
         k_ = 0 if mode[1] != '1' else 1
@@ -1231,6 +2196,16 @@ def cutter_polygons(o):
             wmo_floors(0, 0, o, clip=False, others=None)
         o['_cutter_polygons'] = list(o.get('_stage1', []))
         return o['_cutter_polygons']
+    global _IN_M2FINAL
+    if o['kind'] == 'm2' and M2_CUTTER_SOURCE == 'final' and _CUR_XY is not None and not _IN_M2FINAL and _CUR_OBJS is not None:
+        key_ = ('_m2final', _CUR_XY)
+        if key_ not in o:
+            _IN_M2FINAL = True
+            try:
+                o[key_] = [np.stack([ORIGIN - q['P'][:, 0], ORIGIN - q['P'][:, 1], q['P'][:, 2]], -1) for q in m2_floors(_CUR_XY[0], _CUR_XY[1], o, _CUR_OBJS)]
+            finally:
+                _IN_M2FINAL = False
+        return o[key_]
     if o['kind'] == 'wmo' and OTHERS_CUTTER_SOURCE == 'stage2' and _CUR_XY is not None:
         key_ = ('_stage2', _CUR_XY)
         if key_ not in o:
@@ -1239,6 +2214,13 @@ def cutter_polygons(o):
     if o['kind'] == 'wmo' and OTHERS_CUTTER_SOURCE == 'fanned':
         if '_stage1' not in o:
             wmo_floors(0, 0, o, clip=False, others=None)
+        if o.get('_separate_export'):
+            export = dict(o, _export_only=True, _separate_export=False)
+            export.pop('_stage1', None)
+            export.pop('_stage1_g', None)
+            export.pop('_trace_subdivision', None)
+            o['_cutter_polygons'] = cutter_polygons(export)
+            return o['_cutter_polygons']
         Ps = o.get('_stage1', [])
         vw, inv = np.unique(np.round(np.vstack(Ps), 6), axis=0, return_inverse=True) if Ps else (np.zeros((0, 3)), [])
         ft, fg, k_ = [], [], 0
@@ -1447,9 +2429,7 @@ def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_ARE
         # vertices that are neither model vertices nor on the tile border come from a cut
         S_all = to_stored(verts)
         model = {tuple(v) for v in np.round(to_stored(W), 3)}
-        b0, b1 = y * TILE, x * TILE
-        cutv = np.array([tuple(np.round(v, 3)) not in model and min(abs(v[0] - b0), abs(v[0] - b0 - TILE), abs(v[1] - b1),
-                                                                     abs(v[1] - b1 - TILE)) > 0.01 for v in S_all])
+        cutv = np.array([tuple(np.round(v, 3)) not in model for v in S_all]) & (border_distance(S_all, x, y) > 0.01)
         out = []
         tr = []
         if M2_FAN_REMERGE and loops:
@@ -1508,8 +2488,10 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None):
     Class: 0x10 | 0x02 for an exterior group (MOGP 0x8) | 0x01 for MOGP 0x8000 (working)."""
     import walk_groups as WG
     global _CUR_XY
+    global _CUR_OBJS
     if others is not None:
         _CUR_XY = (x, y)
+        _CUR_OBJS = others
     rng = rng or np.random.default_rng(0)
     rules = WMO_RULES if rules is None else rules
     g, t, L, f, gs = wmo_collision(o['m']['file'])
@@ -1662,7 +2644,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
     (WMO_FAN_REMERGE, off: each merged polygon fanned from its vertex 0 and merged again), cut
     under the WMO's own merged floors (all its walkable triangles, merged per group without cuts), in model coordinates;
     pieces welded within WELD and merged per group again; then, as the per-placement stage of M2s, each polygon fanned
-    from its vertex 0, placed in float32 (WMO_FINAL_SNAP32), cut by the other objects' merged floors (WMO_OTHERS_CUT),
+    from its vertex 0, placed in float32 (WMO_FINAL_SNAP32), screened for walkability and cut by the other objects' merged floors (WMO_OTHERS_CUT),
     clipped to the tile (WMO_CLIP_FIRST) and merged with the M2 merge (WMO_FAN_AFTER, WMO_FINAL_STRAIGHT). MSCN sources: an uncut merged polygon keeps its triangles; after the fan pass, a first merged
     polygon wholly inside keeps its sources, else its fan triangles count."""
     fl = wmo_collision(o['m']['file'])[3]
@@ -1674,22 +2656,31 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
     _SEAM_ON = WMO_SEAM_ADJACENCY == 'all' and _SEAM_EDGES is not None
     orings = directed_merge(vertices, tris, g, cw, WMO_CUTTER_STRAIGHT, track=tro, stol=WMO_CUTTER_STRAIGHT_TOL)
     _SEAM_ON = False
+    cutter_groups = [g[info['members'][0]] for info in tro]
+    sources = [info['members'] for info in tro]
     if WMO_FAN_CUTTERS:
         ft = [[r[0], r[k], r[k + 1]] for r in orings for k in range(1, len(r) - 1)]
-        fg = [g[info['members'][0]] for r, info in zip(orings, tro) for k in range(1, len(r) - 1)]
-        orings = directed_merge(vertices, np.array(ft, int).reshape(-1, 3), np.array(fg, int), np.ones(len(ft), bool), 'drop')
-    own = [vertices[r] for r in orings]
-    own = [P for P in own if area3d(P) >= WMO_CUTTER_MIN_POLY]
+        fg = [group for r, group in zip(orings, cutter_groups) for k in range(1, len(r) - 1)]
+        fan_sources = [src for r, src in zip(orings, sources) for k in range(1, len(r) - 1)]
+        tro = []
+        orings = directed_merge(vertices, np.array(ft, int).reshape(-1, 3), np.array(fg, int), np.ones(len(ft), bool), 'drop', track=tro)
+        cutter_groups = [fg[info['members'][0]] for info in tro]
+        sources = [sorted({i for member in info['members'] for i in fan_sources[member]}) for info in tro]
+    grouped = [(vertices[r], group, src) for r, group, src in zip(orings, cutter_groups, sources)]
+    grouped = [row for row in grouped if area3d(row[0]) >= WMO_CUTTER_MIN_POLY]
     if WMO_OWN_CUTTER_FILTER is not None:
-        own = [P for P in own if WMO_OWN_CUTTER_FILTER(o, P)]
+        grouped = [row for row in grouped if WMO_OWN_CUTTER_FILTER(o, row[0])]
     if WMO_OWN_ORDER == 'height':
-        own = sorted(own, key=lambda P: P[:, 2].mean())
+        grouped.sort(key=lambda row: row[0][:, 2].mean())
     elif WMO_OWN_ORDER == 'highest':
-        own = sorted(own, key=lambda P: -P[:, 2].mean())
+        grouped.sort(key=lambda row: -row[0][:, 2].mean())
     elif WMO_OWN_ORDER == 'area':
-        own = sorted(own, key=area3d)
+        grouped.sort(key=lambda row: area3d(row[0]))
     elif WMO_OWN_ORDER == 'reverse':
-        own = own[::-1]
+        grouped.reverse()
+    own = [row[0] for row in grouped]
+    cutter_groups = [row[1] for row in grouped]
+    partition_seams = []
     if WMO_CUT_POLYGONS:
         # merge the kept triangles first, cut the merged polygons, merge the pieces again
         tr0 = []
@@ -1716,6 +2707,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         polys = [vertices[r].astype(np.float64) for r in rings]
         members0 = [info['members'] for info in tr0]
         Lsrc = L
+        receiver_sources = members0
         for _ in range(int(WMO_FAN_REMERGE)):
             # fan each merged polygon from its vertex 0 and merge the fan triangles again
             ft, fg, fring = [], [], []
@@ -1744,6 +2736,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 tr0.append(dict(members=[int(f)]))
             m1 = members0
             members0 = [info['members'] for info in tr0]
+            receiver_sources = [sorted({i for f in mm for i in receiver_sources[fring[f]]}) for mm in members0]
             # MSCN sources: a first-pass polygon wholly inside keeps its own source triangles, else its fan triangles
             nfan = collections.Counter(fring)
             whole = (lambda ri: list(Lsrc[ri])) if isinstance(Lsrc, list) else (lambda ri: list(Lsrc[m1[ri]]))
@@ -1764,14 +2757,22 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             polys = [vertices[f].astype(np.float64) for f in ft]
             Lsrc = [[vertices[f]] for f in ft]
             members0 = fm
+            receiver_sources = [src for r, src in zip(rings, receiver_sources) for k in range(1, len(r) - 1)]
         skey = np.array([mkey[m[0]] for m in members0]) if WMO_MAT_SPLIT else None
         g = np.array([g[m[0]] for m in members0])
-        pieces = subtract_cut(polys, np.arange(len(polys)), own, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
-                              clearance=M2_CLEARANCE if WMO_CLEARANCE is None else WMO_CLEARANCE,
-                              dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
-                              plane0=np.full(len(own), WMO_OWN_PLANE0) if own else None, min_width=WMO_MIN_REMOVED_WIDTH,
-                              min_rest=WMO_MIN_REST_WIDTH, split_clearance=WMO_SPLIT_CLEARANCE,
-                              strip=WMO_CLEARANCE_STRIP)
+        # Keep the ordinary collision fan independent from floor-only subdivisions.
+        subdivision = None if o.get('_export_only') else dict(
+            trace=o.get('_trace_subdivision'), raw=L, movi=_t, groups=_g,
+            receiver_sources=receiver_sources, cutter_sources=[row[2] for row in grouped])
+        pieces, partition_seams = _subtract_wmo_cells(
+            polys, g, own, cutter_groups, raw=L, groups=_g, subdivision=subdivision, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
+            clearance=M2_CLEARANCE if WMO_CLEARANCE is None else WMO_CLEARANCE,
+            dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
+            plane0=np.full(len(own), WMO_OWN_PLANE0) if own else None, min_width=WMO_MIN_REMOVED_WIDTH,
+            min_rest=WMO_MIN_REST_WIDTH, split_clearance=WMO_SPLIT_CLEARANCE,
+            strip=WMO_CLEARANCE_STRIP, skip_same_surface=True)
+        if subdivision and subdivision.get('changed'):
+            o['_separate_export'] = True
     else:
         pieces = subtract_cut(L.astype(np.float64), np.flatnonzero(keep), own, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
                               dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
@@ -1830,13 +2831,17 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
     out = []
     tr = []
     placed = False
+    trimmed_rings = set()
+    cut_vertices = set()
     if WMO_FAN_AFTER:
         # experiment: fan the merged pieces (or, 'pieces', the cut pieces themselves) from vertex 0 and merge again
         tra = []
         if WMO_FAN_AFTER == 'pieces':
             ra, tra = loops, [dict(members=[k]) for k in range(len(loops))]
         else:
-            ra = directed_merge(verts, loops, mk, np.ones(len(loops), bool), WMO_MODEL_STRAIGHT, track=tra, eps=WMO_REMERGE_EPS, stol=WMO_MODEL_STRAIGHT_TOL)
+            ra = directed_merge(verts, loops, mk, np.ones(len(loops), bool), WMO_MODEL_STRAIGHT, track=tra,
+                                eps=WMO_REMERGE_EPS, stol=WMO_MODEL_STRAIGHT_TOL,
+                                protected_edges=_wmo_partition_edges(verts, loops, partition_seams))
             if WMO_ANCHOR_V0 and WMO_CUT_POLYGONS:
                 # start each merged polygon at its first source polygon's vertex 0 when it kept that vertex
                 ra2 = []
@@ -1861,15 +2866,27 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 nm_.append(int(lg[info['members'][0]]) * 1000003 if (WMO_MAT_SPLIT and WMO_MAT_SPLIT_STAGES == 'stage1' and not WMO_PROTECT_CUTS) else mk[info['members'][0]])
                 fring.append(ri)
         loops, lg, mk = nl_, np.array(ng_), np.array(nm_)
+        if not loops:
+            return []
+        Wv = models.place(verts, o['m'])
+        raw_of = {}
+        if clip and WMO_CLIP_FIRST and WMO_FINAL_SNAP32:
+            Wv_raw = Wv
+            Wv = snap32(Wv)
+            raw_of = {tuple(np.round(a, 5)): b for a, b in zip(Wv, Wv_raw)}
+        # A nonplanar merged ring can fan into steep or downward triangles.
+        walk_fan = _nz(Wv[np.asarray(loops)]) >= WALKABLE
+        if not walk_fan.all():
+            trimmed_rings.update(fr for fr, ok in zip(fring, walk_fan) if not ok)
+            valid = np.flatnonzero(walk_fan)
+            if not len(valid):
+                return []
+            loops = [loops[j] for j in valid]
+            lg, mk = lg[valid], mk[valid]
+            fring = [fring[j] for j in valid]
         lsrc = [[verts[list(lp)]] for lp in loops]
         if clip and WMO_CLIP_FIRST:
             # the per-placement stage as for M2s: the fan triangles placed, clipped to the tile, welded, merged
-            Wv = models.place(verts, o['m'])
-            raw_of = {}
-            if WMO_FINAL_SNAP32:
-                Wv_raw = Wv
-                Wv = snap32(Wv)
-                raw_of = {tuple(np.round(a, 5)): b for a, b in zip(Wv, Wv_raw)}
             ring_src = [[models.place(q, o['m']) for q in rs] for rs in ring_src]
             grid2, vw, l2, g2, f2, s2, m2 = collections.defaultdict(list), [], [], [], [], [], []
             def wid(q):
@@ -1896,7 +2913,10 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                                        faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH,
                                        strip=OTHERS_CLEARANCE_STRIP)
                     cnt_j = collections.Counter(j for j, _ in pcs)
-                    cut2 = [cnt_j[j] > 1 or len(P) != len(fanw[j]) or not np.allclose(np.asarray(P), fanw[j]) for j, P in pcs]
+                    cut2 = [cnt_j[j] > 1 or not np.array_equal(P, fanw[j]) for j, P in pcs]
+                    # A fully removed fan triangle has no entry in pcs. Its original ring is partial too.
+                    intact = {j for (j, _), changed in zip(pcs, cut2) if not changed}
+                    trimmed_rings.update(fr for j, fr in enumerate(fring) if j not in intact)
                     loops, lg, fring = [loops[j] for j, _ in pcs], np.array([lg[j] for j, _ in pcs]), [fring[j] for j, _ in pcs]
                     mk = np.array([mk[j] for j, _ in pcs])
                     fanw = [np.asarray(P) for _, P in pcs]
@@ -1909,8 +2929,14 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 if WMO_FAN_MIN_AREA and area3d(Pw) < WMO_FAN_MIN_AREA:
                     continue
                 ids = []
+                new_corners = []
+                if cc:
+                    before_cut = Wv[list(lp)]
+                    new_corners = [v for v in Fw if np.min(np.linalg.norm(before_cut - v, axis=1)) > WELD]
                 for q in Pw:
                     k = wid(np.asarray(q, np.float64))
+                    if any(np.linalg.norm(q - v) < 1e-5 for v in new_corners):
+                        cut_vertices.add(k)
                     if not ids or ids[-1] != k:
                         ids.append(k)
                 if len(ids) > 1 and ids[0] == ids[-1]:
@@ -1932,19 +2958,24 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
     if placed and WMO_FINAL_TEST_FRAME == 'raw':
         tverts = np.array([raw_of.get(tuple(np.round(v, 5)), v) for v in verts])
     global _REFUSE_BORDER
-    _REFUSE_BORDER = (y * TILE, x * TILE) if placed else None
+    _REFUSE_BORDER = (x, y) if placed else None
     if _STAGE2_LOG is not None:
         _STAGE2_LOG.append(dict(obj=o, verts=np.array(verts), loops=list(loops), groups=np.array(lgm), fring=list(fring) if WMO_FAN_AFTER else None, placed=placed, tr=tr))
+    if placed and len(partition_seams):
+        moved = models.place(np.concatenate(partition_seams), o['m'])
+        if WMO_FINAL_SNAP32:
+            moved = snap32(moved)
+        partition_seams = moved.reshape(-1, 2, 3)
     for r, info in zip(directed_merge(verts, loops, lgm, np.ones(len(loops), bool), WMO_FINAL_STRAIGHT if WMO_FAN_AFTER else 'drop', track=tr,
                                       stol=WMO_FINAL_STRAIGHT_TOL, tverts=tverts, eps=WMO_FINAL_EPS,
                                       refuse_straight=WMO_FINAL_REFUSE_STRAIGHT, plane_tol=WMO_FINAL_PLANE_TOL,
-                                      refuse_tjunction=WMO_FINAL_REFUSE_TJ), tr):
+                                      refuse_tjunction=WMO_FINAL_REFUSE_TJ,
+                                      protected_edges=_wmo_partition_edges(verts, loops, partition_seams)), tr):
         S = to_stored(verts[r]) if placed else to_stored(models.place(verts[r], o['m']))
         n0 = len(S)
         clipped = False
         if placed:
-            b0, b1 = y * TILE, x * TILE
-            clipped = bool(np.any(np.minimum.reduce([abs(S[:, 0] - b0), abs(S[:, 0] - b0 - TILE), abs(S[:, 1] - b1), abs(S[:, 1] - b1 - TILE)]) < 1e-3))
+            clipped = bool(np.any(border_distance(S, x, y) < 1e-3))
         elif clip:
             S2 = tile_clip(S, x, y)
             clipped = len(S2) != n0 or not np.allclose(S2, S)
@@ -1952,21 +2983,25 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             if len(S) < 3:
                 continue
         S = finish_polygon(S)
-        if S is None:
+        if S is None or newell(S)[2] < WALKABLE:
             continue
         if WMO_FAN_AFTER and WMO_FAN_MSCN_PARTS:
             # a first merged polygon wholly inside keeps its own sources, else its fan triangles
             cnt = collections.Counter(fring[m] for m in info['members'])
-            sq = [q for ri in cnt for q in (ring_src[ri] if cnt[ri] == nfan[ri] else
+            sq = [q for ri in cnt for q in (ring_src[ri] if cnt[ri] == nfan[ri] and ri not in trimmed_rings else
                                             [lsrc[m][0] for m in info['members'] if fring[m] == ri])]
         else:
             sq = [q for m in info['members'] for q in lsrc[m]]
         src = [to_stored(q) if placed else to_stored(models.place(q, o['m'])) for q in sq]
         gi = int(lg[info['members'][0]])
         fl = gs[gi]['flags'] if gi < len(gs) else 0
-        out.append(dict(P=S, obj=o, mscn=polygon_point(S, False, src, clipped), group=gi, key=o['key'],
-                        cut2=bool(placed and any(cut2[m] for m in info['members'])),
-                        cls=0x10 | (0x02 if fl & 0x8 else 0) | (0x01 if fl & 0x8000 else 0)))
+        # A late-cut corner must survive both tile clipping and the writer's short-edge collapse.
+        cut_by_other = bool(placed and any(cut2[m] for m in info['members']))
+        cut_triangle = False
+        if cut_by_other and len(S) == 3:
+            cut_triangle = any(np.any(np.all(S == to_stored(verts[k]), axis=1)) for k in cut_vertices.intersection(r))
+        out.append(dict(P=S, obj=o, mscn=polygon_point(S, cut_triangle, src, clipped), group=gi, key=o['key'],
+                        cut2=cut_by_other, cls=0x10 | (0x02 if fl & 0x8 else 0) | (0x01 if fl & 0x8000 else 0)))
     return out
 
 
@@ -2123,7 +3158,7 @@ def triangulate_ring(r):
     return out
 
 def directed_merge(vertices, triangles, groups, walkable, straight='drop', track=None, eps=None, stol=None, tverts=None,
-                   refuse_straight=None, plane_tol=None, refuse_tjunction=False):
+                   refuse_straight=None, plane_tol=None, refuse_tjunction=False, protected_edges=()):
     """The directed merge. Receivers are visited in triangle (MOVI) order; each grows while it can: across its edges
     in order from vertex 0, the donor is the lowest-index polygon of the same group sharing exactly that edge, whose
     vertices all lie within PLANE_TOL of the receiver's Newell plane through its vertex 0, and the merged loop must stay
@@ -2131,7 +3166,8 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
     neighbours counts as straight and is dropped; 'reject' refuses a merge that would create one (except where the
     receiver already had it); 'strict' also refuses an inward bend over STRICT_EPS. Earlier surviving polygons stay
     eligible donors. track: per output loop, its member triangles. eps: the inward-bend limit for 'strict' (None:
-    STRICT_EPS). tverts: positions for the convexity and straightness tests (default: vertices)."""
+    STRICT_EPS). tverts: positions for the convexity and straightness tests (default: vertices).
+    protected_edges: undirected vertex-index pairs that separate independently cut floor pieces."""
     tv = vertices if tverts is None else tverts
     loops = {i: tuple(triangles[i]) for i in np.flatnonzero(walkable)}
     members = {i: [i] for i in loops}
@@ -2155,6 +3191,8 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
             n = plane_normal(p)
             joined = False
             for k, (a, b) in enumerate(edges(loop)):
+                if protected_edges and (min(a, b), max(a, b)) in protected_edges:
+                    continue
                 for j in sorted(adjacent.get((b, a), ())):
                     donor = loops[j]
                     if i == j or groups[i] != groups[j] or len(set(loop).intersection(donor)) != 2:
@@ -2195,8 +3233,7 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                             bad_ &= np.abs(q3[:, 2] - (pa[:, 2] + al_ * (pc[:, 2] - pa[:, 2]))) < REFUSE_STRAIGHT_DZ
                         if _REFUSE_BORDER is not None and bad_.any():
                             sx = to_stored(vertices[list(merged)])
-                            b0, b1 = _REFUSE_BORDER
-                            onb = np.minimum.reduce([abs(sx[:, 0] - b0), abs(sx[:, 0] - b0 - TILE), abs(sx[:, 1] - b1), abs(sx[:, 1] - b1 - TILE)]) < 1e-3
+                            onb = border_distance(sx, *_REFUSE_BORDER) < 1e-3
                             bad_ &= ~onb
                         if np.any(bad_):
                             continue

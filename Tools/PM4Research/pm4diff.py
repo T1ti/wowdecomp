@@ -299,23 +299,37 @@ def generate_floors(x, y, objs, verbose=True, skip=frozenset()):
 
 
 def match_polygons(observed, generated):
-    """{observed index: generated index}: same corner count, same winding, corners within 0.006 yd after a cyclic
-    shift; and the set of those that start at the same vertex 0."""
+    """Maximum one-to-one matching of 3D loops, plus matches that preserve vertex 0.
+    Keep the cyclic-shift, winding and corner tolerance of the original WMO floor benchmark."""
     if not observed or not generated:
         return {}, set()
     first = G.NearPoints(np.array([q[0] for q in observed]))
-    out, same0 = {}, set()
-    for j, P in enumerate(generated):
+    choices = []
+    for P in generated:
+        candidates = {}
         for k, v in enumerate(P):
             for i in first.nearby(v):
-                if i in out or len(P) != len(observed[i]):
+                if len(P) != len(observed[i]):
                     continue
                 if np.all(np.linalg.norm(np.roll(P, -k, axis=0) - observed[i], axis=1) <= G.CORNER_TOL):
-                    out[i] = j
-                    if k == 0:
-                        same0.add(i)
-                    break
-    return out, same0
+                    candidates[i] = candidates.get(i, False) or k == 0
+        choices.append(candidates)
+
+    assigned = {}
+
+    def assign(j, visited):
+        for i in choices[j]:
+            if i in visited:
+                continue
+            visited.add(i)
+            if i not in assigned or assign(assigned[i], visited):
+                assigned[i] = j
+                return True
+        return False
+
+    for j in range(len(generated)):
+        assign(j, set())
+    return assigned, {i for i, j in assigned.items() if choices[j][i]}
 
 
 def diff_floors(x, y, p, objs, floors=None):
