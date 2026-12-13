@@ -686,6 +686,11 @@ MIN_REMOVED = 0.005     # yd2: a cutter that would take away less than this (3D 
 WMO_MIN_REMOVED = 0.01  # yd2: the same in a WMO's own (stage-1) cut; the PM4 polygon floor (0: 32_23 876, 46_52 5926; 0.01: 892, 6104)
 WMO_PARTITION_CELLS = True  # use the collision-derived partitions in the own cut
 M2_CUT_DZ = 0.1         # yd: faces less than this above the floor do not cut (32_23 and 29_19 best from 0.1 to 0.3)
+WMO_OTHERS_CUT_POLYGONS = 'fan'  # the stage-2 cut by other objects splits the placed stage-1 polygons, so a cutter edge's
+# plane crosses the whole polygon (the file's extended cut lines end on the stage-1 boundary 265 times, on a fan diagonal
+# 47, on 29_18); 'fan': each fan triangle is clipped to the polygon's kept pieces (29_18 +48 / -39, 29_19 +2 / -2, others
+# unchanged); True: the changed pieces fanned from their own vertex 0 (-21); 'pieces': passed whole (-3); False: the fan
+# triangles are cut one by one
 WMO_CUTTER_MIN_WIDTH = 0.05  # yd: walkable WMO faces thinner than this (_thickness, model space) are not own cutters (FARM's
 # 4.9 cm sill strip 322/339: the file keeps the porch under it on 36 of 43 farms; 29_18 +33 / -1, 29_19 +3, 46_52 +1 / -1;
 # the same up to 0.1, 0.04 nothing, 0.15 29_18 2955; thin faces stay floors)
@@ -3007,7 +3012,71 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 # the fan triangles cut by the other objects' merged floors, lowest first, as M2 floors are
                 Tf = np.array(fanw)
                 Co = _other_cutters(o, cut_by, Tf)
-                if Co:
+                if Co and WMO_OTHERS_CUT_POLYGONS and WMO_FAN_AFTER and WMO_FAN_AFTER != 'pieces':
+                    # cut the stage-1 polygons themselves, then fan the changed pieces
+                    rids = sorted(set(fring))
+                    first = {}
+                    for q_, fr_ in enumerate(fring):
+                        first.setdefault(fr_, q_)
+                    polys = [Wv[list(ra[ri])] for ri in rids]
+                    pcs = subtract_cut(polys, np.arange(len(polys)), Co, np.full(len(Co), M2_CLEARANCE),
+                                       np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ),
+                                       np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
+                                       faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH,
+                                       strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT)
+                    cnt_j = collections.Counter(j for j, _ in pcs)
+                    nloops, nlg, nfr, nmk, nfan, ncut = [], [], [], [], [], []
+                    intact, fan_done = set(), set()
+                    if WMO_OTHERS_CUT_POLYGONS == 'fan':
+                        # keep the polygons' order (subtract_cut may put cut pieces first); a removed polygon has no piece
+                        pcs = sorted(pcs, key=lambda jp: jp[0])
+                    for j, P_ in pcs:
+                        ri = rids[j]; q0 = first[ri]
+                        changed = cnt_j[j] > 1 or len(P_) != len(polys[j]) or not np.allclose(P_, polys[j])
+                        if not changed:
+                            intact.add(ri)
+                            for q_ in [q_ for q_, fr_ in enumerate(fring) if fr_ == ri]:
+                                nloops.append(loops[q_]); nlg.append(lg[q_]); nfr.append(ri); nmk.append(mk[q_]); nfan.append(fanw[q_]); ncut.append(False)
+                            continue
+                        P_ = np.asarray(P_, float)
+                        if WMO_OTHERS_CUT_POLYGONS == 'fan':
+                            # the polygon's split lines cross all its fan triangles: each fan triangle (fan order) clipped
+                            # to each piece of the polygon (piece order)
+                            if j in fan_done:
+                                continue
+                            fan_done.add(j)
+                            pieces_j = [np.asarray(Q_, float) for jj, Q_ in pcs if jj == j]
+                            # each fan triangle clipped to each kept piece with _split along the piece's edges (vertical
+                            # planes), so the parts keep the triangle's vertex order and crossing points
+                            for q_ in [q_ for q_, fr_ in enumerate(fring) if fr_ == ri]:
+                                T_ = [np.asarray(v, float) for v in fanw[q_]]
+                                for Q_ in pieces_j:
+                                    sq = np.sign(np.sum(Q_[:, 0] * np.roll(Q_[:, 1], -1) - np.roll(Q_[:, 0], -1) * Q_[:, 1])) or 1.0
+                                    Pp = T_
+                                    for a_, b_ in zip(Q_, np.roll(Q_, -1, 0)):
+                                        e_ = (b_ - a_)[:2]
+                                        if np.linalg.norm(e_) < 1e-9:
+                                            continue
+                                        nv = sq * np.array([-e_[1], e_[0], 0.0]) / np.linalg.norm(e_)
+                                        Pp, _ = _split(Pp, nv, nv @ a_)
+                                        if Pp is None:
+                                            break
+                                    if Pp is None or area3d(np.asarray(Pp)) < 1e-7:
+                                        continue
+                                    Pp = np.asarray(Pp, float)
+                                    same = len(Pp) == len(T_) and all(np.min(np.linalg.norm(fanw[q_] - v, axis=1)) < 1e-5 for v in Pp)
+                                    nloops.append(loops[q_]); nlg.append(lg[q_]); nfr.append(ri); nmk.append(mk[q_])
+                                    nfan.append(np.asarray(fanw[q_]) if same else Pp); ncut.append(not same)
+                            continue
+                        if WMO_OTHERS_CUT_POLYGONS == 'pieces':
+                            nloops.append(tuple(ra[ri])); nlg.append(lg[q0]); nfr.append(ri); nmk.append(mk[q0]); nfan.append(P_); ncut.append(True)
+                            continue
+                        for k_ in range(1, len(P_) - 1):
+                            nloops.append(tuple(ra[ri])); nlg.append(lg[q0]); nfr.append(ri); nmk.append(mk[q0])
+                            nfan.append(np.array([P_[0], P_[k_], P_[k_ + 1]])); ncut.append(True)
+                    trimmed_rings.update(ri for ri in rids if ri not in intact)
+                    loops, lg, fring, mk, fanw, cut2 = nloops, np.array(nlg), nfr, np.array(nmk), nfan, ncut
+                elif Co:
                     pcs = subtract_cut(fanw, np.arange(len(fanw)), Co, np.full(len(Co), M2_CLEARANCE),
                                        np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ), np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
                                        faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH,
@@ -3250,6 +3319,46 @@ _SEAM_EDGES = None
 _DONOR_MAT = None
 _PRECUT_MAT = None
 _SEAM_ON = False
+
+
+def _inside_convex_xy(p, Q, eps=1e-6):
+    """p (xy) inside the convex polygon Q or on its boundary."""
+    Q = np.asarray(Q, float)
+    s = np.sign(np.sum(Q[:, 0] * np.roll(Q[:, 1], -1) - np.roll(Q[:, 0], -1) * Q[:, 1])) or 1.0
+    e = np.roll(Q[:, :2], -1, 0) - Q[:, :2]
+    d = p[:2] - Q[:, :2]
+    return bool(np.all(s * (e[:, 0] * d[:, 1] - e[:, 1] * d[:, 0]) >= -eps))
+
+
+def _clip_convex_xy(P, T, eps=1e-7):
+    """P (convex, 3D) clipped in xy to the convex polygon T (Sutherland-Hodgman, z interpolated along P); None if under
+    1e-6 yd2 is left."""
+    P = [np.asarray(p, float) for p in P]
+    T = np.asarray(T, float)
+    s = np.sign(np.sum(T[:, 0] * np.roll(T[:, 1], -1) - np.roll(T[:, 0], -1) * T[:, 1])) or 1.0
+    for k in range(len(T)):
+        a, b = T[k, :2], T[(k + 1) % len(T), :2]
+        e = b - a
+        side = lambda p: s * (e[0] * (p[1] - a[1]) - e[1] * (p[0] - a[0]))
+        out = []
+        for i in range(len(P)):
+            p, q = P[i], P[(i + 1) % len(P)]
+            sp, sq = side(p), side(q)
+            if sp >= -eps:
+                out.append(p)
+            if (sp >= -eps) != (sq >= -eps):
+                out.append(p + (q - p) * (sp / (sp - sq)))
+        P = out
+        if len(P) < 3:
+            return None
+    Q = np.array(P)
+    keep = [0] + [i for i in range(1, len(Q)) if np.linalg.norm(Q[i] - Q[i - 1]) > 1e-6]
+    Q = Q[keep]
+    if len(Q) > 1 and np.linalg.norm(Q[0] - Q[-1]) <= 1e-6:
+        Q = Q[:-1]
+    if len(Q) < 3 or 0.5 * abs(np.sum(Q[:, 0] * np.roll(Q[:, 1], -1) - np.roll(Q[:, 0], -1) * Q[:, 1])) < 1e-6:
+        return None
+    return Q
 
 
 def triangulate_ring(r):

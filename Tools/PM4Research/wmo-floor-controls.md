@@ -36,6 +36,7 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | and not own cutters | 2892 / 6055 | 6796 / 9766 | 1019 / 1062 | 1037 / 1394 | 424 / 797 | +78 / −38 |
 | degenerate source triangles not floors (under 0.01 yd², collision-only under 4 cm) | 2935 / 6091 | 6804 / 9766 | | 1046 / 1401 | 427 / 800 | +63 / −0 |
 | walkable faces under 5 cm not own cutters; the cut by others from 0.05 yd | 2981 / 6128 | 6805 / 9764 | 1019 / 1062 | 1046 / 1401 | 431 / 813 | +57 / −6 |
+| the cut by others on stage-1 polygons, fan triangles clipped to the pieces | 2990 / 5975 | 6805 / 9763 | 1019 / 1062 | 1046 / 1401 | 431 / 803 | +50 / −41 |
 
 Blank cells: unchanged from the row above. Net against b02e9419: +202 / −2 (rerun 2026-12-13); the last three rows
 (2026-12-13) +98 net, 329 fewer polygons.
@@ -522,6 +523,36 @@ Width 0.05–0.1 the same, 0.03 and 0.04 nothing, 0.15 29_18 2955 / 29_19 429.
 cut by others made 29_18 2929 / 29_19 427, every vertex 2760 / 412 (more polygons: the inserted corners block
 joins). The window sill's headroom case (the sill under the window head 1.95 yd up, removed by the file on 38 of 43
 farms) is the downward-face question already open (no headroom limit separates kept from removed floor).
+
+## December 13 (night) — cut lines extended across the stage-1 polygon
+
+Seen on 29_18 HumanTwoStory 1092736 MSUR 366: the file's line along a neighbour cutter's edge runs on past the cutter;
+ours stops at the fan triangle the cutter overlaps. On 29_18, recorded edges on a cutter edge's extension (cutter
+0–2.2 yd above): 549 inside that fan triangle (268 not in our output, our final merge rejoins across them), 172
+past our stage-1 polygon (104 not in our output), 28 inside the stage-1 polygon outside that triangle (21 not in
+our output). Following each such chain of recorded edges to its far end: floor continues past it 341 times, the
+file's floor stops there while our uncut floor goes on 198, outer edge 122. Where the end lies on one of our lines,
+it is the stage-1 polygon's boundary 265 times and a fan diagonal 47: the split crosses the whole stage-1 polygon.
+The reverse count: of the extension splits our cut makes, the file has 835 and lacks 1210 (we keep 990 of those);
+even our cutter sides are absent from the file 1276 times of 3151 (the file cut with what was left of the
+neighbours).
+
+**Cut the stage-1 polygons (working, `WMO_OTHERS_CUT_POLYGONS='fan'`).** Stage 2 cuts the placed stage-1 polygons
+by the other objects; each fan triangle of a changed polygon is then clipped to the polygon's kept pieces with
+`_split` along the pieces' edges, in fan order, so the parts keep the triangle's vertex order and crossing points.
+The file keeps a fan diagonal from the polygon's vertex 0 (29_19 FARM MSUR 557), so the pieces are not passed whole
+(`'pieces'`: 29_18 2978, 29_19 431, −3) nor fanned from their own vertex 0 (`True`: 2964 / 427, −21). Splitting each
+fan triangle by every line of the polygon's pieces (not in sequence): 2773 / 413. Of the 29_18 changes, rings whose
+nearby stage-2 input has the same floor area (only the lines differ) +30 / −21; where the polygon-level cut removed
+differently +18 / −18.
+
+| Rule | 29_18 | 46_52 | 60_1 | 32_23 | 29_19 | Gained / lost |
+|---|---|---|---|---|---|---|
+| the cut by others on stage-1 polygons, fans clipped (now) | 2990 / 5975 | 6805 / 9763 | 1019 / 1062 | 1046 / 1401 | 431 / 803 | +50 / −41 |
+
+After it: recorded extension edges inside the stage-1 polygon that our output lacks 21 → 14; inside the cut fan
+triangle 259, past our stage-1 polygon 102. Not rejoining across cut lines was tried (`WMO_OTHERS_PROTECT`, lost);
+the extensions follow the file's own stage-1 polygons, a third of which ours do not match.
 
 ## Forge MSUR 3813 (open)
 
