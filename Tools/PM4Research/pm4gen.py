@@ -686,6 +686,8 @@ MIN_REMOVED = 0.005     # yd2: a cutter that would take away less than this (3D 
 WMO_MIN_REMOVED = 0.01  # yd2: the same in a WMO's own (stage-1) cut; the PM4 polygon floor (0: 32_23 876, 46_52 5926; 0.01: 892, 6104)
 WMO_PARTITION_CELLS = True  # use the collision-derived partitions in the own cut
 M2_CUT_DZ = 0.1         # yd: faces less than this above the floor do not cut (32_23 and 29_19 best from 0.1 to 0.3)
+WMO_CUTTER_PLANE_TOL = None  # experiment: yd, the plane tolerance of the merge that builds a WMO's own cutters (None: PLANE_TOL)
+WMO_OWN_CUTTER_TRIS = False  # experiment: a WMO's own cutters are its walkable triangles unmerged
 WMO_OTHERS_CUT_POLYGONS = 'fan'  # the stage-2 cut by other objects splits the placed stage-1 polygons, so a cutter edge's
 # plane crosses the whole polygon (the file's extended cut lines end on the stage-1 boundary 265 times, on a fan diagonal
 # 47, on 29_18); 'fan': each fan triangle is clipped to the polygon's kept pieces (29_18 +48 / -39, 29_19 +2 / -2, others
@@ -2758,7 +2760,11 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
     tro = []
     global _SEAM_ON
     _SEAM_ON = WMO_SEAM_ADJACENCY == 'all' and _SEAM_EDGES is not None
-    orings = directed_merge(vertices, tris, g, cw, WMO_CUTTER_STRAIGHT, track=tro, stol=WMO_CUTTER_STRAIGHT_TOL)
+    if WMO_OWN_CUTTER_TRIS:
+        orings = [list(tris[j]) for j in np.flatnonzero(cw)]
+        tro = [dict(members=[int(j)]) for j in np.flatnonzero(cw)]
+    else:
+        orings = directed_merge(vertices, tris, g, cw, WMO_CUTTER_STRAIGHT, track=tro, stol=WMO_CUTTER_STRAIGHT_TOL, plane_tol=WMO_CUTTER_PLANE_TOL)
     _SEAM_ON = False
     cutter_groups = [g[info['members'][0]] for info in tro]
     sources = [info['members'] for info in tro]

@@ -863,6 +863,10 @@ The file's cut lines run on past the cutter to the stage-1 polygon's boundary
 ([December 13 night](../Tools/PM4Research/wmo-floor-controls.md#december-13-night--cut-lines-extended-across-the-stage-1-polygon)),
 so stage 2 now cuts the stage-1 polygons; 259 file lines our merge still rejoins across and 102 past our stage-1
 polygon follow the file's own stage-1 polygons.
+Stage-1 misses on 32_23 / 29_19 ([December 13 late night](../Tools/PM4Research/wmo-floor-controls.md#december-13-late-night--stage-1-misses-traced-to-the-pre-cut-partition))
+come down to the pre-cut merge partition: most missed corners we never make lie on one of our edges where the
+file's ring bends (210 / 211), along a source triangle edge our merge joined across, in the floor itself or in the
+floor above that cuts it.
 
 **The work, in order of payoff:**
 
@@ -1039,6 +1043,9 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   animation frame instead of the bind pose.
 
 **WMO floor pipeline** (WMO scores 32_23, at the time / now)
+- Own cut along every cutter plane (`WMO_SUBTRACT_FACES=False`): 1030 / 1046; own cutters unmerged
+  (`WMO_OWN_CUTTER_TRIS`): 975; the model-space merges' `PLANE_TOL` 0.05 / 0.1 / 0.25 yd: 886 / 940 / 925 (1/6 yd
+  sharp); the own-cutter merge alone tighter (`WMO_CUTTER_PLANE_TOL` 0.1 / 0.05 / 0.02): 1040 / 1034 / 1019.
 - The cut stage-1 pieces passed whole (`WMO_OTHERS_CUT_POLYGONS='pieces'`, 29_18 2978 / 2990) or fanned from their own
   vertex 0 (`True`, 2964); fan triangles split by every line of the pieces at once 2773.
 - T-junction vertices on the stage-2 merge input (`WMO_FINAL_TJUNCTIONS`): cut corners only 29_18 2929 / 2935,

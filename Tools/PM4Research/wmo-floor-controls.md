@@ -554,6 +554,41 @@ After it: recorded extension edges inside the stage-1 polygon that our output la
 triangle 259, past our stage-1 polygon 102. Not rejoining across cut lines was tried (`WMO_OTHERS_PROTECT`, lost);
 the extensions follow the file's own stage-1 polygons, a third of which ours do not match.
 
+## December 13 (late night) — stage-1 misses traced to the pre-cut partition
+
+Isolated per object (no cut by others), 32_23 and 29_19. `floor_misses.py` on 32_23 now: cut corner on a generated
+edge only 113, a cut corner never made 85, all cut corners made 53, uncut 52 (33 with an edge on no mesh edge); the
+never-made cut corners: on an own cutter edge 51, on its extension 40, made in xy at another height 32.
+
+**Corners of missed rings that are not our vertices, by the last stage where they were one** (32_23 / 29_19): never
+made but on one of our output edges 210 / 211, never made and off our output 114 / 178, lost in the stage-2 merge
+38 / 48, source vertex only 32 / 11; the own cut and the stage-1 re-merge lose under 40 together. The never-made
+corners on our edges are real bends in the file's ring (over 30° for 182 / 199), so the file's boundary leaves our
+edge there along a line we lack.
+
+**Own-cut corners never made.** Of the corners on an own cutter's edge or its extension (32_23 + 29_19), almost all
+lie in a pre-cut receiver that overlaps the cutter and that our cut does split; 216 are in none of our own-cut pieces.
+Replaying `subtract_cut` on that receiver with that cutter alone, with the captured options and each of `faces`,
+`min_removed`, `min_width`, `strip` off and all of them off, makes 6 of them. The rest lie where the cutter's line
+meets a boundary the file's receiver has and ours does not (32_23 Westfall_HumanTwoStory 1113033 at local
+(1.662, −4.948, −0.503): the file's diagonal is a source triangle edge our pre-cut merge joined across, and the wall
+cut put the corner on it).
+
+**The file's line at those corners** (32_23, the ring edge leaving our edge at the corner): on the line of a walkable
+source triangle edge 117 (102 of them of a floor 0.05–2.1 yd above, the cutter's own partition: 15 distinct
+internal edges, 73% of them folds of 5° or more against 26% of all internal walkable edges), none of ours 81.
+
+**Ruled out here** (32_23 + 29_19 against 1046 + 431):
+- Own cut along every cutter plane, not only the removed part's faces (`WMO_SUBTRACT_FACES=False`): 1030 / 424.
+- Own cutters as the walkable triangles unmerged (`WMO_OWN_CUTTER_TRIS`): 975 / 376.
+- The model-space merges' plane tolerance (`PLANE_TOL`, stage 2 kept at 1/6 yd): 0.05 886 / 370, 0.1 940 / 419,
+  0.25 925 / 391; 1/6 yd is a sharp optimum.
+- Only the own-cutter merge with a tighter plane (`WMO_CUTTER_PLANE_TOL`): 0.1 1040 / 431, 0.05 1034 / 420, 0.02
+  1019 / 419.
+
+The stage-1 misses come down to the pre-cut merge partition: which source edges the file's merge keeps, both in the
+floors and in the same floors used as cutters above. No rule separates them yet.
+
 ## Forge MSUR 3813 (open)
 
 Receiver 61 (group 0 MOVI 537/538/536) covers the 3.597 yd² target before the cut; own cutters 18 (MOVI 186/187)
