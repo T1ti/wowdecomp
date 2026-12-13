@@ -632,6 +632,31 @@ outline edges 132 / 39).
 Re-checked on today's pipeline: cutting the fan triangles of the pre-cut polygons (`WMO_FAN_CUT_TRIS`) 874 / 341
 against 1046 / 431 on 32_23 / 29_19.
 
+## December 13 (pre-cut edge test set, later) — cut-line extensions
+
+Corners of the own cutters where one output extends a cut line past the corner and the other does not (32_23 + 29_19,
+isolated objects, `wmo_partition_evidence.py`): 120 only ours, 59 only the file's.
+
+- **Removal agrees.** Floor under the cutter: removed in both at 88 of the 120 and 37 of the 59, partly in both at
+  28 / 21. Two renders (32_23 Westfall_HumanTwoStory 1113033 cutter 120) were removal differences, but they are few.
+- **Near-collinear lines from two cutters, 43 of the 120.** The file has a line within 3 cm of ours but not within 4 mm:
+  two cutters whose edges are almost collinear (32_23 WetlandsFootbridge01 1113551, cutters 12 and 15 at the two ends of
+  the deck, 18 mm apart over 6.4 yd). The file keeps the extension of the earlier cutter in our list. Ours keeps the
+  later one, because the re-merge after each cutter (`WMO_REMERGE_EACH`) joins the earlier cutter's pieces again.
+  Across these cases the file's line belongs to an earlier cutter 18 times and a later one 7 times.
+- **The file extends neither edge, 102 corners.** At 66 of them V is not a corner of the file's floor (40 with V on this
+  cutter only, so not the union of two adjacent cutters); at 36 it is, and the file's edge from V runs along a source
+  edge line 34 times, elsewhere 26.
+- **Split order.** Where both extend, it agrees: 319 corners against 15. A different start vertex per cutter fits no
+  pattern (the mismatching cutters show scattered start offsets).
+
+Ruled out (32_23 / 29_19 / 60_1 against 1046 / 431 / 1019):
+- No re-merge between cutters (`WMO_REMERGE_EACH=False`, re-checked on today's pipeline): 1035 / 430 / 1018.
+- Re-merging after each cutter only the pieces that cutter made (`WMO_REMERGE_SCOPE='new'`): 1043 / 430 / 1019.
+
+No rule found. The differences split into small groups: competing near-collinear lines, and cut-out outlines at
+the corner that differ from ours.
+
 ## Forge MSUR 3813 (open)
 
 Receiver 61 (group 0 MOVI 537/538/536) covers the 3.597 yd² target before the cut; own cutters 18 (MOVI 186/187)

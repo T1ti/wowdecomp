@@ -1050,6 +1050,10 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 - Pre-cut corner limit below 10 (`WMO_PRECUT_MAX_CORNERS`), another edge walk (`WMO_PRECUT_EDGE_ORDER`), receivers in
   BSP order (`WMO_PRECUT_ORDER` 'mobr' / 'mobn'): all worse on the pre-cut edge score (767–1322 errors against 758);
   fan triangles of the pre-cut polygons cut (`WMO_FAN_CUT_TRIS`) re-checked: 874.
+- Re-merge between cutters off (`WMO_REMERGE_EACH=False`, re-checked): 1035; only the pieces the cutter made
+  (`WMO_REMERGE_SCOPE='new'`): 1043. Cut-line extension mismatches split into near-collinear lines of two cutters (43
+  of 120) and cut-out outlines that differ at the corner
+  ([extensions](../Tools/PM4Research/wmo-floor-controls.md#december-13-pre-cut-edge-test-set-later--cut-line-extensions)).
 - Own cut along every cutter plane (`WMO_SUBTRACT_FACES=False`): 1030 / 1046; own cutters unmerged
   (`WMO_OWN_CUTTER_TRIS`): 975; the model-space merges' `PLANE_TOL` 0.05 / 0.1 / 0.25 yd: 886 / 940 / 925 (1/6 yd
   sharp); the own-cutter merge alone tighter (`WMO_CUTTER_PLANE_TOL` 0.1 / 0.05 / 0.02): 1040 / 1034 / 1019.

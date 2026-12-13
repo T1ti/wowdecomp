@@ -686,6 +686,7 @@ MIN_REMOVED = 0.005     # yd2: a cutter that would take away less than this (3D 
 WMO_MIN_REMOVED = 0.01  # yd2: the same in a WMO's own (stage-1) cut; the PM4 polygon floor (0: 32_23 876, 46_52 5926; 0.01: 892, 6104)
 WMO_PARTITION_CELLS = True  # use the collision-derived partitions in the own cut
 M2_CUT_DZ = 0.1         # yd: faces less than this above the floor do not cut (32_23 and 29_19 best from 0.1 to 0.3)
+WMO_REMERGE_SCOPE = None  # experiment: 'new' re-merges after each cutter only the pieces that cutter made (earlier pieces stay)
 _PRECUT_GT = None
 WMO_PRECUT_EDGE_ORDER = None  # experiment: (start edge, reversed) of the stage-1 merge's edge walk before the cut
 WMO_PRECUT_MAX_CORNERS = 10  # experiment: the corner limit of the stage-1 merge before the cut
@@ -1262,7 +1263,13 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                 history[j].append((w, fragments))
             if remerge and len(nxt) > 1 and (len(nxt) != len(pieces) or any(a_ is not b_ for a_, b_ in zip(nxt, pieces))):
                 old_first = min([tag[id(a_)][1] for a_ in nxt if id(a_) in tag] or [int(w)])
-                nxt = _remerge_pieces(nxt) if remerge_pieces is None else remerge_pieces(j, nxt)
+                if WMO_REMERGE_SCOPE == 'new' and remerge_pieces is None:
+                    old_ids = {id(a_) for a_ in pieces}
+                    kept_ = [a_ for a_ in nxt if id(a_) in old_ids]
+                    new_ = [a_ for a_ in nxt if id(a_) not in old_ids]
+                    nxt = kept_ + (_remerge_pieces(new_) if len(new_) > 1 else new_)
+                else:
+                    nxt = _remerge_pieces(nxt) if remerge_pieces is None else remerge_pieces(j, nxt)
                 for a_ in nxt:
                     tag[id(a_)] = (int(w), old_first)
             pieces = nxt
