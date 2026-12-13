@@ -12,6 +12,7 @@ scoring, never a rule.
 python -I Tools/PM4Research/wmo_floor_compare.py 29_18 46_52 60_1 32_23 29_19 --save before.json
 python -I Tools/PM4Research/wmo_floor_compare.py 29_18 46_52 60_1 32_23 29_19 --baseline before.json
 python -I Tools/PM4Research/wmo_subdivision_trace.py 46_52 1327540 2909 --check-export
+python -I Tools/PM4Research/wmo_line_audit.py 29_19 32_23 --save audit.pkl
 python -I Tools/PM4Research/verify.py --quick
 ```
 
@@ -30,8 +31,12 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | exposed first-cut corner grazes (Hut03 2853, Fortress 6510/7800) | | 6778 / 9767 | | | | +3 / −0 |
 | later grazes and the shallow collision rim (Hut03) | | 6781 / 9766 | | | | +3 / −0 |
 | cells traced from the cut history | 2824 / 6269 | 6785 / 9767 | 1016 / 1109 | 1022 / 1432 | 423 / 826 | +78 / −0 |
+| own cutters merged as the floors (strict, 7 mm) | 2844 / 6275 | 6796 / 9766 | | 1022 / 1425 | 427 / 827 | +37 / −2 |
+| vanilla-era 0x60 faces not floors (MOHD without 0x2) | 2862 / 6038 | | 1017 / 1064 | 1024 / 1396 | 429 / 792 | +76 / −18 with the row above |
+| and not own cutters | 2892 / 6055 | 6796 / 9766 | 1019 / 1062 | 1037 / 1394 | 424 / 797 | +78 / −38 |
 
-Blank cells: unchanged from the row above. Net against b02e9419: +202 / −2 (rerun 2026-12-13).
+Blank cells: unchanged from the row above. Net against b02e9419: +202 / −2 (rerun 2026-12-13); the last three rows
+(2026-12-13) +98 net, 329 fewer polygons.
 
 ## December 9: cut order, tile planes, identical surfaces
 
@@ -256,6 +261,97 @@ to 99.7% (32_23) of the recorded floor area within 0.03 yd, and on 46_52 1878 of
 their area. Of the never-made 29_18 corners, 1675 of 2601 lie on a cutter side or clearance face (a translated
 control: 210), but cutting all intact receiver edges by every cutter volume supplies only 16: the corners come
 from sides that earlier cuts give later ones. Disabling the other-object cut costs 29_18 248 and 29_19 40 rings.
+
+## December 13 — line audit, overlapping buildings and MOPY 0x40
+
+A review of the other agent's unfinished "fundamental" investigation, rerun on the current generator.
+
+**The other agent's prototypes** (scratch `fund_*.py` one directory up, run on 29_19 and 60_1, 46_52 for the
+pre-fan trial) scored below the generator or within one ring of it: a planar region graph of the own cut ('mesh') 29_19 346 / 60_1
+1009, the same restricted to exposed regions 360 / 978, to clearance volumes 355 / 1010, a local re-fan and merge
+after each fragmented lower cut 424 (+1) / —, the pre-fan replay 46_52 6785 (no change). Its stage audit on the
+2026-12-12 generator: 4804 of the 6016 misses lack a required corner at the final merge input; 707 of the remaining 1212 lack a
+required edge there.
+
+**Where the floor is and where the boundaries are.** Restoring the earlier audit's numbers (generator of 2026-12-12):
+with the corner tolerance relaxed from 0.006 to 0.02 / 0.10 yd (same winding, corner count, one-to-one), 29_18 matches
+2896 / 3254 and 46_52 6934 / 7267 rings. So most misses are different partitions of floor the generator does make,
+not rounding. Beyond the WMO rings (from the recorded upstream inputs, each component alone): MSLK finds 4684 of 4698
+same-tile links on 32_23 with 5644 extra candidates; MPRL 738 of 1047 dry edge contacts with 249 extras; MSCN on
+exact 32_23 WMO rings 861 of 1022 points; M2 floors 502 of 551 from the ADT scales (530 with refitted scales); 46_52
+object-cover cells 0.7956 IoU while the quadtree is identical when fed the recorded cell types.
+
+**Line provenance of missed edges** (`wmo_line_audit.py`, generator before today's rules). Each edge of a missed
+ring is assigned to the first source whose line it lies on (0.006 yd; 3D for surfaces, xy for cutter outlines):
+
+| Tile | Missed rings | Edges | Emitted edge | Collision edge | Stage-1 edge / fan diagonal | Cutter side | Extension of a line | Chord between existing vertices | Clearance line | Triangle projection | No line | Rings with a no-line edge |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 29_18 | 2910 | 11644 | 55.5% | 6.0% | 0.6 / 2.1% | 10.8% | 5.9% | 2.7% | 1.7% | 1.6% | 13.0% | 1222 |
+| 46_52 | 2404 | 9393 | 59.9% | 5.8% | 2.3 / 1.4% | 5.9% | 5.3% | 3.8% | 0.9% | 0.7% | 14.1% | 1092 |
+| 60_1 | 32 | 122 | 69.7% | 10.7% | 0 / 2.5% | 2.5% | 4.1% | 0.8% | 0.8% | 0 | 9.0% | 10 |
+| 32_23 | 327 | 1335 | 59.0% | 8.7% | 2.6 / 2.4% | 6.7% | 5.7% | 5.0% | 0.4% | 1.6% | 7.8% | 86 |
+| 29_19 | 343 | 1369 | 58.3% | 4.0% | 0.4 / 2.5% | 7.8% | 5.7% | 2.6% | 1.2% | 1.3% | 16.1% | 170 |
+| all | 6016 | 23863 | 57.7% | 6.0% | 1.4 / 1.9% | 8.4% | 5.6% | 3.2% | 1.3% | 1.2% | 13.3% | 2580 |
+
+Every edge of a matched ring is an emitted edge. On a missed ring more than half the edges are already emitted, and
+14% lie on a cutter side or its extension: the line exists, the pieces around it are split or joined differently.
+13% lie on no line the generator makes at any stage, on 2580 rings (43% of the misses).
+
+**Overlapping buildings (29_18).** The tile is a test layout: FARM and HumanTwoStory placements overlap each other
+(one HumanTwoStory roof is cut by eight FARM placements). Rings with an edge on another object's cutter line are
+the weakest class: 301 of 1783 matched on 29_18 (17%) against 2523 of 3951 for the rest (64%); 29_19 38 of 187.
+Witness: FARM 1092720 and HumanTwoStory 1092724. The HumanTwoStory upper floor around its stairwell is recorded as
+four rings (4841–4844), exactly its uncut cutter polygons; the generator cut them with the farm's raised block (two
+ramps of MOPY 0x60 faces, normal z 0.60–0.62, and a 0x08 top at z 6.2 local, x −1.04…3.36, y 4.80…5.68). That
+block is in no recorded farm ring on any of the 43 FARM placements of 29_18 and 29_19, and the generator emitted it
+(five rings) on every one.
+
+**MOPY 0x40 by file era.** Merged walkable polygons made only of 0x40 faces, judged by whether a recorded ring at
+the same height covers their centroid: on the vanilla-era files (farms, HumanTwoStory, Westfall buildings, the
+footbridge, DragonIsles) lone 0x60 triangles 2 covered / 441 not, larger 0x60 polygons 14 / 93, 0x48 (collision)
+10 / 7; on the Northrend files of 46_52 lone 0x60 471 / 303, larger 101 / 42. The files differ in MOHD flags: 0 on
+every vanilla-era file, 0x3 / 0x7 / 0xF on the Northrend ones (bit 0x2, the unified render path), except
+ND_WinterOrc_Stables (0, unchanged by the rule). Normal z is not the reason: recorded triangles go down to 0.6018
+(302 between 0.60 and 0.62 on 46_52), and a 0.621 / 0.63 walkable limit scores +15 / −21 and +28 / −21 on 29_19 and
+32_23. Dropping pure-0x40 polygons everywhere loses 646 on 46_52; dropping 0x60 faces everywhere loses 710.
+
+| Rule (cumulative) | 29_18 | 46_52 | 60_1 | 32_23 | 29_19 | Gained / lost |
+|---|---|---|---|---|---|---|
+| before | 2824 / 6269 | 6785 / 9767 | 1016 / 1109 | 1022 / 1432 | 423 / 826 | |
+| own cutters merged as the floors (strict, 7 mm) | 2844 / 6275 | 6796 / 9766 | | 1022 / 1425 | 427 / 827 | +37 / −2 |
+| and walkable 0x40 faces without 0x08 not floors in files without MOHD 0x2 | 2862 / 6038 | 6796 / 9766 | 1017 / 1064 | 1024 / 1396 | 429 / 792 | +76 / −18 |
+| and not own cutters either | 2892 / 6055 | 6796 / 9766 | 1019 / 1062 | 1037 / 1394 | 424 / 797 | +40 net |
+
+The last step against the one before: +78 / −38. Every FARM placement gains 1–4, the footbridges 42 → 51 and
+43 → 51, DragonIsles_C +2; HumanTwoStory loses 20 net over its placements (its three walkable 0x60 triangles
+cut in the file, and the floor rule alone loses its corner quad, 29_18 MSUR 4654 on 1092722, once per placement).
+`WMO_CUTTER_STRAIGHT`, `WMO_CUTTER_STRAIGHT_TOL`, `WMO_FLOOR_SKIP_RENDER40`, `WMO_CUTTER_SKIP_RENDER40`.
+
+**Two partitions the cut order does not explain** (both stay open):
+- Footbridge 32_23 1113551, deck receiver x −13.55…−8.38: the file splits the whole deck along the handrail end
+  x = −10.86 (rings 14 and 29) before the inner handrail and post-top lines. The generator's handrail cutter 11 is a
+  pentagon (one handrail quad plus a triangle of the next segment), and its first supported edge is the short kink
+  edge, whose extension crosses the whole deck at a slant (y −3.354 … −3.457). The cutter vertex order is otherwise
+  right (every ring rotation loses, below).
+- Hut01 46_52 1327517, roof receiver 39 (sloped 15.86 → 8.37 yd): the file's chord runs along the 2 yd clearance
+  line of plank cutters 253 / 254 from (5.568, 0) to the hypotenuse at (6.180, 2.787), before 254's long edge
+  y = 0.826 splits the left part. The generator splits along the edge first. Heights first fixes this one roof and
+  loses broadly (below).
+
+Ruled out on the current generator (32_23 + 29_19 unless noted; documented once at older scores):
+- Own cutters by height: +15 / −49 (footbridges +3 each, 29_19 farms −40). Rotated cutter rings by +1 / −1 / +2:
+  +3 / −119, +19 / −134, +17 / −167. Reversed edge order: +16 / −209. Single triangles as own cutters: +13 / −132.
+- Splitting along the removed part's own edges in its clipped order: +3 / −43; from its vertex nearest the piece's
+  vertex 0: +4 / −129.
+- Height planes before the edges (clearance and own plane, or the clearance alone): +2 / −68; 46_52 +53 / −496 (that
+  run used the edge-order clearance index for the strip rule, now fixed in `subtract_cut`); the own plane alone first:
+  no change.
+- Other objects' cutters in list order: 29_19 +6 / −5; mean height rounded to 0.1 yd, stable: 29_19 +5 / −1, 29_18
+  +19 / −15; rounded to 0.01 yd 0 / −1; lowest corner +1 / −7.
+
+```powershell
+python -I Tools/PM4Research/wmo_line_audit.py 29_18 46_52 60_1 32_23 29_19 --save audit.pkl
+```
 
 ## Forge MSUR 3813 (open)
 

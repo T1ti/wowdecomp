@@ -304,9 +304,10 @@ The recipe as far as the files pin it down; the subsections give the evidence.
 
 1. **WMO floors** (per model, then per placement, [How the generator was built](#how-the-generator-was-built)):
    1. take the collidable faces (`F_COLLISION`, or `F_RENDER` without `F_DETAIL`) and keep the walkable ones; under
-      the group's own liquid also faces more than about 1.5 yd down (bit 0x04);
+      the group's own liquid also faces more than about 1.5 yd down (bit 0x04); in a file whose MOHD flags lack 0x2
+      (the vanilla-era files) a walkable face with MOPY 0x40 and without 0x08 is neither floor nor cutter;
    2. merge them per group into convex polygons, dropping corners within 7 mm of straight ([Merging](#merging));
-   3. cut each merged polygon under the WMO's own merged floors (0.1–2 yd under their least-squares planes; a cut that
+   3. cut each merged polygon under the WMO's own merged floors (all its walkable faces, merged as in step 2; 0.1–2 yd under their least-squares planes; a cut that
       would remove less than 0.01 yd², or a part thinner than 4 cm, is skipped; a thin strip between the 2 yd line and
       the cutter's edge goes with a removed part of 0.3 yd² or more) and merge the pieces again, the cut pieces first
       (ordered by first cutter, ties by last cutter), then the uncut polygons; drop step groups the merge makes into a single polygon ([Removed floor](#removed-floor));
@@ -425,9 +426,11 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and the same-group own cut preserves a material bend through cleanup | 1022 | 2759 | 414 | 6775 | 1016 |
 | and the own cut preserves shallow exposed corner overlaps and splits along the longer supported side | 1022 | 2759 | 414 | 6778 | 1016 |
 | and it spares later exposed grazes and shallow overlaps joined by a collision rim | 1022 | 2759 | 414 | 6781 | 1016 |
-| and the own cut keeps the cells traced from its cut history (cross-group seams, rim splits, cuts continued across a split) | **1022** | **2824** | **423** | **6785** | **1016** |
+| and the own cut keeps the cells traced from its cut history (cross-group seams, rim splits, cuts continued across a split) | 1022 | 2824 | 423 | 6785 | 1016 |
+| and the own cutters merged as the floors (strict, 7 mm straight) | 1022 | 2844 | 427 | 6796 | 1016 |
+| and walkable MOPY 0x40 faces without 0x08 neither floors nor cutters in files without MOHD flag 0x2 | **1037** | **2892** | **424** | **6796** | **1019** |
 
-The last row is the generator now (`pm4gen.WMO_PARTITION_CELLS`, `OTHERS_CUTTER_SOURCE`, `FANNED_GROUPS`, `WMO_CUT_PIECES_FIRST`, `WMO_CLEARANCE_STRIP`, `STRIP_MIN_R`, `WMO_MIN_REMOVED_WIDTH`, `WELD`, `WMO_MODEL_STRAIGHT_TOL`, `WMO_FINAL_STRAIGHT_TOL`, `WMO_FAN_MIN_AREA`, `WMO_CLIP_FIRST`, `WMO_FINAL_SNAP32`, `WMO_FINAL_STRAIGHT`,
+The last row is the generator now (`pm4gen.WMO_FLOOR_SKIP_RENDER40`, `WMO_CUTTER_SKIP_RENDER40`, `WMO_CUTTER_STRAIGHT`, `WMO_CUTTER_STRAIGHT_TOL`, `WMO_PARTITION_CELLS`, `OTHERS_CUTTER_SOURCE`, `FANNED_GROUPS`, `WMO_CUT_PIECES_FIRST`, `WMO_CLEARANCE_STRIP`, `STRIP_MIN_R`, `WMO_MIN_REMOVED_WIDTH`, `WELD`, `WMO_MODEL_STRAIGHT_TOL`, `WMO_FINAL_STRAIGHT_TOL`, `WMO_FAN_MIN_AREA`, `WMO_CLIP_FIRST`, `WMO_FINAL_SNAP32`, `WMO_FINAL_STRAIGHT`,
 `WMO_MODEL_STRAIGHT`, `WMO_OTHERS_CUT`, `WMO_MIN_REMOVED`, `MIN_EDGE`, `WMO_SUBTRACT_FACES`,
 `WMO_OTHERS_SUBTRACT_FACES`, `WMO_OWN_PLANE0`, `M2_OWN_PLANE0`, `WMO_CUT_DZ`, `WMO_REMERGE_EACH`; all but the first
 few found by the other agent. The cutter-plane bound alone takes 46_52 from 6270 to 6497: the tower's roofs cross
@@ -506,8 +509,12 @@ GuardTower's two 9.2 yd² tops kept, WG_Gate01's ramps dropped.
 
 **Still open:**
 
-- **MOPY 0x40.** The client ignores 0x40 faces in walkable-only queries, and walkable 0x40 faces are mostly dropped
-  (0x60 lose 88% of their area), but 47 of 115 are in polygons; dropping them as floors or cutters is worse overall.
+- **MOPY 0x40 (working, by file).** The client ignores 0x40 faces in walkable-only queries. In the vanilla-era files
+  (MOHD flags 0) walkable 0x60 faces are almost never floor (lone 0x60 triangles: 2 of 443 under a recorded ring); in
+  the Northrend files of 46_52 (MOHD 0x3 / 0x7 / 0xF) they are (471 of 774). The generator leaves them out as floors
+  and cutters where MOHD lacks 0x2 (+154 / −56 with the cutter merge, 329 fewer polygons); collision-only 0x48 faces
+  stay floors (10 of 17). Exceptions: HumanTwoStory's three walkable 0x60 triangles are floor and cut in the file
+  (about −20 over its placements); ND_WinterOrc_Stables has MOHD 0 and no change. [Controls](../Tools/PM4Research/wmo-floor-controls.md#december-13--line-audit-overlapping-buildings-and-mopy-0x40).
 - **Narrow and low pieces.** The barracks' ground-floor strips, peg and post tops. A clean pair on
   Westfall_HumanTwoStory (32_23 uid 1113033, `camGoto 4612.0 -362.0 287 0 -60`): two ledges at z 277.87 along the
   same wall; the file keeps t1782 + t1783 (polygon 1049, 0.33 yd wide, MOPY 0x08) and drops t541 + t707 and
@@ -697,8 +704,9 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
   is under 4 cm (skipped); the generator's stage-1 polygon reaches further and loses the wedge to a larger cut.
 - **The footbridge (open).** WetlandsFootbridge01 (32_23 uid 1113551, `camGoto 4741.4 -197.5 284 0 -60`): the file's
   deck panel 1579 is the deck triangles t75–t78 as one quad trimmed along both long sides; the generator splits it
-  along the extended edges of the rail-end tops (0.28 yd², MOPY 0x60, 1.9 yd up). Leaving 0x40 faces or steep faces out
-  of the cutters fixes the footbridges but costs 46_52 about 100. The deck is an arch folded at z 274.151; the two dark
+  along the extended edges of the rail-end tops (0.28 yd², MOPY 0x60, 1.9 yd up). Leaving the vanilla-era 0x60 faces out
+  of the cutters (MOPY 0x40, above) takes the footbridges from 42 / 43 to 51 / 51 without touching 46_52; the deck's
+  handrail-end chord stays open (controls). The deck is an arch folded at z 274.151; the two dark
   strips seen in the editor are the drawn polygon running under the planks, not holes.
 
 ### M2 floors
@@ -770,7 +778,7 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1022 / 1349 (1432 generated) | 29_18 2824 / 5734, 29_19 423 / 766, 46_52 6785 / 9189, 60_1 1016 / 1048 |
+| WMO floors | 1037 / 1349 (1394 generated) | 29_18 2892 / 5734, 29_19 424 / 766, 46_52 6796 / 9189, 60_1 1019 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -779,8 +787,8 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1022 / 1349 (76%), 29_18 2824 / 5734, 29_19 423 / 766, 46_52 6785 / 9189,
-60_1 1016 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
+Scores now (exact rings): WMO floors 32_23 1037 / 1349 (77%), 29_18 2892 / 5734, 29_19 424 / 766, 46_52 6796 / 9189,
+60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
 **WMO floor misses, by kind** (`python -I floor_misses.py 32_23`, 2026-12-13):
@@ -923,7 +931,9 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   group size, island size, perimeter, face flags and material, slope, WMO group flags (no 0x80), MOHD/MOGI boxes, the
   BSP leaves, an agent footprint (radius 0.3–1.25 yd) or clearance radius, render-only faces as cover, a coincident
   down-facing face, "no point with 1.5 yd of room" (43 of 86 dropped pieces, 4 kept ones wrong).
-- MOPY 0x40 as a rule: 47 of 115 walkable 0x40 triangles are in polygons. As cutters or floors see the floor lines below.
+- MOPY 0x40 as a rule on every file: dropping 0x60 faces as floors loses 710 on 46_52, pure-0x40 polygons 646 (the
+  working rule is per file era, [Removed floor](#removed-floor)); a higher walkable limit instead (0.621 / 0.63): +15 / −21,
+  +28 / −21 on 29_19 + 32_23, and recorded triangles reach normal z 0.6018.
 
 **Merge**
 - HumanTwoStory bench, 2026-12-09. Refusing a dropped inward corner when downward collision faces back both boundary

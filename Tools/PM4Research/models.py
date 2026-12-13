@@ -55,6 +55,22 @@ def m2_collision(name):
     return r
 
 
+_root_flags = {}
+
+
+def wmo_root_flags(name):
+    """The root WMO's MOHD flags (u16 at 0x3C; 0x2: unified render path, set on the Northrend files, not the vanilla ones)."""
+    if name not in _root_flags:
+        flags = 0
+        path = find_file(name)
+        if path:
+            for cid, d in chunks(path):
+                if cid == 'MOHD' and len(d) >= 0x3E:
+                    flags = struct.unpack_from('<H', d, 0x3C)[0]
+        _root_flags[name] = flags
+    return _root_flags[name]
+
+
 def wmo_groups(name):
     """[{flags, V, I, F (MOPY: flags, material)}] for each group file of a root WMO."""
     path = find_file(name)

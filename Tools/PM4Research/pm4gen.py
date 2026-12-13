@@ -549,6 +549,11 @@ M2_CUT_POLYGONS = False  # M2 floors: merge the (tile-clipped) triangles, cut th
 WMO_CUT_POLYGONS = True  # WMO floors: cut the merged polygons (then merge the pieces again) instead of the triangles
 WMO_CUTTER_SKIP_FLAGS = 0  # MOPY bits whose walkable faces do not cut the WMO's own floors (0x40: 32_23 743, 46_52 5518)
 WMO_FLOOR_SKIP_FLAGS = 0  # MOPY bits whose walkable faces are not WMO floors (0x40: 32_23 736)
+WMO_FLOOR_SKIP_RENDER40 = 0x2  # walkable MOPY 0x40 faces without 0x08 (render 0x60) are not floors in WMOs whose MOHD flags
+# lack this bit (the vanilla-era files: farms, HumanTwoStory, footbridge, DragonIsles; not the Northrend ones, where they are floors);
+# applied before rule 3 (0: off; +39 / -16 and 346 fewer polygons on the five tiles, Northrend unchanged, wmo-floor-controls.md)
+WMO_CUTTER_SKIP_RENDER40 = 0x2  # the same faces do not cut the WMO's own floors either (0: off; then +78 / -38: every farm,
+# the footbridges +17, DragonIsles_C +2; HumanTwoStory -20, whose three walkable 0x60 faces cut in the file)
 WMO_CUTTER_MIN_NZ = 0.0  # normal z a walkable face needs to cut the WMO's own floors (0.63: 32_23 743, 46_52 5549)
 WMO_OWN_ORDER = 'list'  # order of a WMO's own cutters: 'list' (merge order; 'height' 32_23 735, 29_18 1508), 'highest', 'area', 'reverse'
 WMO_FAN_REMERGE = 0  # WMO floors: passes of fanning each merged polygon from its vertex 0 and merging the fans again, before the cut (0: 32_23 737, 1: 850, 2: 821)
@@ -584,7 +589,7 @@ WMO_MIN_REMOVED_WIDTH = 0.04  # yd: a WMO's own (stage-1) cut is skipped when th
 # (2 x xy area / longest xy edge; 0: 32_23 980, 29_19 399, 29_18 2612; 0.02 / 0.06 / 0.1: 982 / 982 / 979)
 M2_MIN_REMOVED_WIDTH = 0.04  # yd: the same in the M2 cut (0: M2 29_18 213 against 214)
 OTHERS_MIN_REMOVED_WIDTH = 0.0  # experiment: the same in the WMOs' stage-2 cut by other objects (0.04: 29_19 405 against 407)
-WMO_CUTTER_STRAIGHT_TOL = None  # experiment: the same for the merge that builds a WMO's own cutters (0.007: 32_23 975, 29_19 387)
+WMO_CUTTER_STRAIGHT_TOL = 0.007  # yd: the same for the merge that builds a WMO's own cutters (None: 29_18 -20, 46_52 -11; once 32_23 975)
 WMO_FINAL_EPS = None  # experiment: inward-bend limit of the stage-2 WMO merge (None: STRICT_EPS)
 WMO_FINAL_TEST_FRAME = 'placed'  # experiment: 'raw' runs the stage-2 merge's convexity and straightness tests on the
 # placed vertices before the float32 rounding (the output stays rounded)
@@ -594,7 +599,7 @@ STRAIGHT_MODE = 'dist'  # experiment, with a tol given to boundary_turns: 'dist'
 # (|cross product of the two edges|, yd2)
 WMO_PRECUT_EPS = None  # yd: inward-bend limit of the stage-1 merge before the cut (None: STRICT_EPS)
 WMO_REMERGE_EPS = None  # yd: the same for the stage-1 merge after the cut
-WMO_CUTTER_STRAIGHT = 'drop'  # the merge that builds a WMO's own cutters ('strict': 32_23 874 against 876)
+WMO_CUTTER_STRAIGHT = 'strict'  # the merge that builds a WMO's own cutters, as the floor merges ('drop' with no 7 mm rule: -37 / +2, 2026-12-13; once 32_23 876 against 874)
 WMO_OTHERS_CUT = True  # with WMO_CLIP_FIRST, the placed fan triangles are cut by the other objects' merged floors (wmo_floors(others=))
 WMO_CUTTERS_KEPT = False  # experiment: a WMO's own cutters only from the triangles the removal rules keep (rule 3)
 WMO_OWN_CUTTER_FILTER = None  # test hook: f(placement, model-space cutter polygon) -> keep it as a cutter
@@ -1106,7 +1111,7 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
         if plane0 is not None and plane0[w]:
             height.append((n, d))
         hs.append(edges + height if order == 'edges' else height + edges)
-        ne.append(len(edges))
+        ne.append(len(edges) if order == 'edges' else 0)   # index of the clearance plane (WMO_CLEARANCE_STRIP)
 
     def h_at(w, q):
         n, d = pl[w]
@@ -2505,6 +2510,10 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None):
     if not walk.any():
         return []
     keep = walk & ((f & WMO_FLOOR_SKIP_FLAGS) == 0)
+    if WMO_FLOOR_SKIP_RENDER40 and not (models.wmo_root_flags(o['m']['file']) & WMO_FLOOR_SKIP_RENDER40):
+        keep &= (f & 0x48) != 0x40
+    if WMO_CUTTER_SKIP_RENDER40 and not (models.wmo_root_flags(o['m']['file']) & WMO_CUTTER_SKIP_RENDER40):
+        walk = walk & ((f & 0x48) != 0x40)
     if 1 in rules or 2 in rules:
         js = np.flatnonzero(walk)
         pts, owner = [], []
