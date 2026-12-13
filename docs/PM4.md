@@ -447,7 +447,11 @@ stage 1; the MSUR prefix and WMO head rule.
 
 What it resembles: greedy merging of triangles into convex polygons, as in the navigation meshes of the time (Snook,
 Game Programming Gems 1, 2000; Tozour, AI Game Programming Wisdom, 2002), with Newell normals and floors clipped where
-other walkable floors pass over them.
+other walkable floors pass over them. **It is not built on the Quake BSP-compiler routines** (qbsp: `TryMergeWinding`,
+`MergeFaceToList`, `MergeNodeFaces`, `ClipWindingEpsilon`, `SubtractBrush`), whose cut-by-every-side and vertex-0 habits
+it shares in outline: each routine, put in place of the fitted one (`pm4qbsp.py`), loses on the controls
+([Ruled out](#ruled-out-do-not-retry), "qbsp routines"). The directed merge, the receiver's vertex 0 kept and the
+fragments in plane order are the bake's own.
 
 ### Comparison sources and test objects
 
@@ -989,8 +993,22 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 - Stage 1 (the WMO merge) in float32 world coordinates: 46_52 −32.
 - Splitting merged polygons at a reflex corner: +2–4 of 3551, losses beyond. Schroeder decimation, Delaunay flipping
   (for the missing vertices).
+- qbsp routines in place of pm4gen's (`pm4qbsp.install`, 2026-12-13; WMO 32_23 / 29_19 / 60_1, M2 32_23; the
+  generator then 1046 / 431 / 1019, M2 530). Vertex 0 after the shared edge, as `TryMergeWinding` builds the joined
+  winding: 777 / 290 / 988 (533 matches keep vertex 0, against 1044 now). Quake 1's `MergeFaceToList` and Quake 2's
+  `MergeNodeFaces` as the list structure, either face as the receiver: 643–725 / 230–272 / 958–970, M2 478–502. The
+  far-point convexity metric (the donor corner's distance from the line of the receiver's edge), in pm4gen's
+  structure and against the same reimplementation with pm4gen's corner metric (1030 / 417 / 1019): as the refusal test
+  1030 / 416 / 1019 (no change), as the straightness test 1015 / 397 / 1019; with one `CONTINUOUS_EPSILON` for both,
+  0.2 mm 971 / 380, 1 mm 965 / 380, 5 mm 923 / 381.
 
 **Cuts**
+- qbsp's cut routines (`pm4qbsp.install`, as above). `ClipWindingEpsilon` (crossings from each edge's start, axis
+  planes snapped) gives the same polygons as `_split` at the same 1e-5 yd epsilon. A larger `ON_EPSILON` in place of
+  the 4 cm and 0.01 yd² skips: 0.01 yd 1025 / 421, 0.02 yd 1028 / 421, 0.04 yd 1015 / 417 (with the skips: 0.001 yd
+  1043 / 430, 0.005 yd 1033 / 425, 0.01 yd 1029 / 423). The crossing computed in float32: 1042 / 391, and 1649 instead of
+  1656 of 2013 M2 cut corners bit for bit. `SubtractBrush`'s head-inserted fragment list (the outside parts of one
+  subtraction in reverse plane order): 1045 / 429, M2 529 with 512 instead of 528 matches keeping vertex 0.
 - Walking the supported planes in boundary order of the removed polygon, starting at its vertex 0, regresses on
   all five controls. On 46_52 it gains 73 MSUR rings, loses 309 and emits 9835 polygons (9795 in cutter order).
   On 60_1 it gains five and loses eight at 1109 emitted. On 29_18 it gains 21, loses 174 and emits 6278
