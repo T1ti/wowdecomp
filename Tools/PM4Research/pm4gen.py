@@ -614,6 +614,14 @@ FOLD_TOL = None  # experiment: yd, the WMO merges (those with a straight toleran
 WMO_SPLIT_CLEARANCE = True  # experiment: False makes the 2 yd plane of a WMO's own (stage-1) cut a test on the inside part's centroid only, not a split
 WMO_CLEARANCE_STRIP = 0.1  # yd: a WMO's own (stage-1) cut does not split at the 2 yd plane when the part inside the cutter's outline beyond it is thinner than this (2 x area / longest edge) and the removed part is at least STRIP_MIN_R (0: 32_23 984, 29_19 407, 29_18 2658)
 OTHERS_CLEARANCE_STRIP = 0.0  # experiment: the same in the WMOs' stage-2 cut by other objects
+WMO_OTHERS_PROTECT = None  # experiment: the stage-2 merge does not undo the cut by other objects ('pieces': a cut piece merges
+# with nothing; 'source': only with pieces of its own fan triangle; 'edges': no join across a new split edge)
+OTHERS_CUTTER_TRIS = None  # experiment: a WMO cuts other objects with triangles ('refan': its cutter polygons fanned from vertex 0;
+# 'stage1': its stage-1 polygons fanned from vertex 0, not merged again)
+OTHERS_CUTTER_CASCADE = None  # experiment: another object's cutter polygons first lose what lies under the other objects' cutters
+# (all objects but their own, the receiver included; True: the pieces; 'merge': the pieces merged again per group)
+OTHERS_SPLIT_KEPT = None  # experiment: in the WMOs' stage-2 cut by other objects, a removed part that stays still splits the
+# piece along its supported planes ('low': kept by the dz test, cutter under M2_CUT_DZ above it; 'all': also by MIN_REMOVED)
 STRIP_PLANES = 'clearance'  # experiment: the planes WMO_CLEARANCE_STRIP tests: 'clearance', 'heights' (and the cutter's own plane), 'all' (and its edges)
 STRIP_ANY = False  # experiment: WMO_CLEARANCE_STRIP also where the part within the clearance alone would not be cut (46_52 6603)
 STRIP_WIDTH = 'thickness'  # experiment: how WMO_CLEARANCE_STRIP measures the strip: 'thickness' (2 x area / longest edge) or 'calipers' (smallest width)
@@ -1067,7 +1075,8 @@ def _cut_bend_turns(points):
 def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, plane0=None, order='edges', min_removed=None,
                  faces=None, plane='fit', remerge=False, min_width=0.0, min_rest=0.0, split_clearance=True,
                  strip=0.0, skip_same_surface=False, cutter_planes=None, allow_cutter=None, allow_piece=None, on_cut=None,
-                 remerge_pieces=None, prefer_long_cut_side=None, keep_overlap=None, history=None, connect=None):
+                 remerge_pieces=None, prefer_long_cut_side=None, keep_overlap=None, history=None, connect=None,
+                 split_kept=None):
     """The M2 cut (docs/PM4.md, "M2 floors"): each floor piece loses the part R that lies inside a cutter's outline (xy) and
     less than `clearance` under its fit plane (and above it, where plane0 marks a cutter that may cross the floor); R
     goes when its centroid lies more than dz_min under the cutter and its 3D area is at least min_removed (MIN_REMOVED).
@@ -1185,11 +1194,17 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                         rest.append(b)
                     inside = f
                 if inside is None or not dzm[w] < h_at(w, np.mean(inside, 0)) < clr[w]:
-                    nxt.append(P)
+                    if split_kept and inside is not None and rest and h_at(w, np.mean(inside, 0)) <= dzm[w]:
+                        nxt += rest + [inside]
+                    else:
+                        nxt.append(P)
                     continue
                 removed = np.asarray(inside)
                 accepted = not ((min_removed > 0 and area3d(removed) < min_removed) or
                                 (min_width > 0 and _thickness(removed) < min_width))
+                if not accepted and split_kept == 'all' and rest:
+                    nxt += rest + [inside]
+                    continue
                 if fragments is not None:
                     fragments.append(_CutFragment(P, removed, rest, accepted, False))
                 if not accepted:
@@ -2259,6 +2274,43 @@ def cutter_polygons(o):
     return out
 
 
+def _cascaded_cutters(q, others):
+    """q's cutter polygons cut under every other object's cutter polygons, cached per object list (OTHERS_CUTTER_CASCADE)."""
+    key = ('_cascade', id(others), OTHERS_CUTTER_CASCADE)
+    if key in q:
+        return q[key]
+    cp = cutter_polygons(q)
+    out = list(cp)
+    if cp:
+        Q = np.concatenate([np.asarray(P) for P in cp])
+        lo, hi = Q.min(0), Q.max(0)
+        Cr = []
+        for r in others:
+            if r is q or r['m']['uid'] == q['m']['uid'] or not len(r['tris']):
+                continue
+            Rt = r['tris']
+            if np.any(Rt.max((0, 1))[:2] < lo[:2] - 1e-3) or np.any(Rt.min((0, 1))[:2] > hi[:2] + 1e-3):
+                continue
+            Cr += [P for P in cutter_polygons(r) if np.all(P.max(0)[:2] >= lo[:2]) and np.all(P.min(0)[:2] <= hi[:2])
+                   and P[:, 2].max() > lo[2] and P[:, 2].min() < hi[2] + M2_CLEARANCE]
+        if Cr:
+            Cr.sort(key=lambda P: P[:, 2].mean())
+            pcs = subtract_cut(list(cp), np.arange(len(cp)), Cr, np.full(len(Cr), M2_CLEARANCE), np.full(len(Cr), M2_CUT_DZ),
+                               np.full(len(Cr), OTHERS_PLANE0), SUBTRACT_ORDER, faces=WMO_OTHERS_SUBTRACT_FACES)
+            out = [np.asarray(P) for _, P in pcs]
+            if OTHERS_CUTTER_CASCADE == 'merge' and out:
+                vw, inv = np.unique(np.round(np.vstack(out), 6), axis=0, return_inverse=True)
+                ft, fg, k_ = [], [], 0
+                for (j, P) in pcs:
+                    ids = inv[k_:k_ + len(P)]; k_ += len(P)
+                    ft += [[ids[0], ids[t], ids[t + 1]] for t in range(1, len(P) - 1)]
+                    fg += [j] * (len(P) - 2)
+                out = [vw[r_] for r_ in directed_merge(vw, np.array(ft, int).reshape(-1, 3), np.array(fg, int), np.ones(len(ft), bool),
+                                                        'strict', stol=WMO_FINAL_STRAIGHT_TOL)] if ft else []
+    q[key] = out
+    return out
+
+
 def _other_cutters(o, others, T):
     """cutter_polygons() of the other objects near the floor triangles T (world): the ones whose box overlaps T's in xy
     and reaches from T's lowest point to M2_CLEARANCE over its highest, lowest first (OTHERS_ORDER)."""
@@ -2270,7 +2322,11 @@ def _other_cutters(o, others, T):
         Q = q['tris']
         if np.any(Q.max((0, 1))[:2] < lo[:2] - 1e-3) or np.any(Q.min((0, 1))[:2] > hi[:2] + 1e-3):
             continue
-        out += [P for P in cutter_polygons(q) if np.all(P.max(0)[:2] >= lo[:2]) and np.all(P.min(0)[:2] <= hi[:2])
+        cp = _cascaded_cutters(q, others) if OTHERS_CUTTER_CASCADE and q['kind'] == 'wmo' else cutter_polygons(q)
+        if OTHERS_CUTTER_TRIS and q['kind'] == 'wmo':
+            src = q.get('_stage1', []) if OTHERS_CUTTER_TRIS == 'stage1' else cp
+            cp = [np.array([P[0], P[k], P[k + 1]]) for P in src for k in range(1, len(P) - 1)]
+        out += [P for P in cp if np.all(P.max(0)[:2] >= lo[:2]) and np.all(P.min(0)[:2] <= hi[:2])
                 and P[:, 2].max() > lo[2] and P[:, 2].min() < hi[2] + M2_CLEARANCE]
     if OTHERS_ORDER == 'height':
         out.sort(key=lambda P: P[:, 2].mean())
@@ -2911,6 +2967,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 return len(vw) - 1
             fanw = [Wv[list(lp)] for lp in loops]
             cut2 = [False] * len(loops)
+            other_seams = []
             cut_by = others if (others is not None and WMO_OTHERS_CUT) else WMO_OTHERS_OBJS
             if cut_by:
                 # the fan triangles cut by the other objects' merged floors, lowest first, as M2 floors are
@@ -2920,14 +2977,27 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                     pcs = subtract_cut(fanw, np.arange(len(fanw)), Co, np.full(len(Co), M2_CLEARANCE),
                                        np.full(len(Co), M2_CUT_DZ), np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
                                        faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH,
-                                       strip=OTHERS_CLEARANCE_STRIP)
+                                       strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT)
                     cnt_j = collections.Counter(j for j, _ in pcs)
                     cut2 = [cnt_j[j] > 1 or not np.array_equal(P, fanw[j]) for j, P in pcs]
                     # A fully removed fan triangle has no entry in pcs. Its original ring is partial too.
                     intact = {j for (j, _), changed in zip(pcs, cut2) if not changed}
                     trimmed_rings.update(fr for j, fr in enumerate(fring) if j not in intact)
                     loops, lg, fring = [loops[j] for j, _ in pcs], np.array([lg[j] for j, _ in pcs]), [fring[j] for j, _ in pcs]
-                    mk = np.array([mk[j] for j, _ in pcs])
+                    if WMO_OTHERS_PROTECT in ('pieces', 'source'):
+                        mk = np.array([mk[j] * 1000003 + (1 + (q if WMO_OTHERS_PROTECT == 'pieces' else j) if ch else 0)
+                                       for q, ((j, _), ch) in enumerate(zip(pcs, cut2))])
+                    else:
+                        mk = np.array([mk[j] for j, _ in pcs])
+                    if WMO_OTHERS_PROTECT == 'edges':
+                        for (j, P_), ch in zip(pcs, cut2):
+                            if not ch:
+                                continue
+                            T0 = fanw[j]
+                            for a_, b_ in zip(P_, np.roll(P_, -1, 0)):
+                                mid = (a_ + b_) / 2
+                                if _distance_to_edges(mid[None], T0, np.roll(T0, -1, 0) - T0).min() > WELD:
+                                    other_seams.append((np.asarray(a_, float), np.asarray(b_, float)))
                     fanw = [np.asarray(P) for _, P in pcs]
             c2 = []
             for lp, gg, fr, Fw, cc, mm in zip(loops, lg, fring, fanw, cut2, mk):
@@ -2979,7 +3049,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                                       stol=WMO_FINAL_STRAIGHT_TOL, tverts=tverts, eps=WMO_FINAL_EPS,
                                       refuse_straight=WMO_FINAL_REFUSE_STRAIGHT, plane_tol=WMO_FINAL_PLANE_TOL,
                                       refuse_tjunction=WMO_FINAL_REFUSE_TJ,
-                                      protected_edges=_wmo_partition_edges(verts, loops, partition_seams)), tr):
+                                      protected_edges=_wmo_partition_edges(verts, loops, partition_seams) |
+                                      (_wmo_partition_edges(verts, loops, other_seams) if placed and WMO_OTHERS_PROTECT == 'edges' and other_seams else set())), tr):
         S = to_stored(verts[r]) if placed else to_stored(models.place(verts[r], o['m']))
         n0 = len(S)
         clipped = False

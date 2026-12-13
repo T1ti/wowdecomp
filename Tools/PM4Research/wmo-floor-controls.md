@@ -353,6 +353,71 @@ Ruled out on the current generator (32_23 + 29_19 unless noted; documented once 
 python -I Tools/PM4Research/wmo_line_audit.py 29_18 46_52 60_1 32_23 29_19 --save audit.pkl
 ```
 
+## December 13 (later) — the cut by other objects on 29_18
+
+29_18 holds only FARM (36) and HUMANTWOSTORY (12) placements, and every one overlaps others. Without the cut by
+other objects the tile scores 2587 instead of 2892. Scratch scripts in the session scratchpad (`canon.py`,
+`pairs.py`, `relate.py`, `hgap.py`, `ghost.py`, `planes.py`); recorded rings are only compared.
+
+**Own cut vs neighbour cut.** A recorded ring that appears at the same model-space place (centroid to 0.02 yd,
+same corner count) on at least half the placements of its model is canonical; the rest are placement-specific.
+29_18 and 29_19 together:
+
+| Model | Canonical | Placement-specific | Border | Canonical, isolated generator |
+|---|---|---|---|---|
+| FARM (43) | 1522 / 2207 (69%) | 151 / 1153 (13%) | 68 / 147 | 1557 (70.5%) |
+| HUMANTWOSTORY (15) | 948 / 1193 (79.5%) | 167 / 1003 (17%) | 59 / 134 | 949 |
+
+(plus "shared", two to a few placements: FARM 205 / 275, HUMANTWOSTORY 196 / 388). The canonical misses are the
+same few rings on every placement: 20 distinct FARM rings never match (650 instances), 21 HUMANTWOSTORY rings (244).
+That is an own-cut error on two models, repeated, and the cheapest lever on these tiles. The FARM misses lie at
+local heights about 4.1, 8.7–8.8, 10.4, 13.4 and 15.5; the HUMANTWOSTORY ones at −0.5…1.4 and 4.2.
+
+**Placement-specific rings** (2156, 318 matched): 1128 lie under one FARM cutter polygon (76 matched), 193 under
+one HUMANTWOSTORY polygon (27), 795 under none (211; the rest of a split piece). Of the 1838 missed, sampling both
+partitions at 8 cm: 1577 are covered by generated floor (a partition difference), 261 differ in area. Against the generated partition: inside
+one bigger generated ring 492 (the generator merged more), the same shape with corners 1–9 cm off 303, a union of
+generated rings 103, crossing or mixed 512, area 428.
+
+- The near misses (same shape) have their offset corners on neighbour cutter sides; most lie exactly on the right
+  line, at another position along it, so the other line through the corner is off.
+- Witness 29_19 HUMANTWOSTORY 1098938, MSUR 86 and 144 under FARM 1092305 polygons 78 / 79 (about 397.17): the file
+  splits along the shared side of 78 and 79 and keeps both pieces; the generator makes the same pieces and merges
+  them (MSUR 86 + 144 = generated 76). The file's corner (6918.6042, 1349.5837, 395.1728) is 2.000 yd under the
+  plane of the fan triangle of cutter 77 containing it (0.1 mm), 2 mm off its least-squares plane; the generator's
+  corner sits 2 cm away, and with it the 1.2 mm inward bend that keeps the file's pieces apart becomes convex.
+- Over every recorded corner on a neighbour cutter's 2 yd line (361) or plane (482) on the three tiles, no plane is
+  exact: median residual least-squares 1.01 / 0.79 mm, Newell through vertex 0 1.41 / 0.76, first three corners
+  1.21 / 0.76, containing fan triangle 0.81 / 0.57 (under 0.5 mm: 32–46%). The neighbour cutter's corners
+  themselves are about 1 mm off.
+- Witness 29_18 FARM 1092719, MSUR 205: its edges lie on the extensions of farm 1092737's floor sides
+  (polygons 69 and 74, 407.2–407.7, up to 2 yd over the sloped receiver), on a HUMANTWOSTORY 1092736 roof edge
+  (polygons 124 / 133) and on that roof's plane where it crosses the floor. The generator makes one piece there.
+
+**Where the removal differs.** Of the recorded floor the generator covers, about 450 of 26 M samples lie 0.1–1.9 yd
+under one of our neighbour cutters: the 0.1–2 yd rule holds. Of the recorded floor the generator lacks (1.18 M
+samples, 4.5%), 158 k lie 0.1–2 yd under one of our neighbour cutters: the file had no cutter there. For WMO cutters
+the neighbour's recorded floor is absent at that spot in 109 k of 127 k samples (while our isolated neighbour has
+floor there in 101 k): the file cut the receiver with what was left of the neighbour. Sampled by model space, the
+neighbour's floor there is absent on most placements of its model 3423 times (its own cut, which the generator
+gets wrong), present on most 3120 (removed by another object: a cascade) and mixed 2993.
+
+**Experiments** (`pm4gen` flags, all off; 29_19 then 32_23, which no variant changes; 29_18 where run):
+
+| Variant | 29_19 | 29_18 |
+|---|---|---|
+| cutters: the neighbours' recorded polygons (oracle, diagnosis only) | +21 / −9 | +149 / −62 |
+| a removed part kept by the 0.1 yd test still splits the piece (`OTHERS_SPLIT_KEPT='low'`; 'all' also below MIN_REMOVED) | +1 / −0 (+2 / −1) | |
+| stage 2 does not undo the neighbour cut (`WMO_OTHERS_PROTECT` 'pieces' / 'source' / 'edges') | +1 / −14, 0 / −7, +1 / −7 | |
+| neighbour cutters as triangles (`OTHERS_CUTTER_TRIS` 'refan' / 'stage1') | +3 / −12, +6 / −13 | |
+| neighbour's placed stage-2 floors (`OTHERS_CUTTER_SOURCE='stage2'`, rerun) | +4 / −7 | +21 / −24 |
+| neighbour cutters first cut under every other object (`OTHERS_CUTTER_CASCADE`; 'merge' re-merged) | 0 / −3 (0 / −3) | +43 / −31 (+41 / −30) |
+
+Even exact neighbour polygons gain 87 of about 2100 placement-specific misses on 29_18: what decides those rings is
+the receiver side (the pieces it is split into, the merge across mm-level bends) and the neighbour's own cut, not
+the cutter outline. Next: the 41 canonical FARM / HUMANTWOSTORY rings (an own cut on two simple models, 894
+instances on two tiles, and a third of the cutter area the file did not have).
+
 ## Forge MSUR 3813 (open)
 
 Receiver 61 (group 0 MOVI 537/538/536) covers the 3.597 yd² target before the cut; own cutters 18 (MOVI 186/187)

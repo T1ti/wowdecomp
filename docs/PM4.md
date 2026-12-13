@@ -840,12 +840,24 @@ a reason (stage 2 takes triangles) and it reproduces most such quads from the 3.
 an edge on no mesh edge (45 now). The 0.6 models (2004) score worse on every changed building, and 1.12 is identical to 3.3.5, so
 the baked models were the 3.3.5 ones: work on the algorithm, not on guessing other model data.
 
+**The cut by other objects (29_18, 2026-12-13).** On FARM and HumanTwoStory, rings that recur at the same model-space
+place on most placements match 69% / 80%; placement-specific rings (shaped by a neighbour) 13% / 17% (2156 rings,
+318 matched, on 29_18 + 29_19). 85% of the missed placement-specific rings cover floor the generator also covers, so
+the difference is the partition, often decided by mm-level bends: neighbour cutter corners are about 1 mm off the
+file's (no plane choice is exact), which moves corners on sloped floors by centimetres. Even the neighbours' recorded
+polygons as cutters (an oracle) gain only 87 net on 29_18. Where the file kept floor under one of our neighbour cutters
+(158 k of the 1.18 M missing samples), the neighbour's own recorded floor is mostly absent there: the file cut with what
+was left of the neighbour, removed by its own cut (about a third) or by another object (a third). Details and the
+failed variants: [controls](../Tools/PM4Research/wmo-floor-controls.md#december-13-later--the-cut-by-other-objects-on-29_18).
+
 **The work, in order of payoff:**
 
 1. The pre-cut polygons: on the HumanTwoStory bench the flat polygon must refuse t452 (a 0.135 mm inward bend at v369)
    while the tile needs most such bends accepted; then t452's piece must re-merge with the slope
    ([Cuts inside floors](#cuts-inside-floors)); then the cut corners it explains (66 height-off, 40 extensions, 91 on
-   cutter edges on 32_23). On 29_19, the cuts between the buildings that stand together.
+   cutter edges on 32_23). On 29_18 / 29_19, first the own cut of FARM and HumanTwoStory: 20 and 21 recorded rings
+   are missed on every placement (894 instances on the two tiles), and the same errors leave neighbour cutters where
+   the file had none; then the cuts between the buildings that stand together.
 2. The partition of cut pieces (171 rings on 32_23 with cut corners on generated vertices or edges) and the uncut
    partition (59). On 60_1, the corner needed by DragonIsles_C MSUR 693 and 694 is a placed WMO vertex at
    stored (868.824585, 32511.080078, 8.536629). In group 2 the model-space merge joins MOVI 1437 to
@@ -1012,6 +1024,11 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   animation frame instead of the bind pose.
 
 **WMO floor pipeline** (WMO scores 32_23, at the time / now)
+- Stage-2 cut by other objects (29_19 / 29_18, 2026-12-13): a removed part kept by the 0.1 yd test still splitting the
+  piece (`OTHERS_SPLIT_KEPT`) +1 / —; stage 2 not undoing the cut (`WMO_OTHERS_PROTECT` 'pieces' / 'source' / 'edges')
+  −13 / −7 / −6; neighbour cutters as triangles (`OTHERS_CUTTER_TRIS` 'refan' / 'stage1') −9 / −7; the neighbour's
+  stage-2 floors (`OTHERS_CUTTER_SOURCE='stage2'`, rerun) −3 / −3; neighbour cutters first cut under every other object
+  (`OTHERS_CUTTER_CASCADE`) −3 / +12 (+43 / −31, 97 more polygons).
 - Cutting the triangles instead of the merged polygons: 716 against 737.
 - Cutters from the kept triangles only: 692 against 716. Other objects' triangles as cutters in stage 1 (model
   coordinates): no change (the other-object cut belongs to stage 2).
