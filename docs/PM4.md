@@ -453,6 +453,14 @@ it shares in outline: each routine, put in place of the fitted one (`pm4qbsp.py`
 ([Ruled out](#ruled-out-do-not-retry), "qbsp routines"). The directed merge, the receiver's vertex 0 kept and the
 fragments in plane order are the bake's own.
 
+How Tozour's recipe maps onto WoW's data (`pm4navmesh.py`): the floor is the walkable collision faces (WMO `F_COLLISION`
+or render without detail, M2 collision of 1 yd² or more; 53°); the obstacles are not wall footprints but the walkable
+faces less than 2 yd overhead, subtracted in xy (an agent's height), since WoW's collision has no closed solids to test
+against (the inside-solid rule is ruled out); the regions are the WMO groups, so polygons stop at portals; the merge
+order is the exporter's MOVI order; the tile is the ADT, clipped with Sutherland–Hodgman. His greedy merge is
+pm4gen's: rerun on its own output it joins nothing more (one pair on 29_19). His second pass, the 3→2 merge, is not
+in the bake ([Ruled out](#ruled-out-do-not-retry)).
+
 ### Comparison sources and test objects
 
 - **Compare only against the Cataclysm split ADTs** of the development folder. WotLK models are right for most objects,
@@ -562,6 +570,13 @@ differ exactly where the orders differ. Global orders (longest edge, largest are
 normal-angle limits, ear clipping and Hertel–Mehlhorn do worse.
 
 A match requires the same corner count, winding and every XYZ corner within 0.006 yd, one-to-one.
+
+**No merge pass after the last merge (verified, `python -I pm4navmesh.py 32_23 29_19`).** The file is not merge-maximal:
+89 pairs of floor polygons of one object (32_23; 29_19 36) share a full edge and would pass the merge test. pm4gen's
+output has as many (88; 38) and leaves the same pairs apart: of the file's pairs whose two polygons it reproduces, 81 of
+81 (29_19 20 of 20). They are pairs that become joinable only after the merge (cuts by other objects, the tile clip,
+the edge collapse) or that stand in different WMO groups, so the bake ran no clean-up merge, 3→2 merge or second pass
+at the end.
 
 **Lead: mixed materials (open; `material_mix.py`).** Missed file polygons over 5 or more triangles lie on two or more
 MOPY materials far more often than matched ones (32_23 57% of 35 against 29% of 24; 29_19 65% of 26 against 15% of 20);
@@ -1001,6 +1016,13 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   structure and against the same reimplementation with pm4gen's corner metric (1030 / 417 / 1019): as the refusal test
   1030 / 416 / 1019 (no change), as the straightness test 1015 / 397 / 1019; with one `CONTINUOUS_EPSILON` for both,
   0.2 mm 971 / 380, 1 mm 965 / 380, 5 mm 923 / 381.
+
+- Tozour's 3→2 merge (`pm4navmesh.install(passes=('t32',))`: three convex polygons A–B–C re-cut into two along a
+  diagonal of their union, no new vertices; WMO 32_23 / 29_19, M2 32_23). After the per-placement merge 781 / 333
+  (1257 polygons emitted against the file's 1349), after the stage-1 merge 810 / 315, before the cut 816 / 308, on the
+  own cutters 914 / 357, on the M2 merge M2 486 (all stages 706); the diagonal choice (first, shortest, most balanced)
+  changes 3 at most. Tozour's restarting merge loop (`passes=('repeat',)`, the merged polygons merged again until
+  nothing joins): no change on any stage, one join on 29_19 that loses a ring.
 
 **Cuts**
 - qbsp's cut routines (`pm4qbsp.install`, as above). `ClipWindingEpsilon` (crossings from each edge's start, axis
