@@ -37,6 +37,7 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | degenerate source triangles not floors (under 0.01 yd², collision-only under 4 cm) | 2935 / 6091 | 6804 / 9766 | | 1046 / 1401 | 427 / 800 | +63 / −0 |
 | walkable faces under 5 cm not own cutters; the cut by others from 0.05 yd | 2981 / 6128 | 6805 / 9764 | 1019 / 1062 | 1046 / 1401 | 431 / 813 | +57 / −6 |
 | the cut by others on stage-1 polygons, fan triangles clipped to the pieces | 2990 / 5975 | 6805 / 9763 | 1019 / 1062 | 1046 / 1401 | 431 / 803 | +50 / −41 |
+| the writer's finish on the stage-1 polygons (stage 1 as a PD4, `WMO_STAGE1_FINISH`) | 2990 / 5976 | 6811 / 9751 | 1019 / 1062 | 1046 / 1400 | 433 / 804 | +26 / −18 |
 
 Blank cells: unchanged from the row above. Net against b02e9419: +202 / −2 (rerun 2026-12-13); the last three rows
 (2026-12-13) +98 net, 329 fewer polygons.

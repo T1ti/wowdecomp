@@ -312,6 +312,8 @@ The recipe as far as the files pin it down; the subsections give the evidence.
       would remove less than 0.01 yd², or a part thinner than 4 cm, is skipped; a thin strip between the 2 yd line and
       the cutter's edge goes with a removed part of 0.3 yd² or more) and merge the pieces again, the cut pieces first
       (ordered by first cutter, ties by last cutter), then the uncut polygons; drop step groups the merge makes into a single polygon ([Removed floor](#removed-floor));
+      then the writer's finish on each polygon (edges under 0.1 yd collapsed, polygons under 0.01 yd² dropped), as if
+      stage 1 were written to a per-WMO file and read back ([How the generator was built](#how-the-generator-was-built));
    4. per placement: fan each polygon from vertex 0, place in float32, cut 0.05–2 yd under the other objects' floors (the cut splits the whole polygon, each fan triangle keeps its part; a WMO cuts
       with its stage-1 polygons fanned and merged again, an M2 with its merged triangles; of two coincident floors the higher stays),
       clip to the tile, drop triangles under 0.01 yd², merge with the M2 merge (but 7 mm straight); collapse edges
@@ -432,7 +434,8 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and walkable MOPY 0x40 faces without 0x08 neither floors nor cutters in files without MOHD flag 0x2 | 1037 | 2892 | 424 | 6796 | 1019 |
 | and source faces under 0.01 yd², or collision-only and thinner than 4 cm, not floors | 1046 | 2935 | 427 | 6804 | 1019 |
 | and faces under 5 cm not own cutters; the cut by other objects from 0.05 yd above | 1046 | 2981 | 431 | 6805 | 1019 |
-| and the cut by other objects on the stage-1 polygons, their fan triangles clipped to the pieces | **1046** | **2990** | **431** | **6805** | **1019** |
+| and the cut by other objects on the stage-1 polygons, their fan triangles clipped to the pieces | 1046 | 2990 | 431 | 6805 | 1019 |
+| and the writer's finish on the stage-1 polygons (stage 1 read back from a PD4) | **1046** | **2990** | **433** | **6811** | **1019** |
 
 The last row is the generator now (`pm4gen.WMO_OTHERS_CUT_POLYGONS`, `WMO_CUTTER_MIN_WIDTH`, `WMO_OTHERS_CUT_DZ`, `WMO_SOURCE_MIN_AREA`, `WMO_SOURCE_MIN_WIDTH`, `WMO_FLOOR_SKIP_RENDER40`, `WMO_CUTTER_SKIP_RENDER40`, `WMO_CUTTER_STRAIGHT`, `WMO_CUTTER_STRAIGHT_TOL`, `WMO_PARTITION_CELLS`, `OTHERS_CUTTER_SOURCE`, `FANNED_GROUPS`, `WMO_CUT_PIECES_FIRST`, `WMO_CLEARANCE_STRIP`, `STRIP_MIN_R`, `WMO_MIN_REMOVED_WIDTH`, `WELD`, `WMO_MODEL_STRAIGHT_TOL`, `WMO_FINAL_STRAIGHT_TOL`, `WMO_FAN_MIN_AREA`, `WMO_CLIP_FIRST`, `WMO_FINAL_SNAP32`, `WMO_FINAL_STRAIGHT`,
 `WMO_MODEL_STRAIGHT`, `WMO_OTHERS_CUT`, `WMO_MIN_REMOVED`, `MIN_EDGE`, `WMO_SUBTRACT_FACES`,
@@ -442,8 +445,16 @@ the roofs over them, and the removed part's centroid then lay above the cutter, 
 0.015 894 / 2291 / 336 / 6084 / 1002, 0.02 891 / 2291 / 336 / 6075 / 1002; no 32_23 building loses with it. The other-object cut shows where FARM and HumanTwoStory placements stand close
 together (29_18: 36 of 42 placements gain).
 
-**Open in this picture:** whether stage 1 also ran for M2s; the trims along walls and the step-group rule belong to
-stage 1; the MSUR prefix and WMO head rule.
+**The two stages are two tools (working, 2026-12-14).** Stage 1 is what a per-WMO PD4 file would hold (the same chunks,
+per WMO model, none in the corpus): it runs once per model, in model space. Stage 2 is the PM4 tile baker reading those
+files back as triangle lists, which is why it fans every stage-1 polygon from its vertex 0. Three things follow and fit:
+the PD4 writer's finish runs on the stage-1 polygons (`WMO_STAGE1_FINISH`: 29_19 +2, 46_52 +6, 32_23 and 29_18
+one ring traded each, 5 tiles +26 / −18; the edge limit peaks at the writer's own 0.1 yd: 46_52 0.05 6804, 0.08
+6808, 0.1 6811, 0.12 6734, 0.15 6638); M2s, which have no per-model file, get no stage 1 (their fan loses, [M2
+floors](#m2-floors)); and a neighbouring WMO cuts with its stage-1 polygons fanned and merged again, its PD4 read back.
+
+**Open in this picture:** the trims along walls and the step-group rule belong to stage 1; the MSUR prefix and WMO head
+rule.
 
 What it resembles: greedy merging of triangles into convex polygons, as in the navigation meshes of the time (Snook,
 Game Programming Gems 1, 2000; Tozour, AI Game Programming Wisdom, 2002), with Newell normals and floors clipped where
@@ -801,7 +812,7 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1046 / 1349 (1401 generated) | 29_18 2990 / 5734, 29_19 431 / 766, 46_52 6805 / 9189, 60_1 1019 / 1048 |
+| WMO floors | 1046 / 1349 (1400 generated) | 29_18 2990 / 5734, 29_19 433 / 766, 46_52 6811 / 9189, 60_1 1019 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -810,7 +821,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1046 / 1349 (78%), 29_18 2990 / 5734, 29_19 431 / 766, 46_52 6805 / 9189,
+Scores now (exact rings): WMO floors 32_23 1046 / 1349 (78%), 29_18 2990 / 5734, 29_19 433 / 766, 46_52 6811 / 9189,
 60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -923,7 +934,7 @@ against 141 yd only the file extends, with the split order itself right
 8. WMO floors: the pre-cut polygons the file cut (the trims along walls are the cut; the bench's t452 refusal); the
    footbridge panel; MOPY 0x40 and narrow-piece exceptions to the removal rules; the other-diagonal quads.
 9. M2 floors: the order of other objects' cutters (WestfallShed 1113214), the 29_18 plank and boardwalks, the float32
-   crossings; whether M2s have a stage 1.
+   crossings (M2s have no stage 1: no per-model file, [How the generator was built](#how-the-generator-was-built)).
 10. MSUR order: the prefix rule and order, and the WMO head on 29_18/29_19.
 11. Why the bake's M2 scales differ from the `_obj0`'s, and why the fences, giant barrels and ExcavationRopes were not
     baked.
@@ -1025,6 +1036,15 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   nothing joins): no change on any stage, one join on 29_19 that loses a ring.
 
 **Cuts**
+- The 2 yd clearance under a sloped own cutter measured other than vertically (32_23, 29_19, 60_1: 414 ends of
+  recorded edges 1.7–2.3 yd under cutters with normal z under 0.97): vertical 2 yd 38% within 3 mm; 2 yd along the
+  cutter normal (2/nz vertically), 2·nz², 2·nz none; 2 yd along the floor's normal 8%. The Forge 3813 fit
+  ([controls](../Tools/PM4Research/wmo-floor-controls.md#forge-msur-3813-open)) does not generalise.
+- A WMO's own cutters as its own stage-1 floors (what is left of them after their cut, iterated 1 or 3 times, scratch
+  plug-in on `_wmo_cut_floors`): 32_23 1024 / 1028, 29_19 428 (+10 / −28 and +9 / −12; FARM placements trade the same
+  three rings).
+- The stage-1 finish before the neighbours take the stage-1 polygons as cutters (not only before the fan): 29_19 431.
+  Stage-1 vertices rounded to float32 in model space: no change.
 - qbsp's cut routines (`pm4qbsp.install`, as above). `ClipWindingEpsilon` (crossings from each edge's start, axis
   planes snapped) gives the same polygons as `_split` at the same 1e-5 yd epsilon. A larger `ON_EPSILON` in place of
   the 4 cm and 0.01 yd² skips: 0.01 yd 1025 / 421, 0.02 yd 1028 / 421, 0.04 yd 1015 / 417 (with the skips: 0.001 yd
