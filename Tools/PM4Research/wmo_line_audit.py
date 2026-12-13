@@ -73,8 +73,8 @@ def audit(tile):
                        pieces=[np.asarray(p, float) for _, p in result[0]])
         return result
 
-    def other_hook(o, others, T):
-        cutters = other_cutters(o, others, T)
+    def other_hook(o, others, T, *order):
+        cutters = other_cutters(o, others, T, *order)
         if o is target[0]:
             cap['nbr'] = [np.asarray(c, float) for c in cutters]
         return cutters

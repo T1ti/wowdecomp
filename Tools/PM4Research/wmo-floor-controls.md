@@ -38,6 +38,7 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | walkable faces under 5 cm not own cutters; the cut by others from 0.05 yd | 2981 / 6128 | 6805 / 9764 | 1019 / 1062 | 1046 / 1401 | 431 / 813 | +57 / −6 |
 | the cut by others on stage-1 polygons, fan triangles clipped to the pieces | 2990 / 5975 | 6805 / 9763 | 1019 / 1062 | 1046 / 1401 | 431 / 803 | +50 / −41 |
 | the writer's finish on the stage-1 polygons (stage 1 as a PD4, `WMO_STAGE1_FINISH`) | 2990 / 5976 | 6811 / 9751 | 1019 / 1062 | 1046 / 1400 | 433 / 804 | +26 / −18 |
+| the other objects' cutters one object at a time, placement order (`WMO_OTHERS_ORDER`) | 3023 / 5917 | 6811 / 9751 | 1019 / 1062 | 1046 / 1400 | 438 / 797 | +68 / −30 |
 
 Blank cells: unchanged from the row above. Net against b02e9419: +202 / −2 (rerun 2026-12-13); the last three rows
 (2026-12-13) +98 net, 329 fewer polygons.
@@ -657,6 +658,43 @@ Ruled out (32_23 / 29_19 / 60_1 against 1046 / 431 / 1019):
 
 No rule found. The differences split into small groups: competing near-collinear lines, and cut-out outlines at
 the corner that differ from ours.
+
+## December 14 — the other objects act one at a time; block cut; portals; visual review
+
+**Order of the other objects' cutters in the WMO stage-2 cut** (`WMO_OTHERS_ORDER`, measured on today's code: the old
+order against the new one on all five tiles):
+
+| order | 32_23 | 29_18 | 29_19 | 60_1 | 46_52 |
+|---|---|---|---|---|---|
+| lowest first across all objects (`OTHERS_ORDER='height'`, before) | 1046 | 2990 | 433 | 1019 | 6811 |
+| **per object, placement (MODF/MDDF) order, each object's cutters in its own order (`'list'`)** | **1046** | **3023** | **438** | **1019** | **6811** |
+
+29_18 + 29_19 against the old order: placement order +40; reversed +37, objects highest first +38, lowest first +37
+(the object order hardly matters); each object's cutters highest first +33 (their own order matters); highest first
+across all objects (mean / top / bottom corner) +38 / +37 / +38 but more emitted. What matters is that one object's
+cutters act together. M2 floors keep lowest first: highest first loses there (32_23 527 against 530, 29_18 213
+against 214), so only the WMO stage 2 uses the new order.
+
+**The block cut** (`WMO_BLOCK_CUT`): the other objects' cutters join the own ones in the model-space stage-1 cut,
+with no stage-2 cut. 29_18 / 29_19 against 2990 / 431: own then others 2934 / 426, others first 2915, everything
+highest first 2850 (+127 −267; FARMs lose 4–5 each, from their own cutters being reordered), own then others highest
+first 2974; with the others in per-object order (against 3023 / 438) 2964 / 431, others first 2940 / 425. The
+other objects' cut belongs after the own cut and re-merge, as in stage 2.
+
+**Portals** (`models.wmo_portals` reads MOPV / MOPT / MOPR): the cases marked by hand (29_19 Farm 1092305 msur 569,
+29_18 HumanTwoStory 1092736 msur 62 and 4) have no portal near the marked lines; the red outlines there are cutters.
+Msur 62 and 4 are removal differences: the file keeps the strip under the other objects' cutters (blue), we remove it.
+Msur 569: around the triangular hole our stage-1 polygons 43 and 54 (7 corners each, union not convex) keep source
+edge (−0.11, −6.03)–(0.23, 2.2) as a boundary. The file's final polygon joins one fan triangle of each across it, a
+stage-2 merge across stage-1 polygons that our order does not make.
+
+**Near misses** (unmatched rings with a generated polygon of the same corner count): 32_23 31 within 6 mm–5 cm in xy,
+29_19 49 (+5 with only the height 7–23 mm off), 60_1 1. The corner that is off is a cut corner, moved along one of
+the ring's edges (29_19: 62 of 70). Both outputs put it on the same kind of plane: a cutter edge line (33 / 36) or
+the clearance plane (24 / 23). At the clearance corners of the own cut the file lies 2.0027–2.0030 yd under the cutter's
+fit plane (median), ours 1.9999. The own clearance at 2.002 / 2.003 / 2.005: 1045 / 1043 / 1032 on 32_23 and 443 /
+438 / 423 on 29_19 (+4 / −3 / −29 against 1046 / 438): too sharp to adopt. The cutter's fan surface or Newell plane
+through vertex 0 as the reference does not tighten the spread (6–18 corners per tile).
 
 ## Forge MSUR 3813 (open)
 

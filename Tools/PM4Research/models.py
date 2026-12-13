@@ -118,6 +118,29 @@ def wmo_groups(name):
     return groups
 
 
+def wmo_portals(name):
+    """Portals of a root WMO, model-local: [{V (n,3), plane (nx, ny, nz, d), groups [(group, side)]}] from MOPV, MOPT
+    and MOPR."""
+    path = find_file(name)
+    if not path:
+        return []
+    V = T = R = None
+    for cid, d in chunks(path):
+        if cid == 'MOPV':
+            V = np.frombuffer(d, '<f4').reshape(-1, 3).astype(np.float64)
+        elif cid == 'MOPT':
+            T = np.frombuffer(d, np.dtype([('first', '<u2'), ('n', '<u2'), ('plane', '<f4', 4)]))
+        elif cid == 'MOPR':
+            R = np.frombuffer(d, np.dtype([('portal', '<u2'), ('group', '<u2'), ('side', '<i2'), ('pad', '<u2')]))
+    if V is None or T is None:
+        return []
+    out = []
+    for i, t in enumerate(T):
+        grp = [] if R is None else [(int(r['group']), int(r['side'])) for r in R if r['portal'] == i]
+        out.append(dict(V=V[t['first']:t['first'] + t['n']], plane=tuple(float(v) for v in t['plane']), groups=grp))
+    return out
+
+
 def rotation(placement):
     """The placement's rotation in world axes: R_z(rot[1] + 180) . R_y(rot[0]) . R_x(rot[2]) (degrees). Fitted on the
     tilted M2s of the original tiles (dock beams, fallen trees, wagons, fences): with it 569 of 617 class-3 corners on

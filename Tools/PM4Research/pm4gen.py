@@ -701,6 +701,9 @@ MIN_REMOVED = 0.005     # yd2: a cutter that would take away less than this (3D 
 WMO_MIN_REMOVED = 0.01  # yd2: the same in a WMO's own (stage-1) cut; the PM4 polygon floor (0: 32_23 876, 46_52 5926; 0.01: 892, 6104)
 WMO_PARTITION_CELLS = True  # use the collision-derived partitions in the own cut
 M2_CUT_DZ = 0.1         # yd: faces less than this above the floor do not cut (32_23 and 29_19 best from 0.1 to 0.3)
+_OBJ_OF = {}
+WMO_OTHERS_ORDER = 'list'  # the other objects' cutters in the WMO stage-2 cut: per object, in placement (MODF/MDDF) order, each object's in its merge order (None: OTHERS_ORDER, lowest first across objects: 29_18 2990, 29_19 431, 46_52 6805; any object order within 3)
+WMO_BLOCK_CUT = None  # experiment: the other objects' cutters cut in the model-space stage 1 with the own ones, no stage-2 cut ('append', 'first', 'height', 'highest')
 WMO_REMERGE_SCOPE = None  # experiment: 'new' re-merges after each cutter only the pieces that cutter made (earlier pieces stay)
 _PRECUT_GT = None
 WMO_PRECUT_EDGE_ORDER = None  # experiment: (start edge, reversed) of the stage-1 merge's edge walk before the cut
@@ -2367,7 +2370,7 @@ def _cascaded_cutters(q, others):
     return out
 
 
-def _other_cutters(o, others, T):
+def _other_cutters(o, others, T, order=None):
     """cutter_polygons() of the other objects near the floor triangles T (world): the ones whose box overlaps T's in xy
     and reaches from T's lowest point to M2_CLEARANCE over its highest, lowest first (OTHERS_ORDER)."""
     lo, hi = T.reshape(-1, 3).min(0), T.reshape(-1, 3).max(0)
@@ -2382,10 +2385,37 @@ def _other_cutters(o, others, T):
         if OTHERS_CUTTER_TRIS and q['kind'] == 'wmo':
             src = q.get('_stage1', []) if OTHERS_CUTTER_TRIS == 'stage1' else cp
             cp = [np.array([P[0], P[k], P[k + 1]]) for P in src for k in range(1, len(P) - 1)]
+        for P in cp:
+            _OBJ_OF[id(P)] = id(q)
         out += [P for P in cp if np.all(P.max(0)[:2] >= lo[:2]) and np.all(P.min(0)[:2] <= hi[:2])
                 and P[:, 2].max() > lo[2] and P[:, 2].min() < hi[2] + M2_CLEARANCE]
-    if OTHERS_ORDER == 'height':
+    order = OTHERS_ORDER if order is None else order
+    if order == 'height':
         out.sort(key=lambda P: P[:, 2].mean())
+    elif order == 'highest':
+        out.sort(key=lambda P: -P[:, 2].mean())
+    elif order == 'highest_max':
+        out.sort(key=lambda P: -P[:, 2].max())
+    elif order == 'highest_min':
+        out.sort(key=lambda P: -P[:, 2].min())
+    elif order in ('list_rev', 'obj_highest', 'obj_lowest', 'list_inner_highest'):
+        # per object (its cutters together): placement order reversed, objects by their highest cutter, or placement
+        # order with each object's cutters highest first
+        blocks = []
+        for P in out:
+            if blocks and any(P is q for q in blocks[-1][1]) is False and _OBJ_OF.get(id(P)) == blocks[-1][0]:
+                blocks[-1][1].append(P)
+            else:
+                blocks.append((_OBJ_OF.get(id(P)), [P]))
+        if order == 'list_rev':
+            blocks.reverse()
+        elif order == 'obj_highest':
+            blocks.sort(key=lambda b: -max(P[:, 2].max() for P in b[1]))
+        elif order == 'obj_lowest':
+            blocks.sort(key=lambda b: min(P[:, 2].min() for P in b[1]))
+        else:
+            blocks = [(k, sorted(b, key=lambda P: -P[:, 2].mean())) for k, b in blocks]
+        out = [P for _, b in blocks for P in b]
     return out
 
 
@@ -2843,6 +2873,24 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         grouped.reverse()
     own = [row[0] for row in grouped]
     cutter_groups = [row[1] for row in grouped]
+    own_plane0 = [WMO_OWN_PLANE0] * len(own)
+    if WMO_BLOCK_CUT and others:
+        # the block: the other objects' cutters join the own ones in the model-space cut (no stage-2 cut)
+        Cb = [models.unplace(np.asarray(C, np.float64), o['m']) for C in _other_cutters(o, others, o['tris'], WMO_OTHERS_ORDER)]
+        if WMO_BLOCK_CUT == 'append_hi':
+            Cb = sorted(Cb, key=lambda C: -C[:, 2].mean())
+        if WMO_BLOCK_CUT == 'first':
+            own, cutter_groups, own_plane0 = Cb + own, [-1] * len(Cb) + cutter_groups, [OTHERS_PLANE0] * len(Cb) + own_plane0
+            grouped = [(C, -1, []) for C in Cb] + grouped
+        else:
+            own, cutter_groups, own_plane0 = own + Cb, cutter_groups + [-1] * len(Cb), own_plane0 + [OTHERS_PLANE0] * len(Cb)
+            grouped = grouped + [(C, -1, []) for C in Cb]
+        if WMO_BLOCK_CUT == 'height':
+            order_ = sorted(range(len(own)), key=lambda i_: own[i_][:, 2].mean())
+            own, cutter_groups, own_plane0, grouped = [own[i_] for i_ in order_], [cutter_groups[i_] for i_ in order_], [own_plane0[i_] for i_ in order_], [grouped[i_] for i_ in order_]
+        elif WMO_BLOCK_CUT == 'highest':
+            order_ = sorted(range(len(own)), key=lambda i_: -own[i_][:, 2].mean())
+            own, cutter_groups, own_plane0, grouped = [own[i_] for i_ in order_], [cutter_groups[i_] for i_ in order_], [own_plane0[i_] for i_ in order_], [grouped[i_] for i_ in order_]
     partition_seams = []
     if WMO_CUT_POLYGONS:
         # merge the kept triangles first, cut the merged polygons, merge the pieces again
@@ -2935,7 +2983,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             polys, g, own, cutter_groups, raw=L, groups=_g, subdivision=subdivision, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
             clearance=M2_CLEARANCE if WMO_CLEARANCE is None else WMO_CLEARANCE,
             dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
-            plane0=np.full(len(own), WMO_OWN_PLANE0) if own else None, min_width=WMO_MIN_REMOVED_WIDTH,
+            plane0=np.array(own_plane0) if own else None, min_width=WMO_MIN_REMOVED_WIDTH,
             min_rest=WMO_MIN_REST_WIDTH, split_clearance=WMO_SPLIT_CLEARANCE,
             strip=WMO_CLEARANCE_STRIP, skip_same_surface=True)
         if subdivision and subdivision.get('changed'):
@@ -3074,11 +3122,11 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             fanw = [Wv[list(lp)] for lp in loops]
             cut2 = [False] * len(loops)
             other_seams = []
-            cut_by = others if (others is not None and WMO_OTHERS_CUT) else WMO_OTHERS_OBJS
+            cut_by = others if (others is not None and WMO_OTHERS_CUT and not WMO_BLOCK_CUT) else WMO_OTHERS_OBJS
             if cut_by:
                 # the fan triangles cut by the other objects' merged floors, lowest first, as M2 floors are
                 Tf = np.array(fanw)
-                Co = _other_cutters(o, cut_by, Tf)
+                Co = _other_cutters(o, cut_by, Tf, WMO_OTHERS_ORDER)
                 if Co and WMO_OTHERS_CUT_POLYGONS and WMO_FAN_AFTER and WMO_FAN_AFTER != 'pieces':
                     # cut the stage-1 polygons themselves, then fan the changed pieces
                     rids = sorted(set(fring))
