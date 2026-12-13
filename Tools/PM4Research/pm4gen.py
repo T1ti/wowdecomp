@@ -620,6 +620,15 @@ OTHERS_CUTTER_TRIS = None  # experiment: a WMO cuts other objects with triangles
 # 'stage1': its stage-1 polygons fanned from vertex 0, not merged again)
 OTHERS_CUTTER_CASCADE = None  # experiment: another object's cutter polygons first lose what lies under the other objects' cutters
 # (all objects but their own, the receiver included; True: the pieces; 'merge': the pieces merged again per group)
+WMO_SOURCE_MIN_WIDTH = 0.04  # yd: walkable collision-only WMO source triangles thinner than this (_thickness, the cut's 4 cm)
+# are not floors (HumanTwoStory 620: +19 / +3 / +5 on 29_18 / 29_19 / 32_23; the same up to 0.07; render faces are kept
+# down to 1.5 cm on the Fortress, and 'all' trades kept render faces for -2 there)
+WMO_SOURCE_MIN_AREA = 0.01  # yd2: walkable WMO source triangles under this 3D area are not floors (the bake's 0.01 yd2;
+# 0: 29_18 -24, 32_23 -4, 46_52 -8 (the Tuskarr huts); 0.008 nothing, 0.015 the same, 0.02 drops a kept 0.017 yd2 face)
+WMO_SOURCE_MIN_WIDTH_FACES = 'collision'  # WMO_SOURCE_MIN_WIDTH applies to collision-only faces (no MOPY 0x20; 'all': every face)
+WMO_CUTTER_SOURCE_FILTER = False  # experiment: the triangles WMO_SOURCE_MIN_AREA / _WIDTH drop do not cut the own floors either
+WMO_FAN_EACH = False  # experiment: in the own cut, the pieces re-merged after a cutter are fanned from vertex 0 before the next
+# cutter (32_23 998 against 1037, 29_19 414 against 424)
 OTHERS_SPLIT_KEPT = None  # experiment: in the WMOs' stage-2 cut by other objects, a removed part that stays still splits the
 # piece along its supported planes ('low': kept by the dz test, cutter under M2_CUT_DZ above it; 'all': also by MIN_REMOVED)
 STRIP_PLANES = 'clearance'  # experiment: the planes WMO_CLEARANCE_STRIP tests: 'clearance', 'heights' (and the cutter's own plane), 'all' (and its edges)
@@ -1046,6 +1055,9 @@ def _remerge_pieces(pieces, bends=None):
             if _area_xy(polygon) - _area_xy(V[ring]) > WELD * perimeter:
                 rings[i] = repaired
                 bends.extend(V[repaired[~np.isin(repaired, ring)]])
+    if WMO_FAN_EACH:
+        # each re-merged piece fanned from its vertex 0 before the next cutter
+        return [[V[r[0]], V[r[k]], V[r[k + 1]]] for r in rings for k in range(1, len(r) - 1)]
     return [list(V[ring]) for ring in rings]
 
 
@@ -2566,6 +2578,18 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None):
     if not walk.any():
         return []
     keep = walk & ((f & WMO_FLOOR_SKIP_FLAGS) == 0)
+    if WMO_SOURCE_MIN_AREA or WMO_SOURCE_MIN_WIDTH:
+        # degenerate source triangles (model space) are not floors: under 0.01 yd2, or collision-only and thinner than
+        # 4 cm (_thickness, the width test of the cut)
+        bad_ = np.zeros(len(L), bool)
+        if WMO_SOURCE_MIN_AREA:
+            bad_ |= 0.5 * np.linalg.norm(np.cross(L[:, 1] - L[:, 0], L[:, 2] - L[:, 0]), axis=1) < WMO_SOURCE_MIN_AREA
+        if WMO_SOURCE_MIN_WIDTH:
+            bad_ |= np.array([_thickness(T) < WMO_SOURCE_MIN_WIDTH for T in L]) & (
+                (f & 0x20) == 0 if WMO_SOURCE_MIN_WIDTH_FACES == 'collision' else True)
+        keep &= ~bad_
+        if WMO_CUTTER_SOURCE_FILTER:
+            walk = walk & ~bad_
     if WMO_FLOOR_SKIP_RENDER40 and not (models.wmo_root_flags(o['m']['file']) & WMO_FLOOR_SKIP_RENDER40):
         keep &= (f & 0x48) != 0x40
     if WMO_CUTTER_SKIP_RENDER40 and not (models.wmo_root_flags(o['m']['file']) & WMO_CUTTER_SKIP_RENDER40):

@@ -34,6 +34,7 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | own cutters merged as the floors (strict, 7 mm) | 2844 / 6275 | 6796 / 9766 | | 1022 / 1425 | 427 / 827 | +37 / −2 |
 | vanilla-era 0x60 faces not floors (MOHD without 0x2) | 2862 / 6038 | | 1017 / 1064 | 1024 / 1396 | 429 / 792 | +76 / −18 with the row above |
 | and not own cutters | 2892 / 6055 | 6796 / 9766 | 1019 / 1062 | 1037 / 1394 | 424 / 797 | +78 / −38 |
+| degenerate source triangles not floors (under 0.01 yd², collision-only under 4 cm) | 2935 / 6091 | 6804 / 9766 | | 1046 / 1401 | 427 / 800 | +63 / −0 |
 
 Blank cells: unchanged from the row above. Net against b02e9419: +202 / −2 (rerun 2026-12-13); the last three rows
 (2026-12-13) +98 net, 329 fewer polygons.
@@ -417,6 +418,46 @@ Even exact neighbour polygons gain 87 of about 2100 placement-specific misses on
 the receiver side (the pieces it is split into, the merge across mm-level bends) and the neighbour's own cut, not
 the cutter outline. Next: the 41 canonical FARM / HUMANTWOSTORY rings (an own cut on two simple models, 894
 instances on two tiles, and a third of the cutter area the file did not have).
+
+## December 13 (later) — the always-missed FARM and HumanTwoStory rings
+
+The 41 recorded rings that are missed on every placement of FARM (20) and HumanTwoStory (21) on 29_18 and 29_19
+(scratch `canon3.py`, model space, isolated generator). Most are near misses: the same polygon with one corner
+1–4 cm off, or one extra or missing split.
+
+**Degenerate source triangles (working, `WMO_SOURCE_MIN_AREA`, `WMO_SOURCE_MIN_WIDTH`).** HumanTwoStory upper
+floor (stage-1 ring 62, z 4.26): the file partitions it as {480, 484, 606}, {621, 622, 623, 683} and a polygon that
+crosses into the neighbouring ring 63, and leaves out triangle 620, a collision-only sliver (0x08, material 255;
+2 × xy area / longest edge 0.0296 yd, 0.052 yd²) that lies in no recorded ring on any placement. The generator's
+pre-cut merge took 620 right after 606 and grew one polygon over the whole ring. Of 8555 recorded non-border object
+floor rings on 29_18, 29_19, 32_23 and 60_1, one is thinner than 3 cm. Render faces stay floors when thin (the
+Fortress keeps 1.5 cm faces 4–9 yd long; HumanTwoStory 13, 14, 477 at 3.2–3.4 cm), so the width rule takes only
+collision-only faces; HumanTwoStory 15 (render, 0.0089 yd²) and the Tuskarr huts' small faces (0.001–0.004 yd², all
+uncovered) go by area.
+
+| Rule | 29_18 | 46_52 | 60_1 | 32_23 | 29_19 | Gained / lost |
+|---|---|---|---|---|---|---|
+| collision-only source triangles under 4 cm not floors | 2911 | 6796 | 1019 | 1042 | 427 | +27 / −0 |
+| source triangles under 0.01 yd² not floors | 2916 | 6804 | 1019 | 1041 | 424 | +36 / −0 |
+| both (now) | 2935 / 6091 | 6804 / 9766 | 1019 / 1062 | 1046 / 1401 | 427 / 800 | +63 / −0 |
+
+Width: the same from 0.04 to 0.07 (0.03: only 620); on every face ('all') 0.036–0.07 gives 32_23 + 29_19 +11 and
+29_18 +31 but the Fortress −2, and it drops faces the file keeps. Area: 0.008 nothing, 0.01 and 0.015 the same,
+0.02 drops HumanTwoStory 14 (0.0173 yd², kept). Neither filter changes anything as an own cutter
+(`WMO_CUTTER_SOURCE_FILTER`). HumanTwoStory always-missed rings 21 → 18; FARM's 20 are unchanged.
+
+**The rest** (open):
+- FARM loft (z 15.54, rings 2480, 2481, 2484, 2485 on 1092720): the file's line runs from (−0.6701, 7.3775), where
+  hexagon 8's top side (y 7.37747, a 0x20 barrel top 1.09 yd up that splits the floor without removing it) meets the
+  loft edge, to hexagon 7's corner (1.5568, 7.4186); the recorded corners lie where hexagon 8's slanted sides cross
+  that chord. The generator splits along y = 7.3775 instead, a 4 cm sliver apart.
+- FARM porch strip (z 4.1, receiver 1, normal z 0.9915): the file's line is x = −5.931 at z 4.1010 from y 1.399 to
+  6.843, a level crossing; the generator's is x = −5.882 (z 4.107). No collision triangle lies at 4.1010, and the
+  nearly coplanar cutters 51 and 54 tilt, so a 1 mm plane difference moves the line 8 mm.
+- Own-cutter plane at recorded corners on a cutter's 0 / 2 yd line (FARM, HumanTwoStory): least-squares 0.20 /
+  0.16 mm median, Newell through vertex 0 0.29, first three corners 0.23, fan triangle 0.18, raw collision triangle
+  0.16; none exact (0.2 mm: 45–59%).
+- Fanning the re-merged pieces from vertex 0 before each next own cutter (`WMO_FAN_EACH`): 32_23 998, 29_19 414.
 
 ## Forge MSUR 3813 (open)
 
