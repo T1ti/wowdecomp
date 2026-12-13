@@ -670,6 +670,8 @@ WMO_OTHERS_OBJS = None  # test hook: objects to cut by when wmo_floors gets no o
 
 TJUNCTIONS = False       # WMO cut pieces: insert_tjunctions before the merge
 TJUNCTIONS_M2 = False    # the same for M2 cut pieces
+WMO_FINAL_TJUNCTIONS = None  # experiment: the stage-2 merge input gets T-junction vertices ('all': every stage-2 vertex;
+# 'cut': only the corners the cut by other objects made)
 SUBTRACT_FACES = False   # subtract_cut: split only along the planes the removed part has a face on
 SUBTRACT_ORDER = 'edges'  # subtract_cut: the cutter's edge planes before its height planes
 OTHERS_MIN_TRI = M2_MIN_TRIANGLE  # yd2: the other objects' walkable triangles that cut (0 adds 29_18 extras, no gain)
@@ -684,6 +686,12 @@ MIN_REMOVED = 0.005     # yd2: a cutter that would take away less than this (3D 
 WMO_MIN_REMOVED = 0.01  # yd2: the same in a WMO's own (stage-1) cut; the PM4 polygon floor (0: 32_23 876, 46_52 5926; 0.01: 892, 6104)
 WMO_PARTITION_CELLS = True  # use the collision-derived partitions in the own cut
 M2_CUT_DZ = 0.1         # yd: faces less than this above the floor do not cut (32_23 and 29_19 best from 0.1 to 0.3)
+WMO_CUTTER_MIN_WIDTH = 0.05  # yd: walkable WMO faces thinner than this (_thickness, model space) are not own cutters (FARM's
+# 4.9 cm sill strip 322/339: the file keeps the porch under it on 36 of 43 farms; 29_18 +33 / -1, 29_19 +3, 46_52 +1 / -1;
+# the same up to 0.1, 0.04 nothing, 0.15 29_18 2955; thin faces stay floors)
+WMO_OTHERS_CUT_DZ = 0.05  # yd: M2_CUT_DZ in the WMOs' stage-2 cut by other objects (None: M2_CUT_DZ). Where two objects'
+# floors meet within 0.1 yd the file keeps the higher one point by point (29_18 138 yd2 against 10); 0.05: +15 on 29_18 / 29_19
+# (0, 0.001: +9; 0.01: +11)
 
 
 def _pieces(tris_idx, walk, area):
@@ -2178,12 +2186,12 @@ def _m2_cutters(o, others, min_tri):
     return (np.concatenate(out), np.concatenate(oth)) if out else (np.zeros((0, 3, 3)), np.zeros(0, bool))
 
 
-def insert_tjunctions(verts, loops, tol=None):
+def insert_tjunctions(verts, loops, tol=None, only=None):
     """Loops (vertex ids) with every other loop vertex that lies on one of their edges (within tol, WELD by default)
     inserted into that edge, so pieces that meet at a T-junction share the sub-edge and the merge can join them."""
     tol = WELD if tol is None else tol
     V = np.asarray(verts, np.float64)
-    used = sorted({k for lp in loops for k in lp})
+    used = sorted({k for lp in loops for k in lp} if only is None else set(only))
     cell = 1.0
     grid = collections.defaultdict(list)
     for k in used:
@@ -2738,6 +2746,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
     polygon wholly inside keeps its sources, else its fan triangles count."""
     fl = wmo_collision(o['m']['file'])[3]
     cw = walk & ((fl & WMO_CUTTER_SKIP_FLAGS) == 0) & (_nz(o['tris']) >= WMO_CUTTER_MIN_NZ)
+    if WMO_CUTTER_MIN_WIDTH:
+        cw = cw & np.array([_thickness(T) >= WMO_CUTTER_MIN_WIDTH for T in L])
     if WMO_CUTTERS_KEPT:
         cw = cw & keep
     tro = []
@@ -2999,7 +3009,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 Co = _other_cutters(o, cut_by, Tf)
                 if Co:
                     pcs = subtract_cut(fanw, np.arange(len(fanw)), Co, np.full(len(Co), M2_CLEARANCE),
-                                       np.full(len(Co), M2_CUT_DZ), np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
+                                       np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ), np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
                                        faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH,
                                        strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT)
                     cnt_j = collections.Counter(j for j, _ in pcs)
@@ -3069,6 +3079,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         if WMO_FINAL_SNAP32:
             moved = snap32(moved)
         partition_seams = moved.reshape(-1, 2, 3)
+    if placed and WMO_FINAL_TJUNCTIONS:
+        loops = insert_tjunctions(verts, loops, only=None if WMO_FINAL_TJUNCTIONS == 'all' else cut_vertices)
     for r, info in zip(directed_merge(verts, loops, lgm, np.ones(len(loops), bool), WMO_FINAL_STRAIGHT if WMO_FAN_AFTER else 'drop', track=tr,
                                       stol=WMO_FINAL_STRAIGHT_TOL, tverts=tverts, eps=WMO_FINAL_EPS,
                                       refuse_straight=WMO_FINAL_REFUSE_STRAIGHT, plane_tol=WMO_FINAL_PLANE_TOL,

@@ -35,6 +35,7 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | vanilla-era 0x60 faces not floors (MOHD without 0x2) | 2862 / 6038 | | 1017 / 1064 | 1024 / 1396 | 429 / 792 | +76 / −18 with the row above |
 | and not own cutters | 2892 / 6055 | 6796 / 9766 | 1019 / 1062 | 1037 / 1394 | 424 / 797 | +78 / −38 |
 | degenerate source triangles not floors (under 0.01 yd², collision-only under 4 cm) | 2935 / 6091 | 6804 / 9766 | | 1046 / 1401 | 427 / 800 | +63 / −0 |
+| walkable faces under 5 cm not own cutters; the cut by others from 0.05 yd | 2981 / 6128 | 6805 / 9764 | 1019 / 1062 | 1046 / 1401 | 431 / 813 | +57 / −6 |
 
 Blank cells: unchanged from the row above. Net against b02e9419: +202 / −2 (rerun 2026-12-13); the last three rows
 (2026-12-13) +98 net, 329 fewer polygons.
@@ -458,6 +459,69 @@ Width: the same from 0.04 to 0.07 (0.03: only 620); on every face ('all') 0.036�
   0.16 mm median, Newell through vertex 0 0.29, first three corners 0.23, fan triangle 0.18, raw collision triangle
   0.16; none exact (0.2 mm: 45–59%).
 - Fanning the re-merged pieces from vertex 0 before each next own cutter (`WMO_FAN_EACH`): 32_23 998, 29_19 414.
+
+## December 13 (evening) — what the misses are made of
+
+The question: the 13% of missed-ring edges on no line the generator builds, and the 17% match rate of rings a
+neighbour's cutter touches. Scratch scripts on the 0.1 yd xy grid (area-true); 29_18 unless named.
+
+**Nothing the generator drops is needed.**
+- WMO doodads (MODS/MODN/MODD, set 0 and the placement's set, M2 collision): the file's floor continues under 151 of
+  188 barrels; no edge on no line lies on a doodad edge or crossing.
+- Render-only WMO faces (not in `wmo_collision`; 1015 of FARM's 1847): 0.9% of the no-line edges lie on an
+  extension of one, none on an edge or crossing.
+- Intermediate geometry (every split result, every merge input and output, 29_19): 2.4% of no-line edges lie on an
+  edge that existed at some stage, 2% on a split segment, 2% on a split line's extension; 51% end on a vertex that
+  existed, 27% on nothing.
+- MOPY 0x40 walkable faces without 0x08 in vanilla-era files: 3 of 177 connected groups are floors in the file
+  (HumanTwoStory 4/8 and the Westfall copy's 424, 1083/1087, all nz 0.61).
+
+The no-line edges are placement-specific: of 173 distinct model-space edges on 29_19, 7 recur on 3 or more
+placements. 25–30% lie on an edge of a neighbour's recorded floor that the generated neighbour does not have.
+
+**The misses are shapes, not floor.** Missed interior rings fully under generated floor: 29_18 78%, 29_19 81%, 32_23
+84%, 46_52 75%. Of these, inside one generated ring (we split less) 32% / 38% / 38% on 29_18 / 29_19 / 32_23, a
+union of 2 or 3+ generated rings (we split more) 35% / 28% / 33%, crossing 33% / 34% / 29%. The extra lines in the
+unions: on 29_18 54% are stage-2 chords (on no cutter line or extension), 15% own-cut piece edges, 14% own cutter
+sides, 13% stage-1 fan diagonals; on 32_23 70% own-cut piece edges. Of the unjoined pairs inside a file ring, 68%
+meet at a T-junction (57% made by the cut by others) and most pairs' union is not convex.
+
+Floor present on one side only (no other-side floor within 1.5 yd): we keep 167 yd² the file removed and miss 184
+yd² it kept, of 31041 yd² kept; as much again differs only by 5–14 cm in height (planes of differently split
+rings). The 184 yd² are lost at the cut by others (151), the final merge (28) and the pre-cut merge (5). Point
+prediction on each WMO's own-pipeline floors, removed where another object's floor lies 0.1–2 yd above:
+
+| the other objects' floors | kept, predicted removed | removed, predicted kept |
+|---|---|---|
+| uncut (the generator's cutters) | 127 yd² | 304 yd² |
+| recorded (what is left of them) | 19 | 387 |
+| our final floors | 32 | 406 |
+
+What lies over the 387 yd²: another object's floor within ±0.1 yd (149), a neighbour floor 0.1–2 yd up that the
+file removed (88), own steep faces within 2 yd (81), nothing (39), a neighbour floor 2–3 yd up (17).
+
+**Coplanar floors: the higher one wins (working, `WMO_OTHERS_CUT_DZ` 0.05).** Where two objects' own-pipeline floors
+lie within 0.1 yd of each other, the file keeps the higher at each point (138 yd²; the lower 10 yd²), so pairs of
+copies split about evenly. The stage-2 cut's lower bound was `M2_CUT_DZ` (0.1): 0 or 0.001 gain 9 on 29_18 + 29_19,
+0.01 gains 11, 0.05 gains 15 (+19 / −4).
+
+**Thin faces do not cut (working, `WMO_CUTTER_MIN_WIDTH` 0.05).** FARM porch strip (z 4.1, under the window sill):
+the file's line x = −5.931 is the edge of sill faces 203/210; the generator's x = −5.882 is the edge of render
+faces 322/339 (0x20, nz 0.9995, 4.9 cm wide) merged into the same cutter. At (−5.90, 0) under 322/339 the file keeps
+the porch on 36 of 43 farms, the generator on none; at −5.96 neither does. Walkable faces thinner than 5 cm
+(`_thickness`) are no longer own cutters; they stay floors.
+
+| Rule | 29_18 | 46_52 | 60_1 | 32_23 | 29_19 | Gained / lost |
+|---|---|---|---|---|---|---|
+| faces under 5 cm not own cutters | 2967 | 6804 | 1019 | 1046 | 430 | +37 / −2 |
+| and the cut by others from 0.05 yd (now) | 2981 / 6128 | 6805 / 9764 | 1019 / 1062 | 1046 / 1401 | 431 / 813 | +57 / −6 |
+
+Width 0.05–0.1 the same, 0.03 and 0.04 nothing, 0.15 29_18 2955 / 29_19 429.
+
+**Ruled out here.** T-junction vertices on the stage-2 merge input (`WMO_FINAL_TJUNCTIONS`): only the corners the
+cut by others made 29_18 2929 / 29_19 427, every vertex 2760 / 412 (more polygons: the inserted corners block
+joins). The window sill's headroom case (the sill under the window head 1.95 yd up, removed by the file on 38 of 43
+farms) is the downward-face question already open (no headroom limit separates kept from removed floor).
 
 ## Forge MSUR 3813 (open)
 

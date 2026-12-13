@@ -308,12 +308,12 @@ The recipe as far as the files pin it down; the subsections give the evidence.
       (the vanilla-era files) a walkable face with MOPY 0x40 and without 0x08 is neither floor nor cutter; a face under
       0.01 yd², or a collision-only face (no 0x20) thinner than 4 cm (2 × xy area / longest edge), is not a floor;
    2. merge them per group into convex polygons, dropping corners within 7 mm of straight ([Merging](#merging));
-   3. cut each merged polygon under the WMO's own merged floors (all its walkable faces, merged as in step 2; 0.1–2 yd under their least-squares planes; a cut that
+   3. cut each merged polygon under the WMO's own merged floors (its walkable faces 5 cm wide or more, merged as in step 2; 0.1–2 yd under their least-squares planes; a cut that
       would remove less than 0.01 yd², or a part thinner than 4 cm, is skipped; a thin strip between the 2 yd line and
       the cutter's edge goes with a removed part of 0.3 yd² or more) and merge the pieces again, the cut pieces first
       (ordered by first cutter, ties by last cutter), then the uncut polygons; drop step groups the merge makes into a single polygon ([Removed floor](#removed-floor));
-   4. per placement: fan each polygon from vertex 0, place in float32, cut under the other objects' floors (a WMO cuts
-      with its stage-1 polygons fanned and merged again, an M2 with its merged triangles),
+   4. per placement: fan each polygon from vertex 0, place in float32, cut 0.05–2 yd under the other objects' floors (a WMO cuts
+      with its stage-1 polygons fanned and merged again, an M2 with its merged triangles; of two coincident floors the higher stays),
       clip to the tile, drop triangles under 0.01 yd², merge with the M2 merge (but 7 mm straight); collapse edges
       under 0.1 yd, drop polygons under 0.01 yd².
 
@@ -430,9 +430,10 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and the own cut keeps the cells traced from its cut history (cross-group seams, rim splits, cuts continued across a split) | 1022 | 2824 | 423 | 6785 | 1016 |
 | and the own cutters merged as the floors (strict, 7 mm straight) | 1022 | 2844 | 427 | 6796 | 1016 |
 | and walkable MOPY 0x40 faces without 0x08 neither floors nor cutters in files without MOHD flag 0x2 | 1037 | 2892 | 424 | 6796 | 1019 |
-| and source faces under 0.01 yd², or collision-only and thinner than 4 cm, not floors | **1046** | **2935** | **427** | **6804** | **1019** |
+| and source faces under 0.01 yd², or collision-only and thinner than 4 cm, not floors | 1046 | 2935 | 427 | 6804 | 1019 |
+| and faces under 5 cm not own cutters; the cut by other objects from 0.05 yd above | **1046** | **2981** | **431** | **6805** | **1019** |
 
-The last row is the generator now (`pm4gen.WMO_SOURCE_MIN_AREA`, `WMO_SOURCE_MIN_WIDTH`, `WMO_FLOOR_SKIP_RENDER40`, `WMO_CUTTER_SKIP_RENDER40`, `WMO_CUTTER_STRAIGHT`, `WMO_CUTTER_STRAIGHT_TOL`, `WMO_PARTITION_CELLS`, `OTHERS_CUTTER_SOURCE`, `FANNED_GROUPS`, `WMO_CUT_PIECES_FIRST`, `WMO_CLEARANCE_STRIP`, `STRIP_MIN_R`, `WMO_MIN_REMOVED_WIDTH`, `WELD`, `WMO_MODEL_STRAIGHT_TOL`, `WMO_FINAL_STRAIGHT_TOL`, `WMO_FAN_MIN_AREA`, `WMO_CLIP_FIRST`, `WMO_FINAL_SNAP32`, `WMO_FINAL_STRAIGHT`,
+The last row is the generator now (`pm4gen.WMO_CUTTER_MIN_WIDTH`, `WMO_OTHERS_CUT_DZ`, `WMO_SOURCE_MIN_AREA`, `WMO_SOURCE_MIN_WIDTH`, `WMO_FLOOR_SKIP_RENDER40`, `WMO_CUTTER_SKIP_RENDER40`, `WMO_CUTTER_STRAIGHT`, `WMO_CUTTER_STRAIGHT_TOL`, `WMO_PARTITION_CELLS`, `OTHERS_CUTTER_SOURCE`, `FANNED_GROUPS`, `WMO_CUT_PIECES_FIRST`, `WMO_CLEARANCE_STRIP`, `STRIP_MIN_R`, `WMO_MIN_REMOVED_WIDTH`, `WELD`, `WMO_MODEL_STRAIGHT_TOL`, `WMO_FINAL_STRAIGHT_TOL`, `WMO_FAN_MIN_AREA`, `WMO_CLIP_FIRST`, `WMO_FINAL_SNAP32`, `WMO_FINAL_STRAIGHT`,
 `WMO_MODEL_STRAIGHT`, `WMO_OTHERS_CUT`, `WMO_MIN_REMOVED`, `MIN_EDGE`, `WMO_SUBTRACT_FACES`,
 `WMO_OTHERS_SUBTRACT_FACES`, `WMO_OWN_PLANE0`, `M2_OWN_PLANE0`, `WMO_CUT_DZ`, `WMO_REMERGE_EACH`; all but the first
 few found by the other agent. The cutter-plane bound alone takes 46_52 from 6270 to 6497: the tower's roofs cross
@@ -780,7 +781,7 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1046 / 1349 (1401 generated) | 29_18 2935 / 5734, 29_19 427 / 766, 46_52 6804 / 9189, 60_1 1019 / 1048 |
+| WMO floors | 1046 / 1349 (1401 generated) | 29_18 2981 / 5734, 29_19 431 / 766, 46_52 6805 / 9189, 60_1 1019 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -789,7 +790,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1046 / 1349 (78%), 29_18 2935 / 5734, 29_19 427 / 766, 46_52 6804 / 9189,
+Scores now (exact rings): WMO floors 32_23 1046 / 1349 (78%), 29_18 2981 / 5734, 29_19 431 / 766, 46_52 6805 / 9189,
 60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -851,6 +852,12 @@ polygons as cutters (an oracle) gain only 87 net on 29_18. Where the file kept f
 (158 k of the 1.18 M missing samples), the neighbour's own recorded floor is mostly absent there: the file cut with what
 was left of the neighbour, removed by its own cut (about a third) or by another object (a third). Details and the
 failed variants: [controls](../Tools/PM4Research/wmo-floor-controls.md#december-13-later--the-cut-by-other-objects-on-29_18).
+The [December 13 evening breakdown](../Tools/PM4Research/wmo-floor-controls.md#december-13-evening--what-the-misses-are-made-of)
+finds no dropped input that is needed (doodads, render-only faces and earlier stages carry none of the missing
+lines). Floor present on one side only is about 1% of the area (29_18: 167 yd² extra, 184 yd² missing, of 31041), so
+the misses are partitions: we split less in about a third, more in a third (mostly unjoined T-junction pieces after
+the cut by others), across in a third. The file's removal follows what is left of the neighbours (19 yd² kept
+against 127 with uncut cutters) but a strict cascade misses 387 yd² it removed, so the order is not settled.
 
 **The work, in order of payoff:**
 
@@ -1027,6 +1034,8 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   animation frame instead of the bind pose.
 
 **WMO floor pipeline** (WMO scores 32_23, at the time / now)
+- T-junction vertices on the stage-2 merge input (`WMO_FINAL_TJUNCTIONS`): cut corners only 29_18 2929 / 2935,
+  every vertex 2760. WMO doodads as cutters: the file's floor continues under 151 of 188 barrels.
 - Own-cut pieces fanned from vertex 0 before each next cutter (`WMO_FAN_EACH`): 998 / 1037, 29_19 414 / 424. The
   width rule on render faces too (`WMO_SOURCE_MIN_WIDTH_FACES='all'`): the Fortress keeps render faces down to 1.5 cm
   (−2). Either source filter on the own cutters too (`WMO_CUTTER_SOURCE_FILTER`): no change.
