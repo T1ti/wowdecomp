@@ -866,7 +866,11 @@ polygon follow the file's own stage-1 polygons.
 Stage-1 misses on 32_23 / 29_19 ([December 13 late night](../Tools/PM4Research/wmo-floor-controls.md#december-13-late-night--stage-1-misses-traced-to-the-pre-cut-partition))
 come down to the pre-cut merge partition: most missed corners we never make lie on one of our edges where the
 file's ring bends (210 / 211), along a source triangle edge our merge joined across, in the floor itself or in the
-floor above that cuts it.
+floor above that cuts it. Against the final output, though, the partition along source edges is nearly right (88 of
+3348 edges differ); what differs is how far the cut lines run: lines only we extend past a cutter corner (425 yd)
+against 141 yd only the file extends, with the split order itself right
+([pre-cut edge test set](../Tools/PM4Research/wmo-floor-controls.md#december-13-pre-cut-edge-test-set),
+`wmo_partition_evidence.py`).
 
 **The work, in order of payoff:**
 
@@ -1043,6 +1047,9 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   animation frame instead of the bind pose.
 
 **WMO floor pipeline** (WMO scores 32_23, at the time / now)
+- Pre-cut corner limit below 10 (`WMO_PRECUT_MAX_CORNERS`), another edge walk (`WMO_PRECUT_EDGE_ORDER`), receivers in
+  BSP order (`WMO_PRECUT_ORDER` 'mobr' / 'mobn'): all worse on the pre-cut edge score (767–1322 errors against 758);
+  fan triangles of the pre-cut polygons cut (`WMO_FAN_CUT_TRIS`) re-checked: 874.
 - Own cut along every cutter plane (`WMO_SUBTRACT_FACES=False`): 1030 / 1046; own cutters unmerged
   (`WMO_OWN_CUTTER_TRIS`): 975; the model-space merges' `PLANE_TOL` 0.05 / 0.1 / 0.25 yd: 886 / 940 / 925 (1/6 yd
   sharp); the own-cutter merge alone tighter (`WMO_CUTTER_PLANE_TOL` 0.1 / 0.05 / 0.02): 1040 / 1034 / 1019.

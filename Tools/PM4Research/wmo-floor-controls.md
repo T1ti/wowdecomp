@@ -589,6 +589,49 @@ internal edges, 73% of them folds of 5° or more against 26% of all internal wal
 The stage-1 misses come down to the pre-cut merge partition: which source edges the file's merge keeps, both in the
 floors and in the same floors used as cutters above. No rule separates them yet.
 
+## December 13 (pre-cut edge test set)
+
+A test set at the level of single lines, to search merge and cut rules without whole-tile runs. Tool:
+`wmo_partition_evidence.py` (source edges and cut lines, below); the search harness was a scratch script that stops
+the generator after the pre-cut merge (`pm4gen._PRECUT_HOOK`), 16 s per variant for the 21 WMOs of the five tiles.
+
+**The pre-cut merge alone cannot be scored against the file.** Labelling every internal walkable source edge from all
+placements (kept: recorded edges along it; merged: inside a recorded ring; 8200 kept, 1697 merged) and scoring our
+pre-cut polygons gives 758 errors (384 kept edges we merge across, 374 the other way). The wrong joins cross the
+receiver's edge 0 in 59% of cases against 22% of the right ones, edge 2 14%, edge 1 9%: a triangle joined across
+edge 0 or 2 makes a quad whose fan diagonal from vertex 0 is the crossed edge, and stage 2 fans every polygon from
+vertex 0. A kept source edge in the file can be that diagonal. Known tile results still rank the same on this score
+(base 758; `PLANE_TOL` 0.1 / 0.25 925 / 1527, `WMO_PRECUT_ORDER` 'reverse' 1401, 'zmin' 1082, `WMO_MAT_SPLIT='coll'`
+990, `WMO_PRECUT_STRAIGHT='drop'` 986, `WMO_PRECUT_EPS` 1 mm / 0.05 mm 795 / 798, `WMO_SEAM_ADJACENCY` 1191), but it
+cannot tell a pre-cut error from a stage-2 one.
+
+New pre-cut rules on it, all worse (flags default off):
+- A corner limit below 10 (`WMO_PRECUT_MAX_CORNERS` 5 / 6 / 7 / 8): 1035 / 830 / 795 / 767; 12: 758.
+- Another edge walk (`WMO_PRECUT_EDGE_ORDER`, start edge and direction): start at edge 1 1046, edge 2 1245, the last
+  edge 1166, reversed from edge 0 1316, reversed from edge 1 1108.
+- Receivers in the BSP's order (`WMO_PRECUT_ORDER` 'mobr' the MOBR face list, 'mobn' the leaves depth-first from
+  the root; `models.wmo_groups` now reads MOBN and MOBR): 1322 / 1254.
+
+**Against the final output the source-edge partition is nearly right.** Per placement with its neighbours, labelled by
+samples on the part of each edge that lies in floor (a mostly cut-away edge still counts), on 32_23 and 29_19: 3348
+edges labelled, 88 disagree (60 merged by the file where our pre-cut keeps a boundary, 25 the other way). The 560
+missed rings of those tiles are not partition errors along source edges.
+
+**Cut lines.** At every corner of an object's own cutters (isolated), the edge split first in the cut is the one whose
+line runs past the corner. File and ours agree on 336 corners and differ on 162; where both extend a line, the
+direction agrees on 319 and differs on 15, so the plane order (the cutter's boundary from vertex 0) is right. The
+differences are lines only we extend (101 corners, 42 of them at the cutter's vertex 0) and lines only the file extends
+(37). In length (32_23 + 29_19): extensions 999 yd in both, 425 yd ours only, 141 yd the file's only. Where only we
+extend past the corner, the file has no extension at all on that side in 145 of 173 cases, not one stopped at a
+source edge; at 52 of them the file's ring interior covers the spot while our two polygons there do not merge to a
+convex one. One case (32_23 Westfall_Barn 1113039): two narrow cutters with collinear right edges; the file split
+along that shared line first and the upper cutter's bottom line crosses only the piece to its left, ours crosses the
+whole floor. Edges shared by two cutter polygons are not the cause (extensions only ours 86 yd, only the file's 65 yd;
+outline edges 132 / 39).
+
+Re-checked on today's pipeline: cutting the fan triangles of the pre-cut polygons (`WMO_FAN_CUT_TRIS`) 874 / 341
+against 1046 / 431 on 32_23 / 29_19.
+
 ## Forge MSUR 3813 (open)
 
 Receiver 61 (group 0 MOVI 537/538/536) covers the 3.597 yd² target before the cut; own cutters 18 (MOVI 186/187)

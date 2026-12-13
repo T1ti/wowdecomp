@@ -686,6 +686,10 @@ MIN_REMOVED = 0.005     # yd2: a cutter that would take away less than this (3D 
 WMO_MIN_REMOVED = 0.01  # yd2: the same in a WMO's own (stage-1) cut; the PM4 polygon floor (0: 32_23 876, 46_52 5926; 0.01: 892, 6104)
 WMO_PARTITION_CELLS = True  # use the collision-derived partitions in the own cut
 M2_CUT_DZ = 0.1         # yd: faces less than this above the floor do not cut (32_23 and 29_19 best from 0.1 to 0.3)
+_PRECUT_GT = None
+WMO_PRECUT_EDGE_ORDER = None  # experiment: (start edge, reversed) of the stage-1 merge's edge walk before the cut
+WMO_PRECUT_MAX_CORNERS = 10  # experiment: the corner limit of the stage-1 merge before the cut
+_PRECUT_HOOK = None  # test hook: called with (object, pre-cut polygons, their source triangles) after the pre-cut merge
 WMO_CUTTER_PLANE_TOL = None  # experiment: yd, the plane tolerance of the merge that builds a WMO's own cutters (None: PLANE_TOL)
 WMO_OWN_CUTTER_TRIS = False  # experiment: a WMO's own cutters are its walkable triangles unmerged
 WMO_OTHERS_CUT_POLYGONS = 'fan'  # the stage-2 cut by other objects splits the placed stage-1 polygons, so a cutter edge's
@@ -2733,6 +2737,30 @@ def _precut_order(L, keep):
                 return idx
             return np.concatenate([[first[0]], np.delete(idx, first[0])])
         return np.lexsort((idx, -opn if WMO_PRECUT_ORDER == 'open_first' else opn))
+    if WMO_PRECUT_ORDER in ('mobr', 'mobn') and _PRECUT_GT is not None:
+        # the BSP's face list (MOBR) order per group, or its leaves depth-first from the root (MOBN); faces not in
+        # the list keep MOVI order after the listed ones
+        _g, _t, _gs = _PRECUT_GT
+        rank = np.full(len(L), np.inf)
+        for gi in np.unique(_g):
+            br, bn = _gs[gi].get('MOBR'), _gs[gi].get('MOBN')
+            if br is None:
+                continue
+            seq = list(br)
+            if WMO_PRECUT_ORDER == 'mobn' and bn is not None and len(bn):
+                seq, stack = [], [0]
+                while stack:
+                    nd = bn[stack.pop()]
+                    if nd['flags'] & 4:
+                        seq += list(br[nd['first']:nd['first'] + nd['n']])
+                    else:
+                        stack += [c for c in (int(nd['pos']), int(nd['neg'])) if c >= 0]
+            first = {}
+            for r_, f_ in enumerate(seq):
+                first.setdefault(int(f_), r_)
+            for j in np.flatnonzero(_g == gi):
+                rank[j] = first.get(int(_t[j]), 10 ** 7 + int(_t[j]))
+        return np.lexsort((idx, rank, _g))
     if WMO_PRECUT_ORDER == 'reverse':
         return idx[::-1].copy()
     if WMO_PRECUT_ORDER == 'zmin':
@@ -2797,6 +2825,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         global _PRECUT_MAT
         _g, _t, _, _, _gs = wmo_collision(o['m']['file'])
         _PRECUT_MAT = np.array([int(_gs[a]['F'][b, 1]) for a, b in zip(_g, _t)])
+        global _PRECUT_GT
+        _PRECUT_GT = (_g, _t, _gs)
         perm = _precut_order(L, keep)
         mkey = g
         if WMO_MAT_SPLIT == 'coll':
@@ -2809,13 +2839,15 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         global _DONOR_MAT
         _DONOR_MAT = _PRECUT_MAT[perm] if WMO_MAT_DONOR else None
         rings = directed_merge(vertices, tris[perm], mkey[perm], keep[perm], WMO_PRECUT_STRAIGHT or WMO_MODEL_STRAIGHT, track=tr0,
-                               eps=WMO_PRECUT_EPS, stol=WMO_MODEL_STRAIGHT_TOL)
+                               eps=WMO_PRECUT_EPS, stol=WMO_MODEL_STRAIGHT_TOL, max_corners=WMO_PRECUT_MAX_CORNERS, edge_order=WMO_PRECUT_EDGE_ORDER)
         _DONOR_MAT = None
         _SEAM_ON = False
         for info in tr0:
             info['members'] = [int(perm[m]) for m in info['members']]
         polys = [vertices[r].astype(np.float64) for r in rings]
         members0 = [info['members'] for info in tr0]
+        if _PRECUT_HOOK is not None:
+            _PRECUT_HOOK(o, polys, members0)
         Lsrc = L
         receiver_sources = members0
         for _ in range(int(WMO_FAN_REMERGE)):
@@ -3389,7 +3421,7 @@ def triangulate_ring(r):
     return out
 
 def directed_merge(vertices, triangles, groups, walkable, straight='drop', track=None, eps=None, stol=None, tverts=None,
-                   refuse_straight=None, plane_tol=None, refuse_tjunction=False, protected_edges=()):
+                   refuse_straight=None, plane_tol=None, refuse_tjunction=False, protected_edges=(), max_corners=10, edge_order=None):
     """The directed merge. Receivers are visited in triangle (MOVI) order; each grows while it can: across its edges
     in order from vertex 0, the donor is the lowest-index polygon of the same group sharing exactly that edge, whose
     vertices all lie within PLANE_TOL of the receiver's Newell plane through its vertex 0, and the merged loop must stay
@@ -3421,7 +3453,13 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
             p = vertices[list(loop)]
             n = plane_normal(p)
             joined = False
-            for k, (a, b) in enumerate(edges(loop)):
+            el = list(enumerate(edges(loop)))
+            if edge_order is not None:
+                r_, rev_ = edge_order
+                el = el[r_ % len(el):] + el[:r_ % len(el)]
+                if rev_:
+                    el = el[:1] + el[1:][::-1] if rev_ == 'keepfirst' else el[::-1]
+            for k, (a, b) in el:
                 if protected_edges and (min(a, b), max(a, b)) in protected_edges:
                     continue
                 for j in sorted(adjacent.get((b, a), ())):
@@ -3442,7 +3480,7 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                     extra = (donor[start:] + donor[:start])[:-2]
                     merged = loop[:k + 1] + extra + loop[k + 1:]
                     t = boundary_turns(tv[list(merged)], stol)
-                    if np.any(t < 0) or not 3 <= np.count_nonzero(t) <= 10:
+                    if np.any(t < 0) or not 3 <= np.count_nonzero(t) <= max_corners:
                         continue
                     if straight == 'reject' and np.any(t == 0):
                         continue
@@ -3490,7 +3528,7 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                     del loops[j]
                     loops[i] = tuple(merged) if straight in ('reject', 'keep') else tuple(np.asarray(merged)[t != 0])
                     if _JOIN_LOG is not None:
-                        _JOIN_LOG.append(dict(recv=list(members[i]), donor=list(members[j]), merged=list(merged), t=t.copy(), tv=tv, k=k))
+                        _JOIN_LOG.append(dict(recv=list(members[i]), donor=list(members[j]), merged=list(merged), t=t.copy(), tv=tv, k=k, loop=list(loop)))
                     members[i] += members.pop(j)
                     dropped[i] += dropped.pop(j) + (0 if straight in ('reject', 'keep') else int(np.count_nonzero(t == 0)))
                     index(i, True)

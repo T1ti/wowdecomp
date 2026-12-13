@@ -94,6 +94,7 @@ def wmo_groups(name):
                 flags = struct.unpack_from('<I', b, p + 8 + 8)[0]
                 q = p + 8 + 0x44
                 V = I = F = None
+                BR = BN = None
                 while q + 8 <= p + 8 + sz:
                     c2 = b[q:q + 4][::-1].decode('latin1')
                     s2 = struct.unpack_from('<I', b, q + 4)[0]
@@ -102,13 +103,17 @@ def wmo_groups(name):
                         V = np.frombuffer(d2, '<f4').reshape(-1, 3).astype(np.float64)
                     elif c2 == 'MOVI':
                         I = np.frombuffer(d2, '<u2').reshape(-1, 3)
+                    elif c2 == 'MOBR':
+                        BR = np.frombuffer(d2, '<u2')
+                    elif c2 == 'MOBN':
+                        BN = np.frombuffer(d2, np.dtype([('flags', '<u2'), ('neg', '<i2'), ('pos', '<i2'), ('n', '<u2'), ('first', '<u4'), ('dist', '<f4')]))
                     elif c2 == 'MOPY':
                         F = np.frombuffer(d2, 'u1')
                     q += 8 + s2
                 if F is not None and I is not None:
                     # v17 (0.7 on) MOPY: flags, material; v16 (0.6): flags, material, 0, 0
                     F = F.reshape(len(I), -1)[:, :2]
-                groups.append(dict(flags=flags, V=V, I=I, F=F, index=i))
+                groups.append(dict(flags=flags, V=V, I=I, F=F, index=i, MOBR=BR, MOBN=BN))
             p += 8 + sz
     return groups
 
