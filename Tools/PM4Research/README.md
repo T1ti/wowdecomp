@@ -15,7 +15,7 @@ script with `python -I`.
 | `floor_misses.py` | Sorts a tile's unmatched WMO floor polygons by kind of miss (uncut or cut; cut corners made, on a generated edge only, or never made; floor present or not): `python -I floor_misses.py 32_23`, 8 s. The table in `docs/PM4.md` "What is left" |
 | `wmo_floor_compare.py` | WMO floor score per placement, by MSUR identity (one-to-one matching, 0.006 yd corners): save a snapshot before a generator change, compare after it: `python -I wmo_floor_compare.py 46_52 60_1 32_23 29_18 29_19 --save before.json`, then `--baseline before.json` (gained/lost per placement). 46_52 takes minutes |
 | `wmo_subdivision_trace.py` | Dumps one WMO placement's model-space own-cut subdivision (source triangles, cutter histories, remnants, installed cells) from collision data only: `python -I wmo_subdivision_trace.py 29_18 1092720 [receiver ...] [--check-export]` |
-| `wmo-floor-controls.md` | Research log behind the WMO own-cut rules in `docs/PM4.md`: per-placement gains and losses, traces and rejected variants. Commands under `../` there are uncommitted scratch scripts |
+| `wmo-floor-controls.md` | Results behind the WMO own-cut rules in `docs/PM4.md`: score history per rule, witness polygons, ruled-out variants and the open own-cut cases |
 | `material_mix.py` | Materials under the file's WMO floor polygons, matched against missed by size; `--list` gives the large mixed-material misses with `camGoto` lines: `python -I material_mix.py 32_23 --list`, 10 s. `docs/PM4.md` "Merging" (lead: mixed materials) |
 | `odd_cases.py` | Writes `docs/PM4-odd-cases.md`: the unexplained cases with world positions and `camGoto` lines |
 
