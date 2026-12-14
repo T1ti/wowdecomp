@@ -725,6 +725,7 @@ WMO_CUTTER_MIN_WIDTH = 0.05  # yd: walkable WMO faces thinner than this (_thickn
 WMO_STAGE1_FINISH = True  # the writer's finish_polygon (edges under MIN_EDGE collapsed, polygons under MIN_AREA_3D dropped) on
 WMO_STAGE1_TJ = False  # experiment: stage-1 polygons get the T-junction corners of the object's other stage-1 polygons before the fan ('group': same group only)
 WMO_STAGE1_TJ_TOL = None  # yd: the T-junction tolerance (None: WELD)
+WMO_CUT_SNAP = 0.0  # experiment: yd, a corner the own (stage-1) cut made moves to a kept floor vertex this close
                           # each stage-1 polygon in model space before stage 2 fans it (not on the copies neighbours cut with)
                           # (5 tiles +26 / -18; the edge limit peaks at MIN_EDGE: 46_52 0.08 6808, 0.1 6811, 0.12 6734)
 WMO_OTHERS_CUT_DZ = 0.05  # yd: M2_CUT_DZ in the WMOs' stage-2 cut by other objects (None: M2_CUT_DZ). Where two objects'
@@ -820,6 +821,14 @@ def tile_clip_ordered(P, x, y):
 
 CUT_EPS = 1e-5     # yd: a point this close to a cutting plane counts as on it
 CUT_FACE_EPS = 1e-4  # yd: two corners this close to a plane support a cut along it
+SPLIT_SNAP = 0.05  # yd: in the own (stage-1) WMO cut a crossing point this close (3D) to an edge end is moved onto it (0.04 the same;
+# 0.03 / 0.06 / 0.1: 32_23 1050 / 1054 / 1029, 29_19 437 / 432 / 419)
+_SPLIT_SNAP_ON = False
+_SPLIT_SNAP_TO = None
+SPLIT_SNAP_ERA = 0x2  # no SPLIT_SNAP in files with these MOHD flags (fitted: on the Northrend-era files of 46_52 it loses 71)
+SPLIT_SNAP_REL = False  # experiment: SPLIT_SNAP as a fraction of the split edge's length
+SPLIT_ON_EPS = 0.0  # experiment: yd, see _split
+SPLIT_SNAP_MODEL = True  # SPLIT_SNAP only onto the model's kept floor vertices (onto any: 32_23 1023, 29_19 430)
 WELD = 5e-3        # yd: cut-piece vertices closer than this are one vertex in the merge (2 mm: 32_23 978, 29_19 398, 46_52 6580; M2s unchanged)
 
 
@@ -829,6 +838,10 @@ def _split(poly, n, d, eps=None):
     same point."""
     eps = CUT_EPS if eps is None else eps
     s = [float(n @ q - d) for q in poly]
+    if SPLIT_ON_EPS and _SPLIT_SNAP_ON:
+        # experiment: a model floor vertex this close to the plane counts as on it (qbsp's ON_EPSILON, model vertices only)
+        s = [0.0 if abs(v) < SPLIT_ON_EPS and (_SPLIT_SNAP_TO is None or tuple(np.round(q, 4)) in _SPLIT_SNAP_TO) else v
+             for v, q in zip(s, poly)]
     if all(v >= -eps for v in s) or all(v <= eps for v in s):
         return (poly, None) if sum(s) >= 0 else (None, poly)
     f, b = [], []
@@ -842,8 +855,22 @@ def _split(poly, n, d, eps=None):
             if tuple(p) > tuple(q):
                 p, q, sp, sq = q, p, sq, sp
             c = p + (q - p) * (sp / (sp - sq))
+            if SPLIT_SNAP and _SPLIT_SNAP_ON:
+                # experiment: a crossing this close to an endpoint is that endpoint (the cut bends through it)
+                okp = _SPLIT_SNAP_TO is None or tuple(np.round(p, 4)) in _SPLIT_SNAP_TO
+                okq = _SPLIT_SNAP_TO is None or tuple(np.round(q, 4)) in _SPLIT_SNAP_TO
+                lim_ = SPLIT_SNAP * (np.linalg.norm(q - p) if SPLIT_SNAP_REL else 1.0)
+                if okp and np.linalg.norm(c - p) < lim_ and (not okq or np.linalg.norm(c - p) <= np.linalg.norm(c - q)):
+                    c = p
+                elif okq and np.linalg.norm(c - q) < lim_:
+                    c = q
             f.append(c)
             b.append(c)
+    if SPLIT_SNAP and _SPLIT_SNAP_ON:
+        f = [v for i, v in enumerate(f) if not np.array_equal(v, f[i - 1])] if len(f) > 1 else f
+        b = [v for i, v in enumerate(b) if not np.array_equal(v, b[i - 1])] if len(b) > 1 else b
+        f = f if len(f) >= 3 and area3d(np.asarray(f)) > 1e-9 else []
+        b = b if len(b) >= 3 and area3d(np.asarray(b)) > 1e-9 else []
     return (f if len(f) >= 3 else None), (b if len(b) >= 3 else None)
 
 
@@ -3065,19 +3092,46 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         subdivision = None if o.get('_export_only') else dict(
             trace=o.get('_trace_subdivision'), raw=L, movi=_t, groups=_g,
             receiver_sources=receiver_sources, cutter_sources=[row[2] for row in grouped])
-        pieces, partition_seams = _subtract_wmo_cells(
+        global _SPLIT_SNAP_ON, _SPLIT_SNAP_TO
+        _SPLIT_SNAP_ON = True
+        _SPLIT_SNAP_TO = {tuple(np.round(v, 4)) for v in vertices[np.unique(tris[keep])]} if SPLIT_SNAP_MODEL and keep.any() else None
+        _SPLIT_SNAP_ON = bool(SPLIT_SNAP or SPLIT_ON_EPS) and not (SPLIT_SNAP_ERA and models.wmo_root_flags(o['m']['file']) & SPLIT_SNAP_ERA)
+        try:
+          pieces, partition_seams = _subtract_wmo_cells(
             polys, g, own, cutter_groups, raw=L, groups=_g, subdivision=subdivision, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
             clearance=M2_CLEARANCE if WMO_CLEARANCE is None else WMO_CLEARANCE,
             dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
             plane0=np.array(own_plane0) if own else None, min_width=WMO_MIN_REMOVED_WIDTH,
             min_rest=WMO_MIN_REST_WIDTH, split_clearance=WMO_SPLIT_CLEARANCE,
             strip=WMO_CLEARANCE_STRIP, skip_same_surface=True)
+        finally:
+            _SPLIT_SNAP_ON = False
         if subdivision and subdivision.get('changed'):
             o['_separate_export'] = True
     else:
         pieces = subtract_cut(L.astype(np.float64), np.flatnonzero(keep), own, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
                               dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
                               plane0=np.full(len(own), WMO_OWN_PLANE0) if own else None, min_width=WMO_MIN_REMOVED_WIDTH)
+    if WMO_CUT_SNAP and WMO_CUT_POLYGONS:
+        # experiment: a corner the own cut made moves to a kept floor triangle's vertex within WMO_CUT_SNAP (3D)
+        Vk_ = vertices[np.unique(tris[keep])] if keep.any() else np.zeros((0, 3))
+        global _CUT_TAGS
+        snapped_, tags_ = [], []
+        for (j_, P_), tg_ in zip(pieces, _CUT_TAGS if len(_CUT_TAGS) == len(pieces) else [None] * len(pieces)):
+            P_ = np.array(P_, np.float64)
+            if len(Vk_):
+                dd_ = np.linalg.norm(P_[:, None] - Vk_[None], axis=2)
+                k_ = dd_.argmin(1)
+                mv_ = (dd_[np.arange(len(P_)), k_] > 1e-4) & (dd_[np.arange(len(P_)), k_] <= WMO_CUT_SNAP)
+                P_[mv_] = Vk_[k_[mv_]]
+                keep_ = [i_ for i_ in range(len(P_)) if np.linalg.norm(P_[i_] - P_[i_ - 1]) > 1e-6]
+                P_ = P_[keep_]
+            if len(P_) >= 3 and area3d(P_) > 1e-6:
+                snapped_.append((j_, P_))
+                tags_.append(tg_)
+        if len(_CUT_TAGS) == len(pieces):
+            _CUT_TAGS = tags_
+        pieces = snapped_
     if WMO_CUT_PIECES_FIRST and WMO_CUT_POLYGONS:
         # the cut pieces before the whole polygons (as M2 cut pieces go to the front of the list), each stable
         cntp = collections.Counter(j for j, _ in pieces)

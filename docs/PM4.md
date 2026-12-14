@@ -437,7 +437,8 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and the cut by other objects on the stage-1 polygons, their fan triangles clipped to the pieces | 1046 | 2990 | 431 | 6805 | 1019 |
 | and the writer's finish on the stage-1 polygons (stage 1 read back from a PD4) | 1046 | 2990 | 433 | 6811 | 1019 |
 | and the other objects' cutters one object at a time, in placement order | 1046 | 3023 | 438 | 6811 | 1019 |
-| and removed parts thinner than 4 cm stay in the cut by others | **1046** | **3031** | **438** | **6811** | **1019** |
+| and removed parts thinner than 4 cm stay in the cut by others | 1046 | 3031 | 438 | 6811 | 1019 |
+| and the own cut's crossing points within 5 cm of a floor vertex moved onto it (vanilla-era files) | **1054** | **3029** | **441** | **6811** | **1019** |
 
 The last row is the generator now (`pm4gen.OTHERS_MIN_REMOVED_WIDTH`, `WMO_OTHERS_ORDER`, `WMO_OTHERS_CUT_POLYGONS`, `WMO_CUTTER_MIN_WIDTH`, `WMO_OTHERS_CUT_DZ`, `WMO_SOURCE_MIN_AREA`, `WMO_SOURCE_MIN_WIDTH`, `WMO_FLOOR_SKIP_RENDER40`, `WMO_CUTTER_SKIP_RENDER40`, `WMO_CUTTER_STRAIGHT`, `WMO_CUTTER_STRAIGHT_TOL`, `WMO_PARTITION_CELLS`, `OTHERS_CUTTER_SOURCE`, `FANNED_GROUPS`, `WMO_CUT_PIECES_FIRST`, `WMO_CLEARANCE_STRIP`, `STRIP_MIN_R`, `WMO_MIN_REMOVED_WIDTH`, `WELD`, `WMO_MODEL_STRAIGHT_TOL`, `WMO_FINAL_STRAIGHT_TOL`, `WMO_FAN_MIN_AREA`, `WMO_CLIP_FIRST`, `WMO_FINAL_SNAP32`, `WMO_FINAL_STRAIGHT`,
 `WMO_MODEL_STRAIGHT`, `WMO_OTHERS_CUT`, `WMO_MIN_REMOVED`, `MIN_EDGE`, `WMO_SUBTRACT_FACES`,
@@ -659,6 +660,16 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
   plane**: under the windmill's top floor (32_23 uid 1113215, polygon 42) the file's cut is one straight segment, within
   0.6–2.4 mm of the fit plane's 2 yd line on all 11 windmills (`verify.py`), not kinked at the triangle seam.
   Thresholds are flat (0.05–0.3 and 1.9–2.05 yd change nothing).
+- **Cut points snap to a floor vertex (working, 2026-12-14; `SPLIT_SNAP`).** In the own (stage-1) cut, where a
+  cutting plane crosses a piece's edge within 5 cm (3D) of an end that is a vertex of the model's kept floor
+  triangles, the cut goes through that vertex instead (the cut line bends). Witnesses on 32_23: HumanTwoStory MSUR
+  876 (both corners are collision vertices on the receiver's edge, 3.5 and 3.9 cm from where the cutter's sides
+  cross it; the file's ring even takes their z, 1 mm above the edge's ends), Farm MSUR 1310 (2.1 cm). These vertices
+  are 0.2–5 mm off straight, so the merges drop them as corners, but they stay vertices of the piece being cut. 0.04
+  and 0.05 score the same; 0.03 / 0.06 / 0.1 give 32_23 1050 / 1054 / 1029, 29_19 437 / 432 / 419. 32_23 +9 / −1,
+  29_19 +4 / −1, 29_18 +11 / −13, fewer polygons on all three (29_18 5914 → 5835). **Fitted:** on the Northrend-era
+  files (MOHD 0x2) it loses 71 on 46_52 (every model, sloped hut roofs and the Fortress), so it is off there
+  (`SPLIT_SNAP_ERA`), as with the 0x40 floor faces; why it differs is open.
 - **WMOs: merged before the cut.** Cutting the merged polygons instead of the triangles gains everywhere (32_23 716 →
   737, 46_52 5374 → 5623). M2s cut triangles: their cut pieces keep the vertex 0 of the triangle they came from (11
   windmill polygons lose it with the polygon cut).
@@ -819,7 +830,7 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1046 / 1349 (1400 generated) | 29_18 3031 / 5734, 29_19 438 / 766, 46_52 6811 / 9189, 60_1 1019 / 1048 |
+| WMO floors | 1054 / 1349 (1394 generated) | 29_18 3029 / 5734, 29_19 441 / 766, 46_52 6811 / 9189, 60_1 1019 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -828,7 +839,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1046 / 1349 (78%), 29_18 3031 / 5734, 29_19 438 / 766, 46_52 6811 / 9189,
+Scores now (exact rings): WMO floors 32_23 1054 / 1349 (78%), 29_18 3029 / 5734, 29_19 441 / 766, 46_52 6811 / 9189,
 60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -1153,6 +1164,14 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   vertex 0 (`True`, 2964); fan triangles split by every line of the pieces at once 2773.
 - T-junction vertices on the stage-2 merge input (`WMO_FINAL_TJUNCTIONS`): cut corners only 29_18 2929 / 2935,
   every vertex 2760. WMO doodads as cutters: the file's floor continues under 151 of 188 barrels.
+- Small corner shifts, other mechanisms (2026-12-14, 32_23 / 29_19 against 1046 / 438): the cut corner snapped after
+  the cut to a floor vertex within 3 / 5 / 9 cm (`WMO_CUT_SNAP`) 1046 / 1046 / 1034, 438 / 440 / 433; straight corners
+  kept before the cut (`WMO_PRECUT_STRAIGHT='keep'`) 1040 / 437, in both stage-1 merges (`WMO_MODEL_STRAIGHT='keep'`)
+  the same, and with the collapse keeping the end vertex 1027 / 432; the stage-1 straight limit 3 / 1 mm 1024 / 1020,
+  416 / 416. The split snap onto any piece vertex (not only model floor vertices) 1023 / 430; as a fraction of the
+  edge (3 / 5 / 8%) 1035 / 1015 / 966; model vertices within 2 / 4 / 6 cm of the plane counted as on it (qbsp's
+  `ON_EPSILON`, `SPLIT_ON_EPS`) 1050 / 1048 / 1028, 440 / 438 / 400. Cut edges as the cutter's sides extruded along
+  its normal instead of vertically: fits 2 of 433 shifted edges on 46_52.
 - The object's other stage-1 corners inserted into each stage-1 polygon's edges (T-junctions) before the stage-2 fan
   (`WMO_STAGE1_TJ`; witness 32_23 HumanTwoStory MSUR 1041 / 1048, whose diagonal ends at a neighbour polygon's corner
   on the shared edge): all corners within 5 mm 32_23 973, 29_19 389 (1046 / 438); per group the same; only corners
