@@ -42,6 +42,8 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | the other objects' cutters one object at a time, placement order (`WMO_OTHERS_ORDER`) | 3023 / 5917 | 6811 / 9751 | 1019 / 1062 | 1046 / 1400 | 438 / 797 | +68 / −30 |
 | removed parts thinner than 4 cm stay in the cut by others (`OTHERS_MIN_REMOVED_WIDTH`) | 3031 / 5914 | 6811 / 9751 | 1019 / 1062 | 1046 / 1400 | 438 / 795 | +8 / −0 |
 | own-cut crossings within 5 cm snapped to a kept floor vertex, vanilla-era files (`SPLIT_SNAP`) | 3029 / 5835 | 6811 / 9751 | 1019 / 1062 | 1054 / 1394 | 441 / 782 | +24 / −15 |
+| parts split off thinner than 4 cm go with the removed part (`WMO_MIN_REST_WIDTH`) | | 6812 / 9751 | | 1060 / 1394 | | |
+| own-cut removal by width alone: under 5 cm skipped, no area minimum (2026-12-14) | 3042 / 5833 | 6829 / 9753 | 1019 / 1062 | 1062 / 1389 | 441 / 782 | +73 / −41 |
 
 Blank cells: unchanged from the row above. Net against b02e9419: +202 / −2 (rerun 2026-12-13); the last three rows
 (2026-12-13) +98 net, 329 fewer polygons.
