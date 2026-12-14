@@ -627,7 +627,7 @@ WMO_OTHERS_SUBTRACT_FACES = True  # the same in the WMO stage-2 cut by other obj
 WMO_PRECUT_ORDER = 'movi'  # receiver order of the stage-1 merge before the cut: 'movi', 'reverse', 'zmin', 'zmean', 'zmax'; NvTriStrip seed rules 'nvseed', 'open_first', 'open_last'
 WMO_PROTECT_CUTS = False  # experiment (the other agent's 'protect-cuts'): cut pieces merge again only with pieces of their own source
 WMO_CLEARANCE = None  # experiment: yd, the clearance of a WMO's own (stage-1) cut (None: M2_CLEARANCE)
-WMO_MIN_REST_WIDTH = 0.0  # experiment: yd, in a WMO's own (stage-1) cut a part split off the piece (kept side) thinner than this goes with the removed part
+WMO_MIN_REST_WIDTH = 0.04  # yd: in a WMO's own (stage-1) cut a part split off the piece (kept side) thinner than this goes with the removed part (32_23 1054 -> 1060, 46_52 +1; 0.02 none, 0.06 the same)
 FOLD_TOL = None  # experiment: yd, the WMO merges (those with a straight tolerance) refuse a join that makes a corner straight in xy but more than this off the neighbours' segment in height
 WMO_SPLIT_CLEARANCE = True  # experiment: False makes the 2 yd plane of a WMO's own (stage-1) cut a test on the inside part's centroid only, not a split
 WMO_CLEARANCE_STRIP = 0.1  # yd: a WMO's own (stage-1) cut does not split at the 2 yd plane when the part inside the cutter's outline beyond it is thinner than this (2 x area / longest edge) and the removed part is at least STRIP_MIN_R (0: 32_23 984, 29_19 407, 29_18 2658)
@@ -828,7 +828,10 @@ SPLIT_SNAP = 0.05  # yd: in the own (stage-1) WMO cut a crossing point this clos
 # 0.03 / 0.06 / 0.1: 32_23 1050 / 1054 / 1029, 29_19 437 / 432 / 419)
 _SPLIT_SNAP_ON = False
 _SPLIT_SNAP_TO = None
-SPLIT_SNAP_ERA = 0x2  # no SPLIT_SNAP in files with these MOHD flags (fitted: on the Northrend-era files of 46_52 it loses 71)
+SPLIT_SNAP_ERA = 'tile'  # no SPLIT_SNAP on a newer tile (_newer_tile: any Northrend WMO on it); an int: in files with these MOHD flags
+REST_TINY = 0.0  # experiment: yd, in every cut a part split off a piece is tiny (qbsp WindingIsTiny, edges this long) and goes with the removed part
+SPLIT_SNAP_POOL = False  # experiment: SPLIT_SNAP onto the nearest model floor vertex, not only the edge's ends
+_SPLIT_SNAP_ARR = None
 SPLIT_SNAP_REL = False  # experiment: SPLIT_SNAP as a fraction of the split edge's length
 SPLIT_ON_EPS = 0.0  # experiment: yd, see _split
 SPLIT_SNAP_MODEL = True  # SPLIT_SNAP only onto the model's kept floor vertices (onto any: 32_23 1023, 29_19 430)
@@ -862,6 +865,15 @@ def _split(poly, n, d, eps=None):
                 # experiment: a crossing this close to an endpoint is that endpoint (the cut bends through it)
                 okp = _SPLIT_SNAP_TO is None or tuple(np.round(p, 4)) in _SPLIT_SNAP_TO
                 okq = _SPLIT_SNAP_TO is None or tuple(np.round(q, 4)) in _SPLIT_SNAP_TO
+                if SPLIT_SNAP_POOL and _SPLIT_SNAP_ARR is not None and len(_SPLIT_SNAP_ARR):
+                    # experiment: the crossing welds to the nearest model floor vertex within SPLIT_SNAP (a vertex pool)
+                    dd_ = np.linalg.norm(_SPLIT_SNAP_ARR - c, axis=1)
+                    k_ = int(dd_.argmin())
+                    if dd_[k_] < SPLIT_SNAP:
+                        c = _SPLIT_SNAP_ARR[k_].copy()
+                    f.append(c)
+                    b.append(c)
+                    continue
                 lim_ = SPLIT_SNAP * (np.linalg.norm(q - p) if SPLIT_SNAP_REL else 1.0)
                 if okp and np.linalg.norm(c - p) < lim_ and (not okq or np.linalg.norm(c - p) <= np.linalg.norm(c - q)):
                     c = p
@@ -1282,7 +1294,8 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                     if f is None:
                         inside = None
                         break
-                    if b is not None and not (min_rest > 0 and _thickness(np.array(b)) < min_rest):
+                    if b is not None and not (min_rest > 0 and _thickness(np.array(b)) < min_rest) and not (
+                            REST_TINY and _is_tiny(np.array(b), REST_TINY)):
                         rest.append(b)
                     inside = f
                 if inside is None or not dzm[w] < h_at(w, np.mean(inside, 0)) < clr[w]:
@@ -2267,6 +2280,30 @@ def _m2_cutters(o, others, min_tri):
     return (np.concatenate(out), np.concatenate(oth)) if out else (np.zeros((0, 3, 3)), np.zeros(0, bool))
 
 
+def _is_tiny(P, edge):
+    """qbsp's WindingIsTiny: fewer than 3 edges at least `edge` long."""
+    return int((np.linalg.norm(np.roll(P, -1, axis=0) - P, axis=1) >= edge).sum()) < 3
+
+
+def _is_northrend(path):
+    """A Wrath model: its path is under Northrend or expansion02 (the stock client keeps those in lichking.MPQ and
+    the patches)."""
+    p = path.lower()
+    return 'northrend' in p or 'expansion02' in p
+
+
+def _newer_tile(o):
+    """The tile being built (the objects of the current wmo_floors call, else the object alone) holds a Northrend
+    WMO: it was baked with the newer generator."""
+    objs = _CUR_OBJS if _CUR_OBJS is not None else [o]
+    if _NEWER_TILE.get('objs') is not objs:
+        _NEWER_TILE.update(objs=objs, value=any(q['kind'] == 'wmo' and _is_northrend(q['m']['file']) for q in objs))
+    return _NEWER_TILE['value']
+
+
+_NEWER_TILE = {}
+
+
 def _tj_off_v0(r, lp):
     """A ring with T-junction corners (lp, from insert_tjunctions) except those on the two edges at vertex 0, which
     would only make zero-area fan triangles."""
@@ -3095,10 +3132,15 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         subdivision = None if o.get('_export_only') else dict(
             trace=o.get('_trace_subdivision'), raw=L, movi=_t, groups=_g,
             receiver_sources=receiver_sources, cutter_sources=[row[2] for row in grouped])
-        global _SPLIT_SNAP_ON, _SPLIT_SNAP_TO
+        global _SPLIT_SNAP_ON, _SPLIT_SNAP_TO, _SPLIT_SNAP_ARR
+        _SPLIT_SNAP_ARR = vertices[np.unique(tris[keep])] if keep.any() else None
         _SPLIT_SNAP_ON = True
         _SPLIT_SNAP_TO = {tuple(np.round(v, 4)) for v in vertices[np.unique(tris[keep])]} if SPLIT_SNAP_MODEL and keep.any() else None
-        _SPLIT_SNAP_ON = bool(SPLIT_SNAP or SPLIT_ON_EPS) and not (SPLIT_SNAP_ERA and models.wmo_root_flags(o['m']['file']) & SPLIT_SNAP_ERA)
+        if SPLIT_SNAP_ERA == 'tile':
+            newer_ = _newer_tile(o)
+        else:
+            newer_ = bool(SPLIT_SNAP_ERA and models.wmo_root_flags(o['m']['file']) & SPLIT_SNAP_ERA)
+        _SPLIT_SNAP_ON = bool(SPLIT_SNAP or SPLIT_ON_EPS) and not newer_
         try:
           pieces, partition_seams = _subtract_wmo_cells(
             polys, g, own, cutter_groups, raw=L, groups=_g, subdivision=subdivision, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,

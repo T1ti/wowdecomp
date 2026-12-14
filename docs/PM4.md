@@ -335,8 +335,10 @@ The recipe as far as the files pin it down; the subsections give the evidence.
    - cells traced from the cut history (`WMO_PARTITION_CELLS`: cross-group seams shared by two remnants, rim strips
      split at a shared cap point, a sliver cut continued across an old split) are kept when unique and covered;
      the WMO still cuts others with its ordinary partition ([subdivision](../Tools/PM4Research/wmo-floor-controls.md#cells-traced-from-the-cut-history-december-12));
-   - a crossing point within 5 cm of a kept floor vertex at the edge's end is moved onto it (`SPLIT_SNAP`; off in
-     files with MOHD flag 0x2, where it loses 71 on 46_52).
+   - a crossing point within 5 cm of a kept floor vertex at the edge's end is moved onto it (`SPLIT_SNAP`; off on
+     newer tiles, see [Generator versions](#generator-versions-by-tile));
+   - a part split off a piece thinner than 4 cm goes with the removed part (`WMO_MIN_REST_WIDTH`, the same 4 cm as
+     the removed part's own minimum).
 
    Placement: `world = Rz(rot[1] + 180°) · local + position`. The WMO's own doodads (MODD) are not used, in any doodad
    set.
@@ -418,7 +420,8 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and the writer's finish on the stage-1 polygons (stage 1 read back from a PD4) | 1046 | 2990 | 433 | 6811 | 1019 |
 | and the other objects' cutters one object at a time, in placement order | 1046 | 3023 | 438 | 6811 | 1019 |
 | and removed parts thinner than 4 cm stay in the cut by others | 1046 | 3031 | 438 | 6811 | 1019 |
-| and the own cut's crossing points within 5 cm of a floor vertex moved onto it (vanilla-era files) | **1054** | **3029** | **441** | **6811** | **1019** |
+| and the own cut's crossing points within 5 cm of a floor vertex moved onto it (older tiles) | 1054 | 3029 | 441 | 6811 | 1019 |
+| and parts split off thinner than 4 cm go with the removed part | **1060** | **3029** | **441** | **6812** | **1019** |
 
 The last row is the generator now; each row's rule is a `pm4gen` flag whose default turns it on
 (`pm4gen.changed_flags()` lists flags set away from their defaults, `pm4gen.reset_flags()` restores them). Of note: the cutter-plane bound alone takes 46_52 from 6270 to 6497 (the tower's roofs cross the roofs
@@ -644,9 +647,22 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
   cross it; the file's ring even takes their z, 1 mm above the edge's ends), Farm MSUR 1310 (2.1 cm). These vertices
   are 0.2–5 mm off straight, so the merges drop them as corners, but they stay vertices of the piece being cut. 0.04
   and 0.05 score the same; 0.03 / 0.06 / 0.1 give 32_23 1050 / 1054 / 1029, 29_19 437 / 432 / 419. 32_23 +9 / −1,
-  29_19 +4 / −1, 29_18 +11 / −13, fewer polygons on all three (29_18 5914 → 5835). **Fitted:** on the Northrend-era
-  files (MOHD 0x2) it loses 71 on 46_52 (every model, sloped hut roofs and the Fortress), so it is off there
-  (`SPLIT_SNAP_ERA`), as with the 0x40 floor faces; why it differs is open.
+  29_19 +4 / −1, 29_18 +11 / −13, fewer polygons on all three (29_18 5914 → 5835). It loses on newer tiles
+  (46_52 −71, every model), so it is off there (`SPLIT_SNAP_ERA='tile'`, below).
+
+<a id="generator-versions-by-tile"></a>**Generator versions by tile (2026-12-14).** The snap is a property of the
+tile, not of the model. Scored on and off on 13 more tiles with Cataclysm `_obj0` placements (`runw.py` scratch, WMO
+floors only), split by where each model is stored in the stock 3.3.5 client (hash lookup in common / common-2 /
+expansion / lichking / patch MPQs): on 54_22 and 45_42, which hold Wrath WMOs, the snap loses on their *vanilla*
+models too (54_22 vanilla +8 / −23, 45_42 +4 / −11); on 49_28 and 49_51, which hold none, it gains (+3 / −0, +1 / −0),
+as on the original 32_23, 29_18, 29_19. The snap only changes an object's own cut, so neighbours cannot carry it.
+Rule: a tile is newer when it holds a WMO whose path is under Northrend or expansion02 (`_newer_tile`). M2s do not
+count: 49_51 has only Northrend M2s (Dragonblight shards) and behaves old; 45_42 has a single Northrend WMO in 17
+and behaves new. With the rule, every one of the 17 scored tiles takes its better side (54_22 2801, 45_42 1645,
+49_28 785, 49_51 664). The model's MOHD flags (0x2) are a worse marker: 46 Wrath files under Northrend have 0
+(Wintergrasp walls, ND_WinterOrc_Stables), and the vanilla ND_Necropolis01 and UndeadZiggurat have 0x2.
+Path and archive agree except two Wrath files outside the Northrend folder (ND_NerubianEntrance01, the Nexus
+platform). Open: whether the other era splits (MOPY 0x40 floors) are also per tile.
 - **WMOs: merged before the cut.** Cutting the merged polygons instead of the triangles gains everywhere (32_23 716 →
   737, 46_52 5374 → 5623). M2s cut triangles: their cut pieces keep the vertex 0 of the triangle they came from (11
   windmill polygons lose it with the polygon cut).
@@ -807,7 +823,7 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1054 / 1349 (1394 generated) | 29_18 3029 / 5734, 29_19 441 / 766, 46_52 6811 / 9189, 60_1 1019 / 1048 |
+| WMO floors | 1060 / 1349 (1394 generated) | 29_18 3029 / 5734, 29_19 441 / 766, 46_52 6812 / 9189, 60_1 1019 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -816,7 +832,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1054 / 1349 (78%), 29_18 3029 / 5734, 29_19 441 / 766, 46_52 6811 / 9189,
+Scores now (exact rings): WMO floors 32_23 1060 / 1349 (79%), 29_18 3029 / 5734, 29_19 441 / 766, 46_52 6812 / 9189,
 60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -1031,7 +1047,10 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   the merge (`TJUNCTIONS`) or before the stage-2 fan (`WMO_STAGE1_TJ` net 0), snap distances (`CUT_EPS`,
   `SPLIT_ON_EPS`, snap to any vertex or by edge fraction), welds 7–25 mm (`WELD`), float32 crossings (1–2 of 26 bit
   exact), qbsp's ClipWindingEpsilon / `ON_EPSILON` / SubtractBrush fragments (≤ 1045); corners snapped to a floor
-  vertex after the cut (`WMO_CUT_SNAP` 3–9 cm; the rule snaps in the split, `SPLIT_SNAP`); inside tests on cut pieces (parity, eight rays).
+  vertex after the cut (`WMO_CUT_SNAP` 3–9 cm; the rule snaps in the split, `SPLIT_SNAP`); the split point welded to
+  any model floor vertex within 3 / 5 cm, as qbsp's vertex pool (`SPLIT_SNAP_POOL` 1048 / 1046, 29_19 437 / 439 against
+  1054 / 441); slivers by qbsp's WindingIsTiny instead of the 4 cm width (`REST_TINY` 0.05: same WMO score, M2
+  530 → 528; 0.1 / 0.2 worse); inside tests on cut pieces (parity, eight rays).
 - Cut order: own cutters by height (29_18 −200), highest, smallest first, reversed (`WMO_OWN_ORDER`); planes in the
   removed part's boundary order (46_52 +73/−309); re-merge between cutters off (`WMO_REMERGE_EACH=False` −13) or only
   the cutter's own pieces (`WMO_REMERGE_SCOPE='new'` −4); pieces of one source only (`WMO_PROTECT_CUTS`).
