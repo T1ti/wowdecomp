@@ -942,6 +942,25 @@ order; this agrees with the stage-2 order oracle (+4 on 32_23, +17 on 46_52).
 - Lines of missed file rings inside verified polygons: collinear with our cutters' sides (and the neighbour's file
   ring and triangle) 711, only a neighbour's file ring edge 188, nothing 337. A file corner off a line of ours
   (6 mm to 10 cm) lies on a cutter side 57+, at 2 yd 12+, on nothing found 217 of 528.
+- Those lines (29_18, verified polygons, `lines2.py`): on a cutter side's line we have too 522; of the ones we lack,
+  on a side's line 112 (< 3 mm), parallel to a side 3-46 mm inside it most of the rest; vertical side planes fit
+  them (along the cutter's normal 121 of 633 only where h is 0). Of the unexplained edges, 195 border removed floor
+  (115 with our cutter at 0-2 yd on both sides: the file's cutter there is a polygon we do not have; on no level
+  line of any cutter triangle) and 107 are T-junction seams. No vertex chord, no collision triangle's 0 / 2 yd level.
+- **Most 29_18 misses are model-wide (stage 1).** Rings recorded on 3+ placements of a model (`consmodel.py`): FARM
+  92 (we make 60; 1536 of 2182 occurrences), HumanTwoStory 164 (113; 993 of 1315). About 20 FARM rings on 19-33 of
+  the 36 farms each, also in 29_19's file, are not ours on any placement: ~970 ring occurrences on 29_18. Of the
+  missed occurrences 401 cross our stage-1 polygons, ~340 lie inside one: the file has own-cut lines we lack. Those
+  lines (`ownlines*.py`) are on no own cutter side, no 0 / 2 yd level of any own cutter or collision triangle, no model
+  edge (FARM 621, HumanTwoStory 299 occurrences).
+- **The FARM porch is cut by the stair as the stair's own cut left it.** Porch rings 28 / 29 / 30 / 31 (z 8.65, 25-33
+  placements) have corners on the upper floor's triangle edges at exactly 2 yd above the porch and at the stair's cut
+  corner (2.598, -5.715, 10.659), which the upper floor (12.665) made: with the stair's finished floors as cutters
+  (`WMO_OWN_CASCADE='replace'`) our porch gets the file's lines (2.778, -3.361), (2.059, -4.487), (2.109, -4.598).
+  The mirrored left porch then takes the left stair's cut outline, which the file does not have there. Cascading
+  only FARM cutter 20 (right stair, upper triangle): +93 occurrences, no loss; left stair 24 / 25: -58 each; any
+  single HumanTwoStory cutter: no change. Our stair cut corners there are 0.9-2 cm off the file's, which sits on the
+  upper floor's vertex xy.
 
 **WMO floor misses, by kind** (`python -I floor_misses.py 32_23`, 2026-12-13):
 
@@ -1226,6 +1245,14 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   heights at the edge's ends interpolated (cutter triangles / cutter fan) 22 / 22, Newell plane through vertex 0 22,
   through the mean 24.
 
+- The stage-2 merge's edge walk (`WMO_FINAL_EDGE_ORDER`): reversed / from edge 1 / from edge 2 / edge 0 then
+  reversed: 29_18 2551 / 2667 / 2558 / 2869, 32_23 929 / 973 / 945 / 1008, 29_19 382 / 398 / 385 / 421.
+- Own cutters as the model's finished stage-1 floors (`WMO_OWN_CASCADE`): 'replace' 29_18 3044 (+102 / -100, all
+  FARM), 29_19 437, 32_23 1044 (Westfall_Stable -16), 60_1 1021, 46_52 6777 (+159 / -211); the own cut's merged raw
+  pieces ('piecesmerge') 3043 / 437 / 1030 / 1021; each cutter first cut by the others ('self', 'selfmerge') and the
+  raw pieces ('pieces'): recurring-ring screen 2666 / 2666 / 2637 against 2731 (29_18 + 29_19). With the file's
+  recurring rings as cutters (oracle) FARM 1264 against 1536.
+
 **Cut by other objects** (stage 2, per placement)
 - Order of the other objects' cutters (`WMO_OTHERS_ORDER`): lowest first across objects (−38 against per object),
   highest first, by top or bottom corner; any object order is within 3. M2 floors keep lowest first (highest −3 / −1).
@@ -1251,6 +1278,9 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 - Points of the file's corners off our lines, against every cutter plane (fit, Newell through vertex 0, vertices
   0-1-2, 0-last, the fan surface) over every receiver plane (fit, Newell, fan triangle) at 0 and 2 yd within 2 mm:
   no choice separates (each 42–81 of 1050; none 796).
+- Stage-2 plane order (`OTHERS_SUBTRACT_ORDER`): height planes first 29_18 2920 (-122), 29_19 428; the cutter's
+  own plane first ('p0first') 2985 / 430. The weld (`WELD`) 1 mm / 0.1 mm: 29_18 2972 / 2968, 29_19 431 / 429.
+- Single-cutter clean failures (29_18, 8): every rotation and reversal of the cutter's side planes, none matches.
 
 **M2 floors**
 - Yaw-only rotation and the other rotation orders (6–129 of 310 corners on the faces, against 249).
