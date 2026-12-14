@@ -944,7 +944,9 @@ Each line was measured and lost against the rule now in place. Scores are matche
 scores 32_23 / 29_18 / 29_19). Where a flag is named, it is a `pm4gen` flag left at its default so the test can be
 rerun; `pm4gen.reset_flags()` restores the defaults before the next run. A result measured on an older pipeline can flip after a
 big change (the WMO minimum cut lost at 712 / 716 before the two stages and now gains 16): after such a change, rerun
-the cheap lines that touch it.
+the cheap lines that touch it. Whole functions that only a ruled-out flag calls live in
+`Tools/PM4Research/pm4gen_ruled_out.py`, loaded on first use (the cascades, T-junction insertion, the earlier M2
+cuts); move a large ruled-out branch there rather than leave it in `pm4gen.py`.
 
 **Terrain (MPRR)**
 - Steep test per cell (a triangle crossing the cell's interior) instead of per 2 × 2 square: 0.6% of cells wrong.
