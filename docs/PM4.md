@@ -658,7 +658,7 @@ models too (54_22 vanilla +8 / −23, 45_42 +4 / −11); on 49_28 and 49_51, whi
 as on the original 32_23, 29_18, 29_19. The snap only changes an object's own cut, so neighbours cannot carry it.
 Rule: a tile is newer when it holds a WMO whose path is under Northrend or expansion02 (`_newer_tile`). M2s do not
 count: 49_51 has only Northrend M2s (Dragonblight shards) and behaves old; 45_42 has a single Northrend WMO in 17
-and behaves new. With the rule, every one of the 17 scored tiles takes its better side (54_22 2801, 45_42 1645,
+and behaves new. With the rule, every one of the 18 scored tiles takes its better side (or ties) (54_22 2801, 45_42 1645,
 49_28 785, 49_51 664). The model's MOHD flags (0x2) are a worse marker: 46 Wrath files under Northrend have 0
 (Wintergrasp walls, ND_WinterOrc_Stables), and the vanilla ND_Necropolis01 and UndeadZiggurat have 0x2.
 Path and archive agree except two Wrath files outside the Northrend folder (ND_NerubianEntrance01, the Nexus
