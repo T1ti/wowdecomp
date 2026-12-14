@@ -309,7 +309,7 @@ The recipe as far as the files pin it down; the subsections give the evidence.
       0.01 yd², or a collision-only face (no 0x20) thinner than 4 cm (2 × xy area / longest edge), is not a floor;
    2. merge them per group into convex polygons, dropping corners within 7 mm of straight ([Merging](#merging));
    3. cut each merged polygon under the WMO's own merged floors (its walkable faces 5 cm wide or more, merged as in step 2; 0.1–2 yd under their least-squares planes; a cut that
-      would remove less than 0.01 yd², or a part thinner than 4 cm, is skipped; a thin strip between the 2 yd line and
+      would remove a part thinner than 5 cm is skipped, whatever its area; a thin strip between the 2 yd line and
       the cutter's edge goes with a removed part of 0.3 yd² or more) and merge the pieces again, the cut pieces first
       (ordered by first cutter, ties by last cutter), then the uncut polygons; drop step groups the merge makes into a single polygon ([Removed floor](#removed-floor));
       then the writer's finish on each polygon (edges under 0.1 yd collapsed, polygons under 0.01 yd² dropped), as if
@@ -421,7 +421,8 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and the other objects' cutters one object at a time, in placement order | 1046 | 3023 | 438 | 6811 | 1019 |
 | and removed parts thinner than 4 cm stay in the cut by others | 1046 | 3031 | 438 | 6811 | 1019 |
 | and the own cut's crossing points within 5 cm of a floor vertex moved onto it (older tiles) | 1054 | 3029 | 441 | 6811 | 1019 |
-| and parts split off thinner than 4 cm go with the removed part | **1060** | **3029** | **441** | **6812** | **1019** |
+| and parts split off thinner than 4 cm go with the removed part | 1060 | 3029 | 441 | 6812 | 1019 |
+| and the own cut skips a removed part by its width alone: under 5 cm, no area minimum | **1062** | **3042** | **441** | **6829** | **1019** |
 
 The last row is the generator now; each row's rule is a `pm4gen` flag whose default turns it on
 (`pm4gen.changed_flags()` lists flags set away from their defaults, `pm4gen.reset_flags()` restores them). Of note: the cutter-plane bound alone takes 46_52 from 6270 to 6497 (the tower's roofs cross the roofs
@@ -633,9 +634,13 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
 - **The 2 yd cut (working; `pm4gen.subtract_cut`).** The part of a piece inside the cutter's outline (xy), under the
   cutter's plane and less than 2 yd under its least-squares plane, is taken out when its centroid lies more than 0.1 yd
   down (0.03 in a WMO's stage-1 cut; a floor that crosses its cutter keeps what lies above it); the rest is cut along that part's bounding planes, one convex piece per
-  plane; cuts under 0.005 yd² are skipped (0.01 in a WMO's stage-1 cut), and so are cuts whose removed part is
-  thinner than 4 cm (2 × xy area / longest edge; WMO stage 1 and M2s, not the WMOs' stage-2 cut by other objects:
-  29_19 405 against 407). Westfall_HumanTwoStory 1113033 polygon 1059 (`camGoto 4630.0 -354.0 297 0 -60`): the floor
+  plane; cuts under 0.005 yd² are skipped (not in a WMO's stage-1 cut), and so are cuts whose removed part is
+  thinner than 4 cm (2 × xy area / longest edge; 5 cm in a WMO's stage-1 cut; M2s, not the WMOs' stage-2 cut by other
+  objects: 29_19 405 against 407). **The stage-1 cut decides by width alone (2026-12-14):** of the parts our cut
+  skipped and kept on 32_23, the file removes 19 and keeps 14; the removed ones are 5.5–17 cm wide but under
+  0.01 yd², the kept ones mostly under 5 cm (46_52 huts: 184 / 258, the same split less cleanly). No area minimum
+  and 5 cm (`WMO_MIN_REMOVED` 0, `WMO_MIN_REMOVED_WIDTH` 0.05): +2 / +13 / 0 / +17 / 0 (old tiles +15 / −0, 46_52
+  +58 / −41); 4.5 / 5.5 / 6 cm and 0.005 yd² lose. Westfall_HumanTwoStory 1113033 polygon 1059 (`camGoto 4630.0 -354.0 297 0 -60`): the floor
   0.49 yd above ends 14 mm short of the floor's edge, and the file keeps that 0.025 yd² sliver; vertices within 5 mm welded. The cutter is a **merged polygon with its fit
   plane**: under the windmill's top floor (32_23 uid 1113215, polygon 42) the file's cut is one straight segment, within
   0.6–2.4 mm of the fit plane's 2 yd line on all 11 windmills (`verify.py`), not kinked at the triangle seam.
@@ -843,7 +848,7 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1060 / 1349 (1394 generated) | 29_18 3029 / 5734, 29_19 441 / 766, 46_52 6812 / 9189, 60_1 1019 / 1048 |
+| WMO floors | 1062 / 1349 (1389 generated) | 29_18 3042 / 5734, 29_19 441 / 766, 46_52 6829 / 9189, 60_1 1019 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -852,7 +857,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1060 / 1349 (79%), 29_18 3029 / 5734, 29_19 441 / 766, 46_52 6812 / 9189,
+Scores now (exact rings): WMO floors 32_23 1062 / 1349 (79%), 29_18 3042 / 5734, 29_19 441 / 766, 46_52 6829 / 9189,
 60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -1069,7 +1074,7 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   along its normal; the 2 yd measured along the cutter or floor normal (vertical fits 38% within 3 mm; Forge 3813).
 - Thresholds: lower bound (`WMO_CUT_DZ`) 0–0.1 (0.03 rule); clearance (`WMO_CLEARANCE`) 1.98–2.1 and 2.002–2.005
   (+4 / −3 / −29: no constant offset); minimum cut (`WMO_MIN_REMOVED`) 0–0.02 (0.01 rule); removed width
-  (`WMO_MIN_REMOVED_WIDTH`) 0.01–0.15 (0.04 rule, both limits needed); rest width (`WMO_MIN_REST_WIDTH`); 2 yd as a
+  (`WMO_MIN_REMOVED_WIDTH`) 0.01–0.15 (then 0.04 with the 0.01 yd² minimum; now 0.05 alone); rest width (`WMO_MIN_REST_WIDTH`; 0.05 / 0.03 with the 5 cm rule: 32_23 1062 / 1062, 46_52 three models 1650 against 1652); 2 yd as a
   test only (`WMO_SPLIT_CLEARANCE=False` −16); the thin-strip rule variants (`STRIP_ANY`, `STRIP_WIDTH`, `STRIP_PLANES`,
   `STRIP_MAX_RATIO`, `STRIP_MIN_R`).
 - Splits: along every cutter plane (`WMO_SUBTRACT_FACES=False` 1030; on M2 cuts `SUBTRACT_FACES` 528), splitting then undoing, T-junction vertices before

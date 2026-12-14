@@ -655,8 +655,9 @@ WMO_FAN_MIN_AREA = 0.01  # yd2: stage-2 input triangles (placed, cut, clipped) u
 # the PM4 polygon floor (0: 32_23 976, 29_19 390)
 M2_PIECE_MIN_AREA = 0.0  # experiment: M2 cut and clipped pieces under this 3D area are dropped before the merge
 WMO_PIECE_MIN_AREA = 0.0  # experiment: WMO stage-1 cut pieces under this 3D area are dropped before the merge after the cut
-WMO_MIN_REMOVED_WIDTH = 0.04  # yd: a WMO's own (stage-1) cut is skipped when the removed part is thinner than this
-# (2 x xy area / longest xy edge; 0: 32_23 980, 29_19 399, 29_18 2612; 0.02 / 0.06 / 0.1: 982 / 982 / 979)
+WMO_MIN_REMOVED_WIDTH = 0.05  # yd: a WMO's own (stage-1) cut is skipped when the removed part is thinner than this
+# (2 x xy area / longest xy edge; 0: 32_23 980, 29_19 399, 29_18 2612; 0.02 / 0.06 / 0.1: 982 / 982 / 979; 2026-12-14, with
+# no area minimum: 0.04 1058 / 3009 (29_18), 0.05 1062 / 3042 / 441 / 6829 / 1019 on the five tiles, 0.055 1058 / 3042, 0.06 1056 / 3041)
 M2_MIN_REMOVED_WIDTH = 0.04  # yd: the same in the M2 cut (0: M2 29_18 213 against 214)
 OTHERS_MIN_REMOVED_WIDTH = 0.04  # yd: the same in the WMOs' stage-2 cut by other objects (0: 29_18 3023; 0.05 / 0.06 / 0.08: 3032 / 3031 / 3027; once 29_19 405 against 407)
 WMO_CUTTER_STRAIGHT_TOL = 0.007  # yd: the same for the merge that builds a WMO's own cutters (None: 29_18 -20, 46_52 -11; once 32_23 975)
@@ -755,7 +756,9 @@ OTHERS_ORDER = 'height'  # the other objects' cutter polygons act lowest first (
 CUTTER_MIN_TRI = M2_MIN_TRIANGLE  # yd2: walkable M2 triangles that go into the cutter polygons (own and as another object's)
 CUTTER_MIN_POLY = 0.0  # yd2: merged cutter polygons smaller than this do not cut
 MIN_REMOVED = 0.005     # yd2: a cutter that would take away less than this (3D area) leaves the piece whole
-WMO_MIN_REMOVED = 0.01  # yd2: the same in a WMO's own (stage-1) cut; the PM4 polygon floor (0: 32_23 876, 46_52 5926; 0.01: 892, 6104)
+WMO_MIN_REMOVED = 0.0  # yd2: the same in a WMO's own (stage-1) cut: none, the 5 cm width alone decides (2026-12-14; 0.01 with
+# the 4 cm width: 32_23 1060, 29_18 3029, 29_19 441, 46_52 6812, 60_1 1019; 0.005 / 0.01 with 5 cm: 32_23 1062 / 1060, 46_52 three
+# models 1648 / 1646 against 1652; once 0: 32_23 876, 46_52 5926; 0.01: 892, 6104)
 WMO_PARTITION_CELLS = True  # use the collision-derived partitions in the own cut
 M2_CUT_DZ = 0.1         # yd: faces less than this above the floor do not cut (32_23 and 29_19 best from 0.1 to 0.3)
 _OBJ_OF = {}
@@ -1117,6 +1120,52 @@ CHORD_ORDER = 'ring'  # 'ring': the chord planes in the clipped outline's order;
 CHORD_LOWER = 0.0  # yd: the lower chord (the cutter above the piece's plane), None: no lower chord
 
 
+CUT_RECV_ORDER = None  # experiment: per receiver, the own cutters in another order: 'area' / 'area_asc' (xy overlap
+                       # with the receiver, largest / smallest first), 'h' / 'h_desc' (the cutter's mean height over the
+                       # receiver's plane in the overlap), 'dist' (overlap centroid from the receiver's vertex 0)
+
+
+def _xy_clip(P, Q):
+    """convex P intersected with convex Q in xy (any windings): the xy polygon or None."""
+    def ccw(S):
+        S = np.asarray(S, np.float64)[:, :2]
+        return S if np.sum(S[:, 0] * np.roll(S[:, 1], -1) - np.roll(S[:, 0], -1) * S[:, 1]) > 0 else S[::-1]
+    out = list(ccw(P))
+    Q = ccw(Q)
+    for i in range(len(Q)):
+        a, b = Q[i], Q[(i + 1) % len(Q)]
+        inp, out = out, []
+        if not inp:
+            return None
+        for k in range(len(inp)):
+            p, q = inp[k], inp[(k + 1) % len(inp)]
+            sp = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+            sq = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])
+            if sp >= 0:
+                out.append(p)
+            if (sp >= 0) != (sq >= 0):
+                out.append(p + sp / (sp - sq) * (q - p))
+    return np.array(out) if len(out) >= 3 else None
+
+
+def _recv_order_key(A, C, plane):
+    A = np.asarray(A, np.float64)
+    I = _xy_clip(A, C)
+    ar = 0.0 if I is None else 0.5 * abs(np.sum(I[:, 0] * np.roll(I[:, 1], -1) - np.roll(I[:, 0], -1) * I[:, 1]))
+    if CUT_RECV_ORDER in ('area', 'area_asc'):
+        return -ar if CUT_RECV_ORDER == 'area' else ar
+    if I is None:
+        return np.inf
+    c = I.mean(0)
+    if CUT_RECV_ORDER == 'dist':
+        return float(np.linalg.norm(c - A[0, :2]))
+    nA, dA = fit_plane(A)
+    n, d = plane
+    h = (d - n[:2] @ c) / n[2] - (dA - nA[:2] @ c) / nA[2]
+    return h if CUT_RECV_ORDER == 'h' else -h
+
+
+_CUT_LOG = None  # diagnosis: a list collecting (verdict, receiver, cutter, piece, removed part) of every own-cut test with a removed part
 CLEAR_REF_PART = 'both'  # experiment: which bounds CLEAR_REF replaces: 'both', 'zero' (the cutter's own plane only), 'clear' (the 2 yd one only)
 CLEAR_REF = None  # experiment: the clearance (and the cutter's own plane) measured from the receiver piece's plane, not its
 # surface: 'newell0' (Newell through the piece's vertex 0), 'lsq', 'orig' (the source polygon's Newell through vertex 0); the
@@ -1344,6 +1393,8 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
             cand = [w for w in cand if cutter_corners[w] != corners]
         if allow_cutter is not None:
             cand = [w for w in cand if allow_cutter(j, w)]
+        if CUT_RECV_ORDER and len(cand) > 1:
+            cand = sorted(cand, key=lambda w: _recv_order_key(A, cutters[w], pl[w]))
         pieces = [list(A)]
         tag = {}
         for w in cand:
@@ -1425,6 +1476,8 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                             REST_TINY and _is_tiny(np.array(b), REST_TINY)):
                         rest.append(b)
                     inside = f
+                if _CUT_LOG is not None and inside is not None:
+                    _CUT_LOG.append(('depth' if not dzm[w] < h_at(w, np.mean(inside, 0)) < clr[w] else 'ok', j, cutters[w], np.asarray(P, np.float64), np.asarray(inside, np.float64)))
                 if inside is None or not dzm[w] < h_at(w, np.mean(inside, 0)) < (np.inf if (CHORD_CLIP or (CLEAR_REF and CLEAR_REF_PART != 'zero')) else clr[w]):
                     if split_kept and inside is not None and rest and h_at(w, np.mean(inside, 0)) <= dzm[w]:
                         nxt += rest + [inside]
@@ -1442,6 +1495,8 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                     continue
                 if fragments is not None:
                     fragments.append(_CutFragment(P, removed, rest, accepted, False))
+                if not accepted and _CUT_LOG is not None:
+                    _CUT_LOG[-1] = ('size',) + _CUT_LOG[-1][1:]
                 if not accepted:
                     if CUT_SIZE_PER_RECEIVER:
                         small_.append((P, rest, inside))
