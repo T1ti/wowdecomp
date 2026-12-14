@@ -720,6 +720,8 @@ WMO_CUTTER_MIN_WIDTH = 0.05  # yd: walkable WMO faces thinner than this (_thickn
 # 4.9 cm sill strip 322/339: the file keeps the porch under it on 36 of 43 farms; 29_18 +33 / -1, 29_19 +3, 46_52 +1 / -1;
 # the same up to 0.1, 0.04 nothing, 0.15 29_18 2955; thin faces stay floors)
 WMO_STAGE1_FINISH = True  # the writer's finish_polygon (edges under MIN_EDGE collapsed, polygons under MIN_AREA_3D dropped) on
+WMO_STAGE1_TJ = False  # experiment: stage-1 polygons get the T-junction corners of the object's other stage-1 polygons before the fan ('group': same group only)
+WMO_STAGE1_TJ_TOL = None  # yd: the T-junction tolerance (None: WELD)
                           # each stage-1 polygon in model space before stage 2 fans it (not on the copies neighbours cut with)
                           # (5 tiles +26 / -18; the edge limit peaks at MIN_EDGE: 46_52 0.08 6808, 0.1 6811, 0.12 6734)
 WMO_OTHERS_CUT_DZ = 0.05  # yd: M2_CUT_DZ in the WMOs' stage-2 cut by other objects (None: M2_CUT_DZ). Where two objects'
@@ -2225,6 +2227,15 @@ def _m2_cutters(o, others, min_tri):
     return (np.concatenate(out), np.concatenate(oth)) if out else (np.zeros((0, 3, 3)), np.zeros(0, bool))
 
 
+def _tj_off_v0(r, lp):
+    """A ring with T-junction corners (lp, from insert_tjunctions) except those on the two edges at vertex 0, which
+    would only make zero-area fan triangles."""
+    r = [int(v) for v in r]
+    lp = [int(v) for v in lp]
+    i1, il = lp.index(r[1]), lp.index(r[-1])
+    return np.asarray([lp[0]] + lp[i1:il + 1])
+
+
 def insert_tjunctions(verts, loops, tol=None, only=None):
     """Loops (vertex ids) with every other loop vertex that lies on one of their edges (within tol, WELD by default)
     inserted into that edge, so pieces that meet at a T-junction share the sub-edge and the merge can join them."""
@@ -3078,6 +3089,26 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             # neighbours' cutter source, stays raw: finishing it too loses 29_19 438 -> 435, 29_18 3023 -> 3017)
             kept_ = [k for k, r in enumerate(ra) if _finish_ring(verts, r) is not None]
             ra, tra = [_finish_ring(verts, ra[k]) for k in kept_], [tra[k] for k in kept_]
+        if WMO_STAGE1_TJ:
+            # experiment: a stage-1 polygon gets the corners of the object's other stage-1 polygons that lie on its
+            # edges (T-junctions) before stage 2 fans it from vertex 0 ('group': only polygons of its own group)
+            if WMO_STAGE1_TJ == 'group':
+                gr_ = [int(lg[info['members'][0]]) for info in tra]
+                ra_ = list(ra)
+                for gv in set(gr_):
+                    idx_ = [k for k in range(len(ra)) if gr_[k] == gv]
+                    for k, lp in zip(idx_, insert_tjunctions(verts, [tuple(int(v) for v in ra[k]) for k in idx_], tol=WMO_STAGE1_TJ_TOL)):
+                        ra_[k] = _tj_off_v0(ra[k], lp)
+                ra = ra_
+            elif WMO_STAGE1_TJ in ('orig', 'cut'):
+                # only the corners that are (orig) / are not (cut) collision vertices of the model
+                V_ = np.asarray(verts, np.float64)
+                used_ = sorted({int(v) for r in ra for v in r})
+                d_ = np.array([np.min(np.linalg.norm(vertices - V_[k], axis=1)) for k in used_])
+                only_ = [k for k, dk in zip(used_, d_) if (dk <= 1e-4) == (WMO_STAGE1_TJ == 'orig')]
+                ra = [_tj_off_v0(r, lp) for r, lp in zip(ra, insert_tjunctions(verts, [tuple(int(v) for v in r) for r in ra], tol=WMO_STAGE1_TJ_TOL, only=only_))]
+            else:
+                ra = [_tj_off_v0(r, lp) for r, lp in zip(ra, insert_tjunctions(verts, [tuple(int(v) for v in r) for r in ra], tol=WMO_STAGE1_TJ_TOL))]
         for ri, (r, info) in enumerate(zip(ra, tra)):
             ring_src.append([q for m in info['members'] for q in lsrc[m]])
             for tri in triangulate_ring(r):

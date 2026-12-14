@@ -834,13 +834,28 @@ Scores now (exact rings): WMO floors 32_23 1046 / 1349 (78%), 29_18 3023 / 5734,
 **Where the misses are (2026-12-14).** By model, missed recorded rings: FARM and HumanTwoStory on 29_18 / 29_19
 3039 (53–60% matched; the same models alone on 32_23 match about 80%: the cut by other objects in a dense layout); on
 46_52 2378, all from the object's own cut (every WMO there scores the same isolated; over 90% of its misses are cut
-rings): Tuskarr huts 1086 (59–68%), Fortress 758, Forge 323. **The one-cutter subtraction is already wrong half the
-time** (`kcut.py` scratch, 32_23 + 60_1 + 46_52, recorded rings by the number of own cutters 0.03–2.05 yd over their
-pre-cut receiver): no cutter 3225 / 3455 matched (93%), one 313 / 581 (54%), two 209 / 429 (49%), 3–5 142 / 450
-(32%), 6 or more 48 / 237 (20%). A rule for the single cut lifts every bucket; the special cases for multi-cutter
-receivers (grazes, rims, bends) cannot. Example: 32_23 Westfall_HumanTwoStory 1113033 MSUR 909, a sloped roof cut
-by one higher roof along one edge line: the file's ring is the fan triangle from the roof's vertex 0 to the cut point
-(3.782, −2.225) (model space), and the file has no floor on the 1.6 yd² walkable sliver beside it, under no cutter.
+rings): Tuskarr huts 1086 (59–68%), Fortress 758, Forge 323. **The single cut is mostly right; several cutters on one
+polygon are not** (`kcls.py` scratch: recorded rings by the number of own cutters 0.03–2.05 yd over the pre-cut
+polygon under them, matched / recorded):
+
+| Own cutters over the polygon | 32_23 + 60_1 + 29_19 | 29_18 | 46_52 (alone) |
+|---|---|---|---|
+| none | 1967 / 2230 (88%) | 2043 / 3464 (59%) | 4920 / 5182 (95%) |
+| one | 367 / 466 (79%) | 497 / 1093 (45%) | 1081 / 1625 (67%) |
+| two | 121 / 252 (48%) | 396 / 762 (52%) | 422 / 987 (43%) |
+| 3–5 | 29 / 75 (39%) | 18 / 40 (45%) | 268 / 876 (31%) |
+| 6 or more | 19 / 133 (14%) | 69 / 365 (19%) | 114 / 513 (22%) |
+
+(A first count, committed with 54% for one cutter, mixed objects up: computing a neighbour's cutters runs the same
+capture hooks.) Where cutters lie over the polygon, about 40% of the missed rings sit on polygons whose recorded and
+generated area agree within 1% (the same floor split differently), the rest on polygons where one side has more floor.
+**Near misses** (`nearmiss.py` scratch): 1119 of the 2383 missed rings on 46_52 alone, 260 of 631 on 32_23 + 29_19,
+have a generated ring with the same corner count whose corners all agree but one or two, and 79–88% of those corners
+slide along a ring edge. Half slide under 0.16–0.25 yd: 522 corners on 46_52 and 110 on 32_23 + 29_19 move only
+6 mm–5 cm, a cut line slightly elsewhere. Their cut edges are either turned about the far corner (median 0.3–1°) or
+moved parallel by 7–36 mm (median 17 mm, too far for the 7 mm straight rule); about 25 on 46_52 are clearance lines
+1.96–2.05 yd under the cutter's fit plane where ours are at 2.000. The larger slides are partitions: of all the off
+corners, 26–30% are a vertex of another generated ring.
 
 **WMO floor misses, by kind** (`python -I floor_misses.py 32_23`, 2026-12-13):
 
@@ -1144,6 +1159,11 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   vertex 0 (`True`, 2964); fan triangles split by every line of the pieces at once 2773.
 - T-junction vertices on the stage-2 merge input (`WMO_FINAL_TJUNCTIONS`): cut corners only 29_18 2929 / 2935,
   every vertex 2760. WMO doodads as cutters: the file's floor continues under 151 of 188 barrels.
+- The object's other stage-1 corners inserted into each stage-1 polygon's edges (T-junctions) before the stage-2 fan
+  (`WMO_STAGE1_TJ`; witness 32_23 HumanTwoStory MSUR 1041 / 1048, whose diagonal ends at a neighbour polygon's corner
+  on the shared edge): all corners within 5 mm 32_23 973, 29_19 389 (1046 / 438); per group the same; only corners
+  the cut made 981 / 403; only collision vertices 1038 / 424, and exactly on the edge (0.1 or 1 mm) 1048 / 438 /
+  29_18 3027 / 60_1 1018 / 46_52 6806: net 0.
 - Own-cut pieces fanned from vertex 0 before each next cutter (`WMO_FAN_EACH`): 998 / 1037, 29_19 414 / 424. The
   width rule on render faces too (`WMO_SOURCE_MIN_WIDTH_FACES='all'`): the Fortress keeps render faces down to 1.5 cm
   (−2). Either source filter on the own cutters too (`WMO_CUTTER_SOURCE_FILTER`): no change.
