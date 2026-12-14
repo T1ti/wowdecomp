@@ -1078,6 +1078,16 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 - Cut order: own cutters by height (29_18 −200), highest, smallest first, reversed (`WMO_OWN_ORDER`); planes in the
   removed part's boundary order (46_52 +73/−309); re-merge between cutters off (`WMO_REMERGE_EACH=False` −13) or only
   the cutter's own pieces (`WMO_REMERGE_SCOPE='new'` −4); pieces of one source only (`WMO_PROTECT_CUTS`).
+- 46_52 small shifts (2026-12-14, no neighbours; six models Tower, Hut01–04, Hovel: 2420 / 3699): a cutter's side
+  planes in another order (`CUTTER_EDGE_ORDER` reverse / rot1 / rot2 / longest / shortest: 1379 / 1469 / 1472 / 1494 /
+  1474 against 1609 without Hut01); a cut's supported planes shortest chord first (`CUT_CHORD_ORDER='short'` 2219, gives
+  Hut01 1169 exactly; 'long' 2118); T-junction vertices in the re-merge after each cutter (`REMERGE_TJ` 5 mm: 2420,
+  +4 / −4); `WMO_OWN_ORDER` 'highest' / 'height' 2355 / 2388; `WMO_MIN_REST_WIDTH` 0: 2421 (+3 / −2). The file's off
+  corners lie on our receiver edge (median 0.8 mm) but on no other cutter plane: least squares over the source
+  vertices, area-weighted normal, Newell, largest or first triangle, float32 (147 corners on plane or clearance lines,
+  median 1.4 cm off, single-triangle cutters too); cutter outlines with the writer's 0.1 yd collapse explain 1 of 433;
+  side planes tilted along the cutter normal (offset / height not constant); 280 of 433 file corners lie on no side,
+  plane or clearance line of a cutter over them, nor of our stage-1 pieces, within 3 mm.
 - Cutting triangles instead of merged polygons (716 / 737); cutting the pre-cut polygons' fan triangles
   (`WMO_FAN_CUT_TRIS` re-checked 874); rule 3 left out (`WMO_RULES=('cut',)`: little, but the battlements need it);
   the stage-1 finish before neighbours take the stage-1 polygons (29_19 −7); stage-1 pieces under 0.01 yd² dropped

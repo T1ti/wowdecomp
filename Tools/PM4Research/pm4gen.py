@@ -836,6 +836,37 @@ _SPLIT_SNAP_ARR = None
 SPLIT_SNAP_REL = False  # experiment: SPLIT_SNAP as a fraction of the split edge's length
 SPLIT_ON_EPS = 0.0  # experiment: yd, see _split
 SPLIT_SNAP_MODEL = True  # SPLIT_SNAP only onto the model's kept floor vertices (onto any: 32_23 1023, 29_19 430)
+REMERGE_TJ = 0.0  # experiment: yd, the re-merge after each own cutter (_remerge_pieces) first inserts T-junction vertices within this
+CUT_CHORD_ORDER = None  # experiment: the supported planes of a cut applied by the length of their chord across the piece ('short' first, 'long' first)
+
+
+def _chord_order(P, planes):
+    """CUT_CHORD_ORDER: planes sorted by the xy length of the segment along which each crosses the piece (stable)."""
+    def chord(pl):
+        s = _crossing(P, pl[0], pl[1])
+        return np.inf if s is None else float(np.linalg.norm((s[1] - s[0])[:2]))
+    key = [chord(pl) for pl in planes]
+    order = sorted(range(len(planes)), key=lambda k: key[k] if CUT_CHORD_ORDER == 'short' else -key[k])
+    return [planes[k] for k in order]
+
+
+CUTTER_EDGE_ORDER = None  # experiment: order of a cutter's side planes in subtract_cut ('reverse', 'rot1'-'rot3', 'longest', 'shortest')
+
+
+def _cutter_edge_order(edges, C):
+    """CUTTER_EDGE_ORDER: the cutter's side planes reordered (edges in ring order from vertex 0 otherwise)."""
+    m = CUTTER_EDGE_ORDER
+    if m == 'reverse':
+        return edges[::-1]
+    if m.startswith('rot'):
+        k = int(m[3:]) % len(edges)
+        return edges[k:] + edges[:k]
+    lens = [np.linalg.norm(C[(k + 1) % len(C), :2] - C[k, :2]) for k in range(len(C))]
+    lens = [L for L in lens if L >= 1e-9]
+    order = sorted(range(len(edges)), key=lambda k: -lens[k] if m == 'longest' else lens[k])
+    return [edges[k] for k in order]
+
+
 WELD = 5e-3        # yd: cut-piece vertices closer than this are one vertex in the merge (2 mm: 32_23 978, 29_19 398, 46_52 6580; M2s unchanged)
 
 
@@ -975,6 +1006,9 @@ def _remerge_pieces(pieces, bends=None):
             loops.append(tuple(lp))
     if not loops:
         return pieces
+    if REMERGE_TJ:
+        # experiment: a piece vertex on another piece's edge is inserted there, so pieces meeting at a T-junction join
+        loops = [tuple(lp) for lp in _ruled_out('insert_tjunctions')(V, loops, tol=REMERGE_TJ)]
     trace = [] if bends is not None else None
     rings = directed_merge(V, loops, np.zeros(len(loops), int), np.ones(len(loops), bool), 'drop', track=trace)
     if trace is not None:
@@ -1068,6 +1102,8 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                 edges.append((nv, dv))
                 continue
             edges.append((-nv, -(nv @ a)))             # inside: n.q - d < 0
+        if CUTTER_EDGE_ORDER and len(edges) > 1:
+            edges = _cutter_edge_order(edges, C)
         height = [(-n, -(d - clr[w] * n[2]))] if split_clearance else []
         if plane0 is not None and plane0[w]:
             height.append((n, d))
@@ -1141,6 +1177,8 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                                     planes = [(n_, d_) for n_, d_ in hw if _supports_cut_face(Ra, n_, d_)]
                         if prefer_long_cut_side is not None and prefer_long_cut_side(j, w):
                             planes = _long_cut_side_first(Ra, planes)
+                        elif CUT_CHORD_ORDER and len(planes) > 1:
+                            planes = _chord_order(np.asarray(P, np.float64), planes)
                 for n_, d_ in planes:
                     f, b = _split(inside, -n_, -d_)      # front of (-n): n.q - d < 0 side is "inside"
                     if f is None:
