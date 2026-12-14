@@ -902,6 +902,30 @@ mirror pairs we break 14 / 28. Rings without a mirror twin in the file match far
 of 382). So most misses come from a rule applied the same way on both halves, not from triangle, vertex or cutter
 order; this agrees with the stage-2 order oracle (+4 on 32_23, +17 on 46_52).
 
+**Where the lines are missing (2026-12-14, oracle runs; scratch `ceil2.py`, `lineclass.py`, `o29b.py`).**
+- A missed ring is a union of our stage-2 merge inputs (fan triangles after the cut by others, the clip and the
+  area filter) on 32_23 in 43 of 287, 29_19 40 / 325, 60_1 9 / 29, 46_52 (isolated) 237 / 2365, 29_18 237 / 2692; our
+  inputs cross its boundary in 191 / 217 / 16 / 1651 / 1798 (matched rings: 1061 of 1062 are such unions). The
+  merges are not the lever; the lines are.
+- With no re-merge at all (`WMO_REMERGE_EACH=False`, `WMO_FAN_AFTER='pieces'`: our finest stage-1 partition) 32_23
+  still crosses 186 of the 287: the file has lines our cut never makes. File edges through the interior of these
+  finest pieces (32_23 / 46_52, one placement per model): in a cutter's plane but on no cutter side or model edge
+  49 / 643, other 61 / 433, a cutter side's line 46 / 106 (on 32_23 30 run partly past the cutter), a model floor
+  edge 32 / 199, a line through two source vertices of one cutter 17 / 23. On 32_23 62 of the 110 in-plane and other
+  lines end on none of our piece vertices: our lines displaced (the near misses), not chords between our vertices.
+- Near-miss corners on a cutter side (46_52, one placement per model, 584): the file's corner lies on the same
+  vertical side line in 281 (1 mm; moved to the cutter plane along the floor's or the cutter's normal 102 / 99). The
+  side lines are right; the other line through the corner differs (in 106 ours is the cutter-plane crossing).
+- Receivers cut by one own cutter (46_52, one placement per model): file rings inside them 629 matched, 493 missed.
+  Accepted own cuts agree with the file's removal (`rejected.py`: file removes 7671, keeps 0, mixed 318).
+- **29_19: the cut by other objects is wrong in itself.** Each FARM / HumanTwoStory placement given the model's
+  consensus file rings (model space, recorded on 2 or more placements, non-overlapping) as its stage-1 polygons
+  (`pm4gen._STAGE1_REPLACE_HOOK`): consensus rings 348 / 374 (base 294); rings cut by a neighbour inside a consensus
+  ring 56 / 120 (base 48), with the file's neighbour floors as cutters too 59 / 120, and then the cut on whole
+  pieces / fanned pieces / per fan triangle / along every plane 61 / 58 / 52 / 55; other rings 91 / 272 (base 99).
+  Right stage-1 polygons are worth at most about +54 on 29_19; the neighbour cut loses half its rings even with
+  the file's input and cutters.
+
 **WMO floor misses, by kind** (`python -I floor_misses.py 32_23`, 2026-12-13):
 
 | kind of miss | 32_23 | 29_19 | what it needs |
@@ -1174,6 +1198,17 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   (`WMO_PIECE_MIN_AREA`: no change); a wall backing the upper floor edge as a cut condition (Forge 186/114 against
   744/334, Fortress 3712 under 3800 and 4254: no separation).
 
+- The own cut's kept part as one polygon (boolean difference), ear-clipped and convexified by the re-merge after the
+  cutter, instead of the split along the removed part's planes (`REST_TRIANGULATE` 'ear' / 'ear0' / 'convex'): 32_23
+  915 / 913 / 935 (+12 / −139 for 'convex'), 29_19 377. The file extends the cutter sides as we do.
+- A piece still split when its removed part stays (`WMO_SPLIT_KEPT` 'shallow' / 'deep' / 'size' / 'every'): 32_23
+  1064 / 1062 / 1050 / 1052, 29_19 440 / 441 / 436 / 435.
+- Own-cut plane order (`WMO_OWN_PLANE_ORDER`): supported planes, heights first ('heights') 32_23 1036, 29_19 407;
+  every plane, heights first 1010 / 400; the cutter's own plane first ('p0first') no change.
+- 2 yd corners on a model edge (32_23, 65): within 1 mm of the fit plane's line 22, the exact triangle surface 24,
+  heights at the edge's ends interpolated (cutter triangles / cutter fan) 22 / 22, Newell plane through vertex 0 22,
+  through the mean 24.
+
 **Cut by other objects** (stage 2, per placement)
 - Order of the other objects' cutters (`WMO_OTHERS_ORDER`): lowest first across objects (−38 against per object),
   highest first, by top or bottom corner; any object order is within 3. M2 floors keep lowest first (highest −3 / −1).
@@ -1188,6 +1223,9 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   (`WMO_FINAL_TJUNCTIONS`) −6 / −190; stage 2 not undoing the cut (`WMO_OTHERS_PROTECT`) −6 to −13; a kept removed
   part still splitting (`OTHERS_SPLIT_KEPT`) +1; the clearance strip (`OTHERS_CLEARANCE_STRIP`) no change; removals
   wider than 4 cm spared (`OTHERS_MIN_REMOVED_WIDTH` 0.06 / 0.08 / 0.12: −3 / −13 / −36); the tile clip rounded to float32 (+5/−3 on three tiles).
+
+- The cutter side order in the stage-2 cut only (`OTHERS_EDGE_ORDER` reverse / rot1 / rot2 / longest / shortest):
+  29_19 420 / 429 / 424 / 431 / 426.
 
 **M2 floors**
 - Yaw-only rotation and the other rotation orders (6–129 of 310 corners on the faces, against 249).

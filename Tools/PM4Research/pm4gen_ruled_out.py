@@ -327,3 +327,120 @@ def _clip_convex_xy(P, T, eps=1e-7):
     if len(Q) < 3 or 0.5 * abs(np.sum(Q[:, 0] * np.roll(Q[:, 1], -1) - np.roll(Q[:, 0], -1) * Q[:, 1])) < 1e-6:
         return None
     return Q
+
+
+# The own cut's kept part as one polygon (boolean), ear-clipped and re-merged (REST_TRIANGULATE, 2026-12-14)
+def _union_outline(pieces):
+    """Outline loops of the union of convex pieces that tile a region (T-junctions resolved; straight vertices dropped).
+    Returns a list of 3D loops (counterclockwise in xy for an outer boundary)."""
+    pts = np.vstack([np.asarray(Q, np.float64) for Q in pieces])
+    key = lambda q: tuple(np.round(q, 6))
+    uniq = {}
+    for q in pts:
+        uniq.setdefault(key(q), q)
+    U = np.array(list(uniq.values()))
+    directed = collections.Counter()
+    pos = {}
+    for Q in pieces:
+        Q = np.asarray(Q, np.float64)
+        if np.sum(Q[:, 0] * np.roll(Q[:, 1], -1) - np.roll(Q[:, 0], -1) * Q[:, 1]) < 0:
+            Q = Q[::-1]
+        for a, b in zip(Q, np.roll(Q, -1, 0)):
+            e = b - a
+            L2 = float(e[:2] @ e[:2])
+            if L2 < 1e-14:
+                continue
+            t = ((U[:, :2] - a[:2]) @ e[:2]) / L2
+            off = np.abs(e[0] * (U[:, 1] - a[1]) - e[1] * (U[:, 0] - a[0])) / np.sqrt(L2)
+            mid = np.flatnonzero((t > 1e-7) & (t < 1 - 1e-7) & (off < 1e-6))
+            chain = [a] + [U[i] for i in mid[np.argsort(t[mid])]] + [b]
+            for p, q in zip(chain, chain[1:]):
+                kp, kq = key(p), key(q)
+                if kp == kq:
+                    continue
+                pos[kp], pos[kq] = p, q
+                if directed[(kq, kp)] > 0:
+                    directed[(kq, kp)] -= 1
+                else:
+                    directed[(kp, kq)] += 1
+    nxt = collections.defaultdict(list)
+    for (kp, kq), c in directed.items():
+        for _ in range(c):
+            nxt[kp].append(kq)
+    loops = []
+    while any(nxt.values()):
+        start = next(k for k, v in nxt.items() if v)
+        loop, k = [start], nxt[start].pop()
+        guard = 0
+        while k != start and guard < 10000:
+            loop.append(k)
+            if not nxt[k]:
+                return None
+            k = nxt[k].pop()
+            guard += 1
+        L = np.array([pos[k] for k in loop])
+        t = boundary_turns(L, 1e-6)
+        if np.count_nonzero(t) >= 3:
+            loops.append(L[t != 0])
+    return loops
+
+
+def _ear_clip(L, mode):
+    """Triangles of a simple counterclockwise loop (xy) by ear clipping from vertex 0."""
+    idx = list(range(len(L)))
+    tris = []
+
+    def cross(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    i = 0
+    guard = 0
+    while len(idx) > 3 and guard < 10000:
+        guard += 1
+        n = len(idx)
+        found = False
+        for s in range(n):
+            k = (i + s) % n
+            a, b, c = L[idx[k - 1]], L[idx[k]], L[idx[(k + 1) % n]]
+            if cross(a, b, c) <= 1e-12:
+                continue
+            ok = True
+            for m in idx:
+                if m in (idx[k - 1], idx[k], idx[(k + 1) % n]):
+                    continue
+                p = L[m]
+                if cross(a, b, p) >= -1e-12 and cross(b, c, p) >= -1e-12 and cross(c, a, p) >= -1e-12:
+                    ok = False
+                    break
+            if ok:
+                tris.append([L[idx[k - 1]], L[idx[k]], L[idx[(k + 1) % n]]])
+                del idx[k]
+                i = k % len(idx) if mode == 'ear' else 0
+                found = True
+                break
+        if not found:
+            return None
+    tris.append([L[idx[0]], L[idx[1]], L[idx[2]]])
+    return tris
+
+
+def _triangulate_rest(rest, mode):
+    """Experiment (REST_TRIANGULATE): the kept part of a cut piece as a polygon boolean (the union of the plane-split
+    rest pieces), triangulated by ear clipping; the re-merge after the cutter then convexifies it. None: keep the rest."""
+    loops = _union_outline(rest)
+    if not loops:
+        return None
+    out = []
+    for L in loops:
+        if np.sum(L[:, 0] * np.roll(L[:, 1], -1) - np.roll(L[:, 0], -1) * L[:, 1]) <= 0:
+            return None           # a hole: keep the plane split
+        if len(L) == 3:
+            out.append([q for q in L])
+            continue
+        if np.all(boundary_turns(L, 1e-6) > 0) and mode == 'convex':
+            out.append([q for q in L])
+            continue
+        tr = _ear_clip(L, 'ear0' if mode == 'ear0' else 'ear')
+        if tr is None:
+            return None
+        out += tr
+    return out

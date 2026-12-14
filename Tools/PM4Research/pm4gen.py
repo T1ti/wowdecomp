@@ -715,6 +715,7 @@ _JOIN_LOG = None  # debug hook: a list collecting every join of directed_merge (
 WMO_FINAL_REFUSE_STRAIGHT = None  # experiment: yd, the stage-2 merge refuses a join that makes a corner straighter than this (xy distance from its neighbours' segment)
 _REFUSE_BORDER = None  # (x, y) for WMO_FINAL_REFUSE_STRAIGHT (border corners exempt)
 WMO_FINAL_PLANE_TOL = None  # experiment: yd, the plane tolerance of the stage-2 WMO merge (None: PLANE_TOL)
+_STAGE1_REPLACE_HOOK = None  # diagnosis: callable(o, verts, ra, tra, lg) -> (verts, ra, tra) or None, the stage-1 polygons replaced before the stage-2 fan
 WMO_STAGE2_ORDER_HOOK = None  # diagnosis: callable(o, verts, ra, tra, iscut) -> new order of the stage-1 polygons before the stage-2 fan
 WMO_FAN_CUT_FIRST = False  # experiment: stage 2 takes the fans of stage-1 polygons holding a cut piece first (True) or last ('last')
 WMO_CUT_PIECES_FIRST = 'first_last'  # cut pieces by first cutter, ties by last cutter, then whole polygons ('w1asc': first cutter
@@ -899,6 +900,10 @@ _SPLIT_ON_ALL_ON = False
 SPLIT_SNAP_MODEL = True  # SPLIT_SNAP only onto the model's kept floor vertices (onto any: 32_23 1023, 29_19 430)
 SNAP_SAME_CUTTER = 0.0  # experiment: yd, a crossing point this close to an edge end made by an earlier plane of the same cutter (in the same subtract_cut step) moves onto it
 _SNAP_NEW = None
+WMO_SPLIT_KEPT = None  # experiment: the own (stage-1) cut still splits a piece along the removed part's planes when the part stays: 'shallow' (within WMO_CUT_DZ of the cutter), 'deep' (past the clearance), 'depth' (both), 'size' (too thin), 'all' (shallow + size), 'every'
+WMO_OWN_PLANE_ORDER = 'edges'  # experiment: subtract_cut order in the own (stage-1) cut ('heights': clearance and own plane before the sides)
+REST_TRIANGULATE = None  # experiment: 'ear' / 'ear0' / 'convex': the own cut's kept part as one polygon (boolean), ear-clipped, re-merged
+_REST_TRI_ON = False
 REMERGE_TJ = 0.0  # experiment: yd, the re-merge after each own cutter (_remerge_pieces) first inserts T-junction vertices within this
 CUT_CHORD_ORDER = None  # experiment: the supported planes of a cut applied by the length of their chord across the piece ('short' first, 'long' first)
 
@@ -965,12 +970,13 @@ def _defer_covered(P, R, planes, others, cutters, pl, dzm, clr):
     return [p for p, f in zip(planes, flags) if not f] + [p for p, f in zip(planes, flags) if f]
 
 
+OTHERS_EDGE_ORDER = None  # experiment: CUTTER_EDGE_ORDER in the WMOs' stage-2 cut by other objects only
 CUTTER_EDGE_ORDER = None  # experiment: order of a cutter's side planes in subtract_cut ('reverse', 'rot1'-'rot3', 'longest', 'shortest')
 
 
-def _cutter_edge_order(edges, C):
+def _cutter_edge_order(edges, C, m=None):
     """CUTTER_EDGE_ORDER: the cutter's side planes reordered (edges in ring order from vertex 0 otherwise)."""
-    m = CUTTER_EDGE_ORDER
+    m = CUTTER_EDGE_ORDER if m is None else m
     if m == 'reverse':
         return edges[::-1]
     if m.startswith('rot'):
@@ -1381,7 +1387,7 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                  faces=None, plane='fit', remerge=False, min_width=0.0, min_rest=0.0, split_clearance=True,
                  strip=0.0, skip_same_surface=False, cutter_planes=None, allow_cutter=None, allow_piece=None, on_cut=None,
                  remerge_pieces=None, prefer_long_cut_side=None, keep_overlap=None, history=None, connect=None,
-                 split_kept=None):
+                 split_kept=None, edge_order=None):
     """The M2 cut (docs/PM4.md, "M2 floors"): each floor piece loses the part R that lies inside a cutter's outline (xy) and
     less than `clearance` under its fit plane (and above it, where plane0 marks a cutter that may cross the floor); R
     goes when its centroid lies more than dz_min under the cutter and its 3D area is at least min_removed (MIN_REMOVED).
@@ -1425,13 +1431,18 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                 edges.append((nv, dv))
                 continue
             edges.append((-nv, -(nv @ a)))             # inside: n.q - d < 0
-        if CUTTER_EDGE_ORDER and len(edges) > 1:
-            edges = _cutter_edge_order(edges, C)
+        if (edge_order or CUTTER_EDGE_ORDER) and len(edges) > 1:
+            edges = _cutter_edge_order(edges, C, edge_order)
         height = [(-n, -(d - clr[w] * n[2]))] if split_clearance else []
         if plane0 is not None and plane0[w]:
             height.append((n, d))
-        hs.append(edges + height if order == 'edges' else height + edges)
-        ne.append(len(edges) if order == 'edges' else 0)   # index of the clearance plane (WMO_CLEARANCE_STRIP)
+        if order == 'p0first' and len(height) == 2:
+            # experiment: the cutter's own plane (the crossing bound) first, then the sides, then the clearance
+            hs.append(height[1:] + edges + height[:1])
+            ne.append(len(edges) + 1)
+            continue
+        hs.append(edges + height if order in ('edges', 'p0first') else height + edges)
+        ne.append(len(edges) if order in ('edges', 'p0first') else 0)   # index of the clearance plane (WMO_CLEARANCE_STRIP)
 
     def h_at(w, q):
         n, d = pl[w]
@@ -1538,7 +1549,9 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                 if _CUT_LOG is not None and inside is not None:
                     _CUT_LOG.append(('depth' if not dzm[w] < h_at(w, np.mean(inside, 0)) < clr[w] else 'ok', j, cutters[w], np.asarray(P, np.float64), np.asarray(inside, np.float64)))
                 if inside is None or not dzm[w] < h_at(w, np.mean(inside, 0)) < (np.inf if (CHORD_CLIP or (CLEAR_REF and CLEAR_REF_PART != 'zero')) else clr[w]):
-                    if split_kept and inside is not None and rest and h_at(w, np.mean(inside, 0)) <= dzm[w]:
+                    if split_kept and inside is not None and rest and (
+                            (h_at(w, np.mean(inside, 0)) <= dzm[w] and split_kept in (True, 'all', 'shallow', 'depth', 'every')) or
+                            (h_at(w, np.mean(inside, 0)) > dzm[w] and split_kept in ('deep', 'depth', 'every'))):
                         nxt += rest + [inside]
                     else:
                         nxt.append(P)
@@ -1549,7 +1562,7 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                 removed = np.asarray(inside)
                 accepted = not ((min_removed > 0 and area3d(removed) < min_removed) or
                                 (min_width > 0 and _thickness(removed) < min_width))
-                if not accepted and split_kept == 'all' and rest:
+                if not accepted and split_kept in ('all', 'size', 'every') and rest:
                     nxt += rest + [inside]
                     continue
                 if fragments is not None:
@@ -1562,6 +1575,10 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                     nxt.append(P)
                     continue
                 any_acc_ = True
+                if REST_TRIANGULATE and _REST_TRI_ON and rest:
+                    tri_ = _ruled_out('_triangulate_rest')(rest, REST_TRIANGULATE)
+                    if tri_ is not None:
+                        rest = tri_
                 if on_cut is not None:
                     on_cut(j, w, P, inside)
                 first = tag.get(id(P), (int(w), int(w)))[1]
@@ -3318,6 +3335,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         global _PLANES_ON
         _PLANES_ON = bool(PLANE_SHARE or PLANE_AXIS)
         _PLANE_LIST.clear()
+        global _REST_TRI_ON
+        _REST_TRI_ON = bool(REST_TRIANGULATE)
         try:
           pieces, partition_seams = _subtract_wmo_cells(
             polys, g, own, cutter_groups, raw=L, groups=_g, subdivision=subdivision, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
@@ -3325,11 +3344,12 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
             plane0=np.array(own_plane0) if own else None, min_width=WMO_MIN_REMOVED_WIDTH,
             min_rest=WMO_MIN_REST_WIDTH, split_clearance=WMO_SPLIT_CLEARANCE,
-            strip=WMO_CLEARANCE_STRIP, skip_same_surface=True)
+            strip=WMO_CLEARANCE_STRIP, skip_same_surface=True, split_kept=WMO_SPLIT_KEPT, order=WMO_OWN_PLANE_ORDER)
         finally:
             _SPLIT_SNAP_ON = False
             _SPLIT_ON_ALL_ON = False
             _PLANES_ON = False
+            _REST_TRI_ON = False
         if subdivision and subdivision.get('changed'):
             o['_separate_export'] = True
     else:
@@ -3450,6 +3470,11 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             else:
                 kept_ = [k for k, r in enumerate(ra) if _finish_ring(verts, r) is not None]
                 ra, tra = [_finish_ring(verts, ra[k]) for k in kept_], [tra[k] for k in kept_]
+        if _STAGE1_REPLACE_HOOK is not None:
+            # diagnosis: substitute the stage-1 polygons (e.g. by rings taken from the recorded file) before the stage-2 fan
+            rep_ = _STAGE1_REPLACE_HOOK(o, verts, ra, tra, lg)
+            if rep_ is not None:
+                verts, ra, tra = rep_
         if WMO_STAGE1_TJ:
             # experiment: a stage-1 polygon gets the corners of the object's other stage-1 polygons that lie on its
             # edges (T-junctions) before stage 2 fans it from vertex 0 ('group': only polygons of its own group)
@@ -3531,7 +3556,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                                        np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ),
                                        np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
                                        faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, min_removed=OTHERS_MIN_REMOVED, keep_overlap=_ruled_out('_final_keep')(Co) if OTHERS_CASCADE_FINAL == 'decide' else None,
-                                       strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT)
+                                       strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT, edge_order=OTHERS_EDGE_ORDER)
                     cnt_j = collections.Counter(j for j, _ in pcs)
                     nloops, nlg, nfr, nmk, nfan, ncut = [], [], [], [], [], []
                     intact, fan_done = set(), set()
@@ -3588,7 +3613,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                     pcs = subtract_cut(fanw, np.arange(len(fanw)), Co, np.full(len(Co), M2_CLEARANCE),
                                        np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ), np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
                                        faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, min_removed=OTHERS_MIN_REMOVED, keep_overlap=_ruled_out('_final_keep')(Co) if OTHERS_CASCADE_FINAL == 'decide' else None,
-                                       strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT)
+                                       strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT, edge_order=OTHERS_EDGE_ORDER)
                     cnt_j = collections.Counter(j for j, _ in pcs)
                     cut2 = [cnt_j[j] > 1 or not np.array_equal(P, fanw[j]) for j, P in pcs]
                     # A fully removed fan triangle has no entry in pcs. Its original ring is partial too.
