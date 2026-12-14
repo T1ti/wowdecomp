@@ -1146,7 +1146,8 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   1655 / 1653 / 1641); the own crossing bound as the chord where the cutter's outline meets the piece's plane
   (`CHORD_ZERO` newell0 / lsq / orig: 32_23 1062, 46_52 1652 / 1647 / 1654); the neighbours' fanned cutters rounded to
   float32 stored coordinates (`OTHERS_CUTTER_SNAP32`: 29_19 447, 29_18 3035); the stage-2 cut by width alone
-  (`OTHERS_MIN_REMOVED` 0 with 4 / 5 cm: 29_18 3037 / 3042, 0.005 with 5 cm 3043; 29_19 441).
+  (`OTHERS_MIN_REMOVED` 0 with 4 / 5 cm: 29_18 3037 / 3042, 0.005 with 5 cm 3043; 29_19 441); the M2 cut by width
+  alone (`MIN_REMOVED` 0, `M2_MIN_REMOVED_WIDTH` 0.05: M2 530 / 82 / 213 against 214, WMO 1061 / 441 / 3037).
 - The removal decision by the removed part's size alone (32_23 + 46_52 huts, our decisions where they decide the
   outcome, against the file): the best single threshold of each measure is right on 491–492 of 514 (32_23) and on
   3923–3967 of 4207 (46_52): xy width (2 × area / longest edge) 4.8 cm, 3D width 4.4 cm, minimum width 2.8 cm,
