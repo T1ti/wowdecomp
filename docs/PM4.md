@@ -1017,280 +1017,112 @@ objects: all |r| < 0.3. b is not a region id (the same value on tiles far apart)
 list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 
 **Removed floor**
-- Reapplying the lone-polygon step-group removal to the final, clipped WMO polygons takes 46_52 from 6703/9795
-  matched/emitted to 6691/9769 (12 exact rings lost). On 60_1 all three removed predictions are recorded rings
-  (678, 686 and 1047). Exempting polygons within the existing 0.5 yd step gap of a tile edge preserves those
-  three and removes 12 predictions on 46_52 without losing a match. It still loses five records on 29_18 and
-  two on 29_19, including interior farm polygon 520.
-  The existing pre-cut step-group pass remains the tested default.
-- Rule 1 against any geometry (a headroom limit): kept floor under leaning walls has 0.01–0.5 yd of room. 1.8 or 2.2 yd
-  instead of 2: worse.
-- The inside-solid test (rule 2), dropping whole triangles or cutting along the crossing walls, on WMOs or across
-  objects: 692, 664–679 (716 at the time); WestfallShed 1113214's roof runs through a wall and is kept.
-- Step groups: a step of 1.65 yd (the battlement tops join the walkway), a gap of 1.0 or 0.25 yd, a slanted wall-test
-  segment between the two lifted points (blocked by every stair riser), no wall test.
-- Whole pieces: reachability from the ground or through the link graph (86% of the unreachable area is kept), piece or
-  group size, island size, perimeter, face flags and material, slope, WMO group flags (no 0x80), MOHD/MOGI boxes, the
-  BSP leaves, an agent footprint (radius 0.3–1.25 yd) or clearance radius, render-only faces as cover, a coincident
-  down-facing face, "no point with 1.5 yd of room" (43 of 86 dropped pieces, 4 kept ones wrong).
-- MOPY 0x40 as a rule on every file: dropping 0x60 faces as floors loses 710 on 46_52, pure-0x40 polygons 646 (the
-  working rule is per file era, [Removed floor](#removed-floor)); a higher walkable limit instead (0.621 / 0.63): +15 / −21,
-  +28 / −21 on 29_19 + 32_23, and recorded triangles reach normal z 0.6018.
+- The lone-polygon step-group removal re-applied to the final clipped WMO polygons: 46_52 −12 (exempting the tile-edge gap
+  still loses 5 on 29_18, 2 on 29_19, e.g. farm polygon 520). Rule 1 against any geometry (headroom): kept floor under
+  leaning walls has 0.01–0.5 yd of room; 1.8 / 2.2 yd instead of 2 worse.
+- The inside-solid test (rule 2), whole triangles or cut along crossing walls: 692, 664–679 (716 then).
+- Step groups: a 1.65 yd step, a 1.0 / 0.25 yd gap, a slanted wall test, no wall test.
+- Whole pieces: reachability (86% of the unreachable area is kept), piece / group / island size, perimeter, face flags,
+  material, slope, WMO group flags, MOHD/MOGI boxes, BSP leaves, agent footprint 0.3–1.25 yd, render-only faces as
+  cover, a coincident down-facing face, "no point with 1.5 yd of room" (4 kept ones wrong).
+- MOPY 0x40 on every file: 0x60 faces dropped 46_52 −710, pure-0x40 polygons −646 (the rule is per file era); a
+  higher walkable limit 0.621 / 0.63: +15 / −21, +28 / −21.
+- Headroom under the first face above: kept 17–90% in every 0.1 yd band, no limit separates kept from removed.
+- Of the floor the cut by others removes, 185 yd² (29_18 + 29_19) is wrongly removed against 11748 right: removal is
+  not where the losses are (see the cascade below).
 
-**Merge**
-- HumanTwoStory bench, 2026-12-09. Refusing a dropped inward corner when downward collision faces back both boundary
-  edges and share a third vertex gives all three inferred pre-cut rings (baseline zero). MOVI faces 775 and 1205
-  meet behind v369. With first-cutter order, 32_23 goes from 1008/1438 matched/emitted to 1010/1439 (+6/−4);
-  29_19 goes from 414/823 to 406/816 (+1/−9). Both Westfall houses lose the ring near local (14.797, 13.205,
-  −0.029), MSUR 1064 and 1267. Bench polygons 879 and 880 still miss after the re-merge.
-- Refusing a final merge that flattens a tile-border height bend exceeding 0.006 yd across two different stage-1
-  polygons gives 1019/1115 matched/emitted on 60_1 (+5/−2). DragonIsles_C polygons 798 and 799 come back as the
-  separate inputs at a 0.123 yd bend. Polygon 445 disappears. On 46_52 the fortress goes from 3480/4511 to
-  3478/4525 (+9/−11), the round building from 117/141 to 115/143 (+0/−2). At 0.001 yd the fortress loses 16 and
-  gains 10. The border bend and distinct source rings alone do not decide whether the file kept the join.
-- Global orders (longest shared edge first, largest area first), breadth- or depth-first growth, lowest triangle index
-  first, distance to the seed's plane or vertical distance, normal-angle limits (5–45°), ear clipping, Hertel–Mehlhorn.
-- Plane tolerance other than 1/6 yd: 0.05–0.2 yd on the walls; 0.1 / 0.25 now 712 / 683.
-- Convexity: a sine tolerance of 0.001 (the first simulation's), sign only (M2 505), refusing every straight corner
-  (`straight='reject'`: +3 on 29_18, −2 on 32_23); the 0.2 mm limit is right on all 11 windmills.
-- Stage 1 (the WMO merge) in float32 world coordinates: 46_52 −32.
-- Splitting merged polygons at a reflex corner: +2–4 of 3551, losses beyond. Schroeder decimation, Delaunay flipping
-  (for the missing vertices).
-- qbsp routines in place of pm4gen's (`pm4qbsp.install`, 2026-12-13; WMO 32_23 / 29_19 / 60_1, M2 32_23; the
-  generator then 1046 / 431 / 1019, M2 530). Vertex 0 after the shared edge, as `TryMergeWinding` builds the joined
-  winding: 777 / 290 / 988 (533 matches keep vertex 0, against 1044 now). Quake 1's `MergeFaceToList` and Quake 2's
-  `MergeNodeFaces` as the list structure, either face as the receiver: 643–725 / 230–272 / 958–970, M2 478–502. The
-  far-point convexity metric (the donor corner's distance from the line of the receiver's edge), in pm4gen's
-  structure and against the same reimplementation with pm4gen's corner metric (1030 / 417 / 1019): as the refusal test
-  1030 / 416 / 1019 (no change), as the straightness test 1015 / 397 / 1019; with one `CONTINUOUS_EPSILON` for both,
-  0.2 mm 971 / 380, 1 mm 965 / 380, 5 mm 923 / 381.
+**Merge** (the directed merge: receivers in MOVI order, edges from vertex 0, lowest-index donor, convex ≤ 10 corners,
+1/6 yd plane, 0.2 mm inward bend, 7 mm straight)
+- Orders: global (longest shared edge, largest area), breadth/depth-first, lowest index first, by distance to the seed
+  plane or height, normal-angle limits 5–45°, ear clipping, Hertel–Mehlhorn. Receivers (`WMO_PRECUT_ORDER`): reverse 676,
+  lowest corner 811, mean height 740, highest 760 (MOVI 922); BSP order 'mobr' / 'mobn' and NvTriStrip seeds 'nvseed' /
+  'open_first' / 'open_last' / 'coll_first' / 'coll_cyclic' all worse. Another edge walk (`WMO_PRECUT_EDGE_ORDER`),
+  a corner limit below 10 (`WMO_PRECUT_MAX_CORNERS`): worse.
+- Plane tolerance (`PLANE_TOL`) other than 1/6 yd: 0.05 / 0.1 / 0.15 / 0.18 / 0.25 all worse (sharp optimum); the
+  own-cutter merge alone tighter (`WMO_CUTTER_PLANE_TOL`); the stage-2 one (`WMO_FINAL_PLANE_TOL` 0.05–0.25).
+- Convexity: a 0.001 sine tolerance, sign only (M2 505), refusing every straight corner ('reject'); inward-bend limits
+  (`WMO_PRECUT_EPS`, `WMO_REMERGE_EPS`, `WMO_FINAL_EPS`) 0–1 mm: 0.2 mm is right (11 windmills; gaining and losing
+  merges on HumanTwoStory overlap at 0.002–0.157 mm).
+- Straightness measured otherwise (`STRAIGHT_MODE`: 3D distance, turn sine, span ratio, cross product) or at 1–20 mm;
+  one tolerance for every merge (`STRAIGHT_TOL`); keeping straight corners ('keep', `WMO_PRECUT_STRAIGHT`, `WMO_MODEL_STRAIGHT`);
+  never dropping vertex 0 (`MERGE_KEEP_V0`); folded straight corners refused (`FOLD_TOL` 1–20 mm: folds merge almost
+  everywhere).
+- Stage 2 refusing a join that makes a corner straight (`WMO_FINAL_REFUSE_STRAIGHT` 0.1–7 mm, with `REFUSE_STRAIGHT_DZ`
+  / `REFUSE_STRAIGHT_MIN`), or drops a straight corner another polygon uses (`WMO_FINAL_REFUSE_TJ`): the file refuses some flat
+  near-straight joins (Westfall_Stable 1103922 polygons 874/875, FarmB 1774/1775/1857) but no threshold separates
+  them; list stage-2 joins with `pm4gen._STAGE2_LOG` / `_JOIN_LOG`.
+- Material rules (`WMO_MAT_SPLIT`, `WMO_MAT_DONOR`, any stage): 893–928 (932 then). Render seams as merge boundaries
+  (`WMO_SEAM_ADJACENCY`): worse (the bake welded by position).
+- Fan passes: before the cut (`WMO_FAN_REMERGE`), on the cutters (`WMO_FAN_CUTTERS`), on own-cut pieces before each
+  next cutter (`WMO_FAN_EACH`); fan orders (`WMO_FAN_ORDER`), lone triangles kept out (`WMO_FAN_SKIP_TRIANGLES`);
+  strips instead of fans (`WMO_TRIANGULATION`); fans after the last merge are the rule.
+- Splitting at reflex corners, Schroeder decimation, Delaunay flips; qbsp's routines (`pm4qbsp.install`: TryMergeWinding's
+  vertex 0, MergeFaceToList / MergeNodeFaces, the far-point metric, `CONTINUOUS_EPSILON`) 643–1030 against 1046; Tozour's
+  3→2 merge and restarting loop (`pm4navmesh.install`) 781–914 / no change.
+- Stage 1 in float32 world coordinates: 46_52 −32; the stage-2 tests before float32 rounding (`WMO_FINAL_TEST_FRAME`,
+  `WMO_FINAL_SNAP32=False`): −11. Stage-2 input minimum area (`WMO_FAN_MIN_AREA`) 0.005–0.02 (0.01 rule). Refusing a final merge across a tile-border height bend: 60_1 +5/−2, 46_52 net −2.
+- The HumanTwoStory bench (t452 at v369): refusing a dropped corner backed by downward faces gives the bench but
+  32_23 +6/−4, 29_19 +1/−9.
+- Stage-2 merge order: fans of cut polygons first/last (`WMO_FAN_CUT_FIRST`), pieces cut by others first
+  (`WMO_FINAL_CUT_FIRST`), across groups (`WMO_FINAL_GROUPS=False`), every cut-piece order (`WMO_CUT_PIECES_FIRST`
+  'rev', 'revsrc', 'srcrev', 'wasc', 'wdesc', 'w1desc', by area or corner count; first in cut order is the rule).
 
-- Tozour's 3→2 merge (`pm4navmesh.install(passes=('t32',))`: three convex polygons A–B–C re-cut into two along a
-  diagonal of their union, no new vertices; WMO 32_23 / 29_19, M2 32_23). After the per-placement merge 781 / 333
-  (1257 polygons emitted against the file's 1349), after the stage-1 merge 810 / 315, before the cut 816 / 308, on the
-  own cutters 914 / 357, on the M2 merge M2 486 (all stages 706); the diagonal choice (first, shortest, most balanced)
-  changes 3 at most. Tozour's restarting merge loop (`passes=('repeat',)`, the merged polygons merged again until
-  nothing joins): no change on any stage, one join on 29_19 that loses a ring.
+**Own cut** (stage 1, model space)
+- Cutters: the floor's own triangles, unmerged walkable triangles (`WMO_OWN_CUTTER_TRIS` 975), only kept triangles
+  (`WMO_CUTTERS_KEPT`), only floors the file keeps (oracle, `WMO_OWN_CUTTER_FILTER`: dropped floors do cut), small
+  merged cutters out (`WMO_CUTTER_MIN_POLY`), MOPY 0x40 out (`WMO_CUTTER_SKIP_FLAGS`: 46_52 −105; of the floors
+  `WMO_FLOOR_SKIP_FLAGS`), the source filters on cutters (`WMO_CUTTER_SOURCE_FILTER`, `WMO_SOURCE_MIN_WIDTH_FACES`), a steeper slope
+  (`WMO_CUTTER_MIN_NZ`), walls, every crossing wall, every overhead triangle, doodads (the floor continues under 151 of
+  188 barrels), portals (none near the marked cases), the cutters' own stage-1 floors iterated (+10/−28).
+- Planes: Newell through a corner or the mean (`WMO_CUT_PLANE='newell0'`) instead of least squares; the cutter's sides
+  along its normal; the 2 yd measured along the cutter or floor normal (vertical fits 38% within 3 mm; Forge 3813).
+- Thresholds: lower bound (`WMO_CUT_DZ`) 0–0.1 (0.03 rule); clearance (`WMO_CLEARANCE`) 1.98–2.1 and 2.002–2.005
+  (+4 / −3 / −29: no constant offset); minimum cut (`WMO_MIN_REMOVED`) 0–0.02 (0.01 rule); removed width
+  (`WMO_MIN_REMOVED_WIDTH`) 0.01–0.15 (0.04 rule, both limits needed); rest width (`WMO_MIN_REST_WIDTH`); 2 yd as a
+  test only (`WMO_SPLIT_CLEARANCE=False` −16); the thin-strip rule variants (`STRIP_ANY`, `STRIP_WIDTH`, `STRIP_PLANES`,
+  `STRIP_MAX_RATIO`, `STRIP_MIN_R`).
+- Splits: along every cutter plane (`WMO_SUBTRACT_FACES=False` 1030; on M2 cuts `SUBTRACT_FACES` 528), splitting then undoing, T-junction vertices before
+  the merge (`TJUNCTIONS`) or before the stage-2 fan (`WMO_STAGE1_TJ` net 0), snap distances (`CUT_EPS`,
+  `SPLIT_ON_EPS`, snap to any vertex or by edge fraction), welds 7–25 mm (`WELD`), float32 crossings (1–2 of 26 bit
+  exact), qbsp's ClipWindingEpsilon / `ON_EPSILON` / SubtractBrush fragments (≤ 1045); the crossing snapped to a
+  floor vertex within 9 cm (`WMO_CUT_SNAP`, 5 cm is the rule); inside tests on cut pieces (parity, eight rays).
+- Cut order: own cutters by height (29_18 −200), highest, smallest first, reversed (`WMO_OWN_ORDER`); planes in the
+  removed part's boundary order (46_52 +73/−309); re-merge between cutters off (`WMO_REMERGE_EACH=False` −13) or only
+  the cutter's own pieces (`WMO_REMERGE_SCOPE='new'` −4); pieces of one source only (`WMO_PROTECT_CUTS`).
+- Cutting triangles instead of merged polygons (716 / 737); cutting the pre-cut polygons' fan triangles
+  (`WMO_FAN_CUT_TRIS` re-checked 874); rule 3 left out (`WMO_RULES=('cut',)`: little, but the battlements need it);
+  the stage-1 finish before neighbours take the stage-1 polygons (29_19 −7); stage-1 pieces under 0.01 yd² dropped
+  (`WMO_PIECE_MIN_AREA`: no change); a wall backing the upper floor edge as a cut condition (Forge 186/114 against
+  744/334, Fortress 3712 under 3800 and 4254: no separation).
 
-**Cuts**
-- The 2 yd clearance under a sloped own cutter measured other than vertically (32_23, 29_19, 60_1: 414 ends of
-  recorded edges 1.7–2.3 yd under cutters with normal z under 0.97): vertical 2 yd 38% within 3 mm; 2 yd along the
-  cutter normal (2/nz vertically), 2·nz², 2·nz none; 2 yd along the floor's normal 8%. The Forge 3813 fit
-  ([controls](../Tools/PM4Research/wmo-floor-controls.md#forge-msur-3813-open)) does not generalise.
-- A WMO's own cutters as its own stage-1 floors (what is left of them after their cut, iterated 1 or 3 times, scratch
-  plug-in on `_wmo_cut_floors`): 32_23 1024 / 1028, 29_19 428 (+10 / −28 and +9 / −12; FARM placements trade the same
-  three rings).
-- The stage-1 finish before the neighbours take the stage-1 polygons as cutters (not only before the fan): 29_19 431.
-  Stage-1 vertices rounded to float32 in model space: no change.
-- qbsp's cut routines (`pm4qbsp.install`, as above). `ClipWindingEpsilon` (crossings from each edge's start, axis
-  planes snapped) gives the same polygons as `_split` at the same 1e-5 yd epsilon. A larger `ON_EPSILON` in place of
-  the 4 cm and 0.01 yd² skips: 0.01 yd 1025 / 421, 0.02 yd 1028 / 421, 0.04 yd 1015 / 417 (with the skips: 0.001 yd
-  1043 / 430, 0.005 yd 1033 / 425, 0.01 yd 1029 / 423). The crossing computed in float32: 1042 / 391, and 1649 instead of
-  1656 of 2013 M2 cut corners bit for bit. `SubtractBrush`'s head-inserted fragment list (the outside parts of one
-  subtraction in reverse plane order): 1045 / 429, M2 529 with 512 instead of 528 matches keeping vertex 0.
-- Walking the supported planes in boundary order of the removed polygon, starting at its vertex 0, regresses on
-  all five controls. On 46_52 it gains 73 MSUR rings, loses 309 and emits 9835 polygons (9795 in cutter order).
-  On 60_1 it gains five and loses eight at 1109 emitted. On 29_18 it gains 21, loses 174 and emits 6278
-  (6237 in cutter order). The intersection's geometry can be correct while this traversal changes its partition.
-- A wall backing an upper floor edge fails to distinguish legitimate from excessive cuts. In 46_52 Forge, source 186 /
-  cutter 114 removes 5.076 yd² with recorded floor 4143 under the probes. Five of ten sampled columns cross a wall
-  (MOVI 802). Source 744 / cutter 334 removes 10.240 yd² with zero of five columns crossing a wall and a step at all
-  five. Omitting the latter loses record 4010 (742 → 741 matches, both 1098 emitted). Omitting the former changes
-  zero exact matches or emissions. In the fortress, the same lower source 3712 has recorded floor at all removed-area
-  probes under cutter 3800 and at none under 4254. Both upper boundaries have zero wall hits, respectively 0/20 and
-  0/5 columns. Their mean gaps are 1.558 yd and 0.24–0.34 yd. Other fortress cuts with mean gaps above 1 yd
-  include 431 removals whose probes are all clear. Coverage was sampled within 0.04 yd in height on the clipped
-  lower surface. The Forge and fortress omission counts here precede the identical-ring exclusion.
-- Rounding the tile-clip output to float32 before the final weld and merge gives 46_52 +3/−2 rings and two more
-  predictions, 29_18 +1/−1 and five more, 29_19 +0/−0 and two more, 60_1 no change. Measured after correcting the
-  border planes, before excluding identical cutters.
-- An M2 cutting WMO floors with its finished floors (cut by the other objects, clipped) instead of its merged
-  triangles (`M2_CUTTER_SOURCE = 'final'`): no ring or emission changes on the five controls (2026-12-13; on 29_19
-  2 of 7 M2 cutters change shape).
-- Measuring the stage-1 cut and clearance strip by 3D area and longest 3D edge loses three rings on 46_52 and adds
-  nine predictions. Measuring the strip perpendicular to the clearance plane adds 11 predictions there and one on
-  60_1, with no exact rings gained on either tile.
-- Cutters: the floor's own triangles (the cut line kinks at the triangle seam); a polygon's Newell plane through a
-  corner (5–23 mm off) or through the corner mean (5 mm) instead of the least-squares plane; walls as cutters (484);
-  cutting along every crossing wall (425, 809 generated); cutting under every qualifying overhead triangle (+3, −9).
-- Inside tests on the cut pieces: parity 424–449, eight level rays 393–427.
-- Thresholds: lower bound 0.05–0.3 yd, clearance 1.9–2.05 yd (flat); other-object clearance 1.9–2.02 yd (no change).
-- Splitting by every cutter plane and undoing the splits where both sides stay (the old `polygon_cut`): T-junctions the
-  merge cannot join. Splitting only along the removed part's faces on M2 cuts (`SUBTRACT_FACES`): 528 / 214 / 82
-  (on WMO cuts it is now the rule; it lost at 703 before the two stages). T-junction vertices before the merge
-  (`TJUNCTIONS`): 716.
-- The split's snap distance (`CUT_EPS` 0.001–0.01 instead of 1e-5): 917–923, 29_19 336–349 (flat).
-- Welding at 7 mm instead of 5: the same on 32_23, 29_19, 29_18 (5 mm lost before the 7 mm straight rule).
-- Float32 crossings: ten float32 formulas for the cut crossing reproduce at most 1 of 26 stored crossings bit for bit;
-  computing the crossing in model space then placing it: 2 of 26.
+**Cut by other objects** (stage 2, per placement)
+- Order of the other objects' cutters (`WMO_OTHERS_ORDER`): lowest first across objects (−38 against per object),
+  highest first, by top or bottom corner; any object order is within 3. M2 floors keep lowest first (highest −3 / −1).
+- The block cut, neighbours in the model-space stage 1 (`WMO_BLOCK_CUT`): 29_18 2850–2974 against 3023.
+- The cascade (neighbours cut first): under every other object (`OTHERS_CUTTER_CASCADE`, +4 net, +186 polygons); their
+  finished floors, a top-to-bottom bake (`OTHERS_CASCADE_FINAL` −9); uncut floors split, finished decide ('decide',
+  `OTHERS_CASCADE_SPLIT` −8 / −5); even the file's own floors as oracle only +14. An M2 cutting with its finished
+  floors (`M2_CUTTER_SOURCE='final'`): no change. Neighbours' stage-2 floors (`OTHERS_CUTTER_SOURCE='stage2'`) −6;
+  as triangles (`OTHERS_CUTTER_TRIS`) −16; their stage-1 copies finished first (29_19 −3).
+- The cut on stage-1 polygons: passed whole ('pieces' 2978) or fanned from vertex 0 (`True` 2964) instead of each fan
+  triangle keeping its part; all lines at once 2773; T-junction vertices before the stage-2 merge
+  (`WMO_FINAL_TJUNCTIONS`) −6 / −190; stage 2 not undoing the cut (`WMO_OTHERS_PROTECT`) −6 to −13; a kept removed
+  part still splitting (`OTHERS_SPLIT_KEPT`) +1; the clearance strip (`OTHERS_CLEARANCE_STRIP`) no change; removals
+  wider than 4 cm spared (`OTHERS_MIN_REMOVED_WIDTH` 0.06 / 0.08 / 0.12: −3 / −13 / −36); the tile clip rounded to float32 (+5/−3 on three tiles).
 
 **M2 floors**
-- Yaw-only rotation, the six other rotation orders and signs (6–129 of 310 corners on the faces, against 249).
-- Polygon-area (1.25 yd²) or piece-area filters instead of the 1 yd² triangle filter; a width limit for the boardwalk
-  slivers (45 corpus polygons are under 3 cm).
-- Cutters under 1 yd² (the wagon's 0.6 yd² axle tops would cut its bed); cutters from all walkable triangles with small
-  merged cutters dropped (`CUTTER_MIN_TRI`, `CUTTER_MIN_POLY`): 524 / 213 / 82.
-- Other objects' walkable triangles as cutters (527 / 209); their cut floors (528 / 212); the file's own polygons as
-  cutters (529 / 210 / 82: no better); cutters in list order (527 / 213) or highest first (527 / 212); each cutter's
-  height plane before its edges (524 / 211); triangle cutters of any size (0 of 6 on 1113214); any simple order (highest
-  or lowest corner, area, corner count, list) putting 993 before 1049 on 1113214 (at most 2 of 6).
-- No 0.005 yd² minimum cut (527 / 211; 0.002: 530 / 212; 0.01: 32_23 loses 11); the minimum on the own cutters only.
-- WMO cutters rounded to float32 (528).
-- M2s in MDDF or reverse order, each cut by the finished floors of those done (524–530 / 211–213).
-- Merging the M2 floors before the cut (`M2_CUT_POLYGONS`): 530 / 217 / 82 but vertex 0 lost on 11 windmill polygons.
-  Cutting merged polygons without merging again: 509. Fanning the merged M2 floors (`M2_FAN_REMERGE`): 527 / 201.
-- The tile clip after the merge, or a clip whose output starts at the border crossing (IronStump04 merges wrongly).
-- A terrain cut (M2 floors under the ground are all in the file); reachability (the file keeps unreachable floors); an
-  animation frame instead of the bind pose.
+- Yaw-only rotation and the other rotation orders (6–129 of 310 corners on the faces, against 249).
+- Polygon- or piece-area filters instead of the 1 yd² triangle filter; a width limit for boardwalk slivers.
+- Cutters under 1 yd², from all walkable triangles (`CUTTER_MIN_TRI`, `CUTTER_MIN_POLY` 524 / 213 / 82), other objects'
+  triangles (527 / 209), their cut floors (528 / 212), the file's polygons (529 / 210 / 82), list order or highest
+  first, height plane before edges, any simple order on 1113214 (≤ 2 of 6).
+- No 0.005 yd² minimum cut (527 / 211; 0.01: −11); WMO cutters in float32 (528); MDDF or reverse order with finished
+  floors (524–530); merging before the cut (`M2_CUT_POLYGONS`: vertex 0 lost on 11 windmills), no merge after (509),
+  `M2_FAN_REMERGE` (527 / 201); cut pieces last or reversed (`M2_CUT_PIECES_FIRST`); pieces under 0.01 yd² dropped
+  (`M2_PIECE_MIN_AREA`); the tile clip after the merge; a terrain cut; reachability; an animation frame.
 
-**WMO floor pipeline** (WMO scores 32_23, at the time / now)
-- The cascade: WMOs cutting with their finished floors, a top-to-bottom bake (`OTHERS_CASCADE_FINAL`): −9 on 29_18 +
-  29_19; uncut floors split and finished ones decide ('decide', `OTHERS_CASCADE_SPLIT`): −8 / −5; the oracle with the
-  file's own floors only +14. The stage-2 width limit above 4 cm: 0.06 / 0.08 / 0.12 −3 / −13 / −36.
-- The block cut, other objects' cutters in the model-space stage 1 (`WMO_BLOCK_CUT`): 2964 / 2940 on 29_18 against
-  3023; everything highest first 2850. Portals (MOPT) as cut lines: none near the marked cases. Own clearance
-  2.002 / 2.003 / 2.005 yd: +4 / −3 / −29 (32_23 + 29_19).
-- Pre-cut corner limit below 10 (`WMO_PRECUT_MAX_CORNERS`), another edge walk (`WMO_PRECUT_EDGE_ORDER`), receivers in
-  BSP order (`WMO_PRECUT_ORDER` 'mobr' / 'mobn'): all worse on the pre-cut edge score (767–1322 errors against 758);
-  fan triangles of the pre-cut polygons cut (`WMO_FAN_CUT_TRIS`) re-checked: 874.
-- Re-merge between cutters off (`WMO_REMERGE_EACH=False`, re-checked): 1035; only the pieces the cutter made
-  (`WMO_REMERGE_SCOPE='new'`): 1043. Cut-line extension mismatches split into near-collinear lines of two cutters (43
-  of 120) and cut-out outlines that differ at the corner
-  ([extensions](../Tools/PM4Research/wmo-floor-controls.md#december-13-pre-cut-edge-test-set-later--cut-line-extensions)).
-- Own cut along every cutter plane (`WMO_SUBTRACT_FACES=False`): 1030 / 1046; own cutters unmerged
-  (`WMO_OWN_CUTTER_TRIS`): 975; the model-space merges' `PLANE_TOL` 0.05 / 0.1 / 0.25 yd: 886 / 940 / 925 (1/6 yd
-  sharp); the own-cutter merge alone tighter (`WMO_CUTTER_PLANE_TOL` 0.1 / 0.05 / 0.02): 1040 / 1034 / 1019.
-- The cut stage-1 pieces passed whole (`WMO_OTHERS_CUT_POLYGONS='pieces'`, 29_18 2978 / 2990) or fanned from their own
-  vertex 0 (`True`, 2964); fan triangles split by every line of the pieces at once 2773.
-- T-junction vertices on the stage-2 merge input (`WMO_FINAL_TJUNCTIONS`): cut corners only 29_18 2929 / 2935,
-  every vertex 2760. WMO doodads as cutters: the file's floor continues under 151 of 188 barrels.
-- Small corner shifts, other mechanisms (2026-12-14, 32_23 / 29_19 against 1046 / 438): the cut corner snapped after
-  the cut to a floor vertex within 3 / 5 / 9 cm (`WMO_CUT_SNAP`) 1046 / 1046 / 1034, 438 / 440 / 433; straight corners
-  kept before the cut (`WMO_PRECUT_STRAIGHT='keep'`) 1040 / 437, in both stage-1 merges (`WMO_MODEL_STRAIGHT='keep'`)
-  the same, and with the collapse keeping the end vertex 1027 / 432; the stage-1 straight limit 3 / 1 mm 1024 / 1020,
-  416 / 416. The split snap onto any piece vertex (not only model floor vertices) 1023 / 430; as a fraction of the
-  edge (3 / 5 / 8%) 1035 / 1015 / 966; model vertices within 2 / 4 / 6 cm of the plane counted as on it (qbsp's
-  `ON_EPSILON`, `SPLIT_ON_EPS`) 1050 / 1048 / 1028, 440 / 438 / 400. Cut edges as the cutter's sides extruded along
-  its normal instead of vertically: fits 2 of 433 shifted edges on 46_52.
-- The object's other stage-1 corners inserted into each stage-1 polygon's edges (T-junctions) before the stage-2 fan
-  (`WMO_STAGE1_TJ`; witness 32_23 HumanTwoStory MSUR 1041 / 1048, whose diagonal ends at a neighbour polygon's corner
-  on the shared edge): all corners within 5 mm 32_23 973, 29_19 389 (1046 / 438); per group the same; only corners
-  the cut made 981 / 403; only collision vertices 1038 / 424, and exactly on the edge (0.1 or 1 mm) 1048 / 438 /
-  29_18 3027 / 60_1 1018 / 46_52 6806: net 0.
-- Own-cut pieces fanned from vertex 0 before each next cutter (`WMO_FAN_EACH`): 998 / 1037, 29_19 414 / 424. The
-  width rule on render faces too (`WMO_SOURCE_MIN_WIDTH_FACES='all'`): the Fortress keeps render faces down to 1.5 cm
-  (−2). Either source filter on the own cutters too (`WMO_CUTTER_SOURCE_FILTER`): no change.
-- Stage-2 cut by other objects (29_19 / 29_18, 2026-12-13): a removed part kept by the 0.1 yd test still splitting the
-  piece (`OTHERS_SPLIT_KEPT`) +1 / —; stage 2 not undoing the cut (`WMO_OTHERS_PROTECT` 'pieces' / 'source' / 'edges')
-  −13 / −7 / −6; neighbour cutters as triangles (`OTHERS_CUTTER_TRIS` 'refan' / 'stage1') −9 / −7; the neighbour's
-  stage-2 floors (`OTHERS_CUTTER_SOURCE='stage2'`, rerun) −3 / −3; neighbour cutters first cut under every other object
-  (`OTHERS_CUTTER_CASCADE`) −3 / +12 (+43 / −31, 97 more polygons).
-- Cutting the triangles instead of the merged polygons: 716 against 737.
-- Cutters from the kept triangles only: 692 against 716. Other objects' triangles as cutters in stage 1 (model
-  coordinates): no change (the other-object cut belongs to stage 2).
-- The stage-1 minimum cut at another value: none 876, 0.005 891, 0.015 894 but 46_52 6084 (6104), 0.02 891.
-- Own cutters only from the triangles rule 3 keeps (`WMO_CUTTERS_KEPT`): 873 (876 then). Only the own floors the file
-  keeps as cutters (an oracle through `WMO_OWN_CUTTER_FILTER`): 865, 29_19 331: dropped floors do cut.
-- Rule 3 left out (`WMO_RULES=('cut',)`): 877 / 326 / 1001 with 15 more polygons (876 / 326 / 1001 then); it decides
-  little once the cut runs, but the barracks battlements need it.
-- Small merged polygons out of the own cutters (`WMO_CUTTER_MIN_POLY` 0.3–2 yd²): 731–671 (737).
-- Walkable MOPY 0x40 faces out of the cutters (`WMO_CUTTER_SKIP_FLAGS`): footbridges +3 each but 46_52 −105; out of the
-  floors (`WMO_FLOOR_SKIP_FLAGS`): 736. A steeper slope for cutters (`WMO_CUTTER_MIN_NZ` 0.63–0.7): 743 but 46_52
-  5549–5416.
-- The own cutters by height (735; 29_18 −200), highest first (724), smallest first (722), reversed (720)
-  (`WMO_OWN_ORDER`): list order 737.
-- The fan pass before the cut (`WMO_FAN_REMERGE`: 850), in both places (820), two or three passes (821–814), on the cut
-  pieces before the last merge (852), on the cutters (`WMO_FAN_CUTTERS`: 845): after the last merge 860.
-- Fan triangle orders (`WMO_FAN_ORDER`): by first MOVI triangle 848, fans reversed 764, polygons reversed 710, all
-  reversed 687; lone triangles kept out (`WMO_FAN_SKIP_TRIANGLES`): 806.
-- NvTriStrip (Warcraft III `Stripifyae.exe`) rules: its seed choice as receiver order (`WMO_PRECUT_ORDER` 'nvseed',
-  'open_first', 'open_last': 931 / 816 / 851); stage-1 polygons as strips instead of fans (`WMO_TRIANGULATION`:
-  701 / 869); collision-only faces first ('coll_first', 'coll_cyclic': 931 / 913); its first-two-faces edge table and
-  duplicate filter change nothing here. Render and collision floors share exact edges under all 30 mixed misses of
-  32_23 (932 then).
-- Inward-bend limit of the stage-1 merges (`WMO_PRECUT_EPS`, `WMO_REMERGE_EPS`; 0.2 mm now): before the cut 0 / 0.01 /
-  0.05 / 0.1 / 0.14 mm give 32_23 923 / 928 / 929 / 932 / 926, 29_19 332 / 346 / 346 / 349 / 351 (29_18 2252 at
-  0); after the cut 0 / 0.1 / 0.5 / 1 mm: 911 (with 0 before), 932, 932 / 352
-  but 29_18 2429 / 2406. Refused one at a time on HumanTwoStory, the
-  gaining merges bend 0.002–0.136 mm and the losing ones 0.000–0.157 mm (a one-off scan).
-- Material rules in the WMO merges (`WMO_MAT_SPLIT`, `WMO_MAT_DONOR`): render and collision-only faces apart before the
-  cut 928 / 29_19 351, also after it 926 / 350, also in stage 2 893 / 324; per material 916 / 351; each 0xFF face alone
-  913 / 343; render-seeded polygons not absorbing 0xFF faces 911 / 346 (with 'coll_first' 931 / 340); the reverse is a
-  no-op (render faces always come first in MOVI).
-- The stage-1 straight test measured otherwise (`STRAIGHT_MODE` with `WMO_MODEL_STRAIGHT_TOL`, against 7 mm in xy: 971
-  then): 3D distance 5 / 7 mm 936 / 947; sine of the turn 0.005–0.06 942 / 963 / 939 / 897; distance over the span
-  0.002–0.015 966 / 942 / 882; the cross product 0.005–0.04 yd² 932–965. xy distances 3–20 mm: 942, 968, 969, 971,
-  969, 967, 967 (29_19 356–387). One tolerance for every merge (`STRAIGHT_TOL` 5–10 mm): M2 29_18 212–210.
-- Stage-2 input minimum area (`WMO_FAN_MIN_AREA`) 0.005 / 0.015 / 0.02: 977 / 980 / 976, 29_19 393 / 395 / 395 (0.01: 978
-  / 398). A merge mode keeping straight corners until the end and testing only the splice corners
-  (`WMO_PRECUT_STRAIGHT='keep'`, 0 / 0.01 / 0.2 mm): 919 / 924 / 928 (932 then); it reproduces the bench too.
-- Stage 1 in placed float32 coordinates for the bench: v369's bend becomes +0.45 mm on 1113033 and −0.04 mm on 1106934,
-  but the file treats both placements alike.
-- The stage-2 tests on the placed vertices before the float32 rounding (`WMO_FINAL_TEST_FRAME='raw'`) or no rounding
-  (`WMO_FINAL_SNAP32=False`): 967 / 397, 967 / 396 (978 then), though it fixes Westfall_Stable 1103922 polygons 874/875
-  (`camGoto 4614.5 -268.7 304 0 -60`), where rounding turns a 0.69 mm inward bend into 0.13 mm.
-- Stage-1 cut pieces under 0.01 yd² dropped before the re-merge (`WMO_PIECE_MIN_AREA`): no change; M2 cut pieces under
-  0.01 yd² dropped before the merge (`M2_PIECE_MIN_AREA`): M2 528 / 82 / 209. Plane tolerance 0.15 / 0.18 yd: 919 / 939.
-- Rechecked with the 7 mm rule (978 / 398 then): 'nvseed' 976 / 398, 'coll_first' 967 / 366, no re-merge per cutter
-  976 / 398, protect-cuts 954 / 383, vertex-0 anchoring and `MERGE_KEEP_V0` no change, strict cutters 976 / 396,
-  stage 2 across groups 977 / 391, `WMO_CUT_DZ` 0.06 976 / 398, `WMO_MIN_REMOVED` 0.015 977 / 404, edge collapse to
-  the end vertex 971 / 395, fan order by MOVI no change.
-- The removed-part width limit at other values (stage 1, 980 / 399 without it): 0.01 / 0.02 / 0.03 / 0.05 / 0.06 / 0.08 /
-  0.1 / 0.15 yd give 980 / 982 / 982 / 984 / 982 / 977 / 979 / 967, 29_19 399 / 401 / 407 / 407 / 407 / 408 / 408 / 404;
-  it does not replace the 0.01 yd² minimum (both needed: 0.05 alone 980). In the WMOs' stage-2 cut by other objects
-  (`OTHERS_MIN_REMOVED_WIDTH` 0.02 / 0.04): 980 / 984, 29_19 399 / 405.
-- Wider welds and plane snaps after the 7 mm rule: `WELD` 0.01 / 0.015 / 0.025 974 / 966 / 963; `CUT_EPS` 0.005 / 0.015
-  979 / 975 (29_19 393 / 399). The inward-bend limit of the WMO stage-2 merge (`WMO_FINAL_EPS`) 0.1 / 0.3 / 0.5 mm: 981 /
-  981 / 975, 29_19 399 / 400 / 396; of stage 1 again 0.3 / 0.5 / 1 mm: 980 / 982 / 974, 397 each (980 / 399 then).
-- The 0.6 client's WMOs as input (`PM4_WMO_ROOT`): 850 / 298 (see [Comparison sources](#comparison-sources-and-test-objects)).
-- Receiver orders for the stage-1 merge (`WMO_PRECUT_ORDER`): reverse 676, lowest corner first 811, mean height 740,
-  highest corner 760 (MOVI 922), although reverse and lowest first reproduce the HumanTwoStory bench polygons.
-- Cut pieces merging only with pieces of their own source (`WMO_PROTECT_CUTS`, the other agent's "protect-cuts"): 899,
-  29_19 335, 46_52 6255 (no change).
-- The stage-1 lower bound at another value (`WMO_CUT_DZ`, with the cutter-plane bound): 0 (each floor cuts itself) 494,
-  0.01 799 / 46_52 6126, 0.06 928 / 6470, 0.1 922 / 6420 (0.03: 930 / 6497). Cutters at their Newell plane through
-  vertex 0 (`WMO_CUT_PLANE='newell0'`): 920, with the 0.03 bound 853. Vertex-0 anchoring of merged pieces
-  (`WMO_ANCHOR_V0`): no change.
-- WMO faces as n-gons, fan triangles cut then merged once (`WMO_FAN_CUT_TRIS`): 836 (802 with the fan after); the merge
-  never dropping vertex 0 (`MERGE_KEEP_V0`): 847; stage 2 across groups (`WMO_FINAL_GROUPS=False`): 856; the own cutters
-  with the strict merge (`WMO_CUTTER_STRAIGHT`): 874 (876).
-- Near-miss tests (2026-12-07, 984 / 407 then): the stage-1 clearance (`WMO_CLEARANCE`) 1.98 / 2.02 / 2.04 / 2.06 / 2.1:
-  975 / 977 / 979 / 979 / 957, 29_19 392 / 388 / 389 / 389 / 385. Split-off parts thinner than 0.01–0.1 dropped with
-  the removed part (`WMO_MIN_REST_WIDTH`): 984–981, 29_19 407. The 2 yd plane as a test only, never a split
-  (`WMO_SPLIT_CLEARANCE=False`): 968 / 391 (+6, −22). Refusing a WMO merge whose dropped straight corner is folded in
-  height (`FOLD_TOL` 1 / 3 / 6 / 10 / 20 mm): 901 / 921 / 930 / 928 / 942, 29_19 344–389 (folds merge across almost
-  everywhere). The thin-strip rule (`WMO_CLEARANCE_STRIP` 0.1): 46_52 6602, also for any cut (`STRIP_ANY`) 6603; with
-  the smallest width (`STRIP_WIDTH='calipers'`) 0.07 / 0.075: 32_23 984 / 990, 46_52 6610 / 6599; on the cutter's own
-  plane too (`STRIP_PLANES='heights'`) no change, on its edges ('all') 962 / 390; in the stage-2 cut by other objects
-  (`OTHERS_CLEARANCE_STRIP`) no change; only where the strip is at most 0.25 / 0.5 × the removed part's area
-  (`STRIP_MAX_RATIO`): 46_52 6610 (`STRIP_MIN_R` 0.3: 6611). Headroom under the first face above (32_23 walkable WMO floor sampled):
-  kept 17–90% in each 0.1 yd band from 0 to 2 yd under downward faces, so no headroom limit separates kept from
-  removed floor.
-
-- Stage-2 and order tests (2026-12-08, 990 / 409 / 2667 / 6611 then): the stage-2 merge refusing a join that makes a
-  corner straight in xy (`WMO_FINAL_REFUSE_STRAIGHT` 0.1 / 0.3 / 1 / 3 / 7.1 mm): 989 / 989 / 985 / 980 / 980, 29_19
-  380–367 (tile-border corners exempt: 399–395), although such joins are 16% of the wrong joins against 2% of the
-  right ones. The stage-2 plane tolerance (`WMO_FINAL_PLANE_TOL`) 0.05 / 0.1 / 0.13 / 0.2 / 0.25 yd: 808 / 883 / 931 /
-  949 / 889, 29_19 367–402. Stage 2 taking the fans of cut stage-1 polygons first (`WMO_FAN_CUT_FIRST`): 1000 / 402;
-  last: 965 / 409. The cut pieces of the stage-1 re-merge (`WMO_CUT_PIECES_FIRST`) last: 961 / 409; first in cut
-  order (True) 1000 / 410 / 2712 / 6668 / 1008; reversed 'rev' 1017 / 398; sources reversed 'revsrc' 1018 / 399;
-  pieces reversed within a source 'srcrev' 999 / 409; by the last cutter 'wasc' 1006 / 410 / 2712 / 6674 / 1009,
-  'wdesc' 1005 / 409; by the first cutter descending 'w1desc' 999 / 396; all pieces by area ascending / descending
-  850 / 965, by corner count 979. M2 cut pieces (`M2_CUT_PIECES_FIRST`) first: M2 530 / 82 / 211; last 530 / 82 / 216
-  (a +2 lead on 29_18, opposite to the WMO rule, not adopted); first reversed 525 / 213; last reversed 525 / 82 / 218.
-- After the cut-first rule (1008 / 410 / 2712): the stage-2 merge refusing a join that drops a straight corner another
-  polygon still uses (`WMO_FINAL_REFUSE_TJ`): 1003 / 404; stage 2 taking the pieces cut by other objects first
-  (`WMO_FINAL_CUT_FIRST`): 1008 / 407, 29_18 2705. Rechecked, no change or worse: no re-merge per cutter 1006 / 410,
-  protect-cuts 966 / 395, 'nvseed' 1006 / 410, `WMO_REMERGE_EPS` 0.1 mm and `WMO_ANCHOR_V0` no change. The last FarmB
-  miss (1113038 polygon 1858, fan triangle 0 alone) is a join that drops an exactly straight corner at local
-  (5.798, 2.183), which the file refuses, while it accepts other such joins.
-- Refusing only flat near-straight joins in stage 2 (`WMO_FINAL_REFUSE_STRAIGHT` 0.2–0.9 mm with `REFUSE_STRAIGHT_DZ`
-  0.3–1 mm, `REFUSE_STRAIGHT_MIN` 0.005–0.02 mm): 32_23 1006–1010, 29_19 397–404. On 32_23 the joins the file refuses
-  drop a corner flat in height (dz under 1 mm) and 0.03–1.1 mm from straight, while most it accepts are folded
-  (dz 3–142 mm) or bent more; the rule makes Westfall_Stable 1103922 polygons 874/875 and FarmB 1774/1775/1857, but
-  loses the FarmB lone triangle 1862, two HumanTwoStory ones and five 29_19 FARM polygons. The bake-time test is
-  something else; the stage-2 joins can be listed through the debug hooks `pm4gen._STAGE2_LOG` and `_JOIN_LOG`.
-  The stage-2 test frame rechecked after cut-first: 'raw' 991 / 409, no float32 snap 991 / 408.
+**Inputs**
+- The 0.6 client's WMOs (`PM4_WMO_ROOT`): 850 / 298, worse on every changed building: the bake used 3.3.5-era models.
 
 **MSUR order** — "cut by another object" as the 29_18 WMO head rule: 213 body polygons are cut too (`cut2`).
 
