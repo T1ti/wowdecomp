@@ -323,40 +323,20 @@ The recipe as far as the files pin it down; the subsections give the evidence.
    the stage-1 cut a part goes when its centroid lies more than 0.03 yd under the cutter, and the pieces of a polygon
    merge again after each cutter that changes them.
 
-   A stage-1 receiver can use the trimmed outlines of cutters covered by earlier floors in their own group. The
-   generator takes that partition when the cutter sides, the short diagonal of a trimmed quad and an earlier
-   clearance plane define one supported convex floor cell. The cell edges survive both merges. See
-   [the 4827 and 3855 trace](../Tools/PM4Research/wmo-floor-controls.md#fortress-4827-and-forge-3855).
-
-   For an ordinary cut between floors in the same group, the generator also tests the cutter outlines after
-   coverage by that group's floors. It keeps the proposed receiver only when final corner cleanup would erase
-   a bend with projected area above the weld distance times the perimeter, and the repaired corner survives
-   the remaining own cuts. Ordinary joins and the fallback for cleanup with fewer than three corners still apply.
-   See [the 5335 partition](../Tools/PM4Research/wmo-floor-controls.md#isolating-the-5335-partition).
-
-   For receivers still using the ordinary partition, the own cut also tests whether its first same-group
-   removal only grazes a corner of the receiver. The removal must remain exposed, run along the receiver
-   edge farther than it extends inward, and leave the original receiver vertices outside the strict
-   clearance band. Replaying the remaining cuts can split a longer supported side before a short one.
-   See [the exposed-cut trace](../Tools/PM4Research/wmo-floor-controls.md#exposed-cuts-on-hut03-2853-and-fortress-6510).
-
-   Later same-group cutters can also graze a corner. Every removal by that cutter must remain
-   exposed and pass the graze test on both the original receiver and the fragment being cut.
-   The replay preserves earlier bend and first-graze partitions. Separately, a pair of downward
-   collision triangles can join overlapping floor edges in the same group. Spare the overlap
-   when this strip covers it within the weld allowance and the entire gap is below 0.1 yd.
-   See [the Hut03 controls](../Tools/PM4Research/wmo-floor-controls.md#combined-hut03-rules).
-
-   The own cut also keeps cells traced from its cut history (`WMO_PARTITION_CELLS`). Across groups, a side that two
-   surviving remnants of an earlier cutter share is followed into the lower receiver and closed by the clearance
-   lines of adjacent cutters that meet on both removals; where two adjacent roof faces meet the receiver's rim at
-   the clearance line, the rim strip is split at their shared cap point. A cell set is taken only when it is the
-   unique choice and the surviving floor covers each cell within the weld distance times its perimeter; its edges
-   survive both merges. Within a group, a cut that leaves a sliver under 0.01 yd² on one fragment continues across
-   the old split when the neighbouring fragment's removal shares a side with it. A WMO whose floors change this way
-   still cuts other objects with its ordinary partition (reusing the new one loses 29_18 1114/1115). 29_18 gains 65
-   (33 FARM placements), 29_19 nine, 46_52 four, no losses. See
-   [the subdivision trace](../Tools/PM4Research/wmo-floor-controls.md#december-12--retaining-intermediate-collision-subdivisions).
+   Special cases of the own cut, each from a traced witness and zero-loss on the five tiles:
+   - a receiver takes the trimmed outlines of cutters covered by earlier floors of its group when the cutter sides,
+     a trimmed quad's short diagonal and an earlier clearance plane define one convex cell ([4827 / 3855](../Tools/PM4Research/wmo-floor-controls.md#fortress-4827-and-forge-3855));
+   - a same-group partition is kept when cleanup would erase a bend larger than weld × perimeter and the repaired
+     corner survives the remaining cuts ([5335](../Tools/PM4Research/wmo-floor-controls.md#isolating-the-5335-partition));
+   - a removal that only grazes a receiver corner (exposed, longer along the edge than inward, original vertices
+     outside the clearance band) is spared, also for later cutters; an overlap joined by two downward collision
+     triangles under 0.1 yd is spared ([exposed cuts](../Tools/PM4Research/wmo-floor-controls.md#exposed-cuts-on-hut03-2853-and-fortress-6510),
+     [Hut03](../Tools/PM4Research/wmo-floor-controls.md#combined-hut03-rules));
+   - cells traced from the cut history (`WMO_PARTITION_CELLS`: cross-group seams shared by two remnants, rim strips
+     split at a shared cap point, a sliver cut continued across an old split) are kept when unique and covered;
+     the WMO still cuts others with its ordinary partition ([subdivision](../Tools/PM4Research/wmo-floor-controls.md#december-12--retaining-intermediate-collision-subdivisions));
+   - a crossing point within 5 cm of a kept floor vertex at the edge's end is moved onto it (`SPLIT_SNAP`; off in
+     files with MOHD flag 0x2, where it loses 71 on 46_52).
 
    Placement: `world = Rz(rot[1] + 180°) · local + position`. The WMO's own doodads (MODD) are not used, in any doodad
    set.
@@ -440,13 +420,10 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and removed parts thinner than 4 cm stay in the cut by others | 1046 | 3031 | 438 | 6811 | 1019 |
 | and the own cut's crossing points within 5 cm of a floor vertex moved onto it (vanilla-era files) | **1054** | **3029** | **441** | **6811** | **1019** |
 
-The last row is the generator now (`pm4gen.OTHERS_MIN_REMOVED_WIDTH`, `WMO_OTHERS_ORDER`, `WMO_OTHERS_CUT_POLYGONS`, `WMO_CUTTER_MIN_WIDTH`, `WMO_OTHERS_CUT_DZ`, `WMO_SOURCE_MIN_AREA`, `WMO_SOURCE_MIN_WIDTH`, `WMO_FLOOR_SKIP_RENDER40`, `WMO_CUTTER_SKIP_RENDER40`, `WMO_CUTTER_STRAIGHT`, `WMO_CUTTER_STRAIGHT_TOL`, `WMO_PARTITION_CELLS`, `OTHERS_CUTTER_SOURCE`, `FANNED_GROUPS`, `WMO_CUT_PIECES_FIRST`, `WMO_CLEARANCE_STRIP`, `STRIP_MIN_R`, `WMO_MIN_REMOVED_WIDTH`, `WELD`, `WMO_MODEL_STRAIGHT_TOL`, `WMO_FINAL_STRAIGHT_TOL`, `WMO_FAN_MIN_AREA`, `WMO_CLIP_FIRST`, `WMO_FINAL_SNAP32`, `WMO_FINAL_STRAIGHT`,
-`WMO_MODEL_STRAIGHT`, `WMO_OTHERS_CUT`, `WMO_MIN_REMOVED`, `MIN_EDGE`, `WMO_SUBTRACT_FACES`,
-`WMO_OTHERS_SUBTRACT_FACES`, `WMO_OWN_PLANE0`, `M2_OWN_PLANE0`, `WMO_CUT_DZ`, `WMO_REMERGE_EACH`; all but the first
-few found by the other agent. The cutter-plane bound alone takes 46_52 from 6270 to 6497: the tower's roofs cross
-the roofs over them, and the removed part's centroid then lay above the cutter, so the whole cut was skipped). The minimum: 0.005 gives 891 / 2211 / 330 / 6086 / 1002,
-0.015 894 / 2291 / 336 / 6084 / 1002, 0.02 891 / 2291 / 336 / 6075 / 1002; no 32_23 building loses with it. The other-object cut shows where FARM and HumanTwoStory placements stand close
-together (29_18: 36 of 42 placements gain).
+The last row is the generator now; each row's rule is a `pm4gen` flag whose default turns it on
+(`pm4gen.changed_flags()` lists flags set away from their defaults, `pm4gen.reset_flags()` restores them). Of note: the cutter-plane bound alone takes 46_52 from 6270 to 6497 (the tower's roofs cross the roofs
+over them); the 0.01 yd² stage-1 minimum is the PM4 polygon floor (0.005–0.02 all lose); the other-object cut gains
+where FARM and HumanTwoStory placements stand close together (29_18: 36 of 42 placements).
 
 **Stage 1 is per model, kept in memory (working, 2026-12-14).** Stage 1 runs once per WMO model, in model space: its
 rings recur at the same model-space place on most placements whatever the neighbours and the tile. Stage 2 takes the
@@ -881,42 +858,11 @@ corners, 26–30% are a vertex of another generated ring.
 | generated, no file floor at its centre | 75 (115 yd²) | 53 (25 yd²) | removal (small) |
 
 The generator has floor under almost every missed file polygon: what is wrong is the shapes, not which floor exists.
-The December 10 [floor partition and cut traces](../Tools/PM4Research/wmo-floor-controls.md#2026-12-10-floor-partition-and-cut-traces)
-locate recurring errors before the other-object cut. Two placements of HUMANTWOSTORY lose the same collision
-corners in the first merge. Two FARM placements lose the same wedge during their own roof cut. On 46_52, the
-Fortress preserves floor at the interpolated receiver height under an authentic cutter and clears floor under
-another cutter on the same source. The raw collision gap and the receiver's distance from its raw triangles each
-fail to distinguish the cuts across placements. The replays leave the choice of receiver partition and the
-conditions for subtracting a covered piece open.
-
-The [Fortress receiver 3712 replay](../Tools/PM4Research/wmo-floor-controls.md#fortress-receiver-3712-before-cutter-3800)
-traces four cuts on the branch that reaches cutter 3800. Trimming cross-group cutters under earlier floors almost
-fully preserves both disputed floor footprints and retains the 4254 cut. Carrying a collision-derived seam through
-both merges recovered MSUR 4769 in that replay. MSUR 4827 still missed, and the replay lost Forge MSUR 3855.
-
-The [4827 and 3855 follow-up](../Tools/PM4Research/wmo-floor-controls.md#fortress-4827-and-forge-3855) finds the
-short diagonal of the trimmed cutter 3799 at the 4827 edge. The generator now closes that cell with the earlier
-clearance and cutter sides and uses the original cuts where no unique cell is present. The Forge retains 3855 and
-the 4254 removal keeps the same projected footprint.
-
-The [5335 partition](../Tools/PM4Research/wmo-floor-controls.md#isolating-the-5335-partition) keeps a
-same-group replay when a bend lost during valid cleanup can survive the remaining own cuts. Integration
-gains Fortress 5335, keeps Hut01 1470 and reproduces the four control tiles.
-
-The [exposed-cut rule](../Tools/PM4Research/wmo-floor-controls.md#exposed-cuts-on-hut03-2853-and-fortress-6510)
-recovers Hut03 2853 and Fortress 6510/7800 by preserving shallow corner overlaps on the receiver boundary.
-The integrated replay keeps 5335 and 1470 and loses zero exact IDs on the five tiles.
-
-The 2026-12-08 breakdown of never-made cut corners (`--corners`): on 32_23 165, of which 83 on an own cutter's edge, 40 on an extended edge, 31
-made in xy at another height, 4 on a 2 yd line, 6 unexplained, 1 by another object; on 29_19 (houses that stand
-together) 247, of which 70 unexplained and 27 on another object's face or cutter. The edges on no mesh edge of the
-uncut misses (32_23 before the 7 mm rule: 85) are mostly fan diagonals of the generator's own stage-1 polygons from
-their vertex 0 (43), so the stage-2 merge decides those; 18 are diagonals from another corner (another vertex 0) and
-22 have one end off the generator's polygon. Whether the bake fanned the merged
-polygons, or the baked WMOs had those quads split the other way, is **not settled**: the two-stage design gives the fan
-a reason (stage 2 takes triangles) and it reproduces most such quads from the 3.3.5 files, but 64 uncut misses still have
-an edge on no mesh edge (45 now). The 0.6 models (2004) score worse on every changed building, and 1.12 is identical to 3.3.5, so
-the baked models were the 3.3.5 ones: work on the algorithm, not on guessing other model data.
+Single-case replays of the own cut (the Fortress receiver 3712, Forge 3855, Fortress 5335, Hut03 2853) gave the
+partition-cell, bend and graze rules of the recipe; their traces are in the controls
+([floor partition](../Tools/PM4Research/wmo-floor-controls.md#2026-12-10-floor-partition-and-cut-traces)). Uncut misses with an edge on no mesh edge are
+mostly fan diagonals from vertex 0 of our stage-1 polygons; the 0.6 models score worse and 1.12 equals 3.3.5, so the
+baked models were the 3.3.5 ones: work on the algorithm, not on guessing other model data.
 
 **The cut by other objects (29_18 / 29_19).** On FARM and HumanTwoStory, rings that recur at the same model-space
 place on most placements match 69% / 80%, placement-specific rings (shaped by a neighbour) 13% / 17%
@@ -968,8 +914,8 @@ This is the several-cutter loss in the table above, and with the near misses mos
 5. MSCN: the 4+ corner polygons 0.01–0.02 yd off; their z; the 10–28 yd outliers.
 6. Object cover on 46_52's big WMOs (IoU 0.80).
 7. The swim depth for 0x09 and the exact 1.45–1.61 yd limit for bit 0x04 floors.
-8. WMO floors: the pre-cut polygons the file cut (the trims along walls are the cut; the bench's t452 refusal); the
-   footbridge panel; MOPY 0x40 and narrow-piece exceptions to the removal rules; the other-diagonal quads.
+8. WMO floors: the near-miss corner shifts; which line runs past a corner when several own cutters cover a polygon;
+   stage-2 joins across stage-1 polygons; the bench's t452 refusal; the footbridge panel; the other-diagonal quads.
 9. M2 floors: the order of other objects' cutters (WestfallShed 1113214), the 29_18 plank and boardwalks, the float32
    crossings (M2s have no stage 1: no per-model file, [How the generator was built](#how-the-generator-was-built)).
 10. MSUR order: the prefix rule and order, and the WMO head on 29_18/29_19.
@@ -980,7 +926,7 @@ This is the several-cutter loss in the table above, and with the near misses mos
 
 Each line was measured and lost against the rule now in place. Scores are matched polygons (32_23 unless noted; M2
 scores 32_23 / 29_18 / 29_19). Where a flag is named, it is a `pm4gen` flag left at its default so the test can be
-rerun; restore every flag to its default before the next run. A result measured on an older pipeline can flip after a
+rerun; `pm4gen.reset_flags()` restores the defaults before the next run. A result measured on an older pipeline can flip after a
 big change (the WMO minimum cut lost at 712 / 716 before the two stages and now gains 16): after such a change, rerun
 the cheap lines that touch it.
 
@@ -1084,8 +1030,8 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 - Splits: along every cutter plane (`WMO_SUBTRACT_FACES=False` 1030; on M2 cuts `SUBTRACT_FACES` 528), splitting then undoing, T-junction vertices before
   the merge (`TJUNCTIONS`) or before the stage-2 fan (`WMO_STAGE1_TJ` net 0), snap distances (`CUT_EPS`,
   `SPLIT_ON_EPS`, snap to any vertex or by edge fraction), welds 7–25 mm (`WELD`), float32 crossings (1–2 of 26 bit
-  exact), qbsp's ClipWindingEpsilon / `ON_EPSILON` / SubtractBrush fragments (≤ 1045); the crossing snapped to a
-  floor vertex within 9 cm (`WMO_CUT_SNAP`, 5 cm is the rule); inside tests on cut pieces (parity, eight rays).
+  exact), qbsp's ClipWindingEpsilon / `ON_EPSILON` / SubtractBrush fragments (≤ 1045); corners snapped to a floor
+  vertex after the cut (`WMO_CUT_SNAP` 3–9 cm; the rule snaps in the split, `SPLIT_SNAP`); inside tests on cut pieces (parity, eight rays).
 - Cut order: own cutters by height (29_18 −200), highest, smallest first, reversed (`WMO_OWN_ORDER`); planes in the
   removed part's boundary order (46_52 +73/−309); re-merge between cutters off (`WMO_REMERGE_EACH=False` −13) or only
   the cutter's own pieces (`WMO_REMERGE_SCOPE='new'` −4); pieces of one source only (`WMO_PROTECT_CUTS`).

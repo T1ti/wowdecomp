@@ -21,6 +21,9 @@ stage at a time):
                    tile clip, directed merge with a 0.2 mm convexity limit)
   link_candidates() MSLK adjacency candidates and their flags
 Not written yet: the layout writer (MSVT/MSVI/MSUR order) and the portal quads.
+
+Experiment flags are the upper-case module globals (most under "floors"); every one defaults to the current rule.
+changed_flags() lists those that differ from their defaults, reset_flags() restores them all.
 """
 import os
 import sys
@@ -3847,3 +3850,24 @@ def link_candidates(polys, max_offset=1.5, max_step=1.95, min_overlap=0.01):
                 fl = 1 if exact else (2 if off <= 0.1 else 4) | (8 if dz > 0.5 else 0)
                 out.append((A, e, int(B), fl, off, ov, dz, s0, s1))
     return out
+
+# ---------------------------------------------------------------- experiment flags
+
+def _flag_names():
+    g = globals()
+    return [k for k in g if k.isupper() and not k.startswith('_') and not callable(g[k])
+            and isinstance(g[k], (bool, int, float, str, tuple, type(None)))]
+
+
+_FLAG_DEFAULTS = {k: globals()[k] for k in _flag_names()}
+
+
+def changed_flags():
+    """{name: (default, now)} for every module-level flag that differs from its value at import."""
+    g = globals()
+    return {k: (v, g[k]) for k, v in _FLAG_DEFAULTS.items() if g[k] != v}
+
+
+def reset_flags():
+    """Restore every module-level flag to its value at import (run between experiments)."""
+    globals().update(_FLAG_DEFAULTS)
