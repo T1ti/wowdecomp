@@ -970,6 +970,10 @@ def _defer_covered(P, R, planes, others, cutters, pl, dzm, clr):
     return [p for p, f in zip(planes, flags) if not f] + [p for p, f in zip(planes, flags) if f]
 
 
+OTHERS_CUT_PLANE = 'fit'  # experiment: the plane of each other object's cutter in the WMOs' stage-2 cut ('tri0': through its
+# vertices 0, 1, 2; 'newell0')
+OTHERS_CLEAR_REF = None  # experiment: CLEAR_REF in the WMOs' stage-2 cut by other objects only (the height bounds from the receiver polygon's plane)
+OTHERS_CLEAR_REF_PART = 'both'
 OTHERS_EDGE_ORDER = None  # experiment: CUTTER_EDGE_ORDER in the WMOs' stage-2 cut by other objects only
 CUTTER_EDGE_ORDER = None  # experiment: order of a cutter's side planes in subtract_cut ('reverse', 'rot1'-'rot3', 'longest', 'shortest')
 
@@ -1117,6 +1121,18 @@ def _newell0_plane(P):
     """A cutter's plane as (unit normal n, d) with n.q = d: its Newell normal through vertex 0 (WMO_CUT_PLANE='newell0')."""
     n = newell(P)
     n = n / np.linalg.norm(n)
+    return n, float(n @ P[0])
+
+
+def _tri0_plane(P):
+    """A cutter's plane as (unit normal n, d), n up: through its vertices 0, 1, 2 (its first fan triangle;
+    OTHERS_CUT_PLANE='tri0'); the fit plane where those are collinear."""
+    P = np.asarray(P, np.float64)
+    n = np.cross(P[1] - P[0], P[2] - P[0])
+    ln = np.linalg.norm(n)
+    if ln < 1e-9 or abs(n[2]) < 1e-9 * ln:
+        return fit_plane(P)
+    n = n / ln * (1 if n[2] > 0 else -1)
     return n, float(n @ P[0])
 
 
@@ -1407,7 +1423,7 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
     m = len(cutters)
     clr = np.broadcast_to(np.asarray(clearance, np.float64), (m,))
     dzm = np.broadcast_to(np.asarray(dz_min, np.float64), (m,))
-    pl = ([fit_plane(P) if plane == 'fit' else _newell0_plane(P) for P in cutters]
+    pl = ([fit_plane(P) if plane == 'fit' else _tri0_plane(P) if plane == 'tri0' else _newell0_plane(P) for P in cutters]
           if cutter_planes is None else cutter_planes)
     clo = np.array([P.min(0) for P in cutters])
     chi = np.array([P.max(0) for P in cutters])
@@ -3545,6 +3561,10 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 # the fan triangles cut by the other objects' merged floors, lowest first, as M2 floors are
                 Tf = np.array(fanw)
                 Co = _other_cutters(o, cut_by, Tf, WMO_OTHERS_ORDER)
+                global CLEAR_REF, CLEAR_REF_PART
+                _cr_saved = (CLEAR_REF, CLEAR_REF_PART)
+                if OTHERS_CLEAR_REF:
+                    CLEAR_REF, CLEAR_REF_PART = OTHERS_CLEAR_REF, OTHERS_CLEAR_REF_PART
                 if Co and WMO_OTHERS_CUT_POLYGONS and WMO_FAN_AFTER and WMO_FAN_AFTER != 'pieces':
                     # cut the stage-1 polygons themselves, then fan the changed pieces
                     rids = sorted(set(fring))
@@ -3556,7 +3576,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                                        np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ),
                                        np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
                                        faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, min_removed=OTHERS_MIN_REMOVED, keep_overlap=_ruled_out('_final_keep')(Co) if OTHERS_CASCADE_FINAL == 'decide' else None,
-                                       strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT, edge_order=OTHERS_EDGE_ORDER)
+                                       strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT, edge_order=OTHERS_EDGE_ORDER, plane=OTHERS_CUT_PLANE)
                     cnt_j = collections.Counter(j for j, _ in pcs)
                     nloops, nlg, nfr, nmk, nfan, ncut = [], [], [], [], [], []
                     intact, fan_done = set(), set()
@@ -3613,7 +3633,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                     pcs = subtract_cut(fanw, np.arange(len(fanw)), Co, np.full(len(Co), M2_CLEARANCE),
                                        np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ), np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
                                        faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, min_removed=OTHERS_MIN_REMOVED, keep_overlap=_ruled_out('_final_keep')(Co) if OTHERS_CASCADE_FINAL == 'decide' else None,
-                                       strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT, edge_order=OTHERS_EDGE_ORDER)
+                                       strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT, edge_order=OTHERS_EDGE_ORDER, plane=OTHERS_CUT_PLANE)
                     cnt_j = collections.Counter(j for j, _ in pcs)
                     cut2 = [cnt_j[j] > 1 or not np.array_equal(P, fanw[j]) for j, P in pcs]
                     # A fully removed fan triangle has no entry in pcs. Its original ring is partial too.
@@ -3635,6 +3655,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                                 if _distance_to_edges(mid[None], T0, np.roll(T0, -1, 0) - T0).min() > WELD:
                                     other_seams.append((np.asarray(a_, float), np.asarray(b_, float)))
                     fanw = [np.asarray(P) for _, P in pcs]
+                CLEAR_REF, CLEAR_REF_PART = _cr_saved
             c2 = []
             for lp, gg, fr, Fw, cc, mm in zip(loops, lg, fring, fanw, cut2, mk):
                 Sx = tile_clip_ordered(to_stored(Fw), x, y)

@@ -929,6 +929,19 @@ order; this agrees with the stage-2 order oracle (+4 on 32_23, +17 on 46_52).
   corner 5 cm inside the border (msur 232: (10133.387, 15665.268) where our clip has two border points 0.10 yd apart).
 - Tile-border rings (a corner on the border), matched / recorded: 29_18 67 / 138, 29_19 68 / 143, 46_52 187 / 251,
   60_1 52 / 61 (other rings 2975 / 5596, 373 / 623, 6642 / 8938, 967 / 987).
+- **29_18, the neighbour cut on placements off the tile border** (scratch `s2clean.py`, `ptagree.py`): stage-1
+  polygons whose file rings all match on every placement where nothing cuts them ("verified"), on the placements
+  where a neighbour cuts them: 207 of 725 file rings matched (uncut on other placements 1145 / 1145). With the file's
+  neighbour floors as cutters 228 / 758; those only for objects earlier in placement order / later / by uid either
+  way 222 / 206 / 217 / 211. Cutters reaching below the receiver ("crossing") hold 608 of the 725 (163 matched).
+- The region is right; the lines are not. Sample points under a neighbour cutter (29_18 inner placements, 11884):
+  file and ours disagree on 438 (file keeps, we remove 371); with the file's neighbour floors as cutters 492;
+  file floors only for earlier objects 398, later 534. Where the kept region agrees (to 0.5% of the polygon), our
+  ring holds several file rings 117 times, a file ring holds several of ours 8, and the two cross 56; most are
+  corners off by 1 to 5 cm on the 2 yd and crossing lines.
+- Lines of missed file rings inside verified polygons: collinear with our cutters' sides (and the neighbour's file
+  ring and triangle) 711, only a neighbour's file ring edge 188, nothing 337. A file corner off a line of ours
+  (6 mm to 10 cm) lies on a cutter side 57+, at 2 yd 12+, on nothing found 217 of 528.
 
 **WMO floor misses, by kind** (`python -I floor_misses.py 32_23`, 2026-12-13):
 
@@ -1230,6 +1243,14 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 
 - The cutter side order in the stage-2 cut only (`OTHERS_EDGE_ORDER` reverse / rot1 / rot2 / longest / shortest):
   29_19 420 / 429 / 424 / 431 / 426.
+- The clearance from the receiver polygon's plane in the stage-2 cut only (`OTHERS_CLEAR_REF` newell0 / lsq / orig):
+  29_18 3044 (+9 / −7) / 3040 / 3042, 29_19 441 all.
+- The other objects' cutter plane (`OTHERS_CUT_PLANE`) through vertices 0, 1, 2 ('tri0') / Newell through vertex 0:
+  29_18 3032 (+12 / −22) / 3038 (+14 / −18), 29_19 441 / 443, 32_23 and 60_1 no change. (One 29_18 corner pair fits
+  'tri0' to 1 mm with the file's floor as cutter; with file cutters and 'tri0' the verified polygons above keep 218.)
+- Points of the file's corners off our lines, against every cutter plane (fit, Newell through vertex 0, vertices
+  0-1-2, 0-last, the fan surface) over every receiver plane (fit, Newell, fan triangle) at 0 and 2 yd within 2 mm:
+  no choice separates (each 42–81 of 1050; none 796).
 
 **M2 floors**
 - Yaw-only rotation and the other rotation orders (6–129 of 310 corners on the faces, against 249).
