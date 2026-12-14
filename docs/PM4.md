@@ -422,7 +422,8 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and removed parts thinner than 4 cm stay in the cut by others | 1046 | 3031 | 438 | 6811 | 1019 |
 | and the own cut's crossing points within 5 cm of a floor vertex moved onto it (older tiles) | 1054 | 3029 | 441 | 6811 | 1019 |
 | and parts split off thinner than 4 cm go with the removed part | 1060 | 3029 | 441 | 6812 | 1019 |
-| and the own cut skips a removed part by its width alone: under 5 cm, no area minimum | **1062** | **3042** | **441** | **6829** | **1019** |
+| and the own cut skips a removed part by its width alone: under 5 cm, no area minimum | 1062 | 3042 | 441 | 6829 | 1019 |
+| and the own cut's corners within 2.5 cm of a height plane on it, split along the removed part's edges | **1067** | **3096** | **449** | **6838** | **1019** |
 
 The last row is the generator now; each row's rule is a `pm4gen` flag whose default turns it on
 (`pm4gen.changed_flags()` lists flags set away from their defaults, `pm4gen.reset_flags()` restores them). Of note: the cutter-plane bound alone takes 46_52 from 6270 to 6497 (the tower's roofs cross the roofs
@@ -654,6 +655,17 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
   and 0.05 score the same; 0.03 / 0.06 / 0.1 give 32_23 1050 / 1054 / 1029, 29_19 437 / 432 / 419. 32_23 +9 / −1,
   29_19 +4 / −1, 29_18 +11 / −13, fewer polygons on all three (29_18 5914 → 5835). It loses on newer tiles
   (46_52 −71, every model), so it is off there (`SPLIT_SNAP_ERA='tile'`, below).
+- **A corner within 2.5 cm of a height plane is on it (working, 2026-12-15; `SPLIT_ON_HEIGHT`, `SPLIT_R_EDGES`).**
+  In the own (stage-1) cut, a piece corner within 2.5 cm (vertical) of the cutter's plane or of its 2 yd clearance
+  counts as on that plane, and the piece is split along the removed part's own edges (vertical planes, in the order
+  of the cutter planes they lie on), not along the cutter planes. Witness: FARM roof under the dormer (29_18, 27
+  placements, rings #10 and its mirror #52): the dormer vertex (2.598, -5.715, 12.665) is 2.006 yd over the roof; the
+  file's cut corner is right under it (2.598, -5.715, 10.659), where our cut put the 2 yd crossing 2.3 cm away on
+  the dormer edge's line (2.590, -5.694). The tolerance alone changes nothing: the supported-face filter then drops the
+  dormer side that touches the removed part only at that corner, and the 2 yd plane crosses the piece 2 cm off
+  again; the edges alone change nothing either. Both: 32_23 1067 (+5 / -0), 29_18 3096 (+55 / -1), 29_19 449
+  (+8 / -0), 46_52 6838 (+19 / -10), 60_1 1019 (same). 0.5 / 1.5 / 3.5 / 5 cm: 32_23 1065 / 1067 / 1067 / 1068 (+9 / -3),
+  29_19 446 / 449 / 449 / 449.
 
 <a id="generator-versions-by-tile"></a>**Generator versions by tile (2026-12-14).** The snap is a property of the
 tile, not of the model. Scored on and off on 13 more tiles with Cataclysm `_obj0` placements (`runw.py` scratch, WMO
@@ -848,7 +860,7 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1062 / 1349 (1389 generated) | 29_18 3042 / 5734, 29_19 441 / 766, 46_52 6829 / 9189, 60_1 1019 / 1048 |
+| WMO floors | 1067 / 1349 (1385 generated) | 29_18 3096 / 5734, 29_19 449 / 766, 46_52 6838 / 9189, 60_1 1019 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -857,7 +869,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1062 / 1349 (79%), 29_18 3042 / 5734, 29_19 441 / 766, 46_52 6829 / 9189,
+Scores now (exact rings): WMO floors 32_23 1067 / 1349 (79%), 29_18 3096 / 5734, 29_19 449 / 766, 46_52 6838 / 9189,
 60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -961,6 +973,19 @@ order; this agrees with the stage-2 order oracle (+4 on 32_23, +17 on 46_52).
   only FARM cutter 20 (right stair, upper triangle): +93 occurrences, no loss; left stair 24 / 25: -58 each; any
   single HumanTwoStory cutter: no change. Our stair cut corners there are 0.9-2 cm off the file's, which sits on the
   upper floor's vertex xy.
+- The FARM porch's kept region is the plain one (29_18, 0.05 yd grid over the porch, `porchgrid.py`): removed by
+  the file and within 2 yd of a raw own cutter and of a finished floor 3310, kept by all 11731; removed with only the
+  raw cutter in 2 yd 36, only a finished floor 43, neither 262 (bottom-left, under roof 27 at 2.0-2.3 yd, inside the 2 yd
+  of roof 24's plane extended). What the cascade changes there is the split lines: each file line inside the kept
+  porch extends a side of a cut roof piece through a reflex corner of the removed region (the dormer edge's line, the
+  roof creases 30/31 and 20/30).
+- With the 2.5 cm rule the cascade (`WMO_OWN_CASCADE='replace'`) reproduces the whole right porch (FARM rings #1-#5,
+  29_18 recurring-ring screen 2867 against 2793 without it, 2731 before the rule), but not the left (#44 / #55 lost) nor
+  the ground floor #17; one file corner left on the right is the porch's model vertex (6.049, -6.026), 6 cm from our 2 yd
+  line of the finished roof (its fit plane 1.978 yd over that corner). Five tiles: 32_23 1047 (+21 / -36 against the
+  baseline before the rule; Westfall_Stable 1103922 +2 / -18: the file keeps the raw cutter's x = 1.802 line where our
+  finished floor ends at 1.998), 29_18 3164 (+223 / -101), 29_19 451 (+23 / -13), 46_52 6785 (+173 / -217), 60_1 1021
+  (+2 / -0).
 
 **WMO floor misses, by kind** (`python -I floor_misses.py 32_23`, 2026-12-13):
 
@@ -1151,7 +1176,14 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   exact), qbsp's ClipWindingEpsilon / `ON_EPSILON` / SubtractBrush fragments (≤ 1045); corners snapped to a floor
   vertex after the cut (`WMO_CUT_SNAP` 3–9 cm; the rule snaps in the split, `SPLIT_SNAP`); the split point welded to
   any model floor vertex within 3 / 5 cm, as qbsp's vertex pool (`SPLIT_SNAP_POOL` 1048 / 1046, 29_19 437 / 439 against
-  1054 / 441); the own cut's cutter side planes shared per model when nearly equal (qbsp's FindFloatPlane;
+  1054 / 441); a crossing snapped onto a piece vertex lying under an own cutter's vertex (`SPLIT_SNAP_CUTTER_XY`, 29_18
+  FARM recurring occurrences 1536 -> 1431, the dormer roof rings lost: the snapped corner sits 5 mm off the 2 yd plane, the
+  supported-face test drops the plane; with `CUT_FACE_EPS` 1 cm: no change), onto any piece vertex (`SPLIT_SNAP_MODEL`
+  False) or the same cutter's crossing (`SNAP_SAME_CUTTER` 5 / 3 cm) on the 29_18 + 29_19 recurring-ring screen: 2679 /
+  2656 / 2590 against 2731; the cutter's outline clipped at 2 yd with its corners within 1 cm on the bound
+  (`CHORD_CLIP` lsq + `CHORD_EPS` 0.01: FARM 1532, gains the dormer rings #10 / #52, loses porch #44 / #55; screen
+  2718, 0.5 / 2 cm 2665 / 2718, plain `CHORD_CLIP` lsq FARM 1455; with the cascade 2857);
+  the own cut's cutter side planes shared per model when nearly equal (qbsp's FindFloatPlane;
   `PLANE_SHARE` 1e-5 / 1 cm to 5e-4 / 4 cm: 32_23 1052–1014, 29_19 436–432 against 1060 / 441) or snapped onto a model axis
   (qbsp's SnapVector; `PLANE_AXIS` 0.06° / 0.3° / 1.1°: 1060 / 1058 / 1034, 46_52 0.3° 6797 against 6812); slivers by qbsp's WindingIsTiny instead of the 4 cm width (`REST_TINY` 0.05: same WMO score, M2
   530 → 528; 0.1 / 0.2 worse); inside tests on cut pieces (parity, eight rays).

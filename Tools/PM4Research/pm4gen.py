@@ -677,6 +677,7 @@ WMO_OTHERS_CUT = True  # with WMO_CLIP_FIRST, the placed fan triangles are cut b
 WMO_OWN_CASCADE = None  # experiment: 'replace' / 'add': a WMO's own cutters are (or also include) its finished stage-1 floors
 _IN_OWN_CASCADE = False
 _OWN_CASCADE_CACHE = {}
+_CASCADE_HOOK = None  # test hook: f(placement, own cutters, finished floors, groups) -> (floors, groups) the cascade cuts with
 WMO_OWN_CASCADE_SELECT = None  # with WMO_OWN_CASCADE='replace': only these own cutters (indices or a predicate) cascade
 WMO_CUTTERS_KEPT = False  # experiment: a WMO's own cutters only from the triangles the removal rules keep (rule 3)
 WMO_OWN_CUTTER_FILTER = None  # test hook: f(placement, model-space cutter polygon) -> keep it as a cutter
@@ -898,8 +899,11 @@ PLANE_AXIS = 0.0  # experiment: sine; the own cut's cutter side normals this clo
 REST_TINY = 0.0  # experiment: yd, in every cut a part split off a piece is tiny (qbsp WindingIsTiny, edges this long) and goes with the removed part
 SPLIT_SNAP_POOL = False  # experiment: SPLIT_SNAP onto the nearest model floor vertex, not only the edge's ends
 _SPLIT_SNAP_ARR = None
+SPLIT_SNAP_CUTTER_XY = False  # experiment: SPLIT_SNAP also onto a piece vertex (made by an earlier cut) that lies under an own cutter's vertex (xy within 1 mm)
+_SPLIT_SNAP_CXY = None
 SPLIT_SNAP_REL = False  # experiment: SPLIT_SNAP as a fraction of the split edge's length
 SPLIT_ON_EPS = 0.0  # experiment: yd, see _split
+SPLIT_ON_HEIGHT = 0.025  # yd (vertical): in the own (stage-1) cut a piece corner this close to a height plane (the cutter's plane, its 2 yd clearance) is on it (with SPLIT_R_EDGES; 0.005 / 0.015 / 0.035 / 0.05: 32_23 1065 / 1067 / 1067 / 1068 (-3), 29_19 446 / 449 / 449 / 449)
 SPLIT_ON_ALL = 0.0  # experiment: yd, in the own cut any piece vertex this close to a splitting plane counts as on it (qbsp's ON_EPSILON, every vertex, every tile)
 _SPLIT_ON_ALL_ON = False
 SPLIT_SNAP_MODEL = True  # SPLIT_SNAP only onto the model's kept floor vertices (onto any: 32_23 1023, 29_19 430)
@@ -1013,6 +1017,10 @@ def _split(poly, n, d, eps=None):
              for v, q in zip(s, poly)]
     if SPLIT_ON_ALL and _SPLIT_ON_ALL_ON:
         s = [0.0 if abs(v) < SPLIT_ON_ALL else v for v in s]
+    if SPLIT_ON_HEIGHT and _SPLIT_ON_ALL_ON and abs(n[2]) > 0.1:
+        # experiment: in the own cut a piece corner within SPLIT_ON_HEIGHT (vertical) of a height plane (the cutter's plane,
+        # its clearance) counts as on it
+        s = [0.0 if abs(v) < SPLIT_ON_HEIGHT * abs(n[2]) else v for v in s]
     if all(v >= -eps for v in s) or all(v <= eps for v in s):
         return (poly, None) if sum(s) >= 0 else (None, poly)
     f, b = [], []
@@ -1037,6 +1045,9 @@ def _split(poly, n, d, eps=None):
                 # experiment: a crossing this close to an endpoint is that endpoint (the cut bends through it)
                 okp = _SPLIT_SNAP_TO is None or tuple(np.round(p, 4)) in _SPLIT_SNAP_TO
                 okq = _SPLIT_SNAP_TO is None or tuple(np.round(q, 4)) in _SPLIT_SNAP_TO
+                if _SPLIT_SNAP_CXY is not None:
+                    okp = okp or np.hypot(*(_SPLIT_SNAP_CXY - p[:2]).T).min() < 1e-3
+                    okq = okq or np.hypot(*(_SPLIT_SNAP_CXY - q[:2]).T).min() < 1e-3
                 if SPLIT_SNAP_POOL and _SPLIT_SNAP_ARR is not None and len(_SPLIT_SNAP_ARR):
                     # experiment: the crossing welds to the nearest model floor vertex within SPLIT_SNAP (a vertex pool)
                     dd_ = np.linalg.norm(_SPLIT_SNAP_ARR - c, axis=1)
@@ -1053,7 +1064,7 @@ def _split(poly, n, d, eps=None):
                     c = q
             f.append(c)
             b.append(c)
-    if (SPLIT_SNAP and _SPLIT_SNAP_ON) or _SNAP_NEW is not None or (SPLIT_ON_ALL and _SPLIT_ON_ALL_ON):
+    if (SPLIT_SNAP and _SPLIT_SNAP_ON) or _SNAP_NEW is not None or ((SPLIT_ON_ALL or SPLIT_ON_HEIGHT) and _SPLIT_ON_ALL_ON):
         f = [v for i, v in enumerate(f) if not np.array_equal(v, f[i - 1])] if len(f) > 1 else f
         b = [v for i, v in enumerate(b) if not np.array_equal(v, b[i - 1])] if len(b) > 1 else b
         f = f if len(f) >= 3 and area3d(np.asarray(f)) > 1e-9 else []
@@ -1069,8 +1080,40 @@ def _inside_planes(piece, planes):
     return piece
 
 
+SPLIT_R_EDGES = True  # the own cut splits a piece along vertical planes through the removed part's own edges (ordered by the
+# cutter plane each lies on), so a corner taken as on a height plane (SPLIT_ON_HEIGHT) is the split's corner too (alone: no change)
+
+
+def _r_edge_planes(R, planes):
+    R = np.asarray(R, np.float64)
+    sa = np.sum(R[:, 0] * np.roll(R[:, 1], -1) - np.roll(R[:, 0], -1) * R[:, 1])
+    out = []
+    for k in range(len(R)):
+        a, b = R[k], R[(k + 1) % len(R)]
+        e = b[:2] - a[:2]
+        ln = np.linalg.norm(e)
+        if ln < 1e-6:
+            continue
+        nv = np.array([e[1], -e[0], 0.0]) / ln * (1 if sa > 0 else -1)   # outward
+        d = float(nv @ np.array([a[0], a[1], 0.0]))
+        best, bi = np.inf, len(planes)
+        for i, (n_, d_) in enumerate(planes):
+            t_ = SPLIT_ON_HEIGHT * abs(n_[2]) if abs(n_[2]) > 0.1 else CUT_FACE_EPS
+            r_ = max(abs(a @ n_ - d_), abs(b @ n_ - d_))
+            if r_ <= max(t_, CUT_FACE_EPS) and r_ < best:
+                best, bi = r_, i
+        if bi == len(planes):
+            continue
+        out.append((bi, k, (nv, d)))
+    out.sort(key=lambda t: (t[0], t[1]))
+    return [pl for _, _, pl in out]
+
+
 def _supports_cut_face(ring, normal, distance):
-    return np.count_nonzero(abs(ring @ normal - distance) <= CUT_FACE_EPS) >= 2
+    tol = CUT_FACE_EPS
+    if SPLIT_ON_HEIGHT and _SPLIT_ON_ALL_ON and abs(normal[2]) > 0.1:
+        tol = max(tol, SPLIT_ON_HEIGHT * abs(normal[2]))
+    return np.count_nonzero(abs(ring @ normal - distance) <= tol) >= 2
 
 
 def _crossing(A, n, d, eps=None):
@@ -1146,6 +1189,7 @@ CHORD_CLIP = None  # experiment: R's height bounds as chords: the cutter's outli
 # piece's plane ('newell0': Newell through the piece's vertex 0, 'lsq', 'orig': the source polygon's Newell through vertex 0),
 # interpolated along the outline's edges, instead of the cutter's fitted plane lowered by the clearance
 CHORD_ORDER = 'ring'  # 'ring': the chord planes in the clipped outline's order; 'last': after the cutter's own sides
+CHORD_EPS = 0.0  # experiment: yd, with CHORD_CLIP a cutter corner this close to the 2 yd (or 0) bound counts as on it
 CHORD_LOWER = 0.0  # yd: the lower chord (the cutter above the piece's plane), None: no lower chord
 
 
@@ -1290,6 +1334,16 @@ def _chord_planes(P, C, clr, A, lower=0.0):
         for k in range(len(ring)):
             (p, hp, tp), (q, hq, tq) = ring[k], ring[(k + 1) % len(ring)]
             ip, iq = (hp < lim) if below else (hp > lim), (hq < lim) if below else (hq > lim)
+            if CHORD_EPS:
+                # experiment: a cutter corner within CHORD_EPS of the bound counts as on it (kept, no crossing next to it)
+                onp, onq = abs(hp - lim) < CHORD_EPS, abs(hq - lim) < CHORD_EPS
+                ip, iq = ip or onp, iq or onq
+                if ip:
+                    out.append((p, hp, tp))
+                if ip != iq and not onp and not onq:
+                    t = (lim - hp) / (hq - hp)
+                    out.append((p + t * (q - p), lim, ('c', lim) if ip else tp))
+                continue
             if ip:
                 out.append((p, hp, tp))
             if ip != iq:
@@ -1525,7 +1579,10 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                         elif ko_:
                             nxt.append(P)
                             continue
-                        planes = [(n_, d_) for n_, d_ in planes if _supports_cut_face(Ra, n_, d_)]
+                        if SPLIT_R_EDGES and _SPLIT_ON_ALL_ON:
+                            planes = _r_edge_planes(Ra, planes)
+                        else:
+                            planes = [(n_, d_) for n_, d_ in planes if _supports_cut_face(Ra, n_, d_)]
                         if strip > 0 and not CHORD_CLIP and (STRIP_ANY or (dzm[w] < h_at(w, np.mean(Ra, 0)) < clr[w] and
                                           not (min_removed > 0 and area3d(Ra) < min_removed) and
                                           not (min_width > 0 and _thickness(Ra) < min_width))):
@@ -3285,6 +3342,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             finally:
                 _IN_OWN_CASCADE = False
         S1_, G1_ = _OWN_CASCADE_CACHE[key_]
+        if _CASCADE_HOOK is not None:
+            S1_, G1_ = _CASCADE_HOOK(o, own, S1_, G1_)
         if WMO_OWN_CASCADE == 'replace' and WMO_OWN_CASCADE_SELECT is not None:
             # experiment / diagnosis: only the listed own cutters (or those WMO_OWN_CASCADE_SELECT(o, j, C) accepts) are
             # replaced by the finished floors lying in them
@@ -3411,7 +3470,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         subdivision = None if o.get('_export_only') else dict(
             trace=o.get('_trace_subdivision'), raw=L, movi=_t, groups=_g,
             receiver_sources=receiver_sources, cutter_sources=[row[2] for row in grouped])
-        global _SPLIT_SNAP_ON, _SPLIT_SNAP_TO, _SPLIT_SNAP_ARR
+        global _SPLIT_SNAP_ON, _SPLIT_SNAP_TO, _SPLIT_SNAP_ARR, _SPLIT_SNAP_CXY
+        _SPLIT_SNAP_CXY = np.vstack([np.asarray(c_, np.float64)[:, :2] for c_ in own]) if SPLIT_SNAP_CUTTER_XY and own else None
         _SPLIT_SNAP_ARR = vertices[np.unique(tris[keep])] if keep.any() else None
         _SPLIT_SNAP_ON = True
         _SPLIT_SNAP_TO = {tuple(np.round(v, 4)) for v in vertices[np.unique(tris[keep])]} if SPLIT_SNAP_MODEL and keep.any() else None
@@ -3421,7 +3481,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             newer_ = bool(SPLIT_SNAP_ERA and models.wmo_root_flags(o['m']['file']) & SPLIT_SNAP_ERA)
         _SPLIT_SNAP_ON = bool(SPLIT_SNAP or SPLIT_ON_EPS) and not newer_
         global _SPLIT_ON_ALL_ON
-        _SPLIT_ON_ALL_ON = bool(SPLIT_ON_ALL)
+        _SPLIT_ON_ALL_ON = bool(SPLIT_ON_ALL or SPLIT_ON_HEIGHT)
         global _PLANES_ON
         _PLANES_ON = bool(PLANE_SHARE or PLANE_AXIS)
         _PLANE_LIST.clear()
@@ -3437,6 +3497,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             strip=WMO_CLEARANCE_STRIP, skip_same_surface=True, split_kept=WMO_SPLIT_KEPT, order=WMO_OWN_PLANE_ORDER)
         finally:
             _SPLIT_SNAP_ON = False
+            _SPLIT_SNAP_CXY = None
             _SPLIT_ON_ALL_ON = False
             _PLANES_ON = False
             _REST_TRI_ON = False
