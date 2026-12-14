@@ -334,7 +334,7 @@ The recipe as far as the files pin it down; the subsections give the evidence.
      [Hut03](../Tools/PM4Research/wmo-floor-controls.md#combined-hut03-rules));
    - cells traced from the cut history (`WMO_PARTITION_CELLS`: cross-group seams shared by two remnants, rim strips
      split at a shared cap point, a sliver cut continued across an old split) are kept when unique and covered;
-     the WMO still cuts others with its ordinary partition ([subdivision](../Tools/PM4Research/wmo-floor-controls.md#december-12--retaining-intermediate-collision-subdivisions));
+     the WMO still cuts others with its ordinary partition ([subdivision](../Tools/PM4Research/wmo-floor-controls.md#cells-traced-from-the-cut-history-december-12));
    - a crossing point within 5 cm of a kept floor vertex at the edge's end is moved onto it (`SPLIT_SNAP`; off in
      files with MOHD flag 0x2, where it loses 71 on 46_52).
 
@@ -524,7 +524,7 @@ GuardTower's two 9.2 yd² tops kept, WG_Gate01's ramps dropped.
   the Northrend files of 46_52 (MOHD 0x3 / 0x7 / 0xF) they are (471 of 774). The generator leaves them out as floors
   and cutters where MOHD lacks 0x2 (+154 / −56 with the cutter merge, 329 fewer polygons); collision-only 0x48 faces
   stay floors (10 of 17). Exceptions: HumanTwoStory's three walkable 0x60 triangles are floor and cut in the file
-  (about −20 over its placements); ND_WinterOrc_Stables has MOHD 0 and no change. [Controls](../Tools/PM4Research/wmo-floor-controls.md#december-13--line-audit-overlapping-buildings-and-mopy-0x40).
+  (about −20 over its placements); ND_WinterOrc_Stables has MOHD 0 and no change. [Controls](../Tools/PM4Research/wmo-floor-controls.md#cutters-merged-as-floors-mopy-0x40-by-file-era-december-13).
 - **Narrow and low pieces.** The barracks' ground-floor strips, peg and post tops. A clean pair on
   Westfall_HumanTwoStory (32_23 uid 1113033, `camGoto 4612.0 -362.0 287 0 -60`): two ledges at z 277.87 along the
   same wall; the file keeps t1782 + t1783 (polygon 1049, 0.33 yd wide, MOPY 0x08) and drops t541 + t707 and
@@ -663,11 +663,11 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
   recovers 67 rings and emits 26 fewer predictions on that tile. All 333,388 ordinary WMO floor records across
   the 202 PM4 files have stored normal z of at least 0.60181540. A 50° cutoff would discard genuine floors:
   624 exact matches on 46_52 fall below its required normal z. The control results include every placement in the
-  [WMO floor benchmark](../Tools/PM4Research/wmo-floor-controls.md#2026-12-10-walkability-after-fanning).
+  [WMO floor benchmark](../Tools/PM4Research/wmo-floor-controls.md#walkability-after-fanning-december-10).
 - **Other objects' cuts.** Floors under another object's floors are cut the same way, cutters **lowest first**
   (mean corner height) under an M2; under a WMO **one object at a time** in placement order, each object's cutters in
   its own order (any object order is within 3 rings; mixing the objects' cutters by height loses 38,
-  [December 14](../Tools/PM4Research/wmo-floor-controls.md#december-14--the-other-objects-act-one-at-a-time-block-cut-portals-visual-review)). The other object's faces may cross the floor, so it is also split along their plane (WestfallShed
+  [controls](../Tools/PM4Research/wmo-floor-controls.md#the-cut-by-other-objects)). The other object's faces may cross the floor, so it is also split along their plane (WestfallShed
   1113211 under WestfallChurch 1113034: the part above the church roof stays). WMO cutters are placed in float64, not
   rounded. **A WMO cuts with its stage-1 polygons, fanned and merged again (working, 2026-12-08;
   `OTHERS_CUTTER_SOURCE='fanned'`)**, not with its walkable triangles merged without cuts: 29_19 410 → 414, 29_18
@@ -860,30 +860,30 @@ corners, 26–30% are a vertex of another generated ring.
 The generator has floor under almost every missed file polygon: what is wrong is the shapes, not which floor exists.
 Single-case replays of the own cut (the Fortress receiver 3712, Forge 3855, Fortress 5335, Hut03 2853) gave the
 partition-cell, bend and graze rules of the recipe; their traces are in the controls
-([floor partition](../Tools/PM4Research/wmo-floor-controls.md#2026-12-10-floor-partition-and-cut-traces)). Uncut misses with an edge on no mesh edge are
+([floor partition](../Tools/PM4Research/wmo-floor-controls.md#floor-partition-and-cut-traces)). Uncut misses with an edge on no mesh edge are
 mostly fan diagonals from vertex 0 of our stage-1 polygons; the 0.6 models score worse and 1.12 equals 3.3.5, so the
 baked models were the 3.3.5 ones: work on the algorithm, not on guessing other model data.
 
 **The cut by other objects (29_18 / 29_19).** On FARM and HumanTwoStory, rings that recur at the same model-space
 place on most placements match 69% / 80%, placement-specific rings (shaped by a neighbour) 13% / 17%
-([December 13](../Tools/PM4Research/wmo-floor-controls.md#december-13-later--the-cut-by-other-objects-on-29_18)). The removal is right: of the floor the cut
+([controls](../Tools/PM4Research/wmo-floor-controls.md#the-cut-by-other-objects)). The removal is right: of the floor the cut
 by others removes on the two tiles, 185 yd² is kept by the file against 11748 yd² removed by both. Two thirds of that
 lies under a neighbour floor the file itself lacks there, but cutting with what is left of the neighbours gains at most
-14 rings even with the file's own floors as the oracle ([December 14](../Tools/PM4Research/wmo-floor-controls.md#december-14-evening--the-four-farm-folds-the-cascade-with-the-original-floors)).
+14 rings even with the file's own floors as the oracle ([controls](../Tools/PM4Research/wmo-floor-controls.md#the-cut-by-other-objects)).
 What differs is the partition. The file cuts by one neighbour at a time in placement order, splits the whole stage-1
 polygon along a cutter's lines and leaves removals under 4 cm; neighbour cutter corners lie about 1 mm off the file's
 (no plane choice is exact), which moves corners on sloped floors by centimetres, and our merge still rejoins 259 file
 lines and misses 102 past our stage-1 polygon. A final polygon of the file can also join fan triangles of two stage-1
-polygons whose union is not convex (29_19 Farm 1092305 msur 569, [December 14](../Tools/PM4Research/wmo-floor-controls.md#december-14--the-other-objects-act-one-at-a-time-block-cut-portals-visual-review)).
+polygons whose union is not convex (29_19 Farm 1092305 msur 569, [controls](../Tools/PM4Research/wmo-floor-controls.md#the-cut-by-other-objects)).
 Missed rings that our floor covers but 5–15 cm off in height are non-planar rings split differently, not missing floor.
 
 **The own cut.** Against the final output the partition along source edges is nearly right (88 of 3348 internal
 source edges differ on 32_23 + 29_19, `wmo_partition_evidence.py`); the pre-cut merge cannot be scored on its own,
 because a join across a triangle's edge 0 or 2 comes back as the stage-2 fan diagonal
-([test set](../Tools/PM4Research/wmo-floor-controls.md#december-13-pre-cut-edge-test-set)). The split order agrees with the file at 319 of 334 cutter
+([test set](../Tools/PM4Research/wmo-floor-controls.md#own-cut-what-is-still-wrong)). The split order agrees with the file at 319 of 334 cutter
 corners; how far the lines run does not: 425 yd of extensions only ours, 141 yd only the file's. 43 of the 120
 corners only we extend are two near-collinear cutters, where the file keeps the earlier cutter's line and our
-re-merge after each cutter keeps the later one ([extensions](../Tools/PM4Research/wmo-floor-controls.md#december-13-pre-cut-edge-test-set-later--cut-line-extensions)).
+re-merge after each cutter keeps the later one ([extensions](../Tools/PM4Research/wmo-floor-controls.md#own-cut-what-is-still-wrong)).
 This is the several-cutter loss in the table above, and with the near misses most of what is left.
 
 **The work, in order of payoff:**
@@ -892,7 +892,7 @@ This is the several-cutter loss in the table above, and with the near misses mos
    or moved 7–36 mm, clearance lines at 1.96–2.05 yd. One rule here is worth a few hundred rings.
 2. Several own cutters on one polygon: which cutter's line runs past a corner (near-collinear cutters first), then
    the rings missed on every FARM and HumanTwoStory placement (20 and 18; FARM loft and porch in the
-   [controls](../Tools/PM4Research/wmo-floor-controls.md#december-13-later--the-always-missed-farm-and-humantwostory-rings)), and the HumanTwoStory bench
+   [controls](../Tools/PM4Research/wmo-floor-controls.md#own-cut-what-is-still-wrong)), and the HumanTwoStory bench
    (t452, a 0.135 mm inward bend at v369, [Cuts inside floors](#cuts-inside-floors)).
 3. The partition of cut pieces (171 rings on 32_23 with cut corners on generated vertices or edges) and the uncut
    partition (59). On 60_1, the corner needed by DragonIsles_C MSUR 693 and 694 is a placed WMO vertex at

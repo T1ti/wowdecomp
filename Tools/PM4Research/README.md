@@ -3,6 +3,18 @@
 Python readers and checks behind `docs/PM4.md` (the PM4 format reference). Needs Python 3 and numpy; run every
 script with `python -I`.
 
+**Start here (generator work).** `docs/PM4.md` "What is left" is the current state and the order of work;
+"Ruled out: do not retry" lists every measured variant by topic; `wmo-floor-controls.md` has the score history and
+the witnesses behind each WMO floor rule. An experiment is a `pm4gen` flag, default off:
+
+1. `wmo_floor_compare.py <tiles> --save before.json` once on the unchanged generator;
+2. set the flag (in a scratch driver, or as the default) and run `wmo_floor_compare.py <tiles> --baseline before.json`
+   for gained / lost rings per placement; 32_23 + 29_19 first (fast), then 29_18, 60_1 and 46_52 (slow, background);
+3. `pm4gen.changed_flags()` shows what a driver left set, `pm4gen.reset_flags()` restores the defaults;
+4. adopt only a net gain on the five tiles with `verify.py --quick` unchanged; record the row in the score history
+   and a one-line entry under "Ruled out" for each loser. Recorded PM4 data is for scoring and diagnosis only: no
+   rule may read it, nor hardcode a tile, placement or coordinate.
+
 | File | What it is |
 |---|---|
 | `pm4lib.py` | PM4 reader (records as numpy structured arrays, the MPRR quadtree, coordinate transforms) and ADT readers (MCNK heights and holes, the exact ADT triangle surface, per-cell slope, MH2O liquid, `_obj0` placements) |
