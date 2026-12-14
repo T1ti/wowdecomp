@@ -1157,6 +1157,13 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 - The file's lines inside our rings that follow nothing (46_52 huts, 266): 63 follow a level line of a cutter that does
   not lie in the floor (38 at its plane, 11 at 0.03 yd, 1 at 2 yd; the rest have no cutter over them); 112 run between
   two points on cutter sides (chords), 41 from a cutter side to a model vertex.
+- The 2 yd line under the collision triangle above instead of the merged cutter's least-squares plane (Hut01 isolated,
+  file corners that are no model vertex, 1.9–2.1 yd under some cutter): within 0.5 / 1 / 2 mm of the triangle's 2 yd
+  30 / 55 / 70 of 152, of the plane's 20 / 40 / 54 (ours by construction 101 / 134 / 151 on the plane). Witness: Hut01
+  MSUR 1428 under roof cutter 11 (±8 mm off its plane): the file's corners lie 2.000 / 1.999 under triangles 46 / 38
+  and 2.004 / 2.006 under the plane; ours 1.995 under triangle 46. Neither surface explains most corners.
+- The re-merge after each own cutter (`_REMERGE_LOG`): of the lines it joins across, the file has no line on 39 of 46
+  (32_23) and 367 of 415 (46_52 huts), and keeps 6 / 40 that we erase.
 - Lines carried into a neighbouring receiver: of the file's edges inside our rings that follow a cutter side's
   extension, 30 of 30 (32_23) and 76 of 77 (46_52 huts) lie in a pre-cut polygon that the same cutter overlaps, so a
   cutter-major cut with a re-merge across receivers would not make them.
