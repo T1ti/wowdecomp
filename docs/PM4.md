@@ -882,6 +882,13 @@ moved parallel by 7–36 mm (median 17 mm, too far for the 7 mm straight rule); 
 1.96–2.05 yd under the cutter's fit plane where ours are at 2.000. The larger slides are partitions: of all the off
 corners, 26–30% are a vertex of another generated ring.
 
+**The file splits finer than the generator (2026-12-14, `uncutcls.py` scratch).** Missed file rings against the
+generated rings at the same height (xy overlap): a generated ring contains the file ring 32_23 108, 29_19 101, 60_1 13;
+the file ring is a union of generated rings 20 / 11 / 2; crossing 66 / 96 / 6. Of the file's edges inside a
+generated ring (32_23 138, 46_52 huts 475), most lie on no source edge, cutter side or 2 yd line (58 and 266; the
+32_23 footbridges hold 16 of these 58), then a cutter side's extension (29 and 67), a stage-1 fan diagonal (13 and 21); half of the
+unexplained ones bound floor the file removes and the generator keeps.
+
 **WMO floor misses, by kind** (`python -I floor_misses.py 32_23`, 2026-12-13):
 
 | kind of miss | 32_23 | 29_19 | what it needs |
@@ -1096,6 +1103,30 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   3029, 29_19 441, 46_52 6812 (+4 / −4), 60_1 1019); a crossing snapped onto the same cutter's earlier crossing on
   that edge (`SNAP_SAME_CUTTER` 5 / 2 cm: 2359 / 2397); `WMO_MIN_REST_WIDTH` 0 on the five tiles 32_23 1054, 29_18
   3029, 29_19 441, 46_52 6811, 60_1 1019.
+- Cut lines and reference planes (2026-12-14; 32_23 isolated 1058, 46_52 Tower + Hut01 + Hut03 isolated 1644):
+  planes within 5 / 10 / 20 / 30 / 50 mm of a piece corner count as through it (`SPLIT_ON_ALL`: 32_23 1046 / 1042 /
+  1038 / 1029 / 1015; the six 46_52 models 2390 / 2368 / 2336 / 2310 against 2420); the removed part bounded by the
+  cutter's 3D outline clipped at 2 yd over the piece's plane (`CHORD_CLIP` newell0 / lsq / orig 1052 / 1048 / 1048,
+  sides last (`CHORD_ORDER='last'`) 1050 / 1046, no lower clip 1046); the 2 yd and crossing bounds as vertical lines
+  where the cutter plane meets the piece's plane (`CLEAR_REF` newell0 / lsq / orig 1054 / 1052 / 1054; on 46_52
+  1643 / 1640 / 1645, the crossing bound only (`CLEAR_REF_PART='zero'`) 1641 / 1640 / 1643: Hut01 1364 made by
+  'orig', +7 / −7); `WMO_CUT_PLANE='newell0'` again 1054, with `CLEAR_REF` 1054. Vertex recall within 3 mm (2737 of
+  3110 file corners) drops with each. Of 106 file corners on a clearance line on 32_23, 47 fit any plane choice of
+  cutter and floor, none dominant.
+- The stage-2 merge order as an oracle (the stage-1 polygons fanned in the file's MSUR order of the cut rings): 32_23
+  1058 → 1062, 46_52 isolated 6807 → 6824; other oracle orders lose (1021–1047). The order is a small lever.
+- Folds kept in the own cutters only (`WMO_CUTTER_FOLD_TOL` 2 / 5 / 10 / 15 mm, a join refused when a dropped straight
+  corner bends more in height): 32_23 1044 / 1044 / 1044 / 1050 against 1060, 29_19 440 / 440 / 440 / 441. Witness:
+  Farm 1113212 MSUR 1313 / 1399; the file's line x = −6.172 is the fold between the flat strip t750 + t751 and the slope
+  t859 + t860 inside cutter 97 (exactly straight in xy, 1.6 cm fold), run 5.6 yd past the cutter, and the file's floor
+  stops there too. Not made either way.
+- The writer's short-edge collapse over the object's shared vertex pool (every polygon moves with the dropped vertex,
+  shortest edge first; `WMO_FINISH_POOL` 'start' / 'old', the older vertex kept): 32_23 1047 / 1049, 29_19 437 / 441,
+  46_52 three models 1582 / 1608 against 1644. Of the near-miss corners shifted 6 mm–10 cm, 23 of 139 (32_23 + 29_19)
+  and 135 of 709 (46_52) sit on a vertex of another generated ring.
+- Lines carried into a neighbouring receiver: of the file's edges inside our rings that follow a cutter side's
+  extension, 30 of 30 (32_23) and 76 of 77 (46_52 huts) lie in a pre-cut polygon that the same cutter overlaps, so a
+  cutter-major cut with a re-merge across receivers would not make them.
 - Cutting triangles instead of merged polygons (716 / 737); cutting the pre-cut polygons' fan triangles
   (`WMO_FAN_CUT_TRIS` re-checked 874); rule 3 left out (`WMO_RULES=('cut',)`: little, but the battlements need it);
   the stage-1 finish before neighbours take the stage-1 polygons (29_19 −7); stage-1 pieces under 0.01 yd² dropped
