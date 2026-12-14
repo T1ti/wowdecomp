@@ -603,7 +603,7 @@ WMO_PIECE_MIN_AREA = 0.0  # experiment: WMO stage-1 cut pieces under this 3D are
 WMO_MIN_REMOVED_WIDTH = 0.04  # yd: a WMO's own (stage-1) cut is skipped when the removed part is thinner than this
 # (2 x xy area / longest xy edge; 0: 32_23 980, 29_19 399, 29_18 2612; 0.02 / 0.06 / 0.1: 982 / 982 / 979)
 M2_MIN_REMOVED_WIDTH = 0.04  # yd: the same in the M2 cut (0: M2 29_18 213 against 214)
-OTHERS_MIN_REMOVED_WIDTH = 0.0  # experiment: the same in the WMOs' stage-2 cut by other objects (0.04: 29_19 405 against 407)
+OTHERS_MIN_REMOVED_WIDTH = 0.04  # yd: the same in the WMOs' stage-2 cut by other objects (0: 29_18 3023; 0.05 / 0.06 / 0.08: 3032 / 3031 / 3027; once 29_19 405 against 407)
 WMO_CUTTER_STRAIGHT_TOL = 0.007  # yd: the same for the merge that builds a WMO's own cutters (None: 29_18 -20, 46_52 -11; once 32_23 975)
 WMO_FINAL_EPS = None  # experiment: inward-bend limit of the stage-2 WMO merge (None: STRICT_EPS)
 WMO_FINAL_TEST_FRAME = 'placed'  # experiment: 'raw' runs the stage-2 merge's convexity and straightness tests on the
@@ -702,6 +702,9 @@ WMO_MIN_REMOVED = 0.01  # yd2: the same in a WMO's own (stage-1) cut; the PM4 po
 WMO_PARTITION_CELLS = True  # use the collision-derived partitions in the own cut
 M2_CUT_DZ = 0.1         # yd: faces less than this above the floor do not cut (32_23 and 29_19 best from 0.1 to 0.3)
 _OBJ_OF = {}
+_TILE = None
+OTHERS_CASCADE_SPLIT = False  # with OTHERS_CASCADE_FINAL='decide': the spared part is still split off
+OTHERS_CASCADE_FINAL = None  # experiment: a WMO cuts the WMOs below with its finished floors (own cut and the cut by others), computed on demand: a top-to-bottom bake
 WMO_OTHERS_ORDER = 'list'  # the other objects' cutters in the WMO stage-2 cut: per object, in placement (MODF/MDDF) order, each object's in its merge order (None: OTHERS_ORDER, lowest first across objects: 29_18 2990, 29_19 431, 46_52 6805; any object order within 3)
 WMO_BLOCK_CUT = None  # experiment: the other objects' cutters cut in the model-space stage 1 with the own ones, no stage-2 cut ('append', 'first', 'height', 'highest')
 WMO_REMERGE_SCOPE = None  # experiment: 'new' re-merges after each cutter only the pieces that cutter made (earlier pieces stay)
@@ -1203,12 +1206,16 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                     continue
                 rest, inside = [], P
                 planes = hs[w]
+                spare_split = False
                 if faces:
                     # only the planes the removed part R has a face on (R found first)
                     R = _inside_planes(P, planes)
                     if R is not None:
                         Ra = np.asarray(R)
-                        if keep_overlap is not None and keep_overlap(j, w, Ra):
+                        ko_ = keep_overlap(j, w, Ra) if keep_overlap is not None else False
+                        if ko_ == 'split':
+                            spare_split = True
+                        elif ko_:
                             nxt.append(P)
                             continue
                         planes = [(n_, d_) for n_, d_ in planes if _supports_cut_face(Ra, n_, d_)]
@@ -1253,6 +1260,9 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                         nxt += rest + [inside]
                     else:
                         nxt.append(P)
+                    continue
+                if spare_split:
+                    nxt += rest + [inside]
                     continue
                 removed = np.asarray(inside)
                 accepted = not ((min_removed > 0 and area3d(removed) < min_removed) or
@@ -2381,6 +2391,61 @@ def _cascaded_cutters(q, others):
     return out
 
 
+_FINAL_BUSY = set()
+_FINAL_OF = {}
+
+
+def _final_cutters(q, others, fallback):
+    """OTHERS_CASCADE_FINAL: q's finished floors (its own cut and the cut by the other objects, unclipped), world loops,
+    cached per object list; q's uncut cutters while q is itself being finished (a cycle)."""
+    key = ('_final_cut', id(others), OTHERS_CASCADE_FINAL)
+    if key in q:
+        return q[key]
+    if id(q) in _FINAL_BUSY or _TILE is None:
+        return fallback
+    _FINAL_BUSY.add(id(q))
+    saved = {k: q[k] for k in ('_stage1',) if k in q}
+    try:
+        gen = wmo_floors(_TILE[0], _TILE[1], q, clip=False, others=others)
+    finally:
+        _FINAL_BUSY.discard(id(q))
+    q.update(saved)
+    out = []
+    for g_ in gen:
+        S = np.asarray(g_['P'], np.float64)
+        out.append(np.stack([ORIGIN - S[:, 0], ORIGIN - S[:, 1], S[:, 2]], -1))
+    q[key] = out
+    return out
+
+
+def _final_keep(Co):
+    """OTHERS_CASCADE_FINAL='decide': spare a removed part whose centroid lies under none of the cutter object's finished
+    floors (the uncut cutter still splits, the finished one decides)."""
+    if OTHERS_CASCADE_FINAL != 'decide':
+        return None
+    def keep(j, w, Ra):
+        fin = _FINAL_OF.get(id(Co[w]))
+        if fin is None:
+            return False
+        c = Ra.mean(0)
+        for F in fin:
+            if np.any(c[:2] < F[:, :2].min(0) - 1e-4) or np.any(c[:2] > F[:, :2].max(0) + 1e-4):
+                continue
+            xy = F[:, :2]
+            sg = np.sign(np.sum(xy[:, 0] * np.roll(xy[:, 1], -1) - np.roll(xy[:, 0], -1) * xy[:, 1])) or 1.0
+            e = np.roll(xy, -1, 0) - xy
+            if np.min(sg * (e[:, 0] * (c[1] - xy[:, 1]) - e[:, 1] * (c[0] - xy[:, 0]))) < -1e-6:
+                continue
+            n_ = newell(F)
+            if abs(n_[2]) < 1e-9:
+                continue
+            hz = F[0, 2] - (n_[0] * (c[0] - F[0, 0]) + n_[1] * (c[1] - F[0, 1])) / n_[2]
+            if 0.0 < hz - c[2] < M2_CLEARANCE + 0.1:
+                return False
+        return 'split' if OTHERS_CASCADE_SPLIT else True
+    return keep
+
+
 def _other_cutters(o, others, T, order=None):
     """cutter_polygons() of the other objects near the floor triangles T (world): the ones whose box overlaps T's in xy
     and reaches from T's lowest point to M2_CLEARANCE over its highest, lowest first (OTHERS_ORDER)."""
@@ -2393,6 +2458,13 @@ def _other_cutters(o, others, T, order=None):
         if np.any(Q.max((0, 1))[:2] < lo[:2] - 1e-3) or np.any(Q.min((0, 1))[:2] > hi[:2] + 1e-3):
             continue
         cp = _cascaded_cutters(q, others) if OTHERS_CUTTER_CASCADE and q['kind'] == 'wmo' else cutter_polygons(q)
+        if OTHERS_CASCADE_FINAL and q['kind'] == 'wmo' and o['kind'] == 'wmo':
+            if OTHERS_CASCADE_FINAL == 'decide':
+                fin = _final_cutters(q, others, None)
+                for P in cp:
+                    _FINAL_OF[id(P)] = fin
+            else:
+                cp = _final_cutters(q, others, cp)
         if OTHERS_CUTTER_TRIS and q['kind'] == 'wmo':
             src = q.get('_stage1', []) if OTHERS_CUTTER_TRIS == 'stage1' else cp
             cp = [np.array([P[0], P[k], P[k + 1]]) for P in src for k in range(1, len(P) - 1)]
@@ -2644,6 +2716,9 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None):
     sample points are removed; rule 3 drops step groups (walk_groups) that the merge makes into one polygon; directed
     merge per WMO group; tile clipping; polygons under MIN_AREA_3D dropped.
     Class: 0x10 | 0x02 for an exterior group (MOGP 0x8) | 0x01 for MOGP 0x8000 (working)."""
+    global _TILE
+    if clip:
+        _TILE = (x, y)
     import walk_groups as WG
     global _CUR_XY
     global _CUR_OBJS
@@ -3169,7 +3244,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                     pcs = subtract_cut(polys, np.arange(len(polys)), Co, np.full(len(Co), M2_CLEARANCE),
                                        np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ),
                                        np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
-                                       faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH,
+                                       faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, keep_overlap=_final_keep(Co),
                                        strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT)
                     cnt_j = collections.Counter(j for j, _ in pcs)
                     nloops, nlg, nfr, nmk, nfan, ncut = [], [], [], [], [], []
@@ -3226,7 +3301,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 elif Co:
                     pcs = subtract_cut(fanw, np.arange(len(fanw)), Co, np.full(len(Co), M2_CLEARANCE),
                                        np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ), np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
-                                       faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH,
+                                       faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, keep_overlap=_final_keep(Co),
                                        strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT)
                     cnt_j = collections.Counter(j for j, _ in pcs)
                     cut2 = [cnt_j[j] > 1 or not np.array_equal(P, fanw[j]) for j, P in pcs]

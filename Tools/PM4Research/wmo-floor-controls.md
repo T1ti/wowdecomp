@@ -39,6 +39,7 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | the cut by others on stage-1 polygons, fan triangles clipped to the pieces | 2990 / 5975 | 6805 / 9763 | 1019 / 1062 | 1046 / 1401 | 431 / 803 | +50 / −41 |
 | the writer's finish on the stage-1 polygons (stage 1 as a PD4, `WMO_STAGE1_FINISH`) | 2990 / 5976 | 6811 / 9751 | 1019 / 1062 | 1046 / 1400 | 433 / 804 | +26 / −18 |
 | the other objects' cutters one object at a time, placement order (`WMO_OTHERS_ORDER`) | 3023 / 5917 | 6811 / 9751 | 1019 / 1062 | 1046 / 1400 | 438 / 797 | +68 / −30 |
+| removed parts thinner than 4 cm stay in the cut by others (`OTHERS_MIN_REMOVED_WIDTH`) | 3031 / 5914 | 6811 / 9751 | 1019 / 1062 | 1046 / 1400 | 438 / 795 | +8 / −0 |
 
 Blank cells: unchanged from the row above. Net against b02e9419: +202 / −2 (rerun 2026-12-13); the last three rows
 (2026-12-13) +98 net, 329 fewer polygons.
@@ -717,6 +718,27 @@ cutter 0–2.05 yd above each point.
 
 The removal itself is about 98.5% right by area; the remaining floor loss is mostly the partition (merges across folds)
 and the cascade above.
+
+## December 14 (evening) — the four FARM "folds"; the cascade with the original floors
+
+**The four FARMs are not folds.** 29_18 Farm 1092738 msur 3072 (and 1092740 / 1092780 / 1092791 alike): our pre-cut
+and stage-1 polygon is the file's ring exactly (roof slope, z 9–14 local). The stage-2 cut by other objects removes a
+sliver at one corner, about 7 cm thick, under a 0.2 yd wide strip cutter of the neighbouring Farm 1092737 1.34 yd
+above (the strip is in the file, msur 2998). The own cut skips removals thinner than 4 cm; the cut by others had no
+such limit. `OTHERS_MIN_REMOVED_WIDTH` on 29_18 / 29_19 (against 3023 / 438): 0.04 3031 / 438 (+8 −0), 0.05 3032 /
+438, 0.06 3031 / 437, 0.08 3027 / 434, 0.12 3001 / 432; 32_23, 60_1 and 46_52 unchanged at 0.04. Adopted at 0.04, the own
+cut's value. The four FARM rings themselves (7 cm) stay missed.
+
+**The cascade with the original floors** (29_18 / 29_19 against 3031 / 438). The other objects' floors that the file
+itself lacks above a wrongly removed point are what to explain (122 yd²). Tests:
+- A top-to-bottom bake, each WMO cutting with its finished floors, computed on demand
+  (`OTHERS_CASCADE_FINAL=True`): 3025 / 435.
+- The uncut stage-1 floors still split, the finished floors decide what goes (`'decide'`): 3027 / 434; with the spared
+  part still split off (`OTHERS_CASCADE_SPLIT`): 3027 / 437.
+- Oracle bound, the file's own floors as the finished floors (diagnosis only): decide 3041 / 442 (+14), decide and
+  split 3020 / 439.
+
+Even with the file's own floors the cascade is worth about 14 rings, so it is not where the losses are.
 
 ## Forge MSUR 3813 (open)
 
