@@ -917,7 +917,10 @@ floor above that cuts it. Against the final output, though, the partition along 
 3348 edges differ); what differs is how far the cut lines run: lines only we extend past a cutter corner (425 yd)
 against 141 yd only the file extends, with the split order itself right
 ([pre-cut edge test set](../Tools/PM4Research/wmo-floor-controls.md#december-13-pre-cut-edge-test-set),
-`wmo_partition_evidence.py`).
+`wmo_partition_evidence.py`). Of the floor the other objects' cut removes, 185 yd² on 29_18 + 29_19 is kept by the file (against 11748 yd² removed
+rightly), two thirds of it under a cutter floor the file itself lacks there (a cascade no order rule separates yet); more
+that looked removed is a polygon merged across a fold, off the file's plane by over 5 cm
+([December 14, later](../Tools/PM4Research/wmo-floor-controls.md#december-14-later--floor-the-other-objects-cut-removes-and-the-file-keeps)).
 
 **The work, in order of payoff:**
 
