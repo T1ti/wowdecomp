@@ -446,13 +446,16 @@ the roofs over them, and the removed part's centroid then lay above the cutter, 
 0.015 894 / 2291 / 336 / 6084 / 1002, 0.02 891 / 2291 / 336 / 6075 / 1002; no 32_23 building loses with it. The other-object cut shows where FARM and HumanTwoStory placements stand close
 together (29_18: 36 of 42 placements gain).
 
-**The two stages are two tools (working, 2026-12-14).** Stage 1 is what a per-WMO PD4 file would hold (the same chunks,
-per WMO model, none in the corpus): it runs once per model, in model space. Stage 2 is the PM4 tile baker reading those
-files back as triangle lists, which is why it fans every stage-1 polygon from its vertex 0. Three things follow and fit:
-the PD4 writer's finish runs on the stage-1 polygons (`WMO_STAGE1_FINISH`: 29_19 +2, 46_52 +6, 32_23 and 29_18
-one ring traded each, 5 tiles +26 / −18; the edge limit peaks at the writer's own 0.1 yd: 46_52 0.05 6804, 0.08
-6808, 0.1 6811, 0.12 6734, 0.15 6638); M2s, which have no per-model file, get no stage 1 (their fan loses, [M2
-floors](#m2-floors)); and a neighbouring WMO cuts with its stage-1 polygons fanned and merged again, its PD4 read back.
+**Stage 1 is per model, kept in memory (working, 2026-12-14).** Stage 1 runs once per WMO model, in model space: its
+rings recur at the same model-space place on most placements whatever the neighbours and the tile. Stage 2 takes the
+stage-1 polygons as triangle lists (each fanned from its vertex 0). The writer's finish runs on the stage-1 polygons
+that become the object's own floors (`WMO_STAGE1_FINISH`: 29_19 +2, 46_52 +6, 32_23 and 29_18 one ring traded each,
+5 tiles +26 / −18; the edge limit peaks at the writer's own 0.1 yd: 46_52 0.05 6804, 0.08 6808, 0.1 6811, 0.12 6734,
+0.15 6638), but not on the copies the neighbours cut with: collapsing those edges too costs 29_19 438 → 435 and 29_18
+3023 → 3017, while dropping their polygons under 0.01 yd² changes nothing. So the baker does not read each WMO back
+from one finished per-WMO file (a PD4, known only from a 2014 client): it keeps the raw stage-1 polygons for cutting
+and emits a finished copy as the object's floors. M2s get no stage 1 (fanning their merged floors loses,
+[M2 floors](#m2-floors)).
 
 **Open in this picture:** the trims along walls and the step-group rule belong to stage 1; the MSUR prefix and WMO head
 rule.
@@ -827,6 +830,17 @@ writer is not built yet.
 Scores now (exact rings): WMO floors 32_23 1046 / 1349 (78%), 29_18 3023 / 5734, 29_19 438 / 766, 46_52 6811 / 9189,
 60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
+
+**Where the misses are (2026-12-14).** By model, missed recorded rings: FARM and HumanTwoStory on 29_18 / 29_19
+3039 (53–60% matched; the same models alone on 32_23 match about 80%: the cut by other objects in a dense layout); on
+46_52 2378, all from the object's own cut (every WMO there scores the same isolated; over 90% of its misses are cut
+rings): Tuskarr huts 1086 (59–68%), Fortress 758, Forge 323. **The one-cutter subtraction is already wrong half the
+time** (`kcut.py` scratch, 32_23 + 60_1 + 46_52, recorded rings by the number of own cutters 0.03–2.05 yd over their
+pre-cut receiver): no cutter 3225 / 3455 matched (93%), one 313 / 581 (54%), two 209 / 429 (49%), 3–5 142 / 450
+(32%), 6 or more 48 / 237 (20%). A rule for the single cut lifts every bucket; the special cases for multi-cutter
+receivers (grazes, rims, bends) cannot. Example: 32_23 Westfall_HumanTwoStory 1113033 MSUR 909, a sloped roof cut
+by one higher roof along one edge line: the file's ring is the fan triangle from the roof's vertex 0 to the cut point
+(3.782, −2.225) (model space), and the file has no floor on the 1.6 yd² walkable sliver beside it, under no cutter.
 
 **WMO floor misses, by kind** (`python -I floor_misses.py 32_23`, 2026-12-13):
 

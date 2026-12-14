@@ -720,7 +720,7 @@ WMO_CUTTER_MIN_WIDTH = 0.05  # yd: walkable WMO faces thinner than this (_thickn
 # 4.9 cm sill strip 322/339: the file keeps the porch under it on 36 of 43 farms; 29_18 +33 / -1, 29_19 +3, 46_52 +1 / -1;
 # the same up to 0.1, 0.04 nothing, 0.15 29_18 2955; thin faces stay floors)
 WMO_STAGE1_FINISH = True  # the writer's finish_polygon (edges under MIN_EDGE collapsed, polygons under MIN_AREA_3D dropped) on
-                          # each stage-1 polygon in model space before stage 2 fans it: stage 1 read as a per-WMO PD4 file
+                          # each stage-1 polygon in model space before stage 2 fans it (not on the copies neighbours cut with)
                           # (5 tiles +26 / -18; the edge limit peaks at MIN_EDGE: 46_52 0.08 6808, 0.1 6811, 0.12 6734)
 WMO_OTHERS_CUT_DZ = 0.05  # yd: M2_CUT_DZ in the WMOs' stage-2 cut by other objects (None: M2_CUT_DZ). Where two objects'
 # floors meet within 0.1 yd the file keeps the higher one point by point (29_18 138 yd2 against 10); 0.05: +15 on 29_18 / 29_19
@@ -3074,7 +3074,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             order_ = sorted(range(len(ra)), key=lambda q: (not iscut[q]) if WMO_FAN_CUT_FIRST is True else iscut[q])
             ra, tra = [ra[q] for q in order_], [tra[q] for q in order_]
         if WMO_STAGE1_FINISH:
-            # stage 1 written as a per-WMO PD4 and read back: the writer's finish on each polygon, in model space
+            # the writer's finish on each stage-1 polygon that becomes this object's floor (o['_stage1'], the
+            # neighbours' cutter source, stays raw: finishing it too loses 29_19 438 -> 435, 29_18 3023 -> 3017)
             kept_ = [k for k, r in enumerate(ra) if _finish_ring(verts, r) is not None]
             ra, tra = [_finish_ring(verts, ra[k]) for k in kept_], [tra[k] for k in kept_]
         for ri, (r, info) in enumerate(zip(ra, tra)):
