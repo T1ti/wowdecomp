@@ -1088,6 +1088,14 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   median 1.4 cm off, single-triangle cutters too); cutter outlines with the writer's 0.1 yd collapse explain 1 of 433;
   side planes tilted along the cutter normal (offset / height not constant); 280 of 433 file corners lie on no side,
   plane or clearance line of a cutter over them, nor of our stage-1 pieces, within 3 mm.
+- 46_52 extensions under a neighbouring cutter (Hut01 1169, Tower 188; same six models, 2420): a side whose extension
+  lies under another cutter applied last (`CUT_DEFER_COVERED` any / all / mid: 2365 / 2401 / 2368; 1169's extension
+  lies just outside 215, so it never fires); thin removals still made when the same cutter removes an accepted part
+  of the receiver (`CUT_SIZE_PER_RECEIVER`: with rest width 0 2414, +10 / −16, gives 1169; rest 0.04 2411; width test
+  only 2420; only on pieces under 4 cm (`'sliver'`) 2422, on the five tiles 32_23 1054 (the footbridges −6), 29_18
+  3029, 29_19 441, 46_52 6812 (+4 / −4), 60_1 1019); a crossing snapped onto the same cutter's earlier crossing on
+  that edge (`SNAP_SAME_CUTTER` 5 / 2 cm: 2359 / 2397); `WMO_MIN_REST_WIDTH` 0 on the five tiles 32_23 1054, 29_18
+  3029, 29_19 441, 46_52 6811, 60_1 1019.
 - Cutting triangles instead of merged polygons (716 / 737); cutting the pre-cut polygons' fan triangles
   (`WMO_FAN_CUT_TRIS` re-checked 874); rule 3 left out (`WMO_RULES=('cut',)`: little, but the battlements need it);
   the stage-1 finish before neighbours take the stage-1 polygons (29_19 −7); stage-1 pieces under 0.01 yd² dropped

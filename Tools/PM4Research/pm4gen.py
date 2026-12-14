@@ -836,6 +836,8 @@ _SPLIT_SNAP_ARR = None
 SPLIT_SNAP_REL = False  # experiment: SPLIT_SNAP as a fraction of the split edge's length
 SPLIT_ON_EPS = 0.0  # experiment: yd, see _split
 SPLIT_SNAP_MODEL = True  # SPLIT_SNAP only onto the model's kept floor vertices (onto any: 32_23 1023, 29_19 430)
+SNAP_SAME_CUTTER = 0.0  # experiment: yd, a crossing point this close to an edge end made by an earlier plane of the same cutter (in the same subtract_cut step) moves onto it
+_SNAP_NEW = None
 REMERGE_TJ = 0.0  # experiment: yd, the re-merge after each own cutter (_remerge_pieces) first inserts T-junction vertices within this
 CUT_CHORD_ORDER = None  # experiment: the supported planes of a cut applied by the length of their chord across the piece ('short' first, 'long' first)
 
@@ -848,6 +850,58 @@ def _chord_order(P, planes):
     key = [chord(pl) for pl in planes]
     order = sorted(range(len(planes)), key=lambda k: key[k] if CUT_CHORD_ORDER == 'short' else -key[k])
     return [planes[k] for k in order]
+
+
+CUT_SIZE_PER_RECEIVER = None  # experiment: a cut part under the minimum area / width is still removed when the same cutter removes an accepted part of the same receiver (True; 'width': only the width test waived; 'sliver': only on pieces thinner than SLIVER_PIECE)
+SLIVER_PIECE = 0.04
+CUT_DEFER_COVERED = None  # experiment: a side plane whose chord beyond the removed part lies under another cutter that would cut there is applied last ('any' sample point, 'all', 'mid')
+
+
+def _inside_xy(C, q):
+    sa = np.sum(C[:, 0] * np.roll(C[:, 1], -1) - np.roll(C[:, 0], -1) * C[:, 1])
+    e = np.roll(C[:, :2], -1, axis=0) - C[:, :2]
+    cr = e[:, 0] * (q[1] - C[:, 1]) - e[:, 1] * (q[0] - C[:, 0])
+    return bool(np.all(cr * np.sign(sa) > 1e-9))
+
+
+def _defer_covered(P, R, planes, others, cutters, pl, dzm, clr):
+    """CUT_DEFER_COVERED: the side planes whose extension (their chord across piece P outside the removed part R) lies
+    under another cutter within its cut band go after the others (stable)."""
+    def covered(n, d):
+        if abs(n[2]) > 1e-9:
+            return False
+        s = _crossing(P, n, d)
+        if s is None:
+            return False
+        c0, c1 = np.asarray(s[0]), np.asarray(s[1])
+        L = np.linalg.norm((c1 - c0)[:2])
+        if L < 1e-6:
+            return False
+        on = R[np.abs(R @ n - d) <= 1e-3]
+        if len(on) < 2:
+            return False
+        t = (on[:, :2] - c0[:2]) @ (c1 - c0)[:2] / L ** 2
+        hits = []
+        for a, b in ((0.0, t.min()), (t.max(), 1.0)):
+            if (b - a) * L < 0.01:
+                continue
+            fr = (0.5,) if CUT_DEFER_COVERED == 'mid' else (0.1, 0.3, 0.5, 0.7, 0.9)
+            for f in fr:
+                q = c0 + (c1 - c0) * (a + (b - a) * f)
+                hit = False
+                for w2 in others:
+                    if _inside_xy(cutters[w2], q):
+                        n2, d2 = pl[w2]
+                        h = (d2 - n2 @ q) / n2[2]
+                        if dzm[w2] < h < clr[w2]:
+                            hit = True
+                            break
+                hits.append(hit)
+        if not hits:
+            return False
+        return all(hits) if CUT_DEFER_COVERED == 'all' else any(hits)
+    flags = [covered(n_, d_) for n_, d_ in planes]
+    return [p for p, f in zip(planes, flags) if not f] + [p for p, f in zip(planes, flags) if f]
 
 
 CUTTER_EDGE_ORDER = None  # experiment: order of a cutter's side planes in subtract_cut ('reverse', 'rot1'-'rot3', 'longest', 'shortest')
@@ -893,6 +947,13 @@ def _split(poly, n, d, eps=None):
             if tuple(p) > tuple(q):
                 p, q, sp, sq = q, p, sq, sp
             c = p + (q - p) * (sp / (sp - sq))
+            if _SNAP_NEW is not None:
+                # experiment: a crossing this close to an edge end the same cutter's earlier plane made is that end
+                for e_ in (p, q):
+                    if tuple(np.round(e_, 6)) in _SNAP_NEW and np.linalg.norm(c - e_) < SNAP_SAME_CUTTER:
+                        c = np.array(e_, np.float64)
+                        break
+                _SNAP_NEW.add(tuple(np.round(c, 6)))
             if SPLIT_SNAP and _SPLIT_SNAP_ON:
                 # experiment: a crossing this close to an endpoint is that endpoint (the cut bends through it)
                 okp = _SPLIT_SNAP_TO is None or tuple(np.round(p, 4)) in _SPLIT_SNAP_TO
@@ -913,7 +974,7 @@ def _split(poly, n, d, eps=None):
                     c = q
             f.append(c)
             b.append(c)
-    if SPLIT_SNAP and _SPLIT_SNAP_ON:
+    if (SPLIT_SNAP and _SPLIT_SNAP_ON) or _SNAP_NEW is not None:
         f = [v for i, v in enumerate(f) if not np.array_equal(v, f[i - 1])] if len(f) > 1 else f
         b = [v for i, v in enumerate(b) if not np.array_equal(v, b[i - 1])] if len(b) > 1 else b
         f = f if len(f) >= 3 and area3d(np.asarray(f)) > 1e-9 else []
@@ -1070,7 +1131,7 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
     Returns [(triangle index, polygon)]."""
     min_removed = MIN_REMOVED if min_removed is None else min_removed
     faces = SUBTRACT_FACES if faces is None else faces
-    global _CUT_TAGS
+    global _CUT_TAGS, _SNAP_NEW
     if not len(cutters):
         whole = [(j, T[j]) for j in walk]
         _CUT_TAGS = [(-1, -1)] * len(whole)
@@ -1128,7 +1189,9 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
         pieces = [list(A)]
         tag = {}
         for w in cand:
+            _SNAP_NEW = set() if SNAP_SAME_CUTTER else None
             nxt = []
+            small_, any_acc_ = [], False
             fragments = [] if history is not None else None
             for P in pieces:
                 if allow_piece is not None and not allow_piece(j, w, P, hs):
@@ -1179,6 +1242,9 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                             planes = _long_cut_side_first(Ra, planes)
                         elif CUT_CHORD_ORDER and len(planes) > 1:
                             planes = _chord_order(np.asarray(P, np.float64), planes)
+                        elif CUT_DEFER_COVERED and len(planes) > 1:
+                            planes = _defer_covered(np.asarray(P, np.float64), Ra, planes, [c for c in cand if c != w],
+                                                    cutters, pl, dzm, clr)
                 for n_, d_ in planes:
                     f, b = _split(inside, -n_, -d_)      # front of (-n): n.q - d < 0 side is "inside"
                     if f is None:
@@ -1206,8 +1272,11 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                 if fragments is not None:
                     fragments.append(_CutFragment(P, removed, rest, accepted, False))
                 if not accepted:
+                    if CUT_SIZE_PER_RECEIVER:
+                        small_.append((P, rest, inside))
                     nxt.append(P)
                     continue
+                any_acc_ = True
                 if on_cut is not None:
                     on_cut(j, w, P, inside)
                 first = tag.get(id(P), (int(w), int(w)))[1]
@@ -1227,6 +1296,19 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                         index = next(i for i, f in enumerate(fragments) if f is part)
                         fragments[index] = part._replace(accepted=True, extended=True)
                 history[j].append((w, fragments))
+            if small_ and any_acc_:
+                # experiment: a removal too small on its own goes when the same cutter removes an accepted part of the receiver
+                for P_, rest_, inside_ in small_:
+                    if CUT_SIZE_PER_RECEIVER == 'width' and area3d(np.asarray(inside_)) < min_removed:
+                        continue
+                    if CUT_SIZE_PER_RECEIVER == 'sliver' and _thickness(np.asarray(P_, np.float64)) >= SLIVER_PIECE:
+                        continue
+                    pos_ = next((i_ for i_, ring_ in enumerate(nxt) if ring_ is P_), None)
+                    if pos_ is None:
+                        continue
+                    nxt[pos_:pos_ + 1] = rest_
+                    for b_ in rest_:
+                        tag[id(b_)] = (int(w), tag.get(id(P_), (int(w), int(w)))[1])
             if remerge and len(nxt) > 1 and (len(nxt) != len(pieces) or any(a_ is not b_ for a_, b_ in zip(nxt, pieces))):
                 old_first = min([tag[id(a_)][1] for a_ in nxt if id(a_) in tag] or [int(w)])
                 if WMO_REMERGE_SCOPE == 'new' and remerge_pieces is None:
@@ -1241,6 +1323,7 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
             pieces = nxt
         out += [(j, np.array(P)) for P in pieces]
         _CUT_TAGS += [tag.get(id(P), (-1, -1)) for P in pieces]
+    _SNAP_NEW = None
     return out
 
 

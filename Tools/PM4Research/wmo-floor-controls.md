@@ -171,6 +171,21 @@ corners but one or two, mostly a cut corner slid 6 mm–5 cm along a ring edge; 
 a constant 2.002 / 2.003 / 2.005 gives +4 / −3 / −29. Snapping crossings within 5 cm onto a kept floor vertex
 (`SPLIT_SNAP`, vanilla-era files) gained 32_23 +8, 29_19 +3.
 
+**Small-shift traces on 46_52 (December 14, no neighbours).** Of 433 off corners, the file's lies on our receiver
+edge (median 0.8 mm) but 280 lie on no side, plane or clearance line of a cutter over them, nor of our stage-1 pieces
+(3 mm; the file stores 46_52 to 2 mm). Three traced kinds (scratch `trace1.py`, `trace2.py`):
+- Hut01 1327517 MSUR 1169 (receiver 24 under roof-ridge cutters 213 / 215): cutter 213 acts first and splits the
+  whole receiver along its bottom side extended 2 yd under 215; 215's side runs 1–2 cm above that line and the 4 cm
+  rest rule gives the sliver to 215's removed part. The file's edge is 215's side: no extension under 215. Shortest
+  chord first, or rest width 0 with thin removals of a piece under 4 cm allowed when the cutter removes a real part
+  of the receiver, give 1169 exactly; both lose elsewhere (PM4.md, Ruled out).
+- Tower 1327518 MSUR 188 (receiver 470, triangle cutter 529 whose corner lies 9 cm outside the receiver): sides e0
+  and e1 cross the receiver edge 4.6 cm apart; ours keeps e1's crossing and its 10 yd extension, the file's edge
+  runs from the same far point to e0's crossing (a chord, 0.17° off). Snapping onto the same cutter's earlier
+  crossing loses.
+- Hut03 1414775 MSUR 2771 (receiver 537): the file trims a 4–6 cm wedge along the ridge with neighbour floor 539;
+  the edge lies on no cutter side, plane or collision plane (539's plane 5–9 cm above it).
+
 **Always-missed FARM and HumanTwoStory rings.** 20 FARM and 18 HumanTwoStory rings are missed on every placement of
 29_18 / 29_19, mostly near misses:
 - FARM loft (z 15.54, 29_18 1092720 rings 2480 / 2481 / 2484 / 2485): the file's line runs from (−0.6701, 7.3775)
