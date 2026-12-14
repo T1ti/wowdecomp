@@ -1167,6 +1167,7 @@ def _recv_order_key(A, C, plane):
     return h if CUT_RECV_ORDER == 'h' else -h
 
 
+_REMERGE_LOG = None  # diagnosis: a list collecting the shared edge (two 3D points) of every join of the re-merge after each own cutter
 _CUT_LOG = None  # diagnosis: a list collecting (verdict, receiver, cutter, piece, removed part) of every own-cut test with a removed part
 CLEAR_REF_PART = 'both'  # experiment: which bounds CLEAR_REF replaces: 'both', 'zero' (the cutter's own plane only), 'clear' (the 2 yd one only)
 CLEAR_REF = None  # experiment: the clearance (and the cutter's own plane) measured from the receiver piece's plane, not its
@@ -1322,7 +1323,17 @@ def _remerge_pieces(pieces, bends=None):
         # experiment: a piece vertex on another piece's edge is inserted there, so pieces meeting at a T-junction join
         loops = [tuple(lp) for lp in _ruled_out('insert_tjunctions')(V, loops, tol=REMERGE_TJ)]
     trace = [] if bends is not None else None
-    rings = directed_merge(V, loops, np.zeros(len(loops), int), np.ones(len(loops), bool), 'drop', track=trace)
+    global _JOIN_LOG
+    if _REMERGE_LOG is not None:
+        jl_, _JOIN_LOG = _JOIN_LOG, []
+    try:
+        rings = directed_merge(V, loops, np.zeros(len(loops), int), np.ones(len(loops), bool), 'drop', track=trace)
+    finally:
+        if _REMERGE_LOG is not None:
+            for e_ in _JOIN_LOG:
+                lp_ = e_['loop']
+                _REMERGE_LOG.append((V[lp_[e_['k']]].copy(), V[lp_[(e_['k'] + 1) % len(lp_)]].copy()))
+            _JOIN_LOG = jl_
     if trace is not None:
         for i, (ring, info) in enumerate(zip(rings, trace)):
             raw = info['loop']

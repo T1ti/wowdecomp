@@ -894,6 +894,14 @@ generated ring (32_23 138, 46_52 huts 475), most lie on no source edge, cutter s
 32_23 footbridges hold 16 of these 58), then a cutter side's extension (29 and 67), a stage-1 fan diagonal (13 and 21); half of the
 unexplained ones bound floor the file removes and the generator keeps.
 
+**Order effects are small; the misses are systematic (2026-12-14, `mirror.py` scratch).** The Tuskarr huts are
+mirror-symmetric about y = 0 in model space in large parts (35% of Hut01's vertices have a mirror vertex). Of our
+ring pairs that are mirror images, both halves match the file in 178 / 145 (Hut01 / Hut03), one half in 17 / 18 (the
+file breaks the symmetry: an order effect we lack) and neither in 49 / 41 (the same error on both sides). Of the file's
+mirror pairs we break 14 / 28. Rings without a mirror twin in the file match far less (Hut01 440 of 863 against 361
+of 382). So most misses come from a rule applied the same way on both halves, not from triangle, vertex or cutter
+order; this agrees with the stage-2 order oracle (+4 on 32_23, +17 on 46_52).
+
 **WMO floor misses, by kind** (`python -I floor_misses.py 32_23`, 2026-12-13):
 
 | kind of miss | 32_23 | 29_19 | what it needs |
