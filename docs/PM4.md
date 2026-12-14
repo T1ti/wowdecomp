@@ -1129,6 +1129,26 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   shortest edge first; `WMO_FINISH_POOL` 'start' / 'old', the older vertex kept): 32_23 1047 / 1049, 29_19 437 / 441,
   46_52 three models 1582 / 1608 against 1644. Of the near-miss corners shifted 6 mm–10 cm, 23 of 139 (32_23 + 29_19)
   and 135 of 709 (46_52) sit on a vertex of another generated ring.
+- Per receiver, the own cutters in another order (`CUT_RECV_ORDER` 'area' / 'area_asc' / 'h' / 'h_desc' / 'dist': xy
+  overlap largest / smallest first, mean height over the receiver lowest / highest first, overlap nearest the
+  receiver's vertex 0): 32_23 1048 / 1036 / 1046 / 1034 / 1050 against 1060; 46_52 three models 1600 / 1614 / 1610 /
+  1599 / 1599 against 1644. The cutter list order stands.
+- After the 5 cm removal rule (32_23 1062, 29_18 3042, 29_19 441; 46_52 Tower + Hut01 + Hut03 isolated 1652): merged
+  own cutters under an area (`WMO_CUTTER_MIN_POLY` 0.03 / 0.05 / 0.07 / 0.1: 32_23 1062 / 1062 / 1053, 46_52 1653 /
+  1655 / 1653 / 1641); the own crossing bound as the chord where the cutter's outline meets the piece's plane
+  (`CHORD_ZERO` newell0 / lsq / orig: 32_23 1062, 46_52 1652 / 1647 / 1654); the neighbours' fanned cutters rounded to
+  float32 stored coordinates (`OTHERS_CUTTER_SNAP32`: 29_19 447, 29_18 3035); the stage-2 cut by width alone
+  (`OTHERS_MIN_REMOVED` 0 with 4 / 5 cm: 29_18 3037 / 3042, 0.005 with 5 cm 3043; 29_19 441).
+- The removal decision by the removed part's size alone (32_23 + 46_52 huts, our decisions where they decide the
+  outcome, against the file): the best single threshold of each measure is right on 491–492 of 514 (32_23) and on
+  3923–3967 of 4207 (46_52): xy width (2 × area / longest edge) 4.8 cm, 3D width 4.4 cm, minimum width 2.8 cm,
+  2 × area / perimeter 1.9 cm, area 0.0027 yd². On 46_52 159 cuts the file does not make remain (their cutters are
+  smaller, median 0.34 against 0.72 yd², same flags, present in the file's floor as often: 32_23 12 / 4 against 459 /
+  18) and 84 thin parts it removes. Parts wholly in the last 10 cm under the 2 yd line: the file keeps 6 and removes
+  22 (32_23), 6 / 25 (46_52).
+- The file's lines inside our rings that follow nothing (46_52 huts, 266): 63 follow a level line of a cutter that does
+  not lie in the floor (38 at its plane, 11 at 0.03 yd, 1 at 2 yd; the rest have no cutter over them); 112 run between
+  two points on cutter sides (chords), 41 from a cutter side to a model vertex.
 - Lines carried into a neighbouring receiver: of the file's edges inside our rings that follow a cutter side's
   extension, 30 of 30 (32_23) and 76 of 77 (46_52 huts) lie in a pre-cut polygon that the same cutter overlaps, so a
   cutter-major cut with a re-merge across receivers would not make them.

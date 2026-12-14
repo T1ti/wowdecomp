@@ -659,6 +659,7 @@ WMO_MIN_REMOVED_WIDTH = 0.05  # yd: a WMO's own (stage-1) cut is skipped when th
 # (2 x xy area / longest xy edge; 0: 32_23 980, 29_19 399, 29_18 2612; 0.02 / 0.06 / 0.1: 982 / 982 / 979; 2026-12-14, with
 # no area minimum: 0.04 1058 / 3009 (29_18), 0.05 1062 / 3042 / 441 / 6829 / 1019 on the five tiles, 0.055 1058 / 3042, 0.06 1056 / 3041)
 M2_MIN_REMOVED_WIDTH = 0.04  # yd: the same in the M2 cut (0: M2 29_18 213 against 214)
+OTHERS_MIN_REMOVED = None  # experiment: yd2, the minimum removed area in the WMOs' stage-2 cut by other objects (None: MIN_REMOVED)
 OTHERS_MIN_REMOVED_WIDTH = 0.04  # yd: the same in the WMOs' stage-2 cut by other objects (0: 29_18 3023; 0.05 / 0.06 / 0.08: 3032 / 3031 / 3027; once 29_19 405 against 407)
 WMO_CUTTER_STRAIGHT_TOL = 0.007  # yd: the same for the merge that builds a WMO's own cutters (None: 29_18 -20, 46_52 -11; once 32_23 975)
 WMO_FINAL_EPS = None  # experiment: inward-bend limit of the stage-2 WMO merge (None: STRICT_EPS)
@@ -1120,6 +1121,7 @@ CHORD_ORDER = 'ring'  # 'ring': the chord planes in the clipped outline's order;
 CHORD_LOWER = 0.0  # yd: the lower chord (the cutter above the piece's plane), None: no lower chord
 
 
+OTHERS_CUTTER_SNAP32 = False  # experiment: the neighbours' fanned stage-1 cutters placed and rounded to float32 stored coordinates
 CUT_RECV_ORDER = None  # experiment: per receiver, the own cutters in another order: 'area' / 'area_asc' (xy overlap
                        # with the receiver, largest / smallest first), 'h' / 'h_desc' (the cutter's mean height over the
                        # receiver's plane in the overlap), 'dist' (overlap centroid from the receiver's vertex 0)
@@ -1194,6 +1196,48 @@ def _clear_ref_planes(P, A, n, d, clr, with0):
     if with0:
         out.append((np.array([-av[0], -av[1], 0.0]) / la, b / la))      # h > 0
     return out
+
+
+CHORD_ZERO = None  # experiment: for a cutter that may cross the floor, the bound "above the cutter's plane" replaced by the
+                   # chord(s) where the cutter's 3D outline meets the piece's plane: 'newell0' / 'lsq' / 'orig' (the piece's or the
+                   # source polygon's plane)
+
+
+def _zero_chords(P, C, A):
+    """The vertical planes along which the cutter outline C (3D) passes from above to below the plane of piece P
+    (inside: n.q - d < 0 on the side where C is above), or None when C does not cross it."""
+    P = np.asarray(P, np.float64)
+    if CHORD_ZERO == 'lsq':
+        nP, dP = fit_plane(P)
+    else:
+        Q = np.asarray(A, np.float64) if CHORD_ZERO == 'orig' else P
+        nP = newell(Q)
+        nP = nP / np.linalg.norm(nP)
+        dP = float(nP @ Q[0])
+    if nP[2] < 0:
+        nP, dP = -nP, -dP
+    C = np.asarray(C, np.float64)
+    h = C[:, 2] - (dP - C[:, :2] @ nP[:2]) / nP[2]
+    up, down = None, None
+    for k in range(len(C)):
+        hp, hq = h[k], h[(k + 1) % len(C)]
+        if (hp > 0) != (hq > 0):
+            t = hp / (hp - hq)
+            q = C[k, :2] + t * (C[(k + 1) % len(C), :2] - C[k, :2])
+            if hp > 0:
+                down = q
+            else:
+                up = q
+    if up is None or down is None or np.linalg.norm(up - down) < 1e-6:
+        return None
+    # the outline runs above the plane from `up` to `down`; the inside (above) side of the chord holds those corners
+    nv = np.array([-(down[1] - up[1]), down[0] - up[0], 0.0])
+    nv /= np.linalg.norm(nv)
+    d0 = nv[:2] @ up
+    above = C[h > 0][:, :2]
+    if np.mean(above @ nv[:2] - d0) > 0:
+        nv, d0 = -nv, -d0
+    return [(nv, d0)]
 
 
 def _chord_planes(P, C, clr, A, lower=0.0):
@@ -1416,6 +1460,10 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                         planes = hs[w][:ne[w]] + ref_[:1] + hs[w][ne[w] + 1:]
                     elif ref_ is not None:
                         planes = hs[w][:ne[w]] + ref_ if order == 'edges' else ref_ + hs[w][len(hs[w]) - ne[w]:]
+                if CHORD_ZERO and plane0 is not None and plane0[w] and order == 'edges' and len(planes) == len(hs[w]):
+                    zc_ = _zero_chords(P, cutters[w], A)
+                    if zc_ is not None:
+                        planes = list(hs[w][:-1]) + zc_
                 if CHORD_CLIP:
                     planes = _chord_planes(P, cutters[w], clr[w], A, CHORD_LOWER if (plane0 is not None and plane0[w]) else None)
                     if planes is None:
@@ -2582,6 +2630,8 @@ def cutter_polygons(o):
             o['_cutter_polygons'] = cutter_polygons(export)
             return o['_cutter_polygons']
         Ps = o.get('_stage1', [])
+        if OTHERS_CUTTER_SNAP32 and Ps:
+            Ps = [snap32(np.asarray(P, np.float64)) for P in Ps]
         vw, inv = np.unique(np.round(np.vstack(Ps), 6), axis=0, return_inverse=True) if Ps else (np.zeros((0, 3)), [])
         ft, fg, k_ = [], [], 0
         for P, gp in zip(Ps, o.get('_stage1_g', [0] * len(Ps))):
@@ -3469,7 +3519,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                     pcs = subtract_cut(polys, np.arange(len(polys)), Co, np.full(len(Co), M2_CLEARANCE),
                                        np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ),
                                        np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
-                                       faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, keep_overlap=_ruled_out('_final_keep')(Co) if OTHERS_CASCADE_FINAL == 'decide' else None,
+                                       faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, min_removed=OTHERS_MIN_REMOVED, keep_overlap=_ruled_out('_final_keep')(Co) if OTHERS_CASCADE_FINAL == 'decide' else None,
                                        strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT)
                     cnt_j = collections.Counter(j for j, _ in pcs)
                     nloops, nlg, nfr, nmk, nfan, ncut = [], [], [], [], [], []
@@ -3526,7 +3576,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 elif Co:
                     pcs = subtract_cut(fanw, np.arange(len(fanw)), Co, np.full(len(Co), M2_CLEARANCE),
                                        np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ), np.full(len(Co), OTHERS_PLANE0), SUBTRACT_ORDER,
-                                       faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, keep_overlap=_ruled_out('_final_keep')(Co) if OTHERS_CASCADE_FINAL == 'decide' else None,
+                                       faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, min_removed=OTHERS_MIN_REMOVED, keep_overlap=_ruled_out('_final_keep')(Co) if OTHERS_CASCADE_FINAL == 'decide' else None,
                                        strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT)
                     cnt_j = collections.Counter(j for j, _ in pcs)
                     cut2 = [cnt_j[j] > 1 or not np.array_equal(P, fanw[j]) for j, P in pcs]
