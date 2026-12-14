@@ -704,10 +704,10 @@ points our output lacks the file also lacks (right removals) or keeps (wrong rem
 cutter 0–2.05 yd above each point.
 
 - **Half of it is a height artefact.** Checking our cover within 5 cm, 401 yd² on 29_18 look wrongly removed; within
-  30 cm, 185 yd² on both tiles (right removals 11748 yd²). The rest is floor we have inside a larger polygon merged across a fold,
-  whose plane lies more than 5 cm off the file's there: four FARMs on 29_18 (1092738, 1092740, 1092780, 1092791;
-  msur 3072, 3205, 3985, 4135, about 21 yd² each) show the same ring, split at the fold in the file and merged across
-  it by us. That is a partition error, not a removal one.
+  30 cm, 185 yd² on both tiles (right removals 11748 yd²). The rest is floor we have, in a ring split differently whose
+  plane (the rings are not planar) lies more than 5 cm off the file's there. Four FARMs on 29_18 (1092738, 1092740,
+  1092780, 1092791; msur 3072, 3205, 3985, 4135, about 21 yd² each) show it; first read as a merge across a fold, they
+  are a 7 cm sliver the cut by others removes at a corner ([evening](#december-14-evening--the-four-farm-folds-the-cascade-with-the-original-floors)).
 - **What is left is mostly a cascade.** Of the 185 yd², 122 lie under a cutter whose own floor the file does not have
   at that point, against 658 of the 4550 yd² of right removals with a cutter above. Placement order does not separate them
   (before / after: wrong 76 / 43, right 264 / 110), nor uid order. What lies above the missing cutter floor does,
