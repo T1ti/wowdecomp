@@ -924,7 +924,11 @@ order; this agrees with the stage-2 order oracle (+4 on 32_23, +17 on 46_52).
   ring 56 / 120 (base 48), with the file's neighbour floors as cutters too 59 / 120, and then the cut on whole
   pieces / fanned pieces / per fan triangle / along every plane 61 / 58 / 52 / 55; other rings 91 / 272 (base 99).
   Right stage-1 polygons are worth at most about +54 on 29_19; the neighbour cut loses half its rings even with
-  the file's input and cutters.
+  the file's input and cutters. Of the oracle's failures with no neighbour cutter over them, all are tile-border rings
+  (placements 1092797, 1092800, 1092801): the file keeps clipped fan triangles apart where we merge them, or has a
+  corner 5 cm inside the border (msur 232: (10133.387, 15665.268) where our clip has two border points 0.10 yd apart).
+- Tile-border rings (a corner on the border), matched / recorded: 29_18 67 / 138, 29_19 68 / 143, 46_52 187 / 251,
+  60_1 52 / 61 (other rings 2975 / 5596, 373 / 623, 6642 / 8938, 967 / 987).
 
 **WMO floor misses, by kind** (`python -I floor_misses.py 32_23`, 2026-12-13):
 
