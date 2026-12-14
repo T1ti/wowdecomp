@@ -674,6 +674,15 @@ TaurenHutD placements that also gain with `SPLIT_SNAP`: on that tile one model b
 TaurenHutB behaves newer). The five benchmark tiles are unchanged. Both rules are stage-1 (per model) rules, so the
 version may follow a per-model stage-1 result rebuilt at different times rather than the tile; too few models sit
 on both kinds of tile to tell.
+
+**The newer tiles keep the same pipeline and thresholds (2026-12-14).** Each own-cut and stage-1 setting moved
+once on 46_52 (isolated: 6807) and 47_52 (with neighbours: 4308): partition cells off, clearance strip off, no re-merge
+per cutter, removed width 0 / 0.08, rest width 0 / 0.08, cut dz 0 / 0.1, minimum cut 0.005 / 0.02, no own-plane
+bound, uncut pieces first, no stage-1 finish, straight limits 1 / 15 mm (model, cutter, stage 2), no cutter or
+source width filter, every cutter plane, Newell plane, height order, strip triangulation, strip area 0, clearance
+1.95 / 2.05. None gains on both (best 47_52 +8 with removed width 0.08, 46_52 −38). Nor does any snap on 46_52: onto
+any edge end 5 / 2 / 1 cm 6648 / 6716 / 6772, the vertex pool 6734, `ON_EPSILON` 1 cm 6709. The versions differ so
+far only in the snap (old only) and the 0x40 faces (old only); the 46_52 small shifts are not either.
 - **WMOs: merged before the cut.** Cutting the merged polygons instead of the triangles gains everywhere (32_23 716 →
   737, 46_52 5374 → 5623). M2s cut triangles: their cut pieces keep the vertex 0 of the triangle they came from (11
   windmill polygons lose it with the polygon cut).
