@@ -566,10 +566,10 @@ M2_CUT_POLYGONS = False  # M2 floors: merge the (tile-clipped) triangles, cut th
 WMO_CUT_POLYGONS = True  # WMO floors: cut the merged polygons (then merge the pieces again) instead of the triangles
 WMO_CUTTER_SKIP_FLAGS = 0  # MOPY bits whose walkable faces do not cut the WMO's own floors (0x40: 32_23 743, 46_52 5518)
 WMO_FLOOR_SKIP_FLAGS = 0  # MOPY bits whose walkable faces are not WMO floors (0x40: 32_23 736)
-WMO_FLOOR_SKIP_RENDER40 = 0x2  # walkable MOPY 0x40 faces without 0x08 (render 0x60) are not floors in WMOs whose MOHD flags
+WMO_FLOOR_SKIP_RENDER40 = 'tile2'  # walkable MOPY 0x40 faces without 0x08 (render 0x60) are not floors in WMOs whose MOHD flags
 # lack this bit (the vanilla-era files: farms, HumanTwoStory, footbridge, DragonIsles; not the Northrend ones, where they are floors);
 # applied before rule 3 (0: off; +39 / -16 and 346 fewer polygons on the five tiles, Northrend unchanged, wmo-floor-controls.md)
-WMO_CUTTER_SKIP_RENDER40 = 0x2  # the same faces do not cut the WMO's own floors either (0: off; then +78 / -38: every farm,
+WMO_CUTTER_SKIP_RENDER40 = 'tile2'  # the same faces do not cut the WMO's own floors either (0: off; then +78 / -38: every farm,
 # the footbridges +17, DragonIsles_C +2; HumanTwoStory -20, whose three walkable 0x60 faces cut in the file)
 WMO_CUTTER_MIN_NZ = 0.0  # normal z a walkable face needs to cut the WMO's own floors (0.63: 32_23 743, 46_52 5549)
 WMO_OWN_ORDER = 'list'  # order of a WMO's own cutters: 'list' (merge order; 'height' 32_23 735, 29_18 1508), 'highest', 'area', 'reverse'
@@ -828,6 +828,8 @@ SPLIT_SNAP = 0.05  # yd: in the own (stage-1) WMO cut a crossing point this clos
 _SPLIT_SNAP_ON = False
 _SPLIT_SNAP_TO = None
 SPLIT_SNAP_ERA = 'tile'  # no SPLIT_SNAP on a newer tile (_newer_tile: any Northrend WMO on it); an int: in files with these MOHD flags
+PLANE_SHARE = None  # experiment: (1 - cos, yd): the own cut's cutter side planes shared per model (_shared_plane)
+PLANE_AXIS = 0.0  # experiment: sine; the own cut's cutter side normals this close to a model axis snapped onto it
 REST_TINY = 0.0  # experiment: yd, in every cut a part split off a piece is tiny (qbsp WindingIsTiny, edges this long) and goes with the removed part
 SPLIT_SNAP_POOL = False  # experiment: SPLIT_SNAP onto the nearest model floor vertex, not only the edge's ends
 _SPLIT_SNAP_ARR = None
@@ -1061,6 +1063,10 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
             if ln < 1e-9:
                 continue
             nv = nv / ln * (1 if sa > 0 else -1)       # points into the cutter
+            if _PLANES_ON:
+                nv, dv = _shared_plane(-nv, -(nv @ a), (a + b) / 2)
+                edges.append((nv, dv))
+                continue
             edges.append((-nv, -(nv @ a)))             # inside: n.q - d < 0
         height = [(-n, -(d - clr[w] * n[2]))] if split_clearance else []
         if plane0 is not None and plane0[w]:
@@ -2126,6 +2132,34 @@ def _m2_cutters(o, others, min_tri):
     return (np.concatenate(out), np.concatenate(oth)) if out else (np.zeros((0, 3, 3)), np.zeros(0, bool))
 
 
+def _shared_plane(n, d, mid):
+    """The own cut's vertical cutter side planes as one plane list per model (as qbsp's FindFloatPlane): a plane within
+    PLANE_SHARE (normal: 1 - cos, distance: yd) of one already used, either way round, is that plane; a normal within
+    PLANE_AXIS (sine) of a model axis is snapped onto it first (qbsp's SnapVector), through the edge's midpoint."""
+    if PLANE_AXIS:
+        for k in (0, 1):
+            if abs(n[k]) >= 1 - PLANE_AXIS ** 2 / 2:
+                sign_ = 1.0 if n[k] > 0 else -1.0
+                n = np.zeros(3)
+                n[k] = sign_
+                break
+        d = float(n @ mid)
+    if PLANE_SHARE:
+        cn, cd = PLANE_SHARE
+        for m, e in _PLANE_LIST:
+            dot = float(n @ m)
+            if dot >= 1 - cn and abs(d - e) <= cd:
+                return m, e
+            if dot <= -(1 - cn) and abs(d + e) <= cd:
+                return -m, -e
+        _PLANE_LIST.append((n, d))
+    return n, d
+
+
+_PLANE_LIST = []
+_PLANES_ON = False
+
+
 def _is_tiny(P, edge):
     """qbsp's WindingIsTiny: fewer than 3 edges at least `edge` long."""
     return int((np.linalg.norm(np.roll(P, -1, axis=0) - P, axis=1) >= edge).sum()) < 3
@@ -2148,6 +2182,19 @@ def _newer_tile(o):
 
 
 _NEWER_TILE = {}
+
+
+def _older_logic(o, era):
+    """Whether an era-split rule's older behaviour applies to object o: era 'tile' (the tile is not newer,
+    _newer_tile), 'path' (the model is not under Northrend / expansion02), or MOHD flags (the file has none of them)."""
+    if era == 'tile':
+        return not _newer_tile(o)
+    if era == 'tile2':
+        # the tile is not newer and the file itself is not a newer export (MOHD 0x2)
+        return not _newer_tile(o) and not (models.wmo_root_flags(o['m']['file']) & 0x2)
+    if era == 'path':
+        return not _is_northrend(o['m']['file'])
+    return not (models.wmo_root_flags(o['m']['file']) & era)
 
 
 def cutter_polygons(o):
@@ -2528,9 +2575,9 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None):
         keep &= ~bad_
         if WMO_CUTTER_SOURCE_FILTER:
             walk = walk & ~bad_
-    if WMO_FLOOR_SKIP_RENDER40 and not (models.wmo_root_flags(o['m']['file']) & WMO_FLOOR_SKIP_RENDER40):
+    if WMO_FLOOR_SKIP_RENDER40 and _older_logic(o, WMO_FLOOR_SKIP_RENDER40):
         keep &= (f & 0x48) != 0x40
-    if WMO_CUTTER_SKIP_RENDER40 and not (models.wmo_root_flags(o['m']['file']) & WMO_CUTTER_SKIP_RENDER40):
+    if WMO_CUTTER_SKIP_RENDER40 and _older_logic(o, WMO_CUTTER_SKIP_RENDER40):
         walk = walk & ((f & 0x48) != 0x40)
     if 1 in rules or 2 in rules:
         js = np.flatnonzero(walk)
@@ -2851,6 +2898,9 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         else:
             newer_ = bool(SPLIT_SNAP_ERA and models.wmo_root_flags(o['m']['file']) & SPLIT_SNAP_ERA)
         _SPLIT_SNAP_ON = bool(SPLIT_SNAP or SPLIT_ON_EPS) and not newer_
+        global _PLANES_ON
+        _PLANES_ON = bool(PLANE_SHARE or PLANE_AXIS)
+        _PLANE_LIST.clear()
         try:
           pieces, partition_seams = _subtract_wmo_cells(
             polys, g, own, cutter_groups, raw=L, groups=_g, subdivision=subdivision, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
@@ -2861,6 +2911,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             strip=WMO_CLEARANCE_STRIP, skip_same_surface=True)
         finally:
             _SPLIT_SNAP_ON = False
+            _PLANES_ON = False
         if subdivision and subdivision.get('changed'):
             o['_separate_export'] = True
     else:

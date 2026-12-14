@@ -662,7 +662,18 @@ and behaves new. With the rule, every one of the 18 scored tiles takes its bette
 49_28 785, 49_51 664). The model's MOHD flags (0x2) are a worse marker: 46 Wrath files under Northrend have 0
 (Wintergrasp walls, ND_WinterOrc_Stables), and the vanilla ND_Necropolis01 and UndeadZiggurat have 0x2.
 Path and archive agree except two Wrath files outside the Northrend folder (ND_NerubianEntrance01, the Nexus
-platform). Open: whether the other era splits (MOPY 0x40 floors) are also per tile.
+platform).
+
+**The MOPY 0x40 rules by tile too (2026-12-14).** `WMO_FLOOR_SKIP_RENDER40` / `WMO_CUTTER_SKIP_RENDER40` applied by
+the model's MOHD flag (0x2: newer file) against by tile, on 46_52 and the 13 mixed tiles (`runw.py` scratch, WMO
+floors): by MOHD 36629 matched, by tile 38027, by model path 37681. By tile gains on every newer tile (34_43
+3699 → 4194, 47_52 4069 → 4308, 54_22 2799 → 2999, 35_43 1446 → 1629) but loses 15 on each older tile that holds the
+vanilla-path ND_Necropolis01 / UndeadZiggurat (MOHD 0x2: 49_28, 49_51). So the older behaviour applies on an older tile
+to a file without 0x2 (`'tile2'`, `_older_logic`): best or tied on every tile but 45_42 (1613 against 1644, three
+TaurenHutD placements that also gain with `SPLIT_SNAP`: on that tile one model behaves older on both rules while
+TaurenHutB behaves newer). The five benchmark tiles are unchanged. Both rules are stage-1 (per model) rules, so the
+version may follow a per-model stage-1 result rebuilt at different times rather than the tile; too few models sit
+on both kinds of tile to tell.
 - **WMOs: merged before the cut.** Cutting the merged polygons instead of the triangles gains everywhere (32_23 716 →
   737, 46_52 5374 → 5623). M2s cut triangles: their cut pieces keep the vertex 0 of the triangle they came from (11
   windmill polygons lose it with the polygon cut).
@@ -1051,7 +1062,9 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   exact), qbsp's ClipWindingEpsilon / `ON_EPSILON` / SubtractBrush fragments (≤ 1045); corners snapped to a floor
   vertex after the cut (`WMO_CUT_SNAP` 3–9 cm; the rule snaps in the split, `SPLIT_SNAP`); the split point welded to
   any model floor vertex within 3 / 5 cm, as qbsp's vertex pool (`SPLIT_SNAP_POOL` 1048 / 1046, 29_19 437 / 439 against
-  1054 / 441); slivers by qbsp's WindingIsTiny instead of the 4 cm width (`REST_TINY` 0.05: same WMO score, M2
+  1054 / 441); the own cut's cutter side planes shared per model when nearly equal (qbsp's FindFloatPlane;
+  `PLANE_SHARE` 1e-5 / 1 cm to 5e-4 / 4 cm: 32_23 1052–1014, 29_19 436–432 against 1060 / 441) or snapped onto a model axis
+  (qbsp's SnapVector; `PLANE_AXIS` 0.06° / 0.3° / 1.1°: 1060 / 1058 / 1034, 46_52 0.3° 6797 against 6812); slivers by qbsp's WindingIsTiny instead of the 4 cm width (`REST_TINY` 0.05: same WMO score, M2
   530 → 528; 0.1 / 0.2 worse); inside tests on cut pieces (parity, eight rays).
 - Cut order: own cutters by height (29_18 −200), highest, smallest first, reversed (`WMO_OWN_ORDER`); planes in the
   removed part's boundary order (46_52 +73/−309); re-merge between cutters off (`WMO_REMERGE_EACH=False` −13) or only
