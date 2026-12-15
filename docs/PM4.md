@@ -310,7 +310,8 @@ The recipe as far as the files pin it down; the subsections give the evidence.
    2. merge them per group into convex polygons, dropping corners within 7 mm of straight ([Merging](#merging));
    3. cut each merged polygon under the WMO's own merged floors (its walkable faces 5 cm wide or more, merged as in step 2; a
       cutter of an earlier WMO group cuts as its finished floors from this same step, in their output order and in its place in the
-      list, one of the same or a later group as its merged outline; 0.1–2 yd under their least-squares planes; a cut that
+      list, a finished floor that is not flat (a corner over 5 mm off its plane) as its fan triangles from vertex 0, each on its
+      own plane; one of the same or a later group as its merged outline; 0.1–2 yd under their least-squares planes; a cut that
       would remove a part thinner than 5 cm is skipped, whatever its area; a thin strip between the 2 yd line and
       the cutter's edge goes with a removed part of 0.3 yd² or more) and merge the pieces again, the cut pieces first
       (ordered by first cutter, ties by last cutter), then the uncut polygons; drop step groups the merge makes into a single polygon ([Removed floor](#removed-floor));
@@ -889,7 +890,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1071 / 1349 (79%), 29_18 3448 / 5734, 29_19 477 / 766, 46_52 7019 / 9189,
+Scores now (exact rings): WMO floors 32_23 1071 / 1349 (79%), 29_18 3478 / 5734, 29_19 480 / 766, 46_52 7021 / 9189,
 60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -1085,7 +1086,14 @@ finished stage-1 floors in their output order, one of the same group with its ou
 upper floor, group 1, as its finished pieces; the Westfall stable, one group, cuts its ground with the raw stair).
 29_18 3377 -> 3448 (+138 / -67), 29_19 474 -> 477, 46_52 7012 -> 7019 (+8 / -1), 32_23 and 60_1 unchanged; the
 isolated FARM 68 -> 70 of 82. The left half of FARM's upper strip is still wrong: it needs the roof 24 2 yd line run
-past the roof's outline (Ruled out, the own cut). 46_52 and 60_1 take about seven times as long (a second stage-1 pass).
+past the roof's outline (Ruled out, the own cut). A non-flat finished floor cuts as its fan triangles, each on its own
+plane (`WMO_OWN_INPLACE_FIN_SPLIT='fan'`): FARM's east roof quad joins two roof faces, and the file's floor corner at
+(6.049, -6.026) and line end at (3.675, -5.679) are exactly the 2 yd line of its fan triangle (v0, v2, v3) (1.966 yd at the
+corner; the quad's least-squares plane puts the line end at (3.838, -5.790)). Flat floors stay whole: fanning them too
+adds a kink where a fan diagonal crosses the 2 yd line. 29_18 3448 -> 3478 (+31 / -1), 29_19 477 -> 480, 46_52 7019 ->
+7021 (+3 / -1); isolated FARM 71 of 82. The own cut is cached per model and inputs (`OWN_CUT_CACHE`), and the group
+batches get only the cutters near their receivers (`INPLACE_PREFILTER`), with identical output: 46_52 1190 s -> 259 s,
+60_1 641 s -> 122 s, 29_18 108 s -> 51 s.
 
 **The work, in order of payoff:**
 
@@ -1395,6 +1403,15 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   (adopted), other groups (either side) 70, later groups 68. Screens (FARM + HumanTwoStory / huts, 2941 / 2339): earlier
   groups 3008 / 2339, other groups 3008 / 2339, `WMO_OWN_CASCADE='replace'` 2979 / 2339. In-place pieces lack the
   stage-1 merge across receivers (FARM roof 30 with 31: the vertex (1.852, -4.812) the floor's line runs through).
+- Finished cutters, after the group rule (isolated FARM / Stable 70 / 167): every finished floor of an earlier group
+  first instead of that group's outlines (`WMO_OWN_INPLACE='groupall'`) 70 / 167, last 68 / 167; finished floors split
+  into their parts over the uncut cutters, each on that cutter's plane (`WMO_OWN_INPLACE_FIN_SPLIT=True`) 70 / 167;
+  every finished floor fanned (flat ones too) 70 (the right corner exact, a kink at (2.815, -5.720) on the flat roof
+  piece); `WMO_CUT_PLANE` tri0 / newell0 with finished cutters 70 / 70 (corners 298); flatness limit 1 / 5 / 20 mm the
+  same (71); every cutter, uncut ones too, in the stage-1 order of its finished floors ('allstage1') 71 / 164; straight
+  corners kept before the cut (`WMO_PRECUT_STRAIGHT='keep'`, which until now still dropped them at the end of the merge)
+  71 / 165, with the cutter merge too 61 / 167: the re-merge after each cutter drops them again before the cut uses them
+  (the right ground strip's mesh vertex (6.339, 1.313) is 3.9 cm from the sill cutter's edge line, inside the 5 cm rule).
 - Isolated FARM 1092726 (68 / 82): `WMO_OWN_CASCADE_FAN` with replace 61, `WMO_OWN_CASCADE` 'pieces' / 'piecesmerge'
   66 / 66, `WMO_OWN_ORDER` reverse / highest 53 / 64, `WMO_OWN_PLANE_ORDER='heights'` 62, `CUT_RECV_ORDER` area / h
   57 / 57.
