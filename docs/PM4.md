@@ -1076,6 +1076,12 @@ corners only we extend are two near-collinear cutters, where the file keeps the 
 re-merge after each cutter keeps the later one ([extensions](../Tools/PM4Research/wmo-floor-controls.md#own-cut-what-is-still-wrong)).
 This is the several-cutter loss in the table above, and with the near misses most of what is left.
 
+**One model at a time (2026-12-15).** The own cut is the same on every placement of a model, so a stage-1 miss on
+an isolated placement repeats on all of them: on 29_18 FARM loses 471 recurring occurrences and HumanTwoStory 310 this
+way. The upper floor strip of FARM (234) is cut by the roof's finished pieces, and the right half matches with them
+(`WMO_OWN_CASCADE='replace'`); where the file uses a cutter's finished shape and where its raw outline is the open
+question (Ruled out, the own cut).
+
 **The work, in order of payoff:**
 
 1. The near misses (about 45% of the missed rings): cut corners a few cm along an edge, cut edges turned under 1°
@@ -1356,6 +1362,29 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   crossing ours 474, inside one of ours 389, one of ours inside 201, not covered 58, a union of ours 31; file edges
   inside one of our rings (543, `insidelines.py`): on a stage-1 edge that is a model mesh edge 180 (a cut line 25), on
   no stage-1 edge or fan diagonal 295, a fan diagonal 42: the stage-2 merge joins across stage-1 edges the file keeps.
+- One model at a time (2026-12-15, scratch `onemodel.py`, `lever.py`, `localcmp.py`). FARM 29_18 uid 1092726 has no
+  neighbour cutter and scores 68 / 82 isolated (corners 288 / 312): its 14 misses are stage 1 and repeat on every FARM.
+  Recurring rings (count >= 3) our isolated stage 1 misses: FARM 26 of 92 (471 of 2182 occurrences), HumanTwoStory 50
+  of 164 (310 of 1315). Eight FARM rings of the upper floor strip (z 8.6-8.8, y -6.0 to -2.7, 234 occurrences) are one
+  case: the roof over the strip is mirror-symmetric about x 0.176, the file's partition of the strip is not. Its lines
+  are the roof's stage-1 pieces: the dormer edge (-2.247, -5.715)-(0.176, -0.199) (mesh t142) splits roof 24 and the
+  floor carries the same line (2747 / 2751 on the right; on the left 2771 runs it on to the beam at (-1.319, -3.603));
+  the left corner goes along roof 24's 2 yd line extended past the roof's outline to the floor's edge ((-5.699, -5.596):
+  1.98 yd under 24's plane, 2.32 under roof 27 above it).
+- `WMO_OWN_CASCADE='replace'` after the merged-receiver stage 2: isolated FARM 69 / 82 (corners 295), the strip's right
+  half exact (2747, 2748, 2749, 2751), the left half and ground ring 2784 lost (+4 / -3 on every FARM placement). Five
+  tiles 32_23 1058 (+18 / -31), 29_18 3410 (+33), 29_19 473, 46_52 7012 (about +240 / -240), 60_1 1022. Westfall_Stable
+  32_23 uid 1103922 -17 (isolated 167 to 152): its ground rings 730 / 732 are split by stair cutter 155 (y -7.996, 0.8 yd
+  up) as the raw cutter, while its finished floor, cut by 156 above it, ends at y -7.749. Roof 24 cutting floor 57 as
+  its finished pieces and stair 155 cutting ground 70 raw both fit an in-place cut in list order (receivers and own
+  cutters are the same list). Cutters before the receiver cut with their finished stage-1 floors, the others raw
+  (`WMO_OWN_CASCADE='before'`, both shapes in the list, filtered per receiver in subtract_cut): FARM 67, Stable 166; the
+  later ones finished 67 / 153; all but the receiver's own finished 66 / 152; the receiver's own raw 66 / 152. The
+  last two should equal 'replace' (69 / 152): the raw outlines left in the list change the cell, rim and bend passes
+  (`_subtract_wmo_cells`), so the list order is not settled by this test.
+- Isolated FARM 1092726 (68 / 82): `WMO_OWN_CASCADE_FAN` with replace 61, `WMO_OWN_CASCADE` 'pieces' / 'piecesmerge'
+  66 / 66, `WMO_OWN_ORDER` reverse / highest 53 / 64, `WMO_OWN_PLANE_ORDER='heights'` 62, `CUT_RECV_ORDER` area / h
+  57 / 57.
 
 **Cut by other objects** (stage 2, per placement)
 - Order of the other objects' cutters (`WMO_OTHERS_ORDER`): lowest first across objects (−38 against per object),
