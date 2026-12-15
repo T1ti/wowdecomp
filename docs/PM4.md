@@ -423,7 +423,8 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and the own cut's crossing points within 5 cm of a floor vertex moved onto it (older tiles) | 1054 | 3029 | 441 | 6811 | 1019 |
 | and parts split off thinner than 4 cm go with the removed part | 1060 | 3029 | 441 | 6812 | 1019 |
 | and the own cut skips a removed part by its width alone: under 5 cm, no area minimum | 1062 | 3042 | 441 | 6829 | 1019 |
-| and the own cut's corners within 2.5 cm of a height plane on it, split along the removed part's edges | **1067** | **3096** | **449** | **6838** | **1019** |
+| and the own cut's corners within 2.5 cm of a height plane on it, split along the removed part's edges | 1067 | 3096 | 449 | 6838 | 1019 |
+| and the own cut's corners within 5 cm of any cutting plane on it (replaces both the snap and the 2.5 cm) | **1071** | **3237** | **465** | **7012** | **1019** |
 
 The last row is the generator now; each row's rule is a `pm4gen` flag whose default turns it on
 (`pm4gen.changed_flags()` lists flags set away from their defaults, `pm4gen.reset_flags()` restores them). Of note: the cutter-plane bound alone takes 46_52 from 6270 to 6497 (the tower's roofs cross the roofs
@@ -666,6 +667,18 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
   again; the edges alone change nothing either. Both: 32_23 1067 (+5 / -0), 29_18 3096 (+55 / -1), 29_19 449
   (+8 / -0), 46_52 6838 (+19 / -10), 60_1 1019 (same). 0.5 / 1.5 / 3.5 / 5 cm: 32_23 1065 / 1067 / 1067 / 1068 (+9 / -3),
   29_19 446 / 449 / 449 / 449.
+- **Every own-cut plane has a 5 cm on-tolerance (working, 2026-12-15; `SPLIT_ON_ALL` 0.05 with `SPLIT_R_EDGES`).** A
+  piece corner within 5 cm of any cutting plane (sides, the cutter's plane, its clearance; distance along the plane's
+  normal) is on it, on every tile; the split follows the removed part's edges. It replaces both the 2.5 cm height rule
+  and `SPLIT_SNAP` (either one added back: the same scores) and so the snap's old / new tile split. Witness: FARM's
+  chimney top (29_18, 4 rings on 29-31 placements each): hexagon 8's side y = 7.377 passes 4.2 cm from hexagon 7's cut
+  corner (1.557, 7.419); the file's cut line runs from the receiver's edge at y = 7.377 to that corner, and hexagon 8's
+  other sides cross that bent line exactly at the file's corners (0.367, 7.396), (0.753, 7.404). 32_23 1071 (+20 / -16
+  against the 2.5 cm rule), 29_18 3237 (+144 / -3; FARM +130 / -0), 29_19 465 (+19 / -3), 46_52 7012 (+279 / -105), 60_1
+  1019. 3 / 4 / 4.5 / 5.5 / 7 cm: 32_23 1071 / 1072 / 1076 / 1065 / 1032, 29_19 447 / 447 / 465 / 437 / 434, 46_52 6932 /
+  6985 / 7015 / 6949 / 6832 (4.5 cm 29_18 3225, total the same as 5 cm); it breaks past the cut's other 5 cm limit (the
+  removed width). Side planes only (`SPLIT_ON_SIDES`) the same screen as all planes; only corners under an own cutter's
+  vertex (`SPLIT_ON_CXY` 3 / 5 / 7 / 10 cm) 2793 / 2859 / 2648 / 2560 on the screen against 2941.
 
 <a id="generator-versions-by-tile"></a>**Generator versions by tile (2026-12-14).** The snap is a property of the
 tile, not of the model. Scored on and off on 13 more tiles with Cataclysm `_obj0` placements (`runw.py` scratch, WMO
@@ -673,7 +686,9 @@ floors only), split by where each model is stored in the stock 3.3.5 client (has
 expansion / lichking / patch MPQs): on 54_22 and 45_42, which hold Wrath WMOs, the snap loses on their *vanilla*
 models too (54_22 vanilla +8 / −23, 45_42 +4 / −11); on 49_28 and 49_51, which hold none, it gains (+3 / −0, +1 / −0),
 as on the original 32_23, 29_18, 29_19. The snap only changes an object's own cut, so neighbours cannot carry it.
-Rule: a tile is newer when it holds a WMO whose path is under Northrend or expansion02 (`_newer_tile`). M2s do not
+Rule: a tile is newer when it holds a WMO whose path is under Northrend or expansion02 (`_newer_tile`). (2026-12-15: the
+snap is superseded by the 5 cm on-tolerance, which gains on every tile, 46_52 included; the era split now holds only for
+the 0x40 faces.) M2s do not
 count: 49_51 has only Northrend M2s (Dragonblight shards) and behaves old; 45_42 has a single Northrend WMO in 17
 and behaves new. With the rule, every one of the 18 scored tiles takes its better side (or ties) (54_22 2801, 45_42 1645,
 49_28 785, 49_51 664). The model's MOHD flags (0x2) are a worse marker: 46 Wrath files under Northrend have 0
@@ -860,7 +875,7 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1067 / 1349 (1385 generated) | 29_18 3096 / 5734, 29_19 449 / 766, 46_52 6838 / 9189, 60_1 1019 / 1048 |
+| WMO floors | 1071 / 1349 (1376 generated) | 29_18 3237 / 5734, 29_19 465 / 766, 46_52 7012 / 9189, 60_1 1019 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -869,7 +884,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1067 / 1349 (79%), 29_18 3096 / 5734, 29_19 449 / 766, 46_52 6838 / 9189,
+Scores now (exact rings): WMO floors 32_23 1071 / 1349 (79%), 29_18 3237 / 5734, 29_19 465 / 766, 46_52 7012 / 9189,
 60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -986,6 +1001,16 @@ order; this agrees with the stage-2 order oracle (+4 on 32_23, +17 on 46_52).
   baseline before the rule; Westfall_Stable 1103922 +2 / -18: the file keeps the raw cutter's x = 1.802 line where our
   finished floor ends at 1.998), 29_18 3164 (+223 / -101), 29_19 451 (+23 / -13), 46_52 6785 (+173 / -217), 60_1 1021
   (+2 / -0).
+- Cascade variants with the 2.5 cm rule (29_18 + 29_19 recurring-ring screen, 2793 without a cascade, 2867 with
+  'replace'): finished floors first and the raw cutters after them (`'addfirst'`) 2867, five tiles 32_23 1061 (+14 / -20;
+  Westfall_Stable -8), 29_18 3164 (+168 / -100: FARM +161 / -100, the left porch #44 / #55 and ground floor #17 on every
+  farm), 29_19 451 (+15 / -13), 60_1 1021; the finished floors reordered (`WMO_OWN_CASCADE_ORDER` reverse / zmean / zdesc /
+  area / by source cutter): 2254 / 2483 / 2502 / 2303 / 2731; fanned from vertex 0 and merged again first
+  (`WMO_OWN_CASCADE_FAN`) 2672 (the right porch needs the roof's stage-1 crease edge, which the fanned roof lacks);
+  only the cutters their own cut changed, replaced in place 2731. Leaving out one finished floor at a time (FARM,
+  `casdrop.py`): only the left dormer roof's stage-1 polygon (-3.402, -8.346) (-0.312, -8.204) (-1.549, -4.874)
+  (-2.246, -5.715) changes the left porch (+58, #44 / #55, no loss): its edge on the 24 / 25 crease splits the porch
+  where the file has no line, while its mirror's edge on the 30 / 31 crease is a file line on the right.
 
 **WMO floor misses, by kind** (`python -I floor_misses.py 32_23`, 2026-12-13):
 
