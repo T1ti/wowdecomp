@@ -995,6 +995,8 @@ OTHERS_CUT_KEY = None  # experiment: in the stage-2 merge, a stage-1 polygon cha
 OTHERS_MERGED_FAN = 'whole'  # with WMO_OTHERS_CUT_POLYGONS 'merged': a changed polygon's pieces fanned ('fan'), whole ('whole'), or its fan triangles clipped to them ('clip')
 OTHERS_FINAL_REMERGE = None  # with WMO_OTHERS_CUT_POLYGONS 'final': the cut output merged again ('piece': the pieces of one polygon; 'all': every polygon of the placement)
 OTHERS_FINAL_FAN = False  # with WMO_OTHERS_CUT_POLYGONS 'final': each polygon is cut as its fan triangles (from vertex 0), whose pieces merge again per polygon
+OTHERS_MERGED_KEY = None  # experiment: with 'merged' + 'whole', the pieces of a cut polygon merge only among themselves ('poly') or not at all ('piece')
+OTHERS_MERGED_Z = False  # experiment: with 'merged', a cut piece's corner heights taken from the fan triangle under it (not the merged polygon's edge)
 OTHERS_REMERGE = False  # experiment: the WMOs' stage-2 cut by other objects re-merges a polygon's pieces after each cutter that changes them (as WMO_REMERGE_EACH)
 OTHERS_CLEAR_REF = None  # experiment: CLEAR_REF in the WMOs' stage-2 cut by other objects only (the height bounds from the receiver polygon's plane)
 OTHERS_CLEAR_REF_PART = 'both'
@@ -3796,6 +3798,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                     byj_ = collections.defaultdict(list)
                     for j_, P_ in pcs:
                         byj_[j_].append(np.asarray(P_, float))
+                    if OTHERS_MERGED_Z:
+                        _ruled_out('_merged_piece_heights')(byj_, owner, fanw)
                     chg_ = {j_ for j_ in range(len(mpolys)) if len(byj_[j_]) != 1 or len(byj_[j_][0]) != len(mpolys[j_]) or not np.allclose(byj_[j_][0], mpolys[j_])}
                     nloops, nlg, nfr, nmk, nfan, ncut = [], [], [], [], [], []
                     done_ = set()
@@ -3828,9 +3832,10 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                         if j_ in done_:
                             continue
                         done_.add(j_)
-                        for P_ in byj_[j_]:
+                        for ip_, P_ in enumerate(byj_[j_]):
                             if OTHERS_MERGED_FAN == 'whole':
-                                nloops.append(loops[q_]); nlg.append(lg[q_]); nfr.append(fring[q_]); nmk.append(mk[q_])
+                                key_ = mk[q_] if not OTHERS_MERGED_KEY else int(mk[q_]) * 1000003 + 1 + j_ * (1 if OTHERS_MERGED_KEY == 'poly' else 1000) + (ip_ if OTHERS_MERGED_KEY == 'piece' else 0)
+                                nloops.append(loops[q_]); nlg.append(lg[q_]); nfr.append(fring[q_]); nmk.append(key_)
                                 nfan.append(P_); ncut.append(True)
                                 continue
                             for k_ in range(1, len(P_) - 1):

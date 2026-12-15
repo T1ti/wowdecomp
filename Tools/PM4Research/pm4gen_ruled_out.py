@@ -546,3 +546,28 @@ def _wmo_floors_cut_final(x, y, o, rng, rules, others):
         if S is not None:
             out.append(dict(base[j], P=S, cut2=True))
     return out
+
+
+# a cut merged polygon's piece corners at the height of the fan triangle under them (OTHERS_MERGED_Z)
+def _merged_piece_heights(byj_, owner, fanw):
+    """OTHERS_MERGED_Z: each piece corner (in place) takes the height of its merged polygon's fan triangle under it."""
+    mem_ = collections.defaultdict(list)
+    for q_, j_ in owner.items():
+        mem_[j_].append(np.asarray(fanw[q_], float))
+    for j_, Ps_ in byj_.items():
+        for P_ in Ps_:
+            for v_ in P_:
+                best_ = None
+                for T_ in mem_[j_]:
+                    a_, b_, c_ = T_
+                    d_ = (b_[1] - c_[1]) * (a_[0] - c_[0]) + (c_[0] - b_[0]) * (a_[1] - c_[1])
+                    if abs(d_) < 1e-12:
+                        continue
+                    bz1_ = ((b_[1] - c_[1]) * (v_[0] - c_[0]) + (c_[0] - b_[0]) * (v_[1] - c_[1])) / d_
+                    bz2_ = ((c_[1] - a_[1]) * (v_[0] - c_[0]) + (a_[0] - c_[0]) * (v_[1] - c_[1])) / d_
+                    bz3_ = 1 - bz1_ - bz2_
+                    m_ = min(bz1_, bz2_, bz3_)
+                    if best_ is None or m_ > best_[0]:
+                        best_ = (m_, bz1_ * a_[2] + bz2_ * b_[2] + bz3_ * c_[2])
+                if best_ is not None and best_[0] > -1e-6:
+                    v_[2] = best_[1]

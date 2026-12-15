@@ -1345,6 +1345,11 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   addfirst 2979 / 2339, 2941 / 2333, 2979 / 2338. Witness for the plane: Hut01 (46_52) rings 115 / 380, two roof
   strips that cut each other (cutters 145 and 704): the file has one shared xy line (z 1.3-3.5 cm apart) where each of
   our cuts makes its own; with 'tri0' 115 matches, 380 not.
+- Fan passes in the own cut after the 5 cm rule (screens 2941 / 2339): before the cut (`WMO_FAN_REMERGE` 1) 2685 / 2241,
+  on the cutters (`WMO_FAN_CUTTERS`) 2762 / 2322, both 2637 / 2238. The 46_52 huts + tower misses (1153, `misscls.py`):
+  crossing ours 474, inside one of ours 389, one of ours inside 201, not covered 58, a union of ours 31; file edges
+  inside one of our rings (543, `insidelines.py`): on a stage-1 edge that is a model mesh edge 180 (a cut line 25), on
+  no stage-1 edge or fan diagonal 295, a fan diagonal 42: the stage-2 merge joins across stage-1 edges the file keeps.
 
 **Cut by other objects** (stage 2, per placement)
 - Order of the other objects' cutters (`WMO_OTHERS_ORDER`): lowest first across objects (−38 against per object),
@@ -1392,6 +1397,14 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   (`OTHERS_FINAL_REMERGE`) 3391 / 485, 3369 / 484; cut as fan triangles merged again (`OTHERS_FINAL_FAN`) 3255 / 467;
   with `WMO_OTHERS_ORDER` None 3308, `OTHERS_REMERGE` 3396, on-tolerance 0.04 / 0.06 / 0 3386 / 3393 / 3358, the own cut's
   thresholds 3401. Its losses are corners 1-3 cm along a cut line that the stage-1 split had right.
+- With 'merged' (29_18 3377, 29_19 474): a cut polygon's pieces merging only among themselves / not at all
+  (`OTHERS_MERGED_KEY` poly / piece) 3386 (+43 / -34) / 476, 3378 / 471; piece corner heights from the fan triangle under
+  them (`OTHERS_MERGED_Z`) 3352 / 470 (the losses of 'merged' include corners whose height the merged edge interpolates
+  across a dropped fold, 3.5 cm on HumanTwoStory 1092742 ring 667, but the file follows the merged edge more often);
+  `OTHERS_CUT_PLANE` tri0 / newell0 3360 / 474, 3371 / 475; `OTHERS_CLEAR_REF` lsq / origlsq 3341 / 473, 3333 / 473;
+  `OTHERS_CASCADE_FINAL` 3375 / 474; `OTHERS_CUTTER_CASCADE` True / merge 3377 (+58 / -58) / 471, 3373 / 473;
+  `WMO_OTHERS_ORDER` list_rev / obj_highest / list_inner_highest / obj_lowest 3375 / 474, 3374 / 474, 3386 (+64 / -55) /
+  470, 3377 / 474.
 
 **M2 floors**
 - Yaw-only rotation and the other rotation orders (6–129 of 310 corners on the faces, against 249).
