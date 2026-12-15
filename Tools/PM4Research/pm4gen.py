@@ -1112,7 +1112,7 @@ def _inside_planes(piece, planes):
     return piece
 
 
-R_CLIP_HEIGHTS_FIRST = False  # experiment: the own cut finds the removed part with the height planes (clearance, own plane) before the sides; it still splits by cutter plane order
+R_CLIP_HEIGHTS_FIRST = False  # experiment: the own cut finds the removed part with the height planes (clearance, own plane) before the sides (True; 'finished' / 'raw': for those cutters only); a float: only where the sides-first part has a corner on a cutter vertex more than this (vertical) but under SPLIT_ON_ALL from the 2 yd plane; it still splits by cutter plane order
 _FIN_IDS = set()
 
 
@@ -1618,8 +1618,18 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                 if faces:
                     # only the planes the removed part R has a face on (R found first)
                     R = _inside_planes(P, planes[ne[w]:] + planes[:ne[w]] if (
-                        R_CLIP_HEIGHTS_FIRST and order == 'edges' and len(planes) == len(hs[w]) and (
+                        R_CLIP_HEIGHTS_FIRST in (True, 'finished', 'raw') and order == 'edges' and len(planes) == len(hs[w]) and (
                             R_CLIP_HEIGHTS_FIRST is True or (R_CLIP_HEIGHTS_FIRST == 'finished') == (id(cutters[w]) in _FIN_IDS))) else planes)
+                    if R is not None and isinstance(R_CLIP_HEIGHTS_FIRST, float) and order == 'edges' and len(planes) == len(hs[w]):
+                        # experiment: a corner of the removed part on a cutter vertex counts as on the 2 yd plane only
+                        # within R_CLIP_HEIGHTS_FIRST (vertical); else the part is found with the height planes first
+                        Cw_ = cutters[w]
+                        for q_ in np.asarray(R):
+                            if np.min(np.linalg.norm(Cw_[:, :2] - q_[:2], axis=1)) < 1e-4:
+                                r_ = abs(h_at(w, q_) - clr[w])
+                                if R_CLIP_HEIGHTS_FIRST < r_ < SPLIT_ON_ALL:
+                                    R = _inside_planes(P, planes[ne[w]:] + planes[:ne[w]])
+                                    break
                     if R is not None:
                         Ra = np.asarray(R)
                         ko_ = keep_overlap(j, w, Ra) if keep_overlap is not None else False

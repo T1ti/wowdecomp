@@ -1437,6 +1437,17 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   planes before the sides (`R_CLIP_HEIGHTS_FIRST`) 64 / 170 (the roof's dormer cut lost), for finished cutters only 72 /
   167 (2753's corner (-2.256, -5.737) right, the mirrored 2747 / 2751 lose theirs at (2.598, -5.715)), for uncut cutters
   only 64 / 170; no re-merge after each cutter (`WMO_REMERGE_EACH=False`) 73 / 165.
+- After 'rawvertex': finished floors in their uncut cutter's list order instead of stage-1 output order between cutters
+  ('rawvertex_src') 67 / 167 (hut 02 on 46_52 205 / 311 either way). The stage-1 merge's cut pieces with (first, last)
+  cutter ties broken by the first receiver vertex each holds: isolated 73 / 168; five tiles 32_23 1075 (+4), 29_18 3532
+  (+13 / -25), 29_19 489 (+3 / -1), 46_52 7011 (+15 / -25); with the receiver index before it 73 / 167. A removed part's
+  corner on a cutter vertex counts as on the 2 yd plane only within a tighter limit, else the part is found with the
+  height planes first (`R_CLIP_HEIGHTS_FIRST` as a float; FARM's floor under roof piece (S, M, N, V): V is 1.1 cm over
+  the plane and the file's corner is the exact crossing (-2.256, -5.737), while the mirrored V' at 0.7 cm stays a
+  corner): isolated FARM 0.5 / 0.6 / 0.8 / 1 / 1.2-3 cm 70 / 72 / 74 / 74 / 73, Stable 167; at 8 mm five tiles 32_23
+  1071, 29_18 3570 (+31 / -5), 29_19 491 (+4), 46_52 7007 (+1 / -15), 60_1 1019.
+- Westfall_Stable (isolated 167 / 193): its rings 725 / 726 under a cone of five steep cutters (113-117, apex 2.25 yd up)
+  need the removed part found height planes first (with it for uncut cutters: 170).
 - Isolated FARM 1092726 (68 / 82): `WMO_OWN_CASCADE_FAN` with replace 61, `WMO_OWN_CASCADE` 'pieces' / 'piecesmerge'
   66 / 66, `WMO_OWN_ORDER` reverse / highest 53 / 64, `WMO_OWN_PLANE_ORDER='heights'` 62, `CUT_RECV_ORDER` area / h
   57 / 57.
