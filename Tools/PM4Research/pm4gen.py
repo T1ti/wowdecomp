@@ -784,7 +784,10 @@ WMO_PRECUT_MAX_CORNERS = 10  # experiment: the corner limit of the stage-1 merge
 _PRECUT_HOOK = None  # test hook: called with (object, pre-cut polygons, their source triangles) after the pre-cut merge
 WMO_CUTTER_PLANE_TOL = None  # experiment: yd, the plane tolerance of the merge that builds a WMO's own cutters (None: PLANE_TOL)
 WMO_OWN_CUTTER_TRIS = False  # experiment: a WMO's own cutters are its walkable triangles unmerged
-WMO_OTHERS_CUT_POLYGONS = 'fan'  # the stage-2 cut by other objects splits the placed stage-1 polygons, so a cutter edge's
+WMO_OTHERS_CUT_POLYGONS = 'merged'  # the stage-2 cut by other objects cuts the placement's fan triangles merged again (the shapes the
+# object cuts others with, OTHERS_CUTTER_SOURCE 'fanned'), whole; a changed polygon's pieces go whole into the stage-2 merge
+# (OTHERS_MERGED_FAN 'whole'), with OTHERS_SPLIT_ON (2026-12-15: 29_18 3237 -> 3377, 29_19 465 -> 474, the rest unchanged).
+# Before: 'fan', which split the placed stage-1 polygons, so a cutter edge's
 # plane crosses the whole polygon (the file's extended cut lines end on the stage-1 boundary 265 times, on a fan diagonal
 # 47, on 29_18); 'fan': each fan triangle is clipped to the polygon's kept pieces (29_18 +48 / -39, 29_19 +2 / -2, others
 # unchanged); True: the changed pieces fanned from their own vertex 0 (-21); 'pieces': passed whole (-3); False: the fan
@@ -986,7 +989,13 @@ def _defer_covered(P, R, planes, others, cutters, pl, dzm, clr):
 OTHERS_SUBTRACT_ORDER = None  # experiment: subtract_cut's plane order in the WMOs' stage-2 cut only ('heights', 'p0first')
 OTHERS_CUT_PLANE = 'fit'  # experiment: the plane of each other object's cutter in the WMOs' stage-2 cut ('tri0': through its
 # vertices 0, 1, 2; 'newell0')
-OTHERS_SPLIT_ON = 0.0  # experiment: yd, SPLIT_ON_ALL (with SPLIT_R_EDGES) in the WMOs' stage-2 cut by other objects
+OTHERS_SPLIT_ON = 0.05  # yd, SPLIT_ON_ALL (with SPLIT_R_EDGES) in the WMOs' stage-2 cut by other objects (with 'merged': 0 / 0.03 / 0.07
+# 29_18 3250 / 3339 / 3347 against 3377)
+OTHERS_CUT_KEY = None  # experiment: in the stage-2 merge, a stage-1 polygon changed by the cut by others merges only with itself ('ring': all its pieces; 'cut': only the changed pieces)
+OTHERS_MERGED_FAN = 'whole'  # with WMO_OTHERS_CUT_POLYGONS 'merged': a changed polygon's pieces fanned ('fan'), whole ('whole'), or its fan triangles clipped to them ('clip')
+OTHERS_FINAL_REMERGE = None  # with WMO_OTHERS_CUT_POLYGONS 'final': the cut output merged again ('piece': the pieces of one polygon; 'all': every polygon of the placement)
+OTHERS_FINAL_FAN = False  # with WMO_OTHERS_CUT_POLYGONS 'final': each polygon is cut as its fan triangles (from vertex 0), whose pieces merge again per polygon
+OTHERS_REMERGE = False  # experiment: the WMOs' stage-2 cut by other objects re-merges a polygon's pieces after each cutter that changes them (as WMO_REMERGE_EACH)
 OTHERS_CLEAR_REF = None  # experiment: CLEAR_REF in the WMOs' stage-2 cut by other objects only (the height bounds from the receiver polygon's plane)
 OTHERS_CLEAR_REF_PART = 'both'
 OTHERS_EDGE_ORDER = None  # experiment: CUTTER_EDGE_ORDER in the WMOs' stage-2 cut by other objects only
@@ -1270,6 +1279,8 @@ def _clear_ref_planes(P, A, n, d, clr, with0):
     P = np.asarray(P, np.float64)
     if CLEAR_REF == 'lsq':
         nP, dP = fit_plane(P)
+    elif CLEAR_REF == 'origlsq':
+        nP, dP = fit_plane(np.asarray(A, np.float64))
     else:
         Q = np.asarray(A, np.float64) if CLEAR_REF == 'orig' else P
         nP = newell(Q)
@@ -3063,6 +3074,8 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None):
     sample points are removed; rule 3 drops step groups (walk_groups) that the merge makes into one polygon; directed
     merge per WMO group; tile clipping; polygons under MIN_AREA_3D dropped.
     Class: 0x10 | 0x02 for an exterior group (MOGP 0x8) | 0x01 for MOGP 0x8000 (working)."""
+    if WMO_OTHERS_CUT_POLYGONS == 'final' and others is not None and clip:
+        return _ruled_out('_wmo_floors_cut_final')(x, y, o, rng, rules, others)
     global _TILE
     if clip:
         _TILE = (x, y)
@@ -3761,7 +3774,70 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                     _g_['SPLIT_ON_ALL'], _g_['_SPLIT_ON_ALL_ON'], _g_['SPLIT_R_EDGES'] = OTHERS_SPLIT_ON, True, True
                 if OTHERS_CLEAR_REF:
                     CLEAR_REF, CLEAR_REF_PART = OTHERS_CLEAR_REF, OTHERS_CLEAR_REF_PART
-                if Co and WMO_OTHERS_CUT_POLYGONS and WMO_FAN_AFTER and WMO_FAN_AFTER != 'pieces':
+                if Co and WMO_OTHERS_CUT_POLYGONS == 'merged':
+                    # experiment: the receivers are the placement's fan triangles merged again (the shapes the object
+                    # cuts others with, OTHERS_CUTTER_SOURCE 'fanned'); a changed one is replaced by its pieces fanned
+                    trm_ = []
+                    vw_m, inv_m = np.unique(np.round(np.vstack(fanw), 6), axis=0, return_inverse=True)
+                    inv_m = np.asarray(inv_m).ravel().reshape(-1, 3)
+                    mr_ = directed_merge(vw_m, inv_m, np.array(lg if FANNED_GROUPS else np.zeros(len(lg), int)), np.ones(len(inv_m), bool),
+                                         FANNED_MERGE, stol=WMO_FINAL_STRAIGHT_TOL, track=trm_)
+                    mpolys = [vw_m[r_] for r_ in mr_]
+                    owner = {}
+                    for jm_, info_ in enumerate(trm_):
+                        for q_ in info_['members']:
+                            owner[int(q_)] = jm_
+                    pcs = subtract_cut(mpolys, np.arange(len(mpolys)), Co, np.full(len(Co), M2_CLEARANCE),
+                                       np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ),
+                                       np.full(len(Co), OTHERS_PLANE0), OTHERS_SUBTRACT_ORDER or SUBTRACT_ORDER,
+                                       faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, min_removed=OTHERS_MIN_REMOVED,
+                                       strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT, edge_order=OTHERS_EDGE_ORDER, plane=OTHERS_CUT_PLANE,
+                                       remerge=OTHERS_REMERGE)
+                    byj_ = collections.defaultdict(list)
+                    for j_, P_ in pcs:
+                        byj_[j_].append(np.asarray(P_, float))
+                    chg_ = {j_ for j_ in range(len(mpolys)) if len(byj_[j_]) != 1 or len(byj_[j_][0]) != len(mpolys[j_]) or not np.allclose(byj_[j_][0], mpolys[j_])}
+                    nloops, nlg, nfr, nmk, nfan, ncut = [], [], [], [], [], []
+                    done_ = set()
+                    for q_ in range(len(fanw)):
+                        j_ = owner.get(q_)
+                        if j_ is None or j_ not in chg_:
+                            nloops.append(loops[q_]); nlg.append(lg[q_]); nfr.append(fring[q_]); nmk.append(mk[q_]); nfan.append(fanw[q_]); ncut.append(False)
+                            continue
+                        trimmed_rings.add(fring[q_])
+                        if OTHERS_MERGED_FAN == 'clip':
+                            T_ = [np.asarray(v, float) for v in fanw[q_]]
+                            for Q_ in byj_[j_]:
+                                sq = np.sign(np.sum(Q_[:, 0] * np.roll(Q_[:, 1], -1) - np.roll(Q_[:, 0], -1) * Q_[:, 1])) or 1.0
+                                Pp = T_
+                                for a_, b_ in zip(Q_, np.roll(Q_, -1, 0)):
+                                    e_ = (b_ - a_)[:2]
+                                    if np.linalg.norm(e_) < 1e-9:
+                                        continue
+                                    nv = sq * np.array([-e_[1], e_[0], 0.0]) / np.linalg.norm(e_)
+                                    Pp, _ = _split(Pp, nv, nv @ a_)
+                                    if Pp is None:
+                                        break
+                                if Pp is None or area3d(np.asarray(Pp)) < 1e-7:
+                                    continue
+                                Pp = np.asarray(Pp, float)
+                                same = len(Pp) == 3 and all(np.min(np.linalg.norm(fanw[q_] - v, axis=1)) < 1e-5 for v in Pp)
+                                nloops.append(loops[q_]); nlg.append(lg[q_]); nfr.append(fring[q_]); nmk.append(mk[q_])
+                                nfan.append(np.asarray(fanw[q_]) if same else Pp); ncut.append(not same)
+                            continue
+                        if j_ in done_:
+                            continue
+                        done_.add(j_)
+                        for P_ in byj_[j_]:
+                            if OTHERS_MERGED_FAN == 'whole':
+                                nloops.append(loops[q_]); nlg.append(lg[q_]); nfr.append(fring[q_]); nmk.append(mk[q_])
+                                nfan.append(P_); ncut.append(True)
+                                continue
+                            for k_ in range(1, len(P_) - 1):
+                                nloops.append(loops[q_]); nlg.append(lg[q_]); nfr.append(fring[q_]); nmk.append(mk[q_])
+                                nfan.append(np.array([P_[0], P_[k_], P_[k_ + 1]])); ncut.append(True)
+                    loops, lg, fring, mk, fanw, cut2 = nloops, np.array(nlg), nfr, np.array(nmk), nfan, ncut
+                elif Co and WMO_OTHERS_CUT_POLYGONS and WMO_FAN_AFTER and WMO_FAN_AFTER != 'pieces':
                     # cut the stage-1 polygons themselves, then fan the changed pieces
                     rids = sorted(set(fring))
                     first = {}
@@ -3772,7 +3848,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                                        np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ),
                                        np.full(len(Co), OTHERS_PLANE0), OTHERS_SUBTRACT_ORDER or SUBTRACT_ORDER,
                                        faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, min_removed=OTHERS_MIN_REMOVED, keep_overlap=_ruled_out('_final_keep')(Co) if OTHERS_CASCADE_FINAL == 'decide' else None,
-                                       strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT, edge_order=OTHERS_EDGE_ORDER, plane=OTHERS_CUT_PLANE)
+                                       strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT, edge_order=OTHERS_EDGE_ORDER, plane=OTHERS_CUT_PLANE, remerge=OTHERS_REMERGE)
                     cnt_j = collections.Counter(j for j, _ in pcs)
                     nloops, nlg, nfr, nmk, nfan, ncut = [], [], [], [], [], []
                     intact, fan_done = set(), set()
@@ -3824,6 +3900,9 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                             nloops.append(tuple(ra[ri])); nlg.append(lg[q0]); nfr.append(ri); nmk.append(mk[q0])
                             nfan.append(np.array([P_[0], P_[k_], P_[k_ + 1]])); ncut.append(True)
                     trimmed_rings.update(ri for ri in rids if ri not in intact)
+                    if OTHERS_CUT_KEY:
+                        nmk = [int(k_) * 1000003 + 1 + int(r_) if ((r_ not in intact) if OTHERS_CUT_KEY == 'ring' else c_) else k_
+                               for k_, r_, c_ in zip(nmk, nfr, ncut)]
                     loops, lg, fring, mk, fanw, cut2 = nloops, np.array(nlg), nfr, np.array(nmk), nfan, ncut
                 elif Co:
                     pcs = subtract_cut(fanw, np.arange(len(fanw)), Co, np.full(len(Co), M2_CLEARANCE),

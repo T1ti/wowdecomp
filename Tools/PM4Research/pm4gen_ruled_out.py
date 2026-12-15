@@ -444,3 +444,105 @@ def _triangulate_rest(rest, mode):
             return None
         out += tr
     return out
+
+
+# the WMOs' cut by other objects applied to the placement's finished floors (WMO_OTHERS_CUT_POLYGONS='final')
+def _wmo_floors_cut_final(x, y, o, rng, rules, others):
+    """experiment (WMO_OTHERS_CUT_POLYGONS 'final'): the placement's finished floors without others, cut whole by the
+    other objects' cutters (as in the stage-2 cut), each changed piece finished again."""
+    global WMO_OTHERS_CUT_POLYGONS, SPLIT_ON_ALL, _SPLIT_ON_ALL_ON, SPLIT_R_EDGES
+    WMO_OTHERS_CUT_POLYGONS = None
+    try:
+        base = wmo_floors(x, y, o, rng, rules, True, None)
+    finally:
+        WMO_OTHERS_CUT_POLYGONS = 'final'
+    global _CUR_XY, _CUR_OBJS
+    _CUR_XY, _CUR_OBJS = (x, y), others
+    if not base:
+        return base
+    toW_ = lambda S: np.stack([ORIGIN - S[:, 0], ORIGIN - S[:, 1], S[:, 2]], -1)
+    polys = [toW_(np.asarray(q['P'], np.float64)) for q in base]
+    Co = _other_cutters(o, others, np.array([P[[0, 1, 2]] for P in polys]), WMO_OTHERS_ORDER)
+    if not Co:
+        return base
+    saved = (SPLIT_ON_ALL, _SPLIT_ON_ALL_ON, SPLIT_R_EDGES)
+    if OTHERS_SPLIT_ON:
+        SPLIT_ON_ALL, _SPLIT_ON_ALL_ON, SPLIT_R_EDGES = OTHERS_SPLIT_ON, True, True
+    owner = None
+    if OTHERS_FINAL_FAN:
+        polys0 = polys
+        polys, owner = [], []
+        for j, P in enumerate(polys0):
+            for k in range(1, len(P) - 1):
+                polys.append(np.array([P[0], P[k], P[k + 1]])); owner.append(j)
+    try:
+        pcs = subtract_cut(polys, np.arange(len(polys)), Co, np.full(len(Co), M2_CLEARANCE),
+                           np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ),
+                           np.full(len(Co), OTHERS_PLANE0), OTHERS_SUBTRACT_ORDER or SUBTRACT_ORDER,
+                           faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, min_removed=OTHERS_MIN_REMOVED,
+                           strip=OTHERS_CLEARANCE_STRIP, split_kept=OTHERS_SPLIT_KEPT, edge_order=OTHERS_EDGE_ORDER,
+                           plane=OTHERS_CUT_PLANE, remerge=OTHERS_REMERGE)
+    finally:
+        SPLIT_ON_ALL, _SPLIT_ON_ALL_ON, SPLIT_R_EDGES = saved
+    if owner is not None:
+        cntt = collections.Counter(j for j, _ in pcs)
+        chg_t = {owner[j] for j, P in pcs if cntt[j] > 1 or len(P) != 3 or not np.allclose(np.asarray(P, np.float64), polys[j])}
+        chg_t |= {owner[j] for j in range(len(polys)) if j not in cntt}
+        bypoly = collections.defaultdict(list)
+        for j, P in pcs:
+            bypoly[owner[j]].append(np.asarray(P, np.float64))
+        npcs = []
+        for jj in range(len(polys0)):
+            if jj not in chg_t:
+                npcs.append((jj, polys0[jj]))
+                continue
+            sel = bypoly.get(jj, [])
+            if not sel:
+                continue
+            pts = np.vstack(sel)
+            V_, inv_ = np.unique(np.round(pts, 5), axis=0, return_inverse=True)
+            inv_ = np.asarray(inv_).ravel()
+            lps, k_ = [], 0
+            for P in sel:
+                lp = [int(i) for i in inv_[k_:k_ + len(P)]]; k_ += len(P)
+                lp = tuple(v for i, v in enumerate(lp) if v != lp[i - 1])
+                if len(set(lp)) >= 3:
+                    lps.append(lp)
+            if not lps:
+                continue
+            rr = directed_merge(V_, lps, np.zeros(len(lps), int), np.ones(len(lps), bool), WMO_FINAL_STRAIGHT, stol=WMO_FINAL_STRAIGHT_TOL,
+                                eps=WMO_FINAL_EPS, plane_tol=WMO_FINAL_PLANE_TOL)
+            npcs += [(jj, V_[r]) for r in rr]
+        pcs, polys = npcs, polys0
+    cnt = collections.Counter(j for j, _ in pcs)
+    chg = {j for j, P in pcs if cnt[j] > 1 or len(P) != len(polys[j]) or not np.allclose(np.asarray(P, np.float64), polys[j])}
+    chg |= set(range(len(polys))) - set(cnt)
+    if OTHERS_FINAL_REMERGE:
+        sel = [(j, np.asarray(P, np.float64)) for j, P in pcs if OTHERS_FINAL_REMERGE == 'all' or j in chg]
+        if sel:
+            pts = np.vstack([P for _, P in sel])
+            V_, inv_ = np.unique(np.round(pts, 5), axis=0, return_inverse=True)
+            inv_ = np.asarray(inv_).ravel()
+            lps, k_ = [], 0
+            for _, P in sel:
+                lp = [int(i) for i in inv_[k_:k_ + len(P)]]; k_ += len(P)
+                lps.append(tuple(v for i, v in enumerate(lp) if v != lp[i - 1]))
+            key_ = np.array([j if OTHERS_FINAL_REMERGE == 'piece' else base[j].get('group', 0) for j, _ in sel])
+            trk = []
+            rr = directed_merge(V_, lps, key_, np.ones(len(lps), bool), WMO_FINAL_STRAIGHT, track=trk, stol=WMO_FINAL_STRAIGHT_TOL,
+                                eps=WMO_FINAL_EPS, plane_tol=WMO_FINAL_PLANE_TOL)
+            merged = [(sel[info['members'][0]][0], V_[r]) for r, info in zip(rr, trk)]
+            done = {j for j, _ in sel}
+            pcs = [(j, P) for j, P in pcs if j not in done] + merged
+            pcs.sort(key=lambda jp: jp[0])
+            chg |= done
+    out = []
+    for j, P in pcs:
+        P = np.asarray(P, np.float64)
+        if j not in chg:
+            out.append(base[j])
+            continue
+        S = finish_polygon(np.stack([ORIGIN - P[:, 0], ORIGIN - P[:, 1], P[:, 2]], -1))
+        if S is not None:
+            out.append(dict(base[j], P=S, cut2=True))
+    return out

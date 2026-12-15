@@ -314,9 +314,12 @@ The recipe as far as the files pin it down; the subsections give the evidence.
       (ordered by first cutter, ties by last cutter), then the uncut polygons; drop step groups the merge makes into a single polygon ([Removed floor](#removed-floor));
       then the writer's finish on each polygon (edges under 0.1 yd collapsed, polygons under 0.01 yd² dropped), as if
       stage 1 were written to a per-WMO file and read back ([How the generator was built](#how-the-generator-was-built));
-   4. per placement: fan each polygon from vertex 0, place in float32, cut 0.05–2 yd under the other objects' floors, one object at a time in placement order, removed parts thinner than 4 cm staying (the cut splits the whole polygon, each fan triangle keeps its part; a WMO cuts
-      with its stage-1 polygons fanned and merged again, an M2 with its merged triangles; of two coincident floors the higher stays),
-      clip to the tile, drop triangles under 0.01 yd², merge with the M2 merge (but 7 mm straight); collapse edges
+   4. per placement: fan each polygon from vertex 0, place in float32, merge the fan triangles again (the same shapes the
+      WMO cuts other objects with), cut those polygons whole 0.05–2 yd under the other objects' floors, one object at a
+      time in placement order, removed parts thinner than 4 cm staying, a corner within 5 cm of a cutting plane on it and
+      the split along the removed part's edges (a WMO cuts with its stage-1 polygons fanned and merged again, an M2 with
+      its merged triangles; of two coincident floors the higher stays); a cut polygon's pieces whole and the uncut fan
+      triangles: clip to the tile, drop pieces under 0.01 yd², merge with the M2 merge (but 7 mm straight); collapse edges
       under 0.1 yd, drop polygons under 0.01 yd².
 
    In both WMO cuts a piece is split only along the planes the removed part has a face on ("supported sides"); in
@@ -884,7 +887,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1071 / 1349 (79%), 29_18 3237 / 5734, 29_19 465 / 766, 46_52 7012 / 9189,
+Scores now (exact rings): WMO floors 32_23 1071 / 1349 (79%), 29_18 3377 / 5734, 29_19 474 / 766, 46_52 7012 / 9189,
 60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -1016,6 +1019,22 @@ order; this agrees with the stage-2 order oracle (+4 on 32_23, +17 on 46_52).
   but it trades about 380 rings for 340, so which finished floors cut is not understood; not adopted. The
   on-tolerance in the WMOs' stage-2 cut by other objects too (`OTHERS_SPLIT_ON`): 1 / 3 / 5 cm 29_18 3245 / 3243 / 3270
   (+78 / -45 at 5 cm), 29_19 466 / 466 / 462; 32_23 and 46_52 unchanged; the edge splits alone change nothing.
+
+- **The neighbour cut works on the fanned and merged polygons (2026-12-15; `WMO_OTHERS_CUT_POLYGONS='merged'`,
+  `OTHERS_MERGED_FAN='whole'`, `OTHERS_SPLIT_ON` 0.05).** Each placement's fan triangles are merged again (as the
+  object's cutter shapes, `OTHERS_CUTTER_SOURCE='fanned'`) and those polygons are cut whole, with the own cut's 5 cm
+  on-tolerance and splits along the removed part's edges; a changed polygon's pieces go whole into the stage-2 merge.
+  29_18 3237 -> 3377 (+197 / -57; FARM +142 / -15, HumanTwoStory +55 / -42), 29_19 465 -> 474 (+18 / -9), 32_23,
+  46_52, 60_1 unchanged; 29_18 emits 5787 polygons against 5859 (file 5734). Without the on-tolerance +94 / -81;
+  pieces fanned from their vertex 0 3294, the polygon's fan triangles clipped to the pieces 3323. Before it, on
+  29_18 (`s2clean.py`): stage-1 polygons verified uncut, file rings on the placements where neighbours cut them 215 / 788;
+  of 2497 missed rings 1774 are placement-specific (crossing ours 672, inside one of ours 533, one of ours inside 329,
+  not covered 160, a union of ours 80; `misscls.py`), and only 263 have a ring of ours with the same corner count within
+  5 cm (`nearall.py`). File edges inside one of our rings (1254, `insidelines.py`): on no stage-1 edge, fan diagonal or
+  neighbour side 596, a stage-1 edge 312, a neighbour cutter side 244, a stage-1 fan diagonal 99. Placements are exact
+  (corner offsets on matched rings 0.01 mm, `placeerr.py`), M2 corners too but the boardwalk (1.4 mm, `m2err.py`).
+- Recurring-ring screen for the 46_52 own cut (`MINC=1 MODELS=HUT,TOWER consfast.py 46_52`, about 1 min): 2339 of
+  3494 (Tuskarr huts and tower, one placement each).
 
 **WMO floor misses, by kind** (`python -I floor_misses.py 32_23`, 2026-12-13):
 
@@ -1315,6 +1334,18 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   raw pieces ('pieces'): recurring-ring screen 2666 / 2666 / 2637 against 2731 (29_18 + 29_19). With the file's
   recurring rings as cutters (oracle) FARM 1264 against 1536.
 
+- After the 5 cm on-tolerance (2026-12-15; screens: FARM / HumanTwoStory recurring 2941, 46_52 huts + tower 2339):
+  cutters replaced in place, once their receiver with the same corners is cut, by its pieces for the receivers after
+  it (an in-place loop over the receiver list; code not kept) 2908 / 2343, with `WMO_CUT_PLANE='tri0'` 2908 / 2346;
+  `CLEAR_REF` newell0 / lsq / orig / origlsq (the source polygon's fit plane) 2866 / 2339, 2866 / 2327, 2866 / 2341,
+  2866 / 2323, the crossing bound only (`CLEAR_REF_PART='zero'`) 2941 / 2337, 2941 / 2332, 2941 / 2339, 2941 / 2327;
+  `WMO_CUT_PLANE` 'tri0' / 'newell0' 2941 / 2350 both, 'tri0' on the five tiles 32_23 1075 (+4 / -0), 29_18 3237,
+  29_19 465, 46_52 7014 (+49 / -47), 60_1 1019; `WMO_OWN_CUTTER_TRIS` 2382 / 2182; `WMO_REMERGE_EACH=False` 2941 /
+  2326, `WMO_REMERGE_SCOPE='new'` 2941 / 2330, `WMO_SPLIT_KEPT='shallow'` 2941 / 2338; `WMO_OWN_CASCADE` replace / add /
+  addfirst 2979 / 2339, 2941 / 2333, 2979 / 2338. Witness for the plane: Hut01 (46_52) rings 115 / 380, two roof
+  strips that cut each other (cutters 145 and 704): the file has one shared xy line (z 1.3-3.5 cm apart) where each of
+  our cuts makes its own; with 'tri0' 115 matches, 380 not.
+
 **Cut by other objects** (stage 2, per placement)
 - Order of the other objects' cutters (`WMO_OTHERS_ORDER`): lowest first across objects (−38 against per object),
   highest first, by top or bottom corner; any object order is within 3. M2 floors keep lowest first (highest −3 / −1).
@@ -1343,6 +1374,24 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 - Stage-2 plane order (`OTHERS_SUBTRACT_ORDER`): height planes first 29_18 2920 (-122), 29_19 428; the cutter's
   own plane first ('p0first') 2985 / 430. The weld (`WELD`) 1 mm / 0.1 mm: 29_18 2972 / 2968, 29_19 431 / 429.
 - Single-cutter clean failures (29_18, 8): every rotation and reversal of the cutter's side planes, none matches.
+- Before 'merged' (2026-12-15, stage-1 polygons split and each fan triangle clipped, 'fan'; 29_18 3237, 29_19 465):
+  re-merge of a polygon's pieces after each cutter (`OTHERS_REMERGE`) 3239 (+9 / -7) / 462, with `OTHERS_SPLIT_ON` 0.05
+  3266 / 459; with `OTHERS_SPLIT_ON` 0.05: the own cut's thresholds too (dz 0.03, 5 cm width, no area, re-merge) 3271 /
+  459, each fan triangle cut (`WMO_OTHERS_CUT_POLYGONS` None) 3255 / 461, 'pieces' 3251 / 465, True 3233 / 459, 5 cm width
+  and no area 3270 / 462, dz 0.03 3273 / 462; the block cut (`WMO_BLOCK_CUT` append / first / height) 3206 / 456, 3150 /
+  448, 2689 / 386; a changed stage-1 polygon merging only with itself in the stage-2 merge (`OTHERS_CUT_KEY` ring / cut)
+  3184 / 461, 3178 / 461.
+- With 'merged' + 'whole' + `OTHERS_SPLIT_ON` 0.05 (29_18 3377, 29_19 474): `FANNED_MERGE='drop'` 3332 / 476,
+  `OTHERS_SPLIT_ON` 0.03 / 0.07 3339 / 476, 3347 / 473; 5 cm width and no area 3376 / 474; `WMO_OTHERS_CUT_DZ` 0.03 3379 /
+  474; `FANNED_GROUPS=False` 3375 / 474; `WMO_FINAL_CUT_FIRST` 3367 / 473; `WMO_OTHERS_ORDER` None 3315 / 468;
+  `OTHERS_REMERGE` 3329 / 470 (without the on-tolerance); `OTHERS_CUTTER_SOURCE='stage2'` 3381 / 481 but M2 32_23 528
+  against 530.
+- The placement's finished floors (clipped, merged, finished) cut whole by the others (`WMO_OTHERS_CUT_POLYGONS='final'`,
+  `OTHERS_CUTTER_SOURCE='stage2'`): 29_18 3396 (+271 / -112), 29_19 481, 32_23 1070, 46_52 7013, 60_1 1019, but 6168
+  polygons emitted on 29_18; cutters 'fanned' 3383 / 477; its pieces merged again per polygon / all
+  (`OTHERS_FINAL_REMERGE`) 3391 / 485, 3369 / 484; cut as fan triangles merged again (`OTHERS_FINAL_FAN`) 3255 / 467;
+  with `WMO_OTHERS_ORDER` None 3308, `OTHERS_REMERGE` 3396, on-tolerance 0.04 / 0.06 / 0 3386 / 3393 / 3358, the own cut's
+  thresholds 3401. Its losses are corners 1-3 cm along a cut line that the stage-1 split had right.
 
 **M2 floors**
 - Yaw-only rotation and the other rotation orders (6–129 of 310 corners on the faces, against 249).
