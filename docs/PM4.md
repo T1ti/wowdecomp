@@ -1448,6 +1448,31 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   1071, 29_18 3570 (+31 / -5), 29_19 491 (+4), 46_52 7007 (+1 / -15), 60_1 1019.
 - Westfall_Stable (isolated 167 / 193): its rings 725 / 726 under a cone of five steep cutters (113-117, apex 2.25 yd up)
   need the removed part found height planes first (with it for uncut cutters: 170).
+- Stage-2 merge (2026-12-15): the 0.2 mm inward-bend test only on the corners left after dropping the straight ones
+  (29_18 FARM 1092719 msur 2211 needs it: two cut pieces of stage-1 polygons 4 / 5 share an exactly straight model edge
+  that float32 placement bends 0.7 mm inward): 32_23 997 (+12 / -86), 29_18 3377 (+31 / -198), 29_19 463 (+2 / -26),
+  46_52 6825 (+19 / -215), 60_1 1015 (-4). The same tests before float32 rounding (`WMO_FINAL_TEST_FRAME='raw'`) 29_18
+  3527 (+44 / -61), 29_19 483 (+3 / -7), 32_23 1053 (+9 / -27).
+- Neighbour cutter shapes, again with the current stage 2: unfanned stage-1 polygons (`OTHERS_CUTTER_SOURCE='stage1'`)
+  29_18 3506 (+15 / -53), 29_19 492 (+6 / -1); the fanned merge keeping straight corners / refusing joins that make one
+  (`FANNED_MERGE` keep / reject) 3527 (+5 / -22) / 485, 3518 (+22 / -48) / 490; 32_23 unchanged. (29_18 FARM 1092735
+  msur 951 / 1072 / 1073 and HumanTwoStory 1092736 msur 4 / 62 / 706 / 707 share the line from the HumanTwoStory roof's
+  vertex (-3.035, -5.168) along its stage-1 edge between polygons 13 / 15, which the fanned merge erases; such lines
+  explain 13 of 1690 missed-ring edges on 29_18.)
+- 29_18 verified stage-1 polygons cut by neighbours (`s2clean.py` / `s2one.py` scratch): 299 / 914 file rings matched;
+  of the 615 missed rings 598 have a corner on none of ours and an edge on none of our segments (3 mm). Their 2163
+  edges (`edgecls*.py`): on the receiver outline 731, on our segment 564, on a cutter side line we do not run there
+  506, on a neighbour stage-1 edge 13, other 606 (of which 292 run level over some cutter: h 0 +-0.04 about 100,
+  2.00 +-0.05 about 120, the rest spread; 157 pass through a cutter vertex). Cutter sides projected onto the receiver
+  along its normal explain 13 edges against 1279 for vertical sides. Corner offsets of the missed rings to our nearest
+  vertex: under 3 mm 1078, 3 mm-5 cm 425, 5-30 cm 411, over 30 cm 507.
+- Footbridge (32_23 1113551, one group, 54 / 93 isolated): the file keeps the deck split along the railing panel line
+  x 4.866 and the post caps' 2 yd lines (1551 / 1556 / 1559); our re-merge after each cutter joins them again. No
+  re-merge (`WMO_REMERGE_EACH=False`) or re-merging only the new pieces 53; every cutter as its finished floors
+  (`WMO_OWN_INPLACE='all'`) 56; `WMO_OWN_CASCADE` replace / addfirst (no group rule) 58 / 58 (1559, 1571, 1575 exact).
+- Tile-border misses on 46_52 (61 of 251, `border.py` scratch): no shared cause; corners kept 1-2 cm inside the border
+  where we keep the border point after the 0.1 yd collapse (3619, 3622), border vertices kept or dropped, and interior
+  corners 6 mm-23 cm off.
 - Isolated FARM 1092726 (68 / 82): `WMO_OWN_CASCADE_FAN` with replace 61, `WMO_OWN_CASCADE` 'pieces' / 'piecesmerge'
   66 / 66, `WMO_OWN_ORDER` reverse / highest 53 / 64, `WMO_OWN_PLANE_ORDER='heights'` 62, `CUT_RECV_ORDER` area / h
   57 / 57.
