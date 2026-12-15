@@ -986,6 +986,7 @@ def _defer_covered(P, R, planes, others, cutters, pl, dzm, clr):
 OTHERS_SUBTRACT_ORDER = None  # experiment: subtract_cut's plane order in the WMOs' stage-2 cut only ('heights', 'p0first')
 OTHERS_CUT_PLANE = 'fit'  # experiment: the plane of each other object's cutter in the WMOs' stage-2 cut ('tri0': through its
 # vertices 0, 1, 2; 'newell0')
+OTHERS_SPLIT_ON = 0.0  # experiment: yd, SPLIT_ON_ALL (with SPLIT_R_EDGES) in the WMOs' stage-2 cut by other objects
 OTHERS_CLEAR_REF = None  # experiment: CLEAR_REF in the WMOs' stage-2 cut by other objects only (the height bounds from the receiver polygon's plane)
 OTHERS_CLEAR_REF_PART = 'both'
 OTHERS_EDGE_ORDER = None  # experiment: CUTTER_EDGE_ORDER in the WMOs' stage-2 cut by other objects only
@@ -3753,6 +3754,11 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 Co = _other_cutters(o, cut_by, Tf, WMO_OTHERS_ORDER)
                 global CLEAR_REF, CLEAR_REF_PART
                 _cr_saved = (CLEAR_REF, CLEAR_REF_PART)
+                _g_ = globals()
+                _on_saved = (_g_['SPLIT_ON_ALL'], _g_['_SPLIT_ON_ALL_ON'], _g_['SPLIT_R_EDGES'])
+                if OTHERS_SPLIT_ON:
+                    # experiment: the own cut's on-tolerance (and splits along the removed part's edges) in the cut by others
+                    _g_['SPLIT_ON_ALL'], _g_['_SPLIT_ON_ALL_ON'], _g_['SPLIT_R_EDGES'] = OTHERS_SPLIT_ON, True, True
                 if OTHERS_CLEAR_REF:
                     CLEAR_REF, CLEAR_REF_PART = OTHERS_CLEAR_REF, OTHERS_CLEAR_REF_PART
                 if Co and WMO_OTHERS_CUT_POLYGONS and WMO_FAN_AFTER and WMO_FAN_AFTER != 'pieces':
@@ -3846,6 +3852,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                                     other_seams.append((np.asarray(a_, float), np.asarray(b_, float)))
                     fanw = [np.asarray(P) for _, P in pcs]
                 CLEAR_REF, CLEAR_REF_PART = _cr_saved
+                _g_['SPLIT_ON_ALL'], _g_['_SPLIT_ON_ALL_ON'], _g_['SPLIT_R_EDGES'] = _on_saved
             c2 = []
             for lp, gg, fr, Fw, cc, mm in zip(loops, lg, fring, fanw, cut2, mk):
                 Sx = tile_clip_ordered(to_stored(Fw), x, y)

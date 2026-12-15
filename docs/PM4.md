@@ -1011,6 +1011,11 @@ order; this agrees with the stage-2 order oracle (+4 on 32_23, +17 on 46_52).
   `casdrop.py`): only the left dormer roof's stage-1 polygon (-3.402, -8.346) (-0.312, -8.204) (-1.549, -4.874)
   (-2.246, -5.715) changes the left porch (+58, #44 / #55, no loss): its edge on the 24 / 25 crease splits the porch
   where the file has no line, while its mirror's edge on the 30 / 31 crease is a file line on the right.
+- With the 5 cm on-tolerance (2026-12-15): the cascade finished floors first (`'addfirst'`) 32_23 1071 (+16 / -16),
+  29_18 3269 (+135 / -103), 29_19 465 (+12 / -12), 46_52 7017 (+215 / -210), 60_1 1021 (+2 / -0): +39, no tile lower,
+  but it trades about 380 rings for 340, so which finished floors cut is not understood; not adopted. The
+  on-tolerance in the WMOs' stage-2 cut by other objects too (`OTHERS_SPLIT_ON`): 1 / 3 / 5 cm 29_18 3245 / 3243 / 3270
+  (+78 / -45 at 5 cm), 29_19 466 / 466 / 462; 32_23 and 46_52 unchanged; the edge splits alone change nothing.
 
 **WMO floor misses, by kind** (`python -I floor_misses.py 32_23`, 2026-12-13):
 
