@@ -685,7 +685,7 @@ WMO_OWN_FIN_FLAT = 0.005  # yd: see _fan_if_bent
 INPLACE_PREFILTER = True  # speed: WMO_OWN_INPLACE batches get only the cutters near their receivers (same output)
 OWN_CUT_CACHE = True  # speed: the own cut computed once per model and inputs, reused by every placement (same output)
 WMO_OWN_INPLACE = 'group'  # the own cut by WMO group: a cutter of an earlier group cuts with its finished stage-1 floors, one of the same or a later group with its uncut outline (29_18 3377 -> 3448, 29_19 474 -> 477, 46_52 7012 -> 7019); None: one shared list; experiments 'othergroup' (same), 'latergroup', 'all', 'before' (list order, receiver pieces), 'control'
-WMO_OWN_INPLACE_FIN_POS = 'stage1'  # the finished floors cut in their stage-1 output order, in the places of their cutters (isolated FARM 70 / 82; cutter order 67, 'first' 67, 'last' 67)
+WMO_OWN_INPLACE_FIN_POS = 'rawvertex'  # the finished floors cut in the places of their cutters, in stage-1 output order between cutters and, among one cutter's finished floors, by the first of its vertices each contains (29_18 3478 -> 3544, 29_19 480 -> 487, 46_52 7021 +1/-1; isolated FARM 71 -> 73); 'stage1': stage-1 output order only; experiments 'first', 'last', 'allstage1'
 WMO_OWN_CASCADE_FAN = False  # experiment: the cascade's finished floors fanned from vertex 0 and merged again (the 'fanned' cutter shapes)
 WMO_OWN_CASCADE_ORDER = None  # experiment: order of the finished floors as cutters ('reverse', 'zmean', 'zdesc', 'source', 'sourcerev', 'area')
 _CASCADE_HOOK = None  # test hook: f(placement, own cutters, finished floors, groups) -> (floors, groups) the cascade cuts with
@@ -1110,6 +1110,10 @@ def _inside_planes(piece, planes):
         if piece is None:
             break
     return piece
+
+
+R_CLIP_HEIGHTS_FIRST = False  # experiment: the own cut finds the removed part with the height planes (clearance, own plane) before the sides; it still splits by cutter plane order
+_FIN_IDS = set()
 
 
 SPLIT_R_EDGES = True  # the own cut splits a piece along vertical planes through the removed part's own edges (ordered by the
@@ -1613,7 +1617,9 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                 spare_split = False
                 if faces:
                     # only the planes the removed part R has a face on (R found first)
-                    R = _inside_planes(P, planes)
+                    R = _inside_planes(P, planes[ne[w]:] + planes[:ne[w]] if (
+                        R_CLIP_HEIGHTS_FIRST and order == 'edges' and len(planes) == len(hs[w]) and (
+                            R_CLIP_HEIGHTS_FIRST is True or (R_CLIP_HEIGHTS_FIRST == 'finished') == (id(cutters[w]) in _FIN_IDS))) else planes)
                     if R is not None:
                         Ra = np.asarray(R)
                         ko_ = keep_overlap(j, w, Ra) if keep_overlap is not None else False
@@ -2416,6 +2422,19 @@ def _own_cut_inplace(receivers, receiver_groups, cutters, cutter_groups, *, subd
             ix_.sort(key=lambda k_: (not isf[k_], k_))
         elif WMO_OWN_INPLACE_FIN_POS == 'last':
             ix_.sort(key=lambda k_: (isf[k_], k_))
+        elif WMO_OWN_INPLACE_FIN_POS == 'rawvertex':
+            # stage-1 order between uncut cutters; among the finished floors of one uncut cutter, by the first of its
+            # vertices (ring order) each contains (the piece holding vertex 0 first)
+            first_ = {}
+            for k_ in ix_:
+                if isf[k_]:
+                    first_[src[k_]] = min(first_.get(src[k_], 1e18), rank_.get(id(cl[k_]), 0))
+            def rv_(k_):
+                Cr_ = np.asarray(cutters[src[k_]], np.float64)[:, :2]; F_ = np.asarray(cl[k_], np.float64)[:, :2]
+                hit_ = [v_ for v_ in range(len(Cr_)) if np.min(np.linalg.norm(F_ - Cr_[v_], axis=1)) < 1e-3]
+                return min(hit_) if hit_ else len(Cr_)
+            it_ = iter(sorted([k_ for k_ in ix_ if isf[k_]], key=lambda k_: (first_[src[k_]], rv_(k_), rank_.get(id(cl[k_]), 0))))
+            ix_ = [next(it_) if isf[k_] else k_ for k_ in ix_]
         elif WMO_OWN_INPLACE_FIN_POS == 'stage1':
             it_ = iter(sorted([k_ for k_ in ix_ if isf[k_]], key=lambda k_: rank_.get(id(cl[k_]), 0)))
             ix_ = [next(it_) if isf[k_] else k_ for k_ in ix_]
@@ -2427,6 +2446,7 @@ def _own_cut_inplace(receivers, receiver_groups, cutters, cutter_groups, *, subd
                 fs_ = _INPLACE_FINISHED[src[k_]] if _INPLACE_FINISHED is not None else []
                 return min([rank_.get(id(F_), 1e9) for F_ in fs_] or [1e9 + src[k_]])
             ix_.sort(key=lambda k_: (rk_(k_), k_))
+        _FIN_IDS.update(id(cl[k_]) for k_ in ix_ if isf[k_])
         return [cl[k_] for k_ in ix_], [src[k_] for k_ in ix_]
 
     def cut(js, cl, src):

@@ -309,8 +309,8 @@ The recipe as far as the files pin it down; the subsections give the evidence.
       0.01 yd², or a collision-only face (no 0x20) thinner than 4 cm (2 × xy area / longest edge), is not a floor;
    2. merge them per group into convex polygons, dropping corners within 7 mm of straight ([Merging](#merging));
    3. cut each merged polygon under the WMO's own merged floors (its walkable faces 5 cm wide or more, merged as in step 2; a
-      cutter of an earlier WMO group cuts as its finished floors from this same step, in their output order and in its place in the
-      list, a finished floor that is not flat (a corner over 5 mm off its plane) as its fan triangles from vertex 0, each on its
+      cutter of an earlier WMO group cuts as its finished floors from this same step, in its place in the list, in their output
+      order between cutters and, among one cutter's finished floors, by the first of the cutter's vertices each contains; a finished floor that is not flat (a corner over 5 mm off its plane) as its fan triangles from vertex 0, each on its
       own plane; one of the same or a later group as its merged outline; 0.1–2 yd under their least-squares planes; a cut that
       would remove a part thinner than 5 cm is skipped, whatever its area; a thin strip between the 2 yd line and
       the cutter's edge goes with a removed part of 0.3 yd² or more) and merge the pieces again, the cut pieces first
@@ -890,7 +890,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1071 / 1349 (79%), 29_18 3478 / 5734, 29_19 480 / 766, 46_52 7021 / 9189,
+Scores now (exact rings): WMO floors 32_23 1071 / 1349 (79%), 29_18 3544 / 5734, 29_19 487 / 766, 46_52 7021 / 9189,
 60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -1093,7 +1093,12 @@ corner; the quad's least-squares plane puts the line end at (3.838, -5.790)). Fl
 adds a kink where a fan diagonal crosses the 2 yd line. 29_18 3448 -> 3478 (+31 / -1), 29_19 477 -> 480, 46_52 7019 ->
 7021 (+3 / -1); isolated FARM 71 of 82. The own cut is cached per model and inputs (`OWN_CUT_CACHE`), and the group
 batches get only the cutters near their receivers (`INPLACE_PREFILTER`), with identical output: 46_52 1190 s -> 259 s,
-60_1 641 s -> 122 s, 29_18 108 s -> 51 s.
+60_1 641 s -> 122 s, 29_18 108 s -> 51 s. Among the finished floors of one cutter, the piece holding the cutter's
+earliest vertex cuts first (`WMO_OWN_INPLACE_FIN_POS='rawvertex'`): roof 24 = (v0 (-7.465, -8.533), v1 (-0.312,
+-8.204), v2) splits into Q = (v0, (-3.402, -8.346), (-2.247, -5.715), (-2.162, -4.878)) and the piece holding v1; Q
+cutting first runs its edge line on to the beam (2770, 2750 exact); on the mirrored right half, roof 30 = (v0, v1, v2)
+holds v1 in the piece the floor's line comes from, and that piece cuts first there. 29_18 3478 -> 3544 (+66 / -0), 29_19
+480 -> 487 (+7), 46_52 7021 (+1 / -1), 32_23 and 60_1 unchanged; isolated FARM 73 of 82, Stable 167.
 
 **The work, in order of payoff:**
 
@@ -1415,6 +1420,23 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 - Uncut own cutters that are not flat cut as their fan triangles too (`WMO_OWN_RAW_FAN`, after the finished-floor fan
   rule): isolated FARM / Stable 71 / 169 (from 71 / 167); five tiles 32_23 1069 (+6 / -8), 29_18 3442 (+35 / -71), 29_19
   480 (+3 / -3), 46_52 6988 (+38 / -71), 60_1 1019; only above 2 cm 1070 / 3442 (+1 / -37) / 480, above 5 cm no change.
+- FARM's left upper-floor corner (2771, isolated FARM / Stable 71 / 167 unless given). The file removes the floor south of
+  Q's 2 yd line run west past Q's outline edge B-C ((-7.465, -8.533)-(-2.162, -4.878)) to the floor's edge: the line
+  through Q's removed-part corners (-2.247, -5.715) and (-3.325, -5.680) meets the edge at (-5.698, -5.602), the file
+  (-5.699, -5.596); only Q's plane is under 2 yd there (1.80 at the corner; T3, raw 27 and 23 2.0-2.05). A replay of the
+  floor's cut (scratch `orac*.py`) with Q first and Q's split along B-C skipped (its removed part still bounded by B-C)
+  gives 2771 within 6 mm, 2770 and 2750. Skipping that split by a general rule loses: the removed part's closing edge
+  (Q's B-C is it, Q''s mirror B'-C' is not) 53 / 145, also with its edges in ring order 50 / 139; the cutter's closing
+  edge 58 / 157; every edge another cutter shares 55 / 163; the cutters' closing edge left out of the outline (floor replay:
+  5 pieces left). Split along the removed part's edges in its ring order 61 / 157. Cutter side planes reversed / rotated
+  by 1-3 / longest / shortest first 44 / 53 / 46 / 57 / 58 / 47, Stable 150 / 156 / 152 / 159 / 157 / 164. Finished floors
+  of one cutter in reversed stage-1 order 68 / 167 (the left strip's 2770 right, the mirrored right half wrong: the
+  rule is the cutter's vertex order, adopted). Floor cut as its mesh triangles or as its fan from vertex 0 (replay): no
+  change on the strip. The roof's cutters in the file's partition ((S, M, K, N), (S, N, V), (M, Z, K)): no change.
+- After `WMO_OWN_INPLACE_FIN_POS='rawvertex'` (isolated FARM / Stable 73 / 167): the removed part found with the height
+  planes before the sides (`R_CLIP_HEIGHTS_FIRST`) 64 / 170 (the roof's dormer cut lost), for finished cutters only 72 /
+  167 (2753's corner (-2.256, -5.737) right, the mirrored 2747 / 2751 lose theirs at (2.598, -5.715)), for uncut cutters
+  only 64 / 170; no re-merge after each cutter (`WMO_REMERGE_EACH=False`) 73 / 165.
 - Isolated FARM 1092726 (68 / 82): `WMO_OWN_CASCADE_FAN` with replace 61, `WMO_OWN_CASCADE` 'pieces' / 'piecesmerge'
   66 / 66, `WMO_OWN_ORDER` reverse / highest 53 / 64, `WMO_OWN_PLANE_ORDER='heights'` 62, `CUT_RECV_ORDER` area / h
   57 / 57.
