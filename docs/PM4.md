@@ -1344,7 +1344,13 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   2326, `WMO_REMERGE_SCOPE='new'` 2941 / 2330, `WMO_SPLIT_KEPT='shallow'` 2941 / 2338; `WMO_OWN_CASCADE` replace / add /
   addfirst 2979 / 2339, 2941 / 2333, 2979 / 2338. Witness for the plane: Hut01 (46_52) rings 115 / 380, two roof
   strips that cut each other (cutters 145 and 704): the file has one shared xy line (z 1.3-3.5 cm apart) where each of
-  our cuts makes its own; with 'tri0' 115 matches, 380 not.
+  our cuts makes its own; with 'tri0' 115 matches, 380 not. `WMO_OWN_CASCADE` addfirst / replace with 'tri0': 2877 / 2269,
+  2877 / 2275; with addfirst 380 matches (its line is the side of the finished 145 piece) and 115 not. The shared line
+  fits one strip cut by the raw cutter and the other by the first one's finished piece (an order effect), which the
+  in-place loop above did not reproduce over the models.
+- Adjacent stage-1 polygons of FARM / HumanTwoStory (29_18 recurring rings, 65 pairs, `s1join.py`): the file keeps the
+  shared edge on 20 and joins across it on 45; neither the planes' angle (under 0.5 degrees: 11 kept, 29 joined), the
+  corner deviation, nor whether the polygons were cut separates them.
 - Fan passes in the own cut after the 5 cm rule (screens 2941 / 2339): before the cut (`WMO_FAN_REMERGE` 1) 2685 / 2241,
   on the cutters (`WMO_FAN_CUTTERS`) 2762 / 2322, both 2637 / 2238. The 46_52 huts + tower misses (1153, `misscls.py`):
   crossing ours 474, inside one of ours 389, one of ours inside 201, not covered 58, a union of ours 31; file edges
