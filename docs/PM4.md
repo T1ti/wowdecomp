@@ -308,7 +308,9 @@ The recipe as far as the files pin it down; the subsections give the evidence.
       (the vanilla-era files) a walkable face with MOPY 0x40 and without 0x08 is neither floor nor cutter; a face under
       0.01 yd², or a collision-only face (no 0x20) thinner than 4 cm (2 × xy area / longest edge), is not a floor;
    2. merge them per group into convex polygons, dropping corners within 7 mm of straight ([Merging](#merging));
-   3. cut each merged polygon under the WMO's own merged floors (its walkable faces 5 cm wide or more, merged as in step 2; 0.1–2 yd under their least-squares planes; a cut that
+   3. cut each merged polygon under the WMO's own merged floors (its walkable faces 5 cm wide or more, merged as in step 2; a
+      cutter of an earlier WMO group cuts as its finished floors from this same step, in their output order and in its place in the
+      list, one of the same or a later group as its merged outline; 0.1–2 yd under their least-squares planes; a cut that
       would remove a part thinner than 5 cm is skipped, whatever its area; a thin strip between the 2 yd line and
       the cutter's edge goes with a removed part of 0.3 yd² or more) and merge the pieces again, the cut pieces first
       (ordered by first cutter, ties by last cutter), then the uncut polygons; drop step groups the merge makes into a single polygon ([Removed floor](#removed-floor));
@@ -887,7 +889,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1071 / 1349 (79%), 29_18 3377 / 5734, 29_19 474 / 766, 46_52 7012 / 9189,
+Scores now (exact rings): WMO floors 32_23 1071 / 1349 (79%), 29_18 3448 / 5734, 29_19 477 / 766, 46_52 7019 / 9189,
 60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -1078,9 +1080,12 @@ This is the several-cutter loss in the table above, and with the near misses mos
 
 **One model at a time (2026-12-15).** The own cut is the same on every placement of a model, so a stage-1 miss on
 an isolated placement repeats on all of them: on 29_18 FARM loses 471 recurring occurrences and HumanTwoStory 310 this
-way. The upper floor strip of FARM (234) is cut by the roof's finished pieces, and the right half matches with them
-(`WMO_OWN_CASCADE='replace'`); where the file uses a cutter's finished shape and where its raw outline is the open
-question (Ruled out, the own cut).
+way. The own cut goes by WMO group (2026-12-15, `WMO_OWN_INPLACE='group'`): a cutter of an earlier group cuts with its
+finished stage-1 floors in their output order, one of the same group with its outline (FARM's roof, group 0, cuts the
+upper floor, group 1, as its finished pieces; the Westfall stable, one group, cuts its ground with the raw stair).
+29_18 3377 -> 3448 (+138 / -67), 29_19 474 -> 477, 46_52 7012 -> 7019 (+8 / -1), 32_23 and 60_1 unchanged; the
+isolated FARM 68 -> 70 of 82. The left half of FARM's upper strip is still wrong: it needs the roof 24 2 yd line run
+past the roof's outline (Ruled out, the own cut). 46_52 and 60_1 take about seven times as long (a second stage-1 pass).
 
 **The work, in order of payoff:**
 
@@ -1382,6 +1387,14 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   later ones finished 67 / 153; all but the receiver's own finished 66 / 152; the receiver's own raw 66 / 152. The
   last two should equal 'replace' (69 / 152): the raw outlines left in the list change the cell, rim and bend passes
   (`_subtract_wmo_cells`), so the list order is not settled by this test.
+- The own cut with a cutter list per receiver (`WMO_OWN_INPLACE`, `_own_cut_inplace`; 'control' equals the shared list
+  on every screen). Isolated FARM / Stable (68 / 167 before): in list order with each receiver's cut pieces ('before')
+  67 / 166, the same as the filtered list above, so the cell passes were not the cause; every cutter as its finished
+  stage-1 floors in cutter order ('all') 66 / 157, finished first / last 66 / 155, 66 / 157, in stage-1 output order
+  69 / 157; earlier groups finished in cutter order / first / last 67 / 167 each, in stage-1 output order 70 / 167
+  (adopted), other groups (either side) 70, later groups 68. Screens (FARM + HumanTwoStory / huts, 2941 / 2339): earlier
+  groups 3008 / 2339, other groups 3008 / 2339, `WMO_OWN_CASCADE='replace'` 2979 / 2339. In-place pieces lack the
+  stage-1 merge across receivers (FARM roof 30 with 31: the vertex (1.852, -4.812) the floor's line runs through).
 - Isolated FARM 1092726 (68 / 82): `WMO_OWN_CASCADE_FAN` with replace 61, `WMO_OWN_CASCADE` 'pieces' / 'piecesmerge'
   66 / 66, `WMO_OWN_ORDER` reverse / highest 53 / 64, `WMO_OWN_PLANE_ORDER='heights'` 62, `CUT_RECV_ORDER` area / h
   57 / 57.

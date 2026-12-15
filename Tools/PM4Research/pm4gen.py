@@ -674,9 +674,11 @@ WMO_PRECUT_EPS = None  # yd: inward-bend limit of the stage-1 merge before the c
 WMO_REMERGE_EPS = None  # yd: the same for the stage-1 merge after the cut
 WMO_CUTTER_STRAIGHT = 'strict'  # the merge that builds a WMO's own cutters, as the floor merges ('drop' with no 7 mm rule: -37 / +2, 2026-12-13; once 32_23 876 against 874)
 WMO_OTHERS_CUT = True  # with WMO_CLIP_FIRST, the placed fan triangles are cut by the other objects' merged floors (wmo_floors(others=))
-WMO_OWN_CASCADE = None  # experiment: 'replace' / 'add': a WMO's own cutters are (or also include) its finished stage-1 floors
+WMO_OWN_CASCADE = 'keep'  # 'keep': the finished stage-1 floors of a pass without this rule are kept per own cutter for WMO_OWN_INPLACE; experiments 'replace' / 'add': a WMO's own cutters are (or also include) those floors (replace: 29_18 3410, 32_23 1058)
 _IN_OWN_CASCADE = False
 _OWN_CASCADE_CACHE = {}
+WMO_OWN_INPLACE = 'group'  # the own cut by WMO group: a cutter of an earlier group cuts with its finished stage-1 floors, one of the same or a later group with its uncut outline (29_18 3377 -> 3448, 29_19 474 -> 477, 46_52 7012 -> 7019); None: one shared list; experiments 'othergroup' (same), 'latergroup', 'all', 'before' (list order, receiver pieces), 'control'
+WMO_OWN_INPLACE_FIN_POS = 'stage1'  # the finished floors cut in their stage-1 output order, in the places of their cutters (isolated FARM 70 / 82; cutter order 67, 'first' 67, 'last' 67)
 WMO_OWN_CASCADE_FAN = False  # experiment: the cascade's finished floors fanned from vertex 0 and merged again (the 'fanned' cutter shapes)
 WMO_OWN_CASCADE_ORDER = None  # experiment: order of the finished floors as cutters ('reverse', 'zmean', 'zdesc', 'source', 'sourcerev', 'area')
 _CASCADE_HOOK = None  # test hook: f(placement, own cutters, finished floors, groups) -> (floors, groups) the cascade cuts with
@@ -1269,6 +1271,8 @@ def _recv_order_key(A, C, plane):
 
 
 _REMERGE_LOG = None  # diagnosis: a list collecting the shared edge (two 3D points) of every join of the re-merge after each own cutter
+_INPLACE_ORDER = None  # the same floors in stage-1 output order
+_INPLACE_FINISHED = None  # WMO_OWN_CASCADE='keep': per own cutter, the finished stage-1 floors lying in it
 _CUT_LOG = None  # diagnosis: a list collecting (verdict, receiver, cutter, piece, removed part) of every own-cut test with a removed part
 CLEAR_REF_PART = 'both'  # experiment: which bounds CLEAR_REF replaces: 'both', 'zero' (the cutter's own plane only), 'clear' (the 2 yd one only)
 CLEAR_REF = None  # experiment: the clearance (and the cutter's own plane) measured from the receiver piece's plane, not its
@@ -2288,6 +2292,79 @@ class _WmoSubdivision:
             return pieces
         _CUT_TAGS = [tag for row in rows.values() for _, tag in row]
         return [(j, p) for j, row in rows.items() for p, _ in row]
+
+
+def _own_cut_inplace(receivers, receiver_groups, cutters, cutter_groups, *, subdivision=None, **options):
+    """Experiment (WMO_OWN_INPLACE): the own cut with a cutter list of its own per receiver. 'before': in list order,
+    a cutter whose receiver (same corners) was already cut cuts with that receiver's pieces; 'group' / 'othergroup' /
+    'latergroup' / 'all': a cutter of an earlier / other / later / any WMO group cuts with its finished stage-1 floors
+    (WMO_OWN_CASCADE='keep'); else with its uncut outline. 'control' keeps every cutter uncut (must equal the
+    shared-list cut). Receivers with the same list are cut together."""
+    global _CUT_TAGS
+    key = lambda P: frozenset(map(tuple, np.round(np.asarray(P, np.float64), 4)))
+    cutter_of = {key(C): i for i, C in enumerate(cutters)}
+    finished = {}
+    plane0 = options.pop('plane0', None)
+    rg = np.asarray(receiver_groups)
+    rank_ = {id(F_): r_ for r_, F_ in enumerate(_INPLACE_ORDER or [])}
+
+    def cutter_list(j):
+        cl, src, isf = [], [], []
+        gj = int(rg[j])
+        for i, C in enumerate(cutters):
+            gi = int(cutter_groups[i])
+            fin_ = _INPLACE_FINISHED[i] if _INPLACE_FINISHED is not None else []
+            if WMO_OWN_INPLACE in ('group', 'othergroup', 'latergroup', 'all') and fin_ and (
+                    (WMO_OWN_INPLACE == 'group' and gi < gj) or (WMO_OWN_INPLACE == 'othergroup' and gi != gj) or
+                    (WMO_OWN_INPLACE == 'latergroup' and gi > gj) or WMO_OWN_INPLACE == 'all'):
+                cl += fin_; src += [i] * len(fin_); isf += [True] * len(fin_)
+            elif WMO_OWN_INPLACE == 'before' and i in finished:
+                cl += finished[i]; src += [i] * len(finished[i]); isf += [False] * len(finished[i])
+            else:
+                cl.append(C); src.append(i); isf.append(False)
+        ix_ = list(range(len(cl)))
+        if WMO_OWN_INPLACE_FIN_POS == 'first':
+            ix_.sort(key=lambda k_: (not isf[k_], k_))
+        elif WMO_OWN_INPLACE_FIN_POS == 'last':
+            ix_.sort(key=lambda k_: (isf[k_], k_))
+        elif WMO_OWN_INPLACE_FIN_POS == 'stage1':
+            it_ = iter(sorted([k_ for k_ in ix_ if isf[k_]], key=lambda k_: rank_.get(id(cl[k_]), 0)))
+            ix_ = [next(it_) if isf[k_] else k_ for k_ in ix_]
+        return [cl[k_] for k_ in ix_], [src[k_] for k_ in ix_]
+
+    def cut(js, cl, src):
+        sub = None
+        if subdivision is not None:
+            sub = dict(subdivision, receiver_sources=[subdivision['receiver_sources'][j] for j in js],
+                       cutter_sources=[subdivision['cutter_sources'][i] for i in src])
+        pc, sm = _subtract_wmo_cells([receivers[j] for j in js], rg[js], cl, [cutter_groups[i] for i in src], subdivision=sub,
+                                     plane0=None if plane0 is None else np.asarray(plane0)[src], **options)
+        tg = _CUT_TAGS if len(_CUT_TAGS) == len(pc) else [(-1, -1)] * len(pc)
+        rows = [(js[k], q, tuple(src[t] if t >= 0 else t for t in tag)) for (k, q), tag in zip(pc, tg)]
+        return rows, list(sm), bool(sub is not None and sub.get('changed'))
+
+    rows, seams, changed = [], [], False
+    if WMO_OWN_INPLACE == 'before':
+        for j in range(len(receivers)):
+            cl, src = cutter_list(j)
+            r_, s_, c_ = cut([j], cl, src)
+            rows += r_; seams += s_; changed = changed or c_
+            i = cutter_of.get(key(receivers[j]))
+            if i is not None:
+                finished[i] = [np.asarray(q, np.float64) for _, q, _ in r_]
+    else:
+        batches = collections.OrderedDict()
+        for j in range(len(receivers)):
+            cl, src = cutter_list(j)
+            batches.setdefault(tuple(map(id, cl)), (cl, src, []))[2].append(j)
+        for cl, src, js in batches.values():
+            r_, s_, c_ = cut(js, cl, src)
+            rows += r_; seams += s_; changed = changed or c_
+    rows.sort(key=lambda r: r[0])
+    if subdivision is not None:
+        subdivision['changed'] = changed
+    _CUT_TAGS = [t for _, _, t in rows]
+    return [(j, q) for j, q, _ in rows], seams
 
 
 def _subtract_wmo_cells(receivers, receiver_groups, cutters, cutter_groups, *, raw, groups, subdivision=None, **options):
@@ -3347,7 +3424,10 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         own = [np.asarray(P_, np.float64) for _, P_ in pcs_]
         cutter_groups = [cutter_groups[j_] for j_, _ in pcs_]
         grouped = [(P_, g_, grouped[j_][2]) for (j_, _), P_, g_ in zip(pcs_, own, cutter_groups)]
-    if WMO_OWN_CASCADE in ('replace', 'add', 'addfirst', 'pieces', 'piecesmerge') and not _IN_OWN_CASCADE:
+    global _INPLACE_FINISHED, _INPLACE_ORDER
+    _INPLACE_FINISHED = None
+    _INPLACE_ORDER = None
+    if WMO_OWN_CASCADE in ('replace', 'add', 'addfirst', 'pieces', 'piecesmerge', 'keep') and not _IN_OWN_CASCADE:
         # experiment: the own cutters are the model's finished stage-1 floors (a pass without this rule), not its uncut
         # merged walkable faces: a floor cuts the floors under it with what its own cut kept
         key_ = (o['m']['file'], WMO_OWN_CASCADE)
@@ -3424,6 +3504,18 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                     if _inside_convex_xy(c_, C_, 1e-3) and abs((dC_ - nC_[:2] @ c_[:2]) / nC_[2] - c_[2]) < 0.05:
                         own2_.append(P_); g2_.append(gp_); gr2_.append((P_, gp_, []))
             own, cutter_groups, grouped = own2_, g2_, gr2_
+        elif WMO_OWN_CASCADE == 'keep':
+            fits_ = [fit_plane(C_) for C_ in own]
+            _INPLACE_FINISHED = [[] for _ in own]
+            _INPLACE_ORDER = []
+            for P_ in S1_:
+                c_ = P_.mean(0)
+                for j_, C_ in enumerate(own):
+                    nC_, dC_ = fits_[j_]
+                    if _inside_convex_xy(c_, C_, 1e-3) and abs((dC_ - nC_[:2] @ c_[:2]) / nC_[2] - c_[2]) < 0.05:
+                        _INPLACE_FINISHED[j_].append(np.asarray(P_, np.float64))
+                        _INPLACE_ORDER.append(_INPLACE_FINISHED[j_][-1])
+                        break
         elif WMO_OWN_CASCADE == 'add':
             own, cutter_groups = own + S1_, cutter_groups + G1_
             grouped = grouped + [(P_, g_, []) for P_, g_ in zip(S1_, G1_)]
@@ -3557,7 +3649,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         global _REST_TRI_ON
         _REST_TRI_ON = bool(REST_TRIANGULATE)
         try:
-          pieces, partition_seams = _subtract_wmo_cells(
+          _cellcut = _own_cut_inplace if WMO_OWN_INPLACE else _subtract_wmo_cells
+          pieces, partition_seams = _cellcut(
             polys, g, own, cutter_groups, raw=L, groups=_g, subdivision=subdivision, min_removed=WMO_MIN_REMOVED, faces=WMO_SUBTRACT_FACES,
             clearance=M2_CLEARANCE if WMO_CLEARANCE is None else WMO_CLEARANCE,
             dz_min=M2_CUT_DZ if WMO_CUT_DZ is None else WMO_CUT_DZ, plane=WMO_CUT_PLANE, remerge=WMO_REMERGE_EACH,
