@@ -1412,6 +1412,9 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   corners kept before the cut (`WMO_PRECUT_STRAIGHT='keep'`, which until now still dropped them at the end of the merge)
   71 / 165, with the cutter merge too 61 / 167: the re-merge after each cutter drops them again before the cut uses them
   (the right ground strip's mesh vertex (6.339, 1.313) is 3.9 cm from the sill cutter's edge line, inside the 5 cm rule).
+- Uncut own cutters that are not flat cut as their fan triangles too (`WMO_OWN_RAW_FAN`, after the finished-floor fan
+  rule): isolated FARM / Stable 71 / 169 (from 71 / 167); five tiles 32_23 1069 (+6 / -8), 29_18 3442 (+35 / -71), 29_19
+  480 (+3 / -3), 46_52 6988 (+38 / -71), 60_1 1019; only above 2 cm 1070 / 3442 (+1 / -37) / 480, above 5 cm no change.
 - Isolated FARM 1092726 (68 / 82): `WMO_OWN_CASCADE_FAN` with replace 61, `WMO_OWN_CASCADE` 'pieces' / 'piecesmerge'
   66 / 66, `WMO_OWN_ORDER` reverse / highest 53 / 64, `WMO_OWN_PLANE_ORDER='heights'` 62, `CUT_RECV_ORDER` area / h
   57 / 57.

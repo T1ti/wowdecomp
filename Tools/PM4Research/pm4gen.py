@@ -680,6 +680,7 @@ _IN_OWN_CASCADE = False
 _OWN_CASCADE_CACHE = {}
 _OWN_CUT_CACHE = {}  # the own cut per model and inputs (OWN_CUT_CACHE)
 WMO_OWN_INPLACE_FIN_SPLIT = 'fan'  # a finished floor that is not flat (WMO_OWN_FIN_FLAT) cuts as its fan triangles from vertex 0, each on its own plane (29_18 3448 -> 3478, 29_19 477 -> 480, 46_52 7019 -> 7021; isolated FARM 70 -> 71); experiment True: its parts over the uncut cutters it lies on (FARM 70)
+WMO_OWN_RAW_FAN = False  # experiment: an uncut own cutter that is not flat cuts as its fan triangles too
 WMO_OWN_FIN_FLAT = 0.005  # yd: see _fan_if_bent
 INPLACE_PREFILTER = True  # speed: WMO_OWN_INPLACE batches get only the cutters near their receivers (same output)
 OWN_CUT_CACHE = True  # speed: the own cut computed once per model and inputs, reused by every placement (same output)
@@ -2348,13 +2349,13 @@ def _parts_on_faces(P, cutters):
     return out or [(P, 0)]
 
 
-def _fan_if_bent(P):
+def _fan_if_bent(P, tol=None):
     """A finished floor as a cutter (WMO_OWN_INPLACE_FIN_SPLIT='fan'): whole when flat (every corner within
     WMO_OWN_FIN_FLAT of its least-squares plane), else its fan triangles from vertex 0, each on its own plane."""
     P = np.asarray(P, np.float64)
     if len(P) > 3:
         n_, d_ = fit_plane(P)
-        if np.max(np.abs(P @ n_ - d_)) > WMO_OWN_FIN_FLAT:
+        if np.max(np.abs(P @ n_ - d_)) > (WMO_OWN_FIN_FLAT if tol is None else tol):
             return [P[[0, k, k + 1]] for k in range(1, len(P) - 1)]
     return [P]
 
@@ -2405,6 +2406,9 @@ def _own_cut_inplace(receivers, receiver_groups, cutters, cutter_groups, *, subd
                 cl += fin_; src += [i] * len(fin_); isf += [True] * len(fin_)
             elif WMO_OWN_INPLACE == 'before' and i in finished:
                 cl += finished[i]; src += [i] * len(finished[i]); isf += [False] * len(finished[i])
+            elif WMO_OWN_RAW_FAN:
+                for T_ in _fan_if_bent(C, WMO_OWN_RAW_FAN if not isinstance(WMO_OWN_RAW_FAN, bool) else None):
+                    cl.append(T_); src.append(i); isf.append(False)
             else:
                 cl.append(C); src.append(i); isf.append(False)
         ix_ = list(range(len(cl)))
