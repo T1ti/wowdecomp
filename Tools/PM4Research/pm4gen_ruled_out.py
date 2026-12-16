@@ -571,3 +571,48 @@ def _merged_piece_heights(byj_, owner, fanw):
                         best_ = (m_, bz1_ * a_[2] + bz2_ * b_[2] + bz3_ * c_[2])
                 if best_ is not None and best_[0] > -1e-6:
                     v_[2] = best_[1]
+
+
+def _fan_rotate(verts, r, mode):
+    """WMO_FAN_ROTATE: the stage-1 ring r (vertex indices) rotated to start at its highest / lowest corner or its lowest
+    vertex index, before the stage-2 fan."""
+    r = list(r)
+    V = np.asarray(verts)[r]
+    k = int(np.argmax(V[:, 2])) if mode == 'zmax' else int(np.argmin(V[:, 2])) if mode == 'zmin' else int(np.argmin(r))
+    return tuple(r[k:] + r[:k])
+
+
+def _removed_reaches(C, fin, R, cache, i):
+    """WMO_OWN_INPLACE 'reach': does a part of the uncut cutter C that its own cut removed (inside C's outline, outside
+    every finished floor of C, in xy) lie 0.03-2 yd over the receiver R? Sample points on C's fan, cached per cutter."""
+    if i not in cache:
+        C = np.asarray(C, np.float64)
+        pts = []
+        for t in range(1, len(C) - 1):
+            a, b, c = C[0], C[t], C[t + 1]
+            for u in np.linspace(0.01, 0.98, 14):
+                for v in np.linspace(0.01, 0.98 - u, max(2, int(14 * (1 - u)))):
+                    pts.append(a + u * (b - a) + v * (c - a))
+        pts = np.array(pts)
+        inside_any = np.zeros(len(pts), bool)
+        for F in fin:
+            F = np.asarray(F, np.float64)
+            sa = np.sign(np.sum(F[:, 0] * np.roll(F[:, 1], -1) - np.roll(F[:, 0], -1) * F[:, 1])) or 1.0
+            e = np.roll(F[:, :2], -1, 0) - F[:, :2]
+            dd = pts[:, None, :2] - F[None, :, :2]
+            inside_any |= np.all(sa * (e[None, :, 0] * dd[..., 1] - e[None, :, 1] * dd[..., 0]) >= -1e-4, 1)
+        cache[i] = pts[~inside_any]
+    P = cache[i]
+    if not len(P):
+        return False
+    R = np.asarray(R, np.float64)
+    sa = np.sign(np.sum(R[:, 0] * np.roll(R[:, 1], -1) - np.roll(R[:, 0], -1) * R[:, 1])) or 1.0
+    e = np.roll(R[:, :2], -1, 0) - R[:, :2]
+    dd = P[:, None, :2] - R[None, :, :2]
+    ins = np.all(sa * (e[None, :, 0] * dd[..., 1] - e[None, :, 1] * dd[..., 0]) >= 1e-4, 1)
+    if not ins.any():
+        return False
+    n, d = fit_plane(R)
+    zr = (d - n[0] * P[ins, 0] - n[1] * P[ins, 1]) / n[2]
+    h = P[ins, 2] - zr
+    return bool(np.any((h > 0.03) & (h < 2.0)))

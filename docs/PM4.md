@@ -308,7 +308,7 @@ The recipe as far as the files pin it down; the subsections give the evidence.
       (the vanilla-era files) a walkable face with MOPY 0x40 and without 0x08 is neither floor nor cutter; a face under
       0.01 yd², or a collision-only face (no 0x20) thinner than 4 cm (2 × xy area / longest edge), is not a floor;
    2. merge them per group into convex polygons, dropping corners within 7 mm of straight ([Merging](#merging));
-   3. cut each merged polygon under the WMO's own merged floors (its walkable faces 5 cm wide or more, merged as in step 2; a
+   3. cut each merged polygon under the WMO's own merged floors (its walkable faces 5 cm wide or more, merged as in step 2, a merged cutter under 0.01 yd² not cutting; a
       cutter of an earlier WMO group cuts as its finished floors from this same step, in its place in the list, in their output
       order between cutters and, among one cutter's finished floors, by the first of the cutter's vertices each contains; a finished floor that is not flat (a corner over 5 mm off its plane) as its fan triangles from vertex 0, each on its
       own plane; one of the same or a later group as its merged outline; 0.1–2 yd under their least-squares planes; a cut that
@@ -890,7 +890,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1071 / 1349 (79%), 29_18 3544 / 5734, 29_19 487 / 766, 46_52 7021 / 9189,
+Scores now (exact rings): WMO floors 32_23 1071 / 1349 (79%), 29_18 3544 / 5734, 29_19 487 / 766, 46_52 7023 / 9189,
 60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -1472,6 +1472,23 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   (`WMO_OWN_INPLACE='all'`) 56; `WMO_OWN_CASCADE` replace / addfirst (no group rule) 58 / 58 (1559, 1571, 1575 exact).
 - Tile-border misses on 46_52 (61 of 251, `border.py` scratch): no shared cause; corners kept 1-2 cm inside the border
   where we keep the border point after the 0.1 yd collapse (3619, 3622), border vertices kept or dropped, and interior
+- Tuskarr Hut02 (46_52 uid 1414774, one group, 205 / 311 alone; 2026-12-16, `recv.py` / `nmone.py` / `hutscr.sh`
+  scratch; screen = the six huts, tower and hovel alone, 2525 / 3699). Merged own cutters under 0.01 yd² do not cut
+  (`WMO_CUTTER_MIN_POLY` 0.01, the floors' own minimum: two post-cap slivers of 0.0073 yd² over receivers 42 / 45):
+  screen +2, 46_52 7023 (+2 / -0), the other tiles unchanged; adopted. Not adopted: the stage-2 fan from the ring's
+  last vertex (`WMO_TRIANGULATION='fanlast'`, screen 2157; it fits rings 2680 / 2683, where the file drops a 0.0096 yd²
+  fan sliver (v2, v3, v4) that a fan from v0 does not make) and rotating the ring first (`WMO_FAN_ROTATE` zmax / zmin /
+  idxmin: Hut02 + Hut04 + Hovel 709 / 723 / 733 against 811); the writer's collapse keeping the edge's end
+  (`MIN_EDGE_KEEP='end'`, screen 2497; it fits post cap 2543); the in-place cut in list order (`WMO_OWN_INPLACE='before'`)
+  2529 (Hut01 855, Hut02 207, Hut03 497, Hut04 429, Tower 355, Hovel 186); later groups finished 2525; the cutter's
+  finished floors only where the part its own cut removed lies outside the receiver's 0.03-2 yd band
+  (`WMO_OWN_INPLACE='reach'` / 'groupreach', Hut02 + Hut04 + Hovel + Tower 1153 against 1163; it fits receiver 59,
+  ramp under cap 170, and breaks 37, where cap 171's raw lines are the file's although its removed part is not over 37).
+- Whole-tile gain / loss on 46_52 (2026-12-16): every cutter as its finished floors (`WMO_OWN_INPLACE='all'`) 6986 (+214
+  / -249; Fortress +65 / -50, Hut01 +42 / -53, Forge +27 / -51); `WMO_OWN_CASCADE='replace'` without the group rule 7012
+  (+233 / -242); `MIN_EDGE_KEEP='end'` 6968 (+6 / -59); `WMO_REMERGE_EACH=False` 6995 (+36 / -62); `WMO_FAN_ROTATE='idxmin'`
+  6468; `WMO_OWN_INPLACE=None` 7012 (+0 / -9). About 230 rings want a cutter's finished floors and about 245 its raw
+  outline; no tested rule (group, list order, reach) separates them.
   corners 6 mm-23 cm off.
 - Isolated FARM 1092726 (68 / 82): `WMO_OWN_CASCADE_FAN` with replace 61, `WMO_OWN_CASCADE` 'pieces' / 'piecesmerge'
   66 / 66, `WMO_OWN_ORDER` reverse / highest 53 / 64, `WMO_OWN_PLANE_ORDER='heights'` 62, `CUT_RECV_ORDER` area / h

@@ -614,7 +614,7 @@ M2_MIN_AREA = 0.0       # yd2: merged polygons under this are dropped (none need
 M2_MIN_PIECE = 0.0      # yd2: pieces under this are dropped (likewise)
 M2_CLEARANCE = 2.0      # yd: a floor less than this under a walkable face of at least M2_MIN_TRIANGLE is cut away
 CUT_MODE = 'subtract'   # M2 cut: subtract_cut ('tree': the earlier polygon_cut, splits undone where both sides stay)
-WMO_CUTTER_MIN_POLY = 0.0  # yd2: smaller merged WMO polygons do not cut its floors
+WMO_CUTTER_MIN_POLY = 0.01  # yd2: smaller merged WMO polygons do not cut its floors (the floors' own 0.01 yd2 minimum; 46_52 +2 / -0, the other tiles unchanged; Hut02 caps 0.0073 yd2 over 42 / 45)
 M2_CUT_POLYGONS = False  # M2 floors: merge the (tile-clipped) triangles, cut the merged polygons, merge again (off: the windmills keep the triangle's vertex 0)
 WMO_CUT_POLYGONS = True  # WMO floors: cut the merged polygons (then merge the pieces again) instead of the triangles
 WMO_CUTTER_SKIP_FLAGS = 0  # MOPY bits whose walkable faces do not cut the WMO's own floors (0x40: 32_23 743, 46_52 5518)
@@ -635,7 +635,8 @@ WMO_FAN_SKIP_TRIANGLES = False  # first-pass polygons that are lone triangles st
 WMO_FAN_AFTER = True  # WMO floors: after the last merge, fan each polygon from its vertex 0 and merge again (32_23 860, 'pieces' 852; with WMO_FAN_REMERGE too 820)
 WMO_FAN_CUT_TRIS = False  # experiment: fan the merged polygons from vertex 0 and cut the fan triangles (the n-gon hypothesis)
 WMO_SEAM_ADJACENCY = False  # experiment (NvTriStrip-style index adjacency): the stage-1 merge joins only across edges that share MOVT indices, not across render seams; 'precut' that merge, 'all' the own cutters' merge too
-WMO_TRIANGULATION = 'fan'  # how stage 2 receives each stage-1 polygon: 'fan' from vertex 0; 'strip' the NvTriStrip-style zigzag v0 v1 vn-1 v2 vn-2 ... (Stripifyae comparison)
+WMO_FAN_ROTATE = None  # experiment: the stage-1 ring rotated before the stage-2 fan ('zmax' / 'zmin': to its highest / lowest corner; 'idxmin': its lowest vertex index)
+WMO_TRIANGULATION = 'fan'  # ('fanlast': from the last vertex, ruled out) how stage 2 receives each stage-1 polygon: 'fan' from vertex 0; 'strip' the NvTriStrip-style zigzag v0 v1 vn-1 v2 vn-2 ... (Stripifyae comparison)
 MERGE_KEEP_V0 = False  # experiment: the directed merge ('drop') refuses a join that would make the receiver's vertex 0 straight
 WMO_CLIP_FIRST = True  # WMO fan triangles placed and clipped to the tile before the last merge, as M2 pieces (the per-placement stage)
 WMO_FINAL_STRAIGHT = 'strict'  # the merge after the fan pass: the M2 merge (0.2 mm convexity limit)
@@ -2390,6 +2391,7 @@ def _own_cut_inplace(receivers, receiver_groups, cutters, cutter_groups, *, subd
     rg = np.asarray(receiver_groups)
     _fan_cache = {}
     rank_ = {id(F_): r_ for r_, F_ in enumerate(_INPLACE_ORDER or [])}
+    _reach_cache = {}
 
     def cutter_list(j):
         cl, src, isf = [], [], []
@@ -2416,9 +2418,10 @@ def _own_cut_inplace(receivers, receiver_groups, cutters, cutter_groups, *, subd
                             rank_[id(T_)] = rank_.get(id(P_), 0) + k_ * 1e-3
                             _fan_cache[i].append(T_)
                 fin_ = _fan_cache[i]
-            if WMO_OWN_INPLACE in ('group', 'othergroup', 'latergroup', 'all') and fin_ and (
-                    (WMO_OWN_INPLACE == 'group' and gi < gj) or (WMO_OWN_INPLACE == 'othergroup' and gi != gj) or
-                    (WMO_OWN_INPLACE == 'latergroup' and gi > gj) or WMO_OWN_INPLACE == 'all'):
+            if WMO_OWN_INPLACE in ('group', 'othergroup', 'latergroup', 'all', 'reach', 'groupreach') and fin_ and (
+                    (WMO_OWN_INPLACE in ('group', 'groupreach') and gi < gj) or (WMO_OWN_INPLACE == 'othergroup' and gi != gj) or
+                    (WMO_OWN_INPLACE == 'latergroup' and gi > gj) or WMO_OWN_INPLACE == 'all' or
+                    (WMO_OWN_INPLACE in ('reach', 'groupreach') and not _ruled_out('_removed_reaches')(C, fin_, receivers[j], _reach_cache, i))):
                 cl += fin_; src += [i] * len(fin_); isf += [True] * len(fin_)
             elif WMO_OWN_INPLACE == 'before' and i in finished:
                 cl += finished[i]; src += [i] * len(finished[i]); isf += [False] * len(finished[i])
@@ -2483,7 +2486,7 @@ def _own_cut_inplace(receivers, receiver_groups, cutters, cutter_groups, *, subd
         batches = collections.OrderedDict()
         bygroup_ = {}
         for j in range(len(receivers)):
-            if WMO_OWN_INPLACE in ('group', 'othergroup', 'latergroup', 'all', 'groupall', 'control'):
+            if WMO_OWN_INPLACE in ('group', 'othergroup', 'latergroup', 'all', 'groupall', 'control') and WMO_OWN_INPLACE not in ('reach', 'groupreach'):
                 if int(rg[j]) not in bygroup_:
                     bygroup_[int(rg[j])] = cutter_list(j)
                 cl, src = bygroup_[int(rg[j])]
@@ -3984,6 +3987,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 ra = [_ruled_out('_tj_off_v0')(r, lp) for r, lp in zip(ra, _ruled_out('insert_tjunctions')(verts, [tuple(int(v) for v in r) for r in ra], tol=WMO_STAGE1_TJ_TOL, only=only_))]
             else:
                 ra = [_ruled_out('_tj_off_v0')(r, lp) for r, lp in zip(ra, _ruled_out('insert_tjunctions')(verts, [tuple(int(v) for v in r) for r in ra], tol=WMO_STAGE1_TJ_TOL))]
+        if WMO_FAN_ROTATE:
+            ra = [_ruled_out('_fan_rotate')(verts, r, WMO_FAN_ROTATE) for r in ra]
         for ri, (r, info) in enumerate(zip(ra, tra)):
             ring_src.append([q for m in info['members'] for q in lsrc[m]])
             for tri in triangulate_ring(r):
@@ -4437,6 +4442,9 @@ def triangulate_ring(r):
     strip's alternating winding restored so every triangle keeps the ring's winding."""
     n = len(r)
     if WMO_TRIANGULATION == 'fan' or n == 3:
+        return [(r[0], r[k], r[k + 1]) for k in range(1, n - 1)]
+    if WMO_TRIANGULATION == 'fanlast':
+        r = list(r[-1:]) + list(r[:-1])
         return [(r[0], r[k], r[k + 1]) for k in range(1, n - 1)]
     s = 1 if WMO_TRIANGULATION == 'strip1' else 0
     lo, hi, seq = s, s + n, [s]
