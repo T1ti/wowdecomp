@@ -685,7 +685,8 @@ WMO_OWN_RAW_FAN = False  # experiment: an uncut own cutter that is not flat cuts
 WMO_OWN_FIN_FLAT = 0.005  # yd: see _fan_if_bent
 INPLACE_PREFILTER = True  # speed: WMO_OWN_INPLACE batches get only the cutters near their receivers (same output)
 OWN_CUT_CACHE = True  # speed: the own cut computed once per model and inputs, reused by every placement (same output)
-WMO_OWN_INPLACE = 'group'  # the own cut by WMO group: a cutter of an earlier group cuts with its finished stage-1 floors, one of the same or a later group with its uncut outline (29_18 3377 -> 3448, 29_19 474 -> 477, 46_52 7012 -> 7019); None: one shared list; experiments 'othergroup' (same), 'latergroup', 'all', 'before' (list order, receiver pieces), 'control'
+WMO_OWN_INPLACE = 'group'  # the own cut by WMO group: a cutter of an earlier group cuts with its finished stage-1 floors, one of the same or a later group with its uncut outline (29_18 3377 -> 3448, 29_19 474 -> 477, 46_52 7012 -> 7019); None: one shared list; experiments 'othergroup' (same), 'latergroup', 'all', 'before' / 'beforerev' / 'groupbeforerev' (list order / reversed, receiver pieces), 'after', 'srcorder', 'near', 'control' (PM4.md, Ruled out)
+WMO_OWN_INPLACE_NEAR = 0.42  # yd: WMO_OWN_INPLACE='near' (experiment)
 WMO_OWN_INPLACE_FIN_POS = 'rawvertex'  # the finished floors cut in the places of their cutters, in stage-1 output order between cutters and, among one cutter's finished floors, by the first of its vertices each contains (29_18 3478 -> 3544, 29_19 480 -> 487, 46_52 7021 +1/-1; isolated FARM 71 -> 73); 'stage1': stage-1 output order only; experiments 'first', 'last', 'allstage1'
 WMO_OWN_CASCADE_FAN = False  # experiment: the cascade's finished floors fanned from vertex 0 and merged again (the 'fanned' cutter shapes)
 WMO_OWN_CASCADE_ORDER = None  # experiment: order of the finished floors as cutters ('reverse', 'zmean', 'zdesc', 'source', 'sourcerev', 'area')
@@ -1286,6 +1287,7 @@ _REMERGE_LOG = None  # diagnosis: a list collecting the shared edge (two 3D poin
 _INPLACE_ORDER = None  # the same floors in stage-1 output order
 _INPLACE_ALL = None  # every finished stage-1 floor with its group, in output order
 _INPLACE_FINISHED = None  # WMO_OWN_CASCADE='keep': per own cutter, the finished stage-1 floors lying in it
+_INPLACE_PAIR_HOOK = None  # test hook: f(receiver, its group, cutter, its group, cutter index, finished floors, default) -> the cutter cuts that receiver with its finished floors (WMO_OWN_INPLACE); called with cutter None: the receiver needs a cutter list of its own
 _CUT_LOG = None  # diagnosis: a list collecting (verdict, receiver, cutter, piece, removed part) of every own-cut test with a removed part
 CLEAR_REF_PART = 'both'  # experiment: which bounds CLEAR_REF replaces: 'both', 'zero' (the cutter's own plane only), 'clear' (the 2 yd one only)
 CLEAR_REF = None  # experiment: the clearance (and the cutter's own plane) measured from the receiver piece's plane, not its
@@ -2418,12 +2420,25 @@ def _own_cut_inplace(receivers, receiver_groups, cutters, cutter_groups, *, subd
                             rank_[id(T_)] = rank_.get(id(P_), 0) + k_ * 1e-3
                             _fan_cache[i].append(T_)
                 fin_ = _fan_cache[i]
-            if WMO_OWN_INPLACE in ('group', 'othergroup', 'latergroup', 'all', 'reach', 'groupreach') and fin_ and (
+            if WMO_OWN_INPLACE == 'after' and fin_:
+                # experiment: a same- or later-group cutter after the receiver (as a cutter) in the list cuts finished
+                rc_ = cutter_of.get(key(receivers[j]))
+                usefin_ = gi < gj or (rc_ is not None and i > rc_)
+            elif WMO_OWN_INPLACE in ('srcorder', 'near') and fin_:
+                usefin_ = gi < gj or _ruled_out('_inplace_pair_rule')(WMO_OWN_INPLACE, receivers[j], C, subdivision, j, i)
+            else:
+              usefin_ = bool(WMO_OWN_INPLACE in ('group', 'othergroup', 'latergroup', 'all', 'reach', 'groupreach') and fin_ and (
                     (WMO_OWN_INPLACE in ('group', 'groupreach') and gi < gj) or (WMO_OWN_INPLACE == 'othergroup' and gi != gj) or
                     (WMO_OWN_INPLACE == 'latergroup' and gi > gj) or WMO_OWN_INPLACE == 'all' or
-                    (WMO_OWN_INPLACE in ('reach', 'groupreach') and not _ruled_out('_removed_reaches')(C, fin_, receivers[j], _reach_cache, i))):
+                    (WMO_OWN_INPLACE in ('reach', 'groupreach') and not _ruled_out('_removed_reaches')(C, fin_, receivers[j], _reach_cache, i))))
+            if _INPLACE_PAIR_HOOK is not None and fin_:
+                usefin_ = bool(_INPLACE_PAIR_HOOK(receivers[j], gj, C, gi, i, fin_, usefin_))
+            if usefin_:
                 cl += fin_; src += [i] * len(fin_); isf += [True] * len(fin_)
-            elif WMO_OWN_INPLACE == 'before' and i in finished:
+            elif WMO_OWN_INPLACE == 'groupbeforerev' and fin_ and gi < gj:
+                # experiment: an earlier group's cutter finished as in 'group', the receiver's own group in reverse list order
+                cl += fin_; src += [i] * len(fin_); isf += [True] * len(fin_)
+            elif WMO_OWN_INPLACE in ('before', 'beforerev', 'groupbeforerev') and i in finished:
                 cl += finished[i]; src += [i] * len(finished[i]); isf += [False] * len(finished[i])
             elif WMO_OWN_RAW_FAN:
                 for T_ in _fan_if_bent(C, WMO_OWN_RAW_FAN if not isinstance(WMO_OWN_RAW_FAN, bool) else None):
@@ -2473,10 +2488,29 @@ def _own_cut_inplace(receivers, receiver_groups, cutters, cutter_groups, *, subd
         rows = [(js[k], q, tuple(src[t] if t >= 0 else t for t in tag)) for (k, q), tag in zip(pc, tg)]
         return rows, list(sm), bool(sub is not None and sub.get('changed'))
 
+    def prefilter(js, cl, src):
+        # speed: only the cutters that reach these receivers (xy box), and those overlapping them
+        if not cl:
+            return cl, src
+        clr_ = options.get('clearance', M2_CLEARANCE)
+        clr_ = float(np.max(clr_)) if np.ndim(clr_) else float(clr_)
+        R_ = np.vstack([np.asarray(receivers[j], np.float64) for j in js])
+        lo_, hi_ = R_.min(0), R_.max(0)
+        blo_ = np.array([np.asarray(C_).min(0) for C_ in cl]); bhi_ = np.array([np.asarray(C_).max(0) for C_ in cl])
+        hit_ = (np.all(bhi_[:, :2] >= lo_[:2] - 0.01, 1) & np.all(blo_[:, :2] <= hi_[:2] + 0.01, 1)
+                & (bhi_[:, 2] > lo_[2] - 1.0) & (blo_[:, 2] < hi_[2] + clr_ + 1.0))
+        if hit_.any():
+            ov_ = (np.all(bhi_[:, None, :2] >= blo_[None, hit_, :2] - 0.01, 2) & np.all(blo_[:, None, :2] <= bhi_[None, hit_, :2] + 0.01, 2)).any(1)
+            hit_ = hit_ | ov_
+        keep_ = list(np.flatnonzero(hit_))
+        return [cl[k_] for k_ in keep_], [src[k_] for k_ in keep_]
+
     rows, seams, changed = [], [], False
-    if WMO_OWN_INPLACE == 'before':
-        for j in range(len(receivers)):
+    if WMO_OWN_INPLACE in ('before', 'beforerev', 'groupbeforerev'):
+        for j in (range(len(receivers) - 1, -1, -1) if WMO_OWN_INPLACE in ('beforerev', 'groupbeforerev') else range(len(receivers))):
             cl, src = cutter_list(j)
+            if INPLACE_PREFILTER:
+                cl, src = prefilter([j], cl, src)
             r_, s_, c_ = cut([j], cl, src)
             rows += r_; seams += s_; changed = changed or c_
             i = cutter_of.get(key(receivers[j]))
@@ -2486,7 +2520,8 @@ def _own_cut_inplace(receivers, receiver_groups, cutters, cutter_groups, *, subd
         batches = collections.OrderedDict()
         bygroup_ = {}
         for j in range(len(receivers)):
-            if WMO_OWN_INPLACE in ('group', 'othergroup', 'latergroup', 'all', 'groupall', 'control') and WMO_OWN_INPLACE not in ('reach', 'groupreach'):
+            if WMO_OWN_INPLACE in ('group', 'othergroup', 'latergroup', 'all', 'groupall', 'control') and (
+                    _INPLACE_PAIR_HOOK is None or not _INPLACE_PAIR_HOOK(receivers[j], int(rg[j]), None, None, None, None, None)):
                 if int(rg[j]) not in bygroup_:
                     bygroup_[int(rg[j])] = cutter_list(j)
                 cl, src = bygroup_[int(rg[j])]
@@ -2494,20 +2529,8 @@ def _own_cut_inplace(receivers, receiver_groups, cutters, cutter_groups, *, subd
                 cl, src = cutter_list(j)
             batches.setdefault(tuple(map(id, cl)), (cl, src, []))[2].append(j)
         for cl, src, js in batches.values():
-            if INPLACE_PREFILTER and len(batches) > 1:
-                # speed: only the cutters that reach this batch's receivers (xy box), and those overlapping them
-                clr_ = options.get('clearance', M2_CLEARANCE)
-                clr_ = float(np.max(clr_)) if np.ndim(clr_) else float(clr_)
-                R_ = np.vstack([np.asarray(receivers[j], np.float64) for j in js])
-                lo_, hi_ = R_.min(0), R_.max(0)
-                blo_ = np.array([np.asarray(C_).min(0) for C_ in cl]); bhi_ = np.array([np.asarray(C_).max(0) for C_ in cl])
-                hit_ = (np.all(bhi_[:, :2] >= lo_[:2] - 0.01, 1) & np.all(blo_[:, :2] <= hi_[:2] + 0.01, 1)
-                        & (bhi_[:, 2] > lo_[2] - 1.0) & (blo_[:, 2] < hi_[2] + clr_ + 1.0))
-                if hit_.any():
-                    ov_ = (np.all(bhi_[:, None, :2] >= blo_[None, hit_, :2] - 0.01, 2) & np.all(blo_[:, None, :2] <= bhi_[None, hit_, :2] + 0.01, 2)).any(1)
-                    hit_ = hit_ | ov_
-                keep_ = list(np.flatnonzero(hit_))
-                cl, src = [cl[k_] for k_ in keep_], [src[k_] for k_ in keep_]
+            if INPLACE_PREFILTER and (len(batches) > 1 or _INPLACE_PAIR_HOOK is not None):
+                cl, src = prefilter(js, cl, src)
             r_, s_, c_ = cut(js, cl, src)
             rows += r_; seams += s_; changed = changed or c_
     rows.sort(key=lambda r: r[0])

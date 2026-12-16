@@ -1490,6 +1490,38 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   6468; `WMO_OWN_INPLACE=None` 7012 (+0 / -9). About 230 rings want a cutter's finished floors and about 245 its raw
   outline; no tested rule (group, list order, reach) separates them.
   corners 6 mm-23 cm off.
+- Finished or raw per (receiver, cutter) pair, 46_52 alone (2026-12-16; scratch `fpair.py`, `fpfeat.py`, `fpregion.py`,
+  `fporacle.py`, table `fptable.csv`; test hook `_INPLACE_PAIR_HOOK`). Every own cutter 0.03-2.05 yd over a pre-cut
+  receiver whose finished floors (fanned as they cut) are not its outline: 4632 pairs on the ten models, 1653 of which
+  change the receiver cut alone. Each flipped alone against the default (`'group'`), the receiver's file rings scored on
+  the whole placement: 311 pairs decide (147 want the finished floors, 164 the raw outline; 303 are same-group cutters,
+  default raw), 757 change the rings but not the count, the rest change nothing. All gaining flips at once (an oracle):
+  Hut01 +21, Hut02 +6, Hut03 +25, Hut04 +14, Tower +18, Forge +27, RoundBuilding +2, Fortress +68 (about +181 on the
+  tile). No feature separates them (always raw: 164 / 311): the best single split is list order (cutter after the
+  receiver: finished) 192 (Hut03 46 / 60, Fortress 54 / 84, but Hut02 2 / 9, Hut04 14 / 27); at most one later cutter
+  over the cutter 185; the cutter within 0.42 yd over the receiver 179; source triangle order (MOVI) 178, BSP leaf 179,
+  render batch (MOBA) and material 171, MOPY flags, mutual cut, where the cutter's removed part lies (over the
+  receiver, in its band, above, below), areas, flatness, stage-1 output order 165-182. Depth 2: 72% on the first 225
+  pairs, over-fitted. A flip changes the split lines across the whole receiver, not only near the cutter (Hut04
+  receiver 62: cutter 292's finished floor lacks a small corner, and two rings at the far end are lost), so the ring
+  labels are noisy.
+  **Region test** (floor only, no lines): receiver points under the part of a cutter its own cut removed (raw outline
+  0.03-2 yd over, no finished floor of it over), under no other cutter (raw or finished), kept / removed by the file
+  (80% of the points): with the cutter within 0.12 yd over the receiver (crossing floors) kept 92 / removed 11, but
+  our output keeps 86 of those already; stacked (0.125-2 yd) kept 59 / removed 131: the raw outline is right two to one,
+  and our output removes almost all of them (before the Fortress: file kept, ours removed 44; both removed 87). Nothing
+  separates the stacked kept ones: list order (cutter before the receiver 40 / 61, after 19 / 70), all the cutter's
+  source triangles before the receiver's 25 / 19 (else 19 / 69), same render batch 7 / 34, order and height of the
+  cutters that cut the cutter (2.0-2.4 yd over the receiver 19 / 12), by model (Forge 17 / 8, Hut03 5 / 41). The same
+  cutter keeps floor over one receiver and not over its neighbour (Forge cutter 570: kept over 641 and 674, removed over
+  642). As an in-place order (kept: the cutter processed before the receiver) the 190 constraints are nearly acyclic
+  (3 on a cycle), but no key fits beyond the 2 : 1 base rate (zmax 138 / 52, area 122 / 68, index 110 / 80, x, y).
+  Modes tried (`WMO_OWN_INPLACE`; an earlier group's cutter stays finished except in 'beforerev'), screen Hut01-04 +
+  Tower + Hovel + Forge 3331: 'srcorder' (every source triangle of the cutter before the receiver's) 3301; 'after'
+  (cutter after the receiver in the list) 3318; 'near' (within `WMO_OWN_INPLACE_NEAR` over it) 0.2 / 0.42 / 0.7 3336 /
+  3339 / 3321, five tiles at 0.42: 32_23 1071 (+2 / -2), 29_18 3508 (+1 / -37), 29_19 487, 46_52 7042 (+115 / -96),
+  60_1 1019; 'beforerev' (in place, reverse list order, receiver pieces) 3343 (Hut02 201, Tower 362), 32_23 1055 (+7 /
+  -23), 29_18 3377 (+32 / -199), 29_19 474 (+5 / -18) (46_52 and 60_1 not finished: the sequential cut is slow); with the group rule ('groupbeforerev') 32_23 1055, 29_19 487.
 - Isolated FARM 1092726 (68 / 82): `WMO_OWN_CASCADE_FAN` with replace 61, `WMO_OWN_CASCADE` 'pieces' / 'piecesmerge'
   66 / 66, `WMO_OWN_ORDER` reverse / highest 53 / 64, `WMO_OWN_PLANE_ORDER='heights'` 62, `CUT_RECV_ORDER` area / h
   57 / 57.

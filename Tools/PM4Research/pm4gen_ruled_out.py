@@ -616,3 +616,30 @@ def _removed_reaches(C, fin, R, cache, i):
     zr = (d - n[0] * P[ins, 0] - n[1] * P[ins, 1]) / n[2]
     h = P[ins, 2] - zr
     return bool(np.any((h > 0.03) & (h < 2.0)))
+
+
+def _inplace_pair_rule(mode, R, C, subdivision, j, i):
+    """WMO_OWN_INPLACE 'srcorder' / 'near' (same or later group cutters; an earlier group's cut finished as in 'group'):
+    'srcorder': the cutter cuts finished when every source triangle of it comes before every source triangle of the
+    receiver (MOVI order); 'near': when it lies within WMO_OWN_INPLACE_NEAR yd over the receiver somewhere (sampled)."""
+    if mode == 'srcorder':
+        if subdivision is None:
+            return False
+        rs, cs = subdivision['receiver_sources'][j], subdivision['cutter_sources'][i]
+        return bool(len(rs) and len(cs) and max(cs) < min(rs))
+    R = np.asarray(R, np.float64); C = np.asarray(C, np.float64)
+    if (C[:, 0].min() > R[:, 0].max() or C[:, 0].max() < R[:, 0].min() or C[:, 1].min() > R[:, 1].max()
+            or C[:, 1].max() < R[:, 1].min() or C[:, 2].max() < R[:, 2].min() or C[:, 2].min() > R[:, 2].max() + 2.05):
+        return False
+    pts = np.array([R[0] + u * (R[t] - R[0]) + v * (R[t + 1] - R[0]) for t in range(1, len(R) - 1)
+                    for u in np.linspace(.02, .96, 9) for v in np.linspace(.02, .96 - u, 6)])
+    sa = np.sign(np.sum(C[:, 0] * np.roll(C[:, 1], -1) - np.roll(C[:, 0], -1) * C[:, 1])) or 1.0
+    e = np.roll(C[:, :2], -1, 0) - C[:, :2]
+    dd = pts[:, None, :2] - C[None, :, :2]
+    ins = np.all(sa * (e[None, :, 0] * dd[..., 1] - e[None, :, 1] * dd[..., 0]) >= 0, 1)
+    if not ins.any():
+        return False
+    n, d = fit_plane(C)
+    h = (d - pts[ins, :2] @ n[:2]) / n[2] - pts[ins, 2]
+    h = h[(h > 0.03) & (h < 2.05)]
+    return bool(len(h) and h.min() <= WMO_OWN_INPLACE_NEAR)
