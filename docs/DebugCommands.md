@@ -12,6 +12,7 @@ Status values:
 - **no-op**: implemented, but does nothing on purpose (same as 0.5.3).
 - **stub**: registered, but the handler is still a TODO.
 - **flag only**: sets a world flag that nothing reads yet.
+- **untested**: implemented and built, not yet tried in game.
 
 Open the console with the `~` key (`²` on AZERTY keyboards).
 
@@ -88,6 +89,72 @@ Open the console with the `~` key (`²` on AZERTY keyboards).
 | `playercombatlogdebug` | stub | |
 | `showEffectsStandalone` (CVar) | stub | |
 | `animDebug` | works | Makes the locked target the anim debug target (no target: off), from 0.8. Every animation its model starts is printed to the console, with the 0.8 wording: `**** <time> "<unit>" "<anim>" playing [on bone "<key bone>"]`, with the 0.8 key bone names (the wheel bones, which 0.8 lacked, are named after the 3.3.5 enum). When the model lacks the animation, a `doesn't have "<anim>", falling back to "<anim>"` line comes first. The command name is the port's; 0.8 had the setter without a command. Its queueing and interrupting lines are not ported, because they came from the 0.8 unit animation queue, which 3.3.5 does not have. |
+
+## Camera (`WoW/Source/UIUtil/Camera_FirstPerson.cpp`, DEBUG)
+
+First-person arms in the manner of the Elder Scrolls games, with no Blizzard counterpart. All names are the port's.
+In 3.3.5 the player is hidden once the camera is fully zoomed in. While it is hidden, a copy of the player model is
+drawn after the world with its own projection and a cleared depth buffer, so it never clips into walls:
+
+- it plays what the player plays (each frame it takes the real model's bone animation state);
+- its head and legs are collapsed; it keeps only hand items, elbow pieces and hand spell effects (no shoulders,
+  helm, cloak, sheathed weapons or chest and head effects), and it is rebuilt when equipment, sheathing or spell
+  effects change;
+- as in Skyrim, the hands are raised only with weapons drawn, in combat, or during an action animation
+  (attack, parry, block, cast, channel, shot, special) or an interaction animation (loot, kneel, use, work,
+  eat, fishing, carry); otherwise they drop out of view;
+- during an interaction the camera lowers by as much as the hidden body's chest drops below its rest height
+  (kneeling to loot brings the view down), blended in and out;
+- the hands are kept in view: WoW animations swing the hands far outside a first-person view, so during an
+  action the hand position the animation gives (relative to its shoulder, measured from a half-raised neutral
+  offset) is mapped into a framed zone in front of the camera (a resting point plus a scaled share of the
+  motion, clamped to the screen). Between actions (ready stances, standing, running) the hands hold a guard
+  pose low in the frame, the weapon angled forward and up (a bow upright). The target is smoothed, and the
+  upper arm and forearm are turned to reach it (two-bone IK; the elbow bends down and outward). The wrist is turned back
+  so the hand keeps the orientation the animation gives it relative to the body: weapons point where the
+  animators aimed them, not up at the camera. Two hands close together (two-handed weapons, bows) move as a
+  pair;
+- hand spell effects are scaled down and faded, since they sit much closer to the eye than in third person;
+- hiding the player also hides every effect attached to it, so a second copy stands at the real body's place
+  with all its geosets off, keeping only the body effect attachments (base, torso, hips, knees, feet,
+  specials), drawn with the world depth before the arms;
+- it is anchored to the camera and follows the view pitch; the anchor rides with the animated chest, position
+  and rotation, so the torso stays out of view when the body bends or lunges.
+
+Mounts, vehicles, taxis, death and the telescope view keep the 3.3.5 behaviour. The defaults were tuned on
+`Character\Human\Male\HumanMale.M2`; other models need the bones `Head`, `SpineLow`, both shoulders and arms
+with a hand attachment.
+
+FOV values use the camera FOV scale: 3.3.5 uses 90, and the vertical angle is 0.6 times the value (54 degrees).
+
+| CVar | Status | Notes |
+|---|---|---|
+| `firstPersonArms` | untested | 1 (default) shows the arms in first person. |
+| `firstPersonArmsIK` | untested | 1 (default) keeps the hands framed; 0 plays the raw animation (always raised). |
+| `firstPersonArmsAlwaysRaised` | untested | 1 keeps the hands raised out of combat with weapons sheathed (default 0). |
+| `firstPersonBodyEffects` | untested | 1 (default) shows the spell effects attached to the hidden body. |
+| `firstPersonArmsHandDistance` | untested | Resting hand distance in front of the camera, in yards (default 0.55). Higher makes the hands smaller. |
+| `firstPersonArmsHandSpread` | untested | Resting hand distance from the centre line, in yards (default 0.33). |
+| `firstPersonArmsHandHeight` | untested | During actions, the height a half-raised animated hand maps to, in yards (default -0.17). |
+| `firstPersonFollowKneel` | untested | How much the camera lowers with the body during interactions, 0 to 1 (default 1). |
+| `firstPersonArmsClearCenter` | untested | 1 (default) keeps the hands out of a zone around the crosshair (about 26 degrees each side, from 13 degrees below the centre up past the top): a single hand is pushed outward (or down when low), two hands together straight down. |
+| `firstPersonArmsGuardHeight` | untested | Guard pose hand height relative to the camera, in yards (default -0.20). |
+| `firstPersonArmsMotion` | untested | Share of the animated hand motion shown during actions (default 1). Lower is calmer, higher is livelier. |
+| `firstPersonArmsSmoothing` | untested | Hand smoothing time constant in seconds (default 0.04, 0 off). |
+| `firstPersonArmsHandKeep` | untested | How much the hands keep their animated orientation, 0 (follow the forearm) to 1 (default 0.85). |
+| `firstPersonArmsEffectScale` | untested | Size of the hand spell effects (default 0.5, 1 as in third person). |
+| `firstPersonArmsEffectAlpha` | untested | Opacity of the hand spell effects (default 0.75, 1 as in third person). |
+| `firstPersonArmsFov` | untested | FOV of the arms pass (default 80, 48 degrees vertical). |
+| `firstPersonWorldFov` | untested | World FOV while the arms are shown (default 0 keeps the camera FOV). |
+| `firstPersonArmsForward` | untested | Camera position forward of the eye point, in yards (default -0.20, behind). |
+| `firstPersonArmsRight` | untested | Camera position right of the eye point, in yards (default 0). |
+| `firstPersonArmsUp` | untested | Camera position above the eye point, in yards (default 0). |
+| `firstPersonArmsLean` | untested | Body lean back about the eye, in degrees (default 0). |
+| `firstPersonArmsEyeForward` | untested | Eye point forward of the head bone pivot, in model units (default 0.08). |
+| `firstPersonArmsEyeUp` | untested | Eye point above the head bone pivot, in model units (default 0.10). |
+| `firstPersonArmsFollowBody` | untested | How much the view moves with the animated chest position, 0 to 1 (default 1). |
+| `firstPersonArmsFollowTorso` | untested | How much the view turns with the animated chest rotation, 0 to 1 (default 1). |
+| `firstPersonArmsNearClip` | untested | Near clip of the arms pass, in yards (default 0.02). |
 
 ## Sound (`WoW/Source/SoundInterface/SndDebug.cpp`, DEBUG)
 

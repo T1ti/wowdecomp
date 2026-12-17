@@ -49,6 +49,7 @@
 #include "Engine/Source/lua-5.1/src/lua.h"
 #include "Engine/Source/ConsoleBase/IConsole.h"
 #include "WoW/Source/UIUtil/Camera.h"
+#include "WoW/Source/DebugFeatures.h"
 
 static const float ROTATION_SPEED = 0.09f;
 static const float MAX_DELTA = 0.2617994f;
@@ -149,7 +150,12 @@ static float WrapAngle0To2Pi(float angle) {
 // VERIFY: 0904e9a9 auto
 // OFFSET: 0x005FF500
 float CGCamera::FOV() const {
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Port addition: optional world FOV while the first-person arms are shown (firstPersonWorldFov).
+    float fov = this->m_targetFov + CameraArmsWorldFov(this->m_fov);
+#else
     float fov = this->m_targetFov + this->m_fov;
+#endif
     return 0.0f > fov ? 0.0f : (3.1241393f <= fov ? 3.1241393f : fov);
 }
 
@@ -2645,6 +2651,13 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
         break;
     }
 
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Port addition: first-person arms while the player is fully hidden (UIUtil/Camera_FirstPerson.cpp).
+    CameraArmsSetActive(unit, fade == 0 && !(this->m_state & (STATE_FLAGS::STATE_TELESCOPE | STATE_FLAGS::STATE_TELESCOPE_TRANSITION_MASK)));
+    // ... and the camera lowers with the body while it kneels or loots (firstPersonFollowKneel).
+    this->m_position.z -= CameraArmsEyeDrop(unit);
+#endif
+
     CGWorldFrame::GetActive()->SetPlayerFadeCameraValue(fade);
 
     state = this->m_state;
@@ -5115,6 +5128,10 @@ void CameraRegisterCVars() {
     s_cvCameraSmoothStyle = CVar::Register("cameraSmoothStyle", nullptr, CVAR_ARCHIVE_SCOPE::CVAR_SCOPE_ACCOUNT, s_defaultCameraSmoothStyle, ValidateCameraSmoothStyle, CATEGORY_DEFAULT, false, nullptr, false);
     s_cvCameraSmoothTrackingStyle = CVar::Register("cameraSmoothTrackingStyle", nullptr, CVAR_ARCHIVE_SCOPE::CVAR_SCOPE_ACCOUNT, s_defaultCameraSmoothStyle, ValidateCameraSmoothStyle, CATEGORY_DEFAULT, false, nullptr, false);
     s_cvCameraCustomViewSmoothing = CVar::Register("cameraCustomViewSmoothing", nullptr, CVAR_ARCHIVE_SCOPE::CVAR_SCOPE_ACCOUNT, "0", nullptr, CATEGORY_DEFAULT, false, nullptr, false);
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Port addition: first-person arms CVars (UIUtil/Camera_FirstPerson.cpp).
+    CameraArmsRegisterCVars();
+#endif
 
     for (uint32_t style = 0; style < NUM_CAMERA_SMOOTH_STYLES; style++) {
         for (uint32_t state = 0; state < NUM_CAMERA_SMOOTH_STATES; state++) {

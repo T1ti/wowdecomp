@@ -1832,6 +1832,12 @@ void CGWorldFrame::OnWorldRender() {
     DayNight::RenderGlares();
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
+    // Port addition: the first-person arms, over the finished world with their own projection and a cleared depth
+    // buffer (UIUtil/Camera_FirstPerson.cpp).
+    CameraArmsRender(this->m_camera);
+#endif
+
+#ifdef WOWDECOMP_DEBUG_FEATURES
     // Debug feature: world debug overlays (portal planes, query facets) and the collision info display, drawn after
     // the world, models and liquids like 0.5.3 OnWorldRender.
     WorldDebugRenderLate();

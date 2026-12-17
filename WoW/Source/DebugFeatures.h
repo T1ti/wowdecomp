@@ -14,6 +14,8 @@
 
 class C3Vector;
 class CDataStore;
+class CGCamera;
+class CGUnit_C;
 struct CFacet;
 struct WOWGUID;
 
@@ -66,6 +68,17 @@ void DayNightDebugRegisterConsoleCommands();
 
 // UIUtil/PortraitButton_Debug.cpp
 void PortraitDebugRegisterConsoleCommands();
+
+// UIUtil/Camera_FirstPerson.cpp: port-made first-person arms (firstPersonArms). CGCamera::CalcTargetCamera reports
+// each frame whether the player is hidden in first person (CameraArmsSetActive); CGCamera::FOV applies the optional
+// first-person world FOV (CameraArmsWorldFov); CGWorldFrame::OnWorldRender draws the arms after the world
+// (CameraArmsRender); CGCamera::CalcTargetCamera lowers the camera with the body during interactions such as
+// looting (CameraArmsEyeDrop, firstPersonFollowKneel).
+void CameraArmsRegisterCVars();
+void CameraArmsSetActive(CGUnit_C* unit, BOOL firstPerson);
+float CameraArmsWorldFov(float fov);
+void CameraArmsRender(CGCamera* camera);
+float CameraArmsEyeDrop(CGUnit_C* unit);
 
 // UIUtil/SmartScreenRect_Debug.cpp
 void SmartScreenRectInitialize();
