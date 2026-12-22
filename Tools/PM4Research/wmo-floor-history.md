@@ -696,6 +696,19 @@ place (32_23 78, 29_18 144, 29_19 22, 46_52 675, 60_1 23), most of the surplus o
 
 The text of PM4.md until the evening of 2026-12-22, unchanged. Scores in it are of that time.
 
+### The own cut's 2 yd cells in x, y, z loops (until the octree)
+
+2. the cutters come out of a **uniform 2 yd grid in model space**, corner at 0, 0, 0. A polygon is in every cell its box touches; the cells of the floor's box (2 yd more on top) are read in ascending order, x outermost, then y, z;
+3. in a cell the polygons stand in creation order: the ones the merge never joined, the joined ones, then the parts as they were made. The first one that cuts wins.
+
+- **Scores:** 32_23 +77 / −18, 29_18 +49 / −36, 29_19 +5 / −3, 46_52 +533 / −165, 60_1 +3 / −0. It needs no WMO groups and no merged finished floors, which the list per group before it had, and settled that rule's exception (the footbridge).
+- **On models it was not found on** (112 WMOs of other tiles, `s1bench.py` scratch): +772 / −296 of 24470 rings.
+- **Without rings:** where the file decides which of two cutters came first the grid is right on 311 of 360 pairs, creation order alone on 266. The [polygon order](../../docs/PM4.md#msvt-msvi) follows the file better on every tile.
+- **The size and the corner:** 1 / 1.5 / 1.9 / 1.98 / 2.02 / 2.1 / 3 / 4 yd make 20649 / 20608 / 20575 / 20660 / 20704 / 20694 / 20710 / 20720 rings of the 26 largest models, 2 yd 20786. The corner moved half a yard 20677–20750, one yard
+  in x or z 20761 / 20735, in y 20803.
+- **Open:** 48 of the 360 pairs contradict it; in half of them creation order is right, as if both cutters shared a cell. x or y outermost is a tie (z outermost loses). A few models want edges on odd yards (Dark Iron tower 269 → 303, Dwarven snow tower
+  305 → 329); nothing found predicts which.
+
 ### MSUR order
 
 **MSUR order (working).** The polygons stand as the cutting left them: a list whose cut parts were pushed onto the front and

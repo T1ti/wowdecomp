@@ -3685,6 +3685,11 @@ def _merge_own_pieces(rings):
     return [(pts[np.asarray(r)], len(t['members']) > 1) for r, t in zip(out, track)]
 
 
+def _cell_loops(box, other):
+    """_cell with the cells in x, y, z loops (OWN_CUT_OCTREE=False)."""
+    return tuple(math.floor(max(a, b) / OWN_CUT_GRID) for a, b in zip(box[:3], other[:3]))
+
+
 def _own_cut_groups(receivers, receiver_groups, cutters, cutter_groups, *, subdivision, **options):
     """A WMO's own cut before OWN_CUT_GRID (None): [(receiver row, piece)] in list order, with _CUT_TAGS.
 

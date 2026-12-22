@@ -126,9 +126,10 @@ WMO_CUTTER_MIN_POLY = 0.01
 WMO_CUT_POLYGONS = True
 # a WMO's own cut. 'passes': its floors are one list worked in place (_own_cut_passes); the older ones: PM4.md, Ruled out
 WMO_OWN_INPLACE = 'passes'
-# yd: a floor's own cutters come out of a uniform grid in model space (_cell), corner at 0,0,0. 1 / 1.5 / 1.9 / 2.1 / 3 / 4 yd: 132 / 202 /
-# 150 / 172 / 187 / 107 fewer exact floors on 112 WMOs. None: one WMO group after the other (_own_cut_groups)
+# yd: a floor's own cutters come out of an octree in model space (_cell), centred on 0,0,0, with leaves of this size. 1 / 1.5 / 1.9 / 2.1 /
+# 3 / 4 yd: 189 / 199 / 138 / 184 / 118 / 78 fewer exact floors on 111 WMOs. None: one WMO group after the other (_own_cut_groups)
 OWN_CUT_GRID = 2.0
+OWN_CUT_OCTREE = True   # the cells are read as the leaves of an octree; False: x, y, z loops (_cell_loops; 32_23 -15, 46_52 +47 / -50)
 OWN_PASS_LIMIT = 200  # safety: passes over one list (_own_cut_passes, _list_passes)
 # the writer's finish_polygon (edges under MIN_EDGE collapsed, polygons under MIN_AREA_3D dropped) on each stage-1
 # polygon in model space before stage 2 fans it (5 tiles +26 / -18; the edge limit peaks at MIN_EDGE: 46_52 0.08 6808,
@@ -1680,9 +1681,14 @@ class _Floor:
                 b[5] >= box[2] and b[2] <= box[5] + clearance)
 
 
+_BITS = [sum((i >> b & 1) << 3 * b for b in range(12)) for i in range(4096)]
+
+
 def _cell(box, other):
-    """The first grid cell (OWN_CUT_GRID) that the boxes of a floor and of a cutter share."""
-    return tuple(math.floor(max(a, b) / OWN_CUT_GRID) for a, b in zip(box[:3], other[:3]))
+    """The first octree leaf (OWN_CUT_GRID yd, the root centred on 0) that the boxes of a floor and of a cutter share: its place when the
+    children are read low side first, x, then height, then y."""
+    x, y, z = (_BITS[math.floor(max(a, b) / OWN_CUT_GRID) + 2048] for a, b in zip(box[:3], other[:3]))
+    return x << 2 | z << 1 | y
 
 
 def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdivision, **options):
@@ -1690,8 +1696,8 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
 
     The WMO's floors are one list, in source order (group, first triangle), that both cuts and is cut. A pass walks the list; a floor
     that an entry cuts leaves it, and its parts (_clip_cut_piece) go to the front, where this pass does not look again: one cutter per
-    floor and pass. Passes repeat until none cuts. The first cutter wins, in the order of a grid (_cell): cell by cell over the floor's
-    box, in a cell the uncut polygons first, those the merge never joined before the joined ones, then the parts as they were made."""
+    floor and pass. Passes repeat until none cuts. The first cutter wins, in the order of an octree's leaves (_cell): leaf by leaf over
+    the floor's box, in a leaf the uncut polygons first, those the merge never joined before the joined ones, then the parts as they were made."""
     if not OWN_CUT_GRID:
         return _ruled_out('_own_cut_groups')(receivers, receiver_groups, cutters, cutter_groups, subdivision=subdivision, **options)
     global _CUT_TAGS
@@ -1710,6 +1716,7 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
     B = np.array([e[0].box for e in live]).reshape(-1, 6)
     near = [np.flatnonzero(np.all((B[:, 3:5] >= B[k, :2]) & (B[:, :2] <= B[k, 3:5]), axis=1) & (B[:, 5] >= B[k, 2]) &
                            (B[:, 2] <= B[k, 5] + clearance)).tolist() if seeds[k][2] >= 0 else [] for k in range(len(live))]
+    cell = _cell if OWN_CUT_OCTREE else _ruled_out('_cell_loops')
     made, changed = 0, None
     for _ in range(OWN_PASS_LIMIT):
         touched = set()
@@ -1718,7 +1725,7 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
                 continue        # speed: nothing near it changed since it was last tried
             corners = frozenset(e.ring)
             pool = [c for o in near[e.seed] for c in live[o] if c.cuts_near(e.box, clearance)]
-            for c in sorted(pool, key=lambda c: (_cell(e.box, c.box), c.rank)):
+            for c in sorted(pool, key=lambda c: (cell(e.box, c.box), c.rank)):
                 if c is e or c.corners <= corners:
                     continue
                 parts = _clip_cut_piece(e.ring, c.cutter, clearance, CLIP_FINISH, WMO_CLIP_F32)

@@ -70,5 +70,6 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | the own cutters out of a 2 yd grid, one list per WMO (`OWN_CUT_GRID`), and no cut by a clipped cutter with a side under 0.0316 yd (`CLIP_EDGE_MIN2`, 2026-12-22) | 5187 / 5803 | 8465 / 9203 | 1040 / 1048 | 1276 / 1361 | 659 / 761 | +720 / −223 |
 | all M2 and WMO floors of the tile in one list (`TILE_ONE_LIST`, `STAGE1_RING_MERGE`, `TILE_CLIP_FINISH`), the float32 sums in MSUR's order (`PLANE_DOT_ORDER`, 2026-12-22) | 5411 / 5755 | 8493 / 9202 | 1041 / 1048 | 1282 / 1360 | 720 / 767 | +373 / −53 |
 | the 32 ExcavationRopes of 29_18 left out of the input (not baked; `pm4diff.NOT_BAKED_MODELS`, 2026-12-22) | 5435 / 5733 | | | | | +24 / −0 |
+| the 2 yd cells of the own cut read as the leaves of an octree (`OWN_CUT_OCTREE`, 2026-12-22) | | 8496 / 9212 | | 1297 / 1358 | | +65 / −47 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).
