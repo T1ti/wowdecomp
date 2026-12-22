@@ -626,6 +626,72 @@ link at all).
   `camGoto 6985.9 1459.6 414 0 -60`): the file cuts off the corner with one straight edge (1.98 and 2.01 yd under the
   beam at its ends), not the 2 yd line the generator cuts 6 cm closer to the corner.
 
+## Replaced by the link rule
+
+Text PM4.md held until 2026-12-22, before the line of sight and the link drop (`WMO_LINK_DROP`, `WMO_SOURCE_MIN_EDGE`) were found.
+
+A linker on these rules (`pm4gen.link_candidates`), fed with the file's polygons, finds 4684 of 4698 same-tile links of
+32_23 with the flags right on 4662, and proposes 5644 links the file lacks. **Which candidates become links is open**:
+collinear candidates are 76% real (a level segment 0.6 yd above the higher side that hits collision marks most false
+ones); flag-4 candidates are mostly false, and offset, overlap, step, edge length, nearest candidate, mutual nearest and
+mesh topology do not split them. The links were not taken from the mesh adjacency.
+
+**3. Lone polygons (working; `walk_groups.py`, `verify.py`).** Join an object's walkable pieces into **step groups**: a
+point of one within **0.5 yd** in xy of the other, at most **1.6 yd** higher or lower, with no collidable face across
+a level segment 0.6 yd above the higher point; the terrain is one more node. **A group the merge makes into a single
+polygon is removed** (125 of 129 one-polygon groups dropped; 315 of 319 larger groups kept). Measured limits: step
+1.59–1.62 yd (the barracks battlements: outer squares 1.62 yd above the floor dropped, inner ones kept; Human_Barracks
+48_37 uid 1138381, dropped (−3113.1, −8888.2, 194.8), kept (−3114.7, −8875.9, 194.8)), gap 0.25–0.70 yd. Exceptions:
+GuardTower's two 9.2 yd² tops kept, WG_Gate01's ramps dropped.
+
+**The file drops more, by a rule we lack:** [dropped polygons](#dropped-polygons).
+
+**Where the misses are.** 2213 of the 18086 recorded rings are missed (`rcdump2.py`, `recount2.py`, `recur2.py` scratch; one class per ring):
+
+| Cause | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 | all |
+|---|---|---|---|---|---|---|
+| own cut (own cutters over the uncut polygon, no change by a neighbour) | 131 | 42 | 6 | 881 | 0 | 1060 |
+| the other objects or the corner pool changed our floor there | 7 | 596 | 61 | 108 | 0 | 772 |
+| neither (no cutter 0.03–2.05 yd over) | 17 | 60 | 13 | 106 | 4 | 200 |
+| a corner on the tile border | 0 | 58 | 64 | 52 | 7 | 181 |
+
+- **By model** (missed of recorded): FARM 445 of 3782, HumanTwoStory 455 of 2718 (29_18 + 29_19); on 46_52 Fortress 390 of 4267, the four Tuskarr huts 519 of 2991, Forge 168 of 1080,
+  Tower 53 of 503; on 32_23 the footbridges 58 of 186.
+- **By own cutters over the uncut polygon:** none 889 of 12467 (7%), one 241 / 1665 (14%), two 282 / 2014 (14%), 3–5 438 / 1338 (33%), 6 or more 363 / 602 (60%).
+- **Shape:** the ring crosses ours 757, lies inside one of ours 741, ours is larger or smaller by a part 499, a union of ours 126, no floor of ours there 90.
+- **Near misses:** 1127 have a generated ring with the same corner count and all corners right but one or two; 431 of them within 5 cm, 269 within 2 cm.
+
+**The file drops whole polygons by a rule we lack (2026-12-22, open).** Where the generator keeps too much floor on 46_52, the cut is mostly not the
+reason: of 317 yd² kept wrongly (without the Fortress) 237 have no own cutter 0–2 yd over them. 942 generated polygons of the five tiles (generator fa93eb0b) have no recorded floor in their
+place (32_23 78, 29_18 144, 29_19 22, 46_52 675, 60_1 23), most of the surplus of 9914 generated against 9189 recorded on 46_52. (Scratch `keep46.py`, `lone3.py`, `pre46.py`, `lonef.py`.)
+**Now (c6dbaf72): 987 generated polygons have recorded floor under less than half of them (32_23 80, 29_18 162, 29_19 23, 46_52 699, 60_1 23), and 945 of those share no complete edge in their object**
+(`lonenow.py` scratch). The other counts here were made on fa93eb0b, before the [tile list](#tile-list) and the [corner pool](#corner-pool), and need redoing.
+
+- **They share no complete edge with another polygon: 917 of 942** (32_23 78 / 78, 29_18 141 / 144, 29_19 22 / 22, 46_52 653 / 675, 60_1 23 / 23). Necessary, not sufficient:
+  the generator also makes 4015 matched polygons that share none, and nearly all of those (3951) share none in the file either.
+- Two kinds on 46_52: floors alone before the cut and wholly missing (140 of the 511 uncut polygons without an edge neighbour; 60_1 16 of 30, no cutters
+  involved), and parts left beside a cut (400 on floors the file keeps some of).
+- Clean cases: Hut01 uncut polygons 0 and 17 (mirror images, model (-14.76, ∓9.73, 9.93)) and 16, where the file has nothing and we keep 4.2, 4.1 and 3.1 yd²;
+  the Fortress ledges 1177, 1199, 1210, 1211 (one shape four times, all dropped); DragonIsles_C 1080 and 1118 (335 yd² each).
+- It is geometric (mirrored copies agree) and by model: Fortress 59 of 138 lone uncut floors, DragonIsles_C 16 of 29, Tower 11 of 28, Forge 0 of 20, Hut02 0 of 9.
+- **A floor with a link is kept (working); the drop looks like "no link, no floor".** Of the lone uncut floors with no own cutter over them the file keeps, 13 of 13 on 60_1, 176 of 199 on
+  46_52 and 49 of 50 on 32_23 have an MSLK link. Our matched polygons that have no link and share no edge, against the dropped ones: 60_1 0 / 23, 32_23 5 / 78, 46_52 180 / 675;
+  with four or more corners on 46_52 21 / 277, so the exceptions there are mostly triangles (159 of 180). On the farm tiles unlinked polygons are common (29_18 277), more
+  so where a neighbour cut them (96 of 688 lone ones, 78 of 1187 the building makes alone): the drop would come before that cut. Scratch `lk.py`, `skip.py`, `unl.py`.
+- Predicting the links is what is missing. Several kept floors hang on one **wedge** link (flag 4 or 0xC): the two polygons share only a corner and their edges open from it (DragonIsles_C
+  uncut 19, 141, 416, 783, 786, 1007); `link_candidates` proposes one of these six. Edge length near another floor (gap 0.5 yd, step 1.6 yd, 0.6 yd clear above, at least
+  0.1 yd) tells 263 of 349 linked or dropped floors right, all kept 239; no limit is sharp (`wedge.py`). Many dropped floors have a face 0.4–1.4 yd over them.
+- What does not decide it is under [Ruled out](#ruled-out-do-not-retry), "Dropped polygons".
+
+**Dropped polygons** (2026-12-22; [the open rule](#dropped-polygons). Lone = shares no complete edge. 387 distinct lone uncut floors with no own cutter over them, 110 of them missing in the file)
+- The 2 yd clearance along the floor's normal: recorded floor has its step at 2.0 yd straight up on every slope (normal z 0.6–0.7: 5% kept at 1.9–2.0 yd, 42% at 2.0–2.1), none along the normal.
+- Dropping every unlinked polygon at the very end: 27814 of the corpus' 333388 WMO polygons have no link (178 of those have a ground contact). An earlier drop fits, see [the open rule](#dropped-polygons).
+- A list walked while entries are deleted from it, skipping the next one: a kept unlinked polygon follows a dropped one in 17 of 180 cases (46_52).
+- Rule 3's step groups over the finished polygons instead of the uncut floors: 22 of 530 missing ones (46_52 and 32_23, no Fortress) are in groups of five or fewer, with 222 matched ones. Its limits over the
+  lone floors, isolated missing / kept: now (0.5 yd, 1.6 yd, walls 0.6 yd up) 12 / 0; walls at 1.0 yd 14 / 0; gap 0.25 yd 35 / 19; no limit is sharp.
+- No single feature splits them (chance 0.50): area 0.59, smallest width 0.58, slope 0.46, shortest edge 0.62, corner count 0.43, exterior group 0.49, MOPY flags, neighbour faces' slope 0.38–0.40,
+  headroom under the first face 0.36, under a back face 0.61, height over the terrain 0.56. Closest: level rays meeting a back face 0.71, a wall within 1 yd 0.68.
+
 ## Generator versions by tile
 
 **Generator versions by tile (2026-12-14).** The snap is a property of the

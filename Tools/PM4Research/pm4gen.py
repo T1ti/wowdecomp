@@ -17,7 +17,7 @@ stage at a time):
   contacts()         MPRL records for given leaves and polygons
   wmo_floors()       WMO floor polygons of one placement
   m2_floors()        M2 floor polygons of one placement
-  link_candidates()  MSLK adjacency candidates and their flags
+  link_floors()      MSLK links, their flags and portal middles
 Not written yet: the layout writer (MSVT/MSVI/MSUR order) and the portal quads.
 
 The floors, in the order the code runs by default (sections below in the same order):
@@ -25,8 +25,9 @@ The floors, in the order the code runs by default (sections below in the same or
   _clip_cut_piece()      the one cut: the cutter's 3D ring clipped over the floor, the floor split along what is left
   m2_floors()            triangles placed in float32, clipped to the tile, merged, cut by one another and by the other
                          objects (clip_cut), clipped, merged
-  wmo_floors()           stage 1, in model space: _wmo_sources (walkable faces), _drop_lone_groups (removal rule 3),
-                         _own_cutters, _precut_polygons, _own_cut -> _own_cut_passes, _stage1_polygons, _finish_stage1;
+  wmo_floors()           stage 1, in model space: _wmo_sources (walkable faces), _own_cutters, _precut_polygons,
+                         _own_cut -> _own_cut_passes, _stage1_polygons, _linked_floors (a floor without a link inside
+                         its own model is dropped), _finish_stage1;
                          stage 2, per placement: each polygon fanned from vertex 0 in float32, _cut_by_others,
                          _clip_and_weld, _final_floors (last merge)
   _tile_cut_list()       the WMOs' cut by other objects as one list over the tile; _cut_by_others takes its pieces from it
@@ -105,34 +106,35 @@ OTHERS_CUTTERS = 'polygons'
 # the other objects' cutters of an M2 act lowest first (mean corner height; 'list': MDDF / MODF order)
 OTHERS_ORDER = 'height'
 
-# ---- WMO floors: which collision faces are floors (_wmo_sources, rule 3)
-# wmo_floors' rules: 'cut' the cuts, 3 the step-group rule (_drop_lone_groups); (1, 2, 3): the older sampled rules
-WMO_RULES = ('cut', 3)
+# ---- links between floors (link_floors; docs/PM4.md, "MSLK: links")
+LINK_WALL = 2.0  # yd: every floor edge carries a wall this tall; a portal is the common part of two facing walls
+LINK_COLLINEAR = 0.1  # yd: flag 2 when both ends of B's edge lie this close to the plane of A's edge, else flag 4
+LINK_GAP = 1.0  # yd: a gap link's part of B's edge lies at most this far in front of A's edge
+LINK_EYE = 1 / 3  # yd: the sight line starts this far over the polygon's centre (one foot) and ends in the portal's middle
+LINK_COVER = True  # a gap link is refused when a collinear link's portal on the same edge holds its portal's middle
+LINK_MIN_WIDTH = 0.01  # yd: the narrowest portal
+LINK_MIN_AREA = 0.01  # yd2: the smallest portal
+
+# ---- WMO floors: which collision faces are floors (_wmo_sources)
 # yd2: walkable WMO source triangles under this 3D area are not floors: |cross product|^2 < 0.001, as EAR_MIN_CROSS2
 # (0.0145-0.0165 the same; 0.01: 32_23 -4, 29_19 -1, 29_18 -20, 46_52 -1; 0.0175: 32_23 -2, 29_18 -12)
 WMO_SOURCE_MIN_AREA = 0.01581
-# yd: walkable collision-only WMO source triangles thinner than this (_thickness, the cut's 4 cm) are not floors
-# (HumanTwoStory 620: +19 / +3 / +5 on 29_18 / 29_19 / 32_23; the same up to 0.07; render faces are kept down to 1.5 cm
-# on the Fortress, and 'all' trades kept render faces for -2 there)
-WMO_SOURCE_MIN_WIDTH = 0.04
-# WMO_SOURCE_MIN_WIDTH applies to collision-only faces (no MOPY 0x20; 'all': every face)
-WMO_SOURCE_MIN_WIDTH_FACES = 'collision'
+# yd: walkable WMO source triangles with a shorter edge are neither floors nor cutters: the writer's finish (MIN_EDGE)
+# leaves nothing of them (five tiles +61 / -0 with the two width limits below off, which it replaces; 0.095 nothing,
+# 0.105 29_19 -2)
+WMO_SOURCE_MIN_EDGE = MIN_EDGE
 # walkable MOPY 0x40 faces without 0x08 (render 0x60) are not floors in WMOs whose MOHD flags lack this bit (the
 # vanilla-era files: farms, HumanTwoStory, footbridge, DragonIsles; not the Northrend ones, where they are floors);
-# applied before rule 3 (0: off; +39 / -16 and 346 fewer polygons on the five tiles, Northrend unchanged,
+# (0: off; +39 / -16 and 346 fewer polygons on the five tiles, Northrend unchanged,
 # wmo-floor-controls.md)
 WMO_FLOOR_SKIP_RENDER40 = 'tile2'
 
 # ---- WMO floors, stage 1: the own cutters (_own_cutters)
-# the triangles WMO_SOURCE_MIN_AREA / _WIDTH drop do not cut the own floors either (46_52 +1)
+# the triangles WMO_SOURCE_MIN_AREA / _EDGE drop do not cut the own floors either (46_52 +1)
 WMO_CUTTER_SOURCE_FILTER = True
 # the same faces do not cut the WMO's own floors either (0: off; then +78 / -38: every farm, the footbridges +17,
 # DragonIsles_C +2; HumanTwoStory -20, whose three walkable 0x60 faces cut in the file)
 WMO_CUTTER_SKIP_RENDER40 = 'tile2'
-# yd: walkable WMO faces thinner than this (_thickness, model space) are not own cutters (FARM's 4.9 cm sill strip
-# 322/339: the file keeps the porch under it on 36 of 43 farms; 29_18 +33 / -1, 29_19 +3, 46_52 +1 / -1; the same up to
-# 0.1, 0.04 nothing, 0.15 29_18 2955; thin faces stay floors)
-WMO_CUTTER_MIN_WIDTH = 0.05
 # yd2: smaller merged WMO polygons do not cut its floors (the floors' own 0.01 yd2 minimum; 46_52 +2 / -0, the other
 # tiles unchanged; Hut02 caps 0.0073 yd2 over 42 / 45)
 WMO_CUTTER_MIN_POLY = 0.01
@@ -149,9 +151,8 @@ WMO_CUT_POLYGONS = True
 WMO_OWN_INPLACE = 'passes'
 OWN_PASS_LIMIT = 200  # safety: passes over one list (_own_cut_passes per WMO group, _tile_cut_list)
 # the writer's finish_polygon (edges under MIN_EDGE collapsed, polygons under MIN_AREA_3D dropped) on each stage-1
-# polygon in model space before stage 2 fans it, not on the copies neighbours cut with (5 tiles +26 / -18; the edge
-# limit peaks at MIN_EDGE: 46_52 0.08 6808, 0.1 6811, 0.12 6734; finishing the copies too: 29_19 438 -> 435, 29_18 3023
-# -> 3017)
+# polygon in model space before stage 2 fans it (5 tiles +26 / -18; the edge limit peaks at MIN_EDGE: 46_52 0.08 6808,
+# 0.1 6811, 0.12 6734)
 WMO_STAGE1_FINISH = True
 # where corners under EAR_MIN_CROSS2 are dropped: 'stage1f' after the stage-1 finish; 'stage1' before it; 'cut' the
 # pre-cut receivers; 'cutter' the own cutters (same scores with MERGE_CROSS); 'final' / 'finalf' stage 2, before / after
@@ -161,6 +162,10 @@ WMO_EAR_ORDER = 'small'  # 'small' smallest first; experiment: 'walk' first one 
 # yd4: a corner of a 4+ corner WMO polygon goes when |cross product of its two edges|^2 (3D) is under this (its triangle
 # under 0.01581 yd2; the recorded WMO rings show the step there, the M2 rings do not)
 EAR_MIN_CROSS2 = 0.001
+
+# a stage-1 polygon without a link to another one of its model (_linked_floors, before the finish) is dropped, as a floor and
+# as a cutter of other objects; 'finished': tested after the finish (loses the 4 + 6 floors the file keeps without a link)
+WMO_LINK_DROP = True
 
 # ---- WMO floors, stage 2: the placement (_cut_by_others, _clip_and_weld, _final_floors)
 # stage 2 runs: each stage-1 polygon fanned from its vertex 0 and merged again per placement; 'pieces': the cut pieces
@@ -1695,10 +1700,9 @@ def _pieces(tris_idx, walk, area):
 
 def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None, stage1_only=False):
     """Polygons of one MODF placement (stored frame, in seed order), docs/PM4.md "How the data was generated" step 1:
-    the walkable collidable triangles (_wmo_sources) without the step groups that the merge makes into one polygon
-    (rule 3, _drop_lone_groups), cut and merged by _wmo_cut_floors. others: the tile's objects, which cut too; when o is
+    the walkable collidable triangles (_wmo_sources), cut, merged and dropped without a link by _wmo_cut_floors. others: the tile's objects, which cut too; when o is
     one of them the result comes out of _tile_floors. clip=False: no tile clip and no cut by others.
-    rules (WMO_RULES): without 'cut' the triangles are only merged (_wmo_floors_uncut); 1 and 2 are the older sampled rules.
+    rules (WMO_RULES): without 'cut' the triangles are only merged (_wmo_floors_uncut); 1, 2 and 3 are older removal rules.
     stage1_only: stop once o['_stage1'] (the stage-1 polygons, world) and o['_stage1_g'] (their groups) are set.
     Class: 0x10 | 0x02 for an exterior group (MOGP 0x8) | 0x01 for MOGP 0x8000 (working)."""
     if WMO_OTHERS_CUT_POLYGONS == 'final' and others is not None and clip:
@@ -1731,7 +1735,7 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None, stage1_onl
     vertices, tris = _wmo_vertices(o['m']['file'])
     _SEAM_EDGES = _ruled_out('_seam_edges')(tris, g, t, gs) if WMO_SEAM_ADJACENCY else None
     if 3 in rules and keep.any():
-        keep &= ~_drop_lone_groups(o, nz, keep, vertices, tris, g, rng)
+        keep &= ~_ruled_out('_drop_lone_groups')(o, nz, keep, vertices, tris, g, rng)
     if 'cut' not in rules:
         return _ruled_out('_wmo_floors_uncut')(x, y, o, g, gs, keep, vertices, tris, clip)
     return _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others, stage1_only)
@@ -1754,6 +1758,8 @@ def _wmo_sources(o):
         bad |= 0.5 * np.linalg.norm(np.cross(L[:, 1] - L[:, 0], L[:, 2] - L[:, 0]), axis=1) < WMO_SOURCE_MIN_AREA
     if WMO_SOURCE_MIN_WIDTH:
         bad |= (_thicknesses(L) < WMO_SOURCE_MIN_WIDTH) & ((f & 0x20) == 0 if WMO_SOURCE_MIN_WIDTH_FACES == 'collision' else True)
+    if WMO_SOURCE_MIN_EDGE:
+        bad |= np.linalg.norm(np.roll(L, -1, 1) - L, axis=2).min(1) < WMO_SOURCE_MIN_EDGE
     keep &= ~bad
     if WMO_CUTTER_SOURCE_FILTER:
         walk = walk & ~bad
@@ -1797,48 +1803,6 @@ def _older_logic(o, era):
     return not (models.wmo_root_flags(o['m']['file']) & era)
 
 
-_LONE_CACHE = {}        # _drop_lone_groups' result per placement and inputs (wmo_floors runs up to three times per placement)
-
-
-def _drop_lone_groups(o, nz, keep, vertices, tris, g, rng=None):
-    """Removal rule 3 (docs/PM4.md, "Removed floor"): the triangles of the step groups (walk_groups) that the merge makes
-    into one polygon, as a mask."""
-    import walk_groups as WG
-    Wt = o['tris']
-    key = None
-    if rng is None:
-        rng = np.random.default_rng(0)
-        h = hashlib.sha1(np.ascontiguousarray(Wt).tobytes())
-        h.update(keep.tobytes())
-        key = (o['m']['file'], h.hexdigest(), WG.pieces, WG.piece_points, WG.links, WG.ground_heights, WG.ground_links, WG.components,
-               directed_merge, _flag_key())
-        if key in _LONE_CACHE:
-            return _LONE_CACHE[key]
-    pieces = WG.pieces(Wt, np.where(keep, nz, -1.0))
-    P, pid, edge = WG.piece_points(Wt, pieces, rng)
-    links = WG.links(P, pid, Wt)
-    links.update(WG.ground_links(P, pid, edge, WG.ground_heights(P), len(pieces)))
-    comp = WG.components(len(pieces) + 1, links)
-    piece_of = {j: i for i, js in enumerate(pieces) for j in js}
-    edge_tri = {}
-    for j in np.flatnonzero(keep):
-        for e in edges(tuple(tris[j].tolist())):
-            edge_tri[e] = j
-    # polygons per step group: each ring counted for the group of a kept triangle on one of its edges
-    polygons = collections.Counter()
-    for r in directed_merge(vertices, tris, g, keep):
-        j = next((edge_tri[e] for e in edges(tuple(r.tolist())) if e in edge_tri), None)
-        if j is not None:
-            polygons[comp[piece_of[j]]] += 1
-    lone = np.zeros(len(tris), bool)
-    for i, js in enumerate(pieces):
-        if polygons[comp[i]] == 1:
-            lone[js] = True
-    if key is not None:
-        _LONE_CACHE[key] = lone
-    return lone
-
-
 _Cutter = collections.namedtuple('_Cutter', 'ring group sources')       # an own cutter: ring, WMO group, source triangles
 # one input polygon of the stage-2 merge: vertex ids, WMO group, merge key, stage-1 polygon it is a fan triangle of, corners
 # (world; model space without WMO_CLIP_FIRST), cut by another object (False, True or its place in the tile's cut list),
@@ -1848,7 +1812,8 @@ _Row = collections.namedtuple('_Row', 'loop group key ring corners cut sources')
 
 def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=None, stage1_only=False):
     """wmo_floors' 'cut' path. Stage 1, in model space: the kept triangles merged (_precut_polygons), cut under the WMO's
-    own floors (_own_cut), the pieces welded and merged again (_stage1_polygons) and finished (_finish_stage1). Stage 2,
+    own floors (_own_cut), the pieces welded and merged again (_stage1_polygons), those without a link in the model dropped
+    (_linked_floors), the rest finished (_finish_stage1); they also cut the other objects (o['_stage1']). Stage 2,
     per placement: each polygon fanned from its vertex 0, placed in float32, steep fan triangles dropped, cut by the
     other objects (_cut_by_others), clipped to the tile and welded (_clip_and_weld), merged (_final_floors)."""
     global _INPLACE_FINISHED, _INPLACE_ORDER, _INPLACE_ALL
@@ -1900,9 +1865,18 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         return _final_floors(x, y, o, gs, rows, verts, clip, False, seams)
 
     rings, members = _stage1_polygons(o, gs, verts, loops, piece_groups, keys, seams, polys if WMO_CUT_POLYGONS else None, piece_of)
+    for when in (True, 'finished'):
+        if WMO_LINK_DROP == when:
+            linked = _linked_floors(o['m']['file'], verts, rings)
+            rings, members = [r for r, ok in zip(rings, linked) if ok], [info for info, ok in zip(members, linked) if ok]
+        if when is True:
+            verts, rings, members = _finish_stage1(o, verts, rings, members, piece_groups, uncut, vertices)
+    o['_stage1'] = [models.place(verts[np.asarray(r)], o['m']) for r in rings]
+    o['_stage1_g'] = [int(piece_groups[info['members'][0]]) for info in members]
+    if WMO_MERGE_CLASS:
+        o['_stage1_g'] = [int(v) for v in _surface_class(gs, o['_stage1_g'])]
     if stage1_only:
         return []
-    verts, rings, members = _finish_stage1(o, verts, rings, members, piece_groups, uncut, vertices)
     fan, ring_sources = [], []
     for i, (r, info) in enumerate(zip(rings, members)):
         first = info['members'][0]
@@ -2166,8 +2140,7 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
 
 
 def _stage1_polygons(o, gs, verts, loops, groups, keys, seams, polys, piece_of):
-    """The own cut's pieces merged again: (rings, track of directed_merge). Also kept on the object, raw, as
-    o['_stage1'] (world) and o['_stage1_g'] (group or surface class): what the object cuts others with."""
+    """The own cut's pieces merged again: (rings, track of directed_merge)."""
     if WMO_FAN_AFTER == 'pieces':
         rings, track = loops, [dict(members=[k]) for k in range(len(loops))]
     else:
@@ -2177,16 +2150,11 @@ def _stage1_polygons(o, gs, verts, loops, groups, keys, seams, polys, piece_of):
                                protected_edges=_ruled_out('_wmo_partition_edges')(verts, loops, seams) if len(seams) else ())
         if WMO_ANCHOR_V0 and polys is not None:
             rings = _ruled_out('_anchor_v0')(verts, rings, track, polys, piece_of)
-    o['_stage1'] = [models.place(verts[np.asarray(r)], o['m']) for r in rings]
-    o['_stage1_g'] = [int(groups[info['members'][0]]) for info in track]
-    if WMO_MERGE_CLASS:
-        o['_stage1_g'] = [int(v) for v in _surface_class(gs, o['_stage1_g'])]
     return rings, track
 
 
 def _finish_stage1(o, verts, rings, track, groups, uncut, vertices):
-    """The stage-1 polygons that become this object's floors: the writer's finish (short edges, small polygons) and the
-    corners under EAR_MIN_CROSS2 dropped. The copy other objects are cut with (o['_stage1']) stays raw."""
+    """The stage-1 polygons after the writer's finish (short edges, small polygons), without corners under EAR_MIN_CROSS2."""
     if WMO_FAN_CUT_FIRST and WMO_FAN_AFTER != 'pieces':
         cut = [not all(uncut[m] for m in info['members']) for info in track]
         order = sorted(range(len(rings)), key=lambda q: (not cut[q]) if WMO_FAN_CUT_FIRST is True else cut[q])
@@ -2540,66 +2508,210 @@ def _tile_cut_list(x, y, objs):
     return out
 
 
-# ================================================================ MSLK adjacency (working baseline)
+# ================================================================ links between floors (MSLK)
 
-def link_candidates(polys, max_offset=1.5, max_step=1.95, min_overlap=0.01):
-    """Edge-to-polygon adjacency (stored frame polygons, one tile): for polygon A's edge e and another polygon B with
-    an edge f lying outside A along e (horizontal offset of f's ends from e's line at most `max_offset`, overlapping
-    e by at least `min_overlap` yd, B's centroid on e's outer side), the step dz = B's edge height minus A's at the
-    middle of the overlap, kept within +-`max_step`. Returns [(A, e, B, flags, offset, overlap, dz, s0, s1)] (s0..s1:
-    the overlap along e, yd from its start) with the flags
-    of docs/PM4.md: 1 when f is e reversed (both ends within 1 mm), else 2 when collinear (offset <= 0.1 yd) or 4,
-    plus 8 when B is higher (dz > 0.5)."""
-    n = len(polys)
-    lo = np.array([P.min(0) for P in polys])
-    hi = np.array([P.max(0) for P in polys])
-    cen = np.array([P.mean(0) for P in polys])
+class SegmentTest:
+    """Which segments cross a triangle (two-sided); the triangles are hashed on a 2-yd xy grid."""
+
+    def __init__(self, tris, cell=2.0):
+        V = np.asarray(tris, float).reshape(-1, 3, 3)
+        self.V, self.cell = V, cell
+        lo = np.floor(V.min(1)[:, :2] / cell).astype(np.int64)
+        size = np.floor(V.max(1)[:, :2] / cell).astype(np.int64) - lo + 1
+        r, k = self._spread(size.prod(1))
+        key = self._key(lo[r, 0] + k % size[r, 0], lo[r, 1] + k // size[r, 0])
+        o = np.argsort(key, kind='stable')
+        self.keys, self.tri = key[o], r[o]
+        self.zlo, self.zhi = V.min(1)[:, 2], V.max(1)[:, 2]
+        self.e1, self.e2 = V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]
+
+    @staticmethod
+    def _key(x, y):
+        return (x + 1000000) * 4000000 + y + 1000000
+
+    @staticmethod
+    def _spread(n):
+        """(row, position in the row) for rows of n[i] entries"""
+        return np.repeat(np.arange(len(n)), n), np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
+
+    def hit(self, A, B, eps=1e-4):
+        A, B = np.asarray(A, float).reshape(-1, 3), np.asarray(B, float).reshape(-1, 3)
+        out = np.zeros(len(A), bool)
+        if not len(self.V):
+            return out
+        lo = np.floor(np.minimum(A, B)[:, :2] / self.cell).astype(np.int64)
+        size = np.floor(np.maximum(A, B)[:, :2] / self.cell).astype(np.int64) - lo + 1
+        for c in range(0, len(A), 20000):
+            r, k = self._spread(size[c:c + 20000].prod(1))
+            r += c
+            cx, cy = lo[r, 0] + k % size[r, 0], lo[r, 1] + k // size[r, 0]
+            d = B[r] - A[r]
+            away = abs(((cx + .5) * self.cell - A[r, 0]) * d[:, 1] - ((cy + .5) * self.cell - A[r, 1]) * d[:, 0])
+            q = away <= np.hypot(d[:, 0], d[:, 1]) * self.cell * .7072 + 1e-6
+            r, key = r[q], self._key(cx[q], cy[q])
+            a = np.searchsorted(self.keys, key)
+            i, k = self._spread(np.searchsorted(self.keys, key, 'right') - a)
+            r, t = r[i], self.tri[a[i] + k]
+            q = (self.zlo[t] <= np.maximum(A[r, 2], B[r, 2])) & (self.zhi[t] >= np.minimum(A[r, 2], B[r, 2]))
+            r, t = r[q], t[q]
+            d, e1, e2 = B[r] - A[r], self.e1[t], self.e2[t]
+            p = np.cross(d, e2)
+            det = (e1 * p).sum(1)
+            ok = abs(det) > 1e-12
+            inv = np.where(ok, 1 / np.where(ok, det, 1), 0)
+            s = A[r] - self.V[t, 0]
+            u = (s * p).sum(1) * inv
+            g = np.cross(s, e1)
+            v = (g * d).sum(1) * inv
+            w = (g * e2).sum(1) * inv
+            out[r[ok & (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9) & (w > eps) & (w < 1 - eps)]] = True
+        return out
+
+
+def fan_centre(P):
+    """The polygon's graph point: the mean of its fan triangles' centres weighted by their 3D areas."""
+    P = np.asarray(P, float)
+    if len(P) == 3:
+        return P.mean(0)
+    a = np.linalg.norm(np.cross(P[1:-1] - P[0], P[2:] - P[0]), axis=1)
+    return (((P[0] + P[1:-1] + P[2:]) / 3) * a[:, None]).sum(0) / max(a.sum(), 1e-12)
+
+
+def _near_pairs(lo, hi, dxy, dz, cell=20.0):
+    """ordered pairs (A, B), A != B, of boxes within dxy (xy) and dz (z)"""
+    cells = collections.defaultdict(list)
+    a, b = np.floor((lo[:, :2] - dxy) / cell).astype(int), np.floor((hi[:, :2] + dxy) / cell).astype(int)
+    for i in range(len(lo)):
+        for x in range(a[i, 0], b[i, 0] + 1):
+            for y in range(a[i, 1], b[i, 1] + 1):
+                cells[x, y].append(i)
+    n, out = len(lo), []
+    for v in cells.values():
+        v = np.array(v)
+        L, H = lo[v], hi[v]
+        m = np.all(L[:, None, :2] <= H[None, :, :2] + dxy, 2) & np.all(H[:, None, :2] >= L[None, :, :2] - dxy, 2)
+        m &= (L[:, None, 2] <= H[None, :, 2] + dz) & (H[:, None, 2] >= L[None, :, 2] - dz)
+        i, j = np.nonzero(m)
+        out.append(v[i[i != j]] * n + v[j[i != j]])
+    q = np.unique(np.concatenate(out)) if out else np.zeros(0, np.int64)
+    return q // max(n, 1), q % max(n, 1)
+
+
+def link_portals(polys, tol=1e-3):
+    """The portal of every (polygon A, its edge e, polygon B) that has one, as a dict of arrays. f is the edge of B most
+    opposed to e; its wall (LINK_WALL tall) is clipped to e's ends and to at most LINK_GAP in front of e (not when it is
+    collinear) and projected on e's plane. s0, s1: the two ends along e; b0, b1 / t0, t1: the portal's bottom (the higher
+    floor edge) and top (the lower one + LINK_WALL) there; g0, g1: the gap; mid: the quad's middle; exact: e is f."""
+    P = [np.asarray(p, float) for p in polys]
+    n = np.array([len(p) for p in P])
+    st = np.r_[0, np.cumsum(n)]
+    V, W = np.concatenate(P), np.concatenate([np.roll(p, -1, 0) for p in P])
+    own, pos = SegmentTest._spread(n)
+    d = (W - V)[:, :2]
+    ln = np.hypot(*d.T)
+    x = V[:, :2] - V[st[:-1], :2][own]
+    turn = np.sign(np.bincount(own, x[:, 0] * (x[:, 1] + d[:, 1]) - (x[:, 0] + d[:, 0]) * x[:, 1]))
+    N = np.stack([d[:, 1], -d[:, 0]], 1) * (turn[own] / np.maximum(ln, 1e-9))[:, None]      # points out of the polygon
+    T = np.zeros((len(P), n.max(), 2))
+    has = np.zeros(T.shape[:2], bool)
+    T[own, pos], has[own, pos] = N, ln > 1e-6
+    A, B = _near_pairs(np.array([p.min(0) for p in P]), np.array([p.max(0) for p in P]), LINK_GAP + .1, LINK_WALL + .1)
     out = []
-    for A in range(n):
-        PA = polys[A]
-        sa = (PA[:, 0] * np.roll(PA[:, 1], -1) - np.roll(PA[:, 0], -1) * PA[:, 1]).sum()
-        near = np.flatnonzero(np.all(lo[:, :2] <= hi[A, :2] + max_offset, 1) & np.all(hi[:, :2] >= lo[A, :2] - max_offset, 1) &
-                              (lo[:, 2] <= hi[A, 2] + max_step + 0.1) & (hi[:, 2] >= lo[A, 2] - max_step - 0.1))
-        for e in range(len(PA)):
-            a, b = PA[e], PA[(e + 1) % len(PA)]
-            d = b[:2] - a[:2]
-            L = np.linalg.norm(d)
-            if L < 1e-6:
-                continue
-            u = d / L
-            out_n = np.array([u[1], -u[0]]) * np.sign(sa)        # points away from A's interior
-            for B in near:
-                if B == A:
-                    continue
-                if (cen[B, :2] - a[:2]) @ out_n <= 0:
-                    continue
-                PB = polys[B]
-                best = None
-                for k in range(len(PB)):
-                    c, dd = PB[k], PB[(k + 1) % len(PB)]
-                    off = max(abs((c[:2] - a[:2]) @ out_n), abs((dd[:2] - a[:2]) @ out_n))
-                    if off > max_offset:
-                        continue
-                    t0, t1 = sorted([(c[:2] - a[:2]) @ u, (dd[:2] - a[:2]) @ u])
-                    ov = min(L, t1) - max(0.0, t0)
-                    if ov < min_overlap:
-                        continue
-                    tm = (max(0.0, t0) + min(L, t1)) / 2
-                    za = a[2] + (b[2] - a[2]) * tm / L
-                    cd = dd[:2] - c[:2]
-                    tb = np.clip(((a[:2] + u * tm - c[:2]) @ cd) / max(cd @ cd, 1e-12), 0, 1)
-                    dz = c[2] + (dd[2] - c[2]) * tb - za
-                    if abs(dz) > max_step:
-                        continue
-                    if best is None or off < best[0]:
-                        exact = np.linalg.norm(c - b) < 1e-3 and np.linalg.norm(dd - a) < 1e-3
-                        best = (off, ov, dz, exact, max(0.0, t0), min(L, t1))
-                if best is None:
-                    continue
-                off, ov, dz, exact, s0, s1 = best
-                fl = 1 if exact else (2 if off <= 0.1 else 4) | (8 if dz > 0.5 else 0)
-                out.append((A, e, int(B), fl, off, ov, dz, s0, s1))
+    for c in range(0, len(A), 50000):
+        r, e = SegmentTest._spread(n[A[c:c + 50000]])
+        a, b = A[c:c + 50000][r], B[c:c + 50000][r]
+        ia = st[a] + e
+        dot = np.where(has[b], np.einsum('ij,ikj->ik', N[ia], T[b]), 9.)
+        f = dot.argmin(1)
+        ib = st[b] + f
+        a0, a1, b0, b1, L = V[ia], W[ia], V[ib], W[ib], ln[ia]
+        u = d[ia] / np.maximum(L, 1e-9)[:, None]
+        along = [((q - a0)[:, :2] * u).sum(1) for q in (b0, b1)]
+        front = [((q - a0)[:, :2] * N[ia]).sum(1) for q in (b0, b1)]
+        near = np.maximum(abs(front[0]), abs(front[1])) <= LINK_COLLINEAR
+        lo, hi = np.zeros(len(L)), np.ones(len(L))
+        with np.errstate(all='ignore'):
+            for (v0, v1), least, most in ((along, 0., L), (front, np.where(near, -9., 0.), LINK_GAP)):
+                q = v1 - v0
+                p0, p1 = (least - v0) / q, (most - v0) / q
+                flat, inside = abs(q) < 1e-9, (v0 >= least - tol) & (v0 <= most + tol)
+                lo = np.maximum(lo, np.where(flat, np.where(inside, 0., 2.), np.minimum(p0, p1)))
+                hi = np.minimum(hi, np.where(flat, np.where(inside, 1., -1.), np.maximum(p0, p1)))
+        m = (dot[np.arange(len(f)), f] < 0) & (L > 1e-6) & (hi > lo)
+        ends = []
+        for t in (lo[m], hi[m]):
+            s = along[0][m] + (along[1] - along[0])[m] * t
+            za = a0[m, 2] + (a1 - a0)[m, 2] * s / L[m]
+            zb = b0[m, 2] + (b1 - b0)[m, 2] * t
+            ends.append((s, front[0][m] + (front[1] - front[0])[m] * t, np.maximum(za, zb), np.minimum(za, zb) + LINK_WALL, zb - za))
+        (s0, g0, z0, t0, dz0), (s1, g1, z1, t1, dz1) = ends
+        exact = (np.linalg.norm(b0 - a1, axis=1) < 2e-3) & (np.linalg.norm(b1 - a0, axis=1) < 2e-3)
+        out.append(dict(A=a[m], e=e[m], B=b[m], f=f[m], near=near[m], exact=exact[m], s0=s0, s1=s1, g0=g0, g1=g1, b0=z0, b1=z1,
+                        t0=t0, t1=t1, dz=(dz0 + dz1) / 2, width=abs(s1 - s0), area=abs(s1 - s0) * ((t0 - z0) + (t1 - z1)) / 2,
+                        mid=np.c_[a0[m, :2] + u[m] * ((s0 + s1) / 2)[:, None], (z0 + z1 + t0 + t1) / 4]))
+    keys = ('A', 'e', 'B', 'f', 'near', 'exact', 's0', 's1', 'g0', 'g1', 'b0', 'b1', 't0', 't1', 'dz', 'width', 'area', 'mid')
+    return {k: np.concatenate([q[k] for q in out]) if out else np.zeros((0, 3) if k == 'mid' else 0) for k in keys}
+
+
+def link_floors(polys, tris, centres=None):
+    """The links of a set of floor polygons (any one frame, z up): {(A, B): (flags, e, portal middle)}, both directions.
+    tris: the collision triangles that block a sight line, or a SegmentTest of them. centres: the polygons' graph points
+    (default fan_centre). flags: 1 a full shared edge, else 2 collinear or 4 over a gap, + 8 when B is higher by over
+    0.5 yd (docs/PM4.md; bit 0x10 is not predicted)."""
+    polys = [np.asarray(p, float) for p in polys]
+    if len(polys) < 2:
+        return {}
+    C = np.array([fan_centre(p) for p in polys]) if centres is None else np.asarray(centres, float)
+    seg = tris if isinstance(tris, SegmentTest) else SegmentTest(tris)
+    Q, n = link_portals(polys), len(polys)
+    A, B, ex = Q['A'], Q['B'], Q['exact']
+    pair, ea, eb = A * n + B, A * 1000 + Q['e'], B * 1000 + Q['f']
+    shared = np.unique(ea[ex])      # an edge with a full shared edge takes no other link
+    ok = ~ex & ~np.isin(pair, pair[ex]) & ~np.isin(ea, shared) & ~np.isin(eb, shared) & (Q['width'] > LINK_MIN_WIDTH)
+    ok &= (np.minimum(Q['t0'] - Q['b0'], Q['t1'] - Q['b1']) > 0) & (Q['area'] > LINK_MIN_AREA)
+    i = np.flatnonzero(ok)
+    eye = np.array([0, 0, LINK_EYE])
+    i = i[~seg.hit(C[A[i]] + eye, Q['mid'][i])]
+    i = i[~seg.hit(C[B[i]] + eye, Q['mid'][i])]
+
+    # per ordered pair the first edge of A that qualifies, collinear ones first; both directions must have one
+    i = i[np.lexsort((Q['e'][i], ~Q['near'][i], pair[i]))]
+    i = i[np.r_[True, pair[i][1:] != pair[i][:-1]]] if len(i) else i
+    i = i[np.isin(pair[i], B[i] * n + A[i])]
+    near, gap = i[Q['near'][i]], i[~Q['near'][i]]
+    if LINK_COVER and len(gap):
+        on = collections.defaultdict(list)
+        for q in near.tolist():
+            on[int(ea[q])].append(q)
+
+        def covered(q):
+            s, z = (Q['s0'][q] + Q['s1'][q]) / 2, Q['mid'][q, 2]
+            for k in on.get(int(ea[q]), ()):
+                t = (s - Q['s0'][k]) / (Q['s1'][k] - Q['s0'][k])
+                if 0 < t < 1 and Q['b0'][k] + (Q['b1'][k] - Q['b0'][k]) * t < z < Q['t0'][k] + (Q['t1'][k] - Q['t0'][k]) * t:
+                    return True
+            return False
+        refused = gap[[covered(q) for q in gap.tolist()]]
+        refused = refused[~np.isin(B[refused] * n + A[refused], pair[near])]
+        gone = np.r_[pair[refused], B[refused] * n + A[refused]]
+        near, gap = near[~np.isin(pair[near], gone)], gap[~np.isin(pair[gap], gone)]
+    out = {(int(A[q]), int(B[q])): (1, int(Q['e'][q]), Q['mid'][q]) for q in np.flatnonzero(ex)}
+    for q in np.r_[near, gap].tolist():
+        out[int(A[q]), int(B[q])] = ((2 if Q['near'][q] else 4) | (8 if Q['dz'][q] > .5 else 0), int(Q['e'][q]), Q['mid'][q])
     return out
+
+
+def _linked_floors(file, verts, rings):
+    """Which of a model's stage-1 polygons have a link to another one, past the model's own collidable faces."""
+    if not rings:
+        return []
+    h = hashlib.sha1(np.ascontiguousarray(verts).tobytes())
+    h.update(repr([[int(v) for v in r] for r in rings]).encode())
+    key = (file, h.hexdigest(), _flag_key())
+    if key not in _LINKED_CACHE:
+        linked = {i for i, _ in link_floors([verts[np.asarray(r)] for r in rings], wmo_collision(file)[2])}
+        _LINKED_CACHE[key] = [i in linked for i in range(len(rings))]
+    return _LINKED_CACHE[key]
 
 
 # ================================================================ state, caches and hooks
@@ -2612,6 +2724,7 @@ _CUR_OBJS = None  # its object list
 
 # ---- results kept between calls
 _OWN_CUT_CACHE = {}  # the own cut per model and inputs (OWN_CUT_CACHE)
+_LINKED_CACHE = {}  # _linked_floors per model and inputs
 # (objects, x, y, {id(object): {floor index: [(piece, place in the list or 0)]}}) of the last _tile_cut_list
 _CUT_LIST = None
 _CUT_LIST_GRAB = None  # while it is built: receives a placement's floors before the cut
@@ -2642,6 +2755,8 @@ _REMERGE_LOG = None  # a list collecting the shared edge (two 3D points) of ever
 _STRIP_LOG = None  # a list collecting the WMO_CLEARANCE_STRIP cases
 
 # ---- state of code that does not run by default
+# _drop_lone_groups' result per placement and inputs (wmo_floors runs up to three times per placement)
+_LONE_CACHE = {}
 _IN_OWN_CASCADE = False
 _OWN_CASCADE_CACHE = {}
 _INPLACE_FINISHED = None  # WMO_OWN_CASCADE='keep': per own cutter, the finished stage-1 floors lying in it
@@ -3059,6 +3174,21 @@ OTHERS_CUTTER_CASCADE = None
 # top-to-bottom bake
 OTHERS_CASCADE_FINAL = None
 OTHERS_CASCADE_SPLIT = False  # with OTHERS_CASCADE_FINAL='decide': the spared part is still split off
+
+
+# ---- WMO floors: which faces and floors go (replaced by WMO_SOURCE_MIN_EDGE and WMO_LINK_DROP)
+# wmo_floors' rules: 'cut' the cuts; 3 the step-group rule (_drop_lone_groups); 1, 2 the older sampled rules
+WMO_RULES = ('cut',)
+# yd: walkable collision-only WMO source triangles thinner than this (_thickness, the cut's 4 cm) are not floors
+# (HumanTwoStory 620: +19 / +3 / +5 on 29_18 / 29_19 / 32_23; the same up to 0.07; render faces are kept down to 1.5 cm
+# on the Fortress, and 'all' trades kept render faces for -2 there)
+WMO_SOURCE_MIN_WIDTH = 0
+# WMO_SOURCE_MIN_WIDTH applies to collision-only faces (no MOPY 0x20; 'all': every face)
+WMO_SOURCE_MIN_WIDTH_FACES = 'collision'
+# yd: walkable WMO faces thinner than this (_thickness, model space) are not own cutters (FARM's 4.9 cm sill strip
+# 322/339: the file keeps the porch under it on 36 of 43 farms; 29_18 +33 / -1, 29_19 +3, 46_52 +1 / -1; the same up to
+# 0.1, 0.04 nothing, 0.15 29_18 2955; thin faces stay floors)
+WMO_CUTTER_MIN_WIDTH = 0
 
 
 # ================================================================ ruled-out experiments

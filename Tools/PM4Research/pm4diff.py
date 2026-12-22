@@ -372,26 +372,28 @@ def diff_floors(x, y, p, objs, floors=None):
     return floors
 
 
-def diff_mslk(x, y, p):
-    """MSLK same-tile links from Blizzard's polygons: (owner, edge, target) found, and flags."""
+def diff_mslk(x, y, p, objs):
+    """MSLK same-tile links from Blizzard's polygons and polygon points, past the objects' collision: (owner, edge, target)
+    found, and flags."""
     me = 0xFFFF0000 | (y << 8) | x
     polys = [p.polygon(i) for i in range(len(p.msur))]
     t0 = time.time()
-    cand = G.link_candidates(polys)
+    tris = G.to_stored(np.concatenate([o['tris'].reshape(-1, 3) for o in objs if len(o['tris'])])).reshape(-1, 3, 3)
+    links = G.link_floors(polys, tris, p.mscn[:len(polys)])
     own = p.link_owner()
     real = {}
     for j, r in enumerate(p.mslk):
         if r['tile'] == me:
             real[(int(own[j]), int(r['edge']), int(r['ref']))] = int(r['flags'])
-    gen = {c[:3]: c[3] for c in cand}
+    gen = {(a, e, b): f for (a, b), (f, e, _) in links.items()}
     print('MSLK (same-tile links from Blizzard polygons, %.1f s)' % (time.time() - t0))
     both = set(real) & set(gen)
     line('links (owner, edge, target) found', len(both), len(real), 'generated %d, extra %d' % (len(gen), len(set(gen) - set(real))))
-    line('flags equal on found links', sum(real[k] == gen[k] for k in both), len(both))
+    line('flags equal on found links (bit 0x10 left out)', sum(real[k] & 0xF == gen[k] for k in both), len(both))
     for f in sorted(set(real.values())):
         rk = {k for k, v in real.items() if v == f}
-        line('  flag %#04x: found / flag equal' % f, len(rk & set(gen)), len(rk), 'flag equal %d' % sum(gen[k] == f for k in rk & set(gen)))
-    return cand
+        line('  flag %#04x: found / flag equal' % f, len(rk & set(gen)), len(rk), 'flag equal %d' % sum(gen[k] == f & 0xF for k in rk & set(gen)))
+    return links
 
 
 def main():
@@ -416,7 +418,7 @@ def main():
     if stage in (None, 'mprl'):
         diff_mprl(x, y, p)
     if stage in (None, 'mslk'):
-        diff_mslk(x, y, p)
+        diff_mslk(x, y, p, objs)
     if stage in (None, 'floors'):
         diff_floors(x, y, p, objs)
 

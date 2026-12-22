@@ -63,5 +63,8 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | the cut by other objects in passes, a floor's parts in the order made (`OTHERS_CUT_PASSES`, 2026-12-22) | 4556 / 5824 | | | | 596 / 773 | +27 / −10 |
 | the cut by other objects as one list over the tile (`OTHERS_CUT_LIST`, 2026-12-22) | 4918 / 5937 | 8003 / 9914 | | | 621 / 777 | +450 / −61 |
 | corners within 10 mm on every axis are one over the tile (`TILE_WELD`, 2026-12-22) | 4978 / 5937 | 8042 / 9914 | | | 622 / 777 | +126 / −26 |
+| a stage-1 floor without a link in its model dropped, before the finish (`WMO_LINK_DROP`; the step groups of rule 3 gone, 2026-12-22) | 5114 / 5789 | 8036 / 9334 | 1037 / 1053 | 1195 / 1331 | 644 / 759 | +172 / −19 |
+| source faces with an edge under 0.1 yd neither floors nor cutters (`WMO_SOURCE_MIN_EDGE`; both thin-face widths gone, 2026-12-22) | 5124 / 5789 | 8072 / 9335 | | 1209 / 1331 | 645 / 759 | +61 / −0 |
+| the link rule complete: one facing edge, cover filter (`link_floors`, 2026-12-22) | | 8068 / 9280 | 1037 / 1048 | | | +2 / −6 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).

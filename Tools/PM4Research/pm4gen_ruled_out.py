@@ -3553,3 +3553,107 @@ def _bsp_order(A, cutters, cand):
         r = min((seen.get(a, {}).get(int(t[i]), 10 ** 9) for i in m), default=10 ** 9)
         keys.append((first.setdefault(a, k), r, k))
     return [cand[k] for k in sorted(range(len(cand)), key=lambda k: keys[k])]
+
+
+# ================================================================ removal rule 3, the step groups (WMO_RULES with 3), before WMO_LINK_DROP
+
+def _drop_lone_groups(o, nz, keep, vertices, tris, g, rng=None):
+    """Removal rule 3 (docs/PM4.md, "Removed floor"): the triangles of the step groups (walk_groups) that the merge makes
+    into one polygon, as a mask."""
+    import walk_groups as WG
+    Wt = o['tris']
+    key = None
+    if rng is None:
+        rng = np.random.default_rng(0)
+        h = hashlib.sha1(np.ascontiguousarray(Wt).tobytes())
+        h.update(keep.tobytes())
+        key = (o['m']['file'], h.hexdigest(), WG.pieces, WG.piece_points, WG.links, WG.ground_heights, WG.ground_links, WG.components,
+               directed_merge, _flag_key())
+        if key in _LONE_CACHE:
+            return _LONE_CACHE[key]
+    pieces = WG.pieces(Wt, np.where(keep, nz, -1.0))
+    P, pid, edge = WG.piece_points(Wt, pieces, rng)
+    links = WG.links(P, pid, Wt)
+    links.update(WG.ground_links(P, pid, edge, WG.ground_heights(P), len(pieces)))
+    comp = WG.components(len(pieces) + 1, links)
+    piece_of = {j: i for i, js in enumerate(pieces) for j in js}
+    edge_tri = {}
+    for j in np.flatnonzero(keep):
+        for e in edges(tuple(tris[j].tolist())):
+            edge_tri[e] = j
+    # polygons per step group: each ring counted for the group of a kept triangle on one of its edges
+    polygons = collections.Counter()
+    for r in directed_merge(vertices, tris, g, keep):
+        j = next((edge_tri[e] for e in edges(tuple(r.tolist())) if e in edge_tri), None)
+        if j is not None:
+            polygons[comp[piece_of[j]]] += 1
+    lone = np.zeros(len(tris), bool)
+    for i, js in enumerate(pieces):
+        if polygons[comp[i]] == 1:
+            lone[js] = True
+    if key is not None:
+        _LONE_CACHE[key] = lone
+    return lone
+
+
+# ================================================================ MSLK candidates before link_floors
+
+
+def link_candidates(polys, max_offset=1.5, max_step=1.95, min_overlap=0.01):
+    """Edge-to-polygon adjacency (stored frame polygons, one tile): for polygon A's edge e and another polygon B with
+    an edge f lying outside A along e (horizontal offset of f's ends from e's line at most `max_offset`, overlapping
+    e by at least `min_overlap` yd, B's centroid on e's outer side), the step dz = B's edge height minus A's at the
+    middle of the overlap, kept within +-`max_step`. Returns [(A, e, B, flags, offset, overlap, dz, s0, s1)] (s0..s1:
+    the overlap along e, yd from its start) with the flags
+    of docs/PM4.md: 1 when f is e reversed (both ends within 1 mm), else 2 when collinear (offset <= 0.1 yd) or 4,
+    plus 8 when B is higher (dz > 0.5)."""
+    n = len(polys)
+    lo = np.array([P.min(0) for P in polys])
+    hi = np.array([P.max(0) for P in polys])
+    cen = np.array([P.mean(0) for P in polys])
+    out = []
+    for A in range(n):
+        PA = polys[A]
+        sa = (PA[:, 0] * np.roll(PA[:, 1], -1) - np.roll(PA[:, 0], -1) * PA[:, 1]).sum()
+        near = np.flatnonzero(np.all(lo[:, :2] <= hi[A, :2] + max_offset, 1) & np.all(hi[:, :2] >= lo[A, :2] - max_offset, 1) &
+                              (lo[:, 2] <= hi[A, 2] + max_step + 0.1) & (hi[:, 2] >= lo[A, 2] - max_step - 0.1))
+        for e in range(len(PA)):
+            a, b = PA[e], PA[(e + 1) % len(PA)]
+            d = b[:2] - a[:2]
+            L = np.linalg.norm(d)
+            if L < 1e-6:
+                continue
+            u = d / L
+            out_n = np.array([u[1], -u[0]]) * np.sign(sa)        # points away from A's interior
+            for B in near:
+                if B == A:
+                    continue
+                if (cen[B, :2] - a[:2]) @ out_n <= 0:
+                    continue
+                PB = polys[B]
+                best = None
+                for k in range(len(PB)):
+                    c, dd = PB[k], PB[(k + 1) % len(PB)]
+                    off = max(abs((c[:2] - a[:2]) @ out_n), abs((dd[:2] - a[:2]) @ out_n))
+                    if off > max_offset:
+                        continue
+                    t0, t1 = sorted([(c[:2] - a[:2]) @ u, (dd[:2] - a[:2]) @ u])
+                    ov = min(L, t1) - max(0.0, t0)
+                    if ov < min_overlap:
+                        continue
+                    tm = (max(0.0, t0) + min(L, t1)) / 2
+                    za = a[2] + (b[2] - a[2]) * tm / L
+                    cd = dd[:2] - c[:2]
+                    tb = np.clip(((a[:2] + u * tm - c[:2]) @ cd) / max(cd @ cd, 1e-12), 0, 1)
+                    dz = c[2] + (dd[2] - c[2]) * tb - za
+                    if abs(dz) > max_step:
+                        continue
+                    if best is None or off < best[0]:
+                        exact = np.linalg.norm(c - b) < 1e-3 and np.linalg.norm(dd - a) < 1e-3
+                        best = (off, ov, dz, exact, max(0.0, t0), min(L, t1))
+                if best is None:
+                    continue
+                off, ov, dz, exact, s0, s1 = best
+                fl = 1 if exact else (2 if off <= 0.1 else 4) | (8 if dz > 0.5 else 0)
+                out.append((A, e, int(B), fl, off, ov, dz, s0, s1))
+    return out
