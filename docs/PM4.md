@@ -737,8 +737,11 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
   - cutters as they stood when the pass began 1191 / 583 / 1532; uncut cutters 1172 / 583 / 1505;
   - no groups (one list per WMO) 1183 / 554 / 1619; finished floors not merged 1195 / 565 / 1619 and 29_18 4247 of 4449; not unjoined first 1195 / 557,
     29_18 4173; the parts in list or seed order 572, 29_18 4354.
-  - Open: the parts' place among the cutters. In front of the uncut polygons 32_23 gains (1207, +18 / -6) but the huts lose (1542); in their
-    polygon's place 1197 / 583 / 1544, 29_18 the same.
+  - Unjoined, joined, then parts is the order in which a program would create them if each join and each cut makes a new polygon at the end of one
+    pool (working). Slots freed by a cut are not used again: taking them last, first or lowest freed first, freed before or after the parts are made,
+    32_23 1194-1196 and 29_19 591 (1194, 591 without), Hut03 + Hut04 + Tower 1544-1555 against 1619.
+  - Open: WetlandsFootbridge01 (32_23 uid 1113551, 1113552) alone wants the parts before the uncut polygons (+9 / -3 on each; no other model of
+    32_23 or 29_19 changes). The 46_52 models without the Fortress lose with it, 3812 against 4000 of 4779. Parts before the joined polygons: 1194 / 591 / 1560.
 <a id="cutter-tree"></a>
 - **The WMO files' own trees (verified).** The 0.5.3 builder in `WoW/Common/AaBspBuild.cpp` (`CAaBsp`, planes at whole yards) with 32 faces
   per leaf and depth 9 makes every MOBN node of 51 groups, 17903 of 17903 (`aabsp.py`, `aabspfit.py` scratch). A lookup in such a tree does
@@ -1188,8 +1191,8 @@ holds v1 in the piece the floor's line comes from, and that piece cuts first the
 5. MSCN: the 4+ corner polygons 0.01–0.02 yd off; their z; the 10–28 yd outliers.
 6. Object cover on 46_52's big WMOs (IoU 0.80).
 7. The swim depth for 0x09 and the exact 1.45–1.61 yd limit for bit 0x04 floors.
-8. WMO floors: the near-miss corner shifts; the place of the cut parts among the own cutters ([passes](#own-cut-passes));
-   the footbridge panel; the other-diagonal quads.
+8. WMO floors: the near-miss corner shifts; the footbridge, whose cut parts act before the uncut
+   cutters ([passes](#own-cut-passes)); the other-diagonal quads.
 9. M2 floors: the order of other objects' cutters (WestfallShed 1113214), the 29_18 plank and boardwalks, the float32
    crossings (M2s have no stage 1: no per-model file, [How the generator was built](#how-the-generator-was-built)).
 10. MSUR order: the prefix rule and order, and the WMO head on 29_18/29_19.
