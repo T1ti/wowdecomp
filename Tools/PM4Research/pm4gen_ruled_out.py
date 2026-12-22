@@ -3657,3 +3657,887 @@ def link_candidates(polys, max_offset=1.5, max_step=1.95, min_overlap=0.01):
                 fl = 1 if exact else (2 if off <= 0.1 else 4) | (8 if dz > 0.5 else 0)
                 out.append((A, e, int(B), fl, off, ov, dz, s0, s1))
     return out
+
+
+# ================================================================ the own cut one WMO group after the other (OWN_CUT_GRID=None)
+
+def _merge_own_pieces(rings):
+    """The stage-1 merge over one WMO group's finished pieces: [(ring, True when joined)], each welded within WELD."""
+    if STAGE1_RING_MERGE:
+        return [(R, len(m) > 1) for R, m in _ring_merge(rings, [0] * len(rings))]
+    pts = np.vstack([np.asarray(r, np.float64) for r in rings])
+    order = np.argsort(pts[:, 0], kind='stable')
+    xs, rep = pts[order, 0], np.full(len(pts), -1)
+    for i in range(len(pts)):
+        if rep[i] < 0:
+            near = order[np.searchsorted(xs, pts[i, 0] - WELD):np.searchsorted(xs, pts[i, 0] + WELD, side='right')]
+            rep[near[(rep[near] < 0) & (np.linalg.norm(pts[near] - pts[i], axis=1) <= WELD)]] = i
+            rep[i] = i
+    loops, k = [], 0
+    for r in rings:
+        loop = rep[k:k + len(r)].tolist()
+        k += len(r)
+        loop = tuple(v for i, v in enumerate(loop) if v != loop[i - 1])
+        if len(set(loop)) >= 3:
+            loops.append(loop)
+    track = []
+    out = directed_merge(pts, loops, np.zeros(len(loops), int), np.ones(len(loops), bool), WMO_MODEL_STRAIGHT, stol=WMO_MODEL_STRAIGHT_TOL, track=track)
+    return [(pts[np.asarray(r)], len(t['members']) > 1) for r, t in zip(out, track)]
+
+
+def _own_cut_groups(receivers, receiver_groups, cutters, cutter_groups, *, subdivision, **options):
+    """A WMO's own cut before OWN_CUT_GRID (None): [(receiver row, piece)] in list order, with _CUT_TAGS.
+
+    One WMO group after the other. A group's floors are one list, in source order, that both cuts and is cut. A pass walks the
+    list; a floor that an entry cuts leaves it, and its parts (_clip_cut_piece) go to the front, where this pass does not
+    look again: one cutter per floor and pass. Passes repeat until none cuts. The first cutter wins: the finished floors of
+    the earlier groups, then the uncut polygons, those the merge never joined before the joined ones, then the parts in the
+    order they were made. A finished group's floors are merged (input by polygon, its parts by the first of its corners they
+    hold), and cut the later groups' as merged, the ones never joined first."""
+    global _CUT_TAGS
+    clearance = M2_CLEARANCE
+    row_src, cut_src = subdivision['receiver_sources'], subdivision['cutter_sources']
+    ring = lambda P: [tuple(q) for q in np.asarray(P, np.float32 if WMO_CLIP_F32 else np.float64).tolist()]
+    cutter_of = {frozenset(m): i for i, m in enumerate(cut_src)}
+    seeds, used = [], set()     # (group, first source triangle, row, ring, cutter ring, joined)
+    for j, P in enumerate(receivers):
+        i = cutter_of.get(frozenset(row_src[j]))
+        used.add(i)
+        seeds.append((int(receiver_groups[j]), row_src[j][0], j, ring(P), None if i is None else ring(cutters[i]), len(row_src[j]) > 1))
+    seeds += [(int(cutter_groups[i]), cut_src[i][0], -1, None, ring(C), len(cut_src[i]) > 1) for i, C in enumerate(cutters) if i not in used]
+    seeds.sort(key=lambda t: t[:3])
+    live = [[_Floor(k, k, row, P, C, (-1, -1), (0, joined, k))] for k, (_, _, row, P, C, joined) in enumerate(seeds)]
+    B = np.array([e[0].box for e in live]).reshape(-1, 6)
+    near = [np.flatnonzero(np.all((B[:, 3:5] >= B[k, :2]) & (B[:, :2] <= B[k, 3:5]), axis=1) & (B[:, 5] >= B[k, 2]) &
+                           (B[:, 2] <= B[k, 5] + clearance)).tolist() if seeds[k][2] >= 0 else [] for k in range(len(live))]
+    finished, made = [], 0
+    for g in sorted({t[0] for t in seeds}):
+        mine = [k for k, t in enumerate(seeds) if t[0] == g and t[2] >= 0]
+        pool_of = {k: [o for o in near[k] if seeds[o][0] >= g or seeds[o][2] < 0] for k in mine}
+        changed = None
+        for _ in range(OWN_PASS_LIMIT):
+            touched = set()
+            for e in sorted((e for k in mine for e in live[k]), key=lambda e: e.at):
+                if changed is not None and e.seed not in changed and changed.isdisjoint(near[e.seed]):
+                    continue        # speed: nothing near it changed since it was last tried
+                pool = finished + sorted((c for o in pool_of[e.seed] for c in live[o]), key=lambda c: c.rank)
+                corners = frozenset(e.ring)
+                for c in pool:
+                    if c is e or not c.cuts_near(e.box, clearance) or c.corners <= corners:
+                        continue
+                    parts = _clip_cut_piece(e.ring, c.cutter, clearance, CLIP_FINISH, WMO_CLIP_F32)
+                    if parts is None:
+                        continue
+                    touched.add(e.seed)
+                    live[e.seed].remove(e)
+                    for P in parts:
+                        made += 1
+                        live[e.seed].append(_Floor(-made, e.seed, e.row, P, P, (c.seed, c.seed if e.tag[1] < 0 else e.tag[1]), (1, made, 0)))
+                    break
+            if not touched:
+                break
+            changed = touched
+
+        def first_corner(e):
+            """The first corner of the polygon e comes from that e holds."""
+            whole = seeds[e.seed][4] or seeds[e.seed][3]
+            held = e.cutter or e.ring
+            return next((k for k, q in enumerate(whole) if any(abs(q[0] - w[0]) < 1e-3 and abs(q[1] - w[1]) < 1e-3 for w in held)), len(whole))
+        done = sorted((e for k in mine for e in live[k]), key=lambda e: (e.seed, first_corner(e), e.at))
+        if done:
+            merged = sorted(_merge_own_pieces([e.ring for e in done]), key=lambda t: t[1])
+            finished += [_Floor(0, done[0].seed, -1, None, ring(P), (-1, -1), None) for P, _joined in merged]
+    rows = sorted((e for es in live for e in es if e.row >= 0), key=lambda e: e.at)
+    _CUT_TAGS = [e.tag for e in rows]
+    subdivision['changed'] = False
+    return [(e.row, np.array(e.ring)) for e in rows], []
+
+
+# ================================================================ stage 1 merged over welded corners (STAGE1_RING_MERGE=False)
+
+def _weld_pieces(pieces):
+    """The own cut's pieces as index loops into welded vertices: (vertices, loops, the pieces that keep a loop)."""
+    welder, loops, kept = _Welder(), [], []
+    for k, P in enumerate(pieces.rings):
+        loop = welder.loop(P)
+        if loop:
+            loops.append(loop)
+            kept.append(k)
+    verts = welder.points
+    if TJUNCTIONS:
+        loops = insert_tjunctions(verts, loops)
+    return np.array(verts), loops, kept
+
+
+def _stage1_welded(gs, pieces):
+    """The merge after the own cut before STAGE1_RING_MERGE: the corners within WELD made one, then directed_merge; WMO_FAN_AFTER
+    'pieces': no merge. (vertices, rings, track)."""
+    verts, loops, kept = _weld_pieces(pieces)
+    if WMO_FAN_AFTER == 'pieces':
+        return verts, loops, [dict(members=[k]) for k in kept]
+    groups, track = [pieces.group[k] for k in kept], []
+    rings = directed_merge(verts, loops, _surface_class(gs, groups) if WMO_MERGE_CLASS else [pieces.key[k] for k in kept], np.ones(len(loops), bool),
+                           WMO_MODEL_STRAIGHT, track=track, eps=WMO_REMERGE_EPS, stol=WMO_MODEL_STRAIGHT_TOL,
+                           protected_edges=_wmo_partition_edges(verts, loops, pieces.seams) if len(pieces.seams) else ())
+    if WMO_ANCHOR_V0 and pieces.source[0][1] is not None:
+        rings = _anchor_v0(verts, rings, track, pieces.source[0][1], [pieces.source[k][0] for k in kept])
+    return verts, rings, [dict(members=[kept[m] for m in info['members']]) for info in track]
+
+
+# ================================================================ the tile rules by era (WMO_FLOOR_SKIP_RENDER40), before WMO_RELEASE_WALKABLE
+
+_NEWER_TILE = {}
+
+
+def _is_northrend(path):
+    """A Wrath model: its path is under Northrend or expansion02 (the stock client keeps those in lichking.MPQ and
+    the patches)."""
+    p = path.lower()
+    return 'northrend' in p or 'expansion02' in p
+
+
+def _newer_tile(o):
+    """The tile being built (the objects of the current wmo_floors call, else the object alone) holds a Northrend
+    WMO: it was baked with the newer generator."""
+    objs = _CUR_OBJS if _CUR_OBJS is not None else [o]
+    if _NEWER_TILE.get('objs') is not objs:
+        _NEWER_TILE.update(objs=objs, value=any(q['kind'] == 'wmo' and _is_northrend(q['m']['file']) for q in objs))
+    return _NEWER_TILE['value']
+
+
+def _older_logic(o, era):
+    """Whether an era-split rule's older behaviour applies to object o: era 'tile' (the tile is not newer,
+    _newer_tile), 'path' (the model is not under Northrend / expansion02), or MOHD flags (the file has none of them)."""
+    if era == 'tile':
+        return not _newer_tile(o)
+    if era == 'tile2':
+        # the tile is not newer and the file itself is not a newer export (MOHD 0x2)
+        return not _newer_tile(o) and not (models.wmo_root_flags(o['m']['file']) & 0x2)
+    if era == 'path':
+        return not _is_northrend(o['m']['file'])
+    return not (models.wmo_root_flags(o['m']['file']) & era)
+
+
+# ================================================================ stage 2 before the one list (TILE_ONE_LIST=False): floors as cutters of other objects, clip_cut
+
+def clip_cut(T, walk, cutters, clearance=M2_CLEARANCE, skip_same_surface=False, remerge=None, finish=None, f32=None, passes=False):
+    """The cut of floor polygons T[walk] under `cutters` (3D rings, in list order): [(index, piece)], with _CUT_TAGS as
+    subtract_cut sets them. A cutter that finish_polygon would drop does not cut, and with skip_same_surface neither does one
+    whose corners are all corners of the polygon (the polygon itself). f32: the arithmetic in float32, on 'stored'
+    coordinates (T and cutters in world coordinates) or on the 'given' ones; a polygon nothing cuts is returned as it came. passes: a part starts
+    again at the first cutter, after the other pieces of its pass; the pieces come in the order they were made (no re-merge)."""
+    global _CUT_TAGS
+    if f32 == 'stored':
+        out = clip_cut([to_stored(np.asarray(P, np.float64)) for P in T], walk, [to_stored(np.asarray(C, np.float64)) for C in cutters],
+                       clearance, skip_same_surface, remerge, finish, 'given', passes)
+        return [(j, np.asarray(T[j], np.float64) if t == (-1, -1) else np.stack([ORIGIN - S[:, 0], ORIGIN - S[:, 1], S[:, 2]], -1))
+                for (j, S), t in zip(out, _CUT_TAGS)]
+    if f32:
+        given = T
+        T = [np.asarray(P, np.float32) for P in T]
+        cutters = [np.asarray(C, np.float32).astype(np.float64) for C in cutters]
+    remerge = CLIP_REMERGE if remerge is None else remerge
+    finish = CLIP_FINISH if finish is None else finish
+    Cs = [[tuple(q) for q in np.asarray(C, np.float64).tolist()] for C in cutters]
+    lives = np.array([finish_polygon(C) is not None for C in cutters], bool)
+    lo = np.array([np.min(C, 0) for C in cutters]).reshape(-1, 3)
+    hi = np.array([np.max(C, 0) for C in cutters]).reshape(-1, 3)
+    same = [frozenset(C) for C in Cs] if skip_same_surface else None
+    out, _tags = [], []
+    for j in walk:
+        A = np.asarray(T[j], np.float64)
+        alo, ahi = A.min(0), A.max(0)
+        pieces = [[tuple(q) for q in A.tolist()]]
+        key = frozenset(pieces[0])
+        tag = {}
+        merged = []
+        ws = np.flatnonzero(np.all(hi[:, :2] >= alo[:2], 1) & np.all(lo[:, :2] <= ahi[:2], 1) &
+                            (hi[:, 2] >= alo[2]) & (lo[:, 2] <= ahi[2] + clearance) & lives)
+        if passes:
+            ws = [w for w in ws if same is None or not same[w] <= key]
+            todo, whole = [(0, pieces[0])], []
+            made = 0
+            while todo:
+                cut_, todo = todo, []
+                for m, P in cut_:
+                    for w in ws:
+                        rest = _clip_cut_piece(P, Cs[w], clearance, finish, bool(f32))
+                        if rest is not None:
+                            break
+                    else:
+                        whole.append((m, P))
+                        continue
+                    parts = []
+                    for Q in rest:
+                        made += 1
+                        parts.append((made, Q))
+                        tag[id(Q)] = (int(w), tag.get(id(P), (int(w), int(w)))[1])
+                    merged.append(rest)     # keeps the rings alive: tag is keyed by id
+                    todo = parts[::-1] + todo
+            pieces = [P for _, P in sorted(whole, key=lambda t: t[0])]
+            ws = []
+        for w in ws:
+            if same is not None and same[w] <= key:
+                continue
+            nxt, changed = [], False
+            for P in pieces:
+                rest = _clip_cut_piece(P, Cs[w], clearance, finish, bool(f32))
+                if rest is None:
+                    nxt.append(P)
+                    continue
+                changed = True
+                f_ = tag.get(id(P), (int(w), int(w)))[1]
+                merged.append(rest)     # keeps the rings alive: tag is keyed by id
+                for Q in rest:
+                    tag[id(Q)] = (int(w), f_)
+                nxt += rest
+            if changed and remerge is True and len(nxt) > 1:
+                f_ = min([tag[id(P)][1] for P in nxt if id(P) in tag] or [int(w)])
+                nxt = [[tuple(q) for q in np.asarray(P, np.float64).tolist()] for P in _ruled_out('_remerge_pieces')(nxt)]
+                merged.append(nxt)
+                for P in nxt:
+                    tag[id(P)] = (int(w), f_)
+            pieces = nxt
+        if remerge == 'end' and len(pieces) > 1:
+            t_ = [tag[id(P)] for P in pieces if id(P) in tag]
+            pieces = [[tuple(q) for q in np.asarray(P, np.float64).tolist()] for P in _ruled_out('_remerge_pieces')(pieces)]
+            tag = {id(P): (max(t[0] for t in t_), min(t[1] for t in t_)) for P in pieces}
+        out += [(j, np.asarray(given[j], np.float64) if f32 and id(P) not in tag else np.array(P)) for P in pieces]
+        _tags += [tag.get(id(P), (-1, -1)) for P in pieces]
+    _CUT_TAGS = _tags
+    return out
+
+
+def cutter_polygons(o):
+    """An object's floor polygons as cutters of other objects' floors, world loops, cached on the object.
+    M2: its walkable triangles (float32 placement, at least CUTTER_MIN_TRI yd2) merged without cuts. WMO: its stage-1
+    polygons (own cut, removal rule 3, merged) rounded to float32, fanned from vertex 0 and merged again
+    (OTHERS_CUTTER_SOURCE 'fanned')."""
+    if '_cutter_polygons' in o:
+        return o['_cutter_polygons']
+    if OTHERS_CUTTER_SOURCE != 'fanned' or M2_CUTTER_SOURCE != 'merged' or o.get('_separate_export'):
+        out = _ruled_out('_other_cutter_source')(o)
+        if out is not None:
+            return out
+    if o['kind'] == 'm2':
+        out = _m2_cutter_polygons(o)
+    else:
+        if '_stage1' not in o:
+            hooks = _STAGE2_LOG is not None or _STAGE1_REPLACE_HOOK is not None or WMO_STAGE2_ORDER_HOOK is not None
+            wmo_floors(0, 0, o, clip=False, others=None, stage1_only=not hooks)
+            if o.get('_separate_export'):
+                return _ruled_out('_other_cutter_source')(o)
+        out = _refanned(o.get('_stage1', []), o.get('_stage1_g'))
+    o['_cutter_polygons'] = out
+    return out
+
+
+def _m2_cutter_polygons(o):
+    c = models.m2_collision(o['m']['file'])
+    if c is None or not len(c[1]):
+        return []
+    T = snap32(models.place(c[0], o['m']))[c[1].astype(int)]
+    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    a = 0.5 * np.linalg.norm(n, axis=1)
+    walk = (n[:, 2] / np.maximum(2 * a, 1e-12) >= WALKABLE) & (a >= CUTTER_MIN_TRI)
+    if not walk.any():
+        return []
+    vw, inv = np.unique(np.round(T.reshape(-1, 3), 6), axis=0, return_inverse=True)
+    out = [vw[r] for r in directed_merge(vw, inv.reshape(-1, 3), np.zeros(len(T), int), walk, 'strict')]
+    return [P for P in out if area3d(P) >= CUTTER_MIN_POLY]
+
+
+def _refanned(rings, groups):
+    """Stage-1 polygons (world) fanned from vertex 0 and merged again per group; those the merge never joined first
+    (OTHERS_CUTTER_JOINED_LAST)."""
+    if OTHERS_CUTTER_SNAP32:
+        rings = [snap32(np.asarray(P, np.float64)) for P in rings]
+    if not rings:
+        return []
+    vw, inv = np.unique(np.round(np.vstack(rings), 6), axis=0, return_inverse=True)
+    fans, fan_groups, k = [], [], 0
+    for P, group in zip(rings, groups or [0] * len(rings)):
+        ids = inv[k:k + len(P)]
+        k += len(P)
+        fans += [[ids[0], ids[q], ids[q + 1]] for q in range(1, len(P) - 1)]
+        fan_groups += [group if FANNED_GROUPS else 0] * (len(P) - 2)
+    if not fans:
+        return []
+    track = []
+    out = directed_merge(vw, np.array(fans, int).reshape(-1, 3), np.array(fan_groups, int), np.ones(len(fans), bool), FANNED_MERGE,
+                         track=track, stol=WMO_FINAL_STRAIGHT_TOL)
+    order = range(len(out))
+    if OTHERS_CUTTER_JOINED_LAST:
+        order = sorted(order, key=lambda i: len(track[i]['members']) > 1)
+    return [vw[out[i]] for i in order]
+
+
+def _other_cutters(o, others, T, order=None):
+    """cutter_polygons() of the other objects near the floor triangles T (world): the ones whose box overlaps T's in xy
+    and reaches from T's lowest point to M2_CLEARANCE over its highest, in `order` (None: OTHERS_ORDER; 'list': placement
+    order, 'height': lowest first)."""
+    lo, hi = T.reshape(-1, 3).min(0), T.reshape(-1, 3).max(0)
+    (x0, y0), (x1, y1) = (lo[:2] - 1e-3).tolist(), (hi[:2] + 1e-3).tolist()
+    order = OTHERS_ORDER if order is None else order
+    out = []
+    for q in others:
+        if q is o or q['m']['uid'] == o['m']['uid'] or not len(q['tris']):
+            continue
+        qlo, qhi = _box_of(q)
+        if qhi[0] < x0 or qhi[1] < y0 or qlo[0] > x1 or qlo[1] > y1:
+            continue
+        if q['kind'] == 'wmo' and (OTHERS_CUTTER_CASCADE or OTHERS_CASCADE_FINAL or OTHERS_CUTTER_TRIS):
+            cp = _ruled_out('_other_wmo_cutters')(q, o, others)
+        else:
+            cp = cutter_polygons(q)
+        for P in cp:
+            _OBJ_OF[id(P)] = id(q)
+        out += [P for P in cp if np.all(P.max(0)[:2] >= lo[:2]) and np.all(P.min(0)[:2] <= hi[:2])
+                and P[:, 2].max() > lo[2] and P[:, 2].min() < hi[2] + M2_CLEARANCE]
+    if order == 'height':
+        out.sort(key=lambda P: P[:, 2].mean())
+    elif order != 'list':
+        out = _ruled_out('_order_other_cutters')(out, order)
+    return out
+
+
+# ================================================================ stage 2 before the one list: M2 floors
+
+def _m2_floors_older(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_AREA, min_piece=M2_MIN_PIECE, clip='first',
+              straight='strict', cuts=True, snap=True, others_clearance=None, others_dz=None, cutter='polygons',
+              other_polys=None):
+    """Class-3 polygons of one MDDF placement (stored frame, in seed order), docs/PM4.md "M2 floors":
+      1. the placed collision (full rotation), rounded to float32 in the stored frame (snap: the bake's coordinates;
+         its merge decisions depend on them);
+      2. the walkable triangles of at least `min_tri` yd2, clipped to the tile, welded and merged;
+      3. cuts (rule 1, clip_cut): each polygon loses what lies less than M2_CLEARANCE under another one of the model or,
+         with `others` (the tile's objects), under another object's floor (cutter_polygons, lowest first). other_polys:
+         extra cutters (world loops), e.g. the file's polygons for a test;
+      4. each piece clipped to the tile (clip='first', tile_clip_ordered; clip=True clips the merged polygons instead),
+         vertices closer than WELD welded, then the directed merge as one group.
+    Lone polygons are kept; polygons under MIN_AREA_3D go. When `others` holds o itself and every option is the default,
+    the result comes out of _tile_floors. cuts=False: the merged floors without step 3.
+    cutter='triangles', others_clearance, others_dz: only the older cuts (_m2_cut_older, M2_CLIP_CUT=False)."""
+    if others is not None and clip == 'first' and cuts and snap and other_polys is None and cutter == 'polygons' and others_clearance is None \
+            and others_dz is None and (min_tri, min_area, min_piece, straight) == (M2_MIN_TRIANGLE, M2_MIN_AREA, M2_MIN_PIECE, 'strict'):
+        welded = _welded(x, y, o, others)
+        if welded is not None:
+            return welded
+    c = models.m2_collision(o['m']['file'])
+    if c is None or not len(c[1]):
+        return []
+    V, I = c
+    I = I.astype(int)
+    W = models.place(V, o['m'])
+    if snap:
+        W = snap32(W)
+    T = W[I]
+    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    area = 0.5 * np.linalg.norm(n, axis=1)
+    nz = n[:, 2] / np.maximum(2 * area, 1e-12)
+    walk = (nz >= WALKABLE) & (area >= min_tri)
+    if not walk.any():
+        return []
+    if not cuts:
+        return _m2_uncut_floors(x, y, o, W, I, walk, area, min_area, min_piece, clip, straight)
+    if not len(o['tris']):
+        o = dict(o, tris=T)
+    others = others or []
+    if other_polys is not None:
+        lo, hi = T.reshape(-1, 3).min(0), T.reshape(-1, 3).max(0)
+        other_polys = [np.asarray(P, np.float64) for P in other_polys
+                       if np.all(np.max(P, 0)[:2] >= lo[:2]) and np.all(np.min(P, 0)[:2] <= hi[:2])
+                       and np.max(P, 0)[2] > lo[2] and np.min(P, 0)[2] < hi[2] + M2_CLEARANCE]
+    if M2_CLIP_CUT and CUT_MODE == 'subtract' and cutter == 'polygons':
+        # the polygons cut one another (none itself), then the other objects' cutters
+        floors = _m2_merged_floors(x, y, T, walk, clip, straight)
+        Co = _other_cutters(o, others, T) if OTHERS_CUTTERS == 'polygons' else _ruled_out('_m2_other_triangles')(o, others, min_tri, snap)
+        pieces = clip_cut(floors, np.arange(len(floors)), floors + list(Co) + (other_polys or []), skip_same_surface=True, remerge=False,
+                          finish=M2_CLIP_FINISH, f32='stored' if M2_CLIP_F32 else None)
+    else:
+        pieces = _ruled_out('_m2_cut_older')(x, y, o, others, T, nz, area, walk, min_tri, clip, straight, snap, others_clearance, others_dz,
+                                             cutter, other_polys or [])
+    if M2_CUT_PIECES_FIRST and not M2_CUT_POLYGONS:
+        pieces = _ruled_out('_order_m2_pieces')(pieces, T)
+    if clip == 'first':
+        clipped = [(j, tile_clip_ordered(to_stored(np.asarray(P)), x, y)) for j, P in pieces]
+        pieces = [(j, to_world(S)) for j, S in clipped if len(S) >= 3]
+    welder, loops = _Welder(), []
+    for _, P in pieces:
+        if M2_PIECE_MIN_AREA and area3d(np.asarray(P, np.float64)) < M2_PIECE_MIN_AREA:
+            continue
+        loop = welder.loop(snap32(P) if snap == 'all' else P)
+        if loop:
+            loops.append(loop)
+    if not loops:
+        return []
+    verts = welder.points
+    if TJUNCTIONS_M2:
+        loops = _ruled_out('insert_tjunctions')(verts, loops)
+    verts = np.array(verts)
+    if M2_FAN_REMERGE:
+        first = directed_merge(verts, loops, np.zeros(len(loops), int), np.ones(len(loops), bool), straight)
+        loops = [(r[0], r[k], r[k + 1]) for r in first for k in range(1, len(r) - 1)]
+    # vertices that are neither model vertices nor on the tile border come from a cut
+    stored = to_stored(verts)
+    model = {tuple(v) for v in np.round(to_stored(W), 3).tolist()}
+    cut_vertex = np.array([tuple(v) not in model for v in np.round(stored, 3).tolist()]) & (border_distance(stored, x, y) > 0.01)
+    out, track = [], []
+    for r, info in zip(directed_merge(verts, loops, np.zeros(len(loops), int), np.ones(len(loops), bool), straight, track=track), track):
+        P = verts[r]
+        if min_area and _signed_area_xy(P) < min_area:
+            continue
+        S = to_stored(P)
+        if clip is True:
+            S = tile_clip(S, x, y)
+            if len(S) < 3:
+                continue
+        S = finish_polygon(S)
+        if S is None:
+            continue
+        is_cut = bool(cut_vertex[r].any())
+        sources = [to_stored(verts[list(loops[m])]) for m in info['members']]
+        out.append(dict(P=S, cls=3, key=0, obj=o, cut=is_cut, mscn=polygon_point(S, is_cut, sources, clip is True)))
+    return out
+
+
+def _signed_area_xy(P):
+    return abs(0.5 * (P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1]).sum())
+
+
+def _m2_merged_floors(x, y, T, walk, clip, straight):
+    """The walkable triangles clipped to the tile (vertex 0 kept first), welded, merged: world rings."""
+    welder, loops = _Welder(), []
+    for P in T[walk]:
+        if clip == 'first':
+            S = tile_clip_ordered(to_stored(P), x, y)
+            if len(S) < 3:
+                continue
+            P = to_world(S)
+        loop = welder.loop(P)
+        if loop:
+            loops.append(loop)
+    if not loops:
+        return []
+    points = np.array(welder.points)
+    return [points[r] for r in directed_merge(points, loops, np.zeros(len(loops), int), np.ones(len(loops), bool), straight)]
+
+
+def _m2_uncut_floors(x, y, o, W, I, walk, area, min_area, min_piece, clip, straight):
+    """m2_floors(cuts=False): the walkable triangles merged, then clipped to the tile."""
+    vw, inv = np.unique(np.round(W, 6), axis=0, return_inverse=True)
+    tw = inv.reshape(-1)[I]
+    if min_piece:
+        pid, pa = _pieces(tw, walk, area)
+        vpiece = {int(v): pid[j] for j in np.flatnonzero(walk) for v in tw[j]}
+    out = []
+    for r in directed_merge(vw, tw, np.zeros(len(tw), int), walk, straight):
+        P = vw[r]
+        if (min_area and _signed_area_xy(P) < min_area) or (min_piece and pa[vpiece[int(r[0])]] < min_piece):
+            continue
+        S = to_stored(P)
+        if clip:
+            S = tile_clip(S, x, y)
+            if len(S) < 3:
+                continue
+        S = finish_polygon(S)
+        if S is None:
+            continue
+        out.append(dict(P=S, cls=3, key=0, obj=o))
+    return out
+
+
+def _pieces(tris_idx, walk, area):
+    """Walkable triangles joined by shared edges: (piece id per triangle (-1 if not walkable), piece areas)."""
+    par = {j: j for j in np.flatnonzero(walk)}
+
+    def find(a):
+        while par[a] != a:
+            par[a] = par[par[a]]
+            a = par[a]
+        return a
+    be = collections.defaultdict(list)
+    for j in par:
+        for k in range(3):
+            be[frozenset((tris_idx[j][k], tris_idx[j][(k + 1) % 3]))].append(j)
+    for js in be.values():
+        for a in js[1:]:
+            par[find(a)] = find(js[0])
+    pid = np.full(len(tris_idx), -1)
+    pa = collections.Counter()
+    for j in par:
+        pid[j] = find(j)
+        pa[pid[j]] += area[j]
+    return pid, pa
+
+
+# ================================================================ stage 2 before the one list: WMO floors, one cut list over the WMOs
+
+def _wmo_floors_older(x, y, o, rng=None, rules=None, clip=True, others=None, stage1_only=False):
+    """Polygons of one MODF placement (stored frame, in seed order), docs/PM4.md "How the data was generated" step 1:
+    the walkable collidable triangles (_wmo_sources), cut, merged and dropped without a link by _wmo_cut_floors. others: the tile's objects, which cut too; when o is
+    one of them the result comes out of _tile_floors. clip=False: no tile clip and no cut by others.
+    rules (WMO_RULES): without 'cut' the triangles are only merged (_wmo_floors_uncut); 1, 2 and 3 are older removal rules.
+    stage1_only: stop once o['_stage1'] (the stage-1 polygons, world) and o['_stage1_g'] (their groups) are set.
+    Class: 0x10 | 0x02 for an exterior group (MOGP 0x8) | 0x01 for MOGP 0x8000 (working)."""
+    if WMO_OTHERS_CUT_POLYGONS == 'final' and others is not None and clip:
+        return _ruled_out('_wmo_floors_cut_final')(x, y, o, rng, rules, others)
+    if others is not None and clip and rng is None and rules is None:
+        welded = _welded(x, y, o, others)
+        if welded is not None:
+            return welded
+    global _TILE, _CUR_XY, _CUR_OBJS, _CUT_LIST, _SEAM_EDGES
+    if clip:
+        _TILE = (x, y)
+    if others is not None:
+        _CUR_XY = (x, y)
+        _CUR_OBJS = others
+        if OTHERS_CUT_LIST and OTHERS_CLIP_CUT and clip and _CUT_LIST_GRAB is None and any(q is o for q in others) and (
+                _CUT_LIST is None or _CUT_LIST[0] is not others or _CUT_LIST[1:3] != (x, y)):
+            _CUT_LIST = (others, x, y, _tile_cut_list(x, y, others))
+    rules = WMO_RULES if rules is None else rules
+    g, t, L, f, gs = wmo_collision(o['m']['file'])
+    if not len(L):
+        return []
+    nz, walk, keep = _wmo_sources(o)
+    if walk is None:
+        return []
+    walk, keep = walk.copy(), keep.copy()
+    sampled = 1 in rules or 2 in rules
+    if sampled:
+        rng = rng or np.random.default_rng(0)
+        keep &= _ruled_out('_sampled_rules')(o['tris'], walk, rules, rng)
+    vertices, tris = _wmo_vertices(o['m']['file'])
+    _SEAM_EDGES = _ruled_out('_seam_edges')(tris, g, t, gs) if WMO_SEAM_ADJACENCY else None
+    if 3 in rules and keep.any():
+        keep &= ~_ruled_out('_drop_lone_groups')(o, nz, keep, vertices, tris, g, rng)
+    if 'cut' not in rules:
+        return _ruled_out('_wmo_floors_uncut')(x, y, o, g, gs, keep, vertices, tris, clip)
+    return _wmo_cut_floors_older(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others, stage1_only)
+
+
+def _wmo_cut_floors_older(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=None, stage1_only=False):
+    """The stage 2 before _one_list, per placement: stage 1's polygons fanned and placed, cut by the other objects (_cut_by_others),
+    clipped to the tile and welded (_clip_and_weld), merged (_final_floors)."""
+    sources = None, walk, keep
+    if not WMO_FAN_AFTER:
+        pieces = _wmo_pieces(o, others, sources)
+        if pieces is None:
+            return []
+        verts, loops, kept = _weld_pieces(pieces)
+        rows = [_Row(loop, pieces.group[k], pieces.key[k], None, None, False, pieces.sources[k]) for loop, k in zip(loops, kept)]
+        return _final_floors(x, y, o, gs, rows, verts, clip, False, pieces.seams)
+    stage1 = _wmo_stage1(o, others, sources)
+    if stage1 is None or stage1_only:
+        return []
+    verts, rings, seams = stage1.verts, stage1.rings, stage1.pieces.seams
+    placed = bool(clip and WMO_CLIP_FIRST)
+    fans = _wmo_fans(o, stage1, placed)
+    if fans is None:
+        return []
+    rows, ring_sources, trimmed = fans
+    raw = W = models.place(verts, o['m'])      # raw: before the float32 rounding (WMO_FINAL_TEST_FRAME)
+    if placed and WMO_FINAL_SNAP32:
+        W = snap32(W)
+    if not placed:
+        return _final_floors(x, y, o, gs, rows, verts, clip, False, seams, ring_sources, trimmed)
+    other_seams = []
+    cut_by = others if others is not None and WMO_OTHERS_CUT and not WMO_BLOCK_CUT else WMO_OTHERS_OBJS
+    if cut_by:
+        rows, other_seams = _cut_by_others(o, gs, rows, W, rings, cut_by, others, trimmed)
+        if rows is None:
+            return []
+    tested = None
+    if WMO_FINAL_TEST_FRAME == 'raw' and raw is not W:
+        tested = {tuple(np.round(a, 5)): b for a, b in zip(W, raw)}
+    rows, verts, cut_vertices = _clip_and_weld(x, y, rows, W)
+    if not rows:
+        return []
+    return _final_floors(x, y, o, gs, rows, verts, clip, True, seams, ring_sources, trimmed, cut_vertices, other_seams, tested)
+
+
+def _cut_by_others(o, gs, rows, W, rings, cut_by, others, trimmed):
+    """Stage 2's cut by the other objects' floors: (rows, seams of WMO_OTHERS_PROTECT 'edges'), rows None while
+    _tile_cut_list collects the floors. Adds to `trimmed` the stage-1 polygons that lose something."""
+    seams = []
+    Co = _other_cutters(o, cut_by, np.array([r.corners for r in rows]), WMO_OTHERS_ORDER)
+    # subtract_cut's settings for this cut (only read with OTHERS_CLIP_CUT=False or another WMO_OTHERS_CUT_POLYGONS)
+    settings = {}
+    if OTHERS_SPLIT_ON:
+        settings.update(SPLIT_ON_ALL=OTHERS_SPLIT_ON, _SPLIT_ON_ALL_ON=True, SPLIT_R_EDGES=True)
+    if OTHERS_CLEAR_REF:
+        settings.update(CLEAR_REF=OTHERS_CLEAR_REF, CLEAR_REF_PART=OTHERS_CLEAR_REF_PART)
+    old = _swap_globals(**settings)
+    if Co and WMO_OTHERS_CUT_POLYGONS == 'merged':
+        rows = _cut_merged(o, gs, rows, Co, others, trimmed)
+        if rows is None:
+            # NOTE: the settings stay set, as they always have: with OTHERS_CUT_LIST a run that also changes SPLIT_ON_ALL,
+            # SPLIT_R_EDGES or CLEAR_REF loses those values here
+            return None, seams
+    elif Co:
+        rows, seams = _ruled_out('_cut_unmerged')(rows, W, rings, Co, trimmed)
+    _swap_globals(**old)
+    return rows, seams
+
+
+def _cut_merged(o, gs, rows, Co, others, trimmed):
+    """The placement's fan triangles merged again (the shapes the object cuts others with), those polygons cut whole; a
+    changed one replaces its fan triangles by its pieces (OTHERS_MERGED_FAN 'whole')."""
+    W = [r.corners for r in rows]
+    groups = np.array([r.group for r in rows])
+    vertices, inv = np.unique(np.round(np.vstack(W), 6), axis=0, return_inverse=True)
+    inv = np.asarray(inv).ravel().reshape(-1, 3)
+    if not FANNED_GROUPS:
+        groups = np.zeros(len(rows), int)
+    elif WMO_MERGE_CLASS:
+        groups = _surface_class(gs, groups)
+    track = []
+    polys = [vertices[r] for r in directed_merge(vertices, inv, groups, np.ones(len(inv), bool), FANNED_MERGE, stol=WMO_FINAL_STRAIGHT_TOL, track=track)]
+    if _CUT_LIST_GRAB is not None:
+        _CUT_LIST_GRAB.append([np.asarray(P, np.float64) for P in polys])
+        return None
+    pieces, places = [[] for _ in polys], [[] for _ in polys]
+    if OTHERS_CUT_LIST and OTHERS_CLIP_CUT and _CUT_LIST is not None and _CUT_LIST[0] is others:
+        for j, parts in _CUT_LIST[3].get(id(o), {}).items():
+            if j >= len(polys):
+                continue
+            pieces[j] = [np.asarray(P if place else polys[j], float) for P, place in parts]
+            places[j] = [place or True for _, place in parts]
+    else:
+        if OTHERS_CLIP_CUT:
+            parts = clip_cut(polys, np.arange(len(polys)), Co, remerge=False, f32='stored' if OTHERS_CLIP_F32 else None, passes=OTHERS_CUT_PASSES)
+        else:
+            parts = _ruled_out('_subtract_others')(polys, Co, remerge=OTHERS_REMERGE)
+        for j, P in parts:
+            pieces[j].append(np.asarray(P, float))
+            places[j].append(True)
+    owner = {int(q): j for j, info in enumerate(track) for q in info['members']}
+    if OTHERS_MERGED_Z:
+        _ruled_out('_merged_piece_heights')(dict(enumerate(pieces)), owner, W)
+    changed = {j for j, P in enumerate(polys) if len(pieces[j]) != 1 or not _same_ring(pieces[j][0], P)}
+    out, done = [], set()
+    for q, row in enumerate(rows):
+        j = owner.get(q)
+        if j is None or j not in changed:
+            out.append(row)
+            continue
+        trimmed.add(row.ring)
+        if OTHERS_MERGED_FAN == 'clip':
+            out += _ruled_out('_clip_fan_triangle')(row, pieces[j])
+        elif j not in done:
+            done.add(j)
+            if OTHERS_MERGED_FAN != 'whole':
+                out += [row._replace(corners=T, cut=True) for P in pieces[j] for T in _ruled_out('_fan_of')(P)]
+                continue
+            for k, (P, place) in enumerate(zip(pieces[j], places[j])):
+                key = row.key
+                if OTHERS_MERGED_KEY:
+                    key = int(key) * 1000003 + 1 + j * (1 if OTHERS_MERGED_KEY == 'poly' else 1000) + (k if OTHERS_MERGED_KEY == 'piece' else 0)
+                out.append(row._replace(key=key, corners=P, cut=place))
+    return out
+
+
+def _clip_and_weld(x, y, rows, W):
+    """The rows clipped to the tile and welded: (rows, vertices, the vertices that are corners the cut by others made)."""
+    welder, out, cut_vertices = _Welder(), [], set()
+    for row in rows:
+        S = tile_clip_ordered(to_stored(row.corners), x, y)
+        if len(S) < 3:
+            continue
+        P = to_world(S)
+        if WMO_FAN_MIN_AREA and area3d(P) < WMO_FAN_MIN_AREA:
+            continue
+        ids = [welder.index(q) for q in P]
+        if row.cut:
+            before = W[list(row.loop)]
+            new = [v for v in row.corners if np.min(np.linalg.norm(before - v, axis=1)) > WELD]
+            cut_vertices.update(k for q, k in zip(P, ids) if any(np.linalg.norm(q - v) < 1e-5 for v in new))
+        loop = _clean_loop(ids)
+        if loop:
+            out.append(row._replace(loop=loop, sources=[P]))
+    return out, np.array(welder.points), cut_vertices
+
+
+def _final_floors(x, y, o, gs, rows, verts, clip, placed, seams, ring_sources=None, trimmed=(), cut_vertices=frozenset(), other_seams=(),
+                  tested=None):
+    """The last merge and the output polygons. placed: verts are world and clipped, else model space."""
+    global _REFUSE_BORDER
+    if (WMO_FINAL_CUT_FIRST or WMO_FINAL_LIST_ORDER) and placed and any(r.cut for r in rows):
+        rows = sorted(rows, key=(lambda r: int(r.cut) or 10 ** 9) if WMO_FINAL_LIST_ORDER else (lambda r: not r.cut))
+    loops = [r.loop for r in rows]
+    if WMO_MERGE_CLASS:
+        keys = _surface_class(gs, [r.group for r in rows])
+    else:
+        keys = np.array([r.key for r in rows]) if WMO_FINAL_GROUPS or not WMO_FAN_AFTER else np.zeros(len(rows), int)
+    tverts = None
+    if placed and WMO_FINAL_TEST_FRAME == 'raw':
+        tverts = np.array([(tested or {}).get(tuple(np.round(v, 5)), v) for v in verts])
+    _REFUSE_BORDER = (x, y) if placed else None
+    track = []
+    if _STAGE2_LOG is not None:
+        _STAGE2_LOG.append(dict(obj=o, verts=np.array(verts), loops=list(loops), groups=np.array(keys), fring=[r.ring for r in rows] if WMO_FAN_AFTER else None,
+                                placed=placed, tr=track))
+    if placed and len(seams):
+        moved = models.place(np.concatenate(seams), o['m'])
+        seams = (snap32(moved) if WMO_FINAL_SNAP32 else moved).reshape(-1, 2, 3)
+    if placed and WMO_FINAL_TJUNCTIONS:
+        loops = _ruled_out('insert_tjunctions')(verts, loops, only=None if WMO_FINAL_TJUNCTIONS == 'all' else cut_vertices)
+    protected = _ruled_out('_wmo_partition_edges')(verts, loops, seams) if len(seams) else set()
+    if placed and WMO_OTHERS_PROTECT == 'edges' and other_seams:
+        protected |= _ruled_out('_wmo_partition_edges')(verts, loops, other_seams)
+    fans = collections.Counter(r.ring for r in rows)
+    out = []
+    for r, info in zip(directed_merge(verts, loops, keys, np.ones(len(loops), bool), WMO_FINAL_STRAIGHT if WMO_FAN_AFTER else 'drop', track=track,
+                                      stol=WMO_FINAL_STRAIGHT_TOL, tverts=tverts, eps=WMO_FINAL_EPS,
+                                      refuse_straight=WMO_FINAL_REFUSE_STRAIGHT, plane_tol=WMO_FINAL_PLANE_TOL,
+                                      refuse_tjunction=WMO_FINAL_REFUSE_TJ, edge_order=WMO_FINAL_EDGE_ORDER, protected_edges=protected), track):
+        S = to_stored(verts[r]) if placed else to_stored(models.place(verts[r], o['m']))
+        clipped = False
+        if placed:
+            clipped = bool(np.any(border_distance(S, x, y) < 1e-3))
+        elif clip:
+            whole, S = S, tile_clip(S, x, y)
+            clipped = not _same_ring(S, whole)
+            if len(S) < 3:
+                continue
+        if WMO_EAR_DROP and 'final' in WMO_EAR_DROP:
+            S = S[_drop_ears(S)]
+        S = finish_polygon(S)
+        if S is None or newell(S)[2] < WALKABLE:
+            continue
+        if WMO_EAR_DROP and 'finalf' in WMO_EAR_DROP:
+            S = S[_drop_ears(S)]
+        mine = [rows[m] for m in info['members']]
+        sources = None
+        if len(S) >= 4 and not clipped:     # the only polygons whose MSCN point depends on them
+            sources = _mscn_sources(o, mine, placed, ring_sources, fans, trimmed)
+        group = int(mine[0].group)
+        flags = gs[group]['flags'] if group < len(gs) else 0
+        cuts = [int(m.cut) for m in mine if m.cut]
+        # a late-cut corner must survive both tile clipping and the writer's short-edge collapse
+        cut_triangle = bool(placed and cuts and len(S) == 3 and
+                            any(np.any(np.all(S == to_stored(verts[k]), axis=1)) for k in cut_vertices.intersection(r.tolist())))
+        out.append(dict(P=S, at=min(cuts, default=0) if placed else 0, obj=o, mscn=polygon_point(S, cut_triangle, sources, clipped), group=group, key=o['key'],
+                        cut2=bool(placed and cuts), cls=0x10 | (0x02 if flags & 0x8 else 0) | (0x01 if flags & 0x8000 else 0)))
+    return out
+
+
+def _tile_cut_list(x, y, objs):
+    """The WMOs' cut by other objects over a whole tile: {id(object): {floor index: [(world ring, its place in the list as it ends, 0 for an uncut floor)]}}.
+
+    The placed floors of all WMOs are one list, in object order, that both cuts and is cut. A pass walks the list; a floor that a
+    floor of another object cuts leaves it, and its parts (_clip_cut_piece) go to the front, the last made first, where this
+    pass does not look again. They cut from then on. The first cutter wins in the order the entries were made: the uncut floors,
+    object by object (those the merge never joined before the joined ones), then the parts. M2 polygons only cut.
+    Passes repeat until nothing cuts. The pieces of a floor are returned in the order they were made."""
+    global _CUT_LIST_GRAB
+    ring = lambda W: [tuple(q) for q in np.asarray(to_stored(np.asarray(W, np.float64)), np.float32).astype(np.float64).tolist()]
+    entries = []        # (object index, floor index or None, ring, its rank as a cutter)
+    for oi, o in enumerate(objs):
+        cp = [np.asarray(C, np.float64) for C in cutter_polygons(o)]
+        floors = []
+        if o['kind'] == 'wmo' and cp:
+            _CUT_LIST_GRAB = []
+            try:
+                wmo_floors(x, y, o, others=objs)
+                floors = _CUT_LIST_GRAB[-1] if _CUT_LIST_GRAB else []
+            finally:
+                _CUT_LIST_GRAB = None
+        mean = np.array([C.mean(0) for C in cp]).reshape(-1, 3)
+        used = set()
+        for j, P in enumerate(floors):      # a floor and the cutter that is the same polygon are one entry
+            k = int(np.abs(mean - P.mean(0)).max(1).argmin())
+            if k in used or len(cp[k]) != len(P) or np.abs(mean[k] - P.mean(0)).max() >= 0.02:
+                k = None
+            used.add(k)
+            entries.append((oi, j, ring(P), None if k is None else (0, oi, k)))
+        entries += [(oi, None, ring(C), (0, oi, k)) for k, C in enumerate(cp) if k not in used]
+    if not entries:
+        return {}
+    owner, row, rings, rank = map(list, zip(*entries))
+    n0 = n = len(entries)
+    box = np.zeros((2 * n, 6))
+    own = np.zeros(2 * n, int)
+    cuts = np.zeros(2 * n, bool)
+
+    def enter(i):
+        A = np.array(rings[i])
+        box[i], own[i] = np.concatenate([A.min(0), A.max(0)]), owner[i]
+        cuts[i] = rank[i] is not None and finish_polygon(A) is not None
+    for i in range(n):
+        enter(i)
+    walk = [i for i in range(n) if row[i] is not None]
+    misses, fresh, changed = set(), set(), None
+    for _ in range(OWN_PASS_LIMIT):
+        front, left, now = [], [], []
+        for e in walk:
+            b, parts = box[e].copy(), None
+            # speed: only a new part, or a floor something changed near in the last pass, is looked at again
+            if changed is None or e in fresh or np.any(np.all((changed[:, 3:5] >= b[:2]) & (changed[:, :2] <= b[3:5]), axis=1)):
+                near = np.flatnonzero(cuts[:n] & (own[:n] != own[e]) & np.all((box[:n, 3:5] >= b[:2]) & (box[:n, :2] <= b[3:5]), axis=1) &
+                                      (box[:n, 5] >= b[2]) & (box[:n, 2] <= b[5] + M2_CLEARANCE)).tolist()
+                for c in sorted(near, key=rank.__getitem__):
+                    if (e, c) in misses:
+                        continue
+                    parts = _clip_cut_piece(rings[e], rings[c], M2_CLEARANCE, CLIP_FINISH, bool(OTHERS_CLIP_F32))
+                    if parts is not None:
+                        break
+                    misses.add((e, c))
+            if parts is None:
+                left.append(e)
+                continue
+            cuts[e] = False
+            now.append(b)
+            for Q in parts:
+                if n == len(box):
+                    box, own, cuts = (np.concatenate([a, np.zeros_like(a)]) for a in (box, own, cuts))
+                rings.append(Q); owner.append(owner[e]); row.append(row[e]); rank.append((1, n, 0))
+                enter(n)
+                front.append(n)
+                n += 1
+        fresh, walk = set(front), front[::-1] + left
+        if not now:
+            break
+        changed = np.array(now)
+    out = {}
+    at = {i: k + 1 for k, i in enumerate(walk)}
+    for i in sorted(walk):
+        out.setdefault(id(objs[owner[i]]), {}).setdefault(row[i], []).append((to_world(np.array(rings[i])), at[i] if i >= n0 else 0))
+    return out
+
+
+def _tile_floors_older(x, y, objs):
+    """The finished polygons of all objects of a tile with near-equal corners made one: {id(object): polygons}.
+
+    The writer's vertex pool: polygons in file order, each corner replaced by the first pooled one nearer than TILE_WELD on
+    every axis. File order is the cut list as it ends: the WMOs' cut polygons (the newest parts first), their uncut floors by object,
+    then the M2s', cut ones first and backwards."""
+    floors = {id(o): (wmo_floors if o['kind'] == 'wmo' else m2_floors)(x, y, o, others=objs) for o in objs}
+    order = []
+    for oi, o in enumerate(objs):
+        for k, q in enumerate(floors[id(o)]):
+            if o['kind'] == 'wmo':
+                order.append(((0, q['at'], oi, k) if q['at'] else (1, 0, oi, k), q))
+            else:
+                order.append(((2, 0, -oi, -k) if q.get('cut') else (3, 0, oi, k), q))
+    return _pool_corners(floors, [q for _, q in sorted(order, key=lambda t: t[0])])
+
+
+def _welded(x, y, o, objs):
+    """Object o's polygons out of _tile_floors_older, or None while that is being built or when o is not one of the tile's objects."""
+    global _TILE_FLOORS
+    if not TILE_WELD or _CUT_LIST_GRAB is not None or _TILE_FLOORS == 'building':
+        return None
+    key = (tuple(map(id, objs)), [q['m'].get('scale') for q in objs])
+    if _TILE_FLOORS is None or _TILE_FLOORS[:3] != (x, y, key):
+        if not any(q is o for q in objs):
+            return None
+        _TILE_FLOORS = 'building'
+        try:
+            built = _tile_floors_older(x, y, objs)
+        except BaseException:
+            _TILE_FLOORS = None
+            raise
+        _TILE_FLOORS = (x, y, key, built)
+    mine = _TILE_FLOORS[3].get(id(o))
+    return None if mine is None else [dict(q) for q in mine]

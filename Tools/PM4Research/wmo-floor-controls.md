@@ -66,5 +66,9 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | a stage-1 floor without a link in its model dropped, before the finish (`WMO_LINK_DROP`; the step groups of rule 3 gone, 2026-12-22) | 5114 / 5789 | 8036 / 9334 | 1037 / 1053 | 1195 / 1331 | 644 / 759 | +172 / −19 |
 | source faces with an edge under 0.1 yd neither floors nor cutters (`WMO_SOURCE_MIN_EDGE`; both thin-face widths gone, 2026-12-22) | 5124 / 5789 | 8072 / 9335 | | 1209 / 1331 | 645 / 759 | +61 / −0 |
 | the link rule complete: one facing edge, cover filter (`link_floors`, 2026-12-22) | | 8068 / 9280 | 1037 / 1048 | | | +2 / −6 |
+| faces steeper than 50° out in WMOs unchanged since the release (`WMO_RELEASE_WALKABLE`; the rule by MOPY 0x40 and tile gone, 2026-12-22) | 5157 / 5810 | | | 1217 / 1337 | 651 / 763 | +47 / −0 |
+| the own cutters out of a 2 yd grid, one list per WMO (`OWN_CUT_GRID`), and no cut by a clipped cutter with a side under 0.0316 yd (`CLIP_EDGE_MIN2`, 2026-12-22) | 5187 / 5803 | 8465 / 9203 | 1040 / 1048 | 1276 / 1361 | 659 / 761 | +720 / −223 |
+| all M2 and WMO floors of the tile in one list (`TILE_ONE_LIST`, `STAGE1_RING_MERGE`, `TILE_CLIP_FINISH`), the float32 sums in MSUR's order (`PLANE_DOT_ORDER`, 2026-12-22) | 5411 / 5755 | 8493 / 9202 | 1041 / 1048 | 1282 / 1360 | 720 / 767 | +373 / −53 |
+| the 32 ExcavationRopes of 29_18 left out of the input (not baked; `pm4diff.NOT_BAKED_MODELS`, 2026-12-22) | 5435 / 5733 | | | | | +24 / −0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).

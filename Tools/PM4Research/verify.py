@@ -459,8 +459,8 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     gl = [q for o in objs if o['kind'] == 'm2' for q in pg.m2_floors(32, 23, o, objs)]
     obs = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3)]
     mp, _ = pd.match_polygons(obs, [q['P'] for q in gl])
-    count('32_23 M2 floors: float32 placement, triangles >= 1 yd2, clipped to the tile and merged, cut by one another and then by the other objects lowest first (the clip of the WMO cut), strict merge; polygons reproduced (~96% expected)', len(mp), len(obs))
-    # rule 1 across objects: sheds under the church roofs (cut along the roof triangles' edges and where the surfaces cross)
+    count('32_23 M2 floors: float32 placement, triangles >= 1 yd2, clipped to the tile and merged, cut in one list over the tile with the WMO floors; polygons reproduced (~96% expected)', len(mp), len(obs))
+    # rule 1 across objects: sheds under the church roofs (the tile's one list)
     sh_ok = sh_n = 0
     for uid_ in (1103921, 1113211):
         o_ = next(o for o in objs if o['m']['uid'] == uid_)
@@ -471,15 +471,13 @@ if os.environ.get('WOW_CLIENT_ROOT'):
         ms_, _ = pd.match_polygons(mine_, [q['P'] for q in pg.m2_floors(32, 23, o_, objs)])
         sh_ok += len(ms_)
         sh_n += len(mine_)
-    count('32_23 sheds 1103921, 1113211 cut by the church roofs (merged floors of another object, crossing split); polygons reproduced (6 of 7 expected: one corner 1 cm off)', sh_ok, sh_n)
-    # shed 1113214 under the HumanTwoStory's wall top (polygon 1049, 1.0 yd up, 0.86 yd2: too small as triangles) and
-    # roof (993, whose edge cuts the whole roof triangle): none comes out since the M2s use clip_cut; 5, 7 need 993 before 1049, 20 the house
-    # without its beam-top strip (t541/t707, no file polygon)
+    count('32_23 sheds 1103921, 1113211 cut by the church roofs; polygons reproduced (6 of 7 expected: one corner 1 cm off)', sh_ok, sh_n)
+    # shed 1113214 under the HumanTwoStory's wall top (polygon 1049) and roof (993): needs the roof first and the wall top cut before it cuts
     o_ = next(o for o in objs if o['m']['uid'] == 1113214)
     S_ = pg.to_stored(o_['tris'])
     mine_ = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3) if np.all(pd.point_triangle_distance(p.polygon(i), S_) <= 0.03)]
     ms_, _ = pd.match_polygons(mine_, [q['P'] for q in pg.m2_floors(32, 23, o_, objs)])
-    count('32_23 shed 1113214 cut by the merged floors of the HumanTwoStory, lowest first; polygons reproduced (0 of 6 expected)', len(ms_), len(mine_))
+    count('32_23 shed 1113214 cut by the HumanTwoStory in the one list over the tile; polygons reproduced (all expected)', len(ms_), len(mine_))
     # MSCN of M2 triangles: the exact mean for cut pieces (a corner off the model vertices), (a+b+c)*0.33333 otherwise
     cut_ = pd.m2_cut_triangles(32, 23, p, objs)
     t3 = np.flatnonzero((p.msur['cls'] == 3) & (p.msur['n'] == 3))
@@ -489,7 +487,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     gw = [q for o in objs if o['kind'] == 'wmo' for q in pg.wmo_floors(32, 23, o, others=objs)]
     ow = [int(i) for i in np.flatnonzero((p.msur['cls'] & 0x14) == 0x10)]
     mw, _ = pd.match_polygons([p.polygon(i) for i in ow], [q['P'] for q in gw])
-    count('32_23 WMO floors: per model: kept triangles merged, rule-1 cut under the own merged floors (the 3D ring of each cutter clipped by the sides of the floor polygon, its plane and that plane + 2 yd, 0.05 yd on-tolerance; the floor split along the edges of what is left; one WMO group after the other, each a list cut in passes), merged again; per placement as for M2s: polygons fanned from vertex 0, placed in float32, cut by the other objects, clipped to the tile, merged; stage-2 input triangles under 0.01 yd2 dropped; polygons reproduced (~89% expected; the 2026-12-13 rules with 1 mm straight 69%; without the cutter-plane bound and 0.03 yd 68%, no minimum cut 65%, fan pass before the cut 63%, none 55%, cutting the triangles 53%)', len(mw), len(ow))
+    count('32_23 WMO floors: per model the walkable faces merged, cut by one another in passes (cutters out of a 2 yd grid), merged, dropped without a link; then one list over the tile: placed, fanned, clipped, merged, cut, merged; polygons reproduced (~95% expected)', len(mw), len(ow))
     # thin strips between a beam top's 2 yd line and its edge go with the cut (docs/PM4.md "Cuts inside floors", near misses)
     strip_ = [886, 1088, 1304, 1437, 1771, 1854]
     count('32_23 WMO floors: a strip under 0.1 (2 x area / longest edge) beyond the 2 yd line inside the cutter goes with a removed part of 0.3 yd2 or more (farms, FarmB, HumanTwoStory); polygons reproduced (all expected; none without the rule)',
@@ -555,7 +553,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
                     np.min(np.linalg.norm(p.polygon(i) - S32_[Im[210][1]], axis=1)) < 0.01 for i in np.flatnonzero(p.msur['cls'] == 3))
         t210_ok += alone == (bend > pg.STRICT_EPS)
     count('32_23 windmills: t210 left alone exactly when the merge would bend a corner inward > 0.2 mm (float32 xy)', t210_ok, len(mills_))
-    # the 2 yd cut under the windmill's top floor: cut by the upper polygon's least-squares plane
+    # the 2 yd cut under the windmill's top floor
     top_ok = 0
     for o in mills_:
         g_ = [q['P'] for q in pg.m2_floors(32, 23, o)]
@@ -565,7 +563,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
                 np.min(np.linalg.norm(p.polygon(i) - S32_[Im[82][0]], axis=1)) < 0.006]
         mt, _ = pd.match_polygons([p.polygon(i) for i in tops], g_)
         top_ok += len(tops) == 1 and len(mt) == 1
-    count('32_23 windmills: top-floor 2 yd cut reproduced (upper polygon fit plane)', top_ok, len(mills_))
+    count('32_23 windmills: top-floor 2 yd cut reproduced', top_ok, len(mills_))
     # tile clip before the merge, keeping vertex 0: 29_19
     p19 = Pm4(pm4_path(29, 19))
     objs19 = pd.baked_objects(29, 19)
@@ -573,20 +571,21 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     g19 = [q['P'] for o in objs19 if o['kind'] == 'm2' for q in pg.m2_floors(29, 19, o, objs19)]
     o19 = [p19.polygon(i) for i in np.flatnonzero(p19.msur['cls'] == 3)]
     m19, _ = pd.match_polygons(o19, g19)
-    count('29_19 M2 floors (pieces clipped to the tile before the merge, cut by the other objects too); polygons reproduced (all expected)', len(m19), len(o19))
-    # reference filter on 29_18 (scale refit): only the ExcavationRopes are left out, none of the file's polygons
+    count('29_19 M2 floors (in the one list over the tile); polygons reproduced (all expected)', len(m19), len(o19))
+    # reference filter on 29_18 (scale refit): nothing is left out, and the ExcavationRopes (pm4diff.NOT_BAKED_MODELS) have no polygon
     p = Pm4(pm4_path(29, 18))
     objs = pd.baked_objects(29, 18)
     pd.refit_m2_scales(29, 18, p, objs)
     st_, drop_ = pd.reference_m2s(29, 18, p, objs)
-    sk_ = {u for u, v in st_.items() if v != 'reference'}
-    g18 = [q['P'] for o in objs if o['kind'] == 'm2' and o['m']['uid'] not in sk_ for q in pg.m2_floors(29, 18, o, objs)]
-    m18, _ = pd.match_polygons([p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3)], g18)
-    count('29_18 M2 floors on references (the ropes left out); polygons reproduced (~92% expected: the dock plank and boardwalks)', len(m18), int(np.sum(p.msur['cls'] == 3)))
-    names_ = {o['m']['uid']: o['m']['file'].split(chr(92))[-1].upper() for o in objs}
-    out_ = [u for u, v in st_.items() if v != 'reference']
-    count('29_18 M2 references: left out only the 32 ExcavationRopes (no file polygon), no file polygon dropped',
-          bool(len(out_) == 32 and all(names_[u] == 'EXCAVATIONROPE.M2' and st_[u] == 'no file polygon' for u in out_) and not drop_), 1)
+    g18 = [q['P'] for o in objs if o['kind'] == 'm2' for q in pg.m2_floors(29, 18, o, objs)]
+    o18 = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3)]
+    m18, _ = pd.match_polygons(o18, g18)
+    count('29_18 M2 floors; polygons reproduced (~96% expected: the dock plank and boardwalks)', len(m18), len(o18))
+    count('29_18 M2 references: no placement and no file polygon left out', int(all(v == 'reference' for v in st_.values()) and not drop_), 1)
+    ropes_ = [pg.to_stored(o['tris']) for o in pg.objects(29, 18) if o['m']['file'].upper().endswith('EXCAVATIONROPE.M2')]
+    on_ = sum(any(np.all((P.mean(0) >= S.reshape(-1, 3).min(0) - 0.05) & (P.mean(0) <= S.reshape(-1, 3).max(0) + 0.05)) and
+                  np.all(pd.point_triangle_distance(P, S) <= 0.03) for P in o18) for S in ropes_)
+    count('29_18 ExcavationRopes without a file polygon (not baked)', len(ropes_) - on_, 32)
 
 width = max(len(k) for k in results)
 for k, (a, b) in results.items():

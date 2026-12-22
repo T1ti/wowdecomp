@@ -644,7 +644,7 @@ polygon is removed** (125 of 129 one-polygon groups dropped; 315 of 319 larger g
 48_37 uid 1138381, dropped (−3113.1, −8888.2, 194.8), kept (−3114.7, −8875.9, 194.8)), gap 0.25–0.70 yd. Exceptions:
 GuardTower's two 9.2 yd² tops kept, WG_Gate01's ramps dropped.
 
-**The file drops more, by a rule we lack:** [dropped polygons](#dropped-polygons).
+**The file drops more, by a rule we lack:** [dropped polygons](../../docs/PM4.md#dropped-polygons).
 
 **Where the misses are.** 2213 of the 18086 recorded rings are missed (`rcdump2.py`, `recount2.py`, `recur2.py` scratch; one class per ring):
 
@@ -681,16 +681,193 @@ place (32_23 78, 29_18 144, 29_19 22, 46_52 675, 60_1 23), most of the surplus o
 - Predicting the links is what is missing. Several kept floors hang on one **wedge** link (flag 4 or 0xC): the two polygons share only a corner and their edges open from it (DragonIsles_C
   uncut 19, 141, 416, 783, 786, 1007); `link_candidates` proposes one of these six. Edge length near another floor (gap 0.5 yd, step 1.6 yd, 0.6 yd clear above, at least
   0.1 yd) tells 263 of 349 linked or dropped floors right, all kept 239; no limit is sharp (`wedge.py`). Many dropped floors have a face 0.4–1.4 yd over them.
-- What does not decide it is under [Ruled out](#ruled-out-do-not-retry), "Dropped polygons".
+- What does not decide it is under [Ruled out](../../docs/PM4.md#ruled-out-do-not-retry), "Dropped polygons".
 
-**Dropped polygons** (2026-12-22; [the open rule](#dropped-polygons). Lone = shares no complete edge. 387 distinct lone uncut floors with no own cutter over them, 110 of them missing in the file)
+**Dropped polygons** (2026-12-22; [the open rule](../../docs/PM4.md#dropped-polygons). Lone = shares no complete edge. 387 distinct lone uncut floors with no own cutter over them, 110 of them missing in the file)
 - The 2 yd clearance along the floor's normal: recorded floor has its step at 2.0 yd straight up on every slope (normal z 0.6–0.7: 5% kept at 1.9–2.0 yd, 42% at 2.0–2.1), none along the normal.
-- Dropping every unlinked polygon at the very end: 27814 of the corpus' 333388 WMO polygons have no link (178 of those have a ground contact). An earlier drop fits, see [the open rule](#dropped-polygons).
+- Dropping every unlinked polygon at the very end: 27814 of the corpus' 333388 WMO polygons have no link (178 of those have a ground contact). An earlier drop fits, see [the open rule](../../docs/PM4.md#dropped-polygons).
 - A list walked while entries are deleted from it, skipping the next one: a kept unlinked polygon follows a dropped one in 17 of 180 cases (46_52).
 - Rule 3's step groups over the finished polygons instead of the uncut floors: 22 of 530 missing ones (46_52 and 32_23, no Fortress) are in groups of five or fewer, with 222 matched ones. Its limits over the
   lone floors, isolated missing / kept: now (0.5 yd, 1.6 yd, walls 0.6 yd up) 12 / 0; walls at 1.0 yd 14 / 0; gap 0.25 yd 35 / 19; no limit is sharp.
 - No single feature splits them (chance 0.50): area 0.59, smallest width 0.58, slope 0.46, shortest edge 0.62, corner count 0.43, exterior group 0.49, MOPY flags, neighbour faces' slope 0.38–0.40,
   headroom under the first face 0.36, under a back face 0.61, height over the terrain 0.56. Closest: level rays meeting a back face 0.71, a wall within 1 yd 0.68.
+
+## Replaced by the grid, the one list and the release rule
+
+The text of PM4.md until the evening of 2026-12-22, unchanged. Scores in it are of that time.
+
+### MSUR order
+
+**MSUR order (working).** The polygons stand as the cutting left them: a list whose cut parts were pushed onto the front and
+whose uncut floors stayed in place.
+
+- **WMO part, 29_18 and 29_19: [the tile's cut list](../../docs/PM4.md#tile-list) as it ends.** The cut parts, newest first, then the uncut floors object by
+  object, each object in the merge's seed order. 29_18: 1496 of 1497 matched cut polygons lie before msur 2213, 3394 of 3421
+  uncut ones after; the uncut ones are in our order in 0.997 of pairs, the unmerged cut ones in 0.929 of neighbouring steps and 0.970
+  of pairs (29_19 0.877 and 0.909). A merged polygon stands where its first member does. The steps that go the wrong way show where our
+  cutter order differs from the file's.
+- **The M2 part has the same shape.** On 32_23 the M2 polygons run in descending MDDF order (rows 67, 65, 63, 24, then
+  11 down to 1), then ascending (rows 0 to 81). The descending head holds exactly the polygons the cut changed (`verify.py`),
+  each object's in reverse generation order.
+- On 29_18 and 29_19 the WMOs come first and the M2s after them; on 32_23 the M2s come before the WMOs, which stand in MODF order, after a prefix of
+  16 re-cut polygons. **Open:** why, and whether 32_23's prefix follows the cut list too.
+
+### The recipe before the one list
+
+1. **WMO floors, stage 1: per model, in model space, once.**
+   1. Take the collidable faces (`F_COLLISION`, or `F_RENDER` without `F_DETAIL`) and keep the walkable ones, normal z ≥ cos 53°.
+      Neither floor nor cutter: a face the [finish](../../docs/PM4.md#finish) would not leave (an edge under 0.1 yd, or under 0.01581 yd² as for [small corners](../../docs/PM4.md#small-corners)); a walkable face with MOPY 0x40 and without 0x08 [in vanilla-era files](../../docs/PM4.md#removed-floor).
+      Under the group's own liquid, faces more than about 1.5 yd down are floor even when steep ([bit 0x04](../../docs/PM4.md#msur-polygons)).
+   2. [Merge](../../docs/PM4.md#merging) them into convex polygons, only faces of the same surface class.
+   3. [Cut](../../docs/PM4.md#the-cut) those polygons under the WMO's own merged floors, one WMO group after the other, [in passes over one list](../../docs/PM4.md#own-cut-passes).
+   4. Merge all pieces again, in the order that list ends in. Drop every polygon without a [link](../../docs/PM4.md#link-rule) to another one of the model ([Removed floor](../../docs/PM4.md#removed-floor)).
+   5. [Finish](../../docs/PM4.md#finish) each polygon.
+2. **WMO floors, stage 2: per placement, in float32 stored coordinates.**
+   1. Fan each stage-1 polygon from vertex 0, place it, drop triangles that are no longer walkable, merge the fan triangles again.
+   2. Cut those polygons under the other objects' floors, [one list over the whole tile](../../docs/PM4.md#tile-list).
+   3. Clip to the tile, drop pieces under 0.01 yd², merge once more, finish.
+   4. Over the whole tile, [one corner per 10 mm](../../docs/PM4.md#corner-pool).
+
+   Placement: `world = Rz(rot[1] + 180°) · local + position`. The WMO's own doodads (MODD) are not used, in any doodad set.
+3. **[M2 floors](../../docs/PM4.md#m2-floors).** One stage: the walkable collision triangles of at least 1 yd² of each MDDF placement (full rotation, float32), as class 3 with key 0;
+   clip to the tile, merge, cut under one another, then under the other objects' merged floors lowest first, merge again, finish. Lone polygons stay.
+
+### MOPY 0x40 by file era
+
+**MOPY 0x40 (working, by file era).** The client ignores 0x40 faces in walkable-only queries. In the vanilla-era files (MOHD flags without 0x2)
+walkable 0x60 faces are almost never floor (lone 0x60 triangles: 2 of 443 under a recorded ring); in the Northrend files of 46_52 (MOHD 0x3 / 0x7 / 0xF)
+they are (471 of 774). The generator leaves them out as floors and cutters on an older tile in a file without 0x2 (`WMO_FLOOR_SKIP_RENDER40`,
+`WMO_CUTTER_SKIP_RENDER40` = `'tile2'`, `_older_logic`); a tile is newer when it holds a WMO whose path is under Northrend or expansion02 (`_newer_tile`; M2s do not count). Checked on 18 tiles:
+best or tied on all but 45_42. Collision-only 0x48 faces stay floors (10 of 17). Exceptions: HumanTwoStory's three walkable 0x60 triangles are floor and cut in the
+file; ND_WinterOrc_Stables has MOHD 0 and no change. [Per-tile scores](#generator-versions-by-tile).
+
+### A WMO's own cut group by group, and the list of the WMOs
+
+**A WMO's own cut goes in passes over one list (`WMO_OWN_INPLACE='passes'`, `pm4gen._own_cut_passes`).** One WMO group after the other. A group's merged floors are one
+list in seed order, and each both cuts and is cut:
+
+1. a pass walks the list; a floor that an entry cuts leaves it, and its parts go to the **front**, where this pass does not look
+   again: one cutter per floor and pass. Passes repeat until nothing cuts;
+2. the first entry that cuts wins: the finished floors of the earlier groups, then the uncut polygons, those the merge never joined
+   before the joined ones, then the parts in the order they were made;
+3. a finished group's floors are merged (input by polygon; one polygon's parts by the first of its corners they hold) and cut the
+   later groups' floors as merged, the ones never joined first.
+
+The merge after the cut takes the list as it ends (front pieces first). The five tiles went from 1175 / 4305 / 569 / 7589 / 1030 to 1194 / 4544 / 591 / 8001 / 1037. Without any ring score:
+our output then follows the file's MSUR order in 0.980 of the neighbouring steps on 32_23 (0.864 before). Every part is needed; each changed alone (32_23 / 29_19 / Hut03 + Hut04 + Tower
+against 1195 / 583 / 1619):
+
+- parts visited in the same pass 1184 / 561 / 1576; every cutter in one pass 1173 / 554 / 1565; parts left in the floor's place 1161 / 570 / 1534;
+- cutters as they stood when the pass began 1191 / 583 / 1532; uncut cutters 1172 / 583 / 1505;
+- no groups (one list per WMO) 1183 / 554 / 1619 and 29_18 4142 of 4449; finished floors not merged 1195 / 565 / 1619 and 29_18 4247 of 4449; not unjoined first 1195 / 557, 29_18 4173;
+- **"Unjoined, joined, then parts" is creation order** if each join and each cut makes a new polygon at the end of one pool (working). Slots freed by a cut are not used again (every way of reusing them:
+  huts 1544–1555 against 1619).
+- Open: WetlandsFootbridge01 (32_23 uid 1113551, 1113552) alone wants the parts before the uncut polygons (+9 / −3 on each); the 46_52 models without the Fortress lose with it, 3812 against 4000 of 4779.
+
+**The cut by other objects is one list over the tile (`OTHERS_CUT_LIST`, `pm4gen._tile_cut_list`).** The placed floors of all WMOs, in object order, are one list; each both cuts and
+is cut, never by its own object:
+
+1. a pass walks the list; a floor that an entry cuts leaves it, and its parts go to the front, the last made first, not looked at again in that
+   pass: one cutter per floor and pass, until nothing cuts;
+2. the first entry that cuts wins, in the order the entries were made: every object's uncut floors in object order (unjoined before joined,
+   `OTHERS_CUTTER_JOINED_LAST`), then all parts of all objects. A part cuts from the moment it is made;
+3. the last merge takes a floor's pieces in the order they were made, in the floor's place.
+
+M2 polygons only cut. A WMO cuts with its stage-1 polygons, float32, fanned and merged again (`OTHERS_CUTTER_SOURCE='fanned'`, `OTHERS_CUTTER_SNAP32`). 29_18 4556 -> 4918 (+421 / −59), 29_19
+596 -> 621 (+26 / −1), 46_52 +3 / −1, the others 0. Evidence and tests (29_18 / 29_19):
+
+- floors under one cutter: 13 corners where a bent cutter's own plane (Newell, vertex 0) meets the floor's edge, 27–157 mm from the crossing with
+  the cutter's ring; all 13 cutters belong to an earlier object: the floor had cut the cutter first. Still unmatched of that kind: 29_18 msur 6, 174, 177, 774, 795, 970;
+- earlier objects cutting as already cut by all others, parts last 4668 / 617; those parts reversed 4329 / 575; after every object's uncut floors
+  4714 / 617; later objects instead of earlier ones 4498 / 589; with their finished, merged floors 4656 / 613;
+- in the list: passes over one object after the other 4729 / 615; parts visited in the order made 4815 / 618; unjoined first over all objects
+  4925 / 621 (undecided); parts of one object cutting each other 0; M2s cut in the list too 4920 / 621; the last merge with the list's end order 4910 / 618, only inside a floor 4927 / 616;
+- **cutter order:** floors under two to five acting cutters, replayed in every order (`order4.py` scratch): 602 of 887 rings, best order 665, random 438. With two cutters it is the best order on 48 of 51
+  floors where it matters, with five on 17 of 32. An isolated WMO's own cut had no better order on any of the 9 floors tested.
+
+### M2 floors before the one list
+
+Class 3 polygons (key 0) on the M2 placements' collision. Unlike WMO floors they have one stage and keep lone polygons (tree tops have no
+link at all).
+
+**The rules (working; `pm4gen.m2_floors`, `verify.py`).**
+
+1. The collision mesh placed with the full rotation and **rounded to float32 in the stored frame** (993 of 1115 uncut
+   corners on 32_23 bit for bit, the rest one ulp off). Bind pose: M2 collision has no bones.
+2. Walkable triangles of at least **1 yd²** (kept ones down to 1.035, dropped up to 0.918; the filter acts on triangles,
+   not merged polygons: windmill t9 is lone because its neighbour t8 was dropped).
+3. Clipped to the tile, vertices within 5 mm welded, and [merged](../../docs/PM4.md#merging) as one class.
+4. [The cut](../../docs/PM4.md#the-cut) in [float32](../../docs/PM4.md#cut-float32): those polygons under one another, then under the other objects' merged floors, lowest first
+   (an M2's triangles of 1 yd² or more merged, a WMO's as in the [tile list](../../docs/PM4.md#tile-list)).
+5. Merged again, [finished](../../docs/PM4.md#finish), and part of the [corner pool](../../docs/PM4.md#corner-pool). No inside rule and no lone-polygon rule.
+
+Exact polygons on the references: 32_23 539 / 551, 29_18 219 / 232 (without the ExcavationRopes), 29_19 82 / 82.
+
+**What is left** (with places to look at; the shed and boardwalk details were measured on earlier versions of the cut):
+
+- **WestfallShed 1113214 against Westfall_HumanTwoStory 1113033** (32_23, `camGoto 4607.4 -360.4 287 0 -60`; 1 of 6, 3 of 6 with the old cut).
+  The shed roof runs through the house wall; the file removes only the strip under the wall-top ledge (house polygon
+  1049) and keeps the roof inside the wall on both sides. Polygons 5 and 7 (the ridge strip) need house polygon 993
+  (1.5 yd up) to cut before 1049, which is lower; no simple order does that. Polygon 20 needs the house to drop its
+  beam-top ledge (the narrow pieces in [Removed floor](../../docs/PM4.md#removed-floor)).
+- **WestfallShed 1113213** against the farmhouse (`camGoto 4631.3 -314.2 284 0 -60`) and the church 1113034.
+- **Float32 crossings.** On 6 of the 11 windmills of 32_23 the lower walkway strip's piece of t153 stays apart from t154's (uid 1103917, polygons 72/74,
+  `camGoto 4751.4 -112.6 301 0 -60`); on the other 5 they are one (polygon 40 on 1113215): the cut corner's rounding on the placed copy decides. Not checked yet with the
+  [float32 formula](../../docs/PM4.md#cut-float32) found later.
+- **RedridgeDocksPlank01 1098341** (29_18, `camGoto 6993.0 1461.0 411 0 -60`): it is cut where the boardwalks'
+  *file* polygons lie 0.1–2 yd above, so it needs the boardwalks' cut floors, and the boardwalks (1098166, 1098167) are not right yet.
+- **Boardwalk slivers**, 1.4–3.1 cm wide, on 29_18 (e.g. 1098167, `camGoto 6988.7 1461.8 412 0 -60`); a width limit is not the rule
+  (45 corpus M2 polygons are under 3 cm). The wedge-shaped gap between planks 2350 and 2353 (`camGoto 7042.4 1408.6 400 0 -60`) is open.
+- **A post through the boardwalk end** (1098167 polygon 2217 under RedridgeDocksBeam01 1098339,
+  `camGoto 6985.9 1459.6 414 0 -60`): the file cuts off the corner with one straight edge (1.98 and 2.01 yd under the
+  beam at its ends), not the 2 yd line the generator cuts 6 cm closer to the corner.
+
+### What was left before the one list
+
+**Scores (2026-12-22, the link rule; exact rings).** The PM4 writer is not built.
+
+| | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
+|---|---|---|---|---|---|
+| WMO floors | 1209 / 1349 (90%) | 5124 / 5734 (89%) | 645 / 766 (84%) | 8068 / 9189 (88%) | 1037 / 1048 (99%) |
+| generated | 1331 | 5789 | 759 | 9280 | 1048 |
+| M2 floors | 539 / 551 | 219 / 232 | 82 / 82 | | |
+
+**Where the misses are.** 2003 of the 18086 recorded rings are missed (`rcdump3.py`, `recount3.py` scratch; one class per ring):
+
+| Cause | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 | all |
+|---|---|---|---|---|---|---|
+| own cut (own cutters over the uncut polygon, no change by a neighbour) | 121 | 41 | 6 | 866 | 0 | 1034 |
+| the other objects or the corner pool changed our floor there | 7 | 472 | 44 | 98 | 0 | 621 |
+| neither (no cutter 0.03–2.05 yd over) | 12 | 40 | 7 | 105 | 4 | 168 |
+| a corner on the tile border | 0 | 57 | 64 | 52 | 7 | 180 |
+
+- **By model** (missed of recorded): FARM 390 of 3782, HumanTwoStory 341 of 2718 (29_18 + 29_19); on 46_52 Fortress 392 of 4267, the four Tuskarr huts 497 of 2991, Forge 168 of 1080,
+  Tower 48 of 503; on 32_23 the footbridges 58 of 186.
+- **By own cutters over the uncut polygon:** none 741 of 12473 (6%), one 218 / 1657 (13%), two 268 / 2022 (13%), 3–5 429 / 1335 (32%), 6 or more 347 / 599 (58%).
+- **Shape:** the ring crosses ours 648, lies inside one of ours 643, ours is larger or smaller by a part 479, a union of ours 120, no floor of ours there 113.
+- **Near misses:** 1028 have a generated ring with the same corner count and all corners right but one or two; 416 of them within 5 cm, 263 within 2 cm.
+- **Farm tiles: stage 1 is right, the neighbour cut is what is left** (counts before the link rule). 775 of the 900 FARM and HumanTwoStory misses are rings recorded on a single placement. Of the rings on 10 or more
+  placements, our buildings without neighbours make 79 of 80 (FARM) and 99 of 104 (HumanTwoStory). Missed on every copy (model space): FARM (−0.87, −4.76, 8.71), 31 copies, one corner 25 mm off
+  under four cutters; HumanTwoStory (5.21, 4.32, −0.54), (5.10, 6.40, −0.54), (3.15, 4.06, 1.26), 12 copies each, (6.46, −0.91, 4.25), 11, (8.13, 5.57, −0.44) and (−6.00, 3.09, −0.47), 7.
+- **Every corner made, another division:** 93 rings on 29_18 under a neighbour. In 50 we leave pieces apart that the file joins; at 36 of those the [corner test](../../docs/PM4.md#join-corners) refuses the join, 32 of
+  them by less than 0.005 yd². Loosening the test loses, so the corners that go into it are probably still slightly off.
+- **The lines are there; another one wins** (measured before the tile list). Of 1039 corners 4–100 mm off ours (32_23, 46_52, 60_1), 315 slide along an uncut polygon's edge; there the file's corner is on the side of an own
+  cutter or its extension in 173, ours in 167, a mirrored corner (chance) in 37. So most are a choice between cutters (order, or how far a line runs), not a displaced line.
+
+**The work, in order of payoff:**
+
+1. **The own cut under three or more cutters** (46_52, 32_23): which cutter's line wins.
+2. **The cut by other objects** on 29_18 (472 misses). The [polygon order](../../docs/PM4.md#msvt-msvi) is a free check: the places where the file's order of cut parts differs from our list
+   show where our cutter order goes wrong, without using the rings.
+3. **The gap links** ([the link rule](../../docs/PM4.md#link-rule)): what refuses the third of them the file lacks. The 125 floors 46_52 keeps too many may hang on them.
+4. **The clipped cutter's corners and the level lines** in [float32](../../docs/PM4.md#cut-float32): 80% exact against 40% and 12%.
+5. The rings FARM and HumanTwoStory miss on every copy ([misses](../../docs/PM4.md#misses)).
+6. The [M2 cases](../../docs/PM4.md#m2-floors) (12 polygons on 32_23, 13 on 29_18).
+7. The polygon order on 32_23, then MSLK, MPRL and MSCN, then the writer.
+
+Single cases worth a look: DragonIsles_C MSUR 693 / 694 (60_1) need the placed WMO vertex at stored (868.824585, 32511.080078, 8.536629), which the group 2 merge of MOVI 1437 with
+1434 / 1436 / 1435 drops on a 74.952 yd edge, 0.0000137 yd inward. The footbridge 32_23 uid 1113551 (`camGoto 4741.4 -197.5 284 0 -60`): the file splits the deck along the handrail end.
+More witnesses with coordinates: [history](#own-cut-what-is-still-wrong).
 
 ## Generator versions by tile
 

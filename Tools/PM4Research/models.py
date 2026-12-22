@@ -71,6 +71,18 @@ def wmo_root_flags(name):
     return _root_flags[name]
 
 
+_release = None
+
+
+def release_wmo(name):
+    """Whether the WMO is unchanged since the release client (release_wmos.txt, written by release_wmos.py)."""
+    global _release
+    if _release is None:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'release_wmos.txt')) as f:
+            _release = set(f.read().split('\n'))
+    return name.replace('/', chr(92)).lower() in _release
+
+
 def wmo_groups(name):
     """[{flags, V, I, F (MOPY: flags, material)}] for each group file of a root WMO."""
     path = find_file(name)

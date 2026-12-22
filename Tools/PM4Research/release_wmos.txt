@@ -1,0 +1,466 @@
+world\wmo\azeroth\buildings\altarofstorms\altarofstorms.wmo
+world\wmo\azeroth\buildings\big_keep\big_keep.wmo
+world\wmo\azeroth\buildings\castle\castle01.wmo
+world\wmo\azeroth\buildings\castle\castle02.wmo
+world\wmo\azeroth\buildings\castle\castle03.wmo
+world\wmo\azeroth\buildings\chapel\chapel.wmo
+world\wmo\azeroth\buildings\duskwood_barn\duskwood_barn.wmo
+world\wmo\azeroth\buildings\duskwood_human_farm_burnt\duskwoodfarmhouseburnt.wmo
+world\wmo\azeroth\buildings\duskwood_magetower\duskwood_magetower.wmo
+world\wmo\azeroth\buildings\duskwood_stable\duskwood_stable.wmo
+world\wmo\azeroth\buildings\duskwoodabandoned_blacksmith\duskwoodabandoned_blacksmith.wmo
+world\wmo\azeroth\buildings\duskwoodabandoned_human_farm\duskwoodabandoned_human_farm.wmo
+world\wmo\azeroth\buildings\duskwoodabandoned_inn\andorhalabandoned_inn.wmo
+world\wmo\azeroth\buildings\duskwoodabandoned_lumbermill\duskwoodabandoned_lumbermill.wmo
+world\wmo\azeroth\buildings\duskwoodabandoned_townhall_nowall\duskwoodabandoned_townhall_nowall.wmo
+world\wmo\azeroth\buildings\goldshireblacksmith\goldshireblacksmith.wmo
+world\wmo\azeroth\buildings\griffonaviary\griffonaviary.wmo
+world\wmo\azeroth\buildings\guildhouses\guildhousea.wmo
+world\wmo\azeroth\buildings\guildhouses\guildhouseb.wmo
+world\wmo\azeroth\buildings\hillsbradterracewall\hillsbradterracewall.wmo
+world\wmo\azeroth\buildings\human_barn_silo\barn.wmo
+world\wmo\azeroth\buildings\human_barn_silo\silo.wmo
+world\wmo\azeroth\buildings\human_farm\farm.wmo
+world\wmo\azeroth\buildings\human_farm_test\farmtest.wmo
+world\wmo\azeroth\buildings\intactprisontower\intactprisontower.wmo
+world\wmo\azeroth\buildings\keepwall\gate02.wmo
+world\wmo\azeroth\buildings\keepwall\gate03.wmo
+world\wmo\azeroth\buildings\keepwall\gateruined01.wmo
+world\wmo\azeroth\buildings\keepwall\gateruined02.wmo
+world\wmo\azeroth\buildings\keepwall\lowwallpost01.wmo
+world\wmo\azeroth\buildings\keepwall\wallpiece01.wmo
+world\wmo\azeroth\buildings\keepwall\wallpiece03.wmo
+world\wmo\azeroth\buildings\keepwall\wallpiece04.wmo
+world\wmo\azeroth\buildings\keepwall\wallpiece05.wmo
+world\wmo\azeroth\buildings\keepwall\wallpieceruin01.wmo
+world\wmo\azeroth\buildings\keepwall\wallpieceruin03.wmo
+world\wmo\azeroth\buildings\keepwall\wallpieceruin04.wmo
+world\wmo\azeroth\buildings\keepwall\wallpiecestairs01.wmo
+world\wmo\azeroth\buildings\keepwall\wallpost02.wmo
+world\wmo\azeroth\buildings\keepwall\wallpostruined01.wmo
+world\wmo\azeroth\buildings\keepwall\wallposttunnel01.wmo
+world\wmo\azeroth\buildings\lumbermill\lumbermill.wmo
+world\wmo\azeroth\buildings\moonbrook_blacksmith\moonbrook_blacksmith.wmo
+world\wmo\azeroth\buildings\moonbrook_human_farm\moonbrook_human_farm.wmo
+world\wmo\azeroth\buildings\moonbrook_townhall_nowall\moonbrook_townhall_nowall.wmo
+world\wmo\azeroth\buildings\oil_platform\oil_platform.wmo
+world\wmo\azeroth\buildings\oilplatform\oilplatformsmall.wmo
+world\wmo\azeroth\buildings\prison_camp\prisonlonghouse.wmo
+world\wmo\azeroth\buildings\prison_camp\prisonoubliettelarge.wmo
+world\wmo\azeroth\buildings\prison_camp\prisonoubliettetunnel.wmo
+world\wmo\azeroth\buildings\prison_camp\prisonoubliettewater.wmo
+world\wmo\azeroth\buildings\redridge_barn\redridge_barn.wmo
+world\wmo\azeroth\buildings\redridge_magetower\redridge_magetower.wmo
+world\wmo\azeroth\buildings\ruinedcathedral\ruinedcathedral.wmo
+world\wmo\azeroth\buildings\scarlet_monestary\scarlet_monestary.wmo
+world\wmo\azeroth\buildings\stable\stable.wmo
+world\wmo\azeroth\buildings\stormwind\az_pvpbarracks.wmo
+world\wmo\azeroth\buildings\stranglethorn_bootybay\bootybay_fortress1.wmo
+world\wmo\azeroth\buildings\stranglethorn_bootybay\bootybay_fortress2.wmo
+world\wmo\azeroth\buildings\stranglethorn_bootybay\bootybay_house1.wmo
+world\wmo\azeroth\buildings\stranglethorn_bootybay\bootybay_house2.wmo
+world\wmo\azeroth\buildings\stranglethorn_bootybay\bootybay_railing.wmo
+world\wmo\azeroth\buildings\stranglethorn_bootybay\bootybay_warehouse.wmo
+world\wmo\azeroth\buildings\stranglethorn_bootybay\bootybayplank.wmo
+world\wmo\azeroth\buildings\stranglethorn_bootybay\ratchet_dock.wmo
+world\wmo\azeroth\buildings\stranglethorn_bootybay\ratchet_inn.wmo
+world\wmo\azeroth\buildings\stranglethorn_ruins\stranglethorn_ruins01.wmo
+world\wmo\azeroth\buildings\stranglethorn_ruins\stranglethorn_ruins03.wmo
+world\wmo\azeroth\buildings\stranglethorn_ruins\stranglethorn_ruins05.wmo
+world\wmo\azeroth\buildings\stranglethorn_ruins\stranglethorn_ruins06.wmo
+world\wmo\azeroth\buildings\stranglethorn_ruins\stranglethorn_ruins07.wmo
+world\wmo\azeroth\buildings\stranglethorn_ruins\stranglethorn_ruins10.wmo
+world\wmo\azeroth\buildings\stranglethorn_ruins\stranglethorn_ruins11.wmo
+world\wmo\azeroth\buildings\stranglethorn_ruins\stranglethorn_ruins12.wmo
+world\wmo\azeroth\buildings\stranglethorn_ruins\stranglethorn_ruins13.wmo
+world\wmo\azeroth\buildings\stranglethorn_ruins\stranglethorn_ruins14.wmo
+world\wmo\azeroth\buildings\stranglethorn_ruins\stranglethorn_ruins15.wmo
+world\wmo\azeroth\buildings\stranglethorn_ruins\stranglethorn_ruins18.wmo
+world\wmo\azeroth\buildings\westfall_barn\westfall_barn.wmo
+world\wmo\azeroth\buildings\westfall_blacksmith\westfall_blacksmith.wmo
+world\wmo\azeroth\buildings\westfall_guardtower\westfall_guardtower.wmo
+world\wmo\azeroth\buildings\westfall_human_farm\westfall_human_farm.wmo
+world\wmo\azeroth\buildings\westfall_human_farm\westfall_human_farmb.wmo
+world\wmo\azeroth\buildings\westfall_human_farm_burnt\westfallfarmhouseburnt.wmo
+world\wmo\azeroth\buildings\westfall_magetower\westfall_magetower.wmo
+world\wmo\azeroth\buildings\westfall_stable\westfall_stable.wmo
+world\wmo\azeroth\buildings\westfall_townhall_nowall\westfall_townhall_nowall.wmo
+world\wmo\azeroth\buildings\worldtree\duskworldtree.wmo
+world\wmo\azeroth\buildings\worldtree\worldtree.wmo
+world\wmo\azeroth\buildings\zulgurub\zulgurub.wmo
+world\wmo\azeroth\buildings\zulgurub\zulgurubruins01.wmo
+world\wmo\azeroth\buildings\zulgurub\zulgurubruins02.wmo
+world\wmo\azeroth\buildings\zulgurub\zulkunda.wmo
+world\wmo\azeroth\buildings\zulgurub\zulrandomruins.wmo
+world\wmo\azeroth\collidable doodads\allianceshrine\allianceshrine.wmo
+world\wmo\azeroth\collidable doodads\duskwood\chasmbridge\duskwoodchasmbridge.wmo
+world\wmo\azeroth\collidable doodads\duskwood\opengrave\duskwoodopengrave.wmo
+world\wmo\azeroth\collidable doodads\elwynn\abbeygate02\abbeygate02.wmo
+world\wmo\azeroth\collidable doodads\elwynn\abbeygate\abbeygate01.wmo
+world\wmo\azeroth\collidable doodads\elwynn\bleachers\bleacherswood02.wmo
+world\wmo\azeroth\collidable doodads\elwynn\elwynnlakebridge\elwynnlakebridge.wmo
+world\wmo\azeroth\collidable doodads\elwynn\footbridge\elwynnfootbridge.wmo
+world\wmo\azeroth\collidable doodads\elwynn\lionbridge\elwynnlionbridge.wmo
+world\wmo\azeroth\collidable doodads\elwynn\valleyofheroesbridge\herobridge.wmo
+world\wmo\azeroth\collidable doodads\elwynn\valleyofheroesgate\herogate.wmo
+world\wmo\azeroth\collidable doodads\elwynn\widebridge\elwynnwidebridge.wmo
+world\wmo\azeroth\collidable doodads\hordeshrine\hordeshrine.wmo
+world\wmo\azeroth\collidable doodads\ironforge\footbridge\ironfootbridge.wmo
+world\wmo\azeroth\collidable doodads\ironforge\ironforgeropebridge01\ironforgeropebridge01.wmo
+world\wmo\azeroth\collidable doodads\ironforge\stonebridge\ironstonebridge.wmo
+world\wmo\azeroth\collidable doodads\pvp\bridges\pvp_bridge01.wmo
+world\wmo\azeroth\collidable doodads\pvp\bridges\pvp_bridge02.wmo
+world\wmo\azeroth\collidable doodads\redridge\redridgedamagedbridge\redridgedamagedbridge.wmo
+world\wmo\azeroth\collidable doodads\redridge\redridgedocks02\redridgedocks02.wmo
+world\wmo\azeroth\collidable doodads\redridge\redridgedocks03\redridgedocks03.wmo
+world\wmo\azeroth\collidable doodads\redridge\redridgefootbridge\redridgefootbridge.wmo
+world\wmo\azeroth\collidable doodads\stranglethorn\holdingpen\holdingpenbamboo.wmo
+world\wmo\azeroth\collidable doodads\stranglethorn\oilrefinery\oilrefinery.wmo
+world\wmo\azeroth\collidable doodads\stranglethorn\ropebridge\ropebridgesmall.wmo
+world\wmo\azeroth\collidable doodads\stranglethorn\strangleruinstair\strangleruinstair.wmo
+world\wmo\azeroth\collidable doodads\stranglethorn\strangleruinstair\strangleruinstair02.wmo
+world\wmo\azeroth\collidable doodads\stranglethorn\stranglethornarenagate\stranglearenagate01.wmo
+world\wmo\azeroth\collidable doodads\stranglethorn\stranglethornruins01\stranglethornruins01.wmo
+world\wmo\azeroth\collidable doodads\stranglethorn\stranglethornruins02\stranglethornruins02.wmo
+world\wmo\azeroth\collidable doodads\stranglethorn\stranglethornruins04\stranglethornruins04.wmo
+world\wmo\azeroth\collidable doodads\stranglethorn\stranglethornruins11\stranglethornruins11.wmo
+world\wmo\azeroth\collidable doodads\stranglethorn\stranglethornruins12\stranglethornruins12.wmo
+world\wmo\azeroth\collidable doodads\stranglethorn\stranglethornruins13\stranglethornruins13.wmo
+world\wmo\azeroth\collidable doodads\stranglethorn\stranglethornruins16\stranglethornruins16.wmo
+world\wmo\azeroth\collidable doodads\swampofsorrows\swampbridge01\swampbridge01.wmo
+world\wmo\azeroth\collidable doodads\westfall\humanboathouse\humanboathouse.wmo
+world\wmo\azeroth\collidable doodads\westfall\westfallgrainsilo01\westfallgrainsilo01.wmo
+world\wmo\cameron.wmo
+world\wmo\dungeon\az_deadmines\az_deadmines_a.wmo
+world\wmo\dungeon\az_deadmines\az_deadmines_c.wmo
+world\wmo\dungeon\az_deadmines\az_deadmines_d.wmo
+world\wmo\dungeon\az_stormwindprisons\stormwindjail.wmo
+world\wmo\dungeon\az_stormwindprisons\stormwindprison.wmo
+world\wmo\dungeon\cavernsoftime\cavernsoftimeentrance.wmo
+world\wmo\dungeon\kl_ahnqiraj\ahn_qiraj_entrance.wmo
+world\wmo\dungeon\kl_ahnqiraj\ahn_qiraj_object.wmo
+world\wmo\dungeon\kl_ahnqiraj\ahn_qiraj_object02.wmo
+world\wmo\dungeon\kl_ahnqiraj\ahn_qirajwall01.wmo
+world\wmo\dungeon\kl_ahnqiraj\ahn_qirajwall02.wmo
+world\wmo\dungeon\kl_ahnqiraj\ahn_qirajwall03.wmo
+world\wmo\dungeon\kl_blackfathom\old_blackfathom_facade.wmo
+world\wmo\dungeon\kl_onyxiaslair\kl_onyxiaslair.wmo
+world\wmo\dungeon\kl_razorfen\razorfenkraul.wmo
+world\wmo\dungeon\kl_wailing\wailingcaverns_instance.wmo
+world\wmo\dungeon\kl_wailing\wailingcaverns_teeth.wmo
+world\wmo\dungeon\kz_uldaman\kz_uldaman.wmo
+world\wmo\dungeon\ld_dragonisles\dragonisles_a.wmo
+world\wmo\dungeon\ld_dragonisles\dragonisles_b.wmo
+world\wmo\dungeon\ld_dragonisles\dragonisles_c.wmo
+world\wmo\dungeon\ld_dragonisles\dragonisles_d.wmo
+world\wmo\dungeon\ld_scarletmonestary\monestary_cathedral.wmo
+world\wmo\dungeon\ld_scarletmonestary\monestary_cemetery.wmo
+world\wmo\dungeon\ld_scarletmonestary\monestary_war.wmo
+world\wmo\dungeon\ld_shadowfang\ld_shadowfang.wmo
+world\wmo\dungeon\ld_stratholme\stratholme.wmo
+world\wmo\dungeon\ld_stratholme\stratholme_a.wmo
+world\wmo\dungeon\md_algazgate\algazgate.wmo
+world\wmo\dungeon\md_animalden\animalden.wmo
+world\wmo\dungeon\md_anvilmarpass\anvilmarpass.wmo
+world\wmo\dungeon\md_barrowdensonerm\barrowdensonerm.wmo
+world\wmo\dungeon\md_barrowdensonerm\corruptbarrowdensoneroom.wmo
+world\wmo\dungeon\md_caveden\md_jungleden.wmo
+world\wmo\dungeon\md_caveden\md_mushroomden.wmo
+world\wmo\dungeon\md_caveden\md_trollden_warm.wmo
+world\wmo\dungeon\md_cavetunnels\md_cavetunnel01.wmo
+world\wmo\dungeon\md_cavetunnels\md_coldcavetunnel01.wmo
+world\wmo\dungeon\md_cavetunnels\md_stoneashen_tunnel.wmo
+world\wmo\dungeon\md_cavetunnels\md_warmcavetunnel01.wmo
+world\wmo\dungeon\md_crypt\md_crypt_b.wmo
+world\wmo\dungeon\md_cryptschool\md_cryptschool.wmo
+world\wmo\dungeon\md_cryptsimpleent\md_cryptsimpleent.wmo
+world\wmo\dungeon\md_dwarven tunnels\largetunnel.wmo
+world\wmo\dungeon\md_dwarven tunnels\mediumtunnel.wmo
+world\wmo\dungeon\md_dwarven tunnels\mediumtunnel_snow.wmo
+world\wmo\dungeon\md_dwarven tunnels\smalltunnel.wmo
+world\wmo\dungeon\md_dwarven tunnels\smalltunnel_snow.wmo
+world\wmo\dungeon\md_fishinghole\md_fishingholeice.wmo
+world\wmo\dungeon\md_goldmine\md_goldmine_1room.wmo
+world\wmo\dungeon\md_goldmine\md_goldmine_varianta.wmo
+world\wmo\dungeon\md_goldmine\md_goldmine_variantc.wmo
+world\wmo\dungeon\md_hive\exterior_arch.wmo
+world\wmo\dungeon\md_hive\exterior_piece01.wmo
+world\wmo\dungeon\md_hive\exterior_piece02.wmo
+world\wmo\dungeon\md_hive\exterior_piece03.wmo
+world\wmo\dungeon\md_hive\exterior_piece04.wmo
+world\wmo\dungeon\md_hive\exterior_piece05.wmo
+world\wmo\dungeon\md_hive\mini-hive_a.wmo
+world\wmo\dungeon\md_hive\mini-hive_b.wmo
+world\wmo\dungeon\md_hive\mini-hive_c.wmo
+world\wmo\dungeon\md_hive\mini-hive_c_albino.wmo
+world\wmo\dungeon\md_hive\mini-hive_e.wmo
+world\wmo\dungeon\md_hive\mini-hive_e_albino.wmo
+world\wmo\dungeon\md_hive\mini-hive_f_albino.wmo
+world\wmo\dungeon\md_hordemine\md_hordemine.wmo
+world\wmo\dungeon\md_hordemine\md_hordemine1room.wmo
+world\wmo\dungeon\md_mountaincave\md_icecave02.wmo
+world\wmo\dungeon\md_mountaincave\md_icecave03.wmo
+world\wmo\dungeon\md_mountaincave\md_icecave04.wmo
+world\wmo\dungeon\md_mountaincave\md_junglecave.wmo
+world\wmo\dungeon\md_mountaincave\md_junglecave07.wmo
+world\wmo\dungeon\md_mountaincave\md_junglecave_crystal.wmo
+world\wmo\dungeon\md_mountaincave\md_junglecave_medium.wmo
+world\wmo\dungeon\md_mountaincave\md_mountaincave_medium_c.wmo
+world\wmo\dungeon\md_mountaincave\md_mountaincave_medium_e.wmo
+world\wmo\dungeon\md_mountaincave\md_mountaincave_medium_f.wmo
+world\wmo\dungeon\md_mountaincave\md_mountaincave_medium_g.wmo
+world\wmo\dungeon\md_mountaincave\md_mountaincave_medium_g_warm.wmo
+world\wmo\dungeon\md_mountaincave\md_mushroomcave.wmo
+world\wmo\dungeon\md_mountaincave\md_mushroomcave03.wmo
+world\wmo\dungeon\md_mountaincave\md_mushroomcave04.wmo
+world\wmo\dungeon\md_mountaincave\md_mushroomcave06.wmo
+world\wmo\dungeon\md_mountaincave\md_mushroomcave07.wmo
+world\wmo\dungeon\md_mountaincave\md_mushroomcave08.wmo
+world\wmo\dungeon\md_mountaincave\md_mushroomcave09.wmo
+world\wmo\dungeon\md_mountaincave\md_mushroomcave10.wmo
+world\wmo\dungeon\md_mountaincave\md_underwatercave_medium.wmo
+world\wmo\dungeon\md_mountaincave\md_warmcave.wmo
+world\wmo\dungeon\md_mountaincave\md_warmcave_medium.wmo
+world\wmo\dungeon\md_ruinedfortress\md_ruinedfortress.wmo
+world\wmo\dungeon\md_ruinedkeep\ruinedkeep_crypt_facade.wmo
+world\wmo\dungeon\md_shipwreck\transport_shipwreck.wmo
+world\wmo\dungeon\md_spidermine\md_spidermine.wmo
+world\wmo\dungeon\md_spidermine\md_spidermine_nokobolds.wmo
+world\wmo\dungeon\md_stratholme_plaguewood_tunnel\md_stratholme_plaguewood_tunnel.wmo
+world\wmo\dungeon\md_timbermawhold\md_furbog_01.wmo
+world\wmo\dungeon\md_timbermawhold\md_timbermawhold.wmo
+world\wmo\dungeon\monestary\scarlet_monestary_interior.wmo
+world\wmo\dungeon\sunkentemple\az_sunkentemple.wmo
+world\wmo\dungeon\test\collintest.wmo
+world\wmo\dungeon\test\test.wmo
+world\wmo\kalimdor\buildings\classicalelfruins\azrclassicalelfruin02.wmo
+world\wmo\kalimdor\buildings\classicalelfruins\azrclassicalelfruin05.wmo
+world\wmo\kalimdor\buildings\classicalelfruins\azrclassicalelfruin06.wmo
+world\wmo\kalimdor\buildings\classicalelfruins\azrclassicalelfruin07.wmo
+world\wmo\kalimdor\buildings\classicalelfruins\azrclassicalelfruin08.wmo
+world\wmo\kalimdor\buildings\classicalelfruins\classicalelfruin02.wmo
+world\wmo\kalimdor\buildings\classicalelfruins\classicalelfruin05.wmo
+world\wmo\kalimdor\buildings\classicalelfruins\classicalelfruin07.wmo
+world\wmo\kalimdor\buildings\classicalelfruins\classicalelftemple.wmo
+world\wmo\kalimdor\buildings\classicalelfruins\classicalelftemple2.wmo
+world\wmo\kalimdor\buildings\durotar\tirigardekeep\tirigardekeep01.wmo
+world\wmo\kalimdor\buildings\durotar\tirigardekeep\tirigardekeep02.wmo
+world\wmo\kalimdor\buildings\goblinholdingpen\goblinholdingpen.wmo
+world\wmo\kalimdor\buildings\goblinhut\kl_goblin_ice_observatory.wmo
+world\wmo\kalimdor\buildings\goblinhut\kl_goblin_igloo_a.wmo
+world\wmo\kalimdor\buildings\goblinhut\kl_goblin_igloo_c.wmo
+world\wmo\kalimdor\buildings\goblinhut\kl_goblin_igloo_d.wmo
+world\wmo\kalimdor\buildings\goblinhut\kl_tanaris_goblinbld_a.wmo
+world\wmo\kalimdor\buildings\goblinhut\kl_tanaris_goblinbld_d.wmo
+world\wmo\kalimdor\buildings\nagapagoda\nagapagoda01.wmo
+world\wmo\kalimdor\buildings\nightelf2story\nightelf2story.wmo
+world\wmo\kalimdor\buildings\nightelfguardtower\nightelfguardtower.wmo
+world\wmo\kalimdor\buildings\nightelfguardtower\nightelfguardtower_b.wmo
+world\wmo\kalimdor\buildings\nightelfhunterslodge\dsnightelfhunterslodge.wmo
+world\wmo\kalimdor\buildings\nightelfhunterslodge\nightelfhunterslodge.wmo
+world\wmo\kalimdor\buildings\nightelfinn\dsnightelfinn.wmo
+world\wmo\kalimdor\buildings\nightelfinn\nightelfinn.wmo
+world\wmo\kalimdor\buildings\nightelfmoonwell\dsnightelfmoonwell.wmo
+world\wmo\kalimdor\buildings\nightelfmoonwell\dsnightelfmoonwellornate.wmo
+world\wmo\kalimdor\buildings\nightelfmoonwell\nightelfmoonwell.wmo
+world\wmo\kalimdor\buildings\nightelfoutpost\nightelfoutpost_b.wmo
+world\wmo\kalimdor\buildings\nightelfsmallhouse\dsnightelfsmallhouse.wmo
+world\wmo\kalimdor\buildings\nightelfsmallhouse\nightelfsmallhouse.wmo
+world\wmo\kalimdor\buildings\nightelfsouthgate\southgate.wmo
+world\wmo\kalimdor\buildings\orcbarracks\abandonedorcbarracks.wmo
+world\wmo\kalimdor\buildings\orcbarracks\blackrockorcbarracks.wmo
+world\wmo\kalimdor\buildings\orcbarracks\swamporcbarracks.wmo
+world\wmo\kalimdor\buildings\orcblacksmith\abandonedorcblacksmith.wmo
+world\wmo\kalimdor\buildings\orcblacksmith\blackrockorcblacksmith.wmo
+world\wmo\kalimdor\buildings\orcblacksmith\swamporcblacksmith.wmo
+world\wmo\kalimdor\buildings\orcfortress\orcfortress.wmo
+world\wmo\kalimdor\buildings\orcfortress\swamporcfortress.wmo
+world\wmo\kalimdor\buildings\orchut\orchut.wmo
+world\wmo\kalimdor\buildings\orcmagetower\abandonedorcmagetower.wmo
+world\wmo\kalimdor\buildings\orcmagetower\blackrockorcmagetower.wmo
+world\wmo\kalimdor\buildings\orcmagetower\orcmagetower.wmo
+world\wmo\kalimdor\buildings\orcmagetower\swamporcmagetower.wmo
+world\wmo\kalimdor\buildings\orcmedium\abandonedorcmedium.wmo
+world\wmo\kalimdor\buildings\orcmedium\blackrockorcmedium.wmo
+world\wmo\kalimdor\buildings\orcmedium\orcmedium.wmo
+world\wmo\kalimdor\buildings\orcmedium\swamporcmedium.wmo
+world\wmo\kalimdor\buildings\orctwostory\blackrockorctwostory.wmo
+world\wmo\kalimdor\buildings\orctwostory\orctwostory.wmo
+world\wmo\kalimdor\buildings\quillboar\bighouse.wmo
+world\wmo\kalimdor\buildings\quillboar\hut.wmo
+world\wmo\kalimdor\buildings\quillboar\ladder.wmo
+world\wmo\kalimdor\buildings\quillboar\wallhut.wmo
+world\wmo\kalimdor\buildings\quillboar\wallhut2.wmo
+world\wmo\kalimdor\buildings\tanarisruins\tanarisruins01.wmo
+world\wmo\kalimdor\buildings\tanarisruins\tanarisruins02.wmo
+world\wmo\kalimdor\buildings\tanarisruins\tanarisruins03.wmo
+world\wmo\kalimdor\buildings\tanarisruins\tanarisruins04.wmo
+world\wmo\kalimdor\buildings\tanarisruins\tanarisruins06.wmo
+world\wmo\kalimdor\buildings\tanarisruins\tanarisruins07.wmo
+world\wmo\kalimdor\buildings\tanarisruins\tanarisruins09.wmo
+world\wmo\kalimdor\buildings\tanarisruins\tanarisruins11.wmo
+world\wmo\kalimdor\buildings\tanarisruins\tanarisruins12.wmo
+world\wmo\kalimdor\buildings\tanarisruins\tanarisruins13.wmo
+world\wmo\kalimdor\buildings\tanarisruins\tanarisruins14.wmo
+world\wmo\kalimdor\buildings\tanarisruins\tanarisruins15.wmo
+world\wmo\kalimdor\buildings\tanarisshipyard\tanarisshipyard.wmo
+world\wmo\kalimdor\buildings\taurendruidtent\taurendruidtent.wmo
+world\wmo\kalimdor\buildings\taurenhuntertent\taurenhuntertent.wmo
+world\wmo\kalimdor\buildings\taurenhuts\ruinedtaurenchickenhut.wmo
+world\wmo\kalimdor\buildings\taurenhuts\ruinedtaurenhutb.wmo
+world\wmo\kalimdor\buildings\taurenhuts\ruinedtaurentallhut.wmo
+world\wmo\kalimdor\buildings\taurenhuts\ruinedtaurentepee.wmo
+world\wmo\kalimdor\buildings\taurenhuts\taurenchickenhut.wmo
+world\wmo\kalimdor\buildings\taurenhuts\taurenhutb.wmo
+world\wmo\kalimdor\buildings\taurenhuts\taurenhutbig.wmo
+world\wmo\kalimdor\buildings\taurenhuts\taurenhutc.wmo
+world\wmo\kalimdor\buildings\taurenhuts\taurenhutd.wmo
+world\wmo\kalimdor\buildings\taurenhuts\taurentallhut.wmo
+world\wmo\kalimdor\buildings\taurenhuts\taurentepee.wmo
+world\wmo\kalimdor\buildings\taurenlonghouse\taurenlonghouse.wmo
+world\wmo\kalimdor\buildings\taurenshamantent\taurenshamantent.wmo
+world\wmo\kalimdor\buildings\trollhotel\troll_hotel01.wmo
+world\wmo\kalimdor\buildings\trollhotel\troll_hotel_burn01.wmo
+world\wmo\kalimdor\buildings\trollhut\trollhut_burn01.wmo
+world\wmo\kalimdor\buildings\trollhut\trollhut_desert.wmo
+world\wmo\kalimdor\buildings\trollhut\trollhut_desertsmall.wmo
+world\wmo\kalimdor\buildings\trollshop\trollshop01.wmo
+world\wmo\kalimdor\buildings\trollshoppingmall\trollshoppingmall01.wmo
+world\wmo\kalimdor\buildings\wyvernnest\wyvernnest.wmo
+world\wmo\kalimdor\collidabledoodads\darkshore\auberdinedocks\auberdinedock.wmo
+world\wmo\kalimdor\collidabledoodads\darkshore\bridge\darkshorebridge\brian\darkshorebridge01.wmo
+world\wmo\kalimdor\collidabledoodads\darkshore\bridge\darkshorebridge\brian\darkshorebridge02.wmo
+world\wmo\kalimdor\collidabledoodads\darkshore\bridge\darkshorebridge\brian\darkshorebridge03.wmo
+world\wmo\kalimdor\collidabledoodads\darkshore\bridge\darkshorebridge\brian\darkshorebridge04.wmo
+world\wmo\kalimdor\collidabledoodads\darkshore\darkshoredocks\darkshoredocks01.wmo
+world\wmo\kalimdor\collidabledoodads\darkshore\darkshoredocks\darkshoredocks02.wmo
+world\wmo\kalimdor\collidabledoodads\darkshore\darkshoredocks\darkshoredocksaberdeen.wmo
+world\wmo\kalimdor\collidabledoodads\darkshore\darkshoredocks\darkshoredockscurve.wmo
+world\wmo\kalimdor\collidabledoodads\darkshore\darkshoreexcavation\dsexcavationrailin.wmo
+world\wmo\kalimdor\collidabledoodads\darkshore\giantseaturtle01\giantseaturtle01.wmo
+world\wmo\kalimdor\collidabledoodads\darkshore\giantseaturtle02\giantseaturtle02.wmo
+world\wmo\kalimdor\collidabledoodads\darkshore\snakespine\snakespinegiantarch.wmo
+world\wmo\kalimdor\collidabledoodads\darkshore\wreckedelvendestroyer\elvendestroyerwreckback.wmo
+world\wmo\kalimdor\collidabledoodads\desolace\centaurhorn.wmo
+world\wmo\kalimdor\collidabledoodads\durotar\durotarbridge\durotarbridge01.wmo
+world\wmo\kalimdor\collidabledoodads\durotar\rocks\durotarrootedrock03.wmo
+world\wmo\kalimdor\collidabledoodads\durotar\stonegate\durotargate.wmo
+world\wmo\kalimdor\collidabledoodads\dustwallowmarsh\dustwallowfootbridge\dustwallowfootbridge.wmo
+world\wmo\kalimdor\collidabledoodads\dustwallowmarsh\theramoredocks\theramoredocks.wmo
+world\wmo\kalimdor\collidabledoodads\feralas\feralasstonebridge\feralasstonebridge01.wmo
+world\wmo\kalimdor\collidabledoodads\hyjal\hyjaldemon\hyjaldemon01.wmo
+world\wmo\kalimdor\collidabledoodads\hyjal\worldtreeroots\worldtreeroots01.wmo
+world\wmo\kalimdor\collidabledoodads\hyjal\worldtreeroots\worldtreeroots02.wmo
+world\wmo\kalimdor\collidabledoodads\hyjal\worldtreeroots\worldtreeroots03.wmo
+world\wmo\kalimdor\collidabledoodads\kalidar\kalidarbridge\kalidarbridge01.wmo
+world\wmo\kalimdor\collidabledoodads\kalidar\kalidartreebranch\kalidartreebranch.wmo
+world\wmo\kalimdor\collidabledoodads\moonglade\bridge\moongladebridge.wmo
+world\wmo\kalimdor\collidabledoodads\mulgore\centaurtents\centaurtent02.wmo
+world\wmo\kalimdor\collidabledoodads\mulgore\centaurtents\centaurtent03.wmo
+world\wmo\kalimdor\collidabledoodads\mulgore\centaurtents\centaurtentcommand.wmo
+world\wmo\kalimdor\collidabledoodads\mulgore\crossroadsbridge\crossroadsbridge.wmo
+world\wmo\kalimdor\collidabledoodads\mulgore\taurenbridge01\taurenbridge01.wmo
+world\wmo\kalimdor\collidabledoodads\orcbridge\orcbridge.wmo
+world\wmo\kalimdor\collidabledoodads\silithus\masterhive.wmo
+world\wmo\kalimdor\collidabledoodads\silithus\nightelfmoonwelldefiled.wmo
+world\wmo\kalimdor\collidabledoodads\silithus\nightelfoutpost_silithus.wmo
+world\wmo\kalimdor\collidabledoodads\silithus\quirajtower01.wmo
+world\wmo\kalimdor\collidabledoodads\silithus\quirajtower02.wmo
+world\wmo\kalimdor\collidabledoodads\silithus\quirajtower03.wmo
+world\wmo\kalimdor\collidabledoodads\silithus\quirajtowerbase.wmo
+world\wmo\kalimdor\collidabledoodads\stonetalon\bonedam\outland_bone_dam.wmo
+world\wmo\kalimdor\collidabledoodads\stonetalon\loggingplatform\loggingplatform.wmo
+world\wmo\kalimdor\collidabledoodads\tanaris\goblingates\tanarisgoblinwallgate01.wmo
+world\wmo\kalimdor\collidabledoodads\tanaris\goblingates\tanarisgoblinwallgatebig.wmo
+world\wmo\kalimdor\collidabledoodads\tanaris\trolltent\trolltentsand01.wmo
+world\wmo\kalimdor\collidabledoodads\teldrassil\dock\teldrassilportdock.wmo
+world\wmo\kalimdor\collidabledoodads\thousandneedles\bleachedelvendestroyer\bleachedelvendestroyer.wmo
+world\wmo\kalimdor\collidabledoodads\thousandneedles\bridge\1000needlesbridge.wmo
+world\wmo\kalimdor\collidabledoodads\winterspring\bridges\winterspringrockbridge.wmo
+world\wmo\kalimdor\collidabledoodads\winterspring\frostsabrerock\winterspringfrostsaberrock.wmo
+world\wmo\kalimdor\desolace\rockbrodge\desolacerockbridge.wmo
+world\wmo\kalimdor\pvp\collidabledoodads\walls\humanwall_pvp.wmo
+world\wmo\kalimdor\pvp\collidabledoodads\walls\orcgatepvp.wmo
+world\wmo\kalimdor\thunderbluff\druidmesaa.wmo
+world\wmo\kalimdor\thunderbluff\druidmesab.wmo
+world\wmo\kalimdor\thunderbluff\gianttotem.wmo
+world\wmo\kalimdor\thunderbluff\lowermesaa.wmo
+world\wmo\kalimdor\thunderbluff\lowermesac.wmo
+world\wmo\kalimdor\thunderbluff\lowermesad.wmo
+world\wmo\kalimdor\thunderbluff\lowermesae.wmo
+world\wmo\kalimdor\thunderbluff\midmesab.wmo
+world\wmo\kalimdor\thunderbluff\midmesac.wmo
+world\wmo\kalimdor\thunderbluff\shamanmesa.wmo
+world\wmo\kalimdor\thunderbluff\undeadcave.wmo
+world\wmo\kalimdor\thunderbluff\uppermesac.wmo
+world\wmo\kalimdor\thunderbluff\uppermesad.wmo
+world\wmo\kalimdor\thunderbluff\uppermesae.wmo
+world\wmo\kalimdor\thunderbluff\warriormesaa.wmo
+world\wmo\kalimdor\thunderbluff\warriormesab.wmo
+world\wmo\khazmodan\buildings\dwarven_1story_hovel\mud_hovel\mud_hovel.wmo
+world\wmo\khazmodan\buildings\dwarven_1story_hovel\snow_hovel\hovel_machine.wmo
+world\wmo\khazmodan\buildings\dwarven_1story_hovel\snow_hovel\snow_hovel.wmo
+world\wmo\khazmodan\buildings\dwarven_2story_hovel\mud_2story\mud_2story.wmo
+world\wmo\khazmodan\buildings\dwarven_2story_hovel\snow_2story\snow_2story.wmo
+world\wmo\khazmodan\buildings\dwarven_griffonaviary\dwarven_griffonaviary.wmo
+world\wmo\khazmodan\buildings\dwarven_inn\wetlands_inn\wet_inn.wmo
+world\wmo\khazmodan\buildings\dwarven_snowstable\dwarven_snowstable.wmo
+world\wmo\khazmodan\buildings\dwarven_stable\dwarven_stable.wmo
+world\wmo\khazmodan\buildings\dwarven_tavern\snow_tavern\snow_tavern.wmo
+world\wmo\khazmodan\buildings\dwarven_tavern\wetlands_tavern\wet_tavern.wmo
+world\wmo\khazmodan\buildings\greatwall\greatwall_gate.wmo
+world\wmo\khazmodan\buildings\greatwall\greatwall_tower_01.wmo
+world\wmo\khazmodan\buildings\greatwall\greatwall_tower_02.wmo
+world\wmo\khazmodan\buildings\greatwall\greatwall_wall_01.wmo
+world\wmo\khazmodan\buildings\greatwall\greatwall_wall_03.wmo
+world\wmo\khazmodan\buildings\greatwall\greatwall_wall_04.wmo
+world\wmo\khazmodan\buildings\searinggorge\darkironcrane.wmo
+world\wmo\khazmodan\buildings\thandolspan_bridge\thandolspan.wmo
+world\wmo\khazmodan\buildings\wetlands_grimbatol\wetlands_grimbatol.wmo
+world\wmo\khazmodan\collidable doodads\golbolarplatform\golbolarplatform.wmo
+world\wmo\khazmodan\collidable doodads\lochmodan\dwarvendam\dwarvendam01.wmo
+world\wmo\khazmodan\collidable doodads\lochmodan\dwarvendock\dwarvendock01.wmo
+world\wmo\khazmodan\collidable doodads\lochmodan\dwarvensentinels\dwarvensentinel01.wmo
+world\wmo\khazmodan\collidable doodads\lochmodan\dwarvensentinels\dwarvensentinel02.wmo
+world\wmo\khazmodan\collidable doodads\lochmodan\netherguardwall\netherguardwall.wmo
+world\wmo\khazmodan\collidabledoodads\wetlandsfootbridge\wetlandsfootbridge01.wmo
+world\wmo\lorderon\buildings\alterac\greenhouse01.wmo
+world\wmo\lorderon\buildings\tirisfalglade\fenriskeep\fenriskeep.wmo
+world\wmo\lorderon\buildings\wetlands\bridgebigwhite\bridgebigwhite.wmo
+world\wmo\lorderon\collidabledoodads\arathihighlands\bridge\arathistonebridge01.wmo
+world\wmo\lorderon\collidabledoodads\arathihighlands\bridge\arathistonebridge02.wmo
+world\wmo\lorderon\collidabledoodads\arathihighlands\durnholdedestroyedwalls\durnholdedestroyedwall.wmo
+world\wmo\lorderon\collidabledoodads\arathihighlands\humanruinedbuildings\chimneytop.wmo
+world\wmo\lorderon\collidabledoodads\arathihighlands\humanruinedbuildings\huruinedbuildingsmed02.wmo
+world\wmo\lorderon\collidabledoodads\arathihighlands\stromguard\stromguard.wmo
+world\wmo\lorderon\collidabledoodads\arathihighlands\wreckedbuildinghcorner01\wreckedbuildinghcorner01.wmo
+world\wmo\lorderon\collidabledoodads\arathihighlands\wreckedbuildinghcorner02\wreckedbuildinghcorner02.wmo
+world\wmo\lorderon\collidabledoodads\easternplaguelands\plagueblockade\plagueblockade.wmo
+world\wmo\lorderon\collidabledoodads\hinterlands\trollcitypieces\aerietrollcityampatheater.wmo
+world\wmo\lorderon\collidabledoodads\hinterlands\trollcitypieces\aerietrollcityarena.wmo
+world\wmo\lorderon\collidabledoodads\hinterlands\trollcitypieces\aerietrollcitylevel1.wmo
+world\wmo\lorderon\collidabledoodads\hinterlands\trollcitypieces\aerietrollcitylevel2.wmo
+world\wmo\lorderon\collidabledoodads\hinterlands\trollcitypieces\aerietrollcitylevel3.wmo
+world\wmo\lorderon\collidabledoodads\hinterlands\trollcitypieces\aerietrollcitylevel4.wmo
+world\wmo\lorderon\collidabledoodads\hinterlands\trollcitypieces\aerietrollcitylevel5.wmo
+world\wmo\lorderon\collidabledoodads\hinterlands\trollcitypieces\aerietrollcitylevel6.wmo
+world\wmo\lorderon\collidabledoodads\hinterlands\trollcitypieces\aerietrollcitylevel7.wmo
+world\wmo\lorderon\collidabledoodads\plaguelandbridge\plaguelandsbridge.wmo
+world\wmo\lorderon\undercity\undercitywall01.wmo
+world\wmo\outland\draenibuildings\draenihuthooded01.wmo
+world\wmo\outland\draenibuildings\draenitower01.wmo
+world\wmo\outland\draenibuildings\outland_draeni_hut_1.wmo
+world\wmo\outland\humanbuildings\outlandhumantower02.wmo
+world\wmo\outland\humanbuildings\outlandhumantower03.wmo
+world\wmo\outland\humanbuildings\outlandhumantower04.wmo
+world\wmo\outland\humanbuildings\outlandruinedmagetower.wmo
+world\wmo\outland\humantank\humantank03.wmo
+world\wmo\outland\orcbuildings\outlandorcfortressruin01.wmo
+world\wmo\outland\orcbuildings\outlandorctower01.wmo
+world\wmo\outland\orcbuildings\outlandorctower02.wmo
+world\wmo\outland\orcbuildings\outlandorctower03.wmo
+world\wmo\outland\orcbuildings\outlandorctower04.wmo
+world\wmo\outland\orcbuildings\outlandorctower05.wmo
+world\wmo\playerhousing\human\humanlevelonetest.wmo
+world\wmo\playerhousing\human\humanlevelthreetest.wmo
+world\wmo\transports\passengership\transportship_a.wmo
