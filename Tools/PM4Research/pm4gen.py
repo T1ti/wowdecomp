@@ -1122,7 +1122,67 @@ SPLIT_R_EDGES = True  # the own cut splits a piece along vertical planes through
 # cutter plane each lies on), so a corner taken as on a height plane (SPLIT_ON_HEIGHT) is the split's corner too (alone: no change)
 
 
-def _r_edge_planes(R, planes):
+R_EDGE_ORDER = 'ring'  # the order the removed part's edges split a piece in: 'ring' (the cutter's outline clipped by the piece's sides,
+# then by the height bounds, its edges from the first corner left: a height edge comes where it cuts the outline); 'cutter': not
+# clipped by the piece's sides; None: the cutter's sides in ring order, then the 2 yd line, then the cutter's own plane
+R_EDGE_ORDER_EPS = 0.0  # experiment: yd, the outline clip's own on-tolerance
+
+
+def _clip_labelled(ring, f, label, eps):
+    """Sutherland-Hodgman over ring = [(xy, label of the edge that starts there)], keeping f >= 0; the new edge gets `label`."""
+    s = [f(p) for p, _ in ring]
+    s = [0.0 if abs(v) < eps else v for v in s] if eps else s
+    if all(v >= 0 for v in s):
+        return ring
+    out = []
+    for i in range(len(ring)):
+        (p, lab), (q, _) = ring[i], ring[(i + 1) % len(ring)]
+        sp, sq = s[i], s[(i + 1) % len(ring)]
+        if sp >= 0:
+            out.append((p, label if sp == 0 and sq < 0 else lab))
+        if sp * sq < 0:
+            out.append((p + (q - p) * (sp / (sp - sq)), label if sp > 0 else lab))
+    return out
+
+
+def _clipped_outline_order(C, P, pl, clr, with0, sides):
+    """R_EDGE_ORDER: {plane index: position} of the edges of the cutter's ring clipped to the piece P and to 0..clr over P's
+    plane. Plane indices as in subtract_cut: the sides, the clearance, the cutter's own plane."""
+    P = np.asarray(P, np.float64)
+    n, d = fit_plane(P)
+    nc, dc = pl
+    h = lambda q: (dc - nc[0] * q[0] - nc[1] * q[1]) / nc[2] - (d - n[0] * q[0] - n[1] * q[1]) / n[2]
+    ring = []
+    for i in range(len(C)):
+        e = C[(i + 1) % len(C)] - C[i]
+        if np.hypot(e[0], e[1]) >= 1e-9:
+            ring.append((np.asarray(C[i][:2], np.float64), len(ring)))
+    if len(ring) != sides:
+        return {}
+    if R_EDGE_ORDER == 'ring':
+        sa = np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1])
+        for i in range(len(P)):
+            a, e = P[i, :2], P[(i + 1) % len(P), :2] - P[i, :2]
+            ln = np.hypot(e[0], e[1])
+            if ln < 1e-9:
+                continue
+            nv = np.array([-e[1], e[0]]) / ln * (1 if sa > 0 else -1)
+            ring = _clip_labelled(ring, lambda q: nv @ (q - a), -1, R_EDGE_ORDER_EPS)
+            if len(ring) < 3:
+                return {}
+    for f, label in ((lambda q: h(q), sides + 1), (lambda q: clr - h(q), sides)):
+        if label > sides and not with0:
+            continue
+        ring = _clip_labelled(ring, f, label, R_EDGE_ORDER_EPS)
+        if len(ring) < 3:
+            return {}
+    pos = {}
+    for i, (_, lab) in enumerate(ring):
+        pos.setdefault(lab, i)
+    return pos
+
+
+def _r_edge_planes(R, planes, pos=None):
     R = np.asarray(R, np.float64)
     sa = np.sum(R[:, 0] * np.roll(R[:, 1], -1) - np.roll(R[:, 0], -1) * R[:, 1])
     out = []
@@ -1149,7 +1209,7 @@ def _r_edge_planes(R, planes):
         if bi == len(planes):
             continue
         out.append((bi, k, (nv, d)))
-    out.sort(key=lambda t: (t[0], t[1]))
+    out.sort(key=lambda t: (t[0], t[1]) if not pos else (pos.get(t[0], len(pos) + t[0]), t[1]))
     return [pl for _, _, pl in out]
 
 
@@ -1642,7 +1702,8 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                             nxt.append(P)
                             continue
                         if SPLIT_R_EDGES and _SPLIT_ON_ALL_ON:
-                            planes = _r_edge_planes(Ra, planes)
+                            planes = _r_edge_planes(Ra, planes, None if not R_EDGE_ORDER or order != 'edges' else _clipped_outline_order(
+                                cutters[w], P, pl[w], clr[w], plane0 is not None and plane0[w], ne[w]))
                         else:
                             planes = [(n_, d_) for n_, d_ in planes if _supports_cut_face(Ra, n_, d_)]
                         if strip > 0 and not CHORD_CLIP and (STRIP_ANY or (dzm[w] < h_at(w, np.mean(Ra, 0)) < clr[w] and

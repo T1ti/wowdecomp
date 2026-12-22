@@ -313,7 +313,8 @@ The recipe as far as the files pin it down; the subsections give the evidence.
       order between cutters and, among one cutter's finished floors, by the first of the cutter's vertices each contains; a finished floor that is not flat (a corner over 5 mm off its plane) as its fan triangles from vertex 0, each on its
       own plane; one of the same or a later group as its merged outline; 0.1–2 yd under their least-squares planes; a cut that
       would remove a part thinner than 5 cm is skipped, whatever its area; a thin strip between the 2 yd line and
-      the cutter's edge goes with a removed part of 0.3 yd² or more) and merge the pieces again, the cut pieces first
+      the cutter's edge goes with a removed part of 0.3 yd² or more; the piece is split along the removed part's edges in the ring
+      order of the cutter's outline clipped by the piece and by the two heights, from its first corner left) and merge the pieces again, the cut pieces first
       (ordered by first cutter, ties by last cutter), then the uncut polygons; drop step groups the merge makes into a single polygon ([Removed floor](#removed-floor));
       then the writer's finish on each polygon (edges under 0.1 yd collapsed, polygons under 0.01 yd² dropped), as if
       stage 1 were written to a per-WMO file and read back ([How the generator was built](#how-the-generator-was-built));
@@ -430,7 +431,9 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and parts split off thinner than 4 cm go with the removed part | 1060 | 3029 | 441 | 6812 | 1019 |
 | and the own cut skips a removed part by its width alone: under 5 cm, no area minimum | 1062 | 3042 | 441 | 6829 | 1019 |
 | and the own cut's corners within 2.5 cm of a height plane on it, split along the removed part's edges | 1067 | 3096 | 449 | 6838 | 1019 |
-| and the own cut's corners within 5 cm of any cutting plane on it (replaces both the snap and the 2.5 cm) | **1071** | **3237** | **465** | **7012** | **1019** |
+| and the own cut's corners within 5 cm of any cutting plane on it (replaces both the snap and the 2.5 cm) | 1071 | 3237 | 465 | 7012 | 1019 |
+| and the rules of 2026-12-15 / 16 (the cut by others on whole merged polygons, earlier groups' finished cutters, no cutters under 0.01 yd²; [What is left](#what-is-left)) | 1071 | 3544 | 487 | 7023 | 1019 |
+| and the removed part's edges in the ring order of the clipped cutter outline | **1071** | **3569** | **491** | **7076** | **1024** |
 
 The last row is the generator now; each row's rule is a `pm4gen` flag whose default turns it on
 (`pm4gen.changed_flags()` lists flags set away from their defaults, `pm4gen.reset_flags()` restores them). Of note: the cutter-plane bound alone takes 46_52 from 6270 to 6497 (the tower's roofs cross the roofs
@@ -686,6 +689,18 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
   removed width). Side planes only (`SPLIT_ON_SIDES`) the same screen as all planes; only corners under an own cutter's
   vertex (`SPLIT_ON_CXY` 3 / 5 / 7 / 10 cm) 2793 / 2859 / 2648 / 2560 on the screen against 2941.
 
+- **The splits follow the cutter's clipped outline in ring order (working, 2026-12-22; `R_EDGE_ORDER='ring'`).** In the cuts
+  that split along the removed part's edges, the order of the edges decides which of two lines runs on past their common
+  corner. The order is that of the cutter's outline (its own ring, from its vertex 0) clipped by the piece's sides, then
+  by its own plane (0) and the 2 yd bound, walked from the first corner left (Sutherland-Hodgman: a clip edge comes where it
+  cuts the outline, and last when it cuts vertex 0 off). Before, every cutter side came first and the two height lines
+  last. Evidence (46_52 alone, `hcorner.py` / `hc4.py` scratch): of the 591 corners between a cutter side and a height line
+  where the file runs exactly one of the two on, the side comes first in 291 of 297 where it precedes the height line in the
+  cutter's ring, and in 166 of 167 where the height line cuts vertex 0 off; the clipped ring orders 549 right, "sides first"
+  517, the heights clipped before the piece's sides 524, the receiver's ring clipped by the cutter 425, the reverse 42. Witnesses: Tower receiver
+  471 (cutter 574: side 1, its own plane, side 3) and Hovel 69. 32_23 1071 (no change), 29_18 3569 (+34 / -9), 29_19 491
+  (+4 / -0), 46_52 7076 (+78 / -25), 60_1 1024 (+5 / -0).
+
 <a id="generator-versions-by-tile"></a>**Generator versions by tile (2026-12-14).** The snap is a property of the
 tile, not of the model. Scored on and off on 13 more tiles with Cataclysm `_obj0` placements (`runw.py` scratch, WMO
 floors only), split by where each model is stored in the stock 3.3.5 client (hash lookup in common / common-2 /
@@ -881,7 +896,7 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1071 / 1349 (1376 generated) | 29_18 3237 / 5734, 29_19 465 / 766, 46_52 7012 / 9189, 60_1 1019 / 1048 |
+| WMO floors | 1071 / 1349 (1378 generated) | 29_18 3569 / 5734, 29_19 491 / 766, 46_52 7076 / 9189, 60_1 1024 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -890,8 +905,8 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1071 / 1349 (79%), 29_18 3544 / 5734, 29_19 487 / 766, 46_52 7023 / 9189,
-60_1 1019 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
+Scores now (exact rings): WMO floors 32_23 1071 / 1349 (79%), 29_18 3569 / 5734, 29_19 491 / 766, 46_52 7076 / 9189,
+60_1 1024 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
 **Where the misses are (2026-12-14).** By model, missed recorded rings: FARM and HumanTwoStory on 29_18 / 29_19
@@ -1522,6 +1537,15 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   3339 / 3321, five tiles at 0.42: 32_23 1071 (+2 / -2), 29_18 3508 (+1 / -37), 29_19 487, 46_52 7042 (+115 / -96),
   60_1 1019; 'beforerev' (in place, reverse list order, receiver pieces) 3343 (Hut02 201, Tower 362), 32_23 1055 (+7 /
   -23), 29_18 3377 (+32 / -199), 29_19 474 (+5 / -18) (46_52 and 60_1 not finished: the sequential cut is slow); with the group rule ('groupbeforerev') 32_23 1055, 29_19 487.
+- The clipped-ring split order's variants (2026-12-22; screen Hut01-04 + Tower + Hovel + Forge 3331 before, 3362 with the
+  rule): the outline not clipped by the piece's sides (`R_EDGE_ORDER='cutter'`) 3361, 29_18 3547 (+35 / -32), 29_19 490 (+4 /
+  -1), 60_1 1022 (+5 / -2); the outline clipped with the 5 cm on-tolerance (`R_EDGE_ORDER_EPS`) 3368, 29_18 3541 (+45 / -48),
+  29_19 487; the walk started at the first height edge (code not kept) 3013.
+- The removed width again, with the 5 cm on-tolerance in place (same screen, 3331; is the width rule only the
+  tolerance?): `WMO_MIN_REMOVED_WIDTH` 0 3297, 0.03 with `WMO_MIN_REST_WIDTH` 0 3309.
+- A near-miss corner as the crossing of the *neighbouring* receiver's cutter line with the shared edge (46_52 alone,
+  `nbr.py`): true on Fortress receivers 3918 / 3950 (1 mm, ours 9.8 mm off along the edge), but over the missed rings' corners
+  on a pre-cut edge 52 against 54 for the same corners slid 2 cm, so by chance; only on the cutter's own plane 13 against 2.5.
 - Isolated FARM 1092726 (68 / 82): `WMO_OWN_CASCADE_FAN` with replace 61, `WMO_OWN_CASCADE` 'pieces' / 'piecesmerge'
   66 / 66, `WMO_OWN_ORDER` reverse / highest 53 / 64, `WMO_OWN_PLANE_ORDER='heights'` 62, `CUT_RECV_ORDER` area / h
   57 / 57.
