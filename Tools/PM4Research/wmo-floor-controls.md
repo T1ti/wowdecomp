@@ -72,5 +72,10 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | the 32 ExcavationRopes of 29_18 left out of the input (not baked; `pm4diff.NOT_BAKED_MODELS`, 2026-12-22) | 5435 / 5733 | | | | | +24 / −0 |
 | the 2 yd cells of the own cut read as the leaves of an octree (`OWN_CUT_OCTREE`, 2026-12-22) | | 8496 / 9212 | | 1297 / 1358 | | +65 / −47 |
 | the small end triangles of a placed WMO polygon's fan dropped, corner 1 before the last one, instead of any small corner of the stage-1 polygon (`WMO_EAR_ORDER`, `WMO_EAR_DROP`, 2026-12-22) | | 8511 / 9213 | | | | +16 / −1 |
+| the link rule solved: portals, 2/3 yd step, line of sight (`link_floors`, 2026-12-22) | | 8523 / 9217 | 1041 / 1047 | | | +12 / −0 |
+| WMO vertices placed in float32 (`models.place`, 2026-12-22) | 5442 / 5731 | 8524 / 9216 | 1042 / 1046 | | | +16 / −7 |
+| the cut's plane from the frame routine, heights summed x, y, z, crossings in ring order (`floor_frame`, 2026-12-22) | 5508 / 5727 | 8535 / 9216 | | | 727 / 767 | +106 / −22 |
+| edges are one within 10 mm, as the pool; the slope test in model space (2026-12-22) | | 8536 / 9217 | | | | +1 / −0 |
+| the cut's plane distance summed x, z, y; the own cut in float32 (`WMO_CLIP_F32`, 2026-12-22) | 5516 / 5729 | 8538 / 9217 | | | | +13 / −3 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).

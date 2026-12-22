@@ -7,7 +7,7 @@ import os
 import math
 import struct
 import numpy as np
-from pm4lib import chunks, placement_world
+from pm4lib import ORIGIN, chunks, placement_world
 
 ROOT = os.environ.get('WOW_CLIENT_ROOT', '')
 _m2_cache = {}
@@ -178,13 +178,19 @@ def unplace(W, placement):
     return L / (placement.get('scale', 1024) / 1024.0)
 
 
+def _f32(v):
+    return np.asarray(v, np.float32).astype(np.float64)
+
+
 def place(V, placement):
-    """Model-local vertices to world, as MODF/MDDF place them (rotation() above, scale / 1024)."""
+    """Model-local vertices to world, as MODF/MDDF place them (scale / 1024). Yaw only: in float32 as the bake did it, bit for bit in the stored
+    frame ((c x - s y) + position, the angle in radians and its cosine and sine float32); tilted: rotation() above."""
     W = V * (placement.get('scale', 1024) / 1024.0)
     if placement['rot'][0] or placement['rot'][2]:
-        Wr = W @ rotation(placement).T
-    else:   # yaw only: the exact arithmetic the earlier studies used
-        a = math.radians(placement['rot'][1] + 180.0)
-        ca, sa = math.cos(a), math.sin(a)
-        Wr = np.c_[ca * W[:, 0] - sa * W[:, 1], sa * W[:, 0] + ca * W[:, 1], W[:, 2]]
-    return Wr + placement_world(np.array(placement['pos']))
+        return W @ rotation(placement).T + placement_world(np.array(placement['pos']))
+    W, a = _f32(W), float(_f32(_f32(placement['rot'][1]) * _f32(0.017453292)))
+    ca, sa = float(_f32(math.cos(a))), float(_f32(math.sin(a)))
+    p1, p2, p0 = (float(v) for v in placement['pos'])       # the stored frame's y, z, x
+    x = _f32(_f32(_f32(ca * W[:, 0]) - _f32(sa * W[:, 1])) + p0)
+    y = _f32(_f32(_f32(sa * W[:, 0]) + _f32(ca * W[:, 1])) + p1)
+    return np.c_[ORIGIN - x, ORIGIN - y, _f32(W[:, 2] + p2)]

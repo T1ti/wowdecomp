@@ -1,11 +1,13 @@
-"""Chunk-by-chunk diff of pm4gen.py's reference PM4 against Blizzard's file (docs/PM4.md, "Reference generator").
+"""Diff of pm4gen.py's reference PM4 against Blizzard's file (docs/PM4.md, "Reference generator"): the whole written file field
+by field, or stage by stage.
 
     set PM4_DATA=...  and  WOW_CLIENT_ROOT=<extracted client>
+    python -I pm4diff.py 32_23 OUT.pm4      (write the generated file to OUT.pm4 and compare every field)
     python -I pm4diff.py 32_23              (all stages)
     python -I pm4diff.py 32_23 --stage mprr  (one stage: mprr, mscn, mprl, floors, layout, mslk)
     python -I pm4diff.py 29_18 --refit-scale (refit the M2 scales the Cataclysm _obj0 re-quantized)
 
-Each stage is scored on its own: a stage that needs upstream data (MPRL needs the polygons and the MPRR leaves, MSCN
+Without a file each stage is scored on its own: a stage that needs upstream data (MPRL needs the polygons and the MPRR leaves, MSCN
 the polygons and links) is fed Blizzard's own upstream chunks, so an error upstream does not count twice. The last
 lines give the end-to-end polygon score (generated WMO and M2 floors against the file's polygons).
 """
@@ -190,20 +192,19 @@ def m2_cut_triangles(x, y, p, objs):
     return out
 
 
-def diff_mscn(x, y, p, objs=None):
-    """MSCN polygon points from Blizzard's polygons."""
-    n = len(p.msur)
-    cut = m2_cut_triangles(x, y, p, objs) if objs else set()
-    d = np.array([np.linalg.norm(G.centroid(p.polygon(i), i in cut).astype(np.float64) - p.mscn[i]) for i in range(n)])
-    tri = p.msur['n'] == 3
-    print('MSCN (polygon points, from Blizzard polygons)')
-    line('triangles: (a+b+c)*0.33333, exact for M2 cut pieces, within 0.003 yd (float32 grain)', int((d[tri] < 0.003).sum()), int(tri.sum()))
-    m2t = tri & (p.msur['cls'] == 3)
-    line('  M2 triangles', int((d[m2t] < 0.003).sum()), int(m2t.sum()), '%d cut pieces' % len(cut))
-    line('4+ corners: area centroid within 0.006 yd (xy) ', int(sum(np.linalg.norm(G.centroid(p.polygon(i))[:2] - p.mscn[i, :2]) < 0.006
-                                                                for i in np.flatnonzero(~tri))), int((~tri).sum()))
-    line('4+ corners: z on the plane within 0.01 yd', int(sum(abs(float(G.centroid(p.polygon(i))[2]) - float(p.mscn[i, 2])) < 0.01
-                                                             for i in np.flatnonzero(~tri))), int((~tri).sum()))
+def diff_mscn(p):
+    """MSCN polygon points and MSUR planes from Blizzard's polygons."""
+    print('MSCN, MSUR (from Blizzard polygons, pm4gen.floor_frame)')
+    P = [[tuple(q) for q in p.polygon(i).tolist()] for i in range(len(p.msur))]
+    raw = [G.floor_frame(q, False) for q in P]
+    made = [G.floor_frame(q) for q in P]
+    # which triangles a cut or a merge made is only known from the model; here the better of the two forms counts
+    pick = [min((f for f in fs if f), key=lambda f: abs(np.array(f[0]) - p.mscn[i]).max(), default=((0, 0, 0), (0, 0, 1), 0)) for i, fs in enumerate(zip(raw, made))]
+    for name, sel in (('triangles', p.msur['n'] == 3), ('4 or more corners', p.msur['n'] > 3)):
+        ids = np.flatnonzero(sel)
+        _alike('%s: point' % name, ((pick[i][0], p.mscn[i]) for i in ids), .004)
+        _alike('%s: normal' % name, ((pick[i][1], p.msur['nrm'][i]) for i in ids), 2e-7)
+        _alike('%s: plane distance' % name, ((pick[i][2], p.msur['d'][i]) for i in ids), .004)
 
 
 def diff_mprl(x, y, p, **kw):
@@ -385,7 +386,7 @@ def diff_mslk(x, y, p, objs):
     for j, r in enumerate(p.mslk):
         if r['tile'] == me:
             real[(int(own[j]), int(r['edge']), int(r['ref']))] = int(r['flags'])
-    gen = {(a, e, b): f for (a, b), (f, e, _) in links.items()}
+    gen = {(a, e, b): f for (a, b), (f, e, *_) in links.items()}
     print('MSLK (same-tile links from Blizzard polygons, %.1f s)' % (time.time() - t0))
     both = set(real) & set(gen)
     line('links (owner, edge, target) found', len(both), len(real), 'generated %d, extra %d' % (len(gen), len(set(gen) - set(real))))
@@ -394,6 +395,117 @@ def diff_mslk(x, y, p, objs):
         rk = {k for k, v in real.items() if v == f}
         line('  flag %#04x: found / flag equal' % f, len(rk & set(gen)), len(rk), 'flag equal %d' % sum(gen[k] == f & 0xF for k in rk & set(gen)))
     return links
+
+
+def _alike(name, pairs, near=None):
+    """One field over matched records: equal bit for bit, and within `near`."""
+    pairs = list(pairs)
+    a, b = (np.array([q[k] for q in pairs], np.float64).reshape(len(pairs), -1) for k in (0, 1))
+    off = np.abs(a - b).max(1) if len(pairs) else np.zeros(0)
+    line(name, int((off == 0).sum()), len(pairs), '' if near is None else 'within %g: %d' % (near, (off <= near).sum()))
+
+
+def _links(p, tile):
+    """{(owner, target tile, target): (record, portal corners or None, its MSCN point)} of a file."""
+    own, (first, n) = p.link_owner(), p.portal_window()
+    points = p.mscn[len(p.msur):]
+    return {(int(own[j]), int(r['tile']) & 0xFFFF, int(r['ref'])): (r, p.mspv[p.mspi[first[j]:first[j] + n[j]]] if n[j] else None, points[r['conn']])
+            for j, r in enumerate(p.mslk)}
+
+
+def diff_file(x, y, p, g, around=None):
+    """Two PM4 files of one tile, chunk by chunk and field by field: p recorded, g generated. Polygons are paired by shape
+    (match_polygons), everything else through them. around: {tile id: {recorded polygon: generated polygon}} of neighbour tiles."""
+    print('File, chunk by chunk (recorded bytes / generated bytes)')
+    for (name, a), (other, b) in zip(p.raw, g.raw):
+        print('  %s%s %9d %9d  %s' % (name, '' if name == other else ' against ' + other, len(a), len(b), 'identical' if a == b else ''))
+    P, Q = [p.polygon(i) for i in range(len(p.msur))], [g.polygon(i) for i in range(len(g.msur))]
+    pairs, same0 = match_polygons(P, Q)
+    back = {j: i for i, j in pairs.items()}
+    turn = {i: 0 if i in same0 else next(k for k in range(len(P[i])) if np.all(np.linalg.norm(np.roll(Q[j], -k, 0) - P[i], axis=1) <= G.CORNER_TOL))
+            for i, j in pairs.items()}
+    M = sorted(pairs.items())
+    print('MSUR')
+    line('polygons in both (generated %d)' % len(Q), len(M), len(P))
+    line('  at the same index', sum(i == j for i, j in M), len(M))
+    line('  in the same order as the pair before', sum(b[1] > a[1] for a, b in zip(M, M[1:])), max(len(M) - 1, 0))
+    line('  vertex 0 the same', len(same0), len(M))
+    for f in ('cls', 'n', 'nlinks', 'pad', 'objZ'):
+        line('  ' + {'cls': 'class', 'n': 'vertex count', 'nlinks': 'link count', 'pad': 'byte 3', 'objZ': 'object height'}[f],
+             sum(p.msur[f][i] == g.msur[f][j] for i, j in M), len(M))
+    kept = [(i, j) for i, j in M if i in same0]
+    for name, m in (('triangles', [q for q in kept if len(P[q[0]]) == 3]), ('4 or more corners', [q for q in kept if len(P[q[0]]) > 3])):
+        _alike('  normal, %s' % name, ((p.msur['nrm'][i], g.msur['nrm'][j]) for i, j in m), 2e-7)
+        _alike('  plane distance, %s' % name, ((p.msur['d'][i], g.msur['d'][j]) for i, j in m), .002)
+    print('MSVT, MSVI')
+    line('vertices (count)', min(len(g.msvt), len(p.msvt)), max(len(g.msvt), len(p.msvt)))
+    _alike('  corners of paired polygons', ((u, v) for i, j in M for u, v in zip(P[i], np.roll(Q[j], -turn[i], 0))), .001)
+    print('MSCN')
+    for name, m in (('triangles', [q for q in M if len(P[q[0]]) == 3]), ('4 or more corners', [q for q in M if len(P[q[0]]) > 3])):
+        _alike('  polygon point, %s' % name, ((p.mscn[i], g.mscn[j]) for i, j in m), .006)
+    print('MSLK, MSPV, MSPI')
+    me = y << 8 | x
+    around = dict(around or {})
+    around[me] = pairs
+    A, B = _links(p, me), _links(g, me)
+    for where, inside in (('same tile', True), ('other tiles', False)):
+        theirs = {k: v for k, v in A.items() if (k[1] == me) == inside}
+        ours = {k for k in B if (k[1] == me) == inside}
+        between = {k: (pairs[k[0]], k[1], around[k[1]][k[2]]) for k in theirs if k[0] in pairs and k[2] in around.get(k[1], ())}
+        line('links, %s: recorded ones whose two polygons we have' % where, len(between), len(theirs), 'generated %d' % len(ours))
+        for kind in (1, 2, 4):
+            m = {k: q for k, q in between.items() if theirs[k][0]['flags'] & 7 == kind}
+            hit = [(theirs[k], B[q]) for k, q in m.items() if q in B]
+            ends = set(between.values())
+            other = {(a, t, b) for a, t, b in ours if a in back and b in set(around.get(t, {}).values()) and int(B[a, t, b][0]['flags']) & 7 == kind and (a, t, b) not in ends}
+            line('  flag %d found' % kind, len(hit), len(m), 'ours only %d' % len(other))
+            if not hit:
+                continue
+            line('    flag byte (0x10 left out)', sum((u[0]['flags'] ^ v[0]['flags']) & 0xEF == 0 for u, v in hit), len(hit),
+                 'recorded with 0x10: %d' % sum(bool(u[0]['flags'] & 0x10) for u, _ in hit))
+            line('    edge (vertex 0 may differ)', sum(u[0]['edge'] == v[0]['edge'] for u, v in hit), len(hit))
+            _alike('    MSCN point', ((u[2], v[2]) for u, v in hit), .003)
+            if kind > 1:
+                full = [(u[1], v[1]) for u, v in hit if u[1] is not None and v[1] is not None and len(u[1]) == len(v[1])]
+                line('    portal of as many corners', len(full), len(hit))
+                _alike('    portal corners', ((a, b) for u, v in full for a, b in zip(u, v)), .0101)
+    line('connection ids (count)', min(len(g.mscn) - len(Q), len(p.mscn) - len(P)), max(len(g.mscn) - len(Q), len(p.mscn) - len(P)))
+    print('MPRR, MPRL')
+    if not len(g.mprr_bytes):
+        print('  not generated: no root ADT for the tile')
+    else:
+        (T, L), (T2, L2) = p.type_raster(), g.type_raster()
+        line('cells of the same type', int((T == T2).sum()), T.size)
+        wet = ((T & 8) > 0) & ((T2 & 8) > 0)
+        line('  liquid height where both are liquid', int((L == L2)[wet].sum()), int(wet.sum()))
+        (raw, leaf), (raw2, leaf2) = p.mprr_nodes(), g.mprr_nodes()
+        line('nodes (count)', min(len(raw), len(raw2)), max(len(raw), len(raw2)))
+
+        def contacts(f, raw, leaf, name):
+            own = mprl_owner(f, raw, leaf)
+            return {(tuple(raw[own[j], 2:].tolist()), name(int(r['surface']))): r for j, r in enumerate(f.mprl)}
+        leaves, leaves2 = ({tuple(r[2:].tolist()): (int(r[0]) >> 24, int(r[1])) for r in raw_[m]} for raw_, m in ((raw, leaf), (raw2, leaf2)))
+        line('leaves: same square, type and liquid height', sum(leaves2.get(k) == v for k, v in leaves.items()), len(leaves), 'generated %d' % len(leaves2))
+        C, D = contacts(p, raw, leaf, lambda i: i), contacts(g, raw2, leaf2, lambda j: back.get(j, -1 - j))
+        both = [(C[k], D[k]) for k in C if k in D]
+        line('contacts (leaf square, polygon)', len(both), len(C), 'generated %d' % len(D))
+        line('  edge', sum(a['edge'] == b['edge'] for a, b in both), len(both))
+        _alike('  position', ((a['p'], b['p']) for a, b in both), .02)
+    print('MSHD')
+    print('  recorded %s, generated %s: not understood' % (p.mshd[:3].tolist(), g.mshd[:3].tolist()))
+    return pairs
+
+
+def write_and_diff(x, y, p, objs, path):
+    """Generates the tile's file, writes it to path and compares it with the recorded one (diff_file)."""
+    around = G.tile_neighbours(x, y, objs, baked_objects)
+    G.write_pm4(path, G.tile_file(x, y, objs, around=around))
+    paired = {}
+    for (a, b), (polys, _) in around.items():
+        if os.path.exists(pm4_path(a, b)):
+            q = Pm4(pm4_path(a, b))
+            paired[b << 8 | a] = match_polygons([q.polygon(i) for i in range(len(q.msur))], [f['P'] for f in polys])[0]
+    diff_file(x, y, p, Pm4(path), paired)
 
 
 def main():
@@ -410,11 +522,14 @@ def main():
     objs = baked_objects(x, y)
     if '--refit-scale' in sys.argv:
         print('M2 scales refitted on %d placements (comparison-source correction)' % refit_m2_scales(x, y, p, objs))
+    if len(args) > 1:
+        write_and_diff(x, y, p, objs, args[1])
+        return
     print('Tile %s: %d MODF, %d MDDF rows used' % (tile, sum(o['kind'] == 'wmo' for o in objs), sum(o['kind'] == 'm2' for o in objs)))
     if stage in (None, 'mprr'):
         diff_mprr(x, y, p, objs)
     if stage in (None, 'mscn'):
-        diff_mscn(x, y, p, objs)
+        diff_mscn(p)
     if stage in (None, 'mprl'):
         diff_mprl(x, y, p)
     if stage in (None, 'mslk'):

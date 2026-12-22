@@ -1,9 +1,9 @@
-"""Reference PM4 generator: rebuilds a tile's PM4 chunks from the ADT, the WMOs and the M2s, with the rules of
-docs/PM4.md ("How the data was generated"). Research code: it builds the chunks in memory for pm4diff.py to compare
-with Blizzard's file; it writes no PM4 file.
+"""Reference PM4 generator: rebuilds a tile's PM4 file from the ADT, the WMOs and the M2s, with the rules of
+docs/PM4.md ("How the data was generated"). Research code; pm4diff.py compares its output with Blizzard's file.
 
     set PM4_DATA=...  and  WOW_CLIENT_ROOT=<extracted client>
-    python -I pm4diff.py 32_23
+    python -I pm4gen.py 32_23 development_32_23.pm4     (write the tile's file)
+    python -I pm4diff.py 32_23 development_32_23.pm4    (write it and compare it field by field)
 
 Coordinates: everything here is in the stored (MSVT) frame, s = (ORIGIN - worldX, ORIGIN - worldY, worldZ), unless a
 name says world. s[1] runs along the file's x (MPRR cell x), s[0] along the file's y (MPRR cell y).
@@ -13,12 +13,12 @@ stage at a time):
   objects()          placed collision triangles of the tile's MODF and MDDF rows
   terrain_types()    the 512 x 512 MPRR cell types and liquid heights
   build_mprr()       the minimal quadtree, nodes in depth-first order per chunk
-  polygon_point()    MSCN polygon points
+  floor_frame()      a polygon's normal, plane distance (MSUR) and graph point (MSCN)
   contacts()         MPRL records for given leaves and polygons
   wmo_floors()       WMO floor polygons of one placement
   m2_floors()        M2 floor polygons of one placement
-  link_floors()      MSLK links, their flags and portal middles
-Not written yet: the layout writer (MSVT/MSVI/MSUR order) and the portal quads.
+  link_floors()      MSLK links, their flags and portals (MSPV)
+  tile_file(), write_pm4()   all chunks of a tile and its file; MSHD's three numbers are not understood and written as 0
 
 The floors, in the order the code runs by default (sections below in the same order):
   directed_merge(), _ring_merge()   the one merge, over shared vertices and over rings that keep their own corners: _join_turns tests
@@ -82,8 +82,9 @@ WELD = 5e-3  # yd: closer corners are one vertex in the older merge (directed_me
 M2_CLEARANCE = 2.0  # yd: a floor less than this under a walkable face is cut away, on M2s and WMOs
 # yd: a corner this close to a plane is on it, in the clip and in the splits (own-cut replay: 0.048 / 0.052 lose)
 CLIP_EPS = 0.05
-# the float32 sums of a floor's plane in the order MSUR's stored normals and distances have: n.q = (nx x + nz z) + ny y, |n|2 = (z + y) + x
-PLANE_DOT_ORDER = True
+# ---- a floor's point and plane (floor_frame)
+THIRD_POINT = float(np.float32(0.33333))  # the routine's third for a model triangle's point: it shifts the point by 1e-5 of its coordinates
+_THIRD = float(np.float32(1 / 3))
 # yd2: a clipped cutter with an edge whose squared length (seen from above) is under this does not cut (None: off): the 0.001 of
 # EAR_MIN_CROSS2 (112 WMOs, stage 1: 0.0004 +46 / -0, 0.0006 +71 / -1, 0.001 +81 / -2, 0.0012 +81 / -22, 0.0016 +80 / -41)
 CLIP_EDGE_MIN2 = 0.001
@@ -99,8 +100,9 @@ LINK_COLLINEAR = 0.1  # yd: flag 2 when both ends of B's edge lie this close to 
 LINK_GAP = 1.0  # yd: a gap link's part of B's edge lies at most this far in front of A's edge
 LINK_EYE = 1 / 3  # yd: the sight line starts this far over the polygon's centre (one foot) and ends in the portal's middle
 LINK_COVER = True  # a gap link is refused when a collinear link's portal on the same edge holds its portal's middle
-LINK_MIN_WIDTH = 0.01  # yd: the narrowest portal
-LINK_MIN_AREA = 0.01  # yd2: the smallest portal
+
+LINK_ON = 0.01  # yd: a wall corner this close to a clipping plane is on it
+LINK_STEP = 2 / 3  # yd: flag 8 when the portal opens this far (two feet) over the floor
 
 # ---- WMO floors: which collision faces are floors (_wmo_sources)
 # yd2: walkable WMO source triangles under this 3D area are not floors: |cross product|^2 < 0.001, as EAR_MIN_CROSS2
@@ -162,9 +164,6 @@ STAGE1_RING_MERGE = True
 # yd: over the finished polygons of a tile, a corner nearer than this on every axis to an earlier one becomes that one
 # (_pool_corners; None: off). 614 of the 616 recorded files have no two corners closer
 TILE_WELD = 0.01
-# MSCN sources of an output polygon: stage-1 polygons wholly inside keep their triangles (32_23 423 / 499; fan triangles
-# only 410)
-WMO_FAN_MSCN_PARTS = True
 
 # ---- speed: the same output either way
 OWN_CUT_CACHE = True  # the own cut computed once per model and inputs, reused by every placement
@@ -892,56 +891,68 @@ def tile_clip_ordered(P, x, y):
 
 # ================================================================ MSCN polygon points
 
-def centroid(P, cut=False):
-    """MSCN point of a polygon (stored frame, float64 in, float32 out): triangles (a + b + c) * 0.33333 (the routine's
-    constant, which shifts the point by 1e-5 of the coordinates), or the exact mean for a triangle made by a cut (cut=True:
-    every M2 triangle with a corner off the model's vertices has it, none of the others), other polygons the area
-    centroid in xy, z from the fan triangles. docs/PM4.md, "MSCN"."""
-    P = np.asarray(P, np.float64)
-    if len(P) == 3:
-        return (P.mean(0) if cut else P.sum(0) * 0.33333).astype(np.float32)
-    X, Y = P[:, 0], P[:, 1]
-    X1, Y1 = np.roll(X, -1), np.roll(Y, -1)
-    cr = X * Y1 - X1 * Y
-    A = cr.sum() / 2
-    if abs(A) < 1e-12:
-        return P.mean(0).astype(np.float32)
-    cx, cy = ((X + X1) * cr).sum() / (6 * A), ((Y + Y1) * cr).sum() / (6 * A)
-    # z: the fan triangles from vertex 0, weighted by their xy areas (polygons are not exactly planar; best of the
-    # tested formulas, 0.81-0.83 within 0.01 yd on 32_23 and 46_52)
-    a = P[0]
-    b, c = P[1:-1], P[2:]
-    w = 0.5 * ((b[:, 0] - a[0]) * (c[:, 1] - a[1]) - (c[:, 0] - a[0]) * (b[:, 1] - a[1]))
-    z = ((a[2] + b[:, 2] + c[:, 2]) / 3 * w).sum() / w.sum() if abs(w.sum()) > 1e-12 else P[:, 2].mean()
-    return np.array([cx, cy, z], np.float32)
+_F32 = struct.Struct('f')
 
 
-def source_centroid(sources):
-    """MSCN point of a merged polygon of 4 or more corners from the pieces the merge joined (stored frame convex polygons):
-    their centroids weighted by their 3D areas. On the WMO polygons the generator reproduces it fits better than the
-    outline's area centroid: xy (0.006 yd) 1541 of 1730 against 1331 on 46_52, 290 / 335 against 275 on 32_23, 744 / 817
-    against 699 on 29_18; z (0.01 yd) 1538 against 1370 on 46_52. docs/PM4.md, "MSCN"."""
-    cs, ws = [], []
-    for Q in sources:
-        Q = np.asarray(Q, np.float64)
-        for k in range(1, len(Q) - 1):
-            t = np.array([Q[0], Q[k], Q[k + 1]])
-            ws.append(0.5 * np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])))
-            cs.append(t.mean(0))
-    ws = np.array(ws)
-    if not len(ws) or ws.sum() < 1e-12:
+def _f32(v):
+    """v rounded to float32."""
+    return _F32.unpack(_F32.pack(v))[0]
+
+
+def _dot32(n, q, order):
+    """n . q in float32, the three products added in this order."""
+    p = {'x': _f32(n[0] * q[0]), 'y': _f32(n[1] * q[1]), 'z': _f32(n[2] * q[2])}
+    return _f32(_f32(p[order[0]] + p[order[1]]) + p[order[2]])
+
+
+def _triangle_normal(a, b, c):
+    """((b - a) x (c - a), its length) in float32."""
+    u, v = [_f32(b[k] - a[k]) for k in range(3)], [_f32(c[k] - a[k]) for k in range(3)]
+    n = [_f32(_f32(u[i] * v[j]) - _f32(u[j] * v[i])) for i, j in ((1, 2), (2, 0), (0, 1))]
+    return n, _f32(math.sqrt(_dot32(n, n, 'zyx')))
+
+
+def floor_frame(P, made=True):
+    """A floor's graph point (MSCN) and plane (MSUR): (point, n, d), every operation in float32. P: a list of corners (stored frame).
+    A model's triangle nothing was joined to or cut from (made=False): (a + b + c) * 0.33333 and its own normal, of the first three corners also
+    when the tile's border made it a quad. A polygon a merge or a cut made: the triangles (corner i, corner i + 1, last corner), their centres and unit normals weighted by their share of the area, the normal's length made 1 again.
+    None for a polygon without area."""
+    m = len(P)
+    if not made:
+        n, ln = _triangle_normal(*P[:3])
+        if ln <= 0:
+            return None
+        inv = _f32(1.0 / ln)
+        n = tuple(_f32(v * inv) for v in n)
+        return tuple(_f32(_f32(_f32(P[0][k] + P[1][k]) + P[2][k]) * THIRD_POINT) for k in range(3)), n, -_dot32(n, P[0], 'xyz')
+    parts, total = [], 0.0
+    for i in range(m - 2):
+        a, b, c = P[i], P[i + 1], P[-1]
+        n, ln = _triangle_normal(a, b, c)
+        total = _f32(total + ln)
+        if ln > 0:
+            inv = _f32(1.0 / ln)
+            parts.append((ln, [_f32(_f32(_f32(a[k] + b[k]) + c[k]) * _THIRD) for k in range(3)], [_f32(v * inv) for v in n]))
+    if total <= 0:
         return None
-    return ((np.array(cs) * ws[:, None]).sum(0) / ws.sum()).astype(np.float32)
+    inv, point, n = _f32(1.0 / total), [0.0] * 3, [0.0] * 3
+    for ln, centre, normal in parts:
+        w = _f32(ln * inv)
+        point = [_f32(point[k] + _f32(centre[k] * w)) for k in range(3)]
+        n = [_f32(n[k] + _f32(normal[k] * w)) for k in range(3)]
+    ln = _f32(math.sqrt(_dot32(n, n, 'xzy')))
+    if ln <= 0:
+        return None
+    inv = _f32(1.0 / ln)
+    n = tuple(_f32(v * inv) for v in n)
+    return tuple(point), n, -_dot32(n, P[0], 'xzy')
 
 
-def polygon_point(P, cut=False, sources=None, clipped=False):
-    """The MSCN point the generator writes for a polygon: centroid() for triangles and for clipped polygons,
-    source_centroid() for merged polygons of 4 or more corners."""
-    if len(P) >= 4 and sources is not None and not clipped:
-        c = source_centroid(sources)
-        if c is not None:
-            return c
-    return centroid(P, cut)
+def polygon_point(P, made=True):
+    """The MSCN point of a polygon (floor_frame)."""
+    P = np.asarray(P, np.float32).astype(np.float64)
+    frame = floor_frame([tuple(q) for q in P.tolist()], made)
+    return np.array(frame[0] if frame else P.mean(0), np.float32)
 
 
 # ================================================================ MPRL contacts
@@ -1231,18 +1242,9 @@ def _ring_merge(rings, classes, tol=None):
 
 # ================================================================ the cut as one polygon clip
 
-_F32 = struct.Struct('f')
-
-
-def _f32(v):
-    """v rounded to float32."""
-    return _F32.unpack(_F32.pack(v))[0]
-
-
 def _clip_ring(R, s, eps, f32=False):
     """Sutherland-Hodgman: ring R (tuples) kept where s >= 0, a corner with |s| < eps on the plane. None when no corner is in
-    front (nothing left, also when every corner is on the plane), R itself when none is behind. A crossing is computed from
-    the edge's ends in a fixed order."""
+    front (nothing left, also when every corner is on the plane), R itself when none is behind."""
     s = [0.0 if -eps < v < eps else v for v in s]
     if max(s) <= 0:
         return None
@@ -1255,21 +1257,21 @@ def _clip_ring(R, s, eps, f32=False):
         if sp >= 0:
             out.append(p)
         if sp * sq < 0:
-            if p > q:
-                p, q, sp, sq = q, p, sq, sp
             if f32:
                 t = _f32(sp / _f32(sp - sq))
                 out.append(tuple(_f32(a + _f32(_f32(b - a) * t)) for a, b in zip(p, q)))
                 continue
+            if p > q:
+                p, q, sp, sq = q, p, sq, sp
             t = sp / (sp - sq)
             out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t))
     out = _drop_repeats(out)
     return out if len(out) >= 3 and _has_area(out) else None
 
 
-def _edge_planes(P, f32=False):
+def _edge_planes(P, f32=False, every=False):
     """The vertical planes through ring P's edges in ring order: (nx, ny, d), inside n.q - d >= 0. f32: the edge's
-    perpendicular times the reciprocal of its length, through the edge's first corner."""
+    perpendicular times the reciprocal of its length, through the edge's first corner. An edge without length has none (every: None)."""
     m = len(P)
     sg = 1.0 if sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(m)) > 0 else -1.0
     out = []
@@ -1284,6 +1286,8 @@ def _edge_planes(P, f32=False):
         elif ln > 1e-6:
             nx, ny = -(by - ay) / ln * sg, (bx - ax) / ln * sg
             out.append((nx, ny, nx * ax + ny * ay))
+        elif every:
+            out.append(None)
     return out
 
 
@@ -1294,36 +1298,22 @@ def _edge_sides(R, nx, ny, d, f32=False):
     return [nx * q[0] + ny * q[1] - d for q in R]
 
 
-def _height_sides_f32(P, clearance):
-    """Two functions in float32: a ring's distances over P's plane (Newell normal from the corners relative to vertex 0),
-    and under that plane through vertex 0 raised by `clearance`. None for a vertical P."""
-    rel = [[_f32(q[k] - P[0][k]) for k in range(3)] for q in P]
-    n = [0.0, 0.0, 0.0]
-    for a, b in zip(rel, rel[1:] + rel[:1]):
-        for k in range(3):
-            u, v = (k + 1) % 3, (k + 2) % 3
-            n[k] = _f32(n[k] + _f32(_f32(a[u] * b[v]) - _f32(a[v] * b[u])))
-    if abs(n[2]) < 1e-12:
+def _height_sides_f32(P, clearance, made):
+    """Two functions in float32: a ring's distances over P's plane (floor_frame), and under that plane through vertex 0 raised by `clearance`.
+    None for a vertical P."""
+    frame = floor_frame(P, made)
+    if frame is None or abs(frame[1][2]) < 1e-12:
         return None
-    if PLANE_DOT_ORDER in (True, 'length'):
-        inv = _f32(1.0 / _f32(math.sqrt(_f32(_f32(_f32(n[2] * n[2]) + _f32(n[1] * n[1])) + _f32(n[0] * n[0])))))
-    else:
-        inv = _f32(1.0 / _f32(math.sqrt(_f32(_f32(_f32(n[0] * n[0]) + _f32(n[1] * n[1])) + _f32(n[2] * n[2])))))
-    n = [_f32(v * inv) * (1.0 if n[2] > 0 else -1.0) for v in n]
-
-    def dot(q):
-        if PLANE_DOT_ORDER in (True, 'dot'):
-            return _f32(_f32(_f32(n[0] * q[0]) + _f32(n[2] * q[2])) + _f32(n[1] * q[1]))
-        return _f32(_f32(_f32(n[0] * q[0]) + _f32(n[1] * q[1])) + _f32(n[2] * q[2]))
-    d0, d1 = dot(P[0]), dot((P[0][0], P[0][1], _f32(P[0][2] + clearance)))
-    return (lambda R: [_f32(dot(q) - d0) for q in R]), (lambda R: [_f32(d1 - dot(q)) for q in R])
+    n = frame[1]
+    d, top = -_dot32(n, P[0], 'xzy'), -_dot32(n, (P[0][0], P[0][1], _f32(P[0][2] + clearance)), 'xzy')
+    return (lambda R: [_f32(_dot32(n, q, 'xyz') + d) for q in R]), (lambda R: [-_f32(_dot32(n, q, 'xyz') + top) for q in R])
 
 
-def _clipped_cutter(P, C, clearance, f32=False):
+def _clipped_cutter(P, C, clearance, f32=False, made=True):
     """What is left of cutter C (a ring) over polygon P, or None: C clipped by the vertical planes through P's edges, then by
-    P's plane (Newell, vertex 0) and by the plane `clearance` over it."""
+    P's plane (through vertex 0) and by the plane `clearance` over it. made: see floor_frame."""
     if f32:
-        sides = _height_sides_f32(P, clearance)
+        sides = _height_sides_f32(P, clearance, made)
         if sides is None:
             return None
         R = C
@@ -1349,11 +1339,11 @@ def _clipped_cutter(P, C, clearance, f32=False):
     return R and _clip_ring(R, [(clearance - (q[2] - a * q[0] - b * q[1] - c)) * w for q in R], CLIP_EPS)
 
 
-def _clip_cut_piece(P, C, clearance, finish=True, f32=False):
+def _clip_cut_piece(P, C, clearance, finish=True, f32=False, made=True):
     """Piece P without what lies under cutter C: the parts left (in split order), or None when C does not cut it.
     P is split along the edges of what is left of C over it (_clipped_cutter), in that ring's order; the part inside them
     all goes."""
-    R = _clipped_cutter(P, C, clearance, f32)
+    R = _clipped_cutter(P, C, clearance, f32, made)
     if R is None:
         return None
     if CLIP_EDGE_MIN2 and any((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 < CLIP_EDGE_MIN2
@@ -1414,8 +1404,9 @@ def _wmo_sources(o):
     """(normal z, faces that cut, faces that are floors) per collision triangle of a placement; None, None without a
     walkable face."""
     L, f = wmo_collision(o['m']['file'])[2:4]
-    Wt = o['tris']
-    n = np.cross(Wt[:, 1] - Wt[:, 0], Wt[:, 2] - Wt[:, 0])
+    # model space: the placed corners' float32 rounding would move faces at the limit (46_52 -18)
+    T = o['tris'] if o['m']['rot'][0] or o['m']['rot'][2] else L
+    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
     nz = n[:, 2] / np.maximum(2 * (0.5 * np.linalg.norm(n, axis=1)), 1e-12)
     walk = nz >= WALKABLE
     if not walk.any():
@@ -1445,18 +1436,17 @@ def _wmo_sources(o):
 
 _Cutter = collections.namedtuple('_Cutter', 'ring group sources')       # an own cutter: ring, WMO group, source triangles
 # one input polygon of the stage-2 merge: vertex ids, WMO group, merge key, stage-1 polygon it is a fan triangle of, corners
-# (world), cut by another object (False, True; its place in the older cut list),
-# MSCN source polygons (in the frame of `corners`)
-_Row = collections.namedtuple('_Row', 'loop group key ring corners cut sources')
+# (world), cut by another object (False, True; its place in the older cut list)
+_Row = collections.namedtuple('_Row', 'loop group key ring corners cut')
 
 
-_Pieces = collections.namedtuple('_Pieces', 'rings group key source sources uncut seams')   # per piece of the own cut, see _wmo_pieces
+_Pieces = collections.namedtuple('_Pieces', 'rings group key source uncut seams')   # per piece of the own cut, see _wmo_pieces
 _Stage1 = collections.namedtuple('_Stage1', 'verts rings members pieces')      # _wmo_stage1: ring i of indices into verts, made of the pieces members[i]
 
 
 def _wmo_pieces(o, others=None, sources=None):
     """The own cut of a WMO, in model space: _Pieces, or None without a floor. The walkable faces merged (_precut_polygons), cut under
-    the WMO's own floors (_own_cut). Per piece: its ring, WMO group, merge key, polygon it comes from, MSCN sources, whether nothing cut it."""
+    the WMO's own floors (_own_cut). Per piece: its ring, WMO group, merge key, polygon it comes from, whether nothing cut it."""
     global _SEAM_EDGES, _INPLACE_FINISHED, _INPLACE_ORDER, _INPLACE_ALL
     g, t, L, f, gs = wmo_collision(o['m']['file'])
     if not len(L):
@@ -1475,7 +1465,7 @@ def _wmo_pieces(o, others=None, sources=None):
         cutters, plane0 = _ruled_out('_block_cutters')(o, others, cutters, plane0)
     seams, protect = [], None
     if WMO_CUT_POLYGONS:
-        polys, g, receiver_sources, mscn_sources, protect = _precut_polygons(o, L, g, gs, keep, vertices, tris)
+        polys, g, receiver_sources, protect = _precut_polygons(o, L, g, gs, keep, vertices, tris)
         pieces, seams = _own_cut(o, L, walk, keep, vertices, tris, polys, g, receiver_sources, cutters, plane0)
         if _IN_OWN_CASCADE:
             o['_own_pieces'] = [(int(j), np.asarray(P, np.float64)) for j, P in pieces]
@@ -1485,7 +1475,7 @@ def _wmo_pieces(o, others=None, sources=None):
             pieces = _ruled_out('_order_own_pieces')(pieces, polys)
     else:
         pieces = _ruled_out('_cut_triangles')(L, keep, cutters)
-    out = _Pieces([], [], [], [], [], [], seams)
+    out = _Pieces([], [], [], [], [], seams)
     for j, P in pieces:
         if WMO_PIECE_MIN_AREA and area3d(np.asarray(P, np.float64)) < WMO_PIECE_MIN_AREA:
             continue
@@ -1496,8 +1486,6 @@ def _wmo_pieces(o, others=None, sources=None):
         key = int(protect[j]) if WMO_MAT_SPLIT and WMO_MAT_SPLIT_STAGES != 'precut' else int(g[j])
         out.key.append(key * 1000003 + (0 if whole or not WMO_PROTECT_CUTS else j + 1))
         out.source.append((j, polys if WMO_CUT_POLYGONS else None))
-        # MSCN sources: an uncut merged polygon keeps its triangles, a cut piece is its own source
-        out.sources.append(mscn_sources(j) if whole else [P])
         out.uncut.append(whole)
     return out if out.rings else None
 
@@ -1530,8 +1518,7 @@ def _wmo_stage1(o, others=None, sources=None):
 
 
 def _wmo_fans(o, stage1, placed=True):
-    """Stage 2's input, or None: (a _Row per fan triangle of the stage-1 polygons, the MSCN sources of each of them, the ones that lost
-    something). Each polygon is placed in float32, loses its small end corners (_drop_ears) and is fanned from its vertex 0; steep and
+    """Stage 2's input: a _Row per fan triangle of the stage-1 polygons. Each polygon is placed in float32, loses its small end corners (_drop_ears) and is fanned from its vertex 0; steep and
     downward triangles go (placed=False: model space, no corners dropped)."""
     verts, rings, members, pieces = stage1
     W = models.place(verts, o['m'])
@@ -1540,22 +1527,16 @@ def _wmo_fans(o, stage1, placed=True):
     if placed and WMO_EAR_DROP and 'placed' in WMO_EAR_DROP:
         stored = to_stored(W)
         rings = [np.asarray(q)[_drop_ears(stored[np.asarray(q)])] for q in rings]
-    fan, ring_sources = [], []
+    fan = []
     for i, (q, info) in enumerate(zip(rings, members)):
         first = info['members'][0]
-        ring_sources.append([S for m in info['members'] for S in pieces.sources[m]])
         key = int(pieces.group[first]) * 1000003 if WMO_MAT_SPLIT and WMO_MAT_SPLIT_STAGES == 'stage1' and not WMO_PROTECT_CUTS else pieces.key[first]
         fan += [(tri, pieces.group[first], key, i) for tri in triangulate_ring(q)]
     if not fan:
-        return None
-    trimmed, rows = set(), []
+        return []
     corners = W if placed else verts
-    for (loop, group, key, i), ok in zip(fan, _nz(W[np.asarray([tri for tri, *_ in fan])]) >= WALKABLE):
-        if ok:
-            rows.append(_Row(loop, group, key, i, corners[list(loop)], False, [corners[list(loop)]]))
-        else:
-            trimmed.add(i)
-    return (rows, ring_sources, trimmed) if rows else None
+    return [_Row(loop, group, key, i, corners[list(loop)], False)
+            for (loop, group, key, i), ok in zip(fan, _nz(W[np.asarray([tri for tri, *_ in fan])]) >= WALKABLE) if ok]
 
 
 def _own_cutters(o, L, g, gs, walk, keep, vertices, tris):
@@ -1601,8 +1582,8 @@ def _swap_globals(**values):
 
 
 def _precut_polygons(o, L, g, gs, keep, vertices, tris):
-    """The kept triangles merged before the own cut: (polygons, their WMO groups, source triangles per polygon, function
-    polygon index -> its MSCN source polygons, merge key per polygon with WMO_MAT_SPLIT)."""
+    """The kept triangles merged before the own cut: (polygons, their WMO groups, source triangles per polygon, merge
+    key per polygon with WMO_MAT_SPLIT)."""
     global _DONOR_MAT, _SEAM_ON
     key = _surface_class(gs, g) if WMO_MERGE_CLASS else g
     order, material = None, None
@@ -1624,10 +1605,10 @@ def _precut_polygons(o, L, g, gs, keep, vertices, tris):
     polys = [vertices[r].astype(np.float64) for r in rings]
     if _PRECUT_HOOK is not None:
         _PRECUT_HOOK(o, polys, members)
-    sources, mscn = members, None
+    sources = members
     if WMO_FAN_REMERGE or WMO_FAN_CUT_TRIS:
-        polys, g, members, sources, mscn = _ruled_out('_precut_fans')(L, g, vertices, rings, polys, members)
-    return (polys, np.array([g[m[0]] for m in members]), sources, (lambda j: [L[m] for m in members[j]]) if mscn is None else (lambda j: list(mscn[j])),
+        polys, g, members, sources = _ruled_out('_precut_fans')(L, g, vertices, rings, polys, members)
+    return (polys, np.array([g[m[0]] for m in members]), sources,
             np.array([key[m[0]] for m in members]) if WMO_MAT_SPLIT else None)
 
 
@@ -1737,7 +1718,7 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
             for c in sorted(pool, key=lambda c: (cell(e.box, c.box), c.rank)):
                 if c is e or c.corners <= corners:
                     continue
-                parts = _clip_cut_piece(e.ring, c.cutter, clearance, CLIP_FINISH, WMO_CLIP_F32)
+                parts = _clip_cut_piece(e.ring, c.cutter, clearance, CLIP_FINISH, WMO_CLIP_F32, bool(any(e.rank[:2])))
                 if parts is None:
                     continue
                 touched.add(e.seed)
@@ -1789,59 +1770,59 @@ def triangulate_ring(r):
     return _ruled_out('_triangulate_other')(r)
 
 
-def _mscn_sources(o, rows, placed, ring_sources, fans, trimmed):
-    """The source polygons (stored) of an output polygon's MSCN point: a stage-1 polygon wholly inside keeps its own
-    sources, else its fan triangles or pieces count (WMO_FAN_MSCN_PARTS)."""
-    here = (lambda q: to_stored(q)) if placed else (lambda q: to_stored(models.place(q, o['m'])))
-    if not (WMO_FAN_AFTER and WMO_FAN_MSCN_PARTS):
-        return [here(q) for r in rows for q in r.sources]
-    out = []
-    for i, n in collections.Counter(r.ring for r in rows).items():
-        if n == fans[i] and i not in trimmed:
-            out += [to_stored(models.place(q, o['m'])) for q in ring_sources[i]]
-        else:
-            out += [here(r.sources[0]) for r in rows if r.ring == i]
-    return out
-
-
 # ================================================================ the tile: one cut list, one vertex pool
 
+class _PointPool:
+    """Points within TILE_WELD of an earlier one on every axis become that one. Points of one owner (a polygon, the portals of a polygon)
+    never do among themselves: enter() looks at what was there at the last owner()."""
+
+    def __init__(self):
+        self.points, self.cells, self.old = [], collections.defaultdict(list), 0
+
+    def owner(self):
+        self.old = len(self.points)
+
+    def enter(self, v):
+        """The place of point v (float32 values) in the pool."""
+        c = [math.floor(a / TILE_WELD) for a in v]
+        for k in sorted(k for i in (-1, 0, 1) for j in (-1, 0, 1) for l in (-1, 0, 1) for k in self.cells.get((c[0] + i, c[1] + j, c[2] + l), ())):
+            w = self.points[k]
+            if k < self.old and abs(w[0] - v[0]) < TILE_WELD and abs(w[1] - v[1]) < TILE_WELD and abs(w[2] - v[2]) < TILE_WELD:
+                return k
+        self.points.append(tuple(v))
+        self.cells[tuple(c)].append(len(self.points) - 1)
+        return len(self.points) - 1
+
+
 def _pool_corners(floors, order):
-    """The writer's vertex pool: over the polygons in file order, each corner replaced by the first pooled one nearer than TILE_WELD on
-    every axis. floors {id(object): polygons} without the ones it leaves nothing of."""
-    pool = collections.defaultdict(list)
-    dead, made = set(), 0
+    """The writer's vertex pool (_PointPool) over the polygons in file order; 'raw' keeps a polygon's corners from before. floors
+    {id(object): polygons} without the ones it leaves nothing of."""
+    pool = _PointPool()
+    dead = set()
     for q in order:
-        ring = []
-        for v in np.asarray(q['P'], np.float32).astype(np.float64).tolist():
-            c = [math.floor(a / TILE_WELD) for a in v]
-            same = min((w for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1) for w in pool.get((c[0] + i, c[1] + j, c[2] + k), ())
-                         if abs(w[0] - v[0]) < TILE_WELD and abs(w[1] - v[1]) < TILE_WELD and abs(w[2] - v[2]) < TILE_WELD), key=lambda w: w[3], default=None)
-            if same is None:
-                same = v + [made]       # the last number: its place in the pool
-                made += 1
-                pool[tuple(c)].append(same)
-            ring.append(same)
-        ring = [v for i, v in enumerate(ring) if v is not ring[i - 1]]
+        pool.owner()
+        q['raw'] = np.asarray(q['P'], np.float32).astype(np.float64)
+        ring = [pool.enter(v) for v in q['raw'].tolist()]
+        ring = [k for i, k in enumerate(ring) if k != ring[i - 1]]
         if len(ring) < 3:
             dead.add(id(q))
-        q['P'] = np.array(ring)[:, :3] if ring else np.zeros((0, 3))
+        q['P'] = np.array([pool.points[k] for k in ring]).reshape(-1, 3)
     return {i: [q for q in qs if id(q) not in dead] for i, qs in floors.items()}
 
 
 class _Entry:
     """A polygon of _one_list: its object's place in the list, the uncut polygon it comes from (seed), its ring (stored, float32), its rank among
-    the cutters (None: it does not cut) and whether a cut made it."""
-    __slots__ = ('obj', 'seed', 'ring', 'rank', 'cut', 'box')
+    the cutters (None: it does not cut), whether a cut made it, and whether a merge or a cut did (floor_frame)."""
+    __slots__ = ('obj', 'seed', 'ring', 'rank', 'cut', 'made', 'box')
 
-    def __init__(self, obj, seed, ring, rank, cut):
-        self.obj, self.seed, self.ring, self.cut = obj, seed, ring, cut
+    def __init__(self, obj, seed, ring, rank, cut, made=True):
+        self.obj, self.seed, self.ring, self.cut, self.made = obj, seed, ring, cut, made
         A = np.array(ring)
         self.rank = None if finish_polygon(A) is None else rank
         self.box = np.concatenate([A.min(0), A.max(0)])
 
 
-_Seed = collections.namedtuple('_Seed', 'ring cls joined rows')    # an uncut polygon: stored ring, class, joined or not, its fan rows
+_Seed = collections.namedtuple('_Seed', 'ring cls joined group')   # an uncut polygon: stored ring, class, joined or not, WMO group
 
 
 def _clip_to_tile(P, x, y):
@@ -1854,26 +1835,14 @@ def _clip_to_tile(P, x, y):
 
 
 def _wmo_seeds(x, y, o, objs):
-    """A placement's uncut polygons for _one_list: (seeds, _wmo_fans' ring_sources, the stage-1 polygons that lost something). Its
-    stage-1 polygons fanned, placed, clipped to the tile and merged."""
+    """A placement's uncut polygons for _one_list: its stage-1 polygons fanned, placed, clipped to the tile and merged."""
     stage1 = _wmo_stage1(o, objs)
-    fans = stage1 and _wmo_fans(o, stage1)
-    if not fans:
-        return [], [], set()
-    rows, ring_sources, trimmed = fans
-    gs = wmo_collision(o['m']['file'])[4]
-    tris = []
-    for row in rows:
-        whole = to_stored(row.corners)
-        S = _clip_to_tile(whole, x, y)
-        if len(S) < 3 or area3d(S) < WMO_FAN_MIN_AREA:
-            trimmed.add(row.ring)
-            continue
-        if not _same_ring(S, whole):
-            trimmed.add(row.ring)
-        tris.append((S, row._replace(sources=[to_world(S)])))
-    classes = _surface_class(gs, [row.group for _, row in tris])
-    return [_Seed(R, int(classes[m[0]]), len(m) > 1, [tris[k][1] for k in m]) for R, m in _placed_merge([S for S, _ in tris], classes)], ring_sources, trimmed
+    rows = stage1 and _wmo_fans(o, stage1)
+    if not rows:
+        return []
+    tris = [(S, row.group) for row in rows for S in [_clip_to_tile(to_stored(row.corners), x, y)] if len(S) >= 3 and area3d(S) >= WMO_FAN_MIN_AREA]
+    classes = _surface_class(wmo_collision(o['m']['file'])[4], [group for _, group in tris])
+    return [_Seed(R, int(classes[m[0]]), len(m) > 1, int(tris[m[0]][1])) for R, m in _placed_merge([S for S, _ in tris], classes)]
 
 
 def _m2_seeds(x, y, o):
@@ -1903,17 +1872,12 @@ def _one_list(x, y, objs, cuts=True):
     was joined to, the joined ones, then the parts. The polygons of an object are then merged in the order of the list, finished, and their
     corners pooled over the tile (_pool_corners), a joined polygon in its receiver's place."""
     objects_ = [o for o in objs if o['kind'] == 'm2'] + [o for o in objs if o['kind'] == 'wmo']
-    seeds, extra, walk = [], [], []
+    seeds, walk = [], []
     for i, o in enumerate(objects_):
-        if o['kind'] == 'm2':
-            mine, more = _m2_seeds(x, y, o), None
-        else:
-            mine, *more = _wmo_seeds(x, y, o, objs)
-        seeds.append(mine)
-        extra.append(more)
-        for k, seed in enumerate(mine):
+        seeds.append(_m2_seeds(x, y, o) if o['kind'] == 'm2' else _wmo_seeds(x, y, o, objs))
+        for k, seed in enumerate(seeds[i]):
             ring = [tuple(q) for q in np.asarray(seed.ring, np.float32).astype(np.float64).tolist()]
-            walk.append(_Entry(i, k, ring, (0, seed.joined, i, k), False))
+            walk.append(_Entry(i, k, ring, (0, seed.joined, i, k), False, seed.joined))
     if cuts:
         walk = _list_passes(walk)
     floors = {id(o): [] for o in objs}
@@ -1922,10 +1886,13 @@ def _one_list(x, y, objs, cuts=True):
     for place, e in enumerate(walk):
         by_object[e.obj].append((place, e))
     for i, entries in by_object.items():
-        for place, q in _list_floors(x, y, objects_[i], seeds[i], extra[i], entries):
+        for place, q in _list_floors(objects_[i], seeds[i], entries):
             floors[id(objects_[i])].append(q)
             order.append((place, q))
-    return _pool_corners(floors, [q for _, q in sorted(order, key=lambda t: t[0])]) if TILE_WELD else floors
+    order.sort(key=lambda t: t[0])
+    for i, (_, q) in enumerate(order):
+        q['place'] = i
+    return _pool_corners(floors, [q for _, q in order]) if TILE_WELD else floors
 
 
 def _list_passes(walk):
@@ -1954,7 +1921,7 @@ def _list_passes(walk):
                 for c in sorted(np.flatnonzero(near).tolist(), key=lambda c: entries[c].rank):
                     if (k, c) in misses:
                         continue
-                    parts = _clip_cut_piece(e.ring, entries[c].ring, M2_CLEARANCE, CLIP_FINISH, True)
+                    parts = _clip_cut_piece(e.ring, entries[c].ring, M2_CLEARANCE, CLIP_FINISH, True, e.made)
                     if parts is not None:
                         break
                     misses.add((k, c))
@@ -1978,46 +1945,24 @@ def _list_passes(walk):
     return walk
 
 
-def _list_floors(x, y, o, seeds, extra, entries):
+def _list_floors(o, seeds, entries):
     """The last merge of one object's polygons in list order, and the writer's finish: [(place in the list, output polygon)]."""
     wmo = o['kind'] == 'wmo'
-    if wmo:
-        ring_sources, trimmed = extra
-        trimmed = trimmed | {row.ring for _, e in entries if e.cut for row in seeds[e.seed].rows}
-        fans = collections.Counter(row.ring for seed in seeds for row in seed.rows)
-        gs = wmo_collision(o['m']['file'])[4]
-    else:
-        model = {tuple(v) for v in np.round(to_stored(snap32(models.place(models.m2_collision(o['m']['file'])[0], o['m']))), 3).tolist()}
+    gs = wmo_collision(o['m']['file'])[4] if wmo else None
     entries = [(place, e, S) for place, e in entries for S in [np.array(e.ring)] if not wmo or area3d(S) >= WMO_FAN_MIN_AREA]
-    made = {}       # the corners a cut made, by entry
-
-    def new_corners(k):
-        if k not in made:
-            e, S = entries[k][1:]
-            old = np.asarray(seeds[e.seed].ring)
-            made[k] = [q for q in S if np.min(np.linalg.norm(old - q, axis=1)) > WELD] if e.cut else []
-        return made[k]
     out = []
     for R, members in _ring_merge([S for _, _, S in entries], [seeds[e.seed].cls for _, e, _ in entries]):
         S = finish_polygon(R)
         if S is None or (wmo and newell(S)[2] < WALKABLE):
             continue
-        mine = [entries[k][1] for k in members]
-        place = entries[members[0]][0]
-        cut = any(e.cut for e in mine)
-        if not wmo:
-            is_cut = bool(np.any(np.array([tuple(v) not in model for v in np.round(S, 3).tolist()]) & (border_distance(S, x, y) > 0.01)))
-            out.append((place, dict(P=S, cls=3, key=0, obj=o, cut=cut, mscn=polygon_point(S, is_cut, [entries[k][2] for k in members], False))))
-            continue
-        first = seeds[mine[0].seed].rows[0]
-        clipped = bool(np.any(border_distance(S, x, y) < 1e-3))
-        rows = [r for k in members for r in (seeds[entries[k][1].seed].rows if not entries[k][1].cut else
-                                             [first._replace(ring=seeds[entries[k][1].seed].rows[0].ring, cut=True, sources=[to_world(entries[k][2])])])]
-        sources = _mscn_sources(o, rows, True, ring_sources, fans, trimmed) if len(S) >= 4 and not clipped else None
-        cut_triangle = cut and len(S) == 3 and any(np.any(np.all(S == q, axis=1)) for k in members for q in new_corners(k))
-        flags = gs[first.group]['flags'] if first.group < len(gs) else 0
-        out.append((place, dict(P=S, at=place + 1 if cut else 0, obj=o, mscn=polygon_point(S, cut_triangle, sources, clipped), group=int(first.group),
-                                key=o['key'], cut2=cut, cls=0x10 | (0x02 if flags & 0x8 else 0) | (0x01 if flags & 0x8000 else 0))))
+        place, first, _ = entries[members[0]]
+        cut, made = any(entries[k][1].cut for k in members), len(members) > 1 or first.made
+        q = dict(P=S, obj=o, cut=cut, made=made, mscn=polygon_point(S, made), key=o['key'], cls=3)
+        if wmo:
+            group = seeds[first.seed].group
+            flags = gs[group]['flags'] if group < len(gs) else 0
+            q.update(at=place + 1 if cut else 0, group=group, cut2=cut, cls=0x10 | (0x02 if flags & 0x8 else 0) | (0x01 if flags & 0x8000 else 0))
+        out.append((place, q))
     return out
 
 
@@ -2110,108 +2055,195 @@ def _near_pairs(lo, hi, dxy, dz, cell=20.0):
     return q // max(n, 1), q % max(n, 1)
 
 
-def link_portals(polys, tol=1e-3):
-    """The portal of every (polygon A, its edge e, polygon B) that has one, as a dict of arrays. f is the edge of B most
-    opposed to e; its wall (LINK_WALL tall) is clipped to e's ends and to at most LINK_GAP in front of e (not when it is
-    collinear) and projected on e's plane. s0, s1: the two ends along e; b0, b1 / t0, t1: the portal's bottom (the higher
-    floor edge) and top (the lower one + LINK_WALL) there; g0, g1: the gap; mid: the quad's middle; exact: e is f."""
-    P = [np.asarray(p, float) for p in polys]
-    n = np.array([len(p) for p in P])
+class _Wall:
+    """A floor polygon as the links see it: its corners (float32 tuples), its plane (n, d), d of that plane LINK_WALL yd up, and the vertical
+    planes of its edges."""
+    __slots__ = ('P', 'n', 'd', 'top', 'edges')
+
+    def __init__(self, P, made):
+        self.P = [tuple(q) for q in np.asarray(P, np.float32).astype(np.float64).tolist()]
+        self.n, self.d = (floor_frame(self.P, made) or (None, (0.0, 0.0, 1.0), -self.P[0][2]))[1:]
+        a = self.P[0]
+        self.top = -_dot32(self.n, (a[0], a[1], _f32(a[2] + LINK_WALL)), 'xzy')
+        self.edges = _edge_planes(self.P, True, True)
+
+
+def _clip_wall(R, s):
+    """_clip_ring for a wall: the walk starts with the edge from the last corner to the first, LINK_ON is the on-plane distance, a wall in the
+    plane stays whole, and nothing is tidied afterwards."""
+    s = [0.0 if -LINK_ON < v < LINK_ON else v for v in s]
+    if min(s) >= 0:
+        return R
+    if max(s) <= 0:
+        return None
+    out = []
+    for i in range(len(R)):
+        p, sp, q, sq = R[i - 1], s[i - 1], R[i], s[i]
+        if sp * sq < 0:
+            if p > q:
+                p, sp, q, sq = q, sq, p, sp
+            t = _f32(sp / _f32(sp - sq))
+            out.append(tuple(_f32(a + _f32(_f32(b - a) * t)) for a, b in zip(p, q)))
+        if s[i] >= 0:
+            out.append(R[i])
+    return out
+
+
+def _portal(A, e, B, f, near):
+    """The portal of A's edge e to B's edge f: the wall on f (LINK_WALL tall) clipped, then what lies over A's plane and under that plane
+    LINK_WALL up. near: clipped to the planes of the edges before and after e, and left where it stands; else clipped to the rectangle LINK_GAP
+    deep before e and moved square onto e's plane. Returns (portal, the same before the move) or None: under 4 corners is no portal."""
+    f0, f1 = B.P[f], B.P[(f + 1) % len(B.P)]
+    up = [(q[0], q[1], _f32(q[2] + LINK_WALL)) for q in (f1, f0)]
+    R = [f1, up[0], up[1], f0]
+    if near:
+        m = len(A.P)
+        planes = [A.edges[k] for k in ((e - 1) % m, (e + 1) % m) if A.edges[k]]
+    else:
+        nx, ny = A.edges[e][:2]
+        a, b = A.P[e], A.P[(e + 1) % len(A.P)]
+        out = [(_f32(q[0] - _f32(nx * LINK_GAP)), _f32(q[1] - _f32(ny * LINK_GAP)), q[2]) for q in (b, a)]
+        planes = _edge_planes([a, b] + out, True)
+    for nx, ny, d in planes:
+        R = _clip_wall(R, _edge_sides(R, nx, ny, d, True))
+        if R is None:
+            return None
+    R = _clip_wall(R, [_f32(_dot32(A.n, q, 'xyz') + A.d) for q in R])
+    R = R and _clip_wall(R, [-_f32(_dot32(A.n, q, 'xyz') + A.top) for q in R])
+    if R is None or len(R) < 4:
+        return None
+    if near:
+        return R, R
+    nx, ny, d = A.edges[e]
+    moved = []
+    for q in R:
+        r = (_f32(q[0] + _f32(nx * 10.0)), _f32(q[1] + _f32(ny * 10.0)))      # the segment that crosses e's plane, 10 yd long
+        s0, s1 = _edge_sides([q, r], nx, ny, d, True)
+        t = _f32(s0 / _f32(s0 - s1))
+        moved.append((_f32(q[0] + _f32(_f32(r[0] - q[0]) * t)), _f32(q[1] + _f32(_f32(r[1] - q[1]) * t)), q[2]))
+    return moved, R
+
+
+def _ring_area(R):
+    R = np.asarray(R)
+    return .5 * float(np.linalg.norm(np.cross(R[1:-1] - R[0], R[2:] - R[0]).sum(0)))
+
+
+def _facing_edges(polys):
+    """The (A, e, B, f, near) to try for a portal. near: both ends of B's edge f within LINK_COLLINEAR of the plane of A's edge e, and the two
+    opposed; else f is B's edge most opposed to e, and some of it lies up to LINK_GAP in front of e. Also (A, e, B) of the shared edges:
+    both ends the same points (_PointPool)."""
+    n = np.array([len(p) for p in polys])
     st = np.r_[0, np.cumsum(n)]
-    V, W = np.concatenate(P), np.concatenate([np.roll(p, -1, 0) for p in P])
+    V, W = np.concatenate(polys), np.concatenate([np.roll(p, -1, 0) for p in polys])
     own, pos = SegmentTest._spread(n)
     d = (W - V)[:, :2]
     ln = np.hypot(*d.T)
     x = V[:, :2] - V[st[:-1], :2][own]
     turn = np.sign(np.bincount(own, x[:, 0] * (x[:, 1] + d[:, 1]) - (x[:, 0] + d[:, 0]) * x[:, 1]))
     N = np.stack([d[:, 1], -d[:, 0]], 1) * (turn[own] / np.maximum(ln, 1e-9))[:, None]      # points out of the polygon
-    T = np.zeros((len(P), n.max(), 2))
-    has = np.zeros(T.shape[:2], bool)
-    T[own, pos], has[own, pos] = N, ln > 1e-6
-    A, B = _near_pairs(np.array([p.min(0) for p in P]), np.array([p.max(0) for p in P]), LINK_GAP + .1, LINK_WALL + .1)
-    out = []
-    for c in range(0, len(A), 50000):
-        r, e = SegmentTest._spread(n[A[c:c + 50000]])
-        a, b = A[c:c + 50000][r], B[c:c + 50000][r]
+    has = np.zeros((len(polys), n.max()), bool)
+    T, E0, E1 = (np.zeros(has.shape + (k,)) for k in (2, 3, 3))
+    T[own, pos], has[own, pos], E0[own, pos], E1[own, pos] = N, ln > 1e-6, V, W
+    A, B = _near_pairs(np.array([p.min(0) for p in polys]), np.array([p.max(0) for p in polys]), LINK_GAP + .1, LINK_WALL + .1)
+    found, shared = [], []
+    for c in range(0, len(A), 20000):
+        r, e = SegmentTest._spread(n[A[c:c + 20000]])
+        a, b = A[c:c + 20000][r], B[c:c + 20000][r]
         ia = st[a] + e
-        dot = np.where(has[b], np.einsum('ij,ikj->ik', N[ia], T[b]), 9.)
-        f = dot.argmin(1)
-        ib = st[b] + f
-        a0, a1, b0, b1, L = V[ia], W[ia], V[ib], W[ib], ln[ia]
-        u = d[ia] / np.maximum(L, 1e-9)[:, None]
-        along = [((q - a0)[:, :2] * u).sum(1) for q in (b0, b1)]
-        front = [((q - a0)[:, :2] * N[ia]).sum(1) for q in (b0, b1)]
-        near = np.maximum(abs(front[0]), abs(front[1])) <= LINK_COLLINEAR
-        lo, hi = np.zeros(len(L)), np.ones(len(L))
-        with np.errstate(all='ignore'):
-            for (v0, v1), least, most in ((along, 0., L), (front, np.where(near, -9., 0.), LINK_GAP)):
-                q = v1 - v0
-                p0, p1 = (least - v0) / q, (most - v0) / q
-                flat, inside = abs(q) < 1e-9, (v0 >= least - tol) & (v0 <= most + tol)
-                lo = np.maximum(lo, np.where(flat, np.where(inside, 0., 2.), np.minimum(p0, p1)))
-                hi = np.minimum(hi, np.where(flat, np.where(inside, 1., -1.), np.maximum(p0, p1)))
-        m = (dot[np.arange(len(f)), f] < 0) & (L > 1e-6) & (hi > lo)
-        ends = []
-        for t in (lo[m], hi[m]):
-            s = along[0][m] + (along[1] - along[0])[m] * t
-            za = a0[m, 2] + (a1 - a0)[m, 2] * s / L[m]
-            zb = b0[m, 2] + (b1 - b0)[m, 2] * t
-            ends.append((s, front[0][m] + (front[1] - front[0])[m] * t, np.maximum(za, zb), np.minimum(za, zb) + LINK_WALL, zb - za))
-        (s0, g0, z0, t0, dz0), (s1, g1, z1, t1, dz1) = ends
-        exact = (np.linalg.norm(b0 - a1, axis=1) < 2e-3) & (np.linalg.norm(b1 - a0, axis=1) < 2e-3)
-        out.append(dict(A=a[m], e=e[m], B=b[m], f=f[m], near=near[m], exact=exact[m], s0=s0, s1=s1, g0=g0, g1=g1, b0=z0, b1=z1,
-                        t0=t0, t1=t1, dz=(dz0 + dz1) / 2, width=abs(s1 - s0), area=abs(s1 - s0) * ((t0 - z0) + (t1 - z1)) / 2,
-                        mid=np.c_[a0[m, :2] + u[m] * ((s0 + s1) / 2)[:, None], (z0 + z1 + t0 + t1) / 4]))
-    keys = ('A', 'e', 'B', 'f', 'near', 'exact', 's0', 's1', 'g0', 'g1', 'b0', 'b1', 't0', 't1', 'dz', 'width', 'area', 'mid')
-    return {k: np.concatenate([q[k] for q in out]) if out else np.zeros((0, 3) if k == 'mid' else 0) for k in keys}
+        keep = ln[ia] > 1e-6
+        a, b, e, ia = a[keep], b[keep], e[keep], ia[keep]
+        a0, a1 = V[ia][:, None], W[ia][:, None]
+        out, along = N[ia], d[ia] / ln[ia][:, None]
+        dot = np.where(has[b], np.einsum('ij,ikj->ik', out, T[b]), 9.)
+        g0, g1 = (np.einsum('ikj,ij->ik', (E[b] - a0)[:, :, :2], out) for E in (E0, E1))
+        s0, s1 = (np.einsum('ikj,ij->ik', (E[b] - a0)[:, :, :2], along) for E in (E0, E1))
+        beside = (np.maximum(s0, s1) > -.02) & (np.minimum(s0, s1) < ln[ia][:, None] + .02) & (dot < 0)
+        near = beside & (np.maximum(abs(g0), abs(g1)) < LINK_COLLINEAR)
+        most = np.zeros_like(near)
+        most[np.arange(len(a)), dot.argmin(1)] = True
+        gap = beside & most & (np.maximum(g0, g1) > -.02) & (np.minimum(g0, g1) < LINK_GAP + .02)
+        same = has[b] & np.all(abs(E0[b] - a1) < TILE_WELD, 2) & np.all(abs(E1[b] - a0) < TILE_WELD, 2)
+        for m, kind in ((near, True), (gap, False)):
+            i, f = np.nonzero(m)
+            found += zip(a[i].tolist(), e[i].tolist(), b[i].tolist(), f.tolist(), [kind] * len(i))
+        i, f = np.nonzero(same)
+        shared += zip(a[i].tolist(), e[i].tolist(), b[i].tolist())
+    return found, shared
 
 
-def link_floors(polys, tris, centres=None):
-    """The links of a set of floor polygons (any one frame, z up): {(A, B): (flags, e, portal middle)}, both directions.
+def link_floors(polys, tris, centres=None, made=None):
+    """The links of a set of floor polygons (stored frame, or a model's): {(A, B): (flags, e, portal or None, f)}, both directions.
     tris: the collision triangles that block a sight line, or a SegmentTest of them. centres: the polygons' graph points
-    (default fan_centre). flags: 1 a full shared edge, else 2 collinear or 4 over a gap, + 8 when B is higher by over
-    0.5 yd (docs/PM4.md; bit 0x10 is not predicted)."""
+    (default fan_centre); made: per polygon, see floor_frame (default all). flags: 1 a full shared edge, else 2 collinear or 4 over a gap, + 8 when the portal
+    opens over a step of LINK_STEP (docs/PM4.md; bit 0x10 is not predicted)."""
     polys = [np.asarray(p, float) for p in polys]
     if len(polys) < 2:
         return {}
     C = np.array([fan_centre(p) for p in polys]) if centres is None else np.asarray(centres, float)
     seg = tris if isinstance(tris, SegmentTest) else SegmentTest(tris)
-    Q, n = link_portals(polys), len(polys)
-    A, B, ex = Q['A'], Q['B'], Q['exact']
-    pair, ea, eb = A * n + B, A * 1000 + Q['e'], B * 1000 + Q['f']
-    shared = np.unique(ea[ex])      # an edge with a full shared edge takes no other link
-    ok = ~ex & ~np.isin(pair, pair[ex]) & ~np.isin(ea, shared) & ~np.isin(eb, shared) & (Q['width'] > LINK_MIN_WIDTH)
-    ok &= (np.minimum(Q['t0'] - Q['b0'], Q['t1'] - Q['b1']) > 0) & (Q['area'] > LINK_MIN_AREA)
-    i = np.flatnonzero(ok)
-    eye = np.array([0, 0, LINK_EYE])
-    i = i[~seg.hit(C[A[i]] + eye, Q['mid'][i])]
-    i = i[~seg.hit(C[B[i]] + eye, Q['mid'][i])]
+    found, shared = _facing_edges(polys)
+    pairs, edges = {(a, b) for a, _, b in shared}, {(a, e) for a, e, _ in shared}       # these take no other link
+    walls, tried = {}, []
+    for a, e, b, f, near in found:
+        if (a, b) in pairs or (a, e) in edges or (b, f) in edges:
+            continue
+        for k in (a, b):
+            if k not in walls:
+                walls[k] = _Wall(polys[k], made is None or made[k])
+        A, B = walls[a], walls[b]
+        if A.edges[e] is None or B.edges[f] is None:
+            continue
+        q = _portal(A, e, B, f, near)
+        if q is not None:
+            tried.append((a, b, not near, e, -_ring_area(q[0]) if near else 0.0, f, q))
+    out = {(a, b): (1, e, None, None) for a, e, b in shared}
+    if not tried:
+        return out
+    # a portal's middle must be in sight of both polygons
+    middle = np.array([np.mean(t[6][0], 0) for t in tried])
+    clear = ~seg.hit(C[[t[0] for t in tried]] + [0, 0, LINK_EYE], middle) & ~seg.hit(C[[t[1] for t in tried]] + [0, 0, LINK_EYE], middle)
+    # per ordered pair the first edge of A that sees a portal, collinear ones first, and there the largest portal
+    best, collinear = {}, set()
+    for t, ok in sorted(zip(tried, clear.tolist()), key=lambda t: t[0][:6]):
+        if not t[2]:
+            collinear.add((t[0], t[1]))
+        if ok:
+            best.setdefault((t[0], t[1]), t)
+    on = collections.defaultdict(list)      # the collinear portals on an edge
+    best = {k: t for k, t in best.items() if (k[1], k[0]) in best}
+    for k, t in best.items():
+        if not t[2]:
+            on[t[0], t[3]].append(t[6][0])
 
-    # per ordered pair the first edge of A that qualifies, collinear ones first; both directions must have one
-    i = i[np.lexsort((Q['e'][i], ~Q['near'][i], pair[i]))]
-    i = i[np.r_[True, pair[i][1:] != pair[i][:-1]]] if len(i) else i
-    i = i[np.isin(pair[i], B[i] * n + A[i])]
-    near, gap = i[Q['near'][i]], i[~Q['near'][i]]
-    if LINK_COVER and len(gap):
-        on = collections.defaultdict(list)
-        for q in near.tolist():
-            on[int(ea[q])].append(q)
-
-        def covered(q):
-            s, z = (Q['s0'][q] + Q['s1'][q]) / 2, Q['mid'][q, 2]
-            for k in on.get(int(ea[q]), ()):
-                t = (s - Q['s0'][k]) / (Q['s1'][k] - Q['s0'][k])
-                if 0 < t < 1 and Q['b0'][k] + (Q['b1'][k] - Q['b0'][k]) * t < z < Q['t0'][k] + (Q['t1'][k] - Q['t0'][k]) * t:
-                    return True
-            return False
-        refused = gap[[covered(q) for q in gap.tolist()]]
-        refused = refused[~np.isin(B[refused] * n + A[refused], pair[near])]
-        gone = np.r_[pair[refused], B[refused] * n + A[refused]]
-        near, gap = near[~np.isin(pair[near], gone)], gap[~np.isin(pair[gap], gone)]
-    out = {(int(A[q]), int(B[q])): (1, int(Q['e'][q]), Q['mid'][q]) for q in np.flatnonzero(ex)}
-    for q in np.r_[near, gap].tolist():
-        out[int(A[q]), int(B[q])] = ((2 if Q['near'][q] else 4) | (8 if Q['dz'][q] > .5 else 0), int(Q['e'][q]), Q['mid'][q])
+    def middle_covered(k):
+        a, b, _, e, _, f, q = best[k]
+        return any(_in_portal(q[0], R) for R in on.get((a, e), ()))
+    for k in [k for k, t in best.items() if t[2] and k[0] < k[1]]:
+        back = (k[1], k[0])
+        if not best[back][2]:
+            continue
+        if k in collinear or back in collinear or (LINK_COVER and (middle_covered(k) or middle_covered(back))):
+            del best[k], best[back]
+    for (a, b), t in best.items():
+        q, e = t[6][0], t[3]
+        out[a, b] = ((4 if t[2] else 2) | (8 if _step_up(walls[a], q) else 0), e, q, t[5])
     return out
+
+
+def _in_portal(Q, R):
+    """The middle of portal Q lies in portal R; both stand on one edge plane."""
+    R = np.asarray(R)
+    q = np.mean(Q, 0)
+    k = 0 if np.ptp(R[:, 0]) > np.ptp(R[:, 1]) else 1
+    x, z = R[:, k], R[:, 2]
+    s = (np.roll(x, -1) - x) * (q[2] - z) - (np.roll(z, -1) - z) * (q[k] - x)
+    return bool(np.all(s > 0) or np.all(s < 0))
+
+
+def _step_up(A, Q):
+    """Portal Q of polygon A opens over a step: fewer than two of its corners are within LINK_STEP over A's plane."""
+    return sum((_dot32(A.n, q, 'xyz') + A.d) / A.n[2] <= LINK_STEP for q in Q) < 2
 
 
 def _linked_floors(file, verts, rings):
@@ -2225,6 +2257,114 @@ def _linked_floors(file, verts, rings):
         linked = {i for i, _ in link_floors([verts[np.asarray(r)] for r in rings], wmo_collision(file)[2])}
         _LINKED_CACHE[key] = [i in linked for i in range(len(rings))]
     return _LINKED_CACHE[key]
+
+
+# ================================================================ the file
+
+def tile_polygons(x, y, objs):
+    """The tile's floors in file order (MSUR)."""
+    return sorted((q for qs in _one_list(x, y, objs).values() for q in qs), key=lambda q: q['place'])
+
+
+def tile_neighbours(x, y, objs, load=objects):
+    """{(x, y): (floors, objects)} of the neighbour tiles for tile_links: those with an object that reaches this tile's border."""
+    out = {}
+    lo, hi = np.array([y, x]) * TILE - LINK_GAP, np.array([y + 1, x + 1]) * TILE + LINK_GAP
+    for t in [(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j]:
+        theirs = load(*t) if 0 <= min(t) and max(t) < 64 else []
+        boxes = [to_stored(q['tris'].reshape(-1, 3))[:, :2] for q in theirs if len(q['tris'])]
+        if any(np.all(b.max(0) >= lo) and np.all(b.min(0) <= hi) for b in boxes):
+            out[t] = tile_polygons(*t, theirs), theirs
+    return out
+
+
+def tile_links(x, y, polys, objs, around=None):
+    """The links of a tile's polygons, one list per polygon in file order: (flags, edge, target tile (x, y), target index, portal or None).
+    around: {(x, y): (polygons, objects)} of the neighbour tiles, for the links over the border."""
+    tiles, sets, tris = [], [], [o['tris'] for o in objs if len(o['tris'])]
+    lo, hi = np.array([y, x]) * TILE - LINK_GAP - .1, np.array([y + 1, x + 1]) * TILE + LINK_GAP + .1
+    for t, (P, o) in [((x, y), (polys, objs))] + sorted((around or {}).items()):
+        for i, q in enumerate(P):
+            if t == (x, y) or (np.all(q['raw'].max(0)[:2] >= lo) and np.all(q['raw'].min(0)[:2] <= hi)):
+                tiles.append((t, i))
+                sets.append(q)
+        if t != (x, y):
+            tris += [q['tris'] for q in o if len(q['tris'])]
+    seen, out = SegmentTest(to_stored(np.concatenate([t.reshape(-1, 3) for t in tris]))), [[] for _ in polys]
+    for (a, b), (flags, e, portal, _) in link_floors([q['raw'] for q in sets], seen, [q['mscn'] for q in sets], [q['made'] for q in sets]).items():
+        if a < len(polys):
+            out[a].append((flags, e) + tiles[b] + (portal,))
+    for links in out:       # shared edges, then collinear links, then links over a gap, each by edge
+        links.sort(key=lambda q: (q[0] & 7, q[1], q[2] != (x, y), q[3]))
+    return out
+
+
+def portal_point(P, e, portal, n, d):
+    """A link's graph point (MSCN) for polygon P (stored frame, plane n, d): the middle of edge e, or the mean of the portal's corners in xy, on
+    P's plane."""
+    if portal is None:
+        a, b = P[e], P[(e + 1) % len(P)]
+        return tuple(_f32(_f32(a[k] + b[k]) * .5) for k in range(3))
+    k, m = _f32(1.0 / len(portal)), [0.0, 0.0]
+    for q in portal:
+        m = [_f32(m[0] + q[0]), _f32(m[1] + q[1])]
+    m = [_f32(m[0] * k), _f32(m[1] * k)]
+    return m[0], m[1], _f32(-_f32(_f32(_f32(n[0] * m[0]) + _f32(n[1] * m[1])) + d) / n[2])
+
+
+def tile_file(x, y, objs, polys=None, around=None):
+    """The tile's PM4 as [(chunk id, bytes)] in file order. MSHD's three numbers are not understood and stay 0."""
+    polys = tile_polygons(x, y, objs) if polys is None else polys
+    links = tile_links(x, y, polys, objs, around)
+    msur, mslk = np.zeros(len(polys), pm4lib.MSUR_DT), np.zeros(sum(map(len, links)), pm4lib.MSLK_DT)
+    corners, portals, points = {}, _PointPool(), _PointPool()
+    msvi, mspi, planes, k = [], [], [], 0
+    for i, (q, mine) in enumerate(zip(polys, links)):
+        P = [tuple(v) for v in q['P'].tolist()]
+        raw = [tuple(v) for v in q['raw'].tolist()]
+        n, d = (floor_frame(raw, q['made']) or (None, (0.0, 0.0, 1.0), -raw[0][2]))[1:]
+        planes.append((n, d))
+        msur[i] = (q['cls'], len(P), len(mine), 0, n, d, len(msvi), k, q['key'])
+        msvi += [corners.setdefault(v, len(corners)) for v in P]
+        portals.owner()
+        points.owner()
+        for flags, e, (tx, ty), target, portal in mine:
+            first = len(mspi) if portal else 0xFFFFFF
+            mspi += [portals.enter(v) for v in portal or ()]
+            mslk[k] = (flags, e, 0, points.enter(portal_point(raw, e, portal, n, d)), (first & 255, first >> 8 & 255, first >> 16, len(portal or ())),
+                       0xFFFF0000 | ty << 8 | tx, target, 0x8000)
+            k += 1
+    T, Lq, _ = terrain_types(x, y, objs)
+    nodes, mprl = np.zeros((0, 4), np.uint32), np.zeros(0, pm4lib.MPRL_DT)
+    if T is not None:
+        nodes, order = build_mprr(T, Lq)
+        H, inner = pm4lib.adt_grid(x, y)[:2]
+        found = contacts(x, y, leaf_list(nodes, order), [q['P'] for q in polys], [q['mscn'] for q in polys], [n for n, _ in planes], [d for _, d in planes],
+                         H, inner, {(i, link[1]) for i, mine in enumerate(links) for link in mine})
+        mprl = np.zeros(len(found), pm4lib.MPRL_DT)
+        for j, c in enumerate(found):
+            mprl[j] = (y << 8 | x, -1, c['surface'], 0x8000, (c['p'][1], c['p'][2], c['p'][0]), c['edge'], 0x3FFF if c['edge'] < 0 else 0)
+            if not nodes[c['leaf'], 0] & 0xFF0000:
+                nodes[c['leaf'], 0] |= j
+            nodes[c['leaf'], 0] += 1 << 16
+    f4, u4 = (lambda v: np.asarray(v, '<f4').reshape(-1, 3).tobytes()), (lambda v: np.asarray(v, '<u4').tobytes())
+    return [('MVER', u4([0x3010])), ('MPRL', mprl.tobytes()), ('MPRR', u4(nodes)), ('MDBH', u4([0])), ('MSHD', u4([0] * 8)),
+            ('MSPV', f4(portals.points)), ('MSPI', u4(mspi)), ('MSCN', f4([q['mscn'] for q in polys] + points.points)), ('MSLK', mslk.tobytes()),
+            ('MSVT', f4(list(corners))), ('MSVI', u4(msvi)), ('MSUR', msur.tobytes()), ('MDOS', u4([0, 0])), ('MDSF', b'')]
+
+
+def write_pm4(path, chunks):
+    """Chunks (tile_file) as a PM4 file."""
+    with open(path, 'wb') as f:
+        for name, data in chunks:
+            f.write(name[::-1].encode('latin1') + struct.pack('<I', len(data)) + data)
+
+
+def main():
+    """pm4gen.py X_Y FILE: the tile's PM4 from its ADT and the models."""
+    x, y = map(int, sys.argv[1].split('_'))
+    objs = objects(x, y)
+    write_pm4(sys.argv[2], tile_file(x, y, objs, around=tile_neighbours(x, y, objs)))
 
 
 # ================================================================ state, caches and hooks
@@ -2422,7 +2562,7 @@ WMO_FINAL_GROUPS = True  # without WMO_MERGE_CLASS: False lets the last merge jo
 # clip_cut merges the pieces of a polygon again: 'end' once, after its last cutter; True after each cutter that changes
 # them. The default cuts do not merge them (only WMO_OWN_INPLACE other than 'passes' does)
 CLIP_REMERGE = 'end'
-WMO_CLIP_F32 = False  # the own cut in float32 too, in model coordinates
+WMO_CLIP_F32 = True  # the own cut in float32 too, in model coordinates
 # without OTHERS_CUT_LIST: the cut by other objects in passes as a WMO's own cut: one cutter per piece and pass, the
 # parts kept in the order they are made (adopted before the list)
 OTHERS_CUT_PASSES = True
@@ -2824,3 +2964,7 @@ def changed_flags():
 def reset_flags():
     """Restore every module-level flag to its value at import (run between experiments)."""
     globals().update(_FLAG_DEFAULTS)
+
+
+if __name__ == '__main__':
+    main()

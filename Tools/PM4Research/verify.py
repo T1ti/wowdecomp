@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I leav
 import collections
 import numpy as np
 from pm4lib import *
+import pm4gen as pg
 
 QUICK = '--quick' in sys.argv
 results = collections.OrderedDict()
@@ -75,14 +76,9 @@ for x, y, f in tiles():
         count('MSCN count = len(MSUR) + MSLK connection ids', len(p.mscn) == len(m) + nconn, 1)
         count('MSLK 0x12 = 0x8000, 0x02 = 0', bool(np.all(p.mslk['x8000'] == 0x8000) and np.all(p.mslk['pad'] == 0)), 1)
         count('MSLK 0x0C high word 0xFFFF', bool(np.all((p.mslk['tile'] >> 16) == 0xFFFF)), 1)
-        # link order inside a polygon's window: exact (flag 1) links first, then the others by edge index
-        lo_ok = lo_n = 0
-        for i in np.flatnonzero(m['nlinks'] > 1):
-            f0, nl = int(m['firstLink'][i]), int(m['nlinks'][i])
-            kk = [(int(p.mslk['flags'][j]) != 1, int(p.mslk['edge'][j])) for j in range(f0, f0 + nl)]
-            lo_n += 1
-            lo_ok += all(kk[a] <= kk[a + 1] for a in range(nl - 1))
-        count('MSLK order in a polygon: flag-1 links first, then by edge index (~95% expected)', lo_ok, lo_n)
+        # link order inside a polygon's window: shared edges, collinear links, links over a gap, each by edge
+        order = (np.repeat(np.arange(len(p.msur)), p.msur['nlinks']) * 4 + np.searchsorted([1, 2, 4], p.mslk['flags'] & 7)) * 256 + p.mslk['edge']
+        count('MSLK windows in MSUR order, in each the shared edges, then the collinear links, then those over a gap, each by edge', int((np.diff(order) >= 0).sum()), max(len(order) - 1, 0))
         conn = p.mslk['conn'].astype(np.int64)
         _, first_at = np.unique(conn, return_index=True)
         count('MSLK connection ids numbered in order of first use', bool(np.all(np.diff(np.sort(first_at)) > 0) and
@@ -198,33 +194,15 @@ for (x, y) in ADT_TILES:
         own = p.link_owner()
         first, cnt = p.portal_window()
         me = 0xFFFF0000 | (y << 8) | x
-        cen = np.array([p.polygon(i) for i in range(len(p.msur))], dtype=object)
-        ok = 0
+        point_ok = normal_ok = d_ok = 0
         for i in range(len(p.msur)):
-            P = cen[i]
-            X, Y = P[:, 0], P[:, 1]
-            X1, Y1 = np.roll(X, -1), np.roll(Y, -1)
-            cr = X * Y1 - X1 * Y
-            A = cr.sum() / 2
-            if abs(A) < 1e-6:
-                continue
-            c = np.array([((X + X1) * cr).sum() / (6 * A), ((Y + Y1) * cr).sum() / (6 * A)])
-            if len(P) == 3:
-                c3 = P.sum(0)[:2] * 0.33333     # the triangle routine: vertex sum times 0.33333, not / 3
-                ok += min(np.linalg.norm(c - p.mscn[i, :2]), np.linalg.norm(c3 - p.mscn[i, :2])) < 0.006
-            else:
-                ok += np.linalg.norm(c - p.mscn[i, :2]) < 0.05
-        count('MSCN[i] = centroid of MSUR i: triangles (a+b+c)*0.33333 or exact, others area centroid (~93% expected)', ok, len(p.msur))
-        newell_ok = d_ok = 0
-        for i in range(len(p.msur)):
-            P = cen[i].astype(np.float64)
-            Q = np.roll(P, -1, 0)
-            w = np.array([((P[:, 1] - Q[:, 1]) * (P[:, 2] + Q[:, 2])).sum(), ((P[:, 2] - Q[:, 2]) * (P[:, 0] + Q[:, 0])).sum(),
-                          ((P[:, 0] - Q[:, 0]) * (P[:, 1] + Q[:, 1])).sum()])
-            n = p.msur['nrm'][i].astype(np.float64)
-            newell_ok += w @ n > np.cos(np.radians(0.5)) * np.linalg.norm(w)
-            d_ok += abs(n @ P[0] + float(p.msur['d'][i])) < 0.01
-        count('MSUR plane normal = Newell normal of the polygon (< 0.5 deg)', newell_ok, len(p.msur))
+            P = [tuple(q) for q in p.polygon(i).tolist()]
+            frames = [f for f in (pg.floor_frame(P), pg.floor_frame(P, False)) if f]
+            point_ok += any(np.abs(np.array(f[0]) - p.mscn[i]).max() < 0.004 for f in frames)
+            normal_ok += any(np.abs(np.array(f[1]) - p.msur['nrm'][i]).max() < 1e-3 for f in frames)
+            d_ok += abs(pg._dot32(p.msur['nrm'][i].tolist(), P[0], 'xzy') + float(p.msur['d'][i])) < 0.01
+        count('MSCN[i]: the triangles (corner i, i + 1, last), centres weighted by area; an uncut triangle (a + b + c) * 0.33333 (< 0.004 yd)', point_ok, len(p.msur))
+        count('MSUR normal: the same triangles, unit normals weighted by area (< 0.001)', normal_ok, len(p.msur))
         count('MSUR plane d puts polygon vertex 0 on the plane (< 0.01 yd)', d_ok, len(p.msur))
         shared = total = portal_ok = portals = 0
         for j in range(len(p.mslk)):
@@ -471,19 +449,22 @@ if os.environ.get('WOW_CLIENT_ROOT'):
         ms_, _ = pd.match_polygons(mine_, [q['P'] for q in pg.m2_floors(32, 23, o_, objs)])
         sh_ok += len(ms_)
         sh_n += len(mine_)
-    count('32_23 sheds 1103921, 1113211 cut by the church roofs; polygons reproduced (6 of 7 expected: one corner 1 cm off)', sh_ok, sh_n)
+    count('32_23 sheds 1103921, 1113211 cut by the church roofs; polygons reproduced (5 of 7 expected: corners 1 cm off)', sh_ok, sh_n)
     # shed 1113214 under the HumanTwoStory's wall top (polygon 1049) and roof (993): needs the roof first and the wall top cut before it cuts
     o_ = next(o for o in objs if o['m']['uid'] == 1113214)
     S_ = pg.to_stored(o_['tris'])
     mine_ = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3) if np.all(pd.point_triangle_distance(p.polygon(i), S_) <= 0.03)]
     ms_, _ = pd.match_polygons(mine_, [q['P'] for q in pg.m2_floors(32, 23, o_, objs)])
     count('32_23 shed 1113214 cut by the HumanTwoStory in the one list over the tile; polygons reproduced (all expected)', len(ms_), len(mine_))
-    # MSCN of M2 triangles: the exact mean for cut pieces (a corner off the model vertices), (a+b+c)*0.33333 otherwise
+    # MSCN and MSUR bit for bit: polygons a merge or a cut made against triangles as the model has them
     cut_ = pd.m2_cut_triangles(32, 23, p, objs)
     t3 = np.flatnonzero((p.msur['cls'] == 3) & (p.msur['n'] == 3))
-    count('32_23 MSCN of M2 triangles: exact mean for cut pieces, else (a+b+c)*0.33333 (< 0.003 yd)',
-          sum(np.linalg.norm(pg.centroid(p.polygon(i), i in cut_).astype(np.float64) - p.mscn[i]) < 0.003 for i in t3), len(t3))
-    # MSCN of merged WMO polygons of 4+ corners: the 3D-area-weighted centroid of the triangles the merge joined
+    count('32_23 MSCN of M2 triangles: the exact mean for cut pieces, else (a+b+c)*0.33333, bit for bit',
+          sum(bool(np.all(pg.polygon_point(p.polygon(i), i in cut_) == p.mscn[i])) for i in t3), len(t3))
+    m4_ = np.flatnonzero(p.msur['n'] > 3)
+    frames_ = [pg.floor_frame([tuple(q) for q in p.polygon(i).tolist()]) for i in m4_]
+    count('32_23 MSCN of polygons of 4+ corners, bit for bit (~94% expected; all within 0.004 yd)', sum(f[0] == tuple(p.mscn[i].tolist()) for i, f in zip(m4_, frames_)), len(m4_))
+    count('32_23 MSUR normal of polygons of 4+ corners, bit for bit', sum(f[1] == tuple(p.msur['nrm'][i].tolist()) for i, f in zip(m4_, frames_)), len(m4_))
     gw = [q for o in objs if o['kind'] == 'wmo' for q in pg.wmo_floors(32, 23, o, others=objs)]
     ow = [int(i) for i in np.flatnonzero((p.msur['cls'] & 0x14) == 0x10)]
     mw, _ = pd.match_polygons([p.polygon(i) for i in ow], [q['P'] for q in gw])
@@ -495,11 +476,6 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     farmb_ = [1859, 1861, 1862, 1863]
     count('32_23 WMO floors: the stage-1 re-merge takes the cut pieces first (FarmB 1113038 big floor and its lone fan triangles); polygons reproduced (all expected; none with the uncut polygons first)',
           len(set(farmb_) & {ow[i] for i in mw}), len(farmb_))
-    m4 = [(ow[i], gw[j]) for i, j in mw.items() if len(gw[j]['P']) >= 4]
-    count('32_23 MSCN of WMO polygons (4+ corners): 3D-area centroid of the merged source triangles (the own sources of a first merged polygon wholly inside, else its fan triangles), xy < 0.006 yd (~85% expected; misses are 1 cm on polygons out of plane)',
-          sum(np.linalg.norm(q['mscn'][:2].astype(np.float64) - p.mscn[i][:2]) < 0.006 for i, q in m4), len(m4))
-    count('32_23 MSCN of WMO polygons (4+ corners): the outline area centroid instead, xy < 0.006 yd (~82% expected)',
-          sum(np.linalg.norm(pg.centroid(q['P'])[:2].astype(np.float64) - p.mscn[i][:2]) < 0.006 for i, q in m4), len(m4))
     # MSUR order of the M2 section: a head of cut polygons (objects in descending MDDF order), then the uncut ones
     names_m2 = [o for o in objs if o['kind'] == 'm2' and len(o['tris'])]
     owner_ = {}

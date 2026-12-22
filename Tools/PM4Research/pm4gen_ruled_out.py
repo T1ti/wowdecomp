@@ -2266,11 +2266,10 @@ def _wmo_floors_uncut(x, y, o, g, gs, keep, vertices, tris, clip):
             S = S2
             if len(S) < 3:
                 continue
-        src = [to_stored(models.place(vertices[tris[m]], o['m'])) for m in info['members']]
         S = finish_polygon(S)
         if S is None:
             continue
-        out.append(dict(P=S, ring=r, obj=o, mscn=polygon_point(S, False, src, clipped)))
+        out.append(dict(P=S, ring=r, obj=o, mscn=polygon_point(S, len(info['members']) > 1)))
     # class bits from the ring's group
     edge_g = {}
     for j in np.flatnonzero(keep):
@@ -2386,8 +2385,7 @@ def _precut_options(o, L, g, keep, key):
 
 def _precut_fans(L, g, vertices, rings, polys, members0):
     """WMO_FAN_REMERGE (each merged polygon fanned from vertex 0 and merged again before the cut) and WMO_FAN_CUT_TRIS (the
-    fan triangles cut one by one): (polygons, groups the members index, members, source triangles, MSCN sources)."""
-    Lsrc = L
+    fan triangles cut one by one): (polygons, groups the members index, members, source triangles)."""
     receiver_sources = members0
     for _ in range(int(WMO_FAN_REMERGE)):
         # fan each merged polygon from its vertex 0 and merge the fan triangles again
@@ -2415,18 +2413,8 @@ def _precut_fans(L, g, vertices, rings, polys, members0):
         for f in np.flatnonzero(~part):
             rings.append(np.array(ft[f]))
             tr0.append(dict(members=[int(f)]))
-        m1 = members0
         members0 = [info['members'] for info in tr0]
         receiver_sources = [sorted({i for f in mm for i in receiver_sources[fring[f]]}) for mm in members0]
-        # MSCN sources: a first-pass polygon wholly inside keeps its own source triangles, else its fan triangles
-        nfan = collections.Counter(fring)
-        whole = (lambda ri: list(Lsrc[ri])) if isinstance(Lsrc, list) else (lambda ri: list(Lsrc[m1[ri]]))
-        srcs = []
-        for mm in members0:
-            cnt = collections.Counter(fring[f] for f in mm)
-            srcs.append([q for ri in cnt for q in (whole(ri) if WMO_FAN_MSCN_PARTS and cnt[ri] == nfan[ri] else
-                                                list(vertices[ft[[f for f in mm if fring[f] == ri]]]))])
-        Lsrc = srcs
         polys = [vertices[r].astype(np.float64) for r in rings]
     if WMO_FAN_CUT_TRIS:
         # the n-gon hypothesis: fan each merged polygon from its vertex 0 and cut the fan triangles, as on M2s
@@ -2436,10 +2424,9 @@ def _precut_fans(L, g, vertices, rings, polys, members0):
                 ft.append([r[0], r[k], r[k + 1]])
                 fm.append(m)
         polys = [vertices[f].astype(np.float64) for f in ft]
-        Lsrc = [[vertices[f]] for f in ft]
         members0 = fm
         receiver_sources = [src for r, src in zip(rings, receiver_sources) for k in range(1, len(r) - 1)]
-    return polys, g, members0, receiver_sources, Lsrc
+    return polys, g, members0, receiver_sources
 
 
 # ================================================================ live functions' non-default branches: the own cut
@@ -4121,8 +4108,7 @@ def _m2_floors_older(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_
         if S is None:
             continue
         is_cut = bool(cut_vertex[r].any())
-        sources = [to_stored(verts[list(loops[m])]) for m in info['members']]
-        out.append(dict(P=S, cls=3, key=0, obj=o, cut=is_cut, mscn=polygon_point(S, is_cut, sources, clip is True)))
+        out.append(dict(P=S, cls=3, key=0, obj=o, cut=is_cut, mscn=polygon_point(S, is_cut or len(info['members']) > 1)))
     return out
 
 
@@ -4250,7 +4236,7 @@ def _wmo_cut_floors_older(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, o
         if pieces is None:
             return []
         verts, loops, kept = _weld_pieces(pieces)
-        rows = [_Row(loop, pieces.group[k], pieces.key[k], None, None, False, pieces.sources[k]) for loop, k in zip(loops, kept)]
+        rows = [_Row(loop, pieces.group[k], pieces.key[k], None, None, False) for loop, k in zip(loops, kept)]
         return _final_floors(x, y, o, gs, rows, verts, clip, False, pieces.seams)
     stage1 = _wmo_stage1(o, others, sources)
     if stage1 is None or stage1_only:
@@ -4258,14 +4244,14 @@ def _wmo_cut_floors_older(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, o
     verts, rings, seams = stage1.verts, stage1.rings, stage1.pieces.seams
     placed = bool(clip and WMO_CLIP_FIRST)
     fans = _wmo_fans(o, stage1, placed)
-    if fans is None:
+    if not fans:
         return []
-    rows, ring_sources, trimmed = fans
+    rows, trimmed = fans, set()
     raw = W = models.place(verts, o['m'])      # raw: before the float32 rounding (WMO_FINAL_TEST_FRAME)
     if placed and WMO_FINAL_SNAP32:
         W = snap32(W)
     if not placed:
-        return _final_floors(x, y, o, gs, rows, verts, clip, False, seams, ring_sources, trimmed)
+        return _final_floors(x, y, o, gs, rows, verts, clip, False, seams)
     other_seams = []
     cut_by = others if others is not None and WMO_OTHERS_CUT and not WMO_BLOCK_CUT else WMO_OTHERS_OBJS
     if cut_by:
@@ -4278,7 +4264,7 @@ def _wmo_cut_floors_older(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, o
     rows, verts, cut_vertices = _clip_and_weld(x, y, rows, W)
     if not rows:
         return []
-    return _final_floors(x, y, o, gs, rows, verts, clip, True, seams, ring_sources, trimmed, cut_vertices, other_seams, tested)
+    return _final_floors(x, y, o, gs, rows, verts, clip, True, seams, cut_vertices, other_seams, tested)
 
 
 def _cut_by_others(o, gs, rows, W, rings, cut_by, others, trimmed):
@@ -4379,11 +4365,11 @@ def _clip_and_weld(x, y, rows, W):
             cut_vertices.update(k for q, k in zip(P, ids) if any(np.linalg.norm(q - v) < 1e-5 for v in new))
         loop = _clean_loop(ids)
         if loop:
-            out.append(row._replace(loop=loop, sources=[P]))
+            out.append(row._replace(loop=loop))
     return out, np.array(welder.points), cut_vertices
 
 
-def _final_floors(x, y, o, gs, rows, verts, clip, placed, seams, ring_sources=None, trimmed=(), cut_vertices=frozenset(), other_seams=(),
+def _final_floors(x, y, o, gs, rows, verts, clip, placed, seams, cut_vertices=frozenset(), other_seams=(),
                   tested=None):
     """The last merge and the output polygons. placed: verts are world and clipped, else model space."""
     global _REFUSE_BORDER
@@ -4410,7 +4396,6 @@ def _final_floors(x, y, o, gs, rows, verts, clip, placed, seams, ring_sources=No
     protected = _ruled_out('_wmo_partition_edges')(verts, loops, seams) if len(seams) else set()
     if placed and WMO_OTHERS_PROTECT == 'edges' and other_seams:
         protected |= _ruled_out('_wmo_partition_edges')(verts, loops, other_seams)
-    fans = collections.Counter(r.ring for r in rows)
     out = []
     for r, info in zip(directed_merge(verts, loops, keys, np.ones(len(loops), bool), WMO_FINAL_STRAIGHT if WMO_FAN_AFTER else 'drop', track=track,
                                       stol=WMO_FINAL_STRAIGHT_TOL, tverts=tverts, eps=WMO_FINAL_EPS,
@@ -4433,16 +4418,10 @@ def _final_floors(x, y, o, gs, rows, verts, clip, placed, seams, ring_sources=No
         if WMO_EAR_DROP and 'finalf' in WMO_EAR_DROP:
             S = S[_drop_ears(S)]
         mine = [rows[m] for m in info['members']]
-        sources = None
-        if len(S) >= 4 and not clipped:     # the only polygons whose MSCN point depends on them
-            sources = _mscn_sources(o, mine, placed, ring_sources, fans, trimmed)
         group = int(mine[0].group)
         flags = gs[group]['flags'] if group < len(gs) else 0
         cuts = [int(m.cut) for m in mine if m.cut]
-        # a late-cut corner must survive both tile clipping and the writer's short-edge collapse
-        cut_triangle = bool(placed and cuts and len(S) == 3 and
-                            any(np.any(np.all(S == to_stored(verts[k]), axis=1)) for k in cut_vertices.intersection(r.tolist())))
-        out.append(dict(P=S, at=min(cuts, default=0) if placed else 0, obj=o, mscn=polygon_point(S, cut_triangle, sources, clipped), group=group, key=o['key'],
+        out.append(dict(P=S, at=min(cuts, default=0) if placed else 0, obj=o, mscn=polygon_point(S, len(mine) > 1 or bool(cuts)), group=group, key=o['key'],
                         cut2=bool(placed and cuts), cls=0x10 | (0x02 if flags & 0x8 else 0) | (0x01 if flags & 0x8000 else 0)))
     return out
 

@@ -129,6 +129,83 @@ in the bake ([Ruled out](../../docs/PM4.md#ruled-out-do-not-retry)).
 
 ## Rules replaced on 2026-12-22
 
+### Frames, links and the cut's arithmetic, as recorded before the bit-exact rules (2026-12-22)
+
+Replaced by the frame routine, the portal algorithm and the exact placement (docs/PM4.md, "MSUR", "MSLK", "MSPV, MSPI").
+
+**MSUR.** 0x04 | f32[3] | unit normal: the polygon's **Newell normal** | Verified: 99.8% within 0.5°; 0x10 | f32 | plane distance through **vertex 0** (d = −n·v0) | Verified: 48315/48316 within 0.01 yd (polygons are not exactly planar)
+
+**Which links exist (flags 1, 2, A solved; 4, C partly; `pm4gen.link_floors`).** For polygon A's edge e and another polygon B:
+
+1. **Walls.** Every floor edge carries a vertical wall, 2 yd high. Only B's edge f most opposed to e counts.
+2. **Portal.** f's wall is clipped to e's ends and to 0–1.0 yd in front of e, and laid on e's plane; the portal quad is what both walls cover: its bottom the higher
+   floor edge, its top the lower one + 2 yd (hence no link over a step of 2 yd or more at either end). Spans agree with the recorded quads within 1 cm on 89–100% per flag and tile. Two edges that
+   open from a common corner (wedge links) come out of this.
+3. **Flags.** 1 a complete shared edge; 2 both ends of f within 0.1 yd of e's plane; else 4; + 8 when B is more than 0.5 yd higher. An edge with a flag-1 link takes no other link, and a pair has one link each way.
+4. **Line of sight.** Links other than flag 1 need a clear line from both polygons' centres (MSCN), **1/3 yd up**, to the middle of the portal quad, for the portal of
+   each direction. Collision faces block from both sides; terrain does not block. On 18 WMO models 0 of 6191 recorded pairs are blocked at 1/3 yd; at 0.30 / 0.32 / 0.35 / 0.36 yd 74 / 24 / 5 / 9 are.
+5. **Cover (stands in for a rule we lack).** A gap link (4) is refused when its portal's middle lies in the portal of a collinear link on the same edge, on either side: 5994 wrong and 46 right ones go.
+
+Fed with the file's polygons, polygon points and all objects' collision, whole tiles (directed links, right / recorded, then right / predicted; `link_score.py` scratch, `pm4diff.py --stage mslk`; fitted on 18 models of these tiles):
+
+| tile | flag 1 | flags 2, A | flags 4, C |
+|---|---|---|---|
+| 32_23 | 2730 / 2730, 2730 / 2730 | 1707 / 1723, 1711 / 1752 | 231 / 245, 227 / 260 |
+| 29_18 | 5232 / 5232, 5234 / 5234 | 9411 / 9431, 9426 / 9636 | 479 / 497, 462 / 646 |
+| 29_19 | 754 / 754, 752 / 752 | 1217 / 1222, 1222 / 1241 | 43 / 46, 40 / 71 |
+| 46_52 | 11746 / 11746, 11748 / 11756 | 9326 / 9399, 9331 / 9509 | 1358 / 1453, 1351 / 2269 |
+| 60_1 | 2192 / 2192, 2192 / 2192 | 165 / 165, 165 / 176 | 69 / 73, 69 / 78 |
+
+- **The same links decide which floors stay:** [no link, no floor](../../docs/PM4.md#removed-floor).
+- The centre is the recorded one: with exact centres (without the triangles' 0.33333 shift) the precision of flags 2 and A on 46_52 falls from 0.981 to 0.903. The floor drop runs earlier, in model space, where there is no shift.
+- **Open:** a third of the predicted gap links are wrong. Best witness: the footbridges 32_23 uid 1113551 and 1113552, identical polygons, different links (positions in the object's MSUR list: 29–66 and 50–66 only on the second, 29–84
+  only on the first, 53–84 on both; `link_h10.py`, `link_h11.py` scratch). About 2% of the predicted collinear ones are wrong too.
+
+**Order and ids (verified).** In a polygon's window the flag-1 links come first, then the others by edge index (95.7%);
+connection ids are numbered in order of first use along MSLK (309/309).
+
+#### MSPV, MSPI
+
+Portal quad vertices and u32 indices: vertical 2-yard quads on the shared part of an edge, where the crossing is not a
+clean shared edge (partial edge, step, non-collinear edge). Not collision.
+
+#### MSCN: path graph points
+
+Count = `len(MSUR) + number of MSLK connection ids` (309/309).
+
+- `MSCN[len(MSUR) + id]`: the connection's portal centre, within 0.001 yd (32538/32538).
+- `MSCN[i]`, `i < len(MSUR)`: polygon i's centroid, on the final polygon:
+  - **triangles:** `(a + b + c) × 0.33333` (xyz), which scales the stored coordinates by 1 − 10⁻⁵ (the "shift": −0.0054
+    yd per tile index); the **exact mean for a triangle made by a cut** (M2s: 32_23 152 of 154, 29_18 114/114, 29_19
+    50/51 within 0.003 yd; `verify.py`). WMO triangles with a cut corner use either: WMO floors are cut at two stages and
+    the exact mean marks pieces of the later one. In the generator, a corner introduced by another object's cut must
+    survive the tile clip, weld and short-edge collapse. On 29_18 this recovers 82 triangle points and on 29_19 11.
+    Marking every touched triangle as cut loses two points on each tile.
+  - **4 or more corners:** the centroid of the triangles the merge joined, weighted by their 3D areas (not the outline's
+    area centroid): xy within 0.006 yd on 46_52 1541 of 1730, 32_23 290/335; z 81–83% at best. A stage-2 polygon takes
+    the stage-1 polygons wholly inside it as sources (32_23 436 of 515). If another object trims or removes any fan
+    triangle, the centroid uses the surviving pieces of that ring. This recovers 31 points on 29_18 and four on 29_19
+    within 0.006 yd. For 29_19 MSUR 100 the error falls from 0.932 to 0.001 yd. Some points are 0.01–0.02 yd off; a few outliers
+    reach 10–28 yd (`docs/PM4-odd-cases.md`).
+
+**It runs in float32 stored coordinates (stage 2).** Every operation is rounded: an edge's plane is its perpendicular times
+the reciprocal of its length, through the edge's **first** corner, distance (nx x + ny y) − d; a crossing is p + (q − p) t with t = sp / (sp − sq); the floor's plane is the
+Newell normal of the corners relative to vertex 0, the clearance plane that plane through vertex 0 raised 2 yd straight up.
+**Order of the sums (`PLANE_DOT_ORDER`):** n · q = (nx x + nz z) + ny y, |n|² = (z² + y²) + x². MSUR's stored distances and normals have it too: bit for bit 1685 of 1900 and 2728 of 3000 polygons, against
+1549 and 2329 with x, y, z in order. 29_18 +62 / −36, 29_19 +8 / −7.
+
+- On the first cuts of the [tile list](../../docs/PM4.md#tile-list) (29_18) 1002 of 1817 new corners equal the file's bit for bit and 1668 are within 3 mm; no other form of any step scores higher (41 variants, `bits7.py`
+  scratch).
+- By line (cuts from original vertices only): a cutter side with both ends original corners 80% exact, one end 61–66%, none 58%, a level line (0 or 2 yd) 40%, a corner that
+  coincides with a corner of the clipped cutter 12% (`bits6.py`). So the open part is the clipped cutter's own corners and the height planes.
+- The own cut in float32 model coordinates (`WMO_CLIP_F32`) changes next to nothing (29_18 +2, 46_52 +4 / −4); not adopted.
+
+**MSCN points**
+- 4+ corners: the outline's area centroid (float64, float32 shoelace or fan sums), the vertex mean, untrimmed source
+  triangles; weights by xy area (46_52 1404 against 1541), the outline's fan with 3D areas (1444); a float32 sum (no
+  change). z: the plane at the centroid 72%, the vertex mean 52–78%, the 3D area centroid 80% (best: the fan weighted by
+  xy area, 81–83%).
+
 ### Small corners and the polygon order, as recorded before
 
 <a id="small-corners"></a>**WMO polygons lose their small corners: |a × b|² < 0.001 (verified in the files; `pm4gen.EAR_MIN_CROSS2`,
