@@ -1023,6 +1023,13 @@ place (32_23 78, 29_18 144, 29_19 22, 46_52 675, 60_1 23), most of the surplus o
   the Fortress ledges 1177, 1199, 1210, 1211 (one shape four times, all dropped); DragonIsles_C 1080 and 1118 (335 yd² each).
 - It is geometric (mirrored copies agree) and by model: Fortress 59 of 138 lone uncut floors, DragonIsles_C 16 of 29, Tower 11 of 28, Forge 0 of 20, Hut02 0 of 9.
 - The [tile list](#tile-list) does not remove them: 29_18 166 of 5937 (158 without a shared edge), 29_19 24 of 777 (24), counted by a polygon's centre.
+- **A floor with a link is kept (working); the drop looks like "no link, no floor".** Of the lone uncut floors with no own cutter over them the file keeps, 13 of 13 on 60_1, 176 of 199 on
+  46_52 and 49 of 50 on 32_23 have an MSLK link. Our matched polygons that have no link and share no edge, against the dropped ones: 60_1 0 / 23, 32_23 5 / 78, 46_52 180 / 675;
+  with four or more corners on 46_52 21 / 277, so the exceptions there are mostly triangles (159 of 180). On the farm tiles unlinked polygons are common (29_18 277), more
+  so where a neighbour cut them (96 of 688 lone ones, 78 of 1187 the building makes alone): the drop would come before that cut. Scratch `lk.py`, `skip.py`, `unl.py`.
+- Predicting the links is what is missing. Several kept floors hang on one **wedge** link (flag 4 or 0xC): the two polygons share only a corner and their edges open from it (DragonIsles_C
+  uncut 19, 141, 416, 783, 786, 1007); `link_candidates` proposes one of these six. Edge length near another floor (gap 0.5 yd, step 1.6 yd, 0.6 yd clear above, at least
+  0.1 yd) tells 263 of 349 linked or dropped floors right, all kept 239; no limit is sharp (`wedge.py`). Many dropped floors have a face 0.4–1.4 yd over them.
 - What does not decide it is under [Ruled out](#ruled-out-do-not-retry), "Dropped polygons".
 
 **The dated measurements from here on predate the rules of 2026-12-22**: [the cut](#the-cut), its [float32](#cut-float32), the [corner test](#join-corners) and the
@@ -1228,7 +1235,7 @@ holds v1 in the piece the floor's line comes from, and that piece cuts first the
 
 1. MSHD a/b/c.
 2. MSUR class bit 0x01; MPRR types 0x20/0x29 and 0x19 (not reproduced).
-3. MSLK: which candidates become links; flag 4's partner choice; bit 0x10.
+3. MSLK: which candidates become links (it also decides [which floors are dropped](#dropped-polygons)), with wedge links at a shared corner; flag 4's partner choice; bit 0x10.
 4. MPRL edge points: which (polygon, leaf) pairs get one (best Jaccard 0.56).
 5. MSCN: the 4+ corner polygons 0.01–0.02 yd off; their z; the 10–28 yd outliers.
 6. Object cover on 46_52's big WMOs (IoU 0.80).
@@ -1686,7 +1693,8 @@ to it, not to [the polygon clip](#the-cut) that replaced it.
 
 **Dropped polygons** (2026-12-22; [the open rule](#dropped-polygons). Lone = shares no complete edge. 387 distinct lone uncut floors with no own cutter over them, 110 of them missing in the file)
 - The 2 yd clearance along the floor's normal: recorded floor has its step at 2.0 yd straight up on every slope (normal z 0.6–0.7: 5% kept at 1.9–2.0 yd, 42% at 2.0–2.1), none along the normal.
-- Polygons without a link: 27814 of the corpus' 333388 WMO polygons have none (178 of those have a ground contact), so none are dropped for it.
+- Dropping every unlinked polygon at the very end: 27814 of the corpus' 333388 WMO polygons have no link (178 of those have a ground contact). An earlier drop fits, see [the open rule](#dropped-polygons).
+- A list walked while entries are deleted from it, skipping the next one: a kept unlinked polygon follows a dropped one in 17 of 180 cases (46_52).
 - Rule 3's step groups over the finished polygons instead of the uncut floors: 22 of 530 missing ones (46_52 and 32_23, no Fortress) are in groups of five or fewer, with 222 matched ones. Its limits over the
   lone floors, isolated missing / kept: now (0.5 yd, 1.6 yd, walls 0.6 yd up) 12 / 0; walls at 1.0 yd 14 / 0; gap 0.25 yd 35 / 19; no limit is sharp.
 - No single feature splits them (chance 0.50): area 0.59, smallest width 0.58, slope 0.46, shortest edge 0.62, corner count 0.43, exterior group 0.49, MOPY flags, neighbour faces' slope 0.38–0.40,
