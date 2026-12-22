@@ -963,34 +963,34 @@ Scores now (exact rings): WMO floors 32_23 1194 / 1349 (89%), 29_18 4556 / 5734 
 (87%), 60_1 1037 / 1048 (99%); M2 floors 534 / 551, 219 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
-**The measurements below predate the rules of 2026-12-22**: [the cut](#the-cut), its [float32](#cut-float32), the [corner test](#join-corners) and the
-[passes](#own-cut-passes) took the five tiles from 13372 to 15367 recorded rings. The near misses and the several-cutter losses need a fresh count.
+<a id="misses"></a>**Where the misses are (recount 2026-12-22, generator fa93eb0b).** 2702 of the 18086 recorded rings of the five tiles are missed
+(scratch `rcdump.py`, `recount.py`, `recur.py`, `recv46.py`, `slide.py`; one class per ring):
 
-**Where the misses are (2026-12-14).** By model, missed recorded rings: FARM and HumanTwoStory on 29_18 / 29_19
-3039 (53–60% matched; the same models alone on 32_23 match about 80%: the cut by other objects in a dense layout); on
-46_52 2378, all from the object's own cut (every WMO there scores the same isolated; over 90% of its misses are cut
-rings): Tuskarr huts 1086 (59–68%), Fortress 758, Forge 323. **The single cut is mostly right; several cutters on one
-polygon are not** (`kcls.py` scratch: recorded rings by the number of own cutters 0.03–2.05 yd over the pre-cut
-polygon under them, matched / recorded):
+| Cause | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 | all |
+|---|---|---|---|---|---|---|
+| own cut (own cutters over the uncut polygon, no neighbour's cut there) | 137 | 62 | 6 | 996 | 0 | 1201 |
+| a neighbour's cut changed our floor there | 1 | 942 | 87 | 7 | 0 | 1037 |
+| neither (no cutter 0.03–2.05 yd over) | 17 | 116 | 13 | 131 | 4 | 281 |
+| a corner on the tile border | 0 | 58 | 64 | 54 | 7 | 183 |
 
-| Own cutters over the polygon | 32_23 + 60_1 + 29_19 | 29_18 | 46_52 (alone) |
-|---|---|---|---|
-| none | 1967 / 2230 (88%) | 2043 / 3464 (59%) | 4920 / 5182 (95%) |
-| one | 367 / 466 (79%) | 497 / 1093 (45%) | 1081 / 1625 (67%) |
-| two | 121 / 252 (48%) | 396 / 762 (52%) | 422 / 987 (43%) |
-| 3–5 | 29 / 75 (39%) | 18 / 40 (45%) | 268 / 876 (31%) |
-| 6 or more | 19 / 133 (14%) | 69 / 365 (19%) | 114 / 513 (22%) |
+- By model: FARM 681 of 3782 and HumanTwoStory 667 of 2718 (29_18 + 29_19); on 46_52 Fortress 398 of 4267, the four Tuskarr huts 542 of 2991,
+  Forge 173 of 1080, Tower 56 of 503; on 32_23 the footbridge 58 of 186. Near the border 183 of 593 are missed, elsewhere 14%.
+- **Stage 1 is right on the farm tiles; the neighbour cut is what is left.** Of the rings recorded on 10 or more placements FARM alone (no neighbours)
+  makes 79 of 80 and HumanTwoStory 99 of 104 (60 of 92 and 113 of 164 on 3 or more on 2026-12-14). 1202 of the 1348 misses are rings recorded on a single placement.
+  Still wrong on every copy (model space): FARM ring at (-0.87, -4.76, 8.71), 31 copies, one corner 25 mm off under four cutters;
+  HumanTwoStory (5.21, 4.32, -0.54), (5.10, 6.40, -0.54), (3.15, 4.06, 1.26), 12 copies each, and (6.46, -0.91, 4.25), 11.
+- Missed / recorded by the number of own cutters over the uncut polygon: none 1258 / 12467 (10%), one 300 / 1665 (18%), two 313 / 2014 (16%), 3–5 468 / 1338
+  (35%), 6 or more 363 / 602 (60%).
+- 46_52, by uncut polygon: 584 missed rings lie on polygons where file and generator keep the same area and cut it along other lines, 418 where the
+  generator keeps more, 181 where the file does, 3 where only the pieces join differently. With three or more cutters the generator keeps more on 102 polygons, the file on 23.
+- Shape: the ring crosses ours 884, lies inside one of ours 832, ours is larger or smaller by a part 670, no floor of ours there 194, a union of ours 122.
+- **Near misses:** 1355 (50%) have a generated ring with the same corner count and all corners right but one or two; 563 of them within 5 cm, 371 within 2 cm.
+- **The lines are there; another one wins.** Of the 1039 corners 4–100 mm off ours (32_23, 46_52, 60_1), 315 slide along an uncut polygon's edge. The file's corner
+  is on the side of an own cutter or its extension in 173, ours in 167, the corner mirrored about ours (chance) in 37; on no line of the model 26 / 23 / 113. A 2 yd level alone
+  explains 5 of the file's and 11 of ours. So most are a choice between cutters (order, or how far a line runs), not a displaced line.
 
-(A first count, committed with 54% for one cutter, mixed objects up: computing a neighbour's cutters runs the same
-capture hooks.) Where cutters lie over the polygon, about 40% of the missed rings sit on polygons whose recorded and
-generated area agree within 1% (the same floor split differently), the rest on polygons where one side has more floor.
-**Near misses** (`nearmiss.py` scratch): 1119 of the 2383 missed rings on 46_52 alone, 260 of 631 on 32_23 + 29_19,
-have a generated ring with the same corner count whose corners all agree but one or two, and 79–88% of those corners
-slide along a ring edge. Half slide under 0.16–0.25 yd: 522 corners on 46_52 and 110 on 32_23 + 29_19 move only
-6 mm–5 cm, a cut line slightly elsewhere. Their cut edges are either turned about the far corner (median 0.3–1°) or
-moved parallel by 7–36 mm (median 17 mm, too far for the 7 mm straight rule); about 25 on 46_52 are clearance lines
-1.96–2.05 yd under the cutter's fit plane where ours are at 2.000. The larger slides are partitions: of all the off
-corners, 26–30% are a vertex of another generated ring.
+**The dated measurements from here on predate the rules of 2026-12-22**: [the cut](#the-cut), its [float32](#cut-float32), the [corner test](#join-corners) and the
+[passes](#own-cut-passes) took the five tiles from 13372 to 15384 recorded rings.
 
 **The file splits finer than the generator (2026-12-14, `uncutcls.py` scratch).** Missed file rings against the
 generated rings at the same height (xy overlap): a generated ring contains the file ring 32_23 108, 29_19 101, 60_1 13;
@@ -1174,11 +1174,9 @@ holds v1 in the piece the floor's line comes from, and that piece cuts first the
 
 **The work, in order of payoff:**
 
-1. The near misses (about 45% of the missed rings): cut corners a few cm along an edge, cut edges turned under 1°
-   or moved 7–36 mm, clearance lines at 1.96–2.05 yd. One rule here is worth a few hundred rings.
-2. Several own cutters on one polygon: which cutter's line runs past a corner (near-collinear cutters first), then
-   the rings missed on most FARM and HumanTwoStory placements (on 10 or more copies in 29_18: 10 and 14; FARM loft and porch in the
-   [controls](../Tools/PM4Research/wmo-floor-controls.md#own-cut-what-is-still-wrong)).
+1. The cut by other objects on dense tiles (1037 [missed rings](#misses), 942 on 29_18): the objects' own floors are right there, the cut is not.
+2. The own cut under three or more cutters (46_52, 32_23): which cutter's line wins, and why the generator keeps floor the file removes. Then the five
+   rings FARM and HumanTwoStory still miss on every copy ([misses](#misses)).
 3. The partition of cut pieces (171 rings on 32_23 with cut corners on generated vertices or edges) and the uncut
    partition (59). On 60_1, the corner needed by DragonIsles_C MSUR 693 and 694 is a placed WMO vertex at
    stored (868.824585, 32511.080078, 8.536629). In group 2 the model-space merge joins MOVI 1437 to
@@ -1651,6 +1649,8 @@ to it, not to [the polygon clip](#the-cut) that replaced it.
   57 / 57.
 
 **Inside the clip, and the own cut's list** (2026-12-22)
+- A split corner taking the place of the clipped cutter outline's corner (Fortress polygons 1995 and 194 have our x and y at the cutter plane's height): of the 973 missed corners
+  3–100 mm off (32_23, 46_52, 60_1) 14 lie on an outline corner; where the two are 5–100 mm apart the matched and missed rings take ours 468 times, the outline's 27.
 - Clip, replay 8384 for the rule: heights before sides 8176; clearance 1.99 / 2.01 8166 / 8158; vertical heights 8360; a clipped part under
   0.05 yd wide or 0.005 / 0.01 yd² refused 8375 / 8375 / 8327; its small corners dropped 8305; float32 in model space 8345 (of 8357);
   the finish keeping an edge's end 8275; no merge 8296 (of 8371). Merging the stage-2 parts at the end: 29_18 +1; per cutter +3, 29_19 -4.
