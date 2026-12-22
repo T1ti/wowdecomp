@@ -737,7 +737,7 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
   Every part is needed; each changed alone (32_23 / 29_19 / Hut03 + Hut04 + Tower against 1195 / 583 / 1619, before the float32 cut by others):
   - parts visited in the same pass 1184 / 561 / 1576; every cutter in one pass 1173 / 554 / 1565; parts left in the floor's place 1161 / 570 / 1534;
   - cutters as they stood when the pass began 1191 / 583 / 1532; uncut cutters 1172 / 583 / 1505;
-  - no groups (one list per WMO) 1183 / 554 / 1619; finished floors not merged 1195 / 565 / 1619 and 29_18 4247 of 4449; not unjoined first 1195 / 557,
+  - no groups (one list per WMO) 1183 / 554 / 1619 and 29_18 4142 of 4449 (+0 / -307), its parts ordered by group 1195 / 554 / 1619, 4152; finished floors not merged 1195 / 565 / 1619 and 29_18 4247 of 4449; not unjoined first 1195 / 557,
     29_18 4173; the parts in list or seed order 572, 29_18 4354.
   - Unjoined, joined, then parts is the order in which a program would create them if each join and each cut makes a new polygon at the end of one
     pool (working). Slots freed by a cut are not used again: taking them last, first or lowest freed first, freed before or after the parts are made,
@@ -1011,6 +1011,20 @@ Scores now (exact rings): WMO floors 32_23 1194 / 1349 (89%), 29_18 4918 / 5734 
   is on the side of an own cutter or its extension in 173, ours in 167, the corner mirrored about ours (chance) in 37; on no line of the model 26 / 23 / 113. A 2 yd level alone
   explains 5 of the file's and 11 of ours. So most are a choice between cutters (order, or how far a line runs), not a displaced line.
 
+<a id="dropped-polygons"></a>**The file drops whole polygons by a rule we lack (2026-12-22, open).** Where the generator keeps too much floor on 46_52, the cut is mostly not the
+reason: of 317 yd² kept wrongly (without the Fortress) 237 have no own cutter 0–2 yd over them. 942 generated polygons of the five tiles (generator fa93eb0b) have no recorded floor in their
+place (32_23 78, 29_18 144, 29_19 22, 46_52 675, 60_1 23), most of the surplus of 9914 generated against 9189 recorded on 46_52. (Scratch `keep46.py`, `lone3.py`, `pre46.py`, `lonef.py`.)
+
+- **They share no complete edge with another polygon: 917 of 942** (32_23 78 / 78, 29_18 141 / 144, 29_19 22 / 22, 46_52 653 / 675, 60_1 23 / 23). Necessary, not sufficient:
+  the generator also makes 4015 matched polygons that share none, and nearly all of those (3951) share none in the file either.
+- Two kinds on 46_52: floors alone before the cut and wholly missing (140 of the 511 uncut polygons without an edge neighbour; 60_1 16 of 30, no cutters
+  involved), and parts left beside a cut (400 on floors the file keeps some of).
+- Clean cases: Hut01 uncut polygons 0 and 17 (mirror images, model (-14.76, ∓9.73, 9.93)) and 16, where the file has nothing and we keep 4.2, 4.1 and 3.1 yd²;
+  the Fortress ledges 1177, 1199, 1210, 1211 (one shape four times, all dropped); DragonIsles_C 1080 and 1118 (335 yd² each).
+- It is geometric (mirrored copies agree) and by model: Fortress 59 of 138 lone uncut floors, DragonIsles_C 16 of 29, Tower 11 of 28, Forge 0 of 20, Hut02 0 of 9.
+- The [tile list](#tile-list) does not remove them: 29_18 166 of 5937 (158 without a shared edge), 29_19 24 of 777 (24), counted by a polygon's centre.
+- What does not decide it is under [Ruled out](#ruled-out-do-not-retry), "Dropped polygons".
+
 **The dated measurements from here on predate the rules of 2026-12-22**: [the cut](#the-cut), its [float32](#cut-float32), the [corner test](#join-corners) and the
 [passes](#own-cut-passes) took the five tiles from 13372 to 15384 recorded rings.
 
@@ -1197,7 +1211,7 @@ holds v1 in the piece the floor's line comes from, and that piece cuts first the
 **The work, in order of payoff:**
 
 1. The cut by other objects on dense tiles (1037 [missed rings](#misses), 942 on 29_18): the objects' own floors are right there, the cut is not.
-2. The own cut under three or more cutters (46_52, 32_23): which cutter's line wins, and why the generator keeps floor the file removes. Then the five
+2. The [polygons the file drops](#dropped-polygons) (942 we make and it lacks), then which cutter's line wins under three or more cutters (46_52, 32_23). Then the five
    rings FARM and HumanTwoStory still miss on every copy ([misses](#misses)).
 3. The partition of cut pieces (171 rings on 32_23 with cut corners on generated vertices or edges) and the uncut
    partition (59). On 60_1, the corner needed by DragonIsles_C MSUR 693 and 694 is a placed WMO vertex at
@@ -1669,6 +1683,14 @@ to it, not to [the polygon clip](#the-cut) that replaced it.
 - Isolated FARM 1092726 (68 / 82): `WMO_OWN_CASCADE_FAN` with replace 61, `WMO_OWN_CASCADE` 'pieces' / 'piecesmerge'
   66 / 66, `WMO_OWN_ORDER` reverse / highest 53 / 64, `WMO_OWN_PLANE_ORDER='heights'` 62, `CUT_RECV_ORDER` area / h
   57 / 57.
+
+**Dropped polygons** (2026-12-22; [the open rule](#dropped-polygons). Lone = shares no complete edge. 387 distinct lone uncut floors with no own cutter over them, 110 of them missing in the file)
+- The 2 yd clearance along the floor's normal: recorded floor has its step at 2.0 yd straight up on every slope (normal z 0.6–0.7: 5% kept at 1.9–2.0 yd, 42% at 2.0–2.1), none along the normal.
+- Polygons without a link: 27814 of the corpus' 333388 WMO polygons have none (178 of those have a ground contact), so none are dropped for it.
+- Rule 3's step groups over the finished polygons instead of the uncut floors: 22 of 530 missing ones (46_52 and 32_23, no Fortress) are in groups of five or fewer, with 222 matched ones. Its limits over the
+  lone floors, isolated missing / kept: now (0.5 yd, 1.6 yd, walls 0.6 yd up) 12 / 0; walls at 1.0 yd 14 / 0; gap 0.25 yd 35 / 19; no limit is sharp.
+- No single feature splits them (chance 0.50): area 0.59, smallest width 0.58, slope 0.46, shortest edge 0.62, corner count 0.43, exterior group 0.49, MOPY flags, neighbour faces' slope 0.38–0.40,
+  headroom under the first face 0.36, under a back face 0.61, height over the terrain 0.56. Closest: level rays meeting a back face 0.71, a wall within 1 yd 0.68.
 
 **Inside the clip, and the own cut's list** (2026-12-22)
 - A split corner taking the place of the clipped cutter outline's corner (Fortress polygons 1995 and 194 have our x and y at the cutter plane's height): of the 973 missed corners
