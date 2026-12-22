@@ -1915,7 +1915,9 @@ CLIP_FINISH = True      # every part split off goes through the writer's finish_
 CLIP_REMERGE = 'end'    # the pieces of a polygon merged again once, after its last cutter (True: after each cutter that changes them)
 M2_CLIP_FINISH = True   # CLIP_FINISH in the M2s' cuts
 OTHERS_CLIP_F32 = True  # the WMOs' cut by other objects in float32 stored coordinates, every operation rounded
-OTHERS_CUT_PASSES = True  # that cut in passes as a WMO's own cut: one cutter per piece and pass, the parts kept in the order they are made
+OTHERS_CUT_LIST = True   # that cut as one list over the tile (_tile_cut_list): every WMO floor cuts and is cut, in passes; False: each object's floors
+# under the others' uncut ones, one object at a time
+OTHERS_CUT_PASSES = True  # without OTHERS_CUT_LIST: that cut in passes as a WMO's own cut: one cutter per piece and pass, the parts kept in the order they are made
 M2_CLIP_F32 = True      # the same in the M2s' cuts
 WMO_CLIP_F32 = False    # experiment: the same in a WMO's own cut, in model coordinates
 
@@ -2140,6 +2142,95 @@ def clip_cut(T, walk, cutters, clearance=M2_CLEARANCE, skip_same_surface=False, 
         out += [(j, np.asarray(given[j], np.float64) if f32 and id(P) not in tag else np.array(P)) for P in pieces]
         _tags += [tag.get(id(P), (-1, -1)) for P in pieces]
     _CUT_TAGS = _tags
+    return out
+
+
+_CUT_LIST = None        # (objects, x, y, {id(object): {floor index: [(piece, cut?)]}}) of the last _tile_cut_list
+_CUT_LIST_GRAB = None   # while it is built: receives a placement's floors before the cut
+
+
+def _tile_cut_list(x, y, objs):
+    """The WMOs' cut by other objects over a whole tile: {id(object): {floor index: [(world ring, is a part)]}}.
+
+    The placed floors of all WMOs are one list, in object order, that both cuts and is cut. A pass walks the list; a floor that a
+    floor of another object cuts leaves it, and its parts (_clip_cut_piece) go to the front, the last made first, where this
+    pass does not look again. They cut from then on. The first cutter wins in the order the entries were made: the uncut floors,
+    object by object (those the merge never joined before the joined ones), then the parts. M2 polygons only cut.
+    Passes repeat until nothing cuts. The pieces of a floor are returned in the order they were made."""
+    global _CUT_LIST_GRAB
+    ring = lambda W: [tuple(q) for q in np.asarray(to_stored(np.asarray(W, np.float64)), np.float32).astype(np.float64).tolist()]
+    entries = []        # (object index, floor index or None, ring, its rank as a cutter)
+    for oi, o in enumerate(objs):
+        cp = [np.asarray(C, np.float64) for C in cutter_polygons(o)]
+        floors = []
+        if o['kind'] == 'wmo' and cp:
+            _CUT_LIST_GRAB = []
+            try:
+                wmo_floors(x, y, o, others=objs)
+                floors = _CUT_LIST_GRAB[-1] if _CUT_LIST_GRAB else []
+            finally:
+                _CUT_LIST_GRAB = None
+        mean = np.array([C.mean(0) for C in cp]).reshape(-1, 3)
+        used = set()
+        for j, P in enumerate(floors):      # a floor and the cutter that is the same polygon are one entry
+            k = int(np.abs(mean - P.mean(0)).max(1).argmin())
+            if k in used or len(cp[k]) != len(P) or np.abs(mean[k] - P.mean(0)).max() >= 0.02:
+                k = None
+            used.add(k)
+            entries.append((oi, j, ring(P), None if k is None else (0, oi, k)))
+        entries += [(oi, None, ring(C), (0, oi, k)) for k, C in enumerate(cp) if k not in used]
+    if not entries:
+        return {}
+    owner, row, rings, rank = map(list, zip(*entries))
+    n0 = n = len(entries)
+    box = np.zeros((2 * n, 6))
+    own = np.zeros(2 * n, int)
+    cuts = np.zeros(2 * n, bool)
+
+    def enter(i):
+        A = np.array(rings[i])
+        box[i], own[i] = np.concatenate([A.min(0), A.max(0)]), owner[i]
+        cuts[i] = rank[i] is not None and finish_polygon(A) is not None
+    for i in range(n):
+        enter(i)
+    walk = [i for i in range(n) if row[i] is not None]
+    misses, fresh, changed = set(), set(), None
+    for _ in range(OWN_PASS_LIMIT):
+        front, left, now = [], [], []
+        for e in walk:
+            b, parts = box[e].copy(), None
+            # speed: only a new part, or a floor something changed near in the last pass, is looked at again
+            if changed is None or e in fresh or np.any(np.all((changed[:, 3:5] >= b[:2]) & (changed[:, :2] <= b[3:5]), axis=1)):
+                near = np.flatnonzero(cuts[:n] & (own[:n] != own[e]) & np.all((box[:n, 3:5] >= b[:2]) & (box[:n, :2] <= b[3:5]), axis=1) &
+                                      (box[:n, 5] >= b[2]) & (box[:n, 2] <= b[5] + M2_CLEARANCE)).tolist()
+                for c in sorted(near, key=rank.__getitem__):
+                    if (e, c) in misses:
+                        continue
+                    parts = _clip_cut_piece(rings[e], rings[c], M2_CLEARANCE, CLIP_FINISH, bool(OTHERS_CLIP_F32))
+                    if parts is not None:
+                        break
+                    misses.add((e, c))
+            if parts is None:
+                left.append(e)
+                continue
+            cuts[e] = False
+            now.append(b)
+            for Q in parts:
+                if n == len(box):
+                    box, own, cuts = (np.concatenate([a, np.zeros_like(a)]) for a in (box, own, cuts))
+                rings.append(Q); owner.append(owner[e]); row.append(row[e]); rank.append((1, n, 0))
+                enter(n)
+                front.append(n)
+                n += 1
+        fresh, walk = set(front), front[::-1] + left
+        if not now:
+            break
+        changed = np.array(now)
+    out = {}
+    for i in sorted(walk):
+        S = np.array(rings[i])
+        W = np.stack([ORIGIN - S[:, 0], ORIGIN - S[:, 1], S[:, 2]], -1)
+        out.setdefault(id(objs[owner[i]]), {}).setdefault(row[i], []).append((W, i >= n0))
     return out
 
 
@@ -3861,6 +3952,10 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None):
     if others is not None:
         _CUR_XY = (x, y)
         _CUR_OBJS = others
+        global _CUT_LIST
+        if OTHERS_CUT_LIST and OTHERS_CLIP_CUT and clip and _CUT_LIST_GRAB is None and any(q is o for q in others) and (
+                _CUT_LIST is None or _CUT_LIST[0] is not others or _CUT_LIST[1:3] != (x, y)):
+            _CUT_LIST = (others, x, y, _tile_cut_list(x, y, others))
     rng = rng or np.random.default_rng(0)
     rules = WMO_RULES if rules is None else rules
     g, t, L, f, gs = wmo_collision(o['m']['file'])
@@ -4623,7 +4718,12 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                     for jm_, info_ in enumerate(trm_):
                         for q_ in info_['members']:
                             owner[int(q_)] = jm_
-                    pcs = clip_cut(mpolys, np.arange(len(mpolys)), Co, remerge=False, f32='stored' if OTHERS_CLIP_F32 else None, passes=OTHERS_CUT_PASSES) if OTHERS_CLIP_CUT else subtract_cut(mpolys, np.arange(len(mpolys)), Co, np.full(len(Co), M2_CLEARANCE),
+                    if _CUT_LIST_GRAB is not None:
+                        _CUT_LIST_GRAB.append([np.asarray(P_, np.float64) for P_ in mpolys])
+                        return []
+                    listed = _CUT_LIST[3].get(id(o), {}) if OTHERS_CUT_LIST and OTHERS_CLIP_CUT and _CUT_LIST is not None and _CUT_LIST[0] is others else None
+                    pcs = [(j_, P_ if part_ else mpolys[j_]) for j_ in range(len(mpolys)) for P_, part_ in listed.get(j_, [])] if listed is not None else \
+                        clip_cut(mpolys, np.arange(len(mpolys)), Co, remerge=False, f32='stored' if OTHERS_CLIP_F32 else None, passes=OTHERS_CUT_PASSES) if OTHERS_CLIP_CUT else subtract_cut(mpolys, np.arange(len(mpolys)), Co, np.full(len(Co), M2_CLEARANCE),
                                        np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ),
                                        np.full(len(Co), OTHERS_PLANE0), OTHERS_SUBTRACT_ORDER or SUBTRACT_ORDER,
                                        faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, min_removed=OTHERS_MIN_REMOVED,
