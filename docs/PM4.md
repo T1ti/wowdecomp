@@ -1137,7 +1137,7 @@ holds v1 in the piece the floor's line comes from, and that piece cuts first the
 1. The near misses (about 45% of the missed rings): cut corners a few cm along an edge, cut edges turned under 1°
    or moved 7–36 mm, clearance lines at 1.96–2.05 yd. One rule here is worth a few hundred rings.
 2. Several own cutters on one polygon: which cutter's line runs past a corner (near-collinear cutters first), then
-   the rings missed on every FARM and HumanTwoStory placement (20 and 18; FARM loft and porch in the
+   the rings missed on most FARM and HumanTwoStory placements (on 10 or more copies in 29_18: 10 and 14; FARM loft and porch in the
    [controls](../Tools/PM4Research/wmo-floor-controls.md#own-cut-what-is-still-wrong)), and the HumanTwoStory bench
    (t452, a 0.135 mm inward bend at v369, [Cuts inside floors](#cuts-inside-floors)).
 3. The partition of cut pieces (171 rings on 32_23 with cut corners on generated vertices or edges) and the uncut
@@ -1338,6 +1338,21 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   overlap largest / smallest first, mean height over the receiver lowest / highest first, overlap nearest the
   receiver's vertex 0): 32_23 1048 / 1036 / 1046 / 1034 / 1050 against 1060; 46_52 three models 1600 / 1614 / 1610 /
   1599 / 1599 against 1644. The cutter list order stands.
+- Which of two own cutters cuts first (2026-12-22, hut screen 3420, tiles against the current scores). Replaying both
+  orders on every receiver with two effective cutters gives 203 pairs where the order decides how many recorded rings
+  match: the list order is right in 127. On the 121 of them where one order matches every piece it is right in 75.
+  - `CUT_RECV_ORDER='bsp'` (cutters in the order a query of the group's MOBN / MOBR tree, negative side first, meets
+    them, asked per source face of the receiver): right in 150 of 203 and 96 of 121. Screen 3443; 46_52 +164 / −112,
+    60_1 +2 / −0, 32_23 +14 / −19, 29_19 +11 / −61, 29_18 +79 / −494. One FARM receiver, the loft floor under the two
+    chimney pots, costs 11 rings per copy: the file cuts the pot at x 1.66 before the one at x 0.56, the tree the other
+    way. Whole-receiver or fan-triangle queries, positive side first, exact triangle overlap and MOVI order score lower
+    or lose other farm witnesses; none fits all seven pairs that many farm copies confirm.
+  - `'splits'` (most sides of the overlap inside the receiver first; right in 41 of the 51 pairs where it differs):
+    screen 3408, 32_23 +6 / −13, 29_19 +5 / −18, 29_18 +38 / −133. `'splits_bsp'` (ties by the tree): 3391,
+    +8 / −17, +15 / −68, +104 / −525.
+  - No signal: the recorded polygons' MSUR order (88 right, 94 wrong), area of the removed part, heights, distances,
+    whether a cutter was itself cut, or the receiver's own place in the list. When the two orders leave different piece
+    counts on a clean pair, the right one always leaves fewer (17 of 17); in all 203 pairs, 18 against 8.
 - After the 5 cm removal rule (32_23 1062, 29_18 3042, 29_19 441; 46_52 Tower + Hut01 + Hut03 isolated 1652): merged
   own cutters under an area (`WMO_CUTTER_MIN_POLY` 0.03 / 0.05 / 0.07 / 0.1: 32_23 1062 / 1062 / 1053, 46_52 1653 /
   1655 / 1653 / 1641); the own crossing bound as the chord where the cutter's outline meets the piece's plane

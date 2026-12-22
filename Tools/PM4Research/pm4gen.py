@@ -1354,7 +1354,10 @@ CHORD_LOWER = 0.0  # yd: the lower chord (the cutter above the piece's plane), N
 OTHERS_CUTTER_SNAP32 = False  # experiment: the neighbours' fanned stage-1 cutters placed and rounded to float32 stored coordinates
 CUT_RECV_ORDER = None  # experiment: per receiver, the own cutters in another order: 'area' / 'area_asc' (xy overlap
                        # with the receiver, largest / smallest first), 'h' / 'h_desc' (the cutter's mean height over the
-                       # receiver's plane in the overlap), 'dist' (overlap centroid from the receiver's vertex 0)
+                       # receiver's plane in the overlap), 'dist' (overlap centroid from the receiver's vertex 0), 'bsp'
+                       # (first met when the group's BSP is queried per source face of the receiver, see _bsp_order in pm4gen_ruled_out.py),
+                       # 'splits' (most sides of the overlap inside the receiver first), 'splits_bsp' (ties by 'bsp')
+_BSP_SRC = None  # CUT_RECV_ORDER='bsp': (group, triangle, corners, group files) of the WMO being cut, and its caches
 
 
 def _xy_clip(P, Q):
@@ -1700,7 +1703,14 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
         if allow_cutter is not None:
             cand = [w for w in cand if allow_cutter(j, w)]
         if CUT_RECV_ORDER and len(cand) > 1:
-            cand = sorted(cand, key=lambda w: _recv_order_key(A, cutters[w], pl[w]))
+            if CUT_RECV_ORDER in ('splits', 'splits_bsp'):
+                if CUT_RECV_ORDER == 'splits_bsp' and _BSP_SRC is not None:
+                    cand = _ruled_out('_bsp_order')(A, cutters, cand)
+                cand = sorted(cand, key=lambda w: -_ruled_out('_inner_sides')(A, cutters[w]))
+            elif CUT_RECV_ORDER != 'bsp':
+                cand = sorted(cand, key=lambda w: _recv_order_key(A, cutters[w], pl[w]))
+            elif _BSP_SRC is not None:
+                cand = _ruled_out('_bsp_order')(A, cutters, cand)
         pieces = [list(A)]
         tag = {}
         for w in cand:
@@ -3866,6 +3876,11 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         _PRECUT_MAT = np.array([int(_gs[a]['F'][b, 1]) for a, b in zip(_g, _t)])
         global _PRECUT_GT
         _PRECUT_GT = (_g, _t, _gs)
+        if CUT_RECV_ORDER in ('bsp', 'splits_bsp'):
+            global _BSP_SRC
+            Lm_ = np.asarray(wmo_collision(o['m']['file'])[2], np.float64)
+            _BSP_SRC = (np.asarray(_g), np.asarray(_t), Lm_, _gs, Lm_.mean(1),
+                        np.linalg.norm(np.cross(Lm_[:, 1] - Lm_[:, 0], Lm_[:, 2] - Lm_[:, 0]), axis=1) > 1e-6, {})
         perm = _precut_order(L, keep)
         mkey = g
         if WMO_MAT_SPLIT == 'coll':

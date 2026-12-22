@@ -643,3 +643,69 @@ def _inplace_pair_rule(mode, R, C, subdivision, j, i):
     h = (d - pts[ins, :2] @ n[:2]) / n[2] - pts[ins, 2]
     h = h[(h > 0.03) & (h < 2.05)]
     return bool(len(h) and h.min() <= WMO_OWN_INPLACE_NEAR)
+
+
+# per-receiver cutter orders (CUT_RECV_ORDER 'splits', 'bsp')
+def _inner_sides(A, C):
+    """How many sides of the xy overlap of cutter C with receiver A run inside A (the split lines C needs)."""
+    A = np.asarray(A, np.float64)
+    R = _xy_clip(A, C)
+    if R is None:
+        return 0
+    R = R[np.linalg.norm(R - np.roll(R, 1, 0), axis=1) > 1e-4]
+    e = np.roll(A, -1, 0)[:, :2] - A[:, :2]
+    ln = np.maximum(np.hypot(e[:, 0], e[:, 1]), 1e-9)
+    m = (R + np.roll(R, -1, 0)) / 2
+    d = np.abs(e[None, :, 0] * (m[:, None, 1] - A[None, :, 1]) - e[None, :, 1] * (m[:, None, 0] - A[None, :, 0])) / ln
+    return int((d.min(1) > .01).sum()) if len(R) >= 3 else 0
+
+
+def _bsp_members(P):
+    """The source faces (indices into the WMO's collision faces) lying on ring P."""
+    c, cache = _BSP_SRC[4], _BSP_SRC[6]
+    P = np.asarray(P, np.float64)
+    key = P.tobytes()
+    if key not in cache:
+        n, d = fit_plane(P)
+        a2 = np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1])
+        e = (np.roll(P, -1, 0) - P) * (1 if a2 > 0 else -1)
+        nn = np.c_[-e[:, 1], e[:, 0]] / np.maximum(np.hypot(e[:, 0], e[:, 1]), 1e-9)[:, None]
+        k = np.flatnonzero(np.all((c >= P.min(0) - .02) & (c <= P.max(0) + .02), 1) & _BSP_SRC[5] & (np.abs(c @ n - d) < .1))
+        cache[key] = [int(i) for i in k if np.all(((c[i, :2] - P[:, :2]) * nn).sum(1) > -.005)]
+    return cache[key]
+
+
+def _bsp_order(A, cutters, cand):
+    """The candidate cutters in the order a query of their group's BSP (MOBN, negative side first; the leaves' MOBR face
+    lists) first meets one of their source faces, asked with the box of each source face of the receiver in turn, 2 yd
+    up. Cutters of different groups keep their list order, and so do cutters the query does not meet."""
+    g, t, L, gs = _BSP_SRC[:4]
+    A = np.asarray(A, np.float64)
+    boxes = [L[i] for i in _bsp_members(A)] or [A]
+    mem = [_bsp_members(cutters[w]) for w in cand]
+    seen = {}
+    for a in {int(g[m[0]]) for m in mem if m}:
+        bn, br = gs[a].get('MOBN'), gs[a].get('MOBR')
+        if bn is None or br is None or not len(bn):
+            continue
+        pos = seen[a] = {}
+        for B in boxes:
+            lo, hi = B.min(0), B.max(0) + [0, 0, 2.0]
+            stack = [0]
+            while stack:
+                nd = bn[stack.pop()]
+                fl = int(nd['flags'])
+                if fl & 4:
+                    for f in br[nd['first']:nd['first'] + nd['n']]:
+                        pos.setdefault(int(f), len(pos))
+                    continue
+                if hi[fl & 3] >= nd['dist'] and nd['pos'] >= 0:
+                    stack.append(int(nd['pos']))
+                if lo[fl & 3] <= nd['dist'] and nd['neg'] >= 0:
+                    stack.append(int(nd['neg']))
+    first, keys = {}, []
+    for k, m in enumerate(mem):
+        a = int(g[m[0]]) if m else -1
+        r = min((seen.get(a, {}).get(int(t[i]), 10 ** 9) for i in m), default=10 ** 9)
+        keys.append((first.setdefault(a, k), r, k))
+    return [cand[k] for k in sorted(range(len(cand)), key=lambda k: keys[k])]
