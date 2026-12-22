@@ -152,7 +152,7 @@ def xy_pairs(A, r):
     for i, cc in enumerate(map(tuple, c.tolist())):
         cells[cc].append(i)
     cells = {k: np.array(v) for k, v in cells.items()}
-    out = []
+    first, second = [], []
     for (cx, cy), I in cells.items():
         for dx, dy in ((0, 0), (1, -1), (1, 0), (1, 1), (0, 1)):
             J = cells.get((cx + dx, cy + dy))
@@ -164,8 +164,9 @@ def xy_pairs(A, r):
             if dx == 0 and dy == 0:
                 keep = a < b
                 a, b = a[keep], b[keep]
-            out.append(np.c_[a, b])
-    return np.concatenate(out) if out else np.zeros((0, 2), int)
+            first.append(a)
+            second.append(b)
+    return np.stack([np.concatenate(first), np.concatenate(second)], 1) if first else np.zeros((0, 2), int)
 
 
 def segments_blocked(A, B, V, chunk=4096):
@@ -238,20 +239,6 @@ def links(P, pid, V, gap=0.5, step=1.6, drop=1.6, lift=0.6, first=20, spread=100
         kk = (int(PA[k]), int(PB[k]))
         if C[k] < out.get(kk, np.inf):
             out[kk] = float(C[k])
-    return out
-    todo = {kk: 0 for kk in cand}
-    while todo:
-        ks = np.array([cand[kk][r] for kk, r in todo.items()], int)
-        a, b = P[F[ks]].copy(), P[T[ks]].copy()
-        a[:, 2] = b[:, 2] = np.maximum(a[:, 2], b[:, 2]) + lift
-        clear = ~segments_blocked(a, b, V)
-        nxt = {}
-        for (kk, r), k, c in zip(todo.items(), ks, clear):
-            if c:
-                out[kk] = float(C[k])
-            elif r + 1 < len(cand[kk]):
-                nxt[kk] = r + 1
-        todo = nxt
     return out
 
 

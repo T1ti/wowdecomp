@@ -128,20 +128,16 @@ def main(argv):
         k, v = a.split('=', 1)
         assert hasattr(G, k), k
         setattr(G, k, eval(v, {'np': np, 'G': G}))
-    cap = {}
-    target = [None]
-    own_cells = G._subtract_wmo_cells
+    captured = collections.defaultdict(dict)      # {id(object): its pre-cut polygons and own cutters}; one call builds the whole tile
+    own_cut = G._own_cut
 
-    def cells_hook(rs, rg, cs, cg, **kw):
-        r = own_cells(rs, rg, cs, cg, **kw)
-        if sys._getframe(1).f_locals.get('o') is target[0]:
-            cap['cut'] = [np.asarray(c, float) for c in cs]
-        return r
+    def cut_hook(o, L, walk, keep, vertices, tris, polys, g, sources, cutters, plane0):
+        captured[id(o)]['cut'] = [np.asarray(c.ring, float) for c in cutters]
+        return own_cut(o, L, walk, keep, vertices, tris, polys, g, sources, cutters, plane0)
 
     def precut_hook(o, polys, members):
-        if o is target[0]:
-            cap['pc'] = [np.asarray(p, float) for p in polys]
-    G._subtract_wmo_cells = cells_hook
+        captured[id(o)]['pc'] = [np.asarray(p, float) for p in polys]
+    G._own_cut = cut_hook
     G._PRECUT_HOOK = precut_hook
     edges = collections.Counter()
     stage = collections.Counter()
@@ -161,9 +157,8 @@ def main(argv):
             RL = [M.unplace(P.world(pm4.polygon(i).astype(float)), o['m']) for i in ids]
             rd, rs = ring_data(RL), segments(RL)
             # source edges against the final output (with the neighbours)
-            target[0] = o
-            cap.clear()
             gen = G.wmo_floors(x, y, o, others=objs)
+            cap = captured[id(o)]
             GL = [M.unplace(P.world(q['P']), o['m']) for q in gen]
             gd = ring_data(GL)
             pcs = cap.get('pc', [])
@@ -193,7 +188,6 @@ def main(argv):
             # cut-line extensions at the own cutters' corners (isolated)
             if any(G.border_distance(pm4.polygon(i).astype(float), x, y).min() < 1e-3 for i in ids):
                 continue
-            cap.clear()
             gen = G.wmo_floors(x, y, o, others=[])
             if not cap.get('cut'):
                 continue
@@ -212,7 +206,7 @@ def main(argv):
                     if lab['file'] != 'none' or lab['ours'] != 'none':
                         corners[('vertex 0' if k == 0 else 'other', lab['file'], lab['ours'])] += 1
         print(t, flush=True)
-    G._subtract_wmo_cells = own_cells
+    G._own_cut = own_cut
     G._PRECUT_HOOK = None
     err = sum(v for k, v in edges.items() if isinstance(k, tuple) and k[0] != k[1])
     print('\nsource edges (file / ours):', ', '.join('%s %d' % ('/'.join(k) if isinstance(k, tuple) else k, v)

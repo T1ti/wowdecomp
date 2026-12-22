@@ -63,31 +63,28 @@ def audit(tile):
     objects = D.baked_objects(x, y)
     pm4 = P.Pm4(P.pm4_path(x, y))
     floor = (pm4.msur['cls'] & 0x14) == 0x10
-    target, cap = [None], {}
-    own_cut, other_cutters = G._subtract_wmo_cells, G._other_cutters
+    captured = collections.defaultdict(dict)      # {id(object): its own cut and other cutters}; one call builds the whole tile
+    own_cut, other_cutters = G._own_cut, G._other_cutters
 
-    def own_hook(rs, rg, cs, cg, **kw):
-        result = own_cut(rs, rg, cs, cg, **kw)
-        if sys._getframe(1).f_locals.get('o') is target[0] and not target[0].get('_export_only'):
-            cap.update(rec=[np.asarray(p, float) for p in rs], cut=[np.asarray(c, float) for c in cs],
-                       pieces=[np.asarray(p, float) for _, p in result[0]])
+    def own_hook(o, L, walk, keep, vertices, tris, polys, g, sources, cutters, plane0):
+        result = own_cut(o, L, walk, keep, vertices, tris, polys, g, sources, cutters, plane0)
+        captured[id(o)].update(rec=[np.asarray(p, float) for p in polys], cut=[np.asarray(c.ring, float) for c in cutters],
+                               pieces=[np.asarray(p, float) for _, p in result[0]])
         return result
 
     def other_hook(o, others, T, *order):
         cutters = other_cutters(o, others, T, *order)
-        if o is target[0]:
-            cap['nbr'] = [np.asarray(c, float) for c in cutters]
+        captured[id(o)]['nbr'] = [np.asarray(c, float) for c in cutters]
         return cutters
 
-    G._subtract_wmo_cells, G._other_cutters = own_hook, other_hook
+    G._own_cut, G._other_cutters = own_hook, other_hook
     rows = []
     try:
         for o in objects:
             if o['kind'] != 'wmo':
                 continue
-            target[0] = o
-            cap.clear()
             generated = G.wmo_floors(x, y, o, others=objects)
+            cap = captured[id(o)]
             ids = np.flatnonzero(floor & (pm4.msur['objZ'] == o['key']))
             observed = [pm4.polygon(i).astype(float) for i in ids]
             matches, _ = D.match_polygons(observed, [q['P'] for q in generated])
@@ -136,7 +133,7 @@ def audit(tile):
                                  msur=int(i), matched=list(ids).index(i) in matches, edges=edges))
             print(tile, o['m']['uid'], len(ids), len(matches), flush=True)
     finally:
-        G._subtract_wmo_cells, G._other_cutters = own_cut, other_cutters
+        G._own_cut, G._other_cutters = own_cut, other_cutters
     return rows
 
 

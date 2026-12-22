@@ -25,7 +25,6 @@ after it), 'remerge' (the re-merge after each own cutter), 'final' (the per-plac
 merge), 'cutters' (the merges that build cutters). pick: which diagonal: 'first' (in the union's order from A's
 vertex 0), 'shortest' (xy), 'longest_min' (the split whose smaller part is largest).
 """
-import inspect
 import re
 import sys
 
@@ -35,24 +34,21 @@ OPTS = {}
 _ORIG = None
 _LINES = {}
 
+# the source text of each merge call in pm4gen.py and pm4gen_ruled_out.py
 STAGE_PATTERNS = {
-    'precut': r'rings = directed_merge\(vertices, tris\[perm\]',
-    'stage1': r'ra = directed_merge\(verts, loops, mk,',
+    'precut': r'rings = directed_merge\(vertices, tris\[order\]',
+    'stage1': r'rings = directed_merge\(verts, loops, _surface_class',
     'remerge': r'rings = directed_merge\(V, loops, np\.zeros\(len\(loops\), int\), np\.ones\(len\(loops\), bool\), .drop., track=trace\)',
-    'final': r'for r, info in zip\(directed_merge\(verts, loops, lgm,',
+    'final': r'for r, info in zip\(directed_merge\(verts, loops, keys,',
     'm2': r'directed_merge\(verts, loops, np\.zeros\(len\(loops\), int\), np\.ones\(len\(loops\), bool\), straight',
-    'cutters': r'orings = directed_merge\(',
+    'cutters': r'rings = directed_merge\(vertices, tris, ',
 }
 
 
 def _stage_of(G):
     f = sys._getframe(2)
-    if f.f_code.co_filename != G.__file__:
-        return None
-    for tag, lines in _LINES.items():
-        if f.f_lineno in lines:
-            return tag
-    return None
+    where = f.f_code.co_filename, f.f_lineno
+    return next((tag for tag, lines in _LINES.items() if where in lines), None)
 
 
 def _splice(A, B):
@@ -218,11 +214,14 @@ def install(G, passes=('t32',), stages=('final',), pick='first'):
     global _ORIG
     OPTS.clear()
     OPTS.update(passes=tuple(passes), stages=tuple(stages), pick=pick, applied={})
-    src = inspect.getsource(G).splitlines()
     _LINES.clear()
-    for tag, pat in STAGE_PATTERNS.items():
-        rx = re.compile(pat)
-        _LINES[tag] = {k + 1 + d for k, line in enumerate(src) if rx.search(line) for d in range(0, 4)}
+    for path in (G.__file__, G._RULED_OUT_PATH):
+        with open(path, encoding='utf-8') as f:
+            src = f.read().splitlines()
+        for tag, pat in STAGE_PATTERNS.items():
+            _LINES.setdefault(tag, set()).update((path, k + 1 + d) for k, line in enumerate(src) if re.search(pat, line) for d in range(4))
+    missing = [tag for tag, lines in _LINES.items() if not lines]
+    assert not missing, 'STAGE_PATTERNS match no merge call: %s' % missing
     if _ORIG is None:
         _ORIG = G.directed_merge
     G.directed_merge = merge

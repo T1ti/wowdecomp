@@ -1,4 +1,5 @@
-"""Dump a WMO's model-space subdivisions using ADT and collision data only."""
+"""Dump the subdivisions the older own cut (subtract_cut and its cell passes, WMO_OWN_INPLACE=None and WMO_CLIP_CUT=False)
+makes of a WMO, in model space, from ADT and collision data only. The current cut ('passes') makes none."""
 import argparse
 import json
 from pathlib import Path
@@ -51,6 +52,7 @@ def main():
     obj = next((o for o in G.objects(x, y) if o['kind'] == 'wmo' and o['m']['uid'] == args.uid), None)
     if obj is None:
         parser.error('WMO placement missing from the ADT')
+    G.WMO_OWN_INPLACE, G.WMO_CLIP_CUT = None, False
     result = {}
     obj['_trace_subdivision'] = lambda state: result.update(describe(state, args.receivers))
     G.wmo_floors(x, y, obj, clip=False)
