@@ -77,5 +77,6 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | the cut's plane from the frame routine, heights summed x, y, z, crossings in ring order (`floor_frame`, 2026-12-22) | 5508 / 5727 | 8535 / 9216 | | | 727 / 767 | +106 / −22 |
 | edges are one within 10 mm, as the pool; the slope test in model space (2026-12-22) | | 8536 / 9217 | | | | +1 / −0 |
 | the cut's plane distance summed x, z, y; the own cut in float32 (`WMO_CLIP_F32`, 2026-12-22) | 5516 / 5729 | 8538 / 9217 | | | | +13 / −3 |
+| the own cut's side planes through three corners, their length unrounded (`CLIP_PRISM_SIDES`, `OWN_CUT_LENGTH_64`, 2026-12-23): 180 more corners bit for bit on 215 models | | | | | | 0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).

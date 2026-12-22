@@ -87,6 +87,8 @@ THIRD_POINT = float(np.float32(0.33333))  # the routine's third for a model tria
 _THIRD = float(np.float32(1 / 3))
 # yd2: a clipped cutter with an edge whose squared length (seen from above) is under this does not cut (None: off): the 0.001 of
 # EAR_MIN_CROSS2 (112 WMOs, stage 1: 0.0004 +46 / -0, 0.0006 +71 / -1, 0.001 +81 / -2, 0.0012 +81 / -22, 0.0016 +80 / -41)
+CLIP_PRISM_SIDES = True     # a side plane of the clip goes through the edge's corners and the first one raised by the clearance
+OWN_CUT_LENGTH_64 = True    # a WMO's own cut: the length of a plane's normal is not rounded to float32 before its reciprocal
 CLIP_EDGE_MIN2 = 0.001
 CLIP_FINISH = True  # every part split off goes through the writer's finish_polygon before it is stored
 
@@ -1270,8 +1272,9 @@ def _clip_ring(R, s, eps, f32=False):
 
 
 def _edge_planes(P, f32=False, every=False):
-    """The vertical planes through ring P's edges in ring order: (nx, ny, d), inside n.q - d >= 0. f32: the edge's
-    perpendicular times the reciprocal of its length, through the edge's first corner. An edge without length has none (every: None)."""
+    """The vertical planes through ring P's edges in ring order: (nx, ny, d), inside n.q - d >= 0. f32: the plane of three corners, the edge's
+    two and the first one raised by the clearance, its normal times the reciprocal of its length, through the edge's first corner; 'own' (a WMO's
+    own cut): that length is not rounded to float32 (OWN_CUT_LENGTH_64). An edge without length has none (every: None)."""
     m = len(P)
     sg = 1.0 if sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(m)) > 0 else -1.0
     out = []
@@ -1280,7 +1283,11 @@ def _edge_planes(P, f32=False, every=False):
         ln = math.hypot(bx - ax, by - ay)
         if ln > 1e-6 and f32:
             ex, ey = _f32(bx - ax), _f32(by - ay)
-            inv = _f32(1.0 / _f32(math.sqrt(_f32(_f32(ex * ex) + _f32(ey * ey)))))
+            if CLIP_PRISM_SIDES:
+                up = _f32(_f32(P[i][2] + M2_CLEARANCE) - P[i][2])
+                ex, ey = _f32(ex * up), _f32(ey * up)
+            ln = math.sqrt(ex * ex + ey * ey) if f32 == 'own' and OWN_CUT_LENGTH_64 else _f32(math.sqrt(_f32(_f32(ex * ex) + _f32(ey * ey))))
+            inv = _f32(1.0 / ln)
             nx, ny = _f32(-ey * inv) * sg, _f32(ex * inv) * sg
             out.append((nx, ny, _f32(_f32(nx * ax) + _f32(ny * ay))))
         elif ln > 1e-6:
@@ -1298,13 +1305,17 @@ def _edge_sides(R, nx, ny, d, f32=False):
     return [nx * q[0] + ny * q[1] - d for q in R]
 
 
-def _height_sides_f32(P, clearance, made):
+def _height_sides_f32(P, clearance, made, own=False):
     """Two functions in float32: a ring's distances over P's plane (floor_frame), and under that plane through vertex 0 raised by `clearance`.
-    None for a vertical P."""
+    None for a vertical P. own: a triangle's normal over its length not rounded to float32, as in _edge_planes."""
     frame = floor_frame(P, made)
     if frame is None or abs(frame[1][2]) < 1e-12:
         return None
     n = frame[1]
+    if own and not made and OWN_CUT_LENGTH_64:
+        n = _triangle_normal(*P[:3])[0]
+        inv = _f32(1.0 / math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]))
+        n = [_f32(v * inv) for v in n]
     d, top = -_dot32(n, P[0], 'xzy'), -_dot32(n, (P[0][0], P[0][1], _f32(P[0][2] + clearance)), 'xzy')
     return (lambda R: [_f32(_dot32(n, q, 'xyz') + d) for q in R]), (lambda R: [-_f32(_dot32(n, q, 'xyz') + top) for q in R])
 
@@ -1313,11 +1324,11 @@ def _clipped_cutter(P, C, clearance, f32=False, made=True):
     """What is left of cutter C (a ring) over polygon P, or None: C clipped by the vertical planes through P's edges, then by
     P's plane (through vertex 0) and by the plane `clearance` over it. made: see floor_frame."""
     if f32:
-        sides = _height_sides_f32(P, clearance, made)
+        sides = _height_sides_f32(P, clearance, made, f32 == 'own')
         if sides is None:
             return None
         R = C
-        for nx, ny, d in _edge_planes(P, True):
+        for nx, ny, d in _edge_planes(P, f32):
             R = _clip_ring(R, _edge_sides(R, nx, ny, d, True), CLIP_EPS, True)
             if R is None:
                 return None
@@ -1718,7 +1729,7 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
             for c in sorted(pool, key=lambda c: (cell(e.box, c.box), c.rank)):
                 if c is e or c.corners <= corners:
                     continue
-                parts = _clip_cut_piece(e.ring, c.cutter, clearance, CLIP_FINISH, WMO_CLIP_F32, bool(any(e.rank[:2])))
+                parts = _clip_cut_piece(e.ring, c.cutter, clearance, CLIP_FINISH, WMO_CLIP_F32 and 'own', bool(any(e.rank[:2])))
                 if parts is None:
                     continue
                 touched.add(e.seed)
