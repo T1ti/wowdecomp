@@ -1032,6 +1032,32 @@ def _cutter_edge_order(edges, C, m=None):
 WELD = 5e-3        # yd: cut-piece vertices closer than this are one vertex in the merge (2 mm: 32_23 978, 29_19 398, 46_52 6580; M2s unchanged)
 
 
+def _drop_repeats(ring):
+    """The ring (a list of 3D points) without corners equal to the one before."""
+    t = [tuple(v.tolist()) if isinstance(v, np.ndarray) else tuple(v) for v in ring]
+    if len(ring) < 2 or all(t[i] != t[i - 1] for i in range(len(t))):
+        return ring
+    return [v for i, v in enumerate(ring) if t[i] != t[i - 1]]
+
+
+def _has_area(ring, least=1e-9):
+    """area3d(ring) > least, in plain floats (most calls of the cut); too close to call goes to area3d."""
+    t = [tuple(v.tolist()) if isinstance(v, np.ndarray) else tuple(v) for v in ring]
+    ox, oy, oz = t[0]
+    nx = ny = nz = 0.0
+    ax, ay, az = t[1][0] - ox, t[1][1] - oy, t[1][2] - oz
+    for x, y, z in t[2:]:
+        bx, by, bz = x - ox, y - oy, z - oz
+        nx += ay * bz - az * by
+        ny += az * bx - ax * bz
+        nz += ax * by - ay * bx
+        ax, ay, az = bx, by, bz
+    a = 0.5 * (nx * nx + ny * ny + nz * nz) ** 0.5
+    if a > 2 * least or a < least / 2:
+        return a > least
+    return area3d(np.asarray(ring)) > least
+
+
 def _split(poly, n, d, eps=None):
     """Split a convex polygon (list of 3D points) by the plane n.q = d: (front, back); a side is None when empty.
     A crossing point is computed from the edge's endpoints in a fixed order, so two triangles sharing the edge get the
@@ -1099,10 +1125,9 @@ def _split(poly, n, d, eps=None):
             f.append(c)
             b.append(c)
     if (SPLIT_SNAP and _SPLIT_SNAP_ON) or _SNAP_NEW is not None or ((SPLIT_ON_ALL or SPLIT_ON_HEIGHT or SPLIT_ON_CXY or SPLIT_ON_SIDES) and _SPLIT_ON_ALL_ON):
-        f = [v for i, v in enumerate(f) if not np.array_equal(v, f[i - 1])] if len(f) > 1 else f
-        b = [v for i, v in enumerate(b) if not np.array_equal(v, b[i - 1])] if len(b) > 1 else b
-        f = f if len(f) >= 3 and area3d(np.asarray(f)) > 1e-9 else []
-        b = b if len(b) >= 3 and area3d(np.asarray(b)) > 1e-9 else []
+        f, b = _drop_repeats(f), _drop_repeats(b)
+        f = f if len(f) >= 3 and _has_area(f) else []
+        b = b if len(b) >= 3 and _has_area(b) else []
     return (f if len(f) >= 3 else None), (b if len(b) >= 3 else None)
 
 
