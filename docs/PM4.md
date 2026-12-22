@@ -1353,6 +1353,8 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   - No signal: the recorded polygons' MSUR order (88 right, 94 wrong), area of the removed part, heights, distances,
     whether a cutter was itself cut, or the receiver's own place in the list. When the two orders leave different piece
     counts on a clean pair, the right one always leaves fewer (17 of 17); in all 203 pairs, 18 against 8.
+  - The order that leaves the fewest pieces, over two or three acting cutters, ties by the list (not kept in the code):
+    screen 3417, 32_23 +0 / −6, 29_19 +0 / −2, 29_18 +2 / −6.
 - After the 5 cm removal rule (32_23 1062, 29_18 3042, 29_19 441; 46_52 Tower + Hut01 + Hut03 isolated 1652): merged
   own cutters under an area (`WMO_CUTTER_MIN_POLY` 0.03 / 0.05 / 0.07 / 0.1: 32_23 1062 / 1062 / 1053, 46_52 1653 /
   1655 / 1653 / 1641); the own crossing bound as the chord where the cutter's outline meets the piece's plane
