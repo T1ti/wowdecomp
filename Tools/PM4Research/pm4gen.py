@@ -723,6 +723,12 @@ WMO_OTHERS_SUBTRACT_FACES = True  # the same in the WMO stage-2 cut by other obj
 WMO_PRECUT_ORDER = 'movi'  # receiver order of the stage-1 merge before the cut: 'movi', 'reverse', 'zmin', 'zmean', 'zmax'; NvTriStrip seed rules 'nvseed', 'open_first', 'open_last'
 WMO_PROTECT_CUTS = False  # experiment (the other agent's 'protect-cuts'): cut pieces merge again only with pieces of their own source
 WMO_CLEARANCE = None  # experiment: yd, the clearance of a WMO's own (stage-1) cut (None: M2_CLEARANCE)
+THIN_TEST = ('calipers', 0.05)  # when a removed part is too thin to cut, in the WMOs' cuts (own and by other objects): its smallest width
+# (rotating calipers) under 5 cm, the SPLIT_ON_ALL tolerance (0.04 / 0.055 worse); None: _thickness under WMO_MIN_REMOVED_WIDTH /
+# OTHERS_MIN_REMOVED_WIDTH (46_52 -5, 32_23 +1). A third number: the same for the parts split off, at that width. Experiments: ('planes', yd):
+# no corner further inside some cutting plane; a tuple of 'ear', 'cross', 'width', 'widthf', 'rest': the writer's finish leaves nothing
+# of it ('ear' small corners dropped too, 'cross' 0.01581 yd2 the least area, 'width' or its _thickness too, 'widthf' that after the finish,
+# 'rest' the split-off parts too)
 WMO_MIN_REST_WIDTH = 0.04  # yd: in a WMO's own (stage-1) cut a part split off the piece (kept side) thinner than this goes with the removed part (32_23 1054 -> 1060, 46_52 +1; 0.02 none, 0.06 the same)
 WMO_CUTTER_FOLD_TOL = None  # experiment: yd, FOLD_TOL for the own cutters' merge only
 FOLD_TOL = None  # experiment: yd, the WMO merges (those with a straight tolerance) refuse a join that makes a corner straight in xy but more than this off the neighbours' segment in height
@@ -1756,7 +1762,7 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                             planes = [(n_, d_) for n_, d_ in planes if _supports_cut_face(Ra, n_, d_)]
                         if strip > 0 and not CHORD_CLIP and (STRIP_ANY or (dzm[w] < h_at(w, np.mean(Ra, 0)) < clr[w] and
                                           not (min_removed > 0 and area3d(Ra) < min_removed) and
-                                          not (min_width > 0 and _thickness(Ra) < min_width))):
+                                          not (min_width > 0 and _too_thin(Ra, min_width, planes=planes)))):
                             # a part of the piece inside the outline but beyond one of these planes (the clearance; with STRIP_PLANES
                             # 'heights' the cutter's own plane too, 'all' also the edges) that is thinner than strip goes with R
                             cand_ = [ne[w]] if STRIP_PLANES == 'clearance' else list(range(ne[w], len(hs[w]))) if STRIP_PLANES == 'heights' else list(range(len(hs[w])))
@@ -1792,7 +1798,7 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                     if f is None:
                         inside = None
                         break
-                    if b is not None and not (min_rest > 0 and _thickness(np.array(b)) < min_rest) and not (
+                    if b is not None and not (min_rest > 0 and _too_thin(np.array(b), min_rest, True)) and not (
                             REST_TINY and _is_tiny(np.array(b), REST_TINY)):
                         rest.append(b)
                     inside = f
@@ -1811,7 +1817,7 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
                     continue
                 removed = np.asarray(inside)
                 accepted = not ((min_removed > 0 and area3d(removed) < min_removed) or
-                                (min_width > 0 and _thickness(removed) < min_width))
+                                (min_width > 0 and _too_thin(removed, min_width, planes=planes)))
                 if not accepted and split_kept in ('all', 'size', 'every') and rest:
                     nxt += rest + [inside]
                     continue
@@ -2993,6 +2999,24 @@ def _cut_order(pieces, iscut, mode, tags=None):
     if mode == 'lastrev':
         return whole + cut[::-1]
     return cut + whole
+
+
+def _too_thin(P, width, rest=False, planes=None):
+    """The cut's thin-part test: _thickness under width; in the WMOs' cuts as THIN_TEST says."""
+    mode = THIN_TEST if _SPLIT_ON_ALL_ON else None
+    if mode is None or (rest and 'rest' not in mode and not (mode[0] == 'calipers' and len(mode) > 2)):
+        return _thickness(P) < width
+    if mode[0] == 'calipers':
+        return _min_width(P) < (mode[2] if rest else mode[1] or width)
+    if mode[0] == 'planes':
+        # no corner is further than the tolerance inside some cutting plane (or, 'planes+', the width test)
+        P = np.asarray(P, np.float64)
+        return planes is not None and any(np.max(np.abs(P @ np.asarray(n_, np.float64) - d_)) / max(float(np.linalg.norm(n_)), 1e-12) < (mode[1] or width) for n_, d_ in planes)
+    S = finish_polygon(P)
+    if S is not None and 'ear' in mode and len(S) > 3:
+        S = finish_polygon(np.asarray(S)[_drop_ears(S)])
+    gone = S is None or ('cross' in mode and area3d(S) < EAR_MIN_CROSS2 ** .5 / 2)
+    return gone or ('width' in mode and _thickness(P) < width) or ('widthf' in mode and _thickness(S) < width)
 
 
 def _thickness(P):
