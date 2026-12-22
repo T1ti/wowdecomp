@@ -137,15 +137,15 @@ remap of Blizzard's Warcraft III stripifier: a Blizzard tool convention.
 **MSUR order (working).** A short prefix, then the main body. Within an object, MSUR follows the merge's seed order.
 
 - **The prefix holds re-cut polygons:** all 16 prefix polygons of 32_23 have a corner off their own model's vertices
-  (the body: 507 of 1882), most lie against or link to another object (the sheds and wagons against the houses). The
-  cutting rule and the order inside the prefix are open.
+  (the body: 507 of 1882), most lie against or link to another object (the sheds and wagons against the houses). On
+  29_18 and 29_19 it is the start of the [cut list](#corner-pool); 32_23's prefix is not checked against it.
 - **The M2 section is a deque.** On 32_23 the M2 polygons run in descending MDDF order (rows 67, 65, 63, 24, then
   11 down to 1), then ascending (rows 0 to 81), then the WMOs in MODF order. The descending head holds exactly the
   polygons the cut changed (37 of 37 generated head polygons come from cut floors, the 469 body ones from uncut floors;
   `verify.py`), each object's in reverse generation order: the writer appended uncut polygons and pushed each cut piece
   onto the front. 29_18 and 29_19 put the WMOs first in the same shape (a descending head, then ascending), with the M2
-  deque after them. On 29_18 the WMO head is **not** "cut by other objects": all 10 matched head/prefix polygons have a
-  stage-2 cut vertex, but so do 213 body polygons (`pm4gen` marks these `cut2`).
+  deque after them. On 29_18 the WMO head is what other objects cut: 1496 of 1497 matched
+  cut polygons are in it ([the cut list as it ends](#corner-pool)).
 
 ### MSLK: links
 
@@ -335,7 +335,7 @@ The recipe as far as the files pin it down; the subsections give the evidence.
       [the ones that merge did not join first](#neighbour-cutters), an M2 with
       its merged triangles; of two coincident floors the higher stays); a cut polygon's pieces whole and the uncut fan
       triangles: clip to the tile, drop pieces under 0.01 yd², merge as in step 2; collapse edges
-      under 0.1 yd, drop polygons under 0.01 yd².
+      under 0.1 yd, drop polygons under 0.01 yd²; last, over the whole tile, [one corner per 10 mm](#corner-pool).
 
    Placement: `world = Rz(rot[1] + 180°) · local + position`. The WMO's own doodads (MODD) are not used, in any doodad
    set.
@@ -432,7 +432,8 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | every merge tests a join by the [cross product at its two corners](#join-corners); WMO merges by surface class, not by group | 1175 | 4305 | 569 | 7589 | 1030 |
 | and a WMO's own cut goes group by group, [each a list of floors cut in passes](#own-cut-passes) | 1194 | 4544 | 591 | 8001 | 1037 |
 | and the cut by other objects keeps a floor's parts [in the order they are made](#neighbour-passes) | 1194 | 4556 | 596 | 8001 | 1037 |
-| and the cut by other objects is [one list over the tile](#tile-list): every WMO floor cuts and is cut, in passes | **1194** | **4918** | **621** | **8003** | **1037** |
+| and the cut by other objects is [one list over the tile](#tile-list): every WMO floor cuts and is cut, in passes | 1194 | 4918 | 621 | 8003 | 1037 |
+| and corners within 10 mm of an earlier one [become that one](#corner-pool), over the whole tile | **1194** | **4978** | **622** | **8042** | **1037** |
 
 The last row is the generator now; each row's rule is a `pm4gen` flag whose default turns it on
 (`pm4gen.changed_flags()` lists flags set away from their defaults, `pm4gen.reset_flags()` restores them). Of note: the cutter-plane bound alone takes 46_52 from 6270 to 6497 (the tower's roofs cross the roofs
@@ -767,6 +768,22 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
     An isolated WMO's own cut had no better order on any of the 9 floors tested.
   - Left on 29_18: 816 rings, 669 of them where a neighbour cuts; there 238 miss one corner, 283 several, and 148 have every corner but another partition.
     166 generated polygons have no recorded floor at their centre, 158 of those share no complete edge.
+<a id="corner-pool"></a>
+- **Corners closer than 10 mm on every axis are one, over the whole tile (2026-12-22; `TILE_WELD`, `pm4gen._tile_floors`).** The last step: polygons in
+  file order, each corner replaced by the first earlier one within 0.01 yd on all three axes. 29_18 4918 -> 4978 (+69 / -9), 29_19 621 -> 622 (+4 / -3), 46_52
+  8003 -> 8042 (+53 / -14), 32_23 and 60_1 0; M2 floors 32_23 534 -> 538. Evidence:
+  - in 614 of the 616 recorded files no two different corners are closer: the closest pairs are 10.01 mm apart on their largest axis, and pairs become common
+    just above; WMO, M2 and mixed pairs alike (`closepairs.py` scratch). The exceptions, unexplained: 42_49 (2 M2 pairs) and 22_18 (15,841, nearly all in one object). A 10 mm distance instead of the three axes 4964 on 29_18, 8031 on 46_52;
+  - where our cuts make several versions of a corner within 20 mm, the file has the last made 553 times, the first 196, one between 7;
+  - the radius is sharp: 7.5 / 10 / 12.5 / 15 mm 29_18 4940 / 4978 / 4963 / 4942, 46_52 8021 / 8042 / 8027 / 8005; the order backwards 4857 / 7961.
+- **MSUR order is [the tile's cut list](#tile-list) as it ends (WMO part, 29_18 and 29_19).** The cut parts, newest first, then the uncut floors by object.
+  29_18: 1496 of 1497 matched cut polygons lie before msur 2213, 3394 of 3421 uncut ones after; the uncut ones are in our order in 0.997 of pairs, the unmerged cut
+  ones in 0.929 of neighbouring steps and 0.970 of pairs (29_19 0.877, 0.909). A merged polygon stands where its first member does. The M2 part has the same shape. The steps
+  that go the wrong way show where our cutter order differs. Open: why 32_23 has the M2s first.
+- **The [clip arithmetic](#cut-float32) is confirmed on the tile list's cuts:** 1002 of 1817 new corners of first cuts (29_18) equal the file bit for bit, 1668 within 3 mm; each step
+  varied alone (41 variants, `bits7.py`) gives at most as many. Of 74 inexact corners on floors cut once, 16 are the neighbouring floor's version, which led to the corner pool.
+- Left of the 148 missed polygons whose corners all exist (29_18, under a neighbour): 93. The largest group, 50, are pieces we leave apart; 36 of them fail
+  the [corner test](#join-corners), 32 of them by less than 0.005 yd2.
 <a id="neighbour-passes"></a>
 - **Before the tile list: the cut by other objects in passes (2026-12-22; `OTHERS_CUT_PASSES`).** One cutter per piece and pass; a part starts again at the first
   cutter, and the parts of a floor stay in the order they were made, in the floor's place in the list the last merge walks. 29_18 4544 ->
@@ -971,8 +988,8 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL interior contacts | 85 / 99 (2 extra) | |
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
-| M2 floors (references) | 534 / 551 | 29_18 219 / 232, 29_19 82 / 82 |
-| WMO floors | 1194 / 1349 (1415 generated) | 29_18 4918 / 5734 (5937 generated), 29_19 621 / 766, 46_52 8003 / 9189, 60_1 1037 / 1048 |
+| M2 floors (references) | 538 / 551 | 29_18 219 / 232, 29_19 82 / 82 |
+| WMO floors | 1194 / 1349 (1415 generated) | 29_18 4978 / 5734 (5937 generated), 29_19 622 / 766, 46_52 8042 / 9189, 60_1 1037 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -981,8 +998,8 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1194 / 1349 (89%), 29_18 4918 / 5734 (86%), 29_19 621 / 766 (81%), 46_52 8003 / 9189
-(87%), 60_1 1037 / 1048 (99%); M2 floors 534 / 551, 219 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
+Scores now (exact rings): WMO floors 32_23 1194 / 1349 (89%), 29_18 4978 / 5734 (87%), 29_19 622 / 766 (81%), 46_52 8042 / 9189
+(87%), 60_1 1037 / 1048 (99%); M2 floors 538 / 551, 219 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
 <a id="misses"></a>**Where the misses are (recount 2026-12-22, generator fa93eb0b).** 2702 of the 18086 recorded rings of the five tiles are missed
@@ -1228,7 +1245,7 @@ holds v1 in the piece the floor's line comes from, and that piece cuts first the
    order cannot restore that vertex. A signed turn-area cutoff of 0.001 yd² before and after the own-object cut
    also leaves both records unmatched. The unresolved question is which model-space join preserves the corner.
 4. The M2 cases in [M2 floors](#m2-floors) (21 polygons on 32_23, 19 on 29_18).
-5. MSUR order (the prefix and the WMO head), then the writer.
+5. MSUR order (32_23's prefix; 29_18/29_19 follow [the cut list](#corner-pool)), then the writer.
 6. The rest of the open questions below.
 
 ### Open questions
@@ -1244,7 +1261,7 @@ holds v1 in the piece the floor's line comes from, and that piece cuts first the
    cutters ([passes](#own-cut-passes)); the other-diagonal quads.
 9. M2 floors: the order of other objects' cutters (WestfallShed 1113214), the 29_18 plank and boardwalks, the float32
    crossings (M2s have no stage 1: no per-model file, [How the generator was built](#how-the-generator-was-built)).
-10. MSUR order: the prefix rule and order, and the WMO head on 29_18/29_19.
+10. MSUR order: 32_23's prefix, and the steps where the [cut list](#corner-pool) and the file disagree on 29_18/29_19.
 11. Why the bake's M2 scales differ from the `_obj0`'s, and why the fences, giant barrels and ExcavationRopes were not
     baked.
 
@@ -1721,6 +1738,9 @@ to it, not to [the polygon clip](#the-cut) that replaced it.
   111, a 2 yd grid 119; upper side first or read from the end is worse. No content stands out.
 
 **Cut by other objects** (stage 2, per placement)
+- Around the [corner pool](#corner-pool) (29_18 4978, 29_19 622): corners made one before the last merge too, 10 mm over the tile / per object 4956 / 614, 4964 / 616, 5 mm per
+  object 4987 (+40 / -31) / 619 (+3 / -6), the other three tiles 0 (not adopted: +6 net against 37 lost), `WELD` 10 / 2 mm 4940 / 619, 4942 / 622; the last merge in the list's end order (`WMO_FINAL_LIST_ORDER`) 4964 / 622; the corner test's
+  limit 0.0015 / 0.002 yd2 4747 / 593, 4624 / 578.
 - Around the float32 cut, on the committed base (29_18 / 29_19, 4006 / 534): `OTHERS_MERGED_KEY='poly'` 4000 / 536. The inward-bend limit of the
   last merge (`WMO_FINAL_EPS`) 0.05 / 0.1 / 0.15 mm 4016 / 535, 4028 / 536, 4011 / 536 (32_23 1121 / 1121 / 1119); of every merge
   (`STRICT_EPS`) 0 / 0.05 / 0.1 / 0.14 mm 3361 / 441, 4053 / 541, 4113 / 549, 4028 / 536 (0.1 mm on 32_23: 1119, M2 532): it
@@ -1811,7 +1831,7 @@ to it, not to [the polygon clip](#the-cut) that replaced it.
 **Inputs**
 - The 0.6 client's WMOs (`PM4_WMO_ROOT`): 850 / 298, worse on every changed building: the bake used 3.3.5-era models.
 
-**MSUR order** — "cut by another object" as the 29_18 WMO head rule: 213 body polygons are cut too (`cut2`).
+**MSUR order** — "cut by another object" as the 29_18 WMO head rule was ruled out on 213 cut body polygons; with the tile's cut list it holds (1 of 1497, [here](#corner-pool)).
 
 ## Editor support
 
