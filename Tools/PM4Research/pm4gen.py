@@ -738,10 +738,10 @@ OTHERS_CUTTER_CASCADE = None  # experiment: another object's cutter polygons fir
 WMO_SOURCE_MIN_WIDTH = 0.04  # yd: walkable collision-only WMO source triangles thinner than this (_thickness, the cut's 4 cm)
 # are not floors (HumanTwoStory 620: +19 / +3 / +5 on 29_18 / 29_19 / 32_23; the same up to 0.07; render faces are kept
 # down to 1.5 cm on the Fortress, and 'all' trades kept render faces for -2 there)
-WMO_SOURCE_MIN_AREA = 0.01  # yd2: walkable WMO source triangles under this 3D area are not floors (the bake's 0.01 yd2;
-# 0: 29_18 -24, 32_23 -4, 46_52 -8 (the Tuskarr huts); 0.008 nothing, 0.015 the same, 0.02 drops a kept 0.017 yd2 face)
+WMO_SOURCE_MIN_AREA = 0.01581  # yd2: walkable WMO source triangles under this 3D area are not floors: |cross product|^2 < 0.001,
+# as EAR_MIN_CROSS2 (0.0145-0.0165 the same; 0.01: 32_23 -4, 29_19 -1, 29_18 -20, 46_52 -1; 0.0175: 32_23 -2, 29_18 -12)
 WMO_SOURCE_MIN_WIDTH_FACES = 'collision'  # WMO_SOURCE_MIN_WIDTH applies to collision-only faces (no MOPY 0x20; 'all': every face)
-WMO_CUTTER_SOURCE_FILTER = False  # experiment: the triangles WMO_SOURCE_MIN_AREA / _WIDTH drop do not cut the own floors either
+WMO_CUTTER_SOURCE_FILTER = True  # the triangles WMO_SOURCE_MIN_AREA / _WIDTH drop do not cut the own floors either (46_52 +1)
 WMO_FAN_EACH = False  # experiment: in the own cut, the pieces re-merged after a cutter are fanned from vertex 0 before the next
 # cutter (32_23 998 against 1037, 29_19 414 against 424)
 OTHERS_SPLIT_KEPT = None  # experiment: in the WMOs' stage-2 cut by other objects, a removed part that stays still splits the

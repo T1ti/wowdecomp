@@ -116,7 +116,8 @@ show no step. Tile 22_18 has three quarters of the exceptions (1,196 of 1,620 un
 stage 1, after the short edges are collapsed, the smallest corner first, while more than 3 are left, and on the own cutters
 before the cut; stage 2 does not do it: small corners made there stay (29_18 polygons 681, 656, 527 and 1636, the same 5-gon with a
 0.012 yd² corner; 948, 1825, 166). 32_23 1081 (+11 / -1), 29_18 3609 (+44 / -4), 29_19 493 (+4 / -2), 46_52 7134 (+63 / -5),
-60_1 1024. Against it: one HumanTwoStory triangle (29_18 polygon 4630, model (8.157, 4.606) (8.157, 7.155) (8.068, 4.953); 7
+60_1 1024. The same limit holds for the source faces: walkable triangles under it are neither floors nor cutters (`WMO_SOURCE_MIN_AREA`; 0.01 before:
++27 / -0 over the five tiles; 0.0145-0.0165 the same, 0.0175 -14). Against it: one HumanTwoStory triangle (29_18 polygon 4630, model (8.157, 4.606) (8.157, 7.155) (8.068, 4.953); 7
 placements), which contains the small corner of our stage-1 polygon.
 
 **No polygon edge is shorter than 0.1 yd (3D; verified, found by the other agent on 46_52 and 60_1).** 22 of 518092
@@ -317,7 +318,8 @@ The recipe as far as the files pin it down; the subsections give the evidence.
    1. take the collidable faces (`F_COLLISION`, or `F_RENDER` without `F_DETAIL`) and keep the walkable ones; under
       the group's own liquid also faces more than about 1.5 yd down (bit 0x04); in a file whose MOHD flags lack 0x2
       (the vanilla-era files) a walkable face with MOPY 0x40 and without 0x08 is neither floor nor cutter; a face under
-      0.01 yd², or a collision-only face (no 0x20) thinner than 4 cm (2 × xy area / longest edge), is not a floor;
+      0.01581 yd² (|cross product|² < 0.001, as for [small corners](#small-corners)), or a collision-only face (no 0x20) thinner than 4 cm (2 × xy
+      area / longest edge), is neither floor nor cutter;
    2. merge them per group into convex polygons, dropping corners within 7 mm of straight ([Merging](#merging));
    3. cut each merged polygon under the WMO's own merged floors (its walkable faces 5 cm wide or more, merged as in step 2, a merged cutter under 0.01 yd² not cutting; a
       cutter of an earlier WMO group cuts as its finished floors from this same step, in its place in the list, in their output
@@ -446,7 +448,8 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and the own cut's corners within 5 cm of any cutting plane on it (replaces both the snap and the 2.5 cm) | 1071 | 3237 | 465 | 7012 | 1019 |
 | and the rules of 2026-12-15 / 16 (the cut by others on whole merged polygons, earlier groups' finished cutters, no cutters under 0.01 yd²; [What is left](#what-is-left)) | 1071 | 3544 | 487 | 7023 | 1019 |
 | and the removed part's edges in the ring order of the clipped cutter outline | 1071 | 3569 | 491 | 7076 | 1024 |
-| and corners with \|cross product\|² under 0.001 dropped from the stage-1 polygons and the own cutters | **1081** | **3609** | **493** | **7134** | **1024** |
+| and corners with \|cross product\|² under 0.001 dropped from the stage-1 polygons and the own cutters | 1081 | 3609 | 493 | 7134 | 1024 |
+| and source faces under 0.01581 yd² (the same \|cross product\|² < 0.001) neither floors nor cutters | **1085** | **3629** | **494** | **7136** | **1024** |
 
 The last row is the generator now; each row's rule is a `pm4gen` flag whose default turns it on
 (`pm4gen.changed_flags()` lists flags set away from their defaults, `pm4gen.reset_flags()` restores them). Of note: the cutter-plane bound alone takes 46_52 from 6270 to 6497 (the tower's roofs cross the roofs
@@ -909,7 +912,7 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1081 / 1349 (1376 generated) | 29_18 3609 / 5734, 29_19 493 / 766, 46_52 7134 / 9189, 60_1 1024 / 1048 |
+| WMO floors | 1085 / 1349 (1374 generated) | 29_18 3629 / 5734, 29_19 494 / 766, 46_52 7136 / 9189, 60_1 1024 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -918,7 +921,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1081 / 1349 (80%), 29_18 3609 / 5734, 29_19 493 / 766, 46_52 7134 / 9189,
+Scores now (exact rings): WMO floors 32_23 1085 / 1349 (80%), 29_18 3629 / 5734, 29_19 494 / 766, 46_52 7136 / 9189,
 60_1 1024 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -1261,7 +1264,7 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 - Cutters: the floor's own triangles, unmerged walkable triangles (`WMO_OWN_CUTTER_TRIS` 975), only kept triangles
   (`WMO_CUTTERS_KEPT`), only floors the file keeps (oracle, `WMO_OWN_CUTTER_FILTER`: dropped floors do cut), small
   merged cutters out (`WMO_CUTTER_MIN_POLY`), MOPY 0x40 out (`WMO_CUTTER_SKIP_FLAGS`: 46_52 −105; of the floors
-  `WMO_FLOOR_SKIP_FLAGS`), the source filters on cutters (`WMO_CUTTER_SOURCE_FILTER`, `WMO_SOURCE_MIN_WIDTH_FACES`), a steeper slope
+  `WMO_FLOOR_SKIP_FLAGS`), the width filter on every cutter face (`WMO_SOURCE_MIN_WIDTH_FACES`), a steeper slope
   (`WMO_CUTTER_MIN_NZ`), walls, every crossing wall, every overhead triangle, doodads (the floor continues under 151 of
   188 barrels), portals (none near the marked cases), the cutters' own stage-1 floors iterated (+10/−28).
 - Planes: Newell through a corner or the mean (`WMO_CUT_PLANE='newell0'`) instead of least squares; the cutter's sides
@@ -1562,6 +1565,11 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   1 mm 3392 against 3406, stage 2 3397 against 3399, cutters 3412 against 3413. 14 orders of the clean-up on the raw stage-1 rings
   (`finvar.py` scratch; 85 rings that decide): edges then smallest corner 76, corners then edges 70, one combined walk 61, no
   corner rule 13.
+- With the small-corner rule in place (2026-12-22, screen 3413): the same 0.01581 yd² as the stage-2 input minimum (`WMO_FAN_MIN_AREA`)
+  3405, on cut pieces (`WMO_PIECE_MIN_AREA`) 3410, as the removed part's minimum instead of its 5 cm width 3355, with the width
+  3357, on merged cutters (`WMO_CUTTER_MIN_POLY`) 3414 and no change on five tiles; `WMO_SOURCE_MIN_WIDTH` 0 with the new area:
+  32_23 -9, 29_19 -4, 29_18 +1 / -42. Rerun, still losing: `SPLIT_ON_ALL` 0.045 3402, `R_CLIP_HEIGHTS_FIRST` 0.008 3409 (32_23 -2, 29_19 +3 / -3,
+  29_18 +30 / -27), `WMO_MIN_REST_WIDTH` 0 3410, `WMO_MIN_REMOVED_WIDTH` 0.04 3396.
 - The removed width again, with the 5 cm on-tolerance in place (same screen, 3331; is the width rule only the
   tolerance?): `WMO_MIN_REMOVED_WIDTH` 0 3297, 0.03 with `WMO_MIN_REST_WIDTH` 0 3309.
 - A near-miss corner as the crossing of the *neighbouring* receiver's cutter line with the shared edge (46_52 alone,
