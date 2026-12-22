@@ -28,6 +28,7 @@ ADT_TILES = [(22, 18), (23, 18), (31, 22)] if QUICK else [(30, 40), (34, 24), (3
                                                           (23, 18), (31, 22), (22, 18), (26, 34), (49, 38), (23, 17), (42, 24)]
 
 straight_hist = {}
+ear_hist = {}
 for x, y, f in tiles():
     p = Pm4(f)
     ids = [c for c, _ in p.raw]
@@ -51,7 +52,15 @@ for x, y, f in tiles():
         t_ = np.clip(np.sum((P_ - A_) * sp_, 1) / np.maximum(np.sum(sp_ * sp_, 1), 1e-24), 0, 1)
         d_ = np.linalg.norm(P_ - (A_ + t_[:, None] * sp_), axis=1)
         c_ = m['cls'][own_]
+        # 3D area of each corner's triangle (the corner and its neighbours) in polygons of 4+ corners, 22_18 left out
+        P3_ = p.msvt[:, :3].astype(np.float64)
+        e1_ = P3_[p.msvi[base_ + k_]] - P3_[p.msvi[base_ + (k_ - 1) % n_[own_]]]
+        e2_ = P3_[p.msvi[base_ + (k_ + 1) % n_[own_]]] - P3_[p.msvi[base_ + k_]]
+        ear_ = np.where(n_[own_] > 3, np.linalg.norm(np.cross(e1_, e2_), axis=1) / 2, 9.0)
         for key_, sel_ in (('wmo', (c_ & 0x14) == 0x10), ('m2', c_ == 3)):
+            if (x, y) != (22, 18):
+                ear_hist.setdefault(key_, np.zeros(2, int))
+                ear_hist[key_] += [np.count_nonzero(sel_ & (ear_ >= .01181) & (ear_ < .01581)), np.count_nonzero(sel_ & (ear_ >= .01581) & (ear_ < .01981))]
             straight_hist.setdefault(key_, np.zeros(3))
             straight_hist[key_] += [np.count_nonzero(sel_ & (d_ < 0.005)), np.count_nonzero(sel_ & (d_ >= 0.01) & (d_ < 0.02)), 0]
         count('MSUR 0x14: MSVI windows contiguous, sum of 0x01 = len(MSVI)',
@@ -177,6 +186,10 @@ for x, y, f in tiles():
 w_, m_ = straight_hist.get('wmo', np.zeros(3)), straight_hist.get('m2', np.zeros(3))
 count('WMO polygons: corners 0-5 mm from straight are rare (per mm under half the 10-20 mm density); M2 polygons: not',
       int(w_[0] / 5 < 0.5 * w_[1] / 10) + int(m_[0] / 5 >= 0.5 * m_[1] / 10), 2)
+w_, m_ = ear_hist.get('wmo', np.zeros(2)), ear_hist.get('m2', np.zeros(2))
+count('WMO polygons of 4+ corners (22_18 left out): corner triangles under 0.01581 yd2 (|cross|^2 < 0.001) are rare '
+      '(4e-3 yd2 below it holds under a fifth of the next 4e-3); M2 polygons: not',
+      int(w_[0] < 0.2 * w_[1]) + int(m_[0] >= 0.2 * m_[1]), 2)
 
 # ---- geometry and ADT comparisons on a sample
 for (x, y) in ADT_TILES:

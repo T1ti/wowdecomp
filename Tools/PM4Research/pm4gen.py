@@ -386,6 +386,23 @@ WMO_FINISH_POOL = None  # experiment: the stage-1 finish collapses short edges i
                         # 'old' the vertex made first (lower index)
 
 
+def _drop_ears(S):
+    """The kept corner positions of ring S after dropping corners under EAR_MIN_CROSS2 while more than 3 are left."""
+    S = np.asarray(S, np.float64)
+    idx = list(range(len(S)))
+    def c2(k):
+        a, b, c = S[idx[k - 1]], S[idx[k]], S[idx[(k + 1) % len(idx)]]
+        n = np.cross(b - a, c - b)
+        return float(n @ n)
+    while len(idx) > 3:
+        v = [c2(k) for k in range(len(idx))]
+        low = [k for k in range(len(idx)) if v[k] < EAR_MIN_CROSS2]
+        if not low:
+            break
+        del idx[min(low, key=lambda k: v[k]) if WMO_EAR_ORDER == 'small' else low[0] if WMO_EAR_ORDER == 'walk' else low[-1]]
+    return idx
+
+
 def _finish_pool(V, rings):
     """finish over all rings at once: vertices identified by position; the globally shortest edge under MIN_EDGE is
     collapsed in every ring; then rings under 3 corners or MIN_AREA_3D are None."""
@@ -671,7 +688,13 @@ WMO_FINAL_TEST_FRAME = 'placed'  # experiment: 'raw' runs the stage-2 merge's co
 WMO_FINAL_STRAIGHT_TOL = 0.007  # yd: the same in the stage-2 (per placement) WMO merge (None, 1 mm: 32_23 971, 29_18 2574)
 STRAIGHT_MODE = 'dist'  # experiment, with a tol given to boundary_turns: 'dist' (yd from the neighbours' segment), 'sine' (of
 # the turn angle), 'ratio' (distance over the neighbours' span), 'dist3' (3D distance from the neighbours' segment), 'cross'
-# (|cross product of the two edges|, yd2)
+# (|cross product of the two edges|, yd2). A negative tol always means |3D cross product of the two edges| under -tol
+EAR_MIN_CROSS2 = 0.001  # yd4: a corner of a 4+ corner WMO polygon goes when |cross product of its two edges|^2 (3D) is under
+# this (its triangle under 0.01581 yd2; the recorded WMO rings show the step there, the M2 rings do not)
+WMO_EAR_DROP = ('stage1f', 'cutter')  # where: 'cut' (the pre-cut receivers), 'cutter' (the own cutters, before the cut), 'stage1'
+# (before the stage-1 finish), 'stage1f' (after it), 'final' / 'finalf' (stage 2, before / after its finish); None: nowhere
+# (32_23 1071, 29_18 3569, 29_19 491, 46_52 7076)
+WMO_EAR_ORDER = 'small'  # 'small' smallest first; experiment: 'walk' first one in ring order from vertex 0, 'back' last one
 WMO_PRECUT_EPS = None  # yd: inward-bend limit of the stage-1 merge before the cut (None: STRICT_EPS)
 WMO_REMERGE_EPS = None  # yd: the same for the stage-1 merge after the cut
 WMO_CUTTER_STRAIGHT = 'strict'  # the merge that builds a WMO's own cutters, as the floor merges ('drop' with no 7 mm rule: -37 / +2, 2026-12-13; once 32_23 876 against 874)
@@ -3649,6 +3672,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         orings = directed_merge(vertices, np.array(ft, int).reshape(-1, 3), np.array(fg, int), np.ones(len(ft), bool), 'drop', track=tro)
         cutter_groups = [fg[info['members'][0]] for info in tro]
         sources = [sorted({i for member in info['members'] for i in fan_sources[member]}) for info in tro]
+    if WMO_EAR_DROP and 'cutter' in WMO_EAR_DROP:
+        orings = [np.asarray(r)[_drop_ears(vertices[np.asarray(r)])] for r in orings]
     grouped = [(vertices[r], group, src) for r, group, src in zip(orings, cutter_groups, sources)]
     grouped = [row for row in grouped if area3d(row[0]) >= WMO_CUTTER_MIN_POLY]
     if WMO_OWN_CUTTER_FILTER is not None:
@@ -3834,6 +3859,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         _SEAM_ON = False
         for info in tr0:
             info['members'] = [int(perm[m]) for m in info['members']]
+        if WMO_EAR_DROP and 'cut' in WMO_EAR_DROP:
+            rings = [np.asarray(r)[_drop_ears(vertices[np.asarray(r)])] for r in rings]
         polys = [vertices[r].astype(np.float64) for r in rings]
         members0 = [info['members'] for info in tr0]
         if _PRECUT_HOOK is not None:
@@ -4061,6 +4088,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         if WMO_STAGE2_ORDER_HOOK is not None:
             order_ = WMO_STAGE2_ORDER_HOOK(o, verts, ra, tra, [not all(pwhole[m] for m in info['members']) for info in tra])
             ra, tra = [ra[q] for q in order_], [tra[q] for q in order_]
+        if WMO_EAR_DROP and 'stage1' in WMO_EAR_DROP:
+            ra = [np.asarray(r)[_drop_ears(verts[np.asarray(r)])] for r in ra]
         if WMO_STAGE1_FINISH:
             # the writer's finish on each stage-1 polygon that becomes this object's floor (o['_stage1'], the
             # neighbours' cutter source, stays raw: finishing it too loses 29_19 438 -> 435, 29_18 3023 -> 3017)
@@ -4071,6 +4100,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             else:
                 kept_ = [k for k, r in enumerate(ra) if _finish_ring(verts, r) is not None]
                 ra, tra = [_finish_ring(verts, ra[k]) for k in kept_], [tra[k] for k in kept_]
+        if WMO_EAR_DROP and 'stage1f' in WMO_EAR_DROP:
+            ra = [np.asarray(r)[_drop_ears(verts[np.asarray(r)])] for r in ra]
         if _STAGE1_REPLACE_HOOK is not None:
             # diagnosis: substitute the stage-1 polygons (e.g. by rings taken from the recorded file) before the stage-2 fan
             rep_ = _STAGE1_REPLACE_HOOK(o, verts, ra, tra, lg)
@@ -4383,9 +4414,13 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             S = S2
             if len(S) < 3:
                 continue
+        if WMO_EAR_DROP and 'final' in WMO_EAR_DROP:
+            S = S[_drop_ears(S)]
         S = finish_polygon(S)
         if S is None or newell(S)[2] < WALKABLE:
             continue
+        if WMO_EAR_DROP and 'finalf' in WMO_EAR_DROP:
+            S = S[_drop_ears(S)]
         if WMO_FAN_AFTER and WMO_FAN_MSCN_PARTS:
             # a first merged polygon wholly inside keeps its own sources, else its fan triangles
             cnt = collections.Counter(fring[m] for m in info['members'])
@@ -4437,6 +4472,11 @@ def boundary_turns(points, tol=None):
     along = np.sum((xy - prev) * span, axis=1) / np.maximum(np.sum(span * span, axis=1), 1e-24)
     projected = prev + np.clip(along, 0, 1)[:, None] * span
     tu = turns(points)
+    if tol is not None and tol < 0:
+        # experiment: |3D cross product of the two edges| under -tol (or 1 mm, xy)
+        d3 = np.roll(points, -1, axis=0) - points
+        m = np.linalg.norm(np.cross(np.roll(d3, 1, axis=0), d3), axis=1)
+        return np.where((m <= -tol) | (np.linalg.norm(xy - projected, axis=1) <= STRAIGHT_TOL), 0., tu)
     if tol is not None and STRAIGHT_MODE != 'dist':
         e1 = np.linalg.norm(xy - prev, axis=1)
         e2 = np.linalg.norm(np.roll(xy, -1, axis=0) - xy, axis=1)

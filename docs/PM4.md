@@ -108,6 +108,17 @@ Walkable means normal z ≥ cos 53° = 0.601815, for objects and terrain alike (
 **No polygon is smaller than 0.01 yd² (3D area; verified).** 3 of 518092 are just under (0.0098–0.00996 yd²): the
 limit was tested on slightly different coordinates (`pm4gen.MIN_AREA_3D`).
 
+<a id="small-corners"></a>**WMO polygons lose their small corners: |a × b|² < 0.001 (verified in the files; `pm4gen.EAR_MIN_CROSS2`,
+`WMO_EAR_DROP`).** a and b are the corner's two edges in 3D, so the corner's triangle is under √0.001 / 2 = 0.01581 yd².
+Over the corpus without 22_18, WMO polygons of 4 or more corners have about 4 corners per 5e-5 yd² below that and about 20
+right above it (bins from 0.01575: 6, 10, 18, 22, 22, 22), while whole triangles go on down to 0.01 yd² and M2 polygons
+show no step. Tile 22_18 has three quarters of the exceptions (1,196 of 1,620 under 0.016 yd²; unexplained). The generator does it in
+stage 1, after the short edges are collapsed, the smallest corner first, while more than 3 are left, and on the own cutters
+before the cut; stage 2 does not do it: small corners made there stay (29_18 polygons 681, 656, 527 and 1636, the same 5-gon with a
+0.012 yd² corner; 948, 1825, 166). 32_23 1081 (+11 / -1), 29_18 3609 (+44 / -4), 29_19 493 (+4 / -2), 46_52 7134 (+63 / -5),
+60_1 1024. Against it: one HumanTwoStory triangle (29_18 polygon 4630, model (8.157, 4.606) (8.157, 7.155) (8.068, 4.953); 7
+placements), which contains the small corner of our stage-1 polygon.
+
 **No polygon edge is shorter than 0.1 yd (3D; verified, found by the other agent on 46_52 and 60_1).** 22 of 518092
 polygons have one (shortest 0.093 yd: again slightly different coordinates). The writer collapses a shorter edge to its
 start vertex, shortest first, then applies the area floor (`pm4gen.finish_polygon`, `MIN_EDGE`; collapsing to the end
@@ -316,7 +327,8 @@ The recipe as far as the files pin it down; the subsections give the evidence.
       the cutter's edge goes with a removed part of 0.3 yd² or more; the piece is split along the removed part's edges in the ring
       order of the cutter's outline clipped by the piece and by the two heights, from its first corner left) and merge the pieces again, the cut pieces first
       (ordered by first cutter, ties by last cutter), then the uncut polygons; drop step groups the merge makes into a single polygon ([Removed floor](#removed-floor));
-      then the writer's finish on each polygon (edges under 0.1 yd collapsed, polygons under 0.01 yd² dropped), as if
+      then the writer's finish on each polygon (edges under 0.1 yd collapsed, small corners dropped, polygons under 0.01 yd² dropped; the
+      own cutters lose their small corners before the cut; [Small corners](#small-corners)), as if
       stage 1 were written to a per-WMO file and read back ([How the generator was built](#how-the-generator-was-built));
    4. per placement: fan each polygon from vertex 0, place in float32, merge the fan triangles again (the same shapes the
       WMO cuts other objects with), cut those polygons whole 0.05–2 yd under the other objects' floors, one object at a
@@ -433,7 +445,8 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and the own cut's corners within 2.5 cm of a height plane on it, split along the removed part's edges | 1067 | 3096 | 449 | 6838 | 1019 |
 | and the own cut's corners within 5 cm of any cutting plane on it (replaces both the snap and the 2.5 cm) | 1071 | 3237 | 465 | 7012 | 1019 |
 | and the rules of 2026-12-15 / 16 (the cut by others on whole merged polygons, earlier groups' finished cutters, no cutters under 0.01 yd²; [What is left](#what-is-left)) | 1071 | 3544 | 487 | 7023 | 1019 |
-| and the removed part's edges in the ring order of the clipped cutter outline | **1071** | **3569** | **491** | **7076** | **1024** |
+| and the removed part's edges in the ring order of the clipped cutter outline | 1071 | 3569 | 491 | 7076 | 1024 |
+| and corners with \|cross product\|² under 0.001 dropped from the stage-1 polygons and the own cutters | **1081** | **3609** | **493** | **7134** | **1024** |
 
 The last row is the generator now; each row's rule is a `pm4gen` flag whose default turns it on
 (`pm4gen.changed_flags()` lists flags set away from their defaults, `pm4gen.reset_flags()` restores them). Of note: the cutter-plane bound alone takes 46_52 from 6270 to 6497 (the tower's roofs cross the roofs
@@ -896,7 +909,7 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1071 / 1349 (1378 generated) | 29_18 3569 / 5734, 29_19 491 / 766, 46_52 7076 / 9189, 60_1 1024 / 1048 |
+| WMO floors | 1081 / 1349 (1376 generated) | 29_18 3609 / 5734, 29_19 493 / 766, 46_52 7134 / 9189, 60_1 1024 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -905,7 +918,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1071 / 1349 (79%), 29_18 3569 / 5734, 29_19 491 / 766, 46_52 7076 / 9189,
+Scores now (exact rings): WMO floors 32_23 1081 / 1349 (80%), 29_18 3609 / 5734, 29_19 493 / 766, 46_52 7134 / 9189,
 60_1 1024 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -1541,6 +1554,14 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   rule): the outline not clipped by the piece's sides (`R_EDGE_ORDER='cutter'`) 3361, 29_18 3547 (+35 / -32), 29_19 490 (+4 /
   -1), 60_1 1022 (+5 / -2); the outline clipped with the 5 cm on-tolerance (`R_EDGE_ORDER_EPS`) 3368, 29_18 3541 (+45 / -48),
   29_19 487; the walk started at the first height edge (code not kept) 3013.
+- The small-corner rule elsewhere (2026-12-22; same screen, 3362 before, 3413 with the rule): stage-1 polygons only 3401; stage 2
+  only 3399, with the cutters 3411 (29_18 3606, +46 / -9: it removes small corners the file has); both stages 3406, with the cutters 3418 (29_18
+  3602, +46 / -13); the pre-cut receivers too 3405 against 3406; before the edge collapse 3401 against 3406; the first small corner from vertex 0
+  instead of the smallest 3402 against 3406. As the straightness test inside the merges (a negative straight tolerance): all three merges
+  3319, the stage-2 merge with the rule there and on the cutters 3413 (29_18 3561, +48 / -56; 29_19 487). It does not replace the 7 mm: stage-1 merges at
+  1 mm 3392 against 3406, stage 2 3397 against 3399, cutters 3412 against 3413. 14 orders of the clean-up on the raw stage-1 rings
+  (`finvar.py` scratch; 85 rings that decide): edges then smallest corner 76, corners then edges 70, one combined walk 61, no
+  corner rule 13.
 - The removed width again, with the 5 cm on-tolerance in place (same screen, 3331; is the width rule only the
   tolerance?): `WMO_MIN_REMOVED_WIDTH` 0 3297, 0.03 with `WMO_MIN_REST_WIDTH` 0 3309.
 - A near-miss corner as the crossing of the *neighbouring* receiver's cutter line with the shared edge (46_52 alone,
