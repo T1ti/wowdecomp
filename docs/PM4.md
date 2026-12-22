@@ -112,15 +112,25 @@ Walkable means normal z ≥ cos 53° = 0.601815, for objects and terrain alike (
 **No polygon is smaller than 0.01 yd² (3D area; verified).** 3 of 518092 are just under (0.0098–0.00996 yd²): the
 limit was tested on slightly different coordinates (`pm4gen.MIN_AREA_3D`).
 
-<a id="small-corners"></a>**WMO polygons lose their small corners: |a × b|² < 0.001 (verified in the files; `pm4gen.EAR_MIN_CROSS2`,
-`WMO_EAR_DROP`).** a and b are the corner's two edges in 3D, so the corner's triangle is under √0.001 / 2 = 0.01581 yd².
-Over the corpus without 22_18, WMO polygons of 4 or more corners have about 4 corners per 5e-5 yd² below that and about 20
-right above it, while whole triangles go on down to 0.01 yd² and M2 polygons show no step. Tile 22_18 has three quarters of
-the exceptions (unexplained). The generator does it in stage 1, after the short edges are collapsed, the smallest corner first, while
-more than 3 are left; stage 2 does not do it: small corners made there stay (29_18 polygons 681, 656, 527 and 1636, the same
-5-gon with a 0.012 yd² corner). The same limit holds for the source faces: walkable triangles under it are neither floors nor
-cutters (`WMO_SOURCE_MIN_AREA`; 0.0145–0.0165 the same, 0.0175 loses). Against it: one HumanTwoStory triangle (29_18
-polygon 4630, model (8.157, 4.606) (8.157, 7.155) (8.068, 4.953); 7 placements).
+<a id="small-corners"></a>**WMO polygons lose the small end triangles of their fan: |a × b|² < 0.001 (verified in the files; `pm4gen._drop_ears`, `EAR_MIN_CROSS2`,
+`WMO_EAR_DROP`).** a and b are the corner's two edges in 3D, so the corner's triangle is under √0.001 / 2 = 0.01581 yd². It happens at the start of stage 2, on the placed polygon in float32 stored coordinates, before
+the fan from corner 0, while more than 3 corners are left:
+
+1. an end triangle of the fan under 0.01 yd² goes ([the area limit of every merge](#merging));
+2. then corner 1 while its triangle is small, then the last corner, unless the corner before it is small too. Corner 0 and the inner corners are never tested here: the merge of the fan drops those that are
+   [straight](#join-corners).
+
+- **Scores** against the smallest corner first, any corner, in model space: 46_52 +16 / −1, the other four tiles 0; 116 WMOs with rings on two or more placements (`s1bench.py --max 2900`) +43 / −1 of 31346 different rings. No corner dropped:
+  32_23 +1 / −5, 46_52 +2 / −20, 29_18 +5 / −5, 29_19 +2 / −0, the 116 WMOs +7 / −53. The limit: 0.0008 / 0.0009 / 0.00095 / 0.00105 / 0.0011 / 0.00125 +2 / −20, 0 / −11, 0 / −3, +2 / −6, +4 / −12, +5 / −30.
+- **On the placed polygon:** two corners lie so near the limit (0.988 and 1.002 e-3 in model space) that the tiles disagree. |a × b|² of the float32 stored corners is under the limit on exactly the placements where the file
+  lacks the corner, 7 of 7: 0.970, 0.975, 0.987, 0.993 gone, 1.009, 1.018, 1.043 kept (`earplace3.py` scratch).
+- **Which corner:** every choice for each of 222 polygons with a small corner, run through stage 2 (`earopt.py` scratch): where the file decides, a drop is needed at corner 1 or the last one only (48 corners), never at
+  corner 0 or an inner one, and 7 polygons need an inner small corner kept.
+- **Open:** 4 end corners the file keeps (MD_GoldMine_VariantB, Duskwood_TownHall_NoWall, HuRuinedBuildingsBig03, ND_Tuskarr_Hut01); a neighbour along the triangle's edge does not explain them (11 dropped ones have one too).
+- Small corners made by a cut in stage 2 stay (29_18 polygons 681, 656, 527 and 1636, the same 5-gon with a 0.012 yd² corner), and M2 polygons show no limit. Over the corpus without 22_18, WMO polygons of 4 or more corners have about
+  4 corners per 5e-5 yd² below it and about 20 right above, while whole triangles go on down to 0.01 yd². Tile 22_18 has three quarters of the exceptions (unexplained).
+- The same limit holds for the source faces: walkable triangles under it are neither floors nor cutters (`WMO_SOURCE_MIN_AREA`; 0.0145–0.0165 the same, 0.0175 loses). Against it: one HumanTwoStory triangle (29_18
+  polygon 4630, model (8.157, 4.606) (8.157, 7.155) (8.068, 4.953); 7 placements).
 
 **No polygon edge is shorter than 0.1 yd (3D; verified).** 22 of 518092
 polygons have one (shortest 0.093 yd: again slightly different coordinates). The writer collapses a shorter edge to its
@@ -145,7 +155,7 @@ the file, over all reproduced polygons, objects mixed:
 | 32_23 | 1847 | 1.000 | 0.992 | 0.963 |
 | 29_18 | 5657 | 0.998 | 0.988 | 0.942 |
 | 29_19 | 802 | 0.999 | 0.990 | 0.936 |
-| 46_52 | 8496 | 0.999 | 0.975 | 0.915 |
+| 46_52 | 8511 | 0.999 | 0.975 | 0.916 |
 | 60_1 | 1041 | 1.000 | 1.000 | 0.996 |
 
 The order is a check that needs no ring score: without the [octree](#own-cut-passes) the last column is 0.941 / 0.874 / – / 0.882 / 0.990. The steps that go the wrong way lie in the models whose own cut is not
@@ -348,7 +358,7 @@ default turns it on.
    4. Merge all pieces again, in the order that list ends in. Drop every polygon without a [link](#link-rule) to another one of the model ([Removed floor](#removed-floor)).
    5. [Finish](#finish) each polygon.
 2. **Stage 2: per tile, in float32 stored coordinates, [one list](#tile-list) of all M2 and WMO floors.**
-   1. The M2s first, in MDDF order: the walkable collision triangles of at least 1 yd² (full rotation). Then the WMOs in MODF order: each stage-1 polygon fanned from vertex 0 and placed, without the
+   1. The M2s first, in MDDF order: the walkable collision triangles of at least 1 yd² (full rotation). Then the WMOs in MODF order: each stage-1 polygon placed, without its [small corners](#small-corners), and fanned from vertex 0, without the
       triangles that are no longer walkable. Class 3 with key 0 for the M2s.
    2. Clip every triangle to the tile and [finish](#finish) the ones that changed; merge per object.
    3. Cut the polygons under one another, whatever object they belong to.
@@ -396,8 +406,8 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
   per leaf and depth 9 makes every MOBN node of 51 groups, 17903 of 17903 (`aabsp.py`, `aabspfit.py` scratch). A lookup in such a tree does not order the cutters
   ([Ruled out](#ruled-out-do-not-retry)).
 
-<a id="finish"></a>**The writer's finish (`pm4gen.finish_polygon`).** Collapse 3D edges under 0.1 yd to their start vertex, shortest first; on stage-1 polygons drop the
-[small corners](#small-corners); drop the polygon under 0.01 yd².
+<a id="finish"></a>**The writer's finish (`pm4gen.finish_polygon`).** Collapse 3D edges under 0.1 yd to their start vertex, shortest first; drop the polygon
+under 0.01 yd². The [small corners](#small-corners) go later, on the placed polygon.
 **Source faces go through it too (`WMO_SOURCE_MIN_EDGE`):** a walkable face with an edge under 0.1 yd is neither floor nor cutter. The limit is sharp (32_23 / 29_19 gained: 0.095 yd 0 / 0, 0.1 +14 / +1, 0.105 +14 / −1)
 and replaced two fitted ones (collision-only faces thinner than 4 cm, own cutters thinner than 5 cm): +61 / −0 on the five tiles. Witness: the strip t756 / t757 of Westfall_Human_Farm, 0.093 yd wide, beside 32_23 msur 1399.
 
@@ -635,34 +645,34 @@ twice; floors are scored by exact corner rings. 32_23, `python -I pm4diff.py 32_
 
 | | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
-| WMO floors | 1297 / 1349 (96%) | 5435 / 5734 (95%) | 720 / 766 (94%) | 8496 / 9189 (92%) | 1041 / 1048 (99%) |
-| generated | 1358 | 5733 | 767 | 9212 | 1048 |
+| WMO floors | 1297 / 1349 (96%) | 5435 / 5734 (95%) | 720 / 766 (94%) | 8511 / 9189 (93%) | 1041 / 1048 (99%) |
+| generated | 1358 | 5733 | 767 | 9213 | 1048 |
 | M2 floors | 550 / 551 | 222 / 232 | 82 / 82 | | |
 
-Each rule turned off alone (gained / lost): the [2 yd cells](#own-cut-passes) 32_23 +11 / −89, 29_18 +5 / −60, 29_19 0 / −7, 46_52 +157 / −537, 60_1 0 / −3; their octree order 0 / −15, 0, 0, +47 / −50, 0; the [one list](#tile-list) 0 / −6, +13 / −225, +1 / −59, +2 / −31, 0 / −1.
+Each rule turned off alone (gained / lost): the [2 yd cells](#own-cut-passes) 32_23 +11 / −89, 29_18 +5 / −60, 29_19 0 / −7, 46_52 +157 / −537, 60_1 0 / −3; their octree order 0 / −15, 0, 0, +47 / −50, 0; the [one list](#tile-list) 0 / −6, +13 / −225, +1 / −59, +2 / −31, 0 / −1; the [small corners](#small-corners) +1 / −5, +5 / −5, +2 / −0, +2 / −20, 0.
 
 <a id="misses"></a>
-**Where the misses are.** 1097 of the 18086 recorded rings are missed (`rcdump3.py`, `recount3.py` scratch; one class per ring):
+**Where the misses are.** 1082 of the 18086 recorded rings are missed (`rcdump3.py`, `recount3.py` scratch; one class per ring):
 
 | Cause | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 | all |
 |---|---|---|---|---|---|---|
-| own cut (own cutters over the uncut polygon, no change by a neighbour) | 51 | 12 | 3 | 591 | 0 | 657 |
+| own cut (own cutters over the uncut polygon, no change by a neighbour) | 51 | 12 | 3 | 578 | 0 | 644 |
 | the other objects or the corner pool changed our floor there | 0 | 274 | 23 | 8 | 0 | 305 |
-| neither (no cutter 0.03–2.05 yd over) | 1 | 7 | 1 | 63 | 1 | 73 |
+| neither (no cutter 0.03–2.05 yd over) | 1 | 7 | 1 | 61 | 1 | 71 |
 | a corner on the tile border | 0 | 6 | 19 | 31 | 6 | 62 |
 
-- **By model** (missed of recorded): on 46_52 Fortress 250 of 4267, the four Tuskarr huts 318 of 2991, Forge 91 of 1080, Tower 27 of 503; FARM 184 of 3782, HumanTwoStory 161 of 2718 (29_18 + 29_19); on 32_23 the footbridges 19 of 186.
-- **By own cutters over the uncut polygon:** none 389 of 12445 (3%), one 124 / 1685 (7%), two 141 / 2022 (7%), 3–5 190 / 1335 (14%), 6 or more 253 / 599 (42%).
-- **Shape:** the ring crosses ours 359, lies inside one of ours 340, ours is larger or smaller by a part 279, a union of ours 48, no floor of ours there 71.
-- **Near misses:** 569 have a generated ring with the same corner count and all corners right but one or two; 242 of them within 5 cm, 182 within 2 cm.
-- **Other tiles** (111 WMO models with rings on two or more placements, without neighbours; `s1bench.py` scratch): 22653 of 24011 rings (94%), the models unchanged since the release 96%. A few of these misses are joins that miss a limit
+- **By model** (missed of recorded): on 46_52 Fortress 250 of 4267, the four Tuskarr huts 307 of 2991, Forge 89 of 1080, Tower 25 of 503; FARM 184 of 3782, HumanTwoStory 161 of 2718 (29_18 + 29_19); on 32_23 the footbridges 19 of 186.
+- **By own cutters over the uncut polygon:** none 387 of 12445 (3%), one 120 / 1685 (7%), two 140 / 2022 (7%), 3–5 184 / 1335 (14%), 6 or more 251 / 599 (42%).
+- **Shape:** the ring crosses ours 348, lies inside one of ours 339, ours is larger or smaller by a part 279, a union of ours 48, no floor of ours there 68.
+- **Near misses:** 558 have a generated ring with the same corner count and all corners right but one or two; 242 of them within 5 cm, 182 within 2 cm.
+- **Other tiles** (111 WMO models with rings on two or more placements, without neighbours; `s1bench.py` scratch): 22690 of 24011 rings (94%), the models unchanged since the release 96%. A few of these misses are joins that miss a limit
   only at the place the test puts the model (float32).
 - **Order or not** (floors of other models under 2–6 cutters, `bound.py` scratch): 1675 of 2102 rings are right; on the floors with at most 5 cutters 1269 of 1473, the best order of the cutters 1395. So the order of the cutters is most of
   what is left there.
 
 <a id="work"></a>**The work, in order of payoff:**
 
-1. **The own cut under three or more cutters** (46_52): the floors that contradict the [octree](#own-cut-passes), and which small corner goes when several are under the limit. The [polygon order](#msvt-msvi) shows in which pass each part was made,
+1. **The own cut under three or more cutters** (46_52): the floors that contradict the [octree](#own-cut-passes). The [polygon order](#msvt-msvi) shows in which pass each part was made,
    without using the rings.
 2. **The cut over the tile** on 29_18 (274 misses): 78 rings are off by one corner within 2 cm, so the clip's arithmetic more than its order.
 3. **The gap links** ([the link rule](#link-rule)): what refuses the third of them the file lacks.
@@ -804,6 +814,14 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 corner +4 / −502; `CLIP_EPS` 0.03 / 0.04 / 0.045 / 0.055 / 0.06 / 0.07 +2 / −142, +2 / −77, 0 / −41, 0 / −108, 0 / −246, 0 / −543, for the heights alone 0.01 / 0.03 / 0.04 / 0.06 / 0.08 +1 / −129, 0 / −66, 0 / −31, 0 / −73, 0 / −261;
 the plane from the first three corners +2 / −211. The polygons of one object not cutting each other over the tile: +9 / −20 rings.
 
+**Which [small corners](#small-corners) go, and when** (2026-12-22, night; different rings of 116 WMOs)
+- Any corner, in model space, against the smallest first (29343 of 31346): from corner 1 to the last, then 0 +27 / −4, from corner 0 +13 / −10, backwards +14 / −8 (46_52 +5 / −1); starting over after a drop or not, the same.
+- The rest against corner 1 to the last, then 0. The end triangles of the fan under 0.01 yd² dropped first +8 / −0 (0.009 / 0.011 / 0.0125 yd² +4 / −0, +8 / −1, +5 / −1). With that: on every cut piece before the merge +3 / −6; without corner 0
+  +3 / −0; only corner 1 and the last +12 / −6 (the last kept after a small corner: +12 / −0, adopted), the last one first +12 / −10, corner 1 alone +15 / −19, the inner ones first +3 / −16.
+- After the fan has merged on the tile instead of before it: +13 / −26, 32_23 +1 / −1, 29_19 +3 / −0, 46_52 +4 / −10, 29_18 +6 / −7; at both places 0, on the tiles 29_19 +1 / −0, 46_52 +1 / −1, 29_18 +1 / −2.
+- What else could decide it: another polygon at the corner or along its edges (the file keeps 50 of 139 small corners with one, 41 of 99 without); the turn laid on the polygon's plane instead of |a × b| explains 4 of 11 corners kept against
+  the loop, but keeps one that the file drops.
+
 **Around the grid, the short side and the one list** (2026-12-22, evening)
 - Grid, on the 93 to 112 WMOs of other tiles (gained / lost rings): the floor's box 2 yd wider in xy −8 to −119 net, cutter boxes 2 yd further down +24 / −17 to a loss, the grid's corner at the model's box +98 / −163, cells truncated toward zero +28 / −19
   (undecided, floor kept), x and y only +27 / −47, descending x / y / z +101 / −448, +48 / −304, +29 / −66; cells by the exact polygon instead of its box 219 of 299 pairs against 227; group by group 46_52 8430 against 8436, 32_23 1266 against 1268.
@@ -812,7 +830,7 @@ the plane from the first three corners +2 / −211. The polygons of one object n
 - Trees instead of the grid, on 360 pairs (grid 311, creation order 266): `CAaBsp` per group or model, 88 leaf and depth settings, best 298; k-d, octree and bounding-volume trees 290 or less; the files' MOBN 246 of 299 (grid 263).
 - The short side as another validity test (112 WMOs): the writer's finish on the clipped cutter as a test / for the cut +55 / −654, +63 / −880, on the removed part +47 / −671, after every clip +59 / −837; a mean height of 0.05–0.12 yd over the
   floor +15 / −187 and worse; a small corner anywhere refuses +30 / −900; its small corners dropped +13 / −207; the same length test after every clip 0 / −6, on the part removed 0 / −3; the 3D length is the same.
-- The small corners of stage-1 polygons dropped by ring order instead of smallest first +13 / −8 or +15 / −8 (undecided); a short edge collapsed to its end +6 / −344; none dropped +23 / −26.
+- A short edge collapsed to its end +6 / −344. Collapsed by a loop over the ring, corner i + 1 when the edge from i is short, instead of shortest first: the same on all five tiles and on 116 WMOs, so the files do not decide; the end of a short edge dropped, the closing edge's too, +5 / −92.
 - The one list (29_18 / 29_19): merge distance 4 / 6.5 / 10 mm 5262 / 5259 / 5239 of 5267; the [corner test](#join-corners) inward 0.0005 / 0.002 5070 / 639, 4974 / 615, straight 0.02 / 0.045 5068 / 620, 5096 / 640; `CLIP_EPS` 0.045 / 0.055 4924 / 608,
   4973 / 627; `PLANE_TOL` 0.15 / 0.2 5015 / 641, 5071 / 632; `MIN_EDGE` 0.09 / 0.11 5053 / 638, 5025 / 636; the clearance plane needing 6–8 cm 5103–5066 of 5112; the receiver's corners within the donor's plane too 5286 / 685 of 5299 / 689; the corner
   test on 3D edges 4581; the heights clipped before the sides 4796 / 667 of 5318 / 706; no corner pool 4918 / 621; a four-term dot product 5117 / 678.

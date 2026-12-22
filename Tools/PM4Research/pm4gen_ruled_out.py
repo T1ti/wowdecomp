@@ -3685,6 +3685,26 @@ def _merge_own_pieces(rings):
     return [(pts[np.asarray(r)], len(t['members']) > 1) for r, t in zip(out, track)]
 
 
+def _drop_ears_any(S):
+    """The kept corner positions of ring S after dropping corners under EAR_MIN_CROSS2, at any place (WMO_EAR_ORDER), while more than 3 are left."""
+    S = np.asarray(S, np.float64).tolist()
+    idx = list(range(len(S)))
+
+    def cross2(k):
+        a, b, c = S[idx[k - 1]], S[idx[k]], S[idx[(k + 1) % len(idx)]]
+        ux, uy, uz, vx, vy, vz = b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - b[0], c[1] - b[1], c[2] - b[2]
+        n = np.array([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx])
+        return float(n @ n)
+    while len(idx) > 3:
+        v = [cross2(k) for k in range(len(idx))]
+        low = [k for k in range(len(idx)) if v[k] < EAR_MIN_CROSS2]
+        if not low:
+            break
+        del idx[min(low, key=lambda k: v[k]) if WMO_EAR_ORDER == 'small' else low[0] if WMO_EAR_ORDER == 'walk' else
+                low[-1] if WMO_EAR_ORDER == 'back' else min(low, key=lambda k: (k - 1) % len(idx))]
+    return idx
+
+
 def _cell_loops(box, other):
     """_cell with the cells in x, y, z loops (OWN_CUT_OCTREE=False)."""
     return tuple(math.floor(max(a, b) / OWN_CUT_GRID) for a, b in zip(box[:3], other[:3]))

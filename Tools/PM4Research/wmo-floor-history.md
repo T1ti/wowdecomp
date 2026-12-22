@@ -709,6 +709,18 @@ The text of PM4.md until the evening of 2026-12-22, unchanged. Scores in it are 
 - **Open:** 48 of the 360 pairs contradict it; in half of them creation order is right, as if both cutters shared a cell. x or y outermost is a tie (z outermost loses). A few models want edges on odd yards (Dark Iron tower 269 → 303, Dwarven snow tower
   305 → 329); nothing found predicts which.
 
+### Small corners, the smallest first (until the end triangles of the fan)
+
+**WMO polygons lose their small corners: |a × b|² < 0.001 (verified in the files; `pm4gen.EAR_MIN_CROSS2`,
+`WMO_EAR_DROP`).** a and b are the corner's two edges in 3D, so the corner's triangle is under √0.001 / 2 = 0.01581 yd².
+Over the corpus without 22_18, WMO polygons of 4 or more corners have about 4 corners per 5e-5 yd² below that and about 20
+right above it, while whole triangles go on down to 0.01 yd² and M2 polygons show no step. Tile 22_18 has three quarters of
+the exceptions (unexplained). The generator does it in stage 1, after the short edges are collapsed, the smallest corner first, while
+more than 3 are left; stage 2 does not do it: small corners made there stay (29_18 polygons 681, 656, 527 and 1636, the same
+5-gon with a 0.012 yd² corner). The same limit holds for the source faces: walkable triangles under it are neither floors nor
+cutters (`WMO_SOURCE_MIN_AREA`; 0.0145–0.0165 the same, 0.0175 loses). Against it: one HumanTwoStory triangle (29_18
+polygon 4630, model (8.157, 4.606) (8.157, 7.155) (8.068, 4.953); 7 placements).
+
 ### MSUR order
 
 **MSUR order (working).** The polygons stand as the cutting left them: a list whose cut parts were pushed onto the front and

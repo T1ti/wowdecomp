@@ -135,11 +135,10 @@ OWN_PASS_LIMIT = 200  # safety: passes over one list (_own_cut_passes, _list_pas
 # polygon in model space before stage 2 fans it (5 tiles +26 / -18; the edge limit peaks at MIN_EDGE: 46_52 0.08 6808,
 # 0.1 6811, 0.12 6734)
 WMO_STAGE1_FINISH = True
-# where corners under EAR_MIN_CROSS2 are dropped: 'stage1f' after the stage-1 finish; 'stage1' before it; 'cut' the
-# pre-cut receivers; 'cutter' the own cutters (same scores with MERGE_CROSS); None: nowhere (32_23 1071, 29_18 3569,
-# 29_19 491, 46_52 7076)
-WMO_EAR_DROP = ('stage1f',)
-WMO_EAR_ORDER = 'small'  # 'small' smallest first; experiment: 'walk' first one in ring order from vertex 0, 'back' last one
+# where a WMO polygon loses its small corners (_drop_ears): 'placed' on the tile, before stage 2 fans it; 'stage1f' after the stage-1 finish;
+# 'stage1' before it; 'cut' the pre-cut receivers; 'cutter' the own cutters; None: nowhere (32_23 1071, 29_18 3569, 29_19 491, 46_52 7076)
+WMO_EAR_DROP = ('placed',)
+WMO_EAR_ORDER = 'ends'  # the end triangles of the fan; 'small' (smallest first), 'ring' (corner 1 to the last, then 0), 'walk', 'back': any corner
 # yd4: a corner of a 4+ corner WMO polygon goes when |cross product of its two edges|^2 (3D) is under this (its triangle
 # under 0.01581 yd2; the recorded WMO rings show the step there, the M2 rings do not)
 EAR_MIN_CROSS2 = 0.001
@@ -691,7 +690,11 @@ def _finish_ring(V, r):
 
 
 def _drop_ears(S):
-    """The kept corner positions of ring S after dropping corners under EAR_MIN_CROSS2 while more than 3 are left."""
+    """The corner positions left of a WMO polygon S (stored coordinates) after its fan from corner 0 lost its small end triangles, while more
+    than 3 corners are left: first those under WMO_FAN_MIN_AREA, then those with |a x b|^2 under EAR_MIN_CROSS2. Corner 1 goes before the last
+    one, and the last one stays when the corner before it is small too: the merge of the fan drops that one."""
+    if WMO_EAR_ORDER != 'ends':
+        return _ruled_out('_drop_ears_any')(S)
     S = np.asarray(S, np.float64).tolist()
     idx = list(range(len(S)))
 
@@ -700,12 +703,14 @@ def _drop_ears(S):
         ux, uy, uz, vx, vy, vz = b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - b[0], c[1] - b[1], c[2] - b[2]
         n = np.array([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx])
         return float(n @ n)
-    while len(idx) > 3:
-        v = [cross2(k) for k in range(len(idx))]
-        low = [k for k in range(len(idx)) if v[k] < EAR_MIN_CROSS2]
-        if not low:
-            break
-        del idx[min(low, key=lambda k: v[k]) if WMO_EAR_ORDER == 'small' else low[0] if WMO_EAR_ORDER == 'walk' else low[-1]]
+    for limit in (4 * WMO_FAN_MIN_AREA ** 2, EAR_MIN_CROSS2):
+        while len(idx) > 3:
+            if cross2(1) < limit:
+                del idx[1]
+            elif cross2(-1) < limit and (limit < EAR_MIN_CROSS2 or cross2(-2) >= limit):
+                del idx[-1]
+            else:
+                break
     return idx
 
 
@@ -1526,8 +1531,15 @@ def _wmo_stage1(o, others=None, sources=None):
 
 def _wmo_fans(o, stage1, placed=True):
     """Stage 2's input, or None: (a _Row per fan triangle of the stage-1 polygons, the MSCN sources of each of them, the ones that lost
-    something). Each polygon is fanned from its vertex 0 and placed in float32; steep and downward triangles go (placed=False: model space)."""
+    something). Each polygon is placed in float32, loses its small end corners (_drop_ears) and is fanned from its vertex 0; steep and
+    downward triangles go (placed=False: model space, no corners dropped)."""
     verts, rings, members, pieces = stage1
+    W = models.place(verts, o['m'])
+    if placed and WMO_FINAL_SNAP32:
+        W = snap32(W)
+    if placed and WMO_EAR_DROP and 'placed' in WMO_EAR_DROP:
+        stored = to_stored(W)
+        rings = [np.asarray(q)[_drop_ears(stored[np.asarray(q)])] for q in rings]
     fan, ring_sources = [], []
     for i, (q, info) in enumerate(zip(rings, members)):
         first = info['members'][0]
@@ -1536,9 +1548,6 @@ def _wmo_fans(o, stage1, placed=True):
         fan += [(tri, pieces.group[first], key, i) for tri in triangulate_ring(q)]
     if not fan:
         return None
-    W = models.place(verts, o['m'])
-    if placed and WMO_FINAL_SNAP32:
-        W = snap32(W)
     trimmed, rows = set(), []
     corners = W if placed else verts
     for (loop, group, key, i), ok in zip(fan, _nz(W[np.asarray([tri for tri, *_ in fan])]) >= WALKABLE):
@@ -1747,7 +1756,7 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
 
 
 def _finish_stage1(o, verts, rings, track, pieces):
-    """The stage-1 polygons after the writer's finish (short edges, small polygons), without corners under EAR_MIN_CROSS2."""
+    """The stage-1 polygons after the writer's finish (short edges, small polygons)."""
     if WMO_FAN_CUT_FIRST and WMO_FAN_AFTER != 'pieces':
         cut = [not all(pieces.uncut[m] for m in info['members']) for info in track]
         order = sorted(range(len(rings)), key=lambda q: (not cut[q]) if WMO_FAN_CUT_FIRST is True else cut[q])

@@ -71,5 +71,6 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | all M2 and WMO floors of the tile in one list (`TILE_ONE_LIST`, `STAGE1_RING_MERGE`, `TILE_CLIP_FINISH`), the float32 sums in MSUR's order (`PLANE_DOT_ORDER`, 2026-12-22) | 5411 / 5755 | 8493 / 9202 | 1041 / 1048 | 1282 / 1360 | 720 / 767 | +373 / −53 |
 | the 32 ExcavationRopes of 29_18 left out of the input (not baked; `pm4diff.NOT_BAKED_MODELS`, 2026-12-22) | 5435 / 5733 | | | | | +24 / −0 |
 | the 2 yd cells of the own cut read as the leaves of an octree (`OWN_CUT_OCTREE`, 2026-12-22) | | 8496 / 9212 | | 1297 / 1358 | | +65 / −47 |
+| the small end triangles of a placed WMO polygon's fan dropped, corner 1 before the last one, instead of any small corner of the stage-1 polygon (`WMO_EAR_ORDER`, `WMO_EAR_DROP`, 2026-12-22) | | 8511 / 9213 | | | | +16 / −1 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).
