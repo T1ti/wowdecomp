@@ -776,6 +776,7 @@ WMO_FINAL_REFUSE_TJ = False  # experiment: the stage-2 merge refuses a join that
 WMO_FINAL_CUT_FIRST = False  # experiment: the stage-2 merge takes the pieces cut by other objects first
 REFUSE_STRAIGHT_DZ = None  # experiment: with WMO_FINAL_REFUSE_STRAIGHT, only corners flat in height (within this of the neighbours' 3D segment) are refused
 REFUSE_STRAIGHT_MIN = 0.0  # experiment: with WMO_FINAL_REFUSE_STRAIGHT, corners closer than this to straight are not refused
+OTHERS_CUTTER_JOINED_LAST = True  # a WMO's cutters of other objects act in the order of that merge's list: polygons it did not join first, joined ones after them
 OTHERS_CUTTER_SOURCE = 'fanned'  # a WMO as another object's cutter: its stage-1 polygons (own cut, lone-polygon rule, re-merge) fanned from vertex 0 and merged again per group (the stage-2 merge, in model space), placed. 'uncut' (its walkable triangles merged without cuts): 29_19 410, 29_18 2712; 'stage1' (not fanned): 413 / 2743; 'stage2' (its placed stage-2 floors, clipped): 410 / 2758
 _CUR_XY = None  # the tile of the wmo_floors call that cuts by other objects (OTHERS_CUTTER_SOURCE 'stage2')
 FANNED_GROUPS = True  # OTHERS_CUTTER_SOURCE 'fanned' merges per WMO group (False: the same scores)
@@ -1036,7 +1037,7 @@ OTHERS_CUT_KEY = None  # experiment: in the stage-2 merge, a stage-1 polygon cha
 OTHERS_MERGED_FAN = 'whole'  # with WMO_OTHERS_CUT_POLYGONS 'merged': a changed polygon's pieces fanned ('fan'), whole ('whole'), or its fan triangles clipped to them ('clip')
 OTHERS_FINAL_REMERGE = None  # with WMO_OTHERS_CUT_POLYGONS 'final': the cut output merged again ('piece': the pieces of one polygon; 'all': every polygon of the placement)
 OTHERS_FINAL_FAN = False  # with WMO_OTHERS_CUT_POLYGONS 'final': each polygon is cut as its fan triangles (from vertex 0), whose pieces merge again per polygon
-OTHERS_MERGED_KEY = None  # experiment: with 'merged' + 'whole', the pieces of a cut polygon merge only among themselves ('poly') or not at all ('piece')
+OTHERS_MERGED_KEY = 'poly'  # with 'merged' + 'whole', the pieces of a cut polygon merge only among themselves ('poly'); None: with every polygon of the group, 'piece': not at all
 OTHERS_MERGED_Z = False  # experiment: with 'merged', a cut piece's corner heights taken from the fan triangle under it (not the merged polygon's edge)
 OTHERS_REMERGE = False  # experiment: the WMOs' stage-2 cut by other objects re-merges a polygon's pieces after each cutter that changes them (as WMO_REMERGE_EACH)
 OTHERS_CLEAR_REF = None  # experiment: CLEAR_REF in the WMOs' stage-2 cut by other objects only (the height bounds from the receiver polygon's plane)
@@ -1352,7 +1353,7 @@ CHORD_EPS = 0.0  # experiment: yd, with CHORD_CLIP a cutter corner this close to
 CHORD_LOWER = 0.0  # yd: the lower chord (the cutter above the piece's plane), None: no lower chord
 
 
-OTHERS_CUTTER_SNAP32 = False  # experiment: the neighbours' fanned stage-1 cutters placed and rounded to float32 stored coordinates
+OTHERS_CUTTER_SNAP32 = True  # the neighbours' stage-1 cutters rounded to float32 stored coordinates before they are fanned and merged
 CUT_RECV_ORDER = None  # experiment: per receiver, the own cutters in another order: 'area' / 'area_asc' (xy overlap
                        # with the receiver, largest / smallest first), 'h' / 'h_desc' (the cutter's mean height over the
                        # receiver's plane in the overlap), 'dist' (overlap centroid from the receiver's vertex 0), 'bsp'
@@ -3322,7 +3323,12 @@ def cutter_polygons(o):
             ids = inv[k_:k_ + len(P)]; k_ += len(P)
             ft += [[ids[0], ids[q], ids[q + 1]] for q in range(1, len(P) - 1)]
             fg += [gp if FANNED_GROUPS else 0] * (len(P) - 2)
-        o['_cutter_polygons'] = [vw[r] for r in directed_merge(vw, np.array(ft, int).reshape(-1, 3), np.array(fg, int), np.ones(len(ft), bool), FANNED_MERGE, stol=WMO_FINAL_STRAIGHT_TOL)] if ft else []
+        tr_ = []
+        rs_ = directed_merge(vw, np.array(ft, int).reshape(-1, 3), np.array(fg, int), np.ones(len(ft), bool), FANNED_MERGE, track=tr_, stol=WMO_FINAL_STRAIGHT_TOL) if ft else []
+        k_ = range(len(rs_))
+        if OTHERS_CUTTER_JOINED_LAST:
+            k_ = sorted(k_, key=lambda i: len(tr_[i]['members']) > 1)
+        o['_cutter_polygons'] = [vw[rs_[i]] for i in k_]
         return o['_cutter_polygons']
     out = []
     if o['kind'] == 'm2':

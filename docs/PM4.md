@@ -334,9 +334,10 @@ The recipe as far as the files pin it down; the subsections give the evidence.
       stage 1 were written to a per-WMO file and read back ([How the generator was built](#how-the-generator-was-built));
    4. per placement: fan each polygon from vertex 0, place in float32, merge the fan triangles again (the same shapes the
       WMO cuts other objects with), cut those polygons whole under the other objects' floors with [the same cut](#the-cut), one
-      object at a time in placement order (a WMO cuts with its stage-1 polygons fanned and merged again, an M2 with
+      object at a time in placement order (a WMO cuts with its stage-1 polygons, float32, fanned and merged again,
+      [the ones that merge did not join first](#neighbour-cutters), an M2 with
       its merged triangles; of two coincident floors the higher stays); a cut polygon's pieces whole and the uncut fan
-      triangles: clip to the tile, drop pieces under 0.01 yd², merge with the M2 merge (but 7 mm straight); collapse edges
+      triangles (those pieces merge only among themselves): clip to the tile, drop pieces under 0.01 yd², merge with the M2 merge (but 7 mm straight); collapse edges
       under 0.1 yd, drop polygons under 0.01 yd².
 
    Placement: `world = Rz(rot[1] + 180°) · local + position`. The WMO's own doodads (MODD) are not used, in any doodad
@@ -429,7 +430,8 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and corners with \|cross product\|² under 0.001 dropped from the stage-1 polygons and the own cutters | 1081 | 3609 | 493 | 7134 | 1024 |
 | and source faces under 0.01581 yd² (the same \|cross product\|² < 0.001) neither floors nor cutters | 1085 | 3629 | 494 | 7136 | 1024 |
 | and the removed part's width measured as its smallest width, 5 cm in both WMO cuts | 1084 | 3629 | 494 | 7141 | 1024 |
-| both WMO cuts as [one polygon clip](#the-cut), every special case of the old cut dropped | **1104** | **3757** | **505** | **7409** | **1025** |
+| both WMO cuts as [one polygon clip](#the-cut), every special case of the old cut dropped | 1104 | 3757 | 505 | 7409 | 1025 |
+| and a neighbour's [cutters](#neighbour-cutters): unjoined polygons before joined ones, float32 corners; a cut polygon's pieces merge only among themselves | **1103** | **3891** | **528** | **7410** | **1025** |
 
 The last row is the generator now; each row's rule is a `pm4gen` flag whose default turns it on
 (`pm4gen.changed_flags()` lists flags set away from their defaults, `pm4gen.reset_flags()` restores them). Of note: the cutter-plane bound alone takes 46_52 from 6270 to 6497 (the tower's roofs cross the roofs
@@ -638,6 +640,23 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
   plane by 0.001953125 yd. At the shallow crossing shared by DragonIsles_C polygons 517 and 518, that changes the
   corner error from 0.000017 to 0.006957 yd. Correcting the plane alone gains seven rings on 60_1 and eight on 46_52,
   at the same prediction counts.
+<a id="neighbour-cutters"></a>
+- **The order of a neighbour's cutters (2026-12-22; `OTHERS_CUTTER_JOINED_LAST`, `OTHERS_CUTTER_SNAP32`, `OTHERS_MERGED_KEY`).** The
+  cutters of one object act in the order of the list its last merge leaves: the polygons that merge did not join, then the
+  joined ones, each half in seed order. 29_18 3757 -> 3891 (+211 / -77), 29_19 505 -> 528 (+25 / -2), 46_52 +1, 32_23 -1,
+  60_1 0. Without it 3782 / 515, without the float32 corners 3883 / 521, without the separate merge of a cut polygon's
+  pieces 3871 / 525. 29_18 emits 5970 polygons (5791 before; file 5734). Evidence:
+  - on the verified stage-1 polygons under up to five acting cutters, the best of all orders gives about 160 of 351 recorded
+    rings, seed order 115 (`perm.py` scratch); where an order gives every ring of a polygon, the pairs do not contradict
+    each other (about 25 pairs, few seen twice), as one list per object would give;
+  - other orders, with the float32 or stage-2 cutter shapes and the separate merge (3786 / 518 in seed order): area ascending
+    3861 / 522, corner count 3853 / 522, uncut polygons first / last 3793 / 517, 3793 / 519, joined then by corner count
+    3853 / 522; by the part over the receiver (area, height, distance, share) 3723-3775. Reversing it for the stage-1
+    polygons before the fan loses 62 on 29_18. The order of the objects still hardly matters.
+  - M2 floors 530 -> 528 on 32_23: two corners of shed 1113214 the M2 cut had 4 mm off are now 11 mm off.
+  - Open: 29_18 msur 6, 174, 177, 774, 795, 970, 1462, 1463 and 1979 have an edge where the receiver crosses the
+    **whole** cutter's plane (Newell normal through vertex 0, within 2 mm; the plane of its part over the receiver is 3-9 cm off).
+    None is matched.
 <a id="the-cut"></a>
 - **The cut is one polygon clip (2026-12-22; `pm4gen.clip_cut`, `WMO_CLIP_CUT`, `OTHERS_CLIP_CUT`).** For a floor polygon P and a
   cutter C, both as 3D rings:
@@ -864,8 +883,8 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL interior contacts | 85 / 99 (2 extra) | |
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
-| M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1104 / 1349 (1398 generated) | 29_18 3757 / 5734, 29_19 505 / 766, 46_52 7409 / 9189, 60_1 1025 / 1048 |
+| M2 floors (references) | 528 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
+| WMO floors | 1103 / 1349 (1399 generated) | 29_18 3891 / 5734 (5970 generated), 29_19 528 / 766, 46_52 7410 / 9189, 60_1 1025 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -874,8 +893,8 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1104 / 1349 (82%), 29_18 3757 / 5734, 29_19 505 / 766, 46_52 7409 / 9189,
-60_1 1025 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
+Scores now (exact rings): WMO floors 32_23 1103 / 1349 (82%), 29_18 3891 / 5734, 29_19 528 / 766, 46_52 7410 / 9189,
+60_1 1025 / 1048; M2 floors 528 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
 **The measurements below predate [the new cut](#the-cut) of 2026-12-22** (which made 645 more recorded rings and lost 217); the near
@@ -1565,6 +1584,13 @@ to it, not to [the polygon clip](#the-cut) that replaced it.
   57 / 57.
 
 **Cut by other objects** (stage 2, per placement)
+- With `clip_cut` and the joined-last order (29_18 3893, 29_19 527, prototype): the height limit (`OTHERS_CLIP_DZ`) 0 / 0.03 / 0.05
+  3891 / 3896 / 3889, 29_19 527 each; pieces not merged at all (`OTHERS_MERGED_KEY='piece'`) 3884 / 519; merged after each cutter
+  (`OTHERS_CLIP_CUT='remerge'`) 3877 / 529; stage-1 order with uncut polygons first 32_23 -36; cut pieces first in the last
+  merge no change. With `clip_cut` alone (3757 / 505): the stage-1 polygons unfanned as cutters 3697 / 505, the finished floors
+  cut (`WMO_OTHERS_CUT_POLYGONS='final'`) 3664 / 501, all cutters lowest first 3667 / 491, objects reversed 3756 / 505.
+- With the old cut, the height bounds from the least-squares plane of the cutter's part over the receiver: 29_18 3675 (+55 / -9), 46_52
+  7192 (+65 / -14), 32_23 1081, M2s 519; superseded by `clip_cut`, which clips the cutter itself.
 - Order of the other objects' cutters (`WMO_OTHERS_ORDER`): lowest first across objects (−38 against per object),
   highest first, by top or bottom corner; any object order is within 3. M2 floors keep lowest first (highest −3 / −1).
 - The block cut, neighbours in the model-space stage 1 (`WMO_BLOCK_CUT`): 29_18 2850–2974 against 3023.

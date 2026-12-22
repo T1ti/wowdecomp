@@ -482,7 +482,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     S_ = pg.to_stored(o_['tris'])
     mine_ = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3) if np.all(pd.point_triangle_distance(p.polygon(i), S_) <= 0.03)]
     ms_, _ = pd.match_polygons(mine_, [q['P'] for q in pg.m2_floors(32, 23, o_, objs)])
-    count('32_23 shed 1113214 cut by the merged floors of the HumanTwoStory, lowest first; polygons reproduced (3 of 6 expected)', len(ms_), len(mine_))
+    count('32_23 shed 1113214 cut by the merged floors of the HumanTwoStory, lowest first; polygons reproduced (1 of 6 expected)', len(ms_), len(mine_))
     # MSCN of M2 triangles: the exact mean for cut pieces (a corner off the model vertices), (a+b+c)*0.33333 otherwise
     cut_ = pd.m2_cut_triangles(32, 23, p, objs)
     t3 = np.flatnonzero((p.msur['cls'] == 3) & (p.msur['n'] == 3))
