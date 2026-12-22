@@ -48,13 +48,16 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | corners with a triangle under 0.01581 yd² dropped from stage-1 polygons and own cutters (`WMO_EAR_DROP`, 2026-12-22) | 3609 / 5788 | 7134 / 9648 | 1024 / 1061 | 1081 / 1376 | 493 / 772 | +122 / −12 |
 | source faces under 0.01581 yd² neither floors nor cutters (`WMO_SOURCE_MIN_AREA`, `WMO_CUTTER_SOURCE_FILTER`, 2026-12-22) | 3629 / 5777 | 7136 / 9647 | 1024 / 1061 | 1085 / 1374 | 494 / 771 | +27 / −0 |
 | a removed part under 5 cm by its smallest width stays (`THIN_TEST`, 2026-12-22) | 3629 / 5777 | 7141 / 9648 | 1024 / 1061 | 1084 / 1381 | 494 / 771 | +5 / −1 |
+| both WMO cuts as one polygon clip (`clip_cut`, 2026-12-22); the special rules below dropped | 3757 / 5791 | 7409 / 9759 | 1025 / 1062 | 1104 / 1398 | 505 / 778 | +645 / −217 |
 
 Blank cells: unchanged from the row above. Net against b02e9419: +202 / −2 (rerun 2026-12-13); the last three rows
 (2026-12-13) +98 net, 329 fewer polygons.
 
 ## Own-cut rules and their witnesses
 
-Each rule below is in the generator (flag defaults on) and lost nothing on the five tiles when adopted.
+Each rule below lost nothing on the five tiles when adopted. **Since 2026-12-22 the cut is one polygon clip (`clip_cut`,
+PM4.md "The cut") and these rules act only with `WMO_CLIP_CUT=False`**, except the cut order, the tile planes, the
+identical-surface test and the walkability screen. The witness polygons stay useful.
 
 ### Cut order, tile planes, identical surfaces (December 9)
 

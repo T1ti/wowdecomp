@@ -321,45 +321,23 @@ The recipe as far as the files pin it down; the subsections give the evidence.
       0.01581 yd² (|cross product|² < 0.001, as for [small corners](#small-corners)), or a collision-only face (no 0x20) thinner than 4 cm (2 × xy
       area / longest edge), is neither floor nor cutter;
    2. merge them per group into convex polygons, dropping corners within 7 mm of straight ([Merging](#merging));
-   3. cut each merged polygon under the WMO's own merged floors (its walkable faces 5 cm wide or more, merged as in step 2, a merged cutter under 0.01 yd² not cutting; a
+   3. cut each merged polygon under the WMO's own merged floors ([the cut](#the-cut)): its walkable faces 5 cm wide or more, merged
+      as in step 2, small corners dropped, a merged cutter under 0.01 yd² not cutting. The cutters act in list order; a
       cutter of an earlier WMO group cuts as its finished floors from this same step, in its place in the list, in their output
-      order between cutters and, among one cutter's finished floors, by the first of the cutter's vertices each contains; a finished floor that is not flat (a corner over 5 mm off its plane) as its fan triangles from vertex 0, each on its
-      own plane; one of the same or a later group as its merged outline; 0.1–2 yd under their least-squares planes; a cut that
-      would remove a part whose smallest width is under 5 cm is skipped, whatever its area; a thin strip between the 2 yd line and
-      the cutter's edge goes with a removed part of 0.3 yd² or more; the piece is split along the removed part's edges in the ring
-      order of the cutter's outline clipped by the piece and by the two heights, from its first corner left) and merge the pieces again, the cut pieces first
+      order between cutters and, among one cutter's finished floors, by the first of the cutter's vertices each contains (a
+      finished floor that is not flat, a corner over 5 mm off its plane, as its fan triangles from vertex 0); one of the same
+      or a later group as its merged outline. The pieces of a polygon merge again after each cutter that changes them.
+      Then merge all pieces again, the cut pieces first
       (ordered by first cutter, ties by last cutter), then the uncut polygons; drop step groups the merge makes into a single polygon ([Removed floor](#removed-floor));
-      then the writer's finish on each polygon (edges under 0.1 yd collapsed, small corners dropped, polygons under 0.01 yd² dropped; the
-      own cutters lose their small corners before the cut; [Small corners](#small-corners)), as if
+      then the writer's finish on each polygon (edges under 0.1 yd collapsed, small corners dropped, polygons under 0.01 yd² dropped;
+      [Small corners](#small-corners)), as if
       stage 1 were written to a per-WMO file and read back ([How the generator was built](#how-the-generator-was-built));
    4. per placement: fan each polygon from vertex 0, place in float32, merge the fan triangles again (the same shapes the
-      WMO cuts other objects with), cut those polygons whole 0.05–2 yd under the other objects' floors, one object at a
-      time in placement order, removed parts with a smallest width under 5 cm staying, a corner within 5 cm of a cutting plane on it and
-      the split along the removed part's edges (a WMO cuts with its stage-1 polygons fanned and merged again, an M2 with
+      WMO cuts other objects with), cut those polygons whole under the other objects' floors with [the same cut](#the-cut), one
+      object at a time in placement order (a WMO cuts with its stage-1 polygons fanned and merged again, an M2 with
       its merged triangles; of two coincident floors the higher stays); a cut polygon's pieces whole and the uncut fan
       triangles: clip to the tile, drop pieces under 0.01 yd², merge with the M2 merge (but 7 mm straight); collapse edges
       under 0.1 yd, drop polygons under 0.01 yd².
-
-   In both WMO cuts a piece is split only along the planes the removed part has a face on ("supported sides"); in
-   the stage-1 cut a part goes when its centroid lies more than 0.03 yd under the cutter, and the pieces of a polygon
-   merge again after each cutter that changes them.
-
-   Special cases of the own cut, each from a traced witness and zero-loss on the five tiles:
-   - a receiver takes the trimmed outlines of cutters covered by earlier floors of its group when the cutter sides,
-     a trimmed quad's short diagonal and an earlier clearance plane define one convex cell ([4827 / 3855](../Tools/PM4Research/wmo-floor-controls.md#fortress-4827-and-forge-3855));
-   - a same-group partition is kept when cleanup would erase a bend larger than weld × perimeter and the repaired
-     corner survives the remaining cuts ([5335](../Tools/PM4Research/wmo-floor-controls.md#isolating-the-5335-partition));
-   - a removal that only grazes a receiver corner (exposed, longer along the edge than inward, original vertices
-     outside the clearance band) is spared, also for later cutters; an overlap joined by two downward collision
-     triangles under 0.1 yd is spared ([exposed cuts](../Tools/PM4Research/wmo-floor-controls.md#exposed-cuts-on-hut03-2853-and-fortress-6510),
-     [Hut03](../Tools/PM4Research/wmo-floor-controls.md#combined-hut03-rules));
-   - cells traced from the cut history (`WMO_PARTITION_CELLS`: cross-group seams shared by two remnants, rim strips
-     split at a shared cap point, a sliver cut continued across an old split) are kept when unique and covered;
-     the WMO still cuts others with its ordinary partition ([subdivision](../Tools/PM4Research/wmo-floor-controls.md#cells-traced-from-the-cut-history-december-12));
-   - a crossing point within 5 cm of a kept floor vertex at the edge's end is moved onto it (`SPLIT_SNAP`; off on
-     newer tiles, see [Generator versions](#generator-versions-by-tile));
-   - a part split off a piece thinner than 4 cm goes with the removed part (`WMO_MIN_REST_WIDTH`, the same 4 cm as
-     the removed part's own minimum).
 
    Placement: `world = Rz(rot[1] + 180°) · local + position`. The WMO's own doodads (MODD) are not used, in any doodad
    set.
@@ -385,8 +363,8 @@ A reconstruction from the evidence (2026-12-07), each step tested against the fi
 
 **One merge, one cut, two stages.** The tool has one directed merge (convex, up to 10 corners, receivers in list order,
 straight corners dropped, refusing a corner that bends inward by more than 0.2 mm, plane tolerance 1/6 yd) and one cut
-(subtraction of what lies 0.1–2 yd under a cutter polygon's fit plane; other objects' cutters lowest first; cuts under
-0.005 yd² skipped). They run in two stages:
+([one polygon clip](#the-cut); the M2s still use the older form of it: what lies 0.1–2 yd under a cutter polygon's fit plane, other
+objects' cutters lowest first, cuts under 0.005 yd² skipped). They run in two stages:
 
 1. **Per model, in model coordinates, WMOs only** (once, shared by every placement): merge the kept walkable triangles
    per group, cut the merged polygons under the WMO's own merged floors (cuts under **0.01 yd²** skipped, the PM4 polygon
@@ -450,7 +428,8 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and the removed part's edges in the ring order of the clipped cutter outline | 1071 | 3569 | 491 | 7076 | 1024 |
 | and corners with \|cross product\|² under 0.001 dropped from the stage-1 polygons and the own cutters | 1081 | 3609 | 493 | 7134 | 1024 |
 | and source faces under 0.01581 yd² (the same \|cross product\|² < 0.001) neither floors nor cutters | 1085 | 3629 | 494 | 7136 | 1024 |
-| and the removed part's width measured as its smallest width, 5 cm in both WMO cuts | **1084** | **3629** | **494** | **7141** | **1024** |
+| and the removed part's width measured as its smallest width, 5 cm in both WMO cuts | 1084 | 3629 | 494 | 7141 | 1024 |
+| both WMO cuts as [one polygon clip](#the-cut), every special case of the old cut dropped | **1104** | **3757** | **505** | **7409** | **1025** |
 
 The last row is the generator now; each row's rule is a `pm4gen` flag whose default turns it on
 (`pm4gen.changed_flags()` lists flags set away from their defaults, `pm4gen.reset_flags()` restores them). Of note: the cutter-plane bound alone takes 46_52 from 6270 to 6497 (the tower's roofs cross the roofs
@@ -659,64 +638,37 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
   plane by 0.001953125 yd. At the shallow crossing shared by DragonIsles_C polygons 517 and 518, that changes the
   corner error from 0.000017 to 0.006957 yd. Correcting the plane alone gains seven rings on 60_1 and eight on 46_52,
   at the same prediction counts.
-- **The 2 yd cut (working; `pm4gen.subtract_cut`).** The part of a piece inside the cutter's outline (xy), under the
-  cutter's plane and less than 2 yd under its least-squares plane, is taken out when its centroid lies more than 0.1 yd
-  down (0.03 in a WMO's stage-1 cut; a floor that crosses its cutter keeps what lies above it); the rest is cut along that part's bounding planes, one convex piece per
-  plane; cuts under 0.005 yd² are skipped (not in a WMO's stage-1 cut), and so are cuts whose removed part is
-  thinner than 4 cm (2 × xy area / longest edge; in a WMO's stage-1 cut the smallest width, 5 cm; M2s, not the WMOs' stage-2 cut by other
-  objects: 29_19 405 against 407). **The stage-1 cut decides by width alone (2026-12-14):** of the parts our cut
-  skipped and kept on 32_23, the file removes 19 and keeps 14; the removed ones are 5.5–17 cm wide but under
-  0.01 yd², the kept ones mostly under 5 cm (46_52 huts: 184 / 258, the same split less cleanly). No area minimum
-  and 5 cm (`WMO_MIN_REMOVED` 0, `WMO_MIN_REMOVED_WIDTH` 0.05): +2 / +13 / 0 / +17 / 0 (old tiles +15 / −0, 46_52
-  +58 / −41); 4.5 / 5.5 / 6 cm and 0.005 yd² lose. Westfall_HumanTwoStory 1113033 polygon 1059 (`camGoto 4630.0 -354.0 297 0 -60`): the floor
-  0.49 yd above ends 14 mm short of the floor's edge, and the file keeps that 0.025 yd² sliver; vertices within 5 mm welded. The cutter is a **merged polygon with its fit
-  plane**: under the windmill's top floor (32_23 uid 1113215, polygon 42) the file's cut is one straight segment, within
-  0.6–2.4 mm of the fit plane's 2 yd line on all 11 windmills (`verify.py`), not kinked at the triangle seam.
-  Thresholds are flat (0.05–0.3 and 1.9–2.05 yd change nothing).
-- **Cut points snap to a floor vertex (working, 2026-12-14; `SPLIT_SNAP`).** In the own (stage-1) cut, where a
-  cutting plane crosses a piece's edge within 5 cm (3D) of an end that is a vertex of the model's kept floor
-  triangles, the cut goes through that vertex instead (the cut line bends). Witnesses on 32_23: HumanTwoStory MSUR
-  876 (both corners are collision vertices on the receiver's edge, 3.5 and 3.9 cm from where the cutter's sides
-  cross it; the file's ring even takes their z, 1 mm above the edge's ends), Farm MSUR 1310 (2.1 cm). These vertices
-  are 0.2–5 mm off straight, so the merges drop them as corners, but they stay vertices of the piece being cut. 0.04
-  and 0.05 score the same; 0.03 / 0.06 / 0.1 give 32_23 1050 / 1054 / 1029, 29_19 437 / 432 / 419. 32_23 +9 / −1,
-  29_19 +4 / −1, 29_18 +11 / −13, fewer polygons on all three (29_18 5914 → 5835). It loses on newer tiles
-  (46_52 −71, every model), so it is off there (`SPLIT_SNAP_ERA='tile'`, below).
-- **A corner within 2.5 cm of a height plane is on it (working, 2026-12-15; `SPLIT_ON_HEIGHT`, `SPLIT_R_EDGES`).**
-  In the own (stage-1) cut, a piece corner within 2.5 cm (vertical) of the cutter's plane or of its 2 yd clearance
-  counts as on that plane, and the piece is split along the removed part's own edges (vertical planes, in the order
-  of the cutter planes they lie on), not along the cutter planes. Witness: FARM roof under the dormer (29_18, 27
-  placements, rings #10 and its mirror #52): the dormer vertex (2.598, -5.715, 12.665) is 2.006 yd over the roof; the
-  file's cut corner is right under it (2.598, -5.715, 10.659), where our cut put the 2 yd crossing 2.3 cm away on
-  the dormer edge's line (2.590, -5.694). The tolerance alone changes nothing: the supported-face filter then drops the
-  dormer side that touches the removed part only at that corner, and the 2 yd plane crosses the piece 2 cm off
-  again; the edges alone change nothing either. Both: 32_23 1067 (+5 / -0), 29_18 3096 (+55 / -1), 29_19 449
-  (+8 / -0), 46_52 6838 (+19 / -10), 60_1 1019 (same). 0.5 / 1.5 / 3.5 / 5 cm: 32_23 1065 / 1067 / 1067 / 1068 (+9 / -3),
-  29_19 446 / 449 / 449 / 449.
-- **Every own-cut plane has a 5 cm on-tolerance (working, 2026-12-15; `SPLIT_ON_ALL` 0.05 with `SPLIT_R_EDGES`).** A
-  piece corner within 5 cm of any cutting plane (sides, the cutter's plane, its clearance; distance along the plane's
-  normal) is on it, on every tile; the split follows the removed part's edges. It replaces both the 2.5 cm height rule
-  and `SPLIT_SNAP` (either one added back: the same scores) and so the snap's old / new tile split. Witness: FARM's
-  chimney top (29_18, 4 rings on 29-31 placements each): hexagon 8's side y = 7.377 passes 4.2 cm from hexagon 7's cut
-  corner (1.557, 7.419); the file's cut line runs from the receiver's edge at y = 7.377 to that corner, and hexagon 8's
-  other sides cross that bent line exactly at the file's corners (0.367, 7.396), (0.753, 7.404). 32_23 1071 (+20 / -16
-  against the 2.5 cm rule), 29_18 3237 (+144 / -3; FARM +130 / -0), 29_19 465 (+19 / -3), 46_52 7012 (+279 / -105), 60_1
-  1019. 3 / 4 / 4.5 / 5.5 / 7 cm: 32_23 1071 / 1072 / 1076 / 1065 / 1032, 29_19 447 / 447 / 465 / 437 / 434, 46_52 6932 /
-  6985 / 7015 / 6949 / 6832 (4.5 cm 29_18 3225, total the same as 5 cm); it breaks past the cut's other 5 cm limit (the
-  removed width). Side planes only (`SPLIT_ON_SIDES`) the same screen as all planes; only corners under an own cutter's
-  vertex (`SPLIT_ON_CXY` 3 / 5 / 7 / 10 cm) 2793 / 2859 / 2648 / 2560 on the screen against 2941.
+<a id="the-cut"></a>
+- **The cut is one polygon clip (2026-12-22; `pm4gen.clip_cut`, `WMO_CLIP_CUT`, `OTHERS_CLIP_CUT`).** For a floor polygon P and a
+  cutter C, both as 3D rings:
+  1. clip **C** by the vertical planes through P's edges in ring order, then by P's plane (Newell normal through vertex 0; keep
+     what is above) and by that plane moved up 2 yd (keep what is below): Sutherland-Hodgman, C's own corner heights,
+     distances along the plane's normal, a corner within **0.05 yd** of a plane on it (`CLIP_EPS`);
+  2. nothing left, or its corners on average less than 0.01 yd over P: no cut;
+  3. split P by the vertical plane through each edge of what is left, in that ring's order, with the same 0.05 yd; the outer
+     part is kept each time, what is inside all the edges is removed.
 
-- **The splits follow the cutter's clipped outline in ring order (working, 2026-12-22; `R_EDGE_ORDER='ring'`).** In the cuts
-  that split along the removed part's edges, the order of the edges decides which of two lines runs on past their common
-  corner. The order is that of the cutter's outline (its own ring, from its vertex 0) clipped by the piece's sides, then
-  by its own plane (0) and the 2 yd bound, walked from the first corner left (Sutherland-Hodgman: a clip edge comes where it
-  cuts the outline, and last when it cuts vertex 0 off). Before, every cutter side came first and the two height lines
-  last. Evidence (46_52 alone, `hcorner.py` / `hc4.py` scratch): of the 591 corners between a cutter side and a height line
-  where the file runs exactly one of the two on, the side comes first in 291 of 297 where it precedes the height line in the
-  cutter's ring, and in 166 of 167 where the height line cuts vertex 0 off; the clipped ring orders 549 right, "sides first"
-  517, the heights clipped before the piece's sides 524, the receiver's ring clipped by the cutter 425, the reverse 42. Witnesses: Tower receiver
-  471 (cutter 574: side 1, its own plane, side 3) and Hovel 69. 32_23 1071 (no change), 29_18 3569 (+34 / -9), 29_19 491
-  (+4 / -0), 46_52 7076 (+78 / -25), 60_1 1024 (+5 / -0).
+  One tolerance replaces what had been fitted separately: the 5 cm removed width, the 4 cm rest width, the strip beyond the
+  2 yd line, the splits along the removed part's supported sides only, the clipped-outline split order, the cutter's
+  least-squares plane, and every traced special case (cells, bends, corner grazes, rims, cap points). Before, the cut found the removed part
+  by clipping P by the cutter's sides. Evidence:
+  - five tiles: 32_23 1104 (+28 / -8), 29_18 3757 (+236 / -108), 29_19 505 (+23 / -12), 46_52 7409 (+356 / -88), 60_1 1025
+    (+2 / -1); the own cut alone 32_23 1104, 29_18 3631, 29_19 493;
+  - the constants became sharp. Replay of every own cut on its captured inputs (`rpcap.py`, `rpscr.py` scratch: 11001 receivers in
+    6 s; recorded rings made, 8315 with the 0.03 yd height test): clearance 1.99 / 1.995 / 2.005 / 2.01 yd 8113 / 8164 / 8167 / 8106 (the old cut was flat from 1.9 to 2.05);
+    `CLIP_EPS` 0.048 / 0.052 8301 / 8276, in the clip alone 0.04 / 0.06 and in the splits alone 0.04 / 0.06 lose too;
+  - the ring order is C's as clipped, from its first corner left: starting one edge later or earlier 7108 / 7088 against 8261,
+    reversed 6917 (before the last two steps below).
+
+  Steps of the replay, each on top of the last: the old cut 8075; C clipped by P instead of P by C 8122; C's real corners instead
+  of its fit plane 8191, without the strip and rest-width rules 8197; P's Newell plane through vertex 0 instead of its fit plane 8261; heights along the normal 8278; split
+  along every edge of the clipped ring, not only those on a side or height of C 8315; the height test at 0.01 yd instead of 0.03 8333; no 5 cm width 8325.
+- **M2 floors still use the older cut (`pm4gen.subtract_cut`).** The part of a piece inside the cutter's outline (xy), under
+  the cutter's least-squares plane and less than 2 yd under it, goes when its centroid lies more than 0.1 yd down; the
+  rest is cut along that part's bounding planes, one convex piece per plane; cuts under 0.005 yd² or thinner than 4 cm (2 × xy area / longest edge) are
+  skipped. The cutter is a merged polygon: under the windmill's top floor (32_23 uid 1113215, polygon 42) the file's cut is one
+  straight segment, within 0.6–2.4 mm of the fit plane's 2 yd line on all 11 windmills (`verify.py`), not kinked at the triangle
+  seam. `M2_CLIP_CUT` loses as it is: 32_23 516, 29_19 80 against 530 / 82.
 
 <a id="generator-versions-by-tile"></a>**Generator versions by tile (2026-12-14).** The snap is a property of the
 tile, not of the model. Scored on and off on 13 more tiles with Cataclysm `_obj0` placements (`runw.py` scratch, WMO
@@ -913,7 +865,7 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 530 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1084 / 1349 (1381 generated) | 29_18 3629 / 5734, 29_19 494 / 766, 46_52 7141 / 9189, 60_1 1024 / 1048 |
+| WMO floors | 1104 / 1349 (1398 generated) | 29_18 3757 / 5734, 29_19 505 / 766, 46_52 7409 / 9189, 60_1 1025 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -922,9 +874,12 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1084 / 1349 (80%), 29_18 3629 / 5734, 29_19 494 / 766, 46_52 7141 / 9189,
-60_1 1024 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
+Scores now (exact rings): WMO floors 32_23 1104 / 1349 (82%), 29_18 3757 / 5734, 29_19 505 / 766, 46_52 7409 / 9189,
+60_1 1025 / 1048; M2 floors 530 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
+
+**The measurements below predate [the new cut](#the-cut) of 2026-12-22** (which made 645 more recorded rings and lost 217); the near
+misses and the several-cutter losses need a fresh count.
 
 **Where the misses are (2026-12-14).** By model, missed recorded rings: FARM and HumanTwoStory on 29_18 / 29_19
 3039 (53–60% matched; the same models alone on 32_23 match about 80%: the cut by other objects in a dense layout); on
@@ -1261,7 +1216,14 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   (`WMO_FINAL_CUT_FIRST`), across groups (`WMO_FINAL_GROUPS=False`), every cut-piece order (`WMO_CUT_PIECES_FIRST`
   'rev', 'revsrc', 'srcrev', 'wasc', 'wdesc', 'w1desc', by area or corner count; first in cut order is the rule).
 
-**Own cut** (stage 1, model space)
+**Own cut** (stage 1, model space). Results dated before 2026-12-22 were measured on the old cut (`subtract_cut`): they rule out changes
+to it, not to [the polygon clip](#the-cut) that replaced it.
+- Variants of the polygon clip (2026-12-22, own-cut replay, 8261 or 8315 with the rule then in place): the heights clipped before the sides 8133; the side planes along P's
+  normal instead of vertical 7657; the cutter's plane by least squares 8122, Newell through vertex 0 8130, vertices 0-2 8079 (against its real
+  corners 8191); P's plane by least squares 8244, the uncut source polygon's Newell plane 8297; no re-merge 8191, once after the last cutter 8323 (on the tiles
+  32_23 1098, 29_19 508, huts +7); no height test at all 8303, on the highest corner 7843; the clipped part's small corners dropped (|a × b|² < 0.001) 8192, its short edges
+  collapsed at 0.05 yd 8252 (at 0.1 yd 8047 against 8122, with the cutter still on its fit plane); a minimum area for it instead of a width 0.005 / 0.01 / 0.0158 yd² 8247 / 8209 / 8171; the pieces' small
+  corners dropped 8257. The re-merge after each cutter in the neighbour cut too (`OTHERS_CLIP_CUT='remerge'`): 29_18 3758, 29_19 501.
 - Cutters: the floor's own triangles, unmerged walkable triangles (`WMO_OWN_CUTTER_TRIS` 975), only kept triangles
   (`WMO_CUTTERS_KEPT`), only floors the file keeps (oracle, `WMO_OWN_CUTTER_FILTER`: dropped floors do cut), small
   merged cutters out (`WMO_CUTTER_MIN_POLY`), MOPY 0x40 out (`WMO_CUTTER_SKIP_FLAGS`: 46_52 −105; of the floors
