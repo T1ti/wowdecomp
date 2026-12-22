@@ -430,7 +430,8 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and [the cut](#the-cut)'s parts finished before they are stored, merged once at the end, a clip with no corner in front empty; M2s cut the same way | 1117 | 3965 | 534 | 7497 | 1025 |
 | and the cut by other objects (and the M2s') in [float32](#cut-float32); a cut polygon's pieces merge with any polygon of the group again | 1117 | 4006 | 534 | 7495 | 1025 |
 | every merge tests a join by the [cross product at its two corners](#join-corners); WMO merges by surface class, not by group | 1175 | 4305 | 569 | 7589 | 1030 |
-| and a WMO's own cut goes group by group, [each a list of floors cut in passes](#own-cut-passes) | **1194** | **4544** | **591** | **8001** | **1037** |
+| and a WMO's own cut goes group by group, [each a list of floors cut in passes](#own-cut-passes) | 1194 | 4544 | 591 | 8001 | 1037 |
+| and the cut by other objects keeps a floor's parts [in the order they are made](#neighbour-passes) | **1194** | **4556** | **596** | **8001** | **1037** |
 
 The last row is the generator now; each row's rule is a `pm4gen` flag whose default turns it on
 (`pm4gen.changed_flags()` lists flags set away from their defaults, `pm4gen.reset_flags()` restores them). Of note: the cutter-plane bound alone takes 46_52 from 6270 to 6497 (the tower's roofs cross the roofs
@@ -742,6 +743,13 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
     32_23 1194-1196 and 29_19 591 (1194, 591 without), Hut03 + Hut04 + Tower 1544-1555 against 1619.
   - Open: WetlandsFootbridge01 (32_23 uid 1113551, 1113552) alone wants the parts before the uncut polygons (+9 / -3 on each; no other model of
     32_23 or 29_19 changes). The 46_52 models without the Fortress lose with it, 3812 against 4000 of 4779. Parts before the joined polygons: 1194 / 591 / 1560.
+<a id="neighbour-passes"></a>
+- **The cut by other objects in passes (2026-12-22; `OTHERS_CUT_PASSES`).** One cutter per piece and pass; a part starts again at the first
+  cutter, and the parts of a floor stay in the order they were made, in the floor's place in the list the last merge walks. 29_18 4544 ->
+  4556 (+21 / -9), 29_19 591 -> 596 (+6 / -1), the other three tiles 0. Unlike the own cut, the parts do not go to the front of
+  the list: 4527 / 591, also with the last floor's parts first 4522 / 593; only inside their floor 4552 / 591; at the end of the list 4555 / 592.
+  - Open: whether an object cuts with its floors as the earlier objects already cut them: with this 4559 / 596 (+5 / -2), without 4548 / 591
+    (+6 / -2). Too little to adopt; as cut by the later objects it loses (4531, +0 / -13).
 <a id="cutter-tree"></a>
 - **The WMO files' own trees (verified).** The 0.5.3 builder in `WoW/Common/AaBspBuild.cpp` (`CAaBsp`, planes at whole yards) with 32 faces
   per leaf and depth 9 makes every MOBN node of 51 groups, 17903 of 17903 (`aabsp.py`, `aabspfit.py` scratch). A lookup in such a tree does
@@ -942,7 +950,7 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
 | M2 floors (references) | 534 / 551 | 29_18 219 / 232, 29_19 82 / 82 |
-| WMO floors | 1194 / 1349 (1415 generated) | 29_18 4544 / 5734 (5827 generated), 29_19 591 / 766, 46_52 8001 / 9189, 60_1 1037 / 1048 |
+| WMO floors | 1194 / 1349 (1415 generated) | 29_18 4556 / 5734 (5824 generated), 29_19 596 / 766, 46_52 8001 / 9189, 60_1 1037 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -951,7 +959,7 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1194 / 1349 (89%), 29_18 4544 / 5734 (79%), 29_19 591 / 766 (77%), 46_52 8001 / 9189
+Scores now (exact rings): WMO floors 32_23 1194 / 1349 (89%), 29_18 4556 / 5734 (79%), 29_19 596 / 766 (78%), 46_52 8001 / 9189
 (87%), 60_1 1037 / 1048 (99%); M2 floors 534 / 551, 219 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
@@ -1667,6 +1675,13 @@ to it, not to [the polygon clip](#the-cut) that replaced it.
   stood in for the [corner test](#join-corners).
 - Before it (29_18 3891, 29_19 528): corners rounded to float32 after exact arithmetic 3888-3897 / 521; pieces merged with every polygon
   3871 / 525, first among themselves and then with every polygon 3879 / 525; with float32, `WELD` 1 / 2.5 mm 3909 / 526, 3929 / 527 against 3932 / 527.
+- Neighbour cutters, on the passes base (29_18 4544, 29_19 591): cut under all the other objects first (`OTHERS_CUTTER_CASCADE` True / 'merge')
+  4443 / 584, 4436 / 584; cut pieces first in the last merge (`WMO_FINAL_CUT_FIRST`) 4526 / 590; list order without joined ones last, parts in
+  the order made 4361 / 584.
+- Neighbour cutters in the order a `CAaBsp` lookup meets them (4305 / 569 without; [the builder](#cutter-tree)): 16 faces per leaf, depth 8, one tree
+  per object, lower / upper side first: stored 4218 / 573, 4250 / 562, model 4236 / 566, 4237 / 557; fan triangles 4219 / 551; smaller leaves
+  4170-4203 / 556; one tree for all objects 4218 / 560. 32 faces, depth 9: 4301-4311 / 567-573, near the list because few trees split
+  (48 faces give the list itself). The own cut in float32 (`WMO_CLIP_F32`) there: 29_18 +2, 46_52 +4 / -3, others 0.
 - Neighbour cutters by a uniform 2 yd grid (first cell shared with the receiver's box; 3951 / 527 without): stored, tile and world
   coordinates 3776-3798 / 504-514; the cutter's model coordinates 3739-3764 / 498-502 (1.9 yd 3784, origin moved 1 yd 3787).
 - With `clip_cut` and the joined-last order (29_18 3893, 29_19 527, prototype): the height limit (`OTHERS_CLIP_DZ`) 0 / 0.03 / 0.05

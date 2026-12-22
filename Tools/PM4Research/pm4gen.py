@@ -1915,6 +1915,7 @@ CLIP_FINISH = True      # every part split off goes through the writer's finish_
 CLIP_REMERGE = 'end'    # the pieces of a polygon merged again once, after its last cutter (True: after each cutter that changes them)
 M2_CLIP_FINISH = True   # CLIP_FINISH in the M2s' cuts
 OTHERS_CLIP_F32 = True  # the WMOs' cut by other objects in float32 stored coordinates, every operation rounded
+OTHERS_CUT_PASSES = True  # that cut in passes as a WMO's own cut: one cutter per piece and pass, the parts kept in the order they are made
 M2_CLIP_F32 = True      # the same in the M2s' cuts
 WMO_CLIP_F32 = False    # experiment: the same in a WMO's own cut, in model coordinates
 
@@ -2054,15 +2055,16 @@ def _clip_cut_piece(P, C, clearance, finish=True, f32=False):
     return rest
 
 
-def clip_cut(T, walk, cutters, clearance=M2_CLEARANCE, skip_same_surface=False, remerge=None, finish=None, f32=None):
+def clip_cut(T, walk, cutters, clearance=M2_CLEARANCE, skip_same_surface=False, remerge=None, finish=None, f32=None, passes=False):
     """The cut of floor polygons T[walk] under `cutters` (3D rings, in list order): [(index, piece)], with _CUT_TAGS as
     subtract_cut sets them. A cutter that finish_polygon would drop does not cut, and with skip_same_surface neither does one
     whose corners are all corners of the polygon (the polygon itself). f32: the arithmetic in float32, on 'stored'
-    coordinates (T and cutters in world coordinates) or on the 'given' ones; a polygon nothing cuts is returned as it came."""
+    coordinates (T and cutters in world coordinates) or on the 'given' ones; a polygon nothing cuts is returned as it came. passes: a part starts
+    again at the first cutter, after the other pieces of its pass; the pieces come in the order they were made (no re-merge)."""
     global _CUT_TAGS
     if f32 == 'stored':
         out = clip_cut([to_stored(np.asarray(P, np.float64)) for P in T], walk, [to_stored(np.asarray(C, np.float64)) for C in cutters],
-                       clearance, skip_same_surface, remerge, finish, 'given')
+                       clearance, skip_same_surface, remerge, finish, 'given', passes)
         return [(j, np.asarray(T[j], np.float64) if t == (-1, -1) else np.stack([ORIGIN - S[:, 0], ORIGIN - S[:, 1], S[:, 2]], -1))
                 for (j, S), t in zip(out, _CUT_TAGS)]
     if f32:
@@ -2084,8 +2086,32 @@ def clip_cut(T, walk, cutters, clearance=M2_CLEARANCE, skip_same_surface=False, 
         key = frozenset(pieces[0])
         tag = {}
         merged = []
-        for w in np.flatnonzero(np.all(hi[:, :2] >= alo[:2], 1) & np.all(lo[:, :2] <= ahi[:2], 1) &
-                                (hi[:, 2] >= alo[2]) & (lo[:, 2] <= ahi[2] + clearance) & lives):
+        ws = np.flatnonzero(np.all(hi[:, :2] >= alo[:2], 1) & np.all(lo[:, :2] <= ahi[:2], 1) &
+                            (hi[:, 2] >= alo[2]) & (lo[:, 2] <= ahi[2] + clearance) & lives)
+        if passes:
+            ws = [w for w in ws if same is None or not same[w] <= key]
+            todo, whole = [(0, pieces[0])], []
+            made = 0
+            while todo:
+                cut_, todo = todo, []
+                for m, P in cut_:
+                    for w in ws:
+                        rest = _clip_cut_piece(P, Cs[w], clearance, finish, bool(f32))
+                        if rest is not None:
+                            break
+                    else:
+                        whole.append((m, P))
+                        continue
+                    parts = []
+                    for Q in rest:
+                        made += 1
+                        parts.append((made, Q))
+                        tag[id(Q)] = (int(w), tag.get(id(P), (int(w), int(w)))[1])
+                    merged.append(rest)     # keeps the rings alive: tag is keyed by id
+                    todo = parts[::-1] + todo
+            pieces = [P for _, P in sorted(whole, key=lambda t: t[0])]
+            ws = []
+        for w in ws:
             if same is not None and same[w] <= key:
                 continue
             nxt, changed = [], False
@@ -4597,7 +4623,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                     for jm_, info_ in enumerate(trm_):
                         for q_ in info_['members']:
                             owner[int(q_)] = jm_
-                    pcs = clip_cut(mpolys, np.arange(len(mpolys)), Co, remerge=False, f32='stored' if OTHERS_CLIP_F32 else None) if OTHERS_CLIP_CUT else subtract_cut(mpolys, np.arange(len(mpolys)), Co, np.full(len(Co), M2_CLEARANCE),
+                    pcs = clip_cut(mpolys, np.arange(len(mpolys)), Co, remerge=False, f32='stored' if OTHERS_CLIP_F32 else None, passes=OTHERS_CUT_PASSES) if OTHERS_CLIP_CUT else subtract_cut(mpolys, np.arange(len(mpolys)), Co, np.full(len(Co), M2_CLEARANCE),
                                        np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ),
                                        np.full(len(Co), OTHERS_PLANE0), OTHERS_SUBTRACT_ORDER or SUBTRACT_ORDER,
                                        faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, min_removed=OTHERS_MIN_REMOVED,

@@ -53,6 +53,7 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | the clip's parts finished before they are stored and merged once at the end, an empty clip when no corner is in front (2026-12-22) | 3965 / 6004 | 7497 / 9780 | 1025 / 1062 | 1117 / 1412 | 534 / 794 | +223 / −42 |
 | the cut by other objects in float32 stored coordinates (`OTHERS_CLIP_F32`), its pieces merged with the group again (2026-12-22) | 4006 / 6003 | 7495 / 9780 | | | 534 / 802 | +126 / −87 |
 | one cross-product corner test in every merge, WMO merges by surface class (`MERGE_CROSS`, `WMO_MERGE_CLASS`); the own cut group by group in passes (`WMO_OWN_INPLACE='passes'`, 2026-12-22) | 4544 / 5827 | 8001 / 9914 | 1037 / 1069 | 1194 / 1415 | 591 / 771 | +1368 / −178 |
+| the cut by other objects in passes, a floor's parts in the order made (`OTHERS_CUT_PASSES`, 2026-12-22) | 4556 / 5824 | | | | 596 / 773 | +27 / −10 |
 
 Blank cells: unchanged from the row above. Net against b02e9419: +202 / −2 (rerun 2026-12-13); the last three rows
 (2026-12-13) +98 net, 329 fewer polygons.
