@@ -50,6 +50,7 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | a removed part under 5 cm by its smallest width stays (`THIN_TEST`, 2026-12-22) | 3629 / 5777 | 7141 / 9648 | 1024 / 1061 | 1084 / 1381 | 494 / 771 | +5 / −1 |
 | both WMO cuts as one polygon clip (`clip_cut`, 2026-12-22); the special rules below dropped | 3757 / 5791 | 7409 / 9759 | 1025 / 1062 | 1104 / 1398 | 505 / 778 | +645 / −217 |
 | a neighbour's unjoined cutters first, float32 corners, a cut polygon's pieces merged apart (`OTHERS_CUTTER_JOINED_LAST`, 2026-12-22) | 3891 / 5970 | 7410 / 9759 | | 1103 / 1399 | 528 / 791 | +237 / −80 |
+| the clip's parts finished before they are stored and merged once at the end, an empty clip when no corner is in front (2026-12-22) | 3965 / 6004 | 7497 / 9780 | 1025 / 1062 | 1117 / 1412 | 534 / 794 | +223 / −42 |
 
 Blank cells: unchanged from the row above. Net against b02e9419: +202 / −2 (rerun 2026-12-13); the last three rows
 (2026-12-13) +98 net, 329 fewer polygons.

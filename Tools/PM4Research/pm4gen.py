@@ -29,6 +29,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import collections
+import itertools
 import math
 import numpy as np
 from pm4lib import *
@@ -1901,26 +1902,24 @@ def subtract_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=M2_CUT_DZ, pla
 
 WMO_CLIP_CUT = True     # a WMO's own cut is clip_cut; False: subtract_cut and its cell passes (THIN_TEST, SPLIT_*, R_*, STRIP_*, WMO_CUT_PLANE,
 # WMO_MIN_REMOVED*, WMO_MIN_REST_WIDTH, WMO_PARTITION_CELLS act only there)
-OTHERS_CLIP_CUT = True  # the WMOs' stage-2 cut by other objects is clip_cut ('remerge': the pieces merged after each cutter too, 29_18 3758,
-# 29_19 501); False: subtract_cut with the OTHERS_* flags
-OTHERS_CLIP_DZ = None   # experiment: CLIP_DZ in that cut
-M2_CLIP_CUT = False     # experiment: the M2s' cuts by clip_cut (32_23 516, 29_19 80 against 530 / 82)
+OTHERS_CLIP_CUT = True  # the WMOs' stage-2 cut by other objects is clip_cut; False: subtract_cut with the OTHERS_* flags
+M2_CLIP_CUT = True      # the M2s' cuts are clip_cut too: the placement's triangles clipped to the tile and merged, those polygons cut under each
+# other and then under the other objects' floors; False: the triangles cut by subtract_cut (M2_MIN_REMOVED_WIDTH, M2_CUT_DZ act only there)
 CLIP_EPS = 0.05         # yd: a corner this close to a plane is on it, in the clip and in the splits (own-cut replay: 0.048 / 0.052 lose)
-CLIP_DZ = 0.01          # yd: the clipped cutter part cuts when its corners lie more than this over the floor on average (0 / 0.02 / 0.03
-# nearly the same, no test loses)
-CLIP_MIN_WIDTH = 0.0    # experiment: yd, only a clipped part at least this wide cuts (0.05: +7 rings of 8325 in the replay)
-CLIP_REMERGE = True     # the pieces of a polygon merged again after each cutter that changes them ('end': once after the last)
-CLIP_HEIGHT = 'normal'  # the two height tests measured along the floor's normal ('vertical': a few rings fewer)
+CLIP_FINISH = True      # every part split off goes through the writer's finish_polygon before it is stored
+CLIP_REMERGE = 'end'    # the pieces of a polygon merged again once, after its last cutter (True: after each cutter that changes them)
+M2_CLIP_FINISH = True   # CLIP_FINISH in the M2s' cuts
 
 
 def _clip_ring(R, s, eps):
-    """Sutherland-Hodgman: ring R (tuples) kept where s >= 0, a corner with |s| < eps on the plane. R itself when nothing is
-    cut, None when nothing is left. A crossing is computed from the edge's ends in a fixed order."""
+    """Sutherland-Hodgman: ring R (tuples) kept where s >= 0, a corner with |s| < eps on the plane. None when no corner is in
+    front (nothing left, also when every corner is on the plane), R itself when none is behind. A crossing is computed from
+    the edge's ends in a fixed order."""
     s = [0.0 if -eps < v < eps else v for v in s]
-    if min(s) >= 0:
-        return R
     if max(s) <= 0:
         return None
+    if min(s) >= 0:
+        return R
     out = []
     for i in range(len(R)):
         p, sp = R[i], s[i]
@@ -1950,50 +1949,56 @@ def _edge_planes(P):
     return out
 
 
-def _clip_cut_piece(P, C, clearance, dz_min):
-    """Piece P without what lies under cutter C: the parts left (in split order), or None when C does not cut it.
-    C is clipped by the vertical planes through P's edges, then by P's plane (Newell, vertex 0) and by the plane `clearance`
-    over it; P is split along the edges of what is left of C, in that ring's order; the part inside them all goes."""
+def _clipped_cutter(P, C, clearance):
+    """What is left of cutter C (a ring) over polygon P, or None: C clipped by the vertical planes through P's edges, then by
+    P's plane (Newell, vertex 0) and by the plane `clearance` over it."""
     n = newell(np.asarray(P))
     if abs(n[2]) < 1e-12:
         return None
     a, b = -n[0] / n[2], -n[1] / n[2]
     c = P[0][2] - a * P[0][0] - b * P[0][1]
-    w = 1.0 / math.sqrt(1.0 + a * a + b * b) if CLIP_HEIGHT == 'normal' else 1.0
+    w = 1.0 / math.sqrt(1.0 + a * a + b * b)
     R = C
     for nx, ny, d in _edge_planes(P):
         R = _clip_ring(R, [nx * q[0] + ny * q[1] - d for q in R], CLIP_EPS)
         if R is None:
             return None
     R = _clip_ring(R, [(q[2] - a * q[0] - b * q[1] - c) * w for q in R], CLIP_EPS)
+    return R and _clip_ring(R, [(clearance - (q[2] - a * q[0] - b * q[1] - c)) * w for q in R], CLIP_EPS)
+
+
+def _clip_cut_piece(P, C, clearance, finish=True):
+    """Piece P without what lies under cutter C: the parts left (in split order), or None when C does not cut it.
+    P is split along the edges of what is left of C over it (_clipped_cutter), in that ring's order; the part inside them
+    all goes."""
+    R = _clipped_cutter(P, C, clearance)
     if R is None:
-        return None
-    R = _clip_ring(R, [(clearance - (q[2] - a * q[0] - b * q[1] - c)) * w for q in R], CLIP_EPS)
-    if R is None:
-        return None
-    if not dz_min < sum(q[2] - a * q[0] - b * q[1] - c for q in R) / len(R) < clearance:
-        return None
-    if CLIP_MIN_WIDTH and _min_width(np.asarray(R)) < CLIP_MIN_WIDTH:
         return None
     rest = []
     for nx, ny, d in _edge_planes(R):
         s = [nx * q[0] + ny * q[1] - d for q in P]
-        front, back = _clip_ring(P, s, CLIP_EPS), _clip_ring(P, [-v for v in s], CLIP_EPS)
-        if front is None:
+        inside, back = _clip_ring(P, s, CLIP_EPS), _clip_ring(P, [-v for v in s], CLIP_EPS)
+        if inside is None:
             return None
-        if back is not None and front is not P:
-            rest.append(back)
-        P = front
+        if back is not None and inside is not P:
+            if finish:
+                back = finish_polygon(back)
+                back = None if back is None else [tuple(q) for q in back.tolist()]
+            if back is not None:
+                rest.append(back)
+        P = inside
     return rest
 
 
-def clip_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=None, skip_same_surface=False, remerge=None):
+def clip_cut(T, walk, cutters, clearance=M2_CLEARANCE, skip_same_surface=False, remerge=None, finish=None):
     """The cut of floor polygons T[walk] under `cutters` (3D rings, in list order): [(index, piece)], with _CUT_TAGS as
-    subtract_cut sets them. A polygon does not cut itself (skip_same_surface)."""
+    subtract_cut sets them. A cutter that finish_polygon would drop does not cut, and with skip_same_surface neither does one
+    whose corners are all corners of the polygon (the polygon itself)."""
     global _CUT_TAGS
-    dz_min = CLIP_DZ if dz_min is None else dz_min
     remerge = CLIP_REMERGE if remerge is None else remerge
+    finish = CLIP_FINISH if finish is None else finish
     Cs = [[tuple(q) for q in np.asarray(C, np.float64).tolist()] for C in cutters]
+    lives = np.array([finish_polygon(C) is not None for C in cutters], bool)
     lo = np.array([np.min(C, 0) for C in cutters]).reshape(-1, 3)
     hi = np.array([np.max(C, 0) for C in cutters]).reshape(-1, 3)
     same = [frozenset(C) for C in Cs] if skip_same_surface else None
@@ -2006,24 +2011,25 @@ def clip_cut(T, walk, cutters, clearance=M2_CLEARANCE, dz_min=None, skip_same_su
         tag = {}
         merged = []
         for w in np.flatnonzero(np.all(hi[:, :2] >= alo[:2], 1) & np.all(lo[:, :2] <= ahi[:2], 1) &
-                                (hi[:, 2] >= alo[2]) & (lo[:, 2] <= ahi[2] + clearance)):
-            if same is not None and same[w] == key:
+                                (hi[:, 2] >= alo[2]) & (lo[:, 2] <= ahi[2] + clearance) & lives):
+            if same is not None and same[w] <= key:
                 continue
-            nxt, first, changed = [], [], False
+            nxt, changed = [], False
             for P in pieces:
-                rest = _clip_cut_piece(P, Cs[w], clearance, dz_min)
+                rest = _clip_cut_piece(P, Cs[w], clearance, finish)
                 if rest is None:
                     nxt.append(P)
                     continue
                 changed = True
                 f_ = tag.get(id(P), (int(w), int(w)))[1]
+                merged.append(rest)     # keeps the rings alive: tag is keyed by id
                 for Q in rest:
                     tag[id(Q)] = (int(w), f_)
                 nxt += rest
             if changed and remerge is True and len(nxt) > 1:
                 f_ = min([tag[id(P)][1] for P in nxt if id(P) in tag] or [int(w)])
                 nxt = [[tuple(q) for q in np.asarray(P, np.float64).tolist()] for P in _remerge_pieces(nxt)]
-                merged.append(nxt)      # keeps the rings alive: tag is keyed by id
+                merged.append(nxt)
                 for P in nxt:
                     tag[id(P)] = (int(w), f_)
             pieces = nxt
@@ -3485,7 +3491,7 @@ def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_ARE
             cclr = np.r_[np.full(len(own), M2_CLEARANCE), clr[oth], np.full(len(op), M2_CLEARANCE)]
             cdz = np.r_[np.full(len(own), M2_CUT_DZ), dzm[oth], np.full(len(op), M2_CUT_DZ if others_dz is None else others_dz)]
             p0 = np.r_[np.full(len(own), M2_OWN_PLANE0), np.full(int(oth.sum()), OTHERS_PLANE0), np.full(len(op), OTHERS_PLANE0)]
-            if CUT_MODE == 'subtract' and M2_CUT_POLYGONS:
+            if CUT_MODE == 'subtract' and (M2_CUT_POLYGONS or M2_CLIP_CUT):
                 # the walkable triangles clipped to the tile (vertex 0 kept first), welded, merged
                 cv, cl_loops, cgrid = [], [], collections.defaultdict(list)
 
@@ -3518,10 +3524,13 @@ def m2_floors(x, y, o, others=None, min_tri=M2_MIN_TRIANGLE, min_area=M2_MIN_ARE
                         cl_loops.append(tuple(lp))
                 cv = np.array(cv)
                 fl = [cv[r] for r in directed_merge(cv, cl_loops, np.zeros(len(cl_loops), int), np.ones(len(cl_loops), bool), straight)] if cl_loops else []
-                pieces = subtract_cut(fl, np.arange(len(fl)), cl, cclr, cdz, p0, SUBTRACT_ORDER, min_width=M2_MIN_REMOVED_WIDTH)
+                if M2_CLIP_CUT:
+                    # the polygons cut one another (none itself), then the other objects' cutters
+                    pieces = clip_cut(fl, np.arange(len(fl)), fl + list(Co) + op, skip_same_surface=True, remerge=False, finish=M2_CLIP_FINISH)
+                else:
+                    pieces = subtract_cut(fl, np.arange(len(fl)), cl, cclr, cdz, p0, SUBTRACT_ORDER, min_width=M2_MIN_REMOVED_WIDTH)
             elif CUT_MODE == 'subtract':
-                pieces = clip_cut(T, np.flatnonzero(walk), cl, remerge=False) if M2_CLIP_CUT else \
-                    subtract_cut(T, np.flatnonzero(walk), cl, cclr, cdz, p0, SUBTRACT_ORDER, min_width=M2_MIN_REMOVED_WIDTH)
+                pieces = subtract_cut(T, np.flatnonzero(walk), cl, cclr, cdz, p0, SUBTRACT_ORDER, min_width=M2_MIN_REMOVED_WIDTH)
             else:
                 pieces = _ruled_out('polygon_cut')(T, np.flatnonzero(walk), cl, cclr, cdz, p0)
         else:
@@ -4400,8 +4409,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                     for jm_, info_ in enumerate(trm_):
                         for q_ in info_['members']:
                             owner[int(q_)] = jm_
-                    pcs = clip_cut(mpolys, np.arange(len(mpolys)), Co, remerge=OTHERS_CLIP_CUT == 'remerge',
-                                   dz_min=OTHERS_CLIP_DZ) if OTHERS_CLIP_CUT else subtract_cut(mpolys, np.arange(len(mpolys)), Co, np.full(len(Co), M2_CLEARANCE),
+                    pcs = clip_cut(mpolys, np.arange(len(mpolys)), Co, remerge=False) if OTHERS_CLIP_CUT else subtract_cut(mpolys, np.arange(len(mpolys)), Co, np.full(len(Co), M2_CLEARANCE),
                                        np.full(len(Co), M2_CUT_DZ if WMO_OTHERS_CUT_DZ is None else WMO_OTHERS_CUT_DZ),
                                        np.full(len(Co), OTHERS_PLANE0), OTHERS_SUBTRACT_ORDER or SUBTRACT_ORDER,
                                        faces=WMO_OTHERS_SUBTRACT_FACES, min_width=OTHERS_MIN_REMOVED_WIDTH, min_removed=OTHERS_MIN_REMOVED,

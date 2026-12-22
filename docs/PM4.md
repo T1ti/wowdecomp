@@ -431,7 +431,8 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 | and source faces under 0.01581 yd² (the same \|cross product\|² < 0.001) neither floors nor cutters | 1085 | 3629 | 494 | 7136 | 1024 |
 | and the removed part's width measured as its smallest width, 5 cm in both WMO cuts | 1084 | 3629 | 494 | 7141 | 1024 |
 | both WMO cuts as [one polygon clip](#the-cut), every special case of the old cut dropped | 1104 | 3757 | 505 | 7409 | 1025 |
-| and a neighbour's [cutters](#neighbour-cutters): unjoined polygons before joined ones, float32 corners; a cut polygon's pieces merge only among themselves | **1103** | **3891** | **528** | **7410** | **1025** |
+| and a neighbour's [cutters](#neighbour-cutters): unjoined polygons before joined ones, float32 corners; a cut polygon's pieces merge only among themselves | 1103 | 3891 | 528 | 7410 | 1025 |
+| and [the cut](#the-cut)'s parts finished before they are stored, merged once at the end, a clip with no corner in front empty; M2s cut the same way | **1117** | **3965** | **534** | **7497** | **1025** |
 
 The last row is the generator now; each row's rule is a `pm4gen` flag whose default turns it on
 (`pm4gen.changed_flags()` lists flags set away from their defaults, `pm4gen.reset_flags()` restores them). Of note: the cutter-plane bound alone takes 46_52 from 6270 to 6497 (the tower's roofs cross the roofs
@@ -663,9 +664,17 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
   1. clip **C** by the vertical planes through P's edges in ring order, then by P's plane (Newell normal through vertex 0; keep
      what is above) and by that plane moved up 2 yd (keep what is below): Sutherland-Hodgman, C's own corner heights,
      distances along the plane's normal, a corner within **0.05 yd** of a plane on it (`CLIP_EPS`);
-  2. nothing left, or its corners on average less than 0.01 yd over P: no cut;
+  2. a clip that leaves no corner more than 0.05 yd in front of the plane leaves nothing, also when every corner is on it: no cut;
   3. split P by the vertical plane through each edge of what is left, in that ring's order, with the same 0.05 yd; the outer
-     part is kept each time, what is inside all the edges is removed.
+     part goes through the writer's finish (3D edges under 0.1 yd, area under 0.01 yd²) and is kept, what is inside all the
+     edges is removed (`CLIP_FINISH`);
+  4. the parts of one floor merge once, after its last cutter (`CLIP_REMERGE='end'`). A cutter the finish would drop does not
+     cut, nor does one whose corners are all corners of P.
+
+  Steps 2 (second half), the finish and 4 came second (2026-12-22): 32_23 1103 -> 1117 (+20 / -6), 29_18 3891 -> 3965 (+88 / -14),
+  29_19 528 -> 534 (+7 / -1), 46_52 7410 -> 7497 (+108 / -21), 60_1 0. In the replay 8325 -> 8384; without the empty clip in the
+  clip / in the splits 8345 / 8351, without the dropped cutter 8364, 0.105 yd instead of 0.1 in the finish 8352. They replace the
+  mean-height test (0.01 yd) of the first version, whose numbers follow.
 
   One tolerance replaces what had been fitted separately: the 5 cm removed width, the 4 cm rest width, the strip beyond the
   2 yd line, the splits along the removed part's supported sides only, the clipped-outline split order, the cutter's
@@ -682,12 +691,30 @@ Its 16-polygon lead on 46_52 is gone since the 7 mm straight tolerance.
   Steps of the replay, each on top of the last: the old cut 8075; C clipped by P instead of P by C 8122; C's real corners instead
   of its fit plane 8191, without the strip and rest-width rules 8197; P's Newell plane through vertex 0 instead of its fit plane 8261; heights along the normal 8278; split
   along every edge of the clipped ring, not only those on a side or height of C 8315; the height test at 0.01 yd instead of 0.03 8333; no 5 cm width 8325.
-- **M2 floors still use the older cut (`pm4gen.subtract_cut`).** The part of a piece inside the cutter's outline (xy), under
-  the cutter's least-squares plane and less than 2 yd under it, goes when its centroid lies more than 0.1 yd down; the
-  rest is cut along that part's bounding planes, one convex piece per plane; cuts under 0.005 yd² or thinner than 4 cm (2 × xy area / longest edge) are
-  skipped. The cutter is a merged polygon: under the windmill's top floor (32_23 uid 1113215, polygon 42) the file's cut is one
-  straight segment, within 0.6–2.4 mm of the fit plane's 2 yd line on all 11 windmills (`verify.py`), not kinked at the triangle
-  seam. `M2_CLIP_CUT` loses as it is: 32_23 516, 29_19 80 against 530 / 82.
+- **M2 floors use the same cut (2026-12-22; `M2_CLIP_CUT`).** The placement's walkable triangles of 1 yd² or more, clipped to the tile, merge
+  first; those polygons cut one another, then the other objects' floors cut them, lowest first. 29_18 214 -> 222 / 232 (232
+  polygons emitted, 244 before), 32_23 528 -> 527, 29_19 82 / 82. The 0.005 yd² minimum, the 4 cm width and the 0.1 yd depth
+  of the older cut (`subtract_cut`) are gone. Open: shed 1113214 (none of its 6 checked polygons), beam post 2216.
+  Losers (sum of the three tiles; this rule 830 before the finish was added, the older cut 826): the triangles cut unmerged 807,
+  with a 0.05 yd height minimum 809; `subtract_cut` on the merged polygons 830 (239 emitted); polygons cutting themselves without
+  step 2 756; own cutters before the tile clip 828; `CLIP_EPS` 0.04 / 0.06 829 / 832; other cutter orders 828-831.
+<a id="cutter-tree"></a>
+- **Which cutter comes first: a `CAaBsp` lookup, not settled (2026-12-22, not in the generator).** What is known:
+  - The WMO files' own trees (MOBN) are reproduced exactly by the 0.5.3 builder in `WoW/Common/AaBspBuild.cpp` with 32 faces per
+    leaf and depth 9: 17903 of 17903 nodes on 51 groups (`aabsp.py`, `aabspfit.py` scratch). Planes lie at whole yards.
+  - The own cut works as passes over one polygon list: a floor some other entry cuts leaves the list, its pieces go to the front
+    and are not visited again in that pass, one cutter per floor and pass. Our output then follows the file's MSUR order in 0.980
+    of the neighbouring steps on 32_23 (0.864 with one cutter after another) and 0.951 on Hut01, Hut04 and Tower (0.764)
+    (`ordck.py`). No ring score is involved.
+  - With a tree of that builder over the list's polygons, rebuilt each pass, and the floor's box (2 yd added above) looked up lower side
+    first, the 46_52 models without the Fortress make 3962 of 4779 rings (16 faces, depth 8, one tree per group, unjoined
+    polygons first in a leaf; their fan triangles instead of their boxes 3960); in list order 3924, the generator 3655. 32_23 and 29_19 not run with the tree; in
+    list order 1122 and 521 against 1117 and 534.
+  - First cutter of a floor, scored on the 412 floors where the file decides it: tree 296, list order 235, chance about 49%. On the
+    Fortress, not used to choose anything: 71 of 103 against 53.
+  - Open: what the tree holds. On the 142 floors whose cutters are all uncut: every triangle of the WMO, one tree 121; collidable
+    faces 118; walkable polygons only 116; the file's own MOBN 111; a 2 yd grid 119. None stands out, about 20 floors miss with each.
+  - The multi-group farm loses rings with the list order (FARM isolated 72 -> 66); not rerun with the tree.
 
 <a id="generator-versions-by-tile"></a>**Generator versions by tile (2026-12-14).** The snap is a property of the
 tile, not of the model. Scored on and off on 13 more tiles with Cataclysm `_obj0` placements (`runw.py` scratch, WMO
@@ -883,8 +910,8 @@ twice; floors are scored by exact corner rings (same count and winding, every co
 | MPRL interior contacts | 85 / 99 (2 extra) | |
 | MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
 | MSLK same-tile links | 4684 / 4698, flags 4662 | 5644 extra candidates: existence open |
-| M2 floors (references) | 528 / 551 | 29_18 214 / 232, 29_19 82 / 82 |
-| WMO floors | 1103 / 1349 (1399 generated) | 29_18 3891 / 5734 (5970 generated), 29_19 528 / 766, 46_52 7410 / 9189, 60_1 1025 / 1048 |
+| M2 floors (references) | 527 / 551 | 29_18 222 / 232, 29_19 82 / 82 |
+| WMO floors | 1117 / 1349 (1412 generated) | 29_18 3965 / 5734 (6004 generated), 29_19 534 / 766, 46_52 7497 / 9189, 60_1 1025 / 1048 |
 
 Benchmark: `verify.py --quick` must not regress; 46_52 is slow, run it in the background.
 
@@ -893,8 +920,8 @@ writer is not built yet.
 
 ## What is left
 
-Scores now (exact rings): WMO floors 32_23 1103 / 1349 (82%), 29_18 3891 / 5734, 29_19 528 / 766, 46_52 7410 / 9189,
-60_1 1025 / 1048; M2 floors 528 / 551, 214 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
+Scores now (exact rings): WMO floors 32_23 1117 / 1349 (83%), 29_18 3965 / 5734, 29_19 534 / 766, 46_52 7497 / 9189,
+60_1 1025 / 1048; M2 floors 527 / 551, 222 / 232, 82 / 82; MPRR cell types 99.64%, nodes identical; MSLK flags 99.5%
 (from the file's polygons). The PM4 writer is not built.
 
 **The measurements below predate [the new cut](#the-cut) of 2026-12-22** (which made 645 more recorded rings and lost 217); the near
@@ -1582,6 +1609,17 @@ to it, not to [the polygon clip](#the-cut) that replaced it.
 - Isolated FARM 1092726 (68 / 82): `WMO_OWN_CASCADE_FAN` with replace 61, `WMO_OWN_CASCADE` 'pieces' / 'piecesmerge'
   66 / 66, `WMO_OWN_ORDER` reverse / highest 53 / 64, `WMO_OWN_PLANE_ORDER='heights'` 62, `CUT_RECV_ORDER` area / h
   57 / 57.
+
+**Inside the clip, and the own cut's list** (2026-12-22)
+- Clip, replay 8384 for the rule: heights before sides 8176; clearance 1.99 / 2.01 8166 / 8158; vertical heights 8360; a clipped part under
+  0.05 yd wide or 0.005 / 0.01 yd² refused 8375 / 8375 / 8327; its small corners dropped 8305; float32 in model space 8345 (of 8357);
+  the finish keeping an edge's end 8275; no merge 8296 (of 8371). Merging the stage-2 parts at the end: 29_18 +1; per cutter +3, 29_19 -4.
+- Source filters rerun with `clip_cut` (32_23 / 29_19): `WMO_SOURCE_MIN_WIDTH` 0 -9 / -4; `WMO_SOURCE_MIN_AREA` 0.01 -4 / -1, 0 -8 / -1;
+  `WMO_CUTTER_MIN_WIDTH` 0 0 / -4; `WMO_RULES=('cut',)` +1 / -2.
+- The list in passes with its cutters in list order (32_23 / 29_19 / 46_52 huts, new base 1117 / 534 / 3655): seed order 1144 / 519 / 3755, unjoined
+  first 1136 / 532 / 3800, and pieces last by creation 1122 / 521 / 3924. Pieces revisited in the pass, all cutters in
+  one pass, pieces kept in place, or cutters as the pass began: all lower on the huts.
+- The tree lookup upper side first 3791 (of 3899), read from the end 274 of 412 first cutters (of 296).
 
 **Cut by other objects** (stage 2, per placement)
 - With `clip_cut` and the joined-last order (29_18 3893, 29_19 527, prototype): the height limit (`OTHERS_CLIP_DZ`) 0 / 0.03 / 0.05

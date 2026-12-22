@@ -462,7 +462,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     gl = [q for o in objs if o['kind'] == 'm2' for q in pg.m2_floors(32, 23, o, objs)]
     obs = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3)]
     mp, _ = pd.match_polygons(obs, [q['P'] for q in gl])
-    count('32_23 M2 floors: float32 placement, triangles >= 1 yd2, cut 0.1-2 yd under the own merged floors (fit plane), then under the uncut merged floors of the other objects lowest first, cuts under 0.005 yd2 skipped, tile clip, strict merge; polygons reproduced (~96% expected)', len(mp), len(obs))
+    count('32_23 M2 floors: float32 placement, triangles >= 1 yd2, clipped to the tile and merged, cut by one another and then by the other objects lowest first (the clip of the WMO cut), strict merge; polygons reproduced (~96% expected)', len(mp), len(obs))
     # rule 1 across objects: sheds under the church roofs (cut along the roof triangles' edges and where the surfaces cross)
     sh_ok = sh_n = 0
     for uid_ in (1103921, 1113211):
@@ -476,13 +476,13 @@ if os.environ.get('WOW_CLIENT_ROOT'):
         sh_n += len(mine_)
     count('32_23 sheds 1103921, 1113211 cut by the church roofs (merged floors of another object, crossing split); polygons reproduced (6 of 7 expected: one corner 1 cm off)', sh_ok, sh_n)
     # shed 1113214 under the HumanTwoStory's wall top (polygon 1049, 1.0 yd up, 0.86 yd2: too small as triangles) and
-    # roof (993, whose edge cuts the whole roof triangle): 4, 6 and 19 come out; 5, 7 need 993 before 1049, 20 the house
+    # roof (993, whose edge cuts the whole roof triangle): none comes out since the M2s use clip_cut; 5, 7 need 993 before 1049, 20 the house
     # without its beam-top strip (t541/t707, no file polygon)
     o_ = next(o for o in objs if o['m']['uid'] == 1113214)
     S_ = pg.to_stored(o_['tris'])
     mine_ = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3) if np.all(pd.point_triangle_distance(p.polygon(i), S_) <= 0.03)]
     ms_, _ = pd.match_polygons(mine_, [q['P'] for q in pg.m2_floors(32, 23, o_, objs)])
-    count('32_23 shed 1113214 cut by the merged floors of the HumanTwoStory, lowest first; polygons reproduced (1 of 6 expected)', len(ms_), len(mine_))
+    count('32_23 shed 1113214 cut by the merged floors of the HumanTwoStory, lowest first; polygons reproduced (0 of 6 expected)', len(ms_), len(mine_))
     # MSCN of M2 triangles: the exact mean for cut pieces (a corner off the model vertices), (a+b+c)*0.33333 otherwise
     cut_ = pd.m2_cut_triangles(32, 23, p, objs)
     t3 = np.flatnonzero((p.msur['cls'] == 3) & (p.msur['n'] == 3))
