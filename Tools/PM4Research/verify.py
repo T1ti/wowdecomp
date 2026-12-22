@@ -431,22 +431,19 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     count('32_23 WMO groups: MOVT every vertex used, in order of first use in MOVI (as MSVT)', fu_ok, fu_n)
 
 # ---- the HumanTwoStory bench (docs/PM4.md "Cuts inside floors"): forward MOVI order makes the file's three stage-1
-# polygons when the flat polygon may not bend inward at all (v369 lies 0.135 mm inside v353-v371)
+# polygons with the merge's corner test (v369 lies 0.135 mm inside v353-v371)
 if os.environ.get('WOW_CLIENT_ROOT'):
     import pm4gen as pg_
     name_ = chr(92).join(['WORLD', 'WMO', 'AZEROTH', 'BUILDINGS', 'WESTFALL_HUMANTWOSTORY', 'WESTFALL_HUMANTWOSTORY.WMO'])
     g_, t_, L_, f_, gs_ = pg_.wmo_collision(name_)
     if len(L_):
         V_, inv_ = np.unique(L_.reshape(-1, 3), axis=0, return_inverse=True)
-        res_ = {}
-        for eps_ in (0.0, None):
-            tr_ = []
-            pg_.directed_merge(V_, inv_.reshape(-1, 3), g_, pg_._nz(L_) >= pg_.WALKABLE, 'strict', track=tr_, eps=eps_,
-                               stol=pg_.WMO_MODEL_STRAIGHT_TOL)
-            res_[eps_] = {frozenset(int(m) for m in d['members']) for d in tr_ if {446, 448, 450, 452} & set(d['members'])}
+        tr_ = []
+        pg_.directed_merge(V_, inv_.reshape(-1, 3), g_, pg_._nz(L_) >= pg_.WALKABLE, 'strict', track=tr_, stol=pg_.WMO_MODEL_STRAIGHT_TOL)
+        res_ = {frozenset(int(m) for m in d['members']) for d in tr_ if {446, 448, 450, 452} & set(d['members'])}
         want_ = {frozenset({448, 450, 451, 453}), frozenset({452}), frozenset({438, 446, 447, 449})}
-        count('HumanTwoStory bench: no inward bend gives the file stage-1 polygons (slope t448+t450+t451+t453, t452 '
-              'alone, flat t438+t446+t447+t449); the 0.2 mm limit does not', int(res_[0.0] == want_) + int(res_[None] != want_), 2)
+        count('HumanTwoStory bench: the merge gives the file stage-1 polygons (slope t448+t450+t451+t453, t452 alone, flat '
+              't438+t446+t447+t449); polygons reproduced', len(res_ & want_), len(want_))
 
 # ---- reference generator (pm4gen.py) on the original tile 32_23: object cover of the terrain, and the M2 floors
 if os.environ.get('WOW_CLIENT_ROOT'):
@@ -492,7 +489,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     gw = [q for o in objs if o['kind'] == 'wmo' for q in pg.wmo_floors(32, 23, o, others=objs)]
     ow = [int(i) for i in np.flatnonzero((p.msur['cls'] & 0x14) == 0x10)]
     mw, _ = pd.match_polygons([p.polygon(i) for i in ow], [q['P'] for q in gw])
-    count('32_23 WMO floors: per model: kept triangles merged, rule-1 cut under the own merged floors (the 3D ring of each cutter clipped by the sides of the floor polygon, its plane and that plane + 2 yd, 0.05 yd on-tolerance; the floor split along the edges of what is left; pieces re-merged after each cutter), merged again (cut pieces first, by the first cutter); per placement as for M2s: polygons fanned from vertex 0, placed in float32, cut by the other objects, clipped to the tile, merged (0.2 mm limit); corners within 7 mm of straight dropped in the WMO merges, stage-2 input triangles under 0.01 yd2 dropped; polygons reproduced (~82% expected; 1 mm straight 69%; without the cutter-plane bound and 0.03 yd 68%, no minimum cut 65%, fan pass before the cut 63%, none 55%, cutting the triangles 53%)', len(mw), len(ow))
+    count('32_23 WMO floors: per model: kept triangles merged, rule-1 cut under the own merged floors (the 3D ring of each cutter clipped by the sides of the floor polygon, its plane and that plane + 2 yd, 0.05 yd on-tolerance; the floor split along the edges of what is left; one WMO group after the other, each a list cut in passes), merged again; per placement as for M2s: polygons fanned from vertex 0, placed in float32, cut by the other objects, clipped to the tile, merged; stage-2 input triangles under 0.01 yd2 dropped; polygons reproduced (~89% expected; the 2026-12-13 rules with 1 mm straight 69%; without the cutter-plane bound and 0.03 yd 68%, no minimum cut 65%, fan pass before the cut 63%, none 55%, cutting the triangles 53%)', len(mw), len(ow))
     # thin strips between a beam top's 2 yd line and its edge go with the cut (docs/PM4.md "Cuts inside floors", near misses)
     strip_ = [886, 1088, 1304, 1437, 1771, 1854]
     count('32_23 WMO floors: a strip under 0.1 (2 x area / longest edge) beyond the 2 yd line inside the cutter goes with a removed part of 0.3 yd2 or more (farms, FarmB, HumanTwoStory); polygons reproduced (all expected; none without the rule)',
@@ -503,7 +500,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     m4 = [(ow[i], gw[j]) for i, j in mw.items() if len(gw[j]['P']) >= 4]
     count('32_23 MSCN of WMO polygons (4+ corners): 3D-area centroid of the merged source triangles (the own sources of a first merged polygon wholly inside, else its fan triangles), xy < 0.006 yd (~85% expected; misses are 1 cm on polygons out of plane)',
           sum(np.linalg.norm(q['mscn'][:2].astype(np.float64) - p.mscn[i][:2]) < 0.006 for i, q in m4), len(m4))
-    count('32_23 MSCN of WMO polygons (4+ corners): the outline area centroid instead, xy < 0.006 yd (~79% expected)',
+    count('32_23 MSCN of WMO polygons (4+ corners): the outline area centroid instead, xy < 0.006 yd (~82% expected)',
           sum(np.linalg.norm(pg.centroid(q['P'])[:2].astype(np.float64) - p.mscn[i][:2]) < 0.006 for i, q in m4), len(m4))
     # MSUR order of the M2 section: a head of cut polygons (objects in descending MDDF order), then the uncut ones
     names_m2 = [o for o in objs if o['kind'] == 'm2' and len(o['tris'])]

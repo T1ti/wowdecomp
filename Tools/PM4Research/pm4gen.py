@@ -694,7 +694,7 @@ STRAIGHT_MODE = 'dist'  # experiment, with a tol given to boundary_turns: 'dist'
 # (|cross product of the two edges|, yd2). A negative tol always means |3D cross product of the two edges| under -tol
 EAR_MIN_CROSS2 = 0.001  # yd4: a corner of a 4+ corner WMO polygon goes when |cross product of its two edges|^2 (3D) is under
 # this (its triangle under 0.01581 yd2; the recorded WMO rings show the step there, the M2 rings do not)
-WMO_EAR_DROP = ('stage1f', 'cutter')  # where: 'cut' (the pre-cut receivers), 'cutter' (the own cutters, before the cut), 'stage1'
+WMO_EAR_DROP = ('stage1f',)  # where: 'cut' (the pre-cut receivers), 'cutter' (the own cutters, before the cut; same scores with MERGE_CROSS), 'stage1'
 # (before the stage-1 finish), 'stage1f' (after it), 'final' / 'finalf' (stage 2, before / after its finish); None: nowhere
 # (32_23 1071, 29_18 3569, 29_19 491, 46_52 7076)
 WMO_EAR_ORDER = 'small'  # 'small' smallest first; experiment: 'walk' first one in ring order from vertex 0, 'back' last one
@@ -702,7 +702,7 @@ WMO_PRECUT_EPS = None  # yd: inward-bend limit of the stage-1 merge before the c
 WMO_REMERGE_EPS = None  # yd: the same for the stage-1 merge after the cut
 WMO_CUTTER_STRAIGHT = 'strict'  # the merge that builds a WMO's own cutters, as the floor merges ('drop' with no 7 mm rule: -37 / +2, 2026-12-13; once 32_23 876 against 874)
 WMO_OTHERS_CUT = True  # with WMO_CLIP_FIRST, the placed fan triangles are cut by the other objects' merged floors (wmo_floors(others=))
-WMO_OWN_CASCADE = 'keep'  # 'keep': the finished stage-1 floors of a pass without this rule are kept per own cutter for WMO_OWN_INPLACE; experiments 'replace' / 'add': a WMO's own cutters are (or also include) those floors (replace: 29_18 3410, 32_23 1058)
+WMO_OWN_CASCADE = None  # 'keep': the finished stage-1 floors of a pass without this rule are kept per own cutter, for WMO_OWN_INPLACE='group'; experiments 'replace' / 'add': a WMO's own cutters are (or also include) those floors
 _IN_OWN_CASCADE = False
 _OWN_CASCADE_CACHE = {}
 _OWN_CUT_CACHE = {}  # the own cut per model and inputs (OWN_CUT_CACHE)
@@ -711,7 +711,10 @@ WMO_OWN_RAW_FAN = False  # experiment: an uncut own cutter that is not flat cuts
 WMO_OWN_FIN_FLAT = 0.005  # yd: see _fan_if_bent
 INPLACE_PREFILTER = True  # speed: WMO_OWN_INPLACE batches get only the cutters near their receivers (same output)
 OWN_CUT_CACHE = True  # speed: the own cut computed once per model and inputs, reused by every placement (same output)
-WMO_OWN_INPLACE = 'group'  # the own cut by WMO group: a cutter of an earlier group cuts with its finished stage-1 floors, one of the same or a later group with its uncut outline (29_18 3377 -> 3448, 29_19 474 -> 477, 46_52 7012 -> 7019); None: one shared list; experiments 'othergroup' (same), 'latergroup', 'all', 'before' / 'beforerev' / 'groupbeforerev' (list order / reversed, receiver pieces), 'after', 'srcorder', 'near', 'control' (PM4.md, Ruled out)
+WMO_OWN_INPLACE = 'passes'  # a WMO's own cut: 'passes': one WMO group after the other, each a list of floors worked in place (_own_cut_passes);
+# 'group': the older cut, a cutter of an earlier group with its finished stage-1 floors, one of the same or a later group with its uncut outline (needs
+# WMO_OWN_CASCADE='keep', WMO_CUT_PIECES_FIRST='first_last'); None: one shared list; experiments 'othergroup', 'latergroup', 'all', 'before' / 'beforerev' /
+# 'groupbeforerev', 'after', 'srcorder', 'near', 'control' (PM4.md, Ruled out)
 WMO_OWN_INPLACE_NEAR = 0.42  # yd: WMO_OWN_INPLACE='near' (experiment)
 WMO_OWN_INPLACE_FIN_POS = 'rawvertex'  # the finished floors cut in the places of their cutters, in stage-1 output order between cutters and, among one cutter's finished floors, by the first of its vertices each contains (29_18 3478 -> 3544, 29_19 480 -> 487, 46_52 7021 +1/-1; isolated FARM 71 -> 73); 'stage1': stage-1 output order only; experiments 'first', 'last', 'allstage1'
 WMO_OWN_CASCADE_FAN = False  # experiment: the cascade's finished floors fanned from vertex 0 and merged again (the 'fanned' cutter shapes)
@@ -769,7 +772,8 @@ WMO_FINAL_PLANE_TOL = None  # experiment: yd, the plane tolerance of the stage-2
 _STAGE1_REPLACE_HOOK = None  # diagnosis: callable(o, verts, ra, tra, lg) -> (verts, ra, tra) or None, the stage-1 polygons replaced before the stage-2 fan
 WMO_STAGE2_ORDER_HOOK = None  # diagnosis: callable(o, verts, ra, tra, iscut) -> new order of the stage-1 polygons before the stage-2 fan
 WMO_FAN_CUT_FIRST = False  # experiment: stage 2 takes the fans of stage-1 polygons holding a cut piece first (True) or last ('last')
-WMO_CUT_PIECES_FIRST = 'first_last'  # cut pieces by first cutter, ties by last cutter, then whole polygons ('w1asc': first cutter
+WMO_CUT_PIECES_FIRST = None  # the order of the cut pieces before the merge: None: as the own cut leaves them; experiments: 'first_last' by first cutter,
+                                    # ties by last cutter, then whole polygons (the rule before WMO_OWN_INPLACE='passes'); 'w1asc': first cutter
                                     # only, stable; False / True: no cut-first / cut order; also 'last', 'rev', 'revsrc', 'srcrev',
                                     # 'wasc', 'wdesc', 'w1desc', 'area_asc', 'area_desc', 'n_desc'; docs/PM4.md)
 M2_CUT_PIECES_FIRST = False  # experiment: the M2 merge takes the cut pieces first (True) or last ('last')
@@ -2722,6 +2726,117 @@ def _fan_if_bent(P, tol=None):
     return [P]
 
 
+OWN_PASS_LIMIT = 200     # safety: passes over one WMO group's list (_own_cut_passes)
+
+
+class _Floor:
+    """An entry of _own_cut_passes' list: its place, the polygon it comes from (seed), its row among the receivers (-1: only cuts),
+    its ring, the ring it cuts with (None: it does not cut), its tag (_CUT_TAGS) and its rank among the cutters."""
+    __slots__ = ('at', 'seed', 'row', 'ring', 'cutter', 'tag', 'rank', 'box', 'corners')
+
+    def __init__(self, at, seed, row, ring, cutter, tag, rank):
+        self.at, self.seed, self.row, self.ring, self.tag, self.rank = at, seed, row, ring, tag, rank
+        self.cutter = cutter if cutter is not None and finish_polygon(cutter) is not None else None
+        x, y, z = zip(*(cutter if ring is None else ring))
+        self.box = (min(x), min(y), min(z), max(x), max(y), max(z))
+        self.corners = frozenset(self.cutter or ())
+
+    def cuts_near(self, box, clearance):
+        b = self.box
+        return (self.cutter is not None and b[3] >= box[0] and b[0] <= box[3] and b[4] >= box[1] and b[1] <= box[4] and
+                b[5] >= box[2] and b[2] <= box[5] + clearance)
+
+
+def _merge_own_pieces(rings):
+    """The stage-1 merge over one WMO group's finished pieces: [(ring, True when joined)], each welded within WELD."""
+    pts = np.vstack([np.asarray(r, np.float64) for r in rings])
+    order = np.argsort(pts[:, 0], kind='stable')
+    xs, rep = pts[order, 0], np.full(len(pts), -1)
+    for i in range(len(pts)):
+        if rep[i] < 0:
+            near = order[np.searchsorted(xs, pts[i, 0] - WELD):np.searchsorted(xs, pts[i, 0] + WELD, side='right')]
+            rep[near[(rep[near] < 0) & (np.linalg.norm(pts[near] - pts[i], axis=1) <= WELD)]] = i
+            rep[i] = i
+    loops, k = [], 0
+    for r in rings:
+        loop = rep[k:k + len(r)].tolist()
+        k += len(r)
+        loop = tuple(v for i, v in enumerate(loop) if v != loop[i - 1])
+        if len(set(loop)) >= 3:
+            loops.append(loop)
+    track = []
+    out = directed_merge(pts, loops, np.zeros(len(loops), int), np.ones(len(loops), bool), WMO_MODEL_STRAIGHT, stol=WMO_MODEL_STRAIGHT_TOL, track=track)
+    return [(pts[np.asarray(r)], len(t['members']) > 1) for r, t in zip(out, track)]
+
+
+def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdivision, **options):
+    """A WMO's own cut (WMO_OWN_INPLACE='passes'): [(receiver row, piece)] in list order, with _CUT_TAGS.
+
+    One WMO group after the other. A group's floors are one list, in source order, that both cuts and is cut. A pass walks the
+    list; a floor that an entry cuts leaves it, and its parts (_clip_cut_piece) go to the front, where this pass does not
+    look again: one cutter per floor and pass. Passes repeat until none cuts. The first cutter wins: the finished floors of
+    the earlier groups, then the uncut polygons, those the merge never joined before the joined ones, then the parts in the
+    order they were made. A finished group's floors are merged (input by polygon, its parts by the first of its corners they
+    hold), and cut the later groups' as merged, the ones never joined first."""
+    global _CUT_TAGS
+    clearance = M2_CLEARANCE
+    row_src, cut_src = subdivision['receiver_sources'], subdivision['cutter_sources']
+    ring = lambda P: [tuple(q) for q in np.asarray(P, np.float32 if WMO_CLIP_F32 else np.float64).tolist()]
+    cutter_of = {frozenset(m): i for i, m in enumerate(cut_src)}
+    seeds, used = [], set()     # (group, first source triangle, row, ring, cutter ring, joined)
+    for j, P in enumerate(receivers):
+        i = cutter_of.get(frozenset(row_src[j]))
+        used.add(i)
+        seeds.append((int(receiver_groups[j]), row_src[j][0], j, ring(P), None if i is None else ring(cutters[i]), len(row_src[j]) > 1))
+    seeds += [(int(cutter_groups[i]), cut_src[i][0], -1, None, ring(C), len(cut_src[i]) > 1) for i, C in enumerate(cutters) if i not in used]
+    seeds.sort(key=lambda t: t[:3])
+    live = [[_Floor(k, k, row, P, C, (-1, -1), (0, joined, k))] for k, (_, _, row, P, C, joined) in enumerate(seeds)]
+    B = np.array([e[0].box for e in live]).reshape(-1, 6)
+    near = [np.flatnonzero(np.all((B[:, 3:5] >= B[k, :2]) & (B[:, :2] <= B[k, 3:5]), axis=1) & (B[:, 5] >= B[k, 2]) &
+                           (B[:, 2] <= B[k, 5] + clearance)).tolist() if seeds[k][2] >= 0 else [] for k in range(len(live))]
+    finished, made = [], 0
+    for g in sorted({t[0] for t in seeds}):
+        mine = [k for k, t in enumerate(seeds) if t[0] == g and t[2] >= 0]
+        pool_of = {k: [o for o in near[k] if seeds[o][0] >= g or seeds[o][2] < 0] for k in mine}
+        changed = None
+        for _ in range(OWN_PASS_LIMIT):
+            touched = set()
+            for e in sorted((e for k in mine for e in live[k]), key=lambda e: e.at):
+                if changed is not None and e.seed not in changed and changed.isdisjoint(near[e.seed]):
+                    continue        # speed: nothing near it changed since it was last tried
+                pool = finished + sorted((c for o in pool_of[e.seed] for c in live[o]), key=lambda c: c.rank)
+                corners = frozenset(e.ring)
+                for c in pool:
+                    if c is e or not c.cuts_near(e.box, clearance) or c.corners <= corners:
+                        continue
+                    parts = _clip_cut_piece(e.ring, c.cutter, clearance, CLIP_FINISH, WMO_CLIP_F32)
+                    if parts is None:
+                        continue
+                    touched.add(e.seed)
+                    live[e.seed].remove(e)
+                    for P in parts:
+                        made += 1
+                        live[e.seed].append(_Floor(-made, e.seed, e.row, P, P, (c.seed, c.seed if e.tag[1] < 0 else e.tag[1]), (1, made, 0)))
+                    break
+            if not touched:
+                break
+            changed = touched
+
+        def first_corner(e):
+            """The first corner of the polygon e comes from that e holds."""
+            whole = seeds[e.seed][4] or seeds[e.seed][3]
+            held = e.cutter or e.ring
+            return next((k for k, q in enumerate(whole) if any(abs(q[0] - w[0]) < 1e-3 and abs(q[1] - w[1]) < 1e-3 for w in held)), len(whole))
+        done = sorted((e for k in mine for e in live[k]), key=lambda e: (e.seed, first_corner(e), e.at))
+        if done:
+            merged = sorted(_merge_own_pieces([e.ring for e in done]), key=lambda t: t[1])
+            finished += [_Floor(0, done[0].seed, -1, None, ring(P), (-1, -1), None) for P, _joined in merged]
+    rows = sorted((e for es in live for e in es if e.row >= 0), key=lambda e: e.at)
+    _CUT_TAGS = [e.tag for e in rows]
+    subdivision['changed'] = False
+    return [(e.row, np.array(e.ring)) for e in rows], []
+
+
 def _own_cut_inplace(receivers, receiver_groups, cutters, cutter_groups, *, subdivision=None, **options):
     """Experiment (WMO_OWN_INPLACE): the own cut with a cutter list of its own per receiver. 'before': in list order,
     a cutter whose receiver (same corners) was already cut cuts with that receiver's pieces; 'group' / 'othergroup' /
@@ -3932,7 +4047,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         if WMO_CUTTER_FOLD_TOL is not None:
             FOLD_TOL = WMO_CUTTER_FOLD_TOL
         try:
-            orings = directed_merge(vertices, tris, g, cw, WMO_CUTTER_STRAIGHT, track=tro, stol=WMO_CUTTER_STRAIGHT_TOL, plane_tol=WMO_CUTTER_PLANE_TOL)
+            orings = directed_merge(vertices, tris, _surface_class(gs, g) if WMO_MERGE_CLASS else g, cw, WMO_CUTTER_STRAIGHT, track=tro, stol=WMO_CUTTER_STRAIGHT_TOL, plane_tol=WMO_CUTTER_PLANE_TOL)
         finally:
             FOLD_TOL = fold_
     _SEAM_ON = False
@@ -4122,7 +4237,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
             _BSP_SRC = (np.asarray(_g), np.asarray(_t), Lm_, _gs, Lm_.mean(1),
                         np.linalg.norm(np.cross(Lm_[:, 1] - Lm_[:, 0], Lm_[:, 2] - Lm_[:, 0]), axis=1) > 1e-6, {})
         perm = _precut_order(L, keep)
-        mkey = g
+        mkey = _surface_class(gs, g) if WMO_MERGE_CLASS else g
         if WMO_MAT_SPLIT == 'coll':
             mkey = g * 2 + (_PRECUT_MAT == 255)
         elif WMO_MAT_SPLIT == 'mat':
@@ -4221,7 +4336,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         _REST_TRI_ON = bool(REST_TRIANGULATE)
         global _CUT_TAGS
         try:
-          _cellcut = _own_cut_inplace if WMO_OWN_INPLACE else _subtract_wmo_cells
+          _cellcut = _own_cut_passes if WMO_OWN_INPLACE == 'passes' and subdivision is not None else _own_cut_inplace if WMO_OWN_INPLACE else _subtract_wmo_cells
           # the own cut is the same for every placement of a model (model space): cached on all of its inputs
           ckey_ = None
           if OWN_CUT_CACHE and _CUT_LOG is None and (subdivision is None or subdivision.get('trace') is None):
@@ -4345,7 +4460,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         if WMO_FAN_AFTER == 'pieces':
             ra, tra = loops, [dict(members=[k]) for k in range(len(loops))]
         else:
-            ra = directed_merge(verts, loops, mk, np.ones(len(loops), bool), WMO_MODEL_STRAIGHT, track=tra,
+            ra = directed_merge(verts, loops, _surface_class(gs, lg) if WMO_MERGE_CLASS else mk, np.ones(len(loops), bool), WMO_MODEL_STRAIGHT, track=tra,
                                 eps=WMO_REMERGE_EPS, stol=WMO_MODEL_STRAIGHT_TOL,
                                 protected_edges=_wmo_partition_edges(verts, loops, partition_seams))
             if WMO_ANCHOR_V0 and WMO_CUT_POLYGONS:
@@ -4358,6 +4473,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                 ra = ra2
         o['_stage1'] = [models.place(verts[np.asarray(r)], o['m']) for r in ra]
         o['_stage1_g'] = [int(lg[info['members'][0]]) for info in tra]
+        if WMO_MERGE_CLASS:
+            o['_stage1_g'] = [int(v) for v in _surface_class(gs, o['_stage1_g'])]
         nl_, ng_, nm_, fring, ring_src = [], [], [], [], []
         if WMO_FAN_CUT_FIRST and WMO_FAN_AFTER != 'pieces':
             # stage-1 polygons holding a cut piece first (as M2 cut pieces go to the front), each group stable
@@ -4473,7 +4590,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
                     trm_ = []
                     vw_m, inv_m = np.unique(np.round(np.vstack(fanw), 6), axis=0, return_inverse=True)
                     inv_m = np.asarray(inv_m).ravel().reshape(-1, 3)
-                    mr_ = directed_merge(vw_m, inv_m, np.array(lg if FANNED_GROUPS else np.zeros(len(lg), int)), np.ones(len(inv_m), bool),
+                    mr_ = directed_merge(vw_m, inv_m, np.array((_surface_class(gs, lg) if WMO_MERGE_CLASS else lg) if FANNED_GROUPS else np.zeros(len(lg), int)), np.ones(len(inv_m), bool),
                                          FANNED_MERGE, stol=WMO_FINAL_STRAIGHT_TOL, track=trm_)
                     mpolys = [vw_m[r_] for r_ in mr_]
                     owner = {}
@@ -4662,6 +4779,8 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
         loops, lg, mk = [loops[q] for q in o_], lg[o_], mk[o_]
         fring, lsrc, cut2 = [fring[q] for q in o_], [lsrc[q] for q in o_], [cut2[q] for q in o_]
     lgm = mk if (WMO_FINAL_GROUPS or not WMO_FAN_AFTER) else np.zeros(len(lg), int)
+    if WMO_MERGE_CLASS:
+        lgm = _surface_class(gs, lg)
     tverts = None
     if placed and WMO_FINAL_TEST_FRAME == 'raw':
         tverts = np.array([raw_of.get(tuple(np.round(v, 5)), v) for v in verts])
@@ -4902,6 +5021,31 @@ def triangulate_ring(r):
         out.append((r[a], r[b], r[c]) if k % 2 == 0 else (r[b], r[a], r[c]))
     return out
 
+MERGE_CROSS = True         # every merge tests the two corners a join makes by one number (_join_turns); False: the older rules ('strict' with
+# STRICT_EPS, the 7 mm / 1 mm straight tolerances, tested at every corner of the joined ring)
+MERGE_CROSS_IN = 0.001     # yd2: a corner bending inward by more refuses the join (0.0005 / 0.002: 32_23 1156 / 1148 of 1176)
+MERGE_CROSS_STRAIGHT = 0.001 ** .5   # yd2: a corner under this is straight and dropped: |a x b|^2 < 0.001, as EAR_MIN_CROSS2 (0.028 / 0.035: 1162 / 1173)
+WMO_MERGE_CLASS = True     # the WMO merges join polygons of one surface class (exterior or interior group, MOGP 0x8, and MOGP 0x8000: the flags
+# the file stores per polygon) instead of one WMO group
+
+
+def _join_turns(ring, corners, nz):
+    """The turn at the given corners of a joined ring, -1 inward, 0 straight, 1 convex (the other corners count as convex): the cross
+    product of the corner's two edges, both laid straight down on the receiver's plane (upward normal's z component nz)."""
+    turns = np.ones(len(ring))
+    for c in corners:
+        a, b, d = ring[c - 1], ring[c], ring[(c + 1) % len(ring)]
+        x = ((b[0] - a[0]) * (d[1] - b[1]) - (b[1] - a[1]) * (d[0] - b[0])) / nz
+        turns[c] = -1.0 if x < -MERGE_CROSS_IN else 0.0 if x < MERGE_CROSS_STRAIGHT else 1.0
+    return turns
+
+
+def _surface_class(gs, g):
+    """The surface class of each group id in g (merge key of WMO_MERGE_CLASS)."""
+    c = {int(k): 0x10 | (0x02 if gs[int(k)]['flags'] & 0x8 else 0) | (0x01 if gs[int(k)]['flags'] & 0x8000 else 0) for k in set(np.asarray(g).tolist())}
+    return np.array([c[int(k)] for k in g], int)
+
+
 def directed_merge(vertices, triangles, groups, walkable, straight='drop', track=None, eps=None, stol=None, tverts=None,
                    refuse_straight=None, plane_tol=None, refuse_tjunction=False, protected_edges=(), max_corners=10, edge_order=None):
     """The directed merge. Receivers are visited in triangle (MOVI) order; each grows while it can: across its edges
@@ -4909,7 +5053,7 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
     vertices all lie within PLANE_TOL of the receiver's Newell plane through its vertex 0, and the merged loop must stay
     convex in xy with 3-10 corners. straight='drop': a corner within STRAIGHT_TOL of the segment between its
     neighbours counts as straight and is dropped; 'reject' refuses a merge that would create one (except where the
-    receiver already had it); 'strict' also refuses an inward bend over STRICT_EPS. Earlier surviving polygons stay
+    receiver already had it); 'strict' also refuses an inward bend over STRICT_EPS; with MERGE_CROSS _join_turns decides both. Earlier surviving polygons stay
     eligible donors. track: per output loop, its member triangles. eps: the inward-bend limit for 'strict' (None:
     STRICT_EPS). tverts: positions for the convexity and straightness tests (default: vertices).
     protected_edges: undirected vertex-index pairs that separate independently cut floor pieces."""
@@ -4961,7 +5105,10 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                     start = (donor.index(a) + 1) % len(donor)
                     extra = (donor[start:] + donor[:start])[:-2]
                     merged = loop[:k + 1] + extra + loop[k + 1:]
-                    t = boundary_turns(tv[list(merged)], stol)
+                    if MERGE_CROSS:
+                        t = _join_turns(tv[list(merged)], (k, (k + len(extra) + 1) % len(merged)), n[2])
+                    else:
+                        t = boundary_turns(tv[list(merged)], stol)
                     if np.any(t < 0) or not 3 <= np.count_nonzero(t) <= max_corners:
                         continue
                     if straight == 'reject' and np.any(t == 0):
@@ -5003,7 +5150,7 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                             continue
                     if MERGE_KEEP_V0 and straight == 'drop' and t[0] == 0:
                         continue
-                    if straight == 'strict' and np.any(reflex_offset(tv[list(merged)]) > (STRICT_EPS if eps is None else eps)):
+                    if straight == 'strict' and not MERGE_CROSS and np.any(reflex_offset(tv[list(merged)]) > (STRICT_EPS if eps is None else eps)):
                         continue
                     index(i, False)
                     index(j, False)
@@ -5023,7 +5170,7 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
     out = []
     for i, loop in loops.items():
         idx = np.array(loop)
-        keep = boundary_turns(tv[idx], stol) != 0
+        keep = np.ones(len(idx), bool) if MERGE_CROSS else boundary_turns(tv[idx], stol) != 0
         if straight == 'keep':
             keep = boundary_turns(tv[idx], None) != 0 if MERGE_KEEP_EXACT_ONLY else np.ones(len(idx), bool)
         out.append(idx[keep] if np.count_nonzero(keep) >= 3 else idx)
