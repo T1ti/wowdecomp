@@ -3036,6 +3036,16 @@ def _thickness(P):
     return a / max(np.max(np.linalg.norm(np.roll(xy, -1, 0) - xy, axis=1)), 1e-12)
 
 
+def _thicknesses(L):
+    """_thickness of every triangle of L."""
+    xy = np.asarray(L)[:, :, :2]
+    q = xy[:, [1, 2, 0]]
+    c = xy[..., 0] * q[..., 1] - q[..., 0] * xy[..., 1]
+    e = q - xy
+    ln = np.sqrt(e[..., 0] * e[..., 0] + e[..., 1] * e[..., 1])
+    return np.abs(c[:, 0] + c[:, 1] + c[:, 2]) / np.maximum(ln.max(1), 1e-12)
+
+
 def _m2_cutters(o, others, min_tri):
     """Walkable triangles of at least min_tri yd2 (world) of this placement and of the other objects near it:
     (triangles, True where the triangle is another object's)."""
@@ -3500,7 +3510,7 @@ def wmo_floors(x, y, o, rng=None, rules=None, clip=True, others=None):
         if WMO_SOURCE_MIN_AREA:
             bad_ |= 0.5 * np.linalg.norm(np.cross(L[:, 1] - L[:, 0], L[:, 2] - L[:, 0]), axis=1) < WMO_SOURCE_MIN_AREA
         if WMO_SOURCE_MIN_WIDTH:
-            bad_ |= np.array([_thickness(T) < WMO_SOURCE_MIN_WIDTH for T in L]) & (
+            bad_ |= (_thicknesses(L) < WMO_SOURCE_MIN_WIDTH) & (
                 (f & 0x20) == 0 if WMO_SOURCE_MIN_WIDTH_FACES == 'collision' else True)
         keep &= ~bad_
         if WMO_CUTTER_SOURCE_FILTER:
@@ -3677,7 +3687,7 @@ def _wmo_cut_floors(x, y, o, L, g, gs, walk, keep, vertices, tris, clip, others=
     fl = wmo_collision(o['m']['file'])[3]
     cw = walk & ((fl & WMO_CUTTER_SKIP_FLAGS) == 0) & (_nz(o['tris']) >= WMO_CUTTER_MIN_NZ)
     if WMO_CUTTER_MIN_WIDTH:
-        cw = cw & np.array([_thickness(T) >= WMO_CUTTER_MIN_WIDTH for T in L])
+        cw = cw & (_thicknesses(L) >= WMO_CUTTER_MIN_WIDTH)
     if WMO_CUTTERS_KEPT:
         cw = cw & keep
     tro = []
@@ -4492,9 +4502,21 @@ def edges(loop):
     return zip(loop, loop[1:] + loop[:1])
 
 
+def _next(a):
+    """np.roll(a, -1, axis=0), much faster on small arrays."""
+    return np.concatenate((a[1:], a[:1]))
+
+
+def _prev(a):
+    """np.roll(a, 1, axis=0), much faster on small arrays."""
+    return np.concatenate((a[-1:], a[:-1]))
+
+
 def turns(points):
-    delta = np.roll(points, -1, axis=0) - points
-    return np.cross(np.roll(delta, 1, axis=0), delta)[:, 2]
+    """z of the cross product of the two edges at each corner."""
+    delta = _next(points) - points
+    before = _prev(delta)
+    return before[:, 0] * delta[:, 1] - before[:, 1] * delta[:, 0]
 
 
 def plane_normal(points):
@@ -4506,10 +4528,11 @@ def plane_normal(points):
 def boundary_turns(points, tol=None):
     """turns(), with 0 for a corner within STRAIGHT_TOL (or tol) of the segment between its neighbours."""
     xy = points[:, :2]
-    prev = np.roll(xy, 1, axis=0)
-    span = np.roll(xy, -1, axis=0) - prev
-    along = np.sum((xy - prev) * span, axis=1) / np.maximum(np.sum(span * span, axis=1), 1e-24)
-    projected = prev + np.clip(along, 0, 1)[:, None] * span
+    prev = _prev(xy)
+    span = _next(xy) - prev
+    sx, sy = span[:, 0], span[:, 1]
+    along = ((xy[:, 0] - prev[:, 0]) * sx + (xy[:, 1] - prev[:, 1]) * sy) / np.maximum(sx * sx + sy * sy, 1e-24)
+    projected = prev + np.minimum(np.maximum(along, 0), 1)[:, None] * span
     tu = turns(points)
     if tol is not None and tol < 0:
         # experiment: |3D cross product of the two edges| under -tol (or 1 mm, xy)
@@ -4531,7 +4554,8 @@ def boundary_turns(points, tol=None):
         else:
             m = np.linalg.norm(xy - projected, axis=1) / np.maximum(np.sqrt(np.sum(span * span, axis=1)), 1e-12)
         return np.where((m <= tol) & (along >= 0) & (along <= 1), 0., tu)
-    return np.where(np.linalg.norm(xy - projected, axis=1) <= (STRAIGHT_TOL if tol is None else tol), 0., tu)
+    off = xy - projected
+    return np.where(np.sqrt(off[:, 0] * off[:, 0] + off[:, 1] * off[:, 1]) <= (STRAIGHT_TOL if tol is None else tol), 0., tu)
 
 
 class NearPoints:
@@ -4602,7 +4626,7 @@ def reflex_offset(P):
     """Per corner of a counterclockwise loop: how far it lies inside the segment joining its neighbours (yd, xy);
     0 for convex corners."""
     xy = P[:, :2]
-    a, c = np.roll(xy, 1, 0), np.roll(xy, -1, 0)
+    a, c = _prev(xy), _next(xy)
     ac = c - a
     L = np.maximum(np.hypot(ac[:, 0], ac[:, 1]), 1e-12)
     t = turns(P)
