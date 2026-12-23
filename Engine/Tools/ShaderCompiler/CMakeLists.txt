@@ -99,4 +99,10 @@ endif ()
 
 if (COMMAND wowdecomp_ide_layout)
     wowdecomp_ide_layout()
+    # It leaves custom targets out.
+    set_target_properties(Shaders PROPERTIES FOLDER Engine)
+    if (TARGET ShadersCompare)
+        set_target_properties(ShadersCompare PROPERTIES FOLDER Engine)
+    endif ()
 endif ()
+source_group(TREE ${SHADER_SOURCE_DIR} FILES ${SHADER_SOURCES} ${SHADER_EFFECTS})
