@@ -56,7 +56,7 @@ struct Binary {
 bool BlsLoad(const std::string& filename, std::vector<Binary>* binaries, std::string* error);
 bool BlsSave(const std::string& filename, const std::vector<Binary>& binaries, std::string* error);
 
-// Fills the signatures and the sampler mask from Shader Model 3 bytecode that still has its constant table (before
+// Fills the signatures and the sampler mask from Shader Model 2 or 3 bytecode that still has its constant table (before
 // BlsStripComments); false if it is not that.
 bool BlsReflect(Binary* binary, std::string* error);
 

@@ -151,7 +151,7 @@ bool Shader::ParsePragmas(const std::string& preprocessed, std::string* error) {
     return true;
 }
 
-bool Shader::HasTarget(const std::string& shaderModel) const {
+bool Shader::HasTarget(const std::string& shaderModel, bool onRequest) const {
     for (const std::string& target : this->disable) {
         if (target == shaderModel) {
             return false;
@@ -164,7 +164,7 @@ bool Shader::HasTarget(const std::string& shaderModel) const {
         }
     }
 
-    return this->require.empty();
+    return this->require.empty() && !onRequest;
 }
 
 uint32_t Shader::PermutationCount() const {

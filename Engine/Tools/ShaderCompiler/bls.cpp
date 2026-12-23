@@ -19,7 +19,10 @@ static constexpr uint32_t D3DSIO_DEFB = 0x2F;
 static constexpr uint32_t D3DSIO_DEFI = 0x30;
 
 static constexpr uint32_t D3DSPR_INPUT = 1;
-static constexpr uint32_t D3DSPR_OUTPUT = 6;
+static constexpr uint32_t D3DSPR_TEXTURE = 3; // ps_2_0
+static constexpr uint32_t D3DSPR_RASTOUT = 4; // vs_2_0: position, fog, point size
+static constexpr uint32_t D3DSPR_ATTROUT = 5; // vs_2_0: colors
+static constexpr uint32_t D3DSPR_OUTPUT = 6; // vs_2_0: texture coordinates
 static constexpr uint32_t D3DSPR_COLOROUT = 8;
 static constexpr uint32_t D3DSPR_DEPTHOUT = 9;
 
@@ -82,10 +85,16 @@ static void ReflectSamplers(const uint32_t* table, size_t words, Binary* binary)
 bool BlsReflect(Binary* binary, std::string* error) {
     const std::vector<uint32_t> tokens = Tokens(binary->code);
 
-    if (tokens.empty() || (tokens[0] != 0xFFFE0300 && tokens[0] != 0xFFFF0300)) {
-        *error = "not vs_3_0 or ps_3_0 code";
+    const uint32_t version = tokens.empty() ? 0 : tokens[0];
+
+    if (version != 0xFFFE0300 && version != 0xFFFF0300 && version != 0xFFFE0200 && version != 0xFFFF0200) {
+        *error = "not Shader Model 2 or 3 code";
         return false;
     }
+
+    // Shader Model 2 has fixed registers instead of semantics, for the vertex outputs and the pixel inputs.
+    const bool vertex2 = version == 0xFFFE0200;
+    const bool pixel2 = version == 0xFFFF0200;
 
     binary->inputSignature = 0;
     binary->outputSignature = 0;
@@ -117,7 +126,13 @@ bool BlsReflect(Binary* binary, std::string* error) {
         if (opcode == D3DSIO_DCL) {
             const uint32_t reg = tokens[i + 2];
 
-            if (RegisterType(reg) == D3DSPR_INPUT || RegisterType(reg) == D3DSPR_OUTPUT) {
+            if (pixel2) {
+                if (RegisterType(reg) == D3DSPR_INPUT) {
+                    binary->inputSignature |= 1u << (BLS_SIGNATURE_COLOR0 + RegisterIndex(reg));
+                } else if (RegisterType(reg) == D3DSPR_TEXTURE) {
+                    binary->inputSignature |= 1u << (BLS_SIGNATURE_TEX0 + RegisterIndex(reg));
+                }
+            } else if (RegisterType(reg) == D3DSPR_INPUT || RegisterType(reg) == D3DSPR_OUTPUT) {
                 const uint32_t usage = tokens[i + 1] & 0x1F;
                 const uint32_t index = (tokens[i + 1] >> 16) & 0xF;
                 const int32_t bit = SignatureBit(usage, index);
@@ -134,10 +149,19 @@ bool BlsReflect(Binary* binary, std::string* error) {
                 }
             }
         } else if (length && opcode != D3DSIO_DEF && opcode != D3DSIO_DEFB && opcode != D3DSIO_DEFI) {
-            // Pixel shader outputs have no declaration: the first operand is the destination.
-            if (RegisterType(tokens[i + 1]) == D3DSPR_COLOROUT) {
-                binary->outputSignature |= 1u << (BLS_SIGNATURE_COLOR0 + RegisterIndex(tokens[i + 1]));
-            } else if (RegisterType(tokens[i + 1]) == D3DSPR_DEPTHOUT) {
+            // Outputs without a declaration: the first operand is the destination.
+            const uint32_t type = RegisterType(tokens[i + 1]);
+            const uint32_t index = RegisterIndex(tokens[i + 1]);
+
+            if (vertex2 && type == D3DSPR_RASTOUT) {
+                binary->outputSignature |= 1u << (index == 0 ? BLS_SIGNATURE_POSITION : index == 1 ? BLS_SIGNATURE_FOG : BLS_SIGNATURE_PSIZE);
+            } else if (vertex2 && type == D3DSPR_ATTROUT) {
+                binary->outputSignature |= 1u << (BLS_SIGNATURE_COLOR0 + index);
+            } else if (vertex2 && type == D3DSPR_OUTPUT) {
+                binary->outputSignature |= 1u << (BLS_SIGNATURE_TEX0 + index);
+            } else if (type == D3DSPR_COLOROUT) {
+                binary->outputSignature |= 1u << (BLS_SIGNATURE_COLOR0 + index);
+            } else if (type == D3DSPR_DEPTHOUT) {
                 binary->outputSignature |= 1u << BLS_SIGNATURE_DEPTH;
             }
         }

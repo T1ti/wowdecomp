@@ -41,25 +41,33 @@ foreach (target ShaderCompilerCore blis blsutil)
     target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS)
 endforeach ()
 
-# The shaders, laid out like the client's data: Shaders/Vertex/vs_3_0/*.bls and Shaders/Pixel/ps_3_0/*.bls. To try
-# them, put Shaders in a patch MPQ, or in the project folder of a build with WOWDECOMP_TOOL_FEATURES.
+# The shaders, laid out like the client's data: Shaders/Vertex/<target>/*.bls, Shaders/Pixel/<target>/*.bls and
+# Shaders/Effects/*.wfx. To see them in the client, put that Shaders directory in a patch MPQ or, in a build with
+# WOWDECOMP_TOOL_FEATURES, let WOWDECOMP_SHADER_OUTPUT_DIR be the Shaders directory of the project folder.
 get_filename_component(SHADER_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../Shaders ABSOLUTE)
-set(WOWDECOMP_SHADER_OUTPUT_DIR ${CMAKE_BINARY_DIR}/Shaders CACHE PATH "Where the Shaders target writes the BLS files")
+set(WOWDECOMP_SHADER_OUTPUT_DIR ${CMAKE_BINARY_DIR}/Shaders CACHE PATH "Where the Shaders target writes")
 
 file(GLOB_RECURSE SHADER_SOURCES CONFIGURE_DEPENDS ${SHADER_SOURCE_DIR}/*.hlsl ${SHADER_SOURCE_DIR}/*.hlsli)
-set(SHADER_STAMP ${CMAKE_CURRENT_BINARY_DIR}/Shaders.stamp)
+file(GLOB SHADER_EFFECTS CONFIGURE_DEPENDS ${SHADER_SOURCE_DIR}/Effects/*.wfx)
+
+# The directory is in the stamp's name, so that another directory is written even if no source changed.
+string(MD5 SHADER_OUTPUT_HASH "${WOWDECOMP_SHADER_OUTPUT_DIR}")
+set(SHADER_STAMP ${CMAKE_CURRENT_BINARY_DIR}/Shaders-${SHADER_OUTPUT_HASH}.stamp)
 
 add_custom_command(
     OUTPUT ${SHADER_STAMP}
     COMMAND blis ${SHADER_SOURCE_DIR}/Vertex -o ${WOWDECOMP_SHADER_OUTPUT_DIR}/Vertex
     COMMAND blis ${SHADER_SOURCE_DIR}/Pixel -o ${WOWDECOMP_SHADER_OUTPUT_DIR}/Pixel
+    COMMAND blsutil effects ${SHADER_SOURCE_DIR}/Effects ${WOWDECOMP_SHADER_OUTPUT_DIR}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${WOWDECOMP_SHADER_OUTPUT_DIR}/Effects
+    COMMAND ${CMAKE_COMMAND} -E copy ${SHADER_EFFECTS} ${WOWDECOMP_SHADER_OUTPUT_DIR}/Effects
     COMMAND ${CMAKE_COMMAND} -E touch ${SHADER_STAMP}
-    DEPENDS blis ${SHADER_SOURCES}
-    COMMENT "Compiling the shaders"
+    DEPENDS blis blsutil ${SHADER_SOURCES} ${SHADER_EFFECTS}
+    COMMENT "Compiling the shaders to ${WOWDECOMP_SHADER_OUTPUT_DIR}"
     VERBATIM
 )
 
-add_custom_target(Shaders DEPENDS ${SHADER_STAMP} SOURCES ${SHADER_SOURCES})
+add_custom_target(Shaders ALL DEPENDS ${SHADER_STAMP} SOURCES ${SHADER_SOURCES} ${SHADER_EFFECTS})
 # Only listed for the IDE: Visual Studio would run its own fxc on them.
 set_source_files_properties(${SHADER_SOURCES} PROPERTIES VS_TOOL_OVERRIDE "None")
 
@@ -67,9 +75,12 @@ set_source_files_properties(${SHADER_SOURCES} PROPERTIES VS_TOOL_OVERRIDE "None"
 set(WOWDECOMP_ORIGINAL_SHADERS "" CACHE PATH "The client's extracted Shaders directory, for the ShadersCompare target")
 
 if (WOWDECOMP_ORIGINAL_SHADERS)
+    # -b: the client has all its shaders for Shader Model 2, most of which are not restored.
     add_custom_target(ShadersCompare
         COMMAND blsutil compare ${WOWDECOMP_ORIGINAL_SHADERS}/Vertex/vs_3_0 ${WOWDECOMP_SHADER_OUTPUT_DIR}/Vertex/vs_3_0
         COMMAND blsutil compare ${WOWDECOMP_ORIGINAL_SHADERS}/Pixel/ps_3_0 ${WOWDECOMP_SHADER_OUTPUT_DIR}/Pixel/ps_3_0
+        COMMAND blsutil compare ${WOWDECOMP_ORIGINAL_SHADERS}/Vertex/vs_2_0 ${WOWDECOMP_SHADER_OUTPUT_DIR}/Vertex/vs_2_0 -b
+        COMMAND blsutil compare ${WOWDECOMP_ORIGINAL_SHADERS}/Pixel/ps_2_0 ${WOWDECOMP_SHADER_OUTPUT_DIR}/Pixel/ps_2_0 -b
         COMMENT "Comparing the shaders with the client's"
         VERBATIM
     )

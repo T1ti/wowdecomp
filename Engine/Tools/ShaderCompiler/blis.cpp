@@ -31,14 +31,19 @@ struct CmdLine {
 };
 
 // "dx_3_0" compiles to the profiles "vs_3_0" and "ps_3_0", which are also the client's directory names.
+//
+// onRequest: only for the sources that ask for it (#pragma blis require). The client has most of its shaders for
+// Shader Model 2 too, but the only ones restored here are those its Shader Model 3 path uses.
 struct ShaderModel {
     const char* name;
     const char* vertexTarget;
     const char* pixelTarget;
+    bool onRequest;
 };
 
 static const ShaderModel s_shaderModels[] = {
-    { "dx_3_0", "vs_3_0", "ps_3_0" },
+    { "dx_3_0", "vs_3_0", "ps_3_0", false },
+    { "dx_2_0", "vs_2_0", "ps_2_0", true },
 };
 
 static CmdLine s_cmdLine;
@@ -334,7 +339,7 @@ static void DoFile(const std::string& filename, const std::vector<const ShaderMo
             return;
         }
 
-        if (!shader.HasTarget(model->name)) {
+        if (!shader.HasTarget(model->name, model->onRequest)) {
             continue;
         }
 

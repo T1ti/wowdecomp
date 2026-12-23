@@ -33,7 +33,7 @@ class Shader {
     std::vector<Binary> binaries;
 
     bool ParsePragmas(const std::string& preprocessed, std::string* error);
-    bool HasTarget(const std::string& shaderModel) const;
+    bool HasTarget(const std::string& shaderModel, bool onRequest) const;
     uint32_t PermutationCount() const;
     const std::string& GetDefineValue(uint32_t permutation, size_t permute) const;
     Macros CreatePreprocessorMacros(const std::string& shaderModel, uint32_t permutation) const;

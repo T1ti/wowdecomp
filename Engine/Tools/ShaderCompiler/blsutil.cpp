@@ -180,7 +180,7 @@ static bool CompareFiles(const std::string& name, const std::string& original, c
     return matches[MATCH_INTERFACE].empty();
 }
 
-static int CompareCommand(const std::string& original, const std::string& built, bool verbose) {
+static int CompareCommand(const std::string& original, const std::string& built, bool verbose, bool onlyBuilt) {
     Totals totals;
     bool same = true;
 
@@ -198,6 +198,10 @@ static int CompareCommand(const std::string& original, const std::string& built,
         for (const std::string& name : names) {
             const std::string a = (fs::path(original) / name).string();
             const std::string b = (fs::path(built) / name).string();
+
+            if (onlyBuilt && !fs::exists(b)) {
+                continue;
+            }
 
             if (fs::file_size(a) == 0 && !fs::exists(b)) {
                 printf("%-32s empty in the client too\n", name.c_str());
@@ -255,11 +259,99 @@ static int DumpCommand(const std::string& filename, int permutation) {
     return 0;
 }
 
+// The shader names of an effect file, one pair per effect: "VertexShader(foo);" and "PixelShader(foo);".
+static std::vector<std::pair<std::string, std::string>> EffectShaders(const std::string& text) {
+    std::vector<std::pair<std::string, std::string>> effects;
+
+    for (size_t position = 0; (position = text.find("VertexShader(", position)) != std::string::npos; position++) {
+        const size_t vertex = position + strlen("VertexShader(");
+        const size_t pixel = text.find("PixelShader(", position);
+
+        if (pixel == std::string::npos) {
+            break;
+        }
+
+        const size_t pixelName = pixel + strlen("PixelShader(");
+        effects.emplace_back(text.substr(vertex, text.find(')', vertex) - vertex), text.substr(pixelName, text.find(')', pixelName) - pixelName));
+    }
+
+    return effects;
+}
+
+// The client says nothing of an effect whose shader does not exist, and Direct3D nothing of an interpolator that nobody
+// writes. shaders is the output directory of the Shaders target.
+static int EffectsCommand(const std::string& effectsDir, const std::string& shaders) {
+    uint32_t effects = 0;
+    uint32_t errors = 0;
+
+    for (const auto& entry : fs::directory_iterator(effectsDir)) {
+        std::string text;
+
+        if (entry.path().extension() != ".wfx" || !ReadTextFile(entry.path().string(), &text)) {
+            continue;
+        }
+
+        for (const auto& names : EffectShaders(text)) {
+            std::vector<Binary> vertex;
+            std::vector<Binary> pixel;
+            std::string error;
+            effects++;
+
+            if (!BlsLoad(shaders + "/Vertex/vs_3_0/" + names.first + ".bls", &vertex, &error)) {
+                fprintf(stderr, "%s : error : no vertex shader %s\n", entry.path().string().c_str(), names.first.c_str());
+                errors++;
+                continue;
+            }
+
+            if (!BlsLoad(shaders + "/Pixel/ps_3_0/" + names.second + ".bls", &pixel, &error)) {
+                fprintf(stderr, "%s : error : no pixel shader %s\n", entry.path().string().c_str(), names.second.c_str());
+                errors++;
+                continue;
+            }
+
+            for (uint32_t i = 0; i < pixel.size(); i++) {
+                const bool provided = std::any_of(vertex.begin(), vertex.end(), [&](const Binary& binary) {
+                    return (pixel[i].inputSignature & ~binary.outputSignature) == 0;
+                });
+
+                if (!provided) {
+                    fprintf(stderr, "%s : error : no permutation of %s writes all that %s reads in permute %u\n", entry.path().string().c_str(), names.first.c_str(), names.second.c_str(), i);
+                    errors++;
+                    break;
+                }
+            }
+        }
+    }
+
+    printf("%u effects, %u error(s)\n", effects, errors);
+    return errors || !effects ? 1 : 0;
+}
+
 int main(int argc, char** argv) {
     const std::string command = argc > 1 ? argv[1] : "";
 
-    if (command == "compare" && (argc == 4 || (argc == 5 && strcmp(argv[4], "-v") == 0))) {
-        return CompareCommand(argv[2], argv[3], argc == 5);
+    if (command == "compare" && argc >= 4) {
+        bool verbose = false;
+        bool onlyBuilt = false;
+        bool known = true;
+
+        for (int i = 4; i < argc; i++) {
+            if (strcmp(argv[i], "-v") == 0) {
+                verbose = true;
+            } else if (strcmp(argv[i], "-b") == 0) {
+                onlyBuilt = true;
+            } else {
+                known = false;
+            }
+        }
+
+        if (known) {
+            return CompareCommand(argv[2], argv[3], verbose, onlyBuilt);
+        }
+    }
+
+    if (command == "effects" && argc == 4) {
+        return EffectsCommand(argv[2], argv[3]);
     }
 
     if (command == "dump" && (argc == 3 || argc == 4)) {
@@ -268,8 +360,10 @@ int main(int argc, char** argv) {
 
     printf(
         "Usage:\n"
-        "blsutil compare <original> <built> [-v] : two BLS files, or two directories of them; fails if a\n"
+        "blsutil compare <original> <built> [-v] [-b] : two BLS files, or two directories of them; fails if a\n"
         "                                          file is missing or has other permutations, signatures or samplers\n"
+        "                                          -v: lists the identical files too, -b: skips what was not built\n"
+        "blsutil effects <Effects> <Shaders>     : checks that the shaders of the .wfx files exist and fit together\n"
         "blsutil dump <file> [permutation]       : signatures and disassembly\n");
     return 1;
 }
