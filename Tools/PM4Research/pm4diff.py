@@ -342,8 +342,8 @@ def diff_mslk(x, y, p, objs):
     me = 0xFFFF0000 | (y << 8) | x
     polys = [p.polygon(i) for i in range(len(p.msur))]
     t0 = time.time()
-    tris = G.to_stored(np.concatenate([o['tris'].reshape(-1, 3) for o in objs if len(o['tris'])])).reshape(-1, 3, 3)
-    links = G.link_floors(polys, tris, p.mscn[:len(polys)])
+    # on an edge the others by index here: when they were made is not in the file
+    links = G.link_floors(polys, G.sight(objs), p.mscn[:len(polys)], order=lambda a, b: b)
     own = p.link_owner()
     real = {}
     for j, r in enumerate(p.mslk):

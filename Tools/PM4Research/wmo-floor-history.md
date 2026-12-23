@@ -887,6 +887,40 @@ The text of `docs/PM4.md` until 2026-12-23, when the [tree](../../docs/PM4.md#ya
 > - **Order or not** (floors of other models under 2–6 cutters, `bound.py` scratch): 1675 of 2102 rings are right; on the floors with at most 5 cutters 1269 of 1473, the best order of the cutters 1395. So the order of the cutters is most of
 >   what is left there.
 
+### The links before the ordered cover (until 2026-12-23)
+
+Replaced by the [link rule as it is now](../../docs/PM4.md#link-rule).
+
+> **Which links exist (flags 1, 2, A solved; 4, C partly; `pm4gen.link_floors`).** Three passes: shared edges, then collinear links, then links over a gap. For polygon A's edge e and another polygon B:
+>
+> 1. **Shared edge (1).** Both ends of B's edge are e's ends, reversed, within 10 mm on every axis (the pool's "same point"). No portal. The edge, and the pair of polygons, take no other link.
+> 2. **Collinear (2).** Both ends of B's edge f lie within 0.1 yd of e's plane and f runs against e. **3. Over a gap (4).** f is B's edge most opposed to e.
+> 4. The link needs [a portal](../../docs/PM4.md#portals) of 4 corners or more. Of several edges the first e that sees its portal counts, and there the f with the largest portal.
+> 5. **Line of sight.** The middle of each portal (A's and B's) must be in clear sight of **both** polygons' graph points, **1/3 yd up**. Collision faces block from both sides; terrain does not. Blocked: 1 of 21,925 recorded
+>    collinear links and 1 of 2,233 over a gap, 151 and 59 of the wrong ones. The heights 0.30 / 0.32 / 0.35 / 0.36 yd block 74 / 24 / 5 / 9 of 6191 recorded pairs, 1/3 none.
+> 6. Both directions must have a link; one can be 2 and the other 4.
+> 7. **Cover (stands in for a rule we lack).** A gap link is refused when its portal's middle lies in the portal of a collinear link on the same edge, on either side, or when the pair has a collinear portal that is out of sight.
+>
+> Fed with the file's polygons and points and all objects' collision, whole tiles (directed links: recorded, generated, right; `pm4diff.py --stage mslk`):
+>
+> | tile | flag 1 | flags 2, A | flags 4, C |
+> |---|---|---|---|
+> | 32_23 | 2730, 2730, 2730 | 1723, 1770, 1723 | 245, 268, 235 |
+> | 29_18 | 5232, 5232, 5232 | 9431, 9631, 9429 | 497, 693, 485 |
+> | 29_19 | 754, 754, 754 | 1222, 1241, 1222 | 46, 79, 46 |
+> | 46_52 | 11746, 11754, 11746 | 9399, 9539, 9390 | 1453, 2191, 1426 |
+> | 60_1 | 2192, 2192, 2192 | 165, 176, 165 | 73, 74, 71 |
+>
+> The flag byte is right on all flag 1 and 2 links and on 99% of the others (bit 0x10 does not occur on these tiles); of 54 gap pairs with 8 on both directions, 25 have it on the side without a step (unexplained). The edge index is
+> right on 99.9%, the portal within 1 cm on 99%.
+>
+> - **The same links decide which floors stay:** [no link, no floor](../../docs/PM4.md#removed-floor).
+> - **Open:** a third of the generated gap links and 2% of the collinear ones are not in the file. Best witness: the footbridges 32_23 uid 1113551 and 1113552, identical polygons, different links (positions in the object's MSUR list:
+>   29–66 and 50–66 only on the second, 29–84 only on the first, 53–84 on both). [What does not explain them](../../docs/PM4.md#ruled-links).
+>
+> **Order and ids (verified).** In a polygon's window shared edges come first, then the collinear links, then those over a gap, each by edge index (every window of 32_23 and 46_52). Several links on one edge: the lower target first in about
+> 70% of the windows, open. Connection ids are numbered in order of first use along MSLK (309/309).
+
 ### The corner pool with the first pooled corner (until 2026-12-23)
 
 Replaced by the [pool as it is now](../../docs/PM4.md#corner-pool), which compares with the corners as they came in, the newest first. Scores then: 1340 / 5688 / 749 / 9064 / 1042.
