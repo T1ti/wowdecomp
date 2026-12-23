@@ -61,10 +61,12 @@ COVER_M2_FROM = 0.1                 # ... an M2's from this height on (a WMO's f
 WADE_DEPTH = 1.5                    # yd: water is liquid (0x08) where it is deeper
 CONTACT_REACH = 2.0                 # yd between a leaf's square and a polygon's bounding box
 CONTACT_ABOVE = 1.0                 # yd: a contact inside a polygon has the ground 0 to this far over it
-CONTACT_STEP = 1.5                  # yd: a contact on an edge, between plane and ground, and up from the leaf
+CONTACT_INSIDE = 0.05               # yd: a cell's centre this little outside a polygon is still inside it
+CONTACT_SIDE = 2.0                  # yd along s1 (not s0) from the cell's centre to a contact on an edge
+CONTACT_STEP = 1.5                  # yd in height from the cell's ground to it, up or down, and of the ground there over the plane
 CONTACT_PAST = 0.05                 # yd past the end of the edge
 CONTACT_EYE, CONTACT_AIM = 1 / 3, 1.0       # yd over the leaf's ground and over the contact: the line that must be free
-CONTACT_FAR = 2.65                  # yd from the cell's centre (stand-in, see contacts())
+CONTACT_SAME = 0.1                  # yd (xy): contacts this close, in one leaf or two that touch, are one: the shortest way stays
 CONTACT_CLEAR = 2.0                 # yd in height (stand-in, see contacts())
 # The bake's ground: 13 points of a 5 x 5 lattice over an ADT cell (row, column), each the middle of two of the cell's vertices: a b top left and
 # right, c d bottom, m inner. Three take the top right vertex for another one: (2, 0) is not a c, (3, 1) not c m, (4, 2) not c d.
@@ -985,15 +987,9 @@ def leaf_list(nodes, order):
     return out
 
 
-def object_triangles(objs):
-    """All placed collision triangles of the tile, stored frame (n, 3, 3)."""
-    T = [to_stored(o['tris']) for o in objs or () if len(o['tris'])]
-    return np.concatenate(T) if T else np.zeros((0, 3, 3))
-
-
 def contact_point(x, y, P, mscn, rect):
     """The contact of polygon P (stored frame) in a leaf (rect in cells): the leaf cell nearest the polygon's MSCN
-    point; its centre if inside the polygon (edge -1), else the perpendicular foot on the line of the edge the centre
+    point; its centre if inside the polygon or CONTACT_INSIDE yd outside (edge -1), else the perpendicular foot on the line of the edge the centre
     is furthest outside of, not clamped to the segment. Returns (point v, u in cells, edge index, outside distance
     in cells, the foot's parameter t along the edge)."""
     u = (P[:, 1] - x * TILE) / CELL
@@ -1007,7 +1003,7 @@ def contact_point(x, y, P, mscn, rect):
     du, dv = np.roll(u, -1) - u, np.roll(v, -1) - v
     out = -(du * (V - v) - dv * (U - u)) * np.sign(area) / np.maximum(np.hypot(du, dv), 1e-12)
     k = int(np.argmax(out))
-    if out[k] <= 0:
+    if out[k] * CELL <= CONTACT_INSIDE:
         return V, U, -1, 0.0, 0.0
     t = ((U - u[k]) * du[k] + (V - v[k]) * dv[k]) / max(du[k] ** 2 + dv[k] ** 2, 1e-12)
     return v[k] + t * dv[k], u[k] + t * du[k], k, float(out[k]), float(t)
@@ -1017,17 +1013,18 @@ def plane_z(n, d, s0, s1):
     return -(n[0] * s0 + n[1] * s1 + d) / n[2] if abs(n[2]) > 1e-9 else np.nan
 
 
-def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, tris, water=None):
+def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
     """MPRL records: for every terrain leaf that is not under an object (no bit 0x10) and every polygon whose bounding box
     comes within CONTACT_REACH yd of the leaf's square, the contact_point(), when it is kept (docs/PM4.md, "Ground contacts: MPRL"):
       waterline (edge -1): in a liquid leaf, a polygon that goes through the water's surface is met on its line in it: the middle of the
                           part within CONTACT_REACH yd of the leaf's square;
       interior (edge -1): the cell's ground lies 0 to CONTACT_ABOVE yd over the polygon; stored at the ground;
       edge point:         stored at the polygon's plane or at the ground of the cell the point lies in (cell_ground), whichever is higher.
-                          The two are at most CONTACT_STEP yd apart, and the point is at most that far over the ground of the leaf's cell.
+                          The ground there is at most CONTACT_STEP yd over the plane. From the ground of the leaf's cell the point is at most
+                          that far up or down and at most CONTACT_SIDE yd along s1; along s0 only CONTACT_REACH limits it.
                           It lies on the edge, not past its ends, and a straight line from CONTACT_EYE over the leaf's cell to CONTACT_AIM
-                          over the point meets none of tris, the objects' triangles.
-    Standing in for a refusal that is not known: no edge point farther than CONTACT_FAR yd from the cell's centre, none with another
+                          over the point is free (seen: the sight() of the objects).
+    Of contacts at one place the shortest stays (_shortest_ways). Standing in for a refusal that is not known: no edge point with another
     polygon on the straight way to it. ground: cell_ground(); water: MH2O heights per cell. Returns a list of dicts in MPRL order
     (leaf order, then polygon index)."""
     if not polys:
@@ -1058,19 +1055,39 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, tris, water=None):
                 under = ground[min(max(int(np.floor(V)), 0), CELLS - 1), min(max(int(np.floor(U)), 0), CELLS - 1)]
                 top, P = max(z, under), polys[i]
                 past = max(-along, along - 1, 0) * np.hypot(*(np.asarray(P[(e + 1) % len(P)]) - P[e])[:2])
-                if not (abs(z - under) <= CONTACT_STEP and top - here <= CONTACT_STEP and past <= CONTACT_PAST and dist * CELL <= CONTACT_FAR):
+                side = abs(s1 - (base[1] + (cu + .5) * CELL))
+                if not (under - z <= CONTACT_STEP and abs(top - here) <= CONTACT_STEP and side <= CONTACT_SIDE and past <= CONTACT_PAST):
                     continue
                 rec['p'] = (s0, s1, top)
-            rec['from'] = (*(base + [(cv + .5) * CELL, (cu + .5) * CELL]), here)
+            rec['from'], rec['rect'] = (*(base + [(cv + .5) * CELL, (cu + .5) * CELL]), here), (x0, y0, x1, y1)
             out.append(rec)
     if not out:
         return out
     a, b = np.array([r['from'] for r in out]), np.array([r['p'] for r in out])
     keep = np.array([r['edge'] < 0 for r in out])
     edge = np.flatnonzero(~keep)
-    seen = edge[~SegmentTest(tris).hit(a[edge] + [0, 0, CONTACT_EYE], b[edge] + [0, 0, CONTACT_AIM])]
-    keep[seen] = [not _floor_between(a[q], b[q], out[q]['surface'], polys, lo, hi, normals_, ds) for q in seen]
-    return [r for r, w in zip(out, keep) if w]
+    edge = edge[~seen.hit(a[edge] + [0, 0, CONTACT_EYE], b[edge] + [0, 0, CONTACT_AIM])]
+    keep[edge] = [not _floor_between(a[q], b[q], out[q]['surface'], polys, lo, hi, normals_, ds) for q in edge]
+    return _shortest_ways([r for r, w in zip(out, keep) if w])
+
+
+def _shortest_ways(found):
+    """The contacts without those that lead to the place (CONTACT_SAME yd in xy) of one with a shorter way from its cell, in the same leaf or in
+    one that touches it. The shortest go first, and only a contact that stays takes its place."""
+    way = [math.hypot(r['p'][0] - r['from'][0], r['p'][1] - r['from'][1]) for r in found]
+    stay, at = [], collections.defaultdict(list)
+    for i in sorted(range(len(found)), key=way.__getitem__):
+        (s0, s1, _), (x0, y0, x1, y1) = found[i]['p'], found[i]['rect']
+        cell = int(s0 // 1), int(s1 // 1)
+        near = [j for a in (-1, 0, 1) for b in (-1, 0, 1) for j in at.get((cell[0] + a, cell[1] + b), ())]
+        for j in near:
+            (q0, q1, _), (a0, b0, a1, b1) = found[j]['p'], found[j]['rect']
+            if way[j] < way[i] and math.hypot(q0 - s0, q1 - s1) < CONTACT_SAME and max(x0 - a1, a0 - x1, y0 - b1, b0 - y1) <= 1:
+                break
+        else:
+            stay.append(i)
+            at[cell].append(i)
+    return [found[i] for i in sorted(stay)]
 
 
 def _waterline(P, w, lo, hi):
@@ -2327,8 +2344,8 @@ def _facing_edges(polys):
 def sight(objs):
     """The SegmentTest of the objects' collision triangles as placed: a WMO's block a line up to WMO_RAY_SLACK past their edges."""
     objs = [o for o in objs if len(o['tris'])]
-    return SegmentTest(to_stored(np.concatenate([o['tris'].reshape(-1, 3) for o in objs])),
-                       slack=np.concatenate([np.full(len(o['tris']), WMO_RAY_SLACK if o['kind'] == 'wmo' else 0.0) for o in objs]))
+    return SegmentTest(to_stored(np.concatenate([np.zeros((0, 3))] + [o['tris'].reshape(-1, 3) for o in objs])),
+                       slack=np.concatenate([np.zeros(0)] + [np.full(len(o['tris']), WMO_RAY_SLACK if o['kind'] == 'wmo' else 0.0) for o in objs]))
 
 
 def link_floors(polys, tris, centres=None, made=None, order=None):
@@ -2562,7 +2579,7 @@ def tile_file(x, y, objs, polys=None, around=None):
     if T is not None:
         nodes, order = build_mprr(T, Lq)
         found = contacts(x, y, leaf_list(nodes, order), [q['P'] for q in polys], [q['mscn'] for q in polys], [n for n, _ in planes],
-                         [d for _, d in planes], terrain['gz'], object_triangles(objs), terrain['wl'])
+                         [d for _, d in planes], terrain['gz'], sight(objs), terrain['wl'])
         mprl = np.zeros(len(found), pm4lib.MPRL_DT)
         for j, c in enumerate(found):
             mprl[j] = (y << 8 | x, -1, c['surface'], 0x8000, (c['p'][1], c['p'][2], c['p'][0]), c['edge'], 0x3FFF if c['edge'] < 0 else 0)

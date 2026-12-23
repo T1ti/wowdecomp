@@ -921,6 +921,24 @@ Explained by the [plane and corner tests in float32](../../docs/PM4.md#merge-f32
 >   1132 / 530 / 1438; straight 0.01 1134 / 539 / 1443, 0.02 1146 / 548 / 1457, 0.028 1162 / 561 / 1464, 0.035 1173 / 561 / 1417, 0.045 1147 / 561 / 1385;
 > - on 116 WMOs with the walk (29449 different rings): inward 0.0008 / 0.0009 / 0.00095 / 0.00105 / 0.0012 −33 / −30 / −1 / −7 / −19, straight² 0.0008 / 0.0009 / 0.0011 −85 / −34 / −32;
 
+### The contacts before the box (until 2026-12-23)
+
+Replaced by the [contact rule as it is now](../../docs/PM4.md#contact-rule).
+
+> - **Interior point:** the ground lies 0 to 1 yd over the polygon. All 558 recorded ones of 60_1, 32_23, 46_52 and 20_38 whose cell's centre is inside the polygon, and 3 others; 19 more are recorded as interior where our reading gives an edge point.
+> - **Edge point:** plane and ground at the point at most **1.5 yd** apart (98% of the 2048); the point at most 1.5 yd over the ground of the leaf's cell; not past the end of the edge (0.05 yd, 97%); and a **line of sight**: from 1/3 yd over the ground of the leaf's cell to 1 yd over the point no
+>   collision triangle is in the way. The line refuses 0 of 775 recorded points on unlinked edges of 32_23 and 429 of 700 others.
+> **Open: what refuses the others.** With the limits alone 1947 of the 2048 recorded edge points are found, and 1980 others. The generator refuses the points farther than 2.65 yd from the cell's centre and those with another polygon on the straight way; both stand in for the
+> rule. Found of recorded, too many, fed with the file's polygons and leaves:
+>
+> | | 32_23 | 60_1 | 46_52 | 20_38 | 31_22 |
+> |---|---|---|---|---|---|
+> | interior, dry | 95 / 99, 0 | 204 / 206, 1 | 107 / 110, 1 | 151 / 162, 1 | 201 / 214, 0 |
+> | edge, dry | 823 / 1047, 79 | 81 / 183, 9 | 596 / 810, 105 | 1251 / 1598, 155 | 86 / 157, 31 |
+> | in liquid leaves | – | – | – | 946 / 967, 713 | 154 / 230, 81 |
+>
+> 60_1 shows it best: every one of the 56 candidates with nothing in between is recorded; of the 123 where only another polygon lies in between, at an edge the two share, 49 are. [What was tried](../../docs/PM4.md#contact-tests).
+
 ### The links before the ordered cover (until 2026-12-23)
 
 Replaced by the [link rule as it is now](../../docs/PM4.md#link-rule).

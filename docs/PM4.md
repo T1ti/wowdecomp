@@ -382,19 +382,23 @@ Positions are within one float32 step (2 mm) of the formula; the bake's order of
 <a id="contact-rule"></a>**Existence (limits verified, one refusal open; `pm4gen.contacts`).** No contact attaches to a covered leaf (0x11). A polygon is a candidate for a leaf when its bounding box comes within **2 yd** of the leaf's square: 0 of 2048 recorded edge contacts of 60_1, 32_23 and
 46_52 lie outside, the farthest at 1.998.
 
-- **Interior point:** the ground lies 0 to 1 yd over the polygon. All 558 recorded ones of 60_1, 32_23, 46_52 and 20_38 whose cell's centre is inside the polygon, and 3 others; 19 more are recorded as interior where our reading gives an edge point.
-- **Edge point:** plane and ground at the point at most **1.5 yd** apart (98% of the 2048); the point at most 1.5 yd over the ground of the leaf's cell; not past the end of the edge (0.05 yd, 97%); and a **line of sight**: from 1/3 yd over the ground of the leaf's cell to 1 yd over the point no
-  collision triangle is in the way. The line refuses 0 of 775 recorded points on unlinked edges of 32_23 and 429 of 700 others.
+- **Interior point:** the cell's centre is inside the polygon or up to **0.05 yd** outside (304 of 329 contacts recorded as interior where we had found an edge point; recorded edge points start there), and the ground lies 0 to 1 yd over the polygon.
+- **Edge point:** seen from the cell's centre and ground, the point is at most **2 yd away along s1** and at most **1.5 yd up or down**. A box in the first two of the three stored coordinates: along s0 only the 2 yd of the candidates limits it, probably an axis forgotten in the bake. Both limits are sharp on 45 tiles (recorded / others along s1 at
+  2.000 yd 7 / 1, then 4 / 11, 1 / 23, 1 / 40, 0 / 72; in height 30 / 0 up to 1.499, then 6 / 10, 2 / 42). The ground at the point is at most 1.5 yd over the plane; the plane may be any height over the ground. The point is not past the end of the edge (0.05 yd).
+- **Line of sight** to an edge point: from 1/3 yd over the ground of the leaf's cell to 1 yd over the point no collision triangle is in the way (a WMO's up to [0.01 past its edges](#ray-slack)). The line refuses 0 of 775 recorded points on unlinked edges of 32_23 and 429 of 700 others.
+- **One contact per place (`_shortest_ways`).** Of contacts within 0.1 yd of each other seen from above, in one leaf or in two that touch, the one with the shortest way from its cell stays; shortest first, and only one that stays refuses others. Dry pairs with a clear way: 900 refused and 43 kept in touching leaves, 12 and 80 in leaves apart.
 - **Waterline:** in a liquid leaf a polygon that goes through the water's surface is met on its line in it, at the middle of the part within the same 2 yd box around the leaf: 905 of 925 on 20_38 within 2 cm. Edge index −1. No line of sight.
 
-**Open: what refuses the others.** With the limits alone 1947 of the 2048 recorded edge points are found, and 1980 others. The generator refuses the points farther than 2.65 yd from the cell's centre and those with another polygon on the straight way; both stand in for the
-rule. Found of recorded, too many, fed with the file's polygons and leaves:
+**Open: another polygon on the way.** Without these limits 25,970 of the 25,979 recorded dry edge points of 45 tiles are candidates. Of the candidates that meet every rule above but have another floor polygon on the straight way, 7259 are recorded and 17,021 are not; the generator refuses them all. The decision belongs to
+the polygon and its edge: two leaves at one edge agree in 84% (52% by chance), while the two sides of an edge and two edges of a polygon are independent. Found of recorded, too many, fed with the file's polygons and leaves:
 
 | | 32_23 | 60_1 | 46_52 | 20_38 | 31_22 |
 |---|---|---|---|---|---|
-| interior, dry | 95 / 99, 0 | 204 / 206, 1 | 107 / 110, 1 | 151 / 162, 1 | 201 / 214, 0 |
-| edge, dry | 823 / 1047, 79 | 81 / 183, 9 | 596 / 810, 105 | 1251 / 1598, 155 | 86 / 157, 31 |
-| in liquid leaves | – | – | – | 946 / 967, 713 | 154 / 230, 81 |
+| interior, dry | 97 / 99, 1 | 206 / 206, 2 | 110 / 110, 1 | 161 / 162, 2 | 203 / 214, 1 |
+| edge, dry | 856 / 1047, 26 | 88 / 183, 0 | 619 / 810, 20 | 1372 / 1598, 32 | 103 / 157, 2 |
+| in liquid leaves | – | – | – | 826 / 967, 167 | 151 / 230, 69 |
+
+45 tiles, before and with these rules (2026-12-23): dry edge 15,605 / 25,979, 2787 too many → 17,307, 646; interior 8191 / 8329, 123 → 8190, 222; edges in water 1027 / 1668, 207 → 1115, 95; waterline 2449 / 2843, 1403 → 2141, 335 (308 right ones lost for 1068 fewer wrong ones: groups of three or more often keep two).
 
 60_1 shows it best: every one of the 56 candidates with nothing in between is recorded; of the 123 where only another polygon lies in between, at an edge the two share, 49 are. [What was tried](#contact-tests).
 
@@ -795,8 +799,8 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 | links to other tiles, flag 4 | 0 / 0 | 5 / 15, +1 | 4 / 10, +2 | 2 / 9, +1 | 0 / 0 |
 | MPRR cells of the same type | 262136 / 262144 | – | – | 262014 / 262144 | 262104 / 262144 |
 | MPRR leaves (square, type, liquid height) | 8048 / 8059 | – | – | 8338 / 8500 | 3546 / 3595 |
-| MPRL contacts (leaf square, polygon) | 914 / 1146 | – | – | 701 / 920 | 274 / 389 |
-| MPRL position (2 cm) | 122, 882 / 914 | – | – | 82, 690 / 701 | 26, 273 / 274 |
+| MPRL contacts (leaf square, polygon) | 946 / 1146 | – | – | 723 / 920 | 280 / 389 |
+| MPRL position (2 cm) | 126, 912 / 946 | – | – | 83, 715 / 723 | 26, 280 / 280 |
 
 **[MSHD](#mshd)** is right on 29_18, 29_19, 46_52 and 60_1; on 32_23 the height is 101 for 106 (the water wheel's box). Not comparable: the root ADTs of 29_18 and 29_19 are not in the data folder, so their MPRR and MPRL cannot be generated.
 
@@ -808,8 +812,8 @@ Each stage alone, 32_23:
 | MPRR liquid heights | 6870 / 6870 | |
 | MPRR nodes from the file's cell types | identical | |
 | MSCN polygon points | 1900 / 1900 within 4 mm, 1824 bit for bit | |
-| MPRL interior contacts | 95 / 99 (0 extra) | |
-| MPRL edge contacts | 823 / 1047 (79 extra) | what refuses the last ones is open |
+| MPRL interior contacts | 97 / 99 (1 extra) | |
+| MPRL edge contacts | 856 / 1047 (26 extra) | [another polygon on the way](#contact-rule): open |
 | MSLK same-tile links (owner, edge, target) | 4681 / 4698, flags 4679 | 39 extra; on an edge the others by index |
 | MSUR class byte on matched WMO floors | 1349 / 1349 | |
 
@@ -837,14 +841,14 @@ Each rule turned off alone (gained / lost): the [tree](#yard-tree) of the own cu
 
 1. **The own cut's last bit** ([one float32 step](#height-step) in the new corners): 13 or more of the 23 missed floors.
 2. **The gap links** ([the link rule](#link-rule)): what refuses the last 505 the file lacks.
-3. **MPRL edge contacts**: [what refuses](#contact-rule) a third of those within the limits; likely the same rule as for the gap links.
+3. **MPRL edge contacts**: which of those with [another polygon on the way](#contact-rule) are kept (7259 of 24,280 on 45 tiles).
 
 More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-history.md#own-cut-what-is-still-wrong).
 
 ### Open questions
 
 1. MSLK: what refuses the last gap links (flag 4).
-2. MPRL: what [refuses](#contact-rule) contacts that meet every limit found (1947 of 3927 dry edge points, 919 of 1621 in water).
+2. MPRL: which contacts with [another polygon on the way](#contact-rule) are kept.
 3. The own cut's bits on 60_1, and why some models round the length and others do not ([the cut in float32](#cut-float32)).
 4. Object cover: sheets with two faces at one height (46_52, about 60 cells).
 5. The exact 1.45–1.61 yd limit for bit 0x04 floors.
@@ -882,7 +886,10 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
 - Position: the nearest point of the polygon (clamped to the edges) 95.3%; the area centroid instead of the MSCN point
   (9 of 2121 cells wrong); the first or last outward edge 91–93%. The waterline's middle 179 of 925, its point nearest to the graph point, the cell or the leaf 8–18.
 - Existence: distance from the polygon or from its unlinked edges to the leaf (Jaccard 0.37); foot within 2.5 cells, edge without a link (0.56).
-- <a id="contact-tests"></a>**What refuses the last edge points** (60_1, 32_23, 46_52; Jaccard): all limits and sight 0.48; and no link on the edge 0.59; no other polygon on the way 0.65, and at most 2.2 / 2.65 yd 0.64 / 0.68 (the generator's). Not sharp: other open leaves on the way; distances between
+- <a id="contact-tests"></a>**What refuses the edge points with another polygon on the way** (7259 recorded, 17,021 not, 45 tiles): every straight line between cell, point, plane, both polygons' graph points and the edge's middle at 9 heights (the best blocks 35% of the refused and 19% of the recorded); the start or end of the way moved by
+  half cells; polygons of covered leaves; the order of the two polygons in trees of 1 to 133 yd, by corners, graph points or index (27 to 38% recorded whichever is first); the other polygon a contact of the leaf already (0.32 when the two are linked, 0.21 when not, 0.5 when it is no contact); a link on the edge; walls, drops and faces at the edge;
+  the depth of the point in the other polygon (30% recorded at every depth from −0.5 to +0.5 yd). Where the other polygon ends well before the point, more are recorded the deeper it lies under the way (65% at 1.5–2 yd, 20% near 0, 3% over it). About 40 measures in boosted trees, whole tiles held out: 72% right, always refusing 70%.
+- **Before the box and the one contact per place: what refuses the last edge points** (60_1, 32_23, 46_52; Jaccard): all limits and sight 0.48; and no link on the edge 0.59; no other polygon on the way 0.65, and at most 2.2 / 2.65 yd 0.64 / 0.68 (the generator's). Not sharp: other open leaves on the way; distances between
   leaf, foot and polygon in any norm (at best 330 of 4357 wrong, at 2.02 yd along the axes); whole cells away; leaf size; rank by distance among the leaf's or the polygon's candidates; the foot in a link's portal; sight from the polygon's graph point (17–81 recorded refused
   on 32_23); a way through another polygon of the leaf (1.05 times as long or less: 16 recorded, 80 others) or through a neighbour leaf (no separation).
 - The waterline points: sight at any height (recorded and others blocked alike), and the same list.
