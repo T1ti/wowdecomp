@@ -448,7 +448,13 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     W_ = np.floor((np.stack([p.mprl['p'][:, 2] - 23 * TILE, p.mprl['p'][:, 0] - 32 * TILE]) / pg.CELL)).astype(int).clip(0, 511)
     under_ = np.array([pg.plane_z(p.msur['nrm'][r['surface']], p.msur['d'][r['surface']], r['p'][2], r['p'][0]) for r in p.mprl])
     under_ = np.where(p.mprl['edge'] >= 0, np.maximum(under_, det['gz'][W_[0], W_[1]]), det['gz'][W_[0], W_[1]])
-    count('32_23 MPRL heights: the ground of the cell as the bake reads it (pm4gen.CELL_GROUND), on an edge the plane when it is higher (< 0.01 yd; 1 off expected)', int((abs(under_ - p.mprl['p'][:, 1]) < .01).sum()), len(under_))
+    count('32_23 MPRL heights: the ground of the cell as the bake reads it (pm4gen.cell_ground), on an edge the plane when it is higher (< 0.01 yd; 1 off expected)', int((abs(under_ - p.mprl['p'][:, 1]) < .01).sum()), len(under_))
+    leaves_, raw_, leaf_ = pd.blizzard_leaves(p)
+    owner_ = pd.mprl_owner(p, raw_, leaf_)
+    real_ = {(int(owner_[j]), int(r['surface'])): r['p'] for j, r in enumerate(p.mprl)}
+    found_ = pg.contacts(32, 23, leaves_, [p.polygon(i) for i in range(len(p.msur))], p.mscn[:len(p.msur)], p.msur['nrm'], p.msur['d'], det['gz'], pg.sight(objs), det['wl'])
+    pair_ = [(real_[r['leaf'], r['surface']], np.float32([r['p'][1], r['p'][2], r['p'][0]])) for r in found_ if (r['leaf'], r['surface']) in real_]
+    count('32_23 MPRL positions in float32: cell centre, foot on the side plane of the edge, height on the plane or ground; bit for bit (all expected)', sum(np.array_equal(a, b) for a, b in pair_), len(pair_))
     gl = [q for o in objs if o['kind'] == 'm2' for q in pg.m2_floors(32, 23, o, objs)]
     obs = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3)]
     mp, _ = pd.match_polygons(obs, [q['P'] for q in gl])

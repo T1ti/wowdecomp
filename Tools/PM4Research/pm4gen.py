@@ -63,8 +63,7 @@ CONTACT_REACH = 2.0                 # yd between a leaf's square and a polygon's
 CONTACT_ABOVE = 1.0                 # yd: a contact inside a polygon has the ground 0 to this far over it
 CONTACT_INSIDE = 0.05               # yd: a cell's centre this little outside a polygon is still inside it
 CONTACT_SIDE = 2.0                  # yd along s1 (not s0) from the cell's centre to a contact on an edge
-CONTACT_STEP = 1.5                  # yd in height from the cell's ground to it, up or down, and of the ground there over the plane
-CONTACT_PAST = 0.05                 # yd past the end of the edge
+CONTACT_STEP = 1.5                  # yd in height from the cell's ground to the polygon's plane at the point, up or down
 CONTACT_EYE, CONTACT_AIM = 1 / 3, 1.0       # yd over the leaf's ground and over the contact: the line that must be free
 CONTACT_SAME = 0.1                  # yd (xy): contacts this close, in one leaf or two that touch, are one: the shortest way stays
 CONTACT_CLEAR = 2.0                 # yd in height (stand-in, see contacts())
@@ -73,8 +72,6 @@ CONTACT_CLEAR = 2.0                 # yd in height (stand-in, see contacts())
 GROUND_POINTS = {(0, 0): 'aa', (0, 2): 'ab', (0, 4): 'bb', (1, 1): 'am', (1, 3): 'bm', (2, 0): 'bc', (2, 2): 'mm', (2, 4): 'bd',
                  (3, 1): 'bm', (3, 3): 'dm', (4, 0): 'cc', (4, 2): 'bd', (4, 4): 'dd'}
 _LATTICE = np.array([[[GROUND_POINTS.get((i, j), '').count(v) / 2 for v in 'abcdm'] for j in range(5)] for i in range(5)])
-# weights of a b c d m per cell of the ADT cell: a cell's ground is the mean of the two lattice points among its corners
-CELL_GROUND = (_LATTICE[:4, :4] + _LATTICE[:4, 1:] + _LATTICE[1:, :4] + _LATTICE[1:, 1:]) / 2
 
 
 # ================================================================ adopted flags, by stage
@@ -377,10 +374,13 @@ def cover_cells(tris_s, x, y, zlo, zhi, shrink=0.0):
 
 
 def cell_ground(H, inner):
-    """The bake's ground (CELLS x CELLS): of the cells (CELL_GROUND), used for the liquid depth, the cover and the contacts, and at their low
-    corners, right where the bake has a lattice point (the centres of the quadtree's squares), 0 elsewhere."""
-    V = np.stack([H[:-1, :-1], H[:-1, 1:], H[1:, :-1], H[1:, 1:], inner], -1)
-    return [np.einsum('abv,ijv->aibj', V, w).reshape(CELLS, CELLS) for w in (CELL_GROUND, _LATTICE[:4, :4])]
+    """The bake's ground (CELLS x CELLS), in float32: of the cells, each the mean of the two lattice points among its corners, used for the liquid
+    depth, the cover and the contacts, and at their low corners, right where the bake has a lattice point (the centres of the quadtree's
+    squares), 0 elsewhere."""
+    V = np.stack([H[:-1, :-1], H[:-1, 1:], H[1:, :-1], H[1:, 1:], inner], -1).astype(np.float32).astype(np.float64)
+    points = np.einsum('abv,ijv->abij', V, _LATTICE).astype(np.float32).astype(np.float64)
+    cells = ((points[..., :4, :4] + points[..., :4, 1:] + points[..., 1:, :4] + points[..., 1:, 1:]) / 2).astype(np.float32).astype(np.float64)
+    return [g.transpose(0, 2, 1, 3).reshape(CELLS, CELLS) for g in (cells, points[..., :4, :4])]
 
 
 def cell_normal_z(H, inner):
@@ -1027,26 +1027,38 @@ def leaf_list(nodes, order):
     return out
 
 
-def contact_point(x, y, P, mscn, rect):
-    """The contact of polygon P (stored frame) in a leaf (rect in cells): the leaf cell nearest the polygon's MSCN
-    point; its centre if inside the polygon or CONTACT_INSIDE yd outside (edge -1), else the perpendicular foot on the line of the edge the centre
-    is furthest outside of, not clamped to the segment. Returns (point v, u in cells, edge index, outside distance
-    in cells, the foot's parameter t along the edge)."""
-    u = (P[:, 1] - x * TILE) / CELL
-    v = (P[:, 0] - y * TILE) / CELL
-    area = (u * np.roll(v, -1) - np.roll(u, -1) * v).sum()
-    gu = (float(mscn[1]) - x * TILE) / CELL
-    gv = (float(mscn[0]) - y * TILE) / CELL
-    x0, y0, x1, y1 = rect
-    U = np.clip(np.floor(gu), x0, x1) + 0.5
-    V = np.clip(np.floor(gv), y0, y1) + 0.5
-    du, dv = np.roll(u, -1) - u, np.roll(v, -1) - v
-    out = -(du * (V - v) - dv * (U - u)) * np.sign(area) / np.maximum(np.hypot(du, dv), 1e-12)
-    k = int(np.argmax(out))
-    if out[k] * CELL <= CONTACT_INSIDE:
-        return V, U, -1, 0.0, 0.0
-    t = ((U - u[k]) * du[k] + (V - v[k]) * dv[k]) / max(du[k] ** 2 + dv[k] ** 2, 1e-12)
-    return v[k] + t * dv[k], u[k] + t * du[k], k, float(out[k]), float(t)
+def cell_centre(tile, cell, first, cells):
+    """The centre of a cell along one axis (stored frame) as the bake has it, in float32: the box of the chunk halved down to the leaf (its first
+    cell, its cells a side), then the cells before it and half a cell."""
+    side, chunk, step = (float(np.float32(TILE / n)) for n in (1, 16, CELLS))
+    low = _f32(_f32(tile * side) + _f32(first // 32 * chunk))
+    high, at, size = _f32(low + chunk), first // 32 * 32, 32
+    while size > cells:
+        size //= 2
+        middle = _f32(_f32(low + high) * 0.5)
+        if first >= at + size:
+            low, at = middle, at + size
+        else:
+            high = middle
+    return _f32(_f32(low + _f32((cell - first) * step)) + _f32(step / 2))
+
+
+def contact_point(sides, c0, c1):
+    """(edge, s0, s1): where the polygon with these side planes (_edge_planes) is met from a cell's centre. The centre itself (edge -1) when it is
+    inside, up to CONTACT_INSIDE yd out; otherwise the foot of the perpendicular on an edge the centre is outside of, when the foot is inside by the
+    same measure: the last such edge. None without one."""
+    def out(s0, s1):
+        return [_f32(_f32(_f32(n0 * s0) + _f32(n1 * s1)) - d) for n0, n1, d in sides]
+
+    away = out(c0, c1)
+    if min(away) >= -CONTACT_INSIDE:
+        return -1, c0, c1
+    for e in reversed(range(len(sides))):
+        if away[e] < 0:
+            s0, s1 = _f32(c0 - _f32(sides[e][0] * away[e])), _f32(c1 - _f32(sides[e][1] * away[e]))
+            if min(out(s0, s1)) >= -CONTACT_INSIDE:
+                return e, s0, s1
+    return None
 
 
 def plane_z(n, d, s0, s1):
@@ -1055,15 +1067,16 @@ def plane_z(n, d, s0, s1):
 
 def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
     """MPRL records: for every terrain leaf that is not under an object (no bit 0x10) and every polygon whose bounding box
-    comes within CONTACT_REACH yd of the leaf's square, the contact_point(), when it is kept (docs/PM4.md, "Ground contacts: MPRL"):
+    comes within CONTACT_REACH yd of the leaf's square, one contact, when it is kept (docs/PM4.md, "Ground contacts: MPRL"). It is made from the
+    centre (cell_centre) of the leaf's cell nearest to the polygon's MSCN point in 3D, the cell at its ground:
       waterline (edge -1): in a liquid leaf, a polygon that goes through the water's surface is met on its line in it: the middle of the
                           part within CONTACT_REACH yd of the leaf's square;
-      interior (edge -1): the cell's ground lies 0 to CONTACT_ABOVE yd over the polygon; stored at the ground;
-      edge point:         stored at the polygon's plane or at the ground of the cell the point lies in (cell_ground), whichever is higher.
-                          The ground there is at most CONTACT_STEP yd over the plane. From the ground of the leaf's cell the point is at most
-                          that far up or down and at most CONTACT_SIDE yd along s1; along s0 only CONTACT_REACH limits it.
-                          It lies on the edge, not past its ends, and a straight line from CONTACT_EYE over the leaf's cell to CONTACT_AIM
-                          over the point is free (seen: the sight() of the objects).
+      interior (edge -1): the centre is inside (contact_point) and its ground 0 to CONTACT_ABOVE yd over the polygon; stored at the ground;
+      edge point:         the foot of the perpendicular on an edge (contact_point), at most CONTACT_SIDE yd away along s1 (along s0 only
+                          CONTACT_REACH limits it), the plane there at most CONTACT_STEP yd over or under the cell's ground, and a straight line
+                          from CONTACT_EYE over the cell to CONTACT_AIM over the point free (seen: the sight() of the objects). Stored at the
+                          plane or at the ground of the cell the point lies in (cell_ground), whichever is higher.
+    All in float32, as the bake has it.
     Of contacts at one place the shortest stays (_shortest_ways). Standing in for a refusal that is not known: no edge point with another
     polygon on the straight way to it. ground: cell_ground(); water: MH2O heights per cell. Returns a list of dicts in MPRL order
     (leaf order, then polygon index)."""
@@ -1071,35 +1084,41 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
         return []
     lo, hi = np.array([np.min(P, 0) for P in polys], float), np.array([np.max(P, 0) for P in polys], float)
     base = np.array([y * TILE, x * TILE])
-    out, eyes, aims = [], [], []
+    out, sides = [], {}
     for k, t, (x0, y0, x1, y1), lq in leaves:
         if t & 0x10:
             continue
         a, b = base + [y0 * CELL, x0 * CELL], base + [(y1 + 1) * CELL, (x1 + 1) * CELL]
+        C0 = np.array([cell_centre(y, v, y0, y1 - y0 + 1) for v in range(y0, y1 + 1)])
+        C1 = np.array([cell_centre(x, u, x0, x1 - x0 + 1) for u in range(x0, x1 + 1)])
         for i in np.flatnonzero(np.all((lo[:, :2] <= b + CONTACT_REACH) & (hi[:, :2] >= a - CONTACT_REACH), 1)):
-            V, U, e, dist, along = contact_point(x, y, polys[i], mscn[i], (x0, y0, x1, y1))
-            s0, s1 = base + [V * CELL, U * CELL]
-            cu = int(np.clip(np.floor((float(mscn[i][1]) - x * TILE) / CELL), x0, x1))
-            cv = int(np.clip(np.floor((float(mscn[i][0]) - y * TILE) / CELL), y0, y1))
-            z, here = plane_z(normals_[i], ds[i], s0, s1), ground[cv, cu]
-            rec = dict(leaf=k, type=t, surface=int(i), edge=e, dist=dist)
+            m0, m1, mz = map(float, mscn[i])
+            cv, cu = np.unravel_index(np.argmin((C0[:, None] - m0) ** 2 + (C1 - m1) ** 2 + (ground[y0:y1 + 1, x0:x1 + 1] - mz) ** 2), (len(C0), len(C1)))
+            c0, c1, cv, cu = float(C0[cv]), float(C1[cu]), y0 + cv, x0 + cu
+            here = float(ground[cv, cu])
+            rec = {'leaf': k, 'type': t, 'surface': int(i), 'edge': -1, 'from': (c0, c1, here), 'rect': (x0, y0, x1, y1)}
             line = _waterline(polys[i], water[cv, cu], a - CONTACT_REACH, b + CONTACT_REACH) if t & 8 and water is not None else None
             if line is not None:
-                rec['p'], rec['edge'] = (*line, float(water[cv, cu])), -1
-            elif e < 0:
-                if 0 <= here - z <= CONTACT_ABOVE:
-                    rec['p'] = (s0, s1, here)
-                else:
+                rec['p'] = (*line, float(water[cv, cu]))
+                out.append(rec)
+                continue
+            if i not in sides:
+                sides[i] = _edge_planes([tuple(q) for q in np.asarray(polys[i], np.float32).tolist()], True, True)
+            met = None if None in sides[i] else contact_point(sides[i], c0, c1)
+            if met is None:
+                continue
+            e, s0, s1 = met
+            nx, ny, nz = map(float, normals_[i])
+            z = _f32(-_f32(_f32(_f32(nx * s0) + _f32(ny * s1)) + float(ds[i])) / nz) if abs(nz) > 1e-9 else np.nan
+            if e < 0:
+                if not 0 <= here - z <= CONTACT_ABOVE:
                     continue
+                rec['p'] = (s0, s1, here)
             else:
-                under = ground[min(max(int(np.floor(V)), 0), CELLS - 1), min(max(int(np.floor(U)), 0), CELLS - 1)]
-                top, P = max(z, under), polys[i]
-                past = max(-along, along - 1, 0) * np.hypot(*(np.asarray(P[(e + 1) % len(P)]) - P[e])[:2])
-                side = abs(s1 - (base[1] + (cu + .5) * CELL))
-                if not (under - z <= CONTACT_STEP and abs(top - here) <= CONTACT_STEP and side <= CONTACT_SIDE and past <= CONTACT_PAST):
+                if not (abs(z - here) <= CONTACT_STEP and abs(s1 - c1) <= CONTACT_SIDE):
                     continue
-                rec['p'] = (s0, s1, top)
-            rec['from'], rec['rect'] = (*(base + [(cv + .5) * CELL, (cu + .5) * CELL]), here), (x0, y0, x1, y1)
+                v, u = (min(max(int((q - at * TILE) // CELL), 0), CELLS - 1) for q, at in ((s0, y), (s1, x)))
+                rec['edge'], rec['p'] = e, (s0, s1, max(z, ground[v, u]))
             out.append(rec)
     if not out:
         return out
@@ -1113,16 +1132,16 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
 
 def _shortest_ways(found):
     """The contacts without those that lead to the place (CONTACT_SAME yd in xy) of one with a shorter way from its cell, in the same leaf or in
-    one that touches it. The shortest go first, and only a contact that stays takes its place."""
+    one that touches it. The shortest go first, of equal ones the later in the list, and only a contact that stays takes its place."""
     way = [math.hypot(r['p'][0] - r['from'][0], r['p'][1] - r['from'][1]) for r in found]
     stay, at = [], collections.defaultdict(list)
-    for i in sorted(range(len(found)), key=way.__getitem__):
+    for i in sorted(range(len(found)), key=lambda i: (way[i], -i)):
         (s0, s1, _), (x0, y0, x1, y1) = found[i]['p'], found[i]['rect']
         cell = int(s0 // 1), int(s1 // 1)
         near = [j for a in (-1, 0, 1) for b in (-1, 0, 1) for j in at.get((cell[0] + a, cell[1] + b), ())]
         for j in near:
             (q0, q1, _), (a0, b0, a1, b1) = found[j]['p'], found[j]['rect']
-            if way[j] < way[i] and math.hypot(q0 - s0, q1 - s1) < CONTACT_SAME and max(x0 - a1, a0 - x1, y0 - b1, b0 - y1) <= 1:
+            if math.hypot(q0 - s0, q1 - s1) < CONTACT_SAME and max(x0 - a1, a0 - x1, y0 - b1, b0 - y1) <= 1:
                 break
         else:
             stay.append(i)

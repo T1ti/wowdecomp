@@ -229,16 +229,17 @@ def diff_mprl(x, y, p, objs):
         gk = {(r['leaf'], r['surface']) for r in gen if r['leaf'] not in wet and (r['edge'] < 0) == (kind == 'interior')}
         both = rk & gk
         line('dry %s contacts: (leaf, polygon) pairs found' % kind, len(both), len(rk), 'generated %d, extra %d' % (len(gk), len(gk - rk)))
-    pos = 0
-    tot = 0
+    pos = bits = tot = 0
     for r in gen:
         j = real.get((r['leaf'], r['surface']))
         if j is None:
             continue
         q = p.mprl['p'][j].astype(np.float64)
         tot += 1
+        bits += np.array_equal(p.mprl['p'][j], np.float32([r['p'][1], r['p'][2], r['p'][0]]))
         pos += (abs(q[2] - r['p'][0]) < 0.02 and abs(q[0] - r['p'][1]) < 0.02 and abs(q[1] - r['p'][2]) < 0.02 and int(p.mprl['edge'][j]) == r['edge'])
     line('matched pairs: position (xyz within 0.02 yd) and edge index', pos, tot)
+    line('matched pairs: position bit for bit', bits, tot)
     rk = {key for key in real if key[0] in wet}
     gk = {(r['leaf'], r['surface']) for r in gen if r['leaf'] in wet}
     line('contacts in liquid leaves: pairs found', len(rk & gk), len(rk), 'generated %d, extra %d' % (len(gk), len(gk - rk)))
