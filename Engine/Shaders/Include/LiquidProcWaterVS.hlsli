@@ -4,6 +4,7 @@
 #pragma blis permute POINT_LIGHTS 0 1 2 3
 
 #include "LiquidVS.hlsli"
+#include "TexCoordPairs.hlsli"
 
 #define MAX_RAD_WAVES 3
 #define MAX_DIR_WAVES 3
@@ -24,12 +25,11 @@ struct VertexInput {
     float2 texCoord1 : TEXCOORD1;
 };
 
-// The texture coordinates go in pairs, the second one swapped (read it as .wz).
 struct VertexOutput {
     float4 position : POSITION;
-    float4 texCoord01 : TEXCOORD0;
-    float4 texCoord23 : TEXCOORD1;
-    float4 texCoord45 : TEXCOORD2;
+    float4 farNormalCoords : TEXCOORD0;  // pairs (TexCoordPairs.hlsli)
+    float4 nearNormalCoords : TEXCOORD1;
+    float4 colorGlossCoords : TEXCOORD2;
     float3 worldPos : TEXCOORD3;
     float3 tangent : TEXCOORD4;
     float3 binormal : TEXCOORD5;
@@ -77,21 +77,17 @@ VertexOutput main(VertexInput v) {
     float3 tangent = normalize(float3(1, heightX - height, 0));
     float3 binormal = normalize(float3(0, heightY - height, 1));
 #endif
-    float3 normal = cross(tangent, binormal);
 
     float4 viewPos = mul(float4(v.position.xyz, 1), modelView);
     o.position = mul(viewPos, projection);
-    o.texCoord01.xy = LiquidTexCoord(v.texCoord0, 0);
-    o.texCoord01.wz = LiquidTexCoord(v.texCoord0, 1);
-    o.texCoord23.xy = LiquidTexCoord(v.texCoord0, 2);
-    o.texCoord23.wz = LiquidTexCoord(v.texCoord0, 3);
-    o.texCoord45.xy = LiquidTexCoord(v.texCoord1, 4);
-    o.texCoord45.wz = LiquidTexCoord(v.texCoord0, 5);
+    o.farNormalCoords = PackTexCoords(LiquidTexCoord(v.texCoord0, 0), LiquidTexCoord(v.texCoord0, 1));
+    o.nearNormalCoords = PackTexCoords(LiquidTexCoord(v.texCoord0, 2), LiquidTexCoord(v.texCoord0, 3));
+    o.colorGlossCoords = PackTexCoords(LiquidTexCoord(v.texCoord1, 4), LiquidTexCoord(v.texCoord0, 5));
     o.fog = ComputeFog(viewPos.z, fogParams);
     o.worldPos = v.position.xyz;
     o.tangent = tangent;
     o.binormal = binormal;
-    o.normal = normal;
+    o.normal = cross(tangent, binormal);
 
     return o;
 }

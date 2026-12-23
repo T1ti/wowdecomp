@@ -17,27 +17,27 @@ sampler2D shadowMap1 : register(s5);
 sampler2D shadowMap2 : register(s6);
 sampler2D shadowMap3 : register(s7);
 
-#define SHADOW_TEXCOORD0 TEXCOORD1
-#define SHADOW_TEXCOORD1 TEXCOORD2
-#define SHADOW_TEXCOORD2 TEXCOORD3
-#define SHADOW_TEXCOORD3 TEXCOORD4
-#define SHADOW_TEXCOORD4 TEXCOORD5
+#define TEXTURES 1
 #include "../Include/GenericShadows.hlsli"
 
 struct Input {
     float4 color : COLOR0; // w is the shadow baked in the terrain below
-    float4 fade : COLOR1;
+    float4 fade : COLOR1;  // x fades out with distance
     float2 texCoord : TEXCOORD0;
-    SHADOW_INPUTS
+#if SHADOWS
+    ShadowCoords shadow : SHADOW_COORDS;
+#endif
     float fog : FOG;
 };
 
 float4 main(Input i) : COLOR0 {
     float4 texel = tex2D(texture0, i.texCoord);
 
-    float4 result;
-    result.a = texel.a * i.fade.x;
-    float3 color = SHADOW_FACTOR(i, i.color.a) * i.color.rgb;
-    result.rgb = lerp(fogColor.rgb, texel.rgb * color, i.fog);
-    return result;
+    float shadow = i.color.a;
+#if SHADOWS
+    shadow = GenericShadow(i.shadow, shadow);
+#endif
+
+    float3 color = texel.rgb * i.color.rgb * ShadowedLight(shadow);
+    return float4(lerp(fogColor.rgb, color, i.fog), texel.a * i.fade.x);
 }

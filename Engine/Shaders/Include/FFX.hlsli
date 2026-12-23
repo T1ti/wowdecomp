@@ -26,3 +26,9 @@ float4 SampleFourTaps(FourTaps i, float outer, float inner) {
     color += tex2D(texture3, i.texCoord3) * outer;
     return color;
 }
+
+// The blurred screen over the sharp one. PassGlow::m_color: b is how much of the picture is blurred, a the strength of
+// the glow.
+float4 Glow(float3 screen, float3 blur, float4 color) {
+    return float4(lerp(screen, blur, color.b) + blur * blur * color.a, 1);
+}

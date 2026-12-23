@@ -19,10 +19,10 @@ float4 main(Input i) : COLOR0 {
     float4 texel0 = tex2D(texture0, i.texCoord0);
     float4 texel1 = tex2D(texture1, i.texCoord1);
 
-    float4 result = i.color * texel0 + float4(texel1.rgb, 0);
+    float4 color = i.color * texel0;
+    color.rgb += texel1.rgb;
 #if SPECULAR
-    result += float4((i.specular.rgb + 0.25) * texel1.a, 0);
+    color.rgb += (i.specular.rgb + 0.25) * texel1.a;
 #endif
-    result.rgb = lerp(fogColor.rgb, result.rgb, i.fog);
-    return result;
+    return float4(lerp(fogColor.rgb, color.rgb, i.fog), color.a);
 }

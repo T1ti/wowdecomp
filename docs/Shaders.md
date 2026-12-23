@@ -13,6 +13,22 @@ The client does not depend on any of this: it loads the files of its MPQs, as be
 | `Include/` | what they share, `.hlsli` |
 | `Effects/` | `.wfx` files, copied as they are |
 
+The sources are written to be read. They compute what the client's shaders do, but the compiler turns most of them into
+other instructions ("How close it is").
+
+## Finding your way
+
+A shader's file is short, and says what is particular to it:
+
+- **M2 vertex shaders** (`Diffuse_T1_Env`): the name is a color and a source per texture coordinate, and each has a
+  function of that name in `Model2VS.hlsli` (`LitColor`, `TexCoordT1`, `TexCoordEnv`). WMO: `MapObjVS.hlsli`.
+- **M2 and WMO pixel shaders** (`Combiners_Mod_Add`): one function, `Combine`. The shadow, alpha test and fog around it
+  are in `CombinersPS.hlsli`, which also explains the names.
+- **Terrain**: `Vertex/Terrain.hlsl` and `TerrainPS.hlsli`, for all of `Terrain1` to `Terrain3`.
+- **Shadow maps**: `Shadows.hlsli` has what both stages share, `ShadowsVS.hlsli` and `ShadowsPS.hlsli` the two sides.
+
+An input struct may declare more than a shader uses: the compiler leaves the rest out.
+
 ## Working on a shader
 
 Once, in a build tree for development:
@@ -59,7 +75,9 @@ cmake --build <build> --config Release --target Shaders
 The files go to `<build>/Shaders`, or `WOWDECOMP_SHADER_OUTPUT_DIR`. All of them take a few seconds.
 
 To compare them with the client's, extract its `Shaders` directory, configure with
-`-DWOWDECOMP_ORIGINAL_SHADERS=<that directory>` and build the target `ShadersCompare`.
+`-DWOWDECOMP_ORIGINAL_SHADERS=<that directory>` and build the target `ShadersCompare`. It checks the interfaces
+with `blsutil compare` and, if Python and numpy are installed, the results with `CompareLogic.py`. It fails if either
+differs, so it tells whether a change that should not alter a shader did.
 
 `blis` needs `D3DCompiler_40.dll`, which the DirectX End-User Runtime (June 2010) installs. Without it, it warns and
 uses another version; the shaders work, but the code is no longer the client's.
@@ -90,6 +108,12 @@ One source is one BLS file. Pragmas say what to build:
 Several `permute` lines multiply, and the last one varies fastest: `permute A 0 1` then `permute B 0 1 2` gives six
 permutations, number `3 * A + B`. The engine computes the same number to pick one, so the order of the lines is part of
 the interface. Every compilation also has `SHADER_MODEL_dx_3_0`, `STAGE_vertex` or `STAGE_pixel`, and `__shader__`.
+
+### CompareLogic.py
+
+`CompareLogic.py <blsutil> <client's Shaders> <built Shaders> [-v]` runs the client's and the built version of every
+permutation in an interpreter, with the same 4096 random inputs, constants and textures, and compares what they output
+(to 1e-5). Half of the inputs are near the distances where the shadow code changes what it does.
 
 ### blsutil
 
@@ -170,25 +194,23 @@ The other sources state theirs. `*_Editor` shaders are the client's own: version
 
 Compared with the 3.3.5a (12340) client, 97 shaders and 2778 permutations:
 
-| | `vs_3_0` | `ps_3_0` | `vs_2_0` | `ps_2_0` |
-|---|---|---|---|---|
-| Permutations | 1864 | 885 | 5 | 24 |
-| Identical bytes | 1856 | 761 | 4 | 24 |
-| Same instructions, literal constants in other registers | 0 | 123 | 1 | 0 |
-| Other instructions, same result | 8 | 1 | 0 | 0 |
-| Whole files identical | 20 of 28 | 15 of 53 | 4 of 5 | 11 of 11 |
+| | |
+|---|---|
+| Same signatures and sampler masks | all |
+| Same instructions | 414 |
+| Other instructions, same results (`CompareLogic.py`) | 2364 |
+| Other results | 0 |
+
+The instruction counts are close: the shadowed terrain pixel shaders are 2 to 7% longer, the M2 and WMO ones 1 to 5%
+shorter, and the vertex shaders within 1%.
+
+An earlier version of the sources, written to match the bytecode instead of to be read, gave the client's exact bytes for
+2645 permutations. It is in the history, at `2c0fa395`; the compiler findings below come from it.
 
 All 2778 headers (signatures, sampler masks) are the client's. The files the client has empty (`MapObjDiffuse_Comp`,
 `MapObjDiffuse_T1_Env`, `MapObjUDiffuse_T1_Env`, and the pixel shaders `MapObjComposite_V` and `ShadowMap`) have no source.
 
-- **Literal registers**: the compiler numbers `def` constants in an order that depends on details of the source that do
-  not show in the code. The values and the instructions are the same.
-- **Other instructions**: permutation 53 of `CDiffuse_T1`, `Diffuse_T1`, `Diffuse_T1_T2` and `Diffuse_T2`, and 57 of
-  `Diffuse_Env`, `Diffuse_Env_Env`, `Diffuse_Env_T2` and `Diffuse_T1_Env`, have the point light code in another order;
-  `psLiquidProcWater` swaps y and z at another place. Run on random inputs through an interpreter of the bytecode, both
-  versions give the same outputs (to within 2e-15 for `psLiquidProcWater`, exactly for the others).
-
-A Direct3D 9 device accepts all of them. They have not been compared on screen in the running client.
+A Direct3D 9 device accepts all of them.
 
 ## What is known, and what is not
 
@@ -222,8 +244,9 @@ function that picks its permutation.
 
 ### In the client
 
-Loaded as loose files, the shaders were accepted and drew the login screen and eight places of Eastern Kingdoms and
-Northrend in the editor (terrain, water, buildings, models), without a signature assert.
+Loaded as loose files, the shaders drew eight places of Eastern Kingdoms and Northrend in the editor (terrain, water,
+buildings, models) like the client's own do, without a signature assert. Pictures of the two are the same but for what
+moves.
 
 ### What the original had for this
 

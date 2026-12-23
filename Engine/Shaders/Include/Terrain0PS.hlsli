@@ -1,55 +1,37 @@
 // Terrain0 and Terrain0_env, CMap::GetPixelShader: one layer at a time, added up by the blending.
+#include "Shadows.hlsli"
+#include "TerrainFirstLayer.hlsli"
+
+// Values of PASS.
+#define PASS_BLEND 0 // the layer covers the ones below, alpha blended
+#define PASS_BASE 1  // absolute weights: the first layer gets what the others leave
+#define PASS_LAYER 2 // absolute weights: one of the others
 
 float3 layerMask : register(c0);     // picks the layer's weight in the alpha map
 float4 fogColor : register(c2);
 
-#if ENV_MAP
-samplerCUBE texture0 : register(s0);
-#else
-sampler2D texture0 : register(s0);
-#endif
-sampler2D alphaMap : register(s1);
+sampler2D alphaMap : register(s1);   // the layers' weights, and the baked shadow in w
 
 struct Input {
     float4 color : COLOR0;
     float4 specular : COLOR1;
-#if ENV_MAP
-    float3 texCoord0 : TEXCOORD0;
-#else
-    float2 texCoord0 : TEXCOORD0;
-#endif
-    float2 texCoord1 : TEXCOORD1;
+    FirstLayerCoord texCoord : TEXCOORD0;
+    float2 alphaCoord : TEXCOORD1;
     float fog : FOG;
 };
 
 float4 main(Input i) : COLOR0 {
-    float4 result;
-#if PASS != PASS_BLEND
-#if ENV_MAP
-    float4 texel = texCUBE(texture0, i.texCoord0);
-#else
-    float4 texel = tex2D(texture0, i.texCoord0);
-#endif
-#endif
-    float4 alpha = tex2D(alphaMap, i.texCoord1);
-#if PASS == PASS_BLEND
-    // The layer covers the ones below, alpha blended.
-    result.a = dot(alpha.rgb, layerMask);
-    float4 texel = tex2D(texture0, i.texCoord0);
-#else
-    result.a = 1;
-#endif
+    float4 texel = SampleFirstLayer(i.texCoord);
+    float4 alpha = tex2D(alphaMap, i.alphaCoord);
+    float weight = dot(alpha.rgb, layerMask);
 
-    float3 color = texel.rgb * (alpha.a * 0.3 + 0.7);
-    color = color * i.color.rgb * 2;
-    float3 specular = texel.a * i.specular.rgb;
-    color += specular * alpha.a;
+    float3 color = texel.rgb * i.color.rgb * 2 * ShadowedLight(alpha.a);
+    color += texel.a * i.specular.rgb * alpha.a;
 #if PASS == PASS_BASE
-    // Absolute weights: the first layer gets the rest.
     color *= 1 - saturate(dot(alpha.rgb, 1));
 #elif PASS == PASS_LAYER
-    color *= dot(alpha.rgb, layerMask);
+    color *= weight;
 #endif
-    result.rgb = lerp(fogColor.rgb, color, i.fog);
-    return result;
+
+    return float4(lerp(fogColor.rgb, color, i.fog), PASS == PASS_BLEND ? weight : 1);
 }

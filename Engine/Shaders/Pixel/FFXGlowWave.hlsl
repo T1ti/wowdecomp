@@ -18,5 +18,5 @@ float4 main(float2 waveCoord : TEXCOORD0, float2 screenCoord : TEXCOORD1, float2
 #endif
     float4 screen = tex2D(texture1, screenCoord + wave * screenScale.xw);
     float4 blur = tex2D(texture2, blurCoord + wave * blurScale.xw);
-    return float4(lerp(screen.rgb, blur.rgb, color.b) + blur.rgb * blur.rgb * color.a, 1);
+    return Glow(screen.rgb, blur.rgb, color);
 }

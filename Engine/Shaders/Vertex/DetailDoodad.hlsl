@@ -19,12 +19,8 @@ float4 sunSpecular : register(c13);
 PointLight pointLights[3] : register(c14);
 float3x4 shadowMatrix[4] : register(c23); // CShadowCache::SetShadowMapDetailDoodad
 
-#define SHADOW_TEXCOORD0 TEXCOORD1
-#define SHADOW_TEXCOORD1 TEXCOORD2
-#define SHADOW_TEXCOORD2 TEXCOORD3
-#define SHADOW_TEXCOORD3 TEXCOORD4
-#define SHADOW_TEXCOORD4 TEXCOORD5
-#include "../Include/VertexShadows.hlsli"
+#define TEXTURES 1
+#include "../Include/ShadowsVS.hlsli"
 
 struct VertexInput {
     float4 position : POSITION;
@@ -38,7 +34,9 @@ struct VertexOutput {
     float4 color : COLOR0;
     float4 fade : COLOR1; // x fades out with distance
     float2 texCoord : TEXCOORD0;
-    SHADOW_OUTPUTS
+#if SHADOWS
+    ShadowCoords shadow : SHADOW_COORDS;
+#endif
     float fog : FOG;
 };
 
@@ -61,7 +59,9 @@ VertexOutput main(VertexInput v) {
     o.color = float4(min(light, 1) * v.color.rgb, v.color.a);
     o.texCoord = v.texCoord;
 
-    WRITE_SHADOW_OUTPUTS(o, float4(viewPos.xyz, 1), viewNormal)
+#if SHADOWS
+    o.shadow = GetShadowCoords(float4(viewPos.xyz, 1), viewNormal);
+#endif
 
     return o;
 }

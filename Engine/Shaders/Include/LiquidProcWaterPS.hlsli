@@ -1,5 +1,7 @@
 // psLiquidProcWater and psLiquidProcWater_Editor: the editor's world has y up (Z_UP 0), like the cube maps.
 
+#include "TexCoordPairs.hlsli"
+
 // Liquid::PSConstants
 float4 fogColor : register(c4);
 float3 cameraPos : register(c5);
@@ -23,27 +25,20 @@ samplerCUBE refractionMap : register(s0);
 samplerCUBE reflectionMap : register(s1);
 sampler2D colorMap : register(s2);
 sampler2D glossMap : register(s3);
-// Two normal maps in one, in xy and wz: [0] in the distance, [1] nearby. An array, because the client's samplerMask
+// Two normal maps in each, in xy and wz: [0] in the distance, [1] nearby. An array, because the client's samplerMask
 // has s4 and not s5: blis sets one bit per sampler variable.
 sampler2D normalMap[2] : register(s4);
 
 struct Input {
+    float4 farNormalCoords : TEXCOORD0;  // pairs (TexCoordPairs.hlsli)
+    float4 nearNormalCoords : TEXCOORD1;
+    float4 colorGlossCoords : TEXCOORD2;
+    float3 worldPos : TEXCOORD3;
     float3 tangent : TEXCOORD4;
     float3 binormal : TEXCOORD5;
     float3 normal : TEXCOORD6;
-    float4 texCoord01 : TEXCOORD0;
-    float4 texCoord23 : TEXCOORD1;
-    float4 texCoord45 : TEXCOORD2;
-    float3 worldPos : TEXCOORD3;
     float fog : FOG;
 };
-
-float3 UnpackNormal(float2 packed) {
-    float3 normal;
-    normal.xy = packed * 2 - 1;
-    normal.z = sqrt(1 - dot(normal.xy, normal.xy));
-    return normal;
-}
 
 #if Z_UP
 #define GROUND xy
@@ -53,32 +48,43 @@ float3 UnpackNormal(float2 packed) {
 #define CUBE_COORD(v) (v)
 #endif
 
-float4 main(Input i) : COLOR0 {
-    float3 farNormal = normalize(UnpackNormal(tex2D(normalMap[0], i.texCoord01.xy).xy) + UnpackNormal(tex2D(normalMap[0], i.texCoord01.wz).wz));
-    float3 nearNormal = normalize(UnpackNormal(tex2D(normalMap[1], i.texCoord23.xy).xy) + UnpackNormal(tex2D(normalMap[1], i.texCoord23.wz).wz));
+float3 UnpackNormal(float2 packed) {
+    float2 xy = packed * 2 - 1;
+    return float3(xy, sqrt(1 - dot(xy, xy)));
+}
 
+// The sum of the two normal maps in one texture, each with its own coordinate.
+float3 SampleNormals(sampler2D normals, float4 coords) {
+    float3 first = UnpackNormal(tex2D(normals, FirstTexCoord(coords)).xy);
+    float3 second = UnpackNormal(tex2D(normals, SecondTexCoord(coords)).wz);
+    return normalize(first + second);
+}
+
+float4 main(Input i) : COLOR0 {
     float3 view = i.worldPos - cameraPos;
     float distance = length(view.GROUND);
-    float3 normal = lerp(nearNormal, farNormal, saturate(distance * DETAIL_DISTANCE + 0.5));
-    normal = mul(float3x3(i.tangent, i.binormal, i.normal), normal);
     view /= distance;
 
-    float3 halfVector = normalize(view + sunDir);
-    float3 specular = pow(saturate(dot(halfVector, normal)), sunSpecular.w) * sunSpecular.rgb;
+    float3 farNormal = SampleNormals(normalMap[0], i.farNormalCoords);
+    float3 nearNormal = SampleNormals(normalMap[1], i.nearNormalCoords);
+    float3 normal = lerp(nearNormal, farNormal, saturate(distance * DETAIL_DISTANCE + 0.5));
+    normal = mul(float3x3(i.tangent, i.binormal, i.normal), normal);
 
     float fresnel = 1 - saturate(dot(-view, normal));
     fresnel *= fresnel;
 
-    float4 texel = tex2D(colorMap, i.texCoord45.xy);
+    // The water's color over what is refracted, then the reflection, then the sun.
+    float4 texel = tex2D(colorMap, FirstTexCoord(i.colorGlossCoords));
+    float3 color = texel.rgb;
+    color += texCUBE(refractionMap, refract(CUBE_COORD(view), CUBE_COORD(normal), REFRACTION_INDEX)).rgb;
 
-    float4 result;
-    result.a = ALPHA_SCALE * fresnel + texel.a;
-
-    float3 refraction = texCUBE(refractionMap, refract(CUBE_COORD(view), CUBE_COORD(normal), REFRACTION_INDEX)).rgb;
-    float3 color = texel.rgb + refraction;
     float3 reflection = texCUBE(reflectionMap, reflect(CUBE_COORD(view), CUBE_COORD(normal))).rgb;
     color = lerp(color, reflection, REFLECTION_SCALE * fresnel + REFLECTION_BIAS);
-    color += specular * tex2D(glossMap, i.texCoord45.wz).a * 4 * (SPECULAR_SCALE * fresnel + SPECULAR_BIAS);
-    result.rgb = lerp(fogColor.rgb, color, i.fog);
-    return result;
+
+    float3 halfVector = normalize(view + sunDir);
+    float3 specular = pow(saturate(dot(halfVector, normal)), sunSpecular.w) * sunSpecular.rgb;
+    float gloss = tex2D(glossMap, SecondTexCoord(i.colorGlossCoords)).a * 4;
+    color += specular * gloss * (SPECULAR_SCALE * fresnel + SPECULAR_BIAS);
+
+    return float4(lerp(fogColor.rgb, color, i.fog), ALPHA_SCALE * fresnel + texel.a);
 }

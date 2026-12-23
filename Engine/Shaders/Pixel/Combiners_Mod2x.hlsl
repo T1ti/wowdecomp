@@ -2,6 +2,8 @@
 #pragma blis stage pixel
 
 #define TEXTURES 1
-#define ALPHA diffuse.a * texel0.a * 2
-#define MODULATE texel0.rgb * 2
 #include "../Include/CombinersPS.hlsli"
+
+float4 Combine(float4 color, float4 texel) {
+    return color * texel * 2;
+}

@@ -4,8 +4,8 @@
 //   SHADOWS + 4 * (HW_PCF + 2 * ALPHA_TEST)
 // which is these three pragmas in this order (the last one varies fastest), 16 = PIX_SHADER_PERM_CNT in all.
 #pragma blis permute ALPHA_TEST 0 1  // the shader does the alpha test
-#pragma blis permute HW_PCF 0 1      // the shadow maps are depth textures the sampler compares and filters
-#pragma blis permute SHADOWS 0 1 2 3 // CShadowCache::GetShadowValue
+#pragma blis permute HW_PCF 0 1      // ShadowsPS.hlsli
+#pragma blis permute SHADOWS 0 1 2 3 // Shadows.hlsli
 
 float4 fogColor : register(c2);      // w is the alpha test's reference
 float4 cutoffPlane : register(c3);   // SetShadowMapGenericInterior; past it the first map fades out

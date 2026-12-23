@@ -1,6 +1,13 @@
 #pragma blis name Diffuse_T1
 #pragma blis stage vertex
 
-#define VERTEX_COLOR COLOR_DIFFUSE
-#define STAGE0 TEX_T1
+#define TEXTURES 1
 #include "../Include/Model2VS.hlsli"
+
+VertexOutput main(VertexInput v) {
+    ViewVertex view = TransformVertex(v);
+    VertexOutput o = BeginOutput(view);
+    o.color = LitColor(view, matDiffuse);
+    o.texCoord0 = TexCoordT1(v);
+    return o;
+}
