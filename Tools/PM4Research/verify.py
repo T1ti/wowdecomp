@@ -432,7 +432,12 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     T, Lq, det = pg.terrain_types(32, 23, objs)
     A, _ = p.type_raster()
     r_, g_ = (A & 0x10) > 0, (T & 0x10) > 0
-    count('32_23 cover bit 0x10: band 0-2 yd above ground or inside an object, IoU (~0.97 expected)', int((r_ & g_).sum()), int((r_ | g_).sum()))
+    count('32_23 cover bit 0x10: down the quadtree, a triangle 0-2 yd over the ground (M2 from 0.1) or an up-facing face first overhead, IoU (~0.998 expected)', int((r_ & g_).sum()), int((r_ | g_).sum()))
+    count('32_23 MPRR cell types (steep, liquid over 1.5 yd deep, cover; per 2 x 2 square, per cell next to an object; 11 cells wrong expected)', int((T == A).sum()), T.size)
+    W_ = np.floor((np.stack([p.mprl['p'][:, 2] - 23 * TILE, p.mprl['p'][:, 0] - 32 * TILE]) / pg.CELL)).astype(int).clip(0, 511)
+    under_ = np.array([pg.plane_z(p.msur['nrm'][r['surface']], p.msur['d'][r['surface']], r['p'][2], r['p'][0]) for r in p.mprl])
+    under_ = np.where(p.mprl['edge'] >= 0, np.maximum(under_, det['gz'][W_[0], W_[1]]), det['gz'][W_[0], W_[1]])
+    count('32_23 MPRL heights: the ground of the cell as the bake reads it (pm4gen.CELL_GROUND), on an edge the plane when it is higher (< 0.01 yd; 1 off expected)', int((abs(under_ - p.mprl['p'][:, 1]) < .01).sum()), len(under_))
     pd.refit_m2_scales(32, 23, p, objs)
     gl = [q for o in objs if o['kind'] == 'm2' for q in pg.m2_floors(32, 23, o, objs)]
     obs = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3)]

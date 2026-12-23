@@ -207,7 +207,7 @@ def diff_mscn(p):
         _alike('%s: plane distance' % name, ((pick[i][2], p.msur['d'][i]) for i in ids), .004)
 
 
-def diff_mprl(x, y, p, **kw):
+def diff_mprl(x, y, p, objs):
     """MPRL from Blizzard's polygons, MSCN points and MPRR leaves."""
     g = adt_grid(x, y)
     if g is None or not p.mprr_bytes:
@@ -217,9 +217,8 @@ def diff_mprl(x, y, p, **kw):
     leaves, raw, leaf = blizzard_leaves(p)
     polys = [p.polygon(i) for i in range(len(p.msur))]
     t0 = time.time()
-    own = p.link_owner()
-    linked = {(int(own[j]), int(r['edge'])) for j, r in enumerate(p.mslk)}
-    gen = G.contacts(x, y, leaves, polys, p.mscn[:len(polys)], p.msur['nrm'], p.msur['d'], H, inner, linked, **kw)
+    gen = G.contacts(x, y, leaves, polys, p.mscn[:len(polys)], p.msur['nrm'], p.msur['d'], G.cell_ground(H, inner), G.object_triangles(objs),
+                     np.kron(G.adt_liquid(x, y)['hmax'], np.ones((4, 4))))
     owner = mprl_owner(p, raw, leaf)
     real = {}
     for j, r in enumerate(p.mprl):
@@ -228,7 +227,7 @@ def diff_mprl(x, y, p, **kw):
     print('MPRL (from Blizzard polygons and leaves, %.1f s)' % (time.time() - t0))
     for kind in ('interior', 'edge'):
         rk = {key for key, j in real.items() if key[0] not in wet and ((p.mprl['edge'][j] < 0) == (kind == 'interior'))}
-        gk = {(r['leaf'], r['surface']) for r in gen if (r['edge'] < 0) == (kind == 'interior')}
+        gk = {(r['leaf'], r['surface']) for r in gen if r['leaf'] not in wet and (r['edge'] < 0) == (kind == 'interior')}
         both = rk & gk
         line('dry %s contacts: (leaf, polygon) pairs found' % kind, len(both), len(rk), 'generated %d, extra %d' % (len(gk), len(gk - rk)))
     pos = 0
@@ -241,8 +240,9 @@ def diff_mprl(x, y, p, **kw):
         tot += 1
         pos += (abs(q[2] - r['p'][0]) < 0.02 and abs(q[0] - r['p'][1]) < 0.02 and abs(q[1] - r['p'][2]) < 0.02 and int(p.mprl['edge'][j]) == r['edge'])
     line('matched pairs: position (xyz within 0.02 yd) and edge index', pos, tot)
-    rw = sum(1 for key in real if key[0] in wet)
-    line('liquid-leaf contacts (not generated yet)', 0, rw)
+    rk = {key for key in real if key[0] in wet}
+    gk = {(r['leaf'], r['surface']) for r in gen if r['leaf'] in wet}
+    line('contacts in liquid leaves: pairs found', len(rk & gk), len(rk), 'generated %d, extra %d' % (len(gk), len(gk - rk)))
     return gen
 
 
@@ -531,7 +531,7 @@ def main():
     if stage in (None, 'mscn'):
         diff_mscn(p)
     if stage in (None, 'mprl'):
-        diff_mprl(x, y, p)
+        diff_mprl(x, y, p, objs)
     if stage in (None, 'mslk'):
         diff_mslk(x, y, p, objs)
     if stage in (None, 'floors'):

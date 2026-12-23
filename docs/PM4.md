@@ -291,28 +291,53 @@ subtree depth-first, children in quadrant order. MPRL records follow the leaves'
 |---|---|---|
 | 0x03 | walkable ground | the steep rule below |
 | 0x05 | too steep | the steep rule below |
-| 0x09 | liquid, deep enough to swim | 99.1% over MH2O; swim depth open (below) |
+| 0x09 | liquid, more than 1.5 yd deep | [the depth rule](#cell-types) |
 | 0x29 | liquid with an object in it | M2 collision in the water (93–98% against 13–25% of 0x09). Working |
 | 0x11 | ground covered by an object | the cover rule below |
 | 0x19 | liquid under an object floor | mostly under objects removed from the ADT since the bake. Working; not reproduced |
 
-**Steep rule (verified, 99.98%).** Per **2 × 2-cell square**: each ADT cell has four, one per corner, each holding the
-two ADT triangles that meet at that corner. The square is steep when either triangle has normal z < 0.6018
-(`pm4lib.quad_min_normal_z`). The residue is height precision at the limit and squares next to liquid or objects.
+<a id="cell-types"></a>**One type per 2 × 2 cells, or per cell next to an object (verified).** An ADT cell has four 2 × 2 squares, one per corner, each holding parts of the two ADT triangles that meet at that corner. A square is typed as a whole:
 
-**Object cover, bit 0x10 (working; `pm4gen.object_cover`).** A cell is covered when, for some placed object (M2 or WMO
-collision triangles):
+- **steep** when either triangle has normal z < 0.6018 (cos 53°; `pm4lib.quad_min_normal_z`);
+- **liquid** when the MH2O surface is more than **1.5 yd** (`WADE_DEPTH`) over the [bake's ground](#bake-ground) in all four cells.
 
-1. **band**: a triangle crosses the cell's column box, from the ground at the cell centre to 2 yd above it
-   (triangle–box overlap by separating axes, Akenine-Möller 2001); or
-2. **inside**: an odd number of the object's triangles lie over the centre above the ground, and the first is
-   up-facing. Per object.
+A square with a covered cell is split, and each of its cells is typed by its own triangle (the worse of two on a cell diagonal) and its own depth. Land cells of 32_23, 20_38 and 60_1, wrong in split squares: 0 of 8806 by the cell, 6 by the square; in whole
+squares 3 of 695,176 by the square, 950 by the cell. The liquid bit is right in every cell of 32_23 and 46_45; on 20_38 it is wrong in 205 cells (not looked into).
 
-ADT holes are always covered (3328/3328, `verify.py`). IoU: 32_23 0.975, 20_38 0.974, 60_1 0.930, 46_52 0.796 (the big
-WMOs there lose 6000 cells: open).
+<a id="bake-ground"></a>**The bake's ground (verified; `pm4gen.CELL_GROUND`).** The bake uses one ground height per cell. For the ten cells of an ADT cell on and right of its diagonal it is the ADT's height at the cell's centre. For the six cells left of the diagonal the bake
+takes wrong corners: the height is a sum of quarters of the cell's four outer heights and its inner one that is not on the terrain. Quarters of (top left, top right, bottom left, bottom right, inner), rows along the file's y:
 
-**Liquid depth (open).** No single depth fits: 32_23's river best 1.8 yd, still 6.4% wrong on the shores; 31_22 and
-23_18 1.6 and 1.45 yd.
+| row | column 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| 0 | 3 0 0 0 1 | 2 1 0 0 1 | 1 2 0 0 1 | 0 3 0 0 1 |
+| 1 | **1 1 1 0 1** (2 0 1 0 1) | 1 0 0 0 3 | 0 1 0 0 3 | 0 2 0 1 1 |
+| 2 | **0 2 1 0 1** (1 0 2 0 1) | **0 1 0 0 3** (0 0 1 0 3) | 0 0 0 1 3 | 0 1 0 2 1 |
+| 3 | **0 1 2 0 1** (0 0 3 0 1) | **0 2 0 1 1** (0 0 2 1 1) | **0 1 0 2 1** (0 0 1 2 1) | 0 0 0 3 1 |
+
+Bold: not the terrain's height, which is in brackets. Three of the six equal their mirror cell across the diagonal; no formula for all six is known. Three independent proofs:
+
+- **Contacts** store it: of 6455 interior points of the corpus in the six cells (dry leaves, uneven ground) 6278 have it within 4 mm, 75 the terrain's height; in the other ten 10,487 of 10,947.
+- **Liquid:** on 95 of the 100 tiles with shores (the top right squares, which have no wrong corners, do not fit on the other five) the 1.5 yd depth over it gives all four squares of 87,341 shore cells of the ADT, but for 5 squares. With the true height 163 of 2080 bottom left
+  squares of 32_23 and 31_22 are wrong.
+- **Cover** (below): with the true height 32_23 misses 34 covered cells instead of 8, 20_38 54 instead of 20.
+
+<a id="object-cover"></a>**Object cover, bit 0x10 (`pm4gen.object_cover`).** Two tests, for the placed collision triangles of M2s and WMOs:
+
+1. **near**: a triangle crosses the cell's column box, from the ground to 2 yd over it (triangle–box overlap by separating axes, Akenine-Möller 2001). An M2's triangle counts from 0.1 yd over the ground on, a WMO's from the ground;
+2. **inside**: straight up from the ground at a point, the first triangle of some object is met from behind (it faces up). Per object. Of two triangles at one height the one facing down counts (double-sided sheets).
+
+They run **down the quadtree from the chunk**: a square with no triangle near any of its cells whose centre is not inside is open as a whole; any other square is split. A cell reached at the bottom is covered when it is near or inside. So a square in the
+middle of a big roof's shadow is open or covered at once, and the shadow's outline shows the squares.
+
+ADT holes are always covered (3328/3328, `verify.py`). Cells covered in the file, missed, too many, with the file's placements:
+
+| | 32_23 | 20_38 | 46_52 | 60_1 | 46_45 |
+|---|---|---|---|---|---|
+| covered | 7412 | 22546 | 33644 | 24808 | 6047 |
+| missed / too many | 2 / 9 | 34 / 79 | 131 / 312 | 31 / 204 | 7 / 8 |
+| a test per cell, true ground, odd number of faces overhead (the rule before) | 46 / 143 | 97 / 494 | 6023 / 1072 | 219 / 1644 | |
+
+Open: the squares too many on 46_52 and 60_1 (nearly all under the Fortress and DragonIsles_C). [What was tried](#cover-tests).
 
 ## Ground contacts: MPRL
 
@@ -333,14 +358,31 @@ range.
 the polygon it is the contact (interior point). Otherwise drop a perpendicular from it onto the line of the edge it is
 furthest outside of, **not clamped to the segment**: the edge point (98.1% exact on ten clean tiles).
 
-**Height and existence (working).** No contact attaches to a covered leaf (0x11).
+**Height (verified).** The ground is the [bake's ground](#bake-ground) of a cell, not the terrain's height at the point:
 
-- **Interior points**: at the ground height of the cell centre, present when the polygon lies 0–1 yd under the ground.
-- **Edge points**: stored at `max(plane, ground)` at the foot (60_1, clean terrain: 283/283), present within a step of
-  the ground (about −1.6 to +1.5 yd). Best existence rule so far (`pm4gen.contacts`): foot on the segment, edge without
-  an MSLK link, within 2.5 cells of the chosen centre, in the step band: Jaccard 0.56.
-- **In liquid leaves** the contact is on the water surface (the leaf's liquid height, or MH2O).
-- On near-vertical cliffs measure the gap along the ground normal (`pm4lib.adt_normal_z`).
+- **interior point**: the ground of its cell;
+- **edge point**: the polygon's plane at the point, or the ground of the cell the point lies in when that is higher: 4278 of 4279 on seven tiles, in dry leaves, and 138 of 138 in liquid ones. (The terrain's own height at the point: 766 of 1047 on 32_23.)
+
+Positions are within one float32 step (2 mm) of the formula; the bake's order of operations is not known.
+
+<a id="contact-rule"></a>**Existence (limits verified, one refusal open; `pm4gen.contacts`).** No contact attaches to a covered leaf (0x11). A polygon is a candidate for a leaf when its bounding box comes within **2 yd** of the leaf's square: 0 of 2048 recorded edge contacts of 60_1, 32_23 and
+46_52 lie outside, the farthest at 1.998.
+
+- **Interior point:** the ground lies 0 to 1 yd over the polygon. All 558 recorded ones of 60_1, 32_23, 46_52 and 20_38 whose cell's centre is inside the polygon, and 3 others; 19 more are recorded as interior where our reading gives an edge point.
+- **Edge point:** plane and ground at the point at most **1.5 yd** apart (98% of the 2048); the point at most 1.5 yd over the ground of the leaf's cell; not past the end of the edge (0.05 yd, 97%); and a **line of sight**: from 1/3 yd over the ground of the leaf's cell to 1 yd over the point no
+  collision triangle is in the way. The line refuses 0 of 775 recorded points on unlinked edges of 32_23 and 429 of 700 others.
+- **Waterline:** in a liquid leaf a polygon that goes through the water's surface is met on its line in it, at the middle of the part within the same 2 yd box around the leaf: 905 of 925 on 20_38 within 2 cm. Edge index −1. No line of sight.
+
+**Open: what refuses the others.** With the limits alone 1947 of the 2048 recorded edge points are found, and 1980 others. The generator refuses the points farther than 2.65 yd from the cell's centre and those with another polygon on the straight way; both stand in for the
+rule. Found of recorded, too many, fed with the file's polygons and leaves:
+
+| | 32_23 | 60_1 | 46_52 | 20_38 | 31_22 |
+|---|---|---|---|---|---|
+| interior, dry | 95 / 99, 0 | 204 / 206, 1 | 107 / 110, 1 | 151 / 162, 1 | 201 / 214, 0 |
+| edge, dry | 823 / 1047, 79 | 81 / 183, 9 | 596 / 810, 105 | 1251 / 1598, 155 | 86 / 157, 31 |
+| in liquid leaves | – | – | – | 946 / 967, 713 | 154 / 230, 81 |
+
+60_1 shows it best: every one of the 56 candidates with nothing in between is recorded; of the 123 where only another polygon lies in between, at an edge the two share, 49 are. [What was tried](#contact-tests).
 
 ## Destructible buildings
 
@@ -388,10 +430,10 @@ default turns it on.
 5. **Adjacency.** MSLK per edge (flags from geometry), portals on partial or stepped edges, connection ids shared by
    both directions, across objects, states and tiles: [the link rule](#link-rule).
 6. **Graph points.** MSCN: the polygons' points, then the links' points in id order, both [verified](#mscn-path-graph-points).
-7. **Terrain.** Per 1.04-yard cell: slope (per 2 × 2 square, 53°), MH2O liquid and depth, object cover (2 yd band or
-   inside; ADT holes), objects in water (0x20); a minimal quadtree per chunk, written root-first then depth-first.
-8. **Contacts.** MPRL: per walkable leaf and polygon within reach, one point (nearest cell to the MSCN point; inside, or
-   the foot on the furthest-outside edge line), kept within the height bands above; leaves in depth-first order.
+7. **Terrain.** Down a quadtree per chunk: [object cover](#object-cover) (2 yd over the ground or inside; ADT holes); per 2 × 2 cells of 1.04 yd, next to objects per cell, slope (53°) and MH2O liquid more than 1.5 yd deep,
+   all with the [bake's own ground](#bake-ground); objects in water (0x20); a minimal quadtree per chunk, written root-first then depth-first.
+8. **Contacts.** MPRL: per open leaf and polygon within 2 yd, one point (nearest cell to the MSCN point; inside, or
+   the foot on the furthest-outside edge line; in water the waterline), kept [within a step and in sight](#contact-rule); leaves in depth-first order.
 
 Below, five scores in a row are exact WMO floor rings on 32_23 / 29_18 / 29_19 / 46_52 / 60_1, and two are 29_18 / 29_19, unless said otherwise. An exact ring has the
 same corner count and winding and every XYZ corner within 0.006 yd, one-to-one. A figure is from the day its rule was adopted; [What is left](#what-is-left) has
@@ -683,40 +725,40 @@ Exact polygons: 32_23 546 / 551 (four more are corners that moved from 6 to 12 m
 `pm4gen.py` rebuilds a tile from the ADT, the WMOs and the M2s and writes a complete PM4 file (`pm4gen.py X_Y FILE`; `tile_file`, `write_pm4`): every chunk in the file's order, with the floors of the neighbour tiles for the links over
 the border. `pm4diff.py X_Y FILE` writes it and compares it with the recorded one field by field. Without a FILE it scores each stage alone, fed with the file's own upstream data.
 
-<a id="file-score"></a>**The written files against the recorded ones** (2026-12-22, `pm4diff.py X_Y FILE --refit-scale`; the polygons are paired by shape, every other field is read on the paired ones; "a, b / n": equal bit for bit, equal within the
+<a id="file-score"></a>**The written files against the recorded ones** (2026-12-23, `pm4diff.py X_Y FILE --refit-scale`; the polygons are paired by shape, every other field is read on the paired ones; "a, b / n": equal bit for bit, equal within the
 tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 
 | field | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
-| polygons (MSUR) in both | 1843 / 1900 | 5738 / 5966 | 809 / 848 | 8538 / 9189 | 1042 / 1048 |
-| MSUR class, vertex count, object height | 1843 / 1843 | 5738 / 5738 | 809 / 809 | 8538 / 8538 | 1042 / 1042 |
-| MSUR link count | 1754 / 1843 | 5324 / 5738 | 754 / 809 | 7707 / 8538 | 1027 / 1042 |
-| MSUR normal, triangles (2e-7) | 625, 629 / 652 | 1864, 1869 / 2057 | 249, 250 / 298 | 3779, 3791 / 4170 | 794, 795 / 811 |
-| MSUR normal, 4+ corners (2e-7) | 1139, 1139 / 1188 | 3453, 3459 / 3662 | 482, 482 / 508 | 3569, 3631 / 4331 | 199, 203 / 231 |
-| MSUR distance, triangles (2 mm) | 625, 629 / 652 | 1864, 1870 / 2057 | 248, 250 / 298 | 3780, 3796 / 4170 | 794, 795 / 811 |
-| MSUR distance, 4+ corners (2 mm) | 1131, 1139 / 1188 | 3453, 3459 / 3662 | 482, 483 / 508 | 3582, 3624 / 4331 | 199, 207 / 231 |
-| next pair in the same order | 1826 / 1842 | 5678 / 5737 | 802 / 808 | 8329 / 8537 | 1041 / 1041 |
-| MSVT corners (1 mm) | 6783, 7031 / 7112 | 21269, 21800 / 22219 | 2936, 3009 / 3109 | 29328, 30835 / 30964 | 3303, 3385 / 3385 |
-| MSCN polygon points, triangles (6 mm) | 626, 647 / 652 | 1914, 2055 / 2060 | 262, 299 / 299 | 3881, 4155 / 4173 | 801, 811 / 811 |
-| MSCN polygon points, 4+ corners (6 mm) | 1079, 1191 / 1191 | 3315, 3676 / 3678 | 467, 510 / 510 | 3213, 4354 / 4365 | 193, 231 / 231 |
-| MSLK flag 1 (+ ours only) | 2674 / 2674 | 4984 / 4984 | 710 / 710 | 11186 / 11186, +8 | 2176 / 2176 |
-| MSLK flag 2 | 1506 / 1506, +39 | 8731 / 8733, +202 | 1117 / 1117, +19 | 7489 / 7508, +117 | 165 / 165, +11 |
+| polygons (MSUR) in both | 1843 / 1900 | 5739 / 5966 | 811 / 848 | 8539 / 9189 | 1042 / 1048 |
+| MSUR class, vertex count, object height | 1843 / 1843 | 5739 / 5739 | 811 / 811 | 8539 / 8539 | 1042 / 1042 |
+| MSUR link count | 1754 / 1843 | 5325 / 5739 | 756 / 811 | 7709 / 8539 | 1027 / 1042 |
+| MSUR normal, triangles (2e-7) | 625, 629 / 652 | 1866, 1871 / 2058 | 250, 251 / 299 | 3841, 3850 / 4170 | 792, 792 / 811 |
+| MSUR normal, 4+ corners (2e-7) | 1139, 1139 / 1188 | 3453, 3459 / 3662 | 483, 483 / 509 | 3641, 3701 / 4332 | 201, 204 / 231 |
+| MSUR distance, triangles (2 mm) | 625, 629 / 652 | 1866, 1872 / 2058 | 249, 251 / 299 | 3841, 3853 / 4170 | 792, 792 / 811 |
+| MSUR distance, 4+ corners (2 mm) | 1131, 1139 / 1188 | 3453, 3459 / 3662 | 483, 484 / 509 | 3656, 3694 / 4332 | 201, 208 / 231 |
+| next pair in the same order | 1826 / 1842 | 5679 / 5738 | 804 / 810 | 8330 / 8538 | 1041 / 1041 |
+| MSVT corners (1 mm) | 6783, 7031 / 7112 | 21273, 21804 / 22222 | 2943, 3016 / 3116 | 29575, 30831 / 30968 | 3303, 3385 / 3385 |
+| MSCN polygon points, triangles (6 mm) | 626, 647 / 652 | 1916, 2056 / 2061 | 263, 300 / 300 | 3905, 4155 / 4173 | 802, 811 / 811 |
+| MSCN polygon points, 4+ corners (6 mm) | 1079, 1191 / 1191 | 3315, 3676 / 3678 | 468, 511 / 511 | 3256, 4359 / 4366 | 194, 231 / 231 |
+| MSLK flag 1 (+ ours only) | 2674 / 2674 | 4986 / 4986 | 712 / 712 | 11188 / 11188, +8 | 2176 / 2176 |
+| MSLK flag 2 | 1506 / 1506, +39 | 8731 / 8733, +202 | 1119 / 1119, +19 | 7495 / 7514, +117 | 165 / 165, +11 |
 | MSLK flag 4 | 218 / 228, +33 | 421 / 431, +192 | 41 / 43, +29 | 1221 / 1254, +651 | 71 / 73, +3 |
-| flag byte, flag 2 links | 1506 / 1506 | 8731 / 8731 | 1117 / 1117 | 7484 / 7489 | 165 / 165 |
+| flag byte, flag 2 links | 1506 / 1506 | 8731 / 8731 | 1119 / 1119 | 7490 / 7495 | 165 / 165 |
 | flag byte, flag 4 links | 214 / 218 | 418 / 421 | 40 / 41 | 1203 / 1221 | 69 / 71 |
-| edge index, flag 2 links | 1498 / 1506 | 8690 / 8731 | 1110 / 1117 | 7421 / 7489 | 165 / 165 |
-| MSCN link points, flag 1 (3 mm) | 2606, 2670 / 2674 | 4782, 4982 / 4984 | 688, 710 / 710 | 10950, 11172 / 11186 | 2168, 2176 / 2176 |
-| MSCN link points, flag 2 (3 mm) | 1455, 1505 / 1506 | 8121, 8699 / 8731 | 1068, 1116 / 1117 | 5012, 7138 / 7489 | 63, 159 / 165 |
-| MSCN link points, flag 4 (3 mm) | 201, 212 / 218 | 346, 412 / 421 | 33, 38 / 41 | 965, 1165 / 1221 | 66, 71 / 71 |
-| MSPV portal corners, flag 2 (1 cm) | 5720, 6043 / 6044 | 33272, 35026 / 35059 | 4362, 4476 / 4476 | 24031, 30266 / 30364 | 453, 662 / 664 |
-| MSPV portal corners, flag 4 (1 cm) | 791, 852 / 872 | 1479, 1677 / 1698 | 146, 156 / 168 | 4006, 4921 / 4962 | 262, 290 / 290 |
+| edge index, flag 2 links | 1498 / 1506 | 8690 / 8731 | 1112 / 1119 | 7427 / 7495 | 165 / 165 |
+| MSCN link points, flag 1 (3 mm) | 2606, 2670 / 2674 | 4784, 4984 / 4986 | 690, 712 / 712 | 10990, 11176 / 11188 | 2168, 2176 / 2176 |
+| MSCN link points, flag 2 (3 mm) | 1455, 1505 / 1506 | 8121, 8699 / 8731 | 1070, 1118 / 1119 | 5344, 7201 / 7495 | 65, 157 / 165 |
+| MSCN link points, flag 4 (3 mm) | 201, 212 / 218 | 346, 412 / 421 | 33, 38 / 41 | 1007, 1172 / 1221 | 66, 71 / 71 |
+| MSPV portal corners, flag 2 (1 cm) | 5720, 6043 / 6044 | 33272, 35026 / 35059 | 4370, 4484 / 4484 | 24698, 30302 / 30397 | 448, 660 / 664 |
+| MSPV portal corners, flag 4 (1 cm) | 791, 852 / 872 | 1479, 1677 / 1698 | 146, 156 / 168 | 4113, 4923 / 4962 | 262, 290 / 290 |
 | links to other tiles, flag 1 | 0 / 0 | 56 / 56 | 56 / 56 | 105 / 105 | 38 / 38 |
-| links to other tiles, flag 2 | 2 / 2 | 72 / 74 | 72 / 76 | 70 / 77 | 12 / 12 |
-| links to other tiles, flag 4 | 0 / 0 | 5 / 13, +2 | 3 / 9, +4 | 2 / 8 | 0 / 0 |
-| MPRR cells of the same type | 261211 / 262144 | â€“ | â€“ | 255048 / 262144 | 260281 / 262144 |
-| MPRR leaves (square, type, liquid height) | 7453 / 8059 | â€“ | â€“ | 7230 / 8500 | 3187 / 3595 |
-| MPRL contacts (leaf square, polygon) | 807 / 1146 | â€“ | â€“ | 567 / 920 | 256 / 389 |
-| MPRL position (2 cm) | 71, 642 / 807 | â€“ | â€“ | 59, 553 / 567 | 25, 256 / 256 |
+| links to other tiles, flag 2 | 2 / 2 | 73 / 76 | 73 / 77 | 71 / 78 | 12 / 12 |
+| links to other tiles, flag 4 | 0 / 0 | 5 / 14, +2 | 3 / 9, +4 | 2 / 8 | 0 / 0 |
+| MPRR cells of the same type | 262133 / 262144 | – | – | 261700 / 262144 | 261909 / 262144 |
+| MPRR leaves (square, type, liquid height) | 8033 / 8059 | – | – | 7918 / 8500 | 3204 / 3595 |
+| MPRL contacts (leaf square, polygon) | 913 / 1146 | – | – | 655 / 920 | 260 / 389 |
+| MPRL position (2 cm) | 120, 881 / 913 | – | – | 69, 644 / 655 | 25, 259 / 260 |
 
 Not comparable: **MSHD** is written as zeros, its three numbers are [not understood](#mshd). The root ADTs of 29_18 and 29_19 are not in the data folder, so their MPRR and MPRL cannot be generated.
 
@@ -724,12 +766,12 @@ Each stage alone, 32_23:
 
 | stage | reproduced | notes |
 |---|---|---|
-| MPRR cell types | 261211 / 262144 (99.64%) | walkable/steep 99.82%; liquid 99.68% (swim depth open); cover IoU 0.975 |
-| MPRR liquid heights | 6422 / 6422 | |
+| MPRR cell types | 262133 / 262144 | the 11: cover 2 missing, 9 too many |
+| MPRR liquid heights | 6870 / 6870 | |
 | MPRR nodes from the file's cell types | identical | |
 | MSCN polygon points | 1900 / 1900 within 4 mm, 1824 bit for bit | |
-| MPRL interior contacts | 85 / 99 (2 extra) | |
-| MPRL edge contacts | 738 / 1047 (249 extra) | existence open |
+| MPRL interior contacts | 95 / 99 (0 extra) | |
+| MPRL edge contacts | 823 / 1047 (79 extra) | what refuses the last ones is open |
 | MSLK same-tile links (owner, edge, target) | 4679 / 4698, flags 4679 | 80 extra |
 | MSUR class byte on matched WMO floors | 1297 / 1297 | |
 
@@ -746,14 +788,14 @@ Each stage alone, 32_23:
 Each rule turned off alone (gained / lost): the [2 yd cells](#own-cut-passes) 32_23 +11 / −89, 29_18 +5 / −60, 29_19 0 / −7, 46_52 +157 / −537, 60_1 0 / −3; their octree order 0 / −15, 0, 0, +47 / −50, 0; the [one list](#tile-list) 0 / −6, +13 / −225, +1 / −59, +2 / −31, 0 / −1; the [small corners](#small-corners) +1 / −5, +5 / −5, +2 / −0, +2 / −20, 0.
 
 <a id="misses"></a>
-**Where the misses are.** 966 of the 18086 recorded rings are missed (`rcdump3.py`, `recount3.py` scratch; one class per ring):
+**Where the misses are.** 962 of the 18086 recorded rings are missed (`rcdump3.py`, `recount3.py` scratch; one class per ring):
 
 | Cause | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 | all |
 |---|---|---|---|---|---|---|
 | own cut (own cutters over the uncut polygon, no change by a neighbour) | 51 | 12 | 3 | 565 | 0 | 631 |
 | the other objects or the corner pool changed our floor there | 0 | 195 | 18 | 0 | 0 | 213 |
 | neither (no cutter 0.03–2.05 yd over) | 1 | 5 | 1 | 55 | 0 | 62 |
-| a corner on the tile border | 0 | 6 | 17 | 31 | 6 | 60 |
+| a corner on the tile border | 0 | 5 | 15 | 30 | 6 | 56 |
 
 - **By model** (missed of recorded): on 46_52 Fortress 235 of 4267, the four Tuskarr huts 297 of 2991, Forge 89 of 1080, Tower 25 of 503; FARM 134 of 3782, HumanTwoStory 123 of 2718 (29_18 + 29_19); on 32_23 the footbridges 19 of 186.
 - **By own cutters over the uncut polygon:** none 296 of 12445 (2%), one 107 / 1685 (6%), two 134 / 2022 (7%), 3–5 179 / 1335 (13%), 6 or more 250 / 599 (42%).
@@ -770,8 +812,8 @@ Each rule turned off alone (gained / lost): the [2 yd cells](#own-cut-passes) 32
    without using the rings.
 2. **The cut over the tile** on 29_18 (195 misses): the 18 floors where [one cutter comes out of turn](#tile-list) (80 rings).
 3. **The gap links** ([the link rule](#link-rule)): what refuses the third of them the file lacks.
-4. **MPRL edge contacts**, which exist; **MPRR** object cover on 46_52.
-5. The tile border (57 rings; 16 of them [eight joins the file does not make](#merging)), the [M2 cases](#m2-floors).
+4. **MPRL edge contacts**: [what refuses](#contact-rule) a third of those within the limits; likely the same rule as for the gap links.
+5. The tile border (56 rings; 16 of them [eight joins the file does not make](#merging)), the [M2 cases](#m2-floors).
 
 Single cases worth a look: DragonIsles_C MSUR 693 / 694 (60_1) need the placed WMO vertex at stored (868.824585, 32511.080078, 8.536629), which the group 2 merge of MOVI 1437 with
 1434 / 1436 / 1435 drops on a 74.952 yd edge, 0.0000137 yd inward. The footbridge 32_23 uid 1113551 (`camGoto 4741.4 -197.5 284 0 -60`): the file splits the deck along the handrail end.
@@ -782,10 +824,10 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 1. MSHD a/b/c.
 2. MSUR class bit 0x01; MPRR types 0x20/0x29 and 0x19 (not reproduced).
 3. MSLK: which gap links (flag 4) are refused; bit 0x10.
-4. MPRL edge points: which (polygon, leaf) pairs get one (best Jaccard 0.56).
+4. MPRL: what [refuses](#contact-rule) contacts that meet every limit found (1947 of 3927 dry edge points, 919 of 1621 in water).
 5. The own cut's bits on 60_1, and why some models round the length and others do not ([the cut in float32](#cut-float32)).
-6. Object cover on 46_52's big WMOs (IoU 0.80).
-7. The swim depth for 0x09 and the exact 1.45–1.61 yd limit for bit 0x04 floors.
+6. Object cover: about 1% of the quadtree squares under big WMOs are open in the file although a face seen from behind is right overhead (46_52 312 cells, 60_1 204).
+7. How the bake's [ground](#bake-ground) comes to its wrong corners; the exact 1.45–1.61 yd limit for bit 0x04 floors.
 8. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
 9. M2 floors: the 29_18 plank and boardwalks.
 10. MSUR order: the remaining wrong steps (they follow the cuts that are not right yet).
@@ -807,16 +849,23 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
 - Steep test per cell (a triangle crossing the cell's interior) instead of per 2 × 2 square: 0.6% of cells wrong.
   Vertex normals (MCNR or smoothed) per vertex or interpolated: 3× more false steep cells. A 2 × 2 or 3 × 3 opening of the
   walkable cells: explains 15% of the extras. Threshold 0.6 instead of 0.6018: 570 squares wrong.
-- Cover: a cell-centre test inside the triangles' xy projection (IoU 0.74); the column box with no height limit (2337
-  extra cells); bands of 1.75 or 2.25 yd, a lower bound of ±0.25 yd; WMO cover from the PM4 polygons instead of the
-  collision (worse on all 12 test objects); parity alone without the first-face condition (46_52 0.74).
-- Swim depth: ground minimum, maximum or mean over the cell or its 2 × 2 square, the nearest ADT vertex, sample-point
-  offsets: at most 95.5% on 32_23.
+- <a id="cover-tests"></a>**Cover** (cells missed / too many; before each rule was found): a cell-centre test inside the triangles' xy projection (IoU 0.74); the column box with no height limit (2337 extra cells); bands of 1.75 or 2.25 yd; WMO cover from the PM4 polygons instead of the
+  collision (worse on all 12 test objects); an odd number of faces overhead (46_52 6023 / 1072, first face alone 67 / 2614).
+  - The tree (46_52, 60_1): a square that is inside counts as covered whole 127 / 1629, 16 / 773; a start at 16, 8, 4 cells 60_1 43 / 1018, 1247, 1444; the square's own box from its lowest ground to its highest + 2 yd is the same as its cells' boxes (145 / 389, 40 / 205),
+    the box at its centre's ground 192 / 386, 82 / 205.
+  - The first face per WMO group: 46_52 118 / 3230; only groups or objects whose box holds the point: 131 / 941, 32_23 201 / 19; the first face over all objects together: 32_23 483 missed.
+  - The ray in another direction (6 axes, 24 random, tilts up to 0.3): up is the only one right on every covered square; the facing of the nearest triangle: no.
+  - M2 faces from 0.05 / 0.125 / 0.15 yd on: 20_38 241 / 197 / 226 wrong cells against 165 at 0.1; WMO faces from 0.1: 46_52 +56, 60_1 +50. A box smaller at the sides by 0.01 yd: 32_23 53 → 65 wrong.
+- Liquid depth with the true ground: ground minimum, maximum or mean over the cell or its 2 × 2 square, the nearest ADT vertex, sample-point offsets: at most 95.5% on 32_23; any one depth 1.45–1.8 yd.
 
 **Contacts (MPRL)**
 - Position: the nearest point of the polygon (clamped to the edges) 95.3%; the area centroid instead of the MSCN point
-  (9 of 2121 cells wrong); the first or last outward edge 91–93%.
-- Existence: distance from the polygon or from its unlinked edges to the leaf (Jaccard 0.37).
+  (9 of 2121 cells wrong); the first or last outward edge 91–93%. The waterline's middle 179 of 925, its point nearest to the graph point, the cell or the leaf 8–18.
+- Existence: distance from the polygon or from its unlinked edges to the leaf (Jaccard 0.37); foot within 2.5 cells, edge without a link (0.56).
+- <a id="contact-tests"></a>**What refuses the last edge points** (60_1, 32_23, 46_52; Jaccard): all limits and sight 0.48; and no link on the edge 0.59; no other polygon on the way 0.65, and at most 2.2 / 2.65 yd 0.64 / 0.68 (the generator's). Not sharp: other open leaves on the way; distances between
+  leaf, foot and polygon in any norm (at best 330 of 4357 wrong, at 2.02 yd along the axes); whole cells away; leaf size; rank by distance among the leaf's or the polygon's candidates; the foot in a link's portal; sight from the polygon's graph point (17–81 recorded refused
+  on 32_23); a way through another polygon of the leaf (1.05 times as long or less: 16 recorded, 80 others) or through a neighbour leaf (no separation).
+- The waterline points: sight at any height (recorded and others blocked alike), and the same list.
 
 **Links (MSLK existence)**
 <a id="ruled-links"></a>
@@ -831,6 +880,10 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
 - **Gap links, after the cover filter** (1205 right, 643 wrong pairs; 0.50 is no separation): clearance round portals, centres and lines 0.48–0.56; turning angle, incidence and path length 0.41–0.59; depth of the centres behind the
   edges 0.66; slope and height of the ground under the gap 0.46–0.56; the two polygons' boxes overlap 892 / 365; one grid cell of 0.26–33 yd no effect; skipped when 2–6 links already join the two 1053 / 495 at best; covered by an accepted
   gap link, eight orders, 1147 / 545 at best; portals at least 0.05 / 0.1 yd wide 1181 / 539, 1129 / 444 (recorded ones go down to 0.012 yd); a third floor's prism in the line 0.36–0.47.
+- <a id="gap-copies"></a>**Gap links, copies of one model** (`w_g9.py`–`w_h2.py` scratch). The same pair of polygons in several copies of a WMO is always linked in 34 of 48 cases, never in 11, and only 3 are mixed, so the refusal is geometric and not an order. In the mixed ones (a FARM
+  pair, linked in 5 copies of 7; footbridge pairs on 32_23) only the triangles' graph points differ, by up to 0.1 yd, so the test uses them. No single line does it: from any graph point, portal middle, bottom, top or edge middle to any other at heights of 0–2.2 yd
+  no combination is right on the farm and both bridges (36 fit the two bridges, 9 the farm). Not it either: the thickness of the lines (recorded links pass faces at 1–3 cm as often as refused ones); the portal's lowest corner over its own floor; the length over the gap
+  against the way round through other links (recorded ones are mostly longer than 1.5 times, but no limit separates them).
 - The line from portal middle to portal middle clear too: 0 right and 22 wrong refused. The line to MSCN[len(MSUR) + id] (at the floor), at a fixed height, or to 0.4 / 0.6 of the quad's height blocks recorded links. B's edge may
   have a flag-1 link: 14 more right, 38 more wrong. Terrain blocks: 32_23 gap links 239 → 208 of 245.
 
@@ -906,6 +959,8 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 - Source triangles instead of polygons in the cells, on either side: 117–123 of 159. A sort by one number that calls differences under a yard equal (`(int)(a - b)`; 200 numbers): 125 at best. Creation order among all cutters within
   1.25 yd of the lowest start 124.
 - Whether a cutter is cut itself before its turn: it is behind 16 of 27 pairs both the cells and creation order get wrong; the passes already do this.
+- Halving the model's box in whole numbers (`w_r1.py` scratch; 52,200 variants: 5 boxes, 5 roundings, its own size, a cube or a power of two, offsets −4 to 4, leaves of 1–4 yd): the best has 256 of 353 facts of the polygon order, the 2 yd cells at 0 have 248,
+  the mean is 201 with a spread of 20: no better than chance.
 
 **The own cut's cells, on the 2433 decided pairs** (2026-12-23; the 2 yd octree at 0: 2138, creation order 1710; on the 2225 of them without the biggest models 1945):
 - Cells of 1 / 1.95 / 2.05 / 3 / 4 yd 1871 / 1845 / 1833 / 1858 / 1878; the corner moved by 0.1 to 1 yd on any axis lower; x, y, z loops at best 1926, the other axis orders of the octree 1922–1945; the cutter's or the floor's box grown: no gain.

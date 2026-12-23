@@ -53,6 +53,24 @@ import models
 
 WALKABLE = 0.601815          # cos 53 degrees
 CELLS = 512
+COVER_TIE = 0.001                   # yd: triangles this close in height are met together (double sided faces)
+COVER_BAND = 2.0                    # yd over the ground in which an object's triangle covers a cell ...
+COVER_M2_FROM = 0.1                 # ... an M2's from this height on (a WMO's from the ground)
+WADE_DEPTH = 1.5                    # yd: water is liquid (0x08) where it is deeper
+CONTACT_REACH = 2.0                 # yd between a leaf's square and a polygon's bounding box
+CONTACT_ABOVE = 1.0                 # yd: a contact inside a polygon has the ground 0 to this far over it
+CONTACT_STEP = 1.5                  # yd: a contact on an edge, between plane and ground, and up from the leaf
+CONTACT_PAST = 0.05                 # yd past the end of the edge
+CONTACT_EYE, CONTACT_AIM = 1 / 3, 1.0       # yd over the leaf's ground and over the contact: the line that must be free
+CONTACT_FAR = 2.65                  # yd from the cell's centre (stand-in, see contacts())
+CONTACT_CLEAR = 2.0                 # yd in height (stand-in, see contacts())
+# The ground under the 4 x 4 cells of an ADT cell as the bake reads it: quarters of the heights (TL, TR, BL, BR, inner). On and right
+# of the diagonal this is the ADT's height at the cell's centre; left of it the bake takes wrong corners (docs/PM4.md, "The bake's ground").
+CELL_GROUND = np.array([
+    [[3, 0, 0, 0, 1], [2, 1, 0, 0, 1], [1, 2, 0, 0, 1], [0, 3, 0, 0, 1]],
+    [[1, 1, 1, 0, 1], [1, 0, 0, 0, 3], [0, 1, 0, 0, 3], [0, 2, 0, 1, 1]],
+    [[0, 2, 1, 0, 1], [0, 1, 0, 0, 3], [0, 0, 0, 1, 3], [0, 1, 0, 2, 1]],
+    [[0, 1, 2, 0, 1], [0, 2, 0, 1, 1], [0, 1, 0, 2, 1], [0, 0, 0, 3, 1]]]) / 4.0
 
 
 # ================================================================ adopted flags, by stage
@@ -356,65 +374,94 @@ def cover_cells(tris_s, x, y, zlo, zhi, shrink=0.0):
     return out
 
 
-def object_cover(x, y, objs, gz, band=2.0, inside_mode='parity+first-back'):
-    """Cells covered by an object (MPRR bit 0x10), two tests per object (docs/PM4.md, "Terrain: MPRR", object cover):
-      band:   a collision triangle crosses the cell's column box [cell square] x [ground, ground + band] (ground at the
-              cell centre; triangle-box overlap);
-      inside: the cell centre's ground point is inside the object: an odd number of the object's triangles lie over
-              the centre above the ground (a vertical ray up from the ground point crosses the shell an odd number of
-              times; per object, so overlapping objects do not cancel), and the first of them is hit from behind (an
-              up-facing face; inside_mode='parity' drops this second condition: one-sided overhangs then count).
-    Returns (cover 512 x 512 bool, band-only mask, inside-only mask)."""
-    bandm = np.zeros((CELLS, CELLS), bool)
-    inside = np.zeros((CELLS, CELLS), bool)
+def cell_ground(H, inner):
+    """The ground of every cell (512 x 512) as the bake reads it (CELL_GROUND): used for the liquid depth, the cover and the contacts."""
+    V = np.stack([H[:-1, :-1], H[:-1, 1:], H[1:, :-1], H[1:, 1:], inner], -1)
+    return np.einsum('abv,ijv->aibj', V, CELL_GROUND).reshape(CELLS, CELLS)
+
+
+def cell_normal_z(H, inner):
+    """Normal z of the ADT triangle under each cell (512 x 512), the smaller one for the cells on a cell diagonal."""
+    N = pm4lib.triangle_normals(H, inner)                    # top, right, bottom, left
+    out = np.zeros((CELLS, CELLS))
+    for i in range(4):
+        for j in range(4):
+            under = (i <= j and i <= 3 - j, j >= i and j >= 3 - i, i >= j and i >= 3 - j, j <= i and j <= 3 - i)
+            out[i::4, j::4] = np.min([n for n, m in zip(N, under) if m], 0)
+    return out
+
+
+def object_cover(x, y, objs, gz, gc):
+    """Cells covered by an object (MPRR bit 0x10; docs/PM4.md, "Terrain: MPRR", object cover), from two tests:
+      near:   a collision triangle crosses the cell's column box, [cell square] x [ground, ground + COVER_BAND], from
+              COVER_M2_FROM over the ground on for an M2 (triangle-box overlap);
+      inside: going straight up from the ground at a point, the first triangle of some object is met from behind (it
+              faces up). Per object; of two triangles at one height the one facing down counts.
+    They run down the quadtree from the chunk (32 cells): a square with no triangle near it whose centre is not inside is
+    open as a whole, any other square is split. A cell reached at the bottom is covered when it is near or inside.
+    gz: the ground of the cells (cell_ground); gc: at the cells' low corners (a square's centre is the low corner of a cell).
+    Returns (cover 512 x 512 bool, near mask, inside mask of the cells)."""
+    near = np.zeros((CELLS, CELLS), bool)
+    inside = [np.zeros(CELLS * CELLS, bool), np.zeros(CELLS * CELLS, bool)]        # at the centres, at the low corners
     for o in objs:
         if not len(o['tris']):
             continue
         S = to_stored(o['tris'])
-        bandm |= cover_cells(S, x, y, gz, gz + band)
-        c, j, z = rasterize(S, x, y)
-        up = z >= gz.ravel()[c]
-        n = np.bincount(c[up], minlength=CELLS * CELLS)
-        odd = n % 2 == 1
-        if inside_mode == 'parity+first-back':
-            # the first triangle above the ground must be hit from behind (an up-facing face)
-            nzt = np.cross(S[:, 1] - S[:, 0], S[:, 2] - S[:, 0])[:, 2]
-            first = np.full(CELLS * CELLS, -1)
-            zf = np.full(CELLS * CELLS, np.inf)
-            order = np.argsort(-z[up])
-            cc, jj, zz = c[up][order], j[up][order], z[up][order]
-            first[cc] = jj
-            odd &= (first >= 0) & (nzt[np.maximum(first, 0)] > 0)
-        inside |= odd.reshape(CELLS, CELLS)
-    return bandm | inside, bandm, inside
+        near |= cover_cells(S, x, y, gz + (COVER_M2_FROM if o['kind'] == 'm2' else 0.0), gz + COVER_BAND)
+        up = np.cross(S[:, 1] - S[:, 0], S[:, 2] - S[:, 0])[:, 2] > 0
+        for k, (g, shift) in enumerate(((gz, 0.0), (gc, CELL / 2))):
+            c, j, z = rasterize(S + [shift, shift, 0.0], x, y)
+            m = z >= g.ravel()[c]
+            c, j, z = c[m], j[m], z[m]
+            low = np.full(CELLS * CELLS, np.inf)
+            np.minimum.at(low, c, z)
+            first = z <= low[c] + COVER_TIE
+            hit, front = (np.bincount(c[first & f], minlength=CELLS * CELLS) > 0 for f in (up[j], ~up[j]))
+            inside[k] |= hit & ~front
+    cell, corner = (q.reshape(CELLS, CELLS) for q in inside)
+    is_open = np.zeros((CELLS, CELLS), bool)
+    s = 32
+    while s > 1:
+        n = CELLS // s
+        out = ~near.reshape(n, s, n, s).any((1, 3)) & ~corner[s // 2::s, s // 2::s]
+        is_open |= np.kron(out, np.ones((s, s), bool))
+        s //= 2
+    return (near | cell) & ~is_open, near, cell
 
 
-def terrain_types(x, y, objs=None, swim=2.0, band=2.0, inside_mode='parity+first-back'):
+def terrain_types(x, y, objs=None):
     """The MPRR cell types (512 x 512) and liquid heights in quarter yards (int, -1 = none; stored as 0xFFFF).
 
-    0x03 walkable / 0x05 steep: per 2 x 2-cell square, steep when either of its two ADT triangles has normal z under
-    cos 53 deg (pm4lib.quad_min_normal_z). 0x09: MH2O liquid at least `swim` yd deep at the cell centre (the depth
-    rule is open). 0x10: ADT holes, and object_cover(); with liquid it gives 0x29 (0x19, liquid under an object
-    floor, is not generated yet). Returns (types, liquid quarter-yards, details dict)."""
+    One type per 2 x 2-cell square, which holds the two ADT triangles of a corner of the ADT cell: 0x05 steep when either triangle
+    has normal z under cos 53 deg, else 0x03 walkable; 0x09 when the MH2O liquid is more than WADE_DEPTH deep in all four cells.
+    A square with a covered cell is split: each of its cells by its own triangle and depth. 0x10: ADT holes, and object_cover();
+    with liquid it gives 0x29 (0x19, liquid under an object floor, is not generated yet).
+    Returns (types, liquid quarter-yards, details dict)."""
     g = adt_grid(x, y)
     if g is None:
         return None, None, {}
     H, inner, holes, flags = g
-    T = np.where(quad_min_normal_z(H, inner) >= WALKABLE, 3, 5).astype(np.int32)
     s0, s1 = cell_centres(x, y)
-    gz = ground_at(H, inner, x, y, s0.ravel(), s1.ravel()).reshape(CELLS, CELLS)
+    gz = cell_ground(H, inner)
     R = adt_liquid(x, y)
     wl = np.kron(R['hmax'], np.ones((4, 4)))
-    liq = np.kron(R['mask'], np.ones((4, 4), bool)) & (wl - gz >= swim)
-    Lq = np.where(liq, np.floor(4 * np.nan_to_num(wl)), -1).astype(np.int32)
-    det = dict(gz=gz, wl=wl, liq=liq)
+    deep = np.kron(R['mask'], np.ones((4, 4), bool)) & (np.nan_to_num(wl, nan=-1e9) - gz > WADE_DEPTH)
     cover = np.kron(holes, np.ones((4, 4), bool))     # ADT holes: always covered (3328/3328 cells on 4 tiles)
+    det = dict(gz=gz, wl=wl)
     det['band'] = det['inside'] = np.zeros((CELLS, CELLS), bool)
     if objs:
-        c2, det['band'], det['inside'] = object_cover(x, y, objs, gz, band, inside_mode)
+        gc = ground_at(H, inner, x, y, (s0 - CELL / 2).ravel(), (s1 - CELL / 2).ravel()).reshape(CELLS, CELLS)
+        c2, det['band'], det['inside'] = object_cover(x, y, objs, gz, gc)
         cover = cover | c2
-    T = np.where(liq, np.where(cover, 0x29, 0x09), np.where(cover, 0x11, T))
-    det['cover'] = cover
+
+    def square(m, f):
+        return np.kron(f(m.reshape(CELLS // 2, 2, CELLS // 2, 2), axis=(1, 3)), np.ones((2, 2), bool))
+    split = square(cover, np.any)
+    liq = np.where(split, deep, square(deep, np.all))
+    steep = np.where(split, cell_normal_z(H, inner), quad_min_normal_z(H, inner)) < WALKABLE
+    T = np.where(liq, np.where(cover, 0x29, 0x09), np.where(cover, 0x11, np.where(steep, 5, 3))).astype(np.int32)
+    Lq = np.where(liq, np.floor(4 * np.nan_to_num(wl)), -1).astype(np.int32)
+    det['liq'], det['cover'] = liq, cover
     return T, Lq, det
 
 
@@ -960,6 +1007,12 @@ def leaf_list(nodes, order):
     return out
 
 
+def object_triangles(objs):
+    """All placed collision triangles of the tile, stored frame (n, 3, 3)."""
+    T = [to_stored(o['tris']) for o in objs or () if len(o['tris'])]
+    return np.concatenate(T) if T else np.zeros((0, 3, 3))
+
+
 def contact_point(x, y, P, mscn, rect):
     """The contact of polygon P (stored frame) in a leaf (rect in cells): the leaf cell nearest the polygon's MSCN
     point; its centre if inside the polygon (edge -1), else the perpendicular foot on the line of the edge the centre
@@ -986,51 +1039,97 @@ def plane_z(n, d, s0, s1):
     return -(n[0] * s0 + n[1] * s1 + d) / n[2] if abs(n[2]) > 1e-9 else np.nan
 
 
-def contacts(x, y, leaves, polys, mscn, normals_, ds, H, inner, linked=frozenset(), reach=2.5, below=1.0, edge_lo=-1.6,
-             edge_hi=1.5, candidates=False):
-    """MPRL records: for every terrain leaf that is not under an object (no bit 0x10) and every polygon whose xy box
-    comes within `reach` cells of the leaf, the contact_point(); kept when
-      interior (edge -1): the polygon lies 0 to `below` yd under the ground at the cell centre (stored at ground height);
-      edge point: the foot lies on the edge segment (not on its extension), the edge has no MSLK link ((polygon,
-                  edge) not in `linked`), the foot is within [edge_lo, edge_hi] yd of the ground there and within `reach`
-                  cells of the cell centre; stored at the foot's plane height, or at the ground when the plane is
-                  under it. Working: Jaccard 0.56 against the dry edge contacts of 5 tiles (docs/PM4.md, MPRL).
-    Liquid leaves: not generated yet (water-surface contacts). Returns a list of dicts in MPRL order (leaf order,
-    then polygon index), or every candidate with its measures when candidates=True."""
-    boxes = np.array([[(P[:, 1].min() - x * TILE) / CELL, (P[:, 0].min() - y * TILE) / CELL,
-                       (P[:, 1].max() - x * TILE) / CELL, (P[:, 0].max() - y * TILE) / CELL] for P in polys]) if polys else np.zeros((0, 4))
-    out = []
-    for k, t, rect, lq in leaves:
+def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, tris, water=None):
+    """MPRL records: for every terrain leaf that is not under an object (no bit 0x10) and every polygon whose bounding box
+    comes within CONTACT_REACH yd of the leaf's square, the contact_point(), when it is kept (docs/PM4.md, "Ground contacts: MPRL"):
+      waterline (edge -1): in a liquid leaf, a polygon that goes through the water's surface is met on its line in it: the middle of the
+                          part within CONTACT_REACH yd of the leaf's square;
+      interior (edge -1): the cell's ground lies 0 to CONTACT_ABOVE yd over the polygon; stored at the ground;
+      edge point:         stored at the polygon's plane or at the ground of the cell the point lies in (cell_ground), whichever is higher.
+                          The two are at most CONTACT_STEP yd apart, and the point is at most that far over the ground of the leaf's cell.
+                          It lies on the edge, not past its ends, and a straight line from CONTACT_EYE over the leaf's cell to CONTACT_AIM
+                          over the point meets none of tris, the objects' triangles.
+    Standing in for a refusal that is not known: no edge point farther than CONTACT_FAR yd from the cell's centre, none with another
+    polygon on the straight way to it. ground: cell_ground(); water: MH2O heights per cell. Returns a list of dicts in MPRL order
+    (leaf order, then polygon index)."""
+    if not polys:
+        return []
+    lo, hi = np.array([np.min(P, 0) for P in polys], float), np.array([np.max(P, 0) for P in polys], float)
+    base = np.array([y * TILE, x * TILE])
+    out, eyes, aims = [], [], []
+    for k, t, (x0, y0, x1, y1), lq in leaves:
         if t & 0x10:
             continue
-        x0, y0, x1, y1 = rect
-        near = np.flatnonzero((boxes[:, 0] <= x1 + 1 + reach) & (boxes[:, 2] >= x0 - reach) &
-                              (boxes[:, 1] <= y1 + 1 + reach) & (boxes[:, 3] >= y0 - reach))
-        for i in near:
-            V, U, e, dist, tt = contact_point(x, y, polys[i], mscn[i], rect)
-            s0, s1 = y * TILE + V * CELL, x * TILE + U * CELL
-            # ground at the chosen cell's centre
-            gc_u = np.clip(np.floor((float(mscn[i][1]) - x * TILE) / CELL), x0, x1) + 0.5
-            gc_v = np.clip(np.floor((float(mscn[i][0]) - y * TILE) / CELL), y0, y1) + 0.5
-            g = float(adt_height(H, inner, np.array([gc_u / 4]), np.array([gc_v / 4]))[0])
-            z = plane_z(normals_[i], ds[i], s0, s1)
-            gf = float(adt_height(H, inner, np.array([U / 4]), np.array([V / 4]))[0]) if e >= 0 else g
-            reach_d = np.hypot(V - gc_v, U - gc_u)
-            rec = dict(leaf=k, type=t, surface=int(i), edge=e, s=(s0, s1), z=z, ground=g, gfoot=gf, dist=dist, reach=reach_d,
-                       wet=bool(t & 8), cell=(gc_u, gc_v), t=tt)
-            if candidates:
-                out.append(rec)
-                continue
-            if t & 8:
-                continue
-            if e < 0:
-                if 0 <= g - z <= below:
-                    rec['p'] = (s0, s1, g)
-                    out.append(rec)
-            elif 0 <= tt <= 1 and (int(i), e) not in linked and edge_lo <= z - gf <= edge_hi and reach_d <= reach:
-                rec['p'] = (s0, s1, max(z, gf))      # an edge under the ground is stored at the ground
-                out.append(rec)
-    return out
+        a, b = base + [y0 * CELL, x0 * CELL], base + [(y1 + 1) * CELL, (x1 + 1) * CELL]
+        for i in np.flatnonzero(np.all((lo[:, :2] <= b + CONTACT_REACH) & (hi[:, :2] >= a - CONTACT_REACH), 1)):
+            V, U, e, dist, along = contact_point(x, y, polys[i], mscn[i], (x0, y0, x1, y1))
+            s0, s1 = base + [V * CELL, U * CELL]
+            cu = int(np.clip(np.floor((float(mscn[i][1]) - x * TILE) / CELL), x0, x1))
+            cv = int(np.clip(np.floor((float(mscn[i][0]) - y * TILE) / CELL), y0, y1))
+            z, here = plane_z(normals_[i], ds[i], s0, s1), ground[cv, cu]
+            rec = dict(leaf=k, type=t, surface=int(i), edge=e, dist=dist)
+            line = _waterline(polys[i], water[cv, cu], a - CONTACT_REACH, b + CONTACT_REACH) if t & 8 and water is not None else None
+            if line is not None:
+                rec['p'], rec['edge'] = (*line, float(water[cv, cu])), -1
+            elif e < 0:
+                if 0 <= here - z <= CONTACT_ABOVE:
+                    rec['p'] = (s0, s1, here)
+                else:
+                    continue
+            else:
+                under = ground[min(max(int(np.floor(V)), 0), CELLS - 1), min(max(int(np.floor(U)), 0), CELLS - 1)]
+                top, P = max(z, under), polys[i]
+                past = max(-along, along - 1, 0) * np.hypot(*(np.asarray(P[(e + 1) % len(P)]) - P[e])[:2])
+                if not (abs(z - under) <= CONTACT_STEP and top - here <= CONTACT_STEP and past <= CONTACT_PAST and dist * CELL <= CONTACT_FAR):
+                    continue
+                rec['p'] = (s0, s1, top)
+            rec['from'] = (*(base + [(cv + .5) * CELL, (cu + .5) * CELL]), here)
+            out.append(rec)
+    if not out:
+        return out
+    a, b = np.array([r['from'] for r in out]), np.array([r['p'] for r in out])
+    keep = np.array([r['edge'] < 0 for r in out])
+    edge = np.flatnonzero(~keep)
+    seen = edge[~SegmentTest(tris).hit(a[edge] + [0, 0, CONTACT_EYE], b[edge] + [0, 0, CONTACT_AIM])]
+    keep[seen] = [not _floor_between(a[q], b[q], out[q]['surface'], polys, lo, hi, normals_, ds) for q in seen]
+    return [r for r, w in zip(out, keep) if w]
+
+
+def _waterline(P, w, lo, hi):
+    """The middle (xy) of polygon P's line in the water's surface at height w, of the part within the box lo..hi; None without one."""
+    X = []
+    for a, b in zip(np.asarray(P, float), np.roll(np.asarray(P, float), -1, 0)):
+        if (a[2] - w) * (b[2] - w) < 0:
+            X.append((a + (b - a) * (w - a[2]) / (b[2] - a[2]))[:2])
+    if len(X) != 2:
+        return None
+    a, d, t0, t1 = X[0], X[1] - X[0], 0.0, 1.0
+    for k in (0, 1):
+        if abs(d[k]) < 1e-12:
+            if not lo[k] <= a[k] <= hi[k]:
+                return None
+            continue
+        u, v = sorted(((lo[k] - a[k]) / d[k], (hi[k] - a[k]) / d[k]))
+        t0, t1 = max(t0, u), min(t1, v)
+    return a + d * (t0 + t1) / 2 if t0 <= t1 else None
+
+
+def _floor_between(a, b, own, polys, lo, hi, normals_, ds):
+    """Another polygon than own lies on the straight way from a to b (within CONTACT_CLEAR yd of it in height); the last 0.05 yd do not count."""
+    f = np.linspace(0, 1, 41)[1:-1, None]
+    W = (a + (b - a) * f)[(1 - f[:, 0]) * np.hypot(*(b - a)[:2]) > 0.05]
+    if not len(W):
+        return False
+    for i in np.flatnonzero(np.all((hi >= W.min(0) - [0, 0, CONTACT_CLEAR]) & (lo <= W.max(0) + [0, 0, CONTACT_CLEAR]), 1)):
+        if i == own:
+            continue
+        P = np.asarray(polys[i], float)
+        E = np.roll(P, -1, 0) - P
+        c = E[:, None, 0] * (W[None, :, 1] - P[:, None, 1]) - E[:, None, 1] * (W[None, :, 0] - P[:, None, 0])
+        inside = np.all(c > 1e-6, 0) | np.all(c < -1e-6, 0)
+        if np.any(inside & (np.abs(plane_z(normals_[i], ds[i], W[:, 0], W[:, 1]) - W[:, 2]) < CONTACT_CLEAR)):
+            return True
+    return False
 
 
 # ================================================================ the directed merge
@@ -2334,13 +2433,12 @@ def tile_file(x, y, objs, polys=None, around=None):
             mslk[k] = (flags, e, 0, points.enter(portal_point(raw, e, portal, n, d)), (first & 255, first >> 8 & 255, first >> 16, len(portal or ())),
                        0xFFFF0000 | ty << 8 | tx, target, 0x8000)
             k += 1
-    T, Lq, _ = terrain_types(x, y, objs)
+    T, Lq, terrain = terrain_types(x, y, objs)
     nodes, mprl = np.zeros((0, 4), np.uint32), np.zeros(0, pm4lib.MPRL_DT)
     if T is not None:
         nodes, order = build_mprr(T, Lq)
-        H, inner = pm4lib.adt_grid(x, y)[:2]
-        found = contacts(x, y, leaf_list(nodes, order), [q['P'] for q in polys], [q['mscn'] for q in polys], [n for n, _ in planes], [d for _, d in planes],
-                         H, inner, {(i, link[1]) for i, mine in enumerate(links) for link in mine})
+        found = contacts(x, y, leaf_list(nodes, order), [q['P'] for q in polys], [q['mscn'] for q in polys], [n for n, _ in planes],
+                         [d for _, d in planes], terrain['gz'], object_triangles(objs), terrain['wl'])
         mprl = np.zeros(len(found), pm4lib.MPRL_DT)
         for j, c in enumerate(found):
             mprl[j] = (y << 8 | x, -1, c['surface'], 0x8000, (c['p'][1], c['p'][2], c['p'][0]), c['edge'], 0x3FFF if c['edge'] < 0 else 0)

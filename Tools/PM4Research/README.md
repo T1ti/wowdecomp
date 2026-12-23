@@ -74,7 +74,7 @@ the comparisons run on 14 tiles (a few minutes).
   terrain ADT. 46_52 and 60_1 are terrain- and placement-checked (the merge study).
 - PM4 file `X_Y` = ADT `X_Y`. MPRR cell `(cx, cy)`: `cx` along the file's x (world −Y), `cy` along world −X.
   ADT outer-grid column = `cx / 4`, row = `cy / 4`.
-- Use `adt_height` (the ADT's 4-triangles-per-cell surface), not a bilinear surface. MPRL points sit exactly on it.
+- Terrain heights: `adt_height` is the ADT's own surface (4 triangles per cell). The bake reads one height per path cell, wrong in six of the 16 cells of an ADT cell: `pm4gen.cell_ground`. MPRL points sit on that one.
 - The Cataclysm ADTs are newer than the PM4s. Pick tiles where MPRL matches the ground (median |dz| < 0.1),
   e.g. 22_18, 23_18, 31_22, 47_38, 34_24, before blaming a rule. 48_18's terrain does not match its objects.
 - MSUR 0x1C is the WMO's MODF height as a float; select an object's polygons by that key and its bounding box.
