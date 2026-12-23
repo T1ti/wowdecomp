@@ -387,24 +387,26 @@ def cell_normal_z(H, inner):
     return out
 
 
-def object_cover(x, y, objs, gz, gc):
-    """Cells covered by an object (MPRR bit 0x10; docs/PM4.md, "Terrain: MPRR", object cover), from two tests:
+def object_cover(x, y, objs, gz, gc, deep):
+    """Cells covered by an object (docs/PM4.md, "Terrain: MPRR", object cover), from two tests:
       near:   a collision triangle crosses the cell's column box, [cell square] x [ground, ground + COVER_BAND], from
               COVER_M2_FROM over the ground on for an M2 (triangle-box overlap);
       inside: going straight up from the ground at a point, the first triangle of some object is met from behind (it
-              faces up). Per object; of two triangles at one height the one facing down counts.
+              faces up: an M2's as placed, a WMO's in the model). Per object; of two triangles at one height the one facing down counts.
     They run down the quadtree from the chunk (32 cells): a square with no triangle near it whose centre is not inside is
-    open as a whole, any other square is split. A cell reached at the bottom is covered when it is near or inside.
-    gz: the ground of the cells (cell_ground); gc: at the cells' low corners (a square's centre is the low corner of a cell).
-    Returns (cover 512 x 512 bool, near mask, inside mask of the cells)."""
-    near = np.zeros((CELLS, CELLS), bool)
-    inside = [np.zeros(CELLS * CELLS, bool), np.zeros(CELLS * CELLS, bool)]        # at the centres, at the low corners
+    open as a whole, any other square is split. A cell reached at the bottom is covered when it is near or inside. Under deep
+    liquid a WMO's triangles nearby split the squares over 2 cells only, and do not cover.
+    gz: the ground of the cells (cell_ground); gc: at the cells' low corners (a square's centre is the low corner of a cell);
+    deep: cells under deep liquid. Returns 512 x 512 masks: covered by an M2, by a WMO, near, inside."""
+    near = {k: np.zeros((CELLS, CELLS), bool) for k in ('m2', 'wmo')}
+    inside = {k: np.zeros((2, CELLS * CELLS), bool) for k in near}        # at the centres, at the low corners
     for o in objs:
         if not len(o['tris']):
             continue
+        kind = o['kind']
         S = to_stored(o['tris'])
-        near |= cover_cells(S, x, y, gz + (COVER_M2_FROM if o['kind'] == 'm2' else 0.0), gz + COVER_BAND)
-        up = np.cross(S[:, 1] - S[:, 0], S[:, 2] - S[:, 0])[:, 2] > 0
+        near[kind] |= cover_cells(S, x, y, gz + (COVER_M2_FROM if kind == 'm2' else 0.0), gz + COVER_BAND)
+        up = np.cross(S[:, 1] - S[:, 0], S[:, 2] - S[:, 0]) @ (models.rotation(o['m'])[:, 2] * [-1, -1, 1] if kind == 'wmo' else [0, 0, 1]) > 0
         for k, (g, shift) in enumerate(((gz, 0.0), (gc, CELL / 2))):
             c, j, z = rasterize(S + [shift, shift, 0.0], x, y)
             m = z >= g.ravel()[c]
@@ -413,16 +415,19 @@ def object_cover(x, y, objs, gz, gc):
             np.minimum.at(low, c, z)
             first = z <= low[c] + COVER_TIE
             hit, front = (np.bincount(c[first & f], minlength=CELLS * CELLS) > 0 for f in (up[j], ~up[j]))
-            inside[k] |= hit & ~front
-    cell, corner = (q.reshape(CELLS, CELLS) for q in inside)
+            inside[kind][k] |= hit & ~front
+    cell, corner = ({k: q[i].reshape(CELLS, CELLS) for k, q in inside.items()} for i in (0, 1))
+    near_any, centre = near['m2'] | near['wmo'], corner['m2'] | corner['wmo']
+    covers = dict(m2=near['m2'], wmo=near['wmo'] & ~deep)
     is_open = np.zeros((CELLS, CELLS), bool)
     s = 32
     while s > 1:
         n = CELLS // s
-        out = ~near.reshape(n, s, n, s).any((1, 3)) & ~corner[s // 2::s, s // 2::s]
+        split = near_any if s > 2 else covers['m2'] | covers['wmo']
+        out = ~split.reshape(n, s, n, s).any((1, 3)) & ~centre[s // 2::s, s // 2::s]
         is_open |= np.kron(out, np.ones((s, s), bool))
         s //= 2
-    return (near | cell) & ~is_open, near, cell
+    return (covers['m2'] | cell['m2']) & ~is_open, (covers['wmo'] | cell['wmo']) & ~is_open, near_any, cell['m2'] | cell['wmo']
 
 
 def terrain_types(x, y, objs=None):
@@ -430,8 +435,8 @@ def terrain_types(x, y, objs=None):
 
     One type per 2 x 2-cell square, which holds the two ADT triangles of a corner of the ADT cell: 0x05 steep when either triangle
     has normal z under cos 53 deg, else 0x03 walkable; 0x09 when the MH2O liquid is more than WADE_DEPTH deep in all four cells.
-    A square with a covered cell is split: each of its cells by its own triangle and depth. 0x10: ADT holes, and object_cover();
-    with liquid it gives 0x29 (0x19, liquid under an object floor, is not generated yet).
+    A square with a covered cell is split: each of its cells by its own triangle and depth. Covered (ADT holes, object_cover()):
+    0x11, under deep liquid 0x19 by a WMO, else 0x29.
     Returns (types, liquid quarter-yards, details dict)."""
     g = adt_grid(x, y)
     if g is None:
@@ -443,19 +448,20 @@ def terrain_types(x, y, objs=None):
     wl = np.kron(R['hmax'], np.ones((4, 4)))
     deep = np.kron(R['mask'], np.ones((4, 4), bool)) & (np.nan_to_num(wl, nan=-1e9) - gz > WADE_DEPTH)
     cover = np.kron(holes, np.ones((4, 4), bool))     # ADT holes: always covered (3328/3328 cells on 4 tiles)
+    wmo = np.zeros((CELLS, CELLS), bool)
     det = dict(gz=gz, wl=wl)
     det['band'] = det['inside'] = np.zeros((CELLS, CELLS), bool)
     if objs:
         gc = ground_at(H, inner, x, y, (s0 - CELL / 2).ravel(), (s1 - CELL / 2).ravel()).reshape(CELLS, CELLS)
-        c2, det['band'], det['inside'] = object_cover(x, y, objs, gz, gc)
-        cover = cover | c2
+        m2, wmo, det['band'], det['inside'] = object_cover(x, y, objs, gz, gc, deep)
+        cover = cover | m2 | wmo
 
     def square(m, f):
         return np.kron(f(m.reshape(CELLS // 2, 2, CELLS // 2, 2), axis=(1, 3)), np.ones((2, 2), bool))
     split = square(cover, np.any)
     liq = np.where(split, deep, square(deep, np.all))
     steep = np.where(split, cell_normal_z(H, inner), quad_min_normal_z(H, inner)) < WALKABLE
-    T = np.where(liq, np.where(cover, 0x29, 0x09), np.where(cover, 0x11, np.where(steep, 5, 3))).astype(np.int32)
+    T = np.where(liq, np.where(wmo, 0x19, np.where(cover, 0x29, 0x09)), np.where(cover, 0x11, np.where(steep, 5, 3))).astype(np.int32)
     Lq = np.where(liq, np.floor(4 * np.nan_to_num(wl)), -1).astype(np.int32)
     det['liq'], det['cover'] = liq, cover
     return T, Lq, det
@@ -1487,9 +1493,8 @@ def _wmo_sources(o):
     """(normal z, faces that cut, faces that are floors) per collision triangle of a placement; None, None without a
     walkable face."""
     L, f = wmo_collision(o['m']['file'])[2:4]
-    # model space: the placed corners' float32 rounding would move faces at the limit (46_52 -18)
-    T = o['tris'] if o['m']['rot'][0] or o['m']['rot'][2] else L
-    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    # model space, tilted placements too: stage 1 runs once per model
+    n = np.cross(L[:, 1] - L[:, 0], L[:, 2] - L[:, 0])
     nz = n[:, 2] / np.maximum(2 * (0.5 * np.linalg.norm(n, axis=1)), 1e-12)
     walk = nz >= WALKABLE
     if not walk.any():

@@ -84,5 +84,6 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | the cutters out of a k-d tree in whole yards, over the model's header box and over the tile's placements (`_Tree`, `OWN_CUT_ORDER`, `OWN_TREE_LEAF`, `TILE_TREE_LEAF`, 2026-12-23) | 5688 / 5727 | 9064 / 9230 | 1340 / 1357 | | 749 / 761 | +735 / −20 |
 | the corner pool compares with the earlier corners as they came in, the newest first (`_PointPool`, 2026-12-23) | 5691 / 5727 | 9067 / 9230 | 1340 / 1358 | | 752 / 761 | +9 / 0 |
 | the tree's boxes made a yard larger before the cast to integers (`_Tree.first`, 2026-12-23) | 5691 / 5727 | 9090 / 9229 | 1340 / 1358 | | 752 / 761 | +23 / 0 |
+| walkable faces picked in the model's space for tilted placements too (`_wmo_sources`, 2026-12-23): the five tiles have none; 100 tilted ones of the corpus 11145 → 11907 of 13160 | 5691 / 5727 | 9090 / 9229 | 1340 / 1358 | | 752 / 761 | 0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).

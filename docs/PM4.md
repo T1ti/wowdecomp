@@ -284,9 +284,9 @@ subtree depth-first, children in quadrant order. MPRL records follow the leaves'
 | 0x03 | walkable ground | the steep rule below |
 | 0x05 | too steep | the steep rule below |
 | 0x09 | liquid, more than 1.5 yd deep | [the depth rule](#cell-types) |
-| 0x29 | liquid with an object in it | M2 collision in the water (93–98% against 13–25% of 0x09). Working |
+| 0x29 | deep liquid, the ground under it covered by an M2 | [the cover rule in water](#cover-water). Verified |
 | 0x11 | ground covered by an object | the cover rule below |
-| 0x19 | liquid under an object floor | mostly under objects removed from the ADT since the bake. Working; not reproduced |
+| 0x19 | deep liquid, the ground under it covered by a WMO | the same; the WMO wins where both cover (128 of 141 cells). Verified |
 
 <a id="cell-types"></a>**One type per 2 × 2 cells, or per cell next to an object (verified).** An ADT cell has four 2 × 2 squares, one per corner, each holding parts of the two ADT triangles that meet at that corner. A square is typed as a whole:
 
@@ -294,7 +294,7 @@ subtree depth-first, children in quadrant order. MPRL records follow the leaves'
 - **liquid** when the MH2O surface is more than **1.5 yd** (`WADE_DEPTH`) over the [bake's ground](#bake-ground) in all four cells.
 
 A square with a covered cell is split, and each of its cells is typed by its own triangle (the worse of two on a cell diagonal) and its own depth. Land cells of 32_23, 20_38 and 60_1, wrong in split squares: 0 of 8806 by the cell, 6 by the square; in whole
-squares 3 of 695,176 by the square, 950 by the cell. The liquid bit is right in every cell of 32_23 and 46_45; on 20_38 it is wrong in 205 cells (not looked into).
+squares 3 of 695,176 by the square, 950 by the cell. The liquid bit is right in every cell of 32_23 and 46_45. Where the file has water and we have none (20_38 144 cells, 43_24 272, 28_23 1760, 50_14 4544) today's ADT has no MH2O: edited since the bake.
 
 <a id="bake-ground"></a>**The bake's ground (verified; `pm4gen.CELL_GROUND`).** The bake uses one ground height per cell. For the ten cells of an ADT cell on and right of its diagonal it is the ADT's height at the cell's centre. For the six cells left of the diagonal the bake
 takes wrong corners: the height is a sum of quarters of the cell's four outer heights and its inner one that is not on the terrain. Quarters of (top left, top right, bottom left, bottom right, inner), rows along the file's y:
@@ -316,10 +316,15 @@ Bold: not the terrain's height, which is in brackets. Three of the six equal the
 <a id="object-cover"></a>**Object cover, bit 0x10 (`pm4gen.object_cover`).** Two tests, for the placed collision triangles of M2s and WMOs:
 
 1. **near**: a triangle crosses the cell's column box, from the ground to 2 yd over it (triangle–box overlap by separating axes, Akenine-Möller 2001). An M2's triangle counts from 0.1 yd over the ground on, a WMO's from the ground;
-2. **inside**: straight up from the ground at a point, the first triangle of some object is met from behind (it faces up). Per object. Of two triangles at one height the one facing down counts (double-sided sheets).
+2. **inside**: straight up from the ground at a point, the first triangle of some object is met from behind (it faces up). Per object. Of two triangles at one height the one facing down counts (double-sided sheets). Whether a WMO's triangle faces up is judged
+   **in the model, before it is tilted**; an M2's as it is placed. (WMOs as placed: the ships that lie on their side on 43_24, 48_39 and 49_39 639 wrong cells of 0x19 instead of 398; M2s in the model: 20_38 305 → 1197 wrong cells.)
 
 They run **down the quadtree from the chunk**: a square with no triangle near any of its cells whose centre is not inside is open as a whole; any other square is split. A cell reached at the bottom is covered when it is near or inside. So a square in the
 middle of a big roof's shadow is open or covered at once, and the shadow's outline shows the squares.
+
+<a id="cover-water"></a>**Under deep liquid (0x19, 0x29)** the ground is tested the same way, not the water's surface, with one difference: a WMO's triangles that are only *near* split the squares down to 2 × 2 cells, but do not split those and do not cover. So a 2 × 2 square
+under water becomes 0x19 only through its centre and its cells' centres being inside. An M2 covers by both tests. Cells right on the tiles with ships and rocks in the water (0x19 and 0x29 of the file): 31_23 155 of 156, 21_38 51 / 51, 61_2 458 / 458, 39_30 15,468 / 15,483,
+20_38 1375 / 1375, 20_39 300 / 300, 32_23 168 / 168. All cells wrong on 14 tiles 16,332 → 9675. What remains is data that changed after the bake: 4544 cells of 50_14 without water now, `ROWBOAT01.M2` (off in all 10 placements on three tiles), barrels, beams and signposts the file does not know.
 
 ADT holes are always covered (3328/3328, `verify.py`). Cells covered in the file, missed, too many, with the file's placements:
 
@@ -329,7 +334,7 @@ ADT holes are always covered (3328/3328, `verify.py`). Cells covered in the file
 | missed / too many | 2 / 9 | 34 / 79 | 131 / 312 | 31 / 204 | 7 / 8 |
 | a test per cell, true ground, odd number of faces overhead (the rule before) | 46 / 143 | 97 / 494 | 6023 / 1072 | 219 / 1644 | |
 
-Open: the squares too many on 46_52 and 60_1 (nearly all under the Fortress and DragonIsles_C). [What was tried](#cover-tests).
+Open: the squares too many on 46_52, 60_1 and 61_2, under the Fortress, DragonIsles_C and _B: 37 of the 16,378 squares there that only their centre decides are open in the file although it is inside. [What was tried](#cover-tests).
 
 ## Ground contacts: MPRL
 
@@ -409,7 +414,8 @@ The recipe as far as the files pin it down. The subsections after it give each r
 default turns it on.
 
 1. **WMO floors, stage 1: per model, in model space, once, when the WMO was last exported.**
-   1. Take the collidable faces (`F_COLLISION`, or `F_RENDER` without `F_DETAIL`) and keep the walkable ones, normal z ≥ cos 53°, or cos 50° [in WMOs unchanged since the release](#tool-versions).
+   1. Take the collidable faces (`F_COLLISION`, or `F_RENDER` without `F_DETAIL`) and keep the walkable ones, normal z ≥ cos 53°, or cos 50° [in WMOs unchanged since the release](#tool-versions). <a id="tilted-wmos"></a>In the model's own space: the stage runs once per model,
+      so a tilted WMO only loses floors, in stage 2 (100 tilted placements of the corpus, each alone: judged as placed 11,145 of 13,160 rings and 705 too many, in the model 11,907; 41 placements better, none worse).
       Neither floor nor cutter: a face the [finish](#finish) would not leave (an edge under 0.1 yd, or under 0.01 yd²).
       Under the group's own liquid, faces more than about 1.5 yd down are floor even when steep ([bit 0x04](#msur-polygons)).
    2. [Merge](#merging) them into convex polygons, only faces of the same surface class.
@@ -431,7 +437,7 @@ default turns it on.
    both directions, across objects, states and tiles: [the link rule](#link-rule).
 6. **Graph points.** MSCN: the polygons' points, then the links' points in id order, both [verified](#mscn-path-graph-points).
 7. **Terrain.** Down a quadtree per chunk: [object cover](#object-cover) (2 yd over the ground or inside; ADT holes); per 2 × 2 cells of 1.04 yd, next to objects per cell, slope (53°) and MH2O liquid more than 1.5 yd deep,
-   all with the [bake's own ground](#bake-ground); objects in water (0x20); a minimal quadtree per chunk, written root-first then depth-first.
+   all with the [bake's own ground](#bake-ground); objects [in deep water](#cover-water) (0x19, 0x29); a minimal quadtree per chunk, written root-first then depth-first.
 8. **Contacts.** MPRL: per open leaf and polygon within 2 yd, one point (nearest cell to the MSCN point; inside, or
    the foot on the furthest-outside edge line; in water the waterline), kept [within a step and in sight](#contact-rule); leaves in depth-first order.
 
@@ -825,11 +831,11 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 ### Open questions
 
 1. Why the leaves of the [tree](#yard-tree) are 2 yd in a model and 56–70 on a tile.
-2. MSUR class bit 0x01; MPRR types 0x20/0x29 and 0x19 (not reproduced).
+2. MSUR class bit 0x01.
 3. MSLK: which gap links (flag 4) are refused; bit 0x10.
 4. MPRL: what [refuses](#contact-rule) contacts that meet every limit found (1947 of 3927 dry edge points, 919 of 1621 in water).
 5. The own cut's bits on 60_1, and why some models round the length and others do not ([the cut in float32](#cut-float32)).
-6. Object cover: about 1% of the quadtree squares under big WMOs are open in the file although a face seen from behind is right overhead (46_52 312 cells, 60_1 204).
+6. Object cover: 37 quadtree squares under big WMOs are open in the file although a face seen from behind is right overhead (46_52 312 cells, 60_1 204, 61_2 36).
 7. How the bake's [ground](#bake-ground) comes to its wrong corners; the exact 1.45–1.61 yd limit for bit 0x04 floors.
 8. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
 9. M2 floors: the one triangle too many on 32_23.
@@ -857,6 +863,9 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
     the box at its centre's ground 192 / 386, 82 / 205.
   - The first face per WMO group: 46_52 118 / 3230; only groups or objects whose box holds the point: 131 / 941, 32_23 201 / 19; the first face over all objects together: 32_23 483 missed.
   - The ray in another direction (6 axes, 24 random, tilts up to 0.3): up is the only one right on every covered square; the facing of the nearest triangle: no.
+  - The 37 squares whose centre is inside but open in the file: their model coordinates are no nearer to whole yards than others, the ray no nearer to the edge of the face it meets (median 0.73 against 0.99 yd); no slope of the ray up to 0.02 in either direction gets more than 3 right.
+    They do stand nearer to walls (median 1.2 yd against 4.0).
+  - Under water: near a WMO covers too 3891 cells too many, inside alone without the rule for 2 × 2 cells 851; the ray from the water's surface 1481 missed; from 0.1 yd higher or lower, half a cell aside, or over the terrain's true height all worse. "Faces up" from normal z 0.05 / 0.3 / 0.6 on: 46_52 983 / 3306 / 5104 wrong for 444.
   - M2 faces from 0.05 / 0.125 / 0.15 yd on: 20_38 241 / 197 / 226 wrong cells against 165 at 0.1; WMO faces from 0.1: 46_52 +56, 60_1 +50. A box smaller at the sides by 0.01 yd: 32_23 53 → 65 wrong.
 - Liquid depth with the true ground: ground minimum, maximum or mean over the cell or its 2 × 2 square, the nearest ADT vertex, sample-point offsets: at most 95.5% on 32_23; any one depth 1.45–1.8 yd.
 

@@ -439,6 +439,12 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     r_, g_ = (A & 0x10) > 0, (T & 0x10) > 0
     count('32_23 cover bit 0x10: down the quadtree, a triangle 0-2 yd over the ground (M2 from 0.1) or an up-facing face first overhead, IoU (~0.998 expected)', int((r_ & g_).sum()), int((r_ | g_).sum()))
     count('32_23 MPRR cell types (steep, liquid over 1.5 yd deep, cover; per 2 x 2 square, per cell next to an object; 11 cells wrong expected)', int((T == A).sum()), T.size)
+    p31, o31 = Pm4(pm4_path(31, 23)), pd.baked_objects(31, 23)
+    A31, T31 = p31.type_raster()[0], pg.terrain_types(31, 23, o31)[0]
+    count('31_23 MPRR cells: under deep water 0x19 inside a WMO, 0x29 for an M2 (69 cells wrong expected)', int((T31 == A31).sum()), T31.size)
+    ship = next(o for o in o31 if o['m']['uid'] == 1092186)
+    obs = [p31.polygon(i) for i in np.flatnonzero((p31.msur['cls'] & 0x14 == 0x10) & (p31.msur['objZ'] == ship['key']))]
+    count('31_23 ship 1092186, tilted: walkable faces picked in the model, not as placed; polygons reproduced (138 expected)', len(pd.match_polygons(obs, [q['P'] for q in pg.wmo_floors(31, 23, ship)])[0]), len(obs))
     W_ = np.floor((np.stack([p.mprl['p'][:, 2] - 23 * TILE, p.mprl['p'][:, 0] - 32 * TILE]) / pg.CELL)).astype(int).clip(0, 511)
     under_ = np.array([pg.plane_z(p.msur['nrm'][r['surface']], p.msur['d'][r['surface']], r['p'][2], r['p'][0]) for r in p.mprl])
     under_ = np.where(p.mprl['edge'] >= 0, np.maximum(under_, det['gz'][W_[0], W_[1]]), det['gz'][W_[0], W_[1]])
