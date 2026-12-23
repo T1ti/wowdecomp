@@ -29,8 +29,8 @@ The floors, in the order the code runs by default (sections below in the same or
   stage 1, per WMO in model space (_wmo_stage1): _wmo_sources (walkable faces), _own_cutters, _precut_polygons (merge),
                          _own_cut -> _own_cut_passes, _ring_merge, _linked_floors (a floor without a link inside its own model is
                          dropped), _finish_stage1
-  stage 2, over the tile in float32 (_one_list): the M2s' walkable triangles (_m2_seeds) and the stage-1 polygons fanned from vertex 0
-                         (_wmo_fans, _wmo_seeds), clipped to the tile, merged, cut by one another (_list_passes), merged and
+  stage 2, over the tile in float32 (_one_list): the M2s' walkable triangles (_m2_triangles) and the stage-1 polygons fanned from vertex 0
+                         (_wmo_fans, _wmo_triangles), clipped to the tile, merged, cut by one another (_list_passes), merged and
                          finished (_list_floors), near-equal corners made one (_pool_corners)
 
 Experiment flags are the upper-case module globals. The adopted ones stand first, by stage; those of code that does not
@@ -1141,7 +1141,7 @@ def _laid_turn(frame):
 def _join_turns(ring, corners, frame):
     """What a join does at every corner of the joined ring: -1 it bends inward (tested at the two corners of the joint), 0 it is dropped, 1 it stays.
     A corner is measured by the cross product of its two edges, both laid straight down on the receiver's plane (_laid_turn).
-    The straight ones are dropped in one walk from corner 1 on, corner 0 last, each between the corners left."""
+    The straight ones are dropped in one walk from corner 1 on, corner 0 last, each between the corners left, while more than three are left."""
     n, turn = len(ring), _laid_turn(frame)
     at = [turn(ring[c - 1], ring[c], ring[(c + 1) % n]) for c in corners]
     turns = [1.0] * n
@@ -1151,11 +1151,11 @@ def _join_turns(ring, corners, frame):
         return turns
     left = [0]
     for c in range(1, n):
-        if turn(ring[left[-1]], ring[c], ring[(c + 1) % n]) < MERGE_CROSS_STRAIGHT:
+        if turn(ring[left[-1]], ring[c], ring[(c + 1) % n]) < MERGE_CROSS_STRAIGHT and len(left) + n - c > 3:
             turns[c] = 0.0
         else:
             left.append(c)
-    if len(left) > 2 and turn(ring[left[-1]], ring[0], ring[left[1]]) < MERGE_CROSS_STRAIGHT:
+    if len(left) > 3 and turn(ring[left[-1]], ring[0], ring[left[1]]) < MERGE_CROSS_STRAIGHT:
         turns[0] = 0.0
     return turns
 
@@ -1273,54 +1273,52 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
 
 
 def _ring_merge(rings, classes, made=None, tol=None):
-    """directed_merge on rings that keep their own corners: [(ring, members)]. Two corners match when they are within tol on every axis
-    (the first one seen stands for them in the search); at a joint the receiver's corners stay, so its later corner tests use them.
-    made: per ring, whether a merge or a cut made it (floor_frame); None: all."""
+    """directed_merge on rings that keep their own corners: [(ring, members)]. Two corners match when they are within tol on every axis; at a joint
+    the receiver's corners stay, so its later corner tests use them. made: per ring, whether a merge or a cut made it (floor_frame); None: all."""
     tol = RING_MERGE_TOL if tol is None else tol
-    cells, seen = collections.defaultdict(list), []
+    near = lambda p, q: abs(p[0] - q[0]) < tol and abs(p[1] - q[1]) < tol and abs(p[2] - q[2]) < tol
+    cell = lambda q: tuple(math.floor(a / tol) for a in q)
+    loops, members, cells = {}, {}, collections.defaultdict(collections.Counter)
 
-    def match(q):
-        c = [math.floor(a / tol) for a in q]
-        for i in (-1, 0, 1):
-            for j in (-1, 0, 1):
-                for k in (-1, 0, 1):
-                    for r in cells.get((c[0] + i, c[1] + j, c[2] + k), ()):
-                        w = seen[r]
-                        if abs(w[0] - q[0]) < tol and abs(w[1] - q[1]) < tol and abs(w[2] - q[2]) < tol:
-                            return r
-        cells[tuple(c)].append(len(seen))
-        seen.append(q)
-        return len(seen) - 1
-    loops, members, adjacent = {}, {}, collections.defaultdict(set)
-    sides = lambda loop: [(a[0], b[0]) for a, b in zip(loop, loop[1:] + loop[:1])]
+    def enter(i, sign):
+        for q in loops[i]:
+            c = cells[cell(q)]
+            c[i] += sign
+            if not c[i]:
+                del c[i]
+
+    def around(q):
+        c = cell(q)
+        return {j for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) for j in cells.get((c[0] + x, c[1] + y, c[2] + z), ())}
     for i, ring in enumerate(rings):
         pts = [tuple(q) for q in np.asarray(ring, np.float64).tolist()]
-        ids = [match(q) for q in pts]
-        if len(set(ids)) >= 3:
-            loops[i] = [(ids[n], pts[n]) for n in range(len(ids)) if ids[n] != ids[n - 1]]
-            members[i] = [i]
-            for edge in sides(loops[i]):
-                adjacent[edge].add(i)
+        pts = [q for n, q in enumerate(pts) if not near(q, pts[n - 1])]
+        if len(pts) >= 3:
+            loops[i], members[i] = pts, [i]
+            enter(i, 1)
     for i in list(loops):
         while i in loops:
             loop = loops[i]
-            corners = {a for a, _ in loop}
-            frame = floor_frame([q for _, q in loop], made is None or made[i] or len(members[i]) > 1)
+            frame = floor_frame(loop, made is None or made[i] or len(members[i]) > 1)
             if not frame:
                 break
-            joined = None
-            for k, (a, b) in enumerate(sides(loop)):
-                for j in sorted(adjacent.get((b, a), ())):
+            joined, by_corner = None, [around(q) for q in loop]
+            for k, a in enumerate(loop):
+                b = loop[(k + 1) % len(loop)]
+                for j in sorted(by_corner[k] & by_corner[(k + 1) % len(loop)]):
                     donor = loops[j]
-                    ids = [v for v, _ in donor]
-                    if i == j or classes[i] != classes[j] or len(corners.intersection(ids)) != 2:
+                    if i == j or classes[i] != classes[j]:
                         continue
-                    if _plane_reach(frame, [q for _, q in donor]) > PLANE_TOL:
+                    at = [n for n, q in enumerate(donor) if near(q, b) and near(donor[(n + 1) % len(donor)], a)]
+                    if not at or sum(any(near(p, q) for q in donor) for p in loop) != 2:
                         continue
-                    start = (ids.index(a) + 1) % len(ids)
+                    if _plane_reach(frame, donor) > PLANE_TOL:
+                        continue
+                    start = (at[0] + 2) % len(donor)
                     extra = (donor[start:] + donor[:start])[:-2]
                     merged = loop[:k + 1] + extra + loop[k + 1:]
-                    t = _join_turns([q for _, q in merged], (k, (k + len(extra) + 1) % len(merged)), frame)
+                    ends = k, (k + len(extra) + 1) % len(merged)
+                    t = _join_turns(merged, ends, frame)
                     if min(t) < 0 or not 3 <= len(t) - t.count(0) <= 10:
                         continue
                     joined = j, [q for q, turn in zip(merged, t) if turn != 0]
@@ -1330,15 +1328,13 @@ def _ring_merge(rings, classes, made=None, tol=None):
             if not joined:
                 break
             j, merged = joined
-            for n in (i, j):
-                for edge in sides(loops[n]):
-                    adjacent[edge].discard(n)
+            enter(i, -1)
+            enter(j, -1)
             del loops[j]
             loops[i] = merged
             members[i] += members.pop(j)
-            for edge in sides(merged):
-                adjacent[edge].add(i)
-    return [(np.array([q for _, q in loop]), members[i]) for i, loop in loops.items()]
+            enter(i, 1)
+    return [(np.array(loop), members[i]) for i, loop in loops.items()]
 
 
 # ================================================================ the cut as one polygon clip
@@ -1600,6 +1596,19 @@ def _wmo_pieces(o, others=None, sources=None):
     return out if out.rings else None
 
 
+def _pool_stage1(verts, rings, members):
+    """The vertex pool (_PointPool) over a model's polygons in list order, in float32 model coordinates."""
+    pool, out = _PointPool(newest=True), []
+    V = np.asarray(verts, np.float32).astype(np.float64)
+    for r, m in zip(rings, members):
+        pool.owner()
+        ring = [pool.enter(v) for v in V[np.asarray(r)].tolist()]
+        ring = [k for i, k in enumerate(ring) if k != ring[i - 1]]
+        if len(ring) >= 3:
+            out.append((np.array(ring), m))
+    return np.array(pool.points).reshape(-1, 3), [r for r, _ in out], [m for _, m in out]
+
+
 def _wmo_stage1(o, others=None, sources=None):
     """Stage 1 of a WMO, in model space (_Stage1, or None): the pieces of its own cut merged again (_ring_merge), those without a
     link in the model dropped (_linked_floors), the rest finished (_finish_stage1). Also set as o['_stage1'] (world) and
@@ -1620,6 +1629,7 @@ def _wmo_stage1(o, others=None, sources=None):
             rings, members = [q for q, ok in zip(rings, linked) if ok], [q for q, ok in zip(members, linked) if ok]
         if when is True:
             verts, rings, members = _finish_stage1(o, verts, rings, members, pieces)
+    verts, rings, members = _pool_stage1(verts, rings, members)
     o['_stage1'] = [models.place(verts[np.asarray(q)], o['m']) for q in rings]
     o['_stage1_g'] = [int(pieces.group[info['members'][0]]) for info in members]
     if WMO_MERGE_CLASS:
@@ -1949,18 +1959,18 @@ def _pool_corners(floors, order):
 
 
 class _Entry:
-    """A polygon of _one_list: its object's place in the list, the uncut polygon it comes from (seed), its ring (stored, float32), its rank among
-    the cutters (None: it does not cut), whether a cut made it, and whether a merge or a cut did (floor_frame)."""
-    __slots__ = ('obj', 'seed', 'ring', 'rank', 'cut', 'made', 'box')
+    """A polygon of _one_list: where it comes from (_Source), its ring (stored, float32), its rank among the cutters (None: it does not cut),
+    whether a cut made it, and whether a merge or a cut did (floor_frame)."""
+    __slots__ = ('source', 'ring', 'rank', 'cut', 'made', 'box')
 
-    def __init__(self, obj, seed, ring, rank, cut, made=True):
-        self.obj, self.seed, self.ring, self.cut, self.made = obj, seed, ring, cut, made
+    def __init__(self, source, ring, rank, cut, made=True):
+        self.source, self.ring, self.cut, self.made = source, ring, cut, made
         A = np.array(ring)
         self.rank = None if finish_polygon(A) is None else rank
         self.box = np.concatenate([A.min(0), A.max(0)])
 
 
-_Seed = collections.namedtuple('_Seed', 'ring cls joined group')   # an uncut polygon: stored ring, class, joined or not, WMO group
+_Source = collections.namedtuple('_Source', 'obj cls group')   # of a polygon's first triangle: the object, its surface class and WMO group
 
 
 def _clip_to_tile(P, x, y):
@@ -1972,19 +1982,19 @@ def _clip_to_tile(P, x, y):
     return np.empty((0, 3)) if S is None else S
 
 
-def _wmo_seeds(x, y, o, objs):
-    """A placement's uncut polygons for _one_list: its stage-1 polygons fanned, placed, clipped to the tile and merged."""
+def _wmo_triangles(x, y, o, objs):
+    """A placement's part of the tile's list (_one_list): its stage-1 polygons fanned, placed and clipped to the tile: [(ring, class, group)]."""
     stage1 = _wmo_stage1(o, objs)
     rows = stage1 and _wmo_fans(o, stage1)
     if not rows:
         return []
     tris = [(S, row.group) for row in rows for S in [_clip_to_tile(to_stored(row.corners), x, y)] if len(S) >= 3 and area3d(S) >= WMO_FAN_MIN_AREA]
     classes = _surface_class(wmo_collision(o['m']['file'])[4], [group for _, group in tris])
-    return [_Seed(R, int(classes[m[0]]), len(m) > 1, int(tris[m[0]][1])) for R, m in _placed_merge([S for S, _ in tris], classes)]
+    return [(S, int(c), int(group)) for (S, group), c in zip(tris, classes)]
 
 
-def _m2_seeds(x, y, o):
-    """An M2's uncut polygons for _one_list: its walkable triangles of M2_MIN_TRIANGLE yd2, placed, clipped to the tile and merged."""
+def _m2_triangles(x, y, o):
+    """An M2's part of the tile's list (_one_list): its walkable triangles of M2_MIN_TRIANGLE yd2, placed and clipped to the tile."""
     c = models.m2_collision(o['m']['file'])
     if c is None or not len(c[1]):
         return []
@@ -1992,42 +2002,33 @@ def _m2_seeds(x, y, o):
     n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
     a = 0.5 * np.linalg.norm(n, axis=1)
     tris = [_clip_to_tile(to_stored(t), x, y) for t in T[(n[:, 2] / np.maximum(2 * a, 1e-12) >= WALKABLE) & (a >= M2_MIN_TRIANGLE)]]
-    tris = [S for S in tris if len(S) >= 3]
-    return [_Seed(R, 0, len(m) > 1, None) for R, m in _placed_merge(tris, [0] * len(tris))]
-
-
-def _placed_merge(rings, classes):
-    """_ring_merge of rings that share their corners exactly (placed triangles)."""
-    return _ring_merge([np.asarray(S, np.float32).astype(np.float64) for S in rings], classes, [False] * len(rings))
+    return [(S, 0, None) for S in tris if len(S) >= 3]
 
 
 def _one_list(x, y, objs, cuts=True):
     """Stage 2 of every object of a tile (TILE_ONE_LIST): {id(object): finished polygons}; cuts=False: without the passes.
 
-    The uncut polygons (_m2_seeds, _wmo_seeds) of the M2s in MDDF order, then of the WMOs in MODF order, are one list. A pass walks it from the
+    The triangles (_m2_triangles, _wmo_triangles) of the M2s in MDDF order, then of the WMOs in MODF order, are one list, and are merged. A pass walks it from the
     front; a polygon that another one cuts (_clip_cut_piece) leaves it, and its parts go to the front, the last made first, where this pass does
     not look again. Passes repeat until nothing cuts. The first cutter wins, leaf by leaf over the floor's box in the tile's tree (_Tree),
-    in a leaf in the order the polygons were made: all uncut ones nothing was joined to, the joined ones, then the parts. The polygons of an
-    object are then merged in the order of the list, finished, and their corners pooled over the tile (_pool_corners), a joined polygon in
+    in a leaf in the order the polygons were made: all uncut ones nothing was joined to, the joined ones, then the parts. The list is
+    then merged again, finished, and their corners pooled over the tile (_pool_corners), a joined polygon in
     its receiver's place."""
     objects_ = [o for o in objs if o['kind'] == 'm2'] + [o for o in objs if o['kind'] == 'wmo']
-    seeds, walk = [], []
-    for i, o in enumerate(objects_):
-        seeds.append(_m2_seeds(x, y, o) if o['kind'] == 'm2' else _wmo_seeds(x, y, o, objs))
-        for k, seed in enumerate(seeds[i]):
-            ring = [tuple(q) for q in np.asarray(seed.ring, np.float32).astype(np.float64).tolist()]
-            walk.append(_Entry(i, k, ring, (0, seed.joined, i, k), False, seed.joined))
+    tris = [(S, _Source(o, *of)) for o in objects_ for S, *of in (_m2_triangles(x, y, o) if o['kind'] == 'm2' else _wmo_triangles(x, y, o, objs))]
+    walk = []
+    for ring, members in _ring_merge([np.asarray(S, np.float32).astype(np.float64) for S, _ in tris], [_merge_class(t) for _, t in tris],
+                                     [False] * len(tris)):
+        joined = len(members) > 1
+        ring = [tuple(q) for q in np.asarray(ring, np.float32).astype(np.float64).tolist()]
+        walk.append(_Entry(tris[members[0]][1], ring, (0, joined, len(walk)), False, joined))
     if cuts:
         walk = _list_passes(walk, _Tree(*tile_box(x, y), TILE_TREE_LEAF) if TILE_TREE_LEAF else None)
     floors = {id(o): [] for o in objs}
     order = []
-    by_object = collections.defaultdict(list)
-    for place, e in enumerate(walk):
-        by_object[e.obj].append((place, e))
-    for i, entries in by_object.items():
-        for place, q in _list_floors(objects_[i], seeds[i], entries):
-            floors[id(objects_[i])].append(q)
-            order.append((place, q))
+    for place, q in _list_floors(walk):
+        floors[id(q['obj'])].append(q)
+        order.append((place, q))
     order.sort(key=lambda t: t[0])
     for i, (_, q) in enumerate(order):
         q['place'] = i
@@ -2055,7 +2056,7 @@ def _list_passes(walk, tree=None):
             # speed: only a new part, or a polygon something changed near in the last pass, is looked at again
             if changed is None or id(e) in fresh or np.any(np.all((changed[:, 3:5] >= b[:2]) & (changed[:, :2] <= b[3:5]), axis=1)):
                 near = (cuts[:n] & np.all((box[:n, 3:5] >= b[:2]) & (box[:n, :2] <= b[3:5]), axis=1) &
-                        (box[:n, 5] >= b[2]) & (box[:n, 2] <= b[5] + M2_CLEARANCE))
+                        (box[:n, 5] >= b[2] - 1) & (box[:n, 2] <= b[5] + M2_CLEARANCE + 1))     # a joined floor's plane can pass its corners
                 near[k] = False
                 order = lambda c: (tree.first(b, entries[c].box) if tree else 0, entries[c].rank)
                 for c in sorted(np.flatnonzero(near).tolist(), key=order):
@@ -2073,7 +2074,7 @@ def _list_passes(walk, tree=None):
             for Q in parts:
                 if n == len(box):
                     box, cuts = (np.concatenate([a, np.zeros_like(a)]) for a in (box, cuts))
-                part = _Entry(e.obj, e.seed, Q, (1, n), True)
+                part = _Entry(e.source, Q, (1, n), True)
                 entries.append(part)
                 enter(n, part)
                 front.append(part)
@@ -2085,22 +2086,28 @@ def _list_passes(walk, tree=None):
     return walk
 
 
-def _list_floors(o, seeds, entries):
-    """The last merge of one object's polygons in list order, and the writer's finish: [(place in the list, output polygon)]."""
-    wmo = o['kind'] == 'wmo'
-    gs = wmo_collision(o['m']['file'])[4] if wmo else None
-    entries = [(place, e, S) for place, e in entries for S in [np.array(e.ring)] if not wmo or area3d(S) >= WMO_FAN_MIN_AREA]
+def _merge_class(source):
+    """What the polygons that may join on the tile share (of a _Source): the kind of object and the surface class, whatever object they belong to."""
+    return source.obj['kind'], source.cls
+
+
+def _list_floors(walk):
+    """The last merge over the tile's list and the writer's finish: [(place in the list, output polygon)]."""
+    entries = [(place, e, S) for place, e in enumerate(walk) for S in [np.array(e.ring)]
+               if e.source.obj['kind'] != 'wmo' or area3d(S) >= WMO_FAN_MIN_AREA]
     out = []
-    for R, members in _ring_merge([S for _, _, S in entries], [seeds[e.seed].cls for _, e, _ in entries], [e.made for _, e, _ in entries]):
+    for R, members in _ring_merge([S for _, _, S in entries], [_merge_class(e.source) for _, e, _ in entries], [e.made for _, e, _ in entries]):
         S = finish_polygon(R)
+        place, first, _ = entries[members[0]]
+        o, _, group = first.source
+        wmo = o['kind'] == 'wmo'
         if S is None or (wmo and newell(S)[2] < WALKABLE):
             continue
-        place, first, _ = entries[members[0]]
         cut, made = any(entries[k][1].cut for k in members), len(members) > 1 or first.made
         q = dict(P=S, obj=o, cut=cut, made=made, mscn=polygon_point(S, made), key=o['key'], cls=3)
         q['rank'] = first.rank if len(members) == 1 and first.rank is not None else (2, place)      # when it was made: a merge comes last
         if wmo:
-            group = seeds[first.seed].group
+            gs = wmo_collision(o['m']['file'])[4]
             flags = gs[group]['flags'] if group < len(gs) else 0
             q.update(at=place + 1 if cut else 0, group=group, cut2=cut, cls=0x10 | (0x02 if flags & 0x8 else 0) | (0x01 if flags & 0x8000 else 0))
         out.append((place, q))
