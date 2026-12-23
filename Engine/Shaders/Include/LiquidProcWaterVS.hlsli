@@ -8,8 +8,7 @@
 #define MAX_RAD_WAVES 3
 #define MAX_DIR_WAVES 3
 
-// VSWaveConstants (LiquidMaterials.cpp). The client's struct calls the first kind directional and the second one
-// circular, but this is how the shader reads them.
+// VSWaveConstants (LiquidMaterials.cpp)
 float3 radialPhase : register(c46);
 float3 directionalPhase : register(c47);
 float4 radialWaves[MAX_RAD_WAVES] : register(c48);           // xy: center, z: frequency, w: amplitude

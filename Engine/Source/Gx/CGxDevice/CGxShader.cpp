@@ -19,10 +19,10 @@ int32_t CGxShader::Valid() {
 // VERIFY: 0031218a manual
 // OFFSET: 0x00689A70
 void CGxShader::Load(SFileImpl* file) {
-    SFileReadFile(file, &this->unk_003C, 4, nullptr, nullptr, 0);
-    SFileReadFile(file, &this->unk_0040, 4, nullptr, nullptr, 0);
-    SFileReadFile(file, &this->unk_0044, 2, nullptr, nullptr, 0);
-    SFileReadFile(file, &this->unk_0046, 2, nullptr, nullptr, 0);
+    SFileReadFile(file, &this->inputSignature, 4, nullptr, nullptr, 0);
+    SFileReadFile(file, &this->outputSignature, 4, nullptr, nullptr, 0);
+    SFileReadFile(file, &this->samplerMask, 2, nullptr, nullptr, 0);
+    SFileReadFile(file, &this->pad, 2, nullptr, nullptr, 0);
 
     uint32_t codeSize;
     SFileReadFile(file, &codeSize, 4, nullptr, nullptr, 0);

@@ -289,8 +289,8 @@ class CMap {
     static bool QueryAreaId(CMapEntity* entity, uint32_t& areaId);
     static void Unload();
     static void ValidateShaders();
-    static CGxShader* GetPixelShader(bool bigAlpha, bool baseLayer, bool specular);
-    static CGxShader* GetTerrainPixelShader(int32_t bigAlpha, int32_t layers, int32_t shadowMode, int32_t specular, int32_t unlitLayers);
+    static CGxShader* GetPixelShader(bool bigAlpha, bool baseLayer, bool envMap);
+    static CGxShader* GetTerrainPixelShader(int32_t bigAlpha, int32_t layers, int32_t shadowMode, int32_t envMap, int32_t unlitLayers);
     static void Load(const char* mapName, int32_t zoneID);
     static void LoadTex();
     static void LoadWdt();

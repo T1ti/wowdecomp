@@ -70,7 +70,7 @@ class CMapRenderChunk {
     enum RENDER_FLAGS : int32_t {
         FLAG_NONE = 0,
         FLAG_UNLIT_LAYERS = 0x1,
-        FLAG_SPECULAR = 0x4,
+        FLAG_ENV_MAP = 0x4, // the first layer is a cube map; 3.0.2 sorts these chunks in CSortTable::RenderList_EnvMap
         FLAG_BLEND_MIP1 = 0x8,
         LayerFlags_ShouldMip = 0x10,
         FLAG_LAYER_TEXTURES_DIRTY = 0x20,
@@ -122,10 +122,10 @@ class CMapRenderChunk {
     static void UpdateShadowGxTexture(EGxTexCommand cmd, uint32_t w, uint32_t h, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
     static void RenderMultiPassAlpha(CMapRenderChunk* renderChunk);
     static void RenderMultiPassAdditive(CMapRenderChunk* renderChunk);
-    static void SetShaders(int32_t specular, int32_t unlitLayers);
+    static void SetShaders(int32_t envMap, int32_t unlitLayers);
     static void InitializeVertexShaderConstants(const C44Matrix& world, const C44Matrix& view);
     private:
-    static CGxShader* GetVertexShader(int32_t pointLights, int32_t layers, int32_t specular, int32_t vertexColor, int32_t chunkSpecular, int32_t shadow);
+    static CGxShader* GetVertexShader(int32_t pointLights, int32_t layers, int32_t specularColor, int32_t vertexColor, int32_t envMap, int32_t shadow);
 
     public:
     static void ComputeTexMatrices(C44Matrix& layerMatrix, C44Matrix& alphaMatrix, const C3Vector& offset, float scale);
@@ -133,7 +133,7 @@ class CMapRenderChunk {
     static void RenderMultiPassPixelShader(CMapRenderChunk* renderChunk);
     static void RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* renderChunk);
     static void RenderMultiPassVertexPixelShader(CMapRenderChunk* renderChunk);
-    static void SetVertexShader(CMapRenderChunk* renderChunk, int32_t nTextures, BOOL chunkSpecular);
+    static void SetVertexShader(CMapRenderChunk* renderChunk, int32_t nTextures, BOOL envMap);
     static uint8_t* DecodeAlphaRLE(uint8_t* src, uint8_t* dst, int32_t count);
     static void SetupAlphaRows(uint8_t** shadowCursor, uint8_t** shadowRow, SLayerAlpha* layers, uint32_t size, uint8_t** alphaRows);
     static void SetupAlphaRows4444(uint32_t size, uint8_t** shadowRow, uint8_t** alphaRows, SLayerAlpha* layers, uint8_t** shadowCursor);

@@ -151,18 +151,19 @@ void Liquid::SetShaderConstants() {
     g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, reinterpret_cast<const float*>(&Liquid::s_psConstants), 6);
 }
 
-static constexpr uint32_t MAX_DIR_WAVES = 3;
 static constexpr uint32_t MAX_RAD_WAVES = 3;
+static constexpr uint32_t MAX_DIR_WAVES = 3;
 
+// c46 to c57 of vsLiquidProcWater (Engine/Shaders/Include/LiquidProcWaterVS.hlsli), whose use of them gives the names.
 struct VSWaveConstants {
-    /* 0000 */ float m_directionalPhase[4];
-    /* 0010 */ float m_circularPhase[4];
-    /* 0020 */ C4Vector m_directionalWaves[MAX_DIR_WAVES];
-    /* 0050 */ float unk_0050[4];
-    /* 0060 */ float unk_0060[4];
-    /* 0070 */ C4Vector m_circularWaves[MAX_RAD_WAVES];
-    /* 00A0 */ float unk_00A0[4];
-    /* 00B0 */ float unk_00B0[4];
+    /* 0000 */ float m_radialPhase[4];
+    /* 0010 */ float m_directionalPhase[4];
+    /* 0020 */ C4Vector m_radialWaves[MAX_RAD_WAVES];      // center, frequency, amplitude
+    /* 0050 */ float m_radialFalloff[4];                   // 1 / radius
+    /* 0060 */ float m_directionalFalloff[4];              // 1 / radius
+    /* 0070 */ C4Vector m_directionalWaves[MAX_DIR_WAVES]; // center, direction
+    /* 00A0 */ float m_directionalFrequency[4];
+    /* 00B0 */ float m_directionalAmplitude[4];
 };
 
 struct PSProcWaterConstants {
@@ -196,40 +197,41 @@ static VSWaveConstants s_vsWaveConstants;
 
 // VERIFY: 241af1fe manual
 // OFFSET: 0x008A3620
-static void SetDirectionalWave(uint32_t idx, const C2Vector& direction, float unknown3, float unknown4, float unknown5, float speed) {
-    STORM_ASSERT(idx < MAX_DIR_WAVES);
+// SetRadialWave (inferred; 12213 asserts "idx<MAX_RAD_WAVES" here). The crests are 2 pi times waveLength apart.
+static void SetRadialWave(uint32_t idx, const C2Vector& center, float waveLength, float radius, float amplitude, float speed) {
+    STORM_ASSERT(idx < MAX_RAD_WAVES);
 
-    s_vsWaveConstants.m_directionalPhase[idx] = static_cast<float>(static_cast<uint32_t>(OsGetAsyncTimeMs() * speed) & 0x1FFF) / 1024.0f * TWO_PI;
+    s_vsWaveConstants.m_radialPhase[idx] = static_cast<float>(static_cast<uint32_t>(OsGetAsyncTimeMs() * speed) & 0x1FFF) / 1024.0f * TWO_PI;
 
-    float clampedUnknown3 = unknown3 < 0.001f ? 0.001f : unknown3;
-    C4Vector& wave = s_vsWaveConstants.m_directionalWaves[idx];
-    wave.x = direction.x;
-    wave.y = direction.y;
-    wave.z = 1.0f / clampedUnknown3;
-    wave.w = unknown5;
+    float clampedWaveLength = waveLength < 0.001f ? 0.001f : waveLength;
+    C4Vector& wave = s_vsWaveConstants.m_radialWaves[idx];
+    wave.x = center.x;
+    wave.y = center.y;
+    wave.z = 1.0f / clampedWaveLength;
+    wave.w = amplitude;
 
-    s_vsWaveConstants.unk_0050[idx] = 1.0f / (unknown4 < 0.001f ? 0.001f : unknown4);
+    s_vsWaveConstants.m_radialFalloff[idx] = 1.0f / (radius < 0.001f ? 0.001f : radius);
 }
 
 // VERIFY: ffbfd269 manual
 // OFFSET: 0x008A3710
-// SetRadialWave (inferred)
-static void SetRadialWave(uint32_t idx, const C2Vector& unknown2, const C2Vector& unknown3, float unknown4, float unknown5, float unknown6, float speed) {
-    STORM_ASSERT(idx < MAX_RAD_WAVES);
+// SetDirectionalWave (inferred; 12213 asserts "idx<MAX_DIR_WAVES" here)
+static void SetDirectionalWave(uint32_t idx, const C2Vector& center, const C2Vector& direction, float waveLength, float radius, float amplitude, float speed) {
+    STORM_ASSERT(idx < MAX_DIR_WAVES);
 
-    s_vsWaveConstants.m_circularPhase[idx] = static_cast<float>(static_cast<uint32_t>(OsGetAsyncTimeMs() * speed) & 0x1FFF) / 1024.0f * TWO_PI;
+    s_vsWaveConstants.m_directionalPhase[idx] = static_cast<float>(static_cast<uint32_t>(OsGetAsyncTimeMs() * speed) & 0x1FFF) / 1024.0f * TWO_PI;
 
-    float invUnknown4 = 1.0f / (unknown4 < 0.001f ? 0.001f : unknown4);
-    s_vsWaveConstants.unk_0060[idx] = 1.0f / (unknown5 < 0.001f ? 0.001f : unknown5);
+    float frequency = 1.0f / (waveLength < 0.001f ? 0.001f : waveLength);
+    s_vsWaveConstants.m_directionalFalloff[idx] = 1.0f / (radius < 0.001f ? 0.001f : radius);
 
-    C4Vector& wave = s_vsWaveConstants.m_circularWaves[idx];
-    wave.x = unknown2.x;
-    wave.y = unknown2.y;
-    wave.z = unknown3.x;
-    wave.w = unknown3.y;
+    C4Vector& wave = s_vsWaveConstants.m_directionalWaves[idx];
+    wave.x = center.x;
+    wave.y = center.y;
+    wave.z = direction.x;
+    wave.w = direction.y;
 
-    s_vsWaveConstants.unk_00A0[idx] = invUnknown4;
-    s_vsWaveConstants.unk_00B0[idx] = unknown6;
+    s_vsWaveConstants.m_directionalFrequency[idx] = frequency;
+    s_vsWaveConstants.m_directionalAmplitude[idx] = amplitude;
 }
 
 // VERIFY: e47f29d4 manual
@@ -442,27 +444,27 @@ void Liquid::CMaterialProcWater::Render(Liquid::IEnvironment* environment, Liqui
         wavesEnd = waves;
     }
 
-    for (uint32_t i = 0; i < MAX_DIR_WAVES; i++) {
+    for (uint32_t i = 0; i < MAX_RAD_WAVES; i++) {
         if (waves + 6 > wavesEnd) {
-            C2Vector direction;
-            SetDirectionalWave(i, direction, 0.0f, 0.0f, 0.0f, 0.0f);
+            C2Vector center;
+            SetRadialWave(i, center, 0.0f, 0.0f, 0.0f, 0.0f);
         } else {
-            C2Vector direction(waves[0], waves[1]);
-            SetDirectionalWave(i, direction, waves[2], waves[3], waves[4], waves[5]);
+            C2Vector center(waves[0], waves[1]);
+            SetRadialWave(i, center, waves[2], waves[3], waves[4], waves[5]);
         }
 
         waves += 6;
     }
 
-    for (uint32_t i = 0; i < MAX_RAD_WAVES; i++) {
+    for (uint32_t i = 0; i < MAX_DIR_WAVES; i++) {
         if (waves + 8 > wavesEnd) {
-            C2Vector unknown2;
-            C2Vector unknown3;
-            SetRadialWave(i, unknown2, unknown3, 0.0f, 0.0f, 0.0f, 0.0f);
+            C2Vector center;
+            C2Vector direction;
+            SetDirectionalWave(i, center, direction, 0.0f, 0.0f, 0.0f, 0.0f);
         } else {
-            C2Vector unknown3(waves[2], waves[3]);
-            C2Vector unknown2(waves[0], waves[1]);
-            SetRadialWave(i, unknown2, unknown3, waves[4], waves[5], waves[6], waves[7]);
+            C2Vector direction(waves[2], waves[3]);
+            C2Vector center(waves[0], waves[1]);
+            SetDirectionalWave(i, center, direction, waves[4], waves[5], waves[6], waves[7]);
         }
 
         waves += 8;

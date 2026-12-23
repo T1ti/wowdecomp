@@ -400,7 +400,7 @@ CMapArea* CMap::GetLoadedArea(int32_t areaX, int32_t areaY) {
 
 // VERIFY: 7488cd14 manual
 // OFFSET: 0x0079E470
-CGxShader* CMapRenderChunk::GetVertexShader(int32_t pointLights, int32_t layers, int32_t specular, int32_t vertexColor, int32_t chunkSpecular, int32_t shadow) {
+CGxShader* CMapRenderChunk::GetVertexShader(int32_t pointLights, int32_t layers, int32_t specularColor, int32_t vertexColor, int32_t envMap, int32_t shadow) {
     constexpr uint32_t TERRAIN_VS_POINT_LIGHTS = 2;
     constexpr uint32_t TERRAIN_VS_NUM_LAYERS = 4;
     constexpr uint32_t TERRAIN_VS_SPECULAR_COLOR = 2;
@@ -410,31 +410,31 @@ CGxShader* CMapRenderChunk::GetVertexShader(int32_t pointLights, int32_t layers,
 
     const int32_t layerIndex = layers - 1;
     STORM_ASSERT(static_cast<uint32_t>(layerIndex) < 4); // 12213: "layers < 4"
-    const int32_t idx = 64 * pointLights + 16 * layerIndex + 8 * specular + 4 * vertexColor + 2 * chunkSpecular + (shadow != 0);
+    const int32_t idx = 64 * pointLights + 16 * layerIndex + 8 * specularColor + 4 * vertexColor + 2 * envMap + (shadow != 0);
     STORM_ASSERT(idx < (TERRAIN_VS_POINT_LIGHTS * TERRAIN_VS_NUM_LAYERS * TERRAIN_VS_SPECULAR_COLOR * TERRAIN_VS_VERTEX_COLOR * TERRAIN_VS_ENV_MAP * TERRAIN_VS_SHADOWS));
     return CMap::vertexShader_Terrain[idx];
 }
 
 // VERIFY: e651a57d manual
 // OFFSET: 0x0079E5C0
-CGxShader* CMap::GetTerrainPixelShader(int32_t bigAlpha, int32_t layers, int32_t shadowMode, int32_t specular, int32_t unlitLayers) {
+CGxShader* CMap::GetTerrainPixelShader(int32_t bigAlpha, int32_t layers, int32_t shadowMode, int32_t envMap, int32_t unlitLayers) {
     const int32_t layerIndex = layers - 1;
     STORM_ASSERT(static_cast<uint32_t>(layerIndex) < 4); // 12213: "layers < 4"
 
     switch (shadowMode) {
         case 0:
-            return CMap::pixelShader_Terrain1[16 * unlitLayers + 8 * bigAlpha + 2 * layerIndex + specular];
+            return CMap::pixelShader_Terrain1[16 * unlitLayers + 8 * bigAlpha + 2 * layerIndex + envMap];
 
         case 1:
             if (g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_ps_2_0 || g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_arbfp1) {
-                return CMap::pixelShader_Terrain2[16 * unlitLayers + 8 * bigAlpha + 2 * layerIndex + specular];
+                return CMap::pixelShader_Terrain2[16 * unlitLayers + 8 * bigAlpha + 2 * layerIndex + envMap];
             }
 
-            return CMap::pixelShader_Terrain3[48 * unlitLayers + 24 * bigAlpha + 2 * layerIndex + specular];
+            return CMap::pixelShader_Terrain3[48 * unlitLayers + 24 * bigAlpha + 2 * layerIndex + envMap];
 
         case 2:
         case 3:
-            return CMap::pixelShader_Terrain3[48 * unlitLayers - 8 + 24 * bigAlpha + 8 * shadowMode + 2 * layerIndex + specular];
+            return CMap::pixelShader_Terrain3[48 * unlitLayers - 8 + 24 * bigAlpha + 8 * shadowMode + 2 * layerIndex + envMap];
 
         default:
             return nullptr;
@@ -833,7 +833,7 @@ void CMap::FootprintInitialize() {
 
 // VERIFY: 7ce5c762 manual
 // OFFSET: 0x0079E4B0
-CGxShader* CMap::GetPixelShader(bool bigAlpha, bool baseLayer, bool specular) {
+CGxShader* CMap::GetPixelShader(bool bigAlpha, bool baseLayer, bool envMap) {
     if (!bigAlpha) {
         return CMap::pixelShader_Terrain0[0];
     }
@@ -842,7 +842,7 @@ CGxShader* CMap::GetPixelShader(bool bigAlpha, bool baseLayer, bool specular) {
         return CMap::pixelShader_Terrain0[2];
     }
 
-    if (specular) {
+    if (envMap) {
         return CMap::pixelShader_Terrain0_env;
     }
 

@@ -369,7 +369,7 @@ void CMapRenderChunk::CreateLayer(CMapArea* area, SMLayer* layer, int32_t checkD
     }
 
     if (g_theGxDevicePtr->Caps().m_texTarget[1] && g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Vertex] && g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] && (renderLayer->flags & SMLayer::LAYER_FLAGS::USE_CUBE_MAP_REFLECTION)) {
-        this->m_layerFlags |= RENDER_FLAGS::FLAG_SPECULAR;
+        this->m_layerFlags |= RENDER_FLAGS::FLAG_ENV_MAP;
     }
 
     this->m_nLayers++;

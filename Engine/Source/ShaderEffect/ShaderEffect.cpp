@@ -293,15 +293,15 @@ void CShaderEffect::SetShaders(uint32_t vsIndex, uint32_t psIndex) {
 
 // VERIFY: f5c47bbc auto
 // OFFSET: 0x00873160
-void CShaderEffect::SetDefaultShaders(uint32_t lightCount) {
+void CShaderEffect::SetDefaultShaders(uint32_t boneInfluences) {
     if (!CShaderEffect::s_enableShaders) {
         return;
     }
 
     uint32_t shadowValue = CShaderEffect::s_shadowValue > 2 ? 2 : CShaderEffect::s_shadowValue;
-    uint32_t lights = lightCount > 2 ? 2 : lightCount;
+    uint32_t bones = boneInfluences > 2 ? 2 : boneInfluences;
 
-    uint32_t vertexPermute = CShaderEffect::s_lightEnabled + 2 * (CShaderEffect::s_localLightCount + 5 * (lights + 3 * shadowValue));
+    uint32_t vertexPermute = CShaderEffect::s_lightEnabled + 2 * (CShaderEffect::s_localLightCount + 5 * (bones + 3 * shadowValue));
 
     CShaderEffect::SetShaders(vertexPermute, CShaderEffect::SelectShadowShader());
 }

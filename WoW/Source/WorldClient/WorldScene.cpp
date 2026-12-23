@@ -3271,7 +3271,7 @@ void CWorldScene::CullChunks(CSortEntry* sortEntry, uint32_t index) {
 
                         if (layerCount) {
                             uint32_t flags = renderChunk->m_layerFlags;
-                            variant = (flags & CMapRenderChunk::RENDER_FLAGS::FLAG_UNLIT_LAYERS) ? ((flags & CMapRenderChunk::RENDER_FLAGS::FLAG_SPECULAR) | 2) >> 1 : (flags >> 1) & 2;
+                            variant = (flags & CMapRenderChunk::RENDER_FLAGS::FLAG_UNLIT_LAYERS) ? ((flags & CMapRenderChunk::RENDER_FLAGS::FLAG_ENV_MAP) | 2) >> 1 : (flags >> 1) & 2;
                         }
 
 #ifdef WOWDECOMP_DEBUG_FEATURES

@@ -207,14 +207,14 @@ void CMapRenderChunk::InitializeVertexShaderConstants(const C44Matrix& world, co
 
 // VERIFY: aed99aca manual
 // OFFSET: 0x007D0050
-void CMapRenderChunk::SetVertexShader(CMapRenderChunk* renderChunk, int32_t nTextures, BOOL chunkSpecular) {
+void CMapRenderChunk::SetVertexShader(CMapRenderChunk* renderChunk, int32_t nTextures, BOOL envMap) {
     STORM_ASSERT(nTextures <= 5);
     SVertexShaderConstants& consts = CMapRenderChunk::s_vertexShaderConsts;
 #ifdef WOWDECOMP_TOOL_FEATURES
     // Tool features: the world editor's Specular view toggle (WorldEditHooks.h).
-    int32_t specular = WorldEditUseTerrainSpecular(CMap::enableSpecularTerrain);
+    int32_t specularColor = WorldEditUseTerrainSpecular(CMap::enableSpecularTerrain);
 #else
-    int32_t specular = CMap::enableSpecularTerrain;
+    int32_t specularColor = CMap::enableSpecularTerrain;
 #endif
     int32_t vertexColor = CMapRenderChunk::s_gxBufVertexFormat == GxVBF_PNC;
 
@@ -271,7 +271,7 @@ void CMapRenderChunk::SetVertexShader(CMapRenderChunk* renderChunk, int32_t nTex
 
     consts.m_texScale[nTextures] = alphaScale;
 
-    CGxShader* shader = CMapRenderChunk::GetVertexShader(pointLights, nTextures - 1, specular, vertexColor, chunkSpecular, CShadowCache::GetShadowValue());
+    CGxShader* shader = CMapRenderChunk::GetVertexShader(pointLights, nTextures - 1, specularColor, vertexColor, envMap, CShadowCache::GetShadowValue());
     g_theGxDevicePtr->RsSet(GxRs_VertexShader, shader);
     g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&consts), sizeof(SVertexShaderConstants) / sizeof(C4Vector));
 }
@@ -455,7 +455,7 @@ void CMapRenderChunk::RenderMultiPassAdditive(CMapRenderChunk* renderChunk) {
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
     GxRsDefault(GxRs_AlphaRef);
 
-    int32_t specular = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_SPECULAR) != 0;
+    int32_t envMap = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_ENV_MAP) != 0;
 
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &renderChunk->m_layers[i];
@@ -463,7 +463,7 @@ void CMapRenderChunk::RenderMultiPassAdditive(CMapRenderChunk* renderChunk) {
         g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
-        if (i == 0 && specular) {
+        if (i == 0 && envMap) {
             GxRsSet(GxRs_TexGen0, GxTexGen_ReflectionMap);
             GxRsSet(GxRs_TextureShader0, 0);
         }
@@ -501,7 +501,7 @@ void CMapRenderChunk::RenderMultiPassAdditive(CMapRenderChunk* renderChunk) {
 
         g_theGxDevicePtr->Draw(&renderChunk->m_batch, 1);
 
-        if (i == 0 && specular) {
+        if (i == 0 && envMap) {
             GxRsSet(GxRs_TexGen0, GxTexGen_World);
             GxRsSet(GxRs_TextureShader0, 1);
         }
@@ -533,7 +533,7 @@ void CMapRenderChunk::RenderMultiPassAlpha(CMapRenderChunk* renderChunk) {
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
     GxRsDefault(GxRs_AlphaRef);
 
-    int32_t specular = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_SPECULAR) != 0;
+    int32_t envMap = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_ENV_MAP) != 0;
 
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &renderChunk->m_layers[i];
@@ -541,7 +541,7 @@ void CMapRenderChunk::RenderMultiPassAlpha(CMapRenderChunk* renderChunk) {
         g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
-        if (i == 0 && specular) {
+        if (i == 0 && envMap) {
             GxRsSet(GxRs_TexGen0, GxTexGen_ReflectionMap);
             GxRsSet(GxRs_TextureShader0, 0);
         }
@@ -572,7 +572,7 @@ void CMapRenderChunk::RenderMultiPassAlpha(CMapRenderChunk* renderChunk) {
 
         g_theGxDevicePtr->Draw(&renderChunk->m_batch, 1);
 
-        if (i == 0 && specular) {
+        if (i == 0 && envMap) {
             GxRsSet(GxRs_TexGen0, GxTexGen_World);
             GxRsSet(GxRs_TextureShader0, 1);
         }
@@ -613,7 +613,7 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
 
     g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
 
-    int32_t specular = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_SPECULAR) != 0;
+    int32_t envMap = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_ENV_MAP) != 0;
     g_theGxDevicePtr->RsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[1]);
 
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
@@ -622,7 +622,7 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
         g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
-        if (i == 0 && specular) {
+        if (i == 0 && envMap) {
             GxRsSet(GxRs_TexGen0, GxTexGen_ReflectionMap);
             GxRsSet(GxRs_TextureShader0, 0);
         }
@@ -666,7 +666,7 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
         GxShaderConstantsSet(GxSh_Pixel, 0, s_layerChannel[i], 1);
         g_theGxDevicePtr->Draw(&renderChunk->m_batch, 1);
 
-        if (i == 0 && specular) {
+        if (i == 0 && envMap) {
             GxRsSet(GxRs_TexGen0, GxTexGen_World);
             GxRsSet(GxRs_TextureShader0, 1);
         }
@@ -708,7 +708,7 @@ void CMapRenderChunk::RenderMultiPassPixelShader(CMapRenderChunk* renderChunk) {
 
     g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
 
-    int32_t specular = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_SPECULAR) != 0;
+    int32_t envMap = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_ENV_MAP) != 0;
     g_theGxDevicePtr->RsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[1]);
 
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
@@ -717,7 +717,7 @@ void CMapRenderChunk::RenderMultiPassPixelShader(CMapRenderChunk* renderChunk) {
         g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
-        if (i == 0 && specular) {
+        if (i == 0 && envMap) {
             GxRsSet(GxRs_TexGen0, GxTexGen_ReflectionMap);
             GxRsSet(GxRs_TextureShader0, 0);
         }
@@ -744,7 +744,7 @@ void CMapRenderChunk::RenderMultiPassPixelShader(CMapRenderChunk* renderChunk) {
         GxShaderConstantsSet(GxSh_Pixel, 0, s_layerChannel[i], 1);
         g_theGxDevicePtr->Draw(&renderChunk->m_batch, 1);
 
-        if (i == 0 && specular) {
+        if (i == 0 && envMap) {
             GxRsSet(GxRs_TexGen0, GxTexGen_World);
             GxRsSet(GxRs_TextureShader0, 1);
         }
@@ -780,8 +780,8 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
     g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
 
     CGxShader* pixelShader = CMapRenderChunk::s_pixelShader[1];
-    int32_t specular = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_SPECULAR) != 0;
-    CMapRenderChunk::SetVertexShader(renderChunk, 2, specular);
+    int32_t envMap = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_ENV_MAP) != 0;
+    CMapRenderChunk::SetVertexShader(renderChunk, 2, envMap);
     g_theGxDevicePtr->RsSet(GxRs_PixelShader, pixelShader);
 
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
@@ -824,7 +824,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
 
             g_theGxDevicePtr->RsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[0]);
 
-            if (specular) {
+            if (envMap) {
                 CMapRenderChunk::SetVertexShader(renderChunk, 2, 0);
             }
         }
@@ -872,8 +872,8 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShader(CMapRenderChunk* renderCh
     g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
 
     CGxShader* pixelShader = CMapRenderChunk::s_pixelShader[1];
-    int32_t specular = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_SPECULAR) != 0;
-    CMapRenderChunk::SetVertexShader(renderChunk, 2, specular);
+    int32_t envMap = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_ENV_MAP) != 0;
+    CMapRenderChunk::SetVertexShader(renderChunk, 2, envMap);
     g_theGxDevicePtr->RsSet(GxRs_PixelShader, pixelShader);
 
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
@@ -899,7 +899,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShader(CMapRenderChunk* renderCh
             GxRsDefault(GxRs_AlphaRef);
             g_theGxDevicePtr->RsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[0]);
 
-            if (specular) {
+            if (envMap) {
                 CMapRenderChunk::SetVertexShader(renderChunk, 2, 0);
             }
         }
@@ -947,7 +947,7 @@ void CMapRenderChunk::RenderSinglePassPixelShader() {
         GxShaderConstantsSet(GxSh_Pixel, 1, lighting, 1);
     }
 
-    int32_t specular = (this->m_layerFlags & RENDER_FLAGS::FLAG_SPECULAR) != 0;
+    int32_t envMap = (this->m_layerFlags & RENDER_FLAGS::FLAG_ENV_MAP) != 0;
     int32_t i = 0;
 
     for (; i < this->m_nLayers; i++) {
@@ -956,7 +956,7 @@ void CMapRenderChunk::RenderSinglePassPixelShader() {
         g_theGxDevicePtr->RsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
-        if (i == 0 && specular) {
+        if (i == 0 && envMap) {
             GxRsSet(GxRs_TexGen0, GxTexGen_ReflectionMap);
             GxRsSet(GxRs_TextureShader0, 0);
         } else {
@@ -1003,7 +1003,7 @@ void CMapRenderChunk::RenderSinglePassVertexPixelShader() {
         GxShaderConstantsSet(GxSh_Pixel, 1, lighting, 1);
     }
 
-    int32_t specular = (this->m_layerFlags & RENDER_FLAGS::FLAG_SPECULAR) != 0;
+    int32_t envMap = (this->m_layerFlags & RENDER_FLAGS::FLAG_ENV_MAP) != 0;
     int32_t i = 0;
 
     for (; i < this->m_nLayers; i++) {
@@ -1022,7 +1022,7 @@ void CMapRenderChunk::RenderSinglePassVertexPixelShader() {
     CGxTex* blendTex = this->m_shaderTexture ? TextureGetGxTex(this->m_shaderTexture, 1, nullptr) : nullptr;
     g_theGxDevicePtr->RsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), blendTex);
 
-    CMapRenderChunk::SetVertexShader(this, this->m_nLayers + 1, specular);
+    CMapRenderChunk::SetVertexShader(this, this->m_nLayers + 1, envMap);
     g_theGxDevicePtr->Draw(&this->m_batch, 1);
 
     for (uint32_t j = 0; j < this->m_nLayers; j++) {
@@ -1328,7 +1328,7 @@ void CMapChunk::CreateDetailDoodads() {
 
 // VERIFY: 1f2ad08e manual
 // OFFSET: 0x007D3E10
-void CMapRenderChunk::SetShaders(int32_t specular, int32_t unlitLayers) {
+void CMapRenderChunk::SetShaders(int32_t envMap, int32_t unlitLayers) {
     CMapRenderChunk::s_pixelShader[1] = nullptr;
     CMapRenderChunk::s_pixelShader[0] = nullptr;
     for (uint32_t i = 0; i < sizeof(CMapRenderChunk::s_currentShaderX) / sizeof(CMapRenderChunk::s_currentShaderX[0]); i++) {
@@ -1350,11 +1350,11 @@ void CMapRenderChunk::SetShaders(int32_t specular, int32_t unlitLayers) {
 
     int32_t bigAlpha = (CMap::header.flags & SMMapHeader::MAP_FLAGS::BIG_ALPHA) != 0;
     int32_t shadowMode = CShadowCache::GetShadowValue();
-    CMapRenderChunk::s_pixelShader[1] = CMap::GetPixelShader(bigAlpha, true, specular);
-    CMapRenderChunk::s_pixelShader[0] = CMap::GetPixelShader(bigAlpha, false, specular);
+    CMapRenderChunk::s_pixelShader[1] = CMap::GetPixelShader(bigAlpha, true, envMap);
+    CMapRenderChunk::s_pixelShader[0] = CMap::GetPixelShader(bigAlpha, false, envMap);
 
     for (int32_t layers = 1; layers <= 4; layers++) {
-        CGxShader* shader = CMap::GetTerrainPixelShader(bigAlpha, layers, shadowMode, specular, unlitLayers);
+        CGxShader* shader = CMap::GetTerrainPixelShader(bigAlpha, layers, shadowMode, envMap, unlitLayers);
 
         if (layers <= g_theGxDevicePtr->Caps().m_numTmus && shader && shader->Valid()) {
             CMapRenderChunk::s_currentShaderX[layers - 1] = shader;

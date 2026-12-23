@@ -38,7 +38,7 @@ class CShaderEffect : public TSHashObject<CShaderEffect, HASHKEY_STRI> {
     static uint32_t SelectShadowShader();
     static void SetAlphaRef(float alphaRef);
     static void SetAlphaRefDefault();
-    static void SetDefaultShaders(uint32_t lightCount);
+    static void SetDefaultShaders(uint32_t boneInfluences);
     static void SetDiffuse(const C4Vector& color);
     static void SetEmissive(const C4Vector& color);
     static void SetFogEnabled(BOOL enabled);
