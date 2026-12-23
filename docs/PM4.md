@@ -814,8 +814,9 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 | links to other tiles, flag 4 | 0 / 0 | 5 / 15, +1 | 4 / 10, +2 | 2 / 9, +1 | 0 / 0 |
 | MPRR cells of the same type | 262136 / 262144 | – | – | 262014 / 262144 | 262104 / 262144 |
 | MPRR leaves (square, type, liquid height) | 8048 / 8059 | – | – | 8338 / 8500 | 3546 / 3595 |
-| MPRL contacts (leaf square, polygon) | 946 / 1146 | – | – | 723 / 920 | 280 / 389 |
-| MPRL position (2 cm) | 126, 912 / 946 | – | – | 83, 715 / 723 | 26, 280 / 280 |
+| MPRL contacts (leaf square, polygon; + ours only) | 975 / 1146, +22 | – | – | 761 / 920, +28 | 280 / 389, +10 |
+| MPRL edge index | 975 / 975 | – | – | 761 / 761 | 280 / 280 |
+| MPRL position (2 cm) | 975, 975 / 975 | – | – | 754, 761 / 761 | 280, 280 / 280 |
 
 **[MSHD](#mshd)** is right on 29_18, 29_19, 46_52 and 60_1; on 32_23 the height is 101 for 106 (the water wheel's box). Not comparable: the root ADTs of 29_18 and 29_19 are not in the data folder, so their MPRR and MPRL cannot be generated.
 
@@ -922,6 +923,7 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
 - **What refuses the last extra links** (fed with the file's polygons; near extras 211, recorded pairs 10937): covered by other portals (32 of the extras, 114 of the recorded); sight between the two points at 2/3 yd (blocks 59% of the extras, 8.5% of
   the recorded), at other heights and targets; portal area and width, both polygons' areas, their number of links, the point inside the other's polygon, distances, index difference (separation at best 0.21–0.30, 0.5 is none).
   Not tried: the WMO's own doodads as blockers.
+- A shorter link of the same floor within 30° of a gap link, seen from its graph point (what refuses [ground contacts](#contact-tests)): 32% of the 262 extra links on 140 tiles have one within cos 0.92, but so do 11% of the 13,138 right ones.
 - **Against the [rule as it is now](#link-rule)** (140 tiles): any overlap along the edge instead of the portal's middle in it; a blocked collinear portal of the pair refuses its gap link (a rule until 2026-12-23, wrong); the WMO's own doodads (MODD) as blockers: 0 of 111 extras, 191 right ones; crossing the portals of
   other links; 2413 other straight lines between graph points, portal middles, bottoms, tops and link points at 9 heights.
 - **The order of links on one edge** before the tree: octree and Morton orders of the targets 300 of 499 pairs at best against 289 by index; the C library's qsort with ties, the position along the edge, the portal's size: no.
