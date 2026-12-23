@@ -54,6 +54,7 @@ import models
 
 WALKABLE = 0.601815          # cos 53 degrees
 CELLS = 512
+WMO_RAY_SLACK = 0.01   # a ray hits a WMO's triangle for barycentric u, v >= -this, u + v <= 1 + this (an M2's only inside it)
 COVER_TIE = 0.001                   # yd: triangles this close in height are met together (double sided faces)
 COVER_BAND = 2.0                    # yd over the ground in which an object's triangle covers a cell ...
 COVER_M2_FROM = 0.1                 # ... an M2's from this height on (a WMO's from the ground)
@@ -285,14 +286,15 @@ def ground_at(H, inner, x, y, s0, s1):
     return adt_height(H, inner, (s1 - x * TILE) / ADT_CELL, (s0 - y * TILE) / ADT_CELL)
 
 
-def rasterize(tris_s, x, y, mode='centre'):
+def rasterize(tris_s, x, y, slack=1e-9):
     """(cell index cy*512+cx, triangle index, plane z at the cell centre) for every cell centre inside a triangle's xy
-    projection (stored frame triangles). Vertical triangles are skipped."""
+    projection (stored frame triangles), slack: past its edges too, in barycentric units. Vertical triangles are skipped."""
     C, J, Z = [], [], []
     base0, base1 = y * TILE, x * TILE
     for j, t in enumerate(tris_s):
-        lo = np.floor((t[:, :2].min(0) - [base0, base1]) / CELL - 0.5).astype(int)
-        hi = np.ceil((t[:, :2].max(0) - [base0, base1]) / CELL - 0.5).astype(int)
+        wide = 2 * slack * np.ptp(t[:, :2], axis=0)
+        lo = np.floor((t[:, :2].min(0) - wide - [base0, base1]) / CELL - 0.5).astype(int)
+        hi = np.ceil((t[:, :2].max(0) + wide - [base0, base1]) / CELL - 0.5).astype(int)
         lo = np.maximum(lo, 0)
         hi = np.minimum(hi, CELLS - 1)
         if np.any(hi < lo):
@@ -306,7 +308,7 @@ def rasterize(tris_s, x, y, mode='centre'):
             continue
         u = ((p0 - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (p1 - a[1])) / d
         v = ((b[0] - a[0]) * (p1 - a[1]) - (p0 - a[0]) * (b[1] - a[1])) / d
-        ins = (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9)
+        ins = (u >= -slack) & (v >= -slack) & (u + v <= 1 + slack)
         if not ins.any():
             continue
         z = a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2])
@@ -392,7 +394,7 @@ def object_cover(x, y, objs, gz, gc, deep):
       near:   a collision triangle crosses the cell's column box, [cell square] x [ground, ground + COVER_BAND], from
               COVER_M2_FROM over the ground on for an M2 (triangle-box overlap);
       inside: going straight up from the ground at a point, the first triangle of some object is met from behind (it
-              faces up: an M2's as placed, a WMO's in the model). Per object; of two triangles at one height the one facing down counts.
+              faces up: an M2's as placed, a WMO's in the model, where a triangle also counts WMO_RAY_SLACK past its edges). Per object; of two triangles at one height the one facing down counts.
     They run down the quadtree from the chunk (32 cells): a square with no triangle near it whose centre is not inside is
     open as a whole, any other square is split. A cell reached at the bottom is covered when it is near or inside. Under deep
     liquid a WMO's triangles nearby split the squares over 2 cells only, and do not cover.
@@ -408,7 +410,7 @@ def object_cover(x, y, objs, gz, gc, deep):
         near[kind] |= cover_cells(S, x, y, gz + (COVER_M2_FROM if kind == 'm2' else 0.0), gz + COVER_BAND)
         up = np.cross(S[:, 1] - S[:, 0], S[:, 2] - S[:, 0]) @ (models.rotation(o['m'])[:, 2] * [-1, -1, 1] if kind == 'wmo' else [0, 0, 1]) > 0
         for k, (g, shift) in enumerate(((gz, 0.0), (gc, CELL / 2))):
-            c, j, z = rasterize(S + [shift, shift, 0.0], x, y)
+            c, j, z = rasterize(S + [shift, shift, 0.0], x, y, WMO_RAY_SLACK if kind == 'wmo' else 1e-9)
             m = z >= g.ravel()[c]
             c, j, z = c[m], j[m], z[m]
             low = np.full(CELLS * CELLS, np.inf)

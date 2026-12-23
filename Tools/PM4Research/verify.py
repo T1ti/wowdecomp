@@ -438,7 +438,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     A, _ = p.type_raster()
     r_, g_ = (A & 0x10) > 0, (T & 0x10) > 0
     count('32_23 cover bit 0x10: down the quadtree, a triangle 0-2 yd over the ground (M2 from 0.1) or an up-facing face first overhead, IoU (~0.998 expected)', int((r_ & g_).sum()), int((r_ | g_).sum()))
-    count('32_23 MPRR cell types (steep, liquid over 1.5 yd deep, cover; per 2 x 2 square, per cell next to an object; 11 cells wrong expected)', int((T == A).sum()), T.size)
+    count('32_23 MPRR cell types (steep, liquid over 1.5 yd deep, cover; per 2 x 2 square, per cell next to an object; 8 cells wrong expected)', int((T == A).sum()), T.size)
     p31, o31 = Pm4(pm4_path(31, 23)), pd.baked_objects(31, 23)
     A31, T31 = p31.type_raster()[0], pg.terrain_types(31, 23, o31)[0]
     count('31_23 MPRR cells: under deep water 0x19 inside a WMO, 0x29 for an M2 (69 cells wrong expected)', int((T31 == A31).sum()), T31.size)

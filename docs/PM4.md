@@ -330,11 +330,16 @@ ADT holes are always covered (3328/3328, `verify.py`). Cells covered in the file
 
 | | 32_23 | 20_38 | 46_52 | 60_1 | 46_45 |
 |---|---|---|---|---|---|
-| covered | 7412 | 22546 | 33644 | 24808 | 6047 |
-| missed / too many | 2 / 9 | 34 / 79 | 131 / 312 | 31 / 204 | 7 / 8 |
+| covered | 7580 | 23921 | 33644 | 24808 | 6260 |
+| missed / too many | 1 / 7 | 8 / 87 | 119 / 11 | 24 / 22 | 2 / 11 |
+| without the slack at the edges | 2 / 9 | 10 / 90 | 132 / 312 | 31 / 204 | 2 / 11 |
 | a test per cell, true ground, odd number of faces overhead (the rule before) | 46 / 143 | 97 / 494 | 6023 / 1072 | 219 / 1644 | |
 
-Open: the squares too many on 46_52, 60_1 and 61_2, under the Fortress, DragonIsles_C and _B: 37 of the 16,378 squares there that only their centre decides are open in the file although it is inside. [What was tried](#cover-tests).
+<a id="ray-slack"></a>**The ray's slack (verified; `WMO_RAY_SLACK`).** On a WMO's triangle the test lets the ray pass a little outside: barycentric u, v ≥ −0.01, u + v ≤ 1.01, so 0.1 yd beside a triangle 10 yd long. It explains the squares under the Fortress and DragonIsles_B and _C that are open although
+their centre is inside: of 36 such squares 33 are right with it, of 16,247 covered ones 2 are lost. The limit is sharp: 0.005 16 / 1, 0.008 28 / 2, **0.01 33 / 2**, 0.012 33 / 6, 0.02 31 / 25. M2s have no slack (0.01: 32_23 8 → 25 wrong cells, 0.002: 14). So the bake asks a WMO in its own space through
+one routine and tests an M2's placed triangles with another.
+
+Left: 119 cells missed on 46_52, half of them on sheets with two faces at one height, where the order of the faces must decide ([tried](#cover-tests)).
 
 ## Ground contacts: MPRL
 
@@ -767,7 +772,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 | links to other tiles, flag 1 | 0 / 0 | 57 / 57 | 57 / 57 | 107 / 107 | 38 / 38 |
 | links to other tiles, flag 2 | 2 / 2 | 74 / 77 | 74 / 78 | 76 / 85 | 12 / 12 |
 | links to other tiles, flag 4 | 0 / 0 | 5 / 14, +2 | 3 / 9, +4 | 2 / 9, +1 | 0 / 0 |
-| MPRR cells of the same type | 262133 / 262144 | – | – | 261700 / 262144 | 261909 / 262144 |
+| MPRR cells of the same type | 262136 / 262144 | – | – | 262014 / 262144 | 262098 / 262144 |
 | MPRR leaves (square, type, liquid height) | 8033 / 8059 | – | – | 7918 / 8500 | 3204 / 3595 |
 | MPRL contacts (leaf square, polygon) | 914 / 1146 | – | – | 691 / 920 | 260 / 389 |
 | MPRL position (2 cm) | 121, 882 / 914 | – | – | 77, 680 / 691 | 25, 259 / 260 |
@@ -778,7 +783,7 @@ Each stage alone, 32_23:
 
 | stage | reproduced | notes |
 |---|---|---|
-| MPRR cell types | 262133 / 262144 | the 11: cover 2 missing, 9 too many |
+| MPRR cell types | 262136 / 262144 | the 8: cover 1 missing, 7 too many |
 | MPRR liquid heights | 6870 / 6870 | |
 | MPRR nodes from the file's cell types | identical | |
 | MSCN polygon points | 1900 / 1900 within 4 mm, 1824 bit for bit | |
@@ -835,7 +840,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 3. MSLK: which gap links (flag 4) are refused; bit 0x10.
 4. MPRL: what [refuses](#contact-rule) contacts that meet every limit found (1947 of 3927 dry edge points, 919 of 1621 in water).
 5. The own cut's bits on 60_1, and why some models round the length and others do not ([the cut in float32](#cut-float32)).
-6. Object cover: 37 quadtree squares under big WMOs are open in the file although a face seen from behind is right overhead (46_52 312 cells, 60_1 204, 61_2 36).
+6. Object cover: sheets with two faces at one height (46_52, about 60 cells).
 7. How the bake's [ground](#bake-ground) comes to its wrong corners; the exact 1.45–1.61 yd limit for bit 0x04 floors.
 8. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
 9. M2 floors: the one triangle too many on 32_23.
@@ -863,8 +868,8 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
     the box at its centre's ground 192 / 386, 82 / 205.
   - The first face per WMO group: 46_52 118 / 3230; only groups or objects whose box holds the point: 131 / 941, 32_23 201 / 19; the first face over all objects together: 32_23 483 missed.
   - The ray in another direction (6 axes, 24 random, tilts up to 0.3): up is the only one right on every covered square; the facing of the nearest triangle: no.
-  - The 37 squares whose centre is inside but open in the file: their model coordinates are no nearer to whole yards than others, the ray no nearer to the edge of the face it meets (median 0.73 against 0.99 yd); no slope of the ray up to 0.02 in either direction gets more than 3 right.
-    They do stand nearer to walls (median 1.2 yd against 4.0).
+  - Two faces at one height, the first / the last in the file's order instead of the one facing down: 46_52 255 / 277 wrong for 130.
+  - Before the [slack](#ray-slack), for the squares it explains: whole yards in the model, the edge of the face the ray meets, slopes of the ray up to 0.02 (at best 3 of 35).
   - Under water: near a WMO covers too 3891 cells too many, inside alone without the rule for 2 × 2 cells 851; the ray from the water's surface 1481 missed; from 0.1 yd higher or lower, half a cell aside, or over the terrain's true height all worse. "Faces up" from normal z 0.05 / 0.3 / 0.6 on: 46_52 983 / 3306 / 5104 wrong for 444.
   - M2 faces from 0.05 / 0.125 / 0.15 yd on: 20_38 241 / 197 / 226 wrong cells against 165 at 0.1; WMO faces from 0.1: 46_52 +56, 60_1 +50. A box smaller at the sides by 0.01 yd: 32_23 53 → 65 wrong.
 - Liquid depth with the true ground: ground minimum, maximum or mean over the cell or its 2 × 2 square, the nearest ADT vertex, sample-point offsets: at most 95.5% on 32_23; any one depth 1.45–1.8 yd.
