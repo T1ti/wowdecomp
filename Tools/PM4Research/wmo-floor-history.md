@@ -887,6 +887,40 @@ The text of `docs/PM4.md` until 2026-12-23, when the [tree](../../docs/PM4.md#ya
 > - **Order or not** (floors of other models under 2–6 cutters, `bound.py` scratch): 1675 of 2102 rings are right; on the floors with at most 5 cutters 1269 of 1473, the best order of the cutters 1395. So the order of the cutters is most of
 >   what is left there.
 
+<a id="border-joins"></a><a id="first-merge-tests"></a>
+### Joins on the tile border, before the merge ran in float32 (until 2026-12-23)
+
+Explained by the [plane and corner tests in float32](../../docs/PM4.md#merge-f32). What was known and tried before:
+
+> - **Open: joins on the border the file does not make** (17 pairs on the five tiles). Two neighbouring triangles that the border cuts, joined by our rule and by the file's own two polygons, stay apart in the file. Over the corpus 6245 such pairs:
+>   of the 3906 our rule joins the file joins 3838 and keeps 68 apart; away from the borders 17 of 267,100. What is known:
+>   - it is no noise: two copies of HIGHELF_SMALLHOUSE01 (32_37, 35_37) that lie alike on their tiles refuse the same two joins; the crossing has the same bits in both pieces (the file's normals and d prove it);
+>   - nearly level floors are free of it (normal z over 0.999: 1 of 1795), of the steeper ones about 5%; it grows with the height range along the border: under 0.3 yd 0.3%, 1.6–4 yd about 12%;
+>   - on the five tiles the crossing corner lies 1.5–123 mm under the line between its neighbours (a valley), but most such joins are made. [What was tried](#first-merge-tests).
+>
+> **The first merge on the tile** (2026-12-23): rules that would keep the [pairs on the border](#border-joins) apart (counts on the first eight found). None holds elsewhere:
+> - decided on the whole triangles, the corners from the clipped ones: 29_19 +3 / −20, 60_1 0; the plane test on the whole donor 29_19 +4 / −9, both ways +4 / −14, 32_23 0 / −24. 18 of 274 joins on the border that the file confirms would fail on the whole triangles, by up to 2.85 yd;
+> - clipped to a tile that is larger by 0.05–1000 yd, the exact clip after the first merge, after the cut or last: 29_19 at best +5 / −68, 60_1 +4 / −7;
+> - a crossing that differs between the two triangles in its last bits: it is the same on all 8 pairs in double precision and on 7 in float32;
+> - the clipped pieces fanned again: 29_19 +2 / −35, 60_1 0 / −9; only their small end corners dropped: +3 / −2;
+> - of 34 measures of the pair (distances from either plane with their sign, angle, slope, areas, lengths, the corner's depth, corner counts) no two leave fewer than 9 confirmed joins on the wrong side; what was tested and refused before, the order of the two and where the corner stands in the rings do not tell them either;
+> - over the corpus' 6245 pairs none of these tells the 68 from the 3838: the crossing snapped to an end (`TILE_CLIP_SNAP`, 0 on all five tiles), which border, corner order, one or two stage-1 polygons, the sign of the 3D turn, a terrain crossing, floors over or under, other border corners of the object, stored fields, links;
+> - merged before the clip to the tile 29_18 −66, 29_19 +2 / −41; with the triangles outside the tile 0 / −85, +2 / −57; the plane test both ways 29_19 +8 / −78, 32_23 +1 / −83, only between different stage-1 polygons +4 / −64, only between two clipped pieces +5 / −11;
+> - a corner counts as straight by |a × b|² < 0.001 in 3D: 29_19 +3 / −46, 32_23 0 / −106 (only in this merge +3 / −34, 0 / −9). The file drops the corners that are straight on the polygon's plane however far they are off in height (660 against 4);
+>   the turn as (a × b) · normal instead of laid on the plane: 29_19 +3 / −108, 29_18 +15 / −780; corners matched exactly instead of within 5 mm: 0.
+
+<a id="merge-limits-before-float32"></a>
+### The merge's limits before it ran in float32 (until 2026-12-23)
+
+> - requires every donor corner within **1/6 yd** of the receiver's Newell plane through vertex 0 (merged pairs 1,860 of 1,862 within it, separate pairs all 1,351 over it);
+> - tests the **two corners a join makes** by one number (`MERGE_CROSS`, `pm4gen._join_turns`): the cross product a × b of the corner's two
+>   edges, laid straight down on the receiver's plane. Under **−0.001 yd²** the corner bends inward and the join is refused; under **√0.001 = 0.0316
+>   yd²** it is straight;
+> - accepts the join ... Both limits are sharp
+>   (32_23 / 29_19 / Hut03 + Hut04 + Tower, 1176 / 561 / 1464 here): inward 0.0001 1139 / 537 / 1464, 0.0005 1156 / 554 / 1467, 0.002 1148 / 534 / 1447, 0.003
+>   1132 / 530 / 1438; straight 0.01 1134 / 539 / 1443, 0.02 1146 / 548 / 1457, 0.028 1162 / 561 / 1464, 0.035 1173 / 561 / 1417, 0.045 1147 / 561 / 1385;
+> - on 116 WMOs with the walk (29449 different rings): inward 0.0008 / 0.0009 / 0.00095 / 0.00105 / 0.0012 −33 / −30 / −1 / −7 / −19, straight² 0.0008 / 0.0009 / 0.0011 −85 / −34 / −32;
+
 ### The links before the ordered cover (until 2026-12-23)
 
 Replaced by the [link rule as it is now](../../docs/PM4.md#link-rule).

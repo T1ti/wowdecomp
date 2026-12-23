@@ -1112,14 +1112,37 @@ def _floor_between(a, b, own, polys, lo, hi, normals_, ds):
 
 # ================================================================ the directed merge
 
-def _join_turns(ring, corners, nz):
+def _plane_reach(frame, donor):
+    """How far the farthest donor corner lies from the receiver's plane (its floor_frame), in float32."""
+    _, n, d = frame
+    return max(abs(_f32(_dot32(n, q, 'xyz') + d)) for q in donor)
+
+
+def _laid_turn(frame):
+    """turn(a, b, c) of _join_turns in float32: the three corners laid down on the receiver's plane (its floor_frame), z = -((nx x + ny y) + d) / nz;
+    the length of the cross product of b's two edges, below 0 when it points against the plane's normal (b bends inward)."""
+    _, n, d = frame
+    laid = {}
+
+    def lay(q):
+        if q not in laid:
+            laid[q] = _f32(-_f32(_f32(_f32(n[0] * q[0]) + _f32(n[1] * q[1])) + d) / n[2])
+        return laid[q]
+
+    def turn(a, b, c):
+        za, zb, zc = lay(a), lay(b), lay(c)
+        ux, uy, uz = _f32(b[0] - a[0]), _f32(b[1] - a[1]), _f32(zb - za)
+        vx, vy, vz = _f32(c[0] - b[0]), _f32(c[1] - b[1]), _f32(zc - zb)
+        w = _f32(_f32(uy * vz) - _f32(uz * vy)), _f32(_f32(uz * vx) - _f32(ux * vz)), _f32(_f32(ux * vy) - _f32(uy * vx))
+        return math.copysign(math.sqrt(w[0] * w[0] + w[1] * w[1] + w[2] * w[2]), _dot32(w, n, 'xyz'))
+    return turn
+
+
+def _join_turns(ring, corners, frame):
     """What a join does at every corner of the joined ring: -1 it bends inward (tested at the two corners of the joint), 0 it is dropped, 1 it stays.
-    A corner is measured by the cross product of its two edges, both laid straight down on the receiver's plane (upward normal's z component nz).
+    A corner is measured by the cross product of its two edges, both laid straight down on the receiver's plane (_laid_turn).
     The straight ones are dropped in one walk from corner 1 on, corner 0 last, each between the corners left."""
-    def turn(a, b, d):
-        x = (b[0] - a[0]) * (d[1] - b[1]) - (b[1] - a[1]) * (d[0] - b[0])
-        return x / nz if nz else np.float64(x) / nz
-    n = len(ring)
+    n, turn = len(ring), _laid_turn(frame)
     at = [turn(ring[c - 1], ring[c], ring[(c + 1) % n]) for c in corners]
     turns = [1.0] * n
     if min(at) < -MERGE_CROSS_IN or not MERGE_WALK:
@@ -1147,7 +1170,7 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                    refuse_straight=None, plane_tol=None, refuse_tjunction=False, protected_edges=(), max_corners=10, edge_order=None):
     """The directed merge. Receivers are visited in triangle (MOVI) order; each grows while it can: across its edges
     in order from vertex 0, the donor is the lowest-index polygon of the same group sharing exactly that edge, whose
-    vertices all lie within PLANE_TOL of the receiver's Newell plane through its vertex 0, and the merged loop must stay
+    vertices all lie within PLANE_TOL of the receiver's plane (floor_frame), and the merged loop must stay
     convex in xy with 3-10 corners. Earlier surviving polygons stay eligible donors. _join_turns decides whether the two
     corners a join makes are convex, straight (dropped) or inward (refused).
     straight: 'drop' and 'strict' are the same with MERGE_CROSS; 'reject' refuses a merge that would create a straight
@@ -1177,7 +1200,7 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
         while i in loops:
             loop = loops[i]
             corners = set(loop)
-            normal = None
+            frame = None
             joined = False
             walk = list(enumerate(edges(loop)))
             if edge_order is not None:
@@ -1192,21 +1215,16 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
                     donor = loops[j]
                     if i == j or groups[i] != groups[j] or len(corners.intersection(donor)) != 2:
                         continue
-                    if normal is None:
-                        normal = plane_normal(vertices[list(loop)])
-                        nx, ny, nz = normal.tolist()
-                        px, py, pz = V[loop[0]]
-                    far = max(abs((V[v][0] - px) * nx + (V[v][1] - py) * ny + (V[v][2] - pz) * nz) for v in donor)
-                    if abs(far - plane_tol) < 1e-9:     # too close to call in another summation order
-                        far = np.max(abs((vertices[list(donor)] - vertices[loop[0]]) @ normal))
-                    if far > plane_tol:
+                    if frame is None:
+                        frame = floor_frame([V[v] for v in loop], len(members[i]) > 1) or ()
+                    if not frame or _plane_reach(frame, [V[v] for v in donor]) > plane_tol:
                         continue
                     start = (donor.index(a) + 1) % len(donor)
                     extra = (donor[start:] + donor[:start])[:-2]
                     merged = loop[:k + 1] + extra + loop[k + 1:]
                     ends = k, (k + len(extra) + 1) % len(merged)    # the two corners the join makes
                     if MERGE_CROSS:
-                        t = _join_turns([TV[v] for v in merged], ends, nz)
+                        t = _join_turns([tuple(TV[v]) for v in merged], ends, frame)
                     else:
                         t = boundary_turns(tv[list(merged)], stol).tolist()
                     if min(t) < 0 or not 3 <= len(t) - t.count(0) <= max_corners:
@@ -1254,9 +1272,10 @@ def directed_merge(vertices, triangles, groups, walkable, straight='drop', track
     return out
 
 
-def _ring_merge(rings, classes, tol=None):
+def _ring_merge(rings, classes, made=None, tol=None):
     """directed_merge on rings that keep their own corners: [(ring, members)]. Two corners match when they are within tol on every axis
-    (the first one seen stands for them in the search); at a joint the receiver's corners stay, so its later corner tests use them."""
+    (the first one seen stands for them in the search); at a joint the receiver's corners stay, so its later corner tests use them.
+    made: per ring, whether a merge or a cut made it (floor_frame); None: all."""
     tol = RING_MERGE_TOL if tol is None else tol
     cells, seen = collections.defaultdict(list), []
 
@@ -1286,8 +1305,9 @@ def _ring_merge(rings, classes, tol=None):
         while i in loops:
             loop = loops[i]
             corners = {a for a, _ in loop}
-            nx, ny, nz = plane_normal(np.array([q for _, q in loop])).tolist()
-            px, py, pz = loop[0][1]
+            frame = floor_frame([q for _, q in loop], made is None or made[i] or len(members[i]) > 1)
+            if not frame:
+                break
             joined = None
             for k, (a, b) in enumerate(sides(loop)):
                 for j in sorted(adjacent.get((b, a), ())):
@@ -1295,12 +1315,12 @@ def _ring_merge(rings, classes, tol=None):
                     ids = [v for v, _ in donor]
                     if i == j or classes[i] != classes[j] or len(corners.intersection(ids)) != 2:
                         continue
-                    if max(abs((q[0] - px) * nx + (q[1] - py) * ny + (q[2] - pz) * nz) for _, q in donor) > PLANE_TOL:
+                    if _plane_reach(frame, [q for _, q in donor]) > PLANE_TOL:
                         continue
                     start = (ids.index(a) + 1) % len(ids)
                     extra = (donor[start:] + donor[:start])[:-2]
                     merged = loop[:k + 1] + extra + loop[k + 1:]
-                    t = _join_turns([q for _, q in merged], (k, (k + len(extra) + 1) % len(merged)), nz)
+                    t = _join_turns([q for _, q in merged], (k, (k + len(extra) + 1) % len(merged)), frame)
                     if min(t) < 0 or not 3 <= len(t) - t.count(0) <= 10:
                         continue
                     joined = j, [q for q, turn in zip(merged, t) if turn != 0]
@@ -1529,7 +1549,7 @@ _Cutter = collections.namedtuple('_Cutter', 'ring group sources')       # an own
 _Row = collections.namedtuple('_Row', 'loop group key ring corners cut')
 
 
-_Pieces = collections.namedtuple('_Pieces', 'rings group key source uncut seams')   # per piece of the own cut, see _wmo_pieces
+_Pieces = collections.namedtuple('_Pieces', 'rings group key source uncut made seams')   # per piece of the own cut, see _wmo_pieces
 _Stage1 = collections.namedtuple('_Stage1', 'verts rings members pieces')      # _wmo_stage1: ring i of indices into verts, made of the pieces members[i]
 
 
@@ -1564,7 +1584,7 @@ def _wmo_pieces(o, others=None, sources=None):
             pieces = _ruled_out('_order_own_pieces')(pieces, polys)
     else:
         pieces = _ruled_out('_cut_triangles')(L, keep, cutters)
-    out = _Pieces([], [], [], [], [], seams)
+    out = _Pieces([], [], [], [], [], [], seams)
     for j, P in pieces:
         if WMO_PIECE_MIN_AREA and area3d(np.asarray(P, np.float64)) < WMO_PIECE_MIN_AREA:
             continue
@@ -1576,6 +1596,7 @@ def _wmo_pieces(o, others=None, sources=None):
         out.key.append(key * 1000003 + (0 if whole or not WMO_PROTECT_CUTS else j + 1))
         out.source.append((j, polys if WMO_CUT_POLYGONS else None))
         out.uncut.append(whole)
+        out.made.append(not whole or len(receiver_sources[j]) > 1 if WMO_CUT_POLYGONS else True)
     return out if out.rings else None
 
 
@@ -1588,7 +1609,7 @@ def _wmo_stage1(o, others=None, sources=None):
         return None
     gs = wmo_collision(o['m']['file'])[4]
     if STAGE1_RING_MERGE and WMO_FAN_AFTER is True and not TJUNCTIONS:
-        merged = _ring_merge(pieces.rings, _surface_class(gs, pieces.group))
+        merged = _ring_merge(pieces.rings, _surface_class(gs, pieces.group), pieces.made)
         verts, ends = np.vstack([P for P, _ in merged]), np.cumsum([0] + [len(P) for P, _ in merged]).tolist()
         rings, members = [np.arange(a, b) for a, b in zip(ends, ends[1:])], [dict(members=m) for _, m in merged]
     else:
@@ -1977,7 +1998,7 @@ def _m2_seeds(x, y, o):
 
 def _placed_merge(rings, classes):
     """_ring_merge of rings that share their corners exactly (placed triangles)."""
-    return _ring_merge([np.asarray(S, np.float32).astype(np.float64) for S in rings], classes)
+    return _ring_merge([np.asarray(S, np.float32).astype(np.float64) for S in rings], classes, [False] * len(rings))
 
 
 def _one_list(x, y, objs, cuts=True):
@@ -2070,7 +2091,7 @@ def _list_floors(o, seeds, entries):
     gs = wmo_collision(o['m']['file'])[4] if wmo else None
     entries = [(place, e, S) for place, e in entries for S in [np.array(e.ring)] if not wmo or area3d(S) >= WMO_FAN_MIN_AREA]
     out = []
-    for R, members in _ring_merge([S for _, _, S in entries], [seeds[e.seed].cls for _, e, _ in entries]):
+    for R, members in _ring_merge([S for _, _, S in entries], [seeds[e.seed].cls for _, e, _ in entries], [e.made for _, e, _ in entries]):
         S = finish_polygon(R)
         if S is None or (wmo and newell(S)[2] < WALKABLE):
             continue
