@@ -582,10 +582,10 @@ t558 + t559 (0.23 and 0.30 yd wide, MOPY 0x20); the generator keeps both.
 - joins only WMO faces of the same **surface class**: interior or exterior group (MOGP 0x8) and MOGP 0x8000, the two bits MSUR stores per polygon (`WMO_MERGE_CLASS`).
   29_18's file joins floors of different groups; M2s are one class;
 - <a id="merge-plane"></a>measures on the **receiver's own plane**, the n and d of its [frame](#frame) (what MSUR stores), in float32 stored coordinates (`_plane_reach`, `_laid_turn`): every donor corner must have |((nx x + ny y) + nz z) + d| **≤ 1/6 yd**. [Evidence](#merge-f32);
-- requires at most **10 corners**;
+- has **no upper limit on corners**<a id="corner-limit"></a> (ten until 2026-12-23): the files hold 75 polygons with 11 to 24. Over 114 tiles with every object +127 / −0 of 185,312 WMO rings, the five tiles 0 / 0;
 - tests the **two corners a join makes**<a id="join-corners"></a> by one number (`pm4gen._join_turns`): the length of a × b, the cross product of the corner's two edges in 3D, after the three corners are laid down on that plane, z = −((nx x + ny y) + d) / nz. Over **0.001 yd²** and against the normal the
   corner bends inward and the join is refused; under **√0.001 = 0.0316 yd²** it is straight;
-- accepts the join when the ring keeps 3 to 10 corners, and drops **every straight corner of the joined ring** in one walk (`MERGE_WALK`): from corner 1 on, corner 0 last, each measured between the corners that are left, and only while more than three are left (29_18 +1 / −0, 46_52 +1 / −0). [Evidence](#merge-walk). The limits are sharp (32_23 and 29_19, rings
+- accepts the join when the ring keeps three corners or more, and drops **every straight corner of the joined ring** in one walk (`MERGE_WALK`): from corner 1 on, corner 0 last, each measured between the corners that are left, and only while more than three are left (29_18 +1 / −0, 46_52 +1 / −0). [Evidence](#merge-walk). The limits are sharp (32_23 and 29_19, rings
   lost of 2110): inward 0.0009 / 0.0011 5 / 21, straight² 0.0009 / 0.0011 1 / 3, no walk 25; corners matched within 4 / 6 / 10 mm for 5 2 / 6 (+1) / 18 (+2);
 - does not keep T-junctions (MSLK's partial links cover them);
 - finds neighbours by position, not by MOVT index: the bake worked on position-welded geometry;
@@ -641,8 +641,8 @@ earlier 7108 / 7088 against 8261, reversed 6917.
 
 <a id="cut-float32"></a>
 **It runs in float32: model coordinates in stage 1 (`WMO_CLIP_F32`), stored ones in stage 2.** Every operation is rounded. An edge's plane is the plane of three corners, the edge's two and the **first one raised by 2 yd**
-(`CLIP_PRISM_SIDES`): its normal times the reciprocal of its length, through the first corner, distance (nx x + ny y) − d. In stage 1 that length goes into the reciprocal **unrounded**, for a triangle's own plane too
-(`OWN_CUT_LENGTH_64`); in stage 2 it is rounded first. A crossing is p + (q − p) t with t = sp / (sp − sq), p before q in the ring; the floor's plane is its
+(`CLIP_PRISM_SIDES`): its normal times the reciprocal of its length, through the first corner, distance (nx x + ny y) − d. In stage 2 that length is rounded before its reciprocal; in stage 1 the rounding [depends on the model](#three-arithmetics),
+and the generator leaves the length unrounded, for a triangle's own plane too (`OWN_CUT_ARITHMETIC = 'length'`). A crossing is p + (q − p) t with t = sp / (sp − sq), p before q in the ring; the floor's plane is its
 [frame](#frame), but its d always −((nx x + nz z) + ny y); a corner's height over it ((nx x + ny y) + nz z) + d; the clearance plane is that plane through vertex 0 raised 2 yd straight up.
 
 The parts of the arithmetic, one changed at a time (`w_bs.py` scratch: corners that neighbour cuts made on 29_18, equal to a corner of the file bit for bit, of 5970):
@@ -675,9 +675,20 @@ The parts of the arithmetic, one changed at a time (`w_bs.py` scratch: corners t
   Over 215 models 32066 → 32246 corners bit for bit; 46_52 stage 1 4746 → 4924 of 6880, 60_1 33 → 30 of 89, the other tiles the same. No ring changes on the five tiles. The floor's plane, the raised one, the order of the clips and every
   other step of the arithmetic, changed alone on 2690 corners near sea level (2094 exact, by chance about 70%), are lower; double precision for every dot product gives 1897.
 - **In stage 2 the length is rounded:** 29_18 4221 of the corners exact, unrounded 2109; 29_19 613 against 422–603 for every other form of the plane.
-- **Open:** the length is unrounded in some models and rounded in others, the same on every tile and at every angle (corners where only one of the two is right, unrounded : rounded): WINTERORC_STABLES 55 : 3, TUSKARR_HUT01 21 : 1, HUT03 18 : 1,
-  WINTERORC_FORGE 9 : 0, FORSAKEN_SHIPWRECK_CHUNK03 9 : 0, but WINTERORC_FORTRESS 0 : 18, WINTERTAUREN_COUNCILHUT 0 : 17, LOFT 0 : 8, TUSKARR_HUT04 2 : 7, and evenly in WINTERTAUREN_INN and LONGHOUSE_B. Nothing in the files tells them apart (groups, size,
-  age). A maths library that picks its code by processor would do it, if the models were made on different machines; not shown.
+- <a id="three-arithmetics"></a>**A model's own cut ran in one of three arithmetics (verified on the bits; which model got which is not in the game data).** The same steps, rounded differently; a model has the same one on every tile and at every angle, so stage 1 ran once per model. `OWN_CUT_ARITHMETIC`:
+
+  | | rounded to float32 | clean corners it explains, of those that tell | models |
+  |---|---|---|---|
+  | `'24'` | every operation, as in stage 2 on all 307 tiles with triangles | 57 / 57 | WINTERORC_FORTRESS (834 of 834 deciding corners on 46_52), COUNCILHUT 266 / 266, PVP_ALTERAC_ENT01 95 / 95, TRANSPORTSHIP 92 / 92, CTFNIGHTELF_A, CTFORC_A, NERUBIAN_TEMPLE01, DWARVEN_PVPSNOWTOWER |
+  | `'length'` (default) | every operation but the length of a normal, squares and sum included | 123 / 131 | TUSKARR_HUT01, HUT02, HUT03, WINTERORC_FORGE, HOVEL, WINTERTAUREN_GUARDTOWER, SHIPWRECK_B |
+  | `'53'` | only what is stored: vectors, d, distances | 99 / 101 | FARM 39 / 39, TAURENHUTD 62 / 62, WALLPIECESTAIRS01 68 / 70, REDRIDGE_HUMAN_FARM 41 / 42, PVP_TAURENGATE01, MD_GOLDMINE, 60_1's DRAGONISLES_C |
+
+  `'24'` and `'53'` are what one x87 program does with the FPU at 24 bits (as Direct3D sets it) and at 53 (the default); `'length'` looks like another build. In `'53'` none of 25 single changes of what is stored gains. Clean: both lines between vertices of the model, height near enough to 0 to show the last bits
+  (`w_l3.py`, `w_l8.py`, `w_l20.py` scratch).
+  - **It decides floors:** 29_18 with `'53'` 5731 → **5734 of 5734** (its three misses are FARMs); FORTRESS with `'24'` +5 / −0 on 46_52, with `'53'` 0 / −4; FORGE −5 and −4 with the other two, HUT01 −5 and +2 / −7.
+  - **One for all models:** 46_52 `'24'` +10 / −16, `'53'` +4 / −19; 32_23, 29_19 and 60_1 the same with each; the corpus at its real places, without neighbours, 122,208 to 122,223 of 127,945 with every one. So the default stays, and a table by model would have to be read off the recorded files.
+  - **What does not tell:** path, expansion, size, groups; the cutter order is as good in each (3% of the pairs wrong). Models with misses: `'24'` 0.11% of the floors, `'53'` 0.37%, `'length'` 0.68%.
+  - **Open:** HUT04, WINTERORC_BARRACKS and TOWER, SHIPWRECK_A, PIRATESHIP_PLANK and MD_GOLDMINE_VARIANTB are nearest to `'53'` but 10 to 40% of their deciding corners fit none; not explained by the split, the clip and the height clips in different arithmetics (27 combinations), the edge walked the other way, or a reciprocal some steps off.
 - What is left there: 1255 corners on 46_52 within 5 mm, most of them only in the last bits of z. Where two floors cut each other along one line, the file has one of the two versions, the one stored first.
   For 832 of the near ones the same two lines through other corners give the file's bits (471 for a made-up target): there our cuts came in another order (`w_prov4.py`, `w_alt.py` scratch).
 
@@ -834,12 +845,13 @@ Each rule turned off alone (gained / lost): the [tree](#yard-tree) of the own cu
 
 - <a id="height-step"></a>**One float32 step in a corner the own cut makes** decides at least 13 of them. Corners of the WMO's own vertices are the file's bit for bit (46_52 23294 of 23298); of those a cut made 1358 of 10120 on 46_52 are off in z alone and 27 in x or y (60_1 43 and 39 of 251, 29_18 8 and 22 of 11485).
   With the file's value on the shared corner these come out right: 46_52 msur 661, 663, 5037, 5039, 616, 752, 753, 4934, 5441, 5442; 29_18 msur 202, 204, 1083 (corner 0 of FARM 1092719's uncut polygon 22, one step in y).
+  The cause is the model's [arithmetic](#three-arithmetics): the three of 29_18 and five on FORTRESS come out with the one their models show, 8 of the 23.
 - 46_52 msur 979: our stage 1 keeps a 0.31 yd² polygon (normal z 0.606) the file does not have, and it cuts this floor. 3663 and 164 flip with a third of all one-step moves. Not explained: 26, 27, 72, 1249, 1281, 1425, 7752.
 - **Other tiles** (215 WMO models with rings on two or more placements, without neighbours; `s1bench.py` scratch): 30740 of 31346 different rings (98%). Whole tiles with every object at its real place (29 tiles, `own_z_tile.py` scratch): 49322 of 50692 WMO rings (97.3%), 172 more than before the model's corner pool.
 
 <a id="work"></a>**The work, in order of payoff:**
 
-1. **The own cut's last bit** ([one float32 step](#height-step) in the new corners): 13 or more of the 23 missed floors.
+1. **The own cut's last bit**: 8 of the 23 missed floors need the model's own [arithmetic](#three-arithmetics), which only the recorded files show.
 2. **The gap links** ([the link rule](#link-rule)): what refuses the last 505 the file lacks.
 3. **MPRL edge contacts**: which of those with [another polygon on the way](#contact-rule) are kept (7259 of 24,280 on 45 tiles).
 
@@ -849,7 +861,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 
 1. MSLK: what refuses the last gap links (flag 4).
 2. MPRL: which contacts with [another polygon on the way](#contact-rule) are kept.
-3. The own cut's bits on 60_1, and why some models round the length and others do not ([the cut in float32](#cut-float32)).
+3. What gave a model its [arithmetic](#three-arithmetics), and the six models that fit none of the three.
 4. Object cover: sheets with two faces at one height (46_52, about 60 cells).
 5. The exact 1.45–1.61 yd limit for bit 0x04 floors.
 6. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
@@ -980,7 +992,7 @@ the turn as the cross product's part along the normal 29_18 +8 / −4, 29_19 +2 
   `MERGE_CROSS_IN` 0.0005 / 0.002 +16 / −101, +33 / −85; `MIN_EDGE` 0.09 / 0.11 +4 / −183, 0 / −314; `CLIP_EDGE_MIN2` 0 / 0.0005 / 0.002 +3 / −126, +2 / −31, 0 / −88; `MIN_AREA_3D` 0.005 +3 / −23;
   `RING_MERGE_TOL` 3 / 10 mm +3 / −40, +36 / −40 (6 mm on the tiles 32_23 +1 / 0, 29_18 +1 / −16, 29_19 0 / −6, 46_52 +8 / −3); `WMO_SOURCE_MIN_AREA` 0 / 0.02 0 / −8, 0 / −122; `WMO_SOURCE_MIN_EDGE` 0 0 / −66; `WMO_CUTTER_MIN_POLY` 0 / 0.02 0, 0 / −3;
 - switched off: `CLIP_FINISH` +2 / −373, `WMO_RELEASE_WALKABLE` 0 / −148, `MERGE_WALK` +2 / −127, `WMO_MERGE_CLASS` +4 / −125, `WMO_CUTTER_SOURCE_FILTER` 0 / −122, `STAGE1_RING_MERGE` +4 / −15, `WMO_LINK_DROP` +8 / −4 (but 2600 floors more), `CLIP_PRISM_SIDES` +1 / −1,
-  `OWN_CUT_LENGTH_64` +1 / 0: the last two are not decided by rings, but by bits ([the cut in float32](#cut-float32)).
+  `OWN_CUT_LENGTH_64` (now `OWN_CUT_ARITHMETIC`) +1 / 0: the last two are not decided by rings, but by bits ([the cut in float32](#cut-float32)).
 
 **Inside the clip, with one cutter** (4364 corners of the file, exact ones gained / lost): P's edges from another first edge 0 / −35 to −73, reversed +1 / −110; the heights first +1 / −265; the cutter flattened +5 / −366; the cutter from another
 corner +4 / −502; `CLIP_EPS` 0.03 / 0.04 / 0.045 / 0.055 / 0.06 / 0.07 +2 / −142, +2 / −77, 0 / −41, 0 / −108, 0 / −246, 0 / −543, for the heights alone 0.01 / 0.03 / 0.04 / 0.06 / 0.08 +1 / −129, 0 / −66, 0 / −31, 0 / −73, 0 / −261;

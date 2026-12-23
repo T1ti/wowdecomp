@@ -77,7 +77,7 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | the cut's plane from the frame routine, heights summed x, y, z, crossings in ring order (`floor_frame`, 2026-12-22) | 5508 / 5727 | 8535 / 9216 | | | 727 / 767 | +106 / −22 |
 | edges are one within 10 mm, as the pool; the slope test in model space (2026-12-22) | | 8536 / 9217 | | | | +1 / −0 |
 | the cut's plane distance summed x, z, y; the own cut in float32 (`WMO_CLIP_F32`, 2026-12-22) | 5516 / 5729 | 8538 / 9217 | | | | +13 / −3 |
-| the own cut's side planes through three corners, their length unrounded (`CLIP_PRISM_SIDES`, `OWN_CUT_LENGTH_64`, 2026-12-23): 180 more corners bit for bit on 215 models | | | | | | 0 |
+| the own cut's side planes through three corners, their length unrounded (`CLIP_PRISM_SIDES`, `OWN_CUT_LENGTH_64`, now `OWN_CUT_ARITHMETIC`, 2026-12-23): 180 more corners bit for bit on 215 models | | | | | | 0 |
 | the clip to the tile is the cut's routine, in float32, a corner within 10 mm of a border on it (`TILE_CLIP_EPS`, 2026-12-23) | 5517 / 5729 | 8539 / 9217 | | | 729 / 766 | +4 / −0 |
 | every straight corner of a joined ring dropped in one walk, instead of the small end corners of the placed polygons; source faces to 0.01 yd² (`MERGE_WALK`, `WMO_SOURCE_MIN_AREA`, 2026-12-23) | 5540 / 5733 | 8548 / 9225 | 1300 / 1356 | | 738 / 762 | +50 / −6 |
 | M2 scales decoded from the `_obj0`, six decimals in float32, no refit to the recorded file (`pm4lib.bake_scale`, `models.scale_of`, 2026-12-23): M2 floors 32_23 546 → 551 / 551, 29_18 222 → 232 / 232 | 5540 / 5733 | | 1300 / 1356 | | 738 / 762 | 0 |
@@ -87,5 +87,6 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | walkable faces picked in the model's space for tilted placements too (`_wmo_sources`, 2026-12-23): the five tiles have none; 100 tilted ones of the corpus 11145 → 11907 of 13160 | 5691 / 5727 | 9090 / 9229 | 1340 / 1358 | | 752 / 761 | 0 |
 | both tests of a join in float32 on the receiver's own plane, the MSUR normal and d (`_plane_reach`, `_laid_turn`, 2026-12-23); 60_1 1048 / 1049 | 5719 / 5737 | 9134 / 9234 | 1344 / 1357 | | 766 / 766 | +101 / −5 |
 | the corner pool also at the end of stage 1 (`_pool_stage1`), both merges on the tile over the whole list, corners matched pair by pair, the walk stops at three corners, the boxes a yard higher (2026-12-23) | 5731 / 5734 | 9169 / 9219 | 1349 / 1349 | | 766 / 766 | +54 / −2 |
+| no upper limit on a polygon's corners in the merge (it was 10; 2026-12-23): the five tiles have none over 10; 114 tiles with every object 179696 → 179823 of 185312 (+127 / −0) | 5731 / 5734 | 9169 / 9219 | 1349 / 1349 | | 766 / 766 | 0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).

@@ -111,7 +111,9 @@ _THIRD = float(np.float32(1 / 3))
 # yd: a corner this close to a tile border is on it (recorded: 2.9 and 4.9 mm outside kept as they are, 11.7 mm and more outside clipped)
 TILE_CLIP_EPS = 0.01
 CLIP_PRISM_SIDES = True     # a side plane of the clip goes through the edge's corners and the first one raised by the clearance
-OWN_CUT_LENGTH_64 = True    # a WMO's own cut: the length of a plane's normal is not rounded to float32 before its reciprocal
+# What a WMO's own cut rounds to float32, the same for a model on every tile: '24' every operation, '53' only what is stored (vectors, d, distances),
+# 'length' every operation but the length of a normal. The files hold all three, model by model; nothing in the game data tells which.
+OWN_CUT_ARITHMETIC = 'length'
 # yd2: a clipped cutter with an edge whose squared length (seen from above) is under this does not cut (None: off): the 0.001 of
 # MERGE_CROSS_STRAIGHT (112 WMOs, stage 1: 0.0004 +46 / -0, 0.0006 +71 / -1, 0.001 +81 / -2, 0.0012 +81 / -22, 0.0016 +80 / -41)
 CLIP_EDGE_MIN2 = 0.001
@@ -917,6 +919,44 @@ def _f32(v):
     return _F32.unpack(_F32.pack(v))[0]
 
 
+def _kept(v):
+    """v as a register keeps it, in 64 bit."""
+    return v
+
+
+def _own_rounding():
+    """(a step's result, a normal's length) in a WMO's own cut: OWN_CUT_ARITHMETIC."""
+    return {'24': (_f32, _f32), 'length': (_f32, _kept), '53': (_kept, _kept)}[OWN_CUT_ARITHMETIC]
+
+
+def _own_frame(P, made):
+    """floor_frame's normal in the arithmetic of a WMO's own cut, None without area."""
+    step, length = _own_rounding()
+    if length is _f32 or made and step is _f32:
+        frame = floor_frame(P, made)
+        return frame and frame[1]
+
+    def unit(n):
+        ln = math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2])
+        inv = step(1.0 / ln) if ln > 0 else 0.0
+        return ln, [_f32(v * inv) for v in n]
+
+    parts = []
+    for a, b, c in [(P[i], P[i + 1], P[-1]) for i in range(len(P) - 2)] if made else [P[:3]]:
+        u, v = [_f32(b[k] - a[k]) for k in range(3)], [_f32(c[k] - a[k]) for k in range(3)]
+        parts.append(unit([_f32(step(u[i] * v[j]) - step(u[j] * v[i])) for i, j in ((1, 2), (2, 0), (0, 1))]))
+    total = sum(ln for ln, _ in parts)
+    if total <= 0:
+        return None
+    if not made:
+        return parts[0][1]
+    n = [0.0] * 3
+    for ln, normal in parts:
+        n = [_f32(p + q * (ln * (1.0 / total))) for p, q in zip(n, normal)]
+    ln, n = unit(n)
+    return n if ln > 0 else None
+
+
 def _dot32(n, q, order):
     """n . q in float32, the three products added in this order."""
     p = {'x': _f32(n[0] * q[0]), 'y': _f32(n[1] * q[1]), 'z': _f32(n[2] * q[2])}
@@ -1184,11 +1224,11 @@ def _surface_class(gs, g):
 
 
 def directed_merge(vertices, triangles, groups, walkable, straight='drop', track=None, eps=None, stol=None, tverts=None,
-                   refuse_straight=None, plane_tol=None, refuse_tjunction=False, protected_edges=(), max_corners=10, edge_order=None):
+                   refuse_straight=None, plane_tol=None, refuse_tjunction=False, protected_edges=(), max_corners=math.inf, edge_order=None):
     """The directed merge. Receivers are visited in triangle (MOVI) order; each grows while it can: across its edges
     in order from vertex 0, the donor is the lowest-index polygon of the same group sharing exactly that edge, whose
     vertices all lie within PLANE_TOL of the receiver's plane (floor_frame), and the merged loop must stay
-    convex in xy with 3-10 corners. Earlier surviving polygons stay eligible donors. _join_turns decides whether the two
+    convex in xy with 3 corners or more. Earlier surviving polygons stay eligible donors. _join_turns decides whether the two
     corners a join makes are convex, straight (dropped) or inward (refused).
     straight: 'drop' and 'strict' are the same with MERGE_CROSS; 'reject' refuses a merge that would create a straight
     corner, 'keep' keeps it. Without MERGE_CROSS every corner of the merged loop is tested: straight within stol
@@ -1336,7 +1376,7 @@ def _ring_merge(rings, classes, made=None, tol=None):
                     merged = loop[:k + 1] + extra + loop[k + 1:]
                     ends = k, (k + len(extra) + 1) % len(merged)
                     t = _join_turns(merged, ends, frame)
-                    if min(t) < 0 or not 3 <= len(t) - t.count(0) <= 10:
+                    if min(t) < 0 or len(t) - t.count(0) < 3:
                         continue
                     joined = j, [q for q, turn in zip(merged, t) if turn != 0]
                     break
@@ -1371,6 +1411,10 @@ def _clip_ring(R, s, eps, f32=False):
         if sp >= 0:
             out.append(p)
         if sp * sq < 0:
+            if f32 == 'own' and OWN_CUT_ARITHMETIC == '53':
+                t = sp / (sp - sq)
+                out.append(tuple(_f32(a + (b - a) * t) for a, b in zip(p, q)))
+                continue
             if f32:
                 t = _f32(sp / _f32(sp - sq))
                 out.append(tuple(_f32(a + _f32(_f32(b - a) * t)) for a, b in zip(p, q)))
@@ -1386,9 +1430,10 @@ def _clip_ring(R, s, eps, f32=False):
 def _edge_planes(P, f32=False, every=False):
     """The vertical planes through ring P's edges in ring order: (nx, ny, d), inside n.q - d >= 0. f32: the plane of three corners, the edge's
     two and the first one raised by the clearance, its normal times the reciprocal of its length, through the edge's first corner; 'own' (a WMO's
-    own cut): that length is not rounded to float32 (OWN_CUT_LENGTH_64). An edge without length has none (every: None)."""
+    own cut): rounded as OWN_CUT_ARITHMETIC says. An edge without length has none (every: None)."""
     m = len(P)
     sg = 1.0 if sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(m)) > 0 else -1.0
+    step, length = _own_rounding() if f32 == 'own' else (_f32, _f32)
     out = []
     for i in range(m):
         ax, ay, bx, by = P[i][0], P[i][1], P[(i + 1) % m][0], P[(i + 1) % m][1]
@@ -1398,10 +1443,10 @@ def _edge_planes(P, f32=False, every=False):
             if CLIP_PRISM_SIDES:
                 up = _f32(_f32(P[i][2] + M2_CLEARANCE) - P[i][2])
                 ex, ey = _f32(ex * up), _f32(ey * up)
-            ln = math.sqrt(ex * ex + ey * ey) if f32 == 'own' and OWN_CUT_LENGTH_64 else _f32(math.sqrt(_f32(_f32(ex * ex) + _f32(ey * ey))))
-            inv = _f32(1.0 / ln)
+            ln = math.sqrt(ex * ex + ey * ey) if length is _kept else _f32(math.sqrt(_f32(_f32(ex * ex) + _f32(ey * ey))))
+            inv = step(1.0 / ln)
             nx, ny = _f32(-ey * inv) * sg, _f32(ex * inv) * sg
-            out.append((nx, ny, _f32(_f32(nx * ax) + _f32(ny * ay))))
+            out.append((nx, ny, _f32(step(nx * ax) + step(ny * ay))))
         elif ln > 1e-6:
             nx, ny = -(by - ay) / ln * sg, (bx - ax) / ln * sg
             out.append((nx, ny, nx * ax + ny * ay))
@@ -1412,6 +1457,8 @@ def _edge_planes(P, f32=False, every=False):
 
 def _edge_sides(R, nx, ny, d, f32=False):
     """Distances of ring R's corners from an edge plane of _edge_planes."""
+    if f32 == 'own' and OWN_CUT_ARITHMETIC == '53':
+        return [_f32(nx * q[0] + ny * q[1] - d) for q in R]
     if f32:
         return [_f32(_f32(_f32(nx * q[0]) + _f32(ny * q[1])) - d) for q in R]
     return [nx * q[0] + ny * q[1] - d for q in R]
@@ -1419,16 +1466,16 @@ def _edge_sides(R, nx, ny, d, f32=False):
 
 def _height_sides_f32(P, clearance, made, own=False):
     """Two functions in float32: a ring's distances over P's plane (floor_frame), and under that plane through vertex 0 raised by `clearance`.
-    None for a vertical P. own: a triangle's normal over its length not rounded to float32, as in _edge_planes."""
-    frame = floor_frame(P, made)
-    if frame is None or abs(frame[1][2]) < 1e-12:
+    None for a vertical P. own: in the arithmetic of a WMO's own cut."""
+    n = _own_frame(P, made) if own else (floor_frame(P, made) or (None, None))[1]
+    if n is None or abs(n[2]) < 1e-12:
         return None
-    n = frame[1]
-    if own and not made and OWN_CUT_LENGTH_64:
-        n = _triangle_normal(*P[:3])[0]
-        inv = _f32(1.0 / math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]))
-        n = [_f32(v * inv) for v in n]
-    d, top = -_dot32(n, P[0], 'xzy'), -_dot32(n, (P[0][0], P[0][1], _f32(P[0][2] + clearance)), 'xzy')
+    raised = P[0][0], P[0][1], _f32(P[0][2] + clearance)
+    if own and OWN_CUT_ARITHMETIC == '53':
+        dot = lambda q: n[0] * q[0] + n[1] * q[1] + n[2] * q[2]
+        d, top = -_f32(dot(P[0])), -_f32(dot(raised))
+        return (lambda R: [_f32(dot(q) + d) for q in R]), (lambda R: [-_f32(dot(q) + top) for q in R])
+    d, top = -_dot32(n, P[0], 'xzy'), -_dot32(n, raised, 'xzy')
     return (lambda R: [_f32(_dot32(n, q, 'xyz') + d) for q in R]), (lambda R: [-_f32(_dot32(n, q, 'xyz') + top) for q in R])
 
 
@@ -1441,11 +1488,11 @@ def _clipped_cutter(P, C, clearance, f32=False, made=True):
             return None
         R = C
         for nx, ny, d in _edge_planes(P, f32):
-            R = _clip_ring(R, _edge_sides(R, nx, ny, d, True), CLIP_EPS, True)
+            R = _clip_ring(R, _edge_sides(R, nx, ny, d, f32), CLIP_EPS, f32)
             if R is None:
                 return None
         for side in sides:
-            R = R and _clip_ring(R, side(R), CLIP_EPS, True)
+            R = R and _clip_ring(R, side(R), CLIP_EPS, f32)
         return R
     n = newell(np.asarray(P))
     if abs(n[2]) < 1e-12:
@@ -2781,7 +2828,7 @@ WMO_CUTTER_PLANE_TOL = None  # yd, the plane tolerance of the merge that builds 
 # merging and tests only the two splice corners against their neighbours
 WMO_PRECUT_STRAIGHT = None
 WMO_PRECUT_EDGE_ORDER = None  # (start edge, reversed) of the edge walk of the WMO merge before the own cut
-WMO_PRECUT_MAX_CORNERS = 10  # the corner limit of that merge
+WMO_PRECUT_MAX_CORNERS = math.inf  # the corner limit of that merge
 WMO_FINAL_EDGE_ORDER = None  # (start, reverse) of the receiver's edge walk in the stage-2 merge (directed_merge edge_order)
 WMO_FINAL_PLANE_TOL = None  # yd, the plane tolerance of the stage-2 WMO merge (None: PLANE_TOL)
 # 'raw' runs the stage-2 merge's convexity and straightness tests on the placed vertices before the float32 rounding
