@@ -15,14 +15,16 @@ The client does not depend on any of this: it loads the files of its MPQs, as be
 
 ## Working on a shader
 
-Once, in a build tree for development (the two feature options give the client loose files and the console command):
+Once, in a build tree for development:
 
 ```
-cmake -S . -B <build> -DWOWDECOMP_TOOL_FEATURES=ON -DWOWDECOMP_DEBUG_FEATURES=ON -DWOWDECOMP_SHADERS=ON "-DWOWDECOMP_SHADER_OUTPUT_DIR=<project>/Shaders"
+cmake -S . -B <build> -DWOWDECOMP_DEBUG_FEATURES=ON -DWOWDECOMP_SHADERS=ON "-DWOWDECOMP_SHADER_OUTPUT_DIR=<game>/Shaders"
 ```
 
-`<project>` is the `ProjectPath` of the `WowEdit.ini` beside the client (README, "WowEdit project assets"), whose files
-come before the MPQs'.
+`<game>` is the folder of the client's executable. A development client reads the files there before the archives'
+([DebugCommands.md](DebugCommands.md), "Loose files"). In a build with `WOWDECOMP_TOOL_FEATURES`, the `Shaders`
+directory of the project folder (`ProjectPath` in `WowEdit.ini`) works too, and comes first. The client lists its loose
+files at start: build the shaders once before running it.
 
 Then, with the client running:
 
@@ -31,8 +33,8 @@ Then, with the client running:
    name the source's file and line.
 3. Type `reloadShaders` in the client's console. A shader that cannot be used keeps its old code, and is named.
 
-Without the feature options, put the built `Shaders` directory in a patch MPQ. To drop your changes, delete
-`<project>/Shaders`: the client is back to its MPQs.
+For a client without the debug features, put the built `Shaders` directory in a patch MPQ. To drop your changes, delete
+`<game>/Shaders`: the client is back to its MPQs.
 
 **A new shader** is a new `.hlsl` in `Vertex` or `Pixel`: the build finds it. The client loads it once an effect file or a
 `ShaderCreate` call names it.
@@ -206,7 +208,6 @@ A Direct3D 9 device accepts all of them. They have not been compared on screen i
 - `TERRAIN_VS_POINT_LIGHTS`, `TERRAIN_VS_ALL_TEXTURES`, `TERRAIN_VS_SPECULAR_COLOR`, `TERRAIN_VS_VERTEX_COLOR`,
   `TERRAIN_VS_ENV_MAP`, `VTX_SHADER_PERM_CNT` and `PIX_SHADER_PERM_CNT` are names in asserts of the 3.0.2 client. The
   shader names are the BLS file names.
-
 - `.hlsl` is the extension Reforged's `blis` looks for.
 
 **Inferred**: the directory `Engine/Shaders`, the `.hlsli` extension, how the sources are split into

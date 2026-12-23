@@ -42,8 +42,8 @@ foreach (target ShaderCompilerCore blis blsutil)
 endforeach ()
 
 # The shaders, laid out like the client's data: Shaders/Vertex/<target>/*.bls, Shaders/Pixel/<target>/*.bls and
-# Shaders/Effects/*.wfx. To see them in the client, put that Shaders directory in a patch MPQ or, in a build with
-# WOWDECOMP_TOOL_FEATURES, let WOWDECOMP_SHADER_OUTPUT_DIR be the Shaders directory of the project folder.
+# Shaders/Effects/*.wfx. To see them in a development client, let WOWDECOMP_SHADER_OUTPUT_DIR be the Shaders directory
+# beside its executable (docs/Shaders.md).
 get_filename_component(SHADER_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../Shaders ABSOLUTE)
 set(WOWDECOMP_SHADER_OUTPUT_DIR ${CMAKE_BINARY_DIR}/Shaders CACHE PATH "Where the Shaders target writes")
 
