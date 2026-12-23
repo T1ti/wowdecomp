@@ -162,6 +162,10 @@ class CGxDevice {
     /* 3960 */ CGxTex* m_cursorTexture;
     /* 3964 */ float m_cursorDepth;
 
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    friend uint32_t GxShadersReload(void (*failed)(const char* name));
+#endif
+
     protected:
     virtual void ITexMarkAsUpdated(CGxTex* texId);
     public:

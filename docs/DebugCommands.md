@@ -25,6 +25,7 @@ Open the console with the `~` key (`²` on AZERTY keyboards).
 | `DepthSet` | works | Toggles depth writes. |
 | `culling` | works | Toggles back-face culling. |
 | `dblbuffer` | works | Toggles double buffering. |
+| `reloadShaders` | works | Port addition: reads the shaders in use again from their BLS files, to see an edited shader without starting again ([Shaders.md](Shaders.md)). Direct3D 9 only. A shader that cannot be read or that the device refuses keeps its old code, and is named. |
 | `resxy`, `resmode`, `bitdepth`, `3dapi` | no-op | Empty in 0.5.3 too. |
 | `showbounds [box]` | works | Toggles the bounding sphere, or the box with `box`, on the tracked object's model, or on the player's model if nothing is tracked. Uses the Gxu debug-draw module. |
 | `showhittest` | works | Toggles the geometry object picking tests (half transparent red) on the tracked object's model, or on the player's model if nothing is tracked. From 0.8 and 0.9.1, which registered it (0.5.3 did not). Their models had separate hit-test shapes; the M2 format has none, and 3.3.5 picks an object by its model's skinned render triangles (skipping batches flagged not to be hit-tested), so that is what it shows. The collision mesh has its own display (`showCollision`). |

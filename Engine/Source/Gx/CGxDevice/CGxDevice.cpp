@@ -1765,6 +1765,17 @@ void CGxDevice::IShaderLoad(CGxShader** shaders, EGxShTarget target, const char*
                     uint32_t permutationCount;
                     SFileReadFile(file, &permutationCount, 4, nullptr, nullptr, 0);
                     STORM_ASSERT(permutationCount == permutations);
+#ifdef WOWDECOMP_DEBUG_FEATURES
+                    // Debug feature: an edited shader (Engine/Shaders) whose permutations no longer match the engine's.
+                    // The release build reads past the end of the file, or loads the wrong code.
+                    if (permutationCount != permutations) {
+                        char message[512];
+                        sprintf(message, "%s has %u permutations, the engine expects %u\n", filename, permutationCount, permutations);
+                        DebugLog(message);
+                        SFileCloseFile(file);
+                        return;
+                    }
+#endif
 
                     for (uint32_t i = 0; i < permutations; i++) {
                         shaders[i]->Load(file);

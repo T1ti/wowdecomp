@@ -4,6 +4,7 @@
 #include "WoW/Source/Net/Types.h"
 #include "Engine/Source/ConsoleBase/IConsole.h"
 #include "Engine/Source/Gx/Gx.h"
+#include "Engine/Source/Gx/GxShaderReload.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include <cstdio>
@@ -379,6 +380,18 @@ static int32_t DebugAIStateHandler(void* param, NETMESSAGE msgId, uint32_t time,
     return 0;
 }
 
+static void ReloadShaderFailed(const char* name) {
+    ConsoleWriteA("%s was not reloaded: no BLS file, another number of permutations, or refused by the device", ERROR_COLOR, name);
+}
+
+// Debug feature (the port's own): console command "reloadShaders". See GxShaderReload.h.
+static int32_t CCommand_ReloadShaders(const char* command, const char* arguments) {
+    uint32_t reloaded = GxShadersReload(ReloadShaderFailed);
+    ConsoleWriteA("%u shader permutations reloaded", DEFAULT_COLOR, reloaded);
+
+    return 1;
+}
+
 // Debug feature: registers the 0.5.3 ClientRegisterConsoleCommands debug commands and CVars.
 void ClientDebugRegisterConsoleCommands() {
     ConsoleCommandRegister("light", CCommand_ToggleLighting, CATEGORY_GRAPHICS, nullptr);
@@ -391,6 +404,7 @@ void ClientDebugRegisterConsoleCommands() {
     ConsoleCommandRegister("resmode", CCommand_SetResolutionMode, CATEGORY_GRAPHICS, nullptr);
     ConsoleCommandRegister("bitdepth", CCommand_SetColorDepth, CATEGORY_GRAPHICS, nullptr);
     ConsoleCommandRegister("3dapi", CCommand_SetAPI, CATEGORY_GRAPHICS, nullptr);
+    ConsoleCommandRegister("reloadShaders", CCommand_ReloadShaders, CATEGORY_GRAPHICS, "Reads the shaders in use again from their BLS files");
     s_cvDebugTargetInfo = CVar::Register("debugTargetInfo", nullptr, CVAR_FLAGS::CVAR_NONE, "0", DebugTargetInfoCallback, CATEGORY_DEBUG, false, nullptr, false);
     s_cvShowGUIDs = CVar::Register("showGUIDs", nullptr, CVAR_FLAGS::CVAR_NONE, "0", DebugShowGUIDsCallback, CATEGORY_DEBUG, false, nullptr, false);
     // 0.5.3 registered ErrorFileLog from InitializeHandlerPlayer.
