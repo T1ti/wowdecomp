@@ -95,11 +95,11 @@ int32_t CLCDConnection::InitializeConnection(lgLcdConnectContextEx& connectConte
 void CLCDConnection::Shutdown() {
     this->Disconnect();
 
+    // 3.0.2 (LCDOutput.cpp) only did this with "lInitCount > 0", and asserted "lInitCount >= 0" after it. Without
+    // that test the count is -1 here when the init failed (no Logitech software), so the assert no longer holds.
     if (!InterlockedDecrement(&CLCDConnection::g_lInitCount)) {
         lgLcdDeInit();
     }
-
-    STORM_ASSERT(CLCDConnection::g_lInitCount >= 0); // 3.0 (LCDOutput.cpp): "lInitCount >= 0"
 
     this->m_pSoftbuttonsChangedCtx = nullptr;
 }
