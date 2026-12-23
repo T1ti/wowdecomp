@@ -85,10 +85,12 @@ CLIP_EPS = 0.05
 # ---- a floor's point and plane (floor_frame)
 THIRD_POINT = float(np.float32(0.33333))  # the routine's third for a model triangle's point: it shifts the point by 1e-5 of its coordinates
 _THIRD = float(np.float32(1 / 3))
-# yd2: a clipped cutter with an edge whose squared length (seen from above) is under this does not cut (None: off): the 0.001 of
-# EAR_MIN_CROSS2 (112 WMOs, stage 1: 0.0004 +46 / -0, 0.0006 +71 / -1, 0.001 +81 / -2, 0.0012 +81 / -22, 0.0016 +80 / -41)
+# yd: a corner this close to a tile border is on it (recorded: 2.9 and 4.9 mm outside kept as they are, 11.7 mm and more outside clipped)
+TILE_CLIP_EPS = 0.01
 CLIP_PRISM_SIDES = True     # a side plane of the clip goes through the edge's corners and the first one raised by the clearance
 OWN_CUT_LENGTH_64 = True    # a WMO's own cut: the length of a plane's normal is not rounded to float32 before its reciprocal
+# yd2: a clipped cutter with an edge whose squared length (seen from above) is under this does not cut (None: off): the 0.001 of
+# EAR_MIN_CROSS2 (112 WMOs, stage 1: 0.0004 +46 / -0, 0.0006 +71 / -1, 0.001 +81 / -2, 0.0012 +81 / -22, 0.0016 +80 / -41)
 CLIP_EDGE_MIN2 = 0.001
 CLIP_FINISH = True  # every part split off goes through the writer's finish_polygon before it is stored
 
@@ -862,33 +864,20 @@ def tile_clip(P, x, y):
 
 
 def tile_clip_ordered(P, x, y):
-    """Sutherland-Hodgman against the tile's four borders (stored frame, limits as float32), walking each edge from its
-    start vertex, so a polygon whose vertex 0 is inside keeps it first (tile_clip starts at the crossing
-    instead). The crossing on a shared edge is computed from its endpoints in a fixed order, so neighbouring pieces get
-    the same point. The M2 floors are clipped this way before the merge (29_19's IronStump04 uid 1099041: the merge
-    then starts from vertex 0 as in the file)."""
-    P = np.asarray(P, np.float64)
-    borders = [(axis, tile_limit(end), sign) for axis, tile in ((0, y), (1, x)) for end, sign in ((tile, 1), (tile + 1, -1))]
-    if len(P) and all(sign * (v - limit) >= 0 for axis, limit, sign in borders for v in P[:, axis].tolist()):
-        return P.copy().reshape(-1, 3)
-    poly = list(P)
-    for axis, limit, sign in borders:
-        if not poly:
-            return np.empty((0, 3))
-        out = []
-        m = len(poly)
-        for k in range(m):
-            a, b = poly[k], poly[(k + 1) % m]
-            da, db = sign * (a[axis] - limit), sign * (b[axis] - limit)
-            if da >= 0:
-                out.append(a)
-            if da * db < 0:
-                p_, q_, dp, dq = (a, b, da, db) if tuple(a) < tuple(b) else (b, a, db, da)
-                c = p_ + (dp / (dp - dq)) * (q_ - p_)
-                c[axis] = limit
-                out.append(c)
-        poly = out
-    return np.asarray(poly).reshape(-1, 3)
+    """The cut's clip routine (_clip_ring, float32) against the tile's four borders (stored frame, limits as float32): each edge is walked from
+    its start corner, so a polygon whose corner 0 is inside keeps it first (tile_clip starts at the crossing instead). A corner less than
+    TILE_CLIP_EPS from a border is on it and stays where it is, also when it lies outside. The M2 floors are clipped this way before the
+    merge (29_19's IronStump04 uid 1099041: the merge then starts from corner 0 as in the file)."""
+    R = [tuple(q) for q in np.asarray(P, np.float32).astype(np.float64).tolist()]
+    for axis, tile in ((0, y), (1, x)):
+        for end, sign in ((tile, 1), (tile + 1, -1)):
+            limit = tile_limit(end)
+            clipped = _clip_ring(R, [_f32(sign * (q[axis] - limit)) for q in R], TILE_CLIP_EPS, True) if len(R) else None
+            if clipped is None:
+                return np.empty((0, 3))
+            if clipped is not R:
+                R = [q if q in R else tuple(limit if k == axis else v for k, v in enumerate(q)) for q in clipped]
+    return np.array(R).reshape(-1, 3)
 
 
 # ================================================================ MSCN polygon points

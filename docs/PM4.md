@@ -411,10 +411,14 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
   and finished rings are tested again (+76 rings / −0). All 333,388 ordinary WMO floor records have a stored normal z of at least 0.60181540.
 - **No merge after the last one (verified, `python -I pm4navmesh.py 32_23 29_19`).** The file is not merge-maximal: 89 pairs of floor polygons of
   one object (32_23; 29_19 36) share a full edge and would pass the merge test, and pm4gen's output leaves the same pairs apart.
-- **The tile border (verified).** Sutherland–Hodgman clipping of the placed outline, height interpolated, each edge walked from its start vertex so
-  vertex 0 stays first (`pm4gen.tile_clip_ordered`). It comes first of all in stage 2, before the first merge and the cut (after the cut: 29_18 5233 against 5267), and a triangle it changed goes
+- **The tile border (verified).** The clip routine of the [cut](#cut-float32) against the four borders of the tile, in float32, each edge walked from its start vertex so
+  vertex 0 stays first (`pm4gen.tile_clip_ordered`): of 686 recorded border corners 671 are bit for bit right in height and along the border. A corner within 0.01 yd of a border is on it and stays where it is, also outside: the file keeps
+  corners 2.9 and 4.9 mm outside the tile and clips all from 11.7 mm on (`TILE_CLIP_EPS`; 29_18 +1 / −0, 29_19 +2 / −0, 46_52 +1 / −0). It comes first of all in stage 2, before the first merge and the cut (after the cut: 29_18 5233 against 5267), and a triangle it changed goes
   through the [finish](#finish) (`TILE_CLIP_FINISH`; 29_18 +51 / −0, 29_19 +34 / −0, 46_52 +13 / −0; its edge limit is sharp at 0.1 yd). The plane is `float32(index * float32(1600 / 3))`: both rounding
   steps are needed (all 48 measured boundary edges at index 61 on 60_1, all 30 at index 52 on 46_52).
+- **Open: eight joins on the border the file does not make** (`w_c8.py`, `w_c15.py` scratch; 16 rings: 60_1 6, 29_19 8, 29_18 2). Of the 4973 joins of the first merge that the file confirms or refutes it refutes these 8, all across an edge the
+  border cuts, where the crossing corner lies straight between its neighbours seen from above. In all 8 the two polygons form a valley: the crossing corner lies 1.5–123 mm under the line between its neighbours. Of the joins with the corner 1 mm or more
+  under it 26 are made, with the corner over it all 17, with it on the line all 65. [What was tried](#first-merge-tests).
 - **What it resembles:** greedy merging of triangles into convex polygons, as in the navigation meshes of the time (Snook, Game Programming
   Gems 1, 2000; Tozour, AI Game Programming Wisdom, 2002), with floors clipped where other walkable floors pass over them. The Quake BSP-compiler routines
   (`pm4qbsp.py`) and Tozour's 3→2 merge (`pm4navmesh.py`) each lose when put in place of ours.
@@ -731,12 +735,12 @@ Each stage alone, 32_23:
 
 ## What is left
 
-**Scores (2026-12-22; exact rings).** The whole files, field by field: [the table](#file-score).
+**Scores (2026-12-23; exact rings).** The whole files, field by field: [the table](#file-score).
 
 | | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
-| WMO floors | 1297 / 1349 (96%) | 5516 / 5734 (96%) | 727 / 766 (95%) | 8538 / 9189 (93%) | 1042 / 1048 (99%) |
-| generated | 1358 | 5729 | 767 | 9217 | 1046 |
+| WMO floors | 1297 / 1349 (96%) | 5517 / 5734 (96%) | 729 / 766 (95%) | 8539 / 9189 (93%) | 1042 / 1048 (99%) |
+| generated | 1358 | 5729 | 766 | 9217 | 1046 |
 | M2 floors | 546 / 551 | 222 / 232 | 82 / 82 | | |
 
 Each rule turned off alone (gained / lost): the [2 yd cells](#own-cut-passes) 32_23 +11 / −89, 29_18 +5 / −60, 29_19 0 / −7, 46_52 +157 / −537, 60_1 0 / −3; their octree order 0 / −15, 0, 0, +47 / −50, 0; the [one list](#tile-list) 0 / −6, +13 / −225, +1 / −59, +2 / −31, 0 / −1; the [small corners](#small-corners) +1 / −5, +5 / −5, +2 / −0, +2 / −20, 0.
@@ -767,7 +771,7 @@ Each rule turned off alone (gained / lost): the [2 yd cells](#own-cut-passes) 32
 2. **The cut over the tile** on 29_18 (195 misses): the 18 floors where [one cutter comes out of turn](#tile-list) (80 rings).
 3. **The gap links** ([the link rule](#link-rule)): what refuses the third of them the file lacks.
 4. **MPRL edge contacts**, which exist; **MPRR** object cover on 46_52.
-5. The tile border (60 rings), the [M2 cases](#m2-floors).
+5. The tile border (57 rings; 16 of them [eight joins the file does not make](#merging)), the [M2 cases](#m2-floors).
 
 Single cases worth a look: DragonIsles_C MSUR 693 / 694 (60_1) need the placed WMO vertex at stored (868.824585, 32511.080078, 8.536629), which the group 2 merge of MOVI 1437 with
 1434 / 1436 / 1435 drops on a 74.952 yd edge, 0.0000137 yd inward. The footbridge 32_23 uid 1113551 (`camGoto 4741.4 -197.5 284 0 -60`): the file splits the deck along the handrail end.
@@ -917,7 +921,12 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 - The cutter that cut the polygon before is tried first: right on 2 floors, wrong on 31. Cutters by the floor's first fan triangle they touch: 198 of 232 floors against 214. A floor that was cut stays a cutter to the end of the pass: 29_18 +18 / −437, 29_19 +2 / −27.
 - One fixed other order for the whole tile: no, the polygons that come first here come after others on other floors. The polygons that lose their turn are whole in the file too. Size, height over the floor, edges crossed, the cutter's own cuts: none tells the 16 from 576 others.
 
-**The first merge on the tile** (2026-12-23). One floor of 29_19 (HumanTwoStory 1092798, polygon 30, on the tile border) was cut in the file as its two triangles, not joined: six corners come out exactly that way. No rule that keeps them apart holds elsewhere:
+<a id="first-merge-tests"></a>**The first merge on the tile** (2026-12-23): rules that would keep the [eight pairs on the border](#merging) apart. None holds elsewhere:
+- decided on the whole triangles, the corners from the clipped ones: 29_19 +3 / −20, 60_1 0; the plane test on the whole donor 29_19 +4 / −9, both ways +4 / −14, 32_23 0 / −24. 18 of 274 joins on the border that the file confirms would fail on the whole triangles, by up to 2.85 yd;
+- clipped to a tile that is larger by 0.05–1000 yd, the exact clip after the first merge, after the cut or last: 29_19 at best +5 / −68, 60_1 +4 / −7;
+- a crossing that differs between the two triangles in its last bits: it is the same on all 8 pairs in double precision and on 7 in float32;
+- the clipped pieces fanned again: 29_19 +2 / −35, 60_1 0 / −9; only their small end corners dropped: +3 / −2;
+- of 34 measures of the pair (distances from either plane with their sign, angle, slope, areas, lengths, the corner's depth, corner counts) no two leave fewer than 9 confirmed joins on the wrong side; what was tested and refused before, the order of the two and where the corner stands in the rings do not tell them either;
 - merged before the clip to the tile 29_18 −66, 29_19 +2 / −41; with the triangles outside the tile 0 / −85, +2 / −57; the plane test both ways 29_19 +8 / −78, 32_23 +1 / −83, only between different stage-1 polygons +4 / −64, only between two clipped pieces +5 / −11;
 - a corner counts as straight by |a × b|² < 0.001 in 3D: 29_19 +3 / −46, 32_23 0 / −106 (only in this merge +3 / −34, 0 / −9). The file drops the corners that are straight on the polygon's plane however far they are off in height (660 against 4);
   the turn as (a × b) · normal instead of laid on the plane: 29_19 +3 / −108, 29_18 +15 / −780; corners matched exactly instead of within 5 mm: 0.
