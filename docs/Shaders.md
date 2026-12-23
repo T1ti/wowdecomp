@@ -34,7 +34,7 @@ An input struct may declare more than a shader uses: the compiler leaves the res
 Once, in a build tree for development:
 
 ```
-cmake -S . -B <build> -DWOWDECOMP_DEBUG_FEATURES=ON -DWOWDECOMP_SHADERS=ON "-DWOWDECOMP_SHADER_OUTPUT_DIR=<game>/Shaders"
+cmake -S . -B <build> -DWOWDECOMP_DEBUG_FEATURES=ON "-DWOWDECOMP_SHADER_OUTPUT_DIR=<game>/Shaders"
 ```
 
 `<game>` is the folder of the client's executable. A development client reads the files there before the archives'

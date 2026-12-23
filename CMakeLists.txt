@@ -85,10 +85,14 @@ if (WOWDECOMP_ASSERTIONS)
     add_compile_definitions(WOWDECOMP_ASSERTIONS=1)
 endif ()
 
-# Off by default: the shader compiler (blis) and the Shaders target, which builds Engine/Shaders into the client's BLS
-# files. The client does not use either: it loads the shaders of its MPQs. They also build on their own, without this
-# project (Engine/Tools/ShaderCompiler/CMakeLists.txt).
-option(WOWDECOMP_SHADERS "Build the shader compiler and the shader sources" OFF)
+# On by default on Windows, whose shader compiler it needs: blis and the Shaders target, which builds Engine/Shaders
+# into the client's BLS files. The client does not depend on either: it loads the shaders of its MPQs. They also build
+# on their own, without this project (Engine/Tools/ShaderCompiler/CMakeLists.txt).
+set(WOWDECOMP_SHADERS_DEFAULT OFF)
+if (WIN32)
+    set(WOWDECOMP_SHADERS_DEFAULT ON)
+endif ()
+option(WOWDECOMP_SHADERS "Build the shader compiler and the shader sources" ${WOWDECOMP_SHADERS_DEFAULT})
 
 # Game identity (build 12340, version 3.3.5, client name) lives in GameVersion.h at the repository root.
 # WaystoneVersion.h is regenerated from git on every build; the login screen shows its build number.

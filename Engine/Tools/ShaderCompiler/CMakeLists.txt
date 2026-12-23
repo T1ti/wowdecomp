@@ -1,7 +1,8 @@
 # blis, the shader compiler (HLSL to BLS), and blsutil, which dumps and compares BLS files; and the Shaders target,
 # which builds Engine/Shaders. Nothing of the client depends on any of it.
 #
-# From the main project: -DWOWDECOMP_SHADERS=ON. On its own, without the client or its dependencies:
+# Part of the main project unless it is configured with -DWOWDECOMP_SHADERS=OFF. On its own, without
+# the client or its dependencies:
 #   cmake -S Engine/Tools/ShaderCompiler -B <build directory>
 
 cmake_minimum_required(VERSION 3.12)
