@@ -85,6 +85,11 @@ if (WOWDECOMP_ASSERTIONS)
     add_compile_definitions(WOWDECOMP_ASSERTIONS=1)
 endif ()
 
+# Off by default: the shader compiler (blis) and the Shaders target, which builds Engine/Shaders into the client's BLS
+# files. The client does not use either: it loads the shaders of its MPQs. They also build on their own, without this
+# project (Engine/Tools/ShaderCompiler/CMakeLists.txt).
+option(WOWDECOMP_SHADERS "Build the shader compiler and the shader sources" OFF)
+
 # Game identity (build 12340, version 3.3.5, client name) lives in GameVersion.h at the repository root.
 # WaystoneVersion.h is regenerated from git on every build; the login screen shows its build number.
 set(WAYSTONE_VERSION_HEADER ${CMAKE_BINARY_DIR}/generated/WaystoneVersion.h)
@@ -163,6 +168,9 @@ if (WIN32 AND WOWDECOMP_TOOL_FEATURES)
     add_subdirectory(Tools/DbcSql)
     add_subdirectory(Tools/DbObject)
     add_subdirectory(Tools/WowEditApp)
+endif ()
+if (WOWDECOMP_SHADERS)
+    add_subdirectory(Engine/Tools/ShaderCompiler)
 endif ()
 if (WOWDECOMP_ARCH_64)
     add_subdirectory(Tools/XvidDecoder)
