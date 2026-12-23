@@ -66,13 +66,13 @@ CONTACT_PAST = 0.05                 # yd past the end of the edge
 CONTACT_EYE, CONTACT_AIM = 1 / 3, 1.0       # yd over the leaf's ground and over the contact: the line that must be free
 CONTACT_FAR = 2.65                  # yd from the cell's centre (stand-in, see contacts())
 CONTACT_CLEAR = 2.0                 # yd in height (stand-in, see contacts())
-# The ground under the 4 x 4 cells of an ADT cell as the bake reads it: quarters of the heights (TL, TR, BL, BR, inner). On and right
-# of the diagonal this is the ADT's height at the cell's centre; left of it the bake takes wrong corners (docs/PM4.md, "The bake's ground").
-CELL_GROUND = np.array([
-    [[3, 0, 0, 0, 1], [2, 1, 0, 0, 1], [1, 2, 0, 0, 1], [0, 3, 0, 0, 1]],
-    [[1, 1, 1, 0, 1], [1, 0, 0, 0, 3], [0, 1, 0, 0, 3], [0, 2, 0, 1, 1]],
-    [[0, 2, 1, 0, 1], [0, 1, 0, 0, 3], [0, 0, 0, 1, 3], [0, 1, 0, 2, 1]],
-    [[0, 1, 2, 0, 1], [0, 2, 0, 1, 1], [0, 1, 0, 2, 1], [0, 0, 0, 3, 1]]]) / 4.0
+# The bake's ground: 13 points of a 5 x 5 lattice over an ADT cell (row, column), each the middle of two of the cell's vertices: a b top left and
+# right, c d bottom, m inner. Three take the top right vertex for another one: (2, 0) is not a c, (3, 1) not c m, (4, 2) not c d.
+GROUND_POINTS = {(0, 0): 'aa', (0, 2): 'ab', (0, 4): 'bb', (1, 1): 'am', (1, 3): 'bm', (2, 0): 'bc', (2, 2): 'mm', (2, 4): 'bd',
+                 (3, 1): 'bm', (3, 3): 'dm', (4, 0): 'cc', (4, 2): 'bd', (4, 4): 'dd'}
+_LATTICE = np.array([[[GROUND_POINTS.get((i, j), '').count(v) / 2 for v in 'abcdm'] for j in range(5)] for i in range(5)])
+# weights of a b c d m per cell of the ADT cell: a cell's ground is the mean of the two lattice points among its corners
+CELL_GROUND = (_LATTICE[:4, :4] + _LATTICE[:4, 1:] + _LATTICE[1:, :4] + _LATTICE[1:, 1:]) / 2
 
 
 # ================================================================ adopted flags, by stage
@@ -373,9 +373,10 @@ def cover_cells(tris_s, x, y, zlo, zhi, shrink=0.0):
 
 
 def cell_ground(H, inner):
-    """The ground of every cell (512 x 512) as the bake reads it (CELL_GROUND): used for the liquid depth, the cover and the contacts."""
+    """The bake's ground (CELLS x CELLS): of the cells (CELL_GROUND), used for the liquid depth, the cover and the contacts, and at their low
+    corners, right where the bake has a lattice point (the centres of the quadtree's squares), 0 elsewhere."""
     V = np.stack([H[:-1, :-1], H[:-1, 1:], H[1:, :-1], H[1:, 1:], inner], -1)
-    return np.einsum('abv,ijv->aibj', V, CELL_GROUND).reshape(CELLS, CELLS)
+    return [np.einsum('abv,ijv->aibj', V, w).reshape(CELLS, CELLS) for w in (CELL_GROUND, _LATTICE[:4, :4])]
 
 
 def cell_normal_z(H, inner):
@@ -444,8 +445,7 @@ def terrain_types(x, y, objs=None):
     if g is None:
         return None, None, {}
     H, inner, holes, flags = g
-    s0, s1 = cell_centres(x, y)
-    gz = cell_ground(H, inner)
+    gz, gc = cell_ground(H, inner)
     R = adt_liquid(x, y)
     wl = np.kron(R['hmax'], np.ones((4, 4)))
     deep = np.kron(R['mask'], np.ones((4, 4), bool)) & (np.nan_to_num(wl, nan=-1e9) - gz > WADE_DEPTH)
@@ -454,7 +454,6 @@ def terrain_types(x, y, objs=None):
     det = dict(gz=gz, wl=wl)
     det['band'] = det['inside'] = np.zeros((CELLS, CELLS), bool)
     if objs:
-        gc = ground_at(H, inner, x, y, (s0 - CELL / 2).ravel(), (s1 - CELL / 2).ravel()).reshape(CELLS, CELLS)
         m2, wmo, det['band'], det['inside'] = object_cover(x, y, objs, gz, gc, deep)
         cover = cover | m2 | wmo
 

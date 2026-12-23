@@ -95,7 +95,7 @@ Chunk ids are stored byte-reversed, as in ADTs. MDBI/MDBF appear only on tile 00
 
 | Off | Type | Meaning | Status |
 |---|---|---|---|
-| 0x00 | u8 | class: flag byte, below | Verified (0x10, 0x02, 0x04); Working (0x01) |
+| 0x00 | u8 | class: flag byte, below | Verified |
 | 0x01 | u8 | vertex count, 3–24 (10 or fewer in nearly all) | Verified |
 | 0x02 | u8 | MSLK count | Verified 309/309 |
 | 0x03 | u8 | 0 | Verified |
@@ -126,9 +126,8 @@ Class bits (the same bit set as the MPRR leaf types):
   the surface** (Stormwind 705 at 1.61–9.72 yd, 97 ordinary at 0.05–1.45 yd; `wmo_liquid.py`), and is then kept even
   when steep (the only steep polygons in the corpus). Floors of other groups under the liquid stay ordinary. Links into
   the water are ordinary links.
-- `0x01`: Working: tracks MOGP flag 0x8000 (96% / 83% against 21% / 0%). Terrain cells and M2 surfaces always carry
-  it. On 32_23 the generator's class byte (0x10, + 0x02 exterior, + 0x01 for MOGP 0x8000) is right on every WMO polygon
-  it reproduces.
+- `0x01`: the WMO group's MOGP flag 0x8000. Terrain cells and M2 surfaces always carry it. The generator's class byte (0x10, + 0x02 exterior, + 0x01 for MOGP 0x8000) is right on all 185,776 WMO polygons of the corpus that it reproduces, in 779 groups; no other
+  MOGP flag tells the bit.
 
 Walkable means normal z ≥ cos 53° = 0.601815, for objects and terrain alike (lowest polygon normal z 0.60182).
 
@@ -296,8 +295,18 @@ subtree depth-first, children in quadrant order. MPRL records follow the leaves'
 A square with a covered cell is split, and each of its cells is typed by its own triangle (the worse of two on a cell diagonal) and its own depth. Land cells of 32_23, 20_38 and 60_1, wrong in split squares: 0 of 8806 by the cell, 6 by the square; in whole
 squares 3 of 695,176 by the square, 950 by the cell. The liquid bit is right in every cell of 32_23 and 46_45. Where the file has water and we have none (20_38 144 cells, 43_24 272, 28_23 1760, 50_14 4544) today's ADT has no MH2O: edited since the bake.
 
-<a id="bake-ground"></a>**The bake's ground (verified; `pm4gen.CELL_GROUND`).** The bake uses one ground height per cell. For the ten cells of an ADT cell on and right of its diagonal it is the ADT's height at the cell's centre. For the six cells left of the diagonal the bake
-takes wrong corners: the height is a sum of quarters of the cell's four outer heights and its inner one that is not on the terrain. Quarters of (top left, top right, bottom left, bottom right, inner), rows along the file's y:
+<a id="bake-ground"></a>**The bake's ground (verified; `pm4gen.GROUND_POINTS`, `CELL_GROUND`).** The bake uses one ground height per cell: the mean of two points of a 5 × 5 lattice over the ADT cell, the cell's two corners whose row + column is even. The 13 such points are each the middle of two of the ADT
+cell's vertices (a b top left and right, c d bottom, m inner, rows along the file's y):
+
+| row | column 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| 0 | a | | a b | | b |
+| 1 | | a m | | b m | |
+| 2 | **b c** (a c) | | m | | b d |
+| 3 | | **b m** (c m) | | d m | |
+| 4 | c | | **b d** (c d) | | d |
+
+Three points take b for another vertex (in brackets the right one), so the six cells left of the diagonal have a height that is not on the terrain; the ten others have the ADT's height at their centre. Quarters of (a, b, c, d, m) per cell:
 
 | row | column 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
@@ -306,11 +315,13 @@ takes wrong corners: the height is a sum of quarters of the cell's four outer he
 | 2 | **0 2 1 0 1** (1 0 2 0 1) | **0 1 0 0 3** (0 0 1 0 3) | 0 0 0 1 3 | 0 1 0 2 1 |
 | 3 | **0 1 2 0 1** (0 0 3 0 1) | **0 2 0 1 1** (0 0 2 1 1) | **0 1 0 2 1** (0 0 1 2 1) | 0 0 0 3 1 |
 
-Bold: not the terrain's height, which is in brackets. Three of the six equal their mirror cell across the diagonal; no formula for all six is known. Three independent proofs:
+Bold: not the terrain's height, which is in brackets. The table was measured first; the lattice gives all 16 cells. Proofs:
 
 - **Contacts** store it: of 6455 interior points of the corpus in the six cells (dry leaves, uneven ground) 6278 have it within 4 mm, 75 the terrain's height; in the other ten 10,487 of 10,947.
 - **Liquid:** on 95 of the 100 tiles with shores (the top right squares, which have no wrong corners, do not fit on the other five) the 1.5 yd depth over it gives all four squares of 87,341 shore cells of the ADT, but for 5 squares. With the true height 163 of 2080 bottom left
   squares of 32_23 and 31_22 are wrong.
+- **Squares:** the centre of the lower left 2 × 2 cells is the point (3, 1), so the [cover](#object-cover) should ask there at (b + m) / 2, not at the terrain. Of 180 cells on 51 tiles with WMOs where that matters the file agrees with the lattice in 102 and with the terrain in 78, on 10 tiles against 6;
+  60_1 46 → 40 cells wrong.
 - **Cover** (below): with the true height 32_23 misses 34 covered cells instead of 8, 20_38 54 instead of 20.
 
 <a id="object-cover"></a>**Object cover, bit 0x10 (`pm4gen.object_cover`).** Two tests, for the placed collision triangles of M2s and WMOs:
@@ -331,7 +342,7 @@ ADT holes are always covered (3328/3328, `verify.py`). Cells covered in the file
 | | 32_23 | 20_38 | 46_52 | 60_1 | 46_45 |
 |---|---|---|---|---|---|
 | covered | 7580 | 23921 | 33644 | 24808 | 6260 |
-| missed / too many | 1 / 7 | 8 / 87 | 119 / 11 | 24 / 22 | 2 / 11 |
+| missed / too many | 1 / 7 | 8 / 87 | 119 / 11 | 24 / 16 | 2 / 11 |
 | without the slack at the edges | 2 / 9 | 10 / 90 | 132 / 312 | 31 / 204 | 2 / 11 |
 | a test per cell, true ground, odd number of faces overhead (the rule before) | 46 / 143 | 97 / 494 | 6023 / 1072 | 219 / 1644 | |
 
@@ -772,7 +783,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 | links to other tiles, flag 1 | 0 / 0 | 57 / 57 | 57 / 57 | 107 / 107 | 38 / 38 |
 | links to other tiles, flag 2 | 2 / 2 | 74 / 77 | 74 / 78 | 76 / 85 | 12 / 12 |
 | links to other tiles, flag 4 | 0 / 0 | 5 / 14, +2 | 3 / 9, +4 | 2 / 9, +1 | 0 / 0 |
-| MPRR cells of the same type | 262136 / 262144 | – | – | 262014 / 262144 | 262098 / 262144 |
+| MPRR cells of the same type | 262136 / 262144 | – | – | 262014 / 262144 | 262104 / 262144 |
 | MPRR leaves (square, type, liquid height) | 8033 / 8059 | – | – | 7918 / 8500 | 3204 / 3595 |
 | MPRL contacts (leaf square, polygon) | 914 / 1146 | – | – | 691 / 920 | 260 / 389 |
 | MPRL position (2 cm) | 121, 882 / 914 | – | – | 77, 680 / 691 | 25, 259 / 260 |
@@ -836,17 +847,16 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 ### Open questions
 
 1. Why the leaves of the [tree](#yard-tree) are 2 yd in a model and 56–70 on a tile.
-2. MSUR class bit 0x01.
-3. MSLK: which gap links (flag 4) are refused; bit 0x10.
-4. MPRL: what [refuses](#contact-rule) contacts that meet every limit found (1947 of 3927 dry edge points, 919 of 1621 in water).
-5. The own cut's bits on 60_1, and why some models round the length and others do not ([the cut in float32](#cut-float32)).
-6. Object cover: sheets with two faces at one height (46_52, about 60 cells).
-7. How the bake's [ground](#bake-ground) comes to its wrong corners; the exact 1.45–1.61 yd limit for bit 0x04 floors.
-8. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
-9. M2 floors: the one triangle too many on 32_23.
-10. MSUR order: the few remaining wrong steps.
-11. The order of several links on one edge.
-12. Why the fences, giant barrels and ExcavationRopes were not baked.
+2. MSLK: which gap links (flag 4) are refused; bit 0x10.
+3. MPRL: what [refuses](#contact-rule) contacts that meet every limit found (1947 of 3927 dry edge points, 919 of 1621 in water).
+4. The own cut's bits on 60_1, and why some models round the length and others do not ([the cut in float32](#cut-float32)).
+5. Object cover: sheets with two faces at one height (46_52, about 60 cells).
+6. The exact 1.45–1.61 yd limit for bit 0x04 floors.
+7. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
+8. M2 floors: the one triangle too many on 32_23.
+9. MSUR order: the few remaining wrong steps.
+10. The order of several links on one edge.
+11. Why the fences, giant barrels and ExcavationRopes were not baked.
 
 ## Ruled out: do not retry
 
