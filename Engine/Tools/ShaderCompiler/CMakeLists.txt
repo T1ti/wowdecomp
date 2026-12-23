@@ -75,12 +75,21 @@ set_source_files_properties(${SHADER_SOURCES} PROPERTIES VS_TOOL_OVERRIDE "None"
 set(WOWDECOMP_ORIGINAL_SHADERS "" CACHE PATH "The client's extracted Shaders directory, for the ShadersCompare target")
 
 if (WOWDECOMP_ORIGINAL_SHADERS)
+    # The instructions differ in many, so what counts is what they compute.
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if (Python3_Interpreter_FOUND)
+        set(COMPARE_LOGIC COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/CompareLogic.py $<TARGET_FILE:blsutil> ${WOWDECOMP_ORIGINAL_SHADERS} ${WOWDECOMP_SHADER_OUTPUT_DIR})
+    else ()
+        message(WARNING "No Python: ShadersCompare only checks the shaders' interfaces, not their results")
+    endif ()
+
     # -b: the client has all its shaders for Shader Model 2, most of which are not restored.
     add_custom_target(ShadersCompare
         COMMAND blsutil compare ${WOWDECOMP_ORIGINAL_SHADERS}/Vertex/vs_3_0 ${WOWDECOMP_SHADER_OUTPUT_DIR}/Vertex/vs_3_0
         COMMAND blsutil compare ${WOWDECOMP_ORIGINAL_SHADERS}/Pixel/ps_3_0 ${WOWDECOMP_SHADER_OUTPUT_DIR}/Pixel/ps_3_0
         COMMAND blsutil compare ${WOWDECOMP_ORIGINAL_SHADERS}/Vertex/vs_2_0 ${WOWDECOMP_SHADER_OUTPUT_DIR}/Vertex/vs_2_0 -b
         COMMAND blsutil compare ${WOWDECOMP_ORIGINAL_SHADERS}/Pixel/ps_2_0 ${WOWDECOMP_SHADER_OUTPUT_DIR}/Pixel/ps_2_0 -b
+        ${COMPARE_LOGIC}
         COMMENT "Comparing the shaders with the client's"
         VERBATIM
     )
