@@ -147,7 +147,58 @@ void CGxDevice::LogCrashInfo(char* buffer, uint32_t size) {
 void CGxDevice::SceneClear(uint32_t mask, CImVector color) {
 }
 
+#ifdef WOWDECOMP_ASSERTIONS
+// 12213: 0x005E48B0, the BLS signature bit (CGxShader.h) of a vertex attribute. Color1 came after 3.0.2.
+static uint32_t VertexAttribSemantic(uint32_t attrib) {
+    if (attrib >= GxVA_TexCoord0) {
+        return 11 + attrib - GxVA_TexCoord0;
+    }
+
+    return attrib >= GxVA_Color0 ? 9 + attrib - GxVA_Color0 : attrib;
+}
+
+// 12213: 0x005E4A90 and 0x005E4960, which name the semantics; what printed them is compiled out there.
+static void LogSemantics(const char* shader, uint32_t signature) {
+    static const char* const s_semanticNames[] = {
+        "position", "blendweights", "blendindices", "normal", "tangent", "bitangent", "psize", "fog", "depth",
+        "color0", "color1", "tex0", "tex1", "tex2", "tex3", "tex4", "tex5", "tex6", "tex7", "tex8", "tex9", "tex10",
+        "tex11", "tex12", "tex13", "tex14", "tex15",
+    };
+
+    for (uint32_t i = 0; i < ARRSIZE(s_semanticNames); i++) {
+        if (signature & (1 << i)) {
+            char message[256];
+            snprintf(message, sizeof(message), "%s: nothing provides %s\n", shader, s_semanticNames[i]);
+            DebugLog(message);
+        }
+    }
+}
+#endif
+
+// 12213: 0x005E6CC0. The devices' Draw call it first; without assertions nothing is left of it, or of the calls.
 void CGxDevice::Draw(CGxBatch* batch, int32_t count) {
+#ifdef WOWDECOMP_ASSERTIONS
+    uint32_t appOutputSignature = 0;
+
+    for (uint32_t i = 0; i < GxVAs_Last; i++) {
+        if (this->m_primVertexMask & (1 << i)) {
+            appOutputSignature |= 1 << VertexAttribSemantic(i);
+        }
+    }
+
+    const CGxShader* vsShader = static_cast<CGxShader*>(this->m_appRenderStates[GxRs_VertexShader].mValue.m_data.p);
+    const CGxShader* psShader = static_cast<CGxShader*>(this->m_appRenderStates[GxRs_PixelShader].mValue.m_data.p);
+
+    if (vsShader) {
+        LogSemantics(vsShader->m_key.m_str, vsShader->inputSignature & ~appOutputSignature);
+        STORM_ASSERT((vsShader->inputSignature & appOutputSignature) == vsShader->inputSignature);
+    }
+
+    if (psShader && vsShader) {
+        LogSemantics(psShader->m_key.m_str, psShader->inputSignature & ~vsShader->outputSignature);
+        STORM_ASSERT((psShader->inputSignature & vsShader->outputSignature) == psShader->inputSignature);
+    }
+#endif
 }
 
 void CGxDevice::PrimPointSize(float size) {

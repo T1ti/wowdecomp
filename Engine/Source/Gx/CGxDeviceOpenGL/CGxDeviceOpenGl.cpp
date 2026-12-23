@@ -3984,6 +3984,9 @@ void CGxDeviceOpenGl::Draw(CGxBatch* batch, int32_t count) {
         return;
     }
 
+#ifdef WOWDECOMP_ASSERTIONS
+    CGxDevice::Draw(batch, count);
+#endif
     this->IStateSync();
 
     if (count) {

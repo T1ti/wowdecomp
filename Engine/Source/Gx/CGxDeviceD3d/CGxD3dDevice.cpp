@@ -1933,6 +1933,19 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
             break;
         }
 
+        // 3.0.2 still set the first ones here, and did not have the last. They are read with the texture stage and
+        // material states now.
+        case GxRs_TextureShader0:
+        case GxRs_TextureShader1:
+        case GxRs_TextureShader2:
+        case GxRs_TextureShader3:
+        case GxRs_TextureShader4:
+        case GxRs_TextureShader5:
+        case GxRs_TextureShader6:
+        case GxRs_TextureShader7:
+        case GxRs_ColorMaterial:
+            break;
+
         default:
             STORM_ASSERT(0); // 3.0: "0"
             break;
@@ -3331,6 +3344,9 @@ void CGxDeviceD3d::Draw(CGxBatch* batch, int32_t count) {
         return;
     }
 
+#ifdef WOWDECOMP_ASSERTIONS
+    CGxDevice::Draw(batch, count);
+#endif
     this->IStateSync();
 
     uint32_t baseVertexIndex = 0;
