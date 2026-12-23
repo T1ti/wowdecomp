@@ -398,10 +398,17 @@ Only on 00_00 (Wintergrasp walls and towers). All verified against `_obj0`.
 
 ## MSHD
 
-`[u32 a, u32 b, u32 c, 0, 0, 0, 0, 0]`. Open. a and c are ≤ 534 and follow the object geometry's extent (r = 0.72, about
-+28 yd margin); values are shared by groups of neighbouring tiles (a, c behave like the overlap of a multi-tile
-rectangle with the tile, b constant over the group, e.g. (31,38)…(31,42) b = 974). No count, span, height or liquid
-extent explains them.
+`[u32 a, u32 b, u32 c, 0, 0, 0, 0, 0]`: **the extent of everything placed on the tile (verified; `pm4gen.tile_extent`)** along s1, height and s0, in yards, as `int(size) + 1`.
+
+- It is the box around all of the tile's MODF and MDDF placements, baked or not, with s1 and s0 clipped to the tile (so at most 534). The height is not clipped.
+- A WMO has its MODF box. An M2 has the box around its header's bounding box as placed: everything it draws, in every animation and with its particles, not its collision (29_18: 386 286 227 recorded and generated, 371 286 216 by the collision).
+- Without a placement it is the whole tile and no height: 534, 1, 534 on all 79 tiles whose `_obj0` places nothing.
+
+All three numbers are right on 172 of the 218 tiles that have an `_obj0` with placements: a 214, b 175, c 214. The 46 others, as far as they could be checked, come from the input and not from the rule:
+
+- **Particle models:** their header box changes with every export. StoneTalonWaterWheel reaches 37.76 yd below its origin in 3.3.5, 37.70 in 2.4 and 46.46 in 7.3.5; four tiles, 32_23 among them, ask for 46.0–46.85. With the 7.3.5 boxes 17 of the 46 are right, and
+  Dragonblight_WindGust_01 (3262 recorded on 8 tiles, 1759 with 3.3.5, 3236 with 7.3.5) and StranglethornWaterfall01 have yet another one.
+- **Scales (likely):** on 10 tiles one number is 1 too small and the size 0.02–0.21 yd under the whole yard it had to pass; the `_obj0` scales are not quite the bake's. Elsewhere the number minus the exact size is spread evenly over 0–1.
 
 ## How the data was generated
 
@@ -760,7 +767,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 | MPRL contacts (leaf square, polygon) | 913 / 1146 | – | – | 655 / 920 | 260 / 389 |
 | MPRL position (2 cm) | 120, 881 / 913 | – | – | 69, 644 / 655 | 25, 259 / 260 |
 
-Not comparable: **MSHD** is written as zeros, its three numbers are [not understood](#mshd). The root ADTs of 29_18 and 29_19 are not in the data folder, so their MPRR and MPRL cannot be generated.
+**[MSHD](#mshd)** is right on 29_18, 29_19, 46_52 and 60_1; on 32_23 the height is 101 for 106 (the water wheel's box). Not comparable: the root ADTs of 29_18 and 29_19 are not in the data folder, so their MPRR and MPRL cannot be generated.
 
 Each stage alone, 32_23:
 
@@ -821,7 +828,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 
 ### Open questions
 
-1. MSHD a/b/c.
+1. MSHD: solved; what the bake used the [numbers](#mshd) for.
 2. MSUR class bit 0x01; MPRR types 0x20/0x29 and 0x19 (not reproduced).
 3. MSLK: which gap links (flag 4) are refused; bit 0x10.
 4. MPRL: what [refuses](#contact-rule) contacts that meet every limit found (1947 of 3927 dry edge points, 919 of 1621 in water).
@@ -889,8 +896,7 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
 
 **MSCN points and normals** — the outline's area centroid, the vertex mean, xy-area weights, the fan from vertex 0, the centroid of the triangles the merge joined, Newell normals: all replaced by the [frame](#frame) (figures: [history](../Tools/PM4Research/wmo-floor-history.md)).
 
-**MSHD** — MSUR/MSLK/MSVT/leaf counts, geometry or MPRL spans, ADT height range, MH2O extents, terrain regions, MODF
-objects: all |r| < 0.3. b is not a region id (the same value on tiles far apart).
+**MSHD** — the extents of the collision (29_18 371 286 216 for 386 286 227), of the PM4's own vertices (32_23 height 69 for 106), the ADT's height range, MH2O extents, terrain regions; MSUR, MSLK, MSVT and leaf counts (all |r| < 0.3).
 
 **Source faces** — render + detail faces (0x24, 0x25, 0x64, 0x65): 8400 extra polygons, 195 matches lost. The BSP face
 list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.

@@ -492,7 +492,7 @@ def diff_file(x, y, p, g, around=None):
         line('  edge', sum(a['edge'] == b['edge'] for a, b in both), len(both))
         _alike('  position', ((a['p'], b['p']) for a, b in both), .02)
     print('MSHD')
-    print('  recorded %s, generated %s: not understood' % (p.mshd[:3].tolist(), g.mshd[:3].tolist()))
+    line('extent of the objects (s1, height, s0)', sum(a == b for a, b in zip(p.mshd[:3], g.mshd[:3])), 3, 'recorded %s, generated %s' % (p.mshd[:3].tolist(), g.mshd[:3].tolist()))
     return pairs
 
 

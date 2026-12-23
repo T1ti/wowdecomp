@@ -36,6 +36,11 @@ for x, y, f in tiles():
     if not ids:
         continue
     count('chunk order (MDBI/MDBF only inside the MDBH group)', [i for i in ids if i not in ('MDBI', 'MDBF')] == ORDER, 1)
+    placed_ = objects(x, y)
+    if placed_ is not None:
+        any_ = bool(placed_['modf'] or placed_['mddf'])
+        count('MSHD: extent of the placed objects, all three numbers (172 expected: boxes of particle models and scales differ)' if any_ else
+              'MSHD: 534, 1, 534 on a tile without objects', pg.tile_extent(x, y) == tuple(p.mshd[:3].tolist()), 1)
     me = 0xFFFF0000 | (y << 8) | x
 
     if len(p.msur):

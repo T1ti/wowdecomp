@@ -18,7 +18,8 @@ stage at a time):
   wmo_floors()       WMO floor polygons of one placement
   m2_floors()        M2 floor polygons of one placement
   link_floors()      MSLK links, their flags and portals (MSPV)
-  tile_file(), write_pm4()   all chunks of a tile and its file; MSHD's three numbers are not understood and written as 0
+  tile_file(), write_pm4()   all chunks of a tile and its file
+  tile_extent()      MSHD's three numbers
 
 The floors, in the order the code runs by default (sections below in the same order):
   directed_merge(), _ring_merge()   the one merge, over shared vertices and over rings that keep their own corners: _join_turns tests
@@ -2411,8 +2412,28 @@ def portal_point(P, e, portal, n, d):
     return m[0], m[1], _f32(-_f32(_f32(_f32(n[0] * m[0]) + _f32(n[1] * m[1])) + d) / n[2])
 
 
+def tile_extent(x, y):
+    """MSHD: the extent of every object placed on the tile (what it draws, not its collision) along stored s1, height and s0, clipped to
+    the tile, as int(size) + 1. A WMO has its placement's box, an M2 the box around its turned header box. Without objects the whole
+    tile and no height: 534, 1, 534."""
+    o = pm4lib.objects(x, y)
+    boxes = [np.array(m['ext'], np.float64).reshape(2, 3)[:, [2, 0, 1]] for m in o['modf']] if o else []
+    for m in o['mddf'] if o else ():
+        box = models.m2_box(m['file'])
+        if box is not None:
+            corners = box[np.array(list(np.ndindex(2, 2, 2))), [0, 1, 2]]
+            boxes.append(np.array([f(to_stored(models.place(corners, m)), axis=0) for f in (np.min, np.max)]))
+    size = np.array([TILE, TILE, 0.0])
+    if boxes:
+        lo, hi = np.min([b[0] for b in boxes], 0), np.max([b[1] for b in boxes], 0)
+        corner = np.array([y, x]) * TILE
+        lo[:2], hi[:2] = np.maximum(lo[:2], corner), np.minimum(hi[:2], corner + TILE)
+        size = hi - lo
+    return int(size[1]) + 1, int(size[2]) + 1, int(size[0]) + 1
+
+
 def tile_file(x, y, objs, polys=None, around=None):
-    """The tile's PM4 as [(chunk id, bytes)] in file order. MSHD's three numbers are not understood and stay 0."""
+    """The tile's PM4 as [(chunk id, bytes)] in file order."""
     polys = tile_polygons(x, y, objs) if polys is None else polys
     links = tile_links(x, y, polys, objs, around)
     msur, mslk = np.zeros(len(polys), pm4lib.MSUR_DT), np.zeros(sum(map(len, links)), pm4lib.MSLK_DT)
@@ -2446,7 +2467,7 @@ def tile_file(x, y, objs, polys=None, around=None):
                 nodes[c['leaf'], 0] |= j
             nodes[c['leaf'], 0] += 1 << 16
     f4, u4 = (lambda v: np.asarray(v, '<f4').reshape(-1, 3).tobytes()), (lambda v: np.asarray(v, '<u4').tobytes())
-    return [('MVER', u4([0x3010])), ('MPRL', mprl.tobytes()), ('MPRR', u4(nodes)), ('MDBH', u4([0])), ('MSHD', u4([0] * 8)),
+    return [('MVER', u4([0x3010])), ('MPRL', mprl.tobytes()), ('MPRR', u4(nodes)), ('MDBH', u4([0])), ('MSHD', u4([*tile_extent(x, y), 0, 0, 0, 0, 0])),
             ('MSPV', f4(portals.points)), ('MSPI', u4(mspi)), ('MSCN', f4([q['mscn'] for q in polys] + points.points)), ('MSLK', mslk.tobytes()),
             ('MSVT', f4(list(corners))), ('MSVI', u4(msvi)), ('MSUR', msur.tobytes()), ('MDOS', u4([0, 0])), ('MDSF', b'')]
 

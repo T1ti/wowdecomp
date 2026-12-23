@@ -55,6 +55,18 @@ def m2_collision(name):
     return r
 
 
+_m2_box = {}
+
+
+def m2_box(name):
+    """((min), (max)) of an M2's header box: everything it draws, in every animation and with its particles."""
+    if name not in _m2_box:
+        path = find_file(name)
+        b = open(path, 'rb').read(0xB8) if path else b''
+        _m2_box[name] = np.frombuffer(b, '<f4', 6, 0xA0).reshape(2, 3).astype(np.float64) if b[:4] == b'MD20' else None
+    return _m2_box[name]
+
+
 _root_flags = {}
 
 
