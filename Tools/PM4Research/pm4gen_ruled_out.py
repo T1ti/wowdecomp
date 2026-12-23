@@ -3646,7 +3646,7 @@ def link_candidates(polys, max_offset=1.5, max_step=1.95, min_overlap=0.01):
     return out
 
 
-# ================================================================ the own cut one WMO group after the other (OWN_CUT_GRID=None)
+# ================================================================ the own cut one WMO group after the other (OWN_CUT_ORDER='groups')
 
 def _merge_own_pieces(rings):
     """The stage-1 merge over one WMO group's finished pieces: [(ring, True when joined)], each welded within WELD."""
@@ -3717,13 +3717,23 @@ def _drop_ears_any(S):
     return idx
 
 
+_BITS = [sum((i >> b & 1) << 3 * b for b in range(12)) for i in range(4096)]
+
+
+def _cell(box, other):
+    """The first octree leaf (2 yd, the root centred on 0, OWN_CUT_ORDER='octree') that the boxes of a floor and of a cutter share: its place when the
+    children are read low side first, x, then height, then y."""
+    x, y, z = (_BITS[math.floor(max(a, b) / 2.0) + 2048] for a, b in zip(box[:3], other[:3]))
+    return x << 2 | z << 1 | y
+
+
 def _cell_loops(box, other):
-    """_cell with the cells in x, y, z loops (OWN_CUT_OCTREE=False)."""
-    return tuple(math.floor(max(a, b) / OWN_CUT_GRID) for a, b in zip(box[:3], other[:3]))
+    """_cell with the cells in x, y, z loops (OWN_CUT_ORDER='loops')."""
+    return tuple(math.floor(max(a, b) / 2.0) for a, b in zip(box[:3], other[:3]))
 
 
 def _own_cut_groups(receivers, receiver_groups, cutters, cutter_groups, *, subdivision, **options):
-    """A WMO's own cut before OWN_CUT_GRID (None): [(receiver row, piece)] in list order, with _CUT_TAGS.
+    """A WMO's own cut before the cells (OWN_CUT_ORDER='groups'): [(receiver row, piece)] in list order, with _CUT_TAGS.
 
     One WMO group after the other. A group's floors are one list, in source order, that both cuts and is cut. A pass walks the
     list; a floor that an entry cuts leaves it, and its parts (_clip_cut_piece) go to the front, where this pass does not

@@ -477,7 +477,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     gw = [q for o in objs if o['kind'] == 'wmo' for q in pg.wmo_floors(32, 23, o, others=objs)]
     ow = [int(i) for i in np.flatnonzero((p.msur['cls'] & 0x14) == 0x10)]
     mw, _ = pd.match_polygons([p.polygon(i) for i in ow], [q['P'] for q in gw])
-    count('32_23 WMO floors: per model the walkable faces merged, cut by one another in passes (cutters out of an octree with 2 yd leaves), merged, dropped without a link; then one list over the tile: placed, fanned, clipped, merged, cut, merged; polygons reproduced (~95% expected)', len(mw), len(ow))
+    count('32_23 WMO floors: per model the walkable faces merged, cut by one another in passes (cutters out of a k-d tree in whole yards), merged, dropped without a link; then one list over the tile: placed, fanned, clipped, merged, cut, merged; polygons reproduced (~99% expected)', len(mw), len(ow))
     # thin strips between a beam top's 2 yd line and its edge go with the cut (docs/PM4.md "Cuts inside floors", near misses)
     strip_ = [886, 1088, 1304, 1437, 1771, 1854]
     count('32_23 WMO floors: a strip under 0.1 (2 x area / longest edge) beyond the 2 yd line inside the cutter goes with a removed part of 0.3 yd2 or more (farms, FarmB, HumanTwoStory); polygons reproduced (all expected; none without the rule)',

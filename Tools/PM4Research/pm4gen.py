@@ -152,10 +152,11 @@ WMO_CUTTER_MIN_POLY = 0.01
 WMO_CUT_POLYGONS = True
 # a WMO's own cut. 'passes': its floors are one list worked in place (_own_cut_passes); the older ones: PM4.md, Ruled out
 WMO_OWN_INPLACE = 'passes'
-# yd: a floor's own cutters come out of an octree in model space (_cell), centred on 0,0,0, with leaves of this size. 1 / 1.5 / 1.9 / 2.1 /
-# 3 / 4 yd: 189 / 199 / 138 / 184 / 118 / 78 fewer exact floors on 111 WMOs. None: one WMO group after the other (_own_cut_groups)
-OWN_CUT_GRID = 2.0
-OWN_CUT_OCTREE = True   # the cells are read as the leaves of an octree; False: x, y, z loops (_cell_loops; 32_23 -15, 46_52 +47 / -50)
+# the order a floor's own cutters come in: 'tree', out of the k-d tree over the model's box (_Tree). Older: 'octree' (_cell, 2 yd leaves
+# around 0,0,0), 'loops' (_cell_loops), 'groups' (one WMO group after the other, _own_cut_groups)
+OWN_CUT_ORDER = 'tree'
+OWN_TREE_LEAF = 2    # a node of _Tree this many whole yards long (high - low) or less is a leaf: a WMO's own cut
+TILE_TREE_LEAF = 64  # the same for the cut over the tile (56 to 70 give the same floors); None: the order the polygons were made
 OWN_PASS_LIMIT = 200  # safety: passes over one list (_own_cut_passes, _list_passes)
 # the writer's finish_polygon (edges under MIN_EDGE collapsed, polygons under MIN_AREA_3D dropped) on each stage-1
 # polygon in model space before stage 2 fans it (5 tiles +26 / -18; the edge limit peaks at MIN_EDGE: 46_52 0.08 6808,
@@ -1708,7 +1709,8 @@ def _own_cut(o, L, walk, keep, vertices, tris, polys, g, receiver_sources, cutte
     rings, cutter_groups = [c.ring for c in cutters], [c.group for c in cutters]
     # _export_only: the ordinary collision fan, without the older cuts' floor-only subdivisions
     subdivision = None if o.get('_export_only') else dict(
-        trace=o.get('_trace_subdivision'), raw=L, movi=t0, groups=g0, receiver_sources=receiver_sources, cutter_sources=[c.sources for c in cutters])
+        trace=o.get('_trace_subdivision'), raw=L, movi=t0, groups=g0, receiver_sources=receiver_sources, cutter_sources=[c.sources for c in cutters],
+        box=models.wmo_box(o['m']['file']))
     passes = WMO_OWN_INPLACE == 'passes' and subdivision is not None
     newer = None if passes else _ruled_out('_snap_era')(o)
     key = None
@@ -1753,14 +1755,32 @@ class _Floor:
                 b[5] >= box[2] and b[2] <= box[5] + clearance)
 
 
-_BITS = [sum((i >> b & 1) << 3 * b for b in range(12)) for i in range(4096)]
+class _Tree:
+    """The k-d tree a list's cutters come out of: a node is a box of whole cells, low and high included; the longest axis (of equal ones y,
+    then the height) is halved, low half [low, mid], high half [mid + 1, high], until no axis is longer than leaf. The low half is read
+    first. A polygon is in every leaf that its box, in whole yards and one larger on every side, touches."""
 
+    def __init__(self, low, high, leaf):
+        self.low, self.high, self.leaf, self.paths = [int(v) for v in low], [int(v) for v in high], leaf, {}
 
-def _cell(box, other):
-    """The first octree leaf (OWN_CUT_GRID yd, the root centred on 0) that the boxes of a floor and of a cutter share: its place when the
-    children are read low side first, x, then height, then y."""
-    x, y, z = (_BITS[math.floor(max(a, b) / OWN_CUT_GRID) + 2048] for a, b in zip(box[:3], other[:3]))
-    return x << 2 | z << 1 | y
+    def first(self, box, other):
+        """The first leaf the boxes of a floor and of a cutter share, as the turns from the root (0 low, 1 high): leaves sort in reading order."""
+        cell = tuple([int(max(p, q)) - 1 for p, q in zip(box[:3], other[:3])])
+        path = self.paths.get(cell)
+        if path is None:
+            a, b, path = list(self.low), list(self.high), []
+            while True:
+                k = max((1, 2, 0), key=lambda k: b[k] - a[k])
+                if b[k] - a[k] <= self.leaf:
+                    break
+                mid = (a[k] + b[k]) >> 1
+                if cell[k] <= mid:
+                    b[k] = mid
+                else:
+                    a[k] = mid + 1
+                path.append(int(cell[k] > mid))
+            self.paths[cell] = path
+        return path
 
 
 def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdivision, **options):
@@ -1768,9 +1788,9 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
 
     The WMO's floors are one list, in source order (group, first triangle), that both cuts and is cut. A pass walks the list; a floor
     that an entry cuts leaves it, and its parts (_clip_cut_piece) go to the front, where this pass does not look again: one cutter per
-    floor and pass. Passes repeat until none cuts. The first cutter wins, in the order of an octree's leaves (_cell): leaf by leaf over
-    the floor's box, in a leaf the uncut polygons first, those the merge never joined before the joined ones, then the parts as they were made."""
-    if not OWN_CUT_GRID:
+    floor and pass. Passes repeat until none cuts. The first cutter wins, leaf by leaf over the floor's box in the tree over the model's
+    header box (_Tree), in a leaf the uncut polygons first, those the merge never joined before the joined ones, then the parts as they were made."""
+    if OWN_CUT_ORDER == 'groups':
         return _ruled_out('_own_cut_groups')(receivers, receiver_groups, cutters, cutter_groups, subdivision=subdivision, **options)
     global _CUT_TAGS
     clearance = M2_CLEARANCE
@@ -1788,7 +1808,10 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
     B = np.array([e[0].box for e in live]).reshape(-1, 6)
     near = [np.flatnonzero(np.all((B[:, 3:5] >= B[k, :2]) & (B[:, :2] <= B[k, 3:5]), axis=1) & (B[:, 5] >= B[k, 2]) &
                            (B[:, 2] <= B[k, 5] + clearance)).tolist() if seeds[k][2] >= 0 else [] for k in range(len(live))]
-    cell = _cell if OWN_CUT_OCTREE else _ruled_out('_cell_loops')
+    if OWN_CUT_ORDER == 'tree':
+        cell = _Tree(*subdivision['box'], OWN_TREE_LEAF).first
+    else:
+        cell = _ruled_out({'octree': '_cell', 'loops': '_cell_loops'}[OWN_CUT_ORDER])
     made, changed = 0, None
     for _ in range(OWN_PASS_LIMIT):
         touched = set()
@@ -1950,9 +1973,10 @@ def _one_list(x, y, objs, cuts=True):
 
     The uncut polygons (_m2_seeds, _wmo_seeds) of the M2s in MDDF order, then of the WMOs in MODF order, are one list. A pass walks it from the
     front; a polygon that another one cuts (_clip_cut_piece) leaves it, and its parts go to the front, the last made first, where this pass does
-    not look again. Passes repeat until nothing cuts. The first cutter wins in the order the polygons were made: all uncut ones nothing
-    was joined to, the joined ones, then the parts. The polygons of an object are then merged in the order of the list, finished, and their
-    corners pooled over the tile (_pool_corners), a joined polygon in its receiver's place."""
+    not look again. Passes repeat until nothing cuts. The first cutter wins, leaf by leaf over the floor's box in the tile's tree (_Tree),
+    in a leaf in the order the polygons were made: all uncut ones nothing was joined to, the joined ones, then the parts. The polygons of an
+    object are then merged in the order of the list, finished, and their corners pooled over the tile (_pool_corners), a joined polygon in
+    its receiver's place."""
     objects_ = [o for o in objs if o['kind'] == 'm2'] + [o for o in objs if o['kind'] == 'wmo']
     seeds, walk = [], []
     for i, o in enumerate(objects_):
@@ -1961,7 +1985,7 @@ def _one_list(x, y, objs, cuts=True):
             ring = [tuple(q) for q in np.asarray(seed.ring, np.float32).astype(np.float64).tolist()]
             walk.append(_Entry(i, k, ring, (0, seed.joined, i, k), False, seed.joined))
     if cuts:
-        walk = _list_passes(walk)
+        walk = _list_passes(walk, _Tree(*tile_box(x, y), TILE_TREE_LEAF) if TILE_TREE_LEAF else None)
     floors = {id(o): [] for o in objs}
     order = []
     by_object = collections.defaultdict(list)
@@ -1977,8 +2001,8 @@ def _one_list(x, y, objs, cuts=True):
     return _pool_corners(floors, [q for _, q in order]) if TILE_WELD else floors
 
 
-def _list_passes(walk):
-    """The passes of _one_list over its entries: the list as it ends."""
+def _list_passes(walk, tree=None):
+    """The passes of _one_list over its entries: the list as it ends. tree: the _Tree the cutters come out of."""
     entries = list(walk)
     n = len(entries)
     size = 2 * n + 16
@@ -2000,7 +2024,8 @@ def _list_passes(walk):
                 near = (cuts[:n] & np.all((box[:n, 3:5] >= b[:2]) & (box[:n, :2] <= b[3:5]), axis=1) &
                         (box[:n, 5] >= b[2]) & (box[:n, 2] <= b[5] + M2_CLEARANCE))
                 near[k] = False
-                for c in sorted(np.flatnonzero(near).tolist(), key=lambda c: entries[c].rank):
+                order = lambda c: (tree.first(b, entries[c].box) if tree else 0, entries[c].rank)
+                for c in sorted(np.flatnonzero(near).tolist(), key=order):
                     if (k, c) in misses:
                         continue
                     parts = _clip_cut_piece(e.ring, entries[c].ring, M2_CLEARANCE, CLIP_FINISH, True, e.made)
@@ -2394,10 +2419,10 @@ def portal_point(P, e, portal, n, d):
     return m[0], m[1], _f32(-_f32(_f32(_f32(n[0] * m[0]) + _f32(n[1] * m[1])) + d) / n[2])
 
 
-def tile_extent(x, y):
-    """MSHD: the extent of every object placed on the tile (what it draws, not its collision) along stored s1, height and s0, clipped to
-    the tile, as int(size) + 1. A WMO has its placement's box, an M2 the box around its turned header box. Without objects the whole
-    tile and no height: 534, 1, 534."""
+def tile_box(x, y):
+    """The box of every object placed on the tile (what it draws, not its collision), clipped to the tile: its low and its
+    high corner in the stored frame. A WMO has its placement's box, an M2 the box around its turned header box. Without objects the whole
+    tile and no height."""
     o = pm4lib.objects(x, y)
     boxes = [np.array(m['ext'], np.float64).reshape(2, 3)[:, [2, 0, 1]] for m in o['modf']] if o else []
     for m in o['mddf'] if o else ():
@@ -2405,13 +2430,20 @@ def tile_extent(x, y):
         if box is not None:
             corners = box[np.array(list(np.ndindex(2, 2, 2))), [0, 1, 2]]
             boxes.append(np.array([f(to_stored(models.place(corners, m)), axis=0) for f in (np.min, np.max)]))
-    size = np.array([TILE, TILE, 0.0])
+    lo = np.array([y * TILE, x * TILE, 0.0])
+    hi = lo + [TILE, TILE, 0.0]
     if boxes:
         lo, hi = np.min([b[0] for b in boxes], 0), np.max([b[1] for b in boxes], 0)
         corner = np.array([y, x]) * TILE
         lo[:2], hi[:2] = np.maximum(lo[:2], corner), np.minimum(hi[:2], corner + TILE)
-        size = hi - lo
-    return int(size[1]) + 1, int(size[2]) + 1, int(size[0]) + 1
+    return lo, hi
+
+
+def tile_extent(x, y):
+    """MSHD: the size of tile_box along stored s1, height and s0, each int(size) + 1; 534, 1, 534 without objects."""
+    low, high = tile_box(x, y)
+    s0, s1, height = [int(v) + 1 for v in high - low]
+    return s1, height, s0
 
 
 def tile_file(x, y, objs, polys=None, around=None):

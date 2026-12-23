@@ -786,6 +786,107 @@ The text of PM4.md until the evening of 2026-12-22, unchanged. Scores in it are 
 - **Open:** 48 of the 360 pairs contradict it; in half of them creation order is right, as if both cutters shared a cell. x or y outermost is a tie (z outermost loses). A few models want edges on odd yards (Dark Iron tower 269 → 303, Dwarven snow tower
   305 → 329); nothing found predicts which.
 
+<a id="cutter-order-before-the-tree"></a>
+### Cutter order before the tree
+
+The text of `docs/PM4.md` until 2026-12-23, when the [tree](../../docs/PM4.md#yard-tree) replaced the 2 yd octree of the own cut and the creation order of the cut over the tile. Scores then: 1300 / 5540 / 738 / 8548 / 1042.
+
+**The own cut**
+
+> **A WMO's own cut goes in passes over one list, its cutters out of an octree (`pm4gen._own_cut_passes`, `OWN_CUT_GRID`).** The merged floors of all its groups are one list in seed order, and each both cuts
+> and is cut:
+>
+> 1. a pass walks the list; a floor that an entry cuts leaves it, and its parts go to the **front**, where this pass does not look
+>    again: one cutter per floor and pass. Passes repeat until nothing cuts;
+> 2. the cutters come out of an **octree in model space, centred on 0, 0, 0, with 2 yd leaves**. A polygon is in every leaf its box touches; the leaves of the floor's box (2 yd more on top) are read down the tree, the low
+>    child first on x, then on height, then on y (`_cell`);
+> 3. in a leaf the polygons stand in creation order: the ones the merge never joined, the joined ones, then the parts as they were made. The first one that cuts wins.
+>
+> - **Scores** of the 2 yd cells, read in x, y, z loops, against the list per group before: 32_23 +77 / −18, 29_18 +49 / −36, 29_19 +5 / −3, 46_52 +533 / −165, 60_1 +3 / −0. They need no WMO groups and no merged finished floors.
+>   **The octree against the loops** (`OWN_CUT_OCTREE`): 32_23 +15 / −0, 46_52 +50 / −47, the other three 0. All six orders of its axes beat the loops on the models of other tiles
+>   (20887–20901 of 22224 different rings against 20862).
+> - **On models it was not found on** (111 WMOs of other tiles, `s1bench.py` scratch): 22653 of 24011 rings; without it +286 / −791.
+> - **Without rings:** the [polygon order](../../docs/PM4.md#msvt-msvi) follows the file better on every tile, with the octree again on 32_23 (0.955 → 0.963) and 46_52. On 159 floors of other models only one first cutter can make all of the file's
+>   rings (`first.py` scratch): it is the octree's on 123, creation order's on 100. Where the start alone separates two cutters, 2 yd cells with the corner at 0 are right on 167 of 192 pairs, a random corner on 141, any other size
+>   (1.5–4 yd) on 135–152.
+> - **The size**, the same 111 WMOs: leaves of 1 / 1.5 / 1.9 / 2.1 / 2.5 / 3 / 4 yd 22464 / 22454 / 22515 / 22469 / 22555 / 22535 / 22575 against 22653.
+> - **Open: which cells.** Over the whole corpus 2433 pairs of cutters are decided by the file's corners (compared to one float32 step in x and y and 0.00004 yd in z; `b2.py`, `w_dec4.py` scratch). The octree is right on 2138, creation order alone on 1710.
+>   - No whole yard between the two starts: creation order wins 97–99%. One whole yard between: 53%; two: 19%; three or more: under 4%. So there are borders at whole yards, 2 or 3 yd apart.
+>   - A border belongs to (model, axis, whole yard): 71 of 76 pairs of floors agree on it, on every tile and at every angle. An even yard has one 53% of the time, an odd one 27%, but which ones differs from model to model: STORMWINDHARBOR 78 of 81 pairs
+>     right, BIGWALL 80 / 85, FORTRESS 113 / 125, but WINTERORC_STABLES 85 / 109, WINTERTAUREN_INN 36 / 49, TUSKARR_LOFT 20 / 27.
+>   - What makes them is not known; what was tried is in [Ruled out](#cutter-order-before-the-tree).
+
+**The cut over the tile**
+
+> **Open: one cutter out of turn** (`w_v1.py`, `w_v11.py`, `w_z2.py` scratch). On 232 floors of 29_18 and 29_19 the file's corners decide which cutter came first; it is ours on 214. On the other 18, one joined polygon cut before all others, uncut ones that
+> nothing was joined to included, and the rest follow in our order: HumanTwoStory 1092790 roof 112 was cut by Farm 1092791's polygon 71 first (27 of the file's corners exactly right, against at most 4 with any other first cutter). These floors are nearly all large sloped
+> roofs and hold 80 of the 218 rings 29_18 misses. The same polygons cut in their normal turn on other floors ([what was tried](#cutter-order-before-the-tree)).
+
+**Tests of the order**
+
+> **The own cut's octree** (2026-12-22, night). The counts are rings of 111 WMOs of other tiles (of 24011; "different": 22224 different rings), first cutters on 159 floors, pairs of cutters that are never cut (263).
+> - The order of the leaves, x height y adopted: x y z 32_23 +5 / −0, 46_52 +41 / −35; y x height +5 / −0, +55 / −65; y height x +3 / −4, +59 / −66; height x y +13 / −4, +52 / −48; height y x +13 / −4, +64 / −78; 29_18, 29_19, 60_1 0.
+>   Loops in any order of the axes are a tie (32610–32686 rings, the largest models included).
+> - The root elsewhere, the split planes rounded or not: the middle of the model's box cut to whole yards 22886 against 22838 for loops, but 32_23 +16 / −35, 46_52 +172 / −336; its lowest corner 22690–22813; the middle of the walkable,
+>   collidable, MOHD or MOGI box 22759–22854; k-d trees over the box 22636–22795.
+> - A polygon only in the smallest node that holds it, before or after the children: 92–105 of 159 first cutters (its leaves 123); the leaf of its centre 105, of its own start 106.
+> - Adaptive trees over the polygons, the walkable or all triangles, per WMO or group (15 split rules, 8 roots, `CAaBsp`; every leaf count, depth and smallest size): 230 of 263 pairs at best, the loops 219. No cell of N parts of a model box
+>   gets more than 229.
+> - The corner of the cells per model: swept in 0.1 yd steps on each axis 22817 at 0 and less elsewhere (x 0.5 22641, height 0.8 22653, y flat); the corner at floor / ceil / middle of any box of the model at best x +19, y +45, height 0.
+>   The best corner per model gains 221, as much as for any wrong size: fitting noise.
+> - **Cells from the floor's own low corner** (rounded down, 2 yd, y x height): the best of 15400 variants without rings (132 of 159, 239 of 263 pairs; the loops 121 and 219), but 32_23 +26 / −36, 29_19 0 / −59, 46_52 +213 / −246; cut to
+>   integers toward zero 130, +24 / −36, 0 / −9, +211 / −249; from the first floor's corner for its parts too +14 / −40, 0 / −10, +198 / −230; not rounded 123. Only for whole floors, for parts, for small or for wide floors: none gains.
+>   Other corners (vertices, centre, source triangles, group, model: 60) 109–129.
+> - Boxes grown: the cutter's by 0.02 / 0.1 / 0.25 / 0.5 / 1 yd −6 / −56 / −172 / −186 / −128, by −0.1 −89; the floor's by 0.02 to 1 yd −6 to −199, its start 0.15 yd later +72 / −39 but 1 yd +235 / −264. Cells modulo 4 / 8 / 10 / 16
+>   −322 / −106 / −53 / −15. The exact polygon instead of the floor's box +31 / −56, of the cutter's +25 / −80, of both +49 / −107.
+> - Source triangles instead of polygons in the cells, on either side: 117–123 of 159. A sort by one number that calls differences under a yard equal (`(int)(a - b)`; 200 numbers): 125 at best. Creation order among all cutters within
+>   1.25 yd of the lowest start 124.
+> - Whether a cutter is cut itself before its turn: it is behind 16 of 27 pairs both the cells and creation order get wrong; the passes already do this.
+> - Halving the model's box in whole numbers (`w_r1.py` scratch; 52,200 variants: 5 boxes, 5 roundings, its own size, a cube or a power of two, offsets −4 to 4, leaves of 1–4 yd): the best has 256 of 353 facts of the polygon order, the 2 yd cells at 0 have 248,
+>   the mean is 201 with a spread of 20: no better than chance.
+>
+> **The own cut's cells, on the 2433 decided pairs** (2026-12-23; the 2 yd octree at 0: 2138, creation order 1710; on the 2225 of them without the biggest models 1945):
+> - Cells of 1 / 1.95 / 2.05 / 3 / 4 yd 1871 / 1845 / 1833 / 1858 / 1878; the corner moved by 0.1 to 1 yd on any axis lower; x, y, z loops at best 1926, the other axis orders of the octree 1922–1945; the cutter's or the floor's box grown: no gain.
+> - The exact polygon instead of its box in the cells (2206 pairs, boxes 1897): the cutter 1859, the floor 1886; without the 2 yd over the floor 1828.
+> - The cells' corner from 42 points of the model (best: 0). Regular cells fitted to a box of the model, 43,200 combinations of box, rounding, padding and count: 251 of 353 known borders against 248 for the 2 yd cells at 0.
+> - Trees: octree or k-d, halving one of five boxes of the model with every rounding, limits of 2–4 yd, 27,000 combinations: 1955 of 2220 pairs against 1956 for the cells; node boxes shrunk to their polygons or triangles, any count limit: 2020 of 2301 against 2034;
+>   `CAaBsp` lookups over the merged, walkable or all triangles: 2041 of 2433.
+> - An order without the floor: the files' own `MOBN` walked from its root 1136 of 1550 pairs of uncut cutters (cells 1382, creation order 1087), its face list 790. A part in the place of the polygon it was cut from 127 of 198 (ours 174); parts first: lower.
+>
+> **The order in the cut over the tile** (2026-12-23; 952 pairs of cutters on 29_18 and 29_19, creation order 836):
+> - Cells of any size from 1 to 128 yd or a fraction of the tile, corner at the tile, at 0 or in world coordinates: at best 840 (96 yd), 2 yd 572, 4.17 yd 628, 33.33 yd 802. Any spacing and corner on one axis: 211 of 222 floors at best, creation order 208.
+> - Trees over the tile's list (814 pairs, creation order 735): `CAaBsp` 730, quadtree and octree by count 720. Cells in the cutter's own model space lower at every size (537 pairs: 443 against 496).
+> - The cutter that cut the polygon before is tried first: right on 2 floors, wrong on 31. Cutters by the floor's first fan triangle they touch: 198 of 232 floors against 214. A floor that was cut stays a cutter to the end of the pass: 29_18 +18 / −437, 29_19 +2 / −27.
+> - One fixed other order for the whole tile: no, the polygons that come first here come after others on other floors. The polygons that lose their turn are whole in the file too. Size, height over the floor, edges crossed, the cutter's own cuts: none tells the 16 from 576 others.
+
+**Tests around the grid**
+
+> - Grid, on the 93 to 112 WMOs of other tiles (gained / lost rings): the floor's box 2 yd wider in xy −8 to −119 net, cutter boxes 2 yd further down +24 / −17 to a loss, the grid's corner at the model's box +98 / −163, cells truncated toward zero +28 / −19
+>   (undecided, floor kept), x and y only +27 / −47, descending x / y / z +101 / −448, +48 / −304, +29 / −66; cells by the exact polygon instead of its box 219 of 299 pairs against 227; group by group 46_52 8430 against 8436, 32_23 1266 against 1268.
+>   Order inside a cell: seed order +21 / −133, by last triangle −47, by member count −40, joined first +21 / −162, reversed +30 / −470, by area −256 / −365.
+> - A corner of the grid per model (centred on the model's box, `int((width + 1.58) / 2)` cells): fitted on 93 models +78, on 14 held-out ones a coin flip (−6). About 1500 formulas for the corner were tried.
+> - Trees instead of the grid, on 360 pairs (grid 311, creation order 266): `CAaBsp` per group or model, 88 leaf and depth settings, best 298; k-d, octree and bounding-volume trees 290 or less; the files' MOBN 246 of 299 (grid 263).
+
+**The misses then**
+
+> **Where the misses are.** 918 of the 18086 recorded rings are missed (`rcdump3.py`, `recount3.py` scratch; one class per ring):
+>
+> | Cause | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 | all |
+> |---|---|---|---|---|---|---|
+> | own cut (own cutters over the uncut polygon, no change by a neighbour) | 48 | 1 | 1 | 559 | 0 | 609 |
+> | the other objects or the corner pool changed our floor there | 0 | 185 | 14 | 0 | 0 | 199 |
+> | neither (no cutter 0.03–2.05 yd over) | 1 | 4 | 0 | 54 | 0 | 59 |
+> | a corner on the tile border | 0 | 4 | 13 | 28 | 6 | 51 |
+>
+> - **By model** (missed of recorded): on 46_52 Fortress 236 of 4267, the four Tuskarr huts 289 of 2991, Forge 88 of 1080, Tower 25 of 503; FARM 123 of 3782, HumanTwoStory 99 of 2718 (29_18 + 29_19); on 32_23 the footbridges 19 of 186.
+> - **By own cutters over the uncut polygon:** none 280 of 12446 (2%), one 104 / 1685 (6%), two 110 / 2022 (5%), 3–5 181 / 1335 (14%), 6 or more 243 / 598 (41%).
+> - **Shape:** the ring crosses ours 329, lies inside one of ours 305, ours is larger or smaller by a part 197, a union of ours 32, no floor of ours there 55.
+> - **Near misses:** 456 have a generated ring with the same corner count and all corners right but one or two; 180 of them within 5 cm, 134 within 2 cm.
+> - **Other tiles** (111 WMO models with rings on two or more placements, without neighbours; `s1bench.py` scratch): 22690 of 24011 rings (94%), the models unchanged since the release 96%. A few of these misses are joins that miss a limit
+>   only at the place the test puts the model (float32).
+> - **Order or not** (floors of other models under 2–6 cutters, `bound.py` scratch): 1675 of 2102 rings are right; on the floors with at most 5 cutters 1269 of 1473, the best order of the cutters 1395. So the order of the cutters is most of
+>   what is left there.
+
 ### Small corners, the smallest first (until the end triangles of the fan)
 
 **WMO polygons lose their small corners: |a × b|² < 0.001 (verified in the files; `pm4gen.EAR_MIN_CROSS2`,
