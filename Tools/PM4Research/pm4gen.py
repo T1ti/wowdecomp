@@ -179,8 +179,8 @@ TILE_CLIP_FINISH = True  # a triangle the tile border changed gets the writer's 
 # same in stage 1, after the own cut; False: the corners within WELD made one first (directed_merge)
 RING_MERGE_TOL = 0.005
 STAGE1_RING_MERGE = True
-# yd: over the finished polygons of a tile, a corner nearer than this on every axis to an earlier one becomes that one
-# (_pool_corners; None: off). 614 of the 616 recorded files have no two corners closer
+# yd: over the finished polygons of a tile, a corner nearer than this on every axis to an earlier one gets that one's place
+# (_pool_corners, _PointPool; None: off). 614 of the 616 recorded files have no two corners closer
 TILE_WELD = 0.01
 
 # ---- speed: the same output either way
@@ -1758,14 +1758,14 @@ class _Floor:
 class _Tree:
     """The k-d tree a list's cutters come out of: a node is a box of whole cells, low and high included; the longest axis (of equal ones y,
     then the height) is halved, low half [low, mid], high half [mid + 1, high], until no axis is longer than leaf. The low half is read
-    first. A polygon is in every leaf that its box, in whole yards and one larger on every side, touches."""
+    first. A polygon is in every leaf that its box, one yard larger on every side and then cut to whole yards, touches."""
 
     def __init__(self, low, high, leaf):
         self.low, self.high, self.leaf, self.paths = [int(v) for v in low], [int(v) for v in high], leaf, {}
 
     def first(self, box, other):
         """The first leaf the boxes of a floor and of a cutter share, as the turns from the root (0 low, 1 high): leaves sort in reading order."""
-        cell = tuple([int(max(p, q)) - 1 for p, q in zip(box[:3], other[:3])])
+        cell = tuple([int(max(p, q) - 1.0) for p, q in zip(box[:3], other[:3])])
         path = self.paths.get(cell)
         if path is None:
             a, b, path = list(self.low), list(self.high), []
@@ -1878,31 +1878,37 @@ def triangulate_ring(r):
 # ================================================================ the tile: one cut list, one vertex pool
 
 class _PointPool:
-    """Points within TILE_WELD of an earlier one on every axis become that one. Points of one owner (a polygon, the portals of a polygon)
-    never do among themselves: enter() looks at what was there at the last owner()."""
+    """Points within TILE_WELD of an earlier one on every axis get its place. The earlier ones are compared as they came in, so near points can
+    chain further than TILE_WELD from the pooled one. newest: of several near ones the last that came in decides, else the first. Points of one
+    owner (a polygon, the portals of a polygon) never do among themselves: enter() looks at what was there at the last owner()."""
 
-    def __init__(self):
-        self.points, self.cells, self.old = [], collections.defaultdict(list), 0
+    def __init__(self, newest=False):
+        self.points, self.newest = [], newest
+        self.entered, self.places, self.cells, self.old = [], [], collections.defaultdict(list), 0
 
     def owner(self):
-        self.old = len(self.points)
+        self.old = len(self.entered)
 
     def enter(self, v):
         """The place of point v (float32 values) in the pool."""
         c = [math.floor(a / TILE_WELD) for a in v]
-        for k in sorted(k for i in (-1, 0, 1) for j in (-1, 0, 1) for l in (-1, 0, 1) for k in self.cells.get((c[0] + i, c[1] + j, c[2] + l), ())):
-            w = self.points[k]
-            if k < self.old and abs(w[0] - v[0]) < TILE_WELD and abs(w[1] - v[1]) < TILE_WELD and abs(w[2] - v[2]) < TILE_WELD:
-                return k
-        self.points.append(tuple(v))
-        self.cells[tuple(c)].append(len(self.points) - 1)
-        return len(self.points) - 1
+        near = [k for i in (-1, 0, 1) for j in (-1, 0, 1) for l in (-1, 0, 1) for k in self.cells.get((c[0] + i, c[1] + j, c[2] + l), ())
+                if k < self.old and all(abs(a - b) < TILE_WELD for a, b in zip(self.entered[k], v))]
+        if near:
+            place = self.places[max(near) if self.newest else min(near)]
+        else:
+            place = len(self.points)
+            self.points.append(tuple(v))
+        self.cells[tuple(c)].append(len(self.entered))
+        self.entered.append(tuple(v))
+        self.places.append(place)
+        return place
 
 
 def _pool_corners(floors, order):
     """The writer's vertex pool (_PointPool) over the polygons in file order; 'raw' keeps a polygon's corners from before. floors
     {id(object): polygons} without the ones it leaves nothing of."""
-    pool = _PointPool()
+    pool = _PointPool(newest=True)
     dead = set()
     for q in order:
         pool.owner()

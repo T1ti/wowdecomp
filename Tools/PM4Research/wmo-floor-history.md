@@ -887,6 +887,17 @@ The text of `docs/PM4.md` until 2026-12-23, when the [tree](../../docs/PM4.md#ya
 > - **Order or not** (floors of other models under 2–6 cutters, `bound.py` scratch): 1675 of 2102 rings are right; on the floors with at most 5 cutters 1269 of 1473, the best order of the cutters 1395. So the order of the cutters is most of
 >   what is left there.
 
+### The corner pool with the first pooled corner (until 2026-12-23)
+
+Replaced by the [pool as it is now](../../docs/PM4.md#corner-pool), which compares with the corners as they came in, the newest first. Scores then: 1340 / 5688 / 749 / 9064 / 1042.
+
+> Each corner replaced by the first earlier one within 0.01 yd on all three axes. 29_18 4918 -> 4978 (+69 / −9), 29_19 621 -> 622 (+4 / −3), 46_52 8003 -> 8042 (+53 / −14), the others 0; M2 floors 32_23 534 -> 538.
+> A 10 mm distance instead of the three axes 4964 on 29_18, 8031 on 46_52. Where our cuts make several versions of a corner within 20 mm, the file has the last made 553 times, the first 196, one between 7.
+> The radius is sharp: 7.5 / 10 / 12.5 / 15 mm 29_18 4940 / 4978 / 4963 / 4942, 46_52 8021 / 8042 / 8027 / 8005; the order backwards 4857 / 7961.
+
+The eight joins on the border, as first described: of the 4973 joins of the first merge that the file confirms or refutes it refutes these 8 (`w_c8.py`, `w_c15.py` scratch; 16 rings: 60_1 6, 29_19 8, 29_18 2), all across an edge the border cuts, where the crossing corner lies
+straight between its neighbours seen from above, 1.5–123 mm under the line between them. Of the joins with the corner 1 mm or more under it 26 are made, with the corner over it all 17, with it on the line all 65.
+
 ### Small corners, the smallest first (until the end triangles of the fan)
 
 **WMO polygons lose their small corners: |a × b|² < 0.001 (verified in the files; `pm4gen.EAR_MIN_CROSS2`,
