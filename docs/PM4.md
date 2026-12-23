@@ -67,8 +67,17 @@ A PM4 is the server's navigation data for one ADT tile, in two parts:
 Floats are full precision (no grid quantization).
 
 <a id="placement"></a>**Placement (verified bit for bit; `models.place`).** MSVT vertices are the placed WMO vertices, every operation in float32: angle = yaw × 0.017453292, c and s its cosine and sine,
-stored x = ((c·x − s·y) + pos[2]), y = ((s·x + c·y) + pos[0]), z = z + pos[1]. 22,849 of 22,889 uncut WMO vertices on the five tiles (60_1 1105 / 1105, against 390 when computed in 64 bit). Unscaled M2s 301 / 301.
-M2s with a scale cannot be checked: the Cataclysm `_obj0` stores other scales than the bake had.
+stored x = ((c·x − s·y) + pos[2]), y = ((s·x + c·y) + pos[0]), z = z + pos[1]. 22,849 of 22,889 uncut WMO vertices on the five tiles (60_1 1105 / 1105, against 390 when computed in 64 bit). M2s (first scaled, tilted ones with the full rotation): 1978 of 1978 corners within 4 mm on 29_18, 29_19 and 32_23.
+
+<a id="m2-scales"></a>**The scale of an M2 (verified; `models.scale_of`, `pm4lib.bake_scale`)** is `scale / 1024` printed with six decimals and read back as float32: 849 gives 0.829102. With that all 1978 corners are right bit for bit, with the exact quotient
+1691 (heights one float32 step off, always up or always down for one scale), with 5 / 7 decimals 1090 / 1693. So the bake took its placements from text. MODF and MDDF positions and turns come out of six decimals unchanged, and the models' vertices were not text (1975).
+
+The Cataclysm `_obj0` does not store the bake's number. It holds the scale rounded to 1/576, written back in 1/1024 and cut to a whole number, `floor(round(s · 9/16) · 16/9)`:
+
+- That gives 59,051 of the 59,544 stored scales of the 502 tiles; the others are all 2057 or more and 1 above such a value.
+- The original scales are mostly two-decimal ones cut to 1/1024 (0.56 is 573), and 573 is stored as 572. Of the two-decimal scales 41,480 are stored as the formula says, 295 as the other neighbour.
+- `bake_scale` adds the 1 back when the stored number + 1 is a two-decimal scale stored that way: 41 placements on 29_18, 15 on 29_19, 227 on 32_23. Fitted to the file's corners the same scales come out (572.858 → 573.003 for 573).
+- Other scales keep the stored number, which may be 1 too small (14,207 placements over the corpus; 44 on 29_18, 1 on 29_19, none on 32_23).
 
 ## Chunk order
 
@@ -388,11 +397,11 @@ Only on 00_00 (Wintergrasp walls and towers). All verified against `_obj0`.
 - A WMO has its MODF box. An M2 has the box around its header's bounding box as placed: everything it draws, in every animation and with its particles, not its collision (29_18: 386 286 227 recorded and generated, 371 286 216 by the collision).
 - Without a placement it is the whole tile and no height: 534, 1, 534 on all 79 tiles whose `_obj0` places nothing.
 
-All three numbers are right on 172 of the 218 tiles that have an `_obj0` with placements: a 214, b 175, c 214. The 46 others, as far as they could be checked, come from the input and not from the rule:
+All three numbers are right on 179 of the 218 tiles that have an `_obj0` with placements: a 214, b 182, c 214. The 39 others, as far as they could be checked, come from the input and not from the rule:
 
-- **Particle models:** their header box changes with every export. StoneTalonWaterWheel reaches 37.76 yd below its origin in 3.3.5, 37.70 in 2.4 and 46.46 in 7.3.5; four tiles, 32_23 among them, ask for 46.0–46.85. With the 7.3.5 boxes 17 of the 46 are right, and
+- **Particle models:** their header box changes with every export. StoneTalonWaterWheel reaches 37.76 yd below its origin in 3.3.5, 37.70 in 2.4 and 46.46 in 7.3.5; four tiles, 32_23 among them, ask for 46.0–46.85. With the 7.3.5 boxes 17 of the 46 tiles missed before the scales were decoded are right, and
   Dragonblight_WindGust_01 (3262 recorded on 8 tiles, 1759 with 3.3.5, 3236 with 7.3.5) and StranglethornWaterfall01 have yet another one.
-- **Scales (likely):** on 10 tiles one number is 1 too small and the size 0.02–0.21 yd under the whole yard it had to pass; the `_obj0` scales are not quite the bake's. Elsewhere the number minus the exact size is spread evenly over 0–1.
+- **Scales:** seven tiles that were 1 too small are right with the [decoded scales](#m2-scales). On eight more one number is still 1 too small. All eight hold 61 to 1284 scales the `_obj0` leaves open; with the higher candidate for all of them 26_51, 26_52 and 35_19 are right.
 
 ## How the data was generated
 
@@ -479,8 +488,7 @@ and replaced two fitted ones (collision-only faces thinner than 4 cm, own cutter
 - **Reference filter (`pm4diff.reference_m2s`).** An M2 is a reference when it explains at least 95% of its file
   polygons; models that differ from 3.3.5 are left out of the M2 score on both sides, never tuned to. 32_23 44
   references, 29_19 35, 29_18 75: every M2 with walkable faces that was baked.
-- **M2 scales were re-quantized:** the bake used scales the `_obj0` does not store (fitted factors depend on the stored
-  value, e.g. 224.64 for 225). Scaled M2s need `pm4diff.py --refit-scale` (a correction of the source, not a rule).
+- **M2 scales were re-quantized** in the `_obj0`; `pm4lib.objects` [decodes them](#m2-scales).
 - **The bake read the 3.3.5-era WMO files (verified on the original tiles).** The same tiles generated from the 0.6
   client's WMOs (March 2004, WMO v16; `pm4gen` reads them since `models.py` takes 4-byte MOPY) score 850 / 298 against
   932 / 351 (32_23 / 29_19); every changed model loses (HumanTwoStory 305 → 285, FARM 181 → 141, Barn 101 → 82), and only
@@ -706,61 +714,54 @@ link at all).
 
 **The rules (working; `pm4gen.m2_floors`, `_m2_seeds`, `verify.py`).**
 
-1. The collision mesh placed with the full rotation and **rounded to float32 in the stored frame** (993 of 1115 uncut
-   corners on 32_23 bit for bit, the rest one ulp off). Bind pose: M2 collision has no bones.
+1. The collision mesh placed with the [scale](#m2-scales) and the full rotation and **rounded to float32 in the stored frame** (every
+   uncut corner bit for bit). Bind pose: M2 collision has no bones.
 2. Walkable triangles of at least **1 yd²** (kept ones down to 1.035, dropped up to 0.918; the filter acts on triangles,
    not merged polygons: windmill t9 is lone because its neighbour t8 was dropped).
 3. The rest is [stage 2](#tile-list), with the WMOs: clipped to the tile, [merged](#merging) as one class, cut in the one list, merged, [finished](#finish), in the [corner pool](#corner-pool).
 
-Exact polygons: 32_23 546 / 551 (four more are corners that moved from 6 to 12 mm with the [exact placement](#placement), all of one M2 whose scale is a guess), 29_18 222 / 232, 29_19 82 / 82.
-
-**What is left:**
-
-- **32_23, one polygon:** a corner of the shed 1103921 (msur 16, `camGoto 4547.8 -297.4 284 0 -60`) 1 cm off, under the church roof. Shed 1113213 has one polygon too many (`camGoto 4628.5 -313.6 284 0 -60`).
-- **29_18, ten polygons, all at one dock:** RedridgeDocksPlank01 1098341 (msur 39, 211, 1002, 1003, 2214; `camGoto 6993.0 1461.0 411 0 -60`) and the boardwalks 1098167 (msur 2216, 2218, 2219) and 1098166 (2221, 2222;
-  `camGoto 7031.5 1400.8 396 0 -60`). They cut one another; seven are right but for a corner within 1–2 cm. Slivers 1.4–3.1 cm wide lie between them.
-- **A post through the boardwalk end** (1098167, polygon 2216, under RedridgeDocksBeam01 1098339, `camGoto 6985.9 1459.6 414 0 -60`): the file cuts off the corner with one straight edge (1.98 and 2.01 yd under the
-  beam at its ends), not the 2 yd line the generator cuts 6 cm closer to the corner.
+**Exact polygons: all of them** (32_23 551 / 551, 29_18 232 / 232, 29_19 82 / 82). One too many is made: a triangle of 0.029 yd² on shed 1113213 of 32_23 (`camGoto 4628.5 -313.6 284 0 -60`).
+The ten the docks of 29_18 lacked, and five on 32_23, came from [scales](#m2-scales) up to 0.3 off ([before](../Tools/PM4Research/wmo-floor-history.md#m2-scales-before-the-decoding)).
 
 ### Reference generator and chunk diff
 
 `pm4gen.py` rebuilds a tile from the ADT, the WMOs and the M2s and writes a complete PM4 file (`pm4gen.py X_Y FILE`; `tile_file`, `write_pm4`): every chunk in the file's order, with the floors of the neighbour tiles for the links over
 the border. `pm4diff.py X_Y FILE` writes it and compares it with the recorded one field by field. Without a FILE it scores each stage alone, fed with the file's own upstream data.
 
-<a id="file-score"></a>**The written files against the recorded ones** (2026-12-23, `pm4diff.py X_Y FILE --refit-scale`; the polygons are paired by shape, every other field is read on the paired ones; "a, b / n": equal bit for bit, equal within the
+<a id="file-score"></a>**The written files against the recorded ones** (2026-12-23, `pm4diff.py X_Y FILE`; the polygons are paired by shape, every other field is read on the paired ones; "a, b / n": equal bit for bit, equal within the
 tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 
 | field | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
-| polygons (MSUR) in both | 1846 / 1900 | 5762 / 5966 | 820 / 848 | 8548 / 9189 | 1042 / 1048 |
-| MSUR class, vertex count, object height | 1846 / 1846 | 5762 / 5762 | 820 / 820 | 8548 / 8548 | 1042 / 1042 |
-| MSUR link count | 1758 / 1846 | 5353 / 5762 | 768 / 820 | 7716 / 8548 | 1027 / 1042 |
-| MSUR normal, triangles (2e-7) | 630, 630 / 653 | 1876, 1878 / 2064 | 254, 255 / 302 | 3845, 3851 / 4172 | 792, 792 / 811 |
-| MSUR normal, 4+ corners (2e-7) | 1141, 1141 / 1190 | 3471, 3477 / 3680 | 489, 489 / 515 | 3642, 3702 / 4338 | 201, 204 / 231 |
-| MSUR distance, triangles (2 mm) | 630, 630 / 653 | 1875, 1879 / 2064 | 253, 255 / 302 | 3846, 3855 / 4172 | 792, 792 / 811 |
-| MSUR distance, 4+ corners (2 mm) | 1133, 1141 / 1190 | 3471, 3477 / 3680 | 489, 490 / 515 | 3658, 3696 / 4338 | 201, 208 / 231 |
-| next pair in the same order | 1827 / 1845 | 5702 / 5761 | 813 / 819 | 8337 / 8547 | 1041 / 1041 |
-| MSVT corners (1 mm) | 6796, 7044 / 7125 | 21378, 21907 / 22321 | 2981, 3054 / 3152 | 29593, 30871 / 31007 | 3303, 3385 / 3385 |
-| MSCN polygon points, triangles (6 mm) | 632, 653 / 653 | 1927, 2066 / 2067 | 267, 303 / 303 | 3914, 4167 / 4175 | 802, 811 / 811 |
-| MSCN polygon points, 4+ corners (6 mm) | 1081, 1193 / 1193 | 3329, 3693 / 3695 | 474, 517 / 517 | 3256, 4366 / 4373 | 194, 231 / 231 |
-| MSLK flag 1 (+ ours only) | 2676 / 2676 | 5018 / 5018 | 718 / 718 | 11192 / 11192, +8 | 2176 / 2176 |
-| MSLK flag 2 | 1516 / 1516, +38 | 8816 / 8818, +194 | 1151 / 1151, +17 | 7513 / 7528, +114 | 165 / 165, +11 |
-| MSLK flag 4 | 218 / 228, +33 | 421 / 431, +192 | 41 / 43, +29 | 1221 / 1254, +651 | 71 / 73, +3 |
-| flag byte, flag 2 links | 1516 / 1516 | 8816 / 8816 | 1151 / 1151 | 7507 / 7513 | 165 / 165 |
-| flag byte, flag 4 links | 214 / 218 | 418 / 421 | 40 / 41 | 1203 / 1221 | 69 / 71 |
-| edge index, flag 2 links | 1508 / 1516 | 8775 / 8816 | 1144 / 1151 | 7443 / 7513 | 165 / 165 |
-| MSCN link points, flag 1 (3 mm) | 2608, 2672 / 2676 | 4818, 5016 / 5018 | 696, 718 / 718 | 10994, 11180 / 11192 | 2168, 2176 / 2176 |
-| MSCN link points, flag 2 (3 mm) | 1468, 1515 / 1516 | 8203, 8782 / 8816 | 1102, 1150 / 1151 | 5352, 7218 / 7513 | 65, 157 / 165 |
-| MSCN link points, flag 4 (3 mm) | 202, 212 / 218 | 354, 417 / 426 | 33, 38 / 41 | 1013, 1180 / 1229 | 66, 71 / 71 |
-| MSPV portal corners, flag 2 (1 cm) | 5769, 6083 / 6084 | 33615, 35364 / 35401 | 4496, 4612 / 4612 | 24712, 30371 / 30471 | 448, 660 / 664 |
-| MSPV portal corners, flag 4 (1 cm) | 791, 852 / 872 | 1518, 1697 / 1718 | 146, 156 / 168 | 4136, 4955 / 4994 | 262, 290 / 290 |
-| links to other tiles, flag 1 | 0 / 0 | 56 / 56 | 56 / 56 | 105 / 105 | 38 / 38 |
+| polygons (MSUR) in both | 1851 / 1900 | 5772 / 5966 | 820 / 848 | 8548 / 9189 | 1042 / 1048 |
+| MSUR class, vertex count, object height | 1851 / 1851 | 5772 / 5772 | 820 / 820 | 8548 / 8548 | 1042 / 1042 |
+| MSUR link count | 1763 / 1851 | 5366 / 5772 | 768 / 820 | 7716 / 8548 | 1027 / 1042 |
+| MSUR normal, triangles (2e-7) | 654, 654 / 655 | 1959, 1961 / 2068 | 293, 294 / 302 | 3845, 3851 / 4172 | 792, 792 / 811 |
+| MSUR normal, 4+ corners (2e-7) | 1189, 1189 / 1193 | 3553, 3559 / 3688 | 509, 509 / 515 | 3642, 3702 / 4338 | 201, 204 / 231 |
+| MSUR distance, triangles (2 mm) | 654, 654 / 655 | 1958, 1962 / 2068 | 293, 294 / 302 | 3846, 3855 / 4172 | 792, 792 / 811 |
+| MSUR distance, 4+ corners (2 mm) | 1189, 1189 / 1193 | 3553, 3559 / 3688 | 509, 510 / 515 | 3658, 3696 / 4338 | 201, 208 / 231 |
+| next pair in the same order | 1832 / 1850 | 5712 / 5771 | 813 / 819 | 8337 / 8547 | 1041 / 1041 |
+| MSVT corners (1 mm) | 7141, 7141 / 7145 | 21912, 22211 / 22364 | 3131, 3147 / 3152 | 29593, 30871 / 31007 | 3303, 3385 / 3385 |
+| MSCN polygon points, triangles (6 mm) | 654, 655 / 655 | 1985, 2069 / 2070 | 294, 303 / 303 | 3914, 4167 / 4175 | 802, 811 / 811 |
+| MSCN polygon points, 4+ corners (6 mm) | 1140, 1196 / 1196 | 3405, 3700 / 3702 | 491, 517 / 517 | 3256, 4366 / 4373 | 194, 231 / 231 |
+| MSLK flag 1 (+ ours only) | 2680 / 2680 | 5032 / 5032 | 718 / 718 | 11192 / 11192, +8 | 2176 / 2176 |
+| MSLK flag 2 | 1530 / 1530, +38 | 8850 / 8852, +194 | 1151 / 1151, +17 | 7513 / 7528, +114 | 165 / 165, +11 |
+| MSLK flag 4 | 220 / 234, +34 | 428 / 438, +196 | 41 / 43, +31 | 1229 / 1264, +656 | 71 / 73, +3 |
+| flag byte, flag 2 links | 1530 / 1530 | 8850 / 8850 | 1151 / 1151 | 7507 / 7513 | 165 / 165 |
+| flag byte, flag 4 links | 216 / 220 | 425 / 428 | 40 / 41 | 1211 / 1229 | 69 / 71 |
+| edge index, flag 2 links | 1522 / 1530 | 8811 / 8850 | 1144 / 1151 | 7443 / 7513 | 165 / 165 |
+| MSCN link points, flag 1 (3 mm) | 2676, 2680 / 2680 | 4972, 5030 / 5032 | 716, 718 / 718 | 10994, 11180 / 11192 | 2168, 2176 / 2176 |
+| MSCN link points, flag 2 (3 mm) | 1508, 1530 / 1530 | 8283, 8819 / 8850 | 1102, 1150 / 1151 | 5352, 7218 / 7513 | 65, 157 / 165 |
+| MSCN link points, flag 4 (3 mm) | 214, 215 / 220 | 372, 420 / 428 | 33, 38 / 41 | 1013, 1180 / 1229 | 66, 71 / 71 |
+| MSPV portal corners, flag 2 (1 cm) | 5973, 6139 / 6140 | 33941, 35507 / 35537 | 4496, 4612 / 4612 | 24712, 30371 / 30471 | 448, 660 / 664 |
+| MSPV portal corners, flag 4 (1 cm) | 830, 860 / 880 | 1580, 1705 / 1726 | 146, 156 / 168 | 4136, 4955 / 4994 | 262, 290 / 290 |
+| links to other tiles, flag 1 | 0 / 0 | 57 / 57 | 57 / 57 | 105 / 105 | 38 / 38 |
 | links to other tiles, flag 2 | 2 / 2 | 74 / 77 | 74 / 78 | 73 / 81 | 12 / 12 |
 | links to other tiles, flag 4 | 0 / 0 | 5 / 14, +2 | 3 / 9, +4 | 2 / 9 | 0 / 0 |
 | MPRR cells of the same type | 262133 / 262144 | – | – | 261700 / 262144 | 261909 / 262144 |
 | MPRR leaves (square, type, liquid height) | 8033 / 8059 | – | – | 7918 / 8500 | 3204 / 3595 |
-| MPRL contacts (leaf square, polygon) | 913 / 1146 | – | – | 655 / 920 | 260 / 389 |
-| MPRL position (2 cm) | 120, 881 / 913 | – | – | 69, 644 / 655 | 25, 259 / 260 |
+| MPRL contacts (leaf square, polygon) | 914 / 1146 | – | – | 655 / 920 | 260 / 389 |
+| MPRL position (2 cm) | 121, 882 / 914 | – | – | 69, 644 / 655 | 25, 259 / 260 |
 
 **[MSHD](#mshd)** is right on 29_18, 29_19, 46_52 and 60_1; on 32_23 the height is 101 for 106 (the water wheel's box). Not comparable: the root ADTs of 29_18 and 29_19 are not in the data folder, so their MPRR and MPRL cannot be generated.
 
@@ -785,7 +786,7 @@ Each stage alone, 32_23:
 |---|---|---|---|---|---|
 | WMO floors | 1300 / 1349 (96%) | 5540 / 5734 (97%) | 738 / 766 (96%) | 8548 / 9189 (93%) | 1042 / 1048 (99%) |
 | generated | 1356 | 5733 | 762 | 9225 | 1046 |
-| M2 floors | 546 / 551 | 222 / 232 | 82 / 82 | | |
+| M2 floors | 551 / 551 | 232 / 232 | 82 / 82 | | |
 
 Each rule turned off alone (gained / lost): the [2 yd cells](#own-cut-passes) 32_23 +11 / −89, 29_18 +5 / −60, 29_19 0 / −7, 46_52 +157 / −537, 60_1 0 / −3; their octree order 0 / −15, 0, 0, +47 / −50, 0; the [one list](#tile-list) 0 / −6, +13 / −225, +1 / −59, +2 / −31, 0 / −1.
 
@@ -815,7 +816,7 @@ Each rule turned off alone (gained / lost): the [2 yd cells](#own-cut-passes) 32
 2. **The cut over the tile** on 29_18 (185 misses): the 18 floors where [one cutter comes out of turn](#tile-list) (80 rings).
 3. **The gap links** ([the link rule](#link-rule)): what refuses the third of them the file lacks.
 4. **MPRL edge contacts**: [what refuses](#contact-rule) a third of those within the limits; likely the same rule as for the gap links.
-5. The tile border (51 rings; 16 of them [eight joins the file does not make](#merging)), the [M2 cases](#m2-floors).
+5. The tile border (51 rings; 16 of them [eight joins the file does not make](#merging)).
 
 Single cases worth a look: DragonIsles_C MSUR 693 / 694 (60_1) need the placed WMO vertex at stored (868.824585, 32511.080078, 8.536629), which the group 2 merge of MOVI 1437 with
 1434 / 1436 / 1435 drops on a 74.952 yd edge, 0.0000137 yd inward. The footbridge 32_23 uid 1113551 (`camGoto 4741.4 -197.5 284 0 -60`): the file splits the deck along the handrail end.
@@ -831,11 +832,10 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 6. Object cover: about 1% of the quadtree squares under big WMOs are open in the file although a face seen from behind is right overhead (46_52 312 cells, 60_1 204).
 7. How the bake's [ground](#bake-ground) comes to its wrong corners; the exact 1.45–1.61 yd limit for bit 0x04 floors.
 8. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
-9. M2 floors: the 29_18 plank and boardwalks.
+9. M2 floors: the one triangle too many on 32_23.
 10. MSUR order: the remaining wrong steps (they follow the cuts that are not right yet).
 11. The order of several links on one edge.
-12. Why the bake's M2 scales differ from the `_obj0`'s, and why the fences, giant barrels and ExcavationRopes were not
-    baked.
+12. Why the fences, giant barrels and ExcavationRopes were not baked.
 
 ## Ruled out: do not retry
 

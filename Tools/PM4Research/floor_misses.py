@@ -142,7 +142,7 @@ def corners(p, objs, obs, mp, gen, model_corner, gen_vertex, gseg):
 
     def local(v, o):
         w = np.array([G.ORIGIN - v[0], G.ORIGIN - v[1], v[2]])
-        return (w - models.placement_world(np.array(o['m']['pos']))) @ models.rotation(o['m']) / (o['m'].get('scale', 1024) / 1024)
+        return (w - models.placement_world(np.array(o['m']['pos']))) @ models.rotation(o['m']) / models.scale_of(o['m'])
 
     def made_xy(v):
         if ((np.linalg.norm(GC[:, :2] - v[:2], axis=1) <= TOL) & (np.abs(GC[:, 2] - v[2]) < 0.3)).any():

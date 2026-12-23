@@ -39,7 +39,7 @@ for x, y, f in tiles():
     placed_ = objects(x, y)
     if placed_ is not None:
         any_ = bool(placed_['modf'] or placed_['mddf'])
-        count('MSHD: extent of the placed objects, all three numbers (172 expected: boxes of particle models and scales differ)' if any_ else
+        count('MSHD: extent of the placed objects, all three numbers (179 expected: boxes of particle models differ, some scales are open)' if any_ else
               'MSHD: 534, 1, 534 on a tile without objects', pg.tile_extent(x, y) == tuple(p.mshd[:3].tolist()), 1)
     me = 0xFFFF0000 | (y << 8) | x
 
@@ -443,11 +443,10 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     under_ = np.array([pg.plane_z(p.msur['nrm'][r['surface']], p.msur['d'][r['surface']], r['p'][2], r['p'][0]) for r in p.mprl])
     under_ = np.where(p.mprl['edge'] >= 0, np.maximum(under_, det['gz'][W_[0], W_[1]]), det['gz'][W_[0], W_[1]])
     count('32_23 MPRL heights: the ground of the cell as the bake reads it (pm4gen.CELL_GROUND), on an edge the plane when it is higher (< 0.01 yd; 1 off expected)', int((abs(under_ - p.mprl['p'][:, 1]) < .01).sum()), len(under_))
-    pd.refit_m2_scales(32, 23, p, objs)
     gl = [q for o in objs if o['kind'] == 'm2' for q in pg.m2_floors(32, 23, o, objs)]
     obs = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3)]
     mp, _ = pd.match_polygons(obs, [q['P'] for q in gl])
-    count('32_23 M2 floors: float32 placement, triangles >= 1 yd2, clipped to the tile and merged, cut in one list over the tile with the WMO floors; polygons reproduced (~96% expected)', len(mp), len(obs))
+    count('32_23 M2 floors: float32 placement, triangles >= 1 yd2, clipped to the tile and merged, cut in one list over the tile with the WMO floors; polygons reproduced (all expected)', len(mp), len(obs))
     # rule 1 across objects: sheds under the church roofs (the tile's one list)
     sh_ok = sh_n = 0
     for uid_ in (1103921, 1113211):
@@ -459,7 +458,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
         ms_, _ = pd.match_polygons(mine_, [q['P'] for q in pg.m2_floors(32, 23, o_, objs)])
         sh_ok += len(ms_)
         sh_n += len(mine_)
-    count('32_23 sheds 1103921, 1113211 cut by the church roofs; polygons reproduced (5 of 7 expected: corners 1 cm off)', sh_ok, sh_n)
+    count('32_23 sheds 1103921, 1113211 cut by the church roofs; polygons reproduced (all expected)', sh_ok, sh_n)
     # shed 1113214 under the HumanTwoStory's wall top (polygon 1049) and roof (993): needs the roof first and the wall top cut before it cuts
     o_ = next(o for o in objs if o['m']['uid'] == 1113214)
     S_ = pg.to_stored(o_['tris'])
@@ -553,20 +552,18 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     # tile clip before the merge, keeping vertex 0: 29_19
     p19 = Pm4(pm4_path(29, 19))
     objs19 = pd.baked_objects(29, 19)
-    pd.refit_m2_scales(29, 19, p19, objs19)
     g19 = [q['P'] for o in objs19 if o['kind'] == 'm2' for q in pg.m2_floors(29, 19, o, objs19)]
     o19 = [p19.polygon(i) for i in np.flatnonzero(p19.msur['cls'] == 3)]
     m19, _ = pd.match_polygons(o19, g19)
     count('29_19 M2 floors (in the one list over the tile); polygons reproduced (all expected)', len(m19), len(o19))
-    # reference filter on 29_18 (scale refit): nothing is left out, and the ExcavationRopes (pm4diff.NOT_BAKED_MODELS) have no polygon
+    # reference filter on 29_18: nothing is left out, and the ExcavationRopes (pm4diff.NOT_BAKED_MODELS) have no polygon
     p = Pm4(pm4_path(29, 18))
     objs = pd.baked_objects(29, 18)
-    pd.refit_m2_scales(29, 18, p, objs)
     st_, drop_ = pd.reference_m2s(29, 18, p, objs)
     g18 = [q['P'] for o in objs if o['kind'] == 'm2' for q in pg.m2_floors(29, 18, o, objs)]
     o18 = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3)]
     m18, _ = pd.match_polygons(o18, g18)
-    count('29_18 M2 floors; polygons reproduced (~96% expected: the dock plank and boardwalks)', len(m18), len(o18))
+    count('29_18 M2 floors; polygons reproduced (all expected)', len(m18), len(o18))
     count('29_18 M2 references: no placement and no file polygon left out', int(all(v == 'reference' for v in st_.values()) and not drop_), 1)
     ropes_ = [pg.to_stored(o['tris']) for o in pg.objects(29, 18) if o['m']['file'].upper().endswith('EXCAVATIONROPE.M2')]
     on_ = sum(any(np.all((P.mean(0) >= S.reshape(-1, 3).min(0) - 0.05) & (P.mean(0) <= S.reshape(-1, 3).max(0) + 0.05)) and

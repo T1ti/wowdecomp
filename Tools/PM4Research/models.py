@@ -178,6 +178,11 @@ def rotation(placement):
     return R(2, ry + 180.0) @ R(1, rx) @ R(0, rz)
 
 
+def scale_of(placement):
+    """The placement's scale as the bake read it: scale / 1024 printed with six decimals and read back as float32."""
+    return float(np.float32((placement.get('scale', 1024) * 1000000 + 512) // 1024 / 1e6))
+
+
 def unplace(W, placement):
     """World to model-local (float64), the inverse of place()."""
     W = np.asarray(W, np.float64) - placement_world(np.array(placement['pos']))
@@ -187,7 +192,7 @@ def unplace(W, placement):
         a = math.radians(placement['rot'][1] + 180.0)
         ca, sa = math.cos(a), math.sin(a)
         L = np.c_[ca * W[:, 0] + sa * W[:, 1], -sa * W[:, 0] + ca * W[:, 1], W[:, 2]]
-    return L / (placement.get('scale', 1024) / 1024.0)
+    return L / scale_of(placement)
 
 
 def _f32(v):
@@ -195,9 +200,9 @@ def _f32(v):
 
 
 def place(V, placement):
-    """Model-local vertices to world, as MODF/MDDF place them (scale / 1024). Yaw only: in float32 as the bake did it, bit for bit in the stored
+    """Model-local vertices to world, as MODF/MDDF place them. Yaw only: in float32 as the bake did it, bit for bit in the stored
     frame ((c x - s y) + position, the angle in radians and its cosine and sine float32); tilted: rotation() above."""
-    W = V * (placement.get('scale', 1024) / 1024.0)
+    W = V * scale_of(placement)
     if placement['rot'][0] or placement['rot'][2]:
         return W @ rotation(placement).T + placement_world(np.array(placement['pos']))
     W, a = _f32(W), float(_f32(_f32(placement['rot'][1]) * _f32(0.017453292)))

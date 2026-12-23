@@ -5,7 +5,6 @@ by field, or stage by stage.
     python -I pm4diff.py 32_23 OUT.pm4      (write the generated file to OUT.pm4 and compare every field)
     python -I pm4diff.py 32_23              (all stages)
     python -I pm4diff.py 32_23 --stage mprr  (one stage: mprr, mscn, mprl, floors, layout, mslk)
-    python -I pm4diff.py 29_18 --refit-scale (refit the M2 scales the Cataclysm _obj0 re-quantized)
 
 Without a file each stage is scored on its own: a stage that needs upstream data (MPRL needs the polygons and the MPRR leaves, MSCN
 the polygons and links) is fed Blizzard's own upstream chunks, so an error upstream does not count twice. The last
@@ -246,42 +245,6 @@ def diff_mprl(x, y, p, objs):
     return gen
 
 
-def refit_m2_scales(x, y, p, objs):
-    """Comparison-source correction, not a rule: the Cataclysm _obj0 stores MDDF scales that differ from the bake's by
-    up to 0.3% (the factor depends on the stored value: TirisfallGladeCanopyTree02 at 225 needs x0.9984, at 234
-    x1.0028; WinterSpringTree02 at 1002 x1.00095). For each M2 with collision, pick the scale factor in [0.995, 1.005]
-    that puts the most file class-3 corners on its placed collision vertices (3 mm), and keep it when it wins by 3 or
-    more corners. Returns the number of placements changed."""
-    import models
-    corners = np.unique(np.vstack([p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3)]), axis=0) if np.any(p.msur['cls'] == 3) else np.zeros((0, 3))
-    changed = 0
-    for o in objs:
-        if o['kind'] != 'm2' or not len(o['tris']) or not len(corners):
-            continue
-        V, I = models.m2_collision(o['m']['file'])
-        m = dict(o['m'])
-        sc = m['scale']
-        best = (-1, 1.0)
-        base = None
-        for f in np.r_[1.0, np.linspace(0.995, 1.005, 201)]:
-            m['scale'] = sc * f
-            S = G.to_stored(models.place(V, m))
-            lo, hi = S.min(0) - 0.2, S.max(0) + 0.2
-            C = corners[np.all((corners >= lo) & (corners <= hi), 1)]
-            if not len(C):
-                break
-            k = int((np.linalg.norm(C[:, None, :] - S[None], axis=2).min(1) < 0.003).sum())
-            if base is None:
-                base = k
-            if k > best[0]:
-                best = (k, f)
-        if base is not None and best[0] >= base + 3:
-            o['m'] = dict(o['m'], scale=sc * best[1])
-            o['tris'] = models.place(V, o['m'])[I.astype(int)]
-            changed += 1
-    return changed
-
-
 def generate_floors(x, y, objs, verbose=True, skip=frozenset()):
     """All generated floors of a tile: M2s (MDDF order, leaving out the uids in skip), then WMOs (MODF order)."""
     out = []
@@ -511,7 +474,6 @@ def write_and_diff(x, y, p, objs, path):
 def main():
     args = sys.argv[1:]
     stage = None
-    args = [a for a in args if a != '--refit-scale']
     if '--stage' in args:
         k = args.index('--stage')
         stage = args[k + 1]
@@ -520,8 +482,6 @@ def main():
     x, y = map(int, tile.split('_'))
     p = Pm4(pm4_path(x, y))
     objs = baked_objects(x, y)
-    if '--refit-scale' in sys.argv:
-        print('M2 scales refitted on %d placements (comparison-source correction)' % refit_m2_scales(x, y, p, objs))
     if len(args) > 1:
         write_and_diff(x, y, p, objs, args[1])
         return

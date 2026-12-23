@@ -1884,6 +1884,23 @@ cutters 253 / 254 before 254's long edge; heights first fixes this roof and lose
   plane; no plane choice reaches it; a vertical clearance of `2 · nz²` puts it at 0.004 yd but does not generalise
   (PM4.md, Ruled out, Cuts). Splitting at raw seams, omitting 18 or 211, or longest side first: no 3813.
 
+<a id="m2-scales-before-the-decoding"></a>
+### M2 scales before the decoding
+
+Until 2026-12-23 the scales of the `_obj0` were taken as stored and `pm4diff.py --refit-scale` (`refit_m2_scales`) moved each M2's scale within 0.5% to where the most recorded corners fell on its collision within 3 mm. That read the recorded
+file, was no rule, and stopped at 572.858 for 573, 654.883 for 655, 828.745 for 829: near enough for most polygons, not for boards cut by one another. The [decoded scales](../../docs/PM4.md#m2-scales) replaced it: M2 floors 32_23 546 → 551 of 551,
+29_18 222 → 232 of 232; WMO floors unchanged; MSHD 172 → 179 of 218 tiles. The text of `docs/PM4.md` on the M2 floors before:
+
+> Exact polygons: 32_23 546 / 551 (four more are corners that moved from 6 to 12 mm with the [exact placement](../../docs/PM4.md#placement), all of one M2 whose scale is a guess), 29_18 222 / 232, 29_19 82 / 82.
+>
+> **What is left:**
+>
+> - **32_23, one polygon:** a corner of the shed 1103921 (msur 16, `camGoto 4547.8 -297.4 284 0 -60`) 1 cm off, under the church roof. Shed 1113213 has one polygon too many (`camGoto 4628.5 -313.6 284 0 -60`).
+> - **29_18, ten polygons, all at one dock:** RedridgeDocksPlank01 1098341 (msur 39, 211, 1002, 1003, 2214; `camGoto 6993.0 1461.0 411 0 -60`) and the boardwalks 1098167 (msur 2216, 2218, 2219) and 1098166 (2221, 2222;
+>   `camGoto 7031.5 1400.8 396 0 -60`). They cut one another; seven are right but for a corner within 1–2 cm. Slivers 1.4–3.1 cm wide lie between them.
+> - **A post through the boardwalk end** (1098167, polygon 2216, under RedridgeDocksBeam01 1098339, `camGoto 6985.9 1459.6 414 0 -60`): the file cuts off the corner with one straight edge (1.98 and 2.01 yd under the
+>   beam at its ends), not the 2 yd line the generator cuts 6 cm closer to the corner.
+
 ### The cut by other objects
 
 29_18 holds only FARM (36) and HumanTwoStory (12) placements, every one overlapping others (one HumanTwoStory roof

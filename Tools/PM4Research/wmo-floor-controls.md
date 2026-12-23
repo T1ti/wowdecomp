@@ -80,5 +80,6 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | the own cut's side planes through three corners, their length unrounded (`CLIP_PRISM_SIDES`, `OWN_CUT_LENGTH_64`, 2026-12-23): 180 more corners bit for bit on 215 models | | | | | | 0 |
 | the clip to the tile is the cut's routine, in float32, a corner within 10 mm of a border on it (`TILE_CLIP_EPS`, 2026-12-23) | 5517 / 5729 | 8539 / 9217 | | | 729 / 766 | +4 / −0 |
 | every straight corner of a joined ring dropped in one walk, instead of the small end corners of the placed polygons; source faces to 0.01 yd² (`MERGE_WALK`, `WMO_SOURCE_MIN_AREA`, 2026-12-23) | 5540 / 5733 | 8548 / 9225 | 1300 / 1356 | | 738 / 762 | +50 / −6 |
+| M2 scales decoded from the `_obj0`, six decimals in float32, no refit to the recorded file (`pm4lib.bake_scale`, `models.scale_of`, 2026-12-23): M2 floors 32_23 546 → 551 / 551, 29_18 222 → 232 / 232 | 5540 / 5733 | | 1300 / 1356 | | 738 / 762 | 0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).

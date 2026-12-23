@@ -306,6 +306,14 @@ def adt_liquid(x, y):
     return R
 
 
+def bake_scale(stored):
+    """The MDDF scale the bake read. The Cataclysm _obj0 holds it rounded to 1/576, written back in 1/1024 and cut to a whole number,
+    which stores 0.56 (573) as 572. One more than the stored number when that is a two-decimal scale the rounding stores so."""
+    s = stored + 1
+    k = -(-s * 100 // 1024)
+    return s if k * 1024 // 100 == s and (9 * s + 8) // 16 * 16 // 9 == stored else stored
+
+
 def objects(x, y):
     """The tile's _obj0 placements: {'modf': [...], 'mddf': [...]} with model file names; None without the file."""
     p = adt_path(x, y, '_obj0')
@@ -329,7 +337,7 @@ def objects(x, y):
         elif cid == 'MDDF':
             for i in range(0, len(d), 36):
                 r = struct.unpack_from('<2I3f3f2H', d, i)
-                out['mddf'].append(dict(name=r[0], uid=r[1], pos=r[2:5], rot=r[5:8], scale=r[8], flags=r[9]))
+                out['mddf'].append(dict(name=r[0], uid=r[1], pos=r[2:5], rot=r[5:8], scale=bake_scale(r[8]), flags=r[9]))
 
     def name(blob, ids, i):
         o = ids[i]
