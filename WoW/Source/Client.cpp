@@ -622,7 +622,12 @@ uint8_t GetClientExpansionLevel() {
 // OFFSET: 0x00402B20
 void SetPaths() {
     SFile::DisableSFileCheckDisk();
-    SFile::EnableDirectAccess(0);
+    SFile::EnableDirectAccess(SFILE_ACCESS_ARCHIVES);
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Port addition: development builds let loose files override the archives. The release client passes 0.
+    SFile::EnableDirectAccess(SFILE_ACCESS_DISK);
+#endif
+#line 597
 
     const char* path = CmdLineGetString(CMD_DATA_DIR);
     char buffer[260];

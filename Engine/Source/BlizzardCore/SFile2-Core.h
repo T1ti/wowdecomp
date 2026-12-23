@@ -23,6 +23,15 @@ enum SFILE_LOCAL_STATUS : int32_t {
     SFILE_LOCAL_PARTIAL = 2, // Some range is still being made local (range state 1 or 3).
 };
 
+// SFile::EnableDirectAccess mask and the low bits of the per-call lookup flags (System_SFile2::FindFile ORs the two).
+// Loose files are found through a file list built from the base path and data path on the first such lookup, and win
+// over the archives. Port-made names; the values are the binary's.
+enum SFILE_ACCESS : uint32_t {
+    SFILE_ACCESS_ARCHIVES = 0x0, // Archives only.
+    SFILE_ACCESS_DISK = 0x1, // Also loose files, matched by relative path.
+    SFILE_ACCESS_DISK_BY_NAME = 0x2, // Also loose files, matched by bare file name in any folder.
+};
+
 enum SARCHIVE_TYPE : uint32_t {
     SARCHIVE_MPQ = 0,
     SARCHIVE_ZIP = 1,

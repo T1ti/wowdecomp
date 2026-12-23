@@ -158,6 +158,15 @@ In the release build, these functions are bound to the shared return-0 stub.
 | `TogglePerformanceDisplay()`, `TogglePerformanceValues()`, `TogglePerformancePause()`, `ResetPerformanceValues()` | stub | |
 | `GetExtendedItemInfo()` | stub | Debug-only status is inferred from its name; there is no 0.5.3 reference. |
 
+## Loose files (DEBUG, and always in the world editor)
+
+A development client and `WowEdit64.exe` call `SFile::EnableDirectAccess(SFILE_ACCESS_DISK)`, so a file in the game
+folder or its `Data` folder, at the same relative path as in the archives, is read instead of the archived one. The
+release client passes `SFILE_ACCESS_ARCHIVES`, as the 3.3.5 binary does. In tool builds a file in the editor's project
+folder wins over a loose one. The file list is built once, on the first
+lookup that uses it, so files added later need a restart. Changed interface files still have to pass the signature
+checks unless the build has `WOWDECOMP_DISABLE_SIGNATURE_CHECKS`.
+
 ## 0.8 / 0.9.1 debug features not ported
 
 - `showfootprints`: already a retail 3.3.5 CVar (`CWorldParam::ShowFootprintsCallback`).

@@ -101,7 +101,7 @@ void WowEditStartupSetDataPath(const char* basePath) {
     CmdLineProcess();
 
     SFile::DisableSFileCheckDisk();
-    SFile::EnableDirectAccess(0);
+    SFile::EnableDirectAccess(SFILE_ACCESS_DISK); // Loose files override the archives in the editor.
 
     const char* path = CmdLineGetString(CMD_DATA_DIR);
     char buffer[260];

@@ -953,6 +953,24 @@ bool System_SFile2::FindFile(const char* name, char* path, uint32_t size, uint32
         return OldFindFile(name, path, size, flags, type);
     }
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+    // Port addition: the editor's project folder (OpenDirectoryArchive at the top priority) also wins over loose files,
+    // which the file list below would otherwise find first.
+    System_SFile::ARCHIVEREC* project = nullptr;
+
+    if ((flags & 3) && Blizzard::Mopaq::SFileFileExists(nullptr, name, 0, &project) && project && !project->file && project->priority == INT32_MAX) {
+        if (archive) {
+            *archive = project;
+        }
+
+        Blizzard::String::Copy(path, name, size);
+        *type = SFILE_OLD_SFILE;
+
+        return true;
+    }
+#endif
+#line 956
+
     if (flags & 3) {
         bool found = false;
         Blizzard::Lock::MutexEnter(s_fileHashLock.m_mutex);
