@@ -22,8 +22,8 @@ stage at a time):
   tile_extent()      MSHD's three numbers
 
 The floors, in the order the code runs by default (sections below in the same order):
-  directed_merge(), _ring_merge()   the one merge, over shared vertices and over rings that keep their own corners: _join_turns tests
-                         the two corners a join makes (MERGE_CROSS)
+  directed_merge(), _ring_merge()   the one merge, over shared vertices and over rings that keep their own corners: _join_turns
+                         refuses a joint that bends inward and drops the straight corners of the joined ring
   _clip_cut_piece()      the one cut: the cutter's 3D ring clipped over the floor, the floor split along what is left
   wmo_floors(), m2_floors()   one placement's floors, out of the tile's one list (_object_floors)
   stage 1, per WMO in model space (_wmo_stage1): _wmo_sources (walkable faces), _own_cutters, _precut_polygons (merge),
@@ -85,11 +85,12 @@ MIN_AREA_3D = 0.01
 MIN_EDGE = 0.1
 
 # ---- the merge (directed_merge, _ring_merge)
-# every merge tests the two corners a join makes by one number (_join_turns); False: the older rules (see 'the merge
+# every merge measures the corners of a joined ring by one number (_join_turns); False: the older rules (see 'the merge
 # without MERGE_CROSS' below)
 MERGE_CROSS = True
-MERGE_CROSS_IN = 0.001  # yd2: a corner bending inward by more refuses the join (0.0005 / 0.002: 32_23 1156 / 1148 of 1176)
-# yd2: a corner under this is straight and dropped: |a x b|^2 < 0.001, as EAR_MIN_CROSS2 (0.028 / 0.035: 1162 / 1173)
+MERGE_WALK = True   # after a join every straight corner of the ring is dropped, in one walk from corner 1; False: only the two of the joint
+MERGE_CROSS_IN = 0.001  # yd2: a joint bending inward by more refuses the join (0.0009 / 0.00105: 116 WMOs -30 / -7 rings)
+# yd2: a corner under this is straight and dropped: |a x b|^2 < 0.001 (0.0009 / 0.0011: 116 WMOs -34 / -32 rings)
 MERGE_CROSS_STRAIGHT = 0.001 ** .5
 # the WMO merges join polygons of one surface class (exterior or interior group, MOGP 0x8, and MOGP 0x8000: the flags
 # the file stores per polygon) instead of one WMO group
@@ -109,7 +110,7 @@ TILE_CLIP_EPS = 0.01
 CLIP_PRISM_SIDES = True     # a side plane of the clip goes through the edge's corners and the first one raised by the clearance
 OWN_CUT_LENGTH_64 = True    # a WMO's own cut: the length of a plane's normal is not rounded to float32 before its reciprocal
 # yd2: a clipped cutter with an edge whose squared length (seen from above) is under this does not cut (None: off): the 0.001 of
-# EAR_MIN_CROSS2 (112 WMOs, stage 1: 0.0004 +46 / -0, 0.0006 +71 / -1, 0.001 +81 / -2, 0.0012 +81 / -22, 0.0016 +80 / -41)
+# MERGE_CROSS_STRAIGHT (112 WMOs, stage 1: 0.0004 +46 / -0, 0.0006 +71 / -1, 0.001 +81 / -2, 0.0012 +81 / -22, 0.0016 +80 / -41)
 CLIP_EDGE_MIN2 = 0.001
 CLIP_FINISH = True  # every part split off goes through the writer's finish_polygon before it is stored
 
@@ -128,9 +129,9 @@ LINK_ON = 0.01  # yd: a wall corner this close to a clipping plane is on it
 LINK_STEP = 2 / 3  # yd: flag 8 when the portal opens this far (two feet) over the floor
 
 # ---- WMO floors: which collision faces are floors (_wmo_sources)
-# yd2: walkable WMO source triangles under this 3D area are not floors: |cross product|^2 < 0.001, as EAR_MIN_CROSS2
-# (0.0145-0.0165 the same; 0.01: 32_23 -4, 29_19 -1, 29_18 -20, 46_52 -1; 0.0175: 32_23 -2, 29_18 -12)
-WMO_SOURCE_MIN_AREA = 0.01581
+# yd2: walkable WMO source triangles under this 3D area are not floors: the writer's finish (MIN_AREA_3D) leaves nothing of them (116 WMOs: 0.009
+# the same, 0.005 and 0.011 -3 rings, 0 -8, 0.01581 -22)
+WMO_SOURCE_MIN_AREA = 0.01
 # yd: walkable WMO source triangles with a shorter edge are neither floors nor cutters: the writer's finish (MIN_EDGE)
 # leaves nothing of them (five tiles +61 / -0 with the two width limits below off, which it replaces; 0.095 nothing,
 # 0.105 29_19 -2)
@@ -160,13 +161,6 @@ OWN_PASS_LIMIT = 200  # safety: passes over one list (_own_cut_passes, _list_pas
 # polygon in model space before stage 2 fans it (5 tiles +26 / -18; the edge limit peaks at MIN_EDGE: 46_52 0.08 6808,
 # 0.1 6811, 0.12 6734)
 WMO_STAGE1_FINISH = True
-# where a WMO polygon loses its small corners (_drop_ears): 'placed' on the tile, before stage 2 fans it; 'stage1f' after the stage-1 finish;
-# 'stage1' before it; 'cut' the pre-cut receivers; 'cutter' the own cutters; None: nowhere (32_23 1071, 29_18 3569, 29_19 491, 46_52 7076)
-WMO_EAR_DROP = ('placed',)
-WMO_EAR_ORDER = 'ends'  # the end triangles of the fan; 'small' (smallest first), 'ring' (corner 1 to the last, then 0), 'walk', 'back': any corner
-# yd4: a corner of a 4+ corner WMO polygon goes when |cross product of its two edges|^2 (3D) is under this (its triangle
-# under 0.01581 yd2; the recorded WMO rings show the step there, the M2 rings do not)
-EAR_MIN_CROSS2 = 0.001
 
 # a stage-1 polygon without a link to another one of its model (_linked_floors, before the finish) is dropped, as a floor and
 # as a cutter of other objects; 'finished': tested after the finish (loses the 4 + 6 floors the file keeps without a link)
@@ -740,31 +734,6 @@ def _finish_ring(V, r):
     return r[left]
 
 
-def _drop_ears(S):
-    """The corner positions left of a WMO polygon S (stored coordinates) after its fan from corner 0 lost its small end triangles, while more
-    than 3 corners are left: first those under WMO_FAN_MIN_AREA, then those with |a x b|^2 under EAR_MIN_CROSS2. Corner 1 goes before the last
-    one, and the last one stays when the corner before it is small too: the merge of the fan drops that one."""
-    if WMO_EAR_ORDER != 'ends':
-        return _ruled_out('_drop_ears_any')(S)
-    S = np.asarray(S, np.float64).tolist()
-    idx = list(range(len(S)))
-
-    def cross2(k):
-        a, b, c = S[idx[k - 1]], S[idx[k]], S[idx[(k + 1) % len(idx)]]
-        ux, uy, uz, vx, vy, vz = b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - b[0], c[1] - b[1], c[2] - b[2]
-        n = np.array([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx])
-        return float(n @ n)
-    for limit in (4 * WMO_FAN_MIN_AREA ** 2, EAR_MIN_CROSS2):
-        while len(idx) > 3:
-            if cross2(1) < limit:
-                del idx[1]
-            elif cross2(-1) < limit and (limit < EAR_MIN_CROSS2 or cross2(-2) >= limit):
-                del idx[-1]
-            else:
-                break
-    return idx
-
-
 def _same_ring(P, Q):
     """The same polygon: as many corners, equal within np.allclose's tolerance."""
     return len(P) == len(Q) and (np.array_equal(P, Q) or np.allclose(P, Q))
@@ -1136,14 +1105,27 @@ def _floor_between(a, b, own, polys, lo, hi, normals_, ds):
 # ================================================================ the directed merge
 
 def _join_turns(ring, corners, nz):
-    """The turn at the given corners of a joined ring, -1 inward, 0 straight, 1 convex (the other corners count as convex): the cross
-    product of the corner's two edges, both laid straight down on the receiver's plane (upward normal's z component nz)."""
-    turns = [1.0] * len(ring)
-    for c in corners:
-        a, b, d = ring[c - 1], ring[c], ring[(c + 1) % len(ring)]
+    """What a join does at every corner of the joined ring: -1 it bends inward (tested at the two corners of the joint), 0 it is dropped, 1 it stays.
+    A corner is measured by the cross product of its two edges, both laid straight down on the receiver's plane (upward normal's z component nz).
+    The straight ones are dropped in one walk from corner 1 on, corner 0 last, each between the corners left."""
+    def turn(a, b, d):
         x = (b[0] - a[0]) * (d[1] - b[1]) - (b[1] - a[1]) * (d[0] - b[0])
-        x = x / nz if nz else np.float64(x) / nz
-        turns[c] = -1.0 if x < -MERGE_CROSS_IN else 0.0 if x < MERGE_CROSS_STRAIGHT else 1.0
+        return x / nz if nz else np.float64(x) / nz
+    n = len(ring)
+    at = [turn(ring[c - 1], ring[c], ring[(c + 1) % n]) for c in corners]
+    turns = [1.0] * n
+    if min(at) < -MERGE_CROSS_IN or not MERGE_WALK:
+        for c, x in zip(corners, at):
+            turns[c] = -1.0 if x < -MERGE_CROSS_IN else 0.0 if x < MERGE_CROSS_STRAIGHT else 1.0
+        return turns
+    left = [0]
+    for c in range(1, n):
+        if turn(ring[left[-1]], ring[c], ring[(c + 1) % n]) < MERGE_CROSS_STRAIGHT:
+            turns[c] = 0.0
+        else:
+            left.append(c)
+    if len(left) > 2 and turn(ring[left[-1]], ring[0], ring[left[1]]) < MERGE_CROSS_STRAIGHT:
+        turns[0] = 0.0
     return turns
 
 
@@ -1618,15 +1600,15 @@ def _wmo_stage1(o, others=None, sources=None):
 
 
 def _wmo_fans(o, stage1, placed=True):
-    """Stage 2's input: a _Row per fan triangle of the stage-1 polygons. Each polygon is placed in float32, loses its small end corners (_drop_ears) and is fanned from its vertex 0; steep and
-    downward triangles go (placed=False: model space, no corners dropped)."""
+    """Stage 2's input: a _Row per fan triangle of the stage-1 polygons. Each polygon is placed in float32 and fanned from its vertex 0; steep and
+    downward triangles go (placed=False: model space)."""
     verts, rings, members, pieces = stage1
     W = models.place(verts, o['m'])
     if placed and WMO_FINAL_SNAP32:
         W = snap32(W)
     if placed and WMO_EAR_DROP and 'placed' in WMO_EAR_DROP:
         stored = to_stored(W)
-        rings = [np.asarray(q)[_drop_ears(stored[np.asarray(q)])] for q in rings]
+        rings = [np.asarray(q)[_ruled_out('_drop_ears')(stored[np.asarray(q)])] for q in rings]
     fan = []
     for i, (q, info) in enumerate(zip(rings, members)):
         first = info['members'][0]
@@ -1665,7 +1647,7 @@ def _own_cutters(o, L, g, gs, walk, keep, vertices, tris):
     if WMO_FAN_CUTTERS:
         rings, groups, sources = _ruled_out('_fan_cutters')(vertices, rings, groups, sources)
     if WMO_EAR_DROP and 'cutter' in WMO_EAR_DROP:
-        rings = [np.asarray(r)[_drop_ears(vertices[np.asarray(r)])] for r in rings]
+        rings = [np.asarray(r)[_ruled_out('_drop_ears')(vertices[np.asarray(r)])] for r in rings]
     out = [_Cutter(vertices[r], group, src) for r, group, src in zip(rings, groups, sources)]
     out = [c for c in out if area3d(c.ring) >= WMO_CUTTER_MIN_POLY]
     if WMO_OWN_CUTTER_FILTER is not None:
@@ -1701,7 +1683,7 @@ def _precut_polygons(o, L, g, gs, keep, vertices, tris):
     _SEAM_ON = False
     members = [[int(order[m]) for m in info['members']] for info in track]
     if WMO_EAR_DROP and 'cut' in WMO_EAR_DROP:
-        rings = [np.asarray(r)[_drop_ears(vertices[np.asarray(r)])] for r in rings]
+        rings = [np.asarray(r)[_ruled_out('_drop_ears')(vertices[np.asarray(r)])] for r in rings]
     polys = [vertices[r].astype(np.float64) for r in rings]
     if _PRECUT_HOOK is not None:
         _PRECUT_HOOK(o, polys, members)
@@ -1846,12 +1828,12 @@ def _finish_stage1(o, verts, rings, track, pieces):
         order = WMO_STAGE2_ORDER_HOOK(o, verts, rings, track, [not all(pieces.uncut[m] for m in info['members']) for info in track])
         rings, track = [rings[q] for q in order], [track[q] for q in order]
     if WMO_EAR_DROP and 'stage1' in WMO_EAR_DROP:
-        rings = [np.asarray(r)[_drop_ears(verts[np.asarray(r)])] for r in rings]
+        rings = [np.asarray(r)[_ruled_out('_drop_ears')(verts[np.asarray(r)])] for r in rings]
     if WMO_STAGE1_FINISH:
         done = _ruled_out('_finish_pool')(verts, rings) if WMO_FINISH_POOL else [_finish_ring(verts, r) for r in rings]
         rings, track = [r for r in done if r is not None], [info for r, info in zip(done, track) if r is not None]
     if WMO_EAR_DROP and 'stage1f' in WMO_EAR_DROP:
-        rings = [np.asarray(r)[_drop_ears(verts[np.asarray(r)])] for r in rings]
+        rings = [np.asarray(r)[_ruled_out('_drop_ears')(verts[np.asarray(r)])] for r in rings]
     if _STAGE1_REPLACE_HOOK is not None:
         replaced = _STAGE1_REPLACE_HOOK(o, verts, rings, track, np.array(pieces.group))
         if replaced is not None:
@@ -2721,6 +2703,12 @@ M2_OWN_PLANE0 = True  # OTHERS_PLANE0 for an M2's own cutters (no change on the 
 # 'widthf', 'rest': the writer's finish leaves nothing of it ('ear' small corners dropped too, 'cross' 0.01581 yd2 the
 # least area, 'width' or its _thickness too, 'widthf' that after the finish, 'rest' the split-off parts too)
 THIN_TEST = ('calipers', 0.05)
+# the small corners of the WMO polygons before MERGE_WALK: where a polygon loses them (_drop_ears; the rule was ('placed',), on the tile before
+# stage 2 fans it; 'stage1', 'stage1f', 'cut', 'cutter' elsewhere), which ones ('ends': the end triangles of the fan; 'small', 'ring', 'walk',
+# 'back': any corner), and the limit of |a x b|^2, yd4
+WMO_EAR_DROP = None
+WMO_EAR_ORDER = 'ends'
+EAR_MIN_CROSS2 = 0.001
 # yd: a WMO's own (stage-1) cut removes a part whose centroid lies more than this under the cutter (the other agent's
 # 0.03 yd gap guard; 0.1 as on M2s: 32_23 922, 46_52 6420; 0.01: 799, 6126)
 WMO_CUT_DZ = 0.03

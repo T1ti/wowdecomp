@@ -971,6 +971,39 @@ Single cases worth a look: DragonIsles_C MSUR 693 / 694 (60_1) need the placed W
 1434 / 1436 / 1435 drops on a 74.952 yd edge, 0.0000137 yd inward. The footbridge 32_23 uid 1113551 (`camGoto 4741.4 -197.5 284 0 -60`): the file splits the deck along the handrail end.
 More witnesses with coordinates: [history](#own-cut-what-is-still-wrong).
 
+<a id="small-corners-before-the-walk"></a>
+### Small corners before the walk
+
+Replaced on 2026-12-23 by the walk over the joined ring ([merging](../../docs/PM4.md#merge-walk)). `WMO_EAR_DROP=('placed',)`, `MERGE_WALK=False` and `WMO_SOURCE_MIN_AREA=0.01581` bring it back.
+
+**WMO polygons lose the small end triangles of their fan: |a × b|² < 0.001 (verified in the files; `pm4gen._drop_ears`, `EAR_MIN_CROSS2`,
+`WMO_EAR_DROP`).** a and b are the corner's two edges in 3D, so the corner's triangle is under √0.001 / 2 = 0.01581 yd². It happens at the start of stage 2, on the placed polygon in float32 stored coordinates, before
+the fan from corner 0, while more than 3 corners are left:
+
+1. an end triangle of the fan under 0.01 yd² goes ([the area limit of every merge](../../docs/PM4.md#merging));
+2. then corner 1 while its triangle is small, then the last corner, unless the corner before it is small too. Corner 0 and the inner corners are never tested here: the merge of the fan drops those that are
+   [straight](../../docs/PM4.md#join-corners).
+
+- **Scores** against the smallest corner first, any corner, in model space: 46_52 +16 / −1, the other four tiles 0; 116 WMOs with rings on two or more placements (`s1bench.py --max 2900`) +43 / −1 of 31346 different rings. No corner dropped:
+  32_23 +1 / −5, 46_52 +2 / −20, 29_18 +5 / −5, 29_19 +2 / −0, the 116 WMOs +7 / −53. The limit: 0.0008 / 0.0009 / 0.00095 / 0.00105 / 0.0011 / 0.00125 +2 / −20, 0 / −11, 0 / −3, +2 / −6, +4 / −12, +5 / −30.
+- **On the placed polygon:** two corners lie so near the limit (0.988 and 1.002 e-3 in model space) that the tiles disagree. |a × b|² of the float32 stored corners is under the limit on exactly the placements where the file
+  lacks the corner, 7 of 7: 0.970, 0.975, 0.987, 0.993 gone, 1.009, 1.018, 1.043 kept (`earplace3.py` scratch).
+- **Which corner:** every choice for each of 222 polygons with a small corner, run through stage 2 (`earopt.py` scratch): where the file decides, a drop is needed at corner 1 or the last one only (48 corners), never at
+  corner 0 or an inner one, and 7 polygons need an inner small corner kept.
+- **Open:** 4 end corners the file keeps (MD_GoldMine_VariantB, Duskwood_TownHall_NoWall, HuRuinedBuildingsBig03, ND_Tuskarr_Hut01); a neighbour along the triangle's edge does not explain them (11 dropped ones have one too).
+- Small corners made by a cut in stage 2 stay (29_18 polygons 681, 656, 527 and 1636, the same 5-gon with a 0.012 yd² corner), and M2 polygons show no limit. Over the corpus without 22_18, WMO polygons of 4 or more corners have about
+  4 corners per 5e-5 yd² below it and about 20 right above, while whole triangles go on down to 0.01 yd². Tile 22_18 has three quarters of the exceptions (unexplained).
+- The same limit holds for the source faces: walkable triangles under it are neither floors nor cutters (`WMO_SOURCE_MIN_AREA`; 0.0145–0.0165 the same, 0.0175 loses). Against it: one HumanTwoStory triangle (29_18
+  polygon 4630, model (8.157, 4.606) (8.157, 7.155) (8.068, 4.953); 7 placements).
+
+**Which [small corners](../../docs/PM4.md#small-corners) go, and when** (2026-12-22, night; different rings of 116 WMOs)
+- Any corner, in model space, against the smallest first (29343 of 31346): from corner 1 to the last, then 0 +27 / −4, from corner 0 +13 / −10, backwards +14 / −8 (46_52 +5 / −1); starting over after a drop or not, the same.
+- The rest against corner 1 to the last, then 0. The end triangles of the fan under 0.01 yd² dropped first +8 / −0 (0.009 / 0.011 / 0.0125 yd² +4 / −0, +8 / −1, +5 / −1). With that: on every cut piece before the merge +3 / −6; without corner 0
+  +3 / −0; only corner 1 and the last +12 / −6 (the last kept after a small corner: +12 / −0, adopted), the last one first +12 / −10, corner 1 alone +15 / −19, the inner ones first +3 / −16.
+- After the fan has merged on the tile instead of before it: +13 / −26, 32_23 +1 / −1, 29_19 +3 / −0, 46_52 +4 / −10, 29_18 +6 / −7; at both places 0, on the tiles 29_19 +1 / −0, 46_52 +1 / −1, 29_18 +1 / −2.
+- What else could decide it: another polygon at the corner or along its edges (the file keeps 50 of 139 small corners with one, 41 of 99 without); the turn laid on the polygon's plane instead of |a × b| explains 4 of 11 corners kept against
+  the loop, but keeps one that the file drops.
+
 ## Generator versions by tile
 
 **Generator versions by tile (2026-12-14).** The snap is a property of the

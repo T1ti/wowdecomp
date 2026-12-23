@@ -126,25 +126,9 @@ Walkable means normal z ≥ cos 53° = 0.601815, for objects and terrain alike (
 **No polygon is smaller than 0.01 yd² (3D area; verified).** 3 of 518092 are just under (0.0098–0.00996 yd²): the
 limit was tested on slightly different coordinates (`pm4gen.MIN_AREA_3D`).
 
-<a id="small-corners"></a>**WMO polygons lose the small end triangles of their fan: |a × b|² < 0.001 (verified in the files; `pm4gen._drop_ears`, `EAR_MIN_CROSS2`,
-`WMO_EAR_DROP`).** a and b are the corner's two edges in 3D, so the corner's triangle is under √0.001 / 2 = 0.01581 yd². It happens at the start of stage 2, on the placed polygon in float32 stored coordinates, before
-the fan from corner 0, while more than 3 corners are left:
-
-1. an end triangle of the fan under 0.01 yd² goes ([the area limit of every merge](#merging));
-2. then corner 1 while its triangle is small, then the last corner, unless the corner before it is small too. Corner 0 and the inner corners are never tested here: the merge of the fan drops those that are
-   [straight](#join-corners).
-
-- **Scores** against the smallest corner first, any corner, in model space: 46_52 +16 / −1, the other four tiles 0; 116 WMOs with rings on two or more placements (`s1bench.py --max 2900`) +43 / −1 of 31346 different rings. No corner dropped:
-  32_23 +1 / −5, 46_52 +2 / −20, 29_18 +5 / −5, 29_19 +2 / −0, the 116 WMOs +7 / −53. The limit: 0.0008 / 0.0009 / 0.00095 / 0.00105 / 0.0011 / 0.00125 +2 / −20, 0 / −11, 0 / −3, +2 / −6, +4 / −12, +5 / −30.
-- **On the placed polygon:** two corners lie so near the limit (0.988 and 1.002 e-3 in model space) that the tiles disagree. |a × b|² of the float32 stored corners is under the limit on exactly the placements where the file
-  lacks the corner, 7 of 7: 0.970, 0.975, 0.987, 0.993 gone, 1.009, 1.018, 1.043 kept (`earplace3.py` scratch).
-- **Which corner:** every choice for each of 222 polygons with a small corner, run through stage 2 (`earopt.py` scratch): where the file decides, a drop is needed at corner 1 or the last one only (48 corners), never at
-  corner 0 or an inner one, and 7 polygons need an inner small corner kept.
-- **Open:** 4 end corners the file keeps (MD_GoldMine_VariantB, Duskwood_TownHall_NoWall, HuRuinedBuildingsBig03, ND_Tuskarr_Hut01); a neighbour along the triangle's edge does not explain them (11 dropped ones have one too).
-- Small corners made by a cut in stage 2 stay (29_18 polygons 681, 656, 527 and 1636, the same 5-gon with a 0.012 yd² corner), and M2 polygons show no limit. Over the corpus without 22_18, WMO polygons of 4 or more corners have about
-  4 corners per 5e-5 yd² below it and about 20 right above, while whole triangles go on down to 0.01 yd². Tile 22_18 has three quarters of the exceptions (unexplained).
-- The same limit holds for the source faces: walkable triangles under it are neither floors nor cutters (`WMO_SOURCE_MIN_AREA`; 0.0145–0.0165 the same, 0.0175 loses). Against it: one HumanTwoStory triangle (29_18
-  polygon 4630, model (8.157, 4.606) (8.157, 7.155) (8.068, 4.953); 7 placements).
+<a id="small-corners"></a>**Joined polygons have no corner with |a × b|² < 0.001 (verified).** a and b are the corner's two edges, so its triangle is over √0.001 / 2 = 0.01581 yd². It is no limit of its own: the [merge](#join-corners) drops the straight
+corners of every ring it joins. A polygon that nothing was joined to keeps its small corners: the parts of a cut (29_18 polygons 681, 656, 527 and 1636, the same 5-gon with a 0.012 yd² corner) and whole triangles, which go down to 0.01 yd². Over the
+corpus without 22_18, WMO polygons of 4 or more corners have about 4 corners per 5e-5 yd² below the limit and about 20 right above. Tile 22_18 has three quarters of the exceptions (unexplained). Two corpus rings with a small corner are not made (CTFNightElf_A, ElvenDestroyerWreckBack).
 
 **No polygon edge is shorter than 0.1 yd (3D; verified).** 22 of 518092
 polygons have one (shortest 0.093 yd: again slightly different coordinates). The writer collapses a shorter edge to its
@@ -417,14 +401,14 @@ default turns it on.
 
 1. **WMO floors, stage 1: per model, in model space, once, when the WMO was last exported.**
    1. Take the collidable faces (`F_COLLISION`, or `F_RENDER` without `F_DETAIL`) and keep the walkable ones, normal z ≥ cos 53°, or cos 50° [in WMOs unchanged since the release](#tool-versions).
-      Neither floor nor cutter: a face the [finish](#finish) would not leave (an edge under 0.1 yd, or under 0.01581 yd² as for [small corners](#small-corners)).
+      Neither floor nor cutter: a face the [finish](#finish) would not leave (an edge under 0.1 yd, or under 0.01 yd²).
       Under the group's own liquid, faces more than about 1.5 yd down are floor even when steep ([bit 0x04](#msur-polygons)).
    2. [Merge](#merging) them into convex polygons, only faces of the same surface class.
    3. [Cut](#the-cut) those polygons under one another, [in passes over one list, the cutters out of an octree with 2 yd leaves](#own-cut-passes).
    4. Merge all pieces again, in the order that list ends in. Drop every polygon without a [link](#link-rule) to another one of the model ([Removed floor](#removed-floor)).
    5. [Finish](#finish) each polygon.
 2. **Stage 2: per tile, in float32 stored coordinates, [one list](#tile-list) of all M2 and WMO floors.**
-   1. The M2s first, in MDDF order: the walkable collision triangles of at least 1 yd² (full rotation). Then the WMOs in MODF order: each stage-1 polygon placed, without its [small corners](#small-corners), and fanned from vertex 0, without the
+   1. The M2s first, in MDDF order: the walkable collision triangles of at least 1 yd² (full rotation). Then the WMOs in MODF order: each stage-1 polygon placed and fanned from vertex 0, without the
       triangles that are no longer walkable. Class 3 with key 0 for the M2s.
    2. Clip every triangle to the tile and [finish](#finish) the ones that changed; merge per object.
    3. Cut the polygons under one another, whatever object they belong to.
@@ -476,8 +460,7 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
   ([Ruled out](#ruled-out-do-not-retry)).
 
 <a id="finish"></a>**The writer's finish (`pm4gen.finish_polygon`).** Collapse 3D edges under 0.1 yd to their start vertex, shortest first; drop the polygon
-under 0.01 yd². The [small corners](#small-corners) go later, on the placed polygon.
-**Source faces go through it too (`WMO_SOURCE_MIN_EDGE`):** a walkable face with an edge under 0.1 yd is neither floor nor cutter. The limit is sharp (32_23 / 29_19 gained: 0.095 yd 0 / 0, 0.1 +14 / +1, 0.105 +14 / −1)
+under 0.01 yd². **Source faces go through it too (`WMO_SOURCE_MIN_EDGE`, `WMO_SOURCE_MIN_AREA`):** one under 0.01 yd² (116 WMOs: 0.009 the same, 0.005 and 0.011 −3 rings, no limit −8, 0.01581, the rule before, −22), and a walkable face with an edge under 0.1 yd is neither floor nor cutter. The limit is sharp (32_23 / 29_19 gained: 0.095 yd 0 / 0, 0.1 +14 / +1, 0.105 +14 / −1)
 and replaced two fitted ones (collision-only faces thinner than 4 cm, own cutters thinner than 5 cm): +61 / −0 on the five tiles. Witness: the strip t756 / t757 of Westfall_Human_Farm, 0.093 yd wide, beside 32_23 msur 1399.
 
 ### Comparison sources and test objects
@@ -570,12 +553,24 @@ t558 + t559 (0.23 and 0.30 yd wide, MOPY 0x20); the generator keeps both.
 - requires at most **10 corners**;
 - tests the **two corners a join makes**<a id="join-corners"></a> by one number (`MERGE_CROSS`, `pm4gen._join_turns`): the cross product a × b of the corner's two
   edges, laid straight down on the receiver's plane. Under **−0.001 yd²** the corner bends inward and the join is refused; under **√0.001 = 0.0316
-  yd²** (the [small corner](#small-corners) limit) it is straight and dropped. The other corners are not looked at again. Both limits are sharp
+  yd²** it is straight;
+- accepts the join when the ring keeps 3 to 10 corners, and drops **every straight corner of the joined ring** in one walk (`MERGE_WALK`): from corner 1 on, corner 0 last, each measured between the corners that are left. [Evidence](#merge-walk). Both limits are sharp
   (32_23 / 29_19 / Hut03 + Hut04 + Tower, 1176 / 561 / 1464 here): inward 0.0001 1139 / 537 / 1464, 0.0005 1156 / 554 / 1467, 0.002 1148 / 534 / 1447, 0.003
   1132 / 530 / 1438; straight 0.01 1134 / 539 / 1443, 0.02 1146 / 548 / 1457, 0.028 1162 / 561 / 1464, 0.035 1173 / 561 / 1417, 0.045 1147 / 561 / 1385;
+- on 116 WMOs with the walk (29449 different rings): inward 0.0008 / 0.0009 / 0.00095 / 0.00105 / 0.0012 −33 / −30 / −1 / −7 / −19, straight² 0.0008 / 0.0009 / 0.0011 −85 / −34 / −32;
 - does not keep T-junctions (MSLK's partial links cover them);
 - finds neighbours by position, not by MOVT index: the bake worked on position-welded geometry;
 - in stage 2, drops input triangles under 0.01 yd² first (`WMO_FAN_MIN_AREA`; Barn polygon 601).
+
+<a id="merge-walk"></a>**The walk over the joined ring (verified).** 29_18 / 29_19 / 32_23 / 46_52 +26 / −3, +9 / −0, +3 / −0, +12 / −3 rings, 60_1 0; 116 WMOs +64 / −3 with the 0.01 yd² limit for source faces. It replaced a separate step that took the
+[small end corners](../Tools/PM4Research/wmo-floor-history.md#small-corners-before-the-walk) off each placed WMO polygon.
+
+- **The witness** is one HumanTwoStory polygon (`w_t6.py` scratch): a quad with corners 0, 1, 2, 3, where |a × b|² is 0.95, 0.46, 1.23 and 1.97 e-3, beside a triangle (1, s, 2). The first fan triangle (0, 1, 2) meets that neighbour before the rest of its own fan. Corner 1 lies almost on the line 0–s,
+  and float32 makes it bend a little out or in, depending on the placement. In all 13 readable copies where it bends out, or in by at most 0.00058 yd², the file has them joined, (0, s, 2) and (0, 2, 3); in all 10 where it bends in by 0.000996 or more it has (0, 2, 3) and (1, s, 2): the join
+  was refused, the fan joined, and its walk took corner 1 (0.46) first and then kept corner 0.
+- **The start:** from corner 0 or 2 instead of 1: 29_18 −16 / −15, 29_19 −11 / −2, 32_23 −2 / −2. With the 3D |a × b|² instead of the number on the receiver's plane: 29_18 −273, 29_19 −32.
+- **Everywhere:** in the merge of the fans alone 29_18 +15 / −1, 46_52 +4 / −5; in the last merge too +26 / −3, +10 / −3; in the merges of stage 1 the 116 WMOs +30 more, 46_52 +2; M2s no change.
+- **Open:** the exact inward limit. Joints over the corpus (`w_t11.py` scratch) with 0.90–0.98 e-3: 25 joined, 6 refused; 0.98–1.00: 6 and 9; 1.00–1.10: 6 and 36. Some of the refused ones have other reasons.
 
 Witnesses: the three barracks (48_18, 48_37, 50_29) have the same rooms in different triangle orders, and the PM4 floors differ exactly where the orders differ. The
 HumanTwoStory bench (32_23 uid 1113033, file polygons 879 / 880, local (18.1, −2.9, −0.2), `camGoto 4624.4 -364.4 282 0 -60`) has the stage-1 polygons t448 + t450 + t451 + t453, t452
@@ -737,31 +732,31 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 
 | field | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
-| polygons (MSUR) in both | 1843 / 1900 | 5739 / 5966 | 811 / 848 | 8539 / 9189 | 1042 / 1048 |
-| MSUR class, vertex count, object height | 1843 / 1843 | 5739 / 5739 | 811 / 811 | 8539 / 8539 | 1042 / 1042 |
-| MSUR link count | 1754 / 1843 | 5325 / 5739 | 756 / 811 | 7709 / 8539 | 1027 / 1042 |
-| MSUR normal, triangles (2e-7) | 625, 629 / 652 | 1866, 1871 / 2058 | 250, 251 / 299 | 3841, 3850 / 4170 | 792, 792 / 811 |
-| MSUR normal, 4+ corners (2e-7) | 1139, 1139 / 1188 | 3453, 3459 / 3662 | 483, 483 / 509 | 3641, 3701 / 4332 | 201, 204 / 231 |
-| MSUR distance, triangles (2 mm) | 625, 629 / 652 | 1866, 1872 / 2058 | 249, 251 / 299 | 3841, 3853 / 4170 | 792, 792 / 811 |
-| MSUR distance, 4+ corners (2 mm) | 1131, 1139 / 1188 | 3453, 3459 / 3662 | 483, 484 / 509 | 3656, 3694 / 4332 | 201, 208 / 231 |
-| next pair in the same order | 1826 / 1842 | 5679 / 5738 | 804 / 810 | 8330 / 8538 | 1041 / 1041 |
-| MSVT corners (1 mm) | 6783, 7031 / 7112 | 21273, 21804 / 22222 | 2943, 3016 / 3116 | 29575, 30831 / 30968 | 3303, 3385 / 3385 |
-| MSCN polygon points, triangles (6 mm) | 626, 647 / 652 | 1916, 2056 / 2061 | 263, 300 / 300 | 3905, 4155 / 4173 | 802, 811 / 811 |
-| MSCN polygon points, 4+ corners (6 mm) | 1079, 1191 / 1191 | 3315, 3676 / 3678 | 468, 511 / 511 | 3256, 4359 / 4366 | 194, 231 / 231 |
-| MSLK flag 1 (+ ours only) | 2674 / 2674 | 4986 / 4986 | 712 / 712 | 11188 / 11188, +8 | 2176 / 2176 |
-| MSLK flag 2 | 1506 / 1506, +39 | 8731 / 8733, +202 | 1119 / 1119, +19 | 7495 / 7514, +117 | 165 / 165, +11 |
+| polygons (MSUR) in both | 1846 / 1900 | 5762 / 5966 | 820 / 848 | 8548 / 9189 | 1042 / 1048 |
+| MSUR class, vertex count, object height | 1846 / 1846 | 5762 / 5762 | 820 / 820 | 8548 / 8548 | 1042 / 1042 |
+| MSUR link count | 1758 / 1846 | 5353 / 5762 | 768 / 820 | 7716 / 8548 | 1027 / 1042 |
+| MSUR normal, triangles (2e-7) | 630, 630 / 653 | 1876, 1878 / 2064 | 254, 255 / 302 | 3845, 3851 / 4172 | 792, 792 / 811 |
+| MSUR normal, 4+ corners (2e-7) | 1141, 1141 / 1190 | 3471, 3477 / 3680 | 489, 489 / 515 | 3642, 3702 / 4338 | 201, 204 / 231 |
+| MSUR distance, triangles (2 mm) | 630, 630 / 653 | 1875, 1879 / 2064 | 253, 255 / 302 | 3846, 3855 / 4172 | 792, 792 / 811 |
+| MSUR distance, 4+ corners (2 mm) | 1133, 1141 / 1190 | 3471, 3477 / 3680 | 489, 490 / 515 | 3658, 3696 / 4338 | 201, 208 / 231 |
+| next pair in the same order | 1827 / 1845 | 5702 / 5761 | 813 / 819 | 8337 / 8547 | 1041 / 1041 |
+| MSVT corners (1 mm) | 6796, 7044 / 7125 | 21378, 21907 / 22321 | 2981, 3054 / 3152 | 29593, 30871 / 31007 | 3303, 3385 / 3385 |
+| MSCN polygon points, triangles (6 mm) | 632, 653 / 653 | 1927, 2066 / 2067 | 267, 303 / 303 | 3914, 4167 / 4175 | 802, 811 / 811 |
+| MSCN polygon points, 4+ corners (6 mm) | 1081, 1193 / 1193 | 3329, 3693 / 3695 | 474, 517 / 517 | 3256, 4366 / 4373 | 194, 231 / 231 |
+| MSLK flag 1 (+ ours only) | 2676 / 2676 | 5018 / 5018 | 718 / 718 | 11192 / 11192, +8 | 2176 / 2176 |
+| MSLK flag 2 | 1516 / 1516, +38 | 8816 / 8818, +194 | 1151 / 1151, +17 | 7513 / 7528, +114 | 165 / 165, +11 |
 | MSLK flag 4 | 218 / 228, +33 | 421 / 431, +192 | 41 / 43, +29 | 1221 / 1254, +651 | 71 / 73, +3 |
-| flag byte, flag 2 links | 1506 / 1506 | 8731 / 8731 | 1119 / 1119 | 7490 / 7495 | 165 / 165 |
+| flag byte, flag 2 links | 1516 / 1516 | 8816 / 8816 | 1151 / 1151 | 7507 / 7513 | 165 / 165 |
 | flag byte, flag 4 links | 214 / 218 | 418 / 421 | 40 / 41 | 1203 / 1221 | 69 / 71 |
-| edge index, flag 2 links | 1498 / 1506 | 8690 / 8731 | 1112 / 1119 | 7427 / 7495 | 165 / 165 |
-| MSCN link points, flag 1 (3 mm) | 2606, 2670 / 2674 | 4784, 4984 / 4986 | 690, 712 / 712 | 10990, 11176 / 11188 | 2168, 2176 / 2176 |
-| MSCN link points, flag 2 (3 mm) | 1455, 1505 / 1506 | 8121, 8699 / 8731 | 1070, 1118 / 1119 | 5344, 7201 / 7495 | 65, 157 / 165 |
-| MSCN link points, flag 4 (3 mm) | 201, 212 / 218 | 346, 412 / 421 | 33, 38 / 41 | 1007, 1172 / 1221 | 66, 71 / 71 |
-| MSPV portal corners, flag 2 (1 cm) | 5720, 6043 / 6044 | 33272, 35026 / 35059 | 4370, 4484 / 4484 | 24698, 30302 / 30397 | 448, 660 / 664 |
-| MSPV portal corners, flag 4 (1 cm) | 791, 852 / 872 | 1479, 1677 / 1698 | 146, 156 / 168 | 4113, 4923 / 4962 | 262, 290 / 290 |
+| edge index, flag 2 links | 1508 / 1516 | 8775 / 8816 | 1144 / 1151 | 7443 / 7513 | 165 / 165 |
+| MSCN link points, flag 1 (3 mm) | 2608, 2672 / 2676 | 4818, 5016 / 5018 | 696, 718 / 718 | 10994, 11180 / 11192 | 2168, 2176 / 2176 |
+| MSCN link points, flag 2 (3 mm) | 1468, 1515 / 1516 | 8203, 8782 / 8816 | 1102, 1150 / 1151 | 5352, 7218 / 7513 | 65, 157 / 165 |
+| MSCN link points, flag 4 (3 mm) | 202, 212 / 218 | 354, 417 / 426 | 33, 38 / 41 | 1013, 1180 / 1229 | 66, 71 / 71 |
+| MSPV portal corners, flag 2 (1 cm) | 5769, 6083 / 6084 | 33615, 35364 / 35401 | 4496, 4612 / 4612 | 24712, 30371 / 30471 | 448, 660 / 664 |
+| MSPV portal corners, flag 4 (1 cm) | 791, 852 / 872 | 1518, 1697 / 1718 | 146, 156 / 168 | 4136, 4955 / 4994 | 262, 290 / 290 |
 | links to other tiles, flag 1 | 0 / 0 | 56 / 56 | 56 / 56 | 105 / 105 | 38 / 38 |
-| links to other tiles, flag 2 | 2 / 2 | 73 / 76 | 73 / 77 | 71 / 78 | 12 / 12 |
-| links to other tiles, flag 4 | 0 / 0 | 5 / 14, +2 | 3 / 9, +4 | 2 / 8 | 0 / 0 |
+| links to other tiles, flag 2 | 2 / 2 | 74 / 77 | 74 / 78 | 73 / 81 | 12 / 12 |
+| links to other tiles, flag 4 | 0 / 0 | 5 / 14, +2 | 3 / 9, +4 | 2 / 9 | 0 / 0 |
 | MPRR cells of the same type | 262133 / 262144 | – | – | 261700 / 262144 | 261909 / 262144 |
 | MPRR leaves (square, type, liquid height) | 8033 / 8059 | – | – | 7918 / 8500 | 3204 / 3595 |
 | MPRL contacts (leaf square, polygon) | 913 / 1146 | – | – | 655 / 920 | 260 / 389 |
@@ -780,7 +775,7 @@ Each stage alone, 32_23:
 | MPRL interior contacts | 95 / 99 (0 extra) | |
 | MPRL edge contacts | 823 / 1047 (79 extra) | what refuses the last ones is open |
 | MSLK same-tile links (owner, edge, target) | 4679 / 4698, flags 4679 | 80 extra |
-| MSUR class byte on matched WMO floors | 1297 / 1297 | |
+| MSUR class byte on matched WMO floors | 1300 / 1300 | |
 
 ## What is left
 
@@ -788,26 +783,26 @@ Each stage alone, 32_23:
 
 | | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
-| WMO floors | 1297 / 1349 (96%) | 5517 / 5734 (96%) | 729 / 766 (95%) | 8539 / 9189 (93%) | 1042 / 1048 (99%) |
-| generated | 1358 | 5729 | 766 | 9217 | 1046 |
+| WMO floors | 1300 / 1349 (96%) | 5540 / 5734 (97%) | 738 / 766 (96%) | 8548 / 9189 (93%) | 1042 / 1048 (99%) |
+| generated | 1356 | 5733 | 762 | 9225 | 1046 |
 | M2 floors | 546 / 551 | 222 / 232 | 82 / 82 | | |
 
-Each rule turned off alone (gained / lost): the [2 yd cells](#own-cut-passes) 32_23 +11 / −89, 29_18 +5 / −60, 29_19 0 / −7, 46_52 +157 / −537, 60_1 0 / −3; their octree order 0 / −15, 0, 0, +47 / −50, 0; the [one list](#tile-list) 0 / −6, +13 / −225, +1 / −59, +2 / −31, 0 / −1; the [small corners](#small-corners) +1 / −5, +5 / −5, +2 / −0, +2 / −20, 0.
+Each rule turned off alone (gained / lost): the [2 yd cells](#own-cut-passes) 32_23 +11 / −89, 29_18 +5 / −60, 29_19 0 / −7, 46_52 +157 / −537, 60_1 0 / −3; their octree order 0 / −15, 0, 0, +47 / −50, 0; the [one list](#tile-list) 0 / −6, +13 / −225, +1 / −59, +2 / −31, 0 / −1.
 
 <a id="misses"></a>
-**Where the misses are.** 962 of the 18086 recorded rings are missed (`rcdump3.py`, `recount3.py` scratch; one class per ring):
+**Where the misses are.** 918 of the 18086 recorded rings are missed (`rcdump3.py`, `recount3.py` scratch; one class per ring):
 
 | Cause | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 | all |
 |---|---|---|---|---|---|---|
-| own cut (own cutters over the uncut polygon, no change by a neighbour) | 51 | 12 | 3 | 565 | 0 | 631 |
-| the other objects or the corner pool changed our floor there | 0 | 195 | 18 | 0 | 0 | 213 |
-| neither (no cutter 0.03–2.05 yd over) | 1 | 5 | 1 | 55 | 0 | 62 |
-| a corner on the tile border | 0 | 5 | 15 | 30 | 6 | 56 |
+| own cut (own cutters over the uncut polygon, no change by a neighbour) | 48 | 1 | 1 | 559 | 0 | 609 |
+| the other objects or the corner pool changed our floor there | 0 | 185 | 14 | 0 | 0 | 199 |
+| neither (no cutter 0.03–2.05 yd over) | 1 | 4 | 0 | 54 | 0 | 59 |
+| a corner on the tile border | 0 | 4 | 13 | 28 | 6 | 51 |
 
-- **By model** (missed of recorded): on 46_52 Fortress 235 of 4267, the four Tuskarr huts 297 of 2991, Forge 89 of 1080, Tower 25 of 503; FARM 134 of 3782, HumanTwoStory 123 of 2718 (29_18 + 29_19); on 32_23 the footbridges 19 of 186.
-- **By own cutters over the uncut polygon:** none 296 of 12445 (2%), one 107 / 1685 (6%), two 134 / 2022 (7%), 3–5 179 / 1335 (13%), 6 or more 250 / 599 (42%).
-- **Shape:** the ring crosses ours 328, lies inside one of ours 320, ours is larger or smaller by a part 226, a union of ours 36, no floor of ours there 56.
-- **Near misses:** 472 have a generated ring with the same corner count and all corners right but one or two; 180 of them within 5 cm, 134 within 2 cm.
+- **By model** (missed of recorded): on 46_52 Fortress 236 of 4267, the four Tuskarr huts 289 of 2991, Forge 88 of 1080, Tower 25 of 503; FARM 123 of 3782, HumanTwoStory 99 of 2718 (29_18 + 29_19); on 32_23 the footbridges 19 of 186.
+- **By own cutters over the uncut polygon:** none 280 of 12446 (2%), one 104 / 1685 (6%), two 110 / 2022 (5%), 3–5 181 / 1335 (14%), 6 or more 243 / 598 (41%).
+- **Shape:** the ring crosses ours 329, lies inside one of ours 305, ours is larger or smaller by a part 197, a union of ours 32, no floor of ours there 55.
+- **Near misses:** 456 have a generated ring with the same corner count and all corners right but one or two; 180 of them within 5 cm, 134 within 2 cm.
 - **Other tiles** (111 WMO models with rings on two or more placements, without neighbours; `s1bench.py` scratch): 22690 of 24011 rings (94%), the models unchanged since the release 96%. A few of these misses are joins that miss a limit
   only at the place the test puts the model (float32).
 - **Order or not** (floors of other models under 2–6 cutters, `bound.py` scratch): 1675 of 2102 rings are right; on the floors with at most 5 cutters 1269 of 1473, the best order of the cutters 1395. So the order of the cutters is most of
@@ -817,10 +812,10 @@ Each rule turned off alone (gained / lost): the [2 yd cells](#own-cut-passes) 32
 
 1. **The own cut under three or more cutters** (46_52): the floors that contradict the [octree](#own-cut-passes). The [polygon order](#msvt-msvi) shows in which pass each part was made,
    without using the rings.
-2. **The cut over the tile** on 29_18 (195 misses): the 18 floors where [one cutter comes out of turn](#tile-list) (80 rings).
+2. **The cut over the tile** on 29_18 (185 misses): the 18 floors where [one cutter comes out of turn](#tile-list) (80 rings).
 3. **The gap links** ([the link rule](#link-rule)): what refuses the third of them the file lacks.
 4. **MPRL edge contacts**: [what refuses](#contact-rule) a third of those within the limits; likely the same rule as for the gap links.
-5. The tile border (56 rings; 16 of them [eight joins the file does not make](#merging)), the [M2 cases](#m2-floors).
+5. The tile border (51 rings; 16 of them [eight joins the file does not make](#merging)), the [M2 cases](#m2-floors).
 
 Single cases worth a look: DragonIsles_C MSUR 693 / 694 (60_1) need the placed WMO vertex at stored (868.824585, 32511.080078, 8.536629), which the group 2 merge of MOVI 1437 with
 1434 / 1436 / 1435 drops on a 74.952 yd edge, 0.0000137 yd inward. The footbridge 32_23 uid 1113551 (`camGoto 4741.4 -197.5 284 0 -60`): the file splits the deck along the handrail end.
@@ -995,14 +990,6 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 **Inside the clip, with one cutter** (4364 corners of the file, exact ones gained / lost): P's edges from another first edge 0 / −35 to −73, reversed +1 / −110; the heights first +1 / −265; the cutter flattened +5 / −366; the cutter from another
 corner +4 / −502; `CLIP_EPS` 0.03 / 0.04 / 0.045 / 0.055 / 0.06 / 0.07 +2 / −142, +2 / −77, 0 / −41, 0 / −108, 0 / −246, 0 / −543, for the heights alone 0.01 / 0.03 / 0.04 / 0.06 / 0.08 +1 / −129, 0 / −66, 0 / −31, 0 / −73, 0 / −261;
 the plane from the first three corners +2 / −211. The polygons of one object not cutting each other over the tile: +9 / −20 rings.
-
-**Which [small corners](#small-corners) go, and when** (2026-12-22, night; different rings of 116 WMOs)
-- Any corner, in model space, against the smallest first (29343 of 31346): from corner 1 to the last, then 0 +27 / −4, from corner 0 +13 / −10, backwards +14 / −8 (46_52 +5 / −1); starting over after a drop or not, the same.
-- The rest against corner 1 to the last, then 0. The end triangles of the fan under 0.01 yd² dropped first +8 / −0 (0.009 / 0.011 / 0.0125 yd² +4 / −0, +8 / −1, +5 / −1). With that: on every cut piece before the merge +3 / −6; without corner 0
-  +3 / −0; only corner 1 and the last +12 / −6 (the last kept after a small corner: +12 / −0, adopted), the last one first +12 / −10, corner 1 alone +15 / −19, the inner ones first +3 / −16.
-- After the fan has merged on the tile instead of before it: +13 / −26, 32_23 +1 / −1, 29_19 +3 / −0, 46_52 +4 / −10, 29_18 +6 / −7; at both places 0, on the tiles 29_19 +1 / −0, 46_52 +1 / −1, 29_18 +1 / −2.
-- What else could decide it: another polygon at the corner or along its edges (the file keeps 50 of 139 small corners with one, 41 of 99 without); the turn laid on the polygon's plane instead of |a × b| explains 4 of 11 corners kept against
-  the loop, but keeps one that the file drops.
 
 **Around the grid, the short side and the one list** (2026-12-22, evening)
 - Grid, on the 93 to 112 WMOs of other tiles (gained / lost rings): the floor's box 2 yd wider in xy −8 to −119 net, cutter boxes 2 yd further down +24 / −17 to a loss, the grid's corner at the model's box +98 / −163, cells truncated toward zero +28 / −19

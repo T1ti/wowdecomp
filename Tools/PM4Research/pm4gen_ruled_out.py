@@ -3672,6 +3672,31 @@ def _merge_own_pieces(rings):
     return [(pts[np.asarray(r)], len(t['members']) > 1) for r, t in zip(out, track)]
 
 
+def _drop_ears(S):
+    """The corner positions left of a WMO polygon S (stored coordinates) after its fan from corner 0 lost its small end triangles, while more
+    than 3 corners are left: first those under WMO_FAN_MIN_AREA, then those with |a x b|^2 under EAR_MIN_CROSS2. Corner 1 goes before the last
+    one, and the last one stays when the corner before it is small too: the merge of the fan drops that one."""
+    if WMO_EAR_ORDER != 'ends':
+        return _drop_ears_any(S)
+    S = np.asarray(S, np.float64).tolist()
+    idx = list(range(len(S)))
+
+    def cross2(k):
+        a, b, c = S[idx[k - 1]], S[idx[k]], S[idx[(k + 1) % len(idx)]]
+        ux, uy, uz, vx, vy, vz = b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - b[0], c[1] - b[1], c[2] - b[2]
+        n = np.array([uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx])
+        return float(n @ n)
+    for limit in (4 * WMO_FAN_MIN_AREA ** 2, EAR_MIN_CROSS2):
+        while len(idx) > 3:
+            if cross2(1) < limit:
+                del idx[1]
+            elif cross2(-1) < limit and (limit < EAR_MIN_CROSS2 or cross2(-2) >= limit):
+                del idx[-1]
+            else:
+                break
+    return idx
+
+
 def _drop_ears_any(S):
     """The kept corner positions of ring S after dropping corners under EAR_MIN_CROSS2, at any place (WMO_EAR_ORDER), while more than 3 are left."""
     S = np.asarray(S, np.float64).tolist()
