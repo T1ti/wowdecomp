@@ -1736,9 +1736,9 @@ def _clip_ring(R, s, eps, f32=False):
     return out if len(out) >= 3 and _has_area(out) else None
 
 
-def _edge_planes(P, f32=False, every=False):
+def _edge_planes(P, f32=False, every=False, raised=0):
     """The vertical planes through ring P's edges in ring order: (nx, ny, d), inside n.q - d >= 0. f32: the plane of three corners, the edge's
-    two and the first one raised by the clearance, its normal times the reciprocal of its length, through the edge's first corner; a _Build
+    two and the first one (raised=1: the second) raised by the clearance, its normal times the reciprocal of its length, through the edge's first corner; a _Build
     (_own_arithmetic): less rounded. An edge without length has none (every: None)."""
     m = len(P)
     sg = 1.0 if sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(m)) > 0 else -1.0
@@ -1750,8 +1750,9 @@ def _edge_planes(P, f32=False, every=False):
         if ln > 1e-6 and f32:
             ex, ey = _f32(bx - ax), _f32(by - ay)
             if CLIP_PRISM_SIDES:
-                up = _f32(_f32(P[i][2] + M2_CLEARANCE) - P[i][2])
-                ex, ey = _f32(ex * up), _f32(ey * up)
+                z = P[(i + raised) % m][2]
+                up, ez = _f32(_f32(z + M2_CLEARANCE) - P[i][2]), _f32(z - P[i][2])
+                ex, ey = _f32(_f32(ex * up) - _f32(ez * ex)), _f32(_f32(ey * up) - _f32(ez * ey))
             inv = r.inverse(1.0 / r.length(math.sqrt(r.squares(r.square(ex * ex) + r.square(ey * ey)))))
             nx, ny = _f32(-ey * inv) * sg, _f32(ex * inv) * sg
             out.append((nx, ny, _f32(r.product(nx * ax) + r.product(ny * ay))))
@@ -2689,7 +2690,7 @@ def _portal(A, e, B, f, near):
         nx, ny = A.edges[e][:2]
         a, b = A.P[e], A.P[(e + 1) % len(A.P)]
         out = [(_f32(q[0] - _f32(nx * LINK_GAP)), _f32(q[1] - _f32(ny * LINK_GAP)), q[2]) for q in (b, a)]
-        planes = _edge_planes([a, b] + out, True)
+        planes = _edge_planes([a, b] + out, True, raised=1)
     for nx, ny, d in planes:
         R = _clip_wall(R, _edge_sides(R, nx, ny, d, True))
         if R is None:

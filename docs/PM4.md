@@ -261,12 +261,14 @@ Portal vertices and u32 indices: the upright quad two polygons can pass through,
 **The portal of edge e of polygon A to edge f of B (verified, `pm4gen._portal`).** Every operation in float32; Sutherland–Hodgman, a corner within **0.01 yd** of a plane on it, the walk starting with the edge from the last corner to the first. **A crossing is reckoned from the corner the walk comes to** (c + (previous − c) t), unlike the [cut's](#cut-float32), which starts at the smaller one: of 741 corners of 46_52 that only one end gives, 713 are the walk's, and both ends agree on 29_18, 32_23 and 29_19, whose heights of 270 to 430 yd hide it:
 
 1. The wall on f: f1, f1 + 2 yd, f0 + 2 yd, f0.
-2. **Collinear:** clip by the planes of the edges before and after e only. The result stays where it is, on f. **Over a gap:** clip by the four sides of the rectangle from e to 1.0 yd in front of it.
+2. **Collinear:** clip by the planes of the edges before and after e only. The result stays where it is, on f. **Over a gap:** clip by the four sides of the rectangle from e to 1.0 yd in front of it: a, b, b − n, a − n in float32, in this order. <a id="rectangle-planes"></a>**Each of these planes goes through the side's two corners and the second one raised by 2 yd** (verified; in the [cut](#cut-float32) and for the planes of the polygon's own edges it is the first one). On a sloping edge the two differ in the normal's last bit: with it all 5912 corners of 46_52's gap portals and their 1453 graph points are the file's, before 5832 and 1434.
 3. Clip by A's plane (keep what is above), then by that plane through vertex 0 + 2 yd (keep what is below), distances summed (nx x + ny y) + nz z + d. Both d are made here, −((nx x + nz z) + ny y) at vertex 0; the MSUR's own d of an unmade triangle is summed x, y, z and one step off in some. Floors under WMO liquid: [their walls end at the surface](#liquid-floors).
 4. **Over a gap:** move every corner square onto e's plane (the crossing of a 10 yd segment with it). A portal of three corners is no portal.
 
-Recorded portals of the right corner count: collinear 11,201 of 11,287 (32_23, 60_1, 46_52), over a gap 1751 of 1771, within 1 cm; corners this clip made and the pool did not move, bit for bit: 681 of 694 on 32_23, 350 of 352 on 29_19, 52 of 56 on 60_1 (with the MSUR's d 645, 342, 46; no other corner or sum over 640, 332, 42). The tolerance: corners 3–10 mm beyond a side plane are kept in 153 of
+The planes' own d, corners this clip made bit for bit (with the file's polygons, before the last rules): 681 of 694 on 32_23, 350 of 352 on 29_19, 52 of 56 on 60_1, with the MSUR's d 645, 342, 46; no other corner or sum over 640, 332, 42. The tolerance: corners 3–10 mm beyond a side plane are kept in 153 of
 181 cases, farther ones never; for the heights 0.005 / 0.01 / 0.02 yd 1864 / 1872 / 1832 of 1888.
+
+**Every corner is the file's to the bit** on 32_23, 29_19, 29_18 and 46_52 but for those of 29_18's msur 2362, whose own normal is not, and 25 collinear ones (12 on 29_18, 13 on 46_52), to which [the pool](#portal-pool) gives another of two near places. On 60_1 only the collinear ones of [inexact floors](#misses) differ.
 
 **Pools.** MSPV holds every corner once, in order of first use in MSPI, whose windows are back to back in MSLK order. A corner within 10 mm on every axis of an earlier one is that one, but the portals of one polygon never share corners (all 2776
 pairs of equal corners on four tiles belong to one polygon). The points of the connections have the same pool (`pm4gen._PointPool`).
@@ -894,9 +896,9 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 | edge index, flag 2 links | 1723 / 1723 | 9431 / 9431 | 1222 / 1222 | 9399 / 9399 | 165 / 165 |
 | MSCN link points, flag 1 (3 mm) | 2730, 2730 / 2730 | 5230, 5232 / 5232 | 754, 754 / 754 | 11746, 11746 / 11746 | 2188, 2192 / 2192 |
 | MSCN link points, flag 2 (3 mm) | 1723, 1723 / 1723 | 9429, 9431 / 9431 | 1222, 1222 / 1222 | 9399, 9399 / 9399 | 126, 163 / 165 |
-| MSCN link points, flag 4 (3 mm) | 245, 245 / 245 | 497, 497 / 497 | 46, 46 / 46 | 1434, 1440 / 1453 | 72, 73 / 73 |
-| MSPV portal corners, flag 2 (1 cm) | 6916, 6916 / 6916 | 37866, 37873 / 37883 | 4896, 4896 / 4896 | 38076, 38088 / 38093 | 560, 660 / 664 |
-| MSPV portal corners, flag 4 (1 cm) | 980, 980 / 980 | 2004, 2004 / 2004 | 188, 188 / 188 | 5832, 5905 / 5912 | 298, 298 / 298 |
+| MSCN link points, flag 4 (3 mm) | 245, 245 / 245 | 497, 497 / 497 | 46, 46 / 46 | 1453, 1453 / 1453 | 72, 73 / 73 |
+| MSPV portal corners, flag 2 (1 cm) | 6916, 6916 / 6916 | 37866, 37873 / 37883 | 4896, 4896 / 4896 | 38080, 38088 / 38093 | 560, 660 / 664 |
+| MSPV portal corners, flag 4 (1 cm) | 980, 980 / 980 | 2004, 2004 / 2004 | 188, 188 / 188 | 5912, 5912 / 5912 | 298, 298 / 298 |
 | links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 128 / 128 | 41 / 41 |
 | links to other tiles, flag 2 | 2 / 2 | 89 / 89 | 89 / 89 | 101 / 101 | 12 / 12 |
 | links to other tiles, flag 4 | 0 / 0 | 15 / 15 | 10 / 10 | 9 / 9 | 0 / 0 |
@@ -1010,6 +1012,12 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
 
 **Links (MSLK existence)**
 <a id="ruled-links"></a>
+- <a id="portal-pool"></a>**Portal corners with two near places in the pool (open).** Of 890 corners with several earlier ones within 10 mm that lie more than 2 mm apart 25 (12 on 29_18, 13 on 46_52; on 32_23, 29_19 and 60_1 none) do not take the first. The one they take came in later, from another portal of the same polygon or from another polygon, nearer or farther. It is not the nearest, the newest, nor the one of the link's other direction. Tried:
+  - a tree of the points, each a node that halves the space (72 kinds: axis order, low, high or near side first, all points or only new places): 80 wrong or more;
+  - trees whose leaves hold 2 to 128 points (168 kinds; split at the mean, the median or the middle, the longest axis or by turns): 24 or more, so none explains one;
+  - cells of 1/2 to 1/64 yd, of 0.01 to 4 yd in hundredths, and the tile and the ADT cell halved, in the stored frame, from the world's centre or half a cell aside: at best 80% of the 25 have a border in between, and 36% of the others as well.
+  - Smallest case: 46_52, msur 7812's third link: (28130.27539, 25059.97461, 3.68107), earlier 3.68561 (by 5052) and 3.67170 (by 7544); the file has the second.
+- **The rectangle of a gap portal,** wrong portals of 2292 (four tiles; before 31, now 0): its depth 1 ± 0.000001 yd 33 and 35, ± 0.0001 yd 108 and 133; the sides in any other order 134 or more; the heights first 1338 or more; the back plane parallel to e 33; raised by 1, 3, 4, 100 yd 31, 106, 36, 110; its normal divided or made 1 long otherwise 37 or more; the two short sides cannot tell which corner is raised.
 - **A portal's middle:** 18 other ways to sum it, 46_52 at best 8 / 4 wrong for 4 / 2; the recorded graph points are summed from the first corner on (9002 of 9066, from the last 3751). A limit of its own for u + v is a trade.
 
 <a id="sight-tests"></a>**Sight lines at a WMO's slack** (2026-12-24). 717 pairs of links on 34 tiles hang on it alone: 381 clear, 336 blocked. Wrong of them:
