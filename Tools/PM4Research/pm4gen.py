@@ -66,7 +66,10 @@ CONTACT_SIDE = 2.0                  # yd along s1 (not s0) from the cell's centr
 CONTACT_STEP = 1.5                  # yd in height from the cell's ground to the polygon's plane at the point, up or down
 CONTACT_EYE, CONTACT_AIM = 1 / 3, 1.0       # yd over the leaf's ground and over the contact: the line that must be free
 CONTACT_SAME = 0.1                  # yd (xy): contacts this close, in one leaf or two that touch, are one: the shortest way stays
-CONTACT_CLEAR = 2.0                 # yd in height (stand-in, see contacts())
+CONTACT_CLEAR = 2.0                 # yd over a floor: a way this low over it (from the cell's ground to CONTACT_AIM over the point) crosses it
+CONTACT_BELOW = 1.0                 # yd: ... and this little under it
+CONTACT_ACROSS = 0.01               # yd (xy) a way must run over a floor to cross it
+CONTACT_CONE = math.cos(math.radians(30))       # a contact of the crossed floor within this angle (xy) makes the way redundant
 # The bake's ground: 13 points of a 5 x 5 lattice over an ADT cell (row, column), each the middle of two of the cell's vertices: a b top left and
 # right, c d bottom, m inner. Three take the top right vertex for another one: (2, 0) is not a c, (3, 1) not c m, (4, 2) not c d.
 GROUND_POINTS = {(0, 0): 'aa', (0, 2): 'ab', (0, 4): 'bb', (1, 1): 'am', (1, 3): 'bm', (2, 0): 'bc', (2, 2): 'mm', (2, 4): 'bd',
@@ -1027,10 +1030,10 @@ def leaf_list(nodes, order):
     return out
 
 
-def cell_centre(tile, cell, first, cells):
-    """The centre of a cell along one axis (stored frame) as the bake has it, in float32: the box of the chunk halved down to the leaf (its first
-    cell, its cells a side), then the cells before it and half a cell."""
-    side, chunk, step = (float(np.float32(TILE / n)) for n in (1, 16, CELLS))
+def leaf_range(tile, first, cells):
+    """Low and high end of a leaf along one axis (stored frame) as the bake has them, in float32: the box of the chunk halved down to the leaf
+    (its first cell, its cells a side)."""
+    side, chunk = float(np.float32(TILE)), float(np.float32(TILE / 16))
     low = _f32(_f32(tile * side) + _f32(first // 32 * chunk))
     high, at, size = _f32(low + chunk), first // 32 * 32, 32
     while size > cells:
@@ -1040,7 +1043,13 @@ def cell_centre(tile, cell, first, cells):
             low, at = middle, at + size
         else:
             high = middle
-    return _f32(_f32(low + _f32((cell - first) * step)) + _f32(step / 2))
+    return low, high
+
+
+def cell_centre(tile, cell, first, cells):
+    """The centre of a cell along one axis: the leaf's low end, then the cells before it and half a cell."""
+    step = float(np.float32(TILE / CELLS))
+    return _f32(_f32(leaf_range(tile, first, cells)[0] + _f32((cell - first) * step)) + _f32(step / 2))
 
 
 def contact_point(sides, c0, c1):
@@ -1077,9 +1086,9 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
                           from CONTACT_EYE over the cell to CONTACT_AIM over the point free (seen: the sight() of the objects). Stored at the
                           plane or at the ground of the cell the point lies in (cell_ground), whichever is higher.
     All in float32, as the bake has it.
-    Of contacts at one place the shortest stays (_shortest_ways). Standing in for a refusal that is not known: no edge point with another
-    polygon on the straight way to it. ground: cell_ground(); water: MH2O heights per cell. Returns a list of dicts in MPRL order
-    (leaf order, then polygon index)."""
+    Of contacts at one place the shortest stays (_shortest_ways); then those that cross a floor which has a contact in their direction go
+    (_without_redundant). ground: cell_ground(); water: MH2O heights per cell. Returns a list of dicts in MPRL order (leaf order, then polygon
+    index)."""
     if not polys:
         return []
     lo, hi = np.array([np.min(P, 0) for P in polys], float), np.array([np.max(P, 0) for P in polys], float)
@@ -1125,9 +1134,54 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
     a, b = np.array([r['from'] for r in out]), np.array([r['p'] for r in out])
     keep = np.array([r['edge'] < 0 for r in out])
     edge = np.flatnonzero(~keep)
-    edge = edge[~seen.hit(a[edge] + [0, 0, CONTACT_EYE], b[edge] + [0, 0, CONTACT_AIM])]
-    keep[edge] = [not _floor_between(a[q], b[q], out[q]['surface'], polys, lo, hi, normals_, ds) for q in edge]
-    return _shortest_ways([r for r, w in zip(out, keep) if w])
+    keep[edge] = ~seen.hit(a[edge] + [0, 0, CONTACT_EYE], b[edge] + [0, 0, CONTACT_AIM])
+    for r in out:
+        x0, y0, x1, _ = r['rect']
+        r['way'] = [_f32(p - _f32(_f32(low + high) * 0.5)) for p, (low, high) in zip(r['p'], (leaf_range(y, y0, x1 - x0 + 1), leaf_range(x, x0, x1 - x0 + 1)))]
+    return _without_redundant(_shortest_ways([r for r, w in zip(out, keep) if w]), polys, lo, hi, normals_, ds)
+
+
+def _without_redundant(found, polys, lo, hi, normals_, ds):
+    """The contacts without the redundant ones: on an edge, its way (from the cell to the point) crosses the floor of another polygon, and that
+    polygon has a contact, from whatever leaf, within CONTACT_CONE of the direction from the leaf's centre to the point. They are all there at the
+    start and go one by one in list order (leaf by leaf); one that is gone makes no other redundant."""
+    of = collections.defaultdict(dict)
+    for k, r in enumerate(found):
+        w = math.hypot(*r['way'])
+        if w > 0:
+            of[r['surface']][k] = (r['way'][0] / w, r['way'][1] / w)
+    gone = set()
+    for k, r in enumerate(found):
+        i = r['surface']
+        if r['edge'] < 0 or k not in of[i]:
+            continue
+        u = of[i][k]
+        if any(j != i and any(u[0] * v[0] + u[1] * v[1] > CONTACT_CONE for v in of[j].values())
+               for j in _crossed_floors(r['from'], r['p'], polys, lo, hi, normals_, ds) if j in of):
+            gone.add(k)
+            del of[i][k]
+    return [r for k, r in enumerate(found) if k not in gone]
+
+
+def _crossed_floors(a, b, polys, lo, hi, normals_, ds):
+    """The polygons over whose floor the straight way from a to CONTACT_AIM over b runs, CONTACT_BELOW under it to CONTACT_CLEAR over it."""
+    a, b = np.asarray(a, float), np.asarray(b, float) + [0, 0, CONTACT_AIM]
+    length, out = math.hypot(b[0] - a[0], b[1] - a[1]), []
+    for i in np.flatnonzero(np.all((hi[:, :2] >= np.minimum(a, b)[:2]) & (lo[:, :2] <= np.maximum(a, b)[:2]), 1)):
+        P = np.asarray(polys[i], float)
+        E = np.roll(P, -1, 0) - P
+        side = np.sign((P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1]).sum())
+        da, db = (side * (E[:, 0] * (q[1] - P[:, 1]) - E[:, 1] * (q[0] - P[:, 0])) for q in (a, b))
+        if np.any((da < 0) & (db < 0)):
+            continue
+        t0 = max([0.0] + [u / (u - v) for u, v in zip(da, db) if u < 0])
+        t1 = min([1.0] + [u / (u - v) for u, v in zip(da, db) if v < 0 <= u])
+        if (t1 - t0) * length <= CONTACT_ACROSS:
+            continue
+        h = [q[2] - plane_z(normals_[i], ds[i], q[0], q[1]) for q in (a + (b - a) * t for t in (t0, t1))]
+        if max(h) >= -CONTACT_BELOW and min(h) <= CONTACT_CLEAR:
+            out.append(int(i))
+    return out
 
 
 def _shortest_ways(found):
@@ -1166,24 +1220,6 @@ def _waterline(P, w, lo, hi):
         u, v = sorted(((lo[k] - a[k]) / d[k], (hi[k] - a[k]) / d[k]))
         t0, t1 = max(t0, u), min(t1, v)
     return a + d * (t0 + t1) / 2 if t0 <= t1 else None
-
-
-def _floor_between(a, b, own, polys, lo, hi, normals_, ds):
-    """Another polygon than own lies on the straight way from a to b (within CONTACT_CLEAR yd of it in height); the last 0.05 yd do not count."""
-    f = np.linspace(0, 1, 41)[1:-1, None]
-    W = (a + (b - a) * f)[(1 - f[:, 0]) * np.hypot(*(b - a)[:2]) > 0.05]
-    if not len(W):
-        return False
-    for i in np.flatnonzero(np.all((hi >= W.min(0) - [0, 0, CONTACT_CLEAR]) & (lo <= W.max(0) + [0, 0, CONTACT_CLEAR]), 1)):
-        if i == own:
-            continue
-        P = np.asarray(polys[i], float)
-        E = np.roll(P, -1, 0) - P
-        c = E[:, None, 0] * (W[None, :, 1] - P[:, None, 1]) - E[:, None, 1] * (W[None, :, 0] - P[:, None, 0])
-        inside = np.all(c > 1e-6, 0) | np.all(c < -1e-6, 0)
-        if np.any(inside & (np.abs(plane_z(normals_[i], ds[i], W[:, 0], W[:, 1]) - W[:, 2]) < CONTACT_CLEAR)):
-            return True
-    return False
 
 
 # ================================================================ the directed merge
