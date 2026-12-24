@@ -97,5 +97,6 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | a model's links as a tile's: in the tree, uncut, cut, joined (`_linked_floors`, 2026-12-24); 60_1 emits 1048, before 1049 | 5734 / 5734 | 9185 / 9195 | 1349 / 1351 | | 766 / 766 | +1 / −1 |
 | faces under their group's liquid cut at the surface, the part below a floor of its own (`wmo_floor_faces`, 2026-12-24): 49_51 703 → 736 / 738, 49_28 2790 → 2822 / 2837, 16_37 the same 5010 / 5037 | 5734 / 5734 | 9185 / 9195 | 1349 / 1351 | | 766 / 766 | 0 |
 | an edge has one shared link, so the copy of a floor that is there twice has none (`link_floors`, 2026-12-24) | 5734 / 5734 | 9185 / 9191 | 1349 / 1351 | | 766 / 766 | 0 |
+| the tile's tree is 8 levels deep instead of leaves of 66 yd: the floors stay, every link of an edge is in the file's order (`TILE_TREE_DEPTH`, 2026-12-24) | 5734 / 5734 | 9185 / 9190 | 1349 / 1351 | | 766 / 766 | 0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).

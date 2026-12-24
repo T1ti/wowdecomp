@@ -167,7 +167,7 @@ WMO_OWN_INPLACE = 'passes'
 # around 0,0,0), 'loops' (_cell_loops), 'groups' (one WMO group after the other, _own_cut_groups)
 OWN_CUT_ORDER = 'tree'
 OWN_TREE_LEAF = 2    # a node of _Tree this many whole yards long (high - low) or less is a leaf: a WMO's own cut
-TILE_TREE_LEAF = 66  # the same for the cut over the tile (56 to 70 give the same floors) and its links (66 to 70); None: the order the polygons were made
+TILE_TREE_DEPTH = 8  # the tree of a tile, for the cut over the tile and its links, is halved this often everywhere; None: the order the polygons were made
 OWN_PASS_LIMIT = 200  # safety: passes over one list (_own_cut_passes, _list_passes)
 # the writer's finish_polygon (edges under MIN_EDGE collapsed, polygons under MIN_AREA_3D dropped) on each stage-1
 # polygon in model space before stage 2 fans it (5 tiles +26 / -18; the edge limit peaks at MIN_EDGE: 46_52 0.08 6808,
@@ -2181,11 +2181,11 @@ class _Floor:
 
 class _Tree:
     """The k-d tree a list's cutters come out of: a node is a box of whole cells, low and high included; the longest axis (of equal ones y,
-    then the height) is halved, low half [low, mid], high half [mid + 1, high], until no axis is longer than leaf. The low half is read
-    first. A polygon is in every leaf that its box, one yard larger on every side and then cut to whole yards, touches."""
+    then the height) is halved, low half [low, mid], high half [mid + 1, high], until no axis is longer than leaf or depth times. The low
+    half is read first. A polygon is in every leaf that its box, one yard larger on every side and then cut to whole yards, touches."""
 
-    def __init__(self, low, high, leaf):
-        self.low, self.high, self.leaf, self.paths = [int(v) for v in low], [int(v) for v in high], leaf, {}
+    def __init__(self, low, high, leaf=0, depth=99):
+        self.low, self.high, self.leaf, self.depth, self.paths = [int(v) for v in low], [int(v) for v in high], leaf, depth, {}
 
     def first(self, box, other):
         """The first leaf the boxes of a floor and of a cutter share, as the turns from the root (0 low, 1 high): leaves sort in reading order."""
@@ -2195,7 +2195,7 @@ class _Tree:
             a, b, path = list(self.low), list(self.high), []
             while True:
                 k = max((1, 2, 0), key=lambda k: b[k] - a[k])
-                if b[k] - a[k] <= self.leaf:
+                if b[k] - a[k] <= self.leaf or len(path) == self.depth:
                     break
                 mid = (a[k] + b[k]) >> 1
                 if cell[k] <= mid:
@@ -2411,7 +2411,7 @@ def _one_list(x, y, objs, cuts=True):
         ring = [tuple(q) for q in np.asarray(ring, np.float32).astype(np.float64).tolist()]
         walk.append(_Entry(tris[members[0]][1], ring, (0, joined, len(walk)), False, joined))
     if cuts:
-        walk = _list_passes(walk, _Tree(*tile_box(x, y), TILE_TREE_LEAF) if TILE_TREE_LEAF else None)
+        walk = _list_passes(walk, _Tree(*tile_box(x, y), depth=TILE_TREE_DEPTH) if TILE_TREE_DEPTH else None)
     floors = {id(o): [] for o in objs}
     order = []
     for place, q in _list_floors(walk):
@@ -2866,7 +2866,7 @@ def tile_links(x, y, polys, objs, around=None):
                 sets.append(q)
         if t != (x, y):
             solid += o
-    trees = {t: _Tree(*tile_box(*t), TILE_TREE_LEAF) for t in {t for t, _ in tiles}}
+    trees = {t: _Tree(*tile_box(*t), depth=TILE_TREE_DEPTH) for t in {t for t, _ in tiles}}
     box = [(*q['raw'].min(0), *q['raw'].max(0)) for q in sets]
 
     def order(a, b):        # the owner's tile: leaf by leaf over its box, in a leaf as they were made; then the other tiles, by index
