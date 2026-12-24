@@ -1817,7 +1817,7 @@ def _clip_cut_piece(P, C, clearance, finish=True, f32=False, made=True):
     R = _clipped_cutter(P, C, clearance, f32, made)
     if R is None:
         return None
-    if CLIP_EDGE_MIN2 and any((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 < CLIP_EDGE_MIN2
+    if CLIP_EDGE_MIN2 and any((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 + (b[2] - a[2]) ** 2 < CLIP_EDGE_MIN2
                               for a, b in zip(R, R[1:] + R[:1])):
         return None
     rest = []
