@@ -18,6 +18,9 @@
 #include "WoW/Source/WorldClient/CMapChunk.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WorldClient/MapObjGroup.h"
+#ifdef WOWDECOMP_TOOL_FEATURES
+#include "WoW/Source/WorldClient/WorldEditHooks.h"
+#endif
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/CFrustum.h"
 #include "Engine/Source/Tempest/CiRect.h"
@@ -242,6 +245,13 @@ void CChunkLiquid::BuildVertices(const C44Matrix* transform, uint32_t stride, C3
 
             if (*color) {
                 **color = 0xFFFFFFFF;
+#ifdef WOWDECOMP_TOOL_FEATURES
+                if (WorldEditGetLiquidColors()) {
+                    const uint8_t depth = depthCoords ? this->m_vtxData->GetDepth(index) : 0;
+                    const CImVector editorColor = WorldEditGetLiquidColors()->chunk(this->topLeftCoords + *vert, this->type, depth);
+                    memcpy(*color, &editorColor, sizeof(editorColor));
+                }
+#endif
                 *color = reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(*color) + stride);
             }
 

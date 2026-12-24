@@ -43,6 +43,9 @@
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/World.h"
+#ifdef WOWDECOMP_TOOL_FEATURES
+#include "WoW/Source/WorldClient/WorldEditHooks.h"
+#endif
 #include "WoW/Source/WorldClient/MapLight.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
 #include "WoW/Source/WorldClient/DayNight.h"
@@ -222,6 +225,9 @@ int16_t CMapChunk::CreateIndices(char* buf, int32_t baseVertex) {
     for (int row = 0; row < TERRAIN_TILES_PER_CHUNK_AXIS; ++row) {
         for (int col = 0; col < TERRAIN_TILES_PER_CHUNK_AXIS; ++col) {
             int holeMaskIndex = (row / 2) * 4 + (col / 2);
+#ifdef WOWDECOMP_TOOL_FEATURES
+            if (!WorldEditIgnoresHoles())
+#endif
             if (this->header->holes & CMap::s_holeMask[holeMaskIndex])
                 continue;
 

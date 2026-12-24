@@ -354,6 +354,12 @@ namespace Liquid {
     void SetSpecularEnabled(BOOL enabled);
     int32_t UseCameraRelativeCoords();
     float WorldCoordScale();
+#ifdef WOWDECOMP_TOOL_FEATURES
+    // Tool features: the water materials (CMaterialWater, CMaterialWaterNoSpec) draw the colors of the vertices and
+    // nothing else, for the map stitcher (WowEditMapStitcher.h). In place of their textures, one white and one black
+    // without alpha; nullptr: off.
+    void SetPlainWater(CGxTex* whiteTexture, CGxTex* blackTexture);
+#endif
 }
 
 // INLINED

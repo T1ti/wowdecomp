@@ -872,6 +872,12 @@ void CWorldScene::AddDoodadDefModelToModelScene(CMapDoodadDef* doodadDef) {
         return;
     }
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+    if (WorldEditHidesDoodad(doodadDef)) {
+        return;
+    }
+#endif
+
     doodadDef->distanceToCamera = doodadDef->sphere.c.y * CWorldScene::camPlane.n.y + doodadDef->sphere.c.z * CWorldScene::camPlane.n.z + doodadDef->sphere.c.x * CWorldScene::camPlane.n.x + CWorldScene::camPlane.d - doodadDef->sphere.r;
 
     float alpha = 1.0f;

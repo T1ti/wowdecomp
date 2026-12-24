@@ -1,4 +1,5 @@
 #include "WowEdit/Source/App/WowEditInput.h"
+#include "WowEdit/Source/App/WowEditMapStitcher.h"
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
@@ -90,6 +91,11 @@ static int32_t OnMouseDown(const void* data, void* param) {
     if (mouse->button == MOUSE_BUTTON_RIGHT) {
         CancelClicks();
         WowEditCameraStartLook(mouse->x, mouse->y);
+        return 0;
+    }
+
+    // The view shows a minimap tile, not what the tools would pick.
+    if (WowEditMapStitcherIsRunning()) {
         return 0;
     }
 

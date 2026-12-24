@@ -27,6 +27,9 @@ namespace Liquid {
         /* 0020 */ CGxBatch m_batch;
         /* 0030 */ EGxVertexBufferFormat m_vtxFormat;
         /* 0034 */ C44Matrix m_transform;
+#ifdef WOWDECOMP_TOOL_FEATURES
+        uint32_t m_liquidColorsSeen = 0; // WorldEditLiquidColorsChanged
+#endif
 
         public:
         ~CChunkGeomFactory() override;
@@ -57,6 +60,9 @@ namespace Liquid {
         /* 0020 */ float m_texCoord1ValueX;
         /* 0024 */ int32_t unused_0024;
         /* 0028 */ TSGrowableArray<uint8_t> m_sharedVerts[2];
+#ifdef WOWDECOMP_TOOL_FEATURES
+        uint32_t m_liquidColorsSeen = 0; // WorldEditLiquidColorsChanged
+#endif
 
         public:
         ~CMeshGeomFactory() override;

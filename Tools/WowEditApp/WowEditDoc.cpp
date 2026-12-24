@@ -6,6 +6,7 @@
 #include "WowEdit/Source/App/WowEditAssets.h"
 #include "WowEdit/Source/App/WowEditBakedNpcs.h"
 #include "WowEdit/Source/App/WowEditLowDetail.h"
+#include "WowEdit/Source/App/WowEditMapStitcher.h"
 #include "WowEdit/Source/App/WowEditMapSession.h"
 #include "WowEdit/Source/App/WowEditSession.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
@@ -31,6 +32,10 @@ BEGIN_MESSAGE_MAP(CWowEditDoc, CDocument)
     ON_UPDATE_COMMAND_UI(ID_PROJECT_REBUILD_LOW_DETAIL, &CWowEditDoc::OnUpdateReloadAssets)
     ON_COMMAND(ID_PROJECT_REBUILD_ZONE_MAP, &CWowEditDoc::OnRebuildZoneMap)
     ON_UPDATE_COMMAND_UI(ID_PROJECT_REBUILD_ZONE_MAP, &CWowEditDoc::OnUpdateReloadAssets)
+    ON_COMMAND_RANGE(ID_PROJECT_MINIMAP_TILE, ID_PROJECT_MINIMAP_MAP, &CWowEditDoc::OnRenderMinimap)
+    ON_UPDATE_COMMAND_UI_RANGE(ID_PROJECT_MINIMAP_TILE, ID_PROJECT_MINIMAP_MAP, &CWowEditDoc::OnUpdateRenderMinimap)
+    ON_COMMAND(ID_PROJECT_MINIMAP_STOP, &CWowEditDoc::OnStopMinimap)
+    ON_UPDATE_COMMAND_UI(ID_PROJECT_MINIMAP_STOP, &CWowEditDoc::OnUpdateStopMinimap)
     ON_COMMAND(ID_PROJECT_EXPORT_PATCH, &CWowEditDoc::OnExportPatch)
     ON_UPDATE_COMMAND_UI(ID_PROJECT_EXPORT_PATCH, &CWowEditDoc::OnUpdateExportPatch)
     ON_COMMAND(ID_EDIT_UNDO, &CWowEditDoc::OnEditUndo)
@@ -211,6 +216,45 @@ void CWowEditDoc::OnRebuildZoneMap() {
     AfxMessageBox(text, MB_OK | (result == WOWEDITZONEMAP_REBUILT && !failed ? MB_ICONINFORMATION : MB_ICONWARNING));
 }
 
+// Project > Render Minimap (WowEditMapStitcher.h). The view renders the tiles over its next frames.
+void CWowEditDoc::OnRenderMinimap(UINT id) {
+    const WOWEDITSTITCH which = id == ID_PROJECT_MINIMAP_TILE ? WOWEDITSTITCH_TILE : id == ID_PROJECT_MINIMAP_PROJECT ? WOWEDITSTITCH_PROJECT : WOWEDITSTITCH_MAP;
+    const uint32_t count = WowEditMapStitcherCount(which);
+
+    if (!count) {
+        AfxMessageBox(which == WOWEDITSTITCH_TILE      ? _T("The camera is not over a tile of the map.")
+                      : which == WOWEDITSTITCH_PROJECT ? _T("The project has no tiles of the open map. Save an edit first, or render this tile or the whole map.")
+                                                       : _T("The open map has no terrain, so it has no minimap tiles."),
+            MB_OK | MB_ICONINFORMATION);
+        return;
+    }
+
+    if (which != WOWEDITSTITCH_TILE) {
+        CString text;
+        text.Format(_T("Render %u minimap tiles into the project's textures\\Minimap folder? Tiles already there are replaced. The view shows each tile as it renders; Esc stops."), count);
+
+        if (AfxMessageBox(text, MB_OKCANCEL | MB_ICONQUESTION) != IDOK) {
+            return;
+        }
+    }
+
+    if (!WowEditMapStitcherStart(which)) {
+        AfxMessageBox(_T("The minimap could not be rendered (see the console)."), MB_OK | MB_ICONWARNING);
+    }
+}
+
+void CWowEditDoc::OnUpdateRenderMinimap(CCmdUI* cmdUI) {
+    cmdUI->Enable(this->GetMapId() >= 0 && !WowEditMapStitcherIsRunning());
+}
+
+void CWowEditDoc::OnStopMinimap() {
+    WowEditMapStitcherStop();
+}
+
+void CWowEditDoc::OnUpdateStopMinimap(CCmdUI* cmdUI) {
+    cmdUI->Enable(WowEditMapStitcherIsRunning());
+}
+
 // Project > Bake NPC Textures (WowEditBakedNpcs.h): the missing ones, and those of the project again if asked: their
 // records may have changed since, but a texture may also be someone's own work.
 void CWowEditDoc::OnBakeNpcs() {
@@ -351,13 +395,18 @@ void CWowEditDoc::PutDownTools(const CEditTool* except) {
 }
 
 void CWowEditDoc::OnToolNone() {
+    if (WowEditMapStitcherIsRunning()) {
+        WowEditMapStitcherStop();
+        return;
+    }
+
     if (this->m_session) {
         this->PutDownTools();
     }
 }
 
 void CWowEditDoc::OnUpdateToolNone(CCmdUI* cmdUI) {
-    bool any = false;
+    bool any = WowEditMapStitcherIsRunning();
 
     if (this->m_session) {
         for (CEditTool* tool : this->m_tools) {

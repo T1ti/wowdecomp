@@ -151,6 +151,28 @@ void Liquid::SetShaderConstants() {
     g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, reinterpret_cast<const float*>(&Liquid::s_psConstants), 6);
 }
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+static CGxTex* s_plainWaterTextures[2];
+
+void Liquid::SetPlainWater(CGxTex* whiteTexture, CGxTex* blackTexture) {
+    s_plainWaterTextures[0] = whiteTexture;
+    s_plainWaterTextures[1] = blackTexture;
+}
+
+// psLiquidWater: the light times the vertex color times the first texture, plus the second.
+static void ApplyPlainWater(CM2Lighting& lighting) {
+    if (s_plainWaterTextures[0]) {
+        lighting.m_lightCount = 0;
+        lighting.m_sunAmbient = C3Vector(1.0f, 1.0f, 1.0f);
+        lighting.m_sunDiffuse = C3Vector(0.0f, 0.0f, 0.0f);
+        lighting.m_sunSpecular = C3Vector(0.0f, 0.0f, 0.0f);
+        Liquid::SetShaderLighting(lighting);
+        g_theGxDevicePtr->RsSet(GxRs_Texture0, s_plainWaterTextures[0]);
+        g_theGxDevicePtr->RsSet(GxRs_Texture1, s_plainWaterTextures[1]);
+    }
+}
+#endif
+
 static constexpr uint32_t MAX_RAD_WAVES = 3;
 static constexpr uint32_t MAX_DIR_WAVES = 3;
 
@@ -741,6 +763,9 @@ void Liquid::CMaterialWater::Render(Liquid::IEnvironment* environment, Liquid::I
     Liquid::s_vsConstants.m_texTransforms[0] = texMatrix0;
 
     g_theGxDevicePtr->RsSet(GxRs_Texture1, texture1);
+#ifdef WOWDECOMP_TOOL_FEATURES
+    ApplyPlainWater(lighting);
+#endif
     Liquid::SetShaderConstants();
 
     uint32_t lightCount = lighting.m_lightCount;
@@ -813,6 +838,9 @@ void Liquid::CMaterialWaterNoSpec::Render(Liquid::IEnvironment* environment, Liq
     Liquid::s_vsConstants.m_texTransforms[0] = texMatrix0;
 
     g_theGxDevicePtr->RsSet(GxRs_Texture1, texture1);
+#ifdef WOWDECOMP_TOOL_FEATURES
+    ApplyPlainWater(lighting);
+#endif
     Liquid::SetShaderConstants();
 
     uint32_t lightCount = lighting.m_lightCount;

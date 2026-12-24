@@ -16,6 +16,8 @@
 
 #include <cstdint>
 
+class C3Vector;
+
 enum WOWEDITVIEW : int32_t {
     WOWEDITVIEW_GRID,
     WOWEDITVIEW_AREAS,
@@ -78,6 +80,11 @@ bool WowEditIsViewToggleLocked(int32_t view);
 // From the map's opening: See-Through WMOs (WorldEditHooks.h) on for a map without terrain, whose world is its
 // WMOs (the WDT's global WMO: dungeons and other instances), off for the others. During game view, for when it ends.
 void WowEditViewTogglesMapOpened(bool wmoOnly);
+
+// The light's direction from the game's sun at noon.
+C3Vector WowEditGetNoonSunDirection();
+// The editor's own, for after another was set (WorldEditSetBackgroundColor).
+void WowEditResetBackgroundColor();
 
 // The switches the world view reads as it draws.
 // Animations: the doodads' animations, particles and ribbons play (off: CM2Scene time stands still).

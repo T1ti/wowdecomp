@@ -14,6 +14,7 @@
 #include "Engine/Source/Model2/M2Cache.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/Gx.h"
+#include "Engine/Source/Gxu/Gxu.h"
 #include "Engine/Source/Gxu/GxuDebugDraw.h"
 #include "Engine/Source/Model2/M2Scene.h"
 #include "Engine/Source/Os/Time.h"
@@ -57,6 +58,7 @@
 #include "WowEdit/Source/App/WowEditLocationInfo.h"
 #include "WowEdit/Source/App/WowEditMapSession.h"
 #include "WowEdit/Source/App/WowEditOverlays.h"
+#include "WowEdit/Source/App/WowEditMapStitcher.h"
 #include "WowEdit/Source/App/WowEditPlacement.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditPathing.h"
@@ -530,6 +532,7 @@ static void QueueEditorOverlays(const CSimpleCamera& camera) {
 
     WowEditStatsDraw();
     WowEditCameraToolsDraw(camera);
+    WowEditMapStitcherDraw();
 
     if (WowEditGetMarkers()) {
         C3Vector ground;
@@ -572,8 +575,9 @@ static void QueueEditorOverlays(const CSimpleCamera& camera) {
     }
 }
 
-// CGWorldFrame::OnWorldRender, the world part (see the host contract above).
-static void RenderWorld(float elapsedSec) {
+// CGWorldFrame::OnWorldRender, the world part (see the host contract above). Without overlays: the world alone, for the
+// map stitcher.
+static void RenderWorld(float elapsedSec, bool overlays) {
     CSimpleCamera* camera = Camera();
 
     g_theGxDevicePtr->RsPush();
@@ -631,19 +635,23 @@ static void RenderWorld(float elapsedSec) {
         CWorldScene::RenderParticulate();
         GxuSortDrawList(GxuCat_1, GxuSort_B2F, *World::GetCamPos());
         GxuFlushDrawList(GxuCat_1, *World::GetCamPos());
-        DayNight::RenderGlares();
+        if (overlays) {
+            DayNight::RenderGlares();
+        }
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
         // As OnWorldRender: the world debug overlays, among them the portal planes CMapObj holds back for this.
         WorldDebugRenderLate();
 #endif
 
-        if (s_map.GetMap()) {
+        if (overlays && s_map.GetMap()) {
             WowEditDrawPathing(camera->m_position, CWorldScene::s_activeWorldView);
         }
 
-        QueueEditorOverlays(*camera);
-        GxuDebugDrawRender(CWorldScene::s_activeWorldView);
+        if (overlays) {
+            QueueEditorOverlays(*camera);
+            GxuDebugDrawRender(CWorldScene::s_activeWorldView);
+        }
     }
 
     if (CWorld::enables & Enables::Enable_Wireframe) {
@@ -652,6 +660,111 @@ static void RenderWorld(float elapsedSec) {
 
     g_theGxDevicePtr->RsPop();
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
+}
+
+// ---- The map stitcher's tiles (WowEditMapStitcher.h)
+
+// Above and below everything on a map.
+static const float STITCH_HEIGHT = 6000.0f;
+// How far the picture is off the tile, in pixels east and north, for Blizzard's tiles (measured). Half a pixel is
+// Direct3D 9's pixel centers.
+static const float STITCH_OFFSET_X = 0.5f;
+static const float STITCH_OFFSET_Y = -0.85f;
+
+// A map tile from straight above, in the view's top left corner. The camera and the view are as before afterwards.
+static WOWEDITSTITCHFRAME RenderTile(uint32_t tile, const CRect& window) {
+    const float size = static_cast<float>(WOWEDIT_MINIMAP_TILE_SIZE);
+    const float width = window.maxX - window.minX;
+    const float height = window.maxY - window.minY;
+
+    if (width < size || height < size) {
+        return WOWEDITSTITCHFRAME_VIEW_TOO_SMALL;
+    }
+
+    CSimpleCamera* camera = Camera();
+    const C3Vector positionBefore = camera->m_position;
+    const C33Matrix facingBefore = camera->m_facing;
+    const CRange clipRangeBefore = camera->m_clipRange;
+    const float aspectBefore = camera->m_aspect;
+    const WorldEditView viewBefore = s_view;
+    const float farClip = World::farClip;
+    const float tileSize = HALF_WORLD_SIZE / (MAP_AREAS_PER_AXIS / 2);
+    const int32_t tileX = tile % MAP_AREAS_PER_AXIS;
+    const int32_t tileY = tile / MAP_AREAS_PER_AXIS;
+    // CMap::PrepareArea: the Y index runs along world X and the X index along world Y.
+    C3Vector ground(HALF_WORLD_SIZE - (tileY + 0.5f) * tileSize, HALF_WORLD_SIZE - (tileX + 0.5f) * tileSize, 0.0f);
+    C3Vector position(ground.x, ground.y, STITCH_HEIGHT);
+    camera->m_position = position;
+    camera->SetFacing(C3Vector(0.0f, 0.0f, -1.0f), C3Vector(1.0f, 0.0f, 0.0f));
+    camera->m_clipRange.l = 1.0f;
+    camera->m_clipRange.h = 2.0f * STITCH_HEIGHT;
+    camera->m_aspect = 1.0f;
+    World::farClip = tileSize;
+    World::s_prevFarClip = tileSize;
+
+    s_view.m_useTerrainTiles = true;
+    s_view.m_terrainChunkRect.minX = tileX * MAP_CHUNKS_PER_AREA_AXIS;
+    s_view.m_terrainChunkRect.maxX = tileX * MAP_CHUNKS_PER_AREA_AXIS + MAP_CHUNKS_PER_AREA_AXIS - 1;
+    s_view.m_terrainChunkRect.minY = tileY * MAP_CHUNKS_PER_AREA_AXIS;
+    s_view.m_terrainChunkRect.maxY = tileY * MAP_CHUNKS_PER_AREA_AXIS + MAP_CHUNKS_PER_AREA_AXIS - 1;
+    s_view.m_terrainBounds.minX = ground.x - tileSize;
+    s_view.m_terrainBounds.maxX = ground.x + tileSize;
+    s_view.m_terrainBounds.minY = ground.y - tileSize;
+    s_view.m_terrainBounds.maxY = ground.y + tileSize;
+    s_view.m_terrainChunkBudget = 0;
+    s_view.m_sortDistance = 2.0f * STITCH_HEIGHT;
+    s_view.m_useTerrainOcclusion = false;
+    s_view.m_allowPendingMapAssets = false;
+
+    const float half = 0.5f * tileSize;
+    C44Matrix projection;
+    const float shiftX = STITCH_OFFSET_X * tileSize / size;
+    const float shiftY = STITCH_OFFSET_Y * tileSize / size;
+    GxuXformCreateOrtho(-half + shiftX, half + shiftX, -half + shiftY, half + shiftY, camera->m_clipRange.l, camera->m_clipRange.h, projection);
+    g_theGxDevicePtr->XformSetProjection(projection);
+    C44Matrix view;
+    GxuXformCreateLookAtSgCompat(C3Vector(0.0f, 0.0f, 0.0f), camera->Forward(), camera->Up(), view);
+    g_theGxDevicePtr->XformSetView(view);
+
+    float minX;
+    float maxX;
+    float minY;
+    float maxY;
+    float minZ;
+    float maxZ;
+    GxXformViewport(minX, maxX, minY, maxY, minZ, maxZ);
+    GxXformSetViewport(0.0f, size / width, 1.0f - size / height, 1.0f, minZ, maxZ);
+
+    CBarrier::SetViewerPos(position);
+    CWorldScene::SetCameraTarget(nullptr, WOWGUID{ 0 });
+    UpdateDayNight(camera->Forward(), 0.0f);
+
+    // Once the terrain has loaded: the WMOs load by their distance from here, those high up (Darnassus, Ulduar) too.
+    C3Vector hit;
+
+    if (FindGroundBelow(position, hit)) {
+        ground = hit;
+    }
+
+    const WorldStreamingView streaming = { camera, tileSize, -STITCH_HEIGHT };
+    C3Vector target = position + camera->Forward();
+    // With the files it asks for loaded before it goes on.
+    CMap::bPreload = 1;
+    CWorld::Update(&position, &target, &ground, &streaming);
+    CMap::bPreload = 0;
+    RenderWorld(0.0f, false);
+    const bool loaded = !AsyncFileReadIsReading();
+    AsyncFileReadWaitAll();
+
+    GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
+    camera->m_position = positionBefore;
+    camera->m_facing = facingBefore;
+    camera->m_clipRange = clipRangeBefore;
+    camera->m_aspect = aspectBefore;
+    s_view = viewBefore;
+    World::farClip = farClip;
+    World::s_prevFarClip = farClip;
+    return loaded ? WOWEDITSTITCHFRAME_COMPLETE : WOWEDITSTITCHFRAME_LOADING;
 }
 
 // The longest a frame advances the world. A modal dialog or a window drag stops the editor's frames, and the next one
@@ -697,8 +810,17 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
     C44Matrix view;
     GxXformView(view);
 
-    UpdateWorld(window, elapsedSec);
-    RenderWorld(elapsedSec);
+    uint32_t tile;
+
+    if (WowEditMapStitcherGetTile(tile)) {
+        // Taken before the progress is drawn over it.
+        WowEditMapStitcherFrame(RenderTile(tile, window));
+        WowEditMapStitcherDraw();
+        GxuDebugDrawRender(CWorldScene::s_activeWorldView);
+    } else {
+        UpdateWorld(window, elapsedSec);
+        RenderWorld(elapsedSec, true);
+    }
 
     g_theGxDevicePtr->XformSetProjection(projection);
     g_theGxDevicePtr->XformSetView(view);
@@ -729,6 +851,7 @@ void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& 
 }
 
 void WowEditWorldShutdown() {
+    WowEditMapStitcherStop();
     WowEditInputShutdown();
     WowEditCameraAttach(nullptr);
     s_areaEdits = nullptr;
@@ -742,6 +865,15 @@ void WowEditWorldShutdown() {
     WorldEditSetView(nullptr);
     delete s_view.m_camera;
     s_view.m_camera = nullptr;
+}
+
+uint32_t WowEditWorldGetCameraTile() {
+    const float tileSize = HALF_WORLD_SIZE / (MAP_AREAS_PER_AXIS / 2);
+    const C3Vector& position = Camera()->m_position;
+    const float last = MAP_AREAS_PER_AXIS - 1;
+    const uint32_t x = static_cast<uint32_t>(fminf(fmaxf((HALF_WORLD_SIZE - position.y) / tileSize, 0.0f), last));
+    const uint32_t y = static_cast<uint32_t>(fminf(fmaxf((HALF_WORLD_SIZE - position.x) / tileSize, 0.0f), last));
+    return y * MAP_AREAS_PER_AXIS + x;
 }
 
 int32_t WowEditWorldGetAreaId(const CMapChunk& chunk) {
@@ -758,6 +890,8 @@ static bool LoadMap(int32_t mapId, const C3Vector* position, bool reloadAssets, 
     if (!map) {
         return false;
     }
+
+    WowEditMapStitcherStop();
 
     if (!keepPlacement) {
         WowEditPlacementClear();

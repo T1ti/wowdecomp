@@ -12,6 +12,7 @@
 // World renderer inputs and terrain geometry callback for WowEdit (port).
 class CSimpleCamera;
 class CMapChunk;
+class CMapDoodadDef;
 class CMapObj;
 class CMapRenderChunk;
 namespace DayNight {
@@ -81,6 +82,7 @@ void WorldEditScaleFadeDistances(float scale);
 // After the terrain draws, the callback can redraw its chunks with the same view and projection.
 typedef void (*WORLDEDITTERRAINPASS)(CMapRenderChunk* const* chunks, uint32_t count);
 void WorldEditSetTerrainPass(WORLDEDITTERRAINPASS pass);
+WORLDEDITTERRAINPASS WorldEditGetTerrainPass();
 // Start of terrain rendering, or before releasing the current map.
 void WorldEditClearTerrainChunks();
 // From the terrain passes: records a chunk drawn this frame (only while a terrain pass is attached).
@@ -132,6 +134,36 @@ void WorldEditSetPortalCulling(bool on);
 // The groups See-Through WMOs leaves out: an exterior group (not always drawn) whose bounds meet those of an interior
 // group of the same WMO.
 bool WorldEditHidesMapObjGroup(const CMapObj* mapObj, uint32_t groupNum);
+
+// The colors of the water's vertices, for the map stitcher (WowEditMapStitcher.h; Liquid::SetPlainWater draws them
+// alone). The liquids already drawn are filled again when this changes. nullptr: the client's, white or for WMO interiors
+// the WMO's.
+struct WORLDEDITLIQUIDCOLORS {
+    // The map's liquids, from a vertex's place and its depth in the ADT. LiquidType.dbc ID.
+    CImVector (*chunk)(const C3Vector& position, int32_t liquidType, uint8_t depth);
+    // The WMOs', from the group's liquid material (SMOMaterial::diffColor).
+    CImVector (*mapObj)(const CImVector& materialColor);
+};
+void WorldEditSetLiquidColors(const WORLDEDITLIQUIDCOLORS* colors);
+// From the liquids' geometry (LiquidGeomFactories.cpp, CChunkLiquid::BuildVertices).
+const WORLDEDITLIQUIDCOLORS* WorldEditGetLiquidColors();
+// Whether they were set since the last call with this counter, which starts at 0.
+bool WorldEditLiquidColorsChanged(uint32_t& seen);
+
+// The terrain without its holes, for the map stitcher (WowEditMapStitcher.h). Chunks that have their indices already
+// keep them until they are filled again.
+void WorldEditSetIgnoreHoles(bool on);
+// From CMapChunk::CreateIndices.
+bool WorldEditIgnoresHoles();
+
+// Leaves doodads out of the scene, for the map stitcher (WowEditMapStitcher.h). nullptr: all of them draw.
+typedef bool (*WORLDEDITHIDEDOODAD)(const CMapDoodadDef* doodadDef);
+void WorldEditSetHideDoodad(WORLDEDITHIDEDOODAD hideDoodad);
+// From CWorldScene::AddDoodadDefModelToModelScene.
+bool WorldEditHidesDoodad(const CMapDoodadDef* doodadDef);
+
+// The WMOs without their groups out of the players' reach (F_UNREACHABLE), for the map stitcher.
+void WorldEditSetHideUnreachableGroups(bool on);
 
 // The terrain's counts of the last frame against the limit, for the editor's frame stats; cleared by the editor.
 struct WorldEditTerrainStats {

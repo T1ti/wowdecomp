@@ -67,6 +67,10 @@ class CWowEditDoc : public CDocument {
     afx_msg void OnBakeNpcs();
     afx_msg void OnRebuildLowDetail();
     afx_msg void OnRebuildZoneMap();
+    afx_msg void OnRenderMinimap(UINT id);
+    afx_msg void OnUpdateRenderMinimap(CCmdUI* cmdUI);
+    afx_msg void OnStopMinimap();
+    afx_msg void OnUpdateStopMinimap(CCmdUI* cmdUI);
     afx_msg void OnExportPatch();
     afx_msg void OnUpdateExportPatch(CCmdUI* cmdUI);
     afx_msg void OnEditUndo();

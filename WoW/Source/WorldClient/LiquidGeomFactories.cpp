@@ -9,6 +9,9 @@
 #include "WoW/Source/WorldClient/MapChunkLiquid.h"
 #include "WoW/Source/WorldClient/CMapObj.h"
 #include "WoW/Source/WorldClient/MapObjGroup.h"
+#ifdef WOWDECOMP_TOOL_FEATURES
+#include "WoW/Source/WorldClient/WorldEditHooks.h"
+#endif
 
 namespace Liquid {
 // STATIC: 0x00D31960
@@ -114,6 +117,12 @@ void Liquid::CMeshGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxBu
     *idxBuffer = this->m_mapObjGroup->liquidIndicesBlock->buf;
     STORM_ASSERT(*vtxBuffer && *idxBuffer); // 12213: "vtxBuffer && idxBuffer"
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+    if (WorldEditLiquidColorsChanged(this->m_liquidColorsSeen)) {
+        (*vtxBuffer)->m_hasData = 0;
+    }
+#endif
+
     if (!(*vtxBuffer)->m_hasData || !(*vtxBuffer)->m_valid || !(*idxBuffer)->m_hasData || !(*idxBuffer)->m_valid) {
         char* vtxStream = g_theGxDevicePtr->BufLock(*vtxBuffer);
         STORM_ASSERT(vtxStream);
@@ -161,6 +170,14 @@ void Liquid::CMeshGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxBu
         }
 
         const CImVector* liquidColor = &this->m_diffuseColor;
+#ifdef WOWDECOMP_TOOL_FEATURES
+        CImVector editorColor;
+
+        if (WorldEditGetLiquidColors() && !this->m_magma) {
+            editorColor = WorldEditGetLiquidColors()->mapObj(this->m_mapObj->materialList[static_cast<uint16_t>(this->m_mapObjGroup->liquidMaterialId)].diffColor);
+            liquidColor = &editorColor;
+        }
+#endif
         uint16_t vtxCnt = this->m_mapObj->BuildLiquidVerts(this->m_mapObjGroup, C44Matrix(), liquidColor, this->m_magma, this->m_texCoord1ValueX, this->m_sharedVerts, stride, &position, &normal, &color, &texCoord0, &texCoord1);
         this->m_mapObj->BuildLiquidIndices(this->m_mapObjGroup, this->m_sharedVerts, &idxStream, 0);
         vtxCnt += this->m_mapObj->ClipGroupGeometry(this->m_mapObjGroup, C44Matrix(), liquidColor, this->m_magma, this->m_texCoord1ValueX, stride, &position, &normal, &color, &texCoord0, &texCoord1, &idxStream, vtxCnt);
@@ -250,6 +267,12 @@ Liquid::CChunkGeomFactory* Liquid::CChunkGeomFactory::Create(const TSGrowableArr
 // VERIFY: bb721706 manual
 // OFFSET: 0x007D4AB0
 void Liquid::CChunkGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxBuf** vertexBuf, CGxBuf** indexBuf, CGxBatch* batch) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+    if (WorldEditLiquidColorsChanged(this->m_liquidColorsSeen)) {
+        this->m_dirty = 1;
+    }
+#endif
+
     if (this->m_buf && this->m_buf->Valid() && !this->m_dirty) {
         STORM_ASSERT(m_vtxFormat == vtxFormat);
         *vertexBuf = this->m_buf->GetVertexBuffer();

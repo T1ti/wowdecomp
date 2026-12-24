@@ -51,6 +51,10 @@ void WorldEditSetTerrainPass(WORLDEDITTERRAINPASS pass) {
     WorldEditClearTerrainChunks();
 }
 
+WORLDEDITTERRAINPASS WorldEditGetTerrainPass() {
+    return s_terrainPass;
+}
+
 void WorldEditClearTerrainChunks() {
     s_terrainChunks.SetCount(0);
 }
@@ -166,8 +170,56 @@ bool WorldEditGetSeeThroughMapObjs() {
     return SeeThroughMapObjs();
 }
 
+static const WORLDEDITLIQUIDCOLORS* s_liquidColors;
+static uint32_t s_liquidColorsChanges;
+
+void WorldEditSetLiquidColors(const WORLDEDITLIQUIDCOLORS* colors) {
+    s_liquidColors = colors;
+    s_liquidColorsChanges++;
+}
+
+const WORLDEDITLIQUIDCOLORS* WorldEditGetLiquidColors() {
+    return s_liquidColors;
+}
+
+bool WorldEditLiquidColorsChanged(uint32_t& seen) {
+    const bool changed = seen != s_liquidColorsChanges;
+    seen = s_liquidColorsChanges;
+    return changed;
+}
+
+static bool s_ignoreHoles;
+
+void WorldEditSetIgnoreHoles(bool on) {
+    s_ignoreHoles = on;
+}
+
+bool WorldEditIgnoresHoles() {
+    return s_ignoreHoles;
+}
+
+static WORLDEDITHIDEDOODAD s_hideDoodad;
+
+void WorldEditSetHideDoodad(WORLDEDITHIDEDOODAD hideDoodad) {
+    s_hideDoodad = hideDoodad;
+}
+
+bool WorldEditHidesDoodad(const CMapDoodadDef* doodadDef) {
+    return s_hideDoodad && s_hideDoodad(doodadDef);
+}
+
+static bool s_hideUnreachableGroups;
+
+void WorldEditSetHideUnreachableGroups(bool on) {
+    s_hideUnreachableGroups = on;
+}
+
 // Both bounds are the WMO's own (MOGI), in its space.
 bool WorldEditHidesMapObjGroup(const CMapObj* mapObj, uint32_t groupNum) {
+    if (s_hideUnreachableGroups && (mapObj->groupInfo[groupNum].flags & CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE)) {
+        return true;
+    }
+
     if (!SeeThroughMapObjs() || !mapObj->isGroupLoaded) {
         return false;
     }

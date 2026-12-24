@@ -39,6 +39,8 @@ void WowEditWorldFinishAssetReload(bool reopenMap, bool refreshPlacement);
 int32_t WowEditWorldGetAreaId(const CMapChunk& chunk);
 int32_t WowEditWorldGetMapId(); // -1 before the first map
 void WowEditWorldGetCameraPosition(float* position);
+// The map tile under the camera (WowEditTilePath's key).
+uint32_t WowEditWorldGetCameraTile();
 // Puts the camera a few yards back from a point of the open map, looking down at it along the camera's heading (the
 // Spawn Tool's Snap Camera).
 void WowEditWorldLookAt(const C3Vector& target);

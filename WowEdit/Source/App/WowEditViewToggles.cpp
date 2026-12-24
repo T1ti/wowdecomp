@@ -201,11 +201,13 @@ static const CImVector CHEEZY_AMBIENT(0x99, 0x99, 0x99, 0xFF);
 
 static bool s_sun = true;
 
-static void ApplyCheezyLight(DNLightInfo& light) {
+C3Vector WowEditGetNoonSunDirection() {
     const float sinElevation = CMath::sin_(NOON_SUN_ELEVATION);
-    light.dir.x = CMath::cos_(NOON_SUN_AZIMUTH) * sinElevation;
-    light.dir.y = sinElevation * CMath::sin_(NOON_SUN_AZIMUTH);
-    light.dir.z = CMath::cos_(NOON_SUN_ELEVATION);
+    return C3Vector(CMath::cos_(NOON_SUN_AZIMUTH) * sinElevation, sinElevation * CMath::sin_(NOON_SUN_AZIMUTH), CMath::cos_(NOON_SUN_ELEVATION));
+}
+
+static void ApplyCheezyLight(DNLightInfo& light) {
+    light.dir = WowEditGetNoonSunDirection();
     light.diffuse = CHEEZY_DIFFUSE;
     light.ambient = CHEEZY_AMBIENT;
     // The WMO DAY_NIGHT_MID lighting mode's pair as DayNight::SetLightColors makes it from these two: halfway
@@ -527,6 +529,10 @@ void WowEditSetShadowQuality(int32_t quality) {
         ApplyShadows(false, mode);
     }
     s_shadowModeBeforeToggle = mode;
+}
+
+void WowEditResetBackgroundColor() {
+    WorldEditSetBackgroundColor(&EDITOR_BACKGROUND);
 }
 
 bool WowEditGetGameView() {
