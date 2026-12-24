@@ -22,8 +22,7 @@
 //   client would use it as it is in the file (SMOHeader::NO_VERTEX_ALPHA_FIX).
 // - The water has flat colors, without light or waves: Light.dbc's at noon, from the shallow to the deep one with the
 //   depth in the ADT, rivers and oceans alike. It is the light at each place, but on the maps of The Burning Crusade
-//   the map's default one. The
-//   water of a WMO has its material's color (SMOMaterial::diffColor), at 75%.
+//   the map's default one. The water of a WMO has its material's color (SMOMaterial::diffColor), at 75%.
 //
 // Tiles render with the map as the editor has it, with unsaved edits. MakePatch gives them their MD5 names
 // (WoW/Tools/MakePatch).

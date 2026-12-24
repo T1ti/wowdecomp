@@ -212,13 +212,15 @@ How the tiles look is measured: rendered from the game's own files and compared 
   the client uses the colors as they are in the file. Without the flag it is in. It made Wyrmrest Temple and Icecrown
   Citadel look icy. Why Blizzard's tool did so is not known.
 - WMOs do not reflect their environment textures.
-- The terrain has its specular highlights, in the color of the map's default sun at noon, but not in Outland. Azeroth and
-  Kalimdor are mixed: more tiles are closer with them, mostly the ones that differ most, but some deserts are not.
+- The terrain has its specular highlights, in the color of the map's default sun at noon, but not on the maps of The
+  Burning Crusade, Outland and its dungeons. Azeroth and Kalimdor are mixed: more tiles are closer with them, mostly the
+  ones that differ most, but some deserts are not.
+- Terrain without a texture is white.
 - Models are at the first frame of their animations, so a tile comes out the same whenever it is made. Blizzard's were at
   any moment.
 - The map's water has Light.dbc's colors at noon without light or waves, from the shallow to the deep one with the depth
   byte in the ADT. Rivers have the opacity of oceans, 75 % to 100 %, unlike in the game. It is
-  the light at each place, but in Outland the map's default one.
+  the light at each place, but on the maps of The Burning Crusade the map's default one.
 - A WMO's water has the flat color of its liquid material (`diffColor` in `MOMT`), at 75 %.
 
 Later versions of the game have a color for this in LiquidType.dbc, `MinimapStaticCol`. In 3.3.5 that file's color columns
@@ -230,8 +232,17 @@ All 3,606 tiles of the four continents, rendered so and compared (levels of 255,
 |---|---|---|---|---|
 | Azeroth | 687 | 3.7 | 62 % | 99 % |
 | Kalimdor | 979 | 4.1 | 54 % | 96 % |
-| Outland | 800 | 0.7 | 82 % | 95 % |
+| Outland | 800 | 0.7 | 83 % | 96 % |
 | Northrend | 1,131 | 0.7 | 79 % | 93 % |
+
+The other maps with terrain, 62 dungeons, battlegrounds and tests, render the same way. Blizzard has 1,622 tiles of 53 of
+them: 45 % are at 5 or less and 66 % at 10 or less. Most of the rest are Blizzard's from other days: lit by the light of
+the place (Alterac Valley, the Culling of Stratholme, Magisters' Terrace), of an older version of the map (Warsong Gulch,
+the Deadmines, the Emerald Dream), or one dark red (the Scarlet Monastery, Razorfen Downs, around the Icecrown dungeons).
+
+`ExteriorTest`, a test map, has two chunks in tile 32, 25 whose compressed alpha maps run over the end of a row. The
+client writes them past its row buffer (`CMapRenderChunk::DecodeAlphaRLE`), and all terrain that loads later has stripes,
+until it is started again. None of the other maps rendered do this.
 
 What still differs:
 
@@ -242,7 +253,6 @@ What still differs:
 - Snow is brighter in Blizzard's, often plain white, in Dun Morogh, Winterspring and the Storm Peaks.
 - The middle of Icecrown Citadel is not the same: Blizzard's looks like an earlier version of the WMO.
 - The domes of the Netherstorm are at other moments of their animation, and not all at the same one.
-- Terrain without a texture is white in Blizzard's and gray here.
 - Whether a model is a tree goes by its file's name here. Blizzard's rule is not known: a few mushroom trees and shrubs
   are in, and a few large models are not.
 
