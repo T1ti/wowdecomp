@@ -386,7 +386,7 @@ one routine and tests an M2's placed triangles with another.
 - **Cells of a wrong type**, before → now: 46_52 130 → 85, 60_1 40 → 39, 36_24 1361 → 1320, 36_23 202 → 166, 35_22 193 → 131, 35_21 262 → 236, 49_39 986 → 977, 48_39 1079 → 1077, 43_24 1244 → 1246; the same on 32_23, 20_38, 20_39, 46_45, 31_23. Leaves of 46_52 8338 → 8409 of 8500, of 60_1 3546 → 3547 of 3595,
   but 60_1's tree has 4700 nodes now; before it had the file's 4708.
 
-**The clip's limit is sharp:** wrong cells at the borders on five tiles 0.009 30, 0.0095 27, **0.01 26**, 0.0105 28, 0.012 37; height first instead of last 115; the order of the last two sides cannot be told (25 / 25). Cells fixed / newly wrong: 32_23 8 / 0, 60_1 16 / 0, 46_52 10 / 2 (cells (61, 474) and (149, 317)), 36_24 24 / 0, 20_38 22 / 3, 35_22 18 / 3, 49_39 9 / 2, 35_21 8 / 2, 36_23 6 / 0, 20_39 4 / 0. With it MPRR and MPRL of 32_23 are the file's byte for byte.
+**The clip's limit is sharp:** wrong cells at the borders on five tiles 0.009 30, 0.0095 27, **0.01 26**, 0.0105 28, 0.012 37; height first instead of last 115; the sides go round the square like [the tile's borders](#border-order), but start at low x: started at low y, high x or high y the five tiles' cells are right on 32_23 262143, 262143, 262144, on 46_52 262070, 262069, 262068 for 262071, on 60_1 262122, 262120, 262121 for 262124. Cells fixed / newly wrong: 32_23 8 / 0, 60_1 16 / 0, 46_52 10 / 2 (cells (61, 474) and (149, 317)), 36_24 24 / 0, 20_38 22 / 3, 35_22 18 / 3, 49_39 9 / 2, 35_21 8 / 2, 36_23 6 / 0, 20_39 4 / 0. With it MPRR and MPRL of 32_23 are the file's byte for byte.
 
 **A square has its own box**, not the sum of its cells' (2026-12-24): leaves of 60_1 3586 → 3590 of 3595, 61_2 loses its last 9 missed cells, 31_23 gets 20 more right, 39_30 14, 46_45 1; 20_39 loses 14, 35_21 9, 21_38 6, 35_22 1, nearly all at trees. Five other heights of the box are worse or equal. Box sides in float32: cells right at a side on 11 tiles 14 wrong → 1 of 1256.
 
@@ -542,7 +542,7 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 - **No merge after the last one (verified, `python -I pm4navmesh.py 32_23 29_19`).** The file is not merge-maximal: 89 pairs of floor polygons of
   one object (32_23; 29_19 36) share a full edge and would pass the merge test, and pm4gen's output leaves the same pairs apart.
 - **The tile border (verified).** The clip routine of the [cut](#cut-float32) against the four borders of the tile, in float32, each edge walked from its start vertex so
-  vertex 0 stays first (`pm4gen.tile_clip_ordered`): of 686 recorded border corners 671 are bit for bit right in height and along the border. A corner within 0.01 yd of a border is on it and stays where it is, also outside: the file keeps
+  vertex 0 stays first (`pm4gen.tile_clip_ordered`): of 686 recorded border corners 671 are bit for bit right in height and along the border (before the order of the borders). <a id="border-order"></a>**The borders come one after the other round the square: low y, high x, high y, low x** (world x and y; stored coordinates 1 and 0). A triangle over a corner of the tile shows it in the last bits: all 87 on 27 tiles where only one of two orders gives corners the file has agree (low y before low x 29, before high x 21; high x before high y 18; high y before low x 19), and no other order does. Low and high of one axis, then of the other (before) had 46_52's msur 6468 and 60_1's 1047 wrong. A corner within 0.01 yd of a border is on it and stays where it is, also outside: the file keeps
   corners 2.9 and 4.9 mm outside the tile and clips all from 11.7 mm on (`TILE_CLIP_EPS`; 29_18 +1 / −0, 29_19 +2 / −0, 46_52 +1 / −0). It comes first of all in stage 2, before the first merge and the cut (after the cut: 29_18 5233 against 5267), and a triangle it changed goes
   through the [finish](#finish) (`TILE_CLIP_FINISH`; 29_18 +51 / −0, 29_19 +34 / −0, 46_52 +13 / −0; its edge limit is sharp at 0.1 yd). The plane is `float32(index * float32(1600 / 3))`: both rounding
   steps are needed (all 48 measured boundary edges at index 61 on 60_1, all 30 at index 52 on 46_52).
@@ -775,6 +775,7 @@ The parts of the arithmetic, one changed at a time (`w_bs.py` scratch: corners t
   - **Bits:** normals of the merged floors 46_52 4152 → 4385 of 4758, 60_1 206 → 223 of 235; portal corners 33,020 → 34,456 of 37,788 and 457 → 559 of 664; on 32_23 and 29_19 every normal and distance is right, on 29_18 all but 3.
   - **Nothing else depends on the age.** 37 changes of the other rules, one at a time (limits of the cut, the merge, the sources, the finish, the link drop), on 81 WMOs (release, 2.4, 3.0, patch: 2694 / 2752, 1652 / 1682, 3099 / 3186 and 1071 / 1102 rings): each one loses or changes nothing in every age (`y_14.py` scratch).
   - The border between `'53'` and the next is 2.4 and not the 3.0.1 alpha: WINTERTAUREN_GUARDTOWER, in the alpha as it is now, has `'sse'`.
+  - **All 2048 ways to round `'53'`** ([its 11 steps](#three-arithmetics), each kept or rounded) on DRAGONISLES_C, polygons to the bit of 1034: none rounded 1017, the squares of a joined polygon's triangles and their areas 1020, the best; each of the two alone, and five others 1018. No step alone or together makes it exact, so what is missing there is another one.
   - `'24'` and `'53'` are what one x87 program does with the FPU at 24 bits (as Direct3D sets it) and at 53 (the default); `'sse'` looks like SSE scalars with the lengths left on the FPU, `'expression'` like a compiler that rounds at every assignment (the names say how it rounds; which setting did it is a guess). In `'53'` none of 25 single changes of what is stored gains. Clean: both lines between vertices of the model, height near enough to 0 to show the last bits
   (`w_l3.py`, `w_l8.py`, `w_l20.py` scratch).
 - What is left there: 1255 corners on 46_52 within 5 mm, most of them only in the last bits of z. Where two floors cut each other along one line, the file has one of the two versions, the one stored first.
@@ -873,19 +874,19 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 - **32_23: every chunk but MSHD**;
 - 29_19 (without MPRL and MPRR, whose terrain we lack): every chunk but MSLK;
 - 29_18 (likewise): MSHD;
-- 46_52: MSHD, MSPV and MSVI; 60_1: MPRL, MSHD, MSLK, MSPI and MSVI.
+- 46_52: MSUR, MSVT, MSVI, MSCN, MSPV and MSHD; 60_1: MPRL, MSHD, MSLK, MSPI and MSVI.
 
 | field | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
 | polygons (MSUR) in both | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9189 / 9189 | 1048 / 1048 |
 | MSUR class, vertex count, object height | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9189 / 9189 | 1048 / 1048 |
 | MSUR link count | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9189 / 9189 | 1048 / 1048 |
-| MSUR normal, triangles (2e-7) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4417, 4417 / 4418 | 807, 808 / 813 |
-| MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 223, 227 / 235 |
-| MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4417, 4417 / 4418 | 807, 807 / 813 |
-| MSUR distance, 4+ corners (2 mm) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 223, 226 / 235 |
+| MSUR normal, triangles (2e-7) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 807, 808 / 813 |
+| MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 224, 228 / 235 |
+| MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 807, 807 / 813 |
+| MSUR distance, 4+ corners (2 mm) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 224, 226 / 235 |
 | next pair in the same order | 1899 / 1899 | 5964 / 5965 | 847 / 847 | 9188 / 9188 | 1047 / 1047 |
-| MSVT corners (1 mm) | 7343, 7343 / 7343 | 23164, 23164 / 23164 | 3262, 3262 / 3262 | 33496, 33497 / 33497 | 3379, 3406 / 3407 |
+| MSVT corners (1 mm) | 7343, 7343 / 7343 | 23164, 23164 / 23164 | 3262, 3262 / 3262 | 33497, 33497 / 33497 | 3380, 3406 / 3407 |
 | MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 811, 813 / 813 |
 | MSCN polygon points, 4+ corners (6 mm) | 1229, 1229 / 1229 | 3834, 3835 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 227, 235 / 235 |
 | MSLK flag 1 (+ ours only) | 2730 / 2730 | 5232 / 5232 | 754 / 754 | 11746 / 11746 | 2192 / 2192 |

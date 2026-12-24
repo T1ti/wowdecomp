@@ -1085,19 +1085,18 @@ def tile_clip(P, x, y):
 
 
 def tile_clip_ordered(P, x, y):
-    """The cut's clip routine (_clip_ring, float32) against the tile's four borders (stored frame, limits as float32): each edge is walked from
-    its start corner, so a polygon whose corner 0 is inside keeps it first (tile_clip starts at the crossing instead). A corner less than
+    """The cut's clip routine (_clip_ring, float32) against the tile's four borders (stored frame, limits as float32), one after the
+    other round the square: each edge is walked from its start corner, so a polygon whose corner 0 is inside keeps it first (tile_clip starts at the crossing instead). A corner less than
     TILE_CLIP_EPS from a border is on it and stays where it is, also when it lies outside. The M2 floors are clipped this way before the
     merge (29_19's IronStump04 uid 1099041: the merge then starts from corner 0 as in the file)."""
     R = [tuple(q) for q in np.asarray(P, np.float32).astype(np.float64).tolist()]
-    for axis, tile in ((0, y), (1, x)):
-        for end, sign in ((tile, 1), (tile + 1, -1)):
-            limit = tile_limit(end)
-            clipped = _clip_ring(R, [_f32(sign * (q[axis] - limit)) for q in R], TILE_CLIP_EPS, True) if len(R) else None
-            if clipped is None:
-                return np.empty((0, 3))
-            if clipped is not R:
-                R = [q if q in R else tuple(limit if k == axis else v for k, v in enumerate(q)) for q in clipped]
+    for axis, end, sign in ((0, y, 1), (1, x + 1, -1), (0, y + 1, -1), (1, x, 1)):
+        limit = tile_limit(end)
+        clipped = _clip_ring(R, [_f32(sign * (q[axis] - limit)) for q in R], TILE_CLIP_EPS, True) if len(R) else None
+        if clipped is None:
+            return np.empty((0, 3))
+        if clipped is not R:
+            R = [q if q in R else tuple(limit if k == axis else v for k, v in enumerate(q)) for q in clipped]
     return np.array(R).reshape(-1, 3)
 
 
