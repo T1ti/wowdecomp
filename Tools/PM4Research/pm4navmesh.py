@@ -274,7 +274,7 @@ def main():
     for tile in sys.argv[1:]:
         x, y = map(int, tile.split('_'))
         pm4 = P.Pm4(P.pm4_path(x, y))
-        objs = D.baked_objects(x, y)
+        objs = G.objects(x, y)
         wi = np.flatnonzero((pm4.msur['cls'] & 0x14) == 0x10)
         V, L = index_loops([pm4.polygon(i) for i in wi])
         s, pr = mergeable_pairs(G, V, L, pm4.msur['objZ'][wi], G.WMO_FINAL_STRAIGHT_TOL)

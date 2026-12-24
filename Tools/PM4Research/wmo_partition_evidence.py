@@ -144,7 +144,7 @@ def main(argv):
     corners = collections.Counter()
     for t in tiles:
         x, y = map(int, t.split('_'))
-        objs = D.baked_objects(x, y)
+        objs = G.objects(x, y)
         pm4 = P.Pm4(P.pm4_path(x, y))
         floor = (pm4.msur['cls'] & 0x14) == 0x10
         for o in objs:

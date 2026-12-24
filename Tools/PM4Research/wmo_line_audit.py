@@ -60,7 +60,7 @@ def on_line(A, B, S, xy):
 
 def audit(tile):
     x, y = map(int, tile.split('_'))
-    objects = D.baked_objects(x, y)
+    objects = G.objects(x, y)
     pm4 = P.Pm4(P.pm4_path(x, y))
     floor = (pm4.msur['cls'] & 0x14) == 0x10
     captured = collections.defaultdict(dict)      # {id(object): its own cut and other cutters}; one call builds the whole tile

@@ -19,18 +19,6 @@ import numpy as np
 from pm4lib import *
 import pm4gen as G
 
-# Placements on the original tiles that the bake did not see (no PM4 polygon and no terrain cover on them; see
-# docs/PM4.md, "Comparison sources"). Left out of every generated stage.
-NOT_BAKED_MODELS = ('FENCE_GHOSTLANDS04.M2', 'FENCE_GHOSTLANDS02.M2', 'EXCAVATIONROPE.M2')
-# 32_23: the 11 WestfallBarrel01 at scale 8.5 (10 inside windmill caps, 1103920 on the ground): no polygon on their
-# 24 yd2 tops and no terrain cover under the one on the ground
-NOT_BAKED_UIDS = {1103920, 1113036, 1113216, 1113554, 1111406, 1113042, 1113219, 1113410, 1106817, 1106820, 1106810}
-
-
-def baked_objects(x, y):
-    return [o for o in G.objects(x, y) if o['m']['uid'] not in NOT_BAKED_UIDS
-            and o['m']['file'].split('\\')[-1].upper() not in NOT_BAKED_MODELS]
-
 
 def point_triangle_distance(P, T):
     """Distance from each point (n, 3) to the nearest of the triangles (m, 3, 3): (n,)."""
@@ -462,7 +450,7 @@ def diff_file(x, y, p, g, around=None):
 
 def write_and_diff(x, y, p, objs, path):
     """Generates the tile's file, writes it to path and compares it with the recorded one (diff_file)."""
-    around = G.tile_neighbours(x, y, objs, baked_objects)
+    around = G.tile_neighbours(x, y, objs)
     G.write_pm4(path, G.tile_file(x, y, objs, around=around))
     paired = {}
     for (a, b), (polys, _) in around.items():
@@ -482,7 +470,7 @@ def main():
     tile = args[0] if args else '32_23'
     x, y = map(int, tile.split('_'))
     p = Pm4(pm4_path(x, y))
-    objs = baked_objects(x, y)
+    objs = G.objects(x, y)
     if len(args) > 1:
         write_and_diff(x, y, p, objs, args[1])
         return

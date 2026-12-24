@@ -126,6 +126,7 @@ CLIP_FINISH = True  # every part split off goes through the writer's finish_poly
 # ---- M2 floors
 # yd2: smaller walkable M2 triangles are neither floors nor cutters (32_23: kept down to 1.035, dropped up to 0.918)
 M2_MIN_TRIANGLE = 1.0
+M2_MIN_WIDTH = 1.0     # yd: an M2 whose header box is narrower in x or y, before its scale, only blocks the sight: no floors, no cuts, no cover
 
 # ---- links between floors (link_floors; docs/PM4.md, "MSLK: links")
 LINK_WALL = 2.0  # yd: every floor edge carries a wall this tall; a portal is the common part of two facing walls
@@ -333,6 +334,16 @@ def objects(x, y):
             continue
         V, I = c
         out.append(dict(kind='m2', row=i, m=m, tris=models.place(V, m)[I.astype(int)], key=0, tri_index=np.arange(len(I))))
+    return out
+
+
+def _solid(objs):
+    """The objects that make floors, cut them and cover the ground: all but the M2s narrower than M2_MIN_WIDTH in their own header box."""
+    out = []
+    for o in objs:
+        box = models.m2_box(o['m']['file']) if o['kind'] == 'm2' else None
+        if box is None or min((box[1] - box[0])[:2]) >= M2_MIN_WIDTH:
+            out.append(o)
     return out
 
 
@@ -582,6 +593,7 @@ def object_cover(x, y, objs, gz, gc, deep):
     liquid a WMO's triangles nearby split the squares over 2 cells only, and do not cover.
     gz: the ground of the cells (cell_ground); gc: at the cells' low corners (a square's centre is the low corner of a cell);
     deep: cells under deep liquid. Returns 512 x 512 masks: covered by an M2, by a WMO, near, inside."""
+    objs = _solid(objs)
     near = {k: np.zeros((CELLS, CELLS), bool) for k in ('m2', 'wmo')}
     inside = {k: np.zeros((2, CELLS * CELLS), bool) for k in near}        # at the centres, at the low corners
     for o in objs:
@@ -2415,8 +2427,9 @@ def _one_list(x, y, objs, cuts=True):
     in a leaf in the order the polygons were made: all uncut ones nothing was joined to, the joined ones, then the parts. The list is
     then merged again, finished, and their corners pooled over the tile (_pool_corners), a joined polygon in
     its receiver's place."""
-    objects_ = [o for o in objs if o['kind'] == 'm2'] + [o for o in objs if o['kind'] == 'wmo']
-    tris = [(S, _Source(o, *of)) for o in objects_ for S, *of in (_m2_triangles(x, y, o) if o['kind'] == 'm2' else _wmo_triangles(x, y, o, objs))]
+    solid = _solid(objs)
+    objects_ = [o for o in solid if o['kind'] == 'm2'] + [o for o in solid if o['kind'] == 'wmo']
+    tris = [(S, _Source(o, *of)) for o in objects_ for S, *of in (_m2_triangles(x, y, o) if o['kind'] == 'm2' else _wmo_triangles(x, y, o, solid))]
     walk = []
     for ring, members in _ring_merge([np.asarray(S, np.float32).astype(np.float64) for S, _ in tris], [_merge_class(t) for _, t in tris],
                                      [False] * len(tris)):

@@ -404,7 +404,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     import models as mo_
     import pm4diff as pd_
     fu_ok = fu_n = 0
-    for name_ in sorted({o['m']['file'] for o in pd_.baked_objects(32, 23) if o['kind'] == 'wmo'}):
+    for name_ in sorted({o['m']['file'] for o in pd_.G.objects(32, 23) if o['kind'] == 'wmo'}):
         for g_ in mo_.wmo_groups(name_) or []:
             if g_['V'] is None or g_['I'] is None or not len(g_['I']):
                 continue
@@ -433,15 +433,15 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     import pm4gen as pg
     import pm4diff as pd
     p = Pm4(pm4_path(32, 23))
-    objs = pd.baked_objects(32, 23)
+    objs = pg.objects(32, 23)
     T, Lq, det = pg.terrain_types(32, 23, objs)
     A, _ = p.type_raster()
     r_, g_ = (A & 0x10) > 0, (T & 0x10) > 0
-    count('32_23 cover bit 0x10: down the quadtree, a triangle 0-2 yd over the ground (M2 from 0.1) or an up-facing face first overhead, IoU (~0.998 expected)', int((r_ & g_).sum()), int((r_ | g_).sum()))
-    count('32_23 MPRR cell types (steep, liquid over 1.5 yd deep, cover; per 2 x 2 square, per cell next to an object; 8 cells wrong expected)', int((T == A).sum()), T.size)
-    p31, o31 = Pm4(pm4_path(31, 23)), pd.baked_objects(31, 23)
+    count('32_23 cover bit 0x10: down the quadtree, a triangle 0-2 yd over the ground (M2 from 0.1) or an up-facing face first overhead, IoU (1 expected)', int((r_ & g_).sum()), int((r_ | g_).sum()))
+    count('32_23 MPRR cell types (steep, liquid over 1.5 yd deep, cover; per 2 x 2 square, per cell next to an object; all expected)', int((T == A).sum()), T.size)
+    p31, o31 = Pm4(pm4_path(31, 23)), pg.objects(31, 23)
     A31, T31 = p31.type_raster()[0], pg.terrain_types(31, 23, o31)[0]
-    count('31_23 MPRR cells: under deep water 0x19 inside a WMO, 0x29 for an M2 (69 cells wrong expected)', int((T31 == A31).sum()), T31.size)
+    count('31_23 MPRR cells: under deep water 0x19 inside a WMO, 0x29 for an M2 (49 cells wrong expected)', int((T31 == A31).sum()), T31.size)
     ship = next(o for o in o31 if o['m']['uid'] == 1092186)
     obs = [p31.polygon(i) for i in np.flatnonzero((p31.msur['cls'] & 0x14 == 0x10) & (p31.msur['objZ'] == ship['key']))]
     count('31_23 ship 1092186, tilted: walkable faces picked in the model, not as placed; polygons reproduced (139 expected)', len(pd.match_polygons(obs, [q['P'] for q in pg.wmo_floors(31, 23, ship)])[0]), len(obs))
@@ -563,14 +563,14 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     count('32_23 windmills: top-floor 2 yd cut reproduced', top_ok, len(mills_))
     # tile clip before the merge, keeping vertex 0: 29_19
     p19 = Pm4(pm4_path(29, 19))
-    objs19 = pd.baked_objects(29, 19)
+    objs19 = pg.objects(29, 19)
     g19 = [q['P'] for o in objs19 if o['kind'] == 'm2' for q in pg.m2_floors(29, 19, o, objs19)]
     o19 = [p19.polygon(i) for i in np.flatnonzero(p19.msur['cls'] == 3)]
     m19, _ = pd.match_polygons(o19, g19)
     count('29_19 M2 floors (in the one list over the tile); polygons reproduced (all expected)', len(m19), len(o19))
-    # reference filter on 29_18: nothing is left out, and the ExcavationRopes (pm4diff.NOT_BAKED_MODELS) have no polygon
+    # reference filter on 29_18: nothing is left out, and the ExcavationRopes, narrow M2s (pm4gen.M2_MIN_WIDTH), have no polygon
     p = Pm4(pm4_path(29, 18))
-    objs = pd.baked_objects(29, 18)
+    objs = pg.objects(29, 18)
     st_, drop_ = pd.reference_m2s(29, 18, p, objs)
     g18 = [q['P'] for o in objs if o['kind'] == 'm2' for q in pg.m2_floors(29, 18, o, objs)]
     o18 = [p.polygon(i) for i in np.flatnonzero(p.msur['cls'] == 3)]
@@ -580,7 +580,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     ropes_ = [pg.to_stored(o['tris']) for o in pg.objects(29, 18) if o['m']['file'].upper().endswith('EXCAVATIONROPE.M2')]
     on_ = sum(any(np.all((P.mean(0) >= S.reshape(-1, 3).min(0) - 0.05) & (P.mean(0) <= S.reshape(-1, 3).max(0) + 0.05)) and
                   np.all(pd.point_triangle_distance(P, S) <= 0.03) for P in o18) for S in ropes_)
-    count('29_18 ExcavationRopes without a file polygon (not baked)', len(ropes_) - on_, 32)
+    count('29_18 ExcavationRopes (under 1 yd wide before their scale) without a file polygon', len(ropes_) - on_, 32)
 
 width = max(len(k) for k in results)
 for k, (a, b) in results.items():

@@ -28,7 +28,7 @@ def main():
     for tile in tiles:
         x, y = map(int, tile.split('_'))
         p = Pm4(pm4_path(x, y))
-        objs = D.baked_objects(x, y)
+        objs = G.objects(x, y)
         gen = [q['P'] for o in objs if o['kind'] == 'wmo' for q in G.wmo_floors(x, y, o, others=objs)]
         cls = p.msur['cls']
         idx = np.flatnonzero(((cls & 0x10) > 0) & ((cls & 0x04) == 0))

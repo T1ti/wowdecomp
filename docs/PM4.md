@@ -216,7 +216,7 @@ another polygon B:
    The edge e, and the pair of polygons, take no other link; the other polygon's edge f may be shared with a third one.
 2. **Collinear (2).** Both ends of B's edge f lie within 0.1 yd of e's plane, measured in float32 as in the [cut](#cut-float32), and f runs against e, however far away: f may lie wholly beside e (recorded up to 44 yd along the line) or over 5 yd higher; the portal alone decides. **3. Over a gap (4).** f is B's edge most opposed to e.
 4. The link needs [a portal](#portals) of 4 corners or more. Of several edges the first e that sees its portal counts, and there the f with the largest portal.
-5. **Line of sight.** The middle of each portal (A's and B's, summed in float32 **from the last corner to the first**; the link's graph point sums them from the first on) must be in clear sight of **both** polygons' graph points, **0.33 yd up**. Collision faces block from both sides, also one the line only touches with its end (tolerance 0.000001 of its length, `SegmentTest.hit`); terrain does not. A WMO's face blocks up to [0.01 past its edges](#ray-slack), as for the cover; an M2's does not (with 0.01 there the models lose 12 floors of the five tiles; [a model's own links](#dropped-polygons) take its triangles without it, too):
+5. **Line of sight.** The middle of each portal (A's and B's, summed in float32 **from the last corner to the first**; the link's graph point sums them from the first on) must be in clear sight of **both** polygons' graph points, **0.33 yd up**. Collision faces block from both sides, also one the line only touches with its end (tolerance 0.000001 of its length, `SegmentTest.hit`); terrain does not. A WMO's face blocks up to [0.01 past its edges](#ray-slack), as for the cover; an M2's does not, but [narrow M2s](#not-baked) block too (with 0.01 there the models lose 12 floors of the five tiles; [a model's own links](#dropped-polygons) take its triangles without it, too):
    on lines that pass within 0.0095 outside a face there are 29 recorded links (in a quarter of them) against 3119 refused lines at WMO faces, 377 against 44 at M2 faces. The client has the same test, `NTempest::Intersect(ray, triangle, tolerance)`, with 0.000001 for M2s and in 3.3.5 0.002 for WMOs. **A WMO is asked in its model** (`pm4gen._WmoSight`), like the [cover's rays](#ray-slack): both ends of the line go through the placement's inverse matrix in float32, whose translation has steps of 0.001 to 0.004 yd, and u alone may not pass 1.01 either, as in `NTempest::Intersect`. [How it was found](#sight-tests).
    Pairs refused at 0.33 and not at 1/3 yd: 16 recorded against 110 others (140 tiles); below it recorded ones prevail (between 0.325 and 0.3295 yd 186 against 32). Witness: HELLFIRE_BARRIER.M2, one pair refused in 3 of 44 copies, whose faces block the line up to 0.330 yd and in the others up to 0.325.
 6. **Cover (verified).** A gap link is refused when its portal's middle (the mean of the corners, as for the sight) lies in **any portal the polygon has so far**: its shared edges (2 yd tall), its collinear links, the gap links of the edges before. Two tests against each (`pm4gen._covered`):
@@ -230,7 +230,7 @@ Whole files (`pm4diff.py X_Y FILE`), and 140 tiles of the corpus with the file's
 
 | | collinear | over a gap | one of each |
 |---|---|---|---|
-| five tiles, links of ours the file lacks | 434 → 123 → 93 → 67 → 37 → 29 → 25 → 19 → **2** | 1024 → 504 → 313 → 79 → 71 → 37 → 13 → **0** | |
+| five tiles, links of ours the file lacks | 434 → 123 → 93 → 67 → 37 → 29 → 25 → 19 → 2 → **0** | 1024 → 504 → 313 → 79 → 71 → 37 → 13 → **0** | |
 | 140 tiles, before | 150132 / 154 / 1942 | 21739 / 317 / 6902 | 3412 / 86 / 2669 |
 | + the slack | 150088 / 198 / 497 | 21752 / 304 / 6656 | 3394 / 104 / 2530 |
 | + order and cover | 150062 / 224 / 497 | 21768 / 288 / 3935 | 3314 / 184 / 840 |
@@ -246,7 +246,7 @@ On the five tiles 15 collinear and 33 gap links are lost, 4 polygons being absen
 
 - **In a model** the same routine decides [which floors stay](#dropped-polygons).
 - **The pools are right (verified).** Of several places within 10 mm a corner takes the first that came in. The few that seemed to choose otherwise (31 of 15,215) had links in another order, which the [depth of the tile's tree](#yard-tree) put right: MSPV, MSPI and MSCN of 29_19 are the file's byte for byte. All that is left in its MSLK are 25 targets one off, by [msur 1171 of 29_18](#link-order).
-- **All links of a tile's floors are right on the five tiles** but for one pair too many on 29_18 (4080-4086, through an [ExcavationRope](#not-baked)). Each step alone, 46_52, directed links lost / too many, collinear and over a gap (12 / 11 and 13 / 8 before): the 0.1 yd in float32 9 / 5 and 10 / 4, the middle summed from the last corner 6 / 6 and 6 / 6, the portal without width 11 / 11 and 12 / 8, the [short sides of a fan](#fan-edge) 10 / 11 and 11 / 6; together 0 / 0 and 0 / 0. The limits again: the sight's slack 0.0099 4 too many, 0.0101 10 lost; the eye 0.0002 yd higher or lower 2 lost; the cover's 0.0495 yd 4 too many, 0.0102 yd² 4 lost. [What was tried](#ruled-links).
+- **All links of a tile's floors are right on the five tiles, none too many.** Each step alone, 46_52, directed links lost / too many, collinear and over a gap (12 / 11 and 13 / 8 before): the 0.1 yd in float32 9 / 5 and 10 / 4, the middle summed from the last corner 6 / 6 and 6 / 6, the portal without width 11 / 11 and 12 / 8, the [short sides of a fan](#fan-edge) 10 / 11 and 11 / 6; together 0 / 0 and 0 / 0. The limits again: the sight's slack 0.0099 4 too many, 0.0101 10 lost; the eye 0.0002 yd higher or lower 2 lost; the cover's 0.0495 yd 4 too many, 0.0102 yd² 4 lost. [What was tried](#ruled-links).
 - **Open, the step bit (8):** 46_52 1892-1840, whose second lowest corner is 0.66638 yd off the plane; the file has the bit. Between 0.6656 and 0.668 both answers occur on a third of the tiles.
 
 <a id="link-order"></a>**Order and ids (verified).** In a polygon's window shared edges come first, then the collinear links, then those over a gap, each by edge index (every window of 32_23 and 46_52). Several links on one edge: the targets come leaf by leaf out of the tile's [tree](#yard-tree) over the
@@ -349,7 +349,7 @@ Bold: not the terrain's height, which is in brackets. The table was measured fir
   60_1 46 → 40 cells wrong.
 - **Cover** (below): with the true height 32_23 misses 34 covered cells instead of 8, 20_38 54 instead of 20.
 
-<a id="object-cover"></a>**Object cover, bit 0x10 (`pm4gen.object_cover`).** Two tests, for the placed collision triangles of M2s and WMOs:
+<a id="object-cover"></a>**Object cover, bit 0x10 (`pm4gen.object_cover`).** Two tests, for the placed collision triangles of WMOs and of all but the [narrow](#not-baked) M2s:
 
 1. <a id="cover-near"></a>**near** (verified): something of a triangle is left in the square's box, from its lowest ground to 2 yd over its highest, after it is clipped by the box's sides one after the other: x low, y low, x high, y high, bottom, top (`pm4gen._clip_box`; the boxes must touch first; sides of the box in float32, the chunk's halved down). As for the [portals](#portals) a corner **within 0.01 yd of a side is on it**, and a rest that lies wholly on a side counts. What is left of an M2's triangle must reach 0.1 yd over the box's bottom; a WMO's counts from the ground;
 2. **inside**: straight up from the ground at a point, the first triangle of some object is met from behind (it faces up). Per object. Of two at one distance [the order of the faces](#first-face) decides. Whether a WMO's triangle faces up is judged
@@ -360,7 +360,7 @@ middle of a big roof's shadow is open or covered at once, and the shadow's outli
 
 <a id="cover-water"></a>**Under deep liquid (0x19, 0x29)** the ground is tested the same way, not the water's surface, with one difference: a WMO's triangles that are only *near* split the squares down to 2 × 2 cells, but do not split those and do not cover. So a 2 × 2 square
 under water becomes 0x19 only through its centre and its cells' centres being inside. An M2 covers by both tests. Cells right on the tiles with ships and rocks in the water (0x19 and 0x29 of the file): 31_23 155 of 156, 21_38 51 / 51, 61_2 458 / 458, 39_30 15,468 / 15,483,
-20_38 1375 / 1375, 20_39 300 / 300, 32_23 168 / 168. All cells wrong on 14 tiles 16,332 → 9675. What remains is data that changed after the bake: 4544 cells of 50_14 without water now, `ROWBOAT01.M2` (off in all 10 placements on three tiles), barrels, beams and signposts the file does not know.
+20_38 1375 / 1375, 20_39 300 / 300, 32_23 168 / 168. All cells wrong on 14 tiles 16,332 → 9675. What remains is data that changed after the bake: 4544 cells of 50_14 without water now, `ROWBOAT01.M2` (off in all 10 placements on three tiles). Barrels, beams and signposts among them were [narrow M2s](#not-baked).
 
 ADT holes are always covered (3328/3328, `verify.py`). Cells covered in the file, missed, too many, with the file's placements:
 
@@ -580,9 +580,10 @@ and replaced two fitted ones (collision-only faces thinner than 4 cm, own cutter
   3.3.5 does in every group, as MSVT), MOPY bit 0x40 added (0.6 has none), more faces per group; the triangle order of
   the HumanTwoStory bench (t436–t459) and the 0.135 mm vertex offsets below are the same in both. MVER 12304 lies
   between the 3.3.5 builds 12213 and 12340. So the generator's input is the right data: the misses are the algorithm.
-- <a id="not-baked"></a>**Not baked:** the 39 FENCE_GHOSTLANDS fences and 11 WestfallBarrel01 (scale 8714) of 32_23 (no polygon, no cover),
-  and the 32 ExcavationRopes of 29_18 (left out since 2026-12-22: they had cut 24 floors the file has whole). Not a scale limit (other models are baked at 9338–14714); reads as models with no
-  walkable collision in 2005 (`pm4diff.NOT_BAKED_*`).
+- <a id="not-baked"></a>**Narrow M2s (verified; `M2_MIN_WIDTH`, `pm4gen._solid`).** An M2 whose [header box](#mshd) is **under 1 yd wide in x or in y, before the placement's scale**, makes no floors, cuts none and covers no ground, but **blocks the sight** like any other. Until 2026-12-24 the fences, the giant barrels (scale 8.5, 0.86 yd without it) and the ExcavationRopes were left out by name as "not baked".
+  - **Floors:** of 814 models our rules give a floor 783 have one in some file and 31 never. The box's width tells them apart but for 2 (G_ALCHEMYSET01 has one at 0.77 yd, GNOMESTRUCTURALSPOTLIGHT02 none at 5.2): the widest without is 0.994 yd (AHNQIRAJSCONCE01), the narrowest with 1.005 (AHNQIRAJSCONCE04). The collision mesh's own width 14 wrong, its height 28, the radius 29, any size of a triangle, with or without the scale, none of the 31.
+  - **Cover:** without them 2085 cells change on six tiles, the file agrees with 2083 and never with them: 19_39 541 → 21 cells wrong, 25_34 7113 → 6354, 36_24 1295 → 1101, 50_14 4879 → 4618, 20_38 276 → 223.
+  - **Sight:** on 15 tiles they stand in 86 links' way, and the file has 2 of these (20_38). One is 29_18's 4080-4086, behind the rope uid 1098777.
 
 ### Source faces and groups
 
@@ -852,7 +853,7 @@ link at all).
 
 1. The collision mesh placed with the [scale](#m2-scales) and the full rotation and **rounded to float32 in the stored frame** (every
    uncut corner bit for bit). Bind pose: M2 collision has no bones.
-2. Walkable triangles of at least **1 yd²** (kept ones down to 1.035, dropped up to 0.918; the filter acts on triangles,
+2. Not of a [narrow model](#not-baked). Walkable triangles of at least **1 yd²** (kept ones down to 1.035, dropped up to 0.918; the filter acts on triangles,
    not merged polygons: windmill t9 is lone because its neighbour t8 was dropped).
 3. The rest is [stage 2](#tile-list), with the WMOs: clipped to the tile, [merged](#merging) as one class, cut in the one list, merged, [finished](#finish), in the [corner pool](#corner-pool).
 
@@ -865,13 +866,18 @@ The ten the docks of 29_18 lacked, and five on 32_23, came from [scales](#m2-sca
 the border. `pm4diff.py X_Y FILE` writes it and compares it with the recorded one field by field. Without a FILE it scores each stage alone, fed with the file's own upstream data.
 
 <a id="file-score"></a>**The written files against the recorded ones** (2026-12-24, `pm4diff.py X_Y FILE`; the polygons are paired by shape, every other field is read on the paired ones; "a, b / n": equal bit for bit, equal within the
-tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five, MSHD on all but 32_23, **MSUR, MSVT, MSVI, MSPV, MSPI and MSCN on 29_19**, MSVT and MSVI on 32_23, MSVI on 46_52 and 60_1.
+tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Beyond these:
+
+- **32_23: every chunk but MSHD**;
+- 29_19 (without MPRL and MPRR, whose terrain we lack): every chunk but MSLK;
+- 29_18 (likewise): MSHD;
+- 46_52: MSHD and MSVI; 60_1: MPRL, MSHD, MSPI and MSVI.
 
 | field | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
 | polygons (MSUR) in both | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9189 / 9189 | 1048 / 1048 |
 | MSUR class, vertex count, object height | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9189 / 9189 | 1048 / 1048 |
-| MSUR link count | 1900 / 1900 | 5964 / 5966 | 848 / 848 | 9189 / 9189 | 1048 / 1048 |
+| MSUR link count | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9189 / 9189 | 1048 / 1048 |
 | MSUR normal, triangles (2e-7) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4417, 4417 / 4418 | 807, 808 / 813 |
 | MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 223, 227 / 235 |
 | MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4417, 4417 / 4418 | 807, 807 / 813 |
@@ -881,7 +887,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five, MSH
 | MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 811, 813 / 813 |
 | MSCN polygon points, 4+ corners (6 mm) | 1229, 1229 / 1229 | 3834, 3835 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 227, 235 / 235 |
 | MSLK flag 1 (+ ours only) | 2730 / 2730 | 5232 / 5232 | 754 / 754 | 11746 / 11746 | 2192 / 2192 |
-| MSLK flag 2 | 1723 / 1723 | 9431 / 9431, +2 | 1222 / 1222 | 9399 / 9399 | 165 / 165 |
+| MSLK flag 2 | 1723 / 1723 | 9431 / 9431 | 1222 / 1222 | 9399 / 9399 | 165 / 165 |
 | MSLK flag 4 | 245 / 245 | 497 / 497 | 46 / 46 | 1453 / 1453 | 73 / 73 |
 | flag byte, flag 2 links | 1723 / 1723 | 9431 / 9431 | 1222 / 1222 | 9399 / 9399 | 165 / 165 |
 | flag byte, flag 4 links | 245 / 245 | 497 / 497 | 46 / 46 | 1452 / 1453 | 73 / 73 |
@@ -911,8 +917,8 @@ Each stage alone, 32_23:
 | MPRR nodes from the file's cell types | identical | |
 | MSCN polygon points | 1900 / 1900 within 4 mm, 1874 bit for bit | |
 | MPRL interior contacts | 99 / 99 (0 extra) | |
-| MPRL edge contacts | 1047 / 1047 (1 extra) | |
-| MSLK same-tile links (owner, edge, target) | 4689 / 4698, flags 4689 | 11 extra; on an edge the others by index |
+| MPRL edge contacts | 1047 / 1047 | |
+| MSLK same-tile links (owner, edge, target) | 4698 / 4698 | none extra |
 | MSUR class byte on matched WMO floors | 1349 / 1349 | |
 
 ## What is left
@@ -952,7 +958,6 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 5. Floors under WMO liquid: whether they cut others, and the smallest normal z (between 0.144 and 0.300).
 6. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
 7. MSUR order: one place on the five tiles. 29_18 msur 1171 (FARM uid 1092755, a triangle of 0.06 yd²) stands at 2035 in ours. It shifts the target of most links from 29_19; it is right when the strip at (10057.11, 15584.60, 420.53) is not cut first by the triangle at (10057.31, 15584.34, 421.68) of the other FARM (uid 1092757), alone of 97 cuts tried one by one. The file has the strip cut by the joined floor 1569 in the first pass and by that triangle in the second, though both lie in one leaf and the triangle cuts three other floors first in the first pass: counted as a joined one 4 floors are lost. Not it either: cuts that collapse a part put off (−387 on 29_18), the depth of the tree, any distance within 0.007 yd of 0.05.
-8. Why the fences, giant barrels and ExcavationRopes were not baked.
 
 ## Ruled out: do not retry
 

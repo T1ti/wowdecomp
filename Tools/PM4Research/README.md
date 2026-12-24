@@ -83,5 +83,5 @@ the comparisons run on 14 tiles (a few minutes).
 - M2 placements need the full rotation (`models.place` does it); the yaw alone made the tilted dock pieces, fallen trees
   and wagons of 29_18 look like changed models.
 - The Cataclysm `_obj0` re-quantized the M2 scales (573 is stored as 572); `pm4lib.objects` returns them decoded (`bake_scale`),
-  and the bake read them as text with six decimals (`models.scale_of`). `pm4diff.NOT_BAKED_*` lists placements of 32_23 the bake did not see (fences, scale-8714
-  barrels).
+  and the bake read them as text with six decimals (`models.scale_of`). An M2 under 1 yd wide in x or y before its scale only blocks
+  the sight (`pm4gen._solid`).

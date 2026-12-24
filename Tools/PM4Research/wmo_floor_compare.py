@@ -22,7 +22,7 @@ def score(tile):
     path = Path(P.pm4_path(x, y))
     pm4 = P.Pm4(str(path))
     floor = (pm4.msur['cls'] & 0x14) == 0x10
-    objects = D.baked_objects(x, y)
+    objects = G.objects(x, y)
     placements = {}
     seen = set()
     for obj in objects:
