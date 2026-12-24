@@ -98,6 +98,18 @@ option(WOWDECOMP_SHADERS "Build the shader compiler and the shader sources" ${WO
 # the client does not depend on them.
 option(WOWDECOMP_DEPLOY_TOOLS "Build mopaq, Signature and MakePatch" ${WOWDECOMP_SHADERS_DEFAULT})
 
+# Empty by default: the client has Blizzard's public keys, and only takes the interface and the list of files
+# (signaturefile) that Blizzard signed. A directory made by "Signature MakeClientKeys" gives it that one's instead, for
+# data signed with MakePatch -k.
+set(WOWDECOMP_SIGNING_KEYS "" CACHE PATH "Directory of the client's own signing keys (SigningKeys.h)")
+if (WOWDECOMP_SIGNING_KEYS)
+    if (NOT EXISTS "${WOWDECOMP_SIGNING_KEYS}/SigningKeys.h")
+        message(FATAL_ERROR "WOWDECOMP_SIGNING_KEYS: no SigningKeys.h in ${WOWDECOMP_SIGNING_KEYS}; Signature MakeClientKeys makes it")
+    endif ()
+    add_compile_definitions(WOWDECOMP_SIGNING_KEYS=1)
+    include_directories(${WOWDECOMP_SIGNING_KEYS})
+endif ()
+
 # Game identity (build 12340, version 3.3.5, client name) lives in GameVersion.h at the repository root.
 # WaystoneVersion.h is regenerated from git on every build; the login screen shows its build number.
 set(WAYSTONE_VERSION_HEADER ${CMAKE_BINARY_DIR}/generated/WaystoneVersion.h)
