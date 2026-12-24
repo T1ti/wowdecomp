@@ -96,7 +96,7 @@ option(WOWDECOMP_SHADERS "Build the shader compiler and the shader sources" ${WO
 
 # On by default on Windows: the tools that make archives, keys and signed patches (docs/Deployment.md). They link Storm;
 # the client does not depend on them.
-option(WOWDECOMP_DEPLOY_TOOLS "Build mopaq, Signature and MakePatch" ${WOWDECOMP_SHADERS_DEFAULT})
+option(WOWDECOMP_DEPLOY_TOOLS "Build mopaq, Signature, Blip and MakePatch" ${WOWDECOMP_SHADERS_DEFAULT})
 
 # Empty by default: the client has Blizzard's public keys, and only takes the interface and the list of files
 # (signaturefile) that Blizzard signed. A directory made by "Signature MakeClientKeys" gives it that one's instead, for
@@ -194,6 +194,7 @@ if (WOWDECOMP_SHADERS)
 endif ()
 if (WOWDECOMP_DEPLOY_TOOLS)
     add_subdirectory(Engine/Tools/Signature)
+    add_subdirectory(Engine/Tools/Blip)
     add_subdirectory(Tools/MoPaq)
     add_subdirectory(WoW/Tools/MakePatch)
 endif ()

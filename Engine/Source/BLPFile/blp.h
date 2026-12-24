@@ -37,6 +37,14 @@ class CBLPFile {
     int32_t Unlock(uint32_t mipLevel);
     uint32_t Width(uint32_t mipLevel) const;
 
+    // For the tools (BLPWrite.cpp, octree.cpp); not in the client. SetHasMips and SetImage, then Write.
+    bool GenerateMipLevel(uint32_t mipLevel, uint32_t sourceMipLevel);
+    bool GenerateMipLevels();
+    bool SetAlphaBits(uint32_t alphaBits);
+    void SetHasMips(bool hasMips);
+    bool SetImage(const void* image, uint32_t width, uint32_t height, uint32_t alphaBits, uint32_t mipLevel);
+    bool Write(const char* fileName, COLOR_FILE_FORMAT format, PIXEL_FORMAT dxtFormat = PIXEL_DXT1);
+
     protected:
     void DecompPalARGB1555DitherFloydSteinberg(uint8_t* out, const void* in, uint32_t width, uint32_t height);
     void DecompPalARGB2565DitherFloydSteinberg(uint8_t* out, const void* in, uint32_t width, uint32_t height);
@@ -47,6 +55,11 @@ class CBLPFile {
     void DecompPalFastPath(uint8_t* data, const void* tempbuffer, uint32_t colorSize);
     int32_t GetFormatSize(PIXEL_FORMAT format, uint32_t mipLevel, uint32_t* size, uint32_t* stride) const;
     BOOL IsValidMip(uint32_t mipLevel) const;
+
+    uint32_t AlphaBytes(uint32_t mipLevel) const;
+    uint32_t GetOctreePal(BlpPalPixel* pal, uint32_t count) const;
+    void MakeAlpha(uint8_t* alphaData, uint32_t mipLevel) const;
+    void PalettizeSourceImage(uint8_t* imageData, uint32_t mipLevel, uint32_t numColors) const;
 
     private:
     int32_t Lock2(const char* fileName, PIXEL_FORMAT format, uint32_t mipLevel, uint8_t* data, uint32_t& stride);
