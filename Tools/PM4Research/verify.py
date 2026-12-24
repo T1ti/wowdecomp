@@ -484,7 +484,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
           sum(bool(np.all(pg.polygon_point(p.polygon(i), i in cut_) == p.mscn[i])) for i in t3), len(t3))
     m4_ = np.flatnonzero(p.msur['n'] > 3)
     frames_ = [pg.floor_frame([tuple(q) for q in p.polygon(i).tolist()]) for i in m4_]
-    count('32_23 MSCN of polygons of 4+ corners, bit for bit (~94% expected; all within 0.004 yd)', sum(f[0] == tuple(p.mscn[i].tolist()) for i, f in zip(m4_, frames_)), len(m4_))
+    count('32_23 MSCN of polygons of 4+ corners, bit for bit (~98% expected; all within 0.004 yd)', sum(f[0] == tuple(p.mscn[i].tolist()) for i, f in zip(m4_, frames_)), len(m4_))
     count('32_23 MSUR normal of polygons of 4+ corners, bit for bit', sum(f[1] == tuple(p.msur['nrm'][i].tolist()) for i, f in zip(m4_, frames_)), len(m4_))
     gw = [q for o in objs if o['kind'] == 'wmo' for q in pg.wmo_floors(32, 23, o, others=objs)]
     ow = [int(i) for i in np.flatnonzero((p.msur['cls'] & 0x14) == 0x10)]

@@ -1197,7 +1197,8 @@ def _triangle_normal(a, b, c):
 def floor_frame(P, made=True):
     """A floor's graph point (MSCN) and plane (MSUR): (point, n, d), every operation in float32. P: a list of corners (stored frame).
     A model's triangle nothing was joined to or cut from (made=False): (a + b + c) * 0.33333 and its own normal, of the first three corners also
-    when the tile's border made it a quad. A polygon a merge or a cut made: the triangles (corner i, corner i + 1, last corner), their centres and unit normals weighted by their share of the area, the normal's length made 1 again.
+    when the tile's border made it a quad. A polygon a merge or a cut made: the triangles (corner i, corner i + 1, last corner), their centres and unit normals weighted by their share of the area, the normal's length made 1 again. The two sums have
+    their own areas: the length of the triangle's normal added up x, z, y for the point, z, y, x for the normal.
     None for a polygon without area."""
     m = len(P)
     if not made:
@@ -1207,20 +1208,21 @@ def floor_frame(P, made=True):
         inv = _f32(1.0 / ln)
         n = tuple(_f32(v * inv) for v in n)
         return tuple(_f32(_f32(_f32(P[0][k] + P[1][k]) + P[2][k]) * THIRD_POINT) for k in range(3)), n, -_dot32(n, P[0], 'xyz')
-    parts, total = [], 0.0
+    parts, total, whole = [], 0.0, 0.0
     for i in range(m - 2):
         a, b, c = P[i], P[i + 1], P[-1]
         n, ln = _triangle_normal(a, b, c)
-        total = _f32(total + ln)
+        area = _f32(math.sqrt(_dot32(n, n, 'xzy')))
+        total, whole = _f32(total + ln), _f32(whole + area)
         if ln > 0:
             inv = _f32(1.0 / ln)
-            parts.append((ln, [_f32(_f32(_f32(a[k] + b[k]) + c[k]) * _THIRD) for k in range(3)], [_f32(v * inv) for v in n]))
+            parts.append((ln, area, [_f32(_f32(_f32(a[k] + b[k]) + c[k]) * _THIRD) for k in range(3)], [_f32(v * inv) for v in n]))
     if total <= 0:
         return None
-    inv, point, n = _f32(1.0 / total), [0.0] * 3, [0.0] * 3
-    for ln, centre, normal in parts:
-        w = _f32(ln * inv)
-        point = [_f32(point[k] + _f32(centre[k] * w)) for k in range(3)]
+    inv, share, point, n = _f32(1.0 / total), _f32(1.0 / whole), [0.0] * 3, [0.0] * 3
+    for ln, area, centre, normal in parts:
+        v, w = _f32(area * share), _f32(ln * inv)
+        point = [_f32(point[k] + _f32(centre[k] * v)) for k in range(3)]
         n = [_f32(n[k] + _f32(normal[k] * w)) for k in range(3)]
     ln = _f32(math.sqrt(_dot32(n, n, 'xzy')))
     if ln <= 0:

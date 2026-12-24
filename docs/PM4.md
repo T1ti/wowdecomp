@@ -109,10 +109,10 @@ Chunk ids are stored byte-reversed, as in ADTs. MDBI/MDBF appear only on tile 00
 
 - **A model triangle nothing was joined to or cut from:** normal (b − a) × (c − a) over its length, |n|² summed (z² + y²) + x²; d = −((nx x + ny y) + nz z) of vertex 0; point ((a + b) + c) × 0.33333. The constant shifts
   the point by 1e-5 of its coordinates. When the tile's border made such a triangle a quad, the frame is still that of its first three corners (130 of 133 such quads on the five tiles).
-- **A polygon a merge or a cut made, triangles too:** the triangles (corner i, corner i + 1, **last** corner). Weight w = length of the triangle's cross product × (1 / their sum). Normal = Σ (unit normal × w), made unit again with
-  |n|² summed (x² + z²) + y²; d = −((nx x + nz z) + ny y) of vertex 0; point = Σ (((a + b) + c) × (1/3) × w).
+- **A polygon a merge or a cut made, triangles too:** the triangles (corner i, corner i + 1, **last** corner). Weight = length of the triangle's cross product × (1 / their sum), and the two sums each have their own: **w** with |n|² summed (z² + y²) + x² for the normal, **v** with (x² + z²) + y² for the point. Normal = Σ (unit normal × w), made unit again with
+  |n|² summed (x² + z²) + y²; d = −((nx x + nz z) + ny y) of vertex 0; point = Σ (((a + b) + c) × (1/3) × v). With v for the normal or w for the point as well 5% of the polygons of 4 corners and more are a step off (32_23 1177 points of 1229, 29_19 516 of 538); so the tool had two routines.
 
-On the file's own polygons (32_23, `pm4diff.py --stage mscn`): normals 663 / 671 triangles and 1211 / 1229 larger ones, points 663 and 1161; all points within 4 mm. The others have a corner the pool moved later. It replaced a fit
+On the generator's own floors, bit for bit: points of 4 corners and more 1229 / 1229, 3834 / 3835, 538 / 538, 4770 / 4770 on 32_23, 29_18, 29_19, 46_52, 227 / 235 on 60_1; normals in the table of scores. On the file's polygons (`pm4diff.py --stage mscn`) 1211 of 1229: the others have a corner the pool moved later. It replaced a fit
 (Newell normal; centroid of the triangles the merge joined, z right on 81–83%).
 
 Class bits (the same bit set as the MPRR leaf types):
@@ -245,7 +245,7 @@ Whole files (`pm4diff.py X_Y FILE`), and 140 tiles of the corpus with the file's
 On the five tiles 15 collinear and 33 gap links are lost, 4 polygons being absent. (The 140 are the tiles where today's models block at most 1% of the recorded collinear links.) Bit 8 on the recorded portals of the 140 tiles: wrong on 5 of 91,239, all within 1 mm of the limit; counting corners far under the plane as near, as before, on 121. The edge index is right on 99.9%, the portal within 1 cm on 99%.
 
 - **In a model** the same routine decides [which floors stay](#dropped-polygons).
-- **The pool of the portals' corners, open:** of 811 corners of 29_19 with more than one place within 10 mm the first that came in is right for 807, on 32_23 969 of 971, 29_18 6684 of 6696, 46_52 6724 of 6737. All the corners of 29_19 are right before the pool; the four that go to another place (msur 168 and 175 to 120) are its last difference in MSPV. Not it: the nearest, the last, the place most points have, a smaller radius, a sphere, the counterpart's portal, the first met in a kd-tree filled point by point (8 axis orders, 4 walks: none gains one).
+- **The pools are right; the order inside an edge is open in a few cases.** Where several places lie within 10 mm the first that came in is right for 15,184 of 15,215 corners on 29_19, 32_23, 29_18 and 46_52. The rest looked like another choice of the pool (the counterpart's portal, a kd-tree, a radius: none fits), but on 29_19 it is the order of polygon 120's links on edge 2: the file has msur 168, 176, 175, ours 176, 175, 168. With [msur 1171 of 29_18](#link-order), which shifts 25 targets by one, this is all that differs in 29_19's MSLK, MSPI, MSPV and MSCN.
 - **Open:** 13 gap links and 19 collinear ones too many on the five tiles, 11 and 11 of them on 46_52. All of 29_19's are right, to the other tiles too. On 32_23 one pair is lost (1842-1889), the rest hangs on its two extra floors; 60_1 has one pair too many (313-574, whose portal's middle is 0.0508 yd off the shared edge that would cover it); 29_18 has 2757-2758, 2758-2762, 2758-2789 and 4080-4086 too many and lacks six pairs. [What was tried](#ruled-links).
 
 <a id="link-order"></a>**Order and ids (verified).** In a polygon's window shared edges come first, then the collinear links, then those over a gap, each by edge index (every window of 32_23 and 46_52). Several links on one edge: the targets come leaf by leaf out of the tile's [tree](#yard-tree) over the
@@ -868,8 +868,8 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five, MSH
 | MSUR distance, 4+ corners (2 mm) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4770, 4770 / 4770 | 223, 226 / 235 |
 | next pair in the same order | 1899 / 1899 | 5964 / 5965 | 847 / 847 | 9183 / 9184 | 1047 / 1047 |
 | MSVT corners (1 mm) | 7343, 7343 / 7343 | 23164, 23164 / 23164 | 3262, 3262 / 3262 | 33483, 33484 / 33484 | 3379, 3406 / 3407 |
-| MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2129, 2131 / 2131 | 310, 310 / 310 | 4414, 4414 / 4415 | 811, 813 / 813 |
-| MSCN polygon points, 4+ corners (6 mm) | 1177, 1229 / 1229 | 3652, 3835 / 3835 | 516, 538 / 538 | 4186, 4769 / 4770 | 213, 235 / 235 |
+| MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4414, 4414 / 4415 | 811, 813 / 813 |
+| MSCN polygon points, 4+ corners (6 mm) | 1229, 1229 / 1229 | 3834, 3835 / 3835 | 538, 538 / 538 | 4770, 4770 / 4770 | 227, 235 / 235 |
 | MSLK flag 1 (+ ours only) | 2730 / 2730 | 5232 / 5232 | 754 / 754 | 11746 / 11746 | 2192 / 2192 |
 | MSLK flag 2 | 1721 / 1723 | 9426 / 9431, +8 | 1222 / 1222 | 9389 / 9397, +11 | 165 / 165 |
 | MSLK flag 4 | 241 / 245 | 490 / 497 | 46 / 46 | 1431 / 1453, +11 | 73 / 73, +2 |
@@ -899,7 +899,7 @@ Each stage alone, 32_23:
 | MPRR cell types | 262136 / 262144 | the 8: cover 1 missing, 7 too many |
 | MPRR liquid heights | 6870 / 6870 | |
 | MPRR nodes from the file's cell types | identical | |
-| MSCN polygon points | 1900 / 1900 within 4 mm, 1824 bit for bit | |
+| MSCN polygon points | 1900 / 1900 within 4 mm, 1874 bit for bit | |
 | MPRL interior contacts | 99 / 99 (0 extra) | |
 | MPRL edge contacts | 1047 / 1047 (1 extra) | |
 | MSLK same-tile links (owner, edge, target) | 4689 / 4698, flags 4689 | 11 extra; on an edge the others by index |
