@@ -129,7 +129,8 @@ LINK_WALL = 2.0  # yd: every floor edge carries a wall this tall; a portal is th
 LINK_COLLINEAR = 0.1  # yd: flag 2 when both ends of B's edge lie this close to the plane of A's edge, else flag 4
 LINK_REACH = 10.0  # yd: how far apart the boxes of two floors are tried; the rule has no such limit (recorded collinear links reach over 5 yd)
 LINK_GAP = 1.0  # yd: a gap link's part of B's edge lies at most this far in front of A's edge
-LINK_COVER_OFF = .05  # yd: a gap link is refused when its portal's middle lies in another portal of the floor, less than this off that one's plane
+LINK_COVER_OFF, LINK_COVER_SIDE = .05, .004  # yd: a gap link is refused when its portal's middle lies in another portal of the floor, less than
+# this off that one's plane and this far past its sides
 LINK_EYE = .33  # yd: the sight line starts this far over the polygon's centre (one foot) and ends in the portal's middle
 LINK_COVER = True  # in a model: a gap link is refused when a collinear link's portal on the same edge holds its portal's middle
 
@@ -2573,22 +2574,25 @@ def _edge_links(tried, clear, order, lone, shared):
 
 
 def _portal_frame(R):
-    """A portal for _covered: its plane (n, d), the axis kept beside z (the normal's smaller one of x and y), and its sides on those two, inside positive."""
-    R = np.asarray(R, float)
+    """A portal for _covered, in float32: its plane (n, d), the axis kept beside z (the normal's smaller one of x and y), and per side its unit normal
+    on those two, inside positive, with a corner."""
+    R = np.asarray(R, np.float32).astype(float)
     n = np.cross(R[1:-1] - R[0], R[2:] - R[0]).sum(0)
-    n /= max(np.linalg.norm(n), 1e-12)
+    n = [_f32(v) for v in n / max(np.linalg.norm(n), 1e-12)]
     k = 0 if abs(n[0]) < abs(n[1]) else 1
-    x, z = R[:, k], R[:, 2]
-    dx, dz = np.roll(x, -1) - x, np.roll(z, -1) - z
-    s = np.sign(((x - x[0]) * dz - (z - z[0]) * dx).sum())
-    return (*n.tolist(), -float(R[0] @ n)), k, (s * np.c_[-dz, dx, dz * x - dx * z]).tolist()
+    P = R[:, [k, 2]]
+    x, z = (np.roll(P, -1, 0) - P).T
+    m = np.sign(((P[:, 0] - P[0, 0]) * z - (P[:, 1] - P[0, 1]) * x).sum()) * np.c_[-z, x]
+    size = np.hypot(x, z)
+    return n, _dot32(n, R[0], 'xyz'), k, np.c_[m, P][size > 1e-9].tolist(), size[size > 1e-9].tolist()
 
 
 def _covered(m, e, taken):
-    """Point m, a portal's middle, lies in a portal of taken [(edge, frame)], seen along its normal's larger axis: in one on the same edge e, or
-    in one whose plane is within LINK_COVER_OFF."""
-    for f, ((a, b, c, d), k, sides) in taken:
-        if (f == e or abs(a * m[0] + b * m[1] + c * m[2] + d) < LINK_COVER_OFF) and all(p * m[k] + q * m[2] + r > 0 for p, q, r in sides):
+    """Point m, a portal's middle, lies in a portal of taken [(edge, frame)], seen along its normal's larger axis, or up to LINK_COVER_SIDE past its
+    sides: in one on the same edge e, or in one whose plane is within LINK_COVER_OFF."""
+    for f, (n, d, k, sides, size) in taken:
+        if (f == e or abs(_f32(_dot32(n, m, 'xyz') - d)) < LINK_COVER_OFF) and all(
+                u * (m[k] - x) + v * (m[2] - z) >= -LINK_COVER_SIDE * w for (u, v, x, z), w in zip(sides, size)):
             return True
     return False
 

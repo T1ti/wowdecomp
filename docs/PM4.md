@@ -208,7 +208,7 @@ another polygon B:
    on lines that pass within 0.0095 outside a face there are 29 recorded links (in a quarter of them) against 3119 refused lines at WMO faces, 377 against 44 at M2 faces. The client has the same test, `NTempest::Intersect(ray, triangle, tolerance)`, with 0.000001 for M2s and in 3.3.5 0.002 for WMOs.
    Pairs refused at 0.33 and not at 1/3 yd: 16 recorded against 110 others (140 tiles); below it recorded ones prevail (between 0.325 and 0.3295 yd 186 against 32). Witness: HELLFIRE_BARRIER.M2, one pair refused in 3 of 44 copies, whose faces block the line up to 0.330 yd and in the others up to 0.325.
 6. **Cover.** A gap link is refused when its portal's middle (the mean of the corners, as for the sight) lies inside **any portal the polygon has so far**: its shared edges (2 yd tall), its collinear links, the gap links of the edges before. "Inside" is a test in two axes, the larger one of x and y of the portal's normal left out
-   (seen square on instead, 29_18 and 29_19 have 7 and 10 extra links to other tiles instead of 3 and 4). A portal on another edge counts only when the middle is **less than 0.05 yd off its plane** (`LINK_COVER_OFF`); one on the same edge always does (all are within 0.1 yd). On the recorded polygons, shared edges alone: under 0.05 yd 170 refused of 176, from 0.05 to 0.06 2 of 60.
+   (seen square on instead, 29_18 and 29_19 have 7 and 10 extra links to other tiles instead of 3 and 4). A portal on another edge counts only when the middle is **less than 0.05 yd off its plane** (`LINK_COVER_OFF`, the distance in float32); one on the same edge always does (all are within 0.1 yd). Up to **0.004 yd past the portal's sides** still is inside (`LINK_COVER_SIDE`). On the recorded polygons, by how far the middle is past the side: up to 0.0039 yd 194 refused of 204, 0.0041 to 0.0051 9 of 14, 0.0051 to 0.03 about a quarter; past the lower or upper side, where float32 is finer, refused up to 0.0033 and recorded from 0.0041. On the recorded polygons, shared edges alone: under 0.05 yd 170 refused of 176, from 0.05 to 0.06 2 of 60.
 7. At the end both directions must have a link (one can be 2 and the other 4), or both go; until then the lone one covers. A link to a shared edge f is nearly always a lone one: its owner takes no link there. It covers all the same (witnesses: TS_TARP_BROKEN01.M2, 29_19 717-720).
    **A link to another tile stays without a counterpart** (131 of about 2,850 recorded ones have none; within a tile never): each tile was baked on its own.
 
@@ -216,7 +216,7 @@ Whole files (`pm4diff.py X_Y FILE`), and 140 tiles of the corpus with the file's
 
 | | collinear | over a gap | one of each |
 |---|---|---|---|
-| five tiles, links of ours the file lacks | 434 → 123 → 93 → 67 → 37 → **29** | 1024 → 504 → 313 → 79 → **71** | |
+| five tiles, links of ours the file lacks | 434 → 123 → 93 → 67 → 37 → 29 → **25** | 1024 → 504 → 313 → 79 → 71 → **37** | |
 | 140 tiles, before | 150132 / 154 / 1942 | 21739 / 317 / 6902 | 3412 / 86 / 2669 |
 | + the slack | 150088 / 198 / 497 | 21752 / 304 / 6656 | 3394 / 104 / 2530 |
 | + order and cover | 150062 / 224 / 497 | 21768 / 288 / 3935 | 3314 / 184 / 840 |
@@ -229,7 +229,7 @@ Whole files (`pm4diff.py X_Y FILE`), and 140 tiles of the corpus with the file's
 On the five tiles 17 collinear and 41 gap links are lost, 13 polygons being absent. (The 140 are the tiles where today's models block at most 1% of the recorded collinear links.) Bit 8 on the recorded portals of the 140 tiles: wrong on 5 of 91,239, all within 1 mm of the limit; counting corners far under the plane as near, as before, on 121. The edge index is right on 99.9%, the portal within 1 cm on 99%.
 
 - **In a model** a simpler form decides [which floors stay](#removed-floor), with the same eye and edges (46_52 msur 1249 and 1281 come out right, three floors less that no file has): no slack (with it 55 of 30732 rings of the corpus lost), a gap link refused by a collinear portal of the same edge or pair (with the cover above, on 81 models: others by index 0 / −3, in the order of the model's tree 0 / −2, by index from the last 0 / −1; the largest portal first would be right on those three, but on tiles it is [far worse](#ruled-links)).
-- **Open:** 71 gap links and 29 collinear ones too many on the five tiles, 57 and 15 of them on 46_52, 6 and 12 on 29_18. Witness: the posts of WetlandsFootbridge01 on 32_23, eight pairs with nearly the same portals: 1577-1614, 1670-1725 and 1598-1614 are refused, 1577-1632, 1670-1707, 1691-1707, 1694-1725 and 1601-1632 recorded; only the triangles' graph points differ. [What does not explain them](#ruled-links).
+- **Open:** 37 gap links and 25 collinear ones too many on the five tiles, most of them on 46_52. Witness: the posts of WetlandsFootbridge01 on 32_23, eight pairs with nearly the same portals: 1577-1614, 1670-1725 and 1598-1614 are refused, 1577-1632, 1670-1707, 1691-1707, 1694-1725 and 1601-1632 recorded; only the triangles' graph points differ. [What does not explain them](#ruled-links).
 
 <a id="link-order"></a>**Order and ids (verified).** In a polygon's window shared edges come first, then the collinear links, then those over a gap, each by edge index (every window of 32_23 and 46_52). Several links on one edge: the targets come leaf by leaf out of the tile's [tree](#yard-tree) over the
 owner's box, in a leaf in the order they were made, those that the last merge joined at the end. Neighbouring links of an edge in that order: 3872 of 3876 on four tiles with leaves of 66 to 70 yd (56 to 65: 3851, 71 and 72: 3867; the lower index first: about 58–70%). Connection ids are numbered in order of first use along
@@ -815,7 +815,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 |---|---|---|---|---|---|
 | polygons (MSUR) in both | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9176 / 9189 | 1048 / 1048 |
 | MSUR class, vertex count, object height | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9176 / 9176 | 1048 / 1048 |
-| MSUR link count | 1890 / 1900 | 5934 / 5966 | 842 / 848 | 9047 / 9176 | 1046 / 1048 |
+| MSUR link count | 1890 / 1900 | 5944 / 5966 | 847 / 848 | 9072 / 9176 | 1046 / 1048 |
 | MSUR normal, triangles (2e-7) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4265, 4267 / 4413 | 807, 808 / 813 |
 | MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3831, 3831 / 3834 | 538, 538 / 538 | 4384, 4419 / 4760 | 223, 227 / 235 |
 | MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4265, 4272 / 4413 | 807, 807 / 813 |
@@ -825,19 +825,19 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 | MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2129, 2131 / 2131 | 310, 310 / 310 | 4314, 4412 / 4413 | 811, 813 / 813 |
 | MSCN polygon points, 4+ corners (6 mm) | 1177, 1229 / 1229 | 3651, 3835 / 3835 | 516, 538 / 538 | 3911, 4761 / 4763 | 213, 235 / 235 |
 | MSLK flag 1 (+ ours only) | 2730 / 2730 | 5232 / 5232 | 754 / 754 | 11734 / 11734, +8 | 2192 / 2192 |
-| MSLK flag 2 | 1720 / 1723, +2 | 9426 / 9431, +12 | 1222 / 1222 | 9344 / 9353, +15 | 165 / 165 |
-| MSLK flag 4 | 240 / 245, +4 | 488 / 497, +6 | 46 / 46, +2 | 1418 / 1445, +57 | 73 / 73, +2 |
-| flag byte, flag 2 links | 1720 / 1720 | 9426 / 9426 | 1222 / 1222 | 9341 / 9344 | 165 / 165 |
-| flag byte, flag 4 links | 240 / 240 | 488 / 488 | 46 / 46 | 1414 / 1418 | 73 / 73 |
-| edge index, flag 2 links | 1720 / 1720 | 9424 / 9426 | 1222 / 1222 | 9338 / 9344 | 165 / 165 |
+| MSLK flag 2 | 1720 / 1723, +2 | 9426 / 9431, +9 | 1222 / 1222 | 9343 / 9353, +14 | 165 / 165 |
+| MSLK flag 4 | 240 / 245, +4 | 488 / 497, +1 | 46 / 46 | 1415 / 1445, +30 | 73 / 73, +2 |
+| flag byte, flag 2 links | 1720 / 1720 | 9426 / 9426 | 1222 / 1222 | 9340 / 9343 | 165 / 165 |
+| flag byte, flag 4 links | 240 / 240 | 488 / 488 | 46 / 46 | 1411 / 1415 | 73 / 73 |
+| edge index, flag 2 links | 1720 / 1720 | 9424 / 9426 | 1222 / 1222 | 9337 / 9343 | 165 / 165 |
 | MSCN link points, flag 1 (3 mm) | 2730, 2730 / 2730 | 5230, 5232 / 5232 | 754, 754 / 754 | 11638, 11734 / 11734 | 2188, 2192 / 2192 |
-| MSCN link points, flag 2 (3 mm) | 1716, 1720 / 1720 | 9377, 9425 / 9426 | 1220, 1222 / 1222 | 8087, 9244 / 9344 | 125, 163 / 165 |
-| MSCN link points, flag 4 (3 mm) | 239, 239 / 240 | 485, 487 / 488 | 43, 45 / 46 | 1240, 1384 / 1418 | 71, 73 / 73 |
-| MSPV portal corners, flag 2 (1 cm) | 6861, 6903 / 6904 | 37788, 37849 / 37863 | 4886, 4896 / 4896 | 34547, 37815 / 37858 | 559, 660 / 664 |
-| MSPV portal corners, flag 4 (1 cm) | 934, 957 / 960 | 1956, 1966 / 1966 | 178, 185 / 188 | 5028, 5741 / 5762 | 286, 298 / 298 |
+| MSCN link points, flag 2 (3 mm) | 1716, 1720 / 1720 | 9378, 9425 / 9426 | 1220, 1222 / 1222 | 8087, 9244 / 9343 | 125, 163 / 165 |
+| MSCN link points, flag 4 (3 mm) | 239, 239 / 240 | 485, 487 / 488 | 43, 45 / 46 | 1237, 1381 / 1415 | 71, 73 / 73 |
+| MSPV portal corners, flag 2 (1 cm) | 6861, 6903 / 6904 | 37788, 37849 / 37863 | 4886, 4896 / 4896 | 34548, 37811 / 37854 | 559, 660 / 664 |
+| MSPV portal corners, flag 4 (1 cm) | 934, 957 / 960 | 1956, 1966 / 1966 | 178, 185 / 188 | 5025, 5729 / 5750 | 286, 298 / 298 |
 | links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 127 / 127 | 41 / 41 |
 | links to other tiles, flag 2 | 2 / 2 | 89 / 89 | 89 / 89 | 101 / 101 | 12 / 12 |
-| links to other tiles, flag 4 | 0 / 0 | 14 / 15, +3 | 10 / 10, +4 | 8 / 9, +1 | 0 / 0 |
+| links to other tiles, flag 4 | 0 / 0 | 14 / 15, +1 | 10 / 10, +1 | 8 / 9 | 0 / 0 |
 | MPRR cells of the same type | 262136 / 262144 | – | – | 262014 / 262144 | 262104 / 262144 |
 | MPRR leaves (square, type, liquid height) | 8048 / 8059 | – | – | 8338 / 8500 | 3546 / 3595 |
 | MPRL contacts (leaf square, polygon; + ours only) | 1136 / 1146, +9 | – | – | 915 / 920, +14 | 372 / 389, +7 |
@@ -882,7 +882,7 @@ Each rule turned off alone (gained / lost): the [tree](#yard-tree) of the own cu
 <a id="work"></a>**The work, in order of payoff:**
 
 1. **The own cut's last bit**: 13 missed floors, 12 of them on WMOs exported for 3.0, whose [arithmetic](#three-arithmetics) is not one and the same.
-2. **The gap links** ([the link rule](#link-rule)): what refuses the last 71 the file lacks.
+2. **The gap links** ([the link rule](#link-rule)): what refuses the last 37 the file lacks.
 3. **MPRL**: the [contacts](#contact-rule) are done but for 31 missed and 22 too many of 37,258 away from missing objects; what whole files still have wrong comes from the terrain leaves and the extra floors.
 
 More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-history.md#own-cut-what-is-still-wrong).
@@ -949,6 +949,8 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
 - **Against the [cover by every portal](#link-rule)** (140 tiles, or every second one where marked *; right / missing / extra gap pairs):
   - With the portal seen square on, 21723 / 333 / 1003; there the distance off the plane 0.04 yd 21782 / 274 / 1208, 0.06 yd 21514 / 542 / 955, without the shared edges 21765 / 291 / 1646, the portal 0.005 / 0.01 yd wider 21660 / 396 / 861, 21627 / 429 / 831.
   - Collinear links covered as well: 7,116 recorded collinear pairs lost for 186. On the same edge a limit of 0.05 / 0.075 / 0.1 yd*: extra 795 / 733 / 708 against 706. The middle of the portal's extent for the mean of its corners*: 11972 / 146 / 706 against 11974 / 144 / 712.
+  - Past the sides, on the generator's own floors (five tiles, directed; gap links lost / too many): 0 40 / 52, 0.003 42 / 45, **0.004 44 / 37**, 0.005 48 / 35, 0.006 54 / 35, 0.01 76 / 32. As a share of the portal's size 0.001 43 / 53, 0.01 74 / 39: no step. With it, off the plane 0.049 44 / 54, 0.051 48 / 34, 0.052 50 / 33, 0.056 64 / 31.
+    The sides as planes square to the portal, in float32 62 / 64, exact 57 / 72.
   - Gap links of later edges cover too: 2 refused against 15 recorded ones under 0.05 yd.
   - The sight line's end (23 tiles; collinear 22208 / 13 / 25 with the last 0.0001 of it left out): to the end 22208 / 13 / 23, 0.0001 of its length past it 22206 / 15 / 22, the last 0.001 left out 22208 / 13 / 72. Whole files: 29_18 44 → 20 collinear and 14 → 6 gap links too many, 29_19 6 → 0, 32_23 two floors less that the file lacks, nothing lost. With 0.000001 more, as in the client's test: 29_18 20 → 12, 46_52 one extra floor less, contacts on 45 tiles 169 → 164 too many for one lost.
     A tolerance at the line's start (53 tiles, collinear and gap links, lost / extra ones gone): 0.005 60 / 9 and 15 / 3, 0.01 121 / 9 and 41 / 0. At the end 0.01: 108 / 7 and 22 / 6. The lines in float32: 3 of 176 extra collinear ones gone.
