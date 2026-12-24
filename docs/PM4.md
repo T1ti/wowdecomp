@@ -351,11 +351,11 @@ Bold: not the terrain's height, which is in brackets. The table was measured fir
 
 <a id="object-cover"></a>**Object cover, bit 0x10 (`pm4gen.object_cover`).** Two tests, for the placed collision triangles of M2s and WMOs:
 
-1. <a id="cover-near"></a>**near** (verified): something of a triangle is left in the cell's column box, from the ground to 2 yd over it, after it is clipped by the box's sides one after the other: x low, y low, x high, y high, bottom, top (`pm4gen._reaches_box`; the boxes must touch first). As for the [portals](#portals) a corner **within 0.01 yd of a side is on it**, and a rest that lies wholly on a side counts. An M2's triangle counts from 0.1 yd over the ground on, there without the 0.01, a WMO's from the ground;
+1. <a id="cover-near"></a>**near** (verified): something of a triangle is left in the square's box, from its lowest ground to 2 yd over its highest, after it is clipped by the box's sides one after the other: x low, y low, x high, y high, bottom, top (`pm4gen._clip_box`; the boxes must touch first; sides of the box in float32, the chunk's halved down). As for the [portals](#portals) a corner **within 0.01 yd of a side is on it**, and a rest that lies wholly on a side counts. What is left of an M2's triangle must reach 0.1 yd over the box's bottom; a WMO's counts from the ground;
 2. **inside**: straight up from the ground at a point, the first triangle of some object is met from behind (it faces up). Per object. Of two at one distance [the order of the faces](#first-face) decides. Whether a WMO's triangle faces up is judged
    **in the model, before it is tilted**; an M2's as it is placed. (WMOs as placed: the ships that lie on their side on 43_24, 48_39 and 49_39 639 wrong cells of 0x19 instead of 398; M2s in the model: 20_38 305 → 1197 wrong cells.)
 
-They run **down the quadtree from the chunk**: a square with no triangle near any of its cells whose centre is not inside is open as a whole; any other square is split. A cell reached at the bottom is covered when it is near or inside. So a square in the
+They run **down the quadtree from the chunk**: a square with no triangle near it, tested with its own box, whose centre is not inside is open as a whole; any other square is split. A cell reached at the bottom is covered when it is near or inside. So a square in the
 middle of a big roof's shadow is open or covered at once, and the shadow's outline shows the squares.
 
 <a id="cover-water"></a>**Under deep liquid (0x19, 0x29)** the ground is tested the same way, not the water's surface, with one difference: a WMO's triangles that are only *near* split the squares down to 2 × 2 cells, but do not split those and do not cover. So a 2 × 2 square
@@ -367,7 +367,7 @@ ADT holes are always covered (3328/3328, `verify.py`). Cells covered in the file
 | | 32_23 | 20_38 | 46_52 | 60_1 | 46_45 |
 |---|---|---|---|---|---|
 | covered | 7580 | 23921 | 33644 | 24808 | 6260 |
-| **wrong now, with the clip** | **0** | 76 | 77 | 23 | 7 |
+| **wrong with the clip** | **0** | 76 | 77 | 23 | 7 |
 | missed / too many with a triangle–box overlap by separating axes (until 2026-12-24) | 1 / 7 | 8 / 87 | 63 / 22 | 17 / 22 | 2 / 11 |
 | of two faces at one height the one facing down (the rule before) | 1 / 7 | 8 / 87 | 119 / 11 | 18 / 22 | 2 / 11 |
 | and without the slack at the edges | 2 / 9 | 10 / 90 | 132 / 312 | 31 / 204 | 2 / 11 |
@@ -386,7 +386,9 @@ one routine and tests an M2's placed triangles with another.
 
 **The clip's limit is sharp:** wrong cells at the borders on five tiles 0.009 30, 0.0095 27, **0.01 26**, 0.0105 28, 0.012 37; height first instead of last 115; the order of the last two sides cannot be told (25 / 25). Cells fixed / newly wrong: 32_23 8 / 0, 60_1 16 / 0, 46_52 10 / 2 (cells (61, 474) and (149, 317)), 36_24 24 / 0, 20_38 22 / 3, 35_22 18 / 3, 49_39 9 / 2, 35_21 8 / 2, 36_23 6 / 0, 20_39 4 / 0. With it MPRR and MPRL of 32_23 are the file's byte for byte.
 
-Left: 77 cells on 46_52. 53 of them are in one chunk, centre stored (28250, 24883.33), ground 0.0, that the file splits: no face lies over its centre and none near its cells; the nearest planes of ND_WINTERORC_FORTRESS are 2.7 to 8.8 yd beside it. [What was tried](#cover-tests).
+**A square has its own box**, not the sum of its cells' (2026-12-24): leaves of 60_1 3586 → 3590 of 3595, 61_2 loses its last 9 missed cells, 31_23 gets 20 more right, 39_30 14, 46_45 1; 20_39 loses 14, 35_21 9, 21_38 6, 35_22 1, nearly all at trees. Five other heights of the box are worse or equal. Box sides in float32: cells right at a side on 11 tiles 14 wrong → 1 of 1256.
+
+Left: 73 cells on 46_52, 20 on 60_1. 53 of them are in one chunk, centre stored (28250, 24883.33), ground 0.0, that the file splits: no face lies over its centre and none near its cells; the nearest planes of ND_WINTERORC_FORTRESS are 2.7 to 8.8 yd beside it. [What was tried](#cover-tests).
 
 ## Ground contacts: MPRL
 
@@ -417,7 +419,7 @@ range.
 
 Of the contacts found, all have the file's edge index. To the last bit the file's are 1146 of 1146 on 32_23, 916 of 916 on 46_52, 387 of 387 on 60_1; on 45 tiles 33,282 of 34,214 dry ones and 4310 of 4505 in liquid leaves. Of the interior ones on the ground that differ (mostly by 1 to 4 float32 steps), 316 of 349 lie on 43_24, 49_39, 48_39 and 44_41, none on 32 of the 45 tiles: probably ground edited since.
 
-<a id="contact-rule"></a>**Existence (verified; `pm4gen.contacts`).** No contact attaches to a covered leaf (0x11). A polygon is a candidate for a leaf when its bounding box comes within **2 yd** of the leaf's square: 0 of 2048 recorded edge contacts of 60_1, 32_23 and
+<a id="contact-rule"></a>**Existence (verified; `pm4gen.contacts`).** No contact attaches to a covered leaf (0x11). The way over other floors, the sight at a WMO and the 2 yd are float32 too (26 tiles with the file's polygons and leaves, 16,858 contacts: 12 missed / 8 too many → 6 / 7, 23 tiles exact). A polygon is a candidate for a leaf when its bounding box comes within **2 yd** of the leaf's square: 0 of 2048 recorded edge contacts of 60_1, 32_23 and
 46_52 lie outside, the farthest at 1.998.
 
 - **Interior point:** the ground lies at most **1 yd over or under** the polygon (in water, the plane 0 to 1 yd over the ground: about 370 recorded, 3 not; beyond 1 yd none).
@@ -892,11 +894,11 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five, MSH
 | links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 128 / 128 | 41 / 41 |
 | links to other tiles, flag 2 | 2 / 2 | 89 / 89 | 89 / 89 | 101 / 101 | 12 / 12 |
 | links to other tiles, flag 4 | 0 / 0 | 15 / 15 | 10 / 10 | 9 / 9 | 0 / 0 |
-| MPRR cells of the same type | 262144 / 262144 | – | – | 262067 / 262144 | 262121 / 262144 |
-| MPRR leaves (square, type, liquid height) | 8059 / 8059 | – | – | 8426 / 8500 | 3578 / 3595 |
-| MPRL contacts (leaf square, polygon; + ours only) | 1146 / 1146 | – | – | 916 / 920, +3 | 387 / 389, +1 |
-| MPRL edge index | 1146 / 1146 | – | – | 916 / 916 | 387 / 387 |
-| MPRL position (2 cm) | 1146, 1146 / 1146 | – | – | 916, 916 / 916 | 387, 387 / 387 |
+| MPRR cells of the same type | 262144 / 262144 | – | – | 262071 / 262144 | 262124 / 262144 |
+| MPRR leaves (square, type, liquid height) | 8059 / 8059 | – | – | 8433 / 8500 | 3590 / 3595 |
+| MPRL contacts (leaf square, polygon; + ours only) | 1146 / 1146 | – | – | 919 / 920, +2 | 389 / 389 |
+| MPRL edge index | 1146 / 1146 | – | – | 919 / 919 | 389 / 389 |
+| MPRL position (2 cm) | 1146, 1146 / 1146 | – | – | 919, 919 / 919 | 389, 389 / 389 |
 
 **[MSHD](#mshd)** is right on 29_18, 29_19, 46_52 and 60_1; on 32_23 the height is 101 for 106: **input data we do not have**. Its lowest object is the M2 STONETALONWATERWHEEL (uid 1117456), whose header box ends 37.70 yd below the origin in 1.12 and 2.4, 37.76 in 3.3.5 and 46.46 in 7.3.5; the file asks for more than 45.40 and at most 47.06, and with the 7.3.5 box the three numbers are the file's, 455 106 454. Not comparable: the root ADTs of 29_18 and 29_19 are not in the data folder, so their MPRR and MPRL cannot be generated.
 
@@ -944,7 +946,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 ### Open questions
 
 1. MSLK: the last bit of the step limit of 2/3 yd (46_52 1892-1840).
-2. MPRL: a way that ends exactly on a wall (61_02), and swapped contacts in a leaf (49_39).
+2. MPRL: one leaf of 46_52, cells (376, 144) to (379, 147): the ways of msur 2032 cross floor 2034, a strip of 0.17 yd² (0.157 yd inside it, so no rounding), and the file has its contact all the same; swapped contacts in a leaf (49_39).
 3. What tells the builds [`'sse'` and `'expression'`](#three-arithmetics) apart in the game files.
 4. Object cover: a chunk of 46_52 the file splits with nothing near it (53 cells), and the last bit of a [ray's distance](#first-face) to a WMO's face.
 5. Floors under WMO liquid: whether they cut others, and the smallest normal z (between 0.144 and 0.300).

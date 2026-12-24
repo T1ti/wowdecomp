@@ -40,6 +40,7 @@ older cut list keep what they computed. Functions only a non-default flag reache
 pm4gen_ruled_out.py and are loaded on first use by _ruled_out(name).
 """
 import collections
+import functools
 import hashlib
 import math
 import os
@@ -58,7 +59,6 @@ WMO_LIQUID_FLOORS = True  # what a WMO's face has under its group's liquid is a 
 WMO_LIQUID_WALKABLE = 0.25  # its smallest normal z (a guess: the files keep 0.300 and drop 0.144)
 WMO_LIQUID_TILE = 4.1666667  # yd: a side of a WMO liquid's tile
 WMO_RAY_SLACK = 0.01   # a ray hits a WMO's triangle for barycentric u, v >= -this, u + v <= 1 + this (an M2's only inside it)
-COVER_CLIP_EPS = 0.01              # yd: a corner of a triangle this near a side of a cell's box lies on it (the 0.01 of the portals)
 COVER_BAND = 2.0                    # yd over the ground in which an object's triangle covers a cell ...
 COVER_M2_FROM = 0.1                 # ... an M2's from this height on (a WMO's from the ground)
 WADE_DEPTH = 1.5                    # yd: water is liquid (0x08) where it is deeper
@@ -390,80 +390,43 @@ def rasterize(tris_s, x, y, slack=1e-9):
     return np.concatenate(C), np.concatenate(J), np.concatenate(Z)
 
 
-def tri_box(c, h, t):
-    """Triangle t (3,3) against axis-aligned boxes (centres c (n,3), half sizes h (n,3)): overlap mask, by the
-    separating axis test of Akenine-Moller ("Fast 3D triangle-box overlap testing", 2001): the 3 box axes, the
-    triangle normal and the 9 edge cross products."""
-    v = t[None, :, :] - c[:, None, :]                       # (n,3,3) triangle relative to each box centre
-    ok = np.all(v.min(1) <= h, 1) & np.all(v.max(1) >= -h, 1)
-    e = np.array([t[1] - t[0], t[2] - t[1], t[0] - t[2]])
-    n = np.cross(e[0], e[1])
-    if np.any(n):
-        d = (v[:, 0] * n).sum(1)
-        r = (h * np.abs(n)).sum(1)
-        ok &= np.abs(d) <= r
-    for k in range(3):
-        for ax in np.eye(3):
-            a = np.cross(ax, e[k])
-            if not np.any(np.abs(a) > 1e-12):
-                continue
-            p = v @ a                                            # (n,3)
-            r = (h * np.abs(a)).sum(1)
-            ok &= (p.min(1) <= r) & (p.max(1) >= -r)
-    return ok
-
-
-def _reaches_box(t, lo, hi, low):
-    """Whether something of triangle t is left in the box after it was clipped by its sides, one after the other (x, y, x, y, then the bottom and
-    the top). A corner within COVER_CLIP_EPS of a plane is on it (within `low` for the bottom), and so may the whole rest be."""
-    R = [tuple(q) for q in _float32(t).tolist()]
-    for k, at, way in ((0, lo, 1), (1, lo, 1), (0, hi, -1), (1, hi, -1), (2, lo, 1), (2, hi, -1)):
-        eps = low if k == 2 and way > 0 else COVER_CLIP_EPS
-        s = [way * (q[k] - at[k]) for q in R]
-        s = [0.0 if -eps < v < eps else v for v in s]
-        if min(s) >= 0:
-            continue
-        if max(s) <= 0:
-            return False
-        out = []
-        for i in range(len(R)):
-            p, sp, q, sq = R[i - 1], s[i - 1], R[i], s[i]
-            if sp * sq < 0:
-                out.append(tuple(_f32(a + (b - a) * (sp / (sp - sq))) for a, b in zip(p, q)))
-            if sq >= 0:
-                out.append(q)
-        R = out
-        if len(R) < 3:
-            return False
-    return True
-
-
-def cover_cells(tris_s, x, y, zlo, zhi, low=COVER_CLIP_EPS):
-    """Cells whose column box [cell square] x [zlo, zhi] (512 x 512 arrays, yd) any triangle (stored frame) reaches: its box touches the
-    cell's and _reaches_box(). Returns a boolean 512 x 512 raster."""
-    out = np.zeros((CELLS, CELLS), bool)
-    base = np.array([y * TILE, x * TILE])
-    hw = CELL / 2
-    lo_all, hi_all = tris_s.min(1), tris_s.max(1)
-    for t, a, b in zip(tris_s, lo_all, hi_all):
-        lo = np.maximum(np.floor((a[:2] - base) / CELL).astype(int), 0)
-        hi = np.minimum(np.floor((b[:2] - base) / CELL).astype(int), CELLS - 1)
-        if np.any(hi < lo):
-            continue
-        cy, cx = np.mgrid[lo[0]:hi[0] + 1, lo[1]:hi[1] + 1]
-        cy, cx = cy.ravel(), cx.ravel()
-        m = (zhi[cy, cx] >= a[2]) & (zlo[cy, cx] <= b[2]) & ~out[cy, cx]
-        if not m.any():
-            continue
-        cy, cx = cy[m], cx[m]
-        zl, zh = zlo[cy, cx], zhi[cy, cx]
-        c = np.c_[base[0] + (cy + 0.5) * CELL, base[1] + (cx + 0.5) * CELL, (zl + zh) / 2]
-        h = np.c_[np.full(len(cy), hw), np.full(len(cy), hw), (zh - zl) / 2]
-        ok = tri_box(c, h - 2 * COVER_CLIP_EPS, t)                          # reaches well into it: the clip leaves something
-        for i in np.flatnonzero(~ok & tri_box(c, h + 2 * COVER_CLIP_EPS, t)):
-            ok[i] = _reaches_box(t, c[i] - h[i], c[i] + h[i], low)
-        out[cy[ok], cx[ok]] = True
+def cover_cells(tris_s, x, y, low, high, rise=0.0, known=None):
+    """Squares of the quadtree (as many a side as low and high have rows) whose box, from low to high, any of the triangles (stored frame) comes
+    into: their bounding boxes meet, something of it is left after the box's six clips (_clip_box), and that reaches `rise` yd over the box's
+    bottom. Returns a raster of the squares."""
+    n = len(low)
+    size, out = CELLS // n, np.zeros((n, n), bool) if known is None else known.copy()
+    rows, columns = ([leaf_range(t, k * size, size) for k in range(n)] for t in (y, x))
+    base, step = np.array([y * TILE, x * TILE]), CELL * size
+    T = np.asarray(tris_s, np.float32).astype(np.float64)
+    t0, t1 = T.min(1), T.max(1)
+    first = np.maximum(np.floor((t0[:, :2] - base - 0.01) / step).astype(int), 0)
+    last = np.minimum(np.floor((t1[:, :2] - base + 0.01) / step).astype(int), n - 1)
+    for k in np.flatnonzero(np.all(first <= last, 1)):
+        (v0, u0), (v1, u1), (x0, y0, z0), (x1, y1, z1) = first[k], last[k], t0[k].tolist(), t1[k].tolist()
+        at = np.s_[v0:v1 + 1, u0:u1 + 1]
+        ring = [tuple(q) for q in T[k].tolist()]
+        for v, u in np.argwhere((low[at] <= z1) & (high[at] >= z0) & ~out[at]).tolist():
+            v, u = v + v0, u + u0
+            (lo0, hi0), (lo1, hi1), g = rows[v], columns[u], float(low[v, u])
+            if x0 <= hi0 and x1 >= lo0 and y0 <= hi1 and y1 >= lo1:
+                left = _clip_box(ring, ((1, 1, lo1), (0, 1, lo0), (1, -1, hi1), (0, -1, hi0), (2, 1, g), (2, -1, float(high[v, u]))))
+                out[v, u] = left is not None and (not rise or max(q[2] for q in left) >= g + rise)
     return out
+
+
+def _clip_box(ring, sides):
+    """What is left of a ring in a box, clipped side by side: (axis, 1 low or -1 high, where), a corner within CONTACT_EPS on the plane. A ring
+    without a corner behind the plane stays as it is, also when it lies on it. None when nothing is left."""
+    for k, sign, limit in sides:
+        limit = _f32(limit)
+        s = [_f32(sign * (q[k] - limit)) for q in ring]
+        if min(s) > -CONTACT_EPS:
+            continue
+        ring = _clip_ring(ring, s, CONTACT_EPS, True)
+        if ring is None:
+            return None
+    return ring
 
 
 def cell_ground(H, inner):
@@ -609,12 +572,12 @@ def _first_faces(o, centres, S, c, j, z, up):
 
 
 def object_cover(x, y, objs, gz, gc, deep):
-    """Cells covered by an object (docs/PM4.md, "Terrain: MPRR", object cover), from two tests:
-      near:   a collision triangle crosses the cell's column box, [cell square] x [ground, ground + COVER_BAND], from
-              COVER_M2_FROM over the ground on for an M2 (triangle-box overlap);
-      inside: going straight up from the ground at a point, the first triangle of some object is met from behind (it
+    """Cells covered by an object (docs/PM4.md, "Terrain: MPRR", object cover), from two tests of a square of the quadtree:
+      near:   a collision triangle comes into its box, from its lowest ground to COVER_BAND over its highest (cover_cells); of an M2 it must reach
+              COVER_M2_FROM over the box's bottom;
+      inside: going straight up from the ground at its centre, the first triangle of some object is met from behind (it
               faces up: an M2's as placed, a WMO's in the model, where a triangle also counts WMO_RAY_SLACK past its edges). Per object; of two triangles at one height the one facing down counts.
-    They run down the quadtree from the chunk (32 cells): a square with no triangle near it whose centre is not inside is
+    They run down from the chunk (32 cells): a square with no triangle near it whose centre is not inside is
     open as a whole, any other square is split. A cell reached at the bottom is covered when it is near or inside. Under deep
     liquid a WMO's triangles nearby split the squares over 2 cells only, and do not cover.
     gz: the ground of the cells (cell_ground); gc: at the cells' low corners (a square's centre is the low corner of a cell);
@@ -626,7 +589,7 @@ def object_cover(x, y, objs, gz, gc, deep):
             continue
         kind = o['kind']
         S = to_stored(o['tris'])
-        near[kind] |= cover_cells(S, x, y, gz + (COVER_M2_FROM if kind == 'm2' else 0.0), gz + COVER_BAND, 0.0 if kind == 'm2' else COVER_CLIP_EPS)
+        near[kind] |= cover_cells(S, x, y, gz, _float32(gz + COVER_BAND), COVER_M2_FROM if kind == 'm2' else 0.0)
         up = np.cross(S[:, 1] - S[:, 0], S[:, 2] - S[:, 0]) @ (models.rotation(o['m'])[:, 2] * [-1, -1, 1] if kind == 'wmo' else [0, 0, 1]) > 0
         for k, (g, shift) in enumerate(((gz, 0.0), (gc, CELL / 2))):
             c, j, z = rasterize(S + [shift, shift, 0.0], x, y, WMO_RAY_SLACK if kind == 'wmo' else 1e-9)
@@ -636,14 +599,18 @@ def object_cover(x, y, objs, gz, gc, deep):
     cell, corner = ({k: q[i].reshape(CELLS, CELLS) for k, q in inside.items()} for i in (0, 1))
     near_any, centre = near['m2'] | near['wmo'], corner['m2'] | corner['wmo']
     covers = dict(m2=near['m2'], wmo=near['wmo'] & ~deep)
-    is_open = np.zeros((CELLS, CELLS), bool)
-    s = 32
-    while s > 1:
+    is_open, s = np.zeros((CELLS, CELLS), bool), 1
+    while s < 32:
+        s *= 2
         n = CELLS // s
-        split = near_any if s > 2 else covers['m2'] | covers['wmo']
-        out = ~split.reshape(n, s, n, s).any((1, 3)) & ~centre[s // 2::s, s // 2::s]
+        ground, under = gz.reshape(n, s, n, s), deep.reshape(n, s, n, s).all((1, 3))
+        low, high = ground.min((1, 3)), _float32(ground.max((1, 3)) + COVER_BAND)
+        near = {k: q.reshape(n, 2, n, 2).any((1, 3)) for k, q in near.items()}           # what comes into a cell comes into its square
+        for o in objs:
+            if len(o['tris']):
+                near[o['kind']] = cover_cells(to_stored(o['tris']), x, y, low, high, COVER_M2_FROM if o['kind'] == 'm2' else 0.0, near[o['kind']])
+        out = ~(near['m2'] | near['wmo'] & ~(under & (s == 2))) & ~centre[s // 2::s, s // 2::s]
         is_open |= np.kron(out, np.ones((s, s), bool))
-        s //= 2
     return (covers['m2'] | cell['m2']) & ~is_open, (covers['wmo'] | cell['wmo']) & ~is_open, near_any, cell['m2'] | cell['wmo']
 
 
@@ -1282,6 +1249,7 @@ def leaf_list(nodes, order):
     return out
 
 
+@functools.lru_cache(None)
 def leaf_range(tile, first, cells):
     """Low and high end of a leaf along one axis (stored frame) as the bake has them, in float32: the box of the chunk halved down to the leaf
     (its first cell, its cells a side)."""
@@ -1344,16 +1312,15 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
     if not polys:
         return []
     lo, hi = np.array([np.min(P, 0) for P in polys], float), np.array([np.max(P, 0) for P in polys], float)
-    base = np.array([y * TILE, x * TILE])
     out, sides = [], {}
     for k, t, (x0, y0, x1, y1), lq in leaves:
         if t & 0x10:
             continue
-        a, b = base + [y0 * CELL, x0 * CELL], base + [(y1 + 1) * CELL, (x1 + 1) * CELL]
+        a, b = np.array([leaf_range(y, y0, y1 - y0 + 1), leaf_range(x, x0, x1 - x0 + 1)]).T
         C0 = np.array([cell_centre(y, v, y0, y1 - y0 + 1) for v in range(y0, y1 + 1)])
         C1 = np.array([cell_centre(x, u, x0, x1 - x0 + 1) for u in range(x0, x1 + 1)])
         surface = _water_height(water[y0:y1 + 1:4, x0:x1 + 1:4]) if t & 8 and water is not None else None
-        for i in np.flatnonzero(np.all((lo[:, :2] <= b + CONTACT_REACH) & (hi[:, :2] >= a - CONTACT_REACH), 1)):
+        for i in np.flatnonzero(np.all((lo[:, :2] <= _float32(b + CONTACT_REACH)) & (hi[:, :2] >= _float32(a - CONTACT_REACH)), 1)):
             m0, m1, mz = map(float, mscn[i])
             cv, cu = np.unravel_index(np.argmin((C0[:, None] - m0) ** 2 + (C1 - m1) ** 2 + (ground[y0:y1 + 1, x0:x1 + 1] - mz) ** 2), (len(C0), len(C1)))
             c0, c1, cv, cu = float(C0[cv]), float(C1[cu]), y0 + cv, x0 + cu
@@ -1444,16 +1411,19 @@ def _without_redundant(found):
 
 def _crossed_floors(a, b, polys, lo, hi, normals_, ds, sides):
     """The polygons over whose floor the straight way from a to CONTACT_AIM over b runs: something of it is left in the polygon's prism, between its
-    side planes, its plane and CONTACT_CLEAR over it."""
-    a, b, out = tuple(map(float, a)), (float(b[0]), float(b[1]), float(b[2]) + CONTACT_AIM), []
+    side planes, its plane and CONTACT_CLEAR over it. In float32."""
+    a, b, out = tuple(map(_f32, a)), (_f32(b[0]), _f32(b[1]), _f32(float(b[2]) + CONTACT_AIM)), []
     for i in np.flatnonzero(np.all((hi[:, :2] >= np.minimum(a, b)[:2]) & (lo[:, :2] <= np.maximum(a, b)[:2]), 1)):
         if i not in sides:
             sides[i] = _edge_planes([tuple(q) for q in np.asarray(polys[i], np.float32).tolist()], True, True)
         n, d, way = [float(v) for v in normals_[i]], float(ds[i]), (a, b)
+
+        def above(q):
+            return _f32(q[2] - _f32(-_f32(_f32(_f32(n[0] * q[0]) + _f32(n[1] * q[1])) + d) / n[2])) if abs(n[2]) > 1e-9 else np.nan
         for s0, s1, e in (s for s in sides[i] if s is not None):
-            way = way and _clip_way(way, [s0 * q[0] + s1 * q[1] - e for q in way])
-        way = way and _clip_way(way, [CONTACT_CLEAR - q[2] + plane_z(n, d, q[0], q[1]) for q in way])
-        way = way and _clip_way(way, [q[2] - plane_z(n, d, q[0], q[1]) for q in way])
+            way = way and _clip_way(way, [_f32(_f32(_f32(s0 * q[0]) + _f32(s1 * q[1])) - e) for q in way])
+        way = way and _clip_way(way, [_f32(CONTACT_CLEAR - above(q)) for q in way])
+        way = way and _clip_way(way, [above(q) for q in way])
         if way:
             out.append(int(i))
     return out
@@ -1466,8 +1436,8 @@ def _clip_way(way, s):
         return None
     if min(s) >= 0:
         return way
-    t = s[0] / (s[0] - s[1])
-    cut = tuple(p + (q - p) * t for p, q in zip(*way))
+    t = _f32(s[0] / _f32(s[0] - s[1]))
+    cut = tuple(_f32(p + _f32(_f32(q - p) * t)) for p, q in zip(*way))
     return (cut, way[1]) if s[0] < 0 else (way[0], cut)
 
 
@@ -1485,11 +1455,9 @@ def _waterline(P, w, row, column, cells):
     and the last. None without one."""
     (lo0, hi0), (lo1, hi1) = leaf_range(*row, cells), leaf_range(*column, cells)
     R = [tuple(q) for q in np.asarray(P, np.float32).astype(np.float64).tolist()]
-    for k, sign, limit in ((1, 1, lo1 - CONTACT_REACH), (0, 1, lo0 - CONTACT_REACH), (1, -1, hi1 + CONTACT_REACH), (0, -1, hi0 + CONTACT_REACH), (2, -1, w)):
-        limit = _f32(limit)
-        R = _clip_ring(R, [_f32(sign * (q[k] - limit)) for q in R], CONTACT_EPS, True)
-        if R is None:
-            return None
+    R = _clip_box(R, ((1, 1, lo1 - CONTACT_REACH), (0, 1, lo0 - CONTACT_REACH), (1, -1, hi1 + CONTACT_REACH), (0, -1, hi0 + CONTACT_REACH), (2, -1, w)))
+    if R is None:
+        return None
     on = [q for q in R if abs(q[2] - w) <= CONTACT_EPS]
     return tuple(_f32(_f32(p + q) * 0.5) for p, q in zip(on[0], on[-1])) if on else None
 
@@ -2554,10 +2522,11 @@ def _list_floors(walk):
 class SegmentTest:
     """Which segments cross a triangle (two-sided); the triangles are hashed on a 2-yd xy grid."""
 
-    def __init__(self, tris, cell=2.0, slack=0.0):
+    def __init__(self, tris, cell=2.0, slack=0.0, single=False):
         """slack: how far past a triangle's edges still counts, in barycentric u and v (NTempest::Intersect: u within -slack and 1 + slack,
         v from -slack, u + v to 1 + slack); one number or one per triangle."""
         V = np.asarray(tris, float).reshape(-1, 3, 3)
+        self.single = single
         self.V, self.cell, self.slack = V, cell, np.maximum(np.broadcast_to(np.asarray(slack, float), len(V)), 1e-9)
         middle = V.mean(1, keepdims=True)
         W = middle + (V - middle) * (1 + 3 * self.slack)[:, None, None]      # the triangle with its slack
@@ -2599,6 +2568,20 @@ class SegmentTest:
             r, t = r[i], self.tri[a[i] + k]
             q = (self.zlo[t] <= np.maximum(A[r, 2], B[r, 2])) & (self.zhi[t] >= np.minimum(A[r, 2], B[r, 2]))
             r, t = r[q], t[q]
+            if self.single:
+                f = np.float32
+                V, a, k = self.V[t].astype(f), A[r].astype(f), self.slack[t].astype(f)
+                d, e1, e2, s = B[r].astype(f) - a, V[:, 1] - V[:, 0], V[:, 2] - V[:, 0], a - V[:, 0]
+                p = np.stack([d[:, i] * e2[:, j] - d[:, j] * e2[:, i] for i, j in ((1, 2), (2, 0), (0, 1))], 1)
+                det = e1[:, 2] * p[:, 2] + p[:, 1] * e1[:, 1] + p[:, 0] * e1[:, 0]
+                ok = abs(det) >= f(1e-6)
+                inv = f(1) / np.where(ok, det, f(1))
+                u = (p[:, 1] * s[:, 1] + p[:, 2] * s[:, 2] + s[:, 0] * p[:, 0]) * inv
+                g = np.stack([s[:, i] * e1[:, j] - s[:, j] * e1[:, i] for i, j in ((1, 2), (2, 0), (0, 1))], 1)
+                v = (d[:, 2] * g[:, 2] + d[:, 1] * g[:, 1] + d[:, 0] * g[:, 0]) * inv
+                w = inv * (g[:, 2] * e2[:, 2] + g[:, 1] * e2[:, 1] + g[:, 0] * e2[:, 0])
+                out[r[ok & (u >= -k) & (u <= k + f(1)) & (v >= -k) & (u + v <= k + f(1)) & (w >= 0) & (w <= 1)]] = True
+                continue
             d, e1, e2 = B[r] - A[r], self.e1[t], self.e2[t]
             p = np.cross(d, e2)
             det = (e1 * p).sum(1)
@@ -2772,7 +2755,7 @@ class _WmoSight:
     def __init__(self, o):
         S = to_stored(o['tris'])
         self.lo, self.hi, self.m = S.min((0, 1)) - 1.0, S.max((0, 1)) + 1.0, o['m']
-        self.test = SegmentTest(wmo_collision(o['m']['file'])[2], slack=WMO_RAY_SLACK)
+        self.test = SegmentTest(wmo_collision(o['m']['file'])[2], slack=WMO_RAY_SLACK, single=True)
 
     def hit(self, A, B):
         out = np.zeros(len(A), bool)
