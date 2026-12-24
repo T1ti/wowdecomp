@@ -126,7 +126,9 @@ M2_MIN_TRIANGLE = 1.0
 # ---- links between floors (link_floors; docs/PM4.md, "MSLK: links")
 LINK_WALL = 2.0  # yd: every floor edge carries a wall this tall; a portal is the common part of two facing walls
 LINK_COLLINEAR = 0.1  # yd: flag 2 when both ends of B's edge lie this close to the plane of A's edge, else flag 4
+LINK_REACH = 10.0  # yd: how far apart the boxes of two floors are tried; the rule has no such limit (recorded collinear links reach over 5 yd)
 LINK_GAP = 1.0  # yd: a gap link's part of B's edge lies at most this far in front of A's edge
+LINK_COVER_OFF = .05  # yd: a gap link is refused when its portal's middle lies in another portal of the floor, less than this off that one's plane
 LINK_EYE = .33  # yd: the sight line starts this far over the polygon's centre (one foot) and ends in the portal's middle
 LINK_COVER = True  # in a model: a gap link is refused when a collinear link's portal on the same edge holds its portal's middle
 
@@ -2423,7 +2425,7 @@ def _facing_edges(polys):
     has = np.zeros((len(polys), n.max()), bool)
     T, E0, E1 = (np.zeros(has.shape + (k,)) for k in (2, 3, 3))
     T[own, pos], has[own, pos], E0[own, pos], E1[own, pos] = N, ln > 1e-6, V, W
-    A, B = _near_pairs(np.array([p.min(0) for p in polys]), np.array([p.max(0) for p in polys]), LINK_GAP + .1, LINK_WALL + .1)
+    A, B = _near_pairs(np.array([p.min(0) for p in polys]), np.array([p.max(0) for p in polys]), LINK_REACH, LINK_REACH)
     found, shared = [], []
     for c in range(0, len(A), 20000):
         r, e = SegmentTest._spread(n[A[c:c + 20000]])
@@ -2437,7 +2439,7 @@ def _facing_edges(polys):
         g0, g1 = (np.einsum('ikj,ij->ik', (E[b] - a0)[:, :, :2], out) for E in (E0, E1))
         s0, s1 = (np.einsum('ikj,ij->ik', (E[b] - a0)[:, :, :2], along) for E in (E0, E1))
         beside = (np.maximum(s0, s1) > -.02) & (np.minimum(s0, s1) < ln[ia][:, None] + .02) & (dot < 0)
-        near = beside & (np.maximum(abs(g0), abs(g1)) < LINK_COLLINEAR)
+        near = (dot < 0) & (np.maximum(abs(g0), abs(g1)) < LINK_COLLINEAR)
         most = np.zeros_like(near)
         most[np.arange(len(a)), dot.argmin(1)] = True
         gap = beside & most & (np.maximum(g0, g1) > -.02) & (np.minimum(g0, g1) < LINK_GAP + .02)
@@ -2457,12 +2459,12 @@ def sight(objs):
                        slack=np.concatenate([np.zeros(0)] + [np.full(len(o['tris']), WMO_RAY_SLACK if o['kind'] == 'wmo' else 0.0) for o in objs]))
 
 
-def link_floors(polys, tris, centres=None, made=None, order=None):
+def link_floors(polys, tris, centres=None, made=None, order=None, lone=None):
     """The links of a set of floor polygons (stored frame, or a model's): {(A, B): (flags, e, portal or None, f)}, both directions.
     tris: the collision triangles that block a sight line, or a SegmentTest of them. centres: the polygons' graph points
     (default fan_centre); made: per polygon, see floor_frame (default all). order: f(a, b) -> sort key, the order in which polygon a meets the
-    others: a tile's links (_edge_links), the sight line's ends in float32; None: a model's. flags: 1 a full shared edge, else 2 collinear or 4 over
-    a gap, + 8 when the portal opens over a step of LINK_STEP (docs/PM4.md; 0x10, both in a destructible building, is not made)."""
+    others: a tile's links (_edge_links), the sight line's ends in float32; None: a model's. lone: f(a, b), this link stays
+    without its counterpart. flags: 1 a full shared edge, else 2 collinear or 4 over a gap, + 8 when the portal opens over a step of LINK_STEP (docs/PM4.md; 0x10, both in a destructible building, is not made)."""
     polys = [np.asarray(p, float) for p in polys]
     if len(polys) < 2:
         return {}
@@ -2496,7 +2498,7 @@ def link_floors(polys, tris, centres=None, made=None, order=None):
         q, e = t[6][0], t[3]
         out[k] = ((4 if t[2] else 2) | (8 if _step_up(walls[k[0]], q) else 0), e, q, t[5])
     if order:
-        for k, t in _edge_links(tried, clear.tolist(), order).items():
+        for k, t in _edge_links(tried, clear.tolist(), order, lone, [(a, e, polys[a]) for a, e, _ in shared]).items():
             link(k, t)
         return out
     # per ordered pair the first edge of A that sees a portal, collinear ones first, and there the largest portal
@@ -2534,17 +2536,41 @@ def _portal_middle(q):
     return [_f32(v * k) for v in m]
 
 
-def _edge_links(tried, clear, order):
-    """The links of every polygon on its own: first the collinear ones, then those over a gap; in each pass edge by edge, and on an edge the
-    other polygons in order. The first portal in sight links a pair, and a gap portal whose middle lies in one the edge has taken before is
-    skipped. At the end a link without its counterpart is dropped: until then it covers like the others."""
+def _edge_links(tried, clear, order, lone, shared):
+    """The links of every polygon on its own, after its shared edges (a, e, corners): first the collinear ones, then those over a gap; in each pass
+    edge by edge, and on an edge the other polygons in order. The first portal in sight links a pair; a gap portal that the polygon's links so far
+    cover (_covered) is skipped. At the end a link without its counterpart is dropped, unless lone: until then it covers like the others."""
     links, taken = {}, collections.defaultdict(list)
+    for a, e, P in shared:
+        p, q, up = P[e], P[(e + 1) % len(P)], [0, 0, LINK_WALL]
+        taken[a].append((e, _portal_frame([p, q, q + up, p + up])))
     for t, ok in sorted(zip(tried, clear), key=lambda t: (t[0][0], t[0][2], t[0][3], order(t[0][0], t[0][1]), t[0][4], t[0][5])):
         a, b, gap, e, _, _, q = t
-        if ok and (a, b) not in links and not (gap and any(_in_portal(q[0], R) for R in taken[a, e])):
+        if ok and (a, b) not in links and not (gap and _covered(_portal_middle(q[0]), e, taken[a])):
             links[a, b] = t
-            taken[a, e].append(q[0])
-    return {k: t for k, t in links.items() if (k[1], k[0]) in links}
+            taken[a].append((e, _portal_frame(q[0])))
+    return {k: t for k, t in links.items() if (k[1], k[0]) in links or lone and lone(*k)}
+
+
+def _portal_frame(R):
+    """A portal for _covered: its plane (n, d), the axis kept beside z (the normal's smaller one of x and y), and its sides on those two, inside positive."""
+    R = np.asarray(R, float)
+    n = np.cross(R[1:-1] - R[0], R[2:] - R[0]).sum(0)
+    n /= max(np.linalg.norm(n), 1e-12)
+    k = 0 if abs(n[0]) < abs(n[1]) else 1
+    x, z = R[:, k], R[:, 2]
+    dx, dz = np.roll(x, -1) - x, np.roll(z, -1) - z
+    s = np.sign(((x - x[0]) * dz - (z - z[0]) * dx).sum())
+    return (*n.tolist(), -float(R[0] @ n)), k, (s * np.c_[-dz, dx, dz * x - dx * z]).tolist()
+
+
+def _covered(m, e, taken):
+    """Point m, a portal's middle, lies in a portal of taken [(edge, frame)], seen along its normal's larger axis: in one on the same edge e, or
+    in one whose plane is within LINK_COVER_OFF."""
+    for f, ((a, b, c, d), k, sides) in taken:
+        if (f == e or abs(a * m[0] + b * m[1] + c * m[2] + d) < LINK_COVER_OFF) and all(p * m[k] + q * m[2] + r > 0 for p, q, r in sides):
+            return True
+    return False
 
 
 def _in_portal(Q, R):
@@ -2585,7 +2611,7 @@ def tile_polygons(x, y, objs):
 def tile_neighbours(x, y, objs, load=objects):
     """{(x, y): (floors, objects)} of the neighbour tiles for tile_links: those with an object that reaches this tile's border."""
     out = {}
-    lo, hi = np.array([y, x]) * TILE - LINK_GAP, np.array([y + 1, x + 1]) * TILE + LINK_GAP
+    lo, hi = np.array([y, x]) * TILE - LINK_REACH, np.array([y + 1, x + 1]) * TILE + LINK_REACH
     for t in [(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j]:
         theirs = load(*t) if 0 <= min(t) and max(t) < 64 else []
         boxes = [to_stored(q['tris'].reshape(-1, 3))[:, :2] for q in theirs if len(q['tris'])]
@@ -2598,7 +2624,7 @@ def tile_links(x, y, polys, objs, around=None):
     """The links of a tile's polygons, one list per polygon in file order: (flags, edge, target tile (x, y), target index, portal or None).
     around: {(x, y): (polygons, objects)} of the neighbour tiles, for the links over the border."""
     tiles, sets, solid = [], [], list(objs)
-    lo, hi = np.array([y, x]) * TILE - LINK_GAP - .1, np.array([y + 1, x + 1]) * TILE + LINK_GAP + .1
+    lo, hi = np.array([y, x]) * TILE - LINK_REACH, np.array([y + 1, x + 1]) * TILE + LINK_REACH
     for t, (P, o) in [((x, y), (polys, objs))] + sorted((around or {}).items()):
         for i, q in enumerate(P):
             if t == (x, y) or (np.all(q['raw'].max(0)[:2] >= lo) and np.all(q['raw'].min(0)[:2] <= hi)):
@@ -2613,7 +2639,8 @@ def tile_links(x, y, polys, objs, around=None):
         t, (s, j) = tiles[a][0], tiles[b]
         return (s != t, s) + ((trees[t].first(box[a], box[b]), sets[b]['rank']) if s == t else ((), (j,)))
     out = [[] for _ in polys]
-    for (a, b), (flags, e, portal, _) in link_floors([q['raw'] for q in sets], sight(solid), [q['mscn'] for q in sets], [q['made'] for q in sets], order).items():
+    for (a, b), (flags, e, portal, _) in link_floors([q['raw'] for q in sets], sight(solid), [q['mscn'] for q in sets], [q['made'] for q in sets], order,
+                                                       lambda a, b: tiles[a][0] != tiles[b][0]).items():
         if a < len(polys):
             out[a].append((flags, e) + tiles[b] + (portal, order(a, b)))
     for links in out:       # shared edges, then collinear links, then links over a gap, each by edge and there in order
