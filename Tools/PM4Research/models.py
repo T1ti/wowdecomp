@@ -102,6 +102,18 @@ def release_wmo(name):
     return name.replace('/', chr(92)).lower() in _release
 
 
+_ages = None
+
+
+def wmo_age(name):
+    """When the WMO was last exported (wmo_ages.txt, written by wmo_ages.py): '2.4' or before, for '3.0', by a 'patch' after it."""
+    global _ages
+    if _ages is None:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wmo_ages.txt')) as f:
+            _ages = dict(line.split(' ', 1)[::-1] for line in f.read().splitlines())
+    return _ages.get(name.replace('/', chr(92)).lower(), '3.0')
+
+
 def wmo_groups(name):
     """[{flags, V, I, F (MOPY: flags, material)}] for each group file of a root WMO."""
     path = find_file(name)

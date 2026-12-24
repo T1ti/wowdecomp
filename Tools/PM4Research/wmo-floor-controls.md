@@ -88,5 +88,6 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | both tests of a join in float32 on the receiver's own plane, the MSUR normal and d (`_plane_reach`, `_laid_turn`, 2026-12-23); 60_1 1048 / 1049 | 5719 / 5737 | 9134 / 9234 | 1344 / 1357 | | 766 / 766 | +101 / −5 |
 | the corner pool also at the end of stage 1 (`_pool_stage1`), both merges on the tile over the whole list, corners matched pair by pair, the walk stops at three corners, the boxes a yard higher (2026-12-23) | 5731 / 5734 | 9169 / 9219 | 1349 / 1349 | | 766 / 766 | +54 / −2 |
 | no upper limit on a polygon's corners in the merge (it was 10; 2026-12-23): the five tiles have none over 10; 114 tiles with every object 179696 → 179823 of 185312 (+127 / −0) | 5731 / 5734 | 9169 / 9219 | 1349 / 1349 | | 766 / 766 | 0 |
+| the own cut's arithmetic by the age of the WMO (`OWN_CUT_ARITHMETIC`, `wmo_ages.txt`, 2026-12-24); 60_1 1048 / 1049; the corpus alone 122223 → 122243 of 127945 | 5734 / 5734 | 9174 / 9219 | 1349 / 1349 | | 766 / 766 | +8 / −0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).

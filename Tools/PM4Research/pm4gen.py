@@ -111,9 +111,9 @@ _THIRD = float(np.float32(1 / 3))
 # yd: a corner this close to a tile border is on it (recorded: 2.9 and 4.9 mm outside kept as they are, 11.7 mm and more outside clipped)
 TILE_CLIP_EPS = 0.01
 CLIP_PRISM_SIDES = True     # a side plane of the clip goes through the edge's corners and the first one raised by the clearance
-# What a WMO's own cut rounds to float32, the same for a model on every tile: '24' every operation, '53' only what is stored (vectors, d, distances),
-# 'length' every operation but the length of a normal. The files hold all three, model by model; nothing in the game data tells which.
-OWN_CUT_ARITHMETIC = 'length'
+# What a WMO's own cut rounds to float32, by the age of the WMO (models.wmo_age), so by the tool that made its navmesh: '53' only what is stored
+# (vectors, d, distances), 'length' every operation but the length of a normal, '24' every operation. A name: that one for all.
+OWN_CUT_ARITHMETIC = {'2.4': '53', '3.0': 'length', 'patch': '24'}
 # yd2: a clipped cutter with an edge whose squared length (seen from above) is under this does not cut (None: off): the 0.001 of
 # MERGE_CROSS_STRAIGHT (112 WMOs, stage 1: 0.0004 +46 / -0, 0.0006 +71 / -1, 0.001 +81 / -2, 0.0012 +81 / -22, 0.0016 +80 / -41)
 CLIP_EDGE_MIN2 = 0.001
@@ -927,14 +927,20 @@ def _kept(v):
     return v
 
 
-def _own_rounding():
-    """(a step's result, a normal's length) in a WMO's own cut: OWN_CUT_ARITHMETIC."""
-    return {'24': (_f32, _f32), 'length': (_f32, _kept), '53': (_kept, _kept)}[OWN_CUT_ARITHMETIC]
+def _own_arithmetic(file):
+    """The arithmetic of a WMO's own cut (OWN_CUT_ARITHMETIC): the f32 of _clip_cut_piece."""
+    name = OWN_CUT_ARITHMETIC[models.wmo_age(file)] if isinstance(OWN_CUT_ARITHMETIC, dict) else OWN_CUT_ARITHMETIC
+    return True if name == '24' else name
 
 
-def _own_frame(P, made):
-    """floor_frame's normal in the arithmetic of a WMO's own cut, None without area."""
-    step, length = _own_rounding()
+def _rounding(f32):
+    """(a step's result, a normal's length) of an arithmetic: True everything in float32, 'length', '53'."""
+    return {True: (_f32, _f32), 'length': (_f32, _kept), '53': (_kept, _kept)}[f32]
+
+
+def _own_frame(P, made, f32):
+    """floor_frame's normal in the arithmetic f32 (_rounding), None without area."""
+    step, length = _rounding(f32)
     if length is _f32 or made and step is _f32:
         frame = floor_frame(P, made)
         return frame and frame[1]
@@ -1466,7 +1472,7 @@ def _clip_ring(R, s, eps, f32=False):
         if sp >= 0:
             out.append(p)
         if sp * sq < 0:
-            if f32 == 'own' and OWN_CUT_ARITHMETIC == '53':
+            if f32 == '53':
                 t = sp / (sp - sq)
                 out.append(tuple(_f32(a + (b - a) * t) for a, b in zip(p, q)))
                 continue
@@ -1484,11 +1490,11 @@ def _clip_ring(R, s, eps, f32=False):
 
 def _edge_planes(P, f32=False, every=False):
     """The vertical planes through ring P's edges in ring order: (nx, ny, d), inside n.q - d >= 0. f32: the plane of three corners, the edge's
-    two and the first one raised by the clearance, its normal times the reciprocal of its length, through the edge's first corner; 'own' (a WMO's
-    own cut): rounded as OWN_CUT_ARITHMETIC says. An edge without length has none (every: None)."""
+    two and the first one raised by the clearance, its normal times the reciprocal of its length, through the edge's first corner; 'length' or '53'
+    (_own_arithmetic): less rounded. An edge without length has none (every: None)."""
     m = len(P)
     sg = 1.0 if sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(m)) > 0 else -1.0
-    step, length = _own_rounding() if f32 == 'own' else (_f32, _f32)
+    step, length = _rounding(f32 or True)
     out = []
     for i in range(m):
         ax, ay, bx, by = P[i][0], P[i][1], P[(i + 1) % m][0], P[(i + 1) % m][1]
@@ -1512,21 +1518,21 @@ def _edge_planes(P, f32=False, every=False):
 
 def _edge_sides(R, nx, ny, d, f32=False):
     """Distances of ring R's corners from an edge plane of _edge_planes."""
-    if f32 == 'own' and OWN_CUT_ARITHMETIC == '53':
+    if f32 == '53':
         return [_f32(nx * q[0] + ny * q[1] - d) for q in R]
     if f32:
         return [_f32(_f32(_f32(nx * q[0]) + _f32(ny * q[1])) - d) for q in R]
     return [nx * q[0] + ny * q[1] - d for q in R]
 
 
-def _height_sides_f32(P, clearance, made, own=False):
+def _height_sides_f32(P, clearance, made, f32=True):
     """Two functions in float32: a ring's distances over P's plane (floor_frame), and under that plane through vertex 0 raised by `clearance`.
-    None for a vertical P. own: in the arithmetic of a WMO's own cut."""
-    n = _own_frame(P, made) if own else (floor_frame(P, made) or (None, None))[1]
+    None for a vertical P. f32: the arithmetic (_rounding)."""
+    n = _own_frame(P, made, f32)
     if n is None or abs(n[2]) < 1e-12:
         return None
     raised = P[0][0], P[0][1], _f32(P[0][2] + clearance)
-    if own and OWN_CUT_ARITHMETIC == '53':
+    if f32 == '53':
         dot = lambda q: n[0] * q[0] + n[1] * q[1] + n[2] * q[2]
         d, top = -_f32(dot(P[0])), -_f32(dot(raised))
         return (lambda R: [_f32(dot(q) + d) for q in R]), (lambda R: [-_f32(dot(q) + top) for q in R])
@@ -1538,7 +1544,7 @@ def _clipped_cutter(P, C, clearance, f32=False, made=True):
     """What is left of cutter C (a ring) over polygon P, or None: C clipped by the vertical planes through P's edges, then by
     P's plane (through vertex 0) and by the plane `clearance` over it. made: see floor_frame."""
     if f32:
-        sides = _height_sides_f32(P, clearance, made, f32 == 'own')
+        sides = _height_sides_f32(P, clearance, made, f32)
         if sides is None:
             return None
         R = C
@@ -1866,7 +1872,7 @@ def _own_cut(o, L, walk, keep, vertices, tris, polys, g, receiver_sources, cutte
     # _export_only: the ordinary collision fan, without the older cuts' floor-only subdivisions
     subdivision = None if o.get('_export_only') else dict(
         trace=o.get('_trace_subdivision'), raw=L, movi=t0, groups=g0, receiver_sources=receiver_sources, cutter_sources=[c.sources for c in cutters],
-        box=models.wmo_box(o['m']['file']))
+        box=models.wmo_box(o['m']['file']), f32=WMO_CLIP_F32 and _own_arithmetic(o['m']['file']))
     passes = WMO_OWN_INPLACE == 'passes' and subdivision is not None
     newer = None if passes else _ruled_out('_snap_era')(o)
     key = None
@@ -1979,7 +1985,7 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
             for c in sorted(pool, key=lambda c: (cell(e.box, c.box), c.rank)):
                 if c is e or c.corners <= corners:
                     continue
-                parts = _clip_cut_piece(e.ring, c.cutter, clearance, CLIP_FINISH, WMO_CLIP_F32 and 'own', bool(any(e.rank[:2])))
+                parts = _clip_cut_piece(e.ring, c.cutter, clearance, CLIP_FINISH, subdivision['f32'], bool(any(e.rank[:2])))
                 if parts is None:
                     continue
                 touched.add(e.seed)

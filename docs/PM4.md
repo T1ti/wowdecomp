@@ -575,7 +575,7 @@ cutter; in a WMO exported later the limit is the 53° of everything else.
 - **MOPY 0x40 marks those faces.** The bit is set exactly where the face's normal z in the model is under cos 50°, in every group file, on render and collision faces alike.
 - **The WMO's age decides, not the tile's.** 46 WMOs unchanged since the release have 0 recorded floors between 50° and 53° over the corpus (MD_IceCave03 alone 4 of 1516), and nearly all changed ones have some. So stage 1
   was made once per WMO, when it was last exported. The whole WMO counts: the unchanged groups of a re-exported one follow the new limit (MD_GoldMine group 0 has 154 of its 184 such faces). M2s use 53° on every tile.
-- Nothing in the 3.3.5 file shows the age. `release_wmos.py` compares the group files' CRC with the ones stored in a 1.x client's `Data/wmo.MPQ` and writes `release_wmos.txt`: 466 WMOs.
+- Nothing inside the 3.3.5 files shows the age. `release_wmos.py` compares the group files' CRC with the ones stored in a 1.x client's `Data/wmo.MPQ` and writes `release_wmos.txt`: 466 WMOs.
 - **Result:** 32_23 +8, 29_18 +33, 29_19 +6, nothing lost; off today: −62, −96, −21, 60_1 −3. It replaced a rule by MOPY 0x40, MOHD flags and the Northrend WMOs on the tile
   ([before](../Tools/PM4Research/wmo-floor-history.md#generator-versions-by-tile)). HumanTwoStory's three walkable faces with 0x40 were its exception and are not one now.
 
@@ -652,8 +652,8 @@ earlier 7108 / 7088 against 8261, reversed 6917.
 
 <a id="cut-float32"></a>
 **It runs in float32: model coordinates in stage 1 (`WMO_CLIP_F32`), stored ones in stage 2.** Every operation is rounded. An edge's plane is the plane of three corners, the edge's two and the **first one raised by 2 yd**
-(`CLIP_PRISM_SIDES`): its normal times the reciprocal of its length, through the first corner, distance (nx x + ny y) − d. In stage 2 that length is rounded before its reciprocal; in stage 1 the rounding [depends on the model](#three-arithmetics),
-and the generator leaves the length unrounded, for a triangle's own plane too (`OWN_CUT_ARITHMETIC = 'length'`). A crossing is p + (q − p) t with t = sp / (sp − sq), p before q in the ring; the floor's plane is its
+(`CLIP_PRISM_SIDES`): its normal times the reciprocal of its length, through the first corner, distance (nx x + ny y) − d. In stage 2 that length is rounded before its reciprocal; in stage 1 the rounding [depends on the model's age](#three-arithmetics)
+(`OWN_CUT_ARITHMETIC`), for a triangle's own plane too. A crossing is p + (q − p) t with t = sp / (sp − sq), p before q in the ring; the floor's plane is its
 [frame](#frame), but its d always −((nx x + nz z) + ny y); a corner's height over it ((nx x + ny y) + nz z) + d; the clearance plane is that plane through vertex 0 raised 2 yd straight up.
 
 The parts of the arithmetic, one changed at a time (`w_bs.py` scratch: corners that neighbour cuts made on 29_18, equal to a corner of the file bit for bit, of 5970):
@@ -686,20 +686,22 @@ The parts of the arithmetic, one changed at a time (`w_bs.py` scratch: corners t
   Over 215 models 32066 → 32246 corners bit for bit; 46_52 stage 1 4746 → 4924 of 6880, 60_1 33 → 30 of 89, the other tiles the same. No ring changes on the five tiles. The floor's plane, the raised one, the order of the clips and every
   other step of the arithmetic, changed alone on 2690 corners near sea level (2094 exact, by chance about 70%), are lower; double precision for every dot product gives 1897.
 - **In stage 2 the length is rounded:** 29_18 4221 of the corners exact, unrounded 2109; 29_19 613 against 422–603 for every other form of the plane.
-- <a id="three-arithmetics"></a>**A model's own cut ran in one of three arithmetics (verified on the bits; which model got which is not in the game data).** The same steps, rounded differently; a model has the same one on every tile and at every angle, so stage 1 ran once per model. `OWN_CUT_ARITHMETIC`:
+- <a id="three-arithmetics"></a>**A model's own cut ran in one of three arithmetics, by the age of the WMO (verified; `OWN_CUT_ARITHMETIC`, `models.wmo_age`).** The same steps, rounded differently: stage 1 ran once per model, when it was last exported, and the tool was built anew between the expansions, as with the [walkable limit](#tool-versions):
 
-  | | rounded to float32 | clean corners it explains, of those that tell | models |
-  |---|---|---|---|
-  | `'24'` | every operation, as in stage 2 on all 307 tiles with triangles | 57 / 57 | WINTERORC_FORTRESS (834 of 834 deciding corners on 46_52), COUNCILHUT 266 / 266, PVP_ALTERAC_ENT01 95 / 95, TRANSPORTSHIP 92 / 92, CTFNIGHTELF_A, CTFORC_A, NERUBIAN_TEMPLE01, DWARVEN_PVPSNOWTOWER |
-  | `'length'` (default) | every operation but the length of a normal, squares and sum included | 123 / 131 | TUSKARR_HUT01, HUT02, HUT03, WINTERORC_FORGE, HOVEL, WINTERTAUREN_GUARDTOWER, SHIPWRECK_B |
-  | `'53'` | only what is stored: vectors, d, distances | 99 / 101 | FARM 39 / 39, TAURENHUTD 62 / 62, WALLPIECESTAIRS01 68 / 70, REDRIDGE_HUMAN_FARM 41 / 42, PVP_TAURENGATE01, MD_GOLDMINE, 60_1's DRAGONISLES_C |
+  | | rounded to float32 | the WMO's group files | clean corners it explains, of those that tell | models |
+  |---|---|---|---|---|
+  | `'53'` | only what is stored: vectors, d, distances | all as in the 2.4 client (1039 WMOs) | 99 / 101 | FARM 39 / 39, TAURENHUTD 62 / 62, WALLPIECESTAIRS01 68 / 70, PVP_TAURENGATE01, MD_GOLDMINE, 60_1's DRAGONISLES_C; REDRIDGE_HUMAN_FARM 41 / 42, but exported for 3.0 |
+  | `'length'` | every operation but the length of a normal, squares and sum included | new in the 3.0 archives | 123 / 131 | TUSKARR_HUT01, HUT02, HUT03, WINTERORC_FORGE, HOVEL, WINTERTAUREN_GUARDTOWER, SHIPWRECK_B |
+  | `'24'` | every operation, as in stage 2 on all 307 tiles with triangles | new in patch.MPQ, patch-2.MPQ or patch-3.MPQ (445 WMOs) | 57 / 57 | WINTERORC_FORTRESS (834 of 834 deciding corners on 46_52), COUNCILHUT 266 / 266, PVP_ALTERAC_ENT01 95 / 95, TRANSPORTSHIP 92 / 92, CTFNIGHTELF_A, CTFORC_A, NERUBIAN_TEMPLE01, DWARVEN_PVPSNOWTOWER |
 
-  `'24'` and `'53'` are what one x87 program does with the FPU at 24 bits (as Direct3D sets it) and at 53 (the default); `'length'` looks like another build. In `'53'` none of 25 single changes of what is stored gains. Clean: both lines between vertices of the model, height near enough to 0 to show the last bits
+  The models were sorted by their recorded corners first; the archives were looked at afterwards and put 21 of the 22 in the same class. `wmo_ages.py` compares the group files with the 2.4 client's and with the CRC lists of the 3.3.5 archives and writes `wmo_ages.txt`; no recorded file is read.
+  - **Rings:** 29_18 5731 → **5734 of 5734**, 46_52 9169 → 9174, nothing lost. The corpus at its real places without neighbours, by age (recorded / `'24'` / `'length'` / `'53'`): 2.4 54,231 / 50,576 / 50,575 / **50,592**; 3.0 42,869 / 41,395 / **41,413** / 41,394; patches 30,845 / **30,238** / 30,235 / 30,222. Each age is best with its own: 122,243, with one for all 122,208 to 122,223.
+  - **Bits:** normals of the merged floors 46_52 4152 → 4385 of 4758, 60_1 206 → 223 of 235; portal corners 33,020 → 34,456 of 37,788 and 457 → 559 of 664; on 32_23 and 29_19 every normal and distance is right, on 29_18 all but 3.
+  - The border between the first two is 2.4 and not the 3.0.1 alpha: WINTERTAUREN_GUARDTOWER, in the alpha as it is now, has `'length'`.
+  - `'24'` and `'53'` are what one x87 program does with the FPU at 24 bits (as Direct3D sets it) and at 53 (the default); `'length'` looks like another build. In `'53'` none of 25 single changes of what is stored gains. Clean: both lines between vertices of the model, height near enough to 0 to show the last bits
   (`w_l3.py`, `w_l8.py`, `w_l20.py` scratch).
-  - **It decides floors:** 29_18 with `'53'` 5731 → **5734 of 5734** (its three misses are FARMs); FORTRESS with `'24'` +5 / −0 on 46_52, with `'53'` 0 / −4; FORGE −5 and −4 with the other two, HUT01 −5 and +2 / −7.
-  - **One for all models:** 46_52 `'24'` +10 / −16, `'53'` +4 / −19; 32_23, 29_19 and 60_1 the same with each; the corpus at its real places, without neighbours, 122,208 to 122,223 of 127,945 with every one. So the default stays, and a table by model would have to be read off the recorded files.
-  - **What does not tell:** path, expansion, size, groups; the cutter order is as good in each (3% of the pairs wrong). Models with misses: `'24'` 0.11% of the floors, `'53'` 0.37%, `'length'` 0.68%.
-  - **Open:** HUT04, WINTERORC_BARRACKS and TOWER, SHIPWRECK_A, PIRATESHIP_PLANK and MD_GOLDMINE_VARIANTB are nearest to `'53'` but 10 to 40% of their deciding corners fit none; not explained by the split, the clip and the height clips in different arithmetics (27 combinations), the edge walked the other way, or a reciprocal some steps off.
+  - **Open:** HUT04, WINTERORC_TOWER, SHIPWRECK_A, PIRATESHIP_PLANK, MD_GOLDMINE_VARIANTB (all exported for 3.0) and WINTERORC_BARRACKS (group 0 for 3.0, the others patched) are nearest to `'53'` but 10 to 40% of their deciding corners fit none; not explained by the split, the clip and the height clips in different arithmetics (27 combinations),
+    the edge walked the other way, or a reciprocal some steps off.
 - What is left there: 1255 corners on 46_52 within 5 mm, most of them only in the last bits of z. Where two floors cut each other along one line, the file has one of the two versions, the one stored first.
   For 832 of the near ones the same two lines through other corners give the file's bits (471 for a made-up target): there our cuts came in another order (`w_prov4.py`, `w_alt.py` scratch).
 
@@ -794,30 +796,30 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 
 | field | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
-| polygons (MSUR) in both | 1900 / 1900 | 5963 / 5966 | 848 / 848 | 9169 / 9189 | 1048 / 1048 |
-| MSUR class, vertex count, object height | 1900 / 1900 | 5963 / 5963 | 848 / 848 | 9169 / 9169 | 1048 / 1048 |
-| MSUR link count | 1862 / 1900 | 5761 / 5963 | 813 / 848 | 8769 / 9169 | 1041 / 1048 |
-| MSUR normal, triangles (2e-7) | 671, 671 / 671 | 2128, 2128 / 2130 | 310, 310 / 310 | 4150, 4155 / 4412 | 794, 794 / 813 |
-| MSUR normal, 4+ corners (2e-7) | 1227, 1227 / 1229 | 3816, 3817 / 3832 | 538, 538 / 538 | 4152, 4217 / 4754 | 206, 209 / 235 |
-| MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2128, 2129 / 2130 | 310, 310 / 310 | 4150, 4162 / 4412 | 794, 794 / 813 |
-| MSUR distance, 4+ corners (2 mm) | 1227, 1227 / 1229 | 3816, 3817 / 3832 | 538, 538 / 538 | 4170, 4208 / 4754 | 206, 211 / 235 |
-| next pair in the same order | 1899 / 1899 | 5960 / 5962 | 847 / 847 | 9164 / 9168 | 1047 / 1047 |
-| MSVT corners (1 mm) | 7341, 7343 / 7343 | 23122, 23142 / 23152 | 3262, 3262 / 3262 | 32032, 33394 / 33421 | 3325, 3407 / 3407 |
-| MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2127, 2130 / 2130 | 310, 310 / 310 | 4231, 4411 / 4412 | 804, 813 / 813 |
-| MSCN polygon points, 4+ corners (6 mm) | 1175, 1229 / 1229 | 3636, 3833 / 3833 | 516, 538 / 538 | 3714, 4755 / 4757 | 198, 235 / 235 |
-| MSLK flag 1 (+ ours only) | 2730 / 2730 | 5228 / 5228 | 754 / 754 | 11722 / 11722, +8 | 2192 / 2192 |
-| MSLK flag 2 | 1720 / 1723, +6 | 9406 / 9411, +62 | 1222 / 1222, +6 | 9317 / 9339, +46 | 165 / 165, +1 |
-| MSLK flag 4 | 238 / 245, +24 | 484 / 497, +146 | 46 / 46, +22 | 1421 / 1445, +310 | 71 / 73, +3 |
-| flag byte, flag 2 links | 1720 / 1720 | 9405 / 9406 | 1222 / 1222 | 9312 / 9317 | 165 / 165 |
+| polygons (MSUR) in both | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9174 / 9189 | 1048 / 1048 |
+| MSUR class, vertex count, object height | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9174 / 9174 | 1048 / 1048 |
+| MSUR link count | 1862 / 1900 | 5767 / 5966 | 813 / 848 | 8778 / 9174 | 1041 / 1048 |
+| MSUR normal, triangles (2e-7) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4265, 4267 / 4413 | 807, 808 / 813 |
+| MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3831, 3831 / 3834 | 538, 538 / 538 | 4385, 4420 / 4758 | 223, 227 / 235 |
+| MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4265, 4272 / 4413 | 807, 807 / 813 |
+| MSUR distance, 4+ corners (2 mm) | 1229, 1229 / 1229 | 3831, 3831 / 3834 | 538, 538 / 538 | 4398, 4420 / 4758 | 223, 226 / 235 |
+| next pair in the same order | 1899 / 1899 | 5963 / 5965 | 847 / 847 | 9169 / 9173 | 1047 / 1047 |
+| MSVT corners (1 mm) | 7343, 7343 / 7343 | 23164, 23164 / 23164 | 3262, 3262 / 3262 | 32608, 33430 / 33440 | 3379, 3406 / 3407 |
+| MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2129, 2131 / 2131 | 310, 310 / 310 | 4314, 4412 / 4413 | 811, 813 / 813 |
+| MSCN polygon points, 4+ corners (6 mm) | 1177, 1229 / 1229 | 3651, 3835 / 3835 | 516, 538 / 538 | 3911, 4759 / 4761 | 213, 235 / 235 |
+| MSLK flag 1 (+ ours only) | 2730 / 2730 | 5232 / 5232 | 754 / 754 | 11734 / 11734, +8 | 2192 / 2192 |
+| MSLK flag 2 | 1720 / 1723, +6 | 9426 / 9431, +62 | 1222 / 1222, +6 | 9327 / 9349, +45 | 165 / 165, +1 |
+| MSLK flag 4 | 238 / 245, +24 | 484 / 497, +146 | 46 / 46, +22 | 1421 / 1445, +309 | 71 / 73, +3 |
+| flag byte, flag 2 links | 1720 / 1720 | 9425 / 9426 | 1222 / 1222 | 9322 / 9327 | 165 / 165 |
 | flag byte, flag 4 links | 236 / 238 | 484 / 484 | 46 / 46 | 1400 / 1421 | 69 / 71 |
-| edge index, flag 2 links | 1714 / 1720 | 9389 / 9406 | 1220 / 1222 | 9299 / 9317 | 165 / 165 |
-| MSCN link points, flag 1 (3 mm) | 2730, 2730 / 2730 | 5222, 5228 / 5228 | 754, 754 / 754 | 11548, 11722 / 11722 | 2184, 2192 / 2192 |
-| MSCN link points, flag 2 (3 mm) | 1710, 1720 / 1720 | 9325, 9403 / 9406 | 1220, 1222 / 1222 | 7442, 9171 / 9317 | 64, 159 / 165 |
-| MSCN link points, flag 4 (3 mm) | 237, 237 / 238 | 482, 483 / 484 | 43, 45 / 46 | 1198, 1382 / 1421 | 66, 71 / 71 |
-| MSPV portal corners, flag 2 (1 cm) | 6852, 6903 / 6904 | 37575, 37762 / 37777 | 4883, 4896 / 4896 | 33020, 37682 / 37746 | 457, 662 / 664 |
-| MSPV portal corners, flag 4 (1 cm) | 922, 949 / 952 | 1930, 1948 / 1948 | 178, 185 / 188 | 4894, 5750 / 5774 | 262, 290 / 290 |
-| links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 126 / 126 | 41 / 41 |
-| links to other tiles, flag 2 | 2 / 2 | 84 / 89 | 84 / 89 | 88 / 99 | 12 / 12 |
+| edge index, flag 2 links | 1714 / 1720 | 9409 / 9426 | 1220 / 1222 | 9309 / 9327 | 165 / 165 |
+| MSCN link points, flag 1 (3 mm) | 2730, 2730 / 2730 | 5228, 5232 / 5232 | 754, 754 / 754 | 11638, 11734 / 11734 | 2188, 2192 / 2192 |
+| MSCN link points, flag 2 (3 mm) | 1716, 1720 / 1720 | 9376, 9424 / 9426 | 1220, 1222 / 1222 | 8074, 9224 / 9327 | 125, 163 / 165 |
+| MSCN link points, flag 4 (3 mm) | 237, 237 / 238 | 482, 483 / 484 | 43, 45 / 46 | 1240, 1385 / 1421 | 69, 71 / 71 |
+| MSPV portal corners, flag 2 (1 cm) | 6854, 6903 / 6904 | 37747, 37842 / 37857 | 4883, 4896 / 4896 | 34456, 37727 / 37788 | 559, 660 / 664 |
+| MSPV portal corners, flag 4 (1 cm) | 922, 949 / 952 | 1930, 1948 / 1948 | 178, 185 / 188 | 5011, 5750 / 5774 | 278, 290 / 290 |
+| links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 127 / 127 | 41 / 41 |
+| links to other tiles, flag 2 | 2 / 2 | 84 / 89 | 84 / 89 | 90 / 101 | 12 / 12 |
 | links to other tiles, flag 4 | 0 / 0 | 5 / 15, +1 | 4 / 10, +2 | 2 / 9, +1 | 0 / 0 |
 | MPRR cells of the same type | 262136 / 262144 | – | – | 262014 / 262144 | 262104 / 262144 |
 | MPRR leaves (square, type, liquid height) | 8048 / 8059 | – | – | 8338 / 8500 | 3546 / 3595 |
@@ -842,28 +844,27 @@ Each stage alone, 32_23:
 
 ## What is left
 
-**Scores (2026-12-23; exact rings).** The whole files, field by field: [the table](#file-score).
+**Scores (2026-12-24; exact rings).** The whole files, field by field: [the table](#file-score).
 
 | | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
-| WMO floors | **1349 / 1349** | 5731 / 5734 | **766 / 766** | 9169 / 9189 (99.8%) | **1048 / 1048** |
+| WMO floors | **1349 / 1349** | **5734 / 5734** | **766 / 766** | 9174 / 9189 (99.8%) | **1048 / 1048** |
 | generated | 1353 | 5734 | 766 | 9219 | 1049 |
 | M2 floors | 551 / 551 | 232 / 232 | 82 / 82 | | |
 
 Each rule turned off alone (gained / lost): the [tree](#yard-tree) of the own cut (against the octree before it) 32_23 0 / −40, 46_52 +20 / −536, the others 0; the tile's 29_18 0 / −148, 29_19 0 / −11, the others 0; on older pipelines the [one list](#tile-list) 0 / −6, +13 / −225, +1 / −59, +2 / −31, 0 / −1.
 
 <a id="misses"></a>
-**Where the misses are.** 23 of the 18086 recorded rings are missed (`rcdump3.py`, `recount3.py` scratch): 3 on 29_18 and 20 on 46_52. 18 have own cutters over them, one is on the tile border.
+**Where the misses are.** 15 of the 18086 recorded rings are missed, all on 46_52 and 14 of them on WMOs exported for 3.0: ND_TUSKARR_HUT04 6 (msur 616, 661, 663, 752, 753, 979), ND_TUSKARR_HUT01 5 (26, 27, 1249, 1281, 1425), ND_WINTERORC_TOWER 2 (72, 164), ND_WINTERORC_FORGE 1 (3663); ND_WINTERORC_FORTRESS 1 (7752).
 
-- <a id="height-step"></a>**One float32 step in a corner the own cut makes** decides at least 13 of them. Corners of the WMO's own vertices are the file's bit for bit (46_52 23294 of 23298); of those a cut made 1358 of 10120 on 46_52 are off in z alone and 27 in x or y (60_1 43 and 39 of 251, 29_18 8 and 22 of 11485).
-  With the file's value on the shared corner these come out right: 46_52 msur 661, 663, 5037, 5039, 616, 752, 753, 4934, 5441, 5442; 29_18 msur 202, 204, 1083 (corner 0 of FARM 1092719's uncut polygon 22, one step in y).
-  The cause is the model's [arithmetic](#three-arithmetics): the three of 29_18 and five on FORTRESS come out with the one their models show, 8 of the 23.
+- <a id="height-step"></a>**One float32 step in a corner the own cut makes** decides floors. With the file's value on the shared corner 661, 663, 616, 752 and 753 come out right. The other eight this explained (29_18 msur 202, 204, 1083; 46_52 5037, 5039, 4934, 5441, 5442) came with the [arithmetic by age](#three-arithmetics).
+  HUT04 and TOWER are among the models that fit none of the three.
 - 46_52 msur 979: our stage 1 keeps a 0.31 yd² polygon (normal z 0.606) the file does not have, and it cuts this floor. 3663 and 164 flip with a third of all one-step moves. Not explained: 26, 27, 72, 1249, 1281, 1425, 7752.
 - **Other tiles** (215 WMO models with rings on two or more placements, without neighbours; `s1bench.py` scratch): 30740 of 31346 different rings (98%). Whole tiles with every object at its real place (29 tiles, `own_z_tile.py` scratch): 49322 of 50692 WMO rings (97.3%), 172 more than before the model's corner pool.
 
 <a id="work"></a>**The work, in order of payoff:**
 
-1. **The own cut's last bit**: 8 of the 23 missed floors need the model's own [arithmetic](#three-arithmetics), which only the recorded files show.
+1. **The own cut's last bit**: 15 missed floors, 14 of them on WMOs exported for 3.0, whose [arithmetic](#three-arithmetics) is not one and the same.
 2. **The gap links** ([the link rule](#link-rule)): what refuses the last 505 the file lacks.
 3. **MPRL edge contacts**: the last 1430 missed and 923 too many of 25,979 on 45 tiles ([redundant contacts](#redundant-contacts)).
 
@@ -873,7 +874,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 
 1. MSLK: what refuses the last gap links (flag 4).
 2. MPRL: what decides the last 6% of the [redundant contacts](#redundant-contacts).
-3. What gave a model its [arithmetic](#three-arithmetics), and the six models that fit none of the three.
+3. The own cut of the WMOs exported for 3.0: the models among them that fit none of the three [arithmetics](#three-arithmetics), and REDRIDGE_HUMAN_FARM, which fits the older one.
 4. Object cover: sheets with two faces at one height (46_52, about 60 cells).
 5. The exact 1.45–1.61 yd limit for bit 0x04 floors.
 6. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.

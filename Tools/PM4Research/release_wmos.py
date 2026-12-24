@@ -47,12 +47,16 @@ def decrypt(data, key):
 
 
 class Archive:
-    """The names' hash table and the CRC32 of every file of an MPQ (format 1)."""
+    """The names' hash table and the CRC32 of every file of an MPQ (format 1 or 2)."""
 
     def __init__(self, path):
         self.f = open(path, 'rb')
-        magic, _, _, _, shift, hash_at, block_at, self.nhash, self.nblock = struct.unpack('<4sIIHHIIII', self.f.read(32))
+        magic, _, _, version, shift, hash_at, block_at, self.nhash, self.nblock = struct.unpack('<4sIIHHIIII', self.f.read(32))
         assert magic == b'MPQ\x1a', path
+        if version:
+            high, hash_high, block_high = struct.unpack('<QHH', self.f.read(12))
+            assert not high, 'files past 4 GB'
+            hash_at, block_at = hash_at + (hash_high << 32), block_at + (block_high << 32)
         self.sector = 512 << shift
         self.hashes = decrypt(self._at(hash_at, self.nhash * 16), hash_name('(hash table)', 3))
         self.blocks = decrypt(self._at(block_at, self.nblock * 16), hash_name('(block table)', 3))
