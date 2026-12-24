@@ -197,18 +197,25 @@ be at least 256x256 pixels. In the console: `renderMinimap [tile | project | map
 How the tiles look is measured: rendered from the game's own files and compared with Blizzard's.
 
 - 256x256, DXT1 without mips, straight down, north up. Black where there is nothing.
-- One gray light for every place, 128 ambient and 200 diffuse, from where the game's sun is at noon. No shadows, fog or
-  specular.
+- One gray light for every place, 128 ambient and 200 diffuse, from where the game's sun is at noon. No shadows or fog.
 - The terrain has no holes.
 - M2 models with a bounding radius of 6.25 yards or more, 3 pixels, are in: 29 % of those just under it were, and 85 %
   of those just over it. Trees and bushes are not, whatever their size.
 - WMO groups with the flag 0x80, out of the players' reach, are not: three treetops in Darnassus, two groups in
   Stormwind.
-- Dalaran is not, with the four rocks around it, which are groups of the same WMO, so the forest below shows. WowEdit
-  goes by its name (`ND_Dalaran`): why Blizzard's tool left it out is not known. It is not for its height, as the
-  platforms of the Nexus float higher above the ground and are in. Nor do the client's occlusion volumes explain all of
-  it: the two sheets under the city hide the ground from above. From below they would hide the city, but not the rocks,
-  which are lower than the sheets and beside them.
+- WMOs with an interior that hang in the air are not: Dalaran, with the four rocks that are groups of the same WMO, and
+  the necropolises. WowEdit takes 48 yards over the ground (the `.wdl`'s heights) and over the sea; Blizzard's lowest
+  one left out is at 63, and the highest building that is in at 32. What floats without an interior is in, such as the
+  platforms of the Nexus. That this was Blizzard's rule is a guess, but it fits all that was found. A map without a
+  `.wdl` has them all in.
+- The light in the vertex colors (`MOCV`) of a WMO's exterior groups is left out if its header has the flag 8, with which
+  the client uses the colors as they are in the file. Without the flag it is in. It made Wyrmrest Temple and Icecrown
+  Citadel look icy. Why Blizzard's tool did so is not known.
+- WMOs do not reflect their environment textures.
+- The terrain has its specular highlights, in the color of the map's default sun at noon, but not in Outland. Azeroth and
+  Kalimdor are mixed: more tiles are closer with them, mostly the ones that differ most, but some deserts are not.
+- Models are at the first frame of their animations, so a tile comes out the same whenever it is made. Blizzard's were at
+  any moment.
 - The map's water has Light.dbc's colors at noon without light or waves, from the shallow to the deep one with the depth
   byte in the ADT. Rivers have the opacity of oceans, 75 % to 100 %, unlike in the game. It is
   the light at each place, but in Outland the map's default one.
@@ -221,10 +228,10 @@ All 3,606 tiles of the four continents, rendered so and compared (levels of 255,
 
 | | Tiles compared | Median tile | 5 or less | 10 or less |
 |---|---|---|---|---|
-| Azeroth | 687 | 3.2 | 62 % | 97 % |
-| Kalimdor | 979 | 3.9 | 55 % | 94 % |
+| Azeroth | 687 | 3.7 | 62 % | 99 % |
+| Kalimdor | 979 | 4.1 | 54 % | 96 % |
 | Outland | 800 | 0.7 | 82 % | 95 % |
-| Northrend | 1,131 | 0.7 | 78 % | 91 % |
+| Northrend | 1,131 | 0.7 | 79 % | 93 % |
 
 What still differs:
 
@@ -232,7 +239,9 @@ What still differs:
   around.
 - A few tiles around Silvermoon are orange in Blizzard's. They have the colors of Outland's default light in Light.dbc
   in place of the gray one. The tiles next to them do not, so it is probably an oversight.
-- Dun Morogh is brighter in Blizzard's.
+- Snow is brighter in Blizzard's, often plain white, in Dun Morogh, Winterspring and the Storm Peaks.
+- The middle of Icecrown Citadel is not the same: Blizzard's looks like an earlier version of the WMO.
+- The domes of the Netherstorm are at other moments of their animation, and not all at the same one.
 - Terrain without a texture is white in Blizzard's and gray here.
 - Whether a model is a tree goes by its file's name here. Blizzard's rule is not known: a few mushroom trees and shrubs
   are in, and a few large models are not.
