@@ -2212,8 +2212,9 @@ def _list_passes(walk, tree=None):
 
 
 def _merge_class(source):
-    """What the polygons that may join on the tile share (of a _Source): the kind of object and the surface class, whatever object they belong to."""
-    return source.obj['kind'], source.cls
+    """What the polygons that may join on the tile share (of a _Source): the kind of object, and interior or exterior group. The class bit 0x01
+    (MOGP 0x8000) counts only in the merges of a WMO's own faces (_surface_class). Whatever object they belong to."""
+    return source.obj['kind'], source.cls & ~0x01
 
 
 def _list_floors(walk):

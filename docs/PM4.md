@@ -590,8 +590,8 @@ t558 + t559 (0.23 and 0.30 yd wide, MOPY 0x20); the generator keeps both.
 
 - visits polygons in list order (for source triangles **MOVI order**) and grows each by absorbing neighbours; it tries the receiver's edges in cyclic order from
   vertex 0; earlier polygons stay available to be absorbed; the receiver keeps its order and its vertex 0 after the splice;
-- joins only WMO faces of the same **surface class**: interior or exterior group (MOGP 0x8) and MOGP 0x8000, the two bits MSUR stores per polygon (`WMO_MERGE_CLASS`).
-  29_18's file joins floors of different groups; M2s are one class;
+- joins only WMO faces of the same **surface class**: interior or exterior group (MOGP 0x8) and, in a model's own merges (stage 1), MOGP 0x8000, the two bits MSUR stores per polygon (`WMO_MERGE_CLASS`). **On the tile 0x8000 does not count** (`_merge_class`); the joined polygon has the receiver's bits. 29_18's file joins floors of different groups; M2s are one class.
+  Without 0x8000 on the tile 16_37 +17 / −0 (STORMWINDHARBOR), 46_51 +3 / −0 (ND_VRYKUL_CLIFFHANG01), 30 more tiles, all that have both kinds in one WMO among them, 0 / 0. Without it in stage 1 as well −5, without the exterior bit on the tile −143 on six tiles; M2s and WMOs in one class change nothing on seven;
 - <a id="merge-plane"></a>measures on the **receiver's own plane**, the n and d of its [frame](#frame) (what MSUR stores), in float32 stored coordinates (`_plane_reach`, `_laid_turn`): every donor corner must have |((nx x + ny y) + nz z) + d| **≤ 1/6 yd**. [Evidence](#merge-f32);
 - has **no upper limit on corners**<a id="corner-limit"></a> (ten until 2026-12-23): the files hold 75 polygons with 11 to 24. Over 114 tiles with every object +127 / −0 of 185,312 WMO rings, the five tiles 0 / 0;
 - tests the **two corners a join makes**<a id="join-corners"></a> by one number (`pm4gen._join_turns`): the length of a × b, the cross product of the corner's two edges in 3D, after the three corners are laid down on that plane, z = −((nx x + ny y) + d) / nz. Over **0.001 yd²** and against the normal the
