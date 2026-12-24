@@ -90,5 +90,6 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | no upper limit on a polygon's corners in the merge (it was 10; 2026-12-23): the five tiles have none over 10; 114 tiles with every object 179696 → 179823 of 185312 (+127 / −0) | 5731 / 5734 | 9169 / 9219 | 1349 / 1349 | | 766 / 766 | 0 |
 | the own cut's arithmetic by the age of the WMO (`OWN_CUT_ARITHMETIC`, `wmo_ages.txt`, 2026-12-24); 60_1 1048 / 1049; the corpus alone 122223 → 122243 of 127945 | 5734 / 5734 | 9174 / 9219 | 1349 / 1349 | | 766 / 766 | +8 / −0 |
 | on the tile floors join whatever their MOGP 0x8000 (`_merge_class`, 2026-12-24); 16_37 +17 / −0, 46_51 +3 / −0 | 5734 / 5734 | 9174 / 9219 | 1349 / 1349 | | 766 / 766 | 0 |
+| the sight eye of the links at 0.33 yd instead of 1/3, a link to an edge another floor shares (`link_floors`, 2026-12-24) | 5734 / 5734 | 9176 / 9221 | 1349 / 1349 | | 766 / 766 | +2 / −0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).

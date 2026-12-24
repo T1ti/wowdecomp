@@ -64,7 +64,7 @@ CONTACT_ABOVE = 1.0                 # yd: a contact inside a polygon has the gro
 CONTACT_INSIDE = 0.05               # yd: a cell's centre this little outside a polygon is still inside it
 CONTACT_SIDE = 2.0                  # yd along s1 (not s0) from the cell's centre to a contact on an edge
 CONTACT_STEP = 1.5                  # yd in height from the cell's ground to the polygon's plane at the point, up or down
-CONTACT_EYE, CONTACT_AIM = 1 / 3, 1.0       # yd over the leaf's ground and over the contact: the line that must be free
+CONTACT_EYE, CONTACT_AIM = .33, 1.0         # yd over the leaf's ground and over the contact: the line that must be free
 CONTACT_SAME = 0.1                  # yd (xy): contacts this close, in one leaf or two that touch, are one: the shortest way stays
 CONTACT_CLEAR = 2.0                 # yd over a floor: a way this low over it (from the cell's ground to CONTACT_AIM over the point) crosses it
 CONTACT_BELOW = 1.0                 # yd: ... and this little under it
@@ -127,11 +127,11 @@ M2_MIN_TRIANGLE = 1.0
 LINK_WALL = 2.0  # yd: every floor edge carries a wall this tall; a portal is the common part of two facing walls
 LINK_COLLINEAR = 0.1  # yd: flag 2 when both ends of B's edge lie this close to the plane of A's edge, else flag 4
 LINK_GAP = 1.0  # yd: a gap link's part of B's edge lies at most this far in front of A's edge
-LINK_EYE = 1 / 3  # yd: the sight line starts this far over the polygon's centre (one foot) and ends in the portal's middle
+LINK_EYE = .33  # yd: the sight line starts this far over the polygon's centre (one foot) and ends in the portal's middle
 LINK_COVER = True  # in a model: a gap link is refused when a collinear link's portal on the same edge holds its portal's middle
 
 LINK_ON = 0.01  # yd: a wall corner this close to a clipping plane is on it
-LINK_STEP = 2 / 3  # yd: flag 8 when the portal opens this far (two feet) over the floor
+LINK_STEP = 2 / 3  # yd: flag 8 when fewer than two of the portal's corners are this close (two feet) to the floor's plane
 
 # ---- WMO floors: which collision faces are floors (_wmo_sources)
 # yd2: walkable WMO source triangles under this 3D area are not floors: the writer's finish (MIN_AREA_3D) leaves nothing of them (116 WMOs: 0.009
@@ -2469,10 +2469,10 @@ def link_floors(polys, tris, centres=None, made=None, order=None):
     C = np.array([fan_centre(p) for p in polys]) if centres is None else np.asarray(centres, float)
     seg = tris if isinstance(tris, SegmentTest) else SegmentTest(tris)
     found, shared = _facing_edges(polys)
-    pairs, edges = {(a, b) for a, _, b in shared}, {(a, e) for a, e, _ in shared}       # these take no other link
+    pairs, edges = {(a, b) for a, _, b in shared}, {(a, e) for a, e, _ in shared}       # these take no other link; B's edge f may be shared
     walls, tried = {}, []
     for a, e, b, f, near in found:
-        if (a, b) in pairs or (a, e) in edges or (b, f) in edges:
+        if (a, b) in pairs or (a, e) in edges:
             continue
         for k in (a, b):
             if k not in walls:
@@ -2558,8 +2558,8 @@ def _in_portal(Q, R):
 
 
 def _step_up(A, Q):
-    """Portal Q of polygon A opens over a step: fewer than two of its corners are within LINK_STEP over A's plane."""
-    return sum((_dot32(A.n, q, 'xyz') + A.d) / A.n[2] <= LINK_STEP for q in Q) < 2
+    """Portal Q of polygon A opens over a step: fewer than two of its corners are within LINK_STEP of A's plane, over or under it."""
+    return sum(abs(_dot32(A.n, q, 'xyz') + A.d) / A.n[2] <= LINK_STEP for q in Q) < 2
 
 
 def _linked_floors(file, verts, rings):
