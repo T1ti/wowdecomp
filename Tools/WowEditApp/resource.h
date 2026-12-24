@@ -198,6 +198,15 @@
 #define IDC_PATHING_INFO                1544
 #define IDC_PATHING_GENERATE            1545
 // The Doodads tool window (DoodadsDlg.h).
+// Export Patch (PatchDlg.h)
+#define IDD_PATCH                       147
+#define IDC_PATCH_PROJECT               1560
+#define IDC_PATCH_ARCHIVE               1561
+#define IDC_PATCH_ARCHIVE_BROWSE        1562
+#define IDC_PATCH_KEYS                  1563
+#define IDC_PATCH_KEYS_BROWSE           1564
+#define IDC_PATCH_LOG                   1565
+
 #define IDD_DOODADS_TOOL                146
 #define IDD_DB_TEXT_PROMPT              140
 #define IDC_PROMPT_LABEL                1240
@@ -348,6 +357,8 @@
 #define ID_VIEW_PROJECT_SETTINGS        33260
 #define ID_PROJECT_RELOAD_ASSETS        33261
 #define ID_PROJECT_RELOAD_SHADERS       33265
+#define ID_PROJECT_EXPORT_PATCH         33266
+#define ID_PROJECT_BAKE_NPCS            33267
 #define ID_VIEW_SPAWN_TOOL              33262
 #define ID_TOOL_PATHING                 33263
 #define ID_TOOL_DOODADS                 33264

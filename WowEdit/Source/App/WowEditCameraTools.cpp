@@ -15,6 +15,7 @@
 #include "Engine/Source/Tempest/CImVector.h"
 #include "WoW/Common/MapDefs.h"
 #include "WoW/Source/UIUtil/CSimpleCamera.h"
+#include "WowEdit/Source/App/WowEditBakedNpcs.h"
 #include "WowEdit/Source/App/WowEditCamera.h"
 #include "WowEdit/Source/App/WowEditPathing.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
@@ -234,6 +235,7 @@ void WowEditCameraToolsInitialize() {
     s_registered = true;
     WowEditPathingInitialize();
     WowEditShadersRegisterCommands();
+    WowEditBakedNpcsInitialize();
     ConsoleCommandRegister("camPos", CommandCamPos, CATEGORY_DEBUG, "WowEdit: print the camera state (and write WowEditCamera.txt)");
     ConsoleCommandRegister("camGoto", CommandCamGoto, CATEGORY_DEBUG, "WowEdit: camGoto x y z [yaw [pitch]]");
     ConsoleCommandRegister("camFace", CommandCamFace, CATEGORY_DEBUG, "WowEdit: camFace yaw pitch (degrees)");

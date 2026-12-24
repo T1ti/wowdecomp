@@ -1,10 +1,13 @@
 #include "StdAfx.h"
 #include "WowEditDoc.h"
 #include <cstdio>
+#include "PatchDlg.h"
 #include "WowEditApp.h"
 #include "WowEdit/Source/App/WowEditAssets.h"
+#include "WowEdit/Source/App/WowEditBakedNpcs.h"
 #include "WowEdit/Source/App/WowEditMapSession.h"
 #include "WowEdit/Source/App/WowEditSession.h"
+#include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/WowEditShaders.h"
 
 // See WowEditDoc.h.
@@ -20,6 +23,10 @@ BEGIN_MESSAGE_MAP(CWowEditDoc, CDocument)
     ON_UPDATE_COMMAND_UI(ID_PROJECT_RELOAD_ASSETS, &CWowEditDoc::OnUpdateReloadAssets)
     ON_COMMAND(ID_PROJECT_RELOAD_SHADERS, &CWowEditDoc::OnReloadShaders)
     ON_UPDATE_COMMAND_UI(ID_PROJECT_RELOAD_SHADERS, &CWowEditDoc::OnUpdateReloadAssets)
+    ON_COMMAND(ID_PROJECT_BAKE_NPCS, &CWowEditDoc::OnBakeNpcs)
+    ON_UPDATE_COMMAND_UI(ID_PROJECT_BAKE_NPCS, &CWowEditDoc::OnUpdateReloadAssets)
+    ON_COMMAND(ID_PROJECT_EXPORT_PATCH, &CWowEditDoc::OnExportPatch)
+    ON_UPDATE_COMMAND_UI(ID_PROJECT_EXPORT_PATCH, &CWowEditDoc::OnUpdateExportPatch)
     ON_COMMAND(ID_EDIT_UNDO, &CWowEditDoc::OnEditUndo)
     ON_COMMAND(ID_EDIT_REDO, &CWowEditDoc::OnEditRedo)
     ON_UPDATE_COMMAND_UI(ID_EDIT_UNDO, &CWowEditDoc::OnUpdateEditUndo)
@@ -135,6 +142,82 @@ void CWowEditDoc::OnReloadShaders() {
 
 void CWowEditDoc::OnUpdateReloadAssets(CCmdUI* cmdUI) {
     cmdUI->Enable(this->m_session != nullptr);
+}
+
+// Project > Bake NPC Textures (WowEditBakedNpcs.h): the missing ones, and those of the project again if asked: their
+// records may have changed since, but a texture may also be someone's own work.
+void CWowEditDoc::OnBakeNpcs() {
+    uint32_t missing = 0;
+    uint32_t inProject = 0;
+
+    {
+        CWaitCursor wait;
+        WowEditCountBakedNpcs(missing, inProject);
+    }
+
+    CString text;
+
+    if (!missing && !inProject) {
+        AfxMessageBox(_T("Every NPC texture that CreatureDisplayInfoExtra names is there."), MB_OK | MB_ICONINFORMATION);
+        return;
+    }
+
+    text.Format(_T("%u NPC textures are missing from the client data and the project."), missing);
+    bool again = false;
+
+    if (!missing) {
+        text.Format(_T("No NPC texture is missing. %u are in the project: make these again, from their records? They will be replaced."), inProject);
+
+        if (AfxMessageBox(text, MB_OKCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2) != IDOK) {
+            return;
+        }
+
+        again = true;
+    } else if (inProject) {
+        CString question;
+        question.Format(_T("\n\n%u are in the project. Make these again too? They will be replaced.\n\nYes: make the missing ones and replace the project's.\nNo: make only the missing ones."), inProject);
+        const int answer = AfxMessageBox(text + question, MB_YESNOCANCEL | MB_ICONQUESTION | MB_DEFBUTTON2);
+
+        if (answer == IDCANCEL) {
+            return;
+        }
+
+        again = answer == IDYES;
+    } else if (AfxMessageBox(text + _T(" Make them, in the project?"), MB_OKCANCEL | MB_ICONQUESTION) != IDOK) {
+        return;
+    }
+
+    CWaitCursor wait;
+    uint32_t failed = 0;
+    const uint32_t baked = WowEditBakeNpcs(again, failed);
+    text.Format(failed ? _T("NPC textures: %u made, %u could not be (see the console).") : _T("NPC textures: %u made."), baked, failed);
+
+    if (auto* frame = DYNAMIC_DOWNCAST(CFrameWnd, AfxGetMainWnd())) {
+        frame->SetMessageText(text);
+    }
+}
+
+// Project > Export Patch (PatchDlg.h): the project's folder as it is saved.
+void CWowEditDoc::OnExportPatch() {
+    if (this->IsModified()) {
+        const int answer = AfxMessageBox(_T("There are unsaved edits. Save them first, to have them in the patch?"), MB_YESNOCANCEL | MB_ICONQUESTION);
+
+        if (answer == IDCANCEL || (answer == IDYES && !this->DoFileSave())) {
+            return;
+        }
+    }
+
+    CPatchDlg dialog(AfxGetMainWnd());
+
+    if (WowEditGetDataSource() == WOWEDITDATASOURCE_DATABASE) {
+        dialog.AddNote(_T("The data tables go in as last exported to the project (Project Settings > Database > Export to Project)."));
+    }
+
+    dialog.DoModal();
+}
+
+void CWowEditDoc::OnUpdateExportPatch(CCmdUI* cmdUI) {
+    cmdUI->Enable(this->m_session != nullptr && !this->m_session->HasPendingActions() && CPatchDlg::IsAvailable());
 }
 
 // ---- Commands

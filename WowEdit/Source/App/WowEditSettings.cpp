@@ -251,6 +251,18 @@ void WowEditGetClientDataPath(char* path, uint32_t size) {
     Absolute(data, path, size);
 }
 
+void WowEditGetPatchSettings(char* archive, uint32_t archiveSize, char* keys, uint32_t keysSize) {
+    GetPrivateProfileStringA("Patch", "Archive", "", archive, archiveSize, s_settings.m_iniPath);
+    GetPrivateProfileStringA("Patch", "Keys", "", keys, keysSize, s_settings.m_iniPath);
+}
+
+void WowEditSetPatchSettings(const char* archive, const char* keys) {
+    if (s_settings.m_iniPath[0]) {
+        WritePrivateProfileStringA("Patch", "Archive", archive, s_settings.m_iniPath);
+        WritePrivateProfileStringA("Patch", "Keys", keys, s_settings.m_iniPath);
+    }
+}
+
 bool WowEditGetLiveReload() {
     return s_settings.m_liveReload;
 }

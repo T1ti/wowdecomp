@@ -25,6 +25,9 @@ BEGIN
         MENUITEM "&Reload Assets",                 ID_PROJECT_RELOAD_ASSETS
         MENUITEM "Reload S&haders",                ID_PROJECT_RELOAD_SHADERS
         MENUITEM SEPARATOR
+        MENUITEM "&Bake NPC Textures...",          ID_PROJECT_BAKE_NPCS
+        MENUITEM "&Export Patch...",               ID_PROJECT_EXPORT_PATCH
+        MENUITEM SEPARATOR
         MENUITEM "E&xit",                           ID_APP_EXIT
     END
     POPUP "&Edit"
@@ -420,6 +423,27 @@ BEGIN
 END
 
 // The DBC import and export (DatabaseDlgs.h): progress, the log, Cancel until done, then Close.
+// Project > Export Patch (PatchDlg.h)
+IDD_PATCH DIALOGEX 0, 0, 320, 214
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Export Patch"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Project:", IDC_STATIC, 8, 8, 44, 8
+    LTEXT           "", IDC_PATCH_PROJECT, 56, 8, 256, 8, SS_PATHELLIPSIS | SS_NOPREFIX
+    LTEXT           "&Archive:", IDC_STATIC, 8, 23, 44, 8
+    EDITTEXT        IDC_PATCH_ARCHIVE, 56, 21, 234, 12, ES_AUTOHSCROLL
+    PUSHBUTTON      "...", IDC_PATCH_ARCHIVE_BROWSE, 294, 21, 18, 12
+    LTEXT           "Blizzard's last is patch-3. Name it patch-4 to patch-9: the highest wins.", IDC_STATIC, 56, 36, 256, 8
+    LTEXT           "Signing &keys:", IDC_STATIC, 8, 51, 44, 8
+    EDITTEXT        IDC_PATCH_KEYS, 56, 49, 234, 12, ES_AUTOHSCROLL
+    PUSHBUTTON      "...", IDC_PATCH_KEYS_BROWSE, 294, 49, 18, 12
+    LTEXT           "Only for a client built with its own keys (docs/Deployment.md); otherwise empty.", IDC_STATIC, 56, 64, 256, 8
+    EDITTEXT        IDC_PATCH_LOG, 8, 80, 304, 108, ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL
+    DEFPUSHBUTTON   "&Export", IDOK, 208, 194, 50, 14
+    PUSHBUTTON      "Close", IDCANCEL, 262, 194, 50, 14
+END
+
 IDD_DBC_TRANSFER DIALOGEX 0, 0, 300, 196
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION
 CAPTION "DBC Tables"
@@ -585,6 +609,8 @@ BEGIN
     ID_VIEW_PROJECT_SETTINGS "Show project paths, live reload, and render settings\nProject Settings"
     ID_PROJECT_RELOAD_ASSETS "Discover new client MPQs and refresh the map. Close WowEdit to replace mounted MPQs.\nReload Assets"
     ID_PROJECT_RELOAD_SHADERS "Read the shaders again after building them (the Shaders and WowEditShaders projects).\nReload Shaders"
+    ID_PROJECT_BAKE_NPCS    "Make the textures of humanoid NPCs that CreatureDisplayInfoExtra names and nothing has\nBake NPC Textures"
+    ID_PROJECT_EXPORT_PATCH "Make a patch archive (MPQ) of the project, for the game to load\nExport Patch"
     ID_VIEW_GAME            "Toggle view settings to match in game view\nGame View"
     ID_VIEW_PATHING         "View Pathing: the server's navigation data, from the map's PM4 files (World\\Maps\\<map>\\<map>_<x>_<y>.pm4): object floors, portals, terrain cells and ground contacts\nPathing"
     ID_VIEW_CAMERA_INFO     "Show the camera's position, facing, ADT tile, chunk and PM4 cell on the view (camera console commands: see WowEditCameraTools.h)\nCamera Position"

@@ -30,6 +30,9 @@
 //   ClientLibrary=               the MySQL client library (libmariadb.dll, libmysql.dll); empty to search
 //   FastImport=0                 1: Import Client DBCs relaxes the DBC server's log flushing while it runs
 //                                (DbcSqlRunOptions::fastImport: the whole server's setting, needs admin rights)
+//   [Patch]
+//   Archive=, Keys=              Project > Export Patch: the archive it makes (empty: patch-4.MPQ next to the project's
+//                                folder) and the folder of the signing keys, if any
 //
 // The editor keeps its cvars (video settings...) in WTF\WowEdit.wtf in the game folder, apart from the game's
 // Config.wtf; the first run writes it with a 1600 x 900 window.
@@ -75,6 +78,9 @@ void WowEditSetProjectPathSetting(const char* path);
 void WowEditGetProjectPath(char* path, uint32_t size);
 // The client's Data folder in use, absolute, with a trailing backslash.
 void WowEditGetClientDataPath(char* path, uint32_t size);
+// Export Patch's archive and signing keys' folder, as WowEdit.ini has them.
+void WowEditGetPatchSettings(char* archive, uint32_t archiveSize, char* keys, uint32_t keysSize);
+void WowEditSetPatchSettings(const char* archive, const char* keys);
 bool WowEditGetLiveReload();
 void WowEditSetLiveReload(bool enabled);
 
