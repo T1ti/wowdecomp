@@ -121,6 +121,15 @@ def wmo_age(name):
     return _ages.get(name.replace('/', chr(92)).lower(), '3.0')
 
 
+def _liquid(d):
+    """An MLIQ chunk: the grid's corner (x, y), the heights of its vertices and which tiles are drawn (rows along y)."""
+    columns, rows, tiles, lines = struct.unpack_from('<4I', d)
+    at = 30 + columns * rows * 8
+    heights = np.frombuffer(d[30:at], np.dtype([('data', '<u4'), ('height', '<f4')]))['height'].reshape(rows, columns).astype(np.float64)
+    flags = np.frombuffer(d[at:at + tiles * lines], np.uint8).reshape(lines, tiles)
+    return dict(corner=struct.unpack_from('<2f', d, 16), heights=heights, drawn=(flags & 0x0F) != 0x0F)
+
+
 def wmo_groups(name):
     """[{flags, V, I, F (MOPY: flags, material)}] for each group file of a root WMO."""
     path = find_file(name)
@@ -143,7 +152,7 @@ def wmo_groups(name):
             if cid == 'MOGP':
                 flags = struct.unpack_from('<I', b, p + 8 + 8)[0]
                 q = p + 8 + 0x44
-                V = I = F = None
+                V = I = F = Q = None
                 BR = BN = None
                 while q + 8 <= p + 8 + sz:
                     c2 = b[q:q + 4][::-1].decode('latin1')
@@ -159,11 +168,13 @@ def wmo_groups(name):
                         BN = np.frombuffer(d2, np.dtype([('flags', '<u2'), ('neg', '<i2'), ('pos', '<i2'), ('n', '<u2'), ('first', '<u4'), ('dist', '<f4')]))
                     elif c2 == 'MOPY':
                         F = np.frombuffer(d2, 'u1')
+                    elif c2 == 'MLIQ':
+                        Q = _liquid(d2)
                     q += 8 + s2
                 if F is not None and I is not None:
                     # v17 (0.7 on) MOPY: flags, material; v16 (0.6): flags, material, 0, 0
                     F = F.reshape(len(I), -1)[:, :2]
-                groups.append(dict(flags=flags, V=V, I=I, F=F, index=i, MOBR=BR, MOBN=BN))
+                groups.append(dict(flags=flags, V=V, I=I, F=F, index=i, MOBR=BR, MOBN=BN, liquid=Q))
             p += 8 + sz
     return groups
 

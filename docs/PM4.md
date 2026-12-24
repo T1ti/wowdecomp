@@ -103,7 +103,7 @@ Chunk ids are stored byte-reversed, as in ADTs. MDBI/MDBF appear only on tile 00
 | 0x10 | f32 | plane distance through **vertex 0** (d = −n·v0; [frame](#frame)) | Verified, bit for bit |
 | 0x14 | u32 | first MSVI index | Verified (contiguous) |
 | 0x18 | u32 | first MSLK index | Verified (contiguous) |
-| 0x1C | f32 | the WMO's MODF `position[1]` (height); 0 for M2s; on bit 0x04 surfaces the WMO liquid's surface height | Verified: 1057/1061 bit-exact against the MODF rows of the tile and its neighbours, the other 4 are bit 0x04 |
+| 0x1C | f32 | the WMO's MODF `position[1]` (height); 0 for M2s; on bit 0x04 surfaces the WMO liquid's surface height ([made so](#liquid-floors)) | Verified: 1057/1061 bit-exact against the MODF rows of the tile and its neighbours, the other 4 are bit 0x04 |
 
 <a id="frame"></a>**The frame: normal, d and graph point come from one routine (verified bit for bit; `pm4gen.floor_frame`).** Every operation in float32, on the corners [before the vertex pool](#corner-pool):
 
@@ -121,11 +121,22 @@ Class bits (the same bit set as the MPRR leaf types):
 - `0x02`: outdoor: class 18/19 lies in exterior groups (MOGP 0x8) 99–100%, class 16/17 in interior groups 90–100%.
 - `0x04`: a floor **under WMO liquid** (the bottom of a WMO's water or slime, where an agent swims); 0x1C is the liquid
   surface (MODF height + MLIQ height: Stormwind's canals 95.474, its moonwell 94.321, the Undead Ziggurat's slime pool).
-  The bit is on every surface whose key matches no MODF and on none of the others (1061/1061). An up-facing triangle of a
-  group, under that group's own liquid, becomes such a floor when its **deepest vertex is more than about 1.5 yd under
-  the surface** (Stormwind 705 at 1.61–9.72 yd, 97 ordinary at 0.05–1.45 yd; `wmo_liquid.py`), and is then kept even
-  when steep (the only steep polygons in the corpus). Floors of other groups under the liquid stay ordinary. Links into
-  the water are ordinary links.
+  The bit is on every surface whose key matches no MODF and on none of the others (1061/1061). Links into the water are ordinary links.
+  <a id="liquid-floors"></a>**How it is made (verified on 49_51, 49_28 and 16_37; `pm4gen.wmo_floor_faces`):**
+  1. An up-facing face of a WMO is under water when a drawn tile of **its own group's MLIQ** lies more than **1.5 yd** over one of its corners, the depth of the [terrain's liquid](#cell-types). The recorded faces leave 1.494 (not) to 1.602 (is); none of 6195 faces of Stormwind, its harbour and the ziggurat is wrong.
+  2. Such a face is **cut at the surface** before the first merge. The part above stays an ordinary face. The part below is a floor with this bit, down to a normal z of at least 0.300 (0.144 is dropped; `WMO_LIQUID_WALKABLE` 0.25 is a guess between them). A part of four corners goes on as one polygon (as two triangles, in any of the 36 ways, 732 of 49_51's 738 polygons at best, for 736).
+  3. 0x1C is f32(MODF height + the height of the tile's MLIQ vertex), bit for bit.
+  4. Nothing cuts it (cut like the others: 730 on 49_51 for 734). Whether it cuts others is open: no polygon tells.
+  5. Its walls end at the surface: that is the top of its [portals](#portals), and as the owner of a link it takes the portal up to 0.5 yd over the surface. The [link's point](#mscn-path-graph-points) is in the middle of the opening.
+
+  | | 49_51 | 49_28 | 16_37 |
+  |---|---|---|---|
+  | polygons right, before → now | 703 → **736 / 738** | 2790 → **2822 / 2837** | 5010 / 5037 |
+  | class and object height | 701 / 703 → **736 / 736** | 2788 / 2790 → **2822 / 2822** | 4994 / 5010 → **5010 / 5010** |
+  | shared edges found, their points | 1076 → **1138 / 1138** | 3114 → **3176 / 3176** | points 6824 → **6850 / 6850** |
+  | collinear links found, too many | 397, 0 → 441 / 441, 6 | 1952 / 1953, 3 → 1994 / 1997, 7 | 8011, 4 → **8021 / 8026**, 4 |
+
+  The two polygons 49_51 still misses are M2 floors 0.02 yd off (DRAGONBLIGHT_SHARD). Open: three pairs of 49_51 we link and the file does not, 297-29, 295-294 and 335-334, whose flat portal lies on the slope at the waterline. The other tiles with the bit cannot be generated: 14_37, 15_36 and 15_37 have no root ADT here, and those of 34_24 and 34_25 hold no objects today.
 - `0x01`: the WMO group's MOGP flag 0x8000. Terrain cells and M2 surfaces always carry it. The generator's class byte (0x10, + 0x02 exterior, + 0x01 for MOGP 0x8000) is right on all 185,776 WMO polygons of the corpus that it reproduces, in 779 groups; no other
   MOGP flag tells the bit.
 
@@ -229,7 +240,7 @@ Whole files (`pm4diff.py X_Y FILE`), and 140 tiles of the corpus with the file's
 
 On the five tiles 18 collinear and 44 gap links are lost, 13 polygons being absent. (The 140 are the tiles where today's models block at most 1% of the recorded collinear links.) Bit 8 on the recorded portals of the 140 tiles: wrong on 5 of 91,239, all within 1 mm of the limit; counting corners far under the plane as near, as before, on 121. The edge index is right on 99.9%, the portal within 1 cm on 99%.
 
-- **In a model** a simpler form decides [which floors stay](#removed-floor), with the same eye and edges (46_52 msur 1249 and 1281 come out right, three floors less that no file has): no slack (with it 55 of 30732 rings of the corpus lost), a gap link refused by a collinear portal of the same edge or pair (with the cover above, on 81 models: others by index 0 / −3, in the order of the model's tree 0 / −2, by index from the last 0 / −1; the largest portal first would be right on those three, but on tiles it is [far worse](#ruled-links)).
+- **In a model** the same routine decides [which floors stay](#dropped-polygons).
 - **Open:** 37 gap links and 25 collinear ones too many on the five tiles, most of them on 46_52. Witness: the posts of WetlandsFootbridge01 on 32_23, eight pairs with nearly the same portals: 1577-1614, 1670-1725 and 1598-1614 are refused, 1577-1632, 1670-1707, 1691-1707, 1694-1725 and 1601-1632 recorded; only the triangles' graph points differ. [What does not explain them](#ruled-links).
 
 <a id="link-order"></a>**Order and ids (verified).** In a polygon's window shared edges come first, then the collinear links, then those over a gap, each by edge index (every window of 32_23 and 46_52). Several links on one edge: the targets come leaf by leaf out of the tile's [tree](#yard-tree) over the
@@ -245,7 +256,7 @@ Portal vertices and u32 indices: the upright quad two polygons can pass through,
 
 1. The wall on f: f1, f1 + 2 yd, f0 + 2 yd, f0.
 2. **Collinear:** clip by the planes of the edges before and after e only. The result stays where it is, on f. **Over a gap:** clip by the four sides of the rectangle from e to 1.0 yd in front of it.
-3. Clip by A's plane (keep what is above), then by that plane through vertex 0 + 2 yd (keep what is below), distances summed (nx x + ny y) + nz z + d.
+3. Clip by A's plane (keep what is above), then by that plane through vertex 0 + 2 yd (keep what is below), distances summed (nx x + ny y) + nz z + d. Floors under WMO liquid: [their walls end at the surface](#liquid-floors).
 4. **Over a gap:** move every corner square onto e's plane (the crossing of a 10 yd segment with it). A portal of three corners is no portal.
 
 Recorded portals of the right corner count: collinear 11,201 of 11,287 (32_23, 60_1, 46_52), over a gap 1751 of 1771, within 1 cm; new corners bit for bit 21,659 of 22,442. The tolerance: corners 3–10 mm beyond a side plane are kept in 153 of
@@ -260,7 +271,7 @@ Count = `len(MSUR) + number of MSLK connection ids` (309/309).
 
 - `MSCN[i]`, `i < len(MSUR)`: polygon i's point, from the [frame](#frame).
 - `MSCN[len(MSUR) + id]`: the connection's point, for the polygon that uses the id first (`pm4gen.portal_point`): the middle of a shared edge, or the mean of the portal's corners in x and y (× 1/n), z on the polygon's plane
-  (−((nx x + ny y) + d) / nz). Bit for bit 10,675 of 10,937 in x and y, z 1868 of 1868 on 32_23 and 60_1.
+  (−((nx x + ny y) + d) / nz); of a [floor under WMO liquid](#liquid-floors) half-way from the edge's middle to the surface, or the mean of the portal's corners in height too. Bit for bit 10,675 of 10,937 in x and y, z 1868 of 1868 on 32_23 and 60_1.
 
 ## Terrain: MPRR
 
@@ -466,7 +477,7 @@ default turns it on.
    1. Take the collidable faces (`F_COLLISION`, or `F_RENDER` without `F_DETAIL`) and keep the walkable ones, normal z ≥ cos 53°, or cos 50° [in WMOs unchanged since the release](#tool-versions). <a id="tilted-wmos"></a>In the model's own space: the stage runs once per model,
       so a tilted WMO only loses floors, in stage 2 (100 tilted placements of the corpus, each alone: judged as placed 11,145 of 13,160 rings and 705 too many, in the model 11,907; 41 placements better, none worse).
       Neither floor nor cutter: a face the [finish](#finish) would not leave (an edge under 0.1 yd, or under 0.01 yd²).
-      Under the group's own liquid, faces more than about 1.5 yd down are floor even when steep ([bit 0x04](#msur-polygons)).
+      Under the group's own liquid, what lies under water of more than 1.5 yd is a floor of its own, also when steep ([how](#liquid-floors)).
    2. [Merge](#merging) them into convex polygons, only faces of the same surface class.
    3. [Cut](#the-cut) those polygons under one another, [in passes over one list](#own-cut-passes), the cutters out of a [tree](#yard-tree).
    4. Merge all pieces again, in the order that list ends in. Drop every polygon without a [link](#link-rule) to another one of the model ([Removed floor](#removed-floor)).
@@ -915,7 +926,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 2. MPRL: a way that ends exactly on a wall (61_02), and swapped contacts in a leaf (49_39).
 3. What tells the builds [`'sse'` and `'expression'`](#three-arithmetics) apart in the game files.
 4. Object cover: sheets with two faces at one height (46_52, about 60 cells).
-5. The exact 1.45–1.61 yd limit for bit 0x04 floors.
+5. Floors under WMO liquid: whether they cut others, and the smallest normal z (between 0.144 and 0.300).
 6. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
 7. MSUR order: the few remaining wrong steps.
 8. Why the fences, giant barrels and ExcavationRopes were not baked.

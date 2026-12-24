@@ -54,6 +54,9 @@ import models
 
 WALKABLE = 0.601815          # cos 53 degrees
 CELLS = 512
+WMO_LIQUID_FLOORS = True  # what a WMO's face has under its group's liquid is a floor of its own class (bit 0x04) that nothing cuts, wmo_floor_faces()
+WMO_LIQUID_WALKABLE = 0.25  # its smallest normal z (a guess: the files keep 0.300 and drop 0.144)
+WMO_LIQUID_TILE = 4.1666667  # yd: a side of a WMO liquid's tile
 WMO_RAY_SLACK = 0.01   # a ray hits a WMO's triangle for barycentric u, v >= -this, u + v <= 1 + this (an M2's only inside it)
 COVER_TIE = 0.001                   # yd: triangles this close in height are met together (double sided faces)
 COVER_BAND = 2.0                    # yd over the ground in which an object's triangle covers a cell ...
@@ -126,6 +129,7 @@ M2_MIN_TRIANGLE = 1.0
 
 # ---- links between floors (link_floors; docs/PM4.md, "MSLK: links")
 LINK_WALL = 2.0  # yd: every floor edge carries a wall this tall; a portal is the common part of two facing walls
+LINK_WALL_LIQUID = 0.5  # yd: a floor under a liquid has its walls up to the surface, and takes a portal up to this far over it
 LINK_COLLINEAR = 0.1  # yd: flag 2 when both ends of B's edge lie this close to the plane of A's edge, else flag 4
 LINK_REACH = 10.0  # yd: how far apart the boxes of two floors are tried; the rule has no such limit (recorded collinear links reach over 5 yd)
 LINK_GAP = 1.0  # yd: a gap link's part of B's edge lies at most this far in front of A's edge
@@ -242,9 +246,67 @@ def wmo_collision(file):
     return r
 
 
+_wmo_floor_cache = {}
+_WMO_FOURTH = {}         # {file: {row of wmo_floor_faces(): the fourth corner of a part}}
+
+
+def wmo_floor_faces(file):
+    """wmo_collision() as the floors are made from it: a face with a corner more than WADE_DEPTH yd under its group's liquid is split at the
+    surface. What is over it stays an ordinary face; what is under it gets a group of its own, a copy with the liquid's height as 'surface'."""
+    faces = wmo_collision(file)
+    if not WMO_LIQUID_FLOORS or not any(q.get('liquid') for q in faces[4]):
+        return faces
+    if file in _wmo_floor_cache and _wmo_floor_cache[file][0] is faces:
+        return _wmo_floor_cache[file][1]
+    groups, own, out = list(faces[4]), {}, []
+    fourth = _WMO_FOURTH[file] = {}
+    for g, t, T, f in zip(*(a.tolist() for a in faces[:4])):
+        level = _liquid_over(faces[4][g].get('liquid'), T)
+        (ax, ay, _), (bx, by, _), (cx, cy, _) = T
+        if level is None or (bx - ax) * (cy - ay) - (cx - ax) * (by - ay) <= 0:
+            out.append((g, t, T, f))
+            continue
+        if (g, level) not in own:
+            own[g, level] = len(groups)
+            groups.append(dict(faces[4][g], surface=level))
+        for side, group in ((1.0, g), (-1.0, own[g, level])):
+            ring = _split_at(T, level, side)
+            if ring:                # goes on as one polygon of 3 or 4 corners (_floor_loops)
+                if len(ring) == 4:
+                    fourth[len(out)] = ring[3]
+                out.append((group, t, ring[:3], f))
+    r = tuple(np.array(a, v) for a, v in zip(zip(*out), (int, int, np.float64, int))) + (groups,)
+    _wmo_floor_cache[file] = (faces, r)
+    return r
+
+
+def _liquid_over(liquid, T):
+    """The height of the liquid (of the drawn tile) over the first corner of T that is more than WADE_DEPTH yd under it, or None."""
+    for x, y, z in T if liquid else ():
+        a, b = (int((v - c) // WMO_LIQUID_TILE) for v, c in zip((x, y), liquid['corner']))
+        if 0 <= b < liquid['drawn'].shape[0] and 0 <= a < liquid['drawn'].shape[1] and liquid['drawn'][b, a] and liquid['heights'][b, a] - z > WADE_DEPTH:
+            return float(liquid['heights'][b, a])
+    return None
+
+
+def _split_at(T, level, side):
+    """The part of ring T over (side 1) or under (-1) a height, in float32."""
+    out = []
+    for p, q in zip(T, T[1:] + T[:1]):
+        a, b = side * _f32(p[2] - level), side * _f32(q[2] - level)
+        if a >= 0:
+            out.append(list(p))
+        if a > 0 > b or a < 0 < b:
+            if p[2] > q[2]:         # one place for the two faces that share the edge
+                p, q, a, b = q, p, b, a
+            t = _f32(a / _f32(a - b))
+            out.append([_f32(p[k] + _f32(_f32(q[k] - p[k]) * t)) for k in (0, 1)] + [level])
+    return out if len(out) >= 3 and any(side * (p[2] - level) > 0 for p in out) else []
+
+
 def _wmo_vertices(file):
-    """wmo_collision()'s triangles as (unique vertices, index triples)."""
-    L = wmo_collision(file)[2]
+    """wmo_floor_faces()'s triangles as (unique vertices, index triples)."""
+    L = wmo_floor_faces(file)[2]
     if file not in _wmo_vertex_cache or _wmo_vertex_cache[file][0] is not L:
         vertices, inv = np.unique(L.reshape(-1, 3), axis=0, return_inverse=True)
         _wmo_vertex_cache[file] = (L, vertices, inv.reshape(-1, 3))
@@ -1334,9 +1396,14 @@ def _join_turns(ring, corners, frame):
     return turns
 
 
+def _group_class(group):
+    """The class byte of the floors of a WMO group."""
+    return 0x10 | (0x02 if group['flags'] & 0x8 else 0) | (0x01 if group['flags'] & 0x8000 else 0) | (0x04 if 'surface' in group else 0)
+
+
 def _surface_class(gs, g):
     """The surface class of each group id in g (merge key of WMO_MERGE_CLASS)."""
-    c = {int(k): 0x10 | (0x02 if gs[int(k)]['flags'] & 0x8 else 0) | (0x01 if gs[int(k)]['flags'] & 0x8000 else 0) for k in set(np.asarray(g).tolist())}
+    c = {int(k): _group_class(gs[int(k)]) for k in set(np.asarray(g).tolist())}
     return np.array([c[int(k)] for k in g], int)
 
 
@@ -1685,11 +1752,13 @@ def _object_floors(x, y, o, others, cuts=True):
 def _wmo_sources(o):
     """(normal z, faces that cut, faces that are floors) per collision triangle of a placement; None, None without a
     walkable face."""
-    L, f = wmo_collision(o['m']['file'])[2:4]
+    L, f = wmo_floor_faces(o['m']['file'])[2:4]
     # model space, tilted placements too: stage 1 runs once per model
     n = np.cross(L[:, 1] - L[:, 0], L[:, 2] - L[:, 0])
     nz = n[:, 2] / np.maximum(2 * (0.5 * np.linalg.norm(n, axis=1)), 1e-12)
-    walk = nz >= WALKABLE
+    g, _, _, _, gs = wmo_floor_faces(o['m']['file'])
+    under = np.array(['surface' in q for q in gs])[g]
+    walk = (nz >= WALKABLE) | under & (nz >= WMO_LIQUID_WALKABLE)
     if not walk.any():
         return nz, None, None
     keep = walk & ((f & WMO_FLOOR_SKIP_FLAGS) == 0)
@@ -1703,7 +1772,7 @@ def _wmo_sources(o):
         bad |= np.linalg.norm(np.roll(L, -1, 1) - L, axis=2).min(1) < WMO_SOURCE_MIN_EDGE
     if WMO_RELEASE_WALKABLE and models.release_wmo(o['m']['file']):
         c = np.cross(L[:, 1] - L[:, 0], L[:, 2] - L[:, 0])
-        bad |= c[:, 2] < WMO_RELEASE_WALKABLE * np.linalg.norm(c, axis=1)
+        bad |= (c[:, 2] < WMO_RELEASE_WALKABLE * np.linalg.norm(c, axis=1)) & ~under
     keep &= ~bad
     if WMO_CUTTER_SOURCE_FILTER:
         walk = walk & ~bad
@@ -1730,7 +1799,7 @@ def _wmo_pieces(o, others=None, sources=None):
     the WMO's own floors (_own_cut). Per piece: its ring, WMO group, merge key, polygon it comes from, whether nothing cut it, when it was
     made (_CUT_RANKS)."""
     global _SEAM_EDGES, _INPLACE_FINISHED, _INPLACE_ORDER, _INPLACE_ALL, _CUT_RANKS
-    g, t, L, f, gs = wmo_collision(o['m']['file'])
+    g, t, L, f, gs = wmo_floor_faces(o['m']['file'])
     if not len(L):
         return None
     nz, walk, keep = _wmo_sources(o) if sources is None else sources
@@ -1739,7 +1808,8 @@ def _wmo_pieces(o, others=None, sources=None):
     vertices, tris = _wmo_vertices(o['m']['file'])
     _SEAM_EDGES = _ruled_out('_seam_edges')(tris, g, t, gs) if WMO_SEAM_ADJACENCY else None
     _INPLACE_FINISHED = _INPLACE_ORDER = _INPLACE_ALL = None
-    cutters = _own_cutters(o, L, g, gs, walk, keep, vertices, tris)
+    corners, loops = _floor_loops(o['m']['file'], vertices, tris)
+    cutters = _own_cutters(o, L, g, gs, walk, keep, corners, loops)
     if WMO_OWN_CASCADE:
         cutters = _ruled_out('_own_cascade')(0, 0, o, g, cutters)
     plane0 = [WMO_OWN_PLANE0] * len(cutters)
@@ -1747,7 +1817,7 @@ def _wmo_pieces(o, others=None, sources=None):
         cutters, plane0 = _ruled_out('_block_cutters')(o, others, cutters, plane0)
     seams, protect = [], None
     if WMO_CUT_POLYGONS:
-        polys, g, receiver_sources, protect = _precut_polygons(o, L, g, gs, keep, vertices, tris)
+        polys, g, receiver_sources, protect = _precut_polygons(o, L, g, gs, keep, corners, loops)
         pieces, seams = _own_cut(o, L, walk, keep, vertices, tris, polys, g, receiver_sources, cutters, plane0)
         if _IN_OWN_CASCADE:
             o['_own_pieces'] = [(int(j), np.asarray(P, np.float64)) for j, P in pieces]
@@ -1795,7 +1865,7 @@ def _wmo_stage1(o, others=None, sources=None):
     pieces = _wmo_pieces(o, others, sources)
     if pieces is None:
         return None
-    gs = wmo_collision(o['m']['file'])[4]
+    gs = wmo_floor_faces(o['m']['file'])[4]
     if STAGE1_RING_MERGE and WMO_FAN_AFTER is True and not TJUNCTIONS:
         merged = _ring_merge(pieces.rings, _surface_class(gs, pieces.group), pieces.made)
         verts, ends = np.vstack([P for P, _ in merged]), np.cumsum([0] + [len(P) for P, _ in merged]).tolist()
@@ -1804,7 +1874,8 @@ def _wmo_stage1(o, others=None, sources=None):
         verts, rings, members = _ruled_out('_stage1_welded')(gs, pieces)
     for when in (True, 'finished'):
         if WMO_LINK_DROP == when:
-            linked = _linked_floors(o['m']['file'], verts, rings, [pieces.rank[q['members'][0]] if len(q['members']) == 1 else (2, i) for i, q in enumerate(members)])
+            linked = _linked_floors(o['m']['file'], verts, rings, [pieces.rank[q['members'][0]] if len(q['members']) == 1 else (2, i) for i, q in enumerate(members)],
+                                    [gs[pieces.group[q['members'][0]]].get('surface') for q in members])
             rings, members = [q for q, ok in zip(rings, linked) if ok], [q for q, ok in zip(members, linked) if ok]
         if when is True:
             verts, rings, members = _finish_stage1(o, verts, rings, members, pieces)
@@ -1834,15 +1905,32 @@ def _wmo_fans(o, stage1, placed=True):
     if not fan:
         return []
     corners = W if placed else verts
+    gs = wmo_floor_faces(o['m']['file'])[4]
     return [_Row(loop, group, key, i, corners[list(loop)], False)
-            for (loop, group, key, i), ok in zip(fan, _nz(W[np.asarray([tri for tri, *_ in fan])]) >= WALKABLE) if ok]
+            for (loop, group, key, i), nz in zip(fan, _nz(W[np.asarray([tri for tri, *_ in fan])])) if nz >= (WMO_LIQUID_WALKABLE if 'surface' in gs[group] else WALKABLE)]
+
+
+def _floor_loops(file, vertices, tris):
+    """The faces as loops for the first merge, (vertices, loops): triangles, and four corners for a part of a split face."""
+    fourth = _WMO_FOURTH.get(file)
+    if not fourth:
+        return vertices, tris
+    place = {tuple(v): i for i, v in enumerate(vertices.tolist())}
+    more, loops = [], np.empty(len(tris), object)
+    loops[:] = [tuple(t) for t in tris.tolist()]
+    for row, v in fourth.items():
+        if tuple(v) not in place:
+            place[tuple(v)] = len(vertices) + len(more)
+            more.append(v)
+        loops[row] += (place[tuple(v)],)
+    return np.vstack([vertices, np.array(more).reshape(-1, 3)]), loops
 
 
 def _own_cutters(o, L, g, gs, walk, keep, vertices, tris):
     """The WMO's own cutters: [_Cutter], its walkable faces merged without cuts, in merge order."""
     cw = walk
     if WMO_CUTTER_SKIP_FLAGS:
-        cw = cw & ((wmo_collision(o['m']['file'])[3] & WMO_CUTTER_SKIP_FLAGS) == 0)
+        cw = cw & ((wmo_floor_faces(o['m']['file'])[3] & WMO_CUTTER_SKIP_FLAGS) == 0)
     if WMO_CUTTER_MIN_NZ:
         cw = cw & (_nz(o['tris']) >= WMO_CUTTER_MIN_NZ)
     if WMO_CUTTER_MIN_WIDTH:
@@ -1921,11 +2009,11 @@ def _own_cut(o, L, walk, keep, vertices, tris, polys, g, receiver_sources, cutte
     """A WMO's own cut: ([(polygon index, piece)], partition seams of the older cuts), with _CUT_TAGS and _CUT_RANKS. The same for every
     placement of a model (model space), so it is cached on all of its inputs (OWN_CUT_CACHE)."""
     global _CUT_TAGS, _CUT_RANKS, _SPLIT_ON_ALL_ON
-    g0, t0 = wmo_collision(o['m']['file'])[:2]
+    g0, t0 = wmo_floor_faces(o['m']['file'])[:2]
     rings, cutter_groups = [c.ring for c in cutters], [c.group for c in cutters]
     # _export_only: the ordinary collision fan, without the older cuts' floor-only subdivisions
     subdivision = None if o.get('_export_only') else dict(
-        trace=o.get('_trace_subdivision'), raw=L, movi=t0, groups=g0, receiver_sources=receiver_sources, cutter_sources=[c.sources for c in cutters],
+        trace=o.get('_trace_subdivision'), raw=L, under=np.array(['surface' in q for q in wmo_floor_faces(o['m']['file'])[4]])[g0], movi=t0, groups=g0, receiver_sources=receiver_sources, cutter_sources=[c.sources for c in cutters],
         box=models.wmo_box(o['m']['file']), f32=WMO_CLIP_F32 and _own_arithmetic(o['m']['file']))
     passes = WMO_OWN_INPLACE == 'passes' and subdivision is not None
     newer = None if passes else _ruled_out('_snap_era')(o)
@@ -2014,13 +2102,14 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
     row_src, cut_src = subdivision['receiver_sources'], subdivision['cutter_sources']
     ring = lambda P: [tuple(q) for q in np.asarray(P, np.float32 if WMO_CLIP_F32 else np.float64).tolist()]
     cutter_of = {frozenset(m): i for i, m in enumerate(cut_src)}
-    seeds, used = [], set()     # (group, first source triangle, row, ring, cutter ring, joined)
+    seeds, used = [], set()     # (0, first source triangle (they stand group by group), row, ring, cutter ring, joined)
     for j, P in enumerate(receivers):
         i = cutter_of.get(frozenset(row_src[j]))
         used.add(i)
-        seeds.append((int(receiver_groups[j]), row_src[j][0], j, ring(P), None if i is None else ring(cutters[i]), len(row_src[j]) > 1))
-    seeds += [(int(cutter_groups[i]), cut_src[i][0], -1, None, ring(C), len(cut_src[i]) > 1) for i, C in enumerate(cutters) if i not in used]
+        seeds.append((0, row_src[j][0], j, ring(P), None if i is None else ring(cutters[i]), len(row_src[j]) > 1))
+    seeds += [(0, cut_src[i][0], -1, None, ring(C), len(cut_src[i]) > 1) for i, C in enumerate(cutters) if i not in used]
     seeds.sort(key=lambda t: t[:3])
+    under = [bool(subdivision['under'][t[1]]) for t in seeds]
     live = [[_Floor(k, k, row, P, C, (-1, -1), (0, joined, k))] for k, (_, _, row, P, C, joined) in enumerate(seeds)]
     B = np.array([e[0].box for e in live]).reshape(-1, 6)
     near = [np.flatnonzero(np.all((B[:, 3:5] >= B[k, :2]) & (B[:, :2] <= B[k, 3:5]), axis=1) & (B[:, 5] >= B[k, 2]) &
@@ -2032,7 +2121,7 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
     made, changed = 0, None
     for _ in range(OWN_PASS_LIMIT):
         touched = set()
-        for e in sorted((e for es in live for e in es if e.row >= 0), key=lambda e: e.at):
+        for e in sorted((e for es in live for e in es if e.row >= 0 and not under[e.seed]), key=lambda e: e.at):
             if changed is not None and e.seed not in changed and changed.isdisjoint(near[e.seed]):
                 continue        # speed: nothing near it changed since it was last tried
             corners = frozenset(e.ring)
@@ -2169,7 +2258,7 @@ def _wmo_triangles(x, y, o, objs):
     if not rows:
         return []
     tris = [(S, row.group) for row in rows for S in [_clip_to_tile(to_stored(row.corners), x, y)] if len(S) >= 3 and area3d(S) >= WMO_FAN_MIN_AREA]
-    classes = _surface_class(wmo_collision(o['m']['file'])[4], [group for _, group in tris])
+    classes = _surface_class(wmo_floor_faces(o['m']['file'])[4], [group for _, group in tris])
     return [(S, int(c), int(group)) for (S, group), c in zip(tris, classes)]
 
 
@@ -2234,7 +2323,7 @@ def _list_passes(walk, tree=None):
         for e in walk:
             k, b, parts = number[id(e)], e.box, None
             # speed: only a new part, or a polygon something changed near in the last pass, is looked at again
-            if changed is None or id(e) in fresh or np.any(np.all((changed[:, 3:5] >= b[:2]) & (changed[:, :2] <= b[3:5]), axis=1)):
+            if not e.source.cls & 0x04 and (changed is None or id(e) in fresh or np.any(np.all((changed[:, 3:5] >= b[:2]) & (changed[:, :2] <= b[3:5]), axis=1))):
                 near = (cuts[:n] & np.all((box[:n, 3:5] >= b[:2]) & (box[:n, :2] <= b[3:5]), axis=1) &
                         (box[:n, 5] >= b[2] - 1) & (box[:n, 2] <= b[5] + M2_CLEARANCE + 1))     # a joined floor's plane can pass its corners
                 near[k] = False
@@ -2282,15 +2371,16 @@ def _list_floors(walk):
         place, first, _ = entries[members[0]]
         o, _, group = first.source
         wmo = o['kind'] == 'wmo'
-        if S is None or (wmo and newell(S)[2] < WALKABLE):
+        if S is None or (wmo and newell(S)[2] < (WMO_LIQUID_WALKABLE if first.source.cls & 0x04 else WALKABLE)):
             continue
         cut, made = any(entries[k][1].cut for k in members), len(members) > 1 or first.made
         q = dict(P=S, obj=o, cut=cut, made=made, mscn=polygon_point(S, made), key=o['key'], cls=3)
         q['rank'] = first.rank if len(members) == 1 and first.rank is not None else (2, place)      # when it was made: a merge comes last
         if wmo:
-            gs = wmo_collision(o['m']['file'])[4]
-            flags = gs[group]['flags'] if group < len(gs) else 0
-            q.update(at=place + 1 if cut else 0, group=group, cut2=cut, cls=0x10 | (0x02 if flags & 0x8 else 0) | (0x01 if flags & 0x8000 else 0))
+            g = wmo_floor_faces(o['m']['file'])[4][group]
+            q.update(at=place + 1 if cut else 0, group=group, cut2=cut, cls=_group_class(g))
+            if 'surface' in g:
+                q['key'] = np.float32(np.float32(o['m']['pos'][1]) + np.float32(g['surface'])).view(np.uint32).item()
         out.append((place, q))
     return out
 
@@ -2390,10 +2480,11 @@ def _near_pairs(lo, hi, dxy, dz, cell=20.0):
 
 class _Wall:
     """A floor polygon as the links see it: its corners (float32 tuples), its plane (n, d), d of that plane LINK_WALL yd up, and the vertical
-    planes of its edges."""
-    __slots__ = ('P', 'n', 'd', 'top', 'edges')
+    planes of its edges. surface: the height of the liquid over it, or None."""
+    __slots__ = ('P', 'n', 'd', 'top', 'edges', 'surface')
 
-    def __init__(self, P, made):
+    def __init__(self, P, made, surface=None):
+        self.surface = surface
         self.P = [tuple(q) for q in np.asarray(P, np.float32).astype(np.float64).tolist()]
         self.n, self.d = (floor_frame(self.P, made) or (None, (0.0, 0.0, 1.0), -self.P[0][2]))[1:]
         a = self.P[0]
@@ -2427,7 +2518,7 @@ def _portal(A, e, B, f, near):
     LINK_WALL up. near: clipped to the planes of the edges before and after e, and left where it stands; else clipped to the rectangle LINK_GAP
     deep before e and moved square onto e's plane. Returns (portal, the same before the move) or None: under 4 corners is no portal."""
     f0, f1 = B.P[f], B.P[(f + 1) % len(B.P)]
-    up = [(q[0], q[1], _f32(q[2] + LINK_WALL)) for q in (f1, f0)]
+    up = [(q[0], q[1], _f32(q[2] + LINK_WALL) if B.surface is None else B.surface) for q in (f1, f0)]
     R = [f1, up[0], up[1], f0]
     if near:
         m = len(A.P)
@@ -2442,7 +2533,10 @@ def _portal(A, e, B, f, near):
         if R is None:
             return None
     R = _clip_wall(R, [_f32(_dot32(A.n, q, 'xyz') + A.d) for q in R])
-    R = R and _clip_wall(R, [-_f32(_dot32(A.n, q, 'xyz') + A.top) for q in R])
+    if A.surface is None:
+        R = R and _clip_wall(R, [-_f32(_dot32(A.n, q, 'xyz') + A.top) for q in R])
+    else:
+        R = R and _clip_wall(R, [_f32(_f32(A.surface + LINK_WALL_LIQUID) - q[2]) for q in R])
     if R is None or len(R) < 4:
         return None
     if near:
@@ -2512,16 +2606,17 @@ def sight(objs):
                        slack=np.concatenate([np.zeros(0)] + [np.full(len(o['tris']), WMO_RAY_SLACK if o['kind'] == 'wmo' else 0.0) for o in objs]))
 
 
-def link_floors(polys, tris, order, centres=None, made=None, lone=None):
+def link_floors(polys, tris, order, centres=None, made=None, lone=None, surfaces=None):
     """The links of a set of floor polygons (stored frame, or a model's): {(A, B): (flags, e, portal or None, f)}, both directions.
     tris: the collision triangles that block a sight line, or a SegmentTest of them. centres: the polygons' graph points
     (default fan_centre); made: per polygon, see floor_frame (default all). order: f(a, b) -> sort key, the order in which polygon a meets the
-    others. lone: f(a, b), this link stays without its counterpart. flags: 1 a full shared edge, else 2 collinear or 4 over a gap, + 8 when the portal opens over a step of LINK_STEP (docs/PM4.md; 0x10, both in a destructible building, is not made)."""
+    others. lone: f(a, b), this link stays without its counterpart. surfaces: per polygon the height of the liquid over it, or None. flags: 1 a full shared edge, else 2 collinear or 4 over a gap, + 8 when the portal opens over a step of LINK_STEP (docs/PM4.md; 0x10, both in a destructible building, is not made)."""
     polys = [np.asarray(p, float) for p in polys]
     if len(polys) < 2:
         return {}
     C = np.array([fan_centre(p) for p in polys]) if centres is None else np.asarray(centres, float)
     seg = tris if isinstance(tris, SegmentTest) else SegmentTest(tris)
+    surfaces = surfaces or [None] * len(polys)
     found, shared = _facing_edges(polys)
     pairs, edges = {(a, b) for a, _, b in shared}, {(a, e) for a, e, _ in shared}       # these take no other link; B's edge f may be shared
     walls, tried = {}, []
@@ -2530,7 +2625,7 @@ def link_floors(polys, tris, order, centres=None, made=None, lone=None):
             continue
         for k in (a, b):
             if k not in walls:
-                walls[k] = _Wall(polys[k], made is None or made[k])
+                walls[k] = _Wall(polys[k], made is None or made[k], surfaces[k])
         A, B = walls[a], walls[b]
         if A.edges[e] is None or B.edges[f] is None:
             continue
@@ -2602,7 +2697,7 @@ def _step_up(A, Q):
     return sum(abs(_dot32(A.n, q, 'xyz') + A.d) / A.n[2] <= LINK_STEP for q in Q) < 2
 
 
-def _linked_floors(file, verts, rings, ranks):
+def _linked_floors(file, verts, rings, ranks, surfaces):
     """Which of a model's stage-1 polygons have a link to another one, past the model's own collidable faces: the links of a tile
     (link_floors) in the tree of the model's own cut. ranks: when each polygon was made, as in _one_list."""
     if not rings:
@@ -2613,7 +2708,7 @@ def _linked_floors(file, verts, rings, ranks):
     if key not in _LINKED_CACHE:
         polys = [verts[np.asarray(r)] for r in rings]
         first, box = _Tree(*models.wmo_box(file), OWN_TREE_LEAF).first, [(*p.min(0), *p.max(0)) for p in polys]
-        linked = {i for i, _ in link_floors(polys, wmo_collision(file)[2], lambda a, b: (first(box[a], box[b]), ranks[b]), made=[r[0] > 0 or r[1] for r in ranks])}
+        linked = {i for i, _ in link_floors(polys, wmo_collision(file)[2], lambda a, b: (first(box[a], box[b]), ranks[b]), made=[r[0] > 0 or r[1] for r in ranks], surfaces=surfaces)}
         _LINKED_CACHE[key] = [i in linked for i in range(len(rings))]
     return _LINKED_CACHE[key]
 
@@ -2657,7 +2752,7 @@ def tile_links(x, y, polys, objs, around=None):
         return (s != t, s) + ((trees[t].first(box[a], box[b]), sets[b]['rank']) if s == t else ((), (j,)))
     out = [[] for _ in polys]
     for (a, b), (flags, e, portal, _) in link_floors([q['raw'] for q in sets], sight(solid), order, [q['mscn'] for q in sets], [q['made'] for q in sets],
-                                                       lambda a, b: tiles[a][0] != tiles[b][0]).items():
+                                                       lambda a, b: tiles[a][0] != tiles[b][0], [_surface(q) for q in sets]).items():
         if a < len(polys):
             out[a].append((flags, e) + tiles[b] + (portal, order(a, b)))
     for links in out:       # shared edges, then collinear links, then links over a gap, each by edge and there in order
@@ -2665,16 +2760,28 @@ def tile_links(x, y, polys, objs, around=None):
     return [[q[:5] for q in links] for links in out]
 
 
-def portal_point(P, e, portal, n, d):
+def _surface(q):
+    """The height of the liquid over an output floor, or None."""
+    return float(np.array(q['key'], '<u4').view('<f4')) if q['cls'] & 0x04 else None
+
+
+def portal_point(P, e, portal, n, d, surface=None):
     """A link's graph point (MSCN) for polygon P (stored frame, plane n, d): the middle of edge e, or the mean of the portal's corners in xy, on
-    P's plane."""
+    P's plane. Under a liquid (surface: its height) the middle of the opening: of the portal in height too, or halfway from the edge to the surface."""
     if portal is None:
         a, b = P[e], P[(e + 1) % len(P)]
-        return tuple(_f32(_f32(a[k] + b[k]) * .5) for k in range(3))
+        m = [_f32(_f32(a[k] + b[k]) * .5) for k in range(3)]
+        return tuple(m) if surface is None else (m[0], m[1], _f32(_f32(m[2] + surface) * .5))
     k, m = _f32(1.0 / len(portal)), [0.0, 0.0]
+    if surface is not None:
+        z = 0.0
+        for q in portal:
+            z = _f32(z + q[2])
     for q in portal:
         m = [_f32(m[0] + q[0]), _f32(m[1] + q[1])]
     m = [_f32(m[0] * k), _f32(m[1] * k)]
+    if surface is not None:
+        return m[0], m[1], _f32(z * k)
     return m[0], m[1], _f32(-_f32(_f32(_f32(n[0] * m[0]) + _f32(n[1] * m[1])) + d) / n[2])
 
 
@@ -2721,10 +2828,11 @@ def tile_file(x, y, objs, polys=None, around=None):
         msvi += [corners.setdefault(v, len(corners)) for v in P]
         portals.owner()
         points.owner()
+        surface = _surface(q)
         for flags, e, (tx, ty), target, portal in mine:
             first = len(mspi) if portal else 0xFFFFFF
             mspi += [portals.enter(v) for v in portal or ()]
-            mslk[k] = (flags, e, 0, points.enter(portal_point(raw, e, portal, n, d)), (first & 255, first >> 8 & 255, first >> 16, len(portal or ())),
+            mslk[k] = (flags, e, 0, points.enter(portal_point(raw, e, portal, n, d, surface)), (first & 255, first >> 8 & 255, first >> 16, len(portal or ())),
                        0xFFFF0000 | ty << 8 | tx, target, 0x8000)
             k += 1
     T, Lq, terrain = terrain_types(x, y, objs)
