@@ -601,7 +601,7 @@ follow the line exactly 2 yd straight up under a sloping walkable face, the side
 
 <a id="dropped-polygons"></a>**3. No link, no floor (`WMO_LINK_DROP`, `pm4gen._linked_floors`; verified on the original tiles).** A stage-1 polygon without a [link](#link-rule) to another polygon of its own model,
 past that model's own collision, is dropped, as a floor and as a cutter of other objects. **The links are a tile's, made by the same routine:** the others in the order of the model's own [tree](#yard-tree) (leaf 2), in a leaf uncut polygons,
-then cut parts in the order they were made, then joined ones; the same sight lines, and portals of links that find no counterpart cover too.
+then cut parts in the order they were made, then joined ones; the same sight lines, from the polygons' own [graph points](#frame) (from the older area mean 46_52 has 2100 less and two extra floors in ND_TUSKARR_HUT02), and portals of links that find no counterpart cover too.
 
 - **Per model, before the neighbour cut:** on 29_18 and 29_19 every lone floor of FARM and HumanTwoStory is kept on all placements or on none (`drop_consist.py` scratch). It still cuts its own model's floors: the drop comes after the own cut.
 - **Before or after the finish** makes no difference today.

@@ -2839,7 +2839,9 @@ def _linked_floors(file, verts, rings, ranks, surfaces):
     if key not in _LINKED_CACHE:
         polys = [verts[np.asarray(r)] for r in rings]
         first, box = _Tree(*models.wmo_box(file), OWN_TREE_LEAF).first, [(*p.min(0), *p.max(0)) for p in polys]
-        linked = {i for i, _ in link_floors(polys, wmo_collision(file)[2], lambda a, b: (first(box[a], box[b]), ranks[b]), made=[r[0] > 0 or r[1] for r in ranks], surfaces=surfaces)}
+        made = [r[0] > 0 or r[1] for r in ranks]
+        linked = {i for i, _ in link_floors(polys, wmo_collision(file)[2], lambda a, b: (first(box[a], box[b]), ranks[b]), [polygon_point(p, m) for p, m in zip(polys, made)],
+                                            made, surfaces=surfaces)}
         _LINKED_CACHE[key] = [i in linked for i in range(len(rings))]
     return _LINKED_CACHE[key]
 
