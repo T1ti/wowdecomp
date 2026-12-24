@@ -41,6 +41,8 @@ The client finds a minimap tile through `textures\Minimap\md5translate.trs`, whi
 the `.blp` file, plain and in lower case. Tiles in a patch directory keep the readable name, as above; `MakePatch`
 renames them and updates the list.
 
+WowEdit renders them: see [The minimap's tiles](#the-minimaps-tiles).
+
 ### NPC textures
 
 A humanoid NPC has its skin and clothes in one texture, `textures\BakedNpcTextures\<name>`, that its record in
@@ -183,14 +185,61 @@ has 7 cells of 16,384 that are not: set by hand to the Eastern Plaguelands, whic
 The game has these files in the `patch-<locale>` archives, but a `patch-4.MPQ` counts before those. (Not for the
 languages whose name sorts after "patch", `ruRU`, `zhCN` and `zhTW`: there the patch must be a `patch-<locale>-4.MPQ`.)
 
+## The minimap's tiles
+
+`textures\Minimap\<map>\map<x>_<y>.blp` is a map tile from above. Blizzard's tool for them was Mapstitcher, by Tim
+Truesdale (The WoW Diary, John Staats); nothing of it is known but its name and that it rendered the world from above.
+
+In WowEdit, `Project > Render Minimap` renders the tile under the camera, those with an ADT in the project, or the whole
+map, into the project's folder. The view shows each tile as it renders, with edits not saved yet; Esc stops. The view must
+be at least 256x256 pixels. In the console: `renderMinimap [tile | project | map | x y]`. Saving does not render them.
+
+How the tiles look is measured: rendered from the game's own files and compared with Blizzard's.
+
+- 256x256, DXT1 without mips, straight down, north up. Black where there is nothing.
+- One gray light for every place, 128 ambient and 200 diffuse, from where the game's sun is at noon. No shadows, fog or
+  specular.
+- The terrain has no holes.
+- M2 models with a bounding radius of 6.25 yards or more, 3 pixels, are in: 29 % of those just under it were, and 85 %
+  of those just over it. Trees and bushes are not, whatever their size.
+- WMO groups with the flag 0x80, out of the players' reach, are not: three treetops in Darnassus, two groups in
+  Stormwind.
+- The map's water has Light.dbc's colors at noon without light or waves, from the shallow to the deep one with the depth
+  byte in the ADT. Rivers have the opacity of oceans, 75 % to 100 %, unlike in the game. On Azeroth and Kalimdor it is
+  the light at each place, on Outland and Northrend the map's default one.
+- A WMO's water has the flat color of its liquid material (`diffColor` in `MOMT`), at 75 %.
+
+Later versions of the game have a color for this in LiquidType.dbc, `MinimapStaticCol`. In 3.3.5 that file's color columns
+are all 0, and the later colors do not match these tiles.
+
+All 3,606 tiles of the four continents, rendered so and compared (levels of 255, on average over a tile's pixels):
+
+| | Tiles compared | Median tile | 5 or less | 10 or less |
+|---|---|---|---|---|
+| Azeroth | 687 | 3.2 | 62 % | 96 % |
+| Kalimdor | 979 | 3.9 | 54 % | 94 % |
+| Outland | 800 | 0.7 | 82 % | 95 % |
+| Northrend | 1,131 | 0.7 | 78 % | 90 % |
+
+What still differs:
+
+- Blizzard's tiles are of many dates, and show places as they were: no Dalaran over Northrend's 31_21, water where the
+  ADT has none now, and the other way around.
+- Some regions are brighter or tinted in Blizzard's: Dun Morogh, Silvermoon, which is orange, and a purple river in the
+  Crystalsong Forest.
+- Terrain without a texture is white in Blizzard's and gray here.
+- Whether a model is a tree goes by its file's name here. Blizzard's rule is not known: a few mushroom trees and shrubs
+  are in, and a few large models are not.
+
+The insides of buildings (`textures\Minimap\WMO\...`) are not made.
+
 ## Other files made from the rest
 
-These are not made yet. The client reads them all, and they go stale when what they are made from changes:
+This is not made yet. The client reads it, and it goes stale when what it is made from changes:
 
 | | Made from | When it is old |
 |---|---|---|
 | `World\Model.blob` | the bounds of the M2 models | a new model has none until it is loaded; nothing worse is known |
-| the minimap's tiles | the map, seen from above | the minimap shows the old terrain; `MakePatch` only names them |
 
 ## Where it comes from
 
