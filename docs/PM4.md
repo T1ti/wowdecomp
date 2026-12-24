@@ -545,7 +545,7 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
   ([Ruled out](#ruled-out-do-not-retry)).
 
 <a id="finish"></a>**The writer's finish (`pm4gen.finish_polygon`).** Collapse 3D edges under 0.1 yd to their start vertex, shortest first; drop the polygon
-under 0.01 yd². **Source faces go through it too (`WMO_SOURCE_MIN_EDGE`, `WMO_SOURCE_MIN_AREA`):** one under 0.01 yd² (116 WMOs: 0.009 the same, 0.005 and 0.011 −3 rings, no limit −8, 0.01581, the rule before, −22), and a walkable face with an edge under 0.1 yd is neither floor nor cutter. The limit is sharp (32_23 / 29_19 gained: 0.095 yd 0 / 0, 0.1 +14 / +1, 0.105 +14 / −1)
+under 0.01 yd². **For a part of a cut the 0.01 yd² are asked before its edges collapse**, so a smaller one can reach the next merge: 46_52 msur 72 (ND_WINTERORC_TOWER) is a part of 0.0211 yd² joined with one of 0.0272 that had collapsed to 0.0097. A lower limit after the collapse is not it (own cut 0.0097 +1 / −0, 0.005 +1 / −6; everywhere 0.0095 −4 on 46_52, one extra on 32_23); the output is asked afterwards (3 of 518,092 are under 0.01). **Source faces go through it too (`WMO_SOURCE_MIN_EDGE`, `WMO_SOURCE_MIN_AREA`):** one under 0.01 yd² (116 WMOs: 0.009 the same, 0.005 and 0.011 −3 rings, no limit −8, 0.01581, the rule before, −22), and a walkable face with an edge under 0.1 yd is neither floor nor cutter. The limit is sharp (32_23 / 29_19 gained: 0.095 yd 0 / 0, 0.1 +14 / +1, 0.105 +14 / −1)
 and replaced two fitted ones (collision-only faces thinner than 4 cm, own cutters thinner than 5 cm): +61 / −0 on the five tiles. Witness: the strip t756 / t757 of Westfall_Human_Farm, 0.093 yd wide, beside 32_23 msur 1399.
 
 ### Comparison sources and test objects

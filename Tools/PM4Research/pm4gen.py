@@ -909,16 +909,19 @@ def _collapse_short_edges(points, walk=False):
     return left
 
 
-def finish_polygon(S, walk=False):
+def finish_polygon(S, walk=False, part=False):
     """The writer's last step on an output polygon: collapse every 3D edge shorter than MIN_EDGE to its start vertex,
-    shortest first (the closing edge too), then drop it when fewer than 3 corners or under MIN_AREA_3D remain."""
+    shortest first (the closing edge too), then drop it when fewer than 3 corners or under MIN_AREA_3D remain. part: of a cut,
+    whose area counts before its edges collapse."""
     S = np.asarray(S)
+    if part and area3d(S) < MIN_AREA_3D:
+        return None
     left = _collapse_short_edges(S.tolist(), walk)
     if len(left) < 3:
         return None
     if len(left) < len(S):
         S = S[left]
-    return S if area3d(S) >= MIN_AREA_3D else None
+    return S if part or area3d(S) >= MIN_AREA_3D else None
 
 
 def _finish_ring(V, r):
@@ -1825,7 +1828,7 @@ def _clip_cut_piece(P, C, clearance, finish=True, f32=False, made=True):
             return None
         if back is not None and inside is not P:
             if finish:
-                back = finish_polygon(back)
+                back = finish_polygon(back, part=True)
                 back = None if back is None else [tuple(q) for q in back.tolist()]
             if back is not None:
                 rest.append(back)
