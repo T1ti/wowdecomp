@@ -204,6 +204,10 @@ How the tiles look is measured: rendered from the game's own files and compared 
   of those just over it. Trees and bushes are not, whatever their size.
 - WMO groups with the flag 0x80, out of the players' reach, are not: three treetops in Darnassus, two groups in
   Stormwind.
+- Dalaran and the four rocks that float around it are not, so the forest below shows. WowEdit goes by their names
+  (`ND_Dalaran`, `MH_Platform_0*`): why Blizzard's tool left them out is not known. It is not for their height, as the
+  platforms of the Nexus float higher above the ground and are in. Nor do the client's occlusion volumes explain it all:
+  the two sheets under the city hide the ground from above, not the city, and the rocks are well below them.
 - The map's water has Light.dbc's colors at noon without light or waves, from the shallow to the deep one with the depth
   byte in the ADT. Rivers have the opacity of oceans, 75 % to 100 %, unlike in the game. It is
   the light at each place, but in Outland the map's default one.
@@ -219,15 +223,12 @@ All 3,606 tiles of the four continents, rendered so and compared (levels of 255,
 | Azeroth | 687 | 3.2 | 62 % | 97 % |
 | Kalimdor | 979 | 3.9 | 55 % | 94 % |
 | Outland | 800 | 0.7 | 82 % | 95 % |
-| Northrend | 1,131 | 0.7 | 78 % | 90 % |
+| Northrend | 1,131 | 0.7 | 78 % | 91 % |
 
 What still differs:
 
 - Blizzard's tiles are of many dates, and show places as they were: water where the ADT has none now, and the other way
   around.
-- Dalaran and the rocks that float around it are not in Blizzard's, and are here. It is not for their height: the
-  platforms of the Nexus and Tempest Keep are higher above the ground, and in. Nothing in the files tells them apart, so
-  they were probably left out by hand, to show the forest below.
 - A few tiles around Silvermoon are orange in Blizzard's. They have the colors of Outland's default light in Light.dbc
   in place of the gray one. The tiles next to them do not, so it is probably an oversight.
 - Dun Morogh is brighter in Blizzard's.
