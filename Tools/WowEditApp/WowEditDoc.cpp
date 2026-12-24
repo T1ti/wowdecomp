@@ -5,6 +5,7 @@
 #include "WowEditApp.h"
 #include "WowEdit/Source/App/WowEditAssets.h"
 #include "WowEdit/Source/App/WowEditBakedNpcs.h"
+#include "WowEdit/Source/App/WowEditLowDetail.h"
 #include "WowEdit/Source/App/WowEditMapSession.h"
 #include "WowEdit/Source/App/WowEditSession.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
@@ -25,6 +26,8 @@ BEGIN_MESSAGE_MAP(CWowEditDoc, CDocument)
     ON_UPDATE_COMMAND_UI(ID_PROJECT_RELOAD_SHADERS, &CWowEditDoc::OnUpdateReloadAssets)
     ON_COMMAND(ID_PROJECT_BAKE_NPCS, &CWowEditDoc::OnBakeNpcs)
     ON_UPDATE_COMMAND_UI(ID_PROJECT_BAKE_NPCS, &CWowEditDoc::OnUpdateReloadAssets)
+    ON_COMMAND(ID_PROJECT_REBUILD_LOW_DETAIL, &CWowEditDoc::OnRebuildLowDetail)
+    ON_UPDATE_COMMAND_UI(ID_PROJECT_REBUILD_LOW_DETAIL, &CWowEditDoc::OnUpdateReloadAssets)
     ON_COMMAND(ID_PROJECT_EXPORT_PATCH, &CWowEditDoc::OnExportPatch)
     ON_UPDATE_COMMAND_UI(ID_PROJECT_EXPORT_PATCH, &CWowEditDoc::OnUpdateExportPatch)
     ON_COMMAND(ID_EDIT_UNDO, &CWowEditDoc::OnEditUndo)
@@ -142,6 +145,36 @@ void CWowEditDoc::OnReloadShaders() {
 
 void CWowEditDoc::OnUpdateReloadAssets(CCmdUI* cmdUI) {
     cmdUI->Enable(this->m_session != nullptr);
+}
+
+// Project > Rebuild Low Detail Terrain (WowEditLowDetail.h). Saving already updates the tiles it saves; this is for tiles
+// that another tool changed, and for WMOs that were removed.
+void CWowEditDoc::OnRebuildLowDetail() {
+    if (AfxMessageBox(_T("Make the open map's horizon terrain (.wdl) again from all its tiles? Every tile is read, which takes some seconds on a large map. Unsaved edits are not in it; saving adds them."),
+            MB_OKCANCEL | MB_ICONQUESTION) != IDOK) {
+        return;
+    }
+
+    uint32_t tiles;
+    uint32_t failed;
+    bool rebuilt;
+
+    {
+        CWaitCursor wait;
+        rebuilt = WowEditLowDetailRebuild(tiles, failed);
+    }
+
+    CString text;
+
+    if (!rebuilt) {
+        text = _T("The horizon terrain could not be written (see the console).");
+    } else if (failed) {
+        text.Format(_T("Horizon terrain rebuilt: %u tiles. %u could not be read and were left as they were (see the console)."), tiles, failed);
+    } else {
+        text.Format(_T("Horizon terrain rebuilt: %u tiles."), tiles);
+    }
+
+    AfxMessageBox(text, MB_OK | (rebuilt && !failed ? MB_ICONINFORMATION : MB_ICONWARNING));
 }
 
 // Project > Bake NPC Textures (WowEditBakedNpcs.h): the missing ones, and those of the project again if asked: their

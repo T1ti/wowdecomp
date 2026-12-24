@@ -45,8 +45,7 @@ static const uint32_t ADT_VERSION = 18;
 static const uint32_t MCNR_WALK_SIZE = 448; // CMapChunk::ProcessIffChunks
 static const uint32_t MCVT_SIZE = TERRAIN_CHUNK_VERTEX_COUNT * sizeof(float);
 
-// The chunk at the offset, when it has the token and fits, with at least the minimum size; its data and size.
-static uint8_t* IffChunkAt(uint8_t* data, uint32_t size, uint64_t offset, uint32_t token, uint32_t minimum, uint32_t* length) {
+uint8_t* WowEditIffChunkAt(uint8_t* data, uint32_t size, uint64_t offset, uint32_t token, uint32_t minimum, uint32_t* length) {
     if (offset + IFF_HEADER_SIZE > size) {
         return nullptr;
     }
@@ -65,10 +64,11 @@ static uint8_t* IffChunkAt(uint8_t* data, uint32_t size, uint64_t offset, uint32
 bool CWowEditAdtView::Open(void* data, uint32_t size) {
     this->m_data = static_cast<uint8_t*>(data);
     this->m_size = size;
+    this->m_header = nullptr;
     this->m_chunkInfo = nullptr;
 
     uint32_t length;
-    const uint8_t* version = IffChunkAt(this->m_data, size, 0, SIffChunk::TOKEN_MVER, sizeof(uint32_t), &length);
+    const uint8_t* version = WowEditIffChunkAt(this->m_data, size, 0, SIffChunk::TOKEN_MVER, sizeof(uint32_t), &length);
     if (!version) {
         return false;
     }
@@ -76,17 +76,58 @@ bool CWowEditAdtView::Open(void* data, uint32_t size) {
     uint32_t number;
     memcpy(&number, version, sizeof(number));
     const uint64_t headerOffset = static_cast<uint64_t>(version - this->m_data) + length;
-    const uint8_t* header = IffChunkAt(this->m_data, size, headerOffset, SIffChunk::TOKEN_MHDR, sizeof(SMAreaHeader), &length);
+    const uint8_t* header = WowEditIffChunkAt(this->m_data, size, headerOffset, SIffChunk::TOKEN_MHDR, sizeof(SMAreaHeader), &length);
     if (number != ADT_VERSION || !header) {
         return false;
     }
 
-    // MHDR's offsets count from its data.
-    uint32_t mcin;
-    memcpy(&mcin, header + offsetof(SMAreaHeader, mcin), sizeof(mcin));
-    this->m_chunkInfo = IffChunkAt(this->m_data, size, static_cast<uint64_t>(header - this->m_data) + mcin, SIffChunk::TOKEN_MCIN,
-        sizeof(SMChunkInfo) * MAP_CHUNKS_PER_AREA, &length);
+    this->m_header = header;
+    this->m_chunkInfo = this->HeaderChunk(offsetof(SMAreaHeader, mcin), SIffChunk::TOKEN_MCIN, &length);
+    if (this->m_chunkInfo && length < sizeof(SMChunkInfo) * MAP_CHUNKS_PER_AREA) {
+        this->m_chunkInfo = nullptr;
+    }
+
     return this->m_chunkInfo != nullptr;
+}
+
+// The chunk an MHDR field points to. MHDR's offsets count from its data.
+const uint8_t* CWowEditAdtView::HeaderChunk(uint32_t field, uint32_t token, uint32_t* length) const {
+    *length = 0;
+    if (!this->m_header) {
+        return nullptr;
+    }
+
+    uint32_t offset;
+    memcpy(&offset, this->m_header + field, sizeof(offset));
+    return WowEditIffChunkAt(this->m_data, this->m_size, static_cast<uint64_t>(this->m_header - this->m_data) + offset, token, 0, length);
+}
+
+uint32_t CWowEditAdtView::GetMapObjCount() const {
+    uint32_t length;
+    this->HeaderChunk(offsetof(SMAreaHeader, modf), SIffChunk::TOKEN_MODF, &length);
+    return length / sizeof(SMMapObjDef);
+}
+
+bool CWowEditAdtView::GetMapObj(uint32_t index, char (&name)[260], SMMapObjDef& def) const {
+    uint32_t defsSize;
+    uint32_t idsSize;
+    uint32_t namesSize;
+    const uint8_t* defs = this->HeaderChunk(offsetof(SMAreaHeader, modf), SIffChunk::TOKEN_MODF, &defsSize);
+    const uint8_t* ids = this->HeaderChunk(offsetof(SMAreaHeader, mwid), SIffChunk::TOKEN_MWID, &idsSize);
+    const uint8_t* names = this->HeaderChunk(offsetof(SMAreaHeader, mwmo), SIffChunk::TOKEN_MWMO, &namesSize);
+    if (!defs || !ids || !names || index >= defsSize / sizeof(SMMapObjDef)) {
+        return false;
+    }
+
+    memcpy(&def, defs + index * sizeof(SMMapObjDef), sizeof(def));
+    if (def.nameId >= idsSize / sizeof(uint32_t)) {
+        return false;
+    }
+
+    uint32_t offset;
+    memcpy(&offset, ids + def.nameId * sizeof(offset), sizeof(offset));
+    return offset < namesSize && memchr(names + offset, 0, namesSize - offset)
+        && snprintf(name, sizeof(name), "%s", reinterpret_cast<const char*>(names + offset)) < static_cast<int>(sizeof(name));
 }
 
 bool CWowEditAdtView::GetChunk(int32_t x, int32_t y, WowEditAdtChunk& chunk) const {
@@ -100,7 +141,7 @@ bool CWowEditAdtView::GetChunk(int32_t x, int32_t y, WowEditAdtChunk& chunk) con
     uint32_t offset;
     memcpy(&offset, this->m_chunkInfo + (x + y * MAP_CHUNKS_PER_AREA_AXIS) * sizeof(SMChunkInfo) + offsetof(SMChunkInfo, offset), sizeof(offset));
     uint32_t length;
-    uint8_t* data = IffChunkAt(this->m_data, this->m_size, offset, SIffChunk::TOKEN_MCNK, sizeof(SMChunk), &length);
+    uint8_t* data = WowEditIffChunkAt(this->m_data, this->m_size, offset, SIffChunk::TOKEN_MCNK, sizeof(SMChunk), &length);
     if (!data) {
         return false;
     }

@@ -10,6 +10,7 @@
 #include "WowEdit/Source/App/WowEditAreaEdits.h"
 #include "WowEdit/Source/App/WowEditAssets.h"
 #include "WowEdit/Source/App/WowEditChunkEdits.h"
+#include "WowEdit/Source/App/WowEditLowDetailFile.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditTerrainEdits.h"
@@ -156,7 +157,8 @@ bool CWowEditSession::HasPendingActions() {
 
 // Each edited tile read once (the project's loose ADT when there is one, as the project folder is read first, otherwise
 // the client's), every store's edits written into it, and written whole to the project folder. The files are replaced
-// together once all are written; only then do the edits become the saved state.
+// together once all are written; only then do the edits become the saved state. The horizon terrain is made from the
+// ADTs, so new heights or holes also update the edited tiles in it.
 bool CWowEditSession::SaveChanges(uint32_t* savedTiles) {
     CWowEditAreaEdits& areaEdits = this->m_members->areaEdits;
     CWowEditTerrainEdits& terrainEdits = this->m_members->terrainEdits;
@@ -187,6 +189,12 @@ bool CWowEditSession::SaveChanges(uint32_t* savedTiles) {
     terrainEdits.CollectTiles(tiles);
     chunkEdits.CollectTiles(tiles);
 
+    CWowEditLowDetail lowDetail;
+    const bool terrainChanged = terrainEdits.HasUnsavedChanges() || chunkEdits.HasUnsavedChanges();
+    if (terrainChanged && !lowDetail.Load()) {
+        lowDetail.Build();
+    }
+
     CWowEditTileWriter writer;
     for (uint32_t i = 0; i < tiles.Count(); i++) {
         char path[260];
@@ -207,11 +215,31 @@ bool CWowEditSession::SaveChanges(uint32_t* savedTiles) {
         CWowEditAdtView adt;
         const bool written = adt.Open(data, size) && areaEdits.WriteTile(tiles[i], adt) && terrainEdits.WriteTile(tiles[i], adt)
             && chunkEdits.WriteTile(tiles[i], adt) && writer.Stage(target, data, size);
+        if (written && terrainChanged && !lowDetail.SetTile(tiles[i], adt)) {
+            ConsolePrintf("WowEdit: %s lacks terrain chunks; the horizon keeps its old shape there", path);
+        }
+
         SFileUnloadFile(data);
         if (!written) {
             ConsolePrintf("WowEdit: could not save ADT %s", target);
             return false;
         }
+    }
+
+    const bool lowDetailChanged = terrainChanged && lowDetail.IsChanged();
+    if (lowDetailChanged) {
+        char path[260];
+        WowEditLowDetailPath(path);
+        char target[MAX_PATH];
+        TSGrowableArray<uint8_t> data;
+        lowDetail.Write(data);
+        if (snprintf(target, sizeof(target), "%s%s", project, path) >= static_cast<int>(sizeof(target))
+            || !writer.Stage(target, &data[0], data.Count())) {
+            ConsolePrintf("WowEdit: could not save the horizon terrain %s", path);
+            return false;
+        }
+
+        WowEditAssetsOwnWrite(path);
     }
 
     // The watcher would only reload what is already in memory.
@@ -222,8 +250,12 @@ bool CWowEditSession::SaveChanges(uint32_t* savedTiles) {
     }
 
     if (!writer.Publish()) {
-        ConsolePrintf("WowEdit: could not save every ADT; the edits stay unsaved");
+        ConsolePrintf("WowEdit: could not save every file; the edits stay unsaved");
         return false;
+    }
+
+    if (lowDetailChanged) {
+        WowEditLowDetailReload();
     }
 
     areaEdits.CommitSave();

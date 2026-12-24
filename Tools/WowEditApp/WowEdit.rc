@@ -26,6 +26,7 @@ BEGIN
         MENUITEM "Reload S&haders",                ID_PROJECT_RELOAD_SHADERS
         MENUITEM SEPARATOR
         MENUITEM "&Bake NPC Textures...",          ID_PROJECT_BAKE_NPCS
+        MENUITEM "Rebuild &Low Detail Terrain...", ID_PROJECT_REBUILD_LOW_DETAIL
         MENUITEM "&Export Patch...",               ID_PROJECT_EXPORT_PATCH
         MENUITEM SEPARATOR
         MENUITEM "E&xit",                           ID_APP_EXIT
@@ -610,6 +611,7 @@ BEGIN
     ID_PROJECT_RELOAD_ASSETS "Discover new client MPQs and refresh the map. Close WowEdit to replace mounted MPQs.\nReload Assets"
     ID_PROJECT_RELOAD_SHADERS "Read the shaders again after building them (the Shaders and WowEditShaders projects).\nReload Shaders"
     ID_PROJECT_BAKE_NPCS    "Make the textures of humanoid NPCs that CreatureDisplayInfoExtra names and nothing has\nBake NPC Textures"
+    ID_PROJECT_REBUILD_LOW_DETAIL "Make the open map's horizon terrain (.wdl) again from all its tiles\nRebuild Low Detail Terrain"
     ID_PROJECT_EXPORT_PATCH "Make a patch archive (MPQ) of the project, for the game to load\nExport Patch"
     ID_VIEW_GAME            "Toggle view settings to match in game view\nGame View"
     ID_VIEW_PATHING         "View Pathing: the server's navigation data, from the map's PM4 files (World\\Maps\\<map>\\<map>_<x>_<y>.pm4): object floors, portals, terrain cells and ground contacts\nPathing"

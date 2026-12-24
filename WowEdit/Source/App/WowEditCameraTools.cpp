@@ -16,6 +16,7 @@
 #include "WoW/Common/MapDefs.h"
 #include "WoW/Source/UIUtil/CSimpleCamera.h"
 #include "WowEdit/Source/App/WowEditBakedNpcs.h"
+#include "WowEdit/Source/App/WowEditLowDetail.h"
 #include "WowEdit/Source/App/WowEditCamera.h"
 #include "WowEdit/Source/App/WowEditPathing.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
@@ -236,6 +237,7 @@ void WowEditCameraToolsInitialize() {
     WowEditPathingInitialize();
     WowEditShadersRegisterCommands();
     WowEditBakedNpcsInitialize();
+    WowEditLowDetailInitialize();
     ConsoleCommandRegister("camPos", CommandCamPos, CATEGORY_DEBUG, "WowEdit: print the camera state (and write WowEditCamera.txt)");
     ConsoleCommandRegister("camGoto", CommandCamGoto, CATEGORY_DEBUG, "WowEdit: camGoto x y z [yaw [pitch]]");
     ConsoleCommandRegister("camFace", CommandCamFace, CATEGORY_DEBUG, "WowEdit: camFace yaw pitch (degrees)");
