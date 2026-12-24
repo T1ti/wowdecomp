@@ -5,6 +5,7 @@
 #include "WowEdit/Source/App/WowEditAssets.h"
 #include "WowEdit/Source/App/WowEditMapSession.h"
 #include "WowEdit/Source/App/WowEditSession.h"
+#include "WowEdit/Source/WowEditShaders.h"
 
 // See WowEditDoc.h.
 
@@ -17,6 +18,8 @@ BEGIN_MESSAGE_MAP(CWowEditDoc, CDocument)
     ON_UPDATE_COMMAND_UI(ID_FILE_SAVE, &CWowEditDoc::OnUpdateFileSave)
     ON_COMMAND(ID_PROJECT_RELOAD_ASSETS, &CWowEditDoc::OnReloadAssets)
     ON_UPDATE_COMMAND_UI(ID_PROJECT_RELOAD_ASSETS, &CWowEditDoc::OnUpdateReloadAssets)
+    ON_COMMAND(ID_PROJECT_RELOAD_SHADERS, &CWowEditDoc::OnReloadShaders)
+    ON_UPDATE_COMMAND_UI(ID_PROJECT_RELOAD_SHADERS, &CWowEditDoc::OnUpdateReloadAssets)
     ON_COMMAND(ID_EDIT_UNDO, &CWowEditDoc::OnEditUndo)
     ON_COMMAND(ID_EDIT_REDO, &CWowEditDoc::OnEditRedo)
     ON_UPDATE_COMMAND_UI(ID_EDIT_UNDO, &CWowEditDoc::OnUpdateEditUndo)
@@ -116,6 +119,17 @@ void CWowEditDoc::OnUpdateFileSave(CCmdUI* cmdUI) {
 void CWowEditDoc::OnReloadAssets() {
     if (this->m_session) {
         WowEditAssetsRequestReload();
+    }
+}
+
+void CWowEditDoc::OnReloadShaders() {
+    uint32_t failed;
+    const uint32_t reloaded = WowEditShadersReload(failed);
+    CString text;
+    text.Format(failed ? "Shaders reloaded: %u permutations. %u file(s) kept their old code (see the console)." : "Shaders reloaded: %u permutations.", reloaded, failed);
+
+    if (auto* frame = DYNAMIC_DOWNCAST(CFrameWnd, AfxGetMainWnd())) {
+        frame->SetMessageText(text);
     }
 }
 

@@ -70,7 +70,8 @@ lines. They are built by the same compiler and loaded by the same engine code, b
 target is `WowEditShaders`, which building the editor runs, and the files go to `WowEditData/Shaders` beside
 `WowEdit64.exe`. A client never sees them.
 
-To change one, edit it, build `WowEditShaders` and type `reloadShaders` in the editor's console. A project folder with
+To change one, edit it, build `WowEditShaders` and choose Project > Reload Shaders
+in the editor (or type `reloadShaders` in its console). It reads the client's shaders again too. A project folder with
 the same file wins over `WowEditData`. A new one also needs a line in `s_shaderFiles` (`WowEditShaders.cpp`).
 
 Blizzard's editor worked this way in 8.1: `woweditgrid_internal.bls` and others are normal BLS files, only pixel

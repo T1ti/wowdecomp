@@ -23,6 +23,7 @@ BEGIN
         MENUITEM "&Project Settings",               ID_VIEW_PROJECT_SETTINGS
         MENUITEM "&Save Edits\tCtrl+S",        ID_FILE_SAVE
         MENUITEM "&Reload Assets",                 ID_PROJECT_RELOAD_ASSETS
+        MENUITEM "Reload S&haders",                ID_PROJECT_RELOAD_SHADERS
         MENUITEM SEPARATOR
         MENUITEM "E&xit",                           ID_APP_EXIT
     END
@@ -583,6 +584,7 @@ BEGIN
     ID_VIEW_WORLD_TOOL      "Show the world tool\nWorld Tool"
     ID_VIEW_PROJECT_SETTINGS "Show project paths, live reload, and render settings\nProject Settings"
     ID_PROJECT_RELOAD_ASSETS "Discover new client MPQs and refresh the map. Close WowEdit to replace mounted MPQs.\nReload Assets"
+    ID_PROJECT_RELOAD_SHADERS "Read the shaders again after building them (the Shaders and WowEditShaders projects).\nReload Shaders"
     ID_VIEW_GAME            "Toggle view settings to match in game view\nGame View"
     ID_VIEW_PATHING         "View Pathing: the server's navigation data, from the map's PM4 files (World\\Maps\\<map>\\<map>_<x>_<y>.pm4): object floors, portals, terrain cells and ground contacts\nPathing"
     ID_VIEW_CAMERA_INFO     "Show the camera's position, facing, ADT tile, chunk and PM4 cell on the view (camera console commands: see WowEditCameraTools.h)\nCamera Position"

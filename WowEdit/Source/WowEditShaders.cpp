@@ -97,12 +97,24 @@ CGxShader* WowEditShaderGet(WOWEDITSHADER id) {
     return s_shaders[id];
 }
 
+static uint32_t s_reloadsFailed;
+
 static void ReloadFailed(const char* name) {
+    s_reloadsFailed++;
     ConsoleWriteA("%s was not reloaded: no BLS file, another number of permutations, or refused by the device", ERROR_COLOR, name);
 }
 
+uint32_t WowEditShadersReload(uint32_t& failed) {
+    s_reloadsFailed = 0;
+    const uint32_t reloaded = GxShadersReload(ReloadFailed);
+    ConsoleWriteA("%u shader permutations reloaded", DEFAULT_COLOR, reloaded);
+    failed = s_reloadsFailed;
+    return reloaded;
+}
+
 static int32_t CommandReloadShaders(const char* command, const char* arguments) {
-    ConsoleWriteA("%u shader permutations reloaded", DEFAULT_COLOR, GxShadersReload(ReloadFailed));
+    uint32_t failed;
+    WowEditShadersReload(failed);
     return 1;
 }
 

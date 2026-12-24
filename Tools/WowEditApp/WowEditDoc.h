@@ -62,6 +62,7 @@ class CWowEditDoc : public CDocument {
 
     afx_msg void OnUpdateFileSave(CCmdUI* cmdUI);
     afx_msg void OnReloadAssets();
+    afx_msg void OnReloadShaders();
     afx_msg void OnUpdateReloadAssets(CCmdUI* cmdUI);
     afx_msg void OnEditUndo();
     afx_msg void OnEditRedo();

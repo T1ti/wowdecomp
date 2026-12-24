@@ -63,7 +63,10 @@ enum WOWEDITSHADERCONST : uint32_t {
 bool WowEditShadersSupported(const char** reason);
 // The shader, loaded on first use; nullptr when unsupported or when loading failed (the console shows why).
 CGxShader* WowEditShaderGet(WOWEDITSHADER shader);
-// Console command reloadShaders, as the client's: reads every shader in use again, the client's and the editor's.
+// Reads every shader in use again, the client's and the editor's (Project > Reload Shaders). Returns the permutations
+// reloaded; failed is the number of files that kept their old code, which the console names.
+uint32_t WowEditShadersReload(uint32_t& failed);
+// Console command reloadShaders, the same as the client's.
 void WowEditShadersRegisterCommands();
 
 #endif

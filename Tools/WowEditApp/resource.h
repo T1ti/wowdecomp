@@ -347,6 +347,7 @@
 #define ID_PENDING_UNKNOWN14        33259
 #define ID_VIEW_PROJECT_SETTINGS        33260
 #define ID_PROJECT_RELOAD_ASSETS        33261
+#define ID_PROJECT_RELOAD_SHADERS       33265
 #define ID_VIEW_SPAWN_TOOL              33262
 #define ID_TOOL_PATHING                 33263
 #define ID_TOOL_DOODADS                 33264
