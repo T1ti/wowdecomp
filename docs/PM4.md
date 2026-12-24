@@ -257,7 +257,7 @@ MSLK (309/309).
 
 Portal vertices and u32 indices: the upright quad two polygons can pass through, where they do not share a whole edge. 4 to 6 corners. Not collision.
 
-**The portal of edge e of polygon A to edge f of B (verified, `pm4gen._portal`).** Every operation in float32; Sutherland–Hodgman, a corner within **0.01 yd** of a plane on it, the walk starting with the edge from the last corner to the first:
+**The portal of edge e of polygon A to edge f of B (verified, `pm4gen._portal`).** Every operation in float32; Sutherland–Hodgman, a corner within **0.01 yd** of a plane on it, the walk starting with the edge from the last corner to the first. **A crossing is reckoned from the corner the walk comes to** (c + (previous − c) t), unlike the [cut's](#cut-float32), which starts at the smaller one: of 741 corners of 46_52 that only one end gives, 713 are the walk's, and both ends agree on 29_18, 32_23 and 29_19, whose heights of 270 to 430 yd hide it:
 
 1. The wall on f: f1, f1 + 2 yd, f0 + 2 yd, f0.
 2. **Collinear:** clip by the planes of the edges before and after e only. The result stays where it is, on f. **Over a gap:** clip by the four sides of the rectangle from e to 1.0 yd in front of it.
@@ -882,8 +882,8 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five, MSH
 | MSCN link points, flag 1 (3 mm) | 2730, 2730 / 2730 | 5230, 5232 / 5232 | 754, 754 / 754 | 11746, 11746 / 11746 | 2188, 2192 / 2192 |
 | MSCN link points, flag 2 (3 mm) | 1721, 1721 / 1721 | 9423, 9425 / 9426 | 1222, 1222 / 1222 | 9387, 9388 / 9391 | 126, 163 / 165 |
 | MSCN link points, flag 4 (3 mm) | 245, 245 / 245 | 490, 490 / 490 | 46, 46 / 46 | 1414, 1420 / 1435 | 72, 73 / 73 |
-| MSPV portal corners, flag 2 (1 cm) | 6908, 6908 / 6908 | 37834, 37849 / 37863 | 4896, 4896 / 4896 | 37191, 38052 / 38061 | 559, 660 / 664 |
-| MSPV portal corners, flag 4 (1 cm) | 980, 980 / 980 | 1973, 1976 / 1976 | 188, 188 / 188 | 5494, 5827 / 5840 | 292, 298 / 298 |
+| MSPV portal corners, flag 2 (1 cm) | 6908, 6908 / 6908 | 37837, 37849 / 37863 | 4896, 4896 / 4896 | 38016, 38052 / 38061 | 560, 660 / 664 |
+| MSPV portal corners, flag 4 (1 cm) | 980, 980 / 980 | 1976, 1976 / 1976 | 188, 188 / 188 | 5752, 5827 / 5840 | 298, 298 / 298 |
 | links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 128 / 128 | 41 / 41 |
 | links to other tiles, flag 2 | 2 / 2 | 89 / 89 | 89 / 89 | 101 / 101 | 12 / 12 |
 | links to other tiles, flag 4 | 0 / 0 | 15 / 15 | 10 / 10 | 9 / 9 | 0 / 0 |

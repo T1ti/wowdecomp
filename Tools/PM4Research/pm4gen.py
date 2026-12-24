@@ -2626,7 +2626,8 @@ class _Wall:
 
 
 def _clip_wall(R, s):
-    """_clip_ring for a wall: the walk starts with the edge from the last corner to the first, LINK_ON is the on-plane distance, a wall in the
+    """_clip_ring for a wall: the walk starts with the edge from the last corner to the first, a crossing is reckoned
+    from the corner the walk comes to (not from the smaller one), LINK_ON is the on-plane distance, a wall in the
     plane stays whole, and nothing is tidied afterwards."""
     s = [0.0 if -LINK_ON < v < LINK_ON else v for v in s]
     if min(s) >= 0:
@@ -2635,10 +2636,8 @@ def _clip_wall(R, s):
         return None
     out = []
     for i in range(len(R)):
-        p, sp, q, sq = R[i - 1], s[i - 1], R[i], s[i]
+        p, sp, q, sq = R[i], s[i], R[i - 1], s[i - 1]
         if sp * sq < 0:
-            if p > q:
-                p, sp, q, sq = q, sq, p, sp
             t = _f32(sp / _f32(sp - sq))
             out.append(tuple(_f32(a + _f32(_f32(b - a) * t)) for a, b in zip(p, q)))
         if s[i] >= 0:
