@@ -204,10 +204,11 @@ How the tiles look is measured: rendered from the game's own files and compared 
   of those just over it. Trees and bushes are not, whatever their size.
 - WMO groups with the flag 0x80, out of the players' reach, are not: three treetops in Darnassus, two groups in
   Stormwind.
-- Dalaran and the four rocks that float around it are not, so the forest below shows. WowEdit goes by their names
-  (`ND_Dalaran`, `MH_Platform_0*`): why Blizzard's tool left them out is not known. It is not for their height, as the
-  platforms of the Nexus float higher above the ground and are in. Nor do the client's occlusion volumes explain it all:
-  the two sheets under the city hide the ground from above, not the city, and the rocks are well below them.
+- Dalaran is not, with the four rocks around it, which are groups of the same WMO, so the forest below shows. WowEdit
+  goes by its name (`ND_Dalaran`): why Blizzard's tool left it out is not known. It is not for its height, as the
+  platforms of the Nexus float higher above the ground and are in. Nor do the client's occlusion volumes explain all of
+  it: the two sheets under the city hide the ground from above. From below they would hide the city, but not the rocks,
+  which are lower than the sheets and beside them.
 - The map's water has Light.dbc's colors at noon without light or waves, from the shallow to the deep one with the depth
   byte in the ADT. Rivers have the opacity of oceans, 75 % to 100 %, unlike in the game. It is
   the light at each place, but in Outland the map's default one.
