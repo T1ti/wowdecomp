@@ -2943,9 +2943,9 @@ def tile_links(x, y, polys, objs, around=None):
     trees = {t: _Tree(*tile_box(*t), depth=TILE_TREE_DEPTH) for t in {t for t, _ in tiles}}
     box = [(*q['raw'].min(0), *q['raw'].max(0)) for q in sets]
 
-    def order(a, b):        # the owner's tile: leaf by leaf over its box, in a leaf as they were made; then the other tiles, by index
+    def order(a, b):        # leaf by leaf of the owner's tile over its box; in a leaf its own polygons as they were made, then the other tiles' by index
         t, (s, j) = tiles[a][0], tiles[b]
-        return (s != t, s) + ((trees[t].first(box[a], box[b]), sets[b]['rank']) if s == t else ((), (j,)))
+        return trees[t].first(box[a], box[b]), s != t, s, sets[b]['rank'] if s == t else (j,)
     out = [[] for _ in polys]
     for (a, b), (flags, e, portal, _) in link_floors([q['raw'] for q in sets], sight(solid), order, [q['mscn'] for q in sets], [q['made'] for q in sets],
                                                        lambda a, b: tiles[a][0] != tiles[b][0], [_surface(q) for q in sets]).items():

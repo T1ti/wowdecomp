@@ -250,7 +250,7 @@ On the five tiles 15 collinear and 33 gap links are lost, 4 polygons being absen
 - **Open, the step bit (8):** 46_52 1892-1840, whose second lowest corner is 0.66638 yd off the plane; the file has the bit. Between 0.6656 and 0.668 both answers occur on a third of the tiles.
 
 <a id="link-order"></a>**Order and ids (verified).** In a polygon's window shared edges come first, then the collinear links, then those over a gap, each by edge index (every window of 32_23 and 46_52). Several links on one edge: the targets come leaf by leaf out of the tile's [tree](#yard-tree) over the
-owner's box, in a leaf in the order they were made, those that the last merge joined at the end. Neighbouring links of an edge in that order: **all 3966** on the five tiles with the tree 8 levels deep (7 levels 13 wrong, 9 levels 12, leaves of 66 yd 4; the lower index first: about 58–70% right). Connection ids are numbered in order of first use along
+owner's box, in a leaf in the order they were made, those that the last merge joined at the end. Neighbouring links of an edge in that order: **all 3966** on the five tiles with the tree 8 levels deep (7 levels 13 wrong, 9 levels 12, leaves of 66 yd 4; the lower index first: about 58–70% right). **The leaves come before the tile:** targets in a neighbour tile stand in the leaf their box gives in the owner's tree, behind the owner's own polygons of that leaf, by index there. Polygons with a link over the border whose links stand in another order (29_18, 29_19, 46_52, 60_1, 47_52, 46_51; 736 polygons): **0** (46_51 with the 7.3.5 box of [its windgust](#mshd), which sets the tree's height; with the 3.3.5 one 1); own tile first and other tiles by index, the rule before, 5; own tile first and leaf by leaf in both 2; the neighbours in the order they were made instead of by index 30. Connection ids are numbered in order of first use along
 MSLK (309/309).
 
 <a id="portals"></a>
@@ -486,7 +486,7 @@ Only on 00_00 (Wintergrasp walls and towers). All verified against `_obj0`.
 All three numbers are right on 179 of the 218 tiles that have an `_obj0` with placements: a 214, b 182, c 214. The 39 others, as far as they could be checked, come from the input and not from the rule:
 
 - **Particle models:** their header box changes with every export. StoneTalonWaterWheel reaches 37.76 yd below its origin in 3.3.5, 37.70 in 2.4 and 46.46 in 7.3.5; four tiles, 32_23 among them, ask for 46.0–46.85. With the 7.3.5 boxes 17 of the 46 tiles missed before the scales were decoded are right, and
-  Dragonblight_WindGust_01 (3262 recorded on 8 tiles, 1759 with 3.3.5, 3236 with 7.3.5) and StranglethornWaterfall01 have yet another one.
+  Dragonblight_WindGust_01 (3262 recorded on 8 tiles, 1760 with 3.3.5, 3239 with 7.3.5) and StranglethornWaterfall01 have yet another one.
 - **Scales:** seven tiles that were 1 too small are right with the [decoded scales](#m2-scales). On eight more one number is still 1 too small. All eight hold 61 to 1284 scales the `_obj0` leaves open; with the higher candidate for all of them 26_51, 26_52 and 35_19 are right.
 
 ## How the data was generated
@@ -873,7 +873,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 - **32_23: every chunk but MSHD**;
 - 29_19 (without MPRL and MPRR, whose terrain we lack): every chunk but MSLK;
 - 29_18 (likewise): MSHD;
-- 46_52: MSHD and MSVI; 60_1: MPRL, MSHD, MSPI and MSVI.
+- 46_52: MSHD, MSPV and MSVI; 60_1: MPRL, MSHD, MSLK, MSPI and MSVI.
 
 | field | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
@@ -1017,6 +1017,8 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
   - trees whose leaves hold 2 to 128 points (168 kinds; split at the mean, the median or the middle, the longest axis or by turns): 24 or more, so none explains one;
   - cells of 1/2 to 1/64 yd, of 0.01 to 4 yd in hundredths, and the tile and the ADT cell halved, in the stored frame, from the world's centre or half a cell aside: at best 80% of the 25 have a border in between, and 36% of the others as well.
   - Smallest case: 46_52, msur 7812's third link: (28130.27539, 25059.97461, 3.68107), earlier 3.68561 (by 5052) and 3.67170 (by 7544); the file has the second.
+- **The second corner raised elsewhere** (floors to the bit; [the rectangle](#rectangle-planes) keeps it). In the cuts, clips and contacts: 29_18 5966 → 5331 (found 5966 → 5851), 46_52 9188 → 8410 (9189 → 9169), 60_1 1030 → 1017, 32_23 −4, no change on 49_51, 54_21, 61_1 and 61_2. In the planes of the link walls and the collinear links' sides: portal corners 46_52 38,080 → 37,244, 29_18 37,866 → 37,652, 32_23 6916 → 6881, two links of 46_52 lost.
+- **A WMO's matrix for the sight line** (939 lines near a face, 26 wrong with [the rule](#sight-tests)): the line in the world's or the tile's frame 63 or more; the inverse by the determinant or from the unit axes 28 to 50; its translation in mixed precision 28 to 47. A shift of one or two float32 steps, another for each placement, would put most of them right.
 - **The rectangle of a gap portal,** wrong portals of 2292 (four tiles; before 31, now 0): its depth 1 ± 0.000001 yd 33 and 35, ± 0.0001 yd 108 and 133; the sides in any other order 134 or more; the heights first 1338 or more; the back plane parallel to e 33; raised by 1, 3, 4, 100 yd 31, 106, 36, 110; its normal divided or made 1 long otherwise 37 or more; the two short sides cannot tell which corner is raised.
 - **A portal's middle:** 18 other ways to sum it, 46_52 at best 8 / 4 wrong for 4 / 2; the recorded graph points are summed from the first corner on (9002 of 9066, from the last 3751). A limit of its own for u + v is a trade.
 
