@@ -205,8 +205,8 @@ How the tiles look is measured: rendered from the game's own files and compared 
 - WMO groups with the flag 0x80, out of the players' reach, are not: three treetops in Darnassus, two groups in
   Stormwind.
 - The map's water has Light.dbc's colors at noon without light or waves, from the shallow to the deep one with the depth
-  byte in the ADT. Rivers have the opacity of oceans, 75 % to 100 %, unlike in the game. On Azeroth and Kalimdor it is
-  the light at each place, on Outland and Northrend the map's default one.
+  byte in the ADT. Rivers have the opacity of oceans, 75 % to 100 %, unlike in the game. It is
+  the light at each place, but in Outland the map's default one.
 - A WMO's water has the flat color of its liquid material (`diffColor` in `MOMT`), at 75 %.
 
 Later versions of the game have a color for this in LiquidType.dbc, `MinimapStaticCol`. In 3.3.5 that file's color columns
@@ -216,17 +216,21 @@ All 3,606 tiles of the four continents, rendered so and compared (levels of 255,
 
 | | Tiles compared | Median tile | 5 or less | 10 or less |
 |---|---|---|---|---|
-| Azeroth | 687 | 3.2 | 62 % | 96 % |
-| Kalimdor | 979 | 3.9 | 54 % | 94 % |
+| Azeroth | 687 | 3.2 | 62 % | 97 % |
+| Kalimdor | 979 | 3.9 | 55 % | 94 % |
 | Outland | 800 | 0.7 | 82 % | 95 % |
 | Northrend | 1,131 | 0.7 | 78 % | 90 % |
 
 What still differs:
 
-- Blizzard's tiles are of many dates, and show places as they were: no Dalaran over Northrend's 31_21, water where the
-  ADT has none now, and the other way around.
-- Some regions are brighter or tinted in Blizzard's: Dun Morogh, Silvermoon, which is orange, and a purple river in the
-  Crystalsong Forest.
+- Blizzard's tiles are of many dates, and show places as they were: water where the ADT has none now, and the other way
+  around.
+- Dalaran and the rocks that float around it are not in Blizzard's, and are here. It is not for their height: the
+  platforms of the Nexus and Tempest Keep are higher above the ground, and in. Nothing in the files tells them apart, so
+  they were probably left out by hand, to show the forest below.
+- A few tiles around Silvermoon are orange in Blizzard's. They have the colors of Outland's default light in Light.dbc
+  in place of the gray one. The tiles next to them do not, so it is probably an oversight.
+- Dun Morogh is brighter in Blizzard's.
 - Terrain without a texture is white in Blizzard's and gray here.
 - Whether a model is a tree goes by its file's name here. Blizzard's rule is not known: a few mushroom trees and shrubs
   are in, and a few large models are not.
