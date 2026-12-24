@@ -99,10 +99,9 @@ static bool HideDoodad(const CMapDoodadDef* doodadDef) {
     return doodadDef->sphere.r < MIN_DOODAD_RADIUS || SStrStrI(name, "tree") || SStrStrI(name, "bush");
 }
 
-// Dalaran and the rocks around it, by name: nothing else in the files tells them from what floats elsewhere and is in.
+// Dalaran by its name: nothing else in the files tells it from what floats elsewhere and is in.
 static bool HideMapObjGroup(const CMapObj* mapObj, uint32_t groupNum) {
-    return (mapObj->groupInfo[groupNum].flags & CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE) || SStrStrI(mapObj->wmoName, "\\ND_Dalaran.wmo")
-        || SStrStrI(mapObj->wmoName, "\\MH_Platform_0");
+    return (mapObj->groupInfo[groupNum].flags & CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE) || SStrStrI(mapObj->wmoName, "\\ND_Dalaran.wmo");
 }
 
 static CImVector ChunkLiquidColor(const C3Vector& position, int32_t liquidType, uint8_t depth) {
