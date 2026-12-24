@@ -32,6 +32,7 @@
 #include "WoW/Source/WowSysMessageOutput.h"
 #include "WowEdit/Source/App/WowEditSession.h"
 #include "WowEdit/Source/App/WowEditAssets.h"
+#include "WowEdit/Source/App/WowEditCommandFile.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditStartup.h"
 
@@ -58,6 +59,7 @@ static int32_t OnUpdate(const void* data, void* param) {
     }
 
     WowEditAssetsUpdate();
+    WowEditCommandFileUpdate();
 
     return 1;
 }
@@ -82,6 +84,7 @@ static int32_t InitializeContext(const void* data, void* param) {
 
     EventSetConfirmCloseCallback(ConfirmClose, nullptr);
     s_session = new CWowEditSession();
+    WowEditCommandFileSetSession(s_session);
 
     if (s_host.sessionCreated) {
         s_host.sessionCreated(*s_session, s_host.param);
@@ -96,6 +99,7 @@ static int32_t DestroyContext(const void* data, void* param) {
     }
 
     EventSetConfirmCloseCallback(nullptr, nullptr);
+    WowEditCommandFileSetSession(nullptr);
     delete s_session;
     s_session = nullptr;
 
@@ -182,6 +186,12 @@ int32_t WowEditEngineRun(const WowEditHost& host) {
 void WowEditEngineClose() {
     if (s_context) {
         EventPostCloseEx(s_context);
+    }
+}
+
+void WowEditEngineRequestClose() {
+    if (ConfirmClose(nullptr)) {
+        WowEditEngineClose();
     }
 }
 

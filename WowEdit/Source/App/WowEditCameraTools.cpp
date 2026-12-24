@@ -10,7 +10,6 @@
 #include "Engine/Source/ConsoleBase/ConsoleCommand.h"
 #include "Engine/Source/ConsoleBase/IConsole.h"
 #include "Engine/Source/Gxu/GxuDebugDraw.h"
-#include "Engine/Source/Os/Time.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "WoW/Common/MapDefs.h"
@@ -31,10 +30,7 @@
 static CSimpleCamera* s_camera;
 static bool s_registered;
 static bool s_showInfo;
-static uint32_t s_lastPollMs;
 
-static const uint32_t POLL_MS = 250;
-static const char* const COMMAND_FILE = "WowEditCommands.txt";
 static const char* const STATE_FILE = "WowEditCamera.txt";
 
 static const float DEGREES = 57.29578f;
@@ -78,16 +74,22 @@ static void ExePath(const char* name, char* path, size_t size) {
     snprintf(path, size, "%s%s", WowEditGetSettings().m_exePath, name);
 }
 
-static void WriteState() {
+void WowEditCameraWriteState(const char* status) {
     char text[256];
     Describe(text, sizeof(text));
     char path[300];
     ExePath(STATE_FILE, path, sizeof(path));
 
     if (FILE* file = fopen(path, "w")) {
-        fputs(text, file);
+        fprintf(file, "%s\n%s", status, text);
         fclose(file);
     }
+}
+
+void WowEditCameraDeleteState() {
+    char path[300];
+    ExePath(STATE_FILE, path, sizeof(path));
+    DeleteFileA(path);
 }
 
 // The arguments as numbers; returns how many were read.
@@ -114,7 +116,7 @@ static int32_t CommandCamPos(const char* command, const char* arguments) {
     char text[256];
     Describe(text, sizeof(text));
     ConsolePrintf("%s", text);
-    WriteState();
+    WowEditCameraWriteState("ok");
     return 1;
 }
 
@@ -230,7 +232,9 @@ static int32_t CommandViewToggle(const char* command, const char* arguments) {
     return 1;
 }
 
-void WowEditCameraToolsInitialize() {
+void WowEditCameraToolsInitialize(CSimpleCamera& camera) {
+    s_camera = &camera;
+
     if (s_registered) {
         return;
     }
@@ -249,54 +253,6 @@ void WowEditCameraToolsInitialize() {
     ConsoleCommandRegister("camGround", CommandCamGround, CATEGORY_DEBUG, "WowEdit: camGround [above]");
     ConsoleCommandRegister("camSpeed", CommandCamSpeed, CATEGORY_DEBUG, "WowEdit: camSpeed yards");
     ConsoleCommandRegister("viewToggle", CommandViewToggle, CATEGORY_DEBUG, "WowEdit: viewToggle <label> [0|1]");
-}
-
-// Runs the command file's lines and deletes it.
-static void RunCommandFile() {
-    char path[300];
-    ExePath(COMMAND_FILE, path, sizeof(path));
-
-    if (GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES) {
-        return;
-    }
-
-    FILE* file = fopen(path, "r");
-
-    if (!file) {
-        return;
-    }
-
-    char lines[32][256];
-    int32_t count = 0;
-
-    while (count < 32 && fgets(lines[count], sizeof(lines[count]), file)) {
-        char* line = lines[count];
-        line[strcspn(line, "\r\n")] = '\0';
-
-        if (line[0] && line[0] != ';' && line[0] != '#') {
-            count++;
-        }
-    }
-
-    fclose(file);
-    DeleteFileA(path);
-
-    for (int32_t i = 0; i < count; i++) {
-        ConsolePrintf("WowEdit: %s: %s", COMMAND_FILE, lines[i]);
-        ConsoleCommandExecute(lines[i], 0);
-    }
-
-    WriteState();
-}
-
-void WowEditCameraToolsUpdate(CSimpleCamera& camera) {
-    s_camera = &camera;
-    const uint32_t now = OsGetAsyncTimeMs();
-
-    if (now - s_lastPollMs >= POLL_MS) {
-        s_lastPollMs = now;
-        RunCommandFile();
-    }
 }
 
 void WowEditCameraToolsDraw(const CSimpleCamera& camera) {

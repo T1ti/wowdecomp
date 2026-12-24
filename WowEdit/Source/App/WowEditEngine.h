@@ -62,6 +62,8 @@ struct WowEditHost {
 int32_t WowEditEngineRun(const WowEditHost& host);
 // From the host, after it has asked to save: closes the editor at the end of this frame.
 void WowEditEngineClose();
+// Asks the host to close the editor, as the close box does.
+void WowEditEngineRequestClose();
 
 #endif
 

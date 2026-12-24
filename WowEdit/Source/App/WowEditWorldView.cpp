@@ -798,7 +798,6 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
     }
 
     WowEditCameraMove(elapsedSec);
-    WowEditCameraToolsUpdate(*camera);
 
     if (s_dropToGround) {
         DropToGround();
@@ -853,7 +852,7 @@ void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& 
     ScrnLayerCreate(nullptr, 1.5f, SCRN_LAYER_FULLSCREEN_VIEWPORT, nullptr, PaintWorld, &s_layer);
 
     WowEditCameraAttach(s_view.m_camera);
-    WowEditCameraToolsInitialize();
+    WowEditCameraToolsInitialize(*s_view.m_camera);
     WowEditInputInitialize(areaEdits, terrainEdits, chunkEdits);
 }
 

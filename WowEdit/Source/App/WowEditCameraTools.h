@@ -16,10 +16,8 @@
 //   viewToggle <label> [0|1]        sets a view toggle by its menu label (e.g. "viewToggle Pathing 1"); without a value
 //                                   it flips, without a label it lists them
 //
-// The command file: WowEditCommands.txt next to WowEdit64.exe. A few times a second the editor runs each of its lines
-// as a console command (any command, not only the ones above), deletes the file, and writes the camera state to
-// WowEditCamera.txt. An agent or a script drives the view without keyboard or mouse input by writing that file, then
-// reads the camera back.
+// Scripts and agents run these through the command file (WowEditCommandFile.h) and read the camera back from
+// WowEditCamera.txt.
 //
 // The Camera Position view toggle (View > Display) shows the camera state on the view, under the toolbar.
 
@@ -27,10 +25,11 @@
 
 class CSimpleCamera;
 
-// Registers the console commands (once).
-void WowEditCameraToolsInitialize();
-// Each frame, before the world update: runs the command file when there is one.
-void WowEditCameraToolsUpdate(CSimpleCamera& camera);
+// The camera in use; registers the console commands (once).
+void WowEditCameraToolsInitialize(CSimpleCamera& camera);
+// WowEditCamera.txt: the status on the first line, then the camera state.
+void WowEditCameraWriteState(const char* status);
+void WowEditCameraDeleteState();
 // Queues the Camera Position text on the Gxu debug draw, when the toggle is on.
 void WowEditCameraToolsDraw(const CSimpleCamera& camera);
 
