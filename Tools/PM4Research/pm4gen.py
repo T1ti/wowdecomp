@@ -58,7 +58,6 @@ WMO_LIQUID_FLOORS = True  # what a WMO's face has under its group's liquid is a 
 WMO_LIQUID_WALKABLE = 0.25  # its smallest normal z (a guess: the files keep 0.300 and drop 0.144)
 WMO_LIQUID_TILE = 4.1666667  # yd: a side of a WMO liquid's tile
 WMO_RAY_SLACK = 0.01   # a ray hits a WMO's triangle for barycentric u, v >= -this, u + v <= 1 + this (an M2's only inside it)
-COVER_TIE = 0.001                   # yd: triangles this close in height are met together (double sided faces)
 COVER_BAND = 2.0                    # yd over the ground in which an object's triangle covers a cell ...
 COVER_M2_FROM = 0.1                 # ... an M2's from this height on (a WMO's from the ground)
 WADE_DEPTH = 1.5                    # yd: water is liquid (0x08) where it is deeper
@@ -462,6 +461,127 @@ def cell_normal_z(H, inner):
     return out
 
 
+def _float32(v):
+    return np.asarray(v, np.float32).astype(np.float64)
+
+
+def _ray_starts(centres, m):
+    """The rays' starts (stored frame, float32) in a WMO's model, and their direction there: through the placement's inverse matrix."""
+    p = _float32([m['pos'][2], m['pos'][0], m['pos'][1]])
+    if m['rot'][0] or m['rot'][2]:
+        R = models.rotation(m) * np.array([-1.0, -1.0, 1.0])[:, None]                # model -> stored frame
+        return _float32((centres - p) @ R), _float32(R[2])
+    a = float(_float32(_float32(m['rot'][1]) * _float32(0.017453292)))
+    c, s = float(_float32(math.cos(a))), float(_float32(math.sin(a)))
+    f = _float32
+    t0, t1 = f(f(c * -p[0]) + f(s * -p[1])), f(f(-s * -p[0]) + f(c * -p[1]))
+    x = f(f(f(c * centres[:, 0]) + f(s * centres[:, 1])) + t0)
+    y = f(f(f(-s * centres[:, 0]) + f(c * centres[:, 1])) + t1)
+    return np.c_[x, y, f(centres[:, 2] - p[2])], np.array([0.0, 0.0, 1.0])
+
+
+def _plane_distance(T, o, d):
+    """How far along the ray (o, d) the planes of the triangles T are, in float32: the plane is (b - a) x (c - a) times the reciprocal of its
+    length (which alone is not rounded on the way), through a."""
+    f = _float32
+    u, v = f(T[:, 1] - T[:, 0]), f(T[:, 2] - T[:, 0])
+    n = np.stack([f(f(u[:, i] * v[:, j]) - f(u[:, j] * v[:, i])) for i, j in ((1, 2), (2, 0), (0, 1))], 1)
+    with np.errstate(all='ignore'):
+        n = f(n * f(1.0 / np.sqrt((n * n).sum(1)))[:, None])
+        q = f(n * T[:, 0])
+        plane = -f(f(q[:, 1] + q[:, 2]) + q[:, 0])
+        q, e = f(n * o), f(n * d)
+        return f(-f(f(f(q[:, 0] + q[:, 1]) + q[:, 2]) + plane) / f(f(e[:, 0] + e[:, 1]) + e[:, 2]))
+
+
+def _triangle_distance(T, o):
+    """How far straight up from o the triangles T are, in float32: Moller-Trumbore as in NTempest::Intersect."""
+    f = _float32
+    u, v, s = f(T[:, 1] - T[:, 0]), f(T[:, 2] - T[:, 0]), f(o - T[:, 0])
+    with np.errstate(all='ignore'):
+        inv = f(1.0 / f(f(v[:, 0] * u[:, 1]) - f(v[:, 1] * u[:, 0])))
+        q = [f(f(s[:, i] * u[:, j]) - f(s[:, j] * u[:, i])) for i, j in ((1, 2), (2, 0), (0, 1))]
+        return f(f(f(f(q[2] * v[:, 2]) + f(q[0] * v[:, 0])) + f(q[1] * v[:, 1])) * inv)
+
+
+def _cover_centres(x, y, ground, corner):
+    """The points the cover asks at (stored frame, float32): the cells' centres, or their low corners, which are the centres of the larger squares."""
+    def axis(tile):
+        if corner:
+            return np.array([_f32(leaf_range(tile, i, 1)[0]) for i in range(CELLS)])
+        return np.array([_f32(_f32(sum(leaf_range(tile, i, 1))) * 0.5) for i in range(CELLS)])
+    a, b = axis(y), axis(x)
+    return np.stack([np.repeat(a, CELLS), np.tile(b, CELLS), _float32(ground).ravel()], 1)
+
+
+def _tree_faces(group, start, end):
+    """The faces (MOVI) of a WMO group in the order its BSP tree (MOBN, MOBR) gives them along a segment, as CAaBsp_Query_Segment walks it."""
+    nodes, faces, out = group['MOBN'], group['MOBR'], []
+
+    def walk(i, a, b):
+        n = nodes[i]
+        if n['flags'] & 4:
+            out.extend(int(q) for q in faces[int(n['first']):int(n['first']) + int(n['n'])])
+            return
+        axis, low, high = int(n['flags']) & 3, int(n['neg']), int(n['pos'])
+        da, db = a[axis] - float(n['dist']), b[axis] - float(n['dist'])
+        if abs(da) <= 0.01 or abs(db) <= 0.01:
+            way = [(high, a, b), (low, a, b)]
+        elif da > 0 and db > 0:
+            way = [(high, a, b)]
+        elif da < 0 and db < 0:
+            way = [(low, a, b)]
+        else:
+            m = a + (b - a) * (da / (da - db))
+            way = [(low, a, m), (high, m, b)] if da < 0 else [(high, a, m), (low, m, b)]
+        for child, p, q in way:
+            if child != -1:
+                walk(child, p, q)
+
+    if nodes is not None and len(nodes):
+        walk(0, start, end)
+    return out
+
+
+def _first_faces(o, centres, S, c, j, z, up):
+    """The rays (index into centres) whose first face faces up. c, j: rays and the triangles they go through. An M2's placed triangles S are
+    tried in their order and a nearer one replaces the first; a WMO's in its model, group by group in the order of the group's BSP tree, and
+    one as near replaces it too."""
+    if not len(c):
+        return np.zeros(0, int)
+    if o['kind'] == 'm2':
+        t = _triangle_distance(_float32(S[j]), centres[c])
+    else:
+        starts, way = _ray_starts(centres, o['m'])
+        L = _float32(wmo_collision(o['m']['file'])[2])
+        t = _plane_distance(L[j], starts[c], way)
+    t = np.where(np.isfinite(t), t, z - centres[c, 2])
+    low = np.full(len(centres), np.inf)
+    np.minimum.at(low, c, t)
+    k = np.flatnonzero(t == low[c])
+    k = k[np.lexsort((j[k], c[k]))]
+    c, j = c[k], j[k]
+    first = np.flatnonzero(np.r_[True, c[1:] != c[:-1]])
+    out = []
+    for a, b in zip(first, np.r_[first[1:], len(c)]):
+        q = j[a:b]
+        if o['kind'] == 'm2' or up[q].all() or not up[q].any():
+            hit = q[0]
+        else:
+            g = o['group'][q].max()
+            at = {int(o['movi'][i]): i for i in q if o['group'][i] == g}
+            s = starts[c[a]]
+            seen = [at[i] for i in _tree_faces(o['groups'][g], s, s + way * 1000.0) if i in at]
+            done, hit = set(), q[-1]
+            for i in seen:
+                if i not in done:                    # a face in several leaves is tried once
+                    done.add(i)
+                    hit = i
+        if up[hit]:
+            out.append(c[a])
+    return np.array(out, int)
+
+
 def object_cover(x, y, objs, gz, gc, deep):
     """Cells covered by an object (docs/PM4.md, "Terrain: MPRR", object cover), from two tests:
       near:   a collision triangle crosses the cell's column box, [cell square] x [ground, ground + COVER_BAND], from
@@ -486,11 +606,7 @@ def object_cover(x, y, objs, gz, gc, deep):
             c, j, z = rasterize(S + [shift, shift, 0.0], x, y, WMO_RAY_SLACK if kind == 'wmo' else 1e-9)
             m = z >= g.ravel()[c]
             c, j, z = c[m], j[m], z[m]
-            low = np.full(CELLS * CELLS, np.inf)
-            np.minimum.at(low, c, z)
-            first = z <= low[c] + COVER_TIE
-            hit, front = (np.bincount(c[first & f], minlength=CELLS * CELLS) > 0 for f in (up[j], ~up[j]))
-            inside[kind][k] |= hit & ~front
+            inside[kind][k][_first_faces(o, _cover_centres(x, y, g, k), S, c, j, z, up)] = True
     cell, corner = ({k: q[i].reshape(CELLS, CELLS) for k, q in inside.items()} for i in (0, 1))
     near_any, centre = near['m2'] | near['wmo'], corner['m2'] | corner['wmo']
     covers = dict(m2=near['m2'], wmo=near['wmo'] & ~deep)

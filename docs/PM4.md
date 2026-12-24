@@ -346,7 +346,7 @@ Bold: not the terrain's height, which is in brackets. The table was measured fir
 <a id="object-cover"></a>**Object cover, bit 0x10 (`pm4gen.object_cover`).** Two tests, for the placed collision triangles of M2s and WMOs:
 
 1. **near**: a triangle crosses the cell's column box, from the ground to 2 yd over it (triangle–box overlap by separating axes, Akenine-Möller 2001). An M2's triangle counts from 0.1 yd over the ground on, a WMO's from the ground;
-2. **inside**: straight up from the ground at a point, the first triangle of some object is met from behind (it faces up). Per object. Of two triangles at one height the one facing down counts (double-sided sheets). Whether a WMO's triangle faces up is judged
+2. **inside**: straight up from the ground at a point, the first triangle of some object is met from behind (it faces up). Per object. Of two at one distance [the order of the faces](#first-face) decides. Whether a WMO's triangle faces up is judged
    **in the model, before it is tilted**; an M2's as it is placed. (WMOs as placed: the ships that lie on their side on 43_24, 48_39 and 49_39 639 wrong cells of 0x19 instead of 398; M2s in the model: 20_38 305 → 1197 wrong cells.)
 
 They run **down the quadtree from the chunk**: a square with no triangle near any of its cells whose centre is not inside is open as a whole; any other square is split. A cell reached at the bottom is covered when it is near or inside. So a square in the
@@ -361,15 +361,23 @@ ADT holes are always covered (3328/3328, `verify.py`). Cells covered in the file
 | | 32_23 | 20_38 | 46_52 | 60_1 | 46_45 |
 |---|---|---|---|---|---|
 | covered | 7580 | 23921 | 33644 | 24808 | 6260 |
-| missed / too many | 1 / 7 | 8 / 87 | 119 / 11 | 24 / 16 | 2 / 11 |
-| without the slack at the edges | 2 / 9 | 10 / 90 | 132 / 312 | 31 / 204 | 2 / 11 |
+| missed / too many | 1 / 7 | 8 / 87 | 63 / 22 | 17 / 22 | 2 / 11 |
+| of two faces at one height the one facing down (the rule before) | 1 / 7 | 8 / 87 | 119 / 11 | 18 / 22 | 2 / 11 |
+| and without the slack at the edges | 2 / 9 | 10 / 90 | 132 / 312 | 31 / 204 | 2 / 11 |
 | a test per cell, true ground, odd number of faces overhead (the rule before) | 46 / 143 | 97 / 494 | 6023 / 1072 | 219 / 1644 | |
 
 <a id="ray-slack"></a>**The ray's slack (verified; `WMO_RAY_SLACK`).** On a WMO's triangle the test lets the ray pass a little outside: barycentric u, v ≥ −0.01, u + v ≤ 1.01, so 0.1 yd beside a triangle 10 yd long. It explains the squares under the Fortress and DragonIsles_B and _C that are open although
 their centre is inside: of 36 such squares 33 are right with it, of 16,247 covered ones 2 are lost. The limit is sharp: 0.005 16 / 1, 0.008 28 / 2, **0.01 33 / 2**, 0.012 33 / 6, 0.02 31 / 25. M2s have no slack (0.01: 32_23 8 → 25 wrong cells, 0.002: 14). So the bake asks a WMO in its own space through
 one routine and tests an M2's placed triangles with another.
 
-Left: 119 cells missed on 46_52, half of them on sheets with two faces at one height, where the order of the faces must decide ([tried](#cover-tests)).
+<a id="first-face"></a>**The first face of a ray (`pm4gen._first_faces`).** Double-sided sheets put two faces at one place, one up and one down. The distances are the client's, in float32, and of equal ones the order decides:
+
+- **M2:** straight up from the centre, Möller–Trumbore as in `NTempest::Intersect`, faces in file order, the **first** of equals stays. 130 of 131 rays that decide on ORCTENT (36_24, 35_22) are right; on two tents of 36_23 only 12 of 31 and 56 of 69.
+- **WMO:** asked in the model, through the placement's inverse, group by group, the faces in the order the group's BSP tree gives them along the ray (as the client's `CAaBsp_Query_Segment` walks it); the distance to the face's plane; the **last** of equals wins. 272 of 286 rays: the best of all the arithmetic tried, not exact.
+- **Cells of a wrong type**, before → now: 46_52 130 → 85, 60_1 40 → 39, 36_24 1361 → 1320, 36_23 202 → 166, 35_22 193 → 131, 35_21 262 → 236, 49_39 986 → 977, 48_39 1079 → 1077, 43_24 1244 → 1246; the same on 32_23, 20_38, 20_39, 46_45, 31_23. Leaves of 46_52 8338 → 8409 of 8500, of 60_1 3546 → 3547 of 3595,
+  but 60_1's tree has 4700 nodes now; before it had the file's 4708.
+
+Left: 63 cells missed on 46_52. 53 of them are in one chunk, centre stored (28250, 24883.33), ground 0.0, that the file splits: no face lies over its centre and none near its cells; the nearest planes of ND_WINTERORC_FORTRESS are 2.7 to 8.8 yd beside it. [What was tried](#cover-tests).
 
 ## Ground contacts: MPRL
 
@@ -871,9 +879,9 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 | links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 127 / 127 | 41 / 41 |
 | links to other tiles, flag 2 | 2 / 2 | 89 / 89 | 89 / 89 | 101 / 101 | 12 / 12 |
 | links to other tiles, flag 4 | 0 / 0 | 14 / 15, +1 | 10 / 10, +1 | 8 / 9 | 0 / 0 |
-| MPRR cells of the same type | 262136 / 262144 | – | – | 262014 / 262144 | 262104 / 262144 |
-| MPRR leaves (square, type, liquid height) | 8048 / 8059 | – | – | 8338 / 8500 | 3546 / 3595 |
-| MPRL contacts (leaf square, polygon; + ours only) | 1136 / 1146, +9 | – | – | 915 / 920, +14 | 372 / 389, +7 |
+| MPRR cells of the same type | 262136 / 262144 | – | – | 262059 / 262144 | 262105 / 262144 |
+| MPRR leaves (square, type, liquid height) | 8048 / 8059 | – | – | 8409 / 8500 | 3547 / 3595 |
+| MPRL contacts (leaf square, polygon; + ours only) | 1136 / 1146, +9 | – | – | 915 / 920, +5 | 372 / 389, +7 |
 | MPRL edge index | 1136 / 1136 | – | – | 915 / 915 | 372 / 372 |
 | MPRL position (2 cm) | 1136, 1136 / 1136 | – | – | 907, 915 / 915 | 372, 372 / 372 |
 
@@ -925,7 +933,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 1. MSLK: what refuses the last gap links (flag 4).
 2. MPRL: a way that ends exactly on a wall (61_02), and swapped contacts in a leaf (49_39).
 3. What tells the builds [`'sse'` and `'expression'`](#three-arithmetics) apart in the game files.
-4. Object cover: sheets with two faces at one height (46_52, about 60 cells).
+4. Object cover: a chunk of 46_52 the file splits with nothing near it (53 cells), and the last bit of a [ray's distance](#first-face) to a WMO's face.
 5. Floors under WMO liquid: whether they cut others, and the smallest normal z (between 0.144 and 0.300).
 6. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
 7. MSUR order: the few remaining wrong steps.
@@ -953,6 +961,8 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
   - The ray in another direction (6 axes, 24 random, tilts up to 0.3): up is the only one right on every covered square; the facing of the nearest triangle: no.
   - Two faces at one height, the first / the last in the file's order instead of the one facing down: 46_52 255 / 277 wrong for 130. The float32 distance of the client's `NTempest::Intersect` does not decide either: on WINTERORC_FORTRESS, where four faces lie on each other, the file's verdict is known for 101 rays;
     7128 forms (the way into the model, the ray's length from 1 to 10,000 yd, float32 or 64 bit, the order of the sums, the first or the last of equals) give at most 64 right (`y_16.py`, `y_17.py` scratch).
+  - Against the [rule that came out of it](#first-face), 286 rays at WMOs, 272 right: Möller–Trumbore 106 of 144, other roundings and forms of the plane 271, 191,000 forms with a ray length 280 without a sharp length, the segment cut at the tree's planes 268, by height 271. Straight up in the model of a tilted WMO: missed cells
+    43_24 202 → 351, 48_39 421 → 475, 49_39 311 → 363, 20_38 32 → 35.
   - Before the [slack](#ray-slack), for the squares it explains: whole yards in the model, the edge of the face the ray meets, slopes of the ray up to 0.02 (at best 3 of 35).
   - Under water: near a WMO covers too 3891 cells too many, inside alone without the rule for 2 × 2 cells 851; the ray from the water's surface 1481 missed; from 0.1 yd higher or lower, half a cell aside, or over the terrain's true height all worse. "Faces up" from normal z 0.05 / 0.3 / 0.6 on: 46_52 983 / 3306 / 5104 wrong for 444.
   - M2 faces from 0.05 / 0.125 / 0.15 yd on: 20_38 241 / 197 / 226 wrong cells against 165 at 0.1; WMO faces from 0.1: 46_52 +56, 60_1 +50. A box smaller at the sides by 0.01 yd: 32_23 53 → 65 wrong.
