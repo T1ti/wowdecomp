@@ -2291,7 +2291,7 @@ class SegmentTest:
         """(row, position in the row) for rows of n[i] entries"""
         return np.repeat(np.arange(len(n)), n), np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
 
-    def hit(self, A, B, eps=0.0):
+    def hit(self, A, B, eps=1e-6):
         A, B = np.asarray(A, float).reshape(-1, 3), np.asarray(B, float).reshape(-1, 3)
         out = np.zeros(len(A), bool)
         if not len(self.V):
@@ -2322,7 +2322,7 @@ class SegmentTest:
             v = (g * d).sum(1) * inv
             w = (g * e2).sum(1) * inv
             k = self.slack[t]
-            out[r[ok & (u >= -k) & (v >= -k) & (u + v <= 1 + k) & (w > eps) & (w < 1 - eps)]] = True
+            out[r[ok & (u >= -k) & (v >= -k) & (u + v <= 1 + k) & (w > -eps) & (w < 1 + eps)]] = True
         return out
 
 
