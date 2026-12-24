@@ -311,3 +311,27 @@ void CMapLowDetail::Unload() {
         this->m_data = nullptr;
     }
 }
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+bool CMapLowDetail::GetHeight(const C3Vector& position, float& height) const {
+    // In tiles: the Y index runs along world X and the X index along world Y (CMap::PrepareArea).
+    const float x = (HALF_WORLD_SIZE - position.y) * (MAP_AREAS_PER_AXIS / 2) / HALF_WORLD_SIZE;
+    const float y = (HALF_WORLD_SIZE - position.x) * (MAP_AREAS_PER_AXIS / 2) / HALF_WORLD_SIZE;
+
+    if (x < 0.0f || y < 0.0f || x >= MAP_AREAS_PER_AXIS || y >= MAP_AREAS_PER_AXIS) {
+        return false;
+    }
+
+    const int32_t column = static_cast<int32_t>(x);
+    const int32_t row = static_cast<int32_t>(y);
+    const CMapAreaLow* area = this->m_areaTable[CMap::GetAreaIndex(column, row)];
+
+    if (!area || !area->heights) {
+        return false;
+    }
+
+    // The outer vertices, 17 to a side.
+    height = area->heights[static_cast<int32_t>((y - row) * 16.0f + 0.5f) * 17 + static_cast<int32_t>((x - column) * 16.0f + 0.5f)];
+    return true;
+}
+#endif

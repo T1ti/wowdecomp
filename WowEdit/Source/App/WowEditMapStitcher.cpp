@@ -30,6 +30,8 @@
 #include "WoW/Source/WorldClient/CMapObj.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
 #include "WoW/Source/WorldClient/MapDoodadDef.h"
+#include "WoW/Source/WorldClient/MapLowDetail.h"
+#include "WoW/Source/WorldClient/MapObjDef.h"
 #include "WoW/Source/WorldClient/MapObjGroup.h"
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
 #include "WoW/Source/WorldClient/Types.h"
@@ -50,6 +52,8 @@ static const int32_t NOON = 12 * 60;
 static const CImVector STITCH_DIFFUSE(0xC8, 0xC8, 0xC8, 0xFF);
 static const CImVector STITCH_AMBIENT(0x80, 0x80, 0x80, 0xFF);
 static const float MIN_DOODAD_RADIUS = 6.25f;
+// Over the ground and the sea: the lowest that Blizzard left out is at 63 yards, the highest building that is in at 32.
+static const float MIN_FLYING_HEIGHT = 48.0f;
 static const uint8_t MAPOBJ_WATER_ALPHA = 0xBF; // 75%
 // Frames in a row with everything loaded before a tile is taken: a file that has loaded can ask for others (a model its
 // textures) when it is next drawn.
@@ -92,6 +96,8 @@ static void ApplyStitchLight(DNLightInfo& light) {
 static void ApplyStitchLights(DayNight::DNInfo* info) {
     ApplyStitchLight(info->light0);
     ApplyStitchLight(info->light1);
+    // The highlights are of the map's default sun too, not of the place's.
+    info->bands.sunCloudColors[0] = s_mapLight.sunCloudColors[0];
 }
 
 static bool HideDoodad(const CMapDoodadDef* doodadDef) {
@@ -99,9 +105,27 @@ static bool HideDoodad(const CMapDoodadDef* doodadDef) {
     return doodadDef->sphere.r < MIN_DOODAD_RADIUS || SStrStrI(name, "tree") || SStrStrI(name, "bush");
 }
 
-// Dalaran by its name: nothing else in the files tells it from what floats elsewhere and is in.
-static bool HideMapObjGroup(const CMapObj* mapObj, uint32_t groupNum) {
-    return (mapObj->groupInfo[groupNum].flags & CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE) || SStrStrI(mapObj->wmoName, "\\ND_Dalaran.wmo");
+// A WMO with an interior that hangs in the air (Dalaran, the necropolises): not a ship, which is over deep water.
+static bool IsFlyingWithInterior(const CMapObjDef* mapObjDef) {
+    const CMapObj* mapObj = mapObjDef->mapObj;
+    const CAaBox& bounds = mapObjDef->bbox;
+    float ground;
+
+    if (bounds.b.z <= MIN_FLYING_HEIGHT || !CMap::s_lowDetail.GetHeight((bounds.b + bounds.t) * 0.5f, ground) || bounds.b.z - ground < MIN_FLYING_HEIGHT) {
+        return false;
+    }
+
+    for (int32_t i = 0; i < mapObj->groupInfoCount; i++) {
+        if (mapObj->groupInfo[i].flags & CMapObjGroup::MOGP_FLAGS::F_UNKNOWN_0x2000) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+static bool HideMapObjGroup(const CMapObjDef* mapObjDef, uint32_t groupNum) {
+    return (mapObjDef->mapObj->groupInfo[groupNum].flags & CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE) || IsFlyingWithInterior(mapObjDef);
 }
 
 static CImVector ChunkLiquidColor(const C3Vector& position, int32_t liquidType, uint8_t depth) {
@@ -153,7 +177,9 @@ static void SetIgnoreHoles(bool on) {
 }
 
 static bool IsStitchedView(int32_t view) {
-    return view == WOWEDITVIEW_TERRAIN || view == WOWEDITVIEW_WMOS || view == WOWEDITVIEW_WATER || view == WOWEDITVIEW_DOODADS || view == WOWEDITVIEW_SUN;
+    return view == WOWEDITVIEW_TERRAIN || view == WOWEDITVIEW_WMOS || view == WOWEDITVIEW_WATER || view == WOWEDITVIEW_DOODADS || view == WOWEDITVIEW_SUN
+        // Blizzard's tiles of Outland have no highlights. The old continents are mixed, and closer with them.
+        || (view == WOWEDITVIEW_SPECULAR && WowEditWorldGetMapId() != MAP_EXPANSION01);
 }
 
 static void SetUpView() {
@@ -194,6 +220,10 @@ static void SetUpView() {
     WorldEditSetLights(ApplyStitchLights);
     WorldEditSetHideDoodad(HideDoodad);
     WorldEditSetHideMapObjGroup(HideMapObjGroup);
+    WorldEditSetMapObjReflections(false);
+    WorldEditSetExteriorVertexColors(false);
+    // The same tile whenever it is made.
+    CM2Model::s_holdFirstFrame = true;
     SetIgnoreHoles(true);
 
     if (!s_whiteTexture) {
@@ -224,6 +254,9 @@ static void RestoreView() {
     SetIgnoreHoles(false);
     WorldEditSetHideDoodad(nullptr);
     WorldEditSetHideMapObjGroup(nullptr);
+    WorldEditSetMapObjReflections(true);
+    WorldEditSetExteriorVertexColors(true);
+    CM2Model::s_holdFirstFrame = false;
     WorldEditSetLights(nullptr);
     WorldEditSetTerrainPass(s_saved.terrainPass);
     WowEditWorldSetTimeOfDay(s_saved.timeOfDay);

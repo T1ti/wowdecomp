@@ -3730,6 +3730,10 @@ M2BatchRange::M2BatchRange() {
     this->m_last = 0;
 }
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+bool CM2Model::s_holdFirstFrame;
+#endif
+
 // VERIFY: 2ddf06e6 manual
 // OFFSET: 0x0082BE60
 CM2Model::CM2Model() {
@@ -4725,6 +4729,12 @@ void CM2Model::AnimateMTSimple(const C44Matrix* view, const C3Vector& diffuse, c
             time = (this->m_scene->m_time - this->m_loopOrigin) % length;
         }
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+        if (CM2Model::s_holdFirstFrame) {
+            time = 0;
+        }
+#endif
+
         this->m_loops[i] = time;
     }
 
@@ -4783,6 +4793,12 @@ void CM2Model::AnimateMTSimple(const C44Matrix* view, const C3Vector& diffuse, c
                 time = static_cast<uint32_t>(static_cast<int32_t>(elapsed * bone->sequence.m_speed) + bone->sequence.m_startOffset) % duration;
             }
         }
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+        if (CM2Model::s_holdFirstFrame) {
+            time = 0;
+        }
+#endif
 
         bone->sequence.m_currentTime = time;
         bone->sequence.m_animIndex = bone->sequence.m_sequenceIndex;
@@ -5110,6 +5126,12 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
             time = (this->m_scene->m_time - this->m_loopOrigin) % length;
         }
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+        if (CM2Model::s_holdFirstFrame) {
+            time = 0;
+        }
+#endif
+
         this->m_loops[i] = time;
     }
 
@@ -5174,6 +5196,12 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                     time = static_cast<uint32_t>(static_cast<int32_t>(elapsed * bone->sequence.m_speed) + bone->sequence.m_startOffset) % duration;
                 }
             }
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+            if (CM2Model::s_holdFirstFrame) {
+                time = 0;
+            }
+#endif
 
             bone->sequence.m_currentTime = time;
             bone->sequence.m_animIndex = bone->sequence.m_sequenceIndex;
@@ -5247,6 +5275,12 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                     time = static_cast<uint32_t>(static_cast<int32_t>(elapsed * bone->secondarySequence.m_speed) + bone->secondarySequence.m_startOffset) % duration;
                 }
             }
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+            if (CM2Model::s_holdFirstFrame) {
+                time = 0;
+            }
+#endif
 
             bone->secondarySequence.m_currentTime = time;
             bone->secondarySequence.m_animIndex = bone->secondarySequence.m_sequenceIndex;

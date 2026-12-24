@@ -4,6 +4,7 @@
 
 #include "Engine/Source/Storm/H/stpl.h"
 #include "WoW/Source/WorldClient/CMapObj.h"
+#include "WoW/Source/WorldClient/MapObjDef.h"
 #include "WoW/Source/WorldClient/MapObjGroup.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Common/MapDefs.h"
@@ -214,11 +215,44 @@ void WorldEditSetHideMapObjGroup(WORLDEDITHIDEMAPOBJGROUP hideMapObjGroup) {
     s_hideMapObjGroup = hideMapObjGroup;
 }
 
+static bool s_mapObjReflections = true;
+
+void WorldEditSetMapObjReflections(bool on) {
+    s_mapObjReflections = on;
+}
+
+uint32_t WorldEditGetMapObjShader(uint32_t shader) {
+    // The first texture's alpha is how much it reflects, not how opaque it is.
+    const bool reflects = shader == CMapObj::SHADER_TYPE::ENVIRONMENT || shader == CMapObj::SHADER_TYPE::ENVIRONMENT_METAL;
+    return reflects && !s_mapObjReflections ? CMapObj::SHADER_TYPE::OPAQUE_EFFECT : shader;
+}
+
+static bool s_exteriorVertexColors = true;
+static uint32_t s_exteriorVertexColorsChanges;
+
+void WorldEditSetExteriorVertexColors(bool on) {
+    s_exteriorVertexColors = on;
+    s_exteriorVertexColorsChanges++;
+}
+
+bool WorldEditUsesVertexColors(const CMapObjGroup* group) {
+    return s_exteriorVertexColors || !(group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK)
+        || !(group->parent->header->flags & SMOHeader::FLAGS::NO_VERTEX_ALPHA_FIX);
+}
+
+bool WorldEditExteriorVertexColorsChanged(uint32_t& seen) {
+    const bool changed = seen != s_exteriorVertexColorsChanges;
+    seen = s_exteriorVertexColorsChanges;
+    return changed;
+}
+
 // Both bounds are the WMO's own (MOGI), in its space.
-bool WorldEditHidesMapObjGroup(const CMapObj* mapObj, uint32_t groupNum) {
-    if (s_hideMapObjGroup && s_hideMapObjGroup(mapObj, groupNum)) {
+bool WorldEditHidesMapObjGroup(const CMapObjDef* mapObjDef, uint32_t groupNum) {
+    if (s_hideMapObjGroup && s_hideMapObjGroup(mapObjDef, groupNum)) {
         return true;
     }
+
+    const CMapObj* mapObj = mapObjDef->mapObj;
 
     if (!SeeThroughMapObjs() || !mapObj->isGroupLoaded) {
         return false;

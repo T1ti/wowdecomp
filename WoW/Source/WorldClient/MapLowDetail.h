@@ -64,6 +64,10 @@ class CMapLowDetail {
     void Load(const char* mapPath, const char* mapName);
     void Purge();
     void Unload();
+#ifdef WOWDECOMP_TOOL_FEATURES
+    // The horizon's terrain height near a place, on any tile of the map. False where the .wdl has none.
+    bool GetHeight(const C3Vector& position, float& height) const;
+#endif
 };
 
 #endif

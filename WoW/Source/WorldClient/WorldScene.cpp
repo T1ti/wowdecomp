@@ -1134,7 +1134,7 @@ void CWorldScene::AddMapObjDefGroup(CMapObjDef* mapObjDef, CMapObjDefGroup* mapO
     if (CWorld::NoPortalCulling()) {
 #ifdef WOWDECOMP_TOOL_FEATURES
         // Tool features: the editor's See-Through WMOs also leave out the shells around them (WorldEditHooks.h).
-        if (WorldEditHidesMapObjGroup(mapObjDef->mapObj, mapObjDefGroup->groupNum)) {
+        if (WorldEditHidesMapObjGroup(mapObjDef, mapObjDefGroup->groupNum)) {
             return;
         }
 #endif

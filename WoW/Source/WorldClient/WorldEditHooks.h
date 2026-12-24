@@ -14,6 +14,8 @@ class CSimpleCamera;
 class CMapChunk;
 class CMapDoodadDef;
 class CMapObj;
+class CMapObjDef;
+class CMapObjGroup;
 class CMapRenderChunk;
 namespace DayNight {
 struct DNInfo;
@@ -136,7 +138,7 @@ bool WorldEditGetSeeThroughMapObjs();
 void WorldEditSetPortalCulling(bool on);
 // The groups See-Through WMOs leaves out: an exterior group (not always drawn) whose bounds meet those of an interior
 // group of the same WMO.
-bool WorldEditHidesMapObjGroup(const CMapObj* mapObj, uint32_t groupNum);
+bool WorldEditHidesMapObjGroup(const CMapObjDef* mapObjDef, uint32_t groupNum);
 
 // The colors of the water's vertices, for the map stitcher (WowEditMapStitcher.h; Liquid::SetPlainWater draws them
 // alone). The liquids already drawn are filled again when this changes. nullptr: the client's, white or for WMO interiors
@@ -167,8 +169,21 @@ bool WorldEditHidesDoodad(const CMapDoodadDef* doodadDef);
 
 // Leaves WMO groups out, with their water and doodads, for the map stitcher (WorldEditHidesMapObjGroup). nullptr: only
 // See-Through WMOs does.
-typedef bool (*WORLDEDITHIDEMAPOBJGROUP)(const CMapObj* mapObj, uint32_t groupNum);
+typedef bool (*WORLDEDITHIDEMAPOBJGROUP)(const CMapObjDef* mapObjDef, uint32_t groupNum);
 void WorldEditSetHideMapObjGroup(WORLDEDITHIDEMAPOBJGROUP hideMapObjGroup);
+
+// The WMOs without what they reflect (SMOMaterial::MAPID_ENV), for the map stitcher.
+void WorldEditSetMapObjReflections(bool on);
+// From the WMOs' render: the shader to draw a material with. CMapObj::SHADER_TYPE.
+uint32_t WorldEditGetMapObjShader(uint32_t shader);
+
+// The exterior groups of the WMOs with SMOHeader::NO_VERTEX_ALPHA_FIX without the light in their vertex colors (MOCV),
+// for the map stitcher.
+void WorldEditSetExteriorVertexColors(bool on);
+// From CMapObjGroup::SetVertexVB.
+bool WorldEditUsesVertexColors(const CMapObjGroup* group);
+// Whether that was set since the last call with this counter, which starts at 0.
+bool WorldEditExteriorVertexColorsChanged(uint32_t& seen);
 
 // The terrain's counts of the last frame against the limit, for the editor's frame stats; cleared by the editor.
 struct WorldEditTerrainStats {

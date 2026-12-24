@@ -513,6 +513,12 @@ class CM2Model {
     int32_t SetVerticesMultiSample(int32_t optimized, M2SkinSection* skinSection);
     void UnlinkFromCallbackList();
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+    // Tool features: every model shows the first frame of its sequences and global loops, whatever the scene's time.
+    // For the map stitcher (WowEditMapStitcher.h).
+    static bool s_holdFirstFrame;
+#endif
+
 #ifdef WOWDECOMP_DEBUG_FEATURES
     // Debug features (M2Model_Debug.cpp): 0.5.3 Model* debug display, stripped from the 3.3.5 release build.
     static int32_t AnimateLogToggle(const char* fileName);

@@ -22,6 +22,9 @@
 #include "Engine/Source/Gx/CGxPool.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WorldClient/MapObjDef.h"
+#ifdef WOWDECOMP_TOOL_FEATURES
+#include "WoW/Source/WorldClient/WorldEditHooks.h"
+#endif
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Services/AsyncFile.h"
 
@@ -779,9 +782,25 @@ void CMapObjGroup::SetVertexVB() {
 
     CGxBuf* buf = this->vertsBlock ? this->vertsBlock->buf : g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, vertexSize, this->vertexListCount);
 
+#ifdef WOWDECOMP_TOOL_FEATURES
+    if (WorldEditExteriorVertexColorsChanged(this->m_vertexColorsSeen)) {
+        buf->m_hasData = 0;
+    }
+
+    CImVector* const vertexColors = this->cvertexList;
+
+    if (!WorldEditUsesVertexColors(this)) {
+        this->cvertexList = nullptr;
+    }
+#endif
+
     if (!buf->m_hasData || !buf->m_valid) {
         this->FillVertexVB(buf, format);
     }
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+    this->cvertexList = vertexColors;
+#endif
 
     GxPrimVertexPtr(buf, format);
 }
