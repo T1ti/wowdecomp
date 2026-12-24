@@ -24,6 +24,7 @@
 #include "WoW/Common/MapDefs.h"
 #include "WoW/Source/WorldClient/CMap.h"
 
+class C3Vector;
 class CWowEditAdtView;
 
 class CWowEditLowDetail {
@@ -43,6 +44,8 @@ class CWowEditLowDetail {
         return this->m_changed;
     }
     void Write(TSGrowableArray<uint8_t>& data);
+    // The height at the nearest chunk corner. False where the file has no terrain.
+    bool GetHeight(const C3Vector& position, float& height) const;
 
     uint32_t GetTileCount() const;
     uint32_t GetMapObjCount() const {

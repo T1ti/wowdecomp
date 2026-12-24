@@ -816,7 +816,10 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
         const uint32_t start = OsGetAsyncTimeMs();
 
         do {
-            WowEditMapStitcherFrame(RenderTile(tile, window));
+            WowEditMapStitcherBeginTile();
+            const WOWEDITSTITCHFRAME frame = RenderTile(tile, window);
+            WowEditMapStitcherEndTile();
+            WowEditMapStitcherFrame(frame);
         } while (WowEditMapStitcherGetTile(tile) && OsGetAsyncTimeMs() - start < STITCH_PAINT_MS);
 
         WowEditMapStitcherDraw();

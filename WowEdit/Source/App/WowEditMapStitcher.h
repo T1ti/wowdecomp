@@ -11,8 +11,9 @@
 // How the tiles look comes from comparing renders with Blizzard's (docs/Deployment.md has the figures):
 //
 // - Each is a map tile from straight above, north up, 256x256, DXT1 without mips. Black where there is nothing.
-// - One gray light at every place, from where the game's sun is at noon. No fog or shadows. The terrain
-//   has its highlights, but not in Outland; the WMOs reflect nothing.
+// - One gray light at every place, from where the game's sun is at noon. No fog or shadows. The terrain has its
+//   highlights, but not on the maps of The Burning Crusade (MapRec::m_expansionID); the WMOs reflect nothing.
+// - Terrain without a texture is white.
 // - Models are at the first frame of their animations, so that a tile is the same whenever it is made.
 // - The terrain has no holes.
 // - Doodads with a bounding radius of 6.25 yards or more (3 pixels) are in, but not trees and bushes.
@@ -20,7 +21,8 @@
 //   hang in the air (Dalaran, the necropolises). The light in the vertex colors of exterior groups is left out where the
 //   client would use it as it is in the file (SMOHeader::NO_VERTEX_ALPHA_FIX).
 // - The water has flat colors, without light or waves: Light.dbc's at noon, from the shallow to the deep one with the
-//   depth in the ADT, rivers and oceans alike. It is the light at each place, but in Outland the map's default one. The
+//   depth in the ADT, rivers and oceans alike. It is the light at each place, but on the maps of The Burning Crusade
+//   the map's default one. The
 //   water of a WMO has its material's color (SMOMaterial::diffColor), at 75%.
 //
 // Tiles render with the map as the editor has it, with unsaved edits. MakePatch gives them their MD5 names
@@ -56,6 +58,9 @@ bool WowEditMapStitcherIsRunning();
 // From the world view: the tile to draw this frame (WowEditTilePath's key) in its top left corner, and then how that
 // went.
 bool WowEditMapStitcherGetTile(uint32_t& tile);
+// Around the drawing of a tile.
+void WowEditMapStitcherBeginTile();
+void WowEditMapStitcherEndTile();
 void WowEditMapStitcherFrame(WOWEDITSTITCHFRAME frame);
 // The progress, and the result for a few seconds.
 void WowEditMapStitcherDraw();

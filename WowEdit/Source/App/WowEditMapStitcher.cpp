@@ -30,7 +30,6 @@
 #include "WoW/Source/WorldClient/CMapObj.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
 #include "WoW/Source/WorldClient/MapDoodadDef.h"
-#include "WoW/Source/WorldClient/MapLowDetail.h"
 #include "WoW/Source/WorldClient/MapObjDef.h"
 #include "WoW/Source/WorldClient/MapObjGroup.h"
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
@@ -39,6 +38,7 @@
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WowEdit/Source/App/WowEditAdtFile.h"
 #include "WowEdit/Source/App/WowEditAssets.h"
+#include "WowEdit/Source/App/WowEditLowDetailFile.h"
 #include "WowEdit/Source/App/WowEditPlacement.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
@@ -74,6 +74,7 @@ static uint32_t s_resultTime;
 static DayNight::CurrentLight s_mapLight;
 static HTEXTURE s_whiteTexture;
 static HTEXTURE s_blackTexture;
+static HTEXTURE s_terrainTexture;
 
 // The view as it was.
 static struct {
@@ -83,6 +84,37 @@ static struct {
     int32_t timeOfDay;
     WORLDEDITTERRAINPASS terrainPass;
 } s_saved;
+
+// The map is of The Burning Crusade: Outland, and the dungeons and battlegrounds that came with it.
+static bool IsBurningCrusade() {
+    const MapRec* map = g_mapDB.GetRecord(WowEditWorldGetMapId());
+    return map && map->m_expansionID == 1;
+}
+
+// Between WowEditMapStitcherBeginTile and EndTile.
+static bool s_rendering;
+
+struct TakenColors {
+    CMapObjGroup* group;
+    CImVector* colors;
+};
+
+static TSGrowableArray<TakenColors> s_takenColors;
+// The horizon's terrain, for the height of the ground on any tile.
+static CWowEditLowDetail* s_lowDetail;
+
+// The client's, while tiles render.
+static struct {
+    CShaderEffect* environment;
+    CShaderEffect* environmentMetal;
+    HTEXTURE defaultTexture;
+} s_client;
+
+static void RefillVertices(CMapObjGroup* group) {
+    if (group->vertsBlock && group->vertsBlock->buf) {
+        group->vertsBlock->buf->m_hasData = 0;
+    }
+}
 
 static void ApplyStitchLight(DNLightInfo& light) {
     light.dir = WowEditGetNoonSunDirection();
@@ -100,7 +132,22 @@ static void ApplyStitchLights(DayNight::DNInfo* info) {
     info->bands.sunCloudColors[0] = s_mapLight.sunCloudColors[0];
 }
 
+// To the first frame of its animations, so that a tile is the same whenever it is made: they go on from when the model
+// was loaded, and the scene's clock stands still while tiles render.
+static void RestartAnimations(CM2Model* model) {
+    const uint32_t now = model->m_scene->m_time;
+    model->m_loopOrigin = now;
+
+    if (model->m_bones) {
+        auto& sequence = model->m_bones->sequence;
+        sequence.m_endTime += now - sequence.m_startTime;
+        sequence.m_startTime = now;
+        sequence.m_startOffset = 0;
+    }
+}
+
 static bool HideDoodad(const CMapDoodadDef* doodadDef) {
+    RestartAnimations(doodadDef->model);
     const char* name = doodadDef->model->m_shared->m_fileName;
     return doodadDef->sphere.r < MIN_DOODAD_RADIUS || SStrStrI(name, "tree") || SStrStrI(name, "bush");
 }
@@ -111,7 +158,7 @@ static bool IsFlyingWithInterior(const CMapObjDef* mapObjDef) {
     const CAaBox& bounds = mapObjDef->bbox;
     float ground;
 
-    if (bounds.b.z <= MIN_FLYING_HEIGHT || !CMap::s_lowDetail.GetHeight((bounds.b + bounds.t) * 0.5f, ground) || bounds.b.z - ground < MIN_FLYING_HEIGHT) {
+    if (bounds.b.z <= MIN_FLYING_HEIGHT || !s_lowDetail->GetHeight((bounds.b + bounds.t) * 0.5f, ground) || bounds.b.z - ground < MIN_FLYING_HEIGHT) {
         return false;
     }
 
@@ -124,8 +171,48 @@ static bool IsFlyingWithInterior(const CMapObjDef* mapObjDef) {
     return false;
 }
 
+// The exterior groups of the WMOs with NO_VERTEX_ALPHA_FIX draw without the light in their vertex colors: for a group
+// without colors, CMapObjGroup::FillVertexVB writes black. They get them back after the tile's frame
+// (ReturnVertexColors), so none is left without when its WMO unloads.
+static void TakeVertexColors(const CMapObj* mapObj, uint32_t groupNum) {
+    CMapObjGroup* group = mapObj->groupPtrList[groupNum];
+
+    if (!s_rendering || !group || !group->cvertexList || !(group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK)
+        || !(mapObj->header->flags & SMOHeader::FLAGS::NO_VERTEX_ALPHA_FIX)) {
+        return;
+    }
+
+    const TakenColors taken = { group, group->cvertexList };
+    s_takenColors.Add(1, &taken);
+    group->cvertexList = nullptr;
+    RefillVertices(group);
+}
+
+static void ReturnVertexColors() {
+    for (uint32_t i = 0; i < s_takenColors.Count(); i++) {
+        s_takenColors[i].group->cvertexList = s_takenColors[i].colors;
+        RefillVertices(s_takenColors[i].group);
+    }
+
+    s_takenColors.SetCount(0);
+}
+
+void WowEditMapStitcherBeginTile() {
+    s_rendering = true;
+}
+
+void WowEditMapStitcherEndTile() {
+    s_rendering = false;
+    ReturnVertexColors();
+}
+
 static bool HideMapObjGroup(const CMapObjDef* mapObjDef, uint32_t groupNum) {
-    return (mapObjDef->mapObj->groupInfo[groupNum].flags & CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE) || IsFlyingWithInterior(mapObjDef);
+    if ((mapObjDef->mapObj->groupInfo[groupNum].flags & CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE) || IsFlyingWithInterior(mapObjDef)) {
+        return true;
+    }
+
+    TakeVertexColors(mapObjDef->mapObj, groupNum);
+    return false;
 }
 
 static CImVector ChunkLiquidColor(const C3Vector& position, int32_t liquidType, uint8_t depth) {
@@ -138,7 +225,7 @@ static CImVector ChunkLiquidColor(const C3Vector& position, int32_t liquidType, 
     // DayNight::SetColors, for this place.
     DayNight::CurrentLight light = s_mapLight;
 
-    if (WowEditWorldGetMapId() != MAP_EXPANSION01) {
+    if (!IsBurningCrusade()) {
         DayNight::DNInfo* info = DayNight::GetInfo();
         const C3Vector lightRefPos = info->lightRefPos;
         info->lightRefPos = position;
@@ -178,8 +265,8 @@ static void SetIgnoreHoles(bool on) {
 
 static bool IsStitchedView(int32_t view) {
     return view == WOWEDITVIEW_TERRAIN || view == WOWEDITVIEW_WMOS || view == WOWEDITVIEW_WATER || view == WOWEDITVIEW_DOODADS || view == WOWEDITVIEW_SUN
-        // Blizzard's tiles of Outland have no highlights. The old continents are mixed, and closer with them.
-        || (view == WOWEDITVIEW_SPECULAR && WowEditWorldGetMapId() != MAP_EXPANSION01);
+        // Blizzard's tiles of Outland and its dungeons have no highlights. The old continents are mixed, and closer with them.
+        || (view == WOWEDITVIEW_SPECULAR && !IsBurningCrusade());
 }
 
 static void SetUpView() {
@@ -220,16 +307,26 @@ static void SetUpView() {
     WorldEditSetLights(ApplyStitchLights);
     WorldEditSetHideDoodad(HideDoodad);
     WorldEditSetHideMapObjGroup(HideMapObjGroup);
-    WorldEditSetMapObjReflections(false);
-    WorldEditSetExteriorVertexColors(false);
-    // The same tile whenever it is made.
-    CM2Model::s_holdFirstFrame = true;
+    s_lowDetail = new CWowEditLowDetail();
+    s_lowDetail->Load();
+
+    // WMOs without what they reflect: their first texture's alpha is how much, not how opaque it is.
+    CShaderEffect** shaders = CMapObj::s_unifiedShaders;
+    s_client.environment = shaders[CMapObj::SHADER_TYPE::ENVIRONMENT];
+    s_client.environmentMetal = shaders[CMapObj::SHADER_TYPE::ENVIRONMENT_METAL];
+    shaders[CMapObj::SHADER_TYPE::ENVIRONMENT] = shaders[CMapObj::SHADER_TYPE::OPAQUE_EFFECT];
+    shaders[CMapObj::SHADER_TYPE::ENVIRONMENT_METAL] = shaders[CMapObj::SHADER_TYPE::OPAQUE_EFFECT];
     SetIgnoreHoles(true);
 
     if (!s_whiteTexture) {
         s_whiteTexture = TextureCreateSolid(CImVector(0xFF, 0xFF, 0xFF, 0xFF));
         s_blackTexture = TextureCreateSolid(CImVector(0x00, 0x00, 0x00, 0x00));
+        s_terrainTexture = TextureCreateSolid(CImVector(0xFF, 0xFF, 0xFF, 0x00));
     }
+
+    // Terrain without a texture is this white in Blizzard's tiles, without highlights (the alpha), and gray in the client.
+    s_client.defaultTexture = CWorldScene::s_defaultTexture;
+    CWorldScene::s_defaultTexture = s_terrainTexture;
 
     if (DayNight::g_areaLights.m_count) {
         // The bands have two units to a minute.
@@ -254,9 +351,11 @@ static void RestoreView() {
     SetIgnoreHoles(false);
     WorldEditSetHideDoodad(nullptr);
     WorldEditSetHideMapObjGroup(nullptr);
-    WorldEditSetMapObjReflections(true);
-    WorldEditSetExteriorVertexColors(true);
-    CM2Model::s_holdFirstFrame = false;
+    CMapObj::s_unifiedShaders[CMapObj::SHADER_TYPE::ENVIRONMENT] = s_client.environment;
+    CMapObj::s_unifiedShaders[CMapObj::SHADER_TYPE::ENVIRONMENT_METAL] = s_client.environmentMetal;
+    CWorldScene::s_defaultTexture = s_client.defaultTexture;
+    delete s_lowDetail;
+    s_lowDetail = nullptr;
     WorldEditSetLights(nullptr);
     WorldEditSetTerrainPass(s_saved.terrainPass);
     WowEditWorldSetTimeOfDay(s_saved.timeOfDay);

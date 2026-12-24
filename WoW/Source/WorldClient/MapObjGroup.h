@@ -322,9 +322,6 @@ class CMapObjGroup {
     /* 01A6 */ uint16_t vertexMax;
     /* 01A8 */ TSExplicitList<CMapObjOccluder, offsetof(CMapObjOccluder, m_link)> m_occluderList;
     /* 01B4 */ TSLink<CMapObjGroup> asyncLoadLink;
-#ifdef WOWDECOMP_TOOL_FEATURES
-    uint32_t m_vertexColorsSeen = 0; // WorldEditExteriorVertexColorsChanged
-#endif
 
     CMapObjGroup();
     ~CMapObjGroup();

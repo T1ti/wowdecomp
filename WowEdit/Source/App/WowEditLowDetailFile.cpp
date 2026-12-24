@@ -133,6 +133,29 @@ bool CWowEditLowDetail::Load() {
     return valid;
 }
 
+bool CWowEditLowDetail::GetHeight(const C3Vector& position, float& height) const {
+    // In tiles: the Y index runs along world X and the X index along world Y (CMap::PrepareArea).
+    const float x = (HALF_WORLD_SIZE - position.y) * (MAP_AREAS_PER_AXIS / 2) / HALF_WORLD_SIZE;
+    const float y = (HALF_WORLD_SIZE - position.x) * (MAP_AREAS_PER_AXIS / 2) / HALF_WORLD_SIZE;
+
+    if (x < 0.0f || y < 0.0f || x >= MAP_AREAS_PER_AXIS || y >= MAP_AREAS_PER_AXIS) {
+        return false;
+    }
+
+    const int32_t column = static_cast<int32_t>(x);
+    const int32_t row = static_cast<int32_t>(y);
+    const uint32_t tile = row * MAP_AREAS_PER_AXIS + column;
+
+    if (!this->m_hasArea[tile]) {
+        return false;
+    }
+
+    const int32_t cornerX = static_cast<int32_t>((x - column) * MAP_CHUNKS_PER_AREA_AXIS + 0.5f);
+    const int32_t cornerY = static_cast<int32_t>((y - row) * MAP_CHUNKS_PER_AREA_AXIS + 0.5f);
+    height = this->m_areas.m_data[tile].heights[cornerY * (MAP_CHUNKS_PER_AREA_AXIS + 1) + cornerX];
+    return true;
+}
+
 // ---- Making
 
 static int16_t LowHeight(float height) {

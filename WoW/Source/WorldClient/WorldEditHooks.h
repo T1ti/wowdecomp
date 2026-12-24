@@ -15,7 +15,6 @@ class CMapChunk;
 class CMapDoodadDef;
 class CMapObj;
 class CMapObjDef;
-class CMapObjGroup;
 class CMapRenderChunk;
 namespace DayNight {
 struct DNInfo;
@@ -171,19 +170,6 @@ bool WorldEditHidesDoodad(const CMapDoodadDef* doodadDef);
 // See-Through WMOs does.
 typedef bool (*WORLDEDITHIDEMAPOBJGROUP)(const CMapObjDef* mapObjDef, uint32_t groupNum);
 void WorldEditSetHideMapObjGroup(WORLDEDITHIDEMAPOBJGROUP hideMapObjGroup);
-
-// The WMOs without what they reflect (SMOMaterial::MAPID_ENV), for the map stitcher.
-void WorldEditSetMapObjReflections(bool on);
-// From the WMOs' render: the shader to draw a material with. CMapObj::SHADER_TYPE.
-uint32_t WorldEditGetMapObjShader(uint32_t shader);
-
-// The exterior groups of the WMOs with SMOHeader::NO_VERTEX_ALPHA_FIX without the light in their vertex colors (MOCV),
-// for the map stitcher.
-void WorldEditSetExteriorVertexColors(bool on);
-// From CMapObjGroup::SetVertexVB.
-bool WorldEditUsesVertexColors(const CMapObjGroup* group);
-// Whether that was set since the last call with this counter, which starts at 0.
-bool WorldEditExteriorVertexColorsChanged(uint32_t& seen);
 
 // The terrain's counts of the last frame against the limit, for the editor's frame stats; cleared by the editor.
 struct WorldEditTerrainStats {

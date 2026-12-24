@@ -59,9 +59,6 @@
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/World.h"
-#ifdef WOWDECOMP_TOOL_FEATURES
-#include "WoW/Source/WorldClient/WorldEditHooks.h"
-#endif
 #include "WoW/Source/Ui/MinimapFrame.h"
 #include "WoW/Source/Ui/GameUI.h"
 #include <new>
@@ -1118,10 +1115,6 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
         if (!shader && !material.blendMode && !TextureIsOpaque(texture)) {
             shader = CMapObj::SHADER_TYPE::OPAQUE_EFFECT;
         }
-
-#ifdef WOWDECOMP_TOOL_FEATURES
-        shader = static_cast<CMapObj::SHADER_TYPE>(WorldEditGetMapObjShader(shader));
-#endif
 
         GxRsSet(GxRs_Culling, static_cast<int32_t>((material.flags & SMOMaterial::F_UNCULLED) == 0));
 
@@ -2256,10 +2249,6 @@ void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
             shader = CMapObj::SHADER_TYPE::OPAQUE_EFFECT;
         }
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-        shader = static_cast<CMapObj::SHADER_TYPE>(WorldEditGetMapObjShader(shader));
-#endif
-
         SetShaderFogFromDayNight(~material.flags & SMOMaterial::F_UNFOGGED);
         CMapObjGroup::SetLighting(group, (material.flags & SMOMaterial::F_UNLIT) == 0);
 
@@ -2378,10 +2367,6 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
         if (!shader && !material.blendMode && !TextureIsOpaque(texture)) {
             shader = CMapObj::SHADER_TYPE::OPAQUE_EFFECT;
         }
-
-#ifdef WOWDECOMP_TOOL_FEATURES
-        shader = static_cast<CMapObj::SHADER_TYPE>(WorldEditGetMapObjShader(shader));
-#endif
 
         GxRsSet(GxRs_Culling, static_cast<int32_t>((material.flags & SMOMaterial::F_UNCULLED) == 0));
 
