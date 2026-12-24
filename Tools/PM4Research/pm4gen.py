@@ -1144,7 +1144,7 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
     a, b = np.array([r['from'] for r in out]), np.array([r['p'] for r in out])
     keep = np.array([r['edge'] < 0 for r in out])
     edge = np.flatnonzero(~keep)
-    keep[edge] = ~seen.hit(a[edge], b[edge] + [0, 0, CONTACT_AIM], 0.0)
+    keep[edge] = ~seen.hit(a[edge], b[edge] + [0, 0, CONTACT_AIM])
     found = []
     for r in (r for r, free in zip(out, keep) if free):
         x0, y0, x1, _ = r['rect']
@@ -2291,7 +2291,7 @@ class SegmentTest:
         """(row, position in the row) for rows of n[i] entries"""
         return np.repeat(np.arange(len(n)), n), np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
 
-    def hit(self, A, B, eps=1e-4):
+    def hit(self, A, B, eps=0.0):
         A, B = np.asarray(A, float).reshape(-1, 3), np.asarray(B, float).reshape(-1, 3)
         out = np.zeros(len(A), bool)
         if not len(self.V):
