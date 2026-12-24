@@ -1,6 +1,7 @@
 # MakePatch: a directory of data files to a patch archive the client accepts (MakePatch.cpp).
 
 add_executable(MakePatch
+    BakedTextures.cpp
     GameFiles.cpp
     MakeSign.cpp
     MakePatch.cpp

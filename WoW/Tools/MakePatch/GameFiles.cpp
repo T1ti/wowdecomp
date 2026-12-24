@@ -107,11 +107,32 @@ bool GameFiles::OpenArchives(const std::filesystem::path& gameData, const std::s
     return true;
 }
 
-bool GameFiles::AddPatchFiles(const std::filesystem::path& directory) {
+// What editors leave in a project's directory: their own files, unfinished saves, archives, and the server's pathing
+// data, which the client does not read.
+static bool IsWorkFile(const std::filesystem::path& path) {
+    static const char* const s_extensions[] = { ".bak", ".blend", ".json", ".mpq", ".noggitproj", ".pd4", ".pm4", ".psd", ".tmp", ".wowedit-save" };
+    std::string extension = path.extension().string();
+
+    for (const char* workExtension : s_extensions) {
+        if (!_stricmp(extension.c_str(), workExtension)) {
+            return true;
+        }
+    }
+
+    return !_stricmp(path.filename().string().c_str(), "uid.ini");
+}
+
+bool GameFiles::AddPatchFiles(const std::filesystem::path& directory, bool allFiles) {
     std::error_code error;
+    std::map<std::string, uint32_t, FileNameLess> leftOut;
 
     for (std::filesystem::recursive_directory_iterator file(directory, error), end; !error && file != end; file.increment(error)) {
         if (!file->is_regular_file()) {
+            continue;
+        }
+
+        if (!allFiles && IsWorkFile(file->path())) {
+            leftOut[file->path().extension().string()]++;
             continue;
         }
 
@@ -121,6 +142,10 @@ bool GameFiles::AddPatchFiles(const std::filesystem::path& directory) {
 
     if (error) {
         fprintf(stderr, "MakePatch: could not read %s: %s\n", directory.string().c_str(), error.message().c_str());
+    }
+
+    for (const auto& extension : leftOut) {
+        printf("Left out, not for the client: %u %s\n", extension.second, extension.first.c_str());
     }
 
     return !error;
@@ -179,6 +204,26 @@ bool GameFiles::Read(const std::string& name, ByteArray& data) const {
         archive = this->FindArchive(name, false);
     }
 
+    return GameFiles::ReadArchiveFile(archive, name, data);
+}
+
+bool GameFiles::ReadUnderPatch(const std::string& name, ByteArray& data) const {
+    return GameFiles::ReadArchiveFile(this->FindArchive(name, false), name, data);
+}
+
+bool GameFiles::Exists(const std::string& name) const {
+    const Archive* archive = this->FindArchive(name, true);
+    auto file = this->m_patchFiles.find(name);
+
+    if (!archive && file != this->m_patchFiles.end()) {
+        return !file->second.deleted;
+    }
+
+    archive = archive ? archive : this->FindArchive(name, false);
+    return archive && !MPQIsDeleteMarker(archive->handle, name.c_str());
+}
+
+bool GameFiles::ReadArchiveFile(const Archive* archive, const std::string& name, ByteArray& data) {
     uint8_t* buffer;
     uint32_t size;
 

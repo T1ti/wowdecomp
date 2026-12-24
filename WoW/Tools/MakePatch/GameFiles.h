@@ -29,12 +29,16 @@ class GameFiles {
 
     // patchName is the file name of the patch; one that is there already is not read.
     bool OpenArchives(const std::filesystem::path& gameData, const std::string& locale, const std::string& patchName);
-    bool AddPatchFiles(const std::filesystem::path& directory);
+    // Without the files that are not for the client, unless allFiles
+    bool AddPatchFiles(const std::filesystem::path& directory, bool allFiles);
     void SetPatchFile(const std::string& name, const ByteArray& data);
     void DeletePatchFile(const std::string& name);
     void RemovePatchFile(const std::string& name);
 
+    bool Exists(const std::string& name) const;
     bool Read(const std::string& name, ByteArray& data) const;
+    // As the game has it without the patch
+    bool ReadUnderPatch(const std::string& name, ByteArray& data) const;
     bool GetMD5(const std::string& name, MD5Digest& md5) const;
     // The archive over the patch that has the file, or null
     const char* FindAbovePatch(const std::string& name) const;
@@ -59,6 +63,7 @@ class GameFiles {
     std::vector<Archive> m_archives;
 
     const Archive* FindArchive(const std::string& name, bool abovePatch) const;
+    static bool ReadArchiveFile(const Archive* archive, const std::string& name, ByteArray& data);
     bool ReadPatchFile(const PatchFile& file, ByteArray& data) const;
 };
 

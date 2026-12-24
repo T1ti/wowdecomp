@@ -17,6 +17,7 @@
 //     -w <directory>  writes the files the archive would have to a directory instead, and makes no archive
 //     -s              signs the archive too, as the client wants wow-patch.mpq (needs -k)
 //
+// Files of editors (.json, .pm4, .mpq...) are left out, unless with -s: wow-patch.mpq has the programs it runs.
 // Minimap tiles go in under the names they are found by: textures\Minimap\Azeroth\map32_48.blp.
 //
 // Exit code: 0 on success, 1 when it failed, 2 on bad usage.
@@ -25,6 +26,7 @@
 #include <cstring>
 #include <set>
 #include <windows.h>
+#include "BakedTextures.h"
 #include "GameFiles.h"
 #include "MakeSign.h"
 #include "Minimap.h"
@@ -129,6 +131,23 @@ static bool FindLocale(OPTIONS& options) {
 
     options.locale = found;
     return true;
+}
+
+// PatchFiles.cpp looks for patch-?.MPQ and patch-<locale>-?.MPQ, and for the two without a number.
+static void CheckArchiveName(const OPTIONS& options) {
+    std::string name = options.archive.filename().string();
+    std::string locale = "patch-" + options.locale;
+
+    for (const std::string& prefix : { std::string("patch"), locale }) {
+        if (!_strnicmp(name.c_str(), prefix.c_str(), prefix.size()) && (!_stricmp(name.c_str() + prefix.size(), ".MPQ")
+            || (name.size() == prefix.size() + 6 && name[prefix.size()] == '-' && !_stricmp(name.c_str() + prefix.size() + 2, ".MPQ")))) {
+            return;
+        }
+    }
+
+    if (!options.signArchive) {
+        fprintf(stderr, "Warning: the client does not look for %s: name it patch-4.MPQ, or another number or letter\n", name.c_str());
+    }
 }
 
 static bool ReadDeleteList(const std::filesystem::path& path, GameFiles& files) {
@@ -280,6 +299,8 @@ static bool WriteArchive(const OPTIONS& options, const GameFiles& files) {
 
 int main(int argc, char** argv) {
     OPTIONS options;
+    // In order with the warnings when WowEdit reads both
+    setvbuf(stdout, nullptr, _IONBF, 0);
 
     if (!ParseOptions(argc, argv, options)) {
         return Usage();
@@ -294,10 +315,16 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    if (!FindLocale(options) || !files.OpenArchives(options.gameData, options.locale, options.archive.filename().string()) || !files.AddPatchFiles(options.directory)
+    if (!FindLocale(options) || !files.OpenArchives(options.gameData, options.locale, options.archive.filename().string()) || !files.AddPatchFiles(options.directory, options.signArchive)
         || (!options.deleteList.empty() && !ReadDeleteList(options.deleteList, files)) || !TranslateMinimaps(files)) {
         return 1;
     }
+
+    if (options.outputDirectory.empty()) {
+        CheckArchiveName(options);
+    }
+
+    CheckBakedTextures(files);
 
     if (options.version) {
         AddComponentVersion(options, files);
