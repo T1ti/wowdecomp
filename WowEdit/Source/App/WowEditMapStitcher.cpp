@@ -64,6 +64,8 @@ static uint32_t s_completeFrames;
 static bool s_running;
 static char s_result[128];
 static uint32_t s_resultTime;
+// The map's default light at noon.
+static DayNight::CurrentLight s_mapLight;
 static HTEXTURE s_whiteTexture;
 static HTEXTURE s_blackTexture;
 
@@ -97,17 +99,15 @@ static bool HideDoodad(const CMapDoodadDef* doodadDef) {
 
 static CImVector ChunkLiquidColor(const C3Vector& position, int32_t liquidType, uint8_t depth) {
     const LiquidTypeRec* type = g_liquidTypeDB.GetRecord(liquidType);
-    const LightParamsRec* params = DayNight::g_areaLights.m_count ? DayNight::GetLightParams(DayNight::g_areaLights.m_data[0].m_rec, 0) : nullptr;
 
-    if (!type || (type->m_basicType != LIQUID_BASIC_TYPE_WATER && type->m_basicType != LIQUID_BASIC_TYPE_OCEAN) || !params) {
+    if (!type || (type->m_basicType != LIQUID_BASIC_TYPE_WATER && type->m_basicType != LIQUID_BASIC_TYPE_OCEAN) || !DayNight::g_areaLights.m_count) {
         return CImVector(0xFF, 0xFF, 0xFF, 0xFF);
     }
 
-    // DayNight::SetColors, for this place. The bands have two units to a minute.
-    DayNight::CurrentLight light;
-    DayNight::CalcColors(2 * NOON, &light, params);
+    // DayNight::SetColors, for this place.
+    DayNight::CurrentLight light = s_mapLight;
 
-    if (WowEditWorldGetMapId() < MAP_EXPANSION01) {
+    if (WowEditWorldGetMapId() != MAP_EXPANSION01) {
         DayNight::DNInfo* info = DayNight::GetInfo();
         const C3Vector lightRefPos = info->lightRefPos;
         info->lightRefPos = position;
@@ -192,6 +192,11 @@ static void SetUpView() {
     if (!s_whiteTexture) {
         s_whiteTexture = TextureCreateSolid(CImVector(0xFF, 0xFF, 0xFF, 0xFF));
         s_blackTexture = TextureCreateSolid(CImVector(0x00, 0x00, 0x00, 0x00));
+    }
+
+    if (DayNight::g_areaLights.m_count) {
+        // The bands have two units to a minute.
+        DayNight::CalcColors(2 * NOON, &s_mapLight, DayNight::GetLightParams(DayNight::g_areaLights.m_data[0].m_rec, 0));
     }
 
     static const WORLDEDITLIQUIDCOLORS colors = { ChunkLiquidColor, MapObjLiquidColor };

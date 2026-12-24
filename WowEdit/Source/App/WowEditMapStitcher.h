@@ -16,8 +16,8 @@
 // - Doodads with a bounding radius of 6.25 yards or more (3 pixels) are in, but not trees and bushes.
 // - The groups of a WMO that players cannot reach (F_UNREACHABLE) are not in.
 // - The water has flat colors, without light or waves: Light.dbc's at noon, from the shallow to the deep one with the
-//   depth in the ADT, rivers and oceans alike. On the maps before Outland it is the light at each place, since then the
-//   map's default one. The water of a WMO has its material's color (SMOMaterial::diffColor), at 75%.
+//   depth in the ADT, rivers and oceans alike. It is the light at each place, but in Outland the map's default one. The
+//   water of a WMO has its material's color (SMOMaterial::diffColor), at 75%.
 //
 // Tiles render with the map as the editor has it, with unsaved edits. MakePatch gives them their MD5 names
 // (WoW/Tools/MakePatch).

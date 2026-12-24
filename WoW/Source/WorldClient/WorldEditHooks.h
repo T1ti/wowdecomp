@@ -24,6 +24,7 @@ struct WorldStreamingView {
     CSimpleCamera* m_camera;
     float m_farClip;
     float m_objectMinZ;
+    float m_objectMaxZ;
 };
 
 // Persistent view inputs for shared map streaming and terrain consumers.

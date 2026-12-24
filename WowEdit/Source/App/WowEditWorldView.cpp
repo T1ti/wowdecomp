@@ -19,6 +19,7 @@
 #include "Engine/Source/Model2/M2Scene.h"
 #include "Engine/Source/Os/Time.h"
 #include "Engine/Source/Scrn/Scrn.h"
+#include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Services/Camera.h"
 #include "Engine/Source/Services/AsyncFile.h"
 #include "Engine/Source/Services/Texture.h"
@@ -330,7 +331,7 @@ static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
     const bool wholeTiles = !gameView && GetTerrainTiles(position, tiles);
     // The terrain's reach from the camera: the view distance's square, or the tiles' nearest edge.
     const float base = wholeTiles ? tiles.nearest : World::farClip;
-    WorldStreamingView streaming = { &camera, World::farClip, position.z - World::farClip };
+    WorldStreamingView streaming = { &camera, World::farClip, position.z - World::farClip, position.z + World::farClip };
     s_fogReach = wholeTiles ? fminf(World::farClip, tiles.nearestInside) : World::farClip;
     s_view.m_horizonFarClip = World::s_horizonFarClipScale * World::farClip + fmaxf(farZ - World::farClip, 0.0f);
 
@@ -670,6 +671,8 @@ static const float STITCH_HEIGHT = 6000.0f;
 // Direct3D 9's pixel centers.
 static const float STITCH_OFFSET_X = 0.5f;
 static const float STITCH_OFFSET_Y = -0.85f;
+// How long the editor renders tiles between looking at its input.
+static const uint32_t STITCH_PAINT_MS = 100;
 
 // A map tile from straight above, in the view's top left corner. The camera and the view are as before afterwards.
 static WOWEDITSTITCHFRAME RenderTile(uint32_t tile, const CRect& window) {
@@ -738,15 +741,8 @@ static WOWEDITSTITCHFRAME RenderTile(uint32_t tile, const CRect& window) {
     CBarrier::SetViewerPos(position);
     CWorldScene::SetCameraTarget(nullptr, WOWGUID{ 0 });
     UpdateDayNight(camera->Forward(), 0.0f);
-
-    // Once the terrain has loaded: the WMOs load by their distance from here, those high up (Darnassus, Ulduar) too.
-    C3Vector hit;
-
-    if (FindGroundBelow(position, hit)) {
-        ground = hit;
-    }
-
-    const WorldStreamingView streaming = { camera, tileSize, -STITCH_HEIGHT };
+    // Everything over the tile, however high (Tempest Keep is far above its terrain).
+    const WorldStreamingView streaming = { camera, tileSize, -STITCH_HEIGHT, STITCH_HEIGHT };
     C3Vector target = position + camera->Forward();
     // With the files it asks for loaded before it goes on.
     CMap::bPreload = 1;
@@ -813,8 +809,14 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
     uint32_t tile;
 
     if (WowEditMapStitcherGetTile(tile)) {
-        // Taken before the progress is drawn over it.
-        WowEditMapStitcherFrame(RenderTile(tile, window));
+        // As many as go in STITCH_PAINT_MS: one a paint would wait for the screen's refresh each time. The tiles are taken
+        // before the progress is drawn over them.
+        const uint32_t start = OsGetAsyncTimeMs();
+
+        do {
+            WowEditMapStitcherFrame(RenderTile(tile, window));
+        } while (WowEditMapStitcherGetTile(tile) && OsGetAsyncTimeMs() - start < STITCH_PAINT_MS);
+
         WowEditMapStitcherDraw();
         GxuDebugDrawRender(CWorldScene::s_activeWorldView);
     } else {

@@ -1363,6 +1363,7 @@ void World::PrepareAreaOfInterest(const C3Vector& position
 #ifdef WOWDECOMP_TOOL_FEATURES
     if (streaming) {
         CWorld::s_objectAreaOfInterest.b.z = fminf(CWorld::s_objectAreaOfInterest.b.z, streaming->m_objectMinZ);
+        CWorld::s_objectAreaOfInterest.t.z = fmaxf(CWorld::s_objectAreaOfInterest.t.z, streaming->m_objectMaxZ);
     }
 #endif
 
