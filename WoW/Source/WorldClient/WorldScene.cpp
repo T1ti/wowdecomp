@@ -3450,6 +3450,11 @@ CSortTable::CSortTable() {
 // OFFSET: 0x0079A790
 void CWorldScene::CullSortTable(CRect* rect) {
     CWorldScene::CreateOcclusionVolumes(&CWorldScene::s_activeWorldView, CWorldScene::s_frustumCorners, 0);
+#ifdef WOWDECOMP_TOOL_FEATURES
+    if (const WorldEditView* editorView = WorldEditGetView(); editorView && editorView->m_ignoreOcclusionVolumes) {
+        CWorldOcclusion::ClearVolumes();
+    }
+#endif
     STORM_ASSERT(frustumIndex < (32 - 1));
     CWorldScene::frustumIndex++;
     CWorldScene::frustumStack[CWorldScene::frustumIndex] = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];

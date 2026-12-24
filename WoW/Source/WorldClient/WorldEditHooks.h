@@ -37,6 +37,8 @@ struct WorldEditView {
     CRect m_terrainBounds;
     uint32_t m_terrainBufferCount;
     bool m_useTerrainOcclusion;
+    // The client's occlusion volumes (CWorldScene::CreateOcclusionVolumes) do not hide what is behind them.
+    bool m_ignoreOcclusionVolumes = false;
     bool m_allowPendingMapAssets;
     // Whole terrain tiles: the chunks World::PrepareAreaOfInterest loads and draws are this rect (chunk indices, as
     // CWorld::chunkRect), not the square the view distance gives.
@@ -163,8 +165,10 @@ void WorldEditSetHideDoodad(WORLDEDITHIDEDOODAD hideDoodad);
 // From CWorldScene::AddDoodadDefModelToModelScene.
 bool WorldEditHidesDoodad(const CMapDoodadDef* doodadDef);
 
-// The WMOs without their groups out of the players' reach (F_UNREACHABLE), for the map stitcher.
-void WorldEditSetHideUnreachableGroups(bool on);
+// Leaves WMO groups out, with their water and doodads, for the map stitcher (WorldEditHidesMapObjGroup). nullptr: only
+// See-Through WMOs does.
+typedef bool (*WORLDEDITHIDEMAPOBJGROUP)(const CMapObj* mapObj, uint32_t groupNum);
+void WorldEditSetHideMapObjGroup(WORLDEDITHIDEMAPOBJGROUP hideMapObjGroup);
 
 // The terrain's counts of the last frame against the limit, for the editor's frame stats; cleared by the editor.
 struct WorldEditTerrainStats {

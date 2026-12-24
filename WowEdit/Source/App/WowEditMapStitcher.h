@@ -14,7 +14,7 @@
 // - One gray light at every place, from where the game's sun is at noon. No fog, shadows or specular.
 // - The terrain has no holes.
 // - Doodads with a bounding radius of 6.25 yards or more (3 pixels) are in, but not trees and bushes.
-// - The groups of a WMO that players cannot reach (F_UNREACHABLE) are not in.
+// - The groups of a WMO that players cannot reach (F_UNREACHABLE) are not in, nor is Dalaran.
 // - The water has flat colors, without light or waves: Light.dbc's at noon, from the shallow to the deep one with the
 //   depth in the ADT, rivers and oceans alike. It is the light at each place, but in Outland the map's default one. The
 //   water of a WMO has its material's color (SMOMaterial::diffColor), at 75%.

@@ -208,15 +208,15 @@ bool WorldEditHidesDoodad(const CMapDoodadDef* doodadDef) {
     return s_hideDoodad && s_hideDoodad(doodadDef);
 }
 
-static bool s_hideUnreachableGroups;
+static WORLDEDITHIDEMAPOBJGROUP s_hideMapObjGroup;
 
-void WorldEditSetHideUnreachableGroups(bool on) {
-    s_hideUnreachableGroups = on;
+void WorldEditSetHideMapObjGroup(WORLDEDITHIDEMAPOBJGROUP hideMapObjGroup) {
+    s_hideMapObjGroup = hideMapObjGroup;
 }
 
 // Both bounds are the WMO's own (MOGI), in its space.
 bool WorldEditHidesMapObjGroup(const CMapObj* mapObj, uint32_t groupNum) {
-    if (s_hideUnreachableGroups && (mapObj->groupInfo[groupNum].flags & CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE)) {
+    if (s_hideMapObjGroup && s_hideMapObjGroup(mapObj, groupNum)) {
         return true;
     }
 

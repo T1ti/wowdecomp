@@ -717,6 +717,8 @@ static WOWEDITSTITCHFRAME RenderTile(uint32_t tile, const CRect& window) {
     s_view.m_terrainChunkBudget = 0;
     s_view.m_sortDistance = 2.0f * STITCH_HEIGHT;
     s_view.m_useTerrainOcclusion = false;
+    // Two of them are sheets under Dalaran, and would leave holes in the ground.
+    s_view.m_ignoreOcclusionVolumes = true;
     s_view.m_allowPendingMapAssets = false;
 
     const float half = 0.5f * tileSize;

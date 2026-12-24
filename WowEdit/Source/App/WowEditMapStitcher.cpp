@@ -27,8 +27,10 @@
 #include "WoW/Source/LiquidSystem/Liquid.h"
 #include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/CMapChunk.h"
+#include "WoW/Source/WorldClient/CMapObj.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
 #include "WoW/Source/WorldClient/MapDoodadDef.h"
+#include "WoW/Source/WorldClient/MapObjGroup.h"
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/World.h"
@@ -95,6 +97,12 @@ static void ApplyStitchLights(DayNight::DNInfo* info) {
 static bool HideDoodad(const CMapDoodadDef* doodadDef) {
     const char* name = doodadDef->model->m_shared->m_fileName;
     return doodadDef->sphere.r < MIN_DOODAD_RADIUS || SStrStrI(name, "tree") || SStrStrI(name, "bush");
+}
+
+// Dalaran and the rocks around it, by name: nothing else in the files tells them from what floats elsewhere and is in.
+static bool HideMapObjGroup(const CMapObj* mapObj, uint32_t groupNum) {
+    return (mapObj->groupInfo[groupNum].flags & CMapObjGroup::MOGP_FLAGS::F_UNREACHABLE) || SStrStrI(mapObj->wmoName, "\\ND_Dalaran.wmo")
+        || SStrStrI(mapObj->wmoName, "\\MH_Platform_0");
 }
 
 static CImVector ChunkLiquidColor(const C3Vector& position, int32_t liquidType, uint8_t depth) {
@@ -186,7 +194,7 @@ static void SetUpView() {
     WorldEditSetBackgroundColor(nullptr);
     WorldEditSetLights(ApplyStitchLights);
     WorldEditSetHideDoodad(HideDoodad);
-    WorldEditSetHideUnreachableGroups(true);
+    WorldEditSetHideMapObjGroup(HideMapObjGroup);
     SetIgnoreHoles(true);
 
     if (!s_whiteTexture) {
@@ -216,7 +224,7 @@ static void RestoreView() {
     WorldEditSetLiquidColors(nullptr);
     SetIgnoreHoles(false);
     WorldEditSetHideDoodad(nullptr);
-    WorldEditSetHideUnreachableGroups(false);
+    WorldEditSetHideMapObjGroup(nullptr);
     WorldEditSetLights(nullptr);
     WorldEditSetTerrainPass(s_saved.terrainPass);
     WowEditWorldSetTimeOfDay(s_saved.timeOfDay);
