@@ -890,7 +890,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five, MSH
 | MPRL edge index | 1136 / 1136 | – | – | 915 / 915 | 372 / 372 |
 | MPRL position (2 cm) | 1136, 1136 / 1136 | – | – | 907, 915 / 915 | 372, 372 / 372 |
 
-**[MSHD](#mshd)** is right on 29_18, 29_19, 46_52 and 60_1; on 32_23 the height is 101 for 106 (the water wheel's box). Not comparable: the root ADTs of 29_18 and 29_19 are not in the data folder, so their MPRR and MPRL cannot be generated.
+**[MSHD](#mshd)** is right on 29_18, 29_19, 46_52 and 60_1; on 32_23 the height is 101 for 106: **input data we do not have**. Its lowest object is the M2 STONETALONWATERWHEEL (uid 1117456), whose header box ends 37.70 yd below the origin in 1.12 and 2.4, 37.76 in 3.3.5 and 46.46 in 7.3.5; the file asks for more than 45.40 and at most 47.06, and with the 7.3.5 box the three numbers are the file's, 455 106 454. Not comparable: the root ADTs of 29_18 and 29_19 are not in the data folder, so their MPRR and MPRL cannot be generated.
 
 Each stage alone, 32_23:
 
@@ -941,7 +941,9 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 4. Object cover: a chunk of 46_52 the file splits with nothing near it (53 cells), and the last bit of a [ray's distance](#first-face) to a WMO's face.
 5. Floors under WMO liquid: whether they cut others, and the smallest normal z (between 0.144 and 0.300).
 6. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
-7. MSUR order: two places on the five tiles. 29_18 msur 1171 (FARM uid 1092755, a triangle of 0.06 yd²) stands at 2035 in ours; 46_52 msur 2934 and 2935 (ND_TUSKARR_HUT03) at 3055 and 3056, right when the model's floor at (3.94, 5.06, 1.03) is cut by the triangle at (5.07, 4.19, 2.02) before the one at (4.42, 4.36, 1.77). 29_18's shifts the target of most links from 29_19; it is right when the strip at (10057.11, 15584.60, 420.53) is not cut first by the triangle at (10057.31, 15584.34, 421.68) of the other FARM (uid 1092757), alone of 97 cuts tried one by one. In both cases a joined
+7. Order of the links on one edge: four edges of 3393 with several links differ on the four larger tiles: 29_19 msur 120 edge 2 (file 168, 176, 175, all in one leaf; ours 176, 175, 168, where 168 is the last part the cut made), 32_23 msur 641 edge 1 (569, 572, 570; ours 569, 570, 572, all joined), 46_52 msur 620 edge 1 (773, 774) and 9009 edge 1 (9055, 9010).
+   The two of 46_52 ask for the tree's cut at height −4 | −3 one yard higher or lower, as a box from −39 or −41 up would have it; the box is ND_WINTERORC_FORTRESS's own in the ADT, −40.056 to 252.296. How the box, the cells and the middle are rounded is not it: 36 ways on 120 tiles that reach below 0, neighbouring links in the wrong order of 46,759: ours 278, the best 276. Rounding the middle to 0 in the models' trees too loses 425 floors of 46_52 and 50 of 32_23.
+8. MSUR order: two places on the five tiles. 29_18 msur 1171 (FARM uid 1092755, a triangle of 0.06 yd²) stands at 2035 in ours; 46_52 msur 2934 and 2935 (ND_TUSKARR_HUT03) at 3055 and 3056, right when the model's floor at (3.94, 5.06, 1.03) is cut by the triangle at (5.07, 4.19, 2.02) before the one at (4.42, 4.36, 1.77). 29_18's shifts the target of most links from 29_19; it is right when the strip at (10057.11, 15584.60, 420.53) is not cut first by the triangle at (10057.31, 15584.34, 421.68) of the other FARM (uid 1092757), alone of 97 cuts tried one by one. In both cases a joined
    strip and an unjoined triangle; no distance in either cut is within 0.007 yd of the 0.05 yd limit, no edge near 0.0316, and the triangles do cut other floors first.
 8. Why the fences, giant barrels and ExcavationRopes were not baked.
 
