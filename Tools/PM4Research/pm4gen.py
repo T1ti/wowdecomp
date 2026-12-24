@@ -2735,6 +2735,10 @@ def link_floors(polys, tris, order, centres=None, made=None, lone=None, surfaces
     seg = tris if isinstance(tris, SegmentTest) else SegmentTest(tris)
     surfaces = surfaces or [None] * len(polys)
     found, shared = _facing_edges(polys)
+    first = {}              # an edge has one shared link: to the first of the others that have it too
+    for a, e, b in sorted(shared, key=lambda t: (t[0], t[1], order(t[0], t[2]))):
+        first.setdefault((a, e), b)
+    shared = [(a, e, b) for (a, e), b in first.items()]
     pairs, edges = {(a, b) for a, _, b in shared}, {(a, e) for a, e, _ in shared}       # these take no other link; B's edge f may be shared
     walls, tried = {}, []
     for a, e, b, f, near in found:
@@ -2750,6 +2754,7 @@ def link_floors(polys, tris, order, centres=None, made=None, lone=None, surfaces
         if q is not None:
             tried.append((a, b, not near, e, -_ring_area(q[0]) if near else 0.0, f, q))
     out = {(a, b): (1, e, None, None) for a, e, b in shared}
+    out = {k: v for k, v in out.items() if k[::-1] in out or (lone and lone(*k))}
     if not tried:
         return out
     # a portal's middle must be in sight of both polygons

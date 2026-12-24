@@ -212,7 +212,8 @@ Corpus counts: 0x01 670,499; 0x02 451,195; 0x04 54,724; 0x0A 64,048; 0x0C 23,411
 <a id="link-rule"></a>**Which links exist (flags 1, 2, A solved; 4, C mostly; `pm4gen.link_floors`).** Shared edges first. Then every polygon on its own: its collinear links, then its links over a gap, each edge by edge, and on an edge the other polygons [in order](#link-order). For polygon A's edge e and
 another polygon B:
 
-1. **Shared edge (1).** Both ends of B's edge are e's ends, reversed, within 10 mm on every axis (the pool's "same point"). No portal. The edge e, and the pair of polygons, take no other link; the other polygon's edge f may be shared with a third one.
+1. **Shared edge (1).** Both ends of B's edge are e's ends, reversed, within 10 mm on every axis (the pool's "same point"). No portal. **An edge has one such link** (none of 674,453 in the corpus has two), to the first in the [order](#link-order) of those that have the edge too, and it needs its counterpart: a floor that lies there twice (the bridges of ND_WINTERORC_FORTRESS have their faces double) keeps its links once, and the copy, without a link, [goes](#dropped-polygons).
+   The edge e, and the pair of polygons, take no other link; the other polygon's edge f may be shared with a third one.
 2. **Collinear (2).** Both ends of B's edge f lie within 0.1 yd of e's plane and f runs against e, however far away: f may lie wholly beside e (recorded up to 44 yd along the line) or over 5 yd higher; the portal alone decides. **3. Over a gap (4).** f is B's edge most opposed to e.
 4. The link needs [a portal](#portals) of 4 corners or more. Of several edges the first e that sees its portal counts, and there the f with the largest portal.
 5. **Line of sight.** The middle of each portal (A's and B's, summed in float32) must be in clear sight of **both** polygons' graph points, **0.33 yd up**. Collision faces block from both sides, also one the line only touches with its end (tolerance 0.000001 of its length, `SegmentTest.hit`); terrain does not. A WMO's face blocks up to [0.01 past its edges](#ray-slack), as for the cover; an M2's does not:
@@ -599,12 +600,12 @@ then cut parts in the order they were made, then joined ones; the same sight lin
 - **Per model, before the neighbour cut:** on 29_18 and 29_19 every lone floor of FARM and HumanTwoStory is kept on all placements or on none (`drop_consist.py` scratch). It still cuts its own model's floors: the drop comes after the own cut.
 - **Before or after the finish** makes no difference today.
 - It replaced the step groups (0.5 yd gap, 1.6 yd step, a wall test and the terrain as a node; [history](../Tools/PM4Research/wmo-floor-history.md#replaced-by-the-link-rule)): with both rules one ring less than with this one alone.
-- **Result** (drop off against on): 32_23 1898 → 1900 polygons right and 2010 → 1902 generated, 29_18 5758 → 5966 and 6184 → 5966, 29_19 812 → 848 and 878 → 848, 46_52 9173 → 9185 and 10122 → 9195, 60_1 1048 and 1081 → 1048.
+- **Result** (drop off against on): 32_23 1898 → 1900 polygons right and 2010 → 1902 generated, 29_18 5758 → 5966 and 6184 → 5966, 29_19 812 → 848 and 878 → 848, 46_52 9173 → 9185 and 10122 → 9191, 60_1 1048 and 1081 → 1048.
 - **The order decides 25 floors of the huts and the tower** that 46_52 lacks. Until 2026-12-24 a pair took its best portal, in no order: 46_52 9185 right of 9220 generated, 60_1 1049 generated. Other orders on 46_52 (gained / lost / generated): the tile's **+1 / −1 / 9195** (979 for 2100), creation order without the tree +1 / −16 / 9192, last made first
   +1 / −5 / 9197, nearest first +1 / −7 / 9203; in the tree with joined ones before parts +1 / −7 / 9192, parts last made first +1 / −6 / 9198, by place in the merged list +1 / −13 / 9195 and backwards +1 / −3 / 9198, unjoined and joined uncut ones mixed +1 / −2 / 9196. Leaf 1 generates one more, 4 the same, 66 loses 2415.
 - Witnesses: FARM's attic triangle (29_19, model (−4.91, −5.77, 8.65)), which shares 2.38 yd of level edge with a kept floor and has a ceiling 1.1–1.35 yd over it; Westfall_Human_FarmB's hearth (10 yd²) with the chimney
   standing on its centre; Westfall_Barn's 13 yd² stall with the divider through its centre.
-- **Open:** on 46_52 it drops 2100 (ND_TUSKARR_HUT01, 0.055 yd², no link in the file) and keeps ten the file lacks: six under 0.5 yd² in the huts and the tower, and 160 yd² of ND_WINTERORC_FORTRESS in four polygons around stored (27800, 24912, 11) that share edges with each other. 32_23 has two too many, the same 0.227 yd² triangle of two Westfall_Human_Farm.
+- **Open:** on 46_52 it drops 2100 (ND_TUSKARR_HUT01, 0.055 yd², no link in the file) and keeps six the file lacks, all under 0.5 yd², in the huts and the tower (ours 286, 773, 1617, 2430, 2431, 2962). 32_23 has two too many, the same 0.227 yd² triangle of two Westfall_Human_Farm.
 
 <a id="tool-versions"></a><a id="generator-versions-by-tile"></a>
 **Two tool versions: 50° and 53° (verified; `WMO_RELEASE_WALKABLE`, `models.release_wmo`).** In a WMO whose files are unchanged since the release client, no face steeper than **cos 50° = 0.642788** is floor or
@@ -856,7 +857,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 |---|---|---|---|---|---|
 | polygons (MSUR) in both | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9185 / 9189 | 1048 / 1048 |
 | MSUR class, vertex count, object height | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9185 / 9185 | 1048 / 1048 |
-| MSUR link count | 1890 / 1900 | 5944 / 5966 | 847 / 848 | 9102 / 9185 | 1046 / 1048 |
+| MSUR link count | 1890 / 1900 | 5944 / 5966 | 847 / 848 | 9113 / 9185 | 1046 / 1048 |
 | MSUR normal, triangles (2e-7) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4414, 4414 / 4415 | 807, 808 / 813 |
 | MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4770, 4770 / 4770 | 223, 227 / 235 |
 | MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4414, 4414 / 4415 | 807, 807 / 813 |
@@ -865,7 +866,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 | MSVT corners (1 mm) | 7343, 7343 / 7343 | 23164, 23164 / 23164 | 3262, 3262 / 3262 | 33483, 33484 / 33484 | 3379, 3406 / 3407 |
 | MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2129, 2131 / 2131 | 310, 310 / 310 | 4414, 4414 / 4415 | 811, 813 / 813 |
 | MSCN polygon points, 4+ corners (6 mm) | 1177, 1229 / 1229 | 3652, 3835 / 3835 | 516, 538 / 538 | 4186, 4769 / 4770 | 213, 235 / 235 |
-| MSLK flag 1 (+ ours only) | 2730 / 2730 | 5232 / 5232 | 754 / 754 | 11746 / 11746, +8 | 2192 / 2192 |
+| MSLK flag 1 (+ ours only) | 2730 / 2730 | 5232 / 5232 | 754 / 754 | 11746 / 11746 | 2192 / 2192 |
 | MSLK flag 2 | 1720 / 1723, +2 | 9426 / 9431, +9 | 1222 / 1222 | 9387 / 9397, +14 | 165 / 165 |
 | MSLK flag 4 | 240 / 245, +4 | 488 / 497, +1 | 46 / 46 | 1425 / 1453, +28 | 73 / 73, +2 |
 | flag byte, flag 2 links | 1720 / 1720 | 9426 / 9426 | 1222 / 1222 | 9384 / 9387 | 165 / 165 |
@@ -907,7 +908,7 @@ Each stage alone, 32_23:
 | | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
 | WMO floors | **1349 / 1349** | **5734 / 5734** | **766 / 766** | 9185 / 9189 (99.96%) | **1048 / 1048** |
-| generated | 1351 | 5734 | 766 | 9195 | 1048 |
+| generated | 1351 | 5734 | 766 | 9191 | 1048 |
 | M2 floors | 551 / 551 | 232 / 232 | 82 / 82 | | |
 
 Each rule turned off alone (gained / lost): the [tree](#yard-tree) of the own cut (against the octree before it) 32_23 0 / −40, 46_52 +20 / −536, the others 0; the tile's 29_18 0 / −148, 29_19 0 / −11, the others 0; on older pipelines the [one list](#tile-list) 0 / −6, +13 / −225, +1 / −59, +2 / −31, 0 / −1.
@@ -936,7 +937,8 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 4. Object cover: a chunk of 46_52 the file splits with nothing near it (53 cells), and the last bit of a [ray's distance](#first-face) to a WMO's face.
 5. Floors under WMO liquid: whether they cut others, and the smallest normal z (between 0.144 and 0.300).
 6. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
-7. MSUR order: two places on the five tiles. 29_18 msur 1171 (FARM uid 1092755, a triangle of 0.06 yd²) stands at 2035 in ours; 46_52 msur 2934 and 2935 (ND_TUSKARR_HUT03) at 3055 and 3056, right when the model's floor at (3.94, 5.06, 1.03) is cut by the triangle at (5.07, 4.19, 2.02) before the one at (4.42, 4.36, 1.77). 29_18's shifts the target of most links from 29_19.
+7. MSUR order: two places on the five tiles. 29_18 msur 1171 (FARM uid 1092755, a triangle of 0.06 yd²) stands at 2035 in ours; 46_52 msur 2934 and 2935 (ND_TUSKARR_HUT03) at 3055 and 3056, right when the model's floor at (3.94, 5.06, 1.03) is cut by the triangle at (5.07, 4.19, 2.02) before the one at (4.42, 4.36, 1.77). 29_18's shifts the target of most links from 29_19; it is right when the strip at (10057.11, 15584.60, 420.53) is not cut first by the triangle at (10057.31, 15584.34, 421.68) of the other FARM (uid 1092757), alone of 97 cuts tried one by one. In both cases a joined
+   strip and an unjoined triangle; no distance in either cut is within 0.007 yd of the 0.05 yd limit, no edge near 0.0316, and the triangles do cut other floors first.
 8. Why the fences, giant barrels and ExcavationRopes were not baked.
 
 ## Ruled out: do not retry
