@@ -574,16 +574,18 @@ follow the line exactly 2 yd straight up under a sloping walkable face, the side
 **2. Inside solids: not used.** An inside-solid test costs more than it gains; the roof of WestfallShed 1113214 runs through a wall and is kept.
 
 <a id="dropped-polygons"></a>**3. No link, no floor (`WMO_LINK_DROP`, `pm4gen._linked_floors`; verified on the original tiles).** A stage-1 polygon without a [link](#link-rule) to another polygon of its own model,
-past that model's own collision, is dropped, as a floor and as a cutter of other objects.
+past that model's own collision, is dropped, as a floor and as a cutter of other objects. **The links are a tile's, made by the same routine:** the others in the order of the model's own [tree](#yard-tree) (leaf 2), in a leaf uncut polygons,
+then cut parts in the order they were made, then joined ones; the same sight lines, and portals of links that find no counterpart cover too.
 
 - **Per model, before the neighbour cut:** on 29_18 and 29_19 every lone floor of FARM and HumanTwoStory is kept on all placements or on none (`drop_consist.py` scratch). It still cuts its own model's floors: the drop comes after the own cut.
-- **Before the finish:** the floors the file keeps without a link (32_23 msur 884 and 1087, 29_19 671 and 749, all one HumanTwoStory triangle; most of the 46_52 ones) have links to slivers the finish then removes. Tested after the finish
-  32_23 / 29_18 / 29_19 / 46_52 lose 2 / 10 / 2 / 5.
+- **Before or after the finish** makes no difference today.
 - It replaced the step groups (0.5 yd gap, 1.6 yd step, a wall test and the terrain as a node; [history](../Tools/PM4Research/wmo-floor-history.md#replaced-by-the-link-rule)): with both rules one ring less than with this one alone.
-- **Result:** 32_23 +1, 29_18 +146 / −5, 29_19 +24 / −2, 46_52 +6 / −16; generated polygons without recorded floor under half of them 987 → 150 (32_23 3, 29_18 19, 29_19 1, 46_52 125, 60_1 2); 60_1 now generates the recorded number, 1048.
+- **Result** (drop off against on): 32_23 1898 → 1900 polygons right and 2010 → 1902 generated, 29_18 5758 → 5966 and 6184 → 5966, 29_19 812 → 848 and 878 → 848, 46_52 9173 → 9185 and 10122 → 9195, 60_1 1048 and 1081 → 1048.
+- **The order decides 25 floors of the huts and the tower** that 46_52 lacks. Until 2026-12-24 a pair took its best portal, in no order: 46_52 9185 right of 9220 generated, 60_1 1049 generated. Other orders on 46_52 (gained / lost / generated): the tile's **+1 / −1 / 9195** (979 for 2100), creation order without the tree +1 / −16 / 9192, last made first
+  +1 / −5 / 9197, nearest first +1 / −7 / 9203; in the tree with joined ones before parts +1 / −7 / 9192, parts last made first +1 / −6 / 9198, by place in the merged list +1 / −13 / 9195 and backwards +1 / −3 / 9198, unjoined and joined uncut ones mixed +1 / −2 / 9196. Leaf 1 generates one more, 4 the same, 66 loses 2415.
 - Witnesses: FARM's attic triangle (29_19, model (−4.91, −5.77, 8.65)), which shares 2.38 yd of level edge with a kept floor and has a ceiling 1.1–1.35 yd over it; Westfall_Human_FarmB's hearth (10 yd²) with the chimney
   standing on its centre; Westfall_Barn's 13 yd² stall with the divider through its centre.
-- **Open:** on 46_52 the drop loses 16 exact rings (11 of them without a link in the file too) and 125 stay that it lacks, 84 of them in the huts.
+- **Open:** on 46_52 it drops 2100 (ND_TUSKARR_HUT01, 0.055 yd², no link in the file) and keeps ten the file lacks: six under 0.5 yd² in the huts and the tower, and 160 yd² of ND_WINTERORC_FORTRESS in four polygons around stored (27800, 24912, 11) that share edges with each other. 32_23 has two too many, the same 0.227 yd² triangle of two Westfall_Human_Farm.
 
 <a id="tool-versions"></a><a id="generator-versions-by-tile"></a>
 **Two tool versions: 50° and 53° (verified; `WMO_RELEASE_WALKABLE`, `models.release_wmo`).** In a WMO whose files are unchanged since the release client, no face steeper than **cos 50° = 0.642788** is floor or
@@ -835,26 +837,26 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 |---|---|---|---|---|---|
 | polygons (MSUR) in both | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9185 / 9189 | 1048 / 1048 |
 | MSUR class, vertex count, object height | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9185 / 9185 | 1048 / 1048 |
-| MSUR link count | 1890 / 1900 | 5944 / 5966 | 847 / 848 | 9089 / 9185 | 1046 / 1048 |
+| MSUR link count | 1890 / 1900 | 5944 / 5966 | 847 / 848 | 9102 / 9185 | 1046 / 1048 |
 | MSUR normal, triangles (2e-7) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4414, 4414 / 4415 | 807, 808 / 813 |
 | MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3831, 3831 / 3834 | 538, 538 / 538 | 4770, 4770 / 4770 | 223, 227 / 235 |
 | MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4414, 4414 / 4415 | 807, 807 / 813 |
 | MSUR distance, 4+ corners (2 mm) | 1229, 1229 / 1229 | 3831, 3831 / 3834 | 538, 538 / 538 | 4770, 4770 / 4770 | 223, 226 / 235 |
 | next pair in the same order | 1899 / 1899 | 5963 / 5965 | 847 / 847 | 9183 / 9184 | 1047 / 1047 |
-| MSVT corners (1 mm) | 7343, 7343 / 7343 | 23164, 23164 / 23164 | 3262, 3262 / 3262 | 33481, 33482 / 33484 | 3379, 3406 / 3407 |
+| MSVT corners (1 mm) | 7343, 7343 / 7343 | 23164, 23164 / 23164 | 3262, 3262 / 3262 | 33483, 33484 / 33484 | 3379, 3406 / 3407 |
 | MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2129, 2131 / 2131 | 310, 310 / 310 | 4414, 4414 / 4415 | 811, 813 / 813 |
 | MSCN polygon points, 4+ corners (6 mm) | 1177, 1229 / 1229 | 3651, 3835 / 3835 | 516, 538 / 538 | 4186, 4769 / 4770 | 213, 235 / 235 |
-| MSLK flag 1 (+ ours only) | 2730 / 2730 | 5232 / 5232 | 754 / 754 | 11742 / 11742, +8 | 2192 / 2192 |
-| MSLK flag 2 | 1720 / 1723, +2 | 9426 / 9431, +9 | 1222 / 1222 | 9385 / 9395, +14 | 165 / 165 |
-| MSLK flag 4 | 240 / 245, +4 | 488 / 497, +1 | 46 / 46 | 1423 / 1453, +28 | 73 / 73, +2 |
-| flag byte, flag 2 links | 1720 / 1720 | 9426 / 9426 | 1222 / 1222 | 9382 / 9385 | 165 / 165 |
-| flag byte, flag 4 links | 240 / 240 | 488 / 488 | 46 / 46 | 1419 / 1423 | 73 / 73 |
-| edge index, flag 2 links | 1720 / 1720 | 9424 / 9426 | 1222 / 1222 | 9383 / 9385 | 165 / 165 |
-| MSCN link points, flag 1 (3 mm) | 2730, 2730 / 2730 | 5230, 5232 / 5232 | 754, 754 / 754 | 11742, 11742 / 11742 | 2188, 2192 / 2192 |
-| MSCN link points, flag 2 (3 mm) | 1716, 1720 / 1720 | 9378, 9425 / 9426 | 1220, 1222 / 1222 | 9244, 9375 / 9385 | 125, 163 / 165 |
-| MSCN link points, flag 4 (3 mm) | 239, 239 / 240 | 485, 487 / 488 | 43, 45 / 46 | 1370, 1404 / 1423 | 71, 73 / 73 |
-| MSPV portal corners, flag 2 (1 cm) | 6861, 6903 / 6904 | 37788, 37849 / 37863 | 4886, 4896 / 4896 | 36954, 38021 / 38032 | 559, 660 / 664 |
-| MSPV portal corners, flag 4 (1 cm) | 934, 957 / 960 | 1956, 1966 / 1966 | 178, 185 / 188 | 5337, 5771 / 5788 | 286, 298 / 298 |
+| MSLK flag 1 (+ ours only) | 2730 / 2730 | 5232 / 5232 | 754 / 754 | 11746 / 11746, +8 | 2192 / 2192 |
+| MSLK flag 2 | 1720 / 1723, +2 | 9426 / 9431, +9 | 1222 / 1222 | 9387 / 9397, +14 | 165 / 165 |
+| MSLK flag 4 | 240 / 245, +4 | 488 / 497, +1 | 46 / 46 | 1425 / 1453, +28 | 73 / 73, +2 |
+| flag byte, flag 2 links | 1720 / 1720 | 9426 / 9426 | 1222 / 1222 | 9384 / 9387 | 165 / 165 |
+| flag byte, flag 4 links | 240 / 240 | 488 / 488 | 46 / 46 | 1421 / 1425 | 73 / 73 |
+| edge index, flag 2 links | 1720 / 1720 | 9424 / 9426 | 1222 / 1222 | 9385 / 9387 | 165 / 165 |
+| MSCN link points, flag 1 (3 mm) | 2730, 2730 / 2730 | 5230, 5232 / 5232 | 754, 754 / 754 | 11746, 11746 / 11746 | 2188, 2192 / 2192 |
+| MSCN link points, flag 2 (3 mm) | 1716, 1720 / 1720 | 9378, 9425 / 9426 | 1220, 1222 / 1222 | 9246, 9377 / 9387 | 125, 163 / 165 |
+| MSCN link points, flag 4 (3 mm) | 239, 239 / 240 | 485, 487 / 488 | 43, 45 / 46 | 1372, 1406 / 1425 | 71, 73 / 73 |
+| MSPV portal corners, flag 2 (1 cm) | 6861, 6903 / 6904 | 37788, 37849 / 37863 | 4886, 4896 / 4896 | 36962, 38029 / 38040 | 559, 660 / 664 |
+| MSPV portal corners, flag 4 (1 cm) | 934, 957 / 960 | 1956, 1966 / 1966 | 178, 185 / 188 | 5345, 5779 / 5796 | 286, 298 / 298 |
 | links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 127 / 127 | 41 / 41 |
 | links to other tiles, flag 2 | 2 / 2 | 89 / 89 | 89 / 89 | 101 / 101 | 12 / 12 |
 | links to other tiles, flag 4 | 0 / 0 | 14 / 15, +1 | 10 / 10, +1 | 8 / 9 | 0 / 0 |
@@ -886,17 +888,17 @@ Each stage alone, 32_23:
 | | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
 | WMO floors | **1349 / 1349** | **5734 / 5734** | **766 / 766** | 9185 / 9189 (99.96%) | **1048 / 1048** |
-| generated | 1351 | 5734 | 766 | 9220 | 1049 |
+| generated | 1351 | 5734 | 766 | 9195 | 1048 |
 | M2 floors | 551 / 551 | 232 / 232 | 82 / 82 | | |
 
 Each rule turned off alone (gained / lost): the [tree](#yard-tree) of the own cut (against the octree before it) 32_23 0 / −40, 46_52 +20 / −536, the others 0; the tile's 29_18 0 / −148, 29_19 0 / −11, the others 0; on older pipelines the [one list](#tile-list) 0 / −6, +13 / −225, +1 / −59, +2 / −31, 0 / −1.
 
 <a id="misses"></a>
-**Where the misses are.** 4 of the 18086 recorded rings are missed, all on 46_52: msur 72 (ND_WINTERORC_TOWER), 979 (ND_TUSKARR_HUT04), 1425 (ND_TUSKARR_HUT01) and 7752 (ND_WINTERORC_FORTRESS). Every sharp corner of the own cut is right on these four models.
+**Where the misses are.** 4 of the 18086 recorded rings are missed, all on 46_52: msur 72 (ND_WINTERORC_TOWER), 1425 and 2100 (ND_TUSKARR_HUT01) and 7752 (ND_WINTERORC_FORTRESS). Every sharp corner of the own cut is right on these three models.
 
 - <a id="height-step"></a>**One float32 step in a corner the own cut makes** decides floors. With the file's value on the shared corner 661, 663, 616, 752 and 753 come out right. The other eight this explained (29_18 msur 202, 204, 1083; 46_52 5037, 5039, 4934, 5441, 5442) came with the [arithmetic by age](#three-arithmetics).
   616, 661, 663, 752, 753, 164, 26, 27 and 3663 came with the builds of 3.0 age.
-- 46_52 msur 979: our stage 1 keeps a 0.31 yd² polygon (normal z 0.606) the file does not have, and it cuts this floor. Not explained: 72, 1425, 7752.
+- 46_52 msur 979 came with [the order of a model's links](#dropped-polygons): a 0.31 yd² polygon that cut it is dropped now. The same order drops 2100. Not explained: 72, 1425, 7752.
 - **Other tiles** (215 WMO models with rings on two or more placements, without neighbours; `s1bench.py` scratch): 30740 of 31346 different rings (98%). Whole tiles with every object at its real place (29 tiles, `own_z_tile.py` scratch): 49322 of 50692 WMO rings (97.3%), 172 more than before the model's corner pool.
 
 <a id="work"></a>**The work, in order of payoff:**

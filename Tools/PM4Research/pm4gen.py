@@ -132,7 +132,6 @@ LINK_GAP = 1.0  # yd: a gap link's part of B's edge lies at most this far in fro
 LINK_COVER_OFF, LINK_COVER_SIDE = .05, .004  # yd: a gap link is refused when its portal's middle lies in another portal of the floor, less than
 # this off that one's plane and this far past its sides
 LINK_EYE = .33  # yd: the sight line starts this far over the polygon's centre (one foot) and ends in the portal's middle
-LINK_COVER = True  # in a model: a gap link is refused when a collinear link's portal on the same edge holds its portal's middle
 
 LINK_ON = 0.01  # yd: a wall corner this close to a clipping plane is on it
 LINK_STEP = 2 / 3  # yd: flag 8 when fewer than two of the portal's corners are this close (two feet) to the floor's plane
@@ -173,7 +172,7 @@ OWN_PASS_LIMIT = 200  # safety: passes over one list (_own_cut_passes, _list_pas
 WMO_STAGE1_FINISH = True
 
 # a stage-1 polygon without a link to another one of its model (_linked_floors, before the finish) is dropped, as a floor and
-# as a cutter of other objects; 'finished': tested after the finish (loses the 4 + 6 floors the file keeps without a link)
+# as a cutter of other objects; 'finished': tested after the finish (today the same)
 WMO_LINK_DROP = True
 
 # ---- stage 2: one list over the tile (_one_list)
@@ -1722,14 +1721,15 @@ _Cutter = collections.namedtuple('_Cutter', 'ring group sources')       # an own
 _Row = collections.namedtuple('_Row', 'loop group key ring corners cut')
 
 
-_Pieces = collections.namedtuple('_Pieces', 'rings group key source uncut made seams')   # per piece of the own cut, see _wmo_pieces
+_Pieces = collections.namedtuple('_Pieces', 'rings group key source uncut made rank seams')   # per piece of the own cut, see _wmo_pieces
 _Stage1 = collections.namedtuple('_Stage1', 'verts rings members pieces')      # _wmo_stage1: ring i of indices into verts, made of the pieces members[i]
 
 
 def _wmo_pieces(o, others=None, sources=None):
     """The own cut of a WMO, in model space: _Pieces, or None without a floor. The walkable faces merged (_precut_polygons), cut under
-    the WMO's own floors (_own_cut). Per piece: its ring, WMO group, merge key, polygon it comes from, whether nothing cut it."""
-    global _SEAM_EDGES, _INPLACE_FINISHED, _INPLACE_ORDER, _INPLACE_ALL
+    the WMO's own floors (_own_cut). Per piece: its ring, WMO group, merge key, polygon it comes from, whether nothing cut it, when it was
+    made (_CUT_RANKS)."""
+    global _SEAM_EDGES, _INPLACE_FINISHED, _INPLACE_ORDER, _INPLACE_ALL, _CUT_RANKS
     g, t, L, f, gs = wmo_collision(o['m']['file'])
     if not len(L):
         return None
@@ -1757,8 +1757,9 @@ def _wmo_pieces(o, others=None, sources=None):
             pieces = _ruled_out('_order_own_pieces')(pieces, polys)
     else:
         pieces = _ruled_out('_cut_triangles')(L, keep, cutters)
-    out = _Pieces([], [], [], [], [], [], seams)
-    for j, P in pieces:
+        _CUT_RANKS = [(0, i) for i in range(len(pieces))]
+    out = _Pieces([], [], [], [], [], [], [], seams)
+    for (j, P), rank in zip(pieces, _CUT_RANKS):
         if WMO_PIECE_MIN_AREA and area3d(np.asarray(P, np.float64)) < WMO_PIECE_MIN_AREA:
             continue
         P = np.asarray(P, np.float64)
@@ -1770,6 +1771,7 @@ def _wmo_pieces(o, others=None, sources=None):
         out.source.append((j, polys if WMO_CUT_POLYGONS else None))
         out.uncut.append(whole)
         out.made.append(not whole or len(receiver_sources[j]) > 1 if WMO_CUT_POLYGONS else True)
+        out.rank.append(rank)
     return out if out.rings else None
 
 
@@ -1802,7 +1804,7 @@ def _wmo_stage1(o, others=None, sources=None):
         verts, rings, members = _ruled_out('_stage1_welded')(gs, pieces)
     for when in (True, 'finished'):
         if WMO_LINK_DROP == when:
-            linked = _linked_floors(o['m']['file'], verts, rings)
+            linked = _linked_floors(o['m']['file'], verts, rings, [pieces.rank[q['members'][0]] if len(q['members']) == 1 else (2, i) for i, q in enumerate(members)])
             rings, members = [q for q, ok in zip(rings, linked) if ok], [q for q, ok in zip(members, linked) if ok]
         if when is True:
             verts, rings, members = _finish_stage1(o, verts, rings, members, pieces)
@@ -1916,9 +1918,9 @@ def _flag_key():
 
 
 def _own_cut(o, L, walk, keep, vertices, tris, polys, g, receiver_sources, cutters, plane0):
-    """A WMO's own cut: ([(polygon index, piece)], partition seams of the older cuts), with _CUT_TAGS. The same for every
+    """A WMO's own cut: ([(polygon index, piece)], partition seams of the older cuts), with _CUT_TAGS and _CUT_RANKS. The same for every
     placement of a model (model space), so it is cached on all of its inputs (OWN_CUT_CACHE)."""
-    global _CUT_TAGS, _SPLIT_ON_ALL_ON
+    global _CUT_TAGS, _CUT_RANKS, _SPLIT_ON_ALL_ON
     g0, t0 = wmo_collision(o['m']['file'])[:2]
     rings, cutter_groups = [c.ring for c in cutters], [c.group for c in cutters]
     # _export_only: the ordinary collision fan, without the older cuts' floor-only subdivisions
@@ -1935,16 +1937,17 @@ def _own_cut(o, L, walk, keep, vertices, tris, polys, g, receiver_sources, cutte
             h.update(b'|')
         key = (o['m']['file'], h.hexdigest(), subdivision is None, newer, _IN_OWN_CASCADE, _flag_key())
     if key is not None and key in _OWN_CUT_CACHE:
-        pieces, seams, tags, changed = _OWN_CUT_CACHE[key]
-        pieces, seams, _CUT_TAGS = [(j, np.array(P)) for j, P in pieces], list(seams), list(tags)
+        pieces, seams, tags, ranks, changed = _OWN_CUT_CACHE[key]
+        pieces, seams, _CUT_TAGS, _CUT_RANKS = [(j, np.array(P)) for j, P in pieces], list(seams), list(tags), list(ranks)
     else:
         if passes:
             pieces, seams = _own_cut_passes(polys, g, rings, cutter_groups, subdivision=subdivision)
         else:
             pieces, seams = _ruled_out('_own_cut_older')(o, L, keep, vertices, tris, polys, g, rings, cutter_groups, plane0, subdivision, newer)
+            _CUT_RANKS = [(0, i) for i in range(len(pieces))]
         changed = subdivision is not None and subdivision.get('changed')
         if key is not None:
-            _OWN_CUT_CACHE[key] = ([(j, np.array(P)) for j, P in pieces], list(seams), list(_CUT_TAGS), changed)
+            _OWN_CUT_CACHE[key] = ([(j, np.array(P)) for j, P in pieces], list(seams), list(_CUT_TAGS), list(_CUT_RANKS), changed)
     _SPLIT_ON_ALL_ON = False        # set for the older cuts only (_own_cut_older, _cut_by_others)
     if changed:
         o['_separate_export'] = True
@@ -1998,7 +2001,7 @@ class _Tree:
 
 
 def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdivision, **options):
-    """A WMO's own cut (WMO_OWN_INPLACE='passes'): [(receiver row, piece)] in list order, with _CUT_TAGS.
+    """A WMO's own cut (WMO_OWN_INPLACE='passes'): [(receiver row, piece)] in list order, with _CUT_TAGS and _CUT_RANKS.
 
     The WMO's floors are one list, in source order (group, first triangle), that both cuts and is cut. A pass walks the list; a floor
     that an entry cuts leaves it, and its parts (_clip_cut_piece) go to the front, where this pass does not look again: one cutter per
@@ -2006,7 +2009,7 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
     header box (_Tree), in a leaf the uncut polygons first, those the merge never joined before the joined ones, then the parts as they were made."""
     if OWN_CUT_ORDER == 'groups':
         return _ruled_out('_own_cut_groups')(receivers, receiver_groups, cutters, cutter_groups, subdivision=subdivision, **options)
-    global _CUT_TAGS
+    global _CUT_TAGS, _CUT_RANKS
     clearance = M2_CLEARANCE
     row_src, cut_src = subdivision['receiver_sources'], subdivision['cutter_sources']
     ring = lambda P: [tuple(q) for q in np.asarray(P, np.float32 if WMO_CLIP_F32 else np.float64).tolist()]
@@ -2044,13 +2047,13 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
                 live[e.seed].remove(e)
                 for P in parts:
                     made += 1
-                    live[e.seed].append(_Floor(-made, e.seed, e.row, P, P, (c.seed, c.seed if e.tag[1] < 0 else e.tag[1]), (1, made, 0)))
+                    live[e.seed].append(_Floor(-made, e.seed, e.row, P, P, (c.seed, c.seed if e.tag[1] < 0 else e.tag[1]), (1, made)))
                 break
         if not touched:
             break
         changed = touched
     rows = sorted((e for es in live for e in es if e.row >= 0), key=lambda e: e.at)
-    _CUT_TAGS = [e.tag for e in rows]
+    _CUT_TAGS, _CUT_RANKS = [e.tag for e in rows], [e.rank for e in rows]
     subdivision['changed'] = False
     return [(e.row, np.array(e.ring)) for e in rows], []
 
@@ -2509,12 +2512,11 @@ def sight(objs):
                        slack=np.concatenate([np.zeros(0)] + [np.full(len(o['tris']), WMO_RAY_SLACK if o['kind'] == 'wmo' else 0.0) for o in objs]))
 
 
-def link_floors(polys, tris, centres=None, made=None, order=None, lone=None):
+def link_floors(polys, tris, order, centres=None, made=None, lone=None):
     """The links of a set of floor polygons (stored frame, or a model's): {(A, B): (flags, e, portal or None, f)}, both directions.
     tris: the collision triangles that block a sight line, or a SegmentTest of them. centres: the polygons' graph points
     (default fan_centre); made: per polygon, see floor_frame (default all). order: f(a, b) -> sort key, the order in which polygon a meets the
-    others: a tile's links (_edge_links), the sight line's ends in float32; None: a model's. lone: f(a, b), this link stays
-    without its counterpart. flags: 1 a full shared edge, else 2 collinear or 4 over a gap, + 8 when the portal opens over a step of LINK_STEP (docs/PM4.md; 0x10, both in a destructible building, is not made)."""
+    others. lone: f(a, b), this link stays without its counterpart. flags: 1 a full shared edge, else 2 collinear or 4 over a gap, + 8 when the portal opens over a step of LINK_STEP (docs/PM4.md; 0x10, both in a destructible building, is not made)."""
     polys = [np.asarray(p, float) for p in polys]
     if len(polys) < 2:
         return {}
@@ -2539,42 +2541,11 @@ def link_floors(polys, tris, centres=None, made=None, order=None, lone=None):
     if not tried:
         return out
     # a portal's middle must be in sight of both polygons
-    middle, eye = np.array([np.mean(t[6][0], 0) for t in tried]), C + [0, 0, LINK_EYE]
-    if order:
-        middle, eye = np.array([_portal_middle(t[6][0]) for t in tried]), np.float32(eye).astype(float)
+    middle, eye = np.array([_portal_middle(t[6][0]) for t in tried]), np.float32(C + [0, 0, LINK_EYE]).astype(float)
     clear = ~seg.hit(eye[[t[0] for t in tried]], middle) & ~seg.hit(eye[[t[1] for t in tried]], middle)
 
-    def link(k, t):
-        q, e = t[6][0], t[3]
-        out[k] = ((4 if t[2] else 2) | (8 if _step_up(walls[k[0]], q) else 0), e, q, t[5])
-    if order:
-        for k, t in _edge_links(tried, clear.tolist(), order, lone, [(a, e, polys[a]) for a, e, _ in shared]).items():
-            link(k, t)
-        return out
-    # per ordered pair the first edge of A that sees a portal, collinear ones first, and there the largest portal
-    best, collinear = {}, set()
-    for t, ok in sorted(zip(tried, clear.tolist()), key=lambda t: t[0][:6]):
-        if not t[2]:
-            collinear.add((t[0], t[1]))
-        if ok:
-            best.setdefault((t[0], t[1]), t)
-    on = collections.defaultdict(list)      # the collinear portals on an edge
-    best = {k: t for k, t in best.items() if (k[1], k[0]) in best}
-    for k, t in best.items():
-        if not t[2]:
-            on[t[0], t[3]].append(t[6][0])
-
-    def middle_covered(k):
-        a, b, _, e, _, f, q = best[k]
-        return any(_in_portal(q[0], R) for R in on.get((a, e), ()))
-    for k in [k for k, t in best.items() if t[2] and k[0] < k[1]]:
-        back = (k[1], k[0])
-        if not best[back][2]:
-            continue
-        if k in collinear or back in collinear or (LINK_COVER and (middle_covered(k) or middle_covered(back))):
-            del best[k], best[back]
-    for k, t in best.items():
-        link(k, t)
+    for k, t in _edge_links(tried, clear.tolist(), order, lone, [(a, e, polys[a]) for a, e, _ in shared]).items():
+        out[k] = ((4 if t[2] else 2) | (8 if _step_up(walls[k[0]], t[6][0]) else 0), t[3], t[6][0], t[5])
     return out
 
 
@@ -2626,30 +2597,23 @@ def _covered(m, e, taken):
     return False
 
 
-def _in_portal(Q, R):
-    """The middle of portal Q lies in portal R; both stand on one edge plane."""
-    R = np.asarray(R)
-    q = np.mean(Q, 0)
-    k = 0 if np.ptp(R[:, 0]) > np.ptp(R[:, 1]) else 1
-    x, z = R[:, k], R[:, 2]
-    s = (np.roll(x, -1) - x) * (q[2] - z) - (np.roll(z, -1) - z) * (q[k] - x)
-    return bool(np.all(s > 0) or np.all(s < 0))
-
-
 def _step_up(A, Q):
     """Portal Q of polygon A opens over a step: fewer than two of its corners are within LINK_STEP of A's plane, over or under it."""
     return sum(abs(_dot32(A.n, q, 'xyz') + A.d) / A.n[2] <= LINK_STEP for q in Q) < 2
 
 
-def _linked_floors(file, verts, rings):
-    """Which of a model's stage-1 polygons have a link to another one, past the model's own collidable faces."""
+def _linked_floors(file, verts, rings, ranks):
+    """Which of a model's stage-1 polygons have a link to another one, past the model's own collidable faces: the links of a tile
+    (link_floors) in the tree of the model's own cut. ranks: when each polygon was made, as in _one_list."""
     if not rings:
         return []
     h = hashlib.sha1(np.ascontiguousarray(verts).tobytes())
-    h.update(repr([[int(v) for v in r] for r in rings]).encode())
+    h.update(repr([[int(v) for v in r] for r in rings] + ranks).encode())
     key = (file, h.hexdigest(), _flag_key())
     if key not in _LINKED_CACHE:
-        linked = {i for i, _ in link_floors([verts[np.asarray(r)] for r in rings], wmo_collision(file)[2])}
+        polys = [verts[np.asarray(r)] for r in rings]
+        first, box = _Tree(*models.wmo_box(file), OWN_TREE_LEAF).first, [(*p.min(0), *p.max(0)) for p in polys]
+        linked = {i for i, _ in link_floors(polys, wmo_collision(file)[2], lambda a, b: (first(box[a], box[b]), ranks[b]), made=[r[0] > 0 or r[1] for r in ranks])}
         _LINKED_CACHE[key] = [i in linked for i in range(len(rings))]
     return _LINKED_CACHE[key]
 
@@ -2692,7 +2656,7 @@ def tile_links(x, y, polys, objs, around=None):
         t, (s, j) = tiles[a][0], tiles[b]
         return (s != t, s) + ((trees[t].first(box[a], box[b]), sets[b]['rank']) if s == t else ((), (j,)))
     out = [[] for _ in polys]
-    for (a, b), (flags, e, portal, _) in link_floors([q['raw'] for q in sets], sight(solid), [q['mscn'] for q in sets], [q['made'] for q in sets], order,
+    for (a, b), (flags, e, portal, _) in link_floors([q['raw'] for q in sets], sight(solid), order, [q['mscn'] for q in sets], [q['made'] for q in sets],
                                                        lambda a, b: tiles[a][0] != tiles[b][0]).items():
         if a < len(polys):
             out[a].append((flags, e) + tiles[b] + (portal, order(a, b)))
@@ -2816,6 +2780,7 @@ _TILE_FLOORS = None  # (x, y, key of the objects, {id(object): polygons}) of the
 # per output piece of the last clip_cut / subtract_cut / own cut: (last cutter index that changed it, first one), (-1,
 # -1) if never cut
 _CUT_TAGS = []
+_CUT_RANKS = []  # when each was made: (0, joined, place) as the merge left it, (1, number) a part of the cut
 
 # ---- test and diagnosis hooks (off: None)
 WMO_OWN_CUTTER_FILTER = None  # f(placement, model-space cutter polygon) -> keep it as a cutter

@@ -94,5 +94,6 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | a collinear link to an edge wholly beside, at any distance; cover by every portal of the polygon, on tiles only (`link_floors`, 2026-12-24) | 5734 / 5734 | 9176 / 9222 | 1349 / 1349 | | 766 / 766 | 0 |
 | a face at the very end of a sight line blocks it (tolerance 0.000001 of its length, `SegmentTest.hit`, 2026-12-24); 32_23 emits 1351, before 1353 | 5734 / 5734 | 9176 / 9221 | 1349 / 1351 | | 766 / 766 | 0 |
 | the own cut of WMOs of 3.0 age in two builds, by MOHD flag 4 (`_BUILDS`, 2026-12-24); the corpus alone 122243 → 122249 | 5734 / 5734 | 9185 / 9220 | 1349 / 1351 | | 766 / 766 | +9 / −0 |
+| a model's links as a tile's: in the tree, uncut, cut, joined (`_linked_floors`, 2026-12-24); 60_1 emits 1048, before 1049 | 5734 / 5734 | 9185 / 9195 | 1349 / 1351 | | 766 / 766 | +1 / −1 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).
