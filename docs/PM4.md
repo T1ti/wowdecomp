@@ -242,10 +242,11 @@ Whole files (`pm4diff.py X_Y FILE`), and 140 tiles of the corpus with the file's
 | + the line's end and the cover's sides with a tolerance | 150091 / 195 / 417 | 21784 / 272 / 778 | 3360 / 138 / 137 |
 | + the cover against the edge's own plane, sides by the cross product | **150092 / 194 / 417** | **21853 / 203 / 644** | **3405 / 93 / 62** |
 
-On the five tiles 15 collinear and 35 gap links are lost, 4 polygons being absent. (The 140 are the tiles where today's models block at most 1% of the recorded collinear links.) Bit 8 on the recorded portals of the 140 tiles: wrong on 5 of 91,239, all within 1 mm of the limit; counting corners far under the plane as near, as before, on 121. The edge index is right on 99.9%, the portal within 1 cm on 99%.
+On the five tiles 15 collinear and 33 gap links are lost, 4 polygons being absent. (The 140 are the tiles where today's models block at most 1% of the recorded collinear links.) Bit 8 on the recorded portals of the 140 tiles: wrong on 5 of 91,239, all within 1 mm of the limit; counting corners far under the plane as near, as before, on 121. The edge index is right on 99.9%, the portal within 1 cm on 99%.
 
 - **In a model** the same routine decides [which floors stay](#dropped-polygons).
-- **Open:** 13 gap links and 19 collinear ones too many on the five tiles, 11 and 11 of them on 46_52. All of 29_19's are right, to the other tiles too. On 32_23 one pair is lost (1842-1889), the rest hangs on its two extra floors; 60_1 has one pair too many (313-574, whose portal's middle is 0.0508 yd off the shared edge that would cover it); 29_18 has 2757-2758, 2758-2762, 2758-2789 and 4080-4086 too many and lacks nine pairs. [What was tried](#ruled-links).
+- **The pool of the portals' corners, open:** of 811 corners of 29_19 with more than one place within 10 mm the first that came in is right for 807, on 32_23 969 of 971, 29_18 6684 of 6696, 46_52 6724 of 6737. All the corners of 29_19 are right before the pool; the four that go to another place (msur 168 and 175 to 120) are its last difference in MSPV. Not it: the nearest, the last, the place most points have, a smaller radius, a sphere, the counterpart's portal, the first met in a kd-tree filled point by point (8 axis orders, 4 walks: none gains one).
+- **Open:** 13 gap links and 19 collinear ones too many on the five tiles, 11 and 11 of them on 46_52. All of 29_19's are right, to the other tiles too. On 32_23 one pair is lost (1842-1889), the rest hangs on its two extra floors; 60_1 has one pair too many (313-574, whose portal's middle is 0.0508 yd off the shared edge that would cover it); 29_18 has 2757-2758, 2758-2762, 2758-2789 and 4080-4086 too many and lacks six pairs. [What was tried](#ruled-links).
 
 <a id="link-order"></a>**Order and ids (verified).** In a polygon's window shared edges come first, then the collinear links, then those over a gap, each by edge index (every window of 32_23 and 46_52). Several links on one edge: the targets come leaf by leaf out of the tile's [tree](#yard-tree) over the
 owner's box, in a leaf in the order they were made, those that the last merge joined at the end. Neighbouring links of an edge in that order: 3872 of 3876 on four tiles with leaves of 66 to 70 yd (56 to 65: 3851, 71 and 72: 3867; the lower index first: about 58–70%). Connection ids are numbered in order of first use along
@@ -260,10 +261,10 @@ Portal vertices and u32 indices: the upright quad two polygons can pass through,
 
 1. The wall on f: f1, f1 + 2 yd, f0 + 2 yd, f0.
 2. **Collinear:** clip by the planes of the edges before and after e only. The result stays where it is, on f. **Over a gap:** clip by the four sides of the rectangle from e to 1.0 yd in front of it.
-3. Clip by A's plane (keep what is above), then by that plane through vertex 0 + 2 yd (keep what is below), distances summed (nx x + ny y) + nz z + d. Floors under WMO liquid: [their walls end at the surface](#liquid-floors).
+3. Clip by A's plane (keep what is above), then by that plane through vertex 0 + 2 yd (keep what is below), distances summed (nx x + ny y) + nz z + d. Both d are made here, −((nx x + nz z) + ny y) at vertex 0; the MSUR's own d of an unmade triangle is summed x, y, z and one step off in some. Floors under WMO liquid: [their walls end at the surface](#liquid-floors).
 4. **Over a gap:** move every corner square onto e's plane (the crossing of a 10 yd segment with it). A portal of three corners is no portal.
 
-Recorded portals of the right corner count: collinear 11,201 of 11,287 (32_23, 60_1, 46_52), over a gap 1751 of 1771, within 1 cm; new corners bit for bit 21,659 of 22,442. The tolerance: corners 3–10 mm beyond a side plane are kept in 153 of
+Recorded portals of the right corner count: collinear 11,201 of 11,287 (32_23, 60_1, 46_52), over a gap 1751 of 1771, within 1 cm; corners this clip made and the pool did not move, bit for bit: 681 of 694 on 32_23, 350 of 352 on 29_19, 52 of 56 on 60_1 (with the MSUR's d 645, 342, 46; no other corner or sum over 640, 332, 42). The tolerance: corners 3–10 mm beyond a side plane are kept in 153 of
 181 cases, farther ones never; for the heights 0.005 / 0.01 / 0.02 yd 1864 / 1872 / 1832 of 1888.
 
 **Pools.** MSPV holds every corner once, in order of first use in MSPI, whose windows are back to back in MSLK order. A corner within 10 mm on every axis of an earlier one is that one, but the portals of one polygon never share corners (all 2776
@@ -274,7 +275,7 @@ pairs of equal corners on four tiles belong to one polygon). The points of the c
 Count = `len(MSUR) + number of MSLK connection ids` (309/309).
 
 - `MSCN[i]`, `i < len(MSUR)`: polygon i's point, from the [frame](#frame).
-- `MSCN[len(MSUR) + id]`: the connection's point, for the polygon that uses the id first (`pm4gen.portal_point`): the middle of a shared edge, or the mean of the portal's corners in x and y (× 1/n), z on the polygon's plane
+- `MSCN[len(MSUR) + id]`: the connection's point, for the polygon that uses the id first (`pm4gen.portal_point`): the middle of a shared edge, or the mean of the portal's corners in x and y (their float32 sum **divided by n**: 171 of the 172 portals of 5 or 6 corners on four tiles, × 1/n 78, any other order or rounding at most 47; 4 corners cannot tell), z on the polygon's plane
   (−((nx x + ny y) + d) / nz); of a [floor under WMO liquid](#liquid-floors) half-way from the edge's middle to the surface, or the mean of the portal's corners in height too. Bit for bit 10,675 of 10,937 in x and y, z 1868 of 1868 on 32_23 and 60_1.
 
 ## Terrain: MPRR
@@ -860,7 +861,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five, MSH
 |---|---|---|---|---|---|
 | polygons (MSUR) in both | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9185 / 9189 | 1048 / 1048 |
 | MSUR class, vertex count, object height | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9185 / 9185 | 1048 / 1048 |
-| MSUR link count | 1896 / 1900 | 5948 / 5966 | 848 / 848 | 9138 / 9185 | 1046 / 1048 |
+| MSUR link count | 1896 / 1900 | 5950 / 5966 | 848 / 848 | 9138 / 9185 | 1046 / 1048 |
 | MSUR normal, triangles (2e-7) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4414, 4414 / 4415 | 807, 808 / 813 |
 | MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4770, 4770 / 4770 | 223, 227 / 235 |
 | MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4414, 4414 / 4415 | 807, 807 / 813 |
@@ -871,15 +872,15 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five, MSH
 | MSCN polygon points, 4+ corners (6 mm) | 1177, 1229 / 1229 | 3652, 3835 / 3835 | 516, 538 / 538 | 4186, 4769 / 4770 | 213, 235 / 235 |
 | MSLK flag 1 (+ ours only) | 2730 / 2730 | 5232 / 5232 | 754 / 754 | 11746 / 11746 | 2192 / 2192 |
 | MSLK flag 2 | 1721 / 1723 | 9426 / 9431, +8 | 1222 / 1222 | 9389 / 9397, +11 | 165 / 165 |
-| MSLK flag 4 | 241 / 245 | 488 / 497 | 46 / 46 | 1431 / 1453, +11 | 73 / 73, +2 |
+| MSLK flag 4 | 241 / 245 | 490 / 497 | 46 / 46 | 1431 / 1453, +11 | 73 / 73, +2 |
 | flag byte, flag 2 links | 1721 / 1721 | 9426 / 9426 | 1222 / 1222 | 9386 / 9389 | 165 / 165 |
-| flag byte, flag 4 links | 241 / 241 | 488 / 488 | 46 / 46 | 1427 / 1431 | 73 / 73 |
+| flag byte, flag 4 links | 241 / 241 | 490 / 490 | 46 / 46 | 1427 / 1431 | 73 / 73 |
 | edge index, flag 2 links | 1721 / 1721 | 9425 / 9426 | 1222 / 1222 | 9387 / 9389 | 165 / 165 |
 | MSCN link points, flag 1 (3 mm) | 2730, 2730 / 2730 | 5230, 5232 / 5232 | 754, 754 / 754 | 11746, 11746 / 11746 | 2188, 2192 / 2192 |
-| MSCN link points, flag 2 (3 mm) | 1717, 1721 / 1721 | 9379, 9425 / 9426 | 1220, 1222 / 1222 | 9248, 9379 / 9389 | 125, 163 / 165 |
-| MSCN link points, flag 4 (3 mm) | 241, 241 / 241 | 485, 487 / 488 | 44, 46 / 46 | 1378, 1413 / 1431 | 71, 73 / 73 |
-| MSPV portal corners, flag 2 (1 cm) | 6866, 6907 / 6908 | 37790, 37849 / 37863 | 4886, 4896 / 4896 | 36970, 38037 / 38048 | 559, 660 / 664 |
-| MSPV portal corners, flag 4 (1 cm) | 942, 964 / 964 | 1956, 1966 / 1966 | 182, 188 / 188 | 5370, 5809 / 5822 | 286, 298 / 298 |
+| MSCN link points, flag 2 (3 mm) | 1721, 1721 / 1721 | 9423, 9425 / 9426 | 1222, 1222 / 1222 | 9385, 9386 / 9389 | 126, 163 / 165 |
+| MSCN link points, flag 4 (3 mm) | 241, 241 / 241 | 490, 490 / 490 | 46, 46 / 46 | 1410, 1416 / 1431 | 72, 73 / 73 |
+| MSPV portal corners, flag 2 (1 cm) | 6906, 6908 / 6908 | 37834, 37849 / 37863 | 4892, 4896 / 4896 | 37183, 38044 / 38053 | 559, 660 / 664 |
+| MSPV portal corners, flag 4 (1 cm) | 964, 964 / 964 | 1973, 1976 / 1976 | 188, 188 / 188 | 5480, 5809 / 5822 | 292, 298 / 298 |
 | links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 127 / 127 | 41 / 41 |
 | links to other tiles, flag 2 | 2 / 2 | 89 / 89 | 89 / 89 | 101 / 101 | 12 / 12 |
 | links to other tiles, flag 4 | 0 / 0 | 15 / 15 | 10 / 10 | 9 / 9 | 0 / 0 |
@@ -927,7 +928,7 @@ Each rule turned off alone (gained / lost): the [tree](#yard-tree) of the own cu
 <a id="work"></a>**The work, in order of payoff:**
 
 1. **The last four floors** of 46_52 ([where the misses are](#misses)), and the [own cut's build](#three-arithmetics) of the 2.4 age, which is not exact on three models.
-2. **The links** ([the link rule](#link-rule)): the last 32 the file lacks and the last 50 lost.
+2. **The links** ([the link rule](#link-rule)): the last 32 the file lacks and the last 48 lost.
 3. **MPRL**: the [contacts](#contact-rule) are done but for 31 missed and 22 too many of 37,258 away from missing objects; what whole files still have wrong comes from the terrain leaves and the extra floors.
 
 More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-history.md#own-cut-what-is-still-wrong).

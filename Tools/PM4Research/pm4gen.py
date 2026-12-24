@@ -2596,15 +2596,17 @@ def _near_pairs(lo, hi, dxy, dz, cell=20.0):
 
 
 class _Wall:
-    """A floor polygon as the links see it: its corners (float32 tuples), its plane (n, d), d of that plane LINK_WALL yd up, and the vertical
-    planes of its edges. surface: the height of the liquid over it, or None."""
+    """A floor polygon as the links see it: its corners (float32 tuples), its plane's normal, d of the plane through its first corner and through
+    that one LINK_WALL yd up (added up x, z, y, unlike the d MSUR has for an unmade triangle), and the vertical planes of its edges. surface: the
+    height of the liquid over it, or None."""
     __slots__ = ('P', 'n', 'd', 'top', 'edges', 'surface')
 
     def __init__(self, P, made, surface=None):
         self.surface = surface
         self.P = [tuple(q) for q in np.asarray(P, np.float32).astype(np.float64).tolist()]
-        self.n, self.d = (floor_frame(self.P, made) or (None, (0.0, 0.0, 1.0), -self.P[0][2]))[1:]
+        self.n = (floor_frame(self.P, made) or (None, (0.0, 0.0, 1.0)))[1]
         a = self.P[0]
+        self.d = -_dot32(self.n, a, 'xzy')
         self.top = -_dot32(self.n, (a[0], a[1], _f32(a[2] + LINK_WALL)), 'xzy')
         self.edges = _edge_planes(self.P, True, True)
 
@@ -2770,10 +2772,10 @@ def link_floors(polys, tris, order, centres=None, made=None, lone=None, surfaces
 
 def _portal_middle(q):
     """The mean of a portal's corners, summed in float32."""
-    k, m = _f32(1.0 / len(q)), [0.0, 0.0, 0.0]
+    m = [0.0, 0.0, 0.0]
     for c in q:
         m = [_f32(m[i] + c[i]) for i in range(3)]
-    return [_f32(v * k) for v in m]
+    return [_f32(v / len(q)) for v in m]
 
 
 def _edge_links(tried, clear, order, lone, shared, plane):
@@ -2890,16 +2892,16 @@ def portal_point(P, e, portal, n, d, surface=None):
         a, b = P[e], P[(e + 1) % len(P)]
         m = [_f32(_f32(a[k] + b[k]) * .5) for k in range(3)]
         return tuple(m) if surface is None else (m[0], m[1], _f32(_f32(m[2] + surface) * .5))
-    k, m = _f32(1.0 / len(portal)), [0.0, 0.0]
+    m = [0.0, 0.0]
     if surface is not None:
         z = 0.0
         for q in portal:
             z = _f32(z + q[2])
     for q in portal:
         m = [_f32(m[0] + q[0]), _f32(m[1] + q[1])]
-    m = [_f32(m[0] * k), _f32(m[1] * k)]
+    m = [_f32(m[0] / len(portal)), _f32(m[1] / len(portal))]
     if surface is not None:
-        return m[0], m[1], _f32(z * k)
+        return m[0], m[1], _f32(z / len(portal))
     return m[0], m[1], _f32(-_f32(_f32(_f32(n[0] * m[0]) + _f32(n[1] * m[1])) + d) / n[2])
 
 
