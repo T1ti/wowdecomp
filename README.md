@@ -80,6 +80,8 @@ logger off in `WowClient` with `-DWOWCLIENT_CRASH_LOG=OFF`.
 |---|---|---|
 | `WOWDECOMP_DISABLE_SIGNATURE_CHECKS` | `OFF` | Skip the MPQ file and `.toc.sig` signature checks, so modified game data and interface files load |
 | `WOWDECOMP_SHADERS` | `ON` on Windows | Add the shader compiler and the `Shaders` target, which builds `Engine/Shaders` into BLS files ([docs/Shaders.md](docs/Shaders.md)); the client is the same either way. The editor's overlays need it |
+| `WOWDECOMP_DEPLOY_TOOLS` | `ON` on Windows | Add `mopaq`, `Signature` and `MakePatch`, which make archives, keys and signed patches ([docs/Deployment.md](docs/Deployment.md)); the client is the same either way |
+| `WOWDECOMP_SIGNING_KEYS` | empty | A directory of your own signing keys, for a client that takes data signed with them instead of Blizzard's ([docs/Deployment.md](docs/Deployment.md)) |
 | `WOWCLIENT_CRASH_LOG` | `ON` | Build `WowClient` with the crash logger |
 | `WOWCLIENT_OUTPUT_OVERRIDE` | empty | Name the `WowClient` executable something other than `WowClient64` / `WowClient32` |
 
