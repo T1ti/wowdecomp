@@ -1,6 +1,6 @@
 """Writes wmo_ages.txt: when the 3.3.5 client's WMOs were last exported. "2.4": every group file is the same in the 2.4 client; "patch": one
 stands in none of the 3.0 archives as it is now, so it came with patch.MPQ, patch-2.MPQ or patch-3.MPQ. The others, exported for 3.0, are not
-listed. The own cut of their navmeshes ran in three arithmetics, one for each age (docs/PM4.md, "three arithmetics").
+listed. The own cut of their navmeshes ran in one build of the tool per age, in two for 3.0 (docs/PM4.md, "three-arithmetics").
 Reads the group files of both clients and the archives' CRC lists, `(attributes)`.
 python -I wmo_ages.py <extracted 2.4 client> <3.3.5 client>/Data"""
 import glob

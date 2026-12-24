@@ -90,6 +90,13 @@ def wmo_box(name):
             return np.frombuffer(d, '<f4', 6, 0x24).reshape(2, 3).astype(np.float64)
 
 
+def wmo_flags(name):
+    """The root WMO's MOHD flags."""
+    for cid, d in chunks(find_file(name)):
+        if cid == 'MOHD':
+            return int(np.frombuffer(d, '<u2', 1, 0x3C)[0])
+
+
 _release = None
 
 

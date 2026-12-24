@@ -112,9 +112,9 @@ _THIRD = float(np.float32(1 / 3))
 # yd: a corner this close to a tile border is on it (recorded: 2.9 and 4.9 mm outside kept as they are, 11.7 mm and more outside clipped)
 TILE_CLIP_EPS = 0.01
 CLIP_PRISM_SIDES = True     # a side plane of the clip goes through the edge's corners and the first one raised by the clearance
-# What a WMO's own cut rounds to float32, by the age of the WMO (models.wmo_age), so by the tool that made its navmesh: '53' only what is stored
-# (vectors, d, distances), 'length' every operation but the length of a normal, '24' every operation. A name: that one for all.
-OWN_CUT_ARITHMETIC = {'2.4': '53', '3.0': 'length', 'patch': '24'}
+# The build of the tool that cut a WMO under its own floors, by when the WMO was exported (_own_arithmetic); they differ only in what is rounded to
+# float32 (_BUILDS). '3.0' is cut in two by MOHD flag 4 (10 of 13 models of the later build have it, none of 12 of the earlier one). A name: that build for all.
+OWN_CUT_ARITHMETIC = {'2.4': '53', '3.0': 'sse', '3.0 flag 4': 'expression', 'patch': '24'}
 # yd2: a clipped cutter with an edge whose squared length (seen from above) is under this does not cut (None: off): the 0.001 of
 # MERGE_CROSS_STRAIGHT (112 WMOs, stage 1: 0.0004 +46 / -0, 0.0006 +71 / -1, 0.001 +81 / -2, 0.0012 +81 / -22, 0.0016 +80 / -41)
 CLIP_EDGE_MIN2 = 0.001
@@ -931,43 +931,77 @@ def _kept(v):
     return v
 
 
+class _Build:
+    """What a build of the tool rounds to float32 in the own cut. Vectors, distances from the origin and the ring's distances always are; kept names
+    the steps that are not:
+    product   a dot or cross product's products and all but its last sum
+    dot       a dot product, before the plane's distance is subtracted from it
+    square, squares    the squares under a length's root, their sum; fan_square: the squares for the triangles of a joined polygon
+    length    the root
+    inverse, fan_inverse    1 / length; for the triangles of a joined polygon
+    area      a triangle's area, their total and its inverse, its share, and the product of the share and the normal
+    lerp      the steps of p + (q - p) t
+    t         sp / (sp - sq)"""
+    def __init__(self, *kept):
+        for step in ('product', 'dot', 'square', 'fan_square', 'squares', 'length', 'inverse', 'fan_inverse', 'area', 'lerp', 't'):
+            setattr(self, step, _kept if step in kept else _f32)
+
+    def dot3(self, n, q, order):
+        """n . q, the three products added in this order."""
+        a, b, c = [self.product(n['xyz'.index(k)] * q['xyz'.index(k)]) for k in order]
+        return self.dot(self.product(a + b) + c)
+
+    def length3(self, n, square):
+        x, y, z = [square(v * v) for v in n]
+        return self.length(math.sqrt(self.squares(x + y + z)))
+
+
+# '53': an x87 program with the FPU at 53 bits, only what is stored is rounded; 'sse': SSE scalars, with the lengths on the FPU; 'expression':
+# every statement's result is rounded, not the steps inside it; '24': every operation (the FPU at 24 bits), as over the tile.
+_BUILDS = {
+    '53': _Build('product', 'dot', 'square', 'fan_square', 'squares', 'length', 'inverse', 'fan_inverse', 'area', 'lerp', 't'),
+    'sse': _Build('square', 'squares', 'length', 'fan_inverse'),
+    'expression': _Build('product', 'square', 'fan_square', 'lerp'),
+    '24': _Build(),
+}
+
+
 def _own_arithmetic(file):
-    """The arithmetic of a WMO's own cut (OWN_CUT_ARITHMETIC): the f32 of _clip_cut_piece."""
-    name = OWN_CUT_ARITHMETIC[models.wmo_age(file)] if isinstance(OWN_CUT_ARITHMETIC, dict) else OWN_CUT_ARITHMETIC
-    return True if name == '24' else name
-
-
-def _rounding(f32):
-    """(a step's result, a normal's length) of an arithmetic: True everything in float32, 'length', '53'."""
-    return {True: (_f32, _f32), 'length': (_f32, _kept), '53': (_kept, _kept)}[f32]
+    """The build that made a WMO's own cut (OWN_CUT_ARITHMETIC): the f32 of _clip_cut_piece."""
+    name = OWN_CUT_ARITHMETIC
+    if isinstance(name, dict):
+        age = models.wmo_age(file)
+        name = name[age + ' flag 4' if age == '3.0' and models.wmo_flags(file) & 4 else age]
+    return True if name == '24' else _BUILDS[name]
 
 
 def _own_frame(P, made, f32):
-    """floor_frame's normal in the arithmetic f32 (_rounding), None without area."""
-    step, length = _rounding(f32)
-    if length is _f32 or made and step is _f32:
+    """floor_frame's normal in the arithmetic f32 (True or a _Build), None without area."""
+    if f32 is True:
         frame = floor_frame(P, made)
         return frame and frame[1]
-
-    def unit(n):
-        ln = math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2])
-        inv = step(1.0 / ln) if ln > 0 else 0.0
-        return ln, [_f32(v * inv) for v in n]
-
-    parts = []
-    for a, b, c in [(P[i], P[i + 1], P[-1]) for i in range(len(P) - 2)] if made else [P[:3]]:
-        u, v = [_f32(b[k] - a[k]) for k in range(3)], [_f32(c[k] - a[k]) for k in range(3)]
-        parts.append(unit([_f32(step(u[i] * v[j]) - step(u[j] * v[i])) for i, j in ((1, 2), (2, 0), (0, 1))]))
-    total = sum(ln for ln, _ in parts)
+    b, parts, total = f32, [], 0.0
+    for a, q, c in [(P[i], P[i + 1], P[-1]) for i in range(len(P) - 2)] if made else [P[:3]]:
+        u, v = [_f32(q[k] - a[k]) for k in range(3)], [_f32(c[k] - a[k]) for k in range(3)]
+        n = [_f32(b.product(u[i] * v[j]) - b.product(u[j] * v[i])) for i, j in ((1, 2), (2, 0), (0, 1))]
+        ln = b.length3(n, b.fan_square if made else b.square)
+        if ln > 0:
+            inv = (b.fan_inverse if made else b.inverse)(1.0 / ln)
+            parts.append((b.area(ln), [_f32(v * inv) for v in n]))
+            total = b.area(total + parts[-1][0])
     if total <= 0:
         return None
     if not made:
         return parts[0][1]
-    n = [0.0] * 3
+    inv, n = b.area(1.0 / total), [0.0] * 3
     for ln, normal in parts:
-        n = [_f32(p + q * (ln * (1.0 / total))) for p, q in zip(n, normal)]
-    ln, n = unit(n)
-    return n if ln > 0 else None
+        w = b.area(ln * inv)
+        n = [_f32(p + b.area(q * w)) for p, q in zip(n, normal)]
+    ln = b.length3(n, b.square)
+    if ln <= 0:
+        return None
+    inv = b.inverse(1.0 / ln)
+    return [_f32(v * inv) for v in n]
 
 
 def _dot32(n, q, order):
@@ -1495,13 +1529,10 @@ def _clip_ring(R, s, eps, f32=False):
         if sp >= 0:
             out.append(p)
         if sp * sq < 0:
-            if f32 == '53':
-                t = sp / (sp - sq)
-                out.append(tuple(_f32(a + (b - a) * t) for a, b in zip(p, q)))
-                continue
             if f32:
-                t = _f32(sp / _f32(sp - sq))
-                out.append(tuple(_f32(a + _f32(_f32(b - a) * t)) for a, b in zip(p, q)))
+                r = _BUILDS['24'] if f32 is True else f32
+                t = r.t(sp / r.lerp(sp - sq))
+                out.append(tuple(_f32(a + r.lerp(r.lerp(b - a) * t)) for a, b in zip(p, q)))
                 continue
             if p > q:
                 p, q, sp, sq = q, p, sq, sp
@@ -1513,11 +1544,11 @@ def _clip_ring(R, s, eps, f32=False):
 
 def _edge_planes(P, f32=False, every=False):
     """The vertical planes through ring P's edges in ring order: (nx, ny, d), inside n.q - d >= 0. f32: the plane of three corners, the edge's
-    two and the first one raised by the clearance, its normal times the reciprocal of its length, through the edge's first corner; 'length' or '53'
+    two and the first one raised by the clearance, its normal times the reciprocal of its length, through the edge's first corner; a _Build
     (_own_arithmetic): less rounded. An edge without length has none (every: None)."""
     m = len(P)
     sg = 1.0 if sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(m)) > 0 else -1.0
-    step, length = _rounding(f32 or True)
+    r = f32 if isinstance(f32, _Build) else _BUILDS['24']
     out = []
     for i in range(m):
         ax, ay, bx, by = P[i][0], P[i][1], P[(i + 1) % m][0], P[(i + 1) % m][1]
@@ -1527,10 +1558,9 @@ def _edge_planes(P, f32=False, every=False):
             if CLIP_PRISM_SIDES:
                 up = _f32(_f32(P[i][2] + M2_CLEARANCE) - P[i][2])
                 ex, ey = _f32(ex * up), _f32(ey * up)
-            ln = math.sqrt(ex * ex + ey * ey) if length is _kept else _f32(math.sqrt(_f32(_f32(ex * ex) + _f32(ey * ey))))
-            inv = step(1.0 / ln)
+            inv = r.inverse(1.0 / r.length(math.sqrt(r.squares(r.square(ex * ex) + r.square(ey * ey)))))
             nx, ny = _f32(-ey * inv) * sg, _f32(ex * inv) * sg
-            out.append((nx, ny, _f32(step(nx * ax) + step(ny * ay))))
+            out.append((nx, ny, _f32(r.product(nx * ax) + r.product(ny * ay))))
         elif ln > 1e-6:
             nx, ny = -(by - ay) / ln * sg, (bx - ax) / ln * sg
             out.append((nx, ny, nx * ax + ny * ay))
@@ -1541,8 +1571,8 @@ def _edge_planes(P, f32=False, every=False):
 
 def _edge_sides(R, nx, ny, d, f32=False):
     """Distances of ring R's corners from an edge plane of _edge_planes."""
-    if f32 == '53':
-        return [_f32(nx * q[0] + ny * q[1] - d) for q in R]
+    if isinstance(f32, _Build):
+        return [_f32(f32.dot(f32.product(nx * q[0]) + f32.product(ny * q[1])) - d) for q in R]
     if f32:
         return [_f32(_f32(_f32(nx * q[0]) + _f32(ny * q[1])) - d) for q in R]
     return [nx * q[0] + ny * q[1] - d for q in R]
@@ -1550,15 +1580,14 @@ def _edge_sides(R, nx, ny, d, f32=False):
 
 def _height_sides_f32(P, clearance, made, f32=True):
     """Two functions in float32: a ring's distances over P's plane (floor_frame), and under that plane through vertex 0 raised by `clearance`.
-    None for a vertical P. f32: the arithmetic (_rounding)."""
+    None for a vertical P. f32: the arithmetic (True or a _Build)."""
     n = _own_frame(P, made, f32)
     if n is None or abs(n[2]) < 1e-12:
         return None
     raised = P[0][0], P[0][1], _f32(P[0][2] + clearance)
-    if f32 == '53':
-        dot = lambda q: n[0] * q[0] + n[1] * q[1] + n[2] * q[2]
-        d, top = -_f32(dot(P[0])), -_f32(dot(raised))
-        return (lambda R: [_f32(dot(q) + d) for q in R]), (lambda R: [-_f32(dot(q) + top) for q in R])
+    if isinstance(f32, _Build):
+        d, top = -_f32(f32.dot3(n, P[0], 'xzy')), -_f32(f32.dot3(n, raised, 'xzy'))
+        return (lambda R: [_f32(f32.dot3(n, q, 'xyz') + d) for q in R]), (lambda R: [-_f32(f32.dot3(n, q, 'xyz') + top) for q in R])
     d, top = -_dot32(n, P[0], 'xzy'), -_dot32(n, raised, 'xzy')
     return (lambda R: [_f32(_dot32(n, q, 'xyz') + d) for q in R]), (lambda R: [-_f32(_dot32(n, q, 'xyz') + top) for q in R])
 
