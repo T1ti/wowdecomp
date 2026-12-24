@@ -945,7 +945,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
    The two of 46_52 ask for the tree's cut at height −4 | −3 one yard higher or lower, as a box from −39 or −41 up would have it; the box is ND_WINTERORC_FORTRESS's own in the ADT, −40.056 to 252.296. How the box, the cells and the middle are rounded is not it: 36 ways on 120 tiles that reach below 0, neighbouring links in the wrong order of 46,759: ours 278, the best 276. Rounding the middle to 0 in the models' trees too loses 425 floors of 46_52 and 50 of 32_23.
 8. MSUR order: two places on the five tiles. 29_18 msur 1171 (FARM uid 1092755, a triangle of 0.06 yd²) stands at 2035 in ours; 46_52 msur 2934 and 2935 (ND_TUSKARR_HUT03) at 3055 and 3056, right when the model's floor at (3.94, 5.06, 1.03) is cut by the triangle at (5.07, 4.19, 2.02) before the one at (4.42, 4.36, 1.77). 29_18's shifts the target of most links from 29_19; it is right when the strip at (10057.11, 15584.60, 420.53) is not cut first by the triangle at (10057.31, 15584.34, 421.68) of the other FARM (uid 1092757), alone of 97 cuts tried one by one. In both cases a joined
    strip and an unjoined triangle; no distance in either cut is within 0.007 yd of the 0.05 yd limit, no edge near 0.0316, and the triangles do cut other floors first.
-8. Why the fences, giant barrels and ExcavationRopes were not baked.
+9. Why the fences, giant barrels and ExcavationRopes were not baked.
 
 ## Ruled out: do not retry
 
