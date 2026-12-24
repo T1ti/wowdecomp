@@ -94,6 +94,10 @@ if (WIN32)
 endif ()
 option(WOWDECOMP_SHADERS "Build the shader compiler and the shader sources" ${WOWDECOMP_SHADERS_DEFAULT})
 
+# On by default on Windows: the tools that make archives, keys and signed patches (docs/Deployment.md). They link Storm;
+# the client does not depend on them.
+option(WOWDECOMP_DEPLOY_TOOLS "Build mopaq, Signature and MakePatch" ${WOWDECOMP_SHADERS_DEFAULT})
+
 # Game identity (build 12340, version 3.3.5, client name) lives in GameVersion.h at the repository root.
 # WaystoneVersion.h is regenerated from git on every build; the login screen shows its build number.
 set(WAYSTONE_VERSION_HEADER ${CMAKE_BINARY_DIR}/generated/WaystoneVersion.h)
@@ -175,6 +179,11 @@ if (WIN32 AND WOWDECOMP_TOOL_FEATURES)
 endif ()
 if (WOWDECOMP_SHADERS)
     add_subdirectory(Engine/Tools/ShaderCompiler)
+endif ()
+if (WOWDECOMP_DEPLOY_TOOLS)
+    add_subdirectory(Engine/Tools/Signature)
+    add_subdirectory(Tools/MoPaq)
+    add_subdirectory(WoW/Tools/MakePatch)
 endif ()
 if (TARGET WowEditApp)
     if (WOWDECOMP_SHADERS)

@@ -143,6 +143,8 @@ int32_t STORMAPI SCmdRegisterArgument(uint32_t flags, uint32_t id, const char* n
 uint32_t SCrcBuffer(const void* buffer, uint32_t length, uint32_t* crc, uint32_t flags);
 uint32_t STORMAPI SCrcCompute(const void* buffer, uint32_t length, uint32_t* crc, uint32_t flags);
 
+int32_t STORMAPI SCompCompress(void* dest, uint32_t* destsize, const void* source, uint32_t sourcesize, uint32_t compressiontypes, uint32_t hint, uint32_t optimization);
+int32_t STORMAPI SCompDecompress(void* dest, uint32_t* destsize, const void* source, uint32_t sourcesize);
 int32_t STORMAPI SCompDestroy();
 
 void STORMAPI SErrCatchUnhandledExceptions();
@@ -258,6 +260,7 @@ void STORMAPI SRgnDelete(HSRGN handle);
 void STORMAPI SRgnDestroy();
 void STORMAPI SRgnGetBoundingRectf(HSRGN handle, RECTF* rect);
 
+int32_t SSignatureGenerate(const uint8_t* data, uint32_t size, const char* name, const uint8_t* modulus, uint32_t modulusSize, const uint8_t* pubExponent, uint32_t pubExponentSize, const uint8_t* privExponent, uint32_t privExponentSize, uint8_t* signature);
 int32_t SSignatureVerify(const uint8_t* data, uint32_t size, const uint8_t* modulus, uint32_t modulusSize, const uint8_t* pubExponent, uint32_t pubExponentSize);
 void SSignatureVerifyStream_Begin(SSignatureData** token, uint32_t modulusSize, uint32_t pubExponentSize);
 int32_t SSignatureVerifyStream_Finish(SSignatureData* token, const uint8_t* modulus, const uint8_t* pubExponent);

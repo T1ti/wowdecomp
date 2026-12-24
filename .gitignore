@@ -414,3 +414,6 @@ CMakeSettings.json
 
 # Local documentation
 /docs/
+
+# Private signing keys (Engine/Tools/Signature)
+*.key

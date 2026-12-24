@@ -1101,6 +1101,106 @@ int32_t ImaAdpcmStereoDecompress(void* dest, uint32_t* destsize, const void* sou
     return 1;
 }
 
+// The client's linker dropped this function and the next, which only its tools call (the MoPaQ library): restored from
+// mopaq.exe. This one takes a list of types there, and keeps the best of them (SCompCompressEx).
+//
+// The result is never larger than the source, and is the source itself if nothing made it smaller. dest needs room for
+// that; else it starts with the types that did.
+int32_t STORMAPI SCompCompress(void* dest, uint32_t* destsize, const void* source, uint32_t sourcesize, uint32_t compressiontypes, uint32_t hint, uint32_t optimization) {
+    if (!dest || !destsize || *destsize < sourcesize || !source) {
+        SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
+        return 0;
+    }
+
+    uint8_t* buffers = static_cast<uint8_t*>(SMemAlloc(2 * (static_cast<size_t>(sourcesize) + 1), __FILE__, __LINE__, 0));
+    uint8_t* input = buffers;
+    uint8_t* output = buffers + sourcesize + 1;
+    uint32_t size = sourcesize;
+    uint8_t used = 0;
+    memcpy(input, source, sourcesize);
+
+    for (uint32_t i = 0; i < sizeof(s_compressalgorithm) / sizeof(s_compressalgorithm[0]); i++) {
+        if (!(compressiontypes & s_compressalgorithm[i].id) || size < 2) {
+            continue;
+        }
+
+        // One less than what is there, for the types
+        uint32_t outsize = size - 1;
+        s_compressalgorithm[i].func(output, &outsize, input, size, &hint, optimization);
+
+        if (outsize < size - 1) {
+            uint8_t* swap = input;
+            input = output;
+            output = swap;
+            size = outsize;
+            used |= s_compressalgorithm[i].id;
+        }
+    }
+
+    if (used) {
+        *static_cast<uint8_t*>(dest) = used;
+        memcpy(static_cast<uint8_t*>(dest) + 1, input, size);
+        *destsize = size + 1;
+    } else {
+        memmove(dest, source, sourcesize);
+        *destsize = sourcesize;
+    }
+
+    SMemFree(buffers, __FILE__, __LINE__, 0);
+    return 1;
+}
+
+int32_t STORMAPI SCompDecompress(void* dest, uint32_t* destsize, const void* source, uint32_t sourcesize) {
+    if (!sourcesize) {
+        *destsize = 0;
+        return 1;
+    }
+
+    if (!dest || !source || *destsize < sourcesize) {
+        SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
+        return 0;
+    }
+
+    if (sourcesize == *destsize) {
+        memmove(dest, source, sourcesize);
+        return 1;
+    }
+
+    uint32_t capacity = *destsize;
+    uint8_t types = *static_cast<const uint8_t*>(source);
+    uint8_t* buffers = static_cast<uint8_t*>(SMemAlloc(2 * static_cast<size_t>(capacity), __FILE__, __LINE__, 0));
+    const uint8_t* input = static_cast<const uint8_t*>(source) + 1;
+    uint8_t* output = buffers;
+    uint32_t size = sourcesize - 1;
+    int32_t result = 1;
+
+    for (uint32_t i = sizeof(s_decompressalgorithm) / sizeof(s_decompressalgorithm[0]); result && i--;) {
+        if (!(types & s_decompressalgorithm[i].id)) {
+            continue;
+        }
+
+        uint32_t outsize = capacity;
+        result = s_decompressalgorithm[i].func(output, &outsize, input, size);
+        types &= ~s_decompressalgorithm[i].id;
+        input = output;
+        output = output == buffers ? buffers + capacity : buffers;
+        size = outsize;
+    }
+
+    // Types there is nothing for
+    if (types || size > capacity) {
+        result = 0;
+    }
+
+    if (result) {
+        memcpy(dest, input, size);
+        *destsize = size;
+    }
+
+    SMemFree(buffers, __FILE__, __LINE__, 0);
+    return result;
+}
+
 // VERIFY: 13162078 manual
 // OFFSET: 0x007787A0
 int32_t STORMAPI SCompDestroy() {

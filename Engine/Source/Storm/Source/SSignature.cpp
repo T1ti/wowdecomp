@@ -83,6 +83,40 @@ int32_t SSignatureVerifyStream_Finish(SSignatureData* token, const uint8_t* modu
     return result;
 }
 
+// The other side of SSignatureVerify, which the client's linker dropped: restored from Signature.exe. signature gets
+// modulusSize + 4 bytes, to go after the data. The name, if any, is signed with the data without being part of it; it
+// is upper-cased, as FrameXML_CheckSignature does. Fails if the keys do not belong together.
+int32_t SSignatureGenerate(const uint8_t* data, uint32_t size, const char* name, const uint8_t* modulus, uint32_t modulusSize, const uint8_t* pubExponent, uint32_t pubExponentSize, const uint8_t* privExponent, uint32_t privExponentSize, uint8_t* signature) {
+    Sha1 sha;
+    sha.Initialize();
+    sha.Append(data, size);
+
+    if (name) {
+        char upper[260];
+        SStrCopy(upper, name, sizeof(upper));
+        SStrUpper(upper);
+        sha.Append(upper, SStrLen(upper));
+    }
+
+    uint8_t* generated = static_cast<uint8_t*>(alloca(modulusSize));
+    memset(generated, 0xBB, modulusSize);
+    generated[modulusSize - 1] = 0x0B;
+    sha.Finalize(generated);
+
+    *reinterpret_cast<uint32_t*>(signature) = 'SIGN';
+    memcpy(signature + 4, generated, modulusSize);
+    Crypt::RSA encoder;
+    encoder.Prepare(modulus, modulusSize, privExponent, privExponentSize);
+    encoder.Process(signature + 4, modulusSize);
+
+    uint8_t* decoded = static_cast<uint8_t*>(alloca(modulusSize));
+    memcpy(decoded, signature + 4, modulusSize);
+    Crypt::RSA decoder;
+    decoder.Prepare(modulus, modulusSize, pubExponent, pubExponentSize);
+    decoder.Process(decoded, modulusSize);
+    return memcmp(decoded, generated, modulusSize) == 0;
+}
+
 // VERIFY: 9d03c903 auto
 // OFFSET: 0x00770F30
 int32_t SSignatureVerify(const uint8_t* data, uint32_t size, const uint8_t* modulus, uint32_t modulusSize, const uint8_t* pubExponent, uint32_t pubExponentSize) {
