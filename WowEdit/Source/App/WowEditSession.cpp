@@ -17,6 +17,7 @@
 #include "WowEdit/Source/App/WowEditUndo.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
 #include "WowEdit/Source/App/WowEditWorldView.h"
+#include "WowEdit/Source/App/WowEditZoneMap.h"
 #include "WowEdit/Source/WowEditTerrain.h"
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
 
@@ -158,7 +159,8 @@ bool CWowEditSession::HasPendingActions() {
 // Each edited tile read once (the project's loose ADT when there is one, as the project folder is read first, otherwise
 // the client's), every store's edits written into it, and written whole to the project folder. The files are replaced
 // together once all are written; only then do the edits become the saved state. The horizon terrain is made from the
-// ADTs, so new heights or holes also update the edited tiles in it.
+// ADTs, so new heights or holes also update the edited tiles in it; so are a continent's zones on the world map, with
+// new area IDs.
 bool CWowEditSession::SaveChanges(uint32_t* savedTiles) {
     CWowEditAreaEdits& areaEdits = this->m_members->areaEdits;
     CWowEditTerrainEdits& terrainEdits = this->m_members->terrainEdits;
@@ -195,6 +197,13 @@ bool CWowEditSession::SaveChanges(uint32_t* savedTiles) {
         lowDetail.Build();
     }
 
+    CWowEditZoneMap zoneMap;
+    char zoneMapPath[260];
+    const bool areasChanged = areaEdits.HasUnsavedChanges() && CWowEditZoneMap::GetPath(zoneMapPath);
+    if (areasChanged && !zoneMap.Load()) {
+        zoneMap.Build();
+    }
+
     CWowEditTileWriter writer;
     for (uint32_t i = 0; i < tiles.Count(); i++) {
         char path[260];
@@ -213,10 +222,18 @@ bool CWowEditSession::SaveChanges(uint32_t* savedTiles) {
         }
 
         CWowEditAdtView adt;
-        const bool written = adt.Open(data, size) && areaEdits.WriteTile(tiles[i], adt) && terrainEdits.WriteTile(tiles[i], adt)
+        const bool opened = adt.Open(data, size);
+        WowEditZoneMapTile areasBefore;
+        const bool hasAreas = areasChanged && opened && CWowEditZoneMap::ReadTile(adt, areasBefore);
+        const bool written = opened && areaEdits.WriteTile(tiles[i], adt) && terrainEdits.WriteTile(tiles[i], adt)
             && chunkEdits.WriteTile(tiles[i], adt) && writer.Stage(target, data, size);
         if (written && terrainChanged && !lowDetail.SetTile(tiles[i], adt)) {
             ConsolePrintf("WowEdit: %s lacks terrain chunks; the horizon keeps its old shape there", path);
+        }
+
+        WowEditZoneMapTile areasAfter;
+        if (written && hasAreas && CWowEditZoneMap::ReadTile(adt, areasAfter)) {
+            zoneMap.UpdateTile(tiles[i], areasBefore, areasAfter);
         }
 
         SFileUnloadFile(data);
@@ -240,6 +257,15 @@ bool CWowEditSession::SaveChanges(uint32_t* savedTiles) {
         }
 
         WowEditAssetsOwnWrite(path);
+    }
+
+    if (areasChanged && zoneMap.IsChanged()) {
+        char target[MAX_PATH];
+        if (snprintf(target, sizeof(target), "%s%s", project, zoneMapPath) >= static_cast<int>(sizeof(target))
+            || !writer.Stage(target, zoneMap.GetData(), CWowEditZoneMap::GetSize())) {
+            ConsolePrintf("WowEdit: could not save the world map's zones %s", zoneMapPath);
+            return false;
+        }
     }
 
     // The watcher would only reload what is already in memory.

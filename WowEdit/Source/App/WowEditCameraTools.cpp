@@ -22,6 +22,7 @@
 #include "WowEdit/Source/App/WowEditSettings.h"
 #include "WowEdit/Source/App/WowEditViewToggles.h"
 #include "WowEdit/Source/App/WowEditWorldView.h"
+#include "WowEdit/Source/App/WowEditZoneMap.h"
 #include "WowEdit/Source/WowEditShaders.h"
 
 // See WowEditCameraTools.h.
@@ -238,6 +239,7 @@ void WowEditCameraToolsInitialize() {
     WowEditShadersRegisterCommands();
     WowEditBakedNpcsInitialize();
     WowEditLowDetailInitialize();
+    WowEditZoneMapInitialize();
     ConsoleCommandRegister("camPos", CommandCamPos, CATEGORY_DEBUG, "WowEdit: print the camera state (and write WowEditCamera.txt)");
     ConsoleCommandRegister("camGoto", CommandCamGoto, CATEGORY_DEBUG, "WowEdit: camGoto x y z [yaw [pitch]]");
     ConsoleCommandRegister("camFace", CommandCamFace, CATEGORY_DEBUG, "WowEdit: camFace yaw pitch (degrees)");

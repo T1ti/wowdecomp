@@ -9,6 +9,7 @@
 #include "WowEdit/Source/App/WowEditMapSession.h"
 #include "WowEdit/Source/App/WowEditSession.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
+#include "WowEdit/Source/App/WowEditZoneMap.h"
 #include "WowEdit/Source/WowEditShaders.h"
 
 // See WowEditDoc.h.
@@ -28,6 +29,8 @@ BEGIN_MESSAGE_MAP(CWowEditDoc, CDocument)
     ON_UPDATE_COMMAND_UI(ID_PROJECT_BAKE_NPCS, &CWowEditDoc::OnUpdateReloadAssets)
     ON_COMMAND(ID_PROJECT_REBUILD_LOW_DETAIL, &CWowEditDoc::OnRebuildLowDetail)
     ON_UPDATE_COMMAND_UI(ID_PROJECT_REBUILD_LOW_DETAIL, &CWowEditDoc::OnUpdateReloadAssets)
+    ON_COMMAND(ID_PROJECT_REBUILD_ZONE_MAP, &CWowEditDoc::OnRebuildZoneMap)
+    ON_UPDATE_COMMAND_UI(ID_PROJECT_REBUILD_ZONE_MAP, &CWowEditDoc::OnUpdateReloadAssets)
     ON_COMMAND(ID_PROJECT_EXPORT_PATCH, &CWowEditDoc::OnExportPatch)
     ON_UPDATE_COMMAND_UI(ID_PROJECT_EXPORT_PATCH, &CWowEditDoc::OnUpdateExportPatch)
     ON_COMMAND(ID_EDIT_UNDO, &CWowEditDoc::OnEditUndo)
@@ -175,6 +178,37 @@ void CWowEditDoc::OnRebuildLowDetail() {
     }
 
     AfxMessageBox(text, MB_OK | (rebuilt && !failed ? MB_ICONINFORMATION : MB_ICONWARNING));
+}
+
+// Project > Rebuild World Map Zones (WowEditZoneMap.h). Saving area edits already updates them; this is for tiles that
+// another tool changed.
+void CWowEditDoc::OnRebuildZoneMap() {
+    if (AfxMessageBox(_T("Make the open continent's zones on the world map (.zmp) again from all its tiles? Every tile is read, which takes some seconds. Unsaved edits are not in it; saving adds them."),
+            MB_OKCANCEL | MB_ICONQUESTION) != IDOK) {
+        return;
+    }
+
+    uint32_t failed;
+    WOWEDITZONEMAPRESULT result;
+
+    {
+        CWaitCursor wait;
+        result = WowEditZoneMapRebuild(failed);
+    }
+
+    CString text;
+
+    if (result == WOWEDITZONEMAP_NO_CONTINENT) {
+        text = _T("The open map is not a continent of the world map, so it has no zones there.");
+    } else if (result == WOWEDITZONEMAP_FAILED) {
+        text = _T("The world map's zones could not be written (see the console).");
+    } else if (failed) {
+        text.Format(_T("World map zones rebuilt. %u tiles could not be read and were left as they were (see the console)."), failed);
+    } else {
+        text = _T("World map zones rebuilt.");
+    }
+
+    AfxMessageBox(text, MB_OK | (result == WOWEDITZONEMAP_REBUILT && !failed ? MB_ICONINFORMATION : MB_ICONWARNING));
 }
 
 // Project > Bake NPC Textures (WowEditBakedNpcs.h): the missing ones, and those of the project again if asked: their

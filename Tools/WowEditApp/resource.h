@@ -360,6 +360,7 @@
 #define ID_PROJECT_EXPORT_PATCH         33266
 #define ID_PROJECT_BAKE_NPCS            33267
 #define ID_PROJECT_REBUILD_LOW_DETAIL   33268
+#define ID_PROJECT_REBUILD_ZONE_MAP     33269
 #define ID_VIEW_SPAWN_TOOL              33262
 #define ID_TOOL_PATHING                 33263
 #define ID_TOOL_DOODADS                 33264
