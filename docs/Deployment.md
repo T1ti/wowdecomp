@@ -8,6 +8,7 @@ The tools that turn changed data into something the client loads. They are built
 | `MakePatch` | `WoW/Tools/MakePatch` | a directory of files to a finished patch archive: the one to use day to day |
 | `mopaq` | `Tools/MoPaq` | makes, changes, lists and extracts MPQ archives |
 | `Signature` | `Engine/Tools/Signature` | makes keys, signs and verifies files |
+| `Blip` | `Engine/Tools/Blip` | writes BLP textures again, in another format or with new mipmaps |
 
 ## Making a patch
 
@@ -26,6 +27,11 @@ MakePatch mypatch "<game>/Data/patch-4.MPQ" -g "<game>/Data"
 The name decides the order: the client looks in `patch-4.MPQ` before `patch-3.MPQ`, Blizzard's last. `-d <file>` takes a
 list of files to delete from the game, and `-w <directory>` writes the result to a directory instead, to look at.
 
+In WowEdit, `Project > Export Patch` does the same with the project's folder.
+
+Files that editors leave in the directory and the client does not read are left out, and counted: `.json`, `.pm4`,
+`.mpq`, `.psd`, `.noggitproj` and the like (`GameFiles.cpp`, `IsWorkFile`). With `-s` nothing is.
+
 This is enough for any client as long as the patch does not change the interface (`Interface/GlueXML`,
 `Interface/FrameXML`). For that, the client needs its own keys, or to be built with `WOWDECOMP_DISABLE_SIGNATURE_CHECKS`.
 
@@ -34,6 +40,39 @@ This is enough for any client as long as the patch does not change the interface
 The client finds a minimap tile through `textures\Minimap\md5translate.trs`, which gives the file its name: the MD5 of
 the `.blp` file, plain and in lower case. Tiles in a patch directory keep the readable name, as above; `MakePatch`
 renames them and updates the list.
+
+### NPC textures
+
+A humanoid NPC has its skin and clothes in one texture, `textures\BakedNpcTextures\<name>`, that its record in
+CreatureDisplayInfoExtra names (`BakeName`). The client composes a player's while it runs, but never an NPC's: a new
+record without its texture gives an NPC without a skin. `MakePatch` warns of those a patch lacks.
+
+`Project > Bake NPC Textures` in WowEdit makes the missing ones, with the client's own code for players, as Blizzard's:
+256x256, DXT1. The console's `bakeNpc <ID>` makes one record's again after a change.
+
+They are not renamed, unlike the minimap's tiles. `CreatureDisplayExtra-<ID>.blp` is the name Blizzard ended up with, and
+the one to give new records. The older names are 128 bits in hexadecimal, some a digit or more short, as numbers printed
+without their leading zeros are. They are not the MD5 of the file, of a part of it, or of the record's numbers: probably
+of the image it was made from. Baked again from their records, 150 of Blizzard's differ by about 2 % on average; the
+older ones are all a little brighter than their own skins and clothes, the newer ones mostly not.
+
+## What goes in which patch
+
+Blizzard's archives say what they were made for, in `component.wow-data.txt`:
+
+| | Build | |
+|---|---|---|
+| `common`, `expansion`, `lichking` | | the three games, as repacked for 3.0 |
+| `patch.MPQ` | 10179 | 3.2.0, and all of 3.0 and 3.1 before it |
+| `patch-2.MPQ` | 10958 | 3.3.0 |
+| `patch-3.MPQ` | 12340 | 3.3.5, and the ones between |
+
+The `patch-<locale>` archives go with them, and have the interface and the data tables. So a patch collects the changes
+since the last archive that was closed, and small updates are folded into the open one.
+
+A WowEdit project is that open archive: every export makes the archive anew from the whole project. To start the next
+one, keep the archive in the game's Data folder, and point Project Settings to a new, empty project folder: its export
+gets the next number. One project for each archive also keeps what changed for which release apart.
 
 ## A client with its own keys
 
@@ -82,6 +121,33 @@ mopaq -s<keys>\data.key ...         signs the archive, as wow-patch.mpq needs it
 
 An archive holds at most 4 GB. Changing one in place writes over its tables: work on a copy of one that matters.
 
+## Blip
+
+```
+Blip -d 5 -8 -o out textures\*.blp    DXT5 with 8 bits of alpha
+Blip -s -o out mydata\*.blp           the same formats with new mipmaps, subdirectories too
+```
+
+Without options a texture keeps its format and alpha. The input is BLP, not TGA as Blizzard's was. Each pass through DXT
+loses some of the image, so it never writes over its source.
+
+| | Written as | Used for |
+|---|---|---|
+| `-d 1` | DXT1; `-1` for 1 bit of alpha | world and dungeon textures, minimaps, baked NPCs |
+| `-d 3`, `-d 5` | DXT3, DXT5 | textures with soft alpha; later data has mostly DXT5 |
+| `-d 0` | 256 colors, 0, 1, 4 or 8 bits of alpha | `Character` and `Item\TextureComponents`: the client composes them, and only takes this format |
+
+## Other files made from the rest
+
+These are not made yet. The client reads them all, and they go stale when what they are made from changes:
+
+| | Made from | When it is old |
+|---|---|---|
+| `World\Maps\X\X.wdl` | the ADTs' heights | the far horizon shows the old terrain |
+| `Interface\WorldMap\X.zmp` | the ADTs' area IDs, 128x128 for each continent | the world map points to the old zone |
+| `World\Model.blob` | the bounds of the M2 models | a new model has none until it is loaded; nothing worse is known |
+| the minimap's tiles | the map, seen from above | the minimap shows the old terrain; `MakePatch` only names them |
+
 ## Where it comes from
 
 Blizzard's `mopaq.exe` and `Signature.exe` survive with Warcraft III's source, and their debug information names the
@@ -90,6 +156,8 @@ source files. The directories, the files and the functions are from there:
 - `Tools/MoPaq`: `h/mpqapi.h`, `src/MPQAPI.cpp`, `src/encrypt.cpp`, `src/sign.cpp`, `mopaq/mopaq.cpp`,
   `mopaq/fflags.cpp`, `mopaq/input.cpp`; targets `Mopaq-API` and `Mopaq-Exe`
 - `Engine/Tools/Signature`: `Main.cpp`, `Key.cpp`, and a file for each command
+- `Engine/Tools/Blip/Blip.cpp`, and in `Engine/Source/BLPFile` `BLPWrite.cpp` and `octree.cpp`, the writing side of the
+  client's `blp.cpp`. Warcraft III's writes BLP1 without DXT; the DXT part (`Images/DxtEncode.cpp`) is new
 - in Storm, `SCompCompress`, `SCompDecompress` and `SSignatureGenerate`, which the client does not have, as nothing in it
   calls them
 
@@ -99,6 +167,11 @@ read.
 
 `MakePatch` is new, and so is its place. Blizzard had a tool for the interface's signatures, called MakeSign: the client
 kept functions like `ProcessTocForMakeSign`. Nothing is known of what built the patches.
+
+Blizzard most likely worked on plain directories and made the archives from them at the end. The archives have what a
+directory gathers: files renamed to be out of the way (`area_27_25.what`, `Dungeon.chk.DELETE`), a modeler's
+`123123.uvw`, and names in changing case. WoWEdit's title is "Data 4.0.0", a data directory rather than a client's
+archives. That is a conclusion: no copy of the build that used it is known.
 
 Given the game's own files and nothing else, `MakePatch` makes the `signaturefile` and the interface's MD5s that
 Blizzard's 3.3.5a patch has, byte for byte but for the signatures.
