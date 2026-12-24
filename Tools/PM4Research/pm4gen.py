@@ -1471,14 +1471,14 @@ def _plane_reach(frame, donor):
 
 
 def _laid_turn(frame):
-    """turn(a, b, c) of _join_turns in float32: the three corners laid down on the receiver's plane (its floor_frame), z = -((nx x + ny y) + d) / nz;
+    """turn(a, b, c) of _join_turns in float32: the three corners laid down on the receiver's plane (its floor_frame), z = -((nx x + ny y) + d) (1 / nz);
     the length of the cross product of b's two edges, below 0 when it points against the plane's normal (b bends inward)."""
     _, n, d = frame
-    laid = {}
+    laid, inv = {}, _f32(1.0 / n[2])
 
     def lay(q):
         if q not in laid:
-            laid[q] = _f32(-_f32(_f32(_f32(n[0] * q[0]) + _f32(n[1] * q[1])) + d) / n[2])
+            laid[q] = _f32(-_f32(_f32(_f32(n[0] * q[0]) + _f32(n[1] * q[1])) + d) * inv)
         return laid[q]
 
     def turn(a, b, c):

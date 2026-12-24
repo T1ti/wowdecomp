@@ -632,7 +632,7 @@ t558 + t559 (0.23 and 0.30 yd wide, MOPY 0x20); the generator keeps both.
   Without 0x8000 on the tile 16_37 +17 / −0 (STORMWINDHARBOR), 46_51 +3 / −0 (ND_VRYKUL_CLIFFHANG01), 30 more tiles, all that have both kinds in one WMO among them, 0 / 0. Without it in stage 1 as well −5, without the exterior bit on the tile −143 on six tiles; M2s and WMOs in one class change nothing on seven;
 - <a id="merge-plane"></a>measures on the **receiver's own plane**, the n and d of its [frame](#frame) (what MSUR stores), in float32 stored coordinates (`_plane_reach`, `_laid_turn`): every donor corner must have |((nx x + ny y) + nz z) + d| **≤ 1/6 yd**. [Evidence](#merge-f32);
 - has **no upper limit on corners**<a id="corner-limit"></a> (ten until 2026-12-23): the files hold 75 polygons with 11 to 24. Over 114 tiles with every object +127 / −0 of 185,312 WMO rings, the five tiles 0 / 0;
-- tests the **two corners a join makes**<a id="join-corners"></a> by one number (`pm4gen._join_turns`): the length of a × b, the cross product of the corner's two edges in 3D, after the three corners are laid down on that plane, z = −((nx x + ny y) + d) / nz. Over **0.001 yd²** and against the normal the
+- tests the **two corners a join makes**<a id="join-corners"></a> by one number (`pm4gen._join_turns`): the length of a × b, the cross product of the corner's two edges in 3D, after the three corners are laid down on that plane, z = −((nx x + ny y) + d) · (1 / nz), all in float32. Over **0.001 yd²** and against the normal the
   corner bends inward and the join is refused; under **√0.001 = 0.0316 yd²** it is straight;
 - accepts the join when the ring keeps three corners or more, and drops **every straight corner of the joined ring** in one walk (`MERGE_WALK`): from corner 1 on, corner 0 last, each measured between the corners that are left, and only while more than three are left (29_18 +1 / −0, 46_52 +1 / −0). [Evidence](#merge-walk). The limits are sharp (32_23 and 29_19, rings
   lost of 2110): inward 0.0009 / 0.0011 5 / 21, straight² 0.0009 / 0.0011 1 / 3, no walk 25; corners matched within 4 / 6 / 10 mm for 5 2 / 6 (+1) / 18 (+2);
@@ -858,21 +858,21 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 | MSUR class, vertex count, object height | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9185 / 9185 | 1048 / 1048 |
 | MSUR link count | 1890 / 1900 | 5944 / 5966 | 847 / 848 | 9102 / 9185 | 1046 / 1048 |
 | MSUR normal, triangles (2e-7) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4414, 4414 / 4415 | 807, 808 / 813 |
-| MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3831, 3831 / 3834 | 538, 538 / 538 | 4770, 4770 / 4770 | 223, 227 / 235 |
+| MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4770, 4770 / 4770 | 223, 227 / 235 |
 | MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4414, 4414 / 4415 | 807, 807 / 813 |
-| MSUR distance, 4+ corners (2 mm) | 1229, 1229 / 1229 | 3831, 3831 / 3834 | 538, 538 / 538 | 4770, 4770 / 4770 | 223, 226 / 235 |
-| next pair in the same order | 1899 / 1899 | 5963 / 5965 | 847 / 847 | 9183 / 9184 | 1047 / 1047 |
+| MSUR distance, 4+ corners (2 mm) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4770, 4770 / 4770 | 223, 226 / 235 |
+| next pair in the same order | 1899 / 1899 | 5964 / 5965 | 847 / 847 | 9183 / 9184 | 1047 / 1047 |
 | MSVT corners (1 mm) | 7343, 7343 / 7343 | 23164, 23164 / 23164 | 3262, 3262 / 3262 | 33483, 33484 / 33484 | 3379, 3406 / 3407 |
 | MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2129, 2131 / 2131 | 310, 310 / 310 | 4414, 4414 / 4415 | 811, 813 / 813 |
-| MSCN polygon points, 4+ corners (6 mm) | 1177, 1229 / 1229 | 3651, 3835 / 3835 | 516, 538 / 538 | 4186, 4769 / 4770 | 213, 235 / 235 |
+| MSCN polygon points, 4+ corners (6 mm) | 1177, 1229 / 1229 | 3652, 3835 / 3835 | 516, 538 / 538 | 4186, 4769 / 4770 | 213, 235 / 235 |
 | MSLK flag 1 (+ ours only) | 2730 / 2730 | 5232 / 5232 | 754 / 754 | 11746 / 11746, +8 | 2192 / 2192 |
 | MSLK flag 2 | 1720 / 1723, +2 | 9426 / 9431, +9 | 1222 / 1222 | 9387 / 9397, +14 | 165 / 165 |
 | MSLK flag 4 | 240 / 245, +4 | 488 / 497, +1 | 46 / 46 | 1425 / 1453, +28 | 73 / 73, +2 |
 | flag byte, flag 2 links | 1720 / 1720 | 9426 / 9426 | 1222 / 1222 | 9384 / 9387 | 165 / 165 |
 | flag byte, flag 4 links | 240 / 240 | 488 / 488 | 46 / 46 | 1421 / 1425 | 73 / 73 |
-| edge index, flag 2 links | 1720 / 1720 | 9424 / 9426 | 1222 / 1222 | 9385 / 9387 | 165 / 165 |
+| edge index, flag 2 links | 1720 / 1720 | 9425 / 9426 | 1222 / 1222 | 9385 / 9387 | 165 / 165 |
 | MSCN link points, flag 1 (3 mm) | 2730, 2730 / 2730 | 5230, 5232 / 5232 | 754, 754 / 754 | 11746, 11746 / 11746 | 2188, 2192 / 2192 |
-| MSCN link points, flag 2 (3 mm) | 1716, 1720 / 1720 | 9378, 9425 / 9426 | 1220, 1222 / 1222 | 9246, 9377 / 9387 | 125, 163 / 165 |
+| MSCN link points, flag 2 (3 mm) | 1716, 1720 / 1720 | 9379, 9425 / 9426 | 1220, 1222 / 1222 | 9246, 9377 / 9387 | 125, 163 / 165 |
 | MSCN link points, flag 4 (3 mm) | 239, 239 / 240 | 485, 487 / 488 | 43, 45 / 46 | 1372, 1406 / 1425 | 71, 73 / 73 |
 | MSPV portal corners, flag 2 (1 cm) | 6861, 6903 / 6904 | 37788, 37849 / 37863 | 4886, 4896 / 4896 | 36962, 38029 / 38040 | 559, 660 / 664 |
 | MSPV portal corners, flag 4 (1 cm) | 934, 957 / 960 | 1956, 1966 / 1966 | 178, 185 / 188 | 5345, 5779 / 5796 | 286, 298 / 298 |
@@ -936,7 +936,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 4. Object cover: a chunk of 46_52 the file splits with nothing near it (53 cells), and the last bit of a [ray's distance](#first-face) to a WMO's face.
 5. Floors under WMO liquid: whether they cut others, and the smallest normal z (between 0.144 and 0.300).
 6. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
-7. MSUR order: the few remaining wrong steps.
+7. MSUR order: two places on the five tiles. 29_18 msur 1171 (FARM uid 1092755, a triangle of 0.06 yd²) stands at 2035 in ours; 46_52 msur 2934 and 2935 (ND_TUSKARR_HUT03) at 3055 and 3056, right when the model's floor at (3.94, 5.06, 1.03) is cut by the triangle at (5.07, 4.19, 2.02) before the one at (4.42, 4.36, 1.77). 29_18's shifts the target of most links from 29_19.
 8. Why the fences, giant barrels and ExcavationRopes were not baked.
 
 ## Ruled out: do not retry
@@ -1091,7 +1091,8 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 the box of the collision mesh 2329, of the walkable faces 2214, of the floor's group 2215, all three axes halved at once 2326 at best; on the tile a limit of 400 / 1000 polygons +31 / −19, +17 / −0 pairs against +29 / −0.
 
 <a id="merge-f32-tests"></a>**Around the [float32 merge](#merge-f32)** (2026-12-23; gained / lost, five tiles): the corner's height with (x + d) + y or (y + d) + x instead of (x + y) + d 46_52 +62 / −7, +63 / −9 against +84 / −5; the distance measured straight up 46_52 +45 / −124, 29_18 +24 / −338;
-the turn as the cross product's part along the normal 29_18 +8 / −4, 29_19 +2 / −2; corners matched within 10 mm 46_52 +67 / −24, 29_18 +34 / −42; the model's corner pool before the link drop 46_52 +82 / −8 against +83 / −5; another first cutter or a skipped one for a single floor: none explained a miss.
+the corners of a joint laid down with a division by nz: 29_18 msur 3966 made in another order (its joint turns in by 0.00100434 yd² then, by under 0.001 with the reciprocal; of 25 joints within 5% of the limit that change the outcome the reciprocal has all right, 210 other ways to round at most 24), the
+    link points and the contacts on an edge do divide (8896 link points tell the two apart, all for the division); the joint's turn as the cross product's part along the normal, or its z: five tiles 0 / −76, 0 / −104 now, the turn as the cross product's part along the normal 29_18 +8 / −4, 29_19 +2 / −2; corners matched within 10 mm 46_52 +67 / −24, 29_18 +34 / −42; the model's corner pool before the link drop 46_52 +82 / −8 against +83 / −5; another first cutter or a skipped one for a single floor: none explained a miss.
 
 <a id="flag-sweep"></a>**Every limit and switch again, one at a time** (2026-12-23, the corpus models, gained / lost of 30668; none adopted):
 - limits: `PLANE_TOL` 0.15 / 0.18 +16 / −1276, +9 / −1377; `M2_CLEARANCE` 1.99 / 2.01 +4 / −1336, +4 / −1313; `CLIP_EPS` 0.045 / 0.055 +5 / −697, +14 / −659; `MERGE_CROSS_STRAIGHT` 0.025 / 0.04 +4 / −239, +8 / −422;
