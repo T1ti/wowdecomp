@@ -1977,9 +1977,15 @@ def _pool_stage1(verts, rings, members):
     return np.array(pool.points).reshape(-1, 3), [r for r, _ in out], [m for _, m in out]
 
 
+def _walkable_ring(P, made, liquid):
+    """A model's polygon still is a floor: the normal of its frame is not steeper than a floor's. Joined floors within PLANE_TOL can bend past it."""
+    frame = floor_frame([tuple(q) for q in np.asarray(P, np.float32).astype(np.float64).tolist()], made)
+    return bool(frame) and frame[1][2] >= (WMO_LIQUID_WALKABLE if liquid else WALKABLE)
+
+
 def _wmo_stage1(o, others=None, sources=None):
-    """Stage 1 of a WMO, in model space (_Stage1, or None): the pieces of its own cut merged again (_ring_merge), those without a
-    link in the model dropped (_linked_floors), the rest finished (_finish_stage1). Also set as o['_stage1'] (world) and
+    """Stage 1 of a WMO, in model space (_Stage1, or None): the pieces of its own cut merged again (_ring_merge), those too steep now
+    (_walkable_ring) and those without a link in the model dropped (_linked_floors), the rest finished (_finish_stage1). Also set as o['_stage1'] (world) and
     o['_stage1_g'] (surface classes)."""
     pieces = _wmo_pieces(o, others, sources)
     if pieces is None:
@@ -1991,6 +1997,9 @@ def _wmo_stage1(o, others=None, sources=None):
         rings, members = [np.arange(a, b) for a, b in zip(ends, ends[1:])], [dict(members=m) for _, m in merged]
     else:
         verts, rings, members = _ruled_out('_stage1_welded')(gs, pieces)
+    flat = [_walkable_ring(verts[np.asarray(q)], len(m['members']) > 1 or pieces.made[m['members'][0]], 'surface' in gs[pieces.group[m['members'][0]]])
+            for q, m in zip(rings, members)]
+    rings, members = [q for q, ok in zip(rings, flat) if ok], [m for m, ok in zip(members, flat) if ok]
     for when in (True, 'finished'):
         if WMO_LINK_DROP == when:
             linked = _linked_floors(o['m']['file'], verts, rings, [pieces.rank[q['members'][0]] if len(q['members']) == 1 else (2, i) for i, q in enumerate(members)],

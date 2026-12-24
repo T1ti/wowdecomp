@@ -597,6 +597,8 @@ follow the line exactly 2 yd straight up under a sloping walkable face, the side
 
 **2. Inside solids: not used.** An inside-solid test costs more than it gains; the roof of WestfallShed 1113214 runs through a wall and is kept.
 
+<a id="bent-floors"></a>**A joined floor is asked for its slope again (`pm4gen._walkable_ring`, verified).** A polygon of the model whose [frame](#frame) has a normal z under cos 53° is dropped after the merge of its cut: walkable faces within 1/6 yd of a plane can join to one that is not. Witness: Westfall_Human_Farm's quad at (9.23, −0.31, 14.16) of three faces with 0.662, 0.666 and 0.646, itself 0.59; both copies on 32_23 lack it. 46_52 −1 extra (ND_TUSKARR_HUT04), 81 WMOs +1 / −0. Before or after the drop below, the frame's normal or Newell's, and cos 50° for the release WMOs: no difference.
+
 <a id="dropped-polygons"></a>**3. No link, no floor (`WMO_LINK_DROP`, `pm4gen._linked_floors`; verified on the original tiles).** A stage-1 polygon without a [link](#link-rule) to another polygon of its own model,
 past that model's own collision, is dropped, as a floor and as a cutter of other objects. **The links are a tile's, made by the same routine:** the others in the order of the model's own [tree](#yard-tree) (leaf 2), in a leaf uncut polygons,
 then cut parts in the order they were made, then joined ones; the same sight lines, and portals of links that find no counterpart cover too.
@@ -609,7 +611,7 @@ then cut parts in the order they were made, then joined ones; the same sight lin
   +1 / −5 / 9197, nearest first +1 / −7 / 9203; in the tree with joined ones before parts +1 / −7 / 9192, parts last made first +1 / −6 / 9198, by place in the merged list +1 / −13 / 9195 and backwards +1 / −3 / 9198, unjoined and joined uncut ones mixed +1 / −2 / 9196. Leaf 1 generates one more, 4 the same, 66 loses 2415.
 - Witnesses: FARM's attic triangle (29_19, model (−4.91, −5.77, 8.65)), which shares 2.38 yd of level edge with a kept floor and has a ceiling 1.1–1.35 yd over it; Westfall_Human_FarmB's hearth (10 yd²) with the chimney
   standing on its centre; Westfall_Barn's 13 yd² stall with the divider through its centre.
-- **Open:** on 46_52 it drops 2100 (ND_TUSKARR_HUT01, 0.055 yd², no link in the file) and keeps five the file lacks, all under 0.5 yd², in the huts and the tower (ours 286 and 1617, where the file has a smaller one, msur 72 and 1425; 773; 2430 and 2431, which only link each other). 32_23 has two too many, the same 0.227 yd² triangle of two Westfall_Human_Farm.
+- **Open:** on 46_52 it drops 2100 (ND_TUSKARR_HUT01, 0.055 yd², no link in the file) and keeps five the file lacks, all under 0.5 yd², in the huts and the tower (ours 286 and 1617, where the file has a smaller one, msur 72 and 1425; 773; 2430 and 2431, which only link each other).
 
 <a id="tool-versions"></a><a id="generator-versions-by-tile"></a>
 **Two tool versions: 50° and 53° (verified; `WMO_RELEASE_WALKABLE`, `models.release_wmo`).** In a WMO whose files are unchanged since the release client, no face steeper than **cos 50° = 0.642788** is floor or
